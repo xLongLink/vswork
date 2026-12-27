@@ -24,7 +24,7 @@ import { EditorInput } from '../../../../../../common/editor/editorInput.js';
 import { IEditorGroup } from '../../../../../../services/editor/common/editorGroupsService.js';
 import type { ChatMcpAppModel } from './chatMcpAppModel.js';
 
-const chatMcpAppEditorIcon = registerIcon('chat-mcp-app-editor-icon', Codicon.mcp, localize('chatMcpAppEditorIcon', "Icon of the MCP App editor."));
+const chatMcpAppEditorIcon = registerIcon('chat-mcp-app-editor-icon', Codicon.mcp, localize('chatMcpAppEditorIcon', 'Icon of the MCP App editor.'));
 
 /** Keeps an MCP App alive while it is displayed in an editor. */
 export class ChatMcpAppEditorInput extends EditorInput {
@@ -36,21 +36,33 @@ export class ChatMcpAppEditorInput extends EditorInput {
 	constructor(private readonly _reference: IReference<ChatMcpAppModel>) {
 		super();
 		this._register(_reference);
-		this._name = this.model.appTitle ?? localize('chatMcpAppEditorName', "MCP App");
+		this._name = this.model.appTitle ?? localize('chatMcpAppEditorName', 'MCP App');
 	}
 
-	override get typeId(): string { return ChatMcpAppEditorInput.ID; }
-	override get editorId(): string { return ChatMcpAppEditorInput.ID; }
-	override get capabilities(): EditorInputCapabilities { return EditorInputCapabilities.Readonly | EditorInputCapabilities.Singleton; }
+	override get typeId(): string {
+		return ChatMcpAppEditorInput.ID;
+	}
+	override get editorId(): string {
+		return ChatMcpAppEditorInput.ID;
+	}
+	override get capabilities(): EditorInputCapabilities {
+		return EditorInputCapabilities.Readonly | EditorInputCapabilities.Singleton;
+	}
 
 	/** The shared model displayed by this editor. */
-	get model(): ChatMcpAppModel { return this._reference.object; }
+	get model(): ChatMcpAppModel {
+		return this._reference.object;
+	}
 
-	override getName(): string { return this._name; }
-	override getIcon(): ThemeIcon { return chatMcpAppEditorIcon; }
+	override getName(): string {
+		return this._name;
+	}
+	override getIcon(): ThemeIcon {
+		return chatMcpAppEditorIcon;
+	}
 
 	override matches(other: EditorInput | IUntypedEditorInput): boolean {
-		return super.matches(other) || other instanceof ChatMcpAppEditorInput && other.model === this.model;
+		return super.matches(other) || (other instanceof ChatMcpAppEditorInput && other.model === this.model);
 	}
 }
 
@@ -63,7 +75,9 @@ export class ChatMcpAppEditor extends EditorPane {
 
 	// The app's overlay webview lives outside this pane's DOM, so focus is reported by the webview.
 	private readonly _onDidFocusWebview = this._register(new Emitter<void>());
-	override get onDidFocus(): Event<void> { return this._onDidFocusWebview.event; }
+	override get onDidFocus(): Event<void> {
+		return this._onDidFocusWebview.event;
+	}
 	private readonly _maxHeight = observableValue(this, 0);
 	private readonly _currentWidth = observableValue(this, 0);
 
@@ -71,7 +85,7 @@ export class ChatMcpAppEditor extends EditorPane {
 		group: IEditorGroup,
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IThemeService themeService: IThemeService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
 		super(ChatMcpAppEditor.ID, group, telemetryService, themeService, storageService);
 	}
@@ -82,18 +96,25 @@ export class ChatMcpAppEditor extends EditorPane {
 		this._container.style.height = '100%';
 	}
 
-	override async setInput(input: ChatMcpAppEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: ChatMcpAppEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		if (token.isCancellationRequested || input.isDisposed() || this.input !== input || !this._container) {
 			return;
 		}
 		const store = new DisposableStore();
-		store.add(input.model.attach(this._container, {
-			targetWindow: dom.getWindow(this._container),
-			maxHeight: this._maxHeight,
-			currentWidth: this._currentWidth,
-			clippingContainer: this._container,
-		}));
+		store.add(
+			input.model.attach(this._container, {
+				targetWindow: dom.getWindow(this._container),
+				maxHeight: this._maxHeight,
+				currentWidth: this._currentWidth,
+				clippingContainer: this._container
+			})
+		);
 		store.add(input.model.onDidFocus(() => this._onDidFocusWebview.fire()));
 		this._attachment.value = store;
 	}

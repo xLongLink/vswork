@@ -9,7 +9,16 @@ import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
-import { createFileSystemProviderError, FileChangeType, FileSystemProviderCapabilities, FileSystemProviderErrorCode, FileType, IFileChange, IFileSystemProviderWithFileReadWriteCapability, IStat } from '../../../../platform/files/common/files.js';
+import {
+	createFileSystemProviderError,
+	FileChangeType,
+	FileSystemProviderCapabilities,
+	FileSystemProviderErrorCode,
+	FileType,
+	IFileChange,
+	IFileSystemProviderWithFileReadWriteCapability,
+	IStat
+} from '../../../../platform/files/common/files.js';
 
 const SETTINGS_FILE_SUFFIX = '/settings.json';
 
@@ -31,7 +40,6 @@ function toLayoutId(resource: URI): string | undefined {
  * Stores the settings of named layouts.
  */
 export interface ILayoutSettingsStore {
-
 	/**
 	 * Returns the content of the settings of the given named layout, `undefined` if the layout does not exist.
 	 */
@@ -56,7 +64,6 @@ interface ITrackedSettingsFile {
  * settings of a named layout are the file `/<layout id>/settings.json`, other paths are folders.
  */
 export class LayoutSettingsFileSystemProvider extends Disposable implements IFileSystemProviderWithFileReadWriteCapability {
-
 	readonly capabilities = FileSystemProviderCapabilities.FileReadWrite | FileSystemProviderCapabilities.PathCaseSensitive;
 	readonly onDidChangeCapabilities = Event.None;
 
@@ -114,7 +121,7 @@ export class LayoutSettingsFileSystemProvider extends Disposable implements IFil
 	async readFile(resource: URI): Promise<Uint8Array> {
 		const layoutId = toLayoutId(resource);
 		if (layoutId === undefined) {
-			throw createFileSystemProviderError(localize('layoutSettingsFolder', "The resource is a folder."), FileSystemProviderErrorCode.FileIsADirectory);
+			throw createFileSystemProviderError(localize('layoutSettingsFolder', 'The resource is a folder.'), FileSystemProviderErrorCode.FileIsADirectory);
 		}
 
 		return VSBuffer.fromString(this.getFile(layoutId).content).buffer;
@@ -123,7 +130,7 @@ export class LayoutSettingsFileSystemProvider extends Disposable implements IFil
 	async writeFile(resource: URI, content: Uint8Array): Promise<void> {
 		const layoutId = toLayoutId(resource);
 		if (layoutId === undefined) {
-			throw createFileSystemProviderError(localize('layoutSettingsFolder', "The resource is a folder."), FileSystemProviderErrorCode.FileIsADirectory);
+			throw createFileSystemProviderError(localize('layoutSettingsFolder', 'The resource is a folder.'), FileSystemProviderErrorCode.FileIsADirectory);
 		}
 
 		this.track(layoutId);
@@ -139,11 +146,17 @@ export class LayoutSettingsFileSystemProvider extends Disposable implements IFil
 	}
 
 	async delete(): Promise<void> {
-		throw createFileSystemProviderError(localize('layoutSettingsDelete', "The settings of a layout are deleted with the layout."), FileSystemProviderErrorCode.NoPermissions);
+		throw createFileSystemProviderError(
+			localize('layoutSettingsDelete', 'The settings of a layout are deleted with the layout.'),
+			FileSystemProviderErrorCode.NoPermissions
+		);
 	}
 
 	async rename(): Promise<void> {
-		throw createFileSystemProviderError(localize('layoutSettingsRename', "The settings of a layout cannot be moved."), FileSystemProviderErrorCode.NoPermissions);
+		throw createFileSystemProviderError(
+			localize('layoutSettingsRename', 'The settings of a layout cannot be moved.'),
+			FileSystemProviderErrorCode.NoPermissions
+		);
 	}
 
 	private getFile(layoutId: string): ITrackedSettingsFile & { readonly content: string } {
@@ -154,7 +167,7 @@ export class LayoutSettingsFileSystemProvider extends Disposable implements IFil
 
 		const { content, ctime, mtime } = this.track(layoutId);
 		if (content === undefined) {
-			throw createFileSystemProviderError(localize('layoutSettingsNotFound', "The layout does not exist."), FileSystemProviderErrorCode.FileNotFound);
+			throw createFileSystemProviderError(localize('layoutSettingsNotFound', 'The layout does not exist.'), FileSystemProviderErrorCode.FileNotFound);
 		}
 		return { content, ctime, mtime };
 	}

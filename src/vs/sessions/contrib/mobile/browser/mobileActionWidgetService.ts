@@ -12,10 +12,20 @@ import { onUnexpectedError } from '../../../../base/common/errors.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { Disposable, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
 import { localize } from '../../../../nls.js';
-import { ActionListItemKind, IActionListDelegate, IActionListItem, IActionListOptions, IActionListUpdateOptions } from '../../../../platform/actionWidget/browser/actionList.js';
+import {
+	ActionListItemKind,
+	IActionListDelegate,
+	IActionListItem,
+	IActionListOptions,
+	IActionListUpdateOptions
+} from '../../../../platform/actionWidget/browser/actionList.js';
 import { IActionWidgetService } from '../../../../platform/actionWidget/browser/actionWidget.js';
 import { ILayoutService } from '../../../../platform/layout/browser/layoutService.js';
-import { IMobilePickerSheetItem, IMobilePickerSheetItemsChangeEvent, showMobilePickerSheet } from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
+import {
+	IMobilePickerSheetItem,
+	IMobilePickerSheetItemsChangeEvent,
+	showMobilePickerSheet
+} from '../../../../workbench/contrib/sessions/browser/mobile/mobilePickerSheet.js';
 
 /** What the phone needs to know about a shown widget until it closes. */
 interface IShownWidget {
@@ -42,15 +52,12 @@ interface IShownWidget {
  * sheet always comes from the bottom edge.
  */
 export class MobileActionWidgetService extends Disposable implements IActionWidgetService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _shown: IShownWidget | undefined;
 	private readonly _shownStore = this._register(new MutableDisposable<DisposableStore>());
 
-	constructor(
-		@ILayoutService private readonly layoutService: ILayoutService,
-	) {
+	constructor(@ILayoutService private readonly layoutService: ILayoutService) {
 		super();
 	}
 
@@ -67,7 +74,7 @@ export class MobileActionWidgetService extends Disposable implements IActionWidg
 		_container: HTMLElement | undefined,
 		actionBarActions?: readonly IAction[],
 		accessibilityProvider?: Partial<IListAccessibilityProvider<IActionListItem<T>>>,
-		listOptions?: IActionListOptions,
+		listOptions?: IActionListOptions
 	): void {
 		// One sheet at a time: a new request replaces the open one, like the
 		// desktop widget replaces its popup.
@@ -102,7 +109,7 @@ export class MobileActionWidgetService extends Disposable implements IActionWidg
 					icon: item.hideIcon ? undefined : item.group?.icon,
 					checked: toggle ? toggle.checked : payload?.checked,
 					disabled: item.disabled || toggle?.disabled,
-					sectionTitle: pendingSection,
+					sectionTitle: pendingSection
 				});
 				pendingSection = undefined;
 			}
@@ -135,81 +142,85 @@ export class MobileActionWidgetService extends Disposable implements IActionWidg
 				currentItems = nextItems as readonly IActionListItem<T>[];
 				itemsChanged.fire({
 					focusItemId: focusItemId ? `action-widget-item-${focusItemId}` : undefined,
-					focusFilter: options?.focusFilter,
+					focusFilter: options?.focusFilter
 				});
-			},
+			}
 		};
 		this._shown = shown;
 		const ariaLabel = accessibilityProvider?.getWidgetAriaLabel?.();
-		const title = listOptions?.title ?? (typeof ariaLabel === 'string' ? ariaLabel : (ariaLabel?.get() ?? localize('mobileActionWidget.title', "Options")));
+		const title = listOptions?.title ?? (typeof ariaLabel === 'string' ? ariaLabel : (ariaLabel?.get() ?? localize('mobileActionWidget.title', 'Options')));
 		const onFilter = delegate.onFilter;
-		const search = onFilter && listOptions?.showFilter
-			? {
-				placeholder: listOptions.filterPlaceholder ?? localize('mobileActionWidget.filter', "Filter"),
-				replaceStaticItems: true,
-				onDidCreateFilter: (setFilter: (query: string, focusItemId?: string) => void) => {
-					shown.setFilter = (query, focusItemId) => setFilter(query, focusItemId ? `action-widget-item-${focusItemId}` : undefined);
-					if (listOptions.initialFilterValue || listOptions.initialFocusItemId) {
-						shown.setFilter(listOptions.initialFilterValue ?? '', listOptions.initialFocusItemId);
+		const search =
+			onFilter && listOptions?.showFilter
+				? {
+						placeholder: listOptions.filterPlaceholder ?? localize('mobileActionWidget.filter', 'Filter'),
+						replaceStaticItems: true,
+						onDidCreateFilter: (setFilter: (query: string, focusItemId?: string) => void) => {
+							shown.setFilter = (query, focusItemId) => setFilter(query, focusItemId ? `action-widget-item-${focusItemId}` : undefined);
+							if (listOptions.initialFilterValue || listOptions.initialFocusItemId) {
+								shown.setFilter(listOptions.initialFilterValue ?? '', listOptions.initialFocusItemId);
+							}
+						},
+						loadItems: async (query: string, token: CancellationToken) => {
+							if (!query.trim()) {
+								return toRows(currentItems);
+							}
+							const filtered = await onFilter(query, token);
+							return token.isCancellationRequested ? [] : toRows(filtered);
+						}
 					}
-				},
-				loadItems: async (query: string, token: CancellationToken) => {
-					if (!query.trim()) {
-						return toRows(currentItems);
-					}
-					const filtered = await onFilter(query, token);
-					return token.isCancellationRequested ? [] : toRows(filtered);
-				},
-			}
-			: undefined;
+				: undefined;
 
 		showMobilePickerSheet(this.layoutService.mainContainer, title, rows, {
-			doneLabel: localize('mobileActionWidget.cancel', "Cancel"),
+			doneLabel: localize('mobileActionWidget.cancel', 'Cancel'),
 			caption: listOptions?.description,
 			search,
 			dismissToken: shown.dismiss.token,
-			onDidCreateHasFocus: hasFocus => shown.hasFocus = hasFocus,
+			onDidCreateHasFocus: hasFocus => (shown.hasFocus = hasFocus),
 			initialFocusItemId: listOptions?.initialFocusItemId ? `action-widget-item-${listOptions.initialFocusItemId}` : undefined,
-			itemProvider: { onDidChange: itemsChanged.event, getItems: () => toRows(currentItems) },
-		}).then(pickedId => {
-			if (this._shown === shown) {
-				this._shown = undefined;
-			}
-			store.dispose();
-			// A programmatic `hide()` already told the delegate; a pick that
-			// raced with it must not apply.
-			if (shown.hidden) {
-				return;
-			}
-			const picked = pickedId ? byId.get(pickedId) : undefined;
-			const footer = pickedId ? footerById.get(pickedId) : undefined;
-			if (picked) {
-				const toggle = picked.standaloneToggle ?? picked.inlineToggle;
-				if (toggle) {
-					toggle.onChange(!toggle.checked);
-				} else if (picked.item !== undefined) {
-					delegate.onSelect(picked.item);
+			itemProvider: { onDidChange: itemsChanged.event, getItems: () => toRows(currentItems) }
+		}).then(
+			pickedId => {
+				if (this._shown === shown) {
+					this._shown = undefined;
 				}
+				store.dispose();
+				// A programmatic `hide()` already told the delegate; a pick that
+				// raced with it must not apply.
+				if (shown.hidden) {
+					return;
+				}
+				const picked = pickedId ? byId.get(pickedId) : undefined;
+				const footer = pickedId ? footerById.get(pickedId) : undefined;
+				if (picked) {
+					const toggle = picked.standaloneToggle ?? picked.inlineToggle;
+					if (toggle) {
+						toggle.onChange(!toggle.checked);
+					} else if (picked.item !== undefined) {
+						delegate.onSelect(picked.item);
+					}
+				}
+				// The delegate may have hidden the widget itself from `onSelect`.
+				if (!shown.hidden) {
+					shown.hidden = true;
+					delegate.onHide(!picked && !footer);
+				}
+				if (footer) {
+					Promise.resolve(footer.run()).catch(onUnexpectedError);
+				}
+			},
+			error => {
+				if (this._shown === shown) {
+					this._shown = undefined;
+				}
+				store.dispose();
+				if (!shown.hidden) {
+					shown.hidden = true;
+					delegate.onHide(true);
+				}
+				onUnexpectedError(error);
 			}
-			// The delegate may have hidden the widget itself from `onSelect`.
-			if (!shown.hidden) {
-				shown.hidden = true;
-				delegate.onHide(!picked && !footer);
-			}
-			if (footer) {
-				Promise.resolve(footer.run()).catch(onUnexpectedError);
-			}
-		}, error => {
-			if (this._shown === shown) {
-				this._shown = undefined;
-			}
-			store.dispose();
-			if (!shown.hidden) {
-				shown.hidden = true;
-				delegate.onHide(true);
-			}
-			onUnexpectedError(error);
-		});
+		);
 	}
 
 	updateItems<T>(items: readonly IActionListItem<T>[], focusItemId?: string, options?: IActionListUpdateOptions): void {
@@ -220,15 +231,15 @@ export class MobileActionWidgetService extends Disposable implements IActionWidg
 		return undefined;
 	}
 
-	focusItemById(_itemId: string): void { }
+	focusItemById(_itemId: string): void {}
 
 	hasFocus(user: string): boolean {
 		return this._shown?.user === user && !!this._shown.hasFocus?.();
 	}
 
-	collapseSection(): void { }
+	collapseSection(): void {}
 
-	expandSection(): void { }
+	expandSection(): void {}
 
 	setFilter(value: string, focusItemId?: string): void {
 		this._shown?.setFilter?.(value, focusItemId);

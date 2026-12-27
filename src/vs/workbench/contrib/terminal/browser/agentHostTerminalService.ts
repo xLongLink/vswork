@@ -232,7 +232,7 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 		@ITerminalChatService private readonly _terminalChatService: ITerminalChatService,
 		@ITerminalProfileService private readonly _terminalProfileService: ITerminalProfileService,
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
-		@ITerminalLogService private readonly _logService: ITerminalLogService,
+		@ITerminalLogService private readonly _logService: ITerminalLogService
 	) {
 		super();
 	}
@@ -259,7 +259,7 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 					this._entries.splice(idx, 1);
 					this._reconcile();
 				}
-			},
+			}
 		};
 	}
 
@@ -305,9 +305,9 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 				}
 			} else if (displaying < entries.length) {
 				desiredProfiles.set('__quickpick__', {
-					name: localize('agentHostTerminal.pick', "Agent Host\u2026"),
+					name: localize('agentHostTerminal.pick', 'Agent Host\u2026'),
 					address: '__quickpick__',
-					getConnection: () => undefined,
+					getConnection: () => undefined
 				});
 			}
 		}
@@ -334,30 +334,32 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 				extensionIdentifier: AGENT_HOST_PROFILE_EXT_ID,
 				profileId: key,
 				title: this._getProfileTitle(key, entry),
-				address: key,
+				address: key
 			});
 		}
-		transaction(tx => { this._profiles.set(infos, tx); });
+		transaction(tx => {
+			this._profiles.set(infos, tx);
+		});
 	}
 
 	private _getProfileTitle(key: string, entry: IAgentHostEntry): string {
 		return key === '__quickpick__'
-			? localize('agentHostTerminal.pick', "Agent Host\u2026")
-			: localize('agentHostTerminal.profileName', "Agent Host ({0})", entry.name);
+			? localize('agentHostTerminal.pick', 'Agent Host\u2026')
+			: localize('agentHostTerminal.profileName', 'Agent Host ({0})', entry.name);
 	}
 
 	private _registerProfile(key: string, entry: IAgentHostEntry, allEntries: IAgentHostEntry[]): IAgentHostProfileRegistration {
 		const provider: ITerminalProfileProvider = {
-			createContributedTerminalProfile: async (options) => {
+			createContributedTerminalProfile: async options => {
 				let connection: IAgentConnection | undefined;
 
 				if (key === '__quickpick__') {
 					const picks: (IQuickPickItem & { address: string })[] = allEntries.map(e => ({
-						label: localize('agentHostTerminal.profileName', "Agent Host ({0})", e.name),
-						address: e.address,
+						label: localize('agentHostTerminal.profileName', 'Agent Host ({0})', e.name),
+						address: e.address
 					}));
 					const pick = await this._quickInputService.pick(picks, {
-						placeHolder: localize('agentHostTerminal.pickHost', "Select an agent host to open a terminal on"),
+						placeHolder: localize('agentHostTerminal.pickHost', 'Select an agent host to open a terminal on')
 					});
 					if (!pick) {
 						return;
@@ -375,24 +377,22 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 
 				await this.createTerminal(connection, {
 					cwd: options.cwd ? (typeof options.cwd === 'string' ? URI.file(options.cwd) : options.cwd) : this._defaultCwd,
-					location: options.location,
+					location: options.location
 				});
-			},
+			}
 		};
 
 		const title = this._getProfileTitle(key, entry);
 		const store = new DisposableStore();
-		store.add(this._terminalProfileService.registerTerminalProfileProvider(
-			AGENT_HOST_PROFILE_EXT_ID,
-			key,
-			provider,
-		));
-		store.add(this._terminalProfileService.registerInternalContributedProfile({
-			extensionIdentifier: AGENT_HOST_PROFILE_EXT_ID,
-			id: key,
-			title,
-			icon: 'remote',
-		}));
+		store.add(this._terminalProfileService.registerTerminalProfileProvider(AGENT_HOST_PROFILE_EXT_ID, key, provider));
+		store.add(
+			this._terminalProfileService.registerInternalContributedProfile({
+				extensionIdentifier: AGENT_HOST_PROFILE_EXT_ID,
+				id: key,
+				title,
+				icon: 'remote'
+			})
+		);
 		return { title, dispose: () => store.dispose() };
 	}
 
@@ -418,10 +418,16 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 
 		const config: IShellLaunchConfig = {
 			customPtyImplementation: (id, cols, rows) => {
-				const pty = new AgentHostPty(id, connection, terminalUri, {
-					name,
-					cwd: options?.cwd,
-				}, this._logService);
+				const pty = new AgentHostPty(
+					id,
+					connection,
+					terminalUri,
+					{
+						name,
+						cwd: options?.cwd
+					},
+					this._logService
+				);
 				if (cols > 0 && rows > 0) {
 					pty.resize(cols, rows);
 				}
@@ -430,7 +436,7 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 			},
 			name,
 			isRemotePty: connection.clientConnectionKind !== AgentHostClientConnectionKind.Local,
-			isFeatureTerminal: false,
+			isFeatureTerminal: false
 		};
 
 		let instance: ITerminalInstance;
@@ -481,29 +487,37 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 		const commandSource = store.add(new AhpTerminalCommandSource());
 		const ptyRegistration = this._createPtyRegistration(key, connection.clientId);
 
-		const instancePromise = Promise.resolve().then(() => this._terminalService.createTerminal({
-			config: {
-				customPtyImplementation: (id, cols, rows) => {
-					const pty = new AgentHostPty(id, connection, terminalUri, {
-						attachOnly: true,
-					}, this._logService);
-					if (cols > 0 && rows > 0) {
-						pty.resize(cols, rows);
-					}
+		const instancePromise = Promise.resolve().then(() =>
+			this._terminalService.createTerminal({
+				config: {
+					customPtyImplementation: (id, cols, rows) => {
+						const pty = new AgentHostPty(
+							id,
+							connection,
+							terminalUri,
+							{
+								attachOnly: true
+							},
+							this._logService
+						);
+						if (cols > 0 && rows > 0) {
+							pty.resize(cols, rows);
+						}
 
-					if (!store.isDisposed) {
-						commandSource.connect(instance, pty);
-					}
+						if (!store.isDisposed) {
+							commandSource.connect(instance, pty);
+						}
 
-					ptyRegistration.setPty(pty);
-					return pty;
-				},
-				icon: ThemeIcon.fromId(Codicon.chatSparkle.id),
-				isRemotePty: connection.clientConnectionKind !== AgentHostClientConnectionKind.Local,
-				isFeatureTerminal: true,
-				hideFromUser: true,
-			},
-		}));
+						ptyRegistration.setPty(pty);
+						return pty;
+					},
+					icon: ThemeIcon.fromId(Codicon.chatSparkle.id),
+					isRemotePty: connection.clientConnectionKind !== AgentHostClientConnectionKind.Local,
+					isFeatureTerminal: true,
+					hideFromUser: true
+				}
+			})
+		);
 		store.add(this._terminalChatService.registerAhpCommandSource(terminalToolSessionId, commandSource, instancePromise));
 		let instance: ITerminalInstance;
 		try {
@@ -537,12 +551,16 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 				}
 				pty = value;
 				commandListeners.clear();
-				commandListeners.add(value.onCommandExecuted(e => {
-					const isNew = e.replay !== 'attach' && !knownCommandIds.has(e.commandId);
-					knownCommandIds.add(e.commandId);
-					this._onDidPtyCommandEvent.fire({ kind: 'executed', key, commandId: e.commandId, isNew });
-				}));
-				commandListeners.add(value.onCommandFinished(e => this._onDidPtyCommandEvent.fire({ kind: 'finished', key, commandId: e.commandId, exitCode: e.exitCode })));
+				commandListeners.add(
+					value.onCommandExecuted(e => {
+						const isNew = e.replay !== 'attach' && !knownCommandIds.has(e.commandId);
+						knownCommandIds.add(e.commandId);
+						this._onDidPtyCommandEvent.fire({ kind: 'executed', key, commandId: e.commandId, isNew });
+					})
+				);
+				commandListeners.add(
+					value.onCommandFinished(e => this._onDidPtyCommandEvent.fire({ kind: 'finished', key, commandId: e.commandId, exitCode: e.exitCode }))
+				);
 				this._activePtys.set(key, { pty, clientId });
 			},
 			dispose: () => {
@@ -555,7 +573,7 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 					this._activePtys.delete(key);
 				}
 				pty?.dispose();
-			},
+			}
 		};
 	}
 
@@ -563,7 +581,11 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 	 * Ties the registration's lifetime to the terminal instance so the local
 	 * pty is disposed even on paths that never call `shutdown()`.
 	 */
-	private _registerInstancePtyCleanup(instance: ITerminalInstance, registration: IAgentHostTerminalRegistration, ptyRegistration: IAgentHostPtyRegistration): void {
+	private _registerInstancePtyCleanup(
+		instance: ITerminalInstance,
+		registration: IAgentHostTerminalRegistration,
+		ptyRegistration: IAgentHostPtyRegistration
+	): void {
 		const { key } = registration;
 		this._instanceKeys.set(instance.instanceId, registration);
 		const cleanup = () => {
@@ -617,19 +639,23 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 		return (listener, thisArgs, disposables) => {
 			let commandId: string | undefined;
 			let finished = false;
-			return this._onDidPtyCommandEvent.event(e => {
-				if (finished || e.key !== key) {
-					return;
-				}
-				if (e.kind === 'executed') {
-					if (commandId === undefined && e.isNew) {
-						commandId = e.commandId;
+			return this._onDidPtyCommandEvent.event(
+				e => {
+					if (finished || e.key !== key) {
+						return;
 					}
-				} else if (e.commandId === commandId) {
-					finished = true;
-					listener.call(thisArgs, e.exitCode);
-				}
-			}, undefined, disposables);
+					if (e.kind === 'executed') {
+						if (commandId === undefined && e.isNew) {
+							commandId = e.commandId;
+						}
+					} else if (e.commandId === commandId) {
+						finished = true;
+						listener.call(thisArgs, e.exitCode);
+					}
+				},
+				undefined,
+				disposables
+			);
 		};
 	}
 
@@ -653,9 +679,7 @@ export class AgentHostTerminalService extends Disposable implements IAgentHostTe
 		// Only reconnect terminals that belonged to the old connection
 		// identified by oldClientId. In multi-host setups, other hosts'
 		// terminals are left untouched.
-		const entries = [...this._activePtys.entries()].filter(
-			([, entry]) => entry.clientId === oldClientId
-		);
+		const entries = [...this._activePtys.entries()].filter(([, entry]) => entry.clientId === oldClientId);
 		const total = entries.length;
 		let recovered = 0;
 		const promises: Promise<void>[] = [];

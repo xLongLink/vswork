@@ -34,7 +34,9 @@ export class OperationWaiters<T> {
 	private readonly _waiters = new Set<IOperationWaiter<T>>();
 	private _blockedUntil: number | undefined;
 
-	get size(): number { return this._waiters.size; }
+	get size(): number {
+		return this._waiters.size;
+	}
 
 	hasToken(cancellationToken: CancellationToken): boolean {
 		for (const waiter of this._waiters) {
@@ -69,7 +71,7 @@ export class OperationWaiters<T> {
 		deadline: number,
 		scheduler: Pick<IRequestScheduler, 'now' | 'schedule'>,
 		timeoutError: () => Error,
-		cooldown?: IWaiterCooldownPolicy,
+		cooldown?: IWaiterCooldownPolicy
 	): Promise<T> {
 		if (cancellationToken.isCancellationRequested) {
 			return Promise.reject(new CancellationError());
@@ -100,17 +102,24 @@ export class OperationWaiters<T> {
 						cleanup();
 						reject(cooldown.error(time - scheduler.now()));
 					}
-				},
+				}
 			};
 			this._waiters.add(waiter);
-			lifetime.add(cancellationToken.onCancellationRequested(() => {
-				cleanup();
-				reject(new CancellationError());
-			}));
-			lifetime.add(scheduler.schedule(() => {
-				cleanup();
-				reject(timeoutError());
-			}, Math.max(0, deadline - scheduler.now())));
+			lifetime.add(
+				cancellationToken.onCancellationRequested(() => {
+					cleanup();
+					reject(new CancellationError());
+				})
+			);
+			lifetime.add(
+				scheduler.schedule(
+					() => {
+						cleanup();
+						reject(timeoutError());
+					},
+					Math.max(0, deadline - scheduler.now())
+				)
+			);
 			if (this._blockedUntil !== undefined) {
 				waiter.blockedUntil(this._blockedUntil);
 			}

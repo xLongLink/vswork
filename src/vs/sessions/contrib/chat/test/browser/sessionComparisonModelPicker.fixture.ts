@@ -10,7 +10,11 @@ import { IStorageService, InMemoryStorageService } from '../../../../../platform
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ChatEntitlement } from '../../../../../workbench/services/chat/common/chatEntitlementService.js';
 import { renderPicker } from '../../../../../workbench/test/browser/componentFixtures/chat/tabbedModelPicker.fixture.js';
-import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	defineComponentFixture,
+	defineThemedFixtureGroup
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { SessionComparisonModelSelection } from '../../../../../workbench/contrib/sessions/browser/chat/sessionComparisonModelSelection.js';
 
 type ComparisonPickerState = 'single' | 'empty' | 'attempts' | 'judge' | 'synthesizer' | 'folderless';
@@ -21,7 +25,16 @@ function renderComparisonPicker(context: ComponentFixtureContext, state: Compari
 	context.disposableStore.add(configurationService.onDidChangeConfigurationEmitter);
 	instantiationService.stub(IConfigurationService, configurationService);
 	instantiationService.stub(IStorageService, context.disposableStore.add(new InMemoryStorageService()));
-	const selection = context.disposableStore.add(instantiationService.createInstance(SessionComparisonModelSelection, constObservable(true), undefined, constObservable(true), constObservable(true), undefined));
+	const selection = context.disposableStore.add(
+		instantiationService.createInstance(
+			SessionComparisonModelSelection,
+			constObservable(true),
+			undefined,
+			constObservable(true),
+			constObservable(true),
+			undefined
+		)
+	);
 	if (state !== 'single') {
 		selection.start();
 	}
@@ -41,11 +54,23 @@ function renderComparisonPicker(context: ComponentFixtureContext, state: Compari
 	return renderPicker(context, { comparison: selection, entitlement: ChatEntitlement.Pro, motionReduced: true });
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/compareModels/' }, {
-	SingleModelPicker: defineComponentFixture({ additionalThemes: ['darkHighContrast', 'lightHighContrast'], render: context => renderComparisonPicker(context, 'single') }),
-	FolderlessAttempts: defineComponentFixture({ render: context => renderComparisonPicker(context, 'folderless') }),
-	NoAttemptsSelected: defineComponentFixture({ additionalThemes: ['darkHighContrast', 'lightHighContrast'], render: context => renderComparisonPicker(context, 'empty') }),
-	AttemptsSelected: defineComponentFixture({ additionalThemes: ['darkHighContrast', 'lightHighContrast'], render: context => renderComparisonPicker(context, 'attempts') }),
-	JudgeSelected: defineComponentFixture({ render: context => renderComparisonPicker(context, 'judge') }),
-	SynthesizerSelected: defineComponentFixture({ render: context => renderComparisonPicker(context, 'synthesizer') }),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/compareModels/' },
+	{
+		SingleModelPicker: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderComparisonPicker(context, 'single')
+		}),
+		FolderlessAttempts: defineComponentFixture({ render: context => renderComparisonPicker(context, 'folderless') }),
+		NoAttemptsSelected: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderComparisonPicker(context, 'empty')
+		}),
+		AttemptsSelected: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderComparisonPicker(context, 'attempts')
+		}),
+		JudgeSelected: defineComponentFixture({ render: context => renderComparisonPicker(context, 'judge') }),
+		SynthesizerSelected: defineComponentFixture({ render: context => renderComparisonPicker(context, 'synthesizer') })
+	}
+);

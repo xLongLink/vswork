@@ -34,8 +34,8 @@ class ApplyCodeActionCommand implements Command {
 	constructor(
 		private readonly client: ITypeScriptServiceClient,
 		private readonly diagnosticManager: DiagnosticsManager,
-		private readonly telemetryReporter: TelemetryReporter,
-	) { }
+		private readonly telemetryReporter: TelemetryReporter
+	) {}
 
 	public async execute({ document, action, diagnostic, followupAction }: ApplyCodeActionCommand_args): Promise<boolean> {
 		/* __GDPR__
@@ -68,8 +68,8 @@ class ApplyFixAllCodeAction implements Command {
 
 	constructor(
 		private readonly client: ITypeScriptServiceClient,
-		private readonly telemetryReporter: TelemetryReporter,
-	) { }
+		private readonly telemetryReporter: TelemetryReporter
+	) {}
 
 	public async execute(args: ApplyFixAllCodeAction_args): Promise<void> {
 		/* __GDPR__
@@ -108,9 +108,7 @@ class DiagnosticsSet {
 		return `${diagnostic.code}-${start.line},${start.character}-${end.line},${end.character}`;
 	}
 
-	private constructor(
-		private readonly _values: Map<string, vscode.Diagnostic>
-	) { }
+	private constructor(private readonly _values: Map<string, vscode.Diagnostic>) {}
 
 	public get values(): Iterable<vscode.Diagnostic> {
 		return this._values.values();
@@ -194,25 +192,22 @@ class CodeActionSet {
 }
 
 class SupportedCodeActionProvider {
-	public constructor(
-		private readonly client: ITypeScriptServiceClient
-	) { }
+	public constructor(private readonly client: ITypeScriptServiceClient) {}
 
 	public async getFixableDiagnosticsForContext(diagnostics: readonly vscode.Diagnostic[]): Promise<DiagnosticsSet> {
 		const fixableCodes = await this.fixableDiagnosticCodes.value;
-		return DiagnosticsSet.from(
-			diagnostics.filter(diagnostic => typeof diagnostic.code !== 'undefined' && fixableCodes.has(diagnostic.code + '')));
+		return DiagnosticsSet.from(diagnostics.filter(diagnostic => typeof diagnostic.code !== 'undefined' && fixableCodes.has(diagnostic.code + '')));
 	}
 
 	private readonly fixableDiagnosticCodes = new Lazy<Thenable<Set<string>>>(() => {
-		return this.client.execute('getSupportedCodeFixes', null, nulToken)
-			.then(response => response.type === 'response' ? response.body || [] : [])
+		return this.client
+			.execute('getSupportedCodeFixes', null, nulToken)
+			.then(response => (response.type === 'response' ? response.body || [] : []))
 			.then(codes => new Set(codes));
 	});
 }
 
 class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCodeAction> {
-
 	private static readonly _maxCodeActionsPerFile: number = 1000;
 
 	public static readonly metadata: vscode.CodeActionProviderMetadata = {
@@ -250,7 +245,7 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
 		let diagnostics = context.diagnostics;
 		if (this.client.bufferSyncSupport.hasPendingDiagnostics(document.uri)) {
 			// Delay for 500ms when there are pending diagnostics before recomputing up-to-date diagnostics.
-			await new Promise((resolve) => {
+			await new Promise(resolve => {
 				setTimeout(resolve, 500);
 			});
 
@@ -306,7 +301,7 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
 				type: 'file',
 				args: { file: codeAction.file }
 			},
-			fixId: codeAction.tsAction.fixId,
+			fixId: codeAction.tsAction.fixId
 		};
 
 		const response = await this.client.execute('getCombinedCodeFix', arg, token);
@@ -323,11 +318,11 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
 		file: string,
 		diagnostic: vscode.Diagnostic,
 		results: CodeActionSet,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<CodeActionSet> {
 		const args: Proto.CodeFixRequestArgs = {
 			...typeConverters.Range.toFileRangeRequestArgs(file, diagnostic.range),
-			errorCodes: [+(diagnostic.code!)]
+			errorCodes: [+diagnostic.code!]
 		};
 		const response = await this.client.execute('getCodeFixes', args, token);
 		if (response.type !== 'response' || !response.body) {
@@ -343,11 +338,7 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
 		return results;
 	}
 
-	private getFixesForTsCodeAction(
-		document: vscode.TextDocument,
-		diagnostic: vscode.Diagnostic,
-		action: Proto.CodeFixAction
-	): VsCodeCodeAction[] {
+	private getFixesForTsCodeAction(document: vscode.TextDocument, diagnostic: vscode.Diagnostic, action: Proto.CodeFixAction): VsCodeCodeAction[] {
 		const actions: VsCodeCodeAction[] = [];
 		const codeAction = new VsCodeCodeAction(action, action.description, vscode.CodeActionKind.QuickFix);
 		codeAction.edit = getEditForCodeAction(this.client, action);
@@ -375,7 +366,10 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
 				expand = { kind: 'code-action', action };
 			} else if (action.fixName === fixNames.fixMissingFunctionDeclaration) {
 				title = vscode.l10n.t(`Implement missing function declaration '{0}' using AI`, document.getText(diagnostic.range));
-				message = vscode.l10n.t(`Provide a reasonable implementation of the function {0} given its type and the context it's called in.`, document.getText(diagnostic.range));
+				message = vscode.l10n.t(
+					`Provide a reasonable implementation of the function {0} given its type and the context it's called in.`,
+					document.getText(diagnostic.range)
+				);
 				expand = { kind: 'code-action', action };
 			} else if (action.fixName === fixNames.inferFromUsage) {
 				const inferFromBody = new VsCodeCodeAction(action, vscode.l10n.t('Infer types using AI'), vscode.CodeActionKind.QuickFix);
@@ -385,17 +379,20 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
 				inferFromBody.isAI = true;
 				inferFromBody.command = {
 					command: EditorChatFollowUp.ID,
-					arguments: [{
-						message: vscode.l10n.t('Add types to this code. Add separate interfaces when possible. Do not change the code except for adding types.'),
-						expand: { kind: 'navtree-function', pos: diagnostic.range.start },
-						document,
-						action: { type: 'quickfix', quickfix: action }
-					} satisfies EditorChatFollowUp_Args],
+					arguments: [
+						{
+							message: vscode.l10n.t(
+								'Add types to this code. Add separate interfaces when possible. Do not change the code except for adding types.'
+							),
+							expand: { kind: 'navtree-function', pos: diagnostic.range.start },
+							document,
+							action: { type: 'quickfix', quickfix: action }
+						} satisfies EditorChatFollowUp_Args
+					],
 					title: ''
 				};
 				actions.push(inferFromBody);
-			}
-			else if (action.fixName === fixNames.addNameToNamelessParameter) {
+			} else if (action.fixName === fixNames.addNameToNamelessParameter) {
 				const newText = action.changes.map(change => change.textChanges.map(textChange => textChange.newText).join('')).join('');
 				title = vscode.l10n.t('Add meaningful parameter name with AI');
 				message = vscode.l10n.t(`Rename the parameter {0} with a more meaningful name.`, newText);
@@ -414,20 +411,25 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
 				aiCodeAction.command = {
 					command: CompositeCommand.ID,
 					title: '',
-					arguments: [{
-						command: ApplyCodeActionCommand.ID,
-						arguments: [{ action, diagnostic, document } satisfies ApplyCodeActionCommand_args],
-						title: ''
-					}, {
-						command: EditorChatFollowUp.ID,
-						title: '',
-						arguments: [{
-							message,
-							expand,
-							document,
-							action: { type: 'quickfix', quickfix: action }
-						} satisfies EditorChatFollowUp_Args],
-					}],
+					arguments: [
+						{
+							command: ApplyCodeActionCommand.ID,
+							arguments: [{ action, diagnostic, document } satisfies ApplyCodeActionCommand_args],
+							title: ''
+						},
+						{
+							command: EditorChatFollowUp.ID,
+							title: '',
+							arguments: [
+								{
+									message,
+									expand,
+									document,
+									action: { type: 'quickfix', quickfix: action }
+								} satisfies EditorChatFollowUp_Args
+							]
+						}
+					]
 				};
 				actions.push(aiCodeAction);
 			}
@@ -440,28 +442,33 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
 		resource: vscode.Uri,
 		file: string,
 		diagnostic: vscode.Diagnostic,
-		tsAction: Proto.CodeFixAction,
+		tsAction: Proto.CodeFixAction
 	): CodeActionSet {
 		if (!tsAction.fixId || results.hasFixAllAction(tsAction.fixId)) {
 			return results;
 		}
 
 		// Make sure there are multiple different diagnostics of the same type in the file
-		if (!this.diagnosticsManager.getDiagnostics(resource).some(x => {
-			if (x === diagnostic) {
-				return false;
-			}
-			return x.code === diagnostic.code
-				|| (fixAllErrorCodes.has(x.code as number) && fixAllErrorCodes.get(x.code as number) === fixAllErrorCodes.get(diagnostic.code as number));
-		})) {
+		if (
+			!this.diagnosticsManager.getDiagnostics(resource).some(x => {
+				if (x === diagnostic) {
+					return false;
+				}
+				return (
+					x.code === diagnostic.code ||
+					(fixAllErrorCodes.has(x.code as number) && fixAllErrorCodes.get(x.code as number) === fixAllErrorCodes.get(diagnostic.code as number))
+				);
+			})
+		) {
 			return results;
 		}
 
 		const action = new VsCodeFixAllCodeAction(
 			tsAction,
 			file,
-			tsAction.fixAllDescription || vscode.l10n.t("{0} (Fix all in file)", tsAction.description),
-			vscode.CodeActionKind.QuickFix);
+			tsAction.fixAllDescription || vscode.l10n.t('{0} (Fix all in file)', tsAction.description),
+			vscode.CodeActionKind.QuickFix
+		);
 
 		action.diagnostics = [diagnostic];
 		action.ranges = [diagnostic.range];
@@ -480,7 +487,7 @@ class TypeScriptQuickFixProvider implements vscode.CodeActionProvider<VsCodeCode
 const fixAllErrorCodes = new Map<number, number>([
 	// Missing async
 	[2339, 2339],
-	[2345, 2339],
+	[2345, 2339]
 ]);
 
 const preferredFixes = new Map<string, { readonly priority: number; readonly thereCanOnlyBeOne?: boolean }>([
@@ -498,13 +505,10 @@ const preferredFixes = new Map<string, { readonly priority: number; readonly the
 	[fixNames.addMissingAwait, { priority: 2 }],
 	[fixNames.addMissingOverride, { priority: 2 }],
 	[fixNames.addMissingNewOperator, { priority: 2 }],
-	[fixNames.fixImport, { priority: 1, thereCanOnlyBeOne: true }],
+	[fixNames.fixImport, { priority: 1, thereCanOnlyBeOne: true }]
 ]);
 
-function isPreferredFix(
-	action: VsCodeCodeAction,
-	allActions: readonly VsCodeCodeAction[]
-): boolean {
+function isPreferredFix(action: VsCodeCodeAction, allActions: readonly VsCodeCodeAction[]): boolean {
 	if (action instanceof VsCodeFixAllCodeAction) {
 		return false;
 	}
@@ -546,11 +550,11 @@ export function register(
 	diagnosticsManager: DiagnosticsManager,
 	telemetryReporter: TelemetryReporter
 ) {
-	return conditionalRegistration([
-		requireSomeCapability(client, ClientCapability.Semantic),
-	], () => {
-		return vscode.languages.registerCodeActionsProvider(selector.semantic,
+	return conditionalRegistration([requireSomeCapability(client, ClientCapability.Semantic)], () => {
+		return vscode.languages.registerCodeActionsProvider(
+			selector.semantic,
 			new TypeScriptQuickFixProvider(client, fileConfigurationManager, commandManager, diagnosticsManager, telemetryReporter),
-			TypeScriptQuickFixProvider.metadata);
+			TypeScriptQuickFixProvider.metadata
+		);
 	});
 }

@@ -15,10 +15,7 @@ import { MainThreadChatOutputRenderer } from './mainThreadChatOutputRenderer.js'
 
 @extHostCustomer
 export class MainThreadWebviewManager extends Disposable {
-	constructor(
-		context: IExtHostContext,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(context: IExtHostContext, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		const webviews = this._register(instantiationService.createInstance(MainThreadWebviews, context));

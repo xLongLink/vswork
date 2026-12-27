@@ -9,7 +9,7 @@ import { OffsetRange } from '../ranges/offsetRange.js';
 
 /**
  * Represents a non-negative length of text in terms of line and UTF-16 column count.
-*/
+ */
 export class TextLength {
 	public static zero = new TextLength(0, 0);
 
@@ -65,7 +65,7 @@ export class TextLength {
 	constructor(
 		public readonly lineCount: number,
 		public readonly columnCount: number
-	) { }
+	) {}
 
 	public isZero() {
 		return this.lineCount === 0 && this.columnCount === 0;
@@ -136,10 +136,7 @@ export class TextLength {
 	}
 
 	public addToRange(range: Range): Range {
-		return Range.fromPositions(
-			this.addToPosition(range.getStartPosition()),
-			this.addToPosition(range.getEndPosition())
-		);
+		return Range.fromPositions(this.addToPosition(range.getStartPosition()), this.addToPosition(range.getEndPosition()));
 	}
 
 	toString() {

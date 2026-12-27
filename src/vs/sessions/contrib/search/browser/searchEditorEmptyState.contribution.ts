@@ -29,85 +29,92 @@ import { EmptyFileEditorInput } from '../../../../workbench/contrib/sessions/bro
 export const RUN_EMPTY_SEARCH_COMMAND_ID = 'sessions.searchEditor.runSearch';
 
 export class SearchEditorEmptyStateContribution extends Disposable implements IEditorContribution {
-
 	static readonly ID = 'sessions.searchEditor.emptyState';
 
-	constructor(
-		editor: ICodeEditor,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(editor: ICodeEditor, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		const editorObservable = observableCodeEditor(editor);
-		this._register(autorun(reader => {
-			const model = editorObservable.model.read(reader);
-			if (model?.uri.scheme !== SearchEditorScheme) {
-				return;
-			}
-			editorObservable.versionId.read(reader);
-			if (model.getValueLength() !== 0) {
-				return;
-			}
+		this._register(
+			autorun(reader => {
+				const model = editorObservable.model.read(reader);
+				if (model?.uri.scheme !== SearchEditorScheme) {
+					return;
+				}
+				editorObservable.versionId.read(reader);
+				if (model.getValueLength() !== 0) {
+					return;
+				}
 
-			const container = $('.sessions-search-empty-state');
-			const content = append(container, $('.sessions-empty-state-content'));
-			reader.store.add(instantiationService.createInstance(SessionsEmptyStateActions, content, AgentsWindowMenus.EmptySearchEditorActions, {
-				ariaLabel: localize('searchEditor.emptyActions', "Search actions"),
-				telemetrySource: 'searchEditor.emptyState',
-				menuOptions: { arg: editor },
-			}));
-			reader.store.add(editorObservable.createOverlayWidget({
-				domNode: container,
-				position: constObservable(null),
-				minContentWidthInPx: constObservable(0),
-				allowEditorOverflow: false,
-			}));
-			const results = editor.getContainerDomNode();
-			const pane = results.parentElement;
-			const query = results.previousElementSibling;
-			const layout = pane?.classList.contains('search-editor') && isHTMLElement(query)
-				? reader.store.add(new SessionsEmptyStateLayout(pane, [query, results], content))
-				: undefined;
-			reader.store.add(autorun(reader => {
-				const { width, height } = editorObservable.layoutInfo.read(reader);
-				container.style.width = `${width}px`;
-				container.style.height = `${height}px`;
-				layout?.layout();
-			}));
-		}));
+				const container = $('.sessions-search-empty-state');
+				const content = append(container, $('.sessions-empty-state-content'));
+				reader.store.add(
+					instantiationService.createInstance(SessionsEmptyStateActions, content, AgentsWindowMenus.EmptySearchEditorActions, {
+						ariaLabel: localize('searchEditor.emptyActions', 'Search actions'),
+						telemetrySource: 'searchEditor.emptyState',
+						menuOptions: { arg: editor }
+					})
+				);
+				reader.store.add(
+					editorObservable.createOverlayWidget({
+						domNode: container,
+						position: constObservable(null),
+						minContentWidthInPx: constObservable(0),
+						allowEditorOverflow: false
+					})
+				);
+				const results = editor.getContainerDomNode();
+				const pane = results.parentElement;
+				const query = results.previousElementSibling;
+				const layout =
+					pane?.classList.contains('search-editor') && isHTMLElement(query)
+						? reader.store.add(new SessionsEmptyStateLayout(pane, [query, results], content))
+						: undefined;
+				reader.store.add(
+					autorun(reader => {
+						const { width, height } = editorObservable.layoutInfo.read(reader);
+						container.style.width = `${width}px`;
+						container.style.height = `${height}px`;
+						layout?.layout();
+					})
+				);
+			})
+		);
 	}
 }
 
 registerEditorContribution(SearchEditorEmptyStateContribution.ID, SearchEditorEmptyStateContribution, EditorContributionInstantiation.AfterFirstRender);
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: RUN_EMPTY_SEARCH_COMMAND_ID,
-			title: localize2('searchEditor.runSearch', "Run Search"),
-			icon: searchViewIcon,
-			keybinding: {
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyR,
-				when: InSearchEditor,
-				weight: KeybindingWeight.SessionsContrib,
-			},
-			menu: { id: AgentsWindowMenus.EmptySearchEditorActions, group: 'navigation', order: 1 },
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: RUN_EMPTY_SEARCH_COMMAND_ID,
+				title: localize2('searchEditor.runSearch', 'Run Search'),
+				icon: searchViewIcon,
+				keybinding: {
+					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyR,
+					when: InSearchEditor,
+					weight: KeybindingWeight.SessionsContrib
+				},
+				menu: { id: AgentsWindowMenus.EmptySearchEditorActions, group: 'navigation', order: 1 }
+			});
+		}
 
-	async run(accessor: ServicesAccessor, control?: ICodeEditor): Promise<void> {
-		const editorService = accessor.get(IEditorService);
-		const pane = control
-			? editorService.visibleEditorPanes.find(pane => pane instanceof SearchEditor && pane.getControl() === control)
-			: editorService.activeEditorPane;
-		if (pane instanceof SearchEditor) {
-			await pane.triggerSearch({ resetCursor: false });
+		async run(accessor: ServicesAccessor, control?: ICodeEditor): Promise<void> {
+			const editorService = accessor.get(IEditorService);
+			const pane = control
+				? editorService.visibleEditorPanes.find(pane => pane instanceof SearchEditor && pane.getControl() === control)
+				: editorService.activeEditorPane;
+			if (pane instanceof SearchEditor) {
+				await pane.triggerSearch({ resetCursor: false });
+			}
 		}
 	}
-});
+);
 
 MenuRegistry.appendMenuItem(AgentsWindowMenus.EmptySearchEditorActions, {
-	command: { id: NEW_FILE_TAB_COMMAND_ID, title: localize2('searchEditor.openFiles', "Open Files"), icon: EmptyFileEditorInput.ICON },
+	command: { id: NEW_FILE_TAB_COMMAND_ID, title: localize2('searchEditor.openFiles', 'Open Files'), icon: EmptyFileEditorInput.ICON },
 	group: 'navigation',
-	order: 2,
+	order: 2
 });

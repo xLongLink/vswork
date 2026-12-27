@@ -10,7 +10,14 @@ import { Disposable, DisposableStore, IDisposable } from '../../../../../../base
 import { autorun, type IReader } from '../../../../../../base/common/observable.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { localize } from '../../../../../../nls.js';
-import { ILinkPresentation, ILinkPresentationService, ILinkPresentationStatus, ILinkPresentationWatcher, LinkPresentationKind, LinkPresentationStatusKind } from '../../../../../../platform/dataChannel/common/dataChannel.js';
+import {
+	ILinkPresentation,
+	ILinkPresentationService,
+	ILinkPresentationStatus,
+	ILinkPresentationWatcher,
+	LinkPresentationKind,
+	LinkPresentationStatusKind
+} from '../../../../../../platform/dataChannel/common/dataChannel.js';
 import { IHoverService } from '../../../../../../platform/hover/browser/hover.js';
 import { ISessionSummaryHoverService } from '../../agentSessions/sessionSummaryHoverService.js';
 import './media/chatRichLink.css';
@@ -41,7 +48,7 @@ export class ChatRichLink implements IDisposable {
 
 	private constructor(
 		readonly element: HTMLElement,
-		readonly authoredLabel: HTMLSpanElement,
+		readonly authoredLabel: HTMLSpanElement
 	) {
 		const document = element.ownerDocument;
 		this._icon = document.createElement('span');
@@ -76,9 +83,21 @@ export class ChatRichLink implements IDisposable {
 		updateRichLinkChanges(this._changes, presentation.changes);
 		updateRichLinkStatus(this.element, presentation.kind, this._status, presentation.status, 'chatRichLinkStatus');
 		updateRichLinkStatus(this.element, presentation.kind, this._secondaryStatus, presentation.secondaryStatus, 'chatRichLinkSecondaryStatus');
-		patchDomNodes(this.element, hasLeadingLifecycleStatus(presentation)
-			? [this._status.root, this.authoredLabel, this._title, this._detail, this._reference, this._changes.root, this._secondaryStatus.root]
-			: [this._icon, this.authoredLabel, this._title, this._detail, this._reference, this._changes.root, this._status.root, this._secondaryStatus.root]);
+		patchDomNodes(
+			this.element,
+			hasLeadingLifecycleStatus(presentation)
+				? [this._status.root, this.authoredLabel, this._title, this._detail, this._reference, this._changes.root, this._secondaryStatus.root]
+				: [
+						this._icon,
+						this.authoredLabel,
+						this._title,
+						this._detail,
+						this._reference,
+						this._changes.root,
+						this._status.root,
+						this._secondaryStatus.root
+					]
+		);
 		if (presentation.ariaLabel) {
 			this.element.setAttribute('aria-label', presentation.ariaLabel);
 		} else {
@@ -101,7 +120,7 @@ export class ChatRichLink implements IDisposable {
 			this._reference,
 			this._changes.root,
 			this._status.root,
-			this._secondaryStatus.root,
+			this._secondaryStatus.root
 		]);
 	}
 }
@@ -110,7 +129,7 @@ export class ChatRichLinkDecorator extends Disposable {
 	constructor(
 		private readonly _linkPresentationService: ILinkPresentationService,
 		private readonly _hoverService: IHoverService,
-		private readonly _sessionSummaryHoverService: ISessionSummaryHoverService,
+		private readonly _sessionSummaryHoverService: ISessionSummaryHoverService
 	) {
 		super();
 	}
@@ -119,39 +138,43 @@ export class ChatRichLinkDecorator extends Disposable {
 		const watcher = this._getLinkPresentationWatcher(href);
 		if (watcher) {
 			store.add(watcher);
-			return this._decorate(anchor, href, store, reader => watcher.presentation.read(reader) ?? createLoadingLinkPresentation(anchor.textContent || href, href));
+			return this._decorate(
+				anchor,
+				href,
+				store,
+				reader => watcher.presentation.read(reader) ?? createLoadingLinkPresentation(anchor.textContent || href, href)
+			);
 		}
 		return false;
 	}
 
-	private _decorate(
-		anchor: HTMLAnchorElement,
-		href: string,
-		store: DisposableStore,
-		readPresentation: (reader: IReader) => ILinkPresentation,
-	): boolean {
+	private _decorate(anchor: HTMLAnchorElement, href: string, store: DisposableStore, readPresentation: (reader: IReader) => ILinkPresentation): boolean {
 		const authoredLabel = anchor.ownerDocument.createElement('span');
 		authoredLabel.textContent = anchor.textContent || href;
 		const richLink = store.add(ChatRichLink.mount(anchor, authoredLabel));
 		let tooltip = href;
 		let kind: ChatLinkPresentationKind | undefined;
-		store.add(autorun(reader => {
-			const presentation = readPresentation(reader);
-			tooltip = presentation.tooltip ?? href;
-			kind = presentation.kind;
-			richLink.update(presentation);
-		}));
-		store.add(this._hoverService.setupManagedHover(getDefaultHoverDelegate('element'), anchor, () => {
-			// A session pill gets the same rich hover the sessions list shows, when
-			// this window can resolve the session behind the link. Anything else —
-			// and any link the window does not know — keeps the plain tooltip.
-			if (kind !== 'session' && kind !== 'chat') {
-				return tooltip;
-			}
-			return {
-				element: async token => await this._createSessionHoverElement(href, token) ?? plainTooltipElement(anchor.ownerDocument, tooltip),
-			};
-		}));
+		store.add(
+			autorun(reader => {
+				const presentation = readPresentation(reader);
+				tooltip = presentation.tooltip ?? href;
+				kind = presentation.kind;
+				richLink.update(presentation);
+			})
+		);
+		store.add(
+			this._hoverService.setupManagedHover(getDefaultHoverDelegate('element'), anchor, () => {
+				// A session pill gets the same rich hover the sessions list shows, when
+				// this window can resolve the session behind the link. Anything else —
+				// and any link the window does not know — keeps the plain tooltip.
+				if (kind !== 'session' && kind !== 'chat') {
+					return tooltip;
+				}
+				return {
+					element: async token => (await this._createSessionHoverElement(href, token)) ?? plainTooltipElement(anchor.ownerDocument, tooltip)
+				};
+			})
+		);
 		return true;
 	}
 
@@ -213,7 +236,7 @@ const richLinkIcons: Readonly<Record<ChatLinkPresentationKind, string>> = {
 	session: 'agent',
 	chat: 'comment-discussion',
 	repository: 'repo-compact',
-	branch: 'git-branch-compact',
+	branch: 'git-branch-compact'
 };
 
 function createRichLinkStatusDom(document: Document, className: string): IChatRichLinkStatusDom {
@@ -256,7 +279,7 @@ function updateRichLinkStatus(
 	presentationKind: ChatLinkPresentationKind,
 	dom: IChatRichLinkStatusDom,
 	status: IChatLinkPresentationStatus | undefined,
-	dataKey: 'chatRichLinkStatus' | 'chatRichLinkSecondaryStatus',
+	dataKey: 'chatRichLinkStatus' | 'chatRichLinkSecondaryStatus'
 ): void {
 	if (!status) {
 		delete element.dataset[dataKey];
@@ -297,17 +320,17 @@ function disposePixelSpinner(dom: IChatRichLinkStatusDom): void {
 	dom.spinnerVariant = undefined;
 }
 
-function getSessionSpinnerVariant(
-	presentationKind: ChatLinkPresentationKind,
-	statusKind: ChatLinkPresentationStatusKind,
-): 'grid' | 'ring' | undefined {
+function getSessionSpinnerVariant(presentationKind: ChatLinkPresentationKind, statusKind: ChatLinkPresentationStatusKind): 'grid' | 'ring' | undefined {
 	if (presentationKind !== 'session') {
 		return undefined;
 	}
 	switch (statusKind) {
-		case 'pending': return 'grid';
-		case 'warning': return 'ring';
-		default: return undefined;
+		case 'pending':
+			return 'grid';
+		case 'warning':
+			return 'ring';
+		default:
+			return undefined;
 	}
 }
 
@@ -323,10 +346,7 @@ function hasLeadingLifecycleStatus(presentation: IChatLinkPresentation): boolean
 	}
 }
 
-function getRichLinkStatusIcon(
-	presentationKind: ChatLinkPresentationKind,
-	statusKind: ChatLinkPresentationStatusKind,
-): string {
+function getRichLinkStatusIcon(presentationKind: ChatLinkPresentationKind, statusKind: ChatLinkPresentationStatusKind): string {
 	if (presentationKind === 'session') {
 		switch (statusKind) {
 			case 'pending':
@@ -339,26 +359,36 @@ function getRichLinkStatusIcon(
 		}
 	}
 	switch (statusKind) {
-		case 'open': return presentationKind === 'pullRequest' ? 'git-pull-request' : 'issue-opened';
-		case 'closed': return presentationKind === 'pullRequest' ? 'git-pull-request-closed' : 'issue-closed';
-		case 'merged': return 'git-merge';
-		case 'draft': return 'git-pull-request-draft';
-		case 'notPlanned': return 'circle-slash-compact';
-		case 'pending': return 'circle-filled-compact';
-		case 'success': return 'pass-filled-compact';
-		case 'warning': return 'warning-compact';
-		case 'error': return 'error-compact';
-		case 'neutral': return 'circle-outline';
+		case 'open':
+			return presentationKind === 'pullRequest' ? 'git-pull-request' : 'issue-opened';
+		case 'closed':
+			return presentationKind === 'pullRequest' ? 'git-pull-request-closed' : 'issue-closed';
+		case 'merged':
+			return 'git-merge';
+		case 'draft':
+			return 'git-pull-request-draft';
+		case 'notPlanned':
+			return 'circle-slash-compact';
+		case 'pending':
+			return 'circle-filled-compact';
+		case 'success':
+			return 'pass-filled-compact';
+		case 'warning':
+			return 'warning-compact';
+		case 'error':
+			return 'error-compact';
+		case 'neutral':
+			return 'circle-outline';
 	}
 }
 
 function createLoadingLinkPresentation(authoredLabel: string, href: string): ILinkPresentation {
-	const loading = localize('chat.richLink.loading', "Loading");
+	const loading = localize('chat.richLink.loading', 'Loading');
 	return {
 		kind: 'resource',
 		status: { kind: 'pending', label: loading },
 		tooltip: href,
-		ariaLabel: localize('chat.richLink.loading.ariaLabel', "Link {0}, {1}", authoredLabel, loading),
+		ariaLabel: localize('chat.richLink.loading.ariaLabel', 'Link {0}, {1}', authoredLabel, loading)
 	};
 }
 

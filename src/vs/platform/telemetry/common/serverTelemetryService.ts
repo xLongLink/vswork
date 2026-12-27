@@ -41,7 +41,10 @@ export class ServerTelemetryService extends TelemetryService implements IServerT
 		return super.publicLog(eventName, data);
 	}
 
-	override publicLog2<E extends ClassifiedEvent<OmitMetadata<T>> = never, T extends IGDPRProperty = never>(eventName: string, data?: StrictPropertyCheck<T, E>) {
+	override publicLog2<E extends ClassifiedEvent<OmitMetadata<T>> = never, T extends IGDPRProperty = never>(
+		eventName: string,
+		data?: StrictPropertyCheck<T, E>
+	) {
 		return this.publicLog(eventName, data as ITelemetryData | undefined);
 	}
 
@@ -52,7 +55,10 @@ export class ServerTelemetryService extends TelemetryService implements IServerT
 		return super.publicLogError(errorEventName, data);
 	}
 
-	override publicLogError2<E extends ClassifiedEvent<OmitMetadata<T>> = never, T extends IGDPRProperty = never>(eventName: string, data?: StrictPropertyCheck<T, E>) {
+	override publicLogError2<E extends ClassifiedEvent<OmitMetadata<T>> = never, T extends IGDPRProperty = never>(
+		eventName: string,
+		data?: StrictPropertyCheck<T, E>
+	) {
 		return this.publicLogError(eventName, data as ITelemetryData | undefined);
 	}
 
@@ -69,8 +75,10 @@ export class ServerTelemetryService extends TelemetryService implements IServerT
 	}
 }
 
-export const ServerNullTelemetryService = new class extends NullTelemetryServiceShape implements IServerTelemetryService {
-	async updateInjectedTelemetryLevel(): Promise<void> { return; } // No-op, telemetry is already disabled
-};
+export const ServerNullTelemetryService = new (class extends NullTelemetryServiceShape implements IServerTelemetryService {
+	async updateInjectedTelemetryLevel(): Promise<void> {
+		return;
+	} // No-op, telemetry is already disabled
+})();
 
 export const IServerTelemetryService = refineServiceDecorator<ITelemetryService, IServerTelemetryService>(ITelemetryService);

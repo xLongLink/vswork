@@ -50,7 +50,12 @@ export class ScopeData {
 	 */
 	readonly claims?: string;
 
-	constructor(readonly originalScopes: readonly string[] = [], claims?: string, authorizationServer?: Uri, clientId?: string) {
+	constructor(
+		readonly originalScopes: readonly string[] = [],
+		claims?: string,
+		authorizationServer?: Uri,
+		clientId?: string
+	) {
 		const modifiedScopes = [...originalScopes];
 		modifiedScopes.sort();
 		this.allScopes = modifiedScopes;
@@ -63,12 +68,14 @@ export class ScopeData {
 	}
 
 	private getClientId(scopes: string[]): string {
-		return scopes.reduce<string | undefined>((prev, current) => {
-			if (current.startsWith('VSCODE_CLIENT_ID:')) {
-				return current.split('VSCODE_CLIENT_ID:')[1];
-			}
-			return prev;
-		}, undefined) ?? DEFAULT_CLIENT_ID;
+		return (
+			scopes.reduce<string | undefined>((prev, current) => {
+				if (current.startsWith('VSCODE_CLIENT_ID:')) {
+					return current.split('VSCODE_CLIENT_ID:')[1];
+				}
+				return prev;
+			}, undefined) ?? DEFAULT_CLIENT_ID
+		);
 	}
 
 	private getTenant(scopes: string[], authorizationServer?: Uri): string {
@@ -79,12 +86,14 @@ export class ScopeData {
 				return tenant;
 			}
 		}
-		return scopes.reduce<string | undefined>((prev, current) => {
-			if (current.startsWith('VSCODE_TENANT:')) {
-				return current.split('VSCODE_TENANT:')[1];
-			}
-			return prev;
-		}, undefined) ?? DEFAULT_TENANT;
+		return (
+			scopes.reduce<string | undefined>((prev, current) => {
+				if (current.startsWith('VSCODE_TENANT:')) {
+					return current.split('VSCODE_TENANT:')[1];
+				}
+				return prev;
+			}, undefined) ?? DEFAULT_TENANT
+		);
 	}
 
 	private getTenantId(tenant: string): string | undefined {

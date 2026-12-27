@@ -27,7 +27,7 @@ import {
 	IPromptFileResource,
 	PROMPT_FILE_PROVIDER_ACTIVATION_EVENT,
 	PromptsStorage,
-	SKILL_PROVIDER_ACTIVATION_EVENT,
+	SKILL_PROVIDER_ACTIVATION_EVENT
 } from './promptsService.js';
 import { IChatExtensionCustomizationsService, IExtensionPromptFilesChangeEvent } from './chatExtensionCustomizationsService.js';
 
@@ -38,13 +38,7 @@ type PromptFileProviderEntry = {
 	readonly providePromptFiles: (context: IPromptFileContext, token: CancellationToken) => Promise<IPromptFileResource[] | undefined>;
 };
 
-const ALL_PROMPT_TYPES: readonly PromptsType[] = [
-	PromptsType.prompt,
-	PromptsType.instructions,
-	PromptsType.agent,
-	PromptsType.skill,
-	PromptsType.hook,
-];
+const ALL_PROMPT_TYPES: readonly PromptsType[] = [PromptsType.prompt, PromptsType.instructions, PromptsType.agent, PromptsType.skill, PromptsType.hook];
 
 /**
  * Owns the registry of prompt files contributed by extensions, both via
@@ -57,7 +51,6 @@ const ALL_PROMPT_TYPES: readonly PromptsType[] = [
  * ({@link onDidChange}) carrying the affected {@link PromptsType}.
  */
 export class ChatExtensionCustomizationsService extends Disposable implements IChatExtensionCustomizationsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	/**
@@ -68,7 +61,7 @@ export class ChatExtensionCustomizationsService extends Disposable implements IC
 		[PromptsType.instructions]: new ResourceMap<Promise<IExtensionPromptPath>>(),
 		[PromptsType.agent]: new ResourceMap<Promise<IExtensionPromptPath>>(),
 		[PromptsType.skill]: new ResourceMap<Promise<IExtensionPromptPath>>(),
-		[PromptsType.hook]: new ResourceMap<Promise<IExtensionPromptPath>>(),
+		[PromptsType.hook]: new ResourceMap<Promise<IExtensionPromptPath>>()
 	};
 
 	/**
@@ -102,20 +95,22 @@ export class ChatExtensionCustomizationsService extends Disposable implements IC
 		@IModelService private readonly modelService: IModelService,
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IFilesConfigurationService private readonly filesConfigService: IFilesConfigurationService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(this._contributedWhenKeys)) {
-				// A tracked context key changed; the visibility of any
-				// extension-contributed file may have changed, so notify
-				// for every type.
-				for (const type of ALL_PROMPT_TYPES) {
-					this._onDidChange.fire({ type });
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(this._contributedWhenKeys)) {
+					// A tracked context key changed; the visibility of any
+					// extension-contributed file may have changed, so notify
+					// for every type.
+					for (const type of ALL_PROMPT_TYPES) {
+						this._onDidChange.fire({ type });
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	/**
@@ -149,7 +144,15 @@ export class ChatExtensionCustomizationsService extends Disposable implements IC
 	 * Registers a file contributed via a static contribution point. Returns
 	 * a disposable that removes the contribution.
 	 */
-	public registerContributedFile(type: PromptsType, uri: URI, extension: IExtensionDescription, name?: string, description?: string, when?: string, sessionTypes?: readonly string[]): IDisposable {
+	public registerContributedFile(
+		type: PromptsType,
+		uri: URI,
+		extension: IExtensionDescription,
+		name?: string,
+		description?: string,
+		when?: string,
+		sessionTypes?: readonly string[]
+	): IDisposable {
 		const bucket = this.contributedFiles[type];
 		if (bucket.has(uri)) {
 			// keep first registration per extension (handler filters duplicates per extension already)
@@ -169,7 +172,17 @@ export class ChatExtensionCustomizationsService extends Disposable implements IC
 				}
 			}
 
-			return { uri, name, description, when, sessionTypes, storage: PromptsStorage.extension, type, extension, source: PromptFileSource.ExtensionContribution } satisfies IExtensionPromptPath;
+			return {
+				uri,
+				name,
+				description,
+				when,
+				sessionTypes,
+				storage: PromptsStorage.extension,
+				type,
+				extension,
+				source: PromptFileSource.ExtensionContribution
+			} satisfies IExtensionPromptPath;
 		})();
 		bucket.set(uri, entryPromise);
 
@@ -200,19 +213,25 @@ export class ChatExtensionCustomizationsService extends Disposable implements IC
 	 * vscode.chat.registerCustomAgentProvider(), registerInstructionsProvider(), or
 	 * registerPromptFileProvider().
 	 */
-	public registerPromptFileProvider(extension: IExtensionDescription, type: PromptsType, provider: {
-		onDidChangePromptFiles?: Event<void>;
-		providePromptFiles: (context: IPromptFileContext, token: CancellationToken) => Promise<IPromptFileResource[] | undefined>;
-	}): IDisposable {
+	public registerPromptFileProvider(
+		extension: IExtensionDescription,
+		type: PromptsType,
+		provider: {
+			onDidChangePromptFiles?: Event<void>;
+			providePromptFiles: (context: IPromptFileContext, token: CancellationToken) => Promise<IPromptFileResource[] | undefined>;
+		}
+	): IDisposable {
 		const providerEntry: PromptFileProviderEntry = { extension, type, ...provider };
 		this._promptFileProviders.push(providerEntry);
 
 		const disposables = new DisposableStore();
 
 		if (provider.onDidChangePromptFiles) {
-			disposables.add(provider.onDidChangePromptFiles(() => {
-				this._onDidChange.fire({ type });
-			}));
+			disposables.add(
+				provider.onDidChangePromptFiles(() => {
+					this._onDidChange.fire({ type });
+				})
+			);
 		}
 
 		this._onDidChange.fire({ type });
@@ -251,7 +270,7 @@ export class ChatExtensionCustomizationsService extends Disposable implements IC
 
 			try {
 				const files = await providerEntry.providePromptFiles({}, token);
-				this._providerWhenClauses.set(providerEntry, files?.flatMap(file => file.when ? [file.when] : []) ?? []);
+				this._providerWhenClauses.set(providerEntry, files?.flatMap(file => (file.when ? [file.when] : [])) ?? []);
 				this._updateContributedWhenKeys();
 				if (!files || token.isCancellationRequested) {
 					continue;
@@ -268,7 +287,7 @@ export class ChatExtensionCustomizationsService extends Disposable implements IC
 						name: file.name,
 						description: file.description,
 						when: file.when,
-						sessionTypes: file.sessionTypes,
+						sessionTypes: file.sessionTypes
 					} satisfies IExtensionPromptPath);
 				}
 			} catch (e) {
@@ -352,7 +371,9 @@ export class ChatExtensionCustomizationsService extends Disposable implements IC
 
 		// If sanitized name doesn't match folder name, use folder name (consistent with computeSkillDiscoveryInfo)
 		if (sanitizedName !== folderName) {
-			this.logger.debug(`[validateAndSanitizeSkillFile] Agent skill name "${sanitizedName}" does not match folder name "${folderName}", using folder name: ${uri}`);
+			this.logger.debug(
+				`[validateAndSanitizeSkillFile] Agent skill name "${sanitizedName}" does not match folder name "${folderName}", using folder name: ${uri}`
+			);
 			sanitizedName = folderName;
 		}
 

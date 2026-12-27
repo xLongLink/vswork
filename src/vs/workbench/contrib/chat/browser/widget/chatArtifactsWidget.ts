@@ -35,7 +35,7 @@ import { ChatInputStackSlot, setChatInputStackSlot } from './input/chatInputStac
 const ARTIFACT_TYPE_ICONS: Record<string, ThemeIcon> = {
 	devServer: Codicon.globe,
 	screenshot: Codicon.file,
-	plan: Codicon.book,
+	plan: Codicon.book
 };
 
 /**
@@ -100,7 +100,7 @@ export class ChatArtifactsWidget extends Disposable {
 		return {
 			totalCount,
 			treeElements,
-			treeHeight: itemsShown * ChatArtifactsWidget.ELEMENT_HEIGHT,
+			treeHeight: itemsShown * ChatArtifactsWidget.ELEMENT_HEIGHT
 		};
 	});
 
@@ -116,98 +116,108 @@ export class ChatArtifactsWidget extends Disposable {
 		@IFileService private readonly _fileService: IFileService,
 		@IFileDialogService private readonly _fileDialogService: IFileDialogService,
 		@IChatImageCarouselService private readonly _chatImageCarouselService: IChatImageCarouselService,
-		@ISharedWebContentExtractorService private readonly _webContentExtractorService: ISharedWebContentExtractorService,
+		@ISharedWebContentExtractorService private readonly _webContentExtractorService: ISharedWebContentExtractorService
 	) {
 		super();
 		this.domNode = dom.$('.chat-artifacts-widget');
 		this.domNode.style.display = 'none';
 
-		this._register(autorun(reader => {
-			const artifacts = this._currentArtifacts.read(reader);
+		this._register(
+			autorun(reader => {
+				const artifacts = this._currentArtifacts.read(reader);
 
-			dom.clearNode(this.domNode);
+				dom.clearNode(this.domNode);
 
-			if (!artifacts) {
-				this._setVisible(false);
-				return;
-			}
-
-			const store = reader.store;
-
-			const expandoContainer = dom.$('.chat-artifacts-expand');
-			const headerButton = store.add(new Button(expandoContainer, { supportIcons: true }));
-
-			const titleSection = dom.$('.chat-artifacts-title-section');
-			const expandIcon = dom.$('.expand-icon.codicon');
-			expandIcon.setAttribute('aria-hidden', 'true');
-			const titleElement = dom.$('.chat-artifacts-title');
-
-			titleSection.appendChild(expandIcon);
-			titleSection.appendChild(titleElement);
-			headerButton.element.appendChild(titleSection);
-
-			this.domNode.appendChild(expandoContainer);
-
-			const listContainer = dom.$('.chat-artifacts-list');
-			this.domNode.appendChild(listContainer);
-
-			const tree = store.add(this._instantiationService.createInstance(
-				WorkbenchObjectTree<ArtifactTreeElement>,
-				'ChatArtifactsTree',
-				listContainer,
-				new ChatArtifactsTreeDelegate(),
-				[
-					new ChatArtifactGroupRenderer(),
-					new ChatArtifactLeafRenderer(artifact => this._saveArtifact(artifact)),
-				],
-				{
-					alwaysConsumeMouseWheel: false,
-					accessibilityProvider: new ChatArtifactsAccessibilityProvider(),
-				},
-			));
-
-			store.add(tree.onDidOpen(e => {
-				if (!e.element) {
-					return;
-				}
-				if (isGroupNode(e.element)) {
-					if (e.element.onlyShowGroup) {
-						this._openGroupInCarousel(e.element);
-					}
-				} else if (isLeafNode(e.element)) {
-					this._openLeafArtifact(e.element.artifact);
-				}
-			}));
-
-			store.add(headerButton.onDidClick(() => {
-				this._isCollapsed.set(!this._isCollapsed.read(undefined), undefined);
-			}));
-
-			store.add(autorun(reader => {
-				const collapsed = this._isCollapsed.read(reader);
-				expandIcon.classList.toggle('codicon-chevron-down', !collapsed);
-				expandIcon.classList.toggle('codicon-chevron-right', collapsed);
-				headerButton.element.setAttribute('aria-expanded', String(!collapsed));
-				listContainer.style.display = collapsed ? 'none' : 'block';
-			}));
-
-			store.add(autorun(reader => {
-				const data = this._treeData.read(reader);
-				if (!data) {
+				if (!artifacts) {
 					this._setVisible(false);
 					return;
 				}
-				this._setVisible(true);
 
-				titleElement.textContent = data.totalCount === 1
-					? localize('chat.artifacts.one', "1 Artifact")
-					: localize('chat.artifacts.count', "{0} Artifacts", data.totalCount);
+				const store = reader.store;
 
-				tree.layout(data.treeHeight);
-				tree.getHTMLElement().style.height = `${data.treeHeight}px`;
-				tree.setChildren(null, data.treeElements);
-			}));
-		}));
+				const expandoContainer = dom.$('.chat-artifacts-expand');
+				const headerButton = store.add(new Button(expandoContainer, { supportIcons: true }));
+
+				const titleSection = dom.$('.chat-artifacts-title-section');
+				const expandIcon = dom.$('.expand-icon.codicon');
+				expandIcon.setAttribute('aria-hidden', 'true');
+				const titleElement = dom.$('.chat-artifacts-title');
+
+				titleSection.appendChild(expandIcon);
+				titleSection.appendChild(titleElement);
+				headerButton.element.appendChild(titleSection);
+
+				this.domNode.appendChild(expandoContainer);
+
+				const listContainer = dom.$('.chat-artifacts-list');
+				this.domNode.appendChild(listContainer);
+
+				const tree = store.add(
+					this._instantiationService.createInstance(
+						WorkbenchObjectTree<ArtifactTreeElement>,
+						'ChatArtifactsTree',
+						listContainer,
+						new ChatArtifactsTreeDelegate(),
+						[new ChatArtifactGroupRenderer(), new ChatArtifactLeafRenderer(artifact => this._saveArtifact(artifact))],
+						{
+							alwaysConsumeMouseWheel: false,
+							accessibilityProvider: new ChatArtifactsAccessibilityProvider()
+						}
+					)
+				);
+
+				store.add(
+					tree.onDidOpen(e => {
+						if (!e.element) {
+							return;
+						}
+						if (isGroupNode(e.element)) {
+							if (e.element.onlyShowGroup) {
+								this._openGroupInCarousel(e.element);
+							}
+						} else if (isLeafNode(e.element)) {
+							this._openLeafArtifact(e.element.artifact);
+						}
+					})
+				);
+
+				store.add(
+					headerButton.onDidClick(() => {
+						this._isCollapsed.set(!this._isCollapsed.read(undefined), undefined);
+					})
+				);
+
+				store.add(
+					autorun(reader => {
+						const collapsed = this._isCollapsed.read(reader);
+						expandIcon.classList.toggle('codicon-chevron-down', !collapsed);
+						expandIcon.classList.toggle('codicon-chevron-right', collapsed);
+						headerButton.element.setAttribute('aria-expanded', String(!collapsed));
+						listContainer.style.display = collapsed ? 'none' : 'block';
+					})
+				);
+
+				store.add(
+					autorun(reader => {
+						const data = this._treeData.read(reader);
+						if (!data) {
+							this._setVisible(false);
+							return;
+						}
+						this._setVisible(true);
+
+						titleElement.textContent =
+							data.totalCount === 1
+								? localize('chat.artifacts.one', '1 Artifact')
+								: localize('chat.artifacts.count', '{0} Artifacts', data.totalCount);
+
+						tree.layout(data.treeHeight);
+						tree.getHTMLElement().style.height = `${data.treeHeight}px`;
+						tree.setChildren(null, data.treeElements);
+					})
+				);
+			})
+		);
 	}
 
 	setSessionResource(sessionResource: URI | undefined): void {
@@ -248,7 +258,7 @@ export class ChatArtifactsWidget extends Disposable {
 				const editorOverride = getEditorOverrideForChatResource(uri, this._configurationService);
 				this._openerService.open(uri, {
 					fromUserGesture: true,
-					editorOptions: { override: editorOverride },
+					editorOptions: { override: editorOverride }
 				});
 			}
 		}
@@ -265,14 +275,14 @@ export class ChatArtifactsWidget extends Disposable {
 		const resolvedUriStr: string | undefined = await this._commandService.executeCommand(
 			'github.copilot.chat.tools.memory.resolveMemoryFileUri',
 			memoryPath,
-			sessionResource,
+			sessionResource
 		);
 		if (resolvedUriStr) {
 			const resolvedUri = URI.parse(resolvedUriStr);
 			const editorOverride = getEditorOverrideForChatResource(resolvedUri, this._configurationService);
 			this._openerService.open(resolvedUri, {
 				fromUserGesture: true,
-				editorOptions: { override: editorOverride },
+				editorOptions: { override: editorOverride }
 			});
 		}
 	}
@@ -301,13 +311,20 @@ export class ChatArtifactsWidget extends Disposable {
 
 function sourceDisplayName(source: ArtifactSource): string {
 	switch (source.kind) {
-		case 'rules': return localize('chat.artifacts.source.rules', "Rules");
-		case 'agent': return localize('chat.artifacts.source.agent', "Agent");
-		case 'subagent': return source.name ?? localize('chat.artifacts.source.subagent', "Subagent");
+		case 'rules':
+			return localize('chat.artifacts.source.rules', 'Rules');
+		case 'agent':
+			return localize('chat.artifacts.source.agent', 'Agent');
+		case 'subagent':
+			return source.name ?? localize('chat.artifacts.source.subagent', 'Subagent');
 	}
 }
 
-function buildTreeElementsFromGroups(sourceGroups: readonly IArtifactSourceGroup[], multiSource: boolean, onClearSource: (source: ArtifactSource) => void): IObjectTreeElement<ArtifactTreeElement>[] {
+function buildTreeElementsFromGroups(
+	sourceGroups: readonly IArtifactSourceGroup[],
+	multiSource: boolean,
+	onClearSource: (source: ArtifactSource) => void
+): IObjectTreeElement<ArtifactTreeElement>[] {
 	const elements: IObjectTreeElement<ArtifactTreeElement>[] = [];
 
 	for (const sourceGroup of sourceGroups) {
@@ -344,7 +361,7 @@ function buildTreeElementsFromGroups(sourceGroups: readonly IArtifactSourceGroup
 				groupName: displayName,
 				artifacts: group.artifacts,
 				onlyShowGroup: group.config.onlyShowGroup,
-				onClear,
+				onClear
 			};
 
 			if (group.config.onlyShowGroup) {
@@ -354,7 +371,7 @@ function buildTreeElementsFromGroups(sourceGroups: readonly IArtifactSourceGroup
 					element: groupNode,
 					collapsible: true,
 					collapsed: false,
-					children: group.artifacts.map((a): IObjectTreeElement<ArtifactTreeElement> => ({ element: { kind: 'leaf', artifact: a } })),
+					children: group.artifacts.map((a): IObjectTreeElement<ArtifactTreeElement> => ({ element: { kind: 'leaf', artifact: a } }))
 				});
 			}
 		}
@@ -369,13 +386,13 @@ function buildTreeElementsFromGroups(sourceGroups: readonly IArtifactSourceGroup
 					groupName: prefix,
 					artifacts: ungrouped,
 					onlyShowGroup: false,
-					onClear,
+					onClear
 				};
 				elements.push({
 					element: groupNode,
 					collapsible: true,
 					collapsed: false,
-					children: ungrouped.map((a): IObjectTreeElement<ArtifactTreeElement> => ({ element: { kind: 'leaf', artifact: a } })),
+					children: ungrouped.map((a): IObjectTreeElement<ArtifactTreeElement> => ({ element: { kind: 'leaf', artifact: a } }))
 				});
 			}
 		} else {
@@ -404,21 +421,19 @@ class ChatArtifactsTreeDelegate implements IListVirtualDelegate<ArtifactTreeElem
 		return ChatArtifactsWidget.ELEMENT_HEIGHT;
 	}
 	getTemplateId(element: ArtifactTreeElement): string {
-		return isGroupNode(element)
-			? ChatArtifactGroupRenderer.TEMPLATE_ID
-			: ChatArtifactLeafRenderer.TEMPLATE_ID;
+		return isGroupNode(element) ? ChatArtifactGroupRenderer.TEMPLATE_ID : ChatArtifactLeafRenderer.TEMPLATE_ID;
 	}
 }
 
 class ChatArtifactsAccessibilityProvider implements IListAccessibilityProvider<ArtifactTreeElement> {
 	getAriaLabel(element: ArtifactTreeElement): string | null {
 		if (isGroupNode(element)) {
-			return localize('chat.artifacts.group.aria', "{0} ({1} items)", element.groupName, element.artifacts.length);
+			return localize('chat.artifacts.group.aria', '{0} ({1} items)', element.groupName, element.artifacts.length);
 		}
 		return element.artifact.label;
 	}
 	getWidgetAriaLabel(): string {
-		return localize('chat.artifacts.widget.aria', "Chat Artifacts");
+		return localize('chat.artifacts.widget.aria', 'Chat Artifacts');
 	}
 }
 
@@ -463,12 +478,15 @@ class ChatArtifactGroupRenderer implements ITreeRenderer<ArtifactTreeElement, vo
 		templateData.actionBar.clear();
 		if (group.onClear) {
 			const clearFn = group.onClear;
-			templateData.actionBar.push(toAction({
-				id: 'chatArtifacts.clearSource',
-				label: localize('chat.artifacts.clearSource', "Clear"),
-				class: ThemeIcon.asClassName(Codicon.closeSmall),
-				run: () => clearFn(),
-			}), { icon: true, label: false });
+			templateData.actionBar.push(
+				toAction({
+					id: 'chatArtifacts.clearSource',
+					label: localize('chat.artifacts.clearSource', 'Clear'),
+					class: ThemeIcon.asClassName(Codicon.closeSmall),
+					run: () => clearFn()
+				}),
+				{ icon: true, label: false }
+			);
 		}
 	}
 
@@ -497,7 +515,7 @@ class ChatArtifactLeafRenderer implements ITreeRenderer<ArtifactTreeElement, voi
 	static readonly TEMPLATE_ID = 'chatArtifactLeafRenderer';
 	readonly templateId = ChatArtifactLeafRenderer.TEMPLATE_ID;
 
-	constructor(private readonly _onSave: (artifact: IChatArtifact) => void) { }
+	constructor(private readonly _onSave: (artifact: IChatArtifact) => void) {}
 
 	renderTemplate(container: HTMLElement): IArtifactLeafTemplate {
 		const row = dom.append(container, dom.$('.chat-artifacts-list-row'));
@@ -529,19 +547,23 @@ class ChatArtifactLeafRenderer implements ITreeRenderer<ArtifactTreeElement, voi
 		const actions = [];
 		if (onClear) {
 			const clearFn = onClear;
-			actions.push(toAction({
-				id: 'chatArtifacts.clearSource',
-				label: localize('chat.artifacts.clearSource', "Clear"),
-				class: ThemeIcon.asClassName(Codicon.closeSmall),
-				run: () => clearFn(),
-			}));
+			actions.push(
+				toAction({
+					id: 'chatArtifacts.clearSource',
+					label: localize('chat.artifacts.clearSource', 'Clear'),
+					class: ThemeIcon.asClassName(Codicon.closeSmall),
+					run: () => clearFn()
+				})
+			);
 		}
-		actions.push(toAction({
-			id: 'chatArtifacts.save',
-			label: localize('chat.artifacts.save', "Save artifact"),
-			class: ThemeIcon.asClassName(Codicon.save),
-			run: () => this._onSave(artifact),
-		}));
+		actions.push(
+			toAction({
+				id: 'chatArtifacts.save',
+				label: localize('chat.artifacts.save', 'Save artifact'),
+				class: ThemeIcon.asClassName(Codicon.save),
+				run: () => this._onSave(artifact)
+			})
+		);
 		templateData.actionBar.push(actions, { icon: true, label: false });
 	}
 

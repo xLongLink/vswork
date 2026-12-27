@@ -24,12 +24,19 @@ import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../../com
 import { IChatResponseViewModel } from '../../../common/model/chatViewModel.js';
 
 suite('ChatModelFeedbackSurveyService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const steps = [
-		{ kind: 'choice', id: 'routing', title: 'Right model?', options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }] },
-		{ kind: 'text', id: 'comments', title: 'Anything else?', maxLength: 200 },
+		{
+			kind: 'choice',
+			id: 'routing',
+			title: 'Right model?',
+			options: [
+				{ id: 'yes', label: 'Yes' },
+				{ id: 'no', label: 'No' }
+			]
+		},
+		{ kind: 'text', id: 'comments', title: 'Anything else?', maxLength: 200 }
 	];
 
 	/** Probabilities use their boundaries so no random source needs stubbing. */
@@ -39,7 +46,7 @@ suite('ChatModelFeedbackSurveyService', () => {
 			id: 'auto-routing',
 			match,
 			prompt,
-			steps,
+			steps
 		});
 	}
 
@@ -57,7 +64,10 @@ suite('ChatModelFeedbackSurveyService', () => {
 	}
 
 	/** Responses default to being the newest row, which is the only one that offers a survey. */
-	function createResponse(requestId: string, options?: { modelId?: string; resolvedModel?: string; sessionResource?: URI; isComplete?: boolean; isLast?: boolean }): IChatResponseViewModel {
+	function createResponse(
+		requestId: string,
+		options?: { modelId?: string; resolvedModel?: string; sessionResource?: URI; isComplete?: boolean; isLast?: boolean }
+	): IChatResponseViewModel {
 		return {
 			requestId,
 			sessionResource: options?.sessionResource ?? defaultSession,
@@ -66,17 +76,19 @@ suite('ChatModelFeedbackSurveyService', () => {
 			isCanceled: false,
 			errorDetails: undefined,
 			result: options?.resolvedModel ? { metadata: { resolvedModel: options.resolvedModel } } : undefined,
-			model: { request: { modelId: options?.modelId ?? 'copilot/auto', modeInfo: { telemetryModeId: 'agent' } } },
+			model: { request: { modelId: options?.modelId ?? 'copilot/auto', modeInfo: { telemetryModeId: 'agent' } } }
 		} as unknown as IChatResponseViewModel;
 	}
 
-	async function createService(options: {
-		treatment?: string;
-		feedbackEnabled?: boolean;
-		onDidRefetchAssignments?: Event<void>;
-		getTreatment?: () => string | undefined;
-		models?: Readonly<Record<string, Pick<ILanguageModelChatMetadata, 'id' | 'vendor' | 'modelGroup'>>>;
-	} = {}) {
+	async function createService(
+		options: {
+			treatment?: string;
+			feedbackEnabled?: boolean;
+			onDidRefetchAssignments?: Event<void>;
+			getTreatment?: () => string | undefined;
+			models?: Readonly<Record<string, Pick<ILanguageModelChatMetadata, 'id' | 'vendor' | 'modelGroup'>>>;
+		} = {}
+	) {
 		const events: IChatModelFeedbackSurveyTelemetryEvent[] = [];
 		const publicEvents: { readonly eventName: string; readonly data: Partial<IChatModelFeedbackSurveyTelemetryEvent> }[] = [];
 		const instantiationService = disposables.add(new TestInstantiationService());
@@ -89,23 +101,26 @@ suite('ChatModelFeedbackSurveyService', () => {
 			onDidRefetchAssignments: options.onDidRefetchAssignments ?? Event.None,
 			getCurrentExperiments: async () => [],
 			getTreatmentWithAssignment: async () => ({ value: undefined, hasAssignment: Promise.resolve(false) }),
-			addTelemetryAssignmentFilter(_filter: IAssignmentFilter): void { },
-			getTreatment: async <T extends string | number | boolean>() => (options.getTreatment
-				? options.getTreatment()
-				: options.treatment ?? payload) as T | undefined,
+			addTelemetryAssignmentFilter(_filter: IAssignmentFilter): void {},
+			getTreatment: async <T extends string | number | boolean>() =>
+				(options.getTreatment ? options.getTreatment() : (options.treatment ?? payload)) as T | undefined
 		} satisfies IWorkbenchAssignmentService);
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(IStorageService, disposables.add(new InMemoryStorageService()));
 		instantiationService.stub(ITelemetryService, {
 			telemetryLevel: TelemetryLevel.USAGE,
-			publicLog2: (eventName: string, data: Partial<IChatModelFeedbackSurveyTelemetryEvent>) => { publicEvents.push({ eventName, data }); },
+			publicLog2: (eventName: string, data: Partial<IChatModelFeedbackSurveyTelemetryEvent>) => {
+				publicEvents.push({ eventName, data });
+			}
 		} as unknown as ITelemetryService);
 		instantiationService.stub(ICommandService, {
-			executeCommand: async (_id: string, event: IChatModelFeedbackSurveyTelemetryEvent) => { events.push(event); },
+			executeCommand: async (_id: string, event: IChatModelFeedbackSurveyTelemetryEvent) => {
+				events.push(event);
+			}
 		} as unknown as ICommandService);
 		instantiationService.stub(ILanguageModelsService, {
 			lookupLanguageModel: (id: string) => options.models?.[id],
-			getVendors: () => [{ vendor: 'copilot', isDefault: true }],
+			getVendors: () => [{ vendor: 'copilot', isDefault: true }]
 		} as unknown as ILanguageModelsService);
 		instantiationService.stub(IChatSessionsService, { getChatSessionContribution: () => undefined } as unknown as IChatSessionsService);
 		const disposeSession = disposables.add(new Emitter<{ readonly sessionResources: readonly URI[]; readonly reason: 'cleared' | 'disposed' }>());
@@ -124,29 +139,35 @@ suite('ChatModelFeedbackSurveyService', () => {
 		const first = service.getSurvey(response);
 		const second = service.getSurvey(response);
 
-		assert.deepStrictEqual({
-			offered: !!first,
-			status: first?.status,
-			stableInstance: first?.instanceId === second?.instanceId,
-			reportedKinds: events.map(e => e.kind),
-		}, {
-			offered: true,
-			status: ChatModelFeedbackSurveyStatus.Collapsed,
-			stableInstance: true,
-			reportedKinds: ['shown'],
-		});
+		assert.deepStrictEqual(
+			{
+				offered: !!first,
+				status: first?.status,
+				stableInstance: first?.instanceId === second?.instanceId,
+				reportedKinds: events.map(e => e.kind)
+			},
+			{
+				offered: true,
+				status: ChatModelFeedbackSurveyStatus.Collapsed,
+				stableInstance: true,
+				reportedKinds: ['shown']
+			}
+		);
 	});
 
 	test('withholds the survey when the response does not qualify', async () => {
 		const { service } = await createService();
 
-		assert.deepStrictEqual({
-			wrongModel: service.getSurvey(createResponse('req-1', { modelId: 'copilot/gpt-5.2' })),
-			stillStreaming: service.getSurvey(createResponse('req-2', { isComplete: false })),
-		}, {
-			wrongModel: undefined,
-			stillStreaming: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				wrongModel: service.getSurvey(createResponse('req-1', { modelId: 'copilot/gpt-5.2' })),
+				stillStreaming: service.getSurvey(createResponse('req-2', { isComplete: false }))
+			},
+			{
+				wrongModel: undefined,
+				stillStreaming: undefined
+			}
+		);
 	});
 
 	test('reports each step as it is answered so an abandoned survey still yields data', async () => {
@@ -159,13 +180,16 @@ suite('ChatModelFeedbackSurveyService', () => {
 		service.setCommentDraft(response, 'some thoughts');
 		service.dismiss(response);
 
-		assert.deepStrictEqual(events.map(e => ({ kind: e.kind, stepId: e.stepId, answerId: e.answerId, comment: e.comment })), [
-			{ kind: 'shown', stepId: undefined, answerId: undefined, comment: undefined },
-			{ kind: 'opened', stepId: undefined, answerId: undefined, comment: undefined },
-			{ kind: 'step', stepId: 'routing', answerId: 'yes', comment: undefined },
-			{ kind: 'step', stepId: 'comments', answerId: undefined, comment: 'some thoughts' },
-			{ kind: 'dismissed', stepId: undefined, answerId: undefined, comment: undefined },
-		]);
+		assert.deepStrictEqual(
+			events.map(e => ({ kind: e.kind, stepId: e.stepId, answerId: e.answerId, comment: e.comment })),
+			[
+				{ kind: 'shown', stepId: undefined, answerId: undefined, comment: undefined },
+				{ kind: 'opened', stepId: undefined, answerId: undefined, comment: undefined },
+				{ kind: 'step', stepId: 'routing', answerId: 'yes', comment: undefined },
+				{ kind: 'step', stepId: 'comments', answerId: undefined, comment: 'some thoughts' },
+				{ kind: 'dismissed', stepId: undefined, answerId: undefined, comment: undefined }
+			]
+		);
 	});
 
 	test('mirrors the multiple choice funnel to VS Code telemetry without free text', async () => {
@@ -178,66 +202,75 @@ suite('ChatModelFeedbackSurveyService', () => {
 		service.setCommentDraft(response, 'some thoughts');
 		service.submit(response, 'some thoughts');
 
-		assert.deepStrictEqual({
-			names: [...new Set(publicEvents.map(e => e.eventName))],
-			// The comment step is free text, so it only reaches restricted telemetry.
-			events: publicEvents.map(({ data }) => ({ kind: data.kind, stepId: data.stepId, answerId: data.answerId })),
-			leakedComment: publicEvents.some(({ data }) => data.comment !== undefined),
-			dimensions: pickDimensions(publicEvents[0].data),
-		}, {
-			names: ['chatModelFeedbackSurvey'],
-			events: [
-				{ kind: 'shown', stepId: undefined, answerId: undefined },
-				{ kind: 'opened', stepId: undefined, answerId: undefined },
-				{ kind: 'step', stepId: 'routing', answerId: 'yes' },
-				{ kind: 'submitted', stepId: undefined, answerId: undefined },
-			],
-			leakedComment: false,
-			dimensions: { modelId: 'auto', resolvedModelId: 'gpt-5.2', modeId: 'agent', harness: undefined, sessionType: 'local' },
-		});
+		assert.deepStrictEqual(
+			{
+				names: [...new Set(publicEvents.map(e => e.eventName))],
+				// The comment step is free text, so it only reaches restricted telemetry.
+				events: publicEvents.map(({ data }) => ({ kind: data.kind, stepId: data.stepId, answerId: data.answerId })),
+				leakedComment: publicEvents.some(({ data }) => data.comment !== undefined),
+				dimensions: pickDimensions(publicEvents[0].data)
+			},
+			{
+				names: ['chatModelFeedbackSurvey'],
+				events: [
+					{ kind: 'shown', stepId: undefined, answerId: undefined },
+					{ kind: 'opened', stepId: undefined, answerId: undefined },
+					{ kind: 'step', stepId: 'routing', answerId: 'yes' },
+					{ kind: 'submitted', stepId: undefined, answerId: undefined }
+				],
+				leakedComment: false,
+				dimensions: { modelId: 'auto', resolvedModelId: 'gpt-5.2', modeId: 'agent', harness: undefined, sessionType: 'local' }
+			}
+		);
 	});
 
 	test('keeps models the user brought out of VS Code telemetry', async () => {
 		const { service, events, publicEvents } = await createService({
 			treatment: makePayload({}, { selectedModels: ['private-deployment'] }),
-			models: { 'ollama/private-deployment': { id: 'private-deployment', vendor: 'ollama' } },
+			models: { 'ollama/private-deployment': { id: 'private-deployment', vendor: 'ollama' } }
 		});
 		const response = createResponse('req-1', { modelId: 'ollama/private-deployment', resolvedModel: 'private-resolved' });
 
 		service.getSurvey(response);
 
-		assert.deepStrictEqual({
-			offered: events.length,
-			dimensions: pickDimensions(publicEvents[0].data),
-			leakedIdentifier: JSON.stringify(publicEvents).includes('private'),
-		}, {
-			offered: 1,
-			dimensions: { modelId: 'unknown', resolvedModelId: undefined, modeId: 'agent', harness: undefined, sessionType: 'local' },
-			leakedIdentifier: false,
-		});
+		assert.deepStrictEqual(
+			{
+				offered: events.length,
+				dimensions: pickDimensions(publicEvents[0].data),
+				leakedIdentifier: JSON.stringify(publicEvents).includes('private')
+			},
+			{
+				offered: 1,
+				dimensions: { modelId: 'unknown', resolvedModelId: undefined, modeId: 'agent', harness: undefined, sessionType: 'local' },
+				leakedIdentifier: false
+			}
+		);
 	});
 
 	test('keeps the connection authority of a remote Agent Host out of VS Code telemetry', async () => {
 		const { service, events, publicEvents } = await createService({
 			models: {
-				'remote-host.example-copilotcli/auto': { id: 'auto', vendor: 'remote-host.example-copilotcli', modelGroup: { id: 'copilotcli' } },
-			},
+				'remote-host.example-copilotcli/auto': { id: 'auto', vendor: 'remote-host.example-copilotcli', modelGroup: { id: 'copilotcli' } }
+			}
 		});
 		const sessionResource = URI.from({ scheme: 'remote-host.example-copilotcli', path: '/session-1' });
 		const response = createResponse('req-1', { modelId: 'remote-host.example-copilotcli/auto', sessionResource });
 
 		service.getSurvey(response);
 
-		assert.deepStrictEqual({
-			public: pickDimensions(publicEvents[0].data),
-			leakedAuthority: JSON.stringify(publicEvents).includes('host.example'),
-			// Restricted telemetry is unchanged.
-			restrictedSessionType: events[0].sessionType,
-		}, {
-			public: { modelId: 'auto', resolvedModelId: undefined, modeId: 'agent', harness: 'copilotcli', sessionType: 'remote-agent-host' },
-			leakedAuthority: false,
-			restrictedSessionType: 'remote-host.example-copilotcli',
-		});
+		assert.deepStrictEqual(
+			{
+				public: pickDimensions(publicEvents[0].data),
+				leakedAuthority: JSON.stringify(publicEvents).includes('host.example'),
+				// Restricted telemetry is unchanged.
+				restrictedSessionType: events[0].sessionType
+			},
+			{
+				public: { modelId: 'auto', resolvedModelId: undefined, modeId: 'agent', harness: 'copilotcli', sessionType: 'remote-agent-host' },
+				leakedAuthority: false,
+				restrictedSessionType: 'remote-host.example-copilotcli'
+			}
+		);
 	});
 
 	test('ignores answers that are not configured options', async () => {
@@ -248,7 +281,10 @@ suite('ChatModelFeedbackSurveyService', () => {
 
 		service.answerChoice(response, 'routing', 'injected-value');
 
-		assert.deepStrictEqual(events.map(e => e.kind), ['shown', 'opened']);
+		assert.deepStrictEqual(
+			events.map(e => e.kind),
+			['shown', 'opened']
+		);
 	});
 
 	test('acknowledges an answered response instead of re-asking, without removing the control', async () => {
@@ -259,25 +295,28 @@ suite('ChatModelFeedbackSurveyService', () => {
 		service.submit(response, 'done');
 
 		const afterSubmit = service.getSurvey(response);
-		service.dismiss(response);      // close the acknowledgement
-		service.toggle(response);         // and reopen it
+		service.dismiss(response); // close the acknowledgement
+		service.toggle(response); // and reopen it
 
-		assert.deepStrictEqual({
-			stillAvailable: !!afterSubmit,
-			isSubmitted: afterSubmit?.isSubmitted,
-			reopened: service.getSurvey(response)?.isSubmitted,
-			// Reopening an answered survey must not inflate the funnel.
-			opens: events.filter(e => e.kind === 'opened').length,
-			submissions: events.filter(e => e.kind === 'submitted').length,
-			dismissals: events.filter(e => e.kind === 'dismissed').length,
-		}, {
-			stillAvailable: true,
-			isSubmitted: true,
-			reopened: true,
-			opens: 1,
-			submissions: 1,
-			dismissals: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				stillAvailable: !!afterSubmit,
+				isSubmitted: afterSubmit?.isSubmitted,
+				reopened: service.getSurvey(response)?.isSubmitted,
+				// Reopening an answered survey must not inflate the funnel.
+				opens: events.filter(e => e.kind === 'opened').length,
+				submissions: events.filter(e => e.kind === 'submitted').length,
+				dismissals: events.filter(e => e.kind === 'dismissed').length
+			},
+			{
+				stillAvailable: true,
+				isSubmitted: true,
+				reopened: true,
+				opens: 1,
+				submissions: 1,
+				dismissals: 0
+			}
+		);
 	});
 
 	test('offers the survey only on the newest response', async () => {
@@ -286,13 +325,16 @@ suite('ChatModelFeedbackSurveyService', () => {
 		const older = createResponse('req-1', { isLast: false });
 		const newest = createResponse('req-2');
 
-		assert.deepStrictEqual({
-			older: service.getSurvey(older),
-			newest: !!service.getSurvey(newest),
-		}, {
-			older: undefined,
-			newest: true,
-		});
+		assert.deepStrictEqual(
+			{
+				older: service.getSurvey(older),
+				newest: !!service.getSurvey(newest)
+			},
+			{
+				older: undefined,
+				newest: true
+			}
+		);
 	});
 
 	test('drops the control from a response once a newer one arrives', async () => {
@@ -328,17 +370,20 @@ suite('ChatModelFeedbackSurveyService', () => {
 		service.getSurvey(second);
 		service.toggle(second);
 
-		assert.deepStrictEqual({
-			// Closed by the second opening, then dropped because it is no longer the newest row.
-			first: service.getSurvey(createResponse('req-1', { isLast: false })),
-			second: service.getSurvey(second)?.status,
-			// Being superseded is the UI moving on, so it is not reported as a dismissal.
-			dismissals: events.filter(e => e.kind === 'dismissed').length,
-		}, {
-			first: undefined,
-			second: ChatModelFeedbackSurveyStatus.Open,
-			dismissals: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				// Closed by the second opening, then dropped because it is no longer the newest row.
+				first: service.getSurvey(createResponse('req-1', { isLast: false })),
+				second: service.getSurvey(second)?.status,
+				// Being superseded is the UI moving on, so it is not reported as a dismissal.
+				dismissals: events.filter(e => e.kind === 'dismissed').length
+			},
+			{
+				first: undefined,
+				second: ChatModelFeedbackSurveyStatus.Open,
+				dismissals: 0
+			}
+		);
 	});
 
 	test('leaves other sessions alone when a new response supersedes one', async () => {
@@ -352,13 +397,16 @@ suite('ChatModelFeedbackSurveyService', () => {
 		service.getSurvey(createResponse('req-1'));
 		service.getSurvey(createResponse('req-2'));
 
-		assert.deepStrictEqual({
-			sameInstance: service.getSurvey(other)?.instanceId === otherInstance,
-			shownForOther: events.filter(e => e.kind === 'shown' && e.requestId === 'other-1').length,
-		}, {
-			sameInstance: true,
-			shownForOther: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				sameInstance: service.getSurvey(other)?.instanceId === otherInstance,
+				shownForOther: events.filter(e => e.kind === 'shown' && e.requestId === 'other-1').length
+			},
+			{
+				sameInstance: true,
+				shownForOther: 1
+			}
+		);
 	});
 
 	test('does not let an automatic prompt displace a survey being answered', async () => {
@@ -371,13 +419,16 @@ suite('ChatModelFeedbackSurveyService', () => {
 		// The next response would normally auto open, but the user is mid answer.
 		const second = createResponse('req-2');
 
-		assert.deepStrictEqual({
-			first: service.getSurvey(createResponse('req-1', { isLast: false }))?.status,
-			second: service.getSurvey(second)?.status,
-		}, {
-			first: ChatModelFeedbackSurveyStatus.Open,
-			second: ChatModelFeedbackSurveyStatus.Collapsed,
-		});
+		assert.deepStrictEqual(
+			{
+				first: service.getSurvey(createResponse('req-1', { isLast: false }))?.status,
+				second: service.getSurvey(second)?.status
+			},
+			{
+				first: ChatModelFeedbackSurveyStatus.Open,
+				second: ChatModelFeedbackSurveyStatus.Collapsed
+			}
+		);
 	});
 
 	test('stops a stale response being prompted once a newer one arrives', async () => {
@@ -403,18 +454,21 @@ suite('ChatModelFeedbackSurveyService', () => {
 		const closed = service.getSurvey(response)?.status;
 		service.toggle(response);
 
-		assert.deepStrictEqual({
-			opened,
-			closed,
-			reopened: service.getSurvey(response)?.status,
-			kinds: events.map(e => e.kind),
-		}, {
-			opened: ChatModelFeedbackSurveyStatus.Open,
-			closed: ChatModelFeedbackSurveyStatus.Collapsed,
-			reopened: ChatModelFeedbackSurveyStatus.Open,
-			// Closing by the control is a dismissal, exactly as the X and Escape are.
-			kinds: ['shown', 'opened', 'dismissed', 'opened'],
-		});
+		assert.deepStrictEqual(
+			{
+				opened,
+				closed,
+				reopened: service.getSurvey(response)?.status,
+				kinds: events.map(e => e.kind)
+			},
+			{
+				opened: ChatModelFeedbackSurveyStatus.Open,
+				closed: ChatModelFeedbackSurveyStatus.Collapsed,
+				reopened: ChatModelFeedbackSurveyStatus.Open,
+				// Closing by the control is a dismissal, exactly as the X and Escape are.
+				kinds: ['shown', 'opened', 'dismissed', 'opened']
+			}
+		);
 	});
 
 	test('toggling an acknowledgement closed does not report a second dismissal', async () => {
@@ -424,21 +478,24 @@ suite('ChatModelFeedbackSurveyService', () => {
 		service.toggle(response);
 		service.submit(response, 'done');
 
-		service.toggle(response);   // hide the acknowledgement
+		service.toggle(response); // hide the acknowledgement
 		const hidden = service.getSurvey(response)?.status;
-		service.toggle(response);   // and show it again
+		service.toggle(response); // and show it again
 
-		assert.deepStrictEqual({
-			hidden,
-			shownAgain: service.getSurvey(response)?.isSubmitted,
-			dismissals: events.filter(e => e.kind === 'dismissed').length,
-			opens: events.filter(e => e.kind === 'opened').length,
-		}, {
-			hidden: ChatModelFeedbackSurveyStatus.Collapsed,
-			shownAgain: true,
-			dismissals: 0,
-			opens: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				hidden,
+				shownAgain: service.getSurvey(response)?.isSubmitted,
+				dismissals: events.filter(e => e.kind === 'dismissed').length,
+				opens: events.filter(e => e.kind === 'opened').length
+			},
+			{
+				hidden: ChatModelFeedbackSurveyStatus.Collapsed,
+				shownAgain: true,
+				dismissals: 0,
+				opens: 1
+			}
+		);
 	});
 
 	test('stops offering a survey once feedback is switched off', async () => {
@@ -463,7 +520,9 @@ suite('ChatModelFeedbackSurveyService', () => {
 	});
 
 	test('preserves the session prompt budget on model unload but resets it on deletion', async () => {
-		const { service, events, disposeSession } = await createService({ treatment: makePayload({ chance: { initial: 1 }, maxPerSession: 1, cooldownDays: 0 }) });
+		const { service, events, disposeSession } = await createService({
+			treatment: makePayload({ chance: { initial: 1 }, maxPerSession: 1, cooldownDays: 0 })
+		});
 		const firstResponse = createResponse('req-1');
 		const first = service.getSurvey(firstResponse)?.status;
 		service.dismiss(firstResponse);
@@ -473,13 +532,16 @@ suite('ChatModelFeedbackSurveyService', () => {
 		disposeSession.fire({ sessionResources: [defaultSession], reason: 'cleared' });
 		const afterDeletion = service.getSurvey(createResponse('req-3'))?.status;
 
-		assert.deepStrictEqual({
-			statuses: [first, afterUnload, afterDeletion],
-			triggers: events.filter(e => e.kind === 'opened').map(e => e.trigger),
-		}, {
-			statuses: [ChatModelFeedbackSurveyStatus.Open, ChatModelFeedbackSurveyStatus.Collapsed, ChatModelFeedbackSurveyStatus.Open],
-			triggers: ['chance', 'chance'],
-		});
+		assert.deepStrictEqual(
+			{
+				statuses: [first, afterUnload, afterDeletion],
+				triggers: events.filter(e => e.kind === 'opened').map(e => e.trigger)
+			},
+			{
+				statuses: [ChatModelFeedbackSurveyStatus.Open, ChatModelFeedbackSurveyStatus.Collapsed, ChatModelFeedbackSurveyStatus.Open],
+				triggers: ['chance', 'chance']
+			}
+		);
 	});
 
 	test('releases in-progress response state on model unload so another session can prompt', async () => {
@@ -493,17 +555,20 @@ suite('ChatModelFeedbackSurveyService', () => {
 		const other = service.getSurvey(otherResponse);
 		const restored = service.getSurvey(createResponse('req-1'));
 
-		assert.deepStrictEqual({
-			firstStatus: first?.status,
-			otherStatus: other?.status,
-			freshInstance: restored?.instanceId !== first?.instanceId,
-			commentDraft: restored?.commentDraft,
-		}, {
-			firstStatus: ChatModelFeedbackSurveyStatus.Open,
-			otherStatus: ChatModelFeedbackSurveyStatus.Open,
-			freshInstance: true,
-			commentDraft: '',
-		});
+		assert.deepStrictEqual(
+			{
+				firstStatus: first?.status,
+				otherStatus: other?.status,
+				freshInstance: restored?.instanceId !== first?.instanceId,
+				commentDraft: restored?.commentDraft
+			},
+			{
+				firstStatus: ChatModelFeedbackSurveyStatus.Open,
+				otherStatus: ChatModelFeedbackSurveyStatus.Open,
+				freshInstance: true,
+				commentDraft: ''
+			}
+		);
 	});
 
 	test('keeps the control on the newest response even after the prompt budget is spent', async () => {
@@ -514,17 +579,20 @@ suite('ChatModelFeedbackSurveyService', () => {
 		const second = service.getSurvey(createResponse('req-2'));
 		const third = service.getSurvey(createResponse('req-3'));
 
-		assert.deepStrictEqual({
-			available: [!!first, !!second, !!third],
-			autoOpened: [first?.status, second?.status, third?.status],
-		}, {
-			available: [true, true, true],
-			autoOpened: [
-				ChatModelFeedbackSurveyStatus.Open, // the one automatic prompt this session allows
-				ChatModelFeedbackSurveyStatus.Collapsed,
-				ChatModelFeedbackSurveyStatus.Collapsed,
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				available: [!!first, !!second, !!third],
+				autoOpened: [first?.status, second?.status, third?.status]
+			},
+			{
+				available: [true, true, true],
+				autoOpened: [
+					ChatModelFeedbackSurveyStatus.Open, // the one automatic prompt this session allows
+					ChatModelFeedbackSurveyStatus.Collapsed,
+					ChatModelFeedbackSurveyStatus.Collapsed
+				]
+			}
+		);
 	});
 
 	test('manual activation always opens, whatever the prompting rules say', async () => {
@@ -539,17 +607,20 @@ suite('ChatModelFeedbackSurveyService', () => {
 		const beforeManual = service.getSurvey(second)?.status;
 		service.toggle(second);
 
-		assert.deepStrictEqual({
-			autoStatus,
-			beforeManual,
-			afterManual: service.getSurvey(second)?.status,
-			triggers: events.filter(e => e.kind === 'opened').map(e => e.trigger),
-		}, {
-			autoStatus: ChatModelFeedbackSurveyStatus.Open,
-			beforeManual: ChatModelFeedbackSurveyStatus.Collapsed,
-			afterManual: ChatModelFeedbackSurveyStatus.Open,
-			triggers: ['chance', 'manual'],
-		});
+		assert.deepStrictEqual(
+			{
+				autoStatus,
+				beforeManual,
+				afterManual: service.getSurvey(second)?.status,
+				triggers: events.filter(e => e.kind === 'opened').map(e => e.trigger)
+			},
+			{
+				autoStatus: ChatModelFeedbackSurveyStatus.Open,
+				beforeManual: ChatModelFeedbackSurveyStatus.Collapsed,
+				afterManual: ChatModelFeedbackSurveyStatus.Open,
+				triggers: ['chance', 'manual']
+			}
+		);
 	});
 
 	test('ramps the odds with each response that passes without prompting', async () => {
@@ -557,13 +628,10 @@ suite('ChatModelFeedbackSurveyService', () => {
 		// has probability 0 and the second, after one miss, has probability 1.
 		const { service } = await createService({ treatment: makePayload({ chance: { initial: 0, increment: 1 }, maxPerSession: 5, cooldownDays: 0 }) });
 
-		assert.deepStrictEqual([
-			service.getSurvey(createResponse('req-1'))?.status,
-			service.getSurvey(createResponse('req-2'))?.status,
-		], [
-			ChatModelFeedbackSurveyStatus.Collapsed,
-			ChatModelFeedbackSurveyStatus.Open,
-		]);
+		assert.deepStrictEqual(
+			[service.getSurvey(createResponse('req-1'))?.status, service.getSurvey(createResponse('req-2'))?.status],
+			[ChatModelFeedbackSurveyStatus.Collapsed, ChatModelFeedbackSurveyStatus.Open]
+		);
 	});
 
 	test('prompts on switching away from the surveyed model, and only within the trigger rules', async () => {
@@ -578,15 +646,18 @@ suite('ChatModelFeedbackSurveyService', () => {
 		disabled.service.getSurvey(disabledResponse);
 		disabled.service.notifyModelSwitchedAway(defaultSession, 'copilot/auto', 'copilot/gpt-5.2');
 
-		assert.deepStrictEqual({
-			enabled: enabled.service.getSurvey(enabledResponse)?.status,
-			enabledTrigger: enabled.events.filter(e => e.kind === 'opened').map(e => e.trigger),
-			disabled: disabled.service.getSurvey(disabledResponse)?.status,
-		}, {
-			enabled: ChatModelFeedbackSurveyStatus.Open,
-			enabledTrigger: ['modelSwitchedAway'],
-			disabled: ChatModelFeedbackSurveyStatus.Collapsed,
-		});
+		assert.deepStrictEqual(
+			{
+				enabled: enabled.service.getSurvey(enabledResponse)?.status,
+				enabledTrigger: enabled.events.filter(e => e.kind === 'opened').map(e => e.trigger),
+				disabled: disabled.service.getSurvey(disabledResponse)?.status
+			},
+			{
+				enabled: ChatModelFeedbackSurveyStatus.Open,
+				enabledTrigger: ['modelSwitchedAway'],
+				disabled: ChatModelFeedbackSurveyStatus.Collapsed
+			}
+		);
 	});
 
 	test('ignores model switches that are not away from the surveyed model', async () => {
@@ -602,13 +673,16 @@ suite('ChatModelFeedbackSurveyService', () => {
 		// Moving between two surveyed models is not abandoning the thing being surveyed.
 		service.notifyModelSwitchedAway(defaultSession, 'copilot/auto', 'agent-host-copilotcli:auto');
 
-		assert.deepStrictEqual({
-			afterUnrelated,
-			afterMatchedToMatched: service.getSurvey(unrelated)?.status,
-		}, {
-			afterUnrelated: ChatModelFeedbackSurveyStatus.Collapsed,
-			afterMatchedToMatched: ChatModelFeedbackSurveyStatus.Collapsed,
-		});
+		assert.deepStrictEqual(
+			{
+				afterUnrelated,
+				afterMatchedToMatched: service.getSurvey(unrelated)?.status
+			},
+			{
+				afterUnrelated: ChatModelFeedbackSurveyStatus.Collapsed,
+				afterMatchedToMatched: ChatModelFeedbackSurveyStatus.Collapsed
+			}
+		);
 	});
 
 	test('completes a survey whose last step is a choice, since it has no submit button', async () => {
@@ -616,7 +690,17 @@ suite('ChatModelFeedbackSurveyService', () => {
 			version: CHAT_MODEL_FEEDBACK_SURVEY_CONFIG_VERSION,
 			id: 'choice-only',
 			match: { selectedModels: ['auto'] },
-			steps: [{ kind: 'choice', id: 'routing', title: 'Right model?', options: [{ id: 'yes', label: 'Yes' }, { id: 'no', label: 'No' }] }],
+			steps: [
+				{
+					kind: 'choice',
+					id: 'routing',
+					title: 'Right model?',
+					options: [
+						{ id: 'yes', label: 'Yes' },
+						{ id: 'no', label: 'No' }
+					]
+				}
+			]
 		});
 		const { service, events } = await createService({ treatment: choiceOnly });
 		const response = createResponse('req-1');
@@ -625,14 +709,17 @@ suite('ChatModelFeedbackSurveyService', () => {
 
 		service.answerChoice(response, 'routing', 'yes');
 
-		assert.deepStrictEqual({
-			kinds: events.map(e => e.kind),
-			// The survey is over, so it acknowledges rather than asking again.
-			isSubmitted: service.getSurvey(response)?.isSubmitted,
-		}, {
-			kinds: ['shown', 'opened', 'step', 'submitted'],
-			isSubmitted: true,
-		});
+		assert.deepStrictEqual(
+			{
+				kinds: events.map(e => e.kind),
+				// The survey is over, so it acknowledges rather than asking again.
+				isSubmitted: service.getSurvey(response)?.isSubmitted
+			},
+			{
+				kinds: ['shown', 'opened', 'step', 'submitted'],
+				isSubmitted: true
+			}
+		);
 	});
 
 	test('keeps an open survey and its budget when the treatment stops resolving to a usable config', async () => {
@@ -666,16 +753,19 @@ suite('ChatModelFeedbackSurveyService', () => {
 		const unconfigured = await createService({ treatment: UNUSABLE_PAYLOAD });
 		const feedbackOff = await createService({ feedbackEnabled: false });
 
-		assert.deepStrictEqual({
-			unconfiguredSurvey: unconfigured.service.getSurvey(createResponse('req-1')),
-			unconfiguredEvents: unconfigured.events,
-			feedbackOffSurvey: feedbackOff.service.getSurvey(createResponse('req-1')),
-			feedbackOffEvents: feedbackOff.events,
-		}, {
-			unconfiguredSurvey: undefined,
-			unconfiguredEvents: [],
-			feedbackOffSurvey: undefined,
-			feedbackOffEvents: [],
-		});
+		assert.deepStrictEqual(
+			{
+				unconfiguredSurvey: unconfigured.service.getSurvey(createResponse('req-1')),
+				unconfiguredEvents: unconfigured.events,
+				feedbackOffSurvey: feedbackOff.service.getSurvey(createResponse('req-1')),
+				feedbackOffEvents: feedbackOff.events
+			},
+			{
+				unconfiguredSurvey: undefined,
+				unconfiguredEvents: [],
+				feedbackOffSurvey: undefined,
+				feedbackOffEvents: []
+			}
+		);
 	});
 });

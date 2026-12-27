@@ -31,14 +31,19 @@ export class TestConnection extends Disposable {
 					} else {
 						queueMicrotask(() => this.incoming.fire(buffer));
 					}
-				},
+				}
 			},
-			onDidClientDisconnect: this.onDidDisconnect.event,
+			onDidClientDisconnect: this.onDidDisconnect.event
 		});
-		this.client = this._register(new IPCClient({
-			onMessage: this.incoming.event,
-			send: buffer => queueMicrotask(() => this.outgoing.fire(buffer)),
-		}, context));
+		this.client = this._register(
+			new IPCClient(
+				{
+					onMessage: this.incoming.event,
+					send: buffer => queueMicrotask(() => this.outgoing.fire(buffer))
+				},
+				context
+			)
+		);
 		this.channel = this.client.getChannel(GITHUB_CHANNEL_NAME);
 	}
 

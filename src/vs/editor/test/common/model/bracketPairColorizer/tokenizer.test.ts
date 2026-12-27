@@ -18,7 +18,6 @@ import { TextModel } from '../../../../common/model/textModel.js';
 import { createModelServices, instantiateTextModel } from '../../testTextModel.js';
 
 suite('Bracket Pair Colorizer - Tokenizer', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Basic', () => {
@@ -35,14 +34,26 @@ suite('Bracket Pair Colorizer - Tokenizer', () => {
 		const tStandard = (text: string) => new TokenInfo(text, encodedMode1, StandardTokenType.Other, true);
 		const tComment = (text: string) => new TokenInfo(text, encodedMode1, StandardTokenType.Comment, true);
 		const document = new TokenizedDocument([
-			tStandard(' { } '), tStandard('be'), tStandard('gin end'), tStandard('\n'),
-			tStandard('hello'), tComment('{'), tStandard('}'),
+			tStandard(' { } '),
+			tStandard('be'),
+			tStandard('gin end'),
+			tStandard('\n'),
+			tStandard('hello'),
+			tComment('{'),
+			tStandard('}')
 		]);
 
 		disposableStore.add(TokenizationRegistry.register(mode1, document.getTokenizationSupport()));
-		disposableStore.add(languageConfigurationService.register(mode1, {
-			brackets: [['{', '}'], ['[', ']'], ['(', ')'], ['begin', 'end']],
-		}));
+		disposableStore.add(
+			languageConfigurationService.register(mode1, {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')'],
+					['begin', 'end']
+				]
+			})
+		);
 
 		const model = disposableStore.add(instantiateTextModel(instantiationService, document.getText(), mode1));
 		model.tokenization.forceTokenization(model.getLineCount());
@@ -57,36 +68,36 @@ suite('Bracket Pair Colorizer - Tokenizer', () => {
 				text: '{',
 				bracketId: 'testMode1:::{',
 				bracketIds: ['testMode1:::{'],
-				kind: 'OpeningBracket',
+				kind: 'OpeningBracket'
 			},
 			{ text: ' ', bracketId: null, bracketIds: [], kind: 'Text' },
 			{
 				text: '}',
 				bracketId: 'testMode1:::{',
 				bracketIds: ['testMode1:::{'],
-				kind: 'ClosingBracket',
+				kind: 'ClosingBracket'
 			},
 			{ text: ' ', bracketId: null, bracketIds: [], kind: 'Text' },
 			{
 				text: 'begin',
 				bracketId: 'testMode1:::begin',
 				bracketIds: ['testMode1:::begin'],
-				kind: 'OpeningBracket',
+				kind: 'OpeningBracket'
 			},
 			{ text: ' ', bracketId: null, bracketIds: [], kind: 'Text' },
 			{
 				text: 'end',
 				bracketId: 'testMode1:::begin',
 				bracketIds: ['testMode1:::begin'],
-				kind: 'ClosingBracket',
+				kind: 'ClosingBracket'
 			},
 			{ text: '\nhello{', bracketId: null, bracketIds: [], kind: 'Text' },
 			{
 				text: '}',
 				bracketId: 'testMode1:::{',
 				bracketIds: ['testMode1:::{'],
-				kind: 'ClosingBracket',
-			},
+				kind: 'ClosingBracket'
+			}
 		]);
 
 		disposableStore.dispose();
@@ -123,7 +134,7 @@ function tokenToObj(token: Token, offset: Length, model: TextModel, keyProvider:
 		kind: {
 			[TokenKind.ClosingBracket]: 'ClosingBracket',
 			[TokenKind.OpeningBracket]: 'OpeningBracket',
-			[TokenKind.Text]: 'Text',
+			[TokenKind.Text]: 'Text'
 		}[token.kind]
 	};
 }
@@ -163,7 +174,7 @@ export class TokenizedDocument {
 
 	getTokenizationSupport(): ITokenizationSupport {
 		class State implements IState {
-			constructor(public readonly lineNumber: number) { }
+			constructor(public readonly lineNumber: number) {}
 
 			clone(): IState {
 				return new State(this.lineNumber);
@@ -176,7 +187,9 @@ export class TokenizedDocument {
 
 		return {
 			getInitialState: () => new State(0),
-			tokenize: () => { throw new Error('Method not implemented.'); },
+			tokenize: () => {
+				throw new Error('Method not implemented.');
+			},
 			tokenizeEncoded: (line: string, hasEOL: boolean, state: IState): EncodedTokenizationResult => {
 				const state2 = state as State;
 				const tokens = this.tokensByLine[state2.lineNumber];
@@ -198,14 +211,12 @@ export class TokenInfo {
 		public readonly text: string,
 		public readonly languageId: LanguageId,
 		public readonly tokenType: StandardTokenType,
-		public readonly hasBalancedBrackets: boolean,
-	) { }
+		public readonly hasBalancedBrackets: boolean
+	) {}
 
 	getMetadata(): number {
 		return (
-			(((this.languageId << MetadataConsts.LANGUAGEID_OFFSET) |
-				(this.tokenType << MetadataConsts.TOKEN_TYPE_OFFSET)) >>>
-				0) |
+			(((this.languageId << MetadataConsts.LANGUAGEID_OFFSET) | (this.tokenType << MetadataConsts.TOKEN_TYPE_OFFSET)) >>> 0) |
 			(this.hasBalancedBrackets ? MetadataConsts.BALANCED_BRACKETS_MASK : 0)
 		);
 	}

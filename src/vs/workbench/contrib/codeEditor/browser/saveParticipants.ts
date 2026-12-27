@@ -20,7 +20,11 @@ import { ITextModel } from '../../../../editor/common/model.js';
 import { ILanguageFeaturesService } from '../../../../editor/common/services/languageFeatures.js';
 import { ApplyCodeActionReason, applyCodeAction, getCodeActions } from '../../../../editor/contrib/codeAction/browser/codeAction.js';
 import { CodeActionKind, CodeActionTriggerSource } from '../../../../editor/contrib/codeAction/common/types.js';
-import { FormattingMode, formatDocumentRangesWithSelectedProvider, formatDocumentWithSelectedProvider } from '../../../../editor/contrib/format/browser/format.js';
+import {
+	FormattingMode,
+	formatDocumentRangesWithSelectedProvider,
+	formatDocumentWithSelectedProvider
+} from '../../../../editor/contrib/format/browser/format.js';
 import { SnippetController2 } from '../../../../editor/contrib/snippet/browser/snippetController2.js';
 import { localize } from '../../../../nls.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -31,19 +35,23 @@ import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase 
 import { SaveReason } from '../../../common/editor.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import { ITextFileEditorModel, ITextFileSaveParticipant, ITextFileSaveParticipantContext, ITextFileService } from '../../../services/textfile/common/textfiles.js';
+import {
+	ITextFileEditorModel,
+	ITextFileSaveParticipant,
+	ITextFileSaveParticipantContext,
+	ITextFileService
+} from '../../../services/textfile/common/textfiles.js';
 import { getModifiedRanges } from '../../format/browser/formatModified.js';
 import { CustomEditorInput } from '../../customEditor/browser/customEditorInput.js';
 import { SideBySideEditor } from '../../../browser/parts/editor/sideBySideEditor.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 
 export class TrimWhitespaceParticipant implements ITextFileSaveParticipant {
-
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ICodeEditorService private readonly codeEditorService: ICodeEditorService,
 		@IEditorService private readonly editorService: IEditorService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		// Nothing
 	}
@@ -53,8 +61,14 @@ export class TrimWhitespaceParticipant implements ITextFileSaveParticipant {
 			return;
 		}
 
-		const trimTrailingWhitespaceOption = this.configurationService.getValue<boolean>('files.trimTrailingWhitespace', { overrideIdentifier: model.textEditorModel.getLanguageId(), resource: model.resource });
-		const trimInRegexAndStrings = this.configurationService.getValue<boolean>('files.trimTrailingWhitespaceInRegexAndStrings', { overrideIdentifier: model.textEditorModel.getLanguageId(), resource: model.resource });
+		const trimTrailingWhitespaceOption = this.configurationService.getValue<boolean>('files.trimTrailingWhitespace', {
+			overrideIdentifier: model.textEditorModel.getLanguageId(),
+			resource: model.resource
+		});
+		const trimInRegexAndStrings = this.configurationService.getValue<boolean>('files.trimTrailingWhitespaceInRegexAndStrings', {
+			overrideIdentifier: model.textEditorModel.getLanguageId(),
+			resource: model.resource
+		});
 		if (trimTrailingWhitespaceOption) {
 			this.doTrimTrailingWhitespace(model.textEditorModel, context.reason === SaveReason.AUTO, trimInRegexAndStrings);
 		}
@@ -93,7 +107,7 @@ export class TrimWhitespaceParticipant implements ITextFileSaveParticipant {
 			return; // Nothing to do
 		}
 
-		model.pushEditOperations(prevSelection, ops, (_edits) => prevSelection);
+		model.pushEditOperations(prevSelection, ops, _edits => prevSelection);
 	}
 }
 
@@ -121,7 +135,9 @@ function findEditor(model: ITextModel, codeEditorService: ICodeEditorService): I
  */
 function findNonCodeEditorCursors(model: ITextModel, editorService: IEditorService, uriIdentityService: IUriIdentityService): Position[] | undefined {
 	const cursors: Position[] = [];
-	const panes = editorService.visibleEditorPanes.flatMap(pane => pane instanceof SideBySideEditor ? [pane.getPrimaryEditorPane(), pane.getSecondaryEditorPane()] : [pane]);
+	const panes = editorService.visibleEditorPanes.flatMap(pane =>
+		pane instanceof SideBySideEditor ? [pane.getPrimaryEditorPane(), pane.getSecondaryEditorPane()] : [pane]
+	);
 	for (const pane of panes) {
 		const control = pane?.getControl();
 		if (!pane?.input || !uriIdentityService.extUri.isEqual(pane.input.resource, model.uri) || isCodeEditor(control) || isDiffEditor(control)) {
@@ -138,7 +154,6 @@ function findNonCodeEditorCursors(model: ITextModel, editorService: IEditorServi
 }
 
 export class FinalNewLineParticipant implements ITextFileSaveParticipant {
-
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ICodeEditorService private readonly codeEditorService: ICodeEditorService
@@ -151,7 +166,12 @@ export class FinalNewLineParticipant implements ITextFileSaveParticipant {
 			return;
 		}
 
-		if (this.configurationService.getValue('files.insertFinalNewline', { overrideIdentifier: model.textEditorModel.getLanguageId(), resource: model.resource })) {
+		if (
+			this.configurationService.getValue('files.insertFinalNewline', {
+				overrideIdentifier: model.textEditorModel.getLanguageId(),
+				resource: model.resource
+			})
+		) {
 			this.doInsertFinalNewLine(model.textEditorModel);
 		}
 	}
@@ -176,12 +196,11 @@ export class FinalNewLineParticipant implements ITextFileSaveParticipant {
 }
 
 export class TrimFinalNewLinesParticipant implements ITextFileSaveParticipant {
-
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ICodeEditorService private readonly codeEditorService: ICodeEditorService,
 		@IEditorService private readonly editorService: IEditorService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		// Nothing
 	}
@@ -191,7 +210,12 @@ export class TrimFinalNewLinesParticipant implements ITextFileSaveParticipant {
 			return;
 		}
 
-		if (this.configurationService.getValue('files.trimFinalNewlines', { overrideIdentifier: model.textEditorModel.getLanguageId(), resource: model.resource })) {
+		if (
+			this.configurationService.getValue('files.trimFinalNewlines', {
+				overrideIdentifier: model.textEditorModel.getLanguageId(),
+				resource: model.resource
+			})
+		) {
 			this.doTrimFinalNewLines(model.textEditorModel, context.reason === SaveReason.AUTO);
 		}
 	}
@@ -258,16 +282,20 @@ export class TrimFinalNewLinesParticipant implements ITextFileSaveParticipant {
 }
 
 class FormatOnSaveParticipant implements ITextFileSaveParticipant {
-
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ICodeEditorService private readonly codeEditorService: ICodeEditorService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		// Nothing
 	}
 
-	async participate(model: ITextFileEditorModel, context: ITextFileSaveParticipantContext, progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void> {
+	async participate(
+		model: ITextFileEditorModel,
+		context: ITextFileSaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		token: CancellationToken
+	): Promise<void> {
 		if (!model.textEditorModel) {
 			return;
 		}
@@ -283,8 +311,8 @@ class FormatOnSaveParticipant implements ITextFileSaveParticipant {
 				message: localize(
 					{ key: 'formatting2', comment: ['[configure]({1}) is a link. Only translate `configure`. Do not change brackets and parentheses or {1}'] },
 					"Running '{0}' Formatter ([configure]({1})).",
-					provider.displayName || provider.extensionId && provider.extensionId.value || '???',
-					createCommandUri('workbench.action.openSettings', 'editor.formatOnSave').toString(),
+					provider.displayName || (provider.extensionId && provider.extensionId.value) || '???',
+					createCommandUri('workbench.action.openSettings', 'editor.formatOnSave').toString()
 				)
 			});
 		});
@@ -299,39 +327,58 @@ class FormatOnSaveParticipant implements ITextFileSaveParticipant {
 
 		if (mode === 'file') {
 			await this.instantiationService.invokeFunction(formatDocumentWithSelectedProvider, editorOrModel, FormattingMode.Silent, nestedProgress, token);
-
 		} else {
-			const ranges = await this.instantiationService.invokeFunction(getModifiedRanges, isCodeEditor(editorOrModel) ? editorOrModel.getModel() : editorOrModel);
+			const ranges = await this.instantiationService.invokeFunction(
+				getModifiedRanges,
+				isCodeEditor(editorOrModel) ? editorOrModel.getModel() : editorOrModel
+			);
 			if (ranges === null && mode === 'modificationsIfAvailable') {
 				// no SCM, fallback to formatting the whole file iff wanted
 				await this.instantiationService.invokeFunction(formatDocumentWithSelectedProvider, editorOrModel, FormattingMode.Silent, nestedProgress, token);
-
 			} else if (ranges) {
 				// formatted modified ranges
-				await this.instantiationService.invokeFunction(formatDocumentRangesWithSelectedProvider, editorOrModel, ranges, FormattingMode.Silent, nestedProgress, token, false);
+				await this.instantiationService.invokeFunction(
+					formatDocumentRangesWithSelectedProvider,
+					editorOrModel,
+					ranges,
+					FormattingMode.Silent,
+					nestedProgress,
+					token,
+					false
+				);
 			}
 		}
 	}
 }
 
 export class CodeActionOnSaveParticipant extends Disposable implements ITextFileSaveParticipant {
-
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@ILanguageFeaturesService private readonly languageFeaturesService: ILanguageFeaturesService,
 		@IHostService private readonly hostService: IHostService,
 		@IEditorService private readonly editorService: IEditorService,
-		@ICodeEditorService private readonly codeEditorService: ICodeEditorService,
+		@ICodeEditorService private readonly codeEditorService: ICodeEditorService
 	) {
 		super();
 
-		this._register(this.hostService.onDidChangeFocus(() => { this.triggerCodeActionsCommand(); }));
-		this._register(this.editorService.onDidActiveEditorChange(() => { this.triggerCodeActionsCommand(); }));
+		this._register(
+			this.hostService.onDidChangeFocus(() => {
+				this.triggerCodeActionsCommand();
+			})
+		);
+		this._register(
+			this.editorService.onDidActiveEditorChange(() => {
+				this.triggerCodeActionsCommand();
+			})
+		);
 	}
 
 	private async triggerCodeActionsCommand() {
-		if (this.configurationService.getValue<boolean>('editor.codeActions.triggerOnFocusChange') && this.configurationService.getValue<string>('files.autoSave') === 'afterDelay') {
+		if (
+			this.configurationService.getValue<boolean>('editor.codeActions.triggerOnFocusChange') &&
+			this.configurationService.getValue<string>('files.autoSave') === 'afterDelay'
+		) {
 			const model = this.codeEditorService.getActiveCodeEditor()?.getModel();
 			if (!model) {
 				return undefined;
@@ -348,7 +395,9 @@ export class CodeActionOnSaveParticipant extends Disposable implements ITextFile
 				return undefined;
 			}
 
-			const settingItems: string[] = Object.keys(setting).filter(x => setting[x] && setting[x] === 'always' && CodeActionKind.Source.contains(new HierarchicalKind(x)));
+			const settingItems: string[] = Object.keys(setting).filter(
+				x => setting[x] && setting[x] === 'always' && CodeActionKind.Source.contains(new HierarchicalKind(x))
+			);
 
 			const cancellationTokenSource = new CancellationTokenSource();
 
@@ -361,7 +410,12 @@ export class CodeActionOnSaveParticipant extends Disposable implements ITextFile
 		}
 	}
 
-	async participate(model: ITextFileEditorModel, context: ITextFileSaveParticipantContext, progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void> {
+	async participate(
+		model: ITextFileEditorModel,
+		context: ITextFileSaveParticipantContext,
+		progress: IProgress<IProgressStep>,
+		token: CancellationToken
+	): Promise<void> {
 		if (!model.textEditorModel) {
 			return;
 		}
@@ -383,9 +437,7 @@ export class CodeActionOnSaveParticipant extends Disposable implements ITextFile
 			return undefined;
 		}
 
-		const settingItems: string[] = Array.isArray(setting)
-			? setting
-			: Object.keys(setting).filter(x => setting[x] && setting[x] !== 'never');
+		const settingItems: string[] = Array.isArray(setting) ? setting : Object.keys(setting).filter(x => setting[x] && setting[x] !== 'never');
 
 		const codeActionsOnSave = this.createCodeActionsOnSave(settingItems);
 
@@ -409,9 +461,15 @@ export class CodeActionOnSaveParticipant extends Disposable implements ITextFile
 		}
 		const excludedActions = Array.isArray(setting) ? [] : this.getExcludedActions(setting);
 
-		progress.report({ message: localize('codeaction', "Quick Fixes") });
+		progress.report({ message: localize('codeaction', 'Quick Fixes') });
 
-		const filteredSaveList = Array.isArray(setting) ? codeActionsOnSave : codeActionsOnSave.filter(x => setting[x.value] === 'always' || ((setting[x.value] === 'explicit' || setting[x.value] === true) && context.reason === SaveReason.EXPLICIT));
+		const filteredSaveList = Array.isArray(setting)
+			? codeActionsOnSave
+			: codeActionsOnSave.filter(
+					x =>
+						setting[x.value] === 'always' ||
+						((setting[x.value] === 'explicit' || setting[x.value] === true) && context.reason === SaveReason.EXPLICIT)
+				);
 
 		await this.applyOnSaveActions(textEditorModel, filteredSaveList, excludedActions, progress, token);
 	}
@@ -431,15 +489,23 @@ export class CodeActionOnSaveParticipant extends Disposable implements ITextFile
 		});
 	}
 
-	private async applyOnSaveActions(model: ITextModel, codeActionsOnSave: readonly HierarchicalKind[], excludes: readonly HierarchicalKind[], progress: IProgress<IProgressStep>, token: CancellationToken): Promise<void> {
-
-		const getActionProgress = new class implements IProgress<CodeActionProvider> {
+	private async applyOnSaveActions(
+		model: ITextModel,
+		codeActionsOnSave: readonly HierarchicalKind[],
+		excludes: readonly HierarchicalKind[],
+		progress: IProgress<IProgressStep>,
+		token: CancellationToken
+	): Promise<void> {
+		const getActionProgress = new (class implements IProgress<CodeActionProvider> {
 			private _names = new Set<string>();
 			private _report(): void {
 				progress.report({
 					message: localize(
-						{ key: 'codeaction.get2', comment: ['[configure]({1}) is a link. Only translate `configure`. Do not change brackets and parentheses or {1}'] },
-						"Getting code actions from {0} ([configure]({1})).",
+						{
+							key: 'codeaction.get2',
+							comment: ['[configure]({1}) is a link. Only translate `configure`. Do not change brackets and parentheses or {1}']
+						},
+						'Getting code actions from {0} ([configure]({1})).',
 						[...this._names].map(name => `'${name}'`).join(', '),
 						createCommandUri('workbench.action.openSettings', 'editor.codeActionsOnSave').toString()
 					)
@@ -451,7 +517,7 @@ export class CodeActionOnSaveParticipant extends Disposable implements ITextFile
 					this._report();
 				}
 			}
-		};
+		})();
 
 		for (const codeActionKind of codeActionsOnSave) {
 			const actionsToRun = await this.getActionsToRun(model, codeActionKind, excludes, getActionProgress, token);
@@ -477,17 +543,29 @@ export class CodeActionOnSaveParticipant extends Disposable implements ITextFile
 		}
 	}
 
-	private getActionsToRun(model: ITextModel, codeActionKind: HierarchicalKind, excludes: readonly HierarchicalKind[], progress: IProgress<CodeActionProvider>, token: CancellationToken) {
-		return getCodeActions(this.languageFeaturesService.codeActionProvider, model, model.getFullModelRange(), {
-			type: CodeActionTriggerType.Auto,
-			triggerAction: CodeActionTriggerSource.OnSave,
-			filter: { include: codeActionKind, excludes: excludes, includeSourceActions: true },
-		}, progress, token);
+	private getActionsToRun(
+		model: ITextModel,
+		codeActionKind: HierarchicalKind,
+		excludes: readonly HierarchicalKind[],
+		progress: IProgress<CodeActionProvider>,
+		token: CancellationToken
+	) {
+		return getCodeActions(
+			this.languageFeaturesService.codeActionProvider,
+			model,
+			model.getFullModelRange(),
+			{
+				type: CodeActionTriggerType.Auto,
+				triggerAction: CodeActionTriggerSource.OnSave,
+				filter: { include: codeActionKind, excludes: excludes, includeSourceActions: true }
+			},
+			progress,
+			token
+		);
 	}
 }
 
 export class SaveParticipantsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.codeEditorSaveParticipants';
 
 	constructor(

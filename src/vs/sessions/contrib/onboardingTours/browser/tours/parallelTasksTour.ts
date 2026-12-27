@@ -30,31 +30,36 @@ export function createParallelTasksTour(signal: IObservable<boolean>, showSessio
 			ChatEntitlementContextKeys.Entitlement.signedOut.toNegated(),
 			EditorPartModalVisibleContext.toNegated(),
 			NewSessionOnboardingHandoffContext.toNegated(),
-			SessionsWelcomeVisibleContext.toNegated(),
+			SessionsWelcomeVisibleContext.toNegated()
 		),
 		trigger: { kind: 'observable', signal },
 		priority: 100,
 		experiment: {
 			behaviorFlag: 'onb.parallelTasks.show',
-			assignmentContextIdFlag: 'onb.parallelTasks.id',
+			assignmentContextIdFlag: 'onb.parallelTasks.id'
 		},
 		presentation: {
 			kind: SPOTLIGHT_PRESENTATION_KIND,
 			payload: {
-				steps: [{
-					id: 'newSession',
-					targetId: 'sessions.newSession.button',
-					title: localize('sessions.onboarding.parallelTasks.title', "Start another task while this runs"),
-					description: localize('sessions.onboarding.parallelTasks.description', "Sessions run side by side, so you don't have to wait for this one to finish."),
-					nextButtonLabel: localize('sessions.onboarding.parallelTasks.gotIt', "Got It"),
-					placement: 'right',
-					allowTargetInteraction: true,
-					advanceOnTargetClick: true,
-					hideNext: false,
-					missingTarget: { kind: 'wait', timeoutMs: 5_000, onTimeout: 'skip' },
-					onBeforeShow: showSessionsList,
-				}],
-			},
-		},
+				steps: [
+					{
+						id: 'newSession',
+						targetId: 'sessions.newSession.button',
+						title: localize('sessions.onboarding.parallelTasks.title', 'Start another task while this runs'),
+						description: localize(
+							'sessions.onboarding.parallelTasks.description',
+							"Sessions run side by side, so you don't have to wait for this one to finish."
+						),
+						nextButtonLabel: localize('sessions.onboarding.parallelTasks.gotIt', 'Got It'),
+						placement: 'right',
+						allowTargetInteraction: true,
+						advanceOnTargetClick: true,
+						hideNext: false,
+						missingTarget: { kind: 'wait', timeoutMs: 5_000, onTimeout: 'skip' },
+						onBeforeShow: showSessionsList
+					}
+				]
+			}
+		}
 	};
 }

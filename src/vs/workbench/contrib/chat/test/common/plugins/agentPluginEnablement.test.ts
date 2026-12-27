@@ -10,7 +10,15 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { PluginFormat } from '../../../../../../platform/agentPlugins/common/pluginParsers.js';
 import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
 import { ContributionEnablementState, IEnablementModel, isContributionEnabled } from '../../../common/enablement.js';
-import { AgentPluginCollisionEnablementModel, AgentPluginEnablementService, getCanonicalAgentPluginCollisionGroups, getSortedAgentPlugins, IDiscoveredAgentPlugins, isAgentPluginBlockedByPolicy, isAgentPluginForceEnabledByPolicy } from '../../../common/plugins/agentPluginEnablement.js';
+import {
+	AgentPluginCollisionEnablementModel,
+	AgentPluginEnablementService,
+	getCanonicalAgentPluginCollisionGroups,
+	getSortedAgentPlugins,
+	IDiscoveredAgentPlugins,
+	isAgentPluginBlockedByPolicy,
+	isAgentPluginForceEnabledByPolicy
+} from '../../../common/plugins/agentPluginEnablement.js';
 import { AgentPluginDiscoveryPriority, IAgentPlugin, setAgentPluginEnablement } from '../../../common/plugins/agentPluginService.js';
 import { IMarketplacePlugin, MarketplaceType, parseMarketplaceReference, PluginSourceKind } from '../../../common/plugins/pluginMarketplaceService.js';
 import { TestUserDataProfileService } from '../../../../../test/common/workbenchTestServices.js';
@@ -32,17 +40,20 @@ suite('AgentPlugin enablement', () => {
 		service.setEnabled(plugin, ContributionEnablementState.EnabledProfile);
 		const profileOverride = service.readEnabled(plugin);
 
-		assert.deepStrictEqual({
-			disabledByDefault,
-			workspaceOverride,
-			workspaceOverrideAfterDefaultChange,
-			profileOverride,
-		}, {
-			disabledByDefault: ContributionEnablementState.DisabledProfile,
-			workspaceOverride: ContributionEnablementState.EnabledWorkspace,
-			workspaceOverrideAfterDefaultChange: ContributionEnablementState.EnabledWorkspace,
-			profileOverride: ContributionEnablementState.EnabledProfile,
-		});
+		assert.deepStrictEqual(
+			{
+				disabledByDefault,
+				workspaceOverride,
+				workspaceOverrideAfterDefaultChange,
+				profileOverride
+			},
+			{
+				disabledByDefault: ContributionEnablementState.DisabledProfile,
+				workspaceOverride: ContributionEnablementState.EnabledWorkspace,
+				workspaceOverrideAfterDefaultChange: ContributionEnablementState.EnabledWorkspace,
+				profileOverride: ContributionEnablementState.EnabledProfile
+			}
+		);
 	});
 
 	test('preserves another workspace override through multiple updates and reopening', () => {
@@ -65,24 +76,27 @@ suite('AgentPlugin enablement', () => {
 		reopenedB.setEnabled(current.toString(), ContributionEnablementState.EnabledWorkspace);
 		reopenedB.copyEnablement(current, original);
 
-		assert.deepStrictEqual({
-			workspaceA: workspaceA.readEnabled(current.toString()),
-			workspaceBBefore: before,
-			workspaceBAfter: reopenedB.readEnabled(current.toString()),
-			workspaceBOriginal: reopenedB.readEnabled(original.toString()),
-		}, {
-			workspaceA: ContributionEnablementState.EnabledProfile,
-			workspaceBBefore: ContributionEnablementState.DisabledWorkspace,
-			workspaceBAfter: ContributionEnablementState.EnabledWorkspace,
-			workspaceBOriginal: ContributionEnablementState.EnabledWorkspace,
-		});
+		assert.deepStrictEqual(
+			{
+				workspaceA: workspaceA.readEnabled(current.toString()),
+				workspaceBBefore: before,
+				workspaceBAfter: reopenedB.readEnabled(current.toString()),
+				workspaceBOriginal: reopenedB.readEnabled(original.toString())
+			},
+			{
+				workspaceA: ContributionEnablementState.EnabledProfile,
+				workspaceBBefore: ContributionEnablementState.DisabledWorkspace,
+				workspaceBAfter: ContributionEnablementState.EnabledWorkspace,
+				workspaceBOriginal: ContributionEnablementState.EnabledWorkspace
+			}
+		);
 	});
 
 	for (const state of [
 		ContributionEnablementState.EnabledProfile,
 		ContributionEnablementState.DisabledProfile,
 		ContributionEnablementState.EnabledWorkspace,
-		ContributionEnablementState.DisabledWorkspace,
+		ContributionEnablementState.DisabledWorkspace
 	]) {
 		test(`persists enablement across install location changes (${state})`, () => {
 			const storage = store.add(new InMemoryStorageService());
@@ -95,13 +109,16 @@ suite('AgentPlugin enablement', () => {
 			service.copyEnablement(oldUri, newUri);
 			const restored = store.add(new AgentPluginEnablementService(storage, new TestUserDataProfileService()));
 
-			assert.deepStrictEqual({
-				profileEnabled: restored.readProfileEnabled(newUri.toString()),
-				effective: restored.readEnabled(newUri.toString()),
-			}, {
-				profileEnabled: state === ContributionEnablementState.EnabledProfile,
-				effective: state,
-			});
+			assert.deepStrictEqual(
+				{
+					profileEnabled: restored.readProfileEnabled(newUri.toString()),
+					effective: restored.readEnabled(newUri.toString())
+				},
+				{
+					profileEnabled: state === ContributionEnablementState.EnabledProfile,
+					effective: state
+				}
+			);
 		});
 	}
 
@@ -115,19 +132,21 @@ suite('AgentPlugin enablement', () => {
 
 		service.clearWorkspaceEnabled(newUri.toString());
 
-		assert.deepStrictEqual([service.readEnabled(newUri.toString()), service.readEnabled(oldUri.toString())], [
-			ContributionEnablementState.DisabledProfile,
-			ContributionEnablementState.DisabledProfile,
-		]);
+		assert.deepStrictEqual(
+			[service.readEnabled(newUri.toString()), service.readEnabled(oldUri.toString())],
+			[ContributionEnablementState.DisabledProfile, ContributionEnablementState.DisabledProfile]
+		);
 	});
 
 	for (const state of [ContributionEnablementState.DisabledProfile, ContributionEnablementState.DisabledWorkspace]) {
 		test(`keeps copied identities when stored identities are cleared (${state})`, () => {
-			const storage = store.add(new class extends InMemoryStorageService {
-				clearIdentities(): void {
-					this.getStorage(StorageScope.APPLICATION).delete('agentPlugins.enablementIdentities', true);
-				}
-			}());
+			const storage = store.add(
+				new (class extends InMemoryStorageService {
+					clearIdentities(): void {
+						this.getStorage(StorageScope.APPLICATION).delete('agentPlugins.enablementIdentities', true);
+					}
+				})()
+			);
 			const service = store.add(new AgentPluginEnablementService(storage, new TestUserDataProfileService()));
 			const original = URI.file('/plugins/original');
 			const intermediate = URI.file('/plugins/intermediate');
@@ -147,19 +166,22 @@ suite('AgentPlugin enablement', () => {
 			service.setEnabled(current.toString(), state);
 			service.remove(current.toString());
 
-			assert.deepStrictEqual({
-				afterSwitch,
-				originalAfterSwitch,
-				profileEnabled,
-				afterEnable,
-				afterRemove: service.readEnabled(original.toString()),
-			}, {
-				afterSwitch: state,
-				originalAfterSwitch: state,
-				profileEnabled: state !== ContributionEnablementState.DisabledProfile,
-				afterEnable: ContributionEnablementState.EnabledProfile,
-				afterRemove: ContributionEnablementState.EnabledProfile,
-			});
+			assert.deepStrictEqual(
+				{
+					afterSwitch,
+					originalAfterSwitch,
+					profileEnabled,
+					afterEnable,
+					afterRemove: service.readEnabled(original.toString())
+				},
+				{
+					afterSwitch: state,
+					originalAfterSwitch: state,
+					profileEnabled: state !== ContributionEnablementState.DisabledProfile,
+					afterEnable: ContributionEnablementState.EnabledProfile,
+					afterRemove: ContributionEnablementState.EnabledProfile
+				}
+			);
 		});
 	}
 
@@ -177,7 +199,7 @@ suite('AgentPlugin enablement', () => {
 			instructions: observableValue('testPluginInstructions', []),
 			mcpServerDefinitions: observableValue('testPluginMcpServerDefinitions', []),
 			automations: observableValue('testPluginAutomations', []),
-			fromMarketplace,
+			fromMarketplace
 		};
 	}
 
@@ -186,17 +208,22 @@ suite('AgentPlugin enablement', () => {
 		const plugin = makePlugin(URI.file('/plugins/direct'), 'direct');
 		service.setDefaultEnabled(plugin.uri.toString(), false);
 		const calls: { enabled: boolean; local: ContributionEnablementState }[] = [];
-		plugin.setEnabled = async enabled => { calls.push({ enabled, local: service.readEnabled(plugin.uri.toString()) }); };
+		plugin.setEnabled = async enabled => {
+			calls.push({ enabled, local: service.readEnabled(plugin.uri.toString()) });
+		};
 		await setAgentPluginEnablement(plugin, service, ContributionEnablementState.EnabledProfile);
 		await setAgentPluginEnablement(plugin, service, ContributionEnablementState.DisabledWorkspace);
 		await setAgentPluginEnablement(plugin, service, ContributionEnablementState.DisabledProfile);
-		assert.deepStrictEqual({ calls, local: service.readEnabled(plugin.uri.toString()) }, {
-			calls: [
-				{ enabled: true, local: ContributionEnablementState.DisabledProfile },
-				{ enabled: false, local: ContributionEnablementState.DisabledWorkspace },
-			],
-			local: ContributionEnablementState.DisabledProfile,
-		});
+		assert.deepStrictEqual(
+			{ calls, local: service.readEnabled(plugin.uri.toString()) },
+			{
+				calls: [
+					{ enabled: true, local: ContributionEnablementState.DisabledProfile },
+					{ enabled: false, local: ContributionEnablementState.DisabledWorkspace }
+				],
+				local: ContributionEnablementState.DisabledProfile
+			}
+		);
 	});
 
 	test('does not mirror or roll back Copilot-owned enablement against legacy local state', async () => {
@@ -205,21 +232,29 @@ suite('AgentPlugin enablement', () => {
 		const plugin: IAgentPlugin = {
 			...makePlugin(URI.file('/plugins/runtime'), 'runtime'),
 			copilotCliInstallation: { name: 'runtime', marketplace: 'marketplace' },
-			setEnabled: async enabled => { calls.push(enabled); },
+			setEnabled: async enabled => {
+				calls.push(enabled);
+			}
 		};
 		service.setEnabled(plugin.uri.toString(), ContributionEnablementState.DisabledWorkspace);
 		await setAgentPluginEnablement(plugin, service, ContributionEnablementState.EnabledProfile);
 		await assert.rejects(() => setAgentPluginEnablement(plugin, service, ContributionEnablementState.EnabledWorkspace), /chat customizations/);
-		assert.deepStrictEqual({ calls, local: service.readEnabled(plugin.uri.toString()) }, {
-			calls: [true], local: ContributionEnablementState.DisabledWorkspace,
-		});
+		assert.deepStrictEqual(
+			{ calls, local: service.readEnabled(plugin.uri.toString()) },
+			{
+				calls: [true],
+				local: ContributionEnablementState.DisabledWorkspace
+			}
+		);
 	});
 
 	test('does not publish local success when runtime enablement fails', async () => {
 		const service = store.add(new AgentPluginEnablementService(store.add(new InMemoryStorageService()), new TestUserDataProfileService()));
 		const plugin = makePlugin(URI.file('/plugins/direct'), 'direct');
 		service.setDefaultEnabled(plugin.uri.toString(), false);
-		plugin.setEnabled = async () => { throw new Error('runtime refused'); };
+		plugin.setEnabled = async () => {
+			throw new Error('runtime refused');
+		};
 		await assert.rejects(setAgentPluginEnablement(plugin, service, ContributionEnablementState.EnabledProfile), /runtime refused/);
 		assert.strictEqual(service.readEnabled(plugin.uri.toString()), ContributionEnablementState.DisabledProfile);
 	});
@@ -228,7 +263,9 @@ suite('AgentPlugin enablement', () => {
 		const service = store.add(new AgentPluginEnablementService(store.add(new InMemoryStorageService()), new TestUserDataProfileService()));
 		let calls = 0;
 		const plugin = { ...makePlugin(URI.file('/plugins/managed'), 'managed'), policyEnablement: observableValue('policy', false) };
-		plugin.setEnabled = async () => { calls++; };
+		plugin.setEnabled = async () => {
+			calls++;
+		};
 		await assert.rejects(setAgentPluginEnablement(plugin, service, ContributionEnablementState.EnabledProfile), /managed by your organization/);
 		assert.strictEqual(calls, 0);
 	});
@@ -244,7 +281,7 @@ suite('AgentPlugin enablement', () => {
 			sourceDescriptor: { kind: PluginSourceKind.RelativePath, path: 'model-council' },
 			marketplace: 'microsoft/vscode-team-kit',
 			marketplaceReference,
-			marketplaceType: MarketplaceType.Copilot,
+			marketplaceType: MarketplaceType.Copilot
 		};
 	}
 
@@ -254,7 +291,7 @@ suite('AgentPlugin enablement', () => {
 			readEnabled: key => state.get(key) ?? ContributionEnablementState.EnabledProfile,
 			readProfileEnabled: key => (state.get(key) ?? ContributionEnablementState.EnabledProfile) === ContributionEnablementState.EnabledProfile,
 			setEnabled: (key, value) => state.set(key, value),
-			remove: key => state.delete(key),
+			remove: key => state.delete(key)
 		};
 	}
 
@@ -265,13 +302,13 @@ suite('AgentPlugin enablement', () => {
 			{
 				priority: AgentPluginDiscoveryPriority.CopilotCli,
 				order: 3,
-				plugins: [makePlugin(copilotCliDirectUri, 'model-council')],
+				plugins: [makePlugin(copilotCliDirectUri, 'model-council')]
 			},
 			{
 				priority: AgentPluginDiscoveryPriority.Marketplace,
 				order: 1,
-				plugins: [makePlugin(marketplaceUri, 'model-council', makeMarketplacePlugin())],
-			},
+				plugins: [makePlugin(marketplaceUri, 'model-council', makeMarketplacePlugin())]
+			}
 		];
 
 		const plugins = getSortedAgentPlugins(discoveries);
@@ -280,19 +317,26 @@ suite('AgentPlugin enablement', () => {
 
 		enablementModel.setEnabled(copilotCliDirectUri.toString(), ContributionEnablementState.EnabledWorkspace);
 
-		assert.deepStrictEqual({
-			plugins: plugins.map(plugin => plugin.uri.toString()),
-			marketplaceInitiallyEnabled: isContributionEnabled(new AgentPluginCollisionEnablementModel(makeTestEnablementModel(), collisionGroups).readEnabled(marketplaceUri.toString())),
-			copilotCliInitiallyEnabled: isContributionEnabled(new AgentPluginCollisionEnablementModel(makeTestEnablementModel(), collisionGroups).readEnabled(copilotCliDirectUri.toString())),
-			marketplaceAfterEnablingCli: enablementModel.readEnabled(marketplaceUri.toString()),
-			copilotCliAfterEnablingCli: enablementModel.readEnabled(copilotCliDirectUri.toString()),
-		}, {
-			plugins: [copilotCliDirectUri.toString(), marketplaceUri.toString()],
-			marketplaceInitiallyEnabled: true,
-			copilotCliInitiallyEnabled: false,
-			marketplaceAfterEnablingCli: ContributionEnablementState.DisabledWorkspace,
-			copilotCliAfterEnablingCli: ContributionEnablementState.EnabledWorkspace,
-		});
+		assert.deepStrictEqual(
+			{
+				plugins: plugins.map(plugin => plugin.uri.toString()),
+				marketplaceInitiallyEnabled: isContributionEnabled(
+					new AgentPluginCollisionEnablementModel(makeTestEnablementModel(), collisionGroups).readEnabled(marketplaceUri.toString())
+				),
+				copilotCliInitiallyEnabled: isContributionEnabled(
+					new AgentPluginCollisionEnablementModel(makeTestEnablementModel(), collisionGroups).readEnabled(copilotCliDirectUri.toString())
+				),
+				marketplaceAfterEnablingCli: enablementModel.readEnabled(marketplaceUri.toString()),
+				copilotCliAfterEnablingCli: enablementModel.readEnabled(copilotCliDirectUri.toString())
+			},
+			{
+				plugins: [copilotCliDirectUri.toString(), marketplaceUri.toString()],
+				marketplaceInitiallyEnabled: true,
+				copilotCliInitiallyEnabled: false,
+				marketplaceAfterEnablingCli: ContributionEnablementState.DisabledWorkspace,
+				copilotCliAfterEnablingCli: ContributionEnablementState.EnabledWorkspace
+			}
+		);
 	});
 
 	test('policy-blocked duplicate does not suppress allowed duplicate', () => {
@@ -302,18 +346,18 @@ suite('AgentPlugin enablement', () => {
 			{
 				priority: AgentPluginDiscoveryPriority.Marketplace,
 				order: 1,
-				plugins: [makePlugin(marketplaceUri, 'model-council', makeMarketplacePlugin())],
+				plugins: [makePlugin(marketplaceUri, 'model-council', makeMarketplacePlugin())]
 			},
 			{
 				priority: AgentPluginDiscoveryPriority.CopilotCli,
 				order: 3,
-				plugins: [makePlugin(copilotCliDirectUri, 'model-council')],
-			},
+				plugins: [makePlugin(copilotCliDirectUri, 'model-council')]
+			}
 		];
 
 		const collisionGroups = observableValue(
 			'pluginCollisionGroups',
-			getCanonicalAgentPluginCollisionGroups(discoveries, plugin => plugin.uri.toString() === marketplaceUri.toString()),
+			getCanonicalAgentPluginCollisionGroups(discoveries, plugin => plugin.uri.toString() === marketplaceUri.toString())
 		);
 		const enablementModel = new AgentPluginCollisionEnablementModel(makeTestEnablementModel(), collisionGroups);
 
@@ -327,51 +371,60 @@ suite('AgentPlugin enablement', () => {
 		const stored = new Map<string, ContributionEnablementState>([
 			[required, ContributionEnablementState.DisabledWorkspace],
 			[blocked, ContributionEnablementState.EnabledProfile],
-			[unmanaged, ContributionEnablementState.DisabledProfile],
+			[unmanaged, ContributionEnablementState.DisabledProfile]
 		]);
 		const base: IEnablementModel = {
 			readEnabled: key => stored.get(key) ?? ContributionEnablementState.EnabledProfile,
 			readProfileEnabled: key => (stored.get(key) ?? ContributionEnablementState.EnabledProfile) === ContributionEnablementState.EnabledProfile,
 			setEnabled: (key, value) => stored.set(key, value),
-			remove: key => stored.delete(key),
+			remove: key => stored.delete(key)
 		};
-		const policy = observableValue<ReadonlyMap<string, boolean>>('managedPluginEnablement', new Map([
-			[required, true],
-			[blocked, false],
-		]));
+		const policy = observableValue<ReadonlyMap<string, boolean>>(
+			'managedPluginEnablement',
+			new Map([
+				[required, true],
+				[blocked, false]
+			])
+		);
 		const enablementModel = new AgentPluginCollisionEnablementModel(base, observableValue('emptyCollisionGroups', new Map()), policy);
 
 		enablementModel.setEnabled(required, ContributionEnablementState.DisabledProfile);
 		enablementModel.setEnabled(blocked, ContributionEnablementState.EnabledProfile);
 		enablementModel.setEnabled(unmanaged, ContributionEnablementState.EnabledProfile);
 
-		assert.deepStrictEqual({
-			required: enablementModel.readEnabled(required),
-			requiredProfile: enablementModel.readProfileEnabled(required),
-			blocked: enablementModel.readEnabled(blocked),
-			blockedProfile: enablementModel.readProfileEnabled(blocked),
-			unmanaged: enablementModel.readEnabled(unmanaged),
-			storedRequired: stored.get(required),
-			storedBlocked: stored.get(blocked),
-		}, {
-			required: ContributionEnablementState.EnabledProfile,
-			requiredProfile: true,
-			blocked: ContributionEnablementState.DisabledProfile,
-			blockedProfile: false,
-			unmanaged: ContributionEnablementState.EnabledProfile,
-			storedRequired: ContributionEnablementState.DisabledWorkspace,
-			storedBlocked: ContributionEnablementState.EnabledProfile,
-		});
+		assert.deepStrictEqual(
+			{
+				required: enablementModel.readEnabled(required),
+				requiredProfile: enablementModel.readProfileEnabled(required),
+				blocked: enablementModel.readEnabled(blocked),
+				blockedProfile: enablementModel.readProfileEnabled(blocked),
+				unmanaged: enablementModel.readEnabled(unmanaged),
+				storedRequired: stored.get(required),
+				storedBlocked: stored.get(blocked)
+			},
+			{
+				required: ContributionEnablementState.EnabledProfile,
+				requiredProfile: true,
+				blocked: ContributionEnablementState.DisabledProfile,
+				blockedProfile: false,
+				unmanaged: ContributionEnablementState.EnabledProfile,
+				storedRequired: ContributionEnablementState.DisabledWorkspace,
+				storedBlocked: ContributionEnablementState.EnabledProfile
+			}
+		);
 
 		policy.set(new Map(), undefined);
 
-		assert.deepStrictEqual({
-			required: enablementModel.readEnabled(required),
-			blocked: enablementModel.readEnabled(blocked),
-		}, {
-			required: ContributionEnablementState.DisabledWorkspace,
-			blocked: ContributionEnablementState.EnabledProfile,
-		});
+		assert.deepStrictEqual(
+			{
+				required: enablementModel.readEnabled(required),
+				blocked: enablementModel.readEnabled(blocked)
+			},
+			{
+				required: ContributionEnablementState.DisabledWorkspace,
+				blocked: ContributionEnablementState.EnabledProfile
+			}
+		);
 	});
 
 	test('force-enabled duplicate wins collision priority', () => {
@@ -382,56 +435,53 @@ suite('AgentPlugin enablement', () => {
 			{
 				priority: AgentPluginDiscoveryPriority.CopilotCli,
 				order: 1,
-				plugins: [makePlugin(copilotCliDirectUri, 'model-council')],
+				plugins: [makePlugin(copilotCliDirectUri, 'model-council')]
 			},
 			{
 				priority: AgentPluginDiscoveryPriority.Marketplace,
 				order: 2,
-				plugins: [marketplacePlugin],
-			},
+				plugins: [marketplacePlugin]
+			}
 		];
-		const collisionGroups = getCanonicalAgentPluginCollisionGroups(
-			discoveries,
-			undefined,
-			plugin => plugin === marketplacePlugin,
-		);
+		const collisionGroups = getCanonicalAgentPluginCollisionGroups(discoveries, undefined, plugin => plugin === marketplacePlugin);
 
-		assert.deepStrictEqual(collisionGroups.get(copilotCliDirectUri.toString()), [
-			marketplaceUri.toString(),
-			copilotCliDirectUri.toString(),
-		]);
+		assert.deepStrictEqual(collisionGroups.get(copilotCliDirectUri.toString()), [marketplaceUri.toString(), copilotCliDirectUri.toString()]);
 	});
 
 	test('cannot enable an unmanaged duplicate while another duplicate is force-enabled', () => {
 		const required = URI.file('/plugins/required').toString();
 		const unmanaged = URI.file('/plugins/unmanaged').toString();
-		const stored = new Map<string, ContributionEnablementState>([
-			[unmanaged, ContributionEnablementState.DisabledProfile],
-		]);
+		const stored = new Map<string, ContributionEnablementState>([[unmanaged, ContributionEnablementState.DisabledProfile]]);
 		const base: IEnablementModel = {
 			readEnabled: key => stored.get(key) ?? ContributionEnablementState.EnabledProfile,
 			readProfileEnabled: key => (stored.get(key) ?? ContributionEnablementState.EnabledProfile) === ContributionEnablementState.EnabledProfile,
 			setEnabled: (key, value) => stored.set(key, value),
-			remove: key => stored.delete(key),
+			remove: key => stored.delete(key)
 		};
 		const policy = observableValue<ReadonlyMap<string, boolean>>('managedPluginEnablement', new Map([[required, true]]));
-		const groups = observableValue<ReadonlyMap<string, readonly string[]>>('collisionGroups', new Map([
-			[required, [required, unmanaged]],
-			[unmanaged, [required, unmanaged]],
-		]));
+		const groups = observableValue<ReadonlyMap<string, readonly string[]>>(
+			'collisionGroups',
+			new Map([
+				[required, [required, unmanaged]],
+				[unmanaged, [required, unmanaged]]
+			])
+		);
 		const enablementModel = new AgentPluginCollisionEnablementModel(base, groups, policy);
 
 		enablementModel.setEnabled(unmanaged, ContributionEnablementState.EnabledProfile);
 
-		assert.deepStrictEqual({
-			required: enablementModel.readEnabled(required),
-			unmanaged: enablementModel.readEnabled(unmanaged),
-			storedUnmanaged: stored.get(unmanaged),
-		}, {
-			required: ContributionEnablementState.EnabledProfile,
-			unmanaged: ContributionEnablementState.DisabledProfile,
-			storedUnmanaged: ContributionEnablementState.DisabledProfile,
-		});
+		assert.deepStrictEqual(
+			{
+				required: enablementModel.readEnabled(required),
+				unmanaged: enablementModel.readEnabled(unmanaged),
+				storedUnmanaged: stored.get(unmanaged)
+			},
+			{
+				required: ContributionEnablementState.EnabledProfile,
+				unmanaged: ContributionEnablementState.DisabledProfile,
+				storedUnmanaged: ContributionEnablementState.DisabledProfile
+			}
+		);
 	});
 
 	for (const policyTiming of ['before runtime enablement', 'during runtime enablement'] as const) {
@@ -441,9 +491,18 @@ suite('AgentPlugin enablement', () => {
 			const required = URI.file('/plugins/required').toString();
 			const base = store.add(new AgentPluginEnablementService(store.add(new InMemoryStorageService()), new TestUserDataProfileService()));
 			base.setDefaultEnabled(key, false);
-			const policy = observableValue<ReadonlyMap<string, boolean>>('policy', new Map(policyTiming === 'before runtime enablement' ? [[required, true]] : []));
+			const policy = observableValue<ReadonlyMap<string, boolean>>(
+				'policy',
+				new Map(policyTiming === 'before runtime enablement' ? [[required, true]] : [])
+			);
 			const group = [required, key];
-			const groups = observableValue<ReadonlyMap<string, readonly string[]>>('groups', new Map([[required, group], [key, group]]));
+			const groups = observableValue<ReadonlyMap<string, readonly string[]>>(
+				'groups',
+				new Map([
+					[required, group],
+					[key, group]
+				])
+			);
 			const model = new AgentPluginCollisionEnablementModel(base, groups, policy);
 			const calls: boolean[] = [];
 			plugin.setEnabled = async enabled => {
@@ -451,10 +510,13 @@ suite('AgentPlugin enablement', () => {
 				policy.set(new Map([[required, true]]), undefined);
 			};
 			await assert.rejects(setAgentPluginEnablement(plugin, model, ContributionEnablementState.EnabledProfile), /rejected by the local enablement model/);
-			assert.deepStrictEqual({ calls, state: model.readEnabled(key) }, {
-				calls: policyTiming === 'before runtime enablement' ? [] : [true, false],
-				state: ContributionEnablementState.DisabledProfile,
-			});
+			assert.deepStrictEqual(
+				{ calls, state: model.readEnabled(key) },
+				{
+					calls: policyTiming === 'before runtime enablement' ? [] : [true, false],
+					state: ContributionEnablementState.DisabledProfile
+				}
+			);
 		});
 	}
 
@@ -465,8 +527,8 @@ suite('AgentPlugin enablement', () => {
 			const model: IEnablementModel = {
 				readEnabled: () => ContributionEnablementState.DisabledProfile,
 				readProfileEnabled: () => false,
-				setEnabled: () => { },
-				remove: () => { },
+				setEnabled: () => {},
+				remove: () => {}
 			};
 			plugin.setEnabled = async enabled => {
 				calls.push(enabled);
@@ -474,7 +536,10 @@ suite('AgentPlugin enablement', () => {
 					throw new Error('rollback refused');
 				}
 			};
-			await assert.rejects(setAgentPluginEnablement(plugin, model, ContributionEnablementState.EnabledProfile), rollbackFails ? /runtime state could not be restored/ : /rejected by the local enablement model/);
+			await assert.rejects(
+				setAgentPluginEnablement(plugin, model, ContributionEnablementState.EnabledProfile),
+				rollbackFails ? /runtime state could not be restored/ : /rejected by the local enablement model/
+			);
 			assert.deepStrictEqual(calls, [true, false]);
 		});
 	}
@@ -485,22 +550,25 @@ suite('AgentPlugin enablement', () => {
 			{
 				priority: AgentPluginDiscoveryPriority.Configured,
 				order: 0,
-				plugins: [makePlugin(sharedUri, 'model-council')],
+				plugins: [makePlugin(sharedUri, 'model-council')]
 			},
 			{
 				priority: AgentPluginDiscoveryPriority.CopilotCli,
 				order: 3,
-				plugins: [makePlugin(sharedUri, 'model-council')],
-			},
+				plugins: [makePlugin(sharedUri, 'model-council')]
+			}
 		];
 
-		assert.deepStrictEqual({
-			plugins: getSortedAgentPlugins(discoveries).map(plugin => plugin.uri.toString()),
-			collisionGroupCount: getCanonicalAgentPluginCollisionGroups(discoveries).size,
-		}, {
-			plugins: [sharedUri.toString()],
-			collisionGroupCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				plugins: getSortedAgentPlugins(discoveries).map(plugin => plugin.uri.toString()),
+				collisionGroupCount: getCanonicalAgentPluginCollisionGroups(discoveries).size
+			},
+			{
+				plugins: [sharedUri.toString()],
+				collisionGroupCount: 0
+			}
+		);
 	});
 
 	suite('isAgentPluginBlockedByPolicy', () => {
@@ -543,7 +611,7 @@ suite('AgentPlugin enablement', () => {
 				const plugin = makePlugin(
 					URI.file('/Users/test/.vscode-insiders/agent-plugins/github.com/microsoft/vscode-team-kit/model-council'),
 					'model-council',
-					makeMarketplacePlugin(),
+					makeMarketplacePlugin()
 				);
 
 				assert.strictEqual(isAgentPluginForceEnabledByPolicy(plugin, undefined), false);

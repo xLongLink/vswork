@@ -43,10 +43,14 @@ export class MeteredConnectionMainService extends AbstractMeteredConnectionServi
 		type MeteredConnectionStateChangeClassification = {
 			owner: 'dmitrivMS';
 			comment: 'Tracks metered network connection state changes to understand usage patterns.';
-			connectionState: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the underlying network connection is metered according to the OS.' };
+			connectionState: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Whether the underlying network connection is metered according to the OS.';
+			};
 		};
 		this.telemetryService?.publicLog2<MeteredConnectionStateChangeEvent, MeteredConnectionStateChangeClassification>('meteredConnectionStateChange', {
-			connectionState: this.isBrowserConnectionMetered,
+			connectionState: this.isBrowserConnectionMetered
 		});
 
 		if (fireAfter) {

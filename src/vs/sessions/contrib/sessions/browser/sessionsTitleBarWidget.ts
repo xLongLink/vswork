@@ -4,7 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionsTitleBarWidget.css';
-import { $, addDisposableGenericMouseDownListener, addDisposableListener, append, EventType, getDomNodePagePosition, getWindow, isHTMLElement, reset, trackFocus } from '../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableGenericMouseDownListener,
+	addDisposableListener,
+	append,
+	EventType,
+	getDomNodePagePosition,
+	getWindow,
+	isHTMLElement,
+	reset,
+	trackFocus
+} from '../../../../base/browser/dom.js';
 import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
 import { disposableTimeout, RunOnceScheduler } from '../../../../base/common/async.js';
 import { combinedDisposable, Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -40,7 +51,13 @@ import { IChatWindowService } from '../../../../workbench/contrib/chatWindow/bro
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { getWindowHost, ISessionHost, SessionHostKind } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { BlockedSessionsList, IBlockedSessionsHeaderActionContext, ICommandCenterSessionsHeaderActionContext, registerBlockedSessionsItemActions, SessionsCommandCenterList } from './blockedSessionsList.js';
+import {
+	BlockedSessionsList,
+	IBlockedSessionsHeaderActionContext,
+	ICommandCenterSessionsHeaderActionContext,
+	registerBlockedSessionsItemActions,
+	SessionsCommandCenterList
+} from './blockedSessionsList.js';
 import { SessionActionFeedback } from './sessionActionFeedback.js';
 import { BlockedSessionsIndicatorModel, RequiresInputKind } from './blockedSessionsIndicatorModel.js';
 import { getSessionWorkspaceDisplayInfo, ISessionWorkspaceDisplayInfo } from '../../../../workbench/services/sessions/common/sessionWorkspaceDisplay.js';
@@ -75,7 +92,11 @@ const COMMAND_CENTER_DROPDOWN_HIDE_DELAY = 200;
 const COMMAND_CENTER_DROPDOWN_CLOSE_ANIMATION_DURATION = 100;
 const COMMAND_CENTER_DROPDOWN_CLOSING_CLASS = 'agent-sessions-command-center-list-closing';
 const COMMAND_CENTER_PREVIEW_MAX_SESSIONS = 8;
-const sessionAttentionReminderIcon = registerIcon('sessions-session-attention-reminder', Codicon.reportQuestion, localize('sessionAttentionReminderIcon', "Icon reminding the user that another session still requires attention."));
+const sessionAttentionReminderIcon = registerIcon(
+	'sessions-session-attention-reminder',
+	Codicon.reportQuestion,
+	localize('sessionAttentionReminderIcon', 'Icon reminding the user that another session still requires attention.')
+);
 type CommandCenterDropdownKind = 'sessions' | 'blocked';
 
 /** Register the actions shown in the ordinary command-center sessions header. */
@@ -84,21 +105,21 @@ export function registerCommandCenterSessionsHeaderActions(): IDisposable {
 		MenuRegistry.appendMenuItem(Menus.CommandCenterSessionsHeader, {
 			command: {
 				id: SHOW_ALL_SESSIONS_FROM_COMMAND_CENTER_COMMAND_ID,
-				title: localize('showAllSessions', "Show All Sessions"),
-				icon: Codicon.listSelection,
+				title: localize('showAllSessions', 'Show All Sessions'),
+				icon: Codicon.listSelection
 			},
 			group: 'navigation',
-			order: 1,
+			order: 1
 		}),
 		MenuRegistry.appendMenuItem(Menus.CommandCenterSessionsHeader, {
 			command: {
 				id: HIDE_COMMAND_CENTER_SESSIONS_COMMAND_ID,
-				title: localize('closeCommandCenterSessions', "Close"),
-				icon: Codicon.close,
+				title: localize('closeCommandCenterSessions', 'Close'),
+				icon: Codicon.close
 			},
 			group: 'z_close',
-			order: 1,
-		}),
+			order: 1
+		})
 	);
 }
 
@@ -108,30 +129,30 @@ export function registerBlockedSessionsHeaderActions(): IDisposable {
 		MenuRegistry.appendMenuItem(Menus.BlockedSessionsHeader, {
 			command: {
 				id: SHOW_ALL_SESSIONS_FROM_COMMAND_CENTER_COMMAND_ID,
-				title: localize('showAllSessions', "Show All Sessions"),
-				icon: Codicon.listSelection,
+				title: localize('showAllSessions', 'Show All Sessions'),
+				icon: Codicon.listSelection
 			},
 			group: 'navigation',
-			order: 1,
+			order: 1
 		}),
 		MenuRegistry.appendMenuItem(Menus.BlockedSessionsHeader, {
 			command: {
 				id: IGNORE_ALL_INPUT_NEEDED_COMMAND_ID,
-				title: localize('ignoreAllInputNeeded', "Ignore All Needs Attention Alerts"),
-				icon: Codicon.bellSlash,
+				title: localize('ignoreAllInputNeeded', 'Ignore All Needs Attention Alerts'),
+				icon: Codicon.bellSlash
 			},
 			group: 'navigation',
-			order: 2,
+			order: 2
 		}),
 		MenuRegistry.appendMenuItem(Menus.BlockedSessionsHeader, {
 			command: {
 				id: HIDE_COMMAND_CENTER_SESSIONS_COMMAND_ID,
-				title: localize('closeBlockedSessions', "Close"),
-				icon: Codicon.close,
+				title: localize('closeBlockedSessions', 'Close'),
+				icon: Codicon.close
 			},
 			group: 'z_close',
-			order: 1,
-		}),
+			order: 1
+		})
 	);
 }
 
@@ -143,7 +164,7 @@ export function registerBlockedSessionsHeaderCommands(): IDisposable {
 		}),
 		CommandsRegistry.registerCommand(IGNORE_ALL_INPUT_NEEDED_COMMAND_ID, (_accessor, context: IBlockedSessionsHeaderActionContext) => {
 			context.ignoreAllSessions();
-		}),
+		})
 	);
 }
 
@@ -194,7 +215,6 @@ const BLOCKED_DROPDOWN_MAX_WIDTH_RATIO = 0.9;
  * {@link SessionsTitleBarContribution}, which outlives those rebuilds.
  */
 export class SessionsTitleBarWidget extends BaseActionViewItem {
-
 	private _container: HTMLElement | undefined;
 	private readonly _dynamicDisposables = this._register(new DisposableStore());
 	private readonly _containerDisposables = this._register(new DisposableStore());
@@ -228,14 +248,10 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 	/** Tracks whether the command-center sessions dropdown is open (drives the Escape keybinding). */
 	private readonly _commandCenterDropdownVisibleContext: IContextKey<boolean>;
 
-	private readonly _showDropdownScheduler = this._register(new RunOnceScheduler(
-		() => this._showCommandCenterDropdown(false),
-		COMMAND_CENTER_DROPDOWN_SHOW_DELAY,
-	));
-	private readonly _hideDropdownScheduler = this._register(new RunOnceScheduler(
-		() => this._hideDropdownPreview(),
-		COMMAND_CENTER_DROPDOWN_HIDE_DELAY,
-	));
+	private readonly _showDropdownScheduler = this._register(
+		new RunOnceScheduler(() => this._showCommandCenterDropdown(false), COMMAND_CENTER_DROPDOWN_SHOW_DELAY)
+	);
+	private readonly _hideDropdownScheduler = this._register(new RunOnceScheduler(() => this._hideDropdownPreview(), COMMAND_CENTER_DROPDOWN_HIDE_DELAY));
 
 	/** The host of the window whose title bar shows the widget. */
 	private readonly _windowHost: ISessionHost;
@@ -266,7 +282,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		@IChatWindowService private readonly chatWindowService: IChatWindowService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IContextMenuService contextMenuService: IContextMenuService,
-		@ISessionWorkspacesService sessionWorkspacesService: ISessionWorkspacesService,
+		@ISessionWorkspacesService sessionWorkspacesService: ISessionWorkspacesService
 	) {
 		super(undefined, action, options);
 		this._windowHost = getWindowHost(sessionHost);
@@ -277,10 +293,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 			const activePane = this.sessionsService.activePane.read(reader);
 			return activePane ? activePane.session.read(reader) : this._windowHost.session.read(reader);
 		});
-		const sessionsChangedEvent = EventUtils.any(
-			this.sessionsManagementService.onDidChangeSessions,
-			this.sessionsManagementService.onDidChangeSessionTypes,
-		);
+		const sessionsChangedEvent = EventUtils.any(this.sessionsManagementService.onDidChangeSessions, this.sessionsManagementService.onDidChangeSessionTypes);
 		const sessionsChanged = observableSignalFromEvent(this, sessionsChangedEvent);
 		this._commandCenterSessions = derived(this, reader => {
 			sessionsChanged.read(reader);
@@ -289,60 +302,76 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 
 		this._sessionTitle = environmentService.sessionTitle?.replace(/\s+/g, ' ').trim() || undefined;
 		this._commandCenterDropdownVisibleContext = SessionsCommandCenterDropdownVisibleContext.bindTo(contextKeyService);
-		this._register(contextMenuService.onDidShowContextMenu(() => {
-			this._contextMenuVisible = true;
-			this._showDropdownScheduler.cancel();
-		}));
-		this._register(contextMenuService.onDidHideContextMenu(() => this._contextMenuVisible = false));
-		this._register(this.quickInputService.onShow(() => {
-			this._showDropdownScheduler.cancel();
-			this._openContextView?.close();
-		}));
+		this._register(
+			contextMenuService.onDidShowContextMenu(() => {
+				this._contextMenuVisible = true;
+				this._showDropdownScheduler.cancel();
+			})
+		);
+		this._register(contextMenuService.onDidHideContextMenu(() => (this._contextMenuVisible = false)));
+		this._register(
+			this.quickInputService.onShow(() => {
+				this._showDropdownScheduler.cancel();
+				this._openContextView?.close();
+			})
+		);
 
 		// Replay the attention blink when the model reports a genuinely new, not-yet-
 		// visible block. Invalidate the cached render state so the identical pill is
 		// rebuilt with the blink class (see `_render`).
-		this._register(this._blockedIndicator.onDidRequestBlink(() => {
-			this._lastRenderState = undefined;
-			this._render();
-		}));
+		this._register(
+			this._blockedIndicator.onDidRequestBlink(() => {
+				this._lastRenderState = undefined;
+				this._render();
+			})
+		);
 
 		// Re-render when the active session's workspace or quick-chat kind changes
-		this._register(autorun(reader => {
-			const sessionData = this._windowHost.session.read(reader);
-			this._workspaceInfo = getSessionWorkspaceDisplayInfo(sessionData, this._windowHost.chat.read(reader), reader, sessionWorkspacesService);
-			this._isQuickChat = sessionData?.isQuickChat?.read(reader) ?? false;
-			this._lastRenderState = undefined;
-			this._render();
-		}));
-		this._register(autorun(reader => {
-			this._commandCenterSessions.read(reader);
-			this._refreshOpenCommandCenterDropdown();
-		}));
+		this._register(
+			autorun(reader => {
+				const sessionData = this._windowHost.session.read(reader);
+				this._workspaceInfo = getSessionWorkspaceDisplayInfo(sessionData, this._windowHost.chat.read(reader), reader, sessionWorkspacesService);
+				this._isQuickChat = sessionData?.isQuickChat?.read(reader) ?? false;
+				this._lastRenderState = undefined;
+				this._render();
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this._commandCenterSessions.read(reader);
+				this._refreshOpenCommandCenterDropdown();
+			})
+		);
 
 		// Re-render when the set of blocked sessions changes; it feeds the
 		// "N sessions require input" state. Keep an open dropdown in sync.
-		this._register(autorun(reader => {
-			this._blockedIndicator.blockedSessions.read(reader);
-			this._blockedIndicator.unacknowledgedBlockedSessions.read(reader);
-			this._blockedIndicator.reminderSessions.read(reader);
-			this._blockedIndicator.attentionSessionCount.read(reader);
-			this._sessionActionFeedback.approvedCount.read(reader);
-			this._blockedIndicator.requiresInputKind.read(reader);
-			this._render();
-			this._refreshOpenCommandCenterDropdown();
-		}));
+		this._register(
+			autorun(reader => {
+				this._blockedIndicator.blockedSessions.read(reader);
+				this._blockedIndicator.unacknowledgedBlockedSessions.read(reader);
+				this._blockedIndicator.reminderSessions.read(reader);
+				this._blockedIndicator.attentionSessionCount.read(reader);
+				this._sessionActionFeedback.approvedCount.read(reader);
+				this._blockedIndicator.requiresInputKind.read(reader);
+				this._render();
+				this._refreshOpenCommandCenterDropdown();
+			})
+		);
 
-		this._register(sessionsChangedEvent(() => {
-			this._lastRenderState = undefined;
-			this._render();
-		}));
+		this._register(
+			sessionsChangedEvent(() => {
+				this._lastRenderState = undefined;
+				this._render();
+			})
+		);
 
 		// Re-render when providers change (affects provider picker visibility)
-		this._register(this.sessionsProvidersService.onDidChangeProviders(() => {
-			this._lastRenderState = undefined;
-			this._render();
-		}));
+		this._register(
+			this.sessionsProvidersService.onDidChangeProviders(() => {
+				this._lastRenderState = undefined;
+				this._render();
+			})
+		);
 
 		// Ensure any open dropdown is closed when the widget is disposed.
 		this._register(toDisposable(() => this._openContextView?.close()));
@@ -354,19 +383,23 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		this._container = container;
 		container.classList.add('agent-sessions-titlebar-container');
 		this._containerDisposables.clear();
-		this._containerDisposables.add(addDisposableListener(container, EventType.MOUSE_ENTER, () => {
-			this._pointerOverAnchor = true;
-			this._hideDropdownScheduler.cancel();
-			this._cancelDropdownCloseAnimation();
-			if (!this._openContextView && !this._contextMenuVisible && !this.quickInputService.currentQuickInput) {
-				this._showDropdownScheduler.schedule();
-			}
-		}));
-		this._containerDisposables.add(addDisposableListener(container, EventType.MOUSE_LEAVE, () => {
-			this._pointerOverAnchor = false;
-			this._showDropdownScheduler.cancel();
-			this._scheduleDropdownPreviewHide();
-		}));
+		this._containerDisposables.add(
+			addDisposableListener(container, EventType.MOUSE_ENTER, () => {
+				this._pointerOverAnchor = true;
+				this._hideDropdownScheduler.cancel();
+				this._cancelDropdownCloseAnimation();
+				if (!this._openContextView && !this._contextMenuVisible && !this.quickInputService.currentQuickInput) {
+					this._showDropdownScheduler.schedule();
+				}
+			})
+		);
+		this._containerDisposables.add(
+			addDisposableListener(container, EventType.MOUSE_LEAVE, () => {
+				this._pointerOverAnchor = false;
+				this._showDropdownScheduler.cancel();
+				this._scheduleDropdownPreviewHide();
+			})
+		);
 
 		// Initial render
 		this._render();
@@ -396,9 +429,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 			const approvedCount = this._sessionActionFeedback.approvedCount.get();
 			const blockedCount = this._blockedIndicator.blockedSessions.get().length;
 			const unacknowledgedBlockedCount = this._blockedIndicator.unacknowledgedBlockedSessions.get().length;
-			const reminderCount = this._blockedIndicator.reminderSessions.get().length > 0
-				? this._blockedIndicator.attentionSessionCount.get()
-				: 0;
+			const reminderCount = this._blockedIndicator.reminderSessions.get().length > 0 ? this._blockedIndicator.attentionSessionCount.get() : 0;
 			// The transient "Approved N sessions" confirmation takes precedence over the
 			// requires-input state while it is showing.
 			const showApproved = approvedCount > 0;
@@ -470,19 +501,23 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		const container = this._container!;
 		const contextTitle = this._getCommandCenterTitle();
 		const workspaceInfo = this._workspaceInfo;
-		const attentionReminderLabel = reminderCount === 1
-			? localize('oneSessionAttentionReminder', "Another session still requires attention")
-			: reminderCount > 1
-				? localize('nSessionAttentionReminders', "{0} sessions still require attention", reminderCount)
-				: undefined;
-		const title = contextTitle ? { label: contextTitle, icon: workspaceInfo?.icon ?? (this._isQuickChat ? Codicon.commentDiscussion : undefined), branch: workspaceInfo?.branch } : undefined;
+		const attentionReminderLabel =
+			reminderCount === 1
+				? localize('oneSessionAttentionReminder', 'Another session still requires attention')
+				: reminderCount > 1
+					? localize('nSessionAttentionReminders', '{0} sessions still require attention', reminderCount)
+					: undefined;
+		const title = contextTitle
+			? { label: contextTitle, icon: workspaceInfo?.icon ?? (this._isQuickChat ? Codicon.commentDiscussion : undefined), branch: workspaceInfo?.branch }
+			: undefined;
 		const accessibleTitleWithBranch = title && getSessionWorkspaceTitleAriaLabel(title);
 		const accessibleTitle = accessibleTitleWithBranch
-			? localize('agentSessionsShowSessionsWithTitle', "Show Sessions: {0}", accessibleTitleWithBranch)
-			: localize('agentSessionsShowSessions', "Show Sessions");
-		container.setAttribute('aria-label', attentionReminderLabel
-			? localize('agentSessionsShowSessionsWithAttention', "{0}. {1}", accessibleTitle, attentionReminderLabel)
-			: accessibleTitle);
+			? localize('agentSessionsShowSessionsWithTitle', 'Show Sessions: {0}', accessibleTitleWithBranch)
+			: localize('agentSessionsShowSessions', 'Show Sessions');
+		container.setAttribute(
+			'aria-label',
+			attentionReminderLabel ? localize('agentSessionsShowSessionsWithAttention', '{0}. {1}', accessibleTitle, attentionReminderLabel) : accessibleTitle
+		);
 
 		// Session pill: workspace icon + label
 		const sessionPill = $('div.agent-sessions-titlebar-pill');
@@ -491,7 +526,9 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		const centerGroup = $('div.agent-sessions-titlebar-center');
 
 		if (title) {
-			this._dynamicDisposables.add(renderSessionWorkspaceTitle(centerGroup, title, this.hoverService, this.options.hoverDelegate ?? getDefaultHoverDelegate('element')));
+			this._dynamicDisposables.add(
+				renderSessionWorkspaceTitle(centerGroup, title, this.hoverService, this.options.hoverDelegate ?? getDefaultHoverDelegate('element'))
+			);
 		}
 
 		sessionPill.appendChild(centerGroup);
@@ -507,26 +544,32 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		}
 
 		// Click handler on pill
-		this._dynamicDisposables.add(addDisposableGenericMouseDownListener(sessionPill, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-		}));
-		this._dynamicDisposables.add(addDisposableListener(sessionPill, EventType.CLICK, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this._toggleCommandCenterDropdown();
-		}));
+		this._dynamicDisposables.add(
+			addDisposableGenericMouseDownListener(sessionPill, e => {
+				e.preventDefault();
+				e.stopPropagation();
+			})
+		);
+		this._dynamicDisposables.add(
+			addDisposableListener(sessionPill, EventType.CLICK, e => {
+				e.preventDefault();
+				e.stopPropagation();
+				this._toggleCommandCenterDropdown();
+			})
+		);
 
 		container.appendChild(sessionPill);
 
 		// Keyboard handler
-		this._dynamicDisposables.add(addDisposableListener(container, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				e.preventDefault();
-				e.stopPropagation();
-				this._toggleCommandCenterDropdown();
-			}
-		}));
+		this._dynamicDisposables.add(
+			addDisposableListener(container, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					e.stopPropagation();
+					this._toggleCommandCenterDropdown();
+				}
+			})
+		);
 	}
 
 	private _getCommandCenterTitle(): string | undefined {
@@ -538,8 +581,8 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		const session = this._windowHost.session.get();
 		const provider = session ? this.sessionsProvidersService.getProvider(session.providerId, session.sessionId) : undefined;
 		return provider && isAgentHostProvider(provider) && provider.remoteAddress
-			? localize('noWorkspaceOnRemoteHost', "No workspace [{0}]", provider.label)
-			: localize('noWorkspace', "No workspace");
+			? localize('noWorkspaceOnRemoteHost', 'No workspace [{0}]', provider.label)
+			: localize('noWorkspace', 'No workspace');
 	}
 
 	/**
@@ -556,25 +599,31 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		labelEl.textContent = label;
 		pill.appendChild(labelEl);
 
-		this._dynamicDisposables.add(addDisposableGenericMouseDownListener(pill, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-		}));
-		this._dynamicDisposables.add(addDisposableListener(pill, EventType.CLICK, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this._toggleCommandCenterDropdown();
-		}));
-
-		container.appendChild(pill);
-
-		this._dynamicDisposables.add(addDisposableListener(container, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') {
+		this._dynamicDisposables.add(
+			addDisposableGenericMouseDownListener(pill, e => {
+				e.preventDefault();
+				e.stopPropagation();
+			})
+		);
+		this._dynamicDisposables.add(
+			addDisposableListener(pill, EventType.CLICK, e => {
 				e.preventDefault();
 				e.stopPropagation();
 				this._toggleCommandCenterDropdown();
-			}
-		}));
+			})
+		);
+
+		container.appendChild(pill);
+
+		this._dynamicDisposables.add(
+			addDisposableListener(container, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					e.stopPropagation();
+					this._toggleCommandCenterDropdown();
+				}
+			})
+		);
 
 		if (shouldBlink) {
 			this._triggerAttentionBlink();
@@ -587,9 +636,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 	 */
 	private _renderApproved(count: number): void {
 		const container = this._container!;
-		const label = count === 1
-			? localize('oneSessionApproved', "Approved 1 session")
-			: localize('nSessionsApproved', "Approved {0} sessions", count);
+		const label = count === 1 ? localize('oneSessionApproved', 'Approved 1 session') : localize('nSessionsApproved', 'Approved {0} sessions', count);
 		container.setAttribute('aria-label', label);
 
 		const pill = $('div.agent-sessions-titlebar-pill');
@@ -599,25 +646,31 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 
 		// The confirmation is transient but stays clickable: clicking does whatever
 		// the widget's underlying (non-approved) state would do.
-		this._dynamicDisposables.add(addDisposableGenericMouseDownListener(pill, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-		}));
-		this._dynamicDisposables.add(addDisposableListener(pill, EventType.CLICK, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			this._activateDefaultAction();
-		}));
-
-		container.appendChild(pill);
-
-		this._dynamicDisposables.add(addDisposableListener(container, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') {
+		this._dynamicDisposables.add(
+			addDisposableGenericMouseDownListener(pill, e => {
+				e.preventDefault();
+				e.stopPropagation();
+			})
+		);
+		this._dynamicDisposables.add(
+			addDisposableListener(pill, EventType.CLICK, e => {
 				e.preventDefault();
 				e.stopPropagation();
 				this._activateDefaultAction();
-			}
-		}));
+			})
+		);
+
+		container.appendChild(pill);
+
+		this._dynamicDisposables.add(
+			addDisposableListener(container, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					e.stopPropagation();
+					this._activateDefaultAction();
+				}
+			})
+		);
 	}
 
 	/**
@@ -698,66 +751,78 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		this.hoverService.hideHover(true);
 
 		const store = new DisposableStore();
-		this._openContextView = this.contextViewService.showContextView({
-			getAnchor: () => this._getCommandCenterDropdownAnchor(container),
-			anchorAlignment: AnchorAlignment.LEFT,
-			anchorPosition: AnchorPosition.BELOW,
-			render: (viewContainer): IDisposable => {
-				this._dropdownContainer = viewContainer;
-				this._renderCommandCenterList(viewContainer, kind, sessions, width);
+		this._openContextView = this.contextViewService.showContextView(
+			{
+				getAnchor: () => this._getCommandCenterDropdownAnchor(container),
+				anchorAlignment: AnchorAlignment.LEFT,
+				anchorPosition: AnchorPosition.BELOW,
+				render: (viewContainer): IDisposable => {
+					this._dropdownContainer = viewContainer;
+					this._renderCommandCenterList(viewContainer, kind, sessions, width);
 
-				store.add(EventUtils.filter(this.layoutService.onDidLayoutContainer, event => event.container === windowContainer)(() => {
-					this._commandCenterList?.setWidth(this._computeBlockedDropdownWidth(container));
-					this.contextViewService.layout();
-				}));
+					store.add(
+						EventUtils.filter(
+							this.layoutService.onDidLayoutContainer,
+							event => event.container === windowContainer
+						)(() => {
+							this._commandCenterList?.setWidth(this._computeBlockedDropdownWidth(container));
+							this.contextViewService.layout();
+						})
+					);
 
-				store.add(addDisposableListener(viewContainer, EventType.MOUSE_ENTER, () => {
-					this._pointerOverDropdown = true;
-					this._hideDropdownScheduler.cancel();
-					this._cancelDropdownCloseAnimation();
-				}));
-				store.add(addDisposableListener(viewContainer, EventType.MOUSE_LEAVE, () => {
+					store.add(
+						addDisposableListener(viewContainer, EventType.MOUSE_ENTER, () => {
+							this._pointerOverDropdown = true;
+							this._hideDropdownScheduler.cancel();
+							this._cancelDropdownCloseAnimation();
+						})
+					);
+					store.add(
+						addDisposableListener(viewContainer, EventType.MOUSE_LEAVE, () => {
+							this._pointerOverDropdown = false;
+							this._scheduleDropdownPreviewHide();
+						})
+					);
+					const focusTracker = store.add(trackFocus(viewContainer));
+					store.add(focusTracker.onDidFocus(() => this._hideDropdownScheduler.cancel()));
+					store.add(focusTracker.onDidBlur(() => this._scheduleDropdownPreviewHide()));
+					store.add(addDisposableListener(targetWindow, EventType.BLUR, () => this._openContextView?.close()));
+
+					return store;
+				},
+				focus: pinned ? () => this._commandCenterList?.focus() : undefined,
+				onDOMEvent: (event: Event | StandardMouseEvent) => {
+					if (!(event instanceof StandardMouseEvent) || event.browserEvent.type !== EventType.CLICK) {
+						return;
+					}
+					const path = event.browserEvent.composedPath();
+					if (!path.includes(this._dropdownContainer!) && !path.includes(container)) {
+						this._closeCommandCenterDropdown();
+					}
+				},
+				onHide: () => {
+					const restoreFocus = !!this._dropdownContainer?.contains(targetWindow.document.activeElement);
+					this._commandCenterDropdownVisibleContext.set(false);
+					this._closeDropdownAnimation.clear();
+					this._commandCenterListDisposables.clear();
+					store.dispose();
+					this._openContextView = undefined;
+					closeOpenCommandCenterSessionsView = undefined;
+					this._commandCenterList = undefined;
+					this._openDropdownKind = undefined;
+					this._dropdownContainer = undefined;
+					this._dropdownPinned = false;
 					this._pointerOverDropdown = false;
-					this._scheduleDropdownPreviewHide();
-				}));
-				const focusTracker = store.add(trackFocus(viewContainer));
-				store.add(focusTracker.onDidFocus(() => this._hideDropdownScheduler.cancel()));
-				store.add(focusTracker.onDidBlur(() => this._scheduleDropdownPreviewHide()));
-				store.add(addDisposableListener(targetWindow, EventType.BLUR, () => this._openContextView?.close()));
-
-				return store;
-			},
-			focus: pinned ? () => this._commandCenterList?.focus() : undefined,
-			onDOMEvent: (event: Event | StandardMouseEvent) => {
-				if (!(event instanceof StandardMouseEvent) || event.browserEvent.type !== EventType.CLICK) {
-					return;
-				}
-				const path = event.browserEvent.composedPath();
-				if (!path.includes(this._dropdownContainer!) && !path.includes(container)) {
-					this._closeCommandCenterDropdown();
+					this._pointerOverSessionHover = false;
+					this._updateDropdownPresentation();
+					if (restoreFocus && this._focusToReturn?.isConnected && this._focusToReturn.ownerDocument === targetWindow.document) {
+						this._focusToReturn.focus();
+					}
+					this._focusToReturn = undefined;
 				}
 			},
-			onHide: () => {
-				const restoreFocus = !!this._dropdownContainer?.contains(targetWindow.document.activeElement);
-				this._commandCenterDropdownVisibleContext.set(false);
-				this._closeDropdownAnimation.clear();
-				this._commandCenterListDisposables.clear();
-				store.dispose();
-				this._openContextView = undefined;
-				closeOpenCommandCenterSessionsView = undefined;
-				this._commandCenterList = undefined;
-				this._openDropdownKind = undefined;
-				this._dropdownContainer = undefined;
-				this._dropdownPinned = false;
-				this._pointerOverDropdown = false;
-				this._pointerOverSessionHover = false;
-				this._updateDropdownPresentation();
-				if (restoreFocus && this._focusToReturn?.isConnected && this._focusToReturn.ownerDocument === targetWindow.document) {
-					this._focusToReturn.focus();
-				}
-				this._focusToReturn = undefined;
-			},
-		}, windowContainer);
+			windowContainer
+		);
 
 		closeOpenCommandCenterSessionsView = () => this._closeCommandCenterDropdown();
 		this._commandCenterDropdownVisibleContext.set(true);
@@ -768,7 +833,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		if (this._blockedIndicator.unacknowledgedBlockedSessions.get().length > 0) {
 			return {
 				kind: 'blocked',
-				sessions: this._blockedIndicator.blockedSessions.get().map(entry => entry.session),
+				sessions: this._blockedIndicator.blockedSessions.get().map(entry => entry.session)
 			};
 		}
 		return { kind: 'sessions', sessions: this._commandCenterSessions.get() };
@@ -819,23 +884,28 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 					this._scheduleDropdownPreviewHide();
 				}
 			},
-			onClose: () => this._closeCommandCenterDropdown(),
+			onClose: () => this._closeCommandCenterDropdown()
 		};
-		const list = kind === 'blocked'
-			? store.add(this.instantiationService.createInstance(BlockedSessionsList, viewContainer, {
-				...commonOptions,
-				approvalModel: this._blockedIndicator.approvalModel,
-				ciFixModel: this._blockedIndicator.ciFixModel,
-				onIgnoreSession: session => this._blockedIndicator.ignoreSession(session),
-				onIgnoreAllSessions: () => this._blockedIndicator.ignoreAllSessions(),
-			}))
-			: store.add(this.instantiationService.createInstance(SessionsCommandCenterList, viewContainer, commonOptions));
+		const list =
+			kind === 'blocked'
+				? store.add(
+						this.instantiationService.createInstance(BlockedSessionsList, viewContainer, {
+							...commonOptions,
+							approvalModel: this._blockedIndicator.approvalModel,
+							ciFixModel: this._blockedIndicator.ciFixModel,
+							onIgnoreSession: session => this._blockedIndicator.ignoreSession(session),
+							onIgnoreAllSessions: () => this._blockedIndicator.ignoreAllSessions()
+						})
+					)
+				: store.add(this.instantiationService.createInstance(SessionsCommandCenterList, viewContainer, commonOptions));
 		list.setSessions(sessions);
 		store.add(list.onDidChangeContentHeight(() => this.contextViewService.layout()));
-		store.add(list.onDidApproveSession(approved => {
-			this._blockedIndicator.dismissApproval(approved);
-			this._sessionActionFeedback.notifyApproved();
-		}));
+		store.add(
+			list.onDidApproveSession(approved => {
+				this._blockedIndicator.dismissApproval(approved);
+				this._sessionActionFeedback.notifyApproved();
+			})
+		);
 		this._commandCenterList = list;
 		this._openDropdownKind = kind;
 		if (restoreFocus) {
@@ -857,13 +927,27 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 	}
 
 	private _scheduleDropdownPreviewHide(): void {
-		if (this._openContextView && !this._dropdownPinned && !this._pointerOverAnchor && !this._pointerOverDropdown && !this._pointerOverSessionHover && !this._dropdownContainer?.contains(this._dropdownContainer.ownerDocument.activeElement)) {
+		if (
+			this._openContextView &&
+			!this._dropdownPinned &&
+			!this._pointerOverAnchor &&
+			!this._pointerOverDropdown &&
+			!this._pointerOverSessionHover &&
+			!this._dropdownContainer?.contains(this._dropdownContainer.ownerDocument.activeElement)
+		) {
 			this._hideDropdownScheduler.schedule();
 		}
 	}
 
 	private _hideDropdownPreview(): void {
-		if (this._openContextView && !this._dropdownPinned && !this._pointerOverAnchor && !this._pointerOverDropdown && !this._pointerOverSessionHover && !this._dropdownContainer?.contains(this._dropdownContainer.ownerDocument.activeElement)) {
+		if (
+			this._openContextView &&
+			!this._dropdownPinned &&
+			!this._pointerOverAnchor &&
+			!this._pointerOverDropdown &&
+			!this._pointerOverSessionHover &&
+			!this._dropdownContainer?.contains(this._dropdownContainer.ownerDocument.activeElement)
+		) {
 			this._closeCommandCenterDropdown();
 		}
 	}
@@ -931,7 +1015,7 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 			x: Math.round(centerX - width / 2),
 			y: position.top,
 			width: 0,
-			height: position.height,
+			height: position.height
 		};
 	}
 
@@ -940,7 +1024,9 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
 		const chatWindow = getChatWindowOfHost(this._windowHost, this.chatWindowService);
 		const session = chatWindow && this.sessionsManagementService.getSession(resource);
 		if (chatWindow && session) {
-			this.instantiationService.invokeFunction(accessor => openPickedSessionInChatWindow(accessor, session, chatWindow, { preserveFocus, toSide: sideBySide })).catch(onUnexpectedError);
+			this.instantiationService
+				.invokeFunction(accessor => openPickedSessionInChatWindow(accessor, session, chatWindow, { preserveFocus, toSide: sideBySide }))
+				.catch(onUnexpectedError);
 			return;
 		}
 		if (sideBySide) {
@@ -964,13 +1050,12 @@ export class SessionsTitleBarWidget extends BaseActionViewItem {
  * for the TitleBarControlMenu submenu.
  */
 export class SessionsTitleBarContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentSessionsTitleBar';
 
 	constructor(
 		@IActionViewItemService actionViewItemService: IActionViewItemService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 
@@ -981,7 +1066,14 @@ export class SessionsTitleBarContribution extends Disposable implements IWorkben
 		// requires-input models and the transient approval confirmation — is owned
 		// here, not by the widget.
 		const sessionActionFeedback = this._register(new SessionActionFeedback());
-		const blockedIndicator = this._register(instantiationService.createInstance(BlockedSessionsIndicatorModel, undefined /* approvalModel */, undefined /* blockedSessions */, undefined /* ciFixModel */));
+		const blockedIndicator = this._register(
+			instantiationService.createInstance(
+				BlockedSessionsIndicatorModel,
+				undefined /* approvalModel */,
+				undefined /* blockedSessions */,
+				undefined /* ciFixModel */
+			)
+		);
 
 		this._register(registerSessionsTitleBarMenus());
 
@@ -993,16 +1085,23 @@ export class SessionsTitleBarContribution extends Disposable implements IWorkben
 		this._register(registerBlockedSessionsHeaderActions());
 		this._register(registerBlockedSessionsItemActions());
 
-		this._register(actionViewItemService.register(AgentsWindowMenus.CommandCenter, AgentsWindowMenus.TitleBarSessionTitle, (action, options, scopedInstantiationService) => {
-			if (!(action instanceof SubmenuItemAction)) {
-				return undefined;
-			}
-			// Traced because each call means the command center threw the previous
-			// widget away; the state above deliberately survives it.
-			logService.trace('[SessionsTitleBar] creating the title bar widget');
-			// Created in the title bar of its window, it shows the session of that window.
-			return scopedInstantiationService.createInstance(SessionsTitleBarWidget, action, options, sessionActionFeedback, blockedIndicator);
-		}, undefined));
+		this._register(
+			actionViewItemService.register(
+				AgentsWindowMenus.CommandCenter,
+				AgentsWindowMenus.TitleBarSessionTitle,
+				(action, options, scopedInstantiationService) => {
+					if (!(action instanceof SubmenuItemAction)) {
+						return undefined;
+					}
+					// Traced because each call means the command center threw the previous
+					// widget away; the state above deliberately survives it.
+					logService.trace('[SessionsTitleBar] creating the title bar widget');
+					// Created in the title bar of its window, it shows the session of that window.
+					return scopedInstantiationService.createInstance(SessionsTitleBarWidget, action, options, sessionActionFeedback, blockedIndicator);
+				},
+				undefined
+			)
+		);
 	}
 }
 
@@ -1016,14 +1115,14 @@ export function registerSessionsTitleBarMenus(): IDisposable {
 	return combinedDisposable(
 		MenuRegistry.appendMenuItem(AgentsWindowMenus.CommandCenter, {
 			submenu: AgentsWindowMenus.TitleBarSessionTitle,
-			title: localize('agentSessionsControl', "Agent Sessions"),
+			title: localize('agentSessionsControl', 'Agent Sessions'),
 			order: 101,
 			when: ContextKeyExpr.and(sessionsTitleBarWindowContext, SessionsWelcomeVisibleContext.negate())
 		}),
 		MenuRegistry.appendMenuItem(AgentsWindowMenus.TitleBarSessionTitle, {
 			command: {
 				id: SHOW_SESSIONS_PICKER_COMMAND_ID,
-				title: localize('showSessions', "Show Sessions"),
+				title: localize('showSessions', 'Show Sessions')
 			},
 			group: 'a_sessions',
 			order: 1,
@@ -1046,5 +1145,5 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 		} else {
 			closeOpenCommandCenterSessionsView?.();
 		}
-	},
+	}
 });

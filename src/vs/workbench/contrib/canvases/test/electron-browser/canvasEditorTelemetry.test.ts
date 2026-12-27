@@ -27,11 +27,13 @@ import { ICanvas } from '../../../../common/canvasReference.js';
 suite('CanvasEditor telemetry', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createHarness(options: {
-		loadGate?: Promise<void>;
-		loadError?: Error;
-		pageError?: IBrowserViewLoadError;
-	} = {}) {
+	function createHarness(
+		options: {
+			loadGate?: Promise<void>;
+			loadError?: Error;
+			pageError?: IBrowserViewLoadError;
+		} = {}
+	) {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const completed = new DeferredPromise<void>();
 		const events: ITelemetryData[] = [];
@@ -43,14 +45,20 @@ suite('CanvasEditor telemetry', () => {
 			resource: URI.parse('test-canvas:/private'),
 			instanceId: 'private-instance',
 			title: 'Private canvas title',
-			source: URI.parse('https://example.test/private-source'),
+			source: URI.parse('https://example.test/private-source')
 		};
-		const input = store.add(instantiationService.createInstance(CanvasInput, {
-			providerId: 'test-provider',
-			session: URI.parse('test-session:/owner'),
-			chat: URI.parse('test-chat:/owner'),
-			canvas: canvas.resource,
-		}, canvas));
+		const input = store.add(
+			instantiationService.createInstance(
+				CanvasInput,
+				{
+					providerId: 'test-provider',
+					session: URI.parse('test-session:/owner'),
+					chat: URI.parse('test-chat:/owner'),
+					canvas: canvas.resource
+				},
+				canvas
+			)
+		);
 		let modelDisposed = false;
 		const createModel = () => {
 			let disposed = false;
@@ -62,14 +70,14 @@ suite('CanvasEditor telemetry', () => {
 				onDidNavigate: Event.None,
 				onDidRequestOpenExternal: Event.None,
 				onWillDispose: onWillDispose.event,
-				layout: async () => { },
+				layout: async () => {},
 				dispose: () => {
 					if (!disposed) {
 						disposed = true;
 						modelDisposed = true;
 						onWillDispose.fire();
 					}
-				},
+				}
 			});
 		};
 		instantiationService.stub(ITelemetryService, {
@@ -78,7 +86,7 @@ suite('CanvasEditor telemetry', () => {
 					events.push(data);
 					completed.complete();
 				}
-			},
+			}
 		});
 		let retainedModel: { readonly source: string; readonly model: IBrowserViewModel } | undefined;
 		const navigations: string[] = [];
@@ -105,13 +113,13 @@ suite('CanvasEditor telemetry', () => {
 				const model = createModel();
 				retainedModel = { source: sourceKey, model };
 				return { model, reused: false };
-			},
+			}
 		});
 		instantiationService.stub(IAccessibleViewService, {});
 		instantiationService.stubInstance(WebContentsViewHost, {
 			screenshotElement: $('div'),
 			pauseElement: $('div'),
-			onContainerCreated: () => { },
+			onContainerCreated: () => {},
 			setModel: model => {
 				if (model) {
 					attached.push(model);
@@ -119,18 +127,19 @@ suite('CanvasEditor telemetry', () => {
 					detachCount++;
 				}
 			},
-			setVisible: () => { },
-			layout: () => { },
-			dispose: () => { },
+			setVisible: () => {},
+			layout: () => {},
+			dispose: () => {}
 		});
 		const editor = store.add(instantiationService.createInstance(CanvasEditor, new TestEditorGroupView(1)));
 		const parent = $('div');
 		editor.create(parent);
 		const open = () => editor.setInput(input, undefined, {}, CancellationToken.None);
-		const telemetry = () => events.map(({ durationMs, ...data }) => ({
-			...data,
-			hasDuration: typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs >= 0,
-		}));
+		const telemetry = () =>
+			events.map(({ durationMs, ...data }) => ({
+				...data,
+				hasDuration: typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs >= 0
+			}));
 		return {
 			editor,
 			input,
@@ -145,7 +154,7 @@ suite('CanvasEditor telemetry', () => {
 			attached,
 			isModelDisposed: () => modelDisposed,
 			detachCount: () => detachCount,
-			message: () => parent.querySelector('.session-canvas-message')?.textContent,
+			message: () => parent.querySelector('.session-canvas-message')?.textContent
 		};
 	}
 
@@ -158,15 +167,18 @@ suite('CanvasEditor telemetry', () => {
 		await harness.completed.p;
 		harness.input.setCanvas({ ...harness.canvas, title: 'Updated title' });
 
-		assert.deepStrictEqual({
-			telemetry: harness.telemetry(),
-			createRequests: harness.createRequests,
-			attached: harness.attached.length,
-		}, {
-			telemetry: [{ schemaVersion: 1, outcome: 'loaded', hasDuration: true }],
-			createRequests: [['https://example.test/private-source', 'canvas']],
-			attached: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				telemetry: harness.telemetry(),
+				createRequests: harness.createRequests,
+				attached: harness.attached.length
+			},
+			{
+				telemetry: [{ schemaVersion: 1, outcome: 'loaded', hasDuration: true }],
+				createRequests: [['https://example.test/private-source', 'canvas']],
+				attached: 1
+			}
+		);
 	});
 
 	test('reattaches a retained browser model without recording another load', async () => {
@@ -178,15 +190,18 @@ suite('CanvasEditor telemetry', () => {
 		await Promise.resolve();
 		await Promise.resolve();
 
-		assert.deepStrictEqual({
-			telemetry: harness.telemetry(),
-			createRequests: harness.createRequests,
-			attached: harness.attached.length,
-		}, {
-			telemetry: [{ schemaVersion: 1, outcome: 'loaded', hasDuration: true }],
-			createRequests: [['https://example.test/private-source', 'canvas']],
-			attached: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				telemetry: harness.telemetry(),
+				createRequests: harness.createRequests,
+				attached: harness.attached.length
+			},
+			{
+				telemetry: [{ schemaVersion: 1, outcome: 'loaded', hasDuration: true }],
+				createRequests: [['https://example.test/private-source', 'canvas']],
+				attached: 2
+			}
+		);
 	});
 
 	test('reports rejected loads and page failures without error content', async () => {
@@ -194,7 +209,7 @@ suite('CanvasEditor telemetry', () => {
 		const results = [];
 		for (const options of [
 			{ loadError: privateError },
-			{ pageError: { errorCode: -105, errorDescription: 'Private error', url: 'https://example.test/private' } },
+			{ pageError: { errorCode: -105, errorDescription: 'Private error', url: 'https://example.test/private' } }
 		]) {
 			const harness = createHarness(options);
 			await harness.open();
@@ -204,7 +219,7 @@ suite('CanvasEditor telemetry', () => {
 		}
 		assert.deepStrictEqual(results, [
 			{ schemaVersion: 1, outcome: 'error', hasDuration: true },
-			{ schemaVersion: 1, outcome: 'error', hasDuration: true },
+			{ schemaVersion: 1, outcome: 'error', hasDuration: true }
 		]);
 	});
 
@@ -212,11 +227,16 @@ suite('CanvasEditor telemetry', () => {
 		const harness = createHarness({ loadError: new CancellationError() });
 		await harness.open();
 		await harness.completed.p;
-		assert.deepStrictEqual({
-			telemetry: harness.telemetry(), attached: harness.attached.length,
-		}, {
-			telemetry: [{ schemaVersion: 1, outcome: 'cancelled', hasDuration: true }], attached: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				telemetry: harness.telemetry(),
+				attached: harness.attached.length
+			},
+			{
+				telemetry: [{ schemaVersion: 1, outcome: 'cancelled', hasDuration: true }],
+				attached: 0
+			}
+		);
 	});
 
 	test('keeps the attached page while its provider is unavailable and loads the fresh endpoint into it', async () => {
@@ -230,30 +250,33 @@ suite('CanvasEditor telemetry', () => {
 		harness.input.setCanvas({ ...harness.canvas, source: URI.parse('http://127.0.0.1:54321/?token=fresh') });
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			pendingMessage,
-			unavailableMessage,
-			reconnectedMessage: harness.message(),
-			detachCount: harness.detachCount(),
-			modelDisposed: harness.isModelDisposed(),
-			attached: harness.attached.length,
-			createRequests: harness.createRequests,
-			navigations: harness.navigations,
-			telemetry: harness.telemetry(),
-		}, {
-			pendingMessage: 'Reconnecting to the canvas provider…',
-			unavailableMessage: 'Reconnecting to the canvas provider…',
-			reconnectedMessage: '',
-			detachCount: 0,
-			modelDisposed: false,
-			attached: 1,
-			createRequests: [['https://example.test/private-source', 'canvas']],
-			navigations: ['http://127.0.0.1:54321/?token=fresh'],
-			telemetry: [
-				{ schemaVersion: 1, outcome: 'loaded', hasDuration: true },
-				{ schemaVersion: 1, outcome: 'loaded', hasDuration: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				pendingMessage,
+				unavailableMessage,
+				reconnectedMessage: harness.message(),
+				detachCount: harness.detachCount(),
+				modelDisposed: harness.isModelDisposed(),
+				attached: harness.attached.length,
+				createRequests: harness.createRequests,
+				navigations: harness.navigations,
+				telemetry: harness.telemetry()
+			},
+			{
+				pendingMessage: 'Reconnecting to the canvas provider…',
+				unavailableMessage: 'Reconnecting to the canvas provider…',
+				reconnectedMessage: '',
+				detachCount: 0,
+				modelDisposed: false,
+				attached: 1,
+				createRequests: [['https://example.test/private-source', 'canvas']],
+				navigations: ['http://127.0.0.1:54321/?token=fresh'],
+				telemetry: [
+					{ schemaVersion: 1, outcome: 'loaded', hasDuration: true },
+					{ schemaVersion: 1, outcome: 'loaded', hasDuration: true }
+				]
+			}
+		);
 	});
 
 	test('reports an unavailable provider once the kept page is gone', async () => {
@@ -263,10 +286,13 @@ suite('CanvasEditor telemetry', () => {
 		harness.input.setCanvas({ ...harness.canvas, source: undefined });
 		harness.attached[0].dispose();
 
-		assert.deepStrictEqual({ message: harness.message(), detachCount: harness.detachCount() }, {
-			message: 'The canvas provider is temporarily unavailable.',
-			detachCount: 1,
-		});
+		assert.deepStrictEqual(
+			{ message: harness.message(), detachCount: harness.detachCount() },
+			{
+				message: 'The canvas provider is temporarily unavailable.',
+				detachCount: 1
+			}
+		);
 	});
 
 	for (const interruption of ['superseded', 'ownerInactive', 'disposed'] as const) {
@@ -283,11 +309,18 @@ suite('CanvasEditor telemetry', () => {
 			}
 			gate.complete();
 			await harness.completed.p;
-			assert.deepStrictEqual({
-				telemetry: harness.telemetry(), disposed: harness.isModelDisposed(), attached: harness.attached.length,
-			}, {
-				telemetry: [{ schemaVersion: 1, outcome: 'interrupted', hasDuration: true }], disposed: false, attached: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					telemetry: harness.telemetry(),
+					disposed: harness.isModelDisposed(),
+					attached: harness.attached.length
+				},
+				{
+					telemetry: [{ schemaVersion: 1, outcome: 'interrupted', hasDuration: true }],
+					disposed: false,
+					attached: 0
+				}
+			);
 		});
 	}
 });

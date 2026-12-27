@@ -23,10 +23,26 @@ import { TestConfigurationService } from '../../../../../../../platform/configur
 import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
 import { TestTelemetryService } from '../../../../../../../platform/telemetry/test/common/testTelemetryService.js';
 import { ChatCollapsibleContentPart } from '../../../../browser/widget/chatContentParts/chatCollapsibleContentPart.js';
-import { ChatThinkingContentPart, maybePickFunWorkingMessage, splitReasoningSummaryRows } from '../../../../browser/widget/chatContentParts/chatThinkingContentPart.js';
+import {
+	ChatThinkingContentPart,
+	maybePickFunWorkingMessage,
+	splitReasoningSummaryRows
+} from '../../../../browser/widget/chatContentParts/chatThinkingContentPart.js';
 import { getToolInvocationIcon } from '../../../../browser/widget/chatContentParts/toolInvocationParts/chatToolPartUtilities.js';
-import { IChatExternalEdit, IChatMarkdownContent, IChatTerminalToolInvocationData, IChatThinkingPart, IChatToolInvocation, IChatToolInvocationSerialized, ToolConfirmKind } from '../../../../common/chatService/chatService.js';
-import { IChatContentPartDiffData, IChatContentPartRenderContext, InlineTextModelCollection } from '../../../../browser/widget/chatContentParts/chatContentParts.js';
+import {
+	IChatExternalEdit,
+	IChatMarkdownContent,
+	IChatTerminalToolInvocationData,
+	IChatThinkingPart,
+	IChatToolInvocation,
+	IChatToolInvocationSerialized,
+	ToolConfirmKind
+} from '../../../../common/chatService/chatService.js';
+import {
+	IChatContentPartDiffData,
+	IChatContentPartRenderContext,
+	InlineTextModelCollection
+} from '../../../../browser/widget/chatContentParts/chatContentParts.js';
 import { IChatRendererContent, IChatResponseViewModel } from '../../../../common/model/chatViewModel.js';
 import { ChatToolInvocation } from '../../../../common/model/chatProgressTypes/chatToolInvocation.js';
 import { IChatMarkdownAnchorService } from '../../../../browser/widget/chatContentParts/chatMarkdownAnchorService.js';
@@ -65,7 +81,9 @@ suite('ChatThinkingContentPart', () => {
 			isComplete,
 			id: 'test-response-id',
 			sessionResource: URI.parse('chat-session://test/session1'),
-			get model() { return {} as IChatResponseViewModel['model']; }
+			get model() {
+				return {} as IChatResponseViewModel['model'];
+			}
 		};
 
 		return {
@@ -98,24 +116,20 @@ suite('ChatThinkingContentPart', () => {
 		markdownRenderer: IMarkdownRenderer = mockMarkdownRenderer,
 		isComplete = false
 	): ChatThinkingContentPart {
-		return store.add(instantiationService.createInstance(
-			ChatThinkingContentPart,
-			content,
-			context,
-			markdownRenderer,
-			isComplete
-		));
+		return store.add(instantiationService.createInstance(ChatThinkingContentPart, content, context, markdownRenderer, isComplete));
 	}
 
 	function createDiffData(added: number, removed: number, resourceName = 'file.ts', version = '1'): IChatContentPartDiffData {
 		return {
 			added,
 			removed,
-			resources: [{
-				resource: URI.file(`/workspace/${resourceName}`),
-				originalURI: URI.file(`/snapshots/${version}/before/${resourceName}`),
-				modifiedURI: URI.file(`/snapshots/${version}/after/${resourceName}`),
-			}],
+			resources: [
+				{
+					resource: URI.file(`/workspace/${resourceName}`),
+					originalURI: URI.file(`/snapshots/${version}/before/${resourceName}`),
+					modifiedURI: URI.file(`/snapshots/${version}/after/${resourceName}`)
+				}
+			]
 		};
 	}
 
@@ -134,7 +148,7 @@ suite('ChatThinkingContentPart', () => {
 				element.textContent = content;
 				return {
 					element,
-					dispose: () => { }
+					dispose: () => {}
 				};
 			}
 		};
@@ -142,7 +156,7 @@ suite('ChatThinkingContentPart', () => {
 		// Mock the anchor service
 		mockAnchorService = {
 			_serviceBrand: undefined,
-			register: () => toDisposable(() => { }),
+			register: () => toDisposable(() => {}),
 			lastFocusedAnchor: undefined
 		};
 		instantiationService.stub(IChatMarkdownAnchorService, mockAnchorService);
@@ -152,12 +166,12 @@ suite('ChatThinkingContentPart', () => {
 			_serviceBrand: undefined,
 			showHover: () => undefined,
 			showDelayedHover: () => undefined,
-			showAndFocusLastHover: () => { },
-			hideHover: () => { },
-			setupDelayedHover: () => toDisposable(() => { }),
-			setupManagedHover: () => ({ dispose: () => { }, show: () => { }, hide: () => { }, update: () => { } }),
+			showAndFocusLastHover: () => {},
+			hideHover: () => {},
+			setupDelayedHover: () => toDisposable(() => {}),
+			setupManagedHover: () => ({ dispose: () => {}, show: () => {}, hide: () => {}, update: () => {} }),
 			showManagedHover: () => undefined,
-			isHovered: () => false,
+			isHovered: () => false
 		} as unknown as IHoverService;
 		instantiationService.stub(IHoverService, mockHoverService);
 
@@ -168,8 +182,8 @@ suite('ChatThinkingContentPart', () => {
 			getLanguageModelIds: () => [],
 			lookupLanguageModel: () => undefined,
 			selectLanguageModels: async () => [],
-			registerLanguageModelChat: () => toDisposable(() => { }),
-			sendChatRequest: async () => ({ stream: (async function* () { })(), result: Promise.resolve({}) }),
+			registerLanguageModelChat: () => toDisposable(() => {}),
+			sendChatRequest: async () => ({ stream: (async function* () {})(), result: Promise.resolve({}) }),
 			computeTokenLength: async () => 0
 		} as unknown as ILanguageModelsService;
 		instantiationService.stub(ILanguageModelsService, mockLanguageModelsService);
@@ -184,52 +198,61 @@ suite('ChatThinkingContentPart', () => {
 	test('replace thinking phrases suppresses fun default phrases', () => {
 		mockConfigurationService.setUserConfiguration(ChatConfiguration.ThinkingPhrases, {
 			mode: 'replace',
-			phrases: ['Custom phrase'],
+			phrases: ['Custom phrase']
 		});
 
-		assert.strictEqual(maybePickFunWorkingMessage(mockConfigurationService, () => 0), undefined);
+		assert.strictEqual(
+			maybePickFunWorkingMessage(mockConfigurationService, () => 0),
+			undefined
+		);
 	});
 
 	test('uses a search icon only when no problems were found', () => {
-		assert.deepStrictEqual({
-			referenceName: getToolInvocationIcon('problems', { icon: Codicon.error }, 'Checked files, no problems found'),
-			internalTool: getToolInvocationIcon('get_errors', { icon: Codicon.error }, 'Checked files, no problems found'),
-			contributedTool: getToolInvocationIcon('copilot_getErrors', { icon: Codicon.error }, 'Checked files, no problems found'),
-			renderedMessage: getToolInvocationIcon('get_errors', { icon: Codicon.error }, 'Checked files, no\u00a0problems\u00a0found'),
-			problemsFound: getToolInvocationIcon('problems', { icon: Codicon.error }, 'Checked files, 2 problems found'),
-			unrelatedTool: getToolInvocationIcon('terminal', { icon: Codicon.terminal }, 'No problems found'),
-		}, {
-			referenceName: Codicon.search,
-			internalTool: Codicon.search,
-			contributedTool: Codicon.search,
-			renderedMessage: Codicon.search,
-			problemsFound: Codicon.error,
-			unrelatedTool: Codicon.terminal,
-		});
+		assert.deepStrictEqual(
+			{
+				referenceName: getToolInvocationIcon('problems', { icon: Codicon.error }, 'Checked files, no problems found'),
+				internalTool: getToolInvocationIcon('get_errors', { icon: Codicon.error }, 'Checked files, no problems found'),
+				contributedTool: getToolInvocationIcon('copilot_getErrors', { icon: Codicon.error }, 'Checked files, no problems found'),
+				renderedMessage: getToolInvocationIcon('get_errors', { icon: Codicon.error }, 'Checked files, no\u00a0problems\u00a0found'),
+				problemsFound: getToolInvocationIcon('problems', { icon: Codicon.error }, 'Checked files, 2 problems found'),
+				unrelatedTool: getToolInvocationIcon('terminal', { icon: Codicon.terminal }, 'No problems found')
+			},
+			{
+				referenceName: Codicon.search,
+				internalTool: Codicon.search,
+				contributedTool: Codicon.search,
+				renderedMessage: Codicon.search,
+				problemsFound: Codicon.error,
+				unrelatedTool: Codicon.terminal
+			}
+		);
 	});
 
 	test('uses a comment icon for comment tools', () => {
-		assert.deepStrictEqual({
-			addComment: getToolInvocationIcon('addComment'),
-			listComments: getToolInvocationIcon('listComments'),
-			deleteComments: getToolInvocationIcon('deleteComments'),
-			resolveComments: getToolInvocationIcon('resolveComments'),
-			viewUnreviewedComments: getToolInvocationIcon('viewUnreviewedComments'),
-			prefixedComment: getToolInvocationIcon('mcp__host__addComment'),
-		}, {
-			addComment: Codicon.comment,
-			listComments: Codicon.comment,
-			deleteComments: Codicon.comment,
-			resolveComments: Codicon.comment,
-			viewUnreviewedComments: Codicon.comment,
-			prefixedComment: Codicon.mcp,
-		});
+		assert.deepStrictEqual(
+			{
+				addComment: getToolInvocationIcon('addComment'),
+				listComments: getToolInvocationIcon('listComments'),
+				deleteComments: getToolInvocationIcon('deleteComments'),
+				resolveComments: getToolInvocationIcon('resolveComments'),
+				viewUnreviewedComments: getToolInvocationIcon('viewUnreviewedComments'),
+				prefixedComment: getToolInvocationIcon('mcp__host__addComment')
+			},
+			{
+				addComment: Codicon.comment,
+				listComments: Codicon.comment,
+				deleteComments: Codicon.comment,
+				resolveComments: Codicon.comment,
+				viewUnreviewedComments: Codicon.comment,
+				prefixedComment: Codicon.mcp
+			}
+		);
 	});
 
 	test('uses the compact edit icon for file editing tools', () => {
 		assert.deepStrictEqual(
 			['edit_file', 'create_file', 'replace_string', 'apply_patch'].map(toolId => getCompactCodicon(getToolInvocationIcon(toolId)).id),
-			Array(4).fill(Codicon.editCompact.id),
+			Array(4).fill(Codicon.editCompact.id)
 		);
 	});
 
@@ -244,32 +267,59 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 
 			const expected = `codicon codicon-${isToolChain ? Codicon.toolsCompact.id : Codicon.thinkingCompact.id}`;
-			assert.deepStrictEqual({ streaming, expanded, completed: iconClass() }, {
-				streaming: expected,
-				expanded: expected,
-				completed: expected,
-			});
+			assert.deepStrictEqual(
+				{ streaming, expanded, completed: iconClass() },
+				{
+					streaming: expected,
+					expanded: expected,
+					completed: expected
+				}
+			);
 		});
 	}
 
 	test('resolves known tool icons when a provider supplies only the generic tool icon', () => {
 		const tools = ['read', 'read_file', 'view', 'search', 'rg', 'glob', 'terminal', 'bash', 'powershell', 'custom_tool'];
-		const icons = [Codicon.book, Codicon.book, Codicon.book, Codicon.search, Codicon.search, Codicon.search, Codicon.terminal, Codicon.terminal, Codicon.terminal, Codicon.tools];
-		assert.deepStrictEqual({
-			inferred: tools.map(toolId => getToolInvocationIcon(toolId)),
-			generic: tools.map(toolId => getToolInvocationIcon(toolId, { icon: Codicon.tools })),
-			custom: getToolInvocationIcon('read_file', { icon: Codicon.beaker }),
-		}, { inferred: icons, generic: icons, custom: Codicon.beaker });
+		const icons = [
+			Codicon.book,
+			Codicon.book,
+			Codicon.book,
+			Codicon.search,
+			Codicon.search,
+			Codicon.search,
+			Codicon.terminal,
+			Codicon.terminal,
+			Codicon.terminal,
+			Codicon.tools
+		];
+		assert.deepStrictEqual(
+			{
+				inferred: tools.map(toolId => getToolInvocationIcon(toolId)),
+				generic: tools.map(toolId => getToolInvocationIcon(toolId, { icon: Codicon.tools })),
+				custom: getToolInvocationIcon('read_file', { icon: Codicon.beaker })
+			},
+			{ inferred: icons, generic: icons, custom: Codicon.beaker }
+		);
 	});
 
 	test('uses the MCP icon instead of registered or inferred tool icons', () => {
-		const source: ToolDataSource = { type: 'mcp', label: 'Reference', serverLabel: 'Reference', collectionId: 'reference', definitionId: 'reference', instructions: '' };
-		assert.deepStrictEqual({
-			source: getToolInvocationIcon('read_file', { source }),
-			registered: getToolInvocationIcon('search', { icon: Codicon.tools, source }),
-			problems: getToolInvocationIcon('get_errors', { icon: Codicon.error, source }, 'No problems found'),
-			agentHost: getToolInvocationIcon('mcp__reference__read', { icon: Codicon.book }),
-		}, { source: Codicon.mcp, registered: Codicon.mcp, problems: Codicon.mcp, agentHost: Codicon.mcp });
+		const source: ToolDataSource = {
+			type: 'mcp',
+			label: 'Reference',
+			serverLabel: 'Reference',
+			collectionId: 'reference',
+			definitionId: 'reference',
+			instructions: ''
+		};
+		assert.deepStrictEqual(
+			{
+				source: getToolInvocationIcon('read_file', { source }),
+				registered: getToolInvocationIcon('search', { icon: Codicon.tools, source }),
+				problems: getToolInvocationIcon('get_errors', { icon: Codicon.error, source }, 'No problems found'),
+				agentHost: getToolInvocationIcon('mcp__reference__read', { icon: Codicon.book })
+			},
+			{ source: Codicon.mcp, registered: Codicon.mcp, problems: Codicon.mcp, agentHost: Codicon.mcp }
+		);
 	});
 
 	suite('Persistent tool previews', () => {
@@ -291,33 +341,45 @@ suite('ChatThinkingContentPart', () => {
 			const tool = new ChatToolInvocation(
 				{ invocationMessage: 'Search tools' },
 				{ id: 'search', displayName: 'Search tools', modelDescription: 'Search tools', source: ToolDataSource.Internal },
-				'call-mcp', undefined, undefined,
+				'call-mcp',
+				undefined,
+				undefined
 			);
 			part.appendItem(() => ({ domNode: $('div', undefined, 'Search tools') }), tool.toolId, tool);
 			const icon = () => part.domNode.querySelector('.chat-thinking-tool-wrapper > .chat-thinking-icon')?.className;
 			const before = icon();
 			tool.updateIcon(Codicon.mcp);
-			assert.deepStrictEqual([before, icon()], [
-				'chat-thinking-icon codicon codicon-search-compact',
-				'chat-thinking-icon codicon codicon-mcp-compact',
-			]);
+			assert.deepStrictEqual([before, icon()], ['chat-thinking-icon codicon codicon-search-compact', 'chat-thinking-icon codicon codicon-mcp-compact']);
 		});
 
 		function appendVisibilityControlledTool(part: ChatThinkingContentPart, id: string, visible: boolean) {
 			const tool = new ChatToolInvocation(
 				{ invocationMessage: `Read ${id}` },
 				{ id: 'read_file', displayName: 'Read file', modelDescription: 'Read file', source: ToolDataSource.Internal },
-				id, undefined, {},
+				id,
+				undefined,
+				{}
 			);
 			void tool.didExecuteTool(undefined);
 			const isVisible = observableValue(id, visible);
 			const element = $('div', undefined, `Read ${id}`);
 			let materialized = 0;
-			part.appendItem(() => {
-				materialized++;
-				return { domNode: element, isVisible };
-			}, tool.toolId, tool);
-			return { tool, element, isVisible, get materialized() { return materialized; } };
+			part.appendItem(
+				() => {
+					materialized++;
+					return { domNode: element, isVisible };
+				},
+				tool.toolId,
+				tool
+			);
+			return {
+				tool,
+				element,
+				isVisible,
+				get materialized() {
+					return materialized;
+				}
+			};
 		}
 
 		for (const initiallyVisible of [false, true]) {
@@ -325,7 +387,8 @@ suite('ChatThinkingContentPart', () => {
 				test(`tool-chain summary and expansion follow visible rows (initiallyVisible=${initiallyVisible}, hiddenFirst=${hiddenFirst})`, () => {
 					const part = createToolChain();
 					const tools = (hiddenFirst ? ['changing', 'visible'] : ['visible', 'changing']).map(id =>
-						appendVisibilityControlledTool(part, id, id === 'visible' || initiallyVisible));
+						appendVisibilityControlledTool(part, id, id === 'visible' || initiallyVisible)
+					);
 					const changing = tools.find(item => item.tool.toolCallId === 'changing')!;
 					const visible = tools.find(item => item.tool.toolCallId === 'visible')!;
 					part.finalizeTitleIfDefault();
@@ -333,7 +396,7 @@ suite('ChatThinkingContentPart', () => {
 					const snapshot = () => ({
 						title: part.domNode.style.display === 'none' ? undefined : button.textContent,
 						rows: [...part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-tool-wrapper')].filter(row => row.style.display !== 'none').length,
-						expandable: button.style.pointerEvents !== 'none',
+						expandable: button.style.pointerEvents !== 'none'
 					});
 					const initial = snapshot();
 					changing.isVisible.set(false, undefined);
@@ -351,15 +414,22 @@ suite('ChatThinkingContentPart', () => {
 					const afterRemoval = snapshot();
 					visible.isVisible.set(false, undefined);
 					const final = snapshot();
-					assert.deepStrictEqual({ initial, mixed, empty, revived, both, afterRemoval, final }, {
-						initial: { title: initiallyVisible ? 'Finished with 2 steps' : 'Finished with 1 step', rows: initiallyVisible ? 2 : 1, expandable: true },
-						mixed: { title: 'Finished with 1 step', rows: 1, expandable: true },
-						empty: { title: undefined, rows: 0, expandable: false, expanded: false },
-						revived: { title: 'Finished with 1 step', rows: 1, expandable: true },
-						both: { title: 'Finished with 2 steps', rows: 2, expandable: true },
-						afterRemoval: { title: 'Finished with 1 step', rows: 1, expandable: true },
-						final: { title: undefined, rows: 0, expandable: false },
-					});
+					assert.deepStrictEqual(
+						{ initial, mixed, empty, revived, both, afterRemoval, final },
+						{
+							initial: {
+								title: initiallyVisible ? 'Finished with 2 steps' : 'Finished with 1 step',
+								rows: initiallyVisible ? 2 : 1,
+								expandable: true
+							},
+							mixed: { title: 'Finished with 1 step', rows: 1, expandable: true },
+							empty: { title: undefined, rows: 0, expandable: false, expanded: false },
+							revived: { title: 'Finished with 1 step', rows: 1, expandable: true },
+							both: { title: 'Finished with 2 steps', rows: 2, expandable: true },
+							afterRemoval: { title: 'Finished with 1 step', rows: 1, expandable: true },
+							final: { title: undefined, rows: 0, expandable: false }
+						}
+					);
 				});
 			}
 		}
@@ -377,21 +447,24 @@ suite('ChatThinkingContentPart', () => {
 			const revealedTitle = button.textContent;
 			hidden.isVisible.set(false, undefined);
 			visible.isVisible.set(false, undefined);
-			assert.deepStrictEqual({
-				before,
-				after: [hidden.materialized, visible.materialized],
-				title,
-				revealedTitle,
-				expandableWhenEmpty: button.style.pointerEvents !== 'none',
-				expandedWhenEmpty: part.expanded.get(),
-			}, {
-				before: [0, 0],
-				after: [1, 1],
-				title: 'Finished with 1 step',
-				revealedTitle: 'Finished with 2 steps',
-				expandableWhenEmpty: false,
-				expandedWhenEmpty: false,
-			});
+			assert.deepStrictEqual(
+				{
+					before,
+					after: [hidden.materialized, visible.materialized],
+					title,
+					revealedTitle,
+					expandableWhenEmpty: button.style.pointerEvents !== 'none',
+					expandedWhenEmpty: part.expanded.get()
+				},
+				{
+					before: [0, 0],
+					after: [1, 1],
+					title: 'Finished with 1 step',
+					revealedTitle: 'Finished with 2 steps',
+					expandableWhenEmpty: false,
+					expandedWhenEmpty: false
+				}
+			);
 		});
 
 		test('visibility changes ignore generated chain summaries', () => {
@@ -417,13 +490,16 @@ suite('ChatThinkingContentPart', () => {
 
 			part.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({
-				title: part.domNode.querySelector(':scope > .chat-used-context-label .monaco-button')?.textContent,
-				modelSelections,
-			}, {
-				title: 'Finished with 2 steps',
-				modelSelections: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					title: part.domNode.querySelector(':scope > .chat-used-context-label .monaco-button')?.textContent,
+					modelSelections
+				},
+				{
+					title: 'Finished with 2 steps',
+					modelSelections: 0
+				}
+			);
 		});
 
 		for (const restored of [false, true]) {
@@ -432,11 +508,16 @@ suite('ChatThinkingContentPart', () => {
 				const selectModel = sinon.spy(mockLanguageModelsService, 'selectLanguageModels');
 				const sendRequest = sinon.spy(mockLanguageModelsService, 'sendChatRequest');
 				const part = createToolChain(restored);
-				for (const [startLine, endLine] of [[1, 60], [40, 100]]) {
+				for (const [startLine, endLine] of [
+					[1, 60],
+					[40, 100]
+				]) {
 					const tool = new ChatToolInvocation(
 						{ invocationMessage: 'Read file' },
 						{ id: 'copilot_readFile', displayName: 'Read file', modelDescription: 'Read file', source: ToolDataSource.Internal },
-						`read-${startLine}`, undefined, { filePath: '/workspace/file.ts', startLine, endLine },
+						`read-${startLine}`,
+						undefined,
+						{ filePath: '/workspace/file.ts', startLine, endLine }
 					);
 					tool.summary = { kind: 'read', resources: [{ uri: URI.file('/workspace/file.ts') }] };
 					await tool.didExecuteTool({ content: [] });
@@ -445,25 +526,37 @@ suite('ChatThinkingContentPart', () => {
 				part.finalizeTitleIfDefault();
 				part.finalizeTitleIfDefault();
 				const button = part.domNode.querySelector<HTMLElement>(':scope > .chat-used-context-label .monaco-button');
-				assert.deepStrictEqual({
-					title: button?.textContent,
-					ariaLabel: button?.ariaLabel,
-					modelSelections: selectModel.callCount,
-					utilityRequests: sendRequest.callCount,
-				}, { title: 'Read file.ts', ariaLabel: 'Read file.ts', modelSelections: 0, utilityRequests: 0 });
+				assert.deepStrictEqual(
+					{
+						title: button?.textContent,
+						ariaLabel: button?.ariaLabel,
+						modelSelections: selectModel.callCount,
+						utilityRequests: sendRequest.callCount
+					},
+					{ title: 'Read file.ts', ariaLabel: 'Read file.ts', modelSelections: 0, utilityRequests: 0 }
+				);
 			});
 		}
 
 		test('refreshes deterministic summaries when tools finish and visibility changes', async () => {
 			const part = createToolChain();
 			const visible = observableValue('visible', true);
-			const tools = ['first', 'second'].map(query => new ChatToolInvocation(
-				{ invocationMessage: 'Search files' },
-				{ id: 'grep_search', displayName: 'Search', modelDescription: 'Search', source: ToolDataSource.Internal },
-				query, undefined, { query },
-			));
+			const tools = ['first', 'second'].map(
+				query =>
+					new ChatToolInvocation(
+						{ invocationMessage: 'Search files' },
+						{ id: 'grep_search', displayName: 'Search', modelDescription: 'Search', source: ToolDataSource.Internal },
+						query,
+						undefined,
+						{ query }
+					)
+			);
 			for (const tool of tools) {
-				part.appendItem(() => ({ domNode: $('div', undefined, 'Search files'), isVisible: tool === tools[1] ? visible : undefined }), tool.toolId, tool);
+				part.appendItem(
+					() => ({ domNode: $('div', undefined, 'Search files'), isVisible: tool === tools[1] ? visible : undefined }),
+					tool.toolId,
+					tool
+				);
 			}
 			part.finalizeTitleIfDefault();
 			const button = part.domNode.querySelector<HTMLElement>(':scope > .chat-used-context-label .monaco-button')!;
@@ -480,7 +573,11 @@ suite('ChatThinkingContentPart', () => {
 			visible.set(true, undefined);
 			titles.push(button.textContent);
 			assert.deepStrictEqual(titles, [
-				'2 unfinished tool calls', 'Searched for 1 phrase, 1 unfinished tool call', 'Searched for 2 phrases', 'Searched for 1 phrase', 'Searched for 2 phrases',
+				'2 unfinished tool calls',
+				'Searched for 1 phrase, 1 unfinished tool call',
+				'Searched for 2 phrases',
+				'Searched for 1 phrase',
+				'Searched for 2 phrases'
 			]);
 		});
 
@@ -516,23 +613,39 @@ suite('ChatThinkingContentPart', () => {
 			const partial = title();
 			secondDiff.fire(createDiffData(0, 0, 'File.ts', '2'));
 			const { added, removed } = part.diffData.get();
-			assert.deepStrictEqual({ partial, complete: title(), added, removed }, {
-				partial: 'Edited File.ts', complete: 'Edited File.ts', added: 10, removed: 0,
-			});
+			assert.deepStrictEqual(
+				{ partial, complete: title(), added, removed },
+				{
+					partial: 'Edited File.ts',
+					complete: 'Edited File.ts',
+					added: 10,
+					removed: 0
+				}
+			);
 		});
 
 		test('counts every edit resource in a combined markdown part', async () => {
 			const part = createToolChain();
 			const command = new ChatToolInvocation(
-				{ invocationMessage: 'Run tests', toolSpecificData: { kind: 'terminal', commandLine: { original: 'test' }, language: 'shellscript', terminalCommandState: { exitCode: 0 } } },
-				{ id: 'run_in_terminal', displayName: 'Run', modelDescription: 'Run', source: ToolDataSource.Internal }, 'command', undefined, { command: 'test' },
+				{
+					invocationMessage: 'Run tests',
+					toolSpecificData: { kind: 'terminal', commandLine: { original: 'test' }, language: 'shellscript', terminalCommandState: { exitCode: 0 } }
+				},
+				{ id: 'run_in_terminal', displayName: 'Run', modelDescription: 'Run', source: ToolDataSource.Internal },
+				'command',
+				undefined,
+				{ command: 'test' }
 			);
 			command.summary = { kind: 'command' };
 			await command.didExecuteTool({ content: [] });
 			part.appendItem(() => ({ domNode: $('div') }), command.toolId, command);
 			const markdown: IChatMarkdownContent = {
 				kind: 'markdownContent',
-				content: new MarkdownString(['First.ts', 'Second.ts'].map(name => `<vscode_codeblock_uri isEdit>${URI.file(`/workspace/${name}`)}</vscode_codeblock_uri>\n\`\`\`ts\ncode\n\`\`\``).join('\n')),
+				content: new MarkdownString(
+					['First.ts', 'Second.ts']
+						.map(name => `<vscode_codeblock_uri isEdit>${URI.file(`/workspace/${name}`)}</vscode_codeblock_uri>\n\`\`\`ts\ncode\n\`\`\``)
+						.join('\n')
+				)
 			};
 			part.appendItem(() => ({ domNode: $('div') }), 'edits', markdown);
 			part.finalizeTitleIfDefault();
@@ -541,15 +654,26 @@ suite('ChatThinkingContentPart', () => {
 
 		test('keeps a background command header unchanged when its process exits', async () => {
 			const part = createToolChain();
-			const terminalData: IChatTerminalToolInvocationData = { kind: 'terminal', commandLine: { original: 'build' }, language: 'shellscript', isBackground: true };
+			const terminalData: IChatTerminalToolInvocationData = {
+				kind: 'terminal',
+				commandLine: { original: 'build' },
+				language: 'shellscript',
+				isBackground: true
+			};
 			const terminal = new ChatToolInvocation(
 				{ invocationMessage: 'Run build', toolSpecificData: terminalData },
-				{ id: 'run_in_terminal', displayName: 'Run', modelDescription: 'Run', source: ToolDataSource.Internal }, 'command', undefined, { command: 'build' },
+				{ id: 'run_in_terminal', displayName: 'Run', modelDescription: 'Run', source: ToolDataSource.Internal },
+				'command',
+				undefined,
+				{ command: 'build' }
 			);
 			terminal.summary = { kind: 'command' };
 			const search = new ChatToolInvocation(
 				{ invocationMessage: 'Search files' },
-				{ id: 'grep_search', displayName: 'Search', modelDescription: 'Search', source: ToolDataSource.Internal }, 'search', undefined, { query: 'layout' },
+				{ id: 'grep_search', displayName: 'Search', modelDescription: 'Search', source: ToolDataSource.Internal },
+				'search',
+				undefined,
+				{ query: 'layout' }
 			);
 			search.summary = { kind: 'search', queries: ['layout'], searchKind: 'text' };
 			for (const tool of [terminal, search]) {
@@ -562,18 +686,28 @@ suite('ChatThinkingContentPart', () => {
 			terminalData.terminalCommandState = { exitCode: 1 };
 			part.expandContent();
 			part.finalizeTitleIfDefault();
-			assert.deepStrictEqual({ running, completed: button.textContent, aria: button.ariaLabel }, {
-				running: 'Ran 1 command, searched for 1 phrase', completed: 'Ran 1 command, searched for 1 phrase', aria: 'Ran 1 command, searched for 1 phrase',
-			});
+			assert.deepStrictEqual(
+				{ running, completed: button.textContent, aria: button.ariaLabel },
+				{
+					running: 'Ran 1 command, searched for 1 phrase',
+					completed: 'Ran 1 command, searched for 1 phrase',
+					aria: 'Ran 1 command, searched for 1 phrase'
+				}
+			);
 		});
 
 		test('shows failed calls alongside completed activity and refreshes the accessible title', async () => {
 			const part = createToolChain();
-			const tools = ['pwd', 'git --version', 'node --version'].map((command, index) => new ChatToolInvocation(
-				{ invocationMessage: command },
-				{ id: 'bash', displayName: 'Run', modelDescription: 'Run', source: ToolDataSource.Internal },
-				`command-${index}`, undefined, undefined,
-			));
+			const tools = ['pwd', 'git --version', 'node --version'].map(
+				(command, index) =>
+					new ChatToolInvocation(
+						{ invocationMessage: command },
+						{ id: 'bash', displayName: 'Run', modelDescription: 'Run', source: ToolDataSource.Internal },
+						`command-${index}`,
+						undefined,
+						undefined
+					)
+			);
 			for (const tool of tools) {
 				part.appendItem(() => ({ domNode: $('div') }), tool.toolId, tool);
 			}
@@ -583,9 +717,13 @@ suite('ChatThinkingContentPart', () => {
 			await tools[1].didExecuteTool({ content: [], toolResultError: true });
 			await tools[2].didExecuteTool({ content: [], toolResultError: true });
 			const button = part.domNode.querySelector<HTMLElement>('.monaco-button')!;
-			assert.deepStrictEqual({ title: button.textContent, aria: button.ariaLabel }, {
-				title: 'Ran 1 command, 2 tool calls failed', aria: 'Ran 1 command, 2 tool calls failed',
-			});
+			assert.deepStrictEqual(
+				{ title: button.textContent, aria: button.ariaLabel },
+				{
+					title: 'Ran 1 command, 2 tool calls failed',
+					aria: 'Ran 1 command, 2 tool calls failed'
+				}
+			);
 		});
 
 		test('caps the visible and accessible title without hiding grouped calls', async () => {
@@ -597,13 +735,15 @@ suite('ChatThinkingContentPart', () => {
 				{ kind: 'diagnostics', resources: [{ uri: file }] },
 				{ kind: 'edit', resources: [{ uri: file }] },
 				{ kind: 'command' },
-				{ kind: 'failed' },
+				{ kind: 'failed' }
 			];
 			for (const [index, summary] of summaries.entries()) {
 				const tool = new ChatToolInvocation(
 					{ invocationMessage: `Tool ${index}` },
 					{ id: `tool-${index}`, displayName: 'Tool', modelDescription: 'Tool', source: ToolDataSource.Internal },
-					`call-${index}`, undefined, undefined,
+					`call-${index}`,
+					undefined,
+					undefined
 				);
 				tool.summary = summary;
 				await tool.didExecuteTool({ content: [] });
@@ -612,32 +752,38 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 			part.expandContent();
 			const button = part.domNode.querySelector<HTMLElement>(':scope > .chat-used-context-label .monaco-button')!;
-			assert.deepStrictEqual({
-				title: button.textContent,
-				aria: button.ariaLabel,
-				rows: part.domNode.querySelectorAll('.chat-thinking-tool-wrapper').length,
-			}, {
-				title: 'Edited File.ts, ran 1 command, read File.ts, 3 other steps (1 failed)',
-				aria: 'Edited File.ts, ran 1 command, read File.ts, 3 other steps (1 failed)',
-				rows: 6,
-			});
+			assert.deepStrictEqual(
+				{
+					title: button.textContent,
+					aria: button.ariaLabel,
+					rows: part.domNode.querySelectorAll('.chat-thinking-tool-wrapper').length
+				},
+				{
+					title: 'Edited File.ts, ran 1 command, read File.ts, 3 other steps (1 failed)',
+					aria: 'Edited File.ts, ran 1 command, read File.ts, 3 other steps (1 failed)',
+					rows: 6
+				}
+			);
 		});
 
 		for (const verbosity of [undefined, ChatProgressVerbosity.Compact, ChatProgressVerbosity.Verbose]) {
 			test(`renders ${verbosity ?? 'default'} tool previews while running and after completion`, async () => {
 				await mockConfigurationService.setUserConfiguration(ChatConfiguration.PersistentProgressVerbosity, verbosity);
 				const verbose = verbosity === ChatProgressVerbosity.Verbose;
-				assert.deepStrictEqual([false, true].map(complete => {
-					const part = createToolChain(complete);
-					return {
-						expanded: part.expanded.get(),
-						summary: !!part.domNode.querySelector(':scope > .chat-used-context-label'),
-						preview: part.domNode.classList.contains('chat-tool-chain-preview'),
-					};
-				}), [
-					{ expanded: true, summary: !verbose, preview: !verbose },
-					{ expanded: verbose, summary: !verbose, preview: false },
-				]);
+				assert.deepStrictEqual(
+					[false, true].map(complete => {
+						const part = createToolChain(complete);
+						return {
+							expanded: part.expanded.get(),
+							summary: !!part.domNode.querySelector(':scope > .chat-used-context-label'),
+							preview: part.domNode.classList.contains('chat-tool-chain-preview')
+						};
+					}),
+					[
+						{ expanded: true, summary: !verbose, preview: !verbose },
+						{ expanded: verbose, summary: !verbose, preview: false }
+					]
+				);
 			});
 		}
 
@@ -660,15 +806,21 @@ suite('ChatThinkingContentPart', () => {
 			const tool = new ChatToolInvocation(
 				{ invocationMessage: 'Read renderer', pastTenseMessage: 'Read renderer' },
 				{ id: 'read_file', displayName: 'Read file', modelDescription: 'Read file', source: ToolDataSource.Internal },
-				'read', undefined, {},
+				'read',
+				undefined,
+				{}
 			);
 			await tool.didExecuteTool(undefined);
 			tool.generatedTitle = 'Reviewed the progress renderer';
 			let materialized = 0;
-			part.appendItem(() => {
-				materialized++;
-				return { domNode: $('div', undefined, 'Read renderer') };
-			}, tool.toolId, tool);
+			part.appendItem(
+				() => {
+					materialized++;
+					return { domNode: $('div', undefined, 'Read renderer') };
+				},
+				tool.toolId,
+				tool
+			);
 			part.finalizeTitleIfDefault();
 			const button = part.domNode.querySelector<HTMLElement>(':scope > .chat-used-context-label .monaco-button');
 			assert.ok(button);
@@ -676,15 +828,18 @@ suite('ChatThinkingContentPart', () => {
 			button.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 			const expanded = { expanded: button.ariaExpanded, materialized };
 			button.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', keyCode: 32, bubbles: true }));
-			assert.deepStrictEqual({
-				restored,
-				expanded,
-				collapsed: { expanded: button.ariaExpanded, materialized, label: button.ariaLabel },
-			}, {
-				restored: { expanded: 'false', title: 'Finished with 1 step', materialized: 0 },
-				expanded: { expanded: 'true', materialized: 1 },
-				collapsed: { expanded: 'false', materialized: 1, label: 'Finished with 1 step' },
-			});
+			assert.deepStrictEqual(
+				{
+					restored,
+					expanded,
+					collapsed: { expanded: button.ariaExpanded, materialized, label: button.ariaLabel }
+				},
+				{
+					restored: { expanded: 'false', title: 'Finished with 1 step', materialized: 0 },
+					expanded: { expanded: 'true', materialized: 1 },
+					collapsed: { expanded: 'false', materialized: 1, label: 'Finished with 1 step' }
+				}
+			);
 		});
 
 		test('waits for focus to leave the tool preview before collapsing', () => {
@@ -692,7 +847,9 @@ suite('ChatThinkingContentPart', () => {
 			const tool = new ChatToolInvocation(
 				{ invocationMessage: 'Inspect renderer' },
 				{ id: 'read_file', displayName: 'Read file', modelDescription: 'Read file', source: ToolDataSource.Internal },
-				'read', undefined, {},
+				'read',
+				undefined,
+				{}
 			);
 			const action = $('button', undefined, 'Inspect renderer');
 			const secondAction = $('button', undefined, 'Inspect tests');
@@ -706,26 +863,32 @@ suite('ChatThinkingContentPart', () => {
 			const movedWithin = part.expanded.get();
 			action.blur();
 			action.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
-			assert.deepStrictEqual({
-				whileFocused,
-				movedWithin,
-				afterLeaving: part.expanded.get(),
-				inert: part.domNode.querySelector<HTMLElement>('.chat-collapsible-content-animation-inner')?.inert,
-			}, {
-				whileFocused: { expanded: true, focused: true },
-				movedWithin: true,
-				afterLeaving: false,
-				inert: true,
-			});
+			assert.deepStrictEqual(
+				{
+					whileFocused,
+					movedWithin,
+					afterLeaving: part.expanded.get(),
+					inert: part.domNode.querySelector<HTMLElement>('.chat-collapsible-content-animation-inner')?.inert
+				},
+				{
+					whileFocused: { expanded: true, focused: true },
+					movedWithin: true,
+					afterLeaving: false,
+					inert: true
+				}
+			);
 		});
 
 		test('does not turn legacy thinking groups into persistent tool previews', () => {
 			const part = createThinkingContentPart(createThinkingPart('Reviewing the renderer'), createMockRenderContext(), mockMarkdownRenderer, false);
-			assert.deepStrictEqual({
-				toolChain: part.isToolChain,
-				preview: part.domNode.classList.contains('chat-tool-chain-preview'),
-				collapsibleToolChain: part.domNode.classList.contains('chat-tool-chain-collapsible'),
-			}, { toolChain: false, preview: false, collapsibleToolChain: false });
+			assert.deepStrictEqual(
+				{
+					toolChain: part.isToolChain,
+					preview: part.domNode.classList.contains('chat-tool-chain-preview'),
+					collapsibleToolChain: part.domNode.classList.contains('chat-tool-chain-collapsible')
+				},
+				{ toolChain: false, preview: false, collapsibleToolChain: false }
+			);
 		});
 	});
 
@@ -745,17 +908,20 @@ suite('ChatThinkingContentPart', () => {
 
 			const animationContainer = part.domNode.querySelector('.chat-collapsible-content-animation');
 			const animationContent = part.domNode.querySelector<HTMLElement>('.chat-collapsible-content-animation-inner');
-			assert.deepStrictEqual({
-				collapsed: part.domNode.classList.contains('chat-used-context-collapsed'),
-				hasAnimationContainer: !!animationContainer,
-				animationEnabled: part.domNode.classList.contains('chat-collapsible-content-animated'),
-				contentIsInert: animationContent?.inert,
-			}, {
-				collapsed: true,
-				hasAnimationContainer: true,
-				animationEnabled: true,
-				contentIsInert: true,
-			});
+			assert.deepStrictEqual(
+				{
+					collapsed: part.domNode.classList.contains('chat-used-context-collapsed'),
+					hasAnimationContainer: !!animationContainer,
+					animationEnabled: part.domNode.classList.contains('chat-collapsible-content-animated'),
+					contentIsInert: animationContent?.inert
+				},
+				{
+					collapsed: true,
+					hasAnimationContainer: true,
+					animationEnabled: true,
+					contentIsInert: true
+				}
+			);
 		});
 
 		test('logs telemetry when the user toggles the header', () => {
@@ -772,8 +938,14 @@ suite('ChatThinkingContentPart', () => {
 			button.click();
 
 			assert.deepStrictEqual(telemetryService.events, [
-				{ name: 'chat.collapsibleToggle', data: { kind: 'thinking', previousExpanded: false, thinkingStyle: ThinkingDisplayMode.Collapsed, inThinking: false } },
-				{ name: 'chat.collapsibleToggle', data: { kind: 'thinking', previousExpanded: true, thinkingStyle: ThinkingDisplayMode.Collapsed, inThinking: false } },
+				{
+					name: 'chat.collapsibleToggle',
+					data: { kind: 'thinking', previousExpanded: false, thinkingStyle: ThinkingDisplayMode.Collapsed, inThinking: false }
+				},
+				{
+					name: 'chat.collapsibleToggle',
+					data: { kind: 'thinking', previousExpanded: true, thinkingStyle: ThinkingDisplayMode.Collapsed, inThinking: false }
+				}
 			]);
 		});
 
@@ -802,8 +974,10 @@ suite('ChatThinkingContentPart', () => {
 			assert.ok(button, 'Should have collapse button');
 			// The title should contain the extracted text
 			const labelElement = button.querySelector('.icon-label');
-			assert.ok(labelElement?.textContent?.includes('Reading configuration files') || button.textContent?.includes('Reading configuration files'),
-				'Title should contain extracted text');
+			assert.ok(
+				labelElement?.textContent?.includes('Reading configuration files') || button.textContent?.includes('Reading configuration files'),
+				'Title should contain extracted text'
+			);
 		});
 
 		test('lazy rendering - should not render content until expanded', () => {
@@ -861,15 +1035,18 @@ suite('ChatThinkingContentPart', () => {
 
 			button.click();
 
-			assert.deepStrictEqual({
-				toggleCount,
-				expandedDuringToggle,
-				expandedAfterToggle: button.ariaExpanded,
-			}, {
-				toggleCount: 1,
-				expandedDuringToggle: 'false',
-				expandedAfterToggle: 'true',
-			});
+			assert.deepStrictEqual(
+				{
+					toggleCount,
+					expandedDuringToggle,
+					expandedAfterToggle: button.ariaExpanded
+				},
+				{
+					toggleCount: 1,
+					expandedDuringToggle: 'false',
+					expandedAfterToggle: 'true'
+				}
+			);
 		});
 	});
 
@@ -878,23 +1055,31 @@ suite('ChatThinkingContentPart', () => {
 			test(`uses collapsed preview instead of ${configuredMode} without changing the setting`, () => {
 				mockConfigurationService.setUserConfiguration(ChatConfiguration.ThinkingStyle, configuredMode);
 				const states = [false, true].map(isComplete => {
-					const part = createThinkingContentPart(createThinkingPart('**Reviewing changes**\nChecking the implementation'), { ...createMockRenderContext(isComplete), readOnly: true }, mockMarkdownRenderer, isComplete);
+					const part = createThinkingContentPart(
+						createThinkingPart('**Reviewing changes**\nChecking the implementation'),
+						{ ...createMockRenderContext(isComplete), readOnly: true },
+						mockMarkdownRenderer,
+						isComplete
+					);
 					return {
 						collapsed: part.domNode.classList.contains('chat-used-context-collapsed'),
-						fixedScrolling: part.domNode.classList.contains('chat-thinking-fixed-mode'),
+						fixedScrolling: part.domNode.classList.contains('chat-thinking-fixed-mode')
 					};
 				});
 
-				assert.deepStrictEqual({
-					states,
-					configuredMode: mockConfigurationService.getValue(ChatConfiguration.ThinkingStyle),
-				}, {
-					states: [
-						{ collapsed: false, fixedScrolling: false },
-						{ collapsed: true, fixedScrolling: false },
-					],
-					configuredMode,
-				});
+				assert.deepStrictEqual(
+					{
+						states,
+						configuredMode: mockConfigurationService.getValue(ChatConfiguration.ThinkingStyle)
+					},
+					{
+						states: [
+							{ collapsed: false, fixedScrolling: false },
+							{ collapsed: true, fixedScrolling: false }
+						],
+						configuredMode
+					}
+				);
 			});
 		}
 	});
@@ -914,8 +1099,11 @@ suite('ChatThinkingContentPart', () => {
 			disposables.add(toDisposable(() => part.domNode.remove()));
 
 			// In CollapsedPreview mode, should be expanded while streaming
-			assert.strictEqual(part.domNode.classList.contains('chat-used-context-collapsed'), false,
-				'Should be expanded during streaming in CollapsedPreview mode');
+			assert.strictEqual(
+				part.domNode.classList.contains('chat-used-context-collapsed'),
+				false,
+				'Should be expanded during streaming in CollapsedPreview mode'
+			);
 		});
 
 		test('should be collapsed when complete', () => {
@@ -928,8 +1116,7 @@ suite('ChatThinkingContentPart', () => {
 			disposables.add(toDisposable(() => part.domNode.remove()));
 
 			// When complete, should be collapsed
-			assert.strictEqual(part.domNode.classList.contains('chat-used-context-collapsed'), true,
-				'Should be collapsed when complete');
+			assert.strictEqual(part.domNode.classList.contains('chat-used-context-collapsed'), true, 'Should be collapsed when complete');
 		});
 
 		test('should be collapsed when streamingCompleted is true even if element.isComplete is false (look-ahead completion)', () => {
@@ -946,8 +1133,11 @@ suite('ChatThinkingContentPart', () => {
 
 			// Even though element.isComplete is false, this thinking part should be
 			// collapsed because streamingCompleted is true (determined by look-ahead)
-			assert.strictEqual(part.domNode.classList.contains('chat-used-context-collapsed'), true,
-				'Should be collapsed when streamingCompleted is true, even if element.isComplete is false');
+			assert.strictEqual(
+				part.domNode.classList.contains('chat-used-context-collapsed'),
+				true,
+				'Should be collapsed when streamingCompleted is true, even if element.isComplete is false'
+			);
 		});
 
 		test('should use lazy rendering when streamingCompleted is true even if element.isComplete is false', () => {
@@ -980,10 +1170,12 @@ suite('ChatThinkingContentPart', () => {
 			mainWindow.document.body.appendChild(part.domNode);
 			disposables.add(toDisposable(() => part.domNode.remove()));
 
-			assert.ok(part.domNode.classList.contains('chat-thinking-fixed-mode'),
-				'Should have fixed mode class');
-			assert.strictEqual(part.domNode.querySelector('.chat-collapsible-content-animation'), null,
-				'Fixed scrolling mode should not animate its content container');
+			assert.ok(part.domNode.classList.contains('chat-thinking-fixed-mode'), 'Should have fixed mode class');
+			assert.strictEqual(
+				part.domNode.querySelector('.chat-collapsible-content-animation'),
+				null,
+				'Fixed scrolling mode should not animate its content container'
+			);
 		});
 
 		test('should init content early (eager rendering)', () => {
@@ -1023,27 +1215,35 @@ suite('ChatThinkingContentPart', () => {
 			const value = response.appendChild($('.value'));
 			mainWindow.document.body.appendChild(container);
 			const renderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
-			const part = createThinkingContentPart(createThinkingPart('**Inspecting code**\n\nUse `inline`.\n\n```\nblock code\n```'), createMockRenderContext(false), renderer, false);
+			const part = createThinkingContentPart(
+				createThinkingPart('**Inspecting code**\n\nUse `inline`.\n\n```\nblock code\n```'),
+				createMockRenderContext(false),
+				renderer,
+				false
+			);
 			value.appendChild(part.domNode);
 			const block = part.domNode.querySelector<HTMLElement>('[data-code]')!;
 			const code = block.querySelector('code')!;
 			const inline = part.domNode.querySelector('p code')!;
-			assert.deepStrictEqual({
-				block: mainWindow.getComputedStyle(block).backgroundColor,
-				code: mainWindow.getComputedStyle(code).backgroundColor,
-				inline: mainWindow.getComputedStyle(inline).backgroundColor,
-			}, {
-				block: 'rgb(236, 236, 236)',
-				code: 'rgba(0, 0, 0, 0)',
-				inline: 'rgba(0, 0, 0, 0.12)',
-			});
+			assert.deepStrictEqual(
+				{
+					block: mainWindow.getComputedStyle(block).backgroundColor,
+					code: mainWindow.getComputedStyle(code).backgroundColor,
+					inline: mainWindow.getComputedStyle(inline).backgroundColor
+				},
+				{
+					block: 'rgb(236, 236, 236)',
+					code: 'rgba(0, 0, 0, 0)',
+					inline: 'rgba(0, 0, 0, 0.12)'
+				}
+			);
 		});
 
 		test('splits summary headers as they stream without replacing the scroll container', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			const firstSummary = '**Evaluating issue and PR status**';
 			const content = createThinkingPart('**Evaluating issue and PR sta');
@@ -1056,44 +1256,41 @@ suite('ChatThinkingContentPart', () => {
 			const button = part.domNode.querySelector<HTMLElement>('.monaco-button');
 			const initialTitle = button?.textContent?.trim();
 
-			part.updateThinking(createThinkingPart(
-				`${firstSummary}\n\n**Analyzing code fix and lifecycle nuances**`,
-				content.id
-			));
-			part.updateThinking(createThinkingPart(
-				`${firstSummary}\n\n**Analyzing code fix and lifecycle nuances**\n\n**Evaluating PR merge status**`,
-				content.id
-			));
+			part.updateThinking(createThinkingPart(`${firstSummary}\n\n**Analyzing code fix and lifecycle nuances**`, content.id));
+			part.updateThinking(
+				createThinkingPart(`${firstSummary}\n\n**Analyzing code fix and lifecycle nuances**\n\n**Evaluating PR merge status**`, content.id)
+			);
 
 			const rows = Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'));
-			assert.deepStrictEqual({
-				scrollContainerPreserved: part.domNode.querySelector('.monaco-scrollable-element') === scrollable,
-				firstRowPreserved: rows[0] === firstRow,
-				rowTexts: rows.map(row => row.textContent?.trim()),
-				hasLiteralMarkers: part.domNode.textContent?.includes('**') ?? false,
-				initialTitle,
-				streamingTitle: button?.textContent?.trim(),
-				streamingAriaLabel: button?.ariaLabel,
-			}, {
-				scrollContainerPreserved: true,
-				firstRowPreserved: true,
-				rowTexts: ['Evaluating issue and PR status', 'Analyzing code fix and lifecycle nuances', 'Evaluating PR merge status'],
-				hasLiteralMarkers: false,
-				initialTitle: 'Thinking',
-				streamingTitle: 'Thinking',
-				streamingAriaLabel: 'Thinking',
-			});
+			assert.deepStrictEqual(
+				{
+					scrollContainerPreserved: part.domNode.querySelector('.monaco-scrollable-element') === scrollable,
+					firstRowPreserved: rows[0] === firstRow,
+					rowTexts: rows.map(row => row.textContent?.trim()),
+					hasLiteralMarkers: part.domNode.textContent?.includes('**') ?? false,
+					initialTitle,
+					streamingTitle: button?.textContent?.trim(),
+					streamingAriaLabel: button?.ariaLabel
+				},
+				{
+					scrollContainerPreserved: true,
+					firstRowPreserved: true,
+					rowTexts: ['Evaluating issue and PR status', 'Analyzing code fix and lifecycle nuances', 'Evaluating PR merge status'],
+					hasLiteralMarkers: false,
+					initialTitle: 'Thinking',
+					streamingTitle: 'Thinking',
+					streamingAriaLabel: 'Thinking'
+				}
+			);
 		});
 
 		test('splits restored summary headers when fixed scrolling is expanded', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
-			const content = createThinkingPart([
-				'**Evaluating issue and PR status**',
-				'**Analyzing code fix and lifecycle nuances**',
-				'**Evaluating PR merge status**',
-			].join('\n\n'));
+			const content = createThinkingPart(
+				['**Evaluating issue and PR status**', '**Analyzing code fix and lifecycle nuances**', '**Evaluating PR merge status**'].join('\n\n')
+			);
 			const part = createThinkingContentPart(content, createMockRenderContext(true), markdownRenderer, true);
 
 			mainWindow.document.body.appendChild(part.domNode);
@@ -1101,15 +1298,18 @@ suite('ChatThinkingContentPart', () => {
 			part.domNode.querySelector<HTMLElement>('.monaco-button')?.click();
 
 			const rows = Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'));
-			assert.deepStrictEqual({
-				hasScrollContainer: !!part.domNode.querySelector('.monaco-scrollable-element'),
-				rowTexts: rows.map(row => row.textContent?.trim()),
-				title: part.domNode.querySelector('.chat-used-context-label .monaco-button')?.textContent?.trim(),
-			}, {
-				hasScrollContainer: true,
-				rowTexts: ['Evaluating issue and PR status', 'Analyzing code fix and lifecycle nuances', 'Evaluating PR merge status'],
-				title: 'Finished thinking',
-			});
+			assert.deepStrictEqual(
+				{
+					hasScrollContainer: !!part.domNode.querySelector('.monaco-scrollable-element'),
+					rowTexts: rows.map(row => row.textContent?.trim()),
+					title: part.domNode.querySelector('.chat-used-context-label .monaco-button')?.textContent?.trim()
+				},
+				{
+					hasScrollContainer: true,
+					rowTexts: ['Evaluating issue and PR status', 'Analyzing code fix and lifecycle nuances', 'Evaluating PR merge status'],
+					title: 'Finished thinking'
+				}
+			);
 		});
 
 		test('should collapse without animation when streaming completes', async () => {
@@ -1141,21 +1341,24 @@ suite('ChatThinkingContentPart', () => {
 			await new Promise<void>(resolve => mainWindow.requestAnimationFrame(() => resolve()));
 
 			const verticalScrollbar = part.domNode.querySelector('.scrollbar.vertical');
-			assert.deepStrictEqual({
-				completedHeight,
-				completionAnimationEnabled,
-				userAnimationEnabled: part.domNode.classList.contains('chat-thinking-fixed-mode-animated'),
-				expandedHeight: scrollable?.style.maxHeight,
-				scrollbarIsInvisible: verticalScrollbar?.classList.contains('invisible'),
-				toolIsVisible: !!part.domNode.querySelector('.test-completed-tool'),
-			}, {
-				completedHeight: '0px',
-				completionAnimationEnabled: false,
-				userAnimationEnabled: true,
-				expandedHeight: '400px',
-				scrollbarIsInvisible: true,
-				toolIsVisible: true,
-			});
+			assert.deepStrictEqual(
+				{
+					completedHeight,
+					completionAnimationEnabled,
+					userAnimationEnabled: part.domNode.classList.contains('chat-thinking-fixed-mode-animated'),
+					expandedHeight: scrollable?.style.maxHeight,
+					scrollbarIsInvisible: verticalScrollbar?.classList.contains('invisible'),
+					toolIsVisible: !!part.domNode.querySelector('.test-completed-tool')
+				},
+				{
+					completedHeight: '0px',
+					completionAnimationEnabled: false,
+					userAnimationEnabled: true,
+					expandedHeight: '400px',
+					scrollbarIsInvisible: true,
+					toolIsVisible: true
+				}
+			);
 		});
 
 		test('should animate the first expansion and subsequent collapse of restored content', async () => {
@@ -1187,17 +1390,20 @@ suite('ChatThinkingContentPart', () => {
 
 			button.click();
 
-			assert.deepStrictEqual({
-				initialExpandedHeight,
-				expandedHeight,
-				collapsedHeight: scrollable.style.maxHeight,
-				collapsedInert: scrollable.inert,
-			}, {
-				initialExpandedHeight: '0px',
-				expandedHeight: '400px',
-				collapsedHeight: '0px',
-				collapsedInert: true,
-			});
+			assert.deepStrictEqual(
+				{
+					initialExpandedHeight,
+					expandedHeight,
+					collapsedHeight: scrollable.style.maxHeight,
+					collapsedInert: scrollable.inert
+				},
+				{
+					initialExpandedHeight: '0px',
+					expandedHeight: '400px',
+					collapsedHeight: '0px',
+					collapsedInert: true
+				}
+			);
 		});
 	});
 
@@ -1230,7 +1436,7 @@ suite('ChatThinkingContentPart', () => {
 
 		test('re-splits a summary into rows as later headers stream in', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			const firstSummary = '**Refactoring session policy and cleanup**';
 			const content = createThinkingPart(firstSummary);
@@ -1240,19 +1446,19 @@ suite('ChatThinkingContentPart', () => {
 			disposables.add(toDisposable(() => part.domNode.remove()));
 			part.domNode.querySelector<HTMLElement>('.monaco-button')?.click();
 
-			part.updateThinking(createThinkingPart(
-				`${firstSummary}\n\n**Updating session token handling**`,
-				content.id
-			));
+			part.updateThinking(createThinkingPart(`${firstSummary}\n\n**Updating session token handling**`, content.id));
 
 			const rows = Array.from(part.domNode.querySelectorAll('.chat-thinking-item.markdown-content'));
-			assert.deepStrictEqual({
-				rowTexts: rows.map(row => row.textContent?.trim()),
-				hasLiteralMarkers: part.domNode.textContent?.includes('**') ?? false,
-			}, {
-				rowTexts: ['Refactoring session policy and cleanup', 'Updating session token handling'],
-				hasLiteralMarkers: false,
-			});
+			assert.deepStrictEqual(
+				{
+					rowTexts: rows.map(row => row.textContent?.trim()),
+					hasLiteralMarkers: part.domNode.textContent?.includes('**') ?? false
+				},
+				{
+					rowTexts: ['Refactoring session policy and cleanup', 'Updating session token handling'],
+					hasLiteralMarkers: false
+				}
+			);
 		});
 
 		test('keeps content usable as reasoning headings change', () => {
@@ -1301,7 +1507,7 @@ suite('ChatThinkingContentPart', () => {
 
 		function expandedSummaryRows(value: string): HTMLElement[] {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			const part = createThinkingContentPart(createThinkingPart(value), createMockRenderContext(false), markdownRenderer, false);
 			mainWindow.document.body.appendChild(part.domNode);
@@ -1311,96 +1517,113 @@ suite('ChatThinkingContentPart', () => {
 		}
 
 		test('splitReasoningSummaryRows parses headers, bodies, and prose', () => {
-			assert.deepStrictEqual({
-				headersOnly: splitReasoningSummaryRows('**H1**\n\n**H2**\n\n**H3**'),
-				headerBodies: splitReasoningSummaryRows('**H1**\n\nbody1\n\n**H2**\n\nbody2'),
-				twoHeadersNoBody: splitReasoningSummaryRows('**H1**\n\n**H2**'),
-				leadingProse: splitReasoningSummaryRows('intro\n\n**H1**\n\n**H2**'),
-				keepLeadingHeader: splitReasoningSummaryRows('**H1**\n\n**H2**', false),
-				singleHeader: splitReasoningSummaryRows('**Only header**'),
-				prose: splitReasoningSummaryRows('Just thinking about the problem.'),
-			}, {
-				headersOnly: ['**H2**', '**H3**'],
-				headerBodies: ['body1', '**H2**\n\nbody2'],
-				twoHeadersNoBody: ['**H2**'],
-				leadingProse: ['intro', '**H1**', '**H2**'],
-				keepLeadingHeader: ['**H1**', '**H2**'],
-				singleHeader: undefined,
-				prose: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					headersOnly: splitReasoningSummaryRows('**H1**\n\n**H2**\n\n**H3**'),
+					headerBodies: splitReasoningSummaryRows('**H1**\n\nbody1\n\n**H2**\n\nbody2'),
+					twoHeadersNoBody: splitReasoningSummaryRows('**H1**\n\n**H2**'),
+					leadingProse: splitReasoningSummaryRows('intro\n\n**H1**\n\n**H2**'),
+					keepLeadingHeader: splitReasoningSummaryRows('**H1**\n\n**H2**', false),
+					singleHeader: splitReasoningSummaryRows('**Only header**'),
+					prose: splitReasoningSummaryRows('Just thinking about the problem.')
+				},
+				{
+					headersOnly: ['**H2**', '**H3**'],
+					headerBodies: ['body1', '**H2**\n\nbody2'],
+					twoHeadersNoBody: ['**H2**'],
+					leadingProse: ['intro', '**H1**', '**H2**'],
+					keepLeadingHeader: ['**H1**', '**H2**'],
+					singleHeader: undefined,
+					prose: undefined
+				}
+			);
 		});
 
-		test('keeps a later grouped block\'s leading header so no header is lost', () => {
+		test(`keeps a later grouped block's leading header so no header is lost`, () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
-			const part = createThinkingContentPart(createThinkingPart('**Reviewing the plan**\n\n**Weighing tradeoffs**'), createMockRenderContext(false), markdownRenderer, false);
+			const part = createThinkingContentPart(
+				createThinkingPart('**Reviewing the plan**\n\n**Weighing tradeoffs**'),
+				createMockRenderContext(false),
+				markdownRenderer,
+				false
+			);
 			mainWindow.document.body.appendChild(part.domNode);
 			disposables.add(toDisposable(() => part.domNode.remove()));
 			part.domNode.querySelector<HTMLElement>('.monaco-button')?.click();
 
 			part.setupThinkingContainer(createThinkingPart('**Editing files**\n\n**Verifying the change**', 'block-2'));
 
-			const rowTexts = Array.from(
-				part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'),
-				row => row.textContent?.trim()
+			const rowTexts = Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim());
+			assert.deepStrictEqual(
+				{
+					rowTexts,
+					hasLiteralMarkers: part.domNode.textContent?.includes('**') ?? false
+				},
+				{
+					rowTexts: ['Reviewing the plan', 'Weighing tradeoffs', 'Editing files', 'Verifying the change'],
+					hasLiteralMarkers: false
+				}
 			);
-			assert.deepStrictEqual({
-				rowTexts,
-				hasLiteralMarkers: part.domNode.textContent?.includes('**') ?? false,
-			}, {
-				rowTexts: ['Reviewing the plan', 'Weighing tradeoffs', 'Editing files', 'Verifying the change'],
-				hasLiteralMarkers: false,
-			});
 		});
 
 		test('renders every summary header as its own row', () => {
-			const rows = expandedSummaryRows([
-				'**Analyzing bold syntax with spaces**',
-				'**Examining special stripping logic**',
-				'**Explaining Markdown bold whitespace nuances**',
-			].join('\n\n'));
+			const rows = expandedSummaryRows(
+				['**Analyzing bold syntax with spaces**', '**Examining special stripping logic**', '**Explaining Markdown bold whitespace nuances**'].join(
+					'\n\n'
+				)
+			);
 
-			assert.deepStrictEqual({
-				rowTexts: rows.map(row => row.textContent?.trim()),
-				hasLiteralMarkers: rows.some(row => row.textContent?.includes('**')),
-				anyRowBold: rows.some(row => !!row.querySelector('strong')),
-			}, {
-				rowTexts: ['Analyzing bold syntax with spaces', 'Examining special stripping logic', 'Explaining Markdown bold whitespace nuances'],
-				hasLiteralMarkers: false,
-				anyRowBold: false,
-			});
+			assert.deepStrictEqual(
+				{
+					rowTexts: rows.map(row => row.textContent?.trim()),
+					hasLiteralMarkers: rows.some(row => row.textContent?.includes('**')),
+					anyRowBold: rows.some(row => !!row.querySelector('strong'))
+				},
+				{
+					rowTexts: ['Analyzing bold syntax with spaces', 'Examining special stripping logic', 'Explaining Markdown bold whitespace nuances'],
+					hasLiteralMarkers: false,
+					anyRowBold: false
+				}
+			);
 		});
 
 		test('keeps a section body attached to its header row', () => {
 			const rows = expandedSummaryRows('**Reviewing the plan**\n\nWeigh the tradeoffs\n\n**Applying the change**\n\nEdit the file');
 
-			assert.deepStrictEqual(rows.map(row => ({
-				strong: Array.from(row.querySelectorAll('strong'), element => element.textContent),
-				text: row.textContent?.replace(/\s+/g, ' ').trim(),
-			})), [
-				{ strong: ['Reviewing the plan'], text: 'Reviewing the planWeigh the tradeoffs' },
-				{ strong: ['Applying the change'], text: 'Applying the changeEdit the file' },
-			]);
+			assert.deepStrictEqual(
+				rows.map(row => ({
+					strong: Array.from(row.querySelectorAll('strong'), element => element.textContent),
+					text: row.textContent?.replace(/\s+/g, ' ').trim()
+				})),
+				[
+					{ strong: ['Reviewing the plan'], text: 'Reviewing the planWeigh the tradeoffs' },
+					{ strong: ['Applying the change'], text: 'Applying the changeEdit the file' }
+				]
+			);
 		});
 
 		test('renders a single-header summary as one block', () => {
 			const rows = expandedSummaryRows('**Working on it**');
 
-			assert.deepStrictEqual({
-				rowCount: rows.length,
-				text: rows[0]?.textContent?.trim(),
-				hasStrong: !!rows[0]?.querySelector('strong'),
-			}, {
-				rowCount: 1,
-				text: 'Working on it',
-				hasStrong: false,
-			});
+			assert.deepStrictEqual(
+				{
+					rowCount: rows.length,
+					text: rows[0]?.textContent?.trim(),
+					hasStrong: !!rows[0]?.querySelector('strong')
+				},
+				{
+					rowCount: 1,
+					text: 'Working on it',
+					hasStrong: false
+				}
+			);
 		});
 
 		test('preserves the leading header in the body after finalizing the duration', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			const content = createThinkingPart('**Reviewing the plan**');
 			const part = createThinkingContentPart(content, createMockRenderContext(false), markdownRenderer, false);
@@ -1412,18 +1635,21 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 
 			const titleButton = part.domNode.querySelector('.chat-used-context-label .monaco-button');
-			assert.deepStrictEqual({
-				title: titleButton?.textContent?.trim(),
-				rows: Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim()),
-			}, {
-				title: 'Finished thinking',
-				rows: ['Reviewing the plan', 'Weighing tradeoffs', 'Applying the change'],
-			});
+			assert.deepStrictEqual(
+				{
+					title: titleButton?.textContent?.trim(),
+					rows: Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim())
+				},
+				{
+					title: 'Finished thinking',
+					rows: ['Reviewing the plan', 'Weighing tradeoffs', 'Applying the change']
+				}
+			);
 		});
 
 		test('reuses a restored generated title without changing history or hiding headings', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			const content = createThinkingPart('**Reviewing the plan**\n\n**Applying the change**');
 			content.generatedTitle = 'Reviewed implementation details';
@@ -1434,20 +1660,23 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 			part.domNode.querySelector<HTMLElement>('.monaco-button')?.click();
 
-			assert.deepStrictEqual({
-				title: part.domNode.querySelector('.chat-used-context-label .monaco-button')?.textContent?.trim(),
-				rows: Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim()),
-				generatedTitle: content.generatedTitle,
-			}, {
-				title: 'Reviewed implementation details',
-				rows: ['Reviewing the plan', 'Applying the change'],
-				generatedTitle: 'Reviewed implementation details',
-			});
+			assert.deepStrictEqual(
+				{
+					title: part.domNode.querySelector('.chat-used-context-label .monaco-button')?.textContent?.trim(),
+					rows: Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim()),
+					generatedTitle: content.generatedTitle
+				},
+				{
+					title: 'Reviewed implementation details',
+					rows: ['Reviewing the plan', 'Applying the change'],
+					generatedTitle: 'Reviewed implementation details'
+				}
+			);
 		});
 
 		test('reuses a previously titled tool when it joins the group', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			const content = createThinkingPart('**Analyzing the request**');
 			const part = createThinkingContentPart(content, createMockRenderContext(false), markdownRenderer, false);
@@ -1473,38 +1702,43 @@ suite('ChatThinkingContentPart', () => {
 					confirmed: { type: 0 },
 					progress: observableValue('progress', { progress: 0 }),
 					parameters: {},
-					confirmationMessages: undefined,
+					confirmationMessages: undefined
 				}),
 				toolSpecificDataKind: observableValue('tool', undefined),
-				toJSON: () => ({} as IChatToolInvocationSerialized),
+				toJSON: () => ({}) as IChatToolInvocationSerialized
 			} as unknown as IChatToolInvocation;
 			part.appendItem(() => ({ domNode: $('div.test-tool-item') }), toolInvocation.toolId, toolInvocation);
 
 			part.finalizeTitleIfDefault();
 
 			const titleButton = part.domNode.querySelector('.chat-used-context-label .monaco-button');
-			assert.deepStrictEqual({
-				title: titleButton?.textContent?.trim(),
-				summaryRows: Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim()),
-			}, {
-				title: 'Edited implementation details',
-				summaryRows: ['Analyzing the request', 'Planning the edits'],
-			});
+			assert.deepStrictEqual(
+				{
+					title: titleButton?.textContent?.trim(),
+					summaryRows: Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim())
+				},
+				{
+					title: 'Edited implementation details',
+					summaryRows: ['Analyzing the request', 'Planning the edits']
+				}
+			);
 		});
 
 		test('defers persisted-cache lookup to viewport registration and retains every heading', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			const context = createMockRenderContext(true);
 			const thinkingId = 'restored-summary-part';
 			const cacheKey = `${chatSessionResourceToId(context.element.sessionResource)}:${thinkingId}`;
-			instantiationService.get(IStorageService).store(
-				'chat.thinkingTitleCache',
-				JSON.stringify({ [cacheKey]: { title: 'Reviewed implementation details', storedAt: Date.now() } }),
-				StorageScope.PROFILE,
-				StorageTarget.MACHINE
-			);
+			instantiationService
+				.get(IStorageService)
+				.store(
+					'chat.thinkingTitleCache',
+					JSON.stringify({ [cacheKey]: { title: 'Reviewed implementation details', storedAt: Date.now() } }),
+					StorageScope.PROFILE,
+					StorageTarget.MACHINE
+				);
 			const content = createThinkingPart('**Analyzing the request**\n\n**Verifying the result**', thinkingId);
 			const part = createThinkingContentPart(content, context, markdownRenderer, true);
 			mainWindow.document.body.appendChild(part.domNode);
@@ -1513,20 +1747,23 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 			part.domNode.querySelector<HTMLElement>('.monaco-button')?.click();
 
-			assert.deepStrictEqual({
-				title: part.domNode.querySelector('.chat-used-context-label .monaco-button')?.textContent?.trim(),
-				rows: Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim()),
-				generatedTitle: content.generatedTitle,
-			}, {
-				title: 'Finished thinking',
-				rows: ['Analyzing the request', 'Verifying the result'],
-				generatedTitle: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					title: part.domNode.querySelector('.chat-used-context-label .monaco-button')?.textContent?.trim(),
+					rows: Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim()),
+					generatedTitle: content.generatedTitle
+				},
+				{
+					title: 'Finished thinking',
+					rows: ['Analyzing the request', 'Verifying the result'],
+					generatedTitle: undefined
+				}
+			);
 		});
 
 		test('finalizes the fallback without expanding a collapsed section', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			const content = createThinkingPart('**Analyzing the request**');
 			const part = createThinkingContentPart(content, createMockRenderContext(false), markdownRenderer, false);
@@ -1551,10 +1788,10 @@ suite('ChatThinkingContentPart', () => {
 					confirmed: { type: 0 },
 					progress: observableValue('progress', { progress: 0 }),
 					parameters: {},
-					confirmationMessages: undefined,
+					confirmationMessages: undefined
 				}),
 				toolSpecificDataKind: observableValue('tool', undefined),
-				toJSON: () => ({} as IChatToolInvocationSerialized),
+				toJSON: () => ({}) as IChatToolInvocationSerialized
 			} as unknown as IChatToolInvocation;
 			part.appendItem(() => ({ domNode: $('div.test-tool-item') }), toolInvocation.toolId, toolInvocation);
 
@@ -1566,7 +1803,7 @@ suite('ChatThinkingContentPart', () => {
 
 		test('uses a duration header for grouped reasoning blocks', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			// The first block is a single-header block (renders as one block, drops nothing).
 			const content = createThinkingPart('**Reading the file**', 'block-0');
@@ -1584,7 +1821,7 @@ suite('ChatThinkingContentPart', () => {
 
 		test('keeps grouped block headings after expanding a completed section', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
 			// Two multi-header summary blocks grouped, collapsed through completion.
 			const content = createThinkingPart('**Analyzing the request**\n\n**Reviewing constraints**', 'block-0');
@@ -1599,20 +1836,27 @@ suite('ChatThinkingContentPart', () => {
 
 			const titleButton = part.domNode.querySelector('.chat-used-context-label .monaco-button');
 			const rows = Array.from(part.domNode.querySelectorAll<HTMLElement>('.chat-thinking-item.markdown-content'), row => row.textContent?.trim());
-			assert.deepStrictEqual({
-				title: titleButton?.textContent?.trim(),
-				keepsLaterHeader: rows.includes('Editing files'),
-			}, {
-				title: 'Finished thinking',
-				keepsLaterHeader: true,
-			});
+			assert.deepStrictEqual(
+				{
+					title: titleButton?.textContent?.trim(),
+					keepsLaterHeader: rows.includes('Editing files')
+				},
+				{
+					title: 'Finished thinking',
+					keepsLaterHeader: true
+				}
+			);
 		});
 	});
 
 	suite('Persistent reasoning titles', () => {
-		function createPersistentReasoning(content: IChatThinkingPart, complete = false, markdownRenderer: IMarkdownRenderer = {
-			render: (markdown, options, target) => renderMarkdown(markdown, options, target),
-		}): ChatThinkingContentPart {
+		function createPersistentReasoning(
+			content: IChatThinkingPart,
+			complete = false,
+			markdownRenderer: IMarkdownRenderer = {
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
+			}
+		): ChatThinkingContentPart {
 			const context = { ...createMockRenderContext(complete), suppressProgressShimmer: true };
 			const part = createThinkingContentPart(content, context, markdownRenderer, complete);
 			mainWindow.document.body.appendChild(part.domNode);
@@ -1625,7 +1869,7 @@ suite('ChatThinkingContentPart', () => {
 			return {
 				title: button?.textContent?.trim(),
 				ariaLabel: button?.ariaLabel,
-				body: Array.from(part.domNode.querySelectorAll('.chat-thinking-item p'), paragraph => paragraph.textContent?.trim()),
+				body: Array.from(part.domNode.querySelectorAll('.chat-thinking-item p'), paragraph => paragraph.textContent?.trim())
 			};
 		}
 
@@ -1642,21 +1886,28 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 			part.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({
-				initialTitle: initial.title,
-				streaming,
-				collapsedTitle,
-				completed: snapshot(part),
-				generatedTitle: content.generatedTitle,
-				sameWrapper: part.domNode.querySelector('.chat-thinking-collapsible') === wrapper,
-			}, {
-				initialTitle: 'Thinking',
-				streaming: { title: 'Thinking', ariaLabel: 'Thinking', body: ['Evaluating code and build processes', 'Read the build documentation.'] },
-				collapsedTitle: 'Thinking',
-				completed: { title: 'Evaluating code and build processes', ariaLabel: 'Evaluating code and build processes', body: ['Evaluating code and build processes', 'Read the build documentation.'] },
-				generatedTitle: 'Evaluating code and build processes',
-				sameWrapper: true,
-			});
+			assert.deepStrictEqual(
+				{
+					initialTitle: initial.title,
+					streaming,
+					collapsedTitle,
+					completed: snapshot(part),
+					generatedTitle: content.generatedTitle,
+					sameWrapper: part.domNode.querySelector('.chat-thinking-collapsible') === wrapper
+				},
+				{
+					initialTitle: 'Thinking',
+					streaming: { title: 'Thinking', ariaLabel: 'Thinking', body: ['Evaluating code and build processes', 'Read the build documentation.'] },
+					collapsedTitle: 'Thinking',
+					completed: {
+						title: 'Evaluating code and build processes',
+						ariaLabel: 'Evaluating code and build processes',
+						body: ['Evaluating code and build processes', 'Read the build documentation.']
+					},
+					generatedTitle: 'Evaluating code and build processes',
+					sameWrapper: true
+				}
+			);
 		});
 
 		test('prefers a single extracted heading over an older generated title', () => {
@@ -1669,7 +1920,7 @@ suite('ChatThinkingContentPart', () => {
 			assert.deepStrictEqual(snapshot(part), {
 				title: 'Evaluating code and build processes',
 				ariaLabel: 'Evaluating code and build processes',
-				body: ['Evaluating code and build processes', 'Read the build documentation.'],
+				body: ['Evaluating code and build processes', 'Read the build documentation.']
 			});
 		});
 
@@ -1679,30 +1930,48 @@ suite('ChatThinkingContentPart', () => {
 			assert.deepStrictEqual(snapshot(part), {
 				title: 'Review',
 				ariaLabel: 'Review',
-				body: ['Review appears inline.', 'Review', 'Check the renderer.'],
+				body: ['Review appears inline.', 'Review', 'Check the renderer.']
 			});
 		});
 
 		test('preserves bold lines inside markdown code blocks', () => {
 			const part = createPersistentReasoning(createThinkingPart('Before the example.\n\n```markdown\n**Not a heading**\n```\n\nAfter the example.'));
-			assert.deepStrictEqual({
-				body: snapshot(part).body,
-				code: part.domNode.querySelector('[data-code]')?.textContent,
-			}, {
-				body: ['Before the example.', 'After the example.'],
-				code: '**Not a heading**',
-			});
+			assert.deepStrictEqual(
+				{
+					body: snapshot(part).body,
+					code: part.domNode.querySelector('[data-code]')?.textContent
+				},
+				{
+					body: ['Before the example.', 'After the example.'],
+					code: '**Not a heading**'
+				}
+			);
 		});
 
 		for (const restored of [false, true]) {
 			for (const example of [
-				{ name: 'fenced code', value: 'Before the example.\n\n```markdown\n**Not a heading**\n```', code: '**Not a heading**', title: 'Existing summary' },
+				{
+					name: 'fenced code',
+					value: 'Before the example.\n\n```markdown\n**Not a heading**\n```',
+					code: '**Not a heading**',
+					title: 'Existing summary'
+				},
 				{ name: 'indented code', value: 'Before the example.\n\n    **Not a heading**', code: '**Not a heading**', title: 'Existing summary' },
-				{ name: 'multiple code lines', value: '```markdown\n**First example**\n\n**Second example**\n```', code: '**First example**\n\n**Second example**', title: 'Existing summary' },
+				{
+					name: 'multiple code lines',
+					value: '```markdown\n**First example**\n\n**Second example**\n```',
+					code: '**First example**\n\n**Second example**',
+					title: 'Existing summary'
+				},
 				{ name: 'matching real heading', value: '**Review**\n\n```markdown\n**Review**\n```', code: '**Review**', title: 'Review' },
-				{ name: 'reference definitions before a heading', value: '[reference]: https://example.invalid\n\n**Review**\n\n```markdown\n**Review**\n```', code: '**Review**', title: 'Review' },
+				{
+					name: 'reference definitions before a heading',
+					value: '[reference]: https://example.invalid\n\n**Review**\n\n```markdown\n**Review**\n```',
+					code: '**Review**',
+					title: 'Review'
+				},
 				{ name: 'CRLF content', value: '**Review**\r\n\r\n```markdown\r\n**Review**\r\n```', code: '**Review**', title: 'Review' },
-				{ name: 'quoted lazy continuation', value: '> Quoted introduction\n**Not a heading**', code: '', title: 'Existing summary' },
+				{ name: 'quoted lazy continuation', value: '> Quoted introduction\n**Not a heading**', code: '', title: 'Existing summary' }
 			]) {
 				test(`preserves ${example.name} after reasoning completes (restored=${restored})`, () => {
 					const content = createThinkingPart(example.value);
@@ -1711,11 +1980,14 @@ suite('ChatThinkingContentPart', () => {
 					part.finalizeTitleIfDefault();
 					part.expandContent();
 
-					assert.deepStrictEqual({
-						title: snapshot(part).title,
-						code: Array.from(part.domNode.querySelectorAll('[data-code]'), element => element.textContent).join('\n'),
-						hasHeading: snapshot(part).body.includes(example.title),
-					}, { title: example.title, code: example.code, hasHeading: example.title === 'Review' });
+					assert.deepStrictEqual(
+						{
+							title: snapshot(part).title,
+							code: Array.from(part.domNode.querySelectorAll('[data-code]'), element => element.textContent).join('\n'),
+							hasHeading: snapshot(part).body.includes(example.title)
+						},
+						{ title: example.title, code: example.code, hasHeading: example.title === 'Review' }
+					);
 				});
 			}
 		}
@@ -1726,7 +1998,7 @@ suite('ChatThinkingContentPart', () => {
 				render: (markdown, options, target) => {
 					targets.push(target);
 					return renderMarkdown(markdown, options, target);
-				},
+				}
 			});
 			const wrapper = part.domNode.querySelector('.chat-thinking-item > div');
 			const sections = Array.from(wrapper?.children ?? []);
@@ -1734,14 +2006,19 @@ suite('ChatThinkingContentPart', () => {
 
 			part.updateThinking(createThinkingPart('**Review**\n\nCheck the renderer. Keep the wrapper stable.'));
 
-			assert.deepStrictEqual({
-				sameWrapper: part.domNode.querySelector('.chat-thinking-item > div') === wrapper,
-				reusedTargets: targets.map((target, index) => target === sections[index]),
-			}, { sameWrapper: true, reusedTargets: [true, true] });
+			assert.deepStrictEqual(
+				{
+					sameWrapper: part.domNode.querySelector('.chat-thinking-item > div') === wrapper,
+					reusedTargets: targets.map((target, index) => target === sections[index])
+				},
+				{ sameWrapper: true, reusedTargets: [true, true] }
+			);
 		});
 
 		test('preserves heading links and keyboard focus when reasoning completes', () => {
-			const part = createPersistentReasoning(createThinkingPart('**Review `renderer.ts` and [tests](https://example.com/tests)**\n\nKeep the [build](https://example.com/build) in view.'));
+			const part = createPersistentReasoning(
+				createThinkingPart('**Review `renderer.ts` and [tests](https://example.com/tests)**\n\nKeep the [build](https://example.com/build) in view.')
+			);
 			const [headingLink, bodyLink] = part.domNode.querySelectorAll<HTMLAnchorElement>('.chat-thinking-item a');
 			assert.ok(headingLink && bodyLink);
 			headingLink.focus();
@@ -1749,55 +2026,72 @@ suite('ChatThinkingContentPart', () => {
 			const whileFocused = { focused: mainWindow.document.activeElement === headingLink, connected: headingLink.isConnected };
 			bodyLink.focus();
 			headingLink.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: bodyLink }));
-			assert.deepStrictEqual({
-				whileFocused,
-				completed: snapshot(part),
-				headingRemoved: !headingLink.isConnected,
-				bodyFocusKept: mainWindow.document.activeElement === bodyLink,
-			}, {
-				whileFocused: { focused: true, connected: true },
-				completed: {
-					title: 'Review renderer.ts and tests',
-					ariaLabel: 'Review renderer.ts and tests',
-					body: ['Review renderer.ts and tests', 'Keep the build in view.'],
+			assert.deepStrictEqual(
+				{
+					whileFocused,
+					completed: snapshot(part),
+					headingRemoved: !headingLink.isConnected,
+					bodyFocusKept: mainWindow.document.activeElement === bodyLink
 				},
-				headingRemoved: false,
-				bodyFocusKept: true,
-			});
+				{
+					whileFocused: { focused: true, connected: true },
+					completed: {
+						title: 'Review renderer.ts and tests',
+						ariaLabel: 'Review renderer.ts and tests',
+						body: ['Review renderer.ts and tests', 'Keep the build in view.']
+					},
+					headingRemoved: false,
+					bodyFocusKept: true
+				}
+			);
 		});
 
 		test('preserves headings and body focus with custom markdown markup', () => {
-			const part = createPersistentReasoning(createThinkingPart('**Review [tests](https://example.com/tests)**\n\nKeep the [build](https://example.com/build) in view.'), false, {
-				render: (markdown, options, target) => renderMarkdown(markdown, {
-					...options,
-					markedExtensions: [{
-						renderer: {
-							strong({ tokens }) {
-								return `<b>${this.parser.parseInline(tokens)}</b>`;
+			const part = createPersistentReasoning(
+				createThinkingPart('**Review [tests](https://example.com/tests)**\n\nKeep the [build](https://example.com/build) in view.'),
+				false,
+				{
+					render: (markdown, options, target) =>
+						renderMarkdown(
+							markdown,
+							{
+								...options,
+								markedExtensions: [
+									{
+										renderer: {
+											strong({ tokens }) {
+												return `<b>${this.parser.parseInline(tokens)}</b>`;
+											}
+										}
+									}
+								]
 							},
-						},
-					}],
-				}, target),
-			});
+							target
+						)
+				}
+			);
 			const [headingLink, bodyLink] = part.domNode.querySelectorAll<HTMLAnchorElement>('.chat-thinking-item a');
 			assert.ok(headingLink && bodyLink);
 			bodyLink.focus();
 			part.finalizeTitleIfDefault();
-			assert.deepStrictEqual({
-				completed: snapshot(part),
-				headingRemoved: !headingLink.isConnected,
-				bodyConnected: bodyLink.isConnected,
-				bodyFocusKept: mainWindow.document.activeElement === bodyLink,
-			}, {
-				completed: {
-					title: 'Review tests',
-					ariaLabel: 'Review tests',
-					body: ['Review tests', 'Keep the build in view.'],
+			assert.deepStrictEqual(
+				{
+					completed: snapshot(part),
+					headingRemoved: !headingLink.isConnected,
+					bodyConnected: bodyLink.isConnected,
+					bodyFocusKept: mainWindow.document.activeElement === bodyLink
 				},
-				headingRemoved: false,
-				bodyConnected: true,
-				bodyFocusKept: true,
-			});
+				{
+					completed: {
+						title: 'Review tests',
+						ariaLabel: 'Review tests',
+						body: ['Review tests', 'Keep the build in view.']
+					},
+					headingRemoved: false,
+					bodyConnected: true,
+					bodyFocusKept: true
+				}
+			);
 		});
 
 		for (const complete of [false, true]) {
@@ -1809,7 +2103,7 @@ suite('ChatThinkingContentPart', () => {
 				assert.deepStrictEqual(snapshot(part), {
 					title: 'Reviewing the implementation',
 					ariaLabel: 'Reviewing the implementation',
-					body: ['Reviewing the implementation', 'Check the renderer.', 'Check the tests.'],
+					body: ['Reviewing the implementation', 'Check the renderer.', 'Check the tests.']
 				});
 			});
 		}
@@ -1819,26 +2113,32 @@ suite('ChatThinkingContentPart', () => {
 				await mockConfigurationService.setUserConfiguration(ChatConfiguration.PersistentProgressVerbosity, verbosity);
 				return createPersistentReasoning(createThinkingPart(text), true).expanded.get();
 			};
-			assert.deepStrictEqual({
-				compact: await isRestoredExpanded(ChatProgressVerbosity.Compact, 'Check the renderer.'),
-				verbose: await isRestoredExpanded(ChatProgressVerbosity.Verbose, 'Check the renderer.'),
-				verboseWithoutText: await isRestoredExpanded(ChatProgressVerbosity.Verbose, ''),
-			}, { compact: false, verbose: true, verboseWithoutText: false });
+			assert.deepStrictEqual(
+				{
+					compact: await isRestoredExpanded(ChatProgressVerbosity.Compact, 'Check the renderer.'),
+					verbose: await isRestoredExpanded(ChatProgressVerbosity.Verbose, 'Check the renderer.'),
+					verboseWithoutText: await isRestoredExpanded(ChatProgressVerbosity.Verbose, '')
+				},
+				{ compact: false, verbose: true, verboseWithoutText: false }
+			);
 		});
 
 		test('a heading without a body remains available through the completed disclosure', () => {
 			const part = createPersistentReasoning(createThinkingPart('**Reviewed the implementation**'));
 			part.finalizeTitleIfDefault();
 			part.expandContent();
-			assert.deepStrictEqual({
-				...snapshot(part),
-				expanded: part.domNode.querySelector('.monaco-button')?.getAttribute('aria-expanded'),
-			}, {
-				title: 'Reviewed the implementation',
-				ariaLabel: 'Reviewed the implementation',
-				body: ['Reviewed the implementation'],
-				expanded: 'true',
-			});
+			assert.deepStrictEqual(
+				{
+					...snapshot(part),
+					expanded: part.domNode.querySelector('.monaco-button')?.getAttribute('aria-expanded')
+				},
+				{
+					title: 'Reviewed the implementation',
+					ariaLabel: 'Reviewed the implementation',
+					body: ['Reviewed the implementation'],
+					expanded: 'true'
+				}
+			);
 		});
 
 		for (const restoredTitle of ['none', 'content', 'cache'] as const) {
@@ -1855,9 +2155,14 @@ suite('ChatThinkingContentPart', () => {
 				if (restoredTitle === 'cache') {
 					const storageService = instantiationService.get(IStorageService);
 					const cacheKey = `${chatSessionResourceToId(createMockRenderContext().element.sessionResource)}:${content.id}`;
-					storageService.store('chat.thinkingTitleCache', JSON.stringify({
-						[cacheKey]: { title: 'Evaluating `code`', storedAt: Date.now() },
-					}), StorageScope.PROFILE, StorageTarget.MACHINE);
+					storageService.store(
+						'chat.thinkingTitleCache',
+						JSON.stringify({
+							[cacheKey]: { title: 'Evaluating `code`', storedAt: Date.now() }
+						}),
+						StorageScope.PROFILE,
+						StorageTarget.MACHINE
+					);
 				}
 				const part = createPersistentReasoning(content);
 				content.value += '\n\n**Reviewing build processes**\n\nCheck the build.';
@@ -1866,17 +2171,28 @@ suite('ChatThinkingContentPart', () => {
 				part.finalizeTitleIfDefault();
 				await timeout(0);
 
-				assert.deepStrictEqual({
-					streaming,
-					completed: snapshot(part),
-					modelSelections,
-					generatedTitle: content.generatedTitle,
-				}, {
-					streaming: { title: 'Thinking', ariaLabel: 'Thinking', body: ['Evaluating code', 'Check the renderer.', 'Reviewing build processes', 'Check the build.'] },
-					completed: { title: 'Finished thinking', ariaLabel: 'Finished thinking', body: ['Evaluating code', 'Check the renderer.', 'Reviewing build processes', 'Check the build.'] },
-					modelSelections: 0,
-					generatedTitle: restoredTitle === 'content' ? 'Evaluating `code`' : undefined,
-				});
+				assert.deepStrictEqual(
+					{
+						streaming,
+						completed: snapshot(part),
+						modelSelections,
+						generatedTitle: content.generatedTitle
+					},
+					{
+						streaming: {
+							title: 'Thinking',
+							ariaLabel: 'Thinking',
+							body: ['Evaluating code', 'Check the renderer.', 'Reviewing build processes', 'Check the build.']
+						},
+						completed: {
+							title: 'Finished thinking',
+							ariaLabel: 'Finished thinking',
+							body: ['Evaluating code', 'Check the renderer.', 'Reviewing build processes', 'Check the build.']
+						},
+						modelSelections: 0,
+						generatedTitle: restoredTitle === 'content' ? 'Evaluating `code`' : undefined
+					}
+				);
 			});
 		}
 
@@ -1890,7 +2206,7 @@ suite('ChatThinkingContentPart', () => {
 			assert.deepStrictEqual(snapshot(part), {
 				title: 'Reviewed code and build processes',
 				ariaLabel: 'Reviewed code and build processes',
-				body: ['Evaluating code', 'Check the renderer.', 'Reviewing build processes', 'Check the build.'],
+				body: ['Evaluating code', 'Check the renderer.', 'Reviewing build processes', 'Check the build.']
 			});
 		});
 
@@ -1903,20 +2219,26 @@ suite('ChatThinkingContentPart', () => {
 			};
 			const part = createPersistentReasoning(createThinkingPart('**Evaluating code**\n\n**Reviewing build processes**'));
 			part.finalizeTitleIfDefault();
-			assert.deepStrictEqual({ ...snapshot(part), modelSelections }, {
-				title: 'Finished thinking',
-				ariaLabel: 'Finished thinking',
-				body: ['Evaluating code', 'Reviewing build processes'],
-				modelSelections: 0,
-			});
+			assert.deepStrictEqual(
+				{ ...snapshot(part), modelSelections },
+				{
+					title: 'Finished thinking',
+					ariaLabel: 'Finished thinking',
+					body: ['Evaluating code', 'Reviewing build processes'],
+					modelSelections: 0
+				}
+			);
 		});
 
 		test('does not request titles or read and rewrite the title cache while restoring large history', async () => {
 			mockConfigurationService.setUserConfiguration(ChatConfiguration.ThinkingGenerateTitles, true);
 			const storage = instantiationService.get(IStorageService);
-			storage.store('chat.thinkingTitleCache', JSON.stringify(Object.fromEntries(
-				Array.from({ length: 1000 }, (_, index) => [`old-${index}`, { title: 'Old summary', storedAt: 0 }])
-			)), StorageScope.PROFILE, StorageTarget.MACHINE);
+			storage.store(
+				'chat.thinkingTitleCache',
+				JSON.stringify(Object.fromEntries(Array.from({ length: 1000 }, (_, index) => [`old-${index}`, { title: 'Old summary', storedAt: 0 }]))),
+				StorageScope.PROFILE,
+				StorageTarget.MACHINE
+			);
 			const reads = sinon.spy(storage, 'getObject');
 			const writes = sinon.spy(storage, 'store');
 			const requests = sinon.spy(instantiationService.get(IChatUtilityModelService), 'sendRequest');
@@ -1929,9 +2251,16 @@ suite('ChatThinkingContentPart', () => {
 				part.dispose();
 			}
 			await timeout(0);
-			assert.deepStrictEqual({ titles: [...titles], reads: reads.callCount, writes: writes.callCount, requests: requests.callCount, selections: selections.callCount }, {
-				titles: ['Finished thinking'], reads: 0, writes: 0, requests: 0, selections: 0,
-			});
+			assert.deepStrictEqual(
+				{ titles: [...titles], reads: reads.callCount, writes: writes.callCount, requests: requests.callCount, selections: selections.callCount },
+				{
+					titles: ['Finished thinking'],
+					reads: 0,
+					writes: 0,
+					requests: 0,
+					selections: 0
+				}
+			);
 		});
 
 		test('finalizes reasoning without selecting a utility model', async () => {
@@ -1945,17 +2274,20 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 			await timeout(0);
 
-			assert.deepStrictEqual({ ...snapshot(part), modelSelections }, {
-				title: 'Finished thinking',
-				ariaLabel: 'Finished thinking',
-				body: ['Consider how to update the progress renderer.'],
-				modelSelections: 0,
-			});
+			assert.deepStrictEqual(
+				{ ...snapshot(part), modelSelections },
+				{
+					title: 'Finished thinking',
+					ariaLabel: 'Finished thinking',
+					body: ['Consider how to update the progress renderer.'],
+					modelSelections: 0
+				}
+			);
 		});
 
 		for (const { name, generatedTitle, secondDuration } of [
 			{ name: 'a fallback title', generatedTitle: undefined, secondDuration: 2000 },
-			{ name: 'a generated title and partial timing', generatedTitle: 'Reviewed results', secondDuration: undefined },
+			{ name: 'a generated title and partial timing', generatedTitle: 'Reviewed results', secondDuration: undefined }
 		]) {
 			test(`never shows inline reasoning durations with ${name}`, async () => {
 				const first = createThinkingPart('Consider how to update the progress renderer.', 'first');
@@ -1974,17 +2306,20 @@ suite('ChatThinkingContentPart', () => {
 				await timeout(0);
 				part.expandContent();
 
-				assert.deepStrictEqual({
-					...snapshot(part),
-					streamingDurationRows,
-					completedDurationRows: part.domNode.querySelectorAll('.chat-thinking-run-duration').length,
-				}, {
-					title: generatedTitle ?? 'Finished thinking',
-					ariaLabel: generatedTitle ?? 'Finished thinking',
-					body: ['Consider how to update the progress renderer.', 'Then check the tests.'],
-					streamingDurationRows: 0,
-					completedDurationRows: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						...snapshot(part),
+						streamingDurationRows,
+						completedDurationRows: part.domNode.querySelectorAll('.chat-thinking-run-duration').length
+					},
+					{
+						title: generatedTitle ?? 'Finished thinking',
+						ariaLabel: generatedTitle ?? 'Finished thinking',
+						body: ['Consider how to update the progress renderer.', 'Then check the tests.'],
+						streamingDurationRows: 0,
+						completedDurationRows: 0
+					}
+				);
 			});
 		}
 	});
@@ -1992,7 +2327,11 @@ suite('ChatThinkingContentPart', () => {
 	suite('Conversation sections', () => {
 		const readFile = { id: 'read_file', displayName: 'Read file', modelDescription: 'Read file', source: ToolDataSource.Internal };
 
-		function createConversationSection(content: IChatThinkingPart, complete = false, registerThinkingTitle?: IChatContentPartRenderContext['registerThinkingTitle']): ChatThinkingContentPart {
+		function createConversationSection(
+			content: IChatThinkingPart,
+			complete = false,
+			registerThinkingTitle?: IChatContentPartRenderContext['registerThinkingTitle']
+		): ChatThinkingContentPart {
 			const context = { ...createMockRenderContext(complete), suppressProgressShimmer: true, isConversation: true, registerThinkingTitle };
 			const markdownRenderer: IMarkdownRenderer = { render: (markdown, options, target) => renderMarkdown(markdown, options, target) };
 			const part = createThinkingContentPart(content, context, markdownRenderer, complete);
@@ -2017,7 +2356,8 @@ suite('ChatThinkingContentPart', () => {
 		/** The open section's rows in order: reasoning rows by their title, everything else by its text. */
 		function getRows(part: ChatThinkingContentPart): (string | undefined)[] {
 			return Array.from(part.domNode.querySelectorAll('.chat-thinking-collapsible > *'), row =>
-				(row.querySelector('.chat-thinking-reasoning > .chat-used-context-label .monaco-button') ?? row).textContent?.trim());
+				(row.querySelector('.chat-thinking-reasoning > .chat-used-context-label .monaco-button') ?? row).textContent?.trim()
+			);
 		}
 
 		function appendTool(part: ChatThinkingContentPart, tool: IChatToolInvocation | IChatToolInvocationSerialized, label: string): void {
@@ -2026,16 +2366,28 @@ suite('ChatThinkingContentPart', () => {
 
 		function createSerializedTool(toolCallId: string, startedAt?: number, completedAt?: number): IChatToolInvocationSerialized {
 			return {
-				kind: 'toolInvocationSerialized', toolId: 'read_file', toolCallId, invocationMessage: `Read ${toolCallId}`, pastTenseMessage: `Read ${toolCallId}`,
-				originMessage: undefined, presentation: undefined, isConfirmed: { type: ToolConfirmKind.ConfirmationNotNeeded }, isComplete: true,
-				source: ToolDataSource.Internal, startedAt, completedAt,
+				kind: 'toolInvocationSerialized',
+				toolId: 'read_file',
+				toolCallId,
+				invocationMessage: `Read ${toolCallId}`,
+				pastTenseMessage: `Read ${toolCallId}`,
+				originMessage: undefined,
+				presentation: undefined,
+				isConfirmed: { type: ToolConfirmKind.ConfirmationNotNeeded },
+				isComplete: true,
+				source: ToolDataSource.Internal,
+				startedAt,
+				completedAt
 			};
 		}
 
 		test('collapses reasoning and tool calls into one section that names the current activity', async () => {
 			const clock = sinon.useFakeTimers({ now: 10_000, toFake: ['Date'] });
 			store.add(toDisposable(() => clock.restore()));
-			const first: IChatThinkingPart = { ...createThinkingPart('**Planning the fix**\n\nCheck the renderer.', 'first'), reasoningTimingSource: 'provider' };
+			const first: IChatThinkingPart = {
+				...createThinkingPart('**Planning the fix**\n\nCheck the renderer.', 'first'),
+				reasoningTimingSource: 'provider'
+			};
 			const part = createConversationSection(first);
 			const thinking = snapshot(part);
 			first.reasoningStartedAt = 10_000;
@@ -2058,30 +2410,39 @@ suite('ChatThinkingContentPart', () => {
 			const rows = getRows(part);
 			getReasoningRowButtons(part)[0].click();
 
-			assert.deepStrictEqual({
-				thinking,
-				reading,
-				thinkingAgain,
-				finished,
-				sectionClasses: ['chat-persistent-reasoning', 'chat-thinking-conversation'].filter(name => part.domNode.classList.contains(name)),
-				headerIcons: Array.from(getButton(part).querySelectorAll('.codicon'), icon => [...icon.classList].filter(name => name !== 'codicon').join(' ')),
-				rows,
-				expandedReasoning: Array.from(part.domNode.querySelectorAll('.chat-thinking-reasoning p'), element => element.textContent?.trim()),
-			}, {
-				thinking: { title: 'Planning the fix', ariaLabel: 'Planning the fix', expanded: false },
-				reading: { title: 'Reading renderer.ts', ariaLabel: 'Reading renderer.ts', expanded: false },
-				thinkingAgain: { title: 'Thinking: Compare the results.', ariaLabel: 'Thinking: Compare the results.', expanded: false },
-				finished: { title: 'Finished with 1 step - 4s', ariaLabel: 'Finished with 1 step - 4s', expanded: false },
-				sectionClasses: ['chat-thinking-conversation'],
-				headerIcons: ['codicon-chevron-right-compact'],
-				rows: ['Thought for 2s', 'Read renderer.ts', 'Thought for 2s'],
-				expandedReasoning: ['Planning the fix', 'Check the renderer.'],
-			});
+			assert.deepStrictEqual(
+				{
+					thinking,
+					reading,
+					thinkingAgain,
+					finished,
+					sectionClasses: ['chat-persistent-reasoning', 'chat-thinking-conversation'].filter(name => part.domNode.classList.contains(name)),
+					headerIcons: Array.from(getButton(part).querySelectorAll('.codicon'), icon =>
+						[...icon.classList].filter(name => name !== 'codicon').join(' ')
+					),
+					rows,
+					expandedReasoning: Array.from(part.domNode.querySelectorAll('.chat-thinking-reasoning p'), element => element.textContent?.trim())
+				},
+				{
+					thinking: { title: 'Planning the fix', ariaLabel: 'Planning the fix', expanded: false },
+					reading: { title: 'Reading renderer.ts', ariaLabel: 'Reading renderer.ts', expanded: false },
+					thinkingAgain: { title: 'Thinking: Compare the results.', ariaLabel: 'Thinking: Compare the results.', expanded: false },
+					finished: { title: 'Finished with 1 step - 4s', ariaLabel: 'Finished with 1 step - 4s', expanded: false },
+					sectionClasses: ['chat-thinking-conversation'],
+					headerIcons: ['codicon-chevron-right-compact'],
+					rows: ['Thought for 2s', 'Read renderer.ts', 'Thought for 2s'],
+					expandedReasoning: ['Planning the fix', 'Check the renderer.']
+				}
+			);
 		});
 
 		test('only the current tool call updates the title, and collapsing shows the latest activity', () => {
 			const part = createConversationSection(createThinkingPart());
-			const search = ChatToolInvocation.createStreaming({ toolCallId: 'search', toolId: 'search', toolData: { ...readFile, id: 'search', displayName: 'Search' } });
+			const search = ChatToolInvocation.createStreaming({
+				toolCallId: 'search',
+				toolId: 'search',
+				toolData: { ...readFile, id: 'search', displayName: 'Search' }
+			});
 			appendTool(part, search, 'Search');
 			search.updateStreamingMessage('Searching for the renderer');
 			const searching = snapshot(part).title;
@@ -2095,36 +2456,57 @@ suite('ChatThinkingContentPart', () => {
 			const appendedWhileExpanded = snapshot(part).title;
 			getButton(part).click();
 
-			assert.deepStrictEqual({ searching, thinking, expanded, appendedWhileExpanded, collapsed: snapshot(part) }, {
-				searching: 'Searching for the renderer',
-				thinking: 'Thinking: Compare the results.',
-				expanded: { title: 'Working', ariaLabel: 'Working', expanded: true },
-				appendedWhileExpanded: 'Working',
-				collapsed: { title: 'Reading renderer.ts', ariaLabel: 'Reading renderer.ts', expanded: false },
-			});
+			assert.deepStrictEqual(
+				{ searching, thinking, expanded, appendedWhileExpanded, collapsed: snapshot(part) },
+				{
+					searching: 'Searching for the renderer',
+					thinking: 'Thinking: Compare the results.',
+					expanded: { title: 'Working', ariaLabel: 'Working', expanded: true },
+					appendedWhileExpanded: 'Working',
+					collapsed: { title: 'Reading renderer.ts', ariaLabel: 'Reading renderer.ts', expanded: false }
+				}
+			);
 		});
 
 		test('wipes the header to the latest activity and then its summary, but not when the user toggles it', () => {
-			instantiationService.stub(IAccessibilityService, new class extends TestAccessibilityService {
-				override isMotionReduced(): boolean { return false; }
-			});
+			instantiationService.stub(
+				IAccessibilityService,
+				new (class extends TestAccessibilityService {
+					override isMotionReduced(): boolean {
+						return false;
+					}
+				})()
+			);
 			const container = $('.monaco-enable-motion');
 			mainWindow.document.body.appendChild(container);
 			disposables.add(toDisposable(() => container.remove()));
 			const part = createConversationSection(createThinkingPart());
 			container.appendChild(part.domNode);
 			const getWiping = () => part.domNode.querySelector<HTMLElement>('.chat-activity-label-wipe-out, .chat-activity-label-wipe-in');
-			const state = () => ({ title: getButton(part).textContent?.trim(), wipe: getWiping()?.classList.contains('chat-activity-label-wipe-out') ? 'out' : getWiping() ? 'in' : undefined });
+			const state = () => ({
+				title: getButton(part).textContent?.trim(),
+				wipe: getWiping()?.classList.contains('chat-activity-label-wipe-out') ? 'out' : getWiping() ? 'in' : undefined
+			});
 			const endWipe = () => {
 				const wiping = getWiping()!;
-				wiping.dispatchEvent(new AnimationEvent(EventType.ANIMATION_END, { animationName: wiping.classList.contains('chat-activity-label-wipe-out') ? 'chat-activity-label-wipe-out' : 'chat-activity-label-wipe-in' }));
+				wiping.dispatchEvent(
+					new AnimationEvent(EventType.ANIMATION_END, {
+						animationName: wiping.classList.contains('chat-activity-label-wipe-out')
+							? 'chat-activity-label-wipe-out'
+							: 'chat-activity-label-wipe-in'
+					})
+				);
 			};
 
 			appendTool(part, new ChatToolInvocation({ invocationMessage: 'Reading renderer.ts' }, readFile, 'read', undefined, {}), 'Read renderer.ts');
 			const first = state();
 			part.setupThinkingContainer(createThinkingPart('Compare the results.', 'next'));
 			const leaving = state();
-			appendTool(part, new ChatToolInvocation({ invocationMessage: 'Searching the workspace' }, { ...readFile, id: 'search' }, 'search', undefined, {}), 'Search');
+			appendTool(
+				part,
+				new ChatToolInvocation({ invocationMessage: 'Searching the workspace' }, { ...readFile, id: 'search' }, 'search', undefined, {}),
+				'Search'
+			);
 			endWipe();
 			const arriving = state();
 			endWipe();
@@ -2139,53 +2521,103 @@ suite('ChatThinkingContentPart', () => {
 			const summary = state();
 			endWipe();
 
-			assert.deepStrictEqual({ first, leaving, arriving, settled, expanded, collapsed, finishing, summary, finished: state() }, {
-				first: { title: 'Reading renderer.ts', wipe: undefined },
-				leaving: { title: 'Reading renderer.ts', wipe: 'out' },
-				arriving: { title: 'Searching the workspace', wipe: 'in' },
-				settled: { title: 'Searching the workspace', wipe: undefined },
-				expanded: { title: 'Working', wipe: undefined },
-				collapsed: { title: 'Searching the workspace', wipe: undefined },
-				finishing: { title: 'Searching the workspace', wipe: 'out' },
-				summary: { title: '2 unfinished tool calls', wipe: 'in' },
-				finished: { title: '2 unfinished tool calls', wipe: undefined },
-			});
+			assert.deepStrictEqual(
+				{ first, leaving, arriving, settled, expanded, collapsed, finishing, summary, finished: state() },
+				{
+					first: { title: 'Reading renderer.ts', wipe: undefined },
+					leaving: { title: 'Reading renderer.ts', wipe: 'out' },
+					arriving: { title: 'Searching the workspace', wipe: 'in' },
+					settled: { title: 'Searching the workspace', wipe: undefined },
+					expanded: { title: 'Working', wipe: undefined },
+					collapsed: { title: 'Searching the workspace', wipe: undefined },
+					finishing: { title: 'Searching the workspace', wipe: 'out' },
+					summary: { title: '2 unfinished tool calls', wipe: 'in' },
+					finished: { title: '2 unfinished tool calls', wipe: undefined }
+				}
+			);
 		});
 
 		test('places link titles beside the button only while they are shown', () => {
 			const part = createConversationSection(createThinkingPart());
 			const besideButton = () => part.domNode.querySelector(':scope > .chat-used-context-label')?.classList.contains('chat-thinking-title-beside-button');
-			appendTool(part, new ChatToolInvocation({ invocationMessage: new MarkdownString('Read [the guide](https://example.com/guide)') }, readFile, 'read', undefined, {}), 'Read the guide');
-			const linkTitle = { besideButton: besideButton(), title: part.domNode.querySelector(':scope > .chat-used-context-label > .chat-thinking-title-detail')?.textContent?.trim() };
-			appendTool(part, new ChatToolInvocation({ invocationMessage: 'Searching the workspace' }, { ...readFile, id: 'search' }, 'search', undefined, {}), 'Search');
+			appendTool(
+				part,
+				new ChatToolInvocation(
+					{ invocationMessage: new MarkdownString('Read [the guide](https://example.com/guide)') },
+					readFile,
+					'read',
+					undefined,
+					{}
+				),
+				'Read the guide'
+			);
+			const linkTitle = {
+				besideButton: besideButton(),
+				title: part.domNode.querySelector(':scope > .chat-used-context-label > .chat-thinking-title-detail')?.textContent?.trim()
+			};
+			appendTool(
+				part,
+				new ChatToolInvocation({ invocationMessage: 'Searching the workspace' }, { ...readFile, id: 'search' }, 'search', undefined, {}),
+				'Search'
+			);
 			const plainTitle = besideButton();
-			appendTool(part, new ChatToolInvocation({ invocationMessage: new MarkdownString('Read [the notes](https://example.com/notes)') }, readFile, 'notes', undefined, {}), 'Read the notes');
+			appendTool(
+				part,
+				new ChatToolInvocation(
+					{ invocationMessage: new MarkdownString('Read [the notes](https://example.com/notes)') },
+					readFile,
+					'notes',
+					undefined,
+					{}
+				),
+				'Read the notes'
+			);
 			part.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({ linkTitle, plainTitle, finished: besideButton() }, {
-				linkTitle: { besideButton: true, title: 'Read the guide' },
-				plainTitle: false,
-				finished: false,
-			});
+			assert.deepStrictEqual(
+				{ linkTitle, plainTitle, finished: besideButton() },
+				{
+					linkTitle: { besideButton: true, title: 'Read the guide' },
+					plainTitle: false,
+					finished: false
+				}
+			);
 		});
 
 		test('follows the disclosure when its title text toggles it, beside or inside the button', () => {
 			const part = createConversationSection(createThinkingPart());
 			const getTitleText = () => part.domNode.querySelector<HTMLElement>(':scope > .chat-used-context-label .chat-thinking-title-detail')!;
 			const getPlainTitle = () => getButton(part).querySelector<HTMLElement>('.monaco-button-mdlabel > span')!;
-			appendTool(part, new ChatToolInvocation({ invocationMessage: new MarkdownString('Read [the guide](https://example.com/guide)') }, readFile, 'guide', undefined, {}), 'Read the guide');
+			appendTool(
+				part,
+				new ChatToolInvocation(
+					{ invocationMessage: new MarkdownString('Read [the guide](https://example.com/guide)') },
+					readFile,
+					'guide',
+					undefined,
+					{}
+				),
+				'Read the guide'
+			);
 			getTitleText().click();
 			const expandedFromLinkTitle = snapshot(part);
-			appendTool(part, new ChatToolInvocation({ invocationMessage: 'Searching the workspace' }, { ...readFile, id: 'search' }, 'search', undefined, {}), 'Search');
+			appendTool(
+				part,
+				new ChatToolInvocation({ invocationMessage: 'Searching the workspace' }, { ...readFile, id: 'search' }, 'search', undefined, {}),
+				'Search'
+			);
 			getPlainTitle().click();
 			const collapsed = snapshot(part);
 			getTitleText().click();
 
-			assert.deepStrictEqual({ expandedFromLinkTitle, collapsed, expandedFromTitle: snapshot(part) }, {
-				expandedFromLinkTitle: { title: 'Working', ariaLabel: 'Working', expanded: true },
-				collapsed: { title: 'Searching the workspace', ariaLabel: 'Searching the workspace', expanded: false },
-				expandedFromTitle: { title: 'Working', ariaLabel: 'Working', expanded: true },
-			});
+			assert.deepStrictEqual(
+				{ expandedFromLinkTitle, collapsed, expandedFromTitle: snapshot(part) },
+				{
+					expandedFromLinkTitle: { title: 'Working', ariaLabel: 'Working', expanded: true },
+					collapsed: { title: 'Searching the workspace', ariaLabel: 'Searching the workspace', expanded: false },
+					expandedFromTitle: { title: 'Working', ariaLabel: 'Working', expanded: true }
+				}
+			);
 		});
 
 		test('keeps reasoning queued after the only tool call when the section ends', () => {
@@ -2199,17 +2631,20 @@ suite('ChatThinkingContentPart', () => {
 			const visible = part.domNode.style.display !== 'none';
 			getButton(part).click();
 
-			assert.deepStrictEqual({
-				visible,
-				title: snapshot(part).title,
-				movedOut: response.querySelectorAll('.test-tool').length,
-				rows: getRows(part),
-			}, {
-				visible: true,
-				title: 'Finished with 1 step',
-				movedOut: 0,
-				rows: ['Read read', 'Finished thinking'],
-			});
+			assert.deepStrictEqual(
+				{
+					visible,
+					title: snapshot(part).title,
+					movedOut: response.querySelectorAll('.test-tool').length,
+					rows: getRows(part)
+				},
+				{
+					visible: true,
+					title: 'Finished with 1 step',
+					movedOut: 0,
+					rows: ['Read read', 'Finished thinking']
+				}
+			);
 		});
 
 		test('names reasoning once text follows a whitespace-only first chunk', () => {
@@ -2219,10 +2654,13 @@ suite('ChatThinkingContentPart', () => {
 			const whitespace = snapshot(part).title;
 			part.updateThinking(createThinkingPart('\nCompare the results.', 'compare'));
 
-			assert.deepStrictEqual({ whitespace, text: snapshot(part).title }, {
-				whitespace: 'Reading renderer.ts',
-				text: 'Thinking: Compare the results.',
-			});
+			assert.deepStrictEqual(
+				{ whitespace, text: snapshot(part).title },
+				{
+					whitespace: 'Reading renderer.ts',
+					text: 'Thinking: Compare the results.'
+				}
+			);
 		});
 
 		test('previews the whole first line of reasoning without a summary heading, on a single row', () => {
@@ -2230,7 +2668,7 @@ suite('ChatThinkingContentPart', () => {
 			mockHoverService.setupDelayedHover = (_target, options) => {
 				const content = typeof options === 'function' ? options().content : options.content;
 				hoverContent = isHTMLElement(content) ? content : undefined;
-				return toDisposable(() => { });
+				return toDisposable(() => {});
 			};
 			const part = createConversationSection(createThinkingPart('I need', 'preview'));
 			const getSingleRow = () => getButton(part).querySelector('.chat-thinking-title-single-row');
@@ -2245,12 +2683,21 @@ suite('ChatThinkingContentPart', () => {
 			const longLine = { title: snapshot(part).title, singleRow: !!getSingleRow() };
 			appendTool(part, new ChatToolInvocation({ invocationMessage: 'Reading renderer.ts' }, readFile, 'read', undefined, {}), 'Read renderer.ts');
 
-			assert.deepStrictEqual({ started, firstLine, longLine, tool: { title: snapshot(part).title, singleRow: !!getSingleRow() } }, {
-				started: { title: 'Thinking: I need', ariaLabel: 'Thinking: I need', expanded: false },
-				firstLine: { title: 'Thinking: I need to read chatModel.ts and compare it.', ariaLabel: 'Thinking: I need to read chatModel.ts and compare it.', expanded: false, streamedInPlace: true, hover: 'Thinking: I need to read chatModel.ts and compare it.' },
-				longLine: { title: `Thinking: ${longText}`, singleRow: true },
-				tool: { title: 'Reading renderer.ts', singleRow: false },
-			});
+			assert.deepStrictEqual(
+				{ started, firstLine, longLine, tool: { title: snapshot(part).title, singleRow: !!getSingleRow() } },
+				{
+					started: { title: 'Thinking: I need', ariaLabel: 'Thinking: I need', expanded: false },
+					firstLine: {
+						title: 'Thinking: I need to read chatModel.ts and compare it.',
+						ariaLabel: 'Thinking: I need to read chatModel.ts and compare it.',
+						expanded: false,
+						streamedInPlace: true,
+						hover: 'Thinking: I need to read chatModel.ts and compare it.'
+					},
+					longLine: { title: `Thinking: ${longText}`, singleRow: true },
+					tool: { title: 'Reading renderer.ts', singleRow: false }
+				}
+			);
 		});
 
 		test('names reasoning by its latest summary heading while that reasoning is the current activity', () => {
@@ -2267,13 +2714,16 @@ suite('ChatThinkingContentPart', () => {
 			const lateEarlierReasoning = snapshot(part).title;
 			part.setupThinkingContainer(createThinkingPart('**Comparing the results**\n\nBoth paths match.', 'compare'));
 
-			assert.deepStrictEqual({ partialHeading, heading, latestHeading, lateEarlierReasoning, nextReasoning: snapshot(part).title }, {
-				partialHeading: 'Thinking',
-				heading: { title: 'Inspecting changes and sources', ariaLabel: 'Inspecting changes and sources', expanded: false },
-				latestHeading: { title: 'Reviewing chatModel.ts', renderedAsMarkdown: false },
-				lateEarlierReasoning: 'Reading renderer.ts',
-				nextReasoning: 'Comparing the results',
-			});
+			assert.deepStrictEqual(
+				{ partialHeading, heading, latestHeading, lateEarlierReasoning, nextReasoning: snapshot(part).title },
+				{
+					partialHeading: 'Thinking',
+					heading: { title: 'Inspecting changes and sources', ariaLabel: 'Inspecting changes and sources', expanded: false },
+					latestHeading: { title: 'Reviewing chatModel.ts', renderedAsMarkdown: false },
+					lateEarlierReasoning: 'Reading renderer.ts',
+					nextReasoning: 'Comparing the results'
+				}
+			);
 		});
 
 		test('stops naming a tool call that leaves the section, without disturbing earlier calls to the same tool', () => {
@@ -2285,25 +2735,42 @@ suite('ChatThinkingContentPart', () => {
 			const title = snapshot(part).title;
 			getButton(part).click();
 
-			assert.deepStrictEqual({
-				removed,
-				title,
-				body: Array.from(part.domNode.querySelectorAll('.chat-thinking-collapsible .test-tool'), element => element.textContent?.trim()),
-			}, {
-				removed: true,
-				title: 'Working',
-				body: ['Read first.ts'],
-			});
+			assert.deepStrictEqual(
+				{
+					removed,
+					title,
+					body: Array.from(part.domNode.querySelectorAll('.chat-thinking-collapsible .test-tool'), element => element.textContent?.trim())
+				},
+				{
+					removed: true,
+					title: 'Working',
+					body: ['Read first.ts']
+				}
+			);
 		});
 
 		test('finished sections are named by their tool calls, or else their reasoning, with the time only when all of it was recorded', () => {
-			type Case = { readonly reasoning: readonly { readonly startedAt?: number; readonly durationMs?: number; readonly text?: string; readonly provider?: boolean }[]; readonly tools: readonly (readonly [startedAt?: number, completedAt?: number])[] };
+			type Case = {
+				readonly reasoning: readonly {
+					readonly startedAt?: number;
+					readonly durationMs?: number;
+					readonly text?: string;
+					readonly provider?: boolean;
+				}[];
+				readonly tools: readonly (readonly [startedAt?: number, completedAt?: number])[];
+			};
 			const cases: Record<string, Case> = {
 				shortReasoning: { reasoning: [{ startedAt: 1000, durationMs: 400 }], tools: [] },
 				reasoningWithoutStart: { reasoning: [{ durationMs: 2600 }], tools: [] },
 				textlessReasoning: { reasoning: [{ startedAt: 1000, durationMs: 2400, text: '\n' }], tools: [] },
 				textlessReasoningAndTools: { reasoning: [{ startedAt: 1000, durationMs: 2000, text: ' ' }], tools: [[3000, 4500]] },
-				toolsOnly: { reasoning: [], tools: [[1000, 2000], [3000, 66_000]] },
+				toolsOnly: {
+					reasoning: [],
+					tools: [
+						[1000, 2000],
+						[3000, 66_000]
+					]
+				},
 				reasoningAndTools: { reasoning: [{ startedAt: 1000, durationMs: 1500, provider: true }], tools: [[2500, 4000]] },
 				unattributedReasoningAndTools: { reasoning: [{ startedAt: 1000, durationMs: 1500 }], tools: [[2500, 4000]] },
 				reasoningWithoutStartAndTools: { reasoning: [{ durationMs: 2600, provider: true }], tools: [[1000, 2000], [3000]] },
@@ -2311,23 +2778,29 @@ suite('ChatThinkingContentPart', () => {
 				restoredReasoning: { reasoning: [{}], tools: [] },
 				restoredTools: { reasoning: [], tools: [[], []] },
 				restoredReasoningThenLiveTool: { reasoning: [{ provider: true }], tools: [[1000, 2000]] },
-				liveReasoningThenRestoredTool: { reasoning: [{ startedAt: 1000, durationMs: 1500, provider: true }], tools: [[]] },
+				liveReasoningThenRestoredTool: { reasoning: [{ startedAt: 1000, durationMs: 1500, provider: true }], tools: [[]] }
 			};
-			const titles = Object.fromEntries(Object.entries(cases).map(([name, { reasoning, tools }]) => {
-				const [first, ...rest] = reasoning.length ? reasoning.map(({ startedAt, durationMs, text, provider }, index): IChatThinkingPart => ({
-					...createThinkingPart(text ?? `Reasoning ${index}`, `reasoning-${index}`),
-					reasoningTimingSource: provider ? 'provider' : undefined, reasoningStartedAt: startedAt, reasoningDurationMs: durationMs,
-				})) : [createThinkingPart()];
-				const part = createConversationSection(first, true);
-				for (const [index, [startedAt, completedAt]] of tools.entries()) {
-					appendTool(part, createSerializedTool(`tool-${index}`, startedAt, completedAt), `Read tool-${index}`);
-				}
-				for (const content of rest) {
-					part.setupThinkingContainer(content);
-				}
-				part.finalizeTitleIfDefault();
-				return [name, snapshot(part).title];
-			}));
+			const titles = Object.fromEntries(
+				Object.entries(cases).map(([name, { reasoning, tools }]) => {
+					const [first, ...rest] = reasoning.length
+						? reasoning.map(({ startedAt, durationMs, text, provider }, index): IChatThinkingPart => ({
+								...createThinkingPart(text ?? `Reasoning ${index}`, `reasoning-${index}`),
+								reasoningTimingSource: provider ? 'provider' : undefined,
+								reasoningStartedAt: startedAt,
+								reasoningDurationMs: durationMs
+							}))
+						: [createThinkingPart()];
+					const part = createConversationSection(first, true);
+					for (const [index, [startedAt, completedAt]] of tools.entries()) {
+						appendTool(part, createSerializedTool(`tool-${index}`, startedAt, completedAt), `Read tool-${index}`);
+					}
+					for (const content of rest) {
+						part.setupThinkingContainer(content);
+					}
+					part.finalizeTitleIfDefault();
+					return [name, snapshot(part).title];
+				})
+			);
 
 			assert.deepStrictEqual(titles, {
 				shortReasoning: 'Thought for 1s',
@@ -2342,17 +2815,21 @@ suite('ChatThinkingContentPart', () => {
 				restoredReasoning: 'Finished thinking',
 				restoredTools: 'Finished with 2 steps',
 				restoredReasoningThenLiveTool: 'Finished with 1 step',
-				liveReasoningThenRestoredTool: 'Finished with 1 step',
+				liveReasoningThenRestoredTool: 'Finished with 1 step'
 			});
 		});
 
 		test('finished sections summarize their tool activity and list each reasoning run by its time', () => {
-			const createReasoning = (text: string, id: string, reasoningDurationMs: number): IChatThinkingPart => ({ ...createThinkingPart(text, id), reasoningTimingSource: 'provider', reasoningDurationMs });
+			const createReasoning = (text: string, id: string, reasoningDurationMs: number): IChatThinkingPart => ({
+				...createThinkingPart(text, id),
+				reasoningTimingSource: 'provider',
+				reasoningDurationMs
+			});
 			const part = createConversationSection(createReasoning('Check the terminal.', 'first', 23_000), true);
 			const tools: [ChatToolInvocationSummary, startedAt: number, completedAt: number][] = [
 				[{ kind: 'command' }, 30_000, 32_000],
 				[{ kind: 'unknown' }, 31_000, 33_000],
-				[{ kind: 'read', resources: [{ uri: URI.file('/workspace/File.ts') }] }, 40_000, 41_000],
+				[{ kind: 'read', resources: [{ uri: URI.file('/workspace/File.ts') }] }, 40_000, 41_000]
 			];
 			for (const [index, [summary, startedAt, completedAt]] of tools.entries()) {
 				appendTool(part, { ...createSerializedTool(`tool-${index}`, startedAt, completedAt), summary }, `Tool ${index}`);
@@ -2363,10 +2840,13 @@ suite('ChatThinkingContentPart', () => {
 			getButton(part).click();
 
 			// The first two tool calls overlap, so their time counts once: 23s + 3s + 1s + 4s.
-			assert.deepStrictEqual({ title, rows: getRows(part) }, {
-				title: 'Ran 1 command, read File.ts, 1 other step - 31s',
-				rows: ['Thought for 23s', 'Tool 0', 'Tool 1', 'Tool 2', 'Thought for 4s'],
-			});
+			assert.deepStrictEqual(
+				{ title, rows: getRows(part) },
+				{
+					title: 'Ran 1 command, read File.ts, 1 other step - 31s',
+					rows: ['Thought for 23s', 'Tool 0', 'Tool 1', 'Tool 2', 'Thought for 4s']
+				}
+			);
 		});
 
 		test('lists reasoning as rows only while the open section has other items', () => {
@@ -2380,11 +2860,14 @@ suite('ChatThinkingContentPart', () => {
 			part.domNode.querySelector('.test-tool')?.parentElement?.remove();
 			part.removeMaterializedItem(tool.toolCallId);
 
-			assert.deepStrictEqual({ alone, withTool, aloneAgain: getRows(part) }, {
-				alone: ['Check the renderer.'],
-				withTool: ['Finished thinking', 'Read renderer.ts'],
-				aloneAgain: ['Check the renderer.'],
-			});
+			assert.deepStrictEqual(
+				{ alone, withTool, aloneAgain: getRows(part) },
+				{
+					alone: ['Check the renderer.'],
+					withTool: ['Finished thinking', 'Read renderer.ts'],
+					aloneAgain: ['Check the renderer.']
+				}
+			);
 		});
 
 		test('keeps keyboard focus in the section as its reasoning moves into and out of a row', () => {
@@ -2409,12 +2892,15 @@ suite('ChatThinkingContentPart', () => {
 			getReasoningRowButtons(part)[0].focus();
 			removeTool(second);
 
-			assert.deepStrictEqual({ focusedAlone, inRow, aloneAgain, afterFocusedRowLeft: { rows: getRows(part), sectionHeaderFocused: isFocused(getButton(part)) } }, {
-				focusedAlone: true,
-				inRow: { rows: ['Finished thinking', 'Read renderer.ts'], rowsExpanded: ['true'], linkFocused: true },
-				aloneAgain: { rows: ['Check the renderer.'], linkFocused: true },
-				afterFocusedRowLeft: { rows: ['Check the renderer.'], sectionHeaderFocused: true },
-			});
+			assert.deepStrictEqual(
+				{ focusedAlone, inRow, aloneAgain, afterFocusedRowLeft: { rows: getRows(part), sectionHeaderFocused: isFocused(getButton(part)) } },
+				{
+					focusedAlone: true,
+					inRow: { rows: ['Finished thinking', 'Read renderer.ts'], rowsExpanded: ['true'], linkFocused: true },
+					aloneAgain: { rows: ['Check the renderer.'], linkFocused: true },
+					afterFocusedRowLeft: { rows: ['Check the renderer.'], sectionHeaderFocused: true }
+				}
+			);
 		});
 
 		test('a reasoning row says Thinking until its run records how long it thought', () => {
@@ -2426,16 +2912,23 @@ suite('ChatThinkingContentPart', () => {
 			const thinking = getRows(part);
 			part.updateReasoningTiming({ ...reasoning, reasoningDurationMs: 2000 });
 
-			assert.deepStrictEqual({ thinking, thought: getRows(part) }, {
-				thinking: ['Read renderer.ts', 'Thinking'],
-				thought: ['Read renderer.ts', 'Thought for 2s'],
-			});
+			assert.deepStrictEqual(
+				{ thinking, thought: getRows(part) },
+				{
+					thinking: ['Read renderer.ts', 'Thinking'],
+					thought: ['Read renderer.ts', 'Thought for 2s']
+				}
+			);
 		});
 
 		test('a finished section adds its time once its last tool call records it', async () => {
 			const clock = sinon.useFakeTimers({ now: 10_000, toFake: ['Date'] });
 			store.add(toDisposable(() => clock.restore()));
-			const part = createConversationSection({ ...createThinkingPart('**Planning the fix**\n\nCheck the renderer.', 'plan'), reasoningTimingSource: 'provider', reasoningDurationMs: 2000 });
+			const part = createConversationSection({
+				...createThinkingPart('**Planning the fix**\n\nCheck the renderer.', 'plan'),
+				reasoningTimingSource: 'provider',
+				reasoningDurationMs: 2000
+			});
 			const tool = new ChatToolInvocation({ invocationMessage: 'Reading renderer.ts' }, readFile, 'read', undefined, {});
 			appendTool(part, tool, 'Read renderer.ts');
 			part.finalizeTitleIfDefault();
@@ -2443,10 +2936,13 @@ suite('ChatThinkingContentPart', () => {
 			clock.tick(3000);
 			await tool.didExecuteTool(undefined);
 
-			assert.deepStrictEqual({ running, completed: snapshot(part).title }, {
-				running: '1 unfinished tool call',
-				completed: 'Finished with 1 step - 5s',
-			});
+			assert.deepStrictEqual(
+				{ running, completed: snapshot(part).title },
+				{
+					running: '1 unfinished tool call',
+					completed: 'Finished with 1 step - 5s'
+				}
+			);
 		});
 
 		test('split array reasoning is one row per source and only combines the durations of provider-recorded runs', () => {
@@ -2454,49 +2950,52 @@ suite('ChatThinkingContentPart', () => {
 				equalDurations: {
 					parts: [
 						{ kind: 'thinking', value: ['First', 'Second'], reasoningDurationMs: 1200 },
-						{ kind: 'thinking', value: ['Third', 'Fourth'], reasoningDurationMs: 1200 },
+						{ kind: 'thinking', value: ['Third', 'Fourth'], reasoningDurationMs: 1200 }
 					],
 					title: 'Finished thinking',
-					rows: ['Thought for 2s', 'Thought for 2s'],
+					rows: ['Thought for 2s', 'Thought for 2s']
 				},
 				knownSpan: {
 					parts: [
 						{ kind: 'thinking', value: ['First', 'Second'], reasoningStartedAt: 1000, reasoningDurationMs: 1200 },
-						{ kind: 'thinking', value: ['Third', 'Fourth'], reasoningStartedAt: 5000, reasoningDurationMs: 1200 },
+						{ kind: 'thinking', value: ['Third', 'Fourth'], reasoningStartedAt: 5000, reasoningDurationMs: 1200 }
 					],
 					title: 'Finished thinking',
-					rows: ['Thought for 2s', 'Thought for 2s'],
+					rows: ['Thought for 2s', 'Thought for 2s']
 				},
 				unknownTiming: {
 					parts: [
 						{ kind: 'thinking', value: ['First', 'Second'], reasoningDurationMs: 1200 },
-						{ kind: 'thinking', value: ['Third', 'Fourth'] },
+						{ kind: 'thinking', value: ['Third', 'Fourth'] }
 					],
 					title: 'Finished thinking',
-					rows: ['Thought for 2s', 'Finished thinking'],
+					rows: ['Thought for 2s', 'Finished thinking']
 				},
 				providerRuns: {
 					parts: [
 						{ kind: 'thinking', value: ['First', 'Second'], reasoningTimingSource: 'provider', reasoningDurationMs: 1200 },
-						{ kind: 'thinking', value: ['Third', 'Fourth'], reasoningTimingSource: 'provider', reasoningDurationMs: 1200 },
+						{ kind: 'thinking', value: ['Third', 'Fourth'], reasoningTimingSource: 'provider', reasoningDurationMs: 1200 }
 					],
 					title: 'Thought for 3s',
-					rows: ['Thought for 2s', 'Thought for 2s'],
-				},
-			};
-			const sections = Object.fromEntries(Object.entries(cases).map(([name, { parts }]) => {
-				const [first, ...rest] = parts.flatMap(source => (Array.isArray(source.value) ? source.value : [source.value ?? ''])
-					.map(value => ({ source, rendered: { ...source, value } })));
-				const part = createConversationSection(first.rendered, true);
-				part.setThinkingPartSource(first.rendered, first.source);
-				for (const { rendered, source } of rest) {
-					part.setupThinkingContainer(rendered, source);
+					rows: ['Thought for 2s', 'Thought for 2s']
 				}
-				part.finalizeTitleIfDefault();
-				const title = snapshot(part).title;
-				getButton(part).click();
-				return [name, { title, rows: getRows(part) }];
-			}));
+			};
+			const sections = Object.fromEntries(
+				Object.entries(cases).map(([name, { parts }]) => {
+					const [first, ...rest] = parts.flatMap(source =>
+						(Array.isArray(source.value) ? source.value : [source.value ?? '']).map(value => ({ source, rendered: { ...source, value } }))
+					);
+					const part = createConversationSection(first.rendered, true);
+					part.setThinkingPartSource(first.rendered, first.source);
+					for (const { rendered, source } of rest) {
+						part.setupThinkingContainer(rendered, source);
+					}
+					part.finalizeTitleIfDefault();
+					const title = snapshot(part).title;
+					getButton(part).click();
+					return [name, { title, rows: getRows(part) }];
+				})
+			);
 
 			assert.deepStrictEqual(sections, Object.fromEntries(Object.entries(cases).map(([name, { title, rows }]) => [name, { title, rows }])));
 		});
@@ -2510,40 +3009,63 @@ suite('ChatThinkingContentPart', () => {
 			part.updateThinking({ ...source, value: 'Second updated', reasoningDurationMs: 2500 });
 			part.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({ title: snapshot(part).title, ariaLabel: snapshot(part).ariaLabel }, {
-				title: 'Thought for 3s',
-				ariaLabel: 'Thought for 3s',
-			});
+			assert.deepStrictEqual(
+				{ title: snapshot(part).title, ariaLabel: snapshot(part).ariaLabel },
+				{
+					title: 'Thought for 3s',
+					ariaLabel: 'Thought for 3s'
+				}
+			);
 		});
 
 		test('a finished section is never named by a reasoning heading or a generated title, and keeps its headings in the details', () => {
 			let registrations = 0;
 			const registerThinkingTitle = () => {
 				registrations++;
-				return toDisposable(() => { });
+				return toDisposable(() => {});
 			};
 			const sections: Record<string, { readonly text: string; readonly generatedTitle?: string }> = {
 				loneHeading: { text: '**Planning the fix**\n\nCheck the renderer.' },
 				severalHeadings: { text: '**Evaluating code**\n\nCheck the renderer.\n\n**Reviewing build processes**\n\nCheck the build.' },
-				savedTitle: { text: 'Check the renderer.', generatedTitle: 'Reviewed the renderer' },
+				savedTitle: { text: 'Check the renderer.', generatedTitle: 'Reviewed the renderer' }
 			};
-			const actual = Object.fromEntries(Object.entries(sections).map(([name, { text, generatedTitle }]) => {
-				const content: IChatThinkingPart = { ...createThinkingPart(text, name), generatedTitle, reasoningTimingSource: 'provider', reasoningDurationMs: 2000 };
-				const part = createConversationSection(content, false, registerThinkingTitle);
-				part.finalizeTitleIfDefault();
-				const title = snapshot(part).title;
-				part.expandContent();
-				return [name, { title, savedTitle: content.generatedTitle, body: Array.from(part.domNode.querySelectorAll('.chat-thinking-collapsible p'), paragraph => paragraph.textContent?.trim()) }];
-			}));
+			const actual = Object.fromEntries(
+				Object.entries(sections).map(([name, { text, generatedTitle }]) => {
+					const content: IChatThinkingPart = {
+						...createThinkingPart(text, name),
+						generatedTitle,
+						reasoningTimingSource: 'provider',
+						reasoningDurationMs: 2000
+					};
+					const part = createConversationSection(content, false, registerThinkingTitle);
+					part.finalizeTitleIfDefault();
+					const title = snapshot(part).title;
+					part.expandContent();
+					return [
+						name,
+						{
+							title,
+							savedTitle: content.generatedTitle,
+							body: Array.from(part.domNode.querySelectorAll('.chat-thinking-collapsible p'), paragraph => paragraph.textContent?.trim())
+						}
+					];
+				})
+			);
 
-			assert.deepStrictEqual({ registrations, ...actual }, {
-				registrations: 0,
-				loneHeading: { title: 'Thought for 2s', savedTitle: undefined, body: ['Planning the fix', 'Check the renderer.'] },
-				severalHeadings: { title: 'Thought for 2s', savedTitle: undefined, body: ['Evaluating code', 'Check the renderer.', 'Reviewing build processes', 'Check the build.'] },
-				savedTitle: { title: 'Thought for 2s', savedTitle: 'Reviewed the renderer', body: ['Check the renderer.'] },
-			});
+			assert.deepStrictEqual(
+				{ registrations, ...actual },
+				{
+					registrations: 0,
+					loneHeading: { title: 'Thought for 2s', savedTitle: undefined, body: ['Planning the fix', 'Check the renderer.'] },
+					severalHeadings: {
+						title: 'Thought for 2s',
+						savedTitle: undefined,
+						body: ['Evaluating code', 'Check the renderer.', 'Reviewing build processes', 'Check the build.']
+					},
+					savedTitle: { title: 'Thought for 2s', savedTitle: 'Reviewed the renderer', body: ['Check the renderer.'] }
+				}
+			);
 		});
-
 	});
 
 	suite('Thinking group identity', () => {
@@ -2555,19 +3077,30 @@ suite('ChatThinkingContentPart', () => {
 			test(`a single extracted header is the completed title without generation (${layout})`, () => {
 				let registrations = 0;
 				const content = createThinkingPart('**Reviewed implementation details**\n\nThe full reasoning remains here.');
-				const part = createThinkingContentPart(content, {
-					...createMockRenderContext(true),
-					suppressProgressShimmer: layout !== 'legacy',
-					registerThinkingTitle: () => { registrations++; return toDisposable(() => { }); },
-				}, mockMarkdownRenderer, true);
+				const part = createThinkingContentPart(
+					content,
+					{
+						...createMockRenderContext(true),
+						suppressProgressShimmer: layout !== 'legacy',
+						registerThinkingTitle: () => {
+							registrations++;
+							return toDisposable(() => {});
+						}
+					},
+					mockMarkdownRenderer,
+					true
+				);
 				part.finalizeTitleIfDefault();
 				part.expandContent();
 				part.collapseContent();
-				assert.deepStrictEqual({
-					title: part.domNode.querySelector('.monaco-button')?.textContent,
-					modelTitle: content.generatedTitle,
-					registrations,
-				}, { title: 'Reviewed implementation details', modelTitle: 'Reviewed implementation details', registrations: 0 });
+				assert.deepStrictEqual(
+					{
+						title: part.domNode.querySelector('.monaco-button')?.textContent,
+						modelTitle: content.generatedTitle,
+						registrations
+					},
+					{ title: 'Reviewed implementation details', modelTitle: 'Reviewed implementation details', registrations: 0 }
+				);
 			});
 
 			test(`multiple extracted headers are the summary prompt, not the reasoning body (${layout})`, () => {
@@ -2576,29 +3109,42 @@ suite('ChatThinkingContentPart', () => {
 				let accept: ((title: string) => void) | undefined;
 				const content = createThinkingPart('**Analyzing the request**\n\nDetailed reasoning.\n\n**Planning the edits**\n\nMore detailed reasoning.');
 				content.generatedTitle = 'Analyzing the request';
-				const part = createThinkingContentPart(content, {
-					...createMockRenderContext(false),
-					suppressProgressShimmer: layout !== 'legacy',
-					registerThinkingTitle: (_header, getRequest, acceptTitle, newlyCompleted) => {
-						prepare = getRequest;
-						eligible = newlyCompleted;
-						accept = acceptTitle;
-						return toDisposable(() => { });
+				const part = createThinkingContentPart(
+					content,
+					{
+						...createMockRenderContext(false),
+						suppressProgressShimmer: layout !== 'legacy',
+						registerThinkingTitle: (_header, getRequest, acceptTitle, newlyCompleted) => {
+							prepare = getRequest;
+							eligible = newlyCompleted;
+							accept = acceptTitle;
+							return toDisposable(() => {});
+						}
 					},
-				}, mockMarkdownRenderer, false);
+					mockMarkdownRenderer,
+					false
+				);
 				part.finalizeTitleIfDefault();
 				const input = prepare?.();
 				const before = part.domNode.querySelector('.monaco-button')?.textContent;
 				assert.ok(accept);
 				accept('Analyzed the request and planned edits');
-				assert.deepStrictEqual({
-					before, eligible, input: input?.content,
-					reusesOnlyFirstHeader: input?.isValidTitle?.('Analyzing the request'),
-					title: part.domNode.querySelector('.monaco-button')?.textContent,
-				}, {
-					before: 'Finished thinking', eligible: true, input: 'Analyzing the request\nPlanning the edits',
-					reusesOnlyFirstHeader: false, title: 'Analyzed the request and planned edits',
-				});
+				assert.deepStrictEqual(
+					{
+						before,
+						eligible,
+						input: input?.content,
+						reusesOnlyFirstHeader: input?.isValidTitle?.('Analyzing the request'),
+						title: part.domNode.querySelector('.monaco-button')?.textContent
+					},
+					{
+						before: 'Finished thinking',
+						eligible: true,
+						input: 'Analyzing the request\nPlanning the edits',
+						reusesOnlyFirstHeader: false,
+						title: 'Analyzed the request and planned edits'
+					}
+				);
 			});
 
 			test(`a live completion registers once and retains its generated title after expansion (${layout})`, () => {
@@ -2611,20 +3157,25 @@ suite('ChatThinkingContentPart', () => {
 					...createThinkingPart(undefined, 'array'),
 					value: ['First reasoning', 'Second reasoning'],
 					reasoningTimingSource: 'provider',
-					reasoningDurationMs: 2500,
+					reasoningDurationMs: 2500
 				};
 				const first = { ...source, value: 'First reasoning' };
-				const part = createThinkingContentPart(first, {
-					...createMockRenderContext(false),
-					suppressProgressShimmer: layout !== 'legacy',
-					registerThinkingTitle: (_header, getRequest, accept, newlyCompleted) => {
-						registered++;
-						eligible = newlyCompleted;
-						prepare = getRequest;
-						acceptTitle = accept;
-						return toDisposable(() => removed++);
+				const part = createThinkingContentPart(
+					first,
+					{
+						...createMockRenderContext(false),
+						suppressProgressShimmer: layout !== 'legacy',
+						registerThinkingTitle: (_header, getRequest, accept, newlyCompleted) => {
+							registered++;
+							eligible = newlyCompleted;
+							prepare = getRequest;
+							acceptTitle = accept;
+							return toDisposable(() => removed++);
+						}
 					},
-				}, mockMarkdownRenderer, false);
+					mockMarkdownRenderer,
+					false
+				);
 				part.setThinkingPartSource(first, source);
 				part.setupThinkingContainer({ ...source, value: 'Second reasoning' }, source);
 				part.finalizeTitleIfDefault();
@@ -2635,32 +3186,50 @@ suite('ChatThinkingContentPart', () => {
 				part.expandContent();
 				part.collapseContent();
 				part.finalizeTitleIfDefault();
-				assert.deepStrictEqual({
-					initial, registered, removed, eligible, content: prepare?.().content,
-					title: part.domNode.querySelector('.monaco-button')?.textContent,
-					modelTitle: source.generatedTitle,
-					durationRows: part.domNode.querySelectorAll('.chat-thinking-run-duration').length,
-				}, {
-					initial: 'Thought for 3s', registered: 1, removed: 1, eligible: true, content: 'First reasoning\nSecond reasoning',
-					title: 'Reviewed both approaches - 3s', modelTitle: 'Reviewed both approaches', durationRows: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						initial,
+						registered,
+						removed,
+						eligible,
+						content: prepare?.().content,
+						title: part.domNode.querySelector('.monaco-button')?.textContent,
+						modelTitle: source.generatedTitle,
+						durationRows: part.domNode.querySelectorAll('.chat-thinking-run-duration').length
+					},
+					{
+						initial: 'Thought for 3s',
+						registered: 1,
+						removed: 1,
+						eligible: true,
+						content: 'First reasoning\nSecond reasoning',
+						title: 'Reviewed both approaches - 3s',
+						modelTitle: 'Reviewed both approaches',
+						durationRows: 0
+					}
+				);
 			});
 		}
 
 		for (const { responseComplete, sectionComplete } of [
 			{ responseComplete: true, sectionComplete: true },
 			{ responseComplete: true, sectionComplete: false },
-			{ responseComplete: false, sectionComplete: true },
+			{ responseComplete: false, sectionComplete: true }
 		]) {
 			test(`existing sections can only reuse titles (response complete=${responseComplete}, section complete=${sectionComplete})`, () => {
 				const eligibility: boolean[] = [];
-				const part = createThinkingContentPart(createThinkingPart('Existing reasoning'), {
-					...createMockRenderContext(responseComplete),
-					registerThinkingTitle: (_header, _getRequest, _accept, newlyCompleted) => {
-						eligibility.push(newlyCompleted);
-						return toDisposable(() => { });
+				const part = createThinkingContentPart(
+					createThinkingPart('Existing reasoning'),
+					{
+						...createMockRenderContext(responseComplete),
+						registerThinkingTitle: (_header, _getRequest, _accept, newlyCompleted) => {
+							eligibility.push(newlyCompleted);
+							return toDisposable(() => {});
+						}
 					},
-				}, mockMarkdownRenderer, sectionComplete);
+					mockMarkdownRenderer,
+					sectionComplete
+				);
 				part.finalizeTitleIfDefault();
 				part.finalizeTitleIfDefault();
 				assert.deepStrictEqual(eligibility, [false]);
@@ -2681,7 +3250,7 @@ suite('ChatThinkingContentPart', () => {
 				for (const progress of ['legacy', 'persistent']) {
 					const context = {
 						...createMockRenderContext(true),
-						suppressProgressShimmer: progress !== 'legacy',
+						suppressProgressShimmer: progress !== 'legacy'
 					};
 					for (const split of [false, true]) {
 						const values = ['**Reviewing code**\n\nDetails.', '**Planning tests**\n\nMore details.'];
@@ -2690,7 +3259,7 @@ suite('ChatThinkingContentPart', () => {
 							value: split ? values : values.join('\n\n'),
 							reasoningTimingSource: 'provider',
 							reasoningDurationMs: 1200,
-							generatedTitle: 'Previously generated summary',
+							generatedTitle: 'Previously generated summary'
 						};
 						const content = split ? { ...source, value: values[0] } : source;
 						const part = createThinkingContentPart(content, context, mockMarkdownRenderer, true);
@@ -2707,27 +3276,39 @@ suite('ChatThinkingContentPart', () => {
 				}
 			}
 			await timeout(0);
-			assert.deepStrictEqual({ titles, durationRows, modelSelections }, {
-				titles: Array.from({ length: Object.values(ThinkingDisplayMode).length * 2 * 2 }, () => 'Previously generated summary - 2s'),
-				durationRows: 0,
-				modelSelections: 0,
-			});
+			assert.deepStrictEqual(
+				{ titles, durationRows, modelSelections },
+				{
+					titles: Array.from({ length: Object.values(ThinkingDisplayMode).length * 2 * 2 }, () => 'Previously generated summary - 2s'),
+					durationRows: 0,
+					modelSelections: 0
+				}
+			);
 		});
 
 		test('generated and saved titles drop their closing period', () => {
 			let acceptTitle: ((title: string) => void) | undefined;
 			const createTimedPart = (generatedTitle?: string): IChatThinkingPart => ({
-				...createThinkingPart('Compare both approaches'), generatedTitle, reasoningTimingSource: 'provider', reasoningDurationMs: 2000,
+				...createThinkingPart('Compare both approaches'),
+				generatedTitle,
+				reasoningTimingSource: 'provider',
+				reasoningDurationMs: 2000
 			});
 			const context = { suppressProgressShimmer: true };
 			const generated = createTimedPart();
-			const generatedPart = createThinkingContentPart(generated, {
-				...createMockRenderContext(false), ...context,
-				registerThinkingTitle: (_header, _getRequest, accept) => {
-					acceptTitle = accept;
-					return toDisposable(() => { });
+			const generatedPart = createThinkingContentPart(
+				generated,
+				{
+					...createMockRenderContext(false),
+					...context,
+					registerThinkingTitle: (_header, _getRequest, accept) => {
+						acceptTitle = accept;
+						return toDisposable(() => {});
+					}
 				},
-			}, mockMarkdownRenderer, false);
+				mockMarkdownRenderer,
+				false
+			);
 			generatedPart.finalizeTitleIfDefault();
 			assert.ok(acceptTitle);
 			acceptTitle('Reviewed plan for removing old chat settings and renaming.');
@@ -2735,13 +3316,19 @@ suite('ChatThinkingContentPart', () => {
 			const savedPart = createThinkingContentPart(saved, { ...createMockRenderContext(true), ...context }, mockMarkdownRenderer, true);
 			savedPart.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({
-				generated: { header: generatedPart.domNode.querySelector('.monaco-button')?.textContent, title: generated.generatedTitle },
-				saved: { header: savedPart.domNode.querySelector('.monaco-button')?.textContent, title: saved.generatedTitle },
-			}, {
-				generated: { header: 'Reviewed plan for removing old chat settings and renaming - 2s', title: 'Reviewed plan for removing old chat settings and renaming' },
-				saved: { header: 'Reviewed both approaches - 2s', title: 'Reviewed both approaches' },
-			});
+			assert.deepStrictEqual(
+				{
+					generated: { header: generatedPart.domNode.querySelector('.monaco-button')?.textContent, title: generated.generatedTitle },
+					saved: { header: savedPart.domNode.querySelector('.monaco-button')?.textContent, title: saved.generatedTitle }
+				},
+				{
+					generated: {
+						header: 'Reviewed plan for removing old chat settings and renaming - 2s',
+						title: 'Reviewed plan for removing old chat settings and renaming'
+					},
+					saved: { header: 'Reviewed both approaches - 2s', title: 'Reviewed both approaches' }
+				}
+			);
 		});
 
 		test('generated titles use only complete provider-recorded reasoning durations', () => {
@@ -2750,19 +3337,24 @@ suite('ChatThinkingContentPart', () => {
 				{ name: 'partially recorded runs', provider: true, durations: [1200, undefined], title: 'Reviewed results', labels: [] },
 				{ name: 'invalid timing', provider: true, durations: [NaN], title: 'Reviewed results', labels: [] },
 				{ name: 'untimed BYOK', provider: false, durations: [undefined], title: 'Reviewed results', labels: [] },
-				{ name: 'unattributed saved timing', provider: false, durations: [2500], title: 'Reviewed results', labels: [] },
+				{ name: 'unattributed saved timing', provider: false, durations: [2500], title: 'Reviewed results', labels: [] }
 			];
 			const actual = cases.map(({ name, provider, durations }) => {
 				const [first, ...rest] = durations.map((duration, index): IChatThinkingPart => ({
 					...createThinkingPart(`Reasoning ${index}`, `run-${index}`),
 					generatedTitle: 'Reviewed results',
 					reasoningTimingSource: provider ? 'provider' : undefined,
-					reasoningDurationMs: duration,
+					reasoningDurationMs: duration
 				}));
-				const part = createThinkingContentPart(first, {
-					...createMockRenderContext(true),
-					suppressProgressShimmer: true,
-				}, mockMarkdownRenderer, true);
+				const part = createThinkingContentPart(
+					first,
+					{
+						...createMockRenderContext(true),
+						suppressProgressShimmer: true
+					},
+					mockMarkdownRenderer,
+					true
+				);
 				for (const content of rest) {
 					part.setupThinkingContainer(content);
 				}
@@ -2773,23 +3365,34 @@ suite('ChatThinkingContentPart', () => {
 					name,
 					title: button?.textContent,
 					ariaLabel: button?.ariaLabel,
-					labels: Array.from(part.domNode.querySelectorAll('.chat-thinking-run-duration'), label => label.textContent),
+					labels: Array.from(part.domNode.querySelectorAll('.chat-thinking-run-duration'), label => label.textContent)
 				};
 			});
 
-			assert.deepStrictEqual(actual, cases.map(({ name, title, labels }) => ({ name, title, ariaLabel: title, labels })));
+			assert.deepStrictEqual(
+				actual,
+				cases.map(({ name, title, labels }) => ({ name, title, ariaLabel: title, labels }))
+			);
 		});
 
 		test('distinguishes reasoning from grouped tool content', () => {
-			const part = createThinkingContentPart(createThinkingPart('**Reviewed the implementation**'), createMockRenderContext(false), mockMarkdownRenderer, false);
+			const part = createThinkingContentPart(
+				createThinkingPart('**Reviewed the implementation**'),
+				createMockRenderContext(false),
+				mockMarkdownRenderer,
+				false
+			);
 
-			assert.deepStrictEqual({
-				hasReasoning: part.hasReasoningContent(),
-				hasGroupedItems: part.hasGroupedItems(),
-			}, {
-				hasReasoning: true,
-				hasGroupedItems: false,
-			});
+			assert.deepStrictEqual(
+				{
+					hasReasoning: part.hasReasoningContent(),
+					hasGroupedItems: part.hasGroupedItems()
+				},
+				{
+					hasReasoning: true,
+					hasGroupedItems: false
+				}
+			);
 
 			part.appendItem(() => ({ domNode: $('div.test-tool-item') }), 'test-tool');
 
@@ -2808,15 +3411,18 @@ suite('ChatThinkingContentPart', () => {
 			button?.click();
 			button?.click();
 
-			assert.deepStrictEqual({
-				generatedTitle: content.generatedTitle,
-				label: part.domNode.querySelector('.monaco-button')?.textContent,
-				ariaLabel: button?.ariaLabel,
-			}, {
-				generatedTitle: undefined,
-				label: 'Thought for 2s',
-				ariaLabel: 'Thought for 2s',
-			});
+			assert.deepStrictEqual(
+				{
+					generatedTitle: content.generatedTitle,
+					label: part.domNode.querySelector('.monaco-button')?.textContent,
+					ariaLabel: button?.ariaLabel
+				},
+				{
+					generatedTitle: undefined,
+					label: 'Thought for 2s',
+					ariaLabel: 'Thought for 2s'
+				}
+			);
 		});
 
 		test('displays Thought for 45s when reasoning content is rehydrated', () => {
@@ -2840,7 +3446,19 @@ suite('ChatThinkingContentPart', () => {
 				return part.domNode.querySelector('.monaco-button')?.textContent;
 			});
 
-			assert.deepStrictEqual(titles, ['Finished thinking', 'Thought for 1s', 'Thought for 1s', 'Thought for 1s', 'Thought for 1s', 'Thought for 2s', 'Thought for 1m 23s', 'Thought for 1m 24s', 'Finished thinking', 'Finished thinking', 'Finished thinking']);
+			assert.deepStrictEqual(titles, [
+				'Finished thinking',
+				'Thought for 1s',
+				'Thought for 1s',
+				'Thought for 1s',
+				'Thought for 1s',
+				'Thought for 2s',
+				'Thought for 1m 23s',
+				'Thought for 1m 24s',
+				'Finished thinking',
+				'Finished thinking',
+				'Finished thinking'
+			]);
 		});
 	});
 
@@ -2855,33 +3473,57 @@ suite('ChatThinkingContentPart', () => {
 			let materialized = 0;
 			for (let index = 0; index < 200; index++) {
 				const tool: IChatToolInvocationSerialized = {
-					kind: 'toolInvocationSerialized', toolId: 'read_file', toolCallId: `read-${index}`,
+					kind: 'toolInvocationSerialized',
+					toolId: 'read_file',
+					toolCallId: `read-${index}`,
 					invocationMessage: new MarkdownString(`Read \`file-${index}.ts\``),
-					source: ToolDataSource.Internal, isComplete: true, isConfirmed: { type: ToolConfirmKind.ConfirmationNotNeeded },
-					originMessage: undefined, pastTenseMessage: undefined, presentation: undefined,
+					source: ToolDataSource.Internal,
+					isComplete: true,
+					isConfirmed: { type: ToolConfirmKind.ConfirmationNotNeeded },
+					originMessage: undefined,
+					pastTenseMessage: undefined,
+					presentation: undefined
 				};
-				part.appendItem(() => {
-					materialized++;
-					return { domNode: $('div.test-tool') };
-				}, tool.toolId, tool);
+				part.appendItem(
+					() => {
+						materialized++;
+						return { domNode: $('div.test-tool') };
+					},
+					tool.toolId,
+					tool
+				);
 			}
 			part.finalizeTitleIfDefault();
-			assert.deepStrictEqual({ markdownRenders: render.callCount, materialized, title: part.domNode.querySelector('.monaco-button')?.textContent }, {
-				markdownRenders: 0, materialized: 0, title: 'Finished thinking',
-			});
+			assert.deepStrictEqual(
+				{ markdownRenders: render.callCount, materialized, title: part.domNode.querySelector('.monaco-button')?.textContent },
+				{
+					markdownRenders: 0,
+					materialized: 0,
+					title: 'Finished thinking'
+				}
+			);
 		});
 
 		for (const expanded of [false, true]) {
 			test(`transfers retained tool ownership between rebuilt groups (expanded=${expanded})`, () => {
-				const createGroup = () => disposables.add(instantiationService.createInstance(
-					ChatThinkingContentPart, createThinkingPart('**Working**'), createMockRenderContext(), mockMarkdownRenderer, false,
-				));
+				const createGroup = () =>
+					disposables.add(
+						instantiationService.createInstance(
+							ChatThinkingContentPart,
+							createThinkingPart('**Working**'),
+							createMockRenderContext(),
+							mockMarkdownRenderer,
+							false
+						)
+					);
 				const first = createGroup();
 				const second = createGroup();
 				const tool = new ChatToolInvocation(
 					{ invocationMessage: 'Checking work' },
 					{ id: 'test_tool', displayName: 'Test Tool', modelDescription: 'Test tool', source: ToolDataSource.Internal },
-					'tool-call', undefined, {},
+					'tool-call',
+					undefined,
+					{}
 				);
 				let disposeCount = 0;
 				let renderCount = 0;
@@ -2905,17 +3547,20 @@ suite('ChatThinkingContentPart', () => {
 				}
 				second.dispose();
 
-				assert.deepStrictEqual({
-					detachedOriginal: detachedPart === toolPart,
-					disposedWithFirstGroup,
-					disposedWithSecondGroup: disposeCount,
-					renderCount,
-				}, {
-					detachedOriginal: true,
-					disposedWithFirstGroup: 0,
-					disposedWithSecondGroup: 1,
-					renderCount: expanded ? 2 : 0,
-				});
+				assert.deepStrictEqual(
+					{
+						detachedOriginal: detachedPart === toolPart,
+						disposedWithFirstGroup,
+						disposedWithSecondGroup: disposeCount,
+						renderCount
+					},
+					{
+						detachedOriginal: true,
+						disposedWithFirstGroup: 0,
+						disposedWithSecondGroup: 1,
+						renderCount: expanded ? 2 : 0
+					}
+				);
 			});
 		}
 
@@ -3054,13 +3699,17 @@ suite('ChatThinkingContentPart', () => {
 				kind: 'markdownContent',
 				content: { value: 'test markdown' }
 			};
-			part.appendItem(() => {
-				appendOrder.push('markdown');
-				const div = $('div.test-item');
-				div.setAttribute('data-order', 'markdown');
-				div.textContent = 'Markdown content';
-				return { domNode: div };
-			}, undefined, markdownItem);
+			part.appendItem(
+				() => {
+					appendOrder.push('markdown');
+					const div = $('div.test-item');
+					div.setAttribute('data-order', 'markdown');
+					div.textContent = 'Markdown content';
+					return { domNode: div };
+				},
+				undefined,
+				markdownItem
+			);
 
 			// Tool 2
 			part.appendItem(() => {
@@ -3082,8 +3731,11 @@ suite('ChatThinkingContentPart', () => {
 			assert.strictEqual(appendOrder.length, 3, 'All 3 items should be rendered after expanding');
 
 			// Verify the render order matches append order
-			assert.deepStrictEqual(appendOrder, ['tool1', 'markdown', 'tool2'],
-				'Items should render in the same order they were appended (tool1, markdown, tool2)');
+			assert.deepStrictEqual(
+				appendOrder,
+				['tool1', 'markdown', 'tool2'],
+				'Items should render in the same order they were appended (tool1, markdown, tool2)'
+			);
 
 			// Also verify the DOM order
 			const wrapper = part.domNode.querySelector('.chat-used-context-list');
@@ -3096,8 +3748,7 @@ suite('ChatThinkingContentPart', () => {
 				return testItem?.getAttribute('data-order');
 			});
 
-			assert.deepStrictEqual(domOrder, ['tool1', 'markdown', 'tool2'],
-				'DOM order should match append order (tool1, markdown, tool2)');
+			assert.deepStrictEqual(domOrder, ['tool1', 'markdown', 'tool2'], 'DOM order should match append order (tool1, markdown, tool2)');
 		});
 
 		test('setupThinkingContainer should preserve order with lazy tool items', () => {
@@ -3159,14 +3810,8 @@ suite('ChatThinkingContentPart', () => {
 			const children = Array.from(wrapper!.children);
 
 			// Find indices of our items
-			const tool1Index = children.findIndex(el =>
-				el.classList.contains('chat-thinking-tool-wrapper') &&
-				el.querySelector('[data-test-id="tool1"]')
-			);
-			const tool2Index = children.findIndex(el =>
-				el.classList.contains('chat-thinking-tool-wrapper') &&
-				el.querySelector('[data-test-id="tool2"]')
-			);
+			const tool1Index = children.findIndex(el => el.classList.contains('chat-thinking-tool-wrapper') && el.querySelector('[data-test-id="tool1"]'));
+			const tool2Index = children.findIndex(el => el.classList.contains('chat-thinking-tool-wrapper') && el.querySelector('[data-test-id="tool2"]'));
 
 			// Find thinking containers (they have class chat-thinking-item)
 			const thinkingItems = children.filter(el => el.classList.contains('chat-thinking-item'));
@@ -3179,8 +3824,7 @@ suite('ChatThinkingContentPart', () => {
 
 			// The key assertion: tool1 should come before tool2 in DOM order
 			// and any thinking content between them should also be in order
-			assert.ok(tool1Index < tool2Index,
-				`Tool1 (index ${tool1Index}) should come before Tool2 (index ${tool2Index}) in DOM order`);
+			assert.ok(tool1Index < tool2Index, `Tool1 (index ${tool1Index}) should come before Tool2 (index ${tool2Index}) in DOM order`);
 		});
 
 		test('markdown via updateThinking should preserve order with lazy tool items (BUG: markdown renders before tools)', () => {
@@ -3238,15 +3882,9 @@ suite('ChatThinkingContentPart', () => {
 			const children = Array.from(wrapper!.children);
 
 			// Find indices
-			const tool1Index = children.findIndex(el =>
-				el.querySelector('[data-test-id="tool1"]')
-			);
-			const tool2Index = children.findIndex(el =>
-				el.querySelector('[data-test-id="tool2"]')
-			);
-			const markdownIndex = children.findIndex(el =>
-				el.classList.contains('chat-thinking-item') && el.classList.contains('markdown-content')
-			);
+			const tool1Index = children.findIndex(el => el.querySelector('[data-test-id="tool1"]'));
+			const tool2Index = children.findIndex(el => el.querySelector('[data-test-id="tool2"]'));
+			const markdownIndex = children.findIndex(el => el.classList.contains('chat-thinking-item') && el.classList.contains('markdown-content'));
 
 			assert.ok(tool1Index >= 0, `Should find tool1 in DOM (found at index ${tool1Index})`);
 			assert.ok(tool2Index >= 0, `Should find tool2 in DOM (found at index ${tool2Index})`);
@@ -3254,12 +3892,13 @@ suite('ChatThinkingContentPart', () => {
 
 			// The key assertion: order should match arrival order (tool1, markdown, tool2)
 			// BUG: Currently markdown is always first because it's not lazy
-			assert.ok(tool1Index < markdownIndex,
+			assert.ok(
+				tool1Index < markdownIndex,
 				`BUG: Tool1 (index ${tool1Index}) should come BEFORE markdown (index ${markdownIndex}) ` +
-				`because tool1 was appended first. Current DOM order indicates markdown is eagerly ` +
-				`placed first regardless of arrival order.`);
-			assert.ok(markdownIndex < tool2Index,
-				`Markdown (index ${markdownIndex}) should come before Tool2 (index ${tool2Index})`);
+					`because tool1 was appended first. Current DOM order indicates markdown is eagerly ` +
+					`placed first regardless of arrival order.`
+			);
+			assert.ok(markdownIndex < tool2Index, `Markdown (index ${markdownIndex}) should come before Tool2 (index ${tool2Index})`);
 		});
 
 		test('lazy thinking items should show updated content after streaming updates', () => {
@@ -3294,7 +3933,10 @@ suite('ChatThinkingContentPart', () => {
 			part.updateThinking(thinkingContent2);
 
 			// Step 3: Even more streaming content
-			const thinkingContent3 = createThinkingPart('**Starting analysis** Looking at the code structure... Found the issue in the parser module.', 'thinking-2');
+			const thinkingContent3 = createThinkingPart(
+				'**Starting analysis** Looking at the code structure... Found the issue in the parser module.',
+				'thinking-2'
+			);
 			part.updateThinking(thinkingContent3);
 
 			// Now expand to trigger lazy rendering
@@ -3311,18 +3953,20 @@ suite('ChatThinkingContentPart', () => {
 			// BUG: There should only be ONE thinking item, but the bug causes TWO:
 			// 1. One from initContent with correct current content
 			// 2. One from materializeLazyItem with stale content
-			assert.strictEqual(thinkingItems.length, 1,
+			assert.strictEqual(
+				thinkingItems.length,
+				1,
 				`BUG: Should have exactly 1 thinking item, but got ${thinkingItems.length}. ` +
-				`materializeLazyItem creates a duplicate container from the lazy item. ` +
-				`Items: ${Array.from(thinkingItems).map(i => `"${i.textContent}"`).join(', ')}`);
+					`materializeLazyItem creates a duplicate container from the lazy item. ` +
+					`Items: ${Array.from(thinkingItems)
+						.map(i => `"${i.textContent}"`)
+						.join(', ')}`
+			);
 
 			// Also verify the single item has the latest content
 			if (thinkingItems.length === 1) {
 				const renderedText = thinkingItems[0].textContent || '';
-				assert.ok(
-					renderedText.includes('Found the issue in the parser module'),
-					`Content should show latest streaming update. Got: "${renderedText}"`
-				);
+				assert.ok(renderedText.includes('Found the issue in the parser module'), `Content should show latest streaming update. Got: "${renderedText}"`);
 			}
 		});
 
@@ -3354,10 +3998,7 @@ suite('ChatThinkingContentPart', () => {
 
 			// The content should be the one from setupThinkingContainer
 			const renderedText = thinkingItems[0].textContent || '';
-			assert.ok(
-				renderedText.includes('Analyzing files'),
-				`Content should show setupThinkingContainer content. Got: "${renderedText}"`
-			);
+			assert.ok(renderedText.includes('Analyzing files'), `Content should show setupThinkingContainer content. Got: "${renderedText}"`);
 		});
 	});
 
@@ -3383,13 +4024,7 @@ suite('ChatThinkingContentPart', () => {
 			const content = createThinkingPart('**Active thinking**');
 			const context = createMockRenderContext(false);
 
-			const part = instantiationService.createInstance(
-				ChatThinkingContentPart,
-				content,
-				context,
-				mockMarkdownRenderer,
-				false
-			);
+			const part = instantiationService.createInstance(ChatThinkingContentPart, content, context, mockMarkdownRenderer, false);
 
 			assert.strictEqual(part.getIsActive(), true, 'Should start as active');
 
@@ -3415,8 +4050,7 @@ suite('ChatThinkingContentPart', () => {
 
 			part.collapseContent();
 
-			assert.strictEqual(part.domNode.classList.contains('chat-used-context-collapsed'), true,
-				'Should be collapsed after collapseContent');
+			assert.strictEqual(part.domNode.classList.contains('chat-used-context-collapsed'), true, 'Should be collapsed after collapseContent');
 		});
 
 		test('finalizeTitleIfDefault should update button icon to check', () => {
@@ -3448,15 +4082,18 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 
 			const button = part.domNode.querySelector('.monaco-button') as HTMLElement;
-			assert.deepStrictEqual({
-				generatedTitle: content.generatedTitle,
-				label: button.textContent,
-				ariaLabel: button.ariaLabel,
-			}, {
-				generatedTitle: 'Reviewed renderer state',
-				label: 'Reviewed renderer state',
-				ariaLabel: 'Reviewed renderer state',
-			});
+			assert.deepStrictEqual(
+				{
+					generatedTitle: content.generatedTitle,
+					label: button.textContent,
+					ariaLabel: button.ariaLabel
+				},
+				{
+					generatedTitle: 'Reviewed renderer state',
+					label: 'Reviewed renderer state',
+					ariaLabel: 'Reviewed renderer state'
+				}
+			);
 		});
 
 		test('finalizeTitleIfDefault reuses restored terminal summaries without a request', () => {
@@ -3484,7 +4121,7 @@ suite('ChatThinkingContentPart', () => {
 				toolSpecificData: {
 					kind: 'terminal',
 					commandLine: { original: 'npm test' },
-					language: 'shellscript',
+					language: 'shellscript'
 				}
 			};
 
@@ -3492,17 +4129,20 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 
 			const button = part.domNode.querySelector('.monaco-button') as HTMLElement;
-			assert.deepStrictEqual({
-				contentGeneratedTitle: content.generatedTitle,
-				toolGeneratedTitle: terminalTool.generatedTitle,
-				label: button.textContent,
-				ariaLabel: button.ariaLabel,
-			}, {
-				contentGeneratedTitle: 'Ran npm test',
-				toolGeneratedTitle: 'Ran npm test',
-				label: 'Ran npm test',
-				ariaLabel: 'Ran npm test',
-			});
+			assert.deepStrictEqual(
+				{
+					contentGeneratedTitle: content.generatedTitle,
+					toolGeneratedTitle: terminalTool.generatedTitle,
+					label: button.textContent,
+					ariaLabel: button.ariaLabel
+				},
+				{
+					contentGeneratedTitle: 'Ran npm test',
+					toolGeneratedTitle: 'Ran npm test',
+					label: 'Ran npm test',
+					ariaLabel: 'Ran npm test'
+				}
+			);
 		});
 
 		test('finalizeTitleIfDefault defers cached reasoning titles without viewport registration', () => {
@@ -3529,15 +4169,18 @@ suite('ChatThinkingContentPart', () => {
 			part.finalizeTitleIfDefault();
 
 			const button = part.domNode.querySelector('.monaco-button') as HTMLElement;
-			assert.deepStrictEqual({
-				generatedTitle: content.generatedTitle,
-				label: button.textContent,
-				ariaLabel: button.ariaLabel,
-			}, {
-				generatedTitle: undefined,
-				label: 'Finished thinking',
-				ariaLabel: 'Finished thinking',
-			});
+			assert.deepStrictEqual(
+				{
+					generatedTitle: content.generatedTitle,
+					label: button.textContent,
+					ariaLabel: button.ariaLabel
+				},
+				{
+					generatedTitle: undefined,
+					label: 'Finished thinking',
+					ariaLabel: 'Finished thinking'
+				}
+			);
 		});
 	});
 
@@ -3576,7 +4219,9 @@ suite('ChatThinkingContentPart', () => {
 					const invocation = new ChatToolInvocation(
 						{ toolSpecificData: { kind: 'subagent' } },
 						{ id: 'task', displayName: 'Task', modelDescription: 'Delegate work', source: ToolDataSource.Internal },
-						'launch', undefined, { mode: 'background' },
+						'launch',
+						undefined,
+						{ mode: 'background' }
 					);
 
 					assert.strictEqual(part.hasSameContent(serialized ? invocation.toJSON() : invocation, [], context.element), false);
@@ -3592,7 +4237,7 @@ suite('ChatThinkingContentPart', () => {
 
 				assert.deepStrictEqual(
 					[ordinary, ordinary.toJSON(), nested, nested.toJSON()].map(invocation => part.hasSameContent(invocation, [], context.element)),
-					[true, true, true, true],
+					[true, true, true, true]
 				);
 			});
 		}
@@ -3691,10 +4336,10 @@ suite('ChatThinkingContentPart', () => {
 				state: observableValue('state', {
 					type: IChatToolInvocation.StateKind.Streaming,
 					partialInput: observableValue('partialInput', undefined),
-					streamingMessage: observableValue('streamingMessage', undefined),
+					streamingMessage: observableValue('streamingMessage', undefined)
 				}),
 				toolSpecificDataKind: observableValue('test', undefined),
-				toJSON: () => ({} as IChatToolInvocationSerialized),
+				toJSON: () => ({}) as IChatToolInvocationSerialized
 			} as IChatToolInvocation;
 		}
 
@@ -3702,7 +4347,7 @@ suite('ChatThinkingContentPart', () => {
 			toolId: string,
 			invocationMessage: string | IMarkdownString,
 			toolCallId: string,
-			progress = observableValue<{ message?: string | IMarkdownString; progress: number | undefined }>('progress', { progress: 0 }),
+			progress = observableValue<{ message?: string | IMarkdownString; progress: number | undefined }>('progress', { progress: 0 })
 		): IChatToolInvocation {
 			return {
 				kind: 'toolInvocation',
@@ -3720,10 +4365,10 @@ suite('ChatThinkingContentPart', () => {
 					confirmed: { type: 0 },
 					progress,
 					parameters: {},
-					confirmationMessages: undefined,
+					confirmationMessages: undefined
 				}),
 				toolSpecificDataKind: observableValue('test', undefined),
-				toJSON: () => ({} as IChatToolInvocationSerialized),
+				toJSON: () => ({}) as IChatToolInvocationSerialized
 			} as IChatToolInvocation;
 		}
 
@@ -3747,7 +4392,7 @@ suite('ChatThinkingContentPart', () => {
 				isComplete: true,
 				source: ToolDataSource.Internal,
 				generatedTitle: undefined,
-				isAttachedToThinking: false,
+				isAttachedToThinking: false
 			};
 		}
 
@@ -3768,24 +4413,28 @@ suite('ChatThinkingContentPart', () => {
 			}
 			const repeated = {
 				renderCalls: renderer.callCount,
-				sameDetail: part.domNode.querySelector('.chat-thinking-title-detail') === detail,
+				sameDetail: part.domNode.querySelector('.chat-thinking-title-detail') === detail
 			};
 			const button = part.domNode.querySelector<HTMLElement>('.monaco-button')!;
 			button.click();
 			const detailRemoved = !part.domNode.querySelector('.chat-thinking-title-detail');
 			button.click();
-			assert.deepStrictEqual({
-				repeated, detailRemoved,
-				restoredTitle: part.domNode.querySelector('.chat-thinking-title-detail')?.textContent,
-				renderCalls: renderer.callCount,
-				ariaExpanded: button.ariaExpanded,
-			}, {
-				repeated: { renderCalls: 1, sameDetail: true },
-				detailRemoved: true,
-				restoredTitle: 'Reading **file**',
-				renderCalls: 2,
-				ariaExpanded: 'false',
-			});
+			assert.deepStrictEqual(
+				{
+					repeated,
+					detailRemoved,
+					restoredTitle: part.domNode.querySelector('.chat-thinking-title-detail')?.textContent,
+					renderCalls: renderer.callCount,
+					ariaExpanded: button.ariaExpanded
+				},
+				{
+					repeated: { renderCalls: 1, sameDetail: true },
+					detailRemoved: true,
+					restoredTitle: 'Reading **file**',
+					renderCalls: 2,
+					ariaExpanded: 'false'
+				}
+			);
 		});
 
 		test('invalidates reused titles when markdown rendering metadata or mutable input changes', () => {
@@ -3856,21 +4505,24 @@ suite('ChatThinkingContentPart', () => {
 			const thinkingItemCountBeforeFinalize = usedContextList?.childElementCount;
 			part.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({
-				thinkingItemCountBeforeFinalize,
-				thinkingItemCountAfterFinalize: usedContextList?.childElementCount,
-				toolChildCount: toolDom.childElementCount,
-				toolParent: toolDom.parentElement === originalParent,
-				thinkingWrapperRemoved: !thinkingWrapper?.parentElement,
-				isAttachedToThinking: executingTool.isAttachedToThinking,
-			}, {
-				thinkingItemCountBeforeFinalize: 2,
-				thinkingItemCountAfterFinalize: 0,
-				toolChildCount: 2,
-				toolParent: true,
-				thinkingWrapperRemoved: true,
-				isAttachedToThinking: false,
-			});
+			assert.deepStrictEqual(
+				{
+					thinkingItemCountBeforeFinalize,
+					thinkingItemCountAfterFinalize: usedContextList?.childElementCount,
+					toolChildCount: toolDom.childElementCount,
+					toolParent: toolDom.parentElement === originalParent,
+					thinkingWrapperRemoved: !thinkingWrapper?.parentElement,
+					isAttachedToThinking: executingTool.isAttachedToThinking
+				},
+				{
+					thinkingItemCountBeforeFinalize: 2,
+					thinkingItemCountAfterFinalize: 0,
+					toolChildCount: 2,
+					toolParent: true,
+					thinkingWrapperRemoved: true,
+					isAttachedToThinking: false
+				}
+			);
 		});
 
 		test('finalizeTitleIfDefault should promote a lazy single tool without its thinking icon', () => {
@@ -3893,17 +4545,20 @@ suite('ChatThinkingContentPart', () => {
 
 			part.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({
-				toolParent: toolDom.parentElement === originalParent,
-				topLevelChildCount: originalParent.childElementCount,
-				topLevelChild: originalParent.firstElementChild === toolDom,
-				isAttachedToThinking: executingTool.isAttachedToThinking,
-			}, {
-				toolParent: true,
-				topLevelChildCount: 1,
-				topLevelChild: true,
-				isAttachedToThinking: false,
-			});
+			assert.deepStrictEqual(
+				{
+					toolParent: toolDom.parentElement === originalParent,
+					topLevelChildCount: originalParent.childElementCount,
+					topLevelChild: originalParent.firstElementChild === toolDom,
+					isAttachedToThinking: executingTool.isAttachedToThinking
+				},
+				{
+					toolParent: true,
+					topLevelChildCount: 1,
+					topLevelChild: true,
+					isAttachedToThinking: false
+				}
+			);
 		});
 
 		test('finalizeTitleIfDefault should keep a related item inside the preceding tool invocation part', () => {
@@ -3928,13 +4583,16 @@ suite('ChatThinkingContentPart', () => {
 			const thinkingWrapper = editPill.parentElement;
 			part.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({
-				editPillParent: editPill.parentElement === toolInvocationPart,
-				thinkingWrapperRemoved: !thinkingWrapper?.parentElement,
-			}, {
-				editPillParent: true,
-				thinkingWrapperRemoved: true,
-			});
+			assert.deepStrictEqual(
+				{
+					editPillParent: editPill.parentElement === toolInvocationPart,
+					thinkingWrapperRemoved: !thinkingWrapper?.parentElement
+				},
+				{
+					editPillParent: true,
+					thinkingWrapperRemoved: true
+				}
+			);
 		});
 
 		test('finalizeTitleIfDefault should promote an external edit beside a hidden tool invocation', () => {
@@ -3957,22 +4615,25 @@ suite('ChatThinkingContentPart', () => {
 			const externalEdit: IChatExternalEdit = {
 				kind: 'externalEdit',
 				uri: URI.file('/workspace/package.json'),
-				editKind: 'edit',
+				editKind: 'edit'
 			};
 			part.appendItem(() => ({ domNode: editPill }), 'external-edit', externalEdit, originalParent);
 
 			const thinkingWrapper = editPill.parentElement;
 			part.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({
-				editPillParent: editPill.parentElement === originalParent,
-				hiddenToolChildCount: hiddenToolInvocationPart.childElementCount,
-				thinkingWrapperRemoved: !thinkingWrapper?.parentElement,
-			}, {
-				editPillParent: true,
-				hiddenToolChildCount: 0,
-				thinkingWrapperRemoved: true,
-			});
+			assert.deepStrictEqual(
+				{
+					editPillParent: editPill.parentElement === originalParent,
+					hiddenToolChildCount: hiddenToolInvocationPart.childElementCount,
+					thinkingWrapperRemoved: !thinkingWrapper?.parentElement
+				},
+				{
+					editPillParent: true,
+					hiddenToolChildCount: 0,
+					thinkingWrapperRemoved: true
+				}
+			);
 		});
 
 		test('finalizeTitleIfDefault should use the original parent when finding a preceding tool invocation part', () => {
@@ -4002,13 +4663,16 @@ suite('ChatThinkingContentPart', () => {
 
 			part.finalizeTitleIfDefault();
 
-			assert.deepStrictEqual({
-				editPillParentIsOriginalTool: editPill.parentElement === originalToolInvocationPart,
-				unrelatedToolChildCount: unrelatedToolInvocationPart.childElementCount,
-			}, {
-				editPillParentIsOriginalTool: true,
-				unrelatedToolChildCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					editPillParentIsOriginalTool: editPill.parentElement === originalToolInvocationPart,
+					unrelatedToolChildCount: unrelatedToolInvocationPart.childElementCount
+				},
+				{
+					editPillParentIsOriginalTool: true,
+					unrelatedToolChildCount: 0
+				}
+			);
 		});
 
 		test('should show "Editing files" for streaming edit tools instead of generic display name', () => {
@@ -4020,15 +4684,17 @@ suite('ChatThinkingContentPart', () => {
 			mainWindow.document.body.appendChild(part.domNode);
 			disposables.add(toDisposable(() => part.domNode.remove()));
 
-			const streamingReplaceTool = createMockStreamingToolInvocation(
-				'copilot_replaceString', 'Replace String in File', 'call-1'
-			);
+			const streamingReplaceTool = createMockStreamingToolInvocation('copilot_replaceString', 'Replace String in File', 'call-1');
 
-			part.appendItem(() => {
-				const div = $('div.test-item');
-				div.textContent = 'Replace tool';
-				return { domNode: div };
-			}, streamingReplaceTool.toolId, streamingReplaceTool);
+			part.appendItem(
+				() => {
+					const div = $('div.test-item');
+					div.textContent = 'Replace tool';
+					return { domNode: div };
+				},
+				streamingReplaceTool.toolId,
+				streamingReplaceTool
+			);
 
 			// The title should show "Editing files" instead of "Replace String in File"
 			const button = part.domNode.querySelector('.chat-used-context-label .monaco-button');
@@ -4046,15 +4712,17 @@ suite('ChatThinkingContentPart', () => {
 			mainWindow.document.body.appendChild(part.domNode);
 			disposables.add(toDisposable(() => part.domNode.remove()));
 
-			const streamingReadTool = createMockStreamingToolInvocation(
-				'copilot_readFile', 'Reading file.ts', 'call-2'
-			);
+			const streamingReadTool = createMockStreamingToolInvocation('copilot_readFile', 'Reading file.ts', 'call-2');
 
-			part.appendItem(() => {
-				const div = $('div.test-item');
-				div.textContent = 'Read tool';
-				return { domNode: div };
-			}, streamingReadTool.toolId, streamingReadTool);
+			part.appendItem(
+				() => {
+					const div = $('div.test-item');
+					div.textContent = 'Read tool';
+					return { domNode: div };
+				},
+				streamingReadTool.toolId,
+				streamingReadTool
+			);
 
 			const button = part.domNode.querySelector('.chat-used-context-label .monaco-button');
 			assert.ok(button, 'Should have collapse button');
@@ -4072,15 +4740,17 @@ suite('ChatThinkingContentPart', () => {
 			disposables.add(toDisposable(() => part.domNode.remove()));
 
 			// Non-streaming (executing) edit tool should show its invocation message
-			const executingReplaceTool = createMockExecutingToolInvocation(
-				'copilot_replaceString', 'Replacing 5 lines in file.ts', 'call-3'
-			);
+			const executingReplaceTool = createMockExecutingToolInvocation('copilot_replaceString', 'Replacing 5 lines in file.ts', 'call-3');
 
-			part.appendItem(() => {
-				const div = $('div.test-item');
-				div.textContent = 'Replace tool';
-				return { domNode: div };
-			}, executingReplaceTool.toolId, executingReplaceTool);
+			part.appendItem(
+				() => {
+					const div = $('div.test-item');
+					div.textContent = 'Replace tool';
+					return { domNode: div };
+				},
+				executingReplaceTool.toolId,
+				executingReplaceTool
+			);
 
 			const button = part.domNode.querySelector('.chat-used-context-label .monaco-button');
 			assert.ok(button, 'Should have collapse button');
@@ -4090,7 +4760,7 @@ suite('ChatThinkingContentPart', () => {
 
 		test('should preserve markdown file pills in the thinking header', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options) => renderMarkdown(markdown, options),
+				render: (markdown, options) => renderMarkdown(markdown, options)
 			};
 			const part = createThinkingContentPart(createThinkingPart('**Working**'), createMockRenderContext(false), markdownRenderer, false);
 
@@ -4114,19 +4784,22 @@ suite('ChatThinkingContentPart', () => {
 			button?.click();
 			const restoredPill = header?.querySelector<HTMLElement>('.chat-inline-anchor-widget .icon-label');
 
-			assert.deepStrictEqual({
-				initialPill: initialPill?.textContent,
-				updatedPill: updatedPill?.textContent,
-				pillInsideCollapseButton: !!updatedPill?.closest('.monaco-button'),
-				restoredPill: restoredPill?.textContent,
-				ariaLabel: button?.ariaLabel,
-			}, {
-				initialPill: undefined,
-				updatedPill: 'claudeAgent.ts',
-				pillInsideCollapseButton: false,
-				restoredPill: 'claudeAgent.ts',
-				ariaLabel: 'Working: Edit claudeAgent.ts',
-			});
+			assert.deepStrictEqual(
+				{
+					initialPill: initialPill?.textContent,
+					updatedPill: updatedPill?.textContent,
+					pillInsideCollapseButton: !!updatedPill?.closest('.monaco-button'),
+					restoredPill: restoredPill?.textContent,
+					ariaLabel: button?.ariaLabel
+				},
+				{
+					initialPill: undefined,
+					updatedPill: 'claudeAgent.ts',
+					pillInsideCollapseButton: false,
+					restoredPill: 'claudeAgent.ts',
+					ariaLabel: 'Working: Edit claudeAgent.ts'
+				}
+			);
 		});
 
 		test('should keep original message for create_file tool even when streaming', () => {
@@ -4138,15 +4811,17 @@ suite('ChatThinkingContentPart', () => {
 			mainWindow.document.body.appendChild(part.domNode);
 			disposables.add(toDisposable(() => part.domNode.remove()));
 
-			const streamingCreateTool = createMockStreamingToolInvocation(
-				'copilot_createFile', 'Creating newFile.ts', 'call-4'
-			);
+			const streamingCreateTool = createMockStreamingToolInvocation('copilot_createFile', 'Creating newFile.ts', 'call-4');
 
-			part.appendItem(() => {
-				const div = $('div.test-item');
-				div.textContent = 'Create tool';
-				return { domNode: div };
-			}, streamingCreateTool.toolId, streamingCreateTool);
+			part.appendItem(
+				() => {
+					const div = $('div.test-item');
+					div.textContent = 'Create tool';
+					return { domNode: div };
+				},
+				streamingCreateTool.toolId,
+				streamingCreateTool
+			);
 
 			const button = part.domNode.querySelector('.chat-used-context-label .monaco-button');
 			assert.ok(button, 'Should have collapse button');
@@ -4163,15 +4838,17 @@ suite('ChatThinkingContentPart', () => {
 			mainWindow.document.body.appendChild(part.domNode);
 			disposables.add(toDisposable(() => part.domNode.remove()));
 
-			const serializedImageTool = createMockSerializedImageToolInvocation(
-				'chat_screenshot', 'Captured screenshot', 'image-call-1'
-			);
+			const serializedImageTool = createMockSerializedImageToolInvocation('chat_screenshot', 'Captured screenshot', 'image-call-1');
 
-			part.appendItem(() => {
-				const div = $('div.test-item');
-				div.textContent = 'Image tool';
-				return { domNode: div };
-			}, serializedImageTool.toolId, serializedImageTool);
+			part.appendItem(
+				() => {
+					const div = $('div.test-item');
+					div.textContent = 'Image tool';
+					return { domNode: div };
+				},
+				serializedImageTool.toolId,
+				serializedImageTool
+			);
 
 			const externalResources = part.domNode.querySelector('.chat-thinking-external-resources') as HTMLElement;
 			assert.ok(externalResources, 'Should render external resources container');
@@ -4200,27 +4877,35 @@ suite('ChatThinkingContentPart', () => {
 				toolSpecificData: {
 					kind: 'terminal',
 					commandLine: { original: 'download image' },
-					language: 'shellscript',
-				},
+					language: 'shellscript'
+				}
 			};
 
 			part.appendItem(() => ({ domNode: $('div.test-terminal-tool') }), serializedTerminalImageTool.toolId, serializedTerminalImageTool);
 
 			const externalResources = part.domNode.querySelector('.chat-thinking-external-resources') as HTMLElement;
-			assert.deepStrictEqual({
-				display: externalResources.style.display,
-				attachmentCount: externalResources.querySelectorAll('.chat-attached-context-attachment').length,
-			}, {
-				display: 'none',
-				attachmentCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					display: externalResources.style.display,
+					attachmentCount: externalResources.querySelectorAll('.chat-attached-context-attachment').length
+				},
+				{
+					display: 'none',
+					attachmentCount: 0
+				}
+			);
 		});
 
 		test('offers only its visible reasoning text to the response selection menu', () => {
 			const markdownRenderer: IMarkdownRenderer = {
-				render: (markdown, options, target) => renderMarkdown(markdown, options, target),
+				render: (markdown, options, target) => renderMarkdown(markdown, options, target)
 			};
-			const part = createThinkingContentPart(createThinkingPart('Checking the `getCodeEditor` path'), createMockRenderContext(false), markdownRenderer, false);
+			const part = createThinkingContentPart(
+				createThinkingPart('Checking the `getCodeEditor` path'),
+				createMockRenderContext(false),
+				markdownRenderer,
+				false
+			);
 			// The response row is what makes its content selectable. Without motion, expanding shows the text at once.
 			const row = $('.interactive-item-container.monaco-reduce-motion', undefined, part.domNode);
 			mainWindow.document.body.appendChild(row);
@@ -4241,20 +4926,23 @@ suite('ChatThinkingContentPart', () => {
 			const expanded = {
 				reasoning: selectedText('.chat-thinking-item.markdown-content'),
 				tool: selectedText('.chat-thinking-tool-wrapper'),
-				title: selectedText('.chat-used-context-label'),
+				title: selectedText('.chat-used-context-label')
 			};
 			button.click();
-			assert.deepStrictEqual({
-				expanded,
-				collapsedReasoning: selectedText('.chat-thinking-item.markdown-content'),
-			}, {
-				expanded: {
-					reasoning: 'Checking the getCodeEditor path',
-					tool: undefined,
-					title: undefined,
+			assert.deepStrictEqual(
+				{
+					expanded,
+					collapsedReasoning: selectedText('.chat-thinking-item.markdown-content')
 				},
-				collapsedReasoning: undefined,
-			});
+				{
+					expanded: {
+						reasoning: 'Checking the getCodeEditor path',
+						tool: undefined,
+						title: undefined
+					},
+					collapsedReasoning: undefined
+				}
+			);
 		});
 	});
 
@@ -4274,13 +4962,10 @@ suite('ChatThinkingContentPart', () => {
 
 			const diffEmitter = store.add(new Emitter<IChatContentPartDiffData>());
 
-			part.appendItem(
-				() => ({ domNode: $('div.test-edit-pill') }),
-				'edit-part-1',
-				undefined,
-				undefined,
-				{ onDidChangeDiff: diffEmitter.event, diffData: undefined }
-			);
+			part.appendItem(() => ({ domNode: $('div.test-edit-pill') }), 'edit-part-1', undefined, undefined, {
+				onDidChangeDiff: diffEmitter.event,
+				diffData: undefined
+			});
 
 			part.finalizeTitleIfDefault();
 
@@ -4294,25 +4979,28 @@ suite('ChatThinkingContentPart', () => {
 			const chevron = label?.querySelector<HTMLElement>('.chat-collapsible-hover-chevron');
 			const initialExpanded = titleButton?.ariaExpanded;
 			chevron?.click();
-			assert.deepStrictEqual({
-				added: addedEl?.textContent,
-				removed: removedEl?.textContent,
-				headerHasDiff: label?.classList.contains('chat-thinking-title-with-diff'),
-				childClasses: [...label!.children].map(child => child.className),
-				initialExpanded,
-				expandedAfterChevronClick: titleButton?.ariaExpanded,
-			}, {
-				added: '+10',
-				removed: '-3',
-				headerHasDiff: true,
-				childClasses: [
-					'monaco-button monaco-icon-button monaco-text-button',
-					'monaco-button chat-thinking-title-diff',
-					'chat-collapsible-hover-chevron codicon codicon-chevron-right-compact expanded',
-				],
-				initialExpanded: 'false',
-				expandedAfterChevronClick: 'true',
-			});
+			assert.deepStrictEqual(
+				{
+					added: addedEl?.textContent,
+					removed: removedEl?.textContent,
+					headerHasDiff: label?.classList.contains('chat-thinking-title-with-diff'),
+					childClasses: [...label!.children].map(child => child.className),
+					initialExpanded,
+					expandedAfterChevronClick: titleButton?.ariaExpanded
+				},
+				{
+					added: '+10',
+					removed: '-3',
+					headerHasDiff: true,
+					childClasses: [
+						'monaco-button monaco-icon-button monaco-text-button',
+						'monaco-button chat-thinking-title-diff',
+						'chat-collapsible-hover-chevron codicon codicon-chevron-right-compact expanded'
+					],
+					initialExpanded: 'false',
+					expandedAfterChevronClick: 'true'
+				}
+			);
 		});
 
 		test('should aggregate diffs from multiple edit parts', () => {
@@ -4327,21 +5015,15 @@ suite('ChatThinkingContentPart', () => {
 			const diffEmitter1 = store.add(new Emitter<IChatContentPartDiffData>());
 			const diffEmitter2 = store.add(new Emitter<IChatContentPartDiffData>());
 
-			part.appendItem(
-				() => ({ domNode: $('div.test-edit-pill-1') }),
-				'edit-part-1',
-				undefined,
-				undefined,
-				{ onDidChangeDiff: diffEmitter1.event, diffData: undefined }
-			);
+			part.appendItem(() => ({ domNode: $('div.test-edit-pill-1') }), 'edit-part-1', undefined, undefined, {
+				onDidChangeDiff: diffEmitter1.event,
+				diffData: undefined
+			});
 
-			part.appendItem(
-				() => ({ domNode: $('div.test-edit-pill-2') }),
-				'edit-part-2',
-				undefined,
-				undefined,
-				{ onDidChangeDiff: diffEmitter2.event, diffData: undefined }
-			);
+			part.appendItem(() => ({ domNode: $('div.test-edit-pill-2') }), 'edit-part-2', undefined, undefined, {
+				onDidChangeDiff: diffEmitter2.event,
+				diffData: undefined
+			});
 
 			part.finalizeTitleIfDefault();
 
@@ -4365,13 +5047,10 @@ suite('ChatThinkingContentPart', () => {
 
 			const diffEmitter = store.add(new Emitter<IChatContentPartDiffData>());
 
-			part.appendItem(
-				() => ({ domNode: $('div.test-edit-pill') }),
-				'edit-part-1',
-				undefined,
-				undefined,
-				{ onDidChangeDiff: diffEmitter.event, diffData: undefined }
-			);
+			part.appendItem(() => ({ domNode: $('div.test-edit-pill') }), 'edit-part-1', undefined, undefined, {
+				onDidChangeDiff: diffEmitter.event,
+				diffData: undefined
+			});
 
 			part.finalizeTitleIfDefault();
 			diffEmitter.fire(createDiffData(0, 0));
@@ -4393,13 +5072,10 @@ suite('ChatThinkingContentPart', () => {
 
 			const diffEmitter = store.add(new Emitter<IChatContentPartDiffData>());
 
-			part.appendItem(
-				() => ({ domNode: $('div.test-edit-pill') }),
-				'edit-part-1',
-				undefined,
-				undefined,
-				{ onDidChangeDiff: diffEmitter.event, diffData: undefined }
-			);
+			part.appendItem(() => ({ domNode: $('div.test-edit-pill') }), 'edit-part-1', undefined, undefined, {
+				onDidChangeDiff: diffEmitter.event,
+				diffData: undefined
+			});
 
 			part.finalizeTitleIfDefault();
 			diffEmitter.fire(createDiffData(7, 2));
@@ -4426,12 +5102,15 @@ suite('ChatThinkingContentPart', () => {
 
 		test('opens consecutive edits of a file as one interval and unrelated edits separately', () => {
 			let opened: unknown;
-			instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-				override async openEditor(...args: unknown[]): Promise<undefined> {
-					opened = args[0];
-					return undefined;
-				}
-			}());
+			instantiationService.stub(
+				IEditorService,
+				new (class extends mock<IEditorService>() {
+					override async openEditor(...args: unknown[]): Promise<undefined> {
+						opened = args[0];
+						return undefined;
+					}
+				})()
+			);
 
 			const part = createThinkingContentPart(createThinkingPart('**Editing files**'), createMockRenderContext(true), mockMarkdownRenderer, true);
 			mainWindow.document.body.appendChild(part.domNode);
@@ -4448,7 +5127,15 @@ suite('ChatThinkingContentPart', () => {
 			// The later app.ts edit starts from the snapshot the earlier one produced, so they chain even
 			// though they arrive out of order; util.ts has a single interval.
 			const chained = (added: number, removed: number, before: string, after: string): IChatContentPartDiffData => ({
-				added, removed, resources: [{ resource: URI.file('/workspace/app.ts'), originalURI: URI.file(`/snapshots/${before}/app.ts`), modifiedURI: URI.file(`/snapshots/${after}/app.ts`) }],
+				added,
+				removed,
+				resources: [
+					{
+						resource: URI.file('/workspace/app.ts'),
+						originalURI: URI.file(`/snapshots/${before}/app.ts`),
+						modifiedURI: URI.file(`/snapshots/${after}/app.ts`)
+					}
+				]
 			});
 			lastAppEdit.fire(chained(4, 1, 'b', 'c'));
 			utilEdit.fire(createDiffData(2, 3, 'util.ts', 'only'));
@@ -4457,25 +5144,31 @@ suite('ChatThinkingContentPart', () => {
 			part.domNode.querySelector<HTMLElement>('.chat-thinking-title-diff')?.click();
 
 			assert.ok(isResourceMultiDiffEditorInput(opened));
-			assert.deepStrictEqual({
-				label: opened.label,
-				resources: opened.resources?.map(resource => ({
-					original: resource.original.resource?.toString(),
-					modified: resource.modified.resource?.toString(),
-					goToFileResource: resource.goToFileResource?.toString(),
-				})),
-			}, {
-				label: 'Section File Changes',
-				resources: [{
-					original: 'file:///snapshots/a/app.ts',
-					modified: 'file:///snapshots/c/app.ts',
-					goToFileResource: 'file:///workspace/app.ts',
-				}, {
-					original: 'file:///snapshots/only/before/util.ts',
-					modified: 'file:///snapshots/only/after/util.ts',
-					goToFileResource: 'file:///workspace/util.ts',
-				}],
-			});
+			assert.deepStrictEqual(
+				{
+					label: opened.label,
+					resources: opened.resources?.map(resource => ({
+						original: resource.original.resource?.toString(),
+						modified: resource.modified.resource?.toString(),
+						goToFileResource: resource.goToFileResource?.toString()
+					}))
+				},
+				{
+					label: 'Section File Changes',
+					resources: [
+						{
+							original: 'file:///snapshots/a/app.ts',
+							modified: 'file:///snapshots/c/app.ts',
+							goToFileResource: 'file:///workspace/app.ts'
+						},
+						{
+							original: 'file:///snapshots/only/before/util.ts',
+							modified: 'file:///snapshots/only/after/util.ts',
+							goToFileResource: 'file:///workspace/util.ts'
+						}
+					]
+				}
+			);
 		});
 
 		test('removeEditPillByPartId cleans up lazy item and diff stats', () => {
@@ -4491,20 +5184,14 @@ suite('ChatThinkingContentPart', () => {
 			const diffEmitter2 = store.add(new Emitter<IChatContentPartDiffData>());
 
 			// Append two edit pills
-			part.appendItem(
-				() => ({ domNode: $('div.test-edit-pill-1') }),
-				'edit-part-1',
-				undefined,
-				undefined,
-				{ onDidChangeDiff: diffEmitter1.event, diffData: undefined }
-			);
-			part.appendItem(
-				() => ({ domNode: $('div.test-edit-pill-2') }),
-				'edit-part-2',
-				undefined,
-				undefined,
-				{ onDidChangeDiff: diffEmitter2.event, diffData: undefined }
-			);
+			part.appendItem(() => ({ domNode: $('div.test-edit-pill-1') }), 'edit-part-1', undefined, undefined, {
+				onDidChangeDiff: diffEmitter1.event,
+				diffData: undefined
+			});
+			part.appendItem(() => ({ domNode: $('div.test-edit-pill-2') }), 'edit-part-2', undefined, undefined, {
+				onDidChangeDiff: diffEmitter2.event,
+				diffData: undefined
+			});
 
 			part.finalizeTitleIfDefault();
 
@@ -4532,21 +5219,17 @@ suite('ChatThinkingContentPart', () => {
 			const content = createThinkingPart('**Working**');
 			const context = createMockRenderContext(false);
 
-			const part = instantiationService.createInstance(
-				ChatThinkingContentPart,
-				content,
-				context,
-				mockMarkdownRenderer,
-				false
-			);
+			const part = instantiationService.createInstance(ChatThinkingContentPart, content, context, mockMarkdownRenderer, false);
 
 			mainWindow.document.body.appendChild(part.domNode);
 
 			let disposed = false;
-			const eagerDisposable = toDisposable(() => { disposed = true; });
+			const eagerDisposable = toDisposable(() => {
+				disposed = true;
+			});
 			const factory = () => ({
 				domNode: $('div.test-item'),
-				disposable: eagerDisposable,
+				disposable: eagerDisposable
 			});
 
 			// Append while collapsed — factory is NOT called
@@ -4565,21 +5248,17 @@ suite('ChatThinkingContentPart', () => {
 			const content = createThinkingPart('**Working**\nSome detailed analysis');
 			const context = createMockRenderContext(false);
 
-			const part = instantiationService.createInstance(
-				ChatThinkingContentPart,
-				content,
-				context,
-				mockMarkdownRenderer,
-				false
-			);
+			const part = instantiationService.createInstance(ChatThinkingContentPart, content, context, mockMarkdownRenderer, false);
 
 			mainWindow.document.body.appendChild(part.domNode);
 
 			let disposed = false;
-			const eagerDisposable = toDisposable(() => { disposed = true; });
+			const eagerDisposable = toDisposable(() => {
+				disposed = true;
+			});
 			const factory = () => ({
 				domNode: $('div.test-item'),
-				disposable: eagerDisposable,
+				disposable: eagerDisposable
 			});
 
 			// Append while collapsed
@@ -4602,13 +5281,7 @@ suite('ChatThinkingContentPart', () => {
 			const content = createThinkingPart('**Working**\nSome detailed analysis');
 			const context = createMockRenderContext(false);
 
-			const part = instantiationService.createInstance(
-				ChatThinkingContentPart,
-				content,
-				context,
-				mockMarkdownRenderer,
-				false
-			);
+			const part = instantiationService.createInstance(ChatThinkingContentPart, content, context, mockMarkdownRenderer, false);
 
 			mainWindow.document.body.appendChild(part.domNode);
 
@@ -4619,7 +5292,9 @@ suite('ChatThinkingContentPart', () => {
 			let disposed = false;
 			const factory = () => ({
 				domNode: $('div.test-item'),
-				disposable: toDisposable(() => { disposed = true; }),
+				disposable: toDisposable(() => {
+					disposed = true;
+				})
 			});
 
 			part.appendItem(factory, 'test-tool');

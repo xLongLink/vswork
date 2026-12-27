@@ -29,12 +29,24 @@ import { MultiDiffEditorWithFileListWidget } from '../../../../../workbench/cont
 import { MultiDiffEditorFileList } from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffEditorFileList.js';
 import { FocusFileListAction } from '../../../../../workbench/contrib/multiDiffEditor/browser/actions.js';
 import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
-import { ChangesViewMode, SessionChangesEditorFileListContext, toggleSessionChangesTestFilesSeparated } from '../../../../../workbench/contrib/sessions/common/changes.js';
+import {
+	ChangesViewMode,
+	SessionChangesEditorFileListContext,
+	toggleSessionChangesTestFilesSeparated
+} from '../../../../../workbench/contrib/sessions/common/changes.js';
 import { ChangesMultiDiffSourceResolver } from '../../../../../workbench/contrib/sessionChanges/browser/changesMultiDiffSourceResolver.js';
-import { IMultiDiffSourceResolver, IMultiDiffSourceResolverService } from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
+import {
+	IMultiDiffSourceResolver,
+	IMultiDiffSourceResolverService
+} from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
 import { IModelService } from '../../../../../editor/common/services/model.js';
 import { TextFileOperationError, TextFileOperationResult } from '../../../../../workbench/services/textfile/common/textfiles.js';
-import { isMultiDiffEditorFileListHost, MultiDiffEditorFileListAvailableContext, MultiDiffEditorFileListEnabledContext, toggleMultiDiffEditorFileList } from '../../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
+import {
+	isMultiDiffEditorFileListHost,
+	MultiDiffEditorFileListAvailableContext,
+	MultiDiffEditorFileListEnabledContext,
+	toggleMultiDiffEditorFileList
+} from '../../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
 import { IStorageService } from '../../../../../platform/storage/common/storage.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ISessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
@@ -85,52 +97,68 @@ suite('SessionChangesEditor empty state layout', () => {
 
 	test('centers before resize observers run after initial layout, resizing, and restoring empty content', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IContextKeyService, new class extends MockContextKeyService {
-			override contextMatchesRules(): boolean { return true; }
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override contextMatchesRules(): boolean {
+					return true;
+				}
+			})()
+		);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-		}());
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+			})()
+		);
 		const agentLayoutService = {
-			agentWorkbenchLayout: AgentWorkbenchLayout.Desktop,
+			agentWorkbenchLayout: AgentWorkbenchLayout.Desktop
 		};
 		instantiationService.stub(IAgentWorkbenchLayoutService, agentLayoutService);
 		instantiationService.stub(ISessionsHostLayoutService, agentLayoutService);
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() { }());
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
+		instantiationService.stub(ISessionChangesService, new (class extends mock<ISessionChangesService>() {})());
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
 		const loading = observableValue('loading', false);
-		const model = new class extends mock<MultiDiffEditorViewModel>() {
+		const model = new (class extends mock<MultiDiffEditorViewModel>() {
 			override readonly isLoading = loading;
 			override readonly items = constObservable([]);
-		}();
+		})();
 		const viewModel = observableValue<MultiDiffEditorViewModel | undefined>('viewModel', model);
 		const diffWidget = {
 			viewModel,
 			onDidChangeActiveControl: Event.None,
-			setPaddingBottom() { },
-			setVariant() { },
-			setDiffLayoutOptions() { },
-			layout() { },
-			dispose() { },
+			setPaddingBottom() {},
+			setVariant() {},
+			setDiffLayoutOptions() {},
+			layout() {},
+			dispose() {}
 		};
 		instantiationService.stubInstance(MultiDiffEditorWidget, diffWidget);
 		instantiationService.stubInstance(MultiDiffEditorWithFileListWidget, {
 			multiDiffEditorWidget: diffWidget as unknown as MultiDiffEditorWidget,
 			isFileListVisible: observableValue('fileListVisible', false),
-			hasFileListFocus() { return false; },
-			layout() { },
-			dispose() { },
+			hasFileListFocus() {
+				return false;
+			},
+			layout() {},
+			dispose() {}
 		});
 		const group = append(mainWindow.document.body, $('.editor-group-container'));
 		group.style.cssText = 'height: 0; width: 400px; --vscode-spacing-size160: 16px; --vscode-spacing-size240: 24px; --vscode-spacing-size280: 28px;';
@@ -162,22 +190,32 @@ suite('SessionChangesEditor empty state layout', () => {
 					}
 					const bounds = group.getBoundingClientRect();
 					results.push({
-						height, headerHeight, restored,
+						height,
+						headerHeight,
+						restored,
 						visible: !container.hidden,
 						aligned: Math.abs(actions.getBoundingClientRect().top - (bounds.top + bounds.bottom) / 2 + 42) < 1,
 						statusAboveActions: status.getBoundingClientRect().bottom < actions.getBoundingClientRect().top,
-						insideEditor: content.getBoundingClientRect().top >= container.getBoundingClientRect().top
-							&& content.getBoundingClientRect().bottom <= container.getBoundingClientRect().bottom,
+						insideEditor:
+							content.getBoundingClientRect().top >= container.getBoundingClientRect().top &&
+							content.getBoundingClientRect().bottom <= container.getBoundingClientRect().bottom
 					});
 				}
 			}
 		}
-		assert.deepStrictEqual({ initialTranslate, results }, {
-			initialTranslate: '',
-			results: results.map(result => ({
-				...result, visible: true, aligned: true, statusAboveActions: true, insideEditor: true,
-			})),
-		});
+		assert.deepStrictEqual(
+			{ initialTranslate, results },
+			{
+				initialTranslate: '',
+				results: results.map(result => ({
+					...result,
+					visible: true,
+					aligned: true,
+					statusAboveActions: true,
+					insideEditor: true
+				}))
+			}
+		);
 	});
 });
 
@@ -205,8 +243,12 @@ suite('SessionChangesEditor spacing', () => {
 						for (const sticky of [false, true]) {
 							header.classList.toggle('shadow', sticky);
 							results.push({
-								theme, changesEditor, cards, first, sticky,
-								topMargin: mainWindow.getComputedStyle(content).marginTop,
+								theme,
+								changesEditor,
+								cards,
+								first,
+								sticky,
+								topMargin: mainWindow.getComputedStyle(content).marginTop
 							});
 						}
 					}
@@ -215,10 +257,13 @@ suite('SessionChangesEditor spacing', () => {
 			}
 			root.classList.remove(theme);
 		}
-		assert.deepStrictEqual(results, results.map(result => ({
-			...result,
-			topMargin: result.cards && !result.sticky ? '4px' : '0px',
-		})));
+		assert.deepStrictEqual(
+			results,
+			results.map(result => ({
+				...result,
+				topMargin: result.cards && !result.sticky ? '4px' : '0px'
+			}))
+		);
 	});
 
 	test('the leading card keeps the diff body at the same offset when its header becomes sticky', () => {
@@ -241,16 +286,21 @@ suite('SessionChangesEditor spacing', () => {
 				header.style.transform = `translateY(${top}px)`;
 				header.classList.toggle('shadow', top > 0);
 				results.push({
-					theme, top,
+					theme,
+					top,
 					sticky: header.classList.contains('shadow'),
 					headerFlowHeight: headerContent.offsetHeight + Number.parseFloat(mainWindow.getComputedStyle(headerContent).marginTop),
-					bodyOffset: body.getBoundingClientRect().top - entry.getBoundingClientRect().top,
+					bodyOffset: body.getBoundingClientRect().top - entry.getBoundingClientRect().top
 				});
 			}
 			container.classList.remove(theme);
 		}
-		assert.deepStrictEqual(results, ['vs', 'vs-dark', 'hc-black', 'hc-light'].flatMap(theme =>
-			[0, 10, 0].map(top => ({ theme, top, sticky: top > 0, headerFlowHeight: 36, bodyOffset: 36 }))));
+		assert.deepStrictEqual(
+			results,
+			['vs', 'vs-dark', 'hc-black', 'hc-light'].flatMap(theme =>
+				[0, 10, 0].map(top => ({ theme, top, sticky: top > 0, headerFlowHeight: 36, bodyOffset: 36 }))
+			)
+		);
 	});
 });
 
@@ -267,37 +317,48 @@ suite('SessionChangesEditor changed files list', () => {
 		instantiationService.stub(IContextKeyService, hostContextKeyService);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-		}());
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+			})()
+		);
 		instantiationService.stub(IAgentWorkbenchLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() { }());
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
+		instantiationService.stub(ISessionChangesService, new (class extends mock<ISessionChangesService>() {})());
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
 		instantiationService.stubInstance(MultiDiffEditorWidget, {
 			viewModel: observableValue<MultiDiffEditorViewModel | undefined>('viewModel', undefined),
 			onDidChangeActiveControl: Event.None,
-			setPaddingBottom() { },
-			setVariant() { },
-			setDiffLayoutOptions() { },
-			layout() { },
-			dispose() { },
+			setPaddingBottom() {},
+			setVariant() {},
+			setDiffLayoutOptions() {},
+			layout() {},
+			dispose() {}
 		});
 		const calls: string[] = [];
 		instantiationService.stubInstance(MultiDiffEditorFileList, {
-			layout() { },
-			focus() { calls.push('focus'); },
-			setVisible() { },
-			dispose() { },
+			layout() {},
+			focus() {
+				calls.push('focus');
+			},
+			setVisible() {},
+			dispose() {}
 		});
 		const editor = store.add(instantiationService.createInstance(SessionChangesEditor, new TestEditorGroupView(1)));
 		editor.create(parent);
@@ -310,7 +371,9 @@ suite('SessionChangesEditor changed files list', () => {
 				available: hostContextKeyService.getContextKeyValue(MultiDiffEditorFileListAvailableContext.key),
 				shown: hostContextKeyService.getContextKeyValue(MultiDiffEditorFileListEnabledContext.key),
 				focusFileListInCommandPalette: hostContextKeyService.contextMatchesRules(new FocusFileListAction().desc.precondition),
-				headerBorder: body.classList.contains('file-list-visible') ? `${headerBorder.top} ${headerBorder.height} ${headerBorder.backgroundColor}` : 'none',
+				headerBorder: body.classList.contains('file-list-visible')
+					? `${headerBorder.top} ${headerBorder.height} ${headerBorder.backgroundColor}`
+					: 'none'
 			};
 		};
 
@@ -336,17 +399,20 @@ suite('SessionChangesEditor changed files list', () => {
 		const hiddenList = { available: true, shown: false, focusFileListInCommandPalette: true, headerBorder: 'none' };
 		const noList = { available: false, shown: false, focusFileListInCommandPalette: false, headerBorder: 'none' };
 		const list = { available: true, shown: true, focusFileListInCommandPalette: true, headerBorder: '-1px 1px rgb(1, 2, 3)' };
-		assert.deepStrictEqual({ off, focusedWhileOff, on, hidden, focused, offAgain, hiddenPane: hiddenPane.available, shownPane, host: isMultiDiffEditorFileListHost(editor) }, {
-			off: noList,
-			focusedWhileOff: { ...noList, calls: [] },
-			on: list,
-			hidden: hiddenList,
-			focused: { ...list, calls: ['focus'] },
-			offAgain: noList,
-			hiddenPane: false,
-			shownPane: list,
-			host: true,
-		});
+		assert.deepStrictEqual(
+			{ off, focusedWhileOff, on, hidden, focused, offAgain, hiddenPane: hiddenPane.available, shownPane, host: isMultiDiffEditorFileListHost(editor) },
+			{
+				off: noList,
+				focusedWhileOff: { ...noList, calls: [] },
+				on: list,
+				hidden: hiddenList,
+				focused: { ...list, calls: ['focus'] },
+				offAgain: noList,
+				hiddenPane: false,
+				shownPane: list,
+				host: true
+			}
+		);
 	});
 
 	test('hides the changed files list while it shows its empty state, as Toggle Details keeps the choice of the user', () => {
@@ -357,40 +423,52 @@ suite('SessionChangesEditor changed files list', () => {
 		instantiationService.stub(IContextKeyService, hostContextKeyService);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-		}());
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+			})()
+		);
 		instantiationService.stub(IAgentWorkbenchLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() { }());
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
-		instantiationService.stub(ISCMViewService, new class extends mock<ISCMViewService>() {
-			override readonly showStructuralDiff = constObservable(false);
-		}());
+		instantiationService.stub(ISessionChangesService, new (class extends mock<ISessionChangesService>() {})());
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
+		instantiationService.stub(
+			ISCMViewService,
+			new (class extends mock<ISCMViewService>() {
+				override readonly showStructuralDiff = constObservable(false);
+			})()
+		);
 		const items = observableValue<readonly DocumentDiffItemViewModel[]>('items', []);
-		const model = new class extends mock<MultiDiffEditorViewModel>() {
+		const model = new (class extends mock<MultiDiffEditorViewModel>() {
 			override readonly isLoading = observableValue('loading', false);
 			override readonly items = items;
 			override readonly activeDiffItem = derivedObservableWithWritableCache<DocumentDiffItemViewModel | undefined>(this, () => undefined);
-		}();
+		})();
 		instantiationService.stubInstance(MultiDiffEditorWidget, {
 			viewModel: observableValue<MultiDiffEditorViewModel | undefined>('viewModel', model),
 			visibleDiffItems: constObservable<readonly DocumentDiffItemViewModel[]>([]),
 			onDidChangeActiveControl: Event.None,
-			setPaddingBottom() { },
-			setVariant() { },
-			setDiffLayoutOptions() { },
-			layout() { },
-			dispose() { },
+			setPaddingBottom() {},
+			setVariant() {},
+			setDiffLayoutOptions() {},
+			layout() {},
+			dispose() {}
 		});
 		SessionChangesEditorFileListContext.bindTo(hostContextKeyService).set(true);
 		const editor = store.add(instantiationService.createInstance(SessionChangesEditor, new TestEditorGroupView(1)));
@@ -401,7 +479,7 @@ suite('SessionChangesEditor changed files list', () => {
 		const read = () => ({
 			emptyState: body.classList.contains('has-empty-state'),
 			fileList: body.classList.contains('file-list-visible'),
-			toggleDetailsChecked: hostContextKeyService.getContextKeyValue(MultiDiffEditorFileListEnabledContext.key),
+			toggleDetailsChecked: hostContextKeyService.getContextKeyValue(MultiDiffEditorFileListEnabledContext.key)
 		});
 
 		const item = upcastPartial<DocumentDiffItemViewModel>({ modifiedUri: URI.file('/test.txt'), getKey: () => 'test' });
@@ -422,13 +500,16 @@ suite('SessionChangesEditor changed files list', () => {
 		items.set([], undefined);
 		const outsideFocusPreserved = mainWindow.document.activeElement === outsideFocus;
 
-		assert.deepStrictEqual({ empty, withChanges, emptyAgain, focusedAction, outsideFocusPreserved }, {
-			empty: { emptyState: true, fileList: false, toggleDetailsChecked: true },
-			withChanges: { emptyState: false, fileList: true, toggleDetailsChecked: true },
-			emptyAgain: { emptyState: true, fileList: false, toggleDetailsChecked: true },
-			focusedAction: true,
-			outsideFocusPreserved: true,
-		});
+		assert.deepStrictEqual(
+			{ empty, withChanges, emptyAgain, focusedAction, outsideFocusPreserved },
+			{
+				empty: { emptyState: true, fileList: false, toggleDetailsChecked: true },
+				withChanges: { emptyState: false, fileList: true, toggleDetailsChecked: true },
+				emptyAgain: { emptyState: true, fileList: false, toggleDetailsChecked: true },
+				focusedAction: true,
+				outsideFocusPreserved: true
+			}
+		);
 	});
 
 	test('keeps embedded file list and diff order aligned when Separate Test Files is enabled', async () => {
@@ -439,62 +520,103 @@ suite('SessionChangesEditor changed files list', () => {
 		instantiationService.stub(IContextKeyService, hostContextKeyService);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		instantiationService.stub(IDiffProviderFactoryService, new TestDiffProviderFactoryService());
-		instantiationService.stub(IEditorProgressService, new class extends mock<IEditorProgressService>() {
-			override show(): IProgressRunner { return emptyProgressRunner; }
-		}());
+		instantiationService.stub(
+			IEditorProgressService,
+			new (class extends mock<IEditorProgressService>() {
+				override show(): IProgressRunner {
+					return emptyProgressRunner;
+				}
+			})()
+		);
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService(false));
-		instantiationService.stub(ISCMViewService, new class extends mock<ISCMViewService>() {
-			override readonly showStructuralDiff = constObservable(false);
-		}());
-		instantiationService.stub(ITextModelService, new class extends InMemoryTextModelService {
-			override createModelReference(): Promise<never> {
-				return Promise.reject(new TextFileOperationError('binary', TextFileOperationResult.FILE_IS_BINARY));
-			}
-		}(instantiationService.get(IModelService)));
+		instantiationService.stub(
+			ISCMViewService,
+			new (class extends mock<ISCMViewService>() {
+				override readonly showStructuralDiff = constObservable(false);
+			})()
+		);
+		instantiationService.stub(
+			ITextModelService,
+			new (class extends InMemoryTextModelService {
+				override createModelReference(): Promise<never> {
+					return Promise.reject(new TextFileOperationError('binary', TextFileOperationResult.FILE_IS_BINARY));
+				}
+			})(instantiationService.get(IModelService))
+		);
 
 		const sessionResource = URI.parse('agent-host:order-test');
 		const sourceUri = URI.parse('changes-multi-diff-source:order-test');
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
 		const changes: readonly ISessionFileChange[] = [
 			upcastPartial<ISessionFileChange>({ uri: URI.file('/workspace/a.test.ts'), modifiedUri: URI.file('/workspace/a.test.ts') }),
-			upcastPartial<ISessionFileChange>({ uri: URI.file('/workspace/z.ts'), modifiedUri: URI.file('/workspace/z.ts') }),
+			upcastPartial<ISessionFileChange>({ uri: URI.file('/workspace/z.ts'), modifiedUri: URI.file('/workspace/z.ts') })
 		];
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionResourceObs = constObservable<URI | undefined>(sessionResource);
-			override readonly activeSessionChangesObs = constObservable(changes);
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-			override readonly activeSessionLoadingObs = constObservable(false);
-			override readonly viewModeObs = constObservable(ChangesViewMode.List);
-		}());
-		instantiationService.stub(IAgentWorkbenchLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop, onDidChangePartVisibility: Event.None, isVisible: () => true });
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionResourceObs = constObservable<URI | undefined>(sessionResource);
+				override readonly activeSessionChangesObs = constObservable(changes);
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+				override readonly activeSessionLoadingObs = constObservable(false);
+				override readonly viewModeObs = constObservable(ChangesViewMode.List);
+			})()
+		);
+		instantiationService.stub(IAgentWorkbenchLayoutService, {
+			agentWorkbenchLayout: AgentWorkbenchLayout.Desktop,
+			onDidChangePartVisibility: Event.None,
+			isVisible: () => true
+		});
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override getSessionResource() { return sessionResource; }
-			override getChatResource() { return undefined; }
-			override getChangesEditorFileCount() { return constObservable(changes.length); }
-		}());
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			onDidChangeSessions: Event.None,
-			getSession: () => undefined,
-		}));
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override getSessionResource() {
+					return sessionResource;
+				}
+				override getChatResource() {
+					return undefined;
+				}
+				override getChangesEditorFileCount() {
+					return constObservable(changes.length);
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				onDidChangeSessions: Event.None,
+				getSession: () => undefined
+			})
+		);
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
 		let resolver: IMultiDiffSourceResolver | undefined;
-		instantiationService.stub(IMultiDiffSourceResolverService, new class extends mock<IMultiDiffSourceResolverService>() {
-			override registerResolver(value: IMultiDiffSourceResolver) {
-				resolver = value;
-				return Disposable.None;
-			}
-			override resolve(uri: URI) { return resolver!.resolveDiffSource(uri); }
-		}());
+		instantiationService.stub(
+			IMultiDiffSourceResolverService,
+			new (class extends mock<IMultiDiffSourceResolverService>() {
+				override registerResolver(value: IMultiDiffSourceResolver) {
+					resolver = value;
+					return Disposable.None;
+				}
+				override resolve(uri: URI) {
+					return resolver!.resolveDiffSource(uri);
+				}
+			})()
+		);
 		store.add(instantiationService.createInstance(ChangesMultiDiffSourceResolver));
 		toggleSessionChangesTestFilesSeparated(instantiationService.get(IStorageService));
 
@@ -521,14 +643,17 @@ suite('SessionChangesEditor changed files list', () => {
 		const afterDisablingFileList = diffOrder();
 		editor.clearInput();
 
-		assert.deepStrictEqual({ withoutFileList, withFileList, afterDisablingFileList }, {
-			withoutFileList: ['/workspace/z.ts', '/workspace/a.test.ts'],
-			withFileList: {
-				diffs: ['/workspace/a.test.ts', '/workspace/z.ts'],
-				sidebar: ['a.test.ts', 'z.ts'],
-			},
-			afterDisablingFileList: ['/workspace/z.ts', '/workspace/a.test.ts'],
-		});
+		assert.deepStrictEqual(
+			{ withoutFileList, withFileList, afterDisablingFileList },
+			{
+				withoutFileList: ['/workspace/z.ts', '/workspace/a.test.ts'],
+				withFileList: {
+					diffs: ['/workspace/a.test.ts', '/workspace/z.ts'],
+					sidebar: ['a.test.ts', 'z.ts']
+				},
+				afterDisablingFileList: ['/workspace/z.ts', '/workspace/a.test.ts']
+			}
+		);
 	});
 });
 
@@ -548,62 +673,88 @@ suite('SessionChangesEditor header', () => {
 		instantiationService.stub(IContextKeyService, hostContextKeyService);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
 		// The header's actions read the changes of the active session, of which there are none
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionResourceObs = constObservable(undefined);
-			override readonly activeSessionTypeObs = constObservable(undefined);
-			override readonly activeSessionIsVirtualWorkspaceObs = constObservable(false);
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-			override readonly activeSessionChangesetsLoadingObs = constObservable(false);
-			override readonly activeSessionChangesetsObs = constObservable(undefined);
-			override readonly activeSessionChangesetObs = constObservable(undefined);
-			override readonly activeSessionChangesetLoadingObs = constObservable(false);
-			override readonly activeSessionChangesetOperationsObs = constObservable([]);
-			override readonly activeSessionChangesObs = constObservable([]);
-			override readonly activeSessionLoadingObs = constObservable(false);
-			override readonly activeSessionChangesSummaryObs = constObservable(undefined);
-			override readonly activeSessionStateObs = constObservable(undefined);
-			override getSessionChanges() {
-				return upcastPartial<IChangesSessionObservables>({
-					resourceObs: constObservable(undefined), changesObs: constObservable([]), changesetObs: constObservable(undefined), changesetsObs: constObservable(undefined),
-					changesetOperationsObs: constObservable([]), changesetsLoadingObs: constObservable(false), changesetLoadingObs: constObservable(false), loadingObs: constObservable(false),
-					stateObs: constObservable(undefined), changesSummaryObs: constObservable(undefined), hasGitRepositoryObs: constObservable(false),
-					operationsChangesetObs: constObservable(undefined), repositoriesObs: constObservable([]), repositoryObs: constObservable(undefined),
-				});
-			}
-		}());
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionResourceObs = constObservable(undefined);
+				override readonly activeSessionTypeObs = constObservable(undefined);
+				override readonly activeSessionIsVirtualWorkspaceObs = constObservable(false);
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+				override readonly activeSessionChangesetsLoadingObs = constObservable(false);
+				override readonly activeSessionChangesetsObs = constObservable(undefined);
+				override readonly activeSessionChangesetObs = constObservable(undefined);
+				override readonly activeSessionChangesetLoadingObs = constObservable(false);
+				override readonly activeSessionChangesetOperationsObs = constObservable([]);
+				override readonly activeSessionChangesObs = constObservable([]);
+				override readonly activeSessionLoadingObs = constObservable(false);
+				override readonly activeSessionChangesSummaryObs = constObservable(undefined);
+				override readonly activeSessionStateObs = constObservable(undefined);
+				override getSessionChanges() {
+					return upcastPartial<IChangesSessionObservables>({
+						resourceObs: constObservable(undefined),
+						changesObs: constObservable([]),
+						changesetObs: constObservable(undefined),
+						changesetsObs: constObservable(undefined),
+						changesetOperationsObs: constObservable([]),
+						changesetsLoadingObs: constObservable(false),
+						changesetLoadingObs: constObservable(false),
+						loadingObs: constObservable(false),
+						stateObs: constObservable(undefined),
+						changesSummaryObs: constObservable(undefined),
+						hasGitRepositoryObs: constObservable(false),
+						operationsChangesetObs: constObservable(undefined),
+						repositoriesObs: constObservable([]),
+						repositoryObs: constObservable(undefined)
+					});
+				}
+			})()
+		);
 		instantiationService.stub(IAgentWorkbenchLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop, ...host });
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() { }());
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({ onDidChangeSessions: Event.None, getSession: () => undefined }));
-		instantiationService.stub(IGitHubService, upcastPartial<IGitHubService>({
-			keepSessionPullRequestCurrent: () => Disposable.None,
-			getSessionPullRequest: () => upcastPartial<ReturnType<IGitHubService['getSessionPullRequest']>>({ pullRequestCIObs: constObservable(undefined) }),
-		}));
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
+		instantiationService.stub(ISessionChangesService, new (class extends mock<ISessionChangesService>() {})());
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({ onDidChangeSessions: Event.None, getSession: () => undefined })
+		);
+		instantiationService.stub(
+			IGitHubService,
+			upcastPartial<IGitHubService>({
+				keepSessionPullRequestCurrent: () => Disposable.None,
+				getSessionPullRequest: () =>
+					upcastPartial<ReturnType<IGitHubService['getSessionPullRequest']>>({ pullRequestCIObs: constObservable(undefined) })
+			})
+		);
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
 		instantiationService.stubInstance(MultiDiffEditorWidget, {
 			viewModel: observableValue<MultiDiffEditorViewModel | undefined>('viewModel', undefined),
 			onDidChangeActiveControl: Event.None,
 			getActiveControl: () => activeControl as DiffEditorWidget | undefined,
-			setPaddingBottom() { },
-			setVariant() { },
-			setDiffLayoutOptions() { },
-			layout() { },
-			dispose() { },
+			setPaddingBottom() {},
+			setVariant() {},
+			setDiffLayoutOptions() {},
+			layout() {},
+			dispose() {}
 		});
 		instantiationService.stubInstance(MultiDiffEditorFileList, {
-			layout() { },
-			setVisible() { },
-			dispose() { },
+			layout() {},
+			setVisible() {},
+			dispose() {}
 		});
 		const editor = store.add(instantiationService.createInstance(SessionChangesEditor, new TestEditorGroupView(1)));
 		editor.create(parent);
@@ -616,56 +767,78 @@ suite('SessionChangesEditor header', () => {
 	}
 
 	test('draws its own header with the changeset picker only where the editor part around it does not, such as in an editor window, and not with AI disabled', () => {
-		assert.deepStrictEqual({
-			agentsWindow: headerOf({}, true),
-			editorWindow: headerOf({ editorPartDrawsEditorHeaders: false }, true),
-			editorWindowWithoutAI: headerOf({ editorPartDrawsEditorHeaders: false }, false),
-		}, {
-			agentsWindow: 'none',
-			editorWindow: ['Versions'],
-			editorWindowWithoutAI: [],
-		});
+		assert.deepStrictEqual(
+			{
+				agentsWindow: headerOf({}, true),
+				editorWindow: headerOf({ editorPartDrawsEditorHeaders: false }, true),
+				editorWindowWithoutAI: headerOf({ editorPartDrawsEditorHeaders: false }, false)
+			},
+			{
+				agentsWindow: 'none',
+				editorWindow: ['Versions'],
+				editorWindowWithoutAI: []
+			}
+		);
 	});
 
 	test('the Agents window on desktop and web offers the changeset and repository pickers in the headers of the Changes editor and its files', () => {
-		const pickersIn = (menu: MenuId) => [...new Set(MenuRegistry.getMenuItems(menu).filter(isIMenuItem).map(item => item.command.id).filter(id => id === VERSIONS_PICKER_ACTION_ID || id === REPOSITORY_PICKER_ACTION_ID))].sort();
-		assert.deepStrictEqual({
-			editor: pickersIn(Menus.SessionsEditorHeaderPrimary),
-			file: pickersIn(MenuId.ChatEditingSessionChangesFileHeaderToolbar),
-		}, {
-			editor: [VERSIONS_PICKER_ACTION_ID, REPOSITORY_PICKER_ACTION_ID].sort(),
-			file: [VERSIONS_PICKER_ACTION_ID, REPOSITORY_PICKER_ACTION_ID].sort(),
-		});
+		const pickersIn = (menu: MenuId) =>
+			[
+				...new Set(
+					MenuRegistry.getMenuItems(menu)
+						.filter(isIMenuItem)
+						.map(item => item.command.id)
+						.filter(id => id === VERSIONS_PICKER_ACTION_ID || id === REPOSITORY_PICKER_ACTION_ID)
+				)
+			].sort();
+		assert.deepStrictEqual(
+			{
+				editor: pickersIn(Menus.SessionsEditorHeaderPrimary),
+				file: pickersIn(MenuId.ChatEditingSessionChangesFileHeaderToolbar)
+			},
+			{
+				editor: [VERSIONS_PICKER_ACTION_ID, REPOSITORY_PICKER_ACTION_ID].sort(),
+				file: [VERSIONS_PICKER_ACTION_ID, REPOSITORY_PICKER_ACTION_ID].sort()
+			}
+		);
 	});
 
 	test('in an editor window, the right of its header shows its More Actions beside the operations of its changeset, also while its changeset has no operations', () => {
-		const right = createHeader({ editorPartDrawsEditorHeaders: false, editorsBindSessionContext: true }, true).querySelector('.session-changes-editor-header-right')!;
-		assert.deepStrictEqual([...right.children].map(child => ({
-			className: child.className,
-			hidden: (child as HTMLElement).style.display === 'none',
-			actions: [...child.querySelectorAll('.action-label')].map(label => label.getAttribute('aria-label')),
-		})), [
-			{ className: 'session-changes-editor-header-operations changes-actions-bar', hidden: true, actions: [] },
-			{ className: 'session-changes-editor-header-actions', hidden: false, actions: ['More Actions...'] },
-		]);
+		const right = createHeader({ editorPartDrawsEditorHeaders: false, editorsBindSessionContext: true }, true).querySelector(
+			'.session-changes-editor-header-right'
+		)!;
+		assert.deepStrictEqual(
+			[...right.children].map(child => ({
+				className: child.className,
+				hidden: (child as HTMLElement).style.display === 'none',
+				actions: [...child.querySelectorAll('.action-label')].map(label => label.getAttribute('aria-label'))
+			})),
+			[
+				{ className: 'session-changes-editor-header-operations changes-actions-bar', hidden: true, actions: [] },
+				{ className: 'session-changes-editor-header-actions', hidden: false, actions: ['More Actions...'] }
+			]
+		);
 	});
 
 	test('in an editor window, the Diff View of its header shows the layout of its active diff, as its diffs do', () => {
 		const diffViewOf = (renderSideBySide: boolean, temporaryInline: boolean) => {
 			const root = createHeader({ editorPartDrawsEditorHeaders: false, editorsBindSessionContext: true }, true, {
 				renderSideBySideInAutomaticMode: constObservable(renderSideBySide),
-				temporaryInlineMode: constObservable(temporaryInline),
+				temporaryInlineMode: constObservable(temporaryInline)
 			});
 			const context = headerContextKeyService!.getContext(root.getElementsByClassName('session-changes-editor-header-actions')[0] as HTMLElement);
 			return {
 				automaticSideBySide: context.getValue(EditorContextKeys.diffEditorAutomaticRenderSideBySide.key),
-				temporaryInline: context.getValue(EditorContextKeys.diffEditorTemporaryInlineMode.key),
+				temporaryInline: context.getValue(EditorContextKeys.diffEditorTemporaryInlineMode.key)
 			};
 		};
-		assert.deepStrictEqual({ wide: diffViewOf(true, false), narrow: diffViewOf(false, true) }, {
-			wide: { automaticSideBySide: true, temporaryInline: false },
-			narrow: { automaticSideBySide: false, temporaryInline: true },
-		});
+		assert.deepStrictEqual(
+			{ wide: diffViewOf(true, false), narrow: diffViewOf(false, true) },
+			{
+				wide: { automaticSideBySide: true, temporaryInline: false },
+				narrow: { automaticSideBySide: false, temporaryInline: true }
+			}
+		);
 	});
 });
 
@@ -676,25 +849,34 @@ suite('SessionChangesEditor disposal', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-		}());
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+			})()
+		);
 		instantiationService.stub(IAgentWorkbenchLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() { }());
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
+		instantiationService.stub(ISessionChangesService, new (class extends mock<ISessionChangesService>() {})());
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
 		// The real diffs, as the multi-diff editor's tests create them
 		instantiationService.stub(IDiffProviderFactoryService, new TestDiffProviderFactoryService());
-		instantiationService.stub(IEditorProgressService, new class extends mock<IEditorProgressService>() { }());
+		instantiationService.stub(IEditorProgressService, new (class extends mock<IEditorProgressService>() {})());
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService(false));
 		instantiationService.stub(ITextModelService, instantiationService.createInstance(InMemoryTextModelService));
 		// Instantiation services that dispose as the workbench's do, which those of the test services do not
@@ -706,7 +888,14 @@ suite('SessionChangesEditor disposal', () => {
 		editor.create(parent);
 		editor.layout(new Dimension(800, 400));
 		const widget = (editor as unknown as { widget: MultiDiffEditorWidget }).widget;
-		const documents = [URI.file('/repo/added.png'), URI.file('/repo/other.png')].map(modified => store.add(RefCounted.createOfNonDisposable<IDocumentDiffItem>({ original: undefined, modified: new DiffItemSource(modified, undefined) }, { dispose() { } })));
+		const documents = [URI.file('/repo/added.png'), URI.file('/repo/other.png')].map(modified =>
+			store.add(
+				RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+					{ original: undefined, modified: new DiffItemSource(modified, undefined) },
+					{ dispose() {} }
+				)
+			)
+		);
 		const viewModel = store.add(widget.createViewModel({ documents: ValueWithChangeEvent.const(documents) }));
 		await waitForState(viewModel.items, items => items.length === documents.length);
 		widget.setViewModel(viewModel, { preserveFocus: true });
@@ -732,34 +921,58 @@ suite('SessionChangesEditor input', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-		}());
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+			})()
+		);
 		instantiationService.stub(IAgentWorkbenchLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop, onDidChangePartVisibility: Event.None });
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
-			override getChangesEditorFileCount() { return this.activeSessionUncommittedChangesCountObs; }
-			override getSessionResource(): URI | undefined { return undefined; }
-			override getChatResource(): URI | undefined { return undefined; }
-		}());
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
+				override getChangesEditorFileCount() {
+					return this.activeSessionUncommittedChangesCountObs;
+				}
+				override getSessionResource(): URI | undefined {
+					return undefined;
+				}
+				override getChatResource(): URI | undefined {
+					return undefined;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
 		const input = store.add(instantiationService.createInstance(SessionChangesEditorInput, URI.parse('session-changes:/session')));
 		const cleared: boolean[] = [];
-		input.clear = () => { cleared.push(true); };
+		input.clear = () => {
+			cleared.push(true);
+		};
 		const otherGroupShows = { value: true };
 		const groups = [
 			upcastPartial<IEditorGroup>({ id: 1, contains: () => false }),
-			upcastPartial<IEditorGroup>({ id: 2, contains: (editor: EditorInput | IUntypedEditorInput, options?: IMatchEditorOptions) => otherGroupShows.value && editor === input && !!options?.strictEquals }),
+			upcastPartial<IEditorGroup>({
+				id: 2,
+				contains: (editor: EditorInput | IUntypedEditorInput, options?: IMatchEditorOptions) =>
+					otherGroupShows.value && editor === input && !!options?.strictEquals
+			})
 		];
 		Object.defineProperty(instantiationService.get(IEditorGroupsService), 'groups', { get: () => groups });
 		const editor = store.add(instantiationService.createInstance(SessionChangesEditor, new TestEditorGroupView(1)));
@@ -782,52 +995,80 @@ suite('SessionChangesEditor chat changes observation', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-			override readonly activeSessionResourceObs = constObservable<URI | undefined>(undefined);
-			override readonly activeSessionChangesetLoadingObs = constObservable(false);
-			override getSessionChanges(): IChangesSessionObservables {
-				return upcastPartial<IChangesSessionObservables>({ changesObs: constObservable([]), changesetLoadingObs: constObservable(false) });
-			}
-		}());
-		instantiationService.stub(IAgentWorkbenchLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop, onDidChangePartVisibility: Event.None, isVisible: () => true });
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+				override readonly activeSessionResourceObs = constObservable<URI | undefined>(undefined);
+				override readonly activeSessionChangesetLoadingObs = constObservable(false);
+				override getSessionChanges(): IChangesSessionObservables {
+					return upcastPartial<IChangesSessionObservables>({ changesObs: constObservable([]), changesetLoadingObs: constObservable(false) });
+				}
+			})()
+		);
+		instantiationService.stub(IAgentWorkbenchLayoutService, {
+			agentWorkbenchLayout: AgentWorkbenchLayout.Desktop,
+			onDidChangePartVisibility: Event.None,
+			isVisible: () => true
+		});
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
 		const sessionResource = URI.parse('agent-host:/session');
 		const live = new Map<string, number>();
-		const chat = (name: string) => upcastPartial<IChat>({
-			resource: URI.parse(`agent-host-chat:/session/${name}`),
-			title: constObservable(name),
-			observeChanges: () => {
-				live.set(name, (live.get(name) ?? 0) + 1);
-				return toDisposable(() => live.set(name, live.get(name)! - 1));
-			},
-		});
+		const chat = (name: string) =>
+			upcastPartial<IChat>({
+				resource: URI.parse(`agent-host-chat:/session/${name}`),
+				title: constObservable(name),
+				observeChanges: () => {
+					live.set(name, (live.get(name) ?? 0) + 1);
+					return toDisposable(() => live.set(name, live.get(name)! - 1));
+				}
+			});
 		const chats = [chat('x'), chat('y')];
 		const session = upcastPartial<ISession>({ sessionId: 'session', resource: sessionResource, chats: constObservable(chats) });
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override readonly onDidChangeSessions = Event.None;
-			override getSession(resource: URI): ISession | undefined { return resource.toString() === sessionResource.toString() ? session : undefined; }
-		}());
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
-			override getChangesEditorFileCount() { return this.activeSessionUncommittedChangesCountObs; }
-			override getSessionResource(): URI | undefined { return sessionResource; }
-			override getChatResource(resource: URI): URI | undefined { return resource.path === '/session' ? undefined : chats.find(chat => chat.resource.path.endsWith(resource.path))?.resource; }
-		}());
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override readonly onDidChangeSessions = Event.None;
+				override getSession(resource: URI): ISession | undefined {
+					return resource.toString() === sessionResource.toString() ? session : undefined;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
+				override getChangesEditorFileCount() {
+					return this.activeSessionUncommittedChangesCountObs;
+				}
+				override getSessionResource(): URI | undefined {
+					return sessionResource;
+				}
+				override getChatResource(resource: URI): URI | undefined {
+					return resource.path === '/session' ? undefined : chats.find(chat => chat.resource.path.endsWith(resource.path))?.resource;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
 		const input = (path: string) => {
 			const input = store.add(instantiationService.createInstance(SessionChangesEditorInput, URI.parse(`session-changes:${path}`)));
-			input.getViewModel = () => new Promise<MultiDiffEditorViewModel>(() => { });
-			input.clear = () => { };
+			input.getViewModel = () => new Promise<MultiDiffEditorViewModel>(() => {});
+			input.clear = () => {};
 			return input;
 		};
 		const [inputX, inputY, inputSession] = [input('/x'), input('/y'), input('/session')];
@@ -852,16 +1093,19 @@ suite('SessionChangesEditor chat changes observation', () => {
 		const chatXAgain = await show(inputX);
 		editor.dispose();
 
-		assert.deepStrictEqual({ chatX, changedToChatY, hidden, shownAgain, cleared, sessionLevel, chatXAgain, closed: state() }, {
-			chatX: { x: 1, y: 0 },
-			changedToChatY: { x: 0, y: 1 },
-			hidden: { x: 0, y: 1 },
-			shownAgain: { x: 0, y: 1 },
-			cleared: { x: 0, y: 0 },
-			sessionLevel: { x: 0, y: 0 },
-			chatXAgain: { x: 1, y: 0 },
-			closed: { x: 0, y: 0 },
-		});
+		assert.deepStrictEqual(
+			{ chatX, changedToChatY, hidden, shownAgain, cleared, sessionLevel, chatXAgain, closed: state() },
+			{
+				chatX: { x: 1, y: 0 },
+				changedToChatY: { x: 0, y: 1 },
+				hidden: { x: 0, y: 1 },
+				shownAgain: { x: 0, y: 1 },
+				cleared: { x: 0, y: 0 },
+				sessionLevel: { x: 0, y: 0 },
+				chatXAgain: { x: 1, y: 0 },
+				closed: { x: 0, y: 0 }
+			}
+		);
 	});
 });
 
@@ -872,45 +1116,78 @@ suite('SessionChangesEditor chat changes loading', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
 		const changesetLoading = observableValue('changesetLoading', true);
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-			override readonly activeSessionResourceObs = constObservable<URI | undefined>(undefined);
-			override readonly activeSessionChangesetLoadingObs = constObservable(false);
-			override getSessionChanges(): IChangesSessionObservables {
-				return upcastPartial<IChangesSessionObservables>({ changesObs: constObservable([]), changesetLoadingObs: changesetLoading, hasGitRepositoryObs: constObservable(false) });
-			}
-		}());
-		instantiationService.stub(IAgentWorkbenchLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop, onDidChangePartVisibility: Event.None, isVisible: () => true });
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+				override readonly activeSessionResourceObs = constObservable<URI | undefined>(undefined);
+				override readonly activeSessionChangesetLoadingObs = constObservable(false);
+				override getSessionChanges(): IChangesSessionObservables {
+					return upcastPartial<IChangesSessionObservables>({
+						changesObs: constObservable([]),
+						changesetLoadingObs: changesetLoading,
+						hasGitRepositoryObs: constObservable(false)
+					});
+				}
+			})()
+		);
+		instantiationService.stub(IAgentWorkbenchLayoutService, {
+			agentWorkbenchLayout: AgentWorkbenchLayout.Desktop,
+			onDidChangePartVisibility: Event.None,
+			isVisible: () => true
+		});
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
 		const sessionResource = URI.parse('agent-host:/session');
 		const chat = upcastPartial<IChat>({ resource: URI.parse('agent-host-chat:/session/x'), title: constObservable('x') });
 		const session = upcastPartial<ISession>({ sessionId: 'session', resource: sessionResource, chats: constObservable([chat]) });
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override readonly onDidChangeSessions = Event.None;
-			override getSession(): ISession | undefined { return session; }
-		}());
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
-			override getChangesEditorFileCount() { return this.activeSessionUncommittedChangesCountObs; }
-			override getSessionResource(): URI | undefined { return sessionResource; }
-			override getChatResource(): URI | undefined { return chat.resource; }
-		}());
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override readonly onDidChangeSessions = Event.None;
+				override getSession(): ISession | undefined {
+					return session;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
+				override getChangesEditorFileCount() {
+					return this.activeSessionUncommittedChangesCountObs;
+				}
+				override getSessionResource(): URI | undefined {
+					return sessionResource;
+				}
+				override getChatResource(): URI | undefined {
+					return chat.resource;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
 		instantiationService.stub(IDiffProviderFactoryService, new TestDiffProviderFactoryService());
 		const groupProgressBar = store.add(new ProgressBar(append(mainWindow.document.body, $('.editor-group-progress'))));
 		store.add(toDisposable(() => groupProgressBar.getContainer().remove()));
 		const onDidGroupModelChange = store.add(new Emitter<IGroupModelChangeEvent>());
-		const groupProgress = store.add(new EditorProgressIndicator(groupProgressBar, upcastPartial<IEditorGroupView>({ isEmpty: false, onDidModelChange: onDidGroupModelChange.event })));
+		const groupProgress = store.add(
+			new EditorProgressIndicator(groupProgressBar, upcastPartial<IEditorGroupView>({ isEmpty: false, onDidModelChange: onDidGroupModelChange.event }))
+		);
 		instantiationService.stub(IEditorProgressService, groupProgress);
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService(false));
 		instantiationService.stub(ITextModelService, instantiationService.createInstance(InMemoryTextModelService));
@@ -925,11 +1202,11 @@ suite('SessionChangesEditor chat changes loading', () => {
 		const viewModel = store.add(widget.createViewModel({ documents: ValueWithChangeEvent.const([]) }));
 		const input = store.add(instantiationService.createInstance(SessionChangesEditorInput, URI.parse('session-changes:/x')));
 		input.getViewModel = async () => viewModel;
-		input.clear = () => { };
+		input.clear = () => {};
 		const otherViewModel = store.add(widget.createViewModel({ documents: ValueWithChangeEvent.const([]) }));
 		const otherInput = store.add(instantiationService.createInstance(SessionChangesEditorInput, URI.parse('session-changes:/x?other')));
 		otherInput.getViewModel = async () => otherViewModel;
-		otherInput.clear = () => { };
+		otherInput.clear = () => {};
 		const shown = (selector: string) => {
 			const element = parent.querySelector<HTMLElement>(selector);
 			return !!element && !element.hidden && mainWindow.getComputedStyle(element).display !== 'none';
@@ -944,14 +1221,15 @@ suite('SessionChangesEditor chat changes loading', () => {
 				operation.stop();
 			}
 		};
-		const progressShown = () => groupProgressBar.getContainer().classList.contains('active') && mainWindow.getComputedStyle(groupProgressBar.getContainer()).display !== 'none';
+		const progressShown = () =>
+			groupProgressBar.getContainer().classList.contains('active') && mainWindow.getComputedStyle(groupProgressBar.getContainer()).display !== 'none';
 		const presentation = async () => {
 			await timeout(250);
 			return {
 				noChangedFilesPlaceholder: shown('.multiDiffEditor .placeholder.visible'),
 				emptyState: shown('.session-changes-editor-empty-state'),
 				progress: progressShown(),
-				ownProgress: !!parent.querySelector('.monaco-progress-container'),
+				ownProgress: !!parent.querySelector('.monaco-progress-container')
 			};
 		};
 		editor.setVisible(true);
@@ -979,8 +1257,11 @@ suite('SessionChangesEditor chat changes loading', () => {
 			const resolvingViewModel = store.add(widget.createViewModel({ documents: ValueWithChangeEvent.const([]) }));
 			const resolved = new DeferredPromise<void>();
 			const resolving = store.add(instantiationService.createInstance(SessionChangesEditorInput, URI.parse(`session-changes:/x?${name}`)));
-			resolving.getViewModel = async () => { await resolved.p; return resolvingViewModel; };
-			resolving.clear = () => { };
+			resolving.getViewModel = async () => {
+				await resolved.p;
+				return resolvingViewModel;
+			};
+			resolving.clear = () => {};
 			return { input: resolving, resolve: () => resolved.complete() };
 		};
 		const resolvingDiffs = resolvingInput('resolving');
@@ -999,61 +1280,100 @@ suite('SessionChangesEditor chat changes loading', () => {
 		await Promise.all([settingResolvingDiffs, settingNextResolvingDiffs]);
 		editor.clearInput();
 
-		assert.deepStrictEqual({ loading, loadingHidden, loadingShownAgain, otherInputProgressRightAway, otherInputLoading, loaded, diffsResolving, nextDiffsResolvingRightAway }, {
-			loading: { noChangedFilesPlaceholder: false, emptyState: false, progress: true, ownProgress: false },
-			loadingHidden: { noChangedFilesPlaceholder: false, emptyState: false, progress: false, ownProgress: false },
-			loadingShownAgain: { noChangedFilesPlaceholder: false, emptyState: false, progress: true, ownProgress: false },
-			otherInputProgressRightAway: true,
-			otherInputLoading: { noChangedFilesPlaceholder: false, emptyState: false, progress: true, ownProgress: false },
-			loaded: { noChangedFilesPlaceholder: false, emptyState: true, progress: false, ownProgress: false },
-			diffsResolving: true,
-			nextDiffsResolvingRightAway: true,
-		});
+		assert.deepStrictEqual(
+			{ loading, loadingHidden, loadingShownAgain, otherInputProgressRightAway, otherInputLoading, loaded, diffsResolving, nextDiffsResolvingRightAway },
+			{
+				loading: { noChangedFilesPlaceholder: false, emptyState: false, progress: true, ownProgress: false },
+				loadingHidden: { noChangedFilesPlaceholder: false, emptyState: false, progress: false, ownProgress: false },
+				loadingShownAgain: { noChangedFilesPlaceholder: false, emptyState: false, progress: true, ownProgress: false },
+				otherInputProgressRightAway: true,
+				otherInputLoading: { noChangedFilesPlaceholder: false, emptyState: false, progress: true, ownProgress: false },
+				loaded: { noChangedFilesPlaceholder: false, emptyState: true, progress: false, ownProgress: false },
+				diffsResolving: true,
+				nextDiffsResolvingRightAway: true
+			}
+		);
 	});
 
 	test('waits and is pending for the changes of the chat its input names only, not for those of another chat of its session that the main window shows', async () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		const activeSession = constObservable<ITestSessionWithChat | undefined>(undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = activeSession;
-			readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
-		}());
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = activeSession;
+				readonly windowSessions = constObservable<readonly ITestSessionWithChat[]>([]);
+			})()
+		);
 		stubSessionHosts(instantiationService, store, { session: activeSession });
 		const sessionResource = URI.parse('agent-host:/session');
 		const chatLoading = observableValue('chatLoading', false);
 		// The main window shows the session, with the changes of its chat there still loading.
-		instantiationService.stub(IChangesViewService, new class extends mock<IChangesViewService>() {
-			override readonly activeSessionHasGitRepositoryObs = constObservable(false);
-			override readonly activeSessionResourceObs = constObservable<URI | undefined>(sessionResource);
-			override readonly activeSessionChangesetLoadingObs = constObservable(true);
-			override getSessionChanges(): IChangesSessionObservables {
-				return upcastPartial<IChangesSessionObservables>({ changesObs: constObservable([]), changesetLoadingObs: chatLoading, hasGitRepositoryObs: constObservable(false) });
-			}
-		}());
-		instantiationService.stub(IAgentWorkbenchLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop, onDidChangePartVisibility: Event.None, isVisible: () => true });
+		instantiationService.stub(
+			IChangesViewService,
+			new (class extends mock<IChangesViewService>() {
+				override readonly activeSessionHasGitRepositoryObs = constObservable(false);
+				override readonly activeSessionResourceObs = constObservable<URI | undefined>(sessionResource);
+				override readonly activeSessionChangesetLoadingObs = constObservable(true);
+				override getSessionChanges(): IChangesSessionObservables {
+					return upcastPartial<IChangesSessionObservables>({
+						changesObs: constObservable([]),
+						changesetLoadingObs: chatLoading,
+						hasGitRepositoryObs: constObservable(false)
+					});
+				}
+			})()
+		);
+		instantiationService.stub(IAgentWorkbenchLayoutService, {
+			agentWorkbenchLayout: AgentWorkbenchLayout.Desktop,
+			onDidChangePartVisibility: Event.None,
+			isVisible: () => true
+		});
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Desktop });
 		const chat = upcastPartial<IChat>({ resource: URI.parse('agent-host-chat:/session/x'), title: constObservable('x') });
 		const session = upcastPartial<ISession>({ sessionId: 'session', resource: sessionResource, chats: constObservable([chat]) });
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override readonly onDidChangeSessions = Event.None;
-			override getSession(): ISession | undefined { return session; }
-		}());
-		instantiationService.stub(ISessionChangesService, new class extends mock<ISessionChangesService>() {
-			override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
-			override getChangesEditorFileCount() { return this.activeSessionUncommittedChangesCountObs; }
-			override getSessionResource(): URI | undefined { return sessionResource; }
-			override getChatResource(): URI | undefined { return chat.resource; }
-		}());
-		instantiationService.stub(IDiffEditorOptionsService, new class extends mock<IDiffEditorOptionsService>() {
-			override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
-			override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
-		}());
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override readonly onDidChangeSessions = Event.None;
+				override getSession(): ISession | undefined {
+					return session;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionChangesService,
+			new (class extends mock<ISessionChangesService>() {
+				override readonly activeSessionUncommittedChangesCountObs = constObservable(0);
+				override getChangesEditorFileCount() {
+					return this.activeSessionUncommittedChangesCountObs;
+				}
+				override getSessionResource(): URI | undefined {
+					return sessionResource;
+				}
+				override getChatResource(): URI | undefined {
+					return chat.resource;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IDiffEditorOptionsService,
+			new (class extends mock<IDiffEditorOptionsService>() {
+				override readonly viewMode = constObservable<DiffEditorViewMode>('automatic');
+				override readonly diffEditorWordWrap = constObservable<SessionsWordWrap>('off');
+			})()
+		);
 		instantiationService.stub(IDiffProviderFactoryService, new TestDiffProviderFactoryService());
-		instantiationService.stub(IEditorProgressService, new class extends mock<IEditorProgressService>() {
-			override show(): IProgressRunner { return emptyProgressRunner; }
-		}());
+		instantiationService.stub(
+			IEditorProgressService,
+			new (class extends mock<IEditorProgressService>() {
+				override show(): IProgressRunner {
+					return emptyProgressRunner;
+				}
+			})()
+		);
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService(false));
 		instantiationService.stub(ITextModelService, instantiationService.createInstance(InMemoryTextModelService));
 		const editorInstantiationService = store.add(new InstantiationService(new ServiceCollection(), false, instantiationService));
@@ -1067,7 +1387,7 @@ suite('SessionChangesEditor chat changes loading', () => {
 		const viewModel = store.add(widget.createViewModel({ documents: ValueWithChangeEvent.const([]) }));
 		const input = store.add(instantiationService.createInstance(SessionChangesEditorInput, URI.parse('session-changes:/x')));
 		input.getViewModel = async () => viewModel;
-		input.clear = () => { };
+		input.clear = () => {};
 		const state = () => ({ shown: widget.viewModel.get() === viewModel, pending: !!parent.querySelector('.session-changes-editor-body.changes-loading') });
 		editor.setVisible(true);
 
@@ -1082,10 +1402,13 @@ suite('SessionChangesEditor chat changes loading', () => {
 		await opened;
 		editor.clearInput();
 
-		assert.deepStrictEqual({ whileOtherChatLoads, whileChatLoads, chatLoaded }, {
-			whileOtherChatLoads: { shown: true, pending: false },
-			whileChatLoads: { shown: true, pending: true },
-			chatLoaded: { shown: true, pending: false },
-		});
+		assert.deepStrictEqual(
+			{ whileOtherChatLoads, whileChatLoads, chatLoaded },
+			{
+				whileOtherChatLoads: { shown: true, pending: false },
+				whileChatLoads: { shown: true, pending: true },
+				chatLoaded: { shown: true, pending: false }
+			}
+		);
 	});
 });

@@ -22,7 +22,6 @@ import { ChatThinkingStyleContentPart } from './chatThinkingStyleContentPart.js'
  * readable without a click.
  */
 export class ChatAutoModeResolutionContentPart extends ChatThinkingStyleContentPart {
-
 	private readonly isRouting: boolean;
 
 	/** Whether this is a resolved model-router line, which stays out of the completed-steps disclosure. */
@@ -44,7 +43,7 @@ export class ChatAutoModeResolutionContentPart extends ChatThinkingStyleContentP
 		context: IChatContentPartRenderContext,
 		@IHoverService hoverService: IHoverService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super(autoModeRoutingTitle(content), context, undefined, hoverService, configurationService, telemetryService);
 
@@ -66,13 +65,15 @@ export class ChatAutoModeResolutionContentPart extends ChatThinkingStyleContentP
 			// The logo leads the row, because the routing service can write the sentence that names the model.
 			const logoElement = createModelProviderLogo(logo);
 			const logosEnabled = observeModelLogosEnabled(configurationService);
-			this._register(autorun(reader => {
-				if (logosEnabled.read(reader)) {
-					collapseButton.element.insertBefore(logoElement, collapseButton.labelElement);
-				} else {
-					logoElement.remove();
-				}
-			}));
+			this._register(
+				autorun(reader => {
+					if (logosEnabled.read(reader)) {
+						collapseButton.element.insertBefore(logoElement, collapseButton.labelElement);
+					} else {
+						logoElement.remove();
+					}
+				})
+			);
 		}
 		const reason = autoModeRoutingHover(content);
 		const button = collapseButton?.element;
@@ -103,12 +104,14 @@ export class ChatAutoModeResolutionContentPart extends ChatThinkingStyleContentP
 		if (this.isRouting && element.isComplete) {
 			return false;
 		}
-		return other.resolved?.id === this.content.resolved?.id
-			&& other.resolved?.reason === this.content.resolved?.reason
-			&& other.preference === this.content.preference
-			&& other.effort === this.content.effort
-			&& other.contextSize === this.content.contextSize
-			&& other.switchedFrom === this.content.switchedFrom
-			&& other.decisionChat === this.content.decisionChat;
+		return (
+			other.resolved?.id === this.content.resolved?.id &&
+			other.resolved?.reason === this.content.resolved?.reason &&
+			other.preference === this.content.preference &&
+			other.effort === this.content.effort &&
+			other.contextSize === this.content.contextSize &&
+			other.switchedFrom === this.content.switchedFrom &&
+			other.decisionChat === this.content.decisionChat
+		);
 	}
 }

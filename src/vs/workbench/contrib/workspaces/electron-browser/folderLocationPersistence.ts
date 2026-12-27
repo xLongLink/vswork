@@ -49,7 +49,6 @@ export const FOLDER_LOCATION_RESOLUTION_TIMEOUT = 60000;
  * is confirmed once the window left the mode and shows its own folder again.
  */
 export class FolderLocationPersistenceContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.folderLocationPersistence';
 
 	constructor(
@@ -61,22 +60,28 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 		@INotificationService private readonly notificationService: INotificationService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@ILogService private readonly logService: ILogService,
-		@IAgentsModeService private readonly agentsModeService: IAgentsModeService,
+		@IAgentsModeService private readonly agentsModeService: IAgentsModeService
 	) {
 		super();
 
-		this._register(this.folderLocationService.onDidChangeLocation(e => {
-			if (!this.agentsModeService.isActive) {
-				this.persist(this.folderLocationService.getLocation(e.folder));
-			}
-		}));
+		this._register(
+			this.folderLocationService.onDidChangeLocation(e => {
+				if (!this.agentsModeService.isActive) {
+					this.persist(this.folderLocationService.getLocation(e.folder));
+				}
+			})
+		);
 
 		const missing = environmentService.folderLocationMissing;
 		if (missing) {
 			this.notificationService.notify({
 				id: 'workbench.folderLocationMissing',
 				severity: Severity.Warning,
-				message: localize('folderLocationMissing', "The folder location '{0}' no longer exists. The folder was opened at its primary location.", missing.label)
+				message: localize(
+					'folderLocationMissing',
+					"The folder location '{0}' no longer exists. The folder was opened at its primary location.",
+					missing.label
+				)
 			});
 		}
 
@@ -91,11 +96,11 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 				this.restore(persisted, cts.token);
 			}
 		} else if (!this.agentsModeService.isActive) {
-
 			// A switch may have been confirmed before this contribution was instantiated
 			const current = this.contextService.getWorkspace();
 			const folder = current.folders[0];
-			const confirmed = folder && isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(current)) ? this.folderLocationService.getLocation(folder) : undefined;
+			const confirmed =
+				folder && isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(current)) ? this.folderLocationService.getLocation(folder) : undefined;
 			if (confirmed) {
 				this.persist(confirmed);
 			}
@@ -103,7 +108,9 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 	}
 
 	private persist(location: IResolvedFolderLocation | undefined): void {
-		const value: IWindowFolderLocation | undefined = location ? { uri: location.uri.toString(), label: location.label, providerId: location.providerId } : undefined;
+		const value: IWindowFolderLocation | undefined = location
+			? { uri: location.uri.toString(), label: location.label, providerId: location.providerId }
+			: undefined;
 		this.nativeHostService.setWindowFolderLocation(value);
 	}
 
@@ -133,7 +140,6 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 			if (this.folderLocationService.isAtAlternateLocation(folder)) {
 				this.nativeHostService.setWindowFolderLocation(undefined); // moved to another location in the meantime
 			} else {
-
 				// The window could not start at the persisted location, for example because it is gone
 				this.discard(persisted);
 			}
@@ -144,7 +150,12 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 		const primary = workspace.uri ?? workspace.folders[0].uri;
 
 		const resolved = await this.resolve(primary, location, token, FOLDER_LOCATION_RESTORE_TIMEOUT);
-		if (token.isCancellationRequested || this.agentsModeService.isActive || this.folderLocationService.getLocation(this.contextService.getWorkspace().folders[0]) || !this.isAtAlternate(location)) {
+		if (
+			token.isCancellationRequested ||
+			this.agentsModeService.isActive ||
+			this.folderLocationService.getLocation(this.contextService.getWorkspace().folders[0]) ||
+			!this.isAtAlternate(location)
+		) {
 			return; // disposed, switched by someone else, or entered Agents mode in the meantime
 		}
 
@@ -168,7 +179,10 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 			const source = store.add(new CancellationTokenSource(token));
 			let signal: (() => void) | undefined;
 			const notify = () => signal?.();
-			const nextSignal = () => new Promise<void>(resolve => { signal = resolve; });
+			const nextSignal = () =>
+				new Promise<void>(resolve => {
+					signal = resolve;
+				});
 
 			let expired = false;
 			if (deadline !== undefined) {
@@ -177,10 +191,12 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 					notify();
 				}, deadline);
 				const limit = setTimeout(() => source.cancel(), FOLDER_LOCATION_RESOLUTION_TIMEOUT);
-				store.add(toDisposable(() => {
-					clearTimeout(expire);
-					clearTimeout(limit);
-				}));
+				store.add(
+					toDisposable(() => {
+						clearTimeout(expire);
+						clearTimeout(limit);
+					})
+				);
 			}
 			store.add(source.token.onCancellationRequested(notify));
 			store.add(token.onCancellationRequested(() => store.dispose()));
@@ -199,7 +215,10 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 				const seen = generation;
 				const attempt = new CancellationTokenSource(source.token);
 				currentAttempt.value = toDisposable(() => attempt.dispose(true));
-				const answer = this.folderLocationService.resolveLocation(primary, location, attempt.token).then(resolved => ({ resolved }), () => ({ resolved: undefined }));
+				const answer = this.folderLocationService.resolveLocation(primary, location, attempt.token).then(
+					resolved => ({ resolved }),
+					() => ({ resolved: undefined })
+				);
 				let outcome: { readonly resolved: IResolvedFolderLocation | undefined } | undefined;
 				try {
 					while (!outcome && generation === seen && !source.token.isCancellationRequested) {
@@ -240,15 +259,19 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 		const handle = this.notificationService.prompt(
 			Severity.Warning,
 			localize('folderLocationUnconfirmed', "The folder location '{0}' could not be confirmed. The folder is still open there.", persisted.label),
-			[{
-				label: localize('returnToPrimaryFolderLocation', "Return to Primary Location"),
-				run: () => {
-					if (this.isStillAt(primary, location)) {
-						return this.workspaceEditingService.setFolderLocation(primary, { reason: 'user' }).catch(error => this.logService.error('Failed to return the folder to its primary location', error));
+			[
+				{
+					label: localize('returnToPrimaryFolderLocation', 'Return to Primary Location'),
+					run: () => {
+						if (this.isStillAt(primary, location)) {
+							return this.workspaceEditingService
+								.setFolderLocation(primary, { reason: 'user' })
+								.catch(error => this.logService.error('Failed to return the folder to its primary location', error));
+						}
+						return undefined;
 					}
-					return undefined;
 				}
-			}],
+			],
 			{ sticky: true }
 		);
 
@@ -273,10 +296,14 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 	private isStillAt(primary: URI, location: URI): boolean {
 		const workspace = this.contextService.getWorkspace();
 		const folder = workspace.folders[0];
-		return !!folder && !this.agentsModeService.isActive && isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(workspace))
-			&& this.uriIdentityService.extUri.isEqual(workspace.uri ?? folder.uri, primary)
-			&& !this.folderLocationService.getLocation(folder)
-			&& this.isAtAlternate(location);
+		return (
+			!!folder &&
+			!this.agentsModeService.isActive &&
+			isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(workspace)) &&
+			this.uriIdentityService.extUri.isEqual(workspace.uri ?? folder.uri, primary) &&
+			!this.folderLocationService.getLocation(folder) &&
+			this.isAtAlternate(location)
+		);
 	}
 
 	private discard(persisted: IWindowFolderLocation): void {
@@ -284,7 +311,11 @@ export class FolderLocationPersistenceContribution extends Disposable implements
 		this.notificationService.notify({
 			id: 'workbench.folderLocationRestoreFailed',
 			severity: Severity.Warning,
-			message: localize('folderLocationRestoreFailed', "Could not restore the folder location '{0}'. The folder is open at its primary location.", persisted.label)
+			message: localize(
+				'folderLocationRestoreFailed',
+				"Could not restore the folder location '{0}'. The folder is open at its primary location.",
+				persisted.label
+			)
 		});
 	}
 }

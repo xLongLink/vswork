@@ -20,11 +20,27 @@ import { Disposable } from '../../../../../../base/common/lifecycle.js';
 import { ScrollbarVisibility } from '../../../../../../base/common/scrollable.js';
 import { generateUuid } from '../../../../../../base/common/uuid.js';
 import { localize } from '../../../../../../nls.js';
-import { AgentCustomizationInstallationValueCategory, IAgentCustomizationInstallationAnswers, IAgentCustomizationInstallationChoice, IAgentCustomizationInstallationConfigurationRequest, IAgentCustomizationInstallationSecretPrompt, IAgentCustomizationInstallationValuePrompt } from '../../../../../../platform/agentHost/common/agent.js';
-import { configuredNumberPattern, configuredVariableReferencePattern, maxConfiguredValueBytes } from '../../../../../../platform/agentHost/common/customizationInstallationValues.js';
+import {
+	AgentCustomizationInstallationValueCategory,
+	IAgentCustomizationInstallationAnswers,
+	IAgentCustomizationInstallationChoice,
+	IAgentCustomizationInstallationConfigurationRequest,
+	IAgentCustomizationInstallationSecretPrompt,
+	IAgentCustomizationInstallationValuePrompt
+} from '../../../../../../platform/agentHost/common/agent.js';
+import {
+	configuredNumberPattern,
+	configuredVariableReferencePattern,
+	maxConfiguredValueBytes
+} from '../../../../../../platform/agentHost/common/customizationInstallationValues.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { IContextViewService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { defaultButtonStyles, defaultCheckboxStyles, defaultSelectBoxStyles, getInputBoxStyle } from '../../../../../../platform/theme/browser/defaultStyles.js';
+import {
+	defaultButtonStyles,
+	defaultCheckboxStyles,
+	defaultSelectBoxStyles,
+	getInputBoxStyle
+} from '../../../../../../platform/theme/browser/defaultStyles.js';
 import { hasNativeContextMenu } from '../../../../../../platform/window/common/window.js';
 import { settingsTextInputBorder } from '../../../../preferences/common/settingsEditorColorRegistry.js';
 
@@ -79,29 +95,31 @@ function splitLines(text: string): string[] {
 /** UI validation for one configured value; the host revalidates and the runtime remains authoritative. */
 function validateConfiguredValue(value: IAgentCustomizationInstallationValuePrompt, input: string, omittable: boolean): string | undefined {
 	if (!input) {
-		return omittable ? undefined : localize('agentHost.customizationInstall.valueRequired', "A value is required.");
+		return omittable ? undefined : localize('agentHost.customizationInstall.valueRequired', 'A value is required.');
 	}
 	if (input.includes('\0') || new TextEncoder().encode(input).byteLength > maxConfiguredValueBytes) {
-		return localize('agentHost.customizationInstall.valueInvalid', "This value is not allowed.");
+		return localize('agentHost.customizationInstall.valueInvalid', 'This value is not allowed.');
 	}
 	if (value.valueType === 'number') {
-		return configuredNumberPattern.test(input) ? undefined : localize('agentHost.customizationInstall.numberInvalid', "Enter a number, for example 42 or -1.5e3.");
+		return configuredNumberPattern.test(input)
+			? undefined
+			: localize('agentHost.customizationInstall.numberInvalid', 'Enter a number, for example 42 or -1.5e3.');
 	}
 	return configuredVariableReferencePattern.test(input)
-		? localize('agentHost.customizationInstall.variableReference', "Variable references such as $NAME or ${NAME} are not allowed.")
+		? localize('agentHost.customizationInstall.variableReference', 'Variable references such as $NAME or ${NAME} are not allowed.')
 		: undefined;
 }
 
 /** UI validation for a secret, matching the host's checks. Never echoes the secret. */
 function validateSecret(input: string): string | undefined {
 	if (!input) {
-		return localize('agentHost.customizationInstall.secretRequired', "A value is required.");
+		return localize('agentHost.customizationInstall.secretRequired', 'A value is required.');
 	}
 	if (input.includes('\0')) {
-		return localize('agentHost.customizationInstall.secretInvalid', "This secret contains characters that are not allowed.");
+		return localize('agentHost.customizationInstall.secretInvalid', 'This secret contains characters that are not allowed.');
 	}
 	return new TextEncoder().encode(input).byteLength > maxConfiguredValueBytes
-		? localize('agentHost.customizationInstall.secretTooLong', "This secret is longer than {0} bytes.", maxConfiguredValueBytes)
+		? localize('agentHost.customizationInstall.secretTooLong', 'This secret is longer than {0} bytes.', maxConfiguredValueBytes)
 		: undefined;
 }
 
@@ -109,14 +127,14 @@ function validateSecret(input: string): string | undefined {
 function getGroupLabel(category: AgentCustomizationInstallationValueCategory): string {
 	switch (category) {
 		case 'header':
-			return localize('mcpInstallForm.group.headers', "Headers");
+			return localize('mcpInstallForm.group.headers', 'Headers');
 		case 'url-variable':
-			return localize('mcpInstallForm.group.urlVariables', "URL Variables");
+			return localize('mcpInstallForm.group.urlVariables', 'URL Variables');
 		case 'environment-variable':
-			return localize('mcpInstallForm.group.environmentVariables', "Environment Variables");
+			return localize('mcpInstallForm.group.environmentVariables', 'Environment Variables');
 		case 'runtime-argument':
 		case 'package-argument':
-			return localize('mcpInstallForm.group.arguments', "Arguments");
+			return localize('mcpInstallForm.group.arguments', 'Arguments');
 	}
 }
 
@@ -128,7 +146,6 @@ function getGroupLabel(category: AgentCustomizationInstallationValueCategory): s
  * All text of the request is untrusted and only ever rendered as plain text.
  */
 export class McpServerInstallForm extends Disposable {
-
 	private readonly _onDidSubmit = this._register(new Emitter<IAgentCustomizationInstallationAnswers>());
 	/** Fires with the answers for the selected connection, once all of its fields are valid. */
 	readonly onDidSubmit = this._onDidSubmit.event;
@@ -152,22 +169,26 @@ export class McpServerInstallForm extends Disposable {
 		container: HTMLElement,
 		private readonly request: IAgentCustomizationInstallationConfigurationRequest,
 		@IContextViewService private readonly contextViewService: IContextViewService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 
-		const title = localize('mcpInstallForm.title', "Install {0}", request.displayName);
+		const title = localize('mcpInstallForm.title', 'Install {0}', request.displayName);
 		this.element = DOM.append(container, $('.mcp-config-form.mcp-install-form', { role: 'form', 'aria-label': title }));
 		DOM.append(this.element, $('.mcp-install-form-title', { role: 'heading', 'aria-level': '2' }, title));
 
 		// The fields scroll when the host is shorter than the form; the title and the footer stay in view.
 		const viewport = $('.mcp-install-form-viewport');
 		const body = DOM.append(viewport, $('.mcp-install-form-body'));
-		this.scrollable = this._register(new DomScrollableElement(viewport, { horizontal: ScrollbarVisibility.Hidden, vertical: ScrollbarVisibility.Visible, useShadows: false }));
+		this.scrollable = this._register(
+			new DomScrollableElement(viewport, { horizontal: ScrollbarVisibility.Hidden, vertical: ScrollbarVisibility.Visible, useShadows: false })
+		);
 		const scrollableNode = this.scrollable.getDomNode();
 		scrollableNode.classList.add('mcp-install-form-scrollable');
 		this.element.appendChild(scrollableNode);
-		const resizeObserver = this._register(new DOM.DisposableResizeObserver('McpServerInstallForm.scrollable', () => this.layout(), DOM.getWindow(container)));
+		const resizeObserver = this._register(
+			new DOM.DisposableResizeObserver('McpServerInstallForm.scrollable', () => this.layout(), DOM.getWindow(container))
+		);
 		this._register(resizeObserver.observe(scrollableNode));
 		this._register(resizeObserver.observe(body));
 		// Moving focus to a field out of view scrolls the viewport without going through the scrollbar.
@@ -176,23 +197,25 @@ export class McpServerInstallForm extends Disposable {
 		const recommended = request.choices.findIndex(choice => choice.choiceId === request.recommendedChoiceId);
 		const initial = Math.max(0, recommended);
 		if (request.choices.length > 1) {
-			const label = localize('mcpInstallForm.connection', "Connection");
+			const label = localize('mcpInstallForm.connection', 'Connection');
 			const field = DOM.append(body, $('.mcp-config-form-field'));
 			this.appendLabel(field, { text: label });
-			this.transportRadio = this._register(new Radio({
-				className: 'segmented',
-				ariaLabel: label,
-				items: request.choices.map((choice, index) => {
-					const text = index === recommended ? localize('mcpInstallForm.recommended', "{0} (Recommended)", choice.transport) : choice.transport;
-					return {
-						// Radio labels render `$(icon)` syntax.
-						text: escapeIcons(text),
-						ariaLabel: text,
-						tooltip: choice.endpointSummary ?? choice.command,
-						isActive: index === initial,
-					};
-				}),
-			}));
+			this.transportRadio = this._register(
+				new Radio({
+					className: 'segmented',
+					ariaLabel: label,
+					items: request.choices.map((choice, index) => {
+						const text = index === recommended ? localize('mcpInstallForm.recommended', '{0} (Recommended)', choice.transport) : choice.transport;
+						return {
+							// Radio labels render `$(icon)` syntax.
+							text: escapeIcons(text),
+							ariaLabel: text,
+							tooltip: choice.endpointSummary ?? choice.command,
+							isActive: index === initial
+						};
+					})
+				})
+			);
 			field.appendChild(this.transportRadio.domNode);
 			this._register(this.transportRadio.onDidSelect(index => this.select(this.sections[index])));
 		}
@@ -203,23 +226,25 @@ export class McpServerInstallForm extends Disposable {
 		const footer = DOM.append(this.element, $('.mcp-config-form-footer'));
 		this.notice = DOM.append(footer, $('.mcp-config-form-hint.mcp-install-form-notice'));
 		const cancelButton = this._register(new Button(footer, { ...defaultButtonStyles, secondary: true }));
-		cancelButton.label = localize('mcpInstallForm.cancel', "Cancel");
+		cancelButton.label = localize('mcpInstallForm.cancel', 'Cancel');
 		this._register(cancelButton.onDidClick(() => this._onDidCancel.fire()));
 		this.installButton = this._register(new Button(footer, defaultButtonStyles));
-		this.installButton.label = localize('mcpInstallForm.install', "Install");
+		this.installButton.label = localize('mcpInstallForm.install', 'Install');
 		this._register(this.installButton.onDidClick(() => this.submit()));
 
-		this._register(DOM.addStandardDisposableListener(this.element, DOM.EventType.KEY_DOWN, e => {
-			if (e.equals(KeyCode.Enter) && DOM.isHTMLInputElement(e.target)) {
-				e.preventDefault();
-				this.submit();
-			} else if (e.equals(KeyCode.Escape)) {
-				// Handled here, so the surface the form is shown in does not close as well.
-				e.preventDefault();
-				e.stopPropagation();
-				this._onDidCancel.fire();
-			}
-		}));
+		this._register(
+			DOM.addStandardDisposableListener(this.element, DOM.EventType.KEY_DOWN, e => {
+				if (e.equals(KeyCode.Enter) && DOM.isHTMLInputElement(e.target)) {
+					e.preventDefault();
+					this.submit();
+				} else if (e.equals(KeyCode.Escape)) {
+					// Handled here, so the surface the form is shown in does not close as well.
+					e.preventDefault();
+					e.stopPropagation();
+					this._onDidCancel.fire();
+				}
+			})
+		);
 
 		this.active = this.sections[initial];
 		this.select(this.active);
@@ -249,23 +274,27 @@ export class McpServerInstallForm extends Disposable {
 			DOM.append(this.summary, $('dt', undefined, term));
 			DOM.append(this.summary, $(code ? 'dd.mcp-install-form-code' : 'dd', undefined, description));
 		};
-		addRow(localize('mcpInstallForm.server', "Server"), this.request.serverName);
+		addRow(localize('mcpInstallForm.server', 'Server'), this.request.serverName);
 		if (this.request.target !== this.request.serverName) {
-			addRow(localize('mcpInstallForm.destination', "Destination"), this.request.target);
+			addRow(localize('mcpInstallForm.destination', 'Destination'), this.request.target);
 		}
 		if (choice.command !== undefined) {
-			addRow(localize('mcpInstallForm.command', "Command"), toPlaceholders(choice.command), true);
+			addRow(localize('mcpInstallForm.command', 'Command'), toPlaceholders(choice.command), true);
 		} else if (choice.endpointSummary !== undefined) {
-			addRow(localize('mcpInstallForm.endpoint', "Endpoint"), choice.endpointSummary, true);
+			addRow(localize('mcpInstallForm.endpoint', 'Endpoint'), choice.endpointSummary, true);
 		}
 		const env = Object.entries(choice.env ?? {});
 		if (env.length) {
-			addRow(localize('mcpInstallForm.environment', "Environment"), env.map(([name, value]) => `${name}=${toPlaceholders(value)}`).join('\n'), true);
+			addRow(localize('mcpInstallForm.environment', 'Environment'), env.map(([name, value]) => `${name}=${toPlaceholders(value)}`).join('\n'), true);
 		}
 
-		this.notice.textContent = choice.command !== undefined
-			? localize('mcpInstallForm.localNotice', "MCP servers can run tools and access local files. Only install servers from sources you trust.")
-			: localize('mcpInstallForm.remoteNotice', "MCP servers can run tools and access external services. Only install servers from sources you trust.");
+		this.notice.textContent =
+			choice.command !== undefined
+				? localize('mcpInstallForm.localNotice', 'MCP servers can run tools and access local files. Only install servers from sources you trust.')
+				: localize(
+						'mcpInstallForm.remoteNotice',
+						'MCP servers can run tools and access external services. Only install servers from sources you trust.'
+					);
 		this.layout();
 	}
 
@@ -287,8 +316,10 @@ export class McpServerInstallForm extends Disposable {
 		}
 		this._onDidSubmit.fire({
 			choiceId: choice.choiceId,
-			inputs: choice.values.flatMap((value, index) => values[index].getValues().map(entry => ({ key: value.key, category: value.category, value: entry }))),
-			secrets: choice.secrets.map((secret, index) => ({ placeholder: secret.placeholder, value: secrets[index].getValues()[0] })),
+			inputs: choice.values.flatMap((value, index) =>
+				values[index].getValues().map(entry => ({ key: value.key, category: value.category, value: entry }))
+			),
+			secrets: choice.secrets.map((secret, index) => ({ placeholder: secret.placeholder, value: secrets[index].getValues()[0] }))
 		});
 	}
 
@@ -309,7 +340,7 @@ export class McpServerInstallForm extends Disposable {
 			choice,
 			element,
 			values: choice.values.map(value => this.createValueField(getGroup(getGroupLabel(value.category)), value)),
-			secrets: choice.secrets.map(secret => this.createSecretField(getGroup(localize('mcpInstallForm.group.secrets', "Secrets")), secret)),
+			secrets: choice.secrets.map(secret => this.createSecretField(getGroup(localize('mcpInstallForm.group.secrets', 'Secrets')), secret))
 		};
 	}
 
@@ -318,17 +349,21 @@ export class McpServerInstallForm extends Disposable {
 		const label: IFieldLabel = {
 			text: value.title ?? value.key,
 			key: value.title !== undefined && value.title !== value.key ? value.key : undefined,
-			optional: omittable && value.defaultValue === undefined,
+			optional: omittable && value.defaultValue === undefined
 		};
-		const allowed = value.valueType === 'enum' ? value.enumValues ?? [] : value.valueType === 'boolean' ? ['true', 'false'] : undefined;
-		const defaultPlaceholder = value.defaultValue !== undefined ? localize('mcpInstallForm.defaultPlaceholder', "Default: {0}", value.defaultValue) : undefined;
+		const allowed = value.valueType === 'enum' ? (value.enumValues ?? []) : value.valueType === 'boolean' ? ['true', 'false'] : undefined;
+		const defaultPlaceholder =
+			value.defaultValue !== undefined ? localize('mcpInstallForm.defaultPlaceholder', 'Default: {0}', value.defaultValue) : undefined;
 
 		if (value.isRepeated) {
 			return this.createInputField(parent, {
 				label,
-				hints: [value.description, allowed
-					? localize('mcpInstallForm.repeatedAllowedHint', "Enter one value per line: {0}", allowed.join(', '))
-					: localize('mcpInstallForm.repeatedHint', "Enter one value per line.")],
+				hints: [
+					value.description,
+					allowed
+						? localize('mcpInstallForm.repeatedAllowedHint', 'Enter one value per line: {0}', allowed.join(', '))
+						: localize('mcpInstallForm.repeatedHint', 'Enter one value per line.')
+				],
 				placeholder: defaultPlaceholder,
 				multiline: true,
 				validate: text => {
@@ -337,15 +372,16 @@ export class McpServerInstallForm extends Disposable {
 						return validateConfiguredValue(value, '', omittable);
 					}
 					for (const [index, line] of lines.entries()) {
-						const error = allowed && !allowed.includes(line)
-							? localize('mcpInstallForm.notAllowed', "Enter one of: {0}", allowed.join(', '))
-							: validateConfiguredValue(value, line, false);
+						const error =
+							allowed && !allowed.includes(line)
+								? localize('mcpInstallForm.notAllowed', 'Enter one of: {0}', allowed.join(', '))
+								: validateConfiguredValue(value, line, false);
 						if (error) {
-							return localize('mcpInstallForm.lineError', "Line {0}: {1}", index + 1, error);
+							return localize('mcpInstallForm.lineError', 'Line {0}: {1}', index + 1, error);
 						}
 					}
 					return undefined;
-				},
+				}
 			});
 		}
 		// On or off is enough unless leaving the value out is a third answer, which the choices below offer.
@@ -353,25 +389,29 @@ export class McpServerInstallForm extends Disposable {
 			return this.createCheckboxField(parent, value, label);
 		}
 		if (allowed) {
-			const unset = value.defaultValue !== undefined
-				? localize('mcpInstallForm.useDefault', "Default ({0})", value.defaultValue)
-				: omittable ? localize('mcpInstallForm.notSet', "Not set") : localize('mcpInstallForm.selectValue', "Select a value");
+			const unset =
+				value.defaultValue !== undefined
+					? localize('mcpInstallForm.useDefault', 'Default ({0})', value.defaultValue)
+					: omittable
+						? localize('mcpInstallForm.notSet', 'Not set')
+						: localize('mcpInstallForm.selectValue', 'Select a value');
 			return this.createSelectField(parent, value, label, unset, allowed, omittable);
 		}
 		return this.createInputField(parent, {
 			label,
 			hints: [value.description],
-			placeholder: defaultPlaceholder ?? (value.valueType === 'path' ? localize('mcpInstallForm.pathPlaceholder', "Path on the Agent Host machine") : undefined),
-			validate: text => validateConfiguredValue(value, text, omittable),
+			placeholder:
+				defaultPlaceholder ?? (value.valueType === 'path' ? localize('mcpInstallForm.pathPlaceholder', 'Path on the Agent Host machine') : undefined),
+			validate: text => validateConfiguredValue(value, text, omittable)
 		});
 	}
 
 	private createSecretField(parent: HTMLElement, secret: IAgentCustomizationInstallationSecretPrompt): IInstallFormField {
 		return this.createInputField(parent, {
 			label: { text: secret.title ?? secret.key, key: secret.title !== undefined && secret.title !== secret.key ? secret.key : undefined },
-			hints: [localize('mcpInstallForm.secretHint', "Stored by the Agent Host and never shown again.")],
+			hints: [localize('mcpInstallForm.secretHint', 'Stored by the Agent Host and never shown again.')],
 			password: true,
-			validate: validateSecret,
+			validate: validateSecret
 		});
 	}
 
@@ -379,21 +419,23 @@ export class McpServerInstallForm extends Disposable {
 		const field = DOM.append(parent, $('.mcp-config-form-field'));
 		this.appendLabel(field, options.label);
 		// Problems show below the field rather than in a popup, so several can be read at once.
-		const input = this._register(new InputBox(field, undefined, {
-			ariaLabel: this.getAriaLabel(options.label),
-			placeholder: options.placeholder,
-			type: options.password ? 'password' : 'text',
-			flexibleHeight: options.multiline,
-			flexibleMaxHeight: 160,
-			inputBoxStyles: formInputBoxStyles,
-			validationOptions: {
-				validation: text => {
-					const error = options.validate(text);
-					setError(error);
-					return error ? { type: MessageType.ERROR } : null;
-				},
-			},
-		}));
+		const input = this._register(
+			new InputBox(field, undefined, {
+				ariaLabel: this.getAriaLabel(options.label),
+				placeholder: options.placeholder,
+				type: options.password ? 'password' : 'text',
+				flexibleHeight: options.multiline,
+				flexibleMaxHeight: 160,
+				inputBoxStyles: formInputBoxStyles,
+				validationOptions: {
+					validation: text => {
+						const error = options.validate(text);
+						setError(error);
+						return error ? { type: MessageType.ERROR } : null;
+					}
+				}
+			})
+		);
 		if (options.multiline) {
 			this.multilineInputs.push(input);
 		}
@@ -401,22 +443,28 @@ export class McpServerInstallForm extends Disposable {
 		return {
 			validate: () => input.validate() === undefined,
 			focus: () => input.focus(),
-			getValues: () => options.multiline ? splitLines(input.value) : input.value ? [input.value] : [],
+			getValues: () => (options.multiline ? splitLines(input.value) : input.value ? [input.value] : [])
 		};
 	}
 
-	private createSelectField(parent: HTMLElement, value: IAgentCustomizationInstallationValuePrompt, label: IFieldLabel, unset: string, allowed: readonly string[], omittable: boolean): IInstallFormField {
+	private createSelectField(
+		parent: HTMLElement,
+		value: IAgentCustomizationInstallationValuePrompt,
+		label: IFieldLabel,
+		unset: string,
+		allowed: readonly string[],
+		omittable: boolean
+	): IInstallFormField {
 		const field = DOM.append(parent, $('.mcp-config-form-field'));
 		this.appendLabel(field, label);
 		// The first option leaves the value unset.
 		let selected = 0;
-		const select = this._register(new SelectBox(
-			[{ text: unset }, ...allowed.map(text => ({ text }))],
-			selected,
-			this.contextViewService,
-			defaultSelectBoxStyles,
-			{ useCustomDrawn: !hasNativeContextMenu(this.configurationService), ariaLabel: this.getAriaLabel(label) },
-		));
+		const select = this._register(
+			new SelectBox([{ text: unset }, ...allowed.map(text => ({ text }))], selected, this.contextViewService, defaultSelectBoxStyles, {
+				useCustomDrawn: !hasNativeContextMenu(this.configurationService),
+				ariaLabel: this.getAriaLabel(label)
+			})
+		);
 		const container = DOM.append(field, $('.mcp-install-form-select'));
 		select.render(container);
 		// A select box renders its `<select>`, which is what takes focus, as the only child of the empty container.
@@ -426,14 +474,16 @@ export class McpServerInstallForm extends Disposable {
 			setError(error);
 			return !error;
 		};
-		this._register(select.onDidSelect(e => {
-			selected = e.index;
-			validate();
-		}));
+		this._register(
+			select.onDidSelect(e => {
+				selected = e.index;
+				validate();
+			})
+		);
 		return {
 			validate,
 			focus: () => select.focus(),
-			getValues: () => selected === 0 ? [] : [allowed[selected - 1]],
+			getValues: () => (selected === 0 ? [] : [allowed[selected - 1]])
 		};
 	}
 
@@ -443,15 +493,17 @@ export class McpServerInstallForm extends Disposable {
 		const checkbox = this._register(new Checkbox(this.getAriaLabel(label), value.defaultValue === 'true', defaultCheckboxStyles));
 		row.appendChild(checkbox.domNode);
 		const labelElement = this.appendLabel(row, label);
-		this._register(DOM.addDisposableListener(labelElement, DOM.EventType.CLICK, () => {
-			checkbox.checked = !checkbox.checked;
-		}));
+		this._register(
+			DOM.addDisposableListener(labelElement, DOM.EventType.CLICK, () => {
+				checkbox.checked = !checkbox.checked;
+			})
+		);
 		this.appendMessages(field, checkbox.domNode, [value.description]);
 		return {
 			validate: () => true,
 			focus: () => checkbox.focus(),
 			// Unchecked only needs saying when leaving the value out would mean something else.
-			getValues: () => checkbox.checked ? ['true'] : value.required || value.defaultValue === 'true' ? ['false'] : [],
+			getValues: () => (checkbox.checked ? ['true'] : value.required || value.defaultValue === 'true' ? ['false'] : [])
 		};
 	}
 
@@ -461,14 +513,14 @@ export class McpServerInstallForm extends Disposable {
 			DOM.append(element, $('span.mcp-install-form-key', undefined, label.key));
 		}
 		if (label.optional) {
-			DOM.append(element, $('span.mcp-config-form-optional', undefined, localize('mcpInstallForm.optional', "(optional)")));
+			DOM.append(element, $('span.mcp-config-form-optional', undefined, localize('mcpInstallForm.optional', '(optional)')));
 		}
 		return element;
 	}
 
 	private getAriaLabel(label: IFieldLabel): string {
-		const name = label.key !== undefined ? localize('mcpInstallForm.labelWithKey', "{0}, {1}", label.text, label.key) : label.text;
-		return label.optional ? localize('mcpInstallForm.optionalAriaLabel', "{0}, optional", name) : name;
+		const name = label.key !== undefined ? localize('mcpInstallForm.labelWithKey', '{0}, {1}', label.text, label.key) : label.text;
+		return label.optional ? localize('mcpInstallForm.optionalAriaLabel', '{0}, optional', name) : name;
 	}
 
 	/**

@@ -72,17 +72,27 @@ export class WindowCanvasInput extends EditorInput {
 
 	constructor(
 		readonly descriptor: IWindowCanvasDescriptor,
-		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService
 	) {
 		super();
 		this.resource = URI.from({ scheme: Schemas.vscodeWindowCanvas, path: `/${descriptor.id}` });
 	}
 
-	override get typeId(): string { return WindowCanvasInput.ID; }
-	override get editorId(): string { return WindowCanvasInput.EDITOR_ID; }
-	override get capabilities(): EditorInputCapabilities { return EditorInputCapabilities.Readonly | EditorInputCapabilities.Singleton | EditorInputCapabilities.ForceReveal; }
-	override getName(): string { return this.descriptor.title; }
-	override getIcon(): ThemeIcon { return this.descriptor.icon; }
+	override get typeId(): string {
+		return WindowCanvasInput.ID;
+	}
+	override get editorId(): string {
+		return WindowCanvasInput.EDITOR_ID;
+	}
+	override get capabilities(): EditorInputCapabilities {
+		return EditorInputCapabilities.Readonly | EditorInputCapabilities.Singleton | EditorInputCapabilities.ForceReveal;
+	}
+	override getName(): string {
+		return this.descriptor.title;
+	}
+	override getIcon(): ThemeIcon {
+		return this.descriptor.icon;
+	}
 	override canMove(_source: GroupIdentifier, target: GroupIdentifier): true | string {
 		return this.editorGroupsService.getGroup(target)?.windowId === this.editorGroupsService.mainPart.windowId
 			? true
@@ -92,7 +102,7 @@ export class WindowCanvasInput extends EditorInput {
 		return WindowCanvasInput.getMainWindowOnlyMessage(); // a new window is never the main window
 	}
 	private static getMainWindowOnlyMessage(): string {
-		return localize('windowCanvas.mainWindowOnly', "This canvas can only be shown in the main window.");
+		return localize('windowCanvas.mainWindowOnly', 'This canvas can only be shown in the main window.');
 	}
 	override matches(other: EditorInput | IUntypedEditorInput): boolean {
 		return other instanceof WindowCanvasInput ? other.descriptor.id === this.descriptor.id : super.matches(other);

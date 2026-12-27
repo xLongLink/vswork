@@ -11,7 +11,16 @@ import { IRange, Range } from '../../../../../editor/common/core/range.js';
 import { OffsetRange } from '../../../../../editor/common/core/ranges/offsetRange.js';
 import { PositionOffsetTransformer } from '../../../../../editor/common/core/text/positionToOffset.js';
 import { isLocation } from '../../../../../editor/common/languages.js';
-import { chatAgentLeader, ChatRequestDynamicVariablePart, ChatRequestTextPart, ChatRequestToolPart, ChatRequestToolSetPart, chatVariableLeader, IParsedChatRequest, IParsedChatRequestPart } from '../requestParser/chatParserTypes.js';
+import {
+	chatAgentLeader,
+	ChatRequestDynamicVariablePart,
+	ChatRequestTextPart,
+	ChatRequestToolPart,
+	ChatRequestToolSetPart,
+	chatVariableLeader,
+	IParsedChatRequest,
+	IParsedChatRequestPart
+} from '../requestParser/chatParserTypes.js';
 import { IChatRequestVariableEntry, isAgentHostCompletionVariableEntry, isPastedTextArtifact } from './chatVariableEntries.js';
 import { IDynamicVariable } from './chatVariables.js';
 
@@ -106,7 +115,11 @@ interface IProjectedAnchor {
  * @returns `undefined` when the input contains no anchor, in which case the
  * input already is the prompt.
  */
-export function projectInlineAttachments(input: string, anchors: readonly IInlineAttachmentAnchor[], references: readonly IDynamicVariable[]): IInlineAttachmentProjection | undefined {
+export function projectInlineAttachments(
+	input: string,
+	anchors: readonly IInlineAttachmentAnchor[],
+	references: readonly IDynamicVariable[]
+): IInlineAttachmentProjection | undefined {
 	if (!input.includes(INLINE_ATTACHMENT_ANCHOR)) {
 		return undefined;
 	}
@@ -173,15 +186,17 @@ export function projectInlineAttachments(input: string, anchors: readonly IInlin
 	const inputPositions = new PositionOffsetTransformer(input);
 	const promptPositions = new PositionOffsetTransformer(text);
 
-	const toPromptRange = (inputRange: IRange): Range => Range.fromPositions(
-		promptPositions.getPosition(toPromptOffset(inputPositions.getOffset(new Position(inputRange.startLineNumber, inputRange.startColumn)))),
-		promptPositions.getPosition(toPromptOffset(inputPositions.getOffset(new Position(inputRange.endLineNumber, inputRange.endColumn)))),
-	);
+	const toPromptRange = (inputRange: IRange): Range =>
+		Range.fromPositions(
+			promptPositions.getPosition(toPromptOffset(inputPositions.getOffset(new Position(inputRange.startLineNumber, inputRange.startColumn)))),
+			promptPositions.getPosition(toPromptOffset(inputPositions.getOffset(new Position(inputRange.endLineNumber, inputRange.endColumn))))
+		);
 
-	const toInputRange = (promptRange: IRange): Range => Range.fromPositions(
-		inputPositions.getPosition(toInputOffset(promptPositions.getOffset(new Position(promptRange.startLineNumber, promptRange.startColumn)), 'start')),
-		inputPositions.getPosition(toInputOffset(promptPositions.getOffset(new Position(promptRange.endLineNumber, promptRange.endColumn)), 'end')),
-	);
+	const toInputRange = (promptRange: IRange): Range =>
+		Range.fromPositions(
+			inputPositions.getPosition(toInputOffset(promptPositions.getOffset(new Position(promptRange.startLineNumber, promptRange.startColumn)), 'start')),
+			inputPositions.getPosition(toInputOffset(promptPositions.getOffset(new Position(promptRange.endLineNumber, promptRange.endColumn)), 'end'))
+		);
 
 	const projectedReferences: IDynamicVariable[] = references.map(reference => ({ ...reference, range: toPromptRange(reference.range) }));
 	for (const item of projected) {
@@ -190,7 +205,7 @@ export function projectInlineAttachments(input: string, anchors: readonly IInlin
 				...item.anchor.reference,
 				// A pill's reference may have been restored from a prompt sent to the model, which the persisted prompt does not say.
 				promptText: item.anchor.promptText,
-				range: Range.fromPositions(promptPositions.getPosition(item.textStart), promptPositions.getPosition(item.textStart + item.anchor.text.length)),
+				range: Range.fromPositions(promptPositions.getPosition(item.textStart), promptPositions.getPosition(item.textStart + item.anchor.text.length))
 			});
 		}
 	}
@@ -201,7 +216,7 @@ export function projectInlineAttachments(input: string, anchors: readonly IInlin
 		replacements: projected.map(item => ({ inputOffset: item.inputOffset, text: item.replacement })),
 		toPromptOffset,
 		toPromptRange,
-		toInputRange,
+		toInputRange
 	};
 }
 
@@ -211,13 +226,15 @@ function isWhitespace(character: string): boolean {
 
 /** Makes a range relative to `origin`, as when the text that starts at `origin` is copied. */
 export function toRelativeRange(range: IRange, origin: IPosition): Range {
-	const toRelative = (lineNumber: number, column: number) => new Position(lineNumber - origin.lineNumber + 1, lineNumber === origin.lineNumber ? column - origin.column + 1 : column);
+	const toRelative = (lineNumber: number, column: number) =>
+		new Position(lineNumber - origin.lineNumber + 1, lineNumber === origin.lineNumber ? column - origin.column + 1 : column);
 	return Range.fromPositions(toRelative(range.startLineNumber, range.startColumn), toRelative(range.endLineNumber, range.endColumn));
 }
 
 /** Makes a range made relative by {@link toRelativeRange} absolute again, as when copied text is pasted at `origin`. */
 export function fromRelativeRange(range: IRange, origin: IPosition): Range {
-	const fromRelative = (lineNumber: number, column: number) => new Position(lineNumber + origin.lineNumber - 1, lineNumber === 1 ? column + origin.column - 1 : column);
+	const fromRelative = (lineNumber: number, column: number) =>
+		new Position(lineNumber + origin.lineNumber - 1, lineNumber === 1 ? column + origin.column - 1 : column);
 	return Range.fromPositions(fromRelative(range.startLineNumber, range.startColumn), fromRelative(range.endLineNumber, range.endColumn));
 }
 
@@ -252,12 +269,15 @@ function getMarkdownLinkLabel(name: string): string {
 /** The name of an attachment, as its pill shows it. */
 export function getAttachmentLabel(attachment: IChatRequestVariableEntry): string {
 	// A file that a completion referenced is named after the reference, such as `file:index.ts`.
-	const uri = attachment.kind === 'file' || attachment.kind === 'directory' || attachment.kind === 'promptFile' ? IChatRequestVariableEntry.toUri(attachment) : undefined;
+	const uri =
+		attachment.kind === 'file' || attachment.kind === 'directory' || attachment.kind === 'promptFile'
+			? IChatRequestVariableEntry.toUri(attachment)
+			: undefined;
 	if (uri) {
 		return basename(uri);
 	}
 	// The full name of a dropped image is its path.
-	return attachment.kind === 'image' ? attachment.name : attachment.fullName ?? attachment.name;
+	return attachment.kind === 'image' ? attachment.name : (attachment.fullName ?? attachment.name);
 }
 
 /** Where what an attachment stands for is, such as the URI of a file, or the link of a pull request. */
@@ -266,7 +286,11 @@ function getAttachmentLocation(attachment: IChatRequestVariableEntry): string | 
 		return attachment.id.slice(GITHUB_CONTEXT_ATTACHMENT_ID_PREFIX.length);
 	}
 	const withRange = (uri: URI, range: IRange | undefined) => {
-		const fragment = range ? (range.startLineNumber === range.endLineNumber ? `L${range.startLineNumber}` : `L${range.startLineNumber}-L${range.endLineNumber}`) : '';
+		const fragment = range
+			? range.startLineNumber === range.endLineNumber
+				? `L${range.startLineNumber}`
+				: `L${range.startLineNumber}-L${range.endLineNumber}`
+			: '';
 		return (fragment ? uri.with({ fragment }) : uri).toString();
 	};
 	switch (attachment.kind) {
@@ -341,7 +365,11 @@ export function canOpenAttachment(attachment: IChatRequestVariableEntry): boolea
  *
  * @param text The text of the request, which tells where its code is.
  */
-export function getInlineRequestAttachments(parts: readonly IParsedChatRequestPart[], variables: readonly IChatRequestVariableEntry[], text?: string): Map<number, IChatRequestVariableEntry> {
+export function getInlineRequestAttachments(
+	parts: readonly IParsedChatRequestPart[],
+	variables: readonly IChatRequestVariableEntry[],
+	text?: string
+): Map<number, IChatRequestVariableEntry> {
 	const result = new Map<number, IChatRequestVariableEntry>();
 	const codeRanges = text ? getMarkdownCodeRanges(text) : [];
 	parts.forEach((part, index) => {
@@ -410,7 +438,7 @@ export function recoverAttachmentMentions(message: IParsedChatRequest, variables
 			links.add(link);
 		}
 		for (const mention of mentions) {
-			byMention.set(mention, [...byMention.get(mention) ?? [], variable]);
+			byMention.set(mention, [...(byMention.get(mention) ?? []), variable]);
 		}
 	}
 	if (!byMention.size || !message.parts.some(part => part instanceof ChatRequestTextPart)) {
@@ -427,7 +455,11 @@ export function recoverAttachmentMentions(message: IParsedChatRequest, variables
 
 		const matches: IAttachmentMentionMatch[] = [];
 		for (const mention of byMention.keys()) {
-			for (let start = message.text.indexOf(mention, part.range.start); start !== -1 && start + mention.length <= part.range.endExclusive; start = message.text.indexOf(mention, start + 1)) {
+			for (
+				let start = message.text.indexOf(mention, part.range.start);
+				start !== -1 && start + mention.length <= part.range.endExclusive;
+				start = message.text.indexOf(mention, start + 1)
+			) {
 				let end = start + mention.length;
 				if (links.has(mention)) {
 					// A link goes on to the end of what was pasted, as for the link of a pull request's files.
@@ -441,7 +473,10 @@ export function recoverAttachmentMentions(message: IParsedChatRequest, variables
 						continue;
 					}
 					end = linkEnd;
-				} else if (isWordCharacter(message.text.charAt(end)) || (isWordCharacter(mention.charAt(0)) && isWordCharacter(message.text.charAt(start - 1)))) {
+				} else if (
+					isWordCharacter(message.text.charAt(end)) ||
+					(isWordCharacter(mention.charAt(0)) && isWordCharacter(message.text.charAt(start - 1)))
+				) {
 					// The name of an attachment without a location is only a mention when it is not part of a longer word.
 					continue;
 				}
@@ -451,15 +486,18 @@ export function recoverAttachmentMentions(message: IParsedChatRequest, variables
 			}
 		}
 		// A longer mention, such as that of `a.tsx`, is not taken for a shorter one that it starts with, such as that of `a.ts`.
-		matches.sort((a, b) => a.start - b.start || (b.end - b.start) - (a.end - a.start));
+		matches.sort((a, b) => a.start - b.start || b.end - b.start - (a.end - a.start));
 		let matchedUntil = part.range.start;
-		matchesByPart.set(part, matches.filter(match => {
-			if (match.start < matchedUntil) {
-				return false;
-			}
-			matchedUntil = match.end;
-			return true;
-		}));
+		matchesByPart.set(
+			part,
+			matches.filter(match => {
+				if (match.start < matchedUntil) {
+					return false;
+				}
+				matchedUntil = match.end;
+				return true;
+			})
+		);
 	}
 
 	// Links claim the attachments they link to before the other mentions take the attachments that remain.
@@ -502,11 +540,32 @@ export function recoverAttachmentMentions(message: IParsedChatRequest, variables
 			if (start > copiedUntil) {
 				parts.push(new ChatRequestTextPart(new OffsetRange(copiedUntil, start), toRange(copiedUntil, start), message.text.slice(copiedUntil, start)));
 			}
-			parts.push(new ChatRequestDynamicVariablePart(new OffsetRange(start, end), toRange(start, end), message.text.slice(start, end), variable.id, variable.modelDescription, variable.value, variable.fullName, variable.icon, undefined, undefined, undefined, true));
+			parts.push(
+				new ChatRequestDynamicVariablePart(
+					new OffsetRange(start, end),
+					toRange(start, end),
+					message.text.slice(start, end),
+					variable.id,
+					variable.modelDescription,
+					variable.value,
+					variable.fullName,
+					variable.icon,
+					undefined,
+					undefined,
+					undefined,
+					true
+				)
+			);
 			copiedUntil = end;
 		}
 		if (copiedUntil < part.range.endExclusive) {
-			parts.push(new ChatRequestTextPart(new OffsetRange(copiedUntil, part.range.endExclusive), toRange(copiedUntil, part.range.endExclusive), message.text.slice(copiedUntil, part.range.endExclusive)));
+			parts.push(
+				new ChatRequestTextPart(
+					new OffsetRange(copiedUntil, part.range.endExclusive),
+					toRange(copiedUntil, part.range.endExclusive),
+					message.text.slice(copiedUntil, part.range.endExclusive)
+				)
+			);
 		}
 	}
 	return { text: message.text, parts };
@@ -545,7 +604,6 @@ function getMarkdownLinkEnd(text: string, offset: number, endExclusive: number):
 	return undefined;
 }
 
-
 /**
  * The ranges of a prompt that Markdown renders as code: code blocks and code
  * spans, in which a mention renders as its text rather than as a pill.
@@ -575,7 +633,10 @@ export function getMarkdownTokenRanges(text: string, include: (token: marked.Tok
 		for (const token of tokens) {
 			const searched = new OffsetRange(cursor, within.endExclusive);
 			// Table cells unescape their pipes, so their source is searched for with the pipes escaped again.
-			const range = token.raw ? findTokenText(normalized, token.raw, searched) ?? (inTable ? findTokenText(normalized, token.raw.split('|').join('\\|'), searched) : undefined) : undefined;
+			const range = token.raw
+				? (findTokenText(normalized, token.raw, searched) ??
+					(inTable ? findTokenText(normalized, token.raw.split('|').join('\\|'), searched) : undefined))
+				: undefined;
 			if (!range) {
 				continue;
 			}

@@ -7,8 +7,22 @@ import './media/chatStatus.css';
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { localize } from '../../../../../nls.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
-import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService, StatusbarAlignment, StatusbarEntryKind, ToggleTooltipCommand } from '../../../../services/statusbar/browser/statusbar.js';
-import { ChatEntitlement, ChatEntitlementContextKeys, ChatEntitlementService, getQuotaReset, IChatEntitlementService, isProUser } from '../../../../services/chat/common/chatEntitlementService.js';
+import {
+	IStatusbarEntry,
+	IStatusbarEntryAccessor,
+	IStatusbarService,
+	StatusbarAlignment,
+	StatusbarEntryKind,
+	ToggleTooltipCommand
+} from '../../../../services/statusbar/browser/statusbar.js';
+import {
+	ChatEntitlement,
+	ChatEntitlementContextKeys,
+	ChatEntitlementService,
+	getQuotaReset,
+	IChatEntitlementService,
+	isProUser
+} from '../../../../services/chat/common/chatEntitlementService.js';
 import { CancellationToken, CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { disposableLongTimeout, disposableTimeout } from '../../../../../base/common/async.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
@@ -110,7 +124,6 @@ export function computeQuotaResumeState(previous: ChatQuotaResumeState, entitlem
 }
 
 export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatStatusBarEntry';
 
 	private static readonly TITLE_BAR_CONTEXT_KEYS = new Set([...UpdateTitleBarEditorVisibleContext.keys(), ChatEntitlementContextKeys.hasByokModels.key]);
@@ -141,45 +154,60 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 		@IStorageService private readonly storageService: IStorageService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
 		@ILifecycleService lifecycleService: ILifecycleService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 
 		this.quotaResumeState = this.readPersistedQuotaResumeState();
-		lifecycleService.when(LifecyclePhase.Restored).then(() => {
-			if (!this._store.isDisposed) {
-				this.promo = this._register(this.instantiationService.createInstance(ChatStatusPromo));
-				this._register(this.promo.onDidChange(() => this.update()));
-				this.update();
-			}
-		}).catch(onUnexpectedError);
-		this._register(this.statusbarService.onDidChangeEntryVisibility(e => {
-			if (e.id === 'chat.statusBarEntry') {
-				this.update();
-			}
-		}));
-		this._register(this.layoutService.onDidChangePartVisibility(e => {
-			if (e.partId === Parts.STATUSBAR_PART) {
-				this.update();
-			}
-		}));
+		lifecycleService
+			.when(LifecyclePhase.Restored)
+			.then(() => {
+				if (!this._store.isDisposed) {
+					this.promo = this._register(this.instantiationService.createInstance(ChatStatusPromo));
+					this._register(this.promo.onDidChange(() => this.update()));
+					this.update();
+				}
+			})
+			.catch(onUnexpectedError);
+		this._register(
+			this.statusbarService.onDidChangeEntryVisibility(e => {
+				if (e.id === 'chat.statusBarEntry') {
+					this.update();
+				}
+			})
+		);
+		this._register(
+			this.layoutService.onDidChangePartVisibility(e => {
+				if (e.partId === Parts.STATUSBAR_PART) {
+					this.update();
+				}
+			})
+		);
 
 		this.dashboardTooltip = {
 			element: (token: CancellationToken) => {
 				this.onDashboardOpened();
 
 				const store = new DisposableStore();
-				store.add(token.onCancellationRequested(() => {
-					store.dispose();
-				}));
+				store.add(
+					token.onCancellationRequested(() => {
+						store.dispose();
+					})
+				);
 				const elem = ChatStatusDashboard.instantiateInContents(this.instantiationService, store, { showLevelUp: true });
 
 				// todo@connor4312/@benibenj: workaround for #257923
-				store.add(disposableWindowInterval(mainWindow, () => {
-					if (!elem.isConnected) {
-						store.dispose();
-					}
-				}, 2000));
+				store.add(
+					disposableWindowInterval(
+						mainWindow,
+						() => {
+							if (!elem.isConnected) {
+								store.dispose();
+							}
+						},
+						2000
+					)
+				);
 
 				return elem;
 			}
@@ -200,7 +228,10 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 			if (this.entry) {
 				this.entry.update(props);
 			} else {
-				this.entry = this.statusbarService.addEntry(props, 'chat.statusBarEntry', StatusbarAlignment.RIGHT, { location: { id: 'status.editor.mode', priority: 100.1 }, alignment: StatusbarAlignment.RIGHT });
+				this.entry = this.statusbarService.addEntry(props, 'chat.statusBarEntry', StatusbarAlignment.RIGHT, {
+					location: { id: 'status.editor.mode', priority: 100.1 },
+					alignment: StatusbarAlignment.RIGHT
+				});
 			}
 		} else {
 			this.entry?.dispose();
@@ -211,7 +242,12 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 	private showDashboard(): boolean {
 		// The entry renders the anchor, so its parent is the entry, which the hover belongs to
 		const element = this.entryAnchor.parentElement;
-		if (!this.entry || !element || !this.statusbarService.isEntryVisible('chat.statusBarEntry') || !this.layoutService.isVisible(Parts.STATUSBAR_PART, getWindow(element))) {
+		if (
+			!this.entry ||
+			!element ||
+			!this.statusbarService.isEntryVisible('chat.statusBarEntry') ||
+			!this.layoutService.isVisible(Parts.STATUSBAR_PART, getWindow(element))
+		) {
 			return false;
 		}
 		this.hoverService.showManagedHover(element);
@@ -223,21 +259,28 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 		this._register(this.chatEntitlementService.onDidChangeQuotaRemaining(() => this.onQuotaChanged()));
 		this._register(this.chatEntitlementService.onDidChangeSentiment(() => this.update()));
 		this._register(this.chatEntitlementService.onDidChangeEntitlement(() => this.onQuotaChanged()));
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(ChatStatusBarEntry.TITLE_BAR_CONTEXT_KEYS)) {
-				this.update();
-			}
-		}));
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(ChatStatusBarEntry.TITLE_BAR_CONTEXT_KEYS)) {
+					this.update();
+				}
+			})
+		);
 
 		this._register(this.completionsService.onDidChangeIsSnoozing(() => this.update()));
 
 		this._register(this.editorService.onDidActiveEditorChange(() => this.onDidActiveEditorChange()));
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(product.defaultChatAgent?.completionsEnablementSetting) || e.affectsConfiguration(ChatConfiguration.TitleBarSignInEnabled)) {
-				this.update();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(product.defaultChatAgent?.completionsEnablementSetting) ||
+					e.affectsConfiguration(ChatConfiguration.TitleBarSignInEnabled)
+				) {
+					this.update();
+				}
+			})
+		);
 	}
 
 	private onDidActiveEditorChange(): void {
@@ -357,7 +400,7 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 
 	private getEntryProps(): IStatusbarEntry {
 		let text = '$(copilot)';
-		let ariaLabel = localize('chatStatusAria', "Copilot status");
+		let ariaLabel = localize('chatStatusAria', 'Copilot status');
 		let kind: StatusbarEntryKind | undefined;
 		let tooltip = this.dashboardTooltip;
 
@@ -366,10 +409,10 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 
 			// Sign In
 			if (
-				this.chatEntitlementService.sentiment.later ||	// user skipped setup
-				entitlement === ChatEntitlement.Available ||	// user is entitled
-				isProUser(entitlement) ||						// user is already pro
-				entitlement === ChatEntitlement.Free			// user is already free
+				this.chatEntitlementService.sentiment.later || // user skipped setup
+				entitlement === ChatEntitlement.Available || // user is entitled
+				isProUser(entitlement) || // user is already pro
+				entitlement === ChatEntitlement.Free // user is already free
 			) {
 				return this.getSetupEntryProps();
 			}
@@ -379,7 +422,7 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 			// Disabled
 			if (this.chatEntitlementService.sentiment.disabled || this.chatEntitlementService.sentiment.untrusted) {
 				text = '$(copilot-unavailable)';
-				ariaLabel = localize('copilotDisabledStatus', "Copilot disabled");
+				ariaLabel = localize('copilotDisabledStatus', 'Copilot disabled');
 			}
 
 			// Signed out — keep showing Sign-in affordance even when BYOK models are present
@@ -390,7 +433,7 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 
 			// Quota Exceeded (all tracked plans share the premium chat quota)
 			else if (isTrackedEntitlement(this.chatEntitlementService.entitlement) && isQuotaBlocked(quotas)) {
-				const quotaWarning = localize('chatQuotaExceededStatus', "Quota reached");
+				const quotaWarning = localize('chatQuotaExceededStatus', 'Quota reached');
 				text = `$(copilot-warning) ${quotaWarning}`;
 				ariaLabel = quotaWarning;
 				kind = 'prominent';
@@ -398,26 +441,28 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 
 			// Copilot Resumed (limit reset after the user was previously blocked)
 			else if (this.quotaResumeState === 'resumed') {
-				const resumedLabel = localize('chatResumedStatus', "Copilot Resumed");
+				const resumedLabel = localize('chatResumedStatus', 'Copilot Resumed');
 				text = `$(copilot) ${resumedLabel}`;
 				ariaLabel = resumedLabel;
 				kind = 'prominent';
 			}
 
 			// Completions Disabled
-			else if (this.editorService.activeTextEditorLanguageId && !isCompletionsEnabled(this.configurationService, this.editorService.activeTextEditorLanguageId)) {
-				ariaLabel = localize('completionsDisabledStatus', "Inline suggestions disabled");
+			else if (
+				this.editorService.activeTextEditorLanguageId &&
+				!isCompletionsEnabled(this.configurationService, this.editorService.activeTextEditorLanguageId)
+			) {
+				ariaLabel = localize('completionsDisabledStatus', 'Inline suggestions disabled');
 			}
 
 			// Completions Snoozed
 			else if (this.completionsService.isSnoozing()) {
 				text = '$(copilot-snooze)';
-				ariaLabel = localize('completionsSnoozedStatus', "Inline suggestions snoozed");
-			}
-
-			else {
-				const promo = this.promo?.getEntryProps(this.layoutService.isVisible(Parts.STATUSBAR_PART, mainWindow)
-					&& this.statusbarService.isEntryVisible('chat.statusBarEntry'));
+				ariaLabel = localize('completionsSnoozedStatus', 'Inline suggestions snoozed');
+			} else {
+				const promo = this.promo?.getEntryProps(
+					this.layoutService.isVisible(Parts.STATUSBAR_PART, mainWindow) && this.statusbarService.isEntryVisible('chat.statusBarEntry')
+				);
 				if (promo) {
 					text = promo.showPip ? '$(copilot-dot)' : '$(copilot)';
 					ariaLabel = promo.ariaLabel;
@@ -427,7 +472,7 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 		}
 
 		const baseResult = {
-			name: localize('chatStatus', "Copilot Status"),
+			name: localize('chatStatus', 'Copilot Status'),
 			text,
 			ariaLabel,
 			command: ToggleTooltipCommand,
@@ -442,15 +487,15 @@ export class ChatStatusBarEntry extends Disposable implements IWorkbenchContribu
 
 	private getSetupEntryProps(): IStatusbarEntry {
 		const showSignInLabel = !this.isSignInTitleBarAffordanceVisible();
-		const signInLabel = localize('signIn', "Sign In");
+		const signInLabel = localize('signIn', 'Sign In');
 		return {
-			name: localize('chatStatus', "Copilot Status"),
+			name: localize('chatStatus', 'Copilot Status'),
 			text: showSignInLabel ? `$(copilot) ${signInLabel}` : '$(copilot)',
-			ariaLabel: showSignInLabel ? signInLabel : localize('chatStatusAria', "Copilot status"),
+			ariaLabel: showSignInLabel ? signInLabel : localize('chatStatusAria', 'Copilot status'),
 			command: CHAT_SETUP_ACTION_ID,
 			showInAllWindows: true,
 			kind: undefined,
-			content: this.entryAnchor,
+			content: this.entryAnchor
 		};
 	}
 

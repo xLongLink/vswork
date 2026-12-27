@@ -29,13 +29,16 @@ interface IConfigurationPickerOptions {
 	onlyConfigurable?: boolean;
 }
 
-function buildPicker(accessor: ServicesAccessor, {
-	onlyGroup,
-	showConfigureButtons = true,
-	onlyForTest,
-	onlyConfigurable,
-	placeholder = localize('testConfigurationUi.pick', 'Pick a test profile to use'),
-}: IConfigurationPickerOptions) {
+function buildPicker(
+	accessor: ServicesAccessor,
+	{
+		onlyGroup,
+		showConfigureButtons = true,
+		onlyForTest,
+		onlyConfigurable,
+		placeholder = localize('testConfigurationUi.pick', 'Pick a test profile to use')
+	}: IConfigurationPickerOptions
+) {
 	const profileService = accessor.get(ITestProfileService);
 	const items: QuickPickInput<IQuickPickItem & { profile: ITestRunProfile }>[] = [];
 	const pushItems = (allProfiles: ITestRunProfile[], description?: string) => {
@@ -59,18 +62,22 @@ function buildPicker(accessor: ServicesAccessor, {
 					addedHeader = true;
 				}
 
-				items.push(({
+				items.push({
 					type: 'item',
 					profile,
 					label: profile.label,
 					description,
 					alwaysShow: true,
-					buttons: profile.hasConfigurationHandler && showConfigureButtons
-						? [{
-							iconClass: ThemeIcon.asClassName(testingUpdateProfiles),
-							tooltip: localize('updateTestConfiguration', 'Update Test Configuration')
-						}] : []
-				}));
+					buttons:
+						profile.hasConfigurationHandler && showConfigureButtons
+							? [
+									{
+										iconClass: ThemeIcon.asClassName(testingUpdateProfiles),
+										tooltip: localize('updateTestConfiguration', 'Update Test Configuration')
+									}
+								]
+							: []
+				});
 			}
 		}
 	};
@@ -89,20 +96,22 @@ function buildPicker(accessor: ServicesAccessor, {
 	return quickpick;
 }
 
-const triggerButtonHandler = (service: ITestProfileService, resolve: (arg: undefined) => void) =>
-	(evt: IQuickPickItemButtonEvent<IQuickPickItem>) => {
-		const profile = (evt.item as { profile?: ITestRunProfile }).profile;
-		if (profile) {
-			service.configure(profile.controllerId, profile.profileId);
-			resolve(undefined);
-		}
-	};
+const triggerButtonHandler = (service: ITestProfileService, resolve: (arg: undefined) => void) => (evt: IQuickPickItemButtonEvent<IQuickPickItem>) => {
+	const profile = (evt.item as { profile?: ITestRunProfile }).profile;
+	if (profile) {
+		service.configure(profile.controllerId, profile.profileId);
+		resolve(undefined);
+	}
+};
 
 CommandsRegistry.registerCommand({
 	id: 'vscode.pickMultipleTestProfiles',
-	handler: async (accessor: ServicesAccessor, options: IConfigurationPickerOptions & {
-		selected?: ITestRunProfile[];
-	}) => {
+	handler: async (
+		accessor: ServicesAccessor,
+		options: IConfigurationPickerOptions & {
+			selected?: ITestRunProfile[];
+		}
+	) => {
 		const profileService = accessor.get(ITestProfileService);
 		const quickpick = buildPicker(accessor, options);
 		if (!quickpick) {
@@ -120,10 +129,12 @@ CommandsRegistry.registerCommand({
 		}
 
 		const pick = await new Promise<ITestRunProfile[] | undefined>(resolve => {
-			disposables.add(quickpick.onDidAccept(() => {
-				const selected = quickpick.selectedItems as readonly { profile?: ITestRunProfile }[];
-				resolve(selected.map(s => s.profile).filter(isDefined));
-			}));
+			disposables.add(
+				quickpick.onDidAccept(() => {
+					const selected = quickpick.selectedItems as readonly { profile?: ITestRunProfile }[];
+					resolve(selected.map(s => s.profile).filter(isDefined));
+				})
+			);
 			disposables.add(quickpick.onDidHide(() => resolve(undefined)));
 			disposables.add(quickpick.onDidTriggerItemButton(triggerButtonHandler(profileService, resolve)));
 			quickpick.show();
@@ -157,4 +168,3 @@ CommandsRegistry.registerCommand({
 		return pick;
 	}
 });
-

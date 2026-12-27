@@ -18,9 +18,10 @@ suite('CommandLineSandboxRewriter', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let instantiationService: TestInstantiationService;
-	const stubTreeSitterCommandParser = (commands: ITerminalSandboxCommand[] = []): TreeSitterCommandParser => ({
-		extractCommands: async () => commands,
-	} as unknown as TreeSitterCommandParser);
+	const stubTreeSitterCommandParser = (commands: ITerminalSandboxCommand[] = []): TreeSitterCommandParser =>
+		({
+			extractCommands: async () => commands
+		}) as unknown as TreeSitterCommandParser;
 
 	const stubSandboxService = (overrides: Partial<ITerminalSandboxService> = {}) => {
 		instantiationService = workbenchInstantiationService({}, store);
@@ -31,13 +32,13 @@ suite('CommandLineSandboxRewriter', () => {
 			wrapCommand: async (command, _requestUnsandboxedExecution) => {
 				return {
 					command,
-					isSandboxWrapped: false,
+					isSandboxWrapped: false
 				};
 			},
 			getSandboxConfigPath: async () => '/tmp/sandbox.json',
 			checkForSandboxingPrereqs: async () => ({ enabled: false, sandboxConfigPath: undefined, failedCheck: TerminalSandboxPrerequisiteCheck.Config }),
 			getTempDir: () => undefined,
-			setNeedsForceUpdateConfigFile: () => { },
+			setNeedsForceUpdateConfigFile: () => {},
 			...overrides
 		});
 	};
@@ -62,9 +63,9 @@ suite('CommandLineSandboxRewriter', () => {
 		stubSandboxService({
 			wrapCommand: async command => ({
 				command: `wrapped:${command}`,
-				isSandboxWrapped: true,
+				isSandboxWrapped: true
 			}),
-			checkForSandboxingPrereqs: async () => ({ enabled: false, sandboxConfigPath: undefined, failedCheck: TerminalSandboxPrerequisiteCheck.Config }),
+			checkForSandboxingPrereqs: async () => ({ enabled: false, sandboxConfigPath: undefined, failedCheck: TerminalSandboxPrerequisiteCheck.Config })
 		});
 
 		const rewriter = store.add(instantiationService.createInstance(CommandLineSandboxRewriter, stubTreeSitterCommandParser()));
@@ -78,8 +79,8 @@ suite('CommandLineSandboxRewriter', () => {
 				enabled: false,
 				sandboxConfigPath: '/tmp/sandbox.json',
 				failedCheck: TerminalSandboxPrerequisiteCheck.Dependencies,
-				missingDependencies: ['bubblewrap'],
-			}),
+				missingDependencies: ['bubblewrap']
+			})
 		});
 
 		const rewriter = store.add(instantiationService.createInstance(CommandLineSandboxRewriter, stubTreeSitterCommandParser()));
@@ -94,16 +95,18 @@ suite('CommandLineSandboxRewriter', () => {
 				calls.push(`wrapCommand:${commandDetails?.map(command => command.keyword).join(',') ?? ''}:${cwd?.path ?? ''}`);
 				return {
 					command: `wrapped:${command}`,
-					isSandboxWrapped: true,
+					isSandboxWrapped: true
 				};
 			},
 			checkForSandboxingPrereqs: async () => {
 				calls.push('checkForSandboxingPrereqs');
 				return { enabled: true, sandboxConfigPath: '/tmp/sandbox.json', failedCheck: undefined };
-			},
+			}
 		});
 
-		const rewriter = store.add(instantiationService.createInstance(CommandLineSandboxRewriter, stubTreeSitterCommandParser([{ keyword: 'node', args: [] }])));
+		const rewriter = store.add(
+			instantiationService.createInstance(CommandLineSandboxRewriter, stubTreeSitterCommandParser([{ keyword: 'node', args: [] }]))
+		);
 		const result = await rewriter.rewrite({
 			...createRewriteOptions('echo hello'),
 			cwd: URI.file('/workspace')
@@ -121,19 +124,21 @@ suite('CommandLineSandboxRewriter', () => {
 				calls.push(`commands:${commandDetails?.map(command => command.keyword).join(',') ?? ''}`);
 				return {
 					command: `wrapped:${command}`,
-					isSandboxWrapped: !requestUnsandboxedExecution,
+					isSandboxWrapped: !requestUnsandboxedExecution
 				};
 			},
 			checkForSandboxingPrereqs: async () => {
 				calls.push('prereqs');
 				return { enabled: true, sandboxConfigPath: '/tmp/sandbox.json', failedCheck: undefined };
-			},
+			}
 		});
 
-		const rewriter = store.add(instantiationService.createInstance(CommandLineSandboxRewriter, stubTreeSitterCommandParser([{ keyword: 'git', args: [] }])));
+		const rewriter = store.add(
+			instantiationService.createInstance(CommandLineSandboxRewriter, stubTreeSitterCommandParser([{ keyword: 'git', args: [] }]))
+		);
 		const result = await rewriter.rewrite({
 			...createRewriteOptions('echo hello'),
-			requestUnsandboxedExecution: true,
+			requestUnsandboxedExecution: true
 		});
 
 		strictEqual(result?.rewritten, 'wrapped:echo hello');
@@ -149,16 +154,16 @@ suite('CommandLineSandboxRewriter', () => {
 				return {
 					command: `network-sandbox:${command}`,
 					isSandboxWrapped: true,
-					requiresAllowNetworkConfirmation: true,
+					requiresAllowNetworkConfirmation: true
 				};
 			},
-			checkForSandboxingPrereqs: async () => ({ enabled: true, sandboxConfigPath: '/tmp/sandbox.json', failedCheck: undefined }),
+			checkForSandboxingPrereqs: async () => ({ enabled: true, sandboxConfigPath: '/tmp/sandbox.json', failedCheck: undefined })
 		});
 
 		const rewriter = store.add(instantiationService.createInstance(CommandLineSandboxRewriter, stubTreeSitterCommandParser()));
 		const result = await rewriter.rewrite({
 			...createRewriteOptions('curl https://example.com'),
-			requestAllowNetwork: true,
+			requestAllowNetwork: true
 		});
 
 		strictEqual(result?.rewritten, 'network-sandbox:curl https://example.com');

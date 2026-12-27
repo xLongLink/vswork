@@ -10,7 +10,28 @@ import { IAccessibilityService } from '../../../../../platform/accessibility/com
 import { descriptionForeground, focusBorder, foreground } from '../../../../../platform/theme/common/colorRegistry.js';
 import { isHighContrast } from '../../../../../platform/theme/common/theme.js';
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
-import { bandProfile, clamp01, easeInOutCubic, flash, getLoadingWave, hash, ILoadingWave, ImageSamples, ITextureFrame, ITextureReveal, ITextureRevealOptions, ITextureRevealTiming, placeWave, RevealPace, smoothstep, stageAt, twinkle, waveIntensity, wavePeriod, waveRipple } from './chatImageTextures.js';
+import {
+	bandProfile,
+	clamp01,
+	easeInOutCubic,
+	flash,
+	getLoadingWave,
+	hash,
+	ILoadingWave,
+	ImageSamples,
+	ITextureFrame,
+	ITextureReveal,
+	ITextureRevealOptions,
+	ITextureRevealTiming,
+	placeWave,
+	RevealPace,
+	smoothstep,
+	stageAt,
+	twinkle,
+	waveIntensity,
+	wavePeriod,
+	waveRipple
+} from './chatImageTextures.js';
 
 const glyphs = ['0', '1', '·', ':', '=', '+', '*', '#'];
 const firstCrestGlyph = 2;
@@ -65,24 +86,28 @@ export class GlyphSurface extends Disposable {
 	constructor(
 		container: HTMLElement,
 		@IThemeService private readonly themeService: IThemeService,
-		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
 	) {
 		super();
 		this.canvas = dom.append(container, dom.$<HTMLCanvasElement>('canvas.chat-image-loading-glyphs', { 'aria-hidden': 'true' }));
-		this._register(toDisposable(() => {
-			this.active?.clock.cancel();
-			this.active = undefined;
-			this.overlay = undefined;
-			this.imagePalette = undefined;
-			this.atlases.clear();
-			this.canvas.remove();
-			this.canvas.width = this.canvas.height = 0;
-		}));
+		this._register(
+			toDisposable(() => {
+				this.active?.clock.cancel();
+				this.active = undefined;
+				this.overlay = undefined;
+				this.imagePalette = undefined;
+				this.atlases.clear();
+				this.canvas.remove();
+				this.canvas.width = this.canvas.height = 0;
+			})
+		);
 		// Repaint in the next frame: painting a reveal frame resizes the image container, which must not
 		// happen while resize observers deliver notifications ("ResizeObserver loop completed with undelivered notifications")
-		const resizeObserver = this._register(new dom.DisposableResizeObserver('ChatImageGlyphSurface', () => {
-			this.nextFrame.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(this.canvas), () => this.refresh());
-		}));
+		const resizeObserver = this._register(
+			new dom.DisposableResizeObserver('ChatImageGlyphSurface', () => {
+				this.nextFrame.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(this.canvas), () => this.refresh());
+			})
+		);
 		this._register(resizeObserver.observe(this.canvas));
 		this._register(themeService.onDidColorThemeChange(() => this.refresh()));
 		this._register(accessibilityService.onDidChangeReducedMotion(() => this.refresh()));
@@ -95,7 +120,7 @@ export class GlyphSurface extends Disposable {
 		return {
 			loadingTime,
 			loadingEnd,
-			pace: new RevealPace(loadingEnd + resolveLength, loadingEnd),
+			pace: new RevealPace(loadingEnd + resolveLength, loadingEnd)
 		};
 	}
 
@@ -217,7 +242,14 @@ export class GlyphSurface extends Disposable {
 		return frame;
 	}
 
-	private paintResolve(reveal: ITextureReveal, time: number, context: CanvasRenderingContext2D, overlay: CanvasRenderingContext2D, coarse: IGlyphAtlas, fine: IGlyphAtlas): ITextureFrame {
+	private paintResolve(
+		reveal: ITextureReveal,
+		time: number,
+		context: CanvasRenderingContext2D,
+		overlay: CanvasRenderingContext2D,
+		coarse: IGlyphAtlas,
+		fine: IGlyphAtlas
+	): ITextureFrame {
 		const { samples, fromWidth, fromHeight, timing } = reveal.options;
 		const { width, height } = samples;
 		const size = this.cellSize;
@@ -255,16 +287,56 @@ export class GlyphSurface extends Disposable {
 					times[2] = 3450 + 500 * (0.5 * along + 0.5 * jitter);
 					const stage = stageAt(opening, times);
 					const flashing = stage > 0 && flash(opening - times[stage - 1], 110) > 0;
-					this.drawImageCell(context, overlay, coarse, fine, samples, column, row, offsetX, stage, flashing, stage >= 3 ? smoothstep(times[2], times[2] + 250, opening) : 0);
+					this.drawImageCell(
+						context,
+						overlay,
+						coarse,
+						fine,
+						samples,
+						column,
+						row,
+						offsetX,
+						stage,
+						flashing,
+						stage >= 3 ? smoothstep(times[2], times[2] + 250, opening) : 0
+					);
 				} else {
-					this.drawLoadingCell(context, coarse, wave ?? loadingWave, column, row, loadingColumns, offsetX, frameHeight, loadingTime, wave ? 1 : loadingGain);
+					this.drawLoadingCell(
+						context,
+						coarse,
+						wave ?? loadingWave,
+						column,
+						row,
+						loadingColumns,
+						offsetX,
+						frameHeight,
+						loadingTime,
+						wave ? 1 : loadingGain
+					);
 				}
 			}
 		}
-		return { width: frameWidth, height: frameHeight, imageOpacity: smoothstep(4000, 4400, opening), textureOpacity: 1 - smoothstep(4100, resolveLength, opening) };
+		return {
+			width: frameWidth,
+			height: frameHeight,
+			imageOpacity: smoothstep(4000, 4400, opening),
+			textureOpacity: 1 - smoothstep(4100, resolveLength, opening)
+		};
 	}
 
-	private drawImageCell(context: CanvasRenderingContext2D, overlay: CanvasRenderingContext2D, coarse: IGlyphAtlas, fine: IGlyphAtlas, samples: ImageSamples, column: number, row: number, offsetX: number, stage: number, flashing: boolean, colorAlpha: number): void {
+	private drawImageCell(
+		context: CanvasRenderingContext2D,
+		overlay: CanvasRenderingContext2D,
+		coarse: IGlyphAtlas,
+		fine: IGlyphAtlas,
+		samples: ImageSamples,
+		column: number,
+		row: number,
+		offsetX: number,
+		stage: number,
+		flashing: boolean,
+		colorAlpha: number
+	): void {
 		const size = this.cellSize;
 		const x = offsetX + column * size;
 		const y = row * size;
@@ -287,7 +359,14 @@ export class GlyphSurface extends Disposable {
 			const fineX = x + (part & 1) * half;
 			const fineY = y + (part >> 1) * half;
 			if (colorAlpha < 1) {
-				this.draw(context, fine, packed >> 5, flashing ? flashTone(packed) : stage >= 2 ? firstPaletteTone + indices[index] : packed & 31, fineX, fineY);
+				this.draw(
+					context,
+					fine,
+					packed >> 5,
+					flashing ? flashTone(packed) : stage >= 2 ? firstPaletteTone + indices[index] : packed & 31,
+					fineX,
+					fineY
+				);
 			}
 			if (colorAlpha > 0) {
 				overlay.globalAlpha = colorAlpha;
@@ -297,7 +376,18 @@ export class GlyphSurface extends Disposable {
 		}
 	}
 
-	private drawLoadingCell(context: CanvasRenderingContext2D, atlas: IGlyphAtlas, wave: ILoadingWave | undefined, column: number, row: number, columns: number, offsetX: number, height: number, time: number, gain: number): void {
+	private drawLoadingCell(
+		context: CanvasRenderingContext2D,
+		atlas: IGlyphAtlas,
+		wave: ILoadingWave | undefined,
+		column: number,
+		row: number,
+		columns: number,
+		offsetX: number,
+		height: number,
+		time: number,
+		gain: number
+	): void {
 		const size = this.cellSize;
 		const x = offsetX + column * size;
 		const y = row * size;
@@ -332,14 +422,24 @@ export class GlyphSurface extends Disposable {
 
 	private imageGlyph(brightness: number, column: number, row: number, columns: number): number {
 		if (brightness >= crestStart) {
-			const level = Math.min(crestLevels - 1, Math.floor((brightness - crestStart) / (1 - crestStart) * crestLevels));
+			const level = Math.min(crestLevels - 1, Math.floor(((brightness - crestStart) / (1 - crestStart)) * crestLevels));
 			return (firstCrestGlyph + level) * 32 + binaryTones + Math.min(crestLevels - 1, level + 1);
 		}
-		return getGlyphMessageBit(column, row, columns) * 32 + Math.min(binaryTones - 1, Math.floor(brightness / crestStart * binaryTones));
+		return getGlyphMessageBit(column, row, columns) * 32 + Math.min(binaryTones - 1, Math.floor((brightness / crestStart) * binaryTones));
 	}
 
 	private draw(context: CanvasRenderingContext2D, atlas: IGlyphAtlas, glyph: number, tone: number, x: number, y: number): void {
-		context.drawImage(atlas.canvas, glyph * atlas.cell, tone * atlas.cell, atlas.cell, atlas.cell, Math.round(x * this.pixelRatio), Math.round(y * this.pixelRatio), atlas.cell, atlas.cell);
+		context.drawImage(
+			atlas.canvas,
+			glyph * atlas.cell,
+			tone * atlas.cell,
+			atlas.cell,
+			atlas.cell,
+			Math.round(x * this.pixelRatio),
+			Math.round(y * this.pixelRatio),
+			atlas.cell,
+			atlas.cell
+		);
 	}
 
 	private atlas(size: number): IGlyphAtlas | undefined {
@@ -381,13 +481,20 @@ export class GlyphSurface extends Disposable {
 		const accent = theme.getColor(focusBorder) ?? text;
 		const highContrast = isHighContrast(theme.type);
 		const colors = [
-			...Array.from({ length: binaryTones }, (_, index) => highContrast ? binary.toString() : binary.transparent(0.4 * ((index + 1) / binaryTones)).toString()),
+			...Array.from({ length: binaryTones }, (_, index) =>
+				highContrast ? binary.toString() : binary.transparent(0.4 * ((index + 1) / binaryTones)).toString()
+			),
 			...Array.from({ length: crestLevels }, (_, index) => {
 				const strength = (index + 1) / crestLevels;
-				return highContrast ? text.toString() : accent.mix(text, 0.1 + 0.4 * strength).transparent(0.35 + 0.45 * strength).toString();
+				return highContrast
+					? text.toString()
+					: accent
+							.mix(text, 0.1 + 0.4 * strength)
+							.transparent(0.35 + 0.45 * strength)
+							.toString();
 			}),
 			text.transparent(0.95).toString(),
-			'#fff',
+			'#fff'
 		];
 		const palette = this.imagePalette ?? new Float32Array(0);
 		for (let color = 0; color < palette.length; color += 3) {

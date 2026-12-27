@@ -9,7 +9,17 @@ import { StringSHA1 } from '../../../../../../base/common/hash.js';
 import { Disposable } from '../../../../../../base/common/lifecycle.js';
 import { localize } from '../../../../../../nls.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../../chat/common/tools/languageModelToolsService.js';
 import { ITerminalService } from '../../../../terminal/browser/terminal.js';
 import { TerminalChatAgentToolsSettingId } from '../../common/terminalChatAgentToolsConfiguration.js';
 import { RunInTerminalTool } from './runInTerminalTool.js';
@@ -30,9 +40,9 @@ export const GetTerminalOutputToolData: IToolData = {
 				type: 'string',
 				description: `The ID of an active terminal execution to check (returned by ${TerminalToolId.RunInTerminal} for async executions, or for sync executions that timed out and were moved to the background). This must be the exact opaque UUID returned by that tool; terminal names, labels, or integers are invalid.`,
 				pattern: '^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-5][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$'
-			},
+			}
 		},
-		required: ['id'],
+		required: ['id']
 	}
 };
 
@@ -47,14 +57,13 @@ interface IOutputSnapshot {
 }
 
 export class GetTerminalOutputTool extends Disposable implements IToolImpl {
-
 	private static readonly _maxOutputSnapshots = 100;
 	private static readonly _tailCharBudget = 8000;
 	private readonly _lastOutputSnapshotByExecutionId = new Map<string, IOutputSnapshot>();
 
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@ITerminalService terminalService: ITerminalService,
+		@ITerminalService terminalService: ITerminalService
 	) {
 		super();
 
@@ -63,8 +72,8 @@ export class GetTerminalOutputTool extends Disposable implements IToolImpl {
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		return {
-			invocationMessage: localize('getTerminalOutput.progressive', "Checking terminal output"),
-			pastTenseMessage: localize('getTerminalOutput.past', "Checked terminal output"),
+			invocationMessage: localize('getTerminalOutput.progressive', 'Checking terminal output'),
+			pastTenseMessage: localize('getTerminalOutput.past', 'Checked terminal output')
 		};
 	}
 
@@ -73,10 +82,12 @@ export class GetTerminalOutputTool extends Disposable implements IToolImpl {
 
 		if (!args.id) {
 			return {
-				content: [{
-					kind: 'text',
-					value: `Error: 'id' (the persistent terminal UUID returned by ${TerminalToolId.RunInTerminal} in async mode) must be provided.`
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: `Error: 'id' (the persistent terminal UUID returned by ${TerminalToolId.RunInTerminal} in async mode) must be provided.`
+					}
+				]
 			};
 		}
 
@@ -84,18 +95,22 @@ export class GetTerminalOutputTool extends Disposable implements IToolImpl {
 		if (!execution) {
 			this._lastOutputSnapshotByExecutionId.delete(args.id);
 			return {
-				content: [{
-					kind: 'text',
-					value: `Error: No active terminal execution found with ID ${args.id}. The ID must be the exact value returned by ${TerminalToolId.RunInTerminal} in async mode.`
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: `Error: No active terminal execution found with ID ${args.id}. The ID must be the exact value returned by ${TerminalToolId.RunInTerminal} in async mode.`
+					}
+				]
 			};
 		}
 
 		return {
-			content: [{
-				kind: 'text',
-				value: this._formatOutput(args.id, execution.instance.instanceId, execution.getOutput())
-			}]
+			content: [
+				{
+					kind: 'text',
+					value: this._formatOutput(args.id, execution.instance.instanceId, execution.getOutput())
+				}
+			]
 		};
 	}
 
@@ -158,7 +173,7 @@ export class GetTerminalOutputTool extends Disposable implements IToolImpl {
 		return {
 			terminalInstanceId,
 			length: output.length,
-			hash: this._hashOutput(output),
+			hash: this._hashOutput(output)
 		};
 	}
 

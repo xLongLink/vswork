@@ -47,15 +47,19 @@ export class ChatTreeContentPart extends Disposable implements IChatContentPart 
 		this.tree = ref.object;
 		this.onDidFocus = this.tree.onDidFocus;
 
-		this._register(this.tree.onDidOpen((e) => {
-			if (e.element && !hasKey(e.element, { children: true })) {
-				this.openerService.open(e.element.uri);
-			}
-		}));
-		this._register(this.tree.onContextMenu((e) => {
-			e.browserEvent.preventDefault();
-			e.browserEvent.stopPropagation();
-		}));
+		this._register(
+			this.tree.onDidOpen(e => {
+				if (e.element && !hasKey(e.element, { children: true })) {
+					this.openerService.open(e.element.uri);
+				}
+			})
+		);
+		this._register(
+			this.tree.onContextMenu(e => {
+				e.browserEvent.preventDefault();
+				e.browserEvent.stopPropagation();
+			})
+		);
 
 		this.tree.setInput(data).then(() => {
 			if (!ref.isStale()) {
@@ -95,7 +99,7 @@ export class TreePool extends Disposable {
 		private _onDidChangeVisibility: Event<boolean>,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IConfigurationService private readonly configService: IConfigurationService,
-		@IThemeService private readonly themeService: IThemeService,
+		@IThemeService private readonly themeService: IThemeService
 	) {
 		super();
 		this._pool = this._register(new ResourcePool(() => this.treeFactory()));
@@ -124,10 +128,11 @@ export class TreePool extends Disposable {
 				},
 				accessibilityProvider: {
 					getAriaLabel: (element: IChatResponseProgressFileTreeData) => element.label,
-					getWidgetAriaLabel: () => localize('treeAriaLabel', "File Tree")
+					getWidgetAriaLabel: () => localize('treeAriaLabel', 'File Tree')
 				},
 				alwaysConsumeMouseWheel: false
-			});
+			}
+		);
 
 		return {
 			tree,
@@ -179,17 +184,27 @@ interface IChatListTreeRendererTemplate {
 class ChatListTreeRenderer implements ICompressibleTreeRenderer<IChatResponseProgressFileTreeData, void, IChatListTreeRendererTemplate> {
 	templateId: string = 'chatListTreeTemplate';
 
-	constructor(private labels: ResourceLabels, private decorations: IFilesConfiguration['explorer']['decorations']) { }
+	constructor(
+		private labels: ResourceLabels,
+		private decorations: IFilesConfiguration['explorer']['decorations']
+	) {}
 
-	renderCompressedElements(element: ITreeNode<ICompressedTreeNode<IChatResponseProgressFileTreeData>, void>, index: number, templateData: IChatListTreeRendererTemplate): void {
+	renderCompressedElements(
+		element: ITreeNode<ICompressedTreeNode<IChatResponseProgressFileTreeData>, void>,
+		index: number,
+		templateData: IChatListTreeRendererTemplate
+	): void {
 		templateData.label.element.style.display = 'flex';
-		const label = element.element.elements.map((e) => e.label);
-		templateData.label.setResource({ resource: element.element.elements[0].uri, name: label }, {
-			title: element.element.elements[0].label,
-			fileKind: element.children ? FileKind.FOLDER : FileKind.FILE,
-			extraClasses: ['explorer-item'],
-			fileDecorations: this.decorations
-		});
+		const label = element.element.elements.map(e => e.label);
+		templateData.label.setResource(
+			{ resource: element.element.elements[0].uri, name: label },
+			{
+				title: element.element.elements[0].label,
+				fileKind: element.children ? FileKind.FOLDER : FileKind.FILE,
+				extraClasses: ['explorer-item'],
+				fileDecorations: this.decorations
+			}
+		);
 	}
 	renderTemplate(container: HTMLElement): IChatListTreeRendererTemplate {
 		const templateDisposables = new DisposableStore();
@@ -202,14 +217,17 @@ class ChatListTreeRenderer implements ICompressibleTreeRenderer<IChatResponsePro
 			templateData.label.setFile(element.element.uri, {
 				fileKind: FileKind.FILE,
 				hidePath: true,
-				fileDecorations: this.decorations,
-			});
-		} else {
-			templateData.label.setResource({ resource: element.element.uri, name: element.element.label }, {
-				title: element.element.label,
-				fileKind: FileKind.FOLDER,
 				fileDecorations: this.decorations
 			});
+		} else {
+			templateData.label.setResource(
+				{ resource: element.element.uri, name: element.element.label },
+				{
+					title: element.element.label,
+					fileKind: FileKind.FOLDER,
+					fileDecorations: this.decorations
+				}
+			);
 		}
 	}
 	disposeTemplate(templateData: IChatListTreeRendererTemplate): void {

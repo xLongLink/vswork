@@ -24,7 +24,6 @@ import { IHostService } from '../../../../services/host/browser/host.js';
 import { WorkspaceWatcher } from '../../browser/workspaceWatcher.js';
 
 suite('WorkspaceWatcher', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('stops watching a folder that was added to a single-folder workspace and removed again', () => {
@@ -66,9 +65,12 @@ suite('WorkspaceWatcher', () => {
 		workspace = testWorkspace(URI.file('/a'));
 		onDidChangeWorkspaceFolders.fire({ added: [], removed: [added], changed: [] });
 
-		assert.deepStrictEqual({ watchedAfterAdd, watchedAfterRemove: watched }, {
-			watchedAfterAdd: ['/a', '/b'],
-			watchedAfterRemove: ['/a']
-		});
+		assert.deepStrictEqual(
+			{ watchedAfterAdd, watchedAfterRemove: watched },
+			{
+				watchedAfterAdd: ['/a', '/b'],
+				watchedAfterRemove: ['/a']
+			}
+		);
 	});
 });

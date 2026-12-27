@@ -23,16 +23,15 @@ import { getChatCapabilities } from '../../../../workbench/services/sessions/com
  * detached their folders.
  */
 class UpdateSessionFoldersWithChatsAction extends Action2 {
-
 	static readonly ID = 'sessions.updateSessionFoldersWithChats';
 
 	constructor() {
 		super({
 			id: UpdateSessionFoldersWithChatsAction.ID,
-			title: localize2('sessions.updateSessionFoldersWithChats', "Update Session Folders with Chats"),
+			title: localize2('sessions.updateSessionFoldersWithChats', 'Update Session Folders with Chats'),
 			category: Categories.Developer,
 			f1: true,
-			precondition: ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled),
+			precondition: ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled)
 		});
 	}
 
@@ -62,11 +61,18 @@ class UpdateSessionFoldersWithChatsAction extends Action2 {
 		}
 
 		if (failed) {
-			notificationService.info(localize('sessions.updateSessionFoldersWithChats.partial', "Updated folders for {0} archived chat(s). {1} chat(s) could not be updated; see the log for details.", updated, failed));
+			notificationService.info(
+				localize(
+					'sessions.updateSessionFoldersWithChats.partial',
+					'Updated folders for {0} archived chat(s). {1} chat(s) could not be updated; see the log for details.',
+					updated,
+					failed
+				)
+			);
 		} else if (updated === 1) {
-			notificationService.info(localize('sessions.updateSessionFoldersWithChats.doneOne', "Updated folders for 1 archived chat."));
+			notificationService.info(localize('sessions.updateSessionFoldersWithChats.doneOne', 'Updated folders for 1 archived chat.'));
 		} else {
-			notificationService.info(localize('sessions.updateSessionFoldersWithChats.done', "Updated folders for {0} archived chats.", updated));
+			notificationService.info(localize('sessions.updateSessionFoldersWithChats.done', 'Updated folders for {0} archived chats.', updated));
 		}
 	}
 }

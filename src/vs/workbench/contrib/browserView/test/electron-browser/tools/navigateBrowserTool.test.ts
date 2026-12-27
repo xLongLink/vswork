@@ -23,11 +23,9 @@ import { toAgentHostUri } from '../../../../../../platform/agentHost/common/agen
 function createRemoteExplorerService(localUri: string): IRemoteExplorerService {
 	return upcastPartial<IRemoteExplorerService>({
 		tunnelModel: upcastPartial<TunnelModel>({
-			forwarded: new Map([
-				['localhost:3000', upcastPartial<Tunnel>({ localUri: URI.parse(localUri) })],
-			]),
-			detected: new Map(),
-		}),
+			forwarded: new Map([['localhost:3000', upcastPartial<Tunnel>({ localUri: URI.parse(localUri) })]]),
+			detected: new Map()
+		})
 	});
 }
 
@@ -44,7 +42,7 @@ suite('NavigateBrowserTool', () => {
 			upcastPartial<IPlaywrightService>({}),
 			networkFilterService,
 			upcastPartial<IBrowserViewWorkbenchService>({}),
-			upcastPartial<IRemoteExplorerService>({}),
+			upcastPartial<IRemoteExplorerService>({})
 		);
 		const urls = [
 			'http://a@b@127.0.0.1:3000/private',
@@ -52,22 +50,30 @@ suite('NavigateBrowserTool', () => {
 			'http://[::1]:3000/private',
 			'http://[::ffff:127.0.0.1]:3000/private',
 			'https://evil.com%2fx/',
-			'https://evil.com%5c/',
+			'https://evil.com%5c/'
 		];
-		const blocked = await Promise.all(urls.map(async url => {
-			try {
-				await tool.prepareToolInvocation({
-					parameters: { pageId: 'test-page', type: 'url', url },
-					toolCallId: 'test-tool-call',
-					chatSessionResource: undefined,
-				}, CancellationToken.None);
-				return false;
-			} catch {
-				return true;
-			}
-		}));
+		const blocked = await Promise.all(
+			urls.map(async url => {
+				try {
+					await tool.prepareToolInvocation(
+						{
+							parameters: { pageId: 'test-page', type: 'url', url },
+							toolCallId: 'test-tool-call',
+							chatSessionResource: undefined
+						},
+						CancellationToken.None
+					);
+					return false;
+				} catch {
+					return true;
+				}
+			})
+		);
 
-		assert.deepStrictEqual(blocked, urls.map(() => true));
+		assert.deepStrictEqual(
+			blocked,
+			urls.map(() => true)
+		);
 	});
 
 	test('normalizes reported parser-differential URLs before filtering and navigating', async () => {
@@ -79,56 +85,56 @@ suite('NavigateBrowserTool', () => {
 		const navigationUrls: (string | undefined)[] = [];
 		const browserViewService = upcastPartial<IBrowserViewWorkbenchService>({
 			getKnownBrowserViews: () => new Map(),
-			resolveNetwork: () => ({ authority: 'remote' }),
+			resolveNetwork: () => ({ authority: 'remote' })
 		});
 		const tool = new NavigateBrowserTool(
 			upcastPartial<IPlaywrightService>({
 				invokeFunction: async (_sessionId, _pageId, _fnDef, args) => {
 					navigationUrls.push(typeof args?.[0] === 'string' ? args[0] : undefined);
 					return { summary: '' };
-				},
+				}
 			}),
 			networkFilterService,
 			browserViewService,
-			upcastPartial<IRemoteExplorerService>({}),
+			upcastPartial<IRemoteExplorerService>({})
 		);
 		const urls = [
 			String.raw`http:\\\\evil.example/x`,
 			String.raw`http:/\\/\\evil.example/x`,
 			String.raw`http:\\/evil.example/x`,
 			String.raw`http:\\evil.example/x`,
-			String.raw`https:\\evil.example/x`,
+			String.raw`https:\\evil.example/x`
 		];
-		const expectedUrls = [
-			'http://evil.example/x',
-			'http://evil.example/x',
-			'http://evil.example/x',
-			'http://evil.example/x',
-			'https://evil.example/x',
-		];
+		const expectedUrls = ['http://evil.example/x', 'http://evil.example/x', 'http://evil.example/x', 'http://evil.example/x', 'https://evil.example/x'];
 		const parameters = urls.map(url => ({ pageId: 'test-page', type: 'url', url }));
 
 		for (const parameter of parameters) {
-			await tool.prepareToolInvocation({
-				parameters: parameter,
-				toolCallId: 'test-tool-call',
-				chatSessionResource: undefined,
-			}, CancellationToken.None);
+			await tool.prepareToolInvocation(
+				{
+					parameters: parameter,
+					toolCallId: 'test-tool-call',
+					chatSessionResource: undefined
+				},
+				CancellationToken.None
+			);
 			await tool.invoke(
 				upcastPartial<IToolInvocation>({ parameters: parameter }),
 				async () => 0,
-				upcastPartial<ToolProgress>({ report: () => { } }),
-				CancellationToken.None,
+				upcastPartial<ToolProgress>({ report: () => {} }),
+				CancellationToken.None
 			);
 		}
 
-		assert.deepStrictEqual({
-			preparedUrls: parameters.map(parameter => parameter.url),
-			navigationUrls,
-		}, {
-			preparedUrls: expectedUrls,
-			navigationUrls: expectedUrls,
-		});
+		assert.deepStrictEqual(
+			{
+				preparedUrls: parameters.map(parameter => parameter.url),
+				navigationUrls
+			},
+			{
+				preparedUrls: expectedUrls,
+				navigationUrls: expectedUrls
+			}
+		);
 	});
 
 	test('blocks an external forwarded destination before invoking Playwright', async () => {
@@ -139,43 +145,49 @@ suite('NavigateBrowserTool', () => {
 		let invocationCount = 0;
 		const browserViewService = upcastPartial<IBrowserViewWorkbenchService>({
 			getKnownBrowserViews: () => new Map(),
-			resolveNetwork: () => undefined,
+			resolveNetwork: () => undefined
 		});
 		const tool = new NavigateBrowserTool(
 			upcastPartial<IPlaywrightService>({
 				invokeFunction: async () => {
 					invocationCount++;
 					return { summary: '' };
-				},
+				}
 			}),
 			networkFilterService,
 			browserViewService,
-			createRemoteExplorerService('https://blocked-tunnel.example'),
+			createRemoteExplorerService('https://blocked-tunnel.example')
 		);
 		const parameters = { pageId: 'test-page', type: 'url', url: 'http://localhost:3000/private' };
 
-		await tool.prepareToolInvocation({
-			parameters,
-			toolCallId: 'test-tool-call',
-			chatSessionResource: undefined,
-		}, CancellationToken.None);
+		await tool.prepareToolInvocation(
+			{
+				parameters,
+				toolCallId: 'test-tool-call',
+				chatSessionResource: undefined
+			},
+			CancellationToken.None
+		);
 		const result = await tool.invoke(
 			upcastPartial<IToolInvocation>({ parameters }),
 			async () => 0,
-			upcastPartial<ToolProgress>({ report: () => { } }),
-			CancellationToken.None,
+			upcastPartial<ToolProgress>({ report: () => {} }),
+			CancellationToken.None
 		);
 
-		assert.deepStrictEqual({
-			invocationCount,
-			error: result.toolResultError,
-		}, {
-			invocationCount: 0,
-			error: networkFilterService.formatError(URI.parse('https://blocked-tunnel.example/private')),
-		});
+		assert.deepStrictEqual(
+			{
+				invocationCount,
+				error: result.toolResultError
+			},
+			{
+				invocationCount: 0,
+				error: networkFilterService.formatError(URI.parse('https://blocked-tunnel.example/private'))
+			}
+		);
 	});
 
-	test('maps remote resource URLs to the file URL of the page\'s network before navigating', async () => {
+	test(`maps remote resource URLs to the file URL of the page's network before navigating`, async () => {
 		const networkFilterService = disposables.add(new AgentNetworkFilterService(new TestConfigurationService()));
 		const navigationUrls: (string | undefined)[] = [];
 		const page = upcastPartial<BrowserEditorInput>({ model: upcastPartial<IBrowserViewModel>({ network: { authority: 'host' } }) });
@@ -184,33 +196,33 @@ suite('NavigateBrowserTool', () => {
 				invokeFunction: async (_sessionId, _pageId, _fnDef, args) => {
 					navigationUrls.push(typeof args?.[0] === 'string' ? args[0] : undefined);
 					return { summary: '' };
-				},
+				}
 			}),
 			networkFilterService,
 			upcastPartial<IBrowserViewWorkbenchService>({ getKnownBrowserViews: () => new Map([['page', page]]), resolveNetwork: () => undefined }),
-			upcastPartial<IRemoteExplorerService>({}),
+			upcastPartial<IRemoteExplorerService>({})
 		);
 
 		for (const url of ['vscode-remote://host/repo/index.html?view=preview#top', 'vscode-remote://other/repo/index.html']) {
 			await tool.invoke(
 				upcastPartial<IToolInvocation>({ parameters: { pageId: 'page', type: 'url', url } }),
 				async () => 0,
-				upcastPartial<ToolProgress>({ report: () => { } }),
-				CancellationToken.None,
+				upcastPartial<ToolProgress>({ report: () => {} }),
+				CancellationToken.None
 			);
 		}
 
 		assert.deepStrictEqual(navigationUrls, ['file:///repo/index.html?view=preview#top', 'vscode-remote://other/repo/index.html']);
 	});
 
-	test('applies network policy to the file URL of a remote resource of the page\'s network', async () => {
+	test(`applies network policy to the file URL of a remote resource of the page's network`, async () => {
 		const checked: string[] = [];
 		const networkFilterService = upcastPartial<AgentNetworkFilterService>({
 			isUriAllowed: uri => {
 				checked.push(uri.toString());
 				return uri.scheme === 'file';
 			},
-			formatError: uri => `Blocked ${uri.toString()}`,
+			formatError: uri => `Blocked ${uri.toString()}`
 		});
 		const navigationUrls: (string | undefined)[] = [];
 		const tool = new NavigateBrowserTool(
@@ -218,11 +230,11 @@ suite('NavigateBrowserTool', () => {
 				invokeFunction: async (_sessionId, _pageId, _fnDef, args) => {
 					navigationUrls.push(typeof args?.[0] === 'string' ? args[0] : undefined);
 					return { summary: '' };
-				},
+				}
 			}),
 			networkFilterService,
 			upcastPartial<IBrowserViewWorkbenchService>({ getKnownBrowserViews: () => new Map(), resolveNetwork: () => ({ authority: 'host-a' }) }),
-			upcastPartial<IRemoteExplorerService>({}),
+			upcastPartial<IRemoteExplorerService>({})
 		);
 		const parameters = { pageId: 'page', type: 'url', url: toAgentHostUri(URI.file('/repo/index.html'), 'host-a').toString() };
 
@@ -230,15 +242,18 @@ suite('NavigateBrowserTool', () => {
 		const result = await tool.invoke(
 			upcastPartial<IToolInvocation>({ parameters }),
 			async () => 0,
-			upcastPartial<ToolProgress>({ report: () => { } }),
-			CancellationToken.None,
+			upcastPartial<ToolProgress>({ report: () => {} }),
+			CancellationToken.None
 		);
 
-		assert.deepStrictEqual({ checked: [...new Set(checked)], error: result.toolResultError, navigationUrls }, {
-			checked: ['file:///repo/index.html'],
-			error: undefined,
-			navigationUrls: ['file:///repo/index.html'],
-		});
+		assert.deepStrictEqual(
+			{ checked: [...new Set(checked)], error: result.toolResultError, navigationUrls },
+			{
+				checked: ['file:///repo/index.html'],
+				error: undefined,
+				navigationUrls: ['file:///repo/index.html']
+			}
+		);
 	});
 
 	test('allows a loopback forwarded destination as tunnel transport', async () => {
@@ -251,32 +266,35 @@ suite('NavigateBrowserTool', () => {
 		const remotePage = upcastPartial<BrowserEditorInput>({ model: upcastPartial<IBrowserViewModel>({ network: { authority: 'remote' } }) });
 		const browserViewService = upcastPartial<IBrowserViewWorkbenchService>({
 			getKnownBrowserViews: () => new Map([['remote-page', remotePage]]),
-			resolveNetwork: () => undefined,
+			resolveNetwork: () => undefined
 		});
 		const tool = new NavigateBrowserTool(
 			upcastPartial<IPlaywrightService>({
 				invokeFunction: async (_sessionId, _pageId, _fnDef, args) => {
 					navigationUrls.push(typeof args?.[0] === 'string' ? args[0] : undefined);
 					return { summary: '' };
-				},
+				}
 			}),
 			networkFilterService,
 			browserViewService,
-			createRemoteExplorerService('http://127.0.0.1:4000'),
+			createRemoteExplorerService('http://127.0.0.1:4000')
 		);
 
 		for (const pageId of ['test-page', 'remote-page']) {
 			const parameters = { pageId, type: 'url', url: 'http://localhost:3000/private' };
-			await tool.prepareToolInvocation({
-				parameters,
-				toolCallId: 'test-tool-call',
-				chatSessionResource: undefined,
-			}, CancellationToken.None);
+			await tool.prepareToolInvocation(
+				{
+					parameters,
+					toolCallId: 'test-tool-call',
+					chatSessionResource: undefined
+				},
+				CancellationToken.None
+			);
 			await tool.invoke(
 				upcastPartial<IToolInvocation>({ parameters }),
 				async () => 0,
-				upcastPartial<ToolProgress>({ report: () => { } }),
-				CancellationToken.None,
+				upcastPartial<ToolProgress>({ report: () => {} }),
+				CancellationToken.None
 			);
 		}
 
@@ -288,43 +306,49 @@ suite('NavigateBrowserTool', () => {
 		let invocationCount = 0;
 		const networkFilterService = upcastPartial<AgentNetworkFilterService>({
 			isUriAllowed: () => allowed,
-			formatError: uri => `Blocked ${uri.authority}`,
+			formatError: uri => `Blocked ${uri.authority}`
 		});
 		const tool = new NavigateBrowserTool(
 			upcastPartial<IPlaywrightService>({
 				invokeFunction: async () => {
 					invocationCount++;
 					return { summary: '' };
-				},
+				}
 			}),
 			networkFilterService,
 			upcastPartial<IBrowserViewWorkbenchService>({
 				getKnownBrowserViews: () => new Map(),
-				resolveNetwork: () => ({ authority: 'remote' }),
+				resolveNetwork: () => ({ authority: 'remote' })
 			}),
-			upcastPartial<IRemoteExplorerService>({}),
+			upcastPartial<IRemoteExplorerService>({})
 		);
 		const parameters = { pageId: 'test-page', type: 'url', url: 'https://example.com/private' };
 
-		await tool.prepareToolInvocation({
-			parameters,
-			toolCallId: 'test-tool-call',
-			chatSessionResource: undefined,
-		}, CancellationToken.None);
+		await tool.prepareToolInvocation(
+			{
+				parameters,
+				toolCallId: 'test-tool-call',
+				chatSessionResource: undefined
+			},
+			CancellationToken.None
+		);
 		allowed = false;
 		const result = await tool.invoke(
 			upcastPartial<IToolInvocation>({ parameters }),
 			async () => 0,
-			upcastPartial<ToolProgress>({ report: () => { } }),
-			CancellationToken.None,
+			upcastPartial<ToolProgress>({ report: () => {} }),
+			CancellationToken.None
 		);
 
-		assert.deepStrictEqual({
-			invocationCount,
-			error: result.toolResultError,
-		}, {
-			invocationCount: 0,
-			error: 'Blocked example.com',
-		});
+		assert.deepStrictEqual(
+			{
+				invocationCount,
+				error: result.toolResultError
+			},
+			{
+				invocationCount: 0,
+				error: 'Blocked example.com'
+			}
+		);
 	});
 });

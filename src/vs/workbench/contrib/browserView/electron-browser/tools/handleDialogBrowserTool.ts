@@ -12,7 +12,17 @@ import { IPlaywrightService } from '../../../../../platform/browserView/common/p
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { ChatExternalPathConfirmationContribution } from '../../../chat/common/tools/builtinTools/chatExternalPathConfirmation.js';
 import { ILanguageModelToolConfirmationActions } from '../../../chat/common/tools/languageModelToolsConfirmationService.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { createBrowserPageLink, errorResult, getSessionId } from './browserToolHelpers.js';
 import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
 import { OpenPageToolId } from './openBrowserTool.js';
@@ -46,10 +56,10 @@ export const HandleDialogBrowserToolData: IToolData = {
 				type: 'array',
 				items: { type: 'string' },
 				description: 'Absolute paths of files to select, or an empty array to dismiss. Required for file chooser dialogs.'
-			},
+			}
 		},
-		required: ['pageId'],
-	},
+		required: ['pageId']
+	}
 };
 
 interface IHandleDialogBrowserToolParams {
@@ -83,26 +93,34 @@ export class HandleDialogBrowserToolConfirmationContribution extends ChatExterna
 	constructor(@ILabelService labelService: ILabelService) {
 		super(ref => {
 			const params = ref.parameters as IHandleDialogBrowserToolParams;
-			return !validateParameters(params) && Array.isArray(params.selectFiles) ? params.selectFiles.map(path => ({ path, isDirectory: false })) : undefined;
+			return !validateParameters(params) && Array.isArray(params.selectFiles)
+				? params.selectFiles.map(path => ({ path, isDirectory: false }))
+				: undefined;
 		}, labelService);
 	}
 
 	protected override getSessionApprovalLabels(folderCount: number): Pick<ILanguageModelToolConfirmationActions, 'label' | 'detail'> {
 		return {
-			label: folderCount === 1
-				? localize('browser.handleDialog.allowFolderSession', "Allow Uploads from This Folder in This Session")
-				: localize('browser.handleDialog.allowFoldersSession', "Allow Uploads from These Folders in This Session"),
-			detail: folderCount === 1
-				? localize('browser.handleDialog.allowFolderSessionDetail', "Allow files from this folder to be uploaded to browser pages without further confirmation in this chat session.")
-				: localize('browser.handleDialog.allowFoldersSessionDetail', "Allow files from these folders to be uploaded to browser pages without further confirmation in this chat session."),
+			label:
+				folderCount === 1
+					? localize('browser.handleDialog.allowFolderSession', 'Allow Uploads from This Folder in This Session')
+					: localize('browser.handleDialog.allowFoldersSession', 'Allow Uploads from These Folders in This Session'),
+			detail:
+				folderCount === 1
+					? localize(
+							'browser.handleDialog.allowFolderSessionDetail',
+							'Allow files from this folder to be uploaded to browser pages without further confirmation in this chat session.'
+						)
+					: localize(
+							'browser.handleDialog.allowFoldersSessionDetail',
+							'Allow files from these folders to be uploaded to browser pages without further confirmation in this chat session.'
+						)
 		};
 	}
 }
 
 export class HandleDialogBrowserTool implements IToolImpl {
-	constructor(
-		@IPlaywrightService private readonly playwrightService: IPlaywrightService,
-	) { }
+	constructor(@IPlaywrightService private readonly playwrightService: IPlaywrightService) {}
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation> {
 		const params = context.parameters as IHandleDialogBrowserToolParams;
@@ -111,26 +129,30 @@ export class HandleDialogBrowserTool implements IToolImpl {
 			throw new Error(validationError);
 		}
 		const link = createBrowserPageLink(params.pageId);
-		const confirmationMessages = Array.isArray(params.selectFiles) && params.selectFiles.length
-			? {
-				title: params.selectFiles.length === 1
-					? localize('browser.handleDialog.uploadConfirmationTitle', "Upload File?")
-					: localize('browser.handleDialog.uploadConfirmationTitlePlural', "Upload Files?"),
-				message: this._getUploadConfirmationMessage(params.selectFiles, link),
-				allowAutoConfirm: true,
-			}
-			: undefined;
+		const confirmationMessages =
+			Array.isArray(params.selectFiles) && params.selectFiles.length
+				? {
+						title:
+							params.selectFiles.length === 1
+								? localize('browser.handleDialog.uploadConfirmationTitle', 'Upload File?')
+								: localize('browser.handleDialog.uploadConfirmationTitlePlural', 'Upload Files?'),
+						message: this._getUploadConfirmationMessage(params.selectFiles, link),
+						allowAutoConfirm: true
+					}
+				: undefined;
 		return {
-			invocationMessage: new MarkdownString(localize('browser.handleDialog.invocation', "Handling dialog in {0}", link)),
-			pastTenseMessage: new MarkdownString(localize('browser.handleDialog.past', "Handled dialog in {0}", link)),
-			confirmationMessages,
+			invocationMessage: new MarkdownString(localize('browser.handleDialog.invocation', 'Handling dialog in {0}', link)),
+			pastTenseMessage: new MarkdownString(localize('browser.handleDialog.past', 'Handled dialog in {0}', link)),
+			confirmationMessages
 		};
 	}
 
 	private _getUploadConfirmationMessage(files: readonly string[], link: string): MarkdownString {
-		const message = new MarkdownString(files.length === 1
-			? localize('browser.handleDialog.uploadConfirmationMessage', "Allow this file to be uploaded to {0}?", link)
-			: localize('browser.handleDialog.uploadConfirmationMessagePlural', "Allow these files to be uploaded to {0}?", link));
+		const message = new MarkdownString(
+			files.length === 1
+				? localize('browser.handleDialog.uploadConfirmationMessage', 'Allow this file to be uploaded to {0}?', link)
+				: localize('browser.handleDialog.uploadConfirmationMessagePlural', 'Allow these files to be uploaded to {0}?', link)
+		);
 		for (const file of files) {
 			message.appendMarkdown('\n\n- ');
 			message.appendText(file);

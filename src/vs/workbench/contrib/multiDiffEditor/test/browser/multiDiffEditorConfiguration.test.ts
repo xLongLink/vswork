@@ -24,7 +24,7 @@ import {
 	observableWorkbenchMultiDiffEditorVariant,
 	setMultiDiffEditorFileListViewMode,
 	setMultiDiffEditorFileListPosition,
-	toggleMultiDiffEditorFileList,
+	toggleMultiDiffEditorFileList
 } from '../../common/multiDiffEditor.js';
 
 // Capture registration before configuration-registry tests clear the shared registry.
@@ -38,69 +38,77 @@ suite('MultiDiffEditorConfiguration', () => {
 	test('registers the experimental variant setting', () => {
 		const property = registeredVariantSetting;
 
-		assert.deepStrictEqual({
-			type: property.type,
-			enum: property.enum,
-			enumDescriptions: property.enumDescriptions,
-			default: property.default,
-			scope: property.scope,
-			isExperimental: property.tags?.includes('experimental'),
-			experiment: property.experiment,
-		}, {
-			type: 'string',
-			enum: ['cards', 'noCards'],
-			enumDescriptions: [
-				'Use the compact card-based variant.',
-				'Use the compact variant without cards.',
-			],
-			default: 'cards',
-			scope: ConfigurationScope.WINDOW,
-			isExperimental: true,
-			experiment: { mode: 'auto' },
-		});
+		assert.deepStrictEqual(
+			{
+				type: property.type,
+				enum: property.enum,
+				enumDescriptions: property.enumDescriptions,
+				default: property.default,
+				scope: property.scope,
+				isExperimental: property.tags?.includes('experimental'),
+				experiment: property.experiment
+			},
+			{
+				type: 'string',
+				enum: ['cards', 'noCards'],
+				enumDescriptions: ['Use the compact card-based variant.', 'Use the compact variant without cards.'],
+				default: 'cards',
+				scope: ConfigurationScope.WINDOW,
+				isExperimental: true,
+				experiment: { mode: 'auto' }
+			}
+		);
 		assert.strictEqual(defaultMultiDiffEditorExperimentalVariant, 'cards');
 	});
 
 	test('registers original line number visibility as an inheritable setting', () => {
 		const property = registeredLineNumberSetting;
 
-		assert.deepStrictEqual({
-			type: property.type,
-			default: property.default,
-			scope: property.scope,
-			policy: property.policy,
-		}, {
-			type: ['boolean', 'null'],
-			default: null,
-			scope: ConfigurationScope.LANGUAGE_OVERRIDABLE,
-			policy: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				type: property.type,
+				default: property.default,
+				scope: property.scope,
+				policy: property.policy
+			},
+			{
+				type: ['boolean', 'null'],
+				default: null,
+				scope: ConfigurationScope.LANGUAGE_OVERRIDABLE,
+				policy: undefined
+			}
+		);
 	});
 
 	test('maps setting values to compact variants', () => {
-		assert.deepStrictEqual({
-			cards: getWorkbenchMultiDiffEditorVariant('cards'),
-			noCards: getWorkbenchMultiDiffEditorVariant('noCards'),
-		}, {
-			cards: 'cards',
-			noCards: 'noCards',
-		});
+		assert.deepStrictEqual(
+			{
+				cards: getWorkbenchMultiDiffEditorVariant('cards'),
+				noCards: getWorkbenchMultiDiffEditorVariant('noCards')
+			},
+			{
+				cards: 'cards',
+				noCards: 'noCards'
+			}
+		);
 	});
 
 	test('updates the resolved variant when configuration changes', async () => {
 		const configurationService = new TestConfigurationService({
-			[multiDiffEditorExperimentalVariantSetting]: 'cards',
+			[multiDiffEditorExperimentalVariantSetting]: 'cards'
 		});
 		const variant = observableWorkbenchMultiDiffEditorVariant(disposables, configurationService);
 		const values: string[] = [];
 		disposables.add(autorun(reader => values.push(variant.read(reader))));
 
 		await configurationService.setUserConfiguration(multiDiffEditorExperimentalVariantSetting, 'noCards');
-		configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-			override affectsConfiguration(configuration: string): boolean {
-				return configuration === multiDiffEditorExperimentalVariantSetting;
-			}
-		}());
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			new (class extends mock<IConfigurationChangeEvent>() {
+				override affectsConfiguration(configuration: string): boolean {
+					return configuration === multiDiffEditorExperimentalVariantSetting;
+				}
+			})()
+		);
 
 		assert.deepStrictEqual(values, ['cards', 'noCards']);
 	});
@@ -123,7 +131,7 @@ suite('MultiDiffEditorConfiguration', () => {
 
 		assert.deepStrictEqual(values, {
 			firstEditor: [true, false, true, false],
-			secondEditor: [true, false, true, false, true],
+			secondEditor: [true, false, true, false, true]
 		});
 	});
 
@@ -142,7 +150,7 @@ suite('MultiDiffEditorConfiguration', () => {
 
 		assert.deepStrictEqual(values, {
 			firstEditor: ['list', 'tree', 'list'],
-			secondEditor: ['list', 'tree', 'list'],
+			secondEditor: ['list', 'tree', 'list']
 		});
 	});
 
@@ -160,12 +168,15 @@ suite('MultiDiffEditorConfiguration', () => {
 		const restored = observableMultiDiffEditorFileListPosition(store, storageService, store).get();
 		setMultiDiffEditorFileListPosition(storageService, 'right');
 
-		assert.deepStrictEqual({ values, restored }, {
-			values: {
-				firstEditor: ['right', 'left', 'right'],
-				secondEditor: ['right', 'left', 'right'],
-			},
-			restored: 'left',
-		});
+		assert.deepStrictEqual(
+			{ values, restored },
+			{
+				values: {
+					firstEditor: ['right', 'left', 'right'],
+					secondEditor: ['right', 'left', 'right']
+				},
+				restored: 'left'
+			}
+		);
 	});
 });

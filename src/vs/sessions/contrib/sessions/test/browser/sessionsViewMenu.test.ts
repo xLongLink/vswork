@@ -38,7 +38,13 @@ import { TestInstantiationService } from '../../../../../platform/instantiation/
 import { MockContextKeyService, MockKeybindingService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
-import { IQuickInputHideEvent, IQuickInputService, IQuickPickItem, IQuickWidget, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputHideEvent,
+	IQuickInputService,
+	IQuickPickItem,
+	IQuickWidget,
+	QuickInputHideReason
+} from '../../../../../platform/quickinput/common/quickInput.js';
 import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IsSessionsWindowContext, WorkbenchModeContext } from '../../../../../workbench/common/contextkeys.js';
@@ -53,26 +59,86 @@ import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.j
 import { sessionsListConfigurationProperties } from '../../../../../workbench/contrib/sessions/browser/sessionsConfiguration.js';
 import { IAgentHostSessionsProvider, LocalAgentHostRegistration } from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
 import { ISessionsProvider } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { IsPhoneLayoutContext, SessionIsArchivedContext, SessionIsReadContext, SessionItemIsMultiSelectionContext, SessionWorkspacesEnabledContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { ACKNOWLEDGE_INBOX_SESSION_COMMAND_ID, ARCHIVE_SESSION_COMMAND_ID, SHOW_SESSION_APPLICATION_FILTERS_COMMAND_ID } from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
-import { AutomationSessionsListMode, SESSIONS_LIST_INBOX_ENABLED_SETTING, SESSIONS_LIST_INBOX_HIGH_PRIORITY_SETTING, SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING, SESSIONS_SEND_LATER_ENABLED_SETTING, SESSIONS_WORKSPACES_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
-import { ISession, ISessionChangeset, ISessionChangesetOperation, ISessionEnvironment, ISessionWorkspace, SessionChangesetOperationScope, SessionChangesetOperationStatus, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
-import { ISessionAttentionService, IInboxSessionAttention, InboxNotificationPriority, InboxTab } from '../../../../../workbench/contrib/sessions/common/sessionAttentionService.js';
+import {
+	IsPhoneLayoutContext,
+	SessionIsArchivedContext,
+	SessionIsReadContext,
+	SessionItemIsMultiSelectionContext,
+	SessionWorkspacesEnabledContext
+} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+import {
+	ACKNOWLEDGE_INBOX_SESSION_COMMAND_ID,
+	ARCHIVE_SESSION_COMMAND_ID,
+	SHOW_SESSION_APPLICATION_FILTERS_COMMAND_ID
+} from '../../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import {
+	AutomationSessionsListMode,
+	SESSIONS_LIST_INBOX_ENABLED_SETTING,
+	SESSIONS_LIST_INBOX_HIGH_PRIORITY_SETTING,
+	SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING,
+	SESSIONS_SEND_LATER_ENABLED_SETTING,
+	SESSIONS_WORKSPACES_ENABLED_SETTING
+} from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
+import {
+	ISession,
+	ISessionChangeset,
+	ISessionChangesetOperation,
+	ISessionEnvironment,
+	ISessionWorkspace,
+	SessionChangesetOperationScope,
+	SessionChangesetOperationStatus,
+	SessionStatus
+} from '../../../../../workbench/services/sessions/common/session.js';
+import {
+	ISessionAttentionService,
+	IInboxSessionAttention,
+	InboxNotificationPriority,
+	InboxTab
+} from '../../../../../workbench/contrib/sessions/common/sessionAttentionService.js';
 import { buildTestSession } from '../../../../../workbench/contrib/sessions/test/common/testSessionBuilder.js';
 import { TestSessionsList } from '../../../../../workbench/contrib/sessions/test/browser/views/testSessionsList.js';
 import { SessionsList } from '../../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
 import { getSessionArchiveOnboardingTargetId } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListRenderers.js';
-import { SessionItemCanAcknowledgeContext, SessionItemCanMergePullRequestContext, SessionItemContextMenuId, SessionItemInboxStateContext, SessionsGrouping, SessionsSorting } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import {
+	SessionItemCanAcknowledgeContext,
+	SessionItemCanMergePullRequestContext,
+	SessionItemContextMenuId,
+	SessionItemInboxStateContext,
+	SessionsGrouping,
+	SessionsSorting
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { getInboxPullRequestMergeOperation, SessionInboxSection } from '../../../../../workbench/contrib/sessions/common/sessionInbox.js';
 import { ISessionsListModelService, SessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { getInboxWorkspaceFilter, getSessionFilterEnvironments, getSessionFilterOptions, SessionsListFilters } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListFilters.js';
+import {
+	getInboxWorkspaceFilter,
+	getSessionFilterEnvironments,
+	getSessionFilterOptions,
+	SessionsListFilters
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListFilters.js';
 import { SessionsInboxScope } from '../../../../../workbench/contrib/sessions/browser/views/sessionsInboxScope.js';
 import { ISessionsListChange, ISessionsListUndoService } from '../../../../../workbench/contrib/sessions/browser/sessionsListUndoService.js';
-import { IsWorkspaceGroupCappedContext, ISessionsViewLocator, SessionsView, SessionsViewCompactContext, SessionsViewGroupingContext, SessionsViewSeparateGroupsAndWorkspacesContext, SessionsViewSortingContext, DEFAULT_SESSIONS_GROUPINGS, bindSessionsViewGroupings, renderSessionsHeader, SessionsViewGroupingState } from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+import {
+	IsWorkspaceGroupCappedContext,
+	ISessionsViewLocator,
+	SessionsView,
+	SessionsViewCompactContext,
+	SessionsViewGroupingContext,
+	SessionsViewSeparateGroupsAndWorkspacesContext,
+	SessionsViewSortingContext,
+	DEFAULT_SESSIONS_GROUPINGS,
+	bindSessionsViewGroupings,
+	renderSessionsHeader,
+	SessionsViewGroupingState
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
 import { MobileSessionFilterChips } from '../../../../../workbench/contrib/sessions/browser/mobile/mobileSessionFilterChips.js';
 import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
-import { AGENTS_MODE_SESSIONS_GROUPINGS, CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS, CHAT_VIEW_SESSIONS_GROUPINGS, EDITOR_WINDOW_SESSIONS_GROUPINGS } from '../../../../../workbench/contrib/sessions/browser/agentsView/editorWindowSessionsList.js';
+import {
+	AGENTS_MODE_SESSIONS_GROUPINGS,
+	CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS,
+	CHAT_VIEW_SESSIONS_GROUPINGS,
+	EDITOR_WINDOW_SESSIONS_GROUPINGS
+} from '../../../../../workbench/contrib/sessions/browser/agentsView/editorWindowSessionsList.js';
 import { ChatViewSessionsListProvider } from '../../../../../workbench/contrib/sessions/browser/agentsView/chatViewSessionsList.js';
 import { createListHarness, TestCommandService } from './sessionsListTestUtils.js';
 import { SessionsArchiveActionsContribution } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListActions.js';
@@ -88,9 +154,14 @@ suite('Sessions - View Menu', () => {
 		environments: readonly ISessionEnvironment[] = [],
 		wording = ChatSessionArchiveActionWording.MarkAsDone,
 		providers?: readonly ISessionsProvider[],
-		windowOptions?: { readonly sessionsWindow?: boolean; readonly emptyWindow?: boolean; readonly offersWorktreeFilter?: IObservable<boolean>; readonly scopePickFixed?: IObservable<boolean> },
+		windowOptions?: {
+			readonly sessionsWindow?: boolean;
+			readonly emptyWindow?: boolean;
+			readonly offersWorktreeFilter?: IObservable<boolean>;
+			readonly scopePickFixed?: IObservable<boolean>;
+		}
 	) {
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			readonly updates: unknown[][] = [];
 			override async updateValue(key: string, value: unknown, ...rest: unknown[]): Promise<void> {
 				this.updates.push([key, value, ...rest]);
@@ -99,13 +170,13 @@ suite('Sessions - View Menu', () => {
 					affectsConfiguration: section => section === key,
 					affectedKeys: new Set([key]),
 					change: { keys: [key], overrides: [] },
-					source: ConfigurationTarget.USER,
+					source: ConfigurationTarget.USER
 				});
 			}
-		}({
+		})({
 			[ChatConfiguration.ShowExternalAgentSessions]: ChatExternalSessionsMode.Last7Days,
 			[SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING]: AutomationSessionsListMode.AfterReply,
-			[ChatSessionArchiveActionWordingSettingId]: wording,
+			[ChatSessionArchiveActionWordingSettingId]: wording
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 		store.add(new SessionsArchiveActionsContribution(configurationService));
@@ -116,7 +187,9 @@ suite('Sessions - View Menu', () => {
 		const capped = IsWorkspaceGroupCappedContext.bindTo(contextKeyService);
 		const compact = SessionsViewCompactContext.bindTo(contextKeyService);
 		const uriIdentityService = upcastPartial<IUriIdentityService>({ extUri: extUriBiasedIgnorePathCase });
-		const filters = store.add(new SessionsListFilters(store.add(new InMemoryStorageService()), store.add(new NullLogService()), configurationService, uriIdentityService));
+		const filters = store.add(
+			new SessionsListFilters(store.add(new InMemoryStorageService()), store.add(new NullLogService()), configurationService, uriIdentityService)
+		);
 		const viewInstantiationService = store.add(new TestInstantiationService());
 		viewInstantiationService.stub(IUriIdentityService, uriIdentityService);
 		const sessionsChanged = store.add(new Emitter<void>());
@@ -130,9 +203,13 @@ suite('Sessions - View Menu', () => {
 			ignoresEnvironmentExclusions: () => grouping.get() === SessionsGrouping.Inbox,
 			appliesScopeBarPick: reader => grouping.get() === SessionsGrouping.Inbox || windowOptions?.scopePickFixed?.read(reader) === true,
 			isExcludeArchived: () => excludeArchived,
-			setExcludeArchived: excluded => { excludeArchived = excluded; },
+			setExcludeArchived: excluded => {
+				excludeArchived = excluded;
+			},
 			isWorkspaceGroupCapped: () => workspaceGroupCapped,
-			setWorkspaceGroupCapped: value => { workspaceGroupCapped = value; },
+			setWorkspaceGroupCapped: value => {
+				workspaceGroupCapped = value;
+			},
 			resetFilters: () => {
 				const previous = { excludeArchived, workspaceGroupCapped, restoreFilters: filters.capture() };
 				excludeArchived = true;
@@ -142,7 +219,7 @@ suite('Sessions - View Menu', () => {
 					({ excludeArchived, workspaceGroupCapped } = previous);
 					previous.restoreFilters();
 				};
-			},
+			}
 		});
 		const notices: ISessionsListChange[] = [];
 		// The session the window shows, and the sessions opened as from the list
@@ -158,30 +235,42 @@ suite('Sessions - View Menu', () => {
 			_mainWindowHost: { session: shown },
 			sessionsService: {
 				canOpenSession: (session: ISession) => canOpenSession(session),
-				openSession: async (resource: URI) => { opened.push(sessions.find(session => session.resource.toString() === resource.toString())?.sessionId ?? resource.toString()); },
+				openSession: async (resource: URI) => {
+					opened.push(sessions.find(session => session.resource.toString() === resource.toString())?.sessionId ?? resource.toString());
+				}
 			},
-			_handleSessionOpened: () => { },
+			_handleSessionOpened: () => {},
 			// As the view offers it: with worktree grouping, which the Agents window doesn't offer
 			offersWorktreeFilter: windowOptions?.offersWorktreeFilter ?? constObservable(!windowOptions?.sessionsWindow),
-			get grouping() { return contextKeyService.getContextKeyValue<string>(SessionsViewGroupingContext.key); },
+			get grouping() {
+				return contextKeyService.getContextKeyValue<string>(SessionsViewGroupingContext.key);
+			},
 			scopedContextKeyService: contextKeyService,
 			configurationService,
 			windowScope: { isScopeBarWindow: constObservable(true), scopePickFixed: windowOptions?.scopePickFixed ?? constObservable(false) },
 			instantiationService: viewInstantiationService,
 			uriIdentityService,
-			workspaceContextService: { getWorkbenchScope: () => windowOptions?.sessionsWindow || windowOptions?.emptyWindow ? undefined : URI.file('/workspace'), getWorkbenchMode: () => windowOptions?.sessionsWindow ? WorkbenchMode.Agents : WorkbenchMode.Editor },
+			workspaceContextService: {
+				getWorkbenchScope: () => (windowOptions?.sessionsWindow || windowOptions?.emptyWindow ? undefined : URI.file('/workspace')),
+				getWorkbenchMode: () => (windowOptions?.sessionsWindow ? WorkbenchMode.Agents : WorkbenchMode.Editor)
+			},
 			workspaceGroupCappedContextKey: capped,
 			filterContextKeys: new Map<string, { key: IContextKey<boolean>; read: () => boolean }>(),
 			archivedFilterRegistration: store.add(new DisposableStore()),
-			undoService: upcastPartial<ISessionsListUndoService>({ offerUndo: change => { notices.push(change); return true; } }),
+			undoService: upcastPartial<ISessionsListUndoService>({
+				offerUndo: change => {
+					notices.push(change);
+					return true;
+				}
+			}),
 			sessionsManagementService: {
 				onDidChangeSessions: sessionsChanged.event,
 				onDidChangeSessionTypes: Event.None,
-				getSessions: () => sessions,
+				getSessions: () => sessions
 			},
 			sessionsProvidersService: {
 				onDidChangeProviders: providersChanged.event,
-				getProviders: () => providers ?? environments.map(environment => ({ id: environment.id, environment })),
+				getProviders: () => providers ?? environments.map(environment => ({ id: environment.id, environment }))
 			},
 			_register: <T extends IDisposable>(disposable: T): T => store.add(disposable),
 			sessionsControl,
@@ -190,28 +279,31 @@ suite('Sessions - View Menu', () => {
 			registerArchivedFilter: Reflect.get(SessionsView.prototype, 'registerArchivedFilter') as (control: SessionsList) => void,
 			registerResetFiltersAction: Reflect.get(SessionsView.prototype, 'registerResetFiltersAction') as () => void,
 			resetFilters: SessionsView.prototype.resetFilters,
-			syncFilterContextKeys: Reflect.get(SessionsView.prototype, 'syncFilterContextKeys') as (control: SessionsList) => void,
+			syncFilterContextKeys: Reflect.get(SessionsView.prototype, 'syncFilterContextKeys') as (control: SessionsList) => void
 		};
 		host.registerSessionFilters(sessionsControl);
 		host.registerScheduledFilter(sessionsControl);
 		host.registerArchivedFilter(sessionsControl);
 		host.registerResetFiltersAction();
 
-		const snapshot = (menu: MenuId) => MenuRegistry.getMenuItems(menu)
-			.filter(item => contextKeyService.contextMatchesRules(item.when))
-			.sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '') || (a.order ?? 0) - (b.order ?? 0))
-			.map(item => {
-				const title = isIMenuItem(item) ? item.command.title : item.title;
-				const toggled = isIMenuItem(item) ? item.command.toggled : undefined;
-				const precondition = isIMenuItem(item) ? item.command.precondition : undefined;
-				return {
-					title: typeof title === 'string' ? title : title.value,
-					group: item.group,
-					...(isISubmenuItem(item) ? { submenu: item.submenu.id } : {}),
-					...(toggled ? { checked: contextKeyService.contextMatchesRules(isICommandActionToggleInfo(toggled) ? toggled.condition : toggled) } : {}),
-					...(precondition ? { enabled: contextKeyService.contextMatchesRules(precondition) } : {}),
-				};
-			});
+		const snapshot = (menu: MenuId) =>
+			MenuRegistry.getMenuItems(menu)
+				.filter(item => contextKeyService.contextMatchesRules(item.when))
+				.sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '') || (a.order ?? 0) - (b.order ?? 0))
+				.map(item => {
+					const title = isIMenuItem(item) ? item.command.title : item.title;
+					const toggled = isIMenuItem(item) ? item.command.toggled : undefined;
+					const precondition = isIMenuItem(item) ? item.command.precondition : undefined;
+					return {
+						title: typeof title === 'string' ? title : title.value,
+						group: item.group,
+						...(isISubmenuItem(item) ? { submenu: item.submenu.id } : {}),
+						...(toggled
+							? { checked: contextKeyService.contextMatchesRules(isICommandActionToggleInfo(toggled) ? toggled.condition : toggled) }
+							: {}),
+						...(precondition ? { enabled: contextKeyService.contextMatchesRules(precondition) } : {})
+					};
+				});
 		const run = async (id: string) => {
 			const command = CommandsRegistry.getCommand(id);
 			assert.ok(command);
@@ -220,8 +312,22 @@ suite('Sessions - View Menu', () => {
 			await instantiationService.invokeFunction(accessor => command.handler(accessor));
 		};
 		return {
-			snapshot, sorting, grouping, capped, compact, contextKeyService, configurationService, filters, run, sessionsControl, notices, shown, opened,
-			setCanOpenSession: (value: (session: ISession) => Promise<boolean>) => { canOpenSession = value; },
+			snapshot,
+			sorting,
+			grouping,
+			capped,
+			compact,
+			contextKeyService,
+			configurationService,
+			filters,
+			run,
+			sessionsControl,
+			notices,
+			shown,
+			opened,
+			setCanOpenSession: (value: (session: ISession) => Promise<boolean>) => {
+				canOpenSession = value;
+			},
 			/** Chooses Show: All, as its action does. */
 			showAll: () => {
 				sessionsControl.setWorkspaceGroupCapped(false);
@@ -234,7 +340,7 @@ suite('Sessions - View Menu', () => {
 			setEnvironments: (value: readonly ISessionEnvironment[]) => {
 				environments = value;
 				providersChanged.fire();
-			},
+			}
 		};
 	}
 
@@ -251,22 +357,45 @@ suite('Sessions - View Menu', () => {
 		const actionWidgetService = store.add(harness.instantiationService.createInstance(ActionWidgetService));
 		harness.instantiationService.stub(IActionWidgetService, actionWidgetService);
 		const container = harness.createContainer();
-		const list = store.add(harness.instantiationService.createInstance(TestSessionsList, container, {
-			grouping: () => SessionsGrouping.Inbox, sorting: () => SessionsSorting.Updated, onSessionOpen: () => { },
-		}));
+		const list = store.add(
+			harness.instantiationService.createInstance(TestSessionsList, container, {
+				grouping: () => SessionsGrouping.Inbox,
+				sorting: () => SessionsSorting.Updated,
+				onSessionOpen: () => {}
+			})
+		);
 		list.layout(400, 320);
 		list.setItemCollapsed({ section: 'pinned' }, false);
 		const connected = observableValue('connected', true);
-		const environments = observableValue<readonly ISessionEnvironment[]>('environments', [{ id: 'ssh:work', label: 'Workstation', isConnected: connected }]);
-		const scope = store.add(harness.instantiationService.createInstance(SessionsInboxScope, container, list.filters, constObservable(sessions), environments, constObservable(new Set<string>()), constObservable(true), constObservable([]), constObservable(false)));
+		const environments = observableValue<readonly ISessionEnvironment[]>('environments', [
+			{ id: 'ssh:work', label: 'Workstation', isConnected: connected }
+		]);
+		const scope = store.add(
+			harness.instantiationService.createInstance(
+				SessionsInboxScope,
+				container,
+				list.filters,
+				constObservable(sessions),
+				environments,
+				constObservable(new Set<string>()),
+				constObservable(true),
+				constObservable([]),
+				constObservable(false)
+			)
+		);
 		const workspace = scope.element.querySelector<HTMLElement>('.workspace-picker .action-label')!;
 		const environment = scope.element.querySelector<HTMLElement>('.environment-picker .action-label')!;
-		const icons = () => [workspace, environment].map(trigger => {
-			const icon = trigger.querySelector('.codicon');
-			return { classes: icon?.className, hidden: icon?.getAttribute('aria-hidden') };
-		});
+		const icons = () =>
+			[workspace, environment].map(trigger => {
+				const icon = trigger.querySelector('.codicon');
+				return { classes: icon?.className, hidden: icon?.getAttribute('aria-hidden') };
+			});
 		const initialIcons = icons();
-		const rows = () => list.getVisibleSessions().map(session => session.sessionId).sort();
+		const rows = () =>
+			list
+				.getVisibleSessions()
+				.map(session => session.sessionId)
+				.sort();
 		const select = (trigger: HTMLElement, label: string) => {
 			trigger.click();
 			const popup = mainWindow.document.querySelector('.action-widget .sessions-new-chat-picker-list');
@@ -293,40 +422,74 @@ suite('Sessions - View Menu', () => {
 		const allEnvironments = { rows: rows(), workspace: workspace.textContent };
 		select(workspace, 'All Workspaces');
 		await retry(async () => assert.strictEqual(workspace.textContent, 'All Workspaces'), 10, 20);
-		assert.deepStrictEqual({
-			offered, initialIcons, selectedWorkspace, selectedEnvironment, disconnected, unavailable, allEnvironments,
-			cleared: {
-				rows: rows(), focused: getActiveElement() === workspace, scoped: list.filters.hasInboxScope,
-				controls: [...scope.element.querySelectorAll('.action-label')].map(control => control.textContent),
-				chevrons: scope.element.querySelectorAll('.codicon-chevron-down-compact').length,
-				icons: icons(),
+		assert.deepStrictEqual(
+			{
+				offered,
+				initialIcons,
+				selectedWorkspace,
+				selectedEnvironment,
+				disconnected,
+				unavailable,
+				allEnvironments,
+				cleared: {
+					rows: rows(),
+					focused: getActiveElement() === workspace,
+					scoped: list.filters.hasInboxScope,
+					controls: [...scope.element.querySelectorAll('.action-label')].map(control => control.textContent),
+					chevrons: scope.element.querySelectorAll('.codicon-chevron-down-compact').length,
+					icons: icons()
+				}
 			},
-		}, {
-			offered: [
-				['All Workspaces', 'app', 'app'],
-				['All Environments', 'This Computer', 'Cloud', 'Workstation'],
-				['All Workspaces', 'app'],
-				['All Environments', 'This Computer', 'Cloud', 'Workstation'],
-				['All Workspaces', 'app', 'app'],
-			],
-			initialIcons: [{ classes: 'codicon codicon-folder-compact', hidden: 'true' }, { classes: 'codicon codicon-globe', hidden: 'true' }],
-			selectedWorkspace: {
-				rows: ['local'], focused: true, accessible: 'Filter Inbox by Workspace: app',
-				icons: [{ classes: 'codicon codicon-folder-compact', hidden: 'true' }, { classes: 'codicon codicon-globe', hidden: 'true' }],
-			},
-			selectedEnvironment: {
-				rows: ['remote'], workspace: 'All Workspaces', focused: true,
-				icons: [{ classes: 'codicon codicon-folder-compact', hidden: 'true' }, { classes: 'codicon codicon-remote-compact', hidden: 'true' }],
-			},
-			disconnected: 'Disconnected: Workstation',
-			unavailable: { label: 'Unavailable: Workstation', rows: ['remote'], scope: { environment: { id: 'ssh:work', label: 'Workstation' }, workspace: undefined } },
-			allEnvironments: { rows: ['remote'], workspace: 'app' },
-			cleared: {
-				rows: ['local', 'remote'], focused: true, scoped: false, controls: ['All Workspaces', 'All Environments'],
-				chevrons: 2,
-				icons: [{ classes: 'codicon codicon-folder-compact', hidden: 'true' }, { classes: 'codicon codicon-globe', hidden: 'true' }],
-			},
-		});
+			{
+				offered: [
+					['All Workspaces', 'app', 'app'],
+					['All Environments', 'This Computer', 'Cloud', 'Workstation'],
+					['All Workspaces', 'app'],
+					['All Environments', 'This Computer', 'Cloud', 'Workstation'],
+					['All Workspaces', 'app', 'app']
+				],
+				initialIcons: [
+					{ classes: 'codicon codicon-folder-compact', hidden: 'true' },
+					{ classes: 'codicon codicon-globe', hidden: 'true' }
+				],
+				selectedWorkspace: {
+					rows: ['local'],
+					focused: true,
+					accessible: 'Filter Inbox by Workspace: app',
+					icons: [
+						{ classes: 'codicon codicon-folder-compact', hidden: 'true' },
+						{ classes: 'codicon codicon-globe', hidden: 'true' }
+					]
+				},
+				selectedEnvironment: {
+					rows: ['remote'],
+					workspace: 'All Workspaces',
+					focused: true,
+					icons: [
+						{ classes: 'codicon codicon-folder-compact', hidden: 'true' },
+						{ classes: 'codicon codicon-remote-compact', hidden: 'true' }
+					]
+				},
+				disconnected: 'Disconnected: Workstation',
+				unavailable: {
+					label: 'Unavailable: Workstation',
+					rows: ['remote'],
+					scope: { environment: { id: 'ssh:work', label: 'Workstation' }, workspace: undefined }
+				},
+				allEnvironments: { rows: ['remote'], workspace: 'app' },
+				cleared: {
+					rows: ['local', 'remote'],
+					focused: true,
+					scoped: false,
+					controls: ['All Workspaces', 'All Environments'],
+					chevrons: 2,
+					icons: [
+						{ classes: 'codicon codicon-folder-compact', hidden: 'true' },
+						{ classes: 'codicon codicon-globe', hidden: 'true' }
+					]
+				}
+			}
+		);
 	});
 
 	test('Inbox offers connected and disconnected environments without sessions and labels their connection status', () => {
@@ -338,53 +501,72 @@ suite('Sessions - View Menu', () => {
 		const providers = [
 			upcastPartial<ISessionsProvider>({
 				id: 'connected-host',
-				environment: { id: 'connected-host', label: 'Connected Host', isConnected: constObservable(true) },
+				environment: { id: 'connected-host', label: 'Connected Host', isConnected: constObservable(true) }
 			}),
 			upcastPartial<ISessionsProvider>({
 				id: 'disconnected-host',
-				environment: { id: 'disconnected-host', label: 'Disconnected Host', isConnected: connected },
-			}),
+				environment: { id: 'disconnected-host', label: 'Disconnected Host', isConnected: connected }
+			})
 		];
 		const environments = getSessionFilterEnvironments(providers);
-		const scope = store.add(harness.instantiationService.createInstance(SessionsInboxScope, harness.createContainer(), filters,
-			constObservable([]), constObservable(environments.environments), constObservable(environments.localEnvironmentIds), constObservable(true), constObservable([]), constObservable(false)));
+		const scope = store.add(
+			harness.instantiationService.createInstance(
+				SessionsInboxScope,
+				harness.createContainer(),
+				filters,
+				constObservable([]),
+				constObservable(environments.environments),
+				constObservable(environments.localEnvironmentIds),
+				constObservable(true),
+				constObservable([]),
+				constObservable(false)
+			)
+		);
 		const trigger = scope.element.querySelector<HTMLElement>('.environment-picker .action-label')!;
 		const snapshot = () => {
 			trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
 			const rows = [...mainWindow.document.querySelectorAll('.action-widget .monaco-list-row')].map(row => ({
 				label: row.querySelector('.title')?.textContent,
 				description: row.querySelector('.description')?.textContent ?? '',
-				accessible: row.getAttribute('aria-label'),
+				accessible: row.getAttribute('aria-label')
 			}));
 			actionWidgetService.hide(true);
 			return rows;
 		};
 		const before = snapshot();
 		trigger.click();
-		const disconnected = [...mainWindow.document.querySelectorAll<HTMLElement>('.action-widget .monaco-list-row .title')]
-			.find(item => item.textContent === 'Disconnected Host');
+		const disconnected = [...mainWindow.document.querySelectorAll<HTMLElement>('.action-widget .monaco-list-row .title')].find(
+			item => item.textContent === 'Disconnected Host'
+		);
 		assert.ok(disconnected);
 		disconnected.click();
 		const selected = { scope: filters.inboxScope, label: trigger.textContent, focused: getActiveElement() === trigger };
 		connected.set(true, undefined);
-		assert.deepStrictEqual({ before, selected, after: snapshot(), label: trigger.textContent }, {
-			before: [
-				{ label: 'All Environments', description: '', accessible: 'All Environments' },
-				{ label: 'This Computer', description: '', accessible: 'This Computer' },
-				{ label: 'Cloud', description: '', accessible: 'Cloud' },
-				{ label: 'Connected Host', description: 'Connected', accessible: 'Connected Host, Connected' },
-				{ label: 'Disconnected Host', description: 'Disconnected', accessible: 'Disconnected Host, Disconnected' },
-			],
-			selected: { scope: { environment: { id: 'disconnected-host', label: 'Disconnected Host' }, workspace: undefined }, label: 'Disconnected: Disconnected Host', focused: true },
-			after: [
-				{ label: 'All Environments', description: '', accessible: 'All Environments' },
-				{ label: 'This Computer', description: '', accessible: 'This Computer' },
-				{ label: 'Cloud', description: '', accessible: 'Cloud' },
-				{ label: 'Connected Host', description: 'Connected', accessible: 'Connected Host, Connected' },
-				{ label: 'Disconnected Host', description: 'Connected', accessible: 'Disconnected Host, Connected' },
-			],
-			label: 'Disconnected Host',
-		});
+		assert.deepStrictEqual(
+			{ before, selected, after: snapshot(), label: trigger.textContent },
+			{
+				before: [
+					{ label: 'All Environments', description: '', accessible: 'All Environments' },
+					{ label: 'This Computer', description: '', accessible: 'This Computer' },
+					{ label: 'Cloud', description: '', accessible: 'Cloud' },
+					{ label: 'Connected Host', description: 'Connected', accessible: 'Connected Host, Connected' },
+					{ label: 'Disconnected Host', description: 'Disconnected', accessible: 'Disconnected Host, Disconnected' }
+				],
+				selected: {
+					scope: { environment: { id: 'disconnected-host', label: 'Disconnected Host' }, workspace: undefined },
+					label: 'Disconnected: Disconnected Host',
+					focused: true
+				},
+				after: [
+					{ label: 'All Environments', description: '', accessible: 'All Environments' },
+					{ label: 'This Computer', description: '', accessible: 'This Computer' },
+					{ label: 'Cloud', description: '', accessible: 'Cloud' },
+					{ label: 'Connected Host', description: 'Connected', accessible: 'Connected Host, Connected' },
+					{ label: 'Disconnected Host', description: 'Connected', accessible: 'Disconnected Host, Connected' }
+				],
+				label: 'Disconnected Host'
+			}
+		);
 	});
 
 	test('environment filters exclude this computer sharing registrations as their identity becomes known', () => {
@@ -394,39 +576,50 @@ suite('Sessions - View Menu', () => {
 			upcastPartial<IAgentHostSessionsProvider>({
 				id: 'agenthost-github',
 				environment: { id: 'github', label: 'My Computer (GitHub)', isConnected: constObservable(false) },
-				localRegistration: github,
+				localRegistration: github
 			}),
 			upcastPartial<IAgentHostSessionsProvider>({
 				id: 'agenthost-tunnel',
 				environment: { id: 'tunnel', label: 'My Computer (Tunnel)' },
-				localRegistration: tunnel,
+				localRegistration: tunnel
 			}),
 			upcastPartial<IAgentHostSessionsProvider>({
 				id: 'agenthost-remote',
 				environment: { id: 'remote', label: 'Workstation', isConnected: constObservable(false) },
-				isVisibleInEnvironmentPicker: constObservable(false),
-			}),
+				isVisibleInEnvironmentPicker: constObservable(false)
+			})
 		];
 		const menu = createMenu([], [], ChatSessionArchiveActionWording.MarkAsDone, providers);
 		const harness = createListHarness(store, []);
 		const actionWidgetService = store.add(harness.instantiationService.createInstance(ActionWidgetService));
 		harness.instantiationService.stub(IActionWidgetService, actionWidgetService);
 		const environmentOptions = derived(reader => getSessionFilterEnvironments(providers, reader));
-		const scope = store.add(harness.instantiationService.createInstance(SessionsInboxScope, harness.createContainer(), menu.filters,
-			constObservable([]), derived(reader => environmentOptions.read(reader).environments), derived(reader => environmentOptions.read(reader).localEnvironmentIds), constObservable(true), constObservable([]), constObservable(false)));
+		const scope = store.add(
+			harness.instantiationService.createInstance(
+				SessionsInboxScope,
+				harness.createContainer(),
+				menu.filters,
+				constObservable([]),
+				derived(reader => environmentOptions.read(reader).environments),
+				derived(reader => environmentOptions.read(reader).localEnvironmentIds),
+				constObservable(true),
+				constObservable([]),
+				constObservable(false)
+			)
+		);
 		const trigger = scope.element.querySelector<HTMLElement>('.environment-picker .action-label')!;
 		const snapshot = () => {
 			trigger.click();
 			const rows = [...mainWindow.document.querySelectorAll('.action-widget .monaco-list-row')].map(row => ({
 				label: row.querySelector('.title')?.textContent,
-				description: row.querySelector('.description')?.textContent ?? '',
+				description: row.querySelector('.description')?.textContent ?? ''
 			}));
 			actionWidgetService.hide(true);
 			return {
 				inbox: rows,
 				menu: menu.snapshot(Menus.SessionsViewEnvironment).map(item => item.title),
 				applications: menu.snapshot(Menus.SessionsViewSource).map(item => item.title),
-				focused: getActiveElement() === trigger,
+				focused: getActiveElement() === trigger
 			};
 		};
 		const before = snapshot();
@@ -434,32 +627,35 @@ suite('Sessions - View Menu', () => {
 			github.set('githubEnvironment', tx);
 			tunnel.set('devTunnel', tx);
 		});
-		assert.deepStrictEqual({ before, after: snapshot() }, {
-			before: {
-				inbox: [
-					{ label: 'All Environments', description: '' },
-					{ label: 'This Computer', description: '' },
-					{ label: 'Cloud', description: '' },
-					{ label: 'My Computer (GitHub)', description: 'Disconnected' },
-					{ label: 'My Computer (Tunnel)', description: '' },
-					{ label: 'Workstation', description: 'Disconnected' },
-				],
-				menu: ['This Computer', 'Cloud', 'My Computer (Tunnel)'],
-				applications: ['VS Code (This Computer)', 'VS Code (Cloud)', 'VS Code (My Computer (Tunnel))'],
-				focused: true,
-			},
-			after: {
-				inbox: [
-					{ label: 'All Environments', description: '' },
-					{ label: 'This Computer', description: '' },
-					{ label: 'Cloud', description: '' },
-					{ label: 'Workstation', description: 'Disconnected' },
-				],
-				menu: ['This Computer', 'Cloud'],
-				applications: ['VS Code (This Computer)', 'VS Code (Cloud)'],
-				focused: true,
-			},
-		});
+		assert.deepStrictEqual(
+			{ before, after: snapshot() },
+			{
+				before: {
+					inbox: [
+						{ label: 'All Environments', description: '' },
+						{ label: 'This Computer', description: '' },
+						{ label: 'Cloud', description: '' },
+						{ label: 'My Computer (GitHub)', description: 'Disconnected' },
+						{ label: 'My Computer (Tunnel)', description: '' },
+						{ label: 'Workstation', description: 'Disconnected' }
+					],
+					menu: ['This Computer', 'Cloud', 'My Computer (Tunnel)'],
+					applications: ['VS Code (This Computer)', 'VS Code (Cloud)', 'VS Code (My Computer (Tunnel))'],
+					focused: true
+				},
+				after: {
+					inbox: [
+						{ label: 'All Environments', description: '' },
+						{ label: 'This Computer', description: '' },
+						{ label: 'Cloud', description: '' },
+						{ label: 'Workstation', description: 'Disconnected' }
+					],
+					menu: ['This Computer', 'Cloud'],
+					applications: ['VS Code (This Computer)', 'VS Code (Cloud)'],
+					focused: true
+				}
+			}
+		);
 	});
 
 	for (const restored of [false, true]) {
@@ -468,30 +664,55 @@ suite('Sessions - View Menu', () => {
 			const actionWidgetService = store.add(harness.instantiationService.createInstance(ActionWidgetService));
 			harness.instantiationService.stub(IActionWidgetService, actionWidgetService);
 			const storage = store.add(new InMemoryStorageService());
-			let filters = store.add(new SessionsListFilters(storage, store.add(new NullLogService()), new TestConfigurationService(), upcastPartial<IUriIdentityService>({ extUri: extUriBiasedIgnorePathCase })));
+			let filters = store.add(
+				new SessionsListFilters(
+					storage,
+					store.add(new NullLogService()),
+					new TestConfigurationService(),
+					upcastPartial<IUriIdentityService>({ extUri: extUriBiasedIgnorePathCase })
+				)
+			);
 			const registration = observableValue<LocalAgentHostRegistration | undefined>('registration', undefined);
 			const localSession = buildTestSession({ id: 'local', title: 'Local', workspace: 'app' }).session;
 			const registrationSession = buildTestSession({ id: 'registration', title: 'Registration', workspace: 'app', environment: 'github' }).session;
 			const provider = upcastPartial<IAgentHostSessionsProvider>({
 				id: 'agenthost-github',
 				environment: { id: 'github', label: 'My Computer (GitHub)' },
-				localRegistration: registration,
+				localRegistration: registration
 			});
 			const environmentOptions = derived(reader => getSessionFilterEnvironments([provider], reader));
 			if (restored) {
 				filters.setInboxEnvironment({ id: 'github', label: 'My Computer (GitHub)' });
 				filters.setInboxWorkspace({ environment: 'github', resource: 'file:///app', label: 'app' });
-				filters = store.add(new SessionsListFilters(storage, store.add(new NullLogService()), new TestConfigurationService(), upcastPartial<IUriIdentityService>({ extUri: extUriBiasedIgnorePathCase })));
+				filters = store.add(
+					new SessionsListFilters(
+						storage,
+						store.add(new NullLogService()),
+						new TestConfigurationService(),
+						upcastPartial<IUriIdentityService>({ extUri: extUriBiasedIgnorePathCase })
+					)
+				);
 				registration.set('githubEnvironment', undefined);
 			}
-			const scope = store.add(harness.instantiationService.createInstance(SessionsInboxScope, harness.createContainer(), filters,
-				constObservable([localSession, registrationSession]),
-				derived(reader => environmentOptions.read(reader).environments), derived(reader => environmentOptions.read(reader).localEnvironmentIds), constObservable(true), constObservable([]), constObservable(false)));
+			const scope = store.add(
+				harness.instantiationService.createInstance(
+					SessionsInboxScope,
+					harness.createContainer(),
+					filters,
+					constObservable([localSession, registrationSession]),
+					derived(reader => environmentOptions.read(reader).environments),
+					derived(reader => environmentOptions.read(reader).localEnvironmentIds),
+					constObservable(true),
+					constObservable([]),
+					constObservable(false)
+				)
+			);
 			const trigger = scope.element.querySelector<HTMLElement>('.environment-picker .action-label')!;
 			if (!restored) {
 				trigger.click();
-				const item = [...mainWindow.document.querySelectorAll<HTMLElement>('.action-widget .monaco-list-row .title')]
-					.find(item => item.textContent === 'My Computer (GitHub)');
+				const item = [...mainWindow.document.querySelectorAll<HTMLElement>('.action-widget .monaco-list-row .title')].find(
+					item => item.textContent === 'My Computer (GitHub)'
+				);
 				assert.ok(item);
 				item.click();
 				filters.setInboxWorkspace({ environment: 'github', resource: 'file:///app', label: 'app' });
@@ -506,23 +727,33 @@ suite('Sessions - View Menu', () => {
 				workspace: scope.element.querySelector('.workspace-picker .action-label')?.textContent,
 				rows,
 				localMatches: filters.matchesInboxScope(localSession),
-				persisted: store.add(new SessionsListFilters(storage, store.add(new NullLogService()), new TestConfigurationService(), upcastPartial<IUriIdentityService>({ extUri: extUriBiasedIgnorePathCase }))).inboxScope,
+				persisted: store.add(
+					new SessionsListFilters(
+						storage,
+						store.add(new NullLogService()),
+						new TestConfigurationService(),
+						upcastPartial<IUriIdentityService>({ extUri: extUriBiasedIgnorePathCase })
+					)
+				).inboxScope
 			};
 			filters.setInboxEnvironment({ id: 'missing', label: 'Other Computer' });
-			assert.deepStrictEqual({ normalized, unavailable: { scope: filters.inboxScope, label: trigger.textContent } }, {
-				normalized: {
-					scope: { environment: { id: 'local', label: 'This Computer' }, workspace: undefined },
-					label: 'This Computer',
-					workspace: 'All Workspaces',
-					rows: ['All Environments', 'This Computer', 'Cloud'],
-					localMatches: true,
-					persisted: { environment: { id: 'local', label: 'This Computer' } },
-				},
-				unavailable: {
-					scope: { environment: { id: 'missing', label: 'Other Computer' }, workspace: undefined },
-					label: 'Unavailable: Other Computer',
-				},
-			});
+			assert.deepStrictEqual(
+				{ normalized, unavailable: { scope: filters.inboxScope, label: trigger.textContent } },
+				{
+					normalized: {
+						scope: { environment: { id: 'local', label: 'This Computer' }, workspace: undefined },
+						label: 'This Computer',
+						workspace: 'All Workspaces',
+						rows: ['All Environments', 'This Computer', 'Cloud'],
+						localMatches: true,
+						persisted: { environment: { id: 'local', label: 'This Computer' } }
+					},
+					unavailable: {
+						scope: { environment: { id: 'missing', label: 'Other Computer' }, workspace: undefined },
+						label: 'Unavailable: Other Computer'
+					}
+				}
+			);
 		});
 	}
 
@@ -532,7 +763,19 @@ suite('Sessions - View Menu', () => {
 		harness.instantiationService.stub(IActionWidgetService, actionWidgetService);
 		const filters = store.add(harness.instantiationService.createInstance(SessionsListFilters));
 		const container = harness.createContainer();
-		const scope = store.add(harness.instantiationService.createInstance(SessionsInboxScope, container, filters, constObservable([]), constObservable([]), constObservable(new Set<string>()), constObservable(true), constObservable([]), constObservable(false)));
+		const scope = store.add(
+			harness.instantiationService.createInstance(
+				SessionsInboxScope,
+				container,
+				filters,
+				constObservable([]),
+				constObservable([]),
+				constObservable(new Set<string>()),
+				constObservable(true),
+				constObservable([]),
+				constObservable(false)
+			)
+		);
 		const trigger = scope.element.querySelector<HTMLElement>('.workspace-picker .action-label')!;
 		const open = () => trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
 		open();
@@ -540,22 +783,30 @@ suite('Sessions - View Menu', () => {
 			visible: actionWidgetService.isVisible,
 			popup: trigger.getAttribute('aria-haspopup'),
 			expanded: trigger.getAttribute('aria-expanded'),
-			searchFocused: getActiveElement()?.classList.contains('action-list-filter-input'),
+			searchFocused: getActiveElement()?.classList.contains('action-list-filter-input')
 		};
 		actionWidgetService.hide(true);
-		const cancelled = { visible: actionWidgetService.isVisible, expanded: trigger.getAttribute('aria-expanded'), focused: getActiveElement() === trigger, scope: filters.inboxScope };
+		const cancelled = {
+			visible: actionWidgetService.isVisible,
+			expanded: trigger.getAttribute('aria-expanded'),
+			focused: getActiveElement() === trigger,
+			scope: filters.inboxScope
+		};
 		open();
 		scope.setVisible(false);
 		const hidden = { visible: actionWidgetService.isVisible, expanded: trigger.getAttribute('aria-expanded') };
 		scope.setVisible(true);
 		open();
 		scope.dispose();
-		assert.deepStrictEqual({ opened, cancelled, hidden, disposed: { visible: actionWidgetService.isVisible, expanded: trigger.getAttribute('aria-expanded') } }, {
-			opened: { visible: true, popup: 'listbox', expanded: 'true', searchFocused: true },
-			cancelled: { visible: false, expanded: 'false', focused: true, scope: {} },
-			hidden: { visible: false, expanded: 'false' },
-			disposed: { visible: false, expanded: 'false' },
-		});
+		assert.deepStrictEqual(
+			{ opened, cancelled, hidden, disposed: { visible: actionWidgetService.isVisible, expanded: trigger.getAttribute('aria-expanded') } },
+			{
+				opened: { visible: true, popup: 'listbox', expanded: 'true', searchFocused: true },
+				cancelled: { visible: false, expanded: 'false', focused: true, scope: {} },
+				hidden: { visible: false, expanded: 'false' },
+				disposed: { visible: false, expanded: 'false' }
+			}
+		);
 	});
 
 	test('hiding the Inbox scope hands over only the focus it had: in its controls or its open picker, its filter or results, not focus moved elsewhere as the picker closes', () => {
@@ -565,7 +816,19 @@ suite('Sessions - View Menu', () => {
 		const filters = store.add(harness.instantiationService.createInstance(SessionsListFilters));
 		const container = harness.createContainer();
 		const elsewhere = container.appendChild(document.createElement('button'));
-		const scope = store.add(harness.instantiationService.createInstance(SessionsInboxScope, container, filters, constObservable([]), constObservable([]), constObservable(new Set<string>()), constObservable(true), constObservable([]), constObservable(false)));
+		const scope = store.add(
+			harness.instantiationService.createInstance(
+				SessionsInboxScope,
+				container,
+				filters,
+				constObservable([]),
+				constObservable([]),
+				constObservable(new Set<string>()),
+				constObservable(true),
+				constObservable([]),
+				constObservable(false)
+			)
+		);
 		const trigger = scope.element.querySelector<HTMLElement>('.workspace-picker .action-label')!;
 		const open = () => trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
 		const hide = () => {
@@ -589,14 +852,17 @@ suite('Sessions - View Menu', () => {
 		const movedElsewhere = hide();
 		elsewhere.focus();
 		const notInScope = hide();
-		assert.deepStrictEqual({ inControls, inPicker, resultsFocused, inResults, movedElsewhere, notInScope }, {
-			inControls: { handedOver: true, focusKeptElsewhere: false, picker: false },
-			inPicker: { handedOver: true, focusKeptElsewhere: false, picker: false },
-			resultsFocused: true,
-			inResults: { handedOver: true, focusKeptElsewhere: false, picker: false },
-			movedElsewhere: { handedOver: false, focusKeptElsewhere: true, picker: false },
-			notInScope: { handedOver: false, focusKeptElsewhere: true, picker: false },
-		});
+		assert.deepStrictEqual(
+			{ inControls, inPicker, resultsFocused, inResults, movedElsewhere, notInScope },
+			{
+				inControls: { handedOver: true, focusKeptElsewhere: false, picker: false },
+				inPicker: { handedOver: true, focusKeptElsewhere: false, picker: false },
+				resultsFocused: true,
+				inResults: { handedOver: true, focusKeptElsewhere: false, picker: false },
+				movedElsewhere: { handedOver: false, focusKeptElsewhere: true, picker: false },
+				notInScope: { handedOver: false, focusKeptElsewhere: true, picker: false }
+			}
+		);
 	});
 
 	test('Inbox scope shows fixed picks without letting the user change them, and offers them again once they are not fixed', () => {
@@ -607,10 +873,25 @@ suite('Sessions - View Menu', () => {
 		const repo = getInboxWorkspaceFilter(buildTestSession({ id: 'repo', title: 'repo', workspace: 'repo' }).session);
 		filters.setInboxWorkspace(repo);
 		const fixed = observableValue('fixed', true);
-		const scope = store.add(harness.instantiationService.createInstance(SessionsInboxScope, harness.createContainer(), filters, constObservable([]), constObservable([]), constObservable(new Set<string>()), constObservable(true), constObservable([]), fixed));
+		const scope = store.add(
+			harness.instantiationService.createInstance(
+				SessionsInboxScope,
+				harness.createContainer(),
+				filters,
+				constObservable([]),
+				constObservable([]),
+				constObservable(new Set<string>()),
+				constObservable(true),
+				constObservable([]),
+				fixed
+			)
+		);
 		const triggers = ['workspace', 'environment'].map(kind => scope.element.querySelector<HTMLElement>(`.${kind}-picker .action-label`)!);
 		const state = () => ({
-			workspace: filters.inboxScope.workspace !== undefined && filters.inboxScope.workspace !== 'none' ? filters.inboxScope.workspace.label : filters.inboxScope.workspace,
+			workspace:
+				filters.inboxScope.workspace !== undefined && filters.inboxScope.workspace !== 'none'
+					? filters.inboxScope.workspace.label
+					: filters.inboxScope.workspace,
 			opened: triggers.map(trigger => {
 				trigger.click();
 				trigger.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -619,14 +900,17 @@ suite('Sessions - View Menu', () => {
 				return visible;
 			}),
 			disabled: triggers.map(trigger => trigger.getAttribute('aria-disabled')),
-			popup: triggers.map(trigger => trigger.getAttribute('aria-haspopup')),
+			popup: triggers.map(trigger => trigger.getAttribute('aria-haspopup'))
 		});
 		const whileFixed = state();
 		fixed.set(false, undefined);
-		assert.deepStrictEqual({ whileFixed, unfixed: state() }, {
-			whileFixed: { workspace: 'repo', opened: [false, false], disabled: ['true', 'true'], popup: [null, null] },
-			unfixed: { workspace: 'repo', opened: [true, true], disabled: [null, null], popup: ['listbox', 'listbox'] },
-		});
+		assert.deepStrictEqual(
+			{ whileFixed, unfixed: state() },
+			{
+				whileFixed: { workspace: 'repo', opened: [false, false], disabled: ['true', 'true'], popup: [null, null] },
+				unfixed: { workspace: 'repo', opened: [true, true], disabled: [null, null], popup: ['listbox', 'listbox'] }
+			}
+		);
 	});
 
 	test('the shared bar labels its controls for the current grouping', () => {
@@ -636,8 +920,19 @@ suite('Sessions - View Menu', () => {
 		const filters = store.add(harness.instantiationService.createInstance(SessionsListFilters));
 		const inbox = observableValue('inbox', false);
 		const session = buildTestSession({ id: 'repo', title: 'Repo', workspace: 'repo' }).session;
-		const scope = store.add(harness.instantiationService.createInstance(SessionsInboxScope, harness.createContainer(), filters,
-			constObservable([session]), constObservable([]), constObservable(new Set<string>()), inbox, constObservable([]), constObservable(false)));
+		const scope = store.add(
+			harness.instantiationService.createInstance(
+				SessionsInboxScope,
+				harness.createContainer(),
+				filters,
+				constObservable([session]),
+				constObservable([]),
+				constObservable(new Set<string>()),
+				inbox,
+				constObservable([]),
+				constObservable(false)
+			)
+		);
 		filters.setInboxWorkspace(getInboxWorkspaceFilter(session)!);
 		const trigger = scope.element.querySelector<HTMLElement>('.workspace-picker .action-label')!;
 		const label = trigger.getAttribute('aria-label');
@@ -645,11 +940,14 @@ suite('Sessions - View Menu', () => {
 		const offered = [...mainWindow.document.querySelectorAll('.action-widget .monaco-list-row .title')].map(row => row.textContent);
 		actionWidgetService.hide(true);
 		inbox.set(true, undefined);
-		assert.deepStrictEqual({ label, offered, inbox: trigger.getAttribute('aria-label') }, {
-			label: 'Scope Sessions to Workspace: repo',
-			offered: ['All Workspaces', 'repo'],
-			inbox: 'Filter Inbox by Workspace: repo',
-		});
+		assert.deepStrictEqual(
+			{ label, offered, inbox: trigger.getAttribute('aria-label') },
+			{
+				label: 'Scope Sessions to Workspace: repo',
+				offered: ['All Workspaces', 'repo'],
+				inbox: 'Filter Inbox by Workspace: repo'
+			}
+		);
 	});
 
 	test('Inbox replaces the environment submenu while preserving ordinary choices and scoping applications', () => {
@@ -661,15 +959,18 @@ suite('Sessions - View Menu', () => {
 		menu.filters.setInboxEnvironment({ id: 'local', label: 'This Computer' });
 		const inbox = {
 			environmentMenu: menu.snapshot(Menus.SessionsViewFilter).some(item => item.title === 'Environment'),
-			sources: menu.snapshot(Menus.SessionsViewSource).map(item => item.title),
+			sources: menu.snapshot(Menus.SessionsViewSource).map(item => item.title)
 		};
 		menu.grouping.set(SessionsGrouping.Workspace);
 		menu.setSessions(sessions);
-		assert.deepStrictEqual({ ordinary, inbox, restored: menu.snapshot(Menus.SessionsViewSource).map(item => item.title) }, {
-			ordinary: true,
-			inbox: { environmentMenu: false, sources: ['VS Code (This Computer)'] },
-			restored: ['VS Code (Cloud)', 'VS Code (Workstation)'],
-		});
+		assert.deepStrictEqual(
+			{ ordinary, inbox, restored: menu.snapshot(Menus.SessionsViewSource).map(item => item.title) },
+			{
+				ordinary: true,
+				inbox: { environmentMenu: false, sources: ['VS Code (This Computer)'] },
+				restored: ['VS Code (Cloud)', 'VS Code (Workstation)']
+			}
+		);
 	});
 
 	test('a window scoped to a fixed pick keeps the environment submenu and its environment filtering', () => {
@@ -677,34 +978,42 @@ suite('Sessions - View Menu', () => {
 		const menu = createMenu(sessions, [{ id: 'ssh:work', label: 'Workstation' }], undefined, undefined, { scopePickFixed: constObservable(true) });
 		menu.grouping.set(SessionsGrouping.Workspace);
 		menu.filters.setInboxEnvironment({ id: 'local', label: 'This Computer' });
-		assert.deepStrictEqual({
-			environmentMenu: menu.snapshot(Menus.SessionsViewFilter).some(item => item.title === 'Environment'),
-			sources: menu.snapshot(Menus.SessionsViewSource).map(item => item.title),
-		}, { environmentMenu: true, sources: ['VS Code (This Computer)', 'VS Code (Cloud)', 'VS Code (Workstation)'] });
+		assert.deepStrictEqual(
+			{
+				environmentMenu: menu.snapshot(Menus.SessionsViewFilter).some(item => item.title === 'Environment'),
+				sources: menu.snapshot(Menus.SessionsViewSource).map(item => item.title)
+			},
+			{ environmentMenu: true, sources: ['VS Code (This Computer)', 'VS Code (Cloud)', 'VS Code (Workstation)'] }
+		);
 	});
 
 	test('keeps Open to the Side without Open in Grid in the session context menu', () => {
 		const items = MenuRegistry.getMenuItems(Menus.SessionItemOpenIn);
-		assert.deepStrictEqual({
-			openToTheSide: items.filter(isIMenuItem).some(item => item.command.id === 'sessionsViewPane.openToTheSide'),
-			openInGridSubmenu: items.filter(isISubmenuItem).some(item => item.submenu.id === 'SessionsGridOpen'),
-			openInGridCommands: ['left', 'right', 'up', 'down'].filter(direction => CommandsRegistry.getCommand(`sessionsViewPane.openInGrid.${direction}`)),
-		}, {
-			openToTheSide: true,
-			openInGridSubmenu: false,
-			openInGridCommands: [],
-		});
+		assert.deepStrictEqual(
+			{
+				openToTheSide: items.filter(isIMenuItem).some(item => item.command.id === 'sessionsViewPane.openToTheSide'),
+				openInGridSubmenu: items.filter(isISubmenuItem).some(item => item.submenu.id === 'SessionsGridOpen'),
+				openInGridCommands: ['left', 'right', 'up', 'down'].filter(direction => CommandsRegistry.getCommand(`sessionsViewPane.openInGrid.${direction}`))
+			},
+			{
+				openToTheSide: true,
+				openInGridSubmenu: false,
+				openInGridCommands: []
+			}
+		);
 	});
 
 	test('Inbox toggle is offered beside filters on desktop and phone only when enabled and supported', async () => {
 		const { snapshot, grouping, configurationService, contextKeyService } = createMenu();
 		IsSessionsWindowContext.bindTo(contextKeyService).set(true);
-		const offered = () => [Menus.SidebarSessionsHeader, Menus.MobileSessionsListActions].map(menu =>
-			snapshot(menu).filter(item => item.title === 'Toggle Inbox'));
+		const offered = () =>
+			[Menus.SidebarSessionsHeader, Menus.MobileSessionsListActions].map(menu => snapshot(menu).filter(item => item.title === 'Toggle Inbox'));
 		const initial = offered();
 		await configurationService.updateValue(SESSIONS_LIST_INBOX_ENABLED_SETTING, true);
 		const enabled = offered();
-		const header = snapshot(Menus.SidebarSessionsHeader).filter(item => item.group === 'navigation').map(item => item.title);
+		const header = snapshot(Menus.SidebarSessionsHeader)
+			.filter(item => item.group === 'navigation')
+			.map(item => item.title);
 		grouping.set(SessionsGrouping.Inbox);
 		const checked = offered();
 		bindSessionsViewGroupings(contextKeyService, EDITOR_WINDOW_SESSIONS_GROUPINGS.offered);
@@ -714,12 +1023,26 @@ suite('Sessions - View Menu', () => {
 		const hiddenAI = offered();
 		ChatContextKeys.enabled.bindTo(contextKeyService).set(true);
 		await configurationService.updateValue(SESSIONS_LIST_INBOX_ENABLED_SETTING, false);
-		assert.deepStrictEqual({ initial, enabled, checked, unsupported, hiddenAI, disabled: offered(), adjacent: header.indexOf('Toggle Inbox') + 1 === header.indexOf('Filter Sessions') }, {
-			initial: [[], []],
-			enabled: [false, false].map(checked => [{ title: 'Toggle Inbox', group: 'navigation', checked, enabled: true }]),
-			checked: [true, true].map(checked => [{ title: 'Toggle Inbox', group: 'navigation', checked, enabled: true }]),
-			unsupported: [[], []], hiddenAI: [[], []], disabled: [[], []], adjacent: true,
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				enabled,
+				checked,
+				unsupported,
+				hiddenAI,
+				disabled: offered(),
+				adjacent: header.indexOf('Toggle Inbox') + 1 === header.indexOf('Filter Sessions')
+			},
+			{
+				initial: [[], []],
+				enabled: [false, false].map(checked => [{ title: 'Toggle Inbox', group: 'navigation', checked, enabled: true }]),
+				checked: [true, true].map(checked => [{ title: 'Toggle Inbox', group: 'navigation', checked, enabled: true }]),
+				unsupported: [[], []],
+				hiddenAI: [[], []],
+				disabled: [[], []],
+				adjacent: true
+			}
+		);
 	});
 
 	test('Inbox toggle is hidden on both toolbars and in the command palette while an activated chat participant remains enabled', async () => {
@@ -727,22 +1050,31 @@ suite('Sessions - View Menu', () => {
 		IsSessionsWindowContext.bindTo(contextKeyService).set(true);
 		await configurationService.updateValue(SESSIONS_LIST_INBOX_ENABLED_SETTING, true);
 		const hidden = ChatEntitlementContextKeys.Setup.hidden.bindTo(contextKeyService);
-		const offered = () => [Menus.SidebarSessionsHeader, Menus.MobileSessionsListActions, MenuId.CommandPalette]
-			.map(menu => snapshot(menu).some(item => item.title === 'Toggle Inbox'));
+		const offered = () =>
+			[Menus.SidebarSessionsHeader, Menus.MobileSessionsListActions, MenuId.CommandPalette].map(menu =>
+				snapshot(menu).some(item => item.title === 'Toggle Inbox')
+			);
 		const visible = offered();
 		hidden.set(true);
 		const hiddenAI = offered();
 		hidden.set(false);
-		assert.deepStrictEqual({ visible, hiddenAI, visibleAgain: offered(), participantEnabled: contextKeyService.getContextKeyValue(ChatContextKeys.enabled.key) }, {
-			visible: [true, true, true], hiddenAI: [false, false, false], visibleAgain: [true, true, true], participantEnabled: true,
-		});
+		assert.deepStrictEqual(
+			{ visible, hiddenAI, visibleAgain: offered(), participantEnabled: contextKeyService.getContextKeyValue(ChatContextKeys.enabled.key) },
+			{
+				visible: [true, true, true],
+				hiddenAI: [false, false, false],
+				visibleAgain: [true, true, true],
+				participantEnabled: true
+			}
+		);
 	});
 
 	test('Separate Groups and Workspaces is a toggle next to Compact View in the Sessions header, offered only while grouped by workspace with workspaces and AI features enabled', () => {
 		const { snapshot, grouping, contextKeyService } = createMenu();
 		const workspacesEnabled = SessionWorkspacesEnabledContext.bindTo(contextKeyService);
 		const separate = SessionsViewSeparateGroupsAndWorkspacesContext.bindTo(contextKeyService);
-		const offered = () => snapshot(Menus.SidebarSessionsHeader).filter(item => item.title === 'Compact View' || item.title === 'Separate Groups and Workspaces');
+		const offered = () =>
+			snapshot(Menus.SidebarSessionsHeader).filter(item => item.title === 'Compact View' || item.title === 'Separate Groups and Workspaces');
 		grouping.set(SessionsGrouping.Workspace);
 		const workspacesOff = offered();
 		workspacesEnabled.set(true);
@@ -761,14 +1093,23 @@ suite('Sessions - View Menu', () => {
 		ChatContextKeys.enabled.bindTo(contextKeyService).set(false);
 		const withoutAI = offered().map(item => item.title);
 
-		assert.deepStrictEqual({ workspacesOff, on, off, byRepository, onPhone, withoutAI }, {
-			workspacesOff: [{ title: 'Compact View', group: '1_view', checked: false }],
-			on: [{ title: 'Compact View', group: '1_view', checked: false }, { title: 'Separate Groups and Workspaces', group: '1_view', checked: true, enabled: true }],
-			off: [{ title: 'Compact View', group: '1_view', checked: false }, { title: 'Separate Groups and Workspaces', group: '1_view', checked: false, enabled: true }],
-			byRepository: [{ title: 'Compact View', group: '1_view', checked: false }],
-			onPhone: [],
-			withoutAI: [],
-		});
+		assert.deepStrictEqual(
+			{ workspacesOff, on, off, byRepository, onPhone, withoutAI },
+			{
+				workspacesOff: [{ title: 'Compact View', group: '1_view', checked: false }],
+				on: [
+					{ title: 'Compact View', group: '1_view', checked: false },
+					{ title: 'Separate Groups and Workspaces', group: '1_view', checked: true, enabled: true }
+				],
+				off: [
+					{ title: 'Compact View', group: '1_view', checked: false },
+					{ title: 'Separate Groups and Workspaces', group: '1_view', checked: false, enabled: true }
+				],
+				byRepository: [{ title: 'Compact View', group: '1_view', checked: false }],
+				onPhone: [],
+				withoutAI: []
+			}
+		);
 	});
 
 	async function isSeparateGroupsAndWorkspacesOffered(quality: string): Promise<boolean> {
@@ -797,17 +1138,20 @@ suite('Sessions - View Menu', () => {
 			bindSessionsViewGroupings(contextKeyService, groupings);
 			return snapshot(Menus.SessionsViewGrouping).map(item => item.title);
 		};
-		assert.deepStrictEqual({
-			agentsWindow: offered(true, DEFAULT_SESSIONS_GROUPINGS),
-			editorWindow: offered(false, EDITOR_WINDOW_SESSIONS_GROUPINGS.offered),
-			sessionsWindowOffering: offered(true, EDITOR_WINDOW_SESSIONS_GROUPINGS.offered),
-			allSessions: offered(false, AGENTS_MODE_SESSIONS_GROUPINGS.offered),
-		}, {
-			agentsWindow: ['Time', 'Workspace', 'Repository', 'Environment'],
-			editorWindow: ['Time', 'Environment'],
-			sessionsWindowOffering: ['Time', 'Environment'],
-			allSessions: ['Time', 'Workspace', 'Environment'],
-		});
+		assert.deepStrictEqual(
+			{
+				agentsWindow: offered(true, DEFAULT_SESSIONS_GROUPINGS),
+				editorWindow: offered(false, EDITOR_WINDOW_SESSIONS_GROUPINGS.offered),
+				sessionsWindowOffering: offered(true, EDITOR_WINDOW_SESSIONS_GROUPINGS.offered),
+				allSessions: offered(false, AGENTS_MODE_SESSIONS_GROUPINGS.offered)
+			},
+			{
+				agentsWindow: ['Time', 'Workspace', 'Repository', 'Environment'],
+				editorWindow: ['Time', 'Environment'],
+				sessionsWindowOffering: ['Time', 'Environment'],
+				allSessions: ['Time', 'Workspace', 'Environment']
+			}
+		);
 	});
 
 	for (const phone of [false, true]) {
@@ -815,10 +1159,13 @@ suite('Sessions - View Menu', () => {
 			const { configurationService, contextKeyService, grouping } = createMenu();
 			await configurationService.updateValue(SESSIONS_LIST_INBOX_ENABLED_SETTING, true);
 			IsSessionsWindowContext.bindTo(contextKeyService).set(true);
-			const instantiationService = workbenchInstantiationService({
-				configurationService: () => configurationService,
-				contextKeyService: () => contextKeyService,
-			}, store);
+			const instantiationService = workbenchInstantiationService(
+				{
+					configurationService: () => configurationService,
+					contextKeyService: () => contextKeyService
+				},
+				store
+			);
 			const container = mainWindow.document.body.appendChild($('div'));
 			store.add(toDisposable(() => container.remove()));
 			const listFocus = container.appendChild($('div', { tabIndex: 0 }));
@@ -826,12 +1173,22 @@ suite('Sessions - View Menu', () => {
 				element: container,
 				focus: () => listFocus.focus(),
 				currentGrouping: SessionsGrouping.Repository,
-				get grouping(): SessionsGrouping { return this.currentGrouping; },
-				get nonInboxGrouping(): SessionsGrouping { return Reflect.get(SessionsView.prototype, 'nonInboxGrouping', this); },
-				get storedNonInboxGrouping(): SessionsGrouping { return Reflect.get(SessionsView.prototype, 'storedNonInboxGrouping', this); },
+				get grouping(): SessionsGrouping {
+					return this.currentGrouping;
+				},
+				get nonInboxGrouping(): SessionsGrouping {
+					return Reflect.get(SessionsView.prototype, 'nonInboxGrouping', this);
+				},
+				get storedNonInboxGrouping(): SessionsGrouping {
+					return Reflect.get(SessionsView.prototype, 'storedNonInboxGrouping', this);
+				},
 				mountedNonInboxGrouping: undefined,
-				get inboxAvailable(): boolean { return Reflect.get(SessionsView.prototype, 'inboxAvailable', this); },
-				get canEnterInbox(): boolean { return Reflect.get(SessionsView.prototype, 'canEnterInbox', this); },
+				get inboxAvailable(): boolean {
+					return Reflect.get(SessionsView.prototype, 'inboxAvailable', this);
+				},
+				get canEnterInbox(): boolean {
+					return Reflect.get(SessionsView.prototype, 'canEnterInbox', this);
+				},
 				offeredGroupings: DEFAULT_SESSIONS_GROUPINGS,
 				configurationService,
 				groupingState: new SessionsViewGroupingState(undefined, store.add(new InMemoryStorageService()), configurationService),
@@ -845,17 +1202,21 @@ suite('Sessions - View Menu', () => {
 				toggleInbox: SessionsView.prototype.toggleInbox,
 				updateInboxAvailability: Reflect.get(SessionsView.prototype, 'updateInboxAvailability') as () => void,
 				leaveInbox: Reflect.get(SessionsView.prototype, 'leaveInbox') as () => void,
-				updateHeaderLayout: () => { },
+				updateHeaderLayout: () => {}
 			};
 			grouping.set(view.grouping);
-			store.add(configurationService.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration(SESSIONS_LIST_INBOX_ENABLED_SETTING)) {
-					view.updateInboxAvailability();
-				}
-			}));
+			store.add(
+				configurationService.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration(SESSIONS_LIST_INBOX_ENABLED_SETTING)) {
+						view.updateInboxAvailability();
+					}
+				})
+			);
 			instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () => view);
 			instantiationService.stub(ISessionsViewLocator, upcastPartial<ISessionsViewLocator>({ getEmbeddedView: () => undefined }));
-			instantiationService.stub(ICommandService, upcastPartial<ICommandService>({}), 'executeCommand', async (id: string) => CommandsRegistry.getCommand(id)!.handler(instantiationService));
+			instantiationService.stub(ICommandService, upcastPartial<ICommandService>({}), 'executeCommand', async (id: string) =>
+				CommandsRegistry.getCommand(id)!.handler(instantiationService)
+			);
 			instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 			if (phone) {
 				store.add(instantiationService.createInstance(MobileSessionFilterChips, container));
@@ -875,19 +1236,28 @@ suite('Sessions - View Menu', () => {
 			const keyboard = snapshot();
 			await configurationService.updateValue(SESSIONS_LIST_INBOX_ENABLED_SETTING, false);
 			await retry(async () => assert.strictEqual(button(), null), 10, 30);
-			assert.deepStrictEqual({ pointer, keyboard, disabledFocus: getActiveElement() === listFocus }, {
-				pointer: { mode: SessionsGrouping.Inbox, pressed: 'true', focused: true },
-				keyboard: { mode: SessionsGrouping.Repository, pressed: 'false', focused: true },
-				disabledFocus: true,
-			});
+			assert.deepStrictEqual(
+				{ pointer, keyboard, disabledFocus: getActiveElement() === listFocus },
+				{
+					pointer: { mode: SessionsGrouping.Inbox, pressed: 'true', focused: true },
+					keyboard: { mode: SessionsGrouping.Repository, pressed: 'false', focused: true },
+					disabledFocus: true
+				}
+			);
 		});
 	}
 
 	test('inbox triage menu respects the mode, triage state, and disabled AI', () => {
 		const { snapshot, grouping, contextKeyService } = createMenu();
 		const state = SessionItemInboxStateContext.bindTo(contextKeyService);
-		const actions = () => snapshot(SessionItemContextMenuId).filter(item => ['Acknowledge', 'Return to Inbox', 'Put on Hold', 'Snooze...', 'Mark as Done'].includes(item.title)).map(item => item.title);
-		const archiveFilter = () => snapshot(Menus.SessionsViewShow).filter(item => ['Show Done', 'Show Archived'].includes(item.title)).map(item => item.title);
+		const actions = () =>
+			snapshot(SessionItemContextMenuId)
+				.filter(item => ['Acknowledge', 'Return to Inbox', 'Put on Hold', 'Snooze...', 'Mark as Done'].includes(item.title))
+				.map(item => item.title);
+		const archiveFilter = () =>
+			snapshot(Menus.SessionsViewShow)
+				.filter(item => ['Show Done', 'Show Archived'].includes(item.title))
+				.map(item => item.title);
 		const ordinary = actions();
 		const ordinaryFilter = archiveFilter();
 		grouping.set(SessionsGrouping.Inbox);
@@ -904,21 +1274,34 @@ suite('Sessions - View Menu', () => {
 		const archived = actions();
 		archivedContext.set(false);
 		ChatContextKeys.enabled.bindTo(contextKeyService).set(false);
-		assert.deepStrictEqual({ ordinary, ordinaryFilter, active, done, held, mixed, archived, hidden: actions(), inboxFilter: archiveFilter() }, {
-			ordinary: ['Mark as Done'], ordinaryFilter: ['Show Done'], active: ['Acknowledge', 'Put on Hold', 'Snooze...', 'Mark as Done'], done: ['Return to Inbox', 'Put on Hold', 'Snooze...', 'Mark as Done'],
-			held: ['Acknowledge', 'Return to Inbox', 'Snooze...', 'Mark as Done'], mixed: ['Acknowledge', 'Return to Inbox', 'Put on Hold', 'Snooze...', 'Mark as Done'],
-			archived: [], hidden: [], inboxFilter: ['Show Done'],
-		});
+		assert.deepStrictEqual(
+			{ ordinary, ordinaryFilter, active, done, held, mixed, archived, hidden: actions(), inboxFilter: archiveFilter() },
+			{
+				ordinary: ['Mark as Done'],
+				ordinaryFilter: ['Show Done'],
+				active: ['Acknowledge', 'Put on Hold', 'Snooze...', 'Mark as Done'],
+				done: ['Return to Inbox', 'Put on Hold', 'Snooze...', 'Mark as Done'],
+				held: ['Acknowledge', 'Return to Inbox', 'Snooze...', 'Mark as Done'],
+				mixed: ['Acknowledge', 'Return to Inbox', 'Put on Hold', 'Snooze...', 'Mark as Done'],
+				archived: [],
+				hidden: [],
+				inboxFilter: ['Show Done']
+			}
+		);
 	});
 
 	test('inbox rows use the ordinary archive action in the toolbar and context menu', () => {
 		const { grouping, contextKeyService } = createMenu();
 		SessionItemInboxStateContext.bindTo(contextKeyService);
-		const actions = (menu: MenuId) => MenuRegistry.getMenuItems(menu)
-			.filter(isIMenuItem)
-			.filter(item => ['sessionsViewPane.inboxDone', ARCHIVE_SESSION_COMMAND_ID].includes(item.command.id) && contextKeyService.contextMatchesRules(item.when))
-			.sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '') || (a.order ?? 0) - (b.order ?? 0))
-			.map(item => [item.command.id, typeof item.command.title === 'string' ? item.command.title : item.command.title.value, item.command.icon]);
+		const actions = (menu: MenuId) =>
+			MenuRegistry.getMenuItems(menu)
+				.filter(isIMenuItem)
+				.filter(
+					item =>
+						['sessionsViewPane.inboxDone', ARCHIVE_SESSION_COMMAND_ID].includes(item.command.id) && contextKeyService.contextMatchesRules(item.when)
+				)
+				.sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '') || (a.order ?? 0) - (b.order ?? 0))
+				.map(item => [item.command.id, typeof item.command.title === 'string' ? item.command.title : item.command.title.value, item.command.icon]);
 		const snapshot = () => ({ toolbar: actions(Menus.SessionItemToolbar), contextMenu: actions(SessionItemContextMenuId) });
 		const ordinary = snapshot();
 		grouping.set(SessionsGrouping.Inbox);
@@ -931,23 +1314,29 @@ suite('Sessions - View Menu', () => {
 		archivedContext.set(false);
 		ChatContextKeys.enabled.bindTo(contextKeyService).set(false);
 		const archiveAction = [ARCHIVE_SESSION_COMMAND_ID, 'Mark as Done', Codicon.check];
-		assert.deepStrictEqual({ ordinary, active, acknowledged, archived, hidden: snapshot() }, {
-			ordinary: { toolbar: [archiveAction], contextMenu: [archiveAction] },
-			active: { toolbar: [archiveAction], contextMenu: [archiveAction] },
-			acknowledged: { toolbar: [archiveAction], contextMenu: [archiveAction] },
-			archived: { toolbar: [], contextMenu: [] },
-			hidden: { toolbar: [], contextMenu: [] },
-		});
+		assert.deepStrictEqual(
+			{ ordinary, active, acknowledged, archived, hidden: snapshot() },
+			{
+				ordinary: { toolbar: [archiveAction], contextMenu: [archiveAction] },
+				active: { toolbar: [archiveAction], contextMenu: [archiveAction] },
+				acknowledged: { toolbar: [archiveAction], contextMenu: [archiveAction] },
+				archived: { toolbar: [], contextMenu: [] },
+				hidden: { toolbar: [], contextMenu: [] }
+			}
+		);
 	});
 
 	test('Acknowledge is available inline and in the context menu independently of read state only in Inbox with AI enabled', () => {
 		const { grouping, contextKeyService } = createMenu();
 		const eligible = SessionItemCanAcknowledgeContext.bindTo(contextKeyService);
 		eligible.set(true);
-		const actions = () => [Menus.SessionItemToolbar, SessionItemContextMenuId].flatMap(id =>
-			MenuRegistry.getMenuItems(id).filter(isIMenuItem)
-				.filter(item => item.command.id === ACKNOWLEDGE_INBOX_SESSION_COMMAND_ID && contextKeyService.contextMatchesRules(item.when))
-				.map(item => ({ group: item.group, enabled: contextKeyService.contextMatchesRules(item.command.precondition) })));
+		const actions = () =>
+			[Menus.SessionItemToolbar, SessionItemContextMenuId].flatMap(id =>
+				MenuRegistry.getMenuItems(id)
+					.filter(isIMenuItem)
+					.filter(item => item.command.id === ACKNOWLEDGE_INBOX_SESSION_COMMAND_ID && contextKeyService.contextMatchesRules(item.when))
+					.map(item => ({ group: item.group, enabled: contextKeyService.contextMatchesRules(item.command.precondition) }))
+			);
 		const ordinary = actions();
 		grouping.set(SessionsGrouping.Inbox);
 		SessionIsReadContext.bindTo(contextKeyService).set(false);
@@ -963,18 +1352,35 @@ suite('Sessions - View Menu', () => {
 		const archived = actions();
 		SessionIsArchivedContext.bindTo(contextKeyService).set(false);
 		ChatContextKeys.enabled.bindTo(contextKeyService).set(false);
-		const available = [{ group: 'navigation', enabled: true }, { group: '1_state', enabled: true }];
-		assert.deepStrictEqual({ ordinary, unread, read, multiple, ineligible, archived, hidden: actions() }, {
-			ordinary: [], unread: available, read: available, multiple: available, ineligible: [{ group: '1_state', enabled: true }], archived: [], hidden: [],
-		});
+		const available = [
+			{ group: 'navigation', enabled: true },
+			{ group: '1_state', enabled: true }
+		];
+		assert.deepStrictEqual(
+			{ ordinary, unread, read, multiple, ineligible, archived, hidden: actions() },
+			{
+				ordinary: [],
+				unread: available,
+				read: available,
+				multiple: available,
+				ineligible: [{ group: '1_state', enabled: true }],
+				archived: [],
+				hidden: []
+			}
+		);
 	});
 
 	test('high priority is available by default in Inbox Mode and is hidden when disabled', async () => {
-		const sessions = ['older', 'newer'].map((id, index) => buildTestSession({ id, title: id, minutesAgo: 1 - index, status: SessionStatus.NeedsInput }).session);
+		const sessions = ['older', 'newer'].map(
+			(id, index) => buildTestSession({ id, title: id, minutesAgo: 1 - index, status: SessionStatus.NeedsInput }).session
+		);
 		const harness = createListHarness(store, sessions);
 		const services = harness.instantiationService;
 		const configuration = services.get(IConfigurationService) as TestConfigurationService;
-		await configuration.setUserConfiguration(SESSIONS_LIST_INBOX_HIGH_PRIORITY_SETTING, sessionsListConfigurationProperties[SESSIONS_LIST_INBOX_HIGH_PRIORITY_SETTING].default);
+		await configuration.setUserConfiguration(
+			SESSIONS_LIST_INBOX_HIGH_PRIORITY_SETTING,
+			sessionsListConfigurationProperties[SESSIONS_LIST_INBOX_HIGH_PRIORITY_SETTING].default
+		);
 		const context = store.add(new ContextKeyService(configuration));
 		ChatContextKeys.enabled.bindTo(context).set(true);
 		const grouping = SessionsViewGroupingContext.bindTo(context);
@@ -984,31 +1390,54 @@ suite('Sessions - View Menu', () => {
 		services.stub(IMenuService, store.add(services.createInstance(MenuService)));
 		services.stub(ICommandService, 'executeCommand', async (id: string, ...args: unknown[]) => CommandsRegistry.getCommand(id)!.handler(services, ...args));
 		let menu: IContextMenuDelegate | undefined;
-		services.stub(IContextMenuService, { showContextMenu: (delegate: IContextMenuDelegate) => { menu = delegate; } });
+		services.stub(IContextMenuService, {
+			showContextMenu: (delegate: IContextMenuDelegate) => {
+				menu = delegate;
+			}
+		});
 		const opened: URI[] = [];
-		const list = store.add(services.createInstance(TestSessionsList, harness.createContainer(), {
-			grouping: () => grouping.get() === SessionsGrouping.Inbox ? SessionsGrouping.Inbox : SessionsGrouping.Date, sorting: () => SessionsSorting.Updated, onSessionOpen: resource => { opened.push(resource); },
-		}));
+		const list = store.add(
+			services.createInstance(TestSessionsList, harness.createContainer(), {
+				grouping: () => (grouping.get() === SessionsGrouping.Inbox ? SessionsGrouping.Inbox : SessionsGrouping.Date),
+				sorting: () => SessionsSorting.Updated,
+				onSessionOpen: resource => {
+					opened.push(resource);
+				}
+			})
+		);
 		list.layout(600, 400);
 		const action = () => {
 			list.getItemRow({ session: sessions[0].resource })!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
 			return menu!.getActions().find(a => a.id === 'sessionsViewPane.toggleInboxHighPriority');
 		};
-		const flags = () => sessions.map(session => {
-			const row = list.getItemRow({ session: session.resource })!;
-			return [!!row.querySelector('.session-high-priority'), !!row.getAttribute('aria-label')?.includes('high priority')];
-		});
+		const flags = () =>
+			sessions.map(session => {
+				const row = list.getItemRow({ session: session.resource })!;
+				return [!!row.querySelector('.session-high-priority'), !!row.getAttribute('aria-label')?.includes('high priority')];
+			});
 		const enable = async (value: boolean) => {
 			const key = SESSIONS_LIST_INBOX_HIGH_PRIORITY_SETTING;
 			await configuration.setUserConfiguration(key, value);
-			configuration.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: id => id === key, affectedKeys: new Set([key]), change: { keys: [key], overrides: [] }, source: ConfigurationTarget.USER });
+			configuration.onDidChangeConfigurationEmitter.fire({
+				affectsConfiguration: id => id === key,
+				affectedKeys: new Set([key]),
+				change: { keys: [key], overrides: [] },
+				source: ConfigurationTarget.USER
+			});
 		};
 		const mark = action()!;
 		await mark.run();
-		await retry(async () => {
-			const inbox = list.getTreeSnapshot().find(node => node.type === 'section' && node.id === SessionInboxSection.ReadyForYou);
-			assert.deepStrictEqual(inbox?.children?.flatMap(child => child.type === 'session' ? [child.session.sessionId] : []), ['older', 'newer']);
-		}, 10, 100);
+		await retry(
+			async () => {
+				const inbox = list.getTreeSnapshot().find(node => node.type === 'section' && node.id === SessionInboxSection.ReadyForYou);
+				assert.deepStrictEqual(
+					inbox?.children?.flatMap(child => (child.type === 'session' ? [child.session.sessionId] : [])),
+					['older', 'newer']
+				);
+			},
+			10,
+			100
+		);
 		list.setSelectedItems(sessions.map(session => ({ session: session.resource })));
 		const mixed = action()!;
 		await mixed.run();
@@ -1025,16 +1454,33 @@ suite('Sessions - View Menu', () => {
 		list.focus();
 		const focusedToolbar = toolbar.getBoundingClientRect();
 		const focusedFlag = flag.getBoundingClientRect();
-		assert.deepStrictEqual({
-			restingToolbarWidth, actionsBeforeFlag: focusedToolbar.width > 0 && focusedToolbar.right <= focusedFlag.left,
-			keepsRightEdge: flagInset() === restingFlagInset,
-		}, { restingToolbarWidth: 0, actionsBeforeFlag: true, keepsRightEdge: true });
+		assert.deepStrictEqual(
+			{
+				restingToolbarWidth,
+				actionsBeforeFlag: focusedToolbar.width > 0 && focusedToolbar.right <= focusedFlag.left,
+				keepsRightEdge: flagInset() === restingFlagInset
+			},
+			{ restingToolbarWidth: 0, actionsBeforeFlag: true, keepsRightEdge: true }
+		);
 		const inlineRemove = flag.querySelector<HTMLElement>('[role="button"][aria-label="Remove High Priority"]')!;
 		inlineRemove.focus();
 		inlineRemove.click();
-		await retry(async () => assert.deepStrictEqual({ flags: flags(), opened, treeFocused: getActiveElement()?.getAttribute('role') }, {
-			flags: [[true, true], [false, false]], opened: [], treeFocused: 'tree',
-		}), 10, 100);
+		await retry(
+			async () =>
+				assert.deepStrictEqual(
+					{ flags: flags(), opened, treeFocused: getActiveElement()?.getAttribute('role') },
+					{
+						flags: [
+							[true, true],
+							[false, false]
+						],
+						opened: [],
+						treeFocused: 'tree'
+					}
+				),
+			10,
+			100
+		);
 		list.setSelectedItems(sessions.map(session => ({ session: session.resource })));
 		await action()!.run();
 		await enable(false);
@@ -1049,37 +1495,82 @@ suite('Sessions - View Menu', () => {
 		list.setSelectedItems(sessions.map(session => ({ session: session.resource })));
 		const remove = action()!;
 		await remove.run();
-		assert.deepStrictEqual({ mark: mark.label, mixed: mixed.label, marked, disabled, outsideInbox, remove: remove.label, cleared: flags() }, {
-			mark: 'Mark as High Priority', mixed: 'Mark as High Priority', marked: [[true, true], [true, true]],
-			disabled: { label: undefined, flags: [[false, false], [false, false]] }, outsideInbox: { label: undefined, flags: [[false, false], [false, false]] },
-			remove: 'Remove High Priority', cleared: [[false, false], [false, false]],
-		});
+		assert.deepStrictEqual(
+			{ mark: mark.label, mixed: mixed.label, marked, disabled, outsideInbox, remove: remove.label, cleared: flags() },
+			{
+				mark: 'Mark as High Priority',
+				mixed: 'Mark as High Priority',
+				marked: [
+					[true, true],
+					[true, true]
+				],
+				disabled: {
+					label: undefined,
+					flags: [
+						[false, false],
+						[false, false]
+					]
+				},
+				outsideInbox: {
+					label: undefined,
+					flags: [
+						[false, false],
+						[false, false]
+					]
+				},
+				remove: 'Remove High Priority',
+				cleared: [
+					[false, false],
+					[false, false]
+				]
+			}
+		);
 	});
 
 	test('bulk Acknowledge quietly changes local Inbox triage without changing read or archive state', async () => {
 		const sessions = [
 			...['unread', 'read', 'held'].map(id => buildTestSession({ id, title: id, isRead: id === 'read' }).session),
 			buildTestSession({ id: 'working', title: 'Working', status: SessionStatus.InProgress }).session,
-			buildTestSession({ id: 'archived', title: 'Archived', isArchived: true }).session,
+			buildTestSession({ id: 'archived', title: 'Archived', isArchived: true }).session
 		];
 		const harness = createListHarness(store, sessions);
 		const model = store.add(harness.instantiationService.createInstance(SessionsListModelService));
 		harness.instantiationService.stub(ISessionsListModelService, model);
 		model.setInboxState([sessions[2]], 'hold');
 		const notices: ISessionsListChange[] = [];
-		harness.instantiationService.stub(ISessionsListUndoService, upcastPartial<ISessionsListUndoService>({ offerUndo: change => { notices.push(change); return true; } }));
+		harness.instantiationService.stub(
+			ISessionsListUndoService,
+			upcastPartial<ISessionsListUndoService>({
+				offerUndo: change => {
+					notices.push(change);
+					return true;
+				}
+			})
+		);
 		harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () => upcastPartial<SessionsView>({}));
 		await CommandsRegistry.getCommand(ACKNOWLEDGE_INBOX_SESSION_COMMAND_ID)!.handler(harness.instantiationService, sessions);
 		const acknowledged = sessions.map(session => model.getInboxState(session)?.kind);
-		assert.deepStrictEqual({
-			acknowledged, notices,
-			read: sessions.map(session => session.isRead.get()), archived: sessions.map(session => session.isArchived.get()),
-			providerActions: { read: harness.managementService.readSessions, archived: harness.managementService.archived, cancelled: harness.managementService.cancelled, deleted: harness.managementService.deleted },
-		}, {
-			acknowledged: ['done', 'done', 'done', 'done', undefined], notices: [],
-			read: [false, true, false, true, true], archived: [false, false, false, false, true],
-			providerActions: { read: [], archived: [], cancelled: [], deleted: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				acknowledged,
+				notices,
+				read: sessions.map(session => session.isRead.get()),
+				archived: sessions.map(session => session.isArchived.get()),
+				providerActions: {
+					read: harness.managementService.readSessions,
+					archived: harness.managementService.archived,
+					cancelled: harness.managementService.cancelled,
+					deleted: harness.managementService.deleted
+				}
+			},
+			{
+				acknowledged: ['done', 'done', 'done', 'done', undefined],
+				notices: [],
+				read: [false, true, false, true, true],
+				archived: [false, false, false, false, true],
+				providerActions: { read: [], archived: [], cancelled: [], deleted: [] }
+			}
+		);
 	});
 
 	for (const mixedSelection of [false, true]) {
@@ -1087,12 +1578,25 @@ suite('Sessions - View Menu', () => {
 			const sessions = ['historical', 'acknowledged'].map(id => buildTestSession({ id, title: id, isRead: true }).session);
 			const [historical, acknowledged] = sessions;
 			const harness = createListHarness(store, sessions);
-			harness.instantiationService.stub(ISessionAttentionService, upcastPartial<ISessionAttentionService>({
-				sessionAttention: constObservable(new Map(sessions.map(session => [session.sessionId, {
-					tab: InboxTab.ReadyForYou, priority: InboxNotificationPriority.Later, notificationIds: [], isHistoricalCompletion: true,
-				}]))),
-				acquireSessionAttention: () => toDisposable(() => { }),
-			}));
+			harness.instantiationService.stub(
+				ISessionAttentionService,
+				upcastPartial<ISessionAttentionService>({
+					sessionAttention: constObservable(
+						new Map(
+							sessions.map(session => [
+								session.sessionId,
+								{
+									tab: InboxTab.ReadyForYou,
+									priority: InboxNotificationPriority.Later,
+									notificationIds: [],
+									isHistoricalCompletion: true
+								}
+							])
+						)
+					),
+					acquireSessionAttention: () => toDisposable(() => {})
+				})
+			);
 			const model = store.add(harness.instantiationService.createInstance(SessionsListModelService));
 			harness.instantiationService.stub(ISessionsListModelService, model);
 			model.pinSession(historical);
@@ -1104,15 +1608,22 @@ suite('Sessions - View Menu', () => {
 			harness.instantiationService.stub(IContextKeyService, context);
 			harness.instantiationService.stub(IMenuService, store.add(harness.instantiationService.createInstance(MenuService)));
 			harness.instantiationService.stub(ICommandService, 'executeCommand', async (id: string, ...args: unknown[]) =>
-				CommandsRegistry.getCommand(id)!.handler(harness.instantiationService, ...args));
+				CommandsRegistry.getCommand(id)!.handler(harness.instantiationService, ...args)
+			);
 			harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () => undefined);
 			let shown: IContextMenuDelegate | undefined;
 			harness.instantiationService.stub(IContextMenuService, {
-				showContextMenu: (delegate: IContextMenuDelegate) => { shown = delegate; },
+				showContextMenu: (delegate: IContextMenuDelegate) => {
+					shown = delegate;
+				}
 			});
-			const list = store.add(harness.instantiationService.createInstance(TestSessionsList, harness.createContainer(), {
-				grouping: () => SessionsGrouping.Inbox, sorting: () => SessionsSorting.Created, onSessionOpen: () => { },
-			}));
+			const list = store.add(
+				harness.instantiationService.createInstance(TestSessionsList, harness.createContainer(), {
+					grouping: () => SessionsGrouping.Inbox,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(600, 400);
 			await timeout(100);
 			const showMenu = (selection: ISession[]) => {
@@ -1121,20 +1632,28 @@ suite('Sessions - View Menu', () => {
 				assert.ok(shown);
 				return shown;
 			};
-			const triageActions = (menu: IContextMenuDelegate) => menu.getActions()
-				.filter(action => ['sessionsViewPane.inboxAcknowledge', 'sessionsViewPane.inboxResume'].includes(action.id))
-				.map(action => ({ label: action.label, enabled: action.enabled }));
+			const triageActions = (menu: IContextMenuDelegate) =>
+				menu
+					.getActions()
+					.filter(action => ['sessionsViewPane.inboxAcknowledge', 'sessionsViewPane.inboxResume'].includes(action.id))
+					.map(action => ({ label: action.label, enabled: action.enabled }));
 			const run = async (menu: IContextMenuDelegate, id: string) => {
 				const action = menu.getActions().find(action => action.id === id);
 				assert.ok(action);
 				await menu.actionRunner!.run(action, menu.getActionsContext?.());
 			};
-			const toolbarCanResume = () => !!list.getItemRow({ session: historical.resource })!
-				.querySelector('.session-title-toolbar [aria-label="Return to Inbox"]');
-			const toolbarCanAcknowledge = () => !!list.getItemRow({ session: historical.resource })!
-				.querySelector('.session-title-toolbar [aria-label^="Acknowledge"]');
-			const sectionSessions = (section: SessionInboxSection) => list.getTreeSnapshot().flatMap(node =>
-				node.type === 'section' && node.id === section ? node.children.flatMap(child => child.type === 'session' ? [child.session.sessionId] : []) : []);
+			const toolbarCanResume = () =>
+				!!list.getItemRow({ session: historical.resource })!.querySelector('.session-title-toolbar [aria-label="Return to Inbox"]');
+			const toolbarCanAcknowledge = () =>
+				!!list.getItemRow({ session: historical.resource })!.querySelector('.session-title-toolbar [aria-label^="Acknowledge"]');
+			const sectionSessions = (section: SessionInboxSection) =>
+				list
+					.getTreeSnapshot()
+					.flatMap(node =>
+						node.type === 'section' && node.id === section
+							? node.children.flatMap(child => (child.type === 'session' ? [child.session.sessionId] : []))
+							: []
+					);
 			const menu = showMenu(mixedSelection ? sessions : [historical]);
 			await retry(async () => assert.strictEqual(toolbarCanAcknowledge(), true), 10, 100);
 			const initial = { actions: triageActions(menu), toolbarCanResume: toolbarCanResume(), toolbarCanAcknowledge: toolbarCanAcknowledge() };
@@ -1146,16 +1665,24 @@ suite('Sessions - View Menu', () => {
 			const afterAcknowledgement = triageActions(acknowledgedMenu);
 			await run(acknowledgedMenu, 'sessionsViewPane.inboxResume');
 			list.update(true);
-			assert.deepStrictEqual({
-				initial, acknowledgedSections, afterAcknowledgement,
-				resumed: model.getInboxState(historical),
-				inboxSessions: sectionSessions(SessionInboxSection.ReadyForYou),
-				otherState: model.getInboxState(acknowledged)?.kind,
-			}, {
-				initial: { actions: [{ label: 'Acknowledge', enabled: true }], toolbarCanResume: false, toolbarCanAcknowledge: true },
-				acknowledgedSections: ['historical'], afterAcknowledgement: [{ label: 'Return to Inbox', enabled: true }],
-				resumed: undefined, inboxSessions: ['historical'], otherState: 'done',
-			});
+			assert.deepStrictEqual(
+				{
+					initial,
+					acknowledgedSections,
+					afterAcknowledgement,
+					resumed: model.getInboxState(historical),
+					inboxSessions: sectionSessions(SessionInboxSection.ReadyForYou),
+					otherState: model.getInboxState(acknowledged)?.kind
+				},
+				{
+					initial: { actions: [{ label: 'Acknowledge', enabled: true }], toolbarCanResume: false, toolbarCanAcknowledge: true },
+					acknowledgedSections: ['historical'],
+					afterAcknowledgement: [{ label: 'Return to Inbox', enabled: true }],
+					resumed: undefined,
+					inboxSessions: ['historical'],
+					otherState: 'done'
+				}
+			);
 		});
 	}
 
@@ -1165,17 +1692,33 @@ suite('Sessions - View Menu', () => {
 		const model = store.add(harness.instantiationService.createInstance(SessionsListModelService));
 		harness.instantiationService.stub(ISessionsListModelService, model);
 		const closed: string[] = [];
-		harness.instantiationService.stub(ISessionsService, upcastPartial<ISessionsService>({
-			closeSession: session => { closed.push(session!.sessionId); },
-		}));
+		harness.instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ISessionsService>({
+				closeSession: session => {
+					closed.push(session!.sessionId);
+				}
+			})
+		);
 		const notices: ISessionsListChange[] = [];
-		harness.instantiationService.stub(ISessionsListUndoService, upcastPartial<ISessionsListUndoService>({ offerUndo: change => { notices.push(change); return true; } }));
-		harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () => upcastPartial<SessionsView>({ grouping: SessionsGrouping.Inbox }));
+		harness.instantiationService.stub(
+			ISessionsListUndoService,
+			upcastPartial<ISessionsListUndoService>({
+				offerUndo: change => {
+					notices.push(change);
+					return true;
+				}
+			})
+		);
+		harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () =>
+			upcastPartial<SessionsView>({ grouping: SessionsGrouping.Inbox })
+		);
 		const run = (id: string) => CommandsRegistry.getCommand(id)!.handler(harness.instantiationService, sessions);
-		const states = () => sessions.map(session => {
-			assert.strictEqual(session.isRead.get(), false);
-			return model.getInboxState(session)?.kind;
-		});
+		const states = () =>
+			sessions.map(session => {
+				assert.strictEqual(session.isRead.get(), false);
+				return model.getInboxState(session)?.kind;
+			});
 		model.setInboxState([sessions[0]], 'untilActivity');
 		await run('sessionsViewPane.inboxResume');
 		const resumed = states();
@@ -1185,12 +1728,26 @@ suite('Sessions - View Menu', () => {
 		const held = states();
 		await notices[1].undo();
 		const holdUndone = states();
-		assert.deepStrictEqual({ resumed, restored, held, holdUndone, archived: sessions.map(session => session.isArchived.get()), countdowns: notices.map(notice => notice.showCountdown), closed }, {
-			resumed: [undefined, undefined, undefined], restored: ['untilActivity', undefined, undefined],
-			held: ['hold', 'hold', undefined], holdUndone: ['untilActivity', undefined, undefined],
-			archived: [false, false, true], countdowns: [true, true],
-			closed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				resumed,
+				restored,
+				held,
+				holdUndone,
+				archived: sessions.map(session => session.isArchived.get()),
+				countdowns: notices.map(notice => notice.showCountdown),
+				closed
+			},
+			{
+				resumed: [undefined, undefined, undefined],
+				restored: ['untilActivity', undefined, undefined],
+				held: ['hold', 'hold', undefined],
+				holdUndone: ['untilActivity', undefined, undefined],
+				archived: [false, false, true],
+				countdowns: [true, true],
+				closed: []
+			}
+		);
 	});
 
 	test('acknowledge, hold, resume, and snooze leave the session open without single-session notices', async () => {
@@ -1199,22 +1756,47 @@ suite('Sessions - View Menu', () => {
 		const model = store.add(harness.instantiationService.createInstance(SessionsListModelService));
 		harness.instantiationService.stub(ISessionsListModelService, model);
 		const closed: string[] = [];
-		harness.instantiationService.stub(ISessionsService, upcastPartial<ISessionsService>({
-			closeSession: session => { closed.push(session!.sessionId); },
-		}));
+		harness.instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ISessionsService>({
+				closeSession: session => {
+					closed.push(session!.sessionId);
+				}
+			})
+		);
 		const notices: ISessionsListChange[] = [];
-		harness.instantiationService.stub(ISessionsListUndoService, upcastPartial<ISessionsListUndoService>({ offerUndo: change => { notices.push(change); return true; } }));
-		harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () => upcastPartial<SessionsView>({ grouping: SessionsGrouping.Inbox }));
+		harness.instantiationService.stub(
+			ISessionsListUndoService,
+			upcastPartial<ISessionsListUndoService>({
+				offerUndo: change => {
+					notices.push(change);
+					return true;
+				}
+			})
+		);
+		harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () =>
+			upcastPartial<SessionsView>({ grouping: SessionsGrouping.Inbox })
+		);
 		harness.instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({}), 'pick', async (items: IQuickPickItem[]) => items[0]);
 		const counts: { notices: number; closed: number }[] = [];
 		for (const action of ['inboxAcknowledge', 'inboxHold', 'inboxResume', 'inboxSnooze']) {
 			await CommandsRegistry.getCommand(`sessionsViewPane.${action}`)!.handler(harness.instantiationService, session);
 			counts.push({ notices: notices.length, closed: closed.length });
 		}
-		assert.deepStrictEqual({ counts, closed, dismissal: CommandsRegistry.getCommand('sessionsViewPane.inboxDone'), archived: session.isArchived.get() }, {
-			counts: [{ notices: 0, closed: 0 }, { notices: 0, closed: 0 }, { notices: 0, closed: 0 }, { notices: 0, closed: 0 }],
-			closed: [], dismissal: undefined, archived: false,
-		});
+		assert.deepStrictEqual(
+			{ counts, closed, dismissal: CommandsRegistry.getCommand('sessionsViewPane.inboxDone'), archived: session.isArchived.get() },
+			{
+				counts: [
+					{ notices: 0, closed: 0 },
+					{ notices: 0, closed: 0 },
+					{ notices: 0, closed: 0 },
+					{ notices: 0, closed: 0 }
+				],
+				closed: [],
+				dismissal: undefined,
+				archived: false
+			}
+		);
 	});
 
 	test('Inbox navigation and submenu actions preserve selected sessions without acknowledging them', async () => {
@@ -1228,45 +1810,100 @@ suite('Sessions - View Menu', () => {
 		harness.instantiationService.stub(IContextKeyService, context);
 		harness.instantiationService.stub(IMenuService, store.add(harness.instantiationService.createInstance(MenuService)));
 		const submenuId = MenuId.for('sessions.test.inboxActionSubmenu');
-		store.add(MenuRegistry.appendMenuItem(SessionItemContextMenuId, {
-			command: { id: 'sessions.test.open', title: 'Open' }, group: 'navigation',
-		}));
-		store.add(MenuRegistry.appendMenuItem(SessionItemContextMenuId, {
-			submenu: submenuId, title: 'Session Actions', group: '4_manage',
-		}));
-		store.add(MenuRegistry.appendMenuItem(submenuId, {
-			command: { id: 'sessions.test.apply', title: 'Apply' },
-		}));
+		store.add(
+			MenuRegistry.appendMenuItem(SessionItemContextMenuId, {
+				command: { id: 'sessions.test.open', title: 'Open' },
+				group: 'navigation'
+			})
+		);
+		store.add(
+			MenuRegistry.appendMenuItem(SessionItemContextMenuId, {
+				submenu: submenuId,
+				title: 'Session Actions',
+				group: '4_manage'
+			})
+		);
+		store.add(
+			MenuRegistry.appendMenuItem(submenuId, {
+				command: { id: 'sessions.test.apply', title: 'Apply' }
+			})
+		);
 		let shown: IContextMenuDelegate | undefined;
 		harness.instantiationService.stub(IContextMenuService, {
-			showContextMenu: (delegate: IContextMenuDelegate) => { shown = delegate; },
+			showContextMenu: (delegate: IContextMenuDelegate) => {
+				shown = delegate;
+			}
 		});
-		const list = store.add(harness.instantiationService.createInstance(TestSessionsList, harness.createContainer(), {
-			grouping: () => SessionsGrouping.Inbox, sorting: () => SessionsSorting.Created, onSessionOpen: () => { },
-		}));
+		const list = store.add(
+			harness.instantiationService.createInstance(TestSessionsList, harness.createContainer(), {
+				grouping: () => SessionsGrouping.Inbox,
+				sorting: () => SessionsSorting.Created,
+				onSessionOpen: () => {}
+			})
+		);
 		list.layout(600, 400);
 		list.setSelectedItems(sessions.map(session => ({ session: session.resource })));
 		list.getItemRow({ session: sessions[0].resource })!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
 		assert.ok(shown);
 		const actions = shown.getActions();
-		await shown.actionRunner!.run(actions.find(action => action.id === 'sessions.test.open')!, shown.getActionsContext?.());
+		await shown.actionRunner!.run(
+			actions.find(action => action.id === 'sessions.test.open')!,
+			shown.getActionsContext?.()
+		);
 		const afterNavigation = sessions.map(session => model.getInboxState(session)?.kind);
 		const submenu = actions.find(action => action.label === 'Session Actions');
 		assert.ok(submenu instanceof SubmenuAction);
 		await shown.actionRunner!.run(submenu.actions[0], shown.getActionsContext?.());
 		list.update();
-		assert.deepStrictEqual({ afterNavigation, states: sessions.map(session => model.getInboxState(session)?.kind), visible: list.getVisibleSessions().map(session => session.sessionId).sort(), archived: sessions.map(session => session.isArchived.get()), read: sessions.map(session => session.isRead.get()) }, {
-			afterNavigation: [undefined, undefined], states: [undefined, undefined], visible: ['first', 'second'], archived: [false, false], read: [false, false],
-		});
+		assert.deepStrictEqual(
+			{
+				afterNavigation,
+				states: sessions.map(session => model.getInboxState(session)?.kind),
+				visible: list
+					.getVisibleSessions()
+					.map(session => session.sessionId)
+					.sort(),
+				archived: sessions.map(session => session.isArchived.get()),
+				read: sessions.map(session => session.isRead.get())
+			},
+			{
+				afterNavigation: [undefined, undefined],
+				states: [undefined, undefined],
+				visible: ['first', 'second'],
+				archived: [false, false],
+				read: [false, false]
+			}
+		);
 	});
 
 	for (const { source, section, acknowledgedExpanded, hasOther, unrelatedSelection } of ['toolbar', 'context menu', 'toolbar click'].flatMap(source => [
-		...(source === 'toolbar click' ? [] : [SessionInboxSection.ReadyForYou, SessionInboxSection.Working, SessionInboxSection.OnHold].map(section => ({ source, section, acknowledgedExpanded: false, hasOther: true, unrelatedSelection: false }))),
-		...[true, false].map(hasOther => ({ source, section: SessionInboxSection.ReadyForYou, acknowledgedExpanded: true, hasOther, unrelatedSelection: false })),
-		...(source === 'toolbar click' ? [{ source, section: SessionInboxSection.ReadyForYou, acknowledgedExpanded: true, hasOther: true, unrelatedSelection: true }] : []),
+		...(source === 'toolbar click'
+			? []
+			: [SessionInboxSection.ReadyForYou, SessionInboxSection.Working, SessionInboxSection.OnHold].map(section => ({
+					source,
+					section,
+					acknowledgedExpanded: false,
+					hasOther: true,
+					unrelatedSelection: false
+				}))),
+		...[true, false].map(hasOther => ({
+			source,
+			section: SessionInboxSection.ReadyForYou,
+			acknowledgedExpanded: true,
+			hasOther,
+			unrelatedSelection: false
+		})),
+		...(source === 'toolbar click'
+			? [{ source, section: SessionInboxSection.ReadyForYou, acknowledgedExpanded: true, hasOther: true, unrelatedSelection: true }]
+			: [])
 	])) {
 		test(`Acknowledge from the ${source} quietly moves an already-read active ${section} session to ${acknowledgedExpanded ? 'expanded' : 'collapsed'} Acknowledged with ${hasOther ? 'another' : 'no other'} Inbox item${unrelatedSelection ? ' preserving unrelated selection' : ''} and returns on activity`, async () => {
-			const built = buildTestSession({ id: 'first', title: 'First', isRead: true, status: section === SessionInboxSection.Working ? SessionStatus.InProgress : SessionStatus.Completed });
+			const built = buildTestSession({
+				id: 'first',
+				title: 'First',
+				isRead: true,
+				status: section === SessionInboxSection.Working ? SessionStatus.InProgress : SessionStatus.Completed
+			});
 			const other = buildTestSession({ id: 'second', title: 'Second', isRead: false }).session;
 			const existingAcknowledged = buildTestSession({ id: 'acknowledged', title: 'Already Acknowledged' }).session;
 			const session = built.session;
@@ -1278,48 +1915,73 @@ suite('Sessions - View Menu', () => {
 			if (section === SessionInboxSection.OnHold) {
 				model.setInboxState([session], 'hold');
 			}
-			harness.instantiationService.stub(ICommandService, upcastPartial<ICommandService>({
-				executeCommand: async (id, ...args) => {
-					await CommandsRegistry.getCommand(id)!.handler(harness.instantiationService, ...args);
-					return undefined;
-				},
-			}));
+			harness.instantiationService.stub(
+				ICommandService,
+				upcastPartial<ICommandService>({
+					executeCommand: async (id, ...args) => {
+						await CommandsRegistry.getCommand(id)!.handler(harness.instantiationService, ...args);
+						return undefined;
+					}
+				})
+			);
 			const context = store.add(new ContextKeyService(harness.instantiationService.get(IConfigurationService)));
 			ChatContextKeys.enabled.bindTo(context).set(true);
 			SessionsViewGroupingContext.bindTo(context).set(SessionsGrouping.Inbox);
 			harness.instantiationService.stub(IContextKeyService, context);
 			harness.instantiationService.stub(IMenuService, store.add(harness.instantiationService.createInstance(MenuService)));
 			const notices: ISessionsListChange[] = [];
-			harness.instantiationService.stub(ISessionsListUndoService, upcastPartial<ISessionsListUndoService>({ offerUndo: change => { notices.push(change); return true; } }));
+			harness.instantiationService.stub(
+				ISessionsListUndoService,
+				upcastPartial<ISessionsListUndoService>({
+					offerUndo: change => {
+						notices.push(change);
+						return true;
+					}
+				})
+			);
 			harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () => upcastPartial<SessionsView>({}));
 			let shown: IContextMenuDelegate | undefined;
 			harness.instantiationService.stub(IContextMenuService, {
-				showContextMenu: (delegate: IContextMenuDelegate) => { shown = delegate; },
+				showContextMenu: (delegate: IContextMenuDelegate) => {
+					shown = delegate;
+				}
 			});
 			let grouping = SessionsGrouping.Inbox;
 			let opened = 0;
 			const container = harness.createContainer();
-			const list = store.add(harness.instantiationService.createInstance(TestSessionsList, container, {
-				grouping: () => grouping, sorting: () => SessionsSorting.Created, onSessionOpen: () => { opened++; },
-			}));
+			const list = store.add(
+				harness.instantiationService.createInstance(TestSessionsList, container, {
+					grouping: () => grouping,
+					sorting: () => SessionsSorting.Created,
+					onSessionOpen: () => {
+						opened++;
+					}
+				})
+			);
 			list.layout(600, 400);
 			list.setItemCollapsed({ section }, false);
 			list.setItemCollapsed({ section: SessionInboxSection.Acknowledged }, !acknowledgedExpanded);
-			list.setSelectedItems(unrelatedSelection ? [{ session: other.resource }, { session: existingAcknowledged.resource }] : [{ session: session.resource }]);
-			const button = await retry(async () => {
-				list.focus();
-				assert.ok(list.setFocusedItem({ session: source === 'toolbar click' ? existingAcknowledged.resource : session.resource }));
-				const row = list.getItemRow({ session: session.resource })!;
-				const action = row.querySelector<HTMLElement>('.session-title-toolbar [aria-label^="Acknowledge"]');
-				assert.ok(action);
-				if (source !== 'toolbar click') {
-					assert.ok(row.closest('.monaco-list:focus-within'));
-					assert.ok(action.checkVisibility());
-					action.focus();
-					assert.strictEqual(getActiveElement(), action);
-				}
-				return action;
-			}, 10, 100);
+			list.setSelectedItems(
+				unrelatedSelection ? [{ session: other.resource }, { session: existingAcknowledged.resource }] : [{ session: session.resource }]
+			);
+			const button = await retry(
+				async () => {
+					list.focus();
+					assert.ok(list.setFocusedItem({ session: source === 'toolbar click' ? existingAcknowledged.resource : session.resource }));
+					const row = list.getItemRow({ session: session.resource })!;
+					const action = row.querySelector<HTMLElement>('.session-title-toolbar [aria-label^="Acknowledge"]');
+					assert.ok(action);
+					if (source !== 'toolbar click') {
+						assert.ok(row.closest('.monaco-list:focus-within'));
+						assert.ok(action.checkVisibility());
+						action.focus();
+						assert.strictEqual(getActiveElement(), action);
+					}
+					return action;
+				},
+				10,
+				100
+			);
 			if (source !== 'toolbar click') {
 				button.dispatchEvent(new KeyboardEvent('keyup', { key: 'Tab', keyCode: 9, bubbles: true }));
 			}
@@ -1335,16 +1997,31 @@ suite('Sessions - View Menu', () => {
 				const action = shown.getActions().find(action => action.id === ACKNOWLEDGE_INBOX_SESSION_COMMAND_ID)!;
 				await shown.actionRunner!.run(action, shown.getActionsContext?.());
 			}
-			await retry(async () => assert.deepStrictEqual(list.getVisibleSessions().map(session => session.sessionId).sort(), [
-				...(hasOther ? [other.sessionId] : []), ...(acknowledgedExpanded ? [session.sessionId, existingAcknowledged.sessionId] : []),
-			].sort()), 10, 100);
+			await retry(
+				async () =>
+					assert.deepStrictEqual(
+						list
+							.getVisibleSessions()
+							.map(session => session.sessionId)
+							.sort(),
+						[...(hasOther ? [other.sessionId] : []), ...(acknowledgedExpanded ? [session.sessionId, existingAcknowledged.sessionId] : [])].sort()
+					),
+				10,
+				100
+			);
 			const acknowledged = model.getInboxState(session)?.kind;
 			const acknowledgedCategory = list.getItemRow({ section: SessionInboxSection.Acknowledged })?.getAttribute('aria-label');
 			const stillActive = activeSession.get().sessionId;
 			const keyboardFocusRetained = list.element.contains(getActiveElement());
-			const focusedSessions = list.getVisibleSessions().filter(session => list.getItemRow({ session: session.resource })?.classList.contains('focused')).map(session => session.sessionId);
+			const focusedSessions = list
+				.getVisibleSessions()
+				.filter(session => list.getItemRow({ session: session.resource })?.classList.contains('focused'))
+				.map(session => session.sessionId);
 			const emptyInboxFocused = list.getItemRow({ section: SessionInboxSection.ReadyForYou })?.classList.contains('focused');
-			const selectedSessions = list.getVisibleSessions().filter(session => list.getItemRow({ session: session.resource })?.getAttribute('aria-selected') === 'true').map(session => session.sessionId);
+			const selectedSessions = list
+				.getVisibleSessions()
+				.filter(session => list.getItemRow({ session: session.resource })?.getAttribute('aria-selected') === 'true')
+				.map(session => session.sessionId);
 			grouping = SessionsGrouping.Workspace;
 			list.update();
 			const availableElsewhere = list.getVisibleSessions().includes(session);
@@ -1352,16 +2029,47 @@ suite('Sessions - View Menu', () => {
 			built.status.set(SessionStatus.InProgress, undefined);
 			built.status.set(SessionStatus.Completed, undefined);
 			list.update();
-			assert.deepStrictEqual({
-				acknowledged, acknowledgedCategory, notices, stillActive, keyboardFocusRetained, focusedSessions, emptyInboxFocused, selectedSessions, opened, availableElsewhere, resurfaced: list.getVisibleSessions().includes(session),
-				read: session.isRead.get(), otherRead: other.isRead.get(), archived: session.isArchived.get(),
-				providerActions: { read: harness.managementService.readSessions, archived: harness.managementService.archived, cancelled: harness.managementService.cancelled, deleted: harness.managementService.deleted },
-			}, {
-				acknowledged: 'done', acknowledgedCategory: 'Acknowledged, 2', notices: [], stillActive: session.sessionId, keyboardFocusRetained: true,
-				focusedSessions: hasOther ? [other.sessionId] : [], selectedSessions: [...(hasOther ? [other.sessionId] : []), ...(unrelatedSelection ? [existingAcknowledged.sessionId] : [])], emptyInboxFocused: !hasOther, opened: 0, availableElsewhere: true, resurfaced: true,
-				read: true, otherRead: false, archived: false,
-				providerActions: { read: [], archived: [], cancelled: [], deleted: [] },
-			});
+			assert.deepStrictEqual(
+				{
+					acknowledged,
+					acknowledgedCategory,
+					notices,
+					stillActive,
+					keyboardFocusRetained,
+					focusedSessions,
+					emptyInboxFocused,
+					selectedSessions,
+					opened,
+					availableElsewhere,
+					resurfaced: list.getVisibleSessions().includes(session),
+					read: session.isRead.get(),
+					otherRead: other.isRead.get(),
+					archived: session.isArchived.get(),
+					providerActions: {
+						read: harness.managementService.readSessions,
+						archived: harness.managementService.archived,
+						cancelled: harness.managementService.cancelled,
+						deleted: harness.managementService.deleted
+					}
+				},
+				{
+					acknowledged: 'done',
+					acknowledgedCategory: 'Acknowledged, 2',
+					notices: [],
+					stillActive: session.sessionId,
+					keyboardFocusRetained: true,
+					focusedSessions: hasOther ? [other.sessionId] : [],
+					selectedSessions: [...(hasOther ? [other.sessionId] : []), ...(unrelatedSelection ? [existingAcknowledged.sessionId] : [])],
+					emptyInboxFocused: !hasOther,
+					opened: 0,
+					availableElsewhere: true,
+					resurfaced: true,
+					read: true,
+					otherRead: false,
+					archived: false,
+					providerActions: { read: [], archived: [], cancelled: [], deleted: [] }
+				}
+			);
 		});
 	}
 
@@ -1376,9 +2084,13 @@ suite('Sessions - View Menu', () => {
 		harness.instantiationService.stub(IContextKeyService, context);
 		harness.instantiationService.stub(IMenuService, store.add(harness.instantiationService.createInstance(MenuService)));
 		const container = harness.createContainer();
-		const list = store.add(harness.instantiationService.createInstance(TestSessionsList, container, {
-			grouping: () => SessionsGrouping.Inbox, sorting: () => SessionsSorting.Created, onSessionOpen: () => { },
-		}));
+		const list = store.add(
+			harness.instantiationService.createInstance(TestSessionsList, container, {
+				grouping: () => SessionsGrouping.Inbox,
+				sorting: () => SessionsSorting.Created,
+				onSessionOpen: () => {}
+			})
+		);
 		list.layout(600, 400);
 		const outside = container.appendChild($('button'));
 		outside.focus();
@@ -1391,43 +2103,63 @@ suite('Sessions - View Menu', () => {
 		await retry(async () => assert.strictEqual(findOnboardingTarget(mainWindow, reveal.targetId)?.checkVisibility(), true), 10, 100);
 		const during = {
 			visible: findOnboardingTarget(mainWindow, firstId)?.checkVisibility(),
-			unrelatedTarget: !!findOnboardingTarget(mainWindow, secondId),
+			unrelatedTarget: !!findOnboardingTarget(mainWindow, secondId)
 		};
 		list.update();
 		await retry(async () => assert.strictEqual(findOnboardingTarget(mainWindow, firstId)?.checkVisibility(), true), 10, 100);
 		reveal.dispose();
 		await retry(async () => assert.strictEqual(findOnboardingTarget(mainWindow, firstId), undefined), 10, 100);
-		assert.deepStrictEqual({ during, remainingClasses: container.querySelectorAll('.archive-onboarding').length }, {
-			during: { visible: true, unrelatedTarget: false }, remainingClasses: 0,
-		});
+		assert.deepStrictEqual(
+			{ during, remainingClasses: container.querySelectorAll('.archive-onboarding').length },
+			{
+				during: { visible: true, unrelatedTarget: false },
+				remainingClasses: 0
+			}
+		);
 	});
 
 	test('inbox merge invokes one repeated provider operation and rejects stale or multiple targets', async () => {
-		const built = buildTestSession({ id: 'merge', title: 'Merge', workspace: 'Project', repository: 'owner/repo', pullRequest: { number: 1, title: 'PR' } });
+		const built = buildTestSession({
+			id: 'merge',
+			title: 'Merge',
+			workspace: 'Project',
+			repository: 'owner/repo',
+			pullRequest: { number: 1, title: 'PR' }
+		});
 		const merge: ISessionChangesetOperation = {
-			id: 'pr-merge', label: 'Merge', scopes: [SessionChangesetOperationScope.Changeset], status: SessionChangesetOperationStatus.Idle,
+			id: 'pr-merge',
+			label: 'Merge',
+			scopes: [SessionChangesetOperationScope.Changeset],
+			status: SessionChangesetOperationStatus.Idle
 		};
 		const operations = ['branch', 'uncommitted', 'session'].map(id => observableValue<readonly ISessionChangesetOperation[]>(id, [merge]));
 		const started = new DeferredPromise<void>();
 		const completed = new DeferredPromise<void>();
 		const calls: string[] = [];
-		const changesets = ['branch', 'uncommitted', 'session'].map((changesetId, index) => upcastPartial<ISessionChangeset>({
-			id: changesetId, isEnabled: constObservable(true), operations: operations[index],
-			invokeOperation: async id => {
-				calls.push(`${changesetId}:${id}`);
-				operations[index].set([{ ...merge, status: SessionChangesetOperationStatus.Running }], undefined);
-				await started.complete();
-				await completed.p;
-				operations[index].set([merge], undefined);
-			},
-		}));
+		const changesets = ['branch', 'uncommitted', 'session'].map((changesetId, index) =>
+			upcastPartial<ISessionChangeset>({
+				id: changesetId,
+				isEnabled: constObservable(true),
+				operations: operations[index],
+				invokeOperation: async id => {
+					calls.push(`${changesetId}:${id}`);
+					operations[index].set([{ ...merge, status: SessionChangesetOperationStatus.Running }], undefined);
+					await started.complete();
+					await completed.p;
+					operations[index].set([merge], undefined);
+				}
+			})
+		);
 		const session: ISession = { ...built.session, mainChat: constObservable({ ...built.mainChat.chat, changesets: constObservable(changesets) }) };
 		const harness = createListHarness(store, [session]);
 		const model = store.add(harness.instantiationService.createInstance(SessionsListModelService));
 		harness.instantiationService.stub(ISessionsListModelService, model);
-		const attention = new Map<string, IInboxSessionAttention>([[session.sessionId, { tab: InboxTab.ReadyToMerge, priority: InboxNotificationPriority.Later, notificationIds: [], isHistoricalCompletion: false }]]);
+		const attention = new Map<string, IInboxSessionAttention>([
+			[session.sessionId, { tab: InboxTab.ReadyToMerge, priority: InboxNotificationPriority.Later, notificationIds: [], isHistoricalCompletion: false }]
+		]);
 		harness.instantiationService.stub(ISessionAttentionService, upcastPartial<ISessionAttentionService>({ sessionAttention: constObservable(attention) }));
-		const run = async (target: ISession | ISession[] = session) => CommandsRegistry.getCommand('sessionsViewPane.inboxMergePullRequest')!.handler(harness.instantiationService, target);
+		const run = async (target: ISession | ISession[] = session) =>
+			CommandsRegistry.getCommand('sessionsViewPane.inboxMergePullRequest')!.handler(harness.instantiationService, target);
 		const first = run();
 		await started.p;
 		const blocked = assert.rejects(run(), /no longer available/);
@@ -1446,8 +2178,19 @@ suite('Sessions - View Menu', () => {
 	});
 
 	test('inbox merge checks every changeset for a running copy before selecting an idle operation', () => {
-		const built = buildTestSession({ id: 'merge', title: 'Merge', workspace: 'Project', repository: 'owner/repo', pullRequest: { number: 1, title: 'PR' } });
-		const merge: ISessionChangesetOperation = { id: 'pr-merge', label: 'Merge', scopes: [SessionChangesetOperationScope.Changeset], status: SessionChangesetOperationStatus.Idle };
+		const built = buildTestSession({
+			id: 'merge',
+			title: 'Merge',
+			workspace: 'Project',
+			repository: 'owner/repo',
+			pullRequest: { number: 1, title: 'PR' }
+		});
+		const merge: ISessionChangesetOperation = {
+			id: 'pr-merge',
+			label: 'Merge',
+			scopes: [SessionChangesetOperationScope.Changeset],
+			status: SessionChangesetOperationStatus.Idle
+		};
 		const operations = ['branch', 'uncommitted', 'session'].map(id => observableValue<readonly ISessionChangesetOperation[]>(id, [merge]));
 		const changesets = operations.map(operations => upcastPartial<ISessionChangeset>({ isEnabled: constObservable(true), operations }));
 		const session: ISession = { ...built.session, mainChat: constObservable({ ...built.mainChat.chat, changesets: constObservable(changesets) }) };
@@ -1465,23 +2208,41 @@ suite('Sessions - View Menu', () => {
 		grouping.set(SessionsGrouping.Inbox);
 		SessionItemCanMergePullRequestContext.bindTo(contextKeyService).set(true);
 		const multiple = SessionItemIsMultiSelectionContext.bindTo(contextKeyService);
-		const snapshot = () => [Menus.SessionItemToolbar, SessionItemContextMenuId].flatMap(id =>
-			MenuRegistry.getMenuItems(id).filter(isIMenuItem)
-				.filter(item => item.command.id === 'sessionsViewPane.inboxMergePullRequest' && contextKeyService.contextMatchesRules(item.when))
-				.map(item => ({ group: item.group, enabled: contextKeyService.contextMatchesRules(item.command.precondition) })));
+		const snapshot = () =>
+			[Menus.SessionItemToolbar, SessionItemContextMenuId].flatMap(id =>
+				MenuRegistry.getMenuItems(id)
+					.filter(isIMenuItem)
+					.filter(item => item.command.id === 'sessionsViewPane.inboxMergePullRequest' && contextKeyService.contextMatchesRules(item.when))
+					.map(item => ({ group: item.group, enabled: contextKeyService.contextMatchesRules(item.command.precondition) }))
+			);
 		const available = snapshot();
 		multiple.set(true);
 		const multi = snapshot();
 		ChatContextKeys.enabled.bindTo(contextKeyService).set(false);
-		assert.deepStrictEqual({ available, multi, hidden: snapshot() }, {
-			available: [{ group: '1_state', enabled: true }],
-			multi: [{ group: '1_state', enabled: false }], hidden: [],
-		});
+		assert.deepStrictEqual(
+			{ available, multi, hidden: snapshot() },
+			{
+				available: [{ group: '1_state', enabled: true }],
+				multi: [{ group: '1_state', enabled: false }],
+				hidden: []
+			}
+		);
 	});
 
 	test('inbox merge rejects local, resource-only, disabled and running operations and ambiguous pull requests', () => {
-		const built = buildTestSession({ id: 'merge', title: 'Merge', workspace: 'Project', repository: 'owner/repo', pullRequest: { number: 1, title: 'PR' } });
-		const merge: ISessionChangesetOperation = { id: 'pr-merge', label: 'Merge', scopes: [SessionChangesetOperationScope.Changeset], status: SessionChangesetOperationStatus.Idle };
+		const built = buildTestSession({
+			id: 'merge',
+			title: 'Merge',
+			workspace: 'Project',
+			repository: 'owner/repo',
+			pullRequest: { number: 1, title: 'PR' }
+		});
+		const merge: ISessionChangesetOperation = {
+			id: 'pr-merge',
+			label: 'Merge',
+			scopes: [SessionChangesetOperationScope.Changeset],
+			status: SessionChangesetOperationStatus.Idle
+		};
 		const operations = observableValue<readonly ISessionChangesetOperation[]>('operations', []);
 		const enabled = observableValue('enabled', true);
 		const changeset = upcastPartial<ISessionChangeset>({ isEnabled: enabled, operations });
@@ -1490,7 +2251,7 @@ suite('Sessions - View Menu', () => {
 			[{ ...merge, id: 'merge' }],
 			[{ ...merge, scopes: [SessionChangesetOperationScope.Resource] }],
 			[{ ...merge, status: SessionChangesetOperationStatus.Disabled }],
-			[{ ...merge, status: SessionChangesetOperationStatus.Running }],
+			[{ ...merge, status: SessionChangesetOperationStatus.Running }]
 		].map(candidates => {
 			operations.set(candidates, undefined);
 			return getInboxPullRequestMergeOperation(session);
@@ -1501,29 +2262,56 @@ suite('Sessions - View Menu', () => {
 		enabled.set(true, undefined);
 		rejected.push(getInboxPullRequestMergeOperation({ ...session, workspace: constObservable(undefined) }));
 		const workspace = session.workspace.get()!;
-		const other = buildTestSession({ id: 'other', title: 'Other', workspace: 'Other', repository: 'owner/repo', pullRequest: { number: 2, title: 'Other PR' } }).session.workspace.get()!;
-		rejected.push(getInboxPullRequestMergeOperation({
-			...session, workspace: constObservable({ ...workspace, folders: [...workspace.folders, ...other.folders] }),
-		}));
-		assert.deepStrictEqual({ rejected, available: getInboxPullRequestMergeOperation(session) }, {
-			rejected: Array(7).fill(undefined), available: { changeset, operation: merge },
-		});
+		const other = buildTestSession({
+			id: 'other',
+			title: 'Other',
+			workspace: 'Other',
+			repository: 'owner/repo',
+			pullRequest: { number: 2, title: 'Other PR' }
+		}).session.workspace.get()!;
+		rejected.push(
+			getInboxPullRequestMergeOperation({
+				...session,
+				workspace: constObservable({ ...workspace, folders: [...workspace.folders, ...other.folders] })
+			})
+		);
+		assert.deepStrictEqual(
+			{ rejected, available: getInboxPullRequestMergeOperation(session) },
+			{
+				rejected: Array(7).fill(undefined),
+				available: { changeset, operation: merge }
+			}
+		);
 	});
 
 	test('inbox merge context menu follows actual selection without adding an inline action', async () => {
-		const built = buildTestSession({ id: 'merge', title: 'Merge', workspace: 'Project', repository: 'owner/repo', pullRequest: { number: 1, title: 'PR' } });
+		const built = buildTestSession({
+			id: 'merge',
+			title: 'Merge',
+			workspace: 'Project',
+			repository: 'owner/repo',
+			pullRequest: { number: 1, title: 'PR' }
+		});
 		const changeset = upcastPartial<ISessionChangeset>({
 			isEnabled: constObservable(true),
-			operations: constObservable([{ id: 'pr-merge', label: 'Merge', scopes: [SessionChangesetOperationScope.Changeset], status: SessionChangesetOperationStatus.Idle }]),
+			operations: constObservable([
+				{ id: 'pr-merge', label: 'Merge', scopes: [SessionChangesetOperationScope.Changeset], status: SessionChangesetOperationStatus.Idle }
+			])
 		});
 		const session: ISession = { ...built.session, mainChat: constObservable({ ...built.mainChat.chat, changesets: constObservable([changeset]) }) };
 		const others = ['first', 'second'].map(id => buildTestSession({ id, title: id }).session);
 		const harness = createListHarness(store, [session, ...others]);
 		harness.instantiationService.stub(ISessionsListModelService, store.add(harness.instantiationService.createInstance(SessionsListModelService)));
-		const attention = new Map<string, IInboxSessionAttention>([[session.sessionId, { tab: InboxTab.ReadyToMerge, priority: InboxNotificationPriority.Later, notificationIds: [], isHistoricalCompletion: false }]]);
-		harness.instantiationService.stub(ISessionAttentionService, upcastPartial<ISessionAttentionService>({
-			sessionAttention: constObservable(attention), acquireSessionAttention: () => toDisposable(() => { }),
-		}));
+		const attention = new Map<string, IInboxSessionAttention>([
+			[session.sessionId, { tab: InboxTab.ReadyToMerge, priority: InboxNotificationPriority.Later, notificationIds: [], isHistoricalCompletion: false }]
+		]);
+		harness.instantiationService.stub(
+			ISessionAttentionService,
+			upcastPartial<ISessionAttentionService>({
+				sessionAttention: constObservable(attention),
+				acquireSessionAttention: () => toDisposable(() => {})
+			})
+		);
 		const context = store.add(new ContextKeyService(harness.instantiationService.get(IConfigurationService)));
 		ChatContextKeys.enabled.bindTo(context).set(true);
 		SessionsViewGroupingContext.bindTo(context).set(SessionsGrouping.Inbox);
@@ -1531,11 +2319,17 @@ suite('Sessions - View Menu', () => {
 		harness.instantiationService.stub(IMenuService, store.add(harness.instantiationService.createInstance(MenuService)));
 		let shown: IContextMenuDelegate | undefined;
 		harness.instantiationService.stub(IContextMenuService, {
-			showContextMenu: (delegate: IContextMenuDelegate) => { shown = delegate; },
+			showContextMenu: (delegate: IContextMenuDelegate) => {
+				shown = delegate;
+			}
 		});
-		const list = store.add(harness.instantiationService.createInstance(TestSessionsList, harness.createContainer(), {
-			grouping: () => SessionsGrouping.Inbox, sorting: () => SessionsSorting.Created, onSessionOpen: () => { },
-		}));
+		const list = store.add(
+			harness.instantiationService.createInstance(TestSessionsList, harness.createContainer(), {
+				grouping: () => SessionsGrouping.Inbox,
+				sorting: () => SessionsSorting.Created,
+				onSessionOpen: () => {}
+			})
+		);
 		list.layout(600, 400);
 		list.reveal(session.resource);
 		const row = list.getItemRow({ session: session.resource })!;
@@ -1558,92 +2352,119 @@ suite('Sessions - View Menu', () => {
 		const restored = restoredAction.enabled;
 		await shown!.actionRunner!.run(restoredAction, shown!.getActionsContext?.());
 		const calls = harness.commandService.calls.filter(call => call.commandId === 'sessionsViewPane.inboxMergePullRequest');
-		assert.deepStrictEqual({
-			single, multiple, unrelated, restored, blockedCalls, calls, inlineMerge, inlineAcknowledge,
-		}, {
-			single: true, multiple: false, unrelated: true, restored: true, blockedCalls: [],
-			inlineMerge: false, inlineAcknowledge: true,
-			calls: [{ commandId: 'sessionsViewPane.inboxMergePullRequest', args: [[session]] }],
-		});
+		assert.deepStrictEqual(
+			{
+				single,
+				multiple,
+				unrelated,
+				restored,
+				blockedCalls,
+				calls,
+				inlineMerge,
+				inlineAcknowledge
+			},
+			{
+				single: true,
+				multiple: false,
+				unrelated: true,
+				restored: true,
+				blockedCalls: [],
+				inlineMerge: false,
+				inlineAcknowledge: true,
+				calls: [{ commandId: 'sessionsViewPane.inboxMergePullRequest', args: [[session]] }]
+			}
+		);
 	});
 
 	// Local midday mid-month, so the picker's quarter-hour rounding never moves its calendar to another month.
-	test('inbox snooze handles cancellation, timed presets, and custom dates from the calendar', () => runWithFakedTimers({ useFakeTimers: true, startTime: new Date(2030, 4, 15, 12, 0).getTime() }, async () => {
-		const session = buildTestSession({ id: 'first', title: 'First' }).session;
-		const harness = createListHarness(store, [session]);
-		const model = store.add(harness.instantiationService.createInstance(SessionsListModelService));
-		harness.instantiationService.stub(ISessionsListModelService, model);
-		harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () => undefined);
-		const container = mainWindow.document.body.appendChild($('div'));
-		store.add(toDisposable(() => container.remove()));
-		let choice: string | undefined;
-		let shown = new DeferredPromise<void>();
-		let title: string | undefined;
-		harness.instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({}), 'pick', async (items: IQuickPickItem[]) => items.find(item => item.label === choice));
-		harness.instantiationService.stub(IQuickInputService, 'createQuickWidget', () => {
-			const onDidHide = store.add(new Emitter<IQuickInputHideEvent>());
-			const widget = upcastPartial<IQuickWidget>({
-				onDidHide: onDidHide.event,
-				show: () => {
-					title = widget.title;
-					container.appendChild(widget.widget as HTMLElement);
-					shown.complete();
-				},
-				hide: () => onDidHide.fire({ reason: QuickInputHideReason.Gesture }),
-				dispose: () => container.replaceChildren(),
-			});
-			return widget;
-		});
-		const run = () => CommandsRegistry.getCommand('sessionsViewPane.inboxSnooze')!.handler(harness.instantiationService, session);
-		const runCustom = async (interact: (snooze: HTMLElement, cancel: HTMLElement) => void) => {
-			shown = new DeferredPromise<void>();
-			choice = 'Pick a Date and Time...';
-			const result = run();
-			await shown.p;
-			const [snooze, cancel] = container.querySelectorAll<HTMLElement>('.scheduled-chat-time-actions .monaco-button');
-			interact(snooze, cancel);
-			await result;
-		};
-		await run();
-		const cancelled = model.getInboxState(session);
-		choice = 'Tomorrow Morning';
-		await run();
-		const timed = model.getInboxState(session);
-		await runCustom((_snooze, cancel) => cancel.click());
-		const cancelledCustom = model.getInboxState(session);
-		await runCustom(snooze => {
-			container.querySelectorAll<HTMLElement>('.scheduled-chat-calendar-header .monaco-button')[1].click();
-			[...container.querySelectorAll<HTMLElement>('[role="gridcell"]')].find(cell => cell.textContent === '15')!.click();
-			const time = container.querySelector('select')!;
-			time.selectedIndex = 38;
-			time.dispatchEvent(new InputEvent('change'));
-			snooze.click();
-		});
-		assert.deepStrictEqual({ cancelled, timed, cancelledCustom, custom: model.getInboxState(session), title, archived: session.isArchived.get() }, {
-			cancelled: undefined,
-			timed: { kind: 'snoozed', until: new Date(2030, 4, 16, 9).getTime() },
-			cancelledCustom: timed,
-			custom: { kind: 'snoozed', until: new Date(2030, 5, 15, 9, 30).getTime() },
-			title: 'Snooze Until',
-			archived: false,
-		});
-	}));
-
-	for (const minutes of [10, 30]) {
-		test(`inbox snooze for ${minutes} minutes applies the deadline to every selected session`, () => runWithFakedTimers({ useFakeTimers: true, startTime: new Date(2026, 10, 20, 23, 55).getTime() }, async () => {
-			const sessions = ['first', 'second'].map(id => buildTestSession({ id, title: id }).session);
-			const harness = createListHarness(store, sessions);
+	test('inbox snooze handles cancellation, timed presets, and custom dates from the calendar', () =>
+		runWithFakedTimers({ useFakeTimers: true, startTime: new Date(2030, 4, 15, 12, 0).getTime() }, async () => {
+			const session = buildTestSession({ id: 'first', title: 'First' }).session;
+			const harness = createListHarness(store, [session]);
 			const model = store.add(harness.instantiationService.createInstance(SessionsListModelService));
 			harness.instantiationService.stub(ISessionsListModelService, model);
 			harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () => undefined);
-			harness.instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({}), 'pick', async (items: IQuickPickItem[]) => items.find(item => item.label === `In ${minutes} Minutes`));
-			const until = Date.now() + minutes * 60 * 1000;
-			await CommandsRegistry.getCommand('sessionsViewPane.inboxSnooze')!.handler(harness.instantiationService, sessions);
-			assert.deepStrictEqual(sessions.map(session => ({ state: model.getInboxState(session), archived: session.isArchived.get() })), sessions.map(() => ({
-				state: { kind: 'snoozed', until },
-				archived: false,
-			})));
+			const container = mainWindow.document.body.appendChild($('div'));
+			store.add(toDisposable(() => container.remove()));
+			let choice: string | undefined;
+			let shown = new DeferredPromise<void>();
+			let title: string | undefined;
+			harness.instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({}), 'pick', async (items: IQuickPickItem[]) =>
+				items.find(item => item.label === choice)
+			);
+			harness.instantiationService.stub(IQuickInputService, 'createQuickWidget', () => {
+				const onDidHide = store.add(new Emitter<IQuickInputHideEvent>());
+				const widget = upcastPartial<IQuickWidget>({
+					onDidHide: onDidHide.event,
+					show: () => {
+						title = widget.title;
+						container.appendChild(widget.widget as HTMLElement);
+						shown.complete();
+					},
+					hide: () => onDidHide.fire({ reason: QuickInputHideReason.Gesture }),
+					dispose: () => container.replaceChildren()
+				});
+				return widget;
+			});
+			const run = () => CommandsRegistry.getCommand('sessionsViewPane.inboxSnooze')!.handler(harness.instantiationService, session);
+			const runCustom = async (interact: (snooze: HTMLElement, cancel: HTMLElement) => void) => {
+				shown = new DeferredPromise<void>();
+				choice = 'Pick a Date and Time...';
+				const result = run();
+				await shown.p;
+				const [snooze, cancel] = container.querySelectorAll<HTMLElement>('.scheduled-chat-time-actions .monaco-button');
+				interact(snooze, cancel);
+				await result;
+			};
+			await run();
+			const cancelled = model.getInboxState(session);
+			choice = 'Tomorrow Morning';
+			await run();
+			const timed = model.getInboxState(session);
+			await runCustom((_snooze, cancel) => cancel.click());
+			const cancelledCustom = model.getInboxState(session);
+			await runCustom(snooze => {
+				container.querySelectorAll<HTMLElement>('.scheduled-chat-calendar-header .monaco-button')[1].click();
+				[...container.querySelectorAll<HTMLElement>('[role="gridcell"]')].find(cell => cell.textContent === '15')!.click();
+				const time = container.querySelector('select')!;
+				time.selectedIndex = 38;
+				time.dispatchEvent(new InputEvent('change'));
+				snooze.click();
+			});
+			assert.deepStrictEqual(
+				{ cancelled, timed, cancelledCustom, custom: model.getInboxState(session), title, archived: session.isArchived.get() },
+				{
+					cancelled: undefined,
+					timed: { kind: 'snoozed', until: new Date(2030, 4, 16, 9).getTime() },
+					cancelledCustom: timed,
+					custom: { kind: 'snoozed', until: new Date(2030, 5, 15, 9, 30).getTime() },
+					title: 'Snooze Until',
+					archived: false
+				}
+			);
 		}));
+
+	for (const minutes of [10, 30]) {
+		test(`inbox snooze for ${minutes} minutes applies the deadline to every selected session`, () =>
+			runWithFakedTimers({ useFakeTimers: true, startTime: new Date(2026, 10, 20, 23, 55).getTime() }, async () => {
+				const sessions = ['first', 'second'].map(id => buildTestSession({ id, title: id }).session);
+				const harness = createListHarness(store, sessions);
+				const model = store.add(harness.instantiationService.createInstance(SessionsListModelService));
+				harness.instantiationService.stub(ISessionsListModelService, model);
+				harness.instantiationService.stub(IViewsService, upcastPartial<IViewsService>({}), 'getViewWithId', () => undefined);
+				harness.instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({}), 'pick', async (items: IQuickPickItem[]) =>
+					items.find(item => item.label === `In ${minutes} Minutes`)
+				);
+				const until = Date.now() + minutes * 60 * 1000;
+				await CommandsRegistry.getCommand('sessionsViewPane.inboxSnooze')!.handler(harness.instantiationService, sessions);
+				assert.deepStrictEqual(
+					sessions.map(session => ({ state: model.getInboxState(session), archived: session.isArchived.get() })),
+					sessions.map(() => ({
+						state: { kind: 'snoozed', until },
+						archived: false
+					}))
+				);
+			}));
 	}
 
 	test('application filter command opens the registered Sessions view, and uses an embedded one only without it', async () => {
@@ -1651,26 +2472,35 @@ suite('Sessions - View Menu', () => {
 			const instantiationService = store.add(new TestInstantiationService());
 			const calls: string[] = [];
 			const view = (name: string) => upcastPartial<SessionsView>({ showApplicationFilters: () => calls.push(`${name}.showApplicationFilters`) });
-			instantiationService.stub(IViewsService, upcastPartial<IViewsService>({
-				openView: async (id: string) => {
-					calls.push(`open ${id}`);
-					return registered ? view('registered') as never : null;
-				},
-			}));
-			instantiationService.stub(ISessionsViewLocator, upcastPartial<ISessionsViewLocator>({ getEmbeddedView: () => embedded ? view('embedded') : undefined }));
+			instantiationService.stub(
+				IViewsService,
+				upcastPartial<IViewsService>({
+					openView: async (id: string) => {
+						calls.push(`open ${id}`);
+						return registered ? (view('registered') as never) : null;
+					}
+				})
+			);
+			instantiationService.stub(
+				ISessionsViewLocator,
+				upcastPartial<ISessionsViewLocator>({ getEmbeddedView: () => (embedded ? view('embedded') : undefined) })
+			);
 			await CommandsRegistry.getCommand(SHOW_SESSION_APPLICATION_FILTERS_COMMAND_ID)!.handler(instantiationService);
 			return calls;
 		};
 
-		assert.deepStrictEqual({
-			registeredAndEmbedded: await run(true, true),
-			embeddedOnly: await run(false, true),
-			neither: await run(false, false),
-		}, {
-			registeredAndEmbedded: ['open sessions.workbench.view.sessionsView', 'registered.showApplicationFilters'],
-			embeddedOnly: ['open sessions.workbench.view.sessionsView', 'embedded.showApplicationFilters'],
-			neither: ['open sessions.workbench.view.sessionsView'],
-		});
+		assert.deepStrictEqual(
+			{
+				registeredAndEmbedded: await run(true, true),
+				embeddedOnly: await run(false, true),
+				neither: await run(false, false)
+			},
+			{
+				registeredAndEmbedded: ['open sessions.workbench.view.sessionsView', 'registered.showApplicationFilters'],
+				embeddedOnly: ['open sessions.workbench.view.sessionsView', 'embedded.showApplicationFilters'],
+				neither: ['open sessions.workbench.view.sessionsView']
+			}
+		);
 	});
 
 	test('opens the filter menu with Created In focused and returns focus to the list', () => {
@@ -1683,7 +2513,7 @@ suite('Sessions - View Menu', () => {
 				store.add(delegate.render(container));
 				delegate.focus?.();
 				return { close: () => delegate.onHide?.() };
-			},
+			}
 		});
 		const handler = new ContextMenuHandler(contextViewService, NullTelemetryService, new TestNotificationService(), new MockKeybindingService());
 		let shownMenu: IContextMenuDelegate | undefined;
@@ -1701,20 +2531,23 @@ suite('Sessions - View Menu', () => {
 				showContextMenu: (delegate: IContextMenuDelegate) => {
 					shownMenu = delegate;
 					handler.showContextMenu(delegate);
-				},
+				}
 			},
-			showApplicationFilters: SessionsView.prototype.showApplicationFilters,
+			showApplicationFilters: SessionsView.prototype.showApplicationFilters
 		};
 		view.showApplicationFilters();
 		const focusedAction = getActiveElement()?.textContent;
 		shownMenu?.onHide?.(true);
 
-		assert.deepStrictEqual({ focusedAction, shown, focused, hoverHidden }, {
-			focusedAction: 'Created In',
-			shown: 1,
-			focused: 1,
-			hoverHidden: 1,
-		});
+		assert.deepStrictEqual(
+			{ focusedAction, shown, focused, hoverHidden },
+			{
+				focusedAction: 'Created In',
+				shown: 1,
+				focused: 1,
+				hoverHidden: 1
+			}
+		);
 	});
 
 	test('exposes each category at the top level and keeps view actions separate from filters', () => {
@@ -1727,36 +2560,40 @@ suite('Sessions - View Menu', () => {
 			{ title: 'Created In', group: '2_filters', submenu: Menus.SessionsViewSource.id },
 			{ title: 'Harness', group: '2_filters', submenu: Menus.SessionsViewHarness.id },
 			{ title: 'Created Externally', group: '3_visibility', submenu: Menus.SessionsViewExternalFilter.id },
-			{ title: 'Reset Filters', group: '5_reset' },
+			{ title: 'Reset Filters', group: '5_reset' }
 		]);
 	});
 
 	test('places Compact View and Collapse All Groups before the management overflow group', () => {
 		const { snapshot, contextKeyService } = createMenu();
-		store.add(MenuRegistry.appendMenuItem(Menus.SidebarSessionsHeader, {
-			command: { id: 'test.manage', title: 'Manage' },
-			group: '2_manage',
-		}));
+		store.add(
+			MenuRegistry.appendMenuItem(Menus.SidebarSessionsHeader, {
+				command: { id: 'test.manage', title: 'Manage' },
+				group: '2_manage'
+			})
+		);
 		const menuService = store.add(new MenuService(new TestCommandService(), new MockKeybindingService(), store.add(new InMemoryStorageService())));
-		const { primary, secondary } = getActionBarActions(
-			menuService.getMenuActions(Menus.SidebarSessionsHeader, contextKeyService),
-			group => group.startsWith('navigation'),
+		const { primary, secondary } = getActionBarActions(menuService.getMenuActions(Menus.SidebarSessionsHeader, contextKeyService), group =>
+			group.startsWith('navigation')
 		);
 		const viewActionIds = ['sessionsViewPane.toggleCompact', 'sessionsViewPane.collapseAllGroups'];
-		assert.deepStrictEqual({
-			group: snapshot(Menus.SidebarSessionsHeader).filter(item => item.group === '1_view'),
-			primary: primary.filter(action => viewActionIds.includes(action.id)).map(action => action.id),
-			secondary: secondary.filter(action => [...viewActionIds, 'test.manage'].includes(action.id)).map(action => action.id),
-			filter: snapshot(Menus.SessionsViewFilter).filter(item => item.title === 'Compact View' || item.title === 'Collapse All Groups'),
-		}, {
-			group: [
-				{ title: 'Compact View', group: '1_view', checked: false },
-				{ title: 'Collapse All Groups', group: '1_view' },
-			],
-			primary: [],
-			secondary: [...viewActionIds, 'test.manage'],
-			filter: [],
-		});
+		assert.deepStrictEqual(
+			{
+				group: snapshot(Menus.SidebarSessionsHeader).filter(item => item.group === '1_view'),
+				primary: primary.filter(action => viewActionIds.includes(action.id)).map(action => action.id),
+				secondary: secondary.filter(action => [...viewActionIds, 'test.manage'].includes(action.id)).map(action => action.id),
+				filter: snapshot(Menus.SessionsViewFilter).filter(item => item.title === 'Compact View' || item.title === 'Collapse All Groups')
+			},
+			{
+				group: [
+					{ title: 'Compact View', group: '1_view', checked: false },
+					{ title: 'Collapse All Groups', group: '1_view' }
+				],
+				primary: [],
+				secondary: [...viewActionIds, 'test.manage'],
+				filter: []
+			}
+		);
 	});
 
 	test('preserves the Compact View toggle and hides header view actions when AI is disabled', () => {
@@ -1767,21 +2604,26 @@ suite('Sessions - View Menu', () => {
 		IsPhoneLayoutContext.bindTo(contextKeyService).set(true);
 		const phone = viewActions();
 		ChatContextKeys.enabled.bindTo(contextKeyService).set(false);
-		assert.deepStrictEqual({ checked, phone, disabled: viewActions() }, {
-			checked: [
-				{ title: 'Compact View', group: '1_view', checked: true },
-				{ title: 'Collapse All Groups', group: '1_view' },
-			],
-			phone: [{ title: 'Collapse All Groups', group: '1_view' }],
-			disabled: [],
-		});
+		assert.deepStrictEqual(
+			{ checked, phone, disabled: viewActions() },
+			{
+				checked: [
+					{ title: 'Compact View', group: '1_view', checked: true },
+					{ title: 'Collapse All Groups', group: '1_view' }
+				],
+				phone: [{ title: 'Collapse All Groups', group: '1_view' }],
+				disabled: []
+			}
+		);
 	});
 
 	test('Created Externally keeps its time choice independent from the opt-in External section', async () => {
 		const { snapshot, run } = createMenu();
 		const selected = () => ({
 			title: snapshot(Menus.SessionsViewFilter).find(item => item.submenu === Menus.SessionsViewExternalFilter.id)?.title,
-			checked: snapshot(Menus.SessionsViewExternalFilter).filter(item => item.checked).map(item => item.title),
+			checked: snapshot(Menus.SessionsViewExternalFilter)
+				.filter(item => item.checked)
+				.map(item => item.title)
 		});
 		const defaults = snapshot(Menus.SessionsViewExternalFilter);
 		await run('sessionsViewPane.toggleExternalSessionsSection');
@@ -1790,33 +2632,40 @@ suite('Sessions - View Menu', () => {
 		const changedTime = selected();
 		await run('sessionsViewPane.toggleExternalSessionsSection');
 
-		assert.deepStrictEqual({ defaults, grouped, changedTime, ungrouped: selected() }, {
-			defaults: [
-				{ title: 'None', group: '1_modes', checked: false },
-				{ title: 'Recent', group: '1_modes', checked: false },
-				{ title: 'Last 24 Hours', group: '1_modes', checked: false },
-				{ title: 'Last 7 Days', group: '1_modes', checked: true },
-				{ title: 'Last 30 Days', group: '1_modes', checked: false },
-				{ title: 'Show in External Section', group: '2_grouping', checked: false },
-			],
-			grouped: {
-				title: 'Created Externally',
-				checked: ['Last 7 Days', 'Show in External Section'],
-			},
-			changedTime: {
-				title: 'Created Externally',
-				checked: ['Last 30 Days', 'Show in External Section'],
-			},
-			ungrouped: { title: 'Created Externally', checked: ['Last 30 Days'] },
-		});
+		assert.deepStrictEqual(
+			{ defaults, grouped, changedTime, ungrouped: selected() },
+			{
+				defaults: [
+					{ title: 'None', group: '1_modes', checked: false },
+					{ title: 'Recent', group: '1_modes', checked: false },
+					{ title: 'Last 24 Hours', group: '1_modes', checked: false },
+					{ title: 'Last 7 Days', group: '1_modes', checked: true },
+					{ title: 'Last 30 Days', group: '1_modes', checked: false },
+					{ title: 'Show in External Section', group: '2_grouping', checked: false }
+				],
+				grouped: {
+					title: 'Created Externally',
+					checked: ['Last 7 Days', 'Show in External Section']
+				},
+				changedTime: {
+					title: 'Created Externally',
+					checked: ['Last 30 Days', 'Show in External Section']
+				},
+				ungrouped: { title: 'Created Externally', checked: ['Last 30 Days'] }
+			}
+		);
 	});
 
 	test('picking a worktree folder opens the session of it shown last, else its most recent one, and nothing for All Worktrees, a shown session of it, or a stored folder that applies again', async () => {
 		const inFolder = (id: string, path: string, minutesAgo: number): ISession => {
 			const root = URI.file(path);
 			const workspace: ISessionWorkspace = {
-				uri: root, label: id, icon: Codicon.folder, requiresWorkspaceTrust: false, isVirtualWorkspace: false,
-				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }],
+				uri: root,
+				label: id,
+				icon: Codicon.folder,
+				requiresWorkspaceTrust: false,
+				isVirtualWorkspace: false,
+				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }]
 			};
 			return { ...buildTestSession({ id, title: id, minutesAgo }).session, workspace: constObservable(workspace) };
 		};
@@ -1832,7 +2681,9 @@ suite('Sessions - View Menu', () => {
 		menu.setSessions([main, older, newer, second]);
 		const late = [...menu.opened];
 		const pick = async (label: string) => {
-			const item = MenuRegistry.getMenuItems(Menus.SessionsViewWorktree).filter(isIMenuItem).find(candidate => (typeof candidate.command.title === 'string' ? candidate.command.title : candidate.command.title.value) === label)!;
+			const item = MenuRegistry.getMenuItems(Menus.SessionsViewWorktree)
+				.filter(isIMenuItem)
+				.find(candidate => (typeof candidate.command.title === 'string' ? candidate.command.title : candidate.command.title.value) === label)!;
 			await menu.run(item.command.id);
 			// It opens once allowed to, which it asks first
 			await timeout(0);
@@ -1848,21 +2699,28 @@ suite('Sessions - View Menu', () => {
 		menu.shown.set(newer, undefined);
 		await pick('first');
 
-		assert.deepStrictEqual({ late, all, mostRecent, remembered, alreadyShown: menu.opened.slice(mostRecent.length + remembered.length) }, {
-			late: [],
-			all: [],
-			mostRecent: ['newer'],
-			remembered: ['older'],
-			alreadyShown: [],
-		});
+		assert.deepStrictEqual(
+			{ late, all, mostRecent, remembered, alreadyShown: menu.opened.slice(mostRecent.length + remembered.length) },
+			{
+				late: [],
+				all: [],
+				mostRecent: ['newer'],
+				remembered: ['older'],
+				alreadyShown: []
+			}
+		);
 	});
 
 	test('a worktree row keeps picking its own folder when the folders offered change while the menu shows it', async () => {
 		const inFolder = (id: string, path: string, minutesAgo: number): ISession => {
 			const root = URI.file(path);
 			const workspace: ISessionWorkspace = {
-				uri: root, label: id, icon: Codicon.folder, requiresWorkspaceTrust: false, isVirtualWorkspace: false,
-				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }],
+				uri: root,
+				label: id,
+				icon: Codicon.folder,
+				requiresWorkspaceTrust: false,
+				isVirtualWorkspace: false,
+				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }]
 			};
 			return { ...buildTestSession({ id, title: id, minutesAgo }).session, workspace: constObservable(workspace) };
 		};
@@ -1871,32 +2729,44 @@ suite('Sessions - View Menu', () => {
 		const second = inFolder('second', '/work/vscode.worktrees/second', 10);
 		const menu = createMenu([main, first, second]);
 		menu.shown.set(main, undefined);
-		const rows = () => MenuRegistry.getMenuItems(Menus.SessionsViewWorktree).filter(isIMenuItem).map(item => ({
-			label: typeof item.command.title === 'string' ? item.command.title : item.command.title.value,
-			command: item.command.id,
-			order: item.order ?? 0,
-		}));
-		const [earlier, later] = rows().filter(row => row.label === 'first' || row.label === 'second').sort((a, b) => a.order - b.order);
+		const rows = () =>
+			MenuRegistry.getMenuItems(Menus.SessionsViewWorktree)
+				.filter(isIMenuItem)
+				.map(item => ({
+					label: typeof item.command.title === 'string' ? item.command.title : item.command.title.value,
+					command: item.command.id,
+					order: item.order ?? 0
+				}));
+		const [earlier, later] = rows()
+			.filter(row => row.label === 'first' || row.label === 'second')
+			.sort((a, b) => a.order - b.order);
 		// The earlier folder goes away while the menu still shows the later one's row
 		menu.setSessions([main, earlier.label === 'first' ? second : first]);
 		await menu.run(later.command);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			sameCommand: rows().find(row => row.label === later.label)?.command === later.command,
-			opened: menu.opened,
-		}, {
-			sameCommand: true,
-			opened: [later.label],
-		});
+		assert.deepStrictEqual(
+			{
+				sameCommand: rows().find(row => row.label === later.label)?.command === later.command,
+				opened: menu.opened
+			},
+			{
+				sameCommand: true,
+				opened: [later.label]
+			}
+		);
 	});
 
 	test('picking a worktree folder opens its session only once allowed to, as a click in the list does, and not where a later change came meanwhile', async () => {
 		const inFolder = (id: string, path: string, minutesAgo: number): ISession => {
 			const root = URI.file(path);
 			const workspace: ISessionWorkspace = {
-				uri: root, label: id, icon: Codicon.folder, requiresWorkspaceTrust: false, isVirtualWorkspace: false,
-				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }],
+				uri: root,
+				label: id,
+				icon: Codicon.folder,
+				requiresWorkspaceTrust: false,
+				isVirtualWorkspace: false,
+				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }]
 			};
 			return { ...buildTestSession({ id, title: id, minutesAgo }).session, workspace: constObservable(workspace) };
 		};
@@ -1905,12 +2775,17 @@ suite('Sessions - View Menu', () => {
 		const menu = createMenu([main, first]);
 		menu.shown.set(main, undefined);
 		const pick = async (label: string) => {
-			const item = MenuRegistry.getMenuItems(Menus.SessionsViewWorktree).filter(isIMenuItem).find(candidate => (typeof candidate.command.title === 'string' ? candidate.command.title : candidate.command.title.value) === label)!;
+			const item = MenuRegistry.getMenuItems(Menus.SessionsViewWorktree)
+				.filter(isIMenuItem)
+				.find(candidate => (typeof candidate.command.title === 'string' ? candidate.command.title : candidate.command.title.value) === label)!;
 			await menu.run(item.command.id);
 			await timeout(0);
 		};
 		const asked: string[] = [];
-		menu.setCanOpenSession(async session => { asked.push(session.sessionId); return false; });
+		menu.setCanOpenSession(async session => {
+			asked.push(session.sessionId);
+			return false;
+		});
 		await pick('first');
 		const refused = { asked: [...asked], opened: [...menu.opened], shown: menu.shown.get()?.sessionId };
 		// Allowed only after the user changed the filters again
@@ -1932,7 +2807,9 @@ suite('Sessions - View Menu', () => {
 		const previousHandler = errorHandler.getUnexpectedErrorHandler();
 		setUnexpectedErrorHandler(error => errors.push(error));
 		try {
-			menu.setCanOpenSession(async () => { throw new Error('trust failed'); });
+			menu.setCanOpenSession(async () => {
+				throw new Error('trust failed');
+			});
 			await pick('vscode');
 			await pick('first');
 			await timeout(0);
@@ -1940,58 +2817,83 @@ suite('Sessions - View Menu', () => {
 			setUnexpectedErrorHandler(previousHandler);
 		}
 
-		assert.deepStrictEqual({ refused, superseded, opened, failed: { opened: menu.opened.length - opened.length, errors: errors.map(error => (error as Error).message) } }, {
-			refused: { asked: ['first'], opened: [], shown: 'main' },
-			superseded: [],
-			opened: ['first'],
-			failed: { opened: 0, errors: ['trust failed'] },
-		});
+		assert.deepStrictEqual(
+			{ refused, superseded, opened, failed: { opened: menu.opened.length - opened.length, errors: errors.map(error => (error as Error).message) } },
+			{
+				refused: { asked: ['first'], opened: [], shown: 'main' },
+				superseded: [],
+				opened: ['first'],
+				failed: { opened: 0, errors: ['trust failed'] }
+			}
+		);
 	});
 
 	test('offers the Worktrees filter in a plain empty window, which has no scope but is not in the Agents mode', () => {
 		const inFolder = (id: string, path: string): ISession => {
 			const root = URI.file(path);
 			const workspace: ISessionWorkspace = {
-				uri: root, label: id, icon: Codicon.folder, requiresWorkspaceTrust: false, isVirtualWorkspace: false,
-				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }],
+				uri: root,
+				label: id,
+				icon: Codicon.folder,
+				requiresWorkspaceTrust: false,
+				isVirtualWorkspace: false,
+				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }]
 			};
 			return { ...buildTestSession({ id, title: id }).session, workspace: constObservable(workspace) };
 		};
 		const sessions = [inFolder('main', '/work/vscode'), inFolder('first', '/work/vscode.worktrees/first')];
 		const menu = createMenu(sessions, [], undefined, undefined, { emptyWindow: true });
 
-		assert.deepStrictEqual({
-			submenu: menu.snapshot(Menus.SessionsViewFilter).some(item => item.submenu === Menus.SessionsViewWorktree.id),
-			entries: MenuRegistry.getMenuItems(Menus.SessionsViewWorktree).filter(isIMenuItem).length > 0,
-		}, { submenu: true, entries: true });
+		assert.deepStrictEqual(
+			{
+				submenu: menu.snapshot(Menus.SessionsViewFilter).some(item => item.submenu === Menus.SessionsViewWorktree.id),
+				entries: MenuRegistry.getMenuItems(Menus.SessionsViewWorktree).filter(isIMenuItem).length > 0
+			},
+			{ submenu: true, entries: true }
+		);
 	});
 
 	test('offers no Worktrees filter in the Agents window, where a folder selected in an editor window selects nothing', () => {
 		const inFolder = (id: string, path: string): ISession => {
 			const root = URI.file(path);
 			const workspace: ISessionWorkspace = {
-				uri: root, label: id, icon: Codicon.folder, requiresWorkspaceTrust: false, isVirtualWorkspace: false,
-				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }],
+				uri: root,
+				label: id,
+				icon: Codicon.folder,
+				requiresWorkspaceTrust: false,
+				isVirtualWorkspace: false,
+				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }]
 			};
 			return { ...buildTestSession({ id, title: id }).session, workspace: constObservable(workspace) };
 		};
 		const sessions = [inFolder('main', '/work/vscode'), inFolder('first', '/work/vscode.worktrees/first')];
 		// A folder selected in an editor window, whose profile the Agents window shares
 		const menu = createMenu(sessions, [], undefined, undefined, { sessionsWindow: true });
-		menu.filters.setSelectedWorktree(getSessionFilterOptions(sessions, [], () => true, extUriBiasedIgnorePathCase).find(option => option.filter.kind === 'worktree' && option.label === 'first')!.filter.id);
+		menu.filters.setSelectedWorktree(
+			getSessionFilterOptions(sessions, [], () => true, extUriBiasedIgnorePathCase).find(
+				option => option.filter.kind === 'worktree' && option.label === 'first'
+			)!.filter.id
+		);
 
-		assert.deepStrictEqual({
-			submenu: menu.snapshot(Menus.SessionsViewFilter).some(item => item.submenu === Menus.SessionsViewWorktree.id),
-			entries: MenuRegistry.getMenuItems(Menus.SessionsViewWorktree).filter(isIMenuItem).length,
-		}, { submenu: false, entries: 0 });
+		assert.deepStrictEqual(
+			{
+				submenu: menu.snapshot(Menus.SessionsViewFilter).some(item => item.submenu === Menus.SessionsViewWorktree.id),
+				entries: MenuRegistry.getMenuItems(Menus.SessionsViewWorktree).filter(isIMenuItem).length
+			},
+			{ submenu: false, entries: 0 }
+		);
 	});
 
 	test('offers the Worktrees filter and groups as an editor window outside the Agents mode, following the mode as the window enters and leaves Agents mode', () => {
 		const inFolder = (id: string, path: string): ISession => {
 			const root = URI.file(path);
 			const workspace: ISessionWorkspace = {
-				uri: root, label: id, icon: Codicon.folder, requiresWorkspaceTrust: false, isVirtualWorkspace: false,
-				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }],
+				uri: root,
+				label: id,
+				icon: Codicon.folder,
+				requiresWorkspaceTrust: false,
+				isVirtualWorkspace: false,
+				folders: [{ root, workingDirectory: root, name: id, description: undefined, gitRepository: undefined }]
 			};
 			return { ...buildTestSession({ id, title: id }).session, workspace: constObservable(workspace) };
 		};
@@ -2005,16 +2907,24 @@ suite('Sessions - View Menu', () => {
 			onDidChangeWorkbenchScope: Event.None,
 			getWorkbenchScope: () => undefined,
 			onDidChangeWorkspaceFolders: Event.None,
-			getWorkspace: () => upcastPartial<IWorkspace>({ folders: [] }),
+			getWorkspace: () => upcastPartial<IWorkspace>({ folders: [] })
 		});
-		const setMode = (value: WorkbenchMode) => { mode = value; onDidChangeWorkbenchMode.fire(value); };
+		const setMode = (value: WorkbenchMode) => {
+			mode = value;
+			onDidChangeWorkbenchMode.fire(value);
+		};
 		// Without workspaces enabled, a window about all sessions groups as before
 		const groupings = new ChatViewSessionsListProvider(window, new MockContextKeyService()).groupings;
-		const createOffersWorktreeFilter = Reflect.get(SessionsView.prototype, 'createOffersWorktreeFilter') as (this: { readonly workspaceContextService: IWorkspaceContextService }) => IObservable<boolean>;
-		const menu = createMenu(sessions, [], undefined, undefined, { emptyWindow: true, offersWorktreeFilter: createOffersWorktreeFilter.call({ workspaceContextService: window }) });
+		const createOffersWorktreeFilter = Reflect.get(SessionsView.prototype, 'createOffersWorktreeFilter') as (this: {
+			readonly workspaceContextService: IWorkspaceContextService;
+		}) => IObservable<boolean>;
+		const menu = createMenu(sessions, [], undefined, undefined, {
+			emptyWindow: true,
+			offersWorktreeFilter: createOffersWorktreeFilter.call({ workspaceContextService: window })
+		});
 		const state = () => ({
 			worktreeFilter: menu.snapshot(Menus.SessionsViewFilter).some(item => item.submenu === Menus.SessionsViewWorktree.id),
-			offered: groupings.get().offered,
+			offered: groupings.get().offered
 		});
 
 		const editor = state();
@@ -2022,11 +2932,14 @@ suite('Sessions - View Menu', () => {
 		const agents = state();
 		setMode(WorkbenchMode.Editor);
 
-		assert.deepStrictEqual({ editor, agents, back: state() }, {
-			editor: { worktreeFilter: true, offered: CHAT_VIEW_SESSIONS_GROUPINGS.offered },
-			agents: { worktreeFilter: false, offered: CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS.offered },
-			back: { worktreeFilter: true, offered: CHAT_VIEW_SESSIONS_GROUPINGS.offered },
-		});
+		assert.deepStrictEqual(
+			{ editor, agents, back: state() },
+			{
+				editor: { worktreeFilter: true, offered: CHAT_VIEW_SESSIONS_GROUPINGS.offered },
+				agents: { worktreeFilter: false, offered: CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS.offered },
+				back: { worktreeFilter: true, offered: CHAT_VIEW_SESSIONS_GROUPINGS.offered }
+			}
+		);
 	});
 
 	test('Show lists Show Automations, Show Done and Show Only Scheduled below Recent and All, and Show Automations chooses the setting', async () => {
@@ -2043,99 +2956,115 @@ suite('Sessions - View Menu', () => {
 
 		const capping = [
 			{ title: 'Recent', group: '1_show', checked: true },
-			{ title: 'All', group: '1_show', checked: false },
+			{ title: 'All', group: '1_show', checked: false }
 		];
 		const visibility = [
 			{ title: 'Show Automations', group: '2_visibility', submenu: Menus.SessionsViewAutomations.id },
 			{ title: 'Show Done', group: '2_visibility', checked: false },
-			{ title: 'Show Only Scheduled', group: '2_visibility', checked: false, enabled: true },
+			{ title: 'Show Only Scheduled', group: '2_visibility', checked: false, enabled: true }
 		];
-		assert.deepStrictEqual({
-			disabled,
-			enabled,
-			time,
-			defaults,
-			checked: snapshot(Menus.SessionsViewAutomations).filter(item => item.checked).map(item => item.title),
-			updates: configurationService.updates,
-		}, {
-			disabled: [...capping, { title: 'Show Done', group: '2_visibility', checked: false }],
-			enabled: [...capping, ...visibility],
-			time: visibility,
-			defaults: [
-				{ title: 'Always', group: '1_modes', checked: false },
-				{ title: 'After Reply', group: '1_modes', checked: true },
-				{ title: 'Never', group: '1_modes', checked: false },
-			],
-			checked: ['Always'],
-			updates: [[SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING, AutomationSessionsListMode.Always]],
-		});
+		assert.deepStrictEqual(
+			{
+				disabled,
+				enabled,
+				time,
+				defaults,
+				checked: snapshot(Menus.SessionsViewAutomations)
+					.filter(item => item.checked)
+					.map(item => item.title),
+				updates: configurationService.updates
+			},
+			{
+				disabled: [...capping, { title: 'Show Done', group: '2_visibility', checked: false }],
+				enabled: [...capping, ...visibility],
+				time: visibility,
+				defaults: [
+					{ title: 'Always', group: '1_modes', checked: false },
+					{ title: 'After Reply', group: '1_modes', checked: true },
+					{ title: 'Never', group: '1_modes', checked: false }
+				],
+				checked: ['Always'],
+				updates: [[SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING, AutomationSessionsListMode.Always]]
+			}
+		);
 	});
 
 	test('keeps submenu titles unchanged while checked items track the selected choices', () => {
 		const { snapshot, sorting, grouping, capped } = createMenu();
 		sorting.set(SessionsSorting.Updated);
 		capped.set(false);
-		const workspaceTitles = snapshot(Menus.SessionsViewFilter).filter(item => item.group === '1_presentation').map(item => item.title);
+		const workspaceTitles = snapshot(Menus.SessionsViewFilter)
+			.filter(item => item.group === '1_presentation')
+			.map(item => item.title);
 		const show = snapshot(Menus.SessionsViewShow);
 		grouping.set(SessionsGrouping.Repository);
-		const repositoryTitles = snapshot(Menus.SessionsViewFilter).filter(item => item.group === '1_presentation').map(item => item.title);
+		const repositoryTitles = snapshot(Menus.SessionsViewFilter)
+			.filter(item => item.group === '1_presentation')
+			.map(item => item.title);
 		const repositoryShow = snapshot(Menus.SessionsViewShow);
 		grouping.set(SessionsGrouping.Environment);
-		const environmentTitles = snapshot(Menus.SessionsViewFilter).filter(item => item.group === '1_presentation').map(item => item.title);
+		const environmentTitles = snapshot(Menus.SessionsViewFilter)
+			.filter(item => item.group === '1_presentation')
+			.map(item => item.title);
 		const environmentGrouping = snapshot(Menus.SessionsViewGrouping);
 		const environmentShow = snapshot(Menus.SessionsViewShow);
 		grouping.set(SessionsGrouping.Date);
 
-		assert.deepStrictEqual({
-			workspaceTitles,
-			repositoryTitles,
-			environmentTitles,
-			environmentGrouping,
-			environmentShow,
-			timeTitles: snapshot(Menus.SessionsViewFilter).filter(item => item.group === '1_presentation').map(item => item.title),
-			timeShow: snapshot(Menus.SessionsViewShow),
-			ordering: snapshot(Menus.SessionsViewOrdering),
-			grouping: snapshot(Menus.SessionsViewGrouping),
-			show,
-			repositoryShow,
-		}, {
-			workspaceTitles: ['Ordering', 'Grouping', 'Show'],
-			repositoryTitles: ['Ordering', 'Grouping', 'Show'],
-			environmentTitles: ['Ordering', 'Grouping', 'Show'],
-			environmentGrouping: [
-				{ title: 'Time', group: '1_group', checked: false },
-				{ title: 'Workspace', group: '1_group', checked: false },
-				{ title: 'Repository', group: '1_group', checked: false },
-				{ title: 'Environment', group: '1_group', checked: true },
-			],
-			environmentShow: [
-				{ title: 'Recent', group: '1_show', checked: false },
-				{ title: 'All', group: '1_show', checked: true },
-				{ title: 'Show Done', group: '2_visibility', checked: false },
-			],
-			timeTitles: ['Ordering', 'Grouping', 'Show'],
-			timeShow: [{ title: 'Show Done', group: '2_visibility', checked: false }],
-			ordering: [
-				{ title: 'Created', group: '1_sort', checked: false },
-				{ title: 'Updated', group: '1_sort', checked: true },
-			],
-			grouping: [
-				{ title: 'Time', group: '1_group', checked: true },
-				{ title: 'Workspace', group: '1_group', checked: false },
-				{ title: 'Repository', group: '1_group', checked: false },
-				{ title: 'Environment', group: '1_group', checked: false },
-			],
-			show: [
-				{ title: 'Recent', group: '1_show', checked: false },
-				{ title: 'All', group: '1_show', checked: true },
-				{ title: 'Show Done', group: '2_visibility', checked: false },
-			],
-			repositoryShow: [
-				{ title: 'Recent', group: '1_show', checked: false },
-				{ title: 'All', group: '1_show', checked: true },
-				{ title: 'Show Done', group: '2_visibility', checked: false },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				workspaceTitles,
+				repositoryTitles,
+				environmentTitles,
+				environmentGrouping,
+				environmentShow,
+				timeTitles: snapshot(Menus.SessionsViewFilter)
+					.filter(item => item.group === '1_presentation')
+					.map(item => item.title),
+				timeShow: snapshot(Menus.SessionsViewShow),
+				ordering: snapshot(Menus.SessionsViewOrdering),
+				grouping: snapshot(Menus.SessionsViewGrouping),
+				show,
+				repositoryShow
+			},
+			{
+				workspaceTitles: ['Ordering', 'Grouping', 'Show'],
+				repositoryTitles: ['Ordering', 'Grouping', 'Show'],
+				environmentTitles: ['Ordering', 'Grouping', 'Show'],
+				environmentGrouping: [
+					{ title: 'Time', group: '1_group', checked: false },
+					{ title: 'Workspace', group: '1_group', checked: false },
+					{ title: 'Repository', group: '1_group', checked: false },
+					{ title: 'Environment', group: '1_group', checked: true }
+				],
+				environmentShow: [
+					{ title: 'Recent', group: '1_show', checked: false },
+					{ title: 'All', group: '1_show', checked: true },
+					{ title: 'Show Done', group: '2_visibility', checked: false }
+				],
+				timeTitles: ['Ordering', 'Grouping', 'Show'],
+				timeShow: [{ title: 'Show Done', group: '2_visibility', checked: false }],
+				ordering: [
+					{ title: 'Created', group: '1_sort', checked: false },
+					{ title: 'Updated', group: '1_sort', checked: true }
+				],
+				grouping: [
+					{ title: 'Time', group: '1_group', checked: true },
+					{ title: 'Workspace', group: '1_group', checked: false },
+					{ title: 'Repository', group: '1_group', checked: false },
+					{ title: 'Environment', group: '1_group', checked: false }
+				],
+				show: [
+					{ title: 'Recent', group: '1_show', checked: false },
+					{ title: 'All', group: '1_show', checked: true },
+					{ title: 'Show Done', group: '2_visibility', checked: false }
+				],
+				repositoryShow: [
+					{ title: 'Recent', group: '1_show', checked: false },
+					{ title: 'All', group: '1_show', checked: true },
+					{ title: 'Show Done', group: '2_visibility', checked: false }
+				]
+			}
+		);
 	});
 
 	test('routes filters to their own submenus and separates sources by ordered environments', () => {
@@ -2151,41 +3080,47 @@ suite('Sessions - View Menu', () => {
 			buildTestSession({ id: 'remote-a-cli', title: 'CLI', environment: 'remote-a', application: 'github/cli' }).session,
 			buildTestSession({ id: 'remote-z-claude', title: 'Claude', environment: 'remote-z', application: 'claude' }).session,
 			buildTestSession({ id: 'cloud-app', title: 'App', environment: 'cloud', application: 'github/autopilot' }).session,
-			buildTestSession({ id: 'cloud-cli', title: 'CLI', environment: 'cloud', application: 'github/cli' }).session,
+			buildTestSession({ id: 'cloud-cli', title: 'CLI', environment: 'cloud', application: 'github/cli' }).session
 		];
-		const { snapshot } = createMenu(sessions, [{ id: 'remote-z', label: 'Z Host' }, { id: 'remote-a', label: 'A Host' }]);
-		assert.deepStrictEqual({
-			environments: snapshot(Menus.SessionsViewEnvironment),
-			sources: snapshot(Menus.SessionsViewSource),
-			harnesses: snapshot(Menus.SessionsViewHarness),
-		}, {
-			environments: [
-				{ title: 'This Computer', group: '2_environments', checked: true },
-				{ title: 'Cloud', group: '2_environments', checked: true },
-				{ title: 'A Host', group: '2_environments', checked: true },
-				{ title: 'Z Host', group: '2_environments', checked: true },
-			],
-			sources: [
-				{ title: 'Claude (This Computer)', group: '3_applications_000000', checked: false },
-				{ title: 'Codex (This Computer)', group: '3_applications_000000', checked: false },
-				{ title: 'Copilot CLI (This Computer)', group: '3_applications_000000', checked: false },
-				{ title: 'Third-party (This Computer)', group: '3_applications_000000', checked: false },
-				{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: true },
-				{ title: 'Copilot App (Cloud)', group: '3_applications_000001', checked: true },
-				{ title: 'Copilot CLI (Cloud)', group: '3_applications_000001', checked: true },
-				{ title: 'Slack (Cloud)', group: '3_applications_000001', checked: false },
-				{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true },
-				{ title: 'Copilot CLI (A Host)', group: '3_applications_000002', checked: false },
-				{ title: 'VS Code (A Host)', group: '3_applications_000002', checked: true },
-				{ title: 'Claude (Z Host)', group: '3_applications_000003', checked: false },
-				{ title: 'VS Code (Z Host)', group: '3_applications_000003', checked: true },
-			],
-			harnesses: [
-				{ title: 'Copilot', group: '1_harnesses', checked: true },
-				{ title: 'Claude', group: '1_harnesses', checked: true },
-				{ title: 'Codex', group: '1_harnesses', checked: true },
-			],
-		});
+		const { snapshot } = createMenu(sessions, [
+			{ id: 'remote-z', label: 'Z Host' },
+			{ id: 'remote-a', label: 'A Host' }
+		]);
+		assert.deepStrictEqual(
+			{
+				environments: snapshot(Menus.SessionsViewEnvironment),
+				sources: snapshot(Menus.SessionsViewSource),
+				harnesses: snapshot(Menus.SessionsViewHarness)
+			},
+			{
+				environments: [
+					{ title: 'This Computer', group: '2_environments', checked: true },
+					{ title: 'Cloud', group: '2_environments', checked: true },
+					{ title: 'A Host', group: '2_environments', checked: true },
+					{ title: 'Z Host', group: '2_environments', checked: true }
+				],
+				sources: [
+					{ title: 'Claude (This Computer)', group: '3_applications_000000', checked: false },
+					{ title: 'Codex (This Computer)', group: '3_applications_000000', checked: false },
+					{ title: 'Copilot CLI (This Computer)', group: '3_applications_000000', checked: false },
+					{ title: 'Third-party (This Computer)', group: '3_applications_000000', checked: false },
+					{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: true },
+					{ title: 'Copilot App (Cloud)', group: '3_applications_000001', checked: true },
+					{ title: 'Copilot CLI (Cloud)', group: '3_applications_000001', checked: true },
+					{ title: 'Slack (Cloud)', group: '3_applications_000001', checked: false },
+					{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true },
+					{ title: 'Copilot CLI (A Host)', group: '3_applications_000002', checked: false },
+					{ title: 'VS Code (A Host)', group: '3_applications_000002', checked: true },
+					{ title: 'Claude (Z Host)', group: '3_applications_000003', checked: false },
+					{ title: 'VS Code (Z Host)', group: '3_applications_000003', checked: true }
+				],
+				harnesses: [
+					{ title: 'Copilot', group: '1_harnesses', checked: true },
+					{ title: 'Claude', group: '1_harnesses', checked: true },
+					{ title: 'Codex', group: '1_harnesses', checked: true }
+				]
+			}
+		);
 	});
 
 	test('remote application opt-ins stay scoped to their host and Reset restores VS Code-only defaults', async () => {
@@ -2195,30 +3130,56 @@ suite('Sessions - View Menu', () => {
 			buildTestSession({ id: 'first-vscode', title: 'First VS Code', environment: 'first-host' }).session,
 			buildTestSession({ id: 'first-codex', title: 'First Codex', environment: 'first-host', application: 'codex' }).session,
 			buildTestSession({ id: 'second-vscode', title: 'Second VS Code', environment: 'second-host' }).session,
-			buildTestSession({ id: 'second-codex', title: 'Second Codex', environment: 'second-host', application: 'codex' }).session,
+			buildTestSession({ id: 'second-codex', title: 'Second Codex', environment: 'second-host', application: 'codex' }).session
 		];
-		const { snapshot, filters, run } = createMenu(sessions, [{ id: 'first-host', label: 'First Host' }, { id: 'second-host', label: 'Second Host' }]);
+		const { snapshot, filters, run } = createMenu(sessions, [
+			{ id: 'first-host', label: 'First Host' },
+			{ id: 'second-host', label: 'Second Host' }
+		]);
 		const state = () => ({
 			visible: sessions.filter(session => filters.matches(session)).map(session => session.sessionId),
-			sources: snapshot(Menus.SessionsViewSource).map(item => [item.title, item.checked]),
+			sources: snapshot(Menus.SessionsViewSource).map(item => [item.title, item.checked])
 		});
 		const defaults = state();
-		const codexAction = MenuRegistry.getMenuItems(Menus.SessionsViewSource).filter(isIMenuItem).find(item => item.command.title === 'Codex (First Host)');
+		const codexAction = MenuRegistry.getMenuItems(Menus.SessionsViewSource)
+			.filter(isIMenuItem)
+			.find(item => item.command.title === 'Codex (First Host)');
 		assert.ok(codexAction);
 		await run(codexAction.command.id);
 		const optedIn = state();
 		await run('sessionsViewPane.resetFilters');
-		assert.deepStrictEqual({ defaults, optedIn, reset: state() }, {
-			defaults: {
-				visible: ['cloud-codex', 'first-vscode', 'second-vscode'],
-				sources: [['Codex (This Computer)', false], ['VS Code (This Computer)', true], ['Codex (Cloud)', true], ['VS Code (Cloud)', true], ['Codex (First Host)', false], ['VS Code (First Host)', true], ['Codex (Second Host)', false], ['VS Code (Second Host)', true]],
-			},
-			optedIn: {
-				visible: ['cloud-codex', 'first-vscode', 'first-codex', 'second-vscode'],
-				sources: [['Codex (This Computer)', false], ['VS Code (This Computer)', true], ['Codex (Cloud)', true], ['VS Code (Cloud)', true], ['Codex (First Host)', true], ['VS Code (First Host)', true], ['Codex (Second Host)', false], ['VS Code (Second Host)', true]],
-			},
-			reset: defaults,
-		});
+		assert.deepStrictEqual(
+			{ defaults, optedIn, reset: state() },
+			{
+				defaults: {
+					visible: ['cloud-codex', 'first-vscode', 'second-vscode'],
+					sources: [
+						['Codex (This Computer)', false],
+						['VS Code (This Computer)', true],
+						['Codex (Cloud)', true],
+						['VS Code (Cloud)', true],
+						['Codex (First Host)', false],
+						['VS Code (First Host)', true],
+						['Codex (Second Host)', false],
+						['VS Code (Second Host)', true]
+					]
+				},
+				optedIn: {
+					visible: ['cloud-codex', 'first-vscode', 'first-codex', 'second-vscode'],
+					sources: [
+						['Codex (This Computer)', false],
+						['VS Code (This Computer)', true],
+						['Codex (Cloud)', true],
+						['VS Code (Cloud)', true],
+						['Codex (First Host)', true],
+						['VS Code (First Host)', true],
+						['Codex (Second Host)', false],
+						['VS Code (Second Host)', true]
+					]
+				},
+				reset: defaults
+			}
+		);
 	});
 
 	test('VS Code toggles work before any sessions and Reset restores defaults and Show Recent', async () => {
@@ -2235,40 +3196,45 @@ suite('Sessions - View Menu', () => {
 			cloud: filters.matches(cloud),
 			archived: !sessionsControl.isExcludeArchived(),
 			sources: snapshot(Menus.SessionsViewSource),
-			environments: snapshot(Menus.SessionsViewEnvironment),
+			environments: snapshot(Menus.SessionsViewEnvironment)
 		};
 		await run('sessionsViewPane.resetFilters');
-		assert.deepStrictEqual({
-			selected,
-			reset: {
-				local: filters.matches(local),
-				cloud: filters.matches(cloud),
-				archived: !sessionsControl.isExcludeArchived(),
-				show: snapshot(Menus.SessionsViewFilter).find(item => item.submenu === Menus.SessionsViewShow.id)?.title,
-				capped: capped.get(),
+		assert.deepStrictEqual(
+			{
+				selected,
+				reset: {
+					local: filters.matches(local),
+					cloud: filters.matches(cloud),
+					archived: !sessionsControl.isExcludeArchived(),
+					show: snapshot(Menus.SessionsViewFilter).find(item => item.submenu === Menus.SessionsViewShow.id)?.title,
+					capped: capped.get()
+				}
 			},
-		}, {
-			selected: {
-				local: false,
-				cloud: true,
-				archived: true,
-				sources: [
-					{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: false },
-					{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true },
-				],
-				environments: [
-					{ title: 'This Computer', group: '2_environments', checked: true },
-					{ title: 'Cloud', group: '2_environments', checked: true },
-				],
-			},
-			reset: { local: true, cloud: true, archived: false, show: 'Show', capped: true },
-		});
+			{
+				selected: {
+					local: false,
+					cloud: true,
+					archived: true,
+					sources: [
+						{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: false },
+						{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true }
+					],
+					environments: [
+						{ title: 'This Computer', group: '2_environments', checked: true },
+						{ title: 'Cloud', group: '2_environments', checked: true }
+					]
+				},
+				reset: { local: true, cloud: true, archived: false, show: 'Show', capped: true }
+			}
+		);
 	});
 
 	test('Reset Filters shows an undo notice that restores the previous filters and their checked menu items', async () => {
 		const local = buildTestSession({ id: 'local', title: 'Local' }).session;
 		const { snapshot, filters, capped, run, notices, showAll } = createMenu([local]);
-		const localAction = MenuRegistry.getMenuItems(Menus.SessionsViewSource).filter(isIMenuItem).find(item => item.command.title === 'VS Code (This Computer)');
+		const localAction = MenuRegistry.getMenuItems(Menus.SessionsViewSource)
+			.filter(isIMenuItem)
+			.find(item => item.command.title === 'VS Code (This Computer)');
 		assert.ok(localAction);
 		await run(localAction.command.id);
 		await run('sessionsViewPane.filterArchived');
@@ -2277,19 +3243,22 @@ suite('Sessions - View Menu', () => {
 			local: filters.matches(local),
 			localChecked: snapshot(Menus.SessionsViewSource).find(item => item.title === 'VS Code (This Computer)')?.checked,
 			showDoneChecked: snapshot(Menus.SessionsViewShow).find(item => item.title === 'Show Done')?.checked,
-			showRecent: capped.get(),
+			showRecent: capped.get()
 		});
 		const before = state();
 		await run('sessionsViewPane.resetFilters');
 		const reset = state();
 		await notices[0].undo();
 
-		assert.deepStrictEqual({ before, reset, notices: notices.map(notice => notice.message(notice.count)), undone: state() }, {
-			before: { local: false, localChecked: false, showDoneChecked: true, showRecent: false },
-			reset: { local: true, localChecked: true, showDoneChecked: false, showRecent: true },
-			notices: ['Filters reset'],
-			undone: { local: false, localChecked: false, showDoneChecked: true, showRecent: false },
-		});
+		assert.deepStrictEqual(
+			{ before, reset, notices: notices.map(notice => notice.message(notice.count)), undone: state() },
+			{
+				before: { local: false, localChecked: false, showDoneChecked: true, showRecent: false },
+				reset: { local: true, localChecked: true, showDoneChecked: false, showRecent: true },
+				notices: ['Filters reset'],
+				undone: { local: false, localChecked: false, showDoneChecked: true, showRecent: false }
+			}
+		);
 	});
 
 	test('scopes Created In to included environments without changing application selections', async () => {
@@ -2298,7 +3267,7 @@ suite('Sessions - View Menu', () => {
 			buildTestSession({ id: 'cloud', title: 'Cloud', environment: 'cloud' }).session,
 			buildTestSession({ id: 'slack', title: 'Slack', environment: 'cloud', application: 'slack' }).session,
 			buildTestSession({ id: 'teams', title: 'Teams', environment: 'cloud', application: 'teams' }).session,
-			buildTestSession({ id: 'remote', title: 'Remote', environment: 'remote' }).session,
+			buildTestSession({ id: 'remote', title: 'Remote', environment: 'remote' }).session
 		];
 		const { snapshot, filters, run } = createMenu(sessions, [{ id: 'remote', label: 'Build Server' }]);
 		filters.setExcluded({ kind: 'application', environment: 'cloud', id: 'vscode' }, true);
@@ -2309,25 +3278,28 @@ suite('Sessions - View Menu', () => {
 		const excluded = {
 			title: snapshot(Menus.SessionsViewFilter).find(item => item.submenu === Menus.SessionsViewEnvironment.id)?.title,
 			sources: snapshot(Menus.SessionsViewSource),
-			visible: sessions.filter(session => filters.matches(session)).map(session => session.sessionId),
+			visible: sessions.filter(session => filters.matches(session)).map(session => session.sessionId)
 		};
 		await run(cloudAction.command.id);
 		const restored = {
 			title: snapshot(Menus.SessionsViewFilter).find(item => item.submenu === Menus.SessionsViewEnvironment.id)?.title,
 			sources: snapshot(Menus.SessionsViewSource),
-			visible: sessions.filter(session => filters.matches(session)).map(session => session.sessionId),
+			visible: sessions.filter(session => filters.matches(session)).map(session => session.sessionId)
 		};
-		assert.deepStrictEqual({ excluded, restored }, {
-			excluded: {
-				title: 'Environment',
-				sources: [
-					{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: true },
-					{ title: 'VS Code (Build Server)', group: '3_applications_000002', checked: true },
-				],
-				visible: ['local', 'remote'],
-			},
-			restored: { title: 'Environment', sources: before, visible: ['local', 'slack', 'remote'] },
-		});
+		assert.deepStrictEqual(
+			{ excluded, restored },
+			{
+				excluded: {
+					title: 'Environment',
+					sources: [
+						{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: true },
+						{ title: 'VS Code (Build Server)', group: '3_applications_000002', checked: true }
+					],
+					visible: ['local', 'remote']
+				},
+				restored: { title: 'Environment', sources: before, visible: ['local', 'slack', 'remote'] }
+			}
+		);
 	});
 
 	test('keeps creation choices when application, harness, and archive filters exclude every session', () => {
@@ -2335,46 +3307,52 @@ suite('Sessions - View Menu', () => {
 		const { snapshot, filters, sessionsControl } = createMenu([session]);
 		filters.setExcluded({ kind: 'harness', id: 'copilot' }, true);
 		filters.setExcluded({ kind: 'application', environment: 'local', id: 'vscode' }, true);
-		assert.deepStrictEqual({
-			visible: filters.matches(session),
-			excludeArchived: sessionsControl.isExcludeArchived(),
-			sources: snapshot(Menus.SessionsViewSource),
-			environments: snapshot(Menus.SessionsViewEnvironment),
-		}, {
-			visible: false,
-			excludeArchived: true,
-			sources: [
-				{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: false },
-				{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true },
-			],
-			environments: [
-				{ title: 'This Computer', group: '2_environments', checked: true },
-				{ title: 'Cloud', group: '2_environments', checked: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				visible: filters.matches(session),
+				excludeArchived: sessionsControl.isExcludeArchived(),
+				sources: snapshot(Menus.SessionsViewSource),
+				environments: snapshot(Menus.SessionsViewEnvironment)
+			},
+			{
+				visible: false,
+				excludeArchived: true,
+				sources: [
+					{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: false },
+					{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true }
+				],
+				environments: [
+					{ title: 'This Computer', group: '2_environments', checked: true },
+					{ title: 'Cloud', group: '2_environments', checked: true }
+				]
+			}
+		);
 	});
 
 	test('keeps the Environment filter where no pick scopes the window', () => {
 		const sessions = [
 			buildTestSession({ id: 'local', title: 'Local' }).session,
-			buildTestSession({ id: 'cloud', title: 'Cloud', environment: 'cloud' }).session,
+			buildTestSession({ id: 'cloud', title: 'Cloud', environment: 'cloud' }).session
 		];
 		const { snapshot, filters } = createMenu(sessions, [], undefined, undefined, { scopePickFixed: constObservable(false) });
 		filters.setExcluded({ kind: 'environment', id: 'cloud' }, true);
-		assert.deepStrictEqual({
-			environment: snapshot(Menus.SessionsViewFilter).find(item => item.submenu === Menus.SessionsViewEnvironment.id)?.title,
-			sources: snapshot(Menus.SessionsViewSource).map(item => item.title),
-		}, {
-			environment: 'Environment',
-			sources: ['VS Code (This Computer)'],
-		});
+		assert.deepStrictEqual(
+			{
+				environment: snapshot(Menus.SessionsViewFilter).find(item => item.submenu === Menus.SessionsViewEnvironment.id)?.title,
+				sources: snapshot(Menus.SessionsViewSource).map(item => item.title)
+			},
+			{
+				environment: 'Environment',
+				sources: ['VS Code (This Computer)']
+			}
+		);
 	});
 
 	test('offers VS Code in an empty catalog and scopes its choices to included environments', () => {
 		const { snapshot, filters } = createMenu();
 		const state = () => ({
 			title: snapshot(Menus.SessionsViewFilter).find(item => item.submenu === Menus.SessionsViewEnvironment.id)?.title,
-			sources: snapshot(Menus.SessionsViewSource),
+			sources: snapshot(Menus.SessionsViewSource)
 		});
 		const empty = state();
 		filters.setExcluded({ kind: 'environment', id: 'cloud' }, true);
@@ -2385,38 +3363,46 @@ suite('Sessions - View Menu', () => {
 		const cloud = state();
 		const localApplication = { title: 'VS Code (This Computer)', group: '3_applications_000000', checked: true };
 		const cloudApplication = { title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true };
-		assert.deepStrictEqual({ empty, local, none, cloud }, {
-			empty: { title: 'Environment', sources: [localApplication, cloudApplication] },
-			local: { title: 'Environment', sources: [localApplication] },
-			none: {
-				title: 'Environment',
-				sources: [{ title: 'Select an Environment First', group: '3_applications', enabled: false }],
-			},
-			cloud: { title: 'Environment', sources: [cloudApplication] },
-		});
+		assert.deepStrictEqual(
+			{ empty, local, none, cloud },
+			{
+				empty: { title: 'Environment', sources: [localApplication, cloudApplication] },
+				local: { title: 'Environment', sources: [localApplication] },
+				none: {
+					title: 'Environment',
+					sources: [{ title: 'Select an Environment First', group: '3_applications', enabled: false }]
+				},
+				cloud: { title: 'Environment', sources: [cloudApplication] }
+			}
+		);
 	});
 
 	test('offers a VS Code toggle for a connected remote host before it has any sessions', async () => {
 		const { snapshot, filters, run, setSessions } = createMenu([], [{ id: 'remote', label: 'Build Server' }]);
 		const before = snapshot(Menus.SessionsViewSource);
-		const vscodeAction = MenuRegistry.getMenuItems(Menus.SessionsViewSource).filter(isIMenuItem).find(item => item.command.title === 'VS Code (Build Server)');
+		const vscodeAction = MenuRegistry.getMenuItems(Menus.SessionsViewSource)
+			.filter(isIMenuItem)
+			.find(item => item.command.title === 'VS Code (Build Server)');
 		assert.ok(vscodeAction);
 		await run(vscodeAction.command.id);
 		const remote = buildTestSession({ id: 'remote-vscode', title: 'Remote VS Code', environment: 'remote' }).session;
 		setSessions([remote]);
-		assert.deepStrictEqual({ before, after: snapshot(Menus.SessionsViewSource), visible: filters.matches(remote) }, {
-			before: [
-				{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: true },
-				{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true },
-				{ title: 'VS Code (Build Server)', group: '3_applications_000002', checked: true },
-			],
-			after: [
-				{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: true },
-				{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true },
-				{ title: 'VS Code (Build Server)', group: '3_applications_000002', checked: false },
-			],
-			visible: false,
-		});
+		assert.deepStrictEqual(
+			{ before, after: snapshot(Menus.SessionsViewSource), visible: filters.matches(remote) },
+			{
+				before: [
+					{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: true },
+					{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true },
+					{ title: 'VS Code (Build Server)', group: '3_applications_000002', checked: true }
+				],
+				after: [
+					{ title: 'VS Code (This Computer)', group: '3_applications_000000', checked: true },
+					{ title: 'VS Code (Cloud)', group: '3_applications_000001', checked: true },
+					{ title: 'VS Code (Build Server)', group: '3_applications_000002', checked: false }
+				],
+				visible: false
+			}
+		);
 	});
 
 	test('keeps the Environment title and cached creation choices through disconnect, rename, and catalog changes', () => {
@@ -2431,7 +3417,7 @@ suite('Sessions - View Menu', () => {
 		const state = () => ({
 			title: snapshot(Menus.SessionsViewFilter).find(item => item.submenu === Menus.SessionsViewEnvironment.id)?.title,
 			environments: snapshot(Menus.SessionsViewEnvironment),
-			sources: snapshot(Menus.SessionsViewSource),
+			sources: snapshot(Menus.SessionsViewSource)
 		});
 		const cached = state();
 		setSessions([]);
@@ -2446,24 +3432,32 @@ suite('Sessions - View Menu', () => {
 			title: 'Environment',
 			environments: [
 				{ title: 'This Computer', group: '2_environments', checked: false },
-				{ title: 'Cloud', group: '2_environments', checked: false },
+				{ title: 'Cloud', group: '2_environments', checked: false }
 			],
-			sources: [{ title: 'VS Code (Renamed Server)', group: '3_applications_000002', checked: false }],
+			sources: [{ title: 'VS Code (Renamed Server)', group: '3_applications_000002', checked: false }]
 		};
 		const expectedNone = {
 			title: 'Environment',
 			environments: expectedCached.environments,
-			sources: [{ title: 'Select an Environment First', group: '3_applications', enabled: false }],
+			sources: [{ title: 'Select an Environment First', group: '3_applications', enabled: false }]
 		};
-		assert.deepStrictEqual({ cached, absent, restored, excluded, includedAgain }, {
-			cached: expectedCached, absent: expectedNone, restored: expectedCached, excluded: expectedNone, includedAgain: expectedCached,
-		});
+		assert.deepStrictEqual(
+			{ cached, absent, restored, excluded, includedAgain },
+			{
+				cached: expectedCached,
+				absent: expectedNone,
+				restored: expectedCached,
+				excluded: expectedNone,
+				includedAgain: expectedCached
+			}
+		);
 	});
 
 	test('uses Show Archived when the archive wording is configured', () => {
 		const { snapshot } = createMenu([], [], ChatSessionArchiveActionWording.Archive);
-		assert.deepStrictEqual(snapshot(Menus.SessionsViewShow).filter(item => item.group === '2_visibility'), [
-			{ title: 'Show Archived', group: '2_visibility', checked: false },
-		]);
+		assert.deepStrictEqual(
+			snapshot(Menus.SessionsViewShow).filter(item => item.group === '2_visibility'),
+			[{ title: 'Show Archived', group: '2_visibility', checked: false }]
+		);
 	});
 });

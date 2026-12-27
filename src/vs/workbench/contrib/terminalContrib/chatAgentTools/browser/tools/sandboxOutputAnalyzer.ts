@@ -15,7 +15,7 @@ import { AgentSandboxSettingId } from '../../../../../../platform/sandbox/common
 export class SandboxOutputAnalyzer extends Disposable implements IOutputAnalyzer {
 	constructor(
 		@ITerminalSandboxService private readonly _sandboxService: ITerminalSandboxService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 	}
@@ -49,7 +49,8 @@ export class SandboxOutputAnalyzer extends Disposable implements IOutputAnalyzer
 		const prefix = knownFailure
 			? 'Command failed while running in sandboxed mode. If the command failed due to sandboxing:'
 			: 'Command ran in sandboxed mode and may have been blocked by the sandbox. If the command failed due to sandboxing:';
-		const retryWithAllowNetworkRequests = this._configurationService.getValue<boolean>(AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests) === true;
+		const retryWithAllowNetworkRequests =
+			this._configurationService.getValue<boolean>(AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests) === true;
 		const networkRecovery = retryWithAllowNetworkRequests
 			? '- If you determine from the output that the failure was caused by blocked network access, immediately retry the command with requestAllowNetwork=true and provide requestAllowNetworkReason. This keeps the command sandboxed with unrestricted network access and automatically shows a confirmation prompt to the user.\n- If it is not a network restriction, or the command still fails after retrying with requestAllowNetwork=true, immediately retry the command with requestUnsandboxedExecution=true and provide requestUnsandboxedExecutionReason. Do NOT ask the user - setting this flag automatically shows a confirmation prompt to the user.'
 			: '- Sandboxed execution with unrestricted network access is disabled by chat.agent.sandbox.retryWithAllowNetworkRequests. Do not set requestAllowNetwork=true.\n- If the command cannot be made to work by updating sandbox rules, immediately retry it with requestUnsandboxedExecution=true and provide requestUnsandboxedExecutionReason. Do NOT ask the user - setting this flag automatically shows a confirmation prompt to the user.';
@@ -89,5 +90,7 @@ export function outputLooksSandboxBlocked(output: string): boolean {
  */
 export function outputLooksSandboxNetworkBlocked(output: string): boolean {
 	const normalized = output.replace(/\n/g, ' ');
-	return /Could not resolve host|Temporary failure in name resolution|Name or service not known|EAI_AGAIN|ENETUNREACH|Network is unreachable|Received HTTP code 403 from proxy after CONNECT|network (?:access )?(?:blocked|disabled)|(?:connect|socket).*(?:Operation not permitted|Permission denied)|(?:Operation not permitted|Permission denied).*(?:connect|socket)/i.test(normalized);
+	return /Could not resolve host|Temporary failure in name resolution|Name or service not known|EAI_AGAIN|ENETUNREACH|Network is unreachable|Received HTTP code 403 from proxy after CONNECT|network (?:access )?(?:blocked|disabled)|(?:connect|socket).*(?:Operation not permitted|Permission denied)|(?:Operation not permitted|Permission denied).*(?:connect|socket)/i.test(
+		normalized
+	);
 }

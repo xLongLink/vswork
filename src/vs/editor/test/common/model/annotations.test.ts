@@ -65,10 +65,7 @@ function parseVisualAnnotations(visual: string): { annotations: IAnnotation<stri
  * @param annotations - The annotations to visualize
  * @param baseString - The base string content
  */
-function toVisualString(
-	annotations: IAnnotation<string>[],
-	baseString: string
-): string {
+function toVisualString(annotations: IAnnotation<string>[], baseString: string): string {
 	if (annotations.length === 0) {
 		return baseString;
 	}
@@ -102,7 +99,7 @@ class VisualAnnotatedString {
 	constructor(
 		public readonly annotatedString: AnnotatedString<string>,
 		public baseString: string
-	) { }
+	) {}
 
 	setAnnotations(update: AnnotationsUpdate<string>): void {
 		this.annotatedString.setAnnotations(update);
@@ -233,9 +230,9 @@ function assertVisual(vas: VisualAnnotatedString, expectedVisual: string): void 
 	if (actualAnnotations.length !== expectedAnnotations.length) {
 		assert.fail(
 			`Annotation count mismatch.\n` +
-			`  Expected: ${expectedVisual}\n` +
-			`  Actual:   ${actual}\n` +
-			`  Expected ${expectedAnnotations.length} annotations, got ${actualAnnotations.length}`
+				`  Expected: ${expectedVisual}\n` +
+				`  Actual:   ${actual}\n` +
+				`  Expected ${expectedAnnotations.length} annotations, got ${actualAnnotations.length}`
 		);
 	}
 
@@ -245,18 +242,14 @@ function assertVisual(vas: VisualAnnotatedString, expectedVisual: string): void 
 		if (actualAnn.range.start !== expected.range.start || actualAnn.range.endExclusive !== expected.range.endExclusive) {
 			assert.fail(
 				`Annotation ${i} range mismatch.\n` +
-				`  Expected: (${expected.range.start}, ${expected.range.endExclusive})\n` +
-				`  Actual:   (${actualAnn.range.start}, ${actualAnn.range.endExclusive})\n` +
-				`  Expected visual: ${expectedVisual}\n` +
-				`  Actual visual:   ${actual}`
+					`  Expected: (${expected.range.start}, ${expected.range.endExclusive})\n` +
+					`  Actual:   (${actualAnn.range.start}, ${actualAnn.range.endExclusive})\n` +
+					`  Expected visual: ${expectedVisual}\n` +
+					`  Actual visual:   ${actual}`
 			);
 		}
 		if (actualAnn.annotation !== expected.annotation) {
-			assert.fail(
-				`Annotation ${i} value mismatch.\n` +
-				`  Expected: "${expected.annotation}"\n` +
-				`  Actual:   "${actualAnn.annotation}"`
-			);
+			assert.fail(`Annotation ${i} value mismatch.\n` + `  Expected: "${expected.annotation}"\n` + `  Actual:   "${actualAnn.annotation}"`);
 		}
 	}
 }
@@ -265,10 +258,7 @@ function assertVisual(vas: VisualAnnotatedString, expectedVisual: string): void 
  * Helper to visualize the effect of an edit on annotations.
  * Returns both before and after states as visual strings.
  */
-function visualizeEdit(
-	beforeAnnotations: string,
-	edit: StringEdit
-): { before: string; after: string } {
+function visualizeEdit(beforeAnnotations: string, edit: StringEdit): { before: string; after: string } {
 	const vas = fromVisual(beforeAnnotations);
 	const before = toVisual(vas);
 
@@ -291,7 +281,6 @@ function visualizeEdit(
 // ============================================================================
 
 suite('Annotations Suite', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('setAnnotations 1', () => {
@@ -304,15 +293,9 @@ suite('Annotations Suite', () => {
 
 	test('setAnnotations 2', () => {
 		const vas = fromVisual('[1:Lorem] ipsum [2:dolor] sit [3:amet]');
-		vas.setAnnotations(updateFromVisual(
-			'L<_:orem ipsum d>',
-			'[4:Lorem ]'
-		));
+		vas.setAnnotations(updateFromVisual('L<_:orem ipsum d>', '[4:Lorem ]'));
 		assertVisual(vas, '[4:Lorem ]ipsum dolor sit [3:amet]');
-		vas.setAnnotations(updateFromVisual(
-			'Lorem <_:ipsum dolor sit amet>',
-			'[5:Lor]'
-		));
+		vas.setAnnotations(updateFromVisual('Lorem <_:ipsum dolor sit amet>', '[5:Lor]'));
 		assertVisual(vas, '[5:Lor]em ipsum dolor sit amet');
 		vas.setAnnotations(updateFromVisual('L[6:or]'));
 		assertVisual(vas, 'L[6:or]em ipsum dolor sit amet');
@@ -337,10 +320,16 @@ suite('Annotations Suite', () => {
 		const vas = fromVisual('[1:Lorem] ipsum [2:dolor] sit [3:amet]');
 		const result1 = vas.getAnnotationsIntersecting(new OffsetRange(0, 13));
 		assert.strictEqual(result1.length, 2);
-		assert.deepStrictEqual(result1.map(a => a.annotation), ['1', '2']);
+		assert.deepStrictEqual(
+			result1.map(a => a.annotation),
+			['1', '2']
+		);
 		const result2 = vas.getAnnotationsIntersecting(new OffsetRange(0, 22));
 		assert.strictEqual(result2.length, 3);
-		assert.deepStrictEqual(result2.map(a => a.annotation), ['1', '2', '3']);
+		assert.deepStrictEqual(
+			result2.map(a => a.annotation),
+			['1', '2', '3']
+		);
 	});
 
 	test('getAnnotationsIntersecting 2', () => {
@@ -348,22 +337,34 @@ suite('Annotations Suite', () => {
 
 		const result1 = vas.getAnnotationsIntersecting(new OffsetRange(5, 7));
 		assert.strictEqual(result1.length, 1);
-		assert.deepStrictEqual(result1.map(a => a.annotation), ['2']);
+		assert.deepStrictEqual(
+			result1.map(a => a.annotation),
+			['2']
+		);
 		const result2 = vas.getAnnotationsIntersecting(new OffsetRange(5, 9));
 		assert.strictEqual(result2.length, 2);
-		assert.deepStrictEqual(result2.map(a => a.annotation), ['2', '3']);
+		assert.deepStrictEqual(
+			result2.map(a => a.annotation),
+			['2', '3']
+		);
 	});
 
 	test('getAnnotationsIntersecting 3', () => {
 		const vas = fromVisual('[1:Lorem] ipsum [2:dolor]');
 		const result1 = vas.getAnnotationsIntersecting(new OffsetRange(4, 13));
 		assert.strictEqual(result1.length, 2);
-		assert.deepStrictEqual(result1.map(a => a.annotation), ['1', '2']);
+		assert.deepStrictEqual(
+			result1.map(a => a.annotation),
+			['1', '2']
+		);
 		vas.setAnnotations(updateFromVisual('[3:Lore]m[4: ipsu]'));
 		assertVisual(vas, '[3:Lore]m[4: ipsu]m [2:dolor]');
 		const result2 = vas.getAnnotationsIntersecting(new OffsetRange(7, 13));
 		assert.strictEqual(result2.length, 2);
-		assert.deepStrictEqual(result2.map(a => a.annotation), ['4', '2']);
+		assert.deepStrictEqual(
+			result2.map(a => a.annotation),
+			['4', '2']
+		);
 	});
 
 	test('getAnnotationsIntersecting 4', () => {
@@ -371,60 +372,54 @@ suite('Annotations Suite', () => {
 		vas.setAnnotations(updateFromVisual('Lorem ipsum [2:sit]'));
 		const result = vas.getAnnotationsIntersecting(new OffsetRange(2, 8));
 		assert.strictEqual(result.length, 1);
-		assert.deepStrictEqual(result.map(a => a.annotation), ['1']);
+		assert.deepStrictEqual(
+			result.map(a => a.annotation),
+			['1']
+		);
 	});
 
 	test('getAnnotationsIntersecting 5', () => {
 		const vas = fromVisual('[1:Lorem ipsum] [2:dol] [3:or]');
 		const result = vas.getAnnotationsIntersecting(new OffsetRange(1, 16));
 		assert.strictEqual(result.length, 3);
-		assert.deepStrictEqual(result.map(a => a.annotation), ['1', '2', '3']);
+		assert.deepStrictEqual(
+			result.map(a => a.annotation),
+			['1', '2', '3']
+		);
 	});
 
 	test('getAnnotationsIntersecting 6', () => {
 		const vas = fromVisual('[1:Lorem ][2:ip][3:sum]');
 		const result = vas.getAnnotationsIntersecting(new OffsetRange(6, 6));
 		assert.strictEqual(result.length, 1);
-		assert.deepStrictEqual(result.map(a => a.annotation), ['2']);
+		assert.deepStrictEqual(
+			result.map(a => a.annotation),
+			['2']
+		);
 	});
 
 	test('applyEdit 1 - deletion within annotation', () => {
-		const result = visualizeEdit(
-			'[1:Lorem] ipsum [2:dolor] sit [3:amet]',
-			editDelete(0, 3)
-		);
+		const result = visualizeEdit('[1:Lorem] ipsum [2:dolor] sit [3:amet]', editDelete(0, 3));
 		assert.strictEqual(result.after, '[1:em] ipsum [2:dolor] sit [3:amet]');
 	});
 
 	test('applyEdit 2 - deletion and insertion within annotation', () => {
-		const result = visualizeEdit(
-			'[1:Lorem] ipsum [2:dolor] sit [3:amet]',
-			editReplace(1, 3, 'XXXXX')
-		);
+		const result = visualizeEdit('[1:Lorem] ipsum [2:dolor] sit [3:amet]', editReplace(1, 3, 'XXXXX'));
 		assert.strictEqual(result.after, '[1:LXXXXXem] ipsum [2:dolor] sit [3:amet]');
 	});
 
 	test('applyEdit 3 - deletion across several annotations', () => {
-		const result = visualizeEdit(
-			'[1:Lorem] ipsum [2:dolor] sit [3:amet]',
-			editReplace(4, 22, 'XXXXX')
-		);
+		const result = visualizeEdit('[1:Lorem] ipsum [2:dolor] sit [3:amet]', editReplace(4, 22, 'XXXXX'));
 		assert.strictEqual(result.after, '[1:LoreXXXXX][3:amet]');
 	});
 
 	test('applyEdit 4 - deletion between annotations', () => {
-		const result = visualizeEdit(
-			'[1:Lorem ip]sum and [2:dolor] sit [3:amet]',
-			editDelete(10, 12)
-		);
+		const result = visualizeEdit('[1:Lorem ip]sum and [2:dolor] sit [3:amet]', editDelete(10, 12));
 		assert.strictEqual(result.after, '[1:Lorem ip]suand [2:dolor] sit [3:amet]');
 	});
 
 	test('applyEdit 5 - deletion that covers annotation', () => {
-		const result = visualizeEdit(
-			'[1:Lorem] ipsum [2:dolor] sit [3:amet]',
-			editDelete(0, 5)
-		);
+		const result = visualizeEdit('[1:Lorem] ipsum [2:dolor] sit [3:amet]', editDelete(0, 5));
 		assert.strictEqual(result.after, ' ipsum [2:dolor] sit [3:amet]');
 	});
 
@@ -448,26 +443,17 @@ suite('Annotations Suite', () => {
 	});
 
 	test('applyEdit 9 - insertion at end of annotation', () => {
-		const result = visualizeEdit(
-			'[1:Lorem] ipsum [2:dolor] sit [3:amet]',
-			editInsert(17, 'XXX')
-		);
+		const result = visualizeEdit('[1:Lorem] ipsum [2:dolor] sit [3:amet]', editInsert(17, 'XXX'));
 		assert.strictEqual(result.after, '[1:Lorem] ipsum [2:dolor]XXX sit [3:amet]');
 	});
 
 	test('applyEdit 10 - insertion in middle of annotation', () => {
-		const result = visualizeEdit(
-			'[1:Lorem] ipsum [2:dolor] sit [3:amet]',
-			editInsert(14, 'XXX')
-		);
+		const result = visualizeEdit('[1:Lorem] ipsum [2:dolor] sit [3:amet]', editInsert(14, 'XXX'));
 		assert.strictEqual(result.after, '[1:Lorem] ipsum [2:doXXXlor] sit [3:amet]');
 	});
 
 	test('applyEdit 11 - replacement consuming annotation', () => {
-		const result = visualizeEdit(
-			'[1:L]o[2:rem] [3:i]',
-			editReplace(1, 6, 'X')
-		);
+		const result = visualizeEdit('[1:L]o[2:rem] [3:i]', editReplace(1, 6, 'X'));
 		assert.strictEqual(result.after, '[1:L]X[3:i]');
 	});
 
@@ -485,18 +471,12 @@ suite('Annotations Suite', () => {
 	});
 
 	test('applyEdit 13 - edit on the left border', () => {
-		const result = visualizeEdit(
-			'lorem ipsum dolor[1: ]',
-			editInsert(17, 'X')
-		);
+		const result = visualizeEdit('lorem ipsum dolor[1: ]', editInsert(17, 'X'));
 		assert.strictEqual(result.after, 'lorem ipsum dolorX[1: ]');
 	});
 
 	test('rebase', () => {
-		const a = new VisualAnnotatedString(
-			new AnnotatedString<string>([{ range: new OffsetRange(2, 5), annotation: '1' }]),
-			'sitamet'
-		);
+		const a = new VisualAnnotatedString(new AnnotatedString<string>([{ range: new OffsetRange(2, 5), annotation: '1' }]), 'sitamet');
 		const b = a.clone();
 		const update: AnnotationsUpdate<string> = AnnotationsUpdate.create([{ range: new OffsetRange(4, 5), annotation: '2' }]);
 

@@ -27,7 +27,7 @@ const MAX_FILE_SIZE_BYTES = 1 * 1024 * 1024; // 1 MB per file
 /**
  * Regex to match `url = <remote-url>` lines in git config.
  */
-const RemoteMatcher = /^\s*url\s*=\s*(.+\S)\s*$/mg;
+const RemoteMatcher = /^\s*url\s*=\s*(.+\S)\s*$/gm;
 
 /**
  * Extracts raw remote URLs from git config content.
@@ -35,7 +35,7 @@ const RemoteMatcher = /^\s*url\s*=\s*(.+\S)\s*$/mg;
 function getRawRemotes(text: string): string[] {
 	const remotes: string[] = [];
 	let match: RegExpExecArray | null;
-	while (match = RemoteMatcher.exec(text)) {
+	while ((match = RemoteMatcher.exec(text))) {
 		remotes.push(match[1]);
 	}
 	return remotes;
@@ -215,12 +215,7 @@ export async function generateUnifiedDiff(
  * Computes unified diff hunks using VS Code's diff algorithm.
  * Merges adjacent/overlapping hunks to produce a valid patch.
  */
-function computeDiffHunks(
-	originalLines: string[],
-	modifiedLines: string[],
-	originalEndsWithNewline: boolean,
-	modifiedEndsWithNewline: boolean
-): string[] {
+function computeDiffHunks(originalLines: string[], modifiedLines: string[], originalEndsWithNewline: boolean, modifiedEndsWithNewline: boolean): string[] {
 	const contextSize = 3;
 	const result: string[] = [];
 
@@ -237,7 +232,7 @@ function computeDiffHunks(
 
 	// Group changes that should be merged into the same hunk
 	// Changes are merged if their context regions would overlap
-	type Change = typeof diffResult.changes[number];
+	type Change = (typeof diffResult.changes)[number];
 	const hunkGroups: Change[][] = [];
 	let currentGroup: Change[] = [];
 
@@ -443,7 +438,7 @@ export function captureRepoMetadata(scmService: ISCMService): IExportableRepoDat
 		remoteBaseBranch,
 		localHeadCommit,
 		remoteHeadCommit,
-		diffsStatus: 'notCaptured',
+		diffsStatus: 'notCaptured'
 	};
 }
 
@@ -561,7 +556,7 @@ export async function captureRepoInfo(scmService: ISCMService, fileService: IFil
 		remoteTrackingBranch,
 		remoteBaseBranch,
 		localHeadCommit,
-		remoteHeadCommit,
+		remoteHeadCommit
 	};
 
 	if (totalChangeCount === 0) {
@@ -591,13 +586,7 @@ export async function captureRepoInfo(scmService: ISCMService, fileService: IFil
 			const changeType = determineChangeType(resource, group.id);
 
 			const diffPromise = (async (): Promise<IExportableRepoDiff | undefined> => {
-				const unifiedDiff = await generateUnifiedDiff(
-					fileService,
-					relPath,
-					resource.multiDiffEditorOriginalUri,
-					resource.sourceUri,
-					changeType
-				);
+				const unifiedDiff = await generateUnifiedDiff(fileService, relPath, resource.multiDiffEditorOriginalUri, resource.sourceUri, changeType);
 
 				return {
 					relativePath: relPath,
@@ -644,7 +633,6 @@ export async function captureRepoInfo(scmService: ISCMService, fileService: IFil
  * Full diff capture is deferred to export time (see chatExportZip.ts).
  */
 export class ChatRepoInfoContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatRepoInfo';
 
 	private _configurationRegistered = false;
@@ -654,21 +642,25 @@ export class ChatRepoInfoContribution extends Disposable implements IWorkbenchCo
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
 		@ISCMService private readonly scmService: ISCMService,
 		@ILogService private readonly logService: ILogService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 		this.registerConfigurationIfInternal();
-		this._register(this.chatEntitlementService.onDidChangeEntitlement(() => {
-			this.registerConfigurationIfInternal();
-		}));
+		this._register(
+			this.chatEntitlementService.onDidChangeEntitlement(() => {
+				this.registerConfigurationIfInternal();
+			})
+		);
 
-		this._register(this.chatService.onDidSubmitRequest(({ chatSessionResource }) => {
-			const model = this.chatService.getSession(chatSessionResource);
-			if (!model) {
-				return;
-			}
-			this.captureAndSetRepoMetadata(model);
-		}));
+		this._register(
+			this.chatService.onDidSubmitRequest(({ chatSessionResource }) => {
+				const model = this.chatService.getSession(chatSessionResource);
+				if (!model) {
+					return;
+				}
+				this.captureAndSetRepoMetadata(model);
+			})
+		);
 	}
 
 	private registerConfigurationIfInternal(): void {
@@ -683,13 +675,16 @@ export class ChatRepoInfoContribution extends Disposable implements IWorkbenchCo
 		const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 		registry.registerConfiguration({
 			id: 'chatRepoInfo',
-			title: nls.localize('chatRepoInfoConfigurationTitle', "Chat Repository Info"),
+			title: nls.localize('chatRepoInfoConfigurationTitle', 'Chat Repository Info'),
 			type: 'object',
 			properties: {
 				[ChatConfiguration.RepoInfoEnabled]: {
 					type: 'boolean',
-					description: nls.localize('chat.repoInfo.enabled', "Controls whether lightweight repository metadata (branch, commit, remotes) is captured when a chat request is submitted for internal diagnostics."),
-					default: false,
+					description: nls.localize(
+						'chat.repoInfo.enabled',
+						'Controls whether lightweight repository metadata (branch, commit, remotes) is captured when a chat request is submitted for internal diagnostics.'
+					),
+					default: false
 				}
 			}
 		});

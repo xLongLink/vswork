@@ -78,38 +78,54 @@ export interface PullRequestSearchItem extends PullRequestListItem {
 	readonly mergeable: 'MERGEABLE' | 'CONFLICTING' | 'UNKNOWN';
 	/** The last commit in the pull request, preserving nullable connection nodes. */
 	readonly commits: {
-		readonly nodes: readonly ({
-			readonly commit: {
-				/** Commit time in RFC 3339 format. */
-				readonly committedDate: string;
-				/** Combined checks and commit statuses, or null when unavailable. */
-				readonly statusCheckRollup: {
-					readonly state: 'ERROR' | 'EXPECTED' | 'FAILURE' | 'PENDING' | 'SUCCESS';
-				} | null;
-			};
-		} | null)[] | null;
+		readonly nodes:
+			| readonly ({
+					readonly commit: {
+						/** Commit time in RFC 3339 format. */
+						readonly committedDate: string;
+						/** Combined checks and commit statuses, or null when unavailable. */
+						readonly statusCheckRollup: {
+							readonly state: 'ERROR' | 'EXPECTED' | 'FAILURE' | 'PENDING' | 'SUCCESS';
+						} | null;
+					};
+			  } | null)[]
+			| null;
 	};
 }
 
 /** Repository search filters and ordering options. */
-export type SearchRepositoriesOptions = ApiPaginationOptions<PageOptions & {
-	/** Ordering field; omission uses the server's relevance ranking. */
-	readonly sort?: 'stars' | 'forks' | 'help-wanted-issues' | 'updated';
-	/** Ordering direction. */
-	readonly order?: 'asc' | 'desc';
-}>;
+export type SearchRepositoriesOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Ordering field; omission uses the server's relevance ranking. */
+		readonly sort?: 'stars' | 'forks' | 'help-wanted-issues' | 'updated';
+		/** Ordering direction. */
+		readonly order?: 'asc' | 'desc';
+	}
+>;
 
 /** Issue and PR search ordering. */
-export type SearchIssuesOptions = ApiPaginationOptions<PageOptions & {
-	/** Ordering field; query qualifiers remain in the query string. */
-	readonly sort?: 'comments' | 'reactions' | 'reactions-+1' | 'reactions--1' | 'reactions-smile' | 'reactions-thinking_face' | 'reactions-heart' | 'reactions-tada' | 'interactions' | 'created' | 'updated';
-	/** Ordering direction. */
-	readonly order?: 'asc' | 'desc';
-}>;
+export type SearchIssuesOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Ordering field; query qualifiers remain in the query string. */
+		readonly sort?:
+			| 'comments'
+			| 'reactions'
+			| 'reactions-+1'
+			| 'reactions--1'
+			| 'reactions-smile'
+			| 'reactions-thinking_face'
+			| 'reactions-heart'
+			| 'reactions-tada'
+			| 'interactions'
+			| 'created'
+			| 'updated';
+		/** Ordering direction. */
+		readonly order?: 'asc' | 'desc';
+	}
+>;
 
 /** Operations for searching GitHub repositories, issues, and pull requests. */
 export interface ISearchClient {
-
 	/** GET /search/repositories: return one page of repository matches. */
 	repositories(query: string, cancellationToken: CancellationToken, options?: SearchRepositoriesOptions): Promise<SearchPage<RepositorySearchItem>>;
 
@@ -120,5 +136,9 @@ export interface ISearchClient {
 	issuesAndPullRequests(query: string, cancellationToken: CancellationToken, options?: SearchIssuesOptions): Promise<SearchPage<IssueSearchItem>>;
 
 	/** GraphQL PR search with cursor pagination, defaulting to 100 per page; GitHub exposes at most 1,000 results. */
-	pullRequests(query: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<PullRequestSearchItem>>;
+	pullRequests(
+		query: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<PullRequestSearchItem>>;
 }

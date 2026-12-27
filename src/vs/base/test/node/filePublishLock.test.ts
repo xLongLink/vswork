@@ -40,18 +40,25 @@ suite('File publish lock', () => {
 		let active = 0;
 		let peak = 0;
 		let completed = 0;
-		await Promise.all(Array.from({ length: 8 }, () => withFilePublishLock(lockPath, CancellationToken.None, async () => {
-			peak = Math.max(peak, ++active);
-			await timeout(10);
-			active--;
-			completed++;
-		})));
+		await Promise.all(
+			Array.from({ length: 8 }, () =>
+				withFilePublishLock(lockPath, CancellationToken.None, async () => {
+					peak = Math.max(peak, ++active);
+					await timeout(10);
+					active--;
+					completed++;
+				})
+			)
+		);
 
-		assert.deepStrictEqual({ peak, completed, entries: (await fs.promises.readdir(lockPath)).sort() }, {
-			peak: 1,
-			completed: 8,
-			entries: ['1', '2', crashedOwner, '3', '4', '5', '6', '7', '8', '9', '10'].sort(),
-		});
+		assert.deepStrictEqual(
+			{ peak, completed, entries: (await fs.promises.readdir(lockPath)).sort() },
+			{
+				peak: 1,
+				completed: 8,
+				entries: ['1', '2', crashedOwner, '3', '4', '5', '6', '7', '8', '9', '10'].sort()
+			}
+		);
 	});
 
 	test('waits for a live holder in another process', async () => {
@@ -65,15 +72,20 @@ suite('File publish lock', () => {
 			}
 
 			let published = false;
-			const publication = withFilePublishLock(lockPath, cts.token, async () => { published = true; });
+			const publication = withFilePublishLock(lockPath, cts.token, async () => {
+				published = true;
+			});
 			await timeout(300);
 			cts.cancel();
 			await assert.rejects(publication, CancellationError);
 
-			assert.deepStrictEqual({ published, entries: (await fs.promises.readdir(lockPath)).sort() }, {
-				published: false,
-				entries: ['1', liveOwner].sort(),
-			});
+			assert.deepStrictEqual(
+				{ published, entries: (await fs.promises.readdir(lockPath)).sort() },
+				{
+					published: false,
+					entries: ['1', liveOwner].sort()
+				}
+			);
 		} finally {
 			cts.dispose();
 			holder.kill();
@@ -86,7 +98,7 @@ suite('File publish lock', () => {
 			withFilePublishLock(lockPath, CancellationToken.None, async () => {
 				await fs.promises.mkdir(join(lockPath, '2'));
 			}),
-			/Publication lock ownership changed/,
+			/Publication lock ownership changed/
 		);
 		assert.deepStrictEqual((await fs.promises.readdir(lockPath)).sort(), ['1', '2']);
 	});
@@ -95,7 +107,12 @@ suite('File publish lock', () => {
 		const lockPath = join(directory, 'publish.lock');
 		await fs.promises.writeFile(lockPath, 'held\n');
 		let published = false;
-		await assert.rejects(withFilePublishLock(lockPath, CancellationToken.None, async () => { published = true; }), /EEXIST/);
+		await assert.rejects(
+			withFilePublishLock(lockPath, CancellationToken.None, async () => {
+				published = true;
+			}),
+			/EEXIST/
+		);
 		assert.deepStrictEqual({ published, content: await fs.promises.readFile(lockPath, 'utf8') }, { published: false, content: 'held\n' });
 	});
 });

@@ -14,8 +14,10 @@ import type { JsonRpcNotification } from './state/sessionProtocol.js';
 import { getProtocolMessageSize, type IProtocolTransport } from './state/sessionTransport.js';
 
 const notificationValidator = vObj({
-	jsonrpc: vEnum('2.0'), method: vString(), id: vOptionalProp(vUndefined()),
-	params: vObj({ channel: vString() }),
+	jsonrpc: vEnum('2.0'),
+	method: vString(),
+	id: vOptionalProp(vUndefined()),
+	params: vObj({ channel: vString() })
 });
 const channelSendBurstBytes = 256 * 1024;
 const transportDrainPollInterval = 25;
@@ -39,7 +41,10 @@ class ControlBudget {
 	private _bytes: number;
 	private _updatedAt = Date.now();
 
-	constructor(private readonly _messagesPerSecond: number, private readonly _bytesPerSecond: number) {
+	constructor(
+		private readonly _messagesPerSecond: number,
+		private readonly _bytesPerSecond: number
+	) {
 		this._messages = _messagesPerSecond;
 		this._bytes = _bytesPerSecond;
 	}
@@ -66,8 +71,7 @@ interface IOutgoingControl {
 }
 
 export function validateChannelLimits(limits: ChannelReceiveLimits): void {
-	if (![limits.windowBytes, limits.maxFrameBytes].every(value => Number.isSafeInteger(value) && value > 0)
-		|| limits.maxFrameBytes < 1024) {
+	if (![limits.windowBytes, limits.maxFrameBytes].every(value => Number.isSafeInteger(value) && value > 0) || limits.maxFrameBytes < 1024) {
 		throw new AgentHostChannelError(AgentHostChannelErrorCode.InvalidMessage, 'Invalid channel receive limits');
 	}
 }
@@ -92,11 +96,19 @@ export class AgentHostChannelScheduler extends Disposable {
 	private _burstBytes = 0;
 	private _cursor = 0;
 
-	constructor(private readonly _transport: IProtocolTransport, private readonly _onError: (error: Error) => void) { super(); }
+	constructor(
+		private readonly _transport: IProtocolTransport,
+		private readonly _onError: (error: Error) => void
+	) {
+		super();
+	}
 
 	add(channel: AgentHostChannelDelivery): void {
 		if (this._store.isDisposed || this._channels.has(channel.channel)) {
-			throw new AgentHostChannelError(this._store.isDisposed ? AgentHostChannelErrorCode.Closed : AgentHostChannelErrorCode.InvalidMessage, 'Channel scheduler is disposed or channel is already registered');
+			throw new AgentHostChannelError(
+				this._store.isDisposed ? AgentHostChannelErrorCode.Closed : AgentHostChannelErrorCode.InvalidMessage,
+				'Channel scheduler is disposed or channel is already registered'
+			);
 		}
 		this.clearControls(channel.channel);
 		this._channels.set(channel.channel, channel);
@@ -198,9 +210,11 @@ export class AgentHostChannelScheduler extends Disposable {
 			let burstBytes = 0;
 			for (const [key, control] of this._controls) {
 				// Reserve bounded transport space for controls even when data fills its budget.
-				if (burstBytes + control.bytes > maximumControlQueueBytes
-					|| (this._transport.bufferedAmount ?? 0) + control.bytes > channelSendBurstBytes + maximumControlQueueBytes
-					|| !this._sendControlBudget.take(control.bytes)) {
+				if (
+					burstBytes + control.bytes > maximumControlQueueBytes ||
+					(this._transport.bufferedAmount ?? 0) + control.bytes > channelSendBurstBytes + maximumControlQueueBytes ||
+					!this._sendControlBudget.take(control.bytes)
+				) {
 					break;
 				}
 				this._controls.delete(key);
@@ -334,7 +348,7 @@ export class AgentHostChannelDelivery extends Disposable {
 		/** Bounds data queued or retained in addition to the one message being sent or received. */
 		private readonly _maximumBufferedBytes = 4 * 1024 * 1024,
 		/** Bounds one complete message received from the peer. Messages this side sends are not bounded. */
-		private readonly _maximumMessageBytes = Number.POSITIVE_INFINITY,
+		private readonly _maximumMessageBytes = Number.POSITIVE_INFINITY
 	) {
 		super();
 		try {
@@ -347,7 +361,9 @@ export class AgentHostChannelDelivery extends Disposable {
 		}
 	}
 
-	get maxFrameBytes(): number { return Math.min(this._sendLimits.maxFrameBytes, channelSendBurstBytes); }
+	get maxFrameBytes(): number {
+		return Math.min(this._sendLimits.maxFrameBytes, channelSendBurstBytes);
+	}
 
 	setSendLimits(limits: ChannelReceiveLimits): void {
 		validateChannelLimits(limits);
@@ -372,8 +388,11 @@ export class AgentHostChannelDelivery extends Disposable {
 		}
 		const text = JSON.stringify(message);
 		const bytes = text.length * 2;
-		if (notificationValidator.validateOrThrow(message).params.channel !== this.channel
-			|| message.method === 'channel/frame' || !countsAgainstWindow(message.method)) {
+		if (
+			notificationValidator.validateOrThrow(message).params.channel !== this.channel ||
+			message.method === 'channel/frame' ||
+			!countsAgainstWindow(message.method)
+		) {
 			return Promise.reject(new AgentHostChannelError(AgentHostChannelErrorCode.InvalidMessage, 'Expected a data notification for this channel'));
 		}
 		// The backlog is what waits between the message being sent and this one. Neither of
@@ -477,13 +496,15 @@ export class AgentHostChannelDelivery extends Disposable {
 				if (message.method === 'channel/credit') {
 					this.acceptCredit(vObj({ consumedBytes: vNumber() }).validateOrThrow(message.params).consumedBytes);
 				} else {
-					this._accept(message, () => { });
+					this._accept(message, () => {});
 				}
 				return;
 			}
-			if (bytes > this._receiveLimits.maxFrameBytes
-				|| this._receivedBytes - this._creditedBytes >= this._receiveLimits.windowBytes
-				|| !Number.isSafeInteger(this._receivedBytes + bytes)) {
+			if (
+				bytes > this._receiveLimits.maxFrameBytes ||
+				this._receivedBytes - this._creditedBytes >= this._receiveLimits.windowBytes ||
+				!Number.isSafeInteger(this._receivedBytes + bytes)
+			) {
 				throw new AgentHostChannelError(AgentHostChannelErrorCode.ReceiveLimitExceeded, 'Channel receive limit exceeded');
 			}
 			this._receivedBytes += bytes;

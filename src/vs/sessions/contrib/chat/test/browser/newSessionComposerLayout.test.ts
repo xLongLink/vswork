@@ -12,7 +12,11 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { ConfigurationService } from '../../../../../platform/configuration/common/configurationService.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { FileService } from '../../../../../platform/files/common/fileService.js';
@@ -23,43 +27,69 @@ import { NullPolicyService } from '../../../../../platform/policy/common/policy.
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import '../../../../../workbench/contrib/chat/browser/agentSessionsConfiguration.js';
 import { SharedChatInputComposer } from '../../../../../workbench/contrib/sessions/browser/chat/sharedChatInputComposer.js';
-import { areNewSessionWelcomePhrasesEnabled, isSessionEnvironmentPickerEnabled, isSessionWorkspaceOptOutEnabled } from '../../../../../workbench/contrib/sessions/browser/chat/newChatWidget.js';
-import { AGENTS_PICKER_IN_ATTACH_CONTEXT_MENU_SETTING, ENVIRONMENT_PICKER_SETTING, NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING, NEW_SESSION_WELCOME_PHRASES_SETTING, WORKSPACE_OPT_OUT_SETTING } from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
+import {
+	areNewSessionWelcomePhrasesEnabled,
+	isSessionEnvironmentPickerEnabled,
+	isSessionWorkspaceOptOutEnabled
+} from '../../../../../workbench/contrib/sessions/browser/chat/newChatWidget.js';
+import {
+	AGENTS_PICKER_IN_ATTACH_CONTEXT_MENU_SETTING,
+	ENVIRONMENT_PICKER_SETTING,
+	NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING,
+	NEW_SESSION_WELCOME_PHRASES_SETTING,
+	WORKSPACE_OPT_OUT_SETTING
+} from '../../../../../workbench/contrib/sessions/common/chatConstants.js';
 import '../../browser/chat.contribution.js';
 
 // Capture the registered schema before configuration tests reset the shared registry.
 const retiredComposerSettings = [
 	'sessions.chat.experimental.newSessionComposerLayout',
 	'sessions.chat.unifiedWorkspacePicker.enabled',
-	'chat.agentSessions.consolidatedRemoteWorkspaces',
+	'chat.agentSessions.consolidatedRemoteWorkspaces'
 ].map(key => Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[key]);
-const environmentPickerProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[ENVIRONMENT_PICKER_SETTING];
-const workspaceOptOutProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[WORKSPACE_OPT_OUT_SETTING];
-const newSessionComposerOptionsExpandedProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING];
-const agentsPickerInAttachContextMenuProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[AGENTS_PICKER_IN_ATTACH_CONTEXT_MENU_SETTING];
-const newSessionWelcomePhrasesProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[NEW_SESSION_WELCOME_PHRASES_SETTING];
+const environmentPickerProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[
+	ENVIRONMENT_PICKER_SETTING
+];
+const workspaceOptOutProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[
+	WORKSPACE_OPT_OUT_SETTING
+];
+const newSessionComposerOptionsExpandedProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[
+	NEW_SESSION_COMPOSER_OPTIONS_EXPANDED_SETTING
+];
+const agentsPickerInAttachContextMenuProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[
+	AGENTS_PICKER_IN_ATTACH_CONTEXT_MENU_SETTING
+];
+const newSessionWelcomePhrasesProperty = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[
+	NEW_SESSION_WELCOME_PHRASES_SETTING
+];
 
 suite('New session composer layout', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Environment picker is a default-on window setting without an experimental tag', () => {
-		assert.deepStrictEqual({
-			type: environmentPickerProperty.type,
-			default: environmentPickerProperty.default,
-			scope: environmentPickerProperty.scope,
-			tags: environmentPickerProperty.tags,
-			experiment: environmentPickerProperty.experiment,
-		}, { type: 'boolean', default: true, scope: ConfigurationScope.WINDOW, tags: ['onExP'], experiment: { mode: 'auto' } });
+		assert.deepStrictEqual(
+			{
+				type: environmentPickerProperty.type,
+				default: environmentPickerProperty.default,
+				scope: environmentPickerProperty.scope,
+				tags: environmentPickerProperty.tags,
+				experiment: environmentPickerProperty.experiment
+			},
+			{ type: 'boolean', default: true, scope: ConfigurationScope.WINDOW, tags: ['onExP'], experiment: { mode: 'auto' } }
+		);
 	});
 
 	test('workspace opt-out is a default-off experiment-controlled window setting', () => {
-		assert.deepStrictEqual({
-			type: workspaceOptOutProperty.type,
-			default: workspaceOptOutProperty.default,
-			scope: workspaceOptOutProperty.scope,
-			tags: workspaceOptOutProperty.tags,
-			experiment: workspaceOptOutProperty.experiment,
-		}, { type: 'boolean', default: false, scope: ConfigurationScope.WINDOW, tags: ['experimental', 'onExP'], experiment: { mode: 'auto' } });
+		assert.deepStrictEqual(
+			{
+				type: workspaceOptOutProperty.type,
+				default: workspaceOptOutProperty.default,
+				scope: workspaceOptOutProperty.scope,
+				tags: workspaceOptOutProperty.tags,
+				experiment: workspaceOptOutProperty.experiment
+			},
+			{ type: 'boolean', default: false, scope: ConfigurationScope.WINDOW, tags: ['experimental', 'onExP'], experiment: { mode: 'auto' } }
+		);
 	});
 
 	test('workspace opt-out requires its own setting', () => {
@@ -85,56 +115,62 @@ suite('New session composer layout', () => {
 	});
 
 	test('can be configured in Agents settings', () => {
-		assert.deepStrictEqual({
-			optionsDefault: newSessionComposerOptionsExpandedProperty.default,
-			optionsScope: newSessionComposerOptionsExpandedProperty.scope,
-			optionsExperimentMode: newSessionComposerOptionsExpandedProperty.experiment?.mode,
-			agentsPickerScope: agentsPickerInAttachContextMenuProperty.scope,
-			agentsPickerExperiment: agentsPickerInAttachContextMenuProperty.experiment,
-		}, {
-			optionsDefault: true,
-			optionsScope: ConfigurationScope.APPLICATION,
-			optionsExperimentMode: 'auto',
-			agentsPickerScope: ConfigurationScope.WINDOW,
-			agentsPickerExperiment: { mode: 'auto' },
-		});
+		assert.deepStrictEqual(
+			{
+				optionsDefault: newSessionComposerOptionsExpandedProperty.default,
+				optionsScope: newSessionComposerOptionsExpandedProperty.scope,
+				optionsExperimentMode: newSessionComposerOptionsExpandedProperty.experiment?.mode,
+				agentsPickerScope: agentsPickerInAttachContextMenuProperty.scope,
+				agentsPickerExperiment: agentsPickerInAttachContextMenuProperty.experiment
+			},
+			{
+				optionsDefault: true,
+				optionsScope: ConfigurationScope.APPLICATION,
+				optionsExperimentMode: 'auto',
+				agentsPickerScope: ConfigurationScope.WINDOW,
+				agentsPickerExperiment: { mode: 'auto' }
+			}
+		);
 	});
 
 	test('welcome phrases respect their own setting', () => {
 		const configurations = [
 			new TestConfigurationService({
-				[NEW_SESSION_WELCOME_PHRASES_SETTING]: false,
+				[NEW_SESSION_WELCOME_PHRASES_SETTING]: false
 			}),
 			new TestConfigurationService({
-				[NEW_SESSION_WELCOME_PHRASES_SETTING]: true,
-			}),
+				[NEW_SESSION_WELCOME_PHRASES_SETTING]: true
+			})
 		];
 		for (const configurationService of configurations) {
 			store.add(configurationService.onDidChangeConfigurationEmitter);
 		}
 
-		assert.deepStrictEqual(configurations.map(configurationService => ({
-			welcomePhrases: areNewSessionWelcomePhrasesEnabled(configurationService),
-		})), [
-			{ welcomePhrases: false },
-			{ welcomePhrases: true },
-		]);
+		assert.deepStrictEqual(
+			configurations.map(configurationService => ({
+				welcomePhrases: areNewSessionWelcomePhrasesEnabled(configurationService)
+			})),
+			[{ welcomePhrases: false }, { welcomePhrases: true }]
+		);
 	});
 
 	test('welcome phrases default on while retaining automatic experiments', () => {
-		assert.deepStrictEqual({
-			type: newSessionWelcomePhrasesProperty.type,
-			default: newSessionWelcomePhrasesProperty.default,
-			scope: newSessionWelcomePhrasesProperty.scope,
-			tags: newSessionWelcomePhrasesProperty.tags,
-			experiment: newSessionWelcomePhrasesProperty.experiment,
-		}, {
-			type: 'boolean',
-			default: true,
-			scope: ConfigurationScope.APPLICATION,
-			tags: ['experimental', 'onExP'],
-			experiment: { mode: 'auto' },
-		});
+		assert.deepStrictEqual(
+			{
+				type: newSessionWelcomePhrasesProperty.type,
+				default: newSessionWelcomePhrasesProperty.default,
+				scope: newSessionWelcomePhrasesProperty.scope,
+				tags: newSessionWelcomePhrasesProperty.tags,
+				experiment: newSessionWelcomePhrasesProperty.experiment
+			},
+			{
+				type: 'boolean',
+				default: true,
+				scope: ConfigurationScope.APPLICATION,
+				tags: ['experimental', 'onExP'],
+				experiment: { mode: 'auto' }
+			}
+		);
 	});
 
 	test('welcome phrases respect explicit off and the persisted Hide choice', async () => {
@@ -165,19 +201,22 @@ suite('New session composer layout', () => {
 		await instantiationService.invokeFunction(hideCommand.handler);
 		await configurationService.reloadConfiguration();
 
-		assert.deepStrictEqual({
-			defaultEnabled,
-			explicitOff,
-			resetEnabled,
-			hidden: areNewSessionWelcomePhrasesEnabled(configurationService),
-			userValue: configurationService.inspect<boolean>(NEW_SESSION_WELCOME_PHRASES_SETTING).userValue,
-		}, {
-			defaultEnabled: true,
-			explicitOff: false,
-			resetEnabled: true,
-			hidden: false,
-			userValue: false,
-		});
+		assert.deepStrictEqual(
+			{
+				defaultEnabled,
+				explicitOff,
+				resetEnabled,
+				hidden: areNewSessionWelcomePhrasesEnabled(configurationService),
+				userValue: configurationService.inspect<boolean>(NEW_SESSION_WELCOME_PHRASES_SETTING).userValue
+			},
+			{
+				defaultEnabled: true,
+				explicitOff: false,
+				resetEnabled: true,
+				hidden: false,
+				userValue: false
+			}
+		);
 	});
 
 	test('places repository controls in the workspace row and restores their home', () => {
@@ -196,7 +235,7 @@ suite('New session composer layout', () => {
 		const harness = Object.assign(Object.create(SharedChatInputComposer.prototype), {
 			_repositoryControlsContainer: repositoryControls,
 			_repositoryControlsHome: repositoryControlsHome,
-			_updateBottomContainerVisibility: () => visibilityUpdates++,
+			_updateBottomContainerVisibility: () => visibilityUpdates++
 		});
 		const placeRepositoryControls = SharedChatInputComposer.prototype.placeRepositoryControls as (this: typeof harness, container?: HTMLElement) => void;
 
@@ -204,17 +243,20 @@ suite('New session composer layout', () => {
 		const experimentalOrder = Array.from(pickerRow.children, element => element.textContent);
 		placeRepositoryControls.call(harness);
 
-		assert.deepStrictEqual({
-			experimentalOrder,
-			restoredOrder: Array.from(pickerRow.children, element => element.textContent),
-			home: Array.from(repositoryControlsHome.children, element => element.textContent),
-			visibilityUpdates,
-		}, {
-			experimentalOrder: ['Workspace', 'Repository', 'Harness'],
-			restoredOrder: ['Workspace', 'Harness'],
-			home: ['Repository'],
-			visibilityUpdates: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				experimentalOrder,
+				restoredOrder: Array.from(pickerRow.children, element => element.textContent),
+				home: Array.from(repositoryControlsHome.children, element => element.textContent),
+				visibilityUpdates
+			},
+			{
+				experimentalOrder: ['Workspace', 'Repository', 'Harness'],
+				restoredOrder: ['Workspace', 'Harness'],
+				home: ['Repository'],
+				visibilityUpdates: 2
+			}
+		);
 	});
 
 	test('tabs through repository controls when they are placed in the workspace row', () => {
@@ -239,12 +281,14 @@ suite('New session composer layout', () => {
 		const harness = Object.assign(Object.create(SharedChatInputComposer.prototype), {
 			_repositoryControlsContainer: repositoryControls,
 			_repositoryControlsHome: repositoryControlsHome,
-			_updateBottomContainerVisibility: () => { },
+			_updateBottomContainerVisibility: () => {}
 		});
 		const placeRepositoryControls = SharedChatInputComposer.prototype.placeRepositoryControls as (this: typeof harness, container?: HTMLElement) => void;
-		const navigateRepositoryControls = (SharedChatInputComposer.prototype as unknown as {
-			_navigateRepositionedRepositoryControls(this: typeof harness, event: KeyboardEvent): void;
-		})._navigateRepositionedRepositoryControls;
+		const navigateRepositoryControls = (
+			SharedChatInputComposer.prototype as unknown as {
+				_navigateRepositionedRepositoryControls(this: typeof harness, event: KeyboardEvent): void;
+			}
+		)._navigateRepositionedRepositoryControls;
 		placeRepositoryControls.call(harness, pickerRow);
 		repositoryControls.addEventListener('keydown', event => navigateRepositoryControls.call(harness, event));
 
@@ -257,18 +301,21 @@ suite('New session composer layout', () => {
 		const backward = new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true });
 		controls[1].dispatchEvent(backward);
 
-		assert.deepStrictEqual({
-			forwardPrevented: forward.defaultPrevented,
-			branchFocused: afterForward === controls[1],
-			leavingPrevented: leaving.defaultPrevented,
-			backwardPrevented: backward.defaultPrevented,
-			worktreeFocused: document.activeElement === controls[0],
-		}, {
-			forwardPrevented: true,
-			branchFocused: true,
-			leavingPrevented: false,
-			backwardPrevented: true,
-			worktreeFocused: true,
-		});
+		assert.deepStrictEqual(
+			{
+				forwardPrevented: forward.defaultPrevented,
+				branchFocused: afterForward === controls[1],
+				leavingPrevented: leaving.defaultPrevented,
+				backwardPrevented: backward.defaultPrevented,
+				worktreeFocused: document.activeElement === controls[0]
+			},
+			{
+				forwardPrevented: true,
+				branchFocused: true,
+				leavingPrevented: false,
+				backwardPrevented: true,
+				worktreeFocused: true
+			}
+		);
 	});
 });

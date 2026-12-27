@@ -13,7 +13,7 @@ import { createDefaultModelArrays, DefaultModelContribution } from './defaultMod
 // The empty value uses the default utility behavior: a built-in model for a
 // Copilot main model, or no model for BYOK unless the user opts in.
 const defaultEntryLabel = localize('chat.utilityModel.defaultEntry.label', 'Default');
-const defaultEntryDescription = localize('chat.utilityModel.defaultEntry.description', "Use the default behavior for utility models");
+const defaultEntryDescription = localize('chat.utilityModel.defaultEntry.description', 'Use the default behavior for utility models');
 
 const utilityArrays = createDefaultModelArrays(defaultEntryLabel, defaultEntryDescription);
 const utilitySmallArrays = createDefaultModelArrays(defaultEntryLabel, defaultEntryDescription);
@@ -30,19 +30,21 @@ export class UtilityModelContribution extends DefaultModelContribution {
 	static readonly modelLabels = utilityArrays.modelLabels;
 	static readonly modelDescriptions = utilityArrays.modelDescriptions;
 
-	constructor(
-		@ILanguageModelsService languageModelsService: ILanguageModelsService,
-		@ILogService logService: ILogService,
-	) {
-		super(utilityArrays, {
-			configKey: ChatConfiguration.UtilityModel,
-			configSectionId: 'chatSidebar',
-			logPrefix: '[UtilityModel]',
-			filter: metadata => metadata.vendor !== COPILOT_VENDOR_ID,
-			storageFormat: 'vendorAndId',
-			defaultEntryLabel,
-			defaultEntryDescription,
-		}, languageModelsService, logService);
+	constructor(@ILanguageModelsService languageModelsService: ILanguageModelsService, @ILogService logService: ILogService) {
+		super(
+			utilityArrays,
+			{
+				configKey: ChatConfiguration.UtilityModel,
+				configSectionId: 'chatSidebar',
+				logPrefix: '[UtilityModel]',
+				filter: metadata => metadata.vendor !== COPILOT_VENDOR_ID,
+				storageFormat: 'vendorAndId',
+				defaultEntryLabel,
+				defaultEntryDescription
+			},
+			languageModelsService,
+			logService
+		);
 	}
 }
 
@@ -59,19 +61,21 @@ export class UtilitySmallModelContribution extends DefaultModelContribution {
 	static readonly modelLabels = utilitySmallArrays.modelLabels;
 	static readonly modelDescriptions = utilitySmallArrays.modelDescriptions;
 
-	constructor(
-		@ILanguageModelsService languageModelsService: ILanguageModelsService,
-		@ILogService logService: ILogService,
-	) {
-		super(utilitySmallArrays, {
-			configKey: ChatConfiguration.UtilitySmallModel,
-			configSectionId: 'chatSidebar',
-			logPrefix: '[UtilitySmallModel]',
-			filter: metadata => metadata.vendor !== COPILOT_VENDOR_ID,
-			storageFormat: 'vendorAndId',
-			defaultEntryLabel,
-			defaultEntryDescription,
-		}, languageModelsService, logService);
+	constructor(@ILanguageModelsService languageModelsService: ILanguageModelsService, @ILogService logService: ILogService) {
+		super(
+			utilitySmallArrays,
+			{
+				configKey: ChatConfiguration.UtilitySmallModel,
+				configSectionId: 'chatSidebar',
+				logPrefix: '[UtilitySmallModel]',
+				filter: metadata => metadata.vendor !== COPILOT_VENDOR_ID,
+				storageFormat: 'vendorAndId',
+				defaultEntryLabel,
+				defaultEntryDescription
+			},
+			languageModelsService,
+			logService
+		);
 	}
 }
 

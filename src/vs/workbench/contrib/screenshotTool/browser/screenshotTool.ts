@@ -16,7 +16,11 @@ import { IImageCarouselMarkUp } from '../../imageCarousel/browser/imageCarouselT
 import { IAnnotationEditorState } from './screenshotAnnotation.js';
 
 /** True while the screenshot tool lets the user select a capture or mark up a screenshot. */
-export const ScreenshotToolActiveContext = new RawContextKey<boolean>('screenshotToolActive', false, localize('screenshotToolActive', "Whether the screenshot tool is capturing or marking up a screenshot"));
+export const ScreenshotToolActiveContext = new RawContextKey<boolean>(
+	'screenshotToolActive',
+	false,
+	localize('screenshotToolActive', 'Whether the screenshot tool is capturing or marking up a screenshot')
+);
 
 export const IScreenshotToolService = createDecorator<IScreenshotToolService>('screenshotToolService');
 
@@ -28,7 +32,7 @@ export const enum ScreenshotToolEntryPoint {
 	BrowserAreaScreenshot = 'browserAreaScreenshot',
 	BrowserFullPageScreenshot = 'browserFullPageScreenshot',
 	/** A command or the Add Context item of chat that attach a screenshot of the window of another app. */
-	ChatAppWindow = 'chatAppWindow',
+	ChatAppWindow = 'chatAppWindow'
 }
 
 /** What a screenshot shows; `none` when it was cancelled or failed before anything was captured. */
@@ -39,7 +43,7 @@ export type ScreenshotToolOutcome = 'attached' | 'cancelled' | 'failed';
 /** Where an attached screenshot was edited, as reported in telemetry. */
 export const enum ScreenshotToolSurface {
 	Chat = 'chat',
-	IssueReporter = 'issueReporter',
+	IssueReporter = 'issueReporter'
 }
 
 export interface IScreenshotToolImage {
@@ -119,7 +123,11 @@ export interface IScreenshotToolService {
 	 * changes, while Cancel, Escape and `cancel` end it without them. A screenshot that is still loading shows once it
 	 * has loaded.
 	 */
-	markUp(container: HTMLElement, screenshot: IScreenshotToolEditable | Promise<IScreenshotToolEditable>, surface: ScreenshotToolSurface): IScreenshotToolMarkUp;
+	markUp(
+		container: HTMLElement,
+		screenshot: IScreenshotToolEditable | Promise<IScreenshotToolEditable>,
+		surface: ScreenshotToolSurface
+	): IScreenshotToolMarkUp;
 
 	/**
 	 * Remembers a screenshot attached to chat, so that it can be edited while it is attached. It is remembered for that
@@ -151,7 +159,7 @@ export function getScreenshotToolImageData(image: IScreenshotToolImage): { reado
 	const match = /^data:(?<mimeType>[^;,]+)[^,]*,(?<data>.*)$/.exec(image.dataUrl);
 	return {
 		data: decodeBase64(match?.groups?.data ?? ''),
-		mimeType: match?.groups?.mimeType ?? 'image/png',
+		mimeType: match?.groups?.mimeType ?? 'image/png'
 	};
 }
 
@@ -159,11 +167,13 @@ export function getScreenshotToolImageData(image: IScreenshotToolImage): { reado
 export function toImageCarouselMarkUp(markUp: IScreenshotToolMarkUp): IImageCarouselMarkUp {
 	return {
 		result: markUp.result.then(edit => edit && getScreenshotToolImageData(edit.image)),
-		get hasChanges() { return markUp.hasChanges; },
+		get hasChanges() {
+			return markUp.hasChanges;
+		},
 		focus: () => markUp.focus(),
 		finish: () => markUp.finish(),
 		cancel: () => markUp.cancel(),
-		dispose: () => markUp.dispose(),
+		dispose: () => markUp.dispose()
 	};
 }
 

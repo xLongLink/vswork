@@ -3,7 +3,21 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { env, ExtensionContext, workspace, window, Disposable, commands, Uri, version as vscodeVersion, WorkspaceFolder, LogOutputChannel, l10n, LogLevel, languages } from 'vscode';
+import {
+	env,
+	ExtensionContext,
+	workspace,
+	window,
+	Disposable,
+	commands,
+	Uri,
+	version as vscodeVersion,
+	WorkspaceFolder,
+	LogOutputChannel,
+	l10n,
+	LogLevel,
+	languages
+} from 'vscode';
 import { findGit, Git, IGit } from './git';
 import { Model } from './model';
 import { CommandCenter } from './commands';
@@ -38,7 +52,12 @@ export async function deactivate(): Promise<void> {
 	}
 }
 
-async function createModel(context: ExtensionContext, logger: LogOutputChannel, telemetryReporter: TelemetryReporter, disposables: Disposable[]): Promise<{ model: Model; cloneManager: CloneManager }> {
+async function createModel(
+	context: ExtensionContext,
+	logger: LogOutputChannel,
+	telemetryReporter: TelemetryReporter,
+	disposables: Disposable[]
+): Promise<{ model: Model; cloneManager: CloneManager }> {
 	const pathValue = workspace.getConfiguration('git').get<string | string[]>('path');
 	let pathHints = Array.isArray(pathValue) ? pathValue : pathValue ? [pathValue] : [];
 
@@ -50,19 +69,23 @@ async function createModel(context: ExtensionContext, logger: LogOutputChannel, 
 		pathHints = pathHints.filter(p => path.isAbsolute(p));
 	}
 
-	const info = await findGit(pathHints, gitPath => {
-		logger.info(l10n.t('[main] Validating found git in: "{0}"', gitPath));
-		if (excludes.length === 0) {
-			return true;
-		}
+	const info = await findGit(
+		pathHints,
+		gitPath => {
+			logger.info(l10n.t('[main] Validating found git in: "{0}"', gitPath));
+			if (excludes.length === 0) {
+				return true;
+			}
 
-		const normalized = path.normalize(gitPath).replace(/[\r\n]+$/, '');
-		const skip = excludes.some(e => normalized.startsWith(e));
-		if (skip) {
-			logger.info(l10n.t('[main] Skipped found git in: "{0}"', gitPath));
-		}
-		return !skip;
-	}, logger);
+			const normalized = path.normalize(gitPath).replace(/[\r\n]+$/, '');
+			const skip = excludes.some(e => normalized.startsWith(e));
+			if (skip) {
+				logger.info(l10n.t('[main] Skipped found git in: "{0}"', gitPath));
+			}
+			return !skip;
+		},
+		logger
+	);
 
 	let ipcServer: IPCServer | undefined = undefined;
 
@@ -89,7 +112,7 @@ async function createModel(context: ExtensionContext, logger: LogOutputChannel, 
 		gitPath: info.path,
 		userAgent: `git/${info.version} (${os.version() ?? os.type()} ${os.release()}; ${os.platform()} ${os.arch()}) vscode/${vscodeVersion} (${env.appName})`,
 		version: info.version,
-		env: environment,
+		env: environment
 	});
 	const model = new Model(git, askpass, context.globalState, context.workspaceState, logger, telemetryReporter);
 	disposables.push(model);
@@ -101,7 +124,7 @@ async function createModel(context: ExtensionContext, logger: LogOutputChannel, 
 	onRepository();
 
 	const onOutput = (str: string) => {
-		const lines = str.split(/\r?\n/mg);
+		const lines = str.split(/\r?\n/gm);
 
 		while (/^\s*$/.test(lines[lines.length - 1])) {
 			lines.pop();
@@ -149,7 +172,7 @@ async function isGitRepository(folder: WorkspaceFolder): Promise<boolean> {
 	const dotGit = path.join(folder.uri.fsPath, '.git');
 
 	try {
-		const dotGitStat = await new Promise<fs.Stats>((c, e) => fs.stat(dotGit, (err, stat) => err ? e(err) : c(stat)));
+		const dotGitStat = await new Promise<fs.Stats>((c, e) => fs.stat(dotGit, (err, stat) => (err ? e(err) : c(stat))));
 		return dotGitStat.isDirectory();
 	} catch (err) {
 		return false;
@@ -175,7 +198,7 @@ async function warnAboutMissingGit(): Promise<void> {
 	}
 
 	const download = l10n.t('Download Git');
-	const neverShowAgain = l10n.t('Don\'t Show Again');
+	const neverShowAgain = l10n.t("Don't Show Again");
 	const choice = await window.showWarningMessage(
 		l10n.t('Git not found. Install it or configure it using the "git.path" setting.'),
 		{ notificationId: 'git.missing' },
@@ -277,7 +300,7 @@ async function checkGitv1(info: IGit): Promise<void> {
 	}
 
 	const update = l10n.t('Update Git');
-	const neverShowAgain = l10n.t('Don\'t Show Again');
+	const neverShowAgain = l10n.t("Don't Show Again");
 
 	const choice = await window.showWarningMessage(
 		l10n.t('You seem to have git "{0}" installed. Code works best with git >= 2', info.version),
@@ -306,7 +329,7 @@ async function checkGitWindows(info: IGit): Promise<void> {
 	}
 
 	const update = l10n.t('Update Git');
-	const neverShowAgain = l10n.t('Don\'t Show Again');
+	const neverShowAgain = l10n.t("Don't Show Again");
 	const choice = await window.showWarningMessage(
 		l10n.t('There are known issues with the installed Git "{0}". Please update to Git >= 2.27 for the git features to work correctly.', info.version),
 		{ notificationId: 'git.windowsVersion' },

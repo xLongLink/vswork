@@ -14,7 +14,6 @@ import { GitHubAuthorizationContext } from '../common/githubTypes.js';
 import { GITHUB_CHANNEL_NAME, GITHUB_CREDENTIALS_CHANNEL_NAME, IGitHubCredentialBroker, ISharedProcessGitHubService } from '../common/remote/ipc.js';
 import { GitHubChannelClient, GitHubCredentialsChannel } from '../common/remote/ipcClient.js';
 
-
 class SharedProcessGitHubService extends Disposable implements ISharedProcessGitHubService {
 	declare readonly _serviceBrand: undefined;
 	private readonly client: GitHubChannelClient;
@@ -22,7 +21,7 @@ class SharedProcessGitHubService extends Disposable implements ISharedProcessGit
 	constructor(
 		@ISharedProcessService sharedProcessService: ISharedProcessService,
 		@IGitHubCredentialBroker credentialBroker: IGitHubCredentialBroker,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 		sharedProcessService.registerChannel(GITHUB_CREDENTIALS_CHANNEL_NAME, this._register(new GitHubCredentialsChannel(credentialBroker)));

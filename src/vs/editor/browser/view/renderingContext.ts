@@ -79,7 +79,6 @@ export abstract class RestrictedRenderingContext {
 	public getDecorationsInViewport(): ViewModelDecoration[] {
 		return this.viewportData.getDecorationsInViewport();
 	}
-
 }
 
 export class RenderingContext extends RestrictedRenderingContext {
@@ -116,7 +115,10 @@ export class RenderingContext extends RestrictedRenderingContext {
 			if (!viewLinesGpu) {
 				return domRanges;
 			}
-			return mergeLinesVisibleRanges(domRanges, gpuRanges ? gpuRanges[i] : viewLinesGpu.linesVisibleRangesForRange(request.range, request.includeNewLines));
+			return mergeLinesVisibleRanges(
+				domRanges,
+				gpuRanges ? gpuRanges[i] : viewLinesGpu.linesVisibleRangesForRange(request.range, request.includeNewLines)
+			);
 		});
 	}
 
@@ -175,8 +177,8 @@ export class LineVisibleRanges {
 		/**
 		 * Indicates if the requested range does not end in this line, but continues on the next line.
 		 */
-		public readonly continuesOnNextLine: boolean,
-	) { }
+		public readonly continuesOnNextLine: boolean
+	) {}
 }
 
 export class HorizontalRange {
@@ -243,6 +245,5 @@ export class VisibleRanges {
 	constructor(
 		public readonly outsideRenderedLine: boolean,
 		public readonly ranges: FloatHorizontalRange[]
-	) {
-	}
+	) {}
 }

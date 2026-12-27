@@ -54,21 +54,13 @@ export abstract class CodeEditorView extends Disposable {
 	constructor(
 		private readonly instantiationService: IInstantiationService,
 		public readonly viewModel: IObservable<undefined | MergeEditorViewModel>,
-		private readonly configurationService: IConfigurationService,
+		private readonly configurationService: IConfigurationService
 	) {
 		super();
 		this.model = this.viewModel.map(m => /** @description model */ m?.model);
 		this.htmlElements = h('div.code-view', [
-			h('div.header@header', [
-				h('span.title@title'),
-				h('span.description@description'),
-				h('span.detail@detail'),
-				h('span.toolbar@toolbar'),
-			]),
-			h('div.container', [
-				h('div.gutter@gutterDiv'),
-				h('div@editor'),
-			]),
+			h('div.header@header', [h('span.title@title'), h('span.description@description'), h('span.detail@detail'), h('span.toolbar@toolbar')]),
+			h('div.container', [h('div.gutter@gutterDiv'), h('div@editor')])
 		]);
 		this._onDidViewChange = this._register(new Emitter<IViewSize | undefined>());
 		this.view = {
@@ -82,7 +74,7 @@ export abstract class CodeEditorView extends Disposable {
 				setStyle(this.htmlElements.root, { width, height, top, left });
 				this.editor.layout({
 					width: width - this.htmlElements.gutterDiv.clientWidth,
-					height: height - this.htmlElements.header.clientHeight,
+					height: height - this.htmlElements.header.clientHeight
 				});
 			}
 			// preferredWidth?: number | undefined;
@@ -98,23 +90,19 @@ export abstract class CodeEditorView extends Disposable {
 			this.htmlElements.editor,
 			{},
 			{
-				contributions: this.getEditorContributions(),
+				contributions: this.getEditorContributions()
 			}
 		);
-		this.isFocused = observableFromEvent(this,
-			Event.any(this.editor.onDidBlurEditorWidget, this.editor.onDidFocusEditorWidget),
-			() => /** @description editor.hasWidgetFocus */ this.editor.hasWidgetFocus()
+		this.isFocused = observableFromEvent(this, Event.any(this.editor.onDidBlurEditorWidget, this.editor.onDidFocusEditorWidget), () =>
+			/** @description editor.hasWidgetFocus */ this.editor.hasWidgetFocus()
 		);
-		this.cursorPosition = observableFromEvent(this,
-			this.editor.onDidChangeCursorPosition,
-			() => /** @description editor.getPosition */ this.editor.getPosition()
+		this.cursorPosition = observableFromEvent(this, this.editor.onDidChangeCursorPosition, () =>
+			/** @description editor.getPosition */ this.editor.getPosition()
 		);
-		this.selection = observableFromEvent(this,
-			this.editor.onDidChangeCursorSelection,
-			() => /** @description editor.getSelections */ this.editor.getSelections()
+		this.selection = observableFromEvent(this, this.editor.onDidChangeCursorSelection, () =>
+			/** @description editor.getSelections */ this.editor.getSelections()
 		);
 		this.cursorLineNumber = this.cursorPosition.map(p => /** @description cursorPosition.lineNumber */ p?.lineNumber);
-
 	}
 
 	protected getEditorContributions(): IEditorContributionDescription[] {
@@ -150,16 +138,12 @@ export function createSelectionsAutorun(
 }
 
 export class TitleMenu extends Disposable {
-	constructor(
-		menuId: MenuId,
-		targetHtmlElement: HTMLElement,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(menuId: MenuId, targetHtmlElement: HTMLElement, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		const toolbar = instantiationService.createInstance(MenuWorkbenchToolBar, targetHtmlElement, menuId, {
 			menuOptions: { renderShortTitle: true },
-			toolbarOptions: { primaryGroup: (g) => g === 'primary' }
+			toolbarOptions: { primaryGroup: g => g === 'primary' }
 		});
 		this._store.add(toolbar);
 	}

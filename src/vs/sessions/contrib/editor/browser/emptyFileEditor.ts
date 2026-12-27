@@ -26,11 +26,14 @@ import { SessionsEmptyStateLayout } from '../../../../workbench/browser/parts/se
 import { EmptyFileEditorSearch } from './emptyFileEditorSearch.js';
 import { EmptyFileEditorInput } from '../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 
-export const EmptyFileEditorFocusedContext = new RawContextKey<boolean>('emptyFileEditorFocused', false, localize('emptyFileEditorFocused', "Whether focus is in the empty Files editor."));
+export const EmptyFileEditorFocusedContext = new RawContextKey<boolean>(
+	'emptyFileEditorFocused',
+	false,
+	localize('emptyFileEditorFocused', 'Whether focus is in the empty Files editor.')
+);
 export const OPEN_FILE_IN_EMPTY_EDITOR_COMMAND_ID = 'workbench.action.agentSessions.openFileInEmptyEditor';
 
 export class EmptyFileEditor extends EditorPane {
-
 	static readonly ID = EmptyFileEditorInput.EDITOR_ID;
 	private readonly inputDisposables = this._register(new MutableDisposable<DisposableStore>());
 	private container: HTMLElement | undefined;
@@ -44,41 +47,50 @@ export class EmptyFileEditor extends EditorPane {
 		@IStorageService storageService: IStorageService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super(EmptyFileEditor.ID, group, telemetryService, themeService, storageService);
 	}
 
 	protected override createEditor(parent: HTMLElement): void {
 		// Focusable so the editor area owns keyboard focus (e.g. for Cmd+N) once the editor is focused.
-		const container = this.container = append(parent, $('.empty-file-editor', {
-			tabIndex: 0,
-			role: 'group',
-			'aria-label': localize('emptyFileEditor.ariaLabel', "Files editor"),
-		}));
+		const container = (this.container = append(
+			parent,
+			$('.empty-file-editor', {
+				tabIndex: 0,
+				role: 'group',
+				'aria-label': localize('emptyFileEditor.ariaLabel', 'Files editor')
+			})
+		));
 		container.style.outline = 'none';
 		const content = append(container, $('.empty-file-editor-content'));
 
 		// Like an empty editor group, double-clicking empty space opens an untitled file.
-		this._register(addDisposableListener(container, EventType.DBLCLICK, event => {
-			if (isHTMLElement(event.target) && event.target.closest('.empty-file-editor-search, .empty-file-editor-actions')) {
-				return;
-			}
-			EventHelper.stop(event);
-			void this.commandService.executeCommand(NEW_UNTITLED_FILE_COMMAND_ID);
-		}));
+		this._register(
+			addDisposableListener(container, EventType.DBLCLICK, event => {
+				if (isHTMLElement(event.target) && event.target.closest('.empty-file-editor-search, .empty-file-editor-actions')) {
+					return;
+				}
+				EventHelper.stop(event);
+				void this.commandService.executeCommand(NEW_UNTITLED_FILE_COMMAND_ID);
+			})
+		);
 		const searchContainer = append(content, $('.empty-file-editor-search'));
 		this.search = this._register(this.instantiationService.createInstance(EmptyFileEditorSearch, searchContainer));
 
 		const actions = append(content, $('.empty-file-editor-actions.sessions-watermark-actions'));
 		const scopedContextKeyService = this._register(this.contextKeyService.createScoped(container));
 		EmptyFileEditorFocusedContext.bindTo(scopedContextKeyService).set(true);
-		const scopedInstantiationService = this._register(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService])));
-		this._register(scopedInstantiationService.createInstance(SessionsEmptyStateActions, actions, AgentsWindowMenus.EmptyFileEditorActions, {
-			ariaLabel: localize('emptyFileEditor.actions', "Files"),
-			telemetrySource: 'emptyFileEditor.actions',
-			menuOptions: { arg: this },
-		}));
+		const scopedInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		);
+		this._register(
+			scopedInstantiationService.createInstance(SessionsEmptyStateActions, actions, AgentsWindowMenus.EmptyFileEditorActions, {
+				ariaLabel: localize('emptyFileEditor.actions', 'Files'),
+				telemetrySource: 'emptyFileEditor.actions',
+				menuOptions: { arg: this }
+			})
+		);
 		this.emptyStateLayout = this._register(new SessionsEmptyStateLayout(container, [content], actions));
 	}
 
@@ -86,7 +98,12 @@ export class EmptyFileEditor extends EditorPane {
 		this.search?.show();
 	}
 
-	override async setInput(input: EmptyFileEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: EmptyFileEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		if (token.isCancellationRequested) {
 			return;

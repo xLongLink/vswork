@@ -15,9 +15,9 @@ import type { MarkdownEditorVersion } from '../preview/markdownEditorProtocol';
 export class TestEditorText implements MarkdownEditorText {
 	revision = 0;
 	version: MarkdownEditorVersion = { serverRevision: 1, clientRevision: 0 };
-	drain: () => Promise<void> = async () => { };
+	drain: () => Promise<void> = async () => {};
 
-	constructor(public text: string) { }
+	constructor(public text: string) {}
 
 	/** The editor text changed (to `text`, if given): offsets sent before no longer apply. */
 	change(text = this.text): void {
@@ -28,6 +28,6 @@ export class TestEditorText implements MarkdownEditorText {
 
 	trackFromEditor(version: MarkdownEditorVersion, offset: number): TrackedOffset | undefined {
 		const current = version.serverRevision === this.version.serverRevision && version.clientRevision === this.version.clientRevision;
-		return current && offset >= 0 && offset <= this.text.length ? { offset, dispose: () => { } } : undefined;
+		return current && offset >= 0 && offset <= this.text.length ? { offset, dispose: () => {} } : undefined;
 	}
 }

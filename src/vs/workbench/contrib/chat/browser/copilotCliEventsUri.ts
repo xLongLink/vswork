@@ -46,7 +46,11 @@ export function getCopilotCliSessionRawId(sessionResource: URI | undefined): str
 	if (!sessionResource) {
 		return undefined;
 	}
-	if (sessionResource.scheme !== COPILOT_CLI_LOCAL_AH_SCHEME && sessionResource.scheme !== COPILOT_CLI_EH_SCHEME && !parseRemoteAuthorityFromScheme(sessionResource.scheme)) {
+	if (
+		sessionResource.scheme !== COPILOT_CLI_LOCAL_AH_SCHEME &&
+		sessionResource.scheme !== COPILOT_CLI_EH_SCHEME &&
+		!parseRemoteAuthorityFromScheme(sessionResource.scheme)
+	) {
 		return undefined;
 	}
 	return getRawSessionId(sessionResource);
@@ -67,7 +71,11 @@ export function getCopilotCliSessionRawId(sessionResource: URI | undefined): str
  * Copilot CLI session type and can carry the same raw id as a local one, but is
  * a different session and must never be deduped against it.
  */
-export function dedupeMigratedCopilotCliSessions<T>(items: readonly T[], resourceOf: (item: T) => URI, isUnopenedTwin: (item: T) => boolean = () => false): T[] {
+export function dedupeMigratedCopilotCliSessions<T>(
+	items: readonly T[],
+	resourceOf: (item: T) => URI,
+	isUnopenedTwin: (item: T) => boolean = () => false
+): T[] {
 	let legacyRawIds: Set<string> | undefined;
 	for (const item of items) {
 		const resource = resourceOf(item);

@@ -11,7 +11,6 @@ import { MessageBoxOptions } from '../../../base/parts/sandbox/common/electronTy
 import { IProductService } from '../../product/common/productService.js';
 
 export interface IMassagedMessageBoxOptions {
-
 	/**
 	 * OS massaged message box options.
 	 */
@@ -45,7 +44,6 @@ export function massageMessageBoxOptions(options: MessageBoxOptions, productServ
 		const cancelButton = typeof cancelId === 'number' ? buttons[cancelId] : undefined;
 
 		if (isLinux || useLegacyMacOSButtonOrder) {
-
 			// Linux: the GNOME HIG (https://developer.gnome.org/hig/patterns/feedback/dialogs.html?highlight=dialog)
 			// recommend the following:
 			// "Always ensure that the cancel button appears first, before the affirmative button. In left-to-right
@@ -77,7 +75,6 @@ export function massageMessageBoxOptions(options: MessageBoxOptions, productServ
 				}
 			}
 		} else if (isWindows) {
-
 			// Windows: the HIG (https://learn.microsoft.com/en-us/windows/win32/uxguide/win-dialog-box)
 			// recommend the following:
 			// "One of the following sets of concise commands: Yes/No, Yes/No/Cancel, [Do it]/Cancel,

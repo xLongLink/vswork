@@ -14,11 +14,13 @@ export class NotebookSerializer extends NotebookSerializerBase {
 
 	constructor(context: vscode.ExtensionContext) {
 		super(context);
-		context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('ipynb.experimental.serialization')) {
-				this.experimentalSave = vscode.workspace.getConfiguration('ipynb').get('experimental.serialization', true);
-			}
-		}));
+		context.subscriptions.push(
+			vscode.workspace.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('ipynb.experimental.serialization')) {
+					this.experimentalSave = vscode.workspace.getConfiguration('ipynb').get('experimental.serialization', true);
+				}
+			})
+		);
 	}
 
 	override dispose() {
@@ -51,13 +53,13 @@ export class NotebookSerializer extends NotebookSerializerBase {
 		}
 		const entry = vscode.Uri.joinPath(this.context.extensionUri, 'dist', 'browser', 'notebookSerializerWorker.js');
 		this.worker = new Worker(entry.toString());
-		this.worker.addEventListener('exit', (exitCode) => {
+		this.worker.addEventListener('exit', exitCode => {
 			if (!this.disposed) {
 				console.error(`IPynb Notebook Serializer Worker exited unexpectedly`, exitCode);
 			}
 			this.worker = undefined;
 		});
-		this.worker.onmessage = (e) => {
+		this.worker.onmessage = e => {
 			const result = e.data as { id: string; data: Uint8Array };
 			const task = this.tasks.get(result.id);
 			if (task) {
@@ -65,7 +67,7 @@ export class NotebookSerializer extends NotebookSerializerBase {
 				this.tasks.delete(result.id);
 			}
 		};
-		this.worker.onerror = (err) => {
+		this.worker.onerror = err => {
 			if (!this.disposed) {
 				console.error(`IPynb Notebook Serializer Worker errored unexpectedly`, err);
 			}

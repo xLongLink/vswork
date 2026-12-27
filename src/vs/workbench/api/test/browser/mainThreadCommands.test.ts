@@ -27,12 +27,10 @@ import { ExtHostRpcService } from '../../common/extHostRpcService.js';
 import { IExtHostTelemetry } from '../../common/extHostTelemetry.js';
 
 suite('MainThreadCommands', function () {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('dispose on unregister', function () {
-
-		const commands = new MainThreadCommands(SingleProxyRPCProtocol(null), undefined!, new class extends mock<IExtensionService>() { });
+		const commands = new MainThreadCommands(SingleProxyRPCProtocol(null), undefined!, new (class extends mock<IExtensionService>() {})());
 		assert.strictEqual(CommandsRegistry.getCommand('foo'), undefined);
 
 		// register
@@ -44,12 +42,10 @@ suite('MainThreadCommands', function () {
 		assert.strictEqual(CommandsRegistry.getCommand('foo'), undefined);
 
 		commands.dispose();
-
 	});
 
 	test('unregister all on dispose', function () {
-
-		const commands = new MainThreadCommands(SingleProxyRPCProtocol(null), undefined!, new class extends mock<IExtensionService>() { });
+		const commands = new MainThreadCommands(SingleProxyRPCProtocol(null), undefined!, new (class extends mock<IExtensionService>() {})());
 		assert.strictEqual(CommandsRegistry.getCommand('foo'), undefined);
 
 		commands.$registerCommand('foo');
@@ -65,24 +61,23 @@ suite('MainThreadCommands', function () {
 	});
 
 	test('activate and throw when needed', async function () {
-
 		const activations: string[] = [];
 		const runs: string[] = [];
 
 		const commands = new MainThreadCommands(
 			SingleProxyRPCProtocol(null),
-			new class extends mock<ICommandService>() {
+			new (class extends mock<ICommandService>() {
 				override executeCommand<T>(id: string): Promise<T | undefined> {
 					runs.push(id);
 					return Promise.resolve(undefined);
 				}
-			},
-			new class extends mock<IExtensionService>() {
+			})(),
+			new (class extends mock<IExtensionService>() {
 				override activateByEvent(id: string) {
 					activations.push(id);
 					return Promise.resolve();
 				}
-			}
+			})()
 		);
 
 		// case 1: arguments and retry
@@ -116,17 +111,48 @@ suite('MainThreadCommands', function () {
 			const mainThreadRpc = store.add(new RPCProtocol({ onMessage: toMainThread.event, send: message => queueMicrotask(() => toExtHost.fire(message)) }));
 			const extHostRpc = store.add(new RPCProtocol({ onMessage: toExtHost.event, send: message => queueMicrotask(() => toMainThread.fire(message)) }));
 
-			const extHostCommands = new ExtHostCommands(new ExtHostRpcService(extHostRpc), new NullLogService(), new class extends mock<IExtHostTelemetry>() { });
+			const extHostCommands = new ExtHostCommands(
+				new ExtHostRpcService(extHostRpc),
+				new NullLogService(),
+				new (class extends mock<IExtHostTelemetry>() {})()
+			);
 			const crossedRpc: unknown[] = [];
-			extHostCommands.registerArgumentProcessor({ processArgument: arg => { crossedRpc.push(arg); return arg; } });
+			extHostCommands.registerArgumentProcessor({
+				processArgument: arg => {
+					crossedRpc.push(arg);
+					return arg;
+				}
+			});
 			// Registers the production argument processor for chat view contexts.
-			store.add(new ExtHostChatAgents2(SingleProxyRPCProtocol(new class extends mock<MainThreadChatAgentsShape2>() { }), new NullLogService(), extHostCommands, undefined!, undefined!, undefined!, undefined!, undefined!, undefined!));
+			store.add(
+				new ExtHostChatAgents2(
+					SingleProxyRPCProtocol(new (class extends mock<MainThreadChatAgentsShape2>() {})()),
+					new NullLogService(),
+					extHostCommands,
+					undefined!,
+					undefined!,
+					undefined!,
+					undefined!,
+					undefined!,
+					undefined!
+				)
+			);
 			extHostRpc.set(ExtHostContext.ExtHostCommands, extHostCommands);
 			const received: unknown[][] = [];
 			// `registerCommand` takes a generic callback, which requires an `any` return type here.
-			store.add(extHostCommands.registerCommand(false, 'demo.analyze', (...args: unknown[]): any => { received.push(args); }));
+			store.add(
+				extHostCommands.registerCommand(false, 'demo.analyze', (...args: unknown[]): any => {
+					received.push(args);
+				})
+			);
 
-			const commands = store.add(new MainThreadCommands(upcastPartial<IExtHostContext>({ getProxy: identifier => mainThreadRpc.getProxy(identifier) }), undefined!, new class extends mock<IExtensionService>() { }));
+			const commands = store.add(
+				new MainThreadCommands(
+					upcastPartial<IExtHostContext>({ getProxy: identifier => mainThreadRpc.getProxy(identifier) }),
+					undefined!,
+					new (class extends mock<IExtensionService>() {})()
+				)
+			);
 			mainThreadRpc.set(MainContext.MainThreadCommands, commands);
 			commands.$registerCommand('demo.analyze');
 
@@ -136,13 +162,18 @@ suite('MainThreadCommands', function () {
 			await handler(undefined!, createChatInputToolbarContext(createCircularChatWidget(inputUri, sessionResource)));
 			await handler(undefined!, createChatInputToolbarContext(createCircularChatWidget(inputUri, undefined)));
 
-			assert.deepStrictEqual({
-				crossedRpc: crossedRpc.map(arg => isChatViewTitleActionContext(arg) ? { sessionResource: arg.sessionResource.toString(), inputUri: arg.inputUri?.toString() } : arg),
-				received,
-			}, {
-				crossedRpc: [{ sessionResource: sessionResource.toString(), inputUri: inputUri.toString() }, null],
-				received: [[null], [null]],
-			});
+			assert.deepStrictEqual(
+				{
+					crossedRpc: crossedRpc.map(arg =>
+						isChatViewTitleActionContext(arg) ? { sessionResource: arg.sessionResource.toString(), inputUri: arg.inputUri?.toString() } : arg
+					),
+					received
+				},
+				{
+					crossedRpc: [{ sessionResource: sessionResource.toString(), inputUri: inputUri.toString() }, null],
+					received: [[null], [null]]
+				}
+			);
 		} finally {
 			store.dispose();
 		}

@@ -22,7 +22,6 @@ import { ACTIVE_GROUP, SIDE_GROUP } from '../../../../../services/editor/common/
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
 
 suite('AgentSessionsOpener', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** The opener consults the agent host to redirect legacy Copilot CLI resources. */
@@ -36,7 +35,7 @@ suite('AgentSessionsOpener', () => {
 			handleOpenSessionResource: async (_accessor, candidate) => {
 				handledResource = candidate;
 				return true;
-			},
+			}
 		};
 		const registration = sessionOpenerRegistry.registerParticipant(participant);
 
@@ -55,18 +54,21 @@ suite('AgentSessionsOpener', () => {
 		const resource = URI.parse('test-session://provider/session');
 		const session = upcastPartial<IAgentSession>({ resource });
 		let resolvedResource: URI | undefined;
-		instantiationService.stub(IAgentSessionsService, upcastPartial<IAgentSessionsService>({
-			getSession: candidate => {
-				resolvedResource = candidate;
-				return session;
-			},
-		}));
+		instantiationService.stub(
+			IAgentSessionsService,
+			upcastPartial<IAgentSessionsService>({
+				getSession: candidate => {
+					resolvedResource = candidate;
+					return session;
+				}
+			})
+		);
 		let handledSession: IAgentSession | undefined;
 		const participant: ISessionOpenerParticipant = {
 			handleOpenSession: async (_accessor, candidate) => {
 				handledSession = candidate;
 				return true;
-			},
+			}
 		};
 		const registration = sessionOpenerRegistry.registerParticipant(participant);
 
@@ -81,89 +83,120 @@ suite('AgentSessionsOpener', () => {
 
 	test('a list click opens the session in an editor when chat.viewSessions.openChatIn is editorArea, like a file: in the active group, or to the side with a modifier', async () => {
 		const resource = URI.parse('test-session://provider/session');
-		const session = upcastPartial<IAgentSession>({ resource, providerType: 'test-session', label: 'Session', setRead: () => { } });
+		const session = upcastPartial<IAgentSession>({ resource, providerType: 'test-session', label: 'Session', setRead: () => {} });
 		const open = async (openInEditor: boolean, existing: 'none' | 'chatView' | 'editor', sideBySide = false) => {
 			const instantiationService = disposables.add(new TestInstantiationService());
 			instantiationService.stub(ILogService, new NullLogService());
-			instantiationService.stub(IConfigurationService, new TestConfigurationService({ [ChatConfiguration.ChatViewSessionsOpenChatIn]: openInEditor ? ChatViewSessionsOpenChatIn.EditorArea : ChatViewSessionsOpenChatIn.ChatPanel }));
+			instantiationService.stub(
+				IConfigurationService,
+				new TestConfigurationService({
+					[ChatConfiguration.ChatViewSessionsOpenChatIn]: openInEditor ? ChatViewSessionsOpenChatIn.EditorArea : ChatViewSessionsOpenChatIn.ChatPanel
+				})
+			);
 			instantiationService.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false }));
 			instantiationService.stub(INotificationService, upcastPartial<INotificationService>({ error: () => undefined }));
-			instantiationService.stub(IChatSessionsService, upcastPartial<IChatSessionsService>({
-				activateChatSessionItemProvider: async () => undefined,
-				canResolveChatSession: async () => true,
-			}));
+			instantiationService.stub(
+				IChatSessionsService,
+				upcastPartial<IChatSessionsService>({
+					activateChatSessionItemProvider: async () => undefined,
+					canResolveChatSession: async () => true
+				})
+			);
 			let opened: { target: unknown; revealIfOpened: boolean | undefined } | undefined;
-			instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-				getWidgetBySessionResource: () => existing === 'none' ? undefined : upcastPartial<IChatWidget>({
-					viewContext: existing === 'chatView' ? { viewId: 'workbench.panel.chat.view.copilot' } : {},
-				}),
-				openSession: async (_resource, target, options) => {
-					opened = { target, revealIfOpened: options?.revealIfOpened };
-					return undefined;
-				},
-			}));
+			instantiationService.stub(
+				IChatWidgetService,
+				upcastPartial<IChatWidgetService>({
+					getWidgetBySessionResource: () =>
+						existing === 'none'
+							? undefined
+							: upcastPartial<IChatWidget>({
+									viewContext: existing === 'chatView' ? { viewId: 'workbench.panel.chat.view.copilot' } : {}
+								}),
+					openSession: async (_resource, target, options) => {
+						opened = { target, revealIfOpened: options?.revealIfOpened };
+						return undefined;
+					}
+				})
+			);
 			await instantiationService.invokeFunction(openSession, session, sideBySide ? { sideBySide } : undefined);
 			return opened;
 		};
 
-		assert.deepStrictEqual({
-			chatView: await open(false, 'none'),
-			modifierWithoutSetting: await open(false, 'none', true),
-			// No widget: the session is not open, or only as an inactive tab; the editor service looks for that tab.
-			noWidget: await open(true, 'none'),
-			movedFromChatView: await open(true, 'chatView'),
-			revealedEditor: await open(true, 'editor'),
-			toTheSide: await open(true, 'editor', true),
-		}, {
-			chatView: { target: ChatViewPaneTarget, revealIfOpened: true },
-			modifierWithoutSetting: { target: ACTIVE_GROUP, revealIfOpened: true },
-			noWidget: { target: ACTIVE_GROUP, revealIfOpened: true },
-			movedFromChatView: { target: ACTIVE_GROUP, revealIfOpened: false },
-			revealedEditor: { target: ACTIVE_GROUP, revealIfOpened: true },
-			toTheSide: { target: SIDE_GROUP, revealIfOpened: false },
-		});
+		assert.deepStrictEqual(
+			{
+				chatView: await open(false, 'none'),
+				modifierWithoutSetting: await open(false, 'none', true),
+				// No widget: the session is not open, or only as an inactive tab; the editor service looks for that tab.
+				noWidget: await open(true, 'none'),
+				movedFromChatView: await open(true, 'chatView'),
+				revealedEditor: await open(true, 'editor'),
+				toTheSide: await open(true, 'editor', true)
+			},
+			{
+				chatView: { target: ChatViewPaneTarget, revealIfOpened: true },
+				modifierWithoutSetting: { target: ACTIVE_GROUP, revealIfOpened: true },
+				noWidget: { target: ACTIVE_GROUP, revealIfOpened: true },
+				movedFromChatView: { target: ACTIVE_GROUP, revealIfOpened: false },
+				revealedEditor: { target: ACTIVE_GROUP, revealIfOpened: true },
+				toTheSide: { target: SIDE_GROUP, revealIfOpened: false }
+			}
+		);
 	});
 
 	test('a list click opens the session in the editor area when chat.viewSessions.openChatIn is editorArea, and reveals a tab that is open, also in a remote window, but not in the Agents window', async () => {
 		const resource = URI.parse('test-session://provider/session');
-		const session = upcastPartial<IAgentSession>({ resource, providerType: 'test-session', label: 'Session', setRead: () => { } });
+		const session = upcastPartial<IAgentSession>({ resource, providerType: 'test-session', label: 'Session', setRead: () => {} });
 		const open = async (openChatIn: string, window: 'local' | 'remote' | 'sessions' = 'local', existing: 'none' | 'editor' = 'none') => {
 			const instantiationService = disposables.add(new TestInstantiationService());
 			instantiationService.stub(ILogService, new NullLogService());
 			instantiationService.stub(IConfigurationService, new TestConfigurationService({ [ChatConfiguration.ChatViewSessionsOpenChatIn]: openChatIn }));
-			instantiationService.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ remoteAuthority: window === 'remote' ? 'ssh-remote+host' : undefined, isSessionsWindow: window === 'sessions' }));
+			instantiationService.stub(
+				IWorkbenchEnvironmentService,
+				upcastPartial<IWorkbenchEnvironmentService>({
+					remoteAuthority: window === 'remote' ? 'ssh-remote+host' : undefined,
+					isSessionsWindow: window === 'sessions'
+				})
+			);
 			instantiationService.stub(INotificationService, upcastPartial<INotificationService>({ error: () => undefined }));
-			instantiationService.stub(IChatSessionsService, upcastPartial<IChatSessionsService>({
-				activateChatSessionItemProvider: async () => undefined,
-				canResolveChatSession: async () => true,
-			}));
+			instantiationService.stub(
+				IChatSessionsService,
+				upcastPartial<IChatSessionsService>({
+					activateChatSessionItemProvider: async () => undefined,
+					canResolveChatSession: async () => true
+				})
+			);
 			let opened: { target: unknown; revealIfOpened: boolean | undefined } | undefined;
-			instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-				getWidgetBySessionResource: () => existing === 'none' ? undefined : upcastPartial<IChatWidget>({ viewContext: {} }),
-				openSession: async (_resource, target, options) => {
-					opened = { target, revealIfOpened: options?.revealIfOpened };
-					return undefined;
-				},
-			}));
+			instantiationService.stub(
+				IChatWidgetService,
+				upcastPartial<IChatWidgetService>({
+					getWidgetBySessionResource: () => (existing === 'none' ? undefined : upcastPartial<IChatWidget>({ viewContext: {} })),
+					openSession: async (_resource, target, options) => {
+						opened = { target, revealIfOpened: options?.revealIfOpened };
+						return undefined;
+					}
+				})
+			);
 			await instantiationService.invokeFunction(openSession, session, undefined);
 			return opened;
 		};
 
-		assert.deepStrictEqual({
-			chatPanel: await open('chatPanel'),
-			chatArea: await open('chatArea'),
-			editorArea: await open('editorArea'),
-			revealed: await open('editorArea', 'local', 'editor'),
-			remote: await open('editorArea', 'remote'),
-			sessionsWindow: await open('editorArea', 'sessions'),
-		}, {
-			chatPanel: { target: ChatViewPaneTarget, revealIfOpened: true },
-			chatArea: { target: ChatViewPaneTarget, revealIfOpened: true },
-			editorArea: { target: ACTIVE_GROUP, revealIfOpened: true },
-			revealed: { target: ACTIVE_GROUP, revealIfOpened: true },
-			remote: { target: ACTIVE_GROUP, revealIfOpened: true },
-			sessionsWindow: { target: ChatViewPaneTarget, revealIfOpened: true },
-		});
+		assert.deepStrictEqual(
+			{
+				chatPanel: await open('chatPanel'),
+				chatArea: await open('chatArea'),
+				editorArea: await open('editorArea'),
+				revealed: await open('editorArea', 'local', 'editor'),
+				remote: await open('editorArea', 'remote'),
+				sessionsWindow: await open('editorArea', 'sessions')
+			},
+			{
+				chatPanel: { target: ChatViewPaneTarget, revealIfOpened: true },
+				chatArea: { target: ChatViewPaneTarget, revealIfOpened: true },
+				editorArea: { target: ACTIVE_GROUP, revealIfOpened: true },
+				revealed: { target: ACTIVE_GROUP, revealIfOpened: true },
+				remote: { target: ACTIVE_GROUP, revealIfOpened: true },
+				sessionsWindow: { target: ChatViewPaneTarget, revealIfOpened: true }
+			}
+		);
 	});
-
 });

@@ -15,7 +15,7 @@ export const environments: ReadonlyMap<string, Environment> = new Map([
 	['AzureCloud', azureCloud],
 	['ChinaCloud', { name: 'AzureChinaCloud', activeDirectoryEndpointUrl: 'https://login.chinacloudapi.cn/' }],
 	['USGovernment', { name: 'AzureUSGovernment', activeDirectoryEndpointUrl: 'https://login.microsoftonline.us/' }],
-	['GermanCloud', { name: 'AzureGermanCloud', activeDirectoryEndpointUrl: 'https://login.microsoftonline.de/' }],
+	['GermanCloud', { name: 'AzureGermanCloud', activeDirectoryEndpointUrl: 'https://login.microsoftonline.de/' }]
 ]);
 
 export function parseCustomEnvironment(value: Record<string, unknown>): Environment {

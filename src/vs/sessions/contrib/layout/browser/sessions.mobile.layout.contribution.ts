@@ -18,12 +18,9 @@ registerSingleton(ISessionEditorWorkingSetService, SessionEditorWorkingSetServic
  * {@link MobileLayoutController}; there is no runtime platform or viewport check.
  */
 class MobileSessionsLayoutContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.mobileSessionsLayoutContribution';
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		this._register(instantiationService.createInstance(MobileLayoutController));

@@ -4,7 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { AGENTS_WINDOW_PR_COMMENTS_SETTING } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorUtils.js';
-import { AgentFeedbackEditorInputContribution, registerAgentFeedbackEditorInputActions } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorInputContribution.js';
+import {
+	AgentFeedbackEditorInputContribution,
+	registerAgentFeedbackEditorInputActions
+} from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorInputContribution.js';
 import { AgentFeedbackEditorCommentButtonContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorCommentButton.js';
 import { AgentFeedbackEditorWidgetContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorWidgetContribution.js';
 import { AgentFeedbackOverviewRulerContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackOverviewRulerContribution.js';
@@ -20,17 +23,31 @@ import { AgentFeedbackPRThreadResolverContribution } from '../../../../workbench
 import { AgentFeedbackPRReviewSeederContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackPRReviewSeeder.js';
 import { AgentFeedbackAttachmentWidgetContribution } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackAttachmentWidget.js';
 import { AgentFeedbackEditorOverlay } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorOverlay.js';
-import { ActiveSessionFeedbackContextContribution, registerAgentFeedbackEditorActions } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.js';
+import {
+	ActiveSessionFeedbackContextContribution,
+	registerAgentFeedbackEditorActions
+} from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackEditorActions.js';
 import { registerAgentFeedbackReviewCommands } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackReviewCommands.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { AgentFeedbackWorkbenchCommentsContribution, registerAgentFeedbackWorkbenchCommentActions } from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackWorkbenchComments.js';
+import {
+	AgentFeedbackWorkbenchCommentsContribution,
+	registerAgentFeedbackWorkbenchCommentActions
+} from '../../../../workbench/contrib/sessions/browser/agentFeedback/agentFeedbackWorkbenchComments.js';
 import { AGENTS_WINDOW_EDITOR_COMMENTS_SETTING } from '../../../../workbench/contrib/comments/common/commentsConfiguration.js';
 
 registerEditorContribution(AgentFeedbackEditorWidgetContribution.ID, AgentFeedbackEditorWidgetContribution, EditorContributionInstantiation.Eventually);
 // Registered here rather than next to the class, so that a test can load the class without adding it to every editor.
 registerEditorContribution(AgentFeedbackEditorInputContribution.ID, AgentFeedbackEditorInputContribution, EditorContributionInstantiation.Eventually);
-registerEditorContribution(AgentFeedbackEditorCommentButtonContribution.ID, AgentFeedbackEditorCommentButtonContribution, EditorContributionInstantiation.Eventually);
+registerEditorContribution(
+	AgentFeedbackEditorCommentButtonContribution.ID,
+	AgentFeedbackEditorCommentButtonContribution,
+	EditorContributionInstantiation.Eventually
+);
 registerEditorContribution(AgentFeedbackOverviewRulerContribution.ID, AgentFeedbackOverviewRulerContribution, EditorContributionInstantiation.Eventually);
 
 registerWorkbenchContribution2(ActiveSessionFeedbackContextContribution.ID, ActiveSessionFeedbackContextContribution, WorkbenchPhase.AfterRestored);
@@ -59,7 +76,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
-			description: localize('chat.experimental.agentsWindowPRComments', "Enables the PR Comment option when adding feedback in the Agents Window."),
+			description: localize('chat.experimental.agentsWindowPRComments', 'Enables the PR Comment option when adding feedback in the Agents Window.')
 		},
 		[AGENTS_WINDOW_EDITOR_COMMENTS_SETTING]: {
 			type: 'boolean',
@@ -67,9 +84,12 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
-			description: localize('chat.experimental.agentsWindowEditorComments', "Controls whether agent feedback in the Agents Window is shown with the same comment widget as the editor."),
-		},
-	},
+			description: localize(
+				'chat.experimental.agentsWindowEditorComments',
+				'Controls whether agent feedback in the Agents Window is shown with the same comment widget as the editor.'
+			)
+		}
+	}
 });
 
 // Register the custom attachment widget for agentFeedback attachments

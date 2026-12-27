@@ -71,32 +71,41 @@ suite('McpResourceScannerService', () => {
 					env: { TOKEN: 'prefix-${input:token}-${input:token}' },
 					cwd: '${input:directory}',
 					windows: { args: ['${input:platform}'] },
-					linux: { args: ['${input:otherPlatform}'] },
+					linux: { args: ['${input:otherPlatform}'] }
 				};
 				const kept = {
 					type: McpServerType.REMOTE,
 					url: 'https://${input:host}/mcp',
 					headers: { Authorization: 'Bearer ${input:shared}' },
-					osx: { headers: { Token: '${input:otherPlatform}' } },
+					osx: { headers: { Token: '${input:otherPlatform}' } }
 				};
-				const inputs = ['command', 'argument', 'shared', 'sharedLonger', 'token', 'directory', 'platform', 'otherPlatform', 'host', 'unrelated'].map(input);
+				const inputs = ['command', 'argument', 'shared', 'sharedLonger', 'token', 'directory', 'platform', 'otherPlatform', 'host', 'unrelated'].map(
+					input
+				);
 				const config = { servers: { removed, kept }, inputs };
-				await write(JSON.stringify(target === ConfigurationTarget.WORKSPACE ? { folders: [], settings: { mcp: config, 'editor.fontSize': 14 } } : config));
+				await write(
+					JSON.stringify(target === ConfigurationTarget.WORKSPACE ? { folders: [], settings: { mcp: config, 'editor.fontSize': 14 } } : config)
+				);
 
 				await scanner.removeMcpServers(['removed', 'missing'], resource, target);
 
 				const expected = { servers: { kept }, inputs: ['shared', 'otherPlatform', 'host', 'unrelated'].map(input) };
-				assert.deepStrictEqual(JSON.parse(await read()), target === ConfigurationTarget.WORKSPACE
-					? { folders: [], settings: { mcp: expected, 'editor.fontSize': 14 } }
-					: expected);
+				assert.deepStrictEqual(
+					JSON.parse(await read()),
+					target === ConfigurationTarget.WORKSPACE ? { folders: [], settings: { mcp: expected, 'editor.fontSize': 14 } } : expected
+				);
 			});
 		}
 
 		test('removes shared inputs when all referencing servers are removed together', async () => {
-			await scanner.addMcpServers([
-				{ name: 'one', config: { type: McpServerType.LOCAL, command: 'node', args: ['${input:shared}'] }, inputs: [input('shared')] },
-				{ name: 'two', config: { type: McpServerType.REMOTE, url: 'https://${input:shared}/mcp' } },
-			], resource, ConfigurationTarget.WORKSPACE_FOLDER);
+			await scanner.addMcpServers(
+				[
+					{ name: 'one', config: { type: McpServerType.LOCAL, command: 'node', args: ['${input:shared}'] }, inputs: [input('shared')] },
+					{ name: 'two', config: { type: McpServerType.REMOTE, url: 'https://${input:shared}/mcp' } }
+				],
+				resource,
+				ConfigurationTarget.WORKSPACE_FOLDER
+			);
 
 			await scanner.removeMcpServers(['one', 'two'], resource, ConfigurationTarget.WORKSPACE_FOLDER);
 
@@ -104,9 +113,10 @@ suite('McpResourceScannerService', () => {
 		});
 
 		test('deletes the user resource after removing its last server and input', async () => {
-			await scanner.addMcpServers([
-				{ name: 'one', config: { type: McpServerType.REMOTE, url: 'https://${input:host}/mcp' }, inputs: [input('host')] },
-			], resource);
+			await scanner.addMcpServers(
+				[{ name: 'one', config: { type: McpServerType.REMOTE, url: 'https://${input:host}/mcp' }, inputs: [input('host')] }],
+				resource
+			);
 
 			await scanner.removeMcpServers(['one'], resource);
 
@@ -134,10 +144,12 @@ suite('McpResourceScannerService', () => {
 
 		test('handles input IDs containing JSON escapes and references in object keys', async () => {
 			const id = 'quoted"\\input';
-			await write(JSON.stringify({
-				servers: { one: { type: McpServerType.LOCAL, command: 'node', env: { [`\${input:${id}}`]: '${input:value}' } } },
-				inputs: [input(id), input('value'), input('unrelated')],
-			}));
+			await write(
+				JSON.stringify({
+					servers: { one: { type: McpServerType.LOCAL, command: 'node', env: { [`\${input:${id}}`]: '${input:value}' } } },
+					inputs: [input(id), input('value'), input('unrelated')]
+				})
+			);
 
 			await scanner.removeMcpServers(['one'], resource);
 
@@ -147,18 +159,16 @@ suite('McpResourceScannerService', () => {
 		for (const hasRemainingServer of [true, false]) {
 			test(`preserves transitive input defaults with remaining server: ${hasRemainingServer}`, async () => {
 				const kept = { type: McpServerType.LOCAL, command: '${input:alias}' };
-				const inputs = [
-					input('shared'),
-					{ ...input('middle'), default: '${input:shared}' },
-					{ ...input('alias'), default: '${input:middle}' },
-				];
-				await write(JSON.stringify({
-					servers: {
-						removed: { type: McpServerType.LOCAL, command: 'node', args: ['${input:shared}', '${input:middle}', '${input:exclusive}'] },
-						...(hasRemainingServer ? { kept } : {}),
-					},
-					inputs: [...inputs, input('exclusive')],
-				}));
+				const inputs = [input('shared'), { ...input('middle'), default: '${input:shared}' }, { ...input('alias'), default: '${input:middle}' }];
+				await write(
+					JSON.stringify({
+						servers: {
+							removed: { type: McpServerType.LOCAL, command: 'node', args: ['${input:shared}', '${input:middle}', '${input:exclusive}'] },
+							...(hasRemainingServer ? { kept } : {})
+						},
+						inputs: [...inputs, input('exclusive')]
+					})
+				);
 
 				await scanner.removeMcpServers(['removed'], resource);
 
@@ -174,15 +184,17 @@ suite('McpResourceScannerService', () => {
 				const inputs = [
 					input('shared'),
 					{ ...input('middle'), default: '${input:shared}' },
-					...(referencingDeclarationLast ? [literal, referencing] : [referencing, literal]),
+					...(referencingDeclarationLast ? [literal, referencing] : [referencing, literal])
 				];
-				await write(JSON.stringify({
-					servers: {
-						removed: { type: McpServerType.LOCAL, command: 'node', args: ['${input:shared}', '${input:middle}', '${input:exclusive}'] },
-						kept,
-					},
-					inputs: [...inputs, input('exclusive')],
-				}));
+				await write(
+					JSON.stringify({
+						servers: {
+							removed: { type: McpServerType.LOCAL, command: 'node', args: ['${input:shared}', '${input:middle}', '${input:exclusive}'] },
+							kept
+						},
+						inputs: [...inputs, input('exclusive')]
+					})
+				);
 
 				await scanner.removeMcpServers(['removed'], resource);
 
@@ -193,12 +205,14 @@ suite('McpResourceScannerService', () => {
 		test('preserves cyclic input dependencies without retaining an unreferenced cycle', async () => {
 			const inputs = [
 				{ ...input('alias'), default: '${input:shared}' },
-				{ ...input('shared'), default: '${input:alias}' },
+				{ ...input('shared'), default: '${input:alias}' }
 			];
-			await write(JSON.stringify({
-				servers: { removed: { type: McpServerType.LOCAL, command: 'node', args: ['${input:shared}', '${input:unusedA}', '${input:unusedB}'] } },
-				inputs: [...inputs, { ...input('unusedA'), default: '${input:unusedB}' }, { ...input('unusedB'), default: '${input:unusedA}' }],
-			}));
+			await write(
+				JSON.stringify({
+					servers: { removed: { type: McpServerType.LOCAL, command: 'node', args: ['${input:shared}', '${input:unusedA}', '${input:unusedB}'] } },
+					inputs: [...inputs, { ...input('unusedA'), default: '${input:unusedB}' }, { ...input('unusedB'), default: '${input:unusedA}' }]
+				})
+			);
 
 			await scanner.removeMcpServers(['removed'], resource);
 
@@ -210,23 +224,34 @@ suite('McpResourceScannerService', () => {
 		const format = McpResourceFormat.CopilotGlobal;
 
 		test('merges queued additions and preserves unknown neighboring CLI entries', async () => {
-			const original = '{\r\n  "custom": true,\r\n  "mcpServers": { "keep": { "type": "ws", "url": "ws://localhost", "tools": ["read"] }, "invalid": null }\r\n}\r\n';
+			const original =
+				'{\r\n  "custom": true,\r\n  "mcpServers": { "keep": { "type": "ws", "url": "ws://localhost", "tools": ["read"] }, "invalid": null }\r\n}\r\n';
 			await write(original);
 			await Promise.all([
 				scanner.addMcpServers([server('one')], resource, undefined, format),
-				scanner.addMcpServers([server('two')], resource, undefined, format),
+				scanner.addMcpServers([server('two')], resource, undefined, format)
 			]);
 			await scanner.removeMcpServers(['one'], resource, undefined, format);
 			const content = await read();
-			assert.deepStrictEqual({
-				document: JSON.parse(content),
-				lineEndings: content.includes('\r\n') && !content.replaceAll('\r\n', '').includes('\n'),
-				names: Object.keys((await scanner.scanMcpServers(resource, undefined, format)).servers ?? {}),
-			}, {
-				document: { custom: true, mcpServers: { keep: { type: 'ws', url: 'ws://localhost', tools: ['read'] }, invalid: null, two: { type: 'stdio', command: 'two', args: [], tools: ['*'] } } },
-				lineEndings: true,
-				names: ['two'],
-			});
+			assert.deepStrictEqual(
+				{
+					document: JSON.parse(content),
+					lineEndings: content.includes('\r\n') && !content.replaceAll('\r\n', '').includes('\n'),
+					names: Object.keys((await scanner.scanMcpServers(resource, undefined, format)).servers ?? {})
+				},
+				{
+					document: {
+						custom: true,
+						mcpServers: {
+							keep: { type: 'ws', url: 'ws://localhost', tools: ['read'] },
+							invalid: null,
+							two: { type: 'stdio', command: 'two', args: [], tools: ['*'] }
+						}
+					},
+					lineEndings: true,
+					names: ['two']
+				}
+			);
 		});
 
 		test('missing reads and removals do not create a file; addition creates Copilot format', async () => {
@@ -256,7 +281,7 @@ suite('McpResourceScannerService', () => {
 				{ ...server('inputs'), inputs: [{ id: 'token', type: McpServerVariableType.PROMPT, description: 'Token' }] },
 				JSON.parse('{"name":"bad-args","config":{"type":"stdio","command":"node","args":[1]}}'),
 				JSON.parse('{"name":"bad-env","config":{"type":"stdio","command":"node","env":{"A":{}}}}'),
-				JSON.parse('{"name":"bad-oauth","config":{"type":"http","url":"https://example.com","oauth":{"secret":"lost"}}}'),
+				JSON.parse('{"name":"bad-oauth","config":{"type":"http","url":"https://example.com","oauth":{"secret":"lost"}}}')
 			];
 			for (const invalid of invalidServers) {
 				await assert.rejects(scanner.addMcpServers([server('valid'), invalid], resource, undefined, format));
@@ -270,9 +295,13 @@ suite('McpResourceScannerService', () => {
 				const concurrent = '{"mcpServers":{"new":{"command":"new"}}}';
 				if (exists) {
 					await write('{"mcpServers":{"old":{"command":"old"}}}');
-					fileService.afterRead = async () => { await write(concurrent); };
+					fileService.afterRead = async () => {
+						await write(concurrent);
+					};
 				} else {
-					fileService.afterMissingRead = async () => { await write(concurrent); };
+					fileService.afterMissingRead = async () => {
+						await write(concurrent);
+					};
 				}
 				await assert.rejects(scanner.addMcpServers([server('mine')], resource, undefined, format));
 				assert.strictEqual(await read(), concurrent);
@@ -280,31 +309,62 @@ suite('McpResourceScannerService', () => {
 		}
 
 		test('updates only changed properties and keeps CLI-owned fields', async () => {
-			await write('{\n  "mcpServers": {\n    "github": { "type": "stdio", "command": "npx", "args": ["server"], "tools": ["read", "write"], "timeout": 30, "env": { "A": "1" } }\n  }\n}\n');
+			await write(
+				'{\n  "mcpServers": {\n    "github": { "type": "stdio", "command": "npx", "args": ["server"], "tools": ["read", "write"], "timeout": 30, "env": { "A": "1" } }\n  }\n}\n'
+			);
 			const previous = (await scanner.scanMcpServers(resource, undefined, format)).servers!.github;
-			await scanner.updateMcpServer('github', previous, { type: McpServerType.LOCAL, command: 'npx', args: ['server'], env: { A: '2', B: '3' }, cwd: '/work' }, resource, undefined, format);
+			await scanner.updateMcpServer(
+				'github',
+				previous,
+				{ type: McpServerType.LOCAL, command: 'npx', args: ['server'], env: { A: '2', B: '3' }, cwd: '/work' },
+				resource,
+				undefined,
+				format
+			);
 			await assert.rejects(scanner.updateMcpServer('missing', previous, previous, resource, undefined, format));
-			await assert.rejects(scanner.updateMcpServer('github', previous, { type: McpServerType.LOCAL, command: 'npx', env: { A: '${input:token}' } }, resource, undefined, format));
+			await assert.rejects(
+				scanner.updateMcpServer(
+					'github',
+					previous,
+					{ type: McpServerType.LOCAL, command: 'npx', env: { A: '${input:token}' } },
+					resource,
+					undefined,
+					format
+				)
+			);
 
 			assert.deepStrictEqual(JSON.parse(await read()), {
-				mcpServers: { github: { type: 'stdio', command: 'npx', args: ['server'], tools: ['read', 'write'], timeout: 30, env: { A: '2', B: '3' }, cwd: '/work' } },
+				mcpServers: {
+					github: { type: 'stdio', command: 'npx', args: ['server'], tools: ['read', 'write'], timeout: 30, env: { A: '2', B: '3' }, cwd: '/work' }
+				}
 			});
 		});
 
 		test('keeps number and null env values and writes the canonical stdio type', async () => {
-			await write('{"mcpServers":{"server":{"type":"local","command":"node","env":{"A":"1","PORT":3000,"UNSET":null}},"remote":{"type":"http","url":"https://example.com/mcp","tools":["*"]}}}');
+			await write(
+				'{"mcpServers":{"server":{"type":"local","command":"node","env":{"A":"1","PORT":3000,"UNSET":null}},"remote":{"type":"http","url":"https://example.com/mcp","tools":["*"]}}}'
+			);
 			const servers = (await scanner.scanMcpServers(resource, undefined, format)).servers!;
-			await scanner.updateMcpServer('server', servers.server, { type: McpServerType.LOCAL, command: 'node', env: { A: '2', PORT: 3000, UNSET: null } }, resource, undefined, format);
+			await scanner.updateMcpServer(
+				'server',
+				servers.server,
+				{ type: McpServerType.LOCAL, command: 'node', env: { A: '2', PORT: 3000, UNSET: null } },
+				resource,
+				undefined,
+				format
+			);
 			await scanner.updateMcpServer('remote', servers.remote, { type: McpServerType.LOCAL, command: 'node' }, resource, undefined, format);
 
 			assert.deepStrictEqual(JSON.parse(await read()).mcpServers, {
 				server: { type: 'local', command: 'node', env: { A: '2', PORT: 3000, UNSET: null } },
-				remote: { type: 'stdio', tools: ['*'], command: 'node', args: [] },
+				remote: { type: 'stdio', tools: ['*'], command: 'node', args: [] }
 			});
 		});
 
 		test('switching from SSE to HTTP rewrites the type however the file spells SSE', async () => {
-			await write('{"mcpServers":{"typed":{"type":"sse","url":"https://example.com/a","tools":["*"]},"transport":{"type":"http","transport":"sse","url":"https://example.com/b"}}}');
+			await write(
+				'{"mcpServers":{"typed":{"type":"sse","url":"https://example.com/a","tools":["*"]},"transport":{"type":"http","transport":"sse","url":"https://example.com/b"}}}'
+			);
 			const servers = (await scanner.scanMcpServers(resource, undefined, format)).servers!;
 			for (const name of ['typed', 'transport']) {
 				const previous = servers[name];
@@ -313,28 +373,43 @@ suite('McpResourceScannerService', () => {
 			}
 			const reloaded = (await scanner.scanMcpServers(resource, undefined, format)).servers!;
 
-			assert.deepStrictEqual({
-				document: JSON.parse(await read()).mcpServers,
-				reloadedTransports: Object.values(reloaded).map(server => server.type === McpServerType.REMOTE ? server.transport : undefined),
-			}, {
-				document: { typed: { type: 'http', url: 'https://example.com/a', tools: ['*'] }, transport: { type: 'http', url: 'https://example.com/b' } },
-				reloadedTransports: [undefined, undefined],
-			});
+			assert.deepStrictEqual(
+				{
+					document: JSON.parse(await read()).mcpServers,
+					reloadedTransports: Object.values(reloaded).map(server => (server.type === McpServerType.REMOTE ? server.transport : undefined))
+				},
+				{
+					document: {
+						typed: { type: 'http', url: 'https://example.com/a', tools: ['*'] },
+						transport: { type: 'http', url: 'https://example.com/b' }
+					},
+					reloadedTransports: [undefined, undefined]
+				}
+			);
 		});
 
 		test('switching transport replaces type-specific properties only', async () => {
 			await write('{"mcpServers":{"remote":{"type":"local","command":"node","args":["server.js"],"tools":["*"],"custom":1}}}');
 			const previous = (await scanner.scanMcpServers(resource, undefined, format)).servers!.remote;
-			await scanner.updateMcpServer('remote', previous, { type: McpServerType.REMOTE, transport: 'sse', url: 'https://example.com/sse' }, resource, undefined, format);
+			await scanner.updateMcpServer(
+				'remote',
+				previous,
+				{ type: McpServerType.REMOTE, transport: 'sse', url: 'https://example.com/sse' },
+				resource,
+				undefined,
+				format
+			);
 
 			assert.deepStrictEqual(JSON.parse(await read()), {
-				mcpServers: { remote: { type: 'sse', tools: ['*'], custom: 1, url: 'https://example.com/sse' } },
+				mcpServers: { remote: { type: 'sse', tools: ['*'], custom: 1, url: 'https://example.com/sse' } }
 			});
 		});
 	});
 
 	test('switching a root server from SSE to HTTP rewrites the type however the file spells SSE', async () => {
-		await write('{ "mcpServers": { "typed": { "type": "sse", "url": "https://example.com/a", "custom": 1 }, "transport": { "type": "http", "transport": "sse", "url": "https://example.com/b" } } }');
+		await write(
+			'{ "mcpServers": { "typed": { "type": "sse", "url": "https://example.com/a", "custom": 1 }, "transport": { "type": "http", "transport": "sse", "url": "https://example.com/b" } } }'
+		);
 		const servers = (await scanner.scanMcpServers(resource, target, format)).servers!;
 		for (const name of ['typed', 'transport']) {
 			const previous = servers[name];
@@ -343,20 +418,25 @@ suite('McpResourceScannerService', () => {
 		}
 		const reloaded = (await scanner.scanMcpServers(resource, target, format)).servers!;
 
-		assert.deepStrictEqual({
-			document: parse(await read()).mcpServers,
-			reloadedTransports: Object.values(reloaded).map(server => server.type === McpServerType.REMOTE ? server.transport : undefined),
-		}, {
-			document: { typed: { type: 'http', url: 'https://example.com/a', custom: 1 }, transport: { type: 'http', url: 'https://example.com/b' } },
-			reloadedTransports: [undefined, undefined],
-		});
+		assert.deepStrictEqual(
+			{
+				document: parse(await read()).mcpServers,
+				reloadedTransports: Object.values(reloaded).map(server => (server.type === McpServerType.REMOTE ? server.transport : undefined))
+			},
+			{
+				document: { typed: { type: 'http', url: 'https://example.com/a', custom: 1 }, transport: { type: 'http', url: 'https://example.com/b' } },
+				reloadedTransports: [undefined, undefined]
+			}
+		);
 	});
 
 	test('unsupported entries already in a root server env do not block edits to other entries', async () => {
 		await write('{ "mcpServers": { "keep": { "command": "node", "env": { "UNSET": null, "PORT": "1" } } } }');
 		const previous = { type: McpServerType.LOCAL, command: 'node', env: { UNSET: null, PORT: '1' } } as const;
 		await scanner.updateMcpServer('keep', previous, { ...previous, env: { UNSET: null, PORT: '2' } }, resource, target, format);
-		await assert.rejects(scanner.updateMcpServer('keep', previous, { ...previous, env: { UNSET: null, PORT: '1', OTHER: null } }, resource, target, format));
+		await assert.rejects(
+			scanner.updateMcpServer('keep', previous, { ...previous, env: { UNSET: null, PORT: '1', OTHER: null } }, resource, target, format)
+		);
 
 		assert.deepStrictEqual(parse(await read()), { mcpServers: { keep: { command: 'node', env: { UNSET: null, PORT: '2' } } } });
 	});
@@ -372,44 +452,56 @@ suite('McpResourceScannerService', () => {
 
 	test('updates only changed properties of a root server', async () => {
 		await write('{\n  // comment\n  "mcpServers": { "keep": { "command": "node", "args": ["a"], "custom": true } }\n}\n');
-		await scanner.updateMcpServer('keep', { type: McpServerType.LOCAL, command: 'node', args: ['a'] }, { type: McpServerType.LOCAL, command: 'node', args: ['b'], env: { A: '1' } }, resource, target, format);
+		await scanner.updateMcpServer(
+			'keep',
+			{ type: McpServerType.LOCAL, command: 'node', args: ['a'] },
+			{ type: McpServerType.LOCAL, command: 'node', args: ['b'], env: { A: '1' } },
+			resource,
+			target,
+			format
+		);
 		const content = await read();
-		assert.deepStrictEqual({ document: parse(content), comment: content.includes('// comment') }, {
-			document: { mcpServers: { keep: { command: 'node', args: ['b'], custom: true, env: { A: '1' } } } },
-			comment: true,
-		});
+		assert.deepStrictEqual(
+			{ document: parse(content), comment: content.includes('// comment') },
+			{
+				document: { mcpServers: { keep: { command: 'node', args: ['b'], custom: true, env: { A: '1' } } } },
+				comment: true
+			}
+		);
 	});
 
 	test('creates a canonical wrapped JSON document and merges concurrent additions', async () => {
-		await Promise.all([
-			scanner.addMcpServers([server('one')], resource, target, format),
-			scanner.addMcpServers([server('two')], resource, target, format),
-		]);
+		await Promise.all([scanner.addMcpServers([server('one')], resource, target, format), scanner.addMcpServers([server('two')], resource, target, format)]);
 		assert.deepStrictEqual(JSON.parse(await read()), { mcpServers: { one: server('one').config, two: server('two').config } });
 	});
 
 	for (const wrapped of [true, false]) {
 		test(`preserves ${wrapped ? 'wrapped' : 'flat'} JSONC, unknown properties and invalid neighboring entries`, async () => {
 			const entries = '"keep": { "command": "keep", "custom": true }, "invalid": null, "remove": { "command": "old" },';
-			await write(wrapped
-				? `{\r\n  // document comment\r\n  "mcpServers": { ${entries} },\r\n  "other": { "value": 1 },\r\n}\r\n`
-				: `{\r\n  // document comment\r\n  ${entries}\r\n  "other": { "value": 1 },\r\n}\r\n`);
+			await write(
+				wrapped
+					? `{\r\n  // document comment\r\n  "mcpServers": { ${entries} },\r\n  "other": { "value": 1 },\r\n}\r\n`
+					: `{\r\n  // document comment\r\n  ${entries}\r\n  "other": { "value": 1 },\r\n}\r\n`
+			);
 			await scanner.addMcpServers([server('new')], resource, target, format);
 			await scanner.removeMcpServers(['remove'], resource, target, format);
 			const content = await read();
 			const scanned = await scanner.scanMcpServers(resource, target, format);
 			const expected = { keep: { command: 'keep', custom: true }, invalid: null, new: server('new').config };
-			assert.deepStrictEqual({
-				content: parse(content),
-				comment: content.includes('// document comment'),
-				lineEndings: content.includes('\r\n') && !content.replaceAll('\r\n', '').includes('\n'),
-				scannedNames: Object.keys(scanned.servers ?? {}),
-			}, {
-				content: wrapped ? { mcpServers: expected, other: { value: 1 } } : { ...expected, other: { value: 1 } },
-				comment: true,
-				lineEndings: true,
-				scannedNames: ['keep', 'new'],
-			});
+			assert.deepStrictEqual(
+				{
+					content: parse(content),
+					comment: content.includes('// document comment'),
+					lineEndings: content.includes('\r\n') && !content.replaceAll('\r\n', '').includes('\n'),
+					scannedNames: Object.keys(scanned.servers ?? {})
+				},
+				{
+					content: wrapped ? { mcpServers: expected, other: { value: 1 } } : { ...expected, other: { value: 1 } },
+					comment: true,
+					lineEndings: true,
+					scannedNames: ['keep', 'new']
+				}
+			);
 		});
 	}
 
@@ -428,11 +520,22 @@ suite('McpResourceScannerService', () => {
 	test('rejects invalid batches and unsupported sandbox changes without writes', async () => {
 		const original = '{"mcpServers":{"keep":{"command":"keep"}}}';
 		await write(original);
-		await assert.rejects(scanner.addMcpServers([server('valid'), { ...server('invalid'), config: { ...server('invalid').config, gallery: true } }], resource, target, format));
-		await assert.rejects(scanner.addMcpServers([{
-			...server('assisted'),
-			inputs: [{ id: 'token', type: McpServerVariableType.PROMPT, description: 'Token', password: true }],
-		}], resource, target, format));
+		await assert.rejects(
+			scanner.addMcpServers([server('valid'), { ...server('invalid'), config: { ...server('invalid').config, gallery: true } }], resource, target, format)
+		);
+		await assert.rejects(
+			scanner.addMcpServers(
+				[
+					{
+						...server('assisted'),
+						inputs: [{ id: 'token', type: McpServerVariableType.PROMPT, description: 'Token', password: true }]
+					}
+				],
+				resource,
+				target,
+				format
+			)
+		);
 		await assert.rejects(scanner.updateSandboxConfig(data => ({ ...data, sandbox: {} }), resource, target, format));
 		assert.strictEqual(await read(), original);
 	});
@@ -457,14 +560,18 @@ suite('McpResourceScannerService', () => {
 	test('detects a same-size concurrent edit before overwriting an existing file', async () => {
 		await write('{"mcpServers":{"old":{"command":"old"}}}');
 		const concurrent = '{"mcpServers":{"new":{"command":"new"}}}';
-		fileService.afterRead = async () => { await write(concurrent); };
+		fileService.afterRead = async () => {
+			await write(concurrent);
+		};
 		await assert.rejects(scanner.addMcpServers([server('mine')], resource, target, format));
 		assert.strictEqual(await read(), concurrent);
 	});
 
 	test('does not overwrite a concurrently created root file', async () => {
 		const concurrent = '{"mcpServers":{"other":{"command":"other"}}}';
-		fileService.afterMissingRead = async () => { await write(concurrent); };
+		fileService.afterMissingRead = async () => {
+			await write(concurrent);
+		};
 		await assert.rejects(scanner.addMcpServers([server('mine')], resource, target, format));
 		assert.strictEqual(await read(), concurrent);
 	});
@@ -483,7 +590,7 @@ suite('McpResourceScannerService', () => {
 		assert.deepStrictEqual(JSON.parse(await read()), {
 			servers: { legacy: server('legacy').config },
 			inputs,
-			sandbox: { network: { allowedDomains: ['example.com'] } },
+			sandbox: { network: { allowedDomains: ['example.com'] } }
 		});
 	});
 });

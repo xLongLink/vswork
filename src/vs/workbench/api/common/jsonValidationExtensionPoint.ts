@@ -8,7 +8,14 @@ import { ExtensionsRegistry } from '../../services/extensions/common/extensionsR
 import * as resources from '../../../base/common/resources.js';
 import { isString } from '../../../base/common/types.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
-import { Extensions, IExtensionFeatureTableRenderer, IExtensionFeaturesRegistry, IRenderedData, IRowData, ITableData } from '../../services/extensionManagement/common/extensionFeatures.js';
+import {
+	Extensions,
+	IExtensionFeatureTableRenderer,
+	IExtensionFeaturesRegistry,
+	IRenderedData,
+	IRowData,
+	ITableData
+} from '../../services/extensionManagement/common/extensionFeatures.js';
 import { IExtensionManifest } from '../../../platform/extensions/common/extensions.js';
 import { Registry } from '../../../platform/registry/common/platform.js';
 import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
@@ -36,13 +43,19 @@ const configurationExtPoint = ExtensionsRegistry.registerExtensionPoint<IJSONVal
 			properties: {
 				fileMatch: {
 					type: ['string', 'array'],
-					description: nls.localize('contributes.jsonValidation.fileMatch', 'The file pattern (or an array of patterns) to match, for example "package.json" or "*.launch". Exclusion patterns start with \'!\''),
+					description: nls.localize(
+						'contributes.jsonValidation.fileMatch',
+						'The file pattern (or an array of patterns) to match, for example "package.json" or "*.launch". Exclusion patterns start with \'!\''
+					),
 					items: {
 						type: ['string']
 					}
 				},
 				url: {
-					description: nls.localize('contributes.jsonValidation.url', 'A schema URL (\'http:\', \'https:\') or relative path to the extension folder (\'./\').'),
+					description: nls.localize(
+						'contributes.jsonValidation.url',
+						"A schema URL ('http:', 'https:') or relative path to the extension folder ('./')."
+					),
 					type: 'string'
 				}
 			}
@@ -54,7 +67,10 @@ const registryExtPoint = ExtensionsRegistry.registerExtensionPoint<IJSONValidati
 	extensionPoint: 'jsonValidationRegistry',
 	defaultExtensionKind: ['workspace', 'web'],
 	jsonSchema: {
-		description: nls.localize('contributes.jsonValidationRegistry', 'Contributes a JSON validation registry. The registry can be a dynamic resource from a filesystem provider and allows associations to change at runtime.'),
+		description: nls.localize(
+			'contributes.jsonValidationRegistry',
+			'Contributes a JSON validation registry. The registry can be a dynamic resource from a filesystem provider and allows associations to change at runtime.'
+		),
 		type: 'array',
 		defaultSnippets: [{ body: [{ url: '${1:url}' }] }],
 		items: {
@@ -62,7 +78,7 @@ const registryExtPoint = ExtensionsRegistry.registerExtensionPoint<IJSONValidati
 			defaultSnippets: [{ body: { url: '${1:url}' } }],
 			properties: {
 				url: {
-					description: nls.localize('contributes.jsonValidationRegistry.url', 'A registry URI or relative path to the extension folder (\'./\').'),
+					description: nls.localize('contributes.jsonValidationRegistry.url', "A registry URI or relative path to the extension folder ('./')."),
 					type: 'string'
 				}
 			}
@@ -71,9 +87,8 @@ const registryExtPoint = ExtensionsRegistry.registerExtensionPoint<IJSONValidati
 });
 
 export class JSONValidationExtensionPoint {
-
 	constructor() {
-		configurationExtPoint.setHandler((extensions) => {
+		configurationExtPoint.setHandler(extensions => {
 			for (const extension of extensions) {
 				const extensionValue = <IJSONValidationExtensionPoint[]>extension.value;
 				const collector = extension.collector;
@@ -85,7 +100,9 @@ export class JSONValidationExtensionPoint {
 				}
 				extensionValue.forEach(extension => {
 					if (!isString(extension.fileMatch) && !(Array.isArray(extension.fileMatch) && extension.fileMatch.every(isString))) {
-						collector.error(nls.localize('invalid.fileMatch', "'configuration.jsonValidation.fileMatch' must be defined as a string or an array of strings."));
+						collector.error(
+							nls.localize('invalid.fileMatch', "'configuration.jsonValidation.fileMatch' must be defined as a string or an array of strings.")
+						);
 						return;
 					}
 					const uri = extension.url;
@@ -97,13 +114,28 @@ export class JSONValidationExtensionPoint {
 						try {
 							const colorThemeLocation = resources.joinPath(extensionLocation, uri);
 							if (!resources.isEqualOrParent(colorThemeLocation, extensionLocation)) {
-								collector.warn(nls.localize('invalid.path.1', "Expected `contributes.{0}.url` ({1}) to be included inside extension's folder ({2}). This might make the extension non-portable.", configurationExtPoint.name, colorThemeLocation.toString(), extensionLocation.path));
+								collector.warn(
+									nls.localize(
+										'invalid.path.1',
+										"Expected `contributes.{0}.url` ({1}) to be included inside extension's folder ({2}). This might make the extension non-portable.",
+										configurationExtPoint.name,
+										colorThemeLocation.toString(),
+										extensionLocation.path
+									)
+								);
 							}
 						} catch (e) {
-							collector.error(nls.localize('invalid.url.fileschema', "'configuration.jsonValidation.url' is an invalid relative URL: {0}", e.message));
+							collector.error(
+								nls.localize('invalid.url.fileschema', "'configuration.jsonValidation.url' is an invalid relative URL: {0}", e.message)
+							);
 						}
 					} else if (!/^[^:/?#]+:\/\//.test(uri)) {
-						collector.error(nls.localize('invalid.url.schema', "'configuration.jsonValidation.url' must be an absolute URL or start with './'  to reference schemas located in the extension."));
+						collector.error(
+							nls.localize(
+								'invalid.url.schema',
+								"'configuration.jsonValidation.url' must be an absolute URL or start with './'  to reference schemas located in the extension."
+							)
+						);
 						return;
 					}
 				});
@@ -123,30 +155,49 @@ export class JSONValidationExtensionPoint {
 				for (const catalog of catalogs) {
 					const uri = catalog?.url;
 					if (!isString(uri)) {
-						collector.error(nls.localize('invalid.jsonValidationRegistry.url', "'configuration.jsonValidationRegistry.url' must be a URI or relative path"));
+						collector.error(
+							nls.localize('invalid.jsonValidationRegistry.url', "'configuration.jsonValidationRegistry.url' must be a URI or relative path")
+						);
 						continue;
 					}
 					if (uri.startsWith('./')) {
 						try {
 							const catalogLocation = resources.joinPath(extensionLocation, uri);
 							if (!resources.isEqualOrParent(catalogLocation, extensionLocation)) {
-								collector.warn(nls.localize('invalid.jsonValidationRegistry.path', "Expected `contributes.{0}.url` ({1}) to be included inside extension's folder ({2}). This might make the extension non-portable.", registryExtPoint.name, catalogLocation.toString(), extensionLocation.path));
+								collector.warn(
+									nls.localize(
+										'invalid.jsonValidationRegistry.path',
+										"Expected `contributes.{0}.url` ({1}) to be included inside extension's folder ({2}). This might make the extension non-portable.",
+										registryExtPoint.name,
+										catalogLocation.toString(),
+										extensionLocation.path
+									)
+								);
 							}
 						} catch (e) {
-							collector.error(nls.localize('invalid.jsonValidationRegistry.fileschema', "'configuration.jsonValidationRegistry.url' is an invalid relative URI: {0}", e.message));
+							collector.error(
+								nls.localize(
+									'invalid.jsonValidationRegistry.fileschema',
+									"'configuration.jsonValidationRegistry.url' is an invalid relative URI: {0}",
+									e.message
+								)
+							);
 						}
 					} else if (!/^[^:/?#]+:\/\//.test(uri)) {
-						collector.error(nls.localize('invalid.jsonValidationRegistry.schema', "'configuration.jsonValidationRegistry.url' must be an absolute URI or start with './' to reference a registry located in the extension."));
+						collector.error(
+							nls.localize(
+								'invalid.jsonValidationRegistry.schema',
+								"'configuration.jsonValidationRegistry.url' must be an absolute URI or start with './' to reference a registry located in the extension."
+							)
+						);
 					}
 				}
 			}
 		});
 	}
-
 }
 
 class JSONValidationDataRenderer extends Disposable implements IExtensionFeatureTableRenderer {
-
 	readonly type = 'table';
 
 	shouldRender(manifest: IExtensionManifest): boolean {
@@ -156,19 +207,13 @@ class JSONValidationDataRenderer extends Disposable implements IExtensionFeature
 	render(manifest: IExtensionManifest): IRenderedData<ITableData> {
 		const contrib = manifest.contributes?.jsonValidation || [];
 		if (!contrib.length) {
-			return { data: { headers: [], rows: [] }, dispose: () => { } };
+			return { data: { headers: [], rows: [] }, dispose: () => {} };
 		}
 
-		const headers = [
-			nls.localize('fileMatch', "File Match"),
-			nls.localize('schema', "Schema"),
-		];
+		const headers = [nls.localize('fileMatch', 'File Match'), nls.localize('schema', 'Schema')];
 
 		const rows: IRowData[][] = contrib.map(v => {
-			return [
-				new MarkdownString().appendMarkdown(`\`${Array.isArray(v.fileMatch) ? v.fileMatch.join(', ') : v.fileMatch}\``),
-				v.url,
-			];
+			return [new MarkdownString().appendMarkdown(`\`${Array.isArray(v.fileMatch) ? v.fileMatch.join(', ') : v.fileMatch}\``), v.url];
 		});
 
 		return {
@@ -176,16 +221,16 @@ class JSONValidationDataRenderer extends Disposable implements IExtensionFeature
 				headers,
 				rows
 			},
-			dispose: () => { }
+			dispose: () => {}
 		};
 	}
 }
 
 Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: 'jsonValidation',
-	label: nls.localize('jsonValidation', "JSON Validation"),
+	label: nls.localize('jsonValidation', 'JSON Validation'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(JSONValidationDataRenderer),
+	renderer: new SyncDescriptor(JSONValidationDataRenderer)
 });

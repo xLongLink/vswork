@@ -26,7 +26,7 @@ export interface IChatEmbeddedResourceSize {
 
 export const defaultChatEmbeddedResourceSize: IChatEmbeddedResourceSize = {
 	fixedHeight: undefined,
-	maxAutomaticHeight: DEFAULT_MAX_AUTOMATIC_HEIGHT,
+	maxAutomaticHeight: DEFAULT_MAX_AUTOMATIC_HEIGHT
 };
 
 /** The height a view follows its content at. */
@@ -48,7 +48,12 @@ export function getChatEmbeddedResourceHeight(size: IChatEmbeddedResourceSize, c
  * @param start The size when the drag started. Each move derives the size from it, so moving back undoes a snap.
  * @param startAutomaticHeight The automatic height when the drag started.
  */
-export function resizeChatEmbeddedResource(start: IChatEmbeddedResourceSize, startAutomaticHeight: number, requestedHeight: number, contentHeight: number | undefined): IChatEmbeddedResourceSize {
+export function resizeChatEmbeddedResource(
+	start: IChatEmbeddedResourceSize,
+	startAutomaticHeight: number,
+	requestedHeight: number,
+	contentHeight: number | undefined
+): IChatEmbeddedResourceSize {
 	const height = Math.min(MAX_HEIGHT, Math.max(CHAT_EMBEDDED_RESOURCE_MIN_HEIGHT, requestedHeight));
 	if (contentHeight !== undefined && Math.abs(height - contentHeight) <= SNAP_DISTANCE) {
 		return { fixedHeight: undefined, maxAutomaticHeight: Math.max(DEFAULT_MAX_AUTOMATIC_HEIGHT, Math.min(MAX_HEIGHT, contentHeight)) };

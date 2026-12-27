@@ -4,9 +4,23 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	window, languages, Uri, Disposable, commands, QuickPickItem,
-	extensions, workspace, Extension, WorkspaceFolder, QuickPickItemKind,
-	ThemeIcon, TextDocument, LanguageStatusSeverity, l10n, DocumentSelector, Diagnostic
+	window,
+	languages,
+	Uri,
+	Disposable,
+	commands,
+	QuickPickItem,
+	extensions,
+	workspace,
+	Extension,
+	WorkspaceFolder,
+	QuickPickItemKind,
+	ThemeIcon,
+	TextDocument,
+	LanguageStatusSeverity,
+	l10n,
+	DocumentSelector,
+	Diagnostic
 } from 'vscode';
 import { CommandIds, ErrorCodes, isSchemaResolveError, JSONLanguageStatus, JSONSchemaSettings, SettingIds } from './jsonClient';
 
@@ -100,7 +114,13 @@ function getSettingsSchemaAssociations(uri: string) {
 						detail: association.workspaceFolder ? l10n.t('Configured in workspace settings') : l10n.t('Configured in user settings'),
 						uri: Uri.parse(association.fullUri),
 						buttons: [{ iconPath: new ThemeIcon('gear'), tooltip: l10n.t('Open Settings') }],
-						buttonCommands: [() => commands.executeCommand(association.workspaceFolder ? 'workbench.action.openWorkspaceSettingsFile' : 'workbench.action.openSettingsJson', ['json.schemas'])]
+						buttonCommands: [
+							() =>
+								commands.executeCommand(
+									association.workspaceFolder ? 'workbench.action.openWorkspaceSettingsFile' : 'workbench.action.openSettingsJson',
+									['json.schemas']
+								)
+						]
 					};
 				}
 			}
@@ -110,7 +130,6 @@ function getSettingsSchemaAssociations(uri: string) {
 }
 
 function showSchemaList(input: ShowSchemasInput) {
-
 	const extensionSchemaAssocations = getExtensionSchemaAssociations();
 	const settingsSchemaAssocations = getSettingsSchemaAssociations(input.uri);
 
@@ -142,7 +161,10 @@ function showSchemaList(input: ShowSchemasInput) {
 	}
 
 	items.push({ label: '', kind: QuickPickItemKind.Separator });
-	items.push({ label: l10n.t('Learn more about JSON schema configuration...'), uri: Uri.parse('https://code.visualstudio.com/docs/languages/json#_json-schemas-and-settings') });
+	items.push({
+		label: l10n.t('Learn more about JSON schema configuration...'),
+		uri: Uri.parse('https://code.visualstudio.com/docs/languages/json#_json-schemas-and-settings')
+	});
 
 	const quickPick = window.createQuickPick<ShowSchemasItem>();
 	quickPick.placeholder = items.length ? l10n.t('Select the schema to use for {0}', input.uri) : undefined;
@@ -221,20 +243,24 @@ export function createLimitStatusItem(newItem: (limit: number) => Disposable) {
 	const activeLimits: Map<TextDocument, number> = new Map();
 
 	const toDispose: Disposable[] = [];
-	toDispose.push(window.onDidChangeActiveTextEditor(textEditor => {
-		statusItem?.dispose();
-		statusItem = undefined;
-		const doc = textEditor?.document;
-		if (doc) {
-			const limit = activeLimits.get(doc);
-			if (limit !== undefined) {
-				statusItem = newItem(limit);
+	toDispose.push(
+		window.onDidChangeActiveTextEditor(textEditor => {
+			statusItem?.dispose();
+			statusItem = undefined;
+			const doc = textEditor?.document;
+			if (doc) {
+				const limit = activeLimits.get(doc);
+				if (limit !== undefined) {
+					statusItem = newItem(limit);
+				}
 			}
-		}
-	}));
-	toDispose.push(workspace.onDidCloseTextDocument(document => {
-		activeLimits.delete(document);
-	}));
+		})
+	);
+	toDispose.push(
+		workspace.onDidCloseTextDocument(document => {
+			activeLimits.delete(document);
+		})
+	);
 
 	function update(document: TextDocument, limitApplied: number | false) {
 		if (limitApplied === false) {
@@ -278,26 +304,29 @@ export function createDocumentSymbolsLimitItem(documentSelector: DocumentSelecto
 	return Disposable.from(statusItem);
 }
 
-
 export function createSchemaLoadStatusItem(newItem: (fileSchemaError: Diagnostic) => Disposable) {
 	let statusItem: Disposable | undefined;
 	const fileSchemaErrors: Map<string, Diagnostic> = new Map();
 
 	const toDispose: Disposable[] = [];
-	toDispose.push(window.onDidChangeActiveTextEditor(textEditor => {
-		statusItem?.dispose();
-		statusItem = undefined;
-		const doc = textEditor?.document;
-		if (doc) {
-			const fileSchemaError = fileSchemaErrors.get(doc.uri.toString());
-			if (fileSchemaError !== undefined) {
-				statusItem = newItem(fileSchemaError);
+	toDispose.push(
+		window.onDidChangeActiveTextEditor(textEditor => {
+			statusItem?.dispose();
+			statusItem = undefined;
+			const doc = textEditor?.document;
+			if (doc) {
+				const fileSchemaError = fileSchemaErrors.get(doc.uri.toString());
+				if (fileSchemaError !== undefined) {
+					statusItem = newItem(fileSchemaError);
+				}
 			}
-		}
-	}));
-	toDispose.push(workspace.onDidCloseTextDocument(document => {
-		fileSchemaErrors.delete(document.uri.toString());
-	}));
+		})
+	);
+	toDispose.push(
+		workspace.onDidCloseTextDocument(document => {
+			fileSchemaErrors.delete(document.uri.toString());
+		})
+	);
 
 	function update(uri: Uri, diagnostics: Diagnostic[]) {
 		const fileSchemaError = diagnostics.find(isSchemaResolveError);
@@ -333,8 +362,6 @@ export function createSchemaLoadStatusItem(newItem: (fileSchemaError: Diagnostic
 	};
 }
 
-
-
 export function createSchemaLoadIssueItem(documentSelector: DocumentSelector, schemaDownloadEnabled: boolean | undefined, diagnostic: Diagnostic): Disposable {
 	const statusItem = languages.createLanguageStatusItem('json.documentSymbolsStatus', documentSelector);
 	statusItem.name = l10n.t('JSON Outline Status');
@@ -350,9 +377,17 @@ export function createSchemaLoadIssueItem(documentSelector: DocumentSelector, sc
 		statusItem.detail = l10n.t('Location untrusted');
 		const schemaUri = diagnostic.relatedInformation?.[0]?.location.uri;
 		if (schemaUri) {
-			statusItem.command = { command: CommandIds.configureTrustedDomainsCommandId, arguments: [schemaUri.toString()], title: 'Configure Trusted Domains' };
+			statusItem.command = {
+				command: CommandIds.configureTrustedDomainsCommandId,
+				arguments: [schemaUri.toString()],
+				title: 'Configure Trusted Domains'
+			};
 		} else {
-			statusItem.command = { command: CommandIds.workbenchActionOpenSettings, arguments: [SettingIds.trustedDomains], title: 'Configure Trusted Domains' };
+			statusItem.command = {
+				command: CommandIds.workbenchActionOpenSettings,
+				arguments: [SettingIds.trustedDomains],
+				title: 'Configure Trusted Domains'
+			};
 		}
 	} else {
 		statusItem.detail = l10n.t('Unable to resolve schema');
@@ -360,5 +395,3 @@ export function createSchemaLoadIssueItem(documentSelector: DocumentSelector, sc
 	}
 	return Disposable.from(statusItem);
 }
-
-

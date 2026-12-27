@@ -33,29 +33,44 @@ suite('TerminalEditor', () => {
 		}
 
 		const onDidChangeAvailableProfiles = store.add(new Emitter<ITerminalProfile[]>());
-		instantiationService.stub(ITerminalProfileService, upcastPartial<ITerminalProfileService>({
-			availableProfiles: [{ profileName: 'bash', path: '/bin/bash', isAutoDetected: false, isDefault: true }],
-			contributedProfiles: [],
-			getDefaultProfileName: () => 'bash',
-			onDidChangeAvailableProfiles: onDidChangeAvailableProfiles.event,
-		}));
+		instantiationService.stub(
+			ITerminalProfileService,
+			upcastPartial<ITerminalProfileService>({
+				availableProfiles: [{ profileName: 'bash', path: '/bin/bash', isAutoDetected: false, isDefault: true }],
+				contributedProfiles: [],
+				getDefaultProfileName: () => 'bash',
+				onDidChangeAvailableProfiles: onDidChangeAvailableProfiles.event
+			})
+		);
 
-		instantiationService.stub(ITerminalProfileResolverService, upcastPartial<ITerminalProfileResolverService>({
-			defaultProfileName: 'bash'
-		}));
+		instantiationService.stub(
+			ITerminalProfileResolverService,
+			upcastPartial<ITerminalProfileResolverService>({
+				defaultProfileName: 'bash'
+			})
+		);
 
-		instantiationService.stub(ITerminalService, upcastPartial<ITerminalService>({
-			resolveLocation: () => Promise.resolve(TerminalLocation.Editor),
-		}));
+		instantiationService.stub(
+			ITerminalService,
+			upcastPartial<ITerminalService>({
+				resolveLocation: () => Promise.resolve(TerminalLocation.Editor)
+			})
+		);
 
-		instantiationService.stub(ITerminalEditorService, upcastPartial<ITerminalEditorService>({
-			setActiveInstance: () => { },
-			instances: [],
-		}));
+		instantiationService.stub(
+			ITerminalEditorService,
+			upcastPartial<ITerminalEditorService>({
+				setActiveInstance: () => {},
+				instances: []
+			})
+		);
 
-		instantiationService.stub(ITerminalConfigurationService, upcastPartial<ITerminalConfigurationService>({
-			config: upcastPartial<ITerminalConfigurationService['config']>({ rightClickBehavior: 'default' })
-		}));
+		instantiationService.stub(
+			ITerminalConfigurationService,
+			upcastPartial<ITerminalConfigurationService>({
+				config: upcastPartial<ITerminalConfigurationService['config']>({ rightClickBehavior: 'default' })
+			})
+		);
 
 		const editor = instantiationService.createInstance(TerminalEditor, new TestEditorGroupView(0));
 
@@ -113,13 +128,16 @@ suite('TerminalEditor', () => {
 	(isLinux ? test : test.skip)('routes a middle press to the pane input instead of the globally active terminal', async () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const received: number[] = [];
-		const makeTerminal = (id: number) => upcastPartial<ITerminalInstance>({
-			instanceId: id,
-			onDidFocus: Event.None,
-			attachToElement: () => { },
-			setVisible: () => { },
-			handleMouseEvent: async () => { received.push(id); },
-		});
+		const makeTerminal = (id: number) =>
+			upcastPartial<ITerminalInstance>({
+				instanceId: id,
+				onDidFocus: Event.None,
+				attachToElement: () => {},
+				setVisible: () => {},
+				handleMouseEvent: async () => {
+					received.push(id);
+				}
+			});
 		const own = makeTerminal(1);
 		const other = makeTerminal(2);
 		instantiationService.stub(ITerminalEditorService, { activeInstance: other, instances: [own, other] });
@@ -127,7 +145,12 @@ suite('TerminalEditor', () => {
 		const pane = store.add(instantiationService.createInstance(TerminalEditor, new TestEditorGroupView(0)));
 		const container = document.createElement('div');
 		pane.create(container);
-		await pane.setInput(upcastPartial<TerminalEditorInput>({ terminalInstance: own, setCopyLaunchConfig: () => { } }), undefined, {}, CancellationToken.None);
+		await pane.setInput(
+			upcastPartial<TerminalEditorInput>({ terminalInstance: own, setCopyLaunchConfig: () => {} }),
+			undefined,
+			{},
+			CancellationToken.None
+		);
 		container.firstElementChild!.dispatchEvent(new MouseEvent('mousedown', { button: 1, bubbles: true }));
 		assert.deepStrictEqual(received, [own.instanceId]);
 	});

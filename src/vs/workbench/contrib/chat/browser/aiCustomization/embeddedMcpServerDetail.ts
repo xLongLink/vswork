@@ -27,12 +27,19 @@ import { IFileService } from '../../../../../platform/files/common/files.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IMcpServerConfiguration } from '../../../../../platform/mcp/common/mcpPlatformTypes.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
-import { CustomizationMarketplaceIcon, isCustomizationMarketplaceIconEqual } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	CustomizationMarketplaceIcon,
+	isCustomizationMarketplaceIconEqual
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
 import { getSimpleEditorOptions } from '../../../codeEditor/browser/simpleEditorOptions.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { CustomizationMcpServerCompatibilityKind, ICustomizationHarnessService, ICustomizationMcpServerCompatibility } from '../../common/customizationHarnessService.js';
+import {
+	CustomizationMcpServerCompatibilityKind,
+	ICustomizationHarnessService,
+	ICustomizationMcpServerCompatibility
+} from '../../common/customizationHarnessService.js';
 import { ChatConfiguration } from '../../common/constants.js';
 import { IMcpServerCustomizationMigrationCandidate } from '../../common/promptSyntax/service/customizationMigrationService.js';
 import { IMcpWorkbenchService, IWorkbenchMcpServer, McpServerInstallState } from '../../../mcp/common/mcpTypes.js';
@@ -67,20 +74,24 @@ export interface IMcpServerDetailInput {
 	readonly definitionUnavailable?: IMcpServerDefinitionUnavailable;
 }
 
-export function isMcpServerDetailMigratable(server: Pick<IMcpServerDetailInput, 'compatibilityId' | 'source'>, candidates: readonly IMcpServerCustomizationMigrationCandidate[]): boolean {
+export function isMcpServerDetailMigratable(
+	server: Pick<IMcpServerDetailInput, 'compatibilityId' | 'source'>,
+	candidates: readonly IMcpServerCustomizationMigrationCandidate[]
+): boolean {
 	return findMcpServerDetailMigrationEntry(server, candidates) !== undefined;
 }
 
 /**
  * Finds the migration planner entry (candidate or exclusion) that describes the server shown in a detail.
  */
-export function findMcpServerDetailMigrationEntry<T extends { readonly id: string; readonly sourceUri: URI }>(server: Pick<IMcpServerDetailInput, 'compatibilityId' | 'source'>, entries: readonly T[]): T | undefined {
+export function findMcpServerDetailMigrationEntry<T extends { readonly id: string; readonly sourceUri: URI }>(
+	server: Pick<IMcpServerDetailInput, 'compatibilityId' | 'source'>,
+	entries: readonly T[]
+): T | undefined {
 	if (server.compatibilityId === undefined) {
 		return undefined;
 	}
-	return entries.find(entry =>
-		entry.id === server.compatibilityId
-		&& (!server.source || isEqual(entry.sourceUri, server.source.uri)));
+	return entries.find(entry => entry.id === server.compatibilityId && (!server.source || isEqual(entry.sourceUri, server.source.uri)));
 }
 
 /** Why an MCP server has no definition to show, and where it can be controlled instead. */
@@ -114,7 +125,7 @@ export function createWorkbenchMcpServerDetailInput(server: IWorkbenchMcpServer)
 		icon: server.icon ? { light: URI.parse(server.icon.light), dark: URI.parse(server.icon.dark) } : undefined,
 		config: server.config,
 		compatibilityId: server.id,
-		source: server.local?.mcpResource ? { uri: server.local.mcpResource } : undefined,
+		source: server.local?.mcpResource ? { uri: server.local.mcpResource } : undefined
 	};
 }
 
@@ -134,7 +145,6 @@ type McpDetailCompatibilityState =
  * Detail view for an MCP server inside the AI Customizations management editor.
  */
 export class EmbeddedMcpServerDetail extends Disposable {
-
 	private readonly _onDidChangeContent = this._register(new Emitter<void>());
 	readonly onDidChangeContent = this._onDidChangeContent.event;
 
@@ -185,7 +195,7 @@ export class EmbeddedMcpServerDetail extends Disposable {
 		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@IThemeService private readonly themeService: IThemeService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super();
 
@@ -198,61 +208,69 @@ export class EmbeddedMcpServerDetail extends Disposable {
 		this.nameEl = DOM.append(headerText, $('.editor-item-name'));
 		this.pathEl = DOM.append(headerText, $('a.editor-item-path')) as HTMLAnchorElement;
 		this.titleActionsEl = DOM.append(this.headerEl, $('.embedded-detail-title-actions'));
-		const editConfigurationLabel = localize('editMcpConfiguration', "Edit Configuration");
-		this.editConfigurationButton = this._register(new Button(this.titleActionsEl, {
-			...defaultButtonStyles,
-			secondary: true,
-			ariaLabel: editConfigurationLabel,
-		}));
+		const editConfigurationLabel = localize('editMcpConfiguration', 'Edit Configuration');
+		this.editConfigurationButton = this._register(
+			new Button(this.titleActionsEl, {
+				...defaultButtonStyles,
+				secondary: true,
+				ariaLabel: editConfigurationLabel
+			})
+		);
 		this.editConfigurationButton.label = editConfigurationLabel;
 		this._register(this.editConfigurationButton.onDidClick(() => void this.editConfiguration()));
-		this._register(DOM.addDisposableListener(this.pathEl, DOM.EventType.CLICK, event => {
-			const server = this.current;
-			if (server?.source) {
-				event.preventDefault();
-				void this.editorService.openEditor({
-					resource: server.source.uri,
-					options: { selection: server.source.range, pinned: true },
-				});
-			} else if (server?.provenance?.open) {
-				event.preventDefault();
-				server.provenance.open();
-			}
-		}));
+		this._register(
+			DOM.addDisposableListener(this.pathEl, DOM.EventType.CLICK, event => {
+				const server = this.current;
+				if (server?.source) {
+					event.preventDefault();
+					void this.editorService.openEditor({
+						resource: server.source.uri,
+						options: { selection: server.source.range, pinned: true }
+					});
+				} else if (server?.provenance?.open) {
+					event.preventDefault();
+					server.provenance.open();
+				}
+			})
+		);
 
 		this.bodyEl = DOM.append(this.root, $('.mcp-detail-body'));
-		const diagnostics = this.diagnosticsEl = DOM.append(this.bodyEl, $('section.mcp-detail-diagnostics'));
+		const diagnostics = (this.diagnosticsEl = DOM.append(this.bodyEl, $('section.mcp-detail-diagnostics')));
 		this.errorsSection = this.createDiagnosticSection(diagnostics);
 		this.compatibilitySection = this.createDiagnosticSection(diagnostics);
 		this.migrationSection = this.createDiagnosticSection(diagnostics);
 
 		const definitionSection = DOM.append(this.bodyEl, $('section.mcp-detail-definition-section'));
 		this.definitionHeading = DOM.append(definitionSection, $('h2.mcp-detail-section-title'));
-		this.definitionHeading.textContent = localize('mcpConfigurationSection', "Configuration");
+		this.definitionHeading.textContent = localize('mcpConfigurationSection', 'Configuration');
 		this.definitionEditorContainer = DOM.append(definitionSection, $('.embedded-editor-container.mcp-detail-definition-editor'));
 		this.definitionEmptyEl = DOM.append(definitionSection, $('.embedded-detail-empty.mcp-detail-definition-empty'));
 		this.definitionEmptyEl.tabIndex = -1;
-		this.definitionEmptyEl.textContent = localize('mcpDefinitionUnavailable', "No definition is available for this MCP server.");
+		this.definitionEmptyEl.textContent = localize('mcpDefinitionUnavailable', 'No definition is available for this MCP server.');
 		this.configurationFormContainer = DOM.append(definitionSection, $('.mcp-detail-configuration-form'));
 		this.configurationFormContainer.style.display = 'none';
 
 		this.emptyEl = DOM.append(this.root, $('.embedded-detail-empty'));
-		this.emptyEl.textContent = localize('mcpDetailEmpty', "No MCP server selected.");
+		this.emptyEl.textContent = localize('mcpDetailEmpty', 'No MCP server selected.');
 
 		// Refresh when the underlying server changes (install state, enablement, etc.).
-		this._register(this.mcpWorkbenchService.onChange(server => {
-			if (this.current && server && server.id === this.current.id) {
-				const { error, compatibilityId, migratable, manualReviewReason, icon } = this.current;
-				this.current = { ...createWorkbenchMcpServerDetailInput(server), error, compatibilityId, migratable, manualReviewReason, icon };
-				this.bindDiagnostics();
-				this.renderItem();
-			}
-		}));
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(ChatConfiguration.ChatCustomizationsMigrationEnabled)) {
-				this.bindDiagnostics();
-			}
-		}));
+		this._register(
+			this.mcpWorkbenchService.onChange(server => {
+				if (this.current && server && server.id === this.current.id) {
+					const { error, compatibilityId, migratable, manualReviewReason, icon } = this.current;
+					this.current = { ...createWorkbenchMcpServerDetailInput(server), error, compatibilityId, migratable, manualReviewReason, icon };
+					this.bindDiagnostics();
+					this.renderItem();
+				}
+			})
+		);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(ChatConfiguration.ChatCustomizationsMigrationEnabled)) {
+					this.bindDiagnostics();
+				}
+			})
+		);
 		this._register(this.themeService.onDidColorThemeChange(() => this.renderIcon()));
 
 		this.renderItem();
@@ -383,11 +401,14 @@ export class EmbeddedMcpServerDetail extends Disposable {
 		}
 
 		if (server.installState !== McpServerInstallState.Installed) {
-			this.setDefinition(undefined, localize('mcpDefinitionAvailableAfterInstall', "Details are available after install when the MCP server can be inspected locally."));
+			this.setDefinition(
+				undefined,
+				localize('mcpDefinitionAvailableAfterInstall', 'Details are available after install when the MCP server can be inspected locally.')
+			);
 		} else if (server.config) {
 			this.setDefinition(`${JSON.stringify({ servers: { [server.name]: server.config } }, null, '\t')}\n`);
 		} else if (server.source) {
-			this.setDefinition(undefined, localize('mcpDefinitionLoading', "Loading MCP server definition..."));
+			this.setDefinition(undefined, localize('mcpDefinitionLoading', 'Loading MCP server definition...'));
 			void this.loadSourceDefinition(server, server.source, renderGeneration);
 		} else {
 			this.setDefinition(undefined, server.definitionUnavailable?.message, server.definitionUnavailable?.settingId);
@@ -422,9 +443,11 @@ export class EmbeddedMcpServerDetail extends Disposable {
 			return;
 		}
 		if (!this.configurationForm) {
-			this.configurationForm = this._register(this.instantiationService.createInstance(McpServerConfigurationForm, this.configurationFormContainer, {
-				openConfiguration: () => void this.editConfiguration(),
-			}));
+			this.configurationForm = this._register(
+				this.instantiationService.createInstance(McpServerConfigurationForm, this.configurationFormContainer, {
+					openConfiguration: () => void this.editConfiguration()
+				})
+			);
 			this._register(this.configurationForm.onDidChangeContent(() => this._onDidChangeContent.fire()));
 		}
 		this.configurationForm.setInput(input);
@@ -450,10 +473,8 @@ export class EmbeddedMcpServerDetail extends Disposable {
 	private renderSource(server: IMcpServerDetailInput | undefined): void {
 		const source = server?.source;
 		const provenance = source ? undefined : server?.provenance;
-		const label = source ? basename(source.uri) : provenance?.label ?? '';
-		const linkLabel = source
-			? localize('openMcpServerSource', "Open {0}", label)
-			: provenance?.open ? provenance.ariaLabel ?? label : undefined;
+		const label = source ? basename(source.uri) : (provenance?.label ?? '');
+		const linkLabel = source ? localize('openMcpServerSource', 'Open {0}', label) : provenance?.open ? (provenance.ariaLabel ?? label) : undefined;
 		this.pathEl.textContent = label;
 		this.pathEl.style.display = label ? '' : 'none';
 		this.pathEl.classList.toggle('provenance', provenance !== undefined);
@@ -481,19 +502,23 @@ export class EmbeddedMcpServerDetail extends Disposable {
 				const content = (await this.fileService.readFile(source.uri)).value.toString();
 				selection = getMcpServerConfigurationRange(content, server.name);
 				if (!selection) {
-					this.notificationService.warn(localize(
-						'mcpConfigurationLocationNotFound',
-						"Could not locate the configuration for '{0}'. Opening the source file instead.",
-						server.label || server.name,
-					));
+					this.notificationService.warn(
+						localize(
+							'mcpConfigurationLocationNotFound',
+							"Could not locate the configuration for '{0}'. Opening the source file instead.",
+							server.label || server.name
+						)
+					);
 				}
 			} catch (error) {
-				this.notificationService.error(localize(
-					'mcpConfigurationReadFailed',
-					"Could not read the configuration for '{0}': {1}",
-					server.label || server.name,
-					getErrorMessage(error),
-				));
+				this.notificationService.error(
+					localize(
+						'mcpConfigurationReadFailed',
+						"Could not read the configuration for '{0}': {1}",
+						server.label || server.name,
+						getErrorMessage(error)
+					)
+				);
 				return;
 			}
 		}
@@ -501,15 +526,12 @@ export class EmbeddedMcpServerDetail extends Disposable {
 		try {
 			await this.editorService.openEditor({
 				resource: source.uri,
-				options: { selection, pinned: true },
+				options: { selection, pinned: true }
 			});
 		} catch (error) {
-			this.notificationService.error(localize(
-				'mcpConfigurationOpenFailed',
-				"Could not open the configuration for '{0}': {1}",
-				server.label || server.name,
-				getErrorMessage(error),
-			));
+			this.notificationService.error(
+				localize('mcpConfigurationOpenFailed', "Could not open the configuration for '{0}': {1}", server.label || server.name, getErrorMessage(error))
+			);
 		}
 	}
 
@@ -525,45 +547,51 @@ export class EmbeddedMcpServerDetail extends Disposable {
 		}
 
 		if (server.error) {
-			this.diagnosticDisposables.add(autorun(reader => {
-				this.currentError = server.error?.read(reader);
-				this.renderErrors();
-			}));
+			this.diagnosticDisposables.add(
+				autorun(reader => {
+					this.currentError = server.error?.read(reader);
+					this.renderErrors();
+				})
+			);
 		}
 
-		this.diagnosticDisposables.add(autorun(reader => {
-			const sessionResource = this.customizationHarnessService.activeSessionResource.read(reader);
-			this.customizationHarnessService.availableHarnesses.read(reader);
-			const descriptor = this.customizationHarnessService.getActiveDescriptor();
-			this.harnessLabel = descriptor.label || localize('currentHarness', "the current harness");
-			if (this.configurationService.getValue<boolean>(ChatConfiguration.ChatCustomizationsMigrationEnabled) !== true) {
-				this.compatibilityState = { kind: 'unavailable', details: [] };
-				this.renderCompatibility();
-				return;
-			}
-			if (server.installState !== McpServerInstallState.Installed) {
-				this.compatibilityState = { kind: 'unavailable', details: [] };
-				this.renderCompatibility();
-				return;
-			}
-			if (!server.compatibilityId || !descriptor.mcpServerCompatibilityProvider) {
-				this.compatibilityState = { kind: 'supported', details: [] };
-				this.renderCompatibility();
-				return;
-			}
-			const scope = descriptor.mcpServerCompatibilityProvider.acquire(sessionResource);
-			if (!scope) {
-				this.compatibilityState = { kind: 'unknown', details: [] };
-				this.renderCompatibility();
-				return;
-			}
-			reader.store.add(scope);
-			reader.store.add(autorun(reader => {
-				const compatibility = scope.servers.read(reader).find(candidate => candidate.id === server.compatibilityId);
-				this.compatibilityState = resolveCompatibilityState(scope.isResolved.read(reader), compatibility);
-				this.renderCompatibility();
-			}));
-		}));
+		this.diagnosticDisposables.add(
+			autorun(reader => {
+				const sessionResource = this.customizationHarnessService.activeSessionResource.read(reader);
+				this.customizationHarnessService.availableHarnesses.read(reader);
+				const descriptor = this.customizationHarnessService.getActiveDescriptor();
+				this.harnessLabel = descriptor.label || localize('currentHarness', 'the current harness');
+				if (this.configurationService.getValue<boolean>(ChatConfiguration.ChatCustomizationsMigrationEnabled) !== true) {
+					this.compatibilityState = { kind: 'unavailable', details: [] };
+					this.renderCompatibility();
+					return;
+				}
+				if (server.installState !== McpServerInstallState.Installed) {
+					this.compatibilityState = { kind: 'unavailable', details: [] };
+					this.renderCompatibility();
+					return;
+				}
+				if (!server.compatibilityId || !descriptor.mcpServerCompatibilityProvider) {
+					this.compatibilityState = { kind: 'supported', details: [] };
+					this.renderCompatibility();
+					return;
+				}
+				const scope = descriptor.mcpServerCompatibilityProvider.acquire(sessionResource);
+				if (!scope) {
+					this.compatibilityState = { kind: 'unknown', details: [] };
+					this.renderCompatibility();
+					return;
+				}
+				reader.store.add(scope);
+				reader.store.add(
+					autorun(reader => {
+						const compatibility = scope.servers.read(reader).find(candidate => candidate.id === server.compatibilityId);
+						this.compatibilityState = resolveCompatibilityState(scope.isResolved.read(reader), compatibility);
+						this.renderCompatibility();
+					})
+				);
+			})
+		);
 
 		this.renderDiagnostics();
 	}
@@ -594,13 +622,7 @@ export class EmbeddedMcpServerDetail extends Disposable {
 			this.updateDiagnosticsVisibility();
 			return;
 		}
-		this.updateDiagnosticSection(
-			this.errorsSection,
-			'error',
-			Codicon.error,
-			localize('mcpServerErrorSummary', "This server reported an error"),
-			[error],
-		);
+		this.updateDiagnosticSection(this.errorsSection, 'error', Codicon.error, localize('mcpServerErrorSummary', 'This server reported an error'), [error]);
 		this.updateDiagnosticsVisibility();
 	}
 
@@ -617,19 +639,43 @@ export class EmbeddedMcpServerDetail extends Disposable {
 				break;
 			case 'partiallySupported':
 				this.compatibilitySection.section.style.display = '';
-				this.updateDiagnosticSection(this.compatibilitySection, 'warning', Codicon.warning, localize('mcpPartiallySupportedByHarness', "Partially supported by {0}", this.harnessLabel), details);
+				this.updateDiagnosticSection(
+					this.compatibilitySection,
+					'warning',
+					Codicon.warning,
+					localize('mcpPartiallySupportedByHarness', 'Partially supported by {0}', this.harnessLabel),
+					details
+				);
 				break;
 			case 'unsupported':
 				this.compatibilitySection.section.style.display = '';
-				this.updateDiagnosticSection(this.compatibilitySection, 'error', Codicon.error, localize('mcpUnsupportedByHarness', "Not supported by {0}", this.harnessLabel), details);
+				this.updateDiagnosticSection(
+					this.compatibilitySection,
+					'error',
+					Codicon.error,
+					localize('mcpUnsupportedByHarness', 'Not supported by {0}', this.harnessLabel),
+					details
+				);
 				break;
 			case 'unknown':
 				this.compatibilitySection.section.style.display = '';
-				this.updateDiagnosticSection(this.compatibilitySection, 'warning', Codicon.question, localize('mcpCompatibilityUnknownForHarness', "Compatibility with {0} could not be determined", this.harnessLabel), details);
+				this.updateDiagnosticSection(
+					this.compatibilitySection,
+					'warning',
+					Codicon.question,
+					localize('mcpCompatibilityUnknownForHarness', 'Compatibility with {0} could not be determined', this.harnessLabel),
+					details
+				);
 				break;
 			case 'checking':
 				this.compatibilitySection.section.style.display = '';
-				this.updateDiagnosticSection(this.compatibilitySection, 'neutral', ThemeIcon.modify(Codicon.loading, 'spin'), localize('mcpCheckingCompatibility', "Checking compatibility with {0}", this.harnessLabel), []);
+				this.updateDiagnosticSection(
+					this.compatibilitySection,
+					'neutral',
+					ThemeIcon.modify(Codicon.loading, 'spin'),
+					localize('mcpCheckingCompatibility', 'Checking compatibility with {0}', this.harnessLabel),
+					[]
+				);
 				break;
 			case 'unavailable':
 				this.compatibilitySection.section.style.display = 'none';
@@ -647,12 +693,13 @@ export class EmbeddedMcpServerDetail extends Disposable {
 		const migratable = this.current?.migratable === true;
 		if (!migratable) {
 			this.migrationLinkListener.clear();
-			const manualMigrationDetail = this.compatibilityState.kind === 'supported' || this.compatibilityState.kind === 'unavailable'
-				? this.getManualMigrationDetail()
-				: undefined;
+			const manualMigrationDetail =
+				this.compatibilityState.kind === 'supported' || this.compatibilityState.kind === 'unavailable' ? this.getManualMigrationDetail() : undefined;
 			this.migrationSection.section.style.display = manualMigrationDetail ? '' : 'none';
 			if (manualMigrationDetail) {
-				this.updateDiagnosticSection(this.migrationSection, 'warning', Codicon.warning, localize('mcpMigrateServer', "Migrate MCP Server"), [manualMigrationDetail]);
+				this.updateDiagnosticSection(this.migrationSection, 'warning', Codicon.warning, localize('mcpMigrateServer', 'Migrate MCP Server'), [
+					manualMigrationDetail
+				]);
 			}
 			this.updateDiagnosticsVisibility();
 			return;
@@ -662,14 +709,14 @@ export class EmbeddedMcpServerDetail extends Disposable {
 		this.migrationSection.card.className = 'mcp-detail-diagnostic-card migration warning';
 		this.migrationSection.icon.className = 'mcp-detail-diagnostic-icon';
 		this.migrationSection.icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.warning));
-		this.migrationSection.summary.textContent = localize('mcpMigrateServer', "Migrate MCP Server");
+		this.migrationSection.summary.textContent = localize('mcpMigrateServer', 'Migrate MCP Server');
 		DOM.clearNode(this.migrationSection.details);
 		this.migrationSection.details.style.display = '';
 		const description = DOM.append(this.migrationSection.details, $('p.mcp-detail-migration-description'));
-		description.textContent = localize('mcpMigrationAvailableDescription', "This MCP server needs to be migrated to keep working.");
+		description.textContent = localize('mcpMigrationAvailableDescription', 'This MCP server needs to be migrated to keep working.');
 		const link = DOM.append(this.migrationSection.details, $('a.mcp-detail-migration-link')) as HTMLAnchorElement;
 		link.href = '#';
-		link.textContent = localize('mcpReviewMigrations', "Review Migrations...");
+		link.textContent = localize('mcpReviewMigrations', 'Review Migrations...');
 		this.migrationLinkListener.value = DOM.addDisposableListener(link, DOM.EventType.CLICK, event => {
 			event.preventDefault();
 			this.options.openMigrationPage();
@@ -688,19 +735,26 @@ export class EmbeddedMcpServerDetail extends Disposable {
 			return undefined;
 		}
 		return this.compatibilityState.details.join(' ') === reason
-			? localize('mcpMigrateManually', "This server needs to be migrated manually.")
-			: localize('mcpMigrateManuallyWithReason', "This server needs to be migrated manually. {0}", reason);
+			? localize('mcpMigrateManually', 'This server needs to be migrated manually.')
+			: localize('mcpMigrateManuallyWithReason', 'This server needs to be migrated manually. {0}', reason);
 	}
 
 	private updateDiagnosticsVisibility(): void {
-		const hasDiagnostics = this.errorsSection.section.style.display !== 'none'
-			|| this.compatibilitySection.section.style.display !== 'none'
-			|| this.migrationSection.section.style.display !== 'none';
+		const hasDiagnostics =
+			this.errorsSection.section.style.display !== 'none' ||
+			this.compatibilitySection.section.style.display !== 'none' ||
+			this.migrationSection.section.style.display !== 'none';
 		this.diagnosticsEl.style.display = hasDiagnostics ? '' : 'none';
 		this._onDidChangeContent.fire();
 	}
 
-	private updateDiagnosticSection(section: IMcpDiagnosticSection, kind: 'warning' | 'error' | 'neutral', icon: ThemeIcon, summary: string, details: readonly string[]): void {
+	private updateDiagnosticSection(
+		section: IMcpDiagnosticSection,
+		kind: 'warning' | 'error' | 'neutral',
+		icon: ThemeIcon,
+		summary: string,
+		details: readonly string[]
+	): void {
 		section.card.className = `mcp-detail-diagnostic-card ${kind}`;
 		section.icon.className = 'mcp-detail-diagnostic-icon';
 		section.icon.classList.add(...ThemeIcon.asClassNameArray(icon));
@@ -719,7 +773,11 @@ export class EmbeddedMcpServerDetail extends Disposable {
 		}
 	}
 
-	private async loadSourceDefinition(server: IMcpServerDetailInput, source: NonNullable<IMcpServerDetailInput['source']>, renderGeneration: number): Promise<void> {
+	private async loadSourceDefinition(
+		server: IMcpServerDetailInput,
+		source: NonNullable<IMcpServerDetailInput['source']>,
+		renderGeneration: number
+	): Promise<void> {
 		try {
 			const content = (await this.fileService.readFile(source.uri)).value.toString();
 			if (this.renderGeneration !== renderGeneration) {
@@ -729,12 +787,16 @@ export class EmbeddedMcpServerDetail extends Disposable {
 			this.setDefinition(range ? getTextInRange(content, range) : content);
 		} catch {
 			if (this.renderGeneration === renderGeneration) {
-				this.setDefinition(undefined, localize('mcpDefinitionLoadFailed', "The MCP server definition could not be loaded."));
+				this.setDefinition(undefined, localize('mcpDefinitionLoadFailed', 'The MCP server definition could not be loaded.'));
 			}
 		}
 	}
 
-	private setDefinition(definition: string | undefined, emptyMessage = localize('mcpDefinitionUnavailable', "No definition is available for this MCP server."), settingId?: string): void {
+	private setDefinition(
+		definition: string | undefined,
+		emptyMessage = localize('mcpDefinitionUnavailable', 'No definition is available for this MCP server.'),
+		settingId?: string
+	): void {
 		const hasDefinition = definition !== undefined;
 		this.renderDefinitionEmpty(emptyMessage, hasDefinition ? undefined : settingId);
 
@@ -756,7 +818,7 @@ export class EmbeddedMcpServerDetail extends Disposable {
 
 		const definitionEditor = this.ensureDefinitionEditor();
 		definitionEditor.updateOptions({
-			ariaLabel: localize('mcpDefinitionEditorAriaLabelWithName', "MCP server definition for {0}", this.current?.label || this.current?.name || ''),
+			ariaLabel: localize('mcpDefinitionEditorAriaLabelWithName', 'MCP server definition for {0}', this.current?.label || this.current?.name || '')
 		});
 		const model = this.modelService.createModel(definition, this.languageService.createById('jsonc'), undefined, true);
 		definitionEditor.setModel(model);
@@ -774,8 +836,8 @@ export class EmbeddedMcpServerDetail extends Disposable {
 		}
 		const link = DOM.append(this.definitionEmptyEl, $('a.mcp-detail-definition-settings-link')) as HTMLAnchorElement;
 		link.href = '#';
-		link.textContent = localize('mcpOpenServerSettings', "Open Settings");
-		link.setAttribute('aria-label', localize('mcpOpenServerSettingsAria', "Open Settings for {0}", this.current?.label || this.current?.name || ''));
+		link.textContent = localize('mcpOpenServerSettings', 'Open Settings');
+		link.setAttribute('aria-label', localize('mcpOpenServerSettingsAria', 'Open Settings for {0}', this.current?.label || this.current?.name || ''));
 		this.definitionSettingsLinkListener.value = DOM.addDisposableListener(link, DOM.EventType.CLICK, event => {
 			event.preventDefault();
 			void this.commandService.executeCommand('workbench.action.openSettings', `@id:${settingId}`);
@@ -784,25 +846,27 @@ export class EmbeddedMcpServerDetail extends Disposable {
 
 	private ensureDefinitionEditor(): CodeEditorWidget {
 		if (!this.definitionEditor) {
-			this.definitionEditor = this._register(this.instantiationService.createInstance(
-				CodeEditorWidget,
-				this.definitionEditorContainer,
-				{
-					...getSimpleEditorOptions(this.configurationService),
-					readOnly: true,
-					domReadOnly: true,
-					minimap: { enabled: false },
-					lineNumbers: 'on',
-					wordWrap: 'on',
-					scrollBeyondLastLine: false,
-					automaticLayout: true,
-					folding: true,
-					renderLineHighlight: 'all',
-					scrollbar: { vertical: 'auto', horizontal: 'auto' },
-					ariaLabel: localize('mcpDefinitionEditorAriaLabel', "MCP server definition"),
-				},
-				{ isSimpleWidget: false }
-			));
+			this.definitionEditor = this._register(
+				this.instantiationService.createInstance(
+					CodeEditorWidget,
+					this.definitionEditorContainer,
+					{
+						...getSimpleEditorOptions(this.configurationService),
+						readOnly: true,
+						domReadOnly: true,
+						minimap: { enabled: false },
+						lineNumbers: 'on',
+						wordWrap: 'on',
+						scrollBeyondLastLine: false,
+						automaticLayout: true,
+						folding: true,
+						renderLineHighlight: 'all',
+						scrollbar: { vertical: 'auto', horizontal: 'auto' },
+						ariaLabel: localize('mcpDefinitionEditorAriaLabel', 'MCP server definition')
+					},
+					{ isSimpleWidget: false }
+				)
+			);
 		}
 		return this.definitionEditor;
 	}
@@ -813,20 +877,22 @@ export class EmbeddedMcpServerDetail extends Disposable {
  * callbacks, which are recreated on every rebuild without changing what the detail shows.
  */
 function isSameMcpServerDetailPresentation(a: IMcpServerDetailInput, b: IMcpServerDetailInput): boolean {
-	return a.name === b.name
-		&& a.label === b.label
-		&& a.installState === b.installState
-		&& a.compatibilityId === b.compatibilityId
-		&& a.migratable === b.migratable
-		&& a.manualReviewReason === b.manualReviewReason
-		&& equals(a.config, b.config)
-		&& isEqual(a.source?.uri, b.source?.uri)
-		&& equals(a.source?.range, b.source?.range)
-		&& a.provenance?.label === b.provenance?.label
-		&& a.provenance?.ariaLabel === b.provenance?.ariaLabel
-		&& !a.provenance?.open === !b.provenance?.open
-		&& equals(a.definitionUnavailable, b.definitionUnavailable)
-		&& isCustomizationMarketplaceIconEqual(a.icon, b.icon);
+	return (
+		a.name === b.name &&
+		a.label === b.label &&
+		a.installState === b.installState &&
+		a.compatibilityId === b.compatibilityId &&
+		a.migratable === b.migratable &&
+		a.manualReviewReason === b.manualReviewReason &&
+		equals(a.config, b.config) &&
+		isEqual(a.source?.uri, b.source?.uri) &&
+		equals(a.source?.range, b.source?.range) &&
+		a.provenance?.label === b.provenance?.label &&
+		a.provenance?.ariaLabel === b.provenance?.ariaLabel &&
+		!a.provenance?.open === !b.provenance?.open &&
+		equals(a.definitionUnavailable, b.definitionUnavailable) &&
+		isCustomizationMarketplaceIconEqual(a.icon, b.icon)
+	);
 }
 
 function resolveCompatibilityState(resolved: boolean, compatibility: ICustomizationMcpServerCompatibility | undefined): McpDetailCompatibilityState {
@@ -841,10 +907,11 @@ function resolveCompatibilityState(resolved: boolean, compatibility: ICustomizat
 
 function getMcpServerConfigurationRange(content: string, serverName: string): Range | undefined {
 	const root = parseTree(content);
-	const node = findNodeAtLocation(root, ['servers', serverName])
-		?? findNodeAtLocation(root, ['mcpServers', serverName])
-		?? findNodeAtLocation(root, ['mcp', 'servers', serverName])
-		?? findNodeAtLocation(root, ['settings', 'mcp', 'servers', serverName]);
+	const node =
+		findNodeAtLocation(root, ['servers', serverName]) ??
+		findNodeAtLocation(root, ['mcpServers', serverName]) ??
+		findNodeAtLocation(root, ['mcp', 'servers', serverName]) ??
+		findNodeAtLocation(root, ['settings', 'mcp', 'servers', serverName]);
 	if (!node) {
 		return undefined;
 	}
@@ -887,6 +954,6 @@ function getTextInRange(content: string, range: IRange): string {
 	return [
 		lines[startLineIndex].slice(range.startColumn - 1),
 		...lines.slice(startLineIndex + 1, endLineIndex),
-		lines[endLineIndex].slice(0, range.endColumn - 1),
+		lines[endLineIndex].slice(0, range.endColumn - 1)
 	].join('\n');
 }

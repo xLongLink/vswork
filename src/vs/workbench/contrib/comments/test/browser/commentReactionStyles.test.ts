@@ -21,7 +21,7 @@ import '../../browser/media/review.css';
 function getStyleRules(): CSSStyleRule[] {
 	return [...mainWindow.document.styleSheets, ...mainWindow.document.adoptedStyleSheets]
 		.flatMap(sheet => Array.from(sheet.cssRules))
-		.flatMap(rule => rule instanceof CSSImportRule && rule.styleSheet ? Array.from(rule.styleSheet.cssRules) : [rule])
+		.flatMap(rule => (rule instanceof CSSImportRule && rule.styleSheet ? Array.from(rule.styleSheet.cssRules) : [rule]))
 		.filter((rule): rule is CSSStyleRule => rule instanceof CSSStyleRule);
 }
 
@@ -70,17 +70,25 @@ suite('Comment reaction styles', () => {
 				actions.style.width = '22px';
 				actions.style.height = '22px';
 				const reactions = createReactionsContainer(floating, hasReactions, contents, actions);
-				const pickerAction = store.add(new ToggleReactionsAction(() => { }, 'Toggle Reaction'));
+				const pickerAction = store.add(new ToggleReactionsAction(() => {}, 'Toggle Reaction'));
 				pickerAction.menuActions = [store.add(new Action('test.reaction', '👍'))];
 				const reactionAction = store.add(new ReactionAction('test.reaction', '👍', '', true, undefined, undefined, undefined, 2));
 				const menuDelegates: IContextMenuDelegate[] = [];
-				const bar = store.add(new ActionBar(reactions, {
-					actionViewItemProvider: action => action === pickerAction
-						? new DropdownMenuActionViewItem(action, pickerAction.menuActions, { showContextMenu: delegate => menuDelegates.push(delegate) }, {
-							classNames: ['toolbar-toggle-pickReactions', ...ThemeIcon.asClassNameArray(Codicon.reactions)]
-						})
-						: new ReactionActionViewItem(reactionAction)
-				}));
+				const bar = store.add(
+					new ActionBar(reactions, {
+						actionViewItemProvider: action =>
+							action === pickerAction
+								? new DropdownMenuActionViewItem(
+										action,
+										pickerAction.menuActions,
+										{ showContextMenu: delegate => menuDelegates.push(delegate) },
+										{
+											classNames: ['toolbar-toggle-pickReactions', ...ThemeIcon.asClassNameArray(Codicon.reactions)]
+										}
+									)
+								: new ReactionActionViewItem(reactionAction)
+					})
+				);
 				if (hasReactions) {
 					bar.push(reactionAction, { label: true, icon: true });
 				}
@@ -106,21 +114,24 @@ suite('Comment reaction styles', () => {
 				picker.classList.remove('test-pressed');
 				chip?.classList.remove('test-pressed');
 
-				assert.deepStrictEqual({
-					pressed,
-					afterClose: bounds(picker),
-					expanded,
-					collapsed: picker.getAttribute('aria-expanded'),
-					chipBorder,
-					chipBorderColor,
-				}, {
-					pressed: idle,
-					afterClose: idle.picker,
-					expanded: 'true',
-					collapsed: 'false',
-					chipBorder: hasReactions ? '1px' : null,
-					chipBorderColor: hasReactions ? 'rgba(0, 0, 0, 0)' : null,
-				});
+				assert.deepStrictEqual(
+					{
+						pressed,
+						afterClose: bounds(picker),
+						expanded,
+						collapsed: picker.getAttribute('aria-expanded'),
+						chipBorder,
+						chipBorderColor
+					},
+					{
+						pressed: idle,
+						afterClose: idle.picker,
+						expanded: 'true',
+						collapsed: 'false',
+						chipBorder: hasReactions ? '1px' : null,
+						chipBorderColor: hasReactions ? 'rgba(0, 0, 0, 0)' : null
+					}
+				);
 			});
 		}
 	}
@@ -152,21 +163,23 @@ suite('Floating comment action visibility', () => {
 			dom.append(title, dom.$('comment-header-info')).textContent = 'Reviewer';
 			const actions = dom.append(title, dom.$('.comment-actions'));
 			const toolbar = store.add(new ToolBar(actions, menuProvider));
-			toolbar.setActions(
-				[store.add(new Action('test.edit', 'Edit', 'codicon-edit'))],
-				[store.add(new Action('test.more', 'More'))]
-			);
+			toolbar.setActions([store.add(new Action('test.edit', 'Edit', 'codicon-edit'))], [store.add(new Action('test.more', 'More'))]);
 			const reactions = createReactionsContainer(floating, hasReactions, contents, actions);
-			const pickerAction = store.add(new ToggleReactionsAction(() => { }, 'Toggle Reaction'));
+			const pickerAction = store.add(new ToggleReactionsAction(() => {}, 'Toggle Reaction'));
 			pickerAction.menuActions = hasReactionOptions ? [store.add(new Action('test.reaction', '👍'))] : [];
 			const reactionAction = store.add(new ReactionAction('test.reaction', '👍', '', true, undefined, undefined, undefined, 2));
-			const bar = store.add(new ActionBar(reactions, {
-				actionViewItemProvider: action => action === pickerAction
-					? new DropdownMenuActionViewItem(action, pickerAction.menuActions, menuProvider, {
-						classNames: ['toolbar-toggle-pickReactions', ...ThemeIcon.asClassNameArray(Codicon.reactions)]
-					})
-					: action instanceof ReactionAction ? new ReactionActionViewItem(action) : undefined
-			}));
+			const bar = store.add(
+				new ActionBar(reactions, {
+					actionViewItemProvider: action =>
+						action === pickerAction
+							? new DropdownMenuActionViewItem(action, pickerAction.menuActions, menuProvider, {
+									classNames: ['toolbar-toggle-pickReactions', ...ThemeIcon.asClassNameArray(Codicon.reactions)]
+								})
+							: action instanceof ReactionAction
+								? new ReactionActionViewItem(action)
+								: undefined
+				})
+			);
 			if (hasReactions) {
 				bar.push(reactionAction, { label: true, icon: true });
 				if (includeSecondReaction) {
@@ -183,12 +196,13 @@ suite('Floating comment action visibility', () => {
 			const state = () => ({
 				opacity: controls.map(control => mainWindow.getComputedStyle(control).opacity),
 				pointerEvents: controls.map(control => mainWindow.getComputedStyle(control).pointerEvents),
-				chip: chip ? mainWindow.getComputedStyle(chip).opacity : null,
+				chip: chip ? mainWindow.getComputedStyle(chip).opacity : null
 			});
-			const bounds = () => [comment, ...controls, ...(chip ? [chip] : [])].map(element => {
-				const rect = element.getBoundingClientRect();
-				return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
-			});
+			const bounds = () =>
+				[comment, ...controls, ...(chip ? [chip] : [])].map(element => {
+					const rect = element.getBoundingClientRect();
+					return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+				});
 			return { comment, more, picker, state, bounds };
 		}
 
@@ -215,26 +229,31 @@ suite('Floating comment action visibility', () => {
 			const text = body.getBoundingClientRect();
 			const hit = mainWindow.document.elementFromPoint(first.left + 1, first.top + first.height / 2);
 
-			assert.deepStrictEqual({
-				firstChipOffset: first.left - text.left,
-				avatarOffset: floating ? avatar.getBoundingClientRect().right + parseFloat(mainWindow.getComputedStyle(avatar).marginRight) - text.left : undefined,
-				gaps: [second.left - first.right, picker.getBoundingClientRect().left - second.right],
-				firstChipClickable: floating ? hit !== null && chips[0].contains(hit) : undefined,
-			}, {
-				firstChipOffset: floating ? 0 : 4,
-				avatarOffset: floating ? 0 : undefined,
-				gaps: [4, 4],
-				firstChipClickable: floating ? true : undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					firstChipOffset: first.left - text.left,
+					avatarOffset: floating
+						? avatar.getBoundingClientRect().right + parseFloat(mainWindow.getComputedStyle(avatar).marginRight) - text.left
+						: undefined,
+					gaps: [second.left - first.right, picker.getBoundingClientRect().left - second.right],
+					firstChipClickable: floating ? hit !== null && chips[0].contains(hit) : undefined
+				},
+				{
+					firstChipOffset: floating ? 0 : 4,
+					avatarOffset: floating ? 0 : undefined,
+					gaps: [4, 4],
+					firstChipClickable: floating ? true : undefined
+				}
+			);
 		});
 	}
 
-	test('reveals only the hovered message\'s controls', () => {
+	test(`reveals only the hovered message's controls`, () => {
 		const hoverRules = getStyleRules().filter(rule => rule.selectorText.includes('.review-comment:not(:hover)'));
 		assert.ok(hoverRules.length > 0);
 		const selectors = hoverRules.map(rule => rule.selectorText);
-		store.add(toDisposable(() => hoverRules.forEach((rule, index) => rule.selectorText = selectors[index])));
-		hoverRules.forEach(rule => rule.selectorText = rule.selectorText.replaceAll(':hover', '.test-hover'));
+		store.add(toDisposable(() => hoverRules.forEach((rule, index) => (rule.selectorText = selectors[index]))));
+		hoverRules.forEach(rule => (rule.selectorText = rule.selectorText.replaceAll(':hover', '.test-hover')));
 
 		const { outside, createComment } = createFixture(true, true);
 		const first = createComment();
@@ -251,10 +270,17 @@ suite('Floating comment action visibility', () => {
 		second.comment.classList.add('test-hover');
 		states.push([first.state(), second.state()]);
 
-		assert.deepStrictEqual({ states, hoveredBounds }, {
-			states: [[hidden, hidden], [visible, hidden], [hidden, visible]],
-			hoveredBounds: idleBounds,
-		});
+		assert.deepStrictEqual(
+			{ states, hoveredBounds },
+			{
+				states: [
+					[hidden, hidden],
+					[visible, hidden],
+					[hidden, visible]
+				],
+				hoveredBounds: idleBounds
+			}
+		);
 	});
 
 	for (const hasReactions of [false, true]) {
@@ -269,17 +295,20 @@ suite('Floating comment action visibility', () => {
 			const pickerRect = picker.getBoundingClientRect();
 			const chipRect = chip?.getBoundingClientRect();
 
-			assert.deepStrictEqual({
-				pickerSize: [pickerRect.width, pickerRect.height],
-				pickerMargin: mainWindow.getComputedStyle(picker.closest<HTMLElement>('.action-item')!).marginLeft,
-				chipHeight: chipRect?.height,
-				centerOffset: chipRect ? pickerRect.y + pickerRect.height / 2 - (chipRect.y + chipRect.height / 2) : undefined,
-			}, {
-				pickerSize: [actionRect.width, actionRect.height],
-				pickerMargin: '4px',
-				chipHeight: chipRect ? actionRect.height : undefined,
-				centerOffset: chipRect ? 0 : undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					pickerSize: [pickerRect.width, pickerRect.height],
+					pickerMargin: mainWindow.getComputedStyle(picker.closest<HTMLElement>('.action-item')!).marginLeft,
+					chipHeight: chipRect?.height,
+					centerOffset: chipRect ? pickerRect.y + pickerRect.height / 2 - (chipRect.y + chipRect.height / 2) : undefined
+				},
+				{
+					pickerSize: [actionRect.width, actionRect.height],
+					pickerMargin: '4px',
+					chipHeight: chipRect ? actionRect.height : undefined,
+					centerOffset: chipRect ? 0 : undefined
+				}
+			);
 		});
 
 		test(`reveals only the focused message's controls (reactions: ${hasReactions})`, () => {
@@ -303,16 +332,19 @@ suite('Floating comment action visibility', () => {
 			outside.focus();
 			states.push([first.state(), second.state()]);
 
-			assert.deepStrictEqual({ states, focusedBounds }, {
-				states: [
-					[hidden, hidden],
-					[visible, hidden],
-					[hidden, visible],
-					[visible, hidden],
-					[hidden, hidden],
-				],
-				focusedBounds: idleBounds,
-			});
+			assert.deepStrictEqual(
+				{ states, focusedBounds },
+				{
+					states: [
+						[hidden, hidden],
+						[visible, hidden],
+						[hidden, visible],
+						[visible, hidden],
+						[hidden, hidden]
+					],
+					focusedBounds: idleBounds
+				}
+			);
 		});
 	}
 
@@ -334,10 +366,13 @@ suite('Floating comment action visibility', () => {
 			expectedOpen[active] = '1';
 			expectedPointerEvents[active] = 'auto';
 
-			assert.deepStrictEqual({ open, closed }, {
-				open: { opacity: expectedOpen, pointerEvents: expectedPointerEvents, chip: '1', expanded: 'true' },
-				closed: { opacity: ['0', '0', '0'], pointerEvents: ['none', 'none', 'none'], chip: '1', expanded: 'false' },
-			});
+			assert.deepStrictEqual(
+				{ open, closed },
+				{
+					open: { opacity: expectedOpen, pointerEvents: expectedPointerEvents, chip: '1', expanded: 'true' },
+					closed: { opacity: ['0', '0', '0'], pointerEvents: ['none', 'none', 'none'], chip: '1', expanded: 'false' }
+				}
+			);
 		});
 	}
 
@@ -348,19 +383,22 @@ suite('Floating comment action visibility', () => {
 		message.picker.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
 		outside.focus();
 
-		assert.deepStrictEqual({
-			disabled: message.picker.getAttribute('aria-disabled'),
-			expanded: message.picker.getAttribute('aria-expanded'),
-			active: message.picker.closest('.monaco-dropdown')?.classList.contains('active'),
-			menus: menuDelegates.length,
-			state: message.state(),
-		}, {
-			disabled: 'true',
-			expanded: 'false',
-			active: false,
-			menus: 0,
-			state: { opacity: ['0', '0', '0'], pointerEvents: ['none', 'none', 'none'], chip: null },
-		});
+		assert.deepStrictEqual(
+			{
+				disabled: message.picker.getAttribute('aria-disabled'),
+				expanded: message.picker.getAttribute('aria-expanded'),
+				active: message.picker.closest('.monaco-dropdown')?.classList.contains('active'),
+				menus: menuDelegates.length,
+				state: message.state()
+			},
+			{
+				disabled: 'true',
+				expanded: 'false',
+				active: false,
+				menus: 0,
+				state: { opacity: ['0', '0', '0'], pointerEvents: ['none', 'none', 'none'], chip: null }
+			}
+		);
 	});
 
 	test('leaves inline comment controls visible', () => {
@@ -371,7 +409,7 @@ suite('Floating comment action visibility', () => {
 		assert.deepStrictEqual(message.state(), {
 			opacity: ['1', '1', '1'],
 			pointerEvents: ['auto', 'auto', 'auto'],
-			chip: '1',
+			chip: '1'
 		});
 	});
 });

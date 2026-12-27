@@ -67,10 +67,9 @@ export function createPixelSpinner(parent?: HTMLElement, options?: IPixelSpinner
 	const animationTracking = trackSpinner(root);
 	return {
 		element: root,
-		dispose: () => animationTracking.dispose(),
+		dispose: () => animationTracking.dispose()
 	};
 }
-
 
 const PAUSED_CLASS = 'monaco-pixel-spinner-paused';
 // Keyframes names used by the spinner variants (see pixelSpinner.css). The sync
@@ -80,13 +79,13 @@ const SPINNER_ANIMATION_NAMES = new Set([
 	'monaco-pixel-spinner-dot-cycle',
 	'monaco-pixel-spinner-dot-cycle-long',
 	'monaco-pixel-spinner-dot-cycle-short',
-	'monaco-pixel-spinner-ring-pulse',
+	'monaco-pixel-spinner-ring-pulse'
 ]);
 
 function trackSpinner(root: HTMLElement): IDisposable {
 	return pauseCSSAnimationsWhenHidden(root, {
 		pausedClass: PAUSED_CLASS,
 		subtree: true,
-		animationNames: SPINNER_ANIMATION_NAMES,
+		animationNames: SPINNER_ANIMATION_NAMES
 	});
 }

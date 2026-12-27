@@ -13,7 +13,13 @@ import { IConfigurationChangeEvent } from '../../../../../platform/configuration
 import { MockContextKeyService } from '../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { IProgressService, Progress } from '../../../../../platform/progress/common/progress.js';
-import { TimelineActionRunner, TimelineKeyboardNavigationLabelProvider, TimelinePane, TimelinePaneCommands, TimelineTreeRenderer } from '../../browser/timelinePane.js';
+import {
+	TimelineActionRunner,
+	TimelineKeyboardNavigationLabelProvider,
+	TimelinePane,
+	TimelinePaneCommands,
+	TimelineTreeRenderer
+} from '../../browser/timelinePane.js';
 import { Event } from '../../../../../base/common/event.js';
 import { IStorageService } from '../../../../../platform/storage/common/storage.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
@@ -72,16 +78,16 @@ suite('TimelinePane', () => {
 			$container: document.createElement('div'),
 			$message: document.createElement('div'),
 			isBodyVisible: () => true,
-			updateFilename: () => { },
+			updateFilename: () => {},
 			configurationService: new TestConfigurationService(),
 			contextKeyService: new MockContextKeyService(),
 			labelService: upcastPartial<ILabelService>({ getUriBasenameLabel: () => 'timeline.txt' }),
 			uriIdentityService: upcastPartial<IUriIdentityService>({ extUri }),
 			progressService: upcastPartial<IProgressService>({ withProgress: (_options, task) => task(Progress.None) }),
-			tree: new class extends mock<TimelinePane['tree']>() {
+			tree: new (class extends mock<TimelinePane['tree']>() {
 				override setChildren(_element: null, elements: Parameters<TimelinePane['tree']['setChildren']>[1]): void {
 					treeCalls.push('setChildren');
-					children = [...elements ?? []];
+					children = [...(elements ?? [])];
 				}
 				override rerender(element?: Parameters<TimelinePane['tree']['rerender']>[0]): void {
 					treeCalls.push(element ? `rerender ${element.handle}` : 'rerender');
@@ -95,36 +101,48 @@ suite('TimelinePane', () => {
 				override domFocus(): void {
 					treeCalls.push('domFocus');
 				}
-			},
+			})(),
 			timelineService: upcastPartial<ITimelineService>({
-				get editable() { return editable; },
+				get editable() {
+					return editable;
+				},
 				getSources: () => [...results.keys()].map(id => ({ id, label: id })),
 				getTimeline: (source, uri, options, tokenSource) => {
 					const request = { source, uri, options, tokenSource, result: results.get(source)! };
 					requests.push(request);
 					return request;
-				},
-			}),
+				}
+			})
 		});
 		store.add({ dispose: () => pane.clear(true) });
 		return {
-			pane, results, requests, treeCalls,
-			setEditable: (value: TimelineEditable | undefined) => { editable = value; },
-			setSelection: (value: TimelineItem[]) => { selection = value; },
-			getLabels: () => [...children ?? []].map(child => child.element.label),
-			getLoadMore: () => {
-				const element = [...children ?? []].find(child => child.element.handle === 'vscode-command:loadMore')!.element;
-				return element as Parameters<TimelinePane['loadMore']>[0];
+			pane,
+			results,
+			requests,
+			treeCalls,
+			setEditable: (value: TimelineEditable | undefined) => {
+				editable = value;
 			},
+			setSelection: (value: TimelineItem[]) => {
+				selection = value;
+			},
+			getLabels: () => [...(children ?? [])].map(child => child.element.label),
+			getLoadMore: () => {
+				const element = [...(children ?? [])].find(child => child.element.handle === 'vscode-command:loadMore')!.element;
+				return element as Parameters<TimelinePane['loadMore']>[0];
+			}
 		};
 	}
 
 	async function addPageableProvider(pane: TestTimelinePane, results: Map<string, Promise<Timeline | undefined>>) {
-		results.set('B', Promise.resolve({
-			source: 'B',
-			items: [{ handle: 'B|first', source: 'B', label: 'First item', timestamp: 1 }],
-			cursor: 'next',
-		}));
+		results.set(
+			'B',
+			Promise.resolve({
+				source: 'B',
+				items: [{ handle: 'B|first', source: 'B', label: 'First item', timestamp: 1 }],
+				cursor: 'next'
+			})
+		);
 		pane.loadTimelineForSource('B', uri, true);
 		await timeout(0);
 	}
@@ -149,7 +167,14 @@ suite('TimelinePane', () => {
 		assert.strictEqual(removedRequest.tokenSource.token.isCancellationRequested, true);
 		results.set('B', new DeferredPromise<Timeline | undefined>().p);
 		pane.loadMore(loadMore);
-		assert.deepStrictEqual(requests.map(request => [request.source, request.options.cursor]), [['B', undefined], ['A', undefined], ['B', 'next']]);
+		assert.deepStrictEqual(
+			requests.map(request => [request.source, request.options.cursor]),
+			[
+				['B', undefined],
+				['A', undefined],
+				['B', 'next']
+			]
+		);
 	});
 
 	for (const hasStaleItems of [false, true]) {
@@ -166,9 +191,14 @@ suite('TimelinePane', () => {
 			pane.onProvidersChanged({ added: ['A'] });
 			const replacementRequest = requests[requests.length - 1];
 			pane.refresh();
-			await oldResult.complete(hasStaleItems ? {
-				source: 'A', items: [{ handle: 'A|stale', source: 'A', label: 'Stale item', timestamp: 3 }],
-			} : undefined);
+			await oldResult.complete(
+				hasStaleItems
+					? {
+							source: 'A',
+							items: [{ handle: 'A|stale', source: 'A', label: 'Stale item', timestamp: 3 }]
+						}
+					: undefined
+			);
 			await timeout(0);
 
 			assert.strictEqual(pane.pendingRequests.get('A')?.request, replacementRequest);
@@ -176,10 +206,14 @@ suite('TimelinePane', () => {
 			assert.strictEqual(getLoadMore().loading, true);
 
 			await replacementResult.complete({
-				source: 'A', items: [{ handle: 'A|replacement', source: 'A', label: 'Replacement item', timestamp: 2 }],
+				source: 'A',
+				items: [{ handle: 'A|replacement', source: 'A', label: 'Replacement item', timestamp: 2 }]
 			});
 			await timeout(0);
-			assert.deepStrictEqual(pane.timelinesBySource.get('A')?.items.map(item => item.handle), ['A|replacement']);
+			assert.deepStrictEqual(
+				pane.timelinesBySource.get('A')?.items.map(item => item.handle),
+				['A|replacement']
+			);
 			assert.strictEqual(getLoadMore().loading, false);
 		});
 	}
@@ -197,13 +231,16 @@ suite('TimelinePane', () => {
 			return { labels: getLabels(), message: pane.message };
 		};
 
-		assert.deepStrictEqual({
-			withoutItems: await load([]),
-			withItems: await load([{ handle: 'B|first', source: 'B', label: 'First item', timestamp: 1 }]),
-		}, {
-			withoutItems: { labels: [], message: 'No timeline information was provided. Source Control has not been configured.' },
-			withItems: { labels: ['First item'], message: undefined },
-		});
+		assert.deepStrictEqual(
+			{
+				withoutItems: await load([]),
+				withItems: await load([{ handle: 'B|first', source: 'B', label: 'First item', timestamp: 1 }])
+			},
+			{
+				withoutItems: { labels: [], message: 'No timeline information was provided. Source Control has not been configured.' },
+				withItems: { labels: ['First item'], message: undefined }
+			}
+		);
 	});
 
 	test('removes the items of a provider that provides no timeline after a change', async () => {
@@ -220,24 +257,40 @@ suite('TimelinePane', () => {
 	test('re-renders the edited item and defers refreshing until editing ends', async () => {
 		const { pane, results, treeCalls, setEditable } = createPane();
 		await addPageableProvider(pane, results);
-		const editable: TimelineEditable = { item: { source: 'B', handle: 'B|first' }, data: { validationMessage: () => null, onFinish: async () => { } } };
+		const editable: TimelineEditable = { item: { source: 'B', handle: 'B|first' }, data: { validationMessage: () => null, onFinish: async () => {} } };
 		const record = (action: () => void) => {
 			treeCalls.length = 0;
 			action();
 			return [...treeCalls];
 		};
 
-		assert.deepStrictEqual({
-			start: record(() => { setEditable(editable); pane.onEditableChanged(); }),
-			cancel: record(() => { setEditable(undefined); pane.onEditableChanged(); }),
-			refreshWhileEditing: record(() => { setEditable(editable); pane.onEditableChanged(); pane.refresh(); }),
-			finish: record(() => { setEditable(undefined); pane.onEditableChanged(); }),
-		}, {
-			start: ['rerender B|first'],
-			cancel: ['rerender B|first', 'domFocus'],
-			refreshWhileEditing: ['rerender B|first'],
-			finish: ['setChildren', 'domFocus'],
-		});
+		assert.deepStrictEqual(
+			{
+				start: record(() => {
+					setEditable(editable);
+					pane.onEditableChanged();
+				}),
+				cancel: record(() => {
+					setEditable(undefined);
+					pane.onEditableChanged();
+				}),
+				refreshWhileEditing: record(() => {
+					setEditable(editable);
+					pane.onEditableChanged();
+					pane.refresh();
+				}),
+				finish: record(() => {
+					setEditable(undefined);
+					pane.onEditableChanged();
+				})
+			},
+			{
+				start: ['rerender B|first'],
+				cancel: ['rerender B|first', 'domFocus'],
+				refreshWhileEditing: ['rerender B|first'],
+				finish: ['setChildren', 'domFocus']
+			}
+		);
 	});
 
 	test('explains why the timeline is empty', () => {
@@ -252,19 +305,22 @@ suite('TimelinePane', () => {
 			return pane.message;
 		};
 
-		assert.deepStrictEqual({
-			noProviders: messageFor([], []),
-			noProvidersWithStaleFilter: messageFor([], ['git']),
-			staleFilterWithOtherProvider: messageFor(['other'], ['git']),
-			allProvidersFiltered: messageFor(['git'], ['git']),
-			someProvidersFiltered: messageFor(['git', 'other'], ['git']),
-		}, {
-			noProviders: 'No timeline information was provided. Source Control has not been configured.',
-			noProvidersWithStaleFilter: 'No timeline information was provided. Source Control has not been configured.',
-			staleFilterWithOtherProvider: 'No timeline information was provided. Source Control has not been configured.',
-			allProvidersFiltered: 'All timeline sources have been filtered out. Source Control has not been configured.',
-			someProvidersFiltered: 'No filtered timeline information was provided. Source Control has not been configured.',
-		});
+		assert.deepStrictEqual(
+			{
+				noProviders: messageFor([], []),
+				noProvidersWithStaleFilter: messageFor([], ['git']),
+				staleFilterWithOtherProvider: messageFor(['other'], ['git']),
+				allProvidersFiltered: messageFor(['git'], ['git']),
+				someProvidersFiltered: messageFor(['git', 'other'], ['git'])
+			},
+			{
+				noProviders: 'No timeline information was provided. Source Control has not been configured.',
+				noProvidersWithStaleFilter: 'No timeline information was provided. Source Control has not been configured.',
+				staleFilterWithOtherProvider: 'No timeline information was provided. Source Control has not been configured.',
+				allProvidersFiltered: 'All timeline sources have been filtered out. Source Control has not been configured.',
+				someProvidersFiltered: 'No filtered timeline information was provided. Source Control has not been configured.'
+			}
+		);
 	});
 
 	test('reloads a changed timeline with a limit covering the loaded items', async () => {
@@ -276,10 +332,13 @@ suite('TimelinePane', () => {
 		pane.onTimelineChanged({ id: 'B', workspace: true, uris: undefined });
 		pane.onTimelineChanged({ id: 'B', workspace: false, uris: [uri] });
 
-		assert.deepStrictEqual(requests.map(request => [request.source, request.options.cursor, request.options.limit, request.options.triggerKind]), [
-			['B', undefined, 20, TimelineTriggerKind.Automatic],
-			['B', undefined, 20, TimelineTriggerKind.Automatic],
-		]);
+		assert.deepStrictEqual(
+			requests.map(request => [request.source, request.options.cursor, request.options.limit, request.options.triggerKind]),
+			[
+				['B', undefined, 20, TimelineTriggerKind.Automatic],
+				['B', undefined, 20, TimelineTriggerKind.Automatic]
+			]
+		);
 	});
 
 	test('reloads a source whose providers changed', async () => {
@@ -289,7 +348,13 @@ suite('TimelinePane', () => {
 
 		pane.onProvidersChanged({ removed: ['B'], added: ['B'] });
 
-		assert.deepStrictEqual(requests.map(request => [request.source, request.options.cursor]), [['B', undefined], ['B', undefined]]);
+		assert.deepStrictEqual(
+			requests.map(request => [request.source, request.options.cursor]),
+			[
+				['B', undefined],
+				['B', undefined]
+			]
+		);
 	});
 
 	test('re-renders items when the file decoration settings change', () => {
@@ -313,40 +378,63 @@ suite('TimelinePane', () => {
 			return [...treeCalls];
 		};
 
-		assert.deepStrictEqual({
-			single: record([first]),
-			multiple: record([first, second]),
-			extended: record([first, second, third]),
-			single2: record([third]),
-		}, {
-			single: [],
-			multiple: ['rerender B|1', 'rerender B|2'],
-			extended: ['rerender B|1', 'rerender B|2', 'rerender B|3'],
-			single2: ['rerender B|1', 'rerender B|2', 'rerender B|3'],
-		});
+		assert.deepStrictEqual(
+			{
+				single: record([first]),
+				multiple: record([first, second]),
+				extended: record([first, second, third]),
+				single2: record([third])
+			},
+			{
+				single: [],
+				multiple: ['rerender B|1', 'rerender B|2'],
+				extended: ['rerender B|1', 'rerender B|2', 'rerender B|3'],
+				single2: ['rerender B|1', 'rerender B|2', 'rerender B|3']
+			}
+		);
 	});
 
 	test('inline and context menus of an item get the same selection context', () => {
 		const overlays: Record<string, unknown>[] = [];
-		const commands = store.add(new TimelinePaneCommands(
-			upcastPartial<TimelinePane>({ id: 'timeline' }),
-			upcastPartial<ITimelineService>({ onDidChangeProviders: Event.None, getSources: () => [] }),
-			upcastPartial<IStorageService>({ get: () => '[]' }),
-			upcastPartial<IContextKeyService>({ createOverlay: overlay => { overlays.push(Object.fromEntries(overlay)); return upcastPartial<IContextKeyService>({}); } }),
-			upcastPartial<IMenuService>({ getMenuActions: () => [] }),
-		));
-		const item = (handle: string, resourceUri?: URI): TimelineItem => ({ source: 'B', handle, label: handle, timestamp: 1, contextValue: 'commit', resourceUri });
+		const commands = store.add(
+			new TimelinePaneCommands(
+				upcastPartial<TimelinePane>({ id: 'timeline' }),
+				upcastPartial<ITimelineService>({ onDidChangeProviders: Event.None, getSources: () => [] }),
+				upcastPartial<IStorageService>({ get: () => '[]' }),
+				upcastPartial<IContextKeyService>({
+					createOverlay: overlay => {
+						overlays.push(Object.fromEntries(overlay));
+						return upcastPartial<IContextKeyService>({});
+					}
+				}),
+				upcastPartial<IMenuService>({ getMenuActions: () => [] })
+			)
+		);
+		const item = (handle: string, resourceUri?: URI): TimelineItem => ({
+			source: 'B',
+			handle,
+			label: handle,
+			timestamp: 1,
+			contextValue: 'commit',
+			resourceUri
+		});
 		const selection = [item('B|1', uri), item('B|2', uri)];
 
 		commands.getItemActions(selection[0], selection);
 		commands.getItemContextActions(selection[0], selection);
 		commands.getItemActions(item('B|3'), undefined);
 
-		const multiSelected = { view: 'timeline', timelineItem: 'commit', listMultiSelection: true, listDoubleSelection: true, timelineCanCompareSelection: true };
+		const multiSelected = {
+			view: 'timeline',
+			timelineItem: 'commit',
+			listMultiSelection: true,
+			listDoubleSelection: true,
+			timelineCanCompareSelection: true
+		};
 		assert.deepStrictEqual(overlays, [
 			multiSelected,
 			multiSelected,
-			{ view: 'timeline', timelineItem: 'commit', listMultiSelection: false, listDoubleSelection: false, timelineCanCompareSelection: false },
+			{ view: 'timeline', timelineItem: 'commit', listMultiSelection: false, listDoubleSelection: false, timelineCanCompareSelection: false }
 		]);
 	});
 
@@ -354,7 +442,13 @@ suite('TimelinePane', () => {
 		const item = (source: string, handle: string): TimelineItem => ({ source, handle, label: handle, timestamp: 1 });
 		const [first, second, other, unselected] = [item('A', 'first'), item('A', 'second'), item('B', 'other'), item('A', 'unselected')];
 		const calls: unknown[][] = [];
-		const action = toAction({ id: 'test', label: 'Test', run: (...args: unknown[]) => { calls.push(args); } });
+		const action = toAction({
+			id: 'test',
+			label: 'Test',
+			run: (...args: unknown[]) => {
+				calls.push(args);
+			}
+		});
 		const toContext = (item: TimelineItem) => ({ $mid: MarshalledId.TimelineActionContext, handle: item.handle, source: item.source, uri });
 
 		let selection: TimelineItem[] = [first, second, other];
@@ -367,7 +461,7 @@ suite('TimelinePane', () => {
 		assert.deepStrictEqual(calls, [
 			[toContext(first), uri, 'A', [toContext(first), toContext(second)]],
 			[toContext(unselected), uri, 'A', undefined],
-			[toContext(first), uri, 'A', undefined],
+			[toContext(first), uri, 'A', undefined]
 		]);
 	});
 });
@@ -377,16 +471,32 @@ suite('TimelineTreeRenderer', () => {
 	const resource = URI.file('/folder/derived.txt');
 
 	function createRenderer() {
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({ explorer: { decorations: { colors: true, badges: true } } }),
-		}, store);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => new TestConfigurationService({ explorer: { decorations: { colors: true, badges: true } } })
+			},
+			store
+		);
 		const themeService = new TestThemeService(undefined, { hasFileIcons: true, hasFolderIcons: true, hidesExplorerArrows: false });
 		instantiationService.stub(IThemeService, themeService);
-		instantiationService.stub(IDecorationsService, new class extends TestDecorationsService {
-			override getDecoration(uri: URI): IDecoration | undefined {
-				return isEqual(uri, resource) ? { tooltip: 'Modified', strikethrough: false, labelClassName: 'test-decoration', badgeClassName: 'test-badge', iconClassName: 'test-icon', isTextBadge: true, dispose: () => { } } : undefined;
-			}
-		});
+		instantiationService.stub(
+			IDecorationsService,
+			new (class extends TestDecorationsService {
+				override getDecoration(uri: URI): IDecoration | undefined {
+					return isEqual(uri, resource)
+						? {
+								tooltip: 'Modified',
+								strikethrough: false,
+								labelClassName: 'test-decoration',
+								badgeClassName: 'test-badge',
+								iconClassName: 'test-icon',
+								isTextBadge: true,
+								dispose: () => {}
+							}
+						: undefined;
+				}
+			})()
+		);
 		instantiationService.stub(ITimelineService, upcastPartial<ITimelineService>({ editable: undefined }));
 		const labels = store.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const commands = upcastPartial<TimelinePaneCommands>({ getItemActions: () => [] });
@@ -403,7 +513,7 @@ suite('TimelineTreeRenderer', () => {
 			label: label.querySelector('.monaco-icon-name-container')?.textContent,
 			icon: template.icon.className,
 			fileIcon: label.classList.contains('file-icon'),
-			decoration: label.classList.contains('test-decoration'),
+			decoration: label.classList.contains('test-decoration')
 		};
 		renderer.disposeElement(node, 0, template);
 		renderer.disposeTemplate(template);
@@ -419,20 +529,28 @@ suite('TimelineTreeRenderer', () => {
 			derivedWithIconSyntax: render(renderer, { resourceUri: URI.file('/folder/$(check).txt') }),
 			derivedWithIcon: render(renderer, { resourceUri: resource, themeIcon: { id: 'git-commit' } }),
 			derivedWithFileIcon: render(renderer, { resourceUri: resource, themeIcon: { id: 'file' } }),
-			empty: render(renderer, {}),
+			empty: render(renderer, {})
 		};
 		themeService.setFileIconTheme({ hasFileIcons: false, hasFolderIcons: false, hidesExplorerArrows: false });
 
-		assert.deepStrictEqual({ ...rendered, derivedWithoutFileIconTheme: render(renderer, { resourceUri: resource }) }, {
-			label: { label: 'Commit', icon: 'custom-view-tree-node-item-icon', fileIcon: false, decoration: false },
-			labelWithIcon: { label: ' Commit', icon: 'custom-view-tree-node-item-icon', fileIcon: false, decoration: false },
-			derived: { label: 'derived.txt', icon: '', fileIcon: true, decoration: true },
-			derivedWithIconSyntax: { label: '$(check).txt', icon: '', fileIcon: true, decoration: false },
-			derivedWithIcon: { label: 'derived.txt', icon: 'custom-view-tree-node-item-icon codicon codicon-git-commit', fileIcon: false, decoration: true },
-			derivedWithFileIcon: { label: 'derived.txt', icon: '', fileIcon: true, decoration: true },
-			empty: { label: '', icon: 'custom-view-tree-node-item-icon', fileIcon: false, decoration: false },
-			derivedWithoutFileIconTheme: { label: 'derived.txt', icon: 'custom-view-tree-node-item-icon', fileIcon: true, decoration: true },
-		});
+		assert.deepStrictEqual(
+			{ ...rendered, derivedWithoutFileIconTheme: render(renderer, { resourceUri: resource }) },
+			{
+				label: { label: 'Commit', icon: 'custom-view-tree-node-item-icon', fileIcon: false, decoration: false },
+				labelWithIcon: { label: ' Commit', icon: 'custom-view-tree-node-item-icon', fileIcon: false, decoration: false },
+				derived: { label: 'derived.txt', icon: '', fileIcon: true, decoration: true },
+				derivedWithIconSyntax: { label: '$(check).txt', icon: '', fileIcon: true, decoration: false },
+				derivedWithIcon: {
+					label: 'derived.txt',
+					icon: 'custom-view-tree-node-item-icon codicon codicon-git-commit',
+					fileIcon: false,
+					decoration: true
+				},
+				derivedWithFileIcon: { label: 'derived.txt', icon: '', fileIcon: true, decoration: true },
+				empty: { label: '', icon: 'custom-view-tree-node-item-icon', fileIcon: false, decoration: false },
+				derivedWithoutFileIconTheme: { label: 'derived.txt', icon: 'custom-view-tree-node-item-icon', fileIcon: true, decoration: true }
+			}
+		);
 	});
 
 	test('navigates by keyboard with the label derived from the resource', () => {
@@ -440,7 +558,12 @@ suite('TimelineTreeRenderer', () => {
 		const labelOf = (item: Partial<TimelineItem>) => provider.getKeyboardNavigationLabel({ source: 'B', handle: 'B|1', timestamp: 1, ...item }).toString();
 
 		assert.deepStrictEqual(
-			[labelOf({ label: 'Commit', resourceUri: resource }), labelOf({ resourceUri: resource }), labelOf({ label: '', resourceUri: resource }), labelOf({})],
+			[
+				labelOf({ label: 'Commit', resourceUri: resource }),
+				labelOf({ resourceUri: resource }),
+				labelOf({ label: '', resourceUri: resource }),
+				labelOf({})
+			],
 			['Commit', 'derived.txt', 'derived.txt', '']
 		);
 	});

@@ -24,12 +24,19 @@ suite('Sessions layout presentation policy', () => {
 		const policy = store.add(new SessionsLayoutPolicy('phone'));
 		const initial = policy.viewportClass.get();
 		policy.update(1400, 800);
-		assert.deepStrictEqual({
-			initial, resized: policy.viewportClass.get(), phone: policy.isPhoneLayout.get(),
-			visibility: policy.getPartVisibilityDefaults(),
-		}, {
-			initial: 'phone', resized: 'phone', phone: true,
-			visibility: { sidebar: false, auxiliaryBar: false, panel: false, sessions: true, editor: false },
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				resized: policy.viewportClass.get(),
+				phone: policy.isPhoneLayout.get(),
+				visibility: policy.getPartVisibilityDefaults()
+			},
+			{
+				initial: 'phone',
+				resized: 'phone',
+				phone: true,
+				visibility: { sidebar: false, auxiliaryBar: false, panel: false, sessions: true, editor: false }
+			}
+		);
 	});
 });

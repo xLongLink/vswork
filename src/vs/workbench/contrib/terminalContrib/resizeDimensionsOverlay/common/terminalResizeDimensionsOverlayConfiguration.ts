@@ -8,13 +8,16 @@ import { localize } from '../../../../../nls.js';
 import type { IConfigurationPropertySchema } from '../../../../../platform/configuration/common/configurationRegistry.js';
 
 export const enum TerminalResizeDimensionsOverlaySettingId {
-	Enabled = 'terminal.integrated.resizeDimensionsOverlay.enabled',
+	Enabled = 'terminal.integrated.resizeDimensionsOverlay.enabled'
 }
 
 export const terminalResizeDimensionsOverlayConfiguration: IStringDictionary<IConfigurationPropertySchema> = {
 	[TerminalResizeDimensionsOverlaySettingId.Enabled]: {
-		markdownDescription: localize('resizeDimensionsOverlay.enabled', "Whether to show a visual overlay with the terminal's columns and rows when it is resized."),
+		markdownDescription: localize(
+			'resizeDimensionsOverlay.enabled',
+			"Whether to show a visual overlay with the terminal's columns and rows when it is resized."
+		),
 		type: 'boolean',
 		default: true
-	},
+	}
 };

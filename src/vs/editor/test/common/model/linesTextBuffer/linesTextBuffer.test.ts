@@ -11,7 +11,6 @@ import { IValidatedEditOperation, PieceTreeTextBuffer } from '../../../../common
 import { createTextBufferFactory } from '../../../../common/model/textModel.js';
 
 suite('PieceTreeTextBuffer._getInverseEdits', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function editOp(startLineNumber: number, startColumn: number, endLineNumber: number, endColumn: number, text: string[] | null): IValidatedEditOperation {
@@ -40,237 +39,102 @@ suite('PieceTreeTextBuffer._getInverseEdits', () => {
 	}
 
 	test('single insert', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 1, ['hello'])
-			],
-			[
-				inverseEditOp(1, 1, 1, 6)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 1, ['hello'])], [inverseEditOp(1, 1, 1, 6)]);
 	});
 
 	test('Bug 19872: Undo is funky', () => {
-		assertInverseEdits(
-			[
-				editOp(2, 1, 2, 2, ['']),
-				editOp(3, 1, 4, 2, [''])
-			],
-			[
-				inverseEditOp(2, 1, 2, 1),
-				inverseEditOp(3, 1, 3, 1)
-			]
-		);
+		assertInverseEdits([editOp(2, 1, 2, 2, ['']), editOp(3, 1, 4, 2, [''])], [inverseEditOp(2, 1, 2, 1), inverseEditOp(3, 1, 3, 1)]);
 	});
 
 	test('two single unrelated inserts', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 1, ['hello']),
-				editOp(2, 1, 2, 1, ['world'])
-			],
-			[
-				inverseEditOp(1, 1, 1, 6),
-				inverseEditOp(2, 1, 2, 6)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 1, ['hello']), editOp(2, 1, 2, 1, ['world'])], [inverseEditOp(1, 1, 1, 6), inverseEditOp(2, 1, 2, 6)]);
 	});
 
 	test('two single inserts 1', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 1, ['hello']),
-				editOp(1, 2, 1, 2, ['world'])
-			],
-			[
-				inverseEditOp(1, 1, 1, 6),
-				inverseEditOp(1, 7, 1, 12)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 1, ['hello']), editOp(1, 2, 1, 2, ['world'])], [inverseEditOp(1, 1, 1, 6), inverseEditOp(1, 7, 1, 12)]);
 	});
 
 	test('two single inserts 2', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 1, ['hello']),
-				editOp(1, 4, 1, 4, ['world'])
-			],
-			[
-				inverseEditOp(1, 1, 1, 6),
-				inverseEditOp(1, 9, 1, 14)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 1, ['hello']), editOp(1, 4, 1, 4, ['world'])], [inverseEditOp(1, 1, 1, 6), inverseEditOp(1, 9, 1, 14)]);
 	});
 
 	test('multiline insert', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 1, ['hello', 'world'])
-			],
-			[
-				inverseEditOp(1, 1, 2, 6)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 1, ['hello', 'world'])], [inverseEditOp(1, 1, 2, 6)]);
 	});
 
 	test('two unrelated multiline inserts', () => {
 		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 1, ['hello', 'world']),
-				editOp(2, 1, 2, 1, ['how', 'are', 'you?']),
-			],
-			[
-				inverseEditOp(1, 1, 2, 6),
-				inverseEditOp(3, 1, 5, 5),
-			]
+			[editOp(1, 1, 1, 1, ['hello', 'world']), editOp(2, 1, 2, 1, ['how', 'are', 'you?'])],
+			[inverseEditOp(1, 1, 2, 6), inverseEditOp(3, 1, 5, 5)]
 		);
 	});
 
 	test('two multiline inserts 1', () => {
 		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 1, ['hello', 'world']),
-				editOp(1, 2, 1, 2, ['how', 'are', 'you?']),
-			],
-			[
-				inverseEditOp(1, 1, 2, 6),
-				inverseEditOp(2, 7, 4, 5),
-			]
+			[editOp(1, 1, 1, 1, ['hello', 'world']), editOp(1, 2, 1, 2, ['how', 'are', 'you?'])],
+			[inverseEditOp(1, 1, 2, 6), inverseEditOp(2, 7, 4, 5)]
 		);
 	});
 
 	test('single delete', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 6, null)
-			],
-			[
-				inverseEditOp(1, 1, 1, 1)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 6, null)], [inverseEditOp(1, 1, 1, 1)]);
 	});
 
 	test('two single unrelated deletes', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 6, null),
-				editOp(2, 1, 2, 6, null)
-			],
-			[
-				inverseEditOp(1, 1, 1, 1),
-				inverseEditOp(2, 1, 2, 1)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 6, null), editOp(2, 1, 2, 6, null)], [inverseEditOp(1, 1, 1, 1), inverseEditOp(2, 1, 2, 1)]);
 	});
 
 	test('two single deletes 1', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 6, null),
-				editOp(1, 7, 1, 12, null)
-			],
-			[
-				inverseEditOp(1, 1, 1, 1),
-				inverseEditOp(1, 2, 1, 2)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 6, null), editOp(1, 7, 1, 12, null)], [inverseEditOp(1, 1, 1, 1), inverseEditOp(1, 2, 1, 2)]);
 	});
 
 	test('two single deletes 2', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 6, null),
-				editOp(1, 9, 1, 14, null)
-			],
-			[
-				inverseEditOp(1, 1, 1, 1),
-				inverseEditOp(1, 4, 1, 4)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 6, null), editOp(1, 9, 1, 14, null)], [inverseEditOp(1, 1, 1, 1), inverseEditOp(1, 4, 1, 4)]);
 	});
 
 	test('multiline delete', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 2, 6, null)
-			],
-			[
-				inverseEditOp(1, 1, 1, 1)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 2, 6, null)], [inverseEditOp(1, 1, 1, 1)]);
 	});
 
 	test('two unrelated multiline deletes', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 2, 6, null),
-				editOp(3, 1, 5, 5, null),
-			],
-			[
-				inverseEditOp(1, 1, 1, 1),
-				inverseEditOp(2, 1, 2, 1),
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 2, 6, null), editOp(3, 1, 5, 5, null)], [inverseEditOp(1, 1, 1, 1), inverseEditOp(2, 1, 2, 1)]);
 	});
 
 	test('two multiline deletes 1', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 2, 6, null),
-				editOp(2, 7, 4, 5, null),
-			],
-			[
-				inverseEditOp(1, 1, 1, 1),
-				inverseEditOp(1, 2, 1, 2),
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 2, 6, null), editOp(2, 7, 4, 5, null)], [inverseEditOp(1, 1, 1, 1), inverseEditOp(1, 2, 1, 2)]);
 	});
 
 	test('single replace', () => {
-		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 6, ['Hello world'])
-			],
-			[
-				inverseEditOp(1, 1, 1, 12)
-			]
-		);
+		assertInverseEdits([editOp(1, 1, 1, 6, ['Hello world'])], [inverseEditOp(1, 1, 1, 12)]);
 	});
 
 	test('two replaces', () => {
 		assertInverseEdits(
-			[
-				editOp(1, 1, 1, 6, ['Hello world']),
-				editOp(1, 7, 1, 8, ['How are you?']),
-			],
-			[
-				inverseEditOp(1, 1, 1, 12),
-				inverseEditOp(1, 13, 1, 25)
-			]
+			[editOp(1, 1, 1, 6, ['Hello world']), editOp(1, 7, 1, 8, ['How are you?'])],
+			[inverseEditOp(1, 1, 1, 12), inverseEditOp(1, 13, 1, 25)]
 		);
 	});
 
 	test('many edits', () => {
 		assertInverseEdits(
-			[
-				editOp(1, 2, 1, 2, ['', '  ']),
-				editOp(1, 5, 1, 6, ['']),
-				editOp(1, 9, 1, 9, ['', ''])
-			],
-			[
-				inverseEditOp(1, 2, 2, 3),
-				inverseEditOp(2, 6, 2, 6),
-				inverseEditOp(2, 9, 3, 1)
-			]
+			[editOp(1, 2, 1, 2, ['', '  ']), editOp(1, 5, 1, 6, ['']), editOp(1, 9, 1, 9, ['', ''])],
+			[inverseEditOp(1, 2, 2, 3), inverseEditOp(2, 6, 2, 6), inverseEditOp(2, 9, 3, 1)]
 		);
 	});
 });
 
 suite('PieceTreeTextBuffer._toSingleEditOperation', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function editOp(startLineNumber: number, startColumn: number, endLineNumber: number, endColumn: number, rangeOffset: number, rangeLength: number, text: string[] | null): IValidatedEditOperation {
+	function editOp(
+		startLineNumber: number,
+		startColumn: number,
+		endLineNumber: number,
+		endColumn: number,
+		rangeOffset: number,
+		rangeLength: number,
+		text: string[] | null
+	): IValidatedEditOperation {
 		return {
 			sortIndex: 0,
 			identifier: null,
@@ -296,191 +160,84 @@ suite('PieceTreeTextBuffer._toSingleEditOperation', () => {
 
 	test('one edit op is unchanged', () => {
 		testToSingleEditOperation(
-			[
-				'My First Line',
-				'\t\tMy Second Line',
-				'    Third Line',
-				'',
-				'1'
-			],
-			[
-				editOp(1, 3, 1, 3, 2, 0, [' new line', 'No longer'])
-			],
+			['My First Line', '\t\tMy Second Line', '    Third Line', '', '1'],
+			[editOp(1, 3, 1, 3, 2, 0, [' new line', 'No longer'])],
 			editOp(1, 3, 1, 3, 2, 0, [' new line', 'No longer'])
 		);
 	});
 
 	test('two edits on one line', () => {
-		testToSingleEditOperation([
-			'My First Line',
-			'\t\tMy Second Line',
-			'    Third Line',
-			'',
-			'1'
-		], [
-			editOp(1, 1, 1, 3, 0, 2, ['Your']),
-			editOp(1, 4, 1, 4, 3, 0, ['Interesting ']),
-			editOp(2, 3, 2, 6, 16, 3, null)
-		],
-			editOp(1, 1, 2, 6, 0, 19, [
-				'Your Interesting First Line',
-				'\t\t'
-			]));
+		testToSingleEditOperation(
+			['My First Line', '\t\tMy Second Line', '    Third Line', '', '1'],
+			[editOp(1, 1, 1, 3, 0, 2, ['Your']), editOp(1, 4, 1, 4, 3, 0, ['Interesting ']), editOp(2, 3, 2, 6, 16, 3, null)],
+			editOp(1, 1, 2, 6, 0, 19, ['Your Interesting First Line', '\t\t'])
+		);
 	});
 
 	test('insert multiple newlines', () => {
 		testToSingleEditOperation(
-			[
-				'My First Line',
-				'\t\tMy Second Line',
-				'    Third Line',
-				'',
-				'1'
-			],
-			[
-				editOp(1, 3, 1, 3, 2, 0, ['', '', '', '', '']),
-				editOp(3, 15, 3, 15, 45, 0, ['a', 'b'])
-			],
-			editOp(1, 3, 3, 15, 2, 43, [
-				'',
-				'',
-				'',
-				'',
-				' First Line',
-				'\t\tMy Second Line',
-				'    Third Linea',
-				'b'
-			])
+			['My First Line', '\t\tMy Second Line', '    Third Line', '', '1'],
+			[editOp(1, 3, 1, 3, 2, 0, ['', '', '', '', '']), editOp(3, 15, 3, 15, 45, 0, ['a', 'b'])],
+			editOp(1, 3, 3, 15, 2, 43, ['', '', '', '', ' First Line', '\t\tMy Second Line', '    Third Linea', 'b'])
 		);
 	});
 
 	test('delete empty text', () => {
 		testToSingleEditOperation(
-			[
-				'My First Line',
-				'\t\tMy Second Line',
-				'    Third Line',
-				'',
-				'1'
-			],
-			[
-				editOp(1, 1, 1, 1, 0, 0, [''])
-			],
+			['My First Line', '\t\tMy Second Line', '    Third Line', '', '1'],
+			[editOp(1, 1, 1, 1, 0, 0, [''])],
 			editOp(1, 1, 1, 1, 0, 0, [''])
 		);
 	});
 
 	test('two unrelated edits', () => {
 		testToSingleEditOperation(
-			[
-				'My First Line',
-				'\t\tMy Second Line',
-				'    Third Line',
-				'',
-				'123'
-			],
-			[
-				editOp(2, 1, 2, 3, 14, 2, ['\t']),
-				editOp(3, 1, 3, 5, 31, 4, [''])
-			],
+			['My First Line', '\t\tMy Second Line', '    Third Line', '', '123'],
+			[editOp(2, 1, 2, 3, 14, 2, ['\t']), editOp(3, 1, 3, 5, 31, 4, [''])],
 			editOp(2, 1, 3, 5, 14, 21, ['\tMy Second Line', ''])
 		);
 	});
 
 	test('many edits', () => {
 		testToSingleEditOperation(
-			[
-				'{"x" : 1}'
-			],
-			[
-				editOp(1, 2, 1, 2, 1, 0, ['\n  ']),
-				editOp(1, 5, 1, 6, 4, 1, ['']),
-				editOp(1, 9, 1, 9, 8, 0, ['\n'])
-			],
-			editOp(1, 2, 1, 9, 1, 7, [
-				'',
-				'  "x": 1',
-				''
-			])
+			['{"x" : 1}'],
+			[editOp(1, 2, 1, 2, 1, 0, ['\n  ']), editOp(1, 5, 1, 6, 4, 1, ['']), editOp(1, 9, 1, 9, 8, 0, ['\n'])],
+			editOp(1, 2, 1, 9, 1, 7, ['', '  "x": 1', ''])
 		);
 	});
 
 	test('many edits reversed', () => {
 		testToSingleEditOperation(
-			[
-				'{',
-				'  "x": 1',
-				'}'
-			],
-			[
-				editOp(1, 2, 2, 3, 1, 3, ['']),
-				editOp(2, 6, 2, 6, 7, 0, [' ']),
-				editOp(2, 9, 3, 1, 10, 1, [''])
-			],
+			['{', '  "x": 1', '}'],
+			[editOp(1, 2, 2, 3, 1, 3, ['']), editOp(2, 6, 2, 6, 7, 0, [' ']), editOp(2, 9, 3, 1, 10, 1, [''])],
 			editOp(1, 2, 3, 1, 1, 10, ['"x" : 1'])
 		);
 	});
 
 	test('replacing newlines 1', () => {
 		testToSingleEditOperation(
-			[
-				'{',
-				'"a": true,',
-				'',
-				'"b": true',
-				'}'
-			],
-			[
-				editOp(1, 2, 2, 1, 1, 1, ['', '\t']),
-				editOp(2, 11, 4, 1, 12, 2, ['', '\t'])
-			],
-			editOp(1, 2, 4, 1, 1, 13, [
-				'',
-				'\t"a": true,',
-				'\t'
-			])
+			['{', '"a": true,', '', '"b": true', '}'],
+			[editOp(1, 2, 2, 1, 1, 1, ['', '\t']), editOp(2, 11, 4, 1, 12, 2, ['', '\t'])],
+			editOp(1, 2, 4, 1, 1, 13, ['', '\t"a": true,', '\t'])
 		);
 	});
 
 	test('replacing newlines 2', () => {
 		testToSingleEditOperation(
-			[
-				'some text',
-				'some more text',
-				'now comes an empty line',
-				'',
-				'after empty line',
-				'and the last line'
-			],
+			['some text', 'some more text', 'now comes an empty line', '', 'after empty line', 'and the last line'],
 			[
 				editOp(1, 5, 3, 1, 4, 21, [' text', 'some more text', 'some more text']),
 				editOp(3, 2, 4, 1, 26, 23, ['o more lines', 'asd', 'asd', 'asd']),
 				editOp(5, 1, 5, 6, 50, 5, ['zzzzzzzz']),
 				editOp(5, 11, 6, 16, 60, 22, ['1', '2', '3', '4'])
 			],
-			editOp(1, 5, 6, 16, 4, 78, [
-				' text',
-				'some more text',
-				'some more textno more lines',
-				'asd',
-				'asd',
-				'asd',
-				'zzzzzzzz empt1',
-				'2',
-				'3',
-				'4'
-			])
+			editOp(1, 5, 6, 16, 4, 78, [' text', 'some more text', 'some more textno more lines', 'asd', 'asd', 'asd', 'zzzzzzzz empt1', '2', '3', '4'])
 		);
 	});
 
 	test('advanced', () => {
 		testToSingleEditOperation(
-			[
-				' {       "d": [',
-				'             null',
-				'        ] /*comment*/',
-				'        ,"e": /*comment*/ [null] }',
-			],
+			[' {       "d": [', '             null', '        ] /*comment*/', '        ,"e": /*comment*/ [null] }'],
 			[
 				editOp(1, 1, 1, 2, 0, 1, ['']),
 				editOp(1, 3, 1, 10, 2, 7, ['', '  ']),
@@ -492,34 +249,15 @@ suite('PieceTreeTextBuffer._toSingleEditOperation', () => {
 				editOp(4, 32, 4, 32, 87, 0, ['', '  ']),
 				editOp(4, 33, 4, 34, 88, 1, ['', ''])
 			],
-			editOp(1, 1, 4, 34, 0, 89, [
-				'{',
-				'  "d": [',
-				'    null',
-				'  ] /*comment*/,',
-				'  "e": /*comment*/ [',
-				'    null',
-				'  ]',
-				''
-			])
+			editOp(1, 1, 4, 34, 0, 89, ['{', '  "d": [', '    null', '  ] /*comment*/,', '  "e": /*comment*/ [', '    null', '  ]', ''])
 		);
 	});
 
 	test('advanced simplified', () => {
 		testToSingleEditOperation(
-			[
-				'   abc',
-				' ,def'
-			],
-			[
-				editOp(1, 1, 1, 4, 0, 3, ['']),
-				editOp(1, 7, 2, 2, 6, 2, ['']),
-				editOp(2, 3, 2, 3, 9, 0, ['', ''])
-			],
-			editOp(1, 1, 2, 3, 0, 9, [
-				'abc,',
-				''
-			])
+			['   abc', ' ,def'],
+			[editOp(1, 1, 1, 4, 0, 3, ['']), editOp(1, 7, 2, 2, 6, 2, ['']), editOp(2, 3, 2, 3, 9, 0, ['', ''])],
+			editOp(1, 1, 2, 3, 0, 9, ['abc,', ''])
 		);
 	});
 });

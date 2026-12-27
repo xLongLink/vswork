@@ -25,10 +25,22 @@ import { IHoverService } from '../../platform/hover/browser/hover.js';
 import { registerIcon } from '../../platform/theme/common/iconRegistry.js';
 import { Part } from '../../workbench/browser/part.js';
 
-const keepExpandedIcon = registerIcon('sessions-floating-details-keep-expanded', Codicon.pin, localize('floatingDetails.keepExpandedIcon', "Icon for keeping a floating panel expanded."));
-const pinnedIcon = registerIcon('sessions-floating-details-pinned', Codicon.pinned, localize('floatingDetails.pinnedIcon', "Icon for a floating panel that stays expanded."));
-const detailsIcon = registerIcon('sessions-floating-details-view', Codicon.listTree, localize('floatingDetails.viewIcon', "Icon for the floating details view."));
-const dragIcon = registerIcon('sessions-floating-details-drag', Codicon.gripper, localize('floatingDetails.dragIcon', "Icon for moving a floating panel."));
+const keepExpandedIcon = registerIcon(
+	'sessions-floating-details-keep-expanded',
+	Codicon.pin,
+	localize('floatingDetails.keepExpandedIcon', 'Icon for keeping a floating panel expanded.')
+);
+const pinnedIcon = registerIcon(
+	'sessions-floating-details-pinned',
+	Codicon.pinned,
+	localize('floatingDetails.pinnedIcon', 'Icon for a floating panel that stays expanded.')
+);
+const detailsIcon = registerIcon(
+	'sessions-floating-details-view',
+	Codicon.listTree,
+	localize('floatingDetails.viewIcon', 'Icon for the floating details view.')
+);
+const dragIcon = registerIcon('sessions-floating-details-drag', Codicon.gripper, localize('floatingDetails.dragIcon', 'Icon for moving a floating panel.'));
 
 type FloatingDetailsState = 'collapsed' | 'preview' | 'pinned';
 
@@ -100,11 +112,13 @@ export class FloatingAuxiliaryBarController extends Disposable {
 	private renderedSize = new Dimension(0, 0);
 	private compactSize = new Dimension(0, 0);
 	private readonly motion = this._register(new MutableDisposable());
-	private readonly hoverExit = this._register(new RunOnceScheduler(() => {
-		if (!this.hasFocus()) {
-			this.collapsePreview();
-		}
-	}, 250));
+	private readonly hoverExit = this._register(
+		new RunOnceScheduler(() => {
+			if (!this.hasFocus()) {
+				this.collapsePreview();
+			}
+		}, 250)
+	);
 	private readonly contentLayout = this._register(new RunOnceScheduler(() => this.layoutContent(), 0));
 
 	constructor(
@@ -112,7 +126,7 @@ export class FloatingAuxiliaryBarController extends Disposable {
 		private readonly auxiliaryBarPart: Pick<Part, 'getContainer' | 'layout'>,
 		private readonly host: IFloatingAuxiliaryBarHost,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super();
 		this.resizable.domNode.classList.add('floating-details');
@@ -122,122 +136,156 @@ export class FloatingAuxiliaryBarController extends Disposable {
 		this.titleIcon = append(caption, $('span.floating-details-icon', { 'aria-hidden': 'true' }));
 		this.titleText = append(caption, $('span.floating-details-title'));
 		this._register(hoverService.setupDelayedHover(caption, () => ({ content: this.host.getTitle() })));
-		this._register(addDisposableListener(caption, EventType.MOUSE_ENTER, (event: MouseEvent) => {
-			if (isHTMLElement(event.relatedTarget) && this.dragHandle.contains(event.relatedTarget)) {
-				this.preview();
-			}
-		}));
+		this._register(
+			addDisposableListener(caption, EventType.MOUSE_ENTER, (event: MouseEvent) => {
+				if (isHTMLElement(event.relatedTarget) && this.dragHandle.contains(event.relatedTarget)) {
+					this.preview();
+				}
+			})
+		);
 		this.toggleAction = this._register(new Action('sessions.floatingDetails.toggle', '', '', true, () => this.setPinned(this.state !== 'pinned')));
 		let toggleViewItem: FloatingDetailsToggleViewItem | undefined;
-		const actions = this._register(new ActionBar(header, {
-			ariaLabel: localize('floatingDetails.actions', "Panel Actions"),
-			actionViewItemProvider: (action, options) => toggleViewItem = new FloatingDetailsToggleViewItem(undefined, action, { ...options, icon: false, label: false }),
-		}));
+		const actions = this._register(
+			new ActionBar(header, {
+				ariaLabel: localize('floatingDetails.actions', 'Panel Actions'),
+				actionViewItemProvider: (action, options) =>
+					(toggleViewItem = new FloatingDetailsToggleViewItem(undefined, action, { ...options, icon: false, label: false }))
+			})
+		);
 		actions.push(this.toggleAction, { icon: true, label: false });
 		this.toggleViewItem = assertReturnsDefined(toggleViewItem);
 		this._register(actions.onDidCancel(() => this.collapse()));
 		this.dragHandle = append(header, $('.floating-details-drag-handle', { role: 'button', tabIndex: 0 }));
 		append(this.dragHandle, $('span', { 'aria-hidden': 'true' })).classList.add(...ThemeIcon.asClassNameArray(dragIcon));
-		this._register(hoverService.setupDelayedHover(this.dragHandle, {
-			content: localize('floatingDetails.moveHint', "Drag to move. Use Arrow keys to move, Shift for larger steps, or Home to reset. Double-click to reset the position."),
-		}));
+		this._register(
+			hoverService.setupDelayedHover(this.dragHandle, {
+				content: localize(
+					'floatingDetails.moveHint',
+					'Drag to move. Use Arrow keys to move, Shift for larger steps, or Home to reset. Double-click to reset the position.'
+				)
+			})
+		);
 		this._register(addDisposableListener(this.dragHandle, EventType.POINTER_DOWN, (event: PointerEvent) => this.startDragging(event)));
 		this._register(addDisposableListener(this.dragHandle, 'pointercancel', () => this.dragMonitor.stopMonitoring(true)));
 		this._register(addDisposableListener(this.dragHandle, EventType.DBLCLICK, () => this.resetPosition()));
-		this._register(addDisposableListener(this.dragHandle, EventType.KEY_DOWN, event => {
-			const key = new StandardKeyboardEvent(event);
-			const step = key.shiftKey ? 50 : 10;
-			if (key.keyCode === KeyCode.Home) {
-				key.preventDefault();
-				key.stopPropagation();
-				this.resetPosition();
-			} else if (key.keyCode >= KeyCode.LeftArrow && key.keyCode <= KeyCode.DownArrow) {
-				key.preventDefault();
-				key.stopPropagation();
-				this.move(key.keyCode === KeyCode.LeftArrow ? -step : key.keyCode === KeyCode.RightArrow ? step : 0,
-					key.keyCode === KeyCode.UpArrow ? -step : key.keyCode === KeyCode.DownArrow ? step : 0);
-			}
-		}));
+		this._register(
+			addDisposableListener(this.dragHandle, EventType.KEY_DOWN, event => {
+				const key = new StandardKeyboardEvent(event);
+				const step = key.shiftKey ? 50 : 10;
+				if (key.keyCode === KeyCode.Home) {
+					key.preventDefault();
+					key.stopPropagation();
+					this.resetPosition();
+				} else if (key.keyCode >= KeyCode.LeftArrow && key.keyCode <= KeyCode.DownArrow) {
+					key.preventDefault();
+					key.stopPropagation();
+					this.move(
+						key.keyCode === KeyCode.LeftArrow ? -step : key.keyCode === KeyCode.RightArrow ? step : 0,
+						key.keyCode === KeyCode.UpArrow ? -step : key.keyCode === KeyCode.DownArrow ? step : 0
+					);
+				}
+			})
+		);
 		this._register(addDisposableListener(actions.domNode, EventType.MOUSE_ENTER, () => this.preview()));
 		this.widthHandle = this.createResizeHandle('width');
 		this.heightHandle = this.createResizeHandle('height');
 		this.updateTitle();
-		this._register(this.host.onDidChangeTitle(() => {
-			this.updateTitle();
-			this.scheduleContentLayout();
-		}));
+		this._register(
+			this.host.onDidChangeTitle(() => {
+				this.updateTitle();
+				this.scheduleContentLayout();
+			})
+		);
 		this._register(this.host.onDidChangeContentHeight(() => this.scheduleContentLayout()));
-		this._register(accessibilityService.onDidChangeReducedMotion(() => {
-			if (accessibilityService.isMotionReduced() && this.motion.value) {
-				this.motion.clear();
-				if (this.visible) {
+		this._register(
+			accessibilityService.onDidChangeReducedMotion(() => {
+				if (accessibilityService.isMotionReduced() && this.motion.value) {
+					this.motion.clear();
+					if (this.visible) {
+						this.layout(this.contentTop);
+					}
+				}
+			})
+		);
+		this.resizable.preferredSize = new Dimension(300, 400);
+		this._register(
+			this.resizable.onDidWillResize(() => {
+				this.hoverExit.cancel();
+				this.resizing = true;
+			})
+		);
+		this._register(
+			this.resizable.onDidResize(event => {
+				if (this.visible && this.state !== 'collapsed') {
+					if (event.reset === 'height' || ((event.north || event.south) && event.dimension.height !== this.renderedSize.height)) {
+						this.host.setHeight(event.reset === 'height' ? 400 : event.dimension.height);
+					}
+					if (event.reset === 'width' || ((event.east || event.west) && event.dimension.width !== this.renderedSize.width)) {
+						this.host.setWidth(event.reset === 'width' ? 300 : event.dimension.width);
+					}
 					this.layout(this.contentTop);
 				}
-			}
-		}));
-		this.resizable.preferredSize = new Dimension(300, 400);
-		this._register(this.resizable.onDidWillResize(() => {
-			this.hoverExit.cancel();
-			this.resizing = true;
-		}));
-		this._register(this.resizable.onDidResize(event => {
-			if (this.visible && this.state !== 'collapsed') {
-				if (event.reset === 'height' || (event.north || event.south) && event.dimension.height !== this.renderedSize.height) {
-					this.host.setHeight(event.reset === 'height' ? 400 : event.dimension.height);
+				if (event.done) {
+					this.resizing = false;
+					this.scheduleContentLayout();
+					if (this.visible && !this.pointerInside) {
+						this.schedulePreviewCollapse();
+					}
 				}
-				if (event.reset === 'width' || (event.east || event.west) && event.dimension.width !== this.renderedSize.width) {
-					this.host.setWidth(event.reset === 'width' ? 300 : event.dimension.width);
+			})
+		);
+		this._register(
+			addDisposableListener(this.resizable.domNode, EventType.MOUSE_ENTER, (event: MouseEvent) => {
+				this.hoverExit.cancel();
+				this.pointerInside = true;
+				const grip = this.dragHandle.getBoundingClientRect();
+				if (event.clientX < grip.left || event.clientX >= grip.right || event.clientY < grip.top || event.clientY >= grip.bottom) {
+					this.preview();
 				}
-				this.layout(this.contentTop);
-			}
-			if (event.done) {
-				this.resizing = false;
-				this.scheduleContentLayout();
-				if (this.visible && !this.pointerInside) {
+			})
+		);
+		this._register(
+			addDisposableListener(this.resizable.domNode, EventType.MOUSE_LEAVE, () => {
+				this.pointerInside = false;
+				if (!this.resizing && !this.dragMonitor.isMonitoring()) {
 					this.schedulePreviewCollapse();
 				}
-			}
-		}));
-		this._register(addDisposableListener(this.resizable.domNode, EventType.MOUSE_ENTER, (event: MouseEvent) => {
-			this.hoverExit.cancel();
-			this.pointerInside = true;
-			const grip = this.dragHandle.getBoundingClientRect();
-			if (event.clientX < grip.left || event.clientX >= grip.right || event.clientY < grip.top || event.clientY >= grip.bottom) {
-				this.preview();
-			}
-		}));
-		this._register(addDisposableListener(this.resizable.domNode, EventType.MOUSE_LEAVE, () => {
-			this.pointerInside = false;
-			if (!this.resizing && !this.dragMonitor.isMonitoring()) {
-				this.schedulePreviewCollapse();
-			}
-		}));
-		this._register(addDisposableListener(this.resizable.domNode, EventType.FOCUS, () => {
-			if (this.state === 'collapsed') {
-				this.preview();
-				this.toggleViewItem.focus();
-			}
-		}));
+			})
+		);
+		this._register(
+			addDisposableListener(this.resizable.domNode, EventType.FOCUS, () => {
+				if (this.state === 'collapsed') {
+					this.preview();
+					this.toggleViewItem.focus();
+				}
+			})
+		);
 		const focus = this._register(trackFocus(this.resizable.domNode));
-		this._register(focus.onDidFocus(() => {
-			this.hoverExit.cancel();
-			const activeElement = getActiveElement();
-			if (activeElement !== this.dragHandle && activeElement !== this.resizable.domNode) {
-				this.preview();
-			}
-		}));
-		this._register(focus.onDidBlur(() => {
-			if (!this.pointerInside && !this.resizing && !this.dragMonitor.isMonitoring() && !this.hoverExit.isScheduled()) {
-				this.collapsePreview();
-			}
-		}));
-		this._register(addDisposableListener(this.resizable.domNode, EventType.KEY_DOWN, event => {
-			if (!event.defaultPrevented && new StandardKeyboardEvent(event).keyCode === KeyCode.Escape) {
-				event.preventDefault();
-				event.stopPropagation();
-				this.collapse();
-			}
-		}));
+		this._register(
+			focus.onDidFocus(() => {
+				this.hoverExit.cancel();
+				const activeElement = getActiveElement();
+				if (activeElement !== this.dragHandle && activeElement !== this.resizable.domNode) {
+					this.preview();
+				}
+			})
+		);
+		this._register(
+			focus.onDidBlur(() => {
+				if (!this.pointerInside && !this.resizing && !this.dragMonitor.isMonitoring() && !this.hoverExit.isScheduled()) {
+					this.collapsePreview();
+				}
+			})
+		);
+		this._register(
+			addDisposableListener(this.resizable.domNode, EventType.KEY_DOWN, event => {
+				if (!event.defaultPrevented && new StandardKeyboardEvent(event).keyCode === KeyCode.Escape) {
+					event.preventDefault();
+					event.stopPropagation();
+					this.collapse();
+				}
+			})
+		);
 	}
 
 	private contentTop = 0;
@@ -303,9 +351,14 @@ export class FloatingAuxiliaryBarController extends Disposable {
 		part.style.bottom = bottom ? `${FloatingAuxiliaryBarController.HEADER_HEIGHT}px` : '';
 		part.style.width = `${Math.max(0, width - 2)}px`;
 		part.style.height = `${Math.max(0, height - FloatingAuxiliaryBarController.HEADER_HEIGHT - 2)}px`;
-		this.auxiliaryBarPart.layout(Math.max(0, width - 2), Math.max(0, height - FloatingAuxiliaryBarController.HEADER_HEIGHT - 2),
-			bottom ? this.editorContainer.clientHeight - FloatingAuxiliaryBarController.GAP - y - height : contentTop + FloatingAuxiliaryBarController.GAP + y + FloatingAuxiliaryBarController.HEADER_HEIGHT,
-			left ? FloatingAuxiliaryBarController.GAP + x : this.editorContainer.clientWidth - width - FloatingAuxiliaryBarController.GAP - x);
+		this.auxiliaryBarPart.layout(
+			Math.max(0, width - 2),
+			Math.max(0, height - FloatingAuxiliaryBarController.HEADER_HEIGHT - 2),
+			bottom
+				? this.editorContainer.clientHeight - FloatingAuxiliaryBarController.GAP - y - height
+				: contentTop + FloatingAuxiliaryBarController.GAP + y + FloatingAuxiliaryBarController.HEADER_HEIGHT,
+			left ? FloatingAuxiliaryBarController.GAP + x : this.editorContainer.clientWidth - width - FloatingAuxiliaryBarController.GAP - x
+		);
 		this.updateResizeHandle(this.widthHandle, width, this.resizable.minSize.width, maxWidth);
 		this.updateResizeHandle(this.heightHandle, height, this.resizable.minSize.height, heightLimits.maximum);
 		if (isHTMLElement(focusedElement) && part.contains(focusedElement) && getActiveElement() !== focusedElement) {
@@ -404,7 +457,10 @@ export class FloatingAuxiliaryBarController extends Disposable {
 
 	private getHeightLimits(availableHeight: number): { minimum: number; maximum: number; height: number } {
 		const contentHeight = this.host.getContentHeight();
-		const maximum = Math.min(availableHeight, contentHeight === undefined ? availableHeight : contentHeight + FloatingAuxiliaryBarController.HEADER_HEIGHT + 2);
+		const maximum = Math.min(
+			availableHeight,
+			contentHeight === undefined ? availableHeight : contentHeight + FloatingAuxiliaryBarController.HEADER_HEIGHT + 2
+		);
 		const minimum = Math.min(160, maximum);
 		return { minimum, maximum, height: clamp(this.host.getHeight(), minimum, maximum) };
 	}
@@ -424,8 +480,10 @@ export class FloatingAuxiliaryBarController extends Disposable {
 	}
 
 	private getAvailableSize(): Dimension {
-		return new Dimension(Math.max(0, this.editorContainer.clientWidth - FloatingAuxiliaryBarController.GAP * 2),
-			Math.max(0, this.editorContainer.clientHeight - this.contentTop - FloatingAuxiliaryBarController.GAP * 2));
+		return new Dimension(
+			Math.max(0, this.editorContainer.clientWidth - FloatingAuxiliaryBarController.GAP * 2),
+			Math.max(0, this.editorContainer.clientHeight - this.contentTop - FloatingAuxiliaryBarController.GAP * 2)
+		);
 	}
 
 	private getAvailableSpace(): { x: number; y: number; maxWidth: number; maxHeight: number } {
@@ -478,29 +536,35 @@ export class FloatingAuxiliaryBarController extends Disposable {
 		const position = {
 			...this.position,
 			x: this.position.horizontal === 'left' ? left : area.width - origin.width - left,
-			y: this.position.vertical === 'top' ? top : area.height - origin.height - top,
+			y: this.position.vertical === 'top' ? top : area.height - origin.height - top
 		};
 		let point = { x: event.clientX, y: event.clientY };
 		this.resizable.domNode.classList.add('dragging');
-		this.dragMonitor.startMonitoring(this.dragHandle, event.pointerId, event.buttons, next => {
-			const deltaX = next.clientX - event.clientX;
-			const deltaY = next.clientY - event.clientY;
-			point = { x: next.clientX, y: next.clientY };
-			this.position = {
-				...position,
-				x: clamp(position.x + (position.horizontal === 'left' ? deltaX : -deltaX), 0, Math.max(0, area.width - origin.width)),
-				y: clamp(position.y + (position.vertical === 'top' ? deltaY : -deltaY), 0, Math.max(0, area.height - origin.height)),
-			};
-			this.applyPosition(this.position.x, this.position.y);
-		}, () => {
-			this.resizable.domNode.classList.remove('dragging');
-			this.move(0, 0);
-			const bounds = this.resizable.domNode.getBoundingClientRect();
-			this.pointerInside = point.x >= bounds.left && point.x < bounds.right && point.y >= bounds.top && point.y < bounds.bottom;
-			if (!this.pointerInside) {
-				this.schedulePreviewCollapse();
+		this.dragMonitor.startMonitoring(
+			this.dragHandle,
+			event.pointerId,
+			event.buttons,
+			next => {
+				const deltaX = next.clientX - event.clientX;
+				const deltaY = next.clientY - event.clientY;
+				point = { x: next.clientX, y: next.clientY };
+				this.position = {
+					...position,
+					x: clamp(position.x + (position.horizontal === 'left' ? deltaX : -deltaX), 0, Math.max(0, area.width - origin.width)),
+					y: clamp(position.y + (position.vertical === 'top' ? deltaY : -deltaY), 0, Math.max(0, area.height - origin.height))
+				};
+				this.applyPosition(this.position.x, this.position.y);
+			},
+			() => {
+				this.resizable.domNode.classList.remove('dragging');
+				this.move(0, 0);
+				const bounds = this.resizable.domNode.getBoundingClientRect();
+				this.pointerInside = point.x >= bounds.left && point.x < bounds.right && point.y >= bounds.top && point.y < bounds.bottom;
+				if (!this.pointerInside) {
+					this.schedulePreviewCollapse();
+				}
 			}
-		});
+		);
 	}
 
 	private stopDragging(): void {
@@ -534,10 +598,13 @@ export class FloatingAuxiliaryBarController extends Disposable {
 	}
 
 	private animateFrame(from: DOMRectReadOnly, to: DOMRectReadOnly): void {
-		if (this.accessibilityService.isMotionReduced()
-			|| !this.editorContainer.closest('.monaco-enable-motion')
-			|| from.width <= 0 || from.height <= 0
-			|| from.width === to.width && from.height === to.height) {
+		if (
+			this.accessibilityService.isMotionReduced() ||
+			!this.editorContainer.closest('.monaco-enable-motion') ||
+			from.width <= 0 ||
+			from.height <= 0 ||
+			(from.width === to.width && from.height === to.height)
+		) {
 			return;
 		}
 		const element = this.resizable.domNode;
@@ -545,7 +612,7 @@ export class FloatingAuxiliaryBarController extends Disposable {
 		const distance = Math.max(Math.abs(to.width - from.width), Math.abs(to.height - from.height));
 		const fullDistance = Math.max(Math.abs(this.renderedSize.width - this.compactSize.width), Math.abs(this.renderedSize.height - this.compactSize.height));
 		const large = fullDistance > 240;
-		const fullDuration = collapsing ? (large ? 150 : 100) : (large ? 250 : 200);
+		const fullDuration = collapsing ? (large ? 150 : 100) : large ? 250 : 200;
 		const duration = Math.max(50, Math.round(fullDuration * Math.min(1, distance / Math.max(1, fullDistance))));
 		// Fluent's decelerate/accelerate curves distinguish the reveal from its quicker dismissal.
 		const easing = collapsing ? 'cubic-bezier(0.9, 0.1, 1, 0.2)' : 'cubic-bezier(0.1, 0.9, 0.2, 1)';
@@ -559,10 +626,13 @@ export class FloatingAuxiliaryBarController extends Disposable {
 		element.style.width = `${to.width}px`;
 		element.style.height = `${to.height}px`;
 		this.resizable.enableSashes(false, false, false, false);
-		const animation = element.animate([
-			{ width: `${from.width}px`, height: `${from.height}px` },
-			{ width: `${to.width}px`, height: `${to.height}px` },
-		], { duration, easing });
+		const animation = element.animate(
+			[
+				{ width: `${from.width}px`, height: `${from.height}px` },
+				{ width: `${to.width}px`, height: `${to.height}px` }
+			],
+			{ duration, easing }
+		);
 		this.motion.value = toDisposable(() => {
 			animation.onfinish = null;
 			animation.cancel();
@@ -594,35 +664,52 @@ export class FloatingAuxiliaryBarController extends Disposable {
 	}
 
 	private createResizeHandle(dimension: 'width' | 'height'): HTMLElement {
-		const handle = append(this.resizable.domNode, $(`.floating-details-resize-${dimension}`, {
-			role: 'separator',
-			tabIndex: 0,
-			'aria-orientation': dimension === 'width' ? 'vertical' : 'horizontal',
-		}));
-		this._register(addDisposableListener(handle, EventType.KEY_DOWN, event => {
-			const key = new StandardKeyboardEvent(event);
-			const step = key.shiftKey ? 50 : 10;
-			const decrease = dimension === 'width' ? (this.position.horizontal === 'left' ? KeyCode.LeftArrow : KeyCode.RightArrow)
-				: this.position.vertical === 'bottom' ? KeyCode.DownArrow : KeyCode.UpArrow;
-			const increase = dimension === 'width' ? (this.position.horizontal === 'left' ? KeyCode.RightArrow : KeyCode.LeftArrow)
-				: this.position.vertical === 'bottom' ? KeyCode.UpArrow : KeyCode.DownArrow;
-			if (key.keyCode !== decrease && key.keyCode !== increase && key.keyCode !== KeyCode.Home) {
-				return;
-			}
-			key.preventDefault();
-			key.stopPropagation();
-			const current = this.resizable.size[dimension];
-			const next = key.keyCode === KeyCode.Home ? (dimension === 'width' ? 300 : 400) : current + (key.keyCode === increase ? step : -step);
-			const value = Math.max(this.resizable.minSize[dimension], Math.min(this.resizable.maxSize[dimension], next));
-			if (key.keyCode === KeyCode.Home || value !== current) {
-				if (dimension === 'width') {
-					this.host.setWidth(key.keyCode === KeyCode.Home ? 300 : value);
-				} else {
-					this.host.setHeight(key.keyCode === KeyCode.Home ? 400 : value);
+		const handle = append(
+			this.resizable.domNode,
+			$(`.floating-details-resize-${dimension}`, {
+				role: 'separator',
+				tabIndex: 0,
+				'aria-orientation': dimension === 'width' ? 'vertical' : 'horizontal'
+			})
+		);
+		this._register(
+			addDisposableListener(handle, EventType.KEY_DOWN, event => {
+				const key = new StandardKeyboardEvent(event);
+				const step = key.shiftKey ? 50 : 10;
+				const decrease =
+					dimension === 'width'
+						? this.position.horizontal === 'left'
+							? KeyCode.LeftArrow
+							: KeyCode.RightArrow
+						: this.position.vertical === 'bottom'
+							? KeyCode.DownArrow
+							: KeyCode.UpArrow;
+				const increase =
+					dimension === 'width'
+						? this.position.horizontal === 'left'
+							? KeyCode.RightArrow
+							: KeyCode.LeftArrow
+						: this.position.vertical === 'bottom'
+							? KeyCode.UpArrow
+							: KeyCode.DownArrow;
+				if (key.keyCode !== decrease && key.keyCode !== increase && key.keyCode !== KeyCode.Home) {
+					return;
 				}
-				this.layout(this.contentTop);
-			}
-		}));
+				key.preventDefault();
+				key.stopPropagation();
+				const current = this.resizable.size[dimension];
+				const next = key.keyCode === KeyCode.Home ? (dimension === 'width' ? 300 : 400) : current + (key.keyCode === increase ? step : -step);
+				const value = Math.max(this.resizable.minSize[dimension], Math.min(this.resizable.maxSize[dimension], next));
+				if (key.keyCode === KeyCode.Home || value !== current) {
+					if (dimension === 'width') {
+						this.host.setWidth(key.keyCode === KeyCode.Home ? 300 : value);
+					} else {
+						this.host.setHeight(key.keyCode === KeyCode.Home ? 400 : value);
+					}
+					this.layout(this.contentTop);
+				}
+			})
+		);
 		return handle;
 	}
 
@@ -635,16 +722,20 @@ export class FloatingAuxiliaryBarController extends Disposable {
 		this.resizable.domNode.setAttribute('aria-label', title);
 		const expanded = this.state !== 'collapsed';
 		this.resizable.domNode.tabIndex = expanded ? -1 : 0;
-		this.toggleAction.label = this.state === 'pinned'
-			? localize('floatingDetails.unpin', "Unpin {0}", title)
-			: this.state === 'preview'
-				? localize('floatingDetails.keepExpanded', "Keep {0} Expanded", title)
-				: localize('floatingDetails.expand', "Expand {0}", title);
+		this.toggleAction.label =
+			this.state === 'pinned'
+				? localize('floatingDetails.unpin', 'Unpin {0}', title)
+				: this.state === 'preview'
+					? localize('floatingDetails.keepExpanded', 'Keep {0} Expanded', title)
+					: localize('floatingDetails.expand', 'Expand {0}', title);
 		this.toggleAction.checked = this.state === 'pinned';
 		this.toggleViewItem.setExpanded(expanded);
-		this.dragHandle.setAttribute('aria-label', localize('floatingDetails.move', "Move {0}. Use Arrow keys to move, Shift for larger steps, or Home to reset.", title));
-		this.widthHandle.setAttribute('aria-label', localize('floatingDetails.resizeWidth', "Resize {0} Width. Use Left and Right Arrow keys.", title));
-		this.heightHandle.setAttribute('aria-label', localize('floatingDetails.resizeHeight', "Resize {0} Height. Use Up and Down Arrow keys.", title));
+		this.dragHandle.setAttribute(
+			'aria-label',
+			localize('floatingDetails.move', 'Move {0}. Use Arrow keys to move, Shift for larger steps, or Home to reset.', title)
+		);
+		this.widthHandle.setAttribute('aria-label', localize('floatingDetails.resizeWidth', 'Resize {0} Width. Use Left and Right Arrow keys.', title));
+		this.heightHandle.setAttribute('aria-label', localize('floatingDetails.resizeHeight', 'Resize {0} Height. Use Up and Down Arrow keys.', title));
 	}
 
 	private updateResizeHandle(handle: HTMLElement, value: number, min: number, max: number): void {

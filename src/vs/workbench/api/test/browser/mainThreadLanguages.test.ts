@@ -23,25 +23,29 @@ suite('MainThreadLanguages - language status', () => {
 
 	test('preserves legacy extension links at the bridge and disposes registrations', () => {
 		const statuses = new Map<string, ILanguageStatus>();
-		const languages = store.add(new MainThreadLanguages(
-			SingleProxyRPCProtocol({ $acceptLanguageIds: () => { } }),
-			new class extends mock<ILanguageService>() {
-				override readonly onDidChange = Event.None;
-				override getRegisteredLanguageIds() { return []; }
-			},
-			new class extends mock<IModelService>() { },
-			new class extends mock<ITextModelService>() { },
-			new class extends mock<ILanguageStatusService>() {
-				override addStatus(status: ILanguageStatus) {
-					statuses.set(status.id, status);
-					return toDisposable(() => statuses.delete(status.id));
-				}
-			},
-			new class extends mock<ITextMateTokenizationService>() { },
-			new class extends mock<IThemeService>() {
-				override readonly onDidColorThemeChange = Event.None;
-			},
-		));
+		const languages = store.add(
+			new MainThreadLanguages(
+				SingleProxyRPCProtocol({ $acceptLanguageIds: () => {} }),
+				new (class extends mock<ILanguageService>() {
+					override readonly onDidChange = Event.None;
+					override getRegisteredLanguageIds() {
+						return [];
+					}
+				})(),
+				new (class extends mock<IModelService>() {})(),
+				new (class extends mock<ITextModelService>() {})(),
+				new (class extends mock<ILanguageStatusService>() {
+					override addStatus(status: ILanguageStatus) {
+						statuses.set(status.id, status);
+						return toDisposable(() => statuses.delete(status.id));
+					}
+				})(),
+				new (class extends mock<ITextMateTokenizationService>() {})(),
+				new (class extends mock<IThemeService>() {
+					override readonly onDidColorThemeChange = Event.None;
+				})()
+			)
+		);
 		languages.$setLanguageStatus(1, {
 			id: 'extension.status',
 			name: 'Extension',
@@ -52,7 +56,7 @@ suite('MainThreadLanguages - language status', () => {
 			busy: false,
 			source: 'extension',
 			command: undefined,
-			accessibilityInfo: undefined,
+			accessibilityInfo: undefined
 		});
 		const detail = statuses.get('extension.status')?.detail;
 		assert.deepStrictEqual(typeof detail === 'object' ? detail.nodes : detail, ['Details ', { label: 'Show Log', href: 'command:test.showLog' }]);

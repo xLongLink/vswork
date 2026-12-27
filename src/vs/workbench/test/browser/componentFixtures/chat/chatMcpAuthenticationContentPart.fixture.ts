@@ -26,42 +26,44 @@ const runtimeServerId = 'github-copilot-connector-94d26095770df60673dd';
 function renderAuthenticationPart(context: ComponentFixtureContext): void {
 	type McpServer = ReturnType<IAgentHostCustomizationService['getMcpServers']>[number];
 
-	const server = new class extends mock<McpServer>() {
+	const server = new (class extends mock<McpServer>() {
 		override readonly id = runtimeServerId;
 		override readonly name = runtimeServerId;
 		override readonly displayName = 'GitHub';
 		override readonly enabled = true;
 		override readonly status = McpServerStatus.AuthRequired;
-	}();
-	const customizationService = new class extends mock<IAgentHostCustomizationService>() {
+	})();
+	const customizationService = new (class extends mock<IAgentHostCustomizationService>() {
 		override readonly onDidChangeCustomizations = Event.None;
 		override getMcpServers(): readonly McpServer[] {
 			return [server];
 		}
-	}();
+	})();
 	const instantiationService = createEditorServices(context.disposableStore, {
 		colorTheme: context.theme,
 		additionalServices: registration => {
 			registerChatFixtureServices(registration);
 			registration.define(ISessionSummaryHoverService, SessionSummaryHoverService);
 			registration.defineInstance(IAgentHostCustomizationService, customizationService);
-		},
+		}
 	});
 	const data: IChatMcpAuthenticationRequired = {
 		kind: 'mcpAuthenticationRequired',
 		sessionResource,
-		servers: observableValue('mcpAuthenticationServers', [{
-			id: runtimeServerId,
-			name: runtimeServerId,
-			resource: 'https://api.github.com',
-		}]),
-		isUsed: false,
+		servers: observableValue('mcpAuthenticationServers', [
+			{
+				id: runtimeServerId,
+				name: runtimeServerId,
+				resource: 'https://api.github.com'
+			}
+		]),
+		isUsed: false
 	};
 	const renderContext = upcastPartial<IChatContentPartRenderContext>({
 		content: [],
 		contentIndex: -1,
 		element: upcastPartial<IChatResponseViewModel>({ sessionResource }),
-		currentWidth: observableValue('currentWidth', 720),
+		currentWidth: observableValue('currentWidth', 720)
 	});
 	const part = context.disposableStore.add(instantiationService.createInstance(ChatMcpAuthenticationContentPart, data, renderContext, {}));
 
@@ -75,9 +77,12 @@ function renderAuthenticationPart(context: ComponentFixtureContext): void {
 	context.container.appendChild(response);
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	ConnectorAuthentication: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: renderAuthenticationPart,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		ConnectorAuthentication: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: renderAuthenticationPart
+		})
+	}
+);

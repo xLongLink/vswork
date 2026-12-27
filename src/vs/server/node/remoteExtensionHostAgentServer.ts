@@ -29,12 +29,27 @@ import { IConfigurationService } from '../../platform/configuration/common/confi
 import { IInstantiationService } from '../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../platform/log/common/log.js';
 import { IProductService } from '../../platform/product/common/productService.js';
-import { ConnectionType, ConnectionTypeRequest, ErrorMessage, HandshakeMessage, IRemoteExtensionHostStartParams, ITunnelConnectionStartParams, OKMessage, SignRequest } from '../../platform/remote/common/remoteAgentConnection.js';
+import {
+	ConnectionType,
+	ConnectionTypeRequest,
+	ErrorMessage,
+	HandshakeMessage,
+	IRemoteExtensionHostStartParams,
+	ITunnelConnectionStartParams,
+	OKMessage,
+	SignRequest
+} from '../../platform/remote/common/remoteAgentConnection.js';
 import { RemoteAgentConnectionContext } from '../../platform/remote/common/remoteAgentEnvironment.js';
 import { ITelemetryService } from '../../platform/telemetry/common/telemetry.js';
 import { ExtensionHostConnection } from './extensionHostConnection.js';
 import { ManagementConnection } from './remoteExtensionManagement.js';
-import { determineServerConnectionToken, requestHasValidConnectionToken as httpRequestHasValidConnectionToken, ServerConnectionToken, ServerConnectionTokenParseError, ServerConnectionTokenType } from './serverConnectionToken.js';
+import {
+	determineServerConnectionToken,
+	requestHasValidConnectionToken as httpRequestHasValidConnectionToken,
+	ServerConnectionToken,
+	ServerConnectionTokenParseError,
+	ServerConnectionTokenType
+} from './serverConnectionToken.js';
 import { IServerEnvironmentService, ServerParsedArgs } from './serverEnvironmentService.js';
 import { IServerLifetimeService } from './serverLifetimeService.js';
 import { getRemoteResourceResponseHeaders } from './remoteResourceResponse.js';
@@ -44,9 +59,7 @@ const require = createRequire(import.meta.url);
 
 function parseRequestUrl(requestUrl: string): URL | undefined {
 	try {
-		return requestUrl.startsWith('/')
-			? new URL(`http://localhost${requestUrl}`)
-			: new URL(requestUrl);
+		return requestUrl.startsWith('/') ? new URL(`http://localhost${requestUrl}`) : new URL(requestUrl);
 	} catch {
 		return undefined;
 	}
@@ -67,7 +80,6 @@ declare namespace vsda {
 }
 
 class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
-
 	private readonly _extHostConnections: { [reconnectionToken: string]: ExtensionHostConnection };
 	private readonly _managementConnections: { [reconnectionToken: string]: ManagementConnection };
 	private readonly _allReconnectionTokens: Set<string>;
@@ -89,7 +101,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 		@IProductService private readonly _productService: IProductService,
 		@ILogService private readonly _logService: ILogService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IServerLifetimeService private readonly _serverLifetimeService: IServerLifetimeService,
+		@IServerLifetimeService private readonly _serverLifetimeService: IServerLifetimeService
 	) {
 		super();
 		this._webEndpointOriginChecker = WebEndpointOriginChecker.create(this._productService);
@@ -103,11 +115,9 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 		this._extHostConnections = Object.create(null);
 		this._managementConnections = Object.create(null);
 		this._allReconnectionTokens = new Set<string>();
-		this._webClientServer = (
-			hasWebClient
-				? this._instantiationService.createInstance(WebClientServer, this._connectionToken, serverBasePath ?? '/', this._serverProductPath)
-				: null
-		);
+		this._webClientServer = hasWebClient
+			? this._instantiationService.createInstance(WebClientServer, this._connectionToken, serverBasePath ?? '/', this._serverProductPath)
+			: null;
 		this._logService.info(`Extension host agent started.`);
 		this._reconnectionGraceTime = this._environmentService.reconnectionGraceTime;
 	}
@@ -178,8 +188,9 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 			const requestOrigin = req.headers.origin;
 			const responseHeaders = getRemoteResourceResponseHeaders(requestOrigin, origin => this._webEndpointOriginChecker.matches(origin));
 			if (this._environmentService.isBuilt) {
-				if (isEqualOrParent(filePath, this._environmentService.builtinExtensionsPath, !platform.isLinux)
-					|| isEqualOrParent(filePath, this._environmentService.extensionsPath, !platform.isLinux)
+				if (
+					isEqualOrParent(filePath, this._environmentService.builtinExtensionsPath, !platform.isLinux) ||
+					isEqualOrParent(filePath, this._environmentService.extensionsPath, !platform.isLinux)
 				) {
 					responseHeaders['Cache-Control'] = 'public, max-age=31536000';
 				}
@@ -293,7 +304,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 			this._rejectWebSocketConnection(logPrefix, protocol, msg);
 		};
 
-		const listener = protocol.onControlMessage((raw) => {
+		const listener = protocol.onControlMessage(raw => {
 			if (state === State.WaitingForAuth) {
 				let msg1: HandshakeMessage;
 				try {
@@ -314,15 +325,13 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 				if (signer) {
 					try {
 						signedData = signer.sign(msg1.data);
-					} catch (e) {
-					}
+					} catch (e) {}
 				}
 				let someText = generateUuid();
 				if (validator) {
 					try {
 						someText = validator.createNewMessage(someText);
-					} catch (e) {
-					}
+					} catch (e) {}
 				}
 				const signRequest: SignRequest = {
 					type: 'sign',
@@ -332,9 +341,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 				protocol.sendControl(VSBuffer.fromString(JSON.stringify(signRequest)));
 
 				state = State.WaitingForConnectionType;
-
 			} else if (state === State.WaitingForConnectionType) {
-
 				let msg2: HandshakeMessage;
 				try {
 					msg2 = <HandshakeMessage>JSON.parse(raw.toString());
@@ -366,8 +373,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 				} else {
 					try {
 						valid = validator.validate(msg2.signedData) === 'ok';
-					} catch (e) {
-					}
+					} catch (e) {}
 				}
 
 				if (!valid) {
@@ -397,14 +403,21 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 		});
 	}
 
-	private async _handleConnectionType(remoteAddress: string, _logPrefix: string, protocol: PersistentProtocol, socket: NodeSocket | WebSocketNodeSocket, isReconnection: boolean, reconnectionToken: string, msg: ConnectionTypeRequest): Promise<void> {
-		const logPrefix = (
+	private async _handleConnectionType(
+		remoteAddress: string,
+		_logPrefix: string,
+		protocol: PersistentProtocol,
+		socket: NodeSocket | WebSocketNodeSocket,
+		isReconnection: boolean,
+		reconnectionToken: string,
+		msg: ConnectionTypeRequest
+	): Promise<void> {
+		const logPrefix =
 			msg.desiredConnectionType === ConnectionType.Management
 				? `${_logPrefix}[ManagementConnection]`
 				: msg.desiredConnectionType === ConnectionType.ExtensionHost
 					? `${_logPrefix}[ExtensionHostConnection]`
-					: _logPrefix
-		);
+					: _logPrefix;
 
 		if (msg.desiredConnectionType === ConnectionType.Management) {
 			// This should become a management connection
@@ -428,7 +441,6 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 				const dataChunk = protocol.readEntireBuffer();
 				protocol.dispose();
 				this._managementConnections[reconnectionToken].acceptReconnection(remoteAddress, socket, dataChunk);
-
 			} else {
 				// This is a fresh connection
 				if (this._managementConnections[reconnectionToken]) {
@@ -444,11 +456,8 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 				con.onClose(() => {
 					delete this._managementConnections[reconnectionToken];
 				});
-
 			}
-
 		} else if (msg.desiredConnectionType === ConnectionType.ExtensionHost) {
-
 			// This should become an extension host connection
 			const startParams0 = <IRemoteExtensionHostStartParams>msg.args || { language: 'en' };
 			const startParams = await this._updateWithFreeDebugPort(startParams0);
@@ -476,7 +485,6 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 				const dataChunk = protocol.readEntireBuffer();
 				protocol.dispose();
 				this._extHostConnections[reconnectionToken].acceptReconnection(remoteAddress, socket, dataChunk);
-
 			} else {
 				// This is a fresh connection
 				if (this._extHostConnections[reconnectionToken]) {
@@ -501,7 +509,6 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 					this._logService.error(`${logPrefix} Failed to start extension host connection:`, error);
 				});
 			}
-
 		} else if (msg.desiredConnectionType === ConnectionType.Tunnel) {
 			if (socket instanceof WebSocketNodeSocket) {
 				socket.setRecordInflateBytes(false);
@@ -509,11 +516,8 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 
 			const tunnelStartParams = <ITunnelConnectionStartParams>msg.args;
 			this._createTunnel(protocol, tunnelStartParams);
-
 		} else {
-
 			return this._rejectWebSocketConnection(logPrefix, protocol, `Unknown initial data received`);
-
 		}
 	}
 
@@ -523,7 +527,7 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 			localSocket = await this._connectTunnelSocket(tunnelStartParams.host, tunnelStartParams.port);
 		} catch (err) {
 			this._logService.error(`[remote-connection] Failed to connect tunnel to ${tunnelStartParams.host}:${tunnelStartParams.port}:`, err);
-			const reason = (err instanceof Error ? err.message : String(err));
+			const reason = err instanceof Error ? err.message : String(err);
 			const errorMessage: ErrorMessage = { type: 'error', reason };
 			protocol.sendControl(VSBuffer.fromString(JSON.stringify(errorMessage)));
 			const socket = protocol.getSocket();
@@ -564,7 +568,8 @@ class RemoteExtensionHostAgentServer extends Disposable implements IServerAPI {
 					host: host,
 					port: port,
 					autoSelectFamily: true
-				}, () => {
+				},
+				() => {
 					socket.removeListener('error', e);
 					socket.pause();
 					c(socket);
@@ -610,7 +615,6 @@ export interface IServerAPI {
 }
 
 export async function createServer(address: string | net.AddressInfo | null, args: ServerParsedArgs, REMOTE_DATA_FOLDER: string): Promise<IServerAPI> {
-
 	const connectionToken = await determineServerConnectionToken(args);
 	if (connectionToken instanceof ServerConnectionTokenParseError) {
 		console.warn(connectionToken.message);
@@ -654,7 +658,7 @@ export async function createServer(address: string | net.AddressInfo | null, arg
 
 	// Set the unexpected error handler after the services have been initialized, to avoid having
 	// the telemetry service overwrite our handler
-	instantiationService.invokeFunction((accessor) => {
+	instantiationService.invokeFunction(accessor => {
 		const logService = accessor.get(ILogService);
 		unloggedErrors.forEach(error => logService.error(error));
 		unloggedErrors.length = 0;
@@ -663,7 +667,7 @@ export async function createServer(address: string | net.AddressInfo | null, arg
 	});
 
 	// On Windows, configure the UNC allow list based on settings
-	instantiationService.invokeFunction((accessor) => {
+	instantiationService.invokeFunction(accessor => {
 		const configurationService = accessor.get(IConfigurationService);
 
 		if (platform.isWindows) {
@@ -679,7 +683,7 @@ export async function createServer(address: string | net.AddressInfo | null, arg
 	// On Windows, exit early with warning message to users about potential security issue
 	// if there is node_modules folder under home drive or Users folder.
 	//
-	instantiationService.invokeFunction((accessor) => {
+	instantiationService.invokeFunction(accessor => {
 		const logService = accessor.get(ILogService);
 
 		if (platform.isWindows && process.env.HOMEDRIVE && process.env.HOMEPATH) {
@@ -707,7 +711,7 @@ export async function createServer(address: string | net.AddressInfo | null, arg
 		}
 	});
 
-	const vsdaMod = instantiationService.invokeFunction((accessor) => {
+	const vsdaMod = instantiationService.invokeFunction(accessor => {
 		const logService = accessor.get(ILogService);
 		const hasVSDA = fs.existsSync(join(FileAccess.asFileUri('').fsPath, '../node_modules/vsda'));
 		if (hasVSDA) {
@@ -729,11 +733,18 @@ export async function createServer(address: string | net.AddressInfo | null, arg
 
 	if (hasWebClient && address && typeof address !== 'string') {
 		// ships the web ui!
-		const queryPart = (connectionToken.type !== ServerConnectionTokenType.None ? `?${connectionTokenQueryName}=${connectionToken.value}` : '');
+		const queryPart = connectionToken.type !== ServerConnectionTokenType.None ? `?${connectionTokenQueryName}=${connectionToken.value}` : '';
 		console.log(`Web UI available at http://localhost${address.port === 80 ? '' : `:${address.port}`}${serverBasePath ?? ''}${queryPart}`);
 	}
 
-	const remoteExtensionHostAgentServer = instantiationService.createInstance(RemoteExtensionHostAgentServer, socketServer, connectionToken, vsdaMod, hasWebClient, serverBasePath);
+	const remoteExtensionHostAgentServer = instantiationService.createInstance(
+		RemoteExtensionHostAgentServer,
+		socketServer,
+		connectionToken,
+		vsdaMod,
+		hasWebClient,
+		serverBasePath
+	);
 
 	perf.mark('code/server/ready');
 	const currentTime = performance.now();
@@ -744,7 +755,7 @@ export async function createServer(address: string | net.AddressInfo | null, arg
 	// eslint-disable-next-line local/code-no-any-casts
 	const vscodeServerCodeLoadedTime: number = (<any>global).vscodeServerCodeLoadedTime;
 
-	instantiationService.invokeFunction(async (accessor) => {
+	instantiationService.invokeFunction(async accessor => {
 		const telemetryService = accessor.get(ITelemetryService);
 
 		type ServerStartClassification = {
@@ -773,9 +784,21 @@ export async function createServer(address: string | net.AddressInfo | null, arg
 			const releaseInfo = await getOSReleaseInfo(logService.error.bind(logService));
 			if (releaseInfo) {
 				type ServerPlatformInfoClassification = {
-					platformId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A string identifying the operating system without any version information.' };
-					platformVersionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A string identifying the operating system version excluding any name information or release code.' };
-					platformIdLike: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A string identifying the operating system the current OS derivate is closely related to.' };
+					platformId: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'A string identifying the operating system without any version information.';
+					};
+					platformVersionId: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'A string identifying the operating system version excluding any name information or release code.';
+					};
+					platformIdLike: {
+						classification: 'SystemMetaData';
+						purpose: 'FeatureInsight';
+						comment: 'A string identifying the operating system the current OS derivate is closely related to.';
+					};
 					owner: 'deepak1556';
 					comment: 'Provides insight into the distro information on Linux.';
 				};
@@ -806,7 +829,6 @@ export async function createServer(address: string | net.AddressInfo | null, arg
 }
 
 class WebEndpointOriginChecker {
-
 	public static create(productService: IProductService): WebEndpointOriginChecker {
 		const webEndpointUrlTemplate = productService.webEndpointUrlTemplate;
 		const commit = productService.commit;
@@ -816,17 +838,9 @@ class WebEndpointOriginChecker {
 		}
 
 		const uuid = generateUuid();
-		const exampleUrl = new URL(
-			webEndpointUrlTemplate
-				.replace('{{uuid}}', uuid)
-				.replace('{{commit}}', commit)
-				.replace('{{quality}}', quality)
-		);
+		const exampleUrl = new URL(webEndpointUrlTemplate.replace('{{uuid}}', uuid).replace('{{commit}}', commit).replace('{{quality}}', quality));
 		const exampleOrigin = exampleUrl.origin;
-		const originRegExpSource = (
-			escapeRegExpCharacters(exampleOrigin)
-				.replace(uuid, '[a-zA-Z0-9\\-]+')
-		);
+		const originRegExpSource = escapeRegExpCharacters(exampleOrigin).replace(uuid, '[a-zA-Z0-9\\-]+');
 		try {
 			const originRegExp = createRegExp(`^${originRegExpSource}$`, true, { matchCase: false });
 			return new WebEndpointOriginChecker(originRegExp);
@@ -835,9 +849,7 @@ class WebEndpointOriginChecker {
 		}
 	}
 
-	constructor(
-		private readonly _originRegExp: RegExp | null
-	) { }
+	constructor(private readonly _originRegExp: RegExp | null) {}
 
 	public matches(origin: string): boolean {
 		if (!this._originRegExp) {

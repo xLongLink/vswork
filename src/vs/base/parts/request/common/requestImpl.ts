@@ -10,17 +10,19 @@ import { clearMarks, mark } from '../../../common/performance.js';
 import { StopWatch } from '../../../common/stopwatch.js';
 import { IHeaders, IRequestContext, IRequestOptions, OfflineError } from './request.js';
 
-export async function request(options: IRequestOptions, token: CancellationToken, isOnline?: () => boolean, fetcher: typeof fetch = fetch): Promise<IRequestContext> {
+export async function request(
+	options: IRequestOptions,
+	token: CancellationToken,
+	isOnline?: () => boolean,
+	fetcher: typeof fetch = fetch
+): Promise<IRequestContext> {
 	if (token.isCancellationRequested) {
 		throw canceled();
 	}
 
 	const cancellation = new AbortController();
 	const disposable = token.onCancellationRequested(() => cancellation.abort());
-	const signal = options.timeout ? AbortSignal.any([
-		cancellation.signal,
-		AbortSignal.timeout(options.timeout),
-	]) : cancellation.signal;
+	const signal = options.timeout ? AbortSignal.any([cancellation.signal, AbortSignal.timeout(options.timeout)]) : cancellation.signal;
 	const watch = options.diagnosticId ? StopWatch.create(false) : undefined;
 	const marks: string[] = [];
 	let phase = 'headers';
@@ -56,12 +58,14 @@ export async function request(options: IRequestOptions, token: CancellationToken
 		return {
 			res: {
 				statusCode: res.status,
-				headers: getResponseHeaders(res),
+				headers: getResponseHeaders(res)
 			},
 			stream: bufferToStream(VSBuffer.wrap(body)),
-			...(responseHeadersMs !== undefined && responseBodyMs !== undefined ? {
-				timings: { responseHeadersMs, responseBodyMs, decodedBodyBytes: body.byteLength },
-			} : {}),
+			...(responseHeadersMs !== undefined && responseBodyMs !== undefined
+				? {
+						timings: { responseHeadersMs, responseBodyMs, decodedBodyBytes: body.byteLength }
+					}
+				: {})
 		};
 	} catch (err) {
 		// Chromium body reads throw AbortError even when the signal was aborted by a timeout.

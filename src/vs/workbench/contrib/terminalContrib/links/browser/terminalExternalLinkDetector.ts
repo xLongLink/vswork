@@ -15,8 +15,7 @@ export class TerminalExternalLinkDetector implements ITerminalLinkDetector {
 		readonly id: string,
 		readonly xterm: Terminal,
 		private readonly _provideLinks: OmitFirstArg<ITerminalExternalLinkProvider['provideLinks']>
-	) {
-	}
+	) {}
 
 	async detect(lines: IBufferLine[], startLine: number): Promise<ITerminalSimpleLink[]> {
 		const linkLine = new TerminalLinkLine(lines, this.xterm.cols, startLine);

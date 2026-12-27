@@ -11,7 +11,6 @@ import { MutableDisposable } from '../../../base/common/lifecycle.js';
 import { ILogService } from '../../log/common/log.js';
 
 export class NativePolicyService extends AbstractPolicyService implements IPolicyService {
-
 	private throttler = this._register(new Throttler());
 	private readonly watcher = this._register(new MutableDisposable<Watcher>());
 
@@ -27,18 +26,21 @@ export class NativePolicyService extends AbstractPolicyService implements IPolic
 
 		const { createWatcher } = await import('@vscode/policy-watcher');
 
-		await this.throttler.queue(() => new Promise<void>((c, e) => {
-			try {
-				this.logService.trace(`Creating watcher for productName ${this.productName}`);
-				this.watcher.value = createWatcher(this.productName, policyDefinitions, update => {
-					this._onDidPolicyChange(update);
-					c();
-				});
-			} catch (err) {
-				this.logService.error(`NativePolicyService#_updatePolicyDefinitions - Error creating watcher:`, err);
-				e(err);
-			}
-		}));
+		await this.throttler.queue(
+			() =>
+				new Promise<void>((c, e) => {
+					try {
+						this.logService.trace(`Creating watcher for productName ${this.productName}`);
+						this.watcher.value = createWatcher(this.productName, policyDefinitions, update => {
+							this._onDidPolicyChange(update);
+							c();
+						});
+					} catch (err) {
+						this.logService.error(`NativePolicyService#_updatePolicyDefinitions - Error creating watcher:`, err);
+						e(err);
+					}
+				})
+		);
 	}
 
 	private _onDidPolicyChange(update: PolicyUpdate<IStringDictionary<PolicyDefinition>>): void {

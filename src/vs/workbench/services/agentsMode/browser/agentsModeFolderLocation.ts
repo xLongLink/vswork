@@ -26,7 +26,6 @@ interface IOwnFolderLocation {
  * in place, without the workspace editing service, which registers the location outside the mode.
  */
 export class AgentsModeFolderLocationContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentsModeFolderLocation';
 
 	/** Counts the updates: an update that a later one superseded is dropped. */
@@ -43,14 +42,14 @@ export class AgentsModeFolderLocationContribution extends Disposable implements 
 		@IAgentsModeService private readonly agentsModeService: IAgentsModeService,
 		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService,
 		@IWorkspaceFolderLocationService private readonly folderLocationService: IWorkspaceFolderLocationService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
 		if (!agentsModeService.isSupported) {
 			return;
 		}
 
-		this._register(agentsModeService.onDidChange(active => active ? this.enter() : this.leave()));
+		this._register(agentsModeService.onDidChange(active => (active ? this.enter() : this.leave())));
 		this._register(contextService.onDidChangeWorkspaceFolders(() => this.update()));
 		this._register(contextService.onDidChangeWorkbenchState(() => this.update()));
 		// A provider registering, or learning of more locations, may resolve a location that was not known yet
@@ -72,7 +71,10 @@ export class AgentsModeFolderLocationContribution extends Disposable implements 
 	private enter(): void {
 		const workspace = this.contextService.getWorkspace();
 		const folder = workspace.folders[0];
-		const location = folder && workspace.uri && this.contextService.getWorkbenchState() === WorkbenchState.FOLDER ? this.folderLocationService.getLocation(folder) : undefined;
+		const location =
+			folder && workspace.uri && this.contextService.getWorkbenchState() === WorkbenchState.FOLDER
+				? this.folderLocationService.getLocation(folder)
+				: undefined;
 		this.ownLocation = location && workspace.uri ? { primary: workspace.uri, folder: folder.uri, location } : undefined;
 		this.update();
 	}
@@ -122,21 +124,24 @@ export class AgentsModeFolderLocationContribution extends Disposable implements 
 
 		const cts = new CancellationTokenSource();
 		this.pending.value = toDisposable(() => cts.dispose(true));
-		this.folderLocationService.resolveLocation(primary, folder.uri, cts.token).then(resolved => {
-			if (cts.token.isCancellationRequested || request !== this.request || !this.agentsModeService.isActive) {
-				return;
-			}
-			const current = this.isShowing(primary, folder.uri);
-			if (!current) {
-				return;
-			}
-			if (resolved) {
-				this.setLocation(current, resolved);
-			} else if (this.folderLocationService.getLocation(current)) {
-				// Not an alternate location any provider knows: never show the badge of another one
-				this.setLocation(current, undefined);
-			}
-		}).catch(onUnexpectedError);
+		this.folderLocationService
+			.resolveLocation(primary, folder.uri, cts.token)
+			.then(resolved => {
+				if (cts.token.isCancellationRequested || request !== this.request || !this.agentsModeService.isActive) {
+					return;
+				}
+				const current = this.isShowing(primary, folder.uri);
+				if (!current) {
+					return;
+				}
+				if (resolved) {
+					this.setLocation(current, resolved);
+				} else if (this.folderLocationService.getLocation(current)) {
+					// Not an alternate location any provider knows: never show the badge of another one
+					this.setLocation(current, undefined);
+				}
+			})
+			.catch(onUnexpectedError);
 	}
 
 	private setLocation(folder: IWorkspaceFolder, location: IResolvedFolderLocation | undefined): void {
@@ -150,6 +155,11 @@ export class AgentsModeFolderLocationContribution extends Disposable implements 
 		const workspace = this.contextService.getWorkspace();
 		const folder = workspace.folders[0];
 		const extUri = this.uriIdentityService.extUri;
-		return this.contextService.getWorkbenchState() === WorkbenchState.FOLDER && folder && extUri.isEqual(workspace.uri, primary) && extUri.isEqual(folder.uri, location) ? folder : undefined;
+		return this.contextService.getWorkbenchState() === WorkbenchState.FOLDER &&
+			folder &&
+			extUri.isEqual(workspace.uri, primary) &&
+			extUri.isEqual(folder.uri, location)
+			? folder
+			: undefined;
 	}
 }

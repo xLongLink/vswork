@@ -18,7 +18,7 @@ export class UriHandlerLoopbackClient implements ILoopbackClientAndOpener {
 		private readonly _redirectUri: string,
 		private readonly _callbackUri: Uri,
 		private readonly _logger: LogOutputChannel
-	) { }
+	) {}
 
 	async listenForAuthCode(): Promise<AuthorizeResponse> {
 		const url = await toPromise(this._uriHandler.event);
@@ -29,7 +29,7 @@ export class UriHandlerLoopbackClient implements ILoopbackClientAndOpener {
 			state: result.searchParams.get('state') ?? undefined,
 			error: result.searchParams.get('error') ?? undefined,
 			error_description: result.searchParams.get('error_description') ?? undefined,
-			error_uri: result.searchParams.get('error_uri') ?? undefined,
+			error_uri: result.searchParams.get('error_uri') ?? undefined
 		};
 	}
 

@@ -150,10 +150,7 @@ export interface IIssueReporterAttachmentUpload {
 export type IssueReporterAttachment<TScreenshot extends IIssueReporterScreenshot = IIssueReporterScreenshot> = {
 	readonly id: string;
 	upload?: IIssueReporterAttachmentUpload;
-} & (
-		| { readonly kind: 'screenshot'; readonly screenshot: TScreenshot }
-		| { readonly kind: 'file'; readonly file: IIssueReporterFileAttachment }
-	);
+} & ({ readonly kind: 'screenshot'; readonly screenshot: TScreenshot } | { readonly kind: 'file'; readonly file: IIssueReporterFileAttachment });
 
 /** The new reporter's attachment and upload feedback contract. */
 export interface IIssueSubmissionHost {
@@ -175,7 +172,13 @@ export interface IIssueFormService {
 	closeReporter(): Promise<void>;
 	submitIssue(host: IIssueSubmissionHost, data: IssueReporterData, title: string, body: string, cancellationToken?: CancellationToken): Promise<boolean>;
 	searchGitHubIssues(repo: string, title: string, cancellationToken: CancellationToken): Promise<readonly ISimilarIssue[]>;
-	createGitHubIssue(providerId: string, session: AuthenticationSession, repository: RepositoryRef, request: CreateIssueRequest, cancellationToken: CancellationToken): Promise<string>;
+	createGitHubIssue(
+		providerId: string,
+		session: AuthenticationSession,
+		repository: RepositoryRef,
+		request: CreateIssueRequest,
+		cancellationToken: CancellationToken
+	): Promise<string>;
 }
 
 export interface ISimilarIssue {

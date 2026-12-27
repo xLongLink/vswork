@@ -21,14 +21,14 @@ class AcceptElicitationRequestAction extends Action2 {
 	constructor() {
 		super({
 			id: AcceptElicitationRequestActionId,
-			title: localize2('chat.acceptElicitation', "Accept Request"),
+			title: localize2('chat.acceptElicitation', 'Accept Request'),
 			f1: false,
 			category: CHAT_CATEGORY,
 			keybinding: {
 				when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasElicitationRequest),
 				primary: KeyMod.CtrlCmd | KeyCode.Enter,
-				weight: KeybindingWeight.WorkbenchContrib + 1,
-			},
+				weight: KeybindingWeight.WorkbenchContrib + 1
+			}
 		});
 	}
 

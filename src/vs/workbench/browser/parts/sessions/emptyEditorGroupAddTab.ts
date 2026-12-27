@@ -54,7 +54,6 @@ const TELEMETRY_SOURCE = 'emptyEditorGroupAddTab';
  * rendered while the group has editors.
  */
 export class EmptyEditorGroupAddTab extends Disposable {
-
 	private readonly content = this._register(new MutableDisposable());
 
 	constructor(
@@ -65,14 +64,16 @@ export class EmptyEditorGroupAddTab extends Disposable {
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
 		const isEmpty = observableFromEvent(this, group.onDidModelChange, () => group.isEmpty);
-		this._register(autorun(reader => {
-			this.content.value = isEmpty.read(reader) ? this.render() : undefined;
-		}));
+		this._register(
+			autorun(reader => {
+				this.content.value = isEmpty.read(reader) ? this.render() : undefined;
+			})
+		);
 	}
 
 	private render(): IDisposable {
@@ -82,11 +83,13 @@ export class EmptyEditorGroupAddTab extends Disposable {
 
 		const addTabContainer = append(groupElement, $('.sessions-empty-group-add-tab'));
 		const watermarkContainer = append(groupElement, $('.sessions-empty-group-add-tab-watermark'));
-		store.add(toDisposable(() => {
-			addTabContainer.remove();
-			watermarkContainer.remove();
-			groupElement.classList.remove(HAS_ADD_TAB_WATERMARK_CLASS);
-		}));
+		store.add(
+			toDisposable(() => {
+				addTabContainer.remove();
+				watermarkContainer.remove();
+				groupElement.classList.remove(HAS_ADD_TAB_WATERMARK_CLASS);
+			})
+		);
 
 		// Clicking quickly must not trigger the empty group's double-click to open an untitled editor.
 		for (const container of [addTabContainer, watermarkContainer]) {
@@ -99,22 +102,33 @@ export class EmptyEditorGroupAddTab extends Disposable {
 		store.add(this.instantiationService.createInstance(EditorAddTabControl, addTabContainer, this.dropdownMenuId, contextKeyService, { context }));
 
 		const actionRunner = store.add(new ActionRunner());
-		store.add(actionRunner.onWillRun(e => this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: e.action.id, from: TELEMETRY_SOURCE })));
-		store.add(actionRunner.onDidRun(e => {
-			if (e.error && !isCancellationError(e.error)) {
-				this.notificationService.error(e.error);
-			}
-		}));
+		store.add(
+			actionRunner.onWillRun(e =>
+				this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: e.action.id,
+					from: TELEMETRY_SOURCE
+				})
+			)
+		);
+		store.add(
+			actionRunner.onDidRun(e => {
+				if (e.error && !isCancellationError(e.error)) {
+					this.notificationService.error(e.error);
+				}
+			})
+		);
 
 		const lookupKeybinding = (commandId: string) => this.keybindingService.lookupKeybinding(commandId, contextKeyService);
 		const listContainer = append(watermarkContainer, $('.sessions-add-tab-watermark-list.sessions-watermark-actions'));
-		const actionBar = store.add(new ActionBar(listContainer, {
-			orientation: ActionsOrientation.VERTICAL,
-			ariaLabel: localize('addTabWatermark', "Add Tab"),
-			actionRunner,
-			context,
-			actionViewItemProvider: action => this.instantiationService.createInstance(SessionsWatermarkActionViewItem, action, lookupKeybinding),
-		}));
+		const actionBar = store.add(
+			new ActionBar(listContainer, {
+				orientation: ActionsOrientation.VERTICAL,
+				ariaLabel: localize('addTabWatermark', 'Add Tab'),
+				actionRunner,
+				context,
+				actionViewItemProvider: action => this.instantiationService.createInstance(SessionsWatermarkActionViewItem, action, lookupKeybinding)
+			})
+		);
 		const layout = store.add(new SessionsEmptyStateLayout(watermarkContainer, [listContainer]));
 
 		// Submenu entries such as Canvas render their items, so changes inside them must refresh the list too.
@@ -145,18 +159,23 @@ export class EmptyEditorGroupAddTab extends Disposable {
 }
 
 function getActionsSignature(actions: readonly IAction[]): string {
-	return JSON.stringify(actions.map(action => [
-		action.id,
-		action.label,
-		action.enabled,
-		action.checked,
-		action instanceof MenuItemAction || action instanceof SubmenuItemAction ? ThemeIcon.isThemeIcon(action.item.icon) ? action.item.icon.id : undefined : undefined,
-		action instanceof SubmenuItemAction ? getActionsSignature(action.actions) : undefined,
-	]));
+	return JSON.stringify(
+		actions.map(action => [
+			action.id,
+			action.label,
+			action.enabled,
+			action.checked,
+			action instanceof MenuItemAction || action instanceof SubmenuItemAction
+				? ThemeIcon.isThemeIcon(action.item.icon)
+					? action.item.icon.id
+					: undefined
+				: undefined,
+			action instanceof SubmenuItemAction ? getActionsSignature(action.actions) : undefined
+		])
+	);
 }
 
 export class SessionsWatermarkActionViewItem extends BaseActionViewItem {
-
 	private submenuFlyout: SubmenuFlyout | undefined;
 
 	constructor(
@@ -164,7 +183,7 @@ export class SessionsWatermarkActionViewItem extends BaseActionViewItem {
 		private readonly lookupKeybinding: (commandId: string) => ResolvedKeybinding | undefined,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super(undefined, action);
 	}
@@ -195,9 +214,10 @@ export class SessionsWatermarkActionViewItem extends BaseActionViewItem {
 				keybindingContainer.remove();
 			}
 			const keybindingAriaLabel = keybinding?.getAriaLabel();
-			row.setAttribute('aria-label', keybindingAriaLabel
-				? localize('addTabWatermarkEntryAriaLabel', "{0} ({1})", this._action.label, keybindingAriaLabel)
-				: this._action.label);
+			row.setAttribute(
+				'aria-label',
+				keybindingAriaLabel ? localize('addTabWatermarkEntryAriaLabel', '{0} ({1})', this._action.label, keybindingAriaLabel) : this._action.label
+			);
 		};
 		updateKeybinding();
 		this._register(this.keybindingService.onDidUpdateKeybindings(updateKeybinding));
@@ -207,20 +227,24 @@ export class SessionsWatermarkActionViewItem extends BaseActionViewItem {
 		if (action instanceof SubmenuItemAction) {
 			append(row, $('span.sessions-add-tab-watermark-submenu-indicator')).classList.add(...ThemeIcon.asClassNameArray(Codicon.chevronRight));
 			// The action bar runs actions directly on Enter/Space, which is a no-op for submenus.
-			this.submenuFlyout = this._register(this.instantiationService.createInstance(SubmenuFlyout, {
-				anchor: row,
-				getActions: () => action.actions,
-				getActionRunner: () => this.actionRunner,
-				getActionsContext: () => this._context,
-				lookupKeybinding: this.lookupKeybinding,
-				openKeys: [KeyCode.Enter, KeyCode.Space, KeyCode.RightArrow],
-				closeKeys: [KeyCode.LeftArrow],
-			}));
-			this._register(this.submenuFlyout.onDidChangeOpen(open => {
-				if (open) {
-					this.hoverService.hideHover(true);
-				}
-			}));
+			this.submenuFlyout = this._register(
+				this.instantiationService.createInstance(SubmenuFlyout, {
+					anchor: row,
+					getActions: () => action.actions,
+					getActionRunner: () => this.actionRunner,
+					getActionsContext: () => this._context,
+					lookupKeybinding: this.lookupKeybinding,
+					openKeys: [KeyCode.Enter, KeyCode.Space, KeyCode.RightArrow],
+					closeKeys: [KeyCode.LeftArrow]
+				})
+			);
+			this._register(
+				this.submenuFlyout.onDidChangeOpen(open => {
+					if (open) {
+						this.hoverService.hideHover(true);
+					}
+				})
+			);
 		}
 
 		this.updateEnabled();

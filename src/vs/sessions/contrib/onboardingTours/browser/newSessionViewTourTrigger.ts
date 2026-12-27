@@ -31,7 +31,7 @@ export class NewSessionViewTourTrigger extends Disposable {
 		storageService: IStorageService,
 		private readonly _configurationService: IConfigurationService,
 		private readonly _contextKeyService: IContextKeyService,
-		private readonly _chatEntitlementService: IChatEntitlementService,
+		private readonly _chatEntitlementService: IChatEntitlementService
 	) {
 		super();
 		this._usage = new AgentsWindowUsage(storageService);
@@ -41,22 +41,24 @@ export class NewSessionViewTourTrigger extends Disposable {
 		}
 
 		const contextChanged = observableSignalFromEvent(this, this._contextKeyService.onDidChangeContext);
-		this._register(autorun(reader => {
-			contextChanged.read(reader);
-			this._sessionsService.initialRestoreComplete.read(reader);
-			if (this._isTriggeredOrShown()) {
-				return;
-			}
-			const activeSession = this._mainWindowSession.read(reader);
-			const newSessionViewOpen = !activeSession || !isSessionCreated(activeSession, reader);
-			const loggedIn = this._chatEntitlementService.entitlementObs.read(reader) !== ChatEntitlement.Unknown;
-			if (!newSessionViewOpen || !loggedIn) {
-				return;
-			}
-			if (this._isReady()) {
-				this._trigger.set(true, undefined);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				contextChanged.read(reader);
+				this._sessionsService.initialRestoreComplete.read(reader);
+				if (this._isTriggeredOrShown()) {
+					return;
+				}
+				const activeSession = this._mainWindowSession.read(reader);
+				const newSessionViewOpen = !activeSession || !isSessionCreated(activeSession, reader);
+				const loggedIn = this._chatEntitlementService.entitlementObs.read(reader) !== ChatEntitlement.Unknown;
+				if (!newSessionViewOpen || !loggedIn) {
+					return;
+				}
+				if (this._isReady()) {
+					this._trigger.set(true, undefined);
+				}
+			})
+		);
 	}
 
 	private _isEligibleUser(): boolean {
@@ -74,9 +76,11 @@ export class NewSessionViewTourTrigger extends Disposable {
 	private _isReady(): boolean {
 		const activeSession = this._mainWindowSession.get();
 		const newSessionViewOpen = !activeSession || !isSessionCreated(activeSession);
-		return this._sessionsService.initialRestoreComplete.get()
-			&& newSessionViewOpen
-			&& this._chatEntitlementService.entitlement !== ChatEntitlement.Unknown
-			&& this._contextKeyService.getContextKeyValue<boolean>(SessionWorkspacePickerVisibleContext.key) === true;
+		return (
+			this._sessionsService.initialRestoreComplete.get() &&
+			newSessionViewOpen &&
+			this._chatEntitlementService.entitlement !== ChatEntitlement.Unknown &&
+			this._contextKeyService.getContextKeyValue<boolean>(SessionWorkspacePickerVisibleContext.key) === true
+		);
 	}
 }

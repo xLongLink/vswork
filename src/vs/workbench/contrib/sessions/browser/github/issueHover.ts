@@ -3,7 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createIssueResourceHover, getIssueResourceStatus, type IGitHubIssueHoverModel, type IGitHubResourceHover } from '../../../github/browser/githubResourceHover.js';
+import {
+	createIssueResourceHover,
+	getIssueResourceStatus,
+	type IGitHubIssueHoverModel,
+	type IGitHubResourceHover
+} from '../../../github/browser/githubResourceHover.js';
 import { GitHubIssueStateReason, type IGitHubIssue } from '../../common/github/types.js';
 
 export interface IIssueHoverData {
@@ -32,12 +37,13 @@ export function getIssueStatus(issue: IGitHubIssue): { readonly kind: 'open' | '
 function toIssueHoverModel(issue: IGitHubIssue): IGitHubIssueHoverModel {
 	return {
 		...issue,
-		stateReason: issue.stateReason === GitHubIssueStateReason.NotPlanned
-			? 'not_planned'
-			: issue.stateReason === GitHubIssueStateReason.Duplicate
-				? 'duplicate'
-				: issue.stateReason === GitHubIssueStateReason.Completed
-					? 'completed'
-					: undefined,
+		stateReason:
+			issue.stateReason === GitHubIssueStateReason.NotPlanned
+				? 'not_planned'
+				: issue.stateReason === GitHubIssueStateReason.Duplicate
+					? 'duplicate'
+					: issue.stateReason === GitHubIssueStateReason.Completed
+						? 'completed'
+						: undefined
 	};
 }

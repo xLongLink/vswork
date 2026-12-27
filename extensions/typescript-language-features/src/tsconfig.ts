@@ -10,10 +10,9 @@ import type * as Proto from './tsServer/protocol/protocol';
 import { ITypeScriptServiceClient, ServerResponse } from './typescriptService';
 import { nulToken } from './utils/cancellation';
 
-
 export const enum ProjectType {
 	TypeScript,
-	JavaScript,
+	JavaScript
 }
 
 export function isImplicitProjectConfigFile(configFileName: string) {
@@ -23,13 +22,13 @@ export function isImplicitProjectConfigFile(configFileName: string) {
 export function inferredProjectCompilerOptions(
 	version: API,
 	projectType: ProjectType,
-	serviceConfig: TypeScriptServiceConfiguration,
+	serviceConfig: TypeScriptServiceConfiguration
 ): Proto.ExternalProjectCompilerOptions {
 	const projectConfig: Proto.ExternalProjectCompilerOptions = {
 		module: (version.gte(API.v540) ? 'Preserve' : 'ESNext') as Proto.ModuleKind,
 		moduleResolution: (version.gte(API.v540) ? 'Bundler' : 'Node') as Proto.ModuleResolutionKind,
 		target: 'ES2022' as Proto.ScriptTarget,
-		jsx: 'react-jsx' as Proto.JsxEmit,
+		jsx: 'react-jsx' as Proto.JsxEmit
 	};
 
 	if (version.gte(API.v500)) {
@@ -61,11 +60,7 @@ export function inferredProjectCompilerOptions(
 	return projectConfig;
 }
 
-function inferredProjectConfigSnippet(
-	version: API,
-	projectType: ProjectType,
-	config: TypeScriptServiceConfiguration
-) {
+function inferredProjectConfigSnippet(version: API, projectType: ProjectType, config: TypeScriptServiceConfiguration) {
 	const baseConfig = inferredProjectCompilerOptions(version, projectType, config);
 	if (projectType === ProjectType.TypeScript) {
 		delete baseConfig.allowImportingTsExtensions;
@@ -87,7 +82,7 @@ export async function openOrCreateConfig(
 	version: API,
 	projectType: ProjectType,
 	rootPath: vscode.Uri,
-	configuration: TypeScriptServiceConfiguration,
+	configuration: TypeScriptServiceConfiguration
 ): Promise<vscode.TextEditor | null> {
 	const configFile = vscode.Uri.joinPath(rootPath, projectType === ProjectType.TypeScript ? 'tsconfig.json' : 'jsconfig.json');
 	const col = vscode.window.activeTextEditor?.viewColumn;
@@ -108,7 +103,7 @@ export async function openProjectConfigOrPromptToCreate(
 	projectType: ProjectType,
 	client: ITypeScriptServiceClient,
 	rootPath: vscode.Uri,
-	configFilePath: string,
+	configFilePath: string
 ): Promise<void> {
 	if (!isImplicitProjectConfigFile(configFilePath)) {
 		const doc = await vscode.workspace.openTextDocument(client.toResource(configFilePath));
@@ -117,17 +112,21 @@ export async function openProjectConfigOrPromptToCreate(
 	}
 
 	const CreateConfigItem: vscode.MessageItem = {
-		title: projectType === ProjectType.TypeScript
-			? vscode.l10n.t("Configure tsconfig.json")
-			: vscode.l10n.t("Configure jsconfig.json"),
+		title: projectType === ProjectType.TypeScript ? vscode.l10n.t('Configure tsconfig.json') : vscode.l10n.t('Configure jsconfig.json')
 	};
 
 	const selected = await vscode.window.showInformationMessage(
-		(projectType === ProjectType.TypeScript
-			? vscode.l10n.t("File is not part of a TypeScript project. View the [tsconfig.json documentation]({0}) to learn more.", 'https://go.microsoft.com/fwlink/?linkid=841896')
-			: vscode.l10n.t("File is not part of a JavaScript project. View the [jsconfig.json documentation]({0}) to learn more.", 'https://go.microsoft.com/fwlink/?linkid=759670')
-		),
-		CreateConfigItem);
+		projectType === ProjectType.TypeScript
+			? vscode.l10n.t(
+					'File is not part of a TypeScript project. View the [tsconfig.json documentation]({0}) to learn more.',
+					'https://go.microsoft.com/fwlink/?linkid=841896'
+				)
+			: vscode.l10n.t(
+					'File is not part of a JavaScript project. View the [jsconfig.json documentation]({0}) to learn more.',
+					'https://go.microsoft.com/fwlink/?linkid=759670'
+				),
+		CreateConfigItem
+	);
 
 	switch (selected) {
 		case CreateConfigItem:
@@ -136,23 +135,17 @@ export async function openProjectConfigOrPromptToCreate(
 	}
 }
 
-export async function openProjectConfigForFile(
-	projectType: ProjectType,
-	client: ITypeScriptServiceClient,
-	resource: vscode.Uri,
-): Promise<void> {
+export async function openProjectConfigForFile(projectType: ProjectType, client: ITypeScriptServiceClient, resource: vscode.Uri): Promise<void> {
 	const rootPath = client.getWorkspaceRootForResource(resource);
 	if (!rootPath) {
-		vscode.window.showInformationMessage(
-			vscode.l10n.t("Please open a folder in VS Code to use a TypeScript or JavaScript project"));
+		vscode.window.showInformationMessage(vscode.l10n.t('Please open a folder in VS Code to use a TypeScript or JavaScript project'));
 		return;
 	}
 
 	const file = client.toTsFilePath(resource);
 	// TSServer errors when 'projectInfo' is invoked on a non js/ts file
 	if (!file || !client.toTsFilePath(resource)) {
-		vscode.window.showWarningMessage(
-			vscode.l10n.t("Could not determine TypeScript or JavaScript project. Unsupported file type"));
+		vscode.window.showWarningMessage(vscode.l10n.t('Could not determine TypeScript or JavaScript project. Unsupported file type'));
 		return;
 	}
 
@@ -164,9 +157,8 @@ export async function openProjectConfigForFile(
 	}
 
 	if (res?.type !== 'response' || !res.body) {
-		vscode.window.showWarningMessage(vscode.l10n.t("Could not determine TypeScript or JavaScript project"));
+		vscode.window.showWarningMessage(vscode.l10n.t('Could not determine TypeScript or JavaScript project'));
 		return;
 	}
 	return openProjectConfigOrPromptToCreate(projectType, client, rootPath, res.body.configFileName);
 }
-

@@ -35,7 +35,6 @@ export interface IMarkdownCodeBlockRenderer {
 	renderCodeBlock(languageAlias: string | undefined, value: string, options: IMarkdownRendererExtraOptions): Promise<HTMLElement>;
 }
 
-
 export const IMarkdownRendererService = createDecorator<IMarkdownRendererService>('markdownRendererService');
 
 /**
@@ -54,7 +53,6 @@ export interface IMarkdownRendererService extends IMarkdownRenderer {
 	setDefaultCodeBlockRenderer(renderer: IMarkdownCodeBlockRenderer): void;
 }
 
-
 export class MarkdownRendererService implements IMarkdownRendererService {
 	declare readonly _serviceBrand: undefined;
 
@@ -62,8 +60,8 @@ export class MarkdownRendererService implements IMarkdownRendererService {
 
 	constructor(
 		@IOpenerService private readonly _openerService: IOpenerService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
-	) { }
+		@IConfigurationService private readonly _configurationService: IConfigurationService
+	) {}
 
 	render(markdown: IMarkdownString, options?: MarkdownRenderOptions & IMarkdownRendererExtraOptions, outElement?: HTMLElement): IRenderedMarkdown {
 		const resolvedOptions = { ...options };
@@ -91,7 +89,10 @@ export class MarkdownRendererService implements IMarkdownRendererService {
 	}
 }
 
-export function getMarkdownLinkOpenOptions(event?: StandardMouseEvent | StandardKeyboardEvent, configurationService?: IConfigurationService): { openToSide?: boolean; openInModal?: boolean } {
+export function getMarkdownLinkOpenOptions(
+	event?: StandardMouseEvent | StandardKeyboardEvent,
+	configurationService?: IConfigurationService
+): { openToSide?: boolean; openInModal?: boolean } {
 	if (event instanceof StandardMouseEvent && event.middleButton && configurationService?.getValue<boolean>(OPEN_LINKS_IN_MODAL_ON_MIDDLE_CLICK_SETTING)) {
 		return { openInModal: true };
 	}
@@ -101,7 +102,14 @@ export function getMarkdownLinkOpenOptions(event?: StandardMouseEvent | Standard
 	return {};
 }
 
-export async function openLinkFromMarkdown(openerService: IOpenerService, link: string, isTrusted: boolean | MarkdownStringTrustedOptions | undefined, skipValidation?: boolean, openToSide?: boolean, openInModal?: boolean): Promise<boolean> {
+export async function openLinkFromMarkdown(
+	openerService: IOpenerService,
+	link: string,
+	isTrusted: boolean | MarkdownStringTrustedOptions | undefined,
+	skipValidation?: boolean,
+	openToSide?: boolean,
+	openInModal?: boolean
+): Promise<boolean> {
 	try {
 		return await openerService.open(link, {
 			fromUserGesture: true,
@@ -109,7 +117,7 @@ export async function openLinkFromMarkdown(openerService: IOpenerService, link: 
 			allowCommands: toAllowCommandsOption(isTrusted),
 			skipValidation,
 			...(openToSide ? { openToSide: true } : undefined),
-			...(openInModal ? { openInModal: true } : undefined),
+			...(openInModal ? { openInModal: true } : undefined)
 		});
 	} catch (e) {
 		onUnexpectedError(e);

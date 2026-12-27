@@ -11,14 +11,16 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { InFlightOperations, openCleaningUpOnFailure } from '../../browser/chatWindowOpening.js';
 
 suite('Chat window opening', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('opening the same chat while it opens gives the same window, and opens it again once done', async () => {
 		const inFlight = new InFlightOperations<number>();
 		const pending = new DeferredPromise<number>();
 		let started = 0;
-		const open = () => { started++; return pending.p; };
+		const open = () => {
+			started++;
+			return pending.p;
+		};
 
 		const first = inFlight.run('chat', open);
 		const second = inFlight.run('chat', open);
@@ -34,7 +36,10 @@ suite('Chat window opening', () => {
 		const inFlight = new InFlightOperations<number>();
 		const pending = new DeferredPromise<number>();
 		let started = 0;
-		const open = () => { started++; return pending.p; };
+		const open = () => {
+			started++;
+			return pending.p;
+		};
 
 		const main = inFlight.run(URI.parse('chat:/session/main').toString(), open);
 		const peer = inFlight.run(URI.parse('chat:/session/peer').toString(), open);
@@ -56,21 +61,29 @@ suite('Chat window opening', () => {
 	test('a failed opening disposes what it set up and closes its window', async () => {
 		const events: string[] = [];
 
-		await assert.rejects(openCleaningUpOnFailure(async opening => {
-			opening.disposables.add(toDisposable(() => events.push('disposed')));
-			opening.close = () => { events.push('closed'); return true; };
-			throw new Error('failed');
-		}), /failed/);
+		await assert.rejects(
+			openCleaningUpOnFailure(async opening => {
+				opening.disposables.add(toDisposable(() => events.push('disposed')));
+				opening.close = () => {
+					events.push('closed');
+					return true;
+				};
+				throw new Error('failed');
+			}),
+			/failed/
+		);
 
 		assert.deepStrictEqual(events, ['disposed', 'closed']);
 	});
 
 	test('a failure before the window exists only disposes, and success keeps everything', async () => {
 		const events: string[] = [];
-		await assert.rejects(openCleaningUpOnFailure(async opening => {
-			opening.disposables.add(toDisposable(() => events.push('disposed')));
-			throw new Error('failed');
-		}));
+		await assert.rejects(
+			openCleaningUpOnFailure(async opening => {
+				opening.disposables.add(toDisposable(() => events.push('disposed')));
+				throw new Error('failed');
+			})
+		);
 		const result = await openCleaningUpOnFailure(async opening => {
 			opening.disposables.add(toDisposable(() => events.push('wrongly disposed')));
 			disposables.add(opening.disposables);

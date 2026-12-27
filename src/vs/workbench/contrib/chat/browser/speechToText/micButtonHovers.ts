@@ -37,12 +37,15 @@ function getDictationDescription(configurationService: IConfigurationService, we
 	const modelId = configurationService.getValue<string>(DICTATION_MODEL_SETTING)?.trim();
 	const policyModelId = configurationService.inspect<string>(DICTATION_MODEL_SETTING).policyValue?.trim();
 	if (resolveDictationBackend(modelId, policyModelId, web) === 'mai') {
-		return localize('dictation.hover.cloud', "Types what you say into the input. Transcribes in the cloud with the MAI speech model.");
+		return localize('dictation.hover.cloud', 'Types what you say into the input. Transcribes in the cloud with the MAI speech model.');
 	}
 	if (!modelId || modelId === DEFAULT_LOCAL_TRANSCRIPTION_MODEL) {
-		return localize('dictation.hover.nemotronMultilingual', "Types what you say into the input. Transcribes on-device with the Nemotron 3.5 ASR multilingual model.");
+		return localize(
+			'dictation.hover.nemotronMultilingual',
+			'Types what you say into the input. Transcribes on-device with the Nemotron 3.5 ASR multilingual model.'
+		);
 	}
-	return localize('dictation.hover.onDevice', "Types what you say into the input. Transcribes on-device with {0}.", modelId);
+	return localize('dictation.hover.onDevice', 'Types what you say into the input. Transcribes on-device with {0}.', modelId);
 }
 
 /**
@@ -51,9 +54,9 @@ function getDictationDescription(configurationService: IConfigurationService, we
  */
 function getVoiceModeDescription(isUsingGptLive: boolean): string {
 	if (isUsingGptLive) {
-		return localize('voiceMode.hover.gptLive', "Talk with the agent and hear it reply. Uses OpenAI GPT Live for real-time voice.");
+		return localize('voiceMode.hover.gptLive', 'Talk with the agent and hear it reply. Uses OpenAI GPT Live for real-time voice.');
 	}
-	return localize('voiceMode.hover', "Talk with the agent and hear it reply. Uses the online real-time voice model.");
+	return localize('voiceMode.hover', 'Talk with the agent and hear it reply. Uses the online real-time voice model.');
 }
 
 /** Hover markdown for the dictation mic button. */

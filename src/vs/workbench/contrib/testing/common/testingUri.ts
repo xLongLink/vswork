@@ -18,7 +18,7 @@ export const enum TestUriType {
 	/** Specific actual output message in a test */
 	ResultActualOutput,
 	/** Specific expected output message in a test */
-	ResultExpectedOutput,
+	ResultExpectedOutput
 }
 
 interface IAllOutputReference {
@@ -47,11 +47,7 @@ interface ITestDiffOutputReference extends IResultTestUri {
 	messageIndex: number;
 }
 
-export type ParsedTestUri =
-	| IAllOutputReference
-	| IResultTestMessageReference
-	| ITestDiffOutputReference
-	| ITestOutputReference;
+export type ParsedTestUri = IAllOutputReference | IResultTestMessageReference | ITestDiffOutputReference | ITestOutputReference;
 
 const enum TestUriParts {
 	Results = 'results',
@@ -60,7 +56,7 @@ const enum TestUriParts {
 	Messages = 'message',
 	Text = 'TestFailureMessage',
 	ActualOutput = 'ActualOutput',
-	ExpectedOutput = 'ExpectedOutput',
+	ExpectedOutput = 'ExpectedOutput'
 }
 
 export const parseTestUri = (uri: URI): ParsedTestUri | undefined => {
@@ -88,9 +84,7 @@ export const parseTestUri = (uri: URI): ParsedTestUri | undefined => {
 	if (request[0] === TestUriParts.AllOutput) {
 		const testExtId = uri.query;
 		const taskIndex = Number(request[1]);
-		return testExtId
-			? { resultId, taskIndex, testExtId, type: TestUriType.TestOutput }
-			: { resultId, taskIndex, type: TestUriType.TaskOutput };
+		return testExtId ? { resultId, taskIndex, testExtId, type: TestUriType.TestOutput } : { resultId, taskIndex, type: TestUriType.TaskOutput };
 	}
 
 	return undefined;
@@ -105,7 +99,7 @@ export const buildTestUri = (parsed: ParsedTestUri): URI => {
 	if (parsed.type === TestUriType.TaskOutput) {
 		return URI.from({
 			...uriParts,
-			path: ['', parsed.resultId, TestUriParts.AllOutput, parsed.taskIndex].join('/'),
+			path: ['', parsed.resultId, TestUriParts.AllOutput, parsed.taskIndex].join('/')
 		});
 	}
 
@@ -113,7 +107,7 @@ export const buildTestUri = (parsed: ParsedTestUri): URI => {
 		URI.from({
 			...uriParts,
 			query: parsed.testExtId,
-			path: ['', resultId, TestUriParts.Messages, ...remaining].join('/'),
+			path: ['', resultId, TestUriParts.Messages, ...remaining].join('/')
 		});
 
 	switch (parsed.type) {
@@ -127,7 +121,7 @@ export const buildTestUri = (parsed: ParsedTestUri): URI => {
 			return URI.from({
 				...uriParts,
 				query: parsed.testExtId,
-				path: ['', parsed.resultId, TestUriParts.AllOutput, parsed.taskIndex].join('/'),
+				path: ['', parsed.resultId, TestUriParts.AllOutput, parsed.taskIndex].join('/')
 			});
 		default:
 			assertNever(parsed, 'Invalid test uri');

@@ -9,11 +9,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { checkMcpServerAllowed, getMcpServerMatchers, IMcpServerMatcher, isMcpServerMatched, McpServerAllowResult } from '../../common/allowedMcpServers.js';
 
 suite('AllowedMcpServers', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('getMcpServerMatchers', () => {
-
 		test('coerces non-arrays to undefined', () => {
 			assert.strictEqual(getMcpServerMatchers(null), undefined);
 			assert.strictEqual(getMcpServerMatchers(undefined), undefined);
@@ -36,18 +34,17 @@ suite('AllowedMcpServers', () => {
 				{ serverCommand: ['ok', 5] }, // non-string element dropped
 				{ serverName: 'a', serverUrl: 'b' }, // more than one field dropped
 				{}, // no field dropped
-				'string-entry', // non-object dropped
+				'string-entry' // non-object dropped
 			];
 			assert.deepStrictEqual(getMcpServerMatchers(value), [
 				{ serverName: 'github' },
 				{ serverUrl: 'https://mcp.example.com/*' },
-				{ serverCommand: ['npx', '-y', 'server'] },
+				{ serverCommand: ['npx', '-y', 'server'] }
 			]);
 		});
 	});
 
 	suite('isMcpServerMatched', () => {
-
 		test('undefined and empty match nothing', () => {
 			assert.strictEqual(isMcpServerMatched(undefined, { name: 'x' }), false);
 			assert.strictEqual(isMcpServerMatched([], { name: 'x' }), false);
@@ -81,29 +78,21 @@ suite('AllowedMcpServers', () => {
 			const defaultPort: IMcpServerMatcher[] = [{ serverUrl: 'https://mcp.example.com:443/*' }];
 			const anyPort: IMcpServerMatcher[] = [{ serverUrl: 'http://127.0.0.2:*/*' }];
 			const denyDefaultPort: IMcpServerMatcher[] = [{ serverUrl: 'https://blocked.example:443/*' }];
-			assert.deepStrictEqual([
-				isMcpServerMatched(originOnly, { name: 's', url: 'https://mcp.example.com' }),
-				isMcpServerMatched(originOnly, { name: 's', url: 'https://mcp.example.com/' }),
-				isMcpServerMatched(originOnly, { name: 's', url: 'https://mcp.example.com/extra' }),
-				isMcpServerMatched(defaultPort, { name: 's', url: 'https://mcp.example.com/mcp' }),
-				isMcpServerMatched(defaultPort, { name: 's', url: 'https://mcp.example.com:443/mcp' }),
-				isMcpServerMatched(anyPort, { name: 's', url: 'http://127.0.0.2/mcp' }),
-				isMcpServerMatched(anyPort, { name: 's', url: 'http://127.0.0.2:80/mcp' }),
-				isMcpServerMatched(anyPort, { name: 's', url: 'http://127.0.0.2:63366/mcp' }),
-				checkMcpServerAllowed(undefined, denyDefaultPort, { name: 's', url: 'https://blocked.example:443/mcp' }),
-				checkMcpServerAllowed(undefined, denyDefaultPort, { name: 's', url: 'https://blocked.example/mcp' }),
-			], [
-				true,
-				true,
-				true,
-				true,
-				true,
-				true,
-				true,
-				true,
-				McpServerAllowResult.Denied,
-				McpServerAllowResult.Denied,
-			]);
+			assert.deepStrictEqual(
+				[
+					isMcpServerMatched(originOnly, { name: 's', url: 'https://mcp.example.com' }),
+					isMcpServerMatched(originOnly, { name: 's', url: 'https://mcp.example.com/' }),
+					isMcpServerMatched(originOnly, { name: 's', url: 'https://mcp.example.com/extra' }),
+					isMcpServerMatched(defaultPort, { name: 's', url: 'https://mcp.example.com/mcp' }),
+					isMcpServerMatched(defaultPort, { name: 's', url: 'https://mcp.example.com:443/mcp' }),
+					isMcpServerMatched(anyPort, { name: 's', url: 'http://127.0.0.2/mcp' }),
+					isMcpServerMatched(anyPort, { name: 's', url: 'http://127.0.0.2:80/mcp' }),
+					isMcpServerMatched(anyPort, { name: 's', url: 'http://127.0.0.2:63366/mcp' }),
+					checkMcpServerAllowed(undefined, denyDefaultPort, { name: 's', url: 'https://blocked.example:443/mcp' }),
+					checkMcpServerAllowed(undefined, denyDefaultPort, { name: 's', url: 'https://blocked.example/mcp' })
+				],
+				[true, true, true, true, true, true, true, true, McpServerAllowResult.Denied, McpServerAllowResult.Denied]
+			);
 		});
 
 		test('URL patterns match the fetch destination rather than the raw spelling', () => {
@@ -119,11 +108,11 @@ suite('AllowedMcpServers', () => {
 				{ url: 'http://127.0.0.2:63366\\extra/mcp', allowed: true },
 				{ url: 'http://127.0.0.1:63365%5C@127.0.0.2:63366/mcp', allowed: true },
 				{ url: URI.parse('http://127.0.0.1:63365\\@127.0.0.2:63366/mcp').toString(true), allowed: false },
-				{ url: 'not a url', allowed: false },
+				{ url: 'not a url', allowed: false }
 			];
 			assert.deepStrictEqual(
 				cases.map(({ url }) => isMcpServerMatched(matchers, { name: 's', url })),
-				cases.map(({ allowed }) => allowed),
+				cases.map(({ allowed }) => allowed)
 			);
 		});
 
@@ -139,8 +128,13 @@ suite('AllowedMcpServers', () => {
 			assert.deepStrictEqual(
 				['https://MCP.EXAMPLE.COM/API?key=Value', 'HTTPS://*.EXAMPLE.COM/API?key=*'].map(serverUrl =>
 					['https://mcp.example.com/API?key=Value', 'https://mcp.example.com/api?key=Value', 'https://mcp.example.com/API?key=value'].map(url =>
-						isMcpServerMatched([{ serverUrl }], { name: 's', url }))),
-				[[true, false, false], [true, false, true]]
+						isMcpServerMatched([{ serverUrl }], { name: 's', url })
+					)
+				),
+				[
+					[true, false, false],
+					[true, false, true]
+				]
 			);
 		});
 
@@ -148,8 +142,13 @@ suite('AllowedMcpServers', () => {
 			assert.deepStrictEqual(
 				['UNIX://HOST/tmp/Socket#API', 'UNIX://HOST/tmp/S*#API'].map(serverUrl =>
 					['unix://host/tmp/Socket#API', 'unix://HOST/tmp/socket#API', 'unix://host/tmp/Socket#api'].map(url =>
-						isMcpServerMatched([{ serverUrl }], { name: 's', url }))),
-				[[true, false, false], [true, false, false]]
+						isMcpServerMatched([{ serverUrl }], { name: 's', url })
+					)
+				),
+				[
+					[true, false, false],
+					[true, false, false]
+				]
 			);
 		});
 
@@ -161,49 +160,71 @@ suite('AllowedMcpServers', () => {
 				'${MISSING}': '${MISSING}',
 				'${PATH}/node': '/host/node',
 				'https://${HOST}/API': 'https://mcp.example.com/API',
-				'${HOST}': 'mcp.example.com',
+				'${HOST}': 'mcp.example.com'
 			};
-			assert.deepStrictEqual([
-				isMcpServerMatched([{ serverCommand: ['${EXECUTABLE}', '${MISSING:-approved.js}'] }], { name: 's', command: ['node', 'approved.js'], policyValues }),
-				isMcpServerMatched([{ serverCommand: ['node', '${SCRIPT:-approved.js}'] }], { name: 's', command: ['node', ''], policyValues }),
-				isMcpServerMatched([{ serverCommand: ['node', '${MISSING}'] }], { name: 's', command: ['node', '${MISSING}'], policyValues }),
-				isMcpServerMatched([{ serverCommand: ['node', '${MISSING}'] }], { name: 's', command: ['node', ''], policyValues }),
-				isMcpServerMatched([{ serverCommand: ['${PATH}/node'] }], { name: 's', command: ['/host/node'], policyValues }),
-				isMcpServerMatched([{ serverCommand: ['${PATH}/node'] }], { name: 's', command: ['/host/node'] }),
-				isMcpServerMatched([{ serverUrl: 'https://${HOST}/API' }], { name: 's', url: 'https://mcp.example.com/API', policyValues }),
-				isMcpServerMatched([{ serverUrl: 'https://${HOST}/API' }], { name: 's', url: 'https://other.example.com/API', policyValues }),
-				isMcpServerMatched([{ serverName: '${HOST}' }], { name: 'mcp.example.com', policyValues }),
-				isMcpServerMatched([{ serverName: '${HOST}' }], { name: '${HOST}', policyValues }),
-			], [true, true, true, false, true, false, true, false, false, true]);
+			assert.deepStrictEqual(
+				[
+					isMcpServerMatched([{ serverCommand: ['${EXECUTABLE}', '${MISSING:-approved.js}'] }], {
+						name: 's',
+						command: ['node', 'approved.js'],
+						policyValues
+					}),
+					isMcpServerMatched([{ serverCommand: ['node', '${SCRIPT:-approved.js}'] }], { name: 's', command: ['node', ''], policyValues }),
+					isMcpServerMatched([{ serverCommand: ['node', '${MISSING}'] }], { name: 's', command: ['node', '${MISSING}'], policyValues }),
+					isMcpServerMatched([{ serverCommand: ['node', '${MISSING}'] }], { name: 's', command: ['node', ''], policyValues }),
+					isMcpServerMatched([{ serverCommand: ['${PATH}/node'] }], { name: 's', command: ['/host/node'], policyValues }),
+					isMcpServerMatched([{ serverCommand: ['${PATH}/node'] }], { name: 's', command: ['/host/node'] }),
+					isMcpServerMatched([{ serverUrl: 'https://${HOST}/API' }], { name: 's', url: 'https://mcp.example.com/API', policyValues }),
+					isMcpServerMatched([{ serverUrl: 'https://${HOST}/API' }], { name: 's', url: 'https://other.example.com/API', policyValues }),
+					isMcpServerMatched([{ serverName: '${HOST}' }], { name: 'mcp.example.com', policyValues }),
+					isMcpServerMatched([{ serverName: '${HOST}' }], { name: '${HOST}', policyValues })
+				],
+				[true, true, true, false, true, false, true, false, false, true]
+			);
 		});
 	});
 
 	suite('checkMcpServerAllowed', () => {
-
 		test('transport-specific allow entries take precedence over names, but not over deny entries', () => {
 			const allow: IMcpServerMatcher[] = [
 				{ serverName: 'approved' },
 				{ serverCommand: ['node', 'approved.js', '--flag'] },
-				{ serverUrl: 'https://approved.example/API' },
+				{ serverUrl: 'https://approved.example/API' }
 			];
 			const stdio = { name: 'approved', command: ['node', 'other.js'] };
 			const remote = { name: 'approved', url: 'https://other.example/API' };
-			assert.deepStrictEqual([
-				checkMcpServerAllowed(allow, undefined, stdio),
-				checkMcpServerAllowed(allow, undefined, remote),
-				checkMcpServerAllowed(allow, undefined, { name: 'other', command: ['node', 'approved.js', '--flag'] }),
-				checkMcpServerAllowed(allow, undefined, { name: 'other', command: ['node', '--flag', 'approved.js'] }),
-				checkMcpServerAllowed(allow, undefined, { name: 'other', url: 'https://approved.example/API' }),
-				checkMcpServerAllowed(allow.filter(m => !m.serverCommand), undefined, stdio),
-				checkMcpServerAllowed(allow.filter(m => !m.serverUrl), undefined, remote),
-				checkMcpServerAllowed(allow, [{ serverName: 'approved' }, { serverCommand: ['node', 'different.js'] }], stdio),
-				checkMcpServerAllowed(allow, [{ serverName: 'approved' }, { serverUrl: 'https://different.example' }], remote),
-			], [
-				McpServerAllowResult.NotAllowed, McpServerAllowResult.NotAllowed,
-				McpServerAllowResult.Allowed, McpServerAllowResult.NotAllowed,
-				McpServerAllowResult.Allowed, McpServerAllowResult.Allowed, McpServerAllowResult.Allowed,
-				McpServerAllowResult.Denied, McpServerAllowResult.Denied,
-			]);
+			assert.deepStrictEqual(
+				[
+					checkMcpServerAllowed(allow, undefined, stdio),
+					checkMcpServerAllowed(allow, undefined, remote),
+					checkMcpServerAllowed(allow, undefined, { name: 'other', command: ['node', 'approved.js', '--flag'] }),
+					checkMcpServerAllowed(allow, undefined, { name: 'other', command: ['node', '--flag', 'approved.js'] }),
+					checkMcpServerAllowed(allow, undefined, { name: 'other', url: 'https://approved.example/API' }),
+					checkMcpServerAllowed(
+						allow.filter(m => !m.serverCommand),
+						undefined,
+						stdio
+					),
+					checkMcpServerAllowed(
+						allow.filter(m => !m.serverUrl),
+						undefined,
+						remote
+					),
+					checkMcpServerAllowed(allow, [{ serverName: 'approved' }, { serverCommand: ['node', 'different.js'] }], stdio),
+					checkMcpServerAllowed(allow, [{ serverName: 'approved' }, { serverUrl: 'https://different.example' }], remote)
+				],
+				[
+					McpServerAllowResult.NotAllowed,
+					McpServerAllowResult.NotAllowed,
+					McpServerAllowResult.Allowed,
+					McpServerAllowResult.NotAllowed,
+					McpServerAllowResult.Allowed,
+					McpServerAllowResult.Allowed,
+					McpServerAllowResult.Allowed,
+					McpServerAllowResult.Denied,
+					McpServerAllowResult.Denied
+				]
+			);
 		});
 
 		test('no lists configured allows everything', () => {
@@ -228,7 +249,10 @@ suite('AllowedMcpServers', () => {
 
 		test('deny blocks even when no allowlist is configured', () => {
 			const deny: IMcpServerMatcher[] = [{ serverUrl: 'https://*.untrusted.example.com/*' }];
-			assert.strictEqual(checkMcpServerAllowed(undefined, deny, { name: 's', url: 'https://api.untrusted.example.com/mcp' }), McpServerAllowResult.Denied);
+			assert.strictEqual(
+				checkMcpServerAllowed(undefined, deny, { name: 's', url: 'https://api.untrusted.example.com/mcp' }),
+				McpServerAllowResult.Denied
+			);
 			assert.strictEqual(checkMcpServerAllowed(undefined, deny, { name: 's', url: 'https://api.trusted.example.com/mcp' }), McpServerAllowResult.Allowed);
 		});
 	});

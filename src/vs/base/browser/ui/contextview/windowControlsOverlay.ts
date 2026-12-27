@@ -57,10 +57,18 @@ export function avoidWindowControlsOverlay(
 	}
 
 	const values = [
-		titlebarAreaRect.x, titlebarAreaRect.y, titlebarAreaRect.width, titlebarAreaRect.height,
-		viewport.top, viewport.left, viewport.width, viewport.height,
-		view.width, view.height,
-		position.top, position.left
+		titlebarAreaRect.x,
+		titlebarAreaRect.y,
+		titlebarAreaRect.width,
+		titlebarAreaRect.height,
+		viewport.top,
+		viewport.left,
+		viewport.width,
+		viewport.height,
+		view.width,
+		view.height,
+		position.top,
+		position.left
 	];
 	if (values.some(value => !Number.isFinite(value)) || titlebarAreaRect.height <= 0) {
 		return position;

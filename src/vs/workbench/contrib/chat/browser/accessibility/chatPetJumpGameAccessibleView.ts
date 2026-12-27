@@ -17,7 +17,7 @@ export class ChatPetJumpGameAccessibleView implements IAccessibleViewImplementat
 	readonly name = 'chatPetJumpGame';
 	readonly when = ContextKeyExpr.and(ChatContextKeys.enabled, ChatPetJumpGameFocusedContext);
 
-	constructor(readonly type: AccessibleViewType) { }
+	constructor(readonly type: AccessibleViewType) {}
 
 	getProvider(accessor: ServicesAccessor): AccessibleContentProvider | undefined {
 		const game = accessor.get(IChatPetWidgetService).getFocusedJumpGame();
@@ -31,7 +31,7 @@ export class ChatPetJumpGameAccessibleView implements IAccessibleViewImplementat
 			{ type: this.type },
 			() => content,
 			() => game.resume(),
-			AccessibilityVerbositySettingId.ChatPetJumpGame,
+			AccessibilityVerbositySettingId.ChatPetJumpGame
 		);
 		provider.onDispose = () => game.resume(false);
 		return provider;

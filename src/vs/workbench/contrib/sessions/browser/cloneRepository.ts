@@ -11,14 +11,14 @@ import { INotificationService } from '../../../../platform/notification/common/n
 
 export async function cloneRepository(commandService: ICommandService, notificationService: INotificationService, url: string): Promise<URI | undefined> {
 	try {
-		const repositoryPath = await commandService.executeCommand<string>(
-			'git.clone',
-			url,
-			undefined,
-			{ postCloneAction: 'none', returnRepositoryPath: true },
-		);
+		const repositoryPath = await commandService.executeCommand<string>('git.clone', url, undefined, {
+			postCloneAction: 'none',
+			returnRepositoryPath: true
+		});
 		if (repositoryPath?.endsWith('.code-workspace')) {
-			notificationService.error(localize('cloneRepository.workspaceFile', "The selected clone is a workspace file. Choose the repository again to select a repository folder."));
+			notificationService.error(
+				localize('cloneRepository.workspaceFile', 'The selected clone is a workspace file. Choose the repository again to select a repository folder.')
+			);
 			return undefined;
 		}
 		return repositoryPath ? URI.file(repositoryPath) : undefined;

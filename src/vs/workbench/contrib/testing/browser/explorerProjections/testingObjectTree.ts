@@ -9,9 +9,7 @@ import { TestExplorerTreeElement, TestItemTreeElement } from './index.js';
 import { ISerializedTestTreeCollapseState } from './testingViewState.js';
 import { TestId } from '../../common/testId.js';
 
-
 export class TestingObjectTree<TFilterData = void> extends WorkbenchObjectTree<TestExplorerTreeElement, TFilterData> {
-
 	/**
 	 * Gets a serialized view state for the tree, optimized for storage.
 	 *
@@ -62,7 +60,7 @@ export class TestingObjectTree<TFilterData = void> extends WorkbenchObjectTree<T
 				if (node.element.test.controllerId === node.element.test.item.extId) {
 					build(node, root);
 				} else {
-					const ctrlNode = root.children[node.element.test.controllerId] ??= { children: {} };
+					const ctrlNode = (root.children[node.element.test.controllerId] ??= { children: {} });
 					build(node, ctrlNode);
 				}
 			}

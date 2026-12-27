@@ -50,7 +50,10 @@ suite('BrowserPluginGitCommandService', () => {
 
 	teardown(() => {
 		try {
-			assert.ok(github.leases.every(lease => lease.disposed), 'Every operation must release its API client');
+			assert.ok(
+				github.leases.every(lease => lease.disposed),
+				'Every operation must release its API client'
+			);
 		} finally {
 			disposables.clear();
 		}
@@ -65,32 +68,38 @@ suite('BrowserPluginGitCommandService', () => {
 
 	suite('parseGitHubCloneUrl', () => {
 		test('parses GitHub HTTPS URLs with optional suffix and trailing slash', () => {
-			assert.deepStrictEqual([
-				'https://github.com/octocat/Hello-World.git',
-				'https://github.com/octocat/Hello-World/',
-				'https://github.com/octocat/Hello-World.git/',
-				'https://www.github.com/octocat/Hello-World',
-			].map(parseGitHubCloneUrl), Array(4).fill({ owner: 'octocat', repo: 'Hello-World' }));
+			assert.deepStrictEqual(
+				[
+					'https://github.com/octocat/Hello-World.git',
+					'https://github.com/octocat/Hello-World/',
+					'https://github.com/octocat/Hello-World.git/',
+					'https://www.github.com/octocat/Hello-World'
+				].map(parseGitHubCloneUrl),
+				Array(4).fill({ owner: 'octocat', repo: 'Hello-World' })
+			);
 		});
 
 		test('rejects unsupported hosts, protocols and extra path segments', () => {
-			assert.deepStrictEqual([
-				'https://github.com/octocat/Hello-World/issues/42',
-				'https://github.com/octocat/Hello-World/tree/main',
-				'git@github.com:octocat/repo.git',
-				'https://gitlab.com/octocat/repo.git',
-				'https://github.com/octocat',
-				'not-a-url',
-			].map(parseGitHubCloneUrl), Array(6).fill(undefined));
+			assert.deepStrictEqual(
+				[
+					'https://github.com/octocat/Hello-World/issues/42',
+					'https://github.com/octocat/Hello-World/tree/main',
+					'git@github.com:octocat/repo.git',
+					'https://gitlab.com/octocat/repo.git',
+					'https://github.com/octocat',
+					'not-a-url'
+				].map(parseGitHubCloneUrl),
+				Array(6).fill(undefined)
+			);
 		});
 	});
 
 	suite('cloneRepository', () => {
 		test('named Git tree modes match the API wire representation', () => {
-			assert.deepStrictEqual([
-				GitTreeEntryMode.File, GitTreeEntryMode.ExecutableFile, GitTreeEntryMode.Directory,
-				GitTreeEntryMode.SymbolicLink, GitTreeEntryMode.Submodule,
-			], ['100644', '100755', '040000', '120000', '160000']);
+			assert.deepStrictEqual(
+				[GitTreeEntryMode.File, GitTreeEntryMode.ExecutableFile, GitTreeEntryMode.Directory, GitTreeEntryMode.SymbolicLink, GitTreeEntryMode.Submodule],
+				['100644', '100755', '040000', '120000', '160000']
+			);
 		});
 
 		test('rejects non-GitHub clone URLs with an actionable message', async () => {
@@ -100,20 +109,55 @@ suite('BrowserPluginGitCommandService', () => {
 
 		test('uses typed ref, tree and blob requests and persists SHA metadata', async () => {
 			await clone({ 'README.md': 'hello\n', 'src/index.js': 'console.log(1);' });
-			assert.deepStrictEqual({
-				readme: (await fileService.readFile(URI.joinPath(targetDir, 'README.md'))).value.toString(),
-				source: (await fileService.readFile(URI.joinPath(targetDir, 'src/index.js'))).value.toString(),
-				sha: await service.revParse(targetDir, 'HEAD'),
-				requests: github.requests.map(({ request }) => ({ path: request.path, accept: request.accept, caller: request.options?.caller, priority: request.options?.priority, noCache: request.options?.noCache })),
-			}, {
-				readme: 'hello\n', source: 'console.log(1);', sha: sha1,
-				requests: [
-					{ path: '/repos/octocat/Hello-World/commits/main', accept: 'application/vnd.github.sha', caller: 'pluginGit.resolveSha', priority: undefined, noCache: undefined },
-					{ path: `/repos/octocat/Hello-World/git/trees/${sha1}?recursive=1`, accept: 'application/vnd.github+json', caller: 'pluginGit.tree', priority: undefined, noCache: true },
-					{ path: '/repos/octocat/Hello-World/git/blobs/b0', accept: 'application/vnd.github+json', caller: 'pluginGit.blob', priority: undefined, noCache: true },
-					{ path: '/repos/octocat/Hello-World/git/blobs/b1', accept: 'application/vnd.github+json', caller: 'pluginGit.blob', priority: undefined, noCache: true },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					readme: (await fileService.readFile(URI.joinPath(targetDir, 'README.md'))).value.toString(),
+					source: (await fileService.readFile(URI.joinPath(targetDir, 'src/index.js'))).value.toString(),
+					sha: await service.revParse(targetDir, 'HEAD'),
+					requests: github.requests.map(({ request }) => ({
+						path: request.path,
+						accept: request.accept,
+						caller: request.options?.caller,
+						priority: request.options?.priority,
+						noCache: request.options?.noCache
+					}))
+				},
+				{
+					readme: 'hello\n',
+					source: 'console.log(1);',
+					sha: sha1,
+					requests: [
+						{
+							path: '/repos/octocat/Hello-World/commits/main',
+							accept: 'application/vnd.github.sha',
+							caller: 'pluginGit.resolveSha',
+							priority: undefined,
+							noCache: undefined
+						},
+						{
+							path: `/repos/octocat/Hello-World/git/trees/${sha1}?recursive=1`,
+							accept: 'application/vnd.github+json',
+							caller: 'pluginGit.tree',
+							priority: undefined,
+							noCache: true
+						},
+						{
+							path: '/repos/octocat/Hello-World/git/blobs/b0',
+							accept: 'application/vnd.github+json',
+							caller: 'pluginGit.blob',
+							priority: undefined,
+							noCache: true
+						},
+						{
+							path: '/repos/octocat/Hello-World/git/blobs/b1',
+							accept: 'application/vnd.github+json',
+							caller: 'pluginGit.blob',
+							priority: undefined,
+							noCache: true
+						}
+					]
+				}
+			);
 		});
 
 		test('resolves HEAD when no ref was supplied', async () => {
@@ -134,10 +178,17 @@ suite('BrowserPluginGitCommandService', () => {
 				authentication.sessions = [session('existing', ['repo'])];
 				const error = new GitHubRequestError('Request failed', kind, kind === 'rateLimit' ? 403 : undefined);
 				github.queue(/\/commits\/main$/, error);
-				await assert.rejects(service.cloneRepository('https://github.com/octocat/Hello-World.git', targetDir, 'main'), candidate => candidate === error);
-				assert.deepStrictEqual({ grants: github.leases.map(lease => lease.authorization?.sessionId), prompts: authentication.createSessionCalls }, {
-					grants: ['existing'], prompts: 0,
-				});
+				await assert.rejects(
+					service.cloneRepository('https://github.com/octocat/Hello-World.git', targetDir, 'main'),
+					candidate => candidate === error
+				);
+				assert.deepStrictEqual(
+					{ grants: github.leases.map(lease => lease.authorization?.sessionId), prompts: authentication.createSessionCalls },
+					{
+						grants: ['existing'],
+						prompts: 0
+					}
+				);
 			});
 		}
 
@@ -147,35 +198,50 @@ suite('BrowserPluginGitCommandService', () => {
 			queueResolve(github, sha1);
 			queueRepoFetch(github, sha1, { 'private.txt': 'secret' });
 			await service.cloneRepository('https://github.com/octocat/Private.git', targetDir, 'main');
-			assert.deepStrictEqual({
-				grants: github.leases.map(lease => lease.authorization), prompts: authentication.createSessionCalls,
-				content: (await fileService.readFile(URI.joinPath(targetDir, 'private.txt'))).value.toString(),
-			}, {
-				grants: [undefined, { providerId: 'github', sessionId: 'created', accountId: 'octocat', scopes: ['repo'], authorizationServer: undefined }],
-				prompts: 1, content: 'secret',
-			});
+			assert.deepStrictEqual(
+				{
+					grants: github.leases.map(lease => lease.authorization),
+					prompts: authentication.createSessionCalls,
+					content: (await fileService.readFile(URI.joinPath(targetDir, 'private.txt'))).value.toString()
+				},
+				{
+					grants: [undefined, { providerId: 'github', sessionId: 'created', accountId: 'octocat', scopes: ['repo'], authorizationServer: undefined }],
+					prompts: 1,
+					content: 'secret'
+				}
+			);
 		});
 
 		test('prefers an existing repository session and forwards its exact grant without tokens', async () => {
 			authentication.sessions = [session('profile', ['read:user']), session('repository', ['repo', 'read:user'])];
 			await clone();
-			assert.deepStrictEqual({
-				grants: github.leases.map(lease => lease.authorization),
-				requestGrants: github.requests.map(request => request.authorization?.sessionId),
-				prompts: authentication.createSessionCalls,
-			}, {
-				grants: [{ providerId: 'github', sessionId: 'repository', accountId: 'octocat', scopes: ['repo', 'read:user'], authorizationServer: undefined }],
-				requestGrants: ['repository', 'repository', 'repository'], prompts: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					grants: github.leases.map(lease => lease.authorization),
+					requestGrants: github.requests.map(request => request.authorization?.sessionId),
+					prompts: authentication.createSessionCalls
+				},
+				{
+					grants: [
+						{ providerId: 'github', sessionId: 'repository', accountId: 'octocat', scopes: ['repo', 'read:user'], authorizationServer: undefined }
+					],
+					requestGrants: ['repository', 'repository', 'repository'],
+					prompts: 0
+				}
+			);
 		});
 
 		test('falls back to anonymous when the signed-in grant is rejected', async () => {
 			authentication.sessions = [session('sso-blocked', ['repo'])];
 			github.queue(/\/commits\/main$/, new GitHubRequestError('Forbidden', 'authorization', 403));
 			await clone();
-			assert.deepStrictEqual({ grants: github.leases.map(lease => lease.authorization?.sessionId), prompts: authentication.createSessionCalls }, {
-				grants: ['sso-blocked', undefined], prompts: 0,
-			});
+			assert.deepStrictEqual(
+				{ grants: github.leases.map(lease => lease.authorization?.sessionId), prompts: authentication.createSessionCalls },
+				{
+					grants: ['sso-blocked', undefined],
+					prompts: 0
+				}
+			);
 		});
 
 		test('uses the newly requested grant after both existing and anonymous access fail', async () => {
@@ -184,16 +250,23 @@ suite('BrowserPluginGitCommandService', () => {
 			github.queue(/\/commits\/main$/, new GitHubRequestError('Unauthorized', 'authentication', 401));
 			github.queue(/\/commits\/main$/, new GitHubRequestError('Forbidden', 'authorization', 403));
 			await clone();
-			assert.deepStrictEqual({ grants: github.leases.map(lease => lease.authorization?.sessionId), prompts: authentication.createSessionCalls }, {
-				grants: ['old', undefined, 'new'], prompts: 1,
-			});
+			assert.deepStrictEqual(
+				{ grants: github.leases.map(lease => lease.authorization?.sessionId), prompts: authentication.createSessionCalls },
+				{
+					grants: ['old', undefined, 'new'],
+					prompts: 1
+				}
+			);
 		});
 
 		test('reports exhausted authentication attempts without another prompt', async () => {
 			authentication.createdSession = session('created', ['repo']);
 			github.queue(/\/commits\/main$/, new GitHubRequestError('Unauthorized', 'authentication', 401));
 			github.queue(/\/commits\/main$/, new GitHubRequestError('Forbidden', 'authorization', 403));
-			await assert.rejects(service.cloneRepository('https://github.com/octocat/Private.git', targetDir, 'main'), /GitHub authentication is required to install/);
+			await assert.rejects(
+				service.cloneRepository('https://github.com/octocat/Private.git', targetDir, 'main'),
+				/GitHub authentication is required to install/
+			);
 			assert.strictEqual(authentication.createSessionCalls, 1);
 		});
 
@@ -206,7 +279,9 @@ suite('BrowserPluginGitCommandService', () => {
 		test('pre-cancellation does not acquire a client or prompt', async () => {
 			const cancellation = disposables.add(new CancellationTokenSource());
 			cancellation.cancel();
-			await assert.rejects(service.cloneRepository('https://github.com/octocat/Private.git', targetDir, 'main', cancellation.token), { name: 'Canceled' });
+			await assert.rejects(service.cloneRepository('https://github.com/octocat/Private.git', targetDir, 'main', cancellation.token), {
+				name: 'Canceled'
+			});
 			assert.deepStrictEqual({ leases: github.leases.length, prompts: authentication.createSessionCalls }, { leases: 0, prompts: 0 });
 		});
 
@@ -215,9 +290,13 @@ suite('BrowserPluginGitCommandService', () => {
 			queueResolve(github, sha2);
 			github.queue(new RegExp(`/git/trees/${sha2}`), new GitHubRequestError('Failed tree', 'server', 500));
 			await assert.rejects(service.cloneRepository('https://github.com/octocat/Hello-World.git', targetDir, 'main'));
-			assert.deepStrictEqual({
-				content: (await fileService.readFile(URI.joinPath(targetDir, 'keep.txt'))).value.toString(), sha: await service.revParse(targetDir, 'HEAD'),
-			}, { content: 'preserved', sha: sha1 });
+			assert.deepStrictEqual(
+				{
+					content: (await fileService.readFile(URI.joinPath(targetDir, 'keep.txt'))).value.toString(),
+					sha: await service.revParse(targetDir, 'HEAD')
+				},
+				{ content: 'preserved', sha: sha1 }
+			);
 		});
 
 		test('skips symlinks and submodules while preserving binary blob contents', async () => {
@@ -225,21 +304,29 @@ suite('BrowserPluginGitCommandService', () => {
 			queueTree(github, sha1, [
 				{ path: 'binary.bin', mode: GitTreeEntryMode.File, type: 'blob', sha: 'binary' },
 				{ path: 'link', mode: GitTreeEntryMode.SymbolicLink, type: 'blob', sha: 'link' },
-				{ path: 'subrepo', mode: GitTreeEntryMode.Submodule, type: 'commit', sha: 'subrepo' },
+				{ path: 'subrepo', mode: GitTreeEntryMode.Submodule, type: 'commit', sha: 'subrepo' }
 			]);
 			const binary = VSBuffer.wrap(new Uint8Array([0, 255, 128, 10]));
 			github.queue(/\/git\/blobs\/binary$/, jsonResponse({ ...blob('binary', binary), content: encodeBase64(binary).replace(/.{4}/g, '$&\n') }));
 			await service.cloneRepository('https://github.com/octocat/Hello-World.git', targetDir, 'main');
-			assert.deepStrictEqual({
-				bytes: [...(await fileService.readFile(URI.joinPath(targetDir, 'binary.bin'))).value.buffer],
-				link: await fileService.exists(URI.joinPath(targetDir, 'link')),
-				submodule: await fileService.exists(URI.joinPath(targetDir, 'subrepo')),
-			}, { bytes: [0, 255, 128, 10], link: false, submodule: false });
+			assert.deepStrictEqual(
+				{
+					bytes: [...(await fileService.readFile(URI.joinPath(targetDir, 'binary.bin'))).value.buffer],
+					link: await fileService.exists(URI.joinPath(targetDir, 'link')),
+					submodule: await fileService.exists(URI.joinPath(targetDir, 'subrepo'))
+				},
+				{ bytes: [0, 255, 128, 10], link: false, submodule: false }
+			);
 		});
 
 		test('keeps at most ten blob downloads active', async () => {
 			queueResolve(github, sha1);
-			const entries: GitTreeEntry[] = Array.from({ length: 12 }, (_, index) => ({ path: `${index}.txt`, mode: GitTreeEntryMode.File, type: 'blob', sha: `blob${index}` }));
+			const entries: GitTreeEntry[] = Array.from({ length: 12 }, (_, index) => ({
+				path: `${index}.txt`,
+				mode: GitTreeEntryMode.File,
+				type: 'blob',
+				sha: `blob${index}`
+			}));
 			queueTree(github, sha1, entries);
 			const started = new DeferredPromise<void>();
 			const release = new DeferredPromise<void>();
@@ -261,25 +348,36 @@ suite('BrowserPluginGitCommandService', () => {
 			const initiallyStarted = github.requests.filter(value => value.request.path.includes('/git/blobs/')).length;
 			await release.complete();
 			await pending;
-			assert.deepStrictEqual({ maximum, initiallyStarted, active, files: (await fileService.resolve(targetDir)).children?.length }, {
-				maximum: 10, initiallyStarted: 10, active: 0, files: 12,
-			});
+			assert.deepStrictEqual(
+				{ maximum, initiallyStarted, active, files: (await fileService.resolve(targetDir)).children?.length },
+				{
+					maximum: 10,
+					initiallyStarted: 10,
+					active: 0,
+					files: 12
+				}
+			);
 		});
 
 		test('preserves the existing warning for truncated trees', async () => {
 			const warnings: string[] = [];
-			const log = new class extends NullLogService {
-				override warn(message: string): void { warnings.push(message); }
-			}();
+			const log = new (class extends NullLogService {
+				override warn(message: string): void {
+					warnings.push(message);
+				}
+			})();
 			service = new BrowserPluginGitCommandService(fileService, log, github, storage, authentication);
 			queueResolve(github, sha1);
 			queueTree(github, sha1, [{ path: 'included.txt', mode: GitTreeEntryMode.File, type: 'blob', sha: 'included' }], true);
 			github.queue(/\/git\/blobs\/included$/, jsonResponse(blob('included', VSBuffer.fromString('included'))));
 			await service.cloneRepository('https://github.com/octocat/Hello-World.git', targetDir, 'main');
-			assert.deepStrictEqual({
-				warned: warnings.some(message => message.includes('is truncated')),
-				files: (await fileService.resolve(targetDir)).children?.map(child => child.name),
-			}, { warned: true, files: ['included.txt'] });
+			assert.deepStrictEqual(
+				{
+					warned: warnings.some(message => message.includes('is truncated')),
+					files: (await fileService.resolve(targetDir)).children?.map(child => child.name)
+				},
+				{ warned: true, files: ['included.txt'] }
+			);
 		});
 
 		test('drains cancelled peer downloads before removing a failed staging directory', async () => {
@@ -287,7 +385,7 @@ suite('BrowserPluginGitCommandService', () => {
 			queueResolve(github, sha2);
 			queueTree(github, sha2, [
 				{ path: 'late.txt', mode: GitTreeEntryMode.File, type: 'blob', sha: 'late' },
-				{ path: 'failed.txt', mode: GitTreeEntryMode.File, type: 'blob', sha: 'failed' },
+				{ path: 'failed.txt', mode: GitTreeEntryMode.File, type: 'blob', sha: 'failed' }
 			]);
 			const started = new DeferredPromise<void>();
 			const release = new DeferredPromise<void>();
@@ -300,18 +398,27 @@ suite('BrowserPluginGitCommandService', () => {
 			github.queue(/\/git\/blobs\/failed$/, failure);
 			const pending = service.cloneRepository('https://github.com/octocat/Hello-World.git', targetDir, 'main');
 			let settled = false;
-			const rejected = assert.rejects(pending, error => error === failure).then(() => { settled = true; });
+			const rejected = assert
+				.rejects(pending, error => error === failure)
+				.then(() => {
+					settled = true;
+				});
 			await started.p;
 			await timeout(0);
 			const settledBeforePeer = settled;
 			const peerCancelled = github.requests.find(value => value.request.path.endsWith('/blobs/late'))?.cancellationToken.isCancellationRequested;
 			await release.complete();
 			await rejected;
-			assert.deepStrictEqual({
-				settledBeforePeer, peerCancelled, sha: await service.revParse(targetDir, 'HEAD'),
-				content: (await fileService.readFile(URI.joinPath(targetDir, 'keep.txt'))).value.toString(),
-				directories: (await fileService.resolve(dirname(targetDir))).children?.map(child => child.name),
-			}, { settledBeforePeer: false, peerCancelled: true, sha: sha1, content: 'preserved', directories: ['hello'] });
+			assert.deepStrictEqual(
+				{
+					settledBeforePeer,
+					peerCancelled,
+					sha: await service.revParse(targetDir, 'HEAD'),
+					content: (await fileService.readFile(URI.joinPath(targetDir, 'keep.txt'))).value.toString(),
+					directories: (await fileService.resolve(dirname(targetDir))).children?.map(child => child.name)
+				},
+				{ settledBeforePeer: false, peerCancelled: true, sha: sha1, content: 'preserved', directories: ['hello'] }
+			);
 		});
 
 		test('grant invalidation during clone cancels without anonymous fallback or sign-in', async () => {
@@ -326,13 +433,16 @@ suite('BrowserPluginGitCommandService', () => {
 			});
 			github.queue(/\/commits\/main$/, new GitHubRequestError('Unauthorized', 'authentication', 401));
 			await assert.rejects(service.cloneRepository('https://github.com/octocat/Hello-World.git', targetDir, 'main'), { name: 'Canceled' });
-			assert.deepStrictEqual({
-				grants: github.leases.map(lease => lease.authorization?.sessionId),
-				prompts: authentication.createSessionCalls,
-				sha: await service.revParse(targetDir, 'HEAD'),
-				content: (await fileService.readFile(URI.joinPath(targetDir, 'a.txt'))).value.toString(),
-				directories: (await fileService.resolve(dirname(targetDir))).children?.map(child => child.name),
-			}, { grants: ['existing', 'existing'], prompts: 0, sha: sha1, content: 'old', directories: ['hello'] });
+			assert.deepStrictEqual(
+				{
+					grants: github.leases.map(lease => lease.authorization?.sessionId),
+					prompts: authentication.createSessionCalls,
+					sha: await service.revParse(targetDir, 'HEAD'),
+					content: (await fileService.readFile(URI.joinPath(targetDir, 'a.txt'))).value.toString(),
+					directories: (await fileService.resolve(dirname(targetDir))).children?.map(child => child.name)
+				},
+				{ grants: ['existing', 'existing'], prompts: 0, sha: sha1, content: 'old', directories: ['hello'] }
+			);
 		});
 
 		for (const stop of ['cancel', 'invalidate'] as const) {
@@ -351,12 +461,15 @@ suite('BrowserPluginGitCommandService', () => {
 					return jsonResponse(blob('stopped', VSBuffer.fromString('new')));
 				});
 				await assert.rejects(service.pull(targetDir, cancellation.token), { name: 'Canceled' });
-				assert.deepStrictEqual({
-					sha: await service.revParse(targetDir, 'HEAD'),
-					content: (await fileService.readFile(URI.joinPath(targetDir, 'a.txt'))).value.toString(),
-					prompts: authentication.createSessionCalls,
-					directories: (await fileService.resolve(dirname(targetDir))).children?.map(child => child.name),
-				}, { sha: sha1, content: 'old', prompts: 0, directories: ['hello'] });
+				assert.deepStrictEqual(
+					{
+						sha: await service.revParse(targetDir, 'HEAD'),
+						content: (await fileService.readFile(URI.joinPath(targetDir, 'a.txt'))).value.toString(),
+						prompts: authentication.createSessionCalls,
+						directories: (await fileService.resolve(dirname(targetDir))).children?.map(child => child.name)
+					},
+					{ sha: sha1, content: 'old', prompts: 0, directories: ['hello'] }
+				);
 			});
 		}
 	});
@@ -372,12 +485,15 @@ suite('BrowserPluginGitCommandService', () => {
 			await clone({ 'keep.txt': 'old', 'removed.txt': 'obsolete' });
 			queueResolve(github, sha2);
 			queueRepoFetch(github, sha2, { 'keep.txt': 'new' });
-			assert.deepStrictEqual({
-				changed: await service.pull(targetDir),
-				content: (await fileService.readFile(URI.joinPath(targetDir, 'keep.txt'))).value.toString(),
-				staleFileExists: await fileService.exists(URI.joinPath(targetDir, 'removed.txt')),
-				sha: await service.revParse(targetDir, 'HEAD'),
-			}, { changed: true, content: 'new', staleFileExists: false, sha: sha2 });
+			assert.deepStrictEqual(
+				{
+					changed: await service.pull(targetDir),
+					content: (await fileService.readFile(URI.joinPath(targetDir, 'keep.txt'))).value.toString(),
+					staleFileExists: await fileService.exists(URI.joinPath(targetDir, 'removed.txt')),
+					sha: await service.revParse(targetDir, 'HEAD')
+				},
+				{ changed: true, content: 'new', staleFileExists: false, sha: sha2 }
+			);
 		});
 
 		test('rejects missing cached metadata', async () => {
@@ -389,9 +505,14 @@ suite('BrowserPluginGitCommandService', () => {
 			authentication.sessions = [session('update', ['repo'])];
 			github.queue(/\/commits\/main$/, new GitHubRequestError('Forbidden', 'authorization', 403));
 			await assert.rejects(service.pull(targetDir), { kind: 'authorization' });
-			assert.deepStrictEqual({ prompts: authentication.createSessionCalls, sha: await service.revParse(targetDir, 'HEAD'), leases: github.leases.length }, {
-				prompts: 0, sha: sha1, leases: 2,
-			});
+			assert.deepStrictEqual(
+				{ prompts: authentication.createSessionCalls, sha: await service.revParse(targetDir, 'HEAD'), leases: github.leases.length },
+				{
+					prompts: 0,
+					sha: sha1,
+					leases: 2
+				}
+			);
 		});
 
 		for (const unsafe of ['../escaped.txt', '..\\..\\escaped.txt', '/absolute.txt', 'nul\0.txt']) {
@@ -399,15 +520,18 @@ suite('BrowserPluginGitCommandService', () => {
 				queueResolve(github, sha1);
 				queueTree(github, sha1, [
 					{ path: 'safe.txt', mode: GitTreeEntryMode.File, type: 'blob', sha: 'safe' },
-					{ path: unsafe, mode: GitTreeEntryMode.File, type: 'blob', sha: 'unsafe' },
+					{ path: unsafe, mode: GitTreeEntryMode.File, type: 'blob', sha: 'unsafe' }
 				]);
 				github.queue(/\/git\/blobs\/safe$/, jsonResponse(blob('safe', VSBuffer.fromString('safe'))));
 				await service.cloneRepository('https://github.com/octocat/Hello-World.git', targetDir, 'main');
-				assert.deepStrictEqual({
-					files: (await fileService.resolve(targetDir)).children?.map(child => child.name),
-					content: (await fileService.readFile(URI.joinPath(targetDir, 'safe.txt'))).value.toString(),
-					unsafeRequested: github.requests.some(value => value.request.path.endsWith('/unsafe')),
-				}, { files: ['safe.txt'], content: 'safe', unsafeRequested: false });
+				assert.deepStrictEqual(
+					{
+						files: (await fileService.resolve(targetDir)).children?.map(child => child.name),
+						content: (await fileService.readFile(URI.joinPath(targetDir, 'safe.txt'))).value.toString(),
+						unsafeRequested: github.requests.some(value => value.request.path.endsWith('/unsafe'))
+					},
+					{ files: ['safe.txt'], content: 'safe', unsafeRequested: false }
+				);
 			});
 		}
 	});
@@ -417,9 +541,14 @@ suite('BrowserPluginGitCommandService', () => {
 			await clone();
 			await service.checkout(targetDir, sha1, true);
 			await service.checkoutCommit(targetDir, sha1);
-			assert.deepStrictEqual({ requests: github.requests.length, leases: github.leases.length, sha: await service.revParse(targetDir, 'HEAD') }, {
-				requests: 3, leases: 1, sha: sha1,
-			});
+			assert.deepStrictEqual(
+				{ requests: github.requests.length, leases: github.leases.length, sha: await service.revParse(targetDir, 'HEAD') },
+				{
+					requests: 3,
+					leases: 1,
+					sha: sha1
+				}
+			);
 		});
 
 		for (const sha of [sha2, '3'.repeat(64)]) {
@@ -427,9 +556,13 @@ suite('BrowserPluginGitCommandService', () => {
 				await clone();
 				queueRepoFetch(github, sha, { 'a.txt': 'new' });
 				await service.checkout(targetDir, sha, true);
-				assert.deepStrictEqual({
-					content: (await fileService.readFile(URI.joinPath(targetDir, 'a.txt'))).value.toString(), sha: await service.revParse(targetDir, 'HEAD'),
-				}, { content: 'new', sha });
+				assert.deepStrictEqual(
+					{
+						content: (await fileService.readFile(URI.joinPath(targetDir, 'a.txt'))).value.toString(),
+						sha: await service.revParse(targetDir, 'HEAD')
+					},
+					{ content: 'new', sha }
+				);
 			});
 		}
 
@@ -483,7 +616,8 @@ type ResponseFactory = ApiResponse<string> | Error | ((cancellationToken: Cancel
 
 class StubGitHubService extends mock<IWorkbenchGitHubService>() {
 	private readonly responses: { path: RegExp; response: ResponseFactory }[] = [];
-	readonly requests: { request: Omit<ApiRequest, 'body'>; authorization: GitHubAuthorizationContext | undefined; cancellationToken: CancellationToken }[] = [];
+	readonly requests: { request: Omit<ApiRequest, 'body'>; authorization: GitHubAuthorizationContext | undefined; cancellationToken: CancellationToken }[] =
+		[];
 	readonly leases: { authorization: GitHubAuthorizationContext | undefined; invalidate: () => void; disposed: boolean }[] = [];
 
 	constructor(private readonly store: DisposableStore) {
@@ -514,14 +648,20 @@ class StubGitHubService extends mock<IWorkbenchGitHubService>() {
 		const invalidated = lifetime.add(new Emitter<void>());
 		const controller = lifetime.add(new CancellationTokenSource());
 		const lease = {
-			authorization, disposed: false,
+			authorization,
+			disposed: false,
 			invalidate: () => {
 				controller.cancel();
 				invalidated.fire();
-			},
+			}
 		};
 		this.leases.push(lease);
-		lifetime.add(toDisposable(() => { lease.disposed = true; controller.cancel(); }));
+		lifetime.add(
+			toDisposable(() => {
+				lease.disposed = true;
+				controller.cancel();
+			})
+		);
 		const take = async (request: Omit<ApiRequest, 'body'>, cancellationToken: CancellationToken): Promise<ApiResponse<string>> => {
 			this.requests.push({ request, authorization, cancellationToken });
 			const index = this.responses.findIndex(value => value.path.test(request.path));
@@ -532,11 +672,11 @@ class StubGitHubService extends mock<IWorkbenchGitHubService>() {
 			}
 			return typeof response === 'function' ? response(cancellationToken) : response;
 		};
-		const provider = new class extends BufferedApiRequestProvider {
+		const provider = new (class extends BufferedApiRequestProvider {
 			protected override execute(request: Omit<ApiRequest, 'body'>, cancellationToken: CancellationToken): Promise<ApiResponse<string>> {
 				return take(request, cancellationToken);
 			}
-		}(controller.token);
+		})(controller.token);
 		return { provider, lifetime, invalidated };
 	}
 }
@@ -582,7 +722,17 @@ function blob(sha: string, value: VSBuffer) {
 
 function queueRepoFetch(github: StubGitHubService, sha: string, files: Record<string, string>): void {
 	const entries = Object.entries(files);
-	queueTree(github, sha, entries.map(([path, text], index) => ({ path, mode: GitTreeEntryMode.File, type: 'blob', sha: `b${index}`, size: VSBuffer.fromString(text).byteLength })));
+	queueTree(
+		github,
+		sha,
+		entries.map(([path, text], index) => ({
+			path,
+			mode: GitTreeEntryMode.File,
+			type: 'blob',
+			sha: `b${index}`,
+			size: VSBuffer.fromString(text).byteLength
+		}))
+	);
 	for (const [index, [, text]] of entries.entries()) {
 		github.queue(new RegExp(`/git/blobs/b${index}$`), jsonResponse(blob(`b${index}`, VSBuffer.fromString(text))));
 	}

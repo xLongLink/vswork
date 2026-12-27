@@ -11,7 +11,13 @@ import { IDisposable, MutableDisposable, toDisposable } from '../../../../base/c
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { IContentPart } from '../../../services/editor/common/editorGroupsService.js';
-import { getFloatingEditorVerticalMargins, getFloatingEditorVerticalOuterEdges, getFloatingPaneCompositeHorizontalMargins, IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
+import {
+	getFloatingEditorVerticalMargins,
+	getFloatingEditorVerticalOuterEdges,
+	getFloatingPaneCompositeHorizontalMargins,
+	IWorkbenchLayoutService,
+	Parts
+} from '../../../services/layout/browser/layoutService.js';
 import { Part } from '../../part.js';
 
 /**
@@ -21,7 +27,6 @@ import { Part } from '../../part.js';
  * layout service.
  */
 export class ChatHostPart extends Part {
-
 	/** The least width of the part, whatever its content needs less. */
 	static readonly MINIMUM_WIDTH = 280;
 
@@ -48,7 +53,7 @@ export class ChatHostPart extends Part {
 	constructor(
 		@IThemeService themeService: IThemeService,
 		@IStorageService storageService: IStorageService,
-		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
+		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService
 	) {
 		super(Parts.CHAT_PART, { hasTitle: false }, themeService, storageService, layoutService);
 	}
@@ -110,7 +115,10 @@ export class ChatHostPart extends Part {
 		super.layout(width, height, top, left);
 
 		// With floating panels the part floats as a card, as the editor beside it does, and reserves the same margins
-		let marginLeft = 0, marginRight = 0, marginTop = 0, marginBottom = 0;
+		let marginLeft = 0,
+			marginRight = 0,
+			marginTop = 0,
+			marginBottom = 0;
 		if (this.layoutService.isFloatingPanelsEnabled()) {
 			({ left: marginLeft, right: marginRight } = getFloatingPaneCompositeHorizontalMargins(this.layoutService, Parts.CHAT_PART));
 			({ top: marginTop, bottom: marginBottom } = getFloatingEditorVerticalMargins(this.layoutService, mainWindow));
@@ -179,5 +187,10 @@ const NO_EDGE: ICardEdge = { top: 0, right: 0, bottom: 0, left: 0 };
 function getCardEdge(element: HTMLElement): ICardEdge {
 	const style = getComputedStyle(element);
 	const width = (value: string) => parseFloat(value) || 0;
-	return { top: width(style.borderTopWidth), right: width(style.borderRightWidth), bottom: width(style.borderBottomWidth), left: width(style.borderLeftWidth) };
+	return {
+		top: width(style.borderTopWidth),
+		right: width(style.borderRightWidth),
+		bottom: width(style.borderBottomWidth),
+		left: width(style.borderLeftWidth)
+	};
 }

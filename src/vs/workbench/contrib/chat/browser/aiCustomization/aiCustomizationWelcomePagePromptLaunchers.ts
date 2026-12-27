@@ -39,7 +39,6 @@ interface IStandaloneCustomizationDescription {
 }
 
 export class PromptLaunchersAICustomizationWelcomePage extends Disposable implements IAICustomizationWelcomePageImplementation {
-
 	private readonly cardDisposables = this._register(new DisposableStore());
 
 	readonly container: HTMLElement;
@@ -58,77 +57,92 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 	private readonly categoryDescriptions: IPromptLaunchersCategoryDescription[] = [
 		{
 			id: AICustomizationManagementSection.Marketplace,
-			label: localize('customizationMarketplace', "Marketplace"),
+			label: localize('customizationMarketplace', 'Marketplace'),
 			icon: Codicon.search,
-			description: localize('customizationMarketplaceDesc', "Discover skills, MCP servers, and plugins for your agents. Review their sources before installing."),
+			description: localize(
+				'customizationMarketplaceDesc',
+				'Discover skills, MCP servers, and plugins for your agents. Review their sources before installing.'
+			)
 		},
 		{
 			id: AICustomizationManagementSection.Agents,
-			label: localize('agents', "Agents"),
+			label: localize('agents', 'Agents'),
 			icon: agentIcon,
-			description: localize('agentsDesc', "Create specialized agents for focused development tasks. Control their instructions, tools, and behavior."),
-			promptType: PromptsType.agent,
+			description: localize('agentsDesc', 'Create specialized agents for focused development tasks. Control their instructions, tools, and behavior.'),
+			promptType: PromptsType.agent
 		},
 		{
 			id: AICustomizationManagementSection.Skills,
-			label: localize('skills', "Skills"),
+			label: localize('skills', 'Skills'),
 			icon: skillIcon,
-			description: localize('skillsDesc', "Add reusable knowledge and workflows for specialized tasks. Agents load relevant skills when needed."),
-			promptType: PromptsType.skill,
+			description: localize('skillsDesc', 'Add reusable knowledge and workflows for specialized tasks. Agents load relevant skills when needed.'),
+			promptType: PromptsType.skill
 		},
 		{
 			id: AICustomizationManagementSection.Instructions,
-			label: localize('instructions', "Instructions"),
+			label: localize('instructions', 'Instructions'),
 			icon: instructionsIcon,
-			description: localize('instructionsDesc', "Define guidance that shapes how agents work. Apply it across a workspace or keep it in your user profile."),
-			promptType: PromptsType.instructions,
+			description: localize(
+				'instructionsDesc',
+				'Define guidance that shapes how agents work. Apply it across a workspace or keep it in your user profile.'
+			),
+			promptType: PromptsType.instructions
 		},
 		{
 			id: AICustomizationManagementSection.Hooks,
-			label: localize('hooks', "Hooks"),
+			label: localize('hooks', 'Hooks'),
 			icon: hookIcon,
-			description: localize('hooksDesc', "Run automated commands at key points in the agent lifecycle. Use hooks to validate, format, or coordinate work."),
-			promptType: PromptsType.hook,
+			description: localize(
+				'hooksDesc',
+				'Run automated commands at key points in the agent lifecycle. Use hooks to validate, format, or coordinate work.'
+			),
+			promptType: PromptsType.hook
 		},
 		{
 			id: AICustomizationManagementSection.McpServers,
-			label: localize('mcpServers', "MCP Servers"),
+			label: localize('mcpServers', 'MCP Servers'),
 			icon: Codicon.server,
-			description: localize('mcpServersDesc', "Connect agents to external tools and data through MCP servers. Manage the servers available to your agent."),
+			description: localize(
+				'mcpServersDesc',
+				'Connect agents to external tools and data through MCP servers. Manage the servers available to your agent.'
+			)
 		},
 		{
 			id: AICustomizationManagementSection.Plugins,
-			label: localize('plugins', "Plugins"),
+			label: localize('plugins', 'Plugins'),
 			icon: pluginIcon,
-			description: localize('pluginsDesc', "Install reusable packages that extend the agent. Plugins can add tools, skills, agents, hooks, and MCP servers."),
+			description: localize(
+				'pluginsDesc',
+				'Install reusable packages that extend the agent. Plugins can add tools, skills, agents, hooks, and MCP servers.'
+			)
 		},
 		{
 			id: AICustomizationManagementSection.Canvases,
-			label: localize('copilotCanvases', "Canvases"),
+			label: localize('copilotCanvases', 'Canvases'),
 			icon: Codicon.preview,
-			description: localize('copilotCanvasesDesc', "Review interactive canvases declared for Copilot chats visible in this window."),
+			description: localize('copilotCanvasesDesc', 'Review interactive canvases declared for Copilot chats visible in this window.')
 		},
 		{
 			id: AICustomizationManagementSection.Tools,
-			label: localize('tools', "Tools"),
+			label: localize('tools', 'Tools'),
 			icon: toolsIcon,
-			description: localize('toolsDesc', "Review the tools available to the active agent. Enable or disable configurable tool groups."),
-		},
+			description: localize('toolsDesc', 'Review the tools available to the active agent. Enable or disable configurable tool groups.')
+		}
 	];
 
 	private readonly standaloneCustomizations: IStandaloneCustomizationDescription[] = [
 		{
-			label: localize('voiceModeInstructions', "Voice Mode Instructions"),
+			label: localize('voiceModeInstructions', 'Voice Mode Instructions'),
 			icon: Codicon.voiceMode,
-			description: localize('voiceModeInstructionsDesc', "Customize Voice Mode behavior and terminology with voice.md."),
-			commandId: CONFIGURE_VOICE_INSTRUCTIONS_ACTION_ID,
+			description: localize('voiceModeInstructionsDesc', 'Customize Voice Mode behavior and terminology with voice.md.'),
+			commandId: CONFIGURE_VOICE_INSTRUCTIONS_ACTION_ID
 		},
 		{
-			label: localize('dictationInstructions', "Dictation Instructions"),
+			label: localize('dictationInstructions', 'Dictation Instructions'),
 			icon: Codicon.mic,
-			description: localize('dictationInstructionsDesc', "Customize Dictation terminology and transcript formatting with dictation.md."),
-			commandId: CONFIGURE_DICTATION_INSTRUCTIONS_ACTION_ID,
-		},
+			description: localize('dictationInstructionsDesc', 'Customize Dictation terminology and transcript formatting with dictation.md.'),
+			commandId: CONFIGURE_DICTATION_INSTRUCTIONS_ACTION_ID
+		}
 	];
 
 	constructor(
@@ -138,23 +152,27 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 		private readonly commandService: ICommandService,
 		private readonly workspaceService: IAICustomizationWorkspaceService,
 		private readonly hoverService: IHoverService,
-		private harnessLabel: string,
+		private harnessLabel: string
 	) {
 		super();
 
 		this.container = $('.welcome-prompts-content-container');
-		this.scrollable = this._register(new DomScrollableElement(this.container, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-			useShadows: false,
-		}));
+		this.scrollable = this._register(
+			new DomScrollableElement(this.container, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Auto,
+				useShadows: false
+			})
+		);
 		const scrollableNode = this.scrollable.getDomNode();
 		scrollableNode.classList.add('welcome-prompts-scrollable');
 		parent.appendChild(scrollableNode);
 
 		// Re-scan whenever the wrapper changes size so the scrollbar reflects
 		// the current overflow state. rebuildCards() scans after content changes.
-		const resizeObserver = this._register(new DOM.DisposableResizeObserver('AICustomizationWelcomePagePromptLaunchers.scrollable', () => this.scrollable.scanDomNode()));
+		const resizeObserver = this._register(
+			new DOM.DisposableResizeObserver('AICustomizationWelcomePagePromptLaunchers.scrollable', () => this.scrollable.scanDomNode())
+		);
 		this._register(resizeObserver.observe(scrollableNode));
 
 		const welcomeInner = DOM.append(this.container, $('.welcome-prompts-inner'));
@@ -163,7 +181,10 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 		this.updateHeading();
 
 		const subtitle = DOM.append(welcomeInner, $('p.welcome-prompts-subtitle'));
-		subtitle.textContent = localize('welcomeSubtitle', "Tailor how agents work in your projects. Configure workspace customizations for the entire team, or create personal ones that follow you across projects.");
+		subtitle.textContent = localize(
+			'welcomeSubtitle',
+			'Tailor how agents work in your projects. Configure workspace customizations for the entire team, or create personal ones that follow you across projects.'
+		);
 
 		if (this.welcomePageFeatures?.showGettingStartedBanner !== false) {
 			const gettingStarted = DOM.append(welcomeInner, $('.welcome-prompts-primary'));
@@ -171,27 +192,29 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 			const icon = DOM.append(header, $('span.welcome-prompts-section-label-icon.codicon.codicon-sparkle'));
 			icon.setAttribute('aria-hidden', 'true');
 			const title = DOM.append(header, $('span'));
-			title.textContent = localize('gettingStartedTitle', "Customize Your Agent");
+			title.textContent = localize('gettingStartedTitle', 'Customize Your Agent');
 
 			const description = DOM.append(gettingStarted, $('p.welcome-prompts-input-helper'));
-			description.textContent = localize('gettingStartedDesc', "Describe your preferences and conventions to draft agents, skills, and instructions.");
+			description.textContent = localize('gettingStartedDesc', 'Describe your preferences and conventions to draft agents, skills, and instructions.');
 
 			const inputRow = DOM.append(gettingStarted, $('.welcome-prompts-input-row'));
 			this.inputRow = inputRow;
 			this.inputElement = DOM.append(inputRow, $('input.welcome-prompts-input')) as HTMLInputElement;
 			this.inputElement.type = 'text';
-			this.inputElement.placeholder = localize('workflowInputPlaceholder', "Prefer concise commits, thorough reviews, and tested code...");
-			this.inputElement.setAttribute('aria-label', localize('workflowInputAriaLabel', "Describe your preferences to customize your agent"));
+			this.inputElement.placeholder = localize('workflowInputPlaceholder', 'Prefer concise commits, thorough reviews, and tested code...');
+			this.inputElement.setAttribute('aria-label', localize('workflowInputAriaLabel', 'Describe your preferences to customize your agent'));
 
 			const submitBtn = DOM.append(inputRow, $('button.welcome-prompts-input-submit'));
 			this.submitBtn = submitBtn;
-			submitBtn.setAttribute('aria-label', localize('workflowSubmitAriaLabel', "Customize agent"));
-			this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), submitBtn, localize('workflowSubmitTooltip', "Open in Chat")));
+			submitBtn.setAttribute('aria-label', localize('workflowSubmitAriaLabel', 'Customize agent'));
+			this._register(
+				this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), submitBtn, localize('workflowSubmitTooltip', 'Open in Chat'))
+			);
 			const chevron = DOM.append(submitBtn, $('span.codicon.codicon-arrow-up'));
 			chevron.setAttribute('aria-hidden', 'true');
 
 			const updateSubmitState = () => {
-				const hasValue = !!(this.inputElement?.value?.trim());
+				const hasValue = !!this.inputElement?.value?.trim();
 				(submitBtn as HTMLButtonElement).disabled = !hasValue;
 				submitBtn.classList.toggle('welcome-prompts-input-submit-disabled', !hasValue);
 			};
@@ -203,7 +226,7 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 				}
 				let query: string;
 				if (this.workspaceService.isSessionsWindow) {
-					query = localize('generateCustomizations.request', "Generate agent customizations. {0}", value);
+					query = localize('generateCustomizations.request', 'Generate agent customizations. {0}', value);
 				} else {
 					query = value;
 				}
@@ -222,23 +245,32 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 				this.sentLabel = DOM.append(inputRow, $('span.welcome-prompts-sent-label'));
 				this.sentLabel.setAttribute('role', 'status');
 				this.sentLabel.setAttribute('aria-live', 'polite');
-				this.sentLabel.textContent = localize('sentToChat', "Sent to chat \u2713");
+				this.sentLabel.textContent = localize('sentToChat', 'Sent to chat \u2713');
 
 				this.callbacks.prefillChat(query, { isPartialQuery: false, newChat: true, generateCustomizations: !this.workspaceService.isSessionsWindow });
 			};
 
-			this._register(DOM.addDisposableListener(submitBtn, 'click', e => { e.stopPropagation(); submit(); }));
-			this._register(DOM.addDisposableListener(this.inputElement, 'keydown', (e: KeyboardEvent) => {
-				if (e.key === 'Enter') {
-					e.preventDefault();
+			this._register(
+				DOM.addDisposableListener(submitBtn, 'click', e => {
+					e.stopPropagation();
 					submit();
-				}
-			}));
-			this._register(DOM.addDisposableListener(this.inputElement, 'input', () => {
-				updateSubmitState();
-				// Typing restores the input row from sent state
-				this._clearSentState();
-			}));
+				})
+			);
+			this._register(
+				DOM.addDisposableListener(this.inputElement, 'keydown', (e: KeyboardEvent) => {
+					if (e.key === 'Enter') {
+						e.preventDefault();
+						submit();
+					}
+				})
+			);
+			this._register(
+				DOM.addDisposableListener(this.inputElement, 'input', () => {
+					updateSubmitState();
+					// Typing restores the input row from sent state
+					this._clearSentState();
+				})
+			);
 			updateSubmitState();
 		}
 
@@ -274,17 +306,17 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 
 		if (this.migrationCategories.length > 0) {
 			const migrationGrid = this.renderOverviewSection(
-				localize('overviewNeedsAttention', "Needs Attention"),
-				localize('overviewNeedsAttentionDescription', "Review customizations that need an update for the active agent."),
-				'welcome-prompts-attention-section',
+				localize('overviewNeedsAttention', 'Needs Attention'),
+				localize('overviewNeedsAttentionDescription', 'Review customizations that need an update for the active agent.'),
+				'welcome-prompts-attention-section'
 			);
 			this.renderCustomizationMigrationCard(migrationGrid, this.migrationCategories);
 		}
 
 		const exploreGrid = this.renderOverviewSection(
-			localize('overviewExploreCustomizations', "Explore Customizations"),
-			localize('overviewExploreCustomizationsDescription', "Manage what the active agent knows and can do."),
-			'welcome-prompts-explore-section',
+			localize('overviewExploreCustomizations', 'Explore Customizations'),
+			localize('overviewExploreCustomizationsDescription', 'Manage what the active agent knows and can do.'),
+			'welcome-prompts-explore-section'
 		);
 		for (const section of this.workspaceService.managementSections) {
 			const category = this.categoryDescriptions.find(candidate => candidate.id === section);
@@ -294,7 +326,7 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 
 			const card = DOM.append(exploreGrid, $('button.welcome-prompts-card.welcome-prompts-navigation-card')) as HTMLButtonElement;
 			card.type = 'button';
-			card.setAttribute('aria-label', localize('openCustomizationCategory', "Open {0}", category.label));
+			card.setAttribute('aria-label', localize('openCustomizationCategory', 'Open {0}', category.label));
 			if (!this.firstCard) {
 				this.firstCard = card;
 			}
@@ -308,16 +340,18 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 			const descEl = DOM.append(card, $('p.welcome-prompts-card-description'));
 			descEl.textContent = category.description;
 
-			this.cardDisposables.add(DOM.addDisposableListener(card, 'click', () => {
-				this.callbacks.selectSection(category.id);
-			}));
+			this.cardDisposables.add(
+				DOM.addDisposableListener(card, 'click', () => {
+					this.callbacks.selectSection(category.id);
+				})
+			);
 		}
 
 		if (!this.workspaceService.isSessionsWindow) {
 			const otherGrid = this.renderOverviewSection(
-				localize('overviewOtherCustomizations', "Other Customizations"),
-				localize('overviewOtherCustomizationsDescription', "Configure specialized voice and dictation behavior."),
-				'welcome-prompts-other-section',
+				localize('overviewOtherCustomizations', 'Other Customizations'),
+				localize('overviewOtherCustomizationsDescription', 'Configure specialized voice and dictation behavior.'),
+				'welcome-prompts-other-section'
 			);
 			for (const customization of this.standaloneCustomizations) {
 				this.renderStandaloneCustomization(otherGrid, customization);
@@ -341,7 +375,7 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 	private renderStandaloneCustomization(parent: HTMLElement, customization: IStandaloneCustomizationDescription): void {
 		const card = DOM.append(parent, $('button.welcome-prompts-card.welcome-prompts-navigation-card')) as HTMLButtonElement;
 		card.type = 'button';
-		card.setAttribute('aria-label', localize('configureCategoryAriaLabel', "Configure {0}", customization.label));
+		card.setAttribute('aria-label', localize('configureCategoryAriaLabel', 'Configure {0}', customization.label));
 		if (!this.firstCard) {
 			this.firstCard = card;
 		}
@@ -362,12 +396,11 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 	}
 
 	setMigrationCategories(categories: readonly ICustomizationMigrationCategorySummary[]): void {
-		const didChange = categories.length !== this.migrationCategories.length
-			|| categories.some((category, index) => {
+		const didChange =
+			categories.length !== this.migrationCategories.length ||
+			categories.some((category, index) => {
 				const previous = this.migrationCategories[index];
-				return previous.id !== category.id
-					|| previous.count !== category.count
-					|| previous.description !== category.description;
+				return previous.id !== category.id || previous.count !== category.count || previous.description !== category.description;
 			});
 		this.migrationCategories = categories;
 		if (didChange) {
@@ -385,7 +418,7 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 
 	private updateHeading(): void {
 		if (this.heading) {
-			this.heading.textContent = localize('welcomeHeading', "Agent Customizations");
+			this.heading.textContent = localize('welcomeHeading', 'Agent Customizations');
 		}
 	}
 
@@ -393,25 +426,38 @@ export class PromptLaunchersAICustomizationWelcomePage extends Disposable implem
 		const migrationCard = DOM.append(parent, $('button.welcome-prompts-card.welcome-prompts-migration-card')) as HTMLButtonElement;
 		migrationCard.type = 'button';
 		const totalCount = categories.reduce((total, category) => total + category.count, 0);
-		migrationCard.setAttribute('aria-label', localize('reviewCustomizationMigrationsAriaLabel', "Review {0} customizations that need migration", totalCount));
+		migrationCard.setAttribute(
+			'aria-label',
+			localize('reviewCustomizationMigrationsAriaLabel', 'Review {0} customizations that need migration', totalCount)
+		);
 
 		const cardHeader = DOM.append(migrationCard, $('.welcome-prompts-card-header'));
 		const iconEl = DOM.append(cardHeader, $('.welcome-prompts-card-icon'));
 		iconEl.classList.add(...ThemeIcon.asClassNameArray(Codicon.warning));
 		iconEl.setAttribute('aria-hidden', 'true');
 		const labelEl = DOM.append(cardHeader, $('span.welcome-prompts-card-label'));
-		labelEl.textContent = localize('customizationMigrationOverviewCardLabel', "Review Customization Migrations");
+		labelEl.textContent = localize('customizationMigrationOverviewCardLabel', 'Review Customization Migrations');
 
 		const descEl = DOM.append(migrationCard, $('p.welcome-prompts-card-description'));
-		descEl.textContent = totalCount === 1
-			? localize('customizationMigrationOverviewCardDescriptionSingle', "1 customization needs an update before it can be used by {0}. Review what will change before migrating.", this.harnessLabel)
-			: localize('customizationMigrationOverviewCardDescription', "{0} customizations need an update before they can be used by {1}. Review what will change before migrating.", totalCount, this.harnessLabel);
+		descEl.textContent =
+			totalCount === 1
+				? localize(
+						'customizationMigrationOverviewCardDescriptionSingle',
+						'1 customization needs an update before it can be used by {0}. Review what will change before migrating.',
+						this.harnessLabel
+					)
+				: localize(
+						'customizationMigrationOverviewCardDescription',
+						'{0} customizations need an update before they can be used by {1}. Review what will change before migrating.',
+						totalCount,
+						this.harnessLabel
+					);
 
 		if (!this.firstCard) {
 			this.firstCard = migrationCard;
 		}
 		const actionLabel = DOM.append(migrationCard, $('span.welcome-prompts-card-action-label'));
-		actionLabel.textContent = localize('reviewCustomizationMigrations', "Review Migrations...");
+		actionLabel.textContent = localize('reviewCustomizationMigrations', 'Review Migrations...');
 		this.cardDisposables.add(DOM.addDisposableListener(migrationCard, 'click', () => this.callbacks.reviewMigrations()));
 	}
 

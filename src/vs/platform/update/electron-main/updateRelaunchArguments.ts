@@ -39,7 +39,7 @@ const RELAUNCH_STRING_ARGUMENTS: readonly (keyof NativeParsedArgs)[] = [
 	'enable-tracing',
 	'trace-startup-format',
 	'trace-startup-file',
-	'trace-startup-duration',
+	'trace-startup-duration'
 ];
 
 /**
@@ -66,13 +66,10 @@ const RELAUNCH_FLAG_ARGUMENTS: readonly (keyof NativeParsedArgs)[] = [
 	'disable-workspace-trust',
 	'disable-experiments',
 	'disable-layout-restore',
-	'use-inmemory-secretstorage',
+	'use-inmemory-secretstorage'
 ];
 
-const RELAUNCH_NEGATED_FLAG_ARGUMENTS = [
-	'no-sandbox',
-	'no-proxy-server',
-] as const;
+const RELAUNCH_NEGATED_FLAG_ARGUMENTS = ['no-sandbox', 'no-proxy-server'] as const;
 
 /**
  * Subset of {@link RELAUNCH_STRING_ARGUMENTS} whose values are file system paths. The installer relaunches the
@@ -89,7 +86,7 @@ const RELAUNCH_PATH_ARGUMENTS: ReadonlySet<keyof NativeParsedArgs> = new Set([
 	'agents-extensions-dir',
 	'agent-plugins-dir',
 	'crash-reporter-directory',
-	'trace-startup-file',
+	'trace-startup-file'
 ]);
 
 /**

@@ -60,10 +60,10 @@ import { getEditorOverrideForChatResource } from '../chatEditorAssociations.js';
 type ContentRefData =
 	| { readonly kind: 'symbol'; readonly symbol: IWorkspaceSymbol }
 	| {
-		readonly kind?: undefined;
-		readonly uri: URI;
-		readonly range?: IRange;
-	};
+			readonly kind?: undefined;
+			readonly uri: URI;
+			readonly range?: IRange;
+	  };
 
 type InlineAnchorWidgetMetadata = {
 	vscodeLinkType: string;
@@ -82,7 +82,13 @@ export interface IRenderFileWidgetsOptions {
 	readonly trackOpen?: (open: () => Promise<void>) => Promise<void>;
 }
 
-export function renderFileWidgets(element: HTMLElement, instantiationService: IInstantiationService, chatMarkdownAnchorService: IChatMarkdownAnchorService, disposables: DisposableStore, options?: IRenderFileWidgetsOptions) {
+export function renderFileWidgets(
+	element: HTMLElement,
+	instantiationService: IInstantiationService,
+	chatMarkdownAnchorService: IChatMarkdownAnchorService,
+	disposables: DisposableStore,
+	options?: IRenderFileWidgetsOptions
+) {
 	// eslint-disable-next-line eslint-js/no-restricted-syntax
 	const links = element.querySelectorAll('a');
 	links.forEach(a => {
@@ -91,7 +97,13 @@ export function renderFileWidgets(element: HTMLElement, instantiationService: II
 }
 
 /** Returns whether the anchor is handled by a file widget, including an already-rendered widget. */
-export function renderFileAnchor(anchor: HTMLAnchorElement, instantiationService: IInstantiationService, chatMarkdownAnchorService: IChatMarkdownAnchorService, disposables: DisposableStore, options?: IRenderFileWidgetsOptions): boolean {
+export function renderFileAnchor(
+	anchor: HTMLAnchorElement,
+	instantiationService: IInstantiationService,
+	chatMarkdownAnchorService: IChatMarkdownAnchorService,
+	disposables: DisposableStore,
+	options?: IRenderFileWidgetsOptions
+): boolean {
 	if (anchor.classList.contains(InlineAnchorWidget.className)) {
 		return true;
 	}
@@ -121,7 +133,10 @@ export function renderFileAnchor(anchor: HTMLAnchorElement, instantiationService
 
 			// Strip the presentation field without reserializing the resource's own query.
 			const queryParts = uri.query.split('&');
-			queryParts.splice(queryParts.findIndex(part => new URLSearchParams(part).has('vscodeLinkType')), 1);
+			queryParts.splice(
+				queryParts.findIndex(part => new URLSearchParams(part).has('vscodeLinkType')),
+				1
+			);
 			uri = uri.with({ query: queryParts.join('&') });
 		}
 	}
@@ -133,13 +148,14 @@ export function renderFileAnchor(anchor: HTMLAnchorElement, instantiationService
 		return false;
 	}
 
-	const widget = disposables.add(instantiationService.createInstance(InlineAnchorWidget, anchor, { kind: 'inlineReference', inlineReference: uri }, metadata, options));
+	const widget = disposables.add(
+		instantiationService.createInstance(InlineAnchorWidget, anchor, { kind: 'inlineReference', inlineReference: uri }, metadata, options)
+	);
 	disposables.add(chatMarkdownAnchorService.register(widget));
 	return true;
 }
 
 export class InlineAnchorWidget extends Disposable {
-
 	public static readonly className = 'chat-inline-anchor-widget';
 
 	readonly data: ContentRefData;
@@ -165,15 +181,16 @@ export class InlineAnchorWidget extends Disposable {
 		@INotebookDocumentService private readonly notebookDocumentService: INotebookDocumentService,
 		@IOpenerService private readonly openerService: IOpenerService,
 		@IEditorService private readonly editorService: IEditorService,
-		@IChatPetService private readonly chatPetService: IChatPetService,
+		@IChatPetService private readonly chatPetService: IChatPetService
 	) {
 		super();
 
-		this.data = 'uri' in inlineReference.inlineReference
-			? inlineReference.inlineReference
-			: 'name' in inlineReference.inlineReference
-				? { kind: 'symbol', symbol: inlineReference.inlineReference }
-				: { uri: inlineReference.inlineReference };
+		this.data =
+			'uri' in inlineReference.inlineReference
+				? inlineReference.inlineReference
+				: 'name' in inlineReference.inlineReference
+					? { kind: 'symbol', symbol: inlineReference.inlineReference }
+					: { uri: inlineReference.inlineReference };
 
 		element.classList.add(InlineAnchorWidget.className, 'show-file-icons');
 		element.classList.toggle('chat-markdown-preview-link', metadata?.vscodeLinkType === 'markdown-preview');
@@ -190,7 +207,17 @@ export class InlineAnchorWidget extends Disposable {
 			iconText = [this.data.symbol.name];
 			iconClasses = ['codicon', ...getIconClasses(modelService, languageService, undefined, undefined, SymbolKinds.toIcon(symbol.kind))];
 
-			this._store.add(instantiationService.invokeFunction(accessor => hookUpSymbolAttachmentDragAndContextMenu(accessor, element, originalContextKeyService, { value: symbol.location, name: symbol.name, kind: symbol.kind }, MenuId.ChatInlineSymbolAnchorContext)));
+			this._store.add(
+				instantiationService.invokeFunction(accessor =>
+					hookUpSymbolAttachmentDragAndContextMenu(
+						accessor,
+						element,
+						originalContextKeyService,
+						{ value: symbol.location, name: symbol.name, kind: symbol.kind },
+						MenuId.ChatInlineSymbolAnchorContext
+					)
+				)
+			);
 		} else {
 			location = this.data;
 
@@ -198,9 +225,10 @@ export class InlineAnchorWidget extends Disposable {
 			let defaultIcon: ThemeIcon | undefined;
 
 			if (location.range && this.data.kind !== 'symbol') {
-				const suffix = location.range.startLineNumber === location.range.endLineNumber
-					? `:${location.range.startLineNumber}`
-					: `:${location.range.startLineNumber}-${location.range.endLineNumber}`;
+				const suffix =
+					location.range.startLineNumber === location.range.endLineNumber
+						? `:${location.range.startLineNumber}`
+						: `:${location.range.startLineNumber}-${location.range.endLineNumber}`;
 
 				iconText = [filePathLabel, dom.$('span.label-suffix', undefined, suffix)];
 			} else if (location.uri.scheme === 'vscode-notebook-cell' && this.data.kind !== 'symbol') {
@@ -214,7 +242,14 @@ export class InlineAnchorWidget extends Disposable {
 			}
 
 			let fileKind = location.uri.path.endsWith('/') ? FileKind.FOLDER : FileKind.FILE;
-			const recomputeIconClasses = () => getIconClasses(modelService, languageService, location.uri, fileKind, fileKind === FileKind.FOLDER && !themeService.getFileIconTheme().hasFolderIcons ? FolderThemeIcon : defaultIcon);
+			const recomputeIconClasses = () =>
+				getIconClasses(
+					modelService,
+					languageService,
+					location.uri,
+					fileKind,
+					fileKind === FileKind.FOLDER && !themeService.getFileIconTheme().hasFolderIcons ? FolderThemeIcon : defaultIcon
+				);
 
 			iconClasses = recomputeIconClasses();
 
@@ -225,7 +260,8 @@ export class InlineAnchorWidget extends Disposable {
 			};
 
 			let isDirectory = false;
-			fileService.stat(location.uri)
+			fileService
+				.stat(location.uri)
 				.then(stat => {
 					isDirectory = stat.isDirectory;
 					if (stat.isDirectory) {
@@ -233,7 +269,7 @@ export class InlineAnchorWidget extends Disposable {
 						refreshIconClasses();
 					}
 				})
-				.catch(() => { });
+				.catch(() => {});
 
 			// Context menu (context key service created lazily on first context menu open)
 			let contextKeyService: IContextKeyService | undefined;
@@ -249,39 +285,53 @@ export class InlineAnchorWidget extends Disposable {
 				return contextKeyService;
 			};
 
-			this._register(dom.addDisposableListener(element, dom.EventType.CONTEXT_MENU, async domEvent => {
-				const event = new StandardMouseEvent(dom.getWindow(domEvent), domEvent);
-				dom.EventHelper.stop(domEvent, true);
+			this._register(
+				dom.addDisposableListener(element, dom.EventType.CONTEXT_MENU, async domEvent => {
+					const event = new StandardMouseEvent(dom.getWindow(domEvent), domEvent);
+					dom.EventHelper.stop(domEvent, true);
 
-				const cks = ensureContextKeyService();
+					const cks = ensureContextKeyService();
 
-				if (!contextMenuInitialized) {
-					contextMenuInitialized = true;
-					const resourceContextKey = new StaticResourceContextKey(cks, fileService, languageService, modelService);
-					resourceContextKey.set(location.uri);
-				}
-				isFolderContext!.set(isDirectory);
+					if (!contextMenuInitialized) {
+						contextMenuInitialized = true;
+						const resourceContextKey = new StaticResourceContextKey(cks, fileService, languageService, modelService);
+						resourceContextKey.set(location.uri);
+					}
+					isFolderContext!.set(isDirectory);
 
-				if (this._store.isDisposed) {
-					return;
-				}
+					if (this._store.isDisposed) {
+						return;
+					}
 
-				contextMenuService.showContextMenu({
-					contextKeyService: cks,
-					getAnchor: () => event,
-					getActions: () => {
-						const menu = menuService.getMenuActions(MenuId.ChatInlineResourceAnchorContext, cks, { arg: location.uri });
-						return getFlatContextMenuActions(menu);
-					},
-				});
-			}));
+					contextMenuService.showContextMenu({
+						contextKeyService: cks,
+						getAnchor: () => event,
+						getActions: () => {
+							const menu = menuService.getMenuActions(MenuId.ChatInlineResourceAnchorContext, cks, { arg: location.uri });
+							return getFlatContextMenuActions(menu);
+						}
+					});
+				})
+			);
 
 			// Add line range label for screen readers
 			if (location.range) {
 				if (location.range.startLineNumber === location.range.endLineNumber) {
-					element.setAttribute('aria-label', nls.localize('chat.inlineAnchor.ariaLabel.line', "{0} line {1}", filePathLabel, location.range.startLineNumber));
+					element.setAttribute(
+						'aria-label',
+						nls.localize('chat.inlineAnchor.ariaLabel.line', '{0} line {1}', filePathLabel, location.range.startLineNumber)
+					);
 				} else {
-					element.setAttribute('aria-label', nls.localize('chat.inlineAnchor.ariaLabel.range', "{0} lines {1} to {2}", filePathLabel, location.range.startLineNumber, location.range.endLineNumber));
+					element.setAttribute(
+						'aria-label',
+						nls.localize(
+							'chat.inlineAnchor.ariaLabel.range',
+							'{0} lines {1} to {2}',
+							filePathLabel,
+							location.range.startLineNumber,
+							location.range.endLineNumber
+						)
+					);
 				}
 			}
 		}
@@ -301,16 +351,17 @@ export class InlineAnchorWidget extends Disposable {
 		// Drag and drop
 		if (this.data.kind !== 'symbol') {
 			element.draggable = true;
-			this._register(dom.addDisposableListener(element, 'dragstart', e => {
-				const stat: IResourceStat = {
-					resource: location.uri,
-					selection: location.range,
-				};
-				instantiationService.invokeFunction(accessor => fillEditorsDragData(accessor, [stat], e));
+			this._register(
+				dom.addDisposableListener(element, 'dragstart', e => {
+					const stat: IResourceStat = {
+						resource: location.uri,
+						selection: location.range
+					};
+					instantiationService.invokeFunction(accessor => fillEditorsDragData(accessor, [stat], e));
 
-
-				e.dataTransfer?.setDragImage(element, 0, 0);
-			}));
+					e.dataTransfer?.setDragImage(element, 0, 0);
+				})
+			);
 		}
 
 		// Click handler to open with custom editor association from chat.editorAssociations setting
@@ -320,17 +371,18 @@ export class InlineAnchorWidget extends Disposable {
 			const openInModal = e.button === 1 && this.configurationService.getValue<boolean>(OPEN_LINKS_IN_MODAL_ON_MIDDLE_CLICK_SETTING);
 			const openToSide = !openInModal && e.altKey;
 
-			const editorOverride = this.metadata?.vscodeLinkType === 'markdown-preview'
-				? 'vscode.markdown.preview.editor'
-				: getEditorOverrideForChatResource(location.uri, this.configurationService);
+			const editorOverride =
+				this.metadata?.vscodeLinkType === 'markdown-preview'
+					? 'vscode.markdown.preview.editor'
+					: getEditorOverrideForChatResource(location.uri, this.configurationService);
 			const editorOptions: ITextEditorOptions = {
 				override: editorOverride,
-				selection: location.range,
+				selection: location.range
 			};
 
 			let opened = false;
 			const open = async () => {
-				if (this.options?.openResource && await this.options.openResource(location.uri, editorOptions, openToSide, openInModal)) {
+				if (this.options?.openResource && (await this.options.openResource(location.uri, editorOptions, openToSide, openInModal))) {
 					opened = true;
 					return;
 				}
@@ -347,7 +399,7 @@ export class InlineAnchorWidget extends Disposable {
 					fromUserGesture: true,
 					editorOptions,
 					...(openToSide ? { openToSide: true } : undefined),
-					...(openInModal ? { openInModal: true } : undefined),
+					...(openInModal ? { openInModal: true } : undefined)
 				});
 			};
 
@@ -360,25 +412,31 @@ export class InlineAnchorWidget extends Disposable {
 				this.chatPetService.unlockAchievement(ChatPetAchievementIds.ChatReferenceOpened);
 			}
 		};
-		this._register(dom.addDisposableListener(element, 'mousedown', (e) => {
-			if (e.button === 1) {
-				e.preventDefault();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(element, 'mousedown', e => {
+				if (e.button === 1) {
+					e.preventDefault();
+				}
+			})
+		);
 		this._register(dom.addDisposableListener(element, 'click', handleActivate));
-		this._register(dom.addDisposableListener(element, 'auxclick', (e) => {
-			if (e.button === 1) {
-				void handleActivate(e);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(element, 'auxclick', e => {
+				if (e.button === 1) {
+					void handleActivate(e);
+				}
+			})
+		);
 
 		if (this.metadata?.vscodeLinkType === 'markdown-preview') {
-			this._register(dom.addStandardDisposableListener(element, 'keydown', event => {
-				if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
-					dom.EventHelper.stop(event, true);
-					element.click();
-				}
-			}));
+			this._register(
+				dom.addStandardDisposableListener(element, 'keydown', event => {
+					if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+						dom.EventHelper.stop(event, true);
+						element.click();
+					}
+				})
+			);
 		}
 	}
 
@@ -395,183 +453,196 @@ export class InlineAnchorWidget extends Disposable {
 
 //#region Resource context menu
 
-registerAction2(class AddFileToChatAction extends Action2 {
+registerAction2(
+	class AddFileToChatAction extends Action2 {
+		static readonly id = 'chat.inlineResourceAnchor.addFileToChat';
 
-	static readonly id = 'chat.inlineResourceAnchor.addFileToChat';
+		constructor() {
+			super({
+				id: AddFileToChatAction.id,
+				title: nls.localize2('actions.attach.label', 'Add File to Chat'),
+				menu: [
+					{
+						id: MenuId.ChatInlineResourceAnchorContext,
+						group: 'chat',
+						order: 1,
+						when: ExplorerFolderContext.negate()
+					}
+				]
+			});
+		}
 
-	constructor() {
-		super({
-			id: AddFileToChatAction.id,
-			title: nls.localize2('actions.attach.label', "Add File to Chat"),
-			menu: [{
-				id: MenuId.ChatInlineResourceAnchorContext,
-				group: 'chat',
-				order: 1,
-				when: ExplorerFolderContext.negate(),
-			}]
-		});
-	}
+		override async run(accessor: ServicesAccessor, resource: URI): Promise<void> {
+			const chatWidgetService = accessor.get(IChatWidgetService);
 
-	override async run(accessor: ServicesAccessor, resource: URI): Promise<void> {
-		const chatWidgetService = accessor.get(IChatWidgetService);
-
-		const widget = chatWidgetService.lastFocusedWidget;
-		if (widget) {
-			widget.attachmentModel.addFile(resource);
-
+			const widget = chatWidgetService.lastFocusedWidget;
+			if (widget) {
+				widget.attachmentModel.addFile(resource);
+			}
 		}
 	}
-});
+);
 
 //#endregion
 
 //#region Resource keybindings
 
-registerAction2(class CopyResourceAction extends Action2 {
+registerAction2(
+	class CopyResourceAction extends Action2 {
+		static readonly id = 'chat.inlineResourceAnchor.copyResource';
 
-	static readonly id = 'chat.inlineResourceAnchor.copyResource';
-
-	constructor() {
-		super({
-			id: CopyResourceAction.id,
-			title: nls.localize2('actions.copy.label', "Copy"),
-			f1: false,
-			precondition: chatAttachmentResourceContextKey,
-			keybinding: {
-				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyMod.CtrlCmd | KeyCode.KeyC,
-			}
-		});
-	}
-
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		const chatWidgetService = accessor.get(IChatMarkdownAnchorService);
-		const clipboardService = accessor.get(IClipboardService);
-
-		const anchor = chatWidgetService.lastFocusedAnchor;
-		if (!anchor) {
-			return;
-		}
-
-		// TODO: we should also write out the standard mime types so that external programs can use them
-		// like how `fillEditorsDragData` works but without having an event to work with.
-		const resource = anchor.data.kind === 'symbol' ? anchor.data.symbol.location.uri : anchor.data.uri;
-		clipboardService.writeResources([resource]);
-	}
-});
-
-registerAction2(class OpenToSideResourceAction extends Action2 {
-
-	static readonly id = 'chat.inlineResourceAnchor.openToSide';
-
-	constructor() {
-		super({
-			id: OpenToSideResourceAction.id,
-			title: nls.localize2('actions.openToSide.label', "Open to the Side"),
-			f1: false,
-			precondition: chatAttachmentResourceContextKey,
-			keybinding: {
-				weight: KeybindingWeight.ExternalExtension + 2,
-				primary: KeyMod.CtrlCmd | KeyCode.Enter,
-				mac: {
-					primary: KeyMod.WinCtrl | KeyCode.Enter
-				},
-			},
-			menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
-				id: id,
-				group: 'navigation',
-				order: 1
-			}))
-		});
-	}
-
-	override async run(accessor: ServicesAccessor, arg?: Location | URI): Promise<void> {
-		const editorService = accessor.get(IEditorService);
-		const configurationService = accessor.get(IConfigurationService);
-
-		const target = this.getTarget(accessor, arg);
-		if (!target) {
-			return;
-		}
-
-		const targetUri = URI.isUri(target) ? target : target.uri;
-		const editorOverride = getEditorOverrideForChatResource(targetUri, configurationService);
-
-		const input: ITextResourceEditorInput = URI.isUri(target)
-			? { resource: target, options: { override: editorOverride } }
-			: {
-				resource: target.uri, options: {
-					override: editorOverride,
-					selection: {
-						startColumn: target.range.startColumn,
-						startLineNumber: target.range.startLineNumber,
-					}
+		constructor() {
+			super({
+				id: CopyResourceAction.id,
+				title: nls.localize2('actions.copy.label', 'Copy'),
+				f1: false,
+				precondition: chatAttachmentResourceContextKey,
+				keybinding: {
+					weight: KeybindingWeight.WorkbenchContrib,
+					primary: KeyMod.CtrlCmd | KeyCode.KeyC
 				}
-			};
-
-		await editorService.openEditors([input], SIDE_GROUP);
-	}
-
-	private getTarget(accessor: ServicesAccessor, arg: URI | Location | undefined): Location | URI | undefined {
-		const chatWidgetService = accessor.get(IChatMarkdownAnchorService);
-
-		if (arg) {
-			return arg;
+			});
 		}
 
-		const anchor = chatWidgetService.lastFocusedAnchor;
-		if (!anchor) {
-			return undefined;
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			const chatWidgetService = accessor.get(IChatMarkdownAnchorService);
+			const clipboardService = accessor.get(IClipboardService);
+
+			const anchor = chatWidgetService.lastFocusedAnchor;
+			if (!anchor) {
+				return;
+			}
+
+			// TODO: we should also write out the standard mime types so that external programs can use them
+			// like how `fillEditorsDragData` works but without having an event to work with.
+			const resource = anchor.data.kind === 'symbol' ? anchor.data.symbol.location.uri : anchor.data.uri;
+			clipboardService.writeResources([resource]);
+		}
+	}
+);
+
+registerAction2(
+	class OpenToSideResourceAction extends Action2 {
+		static readonly id = 'chat.inlineResourceAnchor.openToSide';
+
+		constructor() {
+			super({
+				id: OpenToSideResourceAction.id,
+				title: nls.localize2('actions.openToSide.label', 'Open to the Side'),
+				f1: false,
+				precondition: chatAttachmentResourceContextKey,
+				keybinding: {
+					weight: KeybindingWeight.ExternalExtension + 2,
+					primary: KeyMod.CtrlCmd | KeyCode.Enter,
+					mac: {
+						primary: KeyMod.WinCtrl | KeyCode.Enter
+					}
+				},
+				menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
+					id: id,
+					group: 'navigation',
+					order: 1
+				}))
+			});
 		}
 
-		return anchor.data.kind === 'symbol' ? anchor.data.symbol.location : anchor.data.uri;
+		override async run(accessor: ServicesAccessor, arg?: Location | URI): Promise<void> {
+			const editorService = accessor.get(IEditorService);
+			const configurationService = accessor.get(IConfigurationService);
+
+			const target = this.getTarget(accessor, arg);
+			if (!target) {
+				return;
+			}
+
+			const targetUri = URI.isUri(target) ? target : target.uri;
+			const editorOverride = getEditorOverrideForChatResource(targetUri, configurationService);
+
+			const input: ITextResourceEditorInput = URI.isUri(target)
+				? { resource: target, options: { override: editorOverride } }
+				: {
+						resource: target.uri,
+						options: {
+							override: editorOverride,
+							selection: {
+								startColumn: target.range.startColumn,
+								startLineNumber: target.range.startLineNumber
+							}
+						}
+					};
+
+			await editorService.openEditors([input], SIDE_GROUP);
+		}
+
+		private getTarget(accessor: ServicesAccessor, arg: URI | Location | undefined): Location | URI | undefined {
+			const chatWidgetService = accessor.get(IChatMarkdownAnchorService);
+
+			if (arg) {
+				return arg;
+			}
+
+			const anchor = chatWidgetService.lastFocusedAnchor;
+			if (!anchor) {
+				return undefined;
+			}
+
+			return anchor.data.kind === 'symbol' ? anchor.data.symbol.location : anchor.data.uri;
+		}
 	}
-});
+);
 
 //#endregion
 
 //#region Symbol context menu
 
-registerAction2(class GoToDefinitionAction extends Action2 {
+registerAction2(
+	class GoToDefinitionAction extends Action2 {
+		static readonly id = 'chat.inlineSymbolAnchor.goToDefinition';
 
-	static readonly id = 'chat.inlineSymbolAnchor.goToDefinition';
+		constructor() {
+			super({
+				id: GoToDefinitionAction.id,
+				title: {
+					...nls.localize2('actions.goToDecl.label', 'Go to Definition'),
+					mnemonicTitle: nls.localize({ key: 'miGotoDefinition', comment: ['&& denotes a mnemonic'] }, 'Go to &&Definition')
+				},
+				menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
+					id,
+					group: '4_symbol_nav',
+					order: 1.1,
+					when: EditorContextKeys.hasDefinitionProvider
+				}))
+			});
+		}
 
-	constructor() {
-		super({
-			id: GoToDefinitionAction.id,
-			title: {
-				...nls.localize2('actions.goToDecl.label', "Go to Definition"),
-				mnemonicTitle: nls.localize({ key: 'miGotoDefinition', comment: ['&& denotes a mnemonic'] }, "Go to &&Definition"),
-			},
-			menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
-				id,
-				group: '4_symbol_nav',
-				order: 1.1,
-				when: EditorContextKeys.hasDefinitionProvider,
-			}))
-		});
+		override async run(accessor: ServicesAccessor, location: Location): Promise<unknown> {
+			const editorService = accessor.get(ICodeEditorService);
+			const instantiationService = accessor.get(IInstantiationService);
+
+			await openEditorWithSelection(editorService, location);
+
+			const action = new DefinitionAction(
+				{ openToSide: false, openInPeek: false, muteMessage: true },
+				{ title: { value: '', original: '' }, id: '', precondition: undefined }
+			);
+			return instantiationService.invokeFunction(accessor => action.run(accessor));
+		}
 	}
-
-	override async run(accessor: ServicesAccessor, location: Location): Promise<unknown> {
-		const editorService = accessor.get(ICodeEditorService);
-		const instantiationService = accessor.get(IInstantiationService);
-
-		await openEditorWithSelection(editorService, location);
-
-		const action = new DefinitionAction({ openToSide: false, openInPeek: false, muteMessage: true }, { title: { value: '', original: '' }, id: '', precondition: undefined });
-		return instantiationService.invokeFunction(accessor => action.run(accessor));
-	}
-});
+);
 
 async function openEditorWithSelection(editorService: ICodeEditorService, location: Location) {
-	await editorService.openCodeEditor({
-		resource: location.uri, options: {
-			selection: {
-				startColumn: location.range.startColumn,
-				startLineNumber: location.range.startLineNumber,
+	await editorService.openCodeEditor(
+		{
+			resource: location.uri,
+			options: {
+				selection: {
+					startColumn: location.range.startColumn,
+					startLineNumber: location.range.startLineNumber
+				}
 			}
-		}
-	}, null);
+		},
+		null
+	);
 }
 
 async function runGoToCommand(accessor: ServicesAccessor, command: string, location: Location) {
@@ -583,79 +654,82 @@ async function runGoToCommand(accessor: ServicesAccessor, command: string, locat
 	return commandService.executeCommand(command);
 }
 
-registerAction2(class GoToTypeDefinitionsAction extends Action2 {
+registerAction2(
+	class GoToTypeDefinitionsAction extends Action2 {
+		static readonly id = 'chat.inlineSymbolAnchor.goToTypeDefinitions';
 
-	static readonly id = 'chat.inlineSymbolAnchor.goToTypeDefinitions';
+		constructor() {
+			super({
+				id: GoToTypeDefinitionsAction.id,
+				title: {
+					...nls.localize2('goToTypeDefinitions.label', 'Go to Type Definitions'),
+					mnemonicTitle: nls.localize({ key: 'miGotoTypeDefinition', comment: ['&& denotes a mnemonic'] }, 'Go to &&Type Definitions')
+				},
+				menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
+					id,
+					group: '4_symbol_nav',
+					order: 1.1,
+					when: EditorContextKeys.hasTypeDefinitionProvider
+				}))
+			});
+		}
 
-	constructor() {
-		super({
-			id: GoToTypeDefinitionsAction.id,
-			title: {
-				...nls.localize2('goToTypeDefinitions.label', "Go to Type Definitions"),
-				mnemonicTitle: nls.localize({ key: 'miGotoTypeDefinition', comment: ['&& denotes a mnemonic'] }, "Go to &&Type Definitions"),
-			},
-			menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
-				id,
-				group: '4_symbol_nav',
-				order: 1.1,
-				when: EditorContextKeys.hasTypeDefinitionProvider,
-			})),
-		});
+		override async run(accessor: ServicesAccessor, location: Location): Promise<void> {
+			await runGoToCommand(accessor, 'editor.action.goToTypeDefinition', location);
+		}
 	}
+);
 
-	override async run(accessor: ServicesAccessor, location: Location): Promise<void> {
-		await runGoToCommand(accessor, 'editor.action.goToTypeDefinition', location);
+registerAction2(
+	class GoToImplementations extends Action2 {
+		static readonly id = 'chat.inlineSymbolAnchor.goToImplementations';
+
+		constructor() {
+			super({
+				id: GoToImplementations.id,
+				title: {
+					...nls.localize2('goToImplementations.label', 'Go to Implementations'),
+					mnemonicTitle: nls.localize({ key: 'miGotoImplementations', comment: ['&& denotes a mnemonic'] }, 'Go to &&Implementations')
+				},
+				menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
+					id,
+					group: '4_symbol_nav',
+					order: 1.2,
+					when: EditorContextKeys.hasImplementationProvider
+				}))
+			});
+		}
+
+		override async run(accessor: ServicesAccessor, location: Location): Promise<void> {
+			await runGoToCommand(accessor, 'editor.action.goToImplementation', location);
+		}
 	}
-});
+);
 
-registerAction2(class GoToImplementations extends Action2 {
+registerAction2(
+	class GoToReferencesAction extends Action2 {
+		static readonly id = 'chat.inlineSymbolAnchor.goToReferences';
 
-	static readonly id = 'chat.inlineSymbolAnchor.goToImplementations';
+		constructor() {
+			super({
+				id: GoToReferencesAction.id,
+				title: {
+					...nls.localize2('goToReferences.label', 'Go to References'),
+					mnemonicTitle: nls.localize({ key: 'miGotoReference', comment: ['&& denotes a mnemonic'] }, 'Go to &&References')
+				},
+				menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
+					id,
+					group: '4_symbol_nav',
+					order: 1.3,
+					when: EditorContextKeys.hasReferenceProvider
+				}))
+			});
+		}
 
-	constructor() {
-		super({
-			id: GoToImplementations.id,
-			title: {
-				...nls.localize2('goToImplementations.label', "Go to Implementations"),
-				mnemonicTitle: nls.localize({ key: 'miGotoImplementations', comment: ['&& denotes a mnemonic'] }, "Go to &&Implementations"),
-			},
-			menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
-				id,
-				group: '4_symbol_nav',
-				order: 1.2,
-				when: EditorContextKeys.hasImplementationProvider,
-			})),
-		});
+		override async run(accessor: ServicesAccessor, location: Location): Promise<void> {
+			await runGoToCommand(accessor, 'editor.action.goToReferences', location);
+		}
 	}
-
-	override async run(accessor: ServicesAccessor, location: Location): Promise<void> {
-		await runGoToCommand(accessor, 'editor.action.goToImplementation', location);
-	}
-});
-
-registerAction2(class GoToReferencesAction extends Action2 {
-
-	static readonly id = 'chat.inlineSymbolAnchor.goToReferences';
-
-	constructor() {
-		super({
-			id: GoToReferencesAction.id,
-			title: {
-				...nls.localize2('goToReferences.label', "Go to References"),
-				mnemonicTitle: nls.localize({ key: 'miGotoReference', comment: ['&& denotes a mnemonic'] }, "Go to &&References"),
-			},
-			menu: [MenuId.ChatInlineSymbolAnchorContext, MenuId.ChatInputSymbolAttachmentContext].map(id => ({
-				id,
-				group: '4_symbol_nav',
-				order: 1.3,
-				when: EditorContextKeys.hasReferenceProvider,
-			})),
-		});
-	}
-
-	override async run(accessor: ServicesAccessor, location: Location): Promise<void> {
-		await runGoToCommand(accessor, 'editor.action.goToReferences', location);
-	}
-});
+);
 
 //#endregion

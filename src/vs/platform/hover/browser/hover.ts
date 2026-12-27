@@ -28,7 +28,6 @@ export interface IHoverDelayOptions {
 }
 
 export class WorkbenchHoverDelegate extends Disposable implements IHoverDelegate {
-
 	private lastHoverHideTime = 0;
 	private timeLimit = 200;
 
@@ -52,16 +51,18 @@ export class WorkbenchHoverDelegate extends Disposable implements IHoverDelegate
 		private readonly hoverOptions: IHoverDelayOptions | undefined,
 		private overrideOptions: Partial<IHoverOptions> | ((options: IHoverDelegateOptions, focus?: boolean) => Partial<IHoverOptions>) = {},
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 
 		this._delay = this.configurationService.getValue<number>('workbench.hover.delay');
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('workbench.hover.delay')) {
-				this._delay = this.configurationService.getValue<number>('workbench.hover.delay');
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('workbench.hover.delay')) {
+					this._delay = this.configurationService.getValue<number>('workbench.hover.delay');
+				}
+			})
+		);
 	}
 
 	showHover(options: IHoverDelegateOptions, focus?: boolean): IHoverWidget | undefined {
@@ -71,34 +72,35 @@ export class WorkbenchHoverDelegate extends Disposable implements IHoverDelegate
 		this.hoverDisposables.clear();
 		const targets = isHTMLElement(options.target) ? [options.target] : options.target.targetElements;
 		for (const target of targets) {
-			this.hoverDisposables.add(addStandardDisposableListener(target, 'keydown', (e) => {
-				if (e.equals(KeyCode.Escape)) {
-					this.hoverService.hideHover();
-				}
-			}));
+			this.hoverDisposables.add(
+				addStandardDisposableListener(target, 'keydown', e => {
+					if (e.equals(KeyCode.Escape)) {
+						this.hoverService.hideHover();
+					}
+				})
+			);
 		}
 
-		const id = isHTMLElement(options.content)
-			? undefined
-			: typeof options.content === 'string'
-				? options.content.toString()
-				: options.content.value;
+		const id = isHTMLElement(options.content) ? undefined : typeof options.content === 'string' ? options.content.toString() : options.content.value;
 
-		return this.hoverService.showInstantHover({
-			...options,
-			...overrideOptions,
-			persistence: {
-				hideOnKeyDown: true,
-				...overrideOptions.persistence
+		return this.hoverService.showInstantHover(
+			{
+				...options,
+				...overrideOptions,
+				persistence: {
+					hideOnKeyDown: true,
+					...overrideOptions.persistence
+				},
+				id,
+				appearance: {
+					...options.appearance,
+					compact: true,
+					skipFadeInAnimation: this.isInstantlyHovering(),
+					...overrideOptions.appearance
+				}
 			},
-			id,
-			appearance: {
-				...options.appearance,
-				compact: true,
-				skipFadeInAnimation: this.isInstantlyHovering(),
-				...overrideOptions.appearance
-			}
-		}, focus);
+			focus
+		);
 	}
 
 	private isInstantlyHovering(): boolean {

@@ -8,7 +8,11 @@ import { Stylesheet, LanguageService as CSSLanguageService } from 'vscode-css-la
 import { LanguageMode, Workspace, Color, TextDocument, Position, Range, CompletionList, DocumentContext, Diagnostic } from './languageModes.js';
 import { HTMLDocumentRegions, CSS_STYLE_RULE } from './embeddedSupport.js';
 
-export function getCSSMode(cssLanguageService: CSSLanguageService, documentRegions: LanguageModelCache<HTMLDocumentRegions>, workspace: Workspace): LanguageMode {
+export function getCSSMode(
+	cssLanguageService: CSSLanguageService,
+	documentRegions: LanguageModelCache<HTMLDocumentRegions>,
+	workspace: Workspace
+): LanguageMode {
 	const embeddedCSSDocuments = getLanguageModelCache<TextDocument>(10, 60, document => documentRegions.get(document).getEmbeddedDocument('css'));
 	const cssStylesheets = getLanguageModelCache<Stylesheet>(10, 60, document => cssLanguageService.parseStylesheet(document));
 
@@ -18,7 +22,7 @@ export function getCSSMode(cssLanguageService: CSSLanguageService, documentRegio
 		},
 		async doValidation(document: TextDocument, settings = workspace.settings) {
 			const embedded = embeddedCSSDocuments.get(document);
-			return (cssLanguageService.doValidation(embedded, cssStylesheets.get(embedded), settings && settings.css) as Diagnostic[]);
+			return cssLanguageService.doValidation(embedded, cssStylesheets.get(embedded), settings && settings.css) as Diagnostic[];
 		},
 		async doComplete(document: TextDocument, position: Position, documentContext: DocumentContext, _settings = workspace.settings) {
 			const embedded = embeddedCSSDocuments.get(document);

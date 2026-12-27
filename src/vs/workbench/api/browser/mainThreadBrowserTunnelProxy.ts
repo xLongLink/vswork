@@ -15,18 +15,16 @@ import { ExtHostContext, MainContext, MainThreadBrowserTunnelProxyShape } from '
  */
 @extHostNamedCustomer(MainContext.MainThreadBrowserTunnelProxy)
 export class MainThreadBrowserTunnelProxy extends Disposable implements MainThreadBrowserTunnelProxyShape {
-
-	constructor(
-		extHostContext: IExtHostContext,
-		@IBrowserViewWorkbenchService browserViewWorkbenchService: IBrowserViewWorkbenchService,
-	) {
+	constructor(extHostContext: IExtHostContext, @IBrowserViewWorkbenchService browserViewWorkbenchService: IBrowserViewWorkbenchService) {
 		super();
 		if (extHostContext.extensionHostKind === ExtensionHostKind.LocalProcess) {
 			const proxy = extHostContext.getProxy(ExtHostContext.ExtHostBrowserTunnelProxy);
-			this._register(browserViewWorkbenchService.registerNetworkProxyProvider({
-				acquire: authority => proxy.$acquireNetworkProxy(authority),
-				release: authority => proxy.$releaseNetworkProxy(authority),
-			}));
+			this._register(
+				browserViewWorkbenchService.registerNetworkProxyProvider({
+					acquire: authority => proxy.$acquireNetworkProxy(authority),
+					release: authority => proxy.$releaseNetworkProxy(authority)
+				})
+			);
 		}
 	}
 }

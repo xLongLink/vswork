@@ -13,20 +13,19 @@ import * as typeConverters from '../typeConverters';
 import FileConfigurationManager from './fileConfigurationManager';
 import { API } from '../tsServer/api';
 
-
 class TypeScriptHoverProvider implements vscode.HoverProvider {
 	private lastHoverAndLevel: [vscode.Hover, number] | undefined;
 
 	public constructor(
 		private readonly client: ITypeScriptServiceClient,
-		private readonly fileConfigurationManager: FileConfigurationManager,
-	) { }
+		private readonly fileConfigurationManager: FileConfigurationManager
+	) {}
 
 	public async provideHover(
 		document: vscode.TextDocument,
 		position: vscode.Position,
 		token: vscode.CancellationToken,
-		context?: vscode.HoverContext,
+		context?: vscode.HoverContext
 	): Promise<vscode.VerboseHover | undefined> {
 		const filepath = this.client.toOpenTsFilePath(document);
 		if (!filepath) {
@@ -51,16 +50,15 @@ class TypeScriptHoverProvider implements vscode.HoverProvider {
 
 		const contents = this.getContents(document.uri, response.body, response._serverType);
 		const range = typeConverters.Range.fromTextSpan(response.body);
-		const hover = verbosityLevel !== undefined ?
-			new vscode.VerboseHover(
-				contents,
-				range,
-				/*canIncreaseVerbosity*/ response.body.canIncreaseVerbosityLevel,
-				/*canDecreaseVerbosity*/ verbosityLevel !== 0
-			) : new vscode.Hover(
-				contents,
-				range
-			);
+		const hover =
+			verbosityLevel !== undefined
+				? new vscode.VerboseHover(
+						contents,
+						range,
+						/*canIncreaseVerbosity*/ response.body.canIncreaseVerbosityLevel,
+						/*canDecreaseVerbosity*/ verbosityLevel !== 0
+					)
+				: new vscode.Hover(contents, range);
 
 		if (verbosityLevel !== undefined) {
 			this.lastHoverAndLevel = [hover, verbosityLevel];
@@ -68,11 +66,7 @@ class TypeScriptHoverProvider implements vscode.HoverProvider {
 		return hover;
 	}
 
-	private getContents(
-		resource: vscode.Uri,
-		data: Proto.QuickInfoResponseBody,
-		source: ServerType | undefined,
-	) {
+	private getContents(resource: vscode.Uri, data: Proto.QuickInfoResponseBody, source: ServerType | undefined) {
 		const parts: vscode.MarkdownString[] = [];
 
 		if (data.displayString) {
@@ -81,9 +75,10 @@ class TypeScriptHoverProvider implements vscode.HoverProvider {
 			if (source === ServerType.Syntax && this.client.hasCapabilityForResource(resource, ClientCapability.Semantic)) {
 				displayParts.push(
 					vscode.l10n.t({
-						message: "(loading...)",
+						message: '(loading...)',
 						comment: ['Prefix displayed for hover entries while the server is still loading']
-					}));
+					})
+				);
 			}
 
 			displayParts.push(data.displayString);
@@ -102,15 +97,8 @@ class TypeScriptHoverProvider implements vscode.HoverProvider {
 	}
 }
 
-export function register(
-	selector: DocumentSelector,
-	client: ITypeScriptServiceClient,
-	fileConfigurationManager: FileConfigurationManager,
-): vscode.Disposable {
-	return conditionalRegistration([
-		requireSomeCapability(client, ClientCapability.EnhancedSyntax, ClientCapability.Semantic),
-	], () => {
-		return vscode.languages.registerHoverProvider(selector.syntax,
-			new TypeScriptHoverProvider(client, fileConfigurationManager));
+export function register(selector: DocumentSelector, client: ITypeScriptServiceClient, fileConfigurationManager: FileConfigurationManager): vscode.Disposable {
+	return conditionalRegistration([requireSomeCapability(client, ClientCapability.EnhancedSyntax, ClientCapability.Semantic)], () => {
+		return vscode.languages.registerHoverProvider(selector.syntax, new TypeScriptHoverProvider(client, fileConfigurationManager));
 	});
 }

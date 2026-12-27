@@ -57,7 +57,6 @@ const folderName = 'test-folder';
 const folderUri = URI.file(`/${folderName}`);
 
 suite('Edit session sync', () => {
-
 	let instantiationService: TestInstantiationService;
 	let editSessionsContribution: EditSessionsContribution;
 	let fileService: FileService;
@@ -66,7 +65,6 @@ suite('Edit session sync', () => {
 	const disposables = new DisposableStore();
 
 	suiteSetup(() => {
-
 		sandbox = sinon.createSandbox();
 
 		instantiationService = new TestInstantiationService();
@@ -80,97 +78,134 @@ suite('Edit session sync', () => {
 		// Stub out all services
 		instantiationService.stub(IEditSessionsLogService, logService);
 		instantiationService.stub(IFileService, fileService);
-		instantiationService.stub(ILifecycleService, new class extends mock<ILifecycleService>() {
-			override onWillShutdown = Event.None;
-		});
+		instantiationService.stub(
+			ILifecycleService,
+			new (class extends mock<ILifecycleService>() {
+				override onWillShutdown = Event.None;
+			})()
+		);
 		instantiationService.stub(INotificationService, new TestNotificationService());
 		instantiationService.stub(IProductService, { 'editSessions.store': { url: 'https://test.com', canSwitch: true, authenticationProviders: {} } });
 		instantiationService.stub(IStorageService, new TestStorageService());
 		instantiationService.stub(IUriIdentityService, new UriIdentityService(fileService));
-		instantiationService.stub(IEditSessionsStorageService, new class extends mock<IEditSessionsStorageService>() {
-			override onDidSignIn = Event.None;
-			override onDidSignOut = Event.None;
-		});
-		instantiationService.stub(IExtensionService, new class extends mock<IExtensionService>() {
-			override onDidChangeExtensions = Event.None;
-		});
+		instantiationService.stub(
+			IEditSessionsStorageService,
+			new (class extends mock<IEditSessionsStorageService>() {
+				override onDidSignIn = Event.None;
+				override onDidSignOut = Event.None;
+			})()
+		);
+		instantiationService.stub(
+			IExtensionService,
+			new (class extends mock<IExtensionService>() {
+				override onDidChangeExtensions = Event.None;
+			})()
+		);
 		instantiationService.stub(IProgressService, ProgressService);
 		instantiationService.stub(ISCMService, SCMService);
 		instantiationService.stub(IEnvironmentService, TestEnvironmentService);
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
-		instantiationService.stub(IDialogService, new class extends mock<IDialogService>() {
-			override async prompt(prompt: IPrompt<any>) {
-				const result = prompt.buttons?.[0].run({ checkboxChecked: false });
-				return { result };
-			}
-			override async confirm() {
-				return { confirmed: false };
-			}
-		});
-		instantiationService.stub(IRemoteAgentService, new class extends mock<IRemoteAgentService>() {
-			override async getEnvironment() {
-				return null;
-			}
-		});
+		instantiationService.stub(
+			IDialogService,
+			new (class extends mock<IDialogService>() {
+				override async prompt(prompt: IPrompt<any>) {
+					const result = prompt.buttons?.[0].run({ checkboxChecked: false });
+					return { result };
+				}
+				override async confirm() {
+					return { confirmed: false };
+				}
+			})()
+		);
+		instantiationService.stub(
+			IRemoteAgentService,
+			new (class extends mock<IRemoteAgentService>() {
+				override async getEnvironment() {
+					return null;
+				}
+			})()
+		);
 		instantiationService.stub(IConfigurationService, new TestConfigurationService({ workbench: { experimental: { editSessions: { enabled: true } } } }));
-		instantiationService.stub(IWorkspaceContextService, new class extends mock<IWorkspaceContextService>() {
-			override getWorkspace() {
-				return testIWorkspace({
-					id: 'workspace-id',
-					folders: [{
-						uri: folderUri,
-						name: folderName,
-						index: 0,
-						toResource: (relativePath: string) => joinPath(folderUri, relativePath)
-					}]
-				});
-			}
-			override getWorkbenchState() {
-				return WorkbenchState.FOLDER;
-			}
-		});
+		instantiationService.stub(
+			IWorkspaceContextService,
+			new (class extends mock<IWorkspaceContextService>() {
+				override getWorkspace() {
+					return testIWorkspace({
+						id: 'workspace-id',
+						folders: [
+							{
+								uri: folderUri,
+								name: folderName,
+								index: 0,
+								toResource: (relativePath: string) => joinPath(folderUri, relativePath)
+							}
+						]
+					});
+				}
+				override getWorkbenchState() {
+					return WorkbenchState.FOLDER;
+				}
+			})()
+		);
 
 		// Stub repositories
 		instantiationService.stub(ISCMService, '_repositories', new Map());
 		instantiationService.stub(IContextKeyService, new MockContextKeyService());
-		instantiationService.stub(IThemeService, new class extends mock<IThemeService>() {
-			override onDidColorThemeChange = Event.None;
-			override onDidFileIconThemeChange = Event.None;
-		});
+		instantiationService.stub(
+			IThemeService,
+			new (class extends mock<IThemeService>() {
+				override onDidColorThemeChange = Event.None;
+				override onDidFileIconThemeChange = Event.None;
+			})()
+		);
 		instantiationService.stub(IViewDescriptorService, {
 			onDidChangeLocation: Event.None
 		});
-		instantiationService.stub(ITextModelService, new class extends mock<ITextModelService>() {
-			override registerTextModelContentProvider = () => ({ dispose: () => { } });
-		});
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override saveAll = async (_options: ISaveAllEditorsOptions) => { return { success: true, editors: [] }; };
-		});
-		instantiationService.stub(IEditSessionIdentityService, new class extends mock<IEditSessionIdentityService>() {
-			override async getEditSessionIdentifier() {
-				return 'test-identity';
-			}
-		});
+		instantiationService.stub(
+			ITextModelService,
+			new (class extends mock<ITextModelService>() {
+				override registerTextModelContentProvider = () => ({ dispose: () => {} });
+			})()
+		);
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override saveAll = async (_options: ISaveAllEditorsOptions) => {
+					return { success: true, editors: [] };
+				};
+			})()
+		);
+		instantiationService.stub(
+			IEditSessionIdentityService,
+			new (class extends mock<IEditSessionIdentityService>() {
+				override async getEditSessionIdentifier() {
+					return 'test-identity';
+				}
+			})()
+		);
 		instantiationService.set(IWorkspaceIdentityService, instantiationService.createInstance(WorkspaceIdentityService));
-		instantiationService.stub(IUserDataProfilesService, new class extends mock<IUserDataProfilesService>() {
-			override defaultProfile = {
-				id: 'default',
-				name: 'Default',
-				isDefault: true,
-				location: URI.file('location'),
-				globalStorageHome: URI.file('globalStorageHome'),
-				settingsResource: URI.file('settingsResource'),
-				keybindingsResource: URI.file('keybindingsResource'),
-				tasksResource: URI.file('tasksResource'),
-				mcpResource: URI.file('mcp.json'),
-				languageModelsResource: URI.file('chatLanguageModels.json'),
-				snippetsHome: URI.file('snippetsHome'),
-				promptsHome: URI.file('promptsHome'),
-				extensionsResource: URI.file('extensionsResource'),
-				cacheHome: URI.file('cacheHome'),
-				agentPluginsHome: URI.file('agentPluginsHome'),
-			};
-		});
+		instantiationService.stub(
+			IUserDataProfilesService,
+			new (class extends mock<IUserDataProfilesService>() {
+				override defaultProfile = {
+					id: 'default',
+					name: 'Default',
+					isDefault: true,
+					location: URI.file('location'),
+					globalStorageHome: URI.file('globalStorageHome'),
+					settingsResource: URI.file('settingsResource'),
+					keybindingsResource: URI.file('keybindingsResource'),
+					tasksResource: URI.file('tasksResource'),
+					mcpResource: URI.file('mcp.json'),
+					languageModelsResource: URI.file('chatLanguageModels.json'),
+					snippetsHome: URI.file('snippetsHome'),
+					promptsHome: URI.file('promptsHome'),
+					extensionsResource: URI.file('extensionsResource'),
+					cacheHome: URI.file('cacheHome'),
+					agentPluginsHome: URI.file('agentPluginsHome')
+				};
+			})()
+		);
 
 		editSessionsContribution = instantiationService.createInstance(EditSessionsContribution);
 	});

@@ -23,7 +23,18 @@ import { IWorkspaceContextService } from '../../../../../platform/workspace/comm
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { ChatModel } from '../../common/model/chatModel.js';
-import { CountTokensCallback, ILanguageModelToolsService, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress } from '../../common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	ILanguageModelToolsService,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../../common/tools/languageModelToolsService.js';
 import { createToolSimpleTextResult } from '../../common/tools/builtinTools/toolHelpers.js';
 import { errorResult, findLineNumber, findSymbolColumn, isSymbolToolResourceInScope, ISymbolToolInput, resolveSymbolToolFileUri } from './toolHelpers.js';
 
@@ -51,28 +62,26 @@ If the tool returns an error, retry with corrected input - ensure the file path 
  * providers, so it stays byte-stable across requests as language extensions
  * activate during a turn.
  */
-const StaticModelDescription = BaseModelDescription + `
+const StaticModelDescription =
+	BaseModelDescription +
+	`
 
 If the file's language has no rename provider registered, the tool returns an error.`;
 
 export class RenameTool extends Disposable implements IToolImpl {
-
 	constructor(
 		@ILanguageFeaturesService private readonly _languageFeaturesService: ILanguageFeaturesService,
 		@ITextModelService private readonly _textModelService: ITextModelService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
 		@IChatService private readonly _chatService: IChatService,
-		@IBulkEditService private readonly _bulkEditService: IBulkEditService,
+		@IBulkEditService private readonly _bulkEditService: IBulkEditService
 	) {
 		super();
 	}
 
 	getToolData(): IToolData {
-		return this._buildToolData(
-			StaticModelDescription,
-			localize('tool.rename.userDescription', 'Rename a symbol across the workspace'),
-		);
+		return this._buildToolData(StaticModelDescription, localize('tool.rename.userDescription', 'Rename a symbol across the workspace'));
 	}
 
 	private _buildToolData(modelDescription: string, userDescription: string): IToolData {
@@ -98,15 +107,18 @@ export class RenameTool extends Disposable implements IToolImpl {
 					},
 					uri: {
 						type: 'string',
-						description: 'A full URI of a file within the current workspace or working directory where the symbol appears (e.g. "file:///path/to/file.ts"). Provide either "uri" or "filePath".'
+						description:
+							'A full URI of a file within the current workspace or working directory where the symbol appears (e.g. "file:///path/to/file.ts"). Provide either "uri" or "filePath".'
 					},
 					filePath: {
 						type: 'string',
-						description: 'A file path relative to the current working directory when one is set, otherwise the first workspace folder, where the symbol appears (e.g. "src/utils/helpers.ts"). Provide either "uri" or "filePath".'
+						description:
+							'A file path relative to the current working directory when one is set, otherwise the first workspace folder, where the symbol appears (e.g. "src/utils/helpers.ts"). Provide either "uri" or "filePath".'
 					},
 					lineContent: {
 						type: 'string',
-						description: 'A substring of the line of code where the symbol appears. Used to locate the exact position. Must be actual text from the file.'
+						description:
+							'A substring of the line of code where the symbol appears. Used to locate the exact position. Must be actual text from the file.'
 					}
 				},
 				required: ['symbol', 'newName', 'lineContent']
@@ -117,7 +129,7 @@ export class RenameTool extends Disposable implements IToolImpl {
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const input = context.parameters as IRenameToolInput;
 		return {
-			invocationMessage: localize('tool.rename.invocationMessage', 'Renaming `{0}` to `{1}`', input.symbol, input.newName),
+			invocationMessage: localize('tool.rename.invocationMessage', 'Renaming `{0}` to `{1}`', input.symbol, input.newName)
 		};
 	}
 
@@ -127,7 +139,12 @@ export class RenameTool extends Disposable implements IToolImpl {
 		// --- resolve URI ---
 		const uri = resolveSymbolToolFileUri(input, this._workspaceContextService, this._uriIdentityService, invocation.context?.workingDirectory);
 		if (!uri) {
-			return errorResult(localize('tool.rename.invalidFile', 'Provide either "uri" (a full URI) or "filePath" (a workspace-relative path) to identify a file within the current workspace or working directory.'));
+			return errorResult(
+				localize(
+					'tool.rename.invalidFile',
+					'Provide either "uri" (a full URI) or "filePath" (a workspace-relative path) to identify a file within the current workspace or working directory.'
+				)
+			);
 		}
 
 		// --- open text model ---
@@ -142,14 +159,18 @@ export class RenameTool extends Disposable implements IToolImpl {
 			// --- find line containing lineContent ---
 			const lineNumber = findLineNumber(model, input.lineContent);
 			if (lineNumber === undefined) {
-				return errorResult(`Could not find line content "${input.lineContent}" in ${uri.toString()}. Provide the exact text from the line where the symbol appears.`);
+				return errorResult(
+					`Could not find line content "${input.lineContent}" in ${uri.toString()}. Provide the exact text from the line where the symbol appears.`
+				);
 			}
 
 			// --- find symbol in that line ---
 			const lineText = model.getLineContent(lineNumber);
 			const column = findSymbolColumn(lineText, input.symbol);
 			if (column === undefined) {
-				return errorResult(`Could not find symbol "${input.symbol}" in the matched line. Ensure the symbol name is correct and appears in the provided line content.`);
+				return errorResult(
+					`Could not find symbol "${input.symbol}" in the matched line. Ensure the symbol name is correct and appears in the provided line content.`
+				);
 			}
 
 			const position = new Position(lineNumber, column);
@@ -166,7 +187,12 @@ export class RenameTool extends Disposable implements IToolImpl {
 			}
 
 			if (this._containsOutOfScopeEdit(renameResult.edits, invocation.context?.workingDirectory)) {
-				return errorResult(localize('tool.rename.outOfScopeEdit', 'Rename was not applied because it would modify files outside the current workspace or working directory.'));
+				return errorResult(
+					localize(
+						'tool.rename.outOfScopeEdit',
+						'Rename was not applied because it would modify files outside the current workspace or working directory.'
+					)
+				);
 			}
 
 			// --- apply edits via chat response stream ---
@@ -176,7 +202,9 @@ export class RenameTool extends Disposable implements IToolImpl {
 
 				if (chatModel && request) {
 					if (renameResult.edits.some(edit => !ResourceTextEdit.is(edit))) {
-						return errorResult(localize('tool.rename.unsupportedEdit', 'Rename was not applied because it produced edits that cannot be reviewed in chat.'));
+						return errorResult(
+							localize('tool.rename.unsupportedEdit', 'Rename was not applied because it produced edits that cannot be reviewed in chat.')
+						);
 					}
 
 					// Group text edits by URI
@@ -197,18 +225,18 @@ export class RenameTool extends Disposable implements IToolImpl {
 						chatModel.acceptResponseProgress(request, {
 							kind: 'textEdit',
 							uri: editUri,
-							edits: [],
+							edits: []
 						});
 						chatModel.acceptResponseProgress(request, {
 							kind: 'textEdit',
 							uri: editUri,
-							edits,
+							edits
 						});
 						chatModel.acceptResponseProgress(request, {
 							kind: 'textEdit',
 							uri: editUri,
 							edits: [],
-							done: true,
+							done: true
 						});
 					}
 
@@ -220,16 +248,16 @@ export class RenameTool extends Disposable implements IToolImpl {
 			await this._bulkEditService.apply(renameResult);
 			const fileCount = new ResourceSet(renameResult.edits.filter(ResourceTextEdit.is).map(e => e.resource)).size;
 			return this._successResult(input, fileCount, renameResult.edits.length);
-
 		} finally {
 			ref.dispose();
 		}
 	}
 
 	private _successResult(input: IRenameToolInput, fileCount: number, editCount: number): IToolResult {
-		const text = editCount === 1
-			? localize('tool.rename.oneEdit', "Renamed `{0}` to `{1}` - 1 edit in {2} file.", input.symbol, input.newName, fileCount)
-			: localize('tool.rename.edits', "Renamed `{0}` to `{1}` - {2} edits across {3} files.", input.symbol, input.newName, editCount, fileCount);
+		const text =
+			editCount === 1
+				? localize('tool.rename.oneEdit', 'Renamed `{0}` to `{1}` - 1 edit in {2} file.', input.symbol, input.newName, fileCount)
+				: localize('tool.rename.edits', 'Renamed `{0}` to `{1}` - {2} edits across {3} files.', input.symbol, input.newName, editCount, fileCount);
 		const result = createToolSimpleTextResult(text);
 		result.toolResultMessage = new MarkdownString(text);
 		return result;
@@ -238,25 +266,22 @@ export class RenameTool extends Disposable implements IToolImpl {
 	private _containsOutOfScopeEdit(edits: WorkspaceEdit['edits'], workingDirectory: URI | undefined): boolean {
 		return edits.some(edit => {
 			if (ResourceFileEdit.is(edit)) {
-				return !!edit.oldResource && !isSymbolToolResourceInScope(edit.oldResource, this._workspaceContextService, this._uriIdentityService, workingDirectory)
-					|| !!edit.newResource && !isSymbolToolResourceInScope(edit.newResource, this._workspaceContextService, this._uriIdentityService, workingDirectory);
+				return (
+					(!!edit.oldResource &&
+						!isSymbolToolResourceInScope(edit.oldResource, this._workspaceContextService, this._uriIdentityService, workingDirectory)) ||
+					(!!edit.newResource &&
+						!isSymbolToolResourceInScope(edit.newResource, this._workspaceContextService, this._uriIdentityService, workingDirectory))
+				);
 			}
 			return !isSymbolToolResourceInScope(edit.resource, this._workspaceContextService, this._uriIdentityService, workingDirectory);
 		});
 	}
-
 }
 
-
-
 export class RenameToolContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.renameTool';
 
-	constructor(
-		@ILanguageModelToolsService toolsService: ILanguageModelToolsService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@ILanguageModelToolsService toolsService: ILanguageModelToolsService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		const renameTool = this._store.add(instantiationService.createInstance(RenameTool));

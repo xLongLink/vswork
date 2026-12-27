@@ -99,7 +99,11 @@ export async function showMobileDialogSheet(layoutService: IWorkbenchLayoutServi
 				checkbox.checked = !!options.checkbox.checked;
 				focusTargets.push(checkbox);
 				append(row, $('span')).textContent = options.checkbox.label;
-				store.add(addDisposableListener(checkbox, 'change', () => { checkboxChecked = checkbox.checked; }));
+				store.add(
+					addDisposableListener(checkbox, 'change', () => {
+						checkboxChecked = checkbox.checked;
+					})
+				);
 			}
 
 			const actions = append(body, $('.mobile-content-sheet-actions'));
@@ -109,10 +113,12 @@ export async function showMobileDialogSheet(layoutService: IWorkbenchLayoutServi
 				const button = store.add(new Button(actions, { ...defaultButtonStyles, secondary: descriptor.isCancel }));
 				button.label = descriptor.label;
 				focusTargets.push(button.element);
-				store.add(button.onDidClick(() => {
-					chosenButton = index;
-					api.close();
-				}));
+				store.add(
+					button.onDidClick(() => {
+						chosenButton = index;
+						api.close();
+					})
+				);
 				if (index === options.defaultButtonIndex) {
 					buttonToFocus = button;
 				}
@@ -124,9 +130,8 @@ export async function showMobileDialogSheet(layoutService: IWorkbenchLayoutServi
 
 			return store;
 		},
-		{ hideDoneButton: true, trapFocus: true },
+		{ hideDoneButton: true, trapFocus: true }
 	);
 
 	return { button: chosenButton, checkboxChecked };
 }
-

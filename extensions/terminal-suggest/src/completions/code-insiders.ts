@@ -8,11 +8,7 @@ const codeInsidersCompletionSpec: Fig.Spec = {
 	...code,
 	name: 'code-insiders',
 	description: 'Visual Studio Code Insiders',
-	options: [
-		...commonOptions,
-		...extensionManagementOptions('code-insiders'),
-		...troubleshootingOptions('code-insiders'),
-	],
+	options: [...commonOptions, ...extensionManagementOptions('code-insiders'), ...troubleshootingOptions('code-insiders')]
 };
 
 export default codeInsidersCompletionSpec;

@@ -26,14 +26,45 @@ import { commitChatSession } from '../../contrib/chat/browser/chatSessions/chatS
 import { getInProgressSessionDescription } from '../../contrib/chat/browser/chatSessions/chatSessionDescription.js';
 import { getSessionStatusForModel } from '../../contrib/chat/browser/chatSessions/chatSessions.contribution.js';
 import { IChatRequestVariableEntry } from '../../contrib/chat/common/attachments/chatVariableEntries.js';
-import { IChatContentInlineReference, IChatDetail, IChatProgress, IChatService, IChatSessionTiming } from '../../contrib/chat/common/chatService/chatService.js';
-import { ChatSessionOptionsMap, ChatSessionStatus, IChatNewSessionRequest, IChatSession, IChatSessionContentProvider, IChatSessionHistoryItem, IChatSessionItem, IChatSessionItemController, IChatSessionItemsDelta, IChatSessionProviderOptionGroup, IChatSessionProviderOptionItem, IChatSessionRequestHistoryItem, IChatSessionsService, ReadonlyChatSessionOptionsMap } from '../../contrib/chat/common/chatSessionsService.js';
+import {
+	IChatContentInlineReference,
+	IChatDetail,
+	IChatProgress,
+	IChatService,
+	IChatSessionTiming
+} from '../../contrib/chat/common/chatService/chatService.js';
+import {
+	ChatSessionOptionsMap,
+	ChatSessionStatus,
+	IChatNewSessionRequest,
+	IChatSession,
+	IChatSessionContentProvider,
+	IChatSessionHistoryItem,
+	IChatSessionItem,
+	IChatSessionItemController,
+	IChatSessionItemsDelta,
+	IChatSessionProviderOptionGroup,
+	IChatSessionProviderOptionItem,
+	IChatSessionRequestHistoryItem,
+	IChatSessionsService,
+	ReadonlyChatSessionOptionsMap
+} from '../../contrib/chat/common/chatSessionsService.js';
 import { IChatModel } from '../../contrib/chat/common/model/chatModel.js';
 import { getChatSessionType } from '../../contrib/chat/common/model/chatUri.js';
 import { IChatAgentRequest } from '../../contrib/chat/common/participants/chatAgents.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { Dto } from '../../services/extensions/common/proxyIdentifier.js';
-import { ChatSessionContentContextDto, ExtHostChatSessionsShape, ExtHostContext, IChatProgressDto, IChatSessionHistoryItemDto, IChatSessionItemsChange, IChatSessionRequestHistoryItemDto, MainContext, MainThreadChatSessionsShape } from '../common/extHost.protocol.js';
+import {
+	ChatSessionContentContextDto,
+	ExtHostChatSessionsShape,
+	ExtHostContext,
+	IChatProgressDto,
+	IChatSessionHistoryItemDto,
+	IChatSessionItemsChange,
+	IChatSessionRequestHistoryItemDto,
+	MainContext,
+	MainThreadChatSessionsShape
+} from '../common/extHost.protocol.js';
 
 function stringOrMarkdownEqual(a: string | IMarkdownString | undefined, b: string | IMarkdownString | undefined): boolean {
 	if (a === b) {
@@ -49,7 +80,6 @@ function stringOrMarkdownEqual(a: string | IMarkdownString | undefined, b: strin
 }
 
 export class ObservableChatSession extends Disposable implements IChatSession {
-
 	readonly sessionResource: URI;
 	readonly providerHandle: number;
 	readonly history: Array<IChatSessionHistoryItem>;
@@ -85,12 +115,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 	private _initializationPromise?: Promise<void>;
 
 	interruptActiveResponseCallback?: () => Promise<boolean>;
-	requestHandler?: (
-		request: IChatAgentRequest,
-		progress: (progress: IChatProgress[]) => void,
-		history: unknown[],
-		token: CancellationToken
-	) => Promise<void>;
+	requestHandler?: (request: IChatAgentRequest, progress: (progress: IChatProgress[]) => void, history: unknown[], token: CancellationToken) => Promise<void>;
 	forkSession?: (request: IChatSessionRequestHistoryItem | undefined, token: CancellationToken) => Promise<IChatSessionItem>;
 
 	private readonly _proxy: ExtHostChatSessionsShape;
@@ -106,13 +131,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 		return this._isCompleteObservable;
 	}
 
-	constructor(
-		resource: URI,
-		providerHandle: number,
-		proxy: ExtHostChatSessionsShape,
-		logService: ILogService,
-		dialogService: IDialogService
-	) {
+	constructor(resource: URI, providerHandle: number, proxy: ExtHostChatSessionsShape, logService: ILogService, dialogService: IDialogService) {
 		super();
 
 		this.sessionResource = resource;
@@ -141,36 +160,38 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 			this._options = sessionContent.options ? ChatSessionOptionsMap.fromRecord(sessionContent.options) : undefined;
 			this.title = sessionContent.title;
 			this.history.length = 0;
-			this.history.push(...sessionContent.history.map((turn: IChatSessionHistoryItemDto) => {
-				if (turn.type === 'request') {
-					const variables = turn.variableData?.variables.map(v => {
-						const entry = {
-							...v,
-							value: revive(v.value)
-						};
-						return entry as IChatRequestVariableEntry;
-					});
+			this.history.push(
+				...sessionContent.history.map((turn: IChatSessionHistoryItemDto) => {
+					if (turn.type === 'request') {
+						const variables = turn.variableData?.variables.map(v => {
+							const entry = {
+								...v,
+								value: revive(v.value)
+							};
+							return entry as IChatRequestVariableEntry;
+						});
+
+						return {
+							type: 'request' as const,
+							prompt: turn.prompt,
+							isRequestHidden: turn.isRequestHidden,
+							participant: turn.participant,
+							command: turn.command,
+							variableData: variables ? { variables } : undefined,
+							id: turn.id,
+							modelId: turn.modelId,
+							modeInstructions: turn.modeInstructions ? revive(turn.modeInstructions) : undefined
+						} satisfies IChatSessionRequestHistoryItem;
+					}
 
 					return {
-						type: 'request' as const,
-						prompt: turn.prompt,
-						isRequestHidden: turn.isRequestHidden,
+						type: 'response' as const,
+						parts: turn.parts.map((part: IChatProgressDto) => revive(part) as IChatProgress),
 						participant: turn.participant,
-						command: turn.command,
-						variableData: variables ? { variables } : undefined,
-						id: turn.id,
-						modelId: turn.modelId,
-						modeInstructions: turn.modeInstructions ? revive(turn.modeInstructions) : undefined,
-					} satisfies IChatSessionRequestHistoryItem;
-				}
-
-				return {
-					type: 'response' as const,
-					parts: turn.parts.map((part: IChatProgressDto) => revive(part) as IChatProgress),
-					participant: turn.participant,
-					details: turn.details,
-				};
-			}));
+						details: turn.details
+					};
+				})
+			);
 
 			if (sessionContent.hasActiveResponseCallback && !this.interruptActiveResponseCallback) {
 				this.interruptActiveResponseCallback = async () => {
@@ -189,29 +210,33 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 					}
 
 					// Prompt the user to confirm interruption
-					return this._dialogService.confirm({
-						message: localize('interruptActiveResponse', 'Are you sure you want to interrupt the active session?')
-					}).then(confirmed => {
-						if (confirmed.confirmed) {
-							// User confirmed interruption - dispose the session content on extension host
-							return confirmInterrupt();
-						} else {
-							// When user cancels the interruption, fire an empty progress message to keep the session alive
-							// This matches the behavior of the old implementation
-							this._addProgress([{
-								kind: 'progressMessage',
-								content: { value: '', isTrusted: false }
-							}]);
-							// Set flag to prevent completion when extension host calls handleProgressComplete
-							this._interruptionWasCanceled = true;
-							// User canceled interruption - cancel the deferred disposal
-							if (this._disposalPending) {
-								this._logService.info(`Canceling deferred disposal for session ${this.sessionResource} (user canceled interruption)`);
-								this._disposalPending = false;
+					return this._dialogService
+						.confirm({
+							message: localize('interruptActiveResponse', 'Are you sure you want to interrupt the active session?')
+						})
+						.then(confirmed => {
+							if (confirmed.confirmed) {
+								// User confirmed interruption - dispose the session content on extension host
+								return confirmInterrupt();
+							} else {
+								// When user cancels the interruption, fire an empty progress message to keep the session alive
+								// This matches the behavior of the old implementation
+								this._addProgress([
+									{
+										kind: 'progressMessage',
+										content: { value: '', isTrusted: false }
+									}
+								]);
+								// Set flag to prevent completion when extension host calls handleProgressComplete
+								this._interruptionWasCanceled = true;
+								// User canceled interruption - cancel the deferred disposal
+								if (this._disposalPending) {
+									this._logService.info(`Canceling deferred disposal for session ${this.sessionResource} (user canceled interruption)`);
+									this._disposalPending = false;
+								}
+								return false;
 							}
-							return false;
-						}
-					});
+						});
 				};
 			}
 
@@ -279,7 +304,12 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 
 			if (sessionContent.hasForkHandler && !this.forkSession) {
 				this.forkSession = async (request: IChatSessionRequestHistoryItem | undefined, token: CancellationToken) => {
-					const result = await this._proxy.$forkChatSession(this._providerHandle, this.sessionResource, request ? this.toRequestDto(request) : undefined, token);
+					const result = await this._proxy.$forkChatSession(
+						this._providerHandle,
+						this.sessionResource,
+						request ? this.toRequestDto(request) : undefined,
+						token
+					);
 					return revive(result) as IChatSessionItem;
 				};
 			}
@@ -301,7 +331,6 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 			if (!hasAnyCapability) {
 				this._isCompleteObservable.set(true, undefined);
 			}
-
 		} catch (error) {
 			this._logService.error(`Failed to initialize chat session ${this.sessionResource}:`, error);
 			throw error;
@@ -316,7 +345,9 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 		if (!this._isInitialized) {
 			const existing = this._pendingProgressChunks.get(requestId) || [];
 			this._pendingProgressChunks.set(requestId, [...existing, ...progress]);
-			this._logService.debug(`Queuing ${progress.length} progress chunks for session ${this.sessionResource}, requestId ${requestId} (session not initialized)`);
+			this._logService.debug(
+				`Queuing ${progress.length} progress chunks for session ${this.sessionResource}, requestId ${requestId} (session not initialized)`
+			);
 			return;
 		}
 
@@ -361,7 +392,7 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 			command: request.command,
 			variableData: undefined,
 			modelId: request.modelId,
-			modeInstructions: request.modeInstructions,
+			modeInstructions: request.modeInstructions
 		};
 	}
 
@@ -390,7 +421,6 @@ export class ObservableChatSession extends Disposable implements IChatSession {
 }
 
 class MainThreadChatSessionItemController extends Disposable implements IChatSessionItemController {
-
 	private readonly _proxy: ExtHostChatSessionsShape;
 	private readonly _handle: number;
 	private _supportsResolve: boolean;
@@ -409,7 +439,7 @@ class MainThreadChatSessionItemController extends Disposable implements IChatSes
 		chatSessionType: string,
 		handle: number,
 		supportsResolve: boolean,
-		@IChatService private readonly _chatService: IChatService,
+		@IChatService private readonly _chatService: IChatService
 	) {
 		super();
 
@@ -431,14 +461,19 @@ class MainThreadChatSessionItemController extends Disposable implements IChatSes
 
 			this.tryUpdateItemForModel(model);
 
-			const requestChangeListener = model.lastRequestObs.map(last => last?.response && observableSignalFromEvent('chatSessions.modelRequestChangeListener', last.response.onDidChange));
+			const requestChangeListener = model.lastRequestObs.map(
+				last => last?.response && observableSignalFromEvent('chatSessions.modelRequestChangeListener', last.response.onDidChange)
+			);
 			const modelChangeListener = observableSignalFromEvent('chatSessions.modelChangeListener', model.onDidChange);
-			this._modelListeners.set(model.sessionResource, autorun(reader => {
-				requestChangeListener.read(reader)?.read(reader);
-				modelChangeListener.read(reader);
+			this._modelListeners.set(
+				model.sessionResource,
+				autorun(reader => {
+					requestChangeListener.read(reader)?.read(reader);
+					modelChangeListener.read(reader);
 
-				this.tryUpdateItemForModel(model);
-			}));
+					this.tryUpdateItemForModel(model);
+				})
+			);
 		};
 
 		this._register(_chatService.onDidCreateModel(model => addModelListeners(model)));
@@ -446,11 +481,13 @@ class MainThreadChatSessionItemController extends Disposable implements IChatSes
 			addModelListeners(model);
 		}
 
-		this._register(_chatService.onDidDisposeSession(e => {
-			for (const sessionResource of e.sessionResources) {
-				this._modelListeners.deleteAndDispose(sessionResource);
-			}
-		}));
+		this._register(
+			_chatService.onDidDisposeSession(e => {
+				for (const sessionResource of e.sessionResources) {
+					this._modelListeners.deleteAndDispose(sessionResource);
+				}
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -469,11 +506,18 @@ class MainThreadChatSessionItemController extends Disposable implements IChatSes
 	}
 
 	async newChatSessionItem(request: IChatNewSessionRequest, token: CancellationToken): Promise<IChatSessionItem | undefined> {
-		const dto = await raceCancellationError(this._proxy.$newChatSessionItem(this._handle, {
-			prompt: request.prompt,
-			command: request.command,
-			initialSessionOptions: request.initialSessionOptions ? ChatSessionOptionsMap.toStrValueArray(request.initialSessionOptions) : undefined,
-		}, token), token);
+		const dto = await raceCancellationError(
+			this._proxy.$newChatSessionItem(
+				this._handle,
+				{
+					prompt: request.prompt,
+					command: request.command,
+					initialSessionOptions: request.initialSessionOptions ? ChatSessionOptionsMap.toStrValueArray(request.initialSessionOptions) : undefined
+				},
+				token
+			),
+			token
+		);
 		if (!dto) {
 			return undefined;
 		}
@@ -498,7 +542,7 @@ class MainThreadChatSessionItemController extends Disposable implements IChatSes
 		}
 		this._onDidChangeChatSessionItems.fire({
 			addedOrUpdated: addedOrUpdatedItems,
-			removed: change.removed,
+			removed: change.removed
 		});
 	}
 
@@ -518,7 +562,7 @@ class MainThreadChatSessionItemController extends Disposable implements IChatSes
 
 		this._items.set(resource, updated);
 		this._onDidChangeChatSessionItems.fire({
-			addedOrUpdated: [updated],
+			addedOrUpdated: [updated]
 		});
 		return updated;
 	}
@@ -550,12 +594,10 @@ class MainThreadChatSessionItemController extends Disposable implements IChatSes
 			return cached;
 		}
 
-		const promise = this._doResolveItem(resource, token).catch(
-			err => {
-				this._resolveCache.delete(resource);
-				throw err;
-			}
-		);
+		const promise = this._doResolveItem(resource, token).catch(err => {
+			this._resolveCache.delete(resource);
+			throw err;
+		});
 		this._resolveCache.set(resource, promise);
 		return promise;
 	}
@@ -581,16 +623,11 @@ class MainThreadChatSessionItemController extends Disposable implements IChatSes
 			return this._items.get(resource);
 		}
 
-		const updated = new MainThreadChatSessionItem(
-			dto,
-			this._chatService.getSession(resource),
-			await this._chatService.getMetadataForSession(resource)
-		);
+		const updated = new MainThreadChatSessionItem(dto, this._chatService.getSession(resource), await this._chatService.getMetadataForSession(resource));
 
 		if (this._items.get(resource) !== expectedItem) {
 			return this._items.get(resource);
 		}
-
 
 		if (expectedItem?.isEqual(updated)) {
 			return expectedItem;
@@ -598,7 +635,7 @@ class MainThreadChatSessionItemController extends Disposable implements IChatSes
 
 		this._items.set(resource, updated);
 		this._onDidChangeChatSessionItems.fire({
-			addedOrUpdated: [updated],
+			addedOrUpdated: [updated]
 		});
 		return updated;
 	}
@@ -660,30 +697,36 @@ class MainThreadChatSessionItem implements IChatSessionItem {
 	}
 
 	isEqual(other: MainThreadChatSessionItem): boolean {
-		return isEqual(this.resource, other.resource)
-			&& this.label === other.label
-			&& this.description === other.description
-			&& this.status === other.status
-			&& this.timing.created === other.timing.created
-			&& this.timing.lastRequestStarted === other.timing.lastRequestStarted
-			&& this.timing.lastRequestEnded === other.timing.lastRequestEnded
-			&& equals(this.changes, other.changes)
-			&& equals(this.iconPath, other.iconPath)
-			&& stringOrMarkdownEqual(this.badge, other.badge)
-			&& stringOrMarkdownEqual(this.tooltip, other.tooltip)
-			&& this.archived === other.archived
-			&& equals(this.metadata, other.metadata)
-			&& isEqual(this.legacyResource, other.legacyResource);
+		return (
+			isEqual(this.resource, other.resource) &&
+			this.label === other.label &&
+			this.description === other.description &&
+			this.status === other.status &&
+			this.timing.created === other.timing.created &&
+			this.timing.lastRequestStarted === other.timing.lastRequestStarted &&
+			this.timing.lastRequestEnded === other.timing.lastRequestEnded &&
+			equals(this.changes, other.changes) &&
+			equals(this.iconPath, other.iconPath) &&
+			stringOrMarkdownEqual(this.badge, other.badge) &&
+			stringOrMarkdownEqual(this.tooltip, other.tooltip) &&
+			this.archived === other.archived &&
+			equals(this.metadata, other.metadata) &&
+			isEqual(this.legacyResource, other.legacyResource)
+		);
 	}
 }
 
-
 @extHostNamedCustomer(MainContext.MainThreadChatSessions)
 export class MainThreadChatSessions extends Disposable implements MainThreadChatSessionsShape {
-	private readonly _itemControllerRegistrations = this._register(new DisposableMap<number, IDisposable & {
-		readonly chatSessionType: string;
-		readonly controller: MainThreadChatSessionItemController;
-	}>());
+	private readonly _itemControllerRegistrations = this._register(
+		new DisposableMap<
+			number,
+			IDisposable & {
+				readonly chatSessionType: string;
+				readonly controller: MainThreadChatSessionItemController;
+			}
+		>()
+	);
 	private readonly _contentProvidersRegistrations = this._register(new DisposableMap<number>());
 	private readonly _sessionTypeToHandle = new Map<string, number>();
 
@@ -698,30 +741,38 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 		@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService,
 		@IDialogService private readonly _dialogService: IDialogService,
 		@ILogService private readonly _logService: ILogService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 
 		this._proxy = this._extHostContext.getProxy(ExtHostContext.ExtHostChatSessions);
 
-		this._register(this._chatSessionsService.onDidChangeSessionOptions(({ sessionResource, updates }) => {
-			const sessionType = getChatSessionType(sessionResource);
-			const handle = this._getHandleForSessionType(sessionType);
-			this._logService.trace(`[MainThreadChatSessions] onRequestNotifyExtension received: sessionType '${sessionType}', handle ${handle}, ${updates.size} update(s)`);
-			if (handle !== undefined) {
-				this.notifyOptionsChange(handle, sessionResource, updates);
-			} else {
-				this._logService.warn(`[MainThreadChatSessions] Cannot notify option change for sessionType '${sessionType}': no provider registered. Registered types: [${Array.from(this._sessionTypeToHandle.keys()).join(', ')}]`);
-			}
-		}));
-
-		this._register(this._agentSessionsService.model.onDidChangeSessionArchivedState(session => {
-			for (const [handle, { chatSessionType }] of this._itemControllerRegistrations) {
-				if (chatSessionType === session.providerType) {
-					this._proxy.$onDidChangeChatSessionItemState(handle, session.resource, session.isArchived());
+		this._register(
+			this._chatSessionsService.onDidChangeSessionOptions(({ sessionResource, updates }) => {
+				const sessionType = getChatSessionType(sessionResource);
+				const handle = this._getHandleForSessionType(sessionType);
+				this._logService.trace(
+					`[MainThreadChatSessions] onRequestNotifyExtension received: sessionType '${sessionType}', handle ${handle}, ${updates.size} update(s)`
+				);
+				if (handle !== undefined) {
+					this.notifyOptionsChange(handle, sessionResource, updates);
+				} else {
+					this._logService.warn(
+						`[MainThreadChatSessions] Cannot notify option change for sessionType '${sessionType}': no provider registered. Registered types: [${Array.from(this._sessionTypeToHandle.keys()).join(', ')}]`
+					);
 				}
-			}
-		}));
+			})
+		);
+
+		this._register(
+			this._agentSessionsService.model.onDidChangeSessionArchivedState(session => {
+				for (const [handle, { chatSessionType }] of this._itemControllerRegistrations) {
+					if (chatSessionType === session.providerType) {
+						this._proxy.$onDidChangeChatSessionItemState(handle, session.resource, session.isArchived());
+					}
+				}
+			})
+		);
 	}
 
 	private _getHandleForSessionType(chatSessionType: string): number | undefined {
@@ -731,13 +782,15 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 	$registerChatSessionItemController(handle: number, chatSessionType: string, supportsResolve: boolean): void {
 		const disposables = new DisposableStore();
 
-		const controller = disposables.add(this._instantiationService.createInstance(MainThreadChatSessionItemController, this._proxy, chatSessionType, handle, supportsResolve));
+		const controller = disposables.add(
+			this._instantiationService.createInstance(MainThreadChatSessionItemController, this._proxy, chatSessionType, handle, supportsResolve)
+		);
 		disposables.add(this._chatSessionsService.registerChatSessionItemController(chatSessionType, controller));
 
 		this._itemControllerRegistrations.set(handle, {
 			chatSessionType,
 			controller,
-			dispose: () => disposables.dispose(),
+			dispose: () => disposables.dispose()
 		});
 
 		// Fetch initial input state for new/untitled sessions
@@ -754,14 +807,22 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 	}
 
 	private _refreshControllerInputState(handle: number, chatSessionType: string): void {
-		this._proxy.$provideChatSessionInputState(handle, undefined, CancellationToken.None).then(optionGroups => {
-			if (optionGroups?.length) {
-				this._applyOptionGroups(handle, chatSessionType, undefined, optionGroups);
-			}
-		}).catch(err => this._logService.error('Error fetching chat session input state', err));
+		this._proxy
+			.$provideChatSessionInputState(handle, undefined, CancellationToken.None)
+			.then(optionGroups => {
+				if (optionGroups?.length) {
+					this._applyOptionGroups(handle, chatSessionType, undefined, optionGroups);
+				}
+			})
+			.catch(err => this._logService.error('Error fetching chat session input state', err));
 	}
 
-	private _applyOptionGroups(handle: number, chatSessionType: string, sessionResourceComponents: UriComponents | undefined, optionGroups: readonly IChatSessionProviderOptionGroup[]): void {
+	private _applyOptionGroups(
+		handle: number,
+		chatSessionType: string,
+		sessionResourceComponents: UriComponents | undefined,
+		optionGroups: readonly IChatSessionProviderOptionGroup[]
+	): void {
 		this._chatSessionsService.setOptionGroupsForSessionType(chatSessionType, handle, optionGroups);
 		if (sessionResourceComponents) {
 			const sessionResource = URI.revive(sessionResourceComponents);
@@ -797,7 +858,11 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 		});
 	}
 
-	$onDidChangeChatSessionOptions(handle: number, sessionResourceComponents: UriComponents, updates: Record<string, string | IChatSessionProviderOptionItem>): void {
+	$onDidChangeChatSessionOptions(
+		handle: number,
+		sessionResourceComponents: UriComponents,
+		updates: Record<string, string | IChatSessionProviderOptionItem>
+	): void {
 		const sessionResource = URI.revive(sessionResourceComponents);
 		this._chatSessionsService.updateSessionOptions(sessionResource, ChatSessionOptionsMap.fromRecord(updates));
 	}
@@ -815,7 +880,6 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 		await this._instantiationService.invokeFunction(commitChatSession, chatSessionType, originalResource, modifiedResource);
 	}
 
-
 	private async _provideChatSessionContent(providerHandle: number, sessionResource: URI, token: CancellationToken): Promise<IChatSession> {
 		const t0 = Date.now();
 		this._logService.trace(`[MainThreadChatSessions] _provideChatSessionContent start handle=${providerHandle} uri=${sessionResource.toString()}`);
@@ -823,13 +887,7 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 		let session = this._activeSessions.get(sessionResource);
 
 		if (!session) {
-			session = new ObservableChatSession(
-				sessionResource,
-				providerHandle,
-				this._proxy,
-				this._logService,
-				this._dialogService
-			);
+			session = new ObservableChatSession(sessionResource, providerHandle, this._proxy, this._logService, this._dialogService);
 			this._activeSessions.set(sessionResource, session);
 			const disposable = session.onWillDispose(() => {
 				this._activeSessions.delete(sessionResource);
@@ -842,7 +900,9 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 		try {
 			const initialSessionOptions = this._chatSessionsService.getSessionOptions(sessionResource);
 			await session.initialize(token, {
-				initialSessionOptions: initialSessionOptions ? [...initialSessionOptions].map(([optionId, value]) => ({ optionId, value: typeof value === 'string' ? value : value?.id })) : undefined,
+				initialSessionOptions: initialSessionOptions
+					? [...initialSessionOptions].map(([optionId, value]) => ({ optionId, value: typeof value === 'string' ? value : value?.id }))
+					: undefined
 			});
 			if (session.options) {
 				for (const [_, handle] of this._sessionTypeToHandle) {
@@ -854,7 +914,9 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 					}
 				}
 			}
-			this._logService.trace(`[MainThreadChatSessions] _provideChatSessionContent done total=${Date.now() - t0}ms handle=${providerHandle} uri=${sessionResource.toString()}`);
+			this._logService.trace(
+				`[MainThreadChatSessions] _provideChatSessionContent done total=${Date.now() - t0}ms handle=${providerHandle} uri=${sessionResource.toString()}`
+			);
 			return session;
 		} catch (error) {
 			session.dispose();
@@ -895,7 +957,12 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 		}
 	}
 
-	async $handleProgressChunk(handle: number, sessionResource: UriComponents, requestId: string, chunks: (IChatProgressDto | [IChatProgressDto, number])[]): Promise<void> {
+	async $handleProgressChunk(
+		handle: number,
+		sessionResource: UriComponents,
+		requestId: string,
+		chunks: (IChatProgressDto | [IChatProgressDto, number])[]
+	): Promise<void> {
 		const resource = URI.revive(sessionResource);
 		const observableSession = this._activeSessions.get(resource);
 		if (!observableSession) {
@@ -922,7 +989,13 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 		observableSession.handleProgressComplete(requestId);
 	}
 
-	$handleAnchorResolve(handle: number, sesssionResource: UriComponents, requestId: string, requestHandle: string, anchor: Dto<IChatContentInlineReference>): void {
+	$handleAnchorResolve(
+		handle: number,
+		sesssionResource: UriComponents,
+		requestId: string,
+		requestHandle: string,
+		anchor: Dto<IChatContentInlineReference>
+	): void {
 		// throw new Error('Method not implemented.');
 	}
 
@@ -954,15 +1027,18 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 	}
 
 	private _refreshProviderOptions(handle: number, chatSessionScheme: string): void {
-		this._proxy.$provideChatSessionProviderOptions(handle, CancellationToken.None).then(options => {
-			if (options?.optionGroups && options.optionGroups.length) {
-				this._chatSessionsService.setOptionGroupsForSessionType(chatSessionScheme, handle, [...options.optionGroups]);
-			}
-		}).catch(err => {
-			if (!isCancellationError(err)) {
-				this._logService.error('Error fetching chat session options', err);
-			}
-		});
+		this._proxy
+			.$provideChatSessionProviderOptions(handle, CancellationToken.None)
+			.then(options => {
+				if (options?.optionGroups && options.optionGroups.length) {
+					this._chatSessionsService.setOptionGroupsForSessionType(chatSessionScheme, handle, [...options.optionGroups]);
+				}
+			})
+			.catch(err => {
+				if (!isCancellationError(err)) {
+					this._logService.error('Error fetching chat session options', err);
+				}
+			});
 	}
 
 	override dispose(): void {
@@ -979,16 +1055,20 @@ export class MainThreadChatSessions extends Disposable implements MainThreadChat
 		super.dispose();
 	}
 
-
-
 	/**
 	 * Notify the extension about option changes for a session
 	 */
-	async notifyOptionsChange(handle: number, sessionResource: URI, updates: ReadonlyMap<string, string | IChatSessionProviderOptionItem | undefined>): Promise<void> {
+	async notifyOptionsChange(
+		handle: number,
+		sessionResource: URI,
+		updates: ReadonlyMap<string, string | IChatSessionProviderOptionItem | undefined>
+	): Promise<void> {
 		this._logService.trace(`[MainThreadChatSessions] notifyOptionsChange: starting proxy call for handle ${handle}, sessionResource ${sessionResource}`);
 		try {
 			await this._proxy.$provideHandleOptionsChange(handle, sessionResource, Object.fromEntries(updates), CancellationToken.None);
-			this._logService.trace(`[MainThreadChatSessions] notifyOptionsChange: proxy call completed for handle ${handle}, sessionResource ${sessionResource}`);
+			this._logService.trace(
+				`[MainThreadChatSessions] notifyOptionsChange: proxy call completed for handle ${handle}, sessionResource ${sessionResource}`
+			);
 		} catch (error) {
 			this._logService.error(`[MainThreadChatSessions] notifyOptionsChange: error for handle ${handle}, sessionResource ${sessionResource}:`, error);
 		}

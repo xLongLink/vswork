@@ -35,7 +35,6 @@ function isExpectedSocketCloseError(error: NodeJS.ErrnoException): boolean {
 }
 
 export function activate(context: vscode.ExtensionContext) {
-
 	let connectionPaused = false;
 	const connectionPausedEvent = new vscode.EventEmitter<boolean>();
 
@@ -54,23 +53,25 @@ export function activate(context: vscode.ExtensionContext) {
 	function getTunnelFeatures(): vscode.TunnelInformation['tunnelFeatures'] {
 		return {
 			elevation: true,
-			privacyOptions: vscode.workspace.getConfiguration('testresolver').get('supportPublicPorts') ? [
-				{
-					id: 'public',
-					label: 'Public',
-					themeIcon: 'eye'
-				},
-				{
-					id: 'other',
-					label: 'Other',
-					themeIcon: 'circuit-board'
-				},
-				{
-					id: 'private',
-					label: 'Private',
-					themeIcon: 'eye-closed'
-				}
-			] : []
+			privacyOptions: vscode.workspace.getConfiguration('testresolver').get('supportPublicPorts')
+				? [
+						{
+							id: 'public',
+							label: 'Public',
+							themeIcon: 'eye'
+						},
+						{
+							id: 'other',
+							label: 'Other',
+							themeIcon: 'circuit-board'
+						},
+						{
+							id: 'private',
+							label: 'Private',
+							themeIcon: 'eye-closed'
+						}
+					]
+				: []
 		};
 	}
 
@@ -148,7 +149,7 @@ export function activate(context: vscode.ExtensionContext) {
 				outputChannel.append(`Delaying startup by ${remaining} seconds (configured by "testresolver.startupDelay").`);
 				while (remaining > 0) {
 					progress.report({ message: `Delayed resolving: Remaining ${remaining}s` });
-					await (sleep(1000));
+					await sleep(1000);
 					remaining--;
 				}
 			}
@@ -159,7 +160,15 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 
 			const { updateUrl, commit, quality, serverDataFolderName, serverApplicationName, dataFolderName } = getProductConfiguration();
-			const commandArgs = ['--host=127.0.0.1', '--port=0', '--disable-telemetry', '--disable-experiments', '--use-host-proxy', '--accept-server-license-terms', '--force-disable-user-env'];
+			const commandArgs = [
+				'--host=127.0.0.1',
+				'--port=0',
+				'--disable-telemetry',
+				'--disable-experiments',
+				'--use-host-proxy',
+				'--accept-server-license-terms',
+				'--force-disable-user-env'
+			];
 			const env = getNewEnv();
 			const remoteDataDir = process.env['TESTRESOLVER_DATA_FOLDER'] || path.join(os.homedir(), `${serverDataFolderName || dataFolderName}-testresolver`);
 			const logsDir = process.env['TESTRESOLVER_LOGS_FOLDER'];
@@ -180,10 +189,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 			const agentHostPort = getConfiguration('agentHostPort');
 			const agentHostBridgePort = getConfiguration('agentHostBridgePort');
-			if (
-				typeof agentHostPort === 'number' && agentHostPort > 0 &&
-				typeof agentHostBridgePort === 'number' && agentHostBridgePort > 0
-			) {
+			if (typeof agentHostPort === 'number' && agentHostPort > 0 && typeof agentHostBridgePort === 'number' && agentHostBridgePort > 0) {
 				// `agentHostPort` spawns an agent host inside the server;
 				// `agentHostBridgePort` bridges the renderer to an
 				// externally-running one. They contradict each other —
@@ -191,7 +197,7 @@ export function activate(context: vscode.ExtensionContext) {
 				// two agent hosts and silently confusing failure modes.
 				throw new Error(
 					`testResolver: 'agentHostPort' and 'agentHostBridgePort' are mutually exclusive. ` +
-					`Configure at most one (got port=${agentHostPort}, bridge=${agentHostBridgePort}).`
+						`Configure at most one (got port=${agentHostPort}, bridge=${agentHostBridgePort}).`
 				);
 			}
 			if (typeof agentHostPort === 'number' && agentHostPort > 0) {
@@ -212,14 +218,19 @@ export function activate(context: vscode.ExtensionContext) {
 			if (wslDistribution) {
 				const wsl = path.join(process.env['SystemRoot'] ?? 'C:\\Windows', 'System32', 'wsl.exe');
 				outputChannel.appendLine(`Launching server in WSL ${wslDistribution}: ${commandArgs.join(' ')}`);
-				extHostProcess = cp.spawn(wsl, ['--distribution', wslDistribution, '--exec', 'sh', '-c', `${process.env[wslServerCommandEnvironmentVariable]} "$@"`, 'sh', ...commandArgs], { env });
-			} else if (!commit) { // dev mode
+				extHostProcess = cp.spawn(
+					wsl,
+					['--distribution', wslDistribution, '--exec', 'sh', '-c', `${process.env[wslServerCommandEnvironmentVariable]} "$@"`, 'sh', ...commandArgs],
+					{ env }
+				);
+			} else if (!commit) {
+				// dev mode
 				const serverCommand = process.platform === 'win32' ? 'code-server.bat' : 'code-server.sh';
 				const vscodePath = path.resolve(path.join(context.extensionPath, '..', '..'));
 				const serverCommandPath = path.join(vscodePath, 'scripts', serverCommand);
 
 				outputChannel.appendLine(`Launching server: "${serverCommandPath}" ${commandArgs.join(' ')}`);
-				const shell = (process.platform === 'win32');
+				const shell = process.platform === 'win32';
 				// Skip prelaunch to avoid redownloading electron while it may be in use
 				env.VSCODE_SKIP_PRELAUNCH = '1';
 				extHostProcess = cp.spawn(serverCommandPath, commandArgs, { env, cwd: vscodePath, shell });
@@ -239,7 +250,7 @@ export function activate(context: vscode.ExtensionContext) {
 
 				outputChannel.appendLine(`Using server build at ${serverLocation}`);
 				outputChannel.appendLine(`Server arguments ${commandArgs.join(' ')}`);
-				const shell = (process.platform === 'win32');
+				const shell = process.platform === 'win32';
 				extHostProcess = cp.spawn(path.join(serverLocation, 'bin', serverCommand), commandArgs, { env, cwd: serverLocation, shell });
 			}
 			extHostProcess.stdout!.on('data', (data: Buffer) => processOutput(data.toString()));
@@ -270,35 +281,41 @@ export function activate(context: vscode.ExtensionContext) {
 		return serverPromise.then((serverAddr): Promise<vscode.ResolverResult> => {
 			if (authority.includes('managed')) {
 				console.log('Connecting via a managed authority');
-				return Promise.resolve(new vscode.ManagedResolvedAuthority(async () => {
-					const remoteSocket = net.createConnection({ port: serverAddr.port });
-					const dataEmitter = new vscode.EventEmitter<Uint8Array<ArrayBuffer>>();
-					const closeEmitter = new vscode.EventEmitter<Error | undefined>();
-					const endEmitter = new vscode.EventEmitter<void>();
+				return Promise.resolve(
+					new vscode.ManagedResolvedAuthority(async () => {
+						const remoteSocket = net.createConnection({ port: serverAddr.port });
+						const dataEmitter = new vscode.EventEmitter<Uint8Array<ArrayBuffer>>();
+						const closeEmitter = new vscode.EventEmitter<Error | undefined>();
+						const endEmitter = new vscode.EventEmitter<void>();
 
-					await new Promise((res, rej) => {
-						remoteSocket.on('data', d => dataEmitter.fire(d as Uint8Array<ArrayBuffer>))
-							.on('error', err => { rej(); closeEmitter.fire(err); })
-							.on('close', () => endEmitter.fire())
-							.on('end', () => endEmitter.fire())
-							.on('connect', res);
-					});
+						await new Promise((res, rej) => {
+							remoteSocket
+								.on('data', d => dataEmitter.fire(d as Uint8Array<ArrayBuffer>))
+								.on('error', err => {
+									rej();
+									closeEmitter.fire(err);
+								})
+								.on('close', () => endEmitter.fire())
+								.on('end', () => endEmitter.fire())
+								.on('connect', res);
+						});
 
-
-					return {
-						onDidReceiveMessage: dataEmitter.event,
-						onDidClose: closeEmitter.event,
-						onDidEnd: endEmitter.event,
-						send: d => remoteSocket.write(d),
-						end: () => remoteSocket.end(),
-					};
-				}, connectionToken));
+						return {
+							onDidReceiveMessage: dataEmitter.event,
+							onDidClose: closeEmitter.event,
+							onDidEnd: endEmitter.event,
+							send: d => remoteSocket.write(d),
+							end: () => remoteSocket.end()
+						};
+					}, connectionToken)
+				);
 			}
 
 			return new Promise<vscode.ResolvedAuthority>((res, _rej) => {
 				const proxyServer = net.createServer(proxySocket => {
 					outputChannel.appendLine(`Proxy connection accepted`);
-					let remoteReady = true, localReady = true;
+					let remoteReady = true,
+						localReady = true;
 					const remoteSocket = net.createConnection({ port: serverAddr.port });
 					const onSocketError = (error: NodeJS.ErrnoException) => {
 						if (!isExpectedSocketCloseError(error)) {
@@ -335,14 +352,14 @@ export function activate(context: vscode.ExtensionContext) {
 					connectionPausedEvent.event(_ => handleConnectionPause());
 					handleConnectionPause();
 
-					proxySocket.on('data', async (data) => {
+					proxySocket.on('data', async data => {
 						await maybeSlowdown();
 						remoteReady = remoteSocket.write(data);
 						if (!remoteReady) {
 							proxySocket.pause();
 						}
 					});
-					remoteSocket.on('data', async (data) => {
+					remoteSocket.on('data', async data => {
 						await maybeSlowdown();
 						localReady = proxySocket.write(data);
 						if (!localReady) {
@@ -393,15 +410,18 @@ export function activate(context: vscode.ExtensionContext) {
 	}
 
 	const resolve = (authority: string): Thenable<vscode.ResolverResult> => {
-		return vscode.window.withProgress({
-			location: vscode.ProgressLocation.Notification,
-			title: 'Open TestResolver Remote ([details](command:vscode-testresolver.showLog))',
-			cancellable: false
-		}, async (progress) => {
-			const rr = await doResolve(authority, progress);
-			rr.tunnelFeatures = getTunnelFeatures();
-			return rr;
-		});
+		return vscode.window.withProgress(
+			{
+				location: vscode.ProgressLocation.Notification,
+				title: 'Open TestResolver Remote ([details](command:vscode-testresolver.showLog))',
+				cancellable: false
+			},
+			async progress => {
+				const rr = await doResolve(authority, progress);
+				rr.tunnelFeatures = getTunnelFeatures();
+				return rr;
+			}
+		);
 	};
 
 	const authorityResolverDisposable = vscode.workspace.registerRemoteAuthorityResolver('test', {
@@ -415,114 +435,135 @@ export function activate(context: vscode.ExtensionContext) {
 	context.subscriptions.push(authorityResolverDisposable);
 
 	if (process.platform === 'win32' && process.env[wslServerCommandEnvironmentVariable]) {
-		context.subscriptions.push(vscode.workspace.registerRemoteAuthorityResolver('wsl', {
-			resolve,
-			tunnelFactory,
-			showCandidatePort
-		}));
+		context.subscriptions.push(
+			vscode.workspace.registerRemoteAuthorityResolver('wsl', {
+				resolve,
+				tunnelFactory,
+				showCandidatePort
+			})
+		);
 	}
 
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.newWindow', () => {
-		return vscode.commands.executeCommand('vscode.newWindow', { remoteAuthority: 'test+test' });
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.currentWindow', () => {
-		return vscode.commands.executeCommand('vscode.newWindow', { remoteAuthority: 'test+test', reuseWindow: true });
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.currentWindowManaged', () => {
-		return vscode.commands.executeCommand('vscode.newWindow', { remoteAuthority: 'test+managed', reuseWindow: true });
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.newWindowWithError', () => {
-		return vscode.commands.executeCommand('vscode.newWindow', { remoteAuthority: 'test+error' });
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.killServerAndTriggerHandledError', () => {
-		authorityResolverDisposable.dispose();
-		if (extHostProcess) {
-			terminateProcess(extHostProcess, context.extensionPath);
-		}
-		vscode.workspace.registerRemoteAuthorityResolver('test', {
-			async resolve(_authority: string): Promise<vscode.ResolvedAuthority> {
-				setTimeout(async () => {
-					await vscode.window.showErrorMessage('Just a custom message.', { modal: true, useCustom: true }, 'OK', 'Great');
-				}, 2000);
-				throw vscode.RemoteAuthorityResolverError.NotAvailable('Intentional Error', true);
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.newWindow', () => {
+			return vscode.commands.executeCommand('vscode.newWindow', { remoteAuthority: 'test+test' });
+		})
+	);
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.currentWindow', () => {
+			return vscode.commands.executeCommand('vscode.newWindow', { remoteAuthority: 'test+test', reuseWindow: true });
+		})
+	);
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.currentWindowManaged', () => {
+			return vscode.commands.executeCommand('vscode.newWindow', { remoteAuthority: 'test+managed', reuseWindow: true });
+		})
+	);
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.newWindowWithError', () => {
+			return vscode.commands.executeCommand('vscode.newWindow', { remoteAuthority: 'test+error' });
+		})
+	);
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.killServerAndTriggerHandledError', () => {
+			authorityResolverDisposable.dispose();
+			if (extHostProcess) {
+				terminateProcess(extHostProcess, context.extensionPath);
 			}
-		});
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.showLog', () => {
-		if (outputChannel) {
-			outputChannel.show();
-		}
-	}));
+			vscode.workspace.registerRemoteAuthorityResolver('test', {
+				async resolve(_authority: string): Promise<vscode.ResolvedAuthority> {
+					setTimeout(async () => {
+						await vscode.window.showErrorMessage('Just a custom message.', { modal: true, useCustom: true }, 'OK', 'Great');
+					}, 2000);
+					throw vscode.RemoteAuthorityResolverError.NotAvailable('Intentional Error', true);
+				}
+			});
+		})
+	);
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.showLog', () => {
+			if (outputChannel) {
+				outputChannel.show();
+			}
+		})
+	);
 
 	const pauseStatusBarEntry = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
 	pauseStatusBarEntry.text = 'Remote connection paused. Click to undo';
 	pauseStatusBarEntry.command = 'vscode-testresolver.toggleConnectionPause';
 	pauseStatusBarEntry.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
 
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.toggleConnectionPause', () => {
-		if (!connectionPaused) {
-			connectionPaused = true;
-			pauseStatusBarEntry.show();
-		} else {
-			connectionPaused = false;
-			pauseStatusBarEntry.hide();
-		}
-		connectionPausedEvent.fire(connectionPaused);
-	}));
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.toggleConnectionPause', () => {
+			if (!connectionPaused) {
+				connectionPaused = true;
+				pauseStatusBarEntry.show();
+			} else {
+				connectionPaused = false;
+				pauseStatusBarEntry.hide();
+			}
+			connectionPausedEvent.fire(connectionPaused);
+		})
+	);
 
 	const slowdownStatusBarEntry = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left);
 	slowdownStatusBarEntry.text = 'Remote connection slowed down. Click to undo';
 	slowdownStatusBarEntry.command = 'vscode-testresolver.toggleConnectionSlowdown';
 	slowdownStatusBarEntry.backgroundColor = new vscode.ThemeColor('statusBarItem.errorBackground');
 
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.toggleConnectionSlowdown', () => {
-		if (!connectionSlowedDown) {
-			connectionSlowedDown = true;
-			slowdownStatusBarEntry.show();
-		} else {
-			connectionSlowedDown = false;
-			slowdownStatusBarEntry.hide();
-		}
-		connectionSlowedDownEvent.fire(connectionSlowedDown);
-	}));
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.toggleConnectionSlowdown', () => {
+			if (!connectionSlowedDown) {
+				connectionSlowedDown = true;
+				slowdownStatusBarEntry.show();
+			} else {
+				connectionSlowedDown = false;
+				slowdownStatusBarEntry.hide();
+			}
+			connectionSlowedDownEvent.fire(connectionSlowedDown);
+		})
+	);
 
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.openTunnel', async () => {
-		const result = await vscode.window.showInputBox({
-			prompt: 'Enter the remote port for the tunnel',
-			value: '5000',
-			validateInput: input => /^[\d]+$/.test(input) ? undefined : 'Not a valid number'
-		});
-		if (result) {
-			const port = Number.parseInt(result);
-			vscode.workspace.openTunnel({
-				remoteAddress: {
-					host: '127.0.0.1',
-					port: port
-				},
-				localAddressPort: port + 1
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.openTunnel', async () => {
+			const result = await vscode.window.showInputBox({
+				prompt: 'Enter the remote port for the tunnel',
+				value: '5000',
+				validateInput: input => (/^[\d]+$/.test(input) ? undefined : 'Not a valid number')
 			});
-		}
-
-	}));
-	context.subscriptions.push(vscode.commands.registerCommand('vscode-testresolver.startRemoteServer', async () => {
-		const result = await vscode.window.showInputBox({
-			prompt: 'Enter the port for the remote server',
-			value: '5000',
-			validateInput: input => /^[\d]+$/.test(input) ? undefined : 'Not a valid number'
-		});
-		if (result) {
-			runHTTPTestServer(Number.parseInt(result));
-		}
-
-	}));
+			if (result) {
+				const port = Number.parseInt(result);
+				vscode.workspace.openTunnel({
+					remoteAddress: {
+						host: '127.0.0.1',
+						port: port
+					},
+					localAddressPort: port + 1
+				});
+			}
+		})
+	);
+	context.subscriptions.push(
+		vscode.commands.registerCommand('vscode-testresolver.startRemoteServer', async () => {
+			const result = await vscode.window.showInputBox({
+				prompt: 'Enter the port for the remote server',
+				value: '5000',
+				validateInput: input => (/^[\d]+$/.test(input) ? undefined : 'Not a valid number')
+			});
+			if (result) {
+				runHTTPTestServer(Number.parseInt(result));
+			}
+		})
+	);
 	vscode.commands.executeCommand('setContext', 'forwardedPortsViewEnabled', true);
 }
 
-type ActionItem = (vscode.MessageItem & { execute: () => void });
+type ActionItem = vscode.MessageItem & { execute: () => void };
 
 function getActions(): ActionItem[] {
 	const actions: ActionItem[] = [];
-	const isDirty = vscode.workspace.textDocuments.some(d => d.isDirty) || vscode.workspace.workspaceFile && vscode.workspace.workspaceFile.scheme === 'untitled';
+	const isDirty =
+		vscode.workspace.textDocuments.some(d => d.isDirty) || (vscode.workspace.workspaceFile && vscode.workspace.workspaceFile.scheme === 'untitled');
 
 	actions.push({
 		title: 'Retry',
@@ -576,13 +617,15 @@ function sleep(ms: number): Promise<void> {
 
 async function waitForLocalPort(port: number): Promise<void> {
 	const deadline = Date.now() + 30_000;
-	while (!await new Promise<boolean>(resolve => {
-		const socket = net.createConnection({ host: '127.0.0.1', port }, () => {
-			socket.destroy();
-			resolve(true);
-		});
-		socket.on('error', () => resolve(false));
-	})) {
+	while (
+		!(await new Promise<boolean>(resolve => {
+			const socket = net.createConnection({ host: '127.0.0.1', port }, () => {
+				socket.destroy();
+				resolve(true);
+			});
+			socket.on('error', () => resolve(false));
+		}))
+	) {
 		if (Date.now() > deadline) {
 			throw vscode.RemoteAuthorityResolverError.NotAvailable(`Port ${port} is not reachable on 127.0.0.1`, true);
 		}
@@ -603,7 +646,11 @@ async function showCandidatePort(_host: string, port: number, _detail: string): 
 async function tunnelFactory(tunnelOptions: vscode.TunnelOptions, tunnelCreationOptions: vscode.TunnelCreationOptions): Promise<vscode.Tunnel> {
 	outputChannel.appendLine(`Tunnel factory request: Remote ${tunnelOptions.remoteAddress.port} -> local ${tunnelOptions.localAddressPort}`);
 	if (tunnelCreationOptions.elevationRequired) {
-		await vscode.window.showInformationMessage('This is a fake elevation message. A real resolver would show a native elevation prompt.', { modal: true }, 'Ok');
+		await vscode.window.showInformationMessage(
+			'This is a fake elevation message. A real resolver would show a native elevation prompt.',
+			{ modal: true },
+			'Ok'
+		);
 	}
 
 	return createTunnelService();

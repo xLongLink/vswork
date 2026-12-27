@@ -78,7 +78,34 @@ const OTHER_MATCH_HIGHLIGHT_NAME = 'chat-find-other-match';
  * Elements that do not interrupt the flow of a line, so `Hi <b>there</b>` reads as `Hi there`.
  * Anything else starts a new line, so the tail of one block cannot fuse with the head of the next.
  */
-const INLINE_TAGS = new Set(['A', 'ABBR', 'B', 'BDI', 'BDO', 'CITE', 'CODE', 'DATA', 'DEL', 'DFN', 'EM', 'I', 'INS', 'KBD', 'MARK', 'Q', 'S', 'SAMP', 'SMALL', 'SPAN', 'STRONG', 'SUB', 'SUP', 'TIME', 'U', 'VAR']);
+const INLINE_TAGS = new Set([
+	'A',
+	'ABBR',
+	'B',
+	'BDI',
+	'BDO',
+	'CITE',
+	'CODE',
+	'DATA',
+	'DEL',
+	'DFN',
+	'EM',
+	'I',
+	'INS',
+	'KBD',
+	'MARK',
+	'Q',
+	'S',
+	'SAMP',
+	'SMALL',
+	'SPAN',
+	'STRONG',
+	'SUB',
+	'SUP',
+	'TIME',
+	'U',
+	'VAR'
+]);
 
 /** The closest ancestor of `node` that starts a new line, at most `root`. */
 function nearestBlock(node: Node, root: HTMLElement): Element {
@@ -190,8 +217,7 @@ export function shouldCaptureFocusBeforeShow(wasVisible: boolean): boolean {
 }
 
 export function rangesEqual(a: Range, b: Range): boolean {
-	return a.startContainer === b.startContainer && a.startOffset === b.startOffset
-		&& a.endContainer === b.endContainer && a.endOffset === b.endOffset;
+	return a.startContainer === b.startContainer && a.startOffset === b.startOffset && a.endContainer === b.endContainer && a.endOffset === b.endOffset;
 }
 
 /** Breathing room kept between a revealed match and the edge of the transcript viewport. */
@@ -208,9 +234,7 @@ export function computeRevealScrollTop(scrollTop: number, renderHeight: number, 
 		return alignTop();
 	}
 	if (bottom > renderHeight - MATCH_REVEAL_PADDING) {
-		return bottom - top > renderHeight - 2 * MATCH_REVEAL_PADDING
-			? alignTop()
-			: Math.max(0, scrollTop + bottom - renderHeight + MATCH_REVEAL_PADDING);
+		return bottom - top > renderHeight - 2 * MATCH_REVEAL_PADDING ? alignTop() : Math.max(0, scrollTop + bottom - renderHeight + MATCH_REVEAL_PADDING);
 	}
 	return undefined;
 }
@@ -251,7 +275,6 @@ export function findMatchRangesInCodeBlock(codeBlock: CodeBlockPart, regex: RegE
 
 /** Finds text across a chat widget's logical transcript. */
 export class ChatFindWidget extends SimpleFindWidget implements IChatFindController {
-
 	private readonly _model: ChatFindModel;
 
 	private readonly _findWidgetVisibleKey: IContextKey<boolean>;
@@ -294,22 +317,30 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 		@IHoverService hoverService: IHoverService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IAccessibilityService accessibilityService: IAccessibilityService,
+		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
-		super({
-			showCommonFindToggles: true,
-			checkImeCompletionState: true,
-			showResultCount: true,
-			matchesLimit: MAX_FIND_MATCHES,
-			initialWidth: CHAT_FIND_WIDGET_INITIAL_WIDTH,
-			enableSash: true,
-			appendCaseSensitiveActionId: ChatFindCommandId.ToggleFindCaseSensitive,
-			appendRegexActionId: ChatFindCommandId.ToggleFindRegex,
-			appendWholeWordsActionId: ChatFindCommandId.ToggleFindWholeWord,
-			previousMatchActionId: ChatFindCommandId.FindPrevious,
-			nextMatchActionId: ChatFindCommandId.FindNext,
-			closeWidgetActionId: ChatFindCommandId.FindHide,
-		}, contextViewService, contextKeyService, hoverService, keybindingService, configurationService, accessibilityService);
+		super(
+			{
+				showCommonFindToggles: true,
+				checkImeCompletionState: true,
+				showResultCount: true,
+				matchesLimit: MAX_FIND_MATCHES,
+				initialWidth: CHAT_FIND_WIDGET_INITIAL_WIDTH,
+				enableSash: true,
+				appendCaseSensitiveActionId: ChatFindCommandId.ToggleFindCaseSensitive,
+				appendRegexActionId: ChatFindCommandId.ToggleFindRegex,
+				appendWholeWordsActionId: ChatFindCommandId.ToggleFindWholeWord,
+				previousMatchActionId: ChatFindCommandId.FindPrevious,
+				nextMatchActionId: ChatFindCommandId.FindNext,
+				closeWidgetActionId: ChatFindCommandId.FindHide
+			},
+			contextViewService,
+			contextKeyService,
+			hoverService,
+			keybindingService,
+			configurationService,
+			accessibilityService
+		);
 
 		this._targetWindow = dom.getWindow(this.host.transcriptDomNode);
 
@@ -317,41 +348,54 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 		this._findWidgetFocusedKey = ChatContextKeys.findWidgetFocused.bindTo(contextKeyService);
 		this._findInputFocusedKey = ChatContextKeys.findInputFocused.bindTo(contextKeyService);
 
-		this._model = this._register(new ChatFindModel(() => this.host.getItems(), () => this.host.getViewportAnchorItemId()));
+		this._model = this._register(
+			new ChatFindModel(
+				() => this.host.getItems(),
+				() => this.host.getViewportAnchorItemId()
+			)
+		);
 		this._register(this._model.onDidChangeMatches(() => this._onMatchesChanged()));
 
 		if (host.activeModel) {
-			this._register(runOnChange(host.activeModel, () => {
-				if (this.visible) {
-					this._close(false);
-				}
-				this._model.clear();
-			}));
+			this._register(
+				runOnChange(host.activeModel, () => {
+					if (this.visible) {
+						this._close(false);
+					}
+					this._model.clear();
+				})
+			);
 		}
 		if (host.transcriptVisible) {
-			this._register(runOnChange(host.transcriptVisible, visible => {
-				if (!visible) {
-					this._cancelSearchInterest();
-					this._searchDelayer.cancel();
-					this._pendingSearch = undefined;
-				} else if (this._isModelStale()) {
-					this._scheduleSearch();
-				} else {
+			this._register(
+				runOnChange(host.transcriptVisible, visible => {
+					if (!visible) {
+						this._cancelSearchInterest();
+						this._searchDelayer.cancel();
+						this._pendingSearch = undefined;
+					} else if (this._isModelStale()) {
+						this._scheduleSearch();
+					} else {
+						this._scheduleRecompute();
+					}
+				})
+			);
+		}
+		this._register(
+			this.host.onDidChangeContent(() => {
+				this._scheduleRecompute();
+			})
+		);
+		this._register(
+			this.host.onDidRerenderRow(template => {
+				if (template.currentElement && this._model.invalidateRenderedRow(template.currentElement)) {
 					this._scheduleRecompute();
 				}
-			}));
-		}
-		this._register(this.host.onDidChangeContent(() => {
-			this._scheduleRecompute();
-		}));
-		this._register(this.host.onDidRerenderRow(template => {
-			if (template.currentElement && this._model.invalidateRenderedRow(template.currentElement)) {
-				this._scheduleRecompute();
-			}
-			if (this.isVisible()) {
-				this._scheduleRepaint();
-			}
-		}));
+				if (this.isVisible()) {
+					this._scheduleRepaint();
+				}
+			})
+		);
 
 		dom.append(this.host.transcriptDomNode.parentElement ?? this.host.transcriptDomNode, this.getDomNode());
 	}
@@ -368,18 +412,22 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 			this._lastFocusedElement = this._targetWindow.document.activeElement as HTMLElement | undefined;
 			const model = this.host.activeModel?.get();
 			if (model?.olderHistoryCursor) {
-				this._historyListeners.add(runOnChange(model.olderHistoryCursor, () => {
-					this._historyReadFailed = false;
-					this._scheduleRecompute();
-				}));
+				this._historyListeners.add(
+					runOnChange(model.olderHistoryCursor, () => {
+						this._historyReadFailed = false;
+						this._scheduleRecompute();
+					})
+				);
 			}
 			if (model?.olderHistoryUnavailable) {
-				this._historyListeners.add(runOnChange(model.olderHistoryUnavailable, unavailable => {
-					if (unavailable) {
-						this._historyInterest.clear();
-					}
-					this._scheduleRecompute();
-				}));
+				this._historyListeners.add(
+					runOnChange(model.olderHistoryUnavailable, unavailable => {
+						if (unavailable) {
+							this._historyInterest.clear();
+						}
+						this._scheduleRecompute();
+					})
+				);
 			}
 		}
 		this._findWidgetVisibleKey.set(true);
@@ -529,10 +577,12 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 	private _isModelStale(): boolean {
 		const options = this._currentFindOptions();
 		const current = this._model.options;
-		return this.inputValue !== this._model.query
-			|| options.isRegex !== current.isRegex
-			|| options.matchCase !== current.matchCase
-			|| options.wholeWord !== current.wholeWord;
+		return (
+			this.inputValue !== this._model.query ||
+			options.isRegex !== current.isRegex ||
+			options.matchCase !== current.matchCase ||
+			options.wholeWord !== current.wholeWord
+		);
 	}
 
 	/**
@@ -548,11 +598,13 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 		this._cancelSearchInterest();
 		const search = this._searchDelayer.trigger(() => this._search());
 		this._pendingSearch = search;
-		search.catch(() => { }).finally(() => {
-			if (this._pendingSearch === search) {
-				this._pendingSearch = undefined;
-			}
-		});
+		search
+			.catch(() => {})
+			.finally(() => {
+				if (this._pendingSearch === search) {
+					this._pendingSearch = undefined;
+				}
+			});
 	}
 
 	private _cancelSearchInterest(): void {
@@ -578,14 +630,16 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 		if (!this.visible || this.host.transcriptVisible?.get() === false || this._isModelStale()) {
 			return;
 		}
-		this._recomputeDelayer.trigger(() => {
-			if (!this._refreshLoadedMatches()) {
-				this._scheduleRepaint();
-			}
-			if (!this._model.activeMatch && !this._historyReadFailed) {
-				this._seekOlder();
-			}
-		}).catch(() => { });
+		this._recomputeDelayer
+			.trigger(() => {
+				if (!this._refreshLoadedMatches()) {
+					this._scheduleRepaint();
+				}
+				if (!this._model.activeMatch && !this._historyReadFailed) {
+					this._seekOlder();
+				}
+			})
+			.catch(() => {});
 	}
 
 	/** Returns whether newly available text already satisfied the search for its first hit. */
@@ -613,7 +667,15 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 		}
 		const model = this.host.activeModel?.get();
 		const cursor = model?.olderHistoryCursor?.get();
-		if (!this.visible || this.host.transcriptVisible?.get() === false || !this._model.query || this._model.isInvalidRegex || !model?.loadOlderHistory || cursor === undefined || model.olderHistoryUnavailable?.get()) {
+		if (
+			!this.visible ||
+			this.host.transcriptVisible?.get() === false ||
+			!this._model.query ||
+			this._model.isInvalidRegex ||
+			!model?.loadOlderHistory ||
+			cursor === undefined ||
+			model.olderHistoryUnavailable?.get()
+		) {
 			return false;
 		}
 		this._recomputeDelayer.cancel();
@@ -624,7 +686,7 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 	}
 
 	private async _readUntilMatch(model: IChatModel, cursor: string, boundary: IChatFindMatch | undefined, previous: boolean): Promise<void> {
-		const token = cancelOnDispose(this._historyInterest.value = new DisposableStore());
+		const token = cancelOnDispose((this._historyInterest.value = new DisposableStore()));
 		this._historyReadFailed = false;
 		void this.updateResultCount();
 		const visited = new Set<string>();
@@ -692,7 +754,7 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 				return;
 			}
 			// A newer search may have started while awaiting, so re-check rather than assume.
-			await Promise.all(pending).catch(() => { });
+			await Promise.all(pending).catch(() => {});
 		}
 	}
 
@@ -710,15 +772,18 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 		const resultCount = this._model.matches.length;
 		let status: string | undefined;
 		if (searching) {
-			status = localize('chat.find.searchingHistory', "Searching…");
+			status = localize('chat.find.searchingHistory', 'Searching…');
 		} else if (this._historyReadFailed && resultCount) {
-			status = localize('chat.find.partialAfterFailure', "{0} of {1}+ (search incomplete)", this._model.activeIndex + 1, resultCount);
+			status = localize('chat.find.partialAfterFailure', '{0} of {1}+ (search incomplete)', this._model.activeIndex + 1, resultCount);
 		} else if (!resultCount && incomplete) {
-			status = localize('chat.find.searchIncomplete', "Search incomplete");
+			status = localize('chat.find.searchIncomplete', 'Search incomplete');
 		}
 		return {
-			resultIndex: this._model.activeIndex, resultCount, incomplete, status,
-			canRetry: !searching && !unavailable && hasOlder && !!model?.loadOlderHistory,
+			resultIndex: this._model.activeIndex,
+			resultCount,
+			incomplete,
+			status,
+			canRetry: !searching && !unavailable && hasOlder && !!model?.loadOlderHistory
 		};
 	}
 
@@ -844,12 +909,7 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 			return false;
 		}
 		const viewportTop = this.host.transcriptDomNode.getBoundingClientRect().top;
-		const scrollTop = computeRevealScrollTop(
-			this.host.getScrollTop(),
-			this.host.getRenderHeight(),
-			rect.top - viewportTop,
-			rect.bottom - viewportTop
-		);
+		const scrollTop = computeRevealScrollTop(this.host.getScrollTop(), this.host.getRenderHeight(), rect.top - viewportTop, rect.bottom - viewportTop);
 		if (scrollTop === undefined) {
 			return false;
 		}
@@ -870,9 +930,8 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 		if (rect.height > 0) {
 			return rect;
 		}
-		const element = range.startContainer.nodeType === this._targetWindow.Node.ELEMENT_NODE
-			? range.startContainer as Element
-			: range.startContainer.parentElement;
+		const element =
+			range.startContainer.nodeType === this._targetWindow.Node.ELEMENT_NODE ? (range.startContainer as Element) : range.startContainer.parentElement;
 		return element?.getBoundingClientRect();
 	}
 
@@ -886,9 +945,7 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 		if (!editorDomNode) {
 			return undefined;
 		}
-		const lineTop = editorDomNode.getBoundingClientRect().top
-			+ editor.getTopForLineNumber(codeMatch.range.startLineNumber)
-			- editor.getScrollTop();
+		const lineTop = editorDomNode.getBoundingClientRect().top + editor.getTopForLineNumber(codeMatch.range.startLineNumber) - editor.getScrollTop();
 		return { top: lineTop, bottom: lineTop + editor.getOption(EditorOption.lineHeight) };
 	}
 
@@ -911,7 +968,7 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 				matchCase: this._model.options.matchCase,
 				wholeWord: this._model.options.wholeWord,
 				global: true,
-				unicode: true,
+				unicode: true
 			});
 		} catch {
 			return undefined;
@@ -930,7 +987,10 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 				return [partRoot];
 			}
 		} else if (match.scopeStartPartIndex !== undefined && template?.renderedParts) {
-			const trailing = template.renderedParts.slice(match.scopeStartPartIndex).map(part => part?.domNode).filter(isDefined);
+			const trailing = template.renderedParts
+				.slice(match.scopeStartPartIndex)
+				.map(part => part?.domNode)
+				.filter(isDefined);
 			if (trailing.length) {
 				return trailing;
 			}
@@ -954,7 +1014,7 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 		for (const root of roots) {
 			const codeBlocks = [...this.host.editorsInUse()]
 				.filter(codeBlock => root.contains(codeBlock.element))
-				.sort((first, second) => first.element.compareDocumentPosition(second.element) & 4 ? -1 : 1);
+				.sort((first, second) => (first.element.compareDocumentPosition(second.element) & 4 ? -1 : 1));
 
 			findMatchRangesInDom(
 				root,
@@ -969,14 +1029,14 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 					locations.push({
 						node: codeBlock.element,
 						order,
-						match: { codeBlock, range: ranges[order] },
+						match: { codeBlock, range: ranges[order] }
 					});
 				}
 			}
 		}
-		locations.sort((first, second) => first.node === second.node
-			? first.order - second.order
-			: first.node.compareDocumentPosition(second.node) & 4 ? -1 : 1);
+		locations.sort((first, second) =>
+			first.node === second.node ? first.order - second.order : first.node.compareDocumentPosition(second.node) & 4 ? -1 : 1
+		);
 		return locations[match.occurrenceIndex]?.match;
 	}
 
@@ -1051,13 +1111,15 @@ export class ChatFindWidget extends SimpleFindWidget implements IChatFindControl
 				collection = codeBlock.editor.createDecorationsCollection();
 				this._codeDecorations.set(codeBlock, collection);
 			}
-			collection.set(decorations.map(({ range, current }) => ({
-				range,
-				options: {
-					description: current ? 'chat-find-current-match' : 'chat-find-other-match',
-					inlineClassName: current ? 'chat-find-current-match' : 'chat-find-other-match',
-				},
-			})));
+			collection.set(
+				decorations.map(({ range, current }) => ({
+					range,
+					options: {
+						description: current ? 'chat-find-current-match' : 'chat-find-other-match',
+						inlineClassName: current ? 'chat-find-current-match' : 'chat-find-other-match'
+					}
+				}))
+			);
 		}
 	}
 

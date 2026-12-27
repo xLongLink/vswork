@@ -37,7 +37,6 @@ export class InstanceContext {
 }
 
 export class TerminalContextActionRunner extends ActionRunner {
-
 	// eslint-disable-next-line ts-eslint-js/naming-convention
 	protected override async runAction(action: IAction, context?: SingleOrMany<InstanceContext>): Promise<void> {
 		if (Array.isArray(context) && context.every(e => e instanceof InstanceContext)) {
@@ -50,7 +49,14 @@ export class TerminalContextActionRunner extends ActionRunner {
 	}
 }
 
-const appearanceCommandIds: ReadonlySet<string> = new Set([TerminalCommandId.ChangeColorActiveTab, TerminalCommandId.ChangeColor, TerminalCommandId.ChangeIconActiveTab, TerminalCommandId.ChangeIcon, TerminalCommandId.RenameActiveTab, TerminalCommandId.Rename]);
+const appearanceCommandIds: ReadonlySet<string> = new Set([
+	TerminalCommandId.ChangeColorActiveTab,
+	TerminalCommandId.ChangeColor,
+	TerminalCommandId.ChangeIconActiveTab,
+	TerminalCommandId.ChangeIcon,
+	TerminalCommandId.RenameActiveTab,
+	TerminalCommandId.Rename
+]);
 
 /**
  * Replaces the adjacent Change Color... and Change Icon... items of a terminal tab or terminal editor tab context menu
@@ -76,7 +82,15 @@ export function withTerminalAppearanceActions(actions: readonly IAction[], appea
  * @param appearanceActions The appearance items to show in place of the Change Color... and Change Icon... items. They
  * are disposed when the menu hides.
  */
-export function openContextMenu(targetWindow: Window, anchor: MouseEvent | HTMLElement, contextInstances: SingleOrMany<ITerminalInstance> | undefined, menu: IMenu, contextMenuService: IContextMenuService, extraActions?: IAction[], appearanceActions?: readonly (IAction & IDisposable)[]): void {
+export function openContextMenu(
+	targetWindow: Window,
+	anchor: MouseEvent | HTMLElement,
+	contextInstances: SingleOrMany<ITerminalInstance> | undefined,
+	menu: IMenu,
+	contextMenuService: IContextMenuService,
+	extraActions?: IAction[],
+	appearanceActions?: readonly (IAction & IDisposable)[]
+): void {
 	const menuAnchor = isHTMLElement(anchor) ? anchor : new StandardMouseEvent(targetWindow, anchor);
 
 	const menuActions = getFlatContextMenuActions(menu.getActions({ shouldForwardArgs: true }));

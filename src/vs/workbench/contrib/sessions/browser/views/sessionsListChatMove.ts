@@ -21,8 +21,7 @@ import { SessionMoveRefusedError } from '../../common/sessionsProvider.js';
  * hidden. Contributions that can read `ChatContextKeys.enabled` also require it.
  */
 export function isChatMoveDndEnabled(configurationService: IConfigurationService, chatEntitlementService: IChatEntitlementService): boolean {
-	return configurationService.getValue<boolean>(ChatMoveSettingId.Enabled) === true
-		&& !chatEntitlementService.sentiment.hidden;
+	return configurationService.getValue<boolean>(ChatMoveSettingId.Enabled) === true && !chatEntitlementService.sentiment.hidden;
 }
 
 /**
@@ -30,8 +29,10 @@ export function isChatMoveDndEnabled(configurationService: IConfigurationService
  * and chats with their own agents are enabled.
  */
 export function isCrossAgentChatMoveEnabled(configurationService: IConfigurationService): boolean {
-	return configurationService.getValue<boolean>(ChatMoveSettingId.Enabled) === true
-		&& configurationService.getValue<boolean>(ChatProvidersSettingId.Enabled) === true;
+	return (
+		configurationService.getValue<boolean>(ChatMoveSettingId.Enabled) === true &&
+		configurationService.getValue<boolean>(ChatProvidersSettingId.Enabled) === true
+	);
 }
 
 /**
@@ -42,12 +43,14 @@ export function isCrossAgentChatMoveEnabled(configurationService: IConfiguration
  * moved chat, which keeps its agent.
  */
 export function canMoveIntoSession(source: ISession, target: ISession, harness?: string): boolean {
-	return target.sessionId !== source.sessionId
-		&& target.providerId === source.providerId
-		&& (target.sessionType === source.sessionType || (harness !== undefined && !!target.capabilities.get().supportsChatHarnesses?.includes(harness)))
-		&& !target.isArchived.get()
-		&& target.status.get() !== SessionStatus.Untitled
-		&& target.capabilities.get().supportsMultipleChats;
+	return (
+		target.sessionId !== source.sessionId &&
+		target.providerId === source.providerId &&
+		(target.sessionType === source.sessionType || (harness !== undefined && !!target.capabilities.get().supportsChatHarnesses?.includes(harness))) &&
+		!target.isArchived.get() &&
+		target.status.get() !== SessionStatus.Untitled &&
+		target.capabilities.get().supportsMultipleChats
+	);
 }
 
 /**
@@ -57,7 +60,11 @@ export function canMoveIntoSession(source: ISession, target: ISession, harness?:
 export function getChatMoveAppendAnchor(session: ISession, exclude?: IChat): IChat | undefined {
 	const chats = session.chats.get();
 	for (let i = chats.length - 1; i >= 0; i--) {
-		if (chats[i].origin?.kind !== ChatOriginKind.Tool && chats[i].interactivity.get() !== ChatInteractivity.Hidden && chats[i].resource.toString() !== exclude?.resource.toString()) {
+		if (
+			chats[i].origin?.kind !== ChatOriginKind.Tool &&
+			chats[i].interactivity.get() !== ChatInteractivity.Hidden &&
+			chats[i].resource.toString() !== exclude?.resource.toString()
+		) {
 			return chats[i];
 		}
 	}
@@ -89,7 +96,13 @@ function getMovedChatHarness(source: ISession, chat: IChat, crossAgent: boolean 
  * when its provider can't move it. With `crossAgent` (see {@link isCrossAgentChatMoveEnabled}), also the sessions of
  * other agents that offer the chat's harness.
  */
-export function getChatMoveDestinations(source: ISession, chat: IChat, sessions: readonly ISession[], sessionsManagementService: Pick<ISessionsManagementService, 'canMoveChat'>, crossAgent?: boolean): ISessionsListMoveDestination[] {
+export function getChatMoveDestinations(
+	source: ISession,
+	chat: IChat,
+	sessions: readonly ISession[],
+	sessionsManagementService: Pick<ISessionsManagementService, 'canMoveChat'>,
+	crossAgent?: boolean
+): ISessionsListMoveDestination[] {
 	if (!sessionsManagementService.canMoveChat(source, chat)) {
 		return [];
 	}
@@ -102,7 +115,12 @@ export function getChatMoveDestinations(source: ISession, chat: IChat, sessions:
  * when its provider can't move it. With `crossAgent`, also the sessions of other agents that offer the harness of its
  * main chat.
  */
-export function getSessionMoveDestinations(source: ISession, sessions: readonly ISession[], sessionsManagementService: Pick<ISessionsManagementService, 'canMoveSessionUnder'>, crossAgent?: boolean): ISessionsListMoveDestination[] {
+export function getSessionMoveDestinations(
+	source: ISession,
+	sessions: readonly ISession[],
+	sessionsManagementService: Pick<ISessionsManagementService, 'canMoveSessionUnder'>,
+	crossAgent?: boolean
+): ISessionsListMoveDestination[] {
 	if (!sessionsManagementService.canMoveSessionUnder(source)) {
 		return [];
 	}
@@ -180,7 +198,13 @@ export type SessionsListChatDrop =
  * With `crossAgent` (see {@link isCrossAgentChatMoveEnabled}), it can also drop into sessions of other agents that
  * offer its harness.
  */
-export function getSessionsListChatDrop(source: ISession, chat: IChat, target: ISessionsListChatDropTarget | undefined, positionsShown: boolean, crossAgent?: boolean): SessionsListChatDrop | undefined {
+export function getSessionsListChatDrop(
+	source: ISession,
+	chat: IChat,
+	target: ISessionsListChatDropTarget | undefined,
+	positionsShown: boolean,
+	crossAgent?: boolean
+): SessionsListChatDrop | undefined {
 	const session = target?.session;
 	if (!target || !session) {
 		return target?.groupId !== undefined ? { kind: 'newSession', groupId: target.groupId } : { kind: 'newSession' };
@@ -189,7 +213,9 @@ export function getSessionsListChatDrop(source: ISession, chat: IChat, target: I
 	if (!positionsShown && isOwnSession) {
 		return undefined;
 	}
-	const append = isOwnSession ? { session, after: getChatMoveAppendAnchor(session, chat) } : getChatMoveAppendDestination(source, session, chat, getMovedChatHarness(source, chat, crossAgent));
+	const append = isOwnSession
+		? { session, after: getChatMoveAppendAnchor(session, chat) }
+		: getChatMoveAppendDestination(source, session, chat, getMovedChatHarness(source, chat, crossAgent));
 	if (!append) {
 		return undefined;
 	}
@@ -252,7 +278,12 @@ export type SessionsListSessionDrop =
  * session's row: the session goes to its end.
  * With `crossAgent`, it can also nest under sessions of other agents that offer the harness of its main chat.
  */
-export function getSessionsListSessionDrop(source: ISession, target: ISessionsListSessionDropTarget, positionsShown: boolean, crossAgent?: boolean): SessionsListSessionDrop | undefined {
+export function getSessionsListSessionDrop(
+	source: ISession,
+	target: ISessionsListSessionDropTarget,
+	positionsShown: boolean,
+	crossAgent?: boolean
+): SessionsListSessionDrop | undefined {
 	const { session, quarter } = target;
 	const chat = positionsShown ? target.chat : undefined;
 	if (!target.chat && quarter === ListViewTargetSector.TOP && target.isManuallyOrdered() && target.canPlace('before')) {
@@ -300,22 +331,24 @@ function getSessionsListMoveMessages(move: SessionsListMove): ISessionsListMoveM
 		const target = move.destination.title.get();
 		return {
 			success: localize('sessionsMove.movedSession', "Moved session '{0}' into '{1}'", title, target),
-			failure: reason => reason === undefined
-				? localize('sessionsMove.sessionFailedUnexpectedly', "Could not move session '{0}'.", title)
-				: localize('sessionsMove.sessionFailed', "Could not move session '{0}'. {1}", title, reason),
-			log: 'Moving a session failed',
+			failure: reason =>
+				reason === undefined
+					? localize('sessionsMove.sessionFailedUnexpectedly', "Could not move session '{0}'.", title)
+					: localize('sessionsMove.sessionFailed', "Could not move session '{0}'. {1}", title, reason),
+			log: 'Moving a session failed'
 		};
 	}
 	const title = move.chat.title.get();
-	const failure = (reason: string | undefined) => reason === undefined
-		? localize('sessionsMove.chatFailedUnexpectedly', "Could not move '{0}'.", title)
-		: localize('sessionsMove.chatFailed', "Could not move '{0}'. {1}", title, reason);
+	const failure = (reason: string | undefined) =>
+		reason === undefined
+			? localize('sessionsMove.chatFailedUnexpectedly', "Could not move '{0}'.", title)
+			: localize('sessionsMove.chatFailed', "Could not move '{0}'. {1}", title, reason);
 	const log = 'Moving a chat failed';
 	if (move.destination.kind === 'newSession') {
 		return {
 			success: localize('sessionsMove.movedToNewSession', "Moved '{0}' to a new session", title),
 			failure,
-			log,
+			log
 		};
 	}
 	if (isReorder(move)) {
@@ -324,14 +357,14 @@ function getSessionsListMoveMessages(move: SessionsListMove): ISessionsListMoveM
 				? localize('sessionsMove.reorderedAfter', "Moved '{0}' after '{1}'", title, move.destination.after.title.get())
 				: localize('sessionsMove.reorderedFirst', "Moved '{0}' to the start", title),
 			failure,
-			log,
+			log
 		};
 	}
 	const target = move.destination.session.title.get();
 	return {
 		success: localize('sessionsMove.moved', "Moved '{0}' into '{1}'", title, target),
 		failure,
-		log,
+		log
 	};
 }
 
@@ -351,7 +384,7 @@ export async function runSessionsListMove(
 	sessionsManagementService: ISessionsManagementService,
 	notificationService: INotificationService,
 	logService: ILogService,
-	options?: ISessionsListMoveOptions,
+	options?: ISessionsListMoveOptions
 ): Promise<boolean> {
 	const messages = getSessionsListMoveMessages(move);
 	const watched = options?.watch?.(move);

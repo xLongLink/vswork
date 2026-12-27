@@ -53,7 +53,11 @@ export class AgentHostModelSourceStatusService extends Disposable implements IAg
 	}
 
 	setServedModels(locallyServedModels: ReadonlySet<string>, servingAuthorities: ReadonlySet<string>, servableAuthorities: ReadonlySet<string>): void {
-		if (!setEquals(locallyServedModels, this._locallyServedModels) || !setEquals(servingAuthorities, this._servingAuthorities) || !setEquals(servableAuthorities, this._servableAuthorities)) {
+		if (
+			!setEquals(locallyServedModels, this._locallyServedModels) ||
+			!setEquals(servingAuthorities, this._servingAuthorities) ||
+			!setEquals(servableAuthorities, this._servableAuthorities)
+		) {
 			this._locallyServedModels = locallyServedModels;
 			this._servingAuthorities = servingAuthorities;
 			this._servableAuthorities = servableAuthorities;

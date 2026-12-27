@@ -26,7 +26,21 @@ import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { isContributionEnabled } from '../../chat/common/enablement.js';
 import { ChatResponseResource, getAttachableImageExtension } from '../../chat/common/model/chatModel.js';
 import { LanguageModelPartAudience } from '../../chat/common/languageModels.js';
-import { CountTokensCallback, ILanguageModelToolsService, IPreparedToolInvocation, IToolConfirmationMessages, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, IToolResultInputOutputDetails, ToolDataSource, ToolProgress, ToolSet } from '../../chat/common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	ILanguageModelToolsService,
+	IPreparedToolInvocation,
+	IToolConfirmationMessages,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	IToolResultInputOutputDetails,
+	ToolDataSource,
+	ToolProgress,
+	ToolSet
+} from '../../chat/common/tools/languageModelToolsService.js';
 import { IMcpRegistry } from './mcpRegistryTypes.js';
 import { IMcpServer, IMcpService, IMcpTool, IMcpToolResourceLinkContents, McpResourceURI, McpToolResourceLinkMimeType, McpToolVisibility } from './mcpTypes.js';
 import { mcpServerToSourceData } from './mcpTypesUtils.js';
@@ -39,7 +53,6 @@ interface ISyncedToolData {
 }
 
 export class McpLanguageModelToolContribution extends Disposable implements IWorkbenchContribution {
-
 	public static readonly ID = 'workbench.contrib.mcp.languageModelTools';
 
 	constructor(
@@ -47,7 +60,7 @@ export class McpLanguageModelToolContribution extends Disposable implements IWor
 		@IMcpService mcpService: IMcpService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IMcpRegistry private readonly _mcpRegistry: IMcpRegistry,
-		@ILifecycleService private readonly lifecycleService: ILifecycleService,
+		@ILifecycleService private readonly lifecycleService: ILifecycleService
 	) {
 		super();
 
@@ -55,148 +68,150 @@ export class McpLanguageModelToolContribution extends Disposable implements IWor
 
 		// Keep tools in sync with the tools service.
 		const previous = this._register(new DisposableMap<IMcpServer, Rec>());
-		this._register(autorun(reader => {
-			const servers = mcpService.servers.read(reader);
+		this._register(
+			autorun(reader => {
+				const servers = mcpService.servers.read(reader);
 
-			const toDelete = new Set(previous.keys());
-			for (const server of servers) {
-				// Skip disabled servers — don't register their tools.
-				if (!isContributionEnabled(server.enablement.read(reader))) {
-					continue;
-				}
-
-				const previousRec = previous.get(server);
-				if (previousRec) {
-					toDelete.delete(server);
-					if (!previousRec.source || equals(previousRec.source, mcpServerToSourceData(server, reader))) {
-						continue; // same definition, no need to update
+				const toDelete = new Set(previous.keys());
+				for (const server of servers) {
+					// Skip disabled servers — don't register their tools.
+					if (!isContributionEnabled(server.enablement.read(reader))) {
+						continue;
 					}
 
-					previousRec.dispose();
+					const previousRec = previous.get(server);
+					if (previousRec) {
+						toDelete.delete(server);
+						if (!previousRec.source || equals(previousRec.source, mcpServerToSourceData(server, reader))) {
+							continue; // same definition, no need to update
+						}
+
+						previousRec.dispose();
+					}
+
+					const store = new DisposableStore();
+					const rec: Rec = { dispose: () => store.dispose() };
+					const toolSet = new Lazy(() => {
+						const source = (rec.source = mcpServerToSourceData(server));
+						const referenceName = server.definition.label.toLowerCase().replace(/\s+/g, '-'); // see issue https://github.com/microsoft/vscode/issues/278152
+						const toolSet = store.add(
+							this._toolsService.createToolSet(source, server.definition.id, referenceName, {
+								icon: Codicon.mcp,
+								description: localize('mcp.toolset', '{0}: All Tools', server.definition.label),
+								deprecated: true
+							})
+						);
+
+						return { toolSet, source };
+					});
+
+					this._syncTools(server, toolSet, store);
+					previous.set(server, rec);
 				}
 
-				const store = new DisposableStore();
-				const rec: Rec = { dispose: () => store.dispose() };
-				const toolSet = new Lazy(() => {
-					const source = rec.source = mcpServerToSourceData(server);
-					const referenceName = server.definition.label.toLowerCase().replace(/\s+/g, '-'); // see issue https://github.com/microsoft/vscode/issues/278152
-					const toolSet = store.add(this._toolsService.createToolSet(
-						source,
-						server.definition.id,
-						referenceName,
-						{
-							icon: Codicon.mcp,
-							description: localize('mcp.toolset', "{0}: All Tools", server.definition.label),
-							deprecated: true,
-						}
-					));
-
-					return { toolSet, source };
-				});
-
-				this._syncTools(server, toolSet, store);
-				previous.set(server, rec);
-			}
-
-			for (const key of toDelete) {
-				previous.deleteAndDispose(key);
-			}
-		}));
+				for (const key of toDelete) {
+					previous.deleteAndDispose(key);
+				}
+			})
+		);
 	}
 
 	private _syncTools(server: IMcpServer, collectionData: Lazy<{ toolSet: ToolSet; source: ToolDataSource }>, store: DisposableStore) {
-		const tools = new Map</* tool ID */string, ISyncedToolData>();
+		const tools = new Map</* tool ID */ string, ISyncedToolData>();
 
-		const collectionObservable = this._mcpRegistry.collections.map(collections =>
-			collections.find(c => c.id === server.collection.id));
+		const collectionObservable = this._mcpRegistry.collections.map(collections => collections.find(c => c.id === server.collection.id));
 
-		store.add(autorun(reader => {
-			const toDelete = new Set(tools.keys());
+		store.add(
+			autorun(reader => {
+				const toDelete = new Set(tools.keys());
 
-			// toRegister is deferred until deleting tools that moving a tool between
-			// servers (or deleting one instance of a multi-instance server) doesn't cause an error.
-			const toRegister: (() => void)[] = [];
-			const registerTool = (tool: IMcpTool, toolData: IToolData, store: DisposableStore) => {
-				store.add(this._toolsService.registerTool(toolData, this._instantiationService.createInstance(McpToolImplementation, tool, server)));
-				store.add(collectionData.value.toolSet.addTool(toolData));
-			};
-
-			// Don't bother cleaning up tools internally during shutdown. This just costs time for no benefit.
-			if (this.lifecycleService.willShutdown) {
-				return;
-			}
-
-			const collection = collectionObservable.read(reader);
-			if (!collection) {
-				tools.forEach(t => t.store.dispose());
-				tools.clear();
-				return;
-			}
-
-			for (const tool of server.tools.read(reader)) {
-				// Skip app-only tools - they should not be registered with the language model tools service
-				if (!(tool.visibility & McpToolVisibility.Model)) {
-					continue;
-				}
-
-				const existing = tools.get(tool.id);
-				const icons = tool.icons.getUrl(22);
-				const toolData: IToolData = {
-					id: tool.id,
-					source: collectionData.value.source,
-					icon: icons || Codicon.tools,
-					// duplicative: https://github.com/modelcontextprotocol/modelcontextprotocol/pull/813
-					displayName: tool.definition.annotations?.title || tool.definition.title || tool.definition.name,
-					toolReferenceName: tool.referenceName,
-					modelDescription: tool.definition.description ?? '',
-					userDescription: tool.definition.description ?? '',
-					inputSchema: tool.definition.inputSchema,
-					canBeReferencedInPrompt: true,
-					alwaysDisplayInputOutput: true,
-					canRequestPreApproval: !tool.definition.annotations?.readOnlyHint,
-					canRequestPostApproval: !!tool.definition.annotations?.openWorldHint,
-					runsInWorkspace: collection?.scope === StorageScope.WORKSPACE || !!collection?.remoteAuthority,
-					tags: ['mcp'],
+				// toRegister is deferred until deleting tools that moving a tool between
+				// servers (or deleting one instance of a multi-instance server) doesn't cause an error.
+				const toRegister: (() => void)[] = [];
+				const registerTool = (tool: IMcpTool, toolData: IToolData, store: DisposableStore) => {
+					store.add(this._toolsService.registerTool(toolData, this._instantiationService.createInstance(McpToolImplementation, tool, server)));
+					store.add(collectionData.value.toolSet.addTool(toolData));
 				};
 
-				if (existing) {
-					if (!equals(existing.toolData, toolData)) {
-						existing.toolData = toolData;
-						existing.store.clear();
-						// We need to re-register both the data and implementation, as the
-						// implementation is discarded when the data is removed (#245921)
-						registerTool(tool, toolData, existing.store);
+				// Don't bother cleaning up tools internally during shutdown. This just costs time for no benefit.
+				if (this.lifecycleService.willShutdown) {
+					return;
+				}
+
+				const collection = collectionObservable.read(reader);
+				if (!collection) {
+					tools.forEach(t => t.store.dispose());
+					tools.clear();
+					return;
+				}
+
+				for (const tool of server.tools.read(reader)) {
+					// Skip app-only tools - they should not be registered with the language model tools service
+					if (!(tool.visibility & McpToolVisibility.Model)) {
+						continue;
 					}
-					toDelete.delete(tool.id);
-				} else {
-					const store = new DisposableStore();
-					toRegister.push(() => registerTool(tool, toolData, store));
-					tools.set(tool.id, { toolData, store });
-				}
-			}
 
-			for (const id of toDelete) {
-				const tool = tools.get(id);
-				if (tool) {
+					const existing = tools.get(tool.id);
+					const icons = tool.icons.getUrl(22);
+					const toolData: IToolData = {
+						id: tool.id,
+						source: collectionData.value.source,
+						icon: icons || Codicon.tools,
+						// duplicative: https://github.com/modelcontextprotocol/modelcontextprotocol/pull/813
+						displayName: tool.definition.annotations?.title || tool.definition.title || tool.definition.name,
+						toolReferenceName: tool.referenceName,
+						modelDescription: tool.definition.description ?? '',
+						userDescription: tool.definition.description ?? '',
+						inputSchema: tool.definition.inputSchema,
+						canBeReferencedInPrompt: true,
+						alwaysDisplayInputOutput: true,
+						canRequestPreApproval: !tool.definition.annotations?.readOnlyHint,
+						canRequestPostApproval: !!tool.definition.annotations?.openWorldHint,
+						runsInWorkspace: collection?.scope === StorageScope.WORKSPACE || !!collection?.remoteAuthority,
+						tags: ['mcp']
+					};
+
+					if (existing) {
+						if (!equals(existing.toolData, toolData)) {
+							existing.toolData = toolData;
+							existing.store.clear();
+							// We need to re-register both the data and implementation, as the
+							// implementation is discarded when the data is removed (#245921)
+							registerTool(tool, toolData, existing.store);
+						}
+						toDelete.delete(tool.id);
+					} else {
+						const store = new DisposableStore();
+						toRegister.push(() => registerTool(tool, toolData, store));
+						tools.set(tool.id, { toolData, store });
+					}
+				}
+
+				for (const id of toDelete) {
+					const tool = tools.get(id);
+					if (tool) {
+						tool.store.dispose();
+						tools.delete(id);
+					}
+				}
+
+				for (const fn of toRegister) {
+					fn();
+				}
+
+				// Important: flush tool updates when the server is fully registered so that
+				// any consuming (e.g. autostarting) requests have the tools available immediately.
+				this._toolsService.flushToolUpdates();
+			})
+		);
+
+		store.add(
+			toDisposable(() => {
+				for (const tool of tools.values()) {
 					tool.store.dispose();
-					tools.delete(id);
 				}
-			}
-
-			for (const fn of toRegister) {
-				fn();
-			}
-
-			// Important: flush tool updates when the server is fully registered so that
-			// any consuming (e.g. autostarting) requests have the tools available immediately.
-			this._toolsService.flushToolUpdates();
-		}));
-
-		store.add(toDisposable(() => {
-			for (const tool of tools.values()) {
-				tool.store.dispose();
-			}
-		}));
+			})
+		);
 	}
 }
 
@@ -207,8 +222,8 @@ class McpToolImplementation implements IToolImpl {
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IProductService private readonly _productService: IProductService,
 		@IFileService private readonly _fileService: IFileService,
-		@IImageResizeService private readonly _imageResizeService: IImageResizeService,
-	) { }
+		@IImageResizeService private readonly _imageResizeService: IImageResizeService
+	) {}
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext): Promise<IPreparedToolInvocation> {
 		const tool = this._tool;
@@ -226,13 +241,13 @@ class McpToolImplementation implements IToolImpl {
 		);
 
 		// duplicative: https://github.com/modelcontextprotocol/modelcontextprotocol/pull/813
-		const title = tool.definition.annotations?.title || tool.definition.title || ('`' + tool.definition.name + '`');
+		const title = tool.definition.annotations?.title || tool.definition.title || '`' + tool.definition.name + '`';
 
 		let confirm: IToolConfirmationMessages | undefined;
 		if (!isSandboxedServer) {
 			confirm = {};
 			if (!tool.definition.annotations?.readOnlyHint) {
-				confirm.title = new MarkdownString(localize('msg.title', "Run {0}", title));
+				confirm.title = new MarkdownString(localize('msg.title', 'Run {0}', title));
 				confirm.message = new MarkdownString(tool.definition.description, { supportThemeIcons: true });
 				confirm.disclaimer = mcpToolWarning;
 				confirm.allowAutoConfirm = true;
@@ -246,50 +261,59 @@ class McpToolImplementation implements IToolImpl {
 
 		return {
 			confirmationMessages: confirm,
-			invocationMessage: new MarkdownString(localize('msg.run', "Running {0}", title)),
-			pastTenseMessage: new MarkdownString(localize('msg.ran', "Ran {0} ", title)),
-			originMessage: localize('msg.subtitle', "{0} (MCP Server)", server.definition.label),
+			invocationMessage: new MarkdownString(localize('msg.run', 'Running {0}', title)),
+			pastTenseMessage: new MarkdownString(localize('msg.ran', 'Ran {0} ', title)),
+			originMessage: localize('msg.subtitle', '{0} (MCP Server)', server.definition.label),
 			toolSpecificData: {
 				kind: 'input',
 				rawInput: context.parameters,
-				mcpAppData: mcpUiEnabled && tool.uiResourceUri ? {
-					kind: 'local',
-					resourceUri: tool.uiResourceUri,
-					serverDefinitionId: server.definition.id,
-					collectionId: server.collection.id,
-				} : undefined,
+				mcpAppData:
+					mcpUiEnabled && tool.uiResourceUri
+						? {
+								kind: 'local',
+								resourceUri: tool.uiResourceUri,
+								serverDefinitionId: server.definition.id,
+								collectionId: server.collection.id
+							}
+						: undefined
 			}
 		};
 	}
 
 	async invoke(invocation: IToolInvocation, _countTokens: CountTokensCallback, progress: ToolProgress, token: CancellationToken) {
-
 		const result: IToolResult = {
 			content: []
 		};
 
-		const callResult = await this._tool.callWithProgress(invocation.parameters as Record<string, unknown>, progress, {
-			chatRequestId: invocation.chatRequestId,
-			chatSessionResource: invocation.context?.sessionResource,
-			traceparent: invocation.traceparent,
-			tracestate: invocation.tracestate,
-		}, token);
+		const callResult = await this._tool.callWithProgress(
+			invocation.parameters as Record<string, unknown>,
+			progress,
+			{
+				chatRequestId: invocation.chatRequestId,
+				chatSessionResource: invocation.context?.sessionResource,
+				traceparent: invocation.traceparent,
+				tracestate: invocation.tracestate
+			},
+			token
+		);
 		const details: Mutable<IToolResultInputOutputDetails> = {
 			input: JSON.stringify(invocation.parameters, undefined, 2),
 			output: [],
-			isError: callResult.isError === true,
+			isError: callResult.isError === true
 		};
 
 		for (const item of callResult.content) {
-			const audience = item.annotations?.audience?.map(a => {
-				if (a === 'assistant') {
-					return LanguageModelPartAudience.Assistant;
-				} else if (a === 'user') {
-					return LanguageModelPartAudience.User;
-				} else {
-					return undefined;
-				}
-			}).filter(isDefined);
+			const audience = item.annotations?.audience
+				?.map(a => {
+					if (a === 'assistant') {
+						return LanguageModelPartAudience.Assistant;
+					} else if (a === 'user') {
+						return LanguageModelPartAudience.User;
+					} else {
+						return undefined;
+					}
+				})
+				.filter(isDefined);
 
 			// Explicit user parts get pushed to progress to show in the status UI
 			if (audience?.includes(LanguageModelPartAudience.User)) {
@@ -320,8 +344,8 @@ class McpToolImplementation implements IToolImpl {
 					audience,
 					value: {
 						mimeType: McpToolResourceLinkMimeType,
-						data: VSBuffer.fromString(JSON.stringify(json)),
-					},
+						data: VSBuffer.fromString(JSON.stringify(json))
+					}
 				});
 			};
 
@@ -346,7 +370,7 @@ class McpToolImplementation implements IToolImpl {
 					type: 'ref',
 					uri,
 					audience,
-					mimeType: item.mimeType,
+					mimeType: item.mimeType
 				});
 
 				if (isForModel) {
@@ -356,7 +380,10 @@ class McpToolImplementation implements IToolImpl {
 							audience,
 							value: {
 								mimeType: item.mimeType,
-								data: await this._fileService.readFile(uri).then(f => f.value).catch(() => VSBuffer.alloc(0)),
+								data: await this._fileService
+									.readFile(uri)
+									.then(f => f.value)
+									.catch(() => VSBuffer.alloc(0))
 							}
 						});
 					} else {
@@ -375,11 +402,18 @@ class McpToolImplementation implements IToolImpl {
 						mimeType: item.resource.mimeType,
 						value: 'blob' in item.resource ? item.resource.blob : item.resource.text,
 						audience,
-						asResource: true,
+						asResource: true
 					});
 
 					if (isForModel) {
-						const permalink = invocation.context && ChatResponseResource.createUri(invocation.context.sessionResource, invocation.chatStreamToolCallId || invocation.callId, result.content.length, basename(uri));
+						const permalink =
+							invocation.context &&
+							ChatResponseResource.createUri(
+								invocation.context.sessionResource,
+								invocation.chatStreamToolCallId || invocation.callId,
+								result.content.length,
+								basename(uri)
+							);
 						addAsLinkedResource(permalink || uri, item.resource.mimeType);
 					}
 				}
@@ -387,7 +421,12 @@ class McpToolImplementation implements IToolImpl {
 		}
 
 		if (callResult.structuredContent) {
-			details.output.push({ type: 'embed', isText: true, value: JSON.stringify(callResult.structuredContent, null, 2), audience: [LanguageModelPartAudience.Assistant] });
+			details.output.push({
+				type: 'embed',
+				isText: true,
+				value: JSON.stringify(callResult.structuredContent, null, 2),
+				audience: [LanguageModelPartAudience.Assistant]
+			});
 			result.content.push({ kind: 'text', value: JSON.stringify(callResult.structuredContent), audience: [LanguageModelPartAudience.Assistant] });
 		}
 
@@ -399,5 +438,4 @@ class McpToolImplementation implements IToolImpl {
 		result.toolResultDetails = details;
 		return result;
 	}
-
 }

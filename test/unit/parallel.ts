@@ -95,7 +95,9 @@ function getWorkerCount(value: string | undefined): number {
 	const memoryLimit = Math.floor(os.totalmem() / (2 * 1024 ** 3));
 	const capped = Math.max(1, Math.min(count, cpuLimit, memoryLimit));
 	if (capped < count) {
-		console.log(`Using ${capped} instead of ${count} worker processes: ${cpuLimit} CPUs and ${Math.round(os.totalmem() / 1024 ** 3)} GB of memory available`);
+		console.log(
+			`Using ${capped} instead of ${count} worker processes: ${cpuLimit} CPUs and ${Math.round(os.totalmem() / 1024 ** 3)} GB of memory available`
+		);
 	}
 	return capped;
 }
@@ -118,7 +120,9 @@ const FILES_PER_WORKER = 75;
 function getWorkerCountForFiles(count: number, fileCount: number): number {
 	const forFiles = Math.max(1, Math.min(count, fileCount, Math.max(2, Math.floor(fileCount / FILES_PER_WORKER))));
 	if (forFiles < count) {
-		console.log(`Using ${forFiles} instead of ${count} worker processes for ${fileCount} test files: one per ${FILES_PER_WORKER} test files, but at least 2 and at most one per test file`);
+		console.log(
+			`Using ${forFiles} instead of ${count} worker processes for ${fileCount} test files: one per ${FILES_PER_WORKER} test files, but at least 2 and at most one per test file`
+		);
 	}
 	return forFiles;
 }
@@ -185,41 +189,52 @@ async function runInWorkers({ name, count, command, args }: { name: string; coun
 	const failures: IFailure[] = [];
 	const unattributedFailures: string[] = [];
 
-	const runWorker = (id: number) => new Promise<void>(resolve => {
-		const output: Buffer[] = [];
-		const child = cp.spawn(command, [...args, `--worker=${id}`, `--workerDir=${workerDir}`], { stdio: ['ignore', 'pipe', 'pipe'] });
-		running.set(id, { child, output });
-		child.stdout.on('data', (chunk: Buffer) => output.push(chunk));
-		child.stderr.on('data', (chunk: Buffer) => output.push(chunk));
-		child.on('error', error => output.push(Buffer.from(`${error}\n`)));
-		child.on('close', async (code, signal) => {
-			running.delete(id);
-			// test.bat treats 255 as success too, see https://github.com/microsoft/vscode/issues/28582
-			const exitedNormally = code === 0 || (process.platform === 'win32' && code === 255);
-			const report = readWorkerReport(workerDir, id);
-			const failureCount = report ? report.failures.length + report.unattributedFailures.length : 0;
-			// A worker exits with 1 for failed tests, so a crash after reporting them is not mistaken for them
-			const exitedConsistently = signal === null && (failureCount === 0 ? exitedNormally : code === 1);
-			if (!report) {
-				unattributedFailures.push(`${name}: worker ${id} did not complete normally or report its results (exit code ${signal ?? code})`);
-			} else if (!exitedConsistently) {
-				unattributedFailures.push(`${name}: worker ${id} exited with code ${signal ?? code}, inconsistent with its ${failureCount} reported failure(s)`);
-			}
-			if (report) {
-				failures.push(...report.failures);
-				unattributedFailures.push(...report.unattributedFailures);
-			}
+	const runWorker = (id: number) =>
+		new Promise<void>(resolve => {
+			const output: Buffer[] = [];
+			const child = cp.spawn(command, [...args, `--worker=${id}`, `--workerDir=${workerDir}`], { stdio: ['ignore', 'pipe', 'pipe'] });
+			running.set(id, { child, output });
+			child.stdout.on('data', (chunk: Buffer) => output.push(chunk));
+			child.stderr.on('data', (chunk: Buffer) => output.push(chunk));
+			child.on('error', error => output.push(Buffer.from(`${error}\n`)));
+			child.on('close', async (code, signal) => {
+				running.delete(id);
+				// test.bat treats 255 as success too, see https://github.com/microsoft/vscode/issues/28582
+				const exitedNormally = code === 0 || (process.platform === 'win32' && code === 255);
+				const report = readWorkerReport(workerDir, id);
+				const failureCount = report ? report.failures.length + report.unattributedFailures.length : 0;
+				// A worker exits with 1 for failed tests, so a crash after reporting them is not mistaken for them
+				const exitedConsistently = signal === null && (failureCount === 0 ? exitedNormally : code === 1);
+				if (!report) {
+					unattributedFailures.push(`${name}: worker ${id} did not complete normally or report its results (exit code ${signal ?? code})`);
+				} else if (!exitedConsistently) {
+					unattributedFailures.push(
+						`${name}: worker ${id} exited with code ${signal ?? code}, inconsistent with its ${failureCount} reported failure(s)`
+					);
+				}
+				if (report) {
+					failures.push(...report.failures);
+					unattributedFailures.push(...report.unattributedFailures);
+				}
 
-			const passed = report !== undefined && exitedConsistently && failureCount === 0;
-			const filesRun = path.join(workerDir, `worker-${id}.files`);
-			await write(Buffer.concat([
-				Buffer.from(`\n=== ${name}: worker ${id} of ${count} ${passed ? 'passed' : 'FAILED'} (exit code ${signal ?? code}) after ${formatDuration(Date.now() - start)} ===\n`),
-				...output,
-				Buffer.from(!passed && fs.existsSync(filesRun) ? `\n=== ${name}: worker ${id} ran these test files in this order, pass them to --run to reproduce: ===\n${fs.readFileSync(filesRun, 'utf8')}` : ''),
-			]));
-			resolve();
+				const passed = report !== undefined && exitedConsistently && failureCount === 0;
+				const filesRun = path.join(workerDir, `worker-${id}.files`);
+				await write(
+					Buffer.concat([
+						Buffer.from(
+							`\n=== ${name}: worker ${id} of ${count} ${passed ? 'passed' : 'FAILED'} (exit code ${signal ?? code}) after ${formatDuration(Date.now() - start)} ===\n`
+						),
+						...output,
+						Buffer.from(
+							!passed && fs.existsSync(filesRun)
+								? `\n=== ${name}: worker ${id} ran these test files in this order, pass them to --run to reproduce: ===\n${fs.readFileSync(filesRun, 'utf8')}`
+								: ''
+						)
+					])
+				);
+				resolve();
+			});
 		});
-	});
 
 	await Promise.all(Array.from({ length: count }, (_, i) => runWorker(i + 1)));
 	process.off('SIGINT', onSignal);
@@ -232,7 +247,9 @@ async function runInWorkers({ name, count, command, args }: { name: string; coun
 	fs.rmSync(workerDir, { recursive: true, force: true });
 
 	const failureCount = failures.length + unattributedFailures.length;
-	await write(`\n=== ${name}: ${failureCount ? `${failureCount} failure(s)` : `all ${count} workers passed`} after ${formatDuration(Date.now() - start)} ===\n`);
+	await write(
+		`\n=== ${name}: ${failureCount ? `${failureCount} failure(s)` : `all ${count} workers passed`} after ${formatDuration(Date.now() - start)} ===\n`
+	);
 	return { failures, unattributedFailures };
 }
 
@@ -243,7 +260,19 @@ async function runInWorkers({ name, count, command, args }: { name: string; coun
  * registers something it reads.
  * @returns the test files whose process failed, in the order of `files`
  */
-async function runEachFileAlone({ name, files, count, command, args }: { name: string; files: string[]; count: number; command: string; args: string[] }): Promise<string[]> {
+async function runEachFileAlone({
+	name,
+	files,
+	count,
+	command,
+	args
+}: {
+	name: string;
+	files: string[];
+	count: number;
+	command: string;
+	args: string[];
+}): Promise<string[]> {
 	const parallel = Math.max(1, Math.min(count, files.length));
 	await write(`${name}: running each of ${files.length} test file(s) alone in a fresh process, ${parallel} at once\n`);
 
@@ -287,10 +316,14 @@ async function runEachFileAlone({ name, files, count, command, args }: { name: s
 			if (!passed) {
 				failed.add(file);
 			}
-			await write(Buffer.concat([
-				Buffer.from(`\n=== ${name}: ${file} ${passed ? 'passed' : 'FAILED'} alone (exit code ${signal ?? code}) after ${formatDuration(Date.now() - start)} ===\n`),
-				...output,
-			]));
+			await write(
+				Buffer.concat([
+					Buffer.from(
+						`\n=== ${name}: ${file} ${passed ? 'passed' : 'FAILED'} alone (exit code ${signal ?? code}) after ${formatDuration(Date.now() - start)} ===\n`
+					),
+					...output
+				])
+			);
 		}
 	};
 
@@ -298,7 +331,9 @@ async function runEachFileAlone({ name, files, count, command, args }: { name: s
 	process.off('SIGINT', onSignal);
 	process.off('SIGTERM', onSignal);
 
-	await write(`\n=== ${name}: ${failed.size ? `${failed.size} of ${files.length} test file(s) failed alone` : `all ${files.length} test file(s) passed alone`} after ${formatDuration(Date.now() - start)} ===\n`);
+	await write(
+		`\n=== ${name}: ${failed.size ? `${failed.size} of ${files.length} test file(s) failed alone` : `all ${files.length} test file(s) passed alone`} after ${formatDuration(Date.now() - start)} ===\n`
+	);
 	return files.filter(file => failed.has(file));
 }
 
@@ -372,7 +407,8 @@ function distributeClaimedTestFiles(root: Suite, files: Map<string, ITestFile>, 
 	// With `.only`, mocha runs only the exclusive tests and suites, which can be nested anywhere in
 	// any file, so a worker that does not load their file would run its other tests instead. So one
 	// worker runs all test files, as a single process would, and the other workers run nothing.
-	if ((root as Suite & { hasOnly(): boolean }).hasOnly()) { // missing in the typings
+	if ((root as Suite & { hasOnly(): boolean }).hasOnly()) {
+		// missing in the typings
 		if (claims.claimAll()) {
 			for (const file of queue) {
 				claims.claim(file);
@@ -475,12 +511,12 @@ function createTestFileClaims({ workerId, workerDir }: { workerId: string; worke
 			}
 			return claimed.has(file);
 		},
-		claimAll: () => claimedAll ??= claimDirectory(path.join(workerDir, 'only')),
+		claimAll: () => (claimedAll ??= claimDirectory(path.join(workerDir, 'only'))),
 		recordRun: files => {
 			const unrecorded = files.filter(file => !recorded.has(file));
 			unrecorded.forEach(file => recorded.add(file));
 			fs.appendFileSync(path.join(workerDir, `worker-${workerId}.files`), unrecorded.map(file => `src/${file}.ts\n`).join(''));
-		},
+		}
 	};
 }
 
@@ -503,6 +539,17 @@ function formatDuration(ms: number): string {
 	return seconds >= 60 ? `${Math.floor(seconds / 60)}m ${seconds % 60}s` : `${seconds}s`;
 }
 
-const parallel = { getWorkerCount, getWorkerCountForFiles, removeArgument, runInWorkers, runEachFileAlone, writeWorkerReport, trackTestFiles, distributeTestFiles, createTestFileClaims, distributeClaimedTestFiles };
+const parallel = {
+	getWorkerCount,
+	getWorkerCountForFiles,
+	removeArgument,
+	runInWorkers,
+	runEachFileAlone,
+	writeWorkerReport,
+	trackTestFiles,
+	distributeTestFiles,
+	createTestFileClaims,
+	distributeClaimedTestFiles
+};
 export type Parallel = typeof parallel;
 module.exports = parallel;

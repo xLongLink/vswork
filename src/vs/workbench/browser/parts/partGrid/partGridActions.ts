@@ -17,8 +17,11 @@ import { getPartName } from '../editor/editorPartActions.js';
 import { PartGrid } from './partGrid.js';
 
 abstract class MovePartAction extends Action2 {
-
-	constructor(id: string, title: ILocalizedString, private readonly direction: Direction) {
+	constructor(
+		id: string,
+		title: ILocalizedString,
+		private readonly direction: Direction
+	) {
 		super({
 			id,
 			title,
@@ -34,44 +37,47 @@ abstract class MovePartAction extends Action2 {
 		const part = editorGroupsService.getPart(editorGroupsService.activeGroup);
 		const found = PartGrid.findPart(part);
 		if (!found) {
-			status(localize('partCannotMove', "The parts of this window do not move"));
+			status(localize('partCannotMove', 'The parts of this window do not move'));
 		} else if (!found.grid.isCellMovable(found.id)) {
-			status(localize('partCannotMoveNow', "{0} does not move as it shows now", getPartName(part)));
+			status(localize('partCannotMoveNow', '{0} does not move as it shows now', getPartName(part)));
 		} else if (found.grid.moveCellInDirection(found.id, this.direction)) {
-			status(localize('movedPart', "Moved {0}", getPartName(part)));
+			status(localize('movedPart', 'Moved {0}', getPartName(part)));
 		} else {
-			status(localize('partDidNotMove', "{0} is already there", getPartName(part)));
+			status(localize('partDidNotMove', '{0} is already there', getPartName(part)));
 		}
 	}
 }
 
 export class MovePartLeftAction extends MovePartAction {
 	constructor() {
-		super('workbench.action.movePartLeft', localize2('movePartLeft', "Move Part Left"), Direction.Left);
+		super('workbench.action.movePartLeft', localize2('movePartLeft', 'Move Part Left'), Direction.Left);
 	}
 }
 
 export class MovePartRightAction extends MovePartAction {
 	constructor() {
-		super('workbench.action.movePartRight', localize2('movePartRight', "Move Part Right"), Direction.Right);
+		super('workbench.action.movePartRight', localize2('movePartRight', 'Move Part Right'), Direction.Right);
 	}
 }
 
 export class MovePartUpAction extends MovePartAction {
 	constructor() {
-		super('workbench.action.movePartUp', localize2('movePartUp', "Move Part Up"), Direction.Up);
+		super('workbench.action.movePartUp', localize2('movePartUp', 'Move Part Up'), Direction.Up);
 	}
 }
 
 export class MovePartDownAction extends MovePartAction {
 	constructor() {
-		super('workbench.action.movePartDown', localize2('movePartDown', "Move Part Down"), Direction.Down);
+		super('workbench.action.movePartDown', localize2('movePartDown', 'Move Part Down'), Direction.Down);
 	}
 }
 
 abstract class MoveEditorIntoNewPartAction extends Action2 {
-
-	constructor(id: string, title: ILocalizedString, private readonly direction: Direction) {
+	constructor(
+		id: string,
+		title: ILocalizedString,
+		private readonly direction: Direction
+	) {
 		super({
 			id,
 			title,
@@ -91,33 +97,35 @@ abstract class MoveEditorIntoNewPartAction extends Action2 {
 			return;
 		}
 
-		const moved = found ? found.grid.moveEditorsIntoNewPart([{ editor, groupId: group.id }], { reference: found.id, direction: this.direction }) : undefined;
+		const moved = found
+			? found.grid.moveEditorsIntoNewPart([{ editor, groupId: group.id }], { reference: found.id, direction: this.direction })
+			: undefined;
 		if (!moved) {
-			status(localize('noNewPart', "Editors do not go into new parts in this window"));
+			status(localize('noNewPart', 'Editors do not go into new parts in this window'));
 		}
 	}
 }
 
 export class MoveEditorIntoNewPartLeftAction extends MoveEditorIntoNewPartAction {
 	constructor() {
-		super('workbench.action.moveEditorIntoNewPartLeft', localize2('moveEditorIntoNewPartLeft', "Move Editor into New Part Left"), Direction.Left);
+		super('workbench.action.moveEditorIntoNewPartLeft', localize2('moveEditorIntoNewPartLeft', 'Move Editor into New Part Left'), Direction.Left);
 	}
 }
 
 export class MoveEditorIntoNewPartRightAction extends MoveEditorIntoNewPartAction {
 	constructor() {
-		super('workbench.action.moveEditorIntoNewPartRight', localize2('moveEditorIntoNewPartRight', "Move Editor into New Part Right"), Direction.Right);
+		super('workbench.action.moveEditorIntoNewPartRight', localize2('moveEditorIntoNewPartRight', 'Move Editor into New Part Right'), Direction.Right);
 	}
 }
 
 export class MoveEditorIntoNewPartAboveAction extends MoveEditorIntoNewPartAction {
 	constructor() {
-		super('workbench.action.moveEditorIntoNewPartAbove', localize2('moveEditorIntoNewPartAbove', "Move Editor into New Part Above"), Direction.Up);
+		super('workbench.action.moveEditorIntoNewPartAbove', localize2('moveEditorIntoNewPartAbove', 'Move Editor into New Part Above'), Direction.Up);
 	}
 }
 
 export class MoveEditorIntoNewPartBelowAction extends MoveEditorIntoNewPartAction {
 	constructor() {
-		super('workbench.action.moveEditorIntoNewPartBelow', localize2('moveEditorIntoNewPartBelow', "Move Editor into New Part Below"), Direction.Down);
+		super('workbench.action.moveEditorIntoNewPartBelow', localize2('moveEditorIntoNewPartBelow', 'Move Editor into New Part Below'), Direction.Down);
 	}
 }

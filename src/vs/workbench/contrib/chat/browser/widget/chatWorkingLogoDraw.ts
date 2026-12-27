@@ -9,7 +9,7 @@ export type ChatWorkingLogoDrawBand = 'leg1' | 'leg3' | 'bar';
 export const chatWorkingLogoFacePaths = [
 	'M87.0275 15.0688L69.7198 6.73546C67.7164 5.77087 65.3223 6.17776 63.75 7.75L7.09081 59.4099C5.56682 60.7994 5.56857 63.1987 7.09459 64.586L11.7227 68.7934C12.9703 69.9275 14.8491 70.011 16.1924 68.992L84.4232 17.2307C86.7122 15.4942 90 17.1268 90 20V19.7991C90 17.7823 88.8447 15.9437 87.0275 15.0688Z',
 	'M87.0275 80.9312L69.7198 89.2646C67.7164 90.2292 65.3223 89.8223 63.75 88.25L7.09081 36.5902C5.56682 35.2007 5.56857 32.8013 7.09459 31.414L11.7227 27.2067C12.9703 26.0725 14.8491 25.989 16.1924 27.008L84.4232 78.7693C86.7122 80.5058 90 78.8732 90 76V76.201C90 78.2178 88.8447 80.0563 87.0275 80.9312Z',
-	'M69.7206 89.2661C67.7166 90.2298 65.3224 89.8223 63.75 88.25C65.6874 90.1873 69 88.8152 69 86.0753V9.92459C69 7.18472 65.6874 5.81259 63.75 7.74996C65.3224 6.17757 67.7166 5.77012 69.7206 6.73385L87.0253 15.0558C88.8437 15.9302 90 17.7694 90 19.7871V76.2131C90 78.2309 88.8436 80.07 87.0253 80.9445L69.7206 89.2661Z',
+	'M69.7206 89.2661C67.7166 90.2298 65.3224 89.8223 63.75 88.25C65.6874 90.1873 69 88.8152 69 86.0753V9.92459C69 7.18472 65.6874 5.81259 63.75 7.74996C65.3224 6.17757 67.7166 5.77012 69.7206 6.73385L87.0253 15.0558C88.8437 15.9302 90 17.7694 90 19.7871V76.2131C90 78.2309 88.8436 80.07 87.0253 80.9445L69.7206 89.2661Z'
 ] as const;
 
 export const chatWorkingLogoDrawDuration = 2667;
@@ -53,7 +53,7 @@ const P = {
 	V19: point(12.1872, 74.9905),
 	V21: point(68.769, 97.9167),
 	H1: point(75.0152, 27.2989),
-	H3: point(75.0152, 72.7012),
+	H3: point(75.0152, 72.7012)
 };
 
 export const CHAT_WORKING_LOGO_DRAW_PAINT_ORDER: readonly ChatWorkingLogoDrawBand[] = ['leg1', 'leg3', 'bar'];
@@ -67,11 +67,8 @@ const normalize = (value: Point): Point => {
 	const valueLength = length(value) || 1;
 	return [value[0] / valueLength, value[1] / valueLength];
 };
-const interpolate = (a: Point, b: Point, amount: number): Point => [
-	a[0] + (b[0] - a[0]) * amount,
-	a[1] + (b[1] - a[1]) * amount,
-];
-const clamp = (value: number): number => value < 0 ? 0 : value > 1 ? 1 : value;
+const interpolate = (a: Point, b: Point, amount: number): Point => [a[0] + (b[0] - a[0]) * amount, a[1] + (b[1] - a[1]) * amount];
+const clamp = (value: number): number => (value < 0 ? 0 : value > 1 ? 1 : value);
 const crossSectionMidpoint = (section: ICrossSection): Point => midpoint(section.a, section.b);
 
 const tieDuration = 0.4;
@@ -95,10 +92,7 @@ function cubicAt(p0: Point, c0: Point, c1: Point, p1: Point, amount: number): Po
 	const b = 3 * inverse * inverse * amount;
 	const c = 3 * inverse * amount * amount;
 	const d = amount * amount * amount;
-	return [
-		a * p0[0] + b * c0[0] + c * c1[0] + d * p1[0],
-		a * p0[1] + b * c0[1] + c * c1[1] + d * p1[1],
-	];
+	return [a * p0[0] + b * c0[0] + c * c1[0] + d * p1[0], a * p0[1] + b * c0[1] + c * c1[1] + d * p1[1]];
 }
 
 function flattenCubic(p0: Point, c0: Point, c1: Point, p1: Point, steps: number): Point[] {
@@ -157,9 +151,12 @@ class Span {
 	constructor(
 		readonly sideA: Chain,
 		readonly sideB: Chain,
-		readonly band: SpanBand,
+		readonly band: SpanBand
 	) {
-		this.vertexFractions = sideA.vertexFractions().concat(sideB.vertexFractions()).sort((a, b) => a - b);
+		this.vertexFractions = sideA
+			.vertexFractions()
+			.concat(sideB.vertexFractions())
+			.sort((a, b) => a - b);
 		this.measure();
 	}
 
@@ -235,7 +232,7 @@ function buildLogoSpans(): Span[] {
 		new Span(new Chain([H1]), new Chain(firstFold), { splitAt: 75, before: 'leg1', after: 'bar' }),
 		new Span(new Chain([H1, H3]), new Chain([V5, V4]), 'bar'),
 		new Span(new Chain([H3]), new Chain(secondFold), { splitAt: 75, before: 'bar', after: 'leg3' }),
-		new Span(new Chain([H3, V11]), new Chain([V21, V14]), 'leg3'),
+		new Span(new Chain([H3, V11]), new Chain([V21, V14]), 'leg3')
 	];
 }
 
@@ -356,9 +353,7 @@ class Ribbon {
 	}
 
 	bands(start: number, end: number): Readonly<Record<ChatWorkingLogoDrawBand, string>> {
-		const buckets = new Map<ChatWorkingLogoDrawBand, string[]>(
-			CHAT_WORKING_LOGO_DRAW_PAINT_ORDER.map(band => [band, []]),
-		);
+		const buckets = new Map<ChatWorkingLogoDrawBand, string[]>(CHAT_WORKING_LOGO_DRAW_PAINT_ORDER.map(band => [band, []]));
 		for (const mark of this.marks) {
 			const [markStart, markEnd, band] = mark;
 			const low = Math.max(start, markStart);
@@ -386,7 +381,7 @@ class Ribbon {
 		return {
 			leg1: buckets.get('leg1')!.join(''),
 			leg3: buckets.get('leg3')!.join(''),
-			bar: buckets.get('bar')!.join(''),
+			bar: buckets.get('bar')!.join('')
 		};
 	}
 

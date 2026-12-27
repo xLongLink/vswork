@@ -6,10 +6,23 @@
 import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '../../../base/common/lifecycle.js';
 import { URI } from '../../../base/common/uri.js';
 import { VSBuffer } from '../../../base/common/buffer.js';
-import { ChatDebugHookResult, ChatDebugLogLevel, IChatDebugEvent, IChatDebugResolvedEventContent, IChatDebugService } from '../../contrib/chat/common/chatDebugService.js';
+import {
+	ChatDebugHookResult,
+	ChatDebugLogLevel,
+	IChatDebugEvent,
+	IChatDebugResolvedEventContent,
+	IChatDebugService
+} from '../../contrib/chat/common/chatDebugService.js';
 import { IChatService } from '../../contrib/chat/common/chatService/chatService.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { ExtHostChatDebugShape, ExtHostContext, IChatDebugEventDto, IChatDebugResolvedEventContentDto, MainContext, MainThreadChatDebugShape } from '../common/extHost.protocol.js';
+import {
+	ExtHostChatDebugShape,
+	ExtHostContext,
+	IChatDebugEventDto,
+	IChatDebugResolvedEventContentDto,
+	MainContext,
+	MainThreadChatDebugShape
+} from '../common/extHost.protocol.js';
 import { Proxied } from '../../services/extensions/common/proxyIdentifier.js';
 
 @extHostNamedCustomer(MainContext.MainThreadChatDebug)
@@ -22,7 +35,7 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 	constructor(
 		extHostContext: IExtHostContext,
 		@IChatDebugService private readonly _chatDebugService: IChatDebugService,
-		@IChatService private readonly _chatService: IChatService,
+		@IChatService private readonly _chatService: IChatService
 	) {
 		super();
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostChatDebug);
@@ -49,44 +62,49 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 		const disposables = new DisposableStore();
 		this._providerDisposables.set(handle, disposables);
 
-		disposables.add(this._chatDebugService.registerProvider({
-			provideChatDebugLog: async (sessionResource, token) => {
-				this._activeSessionResources.set(handle, sessionResource);
-				const dtos = await this._proxy.$provideChatDebugLog(handle, sessionResource, token);
-				return dtos?.map(dto => this._reviveEvent(dto, sessionResource));
-			},
-			resolveChatDebugLogEvent: async (eventId, token) => {
-				const dto = await this._proxy.$resolveChatDebugLogEvent(handle, eventId, token);
-				return dto ? this._reviveResolvedContent(dto) : undefined;
-			},
-			provideChatDebugLogExport: async (sessionResource, token) => {
-				// Gather core events and session title to pass to the extension.
-				const coreEventDtos = this._chatDebugService.getEvents(sessionResource)
-					.filter(e => this._chatDebugService.isCoreEvent(e))
-					.map(e => this._serializeEvent(e));
-				const sessionTitle = this._chatService.getSessionTitle(sessionResource);
-				const result = await this._proxy.$exportChatDebugLog(handle, sessionResource, coreEventDtos, sessionTitle, token);
-				return result?.buffer;
-			},
-			resolveChatDebugLogImport: async (data, token) => {
-				const result = await this._proxy.$importChatDebugLog(handle, VSBuffer.wrap(data), token);
-				if (!result) {
-					return undefined;
+		disposables.add(
+			this._chatDebugService.registerProvider({
+				provideChatDebugLog: async (sessionResource, token) => {
+					this._activeSessionResources.set(handle, sessionResource);
+					const dtos = await this._proxy.$provideChatDebugLog(handle, sessionResource, token);
+					return dtos?.map(dto => this._reviveEvent(dto, sessionResource));
+				},
+				resolveChatDebugLogEvent: async (eventId, token) => {
+					const dto = await this._proxy.$resolveChatDebugLogEvent(handle, eventId, token);
+					return dto ? this._reviveResolvedContent(dto) : undefined;
+				},
+				provideChatDebugLogExport: async (sessionResource, token) => {
+					// Gather core events and session title to pass to the extension.
+					const coreEventDtos = this._chatDebugService
+						.getEvents(sessionResource)
+						.filter(e => this._chatDebugService.isCoreEvent(e))
+						.map(e => this._serializeEvent(e));
+					const sessionTitle = this._chatService.getSessionTitle(sessionResource);
+					const result = await this._proxy.$exportChatDebugLog(handle, sessionResource, coreEventDtos, sessionTitle, token);
+					return result?.buffer;
+				},
+				resolveChatDebugLogImport: async (data, token) => {
+					const result = await this._proxy.$importChatDebugLog(handle, VSBuffer.wrap(data), token);
+					if (!result) {
+						return undefined;
+					}
+					const uri = URI.revive(result.uri);
+					if (result.sessionTitle) {
+						this._chatDebugService.setImportedSessionTitle(uri, result.sessionTitle);
+					}
+					return uri;
 				}
-				const uri = URI.revive(result.uri);
-				if (result.sessionTitle) {
-					this._chatDebugService.setImportedSessionTitle(uri, result.sessionTitle);
-				}
-				return uri;
-			}
-		}));
+			})
+		);
 
 		// Register a lazy fetcher so historical sessions are loaded from the
 		// extension only when the debug panel home page first needs them.
-		disposables.add(this._chatDebugService.registerAvailableSessionsFetcher(async (token) => {
-			const entries = await this._proxy.$getAvailableDebugSessionResources(handle, token);
-			return entries.map(e => ({ uri: URI.revive(e.uri), title: e.title }));
-		}));
+		disposables.add(
+			this._chatDebugService.registerAvailableSessionsFetcher(async token => {
+				const entries = await this._proxy.$getAvailableDebugSessionResources(handle, token);
+				return entries.map(e => ({ uri: URI.revive(e.uri), title: e.title }));
+			})
+		);
 	}
 
 	$unregisterChatDebugLogProvider(handle: number): void {
@@ -95,9 +113,10 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 	}
 
 	$acceptChatDebugEvent(handle: number, dto: IChatDebugEventDto): void {
-		const sessionResource = (dto.sessionResource ? URI.revive(dto.sessionResource) : undefined)
-			?? this._activeSessionResources.get(handle)
-			?? this._chatDebugService.activeSessionResource;
+		const sessionResource =
+			(dto.sessionResource ? URI.revive(dto.sessionResource) : undefined) ??
+			this._activeSessionResources.get(handle) ??
+			this._chatDebugService.activeSessionResource;
 		if (!sessionResource) {
 			return;
 		}
@@ -110,18 +129,47 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 			id: event.id,
 			sessionResource: event.sessionResource,
 			created: event.created.getTime(),
-			parentEventId: event.parentEventId,
+			parentEventId: event.parentEventId
 		};
 
 		switch (event.kind) {
 			case 'toolCall':
-				return { ...base, kind: 'toolCall', toolName: event.toolName, toolCallId: event.toolCallId, input: event.input, output: event.output, result: event.result, durationInMillis: event.durationInMillis };
+				return {
+					...base,
+					kind: 'toolCall',
+					toolName: event.toolName,
+					toolCallId: event.toolCallId,
+					input: event.input,
+					output: event.output,
+					result: event.result,
+					durationInMillis: event.durationInMillis
+				};
 			case 'modelTurn':
-				return { ...base, kind: 'modelTurn', model: event.model, requestName: event.requestName, inputTokens: event.inputTokens, outputTokens: event.outputTokens, cachedTokens: event.cachedTokens, totalTokens: event.totalTokens, copilotUsageNanoAiu: event.copilotUsageNanoAiu, durationInMillis: event.durationInMillis };
+				return {
+					...base,
+					kind: 'modelTurn',
+					model: event.model,
+					requestName: event.requestName,
+					inputTokens: event.inputTokens,
+					outputTokens: event.outputTokens,
+					cachedTokens: event.cachedTokens,
+					totalTokens: event.totalTokens,
+					copilotUsageNanoAiu: event.copilotUsageNanoAiu,
+					durationInMillis: event.durationInMillis
+				};
 			case 'generic':
 				return { ...base, kind: 'generic', name: event.name, details: event.details, level: event.level, category: event.category };
 			case 'subagentInvocation':
-				return { ...base, kind: 'subagentInvocation', agentName: event.agentName, description: event.description, status: event.status, durationInMillis: event.durationInMillis, toolCallCount: event.toolCallCount, modelTurnCount: event.modelTurnCount };
+				return {
+					...base,
+					kind: 'subagentInvocation',
+					agentName: event.agentName,
+					description: event.description,
+					status: event.status,
+					durationInMillis: event.durationInMillis,
+					toolCallCount: event.toolCallCount,
+					modelTurnCount: event.modelTurnCount
+				};
 			case 'userMessage':
 				return { ...base, kind: 'userMessage', message: event.message, sections: event.sections.map(s => ({ name: s.name, content: s.content })) };
 			case 'agentResponse':
@@ -134,7 +182,7 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 			id: dto.id,
 			sessionResource,
 			created: new Date(dto.created),
-			parentEventId: dto.parentEventId,
+			parentEventId: dto.parentEventId
 		};
 
 		switch (dto.kind) {
@@ -147,7 +195,7 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 					input: dto.input,
 					output: dto.output,
 					result: dto.result,
-					durationInMillis: dto.durationInMillis,
+					durationInMillis: dto.durationInMillis
 				};
 			case 'modelTurn':
 				return {
@@ -160,7 +208,7 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 					cachedTokens: dto.cachedTokens,
 					totalTokens: dto.totalTokens,
 					copilotUsageNanoAiu: dto.copilotUsageNanoAiu,
-					durationInMillis: dto.durationInMillis,
+					durationInMillis: dto.durationInMillis
 				};
 			case 'generic':
 				return {
@@ -169,7 +217,7 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 					name: dto.name,
 					details: dto.details,
 					level: dto.level as ChatDebugLogLevel,
-					category: dto.category,
+					category: dto.category
 				};
 			case 'subagentInvocation':
 				return {
@@ -180,21 +228,21 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 					status: dto.status,
 					durationInMillis: dto.durationInMillis,
 					toolCallCount: dto.toolCallCount,
-					modelTurnCount: dto.modelTurnCount,
+					modelTurnCount: dto.modelTurnCount
 				};
 			case 'userMessage':
 				return {
 					...base,
 					kind: 'userMessage',
 					message: dto.message,
-					sections: dto.sections,
+					sections: dto.sections
 				};
 			case 'agentResponse':
 				return {
 					...base,
 					kind: 'agentResponse',
 					message: dto.message,
-					sections: dto.sections,
+					sections: dto.sections
 				};
 		}
 	}
@@ -208,7 +256,7 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 					kind: 'message',
 					type: dto.type,
 					message: dto.message,
-					sections: dto.sections,
+					sections: dto.sections
 				};
 			case 'toolCall':
 				return {
@@ -217,7 +265,7 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 					result: dto.result,
 					durationInMillis: dto.durationInMillis,
 					input: dto.input,
-					output: dto.output,
+					output: dto.output
 				};
 			case 'modelTurn':
 				return {
@@ -236,22 +284,26 @@ export class MainThreadChatDebug extends Disposable implements MainThreadChatDeb
 					totalTokens: dto.totalTokens,
 					requestOptions: dto.requestOptions,
 					errorMessage: dto.errorMessage,
-					sections: dto.sections,
+					sections: dto.sections
 				};
 			case 'hook':
 				return {
 					kind: 'hook',
 					hookType: dto.hookType,
 					command: dto.command,
-					result: dto.result === 'success' ? ChatDebugHookResult.Success
-						: dto.result === 'error' ? ChatDebugHookResult.Error
-							: dto.result === 'nonBlockingError' ? ChatDebugHookResult.NonBlockingError
-								: undefined,
+					result:
+						dto.result === 'success'
+							? ChatDebugHookResult.Success
+							: dto.result === 'error'
+								? ChatDebugHookResult.Error
+								: dto.result === 'nonBlockingError'
+									? ChatDebugHookResult.NonBlockingError
+									: undefined,
 					durationInMillis: dto.durationInMillis,
 					input: dto.input,
 					output: dto.output,
 					exitCode: dto.exitCode,
-					errorMessage: dto.errorMessage,
+					errorMessage: dto.errorMessage
 				};
 		}
 	}

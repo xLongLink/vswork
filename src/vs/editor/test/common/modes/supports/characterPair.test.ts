@@ -11,7 +11,6 @@ import { CharacterPairSupport } from '../../../../common/languages/supports/char
 import { TokenText, createFakeScopedLineTokens } from '../../modesTestUtils.js';
 
 suite('CharacterPairSupport', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('only autoClosingPairs', () => {
@@ -69,25 +68,19 @@ suite('CharacterPairSupport', () => {
 
 	test('shouldAutoClosePair in not interesting line 1', () => {
 		const sup = new CharacterPairSupport({ autoClosingPairs: [{ open: '{', close: '}', notIn: ['string', 'comment'] }] });
-		const tokenText: TokenText[] = [
-			{ text: 'do', type: StandardTokenType.Other }
-		];
+		const tokenText: TokenText[] = [{ text: 'do', type: StandardTokenType.Other }];
 		assert.strictEqual(testShouldAutoClose(sup, tokenText, 3), true);
 	});
 
 	test('shouldAutoClosePair in not interesting line 2', () => {
 		const sup = new CharacterPairSupport({ autoClosingPairs: [{ open: '{', close: '}' }] });
-		const tokenText: TokenText[] = [
-			{ text: 'do', type: StandardTokenType.String }
-		];
+		const tokenText: TokenText[] = [{ text: 'do', type: StandardTokenType.String }];
 		assert.strictEqual(testShouldAutoClose(sup, tokenText, 3), true);
 	});
 
 	test('shouldAutoClosePair in interesting line 1', () => {
 		const sup = new CharacterPairSupport({ autoClosingPairs: [{ open: '{', close: '}', notIn: ['string', 'comment'] }] });
-		const tokenText: TokenText[] = [
-			{ text: '"a"', type: StandardTokenType.String }
-		];
+		const tokenText: TokenText[] = [{ text: '"a"', type: StandardTokenType.String }];
 		assert.strictEqual(testShouldAutoClose(sup, tokenText, 1), false);
 		assert.strictEqual(testShouldAutoClose(sup, tokenText, 2), false);
 		assert.strictEqual(testShouldAutoClose(sup, tokenText, 3), false);
@@ -122,5 +115,4 @@ suite('CharacterPairSupport', () => {
 		assert.strictEqual(testShouldAutoClose(sup, tokenText, 4), false);
 		assert.strictEqual(testShouldAutoClose(sup, tokenText, 5), false);
 	});
-
 });

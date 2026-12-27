@@ -8,7 +8,13 @@ import { Codicon } from '../../../../../../../base/common/codicons.js';
 import { ThemeIcon } from '../../../../../../../base/common/themables.js';
 import { IReader } from '../../../../../../../base/common/observable.js';
 import { localize } from '../../../../../../../nls.js';
-import { ConfirmedReason, IChatToolInvocation, IChatToolInvocationSerialized, isLegacyChatTerminalToolInvocationData, ToolConfirmKind } from '../../../../common/chatService/chatService.js';
+import {
+	ConfirmedReason,
+	IChatToolInvocation,
+	IChatToolInvocationSerialized,
+	isLegacyChatTerminalToolInvocationData,
+	ToolConfirmKind
+} from '../../../../common/chatService/chatService.js';
 import { IChatProgressResponseContent } from '../../../../common/model/chatModel.js';
 import { IChatRendererContent } from '../../../../common/model/chatViewModel.js';
 import { isToolResultInputOutputDetails, ToolDataSource } from '../../../../common/tools/languageModelToolsService.js';
@@ -18,12 +24,14 @@ export function isImageGenerationToolInvocation(toolInvocation: IChatToolInvocat
 }
 
 /** Returns the owner's consecutive image calls without crossing other transcript content. */
-export function getImageGenerationBatch(content: readonly (IChatRendererContent | IChatProgressResponseContent)[], toolCallId: string): (IChatToolInvocation | IChatToolInvocationSerialized)[] {
+export function getImageGenerationBatch(
+	content: readonly (IChatRendererContent | IChatProgressResponseContent)[],
+	toolCallId: string
+): (IChatToolInvocation | IChatToolInvocationSerialized)[] {
 	const tools: (IChatToolInvocation | IChatToolInvocationSerialized)[] = [];
 	let containsOwner = false;
 	for (const part of content) {
-		if (part.kind === 'undoStop'
-			|| ((part.kind === 'codeblockUri' || part.kind === 'hook' || part.kind === 'externalEdit') && part.subAgentInvocationId)) {
+		if (part.kind === 'undoStop' || ((part.kind === 'codeblockUri' || part.kind === 'hook' || part.kind === 'externalEdit') && part.subAgentInvocationId)) {
 			continue;
 		}
 		if (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') {
@@ -46,8 +54,15 @@ export function getImageGenerationBatch(content: readonly (IChatRendererContent 
 	return containsOwner ? tools : [];
 }
 
-export function isImageGenerationToolInProgress(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, state?: IChatToolInvocation.State): boolean {
-	if (toolInvocation.kind !== 'toolInvocation' || !isImageGenerationToolInvocation(toolInvocation) || IChatToolInvocation.isEffectivelyHidden(toolInvocation)) {
+export function isImageGenerationToolInProgress(
+	toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
+	state?: IChatToolInvocation.State
+): boolean {
+	if (
+		toolInvocation.kind !== 'toolInvocation' ||
+		!isImageGenerationToolInvocation(toolInvocation) ||
+		IChatToolInvocation.isEffectivelyHidden(toolInvocation)
+	) {
 		return false;
 	}
 	const current = state ?? toolInvocation.state.get();
@@ -58,12 +73,10 @@ export function getImageGenerationInvocationMessage(toolInvocation: IChatToolInv
 	if (toolInvocation.kind === 'toolInvocation') {
 		toolInvocation.state.read(reader);
 	}
-	const model = toolInvocation.toolSpecificData?.kind === 'input'
-		? toolInvocation.toolSpecificData.imageGeneration?.requestedModel
-		: undefined;
+	const model = toolInvocation.toolSpecificData?.kind === 'input' ? toolInvocation.toolSpecificData.imageGeneration?.requestedModel : undefined;
 	return model
-		? localize('imageGeneration.generatingWithModel', "Generating image with {0}", model.name ?? model.id)
-		: localize('imageGeneration.progress', "Generating image");
+		? localize('imageGeneration.generatingWithModel', 'Generating image with {0}', model.name ?? model.id)
+		: localize('imageGeneration.progress', 'Generating image');
 }
 
 export function createImageGenerationLabel(message: string): MarkdownString {
@@ -96,16 +109,16 @@ export function hasToolInvocationError(toolInvocation: IChatToolInvocation | ICh
 
 export function isActiveBackgroundTerminalToolInvocation(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized): boolean {
 	const terminal = toolInvocation.toolSpecificData;
-	return terminal?.kind === 'terminal'
-		&& !isLegacyChatTerminalToolInvocationData(terminal)
-		&& terminal.terminalCommandState?.exitCode === undefined
-		&& (terminal.isBackground === true || terminal.didContinueInBackground === true);
+	return (
+		terminal?.kind === 'terminal' &&
+		!isLegacyChatTerminalToolInvocationData(terminal) &&
+		terminal.terminalCommandState?.exitCode === undefined &&
+		(terminal.isBackground === true || terminal.didContinueInBackground === true)
+	);
 }
 
 export function isMcpToolInvocation(toolInvocation: Pick<IChatToolInvocation | IChatToolInvocationSerialized, 'toolId' | 'source'>): boolean {
-	return toolInvocation.source?.type === 'mcp'
-		|| toolInvocation.source?.type === 'agent-host-mcp'
-		|| toolInvocation.toolId.toLowerCase().includes('mcp');
+	return toolInvocation.source?.type === 'mcp' || toolInvocation.source?.type === 'agent-host-mcp' || toolInvocation.toolId.toLowerCase().includes('mcp');
 }
 
 interface IToolInvocationIconData {
@@ -121,8 +134,10 @@ export function getToolInvocationIcon(toolId: string, data?: IToolInvocationIcon
 	}
 
 	const lowerToolId = toolId.toLowerCase();
-	if ((lowerToolId === 'problems' || lowerToolId === 'get_errors' || lowerToolId === 'copilot_geterrors')
-		&& resultText?.toLowerCase().replace(/\s+/g, ' ').includes('no problems found')) {
+	if (
+		(lowerToolId === 'problems' || lowerToolId === 'get_errors' || lowerToolId === 'copilot_geterrors') &&
+		resultText?.toLowerCase().replace(/\s+/g, ' ').includes('no problems found')
+	) {
 		return Codicon.search;
 	}
 
@@ -164,20 +179,10 @@ export function getToolInvocationIcon(toolId: string, data?: IToolInvocationIcon
 	) {
 		return Codicon.search;
 	}
-	if (
-		lowerToolId === 'view' ||
-		lowerToolId.includes('read') ||
-		lowerToolId.includes('get_file') ||
-		lowerToolId.includes('problems')
-	) {
+	if (lowerToolId === 'view' || lowerToolId.includes('read') || lowerToolId.includes('get_file') || lowerToolId.includes('problems')) {
 		return Codicon.book;
 	}
-	if (
-		lowerToolId.includes('edit') ||
-		lowerToolId.includes('create') ||
-		lowerToolId.includes('replace') ||
-		lowerToolId.includes('patch')
-	) {
+	if (lowerToolId.includes('edit') || lowerToolId.includes('create') || lowerToolId.includes('replace') || lowerToolId.includes('patch')) {
 		return Codicon.edit;
 	}
 	if (lowerToolId.includes('terminal') || lowerToolId === 'bash' || lowerToolId === 'powershell' || lowerToolId === 'shell') {
@@ -192,7 +197,10 @@ export function getToolInvocationIcon(toolId: string, data?: IToolInvocationIcon
  * {@link isMcpToolInvocation}) keep their confirmations inline.
  * @param state The tool state to check, for callers that already read it through an observable reader.
  */
-export function isCarouselToolConfirmation(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, state?: IChatToolInvocation.State): toolInvocation is IChatToolInvocation {
+export function isCarouselToolConfirmation(
+	toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
+	state?: IChatToolInvocation.State
+): toolInvocation is IChatToolInvocation {
 	if (toolInvocation.kind !== 'toolInvocation' || toolInvocation.presentation === 'hidden' || isMcpToolInvocation(toolInvocation)) {
 		return false;
 	}
@@ -201,17 +209,22 @@ export function isCarouselToolConfirmation(toolInvocation: IChatToolInvocation |
 }
 
 export function isAskQuestionsToolInvocation(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized): boolean {
-	return toolInvocation.toolId === 'copilot_askQuestions'
-		|| toolInvocation.toolId === 'vscode_askQuestions'
-		|| toolInvocation.toolId === 'ask_user'
-		|| toolInvocation.toolId === 'AskUserQuestion'
-		|| toolInvocation.toolId === 'request_user_input';
+	return (
+		toolInvocation.toolId === 'copilot_askQuestions' ||
+		toolInvocation.toolId === 'vscode_askQuestions' ||
+		toolInvocation.toolId === 'ask_user' ||
+		toolInvocation.toolId === 'AskUserQuestion' ||
+		toolInvocation.toolId === 'request_user_input'
+	);
 }
 
 /**
  * Determines whether a tool invocation's progress text should shimmer.
  */
-export function shouldShimmerForTool(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, content: string | IMarkdownString | undefined): boolean {
+export function shouldShimmerForTool(
+	toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
+	content: string | IMarkdownString | undefined
+): boolean {
 	if (!isAskQuestionsToolInvocation(toolInvocation) || IChatToolInvocation.isComplete(toolInvocation)) {
 		return false;
 	}
@@ -220,9 +233,7 @@ export function shouldShimmerForTool(toolInvocation: IChatToolInvocation | IChat
 }
 
 function getMarkdownValue(content: string | IMarkdownString | undefined): string | undefined {
-	return (typeof content === 'string' ? content : content?.value)
-		?.replaceAll('&nbsp;', ' ')
-		.replace(/\\[\\`*_{}\[\]()#+\-!~]/g, escaped => escaped.slice(1));
+	return (typeof content === 'string' ? content : content?.value)?.replaceAll('&nbsp;', ' ').replace(/\\[\\`*_{}\[\]()#+\-!~]/g, escaped => escaped.slice(1));
 }
 
 /**
@@ -248,21 +259,40 @@ export function getApprovalMessageFromReason(reason: ConfirmedReason): IMarkdown
 	let md: string;
 	switch (reason.type) {
 		case ToolConfirmKind.Setting:
-			md = localize('chat.autoapprove.setting', 'Auto approved by {0}', createMarkdownCommandLink({ text: '`' + reason.id + '`', id: 'workbench.action.openSettings', arguments: [reason.id], tooltip: localize('openSettings.tooltip', 'Open settings') }, false));
+			md = localize(
+				'chat.autoapprove.setting',
+				'Auto approved by {0}',
+				createMarkdownCommandLink(
+					{
+						text: '`' + reason.id + '`',
+						id: 'workbench.action.openSettings',
+						arguments: [reason.id],
+						tooltip: localize('openSettings.tooltip', 'Open settings')
+					},
+					false
+				)
+			);
 			break;
 		case ToolConfirmKind.LmServicePerTool:
-			md = reason.scope === 'session'
-				? localize('chat.autoapprove.lmServicePerTool.session', 'Auto approved for this session')
-				: reason.scope === 'workspace'
-					? localize('chat.autoapprove.lmServicePerTool.workspace', 'Auto approved for this workspace')
-					: localize('chat.autoapprove.lmServicePerTool.profile', 'Auto approved for this profile');
-			md += ' (' + createMarkdownCommandLink({ text: localize('edit', 'Edit'), id: 'workbench.action.chat.editToolApproval', arguments: [reason.scope], tooltip: localize('editToolApproval.tooltip', 'Edit tool approval settings') }) + ')';
+			md =
+				reason.scope === 'session'
+					? localize('chat.autoapprove.lmServicePerTool.session', 'Auto approved for this session')
+					: reason.scope === 'workspace'
+						? localize('chat.autoapprove.lmServicePerTool.workspace', 'Auto approved for this workspace')
+						: localize('chat.autoapprove.lmServicePerTool.profile', 'Auto approved for this profile');
+			md +=
+				' (' +
+				createMarkdownCommandLink({
+					text: localize('edit', 'Edit'),
+					id: 'workbench.action.chat.editToolApproval',
+					arguments: [reason.scope],
+					tooltip: localize('editToolApproval.tooltip', 'Edit tool approval settings')
+				}) +
+				')';
 			break;
 		case ToolConfirmKind.ConfirmationNotNeeded:
 			if (reason.reason) {
-				return typeof reason.reason === 'string'
-					? new MarkdownString(reason.reason, { isTrusted: true })
-					: reason.reason;
+				return typeof reason.reason === 'string' ? new MarkdownString(reason.reason, { isTrusted: true }) : reason.reason;
 			}
 			return undefined;
 		case ToolConfirmKind.UserAction:

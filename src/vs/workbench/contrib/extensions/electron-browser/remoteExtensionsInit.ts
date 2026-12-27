@@ -6,7 +6,12 @@
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IEnvironmentService } from '../../../../platform/environment/common/environment.js';
-import { EXTENSION_INSTALL_SKIP_PUBLISHER_TRUST_CONTEXT, IExtensionGalleryService, IExtensionManagementService, InstallExtensionInfo } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	EXTENSION_INSTALL_SKIP_PUBLISHER_TRUST_CONTEXT,
+	IExtensionGalleryService,
+	IExtensionManagementService,
+	InstallExtensionInfo
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -20,7 +25,12 @@ import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uri
 import { IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
 import { AbstractExtensionsInitializer } from '../../../../platform/userDataSync/common/extensionsSync.js';
 import { IIgnoredExtensionsManagementService } from '../../../../platform/userDataSync/common/ignoredExtensions.js';
-import { IRemoteUserData, IUserDataSyncEnablementService, IUserDataSyncStoreManagementService, SyncResource } from '../../../../platform/userDataSync/common/userDataSync.js';
+import {
+	IRemoteUserData,
+	IUserDataSyncEnablementService,
+	IUserDataSyncStoreManagementService,
+	SyncResource
+} from '../../../../platform/userDataSync/common/userDataSync.js';
 import { UserDataSyncStoreClient } from '../../../../platform/userDataSync/common/userDataSyncStoreService.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IAuthenticationService } from '../../../services/authentication/common/authentication.js';
@@ -30,7 +40,6 @@ import { IRemoteAgentService } from '../../../services/remote/common/remoteAgent
 import { IExtensionsWorkbenchService } from '../common/extensions.js';
 
 export class InstallRemoteExtensionsContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.installRemoteExtensions';
 
 	constructor(
@@ -67,19 +76,24 @@ export class InstallRemoteExtensionsContribution implements IWorkbenchContributi
 		}
 
 		const alreadyInstalledLocally = await this.extensionsWorkbenchService.queryLocal(this.extensionManagementServerService.localExtensionManagementServer);
-		const alreadyInstalledRemotely = await this.extensionsWorkbenchService.queryLocal(this.extensionManagementServerService.remoteExtensionManagementServer);
+		const alreadyInstalledRemotely = await this.extensionsWorkbenchService.queryLocal(
+			this.extensionManagementServerService.remoteExtensionManagementServer
+		);
 		const extensionsToInstall = alreadyInstalledLocally
 			.filter(ext => settingValue.some(id => areSameExtensions(ext.identifier, { id })))
 			.filter(ext => !alreadyInstalledRemotely.some(e => areSameExtensions(e.identifier, ext.identifier)));
-
 
 		if (!extensionsToInstall.length) {
 			return;
 		}
 
-		await Promise.allSettled(extensionsToInstall.map(ext => {
-			this.extensionsWorkbenchService.installInServer(ext, this.extensionManagementServerService.remoteExtensionManagementServer!, { donotIncludePackAndDependencies: true });
-		}));
+		await Promise.allSettled(
+			extensionsToInstall.map(ext => {
+				this.extensionsWorkbenchService.installInServer(ext, this.extensionManagementServerService.remoteExtensionManagementServer!, {
+					donotIncludePackAndDependencies: true
+				});
+			})
+		);
 	}
 
 	private async installFailedRemoteExtensions(): Promise<void> {
@@ -99,15 +113,19 @@ export class InstallRemoteExtensionsContribution implements IWorkbenchContributi
 		}
 
 		this.logService.info(`Installing '${failed.length}' extensions relayed from server`);
-		const galleryExtensions = await this.extensionGalleryService.getExtensions(failed.map(({ id }) => ({ id })), CancellationToken.None);
+		const galleryExtensions = await this.extensionGalleryService.getExtensions(
+			failed.map(({ id }) => ({ id })),
+			CancellationToken.None
+		);
 		const installExtensionInfo: InstallExtensionInfo[] = [];
 		for (const { id, installOptions } of failed) {
 			const extension = galleryExtensions.find(e => areSameExtensions(e.identifier, { id }));
 			if (extension) {
 				installExtensionInfo.push({
-					extension, options: {
+					extension,
+					options: {
 						...installOptions,
-						downloadExtensionsLocally: true,
+						downloadExtensionsLocally: true
 					}
 				});
 			} else {
@@ -116,13 +134,16 @@ export class InstallRemoteExtensionsContribution implements IWorkbenchContributi
 		}
 
 		if (installExtensionInfo.length) {
-			await Promise.allSettled(installExtensionInfo.map(e => this.extensionManagementServerService.remoteExtensionManagementServer!.extensionManagementService.installFromGallery(e.extension, e.options)));
+			await Promise.allSettled(
+				installExtensionInfo.map(e =>
+					this.extensionManagementServerService.remoteExtensionManagementServer!.extensionManagementService.installFromGallery(e.extension, e.options)
+				)
+			);
 		}
 	}
 }
 
 export class RemoteExtensionsInitializerContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.remoteExtensionsInitializer';
 
 	constructor(
@@ -134,7 +155,7 @@ export class RemoteExtensionsInitializerContribution implements IWorkbenchContri
 		@ILogService private readonly logService: ILogService,
 		@IAuthenticationService private readonly authenticationService: IAuthenticationService,
 		@IRemoteAuthorityResolverService private readonly remoteAuthorityResolverService: IRemoteAuthorityResolverService,
-		@IUserDataSyncEnablementService private readonly userDataSyncEnablementService: IUserDataSyncEnablementService,
+		@IUserDataSyncEnablementService private readonly userDataSyncEnablementService: IUserDataSyncEnablementService
 	) {
 		this.initializeRemoteExtensions();
 	}
@@ -181,11 +202,17 @@ export class RemoteExtensionsInitializerContribution implements IWorkbenchContri
 		const session = sessions.find(s => s.id === resolvedAuthority.options?.authenticationSession?.id);
 		// Skip: Session is not found
 		if (!session) {
-			this.logService.info('Skipping initializing remote extensions because the account with given session id is not found', resolvedAuthority.options.authenticationSession.id);
+			this.logService.info(
+				'Skipping initializing remote extensions because the account with given session id is not found',
+				resolvedAuthority.options.authenticationSession.id
+			);
 			return;
 		}
 
-		const userDataSyncStoreClient = this.instantiationService.createInstance(UserDataSyncStoreClient, this.userDataSyncStoreManagementService.userDataSyncStore.url);
+		const userDataSyncStoreClient = this.instantiationService.createInstance(
+			UserDataSyncStoreClient,
+			this.userDataSyncStoreManagementService.userDataSyncStore.url
+		);
 		userDataSyncStoreClient.setAuthToken(session.accessToken, resolvedAuthority.options.authenticationSession.providerId);
 		const userData = await userDataSyncStoreClient.readResource(SyncResource.Extensions, null);
 
@@ -199,7 +226,6 @@ export class RemoteExtensionsInitializerContribution implements IWorkbenchContri
 }
 
 class RemoteExtensionsInitializer extends AbstractExtensionsInitializer {
-
 	constructor(
 		@IExtensionManagementService extensionManagementService: IExtensionManagementService,
 		@IIgnoredExtensionsManagementService ignoredExtensionsManagementService: IIgnoredExtensionsManagementService,
@@ -210,9 +236,18 @@ class RemoteExtensionsInitializer extends AbstractExtensionsInitializer {
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@IExtensionGalleryService private readonly extensionGalleryService: IExtensionGalleryService,
 		@IStorageService storageService: IStorageService,
-		@IExtensionManifestPropertiesService private readonly extensionManifestPropertiesService: IExtensionManifestPropertiesService,
+		@IExtensionManifestPropertiesService private readonly extensionManifestPropertiesService: IExtensionManifestPropertiesService
 	) {
-		super(extensionManagementService, ignoredExtensionsManagementService, fileService, userDataProfilesService, environmentService, logService, storageService, uriIdentityService);
+		super(
+			extensionManagementService,
+			ignoredExtensionsManagementService,
+			fileService,
+			userDataProfilesService,
+			environmentService,
+			logService,
+			storageService,
+			uriIdentityService
+		);
 	}
 
 	protected override async doInitialize(remoteUserData: IRemoteUserData): Promise<void> {
@@ -228,15 +263,25 @@ class RemoteExtensionsInitializer extends AbstractExtensionsInitializer {
 			return;
 		}
 		const targetPlatform = await this.extensionManagementService.getTargetPlatform();
-		const extensionsToInstall = await this.extensionGalleryService.getExtensions(newExtensions, { targetPlatform, compatible: true }, CancellationToken.None);
+		const extensionsToInstall = await this.extensionGalleryService.getExtensions(
+			newExtensions,
+			{ targetPlatform, compatible: true },
+			CancellationToken.None
+		);
 		if (extensionsToInstall.length) {
-			await Promise.allSettled(extensionsToInstall.map(async e => {
-				const manifest = await this.extensionGalleryService.getManifest(e, CancellationToken.None);
-				if (manifest && this.extensionManifestPropertiesService.canExecuteOnWorkspace(manifest)) {
-					const syncedExtension = remoteExtensions.find(e => areSameExtensions(e.identifier, e.identifier));
-					await this.extensionManagementService.installFromGallery(e, { installPreReleaseVersion: syncedExtension?.preRelease, donotIncludePackAndDependencies: true, context: { [EXTENSION_INSTALL_SKIP_PUBLISHER_TRUST_CONTEXT]: true } });
-				}
-			}));
+			await Promise.allSettled(
+				extensionsToInstall.map(async e => {
+					const manifest = await this.extensionGalleryService.getManifest(e, CancellationToken.None);
+					if (manifest && this.extensionManifestPropertiesService.canExecuteOnWorkspace(manifest)) {
+						const syncedExtension = remoteExtensions.find(e => areSameExtensions(e.identifier, e.identifier));
+						await this.extensionManagementService.installFromGallery(e, {
+							installPreReleaseVersion: syncedExtension?.preRelease,
+							donotIncludePackAndDependencies: true,
+							context: { [EXTENSION_INSTALL_SKIP_PUBLISHER_TRUST_CONTEXT]: true }
+						});
+					}
+				})
+			);
 		}
 	}
 }

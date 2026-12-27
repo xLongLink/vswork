@@ -28,7 +28,7 @@ import {
 	shouldDropAgnosticDraftModel,
 	shouldResetModelToDefault,
 	shouldResetOnModelListChange,
-	shouldRestorePerTypeModelOnSessionSwitch,
+	shouldRestorePerTypeModelOnSessionSwitch
 } from '../../../../browser/widget/input/chatInputModelUtils.js';
 
 /**
@@ -42,7 +42,7 @@ function computeAvailableModels(
 	sessionType: string | undefined,
 	currentModeKind: ChatModeKind,
 	location: ChatAgentLocation,
-	resolvedVendors?: ReadonlySet<string>,
+	resolvedVendors?: ReadonlySet<string>
 ): ILanguageModelChatMetadataAndIdentifier[] {
 	const merged = mergeModelsWithCache(liveModels, cachedModels, contributedVendors, resolvedVendors);
 	merged.sort((a, b) => a.metadata.name.localeCompare(b.metadata.name));
@@ -55,18 +55,11 @@ function computeAvailableModels(
  * because these tests assert what a reset *would* pick; the rule itself is exercised against the
  * real thing in `chatInputModelSelectionController.test.ts`.
  */
-function findDefaultModel(
-	models: ILanguageModelChatMetadataAndIdentifier[],
-	location: ChatAgentLocation,
-): ILanguageModelChatMetadataAndIdentifier | undefined {
+function findDefaultModel(models: ILanguageModelChatMetadataAndIdentifier[], location: ChatAgentLocation): ILanguageModelChatMetadataAndIdentifier | undefined {
 	return models.find(m => m.metadata.isDefaultForLocation[location]) ?? models[0];
 }
 
-function createModel(
-	id: string,
-	name: string,
-	overrides?: Partial<ILanguageModelChatMetadata>,
-): ILanguageModelChatMetadataAndIdentifier {
+function createModel(id: string, name: string, overrides?: Partial<ILanguageModelChatMetadata>): ILanguageModelChatMetadataAndIdentifier {
 	return {
 		identifier: `copilot/${id}`,
 		metadata: {
@@ -81,8 +74,8 @@ function createModel(
 			isDefaultForLocation: {},
 			isUserSelectable: true,
 			capabilities: { toolCalling: true, agentMode: true },
-			...overrides,
-		} as ILanguageModelChatMetadata,
+			...overrides
+		} as ILanguageModelChatMetadata
 	};
 }
 
@@ -90,11 +83,11 @@ function createDefaultModelForLocation(
 	id: string,
 	name: string,
 	location: ChatAgentLocation,
-	overrides?: Partial<ILanguageModelChatMetadata>,
+	overrides?: Partial<ILanguageModelChatMetadata>
 ): ILanguageModelChatMetadataAndIdentifier {
 	return createModel(id, name, {
 		isDefaultForLocation: { [location]: true },
-		...overrides,
+		...overrides
 	});
 }
 
@@ -102,11 +95,11 @@ function createSessionModel(
 	id: string,
 	name: string,
 	sessionType: string,
-	overrides?: Partial<ILanguageModelChatMetadata>,
+	overrides?: Partial<ILanguageModelChatMetadata>
 ): ILanguageModelChatMetadataAndIdentifier {
 	return createModel(id, name, {
 		targetChatSessionType: sessionType,
-		...overrides,
+		...overrides
 	});
 }
 
@@ -114,12 +107,7 @@ function createSessionModel(
  * Creates a model served by a specific (typically BYOK) vendor, with the identifier prefixed by that vendor
  * (e.g. `ollama/deepseek`). Mirrors how the language model registry qualifies non-Copilot models.
  */
-function createVendorModel(
-	vendor: string,
-	id: string,
-	name: string,
-	overrides?: Partial<ILanguageModelChatMetadata>,
-): ILanguageModelChatMetadataAndIdentifier {
+function createVendorModel(vendor: string, id: string, name: string, overrides?: Partial<ILanguageModelChatMetadata>): ILanguageModelChatMetadataAndIdentifier {
 	const model = createModel(id, name, { vendor, family: vendor, isBYOK: true, ...overrides });
 	return { identifier: `${vendor}/${id}`, metadata: model.metadata };
 }
@@ -127,18 +115,15 @@ function createVendorModel(
 // What each surface answers for "can I run this model at all"; the pool and session checks stay in
 // the functions under test, so these tests state only the surface-specific part.
 function supportedHere(location = ChatAgentLocation.Chat, mode = ChatModeKind.Ask) {
-	return (model: ILanguageModelChatMetadataAndIdentifier) =>
-		isModelSupportedForMode(model, mode) && isModelSupportedForInlineChat(model, location);
+	return (model: ILanguageModelChatMetadataAndIdentifier) => isModelSupportedForMode(model, mode) && isModelSupportedForInlineChat(model, location);
 }
 
 const anywhere = supportedHere();
 
 suite('ChatInputModelUtils', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('isModelSupportedForMode', () => {
-
 		test('any model is supported in Ask mode', () => {
 			const model = createModel('basic', 'Basic', { capabilities: undefined });
 			assert.strictEqual(isModelSupportedForMode(model, ChatModeKind.Ask), true);
@@ -151,28 +136,28 @@ suite('ChatInputModelUtils', () => {
 
 		test('model with tool calling and agent mode is supported in Agent mode', () => {
 			const model = createModel('agent-capable', 'Agent-Capable', {
-				capabilities: { toolCalling: true, agentMode: true },
+				capabilities: { toolCalling: true, agentMode: true }
 			});
 			assert.strictEqual(isModelSupportedForMode(model, ChatModeKind.Agent), true);
 		});
 
 		test('model with tool calling but agentMode=undefined is supported in Agent mode', () => {
 			const model = createModel('tool-only', 'Tool-Only', {
-				capabilities: { toolCalling: true },
+				capabilities: { toolCalling: true }
 			});
 			assert.strictEqual(isModelSupportedForMode(model, ChatModeKind.Agent), true);
 		});
 
 		test('model without tool calling is NOT supported in Agent mode', () => {
 			const model = createModel('no-tools', 'No-Tools', {
-				capabilities: { toolCalling: false },
+				capabilities: { toolCalling: false }
 			});
 			assert.strictEqual(isModelSupportedForMode(model, ChatModeKind.Agent), false);
 		});
 
 		test('model with agentMode=false is NOT supported in Agent mode', () => {
 			const model = createModel('no-agent', 'No-Agent', {
-				capabilities: { toolCalling: true, agentMode: false },
+				capabilities: { toolCalling: true, agentMode: false }
 			});
 			assert.strictEqual(isModelSupportedForMode(model, ChatModeKind.Agent), false);
 		});
@@ -184,7 +169,6 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('isModelSupportedForInlineChat', () => {
-
 		test('any model is supported when not in EditorInline location', () => {
 			const model = createModel('basic', 'Basic', { capabilities: undefined });
 			assert.strictEqual(isModelSupportedForInlineChat(model, ChatAgentLocation.Chat), true);
@@ -194,14 +178,14 @@ suite('ChatInputModelUtils', () => {
 
 		test('model with tool calling is supported in EditorInline', () => {
 			const model = createModel('tools', 'Tools', {
-				capabilities: { toolCalling: true },
+				capabilities: { toolCalling: true }
 			});
 			assert.strictEqual(isModelSupportedForInlineChat(model, ChatAgentLocation.EditorInline), true);
 		});
 
 		test('model without tool calling is NOT supported in EditorInline', () => {
 			const model = createModel('no-tools', 'No-Tools', {
-				capabilities: { toolCalling: false },
+				capabilities: { toolCalling: false }
 			});
 			assert.strictEqual(isModelSupportedForInlineChat(model, ChatAgentLocation.EditorInline), false);
 		});
@@ -213,68 +197,57 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('filterModelsForSession', () => {
-
 		const gpt4o = createModel('gpt-4o', 'GPT-4o');
 		const claude = createModel('claude', 'Claude');
 		const notSelectable = createModel('hidden', 'Hidden', { isUserSelectable: false });
 		const cloudModel = createSessionModel('cloud-gpt', 'Cloud GPT', 'cloud');
 		const noToolsModel = createModel('no-tools', 'No-Tools', {
-			capabilities: { toolCalling: false, agentMode: false },
+			capabilities: { toolCalling: false, agentMode: false }
 		});
 
 		test('returns user-selectable general models when no session type set', () => {
-			const result = filterModelsForSession(
-				[gpt4o, claude, notSelectable],
-				undefined,
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = filterModelsForSession([gpt4o, claude, notSelectable], undefined, ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt-4o', 'claude']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt-4o', 'claude']);
 		});
 
 		test('returns user-selectable general models for local session type', () => {
-			const result = filterModelsForSession(
-				[gpt4o, claude, notSelectable],
-				'local',
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = filterModelsForSession([gpt4o, claude, notSelectable], 'local', ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt-4o', 'claude']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt-4o', 'claude']);
 		});
 
 		test('excludes models targeting a specific session type when in general session', () => {
-			const result = filterModelsForSession(
-				[gpt4o, claude, cloudModel],
-				undefined,
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = filterModelsForSession([gpt4o, claude, cloudModel], undefined, ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt-4o', 'claude']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt-4o', 'claude']);
 		});
 
 		test('returns only session-targeted models for a specific session type', () => {
-			const result = filterModelsForSession(
-				[gpt4o, claude, cloudModel],
-				'cloud',
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = filterModelsForSession([gpt4o, claude, cloudModel], 'cloud', ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['cloud-gpt']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['cloud-gpt']);
 		});
 
 		test('filters out models incompatible with Agent mode in general session', () => {
-			const result = filterModelsForSession(
-				[gpt4o, noToolsModel],
-				undefined,
-				ChatModeKind.Agent,
-				ChatAgentLocation.Chat,
+			const result = filterModelsForSession([gpt4o, noToolsModel], undefined, ChatModeKind.Agent, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt-4o']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt-4o']);
 		});
 
 		test('filters session-targeted models by mode and location without falling back to general models', () => {
 			const cloudNoTools = createSessionModel('cloud-basic', 'Cloud Basic', 'cloud', {
-				capabilities: { toolCalling: false, agentMode: false },
+				capabilities: { toolCalling: false, agentMode: false }
 			});
 			const models = [gpt4o, cloudModel, cloudNoTools];
 			assert.deepStrictEqual(filterModelsForSession(models, 'cloud', ChatModeKind.Agent, ChatAgentLocation.Chat), [cloudModel]);
@@ -284,60 +257,55 @@ suite('ChatInputModelUtils', () => {
 
 		test('excludes non-selectable models from session-targeted results', () => {
 			const cloudHidden = createSessionModel('cloud-hidden', 'Cloud Hidden', 'cloud', {
-				isUserSelectable: false,
+				isUserSelectable: false
 			});
-			const result = filterModelsForSession(
-				[cloudModel, cloudHidden],
-				'cloud',
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = filterModelsForSession([cloudModel, cloudHidden], 'cloud', ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['cloud-gpt']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['cloud-gpt']);
 		});
 
 		test('falls back to general models when no models target the session type', () => {
-			const result = filterModelsForSession(
-				[gpt4o, claude],
-				'cloud',
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = filterModelsForSession([gpt4o, claude], 'cloud', ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt-4o', 'claude']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt-4o', 'claude']);
 		});
 
 		test('filters inline chat incompatible models in EditorInline', () => {
 			const noToolsSelectable = createModel('no-tools-selectable', 'No-Tools-Selectable', {
-				capabilities: { toolCalling: false },
+				capabilities: { toolCalling: false }
 			});
-			const result = filterModelsForSession(
-				[gpt4o, noToolsSelectable],
-				undefined,
-				ChatModeKind.Ask,
-				ChatAgentLocation.EditorInline,
+			const result = filterModelsForSession([gpt4o, noToolsSelectable], undefined, ChatModeKind.Ask, ChatAgentLocation.EditorInline);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt-4o']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt-4o']);
 		});
 	});
 
 	suite('isSessionStarted', () => {
-
 		test('only a bound, request-free session counts as unstarted', () => {
-			assert.deepStrictEqual({
-				boundAndEmpty: isSessionStarted(true, false),
-				boundWithRequests: isSessionStarted(true, true),
-				unbound: isSessionStarted(false, false),
-			}, {
-				boundAndEmpty: false,
-				boundWithRequests: true,
-				// A session switch unbinds the model for the duration of an async
-				// load; staying "started" keeps notices out of that window.
-				unbound: true,
-			});
+			assert.deepStrictEqual(
+				{
+					boundAndEmpty: isSessionStarted(true, false),
+					boundWithRequests: isSessionStarted(true, true),
+					unbound: isSessionStarted(false, false)
+				},
+				{
+					boundAndEmpty: false,
+					boundWithRequests: true,
+					// A session switch unbinds the model for the duration of an async
+					// load; staying "started" keeps notices out of that window.
+					unbound: true
+				}
+			);
 		});
 	});
 
 	suite('hasModelsTargetingSession', () => {
-
 		test('returns false when session type is undefined', () => {
 			const models = [createModel('gpt', 'GPT')];
 			assert.strictEqual(hasModelsTargetingSession(models, undefined), false);
@@ -349,10 +317,7 @@ suite('ChatInputModelUtils', () => {
 		});
 
 		test('returns true when a model targets the session type', () => {
-			const models = [
-				createModel('gpt', 'GPT'),
-				createSessionModel('cloud-gpt', 'Cloud GPT', 'cloud'),
-			];
+			const models = [createModel('gpt', 'GPT'), createSessionModel('cloud-gpt', 'Cloud GPT', 'cloud')];
 			assert.strictEqual(hasModelsTargetingSession(models, 'cloud'), true);
 		});
 
@@ -363,7 +328,6 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('isModelValidForSession', () => {
-
 		test('general model is valid when no models target the session', () => {
 			const generalModel = createModel('gpt', 'GPT');
 			const allModels = [generalModel];
@@ -403,7 +367,6 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('findBestMatchingModel', () => {
-
 		test('returns undefined when previous is undefined', () => {
 			const pool = [createSessionModel('claude-sonnet-4.6', 'Claude Sonnet 4.6', 'agent-host-copilotcli')];
 			assert.strictEqual(findBestMatchingModel(undefined, pool), undefined);
@@ -463,7 +426,7 @@ suite('ChatInputModelUtils', () => {
 			const prev = createSessionModel('claude-opus-5', 'Claude Opus 5', 'agent-host-copilotcli', { family: 'claude-opus-5' });
 			const byokNamesake = createSessionModel('anthropic/Anthropic/claude-opus-5', 'Claude Opus 5', 'agent-host-copilotcli', {
 				family: 'claude-opus-5',
-				byokModelIdentifier: 'anthropic/Anthropic/claude-opus-5',
+				byokModelIdentifier: 'anthropic/Anthropic/claude-opus-5'
 			});
 			assert.strictEqual(findBestMatchingModel(prev, [byokNamesake]), undefined);
 			assert.strictEqual(findBestMatchingModel(byokNamesake, [prev]), undefined);
@@ -472,35 +435,42 @@ suite('ChatInputModelUtils', () => {
 		test('still carries a BYOK selection onto the agent host copy of the same key', () => {
 			// The renderer original sets `isBYOK`; the agent-host copy carries its identifier as
 			// `byokModelIdentifier`. Same key, so this is the carry-over the function exists for.
-			const original = { ...createModel('claude-opus-5', 'Claude Opus 5', { vendor: 'anthropic', family: 'claude-opus-5', isBYOK: true }), identifier: 'anthropic/Anthropic/claude-opus-5' };
+			const original = {
+				...createModel('claude-opus-5', 'Claude Opus 5', { vendor: 'anthropic', family: 'claude-opus-5', isBYOK: true }),
+				identifier: 'anthropic/Anthropic/claude-opus-5'
+			};
 			const bridged = createSessionModel('anthropic/Anthropic/claude-opus-5', 'Claude Opus 5', 'agent-host-copilotcli', {
 				family: 'claude-opus-5',
-				byokModelIdentifier: 'anthropic/Anthropic/claude-opus-5',
+				byokModelIdentifier: 'anthropic/Anthropic/claude-opus-5'
 			});
-			assert.deepStrictEqual({
-				forward: findBestMatchingModel(original, [bridged])?.identifier,
-				back: findBestMatchingModel(bridged, [original])?.identifier,
-			}, {
-				forward: bridged.identifier,
-				back: original.identifier,
-			});
+			assert.deepStrictEqual(
+				{
+					forward: findBestMatchingModel(original, [bridged])?.identifier,
+					back: findBestMatchingModel(bridged, [original])?.identifier
+				},
+				{
+					forward: bridged.identifier,
+					back: original.identifier
+				}
+			);
 		});
 	});
 
 	suite('shouldResetModelToDefault', () => {
-
-
 		test('does not reset when nothing is selected yet', () => {
 			// Validation must not invent a selection: with an empty catalog there is nothing to
 			// reset to, and with a partly-published one the first arrival is an arbitrary stand-in.
 			const model = createModel('gpt', 'GPT');
-			assert.deepStrictEqual({
-				emptyCatalog: shouldResetModelToDefault(undefined, [], anywhere, [], undefined),
-				partlyPublished: shouldResetModelToDefault(undefined, [model], anywhere, [model], undefined),
-			}, {
-				emptyCatalog: false,
-				partlyPublished: false,
-			});
+			assert.deepStrictEqual(
+				{
+					emptyCatalog: shouldResetModelToDefault(undefined, [], anywhere, [], undefined),
+					partlyPublished: shouldResetModelToDefault(undefined, [model], anywhere, [model], undefined)
+				},
+				{
+					emptyCatalog: false,
+					partlyPublished: false
+				}
+			);
 		});
 
 		test('should reset when model is no longer available', () => {
@@ -515,14 +485,14 @@ suite('ChatInputModelUtils', () => {
 
 		test('should reset when model is not supported for current mode', () => {
 			const model = createModel('no-tools', 'No-Tools', {
-				capabilities: { toolCalling: false, agentMode: false },
+				capabilities: { toolCalling: false, agentMode: false }
 			});
 			assert.strictEqual(shouldResetModelToDefault(model, [model], supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), [model], undefined), true);
 		});
 
 		test('should reset when model is not supported for inline chat', () => {
 			const model = createModel('no-tools', 'No-Tools', {
-				capabilities: { toolCalling: false },
+				capabilities: { toolCalling: false }
 			});
 			assert.strictEqual(shouldResetModelToDefault(model, [model], supportedHere(ChatAgentLocation.EditorInline), [model], undefined), true);
 		});
@@ -541,7 +511,6 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('resolveModelFromSyncState', () => {
-
 		test('keeps current model when same as state model', () => {
 			const model = createModel('gpt', 'GPT');
 			const result = resolveModelFromSyncState(model, model, [model], undefined);
@@ -580,27 +549,45 @@ suite('ChatInputModelUtils', () => {
 		test('returns default when state model does not support current mode', () => {
 			const current = createModel('gpt', 'GPT');
 			const stateModel = createModel('no-tools', 'No-Tools', {
-				capabilities: { toolCalling: false, agentMode: false },
+				capabilities: { toolCalling: false, agentMode: false }
 			});
-			const result = resolveModelFromSyncState(stateModel, current, [current, stateModel], undefined, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent));
+			const result = resolveModelFromSyncState(
+				stateModel,
+				current,
+				[current, stateModel],
+				undefined,
+				supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent)
+			);
 			assert.strictEqual(result.action, 'default');
 		});
 
 		test('returns default when state model does not support inline chat', () => {
 			const current = createModel('gpt', 'GPT');
 			const stateModel = createModel('no-tools', 'No-Tools', {
-				capabilities: { toolCalling: false },
+				capabilities: { toolCalling: false }
 			});
-			const result = resolveModelFromSyncState(stateModel, current, [current, stateModel], undefined, supportedHere(ChatAgentLocation.EditorInline, ChatModeKind.Ask));
+			const result = resolveModelFromSyncState(
+				stateModel,
+				current,
+				[current, stateModel],
+				undefined,
+				supportedHere(ChatAgentLocation.EditorInline, ChatModeKind.Ask)
+			);
 			assert.strictEqual(result.action, 'default');
 		});
 
 		test('applies when state model supports current mode with context', () => {
 			const current = createModel('gpt', 'GPT');
 			const stateModel = createModel('agent-model', 'Agent Model', {
-				capabilities: { toolCalling: true, agentMode: true },
+				capabilities: { toolCalling: true, agentMode: true }
 			});
-			const result = resolveModelFromSyncState(stateModel, current, [current, stateModel], undefined, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent));
+			const result = resolveModelFromSyncState(
+				stateModel,
+				current,
+				[current, stateModel],
+				undefined,
+				supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent)
+			);
 			assert.strictEqual(result.action, 'apply');
 		});
 
@@ -620,7 +607,6 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('mergeModelsWithCache', () => {
-
 		test('uses live models when available', () => {
 			const liveModel = createModel('gpt', 'GPT');
 			const cachedModel = createModel('cached-gpt', 'Cached GPT');
@@ -639,11 +625,7 @@ suite('ChatInputModelUtils', () => {
 		test('merges cached models from vendors not yet resolved', () => {
 			const liveModel = createModel('gpt', 'GPT');
 			const cachedOtherVendor = createModel('other-model', 'Other Model', { vendor: 'other-vendor' });
-			const result = mergeModelsWithCache(
-				[liveModel],
-				[cachedOtherVendor],
-				new Set(['copilot', 'other-vendor']),
-			);
+			const result = mergeModelsWithCache([liveModel], [cachedOtherVendor], new Set(['copilot', 'other-vendor']));
 			assert.strictEqual(result.length, 2);
 			assert.deepStrictEqual(result.map(m => m.metadata.id).sort(), ['gpt', 'other-model']);
 		});
@@ -654,7 +636,7 @@ suite('ChatInputModelUtils', () => {
 			const host = 'agent-host-copilotcli';
 			const bridged = createSessionModel('anthropic/Anthropic/claude-opus-5', 'Claude Opus 5', host, {
 				vendor: host,
-				byokModelIdentifier: 'anthropic/Anthropic/claude-opus-5',
+				byokModelIdentifier: 'anthropic/Anthropic/claude-opus-5'
 			});
 			const cachedOwn = createSessionModel('gpt-5.6-terra', 'GPT-5.6 Terra', host, { vendor: host });
 			const result = mergeModelsWithCache([bridged], [cachedOwn], new Set([host]), new Set([host]));
@@ -669,7 +651,10 @@ suite('ChatInputModelUtils', () => {
 			const staleCached = createSessionModel('gpt-5.5-retired', 'GPT-5.5 Retired', host, { vendor: host });
 			const result = mergeModelsWithCache([liveOwn], [staleCached], new Set([host]), new Set([host]));
 
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt-5.6-terra']);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt-5.6-terra']
+			);
 		});
 
 		test('evicts cached models from vendors no longer contributed', () => {
@@ -678,7 +663,7 @@ suite('ChatInputModelUtils', () => {
 			const result = mergeModelsWithCache(
 				[liveModel],
 				[cachedRemovedVendor],
-				new Set(['copilot']), // removed-vendor is NOT contributed
+				new Set(['copilot']) // removed-vendor is NOT contributed
 			);
 			assert.strictEqual(result.length, 1);
 			assert.strictEqual(result[0].metadata.id, 'gpt');
@@ -687,11 +672,7 @@ suite('ChatInputModelUtils', () => {
 		test('does not duplicate models from same vendor', () => {
 			const liveModel = createModel('gpt', 'GPT');
 			const cachedSameVendor = createModel('cached-gpt', 'Cached GPT');
-			const result = mergeModelsWithCache(
-				[liveModel],
-				[cachedSameVendor],
-				new Set(['copilot']),
-			);
+			const result = mergeModelsWithCache([liveModel], [cachedSameVendor], new Set(['copilot']));
 			// Both are vendor 'copilot', live vendor takes priority
 			assert.strictEqual(result.length, 1);
 			assert.strictEqual(result[0].metadata.id, 'gpt');
@@ -709,7 +690,7 @@ suite('ChatInputModelUtils', () => {
 			const result = mergeModelsWithCache(
 				[liveA],
 				[cachedB, cachedC],
-				new Set(['vendor-a', 'vendor-b']), // vendor-c not contributed
+				new Set(['vendor-a', 'vendor-b']) // vendor-c not contributed
 			);
 			assert.strictEqual(result.length, 2);
 			assert.deepStrictEqual(result.map(m => m.metadata.vendor).sort(), ['vendor-a', 'vendor-b']);
@@ -721,12 +702,7 @@ suite('ChatInputModelUtils', () => {
 			// resurrect those models in the picker.
 			const liveA = createModel('a-model', 'A Model', { vendor: 'vendor-a' });
 			const staleB = createModel('b-model', 'B Model', { vendor: 'vendor-b' });
-			const result = mergeModelsWithCache(
-				[liveA],
-				[staleB],
-				new Set(['vendor-a', 'vendor-b']),
-				new Set(['vendor-a', 'vendor-b']),
-			);
+			const result = mergeModelsWithCache([liveA], [staleB], new Set(['vendor-a', 'vendor-b']), new Set(['vendor-a', 'vendor-b']));
 			assert.strictEqual(result.length, 1);
 			assert.strictEqual(result[0].metadata.vendor, 'vendor-a');
 		});
@@ -741,7 +717,7 @@ suite('ChatInputModelUtils', () => {
 				[liveA],
 				[cachedB],
 				new Set(['vendor-a', 'vendor-b']),
-				new Set(['vendor-a']), // vendor-b not yet resolved
+				new Set(['vendor-a']) // vendor-b not yet resolved
 			);
 			assert.strictEqual(result.length, 2);
 			assert.deepStrictEqual(result.map(m => m.metadata.vendor).sort(), ['vendor-a', 'vendor-b']);
@@ -751,12 +727,7 @@ suite('ChatInputModelUtils', () => {
 			// Edge case: the only resolved vendor returns zero models (user deleted all
 			// configurations). Cache must be ignored — the picker should be empty.
 			const stale = createModel('b-model', 'B Model', { vendor: 'vendor-b' });
-			const result = mergeModelsWithCache(
-				[],
-				[stale],
-				new Set(['vendor-b']),
-				new Set(['vendor-b']),
-			);
+			const result = mergeModelsWithCache([], [stale], new Set(['vendor-b']), new Set(['vendor-b']));
 			assert.strictEqual(result.length, 0);
 		});
 
@@ -767,12 +738,7 @@ suite('ChatInputModelUtils', () => {
 			// before the vendors come back.
 			const cachedA = createModel('a-model', 'A Model', { vendor: 'vendor-a' });
 			const cachedB = createModel('b-model', 'B Model', { vendor: 'vendor-b' });
-			const result = mergeModelsWithCache(
-				[],
-				[cachedA, cachedB],
-				new Set(),
-				new Set(),
-			);
+			const result = mergeModelsWithCache([], [cachedA, cachedB], new Set(), new Set());
 			assert.deepStrictEqual(result.map(m => m.metadata.id).sort(), ['a-model', 'b-model']);
 		});
 
@@ -788,7 +754,7 @@ suite('ChatInputModelUtils', () => {
 				[liveCopilot],
 				[staleAgentHost],
 				new Set(['copilot', 'agent-host-copilotcli']),
-				new Set(['copilot', 'agent-host-copilotcli']),
+				new Set(['copilot', 'agent-host-copilotcli'])
 			);
 			assert.strictEqual(result.length, 1);
 			assert.strictEqual(result[0].metadata.vendor, 'copilot');
@@ -796,10 +762,9 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('model switching scenarios', () => {
-
 		test('switching from Ask to Agent mode should reset model without tool support', () => {
 			const noToolsModel = createModel('no-tools', 'No-Tools', {
-				capabilities: { toolCalling: false, agentMode: false },
+				capabilities: { toolCalling: false, agentMode: false }
 			});
 			const toolModel = createModel('tool-model', 'Tool Model');
 			const allModels = [noToolsModel, toolModel];
@@ -807,13 +772,13 @@ suite('ChatInputModelUtils', () => {
 			// In Ask mode, model is fine
 			assert.strictEqual(
 				shouldResetModelToDefault(noToolsModel, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, undefined),
-				false,
+				false
 			);
 
 			// After switching to Agent mode, model should be reset
 			assert.strictEqual(
 				shouldResetModelToDefault(noToolsModel, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), allModels, undefined),
-				true,
+				true
 			);
 		});
 
@@ -823,28 +788,16 @@ suite('ChatInputModelUtils', () => {
 			const allModels = [generalModel, cloudModel];
 
 			// Cloud model is valid in cloud session
-			assert.strictEqual(
-				isModelValidForSession(cloudModel, allModels, 'cloud'),
-				true,
-			);
+			assert.strictEqual(isModelValidForSession(cloudModel, allModels, 'cloud'), true);
 
 			// Cloud model is NOT valid in general session (no session type)
-			assert.strictEqual(
-				isModelValidForSession(cloudModel, allModels, undefined),
-				false,
-			);
+			assert.strictEqual(isModelValidForSession(cloudModel, allModels, undefined), false);
 
 			// General model is NOT valid in cloud session (when cloud models exist)
-			assert.strictEqual(
-				isModelValidForSession(generalModel, allModels, 'cloud'),
-				false,
-			);
+			assert.strictEqual(isModelValidForSession(generalModel, allModels, 'cloud'), false);
 
 			// General model IS valid in general session
-			assert.strictEqual(
-				isModelValidForSession(generalModel, allModels, undefined),
-				true,
-			);
+			assert.strictEqual(isModelValidForSession(generalModel, allModels, undefined), true);
 		});
 
 		test('model removal should trigger reset', () => {
@@ -852,16 +805,10 @@ suite('ChatInputModelUtils', () => {
 			const claude = createModel('claude', 'Claude');
 
 			// Initially both available, GPT is selected
-			assert.strictEqual(
-				shouldResetModelToDefault(gpt, [gpt, claude], anywhere, [gpt, claude], undefined),
-				false,
-			);
+			assert.strictEqual(shouldResetModelToDefault(gpt, [gpt, claude], anywhere, [gpt, claude], undefined), false);
 
 			// GPT is removed from available models
-			assert.strictEqual(
-				shouldResetModelToDefault(gpt, [claude], anywhere, [claude], undefined),
-				true,
-			);
+			assert.strictEqual(shouldResetModelToDefault(gpt, [claude], anywhere, [claude], undefined), true);
 		});
 
 		test('syncing model from state respects session boundaries', () => {
@@ -886,30 +833,29 @@ suite('ChatInputModelUtils', () => {
 
 		test('combining mode switch + session switch validates correctly', () => {
 			const cloudToolModel = createSessionModel('cloud-tool', 'Cloud Tool', 'cloud', {
-				capabilities: { toolCalling: true, agentMode: true },
+				capabilities: { toolCalling: true, agentMode: true }
 			});
 			const cloudNoToolModel = createSessionModel('cloud-basic', 'Cloud Basic', 'cloud', {
-				capabilities: { toolCalling: false, agentMode: false },
+				capabilities: { toolCalling: false, agentMode: false }
 			});
 			const allCloudModels = [cloudToolModel, cloudNoToolModel];
 
 			// In cloud session, Agent mode — tool model is valid
 			assert.strictEqual(
 				shouldResetModelToDefault(cloudToolModel, allCloudModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), allCloudModels, 'cloud'),
-				false,
+				false
 			);
 
 			// The no-tool model should be reset in Agent mode
 			// Both filterModelsForSession and shouldResetModelToDefault enforce mode support
 			assert.strictEqual(
 				shouldResetModelToDefault(cloudNoToolModel, allCloudModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), allCloudModels, 'cloud'),
-				true,
+				true
 			);
 		});
 	});
 
 	suite('onDidChangeLanguageModels race conditions', () => {
-
 		test('model temporarily removed then re-added loses user choice', () => {
 			const gpt = createModel('gpt', 'GPT');
 			const claude = createModel('claude', 'Claude');
@@ -987,7 +933,6 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('full startup pipeline (computeAvailableModels)', () => {
-
 		test('startup with only cached models returns filtered cache', () => {
 			const cached = createModel('gpt', 'GPT');
 			const result = computeAvailableModels(
@@ -996,9 +941,12 @@ suite('ChatInputModelUtils', () => {
 				new Set(['copilot']),
 				undefined,
 				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+				ChatAgentLocation.Chat
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt']);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt']
+			);
 		});
 
 		test('startup with cached models from removed vendor still returns them (no live to compare)', () => {
@@ -1011,36 +959,28 @@ suite('ChatInputModelUtils', () => {
 				new Set(), // vendor no longer contributed
 				undefined,
 				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+				ChatAgentLocation.Chat
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt']);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt']
+			);
 		});
 
 		test('live models supersede cached models from same vendor', () => {
 			const live = createModel('gpt-new', 'GPT New');
 			const cached = createModel('gpt-old', 'GPT Old');
-			const result = computeAvailableModels(
-				[live],
-				[cached],
-				new Set(['copilot']),
-				undefined,
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = computeAvailableModels([live], [cached], new Set(['copilot']), undefined, ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt-new']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt-new']);
 		});
 
 		test('partial vendor resolution keeps unresolved vendors from cache', () => {
 			const liveA = createModel('a-model', 'A Model', { vendor: 'vendor-a' });
 			const cachedB = createModel('b-model', 'B Model', { vendor: 'vendor-b' });
-			const result = computeAvailableModels(
-				[liveA],
-				[cachedB],
-				new Set(['vendor-a', 'vendor-b']),
-				undefined,
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
-			);
+			const result = computeAvailableModels([liveA], [cachedB], new Set(['vendor-a', 'vendor-b']), undefined, ChatModeKind.Ask, ChatAgentLocation.Chat);
 			assert.deepStrictEqual(result.map(m => m.metadata.id).sort(), ['a-model', 'b-model']);
 		});
 
@@ -1048,59 +988,43 @@ suite('ChatInputModelUtils', () => {
 			const modelC = createModel('c', 'Charlie');
 			const modelA = createModel('a', 'Alpha');
 			const modelB = createModel('b', 'Bravo');
-			const result = computeAvailableModels(
-				[modelC, modelA, modelB],
-				[],
-				new Set(['copilot']),
-				undefined,
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = computeAvailableModels([modelC, modelA, modelB], [], new Set(['copilot']), undefined, ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.name),
+				['Alpha', 'Bravo', 'Charlie']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.name), ['Alpha', 'Bravo', 'Charlie']);
 		});
 
 		test('session-targeted models excluded from general session startup', () => {
 			const general = createModel('gpt', 'GPT');
 			const cloudOnly = createSessionModel('cloud', 'Cloud', 'cloud');
-			const result = computeAvailableModels(
-				[general, cloudOnly],
-				[],
-				new Set(['copilot']),
-				undefined,
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = computeAvailableModels([general, cloudOnly], [], new Set(['copilot']), undefined, ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['gpt']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['gpt']);
 		});
 
 		test('only session-targeted models returned for cloud session startup', () => {
 			const general = createModel('gpt', 'GPT');
 			const cloudOnly = createSessionModel('cloud', 'Cloud', 'cloud');
-			const result = computeAvailableModels(
-				[general, cloudOnly],
-				[],
-				new Set(['copilot']),
-				'cloud',
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+			const result = computeAvailableModels([general, cloudOnly], [], new Set(['copilot']), 'cloud', ChatModeKind.Ask, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['cloud']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['cloud']);
 		});
 
 		test('agent mode filters non-tool models during startup', () => {
 			const toolModel = createModel('tool', 'Tool Model');
 			const noToolModel = createModel('no-tool', 'No Tool', {
-				capabilities: { toolCalling: false, agentMode: false },
+				capabilities: { toolCalling: false, agentMode: false }
 			});
-			const result = computeAvailableModels(
-				[toolModel, noToolModel],
-				[],
-				new Set(['copilot']),
-				undefined,
-				ChatModeKind.Agent,
-				ChatAgentLocation.Chat,
+			const result = computeAvailableModels([toolModel, noToolModel], [], new Set(['copilot']), undefined, ChatModeKind.Agent, ChatAgentLocation.Chat);
+			assert.deepStrictEqual(
+				result.map(m => m.metadata.id),
+				['tool']
 			);
-			assert.deepStrictEqual(result.map(m => m.metadata.id), ['tool']);
 		});
 
 		test('startup/extension reload with no contributors yet preserves cache (production path)', () => {
@@ -1110,21 +1034,12 @@ suite('ChatInputModelUtils', () => {
 			// show cached models so the user's selection isn't reset.
 			const cachedA = createModel('a-model', 'A Model', { vendor: 'vendor-a' });
 			const cachedB = createModel('b-model', 'B Model', { vendor: 'vendor-b' });
-			const result = computeAvailableModels(
-				[],
-				[cachedA, cachedB],
-				new Set(),
-				undefined,
-				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
-				new Set(),
-			);
+			const result = computeAvailableModels([], [cachedA, cachedB], new Set(), undefined, ChatModeKind.Ask, ChatAgentLocation.Chat, new Set());
 			assert.deepStrictEqual(result.map(m => m.metadata.id).sort(), ['a-model', 'b-model']);
 		});
 	});
 
 	suite('_syncFromModel edge cases', () => {
-
 		test('sync state with undefined selectedModel keeps current', () => {
 			const current = createModel('gpt', 'GPT');
 			// When state has no selectedModel, _syncFromModel skips the model sync
@@ -1173,35 +1088,32 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('checkModelSupported interaction patterns', () => {
-
 		const askContext = anywhere;
 		const agentContext = supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent);
 
 		test('restored model passes Agent compatibility check', () => {
 			const agentModel = createModel('agent-model', 'Agent Model', {
-				capabilities: { toolCalling: true, agentMode: true },
+				capabilities: { toolCalling: true, agentMode: true }
 			});
 			assert.strictEqual(shouldResetModelToDefault(agentModel, [agentModel], agentContext, [agentModel], undefined), false);
 		});
 
 		test('restored model that fails Agent compatibility resets to an Agent model', () => {
 			const askOnlyModel = createModel('ask-only', 'Ask Only', {
-				capabilities: { toolCalling: false, agentMode: false },
+				capabilities: { toolCalling: false, agentMode: false }
 			});
 			const agentModel = createModel('agent-model', 'Agent Model');
 
 			assert.strictEqual(shouldResetModelToDefault(askOnlyModel, [askOnlyModel, agentModel], agentContext, [askOnlyModel, agentModel], undefined), true);
 
-			const agentCompatibleModels = filterModelsForSession(
-				[askOnlyModel, agentModel], undefined, ChatModeKind.Agent, ChatAgentLocation.Chat,
-			);
+			const agentCompatibleModels = filterModelsForSession([askOnlyModel, agentModel], undefined, ChatModeKind.Agent, ChatAgentLocation.Chat);
 			const defaultModel = findDefaultModel(agentCompatibleModels, ChatAgentLocation.Chat);
 			assert.strictEqual(defaultModel?.metadata.id, 'agent-model');
 		});
 
 		test('mode switch triggers checkModelSupported which resets incompatible model', () => {
 			const noToolModel = createModel('no-tool', 'No Tool', {
-				capabilities: { toolCalling: false },
+				capabilities: { toolCalling: false }
 			});
 			const toolModel = createModel('tool', 'Tool');
 
@@ -1231,7 +1143,6 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('multiple session types and cross-contamination', () => {
-
 		test('model from session A rejected in session B', () => {
 			const cloudModel = createSessionModel('cloud-gpt', 'Cloud GPT', 'cloud');
 			const enterpriseModel = createSessionModel('ent-gpt', 'Enterprise GPT', 'enterprise');
@@ -1262,13 +1173,22 @@ suite('ChatInputModelUtils', () => {
 			const allModels = [general, cloud, enterprise];
 
 			const cloudFiltered = filterModelsForSession(allModels, 'cloud', ChatModeKind.Ask, ChatAgentLocation.Chat);
-			assert.deepStrictEqual(cloudFiltered.map(m => m.metadata.id), ['cloud-gpt']);
+			assert.deepStrictEqual(
+				cloudFiltered.map(m => m.metadata.id),
+				['cloud-gpt']
+			);
 
 			const entFiltered = filterModelsForSession(allModels, 'enterprise', ChatModeKind.Ask, ChatAgentLocation.Chat);
-			assert.deepStrictEqual(entFiltered.map(m => m.metadata.id), ['ent-gpt']);
+			assert.deepStrictEqual(
+				entFiltered.map(m => m.metadata.id),
+				['ent-gpt']
+			);
 
 			const generalFiltered = filterModelsForSession(allModels, undefined, ChatModeKind.Ask, ChatAgentLocation.Chat);
-			assert.deepStrictEqual(generalFiltered.map(m => m.metadata.id), ['gpt']);
+			assert.deepStrictEqual(
+				generalFiltered.map(m => m.metadata.id),
+				['gpt']
+			);
 		});
 
 		test('switching from cloud to general session resets cloud model', () => {
@@ -1277,7 +1197,10 @@ suite('ChatInputModelUtils', () => {
 			const allModels = [generalModel, cloudModel];
 
 			// In cloud session, cloud model is valid
-			assert.strictEqual(shouldResetModelToDefault(cloudModel, [cloudModel], supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, 'cloud'), false);
+			assert.strictEqual(
+				shouldResetModelToDefault(cloudModel, [cloudModel], supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, 'cloud'),
+				false
+			);
 
 			// Switch to general session — cloud model should be reset
 			assert.strictEqual(shouldResetModelToDefault(cloudModel, [generalModel], anywhere, allModels, undefined), true);
@@ -1285,7 +1208,6 @@ suite('ChatInputModelUtils', () => {
 	});
 
 	suite('mode with forced model (mode.model property)', () => {
-
 		test('mode forces model — simulating switchModelByQualifiedName success', () => {
 			const gpt = createModel('gpt-4o', 'GPT-4o');
 			const claude = createModel('claude', 'Claude');
@@ -1314,19 +1236,21 @@ suite('ChatInputModelUtils', () => {
 		test('mode forces model that is then checked for support', () => {
 			// Mode forces a model, then checkModelSupported runs
 			const forcedModel = createModel('forced', 'Forced', {
-				capabilities: { toolCalling: false, agentMode: false },
+				capabilities: { toolCalling: false, agentMode: false }
 			});
 
 			// Mode forced this model but we're in Agent mode — should be reset
-			assert.strictEqual(shouldResetModelToDefault(forcedModel, [forcedModel], supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), [forcedModel], undefined), true);
+			assert.strictEqual(
+				shouldResetModelToDefault(forcedModel, [forcedModel], supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), [forcedModel], undefined),
+				true
+			);
 		});
 	});
 
 	suite('EditorInline + mode combined scenarios', () => {
-
 		test('EditorInline + Agent requires both agentMode and toolCalling', () => {
 			const partialModel = createModel('partial', 'Partial', {
-				capabilities: { toolCalling: true, agentMode: false },
+				capabilities: { toolCalling: true, agentMode: false }
 			});
 			// Fails Agent mode check
 			assert.strictEqual(isModelSupportedForMode(partialModel, ChatModeKind.Agent), false);
@@ -1334,7 +1258,16 @@ suite('ChatInputModelUtils', () => {
 			assert.strictEqual(isModelSupportedForInlineChat(partialModel, ChatAgentLocation.EditorInline), true);
 
 			// Combined: should reset because Agent mode fails
-			assert.strictEqual(shouldResetModelToDefault(partialModel, [partialModel], supportedHere(ChatAgentLocation.EditorInline, ChatModeKind.Agent), [partialModel], undefined), true);
+			assert.strictEqual(
+				shouldResetModelToDefault(
+					partialModel,
+					[partialModel],
+					supportedHere(ChatAgentLocation.EditorInline, ChatModeKind.Agent),
+					[partialModel],
+					undefined
+				),
+				true
+			);
 		});
 
 		test('EditorInline + Ask only requires toolCalling', () => {
@@ -1344,14 +1277,16 @@ suite('ChatInputModelUtils', () => {
 
 		test('EditorInline + Ask rejects model without toolCalling', () => {
 			const noToolModel = createModel('no-tool', 'No Tool', {
-				capabilities: {},
+				capabilities: {}
 			});
-			assert.strictEqual(shouldResetModelToDefault(noToolModel, [noToolModel], supportedHere(ChatAgentLocation.EditorInline), [noToolModel], undefined), true);
+			assert.strictEqual(
+				shouldResetModelToDefault(noToolModel, [noToolModel], supportedHere(ChatAgentLocation.EditorInline), [noToolModel], undefined),
+				true
+			);
 		});
 	});
 
 	suite('realistic multi-step race simulations', () => {
-
 		test('startup: cached model → live models arrive → user choice preserved', () => {
 			const cachedGpt = createModel('gpt', 'GPT');
 			const cachedClaude = createModel('claude', 'Claude');
@@ -1363,7 +1298,7 @@ suite('ChatInputModelUtils', () => {
 				new Set(['copilot']),
 				undefined,
 				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+				ChatAgentLocation.Chat
 			);
 			// GPT is in the cached list
 			assert.strictEqual(shouldResetOnModelListChange('copilot/gpt', cachedModels), false);
@@ -1375,7 +1310,7 @@ suite('ChatInputModelUtils', () => {
 				new Set(['copilot']),
 				undefined,
 				ChatModeKind.Ask,
-				ChatAgentLocation.Chat,
+				ChatAgentLocation.Chat
 			);
 			// GPT still in the list — no reset needed
 			assert.strictEqual(shouldResetOnModelListChange('copilot/gpt', liveModels), false);
@@ -1418,7 +1353,7 @@ suite('ChatInputModelUtils', () => {
 		test('session switch race: mode + session change together', () => {
 			const generalDefault = createDefaultModelForLocation('gpt', 'GPT', ChatAgentLocation.Chat);
 			const cloudModel = createSessionModel('cloud-gpt', 'Cloud GPT', 'cloud', {
-				capabilities: { toolCalling: true, agentMode: true },
+				capabilities: { toolCalling: true, agentMode: true }
 			});
 			const allModels = [generalDefault, cloudModel];
 
@@ -1426,7 +1361,10 @@ suite('ChatInputModelUtils', () => {
 			assert.strictEqual(shouldResetModelToDefault(generalDefault, [generalDefault], anywhere, allModels, undefined), false);
 
 			// Switch to cloud session — general model should be reset
-			assert.strictEqual(shouldResetModelToDefault(generalDefault, [cloudModel], supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), allModels, 'cloud'), true);
+			assert.strictEqual(
+				shouldResetModelToDefault(generalDefault, [cloudModel], supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), allModels, 'cloud'),
+				true
+			);
 
 			// The default for cloud session should be the cloud model
 			const cloudDefault = findDefaultModel([cloudModel], ChatAgentLocation.Chat);
@@ -1438,33 +1376,51 @@ suite('ChatInputModelUtils', () => {
 			const allModels = [model];
 
 			// Ask mode: fine
-			assert.strictEqual(shouldResetModelToDefault(model, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, undefined), false);
+			assert.strictEqual(
+				shouldResetModelToDefault(model, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, undefined),
+				false
+			);
 
 			// → Agent mode: model has toolCalling, still fine
-			assert.strictEqual(shouldResetModelToDefault(model, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), allModels, undefined), false);
+			assert.strictEqual(
+				shouldResetModelToDefault(model, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), allModels, undefined),
+				false
+			);
 
 			// → Back to Ask: still fine
-			assert.strictEqual(shouldResetModelToDefault(model, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, undefined), false);
+			assert.strictEqual(
+				shouldResetModelToDefault(model, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, undefined),
+				false
+			);
 		});
 
 		test('rapid mode changes: ask → agent resets incompatible, then agent → ask does not restore', () => {
 			const noToolModel = createModel('no-tool', 'No Tool', {
-				capabilities: { toolCalling: false },
+				capabilities: { toolCalling: false }
 			});
 			const toolModel = createDefaultModelForLocation('tool', 'Tool', ChatAgentLocation.Chat);
 			const allModels = [noToolModel, toolModel];
 
 			// Ask mode with noToolModel: fine
-			assert.strictEqual(shouldResetModelToDefault(noToolModel, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, undefined), false);
+			assert.strictEqual(
+				shouldResetModelToDefault(noToolModel, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, undefined),
+				false
+			);
 
 			// → Agent mode: noToolModel fails, reset picks default (toolModel)
-			assert.strictEqual(shouldResetModelToDefault(noToolModel, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), allModels, undefined), true);
+			assert.strictEqual(
+				shouldResetModelToDefault(noToolModel, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Agent), allModels, undefined),
+				true
+			);
 			const defaultAfterReset = findDefaultModel(allModels, ChatAgentLocation.Chat);
 			assert.strictEqual(defaultAfterReset?.metadata.id, 'tool');
 
 			// → Back to Ask: toolModel is fine in Ask mode, stays as toolModel
 			// The original noToolModel is NOT restored — this is expected and matches ChatInputPart behavior
-			assert.strictEqual(shouldResetModelToDefault(toolModel, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, undefined), false);
+			assert.strictEqual(
+				shouldResetModelToDefault(toolModel, allModels, supportedHere(ChatAgentLocation.Chat, ChatModeKind.Ask), allModels, undefined),
+				false
+			);
 		});
 
 		// Repro for #321037: on first launch the restored Copilot selection is reset to a BYOK model. The Copilot
@@ -1477,16 +1433,10 @@ suite('ChatInputModelUtils', () => {
 			// The user's persisted choice (a Copilot model) and its siblings, seeded into the cache from the previous
 			// session.
 			const persistedId = 'copilot/claude-opus-4.6-1m';
-			const cachedCopilot = [
-				createModel('claude-opus-4.6-1m', 'Claude Opus 4.6 (1M)'),
-				createModel('gpt-5.5', 'GPT-5.5'),
-			];
+			const cachedCopilot = [createModel('claude-opus-4.6-1m', 'Claude Opus 4.6 (1M)'), createModel('gpt-5.5', 'GPT-5.5')];
 
 			// Fast/local BYOK providers that publish live models immediately.
-			const liveByok = [
-				createVendorModel('ollama', 'deepseek-v3.1', 'DeepSeek V3.1'),
-				createVendorModel('cerebras', 'zai-glm-4.7', 'GLM 4.7'),
-			];
+			const liveByok = [createVendorModel('ollama', 'deepseek-v3.1', 'DeepSeek V3.1'), createVendorModel('cerebras', 'zai-glm-4.7', 'GLM 4.7')];
 
 			// Copilot contributed a vendor but resolved an EMPTY live list (token not ready yet); the BYOK vendors
 			// resolved with models. All three are therefore "resolved".
@@ -1500,7 +1450,7 @@ suite('ChatInputModelUtils', () => {
 				undefined,
 				ChatModeKind.Agent,
 				ChatAgentLocation.Chat,
-				resolvedVendors,
+				resolvedVendors
 			);
 
 			// DESIRED: the user's restored Copilot model is still selectable during the race, so no reset-to-BYOK
@@ -1508,22 +1458,18 @@ suite('ChatInputModelUtils', () => {
 			// model is considered unavailable and gets reset to a BYOK default.
 			assert.ok(
 				available.some(m => m.identifier === persistedId),
-				'restored Copilot model should remain available while its vendor is still activating',
+				'restored Copilot model should remain available while its vendor is still activating'
 			);
 			assert.strictEqual(
 				shouldResetOnModelListChange(persistedId, available),
 				false,
-				'must not reset the restored Copilot selection during the startup race',
+				'must not reset the restored Copilot selection during the startup race'
 			);
 
 			// And the fallback default must not be a BYOK model (which is what gets persisted today, clobbering the user
 			// choice on the next launch).
 			const fallback = findDefaultModel(available, ChatAgentLocation.Chat);
-			assert.notStrictEqual(
-				fallback?.metadata.isBYOK,
-				true,
-				'reset fallback should not be a BYOK model',
-			);
+			assert.notStrictEqual(fallback?.metadata.isBYOK, true, 'reset fallback should not be a BYOK model');
 		});
 	});
 
@@ -1532,21 +1478,24 @@ suite('ChatInputModelUtils', () => {
 		const agnosticAuto = createModel('auto', 'Auto');
 		const agentHostHaiku: ILanguageModelChatMetadataAndIdentifier = {
 			...createSessionModel('claude-haiku-4.5', 'Claude Haiku 4.5', sessionType, { isDefaultForLocation: { [ChatAgentLocation.Chat]: true } }),
-			identifier: 'agent-host-claude:claude-haiku-4.5',
+			identifier: 'agent-host-claude:claude-haiku-4.5'
 		};
 		const agentHostOpus: ILanguageModelChatMetadataAndIdentifier = {
 			...createSessionModel('claude-opus-4.8', 'Claude Opus 4.8', sessionType),
-			identifier: 'agent-host-claude:claude-opus-4.8',
+			identifier: 'agent-host-claude:claude-opus-4.8'
 		};
 		const allMerged = [agnosticAuto, agentHostHaiku, agentHostOpus];
 
 		test('restores a remembered per-type model only for a fresh own-pool draft', () => {
-			assert.deepStrictEqual([
-				shouldRestorePerTypeModelOnSessionSwitch(true, true, false),
-				shouldRestorePerTypeModelOnSessionSwitch(true, true, true),
-				shouldRestorePerTypeModelOnSessionSwitch(false, true, false),
-				shouldRestorePerTypeModelOnSessionSwitch(true, false, false),
-			], [true, false, false, false]);
+			assert.deepStrictEqual(
+				[
+					shouldRestorePerTypeModelOnSessionSwitch(true, true, false),
+					shouldRestorePerTypeModelOnSessionSwitch(true, true, true),
+					shouldRestorePerTypeModelOnSessionSwitch(false, true, false),
+					shouldRestorePerTypeModelOnSessionSwitch(true, false, false)
+				],
+				[true, false, false, false]
+			);
 		});
 
 		test('a started contributed session is never a new conversation, even before its requests load', () => {
@@ -1554,22 +1503,28 @@ suite('ChatInputModelUtils', () => {
 			const untitledAgentHost = URI.parse('agent-host-copilotcli:/untitled-933e7602');
 			const localSession = LocalChatSessionUri.getNewSessionUri();
 
-			assert.deepStrictEqual([
-				isNewConversation(startedAgentHost, true),
-				isNewConversation(startedAgentHost, false),
-				isNewConversation(untitledAgentHost, true),
-				isNewConversation(untitledAgentHost, false),
-				isNewConversation(localSession, true),
-				isNewConversation(localSession, false),
-			], [false, false, true, false, true, false]);
+			assert.deepStrictEqual(
+				[
+					isNewConversation(startedAgentHost, true),
+					isNewConversation(startedAgentHost, false),
+					isNewConversation(untitledAgentHost, true),
+					isNewConversation(untitledAgentHost, false),
+					isNewConversation(localSession, true),
+					isNewConversation(localSession, false)
+				],
+				[false, false, true, false, true, false]
+			);
 		});
 
 		test('drops cross-pool draft models in both directions', () => {
-			assert.deepStrictEqual([
-				shouldDropAgnosticDraftModel(agnosticAuto, allMerged, sessionType),
-				shouldDropAgnosticDraftModel(agentHostOpus, allMerged, undefined),
-				shouldDropAgnosticDraftModel(agentHostOpus, allMerged, sessionType),
-			], [true, true, false]);
+			assert.deepStrictEqual(
+				[
+					shouldDropAgnosticDraftModel(agnosticAuto, allMerged, sessionType),
+					shouldDropAgnosticDraftModel(agentHostOpus, allMerged, undefined),
+					shouldDropAgnosticDraftModel(agentHostOpus, allMerged, sessionType)
+				],
+				[true, true, false]
+			);
 		});
 	});
 
@@ -1578,30 +1533,32 @@ suite('ChatInputModelUtils', () => {
 		const next = (current: string | undefined, pinned?: string[]) => getNextModelInCycle(models, current, pinned)?.identifier;
 
 		test('cycles through all models or only pinned ones, wrapping around', () => {
-			assert.deepStrictEqual({
-				fromFirst: next('copilot/a'),
-				fromLast: next('copilot/c'),
-				fromUnknown: next(undefined),
-				pinnedFromPinned: next('copilot/c', ['copilot/c', 'copilot/a']),
-				pinnedFromUnpinned: next('copilot/b', ['copilot/c', 'copilot/a']),
-				pinnedSkipsUnavailable: next('copilot/a', ['copilot/missing', 'copilot/a', 'copilot/b']),
-				noPinned: next('copilot/a', []),
-				noModels: getNextModelInCycle([], 'copilot/a'),
-			}, {
-				fromFirst: 'copilot/b',
-				fromLast: 'copilot/a',
-				fromUnknown: 'copilot/a',
-				pinnedFromPinned: 'copilot/a',
-				pinnedFromUnpinned: 'copilot/c',
-				pinnedSkipsUnavailable: 'copilot/b',
-				noPinned: undefined,
-				noModels: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					fromFirst: next('copilot/a'),
+					fromLast: next('copilot/c'),
+					fromUnknown: next(undefined),
+					pinnedFromPinned: next('copilot/c', ['copilot/c', 'copilot/a']),
+					pinnedFromUnpinned: next('copilot/b', ['copilot/c', 'copilot/a']),
+					pinnedSkipsUnavailable: next('copilot/a', ['copilot/missing', 'copilot/a', 'copilot/b']),
+					noPinned: next('copilot/a', []),
+					noModels: getNextModelInCycle([], 'copilot/a')
+				},
+				{
+					fromFirst: 'copilot/b',
+					fromLast: 'copilot/a',
+					fromUnknown: 'copilot/a',
+					pinnedFromPinned: 'copilot/a',
+					pinnedFromUnpinned: 'copilot/c',
+					pinnedSkipsUnavailable: 'copilot/b',
+					noPinned: undefined,
+					noModels: undefined
+				}
+			);
 		});
 	});
 
 	suite('BYOK agent-host visibility (isModelHiddenInPicker / getAgentHostByokManageModelsIdentifier)', () => {
-
 		// Mirrors the agent-host copy produced by `AgentHostLanguageModelProvider` after a
 		// BYOK model round-trips the bridge: it is surfaced under the agent-host vendor with
 		// `identifier = <agent-host-vendor>:<vendor>/<id>` and carries the original LM service
@@ -1626,8 +1583,8 @@ suite('ChatInputModelUtils', () => {
 					targetChatSessionType: sessionType,
 					modelGroup: { id: vendor },
 					byokModelIdentifier: manageModelsIdentifier,
-					capabilities: { toolCalling: true, agentMode: true },
-				} as ILanguageModelChatMetadata,
+					capabilities: { toolCalling: true, agentMode: true }
+				} as ILanguageModelChatMetadata
 			};
 		}
 
@@ -1650,8 +1607,8 @@ suite('ChatInputModelUtils', () => {
 					isUserSelectable: true,
 					targetChatSessionType: sessionType,
 					modelGroup: { id: 'copilotcli' },
-					capabilities: { toolCalling: true, agentMode: true },
-				} as ILanguageModelChatMetadata,
+					capabilities: { toolCalling: true, agentMode: true }
+				} as ILanguageModelChatMetadata
 			};
 		}
 
@@ -1680,24 +1637,36 @@ suite('ChatInputModelUtils', () => {
 			const model = createAgentHostByokModel('openrouter', 'ai21/jamba-large-1.7', 'openrouter/OpenRouter 2/ai21/jamba-large-1.7');
 			// The user hid the model in Manage Models, which stored the grouped identifier.
 			const hidden = new Set(['openrouter/OpenRouter 2/ai21/jamba-large-1.7']);
-			assert.strictEqual(isModelHiddenInPicker(model, id => hidden.has(id)), true);
+			assert.strictEqual(
+				isModelHiddenInPicker(model, id => hidden.has(id)),
+				true
+			);
 		});
 
 		test('hides a groupless BYOK copy via its carried identifier', () => {
 			const model = createAgentHostByokModel('anthropic', 'claude-sonnet-4', 'anthropic/claude-sonnet-4');
 			const hidden = new Set(['anthropic/claude-sonnet-4']);
-			assert.strictEqual(isModelHiddenInPicker(model, id => hidden.has(id)), true);
+			assert.strictEqual(
+				isModelHiddenInPicker(model, id => hidden.has(id)),
+				true
+			);
 		});
 
 		test('shows an agent-host BYOK copy when nothing is hidden', () => {
 			const model = createAgentHostByokModel('openrouter', 'ai21/jamba-large-1.7', 'openrouter/OpenRouter 2/ai21/jamba-large-1.7');
-			assert.strictEqual(isModelHiddenInPicker(model, () => false), false);
+			assert.strictEqual(
+				isModelHiddenInPicker(model, () => false),
+				false
+			);
 		});
 
 		test('also hides when the agent-host copy identifier itself is hidden', () => {
 			const model = createAgentHostByokModel('anthropic', 'claude-sonnet-4', 'anthropic/claude-sonnet-4');
 			const hidden = new Set([model.identifier]);
-			assert.strictEqual(isModelHiddenInPicker(model, id => hidden.has(id)), true);
+			assert.strictEqual(
+				isModelHiddenInPicker(model, id => hidden.has(id)),
+				true
+			);
 		});
 
 		test('filters out a hidden grouped BYOK model but keeps visible peers', () => {
@@ -1705,25 +1674,30 @@ suite('ChatInputModelUtils', () => {
 			const hiddenModel = createAgentHostByokModel('openrouter', 'ai21/jamba-large-1.7', 'openrouter/OpenRouter 2/ai21/jamba-large-1.7');
 			const hidden = new Set(['openrouter/OpenRouter 2/ai21/jamba-large-1.7']);
 			const result = [visible, hiddenModel].filter(m => !isModelHiddenInPicker(m, id => hidden.has(id)));
-			assert.deepStrictEqual(result.map(m => m.identifier), ['agent-host-copilotcli:anthropic/claude-sonnet-4']);
+			assert.deepStrictEqual(
+				result.map(m => m.identifier),
+				['agent-host-copilotcli:anthropic/claude-sonnet-4']
+			);
 		});
 	});
 
 	suite('resolveEditedRequestSelection', () => {
-
-		test('a resubmit uses the inline editor\'s selection, not the composer\'s', () => {
+		test(`a resubmit uses the inline editor's selection, not the composer's`, () => {
 			// Issue #319743: the inline editor is torn down before the request is built, so its
 			// selection is captured first and must win. Falling back to the composer resubmits with
 			// a model the user did not choose — and bills them for it.
-			assert.deepStrictEqual({
-				edited: resolveEditedRequestSelection('gpt-5.5', 'claude-opus-4.8'),
-				noEditInFlight: resolveEditedRequestSelection(undefined, 'claude-opus-4.8'),
-				editedMatchesComposer: resolveEditedRequestSelection('gpt-5.5', 'gpt-5.5'),
-			}, {
-				edited: 'gpt-5.5',
-				noEditInFlight: 'claude-opus-4.8',
-				editedMatchesComposer: 'gpt-5.5',
-			});
+			assert.deepStrictEqual(
+				{
+					edited: resolveEditedRequestSelection('gpt-5.5', 'claude-opus-4.8'),
+					noEditInFlight: resolveEditedRequestSelection(undefined, 'claude-opus-4.8'),
+					editedMatchesComposer: resolveEditedRequestSelection('gpt-5.5', 'gpt-5.5')
+				},
+				{
+					edited: 'gpt-5.5',
+					noEditInFlight: 'claude-opus-4.8',
+					editedMatchesComposer: 'gpt-5.5'
+				}
+			);
 		});
 	});
 });

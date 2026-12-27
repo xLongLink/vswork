@@ -23,7 +23,6 @@ import { IUserDataProfilesService } from '../../userDataProfile/common/userDataP
 type ProtocolCallback = (response: Electron.FilePathWithHeaders | { error: number }) => void;
 
 export class ProtocolMainService extends Disposable implements IProtocolMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly validRoots = TernarySearchTree.forPaths<boolean>(!isLinux);
@@ -60,14 +59,15 @@ export class ProtocolMainService extends Disposable implements IProtocolMainServ
 		defaultSession.protocol.handle(Schemas.file, request => this.handleFileRequest(request));
 
 		// Cleanup
-		this._register(toDisposable(() => {
-			defaultSession.protocol.unregisterProtocol(Schemas.vscodeFileResource);
-			defaultSession.protocol.unhandle(Schemas.file);
-		}));
+		this._register(
+			toDisposable(() => {
+				defaultSession.protocol.unregisterProtocol(Schemas.vscodeFileResource);
+				defaultSession.protocol.unhandle(Schemas.file);
+			})
+		);
 	}
 
 	addValidFileRoot(root: string): IDisposable {
-
 		// Pass to `normalize` because we later also do the
 		// same for all paths to check against.
 		const normalizedRoot = normalize(root);
@@ -85,10 +85,12 @@ export class ProtocolMainService extends Disposable implements IProtocolMainServ
 		const handler = createManagedRemoteResourceRequestHandler(requestRemoteResource, this.logService);
 		this.managedRemoteResourceHandler = handler;
 		session.defaultSession.protocol.handle(Schemas.vscodeManagedRemoteResource, handler);
-		this._register(toDisposable(() => {
-			this.managedRemoteResourceHandler = undefined;
-			session.defaultSession.protocol.unhandle(Schemas.vscodeManagedRemoteResource);
-		}));
+		this._register(
+			toDisposable(() => {
+				this.managedRemoteResourceHandler = undefined;
+				session.defaultSession.protocol.unhandle(Schemas.vscodeManagedRemoteResource);
+			})
+		);
 	}
 
 	async requestManagedRemoteResource(url: URI): Promise<GlobalResponse> {
@@ -137,8 +139,9 @@ export class ProtocolMainService extends Disposable implements IProtocolMainServ
 		// Document-policy header is needed for collecting
 		// JavaScript callstacks via https://www.electronjs.org/docs/latest/api/web-frame-main#framecollectjavascriptcallstack-experimental
 		// until https://github.com/electron/electron/issues/45356 is resolved.
-		const isSessionsWorkbench = (pathBasename === 'sessions.html' || pathBasename === 'sessions-dev.html')
-			&& path === normalize(join(this.environmentService.appRoot, 'out/vs/sessions/electron-browser', pathBasename));
+		const isSessionsWorkbench =
+			(pathBasename === 'sessions.html' || pathBasename === 'sessions-dev.html') &&
+			path === normalize(join(this.environmentService.appRoot, 'out/vs/sessions/electron-browser', pathBasename));
 		if (pathBasename === 'workbench.html' || pathBasename === 'workbench-dev.html' || isSessionsWorkbench) {
 			headers = {
 				...headers,
@@ -159,13 +162,14 @@ export class ProtocolMainService extends Disposable implements IProtocolMainServ
 		}
 
 		// finally block to load the resource
-		this.logService.error(`${Schemas.vscodeFileResource}: Refused to load resource ${path} from ${Schemas.vscodeFileResource}: protocol (original URL: ${request.url})`);
+		this.logService.error(
+			`${Schemas.vscodeFileResource}: Refused to load resource ${path} from ${Schemas.vscodeFileResource}: protocol (original URL: ${request.url})`
+		);
 
 		return callback({ error: -3 /* ABORTED */ });
 	}
 
 	private requestToNormalizedFilePath(request: Electron.ProtocolRequest): string {
-
 		// 1.) Use `URI.parse()` util from us to convert the raw
 		//     URL into our URI.
 		const requestUri = URI.parse(request.url);
@@ -201,7 +205,7 @@ export class ProtocolMainService extends Disposable implements IProtocolMainServ
 
 		return {
 			resource,
-			update: updatedObj => obj = updatedObj,
+			update: updatedObj => (obj = updatedObj),
 			dispose: () => {
 				this.logService.trace(`IPC Object URL: Removed channel ${channel}.`);
 

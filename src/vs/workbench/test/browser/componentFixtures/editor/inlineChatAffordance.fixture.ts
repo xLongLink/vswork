@@ -6,7 +6,14 @@
 import { URI } from '../../../../../base/common/uri.js';
 import { Selection } from '../../../../../editor/common/core/selection.js';
 import { CodeEditorWidget, ICodeEditorWidgetOptions } from '../../../../../editor/browser/widget/codeEditor/codeEditorWidget.js';
-import { ComponentFixtureContext, createEditorServices, createTextModel, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	createTextModel,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../fixtureUtils.js';
 import { InlineChatAffordanceWidget } from '../../../../contrib/inlineChat/browser/inlineChatAffordanceWidget.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
@@ -16,7 +23,6 @@ import { MenuService } from '../../../../../platform/actions/common/menuService.
 import { ChatContextKeys } from '../../../../contrib/chat/common/actions/chatContextKeys.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { observableCodeEditor } from '../../../../../editor/browser/observableCodeEditor.js';
-
 
 // Register menu items
 import '../../../../contrib/inlineChat/browser/inlineChatActions.js';
@@ -38,40 +44,41 @@ function renderInlineChatAffordance({ container, disposableStore, theme, focus }
 	container.style.border = '1px solid var(--vscode-editorWidget-border)';
 
 	// Register fake menu items scoped to this fixture's lifetime
-	disposableStore.add(MenuRegistry.appendMenuItem(MenuId.InlineChatEditorAffordance, {
-		group: '0_chat', order: 2, when: ChatContextKeys.enabled,
-		command: { id: 'workbench.action.chat.attachSelection', title: 'Add Selection to Chat', icon: Codicon.attach },
-	}));
+	disposableStore.add(
+		MenuRegistry.appendMenuItem(MenuId.InlineChatEditorAffordance, {
+			group: '0_chat',
+			order: 2,
+			when: ChatContextKeys.enabled,
+			command: { id: 'workbench.action.chat.attachSelection', title: 'Add Selection to Chat', icon: Codicon.attach }
+		})
+	);
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: theme,
-		additionalServices: (reg) => {
+		additionalServices: reg => {
 			registerWorkbenchServices(reg);
 			reg.define(IContextKeyService, ContextKeyService);
 			reg.define(IMenuService, MenuService);
-		},
+		}
 	});
 
-	const textModel = disposableStore.add(createTextModel(
-		instantiationService,
-		SAMPLE_CODE,
-		URI.parse('inmemory://inline-chat.ts'),
-		'typescript'
-	));
+	const textModel = disposableStore.add(createTextModel(instantiationService, SAMPLE_CODE, URI.parse('inmemory://inline-chat.ts'), 'typescript'));
 
-	const editor = disposableStore.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		container,
-		{
-			automaticLayout: true,
-			minimap: { enabled: false },
-			lineNumbers: 'on',
-			scrollBeyondLastLine: false,
-			fontSize: 14,
-			cursorBlinking: 'solid',
-		},
-		{ contributions: [] } satisfies ICodeEditorWidgetOptions
-	));
+	const editor = disposableStore.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			container,
+			{
+				automaticLayout: true,
+				minimap: { enabled: false },
+				lineNumbers: 'on',
+				scrollBeyondLastLine: false,
+				fontSize: 14,
+				cursorBlinking: 'solid'
+			},
+			{ contributions: [] } satisfies ICodeEditorWidgetOptions
+		)
+	);
 
 	editor.setModel(textModel);
 
@@ -82,22 +89,25 @@ function renderInlineChatAffordance({ container, disposableStore, theme, focus }
 	EditorContextKeys.hasCodeActionsProvider.bindTo(contextKeyService).set(true);
 	ChatContextKeys.enabled.bindTo(contextKeyService).set(true);
 
-	const selection = withSelection
-		? new Selection(2, 9, 2, 28)
-		: new Selection(2, 1, 2, 1);
+	const selection = withSelection ? new Selection(2, 9, 2, 28) : new Selection(2, 1, 2, 1);
 	editor.setSelection(selection);
 	focus(editor);
 
-	disposableStore.add(instantiationService.createInstance(
-		InlineChatAffordanceWidget,
-		editor,
-		observableCodeEditor(editor).cursorSelection.map(sel => sel ?? undefined),
-	));
+	disposableStore.add(
+		instantiationService.createInstance(
+			InlineChatAffordanceWidget,
+			editor,
+			observableCodeEditor(editor).cursorSelection.map(sel => sel ?? undefined)
+		)
+	);
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/' }, {
-	InlineChatAffordance: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (context) => renderInlineChatAffordance(context, true),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'editor/' },
+	{
+		InlineChatAffordance: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderInlineChatAffordance(context, true)
+		})
+	}
+);

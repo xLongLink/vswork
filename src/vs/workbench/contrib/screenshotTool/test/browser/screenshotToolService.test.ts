@@ -27,7 +27,13 @@ import { IEditorService } from '../../../../services/editor/common/editorService
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
 import { ImageCarouselEditorInput } from '../../../imageCarousel/browser/imageCarouselEditorInput.js';
-import { createScreenshotToolImage, getScreenshotToolImageData, ScreenshotToolEntryPoint, ScreenshotToolResult, ScreenshotToolSurface } from '../../browser/screenshotTool.js';
+import {
+	createScreenshotToolImage,
+	getScreenshotToolImageData,
+	ScreenshotToolEntryPoint,
+	ScreenshotToolResult,
+	ScreenshotToolSurface
+} from '../../browser/screenshotTool.js';
 import { resolveScreenshotSelection } from '../../browser/screenshotSelection.js';
 import { ScreenshotToolService } from '../../browser/screenshotToolService.js';
 import { TestScreenshotToolTelemetryService } from './screenshotToolTestUtils.js';
@@ -38,32 +44,41 @@ suite('ScreenshotTool', () => {
 	test('a press without travel selects everything and a drag selects an area clamped to the bounds', () => {
 		const windowBounds = { x: 0, y: 0, width: 800, height: 600 };
 		const offsetBounds = { x: 100, y: 100, width: 400, height: 300 };
-		assert.deepStrictEqual([
-			resolveScreenshotSelection({ x: 100, y: 100 }, { x: 103, y: 97 }, windowBounds),
-			resolveScreenshotSelection({ x: 300, y: 200 }, { x: 100, y: 120 }, windowBounds),
-			resolveScreenshotSelection({ x: 700, y: 500 }, { x: 900, y: 700 }, windowBounds),
-			resolveScreenshotSelection({ x: 790, y: 590 }, { x: 900, y: 700 }, windowBounds),
-			resolveScreenshotSelection({ x: 450, y: 350 }, { x: 20, y: 700 }, offsetBounds),
-		], [
-			{ kind: 'all' },
-			{ kind: 'area', rect: { x: 100, y: 120, width: 200, height: 80 } },
-			{ kind: 'area', rect: { x: 700, y: 500, width: 100, height: 100 } },
-			{ kind: 'area', rect: { x: 790, y: 590, width: 10, height: 10 } },
-			{ kind: 'area', rect: { x: 100, y: 350, width: 350, height: 50 } },
-		]);
+		assert.deepStrictEqual(
+			[
+				resolveScreenshotSelection({ x: 100, y: 100 }, { x: 103, y: 97 }, windowBounds),
+				resolveScreenshotSelection({ x: 300, y: 200 }, { x: 100, y: 120 }, windowBounds),
+				resolveScreenshotSelection({ x: 700, y: 500 }, { x: 900, y: 700 }, windowBounds),
+				resolveScreenshotSelection({ x: 790, y: 590 }, { x: 900, y: 700 }, windowBounds),
+				resolveScreenshotSelection({ x: 450, y: 350 }, { x: 20, y: 700 }, offsetBounds)
+			],
+			[
+				{ kind: 'all' },
+				{ kind: 'area', rect: { x: 100, y: 120, width: 200, height: 80 } },
+				{ kind: 'area', rect: { x: 700, y: 500, width: 100, height: 100 } },
+				{ kind: 'area', rect: { x: 790, y: 590, width: 10, height: 10 } },
+				{ kind: 'area', rect: { x: 100, y: 350, width: 350, height: 50 } }
+			]
+		);
 	});
 
 	suite('service', () => {
-
 		class TestAccessibility extends TestAccessibilityService {
 			readonly messages: string[] = [];
-			override status(message: string): void { this.messages.push(message); }
-			override alert(message: string): void { this.messages.push(message); }
+			override status(message: string): void {
+				this.messages.push(message);
+			}
+			override alert(message: string): void {
+				this.messages.push(message);
+			}
 		}
 
 		/** A keybinding whose chords each hold Ctrl, such as Ctrl+K Ctrl+Z. */
 		function ctrlKeybinding(command: string, ...chords: { keyCode: KeyCode; shift?: boolean }[]): ResolvedKeybindingItem {
-			const [resolved] = USLayoutResolvedKeybinding.resolveKeybinding(new Keybinding(chords.map(({ keyCode, shift }) => new KeyCodeChord(true, !!shift, false, false, keyCode))), OS);
+			const [resolved] = USLayoutResolvedKeybinding.resolveKeybinding(
+				new Keybinding(chords.map(({ keyCode, shift }) => new KeyCodeChord(true, !!shift, false, false, keyCode))),
+				OS
+			);
 			return new ResolvedKeybindingItem(resolved, command, null, undefined, true, null, false);
 		}
 
@@ -106,30 +121,36 @@ suite('ScreenshotTool', () => {
 			const captures: (Window | undefined)[] = [];
 			const focusedWindows: Window[] = [];
 			const windowImage = createImage(mainWindow.innerWidth, mainWindow.innerHeight, '#0000ff');
-			const service = store.add(new class extends ScreenshotToolService {
-				override get isSupported(): boolean { return options.supported ?? true; }
-			}(
-				new TestConfigurationService(),
-				telemetry,
-				new class extends mock<IHostService>() {
-					override async getScreenshot(_rect?: unknown, targetWindow?: Window) {
-						captures.push(targetWindow);
-						return windowImage;
+			const service = store.add(
+				new (class extends ScreenshotToolService {
+					override get isSupported(): boolean {
+						return options.supported ?? true;
 					}
-					override async focus(targetWindow: Window) {
-						focusedWindows.push(targetWindow);
-					}
-				}(),
-				new class extends mock<IWorkbenchLayoutService>() {
-					override getContainer() { return container; }
-				}(),
-				accessibility,
-				keybindings,
-				new MockContextKeyService(),
-				new NullLogService(),
-				upcastPartial<IEditorService>(options.editorService ?? {}),
-				dialogs,
-			));
+				})(
+					new TestConfigurationService(),
+					telemetry,
+					new (class extends mock<IHostService>() {
+						override async getScreenshot(_rect?: unknown, targetWindow?: Window) {
+							captures.push(targetWindow);
+							return windowImage;
+						}
+						override async focus(targetWindow: Window) {
+							focusedWindows.push(targetWindow);
+						}
+					})(),
+					new (class extends mock<IWorkbenchLayoutService>() {
+						override getContainer() {
+							return container;
+						}
+					})(),
+					accessibility,
+					keybindings,
+					new MockContextKeyService(),
+					new NullLogService(),
+					upcastPartial<IEditorService>(options.editorService ?? {}),
+					dialogs
+				)
+			);
 			return { service, telemetry, accessibility, keybindings, dialogs, container, captures, focusedWindows };
 		}
 
@@ -188,9 +209,7 @@ suite('ScreenshotTool', () => {
 		}
 
 		function summarize(result: ScreenshotToolResult) {
-			return result.kind === 'captured'
-				? { kind: result.kind, mode: result.mode, size: `${result.image.width}x${result.image.height}` }
-				: result;
+			return result.kind === 'captured' ? { kind: result.kind, mode: result.mode, size: `${result.image.width}x${result.image.height}` } : result;
 		}
 
 		/** Waits until a markup has loaded its screenshot, which sizes its canvas. */
@@ -220,7 +239,7 @@ suite('ScreenshotTool', () => {
 			});
 			assert.deepStrictEqual(reports, [
 				{ supported: true, captures: [{ entryPoint: 'chatAddContext', outcome: 'attached', mode: 'window' }] },
-				{ supported: false, captures: [] },
+				{ supported: false, captures: [] }
 			]);
 		});
 
@@ -230,13 +249,22 @@ suite('ScreenshotTool', () => {
 			const overlay = getOverlay(container);
 			pointer(overlay, 'pointerdown', 20, 20);
 			pointer(overlay, 'pointerup', 22, 21);
-			assert.deepStrictEqual({ result: summarize(await result), captures, overlay: overlay.isConnected, editors: container.querySelectorAll('.screenshot-annotation-editor').length, announced: accessibility.messages.at(-1) }, {
-				result: { kind: 'captured', mode: 'window', size: `${mainWindow.innerWidth}x${mainWindow.innerHeight}` },
-				captures: [mainWindow],
-				overlay: false,
-				editors: 0,
-				announced: 'Screenshot captured.',
-			});
+			assert.deepStrictEqual(
+				{
+					result: summarize(await result),
+					captures,
+					overlay: overlay.isConnected,
+					editors: container.querySelectorAll('.screenshot-annotation-editor').length,
+					announced: accessibility.messages.at(-1)
+				},
+				{
+					result: { kind: 'captured', mode: 'window', size: `${mainWindow.innerWidth}x${mainWindow.innerHeight}` },
+					captures: [mainWindow],
+					overlay: false,
+					editors: 0,
+					announced: 'Screenshot captured.'
+				}
+			);
 		});
 
 		test('a drag captures that area of the window', async () => {
@@ -246,10 +274,13 @@ suite('ScreenshotTool', () => {
 			pointer(overlay, 'pointerdown', 50, 50);
 			pointer(overlay, 'pointermove', 150, 120);
 			pointer(overlay, 'pointerup', 150, 120);
-			assert.deepStrictEqual({ result: summarize(await result), captures }, {
-				result: { kind: 'captured', mode: 'area', size: '100x70' },
-				captures: [mainWindow],
-			});
+			assert.deepStrictEqual(
+				{ result: summarize(await result), captures },
+				{
+					result: { kind: 'captured', mode: 'area', size: '100x70' },
+					captures: [mainWindow]
+				}
+			);
 		});
 
 		test('Enter captures the window and focus returns', async () => {
@@ -259,10 +290,13 @@ suite('ScreenshotTool', () => {
 			button.focus();
 			const result = service.capture(mainWindow);
 			key(getOverlay(container), 'Enter', 13);
-			assert.deepStrictEqual({ result: summarize(await result), focused: mainWindow.document.activeElement === button }, {
-				result: { kind: 'captured', mode: 'window', size: `${mainWindow.innerWidth}x${mainWindow.innerHeight}` },
-				focused: true,
-			});
+			assert.deepStrictEqual(
+				{ result: summarize(await result), focused: mainWindow.document.activeElement === button },
+				{
+					result: { kind: 'captured', mode: 'window', size: `${mainWindow.innerWidth}x${mainWindow.innerHeight}` },
+					focused: true
+				}
+			);
 		});
 
 		test('Escape cancels before capturing and announces it', async () => {
@@ -271,13 +305,19 @@ suite('ScreenshotTool', () => {
 			const overlay = getOverlay(container);
 			const focusedOverlay = mainWindow.document.activeElement === overlay;
 			key(overlay, 'Escape', 27);
-			assert.deepStrictEqual({ result: await result, focusedOverlay, captures, overlay: overlay.isConnected, messages: accessibility.messages }, {
-				result: { kind: 'cancelled', mode: 'none' },
-				focusedOverlay: true,
-				captures: [],
-				overlay: false,
-				messages: ['Screenshot mode. Click to capture the window, or drag to capture an area. Press Enter to capture the window or Escape to cancel.', 'Screenshot cancelled.'],
-			});
+			assert.deepStrictEqual(
+				{ result: await result, focusedOverlay, captures, overlay: overlay.isConnected, messages: accessibility.messages },
+				{
+					result: { kind: 'cancelled', mode: 'none' },
+					focusedOverlay: true,
+					captures: [],
+					overlay: false,
+					messages: [
+						'Screenshot mode. Click to capture the window, or drag to capture an area. Press Enter to capture the window or Escape to cancel.',
+						'Screenshot cancelled.'
+					]
+				}
+			);
 		});
 
 		test('started from another window, the tool focuses its target window and then returns focus', async () => {
@@ -289,12 +329,15 @@ suite('ScreenshotTool', () => {
 			const result = service.capture(targetWindow);
 			const focusedDuringSession = [...focusedWindows];
 			key(getOverlay(container), 'Escape', 27);
-			assert.deepStrictEqual({ result: await result, focusedDuringSession, focusedWindows, focused: mainWindow.document.activeElement === button }, {
-				result: { kind: 'cancelled', mode: 'none' },
-				focusedDuringSession: [targetWindow],
-				focusedWindows: [targetWindow, mainWindow],
-				focused: true,
-			});
+			assert.deepStrictEqual(
+				{ result: await result, focusedDuringSession, focusedWindows, focused: mainWindow.document.activeElement === button },
+				{
+					result: { kind: 'cancelled', mode: 'none' },
+					focusedDuringSession: [targetWindow],
+					focusedWindows: [targetWindow, mainWindow],
+					focused: true
+				}
+			);
 		});
 
 		test('cancels when its target window closes, which ends its session', async () => {
@@ -302,8 +345,8 @@ suite('ScreenshotTool', () => {
 			const targetWindow = upcastPartial<CodeWindow>({
 				vscodeWindowId: 1000,
 				document: mainWindow.document.implementation.createHTMLDocument(),
-				addEventListener: () => { },
-				removeEventListener: () => { },
+				addEventListener: () => {},
+				removeEventListener: () => {}
 			});
 			const registration = registerWindow(targetWindow);
 			const active: boolean[] = [];
@@ -311,11 +354,14 @@ suite('ScreenshotTool', () => {
 			const result = service.capture(targetWindow);
 			const overlay = getOverlay(container);
 			registration.dispose();
-			assert.deepStrictEqual({ result: await result, overlay: overlay.isConnected, active }, {
-				result: { kind: 'cancelled', mode: 'none' },
-				overlay: false,
-				active: [true, false],
-			});
+			assert.deepStrictEqual(
+				{ result: await result, overlay: overlay.isConnected, active },
+				{
+					result: { kind: 'cancelled', mode: 'none' },
+					overlay: false,
+					active: [true, false]
+				}
+			);
 		});
 
 		test('a markup keeps its changes when it ends, and the next one restores them', async () => {
@@ -326,7 +372,9 @@ suite('ScreenshotTool', () => {
 			const first = store.add(service.markUp(container, { original, annotationState: undefined }, ScreenshotToolSurface.Chat));
 			const markUp = await waitForMarkUp(container);
 			const hint = mainWindow.document.getElementById(markUp.getAttribute('aria-describedby')!)?.textContent;
-			const labels = [...markUp.querySelectorAll<HTMLElement>('.tool-btn, .monaco-button')].map(element => element.getAttribute('aria-label') ?? element.textContent);
+			const labels = [...markUp.querySelectorAll<HTMLElement>('.tool-btn, .monaco-button')].map(
+				element => element.getAttribute('aria-label') ?? element.textContent
+			);
 			crop(markUp);
 			click(header(markUp), 'Done');
 			const edit = await first.result;
@@ -334,29 +382,53 @@ suite('ScreenshotTool', () => {
 			// Done without changes keeps the screenshot as it is.
 			const second = store.add(service.markUp(container, Promise.resolve(edit!), ScreenshotToolSurface.Chat));
 			click(header(await waitForMarkUp(container)), 'Done');
-			assert.deepStrictEqual({
-				label: markUp.getAttribute('aria-label'),
-				hint,
-				labels,
-				edit: edit && { annotated: edit.annotated, size: `${edit.image.width}x${edit.image.height}`, actions: edit.annotationState?.actions.length, original: edit.original === original },
-				unchanged: await second.result,
-				open: container.querySelectorAll('.screenshot-annotation-editor').length,
-				// Like captures, markups let the issue reporter hide its floating bar.
-				active,
-				edits: telemetry.edits,
-			}, {
-				label: 'Mark Up Image',
-				hint: 'Draw on the image or crop it, then select Done to apply your changes.',
-				labels: ['Select / Move', 'Pan', 'Crop', 'Draw', 'Rectangle', 'Ellipse', 'Arrow', 'Eraser', 'Text', 'Undo', 'Redo', 'Cancel', 'Apply', 'Cancel', 'Done'],
-				edit: { annotated: true, size: '40x30', actions: 1, original: true },
-				unchanged: undefined,
-				open: 0,
-				active: [true, false, true, false],
-				edits: [
-					{ surface: 'chat', changed: true, annotated: true },
-					{ surface: 'chat', changed: false, annotated: true },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					label: markUp.getAttribute('aria-label'),
+					hint,
+					labels,
+					edit: edit && {
+						annotated: edit.annotated,
+						size: `${edit.image.width}x${edit.image.height}`,
+						actions: edit.annotationState?.actions.length,
+						original: edit.original === original
+					},
+					unchanged: await second.result,
+					open: container.querySelectorAll('.screenshot-annotation-editor').length,
+					// Like captures, markups let the issue reporter hide its floating bar.
+					active,
+					edits: telemetry.edits
+				},
+				{
+					label: 'Mark Up Image',
+					hint: 'Draw on the image or crop it, then select Done to apply your changes.',
+					labels: [
+						'Select / Move',
+						'Pan',
+						'Crop',
+						'Draw',
+						'Rectangle',
+						'Ellipse',
+						'Arrow',
+						'Eraser',
+						'Text',
+						'Undo',
+						'Redo',
+						'Cancel',
+						'Apply',
+						'Cancel',
+						'Done'
+					],
+					edit: { annotated: true, size: '40x30', actions: 1, original: true },
+					unchanged: undefined,
+					open: 0,
+					active: [true, false, true, false],
+					edits: [
+						{ surface: 'chat', changed: true, annotated: true },
+						{ surface: 'chat', changed: false, annotated: true }
+					]
+				}
+			);
 		});
 
 		test('Cancel and Escape end a markup without its changes, once the user confirms discarding them', async () => {
@@ -376,30 +448,33 @@ suite('ScreenshotTool', () => {
 			const declined = await changed.cancel();
 			const openAfterDeclining = markUp.isConnected;
 			key(markUp, 'Escape', 27);
-			assert.deepStrictEqual({
-				unchangedResult,
-				hasChanges,
-				declined,
-				openAfterDeclining,
-				discarded: await changed.result,
-				hasChangesAfterwards: changed.hasChanges,
-				confirmations: dialogs.confirmations,
-				open: container.querySelectorAll('.screenshot-annotation-editor').length,
-				edits: telemetry.edits,
-			}, {
-				unchangedResult: undefined,
-				hasChanges: true,
-				declined: false,
-				openAfterDeclining: true,
-				discarded: undefined,
-				hasChangesAfterwards: false,
-				confirmations: ['Discard your changes to this image?', 'Discard your changes to this image?'],
-				open: 0,
-				edits: [
-					{ surface: 'chat', changed: false, annotated: false },
-					{ surface: 'chat', changed: false, annotated: false },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					unchangedResult,
+					hasChanges,
+					declined,
+					openAfterDeclining,
+					discarded: await changed.result,
+					hasChangesAfterwards: changed.hasChanges,
+					confirmations: dialogs.confirmations,
+					open: container.querySelectorAll('.screenshot-annotation-editor').length,
+					edits: telemetry.edits
+				},
+				{
+					unchangedResult: undefined,
+					hasChanges: true,
+					declined: false,
+					openAfterDeclining: true,
+					discarded: undefined,
+					hasChangesAfterwards: false,
+					confirmations: ['Discard your changes to this image?', 'Discard your changes to this image?'],
+					open: 0,
+					edits: [
+						{ surface: 'chat', changed: false, annotated: false },
+						{ surface: 'chat', changed: false, annotated: false }
+					]
+				}
+			);
 		});
 
 		test('a stroke or a move that the pointer has not released yet is a change, which cancelling asks before discarding', async () => {
@@ -426,25 +501,28 @@ suite('ScreenshotTool', () => {
 			pressAndDrag(markUp, [0.5, 0.5], [0.5, 0.75]);
 			const moving = second.hasChanges;
 			dialogs.answers.push(true);
-			assert.deepStrictEqual({
-				drawing,
-				endedByEscape,
-				afterDeclining,
-				strokes: edit?.annotationState?.actions.length,
-				moving,
-				discarded: await second.cancel(),
-				result: await second.result,
-				confirmations: dialogs.confirmations,
-			}, {
-				drawing: true,
-				endedByEscape: false,
-				afterDeclining: ['Undo'],
-				strokes: 1,
-				moving: true,
-				discarded: true,
-				result: undefined,
-				confirmations: ['Discard your changes to this image?', 'Discard your changes to this image?'],
-			});
+			assert.deepStrictEqual(
+				{
+					drawing,
+					endedByEscape,
+					afterDeclining,
+					strokes: edit?.annotationState?.actions.length,
+					moving,
+					discarded: await second.cancel(),
+					result: await second.result,
+					confirmations: dialogs.confirmations
+				},
+				{
+					drawing: true,
+					endedByEscape: false,
+					afterDeclining: ['Undo'],
+					strokes: 1,
+					moving: true,
+					discarded: true,
+					result: undefined,
+					confirmations: ['Discard your changes to this image?', 'Discard your changes to this image?']
+				}
+			);
 		});
 
 		test('the keybindings of Undo and Redo undo and redo a markup, without reaching the workbench', async () => {
@@ -461,19 +539,22 @@ suite('ScreenshotTool', () => {
 			states.push(enabledUndoRedo(element));
 			click(header(element), 'Done');
 			const edit = await markUp.result;
-			assert.deepStrictEqual({ states, reached, actions: edit?.annotationState?.actions.length, undone: edit?.annotationState?.undoneActions.length }, {
-				states: [['Undo'], ['Redo'], ['Undo']],
-				reached: [],
-				actions: 1,
-				undone: 0,
-			});
+			assert.deepStrictEqual(
+				{ states, reached, actions: edit?.annotationState?.actions.length, undone: edit?.annotationState?.undoneActions.length },
+				{
+					states: [['Undo'], ['Redo'], ['Undo']],
+					reached: [],
+					actions: 1,
+					undone: 0
+				}
+			);
 		});
 
 		test('keybindings of several chords, such as Ctrl+K Ctrl+Z, undo and redo a markup without reaching the workbench', async () => {
 			const { service, container, keybindings } = createService();
 			keybindings.keybindings = [
 				ctrlKeybinding('undo', { keyCode: KeyCode.KeyK }, { keyCode: KeyCode.KeyZ }),
-				ctrlKeybinding('redo', { keyCode: KeyCode.KeyK }, { keyCode: KeyCode.KeyY }),
+				ctrlKeybinding('redo', { keyCode: KeyCode.KeyK }, { keyCode: KeyCode.KeyY })
 			];
 			const reached = recordKeysReaching(container);
 			const original = await createScreenshotToolImage(createImage(40, 30, '#00ff00'), 'image/png');
@@ -497,10 +578,13 @@ suite('ScreenshotTool', () => {
 			key(markUp, 'k', 75, { ctrlKey: true });
 			key(markUp, 'y', 89, { ctrlKey: true });
 			states.push(enabledUndoRedo(markUp));
-			assert.deepStrictEqual({ states, reached }, {
-				states: [['Undo'], ['Undo'], ['Redo'], ['Redo'], ['Undo']],
-				reached: [],
-			});
+			assert.deepStrictEqual(
+				{ states, reached },
+				{
+					states: [['Undo'], ['Undo'], ['Redo'], ['Redo'], ['Undo']],
+					reached: []
+				}
+			);
 		});
 
 		test('edits a screenshot in the Images Preview, which resolves once the preview closes', async () => {
@@ -510,8 +594,8 @@ suite('ScreenshotTool', () => {
 					openEditor: async (input: unknown) => {
 						opened.push(input as ImageCarouselEditorInput);
 						return upcastPartial<IEditorPane>({});
-					},
-				} as Partial<IEditorService>,
+					}
+				} as Partial<IEditorService>
 			});
 			const original = await createScreenshotToolImage(createImage(40, 30, '#00ff00'), 'image/png');
 			let resolved = false;
@@ -531,19 +615,33 @@ suite('ScreenshotTool', () => {
 			input.dispose();
 			const edit = await edited;
 			preview.dispose();
-			assert.deepStrictEqual({
-				input: { title: input.getName(), markUpOnly: input.markUpOnly, image: { name: image.name, mimeType: image.mimeType, size: image.data?.byteLength === getScreenshotToolImageData(original).data.byteLength } },
-				shown: shown && { mimeType: shown.mimeType, matchesEdit: shown.data.byteLength === getScreenshotToolImageData(edit!.image).data.byteLength },
-				resolvedBeforeClose,
-				edit: edit && { annotated: edit.annotated, original: edit.original === original },
-				edits: telemetry.edits,
-			}, {
-				input: { title: 'Edit Screenshot', markUpOnly: true, image: { name: 'Screenshot', mimeType: 'image/png', size: true } },
-				shown: { mimeType: 'image/png', matchesEdit: true },
-				resolvedBeforeClose: false,
-				edit: { annotated: true, original: true },
-				edits: [{ surface: 'issueReporter', changed: true, annotated: true }],
-			});
+			assert.deepStrictEqual(
+				{
+					input: {
+						title: input.getName(),
+						markUpOnly: input.markUpOnly,
+						image: {
+							name: image.name,
+							mimeType: image.mimeType,
+							size: image.data?.byteLength === getScreenshotToolImageData(original).data.byteLength
+						}
+					},
+					shown: shown && {
+						mimeType: shown.mimeType,
+						matchesEdit: shown.data.byteLength === getScreenshotToolImageData(edit!.image).data.byteLength
+					},
+					resolvedBeforeClose,
+					edit: edit && { annotated: edit.annotated, original: edit.original === original },
+					edits: telemetry.edits
+				},
+				{
+					input: { title: 'Edit Screenshot', markUpOnly: true, image: { name: 'Screenshot', mimeType: 'image/png', size: true } },
+					shown: { mimeType: 'image/png', matchesEdit: true },
+					resolvedBeforeClose: false,
+					edit: { annotated: true, original: true },
+					edits: [{ surface: 'issueReporter', changed: true, annotated: true }]
+				}
+			);
 		});
 	});
 });

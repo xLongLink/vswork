@@ -4,7 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
-import { IBrowserViewWorkbenchService, IBrowserViewCDPService, IBrowserViewModel, IBrowserViewContextualFilter, IBrowserViewOpenHandler, IBrowserViewWorkbenchCreateOptions, IBrowserViewNetworkProxyProvider, IBrowserViewNetworkResolver, IBrowserViewNetworkStatus } from '../common/browserView.js';
+import {
+	IBrowserViewWorkbenchService,
+	IBrowserViewCDPService,
+	IBrowserViewModel,
+	IBrowserViewContextualFilter,
+	IBrowserViewOpenHandler,
+	IBrowserViewWorkbenchCreateOptions,
+	IBrowserViewNetworkProxyProvider,
+	IBrowserViewNetworkResolver,
+	IBrowserViewNetworkStatus
+} from '../common/browserView.js';
 import type { PreferredGroup } from '../../../services/editor/common/editorService.js';
 import { Event } from '../../../../base/common/event.js';
 import { Schemas } from '../../../../base/common/network.js';
@@ -25,7 +35,7 @@ class WebBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
 	}
 
 	async acquireNetwork(): Promise<IReference<undefined>> {
-		return { object: undefined, dispose: () => { } };
+		return { object: undefined, dispose: () => {} };
 	}
 
 	getNetworkStatus(network: IBrowserViewNetwork): IBrowserViewNetworkStatus {
@@ -84,8 +94,8 @@ class WebBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
 		return undefined;
 	}
 
-	async clearGlobalStorage(): Promise<void> { }
-	async clearWorkspaceStorage(): Promise<void> { }
+	async clearGlobalStorage(): Promise<void> {}
+	async clearWorkspaceStorage(): Promise<void> {}
 }
 
 class WebBrowserViewCDPService implements IBrowserViewCDPService {
@@ -95,9 +105,9 @@ class WebBrowserViewCDPService implements IBrowserViewCDPService {
 		throw new Error('Integrated Browser is not available in web.');
 	}
 
-	async destroySessionGroup(_groupId: string): Promise<void> { }
+	async destroySessionGroup(_groupId: string): Promise<void> {}
 
-	async sendCDPMessage(_groupId: string, _message: CDPRequest): Promise<void> { }
+	async sendCDPMessage(_groupId: string, _message: CDPRequest): Promise<void> {}
 
 	onCDPMessage(_groupId: string): Event<CDPResponse | CDPEvent> {
 		return Event.None;

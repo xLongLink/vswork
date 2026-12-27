@@ -8,7 +8,16 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { Application, Chat, Logger } from '../../../../automation';
-import { dumpFailureDiagnostics, getCopilotSmokeTestEnv, getMockLlmServerPath, installAllHandlers, latestUserInputCarriesTag, MockLlmServer, openLocalChatInChatView, preseedChatExtensionEnablement } from '../../utils';
+import {
+	dumpFailureDiagnostics,
+	getCopilotSmokeTestEnv,
+	getMockLlmServerPath,
+	installAllHandlers,
+	latestUserInputCarriesTag,
+	MockLlmServer,
+	openLocalChatInChatView,
+	preseedChatExtensionEnablement
+} from '../../utils';
 
 const WARMUP_SCENARIO_ID = 'smoke-chat-sandbox-warmup';
 const WARMUP_REPLY = 'MOCKED_CHAT_SANDBOX_WARMUP';
@@ -41,19 +50,17 @@ function terminalCommandScenario(command: string, finalReply?: string) {
 							explanation: 'Run a terminal command for a chat smoke test',
 							goal: 'Run a terminal command',
 							mode: 'sync',
-							timeout: 30_000,
-						},
-					},
-				],
+							timeout: 30_000
+						}
+					}
+				]
 			},
 			// A fixed reply is useful when a blocked command does not produce stable
 			// rendered tool output. Since this is the second scenario turn, it is sent
 			// only after run_in_terminal completes and can be used as a synchronization
 			// signal before asserting side effects outside the chat UI.
-			finalReply
-				? { kind: 'content', chunks: [{ content: finalReply }] }
-				: { kind: 'echo-last-tool-result' },
-		],
+			finalReply ? { kind: 'content', chunks: [{ content: finalReply }] } : { kind: 'echo-last-tool-result' }
+		]
 	};
 }
 
@@ -101,8 +108,10 @@ async function warmUpChat(chat: Chat, mockServer: MockLlmServer, logger: Logger)
 			await chat.waitForResponseText(reply, 25_000);
 			// Warm-up text can arrive before terminal tools finish registering.
 			assert.ok(
-				mockServer.getRequests().slice(requestsBefore).some(request =>
-					latestUserInputCarriesTag(request.body, scenarioTag) && hasTerminalTool(request.body)),
+				mockServer
+					.getRequests()
+					.slice(requestsBefore)
+					.some(request => latestUserInputCarriesTag(request.body, scenarioTag) && hasTerminalTool(request.body)),
 				'expected the terminal tool to be available in the warm-up model request'
 			);
 			logger.log(`[Chat Sandbox] warm-up succeeded on attempt ${attempt}`);
@@ -162,31 +171,45 @@ export function setup(logger: Logger): void {
 			fs.rmSync(hostTempFilePath, { force: true });
 
 			registerScenario('text-only', new ScenarioBuilder().emit('OK').build());
-			registerScenario(SANDBOX_SCENARIO_ID, terminalCommandScenario(`echo ${sandboxReply}; status=$?; printf 'SANDBOX_EXIT_CODE=%s\n' "$status"; exit "$status"`));
-			registerScenario(TMPDIR_SCENARIO_ID, terminalCommandScenario(`echo test > "$TMPDIR/${tempFileName}"; status=$?; printf 'TMPDIR_EXIT_CODE=%s\n' "$status"; exit "$status"`));
+			registerScenario(
+				SANDBOX_SCENARIO_ID,
+				terminalCommandScenario(`echo ${sandboxReply}; status=$?; printf 'SANDBOX_EXIT_CODE=%s\n' "$status"; exit "$status"`)
+			);
+			registerScenario(
+				TMPDIR_SCENARIO_ID,
+				terminalCommandScenario(`echo test > "$TMPDIR/${tempFileName}"; status=$?; printf 'TMPDIR_EXIT_CODE=%s\n' "$status"; exit "$status"`)
+			);
 			// A denied host-temp write has no stable cross-platform output marker. Use a
 			// fixed second-turn reply to know the tool finished, then verify denial by
 			// checking from the smoke-test process that the host file was not created.
-			registerScenario(HOST_TMP_SCENARIO_ID, terminalCommandScenario(`host_tmp=${quoteShellArgument(hostTempFilePath)}; echo test > "$host_tmp"`, HOST_TMP_REPLY));
+			registerScenario(
+				HOST_TMP_SCENARIO_ID,
+				terminalCommandScenario(`host_tmp=${quoteShellArgument(hostTempFilePath)}; echo test > "$host_tmp"`, HOST_TMP_REPLY)
+			);
 
 			mockServer = await startServer(0, { logger: (message: string) => logger.log(`[mock-llm] ${message}`), verbose: true, captureRequests: true });
 			const encodedNetworkAllowedReply = Buffer.from(networkAllowedReply).toString('base64');
 			const networkProbe = `node -e "const http=require('http');const req=http.get('${mockServer.url}',res=>{res.resume();console.log(Buffer.from('${encodedNetworkAllowedReply}','base64').toString())});req.on('error',error=>console.log(error.code))"`;
 			registerScenario(NETWORK_SCENARIO_ID, terminalCommandScenario(networkProbe));
 			registerScenario(NETWORK_ALLOWED_SCENARIO_ID, terminalCommandScenario(networkProbe));
-			const homeReadProbe = (resultMarker: string) => `cat "$HOME/${homeFileName}" >/dev/null 2>&1; status=$?; printf '${resultMarker}=%s\n' "$status"; exit "$status"`;
+			const homeReadProbe = (resultMarker: string) =>
+				`cat "$HOME/${homeFileName}" >/dev/null 2>&1; status=$?; printf '${resultMarker}=%s\n' "$status"; exit "$status"`;
 			registerScenario(HOME_READ_SCENARIO_ID, terminalCommandScenario(homeReadProbe('HOME_READ_BLOCKED_EXIT_CODE')));
 			registerScenario(HOME_READ_ALLOWED_SCENARIO_ID, terminalCommandScenario(`cat "$HOME/${homeFileName}"`));
 			logger.log(`[Chat Sandbox] mock LLM server started at ${mockServer.url}; platform=${process.platform}`);
 		});
 
-		installAllHandlers(logger, opts => ({
-			...opts,
-			extraEnv: {
-				...(opts.extraEnv ?? {}),
-				...getCopilotSmokeTestEnv(mockServer, { userDataDir: opts.userDataDir }),
-			},
-		}), app => preseedChatExtensionEnablement(app.userDataPath));
+		installAllHandlers(
+			logger,
+			opts => ({
+				...opts,
+				extraEnv: {
+					...(opts.extraEnv ?? {}),
+					...getCopilotSmokeTestEnv(mockServer, { userDataDir: opts.userDataDir })
+				}
+			}),
+			app => preseedChatExtensionEnablement(app.userDataPath)
+		);
 
 		before(async function () {
 			const app = this.app as Application;
@@ -205,7 +228,7 @@ export function setup(logger: Logger): void {
 				['chat.agent.sandbox.enabled', '"on"'],
 				// Exercise the default network policy, without retrying failed probes outside its restrictions.
 				['chat.agent.sandbox.retryWithAllowNetworkRequests', 'false'],
-				['chat.agent.sandbox.allowUnsandboxedCommands', 'false'],
+				['chat.agent.sandbox.allowUnsandboxedCommands', 'false']
 			]);
 			await app.workbench.quickaccess.runCommand('workbench.action.closeActiveEditor');
 		});
@@ -252,7 +275,7 @@ export function setup(logger: Logger): void {
 					`expected sandbox-wrapped terminal execution in ${terminalLogPath}`
 				);
 			} catch (error) {
-				logger.log(`[Chat Sandbox/execution] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+				logger.log(`[Chat Sandbox/execution] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 				await dumpFailureDiagnostics(app, logger, `Chat Sandbox (${process.platform}) execution`);
 				throw error;
 			}
@@ -276,7 +299,7 @@ export function setup(logger: Logger): void {
 				assert.ok(exitCodeMatch, 'expected the terminal result to include the TMPDIR probe exit codes');
 				assert.strictEqual(Number(exitCodeMatch[1]), 0, 'expected the sandbox TMPDIR to be writable');
 			} catch (error) {
-				logger.log(`[Chat Sandbox/TMPDIR] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+				logger.log(`[Chat Sandbox/TMPDIR] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 				await dumpFailureDiagnostics(app, logger, `Chat Sandbox (${process.platform}) TMPDIR`);
 				throw error;
 			}
@@ -300,7 +323,7 @@ export function setup(logger: Logger): void {
 				assert.ok(responseText.includes(HOST_TMP_REPLY), 'expected the host temp command to complete');
 				assert.strictEqual(fs.existsSync(hostTempFilePath), false, `expected the sandbox to prevent creating ${hostTempFilePath}`);
 			} catch (error) {
-				logger.log(`[Chat Sandbox/host tmp] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+				logger.log(`[Chat Sandbox/host tmp] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 				await dumpFailureDiagnostics(app, logger, `Chat Sandbox (${process.platform}) host temp`);
 				throw error;
 			}
@@ -316,9 +339,12 @@ export function setup(logger: Logger): void {
 				const responseText = await app.workbench.chat.waitForResponseText(networkAllowedReply, CHAT_RESPONSE_TIMEOUT);
 				logger.log(`[Chat Sandbox/network allowed] response: ${responseText}`);
 				assert.ok(mockServer.requestCount() > requestsBefore, 'expected the mock LLM server to receive the allowed network sandbox scenario');
-				assert.ok(responseText.includes(networkAllowedReply), 'expected the default network policy to permit the sandboxed terminal command to reach the local mock server');
+				assert.ok(
+					responseText.includes(networkAllowedReply),
+					'expected the default network policy to permit the sandboxed terminal command to reach the local mock server'
+				);
 			} catch (error) {
-				logger.log(`[Chat Sandbox/network allowed] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+				logger.log(`[Chat Sandbox/network allowed] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 				await dumpFailureDiagnostics(app, logger, `Chat Sandbox (${process.platform}) network allowed`);
 				throw error;
 			}
@@ -327,9 +353,7 @@ export function setup(logger: Logger): void {
 		describe('with terminal network access disabled', function () {
 			before(async function () {
 				const app = this.app as Application;
-				await updateUserSettingsWhileChatIsOpen(app, [
-					['chat.agent.sandbox.network.allowNetwork', 'false'],
-				]);
+				await updateUserSettingsWhileChatIsOpen(app, [['chat.agent.sandbox.network.allowNetwork', 'false']]);
 			});
 
 			it('blocks terminal network access', async function () {
@@ -348,7 +372,7 @@ export function setup(logger: Logger): void {
 						'expected the sandbox to block the terminal command from reaching the local mock server'
 					);
 				} catch (error) {
-					logger.log(`[Chat Sandbox/network] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+					logger.log(`[Chat Sandbox/network] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 					await dumpFailureDiagnostics(app, logger, `Chat Sandbox (${process.platform}) network`);
 					throw error;
 				}
@@ -373,9 +397,13 @@ export function setup(logger: Logger): void {
 				const exitCodeMatch = HOME_READ_BLOCKED_EXIT_CODE_PATTERN.exec(responseText);
 				assert.ok(exitCodeMatch, 'expected the terminal result to include the home read exit code');
 				const exitCode = Number(exitCodeMatch[1]);
-				assert.notStrictEqual(exitCode, 0, `expected the sandbox to block reading ${homeFilePath}; the path must be added to chat.agent.sandbox.fileSystem.${process.platform === 'darwin' ? 'mac' : 'linux'}.allowRead to permit access`);
+				assert.notStrictEqual(
+					exitCode,
+					0,
+					`expected the sandbox to block reading ${homeFilePath}; the path must be added to chat.agent.sandbox.fileSystem.${process.platform === 'darwin' ? 'mac' : 'linux'}.allowRead to permit access`
+				);
 			} catch (error) {
-				logger.log(`[Chat Sandbox/home read] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+				logger.log(`[Chat Sandbox/home read] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 				await dumpFailureDiagnostics(app, logger, `Chat Sandbox (${process.platform}) home read`);
 				throw error;
 			}
@@ -391,7 +419,7 @@ export function setup(logger: Logger): void {
 				const fileSystemSetting = JSON.stringify({ allowRead: [homeFilePath] });
 				await updateUserSettingsWhileChatIsOpen(app, [
 					['chat.agent.sandbox.fileSystem.linux', fileSystemSetting],
-					['chat.agent.sandbox.fileSystem.mac', fileSystemSetting],
+					['chat.agent.sandbox.fileSystem.mac', fileSystemSetting]
 				]);
 			});
 
@@ -407,7 +435,7 @@ export function setup(logger: Logger): void {
 					assert.ok(mockServer.requestCount() > requestsBefore, 'expected the mock LLM server to receive the allowed home read sandbox scenario');
 					assert.ok(responseText.includes(homeFileContents), `expected allowRead to permit reading ${homeFilePath}`);
 				} catch (error) {
-					logger.log(`[Chat Sandbox/home read allowed] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+					logger.log(`[Chat Sandbox/home read allowed] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 					await dumpFailureDiagnostics(app, logger, `Chat Sandbox (${process.platform}) home read allowed`);
 					throw error;
 				}

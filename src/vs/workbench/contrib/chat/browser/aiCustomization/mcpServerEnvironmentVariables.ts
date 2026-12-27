@@ -8,7 +8,11 @@ import { findNodeAtLocation, Node, parse, parseTree } from '../../../../../base/
 import { parseConfigurationVariable } from '../../../../../platform/configuration/common/configurationVariables.js';
 import { resolveEnvVars } from '../../../../../platform/mcp/common/envVarResolution.js';
 import { ConfigurationResolverExpression, Replacement } from '../../../../services/configurationResolver/common/configurationResolverExpression.js';
-import { IMcpServerCustomizationMigrationInputDeclaration, IMcpServerCustomizationMigrationVariable, McpServerCustomizationMigrationFailureReason } from '../../common/promptSyntax/service/customizationMigrationService.js';
+import {
+	IMcpServerCustomizationMigrationInputDeclaration,
+	IMcpServerCustomizationMigrationVariable,
+	McpServerCustomizationMigrationFailureReason
+} from '../../common/promptSyntax/service/customizationMigrationService.js';
 
 /*
  * How `${input:}` references, which the Copilot harness can't prompt for, and `${config:}` references,
@@ -41,9 +45,11 @@ export function isDefaultReferenceIntact(value: string, offset: number, referenc
 	const set = { [name]: '\0' };
 	const rest = value.slice(offset + reference.length);
 	const fromReference = value.slice(offset);
-	return resolveEnvVars(reference, unset, false) === defaultValue
-		&& resolveEnvVars(fromReference, unset, false) === defaultValue + resolveEnvVars(rest, unset, false)
-		&& resolveEnvVars(fromReference, set, false) === '\0' + resolveEnvVars(rest, set, false);
+	return (
+		resolveEnvVars(reference, unset, false) === defaultValue &&
+		resolveEnvVars(fromReference, unset, false) === defaultValue + resolveEnvVars(rest, unset, false) &&
+		resolveEnvVars(fromReference, set, false) === '\0' + resolveEnvVars(rest, set, false)
+	);
 }
 
 /**
@@ -53,25 +59,62 @@ export function isDefaultReferenceIntact(value: string, offset: number, referenc
 const reservedVariableNames: { readonly names: ReadonlySet<string>; readonly prefixes: readonly string[] } = {
 	names: new Set([
 		// Usually set by the OS or the shell, so `${NAME:-default}` would never use its default.
-		'PATH', 'PATHEXT', 'HOME', 'USER', 'USERNAME', 'USERPROFILE', 'LOGNAME', 'SHELL', 'PWD', 'OLDPWD',
-		'TMPDIR', 'TEMP', 'TMP', 'LANG', 'TERM', 'APPDATA', 'LOCALAPPDATA', 'PROGRAMDATA', 'SYSTEMROOT',
-		'WINDIR', 'COMSPEC', 'HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'NODE_OPTIONS', 'GITHUB_TOKEN',
+		'PATH',
+		'PATHEXT',
+		'HOME',
+		'USER',
+		'USERNAME',
+		'USERPROFILE',
+		'LOGNAME',
+		'SHELL',
+		'PWD',
+		'OLDPWD',
+		'TMPDIR',
+		'TEMP',
+		'TMP',
+		'LANG',
+		'TERM',
+		'APPDATA',
+		'LOCALAPPDATA',
+		'PROGRAMDATA',
+		'SYSTEMROOT',
+		'WINDIR',
+		'COMSPEC',
+		'HTTP_PROXY',
+		'HTTPS_PROXY',
+		'NO_PROXY',
+		'NODE_OPTIONS',
+		'GITHUB_TOKEN',
 		// Removed from the environment that the Copilot runtime expands MCP configuration with, so `${NAME}`
 		// would never resolve there: `FILTER_FROM_SHELLS_AND_MCP_BASE` in `storage_base/settings_env.rs` and
 		// the `SECRET_ENV_VAR_NAMES` it includes, beyond the prefixes below.
-		'NODE_ENV', 'GITHUB_TOKEN_VARNAME', 'GITHUB_PERSONAL_ACCESS_TOKEN', 'GITHUB_MCP_SERVER_TOKEN',
-		'GITHUB_VERIFICATION_TOKEN', 'CAPI_HMAC_KEY', 'CAPI_HMAC_KEY_OVERRIDE', 'CAPI_AZURE_KEY_VAULT_URI',
-		'AIP_SWE_AGENT_TOKEN', 'BLACKBIRD_AUTH_METIS_API_KEY', 'BLACKBIRD_AUTH_MODEL_BASED_RETRIEVAL_TOKEN',
+		'NODE_ENV',
+		'GITHUB_TOKEN_VARNAME',
+		'GITHUB_PERSONAL_ACCESS_TOKEN',
+		'GITHUB_MCP_SERVER_TOKEN',
+		'GITHUB_VERIFICATION_TOKEN',
+		'CAPI_HMAC_KEY',
+		'CAPI_HMAC_KEY_OVERRIDE',
+		'CAPI_AZURE_KEY_VAULT_URI',
+		'AIP_SWE_AGENT_TOKEN',
+		'BLACKBIRD_AUTH_METIS_API_KEY',
+		'BLACKBIRD_AUTH_MODEL_BASED_RETRIEVAL_TOKEN',
 		// Read as empty by Claude Code in remote URLs and headers: "Credential variables that read as empty"
 		// in https://code.claude.com/docs/en/mcp.
-		'NPM_TOKEN', 'AWS_BEARER_TOKEN_BEDROCK',
+		'NPM_TOKEN',
+		'AWS_BEARER_TOKEN_BEDROCK'
 	]),
 	prefixes: [
 		// Copilot runtime (see above). It also sets `GIT_CONFIG_*` for every server.
-		'COPILOT_', 'GITHUB_COPILOT_', 'OTEL_', 'GIT_CONFIG_',
+		'COPILOT_',
+		'GITHUB_COPILOT_',
+		'OTEL_',
+		'GIT_CONFIG_',
 		// Claude Code (see above).
-		'ANTHROPIC_', 'OPENAI_', 'AZURE_OPENAI_',
-	],
+		'ANTHROPIC_',
+		'OPENAI_',
+		'AZURE_OPENAI_'
+	]
 };
 
 /**
@@ -84,9 +127,7 @@ export function getVariableName(key: string): string | undefined {
 	if (!name) {
 		return undefined;
 	}
-	const needsPrefix = /^[0-9]/.test(name)
-		|| reservedVariableNames.names.has(name)
-		|| reservedVariableNames.prefixes.some(prefix => name.startsWith(prefix));
+	const needsPrefix = /^[0-9]/.test(name) || reservedVariableNames.names.has(name) || reservedVariableNames.prefixes.some(prefix => name.startsWith(prefix));
 	const prefixed = needsPrefix ? `MCP_${name}` : name;
 	return environmentVariableNamePattern.test(prefixed) ? prefixed : undefined;
 }
@@ -118,7 +159,9 @@ function getInputDeclaration(id: string, inputs: unknown): IMcpServerCustomizati
 				return McpServerCustomizationMigrationFailureReason.UnsupportedInputDefault;
 			}
 			const options = Array.isArray(declaration.options)
-				? declaration.options.map(option => typeof option === 'string' ? option : isJsonObject(option) && typeof option.value === 'string' ? option.value : undefined)
+				? declaration.options.map(option =>
+						typeof option === 'string' ? option : isJsonObject(option) && typeof option.value === 'string' ? option.value : undefined
+					)
 				: undefined;
 			if (!options || options.some(option => option === undefined)) {
 				return McpServerCustomizationMigrationFailureReason.UnsupportedInputType;
@@ -163,10 +206,16 @@ function getSourceFileReferences(sourceFile: IMcpSourceFile): IMcpSourceFileRefe
  * Whether `name`, which the input or setting `own` migrates to, is also the variable of an `${env:}`
  * reference, or of a different input or setting, in the same file.
  */
-function hasVariableNameCollision(name: string, own: { readonly kind: 'input' | 'config'; readonly id: string }, references: IMcpSourceFileReferences): boolean {
-	return references.environmentVariableNames.has(name)
-		|| [...references.inputIds].some(other => (own.kind !== 'input' || other !== own.id) && getVariableName(other) === name)
-		|| [...references.settingKeys].some(other => (own.kind !== 'config' || other !== own.id) && getSettingVariableName(other) === name);
+function hasVariableNameCollision(
+	name: string,
+	own: { readonly kind: 'input' | 'config'; readonly id: string },
+	references: IMcpSourceFileReferences
+): boolean {
+	return (
+		references.environmentVariableNames.has(name) ||
+		[...references.inputIds].some(other => (own.kind !== 'input' || other !== own.id) && getVariableName(other) === name) ||
+		[...references.settingKeys].some(other => (own.kind !== 'config' || other !== own.id) && getSettingVariableName(other) === name)
+	);
 }
 
 /** The variable name used for a `${config:}` reference that names no setting. */
@@ -185,7 +234,10 @@ function getSettingVariableName(key: string): string {
  * every server shares, so an input must not map to the same variable as a different input, setting or
  * `${env:}` reference in the same file: they hold different values today.
  */
-export function getMigratedVariables(inputIds: ReadonlySet<string>, sourceFile: IMcpSourceFile): IMcpServerCustomizationMigrationVariable[] | McpServerCustomizationMigrationFailureReason {
+export function getMigratedVariables(
+	inputIds: ReadonlySet<string>,
+	sourceFile: IMcpSourceFile
+): IMcpServerCustomizationMigrationVariable[] | McpServerCustomizationMigrationFailureReason {
 	const variables: IMcpServerCustomizationMigrationVariable[] = [];
 	if (inputIds.size === 0) {
 		return variables;
@@ -214,7 +266,10 @@ export function getMigratedVariables(inputIds: ReadonlySet<string>, sourceFile: 
  * input, a setting must not map to the same variable as a different setting, input or `${env:}`
  * reference in the same file.
  */
-export function getMigratedSettingNames(settingKeys: ReadonlySet<string>, sourceFile: IMcpSourceFile): { readonly key: string; readonly name: string }[] | McpServerCustomizationMigrationFailureReason {
+export function getMigratedSettingNames(
+	settingKeys: ReadonlySet<string>,
+	sourceFile: IMcpSourceFile
+): { readonly key: string; readonly name: string }[] | McpServerCustomizationMigrationFailureReason {
 	const settings: { readonly key: string; readonly name: string }[] = [];
 	if (settingKeys.size === 0) {
 		return settings;
@@ -323,4 +378,3 @@ export function parseJsonContent(content: string): unknown {
 export function isJsonObject(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
-

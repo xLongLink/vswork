@@ -40,7 +40,7 @@ export class MultiDiffEditorItem {
 		readonly goToFileEditorTitle?: string | undefined,
 		readonly contextKeys?: Record<string, ContextKeyValue>,
 		/** Identifies the diff while its URIs change, unlike {@link getKey}. */
-		readonly key?: string,
+		readonly key?: string
 	) {
 		if (!originalUri && !modifiedUri) {
 			throw new BugIndicatingError('Invalid arguments');

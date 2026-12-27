@@ -19,10 +19,28 @@ import { ISessionGridPane } from '../../../../services/sessions/browser/sessionG
 import { ISessionHost } from '../../../../services/sessions/browser/sessionHost.js';
 import { IChat, ISession } from '../../../../services/sessions/common/session.js';
 import { isAgentHostProvider } from '../../common/agentHostSessionsProvider.js';
-import { ICreateNewSessionOptions, IRecentlyOpenedSessions, ISessionsManagementService, IToggleSessionStickinessEvent } from '../../common/sessionsManagement.js';
+import {
+	ICreateNewSessionOptions,
+	IRecentlyOpenedSessions,
+	ISessionsManagementService,
+	IToggleSessionStickinessEvent
+} from '../../common/sessionsManagement.js';
 import { ISessionOpenTelemetryService, SESSION_OPEN_TIMEOUT_MS } from '../sessionOpenTelemetryService.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
-import { getNewSessionTrustRequest, ICloseChatOptions, IOpenChatOptions, IOpenNewChatInSessionOptions, IOpenNewComposerOptions, IOpenNewSessionOptions, IOpenNewSessionResult, IOpenSessionOptions, IOpenSessionsOptions, ISessionNavigationRequest, ISessionsService, SessionGridDirection } from '../sessionsService.js';
+import {
+	getNewSessionTrustRequest,
+	ICloseChatOptions,
+	IOpenChatOptions,
+	IOpenNewChatInSessionOptions,
+	IOpenNewComposerOptions,
+	IOpenNewSessionOptions,
+	IOpenNewSessionResult,
+	IOpenSessionOptions,
+	IOpenSessionsOptions,
+	ISessionNavigationRequest,
+	ISessionsService,
+	SessionGridDirection
+} from '../sessionsService.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { getEditorWindowComposerTarget, IEditorWindowSessionsPresenterService } from '../editorWindow/editorWindowSessionsPresenter.js';
 import { INewSessionTarget } from '../parts/chatView.js';
@@ -36,7 +54,6 @@ import { LatestSessionOpen, prepareSessionForOpen, resolveSessionForOpen, waitFo
  * resizing panes, does nothing here.
  */
 export class EditorWindowSessionsService extends Disposable implements ISessionsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly panes: IObservable<readonly ISessionGridPane[]> = constObservable([]);
@@ -58,7 +75,7 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 		@ISessionOpenTelemetryService private readonly _sessionOpenTelemetryService: ISessionOpenTelemetryService,
 		@IAgentsViewProvidersService private readonly _providers: IAgentsViewProvidersService,
 		@IEditorService private readonly _editorService: IEditorService,
-		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 	}
@@ -88,29 +105,29 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 		return false;
 	}
 
-	activatePane(): void { }
-	closePane(): void { }
-	collapseToPane(): void { }
-	focusPaneInDirection(): void { }
-	movePaneInDirection(): void { }
-	resizePaneInDirection(): void { }
-	swapPanes(): void { }
-	arrangeSessions(): void { }
-	evenSessionSizes(): void { }
-	toggleSessionStickiness(): void { }
-	closeAllSessions(): void { }
-	attachChat(): void { }
-	async detachChat(): Promise<void> { }
-	async reopenLastClosedItem(): Promise<void> { }
-	forgetClosedSession(): void { }
-	async restoreVisibleSessions(): Promise<void> { }
-	async openPreviousSession(): Promise<void> { }
-	async openNextSession(): Promise<void> { }
+	activatePane(): void {}
+	closePane(): void {}
+	collapseToPane(): void {}
+	focusPaneInDirection(): void {}
+	movePaneInDirection(): void {}
+	resizePaneInDirection(): void {}
+	swapPanes(): void {}
+	arrangeSessions(): void {}
+	evenSessionSizes(): void {}
+	toggleSessionStickiness(): void {}
+	closeAllSessions(): void {}
+	attachChat(): void {}
+	async detachChat(): Promise<void> {}
+	async reopenLastClosedItem(): Promise<void> {}
+	forgetClosedSession(): void {}
+	async restoreVisibleSessions(): Promise<void> {}
+	async openPreviousSession(): Promise<void> {}
+	async openNextSession(): Promise<void> {}
 	/** It keeps no navigation history, so it restores no saved draft from it. */
 	registerSavedDraftOpener(_opener: (draftId: string, token: CancellationToken) => Promise<boolean>): IDisposable {
 		return Disposable.None;
 	}
-	setCurrentDraftId(_draftId: string | undefined, _preserveCurrentEntry?: boolean): void { }
+	setCurrentDraftId(_draftId: string | undefined, _preserveCurrentEntry?: boolean): void {}
 
 	async submitNewSessionInput(): Promise<boolean> {
 		return false;
@@ -159,10 +176,16 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 		try {
 			await this._sessionOpenTelemetryService.withOpenRequest(options?.source ?? 'unknown', cts.token, async attempt => {
 				const chatResource = session.mainChat.get().resource;
-				this._sessionOpenTelemetryService.sessionResolved(attempt, session.resource, session.providerId, this._presenter.isShowing(chatResource), session.loading.get());
+				this._sessionOpenTelemetryService.sessionResolved(
+					attempt,
+					session.resource,
+					session.providerId,
+					this._presenter.isShowing(chatResource),
+					session.loading.get()
+				);
 				await this._presenter.openChat(session, undefined, { preserveFocus: options?.preserveFocus });
 				this._sessionOpenTelemetryService.sessionActivated(attempt, chatResource);
-				if (!await waitForSessionToLoad(session, cts.token)) {
+				if (!(await waitForSessionToLoad(session, cts.token))) {
 					throw new CancellationError();
 				}
 				this._sessionOpenTelemetryService.sessionLoaded(attempt);
@@ -194,7 +217,12 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 	 */
 	async canOpenSession(session: ISession): Promise<boolean> {
 		const workspace = session.workspace.get();
-		return requestSessionWorkspaceTrust(workspace, () => workspace && this._sessionsManagementService.getRemoteHostLabel(workspace, session.providerId), this._workspaceTrustManagementService, this._workspaceTrustRequestService);
+		return requestSessionWorkspaceTrust(
+			workspace,
+			() => workspace && this._sessionsManagementService.getRemoteHostLabel(workspace, session.providerId),
+			this._workspaceTrustManagementService,
+			this._workspaceTrustRequestService
+		);
 	}
 
 	async openChat(session: ISession, chatUri: URI, options?: IOpenChatOptions): Promise<void> {
@@ -208,7 +236,10 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 
 	async moveChatToGrid(sessionId: string, chatResource: URI, _referenceSlotId: string, _direction: SessionGridDirection): Promise<void> {
 		const owner = this._sessionsManagementService.getSessionForChatResource(chatResource);
-		const session = owner?.session.sessionId === sessionId ? owner.session : this._sessionsManagementService.getSessions().find(candidate => candidate.sessionId === sessionId);
+		const session =
+			owner?.session.sessionId === sessionId
+				? owner.session
+				: this._sessionsManagementService.getSessions().find(candidate => candidate.sessionId === sessionId);
 		if (session) {
 			await this._presenter.openChat(session, chatResource);
 		}
@@ -230,7 +261,12 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 		}
 	}
 
-	async openSessionsAt(sessions: readonly ISession[], _referenceSessionId: string | undefined, _direction: SessionGridDirection, options?: IOpenSessionsOptions): Promise<void> {
+	async openSessionsAt(
+		sessions: readonly ISession[],
+		_referenceSessionId: string | undefined,
+		_direction: SessionGridDirection,
+		options?: IOpenSessionsOptions
+	): Promise<void> {
 		await this.openSessionsInGrid(sessions, options);
 	}
 
@@ -262,13 +298,19 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 
 	//#region New sessions and chats: composers of the presenter
 
-	async openNewSession(options?: IOpenNewSessionOptions | IOpenNewComposerOptions, token: CancellationToken = CancellationToken.None): Promise<IOpenNewSessionResult> {
+	async openNewSession(
+		options?: IOpenNewSessionOptions | IOpenNewComposerOptions,
+		token: CancellationToken = CancellationToken.None
+	): Promise<IOpenNewSessionResult> {
 		if (options?.newComposer) {
 			// A new composer supersedes an open still resolving, which would otherwise show its session in place of it. It
 			// is aimed at exactly what is asked for, also without a folder; with nothing asked for, its picker keeps its own
 			this._open.start();
 			const { folderUri, providerId, sessionTypeId, modelId, modeId, requireDevContainer, noWorkspace } = options;
-			const target = folderUri || providerId || sessionTypeId || modelId || modeId || requireDevContainer || noWorkspace ? this._getComposerTarget(options, folderUri) : undefined;
+			const target =
+				folderUri || providerId || sessionTypeId || modelId || modeId || requireDevContainer || noWorkspace
+					? this._getComposerTarget(options, folderUri)
+					: undefined;
 			await this._presenter.openComposer(target, { sideBySide: options.toSide, newComposer: true });
 			return { session: undefined, trustDeclined: false };
 		}
@@ -280,7 +322,15 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 			// In the folder asked for, else the window's, with what is asked for: without a folder, the composer's picker keeps its own
 			const folderUri = options?.folderUri ?? getEditorWindowComposerTarget(this._workspaceContextService, this._editorService)?.folderUri;
 			const target = folderUri
-				? { folderUri, workspaceConfig: options?.workspaceConfig, providerId: options?.providerId, sessionTypeId: options?.sessionTypeId, modelId: options?.modelId, modeId: options?.modeId, requireDevContainer: options?.requireDevContainer }
+				? {
+						folderUri,
+						workspaceConfig: options?.workspaceConfig,
+						providerId: options?.providerId,
+						sessionTypeId: options?.sessionTypeId,
+						modelId: options?.modelId,
+						modeId: options?.modeId,
+						requireDevContainer: options?.requireDevContainer
+					}
 				: undefined;
 			await this._presenter.openComposer(target, { sideBySide: options?.toSide, implicitFolder: !!folderUri && !options?.folderUri });
 			return { session: undefined, trustDeclined: false };
@@ -292,7 +342,7 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 			if (resolved?.workspace.requiresWorkspaceTrust) {
 				const trusted = await this._workspaceTrustRequestService.requestResourcesTrust({
 					...getNewSessionTrustRequest(folderUri, options, this._environmentService),
-					remoteHostLabel: this._sessionsManagementService.getRemoteHostLabel(resolved.workspace, resolved.providerId),
+					remoteHostLabel: this._sessionsManagementService.getRemoteHostLabel(resolved.workspace, resolved.providerId)
 				});
 				if (token.isCancellationRequested || !trusted) {
 					return { session: undefined, trustDeclined: !token.isCancellationRequested && !trusted };
@@ -318,14 +368,27 @@ export class EditorWindowSessionsService extends Disposable implements ISessions
 
 	/** What a composer is aimed at in `folderUri`, also none, with the agent, model, mode and Dev Container requirement asked for. */
 	private _getComposerTarget(options: IOpenNewSessionOptions | IOpenNewComposerOptions | undefined, folderUri: URI | undefined): INewSessionTarget {
-		return { folderUri, providerId: options?.providerId, sessionTypeId: options?.sessionTypeId, modelId: options?.modelId, modeId: options?.modeId, requireDevContainer: options?.requireDevContainer, ...(options?.newComposer && options.noWorkspace ? { noWorkspace: true } : {}) };
+		return {
+			folderUri,
+			providerId: options?.providerId,
+			sessionTypeId: options?.sessionTypeId,
+			modelId: options?.modelId,
+			modeId: options?.modeId,
+			requireDevContainer: options?.requireDevContainer,
+			...(options?.newComposer && options.noWorkspace ? { noWorkspace: true } : {})
+		};
 	}
 
 	openQuickChat(options?: ICreateNewSessionOptions): ISession | undefined {
 		// A quick chat supersedes an open still resolving or preparing, which would otherwise show its session in place of the composer
 		this._open.start();
 		// A target without a folder is a chat without a workspace, with what is asked for; no target keeps the picker's folder
-		void this._presenter.openComposer({ providerId: options?.providerId, sessionTypeId: options?.sessionTypeId, modelId: options?.modelId, modeId: options?.modeId });
+		void this._presenter.openComposer({
+			providerId: options?.providerId,
+			sessionTypeId: options?.sessionTypeId,
+			modelId: options?.modelId,
+			modeId: options?.modeId
+		});
 		return undefined;
 	}
 

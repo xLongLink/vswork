@@ -31,7 +31,6 @@ suite('hookUtils', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('findHookCommandSelection', () => {
-
 		suite('simple format', () => {
 			const simpleFormat = `{
 	"hooks": {
@@ -122,7 +121,7 @@ suite('hookUtils', () => {
 			test('finds command inside nested hooks', () => {
 				const result = findHookCommandSelection(nestedFormat, 'UserPromptSubmit', 0, 'command');
 				assert.ok(result);
-				assert.strictEqual(getSelectedText(nestedFormat, result), 'echo \'foobarbaz5\' > ~/foobarbaz.txt');
+				assert.strictEqual(getSelectedText(nestedFormat, result), `echo 'foobarbaz5' > ~/foobarbaz.txt`);
 				assert.deepStrictEqual(result, {
 					startLineNumber: 10,
 					startColumn: 19,
@@ -343,7 +342,6 @@ suite('hookUtils', () => {
 	});
 
 	suite('findHookCommandSelection - copilotCLICompat', () => {
-
 		suite('simple format', () => {
 			const simpleFormat = `{
 	"hooks": {
@@ -434,7 +432,7 @@ suite('hookUtils', () => {
 			test('finds command inside nested hooks', () => {
 				const result = findHookCommandSelection(nestedFormat, 'userPromptSubmitted', 0, 'command');
 				assert.ok(result);
-				assert.strictEqual(getSelectedText(nestedFormat, result), 'echo \'foobarbaz5\' > ~/foobarbaz.txt');
+				assert.strictEqual(getSelectedText(nestedFormat, result), `echo 'foobarbaz5' > ~/foobarbaz.txt`);
 				assert.deepStrictEqual(result, {
 					startLineNumber: 10,
 					startColumn: 19,
@@ -655,7 +653,6 @@ suite('hookUtils', () => {
 	});
 
 	suite('findHookCommandSelection with buildNewHookEntry', () => {
-
 		test('finds command in Copilot-format generated JSON', () => {
 			const entry = buildNewHookEntry(HookSourceFormat.Copilot);
 			const content = JSON.stringify({ hooks: { SessionStart: [entry] } }, null, '\t');
@@ -696,10 +693,12 @@ suite('hookUtils', () => {
 					SubagentStart: [
 						{
 							matcher: '',
-							hooks: [{
-								type: 'command',
-								command: ''
-							}]
+							hooks: [
+								{
+									type: 'command',
+									command: ''
+								}
+							]
 						}
 					]
 				}

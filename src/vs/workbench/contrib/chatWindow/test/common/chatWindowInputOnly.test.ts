@@ -5,7 +5,11 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { decideStackedChatInputOnlyWhileDragging, STACKED_CHAT_DRAG_SHOW_CONVERSATION, STACKED_CHAT_DRAG_SHOW_INPUT } from '../../common/chatWindowInputOnly.js';
+import {
+	decideStackedChatInputOnlyWhileDragging,
+	STACKED_CHAT_DRAG_SHOW_CONVERSATION,
+	STACKED_CHAT_DRAG_SHOW_INPUT
+} from '../../common/chatWindowInputOnly.js';
 
 suite('decideStackedChatInputOnlyWhileDragging', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -19,9 +23,24 @@ suite('decideStackedChatInputOnlyWhileDragging', () => {
 			inputOnly = decideStackedChatInputOnlyWhileDragging({ groupHeight, collapsedHeight, inputOnly });
 			return `${groupHeight}: ${inputOnly ? 'input' : 'conversation'}`;
 		});
-		assert.deepStrictEqual({ margins: [STACKED_CHAT_DRAG_SHOW_INPUT, STACKED_CHAT_DRAG_SHOW_CONVERSATION], shown }, {
-			margins: [4, 12],
-			shown: ['100: input', '104: input', '110: input', '112: input', '113: conversation', '300: conversation', '113: conversation', '110: conversation', '105: conversation', '104: input', '100: input'],
-		});
+		assert.deepStrictEqual(
+			{ margins: [STACKED_CHAT_DRAG_SHOW_INPUT, STACKED_CHAT_DRAG_SHOW_CONVERSATION], shown },
+			{
+				margins: [4, 12],
+				shown: [
+					'100: input',
+					'104: input',
+					'110: input',
+					'112: input',
+					'113: conversation',
+					'300: conversation',
+					'113: conversation',
+					'110: conversation',
+					'105: conversation',
+					'104: input',
+					'100: input'
+				]
+			}
+		);
 	});
 });

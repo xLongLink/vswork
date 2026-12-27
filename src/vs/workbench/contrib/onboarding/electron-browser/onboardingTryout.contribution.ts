@@ -11,9 +11,20 @@ import { ipcRenderer } from '../../../../base/parts/sandbox/electron-browser/glo
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { IOnboardingTryoutHandoffService, IOnboardingTryoutWindowRequest, ONBOARDING_TRYOUT_CHANNEL, OnboardingTryoutWindowRequestResult } from '../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
+import {
+	IOnboardingTryoutHandoffService,
+	IOnboardingTryoutWindowRequest,
+	ONBOARDING_TRYOUT_CHANNEL,
+	OnboardingTryoutWindowRequestResult
+} from '../../../../platform/onboarding/common/onboardingTryoutHandoff.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { Extensions, IWorkbenchContribution, IWorkbenchContributionsRegistry, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import {
+	Extensions,
+	IWorkbenchContribution,
+	IWorkbenchContributionsRegistry,
+	registerWorkbenchContribution2,
+	WorkbenchPhase
+} from '../../../common/contributions.js';
 import { NativeOnboardingTryoutWindow } from './onboardingTryoutWindow.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
 import { AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND, onboardingTryoutPresentationRegistry } from '../common/onboardingTryout.js';
@@ -24,7 +35,7 @@ class NativeOnboardingTryoutHandoffService implements IOnboardingTryoutHandoffSe
 
 	constructor(
 		@IMainProcessService mainProcessService: IMainProcessService,
-		@INativeWorkbenchEnvironmentService environmentService: INativeWorkbenchEnvironmentService,
+		@INativeWorkbenchEnvironmentService environmentService: INativeWorkbenchEnvironmentService
 	) {
 		this.proxy = ProxyChannel.toService(mainProcessService.getChannel(ONBOARDING_TRYOUT_CHANNEL), { context: environmentService.window.id });
 	}
@@ -49,30 +60,46 @@ export class NativeOnboardingTryoutContribution extends Disposable implements IW
 
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
-		@INativeWorkbenchEnvironmentService environmentService: INativeWorkbenchEnvironmentService,
+		@INativeWorkbenchEnvironmentService environmentService: INativeWorkbenchEnvironmentService
 	) {
 		super();
 
-		const coordinator = new Lazy(() => this._register(instantiationService.createInstance(
-			NativeOnboardingTryoutWindow,
-			Registry.as<IWorkbenchContributionsRegistry>(Extensions.Workbench).whenRestored,
-		)));
-		this._register(onboardingTryoutPresentationRegistry.register({
-			kind: AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND,
-			getAvailability: () => ({ kind: 'ready' }),
-			prepare: async (scenario, context) => ({
-				kind: 'ready',
-				run: async () => {
-					await coordinator.value.open(scenario.id, context.token, context.options);
-					return { kind: 'routed' };
-				},
-			}),
-		}));
+		const coordinator = new Lazy(() =>
+			this._register(
+				instantiationService.createInstance(
+					NativeOnboardingTryoutWindow,
+					Registry.as<IWorkbenchContributionsRegistry>(Extensions.Workbench).whenRestored
+				)
+			)
+		);
+		this._register(
+			onboardingTryoutPresentationRegistry.register({
+				kind: AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND,
+				getAvailability: () => ({ kind: 'ready' }),
+				prepare: async (scenario, context) => ({
+					kind: 'ready',
+					run: async () => {
+						await coordinator.value.open(scenario.id, context.token, context.options);
+						return { kind: 'routed' };
+					}
+				})
+			})
+		);
 		if (environmentService.isSessionsWindow) {
-			this._register(Event.fromNodeEventEmitter<readonly unknown[]>(ipcRenderer, 'vscode:runOnboardingTryout', (_: unknown, ...args: unknown[]) => args)(
-				args => coordinator.value.startRequest(args)));
-			this._register(Event.fromNodeEventEmitter<readonly unknown[]>(ipcRenderer, 'vscode:cancelOnboardingTryout', (_: unknown, ...args: unknown[]) => args)(
-				args => coordinator.rawValue?.cancelRequest(args)));
+			this._register(
+				Event.fromNodeEventEmitter<readonly unknown[]>(
+					ipcRenderer,
+					'vscode:runOnboardingTryout',
+					(_: unknown, ...args: unknown[]) => args
+				)(args => coordinator.value.startRequest(args))
+			);
+			this._register(
+				Event.fromNodeEventEmitter<readonly unknown[]>(
+					ipcRenderer,
+					'vscode:cancelOnboardingTryout',
+					(_: unknown, ...args: unknown[]) => args
+				)(args => coordinator.rawValue?.cancelRequest(args))
+			);
 		}
 	}
 }

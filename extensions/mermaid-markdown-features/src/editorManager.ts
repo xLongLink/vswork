@@ -20,7 +20,6 @@ interface MermaidPreviewState {
  * Manages mermaid diagram editor panels, ensuring only one editor per diagram.
  */
 export class MermaidEditorManager extends Disposable implements vscode.WebviewPanelSerializer {
-
 	private readonly _previews = new Map<string, MermaidPreview>();
 
 	constructor(
@@ -45,21 +44,12 @@ export class MermaidEditorManager extends Disposable implements vscode.WebviewPa
 			return;
 		}
 
-		const preview = MermaidPreview.create(
-			webviewId,
-			mermaidSource,
-			title,
-			this._extensionUri,
-			this._webviewManager,
-			vscode.ViewColumn.Active);
+		const preview = MermaidPreview.create(webviewId, mermaidSource, title, this._extensionUri, this._webviewManager, vscode.ViewColumn.Active);
 
 		this._registerPreview(preview);
 	}
 
-	public async deserializeWebviewPanel(
-		webviewPanel: vscode.WebviewPanel,
-		state: MermaidPreviewState
-	): Promise<void> {
+	public async deserializeWebviewPanel(webviewPanel: vscode.WebviewPanel, state: MermaidPreviewState): Promise<void> {
 		if (!state?.mermaidSource) {
 			webviewPanel.webview.html = this._getErrorHtml();
 			return;
@@ -67,13 +57,7 @@ export class MermaidEditorManager extends Disposable implements vscode.WebviewPa
 
 		const webviewId = getWebviewId(state.mermaidSource);
 
-		const preview = MermaidPreview.revive(
-			webviewPanel,
-			webviewId,
-			state.mermaidSource,
-			this._extensionUri,
-			this._webviewManager
-		);
+		const preview = MermaidPreview.revive(webviewPanel, webviewId, state.mermaidSource, this._extensionUri, this._webviewManager);
 
 		this._registerPreview(preview);
 	}
@@ -87,7 +71,7 @@ export class MermaidEditorManager extends Disposable implements vscode.WebviewPa
 	}
 
 	private _getErrorHtml(): string {
-		return /* html */`<!DOCTYPE html>
+		return /* html */ `<!DOCTYPE html>
 			<html lang="en">
 			<head>
 				<meta charset="UTF-8">
@@ -121,7 +105,6 @@ export class MermaidEditorManager extends Disposable implements vscode.WebviewPa
 }
 
 class MermaidPreview extends Disposable {
-
 	private readonly _onDisposeEmitter = this._register(new vscode.EventEmitter<void>());
 	public readonly onDispose = this._onDisposeEmitter.event;
 
@@ -133,14 +116,9 @@ class MermaidPreview extends Disposable {
 		webviewManager: MermaidWebviewManager,
 		viewColumn: vscode.ViewColumn
 	): MermaidPreview {
-		const webviewPanel = vscode.window.createWebviewPanel(
-			mermaidEditorViewType,
-			title ?? vscode.l10n.t('Mermaid Diagram'),
-			viewColumn,
-			{
-				retainContextWhenHidden: false,
-			}
-		);
+		const webviewPanel = vscode.window.createWebviewPanel(mermaidEditorViewType, title ?? vscode.l10n.t('Mermaid Diagram'), viewColumn, {
+			retainContextWhenHidden: false
+		});
 
 		return new MermaidPreview(webviewPanel, diagramId, mermaidSource, extensionUri, webviewManager);
 	}
@@ -168,9 +146,7 @@ class MermaidPreview extends Disposable {
 
 		this._webviewPanel.webview.options = {
 			enableScripts: true,
-			localResourceRoots: [
-				vscode.Uri.joinPath(this._extensionUri, 'webview-out')
-			],
+			localResourceRoots: [vscode.Uri.joinPath(this._extensionUri, 'webview-out')]
 		};
 
 		this._webviewPanel.webview.html = this._getHtml();
@@ -178,16 +154,20 @@ class MermaidPreview extends Disposable {
 		// Register with the webview manager
 		this._register(this._webviewManager.registerWebview(this.diagramId, this._webviewPanel.webview, this._mermaidSource, undefined, 'editor'));
 
-		this._register(this._webviewPanel.onDidChangeViewState(e => {
-			if (e.webviewPanel.active) {
-				this._webviewManager.setActiveWebview(this.diagramId);
-			}
-		}));
+		this._register(
+			this._webviewPanel.onDidChangeViewState(e => {
+				if (e.webviewPanel.active) {
+					this._webviewManager.setActiveWebview(this.diagramId);
+				}
+			})
+		);
 
-		this._register(this._webviewPanel.onDidDispose(() => {
-			this._onDisposeEmitter.fire();
-			this.dispose();
-		}));
+		this._register(
+			this._webviewPanel.onDidDispose(() => {
+				this._onDisposeEmitter.fire();
+				this.dispose();
+			})
+		);
 	}
 
 	public reveal(): void {
@@ -206,18 +186,14 @@ class MermaidPreview extends Disposable {
 		const nonce = generateUuid();
 
 		const mediaRoot = vscode.Uri.joinPath(this._extensionUri, 'webview-out');
-		const scriptUri = this._webviewPanel.webview.asWebviewUri(
-			vscode.Uri.joinPath(mediaRoot, 'diagram-editor.js')
-		);
-		const codiconsUri = this._webviewPanel.webview.asWebviewUri(
-			vscode.Uri.joinPath(mediaRoot, 'codicon.css')
-		);
+		const scriptUri = this._webviewPanel.webview.asWebviewUri(vscode.Uri.joinPath(mediaRoot, 'diagram-editor.js'));
+		const codiconsUri = this._webviewPanel.webview.asWebviewUri(vscode.Uri.joinPath(mediaRoot, 'codicon.css'));
 		const togglePanModeLabel = vscode.l10n.t('Toggle Pan Mode');
 		const zoomOutLabel = vscode.l10n.t('Zoom Out');
 		const zoomInLabel = vscode.l10n.t('Zoom In');
 		const resetPanZoomLabel = vscode.l10n.t('Reset Pan and Zoom');
 
-		return /* html */`<!DOCTYPE html>
+		return /* html */ `<!DOCTYPE html>
 			<html lang="en">
 			<head>
 				<meta charset="UTF-8">
@@ -293,7 +269,6 @@ class MermaidPreview extends Disposable {
 	}
 }
 
-
 /**
  * Generates a unique ID for a diagram based on its content.
  * This ensures the same diagram content always gets the same ID.
@@ -303,7 +278,7 @@ function getWebviewId(source: string): string {
 	let hash = 0;
 	for (let i = 0; i < source.length; i++) {
 		const char = source.charCodeAt(i);
-		hash = ((hash << 5) - hash) + char;
+		hash = (hash << 5) - hash + char;
 		hash = hash & hash; // Convert to 32-bit integer
 	}
 	return Math.abs(hash).toString(16);

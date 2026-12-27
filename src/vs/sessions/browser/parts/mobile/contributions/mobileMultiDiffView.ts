@@ -20,8 +20,22 @@ import { ILanguageService } from '../../../../../editor/common/languages/languag
 import { TokenizationRegistry } from '../../../../../editor/common/languages.js';
 import { generateTokensCSSForColorMap } from '../../../../../editor/common/languages/supports/tokenization.js';
 import { IFileDiffViewData } from './mobileDiffView.js';
-import { computeUnifiedDiff, hasMultipleTokenClasses, type IDiffHunk, type IDiffLine, regexTokenizeLines, resolveMobileDiffLanguageId, tokenizeFileLines } from './mobileDiffHelpers.js';
-import { computeMobileMultiDiffItemHeight, computeMobileMultiDiffVirtualLayout, type IMobileMultiDiffVirtualItem, type IMobileMultiDiffVirtualItemLayout, type IMobileMultiDiffVirtualizerMetrics } from './mobileMultiDiffVirtualizer.js';
+import {
+	computeUnifiedDiff,
+	hasMultipleTokenClasses,
+	type IDiffHunk,
+	type IDiffLine,
+	regexTokenizeLines,
+	resolveMobileDiffLanguageId,
+	tokenizeFileLines
+} from './mobileDiffHelpers.js';
+import {
+	computeMobileMultiDiffItemHeight,
+	computeMobileMultiDiffVirtualLayout,
+	type IMobileMultiDiffVirtualItem,
+	type IMobileMultiDiffVirtualItemLayout,
+	type IMobileMultiDiffVirtualizerMetrics
+} from './mobileMultiDiffVirtualizer.js';
 
 const $ = DOM.$;
 
@@ -30,7 +44,7 @@ const VIRTUALIZER_METRICS: IMobileMultiDiffVirtualizerMetrics = {
 	hunkHeaderHeight: 26,
 	rowHeight: 18,
 	bodyVerticalPadding: 0,
-	placeholderHeight: 76,
+	placeholderHeight: 76
 };
 const MAX_CONCURRENT_FILE_LOADS = 2;
 const MAX_CONCURRENT_PREFETCH_LOADS = 1;
@@ -110,7 +124,6 @@ interface IMobileMultiDiffFileState {
  * the full set of changes.
  */
 export class MobileMultiDiffView extends Disposable {
-
 	private readonly _onDidDispose = this._register(new Emitter<void>());
 	readonly onDidDispose: Event<void> = this._onDidDispose.event;
 
@@ -133,7 +146,7 @@ export class MobileMultiDiffView extends Disposable {
 		private readonly data: IMobileMultiDiffViewData,
 		private readonly textFileService: ITextFileService,
 		private readonly fileService: IFileService,
-		private readonly languageService: ILanguageService,
+		private readonly languageService: ILanguageService
 	) {
 		super();
 		this.fileStates = data.diffs.map((diff, index) => ({
@@ -157,7 +170,7 @@ export class MobileMultiDiffView extends Disposable {
 			bodyInner: undefined,
 			renderedBodyRows: new Map(),
 			renderedBodyStartIndex: undefined,
-			renderedBodyEndIndex: undefined,
+			renderedBodyEndIndex: undefined
 		}));
 		this.render(workbenchContainer);
 		this.renderGeneration++;
@@ -176,7 +189,7 @@ export class MobileMultiDiffView extends Disposable {
 		const topBar = DOM.append(overlay, $('div.mobile-multi-diff-topbar'));
 
 		const backBtn = DOM.append(topBar, $('button.mobile-overlay-back-btn', { type: 'button' })) as HTMLButtonElement;
-		backBtn.setAttribute('aria-label', localize('multiDiffView.back', "Back"));
+		backBtn.setAttribute('aria-label', localize('multiDiffView.back', 'Back'));
 		DOM.append(backBtn, $('span')).classList.add(...ThemeIcon.asClassNameArray(Codicon.chevronLeft));
 		this.viewStore.add(Gesture.addTarget(backBtn));
 		this.viewStore.add(DOM.addDisposableListener(backBtn, DOM.EventType.CLICK, () => this.dispose()));
@@ -185,9 +198,9 @@ export class MobileMultiDiffView extends Disposable {
 		const fileCount = DOM.append(topBar, $('span.mobile-multi-diff-file-count'));
 		fileCount.textContent = localize(
 			'multiDiffView.fileCount',
-			"{0} {1}",
+			'{0} {1}',
 			this.data.diffs.length,
-			this.data.diffs.length === 1 ? localize('multiDiffView.file', "file") : localize('multiDiffView.files', "files"),
+			this.data.diffs.length === 1 ? localize('multiDiffView.file', 'file') : localize('multiDiffView.files', 'files')
 		);
 
 		// -- Scroll body
@@ -242,13 +255,16 @@ export class MobileMultiDiffView extends Disposable {
 		const dirPath = fileNameUri ? this.formatDirSegment(fileNameUri) : '';
 
 		// Chevron acts as the fold toggle.
-		const chevronEl = DOM.append(header, $('span.mobile-multi-diff-file-chevron', {
-			role: 'button',
-			tabindex: '0',
-			'aria-expanded': 'true',
-		}));
+		const chevronEl = DOM.append(
+			header,
+			$('span.mobile-multi-diff-file-chevron', {
+				role: 'button',
+				tabindex: '0',
+				'aria-expanded': 'true'
+			})
+		);
 		chevronEl.classList.add(...ThemeIcon.asClassNameArray(Codicon.chevronDown));
-		chevronEl.setAttribute('aria-label', localize('multiDiffView.toggleFile', "Toggle {0}", fileName || localize('multiDiffView.fileFallback', "file")));
+		chevronEl.setAttribute('aria-label', localize('multiDiffView.toggleFile', 'Toggle {0}', fileName || localize('multiDiffView.fileFallback', 'file')));
 
 		const nameEl = DOM.append(header, $('span.mobile-multi-diff-file-name'));
 		if (dirPath) {
@@ -271,7 +287,7 @@ export class MobileMultiDiffView extends Disposable {
 
 		// Loading placeholder
 		const loadingEl = DOM.append(content, $('div.mobile-diff-empty-state'));
-		loadingEl.textContent = localize('multiDiffView.loading', "Loading…");
+		loadingEl.textContent = localize('multiDiffView.loading', 'Loading…');
 
 		const toggle = (e: UIEvent) => {
 			e.stopPropagation();
@@ -287,13 +303,20 @@ export class MobileMultiDiffView extends Disposable {
 		};
 		store.add(Gesture.addTarget(header));
 		store.add(DOM.addDisposableListener(header, DOM.EventType.CLICK, toggle));
-		store.add(DOM.addDisposableListener(header, TouchEventType.Tap, e => { e.preventDefault(); toggle(e); }));
-		store.add(DOM.addDisposableListener(chevronEl, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') {
+		store.add(
+			DOM.addDisposableListener(header, TouchEventType.Tap, e => {
 				e.preventDefault();
 				toggle(e);
-			}
-		}));
+			})
+		);
+		store.add(
+			DOM.addDisposableListener(chevronEl, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					toggle(e);
+				}
+			})
+		);
 
 		return { section, content, store };
 	}
@@ -392,7 +415,7 @@ export class MobileMultiDiffView extends Disposable {
 			const bodyHeight = Math.max(0, item.renderHeight - VIRTUALIZER_METRICS.fileHeaderHeight);
 			const placeholderHeight = Math.min(
 				bodyHeight || VIRTUALIZER_METRICS.placeholderHeight,
-				Math.max(VIRTUALIZER_METRICS.placeholderHeight, state.bodyViewportHeight),
+				Math.max(VIRTUALIZER_METRICS.placeholderHeight, state.bodyViewportHeight)
 			);
 			content.style.height = `${bodyHeight}px`;
 			content.style.transform = '';
@@ -410,14 +433,14 @@ export class MobileMultiDiffView extends Disposable {
 				this.renderLoadedFileContent(state);
 				break;
 			case 'empty':
-				this.renderFileMessage(state, localize('multiDiffView.noChanges', "No changes in this file."));
+				this.renderFileMessage(state, localize('multiDiffView.noChanges', 'No changes in this file.'));
 				break;
 			case 'error':
-				this.renderFileMessage(state, localize('multiDiffView.loadError', "Unable to load changes in this file."));
+				this.renderFileMessage(state, localize('multiDiffView.loadError', 'Unable to load changes in this file.'));
 				break;
 			case 'idle':
 			case 'loading':
-				this.renderFileMessage(state, localize('multiDiffView.loading', "Loading…"));
+				this.renderFileMessage(state, localize('multiDiffView.loading', 'Loading…'));
 				break;
 		}
 	}
@@ -446,10 +469,7 @@ export class MobileMultiDiffView extends Disposable {
 		}
 
 		const bodyHeight = Number.parseFloat(state.content.style.height) || VIRTUALIZER_METRICS.placeholderHeight;
-		const visibleHeight = placeholderHeight ?? Math.min(
-			bodyHeight,
-			Math.max(VIRTUALIZER_METRICS.placeholderHeight, state.bodyViewportHeight),
-		);
+		const visibleHeight = placeholderHeight ?? Math.min(bodyHeight, Math.max(VIRTUALIZER_METRICS.placeholderHeight, state.bodyViewportHeight));
 		empty.style.height = `${visibleHeight}px`;
 	}
 
@@ -460,10 +480,7 @@ export class MobileMultiDiffView extends Disposable {
 
 		const bodyOverscan = Math.max(viewportHeight, 480);
 		const visibleTop = Math.max(0, state.bodyScrollTop - bodyOverscan);
-		const visibleBottom = Math.min(
-			state.renderData.bodyHeight,
-			state.bodyScrollTop + state.bodyViewportHeight + bodyOverscan,
-		);
+		const visibleBottom = Math.min(state.renderData.bodyHeight, state.bodyScrollTop + state.bodyViewportHeight + bodyOverscan);
 		const { startIndex, endIndex } = this.computeVisibleBodyEntryRange(state.renderData.bodyEntries, visibleTop, visibleBottom);
 		const inner = this.ensureBodyInner(state);
 		if (state.renderedBodyStartIndex === startIndex && state.renderedBodyEndIndex === endIndex) {
@@ -485,17 +502,20 @@ export class MobileMultiDiffView extends Disposable {
 			estimatedHunkCount: state.estimatedHunkCount,
 			estimatedRowCount: state.estimatedRowCount,
 			hunkCount: state.hunkCount,
-			rowCount: state.rowCount,
+			rowCount: state.rowCount
 		};
 	}
 
 	private computeCurrentVirtualLayout(viewportHeight: number): ReturnType<typeof computeMobileMultiDiffVirtualLayout> {
-		return computeMobileMultiDiffVirtualLayout(this.fileStates.map(state => this.toVirtualItem(state)), {
-			viewportHeight,
-			scrollTop: this.scrollWrapper.scrollTop,
-			overscan: Math.max(viewportHeight, 480),
-			metrics: VIRTUALIZER_METRICS,
-		});
+		return computeMobileMultiDiffVirtualLayout(
+			this.fileStates.map(state => this.toVirtualItem(state)),
+			{
+				viewportHeight,
+				scrollTop: this.scrollWrapper.scrollTop,
+				overscan: Math.max(viewportHeight, 480),
+				metrics: VIRTUALIZER_METRICS
+			}
+		);
 	}
 
 	private computeVirtualTop(index: number): number {
@@ -575,11 +595,7 @@ export class MobileMultiDiffView extends Disposable {
 			const itemTop = item.virtualTop;
 			const itemBottom = item.virtualTop + item.virtualHeight;
 
-			const distance = itemBottom < viewportTop
-				? viewportTop - itemBottom
-				: itemTop > viewportBottom
-					? itemTop - viewportBottom
-					: 0;
+			const distance = itemBottom < viewportTop ? viewportTop - itemBottom : itemTop > viewportBottom ? itemTop - viewportBottom : 0;
 
 			if (distance < nextDistance) {
 				nextState = state;
@@ -603,15 +619,20 @@ export class MobileMultiDiffView extends Disposable {
 		}
 
 		const mountedIndexes = new Set(layout.items.map(item => item.index));
-		if (layout.items.some(item => {
-			const state = this.fileStates[item.index];
-			return !state.collapsed && state.loadState === 'idle';
-		})) {
+		if (
+			layout.items.some(item => {
+				const state = this.fileStates[item.index];
+				return !state.collapsed && state.loadState === 'idle';
+			})
+		) {
 			return;
 		}
 
 		const loadingCount = this.fileStates.reduce((count, state) => count + (state.loadState === 'loading' ? 1 : 0), 0);
-		const prefetchLoadingCount = this.fileStates.reduce((count, state) => count + (state.loadState === 'loading' && state.loadKind === 'prefetch' ? 1 : 0), 0);
+		const prefetchLoadingCount = this.fileStates.reduce(
+			(count, state) => count + (state.loadState === 'loading' && state.loadKind === 'prefetch' ? 1 : 0),
+			0
+		);
 		if (loadingCount >= MAX_CONCURRENT_FILE_LOADS || prefetchLoadingCount >= MAX_CONCURRENT_PREFETCH_LOADS) {
 			return;
 		}
@@ -627,11 +648,7 @@ export class MobileMultiDiffView extends Disposable {
 			const virtualHeight = computeMobileMultiDiffItemHeight(this.toVirtualItem(state), VIRTUALIZER_METRICS);
 			const virtualBottom = virtualTop + virtualHeight;
 			if (!mountedIndexes.has(state.index) && !state.collapsed && state.loadState === 'idle') {
-				const distance = virtualBottom < viewportTop
-					? viewportTop - virtualBottom
-					: virtualTop > viewportBottom
-						? virtualTop - viewportBottom
-						: 0;
+				const distance = virtualBottom < viewportTop ? viewportTop - virtualBottom : virtualTop > viewportBottom ? virtualTop - viewportBottom : 0;
 
 				if (distance <= prefetchDistance && distance < nextDistance) {
 					nextState = state;
@@ -657,25 +674,24 @@ export class MobileMultiDiffView extends Disposable {
 		this.renderCurrentFileContent(state);
 		const generation = this.renderGeneration;
 		const loadRequestId = state.loadRequestId;
-		void this.loadFileContent(state, generation, loadRequestId).catch(() => {
-			if (!this.isActiveFileLoad(state, generation, loadRequestId)) {
-				return;
-			}
-			state.loadState = 'error';
-			state.loadKind = undefined;
-			this.renderCurrentFileContent(state);
-		}).finally(() => {
-			if (!this.disposed && generation === this.renderGeneration && state.loadRequestId === loadRequestId) {
-				this.scheduleVirtualLayout();
-			}
-		});
+		void this.loadFileContent(state, generation, loadRequestId)
+			.catch(() => {
+				if (!this.isActiveFileLoad(state, generation, loadRequestId)) {
+					return;
+				}
+				state.loadState = 'error';
+				state.loadKind = undefined;
+				this.renderCurrentFileContent(state);
+			})
+			.finally(() => {
+				if (!this.disposed && generation === this.renderGeneration && state.loadRequestId === loadRequestId) {
+					this.scheduleVirtualLayout();
+				}
+			});
 	}
 
 	private isActiveFileLoad(state: IMobileMultiDiffFileState, generation: number, loadRequestId: number): boolean {
-		return !this.disposed
-			&& generation === this.renderGeneration
-			&& state.loadRequestId === loadRequestId
-			&& state.loadState === 'loading';
+		return !this.disposed && generation === this.renderGeneration && state.loadRequestId === loadRequestId && state.loadState === 'loading';
 	}
 
 	private abandonOffscreenLoads(visibleIndexes: ReadonlySet<number>): void {
@@ -712,10 +728,7 @@ export class MobileMultiDiffView extends Disposable {
 
 		const languageId = resolveMobileDiffLanguageId(this.languageService, diff);
 
-		const [originalText, modifiedText] = await Promise.all([
-			this.readTextContent(diff.originalURI),
-			this.readTextContent(diff.modifiedURI),
-		]);
+		const [originalText, modifiedText] = await Promise.all([this.readTextContent(diff.originalURI), this.readTextContent(diff.modifiedURI)]);
 
 		if (!this.isActiveFileLoad(state, generation, loadRequestId)) {
 			return;
@@ -738,7 +751,7 @@ export class MobileMultiDiffView extends Disposable {
 
 		const [origLineHtml, modLineHtml] = await Promise.all([
 			tokenizeFileLines(this.languageService, originalText, languageId),
-			tokenizeFileLines(this.languageService, modifiedText, languageId),
+			tokenizeFileLines(this.languageService, modifiedText, languageId)
 		]);
 
 		if (!this.isActiveFileLoad(state, generation, loadRequestId)) {
@@ -791,7 +804,7 @@ export class MobileMultiDiffView extends Disposable {
 				type: 'hunk',
 				header: hunk.header,
 				top,
-				height: VIRTUALIZER_METRICS.hunkHeaderHeight,
+				height: VIRTUALIZER_METRICS.hunkHeaderHeight
 			});
 			top += VIRTUALIZER_METRICS.hunkHeaderHeight;
 
@@ -801,7 +814,7 @@ export class MobileMultiDiffView extends Disposable {
 					type: 'line',
 					line,
 					top,
-					height: VIRTUALIZER_METRICS.rowHeight,
+					height: VIRTUALIZER_METRICS.rowHeight
 				});
 				top += VIRTUALIZER_METRICS.rowHeight;
 			}
@@ -813,7 +826,7 @@ export class MobileMultiDiffView extends Disposable {
 	private computeVisibleBodyEntryRange(
 		entries: readonly MobileMultiDiffBodyEntry[],
 		visibleTop: number,
-		visibleBottom: number,
+		visibleBottom: number
 	): { startIndex: number; endIndex: number } {
 		if (entries.length === 0 || visibleBottom <= visibleTop) {
 			return { startIndex: 0, endIndex: 0 };
@@ -951,12 +964,7 @@ export class MobileMultiDiffView extends Disposable {
 		return null;
 	}
 
-	private renderBodyEntryHtml(
-		index: number,
-		entry: MobileMultiDiffBodyEntry,
-		origLineHtml: readonly string[],
-		modLineHtml: readonly string[],
-	): string {
+	private renderBodyEntryHtml(index: number, entry: MobileMultiDiffBodyEntry, origLineHtml: readonly string[], modLineHtml: readonly string[]): string {
 		const style = `top:${entry.top}px;height:${entry.height}px;`;
 		if (entry.type === 'hunk') {
 			return `<div class="mobile-diff-hunk-header mobile-multi-diff-body-entry" data-entry-index="${index}" style="${style}">${this.escapeHtml(entry.header)}</div>`;
@@ -972,7 +980,7 @@ export class MobileMultiDiffView extends Disposable {
 			`<span class="mobile-diff-line-num">${this.escapeHtml(lineNumber)}</span>`,
 			`<span class="mobile-diff-gutter">${this.escapeHtml(gutter)}</span>`,
 			`<span class="mobile-diff-content">${content}</span>`,
-			'</div>',
+			'</div>'
 		].join('');
 	}
 
@@ -990,12 +998,18 @@ export class MobileMultiDiffView extends Disposable {
 	private escapeHtml(value: string): string {
 		return value.replace(/[&<>"']/g, char => {
 			switch (char) {
-				case '&': return '&amp;';
-				case '<': return '&lt;';
-				case '>': return '&gt;';
-				case '"': return '&quot;';
-				case '\'': return '&#39;';
-				default: return char;
+				case '&':
+					return '&amp;';
+				case '<':
+					return '&lt;';
+				case '>':
+					return '&gt;';
+				case '"':
+					return '&quot;';
+				case `'`:
+					return '&#39;';
+				default:
+					return char;
 			}
 		});
 	}

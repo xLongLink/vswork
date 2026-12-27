@@ -15,7 +15,11 @@ import { ChatAgentLocation, ChatModeKind, ChatPermissionLevel } from '../constan
 import { COPILOT_VENDOR_ID, ILanguageModelsService } from '../languageModels.js';
 import { chatSessionResourceToId, getChatSessionType } from '../model/chatUri.js';
 import { getAgentHostProviderForTelemetry, IChatSessionsService, isAgentHostSessionResource } from '../chatSessionsService.js';
-import { isCopilotAgentHostProvider, isRemoteAgentHostSessionType, parseRemoteAgentHostHarness } from '../../../../../platform/agentHost/common/agentHostSessionType.js';
+import {
+	isCopilotAgentHostProvider,
+	isRemoteAgentHostSessionType,
+	parseRemoteAgentHostHarness
+} from '../../../../../platform/agentHost/common/agentHostSessionType.js';
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { isByokModel } from '../chatSelectedModel.js';
 
@@ -24,7 +28,12 @@ type ChatSessionModeEvent = {
 };
 
 type ChatSessionModeClassification = {
-	isAgentHostSession: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the action was performed in an Agent Host-backed chat session.' };
+	isAgentHostSession: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the action was performed in an Agent Host-backed chat session.';
+	};
 };
 
 type ChatVoteEvent = ChatSessionModeEvent & {
@@ -139,7 +148,11 @@ type ChatEditSessionEvent = ChatSessionModeEvent & {
 type ChatEditSessionClassification = ChatSessionModeClassification & {
 	agentId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The ID of the related chat agent.' };
 	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The outcome of the edited file action.' };
-	hasRemainingEdits: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether there are remaining edits in the file after this action.' };
+	hasRemainingEdits: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether there are remaining edits in the file after this action.';
+	};
 	requestId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The ID of the chat request that produced the edit.' };
 	modelId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The AI model used to generate the edit.' };
 	modeId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The chat mode used for the request (e.g. ask, edit, agent).' };
@@ -161,7 +174,11 @@ type ChatEditHunkClassification = ChatSessionModeClassification & {
 	agentId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The ID of the related chat agent.' };
 	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The outcome of the edit hunk action.' };
 	lineCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The number of lines in the relevant change.' };
-	hasRemainingEdits: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether there are remaining edits in the file after this action.' };
+	hasRemainingEdits: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether there are remaining edits in the file after this action.';
+	};
 	requestId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The ID of the chat request that produced the edit.' };
 	modelId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The AI model used to generate the edit.' };
 	modeId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The chat mode used for the request (e.g. ask, edit, agent).' };
@@ -203,44 +220,136 @@ export type ChatProviderInvokedEvent = ChatSessionModeEvent & {
 };
 
 export type ChatProviderInvokedClassification = ChatSessionModeClassification & {
-	provider: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Identifies the agent implementation handling the associated chat session, such as copilotcli, claude, or codex.' };
-	requestIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The zero-based index of the request within the chat session.' };
-	timeToFirstProgress: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'The time in milliseconds from invoking the provider to getting the first data.' };
-	totalTime: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'The total time it took to run the provider\'s `provideResponseWithProgress`.' };
+	provider: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Identifies the agent implementation handling the associated chat session, such as copilotcli, claude, or codex.';
+	};
+	requestIndex: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The zero-based index of the request within the chat session.';
+	};
+	timeToFirstProgress: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'The time in milliseconds from invoking the provider to getting the first data.';
+	};
+	totalTime: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: `The total time it took to run the provider's \`provideResponseWithProgress\`.`;
+	};
 	result: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether invoking the ChatProvider resulted in an error.' };
 	requestType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The type of request that the user made.' };
 	chatSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A random ID for the session.' };
-	requestId: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The identifier of the chat request, used to correlate workbench and agent host telemetry.' };
+	requestId: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'The identifier of the chat request, used to correlate workbench and agent host telemetry.';
+	};
 	agent: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The type of agent used.' };
 	agentExtensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The extension that contributed the agent.' };
 	slashCommand?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The type of slashCommand used.' };
 	location: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The location at which chat request was made.' };
-	citations: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of public code citations that were returned with the response.' };
+	citations: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of public code citations that were returned with the response.';
+	};
 	numCodeBlocks: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of code blocks in the response.' };
-	isParticipantDetected: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the participant was automatically detected.' };
-	enableCommandDetection: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether participation detection was disabled for this invocation.' };
-	attachmentKinds: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The types of variables/attachments that the user included with their query.' };
+	isParticipantDetected: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the participant was automatically detected.';
+	};
+	enableCommandDetection: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether participation detection was disabled for this invocation.';
+	};
+	attachmentKinds: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The types of variables/attachments that the user included with their query.';
+	};
 	model: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The model used to generate the response.' };
-	requestStartCopilotSku: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The workbench Copilot entitlement SKU when the request started, if known. Not the credential used by a remote host.' };
-	selectedModelSource: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Source of the selected model at request start: copilot catalog, explicitly marked byok, other catalog, or unknown. Not the actual routed model or billing provider.' };
-	permissionLevel: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The tool auto-approval permission level selected in the permission picker (default, assisted, autoApprove, or autopilot). Undefined when the picker is not applicable (e.g. ask mode or API-driven requests).' };
-	chatMode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The chat mode used for the request. Built-in modes (ask, agent, edit), extension-contributed names (e.g. Plan), or a hashed identifier for user-created custom agents.' };
-	sessionType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The session type scheme (e.g. vscodeLocalChatSession for local, or remote session scheme).' };
-	harness: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'For remote agent host sessions, the underlying harness/provider (e.g. copilotcli, claude, codex) so remote activity can be split by harness. Undefined for non-remote sessions.' };
-	sessionTypeSelectionReason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Why the session type was selected when the session was created. Undefined for restored or reused sessions.' };
-	isVirtualWorkspace: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the chat request was made in a virtual workspace.' };
-	settingDefaultToCopilotHarness: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The effective value of the chat.defaultToCopilotHarness setting when the request started.' };
-	settingPreferCopilotHarness: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The effective value of the chat.editor.preferCopilotHarness setting when the request started.' };
-	settingLocalAgentEnabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The effective value of the chat.editor.localAgent.enabled setting when the request started.' };
-	settingCopilotHarnessIntroductionMode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The effective Copilot harness introduction experiment mode when the request started.' };
+	requestStartCopilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'The workbench Copilot entitlement SKU when the request started, if known. Not the credential used by a remote host.';
+	};
+	selectedModelSource: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Source of the selected model at request start: copilot catalog, explicitly marked byok, other catalog, or unknown. Not the actual routed model or billing provider.';
+	};
+	permissionLevel: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The tool auto-approval permission level selected in the permission picker (default, assisted, autoApprove, or autopilot). Undefined when the picker is not applicable (e.g. ask mode or API-driven requests).';
+	};
+	chatMode: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The chat mode used for the request. Built-in modes (ask, agent, edit), extension-contributed names (e.g. Plan), or a hashed identifier for user-created custom agents.';
+	};
+	sessionType: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The session type scheme (e.g. vscodeLocalChatSession for local, or remote session scheme).';
+	};
+	harness: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'For remote agent host sessions, the underlying harness/provider (e.g. copilotcli, claude, codex) so remote activity can be split by harness. Undefined for non-remote sessions.';
+	};
+	sessionTypeSelectionReason: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Why the session type was selected when the session was created. Undefined for restored or reused sessions.';
+	};
+	isVirtualWorkspace: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the chat request was made in a virtual workspace.';
+	};
+	settingDefaultToCopilotHarness: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The effective value of the chat.defaultToCopilotHarness setting when the request started.';
+	};
+	settingPreferCopilotHarness: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The effective value of the chat.editor.preferCopilotHarness setting when the request started.';
+	};
+	settingLocalAgentEnabled: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The effective value of the chat.editor.localAgent.enabled setting when the request started.';
+	};
+	settingCopilotHarnessIntroductionMode: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The effective Copilot harness introduction experiment mode when the request started.';
+	};
 	owner: 'roblourens';
 	comment: 'Provides insight into the performance of Chat agents.';
 };
 
 export class ChatServiceTelemetry {
-	constructor(
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
-	) { }
+	constructor(@ITelemetryService private readonly telemetryService: ITelemetryService) {}
 
 	notifyUserAction(action: IChatUserActionEvent): void {
 		const isAgentHostSession = getIsAgentHostSessionForTelemetry(action.sessionResource);
@@ -249,21 +358,21 @@ export class ChatServiceTelemetry {
 				isAgentHostSession,
 				direction: action.action.direction === ChatAgentVoteDirection.Up ? 'up' : 'down',
 				agentId: action.agentId ?? '',
-				command: action.command,
+				command: action.command
 			});
 		} else if (action.action.kind === 'copy') {
 			this.telemetryService.publicLog2<ChatCopyEvent, ChatCopyClassification>('interactiveSessionCopy', {
 				isAgentHostSession,
 				copyKind: action.action.copyKind === ChatCopyKind.Action ? 'action' : 'toolbar',
 				agentId: action.agentId ?? '',
-				command: action.command,
+				command: action.command
 			});
 		} else if (action.action.kind === 'insert') {
 			this.telemetryService.publicLog2<ChatInsertEvent, ChatInsertClassification>('interactiveSessionInsert', {
 				isAgentHostSession,
 				newFile: !!action.action.newFile,
 				agentId: action.agentId ?? '',
-				command: action.command,
+				command: action.command
 			});
 		} else if (action.action.kind === 'apply') {
 			this.telemetryService.publicLog2<ChatApplyEvent, ChatApplyClassification>('interactiveSessionApply', {
@@ -272,20 +381,20 @@ export class ChatServiceTelemetry {
 				codeMapper: action.action.codeMapper,
 				agentId: action.agentId ?? '',
 				command: action.command,
-				editsProposed: !!action.action.editsProposed,
+				editsProposed: !!action.action.editsProposed
 			});
 		} else if (action.action.kind === 'runInTerminal') {
 			this.telemetryService.publicLog2<ChatTerminalEvent, ChatTerminalClassification>('interactiveSessionRunInTerminal', {
 				isAgentHostSession,
 				languageId: action.action.languageId ?? '',
 				agentId: action.agentId ?? '',
-				command: action.command,
+				command: action.command
 			});
 		} else if (action.action.kind === 'followUp') {
 			this.telemetryService.publicLog2<ChatFollowupEvent, ChatFollowupClassification>('chatFollowupClicked', {
 				isAgentHostSession,
 				agentId: action.agentId ?? '',
-				command: action.command,
+				command: action.command
 			});
 		} else if (action.action.kind === 'chatEditingSessionAction') {
 			this.telemetryService.publicLog2<ChatEditSessionEvent, ChatEditSessionClassification>('chatEditSession', {
@@ -295,7 +404,7 @@ export class ChatServiceTelemetry {
 				hasRemainingEdits: action.action.hasRemainingEdits,
 				requestId: action.requestId,
 				modelId: escapeModelIdForTelemetry(action.modelId) ?? '',
-				modeId: action.modeId ?? '',
+				modeId: action.modeId ?? ''
 			});
 		} else if (action.action.kind === 'chatEditingHunkAction') {
 			this.telemetryService.publicLog2<ChatEditHunkEvent, ChatEditHunkClassification>('chatEditHunk', {
@@ -306,7 +415,7 @@ export class ChatServiceTelemetry {
 				hasRemainingEdits: action.action.hasRemainingEdits,
 				requestId: action.requestId,
 				modelId: escapeModelIdForTelemetry(action.modelId) ?? '',
-				modeId: action.modeId ?? '',
+				modeId: action.modeId ?? ''
 			});
 		}
 	}
@@ -316,7 +425,7 @@ export class ChatServiceTelemetry {
 			isAgentHostSession: getIsAgentHostSessionForTelemetry(sessionResource),
 			agentId,
 			command,
-			numFollowups,
+			numFollowups
 		});
 	}
 }
@@ -349,26 +458,27 @@ export class ChatRequestTelemetry {
 	private readonly requestStartCopilotSku: string | undefined;
 	private readonly selectedModelSource: ChatProviderInvokedEvent['selectedModelSource'];
 
-	constructor(private readonly opts: {
-		agent: IChatAgentData;
-		agentSlashCommandPart: ChatRequestAgentSubcommandPart | undefined;
-		commandPart: ChatRequestSlashCommandPart | undefined;
-		requestIndex: number;
-		sessionTypeSelectionReason: string | undefined;
-		sessionResource: URI;
-		location: ChatAgentLocation;
-		options: IChatSendRequestOptions | undefined;
-		enableCommandDetection: boolean;
-		isVirtualWorkspace: boolean;
-		settingDefaultToCopilotHarness: boolean;
-		settingPreferCopilotHarness: boolean;
-		settingLocalAgentEnabled: boolean;
-		settingCopilotHarnessIntroductionMode: string;
-	},
+	constructor(
+		private readonly opts: {
+			agent: IChatAgentData;
+			agentSlashCommandPart: ChatRequestAgentSubcommandPart | undefined;
+			commandPart: ChatRequestSlashCommandPart | undefined;
+			requestIndex: number;
+			sessionTypeSelectionReason: string | undefined;
+			sessionResource: URI;
+			location: ChatAgentLocation;
+			options: IChatSendRequestOptions | undefined;
+			enableCommandDetection: boolean;
+			isVirtualWorkspace: boolean;
+			settingDefaultToCopilotHarness: boolean;
+			settingPreferCopilotHarness: boolean;
+			settingLocalAgentEnabled: boolean;
+			settingCopilotHarnessIntroductionMode: string;
+		},
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
 		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
-		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService chatEntitlementService: IChatEntitlementService
 	) {
 		this.requestStartCopilotSku = chatEntitlementService.sku;
 		const selectedModel = opts.options?.userSelectedModelId;
@@ -376,14 +486,25 @@ export class ChatRequestTelemetry {
 		const modelProvider = metadata?.targetChatSessionType
 			? getAgentHostProviderForTelemetry(metadata.targetChatSessionType, chatSessionsService)
 			: undefined;
-		this.selectedModelSource = !metadata ? 'unknown'
-			: isByokModel(metadata) ? 'byok'
-				: metadata.vendor === COPILOT_VENDOR_ID || isCopilotAgentHostProvider(modelProvider) ? 'copilot'
-					: metadata.targetChatSessionType && (!modelProvider || modelProvider === 'unknown') ? 'unknown'
+		this.selectedModelSource = !metadata
+			? 'unknown'
+			: isByokModel(metadata)
+				? 'byok'
+				: metadata.vendor === COPILOT_VENDOR_ID || isCopilotAgentHostProvider(modelProvider)
+					? 'copilot'
+					: metadata.targetChatSessionType && (!modelProvider || modelProvider === 'unknown')
+						? 'unknown'
 						: 'other';
 	}
 
-	complete({ timeToFirstProgress, totalTime, result, requestType, request, detectedAgent }: {
+	complete({
+		timeToFirstProgress,
+		totalTime,
+		result,
+		requestType,
+		request,
+		detectedAgent
+	}: {
 		timeToFirstProgress: number | undefined;
 		totalTime: number | undefined;
 		result: ChatProviderInvokedEvent['result'];
@@ -430,7 +551,7 @@ export class ChatRequestTelemetry {
 			settingDefaultToCopilotHarness: this.opts.settingDefaultToCopilotHarness,
 			settingPreferCopilotHarness: this.opts.settingPreferCopilotHarness,
 			settingLocalAgentEnabled: this.opts.settingLocalAgentEnabled,
-			settingCopilotHarnessIntroductionMode: this.opts.settingCopilotHarnessIntroductionMode,
+			settingCopilotHarnessIntroductionMode: this.opts.settingCopilotHarnessIntroductionMode
 		});
 	}
 
@@ -492,7 +613,7 @@ export function getChatSessionTelemetryContext(sessionResource: URI): IChatSessi
 	return {
 		chatSessionId: getChatSessionIdForTelemetry(sessionResource),
 		sessionType: getChatSessionTypeForTelemetry(sessionResource),
-		harness: getHarnessForTelemetry(sessionResource),
+		harness: getHarnessForTelemetry(sessionResource)
 	};
 }
 

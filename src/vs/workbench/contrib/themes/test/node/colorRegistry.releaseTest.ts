@@ -34,11 +34,9 @@ interface DescriptionDiff {
 
 export const experimental: string[] = []; // 'settings.modifiedItemForeground', 'editorUnnecessary.foreground' ];
 
-
 const knwonVariablesFileName = 'vscode-known-variables.json';
 
 suite('Color Registry', function () {
-
 	test(`update colors in ${knwonVariablesFileName}`, async function () {
 		const varFilePath = FileAccess.asFileUri(`vs/../../build/lib/stylelint/${knwonVariablesFileName}`).fsPath;
 		const content = (await fs.promises.readFile(varFilePath)).toString();
@@ -77,7 +75,7 @@ suite('Color Registry', function () {
 			errorText += `\n\Removing the following colors:\n\n${superfluousKeys.join('\n')}\n`;
 		}
 
-		const sizesArray = variablesInfo.sizes as string[] || [];
+		const sizesArray = (variablesInfo.sizes as string[]) || [];
 		const sizes = new Set(sizesArray);
 		const updatedSizes = [];
 		const missingSizes = [];
@@ -117,11 +115,16 @@ suite('Color Registry', function () {
 
 	test('all colors listed in theme-color.md', async function () {
 		// avoid importing the TestEnvironmentService as it brings in a duplicate registration of the file editor input factory.
-		const environmentService = new class extends mock<INativeEnvironmentService>() { override args = { _: [] }; };
+		const environmentService = new (class extends mock<INativeEnvironmentService>() {
+			override args = { _: [] };
+		})();
 
 		const docUrl = 'https://raw.githubusercontent.com/microsoft/vscode-docs/vnext/api/references/theme-color.md';
 
-		const reqContext = await new RequestService('local', new TestConfigurationService(), environmentService, new NullLogService()).request({ url: docUrl, callSite: 'colorRegistry.releaseTest' }, CancellationToken.None);
+		const reqContext = await new RequestService('local', new TestConfigurationService(), environmentService, new NullLogService()).request(
+			{ url: docUrl, callSite: 'colorRegistry.releaseTest' },
+			CancellationToken.None
+		);
 		const content = (await asTextOrError(reqContext))!;
 
 		const expression = /-\s*\`([\w\.]+)\`: (.*)/g;
@@ -129,7 +132,7 @@ suite('Color Registry', function () {
 		let m: RegExpExecArray | null;
 		const colorsInDoc: { [id: string]: ColorInfo } = Object.create(null);
 		let nColorsInDoc = 0;
-		while (m = expression.exec(content)) {
+		while ((m = expression.exec(content))) {
 			colorsInDoc[m[1]] = { description: m[2], offset: m.index, length: m.length };
 			nColorsInDoc++;
 		}
@@ -171,7 +174,6 @@ suite('Color Registry', function () {
 		}
 		const superfluousKeys = Object.keys(colorsInDoc);
 		const undocumentedKeys = Object.keys(missing).map(k => `\`${k}\`: ${missing[k]}`);
-
 
 		let errorText = '';
 		if (undocumentedKeys.length > 0) {
@@ -217,7 +219,6 @@ async function getColorsFromExtension(): Promise<{ [id: string]: string }> {
 		} catch (e) {
 			// ignore
 		}
-
 	}
 	return result;
 }

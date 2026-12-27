@@ -19,7 +19,6 @@ import { rtrim } from '../common/strings.js';
 //#region rimraf
 
 export enum RimRafMode {
-
 	/**
 	 * Slow version that unlinks each file and folder.
 	 */
@@ -72,7 +71,9 @@ async function rimrafMove(path: string, moveToPath = randomPath(tmpdir())): Prom
 		}
 
 		// Delete but do not return as promise
-		rimrafUnlink(moveToPath).catch(() => {/* ignore */ });
+		rimrafUnlink(moveToPath).catch(() => {
+			/* ignore */
+		});
 	} catch (error) {
 		if (error.code !== 'ENOENT') {
 			throw error;
@@ -175,7 +176,6 @@ function handleDirectoryChildren(children: IDirent[]): IDirent[];
 function handleDirectoryChildren(children: (string | IDirent)[]): (string | IDirent)[];
 function handleDirectoryChildren(children: (string | IDirent)[]): (string | IDirent)[] {
 	return children.map(child => {
-
 		// Mac: uses NFD unicode form on disk, but we want NFC
 		// See also https://github.com/nodejs/node/issues/2165
 
@@ -238,9 +238,7 @@ export function whenDeleted(path: string, intervalMs = 1000): Promise<void> {
 //#region Methods with symbolic links support
 
 export namespace SymlinkSupport {
-
 	export interface IStats {
-
 		// The stats of the file. If the file is a symbolic
 		// link, the stats will be of that target file and
 		// not the link itself.
@@ -262,7 +260,6 @@ export namespace SymlinkSupport {
 	 * as `symbolicLink` value.
 	 */
 	export async function stat(path: string): Promise<IStats> {
-
 		// First stat the link
 		let lstats: fs.Stats | undefined;
 		try {
@@ -283,7 +280,6 @@ export namespace SymlinkSupport {
 
 			return { stat: stats, symbolicLink: lstats?.isSymbolicLink() ? { dangling: false } : undefined };
 		} catch (error) {
-
 			// If the link points to a nonexistent file we still want
 			// to return it as result while setting dangling: true flag
 			if (error.code === 'ENOENT' && lstats) {
@@ -298,7 +294,6 @@ export namespace SymlinkSupport {
 
 					return { stat: stats, symbolicLink: { dangling: false } };
 				} catch (error) {
-
 					// If the link points to a nonexistent file we still want
 					// to return it as result while setting dangling: true flag
 					if (error.code === 'ENOENT' && lstats) {
@@ -379,11 +374,15 @@ function writeFile(path: string, data: Buffer, options?: IWriteFileOptions): Pro
 function writeFile(path: string, data: Uint8Array, options?: IWriteFileOptions): Promise<void>;
 function writeFile(path: string, data: string | Buffer | Uint8Array, options?: IWriteFileOptions): Promise<void>;
 function writeFile(path: string, data: string | Buffer | Uint8Array, options?: IWriteFileOptions): Promise<void> {
-	return writeQueues.queueFor(URI.file(path), () => {
-		const ensuredOptions = ensureWriteOptions(options);
+	return writeQueues.queueFor(
+		URI.file(path),
+		() => {
+			const ensuredOptions = ensureWriteOptions(options);
 
-		return new Promise((resolve, reject) => doWriteFileAndFlush(path, data, ensuredOptions, error => error ? reject(error) : resolve()));
-	}, extUriBiasedIgnorePathCase);
+			return new Promise((resolve, reject) => doWriteFileAndFlush(path, data, ensuredOptions, error => (error ? reject(error) : resolve())));
+		},
+		extUriBiasedIgnorePathCase
+	);
 }
 
 interface IWriteFileOptions {
@@ -406,7 +405,12 @@ export function configureFlushOnWrite(enabled: boolean): void {
 // not in some cache.
 //
 // See https://github.com/nodejs/node/blob/v5.10.0/lib/fs.js#L1194
-function doWriteFileAndFlush(path: string, data: string | Buffer | Uint8Array, options: IEnsuredWriteFileOptions, callback: (error: Error | null) => void): void {
+function doWriteFileAndFlush(
+	path: string,
+	data: string | Buffer | Uint8Array,
+	options: IEnsuredWriteFileOptions,
+	callback: (error: Error | null) => void
+): void {
 	if (!canFlush) {
 		return fs.writeFile(path, data, { mode: options.mode, flag: options.flag }, callback);
 	}
@@ -426,7 +430,6 @@ function doWriteFileAndFlush(path: string, data: string | Buffer | Uint8Array, o
 			// Flush contents (not metadata) of the file to disk
 			// https://github.com/microsoft/vscode/issues/9589
 			fs.fdatasync(fd, (syncError: Error | null) => {
-
 				// In some exotic setups it is well possible that node fails to sync
 				// In that case we disable flushing and warn to the console
 				if (syncError) {
@@ -458,7 +461,6 @@ export function writeFileSync(path: string, data: string | Buffer, options?: IWr
 	const fd = fs.openSync(path, ensuredOptions.flag, ensuredOptions.mode);
 
 	try {
-
 		// It is valid to pass a fd handle to fs.writeFile() and this will keep the handle open!
 		fs.writeFileSync(fd, data);
 
@@ -496,7 +498,7 @@ function ensureWriteOptions(options?: IWriteFileOptions): IEnsuredWriteFileOptio
  */
 async function rename(source: string, target: string, windowsRetryTimeout: number | false = 60000): Promise<void> {
 	if (source === target) {
-		return;  // simulate node.js behaviour here and do a no-op if paths match
+		return; // simulate node.js behaviour here and do a no-op if paths match
 	}
 
 	try {
@@ -510,7 +512,7 @@ async function rename(source: string, target: string, windowsRetryTimeout: numbe
 		//
 		// 2.) The user tries to rename a file/folder that ends with a dot. This is not
 		// really possible to move then, at least on UNC devices.
-		if (source.toLowerCase() !== target.toLowerCase() && error.code === 'EXDEV' || source.endsWith('.')) {
+		if ((source.toLowerCase() !== target.toLowerCase() && error.code === 'EXDEV') || source.endsWith('.')) {
 			await copy(source, target, { preserveSymlinks: false /* copying to another device */ });
 			await rimraf(source, RimRafMode.MOVE);
 		} else {
@@ -520,7 +522,12 @@ async function rename(source: string, target: string, windowsRetryTimeout: numbe
 }
 
 /** Renames without copy/delete fallback, retaining Windows retries for transient errors. */
-async function renameAtomic(source: string, target: string, windowsRetryTimeout: number | false = 60000, renameFn: typeof fs.promises.rename = fs.promises.rename): Promise<void> {
+async function renameAtomic(
+	source: string,
+	target: string,
+	windowsRetryTimeout: number | false = 60000,
+	renameFn: typeof fs.promises.rename = fs.promises.rename
+): Promise<void> {
 	if (source === target) {
 		return;
 	}
@@ -531,7 +538,14 @@ async function renameAtomic(source: string, target: string, windowsRetryTimeout:
 	}
 }
 
-async function renameWithRetry(source: string, target: string, startTime: number, retryTimeout: number, attempt: number, renameFn: typeof fs.promises.rename): Promise<void> {
+async function renameWithRetry(
+	source: string,
+	target: string,
+	startTime: number,
+	retryTimeout: number,
+	attempt: number,
+	renameFn: typeof fs.promises.rename
+): Promise<void> {
 	try {
 		return await renameFn(source, target);
 	} catch (error) {
@@ -593,7 +607,6 @@ async function copy(source: string, target: string, options: { preserveSymlinks:
 const COPY_MODE_MASK = 0o777;
 
 async function doCopy(source: string, target: string, payload: ICopyPayload): Promise<void> {
-
 	// Keep track of paths already copied to prevent
 	// cycles from symbolic links to cause issues
 	if (payload.handledSourcePaths.has(source)) {
@@ -606,7 +619,6 @@ async function doCopy(source: string, target: string, payload: ICopyPayload): Pr
 
 	// Symlink
 	if (symbolicLink) {
-
 		// Try to re-create the symlink unless `preserveSymlinks: false`
 		if (payload.options.preserveSymlinks) {
 			try {
@@ -633,7 +645,6 @@ async function doCopy(source: string, target: string, payload: ICopyPayload): Pr
 }
 
 async function doCopyDirectory(source: string, target: string, mode: number, payload: ICopyPayload): Promise<void> {
-
 	// Create folder
 	await fs.promises.mkdir(target, { recursive: true, mode });
 
@@ -645,7 +656,6 @@ async function doCopyDirectory(source: string, target: string, mode: number, pay
 }
 
 async function doCopyFile(source: string, target: string, mode: number): Promise<void> {
-
 	// Copy file
 	await fs.promises.copyFile(source, target);
 
@@ -654,7 +664,6 @@ async function doCopyFile(source: string, target: string, mode: number): Promise
 }
 
 async function doCopySymlink(source: string, target: string, payload: ICopyPayload): Promise<void> {
-
 	// Figure out link target
 	let linkTarget = await fs.promises.readlink(source);
 
@@ -695,7 +704,8 @@ export async function realcase(path: string, token?: CancellationToken): Promise
 	}
 
 	const dir = dirname(path);
-	if (path === dir) {	// end recursion
+	if (path === dir) {
+		// end recursion
 		return path;
 	}
 
@@ -706,18 +716,19 @@ export async function realcase(path: string, token?: CancellationToken): Promise
 		}
 
 		const entries = await Promises.readdir(dir);
-		const found = entries.filter(e => e.toLowerCase() === name);	// use a case insensitive search
+		const found = entries.filter(e => e.toLowerCase() === name); // use a case insensitive search
 		if (found.length === 1) {
 			// on a case sensitive filesystem we cannot determine here, whether the file exists or not, hence we need the 'file exists' precondition
-			const prefix = await realcase(dir, token);   // recurse
+			const prefix = await realcase(dir, token); // recurse
 			if (prefix) {
 				return join(prefix, found[0]);
 			}
 		} else if (found.length > 1) {
 			// must be a case sensitive $filesystem
 			const ix = found.indexOf(name);
-			if (ix >= 0) {	// case sensitive
-				const prefix = await realcase(dir, token);   // recurse
+			if (ix >= 0) {
+				// case sensitive
+				const prefix = await realcase(dir, token); // recurse
 				if (prefix) {
 					return join(prefix, found[ix]);
 				}
@@ -762,7 +773,6 @@ export function realpathSync(path: string): string {
 	try {
 		return fs.realpathSync(path);
 	} catch {
-
 		// We hit an error calling fs.realpathSync(). Since fs.realpathSync() is doing some path normalization
 		// we now do a similar normalization and then try again if we can access the path with read
 		// permissions at least. If that succeeds, we return that path.
@@ -794,12 +804,10 @@ function normalizePath(path: string): string {
  * promise based implementation actually calls `fs.realpath.native`.
  * (https://github.com/microsoft/vscode/issues/118562)
  */
-export const Promises = new class {
-
+export const Promises = new (class {
 	//#region Implemented by node.js
 
 	get read() {
-
 		// Not using `promisify` here for a reason: the return
 		// type is not an object as indicated by TypeScript but
 		// just the bytes read, so we create our own wrapper.
@@ -818,7 +826,6 @@ export const Promises = new class {
 	}
 
 	get write() {
-
 		// Not using `promisify` here for a reason: the return
 		// type is not an object as indicated by TypeScript but
 		// just the bytes written, so we create our own wrapper.
@@ -836,15 +843,27 @@ export const Promises = new class {
 		};
 	}
 
-	get readFile() { return promisify(fs.readFile); }
+	get readFile() {
+		return promisify(fs.readFile);
+	}
 
-	get fdatasync() { return promisify(fs.fdatasync); } // not exposed as API in 22.x yet
-	get fstat() { return promisify(fs.fstat); } 		// not exposed as API due to the `FileHandle` return type of `open`
+	get fdatasync() {
+		return promisify(fs.fdatasync);
+	} // not exposed as API in 22.x yet
+	get fstat() {
+		return promisify(fs.fstat);
+	} // not exposed as API due to the `FileHandle` return type of `open`
 
-	get open() { return promisify(fs.open); } 			// changed to return `FileHandle` in promise API
-	get close() { return promisify(fs.close); } 		// not exposed as API due to the `FileHandle` return type of `open`
+	get open() {
+		return promisify(fs.open);
+	} // changed to return `FileHandle` in promise API
+	get close() {
+		return promisify(fs.close);
+	} // not exposed as API due to the `FileHandle` return type of `open`
 
-	get ftruncate() { return promisify(fs.ftruncate); } // not exposed as API in 22.x yet
+	get ftruncate() {
+		return promisify(fs.ftruncate);
+	} // not exposed as API in 22.x yet
 
 	//#endregion
 
@@ -877,20 +896,36 @@ export const Promises = new class {
 		}
 	}
 
-	get readdir() { return readdir; }
-	get readDirsInDir() { return readDirsInDir; }
+	get readdir() {
+		return readdir;
+	}
+	get readDirsInDir() {
+		return readDirsInDir;
+	}
 
-	get writeFile() { return writeFile; }
+	get writeFile() {
+		return writeFile;
+	}
 
-	get rm() { return rimraf; }
+	get rm() {
+		return rimraf;
+	}
 
-	get rename() { return rename; }
-	get renameAtomic() { return renameAtomic; }
-	get copy() { return copy; }
+	get rename() {
+		return rename;
+	}
+	get renameAtomic() {
+		return renameAtomic;
+	}
+	get copy() {
+		return copy;
+	}
 
-	get realpath() { return realpath; }	// `fs.promises.realpath` will use `fs.realpath.native` which we do not want
+	get realpath() {
+		return realpath;
+	} // `fs.promises.realpath` will use `fs.realpath.native` which we do not want
 
 	//#endregion
-};
+})();
 
 //#endregion

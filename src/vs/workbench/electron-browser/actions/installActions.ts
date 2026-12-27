@@ -17,7 +17,6 @@ import { isCancellationError } from '../../../base/common/errors.js';
 const shellCommandCategory: ILocalizedString = localize2('shellCommand', 'Shell Command');
 
 export class InstallShellScriptAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.installCommandLine',
@@ -47,7 +46,6 @@ export class InstallShellScriptAction extends Action2 {
 }
 
 export class UninstallShellScriptAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.uninstallCommandLine',

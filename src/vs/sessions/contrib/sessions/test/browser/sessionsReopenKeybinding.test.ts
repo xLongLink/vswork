@@ -22,42 +22,46 @@ function context(values: Record<string, boolean>): IContext {
 }
 
 suite('Sessions - Reopen Closed Chat or Session keybinding', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	const boundToChord = () => KeybindingsRegistry.getDefaultKeybindings()
-		.filter(item => item.keybinding?.getHashCode() === CTRL_SHIFT_T);
+	const boundToChord = () => KeybindingsRegistry.getDefaultKeybindings().filter(item => item.keybinding?.getHashCode() === CTRL_SHIFT_T);
 
-	test('takes Ctrl/Cmd+Shift+T from VS Code\'s Reopen Closed Editor only outside the editor scope', () => {
+	test(`takes Ctrl/Cmd+Shift+T from VS Code's Reopen Closed Editor only outside the editor scope`, () => {
 		const rule = boundToChord().find(item => item.command === REOPEN_CLOSED_ITEM_ID)!;
 		const evaluate = (values: Record<string, boolean>) => rule.when?.evaluate(context(values)) ?? true;
 
-		assert.deepStrictEqual({
-			// A higher weight than Reopen Closed Editor, so the sessions rule is
-			// consulted first and that command runs only when it does not match.
-			winsOverReopenClosedEditor: rule.weight1 > KeybindingWeight.WorkbenchContrib,
-			normalWindow: evaluate({}),
-			sessionsList: evaluate({ isSessionsWindow: true }),
-			editorArea: evaluate({ isSessionsWindow: true, editorAreaFocus: true }),
-			sidePaneDetail: evaluate({ isSessionsWindow: true, auxiliaryBarFocus: true }),
-		}, {
-			winsOverReopenClosedEditor: true,
-			normalWindow: false,
-			sessionsList: true,
-			editorArea: false,
-			sidePaneDetail: false,
-		});
+		assert.deepStrictEqual(
+			{
+				// A higher weight than Reopen Closed Editor, so the sessions rule is
+				// consulted first and that command runs only when it does not match.
+				winsOverReopenClosedEditor: rule.weight1 > KeybindingWeight.WorkbenchContrib,
+				normalWindow: evaluate({}),
+				sessionsList: evaluate({ isSessionsWindow: true }),
+				editorArea: evaluate({ isSessionsWindow: true, editorAreaFocus: true }),
+				sidePaneDetail: evaluate({ isSessionsWindow: true, auxiliaryBarFocus: true })
+			},
+			{
+				winsOverReopenClosedEditor: true,
+				normalWindow: false,
+				sessionsList: true,
+				editorArea: false,
+				sidePaneDetail: false
+			}
+		);
 	});
 
 	test('supersedes the chord that Reopen Last Closed Chat used to own', () => {
 		const commands = boundToChord().map(item => item.command);
 
-		assert.deepStrictEqual({
-			reopenClosedItem: commands.includes(REOPEN_CLOSED_ITEM_ID),
-			reopenClosedChat: commands.includes(REOPEN_CLOSED_CHAT_ID),
-		}, {
-			reopenClosedItem: true,
-			reopenClosedChat: false,
-		});
+		assert.deepStrictEqual(
+			{
+				reopenClosedItem: commands.includes(REOPEN_CLOSED_ITEM_ID),
+				reopenClosedChat: commands.includes(REOPEN_CLOSED_CHAT_ID)
+			},
+			{
+				reopenClosedItem: true,
+				reopenClosedChat: false
+			}
+		);
 	});
 });

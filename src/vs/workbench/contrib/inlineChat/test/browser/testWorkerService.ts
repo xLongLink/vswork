@@ -17,9 +17,7 @@ import { TextEdit } from '../../../../../editor/common/languages.js';
 import { disposableTimeout } from '../../../../../base/common/async.js';
 import { DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
 
-
 export class TestWorkerService extends mock<IEditorWorkerService>() implements IDisposable {
-
 	private readonly _store = new DisposableStore();
 	private readonly _worker = this._store.add(new EditorWorker());
 
@@ -34,7 +32,12 @@ export class TestWorkerService extends mock<IEditorWorkerService>() implements I
 		return undefined;
 	}
 
-	override async computeDiff(original: URI, modified: URI, options: IDocumentDiffProviderOptions, algorithm: DiffAlgorithmName): Promise<IDocumentDiff | null> {
+	override async computeDiff(
+		original: URI,
+		modified: URI,
+		options: IDocumentDiffProviderOptions,
+		algorithm: DiffAlgorithmName
+	): Promise<IDocumentDiff | null> {
 		await new Promise<void>(resolve => disposableTimeout(() => resolve(), 0, this._store));
 		if (this._store.isDisposed) {
 			return null;
@@ -50,14 +53,14 @@ export class TestWorkerService extends mock<IEditorWorkerService>() implements I
 			url: originalModel.uri.toString(),
 			versionId: originalModel.getVersionId(),
 			lines: originalModel.getLinesContent(),
-			EOL: originalModel.getEOL(),
+			EOL: originalModel.getEOL()
 		});
 
 		this._worker.$acceptNewModel({
 			url: modifiedModel.uri.toString(),
 			versionId: modifiedModel.getVersionId(),
 			lines: modifiedModel.getLinesContent(),
-			EOL: modifiedModel.getEOL(),
+			EOL: modifiedModel.getEOL()
 		});
 
 		const result = await this._worker.$computeDiff(originalModel.uri.toString(), modifiedModel.uri.toString(), options, algorithm);
@@ -69,25 +72,18 @@ export class TestWorkerService extends mock<IEditorWorkerService>() implements I
 			identical: result.identical,
 			quitEarly: result.quitEarly,
 			changes: toLineRangeMappings(result.changes),
-			moves: result.moves.map(m => new MovedText(
-				new LineRangeMapping(new LineRange(m[0], m[1]), new LineRange(m[2], m[3])),
-				toLineRangeMappings(m[4])
-			))
+			moves: result.moves.map(m => new MovedText(new LineRangeMapping(new LineRange(m[0], m[1]), new LineRange(m[2], m[3])), toLineRangeMappings(m[4])))
 		};
 		return diff;
 
 		function toLineRangeMappings(changes: readonly ILineChange[]): readonly DetailedLineRangeMapping[] {
 			return changes.map(
-				(c) => new DetailedLineRangeMapping(
-					new LineRange(c[0], c[1]),
-					new LineRange(c[2], c[3]),
-					c[4]?.map(
-						(c) => new RangeMapping(
-							new Range(c[0], c[1], c[2], c[3]),
-							new Range(c[4], c[5], c[6], c[7])
-						)
+				c =>
+					new DetailedLineRangeMapping(
+						new LineRange(c[0], c[1]),
+						new LineRange(c[2], c[3]),
+						c[4]?.map(c => new RangeMapping(new Range(c[0], c[1], c[2], c[3]), new Range(c[4], c[5], c[6], c[7])))
 					)
-				)
 			);
 		}
 	}

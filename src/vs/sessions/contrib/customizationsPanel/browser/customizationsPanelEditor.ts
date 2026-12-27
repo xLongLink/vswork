@@ -17,11 +17,14 @@ import { CustomizationsPanelDataSource } from './customizationsPanelDataSource.j
 import { CustomizationsPanelInput } from './customizationsPanelInput.js';
 import { CustomizationsPanelWidget } from './customizationsPanelWidget.js';
 
-export const CustomizationsPanelFocusedContext = new RawContextKey<boolean>('customizationsPanelFocused', false, localize('customizationsPanelFocused', "Whether focus is in the MCP Servers panel."));
+export const CustomizationsPanelFocusedContext = new RawContextKey<boolean>(
+	'customizationsPanelFocused',
+	false,
+	localize('customizationsPanelFocused', 'Whether focus is in the MCP Servers panel.')
+);
 
 /** Shows the {@link CustomizationsPanelWidget} for the active session in the Agents window's side pane. */
 export class CustomizationsPanelEditor extends EditorPane {
-
 	static readonly ID = CustomizationsPanelInput.EDITOR_ID;
 
 	private widget: CustomizationsPanelWidget | undefined;
@@ -32,7 +35,7 @@ export class CustomizationsPanelEditor extends EditorPane {
 		@IThemeService themeService: IThemeService,
 		@IStorageService storageService: IStorageService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super(CustomizationsPanelEditor.ID, group, telemetryService, themeService, storageService);
 	}
@@ -41,7 +44,9 @@ export class CustomizationsPanelEditor extends EditorPane {
 		const container = append(parent, $('.customizations-panel-editor'));
 		const scopedContextKeyService = this._register(this.contextKeyService.createScoped(container));
 		CustomizationsPanelFocusedContext.bindTo(scopedContextKeyService).set(true);
-		const scopedInstantiationService = this._register(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService])));
+		const scopedInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		);
 
 		const dataSource = this._register(scopedInstantiationService.createInstance(CustomizationsPanelDataSource));
 		this.widget = this._register(scopedInstantiationService.createInstance(CustomizationsPanelWidget, container, dataSource));

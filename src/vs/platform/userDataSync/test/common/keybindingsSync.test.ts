@@ -14,7 +14,6 @@ import { IUserDataSyncStoreService, SyncResource, UserDataSyncError, UserDataSyn
 import { UserDataSyncClient, UserDataSyncTestServer } from './userDataSyncClient.js';
 
 suite('KeybindingsSync', () => {
-
 	const server = new UserDataSyncTestServer();
 	let client: UserDataSyncClient;
 
@@ -32,7 +31,6 @@ suite('KeybindingsSync', () => {
 		testObject = client.getSynchronizer(SyncResource.Keybindings) as KeybindingsSynchroniser;
 	});
 
-
 	test('when keybindings file does not exist', async () => {
 		const fileService = client.instantiationService.get(IFileService);
 		const keybindingsResource = client.instantiationService.get(IUserDataProfilesService).defaultProfile.keybindingsResource;
@@ -43,7 +41,7 @@ suite('KeybindingsSync', () => {
 		await testObject.sync(manifest);
 
 		assert.deepStrictEqual(server.requests, []);
-		assert.ok(!await fileService.exists(keybindingsResource));
+		assert.ok(!(await fileService.exists(keybindingsResource)));
 
 		const lastSyncUserData = await testObject.getLastSyncUserData();
 		const remoteUserData = await testObject.getRemoteUserData(null);
@@ -82,10 +80,12 @@ suite('KeybindingsSync', () => {
 		const content = JSON.stringify([
 			{
 				'key': 'shift+cmd+w',
-				'command': 'workbench.action.closeAllEditors',
+				'command': 'workbench.action.closeAllEditors'
 			}
 		]);
-		await client2.instantiationService.get(IFileService).writeFile(client2.instantiationService.get(IUserDataProfilesService).defaultProfile.keybindingsResource, VSBuffer.fromString(content));
+		await client2.instantiationService
+			.get(IFileService)
+			.writeFile(client2.instantiationService.get(IUserDataProfilesService).defaultProfile.keybindingsResource, VSBuffer.fromString(content));
 		await client2.sync();
 
 		const fileService = client.instantiationService.get(IFileService);
@@ -96,7 +96,10 @@ suite('KeybindingsSync', () => {
 
 		const lastSyncUserData = await testObject.getLastSyncUserData();
 		const remoteUserData = await testObject.getRemoteUserData(null);
-		assert.strictEqual(getKeybindingsContentFromSyncContent(lastSyncUserData!.syncData!.content, true, client.instantiationService.get(ILogService)), content);
+		assert.strictEqual(
+			getKeybindingsContentFromSyncContent(lastSyncUserData!.syncData!.content, true, client.instantiationService.get(ILogService)),
+			content
+		);
 		assert.strictEqual(getKeybindingsContentFromSyncContent(remoteUserData.syncData!.content, true, client.instantiationService.get(ILogService)), content);
 		assert.strictEqual((await fileService.readFile(keybindingsResource)).value.toString(), content);
 	});
@@ -111,8 +114,14 @@ suite('KeybindingsSync', () => {
 
 		const lastSyncUserData = await testObject.getLastSyncUserData();
 		const remoteUserData = await testObject.getRemoteUserData(null);
-		assert.strictEqual(getKeybindingsContentFromSyncContent(lastSyncUserData!.syncData!.content, true, client.instantiationService.get(ILogService)), expectedContent);
-		assert.strictEqual(getKeybindingsContentFromSyncContent(remoteUserData.syncData!.content, true, client.instantiationService.get(ILogService)), expectedContent);
+		assert.strictEqual(
+			getKeybindingsContentFromSyncContent(lastSyncUserData!.syncData!.content, true, client.instantiationService.get(ILogService)),
+			expectedContent
+		);
+		assert.strictEqual(
+			getKeybindingsContentFromSyncContent(remoteUserData.syncData!.content, true, client.instantiationService.get(ILogService)),
+			expectedContent
+		);
 		assert.strictEqual((await fileService.readFile(keybindingsResource)).value.toString(), expectedContent);
 	});
 
@@ -122,10 +131,12 @@ suite('KeybindingsSync', () => {
 		const content = JSON.stringify([
 			{
 				'key': 'shift+cmd+w',
-				'command': 'workbench.action.closeAllEditors',
+				'command': 'workbench.action.closeAllEditors'
 			}
 		]);
-		await client2.instantiationService.get(IFileService).writeFile(client2.instantiationService.get(IUserDataProfilesService).defaultProfile.keybindingsResource, VSBuffer.fromString(content));
+		await client2.instantiationService
+			.get(IFileService)
+			.writeFile(client2.instantiationService.get(IUserDataProfilesService).defaultProfile.keybindingsResource, VSBuffer.fromString(content));
 		await client2.sync();
 
 		const fileService = client.instantiationService.get(IFileService);
@@ -136,7 +147,10 @@ suite('KeybindingsSync', () => {
 
 		const lastSyncUserData = await testObject.getLastSyncUserData();
 		const remoteUserData = await testObject.getRemoteUserData(null);
-		assert.strictEqual(getKeybindingsContentFromSyncContent(lastSyncUserData!.syncData!.content, true, client.instantiationService.get(ILogService)), content);
+		assert.strictEqual(
+			getKeybindingsContentFromSyncContent(lastSyncUserData!.syncData!.content, true, client.instantiationService.get(ILogService)),
+			content
+		);
 		assert.strictEqual(getKeybindingsContentFromSyncContent(remoteUserData.syncData!.content, true, client.instantiationService.get(ILogService)), content);
 		assert.strictEqual((await fileService.readFile(keybindingsResource)).value.toString(), content);
 	});
@@ -144,11 +158,12 @@ suite('KeybindingsSync', () => {
 	test('when keybindings file is empty and remote has empty array', async () => {
 		const client2 = disposableStore.add(new UserDataSyncClient(server));
 		await client2.setUp(true);
-		const content =
-			`// Place your key bindings in this file to override the defaults
+		const content = `// Place your key bindings in this file to override the defaults
 [
 ]`;
-		await client2.instantiationService.get(IFileService).writeFile(client2.instantiationService.get(IUserDataProfilesService).defaultProfile.keybindingsResource, VSBuffer.fromString(content));
+		await client2.instantiationService
+			.get(IFileService)
+			.writeFile(client2.instantiationService.get(IUserDataProfilesService).defaultProfile.keybindingsResource, VSBuffer.fromString(content));
 		await client2.sync();
 
 		const fileService = client.instantiationService.get(IFileService);
@@ -160,7 +175,10 @@ suite('KeybindingsSync', () => {
 
 		const lastSyncUserData = await testObject.getLastSyncUserData();
 		const remoteUserData = await testObject.getRemoteUserData(null);
-		assert.strictEqual(getKeybindingsContentFromSyncContent(lastSyncUserData!.syncData!.content, true, client.instantiationService.get(ILogService)), content);
+		assert.strictEqual(
+			getKeybindingsContentFromSyncContent(lastSyncUserData!.syncData!.content, true, client.instantiationService.get(ILogService)),
+			content
+		);
 		assert.strictEqual(getKeybindingsContentFromSyncContent(remoteUserData.syncData!.content, true, client.instantiationService.get(ILogService)), content);
 		assert.strictEqual((await fileService.readFile(keybindingsResource)).value.toString(), expectedLocalContent);
 	});
@@ -177,7 +195,7 @@ suite('KeybindingsSync', () => {
 		await testObject.sync(manifest);
 
 		assert.deepStrictEqual(server.requests, [
-			{ type: 'POST', url: `${server.url}/v1/resource/${testObject.resource}`, headers: { 'If-Match': lastSyncUserData?.ref } },
+			{ type: 'POST', url: `${server.url}/v1/resource/${testObject.resource}`, headers: { 'If-Match': lastSyncUserData?.ref } }
 		]);
 
 		lastSyncUserData = await testObject.getLastSyncUserData();
@@ -204,7 +222,9 @@ suite('KeybindingsSync', () => {
 	});
 
 	test('sync throws invalid content error - content is an object', async () => {
-		await client.instantiationService.get(IFileService).writeFile(client.instantiationService.get(IUserDataProfilesService).defaultProfile.keybindingsResource, VSBuffer.fromString('{}'));
+		await client.instantiationService
+			.get(IFileService)
+			.writeFile(client.instantiationService.get(IUserDataProfilesService).defaultProfile.keybindingsResource, VSBuffer.fromString('{}'));
 		try {
 			await testObject.sync(await client.getLatestRef(SyncResource.Keybindings));
 			assert.fail('should fail with invalid content error');
@@ -218,12 +238,17 @@ suite('KeybindingsSync', () => {
 		const client2 = disposableStore.add(new UserDataSyncClient(server));
 		await client2.setUp(true);
 		const profile = await client2.instantiationService.get(IUserDataProfilesService).createNamedProfile('profile1');
-		await client2.instantiationService.get(IFileService).writeFile(profile.keybindingsResource, VSBuffer.fromString(JSON.stringify([
-			{
-				'key': 'shift+cmd+w',
-				'command': 'workbench.action.closeAllEditors',
-			}
-		])));
+		await client2.instantiationService.get(IFileService).writeFile(
+			profile.keybindingsResource,
+			VSBuffer.fromString(
+				JSON.stringify([
+					{
+						'key': 'shift+cmd+w',
+						'command': 'workbench.action.closeAllEditors'
+					}
+				])
+			)
+		);
 		await client2.sync();
 
 		await client.sync();
@@ -233,9 +258,8 @@ suite('KeybindingsSync', () => {
 		assert.deepStrictEqual(JSON.parse(content), [
 			{
 				'key': 'shift+cmd+w',
-				'command': 'workbench.action.closeAllEditors',
+				'command': 'workbench.action.closeAllEditors'
 			}
 		]);
 	});
-
 });

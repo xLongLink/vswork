@@ -38,7 +38,7 @@ suite('AccessibilityService', () => {
 			'workbench.reduceMotion': 'off',
 			'workbench.reduceTransparency': 'off',
 			'accessibility.underlineLinks': false,
-			...config,
+			...config
 		});
 		instantiationService.stub(IConfigurationService, configurationService);
 
@@ -50,47 +50,56 @@ suite('AccessibilityService', () => {
 			mainContainer: container,
 			activeContainer: container,
 			containers: [container],
-			getContainer() { return container; },
+			getContainer() {
+				return container;
+			},
 			onDidAddContainer: onDidAddContainerEmitter.event,
-			onDidLayoutContainer: Event.None,
+			onDidLayoutContainer: Event.None
 		});
 
 		return store.add(instantiationService.createInstance(AccessibilityService));
 	}
 
 	suite('isScreenReaderOptimized', () => {
-
 		test('reads configuration only when editor.accessibilitySupport changes', () => {
 			const service = createService({ 'editor.accessibilitySupport': 'off' });
 			let fired = 0;
-			store.add(service.onDidChangeScreenReaderOptimized(() => { fired++; }));
+			store.add(
+				service.onDidChangeScreenReaderOptimized(() => {
+					fired++;
+				})
+			);
 			const inspectCountAfterCreation = configurationService.inspectCount;
 
 			const before = [service.isScreenReaderOptimized(), service.isScreenReaderOptimized()];
 
 			configurationService.setUserConfiguration('editor.accessibilitySupport', 'on');
 			configurationService.onDidChangeConfigurationEmitter.fire({
-				affectsConfiguration(id: string) { return id === 'editor.accessibilitySupport'; },
+				affectsConfiguration(id: string) {
+					return id === 'editor.accessibilitySupport';
+				}
 			} satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
 
 			const after = [service.isScreenReaderOptimized(), service.isScreenReaderOptimized()];
 
-			assert.deepStrictEqual({
-				before,
-				after,
-				fired,
-				inspectCalls: configurationService.inspectCount - inspectCountAfterCreation
-			}, {
-				before: [false, false],
-				after: [true, true],
-				fired: 1,
-				inspectCalls: 1
-			});
+			assert.deepStrictEqual(
+				{
+					before,
+					after,
+					fired,
+					inspectCalls: configurationService.inspectCount - inspectCountAfterCreation
+				},
+				{
+					before: [false, false],
+					after: [true, true],
+					fired: 1,
+					inspectCalls: 1
+				}
+			);
 		});
 	});
 
 	suite('isTransparencyReduced', () => {
-
 		test('returns false when config is off', () => {
 			const service = createService({ 'workbench.reduceTransparency': 'off' });
 			assert.strictEqual(service.isTransparencyReduced(), false);
@@ -116,12 +125,18 @@ suite('AccessibilityService', () => {
 			assert.strictEqual(service.isTransparencyReduced(), false);
 
 			let fired = false;
-			store.add(service.onDidChangeReducedTransparency(() => { fired = true; }));
+			store.add(
+				service.onDidChangeReducedTransparency(() => {
+					fired = true;
+				})
+			);
 
 			// Simulate config change
 			configurationService.setUserConfiguration('workbench.reduceTransparency', 'on');
 			configurationService.onDidChangeConfigurationEmitter.fire({
-				affectsConfiguration(id: string) { return id === 'workbench.reduceTransparency'; },
+				affectsConfiguration(id: string) {
+					return id === 'workbench.reduceTransparency';
+				}
 			} satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
 
 			assert.strictEqual(fired, true);
@@ -131,7 +146,6 @@ suite('AccessibilityService', () => {
 	});
 
 	suite('isMotionReduced', () => {
-
 		test('returns false when config is off', () => {
 			const service = createService({ 'workbench.reduceMotion': 'off' });
 			assert.strictEqual(service.isMotionReduced(), false);
@@ -159,13 +173,16 @@ suite('AccessibilityService', () => {
 			const auxiliaryContainer = document.createElement('div');
 			onDidAddContainerEmitter.fire({ container: auxiliaryContainer, disposables: store.add(new DisposableStore()) });
 
-			assert.deepStrictEqual({
-				reduceMotion: auxiliaryContainer.classList.contains('monaco-reduce-motion'),
-				enableMotion: auxiliaryContainer.classList.contains('monaco-enable-motion')
-			}, {
-				reduceMotion: false,
-				enableMotion: true
-			});
+			assert.deepStrictEqual(
+				{
+					reduceMotion: auxiliaryContainer.classList.contains('monaco-reduce-motion'),
+					enableMotion: auxiliaryContainer.classList.contains('monaco-enable-motion')
+				},
+				{
+					reduceMotion: false,
+					enableMotion: true
+				}
+			);
 		});
 	});
 });

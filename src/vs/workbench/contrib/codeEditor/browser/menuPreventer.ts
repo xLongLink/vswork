@@ -13,7 +13,6 @@ import { IEditorContribution } from '../../../../editor/common/editorCommon.js';
  * Prevents the top-level menu from showing up when doing Alt + Click in the editor
  */
 export class MenuPreventer extends Disposable implements IEditorContribution {
-
 	public static readonly ID = 'editor.contrib.menuPreventer';
 
 	private _editor: ICodeEditor;
@@ -30,30 +29,36 @@ export class MenuPreventer extends Disposable implements IEditorContribution {
 		// When <alt> is hold, we will listen to mouse events and prevent
 		// the release event up <alt> if the mouse is triggered.
 
-		this._register(this._editor.onMouseDown((e) => {
-			if (this._altListeningMouse) {
-				this._altMouseTriggered = true;
-			}
-		}));
+		this._register(
+			this._editor.onMouseDown(e => {
+				if (this._altListeningMouse) {
+					this._altMouseTriggered = true;
+				}
+			})
+		);
 
-		this._register(this._editor.onKeyDown((e) => {
-			if (e.equals(KeyMod.Alt)) {
-				if (!this._altListeningMouse) {
+		this._register(
+			this._editor.onKeyDown(e => {
+				if (e.equals(KeyMod.Alt)) {
+					if (!this._altListeningMouse) {
+						this._altMouseTriggered = false;
+					}
+					this._altListeningMouse = true;
+				}
+			})
+		);
+
+		this._register(
+			this._editor.onKeyUp(e => {
+				if (e.equals(KeyMod.Alt)) {
+					if (this._altMouseTriggered) {
+						e.preventDefault();
+					}
+					this._altListeningMouse = false;
 					this._altMouseTriggered = false;
 				}
-				this._altListeningMouse = true;
-			}
-		}));
-
-		this._register(this._editor.onKeyUp((e) => {
-			if (e.equals(KeyMod.Alt)) {
-				if (this._altMouseTriggered) {
-					e.preventDefault();
-				}
-				this._altListeningMouse = false;
-				this._altMouseTriggered = false;
-			}
-		}));
+			})
+		);
 	}
 }
 

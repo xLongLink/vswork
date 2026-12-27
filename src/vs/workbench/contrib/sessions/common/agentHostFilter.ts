@@ -15,7 +15,7 @@ import { IAgentHostGroup } from './agentHostSessionsProvider.js';
 export const enum AgentHostFilterConnectionStatus {
 	Disconnected = 'disconnected',
 	Connecting = 'connecting',
-	Connected = 'connected',
+	Connected = 'connected'
 }
 
 /**

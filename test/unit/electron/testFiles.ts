@@ -17,7 +17,10 @@ const globAsync = util.promisify(glob);
  * @param out the output folder with the compiled test files
  * @returns the files, relative to `out`, and how many files `--runList` lists
  */
-async function findTestFiles(opts: { runGlob?: string; excludeRunGlob?: string; runList?: string }, out: string): Promise<{ files: string[]; listed: number | undefined }> {
+async function findTestFiles(
+	opts: { runGlob?: string; excludeRunGlob?: string; runList?: string },
+	out: string
+): Promise<{ files: string[]; listed: number | undefined }> {
 	const pattern = opts.runGlob || '**/test/**/*.test.js';
 	let files = await globAsync(pattern, { cwd: out });
 	if (opts.excludeRunGlob) {
@@ -28,7 +31,14 @@ async function findTestFiles(opts: { runGlob?: string; excludeRunGlob?: string; 
 		return { files, listed: undefined };
 	}
 	// --runList: the listed test files as compiled modules relative to the output folder (src/vs/a.test.ts is vs/a.test.js)
-	const runList = new Set(fs.readFileSync(opts.runList, 'utf8').split(/\r?\n/).map(line => line.trim().replace(/\\/g, '/')).filter(line => line.length > 0).map(line => line.replace(/^src\//, '').replace(/\.ts$/, '.js')));
+	const runList = new Set(
+		fs
+			.readFileSync(opts.runList, 'utf8')
+			.split(/\r?\n/)
+			.map(line => line.trim().replace(/\\/g, '/'))
+			.filter(line => line.length > 0)
+			.map(line => line.replace(/^src\//, '').replace(/\.ts$/, '.js'))
+	);
 	return { files: files.filter(file => runList.has(file)), listed: runList.size };
 }
 

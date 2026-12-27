@@ -27,7 +27,13 @@ import { IActiveNotebookEditor, INotebookExtensionRecommendation, JUPYTER_EXTENS
 import { NotebookEditorWidget } from '../notebookEditorWidget.js';
 import { executingStateIcon, selectKernelIcon } from '../notebookIcons.js';
 import { NotebookTextModel } from '../../common/model/notebookTextModel.js';
-import { INotebookKernel, INotebookKernelHistoryService, INotebookKernelMatchResult, INotebookKernelService, ISourceAction } from '../../common/notebookKernelService.js';
+import {
+	INotebookKernel,
+	INotebookKernelHistoryService,
+	INotebookKernelMatchResult,
+	INotebookKernelService,
+	ISourceAction
+} from '../../common/notebookKernelService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
@@ -65,14 +71,21 @@ function isKernelSourceQuickPickItem(item: IQuickPickItem): item is KernelSource
 function supportAutoRun(item: QuickPickInput<IQuickPickItem>): item is IQuickPickItem {
 	return 'autoRun' in item && !!item.autoRun;
 }
-type KernelQuickPickItem = (IQuickPickItem & { autoRun?: boolean }) | SearchMarketplacePick | InstallExtensionPick | KernelPick | GroupedKernelsPick | SourcePick | KernelSourceQuickPickItem;
+type KernelQuickPickItem =
+	| (IQuickPickItem & { autoRun?: boolean })
+	| SearchMarketplacePick
+	| InstallExtensionPick
+	| KernelPick
+	| GroupedKernelsPick
+	| SourcePick
+	| KernelSourceQuickPickItem;
 const KERNEL_PICKER_UPDATE_DEBOUNCE = 200;
 
 export type KernelQuickPickContext =
-	{ id: string; extension: string } |
-	{ notebookEditorId: string } |
-	{ id: string; extension: string; notebookEditorId: string } |
-	{ ui?: boolean; notebookEditor?: NotebookEditorWidget; skipIfAlreadySelected?: boolean };
+	| { id: string; extension: string }
+	| { notebookEditorId: string }
+	| { id: string; extension: string; notebookEditorId: string }
+	| { ui?: boolean; notebookEditor?: NotebookEditorWidget; skipIfAlreadySelected?: boolean };
 
 export interface IKernelPickerStrategy {
 	showQuickPick(editor: IActiveNotebookEditor, wantedKernelId?: string): Promise<boolean>;
@@ -88,14 +101,13 @@ function toKernelQuickPick(kernel: INotebookKernel, selected: INotebookKernel | 
 	};
 	if (kernel.id === selected?.id) {
 		if (!res.description) {
-			res.description = localize('current1', "Currently Selected");
+			res.description = localize('current1', 'Currently Selected');
 		} else {
-			res.description = localize('current2', "{0} - Currently Selected", res.description);
+			res.description = localize('current2', '{0} - Currently Selected', res.description);
 		}
 	}
 	return res;
 }
-
 
 abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 	constructor(
@@ -108,7 +120,7 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 		protected readonly _extensionService: IExtensionService,
 		protected readonly _commandService: ICommandService,
 		protected readonly _extensionManagementServerService: IExtensionManagementServerService
-	) { }
+	) {}
 
 	async showQuickPick(editor: IActiveNotebookEditor, wantedId?: string, skipAutoRun?: boolean): Promise<boolean> {
 		const notebook = editor.textModel;
@@ -135,7 +147,6 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 			return true;
 		}
 
-
 		const localDisposableStore = new DisposableStore();
 		const quickPick = localDisposableStore.add(this._quickInputService.createQuickPick<KernelQuickPickItem>({ useSeparators: true }));
 		const quickPickItems = this._getKernelPickerQuickPickItems(notebook, matchResult, this._notebookKernelService, scopedContextKeyService);
@@ -159,9 +170,10 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 		});
 
 		// run extension recommendataion task if quickPickItems is empty
-		const extensionRecommendataionPromise = quickPickItems.length === 0
-			? createCancelablePromise(token => this._showInstallKernelExtensionRecommendation(notebook, quickPick, this._extensionWorkbenchService, token))
-			: undefined;
+		const extensionRecommendataionPromise =
+			quickPickItems.length === 0
+				? createCancelablePromise(token => this._showInstallKernelExtensionRecommendation(notebook, quickPick, this._extensionWorkbenchService, token))
+				: undefined;
 
 		const kernelChangeEventListener = Event.debounce<void, void>(
 			Event.any(
@@ -204,23 +216,27 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 		}, this);
 
 		const pick = await new Promise<{ selected: KernelQuickPickItem | undefined; items: KernelQuickPickItem[] }>((resolve, reject) => {
-			localDisposableStore.add(quickPick.onDidAccept(() => {
-				const item = quickPick.selectedItems[0];
-				if (item) {
-					resolve({ selected: item, items: quickPick.items as KernelQuickPickItem[] });
-				} else {
+			localDisposableStore.add(
+				quickPick.onDidAccept(() => {
+					const item = quickPick.selectedItems[0];
+					if (item) {
+						resolve({ selected: item, items: quickPick.items as KernelQuickPickItem[] });
+					} else {
+						resolve({ selected: undefined, items: quickPick.items as KernelQuickPickItem[] });
+					}
+
+					quickPick.hide();
+				})
+			);
+
+			localDisposableStore.add(
+				quickPick.onDidHide(() => {
+					kernelDetectionTaskListener.dispose();
+					kernelChangeEventListener.dispose();
+					quickPick.dispose();
 					resolve({ selected: undefined, items: quickPick.items as KernelQuickPickItem[] });
-				}
-
-				quickPick.hide();
-			}));
-
-			localDisposableStore.add(quickPick.onDidHide(() => {
-				kernelDetectionTaskListener.dispose();
-				kernelChangeEventListener.dispose();
-				quickPick.dispose();
-				resolve({ selected: undefined, items: quickPick.items as KernelQuickPickItem[] });
-			}));
+				})
+			);
 			quickPick.show();
 		});
 
@@ -297,7 +313,11 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 
 		for (const extId of extIds) {
 			const extension = (await extensionWorkbenchService.getExtensions([{ id: extId }], CancellationToken.None))[0];
-			if (extension.enablementState === EnablementState.DisabledGlobally || extension.enablementState === EnablementState.DisabledWorkspace || extension.enablementState === EnablementState.DisabledByEnvironment) {
+			if (
+				extension.enablementState === EnablementState.DisabledGlobally ||
+				extension.enablementState === EnablementState.DisabledWorkspace ||
+				extension.enablementState === EnablementState.DisabledByEnvironment
+			) {
 				extensionsToEnable.push(extension);
 			} else if (!extensionWorkbenchService.installed.some(e => areSameExtensions(e.identifier, extension.identifier))) {
 				// Install this extension only if it hasn't already been installed.
@@ -307,7 +327,13 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 				}
 			} else if (extensionManagementServerService.remoteExtensionManagementServer) {
 				// already installed, check if it should be installed on remote since we are not getting any kernels or kernel providers.
-				if (extensionWorkbenchService.installed.some(e => areSameExtensions(e.identifier, extension.identifier) && e.server === extensionManagementServerService.remoteExtensionManagementServer)) {
+				if (
+					extensionWorkbenchService.installed.some(
+						e =>
+							areSameExtensions(e.identifier, extension.identifier) &&
+							e.server === extensionManagementServerService.remoteExtensionManagementServer
+					)
+				) {
 					// extension exists on remote server. should not happen
 					continue;
 				} else {
@@ -321,38 +347,45 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 		}
 
 		if (extensionsToInstall.length || extensionsToEnable.length || extensionsToInstallOnRemote.length) {
-			await Promise.all([...extensionsToInstall.map(async extension => {
-				await extensionWorkbenchService.install(
-					extension,
-					{
-						installPreReleaseVersion: isInsiders ?? false,
-						context: { skipWalkthrough: true },
-					},
-					ProgressLocation.Notification
-				);
-			}), ...extensionsToEnable.map(async extension => {
-				switch (extension.enablementState) {
-					case EnablementState.DisabledWorkspace:
-						await extensionWorkbenchService.setEnablement([extension], EnablementState.EnabledWorkspace);
-						return;
-					case EnablementState.DisabledGlobally:
-						await extensionWorkbenchService.setEnablement([extension], EnablementState.EnabledGlobally);
-						return;
-					case EnablementState.DisabledByEnvironment:
-						await extensionWorkbenchService.setEnablement([extension], EnablementState.EnabledByEnvironment);
-						return;
-					default:
-						break;
-				}
-			}), ...extensionsToInstallOnRemote.map(async extension => {
-				await extensionWorkbenchService.installInServer(extension, this._extensionManagementServerService.remoteExtensionManagementServer!);
-			})]);
+			await Promise.all([
+				...extensionsToInstall.map(async extension => {
+					await extensionWorkbenchService.install(
+						extension,
+						{
+							installPreReleaseVersion: isInsiders ?? false,
+							context: { skipWalkthrough: true }
+						},
+						ProgressLocation.Notification
+					);
+				}),
+				...extensionsToEnable.map(async extension => {
+					switch (extension.enablementState) {
+						case EnablementState.DisabledWorkspace:
+							await extensionWorkbenchService.setEnablement([extension], EnablementState.EnabledWorkspace);
+							return;
+						case EnablementState.DisabledGlobally:
+							await extensionWorkbenchService.setEnablement([extension], EnablementState.EnabledGlobally);
+							return;
+						case EnablementState.DisabledByEnvironment:
+							await extensionWorkbenchService.setEnablement([extension], EnablementState.EnabledByEnvironment);
+							return;
+						default:
+							break;
+					}
+				}),
+				...extensionsToInstallOnRemote.map(async extension => {
+					await extensionWorkbenchService.installInServer(extension, this._extensionManagementServerService.remoteExtensionManagementServer!);
+				})
+			]);
 
 			await extensionService.activateByEvent(`onNotebook:${viewType}`);
 			return;
 		}
 
-		const pascalCased = viewType.split(/[^a-z0-9]/ig).map(uppercaseFirstLetter).join('');
+		const pascalCased = viewType
+			.split(/[^a-z0-9]/gi)
+			.map(uppercaseFirstLetter)
+			.join('');
 		await extensionWorkbenchService.openSearch(`@tag:notebookKernel${pascalCased}`);
 	}
 
@@ -378,18 +411,23 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 
 	protected async _getKernelRecommendationsQuickPickItems(
 		notebookTextModel: NotebookTextModel,
-		extensionWorkbenchService: IExtensionsWorkbenchService,
+		extensionWorkbenchService: IExtensionsWorkbenchService
 	): Promise<QuickPickInput<SearchMarketplacePick | InstallExtensionPick>[] | undefined> {
 		const quickPickItems: QuickPickInput<SearchMarketplacePick | InstallExtensionPick>[] = [];
 
 		const language = this.getSuggestedLanguage(notebookTextModel);
-		const suggestedExtension: INotebookExtensionRecommendation | undefined = language ? this.getSuggestedKernelFromLanguage(notebookTextModel.viewType, language) : undefined;
+		const suggestedExtension: INotebookExtensionRecommendation | undefined = language
+			? this.getSuggestedKernelFromLanguage(notebookTextModel.viewType, language)
+			: undefined;
 		if (suggestedExtension) {
 			await extensionWorkbenchService.queryLocal();
 
-			const extensions = extensionWorkbenchService.installed.filter(e =>
-				(e.enablementState === EnablementState.EnabledByEnvironment || e.enablementState === EnablementState.EnabledGlobally || e.enablementState === EnablementState.EnabledWorkspace)
-				&& suggestedExtension.extensionIds.includes(e.identifier.id)
+			const extensions = extensionWorkbenchService.installed.filter(
+				e =>
+					(e.enablementState === EnablementState.EnabledByEnvironment ||
+						e.enablementState === EnablementState.EnabledGlobally ||
+						e.enablementState === EnablementState.EnabledWorkspace) &&
+					suggestedExtension.extensionIds.includes(e.identifier.id)
 			);
 
 			if (extensions.length === suggestedExtension.extensionIds.length) {
@@ -408,7 +446,7 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
 		// there is no kernel, show the install from marketplace
 		quickPickItems.push({
 			id: 'install',
-			label: localize('searchForKernels', "Browse marketplace for kernel extensions"),
+			label: localize('searchForKernels', 'Browse marketplace for kernel extensions')
 		} satisfies SearchMarketplacePick);
 
 		return quickPickItems;
@@ -461,7 +499,6 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 		@ICommandService _commandService: ICommandService,
 		@INotebookKernelHistoryService private readonly _notebookKernelHistoryService: INotebookKernelHistoryService,
 		@IOpenerService private readonly _openerService: IOpenerService
-
 	) {
 		super(
 			_notebookKernelService,
@@ -472,11 +509,16 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 			_extensionWorkbenchService,
 			_extensionService,
 			_commandService,
-			_extensionManagementServerService,
+			_extensionManagementServerService
 		);
 	}
 
-	protected _getKernelPickerQuickPickItems(notebookTextModel: NotebookTextModel, matchResult: INotebookKernelMatchResult, notebookKernelService: INotebookKernelService, scopedContextKeyService: IContextKeyService): QuickPickInput<KernelQuickPickItem>[] {
+	protected _getKernelPickerQuickPickItems(
+		notebookTextModel: NotebookTextModel,
+		matchResult: INotebookKernelMatchResult,
+		notebookKernelService: INotebookKernelService,
+		scopedContextKeyService: IContextKeyService
+	): QuickPickInput<KernelQuickPickItem>[] {
 		const quickPickItems: QuickPickInput<KernelQuickPickItem>[] = [];
 
 		if (matchResult.selected) {
@@ -484,7 +526,9 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 			quickPickItems.push(kernelItem);
 		}
 
-		matchResult.suggestions.filter(kernel => kernel.id !== matchResult.selected?.id).map(kernel => toKernelQuickPick(kernel, matchResult.selected))
+		matchResult.suggestions
+			.filter(kernel => kernel.id !== matchResult.selected?.id)
+			.map(kernel => toKernelQuickPick(kernel, matchResult.selected))
 			.forEach(kernel => {
 				quickPickItems.push(kernel);
 			});
@@ -500,7 +544,7 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 		// select another kernel quick pick
 		quickPickItems.push({
 			id: 'selectAnother',
-			label: localize('selectAnotherKernel.more', "Select Another Kernel..."),
+			label: localize('selectAnotherKernel.more', 'Select Another Kernel...'),
 			autoRun: shouldAutoRun
 		});
 
@@ -564,43 +608,55 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 		};
 
 		// select from kernel sources
-		quickPick.title = kernelListEmpty ? localize('select', "Select Kernel") : localize('selectAnotherKernel', "Select Another Kernel");
-		quickPick.placeholder = localize('selectKernel.placeholder', "Type to choose a kernel source");
+		quickPick.title = kernelListEmpty ? localize('select', 'Select Kernel') : localize('selectAnotherKernel', 'Select Another Kernel');
+		quickPick.placeholder = localize('selectKernel.placeholder', 'Type to choose a kernel source');
 		quickPick.busy = true;
 		quickPick.buttons = [this._quickInputService.backButton];
 		quickPick.show();
 
-		disposables.add(quickPick.onDidTriggerButton(button => {
-			if (button === this._quickInputService.backButton) {
-				finish(button);
-			}
-		}));
-		disposables.add(quickPick.onDidTriggerItemButton(async (e) => {
-			if (isKernelSourceQuickPickItem(e.item) && e.item.documentation !== undefined) {
-				const uri = URI.isUri(e.item.documentation) ? URI.parse(e.item.documentation) : await this._commandService.executeCommand<URI>(e.item.documentation);
-				if (uri) {
-					void this._openerService.open(uri, { openExternal: true });
+		disposables.add(
+			quickPick.onDidTriggerButton(button => {
+				if (button === this._quickInputService.backButton) {
+					finish(button);
 				}
-			}
-		}));
-		disposables.add(quickPick.onDidAccept(async () => {
-			finish(quickPick.selectedItems[0]);
-		}));
-		disposables.add(quickPick.onDidHide(() => {
-			finish(undefined);
-		}));
+			})
+		);
+		disposables.add(
+			quickPick.onDidTriggerItemButton(async e => {
+				if (isKernelSourceQuickPickItem(e.item) && e.item.documentation !== undefined) {
+					const uri = URI.isUri(e.item.documentation)
+						? URI.parse(e.item.documentation)
+						: await this._commandService.executeCommand<URI>(e.item.documentation);
+					if (uri) {
+						void this._openerService.open(uri, { openExternal: true });
+					}
+				}
+			})
+		);
+		disposables.add(
+			quickPick.onDidAccept(async () => {
+				finish(quickPick.selectedItems[0]);
+			})
+		);
+		disposables.add(
+			quickPick.onDidHide(() => {
+				finish(undefined);
+			})
+		);
 
 		void updateItems(true);
 
-		disposables.add(Event.debounce<void, void>(
-			Event.any(
-				this._notebookKernelService.onDidChangeSourceActions,
-				this._notebookKernelService.onDidAddKernel,
-				this._notebookKernelService.onDidRemoveKernel
-			),
-			(last, _current) => last,
-			KERNEL_PICKER_UPDATE_DEBOUNCE
-		)(() => updateItems()));
+		disposables.add(
+			Event.debounce<void, void>(
+				Event.any(
+					this._notebookKernelService.onDidChangeSourceActions,
+					this._notebookKernelService.onDidAddKernel,
+					this._notebookKernelService.onDidRemoveKernel
+				),
+				(last, _current) => last,
+				KERNEL_PICKER_UPDATE_DEBOUNCE
+			)(() => updateItems())
+		);
 
 		const quickPickItem = await promise;
 
@@ -677,14 +733,14 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 		const matchResult = this._getMatchingResult(notebook);
 
 		if (sourceActionCommands.length === 0 && matchResult.all.length === 0 && actions.length === 0) {
-			return await this._getKernelRecommendationsQuickPickItems(notebook, this._extensionWorkbenchService) ?? [];
+			return (await this._getKernelRecommendationsQuickPickItems(notebook, this._extensionWorkbenchService)) ?? [];
 		}
 
 		const others = matchResult.all.filter(item => item.extension.value !== JUPYTER_EXTENSION_ID);
 		const quickPickItems: QuickPickInput<KernelQuickPickItem>[] = [];
 
 		// group controllers by extension
-		for (const group of groupBy(others, (a, b) => a.extension.value === b.extension.value ? 0 : 1)) {
+		for (const group of groupBy(others, (a, b) => (a.extension.value === b.extension.value ? 0 : 1))) {
 			const extension = this._extensionService.extensions.find(extension => extension.identifier.value === group[0].extension.value);
 			const source = extension?.displayName ?? extension?.description ?? group[0].extension.value;
 			if (group.length > 1) {
@@ -702,20 +758,26 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 
 		const validActions = actions.filter(action => action.command);
 
-		quickPickItems.push(...validActions.map(action => {
-			const buttons = action.documentation ? [{
-				iconClass: ThemeIcon.asClassName(Codicon.info),
-				tooltip: localize('learnMoreTooltip', 'Learn More'),
-			}] : [];
-			return {
-				id: typeof action.command! === 'string' ? action.command : action.command!.id,
-				label: action.label,
-				description: action.description,
-				command: action.command,
-				documentation: action.documentation,
-				buttons
-			};
-		}));
+		quickPickItems.push(
+			...validActions.map(action => {
+				const buttons = action.documentation
+					? [
+							{
+								iconClass: ThemeIcon.asClassName(Codicon.info),
+								tooltip: localize('learnMoreTooltip', 'Learn More')
+							}
+						]
+					: [];
+				return {
+					id: typeof action.command! === 'string' ? action.command : action.command!.id,
+					label: action.label,
+					description: action.description,
+					command: action.command,
+					documentation: action.documentation,
+					buttons
+				};
+			})
+		);
 
 		for (const sourceAction of sourceActionCommands) {
 			const res: SourcePick = {
@@ -738,27 +800,31 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 		quickPick.items = quickPickItems;
 		quickPick.canSelectMany = false;
 
-		quickPick.title = localize('selectKernelFromExtension', "Select Kernel from {0}", source);
+		quickPick.title = localize('selectKernelFromExtension', 'Select Kernel from {0}', source);
 
-		localDisposableStore.add(quickPick.onDidAccept(async () => {
-			if (quickPick.selectedItems && quickPick.selectedItems.length > 0 && isKernelPick(quickPick.selectedItems[0])) {
-				await this._selecteKernel(notebook, quickPick.selectedItems[0].kernel);
-			}
+		localDisposableStore.add(
+			quickPick.onDidAccept(async () => {
+				if (quickPick.selectedItems && quickPick.selectedItems.length > 0 && isKernelPick(quickPick.selectedItems[0])) {
+					await this._selecteKernel(notebook, quickPick.selectedItems[0].kernel);
+				}
 
-			quickPick.hide();
-			quickPick.dispose();
-		}));
+				quickPick.hide();
+				quickPick.dispose();
+			})
+		);
 
-		localDisposableStore.add(quickPick.onDidHide(() => {
-			localDisposableStore.dispose();
-		}));
+		localDisposableStore.add(
+			quickPick.onDidHide(() => {
+				localDisposableStore.dispose();
+			})
+		);
 
 		quickPick.show();
 	}
 
 	private async _executeCommand<T>(notebook: NotebookTextModel, command: string | Command): Promise<T | undefined | void> {
 		const id = typeof command === 'string' ? command : command.id;
-		const args = typeof command === 'string' ? [] : command.arguments ?? [];
+		const args = typeof command === 'string' ? [] : (command.arguments ?? []);
 
 		if (typeof command === 'string' || !command.arguments || !Array.isArray(command.arguments) || command.arguments.length === 0) {
 			args.unshift({
@@ -774,7 +840,12 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 		}
 	}
 
-	static updateKernelStatusAction(notebook: NotebookTextModel, action: IAction, notebookKernelService: INotebookKernelService, notebookKernelHistoryService: INotebookKernelHistoryService) {
+	static updateKernelStatusAction(
+		notebook: NotebookTextModel,
+		action: IAction,
+		notebookKernelService: INotebookKernelService,
+		notebookKernelHistoryService: INotebookKernelHistoryService
+	) {
 		const detectionTasks = notebookKernelService.getKernelDetectionTasks(notebook);
 		if (detectionTasks.length) {
 			const info = notebookKernelService.getMatchingKernel(notebook);
@@ -785,10 +856,10 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 				action.label = info.selected.label;
 				const kernelInfo = info.selected.description ?? info.selected.detail;
 				action.tooltip = kernelInfo
-					? localize('kernels.selectedKernelAndKernelDetectionRunning', "Selected Kernel: {0} (Kernel Detection Tasks Running)", kernelInfo)
-					: localize('kernels.detecting', "Detecting Kernels");
+					? localize('kernels.selectedKernelAndKernelDetectionRunning', 'Selected Kernel: {0} (Kernel Detection Tasks Running)', kernelInfo)
+					: localize('kernels.detecting', 'Detecting Kernels');
 			} else {
-				action.label = localize('kernels.detecting', "Detecting Kernels");
+				action.label = localize('kernels.detecting', 'Detecting Kernels');
 			}
 			return;
 		}
@@ -813,13 +884,18 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
 			action.class = ThemeIcon.asClassName(selectKernelIcon);
 			action.tooltip = selected.description ?? selected.detail ?? '';
 		} else {
-			action.label = localize('select', "Select Kernel");
+			action.label = localize('select', 'Select Kernel');
 			action.class = ThemeIcon.asClassName(selectKernelIcon);
 			action.tooltip = '';
 		}
 	}
 
-	static async resolveKernel(notebook: INotebookTextModel, notebookKernelService: INotebookKernelService, notebookKernelHistoryService: INotebookKernelHistoryService, commandService: ICommandService): Promise<INotebookKernel | undefined> {
+	static async resolveKernel(
+		notebook: INotebookTextModel,
+		notebookKernelService: INotebookKernelService,
+		notebookKernelHistoryService: INotebookKernelHistoryService,
+		commandService: ICommandService
+	): Promise<INotebookKernel | undefined> {
 		const alreadySelected = notebookKernelHistoryService.getKernels(notebook);
 
 		if (alreadySelected.selected) {

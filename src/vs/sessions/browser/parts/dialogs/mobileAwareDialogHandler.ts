@@ -8,7 +8,16 @@ import { mnemonicButtonLabel } from '../../../../base/common/labels.js';
 import { renderAsPlaintext } from '../../../../base/browser/markdownRenderer.js';
 import { IMarkdownString } from '../../../../base/common/htmlContent.js';
 import { localize } from '../../../../nls.js';
-import { AbstractDialogHandler, DialogType, IConfirmation, IConfirmationResult, IInput, IInputResult, IPrompt, IAsyncPromptResult } from '../../../../platform/dialogs/common/dialogs.js';
+import {
+	AbstractDialogHandler,
+	DialogType,
+	IConfirmation,
+	IConfirmationResult,
+	IInput,
+	IInputResult,
+	IPrompt,
+	IAsyncPromptResult
+} from '../../../../platform/dialogs/common/dialogs.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { BrowserDialogHandler } from '../../../../workbench/browser/parts/dialogs/dialogHandler.js';
 import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
@@ -27,12 +36,11 @@ import { IMobileDialogSheetButton, showMobileDialogSheet } from './mobileDialogS
  * rendering for now.
  */
 export class MobileAwareDialogHandler extends AbstractDialogHandler {
-
 	private readonly _desktop: BrowserDialogHandler;
 
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IWorkbenchLayoutService private readonly _layoutService: IWorkbenchLayoutService,
+		@IWorkbenchLayoutService private readonly _layoutService: IWorkbenchLayoutService
 	) {
 		super();
 		this._desktop = instantiationService.createInstance(BrowserDialogHandler);
@@ -51,7 +59,7 @@ export class MobileAwareDialogHandler extends AbstractDialogHandler {
 			detail: this._toSheetDetail(confirmation.detail),
 			buttons: this._toSheetButtons(labels, cancelIndex),
 			defaultButtonIndex: cancelIndex,
-			checkbox: confirmation.checkbox,
+			checkbox: confirmation.checkbox
 		});
 
 		return { confirmed: button === 0, checkboxChecked };
@@ -70,7 +78,7 @@ export class MobileAwareDialogHandler extends AbstractDialogHandler {
 			detail: this._toSheetDetail(prompt.detail),
 			buttons: this._toSheetButtons(labels, cancelIndex),
 			defaultButtonIndex: cancelIndex >= 0 ? cancelIndex : 0,
-			checkbox: prompt.checkbox,
+			checkbox: prompt.checkbox
 		});
 
 		return this.getPromptResult(prompt, button, checkboxChecked);
@@ -88,7 +96,7 @@ export class MobileAwareDialogHandler extends AbstractDialogHandler {
 	private _toSheetButtons(labels: string[], cancelIndex: number): IMobileDialogSheetButton[] {
 		return labels.map((label, index) => ({
 			label: mnemonicButtonLabel(label, true),
-			isCancel: index === cancelIndex,
+			isCancel: index === cancelIndex
 		}));
 	}
 
@@ -103,9 +111,12 @@ export class MobileAwareDialogHandler extends AbstractDialogHandler {
 
 	private _titleFor(type: Severity | DialogType | undefined): string {
 		switch (this.getDialogType(type)) {
-			case 'error': return localize('mobileDialog.error', "Error");
-			case 'warning': return localize('mobileDialog.warning', "Warning");
-			default: return localize('mobileDialog.confirm', "Confirm");
+			case 'error':
+				return localize('mobileDialog.error', 'Error');
+			case 'warning':
+				return localize('mobileDialog.warning', 'Warning');
+			default:
+				return localize('mobileDialog.confirm', 'Confirm');
 		}
 	}
 }

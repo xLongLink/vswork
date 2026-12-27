@@ -96,12 +96,14 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 	private _chatWithUnregisteredProvider: URI | undefined;
 	private readonly _providerReload = this._register(new MutableDisposable<DisposableStore>());
 	private readonly _openDiagnostics = this._register(new MutableDisposable<IChatOpen>());
-	private _providerReloadState: {
-		readonly input: ChatEditorInput;
-		readonly viewState: IChatWidgetViewState;
-		readonly inputState: ReturnType<ChatWidget['getInputState']>;
-		readonly intendedModel: IChatModel['inputModel']['intendedModel'];
-	} | undefined;
+	private _providerReloadState:
+		| {
+				readonly input: ChatEditorInput;
+				readonly viewState: IChatWidgetViewState;
+				readonly inputState: ReturnType<ChatWidget['getInputState']>;
+				readonly intendedModel: IChatModel['inputModel']['intendedModel'];
+		  }
+		| undefined;
 
 	private dimension = new dom.Dimension(0, 0);
 	private _loadingContainer: HTMLElement | undefined;
@@ -123,21 +125,34 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 		@IEditorService editorService: IEditorService,
 		@IEditorGroupsService editorGroupService: IEditorGroupsService,
 		@IChatViewHostService private readonly chatViewHostService: IChatViewHostService,
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService
 	) {
-		super(ChatEditorInput.EditorID, group, ChatEditor.VIEW_STATE_KEY, telemetryService, instantiationService, storageService, textResourceConfigurationService, themeService, editorService, editorGroupService);
-		this._register(chatSessionsService.onDidChangeContentProviderSchemes(({ added, removed }) => {
-			const resource = this.widget?.viewModel?.sessionResource ?? this._providerReloadState?.input.sessionResource;
-			if (!resource || (resource.scheme !== 'agent-host-claude' && resource.scheme !== 'agent-host-codex')) {
-				return;
-			}
-			if (removed.includes(resource.scheme)) {
-				this._chatWithUnregisteredProvider = resource;
-			}
-			if (added.includes(resource.scheme) && isEqual(resource, this._chatWithUnregisteredProvider)) {
-				void this._reloadChatAfterPolicy(resource).catch(onUnexpectedError);
-			}
-		}));
+		super(
+			ChatEditorInput.EditorID,
+			group,
+			ChatEditor.VIEW_STATE_KEY,
+			telemetryService,
+			instantiationService,
+			storageService,
+			textResourceConfigurationService,
+			themeService,
+			editorService,
+			editorGroupService
+		);
+		this._register(
+			chatSessionsService.onDidChangeContentProviderSchemes(({ added, removed }) => {
+				const resource = this.widget?.viewModel?.sessionResource ?? this._providerReloadState?.input.sessionResource;
+				if (!resource || (resource.scheme !== 'agent-host-claude' && resource.scheme !== 'agent-host-codex')) {
+					return;
+				}
+				if (removed.includes(resource.scheme)) {
+					this._chatWithUnregisteredProvider = resource;
+				}
+				if (added.includes(resource.scheme) && isEqual(resource, this._chatWithUnregisteredProvider)) {
+					void this._reloadChatAfterPolicy(resource).catch(onUnexpectedError);
+				}
+			})
+		);
 	}
 
 	private async _reloadChatAfterPolicy(resource: URI): Promise<void> {
@@ -161,26 +176,37 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 		const store = new DisposableStore();
 		this._providerReload.value = store;
 		store.add(toDisposable(() => cts.dispose(true)));
-		const state = this._providerReloadState?.input === input ? this._providerReloadState : {
-			input,
-			viewState: this.widget.getViewState(),
-			inputState: this.widget.getInputState(),
-			intendedModel: model?.inputModel.intendedModel,
-		};
+		const state =
+			this._providerReloadState?.input === input
+				? this._providerReloadState
+				: {
+						input,
+						viewState: this.widget.getViewState(),
+						inputState: this.widget.getInputState(),
+						intendedModel: model?.inputModel.intendedModel
+					};
 		this._providerReloadState = state;
 		const { viewState, inputState, intendedModel } = state;
-		const released = model ? new Promise<void>(resolve => {
-			store.add(Event.once(Event.filter(this.chatService.onDidDisposeSession, event =>
-				event.reason === 'disposed' && event.sessionResources.some(disposed => isEqual(disposed, resource))))(() => resolve()));
-			store.add(cts.token.onCancellationRequested(() => resolve()));
-		}) : Promise.resolve();
+		const released = model
+			? new Promise<void>(resolve => {
+					store.add(
+						Event.once(
+							Event.filter(
+								this.chatService.onDidDisposeSession,
+								event => event.reason === 'disposed' && event.sessionResources.some(disposed => isEqual(disposed, resource))
+							)
+						)(() => resolve())
+					);
+					store.add(cts.token.onCancellationRequested(() => resolve()));
+				})
+			: Promise.resolve();
 		input.releaseModel();
 		try {
 			await released;
 			if (cts.token.isCancellationRequested || this.input !== input) {
 				return;
 			}
-			this.showLoadingInChatWidget(nls.localize('chatEditor.loadingSession', "Loading..."));
+			this.showLoadingInChatWidget(nls.localize('chatEditor.loadingSession', 'Loading...'));
 			store.add(toDisposable(() => this.hideLoadingInChatWidget()));
 			const resolved = await raceCancellationError(input.resolve(cts.token), cts.token);
 			if (!resolved || cts.token.isCancellationRequested || this.input !== input) {
@@ -222,7 +248,9 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 		// Ensure the container has position relative for the loading overlay
 		parent.classList.add('chat-editor-relative');
 		this._scopedContextKeyService = this._register(this.contextKeyService.createScoped(parent));
-		const scopedInstantiationService = this._register(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.scopedContextKeyService])));
+		const scopedInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.scopedContextKeyService]))
+		);
 		ChatContextKeys.inChatEditor.bindTo(this._scopedContextKeyService).set(true);
 		// The chat takes what is dropped on it, such as files to attach, anywhere in it: editors and groups dragged over it still
 		// split its group, as over the content of other editors that take drops.
@@ -242,17 +270,17 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 					clear: resolvedSessionType => this.clear(resolvedSessionType),
 					enableFind: true,
 					rendererOptions: {
-						renderTextEditsAsSummary: (uri) => {
+						renderTextEditsAsSummary: uri => {
 							return true;
 						},
 						referencesExpandedWhenEmptyResponse: false,
-						progressMessageAtBottomOfResponse: mode => mode !== ChatModeKind.Ask,
+						progressMessageAtBottomOfResponse: mode => mode !== ChatModeKind.Ask
 					},
 					enableImplicitContext: true,
 					enableWorkingSet: 'explicit',
 					supportsChangingModes: true,
 					enableSessionStateIndicator: true,
-					dndContainer: parent,
+					dndContainer: parent
 				},
 				{
 					listForeground: editorForeground,
@@ -260,27 +288,41 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 					overlayBackground: EDITOR_DRAG_AND_DROP_BACKGROUND,
 					inputEditorBackground: inputBackground,
 					resultEditorBackground: editorBackground
-				}));
-		this._register(this.widget.onDidSubmitAgent(() => {
-			this.group.pinEditor(this.input);
-		}));
-		this._register(this.widget.onDidChangeViewModel((e) => {
-			if (e.currentSessionResource && this.input instanceof ChatEditorInput) {
-				const newModel = this.chatService.getSession(e.currentSessionResource);
-				if (newModel) {
-					this.input.updateModel(newModel);
 				}
-			}
-		}));
+			)
+		);
+		this._register(
+			this.widget.onDidSubmitAgent(() => {
+				this.group.pinEditor(this.input);
+			})
+		);
+		this._register(
+			this.widget.onDidChangeViewModel(e => {
+				if (e.currentSessionResource && this.input instanceof ChatEditorInput) {
+					const newModel = this.chatService.getSession(e.currentSessionResource);
+					if (newModel) {
+						this.input.updateModel(newModel);
+					}
+				}
+			})
+		);
 		this.widget.render(parent);
 		// What a feature drops on the chat, such as a session, opens beside it, each in a tab of its group; ahead of the chat,
 		// whose input attaches what is dropped on it.
-		this._register(autorun(reader => {
-			const dropTarget = this.chatViewHostService.dropTarget.read(reader);
-			if (dropTarget) {
-				reader.store.add(dropTarget.create(parent, () => this.widget.viewModel?.sessionResource, chats => void this.openInGroup(chats).catch(onUnexpectedError)));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const dropTarget = this.chatViewHostService.dropTarget.read(reader);
+				if (dropTarget) {
+					reader.store.add(
+						dropTarget.create(
+							parent,
+							() => this.widget.viewModel?.sessionResource,
+							chats => void this.openInGroup(chats).catch(onUnexpectedError)
+						)
+					);
+				}
+			})
+		);
 		this.widget.setVisible(true);
 	}
 
@@ -356,7 +398,12 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 		}
 	}
 
-	override async setInput(input: ChatEditorInput, options: IChatEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: ChatEditorInput,
+		options: IChatEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		// Capture the input draft before the load window opens so text typed
 		// during loading is preserved when the model binds. See #325323.
 		const inputBeforeLoad = this.widget?.getInput() ?? '';
@@ -364,15 +411,16 @@ export class ChatEditor extends AbstractEditorWithViewState<IChatEditorViewState
 		// Editors restored with the workbench, and new and imported chats, are not opened by the user.
 		const sessionResource = input.sessionResource;
 		const alreadyShown = input.hasResolvedModel;
-		const open = this._openDiagnostics.value = sessionResource && !isUntitledChatSession(sessionResource) && !options?.target && this.layoutService.isRestored()
-			? this.chatOpenDiagnosticsService.startOpen('editor', sessionResource, token, alreadyShown)
-			: undefined;
+		const open = (this._openDiagnostics.value =
+			sessionResource && !isUntitledChatSession(sessionResource) && !options?.target && this.layoutService.isRestored()
+				? this.chatOpenDiagnosticsService.startOpen('editor', sessionResource, token, alreadyShown)
+				: undefined);
 
 		try {
 			// Show loading indicator early for non-local sessions to prevent layout shifts
 			const chatSessionType = input.getSessionType();
 			if (chatSessionType !== localChatSessionType) {
-				const loadingMessage = nls.localize('chatEditor.loadingSession', "Loading...");
+				const loadingMessage = nls.localize('chatEditor.loadingSession', 'Loading...');
 				this.showLoadingInChatWidget(loadingMessage);
 			}
 

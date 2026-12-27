@@ -10,7 +10,6 @@ import { IFolderBackupInfo, IWorkspaceBackupInfo } from '../common/backup.js';
 export const IBackupMainService = createDecorator<IBackupMainService>('backupMainService');
 
 export interface IBackupMainService {
-
 	readonly _serviceBrand: undefined;
 
 	isHotExitEnabled(): boolean;

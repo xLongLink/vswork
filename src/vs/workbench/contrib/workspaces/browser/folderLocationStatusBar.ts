@@ -84,7 +84,6 @@ export const SWITCH_FOLDER_LOCATION_COMMAND_ID = 'workbench.action.switchFolderL
  * itself while it is at its own location and has alternate locations, such as worktrees, to switch to.
  */
 export class FolderLocationStatusBarContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.folderLocationStatusBar';
 
 	private readonly entry = this._register(new MutableDisposable<IStatusbarEntryAccessor>());
@@ -108,10 +107,12 @@ export class FolderLocationStatusBarContribution extends Disposable implements I
 		this.registerIntroduction();
 
 		this._register(this.folderLocationService.onDidChangeLocation(() => this.update()));
-		this._register(this.contextService.onDidChangeWorkspaceFolders(() => {
-			this.update();
-			this.lookUpAlternates();
-		}));
+		this._register(
+			this.contextService.onDidChangeWorkspaceFolders(() => {
+				this.update();
+				this.lookUpAlternates();
+			})
+		);
 		this._register(this.folderLocationService.onDidChangeLocations(() => this.lookUpAlternates()));
 		this._register(this.folderLocationService.onDidChangeProviders(() => this.lookUpAlternates()));
 		this._register(this.folderLocationService.onDidChangeCanSetLocation(() => this.lookUpAlternates()));
@@ -133,16 +134,19 @@ export class FolderLocationStatusBarContribution extends Disposable implements I
 		}
 		const cts = new CancellationTokenSource();
 		this.alternatesLookup.value = toDisposable(() => cts.dispose(true));
-		this.folderLocationService.getLocations(primary, cts.token).then(locations => {
-			if (!cts.token.isCancellationRequested) {
-				this.alternates = { primary, any: locations.length > 0 };
-				this.update();
+		this.folderLocationService.getLocations(primary, cts.token).then(
+			locations => {
+				if (!cts.token.isCancellationRequested) {
+					this.alternates = { primary, any: locations.length > 0 };
+					this.update();
+				}
+			},
+			error => {
+				if (!cts.token.isCancellationRequested && !isCancellationError(error)) {
+					onUnexpectedError(error);
+				}
 			}
-		}, error => {
-			if (!cts.token.isCancellationRequested && !isCancellationError(error)) {
-				onUnexpectedError(error);
-			}
-		});
+		);
 	}
 
 	/**
@@ -151,12 +155,14 @@ export class FolderLocationStatusBarContribution extends Disposable implements I
 	 * dismisses it with Escape.
 	 */
 	private registerIntroduction(): void {
-		this._register(registerOnboardingTargetProvider(FOLDER_LOCATION_INTRODUCTION_TARGET_ID, scope => {
-			// The status bar names each item element after its entry id, but does not expose the element otherwise.
-			// eslint-disable-next-line eslint-js/no-restricted-syntax -- see above
-			const element = scope === undefined ? mainWindow.document.getElementById(FOLDER_LOCATION_STATUS_ENTRY_ID) : null;
-			return element ? { element } : undefined;
-		}));
+		this._register(
+			registerOnboardingTargetProvider(FOLDER_LOCATION_INTRODUCTION_TARGET_ID, scope => {
+				// The status bar names each item element after its entry id, but does not expose the element otherwise.
+				// eslint-disable-next-line eslint-js/no-restricted-syntax -- see above
+				const element = scope === undefined ? mainWindow.document.getElementById(FOLDER_LOCATION_STATUS_ENTRY_ID) : null;
+				return element ? { element } : undefined;
+			})
+		);
 
 		const scenario: IOnboardingScenario<ISpotlightPayload> = {
 			id: FOLDER_LOCATION_INTRODUCTION_ID,
@@ -178,9 +184,13 @@ export class FolderLocationStatusBarContribution extends Disposable implements I
 		return {
 			id: 'folderLocation',
 			targetId: FOLDER_LOCATION_INTRODUCTION_TARGET_ID,
-			title: localize('folderLocationIntroductionTitle', "Folder Location"),
-			description: localize('folderLocationSwitched', "The folder is now at the location '{0}'. Files, search, terminals and extensions use this location.", locationText),
-			endTourLabel: localize('gotIt', "Got It"),
+			title: localize('folderLocationIntroductionTitle', 'Folder Location'),
+			description: localize(
+				'folderLocationSwitched',
+				"The folder is now at the location '{0}'. Files, search, terminals and extensions use this location.",
+				locationText
+			),
+			endTourLabel: localize('gotIt', 'Got It'),
 			focusEndTour: true,
 			hideNext: true,
 			placement: 'above',
@@ -194,7 +204,8 @@ export class FolderLocationStatusBarContribution extends Disposable implements I
 		const location = folder ? this.folderLocationService.getLocation(folder) : undefined;
 		const identity = workspace.uri;
 		// As the file system tells folders apart, such as by case on Windows
-		const atPrimaryWithAlternates = !location && !!identity && !!this.alternates?.any && this.uriIdentityService.extUri.isEqual(this.alternates.primary, identity);
+		const atPrimaryWithAlternates =
+			!location && !!identity && !!this.alternates?.any && this.uriIdentityService.extUri.isEqual(this.alternates.primary, identity);
 		if (!folder || !identity || (!location && !atPrimaryWithAlternates)) {
 			this.entry.clear();
 			this.introductionReady.set(false, undefined);
@@ -203,27 +214,43 @@ export class FolderLocationStatusBarContribution extends Disposable implements I
 		}
 
 		const primaryName = basename(identity);
-		const command = { id: SWITCH_FOLDER_LOCATION_COMMAND_ID, title: localize('folderLocation', "Folder Location"), arguments: [FOLDER_LOCATION_STATUS_ENTRY_ID] };
-		const props = location ? {
-			name: localize('folderLocation', "Folder Location"),
-			text: `$(${location.icon.id}) ${location.label}`,
-			ariaLabel: localize('folderLocationAria', "Folder Location, {0}", this.labelService.getFolderLocationLabel(folder.uri)),
-			tooltip: localize('folderLocationTooltip', "{0} (alternate location of '{1}')", this.labelService.getFolderLocationLabel(folder.uri), primaryName),
-			command,
-			kind: 'prominent' as const
-		} : {
-			// The folder itself, as the picker names it, to switch to one of its alternate locations
-			name: localize('folderLocation', "Folder Location"),
-			text: `$(${Codicon.folder.id}) ${primaryName}`,
-			ariaLabel: localize('folderLocationAria', "Folder Location, {0}", primaryName),
-			tooltip: localize('folderLocationPrimaryTooltip', "{0} (Switch Folder Location)", primaryName),
-			command
+		const command = {
+			id: SWITCH_FOLDER_LOCATION_COMMAND_ID,
+			title: localize('folderLocation', 'Folder Location'),
+			arguments: [FOLDER_LOCATION_STATUS_ENTRY_ID]
 		};
+		const props = location
+			? {
+					name: localize('folderLocation', 'Folder Location'),
+					text: `$(${location.icon.id}) ${location.label}`,
+					ariaLabel: localize('folderLocationAria', 'Folder Location, {0}', this.labelService.getFolderLocationLabel(folder.uri)),
+					tooltip: localize(
+						'folderLocationTooltip',
+						"{0} (alternate location of '{1}')",
+						this.labelService.getFolderLocationLabel(folder.uri),
+						primaryName
+					),
+					command,
+					kind: 'prominent' as const
+				}
+			: {
+					// The folder itself, as the picker names it, to switch to one of its alternate locations
+					name: localize('folderLocation', 'Folder Location'),
+					text: `$(${Codicon.folder.id}) ${primaryName}`,
+					ariaLabel: localize('folderLocationAria', 'Folder Location, {0}', primaryName),
+					tooltip: localize('folderLocationPrimaryTooltip', '{0} (Switch Folder Location)', primaryName),
+					command
+				};
 
 		if (this.entry.value) {
 			this.entry.value.update(props);
 		} else {
-			this.entry.value = this.statusbarService.addEntry(props, FOLDER_LOCATION_STATUS_ENTRY_ID, StatusbarAlignment.LEFT, FOLDER_LOCATION_STATUS_ENTRY_PRIORITY);
+			this.entry.value = this.statusbarService.addEntry(
+				props,
+				FOLDER_LOCATION_STATUS_ENTRY_ID,
+				StatusbarAlignment.LEFT,
+				FOLDER_LOCATION_STATUS_ENTRY_PRIORITY
+			);
 		}
 		// The introduction is about the folder being at an alternate location
 		if (!location) {
@@ -279,219 +306,257 @@ export class FolderLocationStatusBarContribution extends Disposable implements I
 	}
 }
 
-registerAction2(class ReturnToPrimaryFolderLocationAction extends Action2 {
-
-	constructor() {
-		super({
-			id: RETURN_TO_PRIMARY_FOLDER_LOCATION_COMMAND_ID,
-			title: localize2('returnToPrimaryFolderLocation', "Return to Primary Location"),
-			f1: false
-		});
-	}
-
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const workspace = accessor.get(IWorkspaceContextService).getWorkspace();
-		const identity = workspace.uri;
-		if (identity && workspace.folders[0] && accessor.get(IWorkspaceFolderLocationService).isAtAlternateLocation(workspace.folders[0])) {
-			await accessor.get(IWorkspaceEditingService).setFolderLocation(identity, { reason: 'user' });
-		}
-	}
-});
-
-registerAction2(class SwitchFolderLocationAction extends Action2 {
-
-	constructor() {
-		super({
-			id: SWITCH_FOLDER_LOCATION_COMMAND_ID,
-			title: localize2('switchFolderLocation', "Switch Folder Location..."),
-			f1: false
-		});
-	}
-
-	async run(accessor: ServicesAccessor, anchorElementId?: string): Promise<void> {
-		const contextService = accessor.get(IWorkspaceContextService);
-		const workspace = contextService.getWorkspace();
-		const folder = workspace.folders[0];
-		const primary = workspace.uri;
-		if (!folder || !primary) {
-			return;
-		}
-		const folderLocationService = accessor.get(IWorkspaceFolderLocationService);
-
-		const workspaceEditingService = accessor.get(IWorkspaceEditingService);
-		const uriIdentityService = accessor.get(IUriIdentityService);
-
-		// The status bar names each item element after its entry id, but does not expose the element otherwise.
-		// eslint-disable-next-line eslint-js/no-restricted-syntax -- see above
-		const anchor = anchorElementId ? mainWindow.document.getElementById(anchorElementId) : null;
-
-		const isCurrentUri = (uri: URI) => uriIdentityService.extUri.isEqual(uri, folder.uri);
-		const currentLocation = folderLocationService.getLocation(folder);
-		// The folder itself: its name, as the window names it
-		const primaryEntry: ILocationEntry = { uri: primary, label: basename(primary), icon: Codicon.folder };
-		const toEntry = (location: IFolderLocation): ILocationEntry => ({ uri: location.uri, label: location.label, description: location.description, icon: location.icon });
-		// Seed the current location, in the group of its provider, so that accepting before the lookup resolves keeps it
-		const seedGroups: ILocationGroup[] = currentLocation ? [{ providerId: currentLocation.providerId, label: currentLocation.group, entries: [{ ...toEntry(currentLocation), uri: folder.uri }] }] : [];
-		const toGroups = (groups: readonly IFolderLocationGroup[]): ILocationGroup[] => groups.map(group => ({ providerId: group.providerId, label: group.label, entries: group.locations.map(toEntry) }));
-		// The quick pick lists the folder and its locations as one list
-		const toEntries = (groups: readonly ILocationGroup[]) => [primaryEntry, ...groups.flatMap(group => group.entries)];
-		// What a location that is the current one says it is, also to screen readers
-		const describe = (entry: ILocationEntry, current: boolean) => current ? (entry.description ? localize('currentLocationWithDescription', "{0} (Current)", entry.description) : localize('currentLocation', "Current")) : entry.description;
-
-		const store = new DisposableStore();
-		const cts = store.add(new CancellationTokenSource());
-		// Show the picker right away: resolving the locations can take a while
-		const loadLocations = (onResolved: (groups: ILocationGroup[]) => void, onDone: () => void) => {
-			folderLocationService.getLocationGroups(primary, cts.token).then(groups => {
-				if (!cts.token.isCancellationRequested) {
-					onResolved(toGroups(groups));
-				}
-			}, error => {
-				if (!cts.token.isCancellationRequested && !isCancellationError(error)) {
-					onUnexpectedError(error);
-				}
-			}).finally(() => {
-				if (!cts.token.isCancellationRequested) {
-					onDone();
-				}
+registerAction2(
+	class ReturnToPrimaryFolderLocationAction extends Action2 {
+		constructor() {
+			super({
+				id: RETURN_TO_PRIMARY_FOLDER_LOCATION_COMMAND_ID,
+				title: localize2('returnToPrimaryFolderLocation', 'Return to Primary Location'),
+				f1: false
 			});
-		};
+		}
 
-		let picked: ILocationEntry | undefined;
-		if (anchor) {
-			const actionWidgetService = accessor.get(IActionWidgetService);
-			const toLocationItem = (entry: ILocationEntry): IActionListItem<IActionWidgetLocation> => {
-				const checked = isCurrentUri(entry.uri);
-				return {
-					kind: ActionListItemKind.Action,
-					item: { ...entry, id: uriIdentityService.extUri.getComparisonKey(entry.uri), checked },
-					label: entry.label,
-					labelIcon: entry.icon,
-					group: { title: '', icon: checked ? Codicon.check : Codicon.blank },
-				};
-			};
-			// The locations of each provider, in a submenu under its label, or as rows of their own without one, then the folder.
-			// Only the current location is checked: in its submenu, not the row of its group.
-			const toActionItems = (groups: readonly ILocationGroup[]): IActionListItem<IActionWidgetLocation>[] => [
-				...groups.flatMap((group): IActionListItem<IActionWidgetLocation>[] => {
-					if (!group.label) {
-						return group.entries.map(toLocationItem);
-					}
-					const shown = group.entries.find(entry => isCurrentUri(entry.uri)) ?? group.entries[0];
-					// The row selects what its submenu picks
-					const groupItem: { -readonly [K in keyof IActionWidgetLocation]: IActionWidgetLocation[K] } = { ...shown, description: undefined, id: `${GROUP_ID_PREFIX}${group.providerId}`, checked: false, groupLabel: group.label };
-					return [{
-						kind: ActionListItemKind.Action,
-						item: groupItem,
-						label: group.label,
-						labelIcon: shown.icon,
-						group: { title: '', icon: Codicon.blank },
-						submenuActions: group.entries.map(entry => toAction({
-							id: uriIdentityService.extUri.getComparisonKey(entry.uri),
-							label: entry.label,
-							tooltip: describe(entry, isCurrentUri(entry.uri)),
-							checked: isCurrentUri(entry.uri),
-							run: () => {
-								groupItem.uri = entry.uri;
-								groupItem.label = entry.label;
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const workspace = accessor.get(IWorkspaceContextService).getWorkspace();
+			const identity = workspace.uri;
+			if (identity && workspace.folders[0] && accessor.get(IWorkspaceFolderLocationService).isAtAlternateLocation(workspace.folders[0])) {
+				await accessor.get(IWorkspaceEditingService).setFolderLocation(identity, { reason: 'user' });
+			}
+		}
+	}
+);
+
+registerAction2(
+	class SwitchFolderLocationAction extends Action2 {
+		constructor() {
+			super({
+				id: SWITCH_FOLDER_LOCATION_COMMAND_ID,
+				title: localize2('switchFolderLocation', 'Switch Folder Location...'),
+				f1: false
+			});
+		}
+
+		async run(accessor: ServicesAccessor, anchorElementId?: string): Promise<void> {
+			const contextService = accessor.get(IWorkspaceContextService);
+			const workspace = contextService.getWorkspace();
+			const folder = workspace.folders[0];
+			const primary = workspace.uri;
+			if (!folder || !primary) {
+				return;
+			}
+			const folderLocationService = accessor.get(IWorkspaceFolderLocationService);
+
+			const workspaceEditingService = accessor.get(IWorkspaceEditingService);
+			const uriIdentityService = accessor.get(IUriIdentityService);
+
+			// The status bar names each item element after its entry id, but does not expose the element otherwise.
+			// eslint-disable-next-line eslint-js/no-restricted-syntax -- see above
+			const anchor = anchorElementId ? mainWindow.document.getElementById(anchorElementId) : null;
+
+			const isCurrentUri = (uri: URI) => uriIdentityService.extUri.isEqual(uri, folder.uri);
+			const currentLocation = folderLocationService.getLocation(folder);
+			// The folder itself: its name, as the window names it
+			const primaryEntry: ILocationEntry = { uri: primary, label: basename(primary), icon: Codicon.folder };
+			const toEntry = (location: IFolderLocation): ILocationEntry => ({
+				uri: location.uri,
+				label: location.label,
+				description: location.description,
+				icon: location.icon
+			});
+			// Seed the current location, in the group of its provider, so that accepting before the lookup resolves keeps it
+			const seedGroups: ILocationGroup[] = currentLocation
+				? [{ providerId: currentLocation.providerId, label: currentLocation.group, entries: [{ ...toEntry(currentLocation), uri: folder.uri }] }]
+				: [];
+			const toGroups = (groups: readonly IFolderLocationGroup[]): ILocationGroup[] =>
+				groups.map(group => ({ providerId: group.providerId, label: group.label, entries: group.locations.map(toEntry) }));
+			// The quick pick lists the folder and its locations as one list
+			const toEntries = (groups: readonly ILocationGroup[]) => [primaryEntry, ...groups.flatMap(group => group.entries)];
+			// What a location that is the current one says it is, also to screen readers
+			const describe = (entry: ILocationEntry, current: boolean) =>
+				current
+					? entry.description
+						? localize('currentLocationWithDescription', '{0} (Current)', entry.description)
+						: localize('currentLocation', 'Current')
+					: entry.description;
+
+			const store = new DisposableStore();
+			const cts = store.add(new CancellationTokenSource());
+			// Show the picker right away: resolving the locations can take a while
+			const loadLocations = (onResolved: (groups: ILocationGroup[]) => void, onDone: () => void) => {
+				folderLocationService
+					.getLocationGroups(primary, cts.token)
+					.then(
+						groups => {
+							if (!cts.token.isCancellationRequested) {
+								onResolved(toGroups(groups));
 							}
-						})),
-						openSubmenuOnClick: true
-					}];
-				}),
-				toLocationItem(primaryEntry),
-			];
-			picked = await new Promise<ILocationEntry | undefined>(resolve => {
-				// It starts on the checked row, else the first, with no submenu open
-				actionWidgetService.show<IActionWidgetLocation>(
-					'folderLocationPicker',
-					false,
-					toActionItems(seedGroups),
-					{
-						onSelect: entry => {
-							// Resolve first: hiding runs onHide synchronously, which would report a cancellation
-							resolve(entry);
-							actionWidgetService.hide();
 						},
-						onHide: () => {
-							// The status bar item wrapper is not focusable, its label is
-							const label = Array.from(anchor.children).find(child => child.classList.contains('statusbar-item-label')) as HTMLElement | undefined;
-							(label ?? anchor).focus();
-							resolve(undefined);
+						error => {
+							if (!cts.token.isCancellationRequested && !isCancellationError(error)) {
+								onUnexpectedError(error);
+							}
 						}
-					},
-					anchor,
-					undefined,
-					[],
-					{
-						getAriaLabel: listItem => {
-							const entry = listItem.item;
-							if (!entry) {
-								return '';
+					)
+					.finally(() => {
+						if (!cts.token.isCancellationRequested) {
+							onDone();
+						}
+					});
+			};
+
+			let picked: ILocationEntry | undefined;
+			if (anchor) {
+				const actionWidgetService = accessor.get(IActionWidgetService);
+				const toLocationItem = (entry: ILocationEntry): IActionListItem<IActionWidgetLocation> => {
+					const checked = isCurrentUri(entry.uri);
+					return {
+						kind: ActionListItemKind.Action,
+						item: { ...entry, id: uriIdentityService.extUri.getComparisonKey(entry.uri), checked },
+						label: entry.label,
+						labelIcon: entry.icon,
+						group: { title: '', icon: checked ? Codicon.check : Codicon.blank }
+					};
+				};
+				// The locations of each provider, in a submenu under its label, or as rows of their own without one, then the folder.
+				// Only the current location is checked: in its submenu, not the row of its group.
+				const toActionItems = (groups: readonly ILocationGroup[]): IActionListItem<IActionWidgetLocation>[] => [
+					...groups.flatMap((group): IActionListItem<IActionWidgetLocation>[] => {
+						if (!group.label) {
+							return group.entries.map(toLocationItem);
+						}
+						const shown = group.entries.find(entry => isCurrentUri(entry.uri)) ?? group.entries[0];
+						// The row selects what its submenu picks
+						const groupItem: { -readonly [K in keyof IActionWidgetLocation]: IActionWidgetLocation[K] } = {
+							...shown,
+							description: undefined,
+							id: `${GROUP_ID_PREFIX}${group.providerId}`,
+							checked: false,
+							groupLabel: group.label
+						};
+						return [
+							{
+								kind: ActionListItemKind.Action,
+								item: groupItem,
+								label: group.label,
+								labelIcon: shown.icon,
+								group: { title: '', icon: Codicon.blank },
+								submenuActions: group.entries.map(entry =>
+									toAction({
+										id: uriIdentityService.extUri.getComparisonKey(entry.uri),
+										label: entry.label,
+										tooltip: describe(entry, isCurrentUri(entry.uri)),
+										checked: isCurrentUri(entry.uri),
+										run: () => {
+											groupItem.uri = entry.uri;
+											groupItem.label = entry.label;
+										}
+									})
+								),
+								openSubmenuOnClick: true
 							}
-							// The row of a group is named after it, not after the location it selects
-							if (entry.groupLabel) {
-								return entry.groupLabel;
+						];
+					}),
+					toLocationItem(primaryEntry)
+				];
+				picked = await new Promise<ILocationEntry | undefined>(resolve => {
+					// It starts on the checked row, else the first, with no submenu open
+					actionWidgetService.show<IActionWidgetLocation>(
+						'folderLocationPicker',
+						false,
+						toActionItems(seedGroups),
+						{
+							onSelect: entry => {
+								// Resolve first: hiding runs onHide synchronously, which would report a cancellation
+								resolve(entry);
+								actionWidgetService.hide();
+							},
+							onHide: () => {
+								// The status bar item wrapper is not focusable, its label is
+								const label = Array.from(anchor.children).find(child => child.classList.contains('statusbar-item-label')) as
+									HTMLElement | undefined;
+								(label ?? anchor).focus();
+								resolve(undefined);
 							}
-							const text = entry.description ? localize('folderLocationItemAria', "{0}, {1}", entry.label, entry.description) : entry.label;
-							return entry.checked ? localize('folderLocationCurrentItemAria', "{0}, Current", text) : text;
 						},
-						getWidgetAriaLabel: () => localize('folderLocationPickerAria', "Folder Location")
-					},
-					// The status bar sits at the bottom, so size the list for the space above it. The label keeps its width, the description gives way
-					{ preferredAnchorPosition: AnchorPosition.ABOVE, inlineDescription: true }
-				);
-				// An open submenu shows the resolved locations too
-				loadLocations(groups => actionWidgetService.updateItems(toActionItems(groups), undefined, { preserveHover: true }), () => { });
-			}).finally(() => {
-				cts.cancel();
-				store.dispose();
-			});
-		} else {
-			const quickInputService = accessor.get(IQuickInputService);
-			const toItem = (entry: ILocationEntry): ILocationQuickPickItem => ({
-				uri: entry.uri,
-				label: entry.label,
-				iconClass: ThemeIcon.asClassName(entry.icon),
-				description: describe(entry, isCurrentUri(entry.uri))
-			});
-			const quickPick = store.add(quickInputService.createQuickPick<ILocationQuickPickItem>({ useSeparators: false }));
-			quickPick.placeholder = localize('switchFolderLocationPlaceholder', "Select a Location for the Folder");
-			quickPick.matchOnDescription = true;
-			const seedItems = toEntries(seedGroups).map(toItem);
-			quickPick.items = seedItems;
-			quickPick.activeItems = [seedItems[seedItems.length - 1]];
-			quickPick.busy = true;
-			const pickedItem = await new Promise<ILocationQuickPickItem | undefined>(resolve => {
-				store.add(quickPick.onDidAccept(() => resolve(quickPick.selectedItems[0])));
-				store.add(quickPick.onDidHide(() => resolve(undefined)));
-				quickPick.show();
-				loadLocations(groups => {
-					const items = toEntries(groups).map(toItem);
-					quickPick.items = items;
-					const currentItem = items.find(item => isCurrentUri(item.uri));
-					if (currentItem) {
-						quickPick.activeItems = [currentItem];
-					}
-				}, () => {
-					quickPick.busy = false;
+						anchor,
+						undefined,
+						[],
+						{
+							getAriaLabel: listItem => {
+								const entry = listItem.item;
+								if (!entry) {
+									return '';
+								}
+								// The row of a group is named after it, not after the location it selects
+								if (entry.groupLabel) {
+									return entry.groupLabel;
+								}
+								const text = entry.description ? localize('folderLocationItemAria', '{0}, {1}', entry.label, entry.description) : entry.label;
+								return entry.checked ? localize('folderLocationCurrentItemAria', '{0}, Current', text) : text;
+							},
+							getWidgetAriaLabel: () => localize('folderLocationPickerAria', 'Folder Location')
+						},
+						// The status bar sits at the bottom, so size the list for the space above it. The label keeps its width, the description gives way
+						{ preferredAnchorPosition: AnchorPosition.ABOVE, inlineDescription: true }
+					);
+					// An open submenu shows the resolved locations too
+					loadLocations(
+						groups => actionWidgetService.updateItems(toActionItems(groups), undefined, { preserveHover: true }),
+						() => {}
+					);
+				}).finally(() => {
+					cts.cancel();
+					store.dispose();
 				});
-			}).finally(() => {
-				cts.cancel();
-				store.dispose();
-			});
-			picked = pickedItem && { uri: pickedItem.uri, label: pickedItem.label ?? '', icon: Codicon.blank };
-		}
-		if (!picked) {
-			return;
-		}
+			} else {
+				const quickInputService = accessor.get(IQuickInputService);
+				const toItem = (entry: ILocationEntry): ILocationQuickPickItem => ({
+					uri: entry.uri,
+					label: entry.label,
+					iconClass: ThemeIcon.asClassName(entry.icon),
+					description: describe(entry, isCurrentUri(entry.uri))
+				});
+				const quickPick = store.add(quickInputService.createQuickPick<ILocationQuickPickItem>({ useSeparators: false }));
+				quickPick.placeholder = localize('switchFolderLocationPlaceholder', 'Select a Location for the Folder');
+				quickPick.matchOnDescription = true;
+				const seedItems = toEntries(seedGroups).map(toItem);
+				quickPick.items = seedItems;
+				quickPick.activeItems = [seedItems[seedItems.length - 1]];
+				quickPick.busy = true;
+				const pickedItem = await new Promise<ILocationQuickPickItem | undefined>(resolve => {
+					store.add(quickPick.onDidAccept(() => resolve(quickPick.selectedItems[0])));
+					store.add(quickPick.onDidHide(() => resolve(undefined)));
+					quickPick.show();
+					loadLocations(
+						groups => {
+							const items = toEntries(groups).map(toItem);
+							quickPick.items = items;
+							const currentItem = items.find(item => isCurrentUri(item.uri));
+							if (currentItem) {
+								quickPick.activeItems = [currentItem];
+							}
+						},
+						() => {
+							quickPick.busy = false;
+						}
+					);
+				}).finally(() => {
+					cts.cancel();
+					store.dispose();
+				});
+				picked = pickedItem && { uri: pickedItem.uri, label: pickedItem.label ?? '', icon: Codicon.blank };
+			}
+			if (!picked) {
+				return;
+			}
 
-		// Re-submitting the current location is deliberate: it supersedes a different switch that is still pending
-		const currentIdentity = contextService.getWorkspace().uri;
-		if (!currentIdentity || !uriIdentityService.extUri.isEqual(currentIdentity, primary)) {
-			return;
-		}
+			// Re-submitting the current location is deliberate: it supersedes a different switch that is still pending
+			const currentIdentity = contextService.getWorkspace().uri;
+			if (!currentIdentity || !uriIdentityService.extUri.isEqual(currentIdentity, primary)) {
+				return;
+			}
 
-		await workspaceEditingService.setFolderLocation(picked.uri, { reason: 'user' });
+			await workspaceEditingService.setFolderLocation(picked.uri, { reason: 'user' });
+		}
 	}
-});
+);

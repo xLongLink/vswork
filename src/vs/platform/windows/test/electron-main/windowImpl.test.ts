@@ -24,7 +24,13 @@ import { NativeParsedArgs } from '../../../environment/common/argv.js';
 import { FocusMode } from '../../../native/common/native.js';
 import { release } from 'os';
 import { BaseWindow } from '../../electron-main/windowImpl.js';
-import { defaultBrowserWindowOptions, getAuxiliaryWindowRestoreMode, getClaimedAuxiliaryWindowMode, isBackgroundThrottlingAllowed, isHiddenWindowMode } from '../../electron-main/windows.js';
+import {
+	defaultBrowserWindowOptions,
+	getAuxiliaryWindowRestoreMode,
+	getClaimedAuxiliaryWindowMode,
+	isBackgroundThrottlingAllowed,
+	isHiddenWindowMode
+} from '../../electron-main/windows.js';
 
 const displayBounds = { x: 0, y: 0, width: 1440, height: 900 };
 const workArea = { x: 0, y: 25, width: 1440, height: 875 };
@@ -65,14 +71,14 @@ suite('Window options - always on top', () => {
 	}
 
 	test('restores saved always-on-top state while older state defaults to off', () => {
-		assert.deepStrictEqual([true, false, undefined].map(value => !!createOptions(value).alwaysOnTop), [true, false, false]);
+		assert.deepStrictEqual(
+			[true, false, undefined].map(value => !!createOptions(value).alwaysOnTop),
+			[true, false, false]
+		);
 	});
 
 	test('explicit window options take precedence over restored state', () => {
-		assert.deepStrictEqual([
-			!!createOptions(false, true).alwaysOnTop,
-			!!createOptions(true, false).alwaysOnTop
-		], [true, false]);
+		assert.deepStrictEqual([!!createOptions(false, true).alwaysOnTop, !!createOptions(true, false).alwaysOnTop], [true, false]);
 	});
 });
 
@@ -84,12 +90,14 @@ suite('BaseWindow - window controls overlay', () => {
 	function createWindow() {
 		const configurationService = new TestConfigurationService({ window: { titleBarStyle: 'custom' } });
 		store.add(configurationService.onDidChangeConfigurationEmitter);
-		const window = store.add(new TestWindow(
-			configurationService,
-			new InMemoryTestStateMainService(),
-			upcastPartial<IEnvironmentMainService>({ args: { _: [] } }),
-			store.add(new NullLogService())
-		));
+		const window = store.add(
+			new TestWindow(
+				configurationService,
+				new InMemoryTestStateMainService(),
+				upcastPartial<IEnvironmentMainService>({ args: { _: [] } }),
+				store.add(new NullLogService())
+			)
+		);
 		const setTitleBarOverlay = sinon.stub();
 		const setWindowButtonPosition = sinon.stub();
 		const on = sinon.stub();
@@ -99,7 +107,7 @@ suite('BaseWindow - window controls overlay', () => {
 			removeListener,
 			setSheetOffset: sinon.stub(),
 			setWindowButtonPosition,
-			setTitleBarOverlay,
+			setTitleBarOverlay
 		});
 		return { window, nativeWindow, configurationService, setTitleBarOverlay, setWindowButtonPosition };
 	}
@@ -108,7 +116,7 @@ suite('BaseWindow - window controls overlay', () => {
 		{ name: 'unknown constructor options' },
 		{ name: 'native titlebar', options: {} },
 		{ name: 'frameless', options: { frame: false } },
-		{ name: 'explicitly disabled overlay', options: { titleBarStyle: 'hidden', titleBarOverlay: false } },
+		{ name: 'explicitly disabled overlay', options: { titleBarStyle: 'hidden', titleBarOverlay: false } }
 	];
 
 	for (const { name, options } of windowsWithoutOverlay) {
@@ -154,10 +162,15 @@ suite('BaseWindow - window controls overlay', () => {
 			window.updateWindowControls({ height, horizontalInset });
 		}
 
-		assert.deepStrictEqual(setWindowButtonPosition.args, [35, 44, 35].map(height => [{
-			x: horizontalInset,
-			y: getMacOSWindowControlsPosition(height, release())!.y,
-		}]));
+		assert.deepStrictEqual(
+			setWindowButtonPosition.args,
+			[35, 44, 35].map(height => [
+				{
+					x: horizontalInset,
+					y: getMacOSWindowControlsPosition(height, release())!.y
+				}
+			])
+		);
 	});
 });
 
@@ -167,27 +180,31 @@ suite('BaseWindow - restoring a window state', () => {
 	function restore(mode: WindowMode, minimized = false): string[] {
 		const configurationService = new TestConfigurationService({ window: { titleBarStyle: 'custom' } });
 		store.add(configurationService.onDidChangeConfigurationEmitter);
-		const window = store.add(new TestWindow(
-			configurationService,
-			new InMemoryTestStateMainService(),
-			upcastPartial<IEnvironmentMainService>({ args: { _: [] } }),
-			store.add(new NullLogService())
-		));
+		const window = store.add(
+			new TestWindow(
+				configurationService,
+				new InMemoryTestStateMainService(),
+				upcastPartial<IEnvironmentMainService>({ args: { _: [] } }),
+				store.add(new NullLogService())
+			)
+		);
 
 		const calls: string[] = [];
 		const on = sinon.stub();
 		const removeListener = sinon.stub();
 		const setSheetOffset = sinon.stub();
-		window.setWin(upcastPartial<BrowserWindow>({
-			on,
-			removeListener,
-			setSheetOffset,
-			isVisible: () => false,
-			show: () => calls.push('show'),
-			showInactive: () => calls.push('showInactive'),
-			maximize: () => calls.push('maximize'),
-			minimize: () => calls.push('minimize'),
-		}));
+		window.setWin(
+			upcastPartial<BrowserWindow>({
+				on,
+				removeListener,
+				setSheetOffset,
+				isVisible: () => false,
+				show: () => calls.push('show'),
+				showInactive: () => calls.push('showInactive'),
+				maximize: () => calls.push('maximize'),
+				minimize: () => calls.push('minimize')
+			})
+		);
 
 		window.applyState({ mode }, false, minimized);
 
@@ -195,15 +212,18 @@ suite('BaseWindow - restoring a window state', () => {
 	}
 
 	test('restores minimized windows without taking focus', () => {
-		assert.deepStrictEqual({
-			maximized: restore(WindowMode.Maximized),
-			minimized: restore(WindowMode.Normal, true),
-			maximizedMinimized: restore(WindowMode.Maximized, true),
-		}, {
-			maximized: ['maximize', 'show'],
-			minimized: ['showInactive', 'minimize'],
-			maximizedMinimized: ['maximize', 'showInactive', 'minimize'],
-		});
+		assert.deepStrictEqual(
+			{
+				maximized: restore(WindowMode.Maximized),
+				minimized: restore(WindowMode.Normal, true),
+				maximizedMinimized: restore(WindowMode.Maximized, true)
+			},
+			{
+				maximized: ['maximize', 'show'],
+				minimized: ['showInactive', 'minimize'],
+				maximizedMinimized: ['maximize', 'showInactive', 'minimize']
+			}
+		);
 	});
 });
 
@@ -220,23 +240,28 @@ suite('BaseWindow - hidden window mode', () => {
 	}
 
 	test('isHiddenWindowMode requires --hidden-window together with --extensionTestsPath', () => {
-		assert.deepStrictEqual([
-			isHiddenWindowMode(environment({}, false)),
-			isHiddenWindowMode(environment({}, true)),
-			isHiddenWindowMode(environment({ 'hidden-window': true }, false)),
-			isHiddenWindowMode(environment({ 'hidden-window': true }, true)),
-		], [false, false, false, true]);
+		assert.deepStrictEqual(
+			[
+				isHiddenWindowMode(environment({}, false)),
+				isHiddenWindowMode(environment({}, true)),
+				isHiddenWindowMode(environment({ 'hidden-window': true }, false)),
+				isHiddenWindowMode(environment({ 'hidden-window': true }, true))
+			],
+			[false, false, false, true]
+		);
 	});
 
 	function createWindow(hidden: boolean) {
 		const configurationService = new TestConfigurationService();
 		store.add(configurationService.onDidChangeConfigurationEmitter);
-		const window = store.add(new TestWindow(
-			configurationService,
-			new InMemoryTestStateMainService(),
-			environment({ 'hidden-window': hidden }, true),
-			store.add(new NullLogService())
-		));
+		const window = store.add(
+			new TestWindow(
+				configurationService,
+				new InMemoryTestStateMainService(),
+				environment({ 'hidden-window': hidden }, true),
+				store.add(new NullLogService())
+			)
+		);
 		const on = sinon.stub();
 		const removeListener = sinon.stub();
 		const maximize = sinon.stub();
@@ -253,7 +278,7 @@ suite('BaseWindow - hidden window mode', () => {
 			show,
 			focus,
 			setBounds,
-			webContents: upcastPartial<WebContents>({ focus: focusWebContents }),
+			webContents: upcastPartial<WebContents>({ focus: focusWebContents })
 		});
 		window.setWin(nativeWindow);
 		return { window, maximize, show, focus, focusWebContents, setBounds };
@@ -284,28 +309,36 @@ suite('BaseWindow - hidden window mode', () => {
 	});
 
 	test('background throttling cannot be re-enabled at runtime when hidden', () => {
-		assert.deepStrictEqual([
-			isBackgroundThrottlingAllowed(environment({}, true), true),
-			isBackgroundThrottlingAllowed(environment({}, true), false),
-			isBackgroundThrottlingAllowed(environment({ 'hidden-window': true }, true), true),
-			isBackgroundThrottlingAllowed(environment({ 'hidden-window': true }, true), false),
-		], [true, false, false, false]);
-	});
-
-	test('auxiliary windows restore the requested mode, not the visibility', () => {
 		assert.deepStrictEqual(
-			[undefined, WindowMode.Normal, WindowMode.Maximized, WindowMode.Fullscreen].map(getAuxiliaryWindowRestoreMode),
-			[WindowMode.Normal, WindowMode.Normal, WindowMode.Maximized, WindowMode.Maximized]
+			[
+				isBackgroundThrottlingAllowed(environment({}, true), true),
+				isBackgroundThrottlingAllowed(environment({}, true), false),
+				isBackgroundThrottlingAllowed(environment({ 'hidden-window': true }, true), true),
+				isBackgroundThrottlingAllowed(environment({ 'hidden-window': true }, true), false)
+			],
+			[true, false, false, false]
 		);
 	});
 
+	test('auxiliary windows restore the requested mode, not the visibility', () => {
+		assert.deepStrictEqual([undefined, WindowMode.Normal, WindowMode.Maximized, WindowMode.Fullscreen].map(getAuxiliaryWindowRestoreMode), [
+			WindowMode.Normal,
+			WindowMode.Normal,
+			WindowMode.Maximized,
+			WindowMode.Maximized
+		]);
+	});
+
 	test('a claimed auxiliary window uses the requested mode, not the visibility', () => {
-		assert.deepStrictEqual([
-			getClaimedAuxiliaryWindowMode(WindowMode.Normal, { show: false }),
-			getClaimedAuxiliaryWindowMode(WindowMode.Maximized, { show: false }),
-			getClaimedAuxiliaryWindowMode(undefined, { show: false }),
-			getClaimedAuxiliaryWindowMode(undefined, {}),
-		], [WindowMode.Normal, WindowMode.Maximized, WindowMode.Maximized, WindowMode.Normal]);
+		assert.deepStrictEqual(
+			[
+				getClaimedAuxiliaryWindowMode(WindowMode.Normal, { show: false }),
+				getClaimedAuxiliaryWindowMode(WindowMode.Maximized, { show: false }),
+				getClaimedAuxiliaryWindowMode(undefined, { show: false }),
+				getClaimedAuxiliaryWindowMode(undefined, {})
+			],
+			[WindowMode.Normal, WindowMode.Maximized, WindowMode.Maximized, WindowMode.Normal]
+		);
 	});
 
 	test('a normal hidden auxiliary window keeps its bounds and is neither maximized nor shown', () => {
@@ -329,7 +362,10 @@ suite('BaseWindow - hidden window mode', () => {
 		});
 	}
 
-	for (const [mode, name] of [[FocusMode.Notify, 'Notify'], [FocusMode.Force, 'Force']] as const) {
+	for (const [mode, name] of [
+		[FocusMode.Notify, 'Notify'],
+		[FocusMode.Force, 'Force']
+	] as const) {
 		test(`focus with mode ${name} touches neither window nor application when hidden`, () => {
 			const { window, show, focus } = createWindow(true);
 			const notifyFocus = sinon.spy(window as unknown as { showNotifyFocus(): void }, 'showNotifyFocus');

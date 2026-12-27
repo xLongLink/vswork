@@ -22,7 +22,7 @@ export function buildAnnotationsUri(sessionUri: URI): URI {
 	return ResourceURI.from({
 		scheme: AHP_ANNOTATIONS_SCHEME,
 		authority: LEGACY_SESSION_AUTHORITY,
-		path: `/${encodeBase64(VSBuffer.fromString(sessionUri), false, true)}`,
+		path: `/${encodeBase64(VSBuffer.fromString(sessionUri), false, true)}`
 	}).toString();
 }
 

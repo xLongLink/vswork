@@ -49,7 +49,7 @@ suite('Enable/DisableWindowAlwaysOnTopAction', () => {
 
 		assert.deepStrictEqual(setWindowAlwaysOnTop.args, [
 			[true, { targetWindowId: mainWindow.vscodeWindowId }],
-			[false, { targetWindowId: mainWindow.vscodeWindowId }],
+			[false, { targetWindowId: mainWindow.vscodeWindowId }]
 		]);
 	});
 
@@ -57,23 +57,30 @@ suite('Enable/DisableWindowAlwaysOnTopAction', () => {
 		const shownIn = (desc: Readonly<IAction2Options>, values: Record<string, ContextKeyValue>) => {
 			const menus = Array.isArray(desc.menu) ? desc.menu : desc.menu ? [desc.menu] : [];
 			return menus
-				.filter(menu => menu.id === MenuId.LayoutControlMenu && menu.when?.evaluate({ getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined } satisfies IContext) !== false)
+				.filter(
+					menu =>
+						menu.id === MenuId.LayoutControlMenu &&
+						menu.when?.evaluate({ getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined } satisfies IContext) !== false
+				)
 				.map(menu => menu.order);
 		};
 		const states = {
 			mainWindow: { [IsAuxiliaryWindowContext.key]: false, [IsWindowAlwaysOnTopContext.key]: false },
 			mainWindowOnTop: { [IsAuxiliaryWindowContext.key]: false, [IsWindowAlwaysOnTopContext.key]: true },
 			auxiliaryWindow: { [IsAuxiliaryWindowContext.key]: true, [IsWindowAlwaysOnTopContext.key]: false },
-			auxiliaryWindowOnTop: { [IsAuxiliaryWindowContext.key]: true, [IsWindowAlwaysOnTopContext.key]: true },
+			auxiliaryWindowOnTop: { [IsAuxiliaryWindowContext.key]: true, [IsWindowAlwaysOnTopContext.key]: true }
 		};
 		const enable = new EnableWindowAlwaysOnTopAction().desc;
 		const disable = new DisableWindowAlwaysOnTopAction().desc;
 
-		assert.deepStrictEqual(Object.fromEntries(Object.entries(states).map(([name, values]) => [name, { enable: shownIn(enable, values), disable: shownIn(disable, values) }])), {
-			mainWindow: { enable: [], disable: [] },
-			mainWindowOnTop: { enable: [], disable: [-1] },
-			auxiliaryWindow: { enable: [1], disable: [] },
-			auxiliaryWindowOnTop: { enable: [], disable: [1] },
-		});
+		assert.deepStrictEqual(
+			Object.fromEntries(Object.entries(states).map(([name, values]) => [name, { enable: shownIn(enable, values), disable: shownIn(disable, values) }])),
+			{
+				mainWindow: { enable: [], disable: [] },
+				mainWindowOnTop: { enable: [], disable: [-1] },
+				auxiliaryWindow: { enable: [1], disable: [] },
+				auxiliaryWindowOnTop: { enable: [], disable: [1] }
+			}
+		);
 	});
 });

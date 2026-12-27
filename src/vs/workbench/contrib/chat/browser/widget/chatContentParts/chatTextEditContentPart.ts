@@ -34,7 +34,10 @@ const ICodeCompareModelService = createDecorator<ICodeCompareModelService>('ICod
 
 interface ICodeCompareModelService {
 	_serviceBrand: undefined;
-	createModel(response: IChatResponseViewModel, chatTextEdit: IChatTextEditGroup): Promise<IReference<{ originalSha1: string; original: IResolvedTextEditorModel; modified: IResolvedTextEditorModel }>>;
+	createModel(
+		response: IChatResponseViewModel,
+		chatTextEdit: IChatTextEditGroup
+	): Promise<IReference<{ originalSha1: string; original: IResolvedTextEditorModel; modified: IResolvedTextEditorModel }>>;
 }
 
 export class ChatTextEditContentPart extends Disposable implements IChatContentPart {
@@ -48,7 +51,7 @@ export class ChatTextEditContentPart extends Disposable implements IChatContentP
 		diffEditorPool: DiffEditorPool,
 		currentWidth: number,
 		@ICodeCompareModelService private readonly codeCompareModelService: ICodeCompareModelService,
-		@IChatEditPresentationService editPresentationService: IChatEditPresentationService,
+		@IChatEditPresentationService editPresentationService: IChatEditPresentationService
 	) {
 		super();
 		const element = context.element;
@@ -58,11 +61,15 @@ export class ChatTextEditContentPart extends Disposable implements IChatContentP
 		// TODO@jrieken move this into the CompareCodeBlock and properly say what kind of changes happen
 		if (rendererOptions.renderTextEditsAsSummary?.(chatTextEdit.uri)) {
 			if (element.response.value.every(item => item.kind === 'textEditGroup')) {
-				this.domNode = $('.interactive-edits-summary', undefined, !element.isComplete
-					? ''
-					: element.isCanceled
-						? localize('edits0', "Making changes was aborted.")
-						: localize('editsSummary', "Made changes."));
+				this.domNode = $(
+					'.interactive-edits-summary',
+					undefined,
+					!element.isComplete
+						? ''
+						: element.isCanceled
+							? localize('edits0', 'Making changes was aborted.')
+							: localize('editsSummary', 'Made changes.')
+				);
 			} else {
 				this.domNode = $('div');
 			}
@@ -70,9 +77,15 @@ export class ChatTextEditContentPart extends Disposable implements IChatContentP
 			// TODO@roblourens this case is now handled outside this Part in ChatListRenderer, but can it be cleaned up?
 			// return;
 		} else {
-			this.presentation = this._register(editPresentationService.renderTextEdit(
-				chatTextEdit, element, () => this.codeCompareModelService.createModel(element, chatTextEdit), diffEditorPool, currentWidth,
-			));
+			this.presentation = this._register(
+				editPresentationService.renderTextEdit(
+					chatTextEdit,
+					element,
+					() => this.codeCompareModelService.createModel(element, chatTextEdit),
+					diffEditorPool,
+					currentWidth
+				)
+			);
 			this.domNode = this.presentation.domNode;
 		}
 	}
@@ -92,30 +105,35 @@ export class ChatTextEditContentPart extends Disposable implements IChatContentP
 }
 
 class CodeCompareModelService implements ICodeCompareModelService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
 		@ITextModelService private readonly textModelService: ITextModelService,
 		@IModelService private readonly modelService: IModelService,
-		@IChatService private readonly chatService: IChatService,
-	) { }
+		@IChatService private readonly chatService: IChatService
+	) {}
 
-	async createModel(element: IChatResponseViewModel, chatTextEdit: IChatTextEditGroup): Promise<IReference<{ originalSha1: string; original: IResolvedTextEditorModel; modified: IResolvedTextEditorModel }>> {
-
+	async createModel(
+		element: IChatResponseViewModel,
+		chatTextEdit: IChatTextEditGroup
+	): Promise<IReference<{ originalSha1: string; original: IResolvedTextEditorModel; modified: IResolvedTextEditorModel }>> {
 		const original = await this.textModelService.createModelReference(chatTextEdit.uri);
 
-		const modified = await this.textModelService.createModelReference((this.modelService.createModel(
-			createTextBufferFactoryFromSnapshot(original.object.textEditorModel.createSnapshot()),
-			{ languageId: original.object.textEditorModel.getLanguageId(), onDidChange: Event.None },
-			URI.from({ scheme: Schemas.vscodeChatCodeBlock, path: chatTextEdit.uri.path, query: generateUuid() }),
-			false
-		)).uri);
+		const modified = await this.textModelService.createModelReference(
+			this.modelService.createModel(
+				createTextBufferFactoryFromSnapshot(original.object.textEditorModel.createSnapshot()),
+				{ languageId: original.object.textEditorModel.getLanguageId(), onDidChange: Event.None },
+				URI.from({ scheme: Schemas.vscodeChatCodeBlock, path: chatTextEdit.uri.path, query: generateUuid() }),
+				false
+			).uri
+		);
 
-		const d = new RefCountedDisposable(toDisposable(() => {
-			original.dispose();
-			modified.dispose();
-		}));
+		const d = new RefCountedDisposable(
+			toDisposable(() => {
+				original.dispose();
+				modified.dispose();
+			})
+		);
 
 		// compute the sha1 of the original model
 		let originalSha1: string = '';
@@ -168,7 +186,7 @@ class CodeCompareModelService implements ICodeCompareModelService {
 			},
 			dispose() {
 				d.release();
-			},
+			}
 		};
 	}
 }

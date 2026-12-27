@@ -25,7 +25,6 @@ interface LineMappings {
 export type ChangedLineRange = Pick<vscode.TextDiffChange, 'originalRange' | 'modifiedRange'>;
 
 export class MarkdownPreviewLineDiffProvider {
-
 	readonly #originalDocument: vscode.TextDocument;
 	readonly #modifiedDocument: vscode.TextDocument;
 
@@ -33,10 +32,7 @@ export class MarkdownPreviewLineDiffProvider {
 	#cachedModifiedVersion = -1;
 	#cachedLineChanges: Promise<LineChanges> | undefined;
 
-	public constructor(
-		originalDocument: vscode.TextDocument,
-		modifiedDocument: vscode.TextDocument,
-	) {
+	public constructor(originalDocument: vscode.TextDocument, modifiedDocument: vscode.TextDocument) {
 		this.#originalDocument = originalDocument;
 		this.#modifiedDocument = modifiedDocument;
 	}
@@ -77,7 +73,11 @@ export class MarkdownPreviewLineDiffProvider {
 	}
 
 	#getLineChanges(): Promise<LineChanges> {
-		if (!this.#cachedLineChanges || this.#cachedOriginalVersion !== this.#originalDocument.version || this.#cachedModifiedVersion !== this.#modifiedDocument.version) {
+		if (
+			!this.#cachedLineChanges ||
+			this.#cachedOriginalVersion !== this.#originalDocument.version ||
+			this.#cachedModifiedVersion !== this.#modifiedDocument.version
+		) {
 			this.#cachedOriginalVersion = this.#originalDocument.version;
 			this.#cachedModifiedVersion = this.#modifiedDocument.version;
 			this.#cachedLineChanges = computeLineChanges(this.#originalDocument, this.#modifiedDocument);
@@ -90,7 +90,7 @@ export class MarkdownPreviewLineDiffProvider {
 async function computeLineChanges(originalDocument: vscode.TextDocument, modifiedDocument: vscode.TextDocument): Promise<LineChanges> {
 	const diff = vscode.workspace.getTextDiff(originalDocument, modifiedDocument, {
 		ignoreTrimWhitespace: false,
-		maxComputationTimeMs: 5000,
+		maxComputationTimeMs: 5000
 	});
 
 	const originalLineCount = originalDocument.lineCount;
@@ -148,7 +148,13 @@ async function computeLineChanges(originalDocument: vscode.TextDocument, modifie
 	return { added, deleted, changedLineRanges, originalInnerChanges, modifiedInnerChanges, changeIndicators, ...mappings };
 }
 
-function createChangeIndicators(ranges: readonly ChangedLineRange[], originalDocument: vscode.TextDocument, modifiedDocument: vscode.TextDocument, originalInnerChanges: readonly MarkdownPreviewInnerChange[], modifiedInnerChanges: readonly MarkdownPreviewInnerChange[]): MarkdownPreviewChangeIndicator[] {
+function createChangeIndicators(
+	ranges: readonly ChangedLineRange[],
+	originalDocument: vscode.TextDocument,
+	modifiedDocument: vscode.TextDocument,
+	originalInnerChanges: readonly MarkdownPreviewInnerChange[],
+	modifiedInnerChanges: readonly MarkdownPreviewInnerChange[]
+): MarkdownPreviewChangeIndicator[] {
 	return ranges.map(range => {
 		const modifiedLineCount = range.modifiedRange.end.line - range.modifiedRange.start.line;
 		return {
@@ -159,7 +165,7 @@ function createChangeIndicators(ranges: readonly ChangedLineRange[], originalDoc
 			originalInnerChanges: getRelativeInnerChanges(originalInnerChanges, range.originalRange),
 			modifiedContent: getLineRangeText(modifiedDocument, range.modifiedRange),
 			modifiedInnerChanges: getRelativeInnerChanges(modifiedInnerChanges, range.modifiedRange),
-			type: modifiedLineCount === 0 ? 'deletion' : 'modification',
+			type: modifiedLineCount === 0 ? 'deletion' : 'modification'
 		};
 	});
 }
@@ -171,14 +177,18 @@ function getRelativeInnerChanges(innerChanges: readonly MarkdownPreviewInnerChan
 			relativeInnerChanges.push({
 				line: change.line - range.start.line,
 				startColumn: change.startColumn,
-				endColumn: change.endColumn,
+				endColumn: change.endColumn
 			});
 		}
 	}
 	return relativeInnerChanges.length ? relativeInnerChanges : undefined;
 }
 
-function splitChangedLineRangesByMarkdownBlocks(ranges: readonly ChangedLineRange[], originalDocument: vscode.TextDocument, modifiedDocument: vscode.TextDocument): ChangedLineRange[] {
+function splitChangedLineRangesByMarkdownBlocks(
+	ranges: readonly ChangedLineRange[],
+	originalDocument: vscode.TextDocument,
+	modifiedDocument: vscode.TextDocument
+): ChangedLineRange[] {
 	const splitRanges: ChangedLineRange[] = [];
 	for (const range of ranges) {
 		const originalBlocks = getNonBlankLineRanges(originalDocument, range.originalRange);
@@ -187,7 +197,7 @@ function splitChangedLineRangesByMarkdownBlocks(ranges: readonly ChangedLineRang
 			for (let i = 0; i < originalBlocks.length; ++i) {
 				splitRanges.push({
 					originalRange: originalBlocks[i],
-					modifiedRange: modifiedBlocks[i],
+					modifiedRange: modifiedBlocks[i]
 				});
 			}
 		} else {
@@ -254,7 +264,7 @@ function collectInnerChangesForSide(range: vscode.Range, out: MarkdownPreviewInn
 function createEmptyLineMappings(originalLineCount: number, modifiedLineCount: number): LineMappings {
 	return {
 		originalToModified: new Array<number>(originalLineCount),
-		modifiedToOriginal: new Array<number>(modifiedLineCount),
+		modifiedToOriginal: new Array<number>(modifiedLineCount)
 	};
 }
 
@@ -292,7 +302,7 @@ function translateLine(line: number, mappings: readonly number[], targetLineCoun
 		return clampLine(mappedLine + progress, targetLineCount);
 	}
 
-	return clampLine(mappedLine + ((nextMappedLine - mappedLine) * progress), targetLineCount);
+	return clampLine(mappedLine + (nextMappedLine - mappedLine) * progress, targetLineCount);
 }
 
 function clampLine(line: number, lineCount: number): number {

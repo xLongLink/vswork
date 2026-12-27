@@ -29,9 +29,22 @@ import { NullTelemetryService } from '../../../../../../../platform/telemetry/co
 import { TestTelemetryService as RecordingTelemetryService } from '../../../../../../../platform/telemetry/test/common/testTelemetryService.js';
 import { defaultButtonStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
-import { ChatInputNotificationActionKind, ChatInputNotificationSeverity, IChatInputNotification, IChatInputNotificationBody, IChatInputNotificationContext, IChatInputNotificationModelState, IChatInputNotificationService, matchesModelIdentifier } from '../../../../browser/widget/input/chatInputNotificationService.js';
+import {
+	ChatInputNotificationActionKind,
+	ChatInputNotificationSeverity,
+	IChatInputNotification,
+	IChatInputNotificationBody,
+	IChatInputNotificationContext,
+	IChatInputNotificationModelState,
+	IChatInputNotificationService,
+	matchesModelIdentifier
+} from '../../../../browser/widget/input/chatInputNotificationService.js';
 import { ChatInputPart } from '../../../../browser/widget/input/chatInputPart.js';
-import { ChatInputNotificationWidget, IChatInputNotificationDelegate, IChatInputNotificationModelSelection } from '../../../../browser/widget/input/chatInputNotificationWidget.js';
+import {
+	ChatInputNotificationWidget,
+	IChatInputNotificationDelegate,
+	IChatInputNotificationModelSelection
+} from '../../../../browser/widget/input/chatInputNotificationWidget.js';
 import { isByokModel } from '../../../../common/chatSelectedModel.js';
 import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelConfigurationSchema } from '../../../../common/languageModels.js';
 import { localChatSessionType, SessionType } from '../../../../common/chatSessionsService.js';
@@ -78,7 +91,7 @@ suite('ChatInputNotificationWidget', () => {
 			isTransientChat: false,
 			sessionStarted: false,
 			modelState: { currentModel: undefined, models: [] },
-			...overrides,
+			...overrides
 		};
 	}
 
@@ -86,19 +99,21 @@ suite('ChatInputNotificationWidget', () => {
 		return !context.modelState.currentModel || !isByokModel(context.modelState.currentModel.metadata);
 	}
 
-	function modelSelection(options: {
-		readonly state?: IObservable<IChatInputNotificationModelState>;
-		readonly currentModel?: ILanguageModelChatMetadataAndIdentifier;
-		readonly models?: readonly ILanguageModelChatMetadataAndIdentifier[];
-		readonly openPicker?: () => void;
-		readonly selectModel?: (modelIdentifier: string) => boolean;
-		readonly applyModelConfiguration?: (modelIdentifier: string, values: IStringDictionary<unknown>) => Promise<void>;
-	} = {}): IChatInputNotificationModelSelection {
+	function modelSelection(
+		options: {
+			readonly state?: IObservable<IChatInputNotificationModelState>;
+			readonly currentModel?: ILanguageModelChatMetadataAndIdentifier;
+			readonly models?: readonly ILanguageModelChatMetadataAndIdentifier[];
+			readonly openPicker?: () => void;
+			readonly selectModel?: (modelIdentifier: string) => boolean;
+			readonly applyModelConfiguration?: (modelIdentifier: string, values: IStringDictionary<unknown>) => Promise<void>;
+		} = {}
+	): IChatInputNotificationModelSelection {
 		return {
 			state: options.state ?? constObservable({ currentModel: options.currentModel, models: options.models ?? [] }),
-			openPicker: options.openPicker ?? (() => { }),
+			openPicker: options.openPicker ?? (() => {}),
 			selectModel: options.selectModel ?? (() => true),
-			applyModelConfiguration: options.applyModelConfiguration,
+			applyModelConfiguration: options.applyModelConfiguration
 		};
 	}
 
@@ -112,9 +127,11 @@ suite('ChatInputNotificationWidget', () => {
 			instantiationService.stub(ILogService, logService);
 		}
 
-		const childInstantiationService = store.add(instantiationService.createChild(new ServiceCollection(
-			[IChatInputNotificationService, new SyncDescriptor(descriptor.ctor, descriptor.staticArguments)]
-		)));
+		const childInstantiationService = store.add(
+			instantiationService.createChild(
+				new ServiceCollection([IChatInputNotificationService, new SyncDescriptor(descriptor.ctor, descriptor.staticArguments)])
+			)
+		);
 		const notificationService = childInstantiationService.get(IChatInputNotificationService);
 		store.add(notificationService as IChatInputNotificationService & IDisposable);
 		return notificationService;
@@ -124,7 +141,7 @@ suite('ChatInputNotificationWidget', () => {
 		const notificationService = createNotificationService();
 		const sessionResource = URI.parse('agent-host-codex:/locked');
 		const input = observableValue<AgentChatInputState | undefined>('input', { kind: 'checking' });
-		store.add(new AgentHostChatInputState(sessionResource, input, async () => { }, notificationService));
+		store.add(new AgentHostChatInputState(sessionResource, input, async () => {}, notificationService));
 		notificationService.setNotification({
 			id: 'sandbox-warning',
 			severity: ChatInputNotificationSeverity.Warning,
@@ -133,7 +150,7 @@ suite('ChatInputNotificationWidget', () => {
 			actions: [],
 			dismissible: true,
 			autoDismissOnMessage: false,
-			sessionResources: [sessionResource],
+			sessionResources: [sessionResource]
 		});
 		const snapshot = () => {
 			const notice = notificationService.getActiveNotification();
@@ -145,12 +162,15 @@ suite('ChatInputNotificationWidget', () => {
 		input.set({ kind: 'checking' }, undefined);
 		const rechecking = snapshot();
 		input.set(undefined, undefined);
-		assert.deepStrictEqual({ checking, locked, rechecking, available: snapshot() }, {
-			checking: { message: 'Checking Conversation', actions: [] },
-			locked: { message: 'This chat is open in another app', actions: ['Retry'] },
-			rechecking: { message: 'This chat is open in another app', actions: ['Retry'] },
-			available: { message: 'Sandboxing is unavailable in this environment', actions: [] },
-		});
+		assert.deepStrictEqual(
+			{ checking, locked, rechecking, available: snapshot() },
+			{
+				checking: { message: 'Checking Conversation', actions: [] },
+				locked: { message: 'This chat is open in another app', actions: ['Retry'] },
+				rechecking: { message: 'This chat is open in another app', actions: ['Retry'] },
+				available: { message: 'Sandboxing is unavailable in this environment', actions: [] }
+			}
+		);
 	});
 
 	test('reactively applies session type filter when pending delegation target changes', () => {
@@ -171,7 +191,7 @@ suite('ChatInputNotificationWidget', () => {
 			actions: [],
 			dismissible: false,
 			autoDismissOnMessage: false,
-			sessionTypes: [localChatSessionType],
+			sessionTypes: [localChatSessionType]
 		});
 
 		assert.strictEqual(widget.domNode.querySelector('.chat-input-notification-header')?.textContent, 'Local only');
@@ -192,10 +212,12 @@ suite('ChatInputNotificationWidget', () => {
 		instantiationService.stub(ICommandService, new TestCommandService());
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
 
-		store.add(instantiationService.createInstance(ChatInputNotificationWidget, {
-			modelTargetChatSessionType: currentSessionType,
-			onDidChangeVisibility: visible => visibilityChanges.push(visible),
-		}));
+		store.add(
+			instantiationService.createInstance(ChatInputNotificationWidget, {
+				modelTargetChatSessionType: currentSessionType,
+				onDidChangeVisibility: visible => visibilityChanges.push(visible)
+			})
+		);
 
 		notificationService.setNotification({
 			id: 'local-only',
@@ -205,7 +227,7 @@ suite('ChatInputNotificationWidget', () => {
 			actions: [],
 			dismissible: false,
 			autoDismissOnMessage: false,
-			sessionTypes: [localChatSessionType],
+			sessionTypes: [localChatSessionType]
 		});
 		currentSessionType.set(SessionType.AgentHostCopilot, undefined);
 
@@ -223,10 +245,12 @@ suite('ChatInputNotificationWidget', () => {
 		instantiationService.stub(ICommandService, new TestCommandService());
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
 
-		const widget = store.add(instantiationService.createInstance(ChatInputNotificationWidget, {
-			modelTargetChatSessionType: currentSessionType,
-			sessionResource: currentSessionResource,
-		}));
+		const widget = store.add(
+			instantiationService.createInstance(ChatInputNotificationWidget, {
+				modelTargetChatSessionType: currentSessionType,
+				sessionResource: currentSessionResource
+			})
+		);
 
 		notificationService.setNotification({
 			id: 'first-session-only',
@@ -236,7 +260,7 @@ suite('ChatInputNotificationWidget', () => {
 			actions: [],
 			dismissible: false,
 			autoDismissOnMessage: false,
-			sessionResources: [firstSession],
+			sessionResources: [firstSession]
 		});
 
 		assert.strictEqual(widget.domNode.querySelector('.chat-input-notification-header')?.textContent, 'First session only');
@@ -260,7 +284,7 @@ suite('ChatInputNotificationWidget', () => {
 			description: undefined,
 			actions: [],
 			dismissible: false,
-			autoDismissOnMessage: false,
+			autoDismissOnMessage: false
 		});
 		notificationService.setNotification({
 			id: 'promotion',
@@ -270,17 +294,20 @@ suite('ChatInputNotificationWidget', () => {
 			actions: [],
 			dismissible: false,
 			autoDismissOnMessage: false,
-			when: context => context.deferredNotificationsEnabled,
+			when: context => context.deferredNotificationsEnabled
 		});
 
 		const renderedText = () => widget.domNode.querySelector('.chat-input-notification-header')?.textContent;
 		const before = renderedText();
 		deferredNotificationsEnabled.set(true, undefined);
 
-		assert.deepStrictEqual({ before, after: renderedText() }, {
-			before: 'Ordinary notification',
-			after: 'Model promotion',
-		});
+		assert.deepStrictEqual(
+			{ before, after: renderedText() },
+			{
+				before: 'Ordinary notification',
+				after: 'Model promotion'
+			}
+		);
 	});
 
 	test('skips notifications that opt out of transient chats without hiding others', () => {
@@ -292,10 +319,13 @@ suite('ChatInputNotificationWidget', () => {
 		const persistent = widget.domNode.querySelector('.chat-input-notification-header')?.textContent;
 		isTransientChat.set(true, undefined);
 
-		assert.deepStrictEqual({ persistent, transient: widget.domNode.querySelector('.chat-input-notification-header')?.textContent }, {
-			persistent: 'Model promotion',
-			transient: 'Ordinary notification',
-		});
+		assert.deepStrictEqual(
+			{ persistent, transient: widget.domNode.querySelector('.chat-input-notification-header')?.textContent },
+			{
+				persistent: 'Model promotion',
+				transient: 'Ordinary notification'
+			}
+		);
 	});
 
 	test('reactively hides notifications that opt out of started sessions', () => {
@@ -308,10 +338,13 @@ suite('ChatInputNotificationWidget', () => {
 		const before = rendered();
 		sessionStarted.set(true, undefined);
 
-		assert.deepStrictEqual({ before, after: rendered() }, {
-			before: 'Model promotion',
-			after: 'Ordinary notification',
-		});
+		assert.deepStrictEqual(
+			{ before, after: rendered() },
+			{
+				before: 'Model promotion',
+				after: 'Ordinary notification'
+			}
+		);
 	});
 
 	test('reactively hides notifications that opt out of BYOK models', () => {
@@ -329,12 +362,15 @@ suite('ChatInputNotificationWidget', () => {
 		const byok = rendered();
 		modelState.set({ currentModel: makeModel('copilot', false), models: [] }, undefined);
 
-		assert.deepStrictEqual({ unresolved, copilot, byok, backToCopilot: rendered() }, {
-			unresolved: 'Credits at 88%',
-			copilot: 'Credits at 88%',
-			byok: 'Ordinary notification',
-			backToCopilot: 'Credits at 88%',
-		});
+		assert.deepStrictEqual(
+			{ unresolved, copilot, byok, backToCopilot: rendered() },
+			{
+				unresolved: 'Credits at 88%',
+				copilot: 'Credits at 88%',
+				byok: 'Ordinary notification',
+				backToCopilot: 'Credits at 88%'
+			}
+		);
 	});
 
 	test('standard workbench defers notifications for the first session only', () => {
@@ -345,11 +381,11 @@ suite('ChatInputNotificationWidget', () => {
 			options: { isSessionsWindow: false },
 			chatService: { hasSessions: () => hasSessions },
 			_deferredNotificationsEnabled: deferredNotificationsEnabled,
-			_isFirstWorkbenchSession: undefined as boolean | undefined,
+			_isFirstWorkbenchSession: undefined as boolean | undefined
 		};
 		const update = Reflect.get(ChatInputPart.prototype, 'updateDeferredNotificationsEligibility') as (
 			this: typeof harness,
-			event?: { previousSessionResource: URI | undefined; currentSessionResource: URI | undefined },
+			event?: { previousSessionResource: URI | undefined; currentSessionResource: URI | undefined }
 		) => void;
 		const untitled = URI.parse('agent-host-copilotcli:/untitled-1');
 		const materialized = URI.parse('agent-host-copilotcli:/session-1');
@@ -362,21 +398,24 @@ suite('ChatInputNotificationWidget', () => {
 		const materializedFirstSession = deferredNotificationsEnabled.get();
 		update.call(harness, { previousSessionResource: materialized, currentSessionResource: second });
 
-		assert.deepStrictEqual({
-			firstSession,
-			materializedFirstSession,
-			secondSession: deferredNotificationsEnabled.get(),
-		}, {
-			firstSession: false,
-			materializedFirstSession: false,
-			secondSession: true,
-		});
+		assert.deepStrictEqual(
+			{
+				firstSession,
+				materializedFirstSession,
+				secondSession: deferredNotificationsEnabled.get()
+			},
+			{
+				firstSession: false,
+				materializedFirstSession: false,
+				secondSession: true
+			}
+		);
 	});
 
 	test('session chats bypass the workbench first-session gate, in the Agents window and in other windows', () => {
 		const update = Reflect.get(ChatInputPart.prototype, 'updateDeferredNotificationsEligibility') as (
 			this: object,
-			event?: { previousSessionResource: URI | undefined; currentSessionResource: URI | undefined },
+			event?: { previousSessionResource: URI | undefined; currentSessionResource: URI | undefined }
 		) => void;
 		const enabledFor = (isSessionsWindow: boolean, isSessionsChat: boolean) => {
 			const deferredNotificationsEnabled = observableValue('deferredNotificationsEnabled', false);
@@ -385,12 +424,15 @@ suite('ChatInputNotificationWidget', () => {
 				options: { isSessionsWindow: isSessionsChat },
 				chatService: { hasSessions: () => false },
 				_deferredNotificationsEnabled: deferredNotificationsEnabled,
-				_isFirstWorkbenchSession: undefined as boolean | undefined,
+				_isFirstWorkbenchSession: undefined as boolean | undefined
 			});
 			return deferredNotificationsEnabled.get();
 		};
 
-		assert.deepStrictEqual({ agentsWindow: enabledFor(true, true), sessionChatInEditorWindow: enabledFor(false, true) }, { agentsWindow: true, sessionChatInEditorWindow: true });
+		assert.deepStrictEqual(
+			{ agentsWindow: enabledFor(true, true), sessionChatInEditorWindow: enabledFor(false, true) },
+			{ agentsWindow: true, sessionChatInEditorWindow: true }
+		);
 	});
 
 	test('renders markdown descriptions as rich content', () => {
@@ -409,22 +451,25 @@ suite('ChatInputNotificationWidget', () => {
 			description: new MarkdownString('Consider a new chat. [Learn more](https://aka.ms/learn)'),
 			actions: [],
 			dismissible: false,
-			autoDismissOnMessage: false,
+			autoDismissOnMessage: false
 		});
 
 		const description = widget.domNode.querySelector('.chat-input-notification-description');
 		const link = description?.querySelector('a');
-		assert.deepStrictEqual({
-			text: description?.textContent,
-			markdown: !!description?.querySelector('.chat-input-notification-description-markdown'),
-			linkText: link?.textContent,
-			linkHref: link?.getAttribute('data-href') ?? link?.getAttribute('href'),
-		}, {
-			text: 'Consider a new chat. Learn more',
-			markdown: true,
-			linkText: 'Learn more',
-			linkHref: 'https://aka.ms/learn',
-		});
+		assert.deepStrictEqual(
+			{
+				text: description?.textContent,
+				markdown: !!description?.querySelector('.chat-input-notification-description-markdown'),
+				linkText: link?.textContent,
+				linkHref: link?.getAttribute('data-href') ?? link?.getAttribute('href')
+			},
+			{
+				text: 'Consider a new chat. Learn more',
+				markdown: true,
+				linkText: 'Learn more',
+				linkHref: 'https://aka.ms/learn'
+			}
+		);
 	});
 
 	test('escaped diagnostic text is selectable and support links open with mouse and keyboard', () => {
@@ -438,7 +483,7 @@ suite('ChatInputNotificationWidget', () => {
 			open: async (link: URI | string, options?: OpenOptions) => {
 				opened.push({ link: link.toString(), allowCommands: options?.allowCommands });
 				return true;
-			},
+			}
 		});
 
 		const container = dom.append(document.body, dom.$('.monaco-workbench'));
@@ -455,7 +500,7 @@ suite('ChatInputNotificationWidget', () => {
 			description: new MarkdownString().appendText('Update Windows: ').appendLink(url, url).appendText(' [not a command](command:evil) <b>literal</b>'),
 			actions: [],
 			dismissible: true,
-			autoDismissOnMessage: false,
+			autoDismissOnMessage: false
 		});
 
 		const title = widget.domNode.querySelector<HTMLElement>('.chat-input-notification-title');
@@ -468,21 +513,27 @@ suite('ChatInputNotificationWidget', () => {
 		link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 		const titleStyle = dom.getWindow(title).getComputedStyle(title);
 		const descriptionStyle = dom.getWindow(description).getComputedStyle(description);
-		assert.deepStrictEqual({
-			text: description.textContent?.replace(/\u00a0/g, ' '),
-			links: description.querySelectorAll('a').length,
-			titleSelection: titleStyle.userSelect || titleStyle.getPropertyValue('-webkit-user-select'),
-			descriptionSelection: descriptionStyle.userSelect || descriptionStyle.getPropertyValue('-webkit-user-select'),
-			focused,
-			opened,
-		}, {
-			text: reason,
-			links: 1,
-			titleSelection: 'text',
-			descriptionSelection: 'text',
-			focused: true,
-			opened: [{ link: url, allowCommands: false }, { link: url, allowCommands: false }],
-		});
+		assert.deepStrictEqual(
+			{
+				text: description.textContent?.replace(/\u00a0/g, ' '),
+				links: description.querySelectorAll('a').length,
+				titleSelection: titleStyle.userSelect || titleStyle.getPropertyValue('-webkit-user-select'),
+				descriptionSelection: descriptionStyle.userSelect || descriptionStyle.getPropertyValue('-webkit-user-select'),
+				focused,
+				opened
+			},
+			{
+				text: reason,
+				links: 1,
+				titleSelection: 'text',
+				descriptionSelection: 'text',
+				focused: true,
+				opened: [
+					{ link: url, allowCommands: false },
+					{ link: url, allowCommands: false }
+				]
+			}
+		);
 	});
 
 	test('auto-dismiss on message only applies to the sending session', () => {
@@ -490,7 +541,10 @@ suite('ChatInputNotificationWidget', () => {
 		const secondSession = URI.parse('vscode-chat-session://agent-host-copilotcli/session-2');
 		const notificationService = createNotificationService();
 
-		for (const [id, sessionResource] of [['first', firstSession], ['second', secondSession]] as const) {
+		for (const [id, sessionResource] of [
+			['first', firstSession],
+			['second', secondSession]
+		] as const) {
 			notificationService.setNotification({
 				id,
 				severity: ChatInputNotificationSeverity.Info,
@@ -499,19 +553,22 @@ suite('ChatInputNotificationWidget', () => {
 				actions: [],
 				dismissible: true,
 				autoDismissOnMessage: true,
-				sessionResources: [sessionResource],
+				sessionResources: [sessionResource]
 			});
 		}
 
 		notificationService.handleMessageSent(context({ sessionType: SessionType.AgentHostCopilot, sessionResource: firstSession }));
 
-		assert.deepStrictEqual({
-			inFirstSession: notificationService.getActiveNotification(n => n.id === 'first')?.id,
-			inSecondSession: notificationService.getActiveNotification(n => n.id === 'second')?.id,
-		}, {
-			inFirstSession: undefined,
-			inSecondSession: 'second',
-		});
+		assert.deepStrictEqual(
+			{
+				inFirstSession: notificationService.getActiveNotification(n => n.id === 'first')?.id,
+				inSecondSession: notificationService.getActiveNotification(n => n.id === 'second')?.id
+			},
+			{
+				inFirstSession: undefined,
+				inSecondSession: 'second'
+			}
+		);
 	});
 
 	test('auto-dismiss respects input-instance ownership even when two inputs show the same session', () => {
@@ -520,16 +577,26 @@ suite('ChatInputNotificationWidget', () => {
 		const owner = URI.from({ scheme: Schemas.vscodeChatInput, path: '/owner' });
 		const other = URI.from({ scheme: Schemas.vscodeChatInput, path: '/other' });
 		notificationService.setNotification({
-			id: 'owned', inputUri: owner, sessionResources: [sessionResource],
-			severity: ChatInputNotificationSeverity.Info, message: 'Owned notice', description: undefined,
-			actions: [], dismissible: true, autoDismissOnMessage: true,
+			id: 'owned',
+			inputUri: owner,
+			sessionResources: [sessionResource],
+			severity: ChatInputNotificationSeverity.Info,
+			message: 'Owned notice',
+			description: undefined,
+			actions: [],
+			dismissible: true,
+			autoDismissOnMessage: true
 		});
 		notificationService.handleMessageSent(context({ sessionResource, inputUri: other }));
 		const afterOtherInput = notificationService.getActiveNotification()?.id;
 		notificationService.handleMessageSent(context({ sessionResource, inputUri: owner }));
-		assert.deepStrictEqual({ afterOtherInput, afterOwner: notificationService.getActiveNotification() }, {
-			afterOtherInput: 'owned', afterOwner: undefined,
-		});
+		assert.deepStrictEqual(
+			{ afterOtherInput, afterOwner: notificationService.getActiveNotification() },
+			{
+				afterOtherInput: 'owned',
+				afterOwner: undefined
+			}
+		);
 	});
 
 	test('logs a producer dismissal failure without leaving the notice active', () => {
@@ -538,9 +605,16 @@ suite('ChatInputNotificationWidget', () => {
 		let errors = 0;
 		store.add(log.onError(() => errors++));
 		notificationService.setNotification({
-			id: 'owned', severity: ChatInputNotificationSeverity.Info, message: 'Owned notice', description: undefined,
-			actions: [], dismissible: true, autoDismissOnMessage: false,
-			onDismiss: () => { throw new Error('dismiss failed'); },
+			id: 'owned',
+			severity: ChatInputNotificationSeverity.Info,
+			message: 'Owned notice',
+			description: undefined,
+			actions: [],
+			dismissible: true,
+			autoDismissOnMessage: false,
+			onDismiss: () => {
+				throw new Error('dismiss failed');
+			}
 		});
 		notificationService.dismissNotification('owned');
 		assert.deepStrictEqual({ errors, active: notificationService.getActiveNotification() }, { errors: 1, active: undefined });
@@ -556,7 +630,7 @@ suite('ChatInputNotificationWidget', () => {
 			actions: [],
 			dismissible: true,
 			autoDismissOnMessage: true,
-			when: showForNonByokModels,
+			when: showForNonByokModels
 		};
 		notificationService.setNotification(notification);
 		notificationService.announceRendered(notification, notification);
@@ -567,17 +641,20 @@ suite('ChatInputNotificationWidget', () => {
 		const announcedAfterByokMessage = announcedById.has(notification.id);
 		notificationService.handleMessageSent(context({ modelState: { currentModel: makeModel('copilot', false), models: [] } }));
 
-		assert.deepStrictEqual({
-			afterByokMessage,
-			announcedAfterByokMessage,
-			afterCopilotMessage: notificationService.getActiveNotification()?.id,
-			announcedAfterCopilotMessage: announcedById.has(notification.id),
-		}, {
-			afterByokMessage: 'quota',
-			announcedAfterByokMessage: true,
-			afterCopilotMessage: undefined,
-			announcedAfterCopilotMessage: false,
-		});
+		assert.deepStrictEqual(
+			{
+				afterByokMessage,
+				announcedAfterByokMessage,
+				afterCopilotMessage: notificationService.getActiveNotification()?.id,
+				announcedAfterCopilotMessage: announcedById.has(notification.id)
+			},
+			{
+				afterByokMessage: 'quota',
+				announcedAfterByokMessage: true,
+				afterCopilotMessage: undefined,
+				announcedAfterCopilotMessage: false
+			}
+		);
 	});
 
 	/**
@@ -596,9 +673,19 @@ suite('ChatInputNotificationWidget', () => {
 			_serviceBrand: undefined,
 			onDidChange: onDidChange.event,
 			onDidDismiss: onDidDismiss.event,
-			setNotification(notification) { notifications.set(notification.id, notification); onDidChange.fire(); },
-			deleteNotification(id) { if (notifications.delete(id)) { onDidChange.fire(); } },
-			dismissNotification(id) { dismissed.push(id); onDidDismiss.fire(id); },
+			setNotification(notification) {
+				notifications.set(notification.id, notification);
+				onDidChange.fire();
+			},
+			deleteNotification(id) {
+				if (notifications.delete(id)) {
+					onDidChange.fire();
+				}
+			},
+			dismissNotification(id) {
+				dismissed.push(id);
+				onDidDismiss.fire(id);
+			},
 			getActiveNotification(filter) {
 				let active: IChatInputNotification | undefined;
 				for (const notification of notifications.values()) {
@@ -609,20 +696,24 @@ suite('ChatInputNotificationWidget', () => {
 				}
 				return active;
 			},
-			refresh() { },
-			handleMessageSent() { },
-			announceRendered(notification, body) { announced.push({ notification, body }); },
+			refresh() {},
+			handleMessageSent() {},
+			announceRendered(notification, body) {
+				announced.push({ notification, body });
+			}
 		};
 		return { service, announced, dismissed, set: (notification: IChatInputNotification) => service.setNotification(notification) };
 	}
 
-	function createWidget(options: {
-		delegate?: IChatInputNotificationDelegate;
-		commandService?: ICommandService;
-		telemetryService?: ITelemetryService;
-		logService?: ILogService;
-		accessibilityService?: IAccessibilityService;
-	} = {}) {
+	function createWidget(
+		options: {
+			delegate?: IChatInputNotificationDelegate;
+			commandService?: ICommandService;
+			telemetryService?: ITelemetryService;
+			logService?: ILogService;
+			accessibilityService?: IAccessibilityService;
+		} = {}
+	) {
 		const notificationService = createRecordingNotificationService();
 		const instantiationService = store.add(workbenchInstantiationService(undefined, store));
 		instantiationService.stub(IChatInputNotificationService, notificationService.service);
@@ -641,7 +732,7 @@ suite('ChatInputNotificationWidget', () => {
 	function makeModel(vendor: string, isBYOK: boolean, id = 'test-model'): ILanguageModelChatMetadataAndIdentifier {
 		return {
 			identifier: `${vendor}/${id}`,
-			metadata: { id, vendor, family: id, isBYOK } as ILanguageModelChatMetadata,
+			metadata: { id, vendor, family: id, isBYOK } as ILanguageModelChatMetadata
 		};
 	}
 
@@ -654,28 +745,46 @@ suite('ChatInputNotificationWidget', () => {
 		widget.domNode.style.setProperty('--vscode-editorError-foreground', 'rgb(200, 0, 0)');
 		const borders = [ChatInputNotificationSeverity.Warning, ChatInputNotificationSeverity.Error, ChatInputNotificationSeverity.Info].map(severity => {
 			notificationService.set({
-				id: 'frame', severity, message: 'Message', description: undefined, actions: [],
-				dismissible: false, autoDismissOnMessage: false,
+				id: 'frame',
+				severity,
+				message: 'Message',
+				description: undefined,
+				actions: [],
+				dismissible: false,
+				autoDismissOnMessage: false
 			});
 			const style = dom.getWindow(widget.domNode).getComputedStyle(widget.domNode);
-			return { width: style.borderBottomWidth, closed: style.borderBottomWidth === style.borderTopWidth && style.borderBottomColor === style.borderTopColor };
+			return {
+				width: style.borderBottomWidth,
+				closed: style.borderBottomWidth === style.borderTopWidth && style.borderBottomColor === style.borderTopColor
+			};
 		});
-		assert.deepStrictEqual(borders, [{ width: '1px', closed: true }, { width: '1px', closed: true }, { width: '0px', closed: false }]);
+		assert.deepStrictEqual(borders, [
+			{ width: '1px', closed: true },
+			{ width: '1px', closed: true },
+			{ width: '0px', closed: false }
+		]);
 	});
 
 	test('shows a non-dismissible required-model warning and clears it when a model becomes available', () => {
 		const state = observableValue<IChatInputNotificationModelState>('models', {
-			currentModel: undefined, models: [], agentModelPolicyError: 'The agent requires an available model.',
+			currentModel: undefined,
+			models: [],
+			agentModelPolicyError: 'The agent requires an available model.'
 		});
 		const { widget } = createWidget({ delegate: { modelSelection: modelSelection({ state }) } });
 		const blocked = {
 			message: widget.domNode.textContent?.includes('The agent requires an available model.'),
-			dismiss: widget.domNode.querySelector('[aria-label="Dismiss"]') !== null,
+			dismiss: widget.domNode.querySelector('[aria-label="Dismiss"]') !== null
 		};
 		state.set({ currentModel: undefined, models: [] }, undefined);
-		assert.deepStrictEqual({ blocked, cleared: widget.domNode.textContent }, {
-			blocked: { message: true, dismiss: false }, cleared: '',
-		});
+		assert.deepStrictEqual(
+			{ blocked, cleared: widget.domNode.textContent },
+			{
+				blocked: { message: true, dismiss: false },
+				cleared: ''
+			}
+		);
 	});
 
 	test('only marks a banner shown when its host becomes visible', () => {
@@ -688,14 +797,17 @@ suite('ChatInputNotificationWidget', () => {
 				hostVisible,
 				inputUri,
 				sessionResource: constObservable(sessionResource),
-				modelTargetChatSessionType: constObservable('remote-host-copilot'),
+				modelTargetChatSessionType: constObservable('remote-host-copilot')
 			},
-			telemetryService,
+			telemetryService
 		});
 		let shown = 0;
 		let shownContext: IChatInputNotificationContext | undefined;
 		showNotification(notificationService, {
-			id: 'promo', message: 'Sale', actions: [], onDidShow: context => {
+			id: 'promo',
+			message: 'Sale',
+			actions: [],
+			onDidShow: context => {
 				shown++;
 				shownContext = context;
 			}
@@ -705,12 +817,15 @@ suite('ChatInputNotificationWidget', () => {
 		hostVisible.set(true, undefined);
 		hostVisible.set(false, undefined);
 		hostVisible.set(true, undefined);
-		assert.deepStrictEqual({
-			whileHidden,
-			shown,
-			sameContents: widget.domNode.firstChild === contents,
-			impressions: telemetryService.events.filter(event => event.name === 'chatInputNotificationShown').length,
-		}, { whileHidden: 0, shown: 1, sameContents: true, impressions: 1 });
+		assert.deepStrictEqual(
+			{
+				whileHidden,
+				shown,
+				sameContents: widget.domNode.firstChild === contents,
+				impressions: telemetryService.events.filter(event => event.name === 'chatInputNotificationShown').length
+			},
+			{ whileHidden: 0, shown: 1, sameContents: true, impressions: 1 }
+		);
 		assert.deepStrictEqual(shownContext, context({ inputUri, sessionResource, sessionType: 'remote-host-copilot' }));
 	});
 
@@ -722,14 +837,14 @@ suite('ChatInputNotificationWidget', () => {
 
 	function showNotification(
 		notificationService: ReturnType<typeof createRecordingNotificationService>,
-		notification: Pick<IChatInputNotification, 'id' | 'message' | 'actions'> & Partial<IChatInputNotification>,
+		notification: Pick<IChatInputNotification, 'id' | 'message' | 'actions'> & Partial<IChatInputNotification>
 	): void {
 		notificationService.set({
 			severity: ChatInputNotificationSeverity.Info,
 			description: undefined,
 			dismissible: true,
 			autoDismissOnMessage: false,
-			...notification,
+			...notification
 		});
 	}
 
@@ -739,7 +854,7 @@ suite('ChatInputNotificationWidget', () => {
 		showNotification(notificationService, {
 			id: 'promo',
 			message: 'Promo',
-			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Use', commandId: 'test.usePromo', commandArgs: [{ modelIdentifier: 'm' }] }],
+			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Use', commandId: 'test.usePromo', commandArgs: [{ modelIdentifier: 'm' }] }]
 		});
 
 		const didDismiss = Event.toPromise(notificationService.service.onDidDismiss);
@@ -753,24 +868,38 @@ suite('ChatInputNotificationWidget', () => {
 	test('supports a leading primary action and a keyboard-reachable Ignore button with managed hover', () => {
 		const { notificationService, widget } = createWidget();
 		showNotification(notificationService, {
-			id: 'parallel', message: 'Run agents side by side',
-			actions: [{
-				kind: ChatInputNotificationActionKind.Command, label: 'Open Agents Window', commandId: 'test.open', primary: true,
-			}, {
-				kind: ChatInputNotificationActionKind.Command, label: 'Ignore', commandId: 'test.ignore', primary: false, tooltip: 'Don\'t Show Again',
-			}],
+			id: 'parallel',
+			message: 'Run agents side by side',
+			actions: [
+				{
+					kind: ChatInputNotificationActionKind.Command,
+					label: 'Open Agents Window',
+					commandId: 'test.open',
+					primary: true
+				},
+				{
+					kind: ChatInputNotificationActionKind.Command,
+					label: 'Ignore',
+					commandId: 'test.ignore',
+					primary: false,
+					tooltip: `Don't Show Again`
+				}
+			]
 		});
 		const buttons = [...widget.domNode.querySelectorAll<HTMLElement>('.chat-input-notification-action-button')];
-		assert.deepStrictEqual(buttons.map(button => ({
-			label: button.textContent,
-			secondary: button.classList.contains('secondary'),
-			background: button.style.backgroundColor,
-			tabIndex: button.tabIndex,
-			description: button.getAttribute('aria-description'),
-		})), [
-			{ label: 'Open Agents Window', secondary: false, background: defaultButtonStyles.buttonBackground, tabIndex: 0, description: null },
-			{ label: 'Ignore', secondary: true, background: '', tabIndex: 0, description: 'Don\'t Show Again' },
-		]);
+		assert.deepStrictEqual(
+			buttons.map(button => ({
+				label: button.textContent,
+				secondary: button.classList.contains('secondary'),
+				background: button.style.backgroundColor,
+				tabIndex: button.tabIndex,
+				description: button.getAttribute('aria-description')
+			})),
+			[
+				{ label: 'Open Agents Window', secondary: false, background: defaultButtonStyles.buttonBackground, tabIndex: 0, description: null },
+				{ label: 'Ignore', secondary: true, background: '', tabIndex: 0, description: `Don't Show Again` }
+			]
+		);
 		assert.ok(widget.domNode.querySelector('.chat-input-notification-dismiss'));
 	});
 
@@ -779,29 +908,34 @@ suite('ChatInputNotificationWidget', () => {
 		showNotification(notificationService, {
 			id: 'feedback',
 			message: 'Copilot preview',
-			actions: [{
-				kind: ChatInputNotificationActionKind.Command,
-				label: '$(thumbsup)',
-				ariaLabel: 'Helpful',
-				iconOnly: true,
-				tooltip: 'Helpful',
-				commandId: 'test.helpful',
-			}],
+			actions: [
+				{
+					kind: ChatInputNotificationActionKind.Command,
+					label: '$(thumbsup)',
+					ariaLabel: 'Helpful',
+					iconOnly: true,
+					tooltip: 'Helpful',
+					commandId: 'test.helpful'
+				}
+			]
 		});
 		const button = widget.domNode.querySelector<HTMLElement>('.chat-input-notification-action-button');
-		assert.deepStrictEqual({
-			icon: !!button?.querySelector('.codicon-thumbsup'),
-			iconOnly: button?.classList.contains('icon-only'),
-			compactActions: widget.domNode.querySelector('.chat-input-notification-actions')?.classList.contains('compact'),
-			ariaLabel: button?.getAttribute('aria-label'),
-			description: button?.getAttribute('aria-description'),
-		}, {
-			icon: true,
-			iconOnly: true,
-			compactActions: true,
-			ariaLabel: 'Copilot preview Helpful',
-			description: null,
-		});
+		assert.deepStrictEqual(
+			{
+				icon: !!button?.querySelector('.codicon-thumbsup'),
+				iconOnly: button?.classList.contains('icon-only'),
+				compactActions: widget.domNode.querySelector('.chat-input-notification-actions')?.classList.contains('compact'),
+				ariaLabel: button?.getAttribute('aria-label'),
+				description: button?.getAttribute('aria-description')
+			},
+			{
+				icon: true,
+				iconOnly: true,
+				compactActions: true,
+				ariaLabel: 'Copilot preview Helpful',
+				description: null
+			}
+		);
 	});
 
 	for (const leading of [false, true]) {
@@ -810,20 +944,23 @@ suite('ChatInputNotificationWidget', () => {
 			showNotification(notificationService, {
 				id: 'feedback',
 				message: 'Copilot preview',
-				actions: [{
-					kind: ChatInputNotificationActionKind.Command,
-					label: 'Learn More',
-					commandId: 'test.learnMore',
-					primary: false,
-					leading,
-					filled: true,
-				}, {
-					kind: ChatInputNotificationActionKind.Command,
-					label: '$(thumbsup) Got it!',
-					ariaLabel: 'Got it!',
-					commandId: 'test.gotIt',
-					primary: true,
-				}],
+				actions: [
+					{
+						kind: ChatInputNotificationActionKind.Command,
+						label: 'Learn More',
+						commandId: 'test.learnMore',
+						primary: false,
+						leading,
+						filled: true
+					},
+					{
+						kind: ChatInputNotificationActionKind.Command,
+						label: '$(thumbsup) Got it!',
+						ariaLabel: 'Got it!',
+						commandId: 'test.gotIt',
+						primary: true
+					}
+				]
 			});
 			const actions = widget.domNode.querySelector('.chat-input-notification-actions');
 			const buttons = [...widget.domNode.querySelectorAll<HTMLElement>('.chat-input-notification-action-button')];
@@ -832,29 +969,50 @@ suite('ChatInputNotificationWidget', () => {
 			const hoverBackground = buttons[0].style.backgroundColor;
 			buttons[0].dispatchEvent(new MouseEvent('mouseout'));
 
-			assert.deepStrictEqual({
-				split: actions?.classList.contains('split'),
-				buttons: buttons.map(button => ({
-					label: button.textContent,
-					leading: button.classList.contains('leading'),
-					filled: button.classList.contains('filled'),
-					secondary: button.classList.contains('secondary'),
-					background: button.style.backgroundColor,
-					foreground: button.style.color,
-					ariaLabel: button.ariaLabel,
-					tabIndex: button.tabIndex,
-				})),
-				hoverBackground,
-				dismiss: { ariaLabel: dismiss?.ariaLabel, tabIndex: dismiss?.tabIndex },
-			}, {
-				split: leading,
-				buttons: [
-					{ label: 'Learn More', leading, filled: true, secondary: true, background: defaultButtonStyles.buttonSecondaryBackground, foreground: defaultButtonStyles.buttonSecondaryForeground, ariaLabel: 'Copilot preview Learn More', tabIndex: 0 },
-					{ label: 'Got it!', leading: false, filled: false, secondary: false, background: defaultButtonStyles.buttonBackground, foreground: defaultButtonStyles.buttonForeground, ariaLabel: 'Copilot preview Got it!', tabIndex: 0 },
-				],
-				hoverBackground: defaultButtonStyles.buttonSecondaryHoverBackground,
-				dismiss: { ariaLabel: 'Dismiss notification', tabIndex: 0 },
-			});
+			assert.deepStrictEqual(
+				{
+					split: actions?.classList.contains('split'),
+					buttons: buttons.map(button => ({
+						label: button.textContent,
+						leading: button.classList.contains('leading'),
+						filled: button.classList.contains('filled'),
+						secondary: button.classList.contains('secondary'),
+						background: button.style.backgroundColor,
+						foreground: button.style.color,
+						ariaLabel: button.ariaLabel,
+						tabIndex: button.tabIndex
+					})),
+					hoverBackground,
+					dismiss: { ariaLabel: dismiss?.ariaLabel, tabIndex: dismiss?.tabIndex }
+				},
+				{
+					split: leading,
+					buttons: [
+						{
+							label: 'Learn More',
+							leading,
+							filled: true,
+							secondary: true,
+							background: defaultButtonStyles.buttonSecondaryBackground,
+							foreground: defaultButtonStyles.buttonSecondaryForeground,
+							ariaLabel: 'Copilot preview Learn More',
+							tabIndex: 0
+						},
+						{
+							label: 'Got it!',
+							leading: false,
+							filled: false,
+							secondary: false,
+							background: defaultButtonStyles.buttonBackground,
+							foreground: defaultButtonStyles.buttonForeground,
+							ariaLabel: 'Copilot preview Got it!',
+							tabIndex: 0
+						}
+					],
+					hoverBackground: defaultButtonStyles.buttonSecondaryHoverBackground,
+					dismiss: { ariaLabel: 'Dismiss notification', tabIndex: 0 }
+				}
+			);
 		});
 	}
 
@@ -865,32 +1023,59 @@ suite('ChatInputNotificationWidget', () => {
 			id: 'feedback',
 			message: content.title,
 			actions: content.actions,
-			dismissible: content.dismissible,
+			dismissible: content.dismissible
 		});
 		const actions = widget.domNode.querySelector('.chat-input-notification-actions');
-		assert.deepStrictEqual({
-			split: actions?.classList.contains('split'),
-			compact: actions?.classList.contains('compact'),
-			dismiss: !!widget.domNode.querySelector('.chat-input-notification-dismiss'),
-			buttons: [...widget.domNode.querySelectorAll<HTMLElement>('.chat-input-notification-action-button')].map(button => ({
-				label: button.textContent,
-				leading: button.classList.contains('leading'),
-				outlined: button.classList.contains('outlined'),
-				filled: button.classList.contains('filled'),
-				iconOnly: button.classList.contains('icon-only'),
-				ariaLabel: button.ariaLabel,
-				tabIndex: button.tabIndex,
-			})),
-		}, {
-			split: true,
-			compact: true,
-			dismiss: false,
-			buttons: [
-				{ label: 'Learn More', leading: true, outlined: true, filled: false, iconOnly: false, ariaLabel: 'You\'re using a new Copilot experience Learn More', tabIndex: 0 },
-				{ label: 'Got it!', leading: false, outlined: false, filled: false, iconOnly: false, ariaLabel: 'You\'re using a new Copilot experience Got it!', tabIndex: 0 },
-				{ label: '', leading: false, outlined: false, filled: false, iconOnly: true, ariaLabel: 'You\'re using a new Copilot experience Not Helpful', tabIndex: 0 },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				split: actions?.classList.contains('split'),
+				compact: actions?.classList.contains('compact'),
+				dismiss: !!widget.domNode.querySelector('.chat-input-notification-dismiss'),
+				buttons: [...widget.domNode.querySelectorAll<HTMLElement>('.chat-input-notification-action-button')].map(button => ({
+					label: button.textContent,
+					leading: button.classList.contains('leading'),
+					outlined: button.classList.contains('outlined'),
+					filled: button.classList.contains('filled'),
+					iconOnly: button.classList.contains('icon-only'),
+					ariaLabel: button.ariaLabel,
+					tabIndex: button.tabIndex
+				}))
+			},
+			{
+				split: true,
+				compact: true,
+				dismiss: false,
+				buttons: [
+					{
+						label: 'Learn More',
+						leading: true,
+						outlined: true,
+						filled: false,
+						iconOnly: false,
+						ariaLabel: `You're using a new Copilot experience Learn More`,
+						tabIndex: 0
+					},
+					{
+						label: 'Got it!',
+						leading: false,
+						outlined: false,
+						filled: false,
+						iconOnly: false,
+						ariaLabel: `You're using a new Copilot experience Got it!`,
+						tabIndex: 0
+					},
+					{
+						label: '',
+						leading: false,
+						outlined: false,
+						filled: false,
+						iconOnly: true,
+						ariaLabel: `You're using a new Copilot experience Not Helpful`,
+						tabIndex: 0
+					}
+				]
+			}
+		);
 	});
 
 	test('actions without explicit commandArgs are executed with empty args', async () => {
@@ -899,7 +1084,7 @@ suite('ChatInputNotificationWidget', () => {
 		showNotification(notificationService, {
 			id: 'info',
 			message: 'Info',
-			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Upgrade', commandId: 'test.upgrade' }],
+			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Upgrade', commandId: 'test.upgrade' }]
 		});
 
 		const didDismiss = Event.toPromise(notificationService.service.onDidDismiss);
@@ -916,37 +1101,40 @@ suite('ChatInputNotificationWidget', () => {
 		showNotification(notificationService, {
 			id: 'setup',
 			message: 'Setup',
-			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Sign In', commandId: 'test.signIn', keepOpen: true }],
+			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Sign In', commandId: 'test.signIn', keepOpen: true }]
 		});
 
 		clickAction(widget);
 		await Promise.resolve();
 		await Promise.resolve();
 
-		assert.deepStrictEqual({
-			executed: commandService.executed,
-			dismissed: notificationService.dismissed,
-		}, {
-			executed: [{ id: 'test.signIn', args: [] }],
-			dismissed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				executed: commandService.executed,
+				dismissed: notificationService.dismissed
+			},
+			{
+				executed: [{ id: 'test.signIn', args: [] }],
+				dismissed: []
+			}
+		);
 	});
 
 	test('catches rejected command actions', async () => {
 		const logService = store.add(new RecordingLogService());
-		const commandService = new class extends TestCommandService {
+		const commandService = new (class extends TestCommandService {
 			override async executeCommand(id: string, ...args: unknown[]): Promise<undefined> {
 				await super.executeCommand(id, ...args);
 				throw new Error('command failed');
 			}
-		};
+		})();
 
 		const { notificationService, widget } = createWidget({ commandService, logService });
 		showNotification(notificationService, {
 			id: 'rejected-command',
 			message: 'Rejected command',
 			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Run', commandId: 'test.reject' }],
-			dismissible: false,
+			dismissible: false
 		});
 
 		const didLogError = Event.toPromise(logService.onError);
@@ -970,29 +1158,32 @@ suite('ChatInputNotificationWidget', () => {
 						switchedModels.push(modelIdentifier);
 						return true;
 					},
-					openPicker: () => pickerOpenCount++,
-				}),
-			},
+					openPicker: () => pickerOpenCount++
+				})
+			}
 		});
 
 		showNotification(notificationService, {
 			id: 'promo',
 			message: 'Promo',
-			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier(model.identifier) }],
+			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier(model.identifier) }]
 		});
 
 		clickAction(widget);
 		await Promise.resolve();
 
-		assert.deepStrictEqual({
-			switchedModels,
-			pickerOpenCount,
-			actionEvents: telemetryService.events.filter(event => event.name === 'chatInputNotificationAction').map(event => event.data),
-		}, {
-			switchedModels: ['vendor/model'],
-			pickerOpenCount: 0,
-			actionEvents: [{ id: 'promo', telemetryId: undefined, actionKind: ChatInputNotificationActionKind.SwitchToModel, actionId: '' }],
-		});
+		assert.deepStrictEqual(
+			{
+				switchedModels,
+				pickerOpenCount,
+				actionEvents: telemetryService.events.filter(event => event.name === 'chatInputNotificationAction').map(event => event.data)
+			},
+			{
+				switchedModels: ['vendor/model'],
+				pickerOpenCount: 0,
+				actionEvents: [{ id: 'promo', telemetryId: undefined, actionKind: ChatInputNotificationActionKind.SwitchToModel, actionId: '' }]
+			}
+		);
 	});
 
 	/** Clicks a switch-to-model action against one model and reports what the input did. */
@@ -1019,20 +1210,22 @@ suite('ChatInputNotificationWidget', () => {
 						return switched;
 					},
 					openPicker: () => pickerOpenCount++,
-					applyModelConfiguration: options.applyModelConfiguration,
-				}),
-			},
+					applyModelConfiguration: options.applyModelConfiguration
+				})
+			}
 		});
 
 		showNotification(notificationService, {
 			id: 'promo',
 			message: 'Promo',
-			actions: [{
-				label: 'Try Model',
-				kind: ChatInputNotificationActionKind.SwitchToModel,
-				matchesModel: matchesModelIdentifier(model.identifier),
-				config: options.config,
-			}],
+			actions: [
+				{
+					label: 'Try Model',
+					kind: ChatInputNotificationActionKind.SwitchToModel,
+					matchesModel: matchesModelIdentifier(model.identifier),
+					config: options.config
+				}
+			]
 		});
 
 		clickAction(widget);
@@ -1047,17 +1240,23 @@ suite('ChatInputNotificationWidget', () => {
 		await runSwitchAction({
 			schema: { properties: { thinkingLevel: { enum: ['low', 'high'] }, contextSize: {} } },
 			config: { thinkingLevel: 'high', contextSize: 272000, unknownKey: 1, thinkingLevelTypo: 'high' },
-			selectModel: () => { order.push('select'); return true; },
+			selectModel: () => {
+				order.push('select');
+				return true;
+			},
 			applyModelConfiguration: async (modelIdentifier, values) => {
 				order.push('configure');
 				applied.push({ modelIdentifier, values });
-			},
+			}
 		});
 
-		assert.deepStrictEqual({ applied, order }, {
-			applied: [{ modelIdentifier: 'vendor/model', values: { thinkingLevel: 'high', contextSize: 272000 } }],
-			order: ['select', 'configure'],
-		});
+		assert.deepStrictEqual(
+			{ applied, order },
+			{
+				applied: [{ modelIdentifier: 'vendor/model', values: { thinkingLevel: 'high', contextSize: 272000 } }],
+				order: ['select', 'configure']
+			}
+		);
 	});
 
 	test('does not configure a model it failed to switch to', async () => {
@@ -1067,7 +1266,9 @@ suite('ChatInputNotificationWidget', () => {
 			schema: { properties: { thinkingLevel: { enum: ['high'] } } },
 			config: { thinkingLevel: 'high' },
 			selectModel: () => false,
-			applyModelConfiguration: async () => { applyCount++; },
+			applyModelConfiguration: async () => {
+				applyCount++;
+			}
 		});
 
 		assert.deepStrictEqual({ applyCount, switchedModels }, { applyCount: 0, switchedModels: [] });
@@ -1077,7 +1278,9 @@ suite('ChatInputNotificationWidget', () => {
 		const result = await runSwitchAction({
 			schema: { properties: { thinkingLevel: { enum: ['high'] } } },
 			config: { thinkingLevel: 'high' },
-			applyModelConfiguration: async () => { throw new Error('storage failed'); },
+			applyModelConfiguration: async () => {
+				throw new Error('storage failed');
+			}
 		});
 
 		assert.deepStrictEqual(result, { switchedModels: ['vendor/model'], pickerOpenCount: 0 });
@@ -1094,33 +1297,43 @@ suite('ChatInputNotificationWidget', () => {
 			delegate: {
 				modelSelection: modelSelection({
 					models: [first, second],
-					selectModel: modelIdentifier => { switchedModels.push(modelIdentifier); return true; },
+					selectModel: modelIdentifier => {
+						switchedModels.push(modelIdentifier);
+						return true;
+					},
 					openPicker: () => pickerOpenCount++,
-					applyModelConfiguration: async () => { applyCount++; },
-				}),
-			},
+					applyModelConfiguration: async () => {
+						applyCount++;
+					}
+				})
+			}
 		});
 
 		showNotification(notificationService, {
 			id: 'promo',
 			message: 'Promo',
-			actions: [{
-				label: 'Try Model',
-				kind: ChatInputNotificationActionKind.SwitchToModel,
-				matchesModel: model => model.metadata.id === 'model',
-				config: { thinkingLevel: 'high' },
-				requireUniqueModel: true,
-			}],
+			actions: [
+				{
+					label: 'Try Model',
+					kind: ChatInputNotificationActionKind.SwitchToModel,
+					matchesModel: model => model.metadata.id === 'model',
+					config: { thinkingLevel: 'high' },
+					requireUniqueModel: true
+				}
+			]
 		});
 
 		clickAction(widget);
 		await new Promise<void>(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual({ switchedModels, applyCount, pickerOpenCount }, {
-			switchedModels: [],
-			applyCount: 0,
-			pickerOpenCount: 1,
-		});
+		assert.deepStrictEqual(
+			{ switchedModels, applyCount, pickerOpenCount },
+			{
+				switchedModels: [],
+				applyCount: 0,
+				pickerOpenCount: 1
+			}
+		);
 	});
 
 	test('resolves and announces body changes from the input model', () => {
@@ -1129,45 +1342,54 @@ suite('ChatInputNotificationWidget', () => {
 		const modelState = observableValue<IChatInputNotificationModelState>('modelState', { currentModel: manualModel, models: [autoModel, manualModel] });
 		const { notificationService, widget } = createWidget({
 			delegate: {
-				modelSelection: modelSelection({ state: modelState }),
-			},
+				modelSelection: modelSelection({ state: modelState })
+			}
 		});
 		const defaultBody = {
 			description: 'Set additional budget.',
-			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Manage Budget', commandId: 'test.manageBudget' }],
+			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Manage Budget', commandId: 'test.manageBudget' }]
 		} as const;
 		const switchBody = {
 			description: 'Switch to Auto.',
-			actions: [{ kind: ChatInputNotificationActionKind.SwitchToModel, label: 'Switch to Auto', matchesModel: (model: ILanguageModelChatMetadataAndIdentifier) => model.metadata.id === 'auto' }],
+			actions: [
+				{
+					kind: ChatInputNotificationActionKind.SwitchToModel,
+					label: 'Switch to Auto',
+					matchesModel: (model: ILanguageModelChatMetadataAndIdentifier) => model.metadata.id === 'auto'
+				}
+			]
 		} as const;
 		const notification = {
 			id: 'quota',
 			message: 'Credits at 90%',
 			...defaultBody,
-			resolveBody: (context: IChatInputNotificationContext) => context.modelState.currentModel?.metadata.id === 'auto' ? defaultBody : switchBody,
+			resolveBody: (context: IChatInputNotificationContext) => (context.modelState.currentModel?.metadata.id === 'auto' ? defaultBody : switchBody)
 		} as const;
 
 		showNotification(notificationService, notification);
 
 		const result = (widget: ChatInputNotificationWidget) => ({
 			description: widget.domNode.querySelector('.chat-input-notification-description')?.textContent,
-			action: widget.domNode.querySelector('.chat-input-notification-action-button')?.textContent,
+			action: widget.domNode.querySelector('.chat-input-notification-action-button')?.textContent
 		});
 		const manual = result(widget);
 		modelState.set({ currentModel: autoModel, models: [autoModel, manualModel] }, undefined);
 		const auto = result(widget);
 		modelState.set({ currentModel: manualModel, models: [autoModel, manualModel] }, undefined);
-		assert.deepStrictEqual({
-			manual,
-			auto,
-			backToManual: result(widget),
-			announced: notificationService.announced.filter(entry => entry.notification).map(entry => entry.body?.description),
-		}, {
-			manual: { description: 'Switch to Auto.', action: 'Switch to Auto' },
-			auto: { description: 'Set additional budget.', action: 'Manage Budget' },
-			backToManual: { description: 'Switch to Auto.', action: 'Switch to Auto' },
-			announced: ['Switch to Auto.', 'Set additional budget.', 'Switch to Auto.'],
-		});
+		assert.deepStrictEqual(
+			{
+				manual,
+				auto,
+				backToManual: result(widget),
+				announced: notificationService.announced.filter(entry => entry.notification).map(entry => entry.body?.description)
+			},
+			{
+				manual: { description: 'Switch to Auto.', action: 'Switch to Auto' },
+				auto: { description: 'Set additional budget.', action: 'Manage Budget' },
+				backToManual: { description: 'Switch to Auto.', action: 'Switch to Auto' },
+				announced: ['Switch to Auto.', 'Set additional budget.', 'Switch to Auto.']
+			}
+		);
 	});
 
 	test('uses the default body when its resolver fails', async () => {
@@ -1180,32 +1402,37 @@ suite('ChatInputNotificationWidget', () => {
 			message: 'Promo',
 			description: 'Ends soon',
 			actions: [],
-			resolveBody: () => { throw new Error('resolver failed'); },
+			resolveBody: () => {
+				throw new Error('resolver failed');
+			}
 		});
 		await didLogError;
 
-		assert.deepStrictEqual({
-			description: widget.domNode.querySelector('.chat-input-notification-description')?.textContent,
-			action: widget.domNode.querySelector('.chat-input-notification-action-button'),
-		}, {
-			description: 'Ends soon',
-			action: null,
-		});
+		assert.deepStrictEqual(
+			{
+				description: widget.domNode.querySelector('.chat-input-notification-description')?.textContent,
+				action: widget.domNode.querySelector('.chat-input-notification-action-button')
+			},
+			{
+				description: 'Ends soon',
+				action: null
+			}
+		);
 	});
 
 	test('opens the local model picker when the requested model is unavailable', async () => {
 		let pickerOpenCount = 0;
 		const { notificationService, widget } = createWidget({
 			delegate: {
-				modelSelection: modelSelection({ openPicker: () => pickerOpenCount++ }),
-			},
+				modelSelection: modelSelection({ openPicker: () => pickerOpenCount++ })
+			}
 		});
 
 		showNotification(notificationService, {
 			id: 'promo',
 			message: 'Promo',
 			description: 'Ends soon',
-			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier('missing/model') }],
+			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier('missing/model') }]
 		});
 
 		clickAction(widget);
@@ -1223,16 +1450,18 @@ suite('ChatInputNotificationWidget', () => {
 			delegate: {
 				modelSelection: modelSelection({
 					models: [model],
-					selectModel: () => { throw new Error('selection failed'); },
-					openPicker: () => pickerOpenCount++,
-				}),
-			},
+					selectModel: () => {
+						throw new Error('selection failed');
+					},
+					openPicker: () => pickerOpenCount++
+				})
+			}
 		});
 
 		showNotification(notificationService, {
 			id: 'promo',
 			message: 'Promo',
-			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier(model.identifier) }],
+			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier(model.identifier) }]
 		});
 
 		const didLogError = Event.toPromise(logService.onError);
@@ -1255,14 +1484,14 @@ suite('ChatInputNotificationWidget', () => {
 					openPicker: () => {
 						pickerOpenCount++;
 						throw new Error('picker failed');
-					},
-				}),
-			},
+					}
+				})
+			}
 		});
 		showNotification(notificationService, {
 			id: 'promo',
 			message: 'Promo',
-			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier(model.identifier) }],
+			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier(model.identifier) }]
 		});
 
 		const didLogError = Event.toPromise(logService.onError);
@@ -1278,29 +1507,32 @@ suite('ChatInputNotificationWidget', () => {
 		showNotification(notificationService, {
 			id: 'promo',
 			message: 'Promo',
-			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier('vendor/model') }],
+			actions: [{ label: 'Try Model', kind: ChatInputNotificationActionKind.SwitchToModel, matchesModel: matchesModelIdentifier('vendor/model') }]
 		});
 
-		assert.deepStrictEqual({
-			header: widget.domNode.querySelector('.chat-input-notification-header')?.textContent,
-			action: widget.domNode.querySelector('.chat-input-notification-action-button'),
-		}, {
-			header: 'Promo',
-			action: null,
-		});
+		assert.deepStrictEqual(
+			{
+				header: widget.domNode.querySelector('.chat-input-notification-header')?.textContent,
+				action: widget.domNode.querySelector('.chat-input-notification-action-button')
+			},
+			{
+				header: 'Promo',
+				action: null
+			}
+		);
 	});
 
 	test('matches Agent Host notifications against the resource scheme', () => {
 		const sessionResource = URI.from({ scheme: 'agent-host-copilotcli', path: '/untitled-session' });
 		const { notificationService, widget } = createWidget({
-			delegate: { modelTargetChatSessionType: constObservable(getChatSessionType(sessionResource)) },
+			delegate: { modelTargetChatSessionType: constObservable(getChatSessionType(sessionResource)) }
 		});
 
 		showNotification(notificationService, {
 			id: 'agent-host-promo',
 			message: 'Agent Host promo',
 			actions: [],
-			sessionTypes: ['agent-host-copilotcli'],
+			sessionTypes: ['agent-host-copilotcli']
 		});
 
 		assert.strictEqual(widget.domNode.querySelector('.chat-input-notification-header')?.textContent, 'Agent Host promo');
@@ -1309,27 +1541,30 @@ suite('ChatInputNotificationWidget', () => {
 	test('matches a notification scoped to both Copilot model targets', () => {
 		const currentSessionType = observableValue<string | undefined>('currentSessionType', SessionType.AgentHostCopilot);
 		const { notificationService, widget } = createWidget({
-			delegate: { modelTargetChatSessionType: currentSessionType },
+			delegate: { modelTargetChatSessionType: currentSessionType }
 		});
 
 		showNotification(notificationService, {
 			id: 'copilot-model-setup',
 			message: 'Choose how you want to use Copilot.',
 			actions: [],
-			sessionTypes: [SessionType.AgentHostCopilot, SessionType.CopilotCLI],
+			sessionTypes: [SessionType.AgentHostCopilot, SessionType.CopilotCLI]
 		});
 		const text = () => widget.domNode.querySelector('.chat-input-notification-header')?.textContent;
 		const agentHostText = text();
 		currentSessionType.set(SessionType.CopilotCLI, undefined);
 		const copilotCliText = text();
 
-		assert.deepStrictEqual({
-			agentHostText,
-			copilotCliText,
-		}, {
-			agentHostText: 'Choose how you want to use Copilot.',
-			copilotCliText: 'Choose how you want to use Copilot.',
-		});
+		assert.deepStrictEqual(
+			{
+				agentHostText,
+				copilotCliText
+			},
+			{
+				agentHostText: 'Choose how you want to use Copilot.',
+				copilotCliText: 'Choose how you want to use Copilot.'
+			}
+		);
 	});
 
 	test('announces only the notification rendered in the current session', () => {
@@ -1355,25 +1590,34 @@ suite('ChatInputNotificationWidget', () => {
 			resolveBody: () => ({ description: 'Agent Host body', actions: [] }),
 			dismissible: true,
 			autoDismissOnMessage: false,
-			sessionTypes: [SessionType.AgentHostCopilot],
+			sessionTypes: [SessionType.AgentHostCopilot]
 		});
 		assert.strictEqual(lastAnnounced()?.notification, undefined, 'nothing should be announced in a non-matching session');
 
 		currentSessionType.set(SessionType.AgentHostCopilot, undefined);
-		assert.deepStrictEqual({
-			id: lastAnnounced()?.notification?.id,
-			description: lastAnnounced()?.body?.description,
-		}, {
-			id: 'copilot-promo',
-			description: 'Agent Host body',
-		});
+		assert.deepStrictEqual(
+			{
+				id: lastAnnounced()?.notification?.id,
+				description: lastAnnounced()?.body?.description
+			},
+			{
+				id: 'copilot-promo',
+				description: 'Agent Host body'
+			}
+		);
 	});
 
 	test('a group shows only its highest-priority eligible member; other notifications keep the severity order', () => {
 		const notificationService = createNotificationService();
 		const notification = (id: string, severity: ChatInputNotificationSeverity, priority?: number): IChatInputNotification => ({
-			id, severity, message: id, description: undefined, actions: [], dismissible: true, autoDismissOnMessage: false,
-			group: priority === undefined ? undefined : { id: 'feature', priority },
+			id,
+			severity,
+			message: id,
+			description: undefined,
+			actions: [],
+			dismissible: true,
+			autoDismissOnMessage: false,
+			group: priority === undefined ? undefined : { id: 'feature', priority }
 		});
 		notificationService.setNotification(notification('running', ChatInputNotificationSeverity.Info, 2));
 		// A more severe and more recent member of the group still waits.
@@ -1386,21 +1630,28 @@ suite('ChatInputNotificationWidget', () => {
 		const withUngroupedError = active();
 		notificationService.dismissNotification('quota');
 		notificationService.dismissNotification('running');
-		assert.deepStrictEqual({ grouped, runningNotApplicable, withUngroupedError, afterDismissals: active() }, {
-			grouped: 'running',
-			runningNotApplicable: 'notLoaded',
-			withUngroupedError: 'quota',
-			afterDismissals: 'notLoaded',
-		});
+		assert.deepStrictEqual(
+			{ grouped, runningNotApplicable, withUngroupedError, afterDismissals: active() },
+			{
+				grouped: 'running',
+				runningNotApplicable: 'notLoaded',
+				withUngroupedError: 'quota',
+				afterDismissals: 'notLoaded'
+			}
+		);
 	});
 
 	test('renders progress as the standard progress bar, labelled, determinate or animated while indeterminate, switching in place on the same bar', () => {
 		const { notificationService, widget } = createWidget();
-		const report = (percent: number | undefined) => showNotification(notificationService, { id: 'load', message: 'Loading', progress: { percent }, announcementKey: 'loading', actions: [] });
+		const report = (percent: number | undefined) =>
+			showNotification(notificationService, { id: 'load', message: 'Loading', progress: { percent }, announcementKey: 'loading', actions: [] });
 		const bar = () => widget.domNode.querySelector<HTMLElement>('.chat-input-notification-progress .monaco-progress-container[role="progressbar"]');
 		const describe = () => {
 			const element = bar();
-			return element && `${element.getAttribute('aria-label')}: ${element.classList.contains('infinite') ? 'indeterminate' : `${element.getAttribute('aria-valuenow')} of ${element.getAttribute('aria-valuemax')}`}, min ${element.getAttribute('aria-valuemin')}, fill ${element.querySelector<HTMLElement>('.progress-bit')?.style.width}`;
+			return (
+				element &&
+				`${element.getAttribute('aria-label')}: ${element.classList.contains('infinite') ? 'indeterminate' : `${element.getAttribute('aria-valuenow')} of ${element.getAttribute('aria-valuemax')}`}, min ${element.getAttribute('aria-valuemin')}, fill ${element.querySelector<HTMLElement>('.progress-bit')?.style.width}`
+			);
 		};
 		report(undefined);
 		const first = bar();
@@ -1411,11 +1662,19 @@ suite('ChatInputNotificationWidget', () => {
 		}
 		const sameBar = bar() === first;
 		showNotification(notificationService, { id: 'plain', message: 'Plain', actions: [] });
-		assert.deepStrictEqual({ states, sameBar, plain: bar() }, {
-			states: ['Loading: indeterminate, min null, fill 2%', 'Loading: 30 of 100, min 0, fill 30%', 'Loading: 42 of 100, min 0, fill 42%', 'Loading: indeterminate, min null, fill 2%'],
-			sameBar: true,
-			plain: null,
-		});
+		assert.deepStrictEqual(
+			{ states, sameBar, plain: bar() },
+			{
+				states: [
+					'Loading: indeterminate, min null, fill 2%',
+					'Loading: 30 of 100, min 0, fill 30%',
+					'Loading: 42 of 100, min 0, fill 42%',
+					'Loading: indeterminate, min null, fill 2%'
+				],
+				sameBar: true,
+				plain: null
+			}
+		);
 	});
 
 	test('a secondary button action keeps the standard button style, and a disabled one changes its label and state in place', () => {
@@ -1424,27 +1683,41 @@ suite('ChatInputNotificationWidget', () => {
 		const container = dom.append(document.body, dom.$('.monaco-workbench'));
 		store.add(toDisposable(() => container.remove()));
 		container.appendChild(widget.domNode);
-		const report = (message: string, cancel: string, disabled: boolean) => showNotification(notificationService, {
-			id: 'load',
-			message,
-			progress: {},
-			announcementKey: message,
-			actions: [
-				{ kind: ChatInputNotificationActionKind.Command, label: 'Details', commandId: 'test.details', primary: false, keepOpen: true },
-				{ kind: ChatInputNotificationActionKind.Command, label: cancel, commandId: 'test.cancel', primary: false, filled: true, disabled, keepOpen: true },
-			],
-		});
+		const report = (message: string, cancel: string, disabled: boolean) =>
+			showNotification(notificationService, {
+				id: 'load',
+				message,
+				progress: {},
+				announcementKey: message,
+				actions: [
+					{ kind: ChatInputNotificationActionKind.Command, label: 'Details', commandId: 'test.details', primary: false, keepOpen: true },
+					{
+						kind: ChatInputNotificationActionKind.Command,
+						label: cancel,
+						commandId: 'test.cancel',
+						primary: false,
+						filled: true,
+						disabled,
+						keepOpen: true
+					}
+				]
+			});
 		const buttons = () => [...widget.domNode.querySelectorAll<HTMLElement>('.chat-input-notification-action-button')];
-		const describe = () => buttons().map(button => ({
-			label: button.textContent,
-			filled: button.classList.contains('filled'),
-			disabled: button.getAttribute('aria-disabled'),
-			ariaLabel: button.ariaLabel,
-		}));
+		const describe = () =>
+			buttons().map(button => ({
+				label: button.textContent,
+				filled: button.classList.contains('filled'),
+				disabled: button.getAttribute('aria-disabled'),
+				ariaLabel: button.ariaLabel
+			}));
 
 		report('Loading Example', 'Cancel', false);
 		const [details, cancel] = buttons();
-		const styles = [details, cancel].map(button => ({ secondary: button.classList.contains('secondary'), background: button.style.backgroundColor, foreground: button.style.color }));
+		const styles = [details, cancel].map(button => ({
+			secondary: button.classList.contains('secondary'),
+			background: button.style.backgroundColor,
+			foreground: button.style.color
+		}));
 		const running = describe();
 		cancel.focus();
 		cancel.click();
@@ -1452,32 +1725,35 @@ suite('ChatInputNotificationWidget', () => {
 		const pending = describe();
 		cancel.click();
 
-		assert.deepStrictEqual({
-			styles,
-			running,
-			pending,
-			sameButton: buttons()[1] === cancel,
-			focused: document.activeElement === cancel,
-			executed: commandService.executed.map(entry => entry.id),
-		}, {
-			// Details reads as text; Cancel is a standard secondary button, like those of a notification toast.
-			styles: [
-				{ secondary: true, background: '', foreground: '' },
-				{ secondary: true, background: defaultButtonStyles.buttonSecondaryBackground, foreground: defaultButtonStyles.buttonSecondaryForeground },
-			],
-			running: [
-				{ label: 'Details', filled: false, disabled: 'false', ariaLabel: 'Loading Example Details' },
-				{ label: 'Cancel', filled: true, disabled: 'false', ariaLabel: 'Loading Example Cancel' },
-			],
-			pending: [
-				{ label: 'Details', filled: false, disabled: 'false', ariaLabel: 'Cancelling loading Example Details' },
-				{ label: 'Cancelling…', filled: true, disabled: 'true', ariaLabel: 'Cancelling loading Example Cancelling…' },
-			],
-			sameButton: true,
-			focused: true,
-			// The disabled button doesn't run its action again.
-			executed: ['test.cancel'],
-		});
+		assert.deepStrictEqual(
+			{
+				styles,
+				running,
+				pending,
+				sameButton: buttons()[1] === cancel,
+				focused: document.activeElement === cancel,
+				executed: commandService.executed.map(entry => entry.id)
+			},
+			{
+				// Details reads as text; Cancel is a standard secondary button, like those of a notification toast.
+				styles: [
+					{ secondary: true, background: '', foreground: '' },
+					{ secondary: true, background: defaultButtonStyles.buttonSecondaryBackground, foreground: defaultButtonStyles.buttonSecondaryForeground }
+				],
+				running: [
+					{ label: 'Details', filled: false, disabled: 'false', ariaLabel: 'Loading Example Details' },
+					{ label: 'Cancel', filled: true, disabled: 'false', ariaLabel: 'Loading Example Cancel' }
+				],
+				pending: [
+					{ label: 'Details', filled: false, disabled: 'false', ariaLabel: 'Cancelling loading Example Details' },
+					{ label: 'Cancelling…', filled: true, disabled: 'true', ariaLabel: 'Cancelling loading Example Cancelling…' }
+				],
+				sameButton: true,
+				focused: true,
+				// The disabled button doesn't run its action again.
+				executed: ['test.cancel']
+			}
+		);
 	});
 
 	test('progress updates change the message and bar in place, keep focus on an action, and announce only when the announcement key changes', () => {
@@ -1486,13 +1762,16 @@ suite('ChatInputNotificationWidget', () => {
 		const container = dom.append(document.body, dom.$('.monaco-workbench'));
 		store.add(toDisposable(() => container.remove()));
 		container.appendChild(widget.domNode);
-		const report = (message: string, percent: number | undefined, announcementKey: string, operationId: string) => showNotification(notificationService, {
-			id: 'download',
-			message,
-			progress: { percent },
-			announcementKey,
-			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Pause', commandId: 'test.pause', commandArgs: [operationId], keepOpen: true }],
-		});
+		const report = (message: string, percent: number | undefined, announcementKey: string, operationId: string) =>
+			showNotification(notificationService, {
+				id: 'download',
+				message,
+				progress: { percent },
+				announcementKey,
+				actions: [
+					{ kind: ChatInputNotificationActionKind.Command, label: 'Pause', commandId: 'test.pause', commandArgs: [operationId], keepOpen: true }
+				]
+			});
 		const button = () => widget.domNode.querySelector<HTMLElement>('.chat-input-notification-action-button');
 
 		report('Downloading: 1 GB of 50 GB', 2, 'downloading', 'op-1');
@@ -1504,24 +1783,27 @@ suite('ChatInputNotificationWidget', () => {
 			focused: document.activeElement === first,
 			title: widget.domNode.querySelector('.chat-input-notification-title')?.textContent,
 			buttonLabel: first?.ariaLabel,
-			value: widget.domNode.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow'),
+			value: widget.domNode.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')
 		};
 		first?.click();
 		// A new phase without the same actions is a new layout: rebuilt, and announced for its key.
 		showNotification(notificationService, { id: 'download', message: 'Verifying', progress: {}, announcementKey: 'verifying', actions: [] });
 
-		assert.deepStrictEqual({
-			inPlace,
-			executed: commandService.executed,
-			rebuiltForNewLayout: button() === first,
-			announced: notificationService.announced.filter(entry => entry.notification).map(entry => entry.notification?.message),
-		}, {
-			inPlace: { sameButton: true, focused: true, title: 'Downloading: 2 GB of 50 GB', buttonLabel: 'Downloading: 2 GB of 50 GB Pause', value: '4' },
-			// The action runs with the arguments of the update on screen.
-			executed: [{ id: 'test.pause', args: ['op-2'] }],
-			rebuiltForNewLayout: false,
-			announced: ['Downloading: 1 GB of 50 GB', 'Verifying'],
-		});
+		assert.deepStrictEqual(
+			{
+				inPlace,
+				executed: commandService.executed,
+				rebuiltForNewLayout: button() === first,
+				announced: notificationService.announced.filter(entry => entry.notification).map(entry => entry.notification?.message)
+			},
+			{
+				inPlace: { sameButton: true, focused: true, title: 'Downloading: 2 GB of 50 GB', buttonLabel: 'Downloading: 2 GB of 50 GB Pause', value: '4' },
+				// The action runs with the arguments of the update on screen.
+				executed: [{ id: 'test.pause', args: ['op-2'] }],
+				rebuiltForNewLayout: false,
+				announced: ['Downloading: 1 GB of 50 GB', 'Verifying']
+			}
+		);
 	});
 
 	test('a message that changes every second, such as a countdown, shows on screen while the accessible name keeps its ariaMessage', () => {
@@ -1529,44 +1811,68 @@ suite('ChatInputNotificationWidget', () => {
 		const container = dom.append(document.body, dom.$('.monaco-workbench'));
 		store.add(toDisposable(() => container.remove()));
 		container.appendChild(widget.domNode);
-		const report = (message: string, ariaMessage: string, percent: number) => showNotification(notificationService, {
-			id: 'loading',
-			message,
-			ariaMessage,
-			progress: { percent },
-			announcementKey: 'loading',
-			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Cancel', commandId: 'test.cancel', keepOpen: true }],
-		});
+		const report = (message: string, ariaMessage: string, percent: number) =>
+			showNotification(notificationService, {
+				id: 'loading',
+				message,
+				ariaMessage,
+				progress: { percent },
+				announcementKey: 'loading',
+				actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Cancel', commandId: 'test.cancel', keepOpen: true }]
+			});
 		const read = () => ({
 			title: widget.domNode.querySelector('.chat-input-notification-title')?.textContent,
 			region: widget.domNode.getAttribute('aria-label'),
 			button: widget.domNode.querySelector<HTMLElement>('.chat-input-notification-action-button')?.ariaLabel,
-			bar: widget.domNode.querySelector('[role="progressbar"]')?.getAttribute('aria-label'),
+			bar: widget.domNode.querySelector('[role="progressbar"]')?.getAttribute('aria-label')
 		});
 		report('Loading Example Flash, about 5 s remaining', 'Loading Example Flash, about 5 s remaining', 85);
 		const first = read();
 		report('Loading Example Flash, about 4 s remaining', 'Loading Example Flash, about 5 s remaining', 86);
-		assert.deepStrictEqual({ first, next: read(), announced: notificationService.announced.filter(entry => entry.notification).map(entry => entry.notification?.ariaMessage) }, {
-			first: { title: 'Loading Example Flash, about 5 s remaining', region: 'Loading Example Flash, about 5 s remaining', button: 'Loading Example Flash, about 5 s remaining Cancel', bar: 'Loading Example Flash, about 5 s remaining' },
-			next: { title: 'Loading Example Flash, about 4 s remaining', region: 'Loading Example Flash, about 5 s remaining', button: 'Loading Example Flash, about 5 s remaining Cancel', bar: 'Loading Example Flash, about 5 s remaining' },
-			announced: ['Loading Example Flash, about 5 s remaining'],
-		});
+		assert.deepStrictEqual(
+			{ first, next: read(), announced: notificationService.announced.filter(entry => entry.notification).map(entry => entry.notification?.ariaMessage) },
+			{
+				first: {
+					title: 'Loading Example Flash, about 5 s remaining',
+					region: 'Loading Example Flash, about 5 s remaining',
+					button: 'Loading Example Flash, about 5 s remaining Cancel',
+					bar: 'Loading Example Flash, about 5 s remaining'
+				},
+				next: {
+					title: 'Loading Example Flash, about 4 s remaining',
+					region: 'Loading Example Flash, about 5 s remaining',
+					button: 'Loading Example Flash, about 5 s remaining Cancel',
+					bar: 'Loading Example Flash, about 5 s remaining'
+				},
+				announced: ['Loading Example Flash, about 5 s remaining']
+			}
+		);
 	});
 
 	test('a busy notification shows the in-progress indicator of an active session, kept through updates in place and following reduced motion; the severity icon returns once it is done', () => {
 		const onDidChangeReducedMotion = store.add(new Emitter<void>());
 		let reducedMotion = false;
-		const accessibilityService = new class extends TestAccessibilityService {
+		const accessibilityService = new (class extends TestAccessibilityService {
 			override onDidChangeReducedMotion = onDidChangeReducedMotion.event;
-			override isMotionReduced(): boolean { return reducedMotion; }
-		}();
+			override isMotionReduced(): boolean {
+				return reducedMotion;
+			}
+		})();
 		const { notificationService, widget } = createWidget({ accessibilityService });
 		const spinner = () => widget.domNode.querySelector('.chat-input-notification-icon .monaco-pixel-spinner');
 		const icon = () => {
 			const element = widget.domNode.querySelector<HTMLElement>('.chat-input-notification-icon');
 			return element && { busy: element.classList.contains('busy'), spinner: !!spinner(), codicon: element.querySelector('.codicon')?.className };
 		};
-		const report = (percent: number | undefined) => showNotification(notificationService, { id: 'load', message: 'Loading', progress: { percent }, busy: true, announcementKey: 'loading', actions: [] });
+		const report = (percent: number | undefined) =>
+			showNotification(notificationService, {
+				id: 'load',
+				message: 'Loading',
+				progress: { percent },
+				busy: true,
+				announcementKey: 'loading',
+				actions: []
+			});
 
 		report(undefined);
 		const running = icon();
@@ -1577,15 +1883,18 @@ suite('ChatInputNotificationWidget', () => {
 		onDidChangeReducedMotion.fire();
 		const reduced = icon();
 		showNotification(notificationService, { id: 'load', message: 'Loaded', actions: [] });
-		assert.deepStrictEqual({ running, updated, reduced, done: icon() }, {
-			running: { busy: true, spinner: true, codicon: undefined },
-			updated: { busy: true, spinner: true, codicon: undefined, sameSpinner: true },
-			reduced: { busy: true, spinner: false, codicon: `codicon codicon-${Codicon.sessionInProgress.id}` },
-			done: { busy: false, spinner: false, codicon: `codicon codicon-${Codicon.info.id}` },
-		});
+		assert.deepStrictEqual(
+			{ running, updated, reduced, done: icon() },
+			{
+				running: { busy: true, spinner: true, codicon: undefined },
+				updated: { busy: true, spinner: true, codicon: undefined, sameSpinner: true },
+				reduced: { busy: true, spinner: false, codicon: `codicon codicon-${Codicon.sessionInProgress.id}` },
+				done: { busy: false, spinner: false, codicon: `codicon codicon-${Codicon.info.id}` }
+			}
+		);
 	});
 
-	test('changes to notifications that stay hidden keep the visible notice\'s controls and focus', () => {
+	test(`changes to notifications that stay hidden keep the visible notice's controls and focus`, () => {
 		const notificationService = createNotificationService();
 		const instantiationService = store.add(workbenchInstantiationService(undefined, store));
 		instantiationService.stub(IChatInputNotificationService, notificationService);
@@ -1602,17 +1911,32 @@ suite('ChatInputNotificationWidget', () => {
 			description: 'Commands run without a sandbox.',
 			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Learn More', commandId: 'test.learnMore' }],
 			dismissible: true,
-			autoDismissOnMessage: false,
+			autoDismissOnMessage: false
 		});
 		const button = widget.domNode.querySelector<HTMLElement>('.chat-input-notification-action-button');
 		button?.focus();
 		for (const percent of [1, 2, 3]) {
-			notificationService.setNotification({ id: 'download', severity: ChatInputNotificationSeverity.Info, message: `Downloading: ${percent}%`, description: undefined, actions: [], progress: { percent }, dismissible: true, autoDismissOnMessage: false }, { inPlace: true });
+			notificationService.setNotification(
+				{
+					id: 'download',
+					severity: ChatInputNotificationSeverity.Info,
+					message: `Downloading: ${percent}%`,
+					description: undefined,
+					actions: [],
+					progress: { percent },
+					dismissible: true,
+					autoDismissOnMessage: false
+				},
+				{ inPlace: true }
+			);
 		}
-		assert.deepStrictEqual({
-			title: widget.domNode.querySelector('.chat-input-notification-title')?.textContent,
-			sameButton: widget.domNode.querySelector('.chat-input-notification-action-button') === button,
-			focused: !!button && document.activeElement === button,
-		}, { title: 'Sandboxing is unavailable', sameButton: true, focused: true });
+		assert.deepStrictEqual(
+			{
+				title: widget.domNode.querySelector('.chat-input-notification-title')?.textContent,
+				sameButton: widget.domNode.querySelector('.chat-input-notification-action-button') === button,
+				focused: !!button && document.activeElement === button
+			},
+			{ title: 'Sandboxing is unavailable', sameButton: true, focused: true }
+		);
 	});
 });

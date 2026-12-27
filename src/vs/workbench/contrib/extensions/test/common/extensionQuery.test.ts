@@ -128,27 +128,12 @@ suite('Extension query', () => {
 	});
 
 	test('containsMcpTerm', () => {
-		assert.deepStrictEqual([
-			'mcp',
-			'MCP server',
-			'azure-mcp',
-			'(mcp)',
-			'mcp.server',
-			'amcp',
-			'mcps',
-			'mcp_server',
-			'myMcpExtension',
-		].map(value => new Query(value, '').containsMcpTerm()), [
-			true,
-			true,
-			true,
-			true,
-			true,
-			false,
-			false,
-			false,
-			false,
-		]);
+		assert.deepStrictEqual(
+			['mcp', 'MCP server', 'azure-mcp', '(mcp)', 'mcp.server', 'amcp', 'mcps', 'mcp_server', 'myMcpExtension'].map(value =>
+				new Query(value, '').containsMcpTerm()
+			),
+			[true, true, true, true, true, false, false, false, false]
+		);
 	});
 
 	test('equals', () => {

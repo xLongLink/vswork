@@ -17,7 +17,7 @@ export const enum SessionComparisonParticipantRole {
 	Coordinator = 'coordinator',
 	Attempt = 'attempt',
 	Judge = 'judge',
-	Synthesis = 'synthesis',
+	Synthesis = 'synthesis'
 }
 
 export const enum SessionComparisonValidationState {
@@ -25,29 +25,30 @@ export const enum SessionComparisonValidationState {
 	Failed = 'failed',
 	NotRun = 'notRun',
 	NotApplicable = 'notApplicable',
-	Unknown = 'unknown',
+	Unknown = 'unknown'
 }
 
 export const enum SessionComparisonValidationSource {
 	AttemptReport = 'attemptReport',
 	JudgeRun = 'judgeRun',
 	NotApplicable = 'notApplicable',
-	Unavailable = 'unavailable',
+	Unavailable = 'unavailable'
 }
 
 export type SessionComparisonValidationEvidence =
 	| {
-		readonly state: SessionComparisonValidationState.Passed | SessionComparisonValidationState.Failed;
-		readonly source: SessionComparisonValidationSource.AttemptReport | SessionComparisonValidationSource.JudgeRun;
-	}
+			readonly state: SessionComparisonValidationState.Passed | SessionComparisonValidationState.Failed;
+			readonly source: SessionComparisonValidationSource.AttemptReport | SessionComparisonValidationSource.JudgeRun;
+	  }
 	| {
-		readonly state: SessionComparisonValidationState.NotRun | SessionComparisonValidationState.Unknown;
-		readonly source: SessionComparisonValidationSource.AttemptReport | SessionComparisonValidationSource.JudgeRun | SessionComparisonValidationSource.Unavailable;
-	}
+			readonly state: SessionComparisonValidationState.NotRun | SessionComparisonValidationState.Unknown;
+			readonly source:
+				SessionComparisonValidationSource.AttemptReport | SessionComparisonValidationSource.JudgeRun | SessionComparisonValidationSource.Unavailable;
+	  }
 	| {
-		readonly state: SessionComparisonValidationState.NotApplicable;
-		readonly source: SessionComparisonValidationSource.NotApplicable;
-	};
+			readonly state: SessionComparisonValidationState.NotApplicable;
+			readonly source: SessionComparisonValidationSource.NotApplicable;
+	  };
 
 export interface ISessionComparisonHarness {
 	readonly providerId: string;
@@ -173,7 +174,10 @@ export interface IStartSessionComparisonOptions {
 }
 
 export class SessionComparisonLaunchError extends Error {
-	constructor(message: string, readonly participants: readonly ISessionComparisonParticipant[]) {
+	constructor(
+		message: string,
+		readonly participants: readonly ISessionComparisonParticipant[]
+	) {
 		super(message);
 		this.name = 'SessionComparisonLaunchError';
 	}
@@ -210,7 +214,7 @@ export function getSessionComparisonChat(participant: ISessionComparisonParticip
 
 export function getSessionComparisonWorkspaceError(branch: string | undefined): string | undefined {
 	if (!branch) {
-		return localize('sessionComparison.gitBranchRequired', "Comparisons require a Git repository with branch information.");
+		return localize('sessionComparison.gitBranchRequired', 'Comparisons require a Git repository with branch information.');
 	}
 	return undefined;
 }
@@ -220,23 +224,19 @@ export function getSessionComparisonHarnessLabel(participant: ISessionComparison
 }
 
 export function getSessionComparisonAttemptLabel(participant: ISessionComparisonParticipant, attemptNumber: number): string {
-	return localize('sessionComparison.attemptLabel', "Attempt {0} ({1})", attemptNumber, getSessionComparisonHarnessLabel(participant));
+	return localize('sessionComparison.attemptLabel', 'Attempt {0} ({1})', attemptNumber, getSessionComparisonHarnessLabel(participant));
 }
 
 export function getSessionComparisonHarnessDisplayLabel(harness: ISessionComparisonHarness, includeHarness = true): string {
 	const configurationLabel = getSessionComparisonHarnessConfigurationLabel(harness);
 	if (!includeHarness) {
 		if (harness.modelLabel && configurationLabel) {
-			return localize('sessionComparison.modelAndConfiguration', "{0} · {1}", harness.modelLabel, configurationLabel);
+			return localize('sessionComparison.modelAndConfiguration', '{0} · {1}', harness.modelLabel, configurationLabel);
 		}
 		return harness.modelLabel || configurationLabel || harness.label;
 	}
-	const harnessLabel = harness.modelLabel
-		? localize('sessionComparison.harnessAndModel', "{0} · {1}", harness.label, harness.modelLabel)
-		: harness.label;
-	return configurationLabel
-		? localize('sessionComparison.harnessModelAndConfiguration', "{0} · {1}", harnessLabel, configurationLabel)
-		: harnessLabel;
+	const harnessLabel = harness.modelLabel ? localize('sessionComparison.harnessAndModel', '{0} · {1}', harness.label, harness.modelLabel) : harness.label;
+	return configurationLabel ? localize('sessionComparison.harnessModelAndConfiguration', '{0} · {1}', harnessLabel, configurationLabel) : harnessLabel;
 }
 
 /** The reasoning effort or other model configuration of a harness, such as "High". */
@@ -247,7 +247,9 @@ export function getSessionComparisonHarnessConfigurationLabel(harness: ISessionC
 		: harness.modelConfigurationLabel;
 }
 
-export function getSessionComparisonParticipantsInDisplayOrder(participants: readonly ISessionComparisonParticipant[]): readonly ISessionComparisonParticipant[] {
+export function getSessionComparisonParticipantsInDisplayOrder(
+	participants: readonly ISessionComparisonParticipant[]
+): readonly ISessionComparisonParticipant[] {
 	const rolePriority = (role: SessionComparisonParticipantRole): number => {
 		switch (role) {
 			case SessionComparisonParticipantRole.Synthesis:

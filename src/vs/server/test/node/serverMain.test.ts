@@ -19,12 +19,14 @@ suite('server.main directory creation', () => {
 		const testDir = getRandomTestPath(os.tmpdir(), 'vsctests', 'server-main-dirs');
 		const nestedPath = join(testDir, 'parent', 'child', 'extensions');
 
-		store.add(toDisposable(() => {
-			// Cleanup
-			if (fs.existsSync(testDir)) {
-				fs.rmSync(testDir, { recursive: true, force: true });
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				// Cleanup
+				if (fs.existsSync(testDir)) {
+					fs.rmSync(testDir, { recursive: true, force: true });
+				}
+			})
+		);
 		// Ensure the test directory doesn't exist
 		if (fs.existsSync(testDir)) {
 			fs.rmSync(testDir, { recursive: true, force: true });
@@ -53,12 +55,14 @@ suite('server.main directory creation', () => {
 		const testDir = getRandomTestPath(os.tmpdir(), 'vsctests', 'server-main-nonexistent');
 		const deeplyNestedPath = join(testDir, 'level1', 'level2', 'level3', 'extensions');
 
-		store.add(toDisposable(() => {
-			// Cleanup
-			if (fs.existsSync(testDir)) {
-				fs.rmSync(testDir, { recursive: true, force: true });
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				// Cleanup
+				if (fs.existsSync(testDir)) {
+					fs.rmSync(testDir, { recursive: true, force: true });
+				}
+			})
+		);
 		// Ensure the test directory doesn't exist
 		if (fs.existsSync(testDir)) {
 			fs.rmSync(testDir, { recursive: true, force: true });
@@ -80,12 +84,14 @@ suite('server.main directory creation', () => {
 		const testDir = getRandomTestPath(os.tmpdir(), 'vsctests', 'server-main-existing');
 		const extensionsPath = join(testDir, 'extensions');
 
-		store.add(toDisposable(() => {
-			// Cleanup
-			if (fs.existsSync(testDir)) {
-				fs.rmSync(testDir, { recursive: true, force: true });
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				// Cleanup
+				if (fs.existsSync(testDir)) {
+					fs.rmSync(testDir, { recursive: true, force: true });
+				}
+			})
+		);
 		// Create the directory first
 		fs.mkdirSync(extensionsPath, { mode: 0o700, recursive: true });
 		assert.strictEqual(fs.existsSync(extensionsPath), true);

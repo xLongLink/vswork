@@ -45,7 +45,6 @@ class FixtureGitHubPRFetcher extends mock<GitHubPRFetcher>() {
 }
 
 class FixtureGitHubPullRequestModel extends GitHubPullRequestModel {
-
 	override readonly pullRequest: IObservable<IGitHubPullRequest | undefined>;
 
 	constructor(owner: string, repo: string, prNumber: number, pullRequest: IGitHubPullRequest | undefined) {
@@ -63,7 +62,6 @@ class FixtureGitHubPullRequestModel extends GitHubPullRequestModel {
 }
 
 class FixtureGitHubPullRequestModelReferenceCollection extends ReferenceCollection<GitHubPullRequestModel> {
-
 	constructor(private readonly _pullRequests: Map<string, IGitHubPullRequest>) {
 		super();
 	}
@@ -82,7 +80,6 @@ class FixtureGitHubIssueFetcher extends mock<GitHubIssueFetcher>() {
 }
 
 class FixtureGitHubIssueModel extends GitHubIssueModel {
-
 	override readonly issue: IObservable<IGitHubIssue | undefined>;
 
 	constructor(owner: string, repo: string, issueNumber: number, issue: IGitHubIssue | undefined) {
@@ -100,7 +97,6 @@ class FixtureGitHubIssueModel extends GitHubIssueModel {
 }
 
 class FixtureGitHubIssueModelReferenceCollection extends ReferenceCollection<GitHubIssueModel> {
-
 	constructor(private readonly _issues: Map<string, IGitHubIssue>) {
 		super();
 	}
@@ -118,12 +114,16 @@ export function createFixtureGitHubService(entries: readonly IFixturePullRequest
 	const pullRequests = new Map(entries.map(entry => [toPullRequestKey(entry.owner, entry.repo, entry.pullRequest.number), entry.pullRequest]));
 	const issues = new Map(issueEntries.map(entry => [toIssueKey(entry.owner, entry.repo, entry.issue.number), entry.issue]));
 
-	return new class extends mock<IGitHubService>() {
+	return new (class extends mock<IGitHubService>() {
 		override readonly activeSessionPullRequestObs = constObservable<GitHubPullRequestModel | undefined>(undefined);
 		override readonly activeSessionPullRequestCIObs = constObservable<GitHubPullRequestCIModel | undefined>(undefined);
 		override readonly activeSessionPullRequestReviewThreadsObs = constObservable<GitHubPullRequestReviewThreadsModel | undefined>(undefined);
 		override getSessionPullRequest(): ReturnType<IGitHubService['getSessionPullRequest']> {
-			return { pullRequestObs: this.activeSessionPullRequestObs, pullRequestCIObs: this.activeSessionPullRequestCIObs, pullRequestReviewThreadsObs: this.activeSessionPullRequestReviewThreadsObs };
+			return {
+				pullRequestObs: this.activeSessionPullRequestObs,
+				pullRequestCIObs: this.activeSessionPullRequestCIObs,
+				pullRequestReviewThreadsObs: this.activeSessionPullRequestReviewThreadsObs
+			};
 		}
 
 		override async getCommit(owner: string, repo: string, sha: string): Promise<GitHubCommit> {
@@ -132,22 +132,30 @@ export function createFixtureGitHubService(entries: readonly IFixturePullRequest
 				message: `Commit ${sha}`,
 				url: `https://github.com/${owner}/${repo}/commit/${sha}`,
 				author: { login: 'octocat' },
-				committedAt: '2026-01-01T00:00:00Z',
+				committedAt: '2026-01-01T00:00:00Z'
 			};
 		}
 
 		private readonly _references = new FixtureGitHubPullRequestModelReferenceCollection(pullRequests);
 		private readonly _issueReferences = new FixtureGitHubIssueModelReferenceCollection(issues);
-		private readonly _ciModel = new class extends mock<GitHubPullRequestCIModel>() {
+		private readonly _ciModel = new (class extends mock<GitHubPullRequestCIModel>() {
 			override readonly overallStatus = constObservable(GitHubCIOverallStatus.Neutral);
-			override refresh(): Promise<void> { return Promise.resolve(); }
-			override startPolling(): IDisposable { return Disposable.None; }
-		}();
-		private readonly _reviewThreadsModel = new class extends mock<GitHubPullRequestReviewThreadsModel>() {
+			override refresh(): Promise<void> {
+				return Promise.resolve();
+			}
+			override startPolling(): IDisposable {
+				return Disposable.None;
+			}
+		})();
+		private readonly _reviewThreadsModel = new (class extends mock<GitHubPullRequestReviewThreadsModel>() {
 			override readonly reviewThreads = constObservable<readonly IGitHubPullRequestReviewThread[]>([]);
-			override refresh(): Promise<void> { return Promise.resolve(); }
-			override startPolling(): IDisposable { return Disposable.None; }
-		}();
+			override refresh(): Promise<void> {
+				return Promise.resolve();
+			}
+			override startPolling(): IDisposable {
+				return Disposable.None;
+			}
+		})();
 
 		override createPullRequestModelReference(owner: string, repo: string, prNumber: number): IReference<GitHubPullRequestModel> {
 			return this._references.acquire(toPullRequestKey(owner, repo, prNumber), owner, repo, prNumber);
@@ -158,13 +166,13 @@ export function createFixtureGitHubService(entries: readonly IFixturePullRequest
 		}
 
 		override createPullRequestCIModelReference(): IReference<GitHubPullRequestCIModel> {
-			return { object: this._ciModel, dispose: () => { } };
+			return { object: this._ciModel, dispose: () => {} };
 		}
 
 		override createPullRequestReviewThreadsModelReference(): IReference<GitHubPullRequestReviewThreadsModel> {
-			return { object: this._reviewThreadsModel, dispose: () => { } };
+			return { object: this._reviewThreadsModel, dispose: () => {} };
 		}
-	}();
+	})();
 }
 
 export function createFixturePullRequestIconCache(): IPullRequestIconCache {
@@ -176,9 +184,11 @@ export function createFixturePullRequestIconCache(): IPullRequestIconCache {
 			const icon = icons.get(getPullRequestUrlKey(link));
 			return icon ? { icon } : undefined;
 		},
-		set: (link, icon) => { icons.set(getPullRequestUrlKey(link), icon); },
+		set: (link, icon) => {
+			icons.set(getPullRequestUrlKey(link), icon);
+		},
 		getState: () => undefined,
-		setState: () => { },
+		setState: () => {}
 	};
 }
 
@@ -204,9 +214,9 @@ export function createFixtureWorkbenchGitHubService(resources: IFixtureGitHubRes
 		apply();
 		resources.onDidRefresh?.();
 	};
-	const client = new class extends mock<IGitHubClient>() {
+	const client = new (class extends mock<IGitHubClient>() {
 		override readonly credentials = upcastGitHubCredentials();
-		override readonly query = new class extends mock<IGitHubClient['query']>() {
+		override readonly query = new (class extends mock<IGitHubClient['query']>() {
 			override subscribeIssue(ref: GitHubIssueRef): ReturnType<IGitHubClient['query']['subscribeIssue']> {
 				let state = issueStates.get(ref.number);
 				if (!state) {
@@ -216,18 +226,17 @@ export function createFixtureWorkbenchGitHubService(resources: IFixtureGitHubRes
 				const issueState = state;
 				return {
 					resource: { ref, state: issueState },
-					update: () => { },
-					refresh: () => refresh(() => {
-						const issue = issues.get(ref.number);
-						issueState.set(issue
-							? { status: 'ready', complete: true, value: issue }
-							: { status: 'error', complete: false }, undefined);
-					}),
-					dispose: () => { },
+					update: () => {},
+					refresh: () =>
+						refresh(() => {
+							const issue = issues.get(ref.number);
+							issueState.set(issue ? { status: 'ready', complete: true, value: issue } : { status: 'error', complete: false }, undefined);
+						}),
+					dispose: () => {}
 				};
 			}
-		}();
-		override readonly pullRequests = new class extends mock<IGitHubClient['pullRequests']>() {
+		})();
+		override readonly pullRequests = new (class extends mock<IGitHubClient['pullRequests']>() {
 			override subscribePullRequest(ref: PullRequestRef): ReturnType<IGitHubClient['pullRequests']['subscribePullRequest']> {
 				let snapshot = pullRequestStates.get(ref.number);
 				if (!snapshot) {
@@ -237,54 +246,65 @@ export function createFixtureWorkbenchGitHubService(resources: IFixtureGitHubRes
 				const pullRequestSnapshot = snapshot;
 				return {
 					resource: { ref, snapshot: pullRequestSnapshot },
-					update: () => { },
-					refresh: fragment => refresh(() => {
-						const pullRequest = pullRequests.get(ref.number);
-						const current = pullRequestSnapshot.get();
-						if (fragment === 'core') {
-							pullRequestSnapshot.set({
-								...current,
-								core: pullRequest
-									? { status: 'ready', complete: true, value: pullRequest }
-									: { status: 'error', complete: false },
-							}, undefined);
-						} else if (fragment === 'checks') {
-							pullRequestSnapshot.set({
-								...current,
-								checks: {
-									status: 'ready',
-									complete: true,
-									value: { headSha: pullRequest?.headSha ?? '', checks: [], requirednessComplete: true, expectedSuites: [], expectedSuitesComplete: true },
-								},
-							}, undefined);
-						}
-					}),
-					dispose: () => { },
+					update: () => {},
+					refresh: fragment =>
+						refresh(() => {
+							const pullRequest = pullRequests.get(ref.number);
+							const current = pullRequestSnapshot.get();
+							if (fragment === 'core') {
+								pullRequestSnapshot.set(
+									{
+										...current,
+										core: pullRequest ? { status: 'ready', complete: true, value: pullRequest } : { status: 'error', complete: false }
+									},
+									undefined
+								);
+							} else if (fragment === 'checks') {
+								pullRequestSnapshot.set(
+									{
+										...current,
+										checks: {
+											status: 'ready',
+											complete: true,
+											value: {
+												headSha: pullRequest?.headSha ?? '',
+												checks: [],
+												requirednessComplete: true,
+												expectedSuites: [],
+												expectedSuitesComplete: true
+											}
+										}
+									},
+									undefined
+								);
+							}
+						}),
+					dispose: () => {}
 				};
 			}
-		}();
-	}();
+		})();
+	})();
 
-	return new class extends mock<IWorkbenchGitHubService>() {
+	return new (class extends mock<IWorkbenchGitHubService>() {
 		override readonly onDidChangeDefaultClient = Event.None;
 		override async acquireDefaultAccountClient(): Promise<IReference<IGitHubClient>> {
 			return new ImmortalReference(client);
 		}
-	}();
+	})();
 }
 
 function upcastGitHubCredentials(): IGitHubClient['credentials'] {
-	return new class extends mock<IGitHubClient['credentials']>() {
+	return new (class extends mock<IGitHubClient['credentials']>() {
 		override readonly onDidInvalidate = Event.None;
 		override async getCredential(cancellationToken: CancellationToken) {
 			return {
 				account: { host: 'api.github.com', accountId: 'fixture' },
 				token: 'fixture',
 				generation: 1,
-				cancellationToken,
+				cancellationToken
 			};
 		}
-	}();
+	})();
 }
 
 function createPullRequestSnapshot(ref: PullRequestRef): PullRequestSnapshot {
@@ -297,7 +317,7 @@ function createPullRequestSnapshot(ref: PullRequestRef): PullRequestSnapshot {
 		submittedReviews: { status: 'missing', complete: false },
 		reviewThreads: { status: 'missing', complete: false },
 		checks: { status: 'missing', complete: false },
-		mergeability: { status: 'missing', complete: false },
+		mergeability: { status: 'missing', complete: false }
 	};
 }
 

@@ -9,9 +9,24 @@ import { URI, UriComponents } from '../../../base/common/uri.js';
 import { DefaultURITransformer, IURITransformer, transformAndReviveIncomingURIs } from '../../../base/common/uriIpc.js';
 import { IChannel, IServerChannel } from '../../../base/parts/ipc/common/ipc.js';
 import {
-	IExtensionIdentifier, IExtensionTipsService, IGalleryExtension, ILocalExtension, IExtensionsControlManifest, InstallOptions,
-	UninstallOptions, Metadata, IExtensionManagementService, DidUninstallExtensionEvent, InstallExtensionEvent, InstallExtensionResult,
-	UninstallExtensionEvent, InstallOperation, InstallExtensionInfo, IProductVersion, DidUpdateExtensionMetadata, UninstallExtensionInfo,
+	IExtensionIdentifier,
+	IExtensionTipsService,
+	IGalleryExtension,
+	ILocalExtension,
+	IExtensionsControlManifest,
+	InstallOptions,
+	UninstallOptions,
+	Metadata,
+	IExtensionManagementService,
+	DidUninstallExtensionEvent,
+	InstallExtensionEvent,
+	InstallExtensionResult,
+	UninstallExtensionEvent,
+	InstallOperation,
+	InstallExtensionInfo,
+	IProductVersion,
+	DidUpdateExtensionMetadata,
+	UninstallExtensionInfo,
 	IAllowedExtensionsService
 } from './extensionManagement.js';
 import { ExtensionType, IExtensionManifest, TargetPlatform } from '../../extensions/common/extensions.js';
@@ -42,18 +57,20 @@ function transformIncomingOptions<O extends { profileLocation?: UriComponents }>
 }
 
 function transformOutgoingExtension(extension: ILocalExtension, transformer: IURITransformer | null): ILocalExtension {
-	return transformer ? cloneAndChange(extension, value => value instanceof URI ? transformer.transformOutgoingURI(value) : undefined) : extension;
+	return transformer ? cloneAndChange(extension, value => (value instanceof URI ? transformer.transformOutgoingURI(value) : undefined)) : extension;
 }
 
 export class ExtensionManagementChannel<TContext = RemoteAgentConnectionContext | string> implements IServerChannel<TContext> {
-
 	readonly onInstallExtension: Event<InstallExtensionEvent>;
 	readonly onDidInstallExtensions: Event<readonly InstallExtensionResult[]>;
 	readonly onUninstallExtension: Event<UninstallExtensionEvent>;
 	readonly onDidUninstallExtension: Event<DidUninstallExtensionEvent>;
 	readonly onDidUpdateExtensionMetadata: Event<DidUpdateExtensionMetadata>;
 
-	constructor(private service: IExtensionManagementService, private getUriTransformer: (requestContext: TContext) => IURITransformer | null) {
+	constructor(
+		private service: IExtensionManagementService,
+		private getUriTransformer: (requestContext: TContext) => IURITransformer | null
+	) {
 		this.onInstallExtension = Event.buffer(service.onInstallExtension, 'onInstallExtension', true);
 		this.onDidInstallExtensions = Event.buffer(service.onDidInstallExtensions, 'onDidInstallExtensions', true);
 		this.onUninstallExtension = Event.buffer(service.onUninstallExtension, 'onUninstallExtension', true);
@@ -79,7 +96,8 @@ export class ExtensionManagementChannel<TContext = RemoteAgentConnectionContext 
 						...i,
 						local: i.local ? transformOutgoingExtension(i.local, uriTransformer) : i.local,
 						profileLocation: i.profileLocation ? transformOutgoingURI(i.profileLocation, uriTransformer) : i.profileLocation
-					})));
+					}))
+				);
 			}
 			case 'onUninstallExtension': {
 				return Event.map<UninstallExtensionEvent, UninstallExtensionEvent>(this.onUninstallExtension, e => {
@@ -126,7 +144,11 @@ export class ExtensionManagementChannel<TContext = RemoteAgentConnectionContext 
 				return this.service.installFromLocation(transformIncomingURI(args[0], uriTransformer), transformIncomingURI(args[1], uriTransformer));
 			}
 			case 'installExtensionsFromProfile': {
-				return this.service.installExtensionsFromProfile(args[0], transformIncomingURI(args[1], uriTransformer), transformIncomingURI(args[2], uriTransformer));
+				return this.service.installExtensionsFromProfile(
+					args[0],
+					transformIncomingURI(args[1], uriTransformer),
+					transformIncomingURI(args[2], uriTransformer)
+				);
 			}
 			case 'getManifest': {
 				return this.service.getManifest(transformIncomingURI(args[0], uriTransformer));
@@ -139,28 +161,42 @@ export class ExtensionManagementChannel<TContext = RemoteAgentConnectionContext 
 			}
 			case 'installGalleryExtensions': {
 				const arg: InstallExtensionInfo[] = args[0];
-				return this.service.installGalleryExtensions(arg.map(({ extension, options }) => ({ extension, options: transformIncomingOptions(options, uriTransformer) ?? {} })));
+				return this.service.installGalleryExtensions(
+					arg.map(({ extension, options }) => ({ extension, options: transformIncomingOptions(options, uriTransformer) ?? {} }))
+				);
 			}
 			case 'uninstall': {
 				return this.service.uninstall(transformIncomingExtension(args[0], uriTransformer), transformIncomingOptions(args[1], uriTransformer));
 			}
 			case 'uninstallExtensions': {
 				const arg: UninstallExtensionInfo[] = args[0];
-				return this.service.uninstallExtensions(arg.map(({ extension, options }) => ({ extension: transformIncomingExtension(extension, uriTransformer), options: transformIncomingOptions(options, uriTransformer) })));
+				return this.service.uninstallExtensions(
+					arg.map(({ extension, options }) => ({
+						extension: transformIncomingExtension(extension, uriTransformer),
+						options: transformIncomingOptions(options, uriTransformer)
+					}))
+				);
 			}
 			case 'getInstalled': {
 				const extensions = await this.service.getInstalled(args[0], transformIncomingURI(args[1], uriTransformer), args[2], args[3]);
 				return extensions.map(e => transformOutgoingExtension(e, uriTransformer));
 			}
 			case 'toggleApplicationScope': {
-				const extension = await this.service.toggleApplicationScope(transformIncomingExtension(args[0], uriTransformer), transformIncomingURI(args[1], uriTransformer));
+				const extension = await this.service.toggleApplicationScope(
+					transformIncomingExtension(args[0], uriTransformer),
+					transformIncomingURI(args[1], uriTransformer)
+				);
 				return transformOutgoingExtension(extension, uriTransformer);
 			}
 			case 'copyExtensions': {
 				return this.service.copyExtensions(transformIncomingURI(args[0], uriTransformer), transformIncomingURI(args[1], uriTransformer));
 			}
 			case 'updateMetadata': {
-				const e = await this.service.updateMetadata(transformIncomingExtension(args[0], uriTransformer), args[1], transformIncomingURI(args[2], uriTransformer));
+				const e = await this.service.updateMetadata(
+					transformIncomingExtension(args[0], uriTransformer),
+					args[1],
+					transformIncomingURI(args[2], uriTransformer)
+				);
 				return transformOutgoingExtension(e, uriTransformer);
 			}
 			case 'resetPinnedStateForAllUserExtensions': {
@@ -188,35 +224,75 @@ export interface ExtensionEventResult {
 }
 
 export class ExtensionManagementChannelClient extends CommontExtensionManagementService implements IExtensionManagementService {
-
 	declare readonly _serviceBrand: undefined;
 
 	protected readonly _onInstallExtension = this._register(new Emitter<InstallExtensionEvent>());
-	get onInstallExtension() { return this._onInstallExtension.event; }
+	get onInstallExtension() {
+		return this._onInstallExtension.event;
+	}
 
 	protected readonly _onDidInstallExtensions = this._register(new Emitter<readonly InstallExtensionResult[]>());
-	get onDidInstallExtensions() { return this._onDidInstallExtensions.event; }
+	get onDidInstallExtensions() {
+		return this._onDidInstallExtensions.event;
+	}
 
 	protected readonly _onUninstallExtension = this._register(new Emitter<UninstallExtensionEvent>());
-	get onUninstallExtension() { return this._onUninstallExtension.event; }
+	get onUninstallExtension() {
+		return this._onUninstallExtension.event;
+	}
 
 	protected readonly _onDidUninstallExtension = this._register(new Emitter<DidUninstallExtensionEvent>());
-	get onDidUninstallExtension() { return this._onDidUninstallExtension.event; }
+	get onDidUninstallExtension() {
+		return this._onDidUninstallExtension.event;
+	}
 
 	protected readonly _onDidUpdateExtensionMetadata = this._register(new Emitter<DidUpdateExtensionMetadata>());
-	get onDidUpdateExtensionMetadata() { return this._onDidUpdateExtensionMetadata.event; }
+	get onDidUpdateExtensionMetadata() {
+		return this._onDidUpdateExtensionMetadata.event;
+	}
 
 	constructor(
 		private readonly channel: IChannel,
 		productService: IProductService,
-		allowedExtensionsService: IAllowedExtensionsService,
+		allowedExtensionsService: IAllowedExtensionsService
 	) {
 		super(productService, allowedExtensionsService);
-		this._register(this.channel.listen<InstallExtensionEvent>('onInstallExtension')(e => this.onInstallExtensionEvent({ ...e, source: this.isUriComponents(e.source) ? URI.revive(e.source) : e.source, profileLocation: URI.revive(e.profileLocation) })));
-		this._register(this.channel.listen<readonly InstallExtensionResult[]>('onDidInstallExtensions')(results => this.onDidInstallExtensionsEvent(results.map(e => ({ ...e, local: e.local ? transformIncomingExtension(e.local, null) : e.local, source: this.isUriComponents(e.source) ? URI.revive(e.source) : e.source, profileLocation: URI.revive(e.profileLocation) })))));
-		this._register(this.channel.listen<UninstallExtensionEvent>('onUninstallExtension')(e => this.onUninstallExtensionEvent({ ...e, profileLocation: URI.revive(e.profileLocation) })));
-		this._register(this.channel.listen<DidUninstallExtensionEvent>('onDidUninstallExtension')(e => this.onDidUninstallExtensionEvent({ ...e, profileLocation: URI.revive(e.profileLocation) })));
-		this._register(this.channel.listen<DidUpdateExtensionMetadata>('onDidUpdateExtensionMetadata')(e => this.onDidUpdateExtensionMetadataEvent({ profileLocation: URI.revive(e.profileLocation), local: transformIncomingExtension(e.local, null) })));
+		this._register(
+			this.channel.listen<InstallExtensionEvent>('onInstallExtension')(e =>
+				this.onInstallExtensionEvent({
+					...e,
+					source: this.isUriComponents(e.source) ? URI.revive(e.source) : e.source,
+					profileLocation: URI.revive(e.profileLocation)
+				})
+			)
+		);
+		this._register(
+			this.channel.listen<readonly InstallExtensionResult[]>('onDidInstallExtensions')(results =>
+				this.onDidInstallExtensionsEvent(
+					results.map(e => ({
+						...e,
+						local: e.local ? transformIncomingExtension(e.local, null) : e.local,
+						source: this.isUriComponents(e.source) ? URI.revive(e.source) : e.source,
+						profileLocation: URI.revive(e.profileLocation)
+					}))
+				)
+			)
+		);
+		this._register(
+			this.channel.listen<UninstallExtensionEvent>('onUninstallExtension')(e =>
+				this.onUninstallExtensionEvent({ ...e, profileLocation: URI.revive(e.profileLocation) })
+			)
+		);
+		this._register(
+			this.channel.listen<DidUninstallExtensionEvent>('onDidUninstallExtension')(e =>
+				this.onDidUninstallExtensionEvent({ ...e, profileLocation: URI.revive(e.profileLocation) })
+			)
+		);
+		this._register(
+			this.channel.listen<DidUpdateExtensionMetadata>('onDidUpdateExtensionMetadata')(e =>
+				this.onDidUpdateExtensionMetadataEvent({ profileLocation: URI.revive(e.profileLocation), local: transformIncomingExtension(e.local, null) })
+			)
+		);
 	}
 
 	protected onInstallExtensionEvent(event: InstallExtensionEvent): void {
@@ -244,8 +320,7 @@ export class ExtensionManagementChannelClient extends CommontExtensionManagement
 			return false;
 		}
 		const thing = obj as UriComponents | undefined;
-		return typeof thing?.path === 'string' &&
-			typeof thing?.scheme === 'string';
+		return typeof thing?.path === 'string' && typeof thing?.scheme === 'string';
 	}
 
 	protected _targetPlatformPromise: Promise<TargetPlatform> | undefined;
@@ -265,7 +340,9 @@ export class ExtensionManagementChannelClient extends CommontExtensionManagement
 	}
 
 	installFromLocation(location: URI, profileLocation: URI): Promise<ILocalExtension> {
-		return Promise.resolve(this.channel.call<ILocalExtension>('installFromLocation', [location, profileLocation])).then(local => transformIncomingExtension(local, null));
+		return Promise.resolve(this.channel.call<ILocalExtension>('installFromLocation', [location, profileLocation])).then(local =>
+			transformIncomingExtension(local, null)
+		);
 	}
 
 	async installExtensionsFromProfile(extensions: IExtensionIdentifier[], fromProfileLocation: URI, toProfileLocation: URI): Promise<ILocalExtension[]> {
@@ -278,12 +355,19 @@ export class ExtensionManagementChannelClient extends CommontExtensionManagement
 	}
 
 	installFromGallery(extension: IGalleryExtension, installOptions?: InstallOptions): Promise<ILocalExtension> {
-		return Promise.resolve(this.channel.call<ILocalExtension>('installFromGallery', [extension, installOptions])).then(local => transformIncomingExtension(local, null));
+		return Promise.resolve(this.channel.call<ILocalExtension>('installFromGallery', [extension, installOptions])).then(local =>
+			transformIncomingExtension(local, null)
+		);
 	}
 
 	async installGalleryExtensions(extensions: InstallExtensionInfo[]): Promise<InstallExtensionResult[]> {
 		const results = await this.channel.call<InstallExtensionResult[]>('installGalleryExtensions', [extensions]);
-		return results.map(e => ({ ...e, local: e.local ? transformIncomingExtension(e.local, null) : e.local, source: this.isUriComponents(e.source) ? URI.revive(e.source) : e.source, profileLocation: URI.revive(e.profileLocation) }));
+		return results.map(e => ({
+			...e,
+			local: e.local ? transformIncomingExtension(e.local, null) : e.local,
+			source: this.isUriComponents(e.source) ? URI.revive(e.source) : e.source,
+			profileLocation: URI.revive(e.profileLocation)
+		}));
 	}
 
 	uninstall(extension: ILocalExtension, options?: UninstallOptions): Promise<void> {
@@ -298,17 +382,18 @@ export class ExtensionManagementChannelClient extends CommontExtensionManagement
 			throw new Error('Cannot uninstall a workspace extension');
 		}
 		return Promise.resolve(this.channel.call<void>('uninstallExtensions', [extensions]));
-
 	}
 
 	getInstalled(type: ExtensionType | null = null, extensionsProfileResource?: URI, productVersion?: IProductVersion): Promise<ILocalExtension[]> {
-		return Promise.resolve(this.channel.call<ILocalExtension[]>('getInstalled', [type, extensionsProfileResource, productVersion, language]))
-			.then(extensions => extensions.map(extension => transformIncomingExtension(extension, null)));
+		return Promise.resolve(this.channel.call<ILocalExtension[]>('getInstalled', [type, extensionsProfileResource, productVersion, language])).then(
+			extensions => extensions.map(extension => transformIncomingExtension(extension, null))
+		);
 	}
 
 	updateMetadata(local: ILocalExtension, metadata: Partial<Metadata>, extensionsProfileResource?: URI): Promise<ILocalExtension> {
-		return Promise.resolve(this.channel.call<ILocalExtension>('updateMetadata', [local, metadata, extensionsProfileResource]))
-			.then(extension => transformIncomingExtension(extension, null));
+		return Promise.resolve(this.channel.call<ILocalExtension>('updateMetadata', [local, metadata, extensionsProfileResource])).then(extension =>
+			transformIncomingExtension(extension, null)
+		);
 	}
 
 	resetPinnedStateForAllUserExtensions(pinned: boolean): Promise<void> {
@@ -316,7 +401,8 @@ export class ExtensionManagementChannelClient extends CommontExtensionManagement
 	}
 
 	toggleApplicationScope(local: ILocalExtension, fromProfileLocation: URI): Promise<ILocalExtension> {
-		return this.channel.call<ILocalExtension>('toggleApplicationScope', [local, fromProfileLocation])
+		return this.channel
+			.call<ILocalExtension>('toggleApplicationScope', [local, fromProfileLocation])
 			.then(extension => transformIncomingExtension(extension, null));
 	}
 
@@ -337,13 +423,13 @@ export class ExtensionManagementChannelClient extends CommontExtensionManagement
 		return this.channel.call('cleanUp');
 	}
 
-	registerParticipant() { throw new Error('Not Supported'); }
+	registerParticipant() {
+		throw new Error('Not Supported');
+	}
 }
 
 export class ExtensionTipsChannel implements IServerChannel {
-
-	constructor(private service: IExtensionTipsService) {
-	}
+	constructor(private service: IExtensionTipsService) {}
 
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	listen(context: any, event: string): Event<any> {
@@ -353,9 +439,12 @@ export class ExtensionTipsChannel implements IServerChannel {
 	// eslint-disable-next-line @typescript-eslint/no-explicit-any
 	call(context: any, command: string, args?: any): Promise<any> {
 		switch (command) {
-			case 'getConfigBasedTips': return this.service.getConfigBasedTips(URI.revive(args[0]));
-			case 'getImportantExecutableBasedTips': return this.service.getImportantExecutableBasedTips();
-			case 'getOtherExecutableBasedTips': return this.service.getOtherExecutableBasedTips();
+			case 'getConfigBasedTips':
+				return this.service.getConfigBasedTips(URI.revive(args[0]));
+			case 'getImportantExecutableBasedTips':
+				return this.service.getImportantExecutableBasedTips();
+			case 'getOtherExecutableBasedTips':
+				return this.service.getOtherExecutableBasedTips();
 		}
 
 		throw new Error('Invalid call');

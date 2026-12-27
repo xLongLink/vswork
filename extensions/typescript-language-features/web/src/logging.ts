@@ -11,26 +11,29 @@ export enum LogLevel {
 	terse = 0,
 	normal = 1,
 	requestTime = 2,
-	verbose = 3,
+	verbose = 3
 }
 
 export class Logger {
 	public readonly tsLogger: ts.server.Logger;
 
 	constructor(logLevel: LogLevel | undefined) {
-		const doLog = typeof logLevel === 'undefined'
-			? (_message: string) => { }
-			: (message: string) => { postMessage({ type: 'log', body: message }); };
+		const doLog =
+			typeof logLevel === 'undefined'
+				? (_message: string) => {}
+				: (message: string) => {
+						postMessage({ type: 'log', body: message });
+					};
 
 		this.tsLogger = {
-			close: () => { },
-			hasLevel: level => typeof logLevel === 'undefined' ? false : level <= logLevel,
+			close: () => {},
+			hasLevel: level => (typeof logLevel === 'undefined' ? false : level <= logLevel),
 			loggingEnabled: () => true,
-			perftrc: () => { },
+			perftrc: () => {},
 			info: doLog,
 			msg: doLog,
-			startGroup: () => { },
-			endGroup: () => { },
+			startGroup: () => {},
+			endGroup: () => {},
 			getLogFileName: () => undefined
 		};
 	}
@@ -52,9 +55,13 @@ export class Logger {
 
 export function parseLogLevel(input: string | undefined): LogLevel | undefined {
 	switch (input) {
-		case 'normal': return LogLevel.normal;
-		case 'terse': return LogLevel.terse;
-		case 'verbose': return LogLevel.verbose;
-		default: return undefined;
+		case 'normal':
+			return LogLevel.normal;
+		case 'terse':
+			return LogLevel.terse;
+		case 'verbose':
+			return LogLevel.verbose;
+		default:
+			return undefined;
 	}
 }

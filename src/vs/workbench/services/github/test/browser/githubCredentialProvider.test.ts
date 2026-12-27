@@ -13,7 +13,12 @@ import { mock } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { COPILOT_INTEGRATION_ID } from '../../../../../platform/endpoint/common/licenseAgreement.js';
 import { GitHubAuthorizationContext, GitHubCredentialChange } from '../../../../../platform/github/common/githubTypes.js';
-import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationGetSessionsOptions, IAuthenticationService } from '../../../authentication/common/authentication.js';
+import {
+	AuthenticationSession,
+	AuthenticationSessionsChangeEvent,
+	IAuthenticationGetSessionsOptions,
+	IAuthenticationService
+} from '../../../authentication/common/authentication.js';
 import { WorkbenchGitHubCredentialProvider } from '../../browser/githubCredentialProvider.js';
 
 suite('Workbench GitHub credential broker', () => {
@@ -27,14 +32,28 @@ suite('Workbench GitHub credential broker', () => {
 
 	function setup(sessions = [session()], lookup?: () => Promise<readonly AuthenticationSession[]>) {
 		const changed = store.add(new Emitter<{ providerId: string; label: string; event: AuthenticationSessionsChangeEvent }>());
-		const calls: { providerId: string; scopes: readonly string[] | undefined; options: IAuthenticationGetSessionsOptions | undefined; activate: boolean | undefined }[] = [];
-		const broker = store.add(new WorkbenchGitHubCredentialProvider(new class extends mock<IAuthenticationService>() {
-			override readonly onDidChangeSessions = changed.event;
-			override async getSessions(providerId: string, scopes?: readonly string[], options?: IAuthenticationGetSessionsOptions, activate?: boolean): Promise<readonly AuthenticationSession[]> {
-				calls.push({ providerId, scopes, options, activate });
-				return lookup ? lookup() : sessions;
-			}
-		}()));
+		const calls: {
+			providerId: string;
+			scopes: readonly string[] | undefined;
+			options: IAuthenticationGetSessionsOptions | undefined;
+			activate: boolean | undefined;
+		}[] = [];
+		const broker = store.add(
+			new WorkbenchGitHubCredentialProvider(
+				new (class extends mock<IAuthenticationService>() {
+					override readonly onDidChangeSessions = changed.event;
+					override async getSessions(
+						providerId: string,
+						scopes?: readonly string[],
+						options?: IAuthenticationGetSessionsOptions,
+						activate?: boolean
+					): Promise<readonly AuthenticationSession[]> {
+						calls.push({ providerId, scopes, options, activate });
+						return lookup ? lookup() : sessions;
+					}
+				})()
+			)
+		);
 		return { broker, sessions, calls, changed };
 	}
 
@@ -42,23 +61,27 @@ suite('Workbench GitHub credential broker', () => {
 		const { broker, calls } = setup([session({ id: 'other', accessToken: 'other-token' }), session()]);
 		const options = await broker.resolveClient(authorization, cancellationToken());
 		const token = await broker.getToken(options.authorization, cancellationToken());
-		assert.deepStrictEqual({ options, token, calls }, {
-			options: {
-				authorization: { ...authorization, accountId: 'account', authorizationServer: undefined },
-				apiBaseUri: 'https://api.github.com', graphQlUri: 'https://api.github.com/graphql',
-				missionControl: {
-					endpoint: {
-						apiBaseUri: 'https://api.githubcopilot.com/agents',
-						feedApiBaseUri: 'https://api.github.com/cmc_internal/api/agents',
-						identityApiBaseUri: 'https://api.github.com/cmc_internal/api/agents',
-						portsApiBaseUri: 'https://api.github.com/cmc_internal/api/agents',
-						integrationId: COPILOT_INTEGRATION_ID,
-					},
+		assert.deepStrictEqual(
+			{ options, token, calls },
+			{
+				options: {
+					authorization: { ...authorization, accountId: 'account', authorizationServer: undefined },
+					apiBaseUri: 'https://api.github.com',
+					graphQlUri: 'https://api.github.com/graphql',
+					missionControl: {
+						endpoint: {
+							apiBaseUri: 'https://api.githubcopilot.com/agents',
+							feedApiBaseUri: 'https://api.github.com/cmc_internal/api/agents',
+							identityApiBaseUri: 'https://api.github.com/cmc_internal/api/agents',
+							portsApiBaseUri: 'https://api.github.com/cmc_internal/api/agents',
+							integrationId: COPILOT_INTEGRATION_ID
+						}
+					}
 				},
-			},
-			token: 'selected-token',
-			calls: Array.from({ length: 2 }, () => ({ providerId: 'github', scopes: [], options: { silent: true }, activate: true })),
-		});
+				token: 'selected-token',
+				calls: Array.from({ length: 2 }, () => ({ providerId: 'github', scopes: [], options: { silent: true }, activate: true }))
+			}
+		);
 	});
 
 	for (const mismatch of ['session', 'account', 'scopes', 'issuer'] as const) {
@@ -66,10 +89,13 @@ suite('Workbench GitHub credential broker', () => {
 			const { broker } = setup();
 			const context = {
 				...authorization,
-				...(mismatch === 'session' ? { sessionId: 'missing' }
-					: mismatch === 'account' ? { accountId: 'other' }
-						: mismatch === 'scopes' ? { scopes: ['repo', 'gist'] }
-							: { authorizationServer: 'https://github.com/login/oauth' }),
+				...(mismatch === 'session'
+					? { sessionId: 'missing' }
+					: mismatch === 'account'
+						? { accountId: 'other' }
+						: mismatch === 'scopes'
+							? { scopes: ['repo', 'gist'] }
+							: { authorizationServer: 'https://github.com/login/oauth' })
 			};
 			await assert.rejects(broker.resolveClient(context, cancellationToken()), { kind: 'authentication' });
 			assert.strictEqual(await broker.getToken(context, cancellationToken()), undefined);
@@ -80,10 +106,13 @@ suite('Workbench GitHub credential broker', () => {
 		const { broker, sessions } = setup();
 		const resolved = await broker.resolveClient(authorization, cancellationToken());
 		sessions[0] = session({ account: { id: 'replacement', label: 'Replacement' }, accessToken: 'replacement-token' });
-		assert.deepStrictEqual({
-			account: resolved.authorization.accountId,
-			token: await broker.getToken(resolved.authorization, cancellationToken()),
-		}, { account: 'account', token: undefined });
+		assert.deepStrictEqual(
+			{
+				account: resolved.authorization.accountId,
+				token: await broker.getToken(resolved.authorization, cancellationToken())
+			},
+			{ account: 'account', token: undefined }
+		);
 	});
 
 	test('matches reordered scopes without broadening the grant', async () => {
@@ -98,27 +127,43 @@ suite('Workbench GitHub credential broker', () => {
 		['https://enterprise.example.test:8443/login/oauth', 'https://enterprise.example.test:8443/api/v3', 'https://enterprise.example.test:8443/api/graphql'],
 		['https://tenant.ghe.com/login/oauth', 'https://api.tenant.ghe.com', 'https://api.tenant.ghe.com/graphql'],
 		['https://tenant.ghe.com:443/login/oauth', 'https://api.tenant.ghe.com', 'https://api.tenant.ghe.com/graphql'],
-		['https://TENANT.GHE.COM:443/login/oauth', 'https://api.tenant.ghe.com', 'https://api.tenant.ghe.com/graphql'],
+		['https://TENANT.GHE.COM:443/login/oauth', 'https://api.tenant.ghe.com', 'https://api.tenant.ghe.com/graphql']
 	]) {
 		test(`derives enterprise endpoints from the selected session issuer: ${issuer}`, async () => {
 			const authorizationServer = URI.parse(issuer);
 			const { broker } = setup([session({ authorizationServer })]);
 			const context = { ...authorization, providerId: 'github-enterprise', authorizationServer: authorizationServer.toString() };
 			const options = await broker.resolveClient(context, cancellationToken());
-			assert.deepStrictEqual({ options, token: await broker.getToken(options.authorization, cancellationToken()) }, {
-				options: { authorization: { ...context, accountId: 'account' }, apiBaseUri, graphQlUri, missionControl: undefined },
-				token: 'selected-token',
-			});
+			assert.deepStrictEqual(
+				{ options, token: await broker.getToken(options.authorization, cancellationToken()) },
+				{
+					options: { authorization: { ...context, accountId: 'account' }, apiBaseUri, graphQlUri, missionControl: undefined },
+					token: 'selected-token'
+				}
+			);
 		});
 	}
 
-	for (const issuer of ['http://enterprise.example.test', 'https://user@enterprise.example.test', 'https://enterprise.example.test?query=1', 'https://enterprise.example.test#fragment']) {
+	for (const issuer of [
+		'http://enterprise.example.test',
+		'https://user@enterprise.example.test',
+		'https://enterprise.example.test?query=1',
+		'https://enterprise.example.test#fragment'
+	]) {
 		test(`rejects an unsafe enterprise issuer: ${issuer}`, async () => {
 			const authorizationServer = URI.parse(issuer);
 			const { broker } = setup([session({ authorizationServer })]);
-			await assert.rejects(broker.resolveClient({
-				...authorization, providerId: 'github-enterprise', authorizationServer: authorizationServer.toString(),
-			}, cancellationToken()), { kind: 'validation' });
+			await assert.rejects(
+				broker.resolveClient(
+					{
+						...authorization,
+						providerId: 'github-enterprise',
+						authorizationServer: authorizationServer.toString()
+					},
+					cancellationToken()
+				),
+				{ kind: 'validation' }
+			);
 		});
 	}
 
@@ -147,18 +192,28 @@ suite('Workbench GitHub credential broker', () => {
 			sessions[0] = { ...sessions[0], accessToken: 'renewed-token' };
 			changed.fire({ providerId: 'github', label: 'GitHub', event: { added: [], removed: [], changed: [sessions[0]] } });
 			const afterRenewal = grantChanges.length;
-			const updated = session(change === 'account' ? { account: { id: 'other', label: 'Other' } }
-				: change === 'scopes' ? { scopes: ['repo', 'gist'] }
-					: change === 'issuer' ? { authorizationServer: URI.parse('https://github.com/login/oauth') } : {});
+			const updated = session(
+				change === 'account'
+					? { account: { id: 'other', label: 'Other' } }
+					: change === 'scopes'
+						? { scopes: ['repo', 'gist'] }
+						: change === 'issuer'
+							? { authorizationServer: URI.parse('https://github.com/login/oauth') }
+							: {}
+			);
 			changed.fire({
-				providerId: 'github', label: 'GitHub',
-				event: { added: [], removed: change === 'removed' ? [sessions[0]] : [], changed: change === 'removed' ? [] : [updated] },
+				providerId: 'github',
+				label: 'GitHub',
+				event: { added: [], removed: change === 'removed' ? [sessions[0]] : [], changed: change === 'removed' ? [] : [updated] }
 			});
-			assert.deepStrictEqual({ afterRenewal, grantChanges, tokenChanges }, {
-				afterRenewal: 0,
-				grantChanges: [{ providerId: 'github', sessionIds: ['selected'] }],
-				tokenChanges: [{ providerId: 'github', sessionIds: ['selected'] }],
-			});
+			assert.deepStrictEqual(
+				{ afterRenewal, grantChanges, tokenChanges },
+				{
+					afterRenewal: 0,
+					grantChanges: [{ providerId: 'github', sessionIds: ['selected'] }],
+					tokenChanges: [{ providerId: 'github', sessionIds: ['selected'] }]
+				}
+			);
 		});
 	}
 
@@ -167,7 +222,7 @@ suite('Workbench GitHub credential broker', () => {
 		const original = session();
 		const renewed = session({ accessToken: 'renewed-token' });
 		let calls = 0;
-		const { broker, changed } = setup(undefined, async () => ++calls === 1 ? [original] : calls === 2 ? lookup.p : [renewed]);
+		const { broker, changed } = setup(undefined, async () => (++calls === 1 ? [original] : calls === 2 ? lookup.p : [renewed]));
 		await broker.resolveClient(authorization, cancellationToken());
 		const pending = broker.getToken(authorization, cancellationToken());
 		changed.fire({ providerId: 'github', label: 'GitHub', event: { added: [], removed: [], changed: [renewed] } });

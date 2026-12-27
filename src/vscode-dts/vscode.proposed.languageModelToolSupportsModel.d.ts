@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface LanguageModelToolDefinition extends LanguageModelToolInformation {
 		/**
 		 * Display name for the tool.
@@ -47,10 +46,7 @@ declare module 'vscode' {
 		 * @param tool The implementation of the tool.
 		 * @returns A disposable that unregisters the tool when disposed.
 		 */
-		export function registerToolDefinition<T>(
-			definition: LanguageModelToolDefinition,
-			tool: LanguageModelTool<T>,
-		): Disposable;
+		export function registerToolDefinition<T>(definition: LanguageModelToolDefinition, tool: LanguageModelTool<T>): Disposable;
 
 		/**
 		 * Invoke a tool by its full information object rather than just name.
@@ -62,6 +58,10 @@ declare module 'vscode' {
 		 * @param token A cancellation token.
 		 * @returns The result of the tool invocation.
 		 */
-		export function invokeTool(tool: LanguageModelToolInformation, options: LanguageModelToolInvocationOptions<object>, token?: CancellationToken): Thenable<LanguageModelToolResult>;
+		export function invokeTool(
+			tool: LanguageModelToolInformation,
+			options: LanguageModelToolInvocationOptions<object>,
+			token?: CancellationToken
+		): Thenable<LanguageModelToolResult>;
 	}
 }

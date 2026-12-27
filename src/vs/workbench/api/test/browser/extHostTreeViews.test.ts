@@ -41,18 +41,16 @@ function unBatchChildren(result: TreeChildrenGroupDto[] | undefined): readonly I
 }
 
 function batchHandles(result: TreeChildrenGroupDto[] | undefined) {
-	return result?.map(group => hasKey(group, { message: true }) ? group : group.map(child => typeof child === 'number' ? child : child.handle));
+	return result?.map(group => (hasKey(group, { message: true }) ? group : group.map(child => (typeof child === 'number' ? child : child.handle))));
 }
 
 suite('ExtHostTreeView', function () {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class RecordingShape extends mock<MainThreadTreeViewsShape>() {
-
 		onRefresh = new Emitter<{ [treeItemHandle: string]: ITreeItem }>();
 
-		override async $registerTreeViewDataProvider(treeViewId: string): Promise<void> {
-		}
+		override async $registerTreeViewDataProvider(treeViewId: string): Promise<void> {}
 
 		override $refresh(viewId: string, itemsToRefresh: { [treeItemHandle: string]: ITreeItem }): Promise<void> {
 			return Promise.resolve(null).then(() => {
@@ -67,7 +65,6 @@ suite('ExtHostTreeView', function () {
 		override $disposeTree(treeViewId: string): Promise<void> {
 			return Promise.resolve();
 		}
-
 	}
 
 	let testObject: ExtHostTreeViews;
@@ -96,34 +93,50 @@ suite('ExtHostTreeView', function () {
 
 		const rpcProtocol = new TestRPCProtocol();
 
-		rpcProtocol.set(MainContext.MainThreadCommands, new class extends mock<MainThreadCommandsShape>() {
-			override $registerCommand() { }
-		});
+		rpcProtocol.set(
+			MainContext.MainThreadCommands,
+			new (class extends mock<MainThreadCommandsShape>() {
+				override $registerCommand() {}
+			})()
+		);
 		target = new RecordingShape();
 		extHostCommands = new ExtHostCommands(
 			rpcProtocol,
 			new NullLogService(),
-			new class extends mock<IExtHostTelemetry>() {
+			new (class extends mock<IExtHostTelemetry>() {
 				override onExtensionError(): boolean {
 					return true;
 				}
-			}
+			})()
 		);
 		testObject = store.add(new ExtHostTreeViews(target, extHostCommands, new NullLogService()));
 		onDidChangeTreeNode = new Emitter<{ key: string } | undefined>();
 		onDidChangeTreeNodeWithId = new Emitter<{ key: string }>();
 		testObject.createTreeView('testNodeTreeProvider', { treeDataProvider: aNodeTreeDataProvider() }, extensionsDescription);
 		testObject.createTreeView('testNodeWithIdTreeProvider', { treeDataProvider: aNodeWithIdTreeDataProvider() }, extensionsDescription);
-		testObject.createTreeView('testNodeWithHighlightsTreeProvider', { treeDataProvider: aNodeWithHighlightedLabelTreeDataProvider() }, extensionsDescription);
+		testObject.createTreeView(
+			'testNodeWithHighlightsTreeProvider',
+			{ treeDataProvider: aNodeWithHighlightedLabelTreeDataProvider() },
+			extensionsDescription
+		);
 
 		return loadCompleteTree('testNodeTreeProvider');
 	});
 
-	async function prepareDragTransfer(handleDrag: TreeDragAndDropController<{ key: string }>['handleDrag'], handleDrop?: TreeDragAndDropController<{ key: string }>['handleDrop']) {
-		store.add(testObject.createTreeView('dragTransferTree', {
-			treeDataProvider: aNodeTreeDataProvider(),
-			dragAndDropController: { dragMimeTypes: ['text/plain'], dropMimeTypes: ['text/plain'], handleDrag, handleDrop }
-		}, extensionsDescription));
+	async function prepareDragTransfer(
+		handleDrag: TreeDragAndDropController<{ key: string }>['handleDrag'],
+		handleDrop?: TreeDragAndDropController<{ key: string }>['handleDrop']
+	) {
+		store.add(
+			testObject.createTreeView(
+				'dragTransferTree',
+				{
+					treeDataProvider: aNodeTreeDataProvider(),
+					dragAndDropController: { dragMimeTypes: ['text/plain'], dropMimeTypes: ['text/plain'], handleDrag, handleDrop }
+				},
+				extensionsDescription
+			)
+		);
 		const children = unBatchChildren(await testObject.$getChildren('dragTransferTree'));
 		assert.ok(children?.length);
 		const service: TreeViewsDnDService<ApiDataTransfer> = Reflect.get(testObject, '_treeDragAndDropService');
@@ -152,8 +165,13 @@ suite('ExtHostTreeView', function () {
 	});
 
 	test('drag transfer is released when the provider rejects', async () => {
-		const state = await prepareDragTransfer(async () => { throw new Error('Expected drag provider failure'); });
-		await assert.rejects(testObject.$handleDrag('dragTransferTree', [state.handle], 'failed-drag', CancellationToken.None), /Expected drag provider failure/);
+		const state = await prepareDragTransfer(async () => {
+			throw new Error('Expected drag provider failure');
+		});
+		await assert.rejects(
+			testObject.$handleDrag('dragTransferTree', [state.handle], 'failed-drag', CancellationToken.None),
+			/Expected drag provider failure/
+		);
 		assert.strictEqual(state.operations.size, 0);
 	});
 
@@ -165,7 +183,10 @@ suite('ExtHostTreeView', function () {
 		testObject.$releaseDragOperation('retired-drag');
 		testObject.$releaseDragOperation('retired-drag');
 		testObject.$releaseDragOperation('unknown-drag');
-		assert.deepStrictEqual({ keys: [...state.operations.keys()], sameLive: state.operations.get('live-drag') === live }, { keys: ['live-drag'], sameLive: true });
+		assert.deepStrictEqual(
+			{ keys: [...state.operations.keys()], sameLive: state.operations.get('live-drag') === live },
+			{ keys: ['live-drag'], sameLive: true }
+		);
 	});
 
 	test('drag transfer release does not restore data after late provider completion', async () => {
@@ -195,138 +216,200 @@ suite('ExtHostTreeView', function () {
 	test('drag transfer consumption preserves original item identity for a successful drop', async () => {
 		const original = new DataTransferItem({ label: 'Owned transfer' });
 		let dropped: ApiDataTransferItem | undefined;
-		const state = await prepareDragTransfer((_items, transfer) => transfer.set('text/plain', original), async (_target, transfer) => {
-			dropped = transfer.get('text/plain');
-		});
+		const state = await prepareDragTransfer(
+			(_items, transfer) => transfer.set('text/plain', original),
+			async (_target, transfer) => {
+				dropped = transfer.get('text/plain');
+			}
+		);
 		await testObject.$handleDrag('dragTransferTree', [state.handle], 'successful-drag', CancellationToken.None);
-		await testObject.$handleDrop('dragTransferTree', 0, { items: [] }, undefined, CancellationToken.None, 'successful-drag', 'dragTransferTree', [state.handle]);
+		await testObject.$handleDrop('dragTransferTree', 0, { items: [] }, undefined, CancellationToken.None, 'successful-drag', 'dragTransferTree', [
+			state.handle
+		]);
 		assert.deepStrictEqual({ operations: state.operations.size, originalItem: dropped === original }, { operations: 0, originalItem: true });
 	});
 
 	test('construct node tree', () => {
-		return testObject.$getChildren('testNodeTreeProvider')
-			.then(elements => {
-				const actuals = unBatchChildren(elements)?.map(e => e.handle);
-				assert.deepStrictEqual(actuals, ['0/0:a', '0/0:b']);
-				return Promise.all([
-					testObject.$getChildren('testNodeTreeProvider', ['0/0:a'])
-						.then(children => {
-							const actuals = unBatchChildren(children)?.map(e => e.handle);
-							assert.deepStrictEqual(actuals, ['0/0:a/0:aa', '0/0:a/0:ab']);
-							return Promise.all([
-								testObject.$getChildren('testNodeTreeProvider', ['0/0:a/0:aa']).then(children => assert.strictEqual(unBatchChildren(children)?.length, 0)),
-								testObject.$getChildren('testNodeTreeProvider', ['0/0:a/0:ab']).then(children => assert.strictEqual(unBatchChildren(children)?.length, 0))
-							]);
-						}),
-					testObject.$getChildren('testNodeTreeProvider', ['0/0:b'])
-						.then(children => {
-							const actuals = unBatchChildren(children)?.map(e => e.handle);
-							assert.deepStrictEqual(actuals, ['0/0:b/0:ba', '0/0:b/0:bb']);
-							return Promise.all([
-								testObject.$getChildren('testNodeTreeProvider', ['0/0:b/0:ba']).then(children => assert.strictEqual(unBatchChildren(children)?.length, 0)),
-								testObject.$getChildren('testNodeTreeProvider', ['0/0:b/0:bb']).then(children => assert.strictEqual(unBatchChildren(children)?.length, 0))
-							]);
-						})
-				]);
-			});
+		return testObject.$getChildren('testNodeTreeProvider').then(elements => {
+			const actuals = unBatchChildren(elements)?.map(e => e.handle);
+			assert.deepStrictEqual(actuals, ['0/0:a', '0/0:b']);
+			return Promise.all([
+				testObject.$getChildren('testNodeTreeProvider', ['0/0:a']).then(children => {
+					const actuals = unBatchChildren(children)?.map(e => e.handle);
+					assert.deepStrictEqual(actuals, ['0/0:a/0:aa', '0/0:a/0:ab']);
+					return Promise.all([
+						testObject
+							.$getChildren('testNodeTreeProvider', ['0/0:a/0:aa'])
+							.then(children => assert.strictEqual(unBatchChildren(children)?.length, 0)),
+						testObject
+							.$getChildren('testNodeTreeProvider', ['0/0:a/0:ab'])
+							.then(children => assert.strictEqual(unBatchChildren(children)?.length, 0))
+					]);
+				}),
+				testObject.$getChildren('testNodeTreeProvider', ['0/0:b']).then(children => {
+					const actuals = unBatchChildren(children)?.map(e => e.handle);
+					assert.deepStrictEqual(actuals, ['0/0:b/0:ba', '0/0:b/0:bb']);
+					return Promise.all([
+						testObject
+							.$getChildren('testNodeTreeProvider', ['0/0:b/0:ba'])
+							.then(children => assert.strictEqual(unBatchChildren(children)?.length, 0)),
+						testObject
+							.$getChildren('testNodeTreeProvider', ['0/0:b/0:bb'])
+							.then(children => assert.strictEqual(unBatchChildren(children)?.length, 0))
+					]);
+				})
+			]);
+		});
 	});
 
 	test('construct id tree', () => {
-		return testObject.$getChildren('testNodeWithIdTreeProvider')
-			.then(elements => {
-				const actuals = unBatchChildren(elements)?.map(e => e.handle);
-				assert.deepStrictEqual(actuals, ['1/a', '1/b']);
-				return Promise.all([
-					testObject.$getChildren('testNodeWithIdTreeProvider', ['1/a'])
-						.then(children => {
-							const actuals = unBatchChildren(children)?.map(e => e.handle);
-							assert.deepStrictEqual(actuals, ['1/aa', '1/ab']);
-							return Promise.all([
-								testObject.$getChildren('testNodeWithIdTreeProvider', ['1/aa']).then(children => assert.strictEqual(unBatchChildren(children)?.length, 0)),
-								testObject.$getChildren('testNodeWithIdTreeProvider', ['1/ab']).then(children => assert.strictEqual(unBatchChildren(children)?.length, 0))
-							]);
-						}),
-					testObject.$getChildren('testNodeWithIdTreeProvider', ['1/b'])
-						.then(children => {
-							const actuals = unBatchChildren(children)?.map(e => e.handle);
-							assert.deepStrictEqual(actuals, ['1/ba', '1/bb']);
-							return Promise.all([
-								testObject.$getChildren('testNodeWithIdTreeProvider', ['1/ba']).then(children => assert.strictEqual(unBatchChildren(children)?.length, 0)),
-								testObject.$getChildren('testNodeWithIdTreeProvider', ['1/bb']).then(children => assert.strictEqual(unBatchChildren(children)?.length, 0))
-							]);
-						})
-				]);
-			});
+		return testObject.$getChildren('testNodeWithIdTreeProvider').then(elements => {
+			const actuals = unBatchChildren(elements)?.map(e => e.handle);
+			assert.deepStrictEqual(actuals, ['1/a', '1/b']);
+			return Promise.all([
+				testObject.$getChildren('testNodeWithIdTreeProvider', ['1/a']).then(children => {
+					const actuals = unBatchChildren(children)?.map(e => e.handle);
+					assert.deepStrictEqual(actuals, ['1/aa', '1/ab']);
+					return Promise.all([
+						testObject
+							.$getChildren('testNodeWithIdTreeProvider', ['1/aa'])
+							.then(children => assert.strictEqual(unBatchChildren(children)?.length, 0)),
+						testObject
+							.$getChildren('testNodeWithIdTreeProvider', ['1/ab'])
+							.then(children => assert.strictEqual(unBatchChildren(children)?.length, 0))
+					]);
+				}),
+				testObject.$getChildren('testNodeWithIdTreeProvider', ['1/b']).then(children => {
+					const actuals = unBatchChildren(children)?.map(e => e.handle);
+					assert.deepStrictEqual(actuals, ['1/ba', '1/bb']);
+					return Promise.all([
+						testObject
+							.$getChildren('testNodeWithIdTreeProvider', ['1/ba'])
+							.then(children => assert.strictEqual(unBatchChildren(children)?.length, 0)),
+						testObject
+							.$getChildren('testNodeWithIdTreeProvider', ['1/bb'])
+							.then(children => assert.strictEqual(unBatchChildren(children)?.length, 0))
+					]);
+				})
+			]);
+		});
 	});
 
 	test('construct highlights tree', () => {
-		return testObject.$getChildren('testNodeWithHighlightsTreeProvider')
-			.then(elements => {
-				assert.deepStrictEqual(removeUnsetKeys(unBatchChildren(elements)), [{
+		return testObject.$getChildren('testNodeWithHighlightsTreeProvider').then(elements => {
+			assert.deepStrictEqual(removeUnsetKeys(unBatchChildren(elements)), [
+				{
 					handle: '1/a',
-					label: { label: 'a', highlights: [[0, 2], [3, 5]] },
+					label: {
+						label: 'a',
+						highlights: [
+							[0, 2],
+							[3, 5]
+						]
+					},
 					collapsibleState: TreeItemCollapsibleState.Collapsed
-				}, {
+				},
+				{
 					handle: '1/b',
-					label: { label: 'b', highlights: [[0, 2], [3, 5]] },
+					label: {
+						label: 'b',
+						highlights: [
+							[0, 2],
+							[3, 5]
+						]
+					},
 					collapsibleState: TreeItemCollapsibleState.Collapsed
-				}]);
-				return Promise.all([
-					testObject.$getChildren('testNodeWithHighlightsTreeProvider', ['1/a'])
-						.then(children => {
-							assert.deepStrictEqual(removeUnsetKeys(unBatchChildren(children)), [{
-								handle: '1/aa',
-								parentHandle: '1/a',
-								label: { label: 'aa', highlights: [[0, 2], [3, 5]] },
-								collapsibleState: TreeItemCollapsibleState.None
-							}, {
-								handle: '1/ab',
-								parentHandle: '1/a',
-								label: { label: 'ab', highlights: [[0, 2], [3, 5]] },
-								collapsibleState: TreeItemCollapsibleState.None
-							}]);
-						}),
-					testObject.$getChildren('testNodeWithHighlightsTreeProvider', ['1/b'])
-						.then(children => {
-							assert.deepStrictEqual(removeUnsetKeys(unBatchChildren(children)), [{
-								handle: '1/ba',
-								parentHandle: '1/b',
-								label: { label: 'ba', highlights: [[0, 2], [3, 5]] },
-								collapsibleState: TreeItemCollapsibleState.None
-							}, {
-								handle: '1/bb',
-								parentHandle: '1/b',
-								label: { label: 'bb', highlights: [[0, 2], [3, 5]] },
-								collapsibleState: TreeItemCollapsibleState.None
-							}]);
-						})
-				]);
-			});
+				}
+			]);
+			return Promise.all([
+				testObject.$getChildren('testNodeWithHighlightsTreeProvider', ['1/a']).then(children => {
+					assert.deepStrictEqual(removeUnsetKeys(unBatchChildren(children)), [
+						{
+							handle: '1/aa',
+							parentHandle: '1/a',
+							label: {
+								label: 'aa',
+								highlights: [
+									[0, 2],
+									[3, 5]
+								]
+							},
+							collapsibleState: TreeItemCollapsibleState.None
+						},
+						{
+							handle: '1/ab',
+							parentHandle: '1/a',
+							label: {
+								label: 'ab',
+								highlights: [
+									[0, 2],
+									[3, 5]
+								]
+							},
+							collapsibleState: TreeItemCollapsibleState.None
+						}
+					]);
+				}),
+				testObject.$getChildren('testNodeWithHighlightsTreeProvider', ['1/b']).then(children => {
+					assert.deepStrictEqual(removeUnsetKeys(unBatchChildren(children)), [
+						{
+							handle: '1/ba',
+							parentHandle: '1/b',
+							label: {
+								label: 'ba',
+								highlights: [
+									[0, 2],
+									[3, 5]
+								]
+							},
+							collapsibleState: TreeItemCollapsibleState.None
+						},
+						{
+							handle: '1/bb',
+							parentHandle: '1/b',
+							label: {
+								label: 'bb',
+								highlights: [
+									[0, 2],
+									[3, 5]
+								]
+							},
+							collapsibleState: TreeItemCollapsibleState.None
+						}
+					]);
+				})
+			]);
+		});
 	});
 
-	test('duplicate id across siblings is handled gracefully', (done) => {
+	test('duplicate id across siblings is handled gracefully', done => {
 		tree.a = {
-			'aa': {},
+			'aa': {}
 		};
 		tree.b = {
 			'aa': {},
 			'ba': {}
 		};
-		store.add(target.onRefresh.event(() => {
-			testObject.$getChildren('testNodeWithIdTreeProvider')
-				.then(elements => {
-					const actuals = unBatchChildren(elements)?.map(e => e.handle);
-					assert.deepStrictEqual(actuals, ['1/a', '1/b']);
-					return testObject.$getChildren('testNodeWithIdTreeProvider', ['1/a'])
-						.then(() => testObject.$getChildren('testNodeWithIdTreeProvider', ['1/b']))
-						.then(elements => {
-							// Children of 'b' should include both 'aa' and 'ba'
-							const children = unBatchChildren(elements)?.map(e => e.handle);
-							assert.deepStrictEqual(children, ['1/aa', '1/ba']);
-							done();
-						});
-				}).catch(done);
-		}));
+		store.add(
+			target.onRefresh.event(() => {
+				testObject
+					.$getChildren('testNodeWithIdTreeProvider')
+					.then(elements => {
+						const actuals = unBatchChildren(elements)?.map(e => e.handle);
+						assert.deepStrictEqual(actuals, ['1/a', '1/b']);
+						return testObject
+							.$getChildren('testNodeWithIdTreeProvider', ['1/a'])
+							.then(() => testObject.$getChildren('testNodeWithIdTreeProvider', ['1/b']))
+							.then(elements => {
+								// Children of 'b' should include both 'aa' and 'ba'
+								const children = unBatchChildren(elements)?.map(e => e.handle);
+								assert.deepStrictEqual(children, ['1/aa', '1/ba']);
+								done();
+							});
+					})
+					.catch(done);
+			})
+		);
 		onDidChangeTreeNode.fire(undefined);
 	});
 
@@ -338,19 +421,23 @@ suite('ExtHostTreeView', function () {
 		const element1 = { key: 'x' };
 		const element2 = { key: 'x' };
 
-		const treeView = testObject.createTreeView('testRaceProvider', {
-			treeDataProvider: {
-				getChildren: (): { key: string }[] => {
-					callCount++;
-					// Return a different object instance each time
-					return callCount === 1 ? [element1] : [element2];
-				},
-				getTreeItem: (element: { key: string }): TreeItem => {
-					return { label: { label: element.key }, id: 'same-id', collapsibleState: TreeItemCollapsibleState.None };
-				},
-				onDidChangeTreeData: onDidChangeTreeNode.event,
-			}
-		}, extensionsDescription);
+		const treeView = testObject.createTreeView(
+			'testRaceProvider',
+			{
+				treeDataProvider: {
+					getChildren: (): { key: string }[] => {
+						callCount++;
+						// Return a different object instance each time
+						return callCount === 1 ? [element1] : [element2];
+					},
+					getTreeItem: (element: { key: string }): TreeItem => {
+						return { label: { label: element.key }, id: 'same-id', collapsibleState: TreeItemCollapsibleState.None };
+					},
+					onDidChangeTreeData: onDidChangeTreeNode.event
+				}
+			},
+			extensionsDescription
+		);
 
 		store.add(treeView);
 
@@ -368,45 +455,51 @@ suite('ExtHostTreeView', function () {
 	});
 
 	test('refresh root', function (done) {
-		store.add(target.onRefresh.event(actuals => {
-			assert.strictEqual(undefined, actuals);
-			done();
-		}));
+		store.add(
+			target.onRefresh.event(actuals => {
+				assert.strictEqual(undefined, actuals);
+				done();
+			})
+		);
 		onDidChangeTreeNode.fire(undefined);
 	});
 
 	test('refresh a parent node', () => {
 		return new Promise((c, e) => {
-			store.add(target.onRefresh.event(actuals => {
-				assert.deepStrictEqual(['0/0:b'], Object.keys(actuals));
-				assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:b']), {
-					handle: '0/0:b',
-					label: { label: 'b' },
-					collapsibleState: TreeItemCollapsibleState.Collapsed
-				});
-				c(undefined);
-			}));
+			store.add(
+				target.onRefresh.event(actuals => {
+					assert.deepStrictEqual(['0/0:b'], Object.keys(actuals));
+					assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:b']), {
+						handle: '0/0:b',
+						label: { label: 'b' },
+						collapsibleState: TreeItemCollapsibleState.Collapsed
+					});
+					c(undefined);
+				})
+			);
 			onDidChangeTreeNode.fire(getNode('b'));
 		});
 	});
 
 	test('refresh a leaf node', function (done) {
-		store.add(target.onRefresh.event(actuals => {
-			assert.deepStrictEqual(['0/0:b/0:bb'], Object.keys(actuals));
-			assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:b/0:bb']), {
-				handle: '0/0:b/0:bb',
-				parentHandle: '0/0:b',
-				label: { label: 'bb' },
-				collapsibleState: TreeItemCollapsibleState.None
-			});
-			done();
-		}));
+		store.add(
+			target.onRefresh.event(actuals => {
+				assert.deepStrictEqual(['0/0:b/0:bb'], Object.keys(actuals));
+				assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:b/0:bb']), {
+					handle: '0/0:b/0:bb',
+					parentHandle: '0/0:b',
+					label: { label: 'bb' },
+					collapsibleState: TreeItemCollapsibleState.None
+				});
+				done();
+			})
+		);
 		onDidChangeTreeNode.fire(getNode('bb'));
 	});
 
 	async function runWithEventMerging(action: (resolve: () => void) => void) {
 		await runWithFakedTimers({}, async () => {
-			await new Promise<void>((resolve) => {
+			await new Promise<void>(resolve => {
 				let subscription: IDisposable | undefined = undefined;
 				subscription = target.onRefresh.event(() => {
 					subscription!.dispose();
@@ -419,22 +512,24 @@ suite('ExtHostTreeView', function () {
 	}
 
 	test('refresh parent and child node trigger refresh only on parent - scenario 1', async () => {
-		return runWithEventMerging((resolve) => {
-			store.add(target.onRefresh.event(actuals => {
-				assert.deepStrictEqual(['0/0:b', '0/0:a/0:aa'], Object.keys(actuals));
-				assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:b']), {
-					handle: '0/0:b',
-					label: { label: 'b' },
-					collapsibleState: TreeItemCollapsibleState.Collapsed
-				});
-				assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:a/0:aa']), {
-					handle: '0/0:a/0:aa',
-					parentHandle: '0/0:a',
-					label: { label: 'aa' },
-					collapsibleState: TreeItemCollapsibleState.None
-				});
-				resolve();
-			}));
+		return runWithEventMerging(resolve => {
+			store.add(
+				target.onRefresh.event(actuals => {
+					assert.deepStrictEqual(['0/0:b', '0/0:a/0:aa'], Object.keys(actuals));
+					assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:b']), {
+						handle: '0/0:b',
+						label: { label: 'b' },
+						collapsibleState: TreeItemCollapsibleState.Collapsed
+					});
+					assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:a/0:aa']), {
+						handle: '0/0:a/0:aa',
+						parentHandle: '0/0:a',
+						label: { label: 'aa' },
+						collapsibleState: TreeItemCollapsibleState.None
+					});
+					resolve();
+				})
+			);
 			onDidChangeTreeNode.fire(getNode('b'));
 			onDidChangeTreeNode.fire(getNode('aa'));
 			onDidChangeTreeNode.fire(getNode('bb'));
@@ -442,22 +537,24 @@ suite('ExtHostTreeView', function () {
 	});
 
 	test('refresh parent and child node trigger refresh only on parent - scenario 2', async () => {
-		return runWithEventMerging((resolve) => {
-			store.add(target.onRefresh.event(actuals => {
-				assert.deepStrictEqual(['0/0:a/0:aa', '0/0:b'], Object.keys(actuals));
-				assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:b']), {
-					handle: '0/0:b',
-					label: { label: 'b' },
-					collapsibleState: TreeItemCollapsibleState.Collapsed
-				});
-				assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:a/0:aa']), {
-					handle: '0/0:a/0:aa',
-					parentHandle: '0/0:a',
-					label: { label: 'aa' },
-					collapsibleState: TreeItemCollapsibleState.None
-				});
-				resolve();
-			}));
+		return runWithEventMerging(resolve => {
+			store.add(
+				target.onRefresh.event(actuals => {
+					assert.deepStrictEqual(['0/0:a/0:aa', '0/0:b'], Object.keys(actuals));
+					assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:b']), {
+						handle: '0/0:b',
+						label: { label: 'b' },
+						collapsibleState: TreeItemCollapsibleState.Collapsed
+					});
+					assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:a/0:aa']), {
+						handle: '0/0:a/0:aa',
+						parentHandle: '0/0:a',
+						label: { label: 'aa' },
+						collapsibleState: TreeItemCollapsibleState.None
+					});
+					resolve();
+				})
+			);
 			onDidChangeTreeNode.fire(getNode('bb'));
 			onDidChangeTreeNode.fire(getNode('aa'));
 			onDidChangeTreeNode.fire(getNode('b'));
@@ -466,55 +563,67 @@ suite('ExtHostTreeView', function () {
 
 	test('refresh an element for label change', function (done) {
 		labels.a = 'aa';
-		store.add(target.onRefresh.event(actuals => {
-			assert.deepStrictEqual(['0/0:a'], Object.keys(actuals));
-			assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:a']), {
-				handle: '0/0:aa',
-				label: { label: 'aa' },
-				collapsibleState: TreeItemCollapsibleState.Collapsed
-			});
-			done();
-		}));
+		store.add(
+			target.onRefresh.event(actuals => {
+				assert.deepStrictEqual(['0/0:a'], Object.keys(actuals));
+				assert.deepStrictEqual(removeUnsetKeys(actuals['0/0:a']), {
+					handle: '0/0:aa',
+					label: { label: 'aa' },
+					collapsibleState: TreeItemCollapsibleState.Collapsed
+				});
+				done();
+			})
+		);
 		onDidChangeTreeNode.fire(getNode('a'));
 	});
 
-	test('refresh an element whose getTreeItem fails keeps its item and fetches its children again', () => runWithFakedTimers({}, async () => {
-		const onDidChange = store.add(new Emitter<string>());
-		let children = ['a'];
-		let failing = false;
-		testObject.createTreeView<string>('refreshFailureTreeProvider', {
-			treeDataProvider: {
-				getChildren: key => key ? children : ['p'],
-				getTreeItem: key => {
-					if (key === 'p' && failing) {
-						throw new Error('Expected failure');
+	test('refresh an element whose getTreeItem fails keeps its item and fetches its children again', () =>
+		runWithFakedTimers({}, async () => {
+			const onDidChange = store.add(new Emitter<string>());
+			let children = ['a'];
+			let failing = false;
+			testObject.createTreeView<string>(
+				'refreshFailureTreeProvider',
+				{
+					treeDataProvider: {
+						getChildren: key => (key ? children : ['p']),
+						getTreeItem: key => {
+							if (key === 'p' && failing) {
+								throw new Error('Expected failure');
+							}
+							return { label: key, collapsibleState: key === 'p' ? TreeItemCollapsibleState.Expanded : TreeItemCollapsibleState.None };
+						},
+						onDidChangeTreeData: onDidChange.event
 					}
-					return { label: key, collapsibleState: key === 'p' ? TreeItemCollapsibleState.Expanded : TreeItemCollapsibleState.None };
 				},
-				onDidChangeTreeData: onDidChange.event
-			}
-		}, extensionsDescription);
-		const [parent] = unBatchChildren(await testObject.$getChildren('refreshFailureTreeProvider'))!;
-		await testObject.$getChildren('refreshFailureTreeProvider', [parent.handle]);
+				extensionsDescription
+			);
+			const [parent] = unBatchChildren(await testObject.$getChildren('refreshFailureTreeProvider'))!;
+			await testObject.$getChildren('refreshFailureTreeProvider', [parent.handle]);
 
-		failing = true;
-		children = ['b'];
-		const refreshed = Event.toPromise(target.onRefresh.event);
-		onDidChange.fire('p');
-		const itemsToRefresh = await refreshed;
+			failing = true;
+			children = ['b'];
+			const refreshed = Event.toPromise(target.onRefresh.event);
+			onDidChange.fire('p');
+			const itemsToRefresh = await refreshed;
 
-		assert.deepStrictEqual({
-			refreshed: Object.values(itemsToRefresh).map(item => item.handle),
-			children: unBatchChildren(await testObject.$getChildren('refreshFailureTreeProvider', [parent.handle]))?.map(child => child.handle)
-		}, { refreshed: ['0/0:p'], children: ['0/0:p/0:b'] });
-	}));
+			assert.deepStrictEqual(
+				{
+					refreshed: Object.values(itemsToRefresh).map(item => item.handle),
+					children: unBatchChildren(await testObject.$getChildren('refreshFailureTreeProvider', [parent.handle]))?.map(child => child.handle)
+				},
+				{ refreshed: ['0/0:p'], children: ['0/0:p/0:b'] }
+			);
+		}));
 
 	test('refresh calls are throttled on roots', () => {
-		return runWithEventMerging((resolve) => {
-			store.add(target.onRefresh.event(actuals => {
-				assert.strictEqual(undefined, actuals);
-				resolve();
-			}));
+		return runWithEventMerging(resolve => {
+			store.add(
+				target.onRefresh.event(actuals => {
+					assert.strictEqual(undefined, actuals);
+					resolve();
+				})
+			);
 			onDidChangeTreeNode.fire(undefined);
 			onDidChangeTreeNode.fire(undefined);
 			onDidChangeTreeNode.fire(undefined);
@@ -523,11 +632,13 @@ suite('ExtHostTreeView', function () {
 	});
 
 	test('refresh calls are throttled on elements', () => {
-		return runWithEventMerging((resolve) => {
-			store.add(target.onRefresh.event(actuals => {
-				assert.deepStrictEqual(['0/0:a', '0/0:b'], Object.keys(actuals));
-				resolve();
-			}));
+		return runWithEventMerging(resolve => {
+			store.add(
+				target.onRefresh.event(actuals => {
+					assert.deepStrictEqual(['0/0:a', '0/0:b'], Object.keys(actuals));
+					resolve();
+				})
+			);
 
 			onDidChangeTreeNode.fire(getNode('a'));
 			onDidChangeTreeNode.fire(getNode('b'));
@@ -537,11 +648,13 @@ suite('ExtHostTreeView', function () {
 	});
 
 	test('refresh calls are throttled on unknown elements', () => {
-		return runWithEventMerging((resolve) => {
-			store.add(target.onRefresh.event(actuals => {
-				assert.deepStrictEqual(['0/0:a', '0/0:b'], Object.keys(actuals));
-				resolve();
-			}));
+		return runWithEventMerging(resolve => {
+			store.add(
+				target.onRefresh.event(actuals => {
+					assert.deepStrictEqual(['0/0:a', '0/0:b'], Object.keys(actuals));
+					resolve();
+				})
+			);
 
 			onDidChangeTreeNode.fire(getNode('a'));
 			onDidChangeTreeNode.fire(getNode('b'));
@@ -551,11 +664,13 @@ suite('ExtHostTreeView', function () {
 	});
 
 	test('refresh calls are throttled on unknown elements and root', () => {
-		return runWithEventMerging((resolve) => {
-			store.add(target.onRefresh.event(actuals => {
-				assert.strictEqual(undefined, actuals);
-				resolve();
-			}));
+		return runWithEventMerging(resolve => {
+			store.add(
+				target.onRefresh.event(actuals => {
+					assert.strictEqual(undefined, actuals);
+					resolve();
+				})
+			);
 
 			onDidChangeTreeNode.fire(getNode('a'));
 			onDidChangeTreeNode.fire(getNode('b'));
@@ -565,11 +680,13 @@ suite('ExtHostTreeView', function () {
 	});
 
 	test('refresh calls are throttled on elements and root', () => {
-		return runWithEventMerging((resolve) => {
-			store.add(target.onRefresh.event(actuals => {
-				assert.strictEqual(undefined, actuals);
-				resolve();
-			}));
+		return runWithEventMerging(resolve => {
+			store.add(
+				target.onRefresh.event(actuals => {
+					assert.strictEqual(undefined, actuals);
+					resolve();
+				})
+			);
 
 			onDidChangeTreeNode.fire(getNode('a'));
 			onDidChangeTreeNode.fire(getNode('b'));
@@ -578,23 +695,26 @@ suite('ExtHostTreeView', function () {
 		});
 	});
 
-	test('generate unique handles from labels by escaping them', (done) => {
+	test('generate unique handles from labels by escaping them', done => {
 		tree = {
 			'a/0:b': {}
 		};
 
-		store.add(target.onRefresh.event(() => {
-			testObject.$getChildren('testNodeTreeProvider')
-				.then(elements => {
-					assert.deepStrictEqual(unBatchChildren(elements)?.map(e => e.handle), ['0/0:a//0:b']);
+		store.add(
+			target.onRefresh.event(() => {
+				testObject.$getChildren('testNodeTreeProvider').then(elements => {
+					assert.deepStrictEqual(
+						unBatchChildren(elements)?.map(e => e.handle),
+						['0/0:a//0:b']
+					);
 					done();
 				});
-		}));
+			})
+		);
 		onDidChangeTreeNode.fire(undefined);
 	});
 
-	test('tree with duplicate labels', (done) => {
-
+	test('tree with duplicate labels', done => {
 		const dupItems = {
 			'adup1': 'c',
 			'adup2': 'g',
@@ -625,35 +745,39 @@ suite('ExtHostTreeView', function () {
 		tree.f = {};
 		tree[dupItems.adup2] = {};
 
-		store.add(target.onRefresh.event(() => {
-			testObject.$getChildren('testNodeTreeProvider')
-				.then(elements => {
+		store.add(
+			target.onRefresh.event(() => {
+				testObject.$getChildren('testNodeTreeProvider').then(elements => {
 					const actuals = unBatchChildren(elements)?.map(e => e.handle);
 					assert.deepStrictEqual(actuals, ['0/0:a', '0/0:b', '0/1:a', '0/0:d', '0/1:b', '0/0:f', '0/2:a']);
-					return testObject.$getChildren('testNodeTreeProvider', ['0/1:b'])
-						.then(elements => {
-							const actuals = unBatchChildren(elements)?.map(e => e.handle);
-							assert.deepStrictEqual(actuals, ['0/1:b/0:h', '0/1:b/1:h', '0/1:b/0:j', '0/1:b/1:j', '0/1:b/2:h']);
-							done();
-						});
+					return testObject.$getChildren('testNodeTreeProvider', ['0/1:b']).then(elements => {
+						const actuals = unBatchChildren(elements)?.map(e => e.handle);
+						assert.deepStrictEqual(actuals, ['0/1:b/0:h', '0/1:b/1:h', '0/1:b/0:j', '0/1:b/1:j', '0/1:b/2:h']);
+						done();
+					});
 				});
-		}));
+			})
+		);
 
 		onDidChangeTreeNode.fire(undefined);
 	});
 
-	test('getChildren is not returned from cache if refreshed', (done) => {
+	test('getChildren is not returned from cache if refreshed', done => {
 		tree = {
 			'c': {}
 		};
 
-		store.add(target.onRefresh.event(() => {
-			testObject.$getChildren('testNodeTreeProvider')
-				.then(elements => {
-					assert.deepStrictEqual(unBatchChildren(elements)?.map(e => e.handle), ['0/0:c']);
+		store.add(
+			target.onRefresh.event(() => {
+				testObject.$getChildren('testNodeTreeProvider').then(elements => {
+					assert.deepStrictEqual(
+						unBatchChildren(elements)?.map(e => e.handle),
+						['0/0:c']
+					);
 					done();
 				});
-		}));
+			})
+		);
 
 		onDidChangeTreeNode.fire(undefined);
 	});
@@ -663,60 +787,80 @@ suite('ExtHostTreeView', function () {
 			'c': {}
 		};
 
-		return testObject.$getChildren('testNodeTreeProvider')
-			.then(elements => {
-				assert.deepStrictEqual(unBatchChildren(elements)?.map(e => e.handle), ['0/0:a', '0/0:b']);
-			});
+		return testObject.$getChildren('testNodeTreeProvider').then(elements => {
+			assert.deepStrictEqual(
+				unBatchChildren(elements)?.map(e => e.handle),
+				['0/0:a', '0/0:b']
+			);
+		});
 	});
 
 	for (const failure of ['getTreeItem throws', 'registering the tree item throws'] as const) {
 		test(`a failing child only fails its own parent in a batched request: ${failure}`, async () => {
 			const children: Record<string, string[]> = { p1: ['a'], p2: ['b', 'broken'], p3: ['c'] };
-			testObject.createTreeView<string>('batchFailureTreeProvider', {
-				treeDataProvider: {
-					getChildren: key => key ? children[key] ?? [] : Object.keys(children),
-					getTreeItem: key => {
-						if (key !== 'broken') {
-							return { label: key, collapsibleState: children[key] ? TreeItemCollapsibleState.Expanded : TreeItemCollapsibleState.None };
+			testObject.createTreeView<string>(
+				'batchFailureTreeProvider',
+				{
+					treeDataProvider: {
+						getChildren: key => (key ? (children[key] ?? []) : Object.keys(children)),
+						getTreeItem: key => {
+							if (key !== 'broken') {
+								return { label: key, collapsibleState: children[key] ? TreeItemCollapsibleState.Expanded : TreeItemCollapsibleState.None };
+							}
+							if (failure === 'getTreeItem throws') {
+								throw new Error('ENOENT: broken');
+							}
+							return {
+								get label(): string {
+									throw new Error('ENOENT: broken');
+								}
+							};
 						}
-						if (failure === 'getTreeItem throws') {
-							throw new Error('ENOENT: broken');
-						}
-						return { get label(): string { throw new Error('ENOENT: broken'); } };
 					}
-				}
-			}, extensionsDescription);
+				},
+				extensionsDescription
+			);
 			const roots = unBatchChildren(await testObject.$getChildren('batchFailureTreeProvider'))!.map(root => root.handle);
 
 			const batch = await testObject.$getChildren('batchFailureTreeProvider', roots);
 			// Requesting the failed parent again fails again, instead of returning the children registered before the failure
 			const retry = await testObject.$getChildren('batchFailureTreeProvider', [roots[1]]);
 
-			assert.deepStrictEqual({ batch: batchHandles(batch), retry: batchHandles(retry) }, {
-				batch: [[0, '0/0:p1/0:a'], { index: 1, message: 'ENOENT: broken' }, [2, '0/0:p3/0:c']],
-				retry: [{ index: 0, message: 'ENOENT: broken' }]
-			});
+			assert.deepStrictEqual(
+				{ batch: batchHandles(batch), retry: batchHandles(retry) },
+				{
+					batch: [[0, '0/0:p1/0:a'], { index: 1, message: 'ENOENT: broken' }, [2, '0/0:p3/0:c']],
+					retry: [{ index: 0, message: 'ENOENT: broken' }]
+				}
+			);
 		});
 	}
 
 	test('a canceled children request is not reported as an error in a batched request', async () => {
 		const children: Record<string, string[]> = { p1: ['a'], p2: ['b'], p3: ['c'] };
-		testObject.createTreeView<string>('batchCancellationTreeProvider', {
-			treeDataProvider: {
-				getChildren: key => {
-					if (key === 'p2') {
-						throw new CancellationError();
-					}
-					return key ? children[key] ?? [] : Object.keys(children);
-				},
-				getTreeItem: key => ({ label: key, collapsibleState: children[key] ? TreeItemCollapsibleState.Expanded : TreeItemCollapsibleState.None })
-			}
-		}, extensionsDescription);
+		testObject.createTreeView<string>(
+			'batchCancellationTreeProvider',
+			{
+				treeDataProvider: {
+					getChildren: key => {
+						if (key === 'p2') {
+							throw new CancellationError();
+						}
+						return key ? (children[key] ?? []) : Object.keys(children);
+					},
+					getTreeItem: key => ({ label: key, collapsibleState: children[key] ? TreeItemCollapsibleState.Expanded : TreeItemCollapsibleState.None })
+				}
+			},
+			extensionsDescription
+		);
 		const roots = unBatchChildren(await testObject.$getChildren('batchCancellationTreeProvider'))!.map(root => root.handle);
 
 		const batch = await testObject.$getChildren('batchCancellationTreeProvider', roots);
 
-		assert.deepStrictEqual(batchHandles(batch), [[0, '0/0:p1/0:a'], [2, '0/0:p3/0:c']]);
+		assert.deepStrictEqual(batchHandles(batch), [
+			[0, '0/0:p1/0:a'],
+			[2, '0/0:p3/0:c']
+		]);
 	});
 
 	test('dispose and re-register tree view', async () => {
@@ -733,7 +877,10 @@ suite('ExtHostTreeView', function () {
 
 		// The new view should work — $getChildren should return results, not reject
 		const elements = await testObject.$getChildren('reRegisterTreeProvider');
-		assert.deepStrictEqual(unBatchChildren(elements)?.map(e => e.handle), ['0/0:a', '0/0:b']);
+		assert.deepStrictEqual(
+			unBatchChildren(elements)?.map(e => e.handle),
+			['0/0:a', '0/0:b']
+		);
 
 		// $registerTreeViewDataProvider should have been called twice (once per createTreeView)
 		assert.strictEqual(registerSpy.callCount, 2);
@@ -753,84 +900,94 @@ suite('ExtHostTreeView', function () {
 		await refreshed;
 	}
 
-	test('repeated root refreshes do not grow the tree view store (#346620)', () => runWithFakedTimers({}, async () => {
-		const onDidChange = store.add(new Emitter<{ key: string } | undefined>());
-		const treeView = testObject.createTreeView('leakTestProvider', { treeDataProvider: { ...aNodeTreeDataProvider(), onDidChangeTreeData: onDidChange.event } }, extensionsDescription);
-		const treeViews: Map<string, IDisposable> = Reflect.get(testObject, '_treeViews');
-		const viewStore: { _toDispose: Set<IDisposable> } = Reflect.get(treeViews.get('leakTestProvider')!, '_store');
+	test('repeated root refreshes do not grow the tree view store (#346620)', () =>
+		runWithFakedTimers({}, async () => {
+			const onDidChange = store.add(new Emitter<{ key: string } | undefined>());
+			const treeView = testObject.createTreeView(
+				'leakTestProvider',
+				{ treeDataProvider: { ...aNodeTreeDataProvider(), onDidChangeTreeData: onDidChange.event } },
+				extensionsDescription
+			);
+			const treeViews: Map<string, IDisposable> = Reflect.get(testObject, '_treeViews');
+			const viewStore: { _toDispose: Set<IDisposable> } = Reflect.get(treeViews.get('leakTestProvider')!, '_store');
 
-		await testObject.$getChildren('leakTestProvider');
-		await refreshRoot(onDidChange);
-		await testObject.$getChildren('leakTestProvider');
-		const sizeAfterFirstRefresh = viewStore._toDispose.size;
-		for (let i = 0; i < 5; i++) {
+			await testObject.$getChildren('leakTestProvider');
 			await refreshRoot(onDidChange);
 			await testObject.$getChildren('leakTestProvider');
-		}
-
-		assert.strictEqual(viewStore._toDispose.size, sizeAfterFirstRefresh);
-		await treeView.dispose();
-	}));
-
-	test('tree nodes replaced by a duplicate element are released on refresh and dispose', () => runWithFakedTimers({}, async () => {
-		const onDidChange = store.add(new Emitter<{ key: string } | undefined>());
-		const shared = { key: 'shared' };
-		const treeView = testObject.createTreeView<{ key: string }>('duplicateElementTreeProvider', {
-			treeDataProvider: {
-				getChildren: element => element ? (element === shared ? [] : [shared]) : [{ key: 'p1' }, { key: 'p2' }],
-				getTreeItem: element => ({
-					label: element.key,
-					collapsibleState: element === shared ? TreeItemCollapsibleState.None : TreeItemCollapsibleState.Collapsed,
-					command: { command: 'testCommand', title: 'Test', arguments: [element.key] }
-				}),
-				onDidChangeTreeData: onDidChange.event
+			const sizeAfterFirstRefresh = viewStore._toDispose.size;
+			for (let i = 0; i < 5; i++) {
+				await refreshRoot(onDidChange);
+				await testObject.$getChildren('leakTestProvider');
 			}
-		}, extensionsDescription);
-		// Expanding both parents creates a node for the shared element under each of them. The second node replaces the first in the element cache.
-		const expandSharedCommands = async () => {
-			const commands: TreeCommand[] = [];
-			for (const root of unBatchChildren(await testObject.$getChildren('duplicateElementTreeProvider'))!) {
-				commands.push(unBatchChildren(await testObject.$getChildren('duplicateElementTreeProvider', [root.handle]))![0].command!);
-			}
-			return commands;
-		};
-		const isCached = (commands: TreeCommand[]) => commands.map(command => extHostCommands.converter.fromInternal(command) !== undefined);
 
-		const initialCommands = await expandSharedCommands();
-		await refreshRoot(onDidChange);
-		await expandSharedCommands();
-		await refreshRoot(onDidChange);
-		const latestCommands = await expandSharedCommands();
-		const initialCachedAfterRefreshes = isCached(initialCommands);
-		await treeView.dispose();
+			assert.strictEqual(viewStore._toDispose.size, sizeAfterFirstRefresh);
+			await treeView.dispose();
+		}));
 
-		assert.deepStrictEqual(
-			{ initialCachedAfterRefreshes, latestCachedAfterDispose: isCached(latestCommands) },
-			{ initialCachedAfterRefreshes: [false, false], latestCachedAfterDispose: [false, false] }
-		);
-	}));
+	test('tree nodes replaced by a duplicate element are released on refresh and dispose', () =>
+		runWithFakedTimers({}, async () => {
+			const onDidChange = store.add(new Emitter<{ key: string } | undefined>());
+			const shared = { key: 'shared' };
+			const treeView = testObject.createTreeView<{ key: string }>(
+				'duplicateElementTreeProvider',
+				{
+					treeDataProvider: {
+						getChildren: element => (element ? (element === shared ? [] : [shared]) : [{ key: 'p1' }, { key: 'p2' }]),
+						getTreeItem: element => ({
+							label: element.key,
+							collapsibleState: element === shared ? TreeItemCollapsibleState.None : TreeItemCollapsibleState.Collapsed,
+							command: { command: 'testCommand', title: 'Test', arguments: [element.key] }
+						}),
+						onDidChangeTreeData: onDidChange.event
+					}
+				},
+				extensionsDescription
+			);
+			// Expanding both parents creates a node for the shared element under each of them. The second node replaces the first in the element cache.
+			const expandSharedCommands = async () => {
+				const commands: TreeCommand[] = [];
+				for (const root of unBatchChildren(await testObject.$getChildren('duplicateElementTreeProvider'))!) {
+					commands.push(unBatchChildren(await testObject.$getChildren('duplicateElementTreeProvider', [root.handle]))![0].command!);
+				}
+				return commands;
+			};
+			const isCached = (commands: TreeCommand[]) => commands.map(command => extHostCommands.converter.fromInternal(command) !== undefined);
+
+			const initialCommands = await expandSharedCommands();
+			await refreshRoot(onDidChange);
+			await expandSharedCommands();
+			await refreshRoot(onDidChange);
+			const latestCommands = await expandSharedCommands();
+			const initialCachedAfterRefreshes = isCached(initialCommands);
+			await treeView.dispose();
+
+			assert.deepStrictEqual(
+				{ initialCachedAfterRefreshes, latestCachedAfterDispose: isCached(latestCommands) },
+				{ initialCachedAfterRefreshes: [false, false], latestCachedAfterDispose: [false, false] }
+			);
+		}));
 
 	test('reveal will throw an error if getParent is not implemented', () => {
 		const treeView = testObject.createTreeView('treeDataProvider', { treeDataProvider: aNodeTreeDataProvider() }, extensionsDescription);
-		return treeView.reveal({ key: 'a' })
-			.then(() => assert.fail('Reveal should throw an error as getParent is not implemented'), () => null);
+		return treeView.reveal({ key: 'a' }).then(
+			() => assert.fail('Reveal should throw an error as getParent is not implemented'),
+			() => null
+		);
 	});
 
 	test('reveal will return empty array for root element', () => {
 		const revealTarget = sinon.spy(target, '$reveal');
 		const treeView = testObject.createTreeView('treeDataProvider', { treeDataProvider: aCompleteNodeTreeDataProvider() }, extensionsDescription);
 		const expected = {
-			item:
-			{ handle: '0/0:a', label: { label: 'a' }, collapsibleState: TreeItemCollapsibleState.Collapsed },
+			item: { handle: '0/0:a', label: { label: 'a' }, collapsibleState: TreeItemCollapsibleState.Collapsed },
 			parentChain: []
 		};
-		return treeView.reveal({ key: 'a' })
-			.then(() => {
-				assert.ok(revealTarget.calledOnce);
-				assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
-				assert.deepStrictEqual(expected, removeUnsetKeys(revealTarget.args[0][1]));
-				assert.deepStrictEqual({ select: true, focus: false, expand: false }, revealTarget.args[0][2]);
-			});
+		return treeView.reveal({ key: 'a' }).then(() => {
+			assert.ok(revealTarget.calledOnce);
+			assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
+			assert.deepStrictEqual(expected, removeUnsetKeys(revealTarget.args[0][1]));
+			assert.deepStrictEqual({ select: true, focus: false, expand: false }, revealTarget.args[0][2]);
+		});
 	});
 
 	test('reveal will return parents array for an element when hierarchy is not loaded', () => {
@@ -840,14 +997,16 @@ suite('ExtHostTreeView', function () {
 			item: { handle: '0/0:a/0:aa', label: { label: 'aa' }, collapsibleState: TreeItemCollapsibleState.None, parentHandle: '0/0:a' },
 			parentChain: [{ handle: '0/0:a', label: { label: 'a' }, collapsibleState: TreeItemCollapsibleState.Collapsed }]
 		};
-		return treeView.reveal({ key: 'aa' })
-			.then(() => {
-				assert.ok(revealTarget.calledOnce);
-				assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
-				assert.deepStrictEqual(expected.item, removeUnsetKeys(revealTarget.args[0][1]!.item));
-				assert.deepStrictEqual(expected.parentChain, (<Array<any>>(revealTarget.args[0][1]!.parentChain)).map(arg => removeUnsetKeys(arg)));
-				assert.deepStrictEqual({ select: true, focus: false, expand: false }, revealTarget.args[0][2]);
-			});
+		return treeView.reveal({ key: 'aa' }).then(() => {
+			assert.ok(revealTarget.calledOnce);
+			assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
+			assert.deepStrictEqual(expected.item, removeUnsetKeys(revealTarget.args[0][1]!.item));
+			assert.deepStrictEqual(
+				expected.parentChain,
+				(<Array<any>>revealTarget.args[0][1]!.parentChain).map(arg => removeUnsetKeys(arg))
+			);
+			assert.deepStrictEqual({ select: true, focus: false, expand: false }, revealTarget.args[0][2]);
+		});
 	});
 
 	test('reveal will return parents array for an element when hierarchy is loaded', () => {
@@ -857,16 +1016,21 @@ suite('ExtHostTreeView', function () {
 			item: { handle: '0/0:a/0:aa', label: { label: 'aa' }, collapsibleState: TreeItemCollapsibleState.None, parentHandle: '0/0:a' },
 			parentChain: [{ handle: '0/0:a', label: { label: 'a' }, collapsibleState: TreeItemCollapsibleState.Collapsed }]
 		};
-		return testObject.$getChildren('treeDataProvider')
+		return testObject
+			.$getChildren('treeDataProvider')
 			.then(() => testObject.$getChildren('treeDataProvider', ['0/0:a']))
-			.then(() => treeView.reveal({ key: 'aa' })
-				.then(() => {
+			.then(() =>
+				treeView.reveal({ key: 'aa' }).then(() => {
 					assert.ok(revealTarget.calledOnce);
 					assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
 					assert.deepStrictEqual(expected.item, removeUnsetKeys(revealTarget.args[0][1]!.item));
-					assert.deepStrictEqual(expected.parentChain, (<Array<any>>(revealTarget.args[0][1]!.parentChain)).map(arg => removeUnsetKeys(arg)));
+					assert.deepStrictEqual(
+						expected.parentChain,
+						(<Array<any>>revealTarget.args[0][1]!.parentChain).map(arg => removeUnsetKeys(arg))
+					);
 					assert.deepStrictEqual({ select: true, focus: false, expand: false }, revealTarget.args[0][2]);
-				}));
+				})
+			);
 	});
 
 	test('reveal will return parents array for deeper element with no selection', () => {
@@ -886,14 +1050,16 @@ suite('ExtHostTreeView', function () {
 				{ handle: '0/0:b/0:ba', label: { label: 'ba' }, collapsibleState: TreeItemCollapsibleState.Collapsed, parentHandle: '0/0:b' }
 			]
 		};
-		return treeView.reveal({ key: 'bac' }, { select: false, focus: false, expand: false })
-			.then(() => {
-				assert.ok(revealTarget.calledOnce);
-				assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
-				assert.deepStrictEqual(expected.item, removeUnsetKeys(revealTarget.args[0][1]!.item));
-				assert.deepStrictEqual(expected.parentChain, (<Array<any>>(revealTarget.args[0][1]!.parentChain)).map(arg => removeUnsetKeys(arg)));
-				assert.deepStrictEqual({ select: false, focus: false, expand: false }, revealTarget.args[0][2]);
-			});
+		return treeView.reveal({ key: 'bac' }, { select: false, focus: false, expand: false }).then(() => {
+			assert.ok(revealTarget.calledOnce);
+			assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
+			assert.deepStrictEqual(expected.item, removeUnsetKeys(revealTarget.args[0][1]!.item));
+			assert.deepStrictEqual(
+				expected.parentChain,
+				(<Array<any>>revealTarget.args[0][1]!.parentChain).map(arg => removeUnsetKeys(arg))
+			);
+			assert.deepStrictEqual({ select: false, focus: false, expand: false }, revealTarget.args[0][2]);
+		});
 	});
 
 	test('reveal after first udpate', () => {
@@ -903,8 +1069,37 @@ suite('ExtHostTreeView', function () {
 			item: { handle: '0/0:a/0:ac', label: { label: 'ac' }, collapsibleState: TreeItemCollapsibleState.None, parentHandle: '0/0:a' },
 			parentChain: [{ handle: '0/0:a', label: { label: 'a' }, collapsibleState: TreeItemCollapsibleState.Collapsed }]
 		};
-		return loadCompleteTree('treeDataProvider')
-			.then(() => {
+		return loadCompleteTree('treeDataProvider').then(() => {
+			tree = {
+				'a': {
+					'aa': {},
+					'ac': {}
+				},
+				'b': {
+					'ba': {},
+					'bb': {}
+				}
+			};
+			onDidChangeTreeNode.fire(getNode('a'));
+
+			return treeView.reveal({ key: 'ac' }).then(() => {
+				assert.ok(revealTarget.calledOnce);
+				assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
+				assert.deepStrictEqual(expected.item, removeUnsetKeys(revealTarget.args[0][1]!.item));
+				assert.deepStrictEqual(
+					expected.parentChain,
+					(<Array<any>>revealTarget.args[0][1]!.parentChain).map(arg => removeUnsetKeys(arg))
+				);
+				assert.deepStrictEqual({ select: true, focus: false, expand: false }, revealTarget.args[0][2]);
+			});
+		});
+	});
+
+	test('reveal after second udpate', () => {
+		const revealTarget = sinon.spy(target, '$reveal');
+		const treeView = testObject.createTreeView('treeDataProvider', { treeDataProvider: aCompleteNodeTreeDataProvider() }, extensionsDescription);
+		return loadCompleteTree('treeDataProvider').then(() => {
+			return runWithEventMerging(resolve => {
 				tree = {
 					'a': {
 						'aa': {},
@@ -916,62 +1111,39 @@ suite('ExtHostTreeView', function () {
 					}
 				};
 				onDidChangeTreeNode.fire(getNode('a'));
-
-				return treeView.reveal({ key: 'ac' })
-					.then(() => {
-						assert.ok(revealTarget.calledOnce);
-						assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
-						assert.deepStrictEqual(expected.item, removeUnsetKeys(revealTarget.args[0][1]!.item));
-						assert.deepStrictEqual(expected.parentChain, (<Array<any>>(revealTarget.args[0][1]!.parentChain)).map(arg => removeUnsetKeys(arg)));
-						assert.deepStrictEqual({ select: true, focus: false, expand: false }, revealTarget.args[0][2]);
-					});
-			});
-	});
-
-	test('reveal after second udpate', () => {
-		const revealTarget = sinon.spy(target, '$reveal');
-		const treeView = testObject.createTreeView('treeDataProvider', { treeDataProvider: aCompleteNodeTreeDataProvider() }, extensionsDescription);
-		return loadCompleteTree('treeDataProvider')
-			.then(() => {
-				return runWithEventMerging((resolve) => {
-					tree = {
-						'a': {
-							'aa': {},
-							'ac': {}
-						},
-						'b': {
-							'ba': {},
-							'bb': {}
-						}
-					};
-					onDidChangeTreeNode.fire(getNode('a'));
-					tree = {
-						'a': {
-							'aa': {},
-							'ac': {}
-						},
-						'b': {
-							'ba': {},
-							'bc': {}
-						}
-					};
-					onDidChangeTreeNode.fire(getNode('b'));
-					resolve();
-				}).then(() => {
-					return treeView.reveal({ key: 'bc' })
-						.then(() => {
-							assert.ok(revealTarget.calledOnce);
-							assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
-							assert.deepStrictEqual({ handle: '0/0:b/0:bc', label: { label: 'bc' }, collapsibleState: TreeItemCollapsibleState.None, parentHandle: '0/0:b' }, removeUnsetKeys(revealTarget.args[0][1]!.item));
-							assert.deepStrictEqual([{ handle: '0/0:b', label: { label: 'b' }, collapsibleState: TreeItemCollapsibleState.Collapsed }], (<Array<any>>revealTarget.args[0][1]!.parentChain).map(arg => removeUnsetKeys(arg)));
-							assert.deepStrictEqual({ select: true, focus: false, expand: false }, revealTarget.args[0][2]);
-						});
+				tree = {
+					'a': {
+						'aa': {},
+						'ac': {}
+					},
+					'b': {
+						'ba': {},
+						'bc': {}
+					}
+				};
+				onDidChangeTreeNode.fire(getNode('b'));
+				resolve();
+			}).then(() => {
+				return treeView.reveal({ key: 'bc' }).then(() => {
+					assert.ok(revealTarget.calledOnce);
+					assert.deepStrictEqual('treeDataProvider', revealTarget.args[0][0]);
+					assert.deepStrictEqual(
+						{ handle: '0/0:b/0:bc', label: { label: 'bc' }, collapsibleState: TreeItemCollapsibleState.None, parentHandle: '0/0:b' },
+						removeUnsetKeys(revealTarget.args[0][1]!.item)
+					);
+					assert.deepStrictEqual(
+						[{ handle: '0/0:b', label: { label: 'b' }, collapsibleState: TreeItemCollapsibleState.Collapsed }],
+						(<Array<any>>revealTarget.args[0][1]!.parentChain).map(arg => removeUnsetKeys(arg))
+					);
+					assert.deepStrictEqual({ select: true, focus: false, expand: false }, revealTarget.args[0][2]);
 				});
 			});
+		});
 	});
 
 	function loadCompleteTree(treeId: string, element?: string): Promise<null> {
-		return testObject.$getChildren(treeId, element ? [element] : undefined)
+		return testObject
+			.$getChildren(treeId, element ? [element] : undefined)
 			.then(elements => unBatchChildren(elements)?.map(e => loadCompleteTree(treeId, e.handle)))
 			.then(() => null);
 	}
@@ -1041,7 +1213,10 @@ suite('ExtHostTreeView', function () {
 				return getChildren(element ? element.key : undefined).map(key => getNode(key));
 			},
 			getTreeItem: (element: { key: string }): TreeItem => {
-				const treeItem = getTreeItem(element.key, [[0, 2], [3, 5]]);
+				const treeItem = getTreeItem(element.key, [
+					[0, 2],
+					[3, 5]
+				]);
 				treeItem.id = element.key;
 				return treeItem;
 			},
@@ -1087,7 +1262,6 @@ suite('ExtHostTreeView', function () {
 	}
 
 	class Key {
-		constructor(readonly key: string) { }
+		constructor(readonly key: string) {}
 	}
-
 });

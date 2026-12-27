@@ -13,7 +13,11 @@ import { IActionWidgetService } from '../../../../../../../platform/actionWidget
 import { IContextKeyService } from '../../../../../../../platform/contextkey/common/contextkey.js';
 import { IKeybindingService } from '../../../../../../../platform/keybinding/common/keybinding.js';
 import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
-import { ChatInputPickerActionViewItem, renderChatInputPickerSplit, trackChatInputPickerFocus } from '../../../../browser/widget/input/chatInputPickerActionItem.js';
+import {
+	ChatInputPickerActionViewItem,
+	renderChatInputPickerSplit,
+	trackChatInputPickerFocus
+} from '../../../../browser/widget/input/chatInputPickerActionItem.js';
 
 const action: IAction = {
 	id: 'test.chatInputPicker',
@@ -21,7 +25,7 @@ const action: IAction = {
 	tooltip: '',
 	class: undefined,
 	enabled: true,
-	run: async () => { },
+	run: async () => {}
 };
 
 class TestChatInputPickerActionViewItem extends ChatInputPickerActionViewItem {
@@ -30,10 +34,10 @@ class TestChatInputPickerActionViewItem extends ChatInputPickerActionViewItem {
 			action,
 			{ actions: [] },
 			{ compact: constObservable(false) },
-			new class extends mock<IActionWidgetService>() { },
-			new class extends mock<IKeybindingService>() { },
-			new class extends mock<IContextKeyService>() { },
-			new class extends mock<ITelemetryService>() { },
+			new (class extends mock<IActionWidgetService>() {})(),
+			new (class extends mock<IKeybindingService>() {})(),
+			new (class extends mock<IContextKeyService>() {})(),
+			new (class extends mock<ITelemetryService>() {})()
 		);
 	}
 
@@ -56,15 +60,18 @@ suite('ChatInputPickerActionViewItem', () => {
 		const afterFocus = element.tabIndex;
 		item.blur();
 
-		assert.deepStrictEqual({
-			afterToolbarUpdate,
-			afterFocus,
-			afterBlur: element.tabIndex,
-		}, {
-			afterToolbarUpdate: 0,
-			afterFocus: 0,
-			afterBlur: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				afterToolbarUpdate,
+				afterFocus,
+				afterBlur: element.tabIndex
+			},
+			{
+				afterToolbarUpdate: 0,
+				afterFocus: 0,
+				afterBlur: 0
+			}
+		);
 	});
 });
 
@@ -75,19 +82,25 @@ suite('ChatInputPickerSplit', () => {
 		const container = dom.$('div', { 'aria-haspopup': 'menu', 'aria-expanded': 'true' });
 		const { primaryButton, secondaryButton } = renderChatInputPickerSplit(container);
 
-		assert.deepStrictEqual({
-			group: { role: container.role, tabIndex: container.tabIndex, popup: container.ariaHasPopup, expanded: container.ariaExpanded },
-			buttons: [primaryButton, secondaryButton].map(button => ({
-				role: button.role, tabIndex: button.tabIndex, popup: button.ariaHasPopup, expanded: button.ariaExpanded,
-				parent: button.parentElement === container,
-			})),
-		}, {
-			group: { role: 'group', tabIndex: -1, popup: null, expanded: null },
-			buttons: [
-				{ role: 'button', tabIndex: 0, popup: 'true', expanded: 'false', parent: true },
-				{ role: 'button', tabIndex: 0, popup: 'true', expanded: 'false', parent: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				group: { role: container.role, tabIndex: container.tabIndex, popup: container.ariaHasPopup, expanded: container.ariaExpanded },
+				buttons: [primaryButton, secondaryButton].map(button => ({
+					role: button.role,
+					tabIndex: button.tabIndex,
+					popup: button.ariaHasPopup,
+					expanded: button.ariaExpanded,
+					parent: button.parentElement === container
+				}))
+			},
+			{
+				group: { role: 'group', tabIndex: -1, popup: null, expanded: null },
+				buttons: [
+					{ role: 'button', tabIndex: 0, popup: 'true', expanded: 'false', parent: true },
+					{ role: 'button', tabIndex: 0, popup: 'true', expanded: 'false', parent: true }
+				]
+			}
+		);
 	});
 
 	test('preserves focus and expansion when reusing the split buttons', () => {
@@ -98,24 +111,31 @@ suite('ChatInputPickerSplit', () => {
 		secondaryButton.ariaExpanded = 'true';
 		const updated = renderChatInputPickerSplit(container, primaryButton, secondaryButton);
 
-		assert.deepStrictEqual({
-			samePrimary: updated.primaryButton === primaryButton,
-			sameSecondary: updated.secondaryButton === secondaryButton,
-			focused: document.activeElement === secondaryButton,
-			expanded: secondaryButton.ariaExpanded,
-		}, { samePrimary: true, sameSecondary: true, focused: true, expanded: 'true' });
+		assert.deepStrictEqual(
+			{
+				samePrimary: updated.primaryButton === primaryButton,
+				sameSecondary: updated.secondaryButton === secondaryButton,
+				focused: document.activeElement === secondaryButton,
+				expanded: secondaryButton.ariaExpanded
+			},
+			{ samePrimary: true, sameSecondary: true, focused: true, expanded: 'true' }
+		);
 	});
 
 	test('excludes both buttons from keyboard navigation when disabled', () => {
 		const container = dom.$('div', { 'aria-disabled': 'true' });
 		const { primaryButton, secondaryButton } = renderChatInputPickerSplit(container);
 
-		assert.deepStrictEqual([primaryButton, secondaryButton].map(button => ({
-			tabIndex: button.tabIndex, disabled: button.ariaDisabled,
-		})), [
-			{ tabIndex: -1, disabled: 'true' },
-			{ tabIndex: -1, disabled: 'true' },
-		]);
+		assert.deepStrictEqual(
+			[primaryButton, secondaryButton].map(button => ({
+				tabIndex: button.tabIndex,
+				disabled: button.ariaDisabled
+			})),
+			[
+				{ tabIndex: -1, disabled: 'true' },
+				{ tabIndex: -1, disabled: 'true' }
+			]
+		);
 	});
 
 	test('uses dashed high contrast hover and solid focus and open-state outlines per button', () => {
@@ -133,7 +153,7 @@ suite('ChatInputPickerSplit', () => {
 					color: style.outlineColor,
 					offset: style.outlineOffset,
 					style: style.outlineStyle,
-					width: style.outlineWidth,
+					width: style.outlineWidth
 				};
 			};
 
@@ -148,12 +168,16 @@ suite('ChatInputPickerSplit', () => {
 			secondaryButton.classList.add('focus-visible');
 			const openFocusedAndHovered = readOutline(secondaryButton);
 
-			assert.deepStrictEqual({ hovered, focusedAndHovered, openAndHovered, openFocusedAndHovered }, {
-				hovered: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
-				focusedAndHovered: { color: 'rgb(0, 127, 212)', offset: '-1px', style: 'solid', width: '1px' },
-				openAndHovered: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'solid', width: '1px' },
-				openFocusedAndHovered: { color: 'rgb(0, 127, 212)', offset: '-1px', style: 'solid', width: '1px' },
-			}, theme);
+			assert.deepStrictEqual(
+				{ hovered, focusedAndHovered, openAndHovered, openFocusedAndHovered },
+				{
+					hovered: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'dashed', width: '1px' },
+					focusedAndHovered: { color: 'rgb(0, 127, 212)', offset: '-1px', style: 'solid', width: '1px' },
+					openAndHovered: { color: 'rgb(243, 133, 24)', offset: '-1px', style: 'solid', width: '1px' },
+					openFocusedAndHovered: { color: 'rgb(0, 127, 212)', offset: '-1px', style: 'solid', width: '1px' }
+				},
+				theme
+			);
 		}
 	});
 
@@ -174,13 +198,17 @@ suite('ChatInputPickerSplit', () => {
 			secondaryButton.focus({ focusVisible: true });
 
 			const style = dom.getWindow(secondaryButton).getComputedStyle(secondaryButton);
-			assert.deepStrictEqual({
-				focusVisible: secondaryButton.matches(':focus-visible'),
-				outline: [style.outlineStyle, style.outlineColor],
-			}, {
-				focusVisible: true,
-				outline: ['solid', 'rgb(0, 127, 212)'],
-			}, theme);
+			assert.deepStrictEqual(
+				{
+					focusVisible: secondaryButton.matches(':focus-visible'),
+					outline: [style.outlineStyle, style.outlineColor]
+				},
+				{
+					focusVisible: true,
+					outline: ['solid', 'rgb(0, 127, 212)']
+				},
+				theme
+			);
 		}
 	});
 });
@@ -208,7 +236,7 @@ suite('ChatInputPickerFocus', () => {
 			'chat-input-picker-focus-scope pointer-focus',
 			'chat-input-picker-focus-scope',
 			'chat-input-picker-focus-scope pointer-focus',
-			'',
+			''
 		]);
 	});
 });

@@ -25,17 +25,33 @@ import { extract, IFile, zip } from '../../../base/node/zip.js';
 import * as nls from '../../../nls.js';
 import { IDownloadService } from '../../download/common/download.js';
 import { IEnvironmentService, INativeEnvironmentService } from '../../environment/common/environment.js';
-import { AbstractExtensionManagementService, AbstractExtensionTask, IInstallExtensionTask, InstallExtensionTaskOptions, IUninstallExtensionTask, toExtensionManagementError, UninstallExtensionTaskOptions } from '../common/abstractExtensionManagementService.js';
 import {
-	ExtensionManagementError, ExtensionManagementErrorCode, IExtensionGalleryService, IExtensionIdentifier, IExtensionManagementService, IGalleryExtension, ILocalExtension, InstallOperation,
-	Metadata, InstallOptions,
+	AbstractExtensionManagementService,
+	AbstractExtensionTask,
+	IInstallExtensionTask,
+	InstallExtensionTaskOptions,
+	IUninstallExtensionTask,
+	toExtensionManagementError,
+	UninstallExtensionTaskOptions
+} from '../common/abstractExtensionManagementService.js';
+import {
+	ExtensionManagementError,
+	ExtensionManagementErrorCode,
+	IExtensionGalleryService,
+	IExtensionIdentifier,
+	IExtensionManagementService,
+	IGalleryExtension,
+	ILocalExtension,
+	InstallOperation,
+	Metadata,
+	InstallOptions,
 	IProductVersion,
 	EXTENSION_INSTALL_CLIENT_TARGET_PLATFORM_CONTEXT,
 	ExtensionSignatureVerificationCode,
 	computeSize,
 	IAllowedExtensionsService,
 	VerifyExtensionSignatureConfigKey,
-	shouldRequireRepositorySignatureFor,
+	shouldRequireRepositorySignatureFor
 } from '../common/extensionManagement.js';
 import { areSameExtensions, computeTargetPlatform, ExtensionKey, getGalleryExtensionId, groupByExtension } from '../common/extensionManagementUtil.js';
 import { IExtensionsProfileScannerService, IScannedProfileExtension } from '../common/extensionsProfileScannerService.js';
@@ -57,7 +73,9 @@ import { IUserDataProfilesService } from '../../userDataProfile/common/userDataP
 import { IConfigurationService } from '../../configuration/common/configuration.js';
 import { IExtensionGalleryManifestService } from '../common/extensionGalleryManifest.js';
 
-export const INativeServerExtensionManagementService = refineServiceDecorator<IExtensionManagementService, INativeServerExtensionManagementService>(IExtensionManagementService);
+export const INativeServerExtensionManagementService = refineServiceDecorator<IExtensionManagementService, INativeServerExtensionManagementService>(
+	IExtensionManagementService
+);
 export interface INativeServerExtensionManagementService extends IExtensionManagementService {
 	readonly _serviceBrand: undefined;
 	scanAllUserInstalledExtensions(): Promise<ILocalExtension[]>;
@@ -70,7 +88,6 @@ type ExtractExtensionResult = { readonly local: ILocalExtension; readonly verifi
 const DELETED_FOLDER_POSTFIX = '.vsctmp';
 
 export class ExtensionManagementService extends AbstractExtensionManagementService implements INativeServerExtensionManagementService {
-
 	private readonly extensionsScanner: ExtensionsScanner;
 	private readonly manifestCache: ExtensionsManifestCache;
 	private readonly extensionsDownloader: ExtensionsDownloader;
@@ -96,11 +113,23 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 	) {
 		super(galleryService, telemetryService, uriIdentityService, logService, productService, allowedExtensionsService, userDataProfilesService);
 		const extensionLifecycle = this._register(instantiationService.createInstance(ExtensionsLifecycle));
-		this.extensionsScanner = this._register(instantiationService.createInstance(ExtensionsScanner, extension => extensionLifecycle.postUninstall(extension)));
+		this.extensionsScanner = this._register(
+			instantiationService.createInstance(ExtensionsScanner, extension => extensionLifecycle.postUninstall(extension))
+		);
 		this.manifestCache = this._register(new ExtensionsManifestCache(userDataProfilesService, fileService, uriIdentityService, this, this.logService));
 		this.extensionsDownloader = this._register(instantiationService.createInstance(ExtensionsDownloader));
 
-		const extensionsWatcher = this._register(new ExtensionsWatcher(this, this.extensionsScannerService, userDataProfilesService, extensionsProfileScannerService, uriIdentityService, fileService, logService));
+		const extensionsWatcher = this._register(
+			new ExtensionsWatcher(
+				this,
+				this.extensionsScannerService,
+				userDataProfilesService,
+				extensionsProfileScannerService,
+				uriIdentityService,
+				fileService,
+				logService
+			)
+		);
 		this._register(extensionsWatcher.onDidChangeExtensionsByAnotherSource(e => this.onDidChangeExtensionsFromAnotherSource(e)));
 		this.watchForExtensionsNotInstalledBySystem();
 	}
@@ -130,7 +159,12 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 		}
 	}
 
-	getInstalled(type?: ExtensionType, profileLocation: URI = this.userDataProfilesService.defaultProfile.extensionsResource, productVersion: IProductVersion = { version: this.productService.version, date: this.productService.date }, language?: string): Promise<ILocalExtension[]> {
+	getInstalled(
+		type?: ExtensionType,
+		profileLocation: URI = this.userDataProfilesService.defaultProfile.extensionsResource,
+		productVersion: IProductVersion = { version: this.productService.version, date: this.productService.date },
+		language?: string
+	): Promise<ILocalExtension[]> {
 		return this.extensionsScanner.scanExtensions(type ?? null, profileLocation, productVersion, language);
 	}
 
@@ -151,12 +185,19 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 			const manifest = await getManifest(path.resolve(location.fsPath));
 			const extensionId = getGalleryExtensionId(manifest.publisher, manifest.name);
 			if (manifest.engines && manifest.engines.vscode && !isEngineValid(manifest.engines.vscode, this.productService.version, this.productService.date)) {
-				throw new Error(nls.localize('incompatible', "Unable to install extension '{0}' as it is not compatible with VS Code '{1}'.", extensionId, this.productService.version));
+				throw new Error(
+					nls.localize(
+						'incompatible',
+						"Unable to install extension '{0}' as it is not compatible with VS Code '{1}'.",
+						extensionId,
+						this.productService.version
+					)
+				);
 			}
 
 			const allowedToInstall = this.allowedExtensionsService.isAllowed({ id: extensionId, version: manifest.version, publisherDisplayName: undefined });
 			if (allowedToInstall !== true) {
-				throw new Error(nls.localize('notAllowed', "This extension cannot be installed because {0}", allowedToInstall.value));
+				throw new Error(nls.localize('notAllowed', 'This extension cannot be installed because {0}', allowedToInstall.value));
 			}
 
 			const results = await this.installExtensions([{ manifest, extension: location, options }]);
@@ -185,12 +226,26 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 	}
 
 	async installExtensionsFromProfile(extensions: IExtensionIdentifier[], fromProfileLocation: URI, toProfileLocation: URI): Promise<ILocalExtension[]> {
-		this.logService.trace('ExtensionManagementService#installExtensionsFromProfile', extensions, fromProfileLocation.toString(), toProfileLocation.toString());
-		const extensionsToInstall = (await this.getInstalled(ExtensionType.User, fromProfileLocation)).filter(e => extensions.some(id => areSameExtensions(id, e.identifier)));
+		this.logService.trace(
+			'ExtensionManagementService#installExtensionsFromProfile',
+			extensions,
+			fromProfileLocation.toString(),
+			toProfileLocation.toString()
+		);
+		const extensionsToInstall = (await this.getInstalled(ExtensionType.User, fromProfileLocation)).filter(e =>
+			extensions.some(id => areSameExtensions(id, e.identifier))
+		);
 		if (extensionsToInstall.length) {
 			const metadata = await Promise.all(extensionsToInstall.map(e => this.extensionsScanner.scanMetadata(e, fromProfileLocation)));
-			await this.addExtensionsToProfile(extensionsToInstall.map((e, index) => [e, metadata[index]]), toProfileLocation);
-			this.logService.info('Successfully installed extensions', extensionsToInstall.map(e => e.identifier.id), toProfileLocation.toString());
+			await this.addExtensionsToProfile(
+				extensionsToInstall.map((e, index) => [e, metadata[index]]),
+				toProfileLocation
+			);
+			this.logService.info(
+				'Successfully installed extensions',
+				extensionsToInstall.map(e => e.identifier.id),
+				toProfileLocation.toString()
+			);
 		}
 		return extensionsToInstall;
 	}
@@ -221,11 +276,21 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 		return this.extensionsScanner.deleteExtension(extension, 'remove');
 	}
 
-	protected copyExtension(extension: ILocalExtension, fromProfileLocation: URI, toProfileLocation: URI, metadata: Partial<Metadata>): Promise<ILocalExtension> {
+	protected copyExtension(
+		extension: ILocalExtension,
+		fromProfileLocation: URI,
+		toProfileLocation: URI,
+		metadata: Partial<Metadata>
+	): Promise<ILocalExtension> {
 		return this.extensionsScanner.copyExtension(extension, fromProfileLocation, toProfileLocation, metadata);
 	}
 
-	protected moveExtension(extension: ILocalExtension, fromProfileLocation: URI, toProfileLocation: URI, metadata: Partial<Metadata>): Promise<ILocalExtension> {
+	protected moveExtension(
+		extension: ILocalExtension,
+		fromProfileLocation: URI,
+		toProfileLocation: URI,
+		metadata: Partial<Metadata>
+	): Promise<ILocalExtension> {
 		return this.extensionsScanner.moveExtension(extension, fromProfileLocation, toProfileLocation, metadata);
 	}
 
@@ -234,7 +299,10 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 	}
 
 	copyExtensions(fromProfileLocation: URI, toProfileLocation: URI): Promise<void> {
-		return this.extensionsScanner.copyExtensions(fromProfileLocation, toProfileLocation, { version: this.productService.version, date: this.productService.date });
+		return this.extensionsScanner.copyExtensions(fromProfileLocation, toProfileLocation, {
+			version: this.productService.version,
+			date: this.productService.date
+		});
 	}
 
 	deleteExtensions(...extensions: IExtension[]): Promise<void> {
@@ -257,7 +325,7 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 
 	private async downloadVsix(vsix: URI): Promise<{ location: URI; cleanup: () => Promise<void> }> {
 		if (vsix.scheme === Schemas.file) {
-			return { location: vsix, async cleanup() { } };
+			return { location: vsix, async cleanup() {} };
 		}
 		this.logService.trace('Downloading extension from', vsix.toString());
 		const location = joinPath(this.extensionsDownloader.extensionsDownloadDir, generateUuid());
@@ -277,44 +345,75 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 		return this.userDataProfilesService.defaultProfile.extensionsResource;
 	}
 
-	protected createInstallExtensionTask(manifest: IExtensionManifest, extension: URI | IGalleryExtension, options: InstallExtensionTaskOptions): IInstallExtensionTask {
-		const extensionKey = extension instanceof URI ? new ExtensionKey({ id: getGalleryExtensionId(manifest.publisher, manifest.name) }, manifest.version) : ExtensionKey.create(extension);
-		return this.instantiationService.createInstance(InstallExtensionInProfileTask, extensionKey, manifest, extension, options, (operation, token) => {
-			if (extension instanceof URI) {
-				return this.extractVSIX(extensionKey, extension, options, token);
-			}
-			let promise = this.extractingGalleryExtensions.get(extensionKey.toString());
-			if (!promise) {
-				this.extractingGalleryExtensions.set(extensionKey.toString(), promise = this.downloadAndExtractGalleryExtension(extensionKey, extension, operation, options, token));
-				promise.finally(() => this.extractingGalleryExtensions.delete(extensionKey.toString()));
-			}
-			return promise;
-		}, this.extensionsScanner);
+	protected createInstallExtensionTask(
+		manifest: IExtensionManifest,
+		extension: URI | IGalleryExtension,
+		options: InstallExtensionTaskOptions
+	): IInstallExtensionTask {
+		const extensionKey =
+			extension instanceof URI
+				? new ExtensionKey({ id: getGalleryExtensionId(manifest.publisher, manifest.name) }, manifest.version)
+				: ExtensionKey.create(extension);
+		return this.instantiationService.createInstance(
+			InstallExtensionInProfileTask,
+			extensionKey,
+			manifest,
+			extension,
+			options,
+			(operation, token) => {
+				if (extension instanceof URI) {
+					return this.extractVSIX(extensionKey, extension, options, token);
+				}
+				let promise = this.extractingGalleryExtensions.get(extensionKey.toString());
+				if (!promise) {
+					this.extractingGalleryExtensions.set(
+						extensionKey.toString(),
+						(promise = this.downloadAndExtractGalleryExtension(extensionKey, extension, operation, options, token))
+					);
+					promise.finally(() => this.extractingGalleryExtensions.delete(extensionKey.toString()));
+				}
+				return promise;
+			},
+			this.extensionsScanner
+		);
 	}
 
 	protected createUninstallExtensionTask(extension: ILocalExtension, options: UninstallExtensionTaskOptions): IUninstallExtensionTask {
 		return new UninstallExtensionInProfileTask(extension, options, this.extensionsProfileScannerService);
 	}
 
-	private async downloadAndExtractGalleryExtension(extensionKey: ExtensionKey, gallery: IGalleryExtension, operation: InstallOperation, options: InstallExtensionTaskOptions, token: CancellationToken): Promise<ExtractExtensionResult> {
-		const { verificationStatus, location } = await this.downloadExtension(gallery, operation, !options.donotVerifySignature, options.context?.[EXTENSION_INSTALL_CLIENT_TARGET_PLATFORM_CONTEXT] as TargetPlatform | undefined);
+	private async downloadAndExtractGalleryExtension(
+		extensionKey: ExtensionKey,
+		gallery: IGalleryExtension,
+		operation: InstallOperation,
+		options: InstallExtensionTaskOptions,
+		token: CancellationToken
+	): Promise<ExtractExtensionResult> {
+		const { verificationStatus, location } = await this.downloadExtension(
+			gallery,
+			operation,
+			!options.donotVerifySignature,
+			options.context?.[EXTENSION_INSTALL_CLIENT_TARGET_PLATFORM_CONTEXT] as TargetPlatform | undefined
+		);
 		try {
-
 			if (token.isCancellationRequested) {
 				throw new CancellationError();
 			}
 
 			// validate manifest
 			const manifest = await getManifest(location.fsPath);
-			if (!new ExtensionKey(gallery.identifier, gallery.version).equals(new ExtensionKey({ id: getGalleryExtensionId(manifest.publisher, manifest.name) }, manifest.version))) {
-				throw new ExtensionManagementError(nls.localize('invalidManifest', "Cannot install '{0}' extension because of manifest mismatch with Marketplace", gallery.identifier.id), ExtensionManagementErrorCode.Invalid);
+			if (
+				!new ExtensionKey(gallery.identifier, gallery.version).equals(
+					new ExtensionKey({ id: getGalleryExtensionId(manifest.publisher, manifest.name) }, manifest.version)
+				)
+			) {
+				throw new ExtensionManagementError(
+					nls.localize('invalidManifest', "Cannot install '{0}' extension because of manifest mismatch with Marketplace", gallery.identifier.id),
+					ExtensionManagementErrorCode.Invalid
+				);
 			}
 
-			const local = await this.extensionsScanner.extractUserExtension(
-				extensionKey,
-				location.fsPath,
-				false,
-				token);
+			const local = await this.extensionsScanner.extractUserExtension(extensionKey, location.fsPath, false, token);
 
 			if (verificationStatus !== ExtensionSignatureVerificationCode.Success && this.environmentService.isBuilt) {
 				try {
@@ -337,20 +436,28 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 		}
 	}
 
-	private async downloadExtension(extension: IGalleryExtension, operation: InstallOperation, verifySignature: boolean, clientTargetPlatform?: TargetPlatform): Promise<{ readonly location: URI; readonly verificationStatus: ExtensionSignatureVerificationCode | undefined }> {
+	private async downloadExtension(
+		extension: IGalleryExtension,
+		operation: InstallOperation,
+		verifySignature: boolean,
+		clientTargetPlatform?: TargetPlatform
+	): Promise<{ readonly location: URI; readonly verificationStatus: ExtensionSignatureVerificationCode | undefined }> {
 		if (verifySignature) {
 			const value = this.configurationService.getValue(VerifyExtensionSignatureConfigKey);
 			verifySignature = isBoolean(value) ? value : true;
 		}
 		const { location, verificationStatus } = await this.extensionsDownloader.download(extension, operation, verifySignature, clientTargetPlatform);
-		const shouldRequireSignature = shouldRequireRepositorySignatureFor(extension.private, await this.extensionGalleryManifestService.getExtensionGalleryManifest());
+		const shouldRequireSignature = shouldRequireRepositorySignatureFor(
+			extension.private,
+			await this.extensionGalleryManifestService.getExtensionGalleryManifest()
+		);
 
 		if (
-			verificationStatus !== ExtensionSignatureVerificationCode.Success
-			&& !(verificationStatus === ExtensionSignatureVerificationCode.NotSigned && !shouldRequireSignature)
-			&& verifySignature
-			&& this.environmentService.isBuilt
-			&& (await this.getTargetPlatform()) !== TargetPlatform.LINUX_ARMHF
+			verificationStatus !== ExtensionSignatureVerificationCode.Success &&
+			!(verificationStatus === ExtensionSignatureVerificationCode.NotSigned && !shouldRequireSignature) &&
+			verifySignature &&
+			this.environmentService.isBuilt &&
+			(await this.getTargetPlatform()) !== TargetPlatform.LINUX_ARMHF
 		) {
 			try {
 				await this.extensionsDownloader.delete(location);
@@ -360,7 +467,10 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 			}
 
 			if (!verificationStatus) {
-				throw new ExtensionManagementError(nls.localize('signature verification not executed', "Signature verification was not executed."), ExtensionManagementErrorCode.SignatureVerificationInternal);
+				throw new ExtensionManagementError(
+					nls.localize('signature verification not executed', 'Signature verification was not executed.'),
+					ExtensionManagementErrorCode.SignatureVerificationInternal
+				);
 			}
 
 			switch (verificationStatus) {
@@ -375,26 +485,37 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 				case ExtensionSignatureVerificationCode.SignatureIsNotValid:
 				case ExtensionSignatureVerificationCode.SignatureArchiveHasTooManyEntries:
 				case ExtensionSignatureVerificationCode.NotSigned:
-					throw new ExtensionManagementError(nls.localize('signature verification failed', "Signature verification failed with '{0}' error.", verificationStatus), ExtensionManagementErrorCode.SignatureVerificationFailed);
+					throw new ExtensionManagementError(
+						nls.localize('signature verification failed', "Signature verification failed with '{0}' error.", verificationStatus),
+						ExtensionManagementErrorCode.SignatureVerificationFailed
+					);
 			}
 
-			throw new ExtensionManagementError(nls.localize('signature verification failed', "Signature verification failed with '{0}' error.", verificationStatus), ExtensionManagementErrorCode.SignatureVerificationInternal);
+			throw new ExtensionManagementError(
+				nls.localize('signature verification failed', "Signature verification failed with '{0}' error.", verificationStatus),
+				ExtensionManagementErrorCode.SignatureVerificationInternal
+			);
 		}
 
 		return { location, verificationStatus };
 	}
 
-	private async extractVSIX(extensionKey: ExtensionKey, location: URI, options: InstallExtensionTaskOptions, token: CancellationToken): Promise<ExtractExtensionResult> {
+	private async extractVSIX(
+		extensionKey: ExtensionKey,
+		location: URI,
+		options: InstallExtensionTaskOptions,
+		token: CancellationToken
+	): Promise<ExtractExtensionResult> {
 		const local = await this.extensionsScanner.extractUserExtension(
 			extensionKey,
 			path.resolve(location.fsPath),
 			isBoolean(options.keepExisting) ? !options.keepExisting : true,
-			token);
+			token
+		);
 		return { local };
 	}
 
 	private async collectFiles(extension: ILocalExtension): Promise<IFile[]> {
-
 		const collectFilesFromDirectory = async (dir: string): Promise<string[]> => {
 			let entries = await pfs.Promises.readdir(dir);
 			entries = entries.map(e => path.join(dir, e));
@@ -403,12 +524,10 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 			stats.forEach((stat, index) => {
 				const entry = entries[index];
 				if (stat.isFile()) {
-					promise = promise.then(result => ([...result, entry]));
+					promise = promise.then(result => [...result, entry]);
 				}
 				if (stat.isDirectory()) {
-					promise = promise
-						.then(result => collectFilesFromDirectory(entry)
-							.then(files => ([...result, ...files])));
+					promise = promise.then(result => collectFilesFromDirectory(entry).then(files => [...result, ...files]));
 				}
 			});
 			return promise;
@@ -420,9 +539,10 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 
 	private async onDidChangeExtensionsFromAnotherSource({ added, removed }: DidChangeProfileExtensionsEvent): Promise<void> {
 		if (removed) {
-			const removedExtensions = added && this.uriIdentityService.extUri.isEqual(removed.profileLocation, added.profileLocation)
-				? removed.extensions.filter(e => added.extensions.every(identifier => !areSameExtensions(identifier, e)))
-				: removed.extensions;
+			const removedExtensions =
+				added && this.uriIdentityService.extUri.isEqual(removed.profileLocation, added.profileLocation)
+					? removed.extensions.filter(e => added.extensions.every(identifier => !areSameExtensions(identifier, e)))
+					: removed.extensions;
 			for (const identifier of removedExtensions) {
 				this.logService.info('Extensions removed from another source', identifier.id, removed.profileLocation.toString());
 				this._onDidUninstallExtension.fire({ identifier, profileLocation: removed.profileLocation });
@@ -431,10 +551,12 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 		if (added) {
 			const extensions = await this.getInstalled(ExtensionType.User, added.profileLocation);
 			const addedExtensions = extensions.filter(e => added.extensions.some(identifier => areSameExtensions(identifier, e.identifier)));
-			this._onDidInstallExtensions.fire(addedExtensions.map(local => {
-				this.logService.info('Extensions added from another source', local.identifier.id, added.profileLocation.toString());
-				return { identifier: local.identifier, local, profileLocation: added.profileLocation, operation: InstallOperation.None };
-			}));
+			this._onDidInstallExtensions.fire(
+				addedExtensions.map(local => {
+					this.logService.info('Extensions added from another source', local.identifier.id, added.profileLocation.toString());
+					return { identifier: local.identifier, local, profileLocation: added.profileLocation, operation: InstallOperation.None };
+				})
+			);
 		}
 	}
 
@@ -464,12 +586,19 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 			}
 
 			// Is not immediate child of extensions resource
-			if (!this.uriIdentityService.extUri.isEqual(this.uriIdentityService.extUri.dirname(resource), this.extensionsScannerService.userExtensionsLocation)) {
+			if (
+				!this.uriIdentityService.extUri.isEqual(this.uriIdentityService.extUri.dirname(resource), this.extensionsScannerService.userExtensionsLocation)
+			) {
 				continue;
 			}
 
 			// .obsolete file changed
-			if (this.uriIdentityService.extUri.isEqual(resource, this.uriIdentityService.extUri.joinPath(this.extensionsScannerService.userExtensionsLocation, '.obsolete'))) {
+			if (
+				this.uriIdentityService.extUri.isEqual(
+					resource,
+					this.uriIdentityService.extUri.joinPath(this.extensionsScannerService.userExtensionsLocation, '.obsolete')
+				)
+			) {
 				continue;
 			}
 
@@ -505,8 +634,14 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 		}
 
 		if (added.length) {
-			await this.addExtensionsToProfile(added.map(e => [e, undefined]), this.userDataProfilesService.defaultProfile.extensionsResource);
-			this.logService.info('Added extensions to default profile from external source', added.map(e => e.identifier.id));
+			await this.addExtensionsToProfile(
+				added.map(e => [e, undefined]),
+				this.userDataProfilesService.defaultProfile.extensionsResource
+			);
+			this.logService.info(
+				'Added extensions to default profile from external source',
+				added.map(e => e.identifier.id)
+			);
 		}
 	}
 
@@ -514,7 +649,9 @@ export class ExtensionManagementService extends AbstractExtensionManagementServi
 		const localExtensions = extensions.map(e => e[0]);
 		await this.extensionsScanner.unsetExtensionsForRemoval(...localExtensions.map(extension => ExtensionKey.create(extension)));
 		await this.extensionsProfileScannerService.addExtensionsToProfile(extensions, profileLocation);
-		this._onDidInstallExtensions.fire(localExtensions.map(local => ({ local, identifier: local.identifier, operation: InstallOperation.None, profileLocation })));
+		this._onDidInstallExtensions.fire(
+			localExtensions.map(local => ({ local, identifier: local.identifier, operation: InstallOperation.None, profileLocation }))
+		);
 	}
 }
 
@@ -532,7 +669,6 @@ type UpdateMetadataErrorEvent = {
 };
 
 export class ExtensionsScanner extends Disposable {
-
 	private readonly obsoletedResource: URI;
 	private readonly obsoleteFileLimiter: Queue<IStringDictionary<boolean>>;
 
@@ -552,7 +688,7 @@ export class ExtensionsScanner extends Disposable {
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IProductService private readonly productService: IProductService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this.obsoletedResource = joinPath(this.extensionsScannerService.userExtensionsLocation, '.obsolete');
@@ -575,19 +711,21 @@ export class ExtensionsScanner extends Disposable {
 			if (type === null || type === ExtensionType.System) {
 				let scanAllExtensionsPromise = this.scanAllExtensionPromise.get(cacheKey);
 				if (!scanAllExtensionsPromise) {
-					scanAllExtensionsPromise = this.extensionsScannerService.scanAllExtensions({ language }, userScanOptions)
+					scanAllExtensionsPromise = this.extensionsScannerService
+						.scanAllExtensions({ language }, userScanOptions)
 						.finally(() => this.scanAllExtensionPromise.delete(cacheKey));
 					this.scanAllExtensionPromise.set(cacheKey, scanAllExtensionsPromise);
 				}
-				scannedExtensions.push(...await scanAllExtensionsPromise);
+				scannedExtensions.push(...(await scanAllExtensionsPromise));
 			} else if (type === ExtensionType.User) {
 				let scanUserExtensionsPromise = this.scanUserExtensionsPromise.get(cacheKey);
 				if (!scanUserExtensionsPromise) {
-					scanUserExtensionsPromise = this.extensionsScannerService.scanUserExtensions(userScanOptions)
+					scanUserExtensionsPromise = this.extensionsScannerService
+						.scanUserExtensions(userScanOptions)
 						.finally(() => this.scanUserExtensionsPromise.delete(cacheKey));
 					this.scanUserExtensionsPromise.set(cacheKey, scanUserExtensionsPromise);
 				}
-				scannedExtensions.push(...await scanUserExtensionsPromise);
+				scannedExtensions.push(...(await scanUserExtensionsPromise));
 			}
 			scannedExtensions = type !== null ? scannedExtensions.filter(r => r.type === type) : scannedExtensions;
 			return await Promise.all(scannedExtensions.map(extension => this.toLocalExtension(extension)));
@@ -627,14 +765,25 @@ export class ExtensionsScanner extends Disposable {
 				try {
 					return await this.scanLocalExtension(extensionLocation, ExtensionType.User);
 				} catch (error) {
-					this.logService.warn(`Error while scanning the existing extension at ${extensionLocation.path}. Deleting the existing extension and extracting it.`, getErrorMessage(error));
+					this.logService.warn(
+						`Error while scanning the existing extension at ${extensionLocation.path}. Deleting the existing extension and extracting it.`,
+						getErrorMessage(error)
+					);
 				}
 			}
 
 			try {
 				await this.deleteExtensionFromLocation(extensionKey.id, extensionLocation, 'removeExisting');
 			} catch (error) {
-				throw new ExtensionManagementError(nls.localize('errorDeleting', "Unable to delete the existing folder '{0}' while installing the extension '{1}'. Please delete the folder manually and try again", extensionLocation.fsPath, extensionKey.id), ExtensionManagementErrorCode.Delete);
+				throw new ExtensionManagementError(
+					nls.localize(
+						'errorDeleting',
+						"Unable to delete the existing folder '{0}' while installing the extension '{1}'. Please delete the folder manually and try again",
+						extensionLocation.fsPath,
+						extensionKey.id
+					),
+					ExtensionManagementErrorCode.Delete
+				);
 			}
 		}
 
@@ -663,7 +812,10 @@ export class ExtensionsScanner extends Disposable {
 			try {
 				await this.extensionsScannerService.updateManifestMetadata(tempLocation, metadata);
 			} catch (error) {
-				this.telemetryService.publicLog2<UpdateMetadataErrorEvent, UpdateMetadataErrorClassification>('extension:extract', { extensionId: extensionKey.id, code: `${toFileOperationResult(error)}` });
+				this.telemetryService.publicLog2<UpdateMetadataErrorEvent, UpdateMetadataErrorClassification>('extension:extract', {
+					extensionId: extensionKey.id,
+					code: `${toFileOperationResult(error)}`
+				});
 				throw toExtensionManagementError(error, ExtensionManagementErrorCode.UpdateMetadata);
 			}
 
@@ -679,7 +831,11 @@ export class ExtensionsScanner extends Disposable {
 			} catch (error) {
 				if (error.code === 'ENOTEMPTY') {
 					this.logService.info(`Rename failed because extension was installed by another source. So ignoring renaming.`, extensionKey.id);
-					try { await this.fileService.del(tempLocation, { recursive: true }); } catch (e) { /* ignore */ }
+					try {
+						await this.fileService.del(tempLocation, { recursive: true });
+					} catch (e) {
+						/* ignore */
+					}
 				} else {
 					this.logService.info(`Rename failed because of ${getErrorMessage(error)}. Deleted from extracted location`, tempLocation);
 					throw error;
@@ -687,9 +843,12 @@ export class ExtensionsScanner extends Disposable {
 			}
 
 			this._onExtract.fire(extensionLocation);
-
 		} catch (error) {
-			try { await this.fileService.del(tempLocation, { recursive: true }); } catch (e) { /* ignore */ }
+			try {
+				await this.fileService.del(tempLocation, { recursive: true });
+			} catch (e) {
+				/* ignore */
+			}
 			throw error;
 		}
 
@@ -710,7 +869,11 @@ export class ExtensionsScanner extends Disposable {
 		try {
 			await this.extensionsProfileScannerService.updateMetadata([[local, metadata]], profileLocation);
 		} catch (error) {
-			this.telemetryService.publicLog2<UpdateMetadataErrorEvent, UpdateMetadataErrorClassification>('extension:extract', { extensionId: local.identifier.id, code: `${toFileOperationResult(error)}`, isProfile: !!profileLocation });
+			this.telemetryService.publicLog2<UpdateMetadataErrorEvent, UpdateMetadataErrorClassification>('extension:extract', {
+				extensionId: local.identifier.id,
+				code: `${toFileOperationResult(error)}`,
+				isProfile: !!profileLocation
+			});
 			throw toExtensionManagementError(error, ExtensionManagementErrorCode.UpdateMetadata);
 		}
 		return this.scanLocalExtension(local.location, local.type, profileLocation);
@@ -728,7 +891,8 @@ export class ExtensionsScanner extends Disposable {
 			extensionKeys.forEach(extensionKey => {
 				removedExtensions[extensionKey.toString()] = true;
 				this.logService.info('Marked extension as removed', extensionKey.toString());
-			}));
+			})
+		);
 	}
 
 	async unsetExtensionsForRemoval(...extensionKeys: ExtensionKey[]): Promise<boolean[]> {
@@ -742,7 +906,8 @@ export class ExtensionsScanner extends Disposable {
 					} else {
 						results.push(false);
 					}
-				}));
+				})
+			);
 			return results;
 		} catch (error) {
 			throw toExtensionManagementError(error, ExtensionManagementErrorCode.UnsetRemoved);
@@ -805,15 +970,20 @@ export class ExtensionsScanner extends Disposable {
 
 	async copyExtensions(fromProfileLocation: URI, toProfileLocation: URI, productVersion: IProductVersion): Promise<void> {
 		const fromExtensions = await this.scanExtensions(ExtensionType.User, fromProfileLocation, productVersion);
-		const extensions: [ILocalExtension, Metadata | undefined][] = await Promise.all(fromExtensions
-			.filter(e => !e.isApplicationScoped) /* remove application scoped extensions */
-			.map(async e => ([e, await this.scanMetadata(e, fromProfileLocation)])));
+		const extensions: [ILocalExtension, Metadata | undefined][] = await Promise.all(
+			fromExtensions
+				.filter(e => !e.isApplicationScoped) /* remove application scoped extensions */
+				.map(async e => [e, await this.scanMetadata(e, fromProfileLocation)])
+		);
 		await this.extensionsProfileScannerService.addExtensionsToProfile(extensions, toProfileLocation);
 	}
 
 	private async deleteExtensionFromLocation(id: string, location: URI, type: string): Promise<void> {
 		this.logService.trace(`Deleting ${type} extension from disk`, id, location.fsPath);
-		const renamedLocation = this.uriIdentityService.extUri.joinPath(this.uriIdentityService.extUri.dirname(location), `${this.uriIdentityService.extUri.basename(location)}.${hash(generateUuid()).toString(16)}${DELETED_FOLDER_POSTFIX}`);
+		const renamedLocation = this.uriIdentityService.extUri.joinPath(
+			this.uriIdentityService.extUri.dirname(location),
+			`${this.uriIdentityService.extUri.basename(location)}.${hash(generateUuid()).toString(16)}${DELETED_FOLDER_POSTFIX}`
+		);
 		await this.rename(location.fsPath, renamedLocation.fsPath);
 		await this.fileService.del(renamedLocation, { recursive: true });
 		this.logService.info(`Deleted ${type} extension from disk`, id, location.fsPath);
@@ -835,7 +1005,9 @@ export class ExtensionsScanner extends Disposable {
 			if (raw) {
 				try {
 					removed = JSON.parse(raw);
-				} catch (e) { /* ignore */ }
+				} catch (e) {
+					/* ignore */
+				}
 			}
 
 			if (updateFn) {
@@ -879,7 +1051,10 @@ export class ExtensionsScanner extends Disposable {
 					return await this.toLocalExtension(scannedExtension);
 				}
 			}
-			throw new ExtensionManagementError(nls.localize('cannot read', "Cannot read the extension from {0}", location.path), ExtensionManagementErrorCode.ScanningExtension);
+			throw new ExtensionManagementError(
+				nls.localize('cannot read', 'Cannot read the extension from {0}', location.path),
+				ExtensionManagementErrorCode.ScanningExtension
+			);
 		} catch (error) {
 			throw toExtensionManagementError(error, ExtensionManagementErrorCode.ScanningExtension);
 		}
@@ -889,7 +1064,9 @@ export class ExtensionsScanner extends Disposable {
 		let stat: IFileStat | undefined;
 		try {
 			stat = await this.fileService.resolve(extension.location);
-		} catch (error) {/* ignore */ }
+		} catch (error) {
+			/* ignore */
+		}
 
 		let readmeUrl: URI | undefined;
 		let changelogUrl: URI | undefined;
@@ -922,19 +1099,21 @@ export class ExtensionsScanner extends Disposable {
 			private: !!extension.metadata?.private,
 			isWorkspaceScoped: false,
 			source: extension.metadata?.source ?? (extension.identifier.uuid ? 'gallery' : 'vsix'),
-			size: extension.metadata?.size ?? 0,
+			size: extension.metadata?.size ?? 0
 		};
 	}
 
 	private async initializeExtensionSize(): Promise<void> {
 		const extensions = await this.extensionsScannerService.scanAllUserExtensions();
-		await Promise.all(extensions.map(async extension => {
-			// set size if not set before
-			if (isDefined(extension.metadata?.installedTimestamp) && isUndefined(extension.metadata?.size)) {
-				const size = await computeSize(extension.location, this.fileService);
-				await this.extensionsScannerService.updateManifestMetadata(extension.location, { size });
-			}
-		}));
+		await Promise.all(
+			extensions.map(async extension => {
+				// set size if not set before
+				if (isDefined(extension.metadata?.installedTimestamp) && isUndefined(extension.metadata?.size)) {
+					const size = await computeSize(extension.location, this.fileService);
+					await this.extensionsScannerService.updateManifestMetadata(extension.location, { size });
+				}
+			})
+		);
 	}
 
 	private async removeStaleAutoUpdateBuiltinExtensions(): Promise<void> {
@@ -951,8 +1130,14 @@ export class ExtensionsScanner extends Disposable {
 			return builtinExtension && semver.lt(userExtension.manifest.version, builtinExtension.manifest.version);
 		});
 		if (staleExtensions.length) {
-			this.logService.info('Removing stale auto-update builtin extensions:', staleExtensions.map(e => `${e.identifier.id}@${e.manifest.version}`).join(', '));
-			await this.extensionsProfileScannerService.removeExtensionsFromProfile(staleExtensions.map(e => e.identifier), this.userDataProfilesService.defaultProfile.extensionsResource);
+			this.logService.info(
+				'Removing stale auto-update builtin extensions:',
+				staleExtensions.map(e => `${e.identifier.id}@${e.manifest.version}`).join(', ')
+			);
+			await this.extensionsProfileScannerService.removeExtensionsFromProfile(
+				staleExtensions.map(e => e.identifier),
+				this.userDataProfilesService.defaultProfile.extensionsResource
+			);
 			await Promise.allSettled(staleExtensions.map(e => this.deleteExtension(e, 'stale auto-update builtin')));
 		}
 	}
@@ -983,12 +1168,14 @@ export class ExtensionsScanner extends Disposable {
 		try {
 			// running post uninstall tasks for extensions that are not installed anymore
 			const byExtension = groupByExtension(extensions, e => e.identifier);
-			await Promises.settled(byExtension.map(async e => {
-				const latest = e.sort((a, b) => semver.rcompare(a.manifest.version, b.manifest.version))[0];
-				if (!installed.has(latest.identifier.id.toLowerCase())) {
-					await this.beforeRemovingExtension(latest);
-				}
-			}));
+			await Promises.settled(
+				byExtension.map(async e => {
+					const latest = e.sort((a, b) => semver.rcompare(a.manifest.version, b.manifest.version))[0];
+					if (!installed.has(latest.identifier.id.toLowerCase())) {
+						await this.beforeRemovingExtension(latest);
+					}
+				})
+			);
 		} catch (error) {
 			this.logService.error(error);
 		}
@@ -1015,32 +1202,38 @@ export class ExtensionsScanner extends Disposable {
 		}
 
 		try {
-			await Promise.allSettled(stat.children.map(async child => {
-				if (!child.isDirectory || !child.name.endsWith(DELETED_FOLDER_POSTFIX)) {
-					return;
-				}
-				this.logService.trace('Deleting the temporarily deleted folder', child.resource.toString());
-				try {
-					await this.fileService.del(child.resource, { recursive: true });
-					this.logService.trace('Deleted the temporarily deleted folder', child.resource.toString());
-				} catch (error) {
-					if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-						this.logService.error(error);
+			await Promise.allSettled(
+				stat.children.map(async child => {
+					if (!child.isDirectory || !child.name.endsWith(DELETED_FOLDER_POSTFIX)) {
+						return;
 					}
-				}
-			}));
-		} catch (error) { /* ignore */ }
+					this.logService.trace('Deleting the temporarily deleted folder', child.resource.toString());
+					try {
+						await this.fileService.del(child.resource, { recursive: true });
+						this.logService.trace('Deleted the temporarily deleted folder', child.resource.toString());
+					} catch (error) {
+						if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
+							this.logService.error(error);
+						}
+					}
+				})
+			);
+		} catch (error) {
+			/* ignore */
+		}
 	}
-
 }
 
 class InstallExtensionInProfileTask extends AbstractExtensionTask<ILocalExtension> implements IInstallExtensionTask {
-
 	private _operation = InstallOperation.Install;
-	get operation() { return this.options.operation ?? this._operation; }
+	get operation() {
+		return this.options.operation ?? this._operation;
+	}
 
 	private _verificationStatus: ExtensionSignatureVerificationCode | undefined;
-	get verificationStatus() { return this._verificationStatus; }
+	get verificationStatus() {
+		return this._verificationStatus;
+	}
 
 	readonly identifier: IExtensionIdentifier;
 
@@ -1057,7 +1250,7 @@ class InstallExtensionInProfileTask extends AbstractExtensionTask<ILocalExtensio
 		@IExtensionsScannerService private readonly extensionsScannerService: IExtensionsScannerService,
 		@IExtensionsProfileScannerService private readonly extensionsProfileScannerService: IExtensionsProfileScannerService,
 		@IProductService private readonly productService: IProductService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this.identifier = this.extensionKey.identifier;
@@ -1074,10 +1267,27 @@ class InstallExtensionInProfileTask extends AbstractExtensionTask<ILocalExtensio
 		const existingSystemExtension = system.find(i => areSameExtensions(i.identifier, this.identifier));
 		if (existingSystemExtension) {
 			if (!existingSystemExtension.forceAutoUpdate) {
-				throw new ExtensionManagementError(nls.localize('builtinAutoUpdate', "Extension '{0}' is a built-in extension and not allowed to be updated in the current product quality '{1}'.", existingSystemExtension.identifier.id, this.productService.quality), ExtensionManagementErrorCode.Incompatible);
+				throw new ExtensionManagementError(
+					nls.localize(
+						'builtinAutoUpdate',
+						"Extension '{0}' is a built-in extension and not allowed to be updated in the current product quality '{1}'.",
+						existingSystemExtension.identifier.id,
+						this.productService.quality
+					),
+					ExtensionManagementErrorCode.Incompatible
+				);
 			}
 			if (semver.gt(existingSystemExtension.manifest.version, this.manifest.version)) {
-				throw new ExtensionManagementError(nls.localize('builtinVersion', "Extension '{0}' is a built-in extension with version '{1}' and cannot be downgraded to version '{2}'.", existingSystemExtension.identifier.id, existingSystemExtension.manifest.version, this.manifest.version), ExtensionManagementErrorCode.Incompatible);
+				throw new ExtensionManagementError(
+					nls.localize(
+						'builtinVersion',
+						"Extension '{0}' is a built-in extension with version '{1}' and cannot be downgraded to version '{2}'.",
+						existingSystemExtension.identifier.id,
+						existingSystemExtension.manifest.version,
+						this.manifest.version
+					),
+					ExtensionManagementErrorCode.Incompatible
+				);
 			}
 		}
 
@@ -1088,7 +1298,7 @@ class InstallExtensionInProfileTask extends AbstractExtensionTask<ILocalExtensio
 			isSystem: existingExtension?.type === ExtensionType.System ? true : undefined,
 			installedTimestamp: Date.now(),
 			pinned: this.options.installGivenVersion ? true : (this.options.pinned ?? existingExtension?.pinned),
-			source: this.source instanceof URI ? 'vsix' : 'gallery',
+			source: this.source instanceof URI ? 'vsix' : 'gallery'
 		};
 
 		let local: ILocalExtension | undefined;
@@ -1100,7 +1310,9 @@ class InstallExtensionInProfileTask extends AbstractExtensionTask<ILocalExtensio
 					try {
 						await this.extensionsScanner.deleteExtension(existingExtension, 'existing');
 					} catch (e) {
-						throw new Error(nls.localize('restartCode', "Please restart VS Code before reinstalling {0}.", this.manifest.displayName || this.manifest.name));
+						throw new Error(
+							nls.localize('restartCode', 'Please restart VS Code before reinstalling {0}.', this.manifest.displayName || this.manifest.name)
+						);
 					}
 				}
 			}
@@ -1112,10 +1324,11 @@ class InstallExtensionInProfileTask extends AbstractExtensionTask<ILocalExtensio
 				try {
 					await this.extensionsScanner.deleteExtension(existingWithSameVersion, 'existing');
 				} catch (e) {
-					throw new Error(nls.localize('restartCode', "Please restart VS Code before reinstalling {0}.", this.manifest.displayName || this.manifest.name));
+					throw new Error(
+						nls.localize('restartCode', 'Please restart VS Code before reinstalling {0}.', this.manifest.displayName || this.manifest.name)
+					);
 				}
 			}
-
 		}
 
 		// Gallery
@@ -1215,11 +1428,10 @@ class InstallExtensionInProfileTask extends AbstractExtensionTask<ILocalExtensio
 }
 
 class UninstallExtensionInProfileTask extends AbstractExtensionTask<void> implements IUninstallExtensionTask {
-
 	constructor(
 		readonly extension: ILocalExtension,
 		readonly options: UninstallExtensionTaskOptions,
-		private readonly extensionsProfileScannerService: IExtensionsProfileScannerService,
+		private readonly extensionsProfileScannerService: IExtensionsProfileScannerService
 	) {
 		super();
 	}
@@ -1227,5 +1439,4 @@ class UninstallExtensionInProfileTask extends AbstractExtensionTask<void> implem
 	protected doRun(token: CancellationToken): Promise<void> {
 		return this.extensionsProfileScannerService.removeExtensionsFromProfile([this.extension.identifier], this.options.profileLocation);
 	}
-
 }

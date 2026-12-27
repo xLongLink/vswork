@@ -26,21 +26,24 @@ suite('ExperimentalSettingsService', () => {
 		const secondAssignedImmediately = service.hasAssignment('test.second');
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			changes,
-			beforeNotification,
-			secondAssignedImmediately,
-			first: service.hasAssignment('test.first'),
-			second: service.hasAssignment('test.second'),
-			missing: service.hasAssignment('test.missing'),
-		}, {
-			changes: [['test.first', 'test.second']],
-			beforeNotification: 0,
-			secondAssignedImmediately: true,
-			first: false,
-			second: true,
-			missing: false,
-		});
+		assert.deepStrictEqual(
+			{
+				changes,
+				beforeNotification,
+				secondAssignedImmediately,
+				first: service.hasAssignment('test.first'),
+				second: service.hasAssignment('test.second'),
+				missing: service.hasAssignment('test.missing')
+			},
+			{
+				changes: [['test.first', 'test.second']],
+				beforeNotification: 0,
+				secondAssignedImmediately: true,
+				first: false,
+				second: true,
+				missing: false
+			}
+		);
 	});
 
 	test('does not notify for unchanged membership or after disposal', async () => {

@@ -9,31 +9,36 @@ import { ExtHostAgentEditorCommentsShape, IAgentEditorCommentDto, IMainContext, 
 import * as typeConvert from './extHostTypeConverters.js';
 
 class ExtHostAgentEditorCommentsProvider implements vscode.AgentEditorCommentsProvider {
-
 	private readonly _onDidChange = new Emitter<void>();
 	readonly onDidChange = this._onDidChange.event;
 	private readonly _onDidRevealComment = new Emitter<string>();
 	readonly onDidRevealComment = this._onDidRevealComment.event;
 
 	private _comments: readonly vscode.AgentEditorComment[] = [];
-	get comments(): readonly vscode.AgentEditorComment[] { return this._comments; }
+	get comments(): readonly vscode.AgentEditorComment[] {
+		return this._comments;
+	}
 
 	private _acceptsComments = false;
-	get acceptsComments(): boolean { return this._acceptsComments; }
+	get acceptsComments(): boolean {
+		return this._acceptsComments;
+	}
 
 	constructor(
 		private readonly handle: number,
 		private readonly proxy: MainThreadAgentEditorCommentsShape,
 		private readonly onDispose: (handle: number) => void
-	) { }
+	) {}
 
 	$acceptComments(comments: IAgentEditorCommentDto[], acceptsComments: boolean): void {
-		this._comments = comments.map(comment => Object.freeze({
-			id: comment.id,
-			range: typeConvert.Range.to(comment.range),
-			body: comment.body,
-			author: comment.author,
-		} satisfies vscode.AgentEditorComment));
+		this._comments = comments.map(comment =>
+			Object.freeze({
+				id: comment.id,
+				range: typeConvert.Range.to(comment.range),
+				body: comment.body,
+				author: comment.author
+			} satisfies vscode.AgentEditorComment)
+		);
 		this._acceptsComments = acceptsComments;
 		this._onDidChange.fire();
 	}

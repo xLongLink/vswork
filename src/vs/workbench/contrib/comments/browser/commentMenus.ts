@@ -5,13 +5,19 @@
 
 import { IDisposable } from '../../../../base/common/lifecycle.js';
 import { Comment } from '../../../../editor/common/languages.js';
-import { IMenu, IMenuActionOptions, IMenuCreateOptions, IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '../../../../platform/actions/common/actions.js';
+import {
+	IMenu,
+	IMenuActionOptions,
+	IMenuCreateOptions,
+	IMenuService,
+	MenuId,
+	MenuItemAction,
+	SubmenuItemAction
+} from '../../../../platform/actions/common/actions.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 
 export class CommentMenus implements IDisposable {
-	constructor(
-		@IMenuService private readonly menuService: IMenuService
-	) { }
+	constructor(@IMenuService private readonly menuService: IMenuService) {}
 
 	getCommentThreadTitleActions(contextKeyService: IContextKeyService): IMenu {
 		return this.getMenu(MenuId.CommentThreadTitle, contextKeyService);
@@ -46,10 +52,11 @@ export class CommentMenus implements IDisposable {
 	}
 
 	private getActions(menuId: MenuId, contextKeyService: IContextKeyService, options?: IMenuActionOptions): Array<MenuItemAction | SubmenuItemAction> {
-		return this.menuService.getMenuActions(menuId, contextKeyService, options).map((value) => value[1]).flat();
+		return this.menuService
+			.getMenuActions(menuId, contextKeyService, options)
+			.map(value => value[1])
+			.flat();
 	}
 
-	dispose(): void {
-
-	}
+	dispose(): void {}
 }

@@ -139,18 +139,20 @@ export interface PullRequest extends PullRequestSummary {
 }
 
 /** PR-list filters, including head/base branch matching. */
-export type ListPullRequestsOptions = ApiPaginationOptions<PageOptions & {
-	/** State filter. */
-	readonly state?: 'open' | 'closed' | 'all';
-	/** Owner-qualified source branch, such as owner:feature. */
-	readonly head?: string;
-	/** Target branch name. */
-	readonly base?: string;
-	/** Ordering field. */
-	readonly sort?: 'created' | 'updated' | 'popularity' | 'long-running';
-	/** Ordering direction. */
-	readonly direction?: 'asc' | 'desc';
-}>;
+export type ListPullRequestsOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** State filter. */
+		readonly state?: 'open' | 'closed' | 'all';
+		/** Owner-qualified source branch, such as owner:feature. */
+		readonly head?: string;
+		/** Target branch name. */
+		readonly base?: string;
+		/** Ordering field. */
+		readonly sort?: 'created' | 'updated' | 'popularity' | 'long-running';
+		/** Ordering direction. */
+		readonly direction?: 'asc' | 'desc';
+	}
+>;
 
 /** A new PR, either with new text or converted from an existing issue. */
 export type CreatePullRequestRequest = {
@@ -164,21 +166,24 @@ export type CreatePullRequestRequest = {
 	readonly maintainer_can_modify?: boolean;
 	/** Whether to create the PR as a draft. */
 	readonly draft?: boolean;
-} & ({
-	/** New PR title. */
-	readonly title: string;
-	/** Markdown body. */
-	readonly body?: string;
-	/** Issue conversion is mutually exclusive with new PR text. */
-	readonly issue?: never;
-} | {
-	/** Existing repository issue number to convert into a PR. */
-	readonly issue: number;
-	/** Title is inherited from the issue. */
-	readonly title?: never;
-	/** Optional Markdown body supplied with issue conversion. */
-	readonly body?: string;
-});
+} & (
+	| {
+			/** New PR title. */
+			readonly title: string;
+			/** Markdown body. */
+			readonly body?: string;
+			/** Issue conversion is mutually exclusive with new PR text. */
+			readonly issue?: never;
+	  }
+	| {
+			/** Existing repository issue number to convert into a PR. */
+			readonly issue: number;
+			/** Title is inherited from the issue. */
+			readonly title?: never;
+			/** Optional Markdown body supplied with issue conversion. */
+			readonly body?: string;
+	  }
+);
 
 /** Partial update of an existing PR; draft transitions use GraphQL operations instead. */
 export interface UpdatePullRequestRequest {
@@ -269,42 +274,87 @@ export interface UpdateBranchOptions extends ApiRequestOptions {
 	readonly expectedHeadSha?: string;
 }
 
-
 /** Operations for pull requests, diffs, merges, auto-merge, and merge queues. */
 export interface IPullRequestsClient {
-
 	/** GET /repos/{owner}/{repo}/pulls: return one page of PR summaries. */
 	list(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ListPullRequestsOptions): Promise<readonly PullRequestSummary[]>;
 
 	/** GraphQL: list open PRs by descending update time, defaulting to 100 per page; null means the repository was not returned. */
-	listConnection(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<PullRequestListItem> | null>;
+	listConnection(
+		repository: RepositoryRef,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<PullRequestListItem> | null>;
 
 	/** GET /repos/{owner}/{repo}/pulls/{number}: return detail metadata, including nullable mergeability. */
 	get(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<PullRequest>;
 
 	/** POST /repos/{owner}/{repo}/pulls: create a PR or convert an issue. */
-	create(repository: RepositoryRef, request: CreatePullRequestRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<PullRequest>;
+	create(
+		repository: RepositoryRef,
+		request: CreatePullRequestRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<PullRequest>;
 
 	/** PATCH /repos/{owner}/{repo}/pulls/{number}: update supplied fields. */
-	update(repository: RepositoryRef, pullNumber: number, request: UpdatePullRequestRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<PullRequest>;
+	update(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: UpdatePullRequestRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<PullRequest>;
 
 	/** GET /repos/{owner}/{repo}/commits/{ref}/pulls: list one page of PRs associated with a commit. */
-	listForCommit(repository: RepositoryRef, commitRef: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly PullRequestSummary[]>;
+	listForCommit(
+		repository: RepositoryRef,
+		commitRef: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly PullRequestSummary[]>;
 
 	/** GET /repos/{owner}/{repo}/pulls/{number}/files: return one page; GitHub caps the complete listing at 3,000 files. */
-	listFiles(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly ChangedFile[]>;
+	listFiles(
+		repository: RepositoryRef,
+		pullNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly ChangedFile[]>;
 
 	/** GET /repos/{owner}/{repo}/pulls/{number}/commits: return one page; this endpoint exposes at most 250 commits. */
-	listCommits(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<readonly Commit[]>;
+	listCommits(
+		repository: RepositoryRef,
+		pullNumber: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<readonly Commit[]>;
 
 	/** GET /repos/{owner}/{repo}/pulls/{number}: read the pull request's diff or patch text. */
-	getDiff(repository: RepositoryRef, pullNumber: number, format: 'diff' | 'patch', cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<string>;
+	getDiff(
+		repository: RepositoryRef,
+		pullNumber: number,
+		format: 'diff' | 'patch',
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<string>;
 
 	/** PUT /repos/{owner}/{repo}/pulls/{number}/merge: submit a single merge attempt. */
-	merge(repository: RepositoryRef, pullNumber: number, request: MergePullRequestRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<MergeResult>;
+	merge(
+		repository: RepositoryRef,
+		pullNumber: number,
+		request: MergePullRequestRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<MergeResult>;
 
 	/** PUT /repos/{owner}/{repo}/pulls/{number}/update-branch: request a branch update; acceptance does not imply completion. */
-	updateBranch(repository: RepositoryRef, pullNumber: number, cancellationToken: CancellationToken, options?: UpdateBranchOptions): Promise<UpdateBranchResult>;
+	updateBranch(
+		repository: RepositoryRef,
+		pullNumber: number,
+		cancellationToken: CancellationToken,
+		options?: UpdateBranchOptions
+	): Promise<UpdateBranchResult>;
 
 	/** GraphQL markPullRequestReadyForReview: mark a pull request as ready for review using its node ID. */
 	markReadyForReview(pullRequestId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<DraftState>;
@@ -313,13 +363,23 @@ export interface IPullRequestsClient {
 	convertToDraft(pullRequestId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<DraftState>;
 
 	/** GraphQL enablePullRequestAutoMerge: enable auto-merge and return the updated state. */
-	enableAutoMerge(pullRequestId: string, request: EnableAutoMergeRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<AutoMergeState>;
+	enableAutoMerge(
+		pullRequestId: string,
+		request: EnableAutoMergeRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<AutoMergeState>;
 
 	/** GraphQL disablePullRequestAutoMerge: disable auto-merge and return the updated state. */
 	disableAutoMerge(pullRequestId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<AutoMergeState>;
 
 	/** GraphQL enqueuePullRequest: add a pull request to the merge queue and return its queue entry ID. */
-	enqueue(pullRequestId: string, request: EnqueuePullRequestRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<NodeIdentity>;
+	enqueue(
+		pullRequestId: string,
+		request: EnqueuePullRequestRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<NodeIdentity>;
 
 	/** GraphQL dequeuePullRequest: remove a pull request from the merge queue. */
 	dequeue(pullRequestId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<NodeIdentity>;

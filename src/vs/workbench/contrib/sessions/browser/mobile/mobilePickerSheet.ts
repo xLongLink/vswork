@@ -67,7 +67,8 @@ export interface IMobilePickerSheetItem {
 	readonly sectionTitle?: string;
 }
 
-type MobilePickerSheetSelection = string | typeof MOBILE_PICKER_SHEET_CONFIRM | { readonly items: readonly IMobilePickerSheetItem[]; readonly focusItemId?: string } | void;
+type MobilePickerSheetSelection =
+	string | typeof MOBILE_PICKER_SHEET_CONFIRM | { readonly items: readonly IMobilePickerSheetItem[]; readonly focusItemId?: string } | void;
 
 /** Optional focus preferences when a provider refreshes the sheet's items. */
 export interface IMobilePickerSheetItemsChangeEvent {
@@ -79,7 +80,10 @@ export interface IMobilePickerSheetOptions {
 	/** Dismisses the sheet when its owner or picker data becomes unavailable. */
 	readonly cancellationToken?: CancellationToken;
 	readonly initialFocusItemId?: string;
-	readonly itemProvider?: { readonly onDidChange: Event<IMobilePickerSheetItemsChangeEvent | void>; readonly getItems: () => readonly IMobilePickerSheetItem[] };
+	readonly itemProvider?: {
+		readonly onDidChange: Event<IMobilePickerSheetItemsChangeEvent | void>;
+		readonly getItems: () => readonly IMobilePickerSheetItem[];
+	};
 	/**
 	 * Optional caption shown beneath the title (single-line, muted). Useful
 	 * for explaining what the picker controls (e.g. "Agents are pre-configured
@@ -303,7 +307,7 @@ export function showMobilePickerSheet(
 	workbenchContainer: HTMLElement,
 	title: string,
 	items: readonly IMobilePickerSheetItem[],
-	options?: IMobilePickerSheetOptions,
+	options?: IMobilePickerSheetOptions
 ): Promise<string | undefined> {
 	if (options?.cancellationToken?.isCancellationRequested) {
 		return Promise.resolve(undefined);
@@ -324,7 +328,7 @@ export function showMobilePickerSheet(
 			headerActions: options?.headerActions,
 			doneLabel: options?.doneLabel,
 			onDismiss: () => finish(undefined),
-			onHeaderAction: actionId => finish(`${MOBILE_PICKER_SHEET_HEADER_ACTION_PREFIX}${actionId}`),
+			onHeaderAction: actionId => finish(`${MOBILE_PICKER_SHEET_HEADER_ACTION_PREFIX}${actionId}`)
 		});
 		const { sheet, disposables } = shell;
 		options?.onDidCreateHasFocus?.(() => !resolved && DOM.isAncestorOfActiveElement(shell.overlay));
@@ -350,7 +354,16 @@ export function showMobilePickerSheet(
 			const iconHost = DOM.append(searchRow, $('span.mobile-picker-sheet-search-icon'));
 			const iconEl = DOM.append(iconHost, $('span.mobile-picker-sheet-search-icon-glyph'));
 			iconEl.classList.add(...ThemeIcon.asClassNameArray(Codicon.search));
-			searchInput = DOM.append(searchRow, $('input.mobile-picker-sheet-search-input', { type: 'search', autocomplete: 'off', autocorrect: 'off', autocapitalize: 'off', spellcheck: 'false' })) as HTMLInputElement;
+			searchInput = DOM.append(
+				searchRow,
+				$('input.mobile-picker-sheet-search-input', {
+					type: 'search',
+					autocomplete: 'off',
+					autocorrect: 'off',
+					autocapitalize: 'off',
+					spellcheck: 'false'
+				})
+			) as HTMLInputElement;
 			searchInput.placeholder = options.search.placeholder;
 			searchInput.setAttribute('aria-label', options.search.ariaLabel ?? options.search.placeholder);
 		}
@@ -382,11 +395,13 @@ export function showMobilePickerSheet(
 			DOM.append(textCol, $('span.mobile-picker-sheet-primary-action-label')).textContent = action.label;
 			// Plain `click` only (no Gesture/Tap) so the action runs
 			// exactly once on touch-tap; `run` is not idempotent.
-			pinnedStore.add(DOM.addDisposableListener(btn, DOM.EventType.CLICK, (e: MouseEvent) => {
-				e.preventDefault();
-				action.run();
-				finish(undefined);
-			}));
+			pinnedStore.add(
+				DOM.addDisposableListener(btn, DOM.EventType.CLICK, (e: MouseEvent) => {
+					e.preventDefault();
+					action.run();
+					finish(undefined);
+				})
+			);
 		};
 
 		// -- Items list ------------------------------------------------
@@ -443,37 +458,43 @@ export function showMobilePickerSheet(
 				}
 			}
 		};
-		const handleRowTap = options?.stayOpenOnSelect && options.onDidSelect
-			? (id: string, _row: HTMLElement, sectionIndex: number) => {
-				if (selectionPending || resolved) {
-					return;
-				}
-				const result = options.onDidSelect!(id);
-				if (result instanceof Promise) {
-					selectionPending = true;
-					list.setAttribute('aria-busy', 'true');
-					const disabledRows = [...rowsBySection.values()].flat().map(entry => ({ row: entry.row, disabled: entry.row.disabled }));
-					for (const { row } of disabledRows) {
-						row.disabled = true;
+		const handleRowTap =
+			options?.stayOpenOnSelect && options.onDidSelect
+				? (id: string, _row: HTMLElement, sectionIndex: number) => {
+						if (selectionPending || resolved) {
+							return;
+						}
+						const result = options.onDidSelect!(id);
+						if (result instanceof Promise) {
+							selectionPending = true;
+							list.setAttribute('aria-busy', 'true');
+							const disabledRows = [...rowsBySection.values()].flat().map(entry => ({ row: entry.row, disabled: entry.row.disabled }));
+							for (const { row } of disabledRows) {
+								row.disabled = true;
+							}
+							void result
+								.then(value => applySelection(value, id, sectionIndex))
+								.catch(onUnexpectedError)
+								.finally(() => {
+									selectionPending = false;
+									list.removeAttribute('aria-busy');
+									for (const { row, disabled } of disabledRows) {
+										row.disabled = disabled;
+									}
+									if (!resolved && itemsChangedWhileSelecting) {
+										refreshItems(pendingItemsChange);
+									}
+									if (!resolved && _row.isConnected) {
+										_row.focus();
+									}
+								});
+						} else {
+							applySelection(result, id, sectionIndex);
+						}
 					}
-					void result.then(value => applySelection(value, id, sectionIndex)).catch(onUnexpectedError).finally(() => {
-						selectionPending = false;
-						list.removeAttribute('aria-busy');
-						for (const { row, disabled } of disabledRows) {
-							row.disabled = disabled;
-						}
-						if (!resolved && itemsChangedWhileSelecting) {
-							refreshItems(pendingItemsChange);
-						}
-						if (!resolved && _row.isConnected) {
-							_row.focus();
-						}
-					});
-				} else {
-					applySelection(result, id, sectionIndex);
-				}
-			}
-			: (id: string, _row: HTMLElement, _sectionIndex: number) => { finish(id); };
+				: (id: string, _row: HTMLElement, _sectionIndex: number) => {
+						finish(id);
+					};
 
 		// Static items live in their own container so the search flow can
 		// hide them while the user is browsing/searching (a non-empty
@@ -518,14 +539,16 @@ export function showMobilePickerSheet(
 		};
 		renderStaticItems(items);
 		if (options?.itemProvider) {
-			disposables.add(options.itemProvider.onDidChange(change => {
-				if (selectionPending) {
-					itemsChangedWhileSelecting = true;
-					pendingItemsChange = change;
-				} else {
-					refreshItems(change);
-				}
-			}));
+			disposables.add(
+				options.itemProvider.onDidChange(change => {
+					if (selectionPending) {
+						itemsChangedWhileSelecting = true;
+						pendingItemsChange = change;
+					} else {
+						refreshItems(change);
+					}
+				})
+			);
 		}
 
 		// -- Dynamic search results -----------------------------------
@@ -576,7 +599,7 @@ export function showMobilePickerSheet(
 				pruneSearchRows();
 				searchRowsStore.clear();
 				const status = DOM.append(resultsContainer, $('div.mobile-picker-sheet-search-status'));
-				status.textContent = localize('mobilePickerSheet.searching', "Searching…");
+				status.textContent = localize('mobilePickerSheet.searching', 'Searching…');
 
 				let results: readonly IMobilePickerSheetItem[];
 				try {
@@ -600,7 +623,7 @@ export function showMobilePickerSheet(
 				}
 				if (results.length === 0) {
 					const empty = DOM.append(resultsContainer, $('div.mobile-picker-sheet-search-empty'));
-					empty.textContent = search.emptyMessage ?? localize('mobilePickerSheet.noResults', "No results");
+					empty.textContent = search.emptyMessage ?? localize('mobilePickerSheet.noResults', 'No results');
 				} else {
 					for (const item of results) {
 						renderRow(resultsContainer, item, localState, handleRowTap, searchRowsStore, rowsBySection);
@@ -635,9 +658,11 @@ export function showMobilePickerSheet(
 			const inputListener = DOM.addDisposableListener(searchInput, 'input', onInput);
 			disposables.add(inputListener);
 			if (search.onDidChangeItems) {
-				disposables.add(search.onDidChangeItems(() => {
-					void renderResults(searchInput!.value);
-				}));
+				disposables.add(
+					search.onDidChangeItems(() => {
+						void renderResults(searchInput!.value);
+					})
+				);
 			}
 
 			// Initial population (empty query).
@@ -718,7 +743,7 @@ export function showMobileContentSheet(
 	workbenchContainer: HTMLElement,
 	title: string,
 	renderBody: (bodyElement: HTMLElement, api: IMobileContentSheetApi) => IDisposable | void,
-	options?: IMobileContentSheetOptions,
+	options?: IMobileContentSheetOptions
 ): Promise<void> {
 	return new Promise<void>(resolve => {
 		let resolved = false;
@@ -741,14 +766,17 @@ export function showMobileContentSheet(
 			onHeaderActionError: options?.onHeaderActionError,
 			onDismiss: close,
 			onHeaderAction: options?.onHeaderAction ?? (() => close()),
-			headerActionsStayOpen: !!options?.onHeaderAction,
+			headerActionsStayOpen: !!options?.onHeaderAction
 		});
 
 		const bodyContainer = DOM.append(shell.sheet, $('div.mobile-content-sheet-body'));
 
 		const api: IMobileContentSheetApi = {
-			bodyContainer, close, sheet: shell.sheet, overlay: shell.overlay,
-			setBodyFocusTargets: targets => shell.setBodyFocusTargets(targets),
+			bodyContainer,
+			close,
+			sheet: shell.sheet,
+			overlay: shell.overlay,
+			setBodyFocusTargets: targets => shell.setBodyFocusTargets(targets)
 		};
 		const bodyDisposable = renderBody(bodyContainer, api);
 		if (bodyDisposable) {
@@ -809,11 +837,7 @@ interface IMobileSheetShell {
  * keyboard avoidance. Callers append their own content children to
  * `sheet`.
  */
-function buildMobileSheetShell(
-	workbenchContainer: HTMLElement,
-	title: string,
-	options: IMobileSheetShellOptions,
-): IMobileSheetShell {
+function buildMobileSheetShell(workbenchContainer: HTMLElement, title: string, options: IMobileSheetShellOptions): IMobileSheetShell {
 	const disposables = new DisposableStore();
 	const win = DOM.getWindow(workbenchContainer);
 	let closed = false;
@@ -833,27 +857,29 @@ function buildMobileSheetShell(
 	const activeElement = DOM.getActiveElement();
 	const entry: IMobileSheetStackEntry = {
 		sheet,
-		previousFocus: DOM.isHTMLElement(activeElement) && activeElement.ownerDocument === workbenchContainer.ownerDocument ? activeElement : undefined,
+		previousFocus: DOM.isHTMLElement(activeElement) && activeElement.ownerDocument === workbenchContainer.ownerDocument ? activeElement : undefined
 	};
 	const sheets = sheetStacks.get(win) ?? [];
 	sheetStacks.set(win, sheets);
 	sheets.push(entry);
-	disposables.add(toDisposable(() => {
-		const focused = DOM.getActiveElement();
-		const restoreFocus = sheets.at(-1) === entry && (overlay.contains(focused) || focused === win.document.body);
-		sheets.splice(sheets.indexOf(entry), 1);
-		for (const remaining of sheets) {
-			if (remaining.previousFocus && sheet.contains(remaining.previousFocus)) {
-				remaining.previousFocus = entry.previousFocus;
+	disposables.add(
+		toDisposable(() => {
+			const focused = DOM.getActiveElement();
+			const restoreFocus = sheets.at(-1) === entry && (overlay.contains(focused) || focused === win.document.body);
+			sheets.splice(sheets.indexOf(entry), 1);
+			for (const remaining of sheets) {
+				if (remaining.previousFocus && sheet.contains(remaining.previousFocus)) {
+					remaining.previousFocus = entry.previousFocus;
+				}
 			}
-		}
-		if (sheets.length === 0) {
-			sheetStacks.delete(win);
-		}
-		if (restoreFocus && entry.previousFocus?.isConnected) {
-			entry.previousFocus.focus();
-		}
-	}));
+			if (sheets.length === 0) {
+				sheetStacks.delete(win);
+			}
+			if (restoreFocus && entry.previousFocus?.isConnected) {
+				entry.previousFocus.focus();
+			}
+		})
+	);
 	disposables.add(trackMobileSheetNavigation(workbenchContainer, options.onDismiss));
 
 	// -- Header (drag handle + title row + caption) ----------------
@@ -881,25 +907,27 @@ function buildMobileSheetShell(
 			iconHost.setAttribute('aria-hidden', 'true');
 			if (options.headerActionsStayOpen) {
 				let pending = false;
-				disposables.add(DOM.addDisposableListener(btn, DOM.EventType.CLICK, async (event: MouseEvent) => {
-					event.preventDefault();
-					if (pending || closed) {
-						return;
-					}
-					pending = true;
-					btn.setAttribute('aria-disabled', 'true');
-					try {
-						// Invoke before yielding so clipboard and download actions retain user activation.
-						await options.onHeaderAction?.(action.id);
-					} catch (error) {
-						(options.onHeaderActionError ?? onUnexpectedError)(error);
-					} finally {
-						pending = false;
-						if (!closed) {
-							btn.setAttribute('aria-disabled', 'false');
+				disposables.add(
+					DOM.addDisposableListener(btn, DOM.EventType.CLICK, async (event: MouseEvent) => {
+						event.preventDefault();
+						if (pending || closed) {
+							return;
 						}
-					}
-				}));
+						pending = true;
+						btn.setAttribute('aria-disabled', 'true');
+						try {
+							// Invoke before yielding so clipboard and download actions retain user activation.
+							await options.onHeaderAction?.(action.id);
+						} catch (error) {
+							(options.onHeaderActionError ?? onUnexpectedError)(error);
+						} finally {
+							pending = false;
+							if (!closed) {
+								btn.setAttribute('aria-disabled', 'false');
+							}
+						}
+					})
+				);
 				continue;
 			}
 			const btnGesture = Gesture.addTarget(btn);
@@ -923,8 +951,8 @@ function buildMobileSheetShell(
 
 	let doneButton: HTMLButtonElement | undefined;
 	if (!options.hideDoneButton) {
-		const doneBtn = doneButton = DOM.append(titleRow, $('button.mobile-picker-sheet-done', { type: 'button' })) as HTMLButtonElement;
-		const closeLabel = localize('mobilePickerSheet.doneAriaLabel', "Close {0}", title);
+		const doneBtn = (doneButton = DOM.append(titleRow, $('button.mobile-picker-sheet-done', { type: 'button' })) as HTMLButtonElement);
+		const closeLabel = localize('mobilePickerSheet.doneAriaLabel', 'Close {0}', title);
 		headerFocusTargets.push(doneBtn);
 		doneBtn.setAttribute('aria-label', closeLabel);
 		if (options.iconClose) {
@@ -933,7 +961,7 @@ function buildMobileSheetShell(
 			icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.close));
 			disposables.add(getBaseLayerHoverDelegate().setupManagedHover(hoverDelegate, doneBtn, closeLabel));
 		} else {
-			doneBtn.textContent = options.doneLabel ?? localize('mobilePickerSheet.done', "Done");
+			doneBtn.textContent = options.doneLabel ?? localize('mobilePickerSheet.done', 'Done');
 		}
 		const doneGesture = Gesture.addTarget(doneBtn);
 		disposables.add(doneGesture);
@@ -961,31 +989,38 @@ function buildMobileSheetShell(
 	const backdropTap = DOM.addDisposableListener(backdrop, TouchEventType.Tap, () => options.onDismiss());
 	disposables.add(backdropTap);
 
-	const keyHandler = DOM.addDisposableListener(win, DOM.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-		if (e.key === 'Escape' && !e.defaultPrevented && sheets.at(-1) === entry) {
-			e.preventDefault();
-			e.stopImmediatePropagation();
-			options.onDismiss();
-		}
-	}, true);
+	const keyHandler = DOM.addDisposableListener(
+		win,
+		DOM.EventType.KEY_DOWN,
+		(e: KeyboardEvent) => {
+			if (e.key === 'Escape' && !e.defaultPrevented && sheets.at(-1) === entry) {
+				e.preventDefault();
+				e.stopImmediatePropagation();
+				options.onDismiss();
+			}
+		},
+		true
+	);
 	disposables.add(keyHandler);
 	if (options.trapFocus) {
-		disposables.add(DOM.addDisposableListener(sheet, DOM.EventType.KEY_DOWN, (event: KeyboardEvent) => {
-			if (event.key !== 'Tab') {
-				return;
-			}
-			// aria-disabled buttons remain in the native tab order while their action is pending.
-			const targets = [...headerFocusTargets, ...bodyFocusTargets];
-			const first = targets[0];
-			const last = targets[targets.length - 1];
-			if (event.shiftKey && event.target === first) {
-				DOM.EventHelper.stop(event, true);
-				last?.focus();
-			} else if (!event.shiftKey && event.target === last) {
-				DOM.EventHelper.stop(event, true);
-				first?.focus();
-			}
-		}));
+		disposables.add(
+			DOM.addDisposableListener(sheet, DOM.EventType.KEY_DOWN, (event: KeyboardEvent) => {
+				if (event.key !== 'Tab') {
+					return;
+				}
+				// aria-disabled buttons remain in the native tab order while their action is pending.
+				const targets = [...headerFocusTargets, ...bodyFocusTargets];
+				const first = targets[0];
+				const last = targets[targets.length - 1];
+				if (event.shiftKey && event.target === first) {
+					DOM.EventHelper.stop(event, true);
+					last?.focus();
+				} else if (!event.shiftKey && event.target === last) {
+					DOM.EventHelper.stop(event, true);
+					first?.focus();
+				}
+			})
+		);
 	}
 
 	// -- iOS keyboard avoidance -----------------------------------
@@ -1011,12 +1046,14 @@ function buildMobileSheetShell(
 		};
 		vv.addEventListener('resize', adjustForKeyboard);
 		vv.addEventListener('scroll', adjustForKeyboard);
-		disposables.add(toDisposable(() => {
-			vv.removeEventListener('resize', adjustForKeyboard);
-			vv.removeEventListener('scroll', adjustForKeyboard);
-			overlay.style.bottom = '';
-			overlay.style.height = '';
-		}));
+		disposables.add(
+			toDisposable(() => {
+				vv.removeEventListener('resize', adjustForKeyboard);
+				vv.removeEventListener('scroll', adjustForKeyboard);
+				overlay.style.bottom = '';
+				overlay.style.height = '';
+			})
+		);
 		// Run once immediately in case the keyboard is already
 		// visible (e.g., sheet opened while another input had focus).
 		adjustForKeyboard();
@@ -1045,12 +1082,24 @@ function buildMobileSheetShell(
 		}
 	};
 
-	disposables.add(Event.once(Event.filter(Event.any(DOM.onWillUnregisterWindow, DOM.onDidUnregisterWindow), window => window === win))(() => {
-		windowClosing = true;
-		options.onDismiss();
-	}));
+	disposables.add(
+		Event.once(Event.filter(Event.any(DOM.onWillUnregisterWindow, DOM.onDidUnregisterWindow), window => window === win))(() => {
+			windowClosing = true;
+			options.onDismiss();
+		})
+	);
 
-	return { overlay, backdrop, sheet, disposables, doneButton, close, setBodyFocusTargets: targets => { bodyFocusTargets = targets; } };
+	return {
+		overlay,
+		backdrop,
+		sheet,
+		disposables,
+		doneButton,
+		close,
+		setBodyFocusTargets: targets => {
+			bodyFocusTargets = targets;
+		}
+	};
 }
 
 /** Mutable bookkeeping passed through {@link renderRow} so we can track section dividers and the row to focus. */
@@ -1084,7 +1133,7 @@ function renderRow(
 	state: IRenderState,
 	onTap: (id: string, row: HTMLButtonElement, sectionIndex: number) => void,
 	disposables: DisposableStore,
-	rowsBySection?: Map<number, IMobilePickerSheetRowRef[]>,
+	rowsBySection?: Map<number, IMobilePickerSheetRowRef[]>
 ): void {
 	if (item.sectionTitle !== undefined) {
 		if (state.sectionCount > 0) {
@@ -1132,12 +1181,16 @@ function renderRow(
 	DOM.append(labelRow, $('span.mobile-picker-sheet-label')).textContent = item.label;
 	if (item.badge) {
 		DOM.append(labelRow, $('span.mobile-picker-sheet-badge', { 'aria-hidden': 'true' })).textContent = item.badge;
-		row.setAttribute('aria-label', item.description
-			? localize('mobilePickerSheet.itemAriaLabelWithBadgeAndDescription', "{0}, {1}, {2}", item.label, item.badge, item.description)
-			: localize('mobilePickerSheet.itemAriaLabelWithBadge', "{0}, {1}", item.label, item.badge));
+		row.setAttribute(
+			'aria-label',
+			item.description
+				? localize('mobilePickerSheet.itemAriaLabelWithBadgeAndDescription', '{0}, {1}, {2}', item.label, item.badge, item.description)
+				: localize('mobilePickerSheet.itemAriaLabelWithBadge', '{0}, {1}', item.label, item.badge)
+		);
 	}
 	if (item.description) {
-		DOM.append(textCol, $(item.wrapDescription ? 'span.mobile-picker-sheet-description.wraps' : 'span.mobile-picker-sheet-description')).textContent = item.description;
+		DOM.append(textCol, $(item.wrapDescription ? 'span.mobile-picker-sheet-description.wraps' : 'span.mobile-picker-sheet-description')).textContent =
+			item.description;
 	}
 
 	// Trailing affordance. Navigational rows show a chevron (tap drills

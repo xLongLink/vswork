@@ -11,7 +11,12 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { Disposable, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { constObservable } from '../../../../../base/common/observable.js';
 import { ICommandEvent, ICommandService, CommandsRegistry } from '../../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
+import {
+	ConfigurationTarget,
+	IConfigurationOverrides,
+	IConfigurationService,
+	IConfigurationValue
+} from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
@@ -23,9 +28,28 @@ import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } 
 import { IWorkbenchAssignmentService } from '../../../../services/assignment/common/assignmentService.js';
 import { NullWorkbenchAssignmentService } from '../../../../services/assignment/test/common/nullAssignmentService.js';
 import { IChatWidget, IChatWidgetService } from '../../browser/chat.js';
-import { ChatTipService, CREATE_AGENT_INSTRUCTIONS_TRACKING_COMMAND, CREATE_AGENT_TRACKING_COMMAND, CREATE_PROMPT_TRACKING_COMMAND, CREATE_SKILL_TRACKING_COMMAND, FORK_CONVERSATION_TRACKING_COMMAND, IChatTip, IChatTipProvider, ITipDefinition, selectWelcomeTip, TipEligibilityTracker, TipTrackingCommands } from '../../browser/chatTipService.js';
+import {
+	ChatTipService,
+	CREATE_AGENT_INSTRUCTIONS_TRACKING_COMMAND,
+	CREATE_AGENT_TRACKING_COMMAND,
+	CREATE_PROMPT_TRACKING_COMMAND,
+	CREATE_SKILL_TRACKING_COMMAND,
+	FORK_CONVERSATION_TRACKING_COMMAND,
+	IChatTip,
+	IChatTipProvider,
+	ITipDefinition,
+	selectWelcomeTip,
+	TipEligibilityTracker,
+	TipTrackingCommands
+} from '../../browser/chatTipService.js';
 import { IChatMode, IChatModes } from '../../common/chatModes.js';
-import { AgentInstructionFileType, IPromptPath, IPromptsService, IAgentInstructionFile, PromptsStorage } from '../../common/promptSyntax/service/promptsService.js';
+import {
+	AgentInstructionFileType,
+	IPromptPath,
+	IPromptsService,
+	IAgentInstructionFile,
+	PromptsStorage
+} from '../../common/promptSyntax/service/promptsService.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IsSessionsWindowContext } from '../../../../common/contextkeys.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
@@ -100,13 +124,13 @@ suite('ChatTipService', () => {
 		for (const tip of TIP_CATALOG) {
 			const message = tip.buildMessage({
 				keybindingService: { lookupKeybinding: () => undefined } as Partial<IKeybindingService> as IKeybindingService,
-				experimentalTipMessages: new Map(),
+				experimentalTipMessages: new Map()
 			}).value;
 			for (const commandId of extractCommandIds(message)) {
 				if (registrations.has(commandId) || CommandsRegistry.getCommand(commandId)) {
 					continue;
 				}
-				const registration = CommandsRegistry.registerCommand(commandId, () => { });
+				const registration = CommandsRegistry.registerCommand(commandId, () => {});
 				registrations.set(commandId, registration);
 				testDisposables.add(registration);
 			}
@@ -117,7 +141,7 @@ suite('ChatTipService', () => {
 	function createProductService(hasCopilot: boolean): IProductService {
 		return {
 			_serviceBrand: undefined,
-			defaultChatAgent: hasCopilot ? { chatExtensionId: 'github.copilot-chat' } : undefined,
+			defaultChatAgent: hasCopilot ? { chatExtensionId: 'github.copilot-chat' } : undefined
 		} as IProductService;
 	}
 
@@ -136,7 +160,7 @@ suite('ChatTipService', () => {
 		return {
 			tier: ChatTipTier.Qol,
 			...rest,
-			buildMessage: () => new MarkdownString(message ?? 'test'),
+			buildMessage: () => new MarkdownString(message ?? 'test')
 		};
 	}
 
@@ -148,7 +172,7 @@ suite('ChatTipService', () => {
 			icon: constObservable(undefined),
 			description: constObservable(undefined),
 			isBuiltin: rest.isBuiltin ?? false,
-			...rest,
+			...rest
 		} as IChatMode;
 	}
 
@@ -159,7 +183,7 @@ suite('ChatTipService', () => {
 			custom,
 			findModeById: id => builtin.find(mode => mode.id === id) ?? custom.find(mode => mode.id === id),
 			findModeByName: name => builtin.find(mode => mode.name.get() === name) ?? custom.find(mode => mode.name.get() === name),
-			waitForPendingUpdates: async () => { },
+			waitForPendingUpdates: async () => {}
 		};
 	}
 
@@ -178,12 +202,12 @@ suite('ChatTipService', () => {
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.stub(ICommandService, {
 			onDidExecuteCommand: commandExecutedEmitter.event,
-			onWillExecuteCommand: testDisposables.add(new Emitter<ICommandEvent>()).event,
+			onWillExecuteCommand: testDisposables.add(new Emitter<ICommandEvent>()).event
 		} as Partial<ICommandService> as ICommandService);
 		instantiationService.stub(IPromptsService, {
 			listAgentInstructions: async () => mockInstructionFiles,
 			listPromptFiles: async () => mockPromptInstructionFiles,
-			onDidChangeCustomAgents: Event.None,
+			onDidChangeCustomAgents: Event.None
 		} as Partial<IPromptsService> as IPromptsService);
 		instantiationService.stub(ILanguageModelToolsService, testDisposables.add(new MockLanguageModelToolsService()));
 		chatEntitlementService = new TestChatEntitlementService();
@@ -195,9 +219,9 @@ suite('ChatTipService', () => {
 			scopedContextKeyService: contextKeyService,
 			input: {
 				currentChatModesObs: {
-					get: () => currentChatModes,
-				},
-			},
+					get: () => currentChatModes
+				}
+			}
 		} as unknown as IChatWidget;
 		instantiationService.stub(IChatWidgetService, {
 			_serviceBrand: undefined,
@@ -214,11 +238,11 @@ suite('ChatTipService', () => {
 			getWidgetBySessionResource: () => undefined,
 			getWidgetsByLocations: () => [],
 			openSession: async () => undefined,
-			register: () => Disposable.None,
+			register: () => Disposable.None
 		} as unknown as IChatWidgetService);
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
 		instantiationService.stub(IKeybindingService, {
-			lookupKeybinding: () => undefined,
+			lookupKeybinding: () => undefined
 		} as Partial<IKeybindingService> as IKeybindingService);
 		instantiationService.stub(IWorkbenchAssignmentService, new NullWorkbenchAssignmentService());
 		catalogCommandRegistrations = registerCatalogCommands();
@@ -236,11 +260,13 @@ suite('ChatTipService', () => {
 	test('prefers a contextual provider tip over the catalog tip', () => {
 		const service = createService();
 		const contextualTip: IChatTip = { id: 'connectorRecommendation.linear', content: new MarkdownString('Linear') };
-		testDisposables.add(service.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => contextualTip,
-			dismissTip: () => { },
-		}));
+		testDisposables.add(
+			service.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => contextualTip,
+				dismissTip: () => {}
+			})
+		);
 
 		assert.strictEqual(service.getWelcomeTip(contextKeyService), contextualTip);
 	});
@@ -251,24 +277,26 @@ suite('ChatTipService', () => {
 			...NullTelemetryService,
 			publicLog2(eventName: string, data: Record<string, unknown>) {
 				events.push({ eventName, data });
-			},
+			}
 		} as Partial<ITelemetryService> as ITelemetryService);
 
 		const firstTip: IChatTip = { id: 'contextual.first', content: new MarkdownString('First') };
 		const secondTip: IChatTip = {
 			id: 'contextual.second',
 			content: new MarkdownString('Second'),
-			enabledCommands: ['contextual.command'],
+			enabledCommands: ['contextual.command']
 		};
 		let currentTip = firstTip;
 		const dismissedTipIds: string[] = [];
 		const service = createService();
-		testDisposables.add(service.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => currentTip,
-			dismissTip: id => dismissedTipIds.push(id),
-			navigateTip: () => currentTip = secondTip,
-		}));
+		testDisposables.add(
+			service.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => currentTip,
+				dismissTip: id => dismissedTipIds.push(id),
+				navigateTip: () => (currentTip = secondTip)
+			})
+		);
 
 		assert.strictEqual(service.getWelcomeTip(contextKeyService), firstTip);
 		assert.strictEqual(service.getWelcomeTip(contextKeyService), firstTip);
@@ -279,65 +307,76 @@ suite('ChatTipService', () => {
 
 		const hiddenTip: IChatTip = { id: 'contextual.hidden', content: new MarkdownString('Hidden') };
 		const hiddenService = createService();
-		testDisposables.add(hiddenService.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => hiddenTip,
-			dismissTip: () => { },
-		}));
+		testDisposables.add(
+			hiddenService.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => hiddenTip,
+				dismissTip: () => {}
+			})
+		);
 		hiddenService.getWelcomeTip(contextKeyService);
 		hiddenService.hideTip();
 
 		const disabledTip: IChatTip = { id: 'contextual.disabled', content: new MarkdownString('Disabled') };
 		const disabledService = createService();
-		testDisposables.add(disabledService.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => disabledTip,
-			dismissTip: () => { },
-		}));
+		testDisposables.add(
+			disabledService.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => disabledTip,
+				dismissTip: () => {}
+			})
+		);
 		disabledService.getWelcomeTip(contextKeyService);
 		await disabledService.disableTips();
 
-		assert.deepStrictEqual({
-			dismissedAfterCommand,
-			dismissedTipIds,
-			events: events.map(event => ({
-				eventName: event.eventName,
-				tipId: event.data.tipId,
-				action: event.data.action,
-				commandId: event.data.commandId ?? null,
-			})),
-		}, {
-			dismissedAfterCommand: [],
-			dismissedTipIds: ['contextual.second'],
-			events: [
-				{ eventName: 'chatTip', tipId: 'contextual.first', action: 'shown', commandId: null },
-				{ eventName: 'chatTip', tipId: 'contextual.first', action: 'navigateNext', commandId: null },
-				{ eventName: 'chatTip', tipId: 'contextual.second', action: 'shown', commandId: null },
-				{ eventName: 'chatTip', tipId: 'contextual.second', action: 'commandClicked', commandId: 'contextual.command' },
-				{ eventName: 'chatTip', tipId: 'contextual.second', action: 'dismissed', commandId: null },
-				{ eventName: 'chatTip', tipId: 'contextual.hidden', action: 'shown', commandId: null },
-				{ eventName: 'chatTip', tipId: 'contextual.hidden', action: 'hidden', commandId: null },
-				{ eventName: 'chatTip', tipId: 'contextual.disabled', action: 'shown', commandId: null },
-				{ eventName: 'chatTip', tipId: 'contextual.disabled', action: 'disabled', commandId: null },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				dismissedAfterCommand,
+				dismissedTipIds,
+				events: events.map(event => ({
+					eventName: event.eventName,
+					tipId: event.data.tipId,
+					action: event.data.action,
+					commandId: event.data.commandId ?? null
+				}))
+			},
+			{
+				dismissedAfterCommand: [],
+				dismissedTipIds: ['contextual.second'],
+				events: [
+					{ eventName: 'chatTip', tipId: 'contextual.first', action: 'shown', commandId: null },
+					{ eventName: 'chatTip', tipId: 'contextual.first', action: 'navigateNext', commandId: null },
+					{ eventName: 'chatTip', tipId: 'contextual.second', action: 'shown', commandId: null },
+					{ eventName: 'chatTip', tipId: 'contextual.second', action: 'commandClicked', commandId: 'contextual.command' },
+					{ eventName: 'chatTip', tipId: 'contextual.second', action: 'dismissed', commandId: null },
+					{ eventName: 'chatTip', tipId: 'contextual.hidden', action: 'shown', commandId: null },
+					{ eventName: 'chatTip', tipId: 'contextual.hidden', action: 'hidden', commandId: null },
+					{ eventName: 'chatTip', tipId: 'contextual.disabled', action: 'shown', commandId: null },
+					{ eventName: 'chatTip', tipId: 'contextual.disabled', action: 'disabled', commandId: null }
+				]
+			}
+		);
 	});
 
 	test('applies standard tip visibility gates to contextual provider tips', () => {
 		const disabledService = createService(true, false);
-		testDisposables.add(disabledService.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => ({ id: 'connectorRecommendation.linear', content: new MarkdownString('Linear') }),
-			dismissTip: () => { },
-		}));
+		testDisposables.add(
+			disabledService.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => ({ id: 'connectorRecommendation.linear', content: new MarkdownString('Linear') }),
+				dismissTip: () => {}
+			})
+		);
 		const disabledTip = disabledService.getWelcomeTip(contextKeyService);
 
 		const hiddenService = createService();
-		testDisposables.add(hiddenService.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => ({ id: 'connectorRecommendation.notion', content: new MarkdownString('Notion') }),
-			dismissTip: () => { },
-		}));
+		testDisposables.add(
+			hiddenService.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => ({ id: 'connectorRecommendation.notion', content: new MarkdownString('Notion') }),
+				dismissTip: () => {}
+			})
+		);
 		hiddenService.hideTipsForSession();
 		const hiddenTip = hiddenService.getWelcomeTip(contextKeyService);
 
@@ -350,7 +389,7 @@ suite('ChatTipService', () => {
 		const provider: IChatTipProvider = {
 			onDidChange: Event.None,
 			provideTip: () => ({ id: 'connectorRecommendation.linear', content: new MarkdownString('Linear') }),
-			dismissTip: id => dismissed.push(id),
+			dismissTip: id => dismissed.push(id)
 		};
 		testDisposables.add(service.registerTipProvider(provider));
 		service.getWelcomeTip(contextKeyService);
@@ -363,12 +402,14 @@ suite('ChatTipService', () => {
 	test('clears dismissed tips through contextual providers', () => {
 		const service = createService();
 		let clearCount = 0;
-		testDisposables.add(service.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => undefined,
-			dismissTip: () => { },
-			clearDismissedTips: () => clearCount++,
-		}));
+		testDisposables.add(
+			service.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => undefined,
+				dismissTip: () => {},
+				clearDismissedTips: () => clearCount++
+			})
+		);
 
 		service.clearDismissedTips();
 
@@ -378,12 +419,14 @@ suite('ChatTipService', () => {
 	test('resets contextual providers with the chat session', () => {
 		const service = createService();
 		let resetCount = 0;
-		testDisposables.add(service.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => undefined,
-			dismissTip: () => { },
-			resetSession: () => resetCount++,
-		}));
+		testDisposables.add(
+			service.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => undefined,
+				dismissTip: () => {},
+				resetSession: () => resetCount++
+			})
+		);
 
 		service.resetSession();
 
@@ -395,11 +438,13 @@ suite('ChatTipService', () => {
 		const onDidChange = testDisposables.add(new Emitter<void>());
 		let changes = 0;
 		testDisposables.add(service.onDidChangeTip(() => changes++));
-		testDisposables.add(service.registerTipProvider({
-			onDidChange: onDidChange.event,
-			provideTip: () => undefined,
-			dismissTip: () => { },
-		}));
+		testDisposables.add(
+			service.registerTipProvider({
+				onDidChange: onDidChange.event,
+				provideTip: () => undefined,
+				dismissTip: () => {}
+			})
+		);
 
 		onDidChange.fire();
 
@@ -410,47 +455,54 @@ suite('ChatTipService', () => {
 		const service = createService();
 		const tips = [
 			{ id: 'connectorRecommendation.linear', content: new MarkdownString('Linear') },
-			{ id: 'connectorRecommendation.notion', content: new MarkdownString('Notion') },
+			{ id: 'connectorRecommendation.notion', content: new MarkdownString('Notion') }
 		];
 		let index = 0;
 		const navigated: string[] = [];
 		testDisposables.add(service.onDidNavigateTip(tip => navigated.push(tip.id)));
-		testDisposables.add(service.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => tips[index],
-			dismissTip: () => { },
-			hasMultipleTips: () => true,
-			navigateTip: direction => {
-				index = (index + direction + tips.length) % tips.length;
-				return tips[index];
-			},
-		}));
+		testDisposables.add(
+			service.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => tips[index],
+				dismissTip: () => {},
+				hasMultipleTips: () => true,
+				navigateTip: direction => {
+					index = (index + direction + tips.length) % tips.length;
+					return tips[index];
+				}
+			})
+		);
 		service.getWelcomeTip(contextKeyService);
 
 		const next = service.navigateToNextTip();
 		const previous = service.navigateToPreviousTip();
 
-		assert.deepStrictEqual({
-			hasMultipleTips: service.hasMultipleTips(),
-			next: next?.id,
-			previous: previous?.id,
-			navigated,
-		}, {
-			hasMultipleTips: true,
-			next: 'connectorRecommendation.notion',
-			previous: 'connectorRecommendation.linear',
-			navigated: ['connectorRecommendation.notion', 'connectorRecommendation.linear'],
-		});
+		assert.deepStrictEqual(
+			{
+				hasMultipleTips: service.hasMultipleTips(),
+				next: next?.id,
+				previous: previous?.id,
+				navigated
+			},
+			{
+				hasMultipleTips: true,
+				next: 'connectorRecommendation.notion',
+				previous: 'connectorRecommendation.linear',
+				navigated: ['connectorRecommendation.notion', 'connectorRecommendation.linear']
+			}
+		);
 	});
 
 	test('navigates between a standalone provider tip and catalog tips without losing the selection on rerender', () => {
 		const service = createService();
 		const contextualTip: IChatTip = { id: 'contextual.shortcut', content: new MarkdownString('Enable shortcut') };
-		testDisposables.add(service.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => contextualTip,
-			dismissTip: () => { },
-		}));
+		testDisposables.add(
+			service.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => contextualTip,
+				dismissTip: () => {}
+			})
+		);
 		service.getWelcomeTip(contextKeyService);
 		const enabled = service.hasMultipleTips();
 		const next = service.navigateToNextTip();
@@ -460,70 +512,81 @@ suite('ChatTipService', () => {
 		const wrappedRerender = service.getWelcomeTip(contextKeyService);
 		const returned = service.navigateToNextTip();
 
-		assert.deepStrictEqual({
-			enabled,
-			nextIsCatalog: next?.id.startsWith('tip.'),
-			rerenderKeepsSelection: rerendered?.id === next?.id,
-			previous: previous?.id,
-			wrappedIsCatalog: wrapped?.id.startsWith('tip.'),
-			wrappedRerenderKeepsSelection: wrappedRerender?.id === wrapped?.id,
-			returned: returned?.id,
-		}, {
-			enabled: true,
-			nextIsCatalog: true,
-			rerenderKeepsSelection: true,
-			previous: contextualTip.id,
-			wrappedIsCatalog: true,
-			wrappedRerenderKeepsSelection: true,
-			returned: contextualTip.id,
-		});
+		assert.deepStrictEqual(
+			{
+				enabled,
+				nextIsCatalog: next?.id.startsWith('tip.'),
+				rerenderKeepsSelection: rerendered?.id === next?.id,
+				previous: previous?.id,
+				wrappedIsCatalog: wrapped?.id.startsWith('tip.'),
+				wrappedRerenderKeepsSelection: wrappedRerender?.id === wrapped?.id,
+				returned: returned?.id
+			},
+			{
+				enabled: true,
+				nextIsCatalog: true,
+				rerenderKeepsSelection: true,
+				previous: contextualTip.id,
+				wrappedIsCatalog: true,
+				wrappedRerenderKeepsSelection: true,
+				returned: contextualTip.id
+			}
+		);
 	});
 
 	test('disables navigation when a standalone provider tip is the only eligible tip', () => {
 		const service = createService();
 		const contextualTip: IChatTip = { id: 'contextual.only', content: new MarkdownString('Only tip') };
 		storageService.store('chat.tip.dismissed', JSON.stringify(TIP_CATALOG.map(tip => tip.id)), StorageScope.APPLICATION, StorageTarget.MACHINE);
-		testDisposables.add(service.registerTipProvider({
-			onDidChange: Event.None,
-			provideTip: () => contextualTip,
-			dismissTip: () => { },
-		}));
+		testDisposables.add(
+			service.registerTipProvider({
+				onDidChange: Event.None,
+				provideTip: () => contextualTip,
+				dismissTip: () => {}
+			})
+		);
 		service.getWelcomeTip(contextKeyService);
 
-		assert.deepStrictEqual({
-			enabled: service.hasMultipleTips(),
-			next: service.navigateToNextTip(),
-			previous: service.navigateToPreviousTip(),
-		}, { enabled: false, next: undefined, previous: undefined });
+		assert.deepStrictEqual(
+			{
+				enabled: service.hasMultipleTips(),
+				next: service.navigateToNextTip(),
+				previous: service.navigateToPreviousTip()
+			},
+			{ enabled: false, next: undefined, previous: undefined }
+		);
 	});
 
 	test('preserves navigation to a second standalone provider on rerender', () => {
 		const service = createService();
 		for (const id of ['contextual.first', 'contextual.second']) {
-			testDisposables.add(service.registerTipProvider({
-				onDidChange: Event.None,
-				provideTip: () => ({ id, content: new MarkdownString(id) }),
-				dismissTip: () => { },
-			}));
+			testDisposables.add(
+				service.registerTipProvider({
+					onDidChange: Event.None,
+					provideTip: () => ({ id, content: new MarkdownString(id) }),
+					dismissTip: () => {}
+				})
+			);
 		}
 		service.getWelcomeTip(contextKeyService);
 
-		assert.deepStrictEqual([
-			service.navigateToNextTip()?.id,
-			service.getWelcomeTip(contextKeyService)?.id,
-			service.navigateToPreviousTip()?.id,
-		], ['contextual.second', 'contextual.second', 'contextual.first']);
+		assert.deepStrictEqual(
+			[service.navigateToNextTip()?.id, service.getWelcomeTip(contextKeyService)?.id, service.navigateToPreviousTip()?.id],
+			['contextual.second', 'contextual.second', 'contextual.first']
+		);
 	});
 
 	test('restores contextual tip priority when the provider changes or the session resets', () => {
 		const service = createService();
 		const onDidChange = testDisposables.add(new Emitter<void>());
 		const contextualTip: IChatTip = { id: 'contextual.shortcut', content: new MarkdownString('Enable shortcut') };
-		testDisposables.add(service.registerTipProvider({
-			onDidChange: onDidChange.event,
-			provideTip: () => contextualTip,
-			dismissTip: () => { },
-		}));
+		testDisposables.add(
+			service.registerTipProvider({
+				onDidChange: onDidChange.event,
+				provideTip: () => contextualTip,
+				dismissTip: () => {}
+			})
+		);
 		service.getWelcomeTip(contextKeyService);
 		service.navigateToNextTip();
 		onDidChange.fire();
@@ -532,19 +595,22 @@ suite('ChatTipService', () => {
 		service.resetSession();
 		const afterReset = service.getWelcomeTip(contextKeyService);
 
-		assert.deepStrictEqual({ afterChange: afterChange?.id, afterReset: afterReset?.id }, {
-			afterChange: contextualTip.id,
-			afterReset: contextualTip.id,
-		});
+		assert.deepStrictEqual(
+			{ afterChange: afterChange?.id, afterReset: afterReset?.id },
+			{
+				afterChange: contextualTip.id,
+				afterReset: contextualTip.id
+			}
+		);
 	});
 
 	test('uses descriptive titles for tip command links', () => {
 		for (const tip of TIP_CATALOG) {
 			const markdown = tip.buildMessage({
 				keybindingService: {
-					lookupKeybinding: () => undefined,
+					lookupKeybinding: () => undefined
 				} as Partial<IKeybindingService> as IKeybindingService,
-				experimentalTipMessages: new Map(),
+				experimentalTipMessages: new Map()
 			}).value;
 
 			const commandLinkRegex = /\[[^\]]+\]\((command:[^)]+)\)/g;
@@ -561,25 +627,28 @@ suite('ChatTipService', () => {
 		const keybindingService = upcastPartial<IKeybindingService>({ lookupKeybinding: () => undefined });
 		const defaultMessage = tip.buildMessage({
 			keybindingService,
-			experimentalTipMessages: new Map(),
+			experimentalTipMessages: new Map()
 		}).value;
 		const experimentalMessage = tip.buildMessage({
 			keybindingService,
-			experimentalTipMessages: new Map([[ChatTipExperiment.OpenAgentsWindowTip, 'Try the [Agents window](command:{0} "Open Agents Window").']]),
+			experimentalTipMessages: new Map([[ChatTipExperiment.OpenAgentsWindowTip, 'Try the [Agents window](command:{0} "Open Agents Window").']])
 		}).value;
 		const expectedTarget = `${OPEN_AGENTS_WINDOW_COMMAND_ID}?${encodeURIComponent(JSON.stringify([{ source: AgentsWindowOpenSource.ChatTip }]))}`;
 
-		assert.deepStrictEqual({
-			acceptedSource: isAgentsWindowOpenSource(AgentsWindowOpenSource.ChatTip),
-			defaultMessage,
-			experimentalMessage,
-			extractedCommands: extractCommandIds(defaultMessage),
-		}, {
-			acceptedSource: true,
-			defaultMessage: `Work across multiple projects at once in the [Agents window](command:${expectedTarget} "Open Agents Window").`,
-			experimentalMessage: `Try the [Agents window](command:${expectedTarget} "Open Agents Window").`,
-			extractedCommands: [OPEN_AGENTS_WINDOW_COMMAND_ID],
-		});
+		assert.deepStrictEqual(
+			{
+				acceptedSource: isAgentsWindowOpenSource(AgentsWindowOpenSource.ChatTip),
+				defaultMessage,
+				experimentalMessage,
+				extractedCommands: extractCommandIds(defaultMessage)
+			},
+			{
+				acceptedSource: true,
+				defaultMessage: `Work across multiple projects at once in the [Agents window](command:${expectedTarget} "Open Agents Window").`,
+				experimentalMessage: `Try the [Agents window](command:${expectedTarget} "Open Agents Window").`,
+				extractedCommands: [OPEN_AGENTS_WINDOW_COMMAND_ID]
+			}
+		);
 	});
 
 	test('background send tip is experimental and limited to new sessions with AI enabled in the Agents window', () => {
@@ -606,23 +675,25 @@ suite('ChatTipService', () => {
 	test('background send tip resolves the configured shortcut and remains useful when unbound', () => {
 		const tip = TIP_CATALOG.find(tip => tip.id === 'tip.sendInBackground');
 		assert.ok(tip);
-		const messages = ['Ctrl+Enter', undefined].map(label => tip.buildMessage({
-			keybindingService: upcastPartial<IKeybindingService>({
-				lookupKeybinding: commandId => commandId === SEND_IN_BACKGROUND_COMMAND_ID && label
-					? upcastPartial<ResolvedKeybinding>({ getLabel: () => label })
-					: undefined,
-			}),
-			experimentalTipMessages: new Map(),
-		}).value);
+		const messages = ['Ctrl+Enter', undefined].map(
+			label =>
+				tip.buildMessage({
+					keybindingService: upcastPartial<IKeybindingService>({
+						lookupKeybinding: commandId =>
+							commandId === SEND_IN_BACKGROUND_COMMAND_ID && label ? upcastPartial<ResolvedKeybinding>({ getLabel: () => label }) : undefined
+					}),
+					experimentalTipMessages: new Map()
+				}).value
+		);
 		const link = `command:workbench.action.openGlobalKeybindings?${encodeURIComponent(JSON.stringify([SEND_IN_BACKGROUND_COMMAND_ID]))}`;
 		assert.deepStrictEqual(messages, [
 			`Use Send in Background (Ctrl+Enter) to start a new session without opening it. [Customize the shortcut](${link} "Open Keyboard Shortcuts").`,
-			`Use Send in Background to start a new session without opening it. [Customize the shortcut](${link} "Open Keyboard Shortcuts").`,
+			`Use Send in Background to start a new session without opening it. [Customize the shortcut](${link} "Open Keyboard Shortcuts").`
 		]);
 	});
 
 	test('removes the background send tip after the command is used', () => {
-		testDisposables.add(CommandsRegistry.registerCommand(SEND_IN_BACKGROUND_COMMAND_ID, () => { }));
+		testDisposables.add(CommandsRegistry.registerCommand(SEND_IN_BACKGROUND_COMMAND_ID, () => {}));
 		contextKeyService.createKey(`config.${ChatConfiguration.SendInBackgroundTipEnabled}`, true);
 		contextKeyService.createKey(IsSessionsWindowContext.key, true);
 		contextKeyService.createKey(ChatContextKeys.enabled.key, true);
@@ -658,16 +729,13 @@ suite('ChatTipService', () => {
 		supportsSideChat.set(false);
 		eligibility.push(contextKeyService.contextMatchesRules(tip.when));
 
-		assert.deepStrictEqual(
-			eligibility,
-			[false, true, false, false, false, false],
-		);
+		assert.deepStrictEqual(eligibility, [false, true, false, false, false, false]);
 		assert.strictEqual(
 			tip.buildMessage({
 				keybindingService: { lookupKeybinding: () => undefined } as Partial<IKeybindingService> as IKeybindingService,
-				experimentalTipMessages: new Map(),
+				experimentalTipMessages: new Map()
 			}).value,
-			'Use `/btw <question>` to ask a side question without adding it to the current conversation.',
+			'Use `/btw <question>` to ask a side question without adding it to the current conversation.'
 		);
 	});
 
@@ -701,9 +769,9 @@ suite('ChatTipService', () => {
 		assert.strictEqual(
 			tip.buildMessage({
 				keybindingService: { lookupKeybinding: () => undefined } as Partial<IKeybindingService> as IKeybindingService,
-				experimentalTipMessages: new Map(),
+				experimentalTipMessages: new Map()
 			}).value,
-			'Use `/automate` to have the agent walk you through turning a task into a recurring automation.',
+			'Use `/automate` to have the agent walk you through turning a task into a recurring automation.'
 		);
 	});
 
@@ -753,25 +821,32 @@ suite('ChatTipService', () => {
 		aiEnabled.set(false);
 		eligibility['AI features disabled'] = contextKeyService.contextMatchesRules(when);
 
-		assert.deepStrictEqual({
-			eligibility,
-			message: tip.buildMessage({ keybindingService: upcastPartial<IKeybindingService>({ lookupKeybinding: () => undefined }), experimentalTipMessages: new Map() }).value,
-		}, {
-			eligibility: {
-				off: true,
-				[`availability 'on'`]: false,
-				[`availability 'blocked'`]: false,
-				[`availability 'notInstalled'`]: false,
-				[`availability ''`]: false,
-				[`session 'remote-myhost-copilotcli'`]: false,
-				[`session 'copilotcli'`]: false,
-				[`session 'local'`]: false,
-				[`session 'agent-host-claude'`]: false,
-				[`session ''`]: false,
-				'AI features disabled': false,
+		assert.deepStrictEqual(
+			{
+				eligibility,
+				message: tip.buildMessage({
+					keybindingService: upcastPartial<IKeybindingService>({ lookupKeybinding: () => undefined }),
+					experimentalTipMessages: new Map()
+				}).value
 			},
-			message: 'Working with an app that has no CLI or API? [Turn on Computer Use](command:workbench.action.chat.turnOnComputerUse "Turn On Computer Use") so Copilot can click and type in it.',
-		});
+			{
+				eligibility: {
+					off: true,
+					[`availability 'on'`]: false,
+					[`availability 'blocked'`]: false,
+					[`availability 'notInstalled'`]: false,
+					[`availability ''`]: false,
+					[`session 'remote-myhost-copilotcli'`]: false,
+					[`session 'copilotcli'`]: false,
+					[`session 'local'`]: false,
+					[`session 'agent-host-claude'`]: false,
+					[`session ''`]: false,
+					'AI features disabled': false
+				},
+				message:
+					'Working with an app that has no CLI or API? [Turn on Computer Use](command:workbench.action.chat.turnOnComputerUse "Turn On Computer Use") so Copilot can click and type in it.'
+			}
+		);
 	});
 
 	suite('Computer Use tip experiment', () => {
@@ -779,16 +854,16 @@ suite('ChatTipService', () => {
 
 		/** Shows the welcome tip of a local Copilot agent host chat in an arm, with every other tip but `keep` dismissed. */
 		async function pick(enabled: boolean, options?: { readonly availability?: string; readonly dismissed?: boolean; readonly keep?: string }) {
-			configurationService = new class extends TestConfigurationService {
+			configurationService = new (class extends TestConfigurationService {
 				override inspect<T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<T> {
 					const inspected = super.inspect<T>(key, overrides);
 					return key === ChatConfiguration.ComputerUseTipEnabled ? { ...inspected, userValue: undefined, userLocalValue: undefined } : inspected;
 				}
-			}({ [ChatConfiguration.ComputerUseTipEnabled]: enabled });
+			})({ [ChatConfiguration.ComputerUseTipEnabled]: enabled });
 			instantiationService.stub(IConfigurationService, configurationService);
 			const telemetry = new TestExperimentTriggerTelemetryService();
 			instantiationService.stub(ITelemetryService, telemetry);
-			const dismissed = TIP_CATALOG.filter(tip => tip.id === 'tip.computerUse' ? options?.dismissed : tip.id !== options?.keep).map(tip => tip.id);
+			const dismissed = TIP_CATALOG.filter(tip => (tip.id === 'tip.computerUse' ? options?.dismissed : tip.id !== options?.keep)).map(tip => tip.id);
 			storageService.store('chat.tip.dismissed', JSON.stringify(dismissed), StorageScope.APPLICATION, StorageTarget.MACHINE);
 			contextKeyService.createKey(ChatContextKeys.chatSessionType.key, COPILOT_CLI_LOCAL_AH_SCHEME);
 			contextKeyService.createKey(ChatContextKeys.enabled.key, true);
@@ -802,16 +877,19 @@ suite('ChatTipService', () => {
 
 		/** Resolves the copy treatment to `copy`, and leaves every other treatment unassigned. */
 		function stubCopyTreatment(copy: Promise<string | undefined>): void {
-			instantiationService.stub(IWorkbenchAssignmentService, new class extends NullWorkbenchAssignmentService {
-				override async getTreatment<T extends string | number | boolean>(name: string): Promise<T | undefined> {
-					return name === 'chatComputerUseTipCopy' ? await copy as T | undefined : undefined;
-				}
-			});
+			instantiationService.stub(
+				IWorkbenchAssignmentService,
+				new (class extends NullWorkbenchAssignmentService {
+					override async getTreatment<T extends string | number | boolean>(name: string): Promise<T | undefined> {
+						return name === 'chatComputerUseTipCopy' ? ((await copy) as T | undefined) : undefined;
+					}
+				})()
+			);
 		}
 
 		test('logs the trigger in both arms when the welcome pick lands on the tip, and only treatment shows it', async () => {
 			const originalRandom = Math.random;
-			testDisposables.add(toDisposable(() => Math.random = originalRandom));
+			testDisposables.add(toDisposable(() => (Math.random = originalRandom)));
 			// Lands on the last of the remaining tips, which is the Computer Use tip while it is eligible.
 			Math.random = () => 0.9999;
 			const result = async (enabled: boolean, options?: Parameters<typeof pick>[1]) => {
@@ -819,28 +897,37 @@ suite('ChatTipService', () => {
 				return { tip, triggers: telemetry.triggers };
 			};
 
-			assert.deepStrictEqual({
-				treatment: await result(true),
-				control: await result(false),
-				treatmentAfterDismissal: await result(true, { dismissed: true }),
-				controlWithAnotherTip: await result(false, { keep: 'tip.attachFiles' }),
-				treatmentWhileOn: await result(true, { availability: 'on', keep: 'tip.attachFiles' }),
-				controlWhileOn: await result(false, { availability: 'on', keep: 'tip.attachFiles' }),
-			}, {
-				treatment: { tip: 'tip.computerUse', triggers: [treatment] },
-				control: { tip: undefined, triggers: [treatment] },
-				treatmentAfterDismissal: { tip: undefined, triggers: [treatment] },
-				controlWithAnotherTip: { tip: 'tip.attachFiles', triggers: [treatment] },
-				treatmentWhileOn: { tip: 'tip.attachFiles', triggers: [] },
-				controlWhileOn: { tip: 'tip.attachFiles', triggers: [] },
-			});
+			assert.deepStrictEqual(
+				{
+					treatment: await result(true),
+					control: await result(false),
+					treatmentAfterDismissal: await result(true, { dismissed: true }),
+					controlWithAnotherTip: await result(false, { keep: 'tip.attachFiles' }),
+					treatmentWhileOn: await result(true, { availability: 'on', keep: 'tip.attachFiles' }),
+					controlWhileOn: await result(false, { availability: 'on', keep: 'tip.attachFiles' })
+				},
+				{
+					treatment: { tip: 'tip.computerUse', triggers: [treatment] },
+					control: { tip: undefined, triggers: [treatment] },
+					treatmentAfterDismissal: { tip: undefined, triggers: [treatment] },
+					controlWithAnotherTip: { tip: 'tip.attachFiles', triggers: [treatment] },
+					treatmentWhileOn: { tip: 'tip.attachFiles', triggers: [] },
+					controlWhileOn: { tip: 'tip.attachFiles', triggers: [] }
+				}
+			);
 		});
 
 		test('never reaches the tip through navigation in either arm', async () => {
 			const navigation = async (enabled: boolean) => {
 				const { service, availability, telemetry, tip } = await pick(enabled, { availability: 'on', keep: 'tip.attachFiles' });
 				availability.set('off');
-				return { tip, hasMultipleTips: service.hasMultipleTips(), next: service.navigateToNextTip()?.id, previous: service.navigateToPreviousTip()?.id, triggers: telemetry.triggers };
+				return {
+					tip,
+					hasMultipleTips: service.hasMultipleTips(),
+					next: service.navigateToNextTip()?.id,
+					previous: service.navigateToPreviousTip()?.id,
+					triggers: telemetry.triggers
+				};
 			};
 
 			const expected = { tip: 'tip.attachFiles', hasMultipleTips: false, next: undefined, previous: undefined, triggers: [] };
@@ -854,12 +941,13 @@ suite('ChatTipService', () => {
 				messages[String(copy)] = (await pick(true)).message;
 			}
 
-			const technical = '**Tip:** Working with an app that has no CLI or API? [Turn on Computer Use](command:workbench.action.chat.turnOnComputerUse "Turn On Computer Use") so Copilot can click and type in it.';
+			const technical =
+				'**Tip:** Working with an app that has no CLI or API? [Turn on Computer Use](command:workbench.action.chat.turnOnComputerUse "Turn On Computer Use") so Copilot can click and type in it.';
 			assert.deepStrictEqual(messages, {
 				undefined: technical,
 				technical,
 				plain: '**Tip:** [Turn on Computer Use](command:workbench.action.chat.turnOnComputerUse "Turn On Computer Use") so Copilot can use other apps like you do: take screenshots, click, and type.',
-				unknown: technical,
+				unknown: technical
 			});
 		});
 
@@ -874,10 +962,13 @@ suite('ChatTipService', () => {
 				return { pending, resolved: { tip: service.getWelcomeTip(contextKeyService)?.id, triggers: telemetry.triggers } };
 			};
 
-			assert.deepStrictEqual({ treatment: await arm(true), control: await arm(false) }, {
-				treatment: { pending: { tip: undefined, triggers: [] }, resolved: { tip: 'tip.computerUse', triggers: [treatment] } },
-				control: { pending: { tip: undefined, triggers: [] }, resolved: { tip: undefined, triggers: [treatment] } },
-			});
+			assert.deepStrictEqual(
+				{ treatment: await arm(true), control: await arm(false) },
+				{
+					treatment: { pending: { tip: undefined, triggers: [] }, resolved: { tip: 'tip.computerUse', triggers: [treatment] } },
+					control: { pending: { tip: undefined, triggers: [] }, resolved: { tip: undefined, triggers: [treatment] } }
+				}
+			);
 		});
 	});
 
@@ -885,7 +976,7 @@ suite('ChatTipService', () => {
 		const submitRequestEmitter = testDisposables.add(new Emitter<{ readonly chatSessionResource: URI; readonly message?: IParsedChatRequest }>());
 		instantiationService.stub(IChatService, {
 			onDidSubmitRequest: submitRequestEmitter.event,
-			getSession: () => undefined,
+			getSession: () => undefined
 		} as Partial<IChatService> as IChatService);
 
 		createService();
@@ -894,19 +985,21 @@ suite('ChatTipService', () => {
 			chatSessionResource: URI.parse('chat:session-attach-file'),
 			message: {
 				text: 'what does #file:README.md say',
-				parts: [new ChatRequestDynamicVariablePart(
-					new OffsetRange(10, 26),
-					new Range(1, 11, 1, 27),
-					'#file:README.md',
-					'file',
-					undefined,
-					URI.file('/workspace/README.md'),
-					undefined,
-					undefined,
-					true,
-					false,
-				)],
-			},
+				parts: [
+					new ChatRequestDynamicVariablePart(
+						new OffsetRange(10, 26),
+						new Range(1, 11, 1, 27),
+						'#file:README.md',
+						'file',
+						undefined,
+						URI.file('/workspace/README.md'),
+						undefined,
+						undefined,
+						true,
+						false
+					)
+				]
+			}
 		});
 
 		const executedCommands = JSON.parse(storageService.get('chat.tips.executedCommands', StorageScope.APPLICATION) ?? '[]') as string[];
@@ -917,7 +1010,7 @@ suite('ChatTipService', () => {
 		const submitRequestEmitter = testDisposables.add(new Emitter<{ readonly chatSessionResource: URI; readonly message?: IParsedChatRequest }>());
 		instantiationService.stub(IChatService, {
 			onDidSubmitRequest: submitRequestEmitter.event,
-			getSession: () => undefined,
+			getSession: () => undefined
 		} as Partial<IChatService> as IChatService);
 
 		createService();
@@ -926,8 +1019,8 @@ suite('ChatTipService', () => {
 			chatSessionResource: URI.parse('chat:session-create-prompt'),
 			message: {
 				text: '/create-prompt scaffold a reusable prompt',
-				parts: [],
-			},
+				parts: []
+			}
 		});
 
 		const executedCommands = JSON.parse(storageService.get('chat.tips.executedCommands', StorageScope.APPLICATION) ?? '[]') as string[];
@@ -942,7 +1035,7 @@ suite('ChatTipService', () => {
 		const submitRequestEmitter = testDisposables.add(new Emitter<{ readonly chatSessionResource: URI; readonly message?: IParsedChatRequest }>());
 		instantiationService.stub(IChatService, {
 			onDidSubmitRequest: submitRequestEmitter.event,
-			getSession: () => undefined,
+			getSession: () => undefined
 		} as Partial<IChatService> as IChatService);
 
 		createService();
@@ -951,8 +1044,8 @@ suite('ChatTipService', () => {
 			chatSessionResource: URI.parse('chat:session-init'),
 			message: {
 				text: '/init',
-				parts: [],
-			},
+				parts: []
+			}
 		});
 
 		const executedCommands = JSON.parse(storageService.get('chat.tips.executedCommands', StorageScope.APPLICATION) ?? '[]') as string[];
@@ -963,12 +1056,11 @@ suite('ChatTipService', () => {
 		assert.ok(!executedCommands.includes(FORK_CONVERSATION_TRACKING_COMMAND));
 	});
 
-
 	test('hides shown slash tip after submitted slash command without clicking tip link', () => {
 		const submitRequestEmitter = testDisposables.add(new Emitter<{ readonly chatSessionResource: URI; readonly message?: IParsedChatRequest }>());
 		instantiationService.stub(IChatService, {
 			onDidSubmitRequest: submitRequestEmitter.event,
-			getSession: () => undefined,
+			getSession: () => undefined
 		} as Partial<IChatService> as IChatService);
 
 		const service = createService();
@@ -985,14 +1077,14 @@ suite('ChatTipService', () => {
 		assert.strictEqual(tip.id, 'tip.init', 'Expected to navigate to the init tip before submitting /init');
 
 		let didHide = false;
-		testDisposables.add(service.onDidHideTip(() => didHide = true));
+		testDisposables.add(service.onDidHideTip(() => (didHide = true)));
 
 		submitRequestEmitter.fire({
 			chatSessionResource: URI.parse('chat:session-advance-init'),
 			message: {
 				text: '/init',
-				parts: [],
-			},
+				parts: []
+			}
 		});
 
 		assert.ok(didHide, 'Expected slash tip to hide after submitting /init');
@@ -1003,7 +1095,7 @@ suite('ChatTipService', () => {
 		const submitRequestEmitter = testDisposables.add(new Emitter<{ readonly chatSessionResource: URI; readonly message?: IParsedChatRequest }>());
 		instantiationService.stub(IChatService, {
 			onDidSubmitRequest: submitRequestEmitter.event,
-			getSession: () => undefined,
+			getSession: () => undefined
 		} as Partial<IChatService> as IChatService);
 
 		const service = createService();
@@ -1023,8 +1115,8 @@ suite('ChatTipService', () => {
 			chatSessionResource: URI.parse('chat:session-rotate-init'),
 			message: {
 				text: '/init',
-				parts: [],
-			},
+				parts: []
+			}
 		});
 
 		for (let i = 0; i < TIP_CATALOG.length; i++) {
@@ -1088,7 +1180,7 @@ suite('ChatTipService', () => {
 		const submitRequestEmitter = testDisposables.add(new Emitter<{ readonly chatSessionResource: URI; readonly message?: IParsedChatRequest }>());
 		instantiationService.stub(IChatService, {
 			onDidSubmitRequest: submitRequestEmitter.event,
-			getSession: () => undefined,
+			getSession: () => undefined
 		} as Partial<IChatService> as IChatService);
 
 		createService();
@@ -1097,8 +1189,8 @@ suite('ChatTipService', () => {
 			chatSessionResource: URI.parse('chat:session-fork'),
 			message: {
 				text: '/fork',
-				parts: [],
-			},
+				parts: []
+			}
 		});
 
 		const executedCommands = JSON.parse(storageService.get('chat.tips.executedCommands', StorageScope.APPLICATION) ?? '[]') as string[];
@@ -1451,7 +1543,11 @@ suite('ChatTipService', () => {
 		service.dismissTip();
 		const actualNext = service.getNextEligibleTip();
 		assert.ok(actualNext);
-		assert.strictEqual(actualNext.id, expectedNextAfterSecond.id, 'Expected getNextEligibleTip to advance relative to current tip rather than restart from top priority tip');
+		assert.strictEqual(
+			actualNext.id,
+			expectedNextAfterSecond.id,
+			'Expected getNextEligibleTip to advance relative to current tip rather than restart from top priority tip'
+		);
 	});
 
 	test('dismissTip fires onDidDismissTip event', () => {
@@ -1460,7 +1556,11 @@ suite('ChatTipService', () => {
 		service.getWelcomeTip(contextKeyService);
 
 		let fired = false;
-		testDisposables.add(service.onDidDismissTip(() => { fired = true; }));
+		testDisposables.add(
+			service.onDidDismissTip(() => {
+				fired = true;
+			})
+		);
 		service.dismissTip();
 
 		assert.ok(fired, 'onDidDismissTip should fire');
@@ -1472,7 +1572,11 @@ suite('ChatTipService', () => {
 		service.getWelcomeTip(contextKeyService);
 
 		let fired = false;
-		testDisposables.add(service.onDidDisableTips(() => { fired = true; }));
+		testDisposables.add(
+			service.onDidDisableTips(() => {
+				fired = true;
+			})
+		);
 		await service.disableTips();
 
 		assert.ok(fired, 'onDidDisableTips should fire');
@@ -1588,12 +1692,12 @@ suite('ChatTipService', () => {
 	function createMockPromptsService(
 		agentInstructions: IAgentInstructionFile[] = [],
 		promptInstructions: IPromptPath[] = [],
-		options?: { onDidChangeCustomAgents?: Event<void>; listPromptFiles?: (_type: PromptsType) => Promise<readonly IPromptPath[]> },
+		options?: { onDidChangeCustomAgents?: Event<void>; listPromptFiles?: (_type: PromptsType) => Promise<readonly IPromptPath[]> }
 	): Partial<IPromptsService> {
 		return {
 			listAgentInstructions: async () => agentInstructions,
 			listPromptFiles: options?.listPromptFiles ?? (async (_type: PromptsType) => promptInstructions),
-			onDidChangeCustomAgents: options?.onDidChangeCustomAgents ?? Event.None,
+			onDidChangeCustomAgents: options?.onDidChangeCustomAgents ?? Event.None
 		};
 	}
 
@@ -1604,17 +1708,19 @@ suite('ChatTipService', () => {
 	test('excludes tip.undoChanges when restore checkpoint command has been executed', () => {
 		const tip = createMockTip({
 			id: 'tip.undoChanges',
-			excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint'],
+			excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint']
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker.isExcluded(tip), false, 'Should not be excluded before command is executed');
 
@@ -1626,41 +1732,58 @@ suite('ChatTipService', () => {
 	test('persists executed command exclusions in application storage', () => {
 		const tip = createMockTip({
 			id: 'tip.undoChanges',
-			excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint'],
+			excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint']
 		});
 
-		testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		commandExecutedEmitter.fire({ commandId: 'workbench.action.chat.restoreCheckpoint', args: [] });
 
 		assert.ok(storageService.get('chat.tips.executedCommands', StorageScope.APPLICATION), 'Expected executed command exclusions in application storage');
-		assert.strictEqual(storageService.get('chat.tips.executedCommands', StorageScope.PROFILE), undefined, 'Did not expect executed command exclusions in profile storage');
-		assert.strictEqual(storageService.get('chat.tips.executedCommands', StorageScope.WORKSPACE), undefined, 'Did not expect executed command exclusions in workspace storage');
+		assert.strictEqual(
+			storageService.get('chat.tips.executedCommands', StorageScope.PROFILE),
+			undefined,
+			'Did not expect executed command exclusions in profile storage'
+		);
+		assert.strictEqual(
+			storageService.get('chat.tips.executedCommands', StorageScope.WORKSPACE),
+			undefined,
+			'Did not expect executed command exclusions in workspace storage'
+		);
 	});
 
 	test('migrates executed command exclusions from profile to application storage', () => {
 		const tip = createMockTip({
 			id: 'tip.undoChanges',
-			excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint'],
+			excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint']
 		});
 
-		storageService.store('chat.tips.executedCommands', JSON.stringify(['workbench.action.chat.restoreCheckpoint']), StorageScope.PROFILE, StorageTarget.MACHINE);
+		storageService.store(
+			'chat.tips.executedCommands',
+			JSON.stringify(['workbench.action.chat.restoreCheckpoint']),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker.isExcluded(tip), true, 'Should honor profile-stored exclusions');
 		assert.ok(storageService.get('chat.tips.executedCommands', StorageScope.APPLICATION), 'Expected migrated exclusion data in application storage');
@@ -1669,17 +1792,29 @@ suite('ChatTipService', () => {
 	test('excludes tip.customInstructions when copilot-instructions.md exists in workspace', async () => {
 		const tip = createMockTip({
 			id: 'tip.customInstructions',
-			excludeWhenPromptFilesExist: { promptType: PromptsType.instructions, agentFileType: AgentInstructionFileType.copilotInstructionsMd, excludeUntilChecked: true },
+			excludeWhenPromptFilesExist: {
+				promptType: PromptsType.instructions,
+				agentFileType: AgentInstructionFileType.copilotInstructionsMd,
+				excludeUntilChecked: true
+			}
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService([{ uri: { path: '/.github/copilot-instructions.md' }, realPath: undefined, type: AgentInstructionFileType.copilotInstructionsMd } as IAgentInstructionFile]) as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService([
+					{
+						uri: { path: '/.github/copilot-instructions.md' },
+						realPath: undefined,
+						type: AgentInstructionFileType.copilotInstructionsMd
+					} as IAgentInstructionFile
+				]) as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		// Wait for the async file check to complete
 		await new Promise(r => setTimeout(r, 0));
@@ -1690,17 +1825,25 @@ suite('ChatTipService', () => {
 	test('does not exclude tip.customInstructions when only AGENTS.md exists', async () => {
 		const tip = createMockTip({
 			id: 'tip.customInstructions',
-			excludeWhenPromptFilesExist: { promptType: PromptsType.instructions, agentFileType: AgentInstructionFileType.copilotInstructionsMd, excludeUntilChecked: true },
+			excludeWhenPromptFilesExist: {
+				promptType: PromptsType.instructions,
+				agentFileType: AgentInstructionFileType.copilotInstructionsMd,
+				excludeUntilChecked: true
+			}
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService([{ uri: { path: '/AGENTS.md' }, realPath: undefined, type: AgentInstructionFileType.agentsMd } as IAgentInstructionFile]) as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService([
+					{ uri: { path: '/AGENTS.md' }, realPath: undefined, type: AgentInstructionFileType.agentsMd } as IAgentInstructionFile
+				]) as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		// Wait for the async file check to complete
 		await new Promise(r => setTimeout(r, 0));
@@ -1711,17 +1854,26 @@ suite('ChatTipService', () => {
 	test('excludes tip.customInstructions when .instructions.md files exist in workspace', async () => {
 		const tip = createMockTip({
 			id: 'tip.customInstructions',
-			excludeWhenPromptFilesExist: { promptType: PromptsType.instructions, agentFileType: AgentInstructionFileType.copilotInstructionsMd, excludeUntilChecked: true },
+			excludeWhenPromptFilesExist: {
+				promptType: PromptsType.instructions,
+				agentFileType: AgentInstructionFileType.copilotInstructionsMd,
+				excludeUntilChecked: true
+			}
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService([], [{ uri: URI.file('/.github/instructions/coding.instructions.md'), storage: PromptsStorage.local, type: PromptsType.instructions }]) as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService(
+					[],
+					[{ uri: URI.file('/.github/instructions/coding.instructions.md'), storage: PromptsStorage.local, type: PromptsType.instructions }]
+				) as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		// Wait for the async file check to complete
 		await new Promise(r => setTimeout(r, 0));
@@ -1732,17 +1884,23 @@ suite('ChatTipService', () => {
 	test('does not exclude tip.customInstructions when no instruction files exist', async () => {
 		const tip = createMockTip({
 			id: 'tip.customInstructions',
-			excludeWhenPromptFilesExist: { promptType: PromptsType.instructions, agentFileType: AgentInstructionFileType.copilotInstructionsMd, excludeUntilChecked: true },
+			excludeWhenPromptFilesExist: {
+				promptType: PromptsType.instructions,
+				agentFileType: AgentInstructionFileType.copilotInstructionsMd,
+				excludeUntilChecked: true
+			}
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		// Wait for the async file check to complete
 		await new Promise(r => setTimeout(r, 0));
@@ -1753,17 +1911,19 @@ suite('ChatTipService', () => {
 	test('excludes tip.customInstructions when generate instructions command has been executed', () => {
 		const tip = createMockTip({
 			id: 'tip.customInstructions',
-			excludeWhenCommandsExecuted: [GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID],
+			excludeWhenCommandsExecuted: [GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID]
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker.isExcluded(tip), false, 'Should not be excluded before command is executed');
 
@@ -1775,20 +1935,22 @@ suite('ChatTipService', () => {
 	test('excludes tip.agentMode when agent mode has been used in workspace', () => {
 		const tip = createMockTip({
 			id: 'tip.agentMode',
-			excludeWhenModesUsed: [ChatModeKind.Agent],
+			excludeWhenModesUsed: [ChatModeKind.Agent]
 		});
 
 		contextKeyService.createKey(ChatContextKeys.chatModeKind.key, ChatModeKind.Agent);
 		contextKeyService.createKey(ChatContextKeys.chatModeName.key, 'Agent');
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker.isExcluded(tip), false, 'Should not be excluded before mode is recorded');
 
@@ -1800,20 +1962,22 @@ suite('ChatTipService', () => {
 	test('excludes tip.planMode when Plan mode has been used in workspace', () => {
 		const tip = createMockTip({
 			id: 'tip.planMode',
-			excludeWhenModesUsed: ['Plan'],
+			excludeWhenModesUsed: ['Plan']
 		});
 
 		contextKeyService.createKey(ChatContextKeys.chatModeKind.key, ChatModeKind.Agent);
 		contextKeyService.createKey(ChatContextKeys.chatModeName.key, 'Plan');
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker.isExcluded(tip), false, 'Should not be excluded before mode is recorded');
 
@@ -1825,17 +1989,19 @@ suite('ChatTipService', () => {
 	test('excludes tip.planMode when open plan command has been executed', () => {
 		const tip = createMockTip({
 			id: 'tip.planMode',
-			excludeWhenCommandsExecuted: ['workbench.action.chat.openPlan'],
+			excludeWhenCommandsExecuted: ['workbench.action.chat.openPlan']
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker.isExcluded(tip), false, 'Should not be excluded before command is executed');
 
@@ -1847,30 +2013,34 @@ suite('ChatTipService', () => {
 	test('persists command exclusions to workspace storage across tracker instances', () => {
 		const tip = createMockTip({
 			id: 'tip.undoChanges',
-			excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint'],
+			excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint']
 		});
 
-		const tracker1 = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker1 = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: commandExecutedEmitter.event, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		commandExecutedEmitter.fire({ commandId: 'workbench.action.chat.restoreCheckpoint', args: [] });
 		assert.strictEqual(tracker1.isExcluded(tip), true);
 
 		// Second tracker reads from storage — should be excluded immediately
-		const tracker2 = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker2 = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker2.isExcluded(tip), true, 'New tracker should read persisted exclusion from workspace storage');
 	});
@@ -1878,33 +2048,37 @@ suite('ChatTipService', () => {
 	test('persists mode exclusions to workspace storage across tracker instances', () => {
 		const tip = createMockTip({
 			id: 'tip.agentMode',
-			excludeWhenModesUsed: [ChatModeKind.Agent],
+			excludeWhenModesUsed: [ChatModeKind.Agent]
 		});
 
 		contextKeyService.createKey(ChatContextKeys.chatModeKind.key, ChatModeKind.Agent);
 		contextKeyService.createKey(ChatContextKeys.chatModeName.key, 'Agent');
 
-		const tracker1 = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker1 = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		tracker1.recordCurrentMode(contextKeyService);
 		assert.strictEqual(tracker1.isExcluded(tip), true);
 
 		// Second tracker reads from storage — should be excluded immediately
-		const tracker2 = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker2 = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker2.isExcluded(tip), true, 'New tracker should read persisted mode exclusion from workspace storage');
 	});
@@ -1967,11 +2141,13 @@ suite('ChatTipService', () => {
 		contextKeyService.createKey(ChatContextKeys.chatModelId.key, 'auto');
 
 		const originalRandom = Math.random;
-		testDisposables.add(toDisposable(() => {
-			Math.random = originalRandom;
-			modeKindKey.set(ChatModeKind.Agent);
-			modeNameKey.set('Plan');
-		}));
+		testDisposables.add(
+			toDisposable(() => {
+				Math.random = originalRandom;
+				modeKindKey.set(ChatModeKind.Agent);
+				modeNameKey.set('Plan');
+			})
+		);
 		Math.random = () => 0;
 		const firstTip = service.getWelcomeTip(contextKeyService);
 
@@ -1995,10 +2171,12 @@ suite('ChatTipService', () => {
 		contextKeyService.createKey(ChatContextKeys.chatModelId.key, 'auto');
 
 		const originalRandom = Math.random;
-		testDisposables.add(toDisposable(() => {
-			Math.random = originalRandom;
-			modeKindKey.set(ChatModeKind.Agent);
-		}));
+		testDisposables.add(
+			toDisposable(() => {
+				Math.random = originalRandom;
+				modeKindKey.set(ChatModeKind.Agent);
+			})
+		);
 		Math.random = () => 0.9999;
 		const qolTip = service.getWelcomeTip(contextKeyService);
 		assert.ok(qolTip);
@@ -2051,21 +2229,28 @@ suite('ChatTipService', () => {
 		const mockToolsService = createMockToolsService();
 		const tip = createMockTip({
 			id: 'tip.mermaid',
-			excludeWhenToolsInvoked: ['renderMermaidDiagram'],
+			excludeWhenToolsInvoked: ['renderMermaidDiagram']
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			mockToolsService,
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				mockToolsService,
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker.isExcluded(tip), false, 'Should not be excluded before tool is invoked');
 
-		mockToolsService.fireOnDidInvokeTool({ toolId: 'renderMermaidDiagram', sessionResource: undefined, requestId: undefined, subagentInvocationId: undefined });
+		mockToolsService.fireOnDidInvokeTool({
+			toolId: 'renderMermaidDiagram',
+			sessionResource: undefined,
+			requestId: undefined,
+			subagentInvocationId: undefined
+		});
 
 		assert.strictEqual(tracker.isExcluded(tip), true, 'Should be excluded after tool is invoked');
 	});
@@ -2074,30 +2259,34 @@ suite('ChatTipService', () => {
 		const mockToolsService = createMockToolsService();
 		const tip = createMockTip({
 			id: 'tip.subagents',
-			excludeWhenToolsInvoked: ['runSubagent'],
+			excludeWhenToolsInvoked: ['runSubagent']
 		});
 
-		const tracker1 = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			mockToolsService,
-			new NullLogService(),
-		));
+		const tracker1 = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				mockToolsService,
+				new NullLogService()
+			)
+		);
 
 		mockToolsService.fireOnDidInvokeTool({ toolId: 'runSubagent', sessionResource: undefined, requestId: undefined, subagentInvocationId: undefined });
 		assert.strictEqual(tracker1.isExcluded(tip), true);
 
 		// Second tracker reads from storage — should be excluded immediately
-		const tracker2 = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker2 = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		assert.strictEqual(tracker2.isExcluded(tip), true, 'New tracker should read persisted tool exclusion from workspace storage');
 	});
@@ -2105,17 +2294,22 @@ suite('ChatTipService', () => {
 	test('excludes tip.skill when skill files exist in workspace', async () => {
 		const tip = createMockTip({
 			id: 'tip.skill',
-			excludeWhenPromptFilesExist: { promptType: PromptsType.skill },
+			excludeWhenPromptFilesExist: { promptType: PromptsType.skill }
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService([], [{ uri: URI.file('/.github/skills/my-skill.skill.md'), storage: PromptsStorage.local, type: PromptsType.skill }]) as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService(
+					[],
+					[{ uri: URI.file('/.github/skills/my-skill.skill.md'), storage: PromptsStorage.local, type: PromptsType.skill }]
+				) as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		// Wait for the async file check to complete
 		await new Promise(r => setTimeout(r, 0));
@@ -2126,17 +2320,19 @@ suite('ChatTipService', () => {
 	test('does not exclude tip.skill when no skill files exist', async () => {
 		const tip = createMockTip({
 			id: 'tip.skill',
-			excludeWhenPromptFilesExist: { promptType: PromptsType.skill },
+			excludeWhenPromptFilesExist: { promptType: PromptsType.skill }
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService() as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService() as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		// Wait for the async file check to complete
 		await new Promise(r => setTimeout(r, 0));
@@ -2197,7 +2393,6 @@ suite('ChatTipService', () => {
 		}
 	});
 
-
 	function findTipById(service: ChatTipService, tipId: string, ckService: MockContextKeyServiceWithRulesMatching = contextKeyService): IChatTip | undefined {
 		for (let i = 0; i < 100; i++) {
 			const tip = service.getWelcomeTip(ckService);
@@ -2223,9 +2418,7 @@ suite('ChatTipService', () => {
 		}
 	}
 
-	for (const { tipId, settingKey } of [
-		{ tipId: 'tip.thinkingPhrases', settingKey: 'chat.agent.thinking.phrases' },
-	]) {
+	for (const { tipId, settingKey } of [{ tipId: 'tip.thinkingPhrases', settingKey: 'chat.agent.thinking.phrases' }]) {
 		test(`shows ${tipId} with correct setting link when setting is at default`, async () => {
 			const service = createService();
 			contextKeyService.createKey(ChatContextKeys.chatModeKind.key, ChatModeKind.Agent);
@@ -2247,9 +2440,7 @@ suite('ChatTipService', () => {
 		});
 	}
 
-	for (const tipId of [
-		'tip.thinkingPhrases',
-	]) {
+	for (const tipId of ['tip.thinkingPhrases']) {
 		test(`dismisses ${tipId} after clicking its settings link`, async () => {
 			const service = createService();
 			contextKeyService.createKey(ChatContextKeys.chatModeKind.key, ChatModeKind.Agent);
@@ -2259,9 +2450,11 @@ suite('ChatTipService', () => {
 			assert.ok(tip, `Should show ${tipId} before command click`);
 
 			let dismissed = false;
-			testDisposables.add(service.onDidDismissTip(() => {
-				dismissed = true;
-			}));
+			testDisposables.add(
+				service.onDidDismissTip(() => {
+					dismissed = true;
+				})
+			);
 
 			commandExecutedEmitter.fire({ commandId: 'workbench.action.openSettings', args: [] });
 
@@ -2273,10 +2466,7 @@ suite('ChatTipService', () => {
 		});
 	}
 
-	for (const tipId of [
-		'tip.autoAcceptDelay',
-		'tip.codeActions',
-	]) {
+	for (const tipId of ['tip.autoAcceptDelay', 'tip.codeActions']) {
 		test(`excludes ${tipId} in the Agents window`, async () => {
 			const service = createService();
 			contextKeyService.createKey(ChatContextKeys.chatModeKind.key, ChatModeKind.Agent);
@@ -2307,7 +2497,11 @@ suite('ChatTipService', () => {
 
 		commandExecutedEmitter.fire({ commandId: GENERATE_PROMPT_COMMAND_ID, args: [] });
 
-		assert.notStrictEqual(service.getWelcomeTip(contextKeyService)?.id, 'tip.createPrompt', 'tip.createPrompt should not be shown again after actioning its command link');
+		assert.notStrictEqual(
+			service.getWelcomeTip(contextKeyService)?.id,
+			'tip.createPrompt',
+			'tip.createPrompt should not be shown again after actioning its command link'
+		);
 
 		const nextService = createService();
 		assertTipNeverShown(nextService, 'tip.createPrompt');
@@ -2319,7 +2513,7 @@ suite('ChatTipService', () => {
 			...NullTelemetryService,
 			publicLog2(eventName: string, data: Record<string, unknown>) {
 				events.push({ eventName, data });
-			},
+			}
 		} as Partial<ITelemetryService> as ITelemetryService);
 
 		const service = createService();
@@ -2338,7 +2532,7 @@ suite('ChatTipService', () => {
 			...NullTelemetryService,
 			publicLog2(eventName: string, data: Record<string, unknown>) {
 				events.push({ eventName, data });
-			},
+			}
 		} as Partial<ITelemetryService> as ITelemetryService);
 
 		const service = createService();
@@ -2358,7 +2552,7 @@ suite('ChatTipService', () => {
 			...NullTelemetryService,
 			publicLog2(eventName: string, data: Record<string, unknown>) {
 				events.push({ eventName, data });
-			},
+			}
 		} as Partial<ITelemetryService> as ITelemetryService);
 
 		const service = createService();
@@ -2383,7 +2577,7 @@ suite('ChatTipService', () => {
 			...NullTelemetryService,
 			publicLog2(eventName: string, data: Record<string, unknown>) {
 				events.push({ eventName, data });
-			},
+			}
 		} as Partial<ITelemetryService> as ITelemetryService);
 
 		const service = createService();
@@ -2408,7 +2602,7 @@ suite('ChatTipService', () => {
 			...NullTelemetryService,
 			publicLog2(eventName: string, data: Record<string, unknown>) {
 				events.push({ eventName, data });
-			},
+			}
 		} as Partial<ITelemetryService> as ITelemetryService);
 
 		const service = createService();
@@ -2428,7 +2622,7 @@ suite('ChatTipService', () => {
 			...NullTelemetryService,
 			publicLog2(eventName: string, data: Record<string, unknown>) {
 				events.push({ eventName, data });
-			},
+			}
 		} as Partial<ITelemetryService> as ITelemetryService);
 
 		const service = createService();
@@ -2475,20 +2669,22 @@ suite('ChatTipService', () => {
 
 		const tip = createMockTip({
 			id: 'tip.customAgent',
-			excludeWhenPromptFilesExist: { promptType: PromptsType.agent, excludeUntilChecked: true },
+			excludeWhenPromptFilesExist: { promptType: PromptsType.agent, excludeUntilChecked: true }
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService([], [], {
-				onDidChangeCustomAgents: agentChangeEmitter.event,
-				listPromptFiles: async () => agentFiles,
-			}) as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService([], [], {
+					onDidChangeCustomAgents: agentChangeEmitter.event,
+					listPromptFiles: async () => agentFiles
+				}) as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		// Initial check: no agent files, but excludeUntilChecked means excluded first
 		await new Promise(r => setTimeout(r, 0));
@@ -2507,19 +2703,25 @@ suite('ChatTipService', () => {
 
 		const tip = createMockTip({
 			id: 'tip.customInstructions',
-			excludeWhenPromptFilesExist: { promptType: PromptsType.instructions, agentFileType: AgentInstructionFileType.copilotInstructionsMd, excludeUntilChecked: true },
+			excludeWhenPromptFilesExist: {
+				promptType: PromptsType.instructions,
+				agentFileType: AgentInstructionFileType.copilotInstructionsMd,
+				excludeUntilChecked: true
+			}
 		});
 
-		const tracker = testDisposables.add(new TipEligibilityTracker(
-			[tip],
-			{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
-			storageService,
-			createMockPromptsService([], [], {
-				listPromptFiles: async () => instructionFiles,
-			}) as IPromptsService,
-			createMockToolsService(),
-			new NullLogService(),
-		));
+		const tracker = testDisposables.add(
+			new TipEligibilityTracker(
+				[tip],
+				{ onDidExecuteCommand: Event.None, onWillExecuteCommand: Event.None } as Partial<ICommandService> as ICommandService,
+				storageService,
+				createMockPromptsService([], [], {
+					listPromptFiles: async () => instructionFiles
+				}) as IPromptsService,
+				createMockToolsService(),
+				new NullLogService()
+			)
+		);
 
 		await new Promise(r => setTimeout(r, 0));
 		assert.strictEqual(tracker.isExcluded(tip), false, 'Should not be excluded after initial check finds no files');
@@ -2535,7 +2737,7 @@ suite('ChatTipService', () => {
 		const submitRequestEmitter = testDisposables.add(new Emitter<{ readonly chatSessionResource: URI; readonly message?: IParsedChatRequest }>());
 		instantiationService.stub(IChatService, {
 			onDidSubmitRequest: submitRequestEmitter.event,
-			getSession: () => undefined,
+			getSession: () => undefined
 		} as Partial<IChatService> as IChatService);
 
 		const service = createService();
@@ -2552,25 +2754,38 @@ suite('ChatTipService', () => {
 			throw new Error('AbstractContextKeyService has been disposed');
 		};
 
-		testDisposables.add(toDisposable(() => { contextKeyService.contextMatchesRules = originalContextMatchesRules; }));
-		assert.doesNotThrow(() => submitRequestEmitter.fire({
-			chatSessionResource: URI.parse('chat:session-disposed'),
-			message: { text: 'hello', parts: [] },
-		}));
+		testDisposables.add(
+			toDisposable(() => {
+				contextKeyService.contextMatchesRules = originalContextMatchesRules;
+			})
+		);
+		assert.doesNotThrow(() =>
+			submitRequestEmitter.fire({
+				chatSessionResource: URI.parse('chat:session-disposed'),
+				message: { text: 'hello', parts: [] }
+			})
+		);
 	});
-
 });
 
 suite('selectWelcomeTip', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const setting = 'chat.testTip.enabled';
-	const experimentTip: ITipDefinition = { id: 'tip.experiment', tier: ChatTipTier.Qol, experimentSetting: setting, buildMessage: () => new MarkdownString('Experiment') };
+	const experimentTip: ITipDefinition = {
+		id: 'tip.experiment',
+		tier: ChatTipTier.Qol,
+		experimentSetting: setting,
+		buildMessage: () => new MarkdownString('Experiment')
+	};
 	const ordinaryTip: ITipDefinition = { id: 'tip.ordinary', tier: ChatTipTier.Qol, buildMessage: () => new MarkdownString('Ordinary') };
 
 	/** Holds the value an experiment arm assigns to the setting, or that the user set. */
 	class ArmConfigurationService extends TestConfigurationService {
-		constructor(value: boolean, private readonly _userSet: boolean) {
+		constructor(
+			value: boolean,
+			private readonly _userSet: boolean
+		) {
 			super({ [setting]: value });
 		}
 
@@ -2588,23 +2803,26 @@ suite('selectWelcomeTip', () => {
 
 	test('logs the trigger in every arm when the selection lands on an experiment tip, and only treatment keeps it', () => {
 		const triggers = [`config.${setting}`];
-		assert.deepStrictEqual({
-			treatment: select({ enabled: true }, [experimentTip, ordinaryTip]),
-			control: select({ enabled: false }, [experimentTip, ordinaryTip]),
-			controlWithoutOtherTips: select({ enabled: false }, [experimentTip]),
-			treatmentAfterDismissal: select({ enabled: true }, [experimentTip, ordinaryTip], [experimentTip.id]),
-			selectedElsewhere: select({ enabled: true }, [ordinaryTip, experimentTip]),
-			userEnabled: select({ enabled: true, userSet: true }, [experimentTip, ordinaryTip]),
-			userDisabled: select({ enabled: false, userSet: true }, [experimentTip, ordinaryTip]),
-		}, {
-			treatment: { tip: 'tip.experiment', triggers },
-			control: { tip: 'tip.ordinary', triggers },
-			controlWithoutOtherTips: { tip: undefined, triggers },
-			treatmentAfterDismissal: { tip: 'tip.ordinary', triggers },
-			selectedElsewhere: { tip: 'tip.ordinary', triggers: [] },
-			userEnabled: { tip: 'tip.experiment', triggers: [] },
-			userDisabled: { tip: 'tip.ordinary', triggers: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				treatment: select({ enabled: true }, [experimentTip, ordinaryTip]),
+				control: select({ enabled: false }, [experimentTip, ordinaryTip]),
+				controlWithoutOtherTips: select({ enabled: false }, [experimentTip]),
+				treatmentAfterDismissal: select({ enabled: true }, [experimentTip, ordinaryTip], [experimentTip.id]),
+				selectedElsewhere: select({ enabled: true }, [ordinaryTip, experimentTip]),
+				userEnabled: select({ enabled: true, userSet: true }, [experimentTip, ordinaryTip]),
+				userDisabled: select({ enabled: false, userSet: true }, [experimentTip, ordinaryTip])
+			},
+			{
+				treatment: { tip: 'tip.experiment', triggers },
+				control: { tip: 'tip.ordinary', triggers },
+				controlWithoutOtherTips: { tip: undefined, triggers },
+				treatmentAfterDismissal: { tip: 'tip.ordinary', triggers },
+				selectedElsewhere: { tip: 'tip.ordinary', triggers: [] },
+				userEnabled: { tip: 'tip.experiment', triggers: [] },
+				userDisabled: { tip: 'tip.ordinary', triggers: [] }
+			}
+		);
 	});
 });
 
@@ -2626,16 +2844,14 @@ suite('CreateSlashCommandsUsageTracker', () => {
 	function createMockChatServiceForTracker(): IChatService {
 		return {
 			onDidSubmitRequest: submitRequestEmitter.event,
-			getSession: (resource: URI) => sessions.get(resource.toString()),
+			getSession: (resource: URI) => sessions.get(resource.toString())
 		} as Partial<IChatService> as IChatService;
 	}
 
 	function createTracker(chatService?: IChatService): CreateSlashCommandsUsageTracker {
-		return testDisposables.add(new CreateSlashCommandsUsageTracker(
-			chatService ?? createMockChatServiceForTracker(),
-			storageService,
-			() => contextKeyService,
-		));
+		return testDisposables.add(
+			new CreateSlashCommandsUsageTracker(chatService ?? createMockChatServiceForTracker(), storageService, () => contextKeyService)
+		);
 	}
 
 	test('syncContextKey sets context key to false when storage is empty', () => {
@@ -2664,9 +2880,9 @@ suite('CreateSlashCommandsUsageTracker', () => {
 			lastRequest: {
 				message: {
 					text: '/create-instructions test',
-					parts: [],
-				},
-			},
+					parts: []
+				}
+			}
 		});
 
 		submitRequestEmitter.fire({ chatSessionResource: sessionResource });
@@ -2676,7 +2892,7 @@ suite('CreateSlashCommandsUsageTracker', () => {
 		assert.strictEqual(
 			storageService.getBoolean('chat.tips.usedCreateSlashCommands', StorageScope.APPLICATION, false),
 			true,
-			'Storage should persist the create slash command usage',
+			'Storage should persist the create slash command usage'
 		);
 	});
 
@@ -2689,9 +2905,9 @@ suite('CreateSlashCommandsUsageTracker', () => {
 			lastRequest: {
 				message: {
 					text: '/create-prompt my-prompt',
-					parts: [],
-				},
-			},
+					parts: []
+				}
+			}
 		});
 
 		submitRequestEmitter.fire({ chatSessionResource: sessionResource });
@@ -2699,7 +2915,7 @@ suite('CreateSlashCommandsUsageTracker', () => {
 		assert.strictEqual(
 			storageService.getBoolean('chat.tips.usedCreateSlashCommands', StorageScope.APPLICATION, false),
 			true,
-			'Storage should persist the create-prompt usage',
+			'Storage should persist the create-prompt usage'
 		);
 	});
 
@@ -2713,14 +2929,10 @@ suite('CreateSlashCommandsUsageTracker', () => {
 				message: {
 					text: '/create-agent test',
 					parts: [
-						new ChatRequestSlashCommandPart(
-							new OffsetRange(0, 13),
-							new Range(1, 1, 1, 14),
-							{ command: 'create-agent', detail: '', locations: [] },
-						),
-					],
-				},
-			},
+						new ChatRequestSlashCommandPart(new OffsetRange(0, 13), new Range(1, 1, 1, 14), { command: 'create-agent', detail: '', locations: [] })
+					]
+				}
+			}
 		});
 
 		submitRequestEmitter.fire({ chatSessionResource: sessionResource });
@@ -2728,7 +2940,7 @@ suite('CreateSlashCommandsUsageTracker', () => {
 		assert.strictEqual(
 			storageService.getBoolean('chat.tips.usedCreateSlashCommands', StorageScope.APPLICATION, false),
 			true,
-			'Storage should persist when create-agent slash command part is detected',
+			'Storage should persist when create-agent slash command part is detected'
 		);
 	});
 
@@ -2741,14 +2953,14 @@ suite('CreateSlashCommandsUsageTracker', () => {
 			chatSessionResource: sessionResource,
 			message: {
 				text: '/create-prompt payload-test',
-				parts: [],
-			},
+				parts: []
+			}
 		});
 
 		assert.strictEqual(
 			storageService.getBoolean('chat.tips.usedCreateSlashCommands', StorageScope.APPLICATION, false),
 			true,
-			'Storage should persist usage detected from submitted message payload',
+			'Storage should persist usage detected from submitted message payload'
 		);
 	});
 
@@ -2761,9 +2973,9 @@ suite('CreateSlashCommandsUsageTracker', () => {
 			lastRequest: {
 				message: {
 					text: '/help test',
-					parts: [],
-				},
-			},
+					parts: []
+				}
+			}
 		});
 
 		submitRequestEmitter.fire({ chatSessionResource: sessionResource });
@@ -2784,7 +2996,7 @@ suite('CreateSlashCommandsUsageTracker', () => {
 		assert.strictEqual(
 			storageService.getBoolean('chat.tips.usedCreateSlashCommands', StorageScope.APPLICATION, false),
 			false,
-			'Should not mark used when there is no last request',
+			'Should not mark used when there is no last request'
 		);
 	});
 
@@ -2795,8 +3007,8 @@ suite('CreateSlashCommandsUsageTracker', () => {
 
 		sessions.set(sessionResource.toString(), {
 			lastRequest: {
-				message: { text: '/create-skill test', parts: [] },
-			},
+				message: { text: '/create-skill test', parts: [] }
+			}
 		});
 
 		submitRequestEmitter.fire({ chatSessionResource: sessionResource });
@@ -2805,8 +3017,8 @@ suite('CreateSlashCommandsUsageTracker', () => {
 		// Fire again — should be a no-op
 		sessions.set(sessionResource.toString(), {
 			lastRequest: {
-				message: { text: '/create-prompt test', parts: [] },
-			},
+				message: { text: '/create-prompt test', parts: [] }
+			}
 		});
 
 		submitRequestEmitter.fire({ chatSessionResource: sessionResource });

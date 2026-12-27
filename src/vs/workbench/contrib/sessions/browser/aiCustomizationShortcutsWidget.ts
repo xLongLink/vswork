@@ -40,7 +40,6 @@ export interface IAICustomizationShortcutsWidgetOptions {
 }
 
 export class AICustomizationShortcutsWidget extends Disposable {
-
 	private _renderDisposables = this._register(new DisposableStore());
 	private _wrapper: HTMLElement | undefined;
 	private _options: IAICustomizationShortcutsWidgetOptions | undefined;
@@ -90,7 +89,7 @@ export class AICustomizationShortcutsWidget extends Disposable {
 		@ILanguageModelToolsService private readonly toolsService: ILanguageModelToolsService,
 		@IAgentHostToolSetEnablementService private readonly toolEnablementService: IAgentHostToolSetEnablementService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IAgentHostCustomizationService private readonly agentHostCustomizationService: IAgentHostCustomizationService,
+		@IAgentHostCustomizationService private readonly agentHostCustomizationService: IAgentHostCustomizationService
 	) {
 		super();
 
@@ -128,11 +127,13 @@ export class AICustomizationShortcutsWidget extends Disposable {
 		if (this._options?.compact) {
 			const container = DOM.append(this._wrapper, $('.ai-customization-toolbar'));
 			const toolbarContainer = DOM.append(container, $('.ai-customization-toolbar-content'));
-			this._toolbar = this._renderDisposables.add(this.instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, Menus.SidebarCustomizationsEntryPoint, {
-				hiddenItemStrategy: HiddenItemStrategy.NoHide,
-				toolbarOptions: { primaryGroup: () => true },
-				telemetrySource: 'sidebarCustomizations',
-			}));
+			this._toolbar = this._renderDisposables.add(
+				this.instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, Menus.SidebarCustomizationsEntryPoint, {
+					hiddenItemStrategy: HiddenItemStrategy.NoHide,
+					toolbarOptions: { primaryGroup: () => true },
+					telemetrySource: 'sidebarCustomizations'
+				})
+			);
 			return;
 		}
 		this._render(this._wrapper, this._options);
@@ -151,9 +152,11 @@ export class AICustomizationShortcutsWidget extends Disposable {
 		header.tabIndex = 0;
 
 		const headerLabel = DOM.append(header, $('span.ai-customization-header-label'));
-		headerLabel.textContent = localize('customizations', "Customizations");
+		headerLabel.textContent = localize('customizations', 'Customizations');
 		this._headerTotalCountElement = DOM.append(header, $('span.ai-customization-header-total-count.hidden'));
-		this._headerCountWidget = this._renderDisposables.add(this.instantiationService.createInstance(CustomizationCountWidget, this._headerTotalCountElement));
+		this._headerCountWidget = this._renderDisposables.add(
+			this.instantiationService.createInstance(CustomizationCountWidget, this._headerTotalCountElement)
+		);
 		this._headerSuggestionBadgeElement = DOM.append(header, $('span.ai-customization-suggestion-badge.hidden', { role: 'img' }));
 		this._headerSuggestionHover = this._renderDisposables.add(new MutableDisposable());
 
@@ -161,112 +164,129 @@ export class AICustomizationShortcutsWidget extends Disposable {
 		this._chevronElement.setAttribute('aria-hidden', 'true');
 		this._updateChevron();
 
-		this._renderDisposables.add(observeCustomizationCount(
-			this.harnessService,
-			this.itemsModel,
-			this.agentHostCustomizationService,
-			reader => readVisibleCustomizationConfigs(this.harnessService, reader),
-			(config, reader) => readCustomizationCount(config, reader, this.itemsModel, this.mcpServerCountService, this.toolsService, this.toolEnablementService),
-			(count, animate) => {
-				this._headerTotalCount = count;
-				this._renderHeaderTotalCount(animate);
-			},
-		));
+		this._renderDisposables.add(
+			observeCustomizationCount(
+				this.harnessService,
+				this.itemsModel,
+				this.agentHostCustomizationService,
+				reader => readVisibleCustomizationConfigs(this.harnessService, reader),
+				(config, reader) =>
+					readCustomizationCount(config, reader, this.itemsModel, this.mcpServerCountService, this.toolsService, this.toolEnablementService),
+				(count, animate) => {
+					this._headerTotalCount = count;
+					this._renderHeaderTotalCount(animate);
+				}
+			)
+		);
 		// The header shows the badge while collapsed, otherwise the item of the section with the badge shows it.
 		const sectionsBadge = this.instantiationService.invokeFunction(observeVisibleSectionsBadge);
-		this._renderDisposables.add(autorun(reader => {
-			this._sectionsBadge = sectionsBadge.read(reader);
-			this._renderHeaderSuggestionBadge();
-		}));
+		this._renderDisposables.add(
+			autorun(reader => {
+				this._sectionsBadge = sectionsBadge.read(reader);
+				this._renderHeaderSuggestionBadge();
+			})
+		);
 
 		this._renderDisposables.add(DOM.addDisposableListener(header, DOM.EventType.CLICK, () => this._toggleCollapsed()));
-		this._renderDisposables.add(DOM.addDisposableListener(header, DOM.EventType.KEY_DOWN, e => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				e.preventDefault();
-				this._toggleCollapsed();
-			}
-		}));
+		this._renderDisposables.add(
+			DOM.addDisposableListener(header, DOM.EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					this._toggleCollapsed();
+				}
+			})
+		);
 
 		// Toolbar container
 		const scrollContent = $('.ai-customization-toolbar-content-scrollable');
 		const toolbarContainer = DOM.append(scrollContent, $('.ai-customization-toolbar-content.sidebar-action-list'));
 		this._toolbarContentElement = toolbarContainer;
-		const scrollableElement = this._renderDisposables.add(new DomScrollableElement(scrollContent, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-			useShadows: false,
-		}));
+		const scrollableElement = this._renderDisposables.add(
+			new DomScrollableElement(scrollContent, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Auto,
+				useShadows: false
+			})
+		);
 		this._scrollableElement = scrollableElement;
 		this._scrollableDomNode = DOM.append(container, scrollableElement.getDomNode());
 
-		const toolbar = this._renderDisposables.add(this.instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, Menus.SidebarCustomizations, {
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-			toolbarOptions: { primaryGroup: () => true },
-			telemetrySource: 'sidebarCustomizations',
-		}));
+		const toolbar = this._renderDisposables.add(
+			this.instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, Menus.SidebarCustomizations, {
+				hiddenItemStrategy: HiddenItemStrategy.NoHide,
+				toolbarOptions: { primaryGroup: () => true },
+				telemetrySource: 'sidebarCustomizations'
+			})
+		);
 		this._toolbar = toolbar;
 
 		// Updating the items replaces them, including the focused one. To keep keyboard focus at its position, e.g. on
 		// the first item that More shows or on More after Less hides them, remember the focused item until focus leaves.
 		let focusedItem: { readonly element: HTMLElement; readonly index: number } | undefined;
-		this._renderDisposables.add(DOM.addDisposableListener(toolbarContainer, DOM.EventType.FOCUS_IN, e => {
-			const target = e.target;
-			for (let index = 0; DOM.isHTMLElement(target) && index < toolbar.getItemsLength(); index++) {
-				if (toolbar.getItemElement(index)?.contains(target)) {
-					focusedItem = { element: target, index };
+		this._renderDisposables.add(
+			DOM.addDisposableListener(toolbarContainer, DOM.EventType.FOCUS_IN, e => {
+				const target = e.target;
+				for (let index = 0; DOM.isHTMLElement(target) && index < toolbar.getItemsLength(); index++) {
+					if (toolbar.getItemElement(index)?.contains(target)) {
+						focusedItem = { element: target, index };
+						return;
+					}
+				}
+			})
+		);
+		this._renderDisposables.add(
+			DOM.addDisposableListener(toolbarContainer, DOM.EventType.FOCUS_OUT, e => {
+				const element = e.target;
+				if (!DOM.isHTMLElement(element)) {
 					return;
 				}
-			}
-		}));
-		this._renderDisposables.add(DOM.addDisposableListener(toolbarContainer, DOM.EventType.FOCUS_OUT, e => {
-			const element = e.target;
-			if (!DOM.isHTMLElement(element)) {
-				return;
-			}
-			if (e.relatedTarget) {
-				if (!(DOM.isHTMLElement(e.relatedTarget) && toolbarContainer.contains(e.relatedTarget))) {
-					focusedItem = undefined;
+				if (e.relatedTarget) {
+					if (!(DOM.isHTMLElement(e.relatedTarget) && toolbarContainer.contains(e.relatedTarget))) {
+						focusedItem = undefined;
+					}
+					return;
 				}
-				return;
-			}
-			// Removing the focused item also moves focus to no element, but leaves it disconnected after the update.
-			queueMicrotask(() => {
-				if (focusedItem?.element === element && element.isConnected) {
-					focusedItem = undefined;
-				}
-			});
-		}));
+				// Removing the focused item also moves focus to no element, but leaves it disconnected after the update.
+				queueMicrotask(() => {
+					if (focusedItem?.element === element && element.isConnected) {
+						focusedItem = undefined;
+					}
+				});
+			})
+		);
 
 		// Re-layout when toolbar items change (e.g., Plugins item appearing after extension activation)
-		this._renderDisposables.add(toolbar.onDidChangeMenuItems(() => {
-			if (focusedItem && !focusedItem.element.isConnected) {
-				const index = focusedItem.index;
-				focusedItem = undefined;
-				const active = DOM.getActiveElement();
-				if ((!active || active === DOM.getWindow(container).document.body) && toolbar.getItemsLength() > 0) {
-					toolbar.focus(Math.min(index, toolbar.getItemsLength() - 1));
+		this._renderDisposables.add(
+			toolbar.onDidChangeMenuItems(() => {
+				if (focusedItem && !focusedItem.element.isConnected) {
+					const index = focusedItem.index;
+					focusedItem = undefined;
+					const active = DOM.getActiveElement();
+					if ((!active || active === DOM.getWindow(container).document.body) && toolbar.getItemsLength() > 0) {
+						toolbar.focus(Math.min(index, toolbar.getItemsLength() - 1));
+					}
 				}
-			}
-			// The updated items make the first item a tab stop even when focus stays on another one, so keep only the
-			// focused item's, for Tab and Shift+Tab to leave the list.
-			let focusedIndex = -1;
-			for (let index = 0; index < toolbar.getItemsLength(); index++) {
-				const element = toolbar.getItemElement(index);
-				if (element && DOM.isAncestorOfActiveElement(element)) {
-					focusedIndex = index;
-					break;
+				// The updated items make the first item a tab stop even when focus stays on another one, so keep only the
+				// focused item's, for Tab and Shift+Tab to leave the list.
+				let focusedIndex = -1;
+				for (let index = 0; index < toolbar.getItemsLength(); index++) {
+					const element = toolbar.getItemElement(index);
+					if (element && DOM.isAncestorOfActiveElement(element)) {
+						focusedIndex = index;
+						break;
+					}
 				}
-			}
-			for (let index = 0; focusedIndex !== -1 && index < toolbar.getItemsLength(); index++) {
-				const viewItem = toolbar.getItemViewItem(index);
-				if (viewItem instanceof BaseActionViewItem) {
-					viewItem.setFocusable(index === focusedIndex);
+				for (let index = 0; focusedIndex !== -1 && index < toolbar.getItemsLength(); index++) {
+					const viewItem = toolbar.getItemViewItem(index);
+					if (viewItem instanceof BaseActionViewItem) {
+						viewItem.setFocusable(index === focusedIndex);
+					}
 				}
-			}
-			this._scrollableElement?.scanDomNode();
-			this._onDidChangeHeight.fire();
-			options?.onDidChangeLayout?.();
-		}));
+				this._scrollableElement?.scanDomNode();
+				this._onDidChangeHeight.fire();
+				options?.onDidChangeLayout?.();
+			})
+		);
 	}
 
 	get desiredHeight(): number {

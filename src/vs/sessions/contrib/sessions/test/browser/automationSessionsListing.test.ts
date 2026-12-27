@@ -27,27 +27,42 @@ suite('AutomationSessionsListingContribution', () => {
 		test(`shows an automation session once the user sends a message in it only when the setting is afterReply, and a session left out while its canvas is in the sidebar regardless (${mode})`, () => {
 			const automation: ISession = { ...createTestSession('Automation').session, isAutomation: constObservable(true) };
 			const regular = createTestSession('Regular').session;
-			const scheduled: ISession = { ...createTestSession('Scheduled').session, isAutomation: constObservable(true), isScheduledChat: constObservable(true) };
+			const scheduled: ISession = {
+				...createTestSession('Scheduled').session,
+				isAutomation: constObservable(true),
+				isScheduledChat: constObservable(true)
+			};
 			const accepted = disposables.add(new Emitter<IChatRequestAcceptedEvent>());
 			const shown: string[] = [];
 			const instantiationService = disposables.add(new TestInstantiationService());
-			instantiationService.stub(IChatService, new class extends mock<IChatService>() {
-				override readonly onDidAcceptRequest = accepted.event;
-			});
-			instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-				override getSessionForChatResource(resource: URI) {
-					const session = [automation, regular, scheduled].find(candidate => candidate.mainChat.get().resource.toString() === resource.toString());
-					return session && { session, chat: session.mainChat.get() };
-				}
-			});
-			instantiationService.stub(ISessionsListModelService, new class extends mock<ISessionsListModelService>() {
-				override showRepliedAutomationSession(session: ISession): void {
-					shown.push(`automation ${session.sessionId}`);
-				}
-				override showRepliedCanvasSession(session: ISession): void {
-					shown.push(`canvas ${session.sessionId}`);
-				}
-			});
+			instantiationService.stub(
+				IChatService,
+				new (class extends mock<IChatService>() {
+					override readonly onDidAcceptRequest = accepted.event;
+				})()
+			);
+			instantiationService.stub(
+				ISessionsManagementService,
+				new (class extends mock<ISessionsManagementService>() {
+					override getSessionForChatResource(resource: URI) {
+						const session = [automation, regular, scheduled].find(
+							candidate => candidate.mainChat.get().resource.toString() === resource.toString()
+						);
+						return session && { session, chat: session.mainChat.get() };
+					}
+				})()
+			);
+			instantiationService.stub(
+				ISessionsListModelService,
+				new (class extends mock<ISessionsListModelService>() {
+					override showRepliedAutomationSession(session: ISession): void {
+						shown.push(`automation ${session.sessionId}`);
+					}
+					override showRepliedCanvasSession(session: ISession): void {
+						shown.push(`canvas ${session.sessionId}`);
+					}
+				})()
+			);
 			instantiationService.stub(IConfigurationService, new TestConfigurationService({ [SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING]: mode }));
 			disposables.add(instantiationService.createInstance(AutomationSessionsListingContribution));
 			const accept = (chatSessionResource: URI) => accepted.fire({ chatSessionResource, isNewSession: false });
@@ -59,10 +74,13 @@ suite('AutomationSessionsListingContribution', () => {
 			accept(automation.mainChat.get().resource);
 			accept(automation.mainChat.get().resource);
 
-			assert.deepStrictEqual({ beforeAutomation, shown }, {
-				beforeAutomation: ['canvas Regular'],
-				shown: ['canvas Regular', ...(mode === AutomationSessionsListMode.AfterReply ? ['automation Automation', 'automation Automation'] : [])],
-			});
+			assert.deepStrictEqual(
+				{ beforeAutomation, shown },
+				{
+					beforeAutomation: ['canvas Regular'],
+					shown: ['canvas Regular', ...(mode === AutomationSessionsListMode.AfterReply ? ['automation Automation', 'automation Automation'] : [])]
+				}
+			);
 		});
 	}
 });

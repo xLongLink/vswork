@@ -24,7 +24,10 @@ export class ChatLayoutTrace extends Disposable {
 	private startedAt = 0;
 	private readonly scheduler = this._register(new RunOnceScheduler(() => this.flush(), 1000));
 
-	constructor(private readonly now: () => number, private readonly logService: ILogService) {
+	constructor(
+		private readonly now: () => number,
+		private readonly logService: ILogService
+	) {
 		super();
 	}
 
@@ -58,7 +61,9 @@ export class ChatLayoutTrace extends Disposable {
 	private flush(): void {
 		this.scheduler.cancel();
 		if (this.counts.size && this.logService.getLevel() === LogLevel.Trace) {
-			this.logService.trace(`ChatListItemRenderer#layout: renderer=${this.id} elapsedMs=${Math.round(this.now() - this.startedAt)} ${JSON.stringify(Object.fromEntries(this.counts))}`);
+			this.logService.trace(
+				`ChatListItemRenderer#layout: renderer=${this.id} elapsedMs=${Math.round(this.now() - this.startedAt)} ${JSON.stringify(Object.fromEntries(this.counts))}`
+			);
 		}
 		this.counts.clear();
 	}

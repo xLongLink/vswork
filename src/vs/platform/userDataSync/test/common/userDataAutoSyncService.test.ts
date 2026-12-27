@@ -18,8 +18,12 @@ import { IUserDataSyncMachinesService } from '../../common/userDataSyncMachines.
 import { UserDataSyncClient, UserDataSyncTestServer } from './userDataSyncClient.js';
 
 class TestUserDataAutoSyncService extends UserDataAutoSyncService {
-	protected override startAutoSync(): boolean { return false; }
-	protected override getSyncTriggerDelayTime(): number { return 50; }
+	protected override startAutoSync(): boolean {
+		return false;
+	}
+	protected override getSyncTriggerDelayTime(): number {
+		return 50;
+	}
 
 	sync(): Promise<void> {
 		return this.triggerSync(['sync']);
@@ -27,7 +31,6 @@ class TestUserDataAutoSyncService extends UserDataAutoSyncService {
 }
 
 suite('UserDataAutoSyncService', () => {
-
 	const disposableStore = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('test auto sync with sync resource change triggers sync', async () => {
@@ -204,8 +207,14 @@ suite('UserDataAutoSyncService', () => {
 			const fileService = client.instantiationService.get(IFileService);
 			const environmentService = client.instantiationService.get(IEnvironmentService);
 			const userDataProfilesService = client.instantiationService.get(IUserDataProfilesService);
-			await fileService.writeFile(userDataProfilesService.defaultProfile.settingsResource, VSBuffer.fromString(JSON.stringify({ 'editor.fontSize': 14 })));
-			await fileService.writeFile(userDataProfilesService.defaultProfile.keybindingsResource, VSBuffer.fromString(JSON.stringify([{ 'command': 'abcd', 'key': 'cmd+c' }])));
+			await fileService.writeFile(
+				userDataProfilesService.defaultProfile.settingsResource,
+				VSBuffer.fromString(JSON.stringify({ 'editor.fontSize': 14 }))
+			);
+			await fileService.writeFile(
+				userDataProfilesService.defaultProfile.keybindingsResource,
+				VSBuffer.fromString(JSON.stringify([{ 'command': 'abcd', 'key': 'cmd+c' }]))
+			);
 			await fileService.writeFile(joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'), VSBuffer.fromString(`{}`));
 			await fileService.writeFile(joinPath(userDataProfilesService.defaultProfile.promptsHome, 'h1.prompt.md'), VSBuffer.fromString(' '));
 			await fileService.writeFile(environmentService.argvResource, VSBuffer.fromString(JSON.stringify({ 'locale': 'de' })));
@@ -223,7 +232,7 @@ suite('UserDataAutoSyncService', () => {
 				// Global state
 				{ type: 'POST', url: `${target.url}/v1/resource/globalState`, headers: { 'If-Match': '1' } },
 				// Prompts
-				{ type: 'POST', url: `${target.url}/v1/resource/prompts`, headers: { 'If-Match': '1' } },
+				{ type: 'POST', url: `${target.url}/v1/resource/prompts`, headers: { 'If-Match': '1' } }
 			]);
 		});
 	});
@@ -284,7 +293,7 @@ suite('UserDataAutoSyncService', () => {
 				// Manifest
 				{ type: 'GET', url: `${target.url}/v1/manifest`, headers: { 'If-None-Match': '1' } },
 				// Machine
-				{ type: 'GET', url: `${target.url}/v1/resource/machines/latest`, headers: { 'If-None-Match': '1' } },
+				{ type: 'GET', url: `${target.url}/v1/resource/machines/latest`, headers: { 'If-None-Match': '1' } }
 			]);
 		});
 	});
@@ -318,7 +327,7 @@ suite('UserDataAutoSyncService', () => {
 				{ type: 'GET', url: `${target.url}/v1/manifest`, headers: { 'If-None-Match': '1' } },
 				// Machine
 				{ type: 'GET', url: `${target.url}/v1/resource/machines/latest`, headers: { 'If-None-Match': '2' } },
-				{ type: 'POST', url: `${target.url}/v1/resource/machines`, headers: { 'If-Match': '2' } },
+				{ type: 'POST', url: `${target.url}/v1/resource/machines`, headers: { 'If-Match': '2' } }
 			]);
 		});
 	});
@@ -343,7 +352,7 @@ suite('UserDataAutoSyncService', () => {
 				// Manifest
 				{ type: 'GET', url: `${target.url}/v1/manifest`, headers: { 'If-None-Match': '1' } },
 				// Machine
-				{ type: 'POST', url: `${target.url}/v1/resource/machines`, headers: { 'If-Match': '2' } },
+				{ type: 'POST', url: `${target.url}/v1/resource/machines`, headers: { 'If-Match': '2' } }
 			]);
 		});
 	});
@@ -382,7 +391,7 @@ suite('UserDataAutoSyncService', () => {
 				// Manifest
 				{ type: 'GET', url: `${target.url}/v1/manifest`, headers: { 'If-None-Match': '1' } },
 				// Machine
-				{ type: 'GET', url: `${target.url}/v1/resource/machines/latest`, headers: { 'If-None-Match': '1' } },
+				{ type: 'GET', url: `${target.url}/v1/resource/machines/latest`, headers: { 'If-None-Match': '1' } }
 			]);
 		});
 	});
@@ -454,5 +463,4 @@ suite('UserDataAutoSyncService', () => {
 			assert.strictEqual(target.requestsWithAllHeaders[0].headers!['Cache-Control'], undefined);
 		});
 	});
-
 });

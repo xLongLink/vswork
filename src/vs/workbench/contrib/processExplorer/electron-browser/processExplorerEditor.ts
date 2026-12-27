@@ -12,7 +12,6 @@ import { ProcessExplorerEditor } from '../browser/processExplorerEditor.js';
 import { NativeProcessExplorerControl } from './processExplorerControl.js';
 
 export class NativeProcessExplorerEditor extends ProcessExplorerEditor {
-
 	constructor(
 		group: IEditorGroup,
 		@ITelemetryService telemetryService: ITelemetryService,

@@ -18,9 +18,7 @@ import { MediaPlayerEditorInput } from './mediaPlayerEditorInput.js';
 export const SELECT_IMAGE_ZOOM_LEVEL_COMMAND_ID = 'imagePreview.selectZoomLevel';
 
 export function getImageZoomLabel(scale: ImageViewerScale): string {
-	return scale === 'fit'
-		? localize('imagePreview.zoomFit', "Whole Image")
-		: localize('imagePreview.zoomPercent', "{0}%", Math.round(scale * 100));
+	return scale === 'fit' ? localize('imagePreview.zoomFit', 'Whole Image') : localize('imagePreview.zoomPercent', '{0}%', Math.round(scale * 100));
 }
 
 interface IMediaPreviewStatus {
@@ -34,7 +32,6 @@ interface IMediaPreviewStatus {
  * the status bar.
  */
 export class MediaPreviewStatusBarContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.mediaPreviewStatusBar';
 
 	private readonly _zoomEntry = this._register(new MutableDisposable<IStatusbarEntryAccessor>());
@@ -44,7 +41,7 @@ export class MediaPreviewStatusBarContribution extends Disposable implements IWo
 
 	constructor(
 		@IEditorService editorService: IEditorService,
-		@IStatusbarService private readonly _statusbarService: IStatusbarService,
+		@IStatusbarService private readonly _statusbarService: IStatusbarService
 	) {
 		super();
 
@@ -59,7 +56,7 @@ export class MediaPreviewStatusBarContribution extends Disposable implements IWo
 				this._update({
 					scale: viewer?.hasImage ? viewer.scale : undefined,
 					dimensions: viewer?.naturalSize,
-					fileSize: pane.fileSize,
+					fileSize: pane.fileSize
 				});
 			};
 			this._paneListener.value = pane.onDidChangeImageInfo(update);
@@ -81,27 +78,48 @@ export class MediaPreviewStatusBarContribution extends Disposable implements IWo
 
 	private _update(status: IMediaPreviewStatus): void {
 		const zoomLabel = status.scale !== undefined ? getImageZoomLabel(status.scale) : undefined;
-		this._updateEntry(this._zoomEntry, 'status.imagePreview.zoom', 102 /* to the left of the dimensions entry */, zoomLabel === undefined ? undefined : {
-			name: localize('imagePreview.zoomStatus', "Image Zoom"),
-			text: zoomLabel,
-			ariaLabel: localize('imagePreview.zoomStatusAriaLabel', "Image Zoom: {0}", zoomLabel),
-			tooltip: localize('imagePreview.selectZoomLevel', "Select Zoom Level"),
-			command: SELECT_IMAGE_ZOOM_LEVEL_COMMAND_ID,
-		});
+		this._updateEntry(
+			this._zoomEntry,
+			'status.imagePreview.zoom',
+			102 /* to the left of the dimensions entry */,
+			zoomLabel === undefined
+				? undefined
+				: {
+						name: localize('imagePreview.zoomStatus', 'Image Zoom'),
+						text: zoomLabel,
+						ariaLabel: localize('imagePreview.zoomStatusAriaLabel', 'Image Zoom: {0}', zoomLabel),
+						tooltip: localize('imagePreview.selectZoomLevel', 'Select Zoom Level'),
+						command: SELECT_IMAGE_ZOOM_LEVEL_COMMAND_ID
+					}
+		);
 
 		const dimensions = status.dimensions ? `${status.dimensions.width}x${status.dimensions.height}` : undefined;
-		this._updateEntry(this._dimensionsEntry, 'status.imagePreview.dimensions', 101 /* to the left of the file size entry */, dimensions === undefined ? undefined : {
-			name: localize('imagePreview.dimensionsStatus', "Image Dimensions"),
-			text: dimensions,
-			ariaLabel: localize('imagePreview.dimensionsStatusAriaLabel', "Image Dimensions: {0}", dimensions),
-		});
+		this._updateEntry(
+			this._dimensionsEntry,
+			'status.imagePreview.dimensions',
+			101 /* to the left of the file size entry */,
+			dimensions === undefined
+				? undefined
+				: {
+						name: localize('imagePreview.dimensionsStatus', 'Image Dimensions'),
+						text: dimensions,
+						ariaLabel: localize('imagePreview.dimensionsStatusAriaLabel', 'Image Dimensions: {0}', dimensions)
+					}
+		);
 
 		const fileSize = typeof status.fileSize === 'number' ? ByteSize.formatSize(status.fileSize) : undefined;
-		this._updateEntry(this._fileSizeEntry, 'status.mediaPreview.fileSize', 100, fileSize === undefined ? undefined : {
-			name: localize('mediaPreview.fileSizeStatus', "Media File Size"),
-			text: fileSize,
-			ariaLabel: localize('mediaPreview.fileSizeStatusAriaLabel', "File Size: {0}", fileSize),
-		});
+		this._updateEntry(
+			this._fileSizeEntry,
+			'status.mediaPreview.fileSize',
+			100,
+			fileSize === undefined
+				? undefined
+				: {
+						name: localize('mediaPreview.fileSizeStatus', 'Media File Size'),
+						text: fileSize,
+						ariaLabel: localize('mediaPreview.fileSizeStatusAriaLabel', 'File Size: {0}', fileSize)
+					}
+		);
 	}
 
 	private _updateEntry(entry: MutableDisposable<IStatusbarEntryAccessor>, id: string, priority: number, props: IStatusbarEntry | undefined): void {

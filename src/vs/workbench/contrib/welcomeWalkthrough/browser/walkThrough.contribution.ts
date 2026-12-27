@@ -17,17 +17,17 @@ import { registerWorkbenchContribution2 } from '../../../common/contributions.js
 import { IEditorPaneRegistry, EditorPaneDescriptor } from '../../../browser/editor.js';
 import { KeybindingsRegistry } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
 
-Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane)
-	.registerEditorPane(EditorPaneDescriptor.create(
-		WalkThroughPart,
-		WalkThroughPart.ID,
-		localize('walkThrough.editor.label', "Playground"),
-	),
-		[new SyncDescriptor(WalkThroughInput)]);
+Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
+	EditorPaneDescriptor.create(WalkThroughPart, WalkThroughPart.ID, localize('walkThrough.editor.label', 'Playground')),
+	[new SyncDescriptor(WalkThroughInput)]
+);
 
 registerAction2(EditorWalkThroughAction);
 
-Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(EditorWalkThroughInputSerializer.ID, EditorWalkThroughInputSerializer);
+Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(
+	EditorWalkThroughInputSerializer.ID,
+	EditorWalkThroughInputSerializer
+);
 
 registerWorkbenchContribution2(WalkThroughSnippetContentProvider.ID, WalkThroughSnippetContentProvider, { editorTypeId: WalkThroughPart.ID });
 
@@ -43,7 +43,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarHelpMenu, {
 	group: '1_welcome',
 	command: {
 		id: 'workbench.action.showInteractivePlayground',
-		title: localize({ key: 'miPlayground', comment: ['&& denotes a mnemonic'] }, "Editor Playgrou&&nd")
+		title: localize({ key: 'miPlayground', comment: ['&& denotes a mnemonic'] }, 'Editor Playgrou&&nd')
 	},
 	order: 3
 });

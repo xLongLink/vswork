@@ -3,7 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableGenericMouseDownListener, addDisposableGenericMouseMoveListener, addDisposableListener, EventType, getActiveWindow, getWindow, scheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableGenericMouseDownListener,
+	addDisposableGenericMouseMoveListener,
+	addDisposableListener,
+	EventType,
+	getActiveWindow,
+	getWindow,
+	scheduleAtNextAnimationFrame
+} from '../../../../base/browser/dom.js';
 import { createInstantHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegateFactory.js';
 import { RunOnceScheduler } from '../../../../base/common/async.js';
 import { Codicon } from '../../../../base/common/codicons.js';
@@ -77,7 +86,7 @@ const FISH_HUNGER_ICONS: Record<FishHungerState, ThemeIcon> = {
 	happy: Codicon.fish1Happy,
 	neutral: Codicon.fish1Neutral,
 	sad: Codicon.fish1Sad,
-	verySad: Codicon.fish1VerySad,
+	verySad: Codicon.fish1VerySad
 };
 
 interface IFoodPellet {
@@ -99,7 +108,6 @@ interface IMountedToggle {
 }
 
 export class AquariumService extends Disposable implements IAquariumService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly mainContainer: HTMLElement;
@@ -122,7 +130,7 @@ export class AquariumService extends Disposable implements IAquariumService {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IHostService private readonly hostService: IHostService,
+		@IHostService private readonly hostService: IHostService
 	) {
 		super();
 
@@ -130,19 +138,29 @@ export class AquariumService extends Disposable implements IAquariumService {
 		this.activeContextKey = SessionsAquariumActiveContext.bindTo(contextKeyService);
 		this.streak = new FishFeedingStreak(storageService);
 		this._actionVisible.set(this.storageService.getBoolean(ACTION_VISIBLE_STORAGE_KEY, StorageScope.APPLICATION, true), undefined);
-		this.hungerRefreshScheduler = this._register(new RunOnceScheduler(() => {
-			this.updateAllToggleButtonsVisual(!!this.activeRef.value);
-		}, 0));
+		this.hungerRefreshScheduler = this._register(
+			new RunOnceScheduler(() => {
+				this.updateAllToggleButtonsVisual(!!this.activeRef.value);
+			}, 0)
+		);
 		this.wiggleScheduler = this._register(new RunOnceScheduler(() => this.wiggle(), WIGGLE_INTERVAL_MS));
 
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, ACTION_VISIBLE_STORAGE_KEY, this._store)(() => {
-			this.setActionVisible(this.storageService.getBoolean(ACTION_VISIBLE_STORAGE_KEY, StorageScope.APPLICATION, true));
-		}));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(SESSIONS_DEVELOPER_JOY_ENABLED_SETTING)) {
-				this.applyFeatureEnabledState();
-			}
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				ACTION_VISIBLE_STORAGE_KEY,
+				this._store
+			)(() => {
+				this.setActionVisible(this.storageService.getBoolean(ACTION_VISIBLE_STORAGE_KEY, StorageScope.APPLICATION, true));
+			})
+		);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(SESSIONS_DEVELOPER_JOY_ENABLED_SETTING)) {
+					this.applyFeatureEnabledState();
+				}
+			})
+		);
 		this._register(this.hostService.onDidChangeFocus(() => this.updateWiggle()));
 		this._register(this.hostService.onDidChangeActiveWindow(() => this.updateWiggle()));
 		this._register(this.accessibilityService.onDidChangeReducedMotion(() => this.updateWiggle()));
@@ -154,12 +172,14 @@ export class AquariumService extends Disposable implements IAquariumService {
 		this.updateToggleButtonVisual(button, !!this.activeRef.value);
 
 		const store = new DisposableStore();
-		store.add(addDisposableListener(button, EventType.CLICK, e => {
-			// Don't bubble into the chat widget's own click handlers.
-			e.preventDefault();
-			e.stopPropagation();
-			this.toggle();
-		}));
+		store.add(
+			addDisposableListener(button, EventType.CLICK, e => {
+				// Don't bubble into the chat widget's own click handlers.
+				e.preventDefault();
+				e.stopPropagation();
+				this.toggle();
+			})
+		);
 		// A wiggle keeps its class for one run only: hover and keyboard focus hold
 		// the animation back in CSS, so a class left behind would play the wiggle
 		// whenever they end. The run is over when the animation finishes or is
@@ -175,11 +195,7 @@ export class AquariumService extends Disposable implements IAquariumService {
 			store.add(addDisposableListener(button, type, endWiggle));
 		}
 		const hoverDelegate = store.add(createInstantHoverDelegate());
-		store.add(this.hoverService.setupManagedHover(
-			hoverDelegate,
-			button,
-			() => this.getToggleLabel(!!this.activeRef.value),
-		));
+		store.add(this.hoverService.setupManagedHover(hoverDelegate, button, () => this.getToggleLabel(!!this.activeRef.value)));
 
 		parent.appendChild(button);
 
@@ -191,7 +207,7 @@ export class AquariumService extends Disposable implements IAquariumService {
 				button.classList.add(WIGGLE_CLASS);
 				wiggleTimeout.schedule();
 			},
-			endWiggle,
+			endWiggle
 		};
 		this.mounts.add(mount);
 		this.applyFeatureEnabledStateForButton(button);
@@ -217,7 +233,7 @@ export class AquariumService extends Disposable implements IAquariumService {
 				}
 				this.reconcileActivation();
 				this.updateWiggle();
-			},
+			}
 		};
 	}
 
@@ -225,9 +241,9 @@ export class AquariumService extends Disposable implements IAquariumService {
 		const visible = !this._actionVisible.get();
 		this.setActionVisible(visible);
 		this.storageService.store(ACTION_VISIBLE_STORAGE_KEY, visible, StorageScope.APPLICATION, StorageTarget.USER);
-		this.accessibilityService.status(visible
-			? localize('aquarium.action.shown', "Aquarium action shown")
-			: localize('aquarium.action.hidden', "Aquarium action hidden"));
+		this.accessibilityService.status(
+			visible ? localize('aquarium.action.shown', 'Aquarium action shown') : localize('aquarium.action.hidden', 'Aquarium action hidden')
+		);
 		return visible;
 	}
 
@@ -307,13 +323,15 @@ export class AquariumService extends Disposable implements IAquariumService {
 	 * move: in the focused window, with motion not reduced.
 	 */
 	private canWiggle(mount: IMountedToggle): boolean {
-		return mount.hostVisible
-			&& !this.activeRef.value
-			&& this.isFeatureEnabled()
-			&& this._actionVisible.get()
-			&& !this.accessibilityService.isMotionReduced()
-			&& this.hostService.hasFocus
-			&& getWindow(mount.button) === getActiveWindow();
+		return (
+			mount.hostVisible &&
+			!this.activeRef.value &&
+			this.isFeatureEnabled() &&
+			this._actionVisible.get() &&
+			!this.accessibilityService.isMotionReduced() &&
+			this.hostService.hasFocus &&
+			getWindow(mount.button) === getActiveWindow()
+		);
 	}
 
 	/**
@@ -383,7 +401,7 @@ export class AquariumService extends Disposable implements IAquariumService {
 				streakSpan.append(String(streak));
 			} else {
 				streakSpan.classList.add('revivable');
-				streakSpan.append(localize('aquarium.reviveBadge', "{0} · Feed again to revive", revivable));
+				streakSpan.append(localize('aquarium.reviveBadge', '{0} · Feed again to revive', revivable));
 			}
 			button.appendChild(streakSpan);
 		}
@@ -397,22 +415,22 @@ export class AquariumService extends Disposable implements IAquariumService {
 	}
 
 	private getToggleLabel(active: boolean): string {
-		const base = active ? localize('aquarium.hide', "Hide Aquarium") : localize('aquarium.show', "Show Aquarium");
+		const base = active ? localize('aquarium.hide', 'Hide Aquarium') : localize('aquarium.show', 'Show Aquarium');
 		const streak = this.streak.count;
 		if (streak > 0) {
 			const hungerDescription = getFishHungerDescription(this.streak.hungerState);
 			return streak === 1
-				// allow-any-unicode-next-line
-				? localize('aquarium.streakLabel.one', "{0} — {1} — {2} day feeding streak", base, hungerDescription, streak)
-				// allow-any-unicode-next-line
-				: localize('aquarium.streakLabel.other', "{0} — {1} — {2} days feeding streak", base, hungerDescription, streak);
+				? // allow-any-unicode-next-line
+					localize('aquarium.streakLabel.one', '{0} — {1} — {2} day feeding streak', base, hungerDescription, streak)
+				: // allow-any-unicode-next-line
+					localize('aquarium.streakLabel.other', '{0} — {1} — {2} days feeding streak', base, hungerDescription, streak);
 		}
 		const revivable = this.streak.revivableCount;
 		if (revivable > 0) {
 			// A died streak that comes back to life by feeding a fish again.
 			return revivable === 1
-				? localize('aquarium.reviveLabel.one', "{0} — feed a fish to revive your {1} day streak", base, revivable)
-				: localize('aquarium.reviveLabel.other', "{0} — feed a fish to revive your {1} day streak", base, revivable);
+				? localize('aquarium.reviveLabel.one', '{0} — feed a fish to revive your {1} day streak', base, revivable)
+				: localize('aquarium.reviveLabel.other', '{0} — feed a fish to revive your {1} day streak', base, revivable);
 		}
 		return base;
 	}
@@ -423,12 +441,17 @@ export class AquariumService extends Disposable implements IAquariumService {
 			activated: boolean;
 		};
 		type AquariumToggleClassification = {
-			activated: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the toggle activated (true) or deactivated (false) the aquarium.' };
+			activated: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Whether the toggle activated (true) or deactivated (false) the aquarium.';
+			};
 			owner: 'justschen';
 			comment: 'Tracks how often users click the Agents window aquarium easter-egg toggle.';
 		};
 		this.telemetryService.publicLog2<AquariumToggleEvent, AquariumToggleClassification>('vscodeAgents.aquarium/toggle', {
-			activated: willActivate,
+			activated: willActivate
 		});
 		if (this.activeRef.value) {
 			this.deactivate(/* persist */ true);
@@ -551,7 +574,12 @@ interface IActiveAquarium extends IDisposable {
  * Returns `undefined` if the chat bar isn't available so callers can bail
  * without leaving the toggle button stuck in an "active but invisible" state.
  */
-function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbenchLayoutService, accessibilityService: IAccessibilityService, onFishFed?: () => void): IActiveAquarium | undefined {
+function createActiveAquarium(
+	mainContainer: HTMLElement,
+	layoutService: IWorkbenchLayoutService,
+	accessibilityService: IAccessibilityService,
+	onFishFed?: () => void
+): IActiveAquarium | undefined {
 	const targetWindow = getWindow(mainContainer);
 
 	// Host inside the chat bar so chat input UI naturally paints on top —
@@ -571,10 +599,12 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
 	// with opaque backgrounds (see sessionsGridContent.css). Mark the part so a scoped
 	// CSS override can clear those backgrounds and let the water layer show through.
 	sessionsContainer.classList.add('aquarium-active');
-	store.add(toDisposable(() => {
-		water.remove();
-		sessionsContainer.classList.remove('aquarium-active');
-	}));
+	store.add(
+		toDisposable(() => {
+			water.remove();
+			sessionsContainer.classList.remove('aquarium-active');
+		})
+	);
 
 	const fishLayer = $('.agents-aquarium-fish-layer');
 	water.appendChild(fishLayer);
@@ -610,14 +640,17 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
 		const size = randomBetween(FISH_MIN_SIZE, FISH_MAX_SIZE);
 		const angle = Math.random() * Math.PI * 2;
 		const speed = randomBetween(BASE_SPEED * 0.6, BASE_SPEED * 1.2);
-		const f = new Fish({
-			species: pickRandomSpecies(),
-			size,
-			positionX: randomBetween(0, Math.max(1, bounds.width - size)),
-			positionY: randomBetween(0, Math.max(1, bounds.height - size)),
-			velocityX: Math.cos(angle) * speed,
-			velocityY: Math.sin(angle) * speed,
-		}, targetWindow.document);
+		const f = new Fish(
+			{
+				species: pickRandomSpecies(),
+				size,
+				positionX: randomBetween(0, Math.max(1, bounds.width - size)),
+				positionY: randomBetween(0, Math.max(1, bounds.height - size)),
+				velocityX: Math.cos(angle) * speed,
+				velocityY: Math.sin(angle) * speed
+			},
+			targetWindow.document
+		);
 		fish.push(f);
 	}
 	// Spawn in two batches: first half synchronous (single layout pass via
@@ -657,13 +690,15 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
 		});
 		store.add(deferred);
 	}
-	store.add(toDisposable(() => {
-		for (const f of fish) {
-			f.element.remove();
-		}
-		// Tear down shared SVG defs so we don't leak across reloads.
-		disposeSharedFishDefs(targetWindow.document);
-	}));
+	store.add(
+		toDisposable(() => {
+			for (const f of fish) {
+				f.element.remove();
+			}
+			// Tear down shared SVG defs so we don't leak across reloads.
+			disposeSharedFishDefs(targetWindow.document);
+		})
+	);
 
 	const food: IFoodPellet[] = [];
 	const removeFood = (pellet: IFoodPellet) => {
@@ -681,7 +716,9 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
 	// fires for ANY descendant scroll, and updateBounds() reads layout. Mark
 	// dirty here and let the RAF tick refresh at most once per frame.
 	let boundsDirty = false;
-	const markBoundsDirty = () => { boundsDirty = true; };
+	const markBoundsDirty = () => {
+		boundsDirty = true;
+	};
 	store.add(addDisposableListener(targetWindow, EventType.RESIZE, markBoundsDirty, { passive: true }));
 	store.add(addDisposableListener(targetWindow, 'scroll', markBoundsDirty, { passive: true, capture: true }));
 
@@ -692,32 +729,36 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
 		mouseY = -1e6;
 	};
 	// Generic helpers so this also works under iOS pointer events.
-	store.add(addDisposableGenericMouseMoveListener(mainContainer, (e: MouseEvent) => {
-		mouseX = e.clientX - waterScreenOffset.left;
-		mouseY = e.clientY - waterScreenOffset.top;
-	}));
+	store.add(
+		addDisposableGenericMouseMoveListener(mainContainer, (e: MouseEvent) => {
+			mouseX = e.clientX - waterScreenOffset.left;
+			mouseY = e.clientY - waterScreenOffset.top;
+		})
+	);
 	// Both mouseleave AND pointerleave so reset works on touch/pointer-only platforms.
 	store.add(addDisposableListener(mainContainer, EventType.MOUSE_LEAVE, resetMousePosition, { passive: true }));
 	store.add(addDisposableListener(mainContainer, EventType.POINTER_LEAVE, resetMousePosition, { passive: true }));
 
-	store.add(addDisposableGenericMouseDownListener(mainContainer, (e: MouseEvent) => {
-		// Only spawn food on plain left clicks against background-ish surfaces.
-		if (e.button !== 0) {
-			return;
-		}
-		const target = e.target as HTMLElement | null;
-		if (!isBackgroundClick(target)) {
-			return;
-		}
-		// Refresh once to be safe (mousedown is rare).
-		updateBounds();
-		const dropX = e.clientX - waterScreenOffset.left;
-		const dropY = e.clientY - waterScreenOffset.top;
-		if (dropX < 0 || dropY < 0 || dropX > bounds.width || dropY > bounds.height) {
-			return;
-		}
-		spawnFood(dropX, dropY);
-	}));
+	store.add(
+		addDisposableGenericMouseDownListener(mainContainer, (e: MouseEvent) => {
+			// Only spawn food on plain left clicks against background-ish surfaces.
+			if (e.button !== 0) {
+				return;
+			}
+			const target = e.target as HTMLElement | null;
+			if (!isBackgroundClick(target)) {
+				return;
+			}
+			// Refresh once to be safe (mousedown is rare).
+			updateBounds();
+			const dropX = e.clientX - waterScreenOffset.left;
+			const dropY = e.clientY - waterScreenOffset.top;
+			if (dropX < 0 || dropY < 0 || dropX > bounds.width || dropY > bounds.height) {
+				return;
+			}
+			spawnFood(dropX, dropY);
+		})
+	);
 
 	function spawnFood(dropX: number, dropY: number): void {
 		// Cap concurrent food: drop the oldest pellet to make room.
@@ -861,8 +902,8 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
 					f.grow(FISH_GROWTH_FACTOR);
 					onFishFed?.();
 				} else {
-					accelX += (nearestPellet.positionX - centerX) / nearestDist * 200;
-					accelY += (nearestPellet.positionY - centerY) / nearestDist * 200;
+					accelX += ((nearestPellet.positionX - centerX) / nearestDist) * 200;
+					accelY += ((nearestPellet.positionY - centerY) / nearestDist) * 200;
 				}
 			}
 
@@ -889,13 +930,15 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
 		}
 	}
 
-	store.add(accessibilityService.onDidChangeReducedMotion(() => {
-		if (accessibilityService.isMotionReduced()) {
-			stopAnimation();
-		} else {
-			startAnimation();
-		}
-	}));
+	store.add(
+		accessibilityService.onDidChangeReducedMotion(() => {
+			if (accessibilityService.isMotionReduced()) {
+				stopAnimation();
+			} else {
+				startAnimation();
+			}
+		})
+	);
 	store.add(toDisposable(() => stopAnimation()));
 	startAnimation();
 
@@ -915,8 +958,7 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
 	});
 	store.add(fadeIn);
 
-	const result = new class extends Disposable implements IActiveAquarium {
-
+	const result = new (class extends Disposable implements IActiveAquarium {
 		constructor() {
 			super();
 			this._register(store);
@@ -949,7 +991,7 @@ function createActiveAquarium(mainContainer: HTMLElement, layoutService: IWorkbe
 				this.dispose();
 			});
 		}
-	};
+	})();
 
 	return result;
 }
@@ -959,7 +1001,11 @@ function isBackgroundClick(target: HTMLElement | null): boolean {
 	if (!target) {
 		return false;
 	}
-	if (target.closest('input, textarea, select, button, a, [role="button"], [role="link"], [role="textbox"], [role="combobox"], [role="menuitem"], [role="tab"], .monaco-editor, .scroll-decoration, .monaco-list-row')) {
+	if (
+		target.closest(
+			'input, textarea, select, button, a, [role="button"], [role="link"], [role="textbox"], [role="combobox"], [role="menuitem"], [role="tab"], .monaco-editor, .scroll-decoration, .monaco-list-row'
+		)
+	) {
 		return false;
 	}
 	return true;
@@ -986,13 +1032,13 @@ function addIconClasses(element: HTMLElement, icon: ThemeIcon): void {
 function getFishHungerDescription(state: FishHungerState): string {
 	switch (state) {
 		case 'happy':
-			return localize('aquarium.hunger.happy', "fish is happy");
+			return localize('aquarium.hunger.happy', 'fish is happy');
 		case 'neutral':
-			return localize('aquarium.hunger.neutral', "fish is getting hungry");
+			return localize('aquarium.hunger.neutral', 'fish is getting hungry');
 		case 'sad':
-			return localize('aquarium.hunger.sad', "fish is hungry");
+			return localize('aquarium.hunger.sad', 'fish is hungry');
 		case 'verySad':
-			return localize('aquarium.hunger.verySad', "fish is starving");
+			return localize('aquarium.hunger.verySad', 'fish is starving');
 	}
 }
 

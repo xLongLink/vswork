@@ -45,7 +45,10 @@ export type VoiceWalkthroughVersion = 'handsFree' | 'keyboardHold' | 'buttonHold
  * single source of truth for *which* segment is highlighted — distinct from whether
  * that mode is currently active (listening / connected / speaking).
  */
-export const CHAT_VOICE_INPUT_MODE = new RawContextKey<VoiceInputMode>('chatVoiceInputMode', 'voice', { type: 'string', description: localize('chatVoiceInputMode', "The currently selected voice input mode in the chat input (dictation or voice).") });
+export const CHAT_VOICE_INPUT_MODE = new RawContextKey<VoiceInputMode>('chatVoiceInputMode', 'voice', {
+	type: 'string',
+	description: localize('chatVoiceInputMode', 'The currently selected voice input mode in the chat input (dictation or voice).')
+});
 
 const STORAGE_KEY = 'chat.voiceInputMode.selected';
 
@@ -101,7 +104,6 @@ interface IVoiceWalkthrough {
 }
 
 export class VoiceInputModeService extends Disposable implements IVoiceInputModeService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _selectedMode: ISettableObservable<VoiceInputMode>;
@@ -129,7 +131,7 @@ export class VoiceInputModeService extends Disposable implements IVoiceInputMode
 		@IStorageService private readonly storageService: IStorageService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IChatSpeechToTextService chatSpeechToTextService: IChatSpeechToTextService,
+		@IChatSpeechToTextService chatSpeechToTextService: IChatSpeechToTextService
 	) {
 		super();
 
@@ -138,34 +140,42 @@ export class VoiceInputModeService extends Disposable implements IVoiceInputMode
 		this._selectedMode = observableValue<VoiceInputMode>(this, initial);
 		this.selectedMode = this._selectedMode;
 
-		this.voiceAvailable = observableFromEvent(this,
+		this.voiceAvailable = observableFromEvent(
+			this,
 			Event.any(configurationService.onDidChangeConfiguration, contextKeyService.onDidChangeContext),
-			() => configurationService.getValue<boolean>('agents.voice.enabled') === true
-				&& ChatContextKeys.enabled.getValue(contextKeyService) === true
-				&& AGENTS_VOICE_ENTITLED.evaluate({ getValue: key => contextKeyService.getContextKeyValue(key) })
-				&& configurationService.getValue<boolean>(AgentsVoiceSettingId.ShowButton) !== false);
+			() =>
+				configurationService.getValue<boolean>('agents.voice.enabled') === true &&
+				ChatContextKeys.enabled.getValue(contextKeyService) === true &&
+				AGENTS_VOICE_ENTITLED.evaluate({ getValue: key => contextKeyService.getContextKeyValue(key) }) &&
+				configurationService.getValue<boolean>(AgentsVoiceSettingId.ShowButton) !== false
+		);
 
 		// The dictation segment drives built-in on-device dictation
 		// (`workbench.action.chat.toggleSpeechToText`). `isConfigured` already
 		// requires native on-device transcription support (false on web) and the
 		// `chat.speechToText.enabled` kill-switch, so the segment only appears
 		// where clicking it can actually dictate.
-		this.dictationAvailable = observableFromEvent(this,
+		this.dictationAvailable = observableFromEvent(
+			this,
 			Event.any(configurationService.onDidChangeConfiguration, contextKeyService.onDidChangeContext),
-			() => chatSpeechToTextService.isConfigured
-				&& configurationService.getValue<boolean>(DictationSettingId.ShowButton) !== false);
+			() => chatSpeechToTextService.isConfigured && configurationService.getValue<boolean>(DictationSettingId.ShowButton) !== false
+		);
 
 		// Hands-free mirrors the voice controller's auto-listen source of truth
 		// (`agents.voice.handsFree`, default true). In manual (non-hands-free)
 		// mode the pill shows a dedicated listen cell to start/stop each turn.
-		this.handsFree = observableFromEvent(this,
+		this.handsFree = observableFromEvent(
+			this,
 			configurationService.onDidChangeConfiguration,
-			() => configurationService.getValue<boolean>('agents.voice.handsFree') !== false);
+			() => configurationService.getValue<boolean>('agents.voice.handsFree') !== false
+		);
 
 		this._contextKey = CHAT_VOICE_INPUT_MODE.bindTo(contextKeyService);
-		this._register(autorun(reader => {
-			this._contextKey.set(this._selectedMode.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				this._contextKey.set(this._selectedMode.read(reader));
+			})
+		);
 	}
 
 	setSelectedMode(mode: VoiceInputMode): void {
@@ -194,11 +204,11 @@ export class VoiceInputModeService extends Disposable implements IVoiceInputMode
 				{ state: 'idle', ms: 1400 },
 				{ state: 'listening', ms: 2800 },
 				{ state: 'speaking', ms: 2800 },
-				{ state: 'listening', ms: 1600 },   // barge-in
+				{ state: 'listening', ms: 1600 }, // barge-in
 				{ state: 'speaking', ms: 2400 },
 				{ state: 'idle', ms: 1600 },
-				{ state: 'off', ms: 1600 },
-			],
+				{ state: 'off', ms: 1600 }
+			]
 		},
 		// Keyboard hold-to-talk (walkie-talkie): hold the keybinding to talk; the button
 		// only connects/disconnects.
@@ -207,15 +217,15 @@ export class VoiceInputModeService extends Disposable implements IVoiceInputMode
 			steps: [
 				{ state: 'off', ms: 1600 },
 				{ state: 'connecting', ms: 1400 },
-				{ state: 'idle', ms: 2400 },        // "Hold ⌘⇧Space to talk"
-				{ state: 'listening', ms: 2800 },   // key held
-				{ state: 'speaking', ms: 2800 },    // reply
+				{ state: 'idle', ms: 2400 }, // "Hold ⌘⇧Space to talk"
+				{ state: 'listening', ms: 2800 }, // key held
+				{ state: 'speaking', ms: 2800 }, // reply
 				{ state: 'idle', ms: 1800 },
 				{ state: 'listening', ms: 2600 },
 				{ state: 'speaking', ms: 2400 },
 				{ state: 'idle', ms: 1600 },
-				{ state: 'off', ms: 1600 },
-			],
+				{ state: 'off', ms: 1600 }
+			]
 		},
 		// Button hold-to-talk: hold the voice button to talk; a quick tap disconnects. The
 		// idle+hover step previews the tap-to-disconnect affordance.
@@ -225,15 +235,15 @@ export class VoiceInputModeService extends Disposable implements IVoiceInputMode
 				{ state: 'off', ms: 1600 },
 				{ state: 'connecting', ms: 1400 },
 				{ state: 'idle', ms: 2200 },
-				{ state: 'idle', hover: true, ms: 1800 },   // tap-to-disconnect preview
-				{ state: 'listening', ms: 2800 },           // button held
+				{ state: 'idle', hover: true, ms: 1800 }, // tap-to-disconnect preview
+				{ state: 'listening', ms: 2800 }, // button held
 				{ state: 'speaking', ms: 2800 },
 				{ state: 'idle', ms: 1800 },
 				{ state: 'listening', ms: 2600 },
 				{ state: 'speaking', ms: 2400 },
 				{ state: 'idle', ms: 1600 },
-				{ state: 'off', ms: 1600 },
-			],
+				{ state: 'off', ms: 1600 }
+			]
 		},
 		// Click-to-toggle listening: tap to start listening, tap again to stop.
 		clickToggle: {
@@ -242,15 +252,15 @@ export class VoiceInputModeService extends Disposable implements IVoiceInputMode
 				{ state: 'off', ms: 1600 },
 				{ state: 'connecting', ms: 1400 },
 				{ state: 'idle', ms: 2000 },
-				{ state: 'listening', ms: 2800 },   // tapped on
-				{ state: 'idle', ms: 1800 },        // tapped off
+				{ state: 'listening', ms: 2800 }, // tapped on
+				{ state: 'idle', ms: 1800 }, // tapped off
 				{ state: 'listening', ms: 2600 },
-				{ state: 'speaking', ms: 2800 },    // reply
+				{ state: 'speaking', ms: 2800 }, // reply
 				{ state: 'listening', ms: 1800 },
 				{ state: 'idle', ms: 1600 },
-				{ state: 'off', ms: 1600 },
-			],
-		},
+				{ state: 'off', ms: 1600 }
+			]
+		}
 	};
 
 	private static readonly WALK_STEP_MS = 2400;

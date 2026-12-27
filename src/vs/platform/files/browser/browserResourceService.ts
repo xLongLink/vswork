@@ -32,17 +32,24 @@ export class BrowserResourceService extends Disposable implements IBrowserResour
 
 	constructor(
 		private readonly resourceUriProvider: ((resourceId: string, resource: URI) => URI) | undefined,
-		@IFileService private readonly fileService: IFileService,
+		@IFileService private readonly fileService: IFileService
 	) {
 		super();
-		this._register(toDisposable(() => {
-			for (const entry of this.objectUrls.values()) {
-				void entry.value.then(uri => URL.revokeObjectURL(uri.toString(true)), () => { /* No URL was created. */ });
-			}
-			this.objectUrls.clear();
-			this.resources.clear();
-			this.resourceIds.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const entry of this.objectUrls.values()) {
+					void entry.value.then(
+						uri => URL.revokeObjectURL(uri.toString(true)),
+						() => {
+							/* No URL was created. */
+						}
+					);
+				}
+				this.objectUrls.clear();
+				this.resources.clear();
+				this.resourceIds.clear();
+			})
+		);
 	}
 
 	registerScheme(scheme: string): IDisposable {
@@ -51,19 +58,22 @@ export class BrowserResourceService extends Disposable implements IBrowserResour
 		}
 		const registration = FileAccess.registerBrowserUriProvider(scheme, {
 			uriToBrowserUri: this.resourceUriProvider ? resource => this.createResourceUri(resource) : undefined,
-			resolve: resource => this.resolve(resource)!,
+			resolve: resource => this.resolve(resource)!
 		});
 		this.schemes.add(scheme);
-		this.registrations.set(scheme, toDisposable(() => {
-			registration.dispose();
-			this.schemes.delete(scheme);
-			for (const [resource, id] of this.resourceIds) {
-				if (resource.scheme === scheme) {
-					this.resourceIds.delete(resource);
-					this.resources.delete(id);
+		this.registrations.set(
+			scheme,
+			toDisposable(() => {
+				registration.dispose();
+				this.schemes.delete(scheme);
+				for (const [resource, id] of this.resourceIds) {
+					if (resource.scheme === scheme) {
+						this.resourceIds.delete(resource);
+						this.resources.delete(id);
+					}
 				}
-			}
-		}));
+			})
+		);
 		return toDisposable(() => this.registrations.deleteAndDispose(scheme));
 	}
 
@@ -91,7 +101,7 @@ export class BrowserResourceService extends Disposable implements IBrowserResour
 			return undefined;
 		}
 		if (this.resourceUriProvider) {
-			return Promise.resolve({ object: this.createResourceUri(resource), dispose: () => { } });
+			return Promise.resolve({ object: this.createResourceUri(resource), dispose: () => {} });
 		}
 		return this.acquireObjectUrl(resource);
 	}
@@ -110,7 +120,12 @@ export class BrowserResourceService extends Disposable implements IBrowserResour
 			queueMicrotask(() => {
 				if (current.references === 0 && this.objectUrls.get(resource) === current) {
 					this.objectUrls.delete(resource);
-					void current.value.then(uri => URL.revokeObjectURL(uri.toString(true)), () => { /* No URL was created. */ });
+					void current.value.then(
+						uri => URL.revokeObjectURL(uri.toString(true)),
+						() => {
+							/* No URL was created. */
+						}
+					);
 				}
 			});
 		});

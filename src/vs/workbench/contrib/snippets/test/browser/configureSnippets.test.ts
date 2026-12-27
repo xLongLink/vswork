@@ -9,7 +9,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { promoteActiveLanguage } from '../../browser/commands/configureSnippets.js';
 
 suite('Configure Snippets', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	type TestPick = { label: string; filepath: URI };

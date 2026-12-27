@@ -28,14 +28,10 @@ const execFileAsync = promisify(execFile);
 				await writeFile(join(userData, 'preload.mjs'), `import ${JSON.stringify(pathToFileURL(preload).href)};\n`);
 				const executable = process.env['VSCODE_TEST_ELECTRON_PATH'];
 				assert.ok(executable, 'The GPU integration test requires the Electron test runner');
-				const { stdout } = await execFileAsync(executable, [
-					fixture,
-					`--gpu-test-user-data=${userData}`,
-					`--gpu-test-mode=${mode}`,
-				], {
+				const { stdout } = await execFileAsync(executable, [fixture, `--gpu-test-user-data=${userData}`, `--gpu-test-mode=${mode}`], {
 					env: { ...process.env, ELECTRON_RUN_AS_NODE: undefined, NODE_OPTIONS: undefined },
 					timeout: 75_000,
-					maxBuffer: 4 * 1024 * 1024,
+					maxBuffer: 4 * 1024 * 1024
 				});
 				assert.strictEqual(stdout.trim(), 'GPU process integration passed');
 			} finally {

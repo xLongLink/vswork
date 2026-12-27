@@ -9,22 +9,25 @@ import { type ITerminalSandboxCommandRule, matchesTerminalSandboxCommandRule } f
 
 export const enum TerminalSandboxRuntimeConfigurationOperation {
 	GnuPG = 'gnupg',
-	Node = 'node',
+	Node = 'node'
 }
 
 const terminalSandboxRuntimeConfigurationCommandRules: readonly ITerminalSandboxCommandRule<TerminalSandboxRuntimeConfigurationOperation>[] = [
 	{
 		keywords: ['node', 'npm', 'npx', 'pnpm', 'yarn', 'corepack', 'bun', 'deno', 'nvm', 'volta', 'fnm', 'asdf', 'mise'],
-		value: TerminalSandboxRuntimeConfigurationOperation.Node,
+		value: TerminalSandboxRuntimeConfigurationOperation.Node
 	},
 	{
 		keywords: ['git'],
 		value: TerminalSandboxRuntimeConfigurationOperation.GnuPG,
-		condition: ({ os }) => os !== OperatingSystem.Windows,
-	},
+		condition: ({ os }) => os !== OperatingSystem.Windows
+	}
 ];
 
-function getTerminalSandboxRuntimeConfigurationForOperation(operation: TerminalSandboxRuntimeConfigurationOperation, os: OperatingSystem): Record<string, unknown> {
+function getTerminalSandboxRuntimeConfigurationForOperation(
+	operation: TerminalSandboxRuntimeConfigurationOperation,
+	os: OperatingSystem
+): Record<string, unknown> {
 	switch (operation) {
 		case TerminalSandboxRuntimeConfigurationOperation.GnuPG:
 			switch (os) {
@@ -38,12 +41,8 @@ function getTerminalSandboxRuntimeConfigurationForOperation(operation: TerminalS
 							allowAllUnixSockets: true
 						},
 						filesystem: {
-							allowRead: [
-								'~/.gnupg'
-							],
-							allowWrite: [
-								'~/.gnupg'
-							]
+							allowRead: ['~/.gnupg'],
+							allowWrite: ['~/.gnupg']
 						}
 					};
 			}
@@ -57,16 +56,17 @@ function getTerminalSandboxRuntimeConfigurationForOperation(operation: TerminalS
 				default:
 					return {
 						filesystem: {
-							allowWrite: [
-								'~/.volta/'
-							]
+							allowWrite: ['~/.volta/']
 						}
 					};
 			}
 	}
 }
 
-export function getTerminalSandboxRuntimeConfigurationForCommands(os: OperatingSystem, commandDetails: readonly ITerminalSandboxCommand[]): Record<string, unknown> {
+export function getTerminalSandboxRuntimeConfigurationForCommands(
+	os: OperatingSystem,
+	commandDetails: readonly ITerminalSandboxCommand[]
+): Record<string, unknown> {
 	const operations = new Set<TerminalSandboxRuntimeConfigurationOperation>();
 	for (const command of commandDetails) {
 		for (const rule of terminalSandboxRuntimeConfigurationCommandRules) {
@@ -83,7 +83,10 @@ export function getTerminalSandboxRuntimeConfigurationForCommands(os: OperatingS
 	return configuration;
 }
 
-function shouldApplyRuntimeConfigurationOperation(operation: TerminalSandboxRuntimeConfigurationOperation, commandDetails: readonly ITerminalSandboxCommand[]): boolean {
+function shouldApplyRuntimeConfigurationOperation(
+	operation: TerminalSandboxRuntimeConfigurationOperation,
+	commandDetails: readonly ITerminalSandboxCommand[]
+): boolean {
 	switch (operation) {
 		case TerminalSandboxRuntimeConfigurationOperation.GnuPG:
 			// Docker socket access can grant host-level privileges, so do not allow all Unix

@@ -116,7 +116,6 @@ const EMPTY_DATA: IWorkspaceSettingsData = { marketplaces: [], enabledPlugins: n
  * folders. Watches for changes and exposes results as an observable.
  */
 class WorkspaceSettingsReader extends Disposable {
-
 	private readonly _data = observableValue<IWorkspaceSettingsData>('data', EMPTY_DATA);
 	readonly data: IObservable<IWorkspaceSettingsData> = this._data;
 
@@ -126,38 +125,42 @@ class WorkspaceSettingsReader extends Disposable {
 		logPrefix: string,
 		fileService: IFileService,
 		workspaceContextService: IWorkspaceContextService,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		super();
 
-		const settingsDirs = observableFromEvent(
-			this,
-			workspaceContextService.onDidChangeWorkspaceFolders,
-			() => workspaceContextService.getWorkspace().folders.map(f => f.uri.path ? joinPath(f.uri, configFolder) : joinPath(f.uri.with({ path: '/' }), configFolder)),
+		const settingsDirs = observableFromEvent(this, workspaceContextService.onDidChangeWorkspaceFolders, () =>
+			workspaceContextService
+				.getWorkspace()
+				.folders.map(f => (f.uri.path ? joinPath(f.uri, configFolder) : joinPath(f.uri.with({ path: '/' }), configFolder)))
 		);
 
 		const watcherStore = this._register(new DisposableStore());
-		this._register(autorun(reader => {
-			const dirs = settingsDirs.read(reader);
-			watcherStore.clear();
+		this._register(
+			autorun(reader => {
+				const dirs = settingsDirs.read(reader);
+				watcherStore.clear();
 
-			// Coalesce rapid file-change events into a single read.
-			const scheduler = new RunOnceScheduler(() => this._readSettings(dirs, logPrefix, fileService), 100);
-			watcherStore.add(scheduler);
+				// Coalesce rapid file-change events into a single read.
+				const scheduler = new RunOnceScheduler(() => this._readSettings(dirs, logPrefix, fileService), 100);
+				watcherStore.add(scheduler);
 
-			for (const dir of dirs) {
-				const watcher = fileService.createWatcher(dir, { recursive: false, excludes: [] });
-				watcherStore.add(watcher);
-				watcherStore.add(watcher.onDidChange(e => {
-					if (e.affects(joinPath(dir, SETTINGS_FILENAME)) || e.affects(joinPath(dir, SETTINGS_LOCAL_FILENAME))) {
-						scheduler.schedule();
-					}
-				}));
-			}
+				for (const dir of dirs) {
+					const watcher = fileService.createWatcher(dir, { recursive: false, excludes: [] });
+					watcherStore.add(watcher);
+					watcherStore.add(
+						watcher.onDidChange(e => {
+							if (e.affects(joinPath(dir, SETTINGS_FILENAME)) || e.affects(joinPath(dir, SETTINGS_LOCAL_FILENAME))) {
+								scheduler.schedule();
+							}
+						})
+					);
+				}
 
-			// Perform initial read immediately.
-			this._readSettings(dirs, logPrefix, fileService);
-		}));
+				// Perform initial read immediately.
+				this._readSettings(dirs, logPrefix, fileService);
+			})
+		);
 	}
 
 	private async _readSettings(dirs: readonly URI[], logPrefix: string, fileService: IFileService): Promise<void> {
@@ -211,19 +214,17 @@ export class WorkspacePluginSettingsService extends Disposable implements IWorks
 	constructor(
 		@IFileService fileService: IFileService,
 		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 
-		const claudeReader = this._register(new WorkspaceSettingsReader(
-			CLAUDE_CONFIG_FOLDER, '[ClaudePluginSettings]',
-			fileService, workspaceContextService, logService,
-		));
+		const claudeReader = this._register(
+			new WorkspaceSettingsReader(CLAUDE_CONFIG_FOLDER, '[ClaudePluginSettings]', fileService, workspaceContextService, logService)
+		);
 
-		const copilotReader = this._register(new WorkspaceSettingsReader(
-			COPILOT_CONFIG_FOLDER, '[CopilotPluginSettings]',
-			fileService, workspaceContextService, logService,
-		));
+		const copilotReader = this._register(
+			new WorkspaceSettingsReader(COPILOT_CONFIG_FOLDER, '[CopilotPluginSettings]', fileService, workspaceContextService, logService)
+		);
 
 		// Merge marketplaces from all readers, deduplicating by canonical ID.
 		this.extraMarketplaces = derived(reader => {

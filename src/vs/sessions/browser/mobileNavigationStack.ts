@@ -17,7 +17,6 @@ type MobileNavigationEntry = { readonly layer: MobileNavigationLayer } | { reado
  * therefore cannot rewind history underneath a replacement or another sheet.
  */
 export class MobileNavigationStack extends Disposable {
-
 	private readonly _stack: MobileNavigationEntry[] = [];
 	private _pendingHistoryPop = false;
 
@@ -26,7 +25,7 @@ export class MobileNavigationStack extends Disposable {
 
 	constructor(
 		private readonly _history: Pick<History, 'state' | 'pushState' | 'back'> = mainWindow.history,
-		onPopState: Event<Pick<PopStateEvent, 'state'>> = Event.fromDOMEventEmitter<PopStateEvent>(mainWindow, 'popstate'),
+		onPopState: Event<Pick<PopStateEvent, 'state'>> = Event.fromDOMEventEmitter<PopStateEvent>(mainWindow, 'popstate')
 	) {
 		super();
 
@@ -63,9 +62,7 @@ export class MobileNavigationStack extends Disposable {
 	}
 
 	peek(): MobileNavigationEntry['layer'] | undefined {
-		return this._stack.length > 0
-			? this._stack[this._stack.length - 1].layer
-			: undefined;
+		return this._stack.length > 0 ? this._stack[this._stack.length - 1].layer : undefined;
 	}
 
 	has(layer: MobileNavigationLayer): boolean {
@@ -81,7 +78,10 @@ export class MobileNavigationStack extends Disposable {
 	}
 
 	private _clearSheets(): void {
-		const sheets = this._stack.splice(0).reverse().filter(entry => entry.layer === 'sheet');
+		const sheets = this._stack
+			.splice(0)
+			.reverse()
+			.filter(entry => entry.layer === 'sheet');
 		dispose(sheets.map(entry => toDisposable(entry.dismiss)));
 	}
 

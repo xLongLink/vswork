@@ -9,7 +9,11 @@ import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { constObservable, IReader, ISettableObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
-import { IAgentHostTerminalCreateOptions, IAgentHostTerminalProfileInfo, IAgentHostTerminalService } from '../../../../../workbench/contrib/terminal/browser/agentHostTerminalService.js';
+import {
+	IAgentHostTerminalCreateOptions,
+	IAgentHostTerminalProfileInfo,
+	IAgentHostTerminalService
+} from '../../../../../workbench/contrib/terminal/browser/agentHostTerminalService.js';
 import { ITerminalProfileService, TERMINAL_VIEW_ID, TerminalCommandId } from '../../../../../workbench/contrib/terminal/common/terminal.js';
 import { ISessionsProvidersService } from '../../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
@@ -19,11 +23,22 @@ import { mock, upcastPartial } from '../../../../../base/test/common/mock.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { NullLogService, ILogService } from '../../../../../platform/log/common/log.js';
 import { ITerminalGroup, ITerminalGroupService, ITerminalInstance, ITerminalService } from '../../../../../workbench/contrib/terminal/browser/terminal.js';
-import { ITerminalCapabilityStore, ICommandDetectionCapability, TerminalCapability } from '../../../../../platform/terminal/common/capabilities/capabilities.js';
+import {
+	ITerminalCapabilityStore,
+	ICommandDetectionCapability,
+	TerminalCapability
+} from '../../../../../platform/terminal/common/capabilities/capabilities.js';
 import { TerminalLocation } from '../../../../../platform/terminal/common/terminal.js';
 import { toAgentHostUri } from '../../../../../platform/agentHost/common/agentHostUri.js';
 import { AgentSessionProviders } from '../../../../../workbench/contrib/chat/browser/agentSessions/agentSessions.js';
-import { ChatInteractivity, IChat, ISession, ISessionWorkspace, SessionRemoteConnectionFailureReason, SessionRemoteConnectionStatus } from '../../../../../workbench/services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	IChat,
+	ISession,
+	ISessionWorkspace,
+	SessionRemoteConnectionFailureReason,
+	SessionRemoteConnectionStatus
+} from '../../../../../workbench/services/sessions/common/session.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { SessionsTerminalContribution } from '../../browser/sessionsTerminalContribution.js';
 import { TestPathService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
@@ -93,23 +108,34 @@ function makeAgentSession(opts: {
 	providerId?: string;
 	remoteConnectionStatus?: SessionRemoteConnectionStatus;
 }): TestActiveSession {
-	const folder = opts.repository || opts.worktree ? {
-		root: opts.repository ?? opts.worktree!,
-		workingDirectory: opts.worktree ?? opts.repository!,
-		name: 'test',
-		description: undefined,
-		gitRepository: { uri: opts.repository ?? opts.worktree!, workTreeUri: opts.worktree, baseBranchName: undefined, gitHubInfo: constObservable(undefined) },
-	} : undefined;
-	const workspace = observableValue('test.workspace', folder
-		? {
-			uri: folder.root,
-			label: 'test',
-			icon: Codicon.repo,
-			folders: [folder],
-			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false
-		} satisfies ISessionWorkspace
-		: undefined);
+	const folder =
+		opts.repository || opts.worktree
+			? {
+					root: opts.repository ?? opts.worktree!,
+					workingDirectory: opts.worktree ?? opts.repository!,
+					name: 'test',
+					description: undefined,
+					gitRepository: {
+						uri: opts.repository ?? opts.worktree!,
+						workTreeUri: opts.worktree,
+						baseBranchName: undefined,
+						gitHubInfo: constObservable(undefined)
+					}
+				}
+			: undefined;
+	const workspace = observableValue(
+		'test.workspace',
+		folder
+			? ({
+					uri: folder.root,
+					label: 'test',
+					icon: Codicon.repo,
+					folders: [folder],
+					requiresWorkspaceTrust: false,
+					isVirtualWorkspace: false
+				} satisfies ISessionWorkspace)
+			: undefined
+	);
 	const chat = {
 		resource: URI.parse('file:///session'),
 		createdAt: new Date(),
@@ -127,7 +153,7 @@ function makeAgentSession(opts: {
 		interactivity: observableValue('test.interactivity', ChatInteractivity.Full),
 		checkpoints: observableValue('test.checkpoints', undefined),
 		lastTurnEnd: observableValue('test.lastTurnEnd', undefined),
-		description: observableValue('test.description', undefined),
+		description: observableValue('test.description', undefined)
 	} satisfies IChat;
 	const session = {
 		sessionId: opts.sessionId ?? 'test:session',
@@ -162,27 +188,39 @@ function makeAgentSession(opts: {
 		closedChats: constObservable([]),
 		lastClosedChat: undefined,
 		visibleChatTabs: constObservable([chat]),
-		shouldShowChatTabs: constObservable(false),
+		shouldShowChatTabs: constObservable(false)
 	} satisfies TestActiveSession;
 	return session;
 }
 
 function makeNonAgentSession(opts: { repository?: URI; worktree?: URI; providerType?: string; sessionId?: string }): ITestSessionWithChat {
-	const folder = opts.repository || opts.worktree ? {
-		root: opts.repository ?? opts.worktree!,
-		workingDirectory: opts.worktree ?? opts.repository!,
-		name: 'test',
-		description: undefined,
-		gitRepository: { uri: opts.repository ?? opts.worktree!, workTreeUri: opts.worktree, baseBranchName: undefined, gitHubInfo: constObservable(undefined) },
-	} : undefined;
-	const workspace = observableValue('test.workspace', folder
-		? {
-			uri: folder.root,
-			label: 'test',
-			icon: Codicon.repo,
-			folders: [folder],
-			requiresWorkspaceTrust: false,
-		} as ISessionWorkspace : undefined);
+	const folder =
+		opts.repository || opts.worktree
+			? {
+					root: opts.repository ?? opts.worktree!,
+					workingDirectory: opts.worktree ?? opts.repository!,
+					name: 'test',
+					description: undefined,
+					gitRepository: {
+						uri: opts.repository ?? opts.worktree!,
+						workTreeUri: opts.worktree,
+						baseBranchName: undefined,
+						gitHubInfo: constObservable(undefined)
+					}
+				}
+			: undefined;
+	const workspace = observableValue(
+		'test.workspace',
+		folder
+			? ({
+					uri: folder.root,
+					label: 'test',
+					icon: Codicon.repo,
+					folders: [folder],
+					requiresWorkspaceTrust: false
+				} as ISessionWorkspace)
+			: undefined
+	);
 	const chat: IChat = {
 		resource: URI.parse('file:///session'),
 		createdAt: new Date(),
@@ -200,7 +238,7 @@ function makeNonAgentSession(opts: { repository?: URI; worktree?: URI; providerT
 		interactivity: observableValue('test.interactivity', ChatInteractivity.Full),
 		checkpoints: observableValue('test.checkpoints', undefined),
 		lastTurnEnd: observableValue('test.lastTurnEnd', undefined),
-		description: observableValue('test.description', undefined),
+		description: observableValue('test.description', undefined)
 	} satisfies IChat;
 	const session = {
 		sessionId: opts.sessionId ?? 'test:non-agent',
@@ -233,7 +271,7 @@ function makeNonAgentSession(opts: { repository?: URI; worktree?: URI; providerT
 		closedChats: constObservable([]),
 		lastClosedChat: undefined,
 		visibleChatTabs: constObservable([chat]),
-		shouldShowChatTabs: constObservable(false),
+		shouldShowChatTabs: constObservable(false)
 	} satisfies ITestSessionWithChat;
 	return session;
 }
@@ -256,9 +294,15 @@ function makeTerminalInstance(id: number, cwd: string): TestTerminalInstance {
 
 	return {
 		instanceId: id,
-		get isDisposed() { return isDisposed; },
-		get shellLaunchConfig() { return shellLaunchConfig; },
-		get processReady() { return processReady; },
+		get isDisposed() {
+			return isDisposed;
+		},
+		get shellLaunchConfig() {
+			return shellLaunchConfig;
+		},
+		get processReady() {
+			return processReady;
+		},
 		target: TerminalLocation.Panel,
 		onDisposed: Event.None,
 		onExit: Event.None,
@@ -280,9 +324,11 @@ function makeTerminalInstance(id: number, cwd: string): TestTerminalInstance {
 		_testSetProcessStarting() {
 			const ready = new DeferredPromise<void>();
 			processStarting = true;
-			processReady = ready.p.then(() => { processStarting = false; });
+			processReady = ready.p.then(() => {
+				processStarting = false;
+			});
 			return ready;
-		},
+		}
 	} as unknown as TestTerminalInstance;
 }
 
@@ -377,154 +423,208 @@ suite('SessionsTerminalContribution', () => {
 
 		instantiationService.stub(ILogService, logService);
 
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override readonly onDidChangeSessions = onDidChangeSessions.event;
-			override readonly onDidReplaceSession = onDidReplaceSession.event;
-			override readonly onDidReplaceNewDraftSession = onDidReplaceNewDraftSession.event;
-			override readonly onDidDiscardNewSession = onDidDiscardNewSession.event;
-			override getSessions(): ISession[] { return [...allSessions]; }
-		});
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSessionObs;
-		});
-		instantiationService.stub(ISessionHostService, sessionHostServiceOf(store, { mainWindowActiveSession: activeSessionObs, gridShown: constObservable([]), windowSessions: constObservable([]) }));
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override readonly onDidChangeSessions = onDidChangeSessions.event;
+				override readonly onDidReplaceSession = onDidReplaceSession.event;
+				override readonly onDidReplaceNewDraftSession = onDidReplaceNewDraftSession.event;
+				override readonly onDidDiscardNewSession = onDidDiscardNewSession.event;
+				override getSessions(): ISession[] {
+					return [...allSessions];
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSessionObs;
+			})()
+		);
+		instantiationService.stub(
+			ISessionHostService,
+			sessionHostServiceOf(store, { mainWindowActiveSession: activeSessionObs, gridShown: constObservable([]), windowSessions: constObservable([]) })
+		);
 		activeCustomViewObs = observableValue<ICustomViewDescriptor | undefined>('activeCustomView', undefined);
-		instantiationService.stub(ICustomViewService, new class extends mock<ICustomViewService>() {
-			override readonly activeCustomView = activeCustomViewObs;
-			override readonly activeCustomViewOpen = activeCustomViewObs.map(descriptor => descriptor ? { descriptor, source: 'explicit' as const } : undefined);
-		});
+		instantiationService.stub(
+			ICustomViewService,
+			new (class extends mock<ICustomViewService>() {
+				override readonly activeCustomView = activeCustomViewObs;
+				override readonly activeCustomViewOpen = activeCustomViewObs.map(descriptor =>
+					descriptor ? { descriptor, source: 'explicit' as const } : undefined
+				);
+			})()
+		);
 
-		instantiationService.stub(ITerminalService, new class extends mock<ITerminalService>() {
-			override onDidCreateInstance = onDidCreateInstance.event;
-			override onDidDisposeInstance = onDidDisposeInstance.event;
-			override get instances(): readonly ITerminalInstance[] {
-				return [...terminalInstances.values()];
-			}
-			override get foregroundInstances(): readonly ITerminalInstance[] {
-				return [...terminalInstances.values()].filter(i => !backgroundedInstances.has(i.instanceId));
-			}
-			override get activeInstance(): ITerminalInstance | undefined {
-				return activeInstanceId !== undefined ? terminalInstances.get(activeInstanceId) : undefined;
-			}
-			override setPanelDefaultCwd(cwd: Promise<URI> | undefined): void {
-				localDefaultCwdCalls.push(cwd);
-			}
-			override getPanelDefaultCwd(): Promise<URI> | undefined {
-				return localDefaultCwdCalls.at(-1);
-			}
-			override async createTerminal(opts?: any): Promise<ITerminalInstance> {
-				const cwdUri: URI | undefined = opts?.config?.cwd;
-				const cwdStr = cwdUri?.fsPath ?? '';
-				terminalCreationStarted.push(cwdStr);
-				await terminalCreationBarriers.get(cwdStr)?.p;
-				const id = nextInstanceId++;
-				const instance = makeTerminalInstance(id, cwdStr);
-				createdTerminals.push({ cwd: opts?.config?.cwd });
-				terminalInstances.set(id, instance);
-				if (disposeOnCreatePaths.has(cwdStr)) {
-					instance._testSetDisposed(true);
-					terminalInstances.delete(id);
+		instantiationService.stub(
+			ITerminalService,
+			new (class extends mock<ITerminalService>() {
+				override onDidCreateInstance = onDidCreateInstance.event;
+				override onDidDisposeInstance = onDidDisposeInstance.event;
+				override get instances(): readonly ITerminalInstance[] {
+					return [...terminalInstances.values()];
 				}
-				return instance;
-			}
-			override getInstanceFromId(id: number): ITerminalInstance | undefined {
-				return terminalInstances.get(id);
-			}
-			override setActiveInstance(instance: ITerminalInstance): void {
-				activeInstanceSet.push(instance.instanceId);
-				activeInstanceId = instance.instanceId;
-			}
-			override async focusActiveInstance(): Promise<void> {
-				focusCalls++;
-			}
-			override async safeDisposeTerminal(instance: ITerminalInstance): Promise<void> {
-				await safeDisposeBarrier?.p;
-				if (vetoSafeDispose) {
-					return;
+				override get foregroundInstances(): readonly ITerminalInstance[] {
+					return [...terminalInstances.values()].filter(i => !backgroundedInstances.has(i.instanceId));
 				}
-				disposedInstances.push(instance);
-				(instance as TestTerminalInstance)._testSetDisposed(true);
-				terminalInstances.delete(instance.instanceId);
-				backgroundedInstances.delete(instance.instanceId);
-				if (activeInstanceId === instance.instanceId) {
-					activeInstanceId = undefined;
+				override get activeInstance(): ITerminalInstance | undefined {
+					return activeInstanceId !== undefined ? terminalInstances.get(activeInstanceId) : undefined;
 				}
-			}
-			override moveToBackground(instance: ITerminalInstance): void {
-				backgroundedInstances.add(instance.instanceId);
-				moveToBackgroundCalls.push(instance.instanceId);
-				visibilityOperations.push(`hide:${instance.instanceId}`);
-			}
-			override async showBackgroundTerminal(instance: ITerminalInstance): Promise<void> {
-				backgroundedInstances.delete(instance.instanceId);
-				showBackgroundCalls.push(instance.instanceId);
-				visibilityOperations.push(`show:${instance.instanceId}`);
-			}
-		});
+				override setPanelDefaultCwd(cwd: Promise<URI> | undefined): void {
+					localDefaultCwdCalls.push(cwd);
+				}
+				override getPanelDefaultCwd(): Promise<URI> | undefined {
+					return localDefaultCwdCalls.at(-1);
+				}
+				override async createTerminal(opts?: any): Promise<ITerminalInstance> {
+					const cwdUri: URI | undefined = opts?.config?.cwd;
+					const cwdStr = cwdUri?.fsPath ?? '';
+					terminalCreationStarted.push(cwdStr);
+					await terminalCreationBarriers.get(cwdStr)?.p;
+					const id = nextInstanceId++;
+					const instance = makeTerminalInstance(id, cwdStr);
+					createdTerminals.push({ cwd: opts?.config?.cwd });
+					terminalInstances.set(id, instance);
+					if (disposeOnCreatePaths.has(cwdStr)) {
+						instance._testSetDisposed(true);
+						terminalInstances.delete(id);
+					}
+					return instance;
+				}
+				override getInstanceFromId(id: number): ITerminalInstance | undefined {
+					return terminalInstances.get(id);
+				}
+				override setActiveInstance(instance: ITerminalInstance): void {
+					activeInstanceSet.push(instance.instanceId);
+					activeInstanceId = instance.instanceId;
+				}
+				override async focusActiveInstance(): Promise<void> {
+					focusCalls++;
+				}
+				override async safeDisposeTerminal(instance: ITerminalInstance): Promise<void> {
+					await safeDisposeBarrier?.p;
+					if (vetoSafeDispose) {
+						return;
+					}
+					disposedInstances.push(instance);
+					(instance as TestTerminalInstance)._testSetDisposed(true);
+					terminalInstances.delete(instance.instanceId);
+					backgroundedInstances.delete(instance.instanceId);
+					if (activeInstanceId === instance.instanceId) {
+						activeInstanceId = undefined;
+					}
+				}
+				override moveToBackground(instance: ITerminalInstance): void {
+					backgroundedInstances.add(instance.instanceId);
+					moveToBackgroundCalls.push(instance.instanceId);
+					visibilityOperations.push(`hide:${instance.instanceId}`);
+				}
+				override async showBackgroundTerminal(instance: ITerminalInstance): Promise<void> {
+					backgroundedInstances.delete(instance.instanceId);
+					showBackgroundCalls.push(instance.instanceId);
+					visibilityOperations.push(`show:${instance.instanceId}`);
+				}
+			})()
+		);
 
 		instantiationService.stub(IPathService, new TestPathService(HOME_DIR));
 
 		cwdExists = () => true;
-		instantiationService.stub(IFileService, new class extends mock<IFileService>() {
-			override async exists(resource: URI): Promise<boolean> { return cwdExists(resource); }
-		});
-
-		instantiationService.stub(IAgentHostTerminalService, new class extends mock<IAgentHostTerminalService>() {
-			override readonly profiles = constObservable<never[]>([]);
-			override getProfileForConnection(address: string): IAgentHostTerminalProfileInfo | undefined {
-				return agentHostProfilesAvailable ? { extensionIdentifier: 'vscode.agent-host-terminal', profileId: `agent-host-${address}`, title: address, address } : undefined;
-			}
-			override setDefaultCwd(cwd: URI | undefined): void { defaultCwdCalls.push(cwd); }
-			override async createTerminalForEntry(address: string, options?: IAgentHostTerminalCreateOptions): Promise<ITerminalInstance | undefined> {
-				const cwd = typeof options?.cwd === 'string' ? URI.file(options.cwd) : options?.cwd;
-				if (!cwd) {
-					return undefined;
+		instantiationService.stub(
+			IFileService,
+			new (class extends mock<IFileService>() {
+				override async exists(resource: URI): Promise<boolean> {
+					return cwdExists(resource);
 				}
-				const instance = makeTerminalInstance(nextInstanceId++, cwd.fsPath);
-				agentHostTerminalAddresses.push(address);
-				agentHostTerminalAddressById.set(instance.instanceId, address);
-				agentHostTerminalRequestedCwdById.set(instance.instanceId, cwd);
-				createdTerminals.push({ cwd });
-				terminalInstances.set(instance.instanceId, instance);
-				return instance;
-			}
-			override getAgentHostAddress(instance: ITerminalInstance): string | undefined {
-				return agentHostTerminalAddressById.get(instance.instanceId);
-			}
-			override getRequestedCwd(instance: ITerminalInstance): URI | undefined {
-				return agentHostTerminalRequestedCwdById.get(instance.instanceId);
-			}
-		});
+			})()
+		);
 
-		instantiationService.stub(ITerminalProfileService, new class extends mock<ITerminalProfileService>() {
-			override overrideDefaultProfile() { return Disposable.None; }
-		});
+		instantiationService.stub(
+			IAgentHostTerminalService,
+			new (class extends mock<IAgentHostTerminalService>() {
+				override readonly profiles = constObservable<never[]>([]);
+				override getProfileForConnection(address: string): IAgentHostTerminalProfileInfo | undefined {
+					return agentHostProfilesAvailable
+						? { extensionIdentifier: 'vscode.agent-host-terminal', profileId: `agent-host-${address}`, title: address, address }
+						: undefined;
+				}
+				override setDefaultCwd(cwd: URI | undefined): void {
+					defaultCwdCalls.push(cwd);
+				}
+				override async createTerminalForEntry(address: string, options?: IAgentHostTerminalCreateOptions): Promise<ITerminalInstance | undefined> {
+					const cwd = typeof options?.cwd === 'string' ? URI.file(options.cwd) : options?.cwd;
+					if (!cwd) {
+						return undefined;
+					}
+					const instance = makeTerminalInstance(nextInstanceId++, cwd.fsPath);
+					agentHostTerminalAddresses.push(address);
+					agentHostTerminalAddressById.set(instance.instanceId, address);
+					agentHostTerminalRequestedCwdById.set(instance.instanceId, cwd);
+					createdTerminals.push({ cwd });
+					terminalInstances.set(instance.instanceId, instance);
+					return instance;
+				}
+				override getAgentHostAddress(instance: ITerminalInstance): string | undefined {
+					return agentHostTerminalAddressById.get(instance.instanceId);
+				}
+				override getRequestedCwd(instance: ITerminalInstance): URI | undefined {
+					return agentHostTerminalRequestedCwdById.get(instance.instanceId);
+				}
+			})()
+		);
 
-		instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-			override getProvider<T extends ISessionsProvider>(providerId: string): T | undefined {
-				return sessionProviders.get(providerId) as T | undefined;
-			}
-		});
+		instantiationService.stub(
+			ITerminalProfileService,
+			new (class extends mock<ITerminalProfileService>() {
+				override overrideDefaultProfile() {
+					return Disposable.None;
+				}
+			})()
+		);
+
+		instantiationService.stub(
+			ISessionsProvidersService,
+			new (class extends mock<ISessionsProvidersService>() {
+				override getProvider<T extends ISessionsProvider>(providerId: string): T | undefined {
+					return sessionProviders.get(providerId) as T | undefined;
+				}
+			})()
+		);
 
 		instantiationService.stub(IContextKeyService, store.add(new MockContextKeyService()));
 
 		terminalGroupCount = 1;
-		instantiationService.stub(ITerminalGroupService, new class extends mock<ITerminalGroupService>() {
-			override get groups(): ITerminalGroup[] { return new Array<ITerminalGroup>(terminalGroupCount); }
-		});
+		instantiationService.stub(
+			ITerminalGroupService,
+			new (class extends mock<ITerminalGroupService>() {
+				override get groups(): ITerminalGroup[] {
+					return new Array<ITerminalGroup>(terminalGroupCount);
+				}
+			})()
+		);
 
 		terminalViewVisible = true;
 		viewVisibilityEmitter = store.add(new Emitter<{ id: string; visible: boolean }>());
-		instantiationService.stub(IViewsService, new class extends mock<IViewsService>() {
-			override isViewVisible(id: string): boolean { return id === TERMINAL_VIEW_ID && terminalViewVisible; }
-			override onDidChangeViewVisibility = viewVisibilityEmitter.event;
-		});
+		instantiationService.stub(
+			IViewsService,
+			new (class extends mock<IViewsService>() {
+				override isViewVisible(id: string): boolean {
+					return id === TERMINAL_VIEW_ID && terminalViewVisible;
+				}
+				override onDidChangeViewVisibility = viewVisibilityEmitter.event;
+			})()
+		);
 		partVisibilityEmitter = store.add(new Emitter<IPartVisibilityChangeEvent>());
 		panelVisible = true;
-		instantiationService.stub(IWorkbenchLayoutService, new class extends mock<IWorkbenchLayoutService>() {
-			override onDidChangePartVisibility = partVisibilityEmitter.event;
-			override isVisible(part: Parts): boolean { return part === Parts.PANEL_PART && panelVisible; }
-		});
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			new (class extends mock<IWorkbenchLayoutService>() {
+				override onDidChangePartVisibility = partVisibilityEmitter.event;
+				override isVisible(part: Parts): boolean {
+					return part === Parts.PANEL_PART && panelVisible;
+				}
+			})()
+		);
 
 		contribution = store.add(instantiationService.createInstance(SessionsTerminalContribution));
 	});
@@ -535,13 +635,16 @@ suite('SessionsTerminalContribution', () => {
 		activeCustomViewObs.set(upcastPartial<ICustomViewDescriptor>({ id: 'automations' }), undefined);
 		await tick();
 
-		assert.deepStrictEqual({
-			local: (await localDefaultCwdCalls.at(-1))?.toString(),
-			agentHost: defaultCwdCalls.at(-1),
-		}, {
-			local: HOME_DIR.toString(),
-			agentHost: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				local: (await localDefaultCwdCalls.at(-1))?.toString(),
+				agentHost: defaultCwdCalls.at(-1)
+			},
+			{
+				local: HOME_DIR.toString(),
+				agentHost: undefined
+			}
+		);
 	});
 
 	test('opening a custom view cancels pending session terminal activation', async () => {
@@ -562,13 +665,16 @@ suite('SessionsTerminalContribution', () => {
 		existsBarrier.complete();
 		await tick();
 
-		assert.deepStrictEqual({
-			created: createdTerminals.length,
-			localDefault: (await localDefaultCwdCalls.at(-1))?.toString(),
-		}, {
-			created: 0,
-			localDefault: HOME_DIR.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals.length,
+				localDefault: (await localDefaultCwdCalls.at(-1))?.toString()
+			},
+			{
+				created: 0,
+				localDefault: HOME_DIR.toString()
+			}
+		);
 	});
 
 	/** Shows the terminal view, as the Panel commands and keybindings do. */
@@ -622,8 +728,14 @@ suite('SessionsTerminalContribution', () => {
 		assert.deepStrictEqual({ operations: visibilityOperations, created: createdTerminals.length }, { operations: [], created: 1 });
 	});
 
-	for (const [opensEmpty, viewStayedVisible] of [[false, false], [true, false], [false, true]]) {
-		const shown = viewStayedVisible ? 'showing the panel over a terminal view that stayed visible' : `showing the terminal view ${opensEmpty ? 'empty' : 'with session terminals'}`;
+	for (const [opensEmpty, viewStayedVisible] of [
+		[false, false],
+		[true, false],
+		[false, true]
+	]) {
+		const shown = viewStayedVisible
+			? 'showing the panel over a terminal view that stayed visible'
+			: `showing the terminal view ${opensEmpty ? 'empty' : 'with session terminals'}`;
 		test(`${shown} in a custom view gives it its own terminal and leaves the hidden session alone`, async () => {
 			terminalViewVisible = false;
 			activeSessionObs.set(makeAgentSession({ worktree: URI.file('/worktree'), providerType: AgentSessionProviders.Background }), undefined);
@@ -646,26 +758,29 @@ suite('SessionsTerminalContribution', () => {
 			const customTerminal = viewTerminal ?? terminalInstances.get(nextInstanceId - 1)!;
 			const whileCovered = {
 				created: createdTerminals.map(terminal => terminal.cwd?.fsPath ?? 'default'),
-				backgrounded: [...backgroundedInstances],
+				backgrounded: [...backgroundedInstances]
 			};
 
 			activeCustomViewObs.set(undefined, undefined);
 			await tick();
-			assert.deepStrictEqual({
-				whileCovered,
-				afterLeaving: {
-					created: createdTerminals.map(terminal => terminal.cwd?.fsPath ?? 'default'),
-					backgrounded: [...backgroundedInstances],
-					localDefault: localDefaultCwdCalls.at(-1),
+			assert.deepStrictEqual(
+				{
+					whileCovered,
+					afterLeaving: {
+						created: createdTerminals.map(terminal => terminal.cwd?.fsPath ?? 'default'),
+						backgrounded: [...backgroundedInstances],
+						localDefault: localDefaultCwdCalls.at(-1)
+					}
 				},
-			}, {
-				whileCovered: { created: opensEmpty ? [] : ['default'], backgrounded: sessionTerminal ? [sessionTerminal.instanceId] : [] },
-				afterLeaving: {
-					created: opensEmpty ? [URI.file('/worktree').fsPath] : ['default'],
-					backgrounded: [customTerminal.instanceId],
-					localDefault: undefined,
-				},
-			});
+				{
+					whileCovered: { created: opensEmpty ? [] : ['default'], backgrounded: sessionTerminal ? [sessionTerminal.instanceId] : [] },
+					afterLeaving: {
+						created: opensEmpty ? [URI.file('/worktree').fsPath] : ['default'],
+						backgrounded: [customTerminal.instanceId],
+						localDefault: undefined
+					}
+				}
+			);
 		});
 	}
 
@@ -689,21 +804,24 @@ suite('SessionsTerminalContribution', () => {
 		showTerminalView(false);
 		await tick();
 
-		assert.deepStrictEqual({
-			afterShowing,
-			afterLeaving,
-			afterReturning: [...backgroundedInstances],
-			created: createdTerminals.length,
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			trackedCustom: contribution.getChatWindowTerminalOwner(customTerminal),
-		}, {
-			afterShowing: [sessionTerminal.instanceId],
-			afterLeaving: [customTerminal.instanceId],
-			afterReturning: [sessionTerminal.instanceId],
-			created: 2,
-			disposed: [],
-			trackedCustom: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				afterShowing,
+				afterLeaving,
+				afterReturning: [...backgroundedInstances],
+				created: createdTerminals.length,
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				trackedCustom: contribution.getChatWindowTerminalOwner(customTerminal)
+			},
+			{
+				afterShowing: [sessionTerminal.instanceId],
+				afterLeaving: [customTerminal.instanceId],
+				afterReturning: [sessionTerminal.instanceId],
+				created: 2,
+				disposed: [],
+				trackedCustom: undefined
+			}
+		);
 	});
 
 	test('leaving a custom view shows the session terminals before hiding its own, so the session panel stays open', async () => {
@@ -738,16 +856,22 @@ suite('SessionsTerminalContribution', () => {
 		const synchronously = [...visibilityOperations];
 		await tick();
 
-		assert.deepStrictEqual({ synchronously, afterReconciliation: visibilityOperations, created: createdTerminals.map(terminal => terminal.cwd?.fsPath) }, {
-			synchronously: [],
-			afterReconciliation: [`hide:${customTerminal.instanceId}`],
-			created: [URI.file('/worktree').fsPath],
-		});
+		assert.deepStrictEqual(
+			{ synchronously, afterReconciliation: visibilityOperations, created: createdTerminals.map(terminal => terminal.cwd?.fsPath) },
+			{
+				synchronously: [],
+				afterReconciliation: [`hide:${customTerminal.instanceId}`],
+				created: [URI.file('/worktree').fsPath]
+			}
+		);
 	});
 
 	for (const terminalViewShowsThem of [false, true]) {
 		test(`leaving a custom view whose terminals the session cannot replace hides them ${terminalViewShowsThem ? 'once the terminal view hides' : 'right away'}`, async () => {
-			activeSessionObs.set(makeAgentSession({ worktree: URI.file('/worktree'), providerType: AgentSessionProviders.Background, loading: true }), undefined);
+			activeSessionObs.set(
+				makeAgentSession({ worktree: URI.file('/worktree'), providerType: AgentSessionProviders.Background, loading: true }),
+				undefined
+			);
 			activeCustomViewObs.set(upcastPartial<ICustomViewDescriptor>({ id: 'automations' }), undefined);
 			await tick();
 			showTerminalView(true);
@@ -762,10 +886,13 @@ suite('SessionsTerminalContribution', () => {
 			terminalViewVisible = false;
 			viewVisibilityEmitter.fire({ id: TERMINAL_VIEW_ID, visible: false });
 
-			assert.deepStrictEqual({ afterLeaving, afterTerminalViewHides: visibilityOperations }, {
-				afterLeaving: terminalViewShowsThem ? [] : [`hide:${customTerminal.instanceId}`],
-				afterTerminalViewHides: [`hide:${customTerminal.instanceId}`],
-			});
+			assert.deepStrictEqual(
+				{ afterLeaving, afterTerminalViewHides: visibilityOperations },
+				{
+					afterLeaving: terminalViewShowsThem ? [] : [`hide:${customTerminal.instanceId}`],
+					afterTerminalViewHides: [`hide:${customTerminal.instanceId}`]
+				}
+			);
 		});
 	}
 
@@ -787,15 +914,18 @@ suite('SessionsTerminalContribution', () => {
 		showTerminalView(false);
 		await tick();
 
-		assert.deepStrictEqual({
-			active: activeInstanceId,
-			backgrounded: [...backgroundedInstances],
-			disposed: disposedInstances.map(instance => instance.instanceId),
-		}, {
-			active: firstTerminal.instanceId,
-			backgrounded: [secondTerminal.instanceId],
-			disposed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				active: activeInstanceId,
+				backgrounded: [...backgroundedInstances],
+				disposed: disposedInstances.map(instance => instance.instanceId)
+			},
+			{
+				active: firstTerminal.instanceId,
+				backgrounded: [secondTerminal.instanceId],
+				disposed: []
+			}
+		);
 	});
 
 	test('returning to a custom view restores its selected terminal rather than the last created terminal', async () => {
@@ -814,13 +944,16 @@ suite('SessionsTerminalContribution', () => {
 		showTerminalView(false);
 		await tick();
 
-		assert.deepStrictEqual({
-			active: activeInstanceId,
-			backgrounded: [...backgroundedInstances],
-		}, {
-			active: first.instanceId,
-			backgrounded: [],
-		});
+		assert.deepStrictEqual(
+			{
+				active: activeInstanceId,
+				backgrounded: [...backgroundedInstances]
+			},
+			{
+				active: first.instanceId,
+				backgrounded: []
+			}
+		);
 	});
 
 	for (const interruption of ['another custom view shows', 'the custom view closes']) {
@@ -836,7 +969,10 @@ suite('SessionsTerminalContribution', () => {
 			showTerminalView(false);
 			await tick();
 
-			activeCustomViewObs.set(interruption === 'another custom view shows' ? upcastPartial<ICustomViewDescriptor>({ id: 'other' }) : undefined, undefined);
+			activeCustomViewObs.set(
+				interruption === 'another custom view shows' ? upcastPartial<ICustomViewDescriptor>({ id: 'other' }) : undefined,
+				undefined
+			);
 			creation.complete();
 			await tick();
 			const customTerminal = terminalInstances.get(nextInstanceId - 1)!;
@@ -846,15 +982,18 @@ suite('SessionsTerminalContribution', () => {
 			showTerminalView(false);
 			await tick();
 
-			assert.deepStrictEqual({
-				whileAway,
-				afterReturning: { active: activeInstanceId, backgrounded: [...backgroundedInstances] },
-				created: createdTerminals.length,
-			}, {
-				whileAway: { backgrounded: [customTerminal.instanceId], sessionOwner: undefined },
-				afterReturning: { active: customTerminal.instanceId, backgrounded: [sessionTerminal.instanceId] },
-				created: 2,
-			});
+			assert.deepStrictEqual(
+				{
+					whileAway,
+					afterReturning: { active: activeInstanceId, backgrounded: [...backgroundedInstances] },
+					created: createdTerminals.length
+				},
+				{
+					whileAway: { backgrounded: [customTerminal.instanceId], sessionOwner: undefined },
+					afterReturning: { active: customTerminal.instanceId, backgrounded: [sessionTerminal.instanceId] },
+					created: 2
+				}
+			);
 		});
 	}
 
@@ -877,15 +1016,18 @@ suite('SessionsTerminalContribution', () => {
 		const viewShell = createPanelTerminal();
 		await tick();
 
-		assert.deepStrictEqual({
-			active: activeInstanceId,
-			backgrounded: [...backgroundedInstances],
-			disposed: disposedInstances.map(instance => instance.instanceId),
-		}, {
-			active: customTerminal.instanceId,
-			backgrounded: [],
-			disposed: [viewShell.instanceId],
-		});
+		assert.deepStrictEqual(
+			{
+				active: activeInstanceId,
+				backgrounded: [...backgroundedInstances],
+				disposed: disposedInstances.map(instance => instance.instanceId)
+			},
+			{
+				active: customTerminal.instanceId,
+				backgrounded: [],
+				disposed: [viewShell.instanceId]
+			}
+		);
 	});
 
 	test('a custom view whose terminal view already shows when the contribution starts takes over the panel', async () => {
@@ -900,17 +1042,20 @@ suite('SessionsTerminalContribution', () => {
 		const lateContribution = store.add(instantiationService.createInstance(SessionsTerminalContribution));
 		await tick();
 
-		assert.deepStrictEqual({
-			active: activeInstanceId,
-			backgrounded: [...backgroundedInstances],
-			created: createdTerminals.length,
-			viewShellOwner: lateContribution.getChatWindowTerminalOwner(viewShell),
-		}, {
-			active: viewShell.instanceId,
-			backgrounded: [restoredSessionTerminal.instanceId],
-			created: 0,
-			viewShellOwner: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				active: activeInstanceId,
+				backgrounded: [...backgroundedInstances],
+				created: createdTerminals.length,
+				viewShellOwner: lateContribution.getChatWindowTerminalOwner(viewShell)
+			},
+			{
+				active: viewShell.instanceId,
+				backgrounded: [restoredSessionTerminal.instanceId],
+				created: 0,
+				viewShellOwner: undefined
+			}
+		);
 	});
 
 	test('creates a terminal at the worktree for a background session', async () => {
@@ -937,19 +1082,34 @@ suite('SessionsTerminalContribution', () => {
 
 	test('does not create terminals for sessions while the terminal view is hidden', async () => {
 		terminalViewVisible = false;
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-b', worktree: URI.file('/worktree-b'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-b', worktree: URI.file('/worktree-b'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
-		assert.deepStrictEqual(createdTerminals.map(t => t.cwd.fsPath), []);
+		assert.deepStrictEqual(
+			createdTerminals.map(t => t.cwd.fsPath),
+			[]
+		);
 	});
 
 	test('creates the terminal of the active session when the terminal view becomes visible', async () => {
 		terminalViewVisible = false;
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-b', worktree: URI.file('/worktree-b'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-b', worktree: URI.file('/worktree-b'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -958,7 +1118,10 @@ suite('SessionsTerminalContribution', () => {
 		viewVisibilityEmitter.fire({ id: TERMINAL_VIEW_ID, visible: true });
 		await tick();
 
-		assert.deepStrictEqual(createdTerminals.map(t => t.cwd.fsPath), [URI.file('/worktree-b').fsPath]);
+		assert.deepStrictEqual(
+			createdTerminals.map(t => t.cwd.fsPath),
+			[URI.file('/worktree-b').fsPath]
+		);
 	});
 
 	test('adopts the terminal the terminal view creates when it opens empty', async () => {
@@ -977,13 +1140,19 @@ suite('SessionsTerminalContribution', () => {
 		onDidCreateInstance.fire(viewTerminal);
 		await tick();
 
-		assert.deepStrictEqual({ created: createdTerminals.map(t => t.cwd.fsPath), backgrounded: [...backgroundedInstances] }, { created: [], backgrounded: [] });
+		assert.deepStrictEqual(
+			{ created: createdTerminals.map(t => t.cwd.fsPath), backgrounded: [...backgroundedInstances] },
+			{ created: [], backgrounded: [] }
+		);
 	});
 
 	test('adopts the terminal the terminal view creates before its shell starts', async () => {
 		terminalViewVisible = false;
 		terminalGroupCount = 0;
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -996,7 +1165,10 @@ suite('SessionsTerminalContribution', () => {
 		onDidCreateInstance.fire(viewTerminal);
 		await tick();
 
-		assert.deepStrictEqual({ created: createdTerminals.map(t => t.cwd.fsPath), disposed: disposedInstances.map(i => i.instanceId) }, { created: [], disposed: [] });
+		assert.deepStrictEqual(
+			{ created: createdTerminals.map(t => t.cwd.fsPath), disposed: disposedInstances.map(i => i.instanceId) },
+			{ created: [], disposed: [] }
+		);
 		ready.complete();
 	});
 
@@ -1004,7 +1176,15 @@ suite('SessionsTerminalContribution', () => {
 		terminalViewVisible = false;
 		terminalGroupCount = 0;
 		sessionProviders.set('agenthost-one', { id: 'agenthost-one', remoteAddress: 'ssh-remote+one' } as unknown as ISessionsProvider);
-		activeSessionObs.set(makeAgentSession({ sessionId: 'test:host-one', providerId: 'agenthost-one', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({
+				sessionId: 'test:host-one',
+				providerId: 'agenthost-one',
+				worktree: URI.file('/worktree-a'),
+				providerType: AgentSessionProviders.Background
+			}),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -1013,7 +1193,15 @@ suite('SessionsTerminalContribution', () => {
 		// With the session's Agent Host profile as the default profile, the view creates
 		// its terminal through AgentHostTerminalService.createTerminal, on a custom pty.
 		const viewTerminal = makeTerminalInstance(nextInstanceId++, URI.file('/worktree-a').fsPath);
-		viewTerminal._testSetShellLaunchConfig({ customPtyImplementation: () => { throw new Error('not started in this test'); }, name: 'Agent Host', hostLabel: 'one', isRemotePty: true, isFeatureTerminal: false } as ITerminalInstance['shellLaunchConfig']);
+		viewTerminal._testSetShellLaunchConfig({
+			customPtyImplementation: () => {
+				throw new Error('not started in this test');
+			},
+			name: 'Agent Host',
+			hostLabel: 'one',
+			isRemotePty: true,
+			isFeatureTerminal: false
+		} as ITerminalInstance['shellLaunchConfig']);
 		const ready = viewTerminal._testSetProcessStarting();
 		terminalInstances.set(viewTerminal.instanceId, viewTerminal);
 		terminalGroupCount = 1;
@@ -1031,14 +1219,29 @@ suite('SessionsTerminalContribution', () => {
 		terminalGroupCount = 0;
 		const worktreeUri = URI.file('/remote/worktree');
 		sessionProviders.set('agenthost-test', { id: 'agenthost-test', remoteAddress: 'remote-test' } as unknown as ISessionsProvider);
-		activeSessionObs.set(makeAgentSession({ providerId: 'agenthost-test', worktree: toAgentHostUri(worktreeUri, 'remote-test'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({
+				providerId: 'agenthost-test',
+				worktree: toAgentHostUri(worktreeUri, 'remote-test'),
+				providerType: AgentSessionProviders.Background
+			}),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
 		viewVisibilityEmitter.fire({ id: TERMINAL_VIEW_ID, visible: true });
 		await tick();
 		const viewTerminal = makeTerminalInstance(nextInstanceId++, worktreeUri.fsPath);
-		viewTerminal._testSetShellLaunchConfig({ customPtyImplementation: () => { throw new Error('not started in this test'); }, name: 'Agent Host', hostLabel: 'remote-test', isRemotePty: true, isFeatureTerminal: false } as ITerminalInstance['shellLaunchConfig']);
+		viewTerminal._testSetShellLaunchConfig({
+			customPtyImplementation: () => {
+				throw new Error('not started in this test');
+			},
+			name: 'Agent Host',
+			hostLabel: 'remote-test',
+			isRemotePty: true,
+			isFeatureTerminal: false
+		} as ITerminalInstance['shellLaunchConfig']);
 		agentHostTerminalAddressById.set(viewTerminal.instanceId, 'remote-test');
 		// The terminal group fires onDidCreateInstance before it adds the instance to its group,
 		// and a remote session's cwd needs no check on disk before the session's terminals are read.
@@ -1054,7 +1257,15 @@ suite('SessionsTerminalContribution', () => {
 		terminalViewVisible = false;
 		terminalGroupCount = 0;
 		sessionProviders.set('agenthost-two', { id: 'agenthost-two', remoteAddress: 'ssh-remote+two' } as unknown as ISessionsProvider);
-		activeSessionObs.set(makeAgentSession({ sessionId: 'test:host-two', providerId: 'agenthost-two', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({
+				sessionId: 'test:host-two',
+				providerId: 'agenthost-two',
+				worktree: URI.file('/worktree-a'),
+				providerType: AgentSessionProviders.Background
+			}),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -1062,21 +1273,40 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 		// The user creates a terminal on another Agent Host while the session's host is the default profile.
 		const otherHostTerminal = makeTerminalInstance(nextInstanceId++, URI.file('/worktree-a').fsPath);
-		otherHostTerminal._testSetShellLaunchConfig({ customPtyImplementation: () => { throw new Error('not started in this test'); }, name: 'Agent Host', hostLabel: 'one', isRemotePty: true, isFeatureTerminal: false } as ITerminalInstance['shellLaunchConfig']);
+		otherHostTerminal._testSetShellLaunchConfig({
+			customPtyImplementation: () => {
+				throw new Error('not started in this test');
+			},
+			name: 'Agent Host',
+			hostLabel: 'one',
+			isRemotePty: true,
+			isFeatureTerminal: false
+		} as ITerminalInstance['shellLaunchConfig']);
 		terminalInstances.set(otherHostTerminal.instanceId, otherHostTerminal);
 		terminalGroupCount = 1;
 		agentHostTerminalAddressById.set(otherHostTerminal.instanceId, 'ssh-remote+one');
 		onDidCreateInstance.fire(otherHostTerminal);
 		await tick();
 
-		assert.deepStrictEqual({ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances] }, { created: ['ssh-remote+two'], backgrounded: [otherHostTerminal.instanceId] });
+		assert.deepStrictEqual(
+			{ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances] },
+			{ created: ['ssh-remote+two'], backgrounded: [otherHostTerminal.instanceId] }
+		);
 	});
 
 	test('does not adopt a custom pty terminal of an unknown host for a remote session whose host is the default profile', async () => {
 		terminalViewVisible = false;
 		terminalGroupCount = 0;
 		sessionProviders.set('agenthost-two', { id: 'agenthost-two', remoteAddress: 'ssh-remote+two' } as unknown as ISessionsProvider);
-		activeSessionObs.set(makeAgentSession({ sessionId: 'test:host-two', providerId: 'agenthost-two', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({
+				sessionId: 'test:host-two',
+				providerId: 'agenthost-two',
+				worktree: URI.file('/worktree-a'),
+				providerType: AgentSessionProviders.Background
+			}),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -1085,7 +1315,15 @@ suite('SessionsTerminalContribution', () => {
 		// A custom pty that no Agent Host created, such as an extension's pseudoterminal, or an
 		// Agent Host terminal on host one whose host the view could not tell when it was created.
 		const otherTerminal = makeTerminalInstance(nextInstanceId++, URI.file('/worktree-a').fsPath);
-		otherTerminal._testSetShellLaunchConfig({ customPtyImplementation: () => { throw new Error('not started in this test'); }, name: 'Agent Host', hostLabel: 'one', isRemotePty: true, isFeatureTerminal: false } as ITerminalInstance['shellLaunchConfig']);
+		otherTerminal._testSetShellLaunchConfig({
+			customPtyImplementation: () => {
+				throw new Error('not started in this test');
+			},
+			name: 'Agent Host',
+			hostLabel: 'one',
+			isRemotePty: true,
+			isFeatureTerminal: false
+		} as ITerminalInstance['shellLaunchConfig']);
 		terminalInstances.set(otherTerminal.instanceId, otherTerminal);
 		terminalGroupCount = 1;
 		onDidCreateInstance.fire(otherTerminal);
@@ -1093,13 +1331,19 @@ suite('SessionsTerminalContribution', () => {
 		agentHostTerminalAddressById.set(otherTerminal.instanceId, 'ssh-remote+one');
 		await tick();
 
-		assert.deepStrictEqual({ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances] }, { created: ['ssh-remote+two'], backgrounded: [otherTerminal.instanceId] });
+		assert.deepStrictEqual(
+			{ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances] },
+			{ created: ['ssh-remote+two'], backgrounded: [otherTerminal.instanceId] }
+		);
 	});
 
 	test('does not adopt a custom pty terminal the terminal view creates for a local session', async () => {
 		terminalViewVisible = false;
 		terminalGroupCount = 0;
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -1107,13 +1351,22 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 		// The user's default profile is a contributed profile that runs on a custom pty.
 		const viewTerminal = makeTerminalInstance(nextInstanceId++, URI.file('/worktree-a').fsPath);
-		viewTerminal._testSetShellLaunchConfig({ customPtyImplementation: () => { throw new Error('not started in this test'); }, name: 'Contributed', isFeatureTerminal: false } as ITerminalInstance['shellLaunchConfig']);
+		viewTerminal._testSetShellLaunchConfig({
+			customPtyImplementation: () => {
+				throw new Error('not started in this test');
+			},
+			name: 'Contributed',
+			isFeatureTerminal: false
+		} as ITerminalInstance['shellLaunchConfig']);
 		terminalInstances.set(viewTerminal.instanceId, viewTerminal);
 		terminalGroupCount = 1;
 		onDidCreateInstance.fire(viewTerminal);
 		await tick();
 
-		assert.deepStrictEqual({ created: createdTerminals.map(t => t.cwd.fsPath), backgrounded: [...backgroundedInstances] }, { created: [URI.file('/worktree-a').fsPath], backgrounded: [viewTerminal.instanceId] });
+		assert.deepStrictEqual(
+			{ created: createdTerminals.map(t => t.cwd.fsPath), backgrounded: [...backgroundedInstances] },
+			{ created: [URI.file('/worktree-a').fsPath], backgrounded: [viewTerminal.instanceId] }
+		);
 	});
 
 	test('does not adopt a local terminal the terminal view creates for an Agent Host session without a profile', async () => {
@@ -1121,7 +1374,15 @@ suite('SessionsTerminalContribution', () => {
 		terminalGroupCount = 0;
 		agentHostProfilesAvailable = false;
 		sessionProviders.set('agenthost-one', { id: 'agenthost-one', remoteAddress: 'ssh-remote+one' } as unknown as ISessionsProvider);
-		activeSessionObs.set(makeAgentSession({ sessionId: 'test:host-one', providerId: 'agenthost-one', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({
+				sessionId: 'test:host-one',
+				providerId: 'agenthost-one',
+				worktree: URI.file('/worktree-a'),
+				providerType: AgentSessionProviders.Background
+			}),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -1134,13 +1395,19 @@ suite('SessionsTerminalContribution', () => {
 		onDidCreateInstance.fire(viewTerminal);
 		await tick();
 
-		assert.deepStrictEqual({ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances] }, { created: ['ssh-remote+one'], backgrounded: [viewTerminal.instanceId] });
+		assert.deepStrictEqual(
+			{ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances] },
+			{ created: ['ssh-remote+one'], backgrounded: [viewTerminal.instanceId] }
+		);
 	});
 
 	test('does not create a second terminal when the terminal view is shown again while its terminal starts', async () => {
 		terminalViewVisible = false;
 		terminalGroupCount = 0;
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -1158,13 +1425,19 @@ suite('SessionsTerminalContribution', () => {
 		ready.complete();
 		await tick();
 
-		assert.deepStrictEqual({ created: createdTerminals.map(t => t.cwd.fsPath), disposed: disposedInstances.map(i => i.instanceId) }, { created: [], disposed: [] });
+		assert.deepStrictEqual(
+			{ created: createdTerminals.map(t => t.cwd.fsPath), disposed: disposedInstances.map(i => i.instanceId) },
+			{ created: [], disposed: [] }
+		);
 	});
 
 	test('adopts the terminal the terminal view creates outside the session cwd', async () => {
 		terminalViewVisible = false;
 		terminalGroupCount = 0;
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -1177,13 +1450,19 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 
 		// It is the terminal the view shows, for example with `terminal.integrated.cwd` set.
-		assert.deepStrictEqual({ created: createdTerminals.map(t => t.cwd.fsPath), disposed: disposedInstances.map(i => i.instanceId) }, { created: [], disposed: [] });
+		assert.deepStrictEqual(
+			{ created: createdTerminals.map(t => t.cwd.fsPath), disposed: disposedInstances.map(i => i.instanceId) },
+			{ created: [], disposed: [] }
+		);
 	});
 
 	test('does not take a terminal created elsewhere for the terminal view terminal', async () => {
 		terminalViewVisible = false;
 		terminalGroupCount = 0;
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
 		terminalViewVisible = true;
@@ -1207,16 +1486,25 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 
 		// Switching to another session moves only the adopted view terminal to the background.
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-b', worktree: URI.file('/worktree-b'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-b', worktree: URI.file('/worktree-b'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
-		assert.deepStrictEqual({ created: createdTerminals.map(t => t.cwd.fsPath), backgrounded: [...backgroundedInstances].includes(viewTerminal.instanceId) }, { created: [URI.file('/worktree-b').fsPath], backgrounded: true });
+		assert.deepStrictEqual(
+			{ created: createdTerminals.map(t => t.cwd.fsPath), backgrounded: [...backgroundedInstances].includes(viewTerminal.instanceId) },
+			{ created: [URI.file('/worktree-b').fsPath], backgrounded: true }
+		);
 	});
 
 	test('creates the terminal when the terminal view is shown again after it opened empty without creating one', async () => {
 		terminalViewVisible = false;
 		terminalGroupCount = 0;
-		activeSessionObs.set(makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'session-a', worktree: URI.file('/worktree-a'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
 		// For example with `terminal.integrated.hideOnStartup`, the view closes again without creating a terminal.
@@ -1233,14 +1521,25 @@ suite('SessionsTerminalContribution', () => {
 		viewVisibilityEmitter.fire({ id: TERMINAL_VIEW_ID, visible: true });
 		await tick();
 
-		assert.deepStrictEqual(createdTerminals.map(t => t.cwd.fsPath), [URI.file('/worktree-a').fsPath]);
+		assert.deepStrictEqual(
+			createdTerminals.map(t => t.cwd.fsPath),
+			[URI.file('/worktree-a').fsPath]
+		);
 	});
 
 	test('shows the Agent Host terminal of a task that opens the terminal view before its shell starts', async () => {
 		terminalViewVisible = false;
 		const cwd = URI.file('/worktree-a');
 		sessionProviders.set(LOCAL_AGENT_HOST_PROVIDER_ID, { id: LOCAL_AGENT_HOST_PROVIDER_ID } as unknown as ISessionsProvider);
-		activeSessionObs.set(makeAgentSession({ sessionId: 'test:local-host', providerId: LOCAL_AGENT_HOST_PROVIDER_ID, worktree: cwd, providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({
+				sessionId: 'test:local-host',
+				providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
+				worktree: cwd,
+				providerType: AgentSessionProviders.Background
+			}),
+			undefined
+		);
 		await tick();
 
 		// The task runs in a new Agent Host terminal in the session's folder, makes it the active terminal and opens the
@@ -1250,13 +1549,24 @@ suite('SessionsTerminalContribution', () => {
 		viewVisibilityEmitter.fire({ id: TERMINAL_VIEW_ID, visible: true });
 		await tick();
 
-		assert.deepStrictEqual({ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances], active: activeInstanceId }, { created: [], backgrounded: [], active: taskTerminal.instanceId });
+		assert.deepStrictEqual(
+			{ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances], active: activeInstanceId },
+			{ created: [], backgrounded: [], active: taskTerminal.instanceId }
+		);
 	});
 
 	test('keeps the Agent Host terminal of a task active when it opens the terminal view of a session with a terminal', async () => {
 		const cwd = URI.file('/worktree-a');
 		sessionProviders.set(LOCAL_AGENT_HOST_PROVIDER_ID, { id: LOCAL_AGENT_HOST_PROVIDER_ID } as unknown as ISessionsProvider);
-		activeSessionObs.set(makeAgentSession({ sessionId: 'test:local-host', providerId: LOCAL_AGENT_HOST_PROVIDER_ID, worktree: cwd, providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({
+				sessionId: 'test:local-host',
+				providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
+				worktree: cwd,
+				providerType: AgentSessionProviders.Background
+			}),
+			undefined
+		);
 		await tick();
 		const sessionTerminal = terminalInstances.get(activeInstanceId!)!;
 		addCommandToInstance(sessionTerminal, 1);
@@ -1268,13 +1578,22 @@ suite('SessionsTerminalContribution', () => {
 		viewVisibilityEmitter.fire({ id: TERMINAL_VIEW_ID, visible: true });
 		await tick();
 
-		assert.deepStrictEqual({ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances], active: activeInstanceId }, { created: ['__local__'], backgrounded: [], active: taskTerminal.instanceId });
+		assert.deepStrictEqual(
+			{ created: agentHostTerminalAddresses, backgrounded: [...backgroundedInstances], active: activeInstanceId },
+			{ created: ['__local__'], backgrounded: [], active: taskTerminal.instanceId }
+		);
 	});
 
 	/** A task's new Agent Host terminal in `cwd`, made the active terminal while its shell starts, as `AgentHostSessionTaskRunner` does. */
 	function startAgentHostTaskTerminal(cwd: URI): TestTerminalInstance {
 		const taskTerminal = makeTerminalInstance(nextInstanceId++, cwd.fsPath);
-		taskTerminal._testSetShellLaunchConfig({ customPtyImplementation: () => { throw new Error('not started in this test'); }, name: 'Task: build', isFeatureTerminal: false } as ITerminalInstance['shellLaunchConfig']);
+		taskTerminal._testSetShellLaunchConfig({
+			customPtyImplementation: () => {
+				throw new Error('not started in this test');
+			},
+			name: 'Task: build',
+			isFeatureTerminal: false
+		} as ITerminalInstance['shellLaunchConfig']);
 		taskTerminal._testSetProcessStarting();
 		terminalInstances.set(taskTerminal.instanceId, taskTerminal);
 		terminalGroupCount++;
@@ -1353,22 +1672,28 @@ suite('SessionsTerminalContribution', () => {
 		activeSessionObs.set(makeAgentSession({ repository: cwd }), undefined);
 		await tick();
 
-		assert.deepStrictEqual({
-			createdCwds: createdTerminals.map(terminal => terminal.cwd.toString()),
-			defaultCwd: defaultCwdCalls.at(-1)?.toString(),
-		}, {
-			createdCwds: [cwd.toString()],
-			defaultCwd: cwd.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				createdCwds: createdTerminals.map(terminal => terminal.cwd.toString()),
+				defaultCwd: defaultCwdCalls.at(-1)?.toString()
+			},
+			{
+				createdCwds: [cwd.toString()],
+				defaultCwd: cwd.toString()
+			}
+		);
 	});
 
 	for (const projectUri of [URI.parse('https://example.com/owner/repo'), URI.parse('repository:/owner/repo')]) {
 		test(`waits for a sandbox working directory instead of using its ${projectUri.scheme} project URI`, async () => {
 			const address = 'sandbox-host';
-			sessionProviders.set('agenthost-sandbox', new class extends mock<ISessionsProvider>() {
-				override readonly id = 'agenthost-sandbox';
-				readonly remoteAddress = address;
-			});
+			sessionProviders.set(
+				'agenthost-sandbox',
+				new (class extends mock<ISessionsProvider>() {
+					override readonly id = 'agenthost-sandbox';
+					readonly remoteAddress = address;
+				})()
+			);
 			const project = { uri: projectUri, displayName: 'owner/repo' };
 			const workspaceOptions = { requiresWorkspaceTrust: false, fallbackIcon: Codicon.repo };
 			const gitHubInfo = constObservable(undefined);
@@ -1376,7 +1701,7 @@ suite('SessionsTerminalContribution', () => {
 			const session = makeAgentSession({
 				providerId: 'agenthost-sandbox',
 				providerType: AgentSessionProviders.Cloud,
-				remoteConnectionStatus: { kind: 'connecting' },
+				remoteConnectionStatus: { kind: 'connecting' }
 			});
 			session.activeChat.set({ ...session.activeChat.get(), workspace }, undefined);
 			activeSessionObs.set(session, undefined);
@@ -1387,24 +1712,27 @@ suite('SessionsTerminalContribution', () => {
 			const beforeResolved = {
 				createdCwds: createdTerminals.map(terminal => terminal.cwd.toString()),
 				addresses: [...agentHostTerminalAddresses],
-				defaultCwd: defaultCwdCalls.at(-1)?.toString(),
+				defaultCwd: defaultCwdCalls.at(-1)?.toString()
 			};
 			const cwd = URI.file('/workspaces/repo');
 			workspace.set(buildAgentHostSessionWorkspace(project, [toAgentHostUri(cwd, address)], workspaceOptions, gitHubInfo), undefined);
 			await tick();
 			await tick();
 
-			assert.deepStrictEqual({
-				beforeResolved,
-				createdCwds: createdTerminals.map(terminal => terminal.cwd.toString()),
-				addresses: agentHostTerminalAddresses,
-				defaultCwd: defaultCwdCalls.at(-1)?.toString(),
-			}, {
-				beforeResolved: { createdCwds: [], addresses: [], defaultCwd: undefined },
-				createdCwds: [cwd.toString()],
-				addresses: [address],
-				defaultCwd: cwd.toString(),
-			});
+			assert.deepStrictEqual(
+				{
+					beforeResolved,
+					createdCwds: createdTerminals.map(terminal => terminal.cwd.toString()),
+					addresses: agentHostTerminalAddresses,
+					defaultCwd: defaultCwdCalls.at(-1)?.toString()
+				},
+				{
+					beforeResolved: { createdCwds: [], addresses: [], defaultCwd: undefined },
+					createdCwds: [cwd.toString()],
+					addresses: [address],
+					defaultCwd: cwd.toString()
+				}
+			);
 		});
 	}
 
@@ -1424,17 +1752,20 @@ suite('SessionsTerminalContribution', () => {
 			session.activeChat.set(main, undefined);
 			await tick();
 
-			assert.deepStrictEqual({
-				createdCwds: createdTerminals.map(terminal => terminal.cwd.fsPath),
-				activeInstanceId,
-				backgrounded: [...backgroundedInstances],
-				disposed: disposedInstances.map(instance => instance.instanceId),
-			}, {
-				createdCwds: [URI.file('/same').fsPath],
-				activeInstanceId: 1,
-				backgrounded: [],
-				disposed: [],
-			});
+			assert.deepStrictEqual(
+				{
+					createdCwds: createdTerminals.map(terminal => terminal.cwd.fsPath),
+					activeInstanceId,
+					backgrounded: [...backgroundedInstances],
+					disposed: disposedInstances.map(instance => instance.instanceId)
+				},
+				{
+					createdCwds: [URI.file('/same').fsPath],
+					activeInstanceId: 1,
+					backgrounded: [],
+					disposed: []
+				}
+			);
 		});
 	}
 
@@ -1448,32 +1779,40 @@ suite('SessionsTerminalContribution', () => {
 		const secondWorkspace: ISessionWorkspace = {
 			...session.workspace.get()!,
 			uri: URI.file('/repo-b'),
-			folders: [{
-				root: URI.file('/repo-b'),
-				workingDirectory: URI.file('/repo-b'),
-				name: 'repo-b',
-				description: undefined,
-			}],
+			folders: [
+				{
+					root: URI.file('/repo-b'),
+					workingDirectory: URI.file('/repo-b'),
+					name: 'repo-b',
+					description: undefined
+				}
+			]
 		};
-		session.activeChat.set({
-			...activeChat,
-			resource: URI.parse('file:///session/chat-b'),
-			workspace: constObservable(secondWorkspace),
-		}, undefined);
+		session.activeChat.set(
+			{
+				...activeChat,
+				resource: URI.parse('file:///session/chat-b'),
+				workspace: constObservable(secondWorkspace)
+			},
+			undefined
+		);
 		await tick();
 		await tick();
 
-		assert.deepStrictEqual({
-			createdCwds: createdTerminals.map(terminal => terminal.cwd.fsPath),
-			defaultCwd: defaultCwdCalls.at(-1)?.fsPath,
-			activeInstanceId,
-			backgrounded: [...backgroundedInstances],
-		}, {
-			createdCwds: [URI.file('/repo-a').fsPath, URI.file('/repo-b').fsPath],
-			defaultCwd: URI.file('/repo-b').fsPath,
-			activeInstanceId: 2,
-			backgrounded: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				createdCwds: createdTerminals.map(terminal => terminal.cwd.fsPath),
+				defaultCwd: defaultCwdCalls.at(-1)?.fsPath,
+				activeInstanceId,
+				backgrounded: [...backgroundedInstances]
+			},
+			{
+				createdCwds: [URI.file('/repo-a').fsPath, URI.file('/repo-b').fsPath],
+				defaultCwd: URI.file('/repo-b').fsPath,
+				activeInstanceId: 2,
+				backgrounded: [1]
+			}
+		);
 	});
 
 	test('uses home directory for a non-agent session', async () => {
@@ -1486,35 +1825,42 @@ suite('SessionsTerminalContribution', () => {
 	});
 
 	test('uses the host working directory for a workspaceless remote session', async () => {
-		const provider = new class extends mock<IAgentHostSessionsProvider>() {
+		const provider = new (class extends mock<IAgentHostSessionsProvider>() {
 			override readonly id = 'agenthost-sandbox';
 			override readonly remoteAddress = 'sandbox';
-			override getWorkingDirectory(): string { return 'file:///root'; }
-		};
+			override getWorkingDirectory(): string {
+				return 'file:///root';
+			}
+		})();
 		sessionProviders.set(provider.id, provider);
 		cwdExists = () => false;
 		const session = makeAgentSession({ providerId: provider.id, remoteConnectionStatus: { kind: 'connected' } });
 		activeSessionObs.set(session, undefined);
 		await tick();
 
-		assert.deepStrictEqual({
-			cwds: createdTerminals.map(terminal => terminal.cwd.toString()),
-			addresses: agentHostTerminalAddresses,
-			defaultCwd: defaultCwdCalls.at(-1)?.toString(),
-		}, {
-			cwds: ['file:///root'],
-			addresses: ['sandbox'],
-			defaultCwd: 'file:///root',
-		});
+		assert.deepStrictEqual(
+			{
+				cwds: createdTerminals.map(terminal => terminal.cwd.toString()),
+				addresses: agentHostTerminalAddresses,
+				defaultCwd: defaultCwdCalls.at(-1)?.toString()
+			},
+			{
+				cwds: ['file:///root'],
+				addresses: ['sandbox'],
+				defaultCwd: 'file:///root'
+			}
+		);
 	});
 
 	test('waits for a remote working directory rather than using the local home', async () => {
 		const workingDirectory = observableValue<string | undefined>('remoteWorkingDirectory', undefined);
-		const provider = new class extends mock<IAgentHostSessionsProvider>() {
+		const provider = new (class extends mock<IAgentHostSessionsProvider>() {
 			override readonly id = 'agenthost-remote';
 			override readonly remoteAddress = 'remote';
-			override getWorkingDirectory(_sessionId: string, reader?: IReader): string | undefined { return workingDirectory.read(reader); }
-		};
+			override getWorkingDirectory(_sessionId: string, reader?: IReader): string | undefined {
+				return workingDirectory.read(reader);
+			}
+		})();
 		sessionProviders.set(provider.id, provider);
 		const session = makeAgentSession({ providerId: provider.id, remoteConnectionStatus: { kind: 'connected' } });
 		activeSessionObs.set(session, undefined);
@@ -1523,17 +1869,20 @@ suite('SessionsTerminalContribution', () => {
 		workingDirectory.set('file:///home/remote-user', undefined);
 		await tick();
 
-		assert.deepStrictEqual({
-			before,
-			after: createdTerminals.map(terminal => terminal.cwd.toString()),
-			addresses: agentHostTerminalAddresses,
-			defaultCwd: defaultCwdCalls.at(-1)?.toString(),
-		}, {
-			before: [],
-			after: ['file:///home/remote-user'],
-			addresses: ['remote'],
-			defaultCwd: 'file:///home/remote-user',
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				after: createdTerminals.map(terminal => terminal.cwd.toString()),
+				addresses: agentHostTerminalAddresses,
+				defaultCwd: defaultCwdCalls.at(-1)?.toString()
+			},
+			{
+				before: [],
+				after: ['file:///home/remote-user'],
+				addresses: ['remote'],
+				defaultCwd: 'file:///home/remote-user'
+			}
+		);
 	});
 
 	test('creates separate terminals when different non-background sessions share the home directory', async () => {
@@ -1577,7 +1926,7 @@ suite('SessionsTerminalContribution', () => {
 		const session = makeAgentSession({
 			worktree: worktreeUri,
 			providerType: AgentSessionProviders.Background,
-			worktreePending: true,
+			worktreePending: true
 		});
 
 		activeSessionObs.set(session, undefined);
@@ -1586,7 +1935,10 @@ suite('SessionsTerminalContribution', () => {
 
 		session.worktreePending.set(false, undefined);
 		await tick();
-		assert.deepStrictEqual(createdTerminals.map(terminal => terminal.cwd.fsPath), [worktreeUri.fsPath]);
+		assert.deepStrictEqual(
+			createdTerminals.map(terminal => terminal.cwd.fsPath),
+			[worktreeUri.fsPath]
+		);
 	});
 
 	test('defers remote terminal creation until the host connects', async () => {
@@ -1596,7 +1948,7 @@ suite('SessionsTerminalContribution', () => {
 			providerId: 'agenthost-test',
 			providerType: AgentSessionProviders.Background,
 			worktree: toAgentHostUri(worktreeUri, 'remote-test'),
-			remoteConnectionStatus: { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning },
+			remoteConnectionStatus: { kind: 'disconnected', reason: SessionRemoteConnectionFailureReason.HostNotRunning }
 		});
 
 		activeSessionObs.set(session, undefined);
@@ -1607,28 +1959,34 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 		const ensured = await contribution.ensureTerminal(worktreeUri, false, session);
 
-		assert.deepStrictEqual({
-			created: createdTerminals,
-			defaultCwd: defaultCwdCalls.at(-1),
-			ensured,
-		}, {
-			created: [],
-			defaultCwd: undefined,
-			ensured: [],
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals,
+				defaultCwd: defaultCwdCalls.at(-1),
+				ensured
+			},
+			{
+				created: [],
+				defaultCwd: undefined,
+				ensured: []
+			}
+		);
 
 		session.remoteConnectionStatus!.set({ kind: 'connected' }, undefined);
 		await tick();
 
-		assert.deepStrictEqual({
-			created: createdTerminals.map(terminal => terminal.cwd.path),
-			addresses: agentHostTerminalAddresses,
-			defaultCwd: defaultCwdCalls.at(-1)?.path,
-		}, {
-			created: [worktreeUri.path],
-			addresses: ['remote-test'],
-			defaultCwd: worktreeUri.path,
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals.map(terminal => terminal.cwd.path),
+				addresses: agentHostTerminalAddresses,
+				defaultCwd: defaultCwdCalls.at(-1)?.path
+			},
+			{
+				created: [worktreeUri.path],
+				addresses: ['remote-test'],
+				defaultCwd: worktreeUri.path
+			}
+		);
 	});
 
 	test('keeps an existing remote terminal during a transient reconnect', async () => {
@@ -1638,7 +1996,7 @@ suite('SessionsTerminalContribution', () => {
 			providerId: 'agenthost-test',
 			providerType: AgentSessionProviders.Background,
 			worktree: toAgentHostUri(worktreeUri, 'remote-test'),
-			remoteConnectionStatus: { kind: 'connected' },
+			remoteConnectionStatus: { kind: 'connected' }
 		});
 
 		activeSessionObs.set(session, undefined);
@@ -1647,30 +2005,33 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 		const duringReconnect = {
 			created: createdTerminals.map(terminal => terminal.cwd.path),
-			defaultCwd: defaultCwdCalls.at(-1),
+			defaultCwd: defaultCwdCalls.at(-1)
 		};
 		session.remoteConnectionStatus!.set({ kind: 'connected' }, undefined);
 		await tick();
 
-		assert.deepStrictEqual({
-			duringReconnect,
-			created: createdTerminals.map(terminal => terminal.cwd.path),
-			defaultCwd: defaultCwdCalls.at(-1)?.path,
-		}, {
-			duringReconnect: {
-				created: [worktreeUri.path],
-				defaultCwd: undefined,
+		assert.deepStrictEqual(
+			{
+				duringReconnect,
+				created: createdTerminals.map(terminal => terminal.cwd.path),
+				defaultCwd: defaultCwdCalls.at(-1)?.path
 			},
-			created: [worktreeUri.path],
-			defaultCwd: worktreeUri.path,
-		});
+			{
+				duringReconnect: {
+					created: [worktreeUri.path],
+					defaultCwd: undefined
+				},
+				created: [worktreeUri.path],
+				defaultCwd: worktreeUri.path
+			}
+		);
 	});
 
 	test('disposes terminal creation that becomes stale while the worktree is pending', async () => {
 		const worktreeUri = URI.file('/worktree');
 		const session = makeAgentSession({
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		const creationBarrier = new DeferredPromise<void>();
 		terminalCreationBarriers.set(worktreeUri.fsPath, creationBarrier);
@@ -1684,15 +2045,18 @@ suite('SessionsTerminalContribution', () => {
 		session.worktreePending.set(false, undefined);
 		await tick();
 
-		assert.deepStrictEqual({
-			created: createdTerminals.map(terminal => terminal.cwd.fsPath),
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			created: [worktreeUri.fsPath, worktreeUri.fsPath],
-			disposed: [1],
-			remaining: [2],
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals.map(terminal => terminal.cwd.fsPath),
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				created: [worktreeUri.fsPath, worktreeUri.fsPath],
+				disposed: [1],
+				remaining: [2]
+			}
+		);
 		assert.strictEqual(defaultCwdCalls.at(-1)?.fsPath, worktreeUri.fsPath);
 	});
 
@@ -1782,15 +2146,18 @@ suite('SessionsTerminalContribution', () => {
 
 	test('reuses one terminal across repeated same-cwd replacement drafts', async () => {
 		const cwd = URI.file('/worktree');
-		sessionProviders.set('agenthost-one', new class extends mock<ISessionsProvider>() {
-			override readonly id = 'agenthost-one';
-			readonly remoteAddress = 'ssh-remote+one';
-		});
+		sessionProviders.set(
+			'agenthost-one',
+			new (class extends mock<ISessionsProvider>() {
+				override readonly id = 'agenthost-one';
+				readonly remoteAddress = 'ssh-remote+one';
+			})()
+		);
 		let currentSession = makeAgentSession({
 			sessionId: 'test:draft-1',
 			providerId: 'agenthost-one',
 			worktree: cwd,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		const [firstTerminal] = await contribution.ensureTerminal(cwd, false, currentSession);
 		let latestResult: ITerminalInstance[] = [firstTerminal];
@@ -1800,31 +2167,34 @@ suite('SessionsTerminalContribution', () => {
 				sessionId: `test:draft-${i}`,
 				providerId: 'agenthost-one',
 				worktree: cwd,
-				providerType: AgentSessionProviders.Background,
+				providerType: AgentSessionProviders.Background
 			});
 			onDidReplaceNewDraftSession.fire({ from: currentSession, to: nextSession });
 			latestResult = await contribution.ensureTerminal(cwd, false, nextSession);
 			currentSession = nextSession;
 		}
 
-		assert.deepStrictEqual({
-			created: createdTerminals.length,
-			agentHostAddresses: agentHostTerminalAddresses,
-			transferredTerminalId: latestResult[0]?.instanceId,
-			disposed: disposedInstances.map(instance => instance.instanceId),
-		}, {
-			created: 1,
-			agentHostAddresses: ['ssh-remote+one'],
-			transferredTerminalId: firstTerminal.instanceId,
-			disposed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals.length,
+				agentHostAddresses: agentHostTerminalAddresses,
+				transferredTerminalId: latestResult[0]?.instanceId,
+				disposed: disposedInstances.map(instance => instance.instanceId)
+			},
+			{
+				created: 1,
+				agentHostAddresses: ['ssh-remote+one'],
+				transferredTerminalId: firstTerminal.instanceId,
+				disposed: []
+			}
+		);
 	});
 
 	test('does not accept stale terminal creation after worktree readiness toggles back', async () => {
 		const worktreeUri = URI.file('/worktree');
 		const session = makeAgentSession({
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		const creationBarrier = new DeferredPromise<void>();
 		terminalCreationBarriers.set(worktreeUri.fsPath, creationBarrier);
@@ -1836,15 +2206,18 @@ suite('SessionsTerminalContribution', () => {
 		await creationBarrier.complete();
 		await tick();
 
-		assert.deepStrictEqual({
-			created: createdTerminals.map(terminal => terminal.cwd.fsPath),
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			created: [worktreeUri.fsPath, worktreeUri.fsPath],
-			disposed: [1],
-			remaining: [2],
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals.map(terminal => terminal.cwd.fsPath),
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				created: [worktreeUri.fsPath, worktreeUri.fsPath],
+				disposed: [1],
+				remaining: [2]
+			}
+		);
 	});
 
 	test('transfers all tracked terminals to a same-cwd replacement draft', async () => {
@@ -1861,15 +2234,18 @@ suite('SessionsTerminalContribution', () => {
 		onDidReplaceNewDraftSession.fire({ from: firstSession, to: secondSession });
 		const result = await contribution.ensureTerminal(cwd, false, secondSession);
 
-		assert.deepStrictEqual({
-			result: result.map(instance => instance.instanceId),
-			created: createdTerminals.length,
-			disposed: disposedInstances.map(instance => instance.instanceId),
-		}, {
-			result: [1, 2],
-			created: 0,
-			disposed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				result: result.map(instance => instance.instanceId),
+				created: createdTerminals.length,
+				disposed: disposedInstances.map(instance => instance.instanceId)
+			},
+			{
+				result: [1, 2],
+				created: 0,
+				disposed: []
+			}
+		);
 	});
 
 	test('reuses the terminal of a discarded draft for the next session in the same cwd', async () => {
@@ -1881,18 +2257,21 @@ suite('SessionsTerminalContribution', () => {
 		onDidDiscardNewSession.fire(draftSession);
 		const result = await contribution.ensureTerminal(cwd, false, nextSession);
 
-		assert.deepStrictEqual({
-			result: result.map(instance => instance.instanceId),
-			created: createdTerminals.length,
-			disposed: disposedInstances.map(instance => instance.instanceId),
-		}, {
-			result: [1],
-			created: 1,
-			disposed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				result: result.map(instance => instance.instanceId),
+				created: createdTerminals.length,
+				disposed: disposedInstances.map(instance => instance.instanceId)
+			},
+			{
+				result: [1],
+				created: 1,
+				disposed: []
+			}
+		);
 	});
 
-	test('keeps the terminal a chat window shows of a discarded draft the draft\'s, for the window to give back to the panel, rather than to another session', async () => {
+	test(`keeps the terminal a chat window shows of a discarded draft the draft's, for the window to give back to the panel, rather than to another session`, async () => {
 		const cwd = URI.file('/worktree');
 		const draftSession = makeAgentSession({ sessionId: 'test:draft', worktree: cwd, providerType: AgentSessionProviders.Background });
 		const nextSession = makeAgentSession({ sessionId: 'test:next', worktree: cwd, providerType: AgentSessionProviders.Background });
@@ -1902,15 +2281,18 @@ suite('SessionsTerminalContribution', () => {
 		const ownerAfterDiscard = contribution.getChatWindowTerminalOwner(shown);
 		const next = await contribution.ensureTerminal(cwd, false, nextSession);
 
-		assert.deepStrictEqual({
-			ownerAfterDiscard,
-			ownerAfterNext: contribution.getChatWindowTerminalOwner(shown),
-			next: next.map(instance => instance.instanceId),
-		}, {
-			ownerAfterDiscard: 'test:draft',
-			ownerAfterNext: 'test:draft',
-			next: [shown.instanceId + 1],
-		});
+		assert.deepStrictEqual(
+			{
+				ownerAfterDiscard,
+				ownerAfterNext: contribution.getChatWindowTerminalOwner(shown),
+				next: next.map(instance => instance.instanceId)
+			},
+			{
+				ownerAfterDiscard: 'test:draft',
+				ownerAfterNext: 'test:draft',
+				next: [shown.instanceId + 1]
+			}
+		);
 	});
 
 	test('forgets the scope of the terminal of a discarded draft as it closes', async () => {
@@ -1945,28 +2327,33 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 		const thirdTerminal = terminalInstances.get(activeInstanceId!);
 
-		assert.deepStrictEqual({
-			createdCwds: createdTerminals.map(terminal => terminal.cwd.fsPath),
-			firstStillAlive: terminalInstances.has(firstTerminal.instanceId),
-			secondStillAlive: secondTerminal ? terminalInstances.has(secondTerminal.instanceId) : false,
-			thirdTerminalId: thirdTerminal?.instanceId,
-			activeTerminalId: activeInstanceId,
-			backgrounded: moveToBackgroundCalls,
-			disposed: disposedInstances.map(instance => instance.instanceId),
-		}, {
-			createdCwds: [firstCwd.fsPath, secondCwd.fsPath],
-			firstStillAlive: true,
-			secondStillAlive: true,
-			thirdTerminalId: 1,
-			activeTerminalId: 1,
-			backgrounded: [1, 2],
-			disposed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				createdCwds: createdTerminals.map(terminal => terminal.cwd.fsPath),
+				firstStillAlive: terminalInstances.has(firstTerminal.instanceId),
+				secondStillAlive: secondTerminal ? terminalInstances.has(secondTerminal.instanceId) : false,
+				thirdTerminalId: thirdTerminal?.instanceId,
+				activeTerminalId: activeInstanceId,
+				backgrounded: moveToBackgroundCalls,
+				disposed: disposedInstances.map(instance => instance.instanceId)
+			},
+			{
+				createdCwds: [firstCwd.fsPath, secondCwd.fsPath],
+				firstStillAlive: true,
+				secondStillAlive: true,
+				thirdTerminalId: 1,
+				activeTerminalId: 1,
+				backgrounded: [1, 2],
+				disposed: []
+			}
+		);
 	});
 
 	test('keeps one terminal per cwd while replacement drafts alternate between cwd values', async () => {
 		const cwds = [URI.file('/worktree-one'), URI.file('/worktree-two')];
-		const sessions = Array.from({ length: 6 }, (_, index) => makeAgentSession({ sessionId: `test:draft-${index}`, worktree: cwds[index % 2], providerType: AgentSessionProviders.Background }));
+		const sessions = Array.from({ length: 6 }, (_, index) =>
+			makeAgentSession({ sessionId: `test:draft-${index}`, worktree: cwds[index % 2], providerType: AgentSessionProviders.Background })
+		);
 
 		activeSessionObs.set(sessions[0], undefined);
 		await tick();
@@ -1976,38 +2363,47 @@ suite('SessionsTerminalContribution', () => {
 			await tick();
 		}
 
-		assert.deepStrictEqual({
-			createdCwds: createdTerminals.map(terminal => terminal.cwd.fsPath),
-			activeTerminalId: activeInstanceId,
-			disposed: disposedInstances.map(instance => instance.instanceId),
-		}, {
-			createdCwds: [cwds[0].fsPath, cwds[1].fsPath],
-			activeTerminalId: 2,
-			disposed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				createdCwds: createdTerminals.map(terminal => terminal.cwd.fsPath),
+				activeTerminalId: activeInstanceId,
+				disposed: disposedInstances.map(instance => instance.instanceId)
+			},
+			{
+				createdCwds: [cwds[0].fsPath, cwds[1].fsPath],
+				activeTerminalId: 2,
+				disposed: []
+			}
+		);
 	});
 
 	test('does not reuse the terminal of a replaced draft on another Agent Host backend', async () => {
 		const cwd = URI.file('/worktree');
-		sessionProviders.set('agenthost-one', new class extends mock<ISessionsProvider>() {
-			override readonly id = 'agenthost-one';
-			readonly remoteAddress = 'ssh-remote+one';
-		});
-		sessionProviders.set('agenthost-two', new class extends mock<ISessionsProvider>() {
-			override readonly id = 'agenthost-two';
-			readonly remoteAddress = 'ssh-remote+two';
-		});
+		sessionProviders.set(
+			'agenthost-one',
+			new (class extends mock<ISessionsProvider>() {
+				override readonly id = 'agenthost-one';
+				readonly remoteAddress = 'ssh-remote+one';
+			})()
+		);
+		sessionProviders.set(
+			'agenthost-two',
+			new (class extends mock<ISessionsProvider>() {
+				override readonly id = 'agenthost-two';
+				readonly remoteAddress = 'ssh-remote+two';
+			})()
+		);
 		const firstSession = makeAgentSession({
 			sessionId: 'test:first-draft',
 			providerId: 'agenthost-one',
 			worktree: cwd,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		const secondSession = makeAgentSession({
 			sessionId: 'test:second-draft',
 			providerId: 'agenthost-two',
 			worktree: cwd,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 
 		const [firstTerminal] = await contribution.ensureTerminal(cwd, false, firstSession);
@@ -2016,21 +2412,24 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 		const secondTerminal = terminalInstances.get(activeInstanceId!);
 
-		assert.deepStrictEqual({
-			created: createdTerminals.length,
-			agentHostAddresses: agentHostTerminalAddresses,
-			firstStillAlive: terminalInstances.has(firstTerminal.instanceId),
-			secondTerminalId: secondTerminal?.instanceId,
-			backgrounded: moveToBackgroundCalls,
-			disposed: disposedInstances.map(instance => instance.instanceId),
-		}, {
-			created: 2,
-			agentHostAddresses: ['ssh-remote+one', 'ssh-remote+two'],
-			firstStillAlive: true,
-			secondTerminalId: 2,
-			backgrounded: [1],
-			disposed: [],
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals.length,
+				agentHostAddresses: agentHostTerminalAddresses,
+				firstStillAlive: terminalInstances.has(firstTerminal.instanceId),
+				secondTerminalId: secondTerminal?.instanceId,
+				backgrounded: moveToBackgroundCalls,
+				disposed: disposedInstances.map(instance => instance.instanceId)
+			},
+			{
+				created: 2,
+				agentHostAddresses: ['ssh-remote+one', 'ssh-remote+two'],
+				firstStillAlive: true,
+				secondTerminalId: 2,
+				backgrounded: [1],
+				disposed: []
+			}
+		);
 	});
 
 	test('allows generic lookup to reuse the terminal of a replaced draft', async () => {
@@ -2043,13 +2442,16 @@ suite('SessionsTerminalContribution', () => {
 		onDidReplaceNewDraftSession.fire({ from: firstSession, to: secondSession });
 		const result = await contribution.ensureTerminal(firstCwd, false);
 
-		assert.deepStrictEqual({
-			result: result.map(instance => instance.instanceId),
-			created: createdTerminals.length,
-		}, {
-			result: [firstTerminal.instanceId],
-			created: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				result: result.map(instance => instance.instanceId),
+				created: createdTerminals.length
+			},
+			{
+				result: [firstTerminal.instanceId],
+				created: 1
+			}
+		);
 	});
 
 	test('disposes a terminal whose creation finishes after its draft is replaced', async () => {
@@ -2068,17 +2470,20 @@ suite('SessionsTerminalContribution', () => {
 		await creationBarrier.complete();
 		const result = await operation;
 
-		assert.deepStrictEqual({
-			result: result.map(instance => instance.instanceId),
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			activated: activeInstanceSet,
-			remaining: [...terminalInstances.keys()],
-		}, {
-			result: [],
-			disposed: [1],
-			activated: [],
-			remaining: [],
-		});
+		assert.deepStrictEqual(
+			{
+				result: result.map(instance => instance.instanceId),
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				activated: activeInstanceSet,
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				result: [],
+				disposed: [1],
+				activated: [],
+				remaining: []
+			}
+		);
 	});
 
 	test('leaves an existing terminal untouched when lookup finishes after replacement', async () => {
@@ -2098,28 +2503,39 @@ suite('SessionsTerminalContribution', () => {
 		await cwdBarrier.complete();
 		const result = await operation;
 
-		assert.deepStrictEqual({
-			result: result.map(instance => instance.instanceId),
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			result: [],
-			disposed: [],
-			remaining: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				result: result.map(instance => instance.instanceId),
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				result: [],
+				disposed: [],
+				remaining: [1]
+			}
+		);
 	});
 
 	// --- onDidChangeSessions (archived) ---
 
 	test('disposes terminals when session is archived', async () => {
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:archived-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })); // terminal 1 at /worktree
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:archived-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		); // terminal 1 at /worktree
 
 		assert.strictEqual(createdTerminals.length, 1);
 
 		// Archiving flips the active session away from the archived one, so the
 		// archived session's terminal is no longer the focused (active) terminal.
-		const otherSession = makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background });
+		const otherSession = makeAgentSession({
+			sessionId: 'test:other-session',
+			worktree: URI.file('/other'),
+			providerType: AgentSessionProviders.Background
+		});
 		activeSessionObs.set(otherSession, undefined);
 		await tick();
 
@@ -2130,18 +2546,21 @@ suite('SessionsTerminalContribution', () => {
 			sessionId: 'test:archived-session',
 			isArchived: true,
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [session] });
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			backgrounded: moveToBackgroundCalls,
-		}, {
-			disposed: [1],
-			backgrounded: [],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				backgrounded: moveToBackgroundCalls
+			},
+			{
+				disposed: [1],
+				backgrounded: []
+			}
+		);
 	});
 
 	test('a terminal a chat window takes, such as of a task or opened by New Terminal there, is the terminal of its session: hidden, it does not show for another session of its working directory, and archiving its session disposes it', async () => {
@@ -2157,10 +2576,17 @@ suite('SessionsTerminalContribution', () => {
 		activeSessionObs.set(makeAgentSession({ sessionId: 'test:other', worktree, providerType: AgentSessionProviders.Background }), undefined);
 		await tick();
 		const shownForOther = showBackgroundCalls.includes(taken.instanceId);
-		onDidChangeSessions.fire({ added: [], removed: [], changed: [makeAgentSession({ sessionId: session.sessionId, isArchived: true, worktree, providerType: AgentSessionProviders.Background })] });
+		onDidChangeSessions.fire({
+			added: [],
+			removed: [],
+			changed: [makeAgentSession({ sessionId: session.sessionId, isArchived: true, worktree, providerType: AgentSessionProviders.Background })]
+		});
 		await tick();
 
-		assert.deepStrictEqual({ shownForOther, disposed: disposedInstances.map(instance => instance.instanceId) }, { shownForOther: false, disposed: [taken.instanceId] });
+		assert.deepStrictEqual(
+			{ shownForOther, disposed: disposedInstances.map(instance => instance.instanceId) },
+			{ shownForOther: false, disposed: [taken.instanceId] }
+		);
 	});
 
 	test('a terminal a chat window adopts from another working directory is the terminal of its session, but not one of its working directory: showing the session in a chat window again does not reuse it', async () => {
@@ -2173,7 +2599,10 @@ suite('SessionsTerminalContribution', () => {
 
 		const shown = await contribution.getChatWindowTerminals(session, session.activeChat.get());
 
-		assert.deepStrictEqual({ reused: shown.some(instance => instance.instanceId === adopted.instanceId), created: shown.length }, { reused: false, created: 1 });
+		assert.deepStrictEqual(
+			{ reused: shown.some(instance => instance.instanceId === adopted.instanceId), created: shown.length },
+			{ reused: false, created: 1 }
+		);
 	});
 
 	test('a chat window shows the session with all its terminals that no other chat window shows, in their order; while the main window shows the session too, its panel keeps all but one of them', async () => {
@@ -2189,10 +2618,13 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 		const whileMainShows = await contribution.getChatWindowTerminals(session, session.activeChat.get());
 
-		assert.deepStrictEqual({ all: all.map(instance => instance.instanceId), whileMainShows: whileMainShows.map(instance => instance.instanceId) }, {
-			all: [first.instanceId, second.instanceId],
-			whileMainShows: [first.instanceId],
-		});
+		assert.deepStrictEqual(
+			{ all: all.map(instance => instance.instanceId), whileMainShows: whileMainShows.map(instance => instance.instanceId) },
+			{
+				all: [first.instanceId, second.instanceId],
+				whileMainShows: [first.instanceId]
+			}
+		);
 	});
 
 	test('disposes the active terminal when its session is archived', async () => {
@@ -2200,7 +2632,7 @@ suite('SessionsTerminalContribution', () => {
 		const session = makeAgentSession({
 			sessionId: 'test:active-archived-session',
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		await contribution.ensureTerminal(worktreeUri, false, session);
 		assert.strictEqual(activeInstanceId, 1);
@@ -2208,22 +2640,27 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [makeAgentSession({
-				sessionId: session.sessionId,
-				isArchived: true,
-				worktree: worktreeUri,
-				providerType: AgentSessionProviders.Background,
-			})],
+			changed: [
+				makeAgentSession({
+					sessionId: session.sessionId,
+					isArchived: true,
+					worktree: worktreeUri,
+					providerType: AgentSessionProviders.Background
+				})
+			]
 		});
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [1],
-			remaining: [],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [1],
+				remaining: []
+			}
+		);
 	});
 
 	test('recreates the active restored terminal when archive cleanup completes late', async () => {
@@ -2231,7 +2668,7 @@ suite('SessionsTerminalContribution', () => {
 		const session = makeAgentSession({
 			sessionId: 'test:restore-during-cleanup',
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		activeSessionObs.set(session, undefined);
 		await tick();
@@ -2246,17 +2683,20 @@ suite('SessionsTerminalContribution', () => {
 		await safeDisposeBarrier.complete();
 		await tick();
 
-		assert.deepStrictEqual({
-			created: createdTerminals.map(terminal => terminal.cwd.fsPath),
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-			activeInstanceId,
-		}, {
-			created: [worktreeUri.fsPath, worktreeUri.fsPath],
-			disposed: [1],
-			remaining: [2],
-			activeInstanceId: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals.map(terminal => terminal.cwd.fsPath),
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()],
+				activeInstanceId
+			},
+			{
+				created: [worktreeUri.fsPath, worktreeUri.fsPath],
+				disposed: [1],
+				remaining: [2],
+				activeInstanceId: 2
+			}
+		);
 	});
 
 	test('disposes an untracked restored terminal at the archived session worktree', async () => {
@@ -2268,22 +2708,27 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [makeAgentSession({
-				sessionId: 'test:archived-session',
-				isArchived: true,
-				worktree: worktreeUri,
-				providerType: AgentSessionProviders.Background,
-			})],
+			changed: [
+				makeAgentSession({
+					sessionId: 'test:archived-session',
+					isArchived: true,
+					worktree: worktreeUri,
+					providerType: AgentSessionProviders.Background
+				})
+			]
 		});
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [1],
-			remaining: [],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [1],
+				remaining: []
+			}
+		);
 	});
 
 	test('does not dispose an untracked terminal at an archived repository cwd', async () => {
@@ -2295,22 +2740,27 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [makeAgentSession({
-				sessionId: 'test:archived-session',
-				isArchived: true,
-				repository: repositoryUri,
-				providerType: AgentSessionProviders.Background,
-			})],
+			changed: [
+				makeAgentSession({
+					sessionId: 'test:archived-session',
+					isArchived: true,
+					repository: repositoryUri,
+					providerType: AgentSessionProviders.Background
+				})
+			]
 		});
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [],
-			remaining: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [],
+				remaining: [1]
+			}
+		);
 	});
 
 	test('does not dispose an untracked terminal whose cwd differs only by case from the archived worktree', async () => {
@@ -2322,22 +2772,27 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [makeAgentSession({
-				sessionId: 'test:archived-session',
-				isArchived: true,
-				worktree: worktreeUri,
-				providerType: AgentSessionProviders.Background,
-			})],
+			changed: [
+				makeAgentSession({
+					sessionId: 'test:archived-session',
+					isArchived: true,
+					worktree: worktreeUri,
+					providerType: AgentSessionProviders.Background
+				})
+			]
 		});
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [],
-			remaining: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [],
+				remaining: [1]
+			}
+		);
 	});
 
 	test('does not cwd-match an untracked terminal for a remote archived worktree', async () => {
@@ -2349,22 +2804,27 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [makeAgentSession({
-				sessionId: 'test:archived-session',
-				isArchived: true,
-				worktree: remoteWorktree,
-				providerType: AgentSessionProviders.Background,
-			})],
+			changed: [
+				makeAgentSession({
+					sessionId: 'test:archived-session',
+					isArchived: true,
+					worktree: remoteWorktree,
+					providerType: AgentSessionProviders.Background
+				})
+			]
 		});
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [],
-			remaining: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [],
+				remaining: [1]
+			}
+		);
 	});
 
 	test('does not dispose an active untracked restored terminal at the archived worktree', async () => {
@@ -2377,22 +2837,27 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [makeAgentSession({
-				sessionId: 'test:archived-session',
-				isArchived: true,
-				worktree: worktreeUri,
-				providerType: AgentSessionProviders.Background,
-			})],
+			changed: [
+				makeAgentSession({
+					sessionId: 'test:archived-session',
+					isArchived: true,
+					worktree: worktreeUri,
+					providerType: AgentSessionProviders.Background
+				})
+			]
 		});
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [],
-			remaining: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [],
+				remaining: [1]
+			}
+		);
 	});
 
 	test('does not dispose an untracked restored terminal when another live session shares the worktree', async () => {
@@ -2401,12 +2866,12 @@ suite('SessionsTerminalContribution', () => {
 			sessionId: 'test:archived-session',
 			isArchived: true,
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		const liveSession = makeAgentSession({
 			sessionId: 'test:live-session',
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		allSessions = [archivedSession, liveSession];
 		const restoredTerminal = makeTerminalInstance(nextInstanceId++, worktreeUri.fsPath);
@@ -2416,17 +2881,20 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [archivedSession],
+			changed: [archivedSession]
 		});
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [],
-			remaining: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [],
+				remaining: [1]
+			}
+		);
 	});
 
 	test('does not dispose a manually created untracked terminal at the archived worktree', async () => {
@@ -2437,22 +2905,27 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [makeAgentSession({
-				sessionId: 'test:archived-session',
-				isArchived: true,
-				worktree: worktreeUri,
-				providerType: AgentSessionProviders.Background,
-			})],
+			changed: [
+				makeAgentSession({
+					sessionId: 'test:archived-session',
+					isArchived: true,
+					worktree: worktreeUri,
+					providerType: AgentSessionProviders.Background
+				})
+			]
 		});
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [],
-			remaining: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [],
+				remaining: [1]
+			}
+		);
 	});
 
 	test('disposes a terminal whose creation completes after its session is archived', async () => {
@@ -2466,25 +2939,30 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [makeAgentSession({
-				sessionId: session.sessionId,
-				isArchived: true,
-				worktree: worktreeUri,
-				providerType: AgentSessionProviders.Background,
-			})],
+			changed: [
+				makeAgentSession({
+					sessionId: session.sessionId,
+					isArchived: true,
+					worktree: worktreeUri,
+					providerType: AgentSessionProviders.Background
+				})
+			]
 		});
 		await creationBarrier.complete();
 		await tick();
 
-		assert.deepStrictEqual({
-			created: createdTerminals.map(terminal => terminal.cwd.fsPath),
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			created: [worktreeUri.fsPath],
-			disposed: [1],
-			remaining: [],
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals.map(terminal => terminal.cwd.fsPath),
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				created: [worktreeUri.fsPath],
+				disposed: [1],
+				remaining: []
+			}
+		);
 	});
 
 	test('keeps an in-flight terminal tracked when archive disposal is vetoed', async () => {
@@ -2499,12 +2977,14 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({
 			added: [],
 			removed: [],
-			changed: [makeAgentSession({
-				sessionId: session.sessionId,
-				isArchived: true,
-				worktree: worktreeUri,
-				providerType: AgentSessionProviders.Background,
-			})],
+			changed: [
+				makeAgentSession({
+					sessionId: session.sessionId,
+					isArchived: true,
+					worktree: worktreeUri,
+					providerType: AgentSessionProviders.Background
+				})
+			]
 		});
 		await creationBarrier.complete();
 		await tick();
@@ -2512,18 +2992,21 @@ suite('SessionsTerminalContribution', () => {
 		const otherSessionTerminal = await contribution.ensureTerminal(
 			worktreeUri,
 			false,
-			makeAgentSession({ sessionId: 'test:other-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background }),
+			makeAgentSession({ sessionId: 'test:other-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
 		);
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			otherSessionTerminal: otherSessionTerminal.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [],
-			otherSessionTerminal: [2],
-			remaining: [1, 2],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				otherSessionTerminal: otherSessionTerminal.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [],
+				otherSessionTerminal: [2],
+				remaining: [1, 2]
+			}
+		);
 	});
 
 	test('creates a fresh terminal when an archived session is restored and activated', async () => {
@@ -2531,7 +3014,11 @@ suite('SessionsTerminalContribution', () => {
 		const archivedSession = makeAgentSession({ sessionId: 'test:archived-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background });
 		await contribution.ensureTerminal(worktreeUri, false, archivedSession);
 
-		const otherSession = makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background });
+		const otherSession = makeAgentSession({
+			sessionId: 'test:other-session',
+			worktree: URI.file('/other'),
+			providerType: AgentSessionProviders.Background
+		});
 		activeSessionObs.set(otherSession, undefined);
 		await tick();
 
@@ -2539,7 +3026,7 @@ suite('SessionsTerminalContribution', () => {
 			sessionId: archivedSession.sessionId,
 			isArchived: true,
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [archived] });
 		await tick();
@@ -2547,33 +3034,40 @@ suite('SessionsTerminalContribution', () => {
 		const restored = makeAgentSession({
 			sessionId: archivedSession.sessionId,
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		activeSessionObs.set(restored, undefined);
 		await tick();
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [restored] });
 
-		assert.deepStrictEqual({
-			created: createdTerminals.map(terminal => terminal.cwd.fsPath),
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			remaining: [...terminalInstances.keys()],
-		}, {
-			created: [worktreeUri.fsPath, URI.file('/other').fsPath, worktreeUri.fsPath],
-			disposed: [1],
-			remaining: [2, 3],
-		});
+		assert.deepStrictEqual(
+			{
+				created: createdTerminals.map(terminal => terminal.cwd.fsPath),
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				created: [worktreeUri.fsPath, URI.file('/other').fsPath, worktreeUri.fsPath],
+				disposed: [1],
+				remaining: [2, 3]
+			}
+		);
 	});
 
 	test('does not hide or dispose terminals when session is not archived', async () => {
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:active-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background }));
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:active-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		);
 
 		moveToBackgroundCalls.length = 0;
 
 		const session = makeAgentSession({
 			sessionId: 'test:active-session',
 			isArchived: false,
-			worktree: worktreeUri,
+			worktree: worktreeUri
 		});
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [session] });
 		await tick();
@@ -2587,7 +3081,7 @@ suite('SessionsTerminalContribution', () => {
 			sessionId: 'test:archived-without-terminal',
 			isArchived: true,
 			worktree: URI.file('/worktree'),
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [session] });
@@ -2597,7 +3091,11 @@ suite('SessionsTerminalContribution', () => {
 
 	test('does not hide or dispose terminals when archived session has no worktree', async () => {
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:active-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background }));
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:active-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		);
 
 		moveToBackgroundCalls.length = 0;
 
@@ -2611,7 +3109,12 @@ suite('SessionsTerminalContribution', () => {
 
 	test('disposes terminals when archived session has only a repository (no worktree)', async () => {
 		const repoUri = URI.file('/repo');
-		const session = makeAgentSession({ sessionId: 'test:repo-session', repository: repoUri, providerType: AgentSessionProviders.Background, isArchived: false });
+		const session = makeAgentSession({
+			sessionId: 'test:repo-session',
+			repository: repoUri,
+			providerType: AgentSessionProviders.Background,
+			isArchived: false
+		});
 		activeSessionObs.set(session, undefined);
 		await tick();
 
@@ -2621,23 +3124,35 @@ suite('SessionsTerminalContribution', () => {
 		// Switch the active session to a different cwd so the repo cwd is no longer
 		// the protected active cwd (mirrors archiving flipping the active session
 		// to a new one), then archive the repo-only session.
-		const otherSession = makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background });
+		const otherSession = makeAgentSession({
+			sessionId: 'test:other-session',
+			worktree: URI.file('/other'),
+			providerType: AgentSessionProviders.Background
+		});
 		activeSessionObs.set(otherSession, undefined);
 		await tick();
 
 		moveToBackgroundCalls.length = 0;
 
-		const archivedSession = makeAgentSession({ sessionId: 'test:repo-session', repository: repoUri, providerType: AgentSessionProviders.Background, isArchived: true });
+		const archivedSession = makeAgentSession({
+			sessionId: 'test:repo-session',
+			repository: repoUri,
+			providerType: AgentSessionProviders.Background,
+			isArchived: true
+		});
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [archivedSession] });
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			backgrounded: moveToBackgroundCalls,
-		}, {
-			disposed: [1],
-			backgrounded: [],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				backgrounded: moveToBackgroundCalls
+			},
+			{
+				disposed: [1],
+				backgrounded: []
+			}
+		);
 	});
 
 	test('does not hide the terminal at the active session cwd when archiving (just-opened terminal is protected)', async () => {
@@ -2654,7 +3169,12 @@ suite('SessionsTerminalContribution', () => {
 		moveToBackgroundCalls.length = 0;
 
 		// A different, now-archived session that happens to share the active cwd.
-		const archivedSession = makeAgentSession({ sessionId: 'test:archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background, isArchived: true });
+		const archivedSession = makeAgentSession({
+			sessionId: 'test:archived',
+			worktree: worktreeUri,
+			providerType: AgentSessionProviders.Background,
+			isArchived: true
+		});
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [archivedSession] });
 		await tick();
 
@@ -2668,22 +3188,46 @@ suite('SessionsTerminalContribution', () => {
 		// on every sync. The archive cleanup must only run on the first archived
 		// transition, not on each re-emit.
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background })); // terminal 1 at /worktree
-		await contribution.ensureTerminal(URI.file('/other'), false, makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })); // terminal 2 at /other, now active
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		); // terminal 1 at /worktree
+		await contribution.ensureTerminal(
+			URI.file('/other'),
+			false,
+			makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })
+		); // terminal 2 at /other, now active
 
-		const archivedSession = makeAgentSession({ sessionId: 'test:archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background, isArchived: true });
+		const archivedSession = makeAgentSession({
+			sessionId: 'test:archived',
+			worktree: worktreeUri,
+			providerType: AgentSessionProviders.Background,
+			isArchived: true
+		});
 
 		moveToBackgroundCalls.length = 0;
 
 		// First archive event disposes the terminal owned by the archived session.
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [archivedSession] });
 		await tick();
-		assert.deepStrictEqual(disposedInstances.map(instance => instance.instanceId), [1]);
+		assert.deepStrictEqual(
+			disposedInstances.map(instance => instance.instanceId),
+			[1]
+		);
 		assert.deepStrictEqual(moveToBackgroundCalls, []);
 
 		// The user opens a new terminal at the same cwd, then moves focus elsewhere.
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:later-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })); // terminal 3 at /worktree, active
-		await contribution.ensureTerminal(URI.file('/other'), false, makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })); // reuse terminal 2
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:later-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		); // terminal 3 at /worktree, active
+		await contribution.ensureTerminal(
+			URI.file('/other'),
+			false,
+			makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })
+		); // reuse terminal 2
 		activeInstanceId = 2; // simulate the user refocusing terminal 2 at /other
 
 		moveToBackgroundCalls.length = 0;
@@ -2693,7 +3237,11 @@ suite('SessionsTerminalContribution', () => {
 		// keeps it alive: the re-emit must be a no-op so the newly-opened terminal survives.
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [archivedSession] });
 		await tick();
-		assert.deepStrictEqual(disposedInstances.map(instance => instance.instanceId), [1], 're-emitted archived session must not dispose the later terminal');
+		assert.deepStrictEqual(
+			disposedInstances.map(instance => instance.instanceId),
+			[1],
+			're-emitted archived session must not dispose the later terminal'
+		);
 		assert.strictEqual(moveToBackgroundCalls.length, 0, 're-emitted archived session must not affect the newly-opened terminal');
 	});
 
@@ -2702,7 +3250,12 @@ suite('SessionsTerminalContribution', () => {
 		// into the tracked set at construction, so their first `changed` re-emit
 		// must not count as a fresh archive transition. See #313510, #318645.
 		const worktreeUri = URI.file('/worktree');
-		const archivedSession = makeAgentSession({ sessionId: 'test:restored-archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background, isArchived: true });
+		const archivedSession = makeAgentSession({
+			sessionId: 'test:restored-archived',
+			worktree: worktreeUri,
+			providerType: AgentSessionProviders.Background,
+			isArchived: true
+		});
 		allSessions = [archivedSession];
 
 		// Dispose the default contribution (created in setup with no sessions) so
@@ -2711,8 +3264,16 @@ suite('SessionsTerminalContribution', () => {
 
 		// A fresh contribution observes the already-archived session at startup.
 		const freshContribution = store.add(instantiationService.createInstance(SessionsTerminalContribution));
-		await freshContribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:restored-archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background })); // terminal at /worktree
-		await freshContribution.ensureTerminal(URI.file('/other'), false, makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })); // move focus away
+		await freshContribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:restored-archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		); // terminal at /worktree
+		await freshContribution.ensureTerminal(
+			URI.file('/other'),
+			false,
+			makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })
+		); // move focus away
 
 		moveToBackgroundCalls.length = 0;
 
@@ -2726,11 +3287,19 @@ suite('SessionsTerminalContribution', () => {
 
 	test('closes terminals when a non-focused session is removed', async () => {
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:removed-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })); // terminal 1 at /worktree, active
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:removed-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		); // terminal 1 at /worktree, active
 		// Open a terminal elsewhere so the /worktree terminal is no longer the
 		// focused (active) instance — i.e. the user removed a session they were not
 		// currently working in.
-		await contribution.ensureTerminal(URI.file('/other'), false, makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })); // terminal 2 at /other, active
+		await contribution.ensureTerminal(
+			URI.file('/other'),
+			false,
+			makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })
+		); // terminal 2 at /other, active
 
 		assert.strictEqual(createdTerminals.length, 2);
 
@@ -2745,7 +3314,7 @@ suite('SessionsTerminalContribution', () => {
 		const session = makeAgentSession({
 			sessionId: 'test:removed-without-terminal',
 			worktree: URI.file('/worktree'),
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 
 		onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
@@ -2761,7 +3330,11 @@ suite('SessionsTerminalContribution', () => {
 		// yet, so it does not appear in `liveCwdKeys`. The terminal the user just
 		// used for the first turn is the focused (active) instance and must survive.
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:untitled', worktree: worktreeUri, providerType: AgentSessionProviders.Background })); // terminal 1 at /worktree, active
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:untitled', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		); // terminal 1 at /worktree, active
 
 		assert.strictEqual(createdTerminals.length, 1);
 
@@ -2774,22 +3347,49 @@ suite('SessionsTerminalContribution', () => {
 	});
 
 	test('disposes the focused terminal of a removed session that a chat window shows, or that went to the background as that window closed: it does not show in the main window, nothing would show it again', async () => {
-		const shownInChatWindow = await contribution.ensureTerminal(URI.file('/shown'), false, makeAgentSession({ sessionId: 'test:shown', worktree: URI.file('/shown'), providerType: AgentSessionProviders.Background }));
+		const shownInChatWindow = await contribution.ensureTerminal(
+			URI.file('/shown'),
+			false,
+			makeAgentSession({ sessionId: 'test:shown', worktree: URI.file('/shown'), providerType: AgentSessionProviders.Background })
+		);
 		contribution.setShownInChatWindow(shownInChatWindow[0], true);
-		onDidChangeSessions.fire({ added: [], removed: [makeAgentSession({ sessionId: 'test:shown', worktree: URI.file('/shown'), providerType: AgentSessionProviders.Background })], changed: [] });
+		onDidChangeSessions.fire({
+			added: [],
+			removed: [makeAgentSession({ sessionId: 'test:shown', worktree: URI.file('/shown'), providerType: AgentSessionProviders.Background })],
+			changed: []
+		});
 		await tick();
-		const released = await contribution.ensureTerminal(URI.file('/released'), false, makeAgentSession({ sessionId: 'test:released', worktree: URI.file('/released'), providerType: AgentSessionProviders.Background }));
+		const released = await contribution.ensureTerminal(
+			URI.file('/released'),
+			false,
+			makeAgentSession({ sessionId: 'test:released', worktree: URI.file('/released'), providerType: AgentSessionProviders.Background })
+		);
 		backgroundedInstances.add(released[0].instanceId);
-		onDidChangeSessions.fire({ added: [], removed: [makeAgentSession({ sessionId: 'test:released', worktree: URI.file('/released'), providerType: AgentSessionProviders.Background })], changed: [] });
+		onDidChangeSessions.fire({
+			added: [],
+			removed: [makeAgentSession({ sessionId: 'test:released', worktree: URI.file('/released'), providerType: AgentSessionProviders.Background })],
+			changed: []
+		});
 		await tick();
 
-		assert.deepStrictEqual(disposedInstances.map(instance => instance.instanceId), [shownInChatWindow[0].instanceId, released[0].instanceId]);
+		assert.deepStrictEqual(
+			disposedInstances.map(instance => instance.instanceId),
+			[shownInChatWindow[0].instanceId, released[0].instanceId]
+		);
 	});
 
 	test('closes only the removed session terminal when sessions share a cwd', async () => {
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:untitled', worktree: worktreeUri, providerType: AgentSessionProviders.Background }));
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:committed', worktree: worktreeUri, providerType: AgentSessionProviders.Background }));
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:untitled', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		);
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:committed', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		);
 
 		// Simulate the onDidReplaceSession flow: `from` (untitled) is reported as
 		// removed while `to` (committed) is still live at the same cwd.
@@ -2800,17 +3400,34 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({ added: [], removed: [fromSession], changed: [toSession] });
 		await tick();
 
-		assert.deepStrictEqual(disposedInstances.map(instance => instance.instanceId), [1], 'only the removed session terminal should be closed');
+		assert.deepStrictEqual(
+			disposedInstances.map(instance => instance.instanceId),
+			[1],
+			'only the removed session terminal should be closed'
+		);
 		assert.ok(terminalInstances.has(2), 'the surviving session terminal should remain');
 	});
 
 	test('disposes only the archived session terminal when sessions share a cwd', async () => {
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:live', worktree: worktreeUri, providerType: AgentSessionProviders.Background }));
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background }));
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:live', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		);
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		);
 
 		const liveSession = makeAgentSession({ sessionId: 'test:live', worktree: worktreeUri, providerType: AgentSessionProviders.Background });
-		const archivedSession = makeAgentSession({ sessionId: 'test:archived', worktree: worktreeUri, providerType: AgentSessionProviders.Background, isArchived: true });
+		const archivedSession = makeAgentSession({
+			sessionId: 'test:archived',
+			worktree: worktreeUri,
+			providerType: AgentSessionProviders.Background,
+			isArchived: true
+		});
 		allSessions = [liveSession, archivedSession];
 
 		activeSessionObs.set(liveSession, undefined);
@@ -2822,20 +3439,27 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [archivedSession] });
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			backgrounded: moveToBackgroundCalls,
-			remaining: [...terminalInstances.keys()],
-		}, {
-			disposed: [2],
-			backgrounded: [],
-			remaining: [1],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				backgrounded: moveToBackgroundCalls,
+				remaining: [...terminalInstances.keys()]
+			},
+			{
+				disposed: [2],
+				backgrounded: [],
+				remaining: [1]
+			}
+		);
 	});
 
 	test('closes terminal when the only session at a cwd is removed even if other live sessions exist elsewhere', async () => {
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:gone', worktree: worktreeUri, providerType: AgentSessionProviders.Background })); // terminal 1 at /worktree, active
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:gone', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		); // terminal 1 at /worktree, active
 
 		const otherLive = makeAgentSession({ sessionId: 'test:other', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background });
 		const removedSession = makeAgentSession({ sessionId: 'test:gone', worktree: worktreeUri, providerType: AgentSessionProviders.Background });
@@ -2843,7 +3467,11 @@ suite('SessionsTerminalContribution', () => {
 
 		// Switch focus to the other live session's terminal so the /worktree
 		// terminal is no longer the protected active instance.
-		await contribution.ensureTerminal(URI.file('/other'), false, makeAgentSession({ sessionId: 'test:other', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })); // terminal 2 at /other, active
+		await contribution.ensureTerminal(
+			URI.file('/other'),
+			false,
+			makeAgentSession({ sessionId: 'test:other', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })
+		); // terminal 2 at /other, active
 
 		onDidChangeSessions.fire({ added: [], removed: [removedSession], changed: [] });
 		await tick();
@@ -2948,12 +3576,16 @@ suite('SessionsTerminalContribution', () => {
 		let resolveInitialCwd: ((cwd: string) => void) | undefined;
 		const restoredInstance = makeTerminalInstance(nextInstanceId++, '/restored');
 		restoredInstance._testSetShellLaunchConfig({ attachPersistentProcess: {} as never } as ITerminalInstance['shellLaunchConfig']);
-		restoredInstance.getInitialCwd = () => new Promise<string>(resolve => {
-			resolveInitialCwd = resolve;
-		});
+		restoredInstance.getInitialCwd = () =>
+			new Promise<string>(resolve => {
+				resolveInitialCwd = resolve;
+			});
 		terminalInstances.set(restoredInstance.instanceId, restoredInstance);
 
-		activeSessionObs.set(makeAgentSession({ sessionId: 'test:active-session', worktree: URI.file('/active'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'test:active-session', worktree: URI.file('/active'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
 		onDidCreateInstance.fire(restoredInstance);
@@ -2963,7 +3595,11 @@ suite('SessionsTerminalContribution', () => {
 		await tick();
 
 		assert.ok(!moveToBackgroundCalls.includes(restoredInstance.instanceId), 'disposed restored terminal should not be backgrounded');
-		assert.ok(logService.traces.some(message => message.includes('Cannot hide restored terminal for /other; terminal') && message.includes('is no longer available')));
+		assert.ok(
+			logService.traces.some(
+				message => message.includes('Cannot hide restored terminal for /other; terminal') && message.includes('is no longer available')
+			)
+		);
 	});
 
 	test('hides pre-existing terminal with non-matching cwd when session changes', async () => {
@@ -3003,7 +3639,10 @@ suite('SessionsTerminalContribution', () => {
 		activeSessionObs.set(session2, undefined);
 		await tick();
 
-		assert.deepStrictEqual(createdTerminals.map(terminal => terminal.cwd.fsPath), [cwd.fsPath, cwd.fsPath]);
+		assert.deepStrictEqual(
+			createdTerminals.map(terminal => terminal.cwd.fsPath),
+			[cwd.fsPath, cwd.fsPath]
+		);
 		assert.ok(backgroundedInstances.has(1), 'the first session terminal should be backgrounded');
 		assert.ok(!backgroundedInstances.has(2), 'the second session terminal should stay visible');
 	});
@@ -3080,7 +3719,11 @@ suite('SessionsTerminalContribution', () => {
 
 	test('does not dispose hidden tool terminals when session is archived', async () => {
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:regular-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })); // terminal 1 (regular) at /worktree
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:regular-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		); // terminal 1 (regular) at /worktree
 
 		// Simulate a hidden tool terminal (created by run_in_terminal) at the same cwd
 		const toolTerminal = makeTerminalInstance(nextInstanceId++, worktreeUri.fsPath);
@@ -3089,7 +3732,11 @@ suite('SessionsTerminalContribution', () => {
 
 		// Archiving flips the active session away, so the archived session's
 		// regular terminal is no longer the focused (active) terminal.
-		const otherSession = makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background });
+		const otherSession = makeAgentSession({
+			sessionId: 'test:other-session',
+			worktree: URI.file('/other'),
+			providerType: AgentSessionProviders.Background
+		});
 		activeSessionObs.set(otherSession, undefined);
 		await tick();
 
@@ -3099,32 +3746,43 @@ suite('SessionsTerminalContribution', () => {
 			sessionId: 'test:regular-session',
 			isArchived: true,
 			worktree: worktreeUri,
-			providerType: AgentSessionProviders.Background,
+			providerType: AgentSessionProviders.Background
 		});
 		onDidChangeSessions.fire({ added: [], removed: [], changed: [session] });
 		await tick();
 
-		assert.deepStrictEqual({
-			disposed: disposedInstances.map(instance => instance.instanceId),
-			backgrounded: moveToBackgroundCalls,
-			toolTerminalDisposed: toolTerminal.isDisposed,
-		}, {
-			disposed: [1],
-			backgrounded: [],
-			toolTerminalDisposed: false,
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: disposedInstances.map(instance => instance.instanceId),
+				backgrounded: moveToBackgroundCalls,
+				toolTerminalDisposed: toolTerminal.isDisposed
+			},
+			{
+				disposed: [1],
+				backgrounded: [],
+				toolTerminalDisposed: false
+			}
+		);
 	});
 
 	test('does not dispose hidden tool terminals when session is removed', async () => {
 		const worktreeUri = URI.file('/worktree');
-		await contribution.ensureTerminal(worktreeUri, false, makeAgentSession({ sessionId: 'test:regular-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })); // terminal 1 (regular) at /worktree, active
+		await contribution.ensureTerminal(
+			worktreeUri,
+			false,
+			makeAgentSession({ sessionId: 'test:regular-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background })
+		); // terminal 1 (regular) at /worktree, active
 
 		const toolTerminal = makeTerminalInstance(nextInstanceId++, worktreeUri.fsPath);
 		toolTerminal._testSetShellLaunchConfig({ hideFromUser: true } as ITerminalInstance['shellLaunchConfig']);
 		terminalInstances.set(toolTerminal.instanceId, toolTerminal);
 
 		// Switch focus away so the regular terminal is no longer the protected active instance.
-		await contribution.ensureTerminal(URI.file('/other'), false, makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })); // terminal at /other, active
+		await contribution.ensureTerminal(
+			URI.file('/other'),
+			false,
+			makeAgentSession({ sessionId: 'test:other-session', worktree: URI.file('/other'), providerType: AgentSessionProviders.Background })
+		); // terminal at /other, active
 
 		const session = makeAgentSession({ sessionId: 'test:regular-session', worktree: worktreeUri, providerType: AgentSessionProviders.Background });
 		onDidChangeSessions.fire({ added: [], removed: [session], changed: [] });
@@ -3168,13 +3826,16 @@ suite('SessionsTerminalContribution', () => {
 	});
 
 	test('does not hide restored hidden tool terminals on session create', async () => {
-		activeSessionObs.set(makeAgentSession({ sessionId: 'test:active-session', worktree: URI.file('/active'), providerType: AgentSessionProviders.Background }), undefined);
+		activeSessionObs.set(
+			makeAgentSession({ sessionId: 'test:active-session', worktree: URI.file('/active'), providerType: AgentSessionProviders.Background }),
+			undefined
+		);
 		await tick();
 
 		const toolTerminal = makeTerminalInstance(nextInstanceId++, '/other');
 		toolTerminal._testSetShellLaunchConfig({
 			hideFromUser: true,
-			attachPersistentProcess: {} as never,
+			attachPersistentProcess: {} as never
 		} as ITerminalInstance['shellLaunchConfig']);
 		terminalInstances.set(toolTerminal.instanceId, toolTerminal);
 
@@ -3226,7 +3887,10 @@ suite('SessionsTerminalContribution', () => {
 		onDidChangeSessions.fire({ added: [], removed: [committedSession], changed: [] });
 		await tick();
 
-		assert.deepStrictEqual(disposedInstances.map(instance => instance.instanceId), [1]);
+		assert.deepStrictEqual(
+			disposedInstances.map(instance => instance.instanceId),
+			[1]
+		);
 	});
 
 	test('cleans up tracked terminal ids when terminals are externally disposed', async () => {
@@ -3255,24 +3919,37 @@ suite('SessionsTerminalContribution', () => {
 		const otherHostTerminal = makeTerminalInstance(nextInstanceId++, cwd.fsPath);
 		terminalInstances.set(otherHostTerminal.instanceId, otherHostTerminal);
 		agentHostTerminalAddressById.set(otherHostTerminal.instanceId, 'ssh-remote+two');
-		const session = makeAgentSession({ sessionId: 'test:host-one', providerId: 'agenthost-one', worktree: cwd, providerType: AgentSessionProviders.Background });
+		const session = makeAgentSession({
+			sessionId: 'test:host-one',
+			providerId: 'agenthost-one',
+			worktree: cwd,
+			providerType: AgentSessionProviders.Background
+		});
 
 		const terminals = await contribution.ensureTerminal(cwd, false, session);
 
-		assert.deepStrictEqual({
-			terminals: terminals.map(terminal => terminal.instanceId),
-			agentHostAddresses: agentHostTerminalAddresses,
-		}, {
-			terminals: [otherHostTerminal.instanceId + 1],
-			agentHostAddresses: ['ssh-remote+one'],
-		});
+		assert.deepStrictEqual(
+			{
+				terminals: terminals.map(terminal => terminal.instanceId),
+				agentHostAddresses: agentHostTerminalAddresses
+			},
+			{
+				terminals: [otherHostTerminal.instanceId + 1],
+				agentHostAddresses: ['ssh-remote+one']
+			}
+		);
 	});
 
 	test('shows a local task terminal of a local Agent Host session after switching back to it', async () => {
 		const cwd = URI.file('/worktree');
 		const otherCwd = URI.file('/other-worktree');
 		sessionProviders.set(LOCAL_AGENT_HOST_PROVIDER_ID, { id: LOCAL_AGENT_HOST_PROVIDER_ID } as unknown as ISessionsProvider);
-		const session = makeAgentSession({ sessionId: 'test:local-host', providerId: LOCAL_AGENT_HOST_PROVIDER_ID, worktree: cwd, providerType: AgentSessionProviders.Background });
+		const session = makeAgentSession({
+			sessionId: 'test:local-host',
+			providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
+			worktree: cwd,
+			providerType: AgentSessionProviders.Background
+		});
 		const otherSession = makeAgentSession({ sessionId: 'test:other', worktree: otherCwd, providerType: AgentSessionProviders.Background });
 		activeSessionObs.set(session, undefined);
 		await tick();
@@ -3286,18 +3963,30 @@ suite('SessionsTerminalContribution', () => {
 		activeSessionObs.set(session, undefined);
 		await tick();
 
-		assert.deepStrictEqual({ agentHostAddresses: agentHostTerminalAddresses, hiddenWhileAway, visibleAfterReturn: !backgroundedInstances.has(taskTerminal.instanceId) }, {
-			agentHostAddresses: ['__local__'],
-			hiddenWhileAway: true,
-			visibleAfterReturn: true,
-		});
+		assert.deepStrictEqual(
+			{ agentHostAddresses: agentHostTerminalAddresses, hiddenWhileAway, visibleAfterReturn: !backgroundedInstances.has(taskTerminal.instanceId) },
+			{
+				agentHostAddresses: ['__local__'],
+				hiddenWhileAway: true,
+				visibleAfterReturn: true
+			}
+		);
 	});
 
 	test('shows an Agent Host terminal that reports its session folder as a URI after switching back to the session', async () => {
 		const cwd = URI.file('/worktree');
 		sessionProviders.set('agenthost-one', { id: 'agenthost-one', remoteAddress: 'ssh-remote+one' } as unknown as ISessionsProvider);
-		const session = makeAgentSession({ sessionId: 'test:host-one', providerId: 'agenthost-one', worktree: cwd, providerType: AgentSessionProviders.Background });
-		const otherSession = makeAgentSession({ sessionId: 'test:other', worktree: URI.file('/other-worktree'), providerType: AgentSessionProviders.Background });
+		const session = makeAgentSession({
+			sessionId: 'test:host-one',
+			providerId: 'agenthost-one',
+			worktree: cwd,
+			providerType: AgentSessionProviders.Background
+		});
+		const otherSession = makeAgentSession({
+			sessionId: 'test:other',
+			worktree: URI.file('/other-worktree'),
+			providerType: AgentSessionProviders.Background
+		});
 		activeSessionObs.set(session, undefined);
 		await tick();
 		// Such as the terminal that repairs the sandbox: created on the session's host, untracked by this contribution.
@@ -3311,10 +4000,13 @@ suite('SessionsTerminalContribution', () => {
 		activeSessionObs.set(session, undefined);
 		await tick();
 
-		assert.deepStrictEqual({ hiddenWhileAway, visibleAfterReturn: !backgroundedInstances.has(hostTerminal.instanceId) }, {
-			hiddenWhileAway: true,
-			visibleAfterReturn: true,
-		});
+		assert.deepStrictEqual(
+			{ hiddenWhileAway, visibleAfterReturn: !backgroundedInstances.has(hostTerminal.instanceId) },
+			{
+				hiddenWhileAway: true,
+				visibleAfterReturn: true
+			}
+		);
 	});
 
 	test('untracked restored terminals are visible alongside tracked terminals for the same session', async () => {
@@ -3337,57 +4029,59 @@ suite('SessionsTerminalContribution', () => {
 });
 
 suite('Sessions Terminal - Session Activity Bar', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('shows the terminal before the panel toggle in the panel group of the session activity bar', () => {
-		const items = MenuRegistry.getMenuItems(Menus.SessionActivityBar).filter(isIMenuItem)
+		const items = MenuRegistry.getMenuItems(Menus.SessionActivityBar)
+			.filter(isIMenuItem)
 			.filter(item => item.group === SessionActivityBarGroup.Panel)
 			// The entries of chat windows show only in windows with layout modes.
 			.filter(item => !item.when?.keys().includes(LayoutModeContext.key))
 			.sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 		const terminal = items.find(item => item.command.id === TerminalCommandId.Focus);
-		const evaluate = (expression: ContextKeyExpression | undefined, values: Record<string, ContextKeyValue>) => expression?.evaluate({ getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined } satisfies IContext) !== false;
+		const evaluate = (expression: ContextKeyExpression | undefined, values: Record<string, ContextKeyValue>) =>
+			expression?.evaluate({ getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined } satisfies IContext) !== false;
 		const terminalAvailable: Record<string, ContextKeyValue> = { [TerminalContextKeys.processSupported.key]: true };
-		const terminalState = (values: Record<string, ContextKeyValue>) => ({ shows: evaluate(terminal?.when, values), enabled: evaluate(terminal?.command.precondition, values) });
+		const terminalState = (values: Record<string, ContextKeyValue>) => ({
+			shows: evaluate(terminal?.when, values),
+			enabled: evaluate(terminal?.command.precondition, values)
+		});
 		const checked = (values: Record<string, ContextKeyValue>) => evaluate(terminal?.command.toggled as ContextKeyExpression | undefined, values);
 
-		assert.deepStrictEqual({
-			// The panel toggle registers Show and Hide alternates under the same command, one shown at a time.
-			items: items.map(item => `${item.group}:${item.order ?? 0} ${item.command.id}`),
-			terminal: {
-				available: terminalState(terminalAvailable),
-				// Shown regardless of the layout actions setting, like the tab entries.
-				layoutActionsOff: terminalState({ ...terminalAvailable, [`config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`]: false }),
-				created: terminalState({ [TerminalContextKeys.terminalHasBeenCreated.key]: true }),
-				unavailable: terminalState({}),
-				auxiliaryWindow: terminalState({ ...terminalAvailable, [IsAuxiliaryWindowContext.key]: true }),
-				customView: terminalState({ ...terminalAvailable, [CustomViewVisibleContext.key]: true }),
+		assert.deepStrictEqual(
+			{
+				// The panel toggle registers Show and Hide alternates under the same command, one shown at a time.
+				items: items.map(item => `${item.group}:${item.order ?? 0} ${item.command.id}`),
+				terminal: {
+					available: terminalState(terminalAvailable),
+					// Shown regardless of the layout actions setting, like the tab entries.
+					layoutActionsOff: terminalState({ ...terminalAvailable, [`config.${SESSION_ACTIVITY_BAR_LAYOUT_ACTIONS_SETTING}`]: false }),
+					created: terminalState({ [TerminalContextKeys.terminalHasBeenCreated.key]: true }),
+					unavailable: terminalState({}),
+					auxiliaryWindow: terminalState({ ...terminalAvailable, [IsAuxiliaryWindowContext.key]: true }),
+					customView: terminalState({ ...terminalAvailable, [CustomViewVisibleContext.key]: true })
+				},
+				// Checked while the panel shows the terminal, so activating the entry hides the panel.
+				checked: {
+					panelShowsTerminal: checked({ [PanelVisibleContext.key]: true, [ActivePanelContext.key]: TERMINAL_VIEW_ID }),
+					panelShowsOtherView: checked({ [PanelVisibleContext.key]: true, [ActivePanelContext.key]: 'workbench.panel.output' }),
+					panelHidden: checked({ [PanelVisibleContext.key]: false, [ActivePanelContext.key]: TERMINAL_VIEW_ID })
+				}
 			},
-			// Checked while the panel shows the terminal, so activating the entry hides the panel.
-			checked: {
-				panelShowsTerminal: checked({ [PanelVisibleContext.key]: true, [ActivePanelContext.key]: TERMINAL_VIEW_ID }),
-				panelShowsOtherView: checked({ [PanelVisibleContext.key]: true, [ActivePanelContext.key]: 'workbench.panel.output' }),
-				panelHidden: checked({ [PanelVisibleContext.key]: false, [ActivePanelContext.key]: TERMINAL_VIEW_ID }),
-			},
-		}, {
-			items: [
-				`2_panel:0 ${TerminalCommandId.Focus}`,
-				'2_panel:1 workbench.action.togglePanel',
-				'2_panel:1 workbench.action.togglePanel',
-			],
-			terminal: {
-				available: { shows: true, enabled: true },
-				layoutActionsOff: { shows: true, enabled: true },
-				created: { shows: true, enabled: true },
-				unavailable: { shows: false, enabled: true },
-				auxiliaryWindow: { shows: false, enabled: true },
-				customView: { shows: true, enabled: false },
-			},
-			checked: { panelShowsTerminal: true, panelShowsOtherView: false, panelHidden: false },
-		});
+			{
+				items: [`2_panel:0 ${TerminalCommandId.Focus}`, '2_panel:1 workbench.action.togglePanel', '2_panel:1 workbench.action.togglePanel'],
+				terminal: {
+					available: { shows: true, enabled: true },
+					layoutActionsOff: { shows: true, enabled: true },
+					created: { shows: true, enabled: true },
+					unavailable: { shows: false, enabled: true },
+					auxiliaryWindow: { shows: false, enabled: true },
+					customView: { shows: true, enabled: false }
+				},
+				checked: { panelShowsTerminal: true, panelShowsOtherView: false, panelHidden: false }
+			}
+		);
 	});
-
 });
 
 function tick(): Promise<void> {

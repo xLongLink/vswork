@@ -14,12 +14,25 @@ import { constObservable } from '../../../../../base/common/observable.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ChatOnboardingTarget } from '../../../../../workbench/contrib/chat/common/onboarding/modelPickerTryout.js';
-import { isNewSessionPickerTryoutPayload, NEW_SESSION_PICKER_TRYOUT_PRESENTATION_KIND } from '../../../../../workbench/contrib/chat/common/onboarding/newSessionPickerTryout.js';
+import {
+	isNewSessionPickerTryoutPayload,
+	NEW_SESSION_PICKER_TRYOUT_PRESENTATION_KIND
+} from '../../../../../workbench/contrib/chat/common/onboarding/newSessionPickerTryout.js';
 import { resolveOnboardingTarget } from '../../../../../workbench/contrib/onboarding/browser/spotlight/onboardingTarget.js';
 import { IOnboardingScenario } from '../../../../../workbench/contrib/onboarding/common/onboardingScenario.js';
-import { IOnboardingTryoutRunContext, IOnboardingTryoutService, onboardingTryoutPresentationRegistry, OnboardingTryoutAvailability } from '../../../../../workbench/contrib/onboarding/common/onboardingTryout.js';
+import {
+	IOnboardingTryoutRunContext,
+	IOnboardingTryoutService,
+	onboardingTryoutPresentationRegistry,
+	OnboardingTryoutAvailability
+} from '../../../../../workbench/contrib/onboarding/common/onboardingTryout.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { INewSessionComposer, INewSessionComposerPicker, INewSessionComposerService, NewSessionComposerService } from '../../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
+import {
+	INewSessionComposer,
+	INewSessionComposerPicker,
+	INewSessionComposerService,
+	NewSessionComposerService
+} from '../../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
 import { NewSessionPickerTryoutContribution } from '../../browser/newSessionPickerTryout.js';
 import { NewSessionOnboardingTargets } from '../../browser/newSessionOnboardingTargets.js';
 import { ITestSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
@@ -38,7 +51,7 @@ suite('New session picker tryout adapter', () => {
 		return {
 			id: 'test.picker',
 			trigger: { kind: 'command', commandId: 'test.picker' },
-			presentation: { kind: NEW_SESSION_PICKER_TRYOUT_PRESENTATION_KIND, payload: 'model' },
+			presentation: { kind: NEW_SESSION_PICKER_TRYOUT_PRESENTATION_KIND, payload: 'model' }
 		};
 	}
 
@@ -48,7 +61,7 @@ suite('New session picker tryout adapter', () => {
 
 	function createHarness(
 		openNewSession: ISessionsService['openNewSession'] = async () => ({ session: undefined, trustDeclined: false }),
-		getAvailability: () => OnboardingTryoutAvailability = () => ({ kind: 'ready' }),
+		getAvailability: () => OnboardingTryoutAvailability = () => ({ kind: 'ready' })
 	) {
 		const instantiationService = disposables.add(new TestInstantiationService());
 		const composerService = disposables.add(new NewSessionComposerService());
@@ -70,9 +83,17 @@ suite('New session picker tryout adapter', () => {
 		let opened = 0;
 		const picker: INewSessionComposerPicker = {
 			getDomNode: () => element,
-			open: () => { opened++; },
+			open: () => {
+				opened++;
+			}
 		};
-		return { element, picker, get opened() { return opened; } };
+		return {
+			element,
+			picker,
+			get opened() {
+				return opened;
+			}
+		};
 	}
 
 	function createComposer(modelPicker?: INewSessionComposerPicker): INewSessionComposer {
@@ -105,12 +126,15 @@ suite('New session picker tryout adapter', () => {
 		const availability = harness.presentation.getAvailability(scenario());
 		harness.contribution.dispose();
 
-		assert.deepStrictEqual({
-			availability,
-			constructions: harness.construction.callCount,
-			registered: onboardingTryoutPresentationRegistry.get(NEW_SESSION_PICKER_TRYOUT_PRESENTATION_KIND),
-			target: resolve(),
-		}, { availability: { kind: 'ready' }, constructions: 0, registered: undefined, target: undefined });
+		assert.deepStrictEqual(
+			{
+				availability,
+				constructions: harness.construction.callCount,
+				registered: onboardingTryoutPresentationRegistry.get(NEW_SESSION_PICKER_TRYOUT_PRESENTATION_KIND),
+				target: resolve()
+			},
+			{ availability: { kind: 'ready' }, constructions: 0, registered: undefined, target: undefined }
+		);
 	});
 
 	test('preparation initializes once without opening or resolving feature controls', async () => {
@@ -120,10 +144,17 @@ suite('New session picker tryout adapter', () => {
 			opened++;
 			return { session: undefined, trustDeclined: false };
 		});
-		disposables.add(harness.composerService.registerComposer(createComposer({
-			getDomNode: () => { resolved++; return undefined; },
-			open: () => assert.fail('Preparation must not open a control'),
-		})));
+		disposables.add(
+			harness.composerService.registerComposer(
+				createComposer({
+					getDomNode: () => {
+						resolved++;
+						return undefined;
+					},
+					open: () => assert.fail('Preparation must not open a control')
+				})
+			)
+		);
 
 		await prepare(harness);
 		await prepare(harness);
@@ -145,12 +176,15 @@ suite('New session picker tryout adapter', () => {
 		await current?.open?.();
 		replacement.dispose();
 
-		assert.deepStrictEqual({
-			initial: initial?.element === first.element,
-			current: current?.element === second.element,
-			restored: resolve()?.element === first.element,
-			opened: [first.opened, second.opened],
-		}, { initial: true, current: true, restored: true, opened: [1, 1] });
+		assert.deepStrictEqual(
+			{
+				initial: initial?.element === first.element,
+				current: current?.element === second.element,
+				restored: resolve()?.element === first.element,
+				opened: [first.opened, second.opened]
+			},
+			{ initial: true, current: true, restored: true, opened: [1, 1] }
+		);
 	});
 
 	test('disposing tryouts leaves ordinary tour targets available without initializing the tryout adapter', () => {
@@ -160,9 +194,14 @@ suite('New session picker tryout adapter', () => {
 		disposables.add(harness.composerService.registerComposer(createComposer(control.picker)));
 		harness.contribution.dispose();
 		const ordinary = resolveOnboardingTarget(mainWindow, 'sessions.newSession.modelPicker');
-		assert.deepStrictEqual({ target: ordinary?.element === control.element, constructions: harness.construction.callCount, tryout: resolve() }, {
-			target: true, constructions: 0, tryout: undefined,
-		});
+		assert.deepStrictEqual(
+			{ target: ordinary?.element === control.element, constructions: harness.construction.callCount, tryout: resolve() },
+			{
+				target: true,
+				constructions: 0,
+				tryout: undefined
+			}
+		);
 	});
 
 	test('captures the empty composer model control until the run is disposed', async () => {
@@ -182,12 +221,15 @@ suite('New session picker tryout adapter', () => {
 		context.store.dispose();
 		await target?.open?.();
 
-		assert.deepStrictEqual({
-			captured: target?.element === captured.element,
-			opened: [before.opened, captured.opened, later.opened],
-			released: resolve(scope),
-			unscoped: resolve(),
-		}, { captured: true, opened: [0, 1, 0], released: undefined, unscoped: undefined });
+		assert.deepStrictEqual(
+			{
+				captured: target?.element === captured.element,
+				opened: [before.opened, captured.opened, later.opened],
+				released: resolve(scope),
+				unscoped: resolve()
+			},
+			{ captured: true, opened: [0, 1, 0], released: undefined, unscoped: undefined }
+		);
 	});
 
 	test('resolves a late-rendered model control only from the captured composer', async () => {
@@ -196,10 +238,14 @@ suite('New session picker tryout adapter', () => {
 		const replacement = createPicker();
 		let picker: INewSessionComposerPicker | undefined = undefined;
 		let element: HTMLElement | undefined = undefined;
-		disposables.add(harness.composerService.registerComposer({
-			...createComposer(),
-			get modelPicker() { return picker; },
-		}));
+		disposables.add(
+			harness.composerService.registerComposer({
+				...createComposer(),
+				get modelPicker() {
+					return picker;
+				}
+			})
+		);
 		const scope = await captureScope(harness);
 		disposables.add(harness.composerService.registerComposer(createComposer(replacement.picker)));
 		const beforePicker = resolve(scope);
@@ -209,11 +255,15 @@ suite('New session picker tryout adapter', () => {
 		const target = resolve(scope);
 		await target?.open?.();
 
-		assert.deepStrictEqual({
-			beforePicker, beforeElement,
-			correct: target?.element === control.element,
-			opened: [control.opened, replacement.opened],
-		}, { beforePicker: undefined, beforeElement: undefined, correct: true, opened: [1, 0] });
+		assert.deepStrictEqual(
+			{
+				beforePicker,
+				beforeElement,
+				correct: target?.element === control.element,
+				opened: [control.opened, replacement.opened]
+			},
+			{ beforePicker: undefined, beforeElement: undefined, correct: true, opened: [1, 0] }
+		);
 	});
 
 	test('missing scopes never fall back to the active composer', () => {
@@ -221,11 +271,14 @@ suite('New session picker tryout adapter', () => {
 		const control = createPicker();
 		disposables.add(harness.composerService.registerComposer(createComposer(control.picker)));
 
-		assert.deepStrictEqual({
-			missing: resolve('missing'),
-			empty: resolve(''),
-			unscoped: resolve(),
-		}, { missing: undefined, empty: undefined, unscoped: undefined });
+		assert.deepStrictEqual(
+			{
+				missing: resolve('missing'),
+				empty: resolve(''),
+				unscoped: resolve()
+			},
+			{ missing: undefined, empty: undefined, unscoped: undefined }
+		);
 	});
 
 	test('a stale captured control never falls back to another visible composer', async () => {
@@ -248,10 +301,13 @@ suite('New session picker tryout adapter', () => {
 	test('forwards current unavailability without opening the composer', async () => {
 		let opened = 0;
 		const availability: OnboardingTryoutAvailability = { kind: 'unavailable', message: 'Enable the picker first.' };
-		const harness = createHarness(async () => {
-			opened++;
-			return { session: undefined, trustDeclined: false };
-		}, () => availability);
+		const harness = createHarness(
+			async () => {
+				opened++;
+				return { session: undefined, trustDeclined: false };
+			},
+			() => availability
+		);
 		const preparation = await prepare(harness);
 
 		assert.deepStrictEqual({ result: await preparation.run(), opened }, { result: availability, opened: 0 });
@@ -260,10 +316,13 @@ suite('New session picker tryout adapter', () => {
 	test('rechecks availability after the composer opens', async () => {
 		let availability: OnboardingTryoutAvailability = { kind: 'ready' };
 		const control = createPicker();
-		const harness = createHarness(async () => {
-			availability = { kind: 'hidden' };
-			return { session: undefined, trustDeclined: false };
-		}, () => availability);
+		const harness = createHarness(
+			async () => {
+				availability = { kind: 'hidden' };
+				return { session: undefined, trustDeclined: false };
+			},
+			() => availability
+		);
 		disposables.add(harness.composerService.registerComposer(createComposer(control.picker)));
 		const preparation = await prepare(harness);
 		const result = await preparation.run();
@@ -298,11 +357,14 @@ suite('New session picker tryout adapter', () => {
 			}
 			finish.complete();
 
-			assert.deepStrictEqual({
-				result: await pending,
-				tokenForwarded: forwardedToken === cancellation.token,
-				opened: control.opened,
-			}, { result: { kind: 'cancelled' }, tokenForwarded: true, opened: 0 });
+			assert.deepStrictEqual(
+				{
+					result: await pending,
+					tokenForwarded: forwardedToken === cancellation.token,
+					opened: control.opened
+				},
+				{ result: { kind: 'cancelled' }, tokenForwarded: true, opened: 0 }
+			);
 		});
 	}
 
@@ -326,10 +388,19 @@ suite('New session picker tryout adapter', () => {
 		harness.contribution.dispose();
 		const disposedContribution = await harness.presentation.prepare(scenario(), createContext());
 
-		assert.deepStrictEqual({
-			cancelled, disposedRun, disposedContribution, constructions: harness.construction.callCount,
-		}, {
-			cancelled: { kind: 'cancelled' }, disposedRun: { kind: 'cancelled' }, disposedContribution: { kind: 'cancelled' }, constructions: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				cancelled,
+				disposedRun,
+				disposedContribution,
+				constructions: harness.construction.callCount
+			},
+			{
+				cancelled: { kind: 'cancelled' },
+				disposedRun: { kind: 'cancelled' },
+				disposedContribution: { kind: 'cancelled' },
+				constructions: 0
+			}
+		);
 	});
 });

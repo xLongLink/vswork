@@ -13,24 +13,16 @@ import { ISaveProfileResult } from '../../services/userDataProfile/common/userDa
 import type * as vscode from 'vscode';
 import { ExtHostProfileContentHandlersShape, IMainContext, MainContext, MainThreadProfileContentHandlersShape } from './extHost.protocol.js';
 
-
 export class ExtHostProfileContentHandlers implements ExtHostProfileContentHandlersShape {
-
 	private readonly proxy: MainThreadProfileContentHandlersShape;
 
 	private readonly handlers = new Map<string, vscode.ProfileContentHandler>();
 
-	constructor(
-		mainContext: IMainContext,
-	) {
+	constructor(mainContext: IMainContext) {
 		this.proxy = mainContext.getProxy(MainContext.MainThreadProfileContentHandlers);
 	}
 
-	registerProfileContentHandler(
-		extension: IExtensionDescription,
-		id: string,
-		handler: vscode.ProfileContentHandler,
-	): vscode.Disposable {
+	registerProfileContentHandler(extension: IExtensionDescription, id: string, handler: vscode.ProfileContentHandler): vscode.Disposable {
 		checkProposedApiEnabled(extension, 'profileContentHandlers');
 		if (this.handlers.has(id)) {
 			throw new Error(`Handler with id '${id}' already registered`);

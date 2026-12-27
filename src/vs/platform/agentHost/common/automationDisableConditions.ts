@@ -4,7 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { localize } from '../../../nls.js';
-import { AutomationDisableConditionKind, type AutomationAfterDateCondition, type AutomationDisableCondition } from './state/protocol/channels-automation/state.js';
+import {
+	AutomationDisableConditionKind,
+	type AutomationAfterDateCondition,
+	type AutomationDisableCondition
+} from './state/protocol/channels-automation/state.js';
 
 export function isAutomationAfterDate(value: unknown): value is string {
 	if (typeof value !== 'string') {
@@ -23,20 +27,19 @@ export function getAutomationDisableConditionsError(value: unknown): string | un
 		return undefined;
 	}
 	if (!Array.isArray(value)) {
-		return localize('automation.disableConditions.array', "Disable conditions must be an array. Use an empty array to clear all conditions.");
+		return localize('automation.disableConditions.array', 'Disable conditions must be an array. Use an empty array to clear all conditions.');
 	}
 	const kinds = new Set<string>();
 	for (const condition of value) {
-		if (!condition || typeof condition !== 'object'
-			|| condition.kind !== AutomationDisableConditionKind.AfterDate) {
+		if (!condition || typeof condition !== 'object' || condition.kind !== AutomationDisableConditionKind.AfterDate) {
 			return localize('automation.disableConditions.kind', "Each disable condition must have kind 'afterDate'.");
 		}
 		if (kinds.has(condition.kind)) {
-			return localize('automation.disableConditions.duplicate', "Each disable condition kind may appear at most once.");
+			return localize('automation.disableConditions.duplicate', 'Each disable condition kind may appear at most once.');
 		}
 		kinds.add(condition.kind);
 		if (condition.kind === AutomationDisableConditionKind.AfterDate && !isAutomationAfterDate(condition.date)) {
-			return localize('automation.disableConditions.finalDate', "The final date must be a valid ISO 8601 timestamp with a time zone.");
+			return localize('automation.disableConditions.finalDate', 'The final date must be a valid ISO 8601 timestamp with a time zone.');
 		}
 	}
 	return undefined;

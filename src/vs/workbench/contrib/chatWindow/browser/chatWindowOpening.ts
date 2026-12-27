@@ -26,7 +26,6 @@ export async function openCleaningUpOnFailure<T>(open: (opening: IChatWindowOpen
 
 /** Gives the same promise to everyone who asks for the same key while it is pending. */
 export class InFlightOperations<T> {
-
 	private readonly _pending = new Map<string, Promise<T>>();
 
 	run(key: string, operation: () => Promise<T>): Promise<T> {

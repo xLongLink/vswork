@@ -35,7 +35,12 @@ export interface IGitHubServer {
 	 * Codespaces-provided sessions omit `authorizationServer`.
 	 */
 	getFallbackBaseUri(): vscode.Uri;
-	login(scopes: string, signInProvider?: GitHubOAuthSignInProvider, extraAuthorizeParameters?: Record<string, string>, existingLogin?: string): Promise<IGitHubToken>;
+	login(
+		scopes: string,
+		signInProvider?: GitHubOAuthSignInProvider,
+		extraAuthorizeParameters?: Record<string, string>,
+		existingLogin?: string
+	): Promise<IGitHubToken>;
 	/**
 	 * Signs in with Microsoft and exchanges the resulting Entra identity for a GitHub token on this
 	 * host. Fails when the host does not accept an exchange, which is every self-hosted GitHub
@@ -57,7 +62,6 @@ export interface IGitHubServer {
 	sendAdditionalTelemetryInfo(session: vscode.AuthenticationSession): Promise<void>;
 	friendlyName: string;
 }
-
 
 export class GitHubServer implements IGitHubServer {
 	readonly friendlyName: string;
@@ -84,9 +88,7 @@ export class GitHubServer implements IGitHubServer {
 		// Enterprise Server has no endpoint to exchange against. Where there is one it is the same
 		// endpoint the authorization code flow posts to, but this exchange identifies the client
 		// with only its client id.
-		const tokenExchange = isSupportedTarget(this._type, _ghesUri)
-			? this.baseUri.with({ path: '/login/oauth/access_token' }).toString(true)
-			: undefined;
+		const tokenExchange = isSupportedTarget(this._type, _ghesUri) ? this.baseUri.with({ path: '/login/oauth/access_token' }).toString(true) : undefined;
 		// Only these hosts let an OAuth app delete its own tokens, so only here are the tokens a probe
 		// mints revoked rather than left to expire.
 		const tokenRevocation = isSupportedTarget(this._type, _ghesUri)
@@ -100,7 +102,8 @@ export class GitHubServer implements IGitHubServer {
 			microsoft,
 			accountLinks,
 			this._http,
-			new ModalConfirmationDialog());
+			new ModalConfirmationDialog()
+		);
 	}
 
 	private get baseUri() {
@@ -116,12 +119,12 @@ export class GitHubServer implements IGitHubServer {
 
 	async loginWithMicrosoft(scopes: readonly string[], options?: IEntraLoginOptions): Promise<IEntraExchangedToken & IGitHubToken> {
 		const authorizationServer = vscode.Uri.joinPath(this.baseUri, '/login/oauth');
-		return { ...await this._entraTokenExchange.login(scopes, options), authorizationServer };
+		return { ...(await this._entraTokenExchange.login(scopes, options)), authorizationServer };
 	}
 
 	async renewWithMicrosoft(renewal: IEntraRenewal): Promise<IEntraRenewedToken & IGitHubToken> {
 		const authorizationServer = vscode.Uri.joinPath(this.baseUri, '/login/oauth');
-		return { ...await this._entraTokenExchange.renew(renewal), authorizationServer };
+		return { ...(await this._entraTokenExchange.renew(renewal)), authorizationServer };
 	}
 
 	probeMicrosoftLink(subjectToken: string): Promise<IGitHubUserInfo | undefined> {
@@ -133,7 +136,9 @@ export class GitHubServer implements IGitHubServer {
 			return this._redirectEndpoint;
 		}
 		if (this._type === AuthProviderType.github) {
-			const proxyEndpoints = await vscode.commands.executeCommand<{ [providerId: string]: string } | undefined>('workbench.getCodeExchangeProxyEndpoints');
+			const proxyEndpoints = await vscode.commands.executeCommand<{ [providerId: string]: string } | undefined>(
+				'workbench.getCodeExchangeProxyEndpoints'
+			);
 			// If we are running in insiders vscode.dev, then ensure we use the redirect route on that.
 			this._redirectEndpoint = REDIRECT_URL_STABLE;
 			if (proxyEndpoints?.github && new URL(proxyEndpoints.github).hostname === 'insiders.vscode.dev') {
@@ -159,11 +164,17 @@ export class GitHubServer implements IGitHubServer {
 			return this._isNoCorsEnvironment;
 		}
 		const uri = await vscode.env.asExternalUri(vscode.Uri.parse(`${vscode.env.uriScheme}://vscode.github-authentication/dummy`));
-		this._isNoCorsEnvironment = (uri.scheme === 'https' && /^((insiders\.)?vscode|github)\./.test(uri.authority)) || (uri.scheme === 'http' && /^localhost/.test(uri.authority));
+		this._isNoCorsEnvironment =
+			(uri.scheme === 'https' && /^((insiders\.)?vscode|github)\./.test(uri.authority)) || (uri.scheme === 'http' && /^localhost/.test(uri.authority));
 		return this._isNoCorsEnvironment;
 	}
 
-	public async login(scopes: string, signInProvider?: GitHubOAuthSignInProvider, extraAuthorizeParameters?: Record<string, string>, existingLogin?: string): Promise<IGitHubToken> {
+	public async login(
+		scopes: string,
+		signInProvider?: GitHubOAuthSignInProvider,
+		extraAuthorizeParameters?: Record<string, string>,
+		existingLogin?: string
+	): Promise<IGitHubToken> {
 		this._logger.info(`Logging in for the following scopes: ${scopes}`);
 		const baseUri = this.baseUri;
 
@@ -179,31 +190,37 @@ export class GitHubServer implements IGitHubServer {
 			const message = userCancelled
 				? vscode.l10n.t('Having trouble logging in? Would you like to try a different way? ({0})', mode)
 				: vscode.l10n.t('You have not yet finished authorizing this extension to use GitHub. Would you like to try a different way? ({0})', mode);
-			const result = await vscode.window.showWarningMessage(message, {
-				notificationId: userCancelled ? 'githubAuthentication.signIn.retryAfterCancel' : 'githubAuthentication.signIn.retryAfterFailure'
-			}, yes, no);
+			const result = await vscode.window.showWarningMessage(
+				message,
+				{
+					notificationId: userCancelled ? 'githubAuthentication.signIn.retryAfterCancel' : 'githubAuthentication.signIn.retryAfterFailure'
+				},
+				yes,
+				no
+			);
 			if (result !== yes) {
 				throw new Error(CANCELLATION_ERROR);
 			}
 		};
 
-		const nonce: string = crypto.getRandomValues(new Uint32Array(2)).reduce((prev, curr) => prev += curr.toString(16), '');
-		const callbackUri = await vscode.env.asExternalUri(vscode.Uri.parse(`${vscode.env.uriScheme}://vscode.github-authentication/did-authenticate?nonce=${encodeURIComponent(nonce)}`));
+		const nonce: string = crypto.getRandomValues(new Uint32Array(2)).reduce((prev, curr) => (prev += curr.toString(16)), '');
+		const callbackUri = await vscode.env.asExternalUri(
+			vscode.Uri.parse(`${vscode.env.uriScheme}://vscode.github-authentication/did-authenticate?nonce=${encodeURIComponent(nonce)}`)
+		);
 
 		const supportedClient = isSupportedClient(callbackUri);
 		const supportedTarget = isSupportedTarget(this._type, this._ghesUri);
 
 		const isNodeEnvironment = typeof process !== 'undefined' && typeof process?.versions?.node === 'string';
 		const flows = getFlows({
-			target: this._type === AuthProviderType.github
-				? GitHubTarget.DotCom
-				: supportedTarget ? GitHubTarget.HostedEnterprise : GitHubTarget.Enterprise,
+			target: this._type === AuthProviderType.github ? GitHubTarget.DotCom : supportedTarget ? GitHubTarget.HostedEnterprise : GitHubTarget.Enterprise,
 			extensionHost: isNodeEnvironment
-				? this._extensionKind === vscode.ExtensionKind.UI ? ExtensionHost.Local : ExtensionHost.Remote
+				? this._extensionKind === vscode.ExtensionKind.UI
+					? ExtensionHost.Local
+					: ExtensionHost.Remote
 				: ExtensionHost.WebWorker,
 			isSupportedClient: supportedClient
 		});
-
 
 		for (const flow of flows) {
 			try {
@@ -236,7 +253,9 @@ export class GitHubServer implements IGitHubServer {
 		this._logger.trace(`Deleting session (${session.id}) from server...`);
 
 		if (!Config.gitHubClientSecret) {
-			this._logger.warn('No client secret configured for GitHub authentication. The token has been deleted with best effort on this system, but we are unable to delete the token on server without the client secret.');
+			this._logger.warn(
+				'No client secret configured for GitHub authentication. The token has been deleted with best effort on this system, but we are unable to delete the token on server without the client secret.'
+			);
 			return;
 		}
 
@@ -268,7 +287,7 @@ export class GitHubServer implements IGitHubServer {
 					'X-GitHub-Api-Version': '2022-11-28',
 					'User-Agent': `${vscode.env.appName} (${vscode.env.appHost})`
 				},
-				body: JSON.stringify({ access_token: session.accessToken }),
+				body: JSON.stringify({ access_token: session.accessToken })
 			});
 
 			if (result.status === 204) {
@@ -346,11 +365,7 @@ export class GitHubServer implements IGitHubServer {
 
 				if (result.ok) {
 					const json: { student: boolean; faculty: boolean } = await result.json();
-					edu = json.student
-						? 'student'
-						: json.faculty
-							? 'faculty'
-							: 'none';
+					edu = json.student ? 'student' : json.faculty ? 'faculty' : 'none';
 				} else {
 					this._logger.info(`Unable to resolve optional EDU details. Status: ${result.status} ${result.statusText}`);
 					edu = 'unknown';

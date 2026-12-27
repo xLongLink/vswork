@@ -35,7 +35,8 @@ const fileRegex = /File\s+(?:\u001b\[.+?m)?(.+):(\d+)/;
 // look for the "--->" before a line number
 const lineNumberRegex = /(-+>(?:\u001b\[[\d;]*m|\s)*)(\d+)(.*)/;
 // just capturing parts of "Cell In[3], line 2" with lots of formatting in between
-const cellRegex = /^(?<prefix>(?:\u001b\[[\d;]*m|\s)*Cell(?:\u001b\[[\d;]*m|\s)*In(?:\u001b\[[\d;]*m|\s)*\[(?<executionCount>\d+)\](?:\u001b\[[\d;]*m|\s|,)+)(?<lineLabel>line (?<lineNumber>\d+))[^\n]*$/m;
+const cellRegex =
+	/^(?<prefix>(?:\u001b\[[\d;]*m|\s)*Cell(?:\u001b\[[\d;]*m|\s)*In(?:\u001b\[[\d;]*m|\s)*\[(?<executionCount>\d+)\](?:\u001b\[[\d;]*m|\s|,)+)(?<lineLabel>line (?<lineNumber>\d+))[^\n]*$/m;
 // older versions of IPython ~8.3.0
 const inputRegex = /(?<prefix>Input\s+?(?:\u001b\[.+?m)(?<cellLabel>In\s*\[(?<executionCount>\d+)\]))(?<postfix>.*)/;
 
@@ -59,7 +60,6 @@ function linkifyStack(stack: string): { formattedStack: string; errorLocation?: 
 	let locationLink = '';
 
 	for (const i in lines) {
-
 		const original = lines[i];
 		if (fileRegex.test(original)) {
 			const fileMatch = lines[i].match(fileRegex);
@@ -92,9 +92,9 @@ function linkifyStack(stack: string): { formattedStack: string; errorLocation?: 
 			continue;
 		} else if (lineNumberRegex.test(original)) {
 			lines[i] = original.replace(lineNumberRegex, (_s, prefix, num, suffix) => {
-				return fileOrCell?.kind === 'file' ?
-					`${prefix}<a href='${fileOrCell?.path}:${num}'>${num}</a>${suffix}` :
-					`${prefix}<a href='${fileOrCell?.path}&line=${num}'>${num}</a>${suffix}`;
+				return fileOrCell?.kind === 'file'
+					? `${prefix}<a href='${fileOrCell?.path}:${num}'>${num}</a>${suffix}`
+					: `${prefix}<a href='${fileOrCell?.path}&line=${num}'>${num}</a>${suffix}`;
 			});
 
 			continue;

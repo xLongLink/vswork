@@ -27,7 +27,8 @@ export function getIgnoredSettings(defaultIgnoredSettings: string[], configurati
 	} else {
 		value = getIgnoredSettingsFromConfig(configurationService);
 	}
-	const added: string[] = [], removed: string[] = [...getDisallowedIgnoredSettings()];
+	const added: string[] = [],
+		removed: string[] = [...getDisallowedIgnoredSettings()];
 	if (Array.isArray(value)) {
 		for (const key of value) {
 			if (key.startsWith('-')) {
@@ -37,7 +38,7 @@ export function getIgnoredSettings(defaultIgnoredSettings: string[], configurati
 			}
 		}
 	}
-	return distinct([...defaultIgnoredSettings, ...added,].filter(setting => !removed.includes(setting)));
+	return distinct([...defaultIgnoredSettings, ...added].filter(setting => !removed.includes(setting)));
 }
 
 function getIgnoredSettingsFromConfig(configurationService: IConfigurationService): ReadonlyArray<string> {
@@ -88,21 +89,25 @@ export function updateIgnoredSettings(targetContent: string, sourceContent: stri
 			// Update in target
 			else if (targetValue !== undefined) {
 				targetContent = contentUtil.edit(targetContent, [key], sourceValue, formattingOptions);
-			}
-
-			else {
+			} else {
 				settingsToAdd.push(findSettingNode(key, sourceTree)!);
 			}
 		}
 
 		settingsToAdd.sort((a, b) => a.startOffset - b.startOffset);
-		settingsToAdd.forEach(s => targetContent = addSetting(s.setting!.key, sourceContent, targetContent, formattingOptions));
+		settingsToAdd.forEach(s => (targetContent = addSetting(s.setting!.key, sourceContent, targetContent, formattingOptions)));
 	}
 	return targetContent;
 }
 
-export function merge(originalLocalContent: string, originalRemoteContent: string, baseContent: string | null, ignoredSettings: string[], resolvedConflicts: { key: string; value: any | undefined }[], formattingOptions: FormattingOptions): IMergeResult {
-
+export function merge(
+	originalLocalContent: string,
+	originalRemoteContent: string,
+	baseContent: string | null,
+	ignoredSettings: string[],
+	resolvedConflicts: { key: string; value: any | undefined }[],
+	formattingOptions: FormattingOptions
+): IMergeResult {
 	const localContentWithoutIgnoredSettings = updateIgnoredSettings(originalLocalContent, originalRemoteContent, ignoredSettings, formattingOptions);
 	const localForwarded = baseContent !== localContentWithoutIgnoredSettings;
 	const remoteForwarded = baseContent !== originalRemoteContent;
@@ -119,12 +124,19 @@ export function merge(originalLocalContent: string, originalRemoteContent: strin
 
 	/* remote has changed and local has not */
 	if (remoteForwarded && !localForwarded) {
-		return { conflictsSettings: [], localContent: updateIgnoredSettings(originalRemoteContent, originalLocalContent, ignoredSettings, formattingOptions), remoteContent: null, hasConflicts: false };
+		return {
+			conflictsSettings: [],
+			localContent: updateIgnoredSettings(originalRemoteContent, originalLocalContent, ignoredSettings, formattingOptions),
+			remoteContent: null,
+			hasConflicts: false
+		};
 	}
 
 	/* local is empty and not synced before */
 	if (baseContent === null && isEmpty(originalLocalContent)) {
-		const localContent = areSame(originalLocalContent, originalRemoteContent, ignoredSettings) ? null : updateIgnoredSettings(originalRemoteContent, originalLocalContent, ignoredSettings, formattingOptions);
+		const localContent = areSame(originalLocalContent, originalRemoteContent, ignoredSettings)
+			? null
+			: updateIgnoredSettings(originalRemoteContent, originalLocalContent, ignoredSettings, formattingOptions);
 		return { conflictsSettings: [], localContent, remoteContent: null, hasConflicts: false };
 	}
 
@@ -135,7 +147,10 @@ export function merge(originalLocalContent: string, originalRemoteContent: strin
 	const remote = parse(originalRemoteContent);
 	const base = baseContent ? parse(baseContent) : null;
 
-	const ignored = ignoredSettings.reduce((set, key) => { set.add(key); return set; }, new Set<string>());
+	const ignored = ignoredSettings.reduce((set, key) => {
+		set.add(key);
+		return set;
+	}, new Set<string>());
 	const localToRemote = compare(local, remote, ignored);
 	const baseToLocal = compare(base, local, ignored);
 	const baseToRemote = compare(base, remote, ignored);
@@ -247,7 +262,12 @@ export function merge(originalLocalContent: string, originalRemoteContent: strin
 	const hasConflicts = conflicts.size > 0 || !areSame(localContent, remoteContent, ignoredSettings);
 	const hasLocalChanged = hasConflicts || !areSame(localContent, originalLocalContent, []);
 	const hasRemoteChanged = hasConflicts || !areSame(remoteContent, originalRemoteContent, []);
-	return { localContent: hasLocalChanged ? localContent : null, remoteContent: hasRemoteChanged ? remoteContent : null, conflictsSettings: [...conflicts.values()], hasConflicts };
+	return {
+		localContent: hasLocalChanged ? localContent : null,
+		remoteContent: hasRemoteChanged ? remoteContent : null,
+		conflictsSettings: [...conflicts.values()],
+		hasConflicts
+	};
 }
 
 function areSame(localContent: string, remoteContent: string, ignoredSettings: string[]): boolean {
@@ -257,7 +277,10 @@ function areSame(localContent: string, remoteContent: string, ignoredSettings: s
 
 	const local = parse(localContent);
 	const remote = parse(remoteContent);
-	const ignored = ignoredSettings.reduce((set, key) => { set.add(key); return set; }, new Set<string>());
+	const ignored = ignoredSettings.reduce((set, key) => {
+		set.add(key);
+		return set;
+	}, new Set<string>());
 	const localTree = parseSettings(localContent).filter(node => !(node.setting && ignored.has(node.setting.key)));
 	const remoteTree = parseSettings(remoteContent).filter(node => !(node.setting && ignored.has(node.setting.key)));
 
@@ -295,11 +318,25 @@ export function isEmpty(content: string): boolean {
 	return true;
 }
 
-function compare(from: IStringDictionary<any> | null, to: IStringDictionary<any>, ignored: Set<string>): { added: Set<string>; removed: Set<string>; updated: Set<string> } {
+function compare(
+	from: IStringDictionary<any> | null,
+	to: IStringDictionary<any>,
+	ignored: Set<string>
+): { added: Set<string>; removed: Set<string>; updated: Set<string> } {
 	const fromKeys = from ? Object.keys(from).filter(key => !ignored.has(key)) : [];
 	const toKeys = Object.keys(to).filter(key => !ignored.has(key));
-	const added = toKeys.filter(key => !fromKeys.includes(key)).reduce((r, key) => { r.add(key); return r; }, new Set<string>());
-	const removed = fromKeys.filter(key => !toKeys.includes(key)).reduce((r, key) => { r.add(key); return r; }, new Set<string>());
+	const added = toKeys
+		.filter(key => !fromKeys.includes(key))
+		.reduce((r, key) => {
+			r.add(key);
+			return r;
+		}, new Set<string>());
+	const removed = fromKeys
+		.filter(key => !toKeys.includes(key))
+		.reduce((r, key) => {
+			r.add(key);
+			return r;
+		}, new Set<string>());
 	const updated: Set<string> = new Set<string>();
 
 	if (from) {
@@ -332,7 +369,6 @@ interface InsertLocation {
 }
 
 function getInsertLocation(key: string, sourceTree: INode[], targetTree: INode[]): InsertLocation {
-
 	const sourceNodeIndex = sourceTree.findIndex(node => node.setting?.key === key);
 
 	const sourcePreviousNode: INode = sourceTree[sourceNodeIndex - 1];
@@ -444,18 +480,26 @@ function insertAtLocation(content: string, key: string, value: any, location: In
 	if (location.index === -1) {
 		edits = setProperty(content, [key], value, formattingOptions);
 	} else {
-		edits = getEditToInsertAtLocation(content, key, value, location, tree, formattingOptions).map(edit => withFormatting(content, edit, formattingOptions)[0]);
+		edits = getEditToInsertAtLocation(content, key, value, location, tree, formattingOptions).map(
+			edit => withFormatting(content, edit, formattingOptions)[0]
+		);
 	}
 	return applyEdits(content, edits);
 }
 
-function getEditToInsertAtLocation(content: string, key: string, value: any, location: InsertLocation, tree: INode[], formattingOptions: FormattingOptions): Edit[] {
+function getEditToInsertAtLocation(
+	content: string,
+	key: string,
+	value: any,
+	location: InsertLocation,
+	tree: INode[],
+	formattingOptions: FormattingOptions
+): Edit[] {
 	const newProperty = `${JSON.stringify(key)}: ${JSON.stringify(value)}`;
 	const eol = getEOL(formattingOptions, content);
 	const node = tree[location.index];
 
 	if (location.insertAfter) {
-
 		const edits: Edit[] = [];
 
 		/* Insert after a setting */
@@ -465,7 +509,6 @@ function getEditToInsertAtLocation(content: string, key: string, value: any, loc
 
 		/* Insert after a comment */
 		else {
-
 			const nextSettingNode = findNextSettingNode(location.index, tree);
 			const previousSettingNode = findPreviousSettingNode(location.index, tree);
 			const previousSettingCommaOffset = previousSettingNode?.setting?.commaOffset;
@@ -483,25 +526,21 @@ function getEditToInsertAtLocation(content: string, key: string, value: any, loc
 			});
 		}
 
-
 		return edits;
-	}
-
-	else {
-
+	} else {
 		/* Insert before a setting */
 		if (node.setting) {
 			return [{ offset: node.startOffset, length: 0, content: newProperty + ',' }];
 		}
 
 		/* Insert before a comment */
-		const content = (tree[location.index - 1] && !tree[location.index - 1].setting /* previous node is comment */ ? eol : '')
-			+ newProperty
-			+ (findNextSettingNode(location.index, tree) ? ',' : '')
-			+ eol;
+		const content =
+			(tree[location.index - 1] && !tree[location.index - 1].setting /* previous node is comment */ ? eol : '') +
+			newProperty +
+			(findNextSettingNode(location.index, tree) ? ',' : '') +
+			eol;
 		return [{ offset: node.startOffset, length: 0, content }];
 	}
-
 }
 
 function findSettingNode(key: string, tree: INode[]): INode | undefined {
@@ -646,7 +685,7 @@ function parseSettings(content: string): INode[] {
 				nodes.push({
 					startOffset: offset,
 					endOffset: offset + length,
-					value: content.substring(offset, offset + length),
+					value: content.substring(offset, offset + length)
 				});
 			}
 		}

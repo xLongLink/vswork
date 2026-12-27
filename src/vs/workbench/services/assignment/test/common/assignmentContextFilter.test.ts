@@ -14,7 +14,6 @@ import { IAssignmentFilter } from '../../common/assignmentService.js';
 const FILTERED_OUT_IDS_STORAGE_KEY = 'workbench.assignment.filteredOutAssignmentContextIds';
 
 suite('AssignmentContextFilter', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let storageService: IStorageService;
@@ -28,7 +27,11 @@ suite('AssignmentContextFilter', () => {
 	}
 
 	/** Creates a filter whose exclusion predicate can be swapped at runtime. */
-	function createFilter(id: string, initialExclude: (assignment: string) => boolean, store: DisposableStore): { filter: IAssignmentFilter; setExclude(fn: (assignment: string) => boolean): void } {
+	function createFilter(
+		id: string,
+		initialExclude: (assignment: string) => boolean,
+		store: DisposableStore
+	): { filter: IAssignmentFilter; setExclude(fn: (assignment: string) => boolean): void } {
 		const onDidChange = store.add(new Emitter<void>());
 		let excludeFn = initialExclude;
 		return {
@@ -66,7 +69,12 @@ suite('AssignmentContextFilter', () => {
 	});
 
 	test('registering a filter drops only its own cached state and preserves other filters', () => {
-		storageService.store(FILTERED_OUT_IDS_STORAGE_KEY, JSON.stringify({ onboarding: ['onb-test1'], unification: ['cmp-ext-a'] }), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		storageService.store(
+			FILTERED_OUT_IDS_STORAGE_KEY,
+			JSON.stringify({ onboarding: ['onb-test1'], unification: ['cmp-ext-a'] }),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 
 		const store = disposables.add(new DisposableStore());
 		const contextFilter = createContextFilter();

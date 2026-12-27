@@ -58,7 +58,6 @@ export async function getDisplayProtocol(errorLogger: (error: string | Error) =>
 	}
 }
 
-
 export function getCodeDisplayProtocol(displayProtocol: DisplayProtocolType, ozonePlatform: string | undefined): DisplayProtocolType {
 	if (!ozonePlatform) {
 		return displayProtocol === DisplayProtocolType.Wayland ? DisplayProtocolType.XWayland : DisplayProtocolType.X11;

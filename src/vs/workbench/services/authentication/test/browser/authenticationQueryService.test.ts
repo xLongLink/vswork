@@ -25,7 +25,7 @@ import {
 	TestExtensionsService,
 	TestMcpService,
 	TestAuthenticationService,
-	createProvider,
+	createProvider
 } from './authenticationQueryServiceMocks.js';
 
 /**
@@ -297,9 +297,11 @@ suite('AuthenticationQueryService Integration Tests', () => {
 		let eventFired = false;
 
 		// Listen for access change events through the query service
-		disposables.add(queryService.onDidChangeAccess(() => {
-			eventFired = true;
-		}));
+		disposables.add(
+			queryService.onDidChangeAccess(() => {
+				eventFired = true;
+			})
+		);
 
 		// Trigger an access change that should fire an event
 		queryService.provider('github').account('user@example.com').extension('my-extension').setAccessAllowed(true, 'My Extension');
@@ -416,18 +418,9 @@ suite('AuthenticationQueryService Integration Tests', () => {
 		assert.strictEqual(extensionQuery.provider('azure').getPreferredAccount(), 'azure-user@example.com');
 
 		// Test account preference detection through provider->account queries
-		assert.strictEqual(
-			queryService.provider('github').account('github-user@example.com').extension('my-extension').isPreferred(),
-			true
-		);
-		assert.strictEqual(
-			queryService.provider('azure').account('azure-user@example.com').extension('my-extension').isPreferred(),
-			true
-		);
-		assert.strictEqual(
-			queryService.provider('github').account('wrong@example.com').extension('my-extension').isPreferred(),
-			false
-		);
+		assert.strictEqual(queryService.provider('github').account('github-user@example.com').extension('my-extension').isPreferred(), true);
+		assert.strictEqual(queryService.provider('azure').account('azure-user@example.com').extension('my-extension').isPreferred(), true);
+		assert.strictEqual(queryService.provider('github').account('wrong@example.com').extension('my-extension').isPreferred(), false);
 
 		// Test getAllAccountPreferences with multiple providers
 		const allPrefs = extensionQuery.getAllAccountPreferences();
@@ -1029,19 +1022,23 @@ suite('AuthenticationQueryService Integration Tests', () => {
 		authService.addAccounts('github', [{ id: 'user1', label: 'user@github.com' }]);
 
 		// Add a server with trusted state manually to the mock
-		mcpAccessService.updateAllowedMcpServers('github', 'user@github.com', [{
-			id: 'trusted-server',
-			name: 'Trusted Server',
-			allowed: true,
-			trusted: true
-		}]);
+		mcpAccessService.updateAllowedMcpServers('github', 'user@github.com', [
+			{
+				id: 'trusted-server',
+				name: 'Trusted Server',
+				allowed: true,
+				trusted: true
+			}
+		]);
 
 		// Add a non-trusted server
-		mcpAccessService.updateAllowedMcpServers('github', 'user@github.com', [{
-			id: 'non-trusted-server',
-			name: 'Non-Trusted Server',
-			allowed: true
-		}]);
+		mcpAccessService.updateAllowedMcpServers('github', 'user@github.com', [
+			{
+				id: 'non-trusted-server',
+				name: 'Non-Trusted Server',
+				allowed: true
+			}
+		]);
 
 		// Test trusted server
 		const trustedQuery = queryService.provider('github').account('user@github.com').mcpServer('trusted-server');
@@ -1096,7 +1093,12 @@ suite('AuthenticationQueryService Integration Tests', () => {
 		authService.addAccounts('github', [{ id: 'user1', label: 'user@github.com' }]);
 
 		mcpAccessService.updateAllowedMcpServers('github', 'user@github.com', [
-			{ id: 'agent-host-mcp:remote/GitHub/https://api.example/mcp', name: 'GitHub', allowed: true, agentHost: { authority: 'remote', label: 'SSH: my-host' } }
+			{
+				id: 'agent-host-mcp:remote/GitHub/https://api.example/mcp',
+				name: 'GitHub',
+				allowed: true,
+				agentHost: { authority: 'remote', label: 'SSH: my-host' }
+			}
 		]);
 
 		const allowedServers = queryService.provider('github').account('user@github.com').mcpServers().getAllowedMcpServers();

@@ -10,7 +10,6 @@ const suppressedStorageKey = 'markdown.preview.renderedDiffWarning.suppressed';
 const notificationShownStorageKey = 'markdown.preview.renderedDiffWarning.notificationShown';
 
 export class RenderedDiffWarningManager extends Disposable {
-
 	readonly #workspaceState: vscode.Memento;
 
 	#statusBarItem: vscode.StatusBarItem | undefined;
@@ -23,9 +22,11 @@ export class RenderedDiffWarningManager extends Disposable {
 
 		this.#workspaceState = workspaceState;
 
-		this._register(vscode.commands.registerCommand(this.#showWarningCommandId, () => {
-			void this.#showWarningNotification();
-		}));
+		this._register(
+			vscode.commands.registerCommand(this.#showWarningCommandId, () => {
+				void this.#showWarningNotification();
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -75,8 +76,10 @@ export class RenderedDiffWarningManager extends Disposable {
 	async #showWarningNotification(): Promise<void> {
 		const dontShowAgain = vscode.l10n.t("Don't Show Again");
 		const selected = await vscode.window.showWarningMessage(
-			vscode.l10n.t('Rendered Markdown diffs may hide important changes such as formatting, whitespace, links, or HTML. Switch to the text diff if you need to review them.'),
-			dontShowAgain,
+			vscode.l10n.t(
+				'Rendered Markdown diffs may hide important changes such as formatting, whitespace, links, or HTML. Switch to the text diff if you need to review them.'
+			),
+			dontShowAgain
 		);
 		if (selected === dontShowAgain) {
 			await this.#workspaceState.update(suppressedStorageKey, true);

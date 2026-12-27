@@ -209,9 +209,15 @@ export function compareLineChanges(a: LineChange, b: LineChange): number {
 
 export function getIndexDiffInformation(textEditor: TextEditor): TextEditorDiffInformation | undefined {
 	// Diff Editor (Index)
-	return textEditor.diffInformation?.find(diff =>
-		diff.original && isGitUri(diff.original) && fromGitUri(diff.original).ref === 'HEAD' &&
-		diff.modified && isGitUri(diff.modified) && fromGitUri(diff.modified).ref === '');
+	return textEditor.diffInformation?.find(
+		diff =>
+			diff.original &&
+			isGitUri(diff.original) &&
+			fromGitUri(diff.original).ref === 'HEAD' &&
+			diff.modified &&
+			isGitUri(diff.modified) &&
+			fromGitUri(diff.modified).ref === ''
+	);
 }
 
 export function getWorkingTreeDiffInformation(textEditor: TextEditor): TextEditorDiffInformation | undefined {
@@ -231,7 +237,7 @@ export interface DiffEditorSelectionHunkToolbarContext {
 	mapping: unknown;
 	/**
 	 * The original text with the selected modified changes applied.
-	*/
+	 */
 	originalWithModifiedChanges: string;
 
 	modifiedUri: Uri;

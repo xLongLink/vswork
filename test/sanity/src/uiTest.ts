@@ -44,28 +44,28 @@ export class UITest {
 	 * The directory where extensions are installed.
 	 */
 	public get extensionsDir(): string {
-		return this._extensionsDir ??= this.context.createTempDir();
+		return (this._extensionsDir ??= this.context.createTempDir());
 	}
 
 	/**
 	 * The workspace directory used for testing.
 	 */
 	public get workspaceDir(): string {
-		return this._workspaceDir ??= this.context.createTempDir();
+		return (this._workspaceDir ??= this.context.createTempDir());
 	}
 
 	/**
 	 * The user data directory used for testing.
 	 */
 	public get userDataDir(): string {
-		return this._userDataDir ??= this.context.createTempDir();
+		return (this._userDataDir ??= this.context.createTempDir());
 	}
 
 	/**
 	 * Where the desktop app writes its Chromium NetLog when launched with `--log-net-log`.
 	 */
 	public get netLogPath(): string {
-		return this._netLogPath ??= path.join(this.context.createTempDir(), 'netlog.json');
+		return (this._netLogPath ??= path.join(this.context.createTempDir(), 'netlog.json'));
 	}
 
 	/**
@@ -198,9 +198,7 @@ export class UITest {
 			await this.runCommand(page, 'Markdown: Open Preview');
 
 			this.context.log('Waiting for the Markdown preview to render');
-			const preview = page
-				.frameLocator('iframe.webview.ready[src*="extensionId=vscode.markdown-language-features"]')
-				.frameLocator('#active-frame');
+			const preview = page.frameLocator('iframe.webview.ready[src*="extensionId=vscode.markdown-language-features"]').frameLocator('#active-frame');
 			try {
 				await monitor.waitFor(preview.getByRole('heading', { name: 'Webview Sanity' }).waitFor({ timeout: 60_000 }));
 
@@ -217,7 +215,10 @@ export class UITest {
 			} catch (error) {
 				// Some browsers, such as Chromium on Debian 12, refuse to register the webview service worker,
 				// so no webview can load there at all. That is a property of the browser, not a resource loading failure.
-				if (monitor.failedResources.length === 0 && monitor.diagnostics.some(message => message.includes('NotSupportedError: Failed to register a ServiceWorker'))) {
+				if (
+					monitor.failedResources.length === 0 &&
+					monitor.diagnostics.some(message => message.includes('NotSupportedError: Failed to register a ServiceWorker'))
+				) {
 					this.context.warn('Skipping the Markdown preview check: this browser does not allow webviews to register their service worker');
 					await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
 					return;
@@ -262,21 +263,21 @@ export class UITest {
 		this.context.log('Waiting for search result text');
 		const resultMessage = page.locator('.search-view .messages .message').first();
 		await resultMessage.waitFor({ state: 'visible' });
-		await page.waitForFunction(() => {
-			const el = document.querySelector('.search-view .messages .message');
-			return el && /\d+\s+result/.test(el.textContent ?? '');
-		}, undefined, { timeout: 30_000 });
+		await page.waitForFunction(
+			() => {
+				const el = document.querySelector('.search-view .messages .message');
+				return el && /\d+\s+result/.test(el.textContent ?? '');
+			},
+			undefined,
+			{ timeout: 30_000 }
+		);
 
 		const resultText = (await resultMessage.innerText()).trim();
 		this.context.log(`Search result text: ${resultText}`);
 
 		await this.context.captureScreenshot(page);
 
-		assert.match(
-			resultText,
-			/1 result in 1 file/,
-			`Expected exactly 1 search result for "Hello, World!", but got: ${resultText}`,
-		);
+		assert.match(resultText, /1 result in 1 file/, `Expected exactly 1 search result for "Hello, World!", but got: ${resultText}`);
 	}
 
 	/**
@@ -307,14 +308,17 @@ export class UITest {
 		await page.keyboard.type('GitHub Pull Requests', { delay: 50 });
 
 		this.context.log('Waiting for extension to appear in search results');
-		const extensionListItem = page.locator('.extension-list-item').filter({ has: page.getByText(/^GitHub Pull Requests$/) }).first();
+		const extensionListItem = page
+			.locator('.extension-list-item')
+			.filter({ has: page.getByText(/^GitHub Pull Requests$/) })
+			.first();
 		const extensionItem = extensionListItem.getByText(/^GitHub Pull Requests$/);
 		const messageContainer = page.locator('.extensions-viewlet .message-container:not(.hidden)').first();
 
 		for (let attempt = 0; attempt < 5; attempt++) {
 			const result = await Promise.race([
 				extensionItem.waitFor().then(() => 'found' as const),
-				messageContainer.waitFor().then(() => 'message' as const),
+				messageContainer.waitFor().then(() => 'message' as const)
 			]);
 
 			if (result === 'found') {
@@ -343,14 +347,15 @@ export class UITest {
 				const result = await Promise.race([
 					uninstallButton.waitFor({ timeout: 60_000 }).then(() => 'installed' as const),
 					installButton.waitFor({ state: 'visible', timeout: 60_000 }).then(() => 'retry' as const),
-					messageContainer.waitFor({ state: 'visible', timeout: 60_000 }).then(() => 'message' as const),
+					messageContainer.waitFor({ state: 'visible', timeout: 60_000 }).then(() => 'message' as const)
 				]);
 				if (result === 'installed') {
 					return;
 				}
-				lastFailure = result === 'retry'
-					? 'Install button became available again before installation completed'
-					: 'Marketplace error appeared before installation completed';
+				lastFailure =
+					result === 'retry'
+						? 'Install button became available again before installation completed'
+						: 'Marketplace error appeared before installation completed';
 			} catch (error) {
 				lastFailure = error instanceof Error ? error.message : String(error);
 			}
@@ -359,7 +364,10 @@ export class UITest {
 
 			const messageVisible = await messageContainer.isVisible().catch(() => false);
 			if (messageVisible) {
-				const message = await messageContainer.locator('.message').innerText().catch(() => '<unavailable>');
+				const message = await messageContainer
+					.locator('.message')
+					.innerText()
+					.catch(() => '<unavailable>');
 				this.context.log(`Marketplace message visible during failed install: ${message}`);
 			}
 

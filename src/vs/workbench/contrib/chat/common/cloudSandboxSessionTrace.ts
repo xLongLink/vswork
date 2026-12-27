@@ -10,9 +10,25 @@ import { ILogService } from '../../../../platform/log/common/log.js';
 import type { IChatSession } from './chatSessionsService.js';
 import type { IChatModel } from './model/chatModel.js';
 
-type TraceEvent = 'contentRequested' | 'historyStarted' | 'historyReady' | 'historyCancelled' | 'historyFailed'
-	| 'liveProviderReady' | 'liveStarted' | 'liveReady' | 'liveFailed' | 'liveCancelled'
-	| 'contentReady' | 'promoted' | 'discarded' | 'modelReady' | 'modelReused' | 'widgetBound' | 'firstRender' | 'disposed';
+type TraceEvent =
+	| 'contentRequested'
+	| 'historyStarted'
+	| 'historyReady'
+	| 'historyCancelled'
+	| 'historyFailed'
+	| 'liveProviderReady'
+	| 'liveStarted'
+	| 'liveReady'
+	| 'liveFailed'
+	| 'liveCancelled'
+	| 'contentReady'
+	| 'promoted'
+	| 'discarded'
+	| 'modelReady'
+	| 'modelReused'
+	| 'widgetBound'
+	| 'firstRender'
+	| 'disposed';
 
 const traces = new WeakMap<IChatSession | IChatModel, CloudSandboxSessionTrace>();
 let nextTraceId = 0;
@@ -47,7 +63,9 @@ export class CloudSandboxSessionTrace extends Disposable {
 		clearMarks(name);
 		mark(name);
 		this.marks.add(name);
-		const fields = Object.entries(details).map(([key, value]) => `${key}=${value}`).join(' ');
+		const fields = Object.entries(details)
+			.map(([key, value]) => `${key}=${value}`)
+			.join(' ');
 		this.logService.info(`[CloudSandboxTrace] traceId=${this.id} event=${event} elapsedMs=${this.watch.elapsed()}${fields ? ` ${fields}` : ''}`);
 	}
 

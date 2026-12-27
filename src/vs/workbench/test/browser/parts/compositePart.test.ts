@@ -26,37 +26,33 @@ import { TestLayoutService } from '../workbenchTestServices.js';
 import { TestStorageService } from '../../common/workbenchTestServices.js';
 
 class TestComposite extends Composite {
-
 	static readonly ID = 'testComposite';
 
 	constructor(
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IThemeService themeService: IThemeService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
 		super(TestComposite.ID, telemetryService, themeService, storageService);
 	}
 
-	layout(_dimension: Dimension): void { }
-	setBoundarySashes(_sashes: IBoundarySashes): void { }
+	layout(_dimension: Dimension): void {}
+	setBoundarySashes(_sashes: IBoundarySashes): void {}
 }
 
 class TestCompositeDescriptor extends CompositeDescriptor<TestComposite> {
-
 	constructor() {
 		super(TestComposite as IConstructorSignature<TestComposite>, TestComposite.ID, 'Test Composite');
 	}
 }
 
 class TestCompositeRegistry extends CompositeRegistry<TestComposite> {
-
 	register(descriptor: CompositeDescriptor<TestComposite>): void {
 		this.registerComposite(descriptor);
 	}
 }
 
 class TestCompositePart extends CompositePart<TestComposite> {
-
 	readonly minimumWidth = 0;
 	readonly maximumWidth = Number.POSITIVE_INFINITY;
 	readonly minimumHeight = 0;
@@ -67,7 +63,7 @@ class TestCompositePart extends CompositePart<TestComposite> {
 		registry: CompositeRegistry<TestComposite>,
 		storageService: IStorageService,
 		themeService: IThemeService,
-		layoutService: TestLayoutService,
+		layoutService: TestLayoutService
 	) {
 		super(
 			new TestNotificationService(),
@@ -86,7 +82,7 @@ class TestCompositePart extends CompositePart<TestComposite> {
 			undefined,
 			undefined,
 			'testCompositePart',
-			{ hasTitle: false },
+			{ hasTitle: false }
 		);
 	}
 
@@ -108,7 +104,6 @@ class TestCompositePart extends CompositePart<TestComposite> {
 }
 
 suite('CompositePart', () => {
-
 	const disposables = new DisposableStore();
 	let fixture: HTMLElement;
 
@@ -127,20 +122,14 @@ suite('CompositePart', () => {
 	test('removing a composite disposes its progress scope listeners', () => {
 		const storageService = disposables.add(new TestStorageService());
 		const themeService = new TestThemeService();
-		const instantiationService = disposables.add(new TestInstantiationService(new ServiceCollection(
-			[ITelemetryService, NullTelemetryService],
-			[IThemeService, themeService],
-			[IStorageService, storageService],
-		)));
+		const instantiationService = disposables.add(
+			new TestInstantiationService(
+				new ServiceCollection([ITelemetryService, NullTelemetryService], [IThemeService, themeService], [IStorageService, storageService])
+			)
+		);
 		const registry = disposables.add(new TestCompositeRegistry());
 		registry.register(new TestCompositeDescriptor());
-		const part = disposables.add(new TestCompositePart(
-			instantiationService,
-			registry,
-			storageService,
-			themeService,
-			new TestLayoutService(),
-		));
+		const part = disposables.add(new TestCompositePart(instantiationService, registry, storageService, themeService, new TestLayoutService()));
 		part.create(fixture);
 
 		part.createTestComposite();

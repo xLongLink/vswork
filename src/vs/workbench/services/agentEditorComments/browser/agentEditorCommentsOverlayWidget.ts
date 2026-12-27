@@ -25,10 +25,9 @@ export interface IAgentEditorCommentsOverlayOptions {
 }
 
 class SubmitCommentsActionRunner extends ActionRunner {
-
 	constructor(
 		private readonly _submitActionId: string,
-		private readonly _editorGroup: IEditorGroup,
+		private readonly _editorGroup: IEditorGroup
 	) {
 		super();
 	}
@@ -43,14 +42,13 @@ class SubmitCommentsActionRunner extends ActionRunner {
 }
 
 class CommentsActionViewItem extends ActionViewItem {
-
 	constructor(
 		action: IAction,
 		options: IBaseActionViewItemOptions,
 		private readonly _overlayOptions: IAgentEditorCommentsOverlayOptions,
 		private readonly _keybindingService: IKeybindingService,
 		private readonly _commentCount: IObservable<number>,
-		editorGroup?: IEditorGroup,
+		editorGroup?: IEditorGroup
 	) {
 		const isIconOnly = action.id === _overlayOptions.previousActionId || action.id === _overlayOptions.nextActionId;
 		super(undefined, action, { ...options, icon: isIconOnly, label: !isIconOnly, keybindingNotRenderedWithLabel: true });
@@ -63,11 +61,13 @@ class CommentsActionViewItem extends ActionViewItem {
 		super.render(container);
 		if (this._action.id === this._overlayOptions.submitActionId) {
 			this.element?.classList.add('primary');
-			this._store.add(autorun(reader => {
-				this._commentCount.read(reader);
-				this.updateLabel();
-				this.updateTooltip();
-			}));
+			this._store.add(
+				autorun(reader => {
+					this._commentCount.read(reader);
+					this.updateLabel();
+					this.updateTooltip();
+				})
+			);
 		}
 	}
 
@@ -80,15 +80,15 @@ class CommentsActionViewItem extends ActionViewItem {
 	}
 
 	protected override getTooltip(): string | undefined {
-		const value = this._action.id === this._overlayOptions.submitActionId
-			? localize('agentEditorComments.submitCount', 'Submit Feedback ({0})', this._commentCount.get())
-			: super.getTooltip();
+		const value =
+			this._action.id === this._overlayOptions.submitActionId
+				? localize('agentEditorComments.submitCount', 'Submit Feedback ({0})', this._commentCount.get())
+				: super.getTooltip();
 		return value && !this.options.keybinding ? this._keybindingService.appendKeybinding(value, this._action.id) : value;
 	}
 }
 
 export class AgentEditorCommentsOverlayWidget extends Disposable {
-
 	private readonly _domNode: HTMLElement;
 	private readonly _toolbarNode: HTMLElement;
 	private readonly _showStore = this._register(new DisposableStore());
@@ -98,7 +98,7 @@ export class AgentEditorCommentsOverlayWidget extends Disposable {
 	constructor(
 		private readonly _options: IAgentEditorCommentsOverlayOptions,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IKeybindingService private readonly _keybindingService: IKeybindingService,
+		@IKeybindingService private readonly _keybindingService: IKeybindingService
 	) {
 		super();
 		this._domNode = document.createElement('div');
@@ -118,44 +118,49 @@ export class AgentEditorCommentsOverlayWidget extends Disposable {
 		if (!this._domNode.contains(this._toolbarNode)) {
 			this._domNode.appendChild(this._toolbarNode);
 		}
-		const toolbar = this._showStore.add(this._instantiationService.createInstance(MenuWorkbenchToolBar, this._toolbarNode, this._options.menuId, {
-			telemetrySource: this._options.telemetrySource,
-			hiddenItemStrategy: HiddenItemStrategy.Ignore,
-			toolbarOptions: {
-				primaryGroup: () => true,
-				useSeparatorsInPrimaryActions: true,
-			},
-			menuOptions: { renderShortTitle: true },
-			actionViewItemProvider: (action, options) => {
-				if (action.id === this._options.navigationBearingActionId) {
-					const that = this;
-					return new class extends ActionViewItem {
-						constructor() {
-							super(undefined, action, { ...options, icon: false, label: true, keybindingNotRenderedWithLabel: true });
-						}
+		const toolbar = this._showStore.add(
+			this._instantiationService.createInstance(MenuWorkbenchToolBar, this._toolbarNode, this._options.menuId, {
+				telemetrySource: this._options.telemetrySource,
+				hiddenItemStrategy: HiddenItemStrategy.Ignore,
+				toolbarOptions: {
+					primaryGroup: () => true,
+					useSeparatorsInPrimaryActions: true
+				},
+				menuOptions: { renderShortTitle: true },
+				actionViewItemProvider: (action, options) => {
+					if (action.id === this._options.navigationBearingActionId) {
+						const that = this;
+						return new (class extends ActionViewItem {
+							constructor() {
+								super(undefined, action, { ...options, icon: false, label: true, keybindingNotRenderedWithLabel: true });
+							}
 
-						override render(container: HTMLElement): void {
-							super.render(container);
-							container.classList.add('label-item');
-							this._store.add(autorun(reader => {
-								if (this.label) {
-									const { activeIdx, totalCount } = that._navigationBearings.read(reader);
-									this.label.innerText = totalCount > 0
-										? localize('agentEditorComments.nOfM', '{0}/{1}', activeIdx === -1 ? 1 : activeIdx + 1, totalCount)
-										: localize('agentEditorComments.zero', '0/0');
-								}
-							}));
-						}
-					};
+							override render(container: HTMLElement): void {
+								super.render(container);
+								container.classList.add('label-item');
+								this._store.add(
+									autorun(reader => {
+										if (this.label) {
+											const { activeIdx, totalCount } = that._navigationBearings.read(reader);
+											this.label.innerText =
+												totalCount > 0
+													? localize('agentEditorComments.nOfM', '{0}/{1}', activeIdx === -1 ? 1 : activeIdx + 1, totalCount)
+													: localize('agentEditorComments.zero', '0/0');
+										}
+									})
+								);
+							}
+						})();
+					}
+					return new CommentsActionViewItem(action, options, this._options, this._keybindingService, this._commentCount, editorGroup);
 				}
-				return new CommentsActionViewItem(action, options, this._options, this._keybindingService, this._commentCount, editorGroup);
-			},
-		}));
+			})
+		);
 		if (editorGroup) {
 			const activeEditor = editorGroup.activeEditor;
 			toolbar.context = {
 				groupId: editorGroup.id,
-				editorIndex: activeEditor ? editorGroup.getIndexOfEditor(activeEditor) : undefined,
+				editorIndex: activeEditor ? editorGroup.getIndexOfEditor(activeEditor) : undefined
 			};
 		}
 		this._showStore.add(toDisposable(() => this._toolbarNode.remove()));

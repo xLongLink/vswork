@@ -10,20 +10,20 @@ import { ChatInteractivity, ChatOriginKind, type ChatOrigin } from './state/prot
 
 /** Host root config keys for moving chats between sessions. */
 export const ChatMoveConfigKey = {
-	Enabled: 'chatMoves.enabled',
+	Enabled: 'chatMoves.enabled'
 } as const;
 
 /** Workbench settings for moving chats. `Enabled` is mirrored into {@link ChatMoveConfigKey}. */
 export const ChatMoveSettingId = {
-	Enabled: 'chat.agentHost.moveChats.enabled',
+	Enabled: 'chat.agentHost.moveChats.enabled'
 } as const;
 
 export const chatMoveRootConfigSchema = createSchema({
 	[ChatMoveConfigKey.Enabled]: schemaProperty<boolean>({
 		type: 'boolean',
-		title: localize('chatMoves.config.enabled', "Move Chats"),
-		default: false,
-	}),
+		title: localize('chatMoves.config.enabled', 'Move Chats'),
+		default: false
+	})
 });
 
 /** What makes a chat structurally eligible to be the source of a move, whatever its state. */
@@ -60,10 +60,12 @@ export interface IChatMoveEligibility extends IChatMoveStructuralEligibility {
  * a tool call (it moves with its parent) or a hidden chat.
  */
 export function isChatStructurallyMovable(eligibility: IChatMoveStructuralEligibility): boolean {
-	return eligibility.enabled
-		&& !eligibility.isDefault
-		&& eligibility.origin?.kind !== ChatOriginKind.Tool
-		&& eligibility.interactivity !== ChatInteractivity.Hidden;
+	return (
+		eligibility.enabled &&
+		!eligibility.isDefault &&
+		eligibility.origin?.kind !== ChatOriginKind.Tool &&
+		eligibility.interactivity !== ChatInteractivity.Hidden
+	);
 }
 
 /**
@@ -73,19 +75,19 @@ export function isChatStructurallyMovable(eligibility: IChatMoveStructuralEligib
  * request, which also validates everything again.
  */
 export function isChatMovable(eligibility: IChatMoveEligibility): boolean {
-	return isChatStructurallyMovable(eligibility)
-		&& !eligibility.sessionArchived
-		&& !eligibility.workspaceless
-		&& !eligibility.converting
-		&& !eligibility.worktreeFolder
-		&& !eligibility.legacyCatalog
-		&& !eligibility.notStarted;
+	return (
+		isChatStructurallyMovable(eligibility) &&
+		!eligibility.sessionArchived &&
+		!eligibility.workspaceless &&
+		!eligibility.converting &&
+		!eligibility.worktreeFolder &&
+		!eligibility.legacyCatalog &&
+		!eligibility.notStarted
+	);
 }
 
 /** Where a chat moves: another position in its own session, another existing session, or a new session. */
-export type AgentChatMoveDestination =
-	| { readonly kind: 'session'; readonly session: URI; readonly after: URI | undefined }
-	| { readonly kind: 'newSession' };
+export type AgentChatMoveDestination = { readonly kind: 'session'; readonly session: URI; readonly after: URI | undefined } | { readonly kind: 'newSession' };
 
 /** Why a host refused a chat move. Stable, for clients to explain the refusal. */
 export const enum AgentChatMoveRefusal {
@@ -133,12 +135,15 @@ export const enum AgentChatMoveRefusal {
 	 * into a new session of its own agent. Transient: client text asks to try again. Distinct from {@link Unsupported}
 	 * (no conversation of its own to take into a new session).
 	 */
-	AgentConfigUnavailable = 'agentConfigUnavailable',
+	AgentConfigUnavailable = 'agentConfigUnavailable'
 }
 
 /** A chat move the host refused before changing anything. */
 export class AgentChatMoveRefusedError extends Error {
-	constructor(readonly reason: AgentChatMoveRefusal, message: string) {
+	constructor(
+		readonly reason: AgentChatMoveRefusal,
+		message: string
+	) {
 		super(message);
 		this.name = 'AgentChatMoveRefusedError';
 	}

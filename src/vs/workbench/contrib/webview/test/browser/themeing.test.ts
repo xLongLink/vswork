@@ -22,23 +22,25 @@ suite('Webview semantic sizes', () => {
 
 	test('exports resolved sizes and invalidates the cache when customizations change', async () => {
 		const configuration = new TestConfigurationService({
-			editor: {}, [SIZE_CUSTOMIZATIONS_SETTING]: {
-				'panels.cornerRadius': 3, 'toolsPanel.cornerRadius': 0,
+			editor: {},
+			[SIZE_CUSTOMIZATIONS_SETTING]: {
+				'panels.cornerRadius': 3,
+				'toolsPanel.cornerRadius': 0
 			}
 		});
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		const sizes = store.add(new WorkbenchSizeService(configuration, store.add(new NullLogService())));
 		const theme = ColorThemeData.createUnloadedThemeForThemeType(ColorScheme.DARK);
-		const themes = new class extends mock<IWorkbenchThemeService>() {
-			override getColorTheme() { return theme; }
+		const themes = new (class extends mock<IWorkbenchThemeService>() {
+			override getColorTheme() {
+				return theme;
+			}
 			override onDidColorThemeChange = Event.None;
-		}();
+		})();
 		const provider = store.add(new WebviewThemeDataProvider(themes, configuration, sizes));
 		const read = () => {
 			const styles = provider.getWebviewThemeData().styles;
-			return [
-				styles['vscode-toolsPanel-cornerRadius'], styles['vscode-primarySideBar-cornerRadius'], styles['vscode-cornerRadius-large'],
-			];
+			return [styles['vscode-toolsPanel-cornerRadius'], styles['vscode-primarySideBar-cornerRadius'], styles['vscode-cornerRadius-large']];
 		};
 		const before = read();
 		let events = 0;
@@ -48,11 +50,16 @@ suite('Webview semantic sizes', () => {
 			affectsConfiguration: key => key === SIZE_CUSTOMIZATIONS_SETTING,
 			source: ConfigurationTarget.USER,
 			affectedKeys: new Set([SIZE_CUSTOMIZATIONS_SETTING]),
-			change: { keys: [SIZE_CUSTOMIZATIONS_SETTING], overrides: [] },
+			change: { keys: [SIZE_CUSTOMIZATIONS_SETTING], overrides: [] }
 		});
-		assert.deepStrictEqual({ before, after: read(), events }, {
-			before: ['0px', '3px', '8px'], after: ['5px', '5px', '8px'], events: 1,
-		});
+		assert.deepStrictEqual(
+			{ before, after: read(), events },
+			{
+				before: ['0px', '3px', '8px'],
+				after: ['5px', '5px', '8px'],
+				events: 1
+			}
+		);
 	});
 });
 
@@ -65,10 +72,12 @@ suite('Webview find colors', () => {
 			store.add(configuration.onDidChangeConfigurationEmitter);
 			const sizes = store.add(new WorkbenchSizeService(configuration, store.add(new NullLogService())));
 			const theme = ColorThemeData.createUnloadedThemeForThemeType(type);
-			const themes = new class extends mock<IWorkbenchThemeService>() {
-				override getColorTheme() { return theme; }
+			const themes = new (class extends mock<IWorkbenchThemeService>() {
+				override getColorTheme() {
+					return theme;
+				}
 				override onDidColorThemeChange = Event.None;
-			}();
+			})();
 			const provider = store.add(new WebviewThemeDataProvider(themes, configuration, sizes));
 			const keys = ['findMatchBackground', 'findMatchForeground', 'findMatchHighlightBackground', 'findMatchHighlightForeground'];
 			const defaults = provider.getWebviewThemeData().styles;
@@ -78,13 +87,14 @@ suite('Webview find colors', () => {
 				'editor.findMatchBackground': '#123456',
 				'editor.findMatchForeground': '#ffffff',
 				'editor.findMatchHighlightBackground': '#23456780',
-				'editor.findMatchHighlightForeground': '#eeeeee',
+				'editor.findMatchHighlightForeground': '#eeeeee'
 			});
 			const customizedProvider = store.add(new WebviewThemeDataProvider(themes, configuration, sizes));
 			const styles = customizedProvider.getWebviewThemeData().styles;
-			assert.deepStrictEqual(keys.map(key => styles[`vscode-editor-${key}`]), [
-				'#123456', '#ffffff', 'rgba(35, 69, 103, 0.5)', '#eeeeee',
-			]);
+			assert.deepStrictEqual(
+				keys.map(key => styles[`vscode-editor-${key}`]),
+				['#123456', '#ffffff', 'rgba(35, 69, 103, 0.5)', '#eeeeee']
+			);
 		});
 	}
 });

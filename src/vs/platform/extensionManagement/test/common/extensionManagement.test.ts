@@ -14,12 +14,23 @@ import { NullTelemetryService } from '../../../telemetry/common/telemetryUtils.j
 import { IUriIdentityService } from '../../../uriIdentity/common/uriIdentity.js';
 import { IUserDataProfilesService } from '../../../userDataProfile/common/userDataProfile.js';
 import { AbstractExtensionManagementService } from '../../common/abstractExtensionManagementService.js';
-import { EXTENSION_IDENTIFIER_PATTERN, EXTENSION_PUBLISHER_IDENTIFIER_PATTERN, ExtensionBlockingOrigin, ExtensionBlockingScope, ExtensionManagementError, ExtensionManagementErrorCode, IAllowedExtensionsService, IExtensionBlockingInfo, IExtensionGalleryService, IGalleryExtension, IExtensionsControlManifest } from '../../common/extensionManagement.js';
+import {
+	EXTENSION_IDENTIFIER_PATTERN,
+	EXTENSION_PUBLISHER_IDENTIFIER_PATTERN,
+	ExtensionBlockingOrigin,
+	ExtensionBlockingScope,
+	ExtensionManagementError,
+	ExtensionManagementErrorCode,
+	IAllowedExtensionsService,
+	IExtensionBlockingInfo,
+	IExtensionGalleryService,
+	IGalleryExtension,
+	IExtensionsControlManifest
+} from '../../common/extensionManagement.js';
 import { ExtensionKey, getExtensionBlockedMessage } from '../../common/extensionManagementUtil.js';
 import { TargetPlatform } from '../../../extensions/common/extensions.js';
 
 suite('Extension Identifier Pattern', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('extension identifier pattern', () => {
@@ -57,7 +68,10 @@ suite('Extension Identifier Pattern', () => {
 	test('extension key', () => {
 		assert.strictEqual(new ExtensionKey({ id: 'pub.extension-name' }, '1.0.1').toString(), 'pub.extension-name-1.0.1');
 		assert.strictEqual(new ExtensionKey({ id: 'pub.extension-name' }, '1.0.1', TargetPlatform.UNDEFINED).toString(), 'pub.extension-name-1.0.1');
-		assert.strictEqual(new ExtensionKey({ id: 'pub.extension-name' }, '1.0.1', TargetPlatform.WIN32_X64).toString(), `pub.extension-name-1.0.1-${TargetPlatform.WIN32_X64}`);
+		assert.strictEqual(
+			new ExtensionKey({ id: 'pub.extension-name' }, '1.0.1', TargetPlatform.WIN32_X64).toString(),
+			`pub.extension-name-1.0.1-${TargetPlatform.WIN32_X64}`
+		);
 	});
 
 	test('extension key parsing', () => {
@@ -69,17 +83,15 @@ suite('Extension Identifier Pattern', () => {
 });
 
 suite('Extension Blocked Message', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('the summary names the organization or the marketplace, per origin', () => {
 		assert.deepStrictEqual(
-			[ExtensionBlockingOrigin.Policy, ExtensionBlockingOrigin.Service]
-				.map(origin => getExtensionBlockedMessage({ origin, scope: ExtensionBlockingScope.Extension }).value),
-			[
-				'This extension is not allowed by your organization.',
-				'This extension has been blocked by the Extension Marketplace and must not be used.'
-			]);
+			[ExtensionBlockingOrigin.Policy, ExtensionBlockingOrigin.Service].map(
+				origin => getExtensionBlockedMessage({ origin, scope: ExtensionBlockingScope.Extension }).value
+			),
+			['This extension is not allowed by your organization.', 'This extension has been blocked by the Extension Marketplace and must not be used.']
+		);
 	});
 
 	test('canInstall returns the blocking message', async () => {
@@ -95,20 +107,25 @@ suite('Extension Blocked Message', () => {
 
 		await assert.rejects(
 			() => service.installFromGallery(aGalleryExtension({ origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension })),
-			error => error instanceof ExtensionManagementError
-				&& error.code === ExtensionManagementErrorCode.NotAllowed
-				&& error.message === 'This extension is not allowed by your organization.'
+			error =>
+				error instanceof ExtensionManagementError &&
+				error.code === ExtensionManagementErrorCode.NotAllowed &&
+				error.message === 'This extension is not allowed by your organization.'
 		);
 	});
 
 	test('installFromGallery rejects a blocked compatible version', async () => {
-		const service = createExtensionManagementService(true, aGalleryExtension({ origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension }));
+		const service = createExtensionManagementService(
+			true,
+			aGalleryExtension({ origin: ExtensionBlockingOrigin.Policy, scope: ExtensionBlockingScope.Extension })
+		);
 
 		await assert.rejects(
 			() => service.installFromGallery(aGalleryExtension()),
-			error => error instanceof ExtensionManagementError
-				&& error.code === ExtensionManagementErrorCode.NotAllowed
-				&& error.message === 'This extension is not allowed by your organization.'
+			error =>
+				error instanceof ExtensionManagementError &&
+				error.code === ExtensionManagementErrorCode.NotAllowed &&
+				error.message === 'This extension is not allowed by your organization.'
 		);
 	});
 
@@ -117,14 +134,18 @@ suite('Extension Blocked Message', () => {
 
 		await assert.rejects(
 			() => service.installFromGallery(aGalleryExtension()),
-			error => error instanceof ExtensionManagementError
-				&& error.code === ExtensionManagementErrorCode.IncompatibleTargetPlatform
-				&& !error.message.includes('[allowed list]')
+			error =>
+				error instanceof ExtensionManagementError &&
+				error.code === ExtensionManagementErrorCode.IncompatibleTargetPlatform &&
+				!error.message.includes('[allowed list]')
 		);
 	});
 
-	function createExtensionManagementService(allowed: true | MarkdownString = true, compatibleExtension?: IGalleryExtension): AbstractExtensionManagementService {
-		const galleryService = new class extends mock<IExtensionGalleryService>() {
+	function createExtensionManagementService(
+		allowed: true | MarkdownString = true,
+		compatibleExtension?: IGalleryExtension
+	): AbstractExtensionManagementService {
+		const galleryService = new (class extends mock<IExtensionGalleryService>() {
 			override isEnabled(): boolean {
 				return true;
 			}
@@ -144,23 +165,23 @@ suite('Extension Blocked Message', () => {
 			override async getManifest(): Promise<never> {
 				throw new Error('Blocked compatible extensions must be rejected before fetching the manifest.');
 			}
-		};
-		const allowedExtensionsService = new class extends mock<IAllowedExtensionsService>() {
+		})();
+		const allowedExtensionsService = new (class extends mock<IAllowedExtensionsService>() {
 			override isAllowed(): true | MarkdownString {
 				return allowed;
 			}
-		};
+		})();
 		const service = Object.create(AbstractExtensionManagementService.prototype) as AbstractExtensionManagementService;
 		Object.assign(service, {
 			galleryService,
 			telemetryService: NullTelemetryService,
-			uriIdentityService: new class extends mock<IUriIdentityService>() { },
+			uriIdentityService: new (class extends mock<IUriIdentityService>() {})(),
 			logService: new NullLogService(),
 			productService: { ...product, _serviceBrand: undefined } satisfies IProductService,
 			allowedExtensionsService,
-			userDataProfilesService: new class extends mock<IUserDataProfilesService>() { },
+			userDataProfilesService: new (class extends mock<IUserDataProfilesService>() {})(),
 			getCurrentExtensionsManifestLocation: () => URI.file('extensions.json'),
-			getTargetPlatform: async () => TargetPlatform.UNIVERSAL,
+			getTargetPlatform: async () => TargetPlatform.UNIVERSAL
 		});
 		return service;
 	}
@@ -187,10 +208,10 @@ suite('Extension Blocked Message', () => {
 			properties: {
 				dependencies: [],
 				isPreReleaseVersion: false,
-				targetPlatform: TargetPlatform.UNIVERSAL,
+				targetPlatform: TargetPlatform.UNIVERSAL
 			},
 			assets: {},
-			blockingInfo,
+			blockingInfo
 		}) as IGalleryExtension;
 	}
 });

@@ -8,7 +8,6 @@ import { Toggle, unthemedToggleStyles } from '../../../../browser/ui/toggle/togg
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 suite('Toggle', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('focusable toggle is removed from the tab order when disabled', () => {

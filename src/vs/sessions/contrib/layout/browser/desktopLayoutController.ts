@@ -54,7 +54,6 @@ type ChangesEditorTransitionPhase = 'idle' | 'awaitingWorkingSet' | 'restoringWo
  * a restore-driven editor change is never mistaken for a user action.
  */
 export class DesktopLayoutController extends BaseLayoutController {
-
 	private _context: IDesktopLayoutContext | undefined;
 	private _existingSession: DesktopExistingSessionStrategy | undefined;
 	private _managedTabs: DesktopDockedTabsCoordinator | undefined;
@@ -76,9 +75,13 @@ export class DesktopLayoutController extends BaseLayoutController {
 
 	private _compositionKeyFor(shown: IShownChat, reader?: IReader): URI | undefined {
 		const ownerKey = this._ownerKeyFor(shown, reader);
-		return ownerKey && this._sharedChatLayout && isSessionCreated(shown.session, reader)
-			&& !isQuickChatShown(shown, reader) && shown.chat.workspace.read(reader)
-			? SHARED_EXISTING_VISIBILITY_KEY : ownerKey;
+		return ownerKey &&
+			this._sharedChatLayout &&
+			isSessionCreated(shown.session, reader) &&
+			!isQuickChatShown(shown, reader) &&
+			shown.chat.workspace.read(reader)
+			? SHARED_EXISTING_VISIBILITY_KEY
+			: ownerKey;
 	}
 
 	protected override _panelVisibilityKeyFor(shown: IShownChat, reader?: IReader): URI | undefined {
@@ -111,15 +114,27 @@ export class DesktopLayoutController extends BaseLayoutController {
 		if (!this._context) {
 			const that = this;
 			this._context = {
-				get isRestoringSessionLayout() { return that._isRestoringSessionLayout; },
+				get isRestoringSessionLayout() {
+					return that._isRestoringSessionLayout;
+				},
 				withSessionLayoutRestore: work => that._withSessionLayoutRestore(work),
 				onDidEndSessionLayoutRestore: that.onDidEndSessionLayoutRestore,
-				get togglingSidePane() { return that._togglingSidePane; },
-				get multipleSessionsVisibleObs() { return that.multipleSessionsVisibleObs; },
-				get multipleChatsVisibleObs() { return that.multipleChatsVisibleObs; },
-				get multipleChatsShownObs() { return that.multipleChatsShownObs; },
+				get togglingSidePane() {
+					return that._togglingSidePane;
+				},
+				get multipleSessionsVisibleObs() {
+					return that.multipleSessionsVisibleObs;
+				},
+				get multipleChatsVisibleObs() {
+					return that.multipleChatsVisibleObs;
+				},
+				get multipleChatsShownObs() {
+					return that.multipleChatsShownObs;
+				},
 				multiplePanesVisibleObs: derived(reader => that._sessionsService.panes.read(reader).length > 1),
-				get activeSessionResourceObs() { return that.activeSessionResourceObs; },
+				get activeSessionResourceObs() {
+					return that.activeSessionResourceObs;
+				},
 				hasSavedWorkingSet: sessionResource => that._workingSets.has(sessionResource),
 				completeChangesEditorTransition: () => {
 					if (that._changesEditorTransitionPhase === 'reconciling') {
@@ -133,12 +148,18 @@ export class DesktopLayoutController extends BaseLayoutController {
 				},
 				chatLayoutActive: reader => that._chatLayoutActive(reader),
 				chatLayoutSuspended: reader => that._chatLayoutSuspended(reader),
-				get sharedChatLayout() { return that._sharedChatLayout; },
+				get sharedChatLayout() {
+					return that._sharedChatLayout;
+				},
 				shownByMainWindow: reader => that._shownByMainWindow(reader),
-				get mainWindowSession() { return that._mainWindowSession; },
+				get mainWindowSession() {
+					return that._mainWindowSession;
+				},
 				ownerKeyFor: (shown, reader) => that._ownerKeyFor(shown, reader),
 				compositionKeyFor: (shown, reader) => that._compositionKeyFor(shown, reader),
-				get compositionStore() { return that._compositionStore!; },
+				get compositionStore() {
+					return that._compositionStore!;
+				}
 			};
 		}
 		return this._context;
@@ -153,7 +174,9 @@ export class DesktopLayoutController extends BaseLayoutController {
 		const visibilityStore = this._instantiationService.createInstance(DesktopVisibilityProfileStore, this._sharedChatLayout);
 		const detailPanel = this._register(this._instantiationService.createInstance(DesktopDetailPanelCoordinator));
 
-		this._existingSession = this._register(this._instantiationService.createInstance(DesktopExistingSessionStrategy, this._ctx, visibilityStore, detailPanel));
+		this._existingSession = this._register(
+			this._instantiationService.createInstance(DesktopExistingSessionStrategy, this._ctx, visibilityStore, detailPanel)
+		);
 		this._register(this._instantiationService.createInstance(DesktopDraftSessionStrategy, this._ctx, detailPanel, visibilityStore));
 	}
 
@@ -164,20 +187,25 @@ export class DesktopLayoutController extends BaseLayoutController {
 			if (this._store.isDisposed) {
 				return;
 			}
-			const onDidChangeChangesEditorTransition = this._onDidChangeChangesEditorTransition = this._register(new Emitter<void>());
-			this._register(this.onDidEndSessionLayoutRestore(() => {
-				if (this._changesEditorTransitionPhase === 'restoringWorkingSet') {
-					this._setChangesEditorTransitionPhase('reconciling');
-				}
-			}));
-			this._register(this._editorGroupsService.registerContextKeyProvider({
-				contextKey: DesktopChangesEditorTransitionContext,
-				getGroupContextKeyValue: group => this._changesEditorTransitionPhase !== 'idle'
-					&& group.id === this._editorGroupsService.mainPart.activeGroup.id
-					&& (group.activeEditor === null
-						|| !!group.activeEditor.resource && this._sessionChangesService.getSessionResource(group.activeEditor.resource) !== undefined),
-				onDidChange: onDidChangeChangesEditorTransition.event,
-			}));
+			const onDidChangeChangesEditorTransition = (this._onDidChangeChangesEditorTransition = this._register(new Emitter<void>()));
+			this._register(
+				this.onDidEndSessionLayoutRestore(() => {
+					if (this._changesEditorTransitionPhase === 'restoringWorkingSet') {
+						this._setChangesEditorTransitionPhase('reconciling');
+					}
+				})
+			);
+			this._register(
+				this._editorGroupsService.registerContextKeyProvider({
+					contextKey: DesktopChangesEditorTransitionContext,
+					getGroupContextKeyValue: group =>
+						this._changesEditorTransitionPhase !== 'idle' &&
+						group.id === this._editorGroupsService.mainPart.activeGroup.id &&
+						(group.activeEditor === null ||
+							(!!group.activeEditor.resource && this._sessionChangesService.getSessionResource(group.activeEditor.resource) !== undefined)),
+					onDidChange: onDidChangeChangesEditorTransition.event
+				})
+			);
 			this._register(this._editorGroupsService.mainPart.onDidAddGroup(() => onDidChangeChangesEditorTransition.fire()));
 			this._managedTabs = this._register(this._instantiationService.createInstance(DesktopDockedTabsCoordinator, this._ctx));
 			this._existingSession?.registerManagedTabs(this._managedTabs);
@@ -235,8 +263,10 @@ export class DesktopLayoutController extends BaseLayoutController {
 
 	protected override _onWillApplyWorkingSet(workingSet: IEditorWorkingSet | 'empty'): void {
 		this._managedTabs?.prepareWorkingSetRestore(workingSet !== 'empty');
-		if ((this._changesEditorTransitionPhase ?? 'idle') !== 'idle'
-			|| this._shouldPreserveChangesEditor(this._mainWindowSession.get(), this._mainWindowChat.get())) {
+		if (
+			(this._changesEditorTransitionPhase ?? 'idle') !== 'idle' ||
+			this._shouldPreserveChangesEditor(this._mainWindowSession.get(), this._mainWindowChat.get())
+		) {
 			this._setChangesEditorTransitionPhase('restoringWorkingSet');
 		}
 	}
@@ -247,10 +277,7 @@ export class DesktopLayoutController extends BaseLayoutController {
 
 	private _shouldPreserveChangesEditor(session: ISession | undefined, chat: IChat | undefined): boolean {
 		const editorResource = this._editorGroupsService.mainPart.activeGroup.activeEditor?.resource;
-		return !!session
-			&& !isWorkspacelessQuickChat(session, chat)
-			&& !!editorResource
-			&& !!this._sessionChangesService.getSessionResource(editorResource);
+		return !!session && !isWorkspacelessQuickChat(session, chat) && !!editorResource && !!this._sessionChangesService.getSessionResource(editorResource);
 	}
 
 	private _setChangesEditorTransitionPhase(phase: ChangesEditorTransitionPhase): void {

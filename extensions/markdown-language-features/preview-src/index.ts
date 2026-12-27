@@ -6,7 +6,13 @@
 import { ActiveLineMarker } from './activeLineMarker';
 import { onceDocumentLoaded } from './events';
 import { createPosterForVsCode } from './messaging';
-import { getEditorLineNumberForPageOffset, getElementsForSourceLine, getElementsForSourceLineRange, getLineElementForFragment, scrollToRevealSourceLine } from './scroll-sync';
+import {
+	getEditorLineNumberForPageOffset,
+	getElementsForSourceLine,
+	getElementsForSourceLineRange,
+	getLineElementForFragment,
+	scrollToRevealSourceLine
+} from './scroll-sync';
 import { SettingsManager, getData, getRawData } from './settings';
 import throttle = require('lodash.throttle');
 import morphdom from 'morphdom';
@@ -41,12 +47,12 @@ const onDiffScroll = (mappedLine: number) => {
 	if (scrollDisabledTimer) {
 		clearTimeout(scrollDisabledTimer);
 	}
-	scrollDisabledTimer = window.setTimeout(() => { scrollDisabledCount = 0; }, 100);
+	scrollDisabledTimer = window.setTimeout(() => {
+		scrollDisabledCount = 0;
+	}, 100);
 	doAfterImagesLoaded(() => scrollToRevealSourceLine(mappedLine, documentVersion, settings));
 };
-const diffScrollSyncManager = settings.settings.diffScrollSync
-	? new DiffScrollSyncManager(settings.settings.diffScrollSync, onDiffScroll)
-	: undefined;
+const diffScrollSyncManager = settings.settings.diffScrollSync ? new DiffScrollSyncManager(settings.settings.diffScrollSync, onDiffScroll) : undefined;
 
 interface State {
 	scrollProgress?: number;
@@ -62,8 +68,10 @@ const state: State = {
 };
 
 const hasStartingLine = typeof settings.settings.line === 'number' && !isNaN(settings.settings.line);
-if (typeof originalState.scrollProgress !== 'undefined'
-	&& (originalState?.resource !== state.resource || (hasStartingLine && originalState.line !== settings.settings.line))) {
+if (
+	typeof originalState.scrollProgress !== 'undefined' &&
+	(originalState?.resource !== state.resource || (hasStartingLine && originalState.line !== settings.settings.line))
+) {
 	state.scrollProgress = hasStartingLine ? undefined : 0;
 }
 
@@ -74,7 +82,6 @@ const messaging = createPosterForVsCode(vscode, settings);
 
 window.cspAlerter.setPoster(messaging);
 window.styleLoadingMonitor.setPoster(messaging);
-
 
 /**
  * Stops reporting the scroll position to the editor until updated content has settled.
@@ -112,7 +119,7 @@ function doAfterImagesLoaded(cb: () => void) {
 			if (e.complete) {
 				return Promise.resolve();
 			} else {
-				return new Promise<void>((resolve) => {
+				return new Promise<void>(resolve => {
 					e.addEventListener('load', () => resolve());
 					e.addEventListener('error', () => resolve());
 				});
@@ -127,10 +134,7 @@ function doAfterImagesLoaded(cb: () => void) {
 onceDocumentLoaded(() => {
 	// Load initial html
 	const htmlParser = new DOMParser();
-	const markDownHtml = htmlParser.parseFromString(
-		getRawData('data-initial-md-content'),
-		'text/html'
-	);
+	const markDownHtml = htmlParser.parseFromString(getRawData('data-initial-md-content'), 'text/html');
 	setAutoDirection(markDownHtml);
 
 	const newElements = [...markDownHtml.body.children];
@@ -149,8 +153,12 @@ onceDocumentLoaded(() => {
 	if (typeof scrollProgress === 'number' && !settings.settings.fragment) {
 		doAfterImagesLoaded(() => {
 			scrollDisabledCount = 1;
-			if (scrollDisabledTimer) { clearTimeout(scrollDisabledTimer); }
-			scrollDisabledTimer = window.setTimeout(() => { scrollDisabledCount = 0; }, 200);
+			if (scrollDisabledTimer) {
+				clearTimeout(scrollDisabledTimer);
+			}
+			scrollDisabledTimer = window.setTimeout(() => {
+				scrollDisabledCount = 0;
+			}, 200);
 			// Always set scroll of at least 1 to prevent VS Code's webview code from auto scrolling us
 			const scrollToY = Math.max(1, scrollProgress * document.body.clientHeight);
 			window.scrollTo(0, scrollToY);
@@ -174,15 +182,23 @@ onceDocumentLoaded(() => {
 				const element = getLineElementForFragment(fragment, documentVersion);
 				if (element) {
 					scrollDisabledCount = 1;
-					if (scrollDisabledTimer) { clearTimeout(scrollDisabledTimer); }
-					scrollDisabledTimer = window.setTimeout(() => { scrollDisabledCount = 0; }, 200);
+					if (scrollDisabledTimer) {
+						clearTimeout(scrollDisabledTimer);
+					}
+					scrollDisabledTimer = window.setTimeout(() => {
+						scrollDisabledCount = 0;
+					}, 200);
 					scrollToRevealSourceLine(element.line, documentVersion, settings);
 				}
 			} else {
 				if (!isNaN(settings.settings.line!)) {
 					scrollDisabledCount = 1;
-					if (scrollDisabledTimer) { clearTimeout(scrollDisabledTimer); }
-					scrollDisabledTimer = window.setTimeout(() => { scrollDisabledCount = 0; }, 200);
+					if (scrollDisabledTimer) {
+						clearTimeout(scrollDisabledTimer);
+					}
+					scrollDisabledTimer = window.setTimeout(() => {
+						scrollDisabledCount = 0;
+					}, 200);
 					scrollToRevealSourceLine(settings.settings.line!, documentVersion, settings);
 				}
 			}
@@ -215,12 +231,20 @@ const onUpdateView = (() => {
 	};
 })();
 
-window.addEventListener('resize', () => {
-	scrollDisabledCount = 1;
-	if (scrollDisabledTimer) { clearTimeout(scrollDisabledTimer); }
-	scrollDisabledTimer = window.setTimeout(() => { scrollDisabledCount = 0; }, 200);
-	updateScrollProgress();
-}, true);
+window.addEventListener(
+	'resize',
+	() => {
+		scrollDisabledCount = 1;
+		if (scrollDisabledTimer) {
+			clearTimeout(scrollDisabledTimer);
+		}
+		scrollDisabledTimer = window.setTimeout(() => {
+			scrollDisabledCount = 0;
+		}, 200);
+		updateScrollProgress();
+	},
+	true
+);
 
 function addImageContexts() {
 	const images = document.getElementsByTagName('img');
@@ -231,7 +255,10 @@ function addImageContexts() {
 		const imageSource = img.getAttribute('data-src');
 		const isLocalFile = imageSource && !(isOfScheme(Schemes.http, imageSource) || isOfScheme(Schemes.https, imageSource));
 		const webviewSection = isLocalFile ? 'localImage' : 'image';
-		img.setAttribute('data-vscode-context', JSON.stringify({ webviewSection, id: img.id, 'preventDefaultContextMenuItems': true, resource: documentResource, imageSource }));
+		img.setAttribute(
+			'data-vscode-context',
+			JSON.stringify({ webviewSection, id: img.id, 'preventDefaultContextMenuItems': true, resource: documentResource, imageSource })
+		);
 	}
 }
 
@@ -282,7 +309,7 @@ function addCodeBlockCopyButtons() {
 			button.className = 'code-block-copy-button';
 			button.setAttribute('aria-label', 'Copy code block');
 			button.appendChild(createCopyIcon());
-			button.addEventListener('click', async (e) => {
+			button.addEventListener('click', async e => {
 				e.preventDefault();
 				e.stopPropagation();
 				const text = code.textContent ?? '';
@@ -316,28 +343,32 @@ async function copyImage(image: HTMLImageElement, retries = 5) {
 		// copyImage is called at the same time as webview.reveal, which means this function is running whilst the webview is gaining focus.
 		// Since navigator.clipboard.write requires the document to be focused, we need to wait for focus.
 		// We cannot use a listener, as there is a high chance the focus is gained during the setup of the listener resulting in us missing it.
-		setTimeout(() => { copyImage(image, retries - 1); }, 20);
+		setTimeout(() => {
+			copyImage(image, retries - 1);
+		}, 20);
 		return;
 	}
 
 	try {
-		await navigator.clipboard.write([new ClipboardItem({
-			'image/png': new Promise((resolve) => {
-				const canvas = document.createElement('canvas');
-				if (canvas !== null) {
-					canvas.width = image.naturalWidth;
-					canvas.height = image.naturalHeight;
-					const context = canvas.getContext('2d');
-					context?.drawImage(image, 0, 0);
-				}
-				canvas.toBlob((blob) => {
-					if (blob) {
-						resolve(blob);
+		await navigator.clipboard.write([
+			new ClipboardItem({
+				'image/png': new Promise(resolve => {
+					const canvas = document.createElement('canvas');
+					if (canvas !== null) {
+						canvas.width = image.naturalWidth;
+						canvas.height = image.naturalHeight;
+						const context = canvas.getContext('2d');
+						context?.drawImage(image, 0, 0);
 					}
-					canvas.remove();
-				}, 'image/png');
+					canvas.toBlob(blob => {
+						if (blob) {
+							resolve(blob);
+						}
+						canvas.remove();
+					}, 'image/png');
+				})
 			})
-		})]);
+		]);
 	} catch (e) {
 		console.error(e);
 		const selection = window.getSelection();
@@ -354,101 +385,105 @@ async function copyImage(image: HTMLImageElement, retries = 5) {
 	}
 }
 
-window.addEventListener('message', async event => {
-	const data = event.data as ToWebviewMessage.Type;
-	switch (data.type) {
-		case 'copyImage': {
-			const img = document.getElementById(data.id);
-			if (img instanceof HTMLImageElement) {
-				copyImage(img);
-			}
-			return;
-		}
-		case 'onDidChangeTextEditorSelection':
-			if (data.source === documentResource) {
-				marker.onDidChangeTextEditorSelection(data.line, documentVersion);
-			}
-			return;
-
-		case 'updateView':
-			if (data.source === documentResource) {
-				onUpdateView(data.line);
-			}
-			return;
-
-		case 'updateContent': {
-			waitForContentToSettle();
-			lineChanges = data.lineChanges;
-			if (data.diffScrollSync) {
-				diffScrollSyncManager?.update(data.diffScrollSync);
-			}
-			const root = document.querySelector('.markdown-body')!;
-
-			const parser = new DOMParser();
-			const newContent = parser.parseFromString(data.content, 'text/html'); // CodeQL [SM03712] This renderers content from the workspace into the Markdown preview. Webviews (and the markdown preview) have many other security measures in place to make this safe
-
-			// Strip out meta http-equiv tags
-			for (const metaElement of Array.from(newContent.querySelectorAll('meta'))) {
-				if (metaElement.hasAttribute('http-equiv')) {
-					metaElement.remove();
+window.addEventListener(
+	'message',
+	async event => {
+		const data = event.data as ToWebviewMessage.Type;
+		switch (data.type) {
+			case 'copyImage': {
+				const img = document.getElementById(data.id);
+				if (img instanceof HTMLImageElement) {
+					copyImage(img);
 				}
+				return;
 			}
-
-			// Diff decorations are not source content and should not affect DOM reconciliation.
-			clearLineChanges();
-			if (data.source !== documentResource) {
-				documentResource = data.source;
-				setAutoDirection(newContent);
-				const newBody = newContent.querySelector('.markdown-body')!;
-				root.replaceWith(newBody);
-				domEval(newBody);
-			} else {
-				const newRoot = newContent.querySelector('.markdown-body')!;
-
-				// Move styles to head
-				// This prevents an ugly flash of unstyled content
-				const styles = newRoot.querySelectorAll('link');
-				for (const style of styles) {
-					style.remove();
+			case 'onDidChangeTextEditorSelection':
+				if (data.source === documentResource) {
+					marker.onDidChangeTextEditorSelection(data.line, documentVersion);
 				}
-				newRoot.prepend(...styles);
+				return;
 
-				morphdom(root, newRoot, {
-					childrenOnly: true,
-					onBeforeElUpdated: (fromEl: Element, toEl: Element) => {
-						if (areNodesEqual(fromEl, toEl)) {
-							// areEqual doesn't look at `data-line` so copy those over manually
-							updateSourceLineAttributes(fromEl, toEl);
-							return false;
-						}
+			case 'updateView':
+				if (data.source === documentResource) {
+					onUpdateView(data.line);
+				}
+				return;
 
-						if (fromEl.tagName === 'DETAILS' && toEl.tagName === 'DETAILS') {
-							if (fromEl.hasAttribute('open')) {
-								toEl.setAttribute('open', '');
+			case 'updateContent': {
+				waitForContentToSettle();
+				lineChanges = data.lineChanges;
+				if (data.diffScrollSync) {
+					diffScrollSyncManager?.update(data.diffScrollSync);
+				}
+				const root = document.querySelector('.markdown-body')!;
+
+				const parser = new DOMParser();
+				const newContent = parser.parseFromString(data.content, 'text/html'); // CodeQL [SM03712] This renderers content from the workspace into the Markdown preview. Webviews (and the markdown preview) have many other security measures in place to make this safe
+
+				// Strip out meta http-equiv tags
+				for (const metaElement of Array.from(newContent.querySelectorAll('meta'))) {
+					if (metaElement.hasAttribute('http-equiv')) {
+						metaElement.remove();
+					}
+				}
+
+				// Diff decorations are not source content and should not affect DOM reconciliation.
+				clearLineChanges();
+				if (data.source !== documentResource) {
+					documentResource = data.source;
+					setAutoDirection(newContent);
+					const newBody = newContent.querySelector('.markdown-body')!;
+					root.replaceWith(newBody);
+					domEval(newBody);
+				} else {
+					const newRoot = newContent.querySelector('.markdown-body')!;
+
+					// Move styles to head
+					// This prevents an ugly flash of unstyled content
+					const styles = newRoot.querySelectorAll('link');
+					for (const style of styles) {
+						style.remove();
+					}
+					newRoot.prepend(...styles);
+
+					morphdom(root, newRoot, {
+						childrenOnly: true,
+						onBeforeElUpdated: (fromEl: Element, toEl: Element) => {
+							if (areNodesEqual(fromEl, toEl)) {
+								// areEqual doesn't look at `data-line` so copy those over manually
+								updateSourceLineAttributes(fromEl, toEl);
+								return false;
+							}
+
+							if (fromEl.tagName === 'DETAILS' && toEl.tagName === 'DETAILS') {
+								if (fromEl.hasAttribute('open')) {
+									toEl.setAttribute('open', '');
+								}
+							}
+
+							return true;
+						},
+						addChild: (parentNode: Node, childNode: Node) => {
+							parentNode.appendChild(childNode);
+							if (childNode instanceof HTMLElement) {
+								domEval(childNode);
 							}
 						}
+					});
+				}
 
-						return true;
-					},
-					addChild: (parentNode: Node, childNode: Node) => {
-						parentNode.appendChild(childNode);
-						if (childNode instanceof HTMLElement) {
-							domEval(childNode);
-						}
-					}
-				});
+				++documentVersion;
+
+				window.dispatchEvent(new CustomEvent('vscode.markdown.updateContent'));
+				addImageContexts();
+				addCodeBlockCopyButtons();
+				applyLineChanges(lineChanges);
+				break;
 			}
-
-			++documentVersion;
-
-			window.dispatchEvent(new CustomEvent('vscode.markdown.updateContent'));
-			addImageContexts();
-			addCodeBlockCopyButtons();
-			applyLineChanges(lineChanges);
-			break;
 		}
-	}
-}, false);
+	},
+	false
+);
 
 function clearLineChanges(): void {
 	for (const element of document.querySelectorAll('.code-line-diff-added, .code-line-diff-deleted, .code-line-diff-modified')) {
@@ -492,7 +527,6 @@ function markChangedLines(lines: readonly number[] | undefined, className: strin
 	}
 }
 
-
 function applyChangeIndicators(lineChanges: MarkdownPreviewLineChanges | undefined): void {
 	if (!lineChanges?.changeIndicators?.length) {
 		return;
@@ -522,9 +556,10 @@ interface RenderedChangeBlock {
 function getRenderedChangeBlocks(indicators: readonly MarkdownPreviewChangeIndicator[]): RenderedChangeBlock[] {
 	const blocks: RenderedChangeBlock[] = [];
 	for (const indicator of indicators) {
-		const elements = indicator.type === 'deletion'
-			? getDeletionChangeElements(indicator.modifiedLine)
-			: getModificationChangeElements(indicator.modifiedLine, indicator.modifiedLineCount);
+		const elements =
+			indicator.type === 'deletion'
+				? getDeletionChangeElements(indicator.modifiedLine)
+				: getModificationChangeElements(indicator.modifiedLine, indicator.modifiedLineCount);
 		if (elements.length) {
 			blocks.push({ indicator, elements });
 		}
@@ -534,9 +569,10 @@ function getRenderedChangeBlocks(indicators: readonly MarkdownPreviewChangeIndic
 
 function getDeletionChangeElements(modifiedLine: number): readonly HTMLElement[] {
 	const { previous, next } = getElementsForSourceLine(modifiedLine, documentVersion);
-	const targetElement = (previous.line === modifiedLine)
-		? (previous.codeElement || previous.element)
-		: (next?.codeElement || next?.element || previous.codeElement || previous.element);
+	const targetElement =
+		previous.line === modifiedLine
+			? previous.codeElement || previous.element
+			: next?.codeElement || next?.element || previous.codeElement || previous.element;
 	return targetElement ? [targetElement] : [];
 }
 
@@ -595,7 +631,13 @@ function createDiffTooltip(indicator: MarkdownPreviewChangeIndicator): HTMLDivEl
 	return tooltip;
 }
 
-function appendDiffTooltipSection(tooltip: HTMLElement, className: string, content: string, innerChanges: readonly MarkdownPreviewInnerChange[] | undefined, innerChangeClassName: string): void {
+function appendDiffTooltipSection(
+	tooltip: HTMLElement,
+	className: string,
+	content: string,
+	innerChanges: readonly MarkdownPreviewInnerChange[] | undefined,
+	innerChangeClassName: string
+): void {
 	const section = document.createElement('div');
 	section.className = className;
 	const pre = document.createElement('pre');
@@ -604,7 +646,12 @@ function appendDiffTooltipSection(tooltip: HTMLElement, className: string, conte
 	tooltip.appendChild(section);
 }
 
-function appendDiffTooltipContent(container: HTMLElement, content: string, innerChanges: readonly MarkdownPreviewInnerChange[] | undefined, innerChangeClassName: string): void {
+function appendDiffTooltipContent(
+	container: HTMLElement,
+	content: string,
+	innerChanges: readonly MarkdownPreviewInnerChange[] | undefined,
+	innerChangeClassName: string
+): void {
 	if (!innerChanges?.length) {
 		container.textContent = content;
 		return;
@@ -620,7 +667,12 @@ function appendDiffTooltipContent(container: HTMLElement, content: string, inner
 	}
 }
 
-function appendDiffTooltipLine(container: HTMLElement, lineText: string, innerChanges: readonly MarkdownPreviewInnerChange[] | undefined, innerChangeClassName: string): void {
+function appendDiffTooltipLine(
+	container: HTMLElement,
+	lineText: string,
+	innerChanges: readonly MarkdownPreviewInnerChange[] | undefined,
+	innerChangeClassName: string
+): void {
 	const normalizedInnerChanges = normalizeInnerChanges(innerChanges, lineText.length);
 	let offset = 0;
 	for (const change of normalizedInnerChanges) {
@@ -653,7 +705,10 @@ function groupInnerChangesByLine(innerChanges: readonly MarkdownPreviewInnerChan
 	return groupedInnerChanges;
 }
 
-function normalizeInnerChanges(innerChanges: readonly MarkdownPreviewInnerChange[] | undefined, lineLength: number): { startColumn: number; endColumn: number }[] {
+function normalizeInnerChanges(
+	innerChanges: readonly MarkdownPreviewInnerChange[] | undefined,
+	lineLength: number
+): { startColumn: number; endColumn: number }[] {
 	if (!innerChanges?.length) {
 		return [];
 	}
@@ -661,7 +716,7 @@ function normalizeInnerChanges(innerChanges: readonly MarkdownPreviewInnerChange
 	const sortedInnerChanges = innerChanges
 		.map(change => ({
 			startColumn: clampColumn(change.startColumn, lineLength),
-			endColumn: clampColumn(change.endColumn, lineLength),
+			endColumn: clampColumn(change.endColumn, lineLength)
 		}))
 		.filter(change => change.startColumn < change.endColumn)
 		.sort((a, b) => a.startColumn - b.startColumn || a.endColumn - b.endColumn);
@@ -680,7 +735,6 @@ function normalizeInnerChanges(innerChanges: readonly MarkdownPreviewInnerChange
 function clampColumn(column: number, lineLength: number): number {
 	return Math.min(Math.max(column, 0), lineLength);
 }
-
 
 function applyInnerChangeHighlights(lineChanges: MarkdownPreviewLineChanges | undefined): void {
 	const diffHighlightAddedName = 'diff-inner-added';
@@ -740,8 +794,6 @@ function getDiffMarkerPairs(root: Element): DiffMarkerPair[] {
 	return pairs;
 }
 
-
-
 document.addEventListener('dblclick', event => {
 	if (!settings.settings.doubleClickToSwitchToEditor) {
 		return;
@@ -768,56 +820,63 @@ document.addEventListener('dblclick', event => {
 
 const passThroughLinkSchemes = ['http:', 'https:', 'mailto:', 'vscode:', 'vscode-insiders:'];
 
-document.addEventListener('click', event => {
-	if (!event) {
-		return;
-	}
-
-	let node = event.target as Element | null;
-	while (node) {
-		if (node.tagName && node.tagName === 'A' && (node as HTMLAnchorElement).href) {
-			if (node.getAttribute('href')?.startsWith('#')) {
-				return;
-			}
-
-			let hrefText = node.getAttribute('data-href');
-			if (!hrefText) {
-				hrefText = node.getAttribute('href');
-				// Pass through known schemes
-				if (hrefText && passThroughLinkSchemes.some(scheme => hrefText!.startsWith(scheme))) {
-					return;
-				}
-			}
-
-			// If original link doesn't look like a url, delegate back to VS Code to resolve
-			if (hrefText && !/^[a-z\-]+:/i.test(hrefText)) {
-				messaging.postMessage('openLink', { href: hrefText });
-				event.preventDefault();
-				event.stopPropagation();
-				return;
-			}
-
+document.addEventListener(
+	'click',
+	event => {
+		if (!event) {
 			return;
 		}
-		node = node.parentElement;
-	}
-}, true);
 
-window.addEventListener('scroll', throttle(() => {
-	updateScrollProgress();
+		let node = event.target as Element | null;
+		while (node) {
+			if (node.tagName && node.tagName === 'A' && (node as HTMLAnchorElement).href) {
+				if (node.getAttribute('href')?.startsWith('#')) {
+					return;
+				}
 
-	if (scrollDisabledCount > 0 || isContentSettling) {
-		return;
-	}
+				let hrefText = node.getAttribute('data-href');
+				if (!hrefText) {
+					hrefText = node.getAttribute('href');
+					// Pass through known schemes
+					if (hrefText && passThroughLinkSchemes.some(scheme => hrefText!.startsWith(scheme))) {
+						return;
+					}
+				}
 
-	const line = getEditorLineNumberForPageOffset(window.scrollY, documentVersion);
-	if (typeof line === 'number' && !isNaN(line)) {
-		state.line = line;
-		vscode.setState(state);
-		messaging.postMessage('revealLine', { line });
-		diffScrollSyncManager?.broadcastScroll(line);
-	}
-}, 50));
+				// If original link doesn't look like a url, delegate back to VS Code to resolve
+				if (hrefText && !/^[a-z\-]+:/i.test(hrefText)) {
+					messaging.postMessage('openLink', { href: hrefText });
+					event.preventDefault();
+					event.stopPropagation();
+					return;
+				}
+
+				return;
+			}
+			node = node.parentElement;
+		}
+	},
+	true
+);
+
+window.addEventListener(
+	'scroll',
+	throttle(() => {
+		updateScrollProgress();
+
+		if (scrollDisabledCount > 0 || isContentSettling) {
+			return;
+		}
+
+		const line = getEditorLineNumberForPageOffset(window.scrollY, documentVersion);
+		if (typeof line === 'number' && !isNaN(line)) {
+			state.line = line;
+			vscode.setState(state);
+			messaging.postMessage('revealLine', { line });
+			diffScrollSyncManager?.broadcastScroll(line);
+		}
+	}, 50)
+);
 
 function updateScrollProgress() {
 	state.scrollProgress = window.scrollY / document.body.clientHeight;
@@ -839,15 +898,12 @@ function setAutoDirection(content: Document): void {
 	content.querySelector('.markdown-body')?.setAttribute('dir', 'auto');
 }
 
-
 /**
  * Re-creates the scripts in rendered content so that they run if the preview's CSP allows them.
  * Never copy a `nonce` from content: content must not be able to opt into the preview's own nonce.
  */
 function domEval(el: Element): void {
-	const preservedScriptAttributes: (keyof HTMLScriptElement)[] = [
-		'type', 'src', 'noModule', 'async',
-	];
+	const preservedScriptAttributes: (keyof HTMLScriptElement)[] = ['type', 'src', 'noModule', 'async'];
 
 	const scriptNodes = el.tagName === 'SCRIPT' ? [el] : Array.from(el.getElementsByTagName('script'));
 

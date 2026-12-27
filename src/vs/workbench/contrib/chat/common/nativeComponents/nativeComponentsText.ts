@@ -9,16 +9,20 @@ import { INativeBar, INativeComponentsDocument, NativeComponent, NativeComponent
 /** The words that convey a tone without color, or `undefined` for the neutral tone. */
 export function getNativeComponentToneLabel(tone: NativeComponentTone): string | undefined {
 	switch (tone) {
-		case 'positive': return localize('nativeComponents.tone.positive', "Positive");
-		case 'negative': return localize('nativeComponents.tone.negative', "Negative");
-		case 'warning': return localize('nativeComponents.tone.warning', "Warning");
-		case 'neutral': return undefined;
+		case 'positive':
+			return localize('nativeComponents.tone.positive', 'Positive');
+		case 'negative':
+			return localize('nativeComponents.tone.negative', 'Negative');
+		case 'warning':
+			return localize('nativeComponents.tone.warning', 'Warning');
+		case 'neutral':
+			return undefined;
 	}
 }
 
 /** The value of a bar as the chart displays it. */
 export function formatNativeBarValue(bar: INativeBar, unit: string | undefined): string {
-	return unit ? localize('nativeComponents.valueWithUnit', "{0} {1}", bar.valueText, unit) : bar.valueText;
+	return unit ? localize('nativeComponents.valueWithUnit', '{0} {1}', bar.valueText, unit) : bar.valueText;
 }
 
 /**
@@ -44,32 +48,39 @@ function describeComponents(components: readonly NativeComponent[], lines: strin
 				break;
 			case 'metric': {
 				const tone = getNativeComponentToneLabel(component.tone);
-				const detail = component.delta && tone ? localize('nativeComponents.deltaAndTone', "{0}, {1}", component.delta, tone) : component.delta ?? tone;
-				lines.push(detail
-					? localize('nativeComponents.metricWithDetail', "{0}: {1} ({2})", component.label, component.value, detail)
-					: localize('nativeComponents.labelAndValue', "{0}: {1}", component.label, component.value));
+				const detail =
+					component.delta && tone ? localize('nativeComponents.deltaAndTone', '{0}, {1}', component.delta, tone) : (component.delta ?? tone);
+				lines.push(
+					detail
+						? localize('nativeComponents.metricWithDetail', '{0}: {1} ({2})', component.label, component.value, detail)
+						: localize('nativeComponents.labelAndValue', '{0}: {1}', component.label, component.value)
+				);
 				break;
 			}
 			case 'badge': {
 				const tone = getNativeComponentToneLabel(component.tone);
-				lines.push(tone ? localize('nativeComponents.badgeWithTone', "{0} ({1})", component.text, tone) : component.text);
+				lines.push(tone ? localize('nativeComponents.badgeWithTone', '{0} ({1})', component.text, tone) : component.text);
 				break;
 			}
 			case 'table':
-				lines.push(component.caption ? localize('nativeComponents.tableWithCaption', "Table: {0}", component.caption) : localize('nativeComponents.table', "Table"));
+				lines.push(
+					component.caption
+						? localize('nativeComponents.tableWithCaption', 'Table: {0}', component.caption)
+						: localize('nativeComponents.table', 'Table')
+				);
 				lines.push(component.columns.map(column => column.header).join(' | '));
 				for (const row of component.rows) {
 					lines.push(row.join(' | '));
 				}
 				break;
 			case 'barChart':
-				lines.push(localize('nativeComponents.barChart', "Bar chart: {0}", component.title));
+				lines.push(localize('nativeComponents.barChart', 'Bar chart: {0}', component.title));
 				for (const bar of component.bars) {
-					lines.push(localize('nativeComponents.labelAndValue', "{0}: {1}", bar.label, formatNativeBarValue(bar, component.unit)));
+					lines.push(localize('nativeComponents.labelAndValue', '{0}: {1}', bar.label, formatNativeBarValue(bar, component.unit)));
 				}
 				break;
 			case 'disclosure':
-				lines.push(localize('nativeComponents.disclosure', "Details: {0}", component.summary));
+				lines.push(localize('nativeComponents.disclosure', 'Details: {0}', component.summary));
 				describeComponents(component.children, lines);
 				break;
 		}

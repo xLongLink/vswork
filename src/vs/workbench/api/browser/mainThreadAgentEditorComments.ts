@@ -9,7 +9,13 @@ import { URI, UriComponents } from '../../../base/common/uri.js';
 import { IRange } from '../../../editor/common/core/range.js';
 import { IAgentEditorCommentsBridge } from '../../services/agentEditorComments/common/agentEditorComments.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { ExtHostAgentEditorCommentsShape, ExtHostContext, IAgentEditorCommentDto, MainContext, MainThreadAgentEditorCommentsShape } from '../common/extHost.protocol.js';
+import {
+	ExtHostAgentEditorCommentsShape,
+	ExtHostContext,
+	IAgentEditorCommentDto,
+	MainContext,
+	MainThreadAgentEditorCommentsShape
+} from '../common/extHost.protocol.js';
 
 /**
  * Bridges the {@link IAgentEditorCommentsBridge} (backed, in the Agents window,
@@ -21,14 +27,13 @@ import { ExtHostAgentEditorCommentsShape, ExtHostContext, IAgentEditorCommentDto
  */
 @extHostNamedCustomer(MainContext.MainThreadAgentEditorComments)
 export class MainThreadAgentEditorComments implements MainThreadAgentEditorCommentsShape {
-
 	private readonly _proxy: ExtHostAgentEditorCommentsShape;
 	private readonly _resources = new Map<number, URI>();
 	private readonly _disposables = new DisposableMap<number>();
 
 	constructor(
 		extHostContext: IExtHostContext,
-		@IAgentEditorCommentsBridge private readonly _bridge: IAgentEditorCommentsBridge,
+		@IAgentEditorCommentsBridge private readonly _bridge: IAgentEditorCommentsBridge
 	) {
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostAgentEditorComments);
 	}
@@ -39,11 +44,13 @@ export class MainThreadAgentEditorComments implements MainThreadAgentEditorComme
 
 		const store = new DisposableStore();
 		store.add(this._bridge.onDidChangeComments(() => this._sendComments(handle)));
-		store.add(this._bridge.onDidRevealComment(event => {
-			if (isEqual(event.resource, resource)) {
-				this._proxy.$revealAgentEditorComment(handle, event.id);
-			}
-		}));
+		store.add(
+			this._bridge.onDidRevealComment(event => {
+				if (isEqual(event.resource, resource)) {
+					this._proxy.$revealAgentEditorComment(handle, event.id);
+				}
+			})
+		);
 		this._disposables.set(handle, store);
 
 		this._sendComments(handle);
@@ -75,7 +82,9 @@ export class MainThreadAgentEditorComments implements MainThreadAgentEditorComme
 		if (!resource) {
 			return;
 		}
-		const comments: IAgentEditorCommentDto[] = this._bridge.getComments(resource).map(comment => ({ id: comment.id, range: comment.range, body: comment.body }));
+		const comments: IAgentEditorCommentDto[] = this._bridge
+			.getComments(resource)
+			.map(comment => ({ id: comment.id, range: comment.range, body: comment.body }));
 		this._proxy.$acceptAgentEditorComments(handle, comments, this._bridge.acceptsComments(resource));
 	}
 

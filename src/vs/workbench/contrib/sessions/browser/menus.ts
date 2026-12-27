@@ -146,7 +146,7 @@ export const Menus = {
 	SessionPortAddressInline: new MenuId('SessionsSessionPortAddressInline'),
 
 	SessionHeaderContext: MenuId.SessionHeaderContext,
-	SessionItemContextMenu: MenuId.SessionItemContextMenu,
+	SessionItemContextMenu: MenuId.SessionItemContextMenu
 } as const;
 
 export const SessionHeaderMenus = [Menus.SessionHeaderContext, Menus.SessionBarToolbar] as const;
@@ -156,7 +156,7 @@ export const SessionsViewShowGroup = {
 	/** Recent and All, for the groupings that cap their sections. */
 	Capping: '1_show',
 	/** Which sessions the list includes, in every grouping: automation sessions, done or archived sessions, and only sessions with scheduled messages. */
-	Visibility: '2_visibility',
+	Visibility: '2_visibility'
 } as const;
 
 /** The groups of {@link Menus.SessionActivityBar}, top to bottom, each set apart by a separator. */
@@ -170,5 +170,5 @@ export const SessionActivityBarGroup = {
 	/** Links to the active chat's pull requests and issues. */
 	GitHub: '3_github',
 	/** Opens the window's notification center. */
-	Notifications: '4_notifications',
+	Notifications: '4_notifications'
 } as const;

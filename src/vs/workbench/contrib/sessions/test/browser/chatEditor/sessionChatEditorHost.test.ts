@@ -14,7 +14,6 @@ import { resolveSessionChat, waitForSessionChat } from '../../../browser/chatEdi
 import { ISessionChange, ISessionsManagementService } from '../../../common/sessionsManagement.js';
 
 suite('resolveSessionChat', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('resolves a session by its resource, and a chat, also by a previous identity of its session, as the chat by its current resource', () => {
@@ -23,25 +22,28 @@ suite('resolveSessionChat', () => {
 		// The management service finds the chat also by the resource its session had before, such as before a migration
 		const previous = URI.parse('test:/legacy-session#chat');
 		const sessionsManagementService = upcastPartial<ISessionsManagementService>({
-			getSession: (resource: URI) => isEqual(resource, session.resource) ? session : undefined,
-			getSessionForChatResource: (resource: URI) => isEqual(resource, chat.resource) || isEqual(resource, previous) ? { session, chat } : undefined,
+			getSession: (resource: URI) => (isEqual(resource, session.resource) ? session : undefined),
+			getSessionForChatResource: (resource: URI) => (isEqual(resource, chat.resource) || isEqual(resource, previous) ? { session, chat } : undefined)
 		});
 		const resolve = (resource: string) => {
 			const resolved = resolveSessionChat(sessionsManagementService, URI.parse(resource));
 			return resolved && { session: resolved.session === session, chat: resolved.chat?.toString() };
 		};
 
-		assert.deepStrictEqual({
-			session: resolve('test:/session'),
-			chat: resolve('test:/session#chat'),
-			previous: resolve('test:/legacy-session#chat'),
-			unknown: resolve('test:/unknown'),
-		}, {
-			session: { session: true, chat: undefined },
-			chat: { session: true, chat: 'test:/session#chat' },
-			previous: { session: true, chat: 'test:/session#chat' },
-			unknown: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				session: resolve('test:/session'),
+				chat: resolve('test:/session#chat'),
+				previous: resolve('test:/legacy-session#chat'),
+				unknown: resolve('test:/unknown')
+			},
+			{
+				session: { session: true, chat: undefined },
+				chat: { session: true, chat: 'test:/session#chat' },
+				previous: { session: true, chat: 'test:/session#chat' },
+				unknown: undefined
+			}
+		);
 	});
 
 	test('waits for the chat to resolve once for each change of sessions, and stops as it resolves', async () => {
@@ -56,7 +58,7 @@ suite('resolveSessionChat', () => {
 			getSessionForChatResource: () => {
 				lookups++;
 				return known ? { session, chat } : undefined;
-			},
+			}
 		});
 		const other = (id: string): ISessionChange => ({ session: upcastPartial<ISession>({ resource: URI.parse(`test:/${id}`) }), kind: 'added' });
 		const waiting = waitForSessionChat(sessionsManagementService, chat.resource);
@@ -71,9 +73,15 @@ suite('resolveSessionChat', () => {
 		onDidChangeSession.fire([other('e')]);
 		const resolved = await waiting;
 
-		assert.deepStrictEqual({ afterBatch, afterResolved, afterMore: lookups - initial, chat: resolved?.chat?.toString() }, {
-			afterBatch: 1, afterResolved: 2, afterMore: 2, chat: 'test:/session#chat',
-		});
+		assert.deepStrictEqual(
+			{ afterBatch, afterResolved, afterMore: lookups - initial, chat: resolved?.chat?.toString() },
+			{
+				afterBatch: 1,
+				afterResolved: 2,
+				afterMore: 2,
+				chat: 'test:/session#chat'
+			}
+		);
 	});
 
 	test('waits through an empty change of sessions, such as an invalidation of what a provider lists, and resolves after it', async () => {
@@ -84,7 +92,7 @@ suite('resolveSessionChat', () => {
 		const sessionsManagementService = upcastPartial<ISessionsManagementService>({
 			onDidChangeSession: onDidChangeSession.event,
 			getSession: () => undefined,
-			getSessionForChatResource: () => known ? { session, chat } : undefined,
+			getSessionForChatResource: () => (known ? { session, chat } : undefined)
 		});
 		const waiting = waitForSessionChat(sessionsManagementService, chat.resource);
 		// What a hidden session turns visible by, with no session added, removed or changed

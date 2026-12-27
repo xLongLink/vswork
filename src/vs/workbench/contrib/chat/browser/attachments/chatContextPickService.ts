@@ -13,7 +13,6 @@ import { IQuickItem, IQuickPickSeparator } from '../../../../../platform/quickin
 import { IChatRequestVariableEntry } from '../../common/attachments/chatVariableEntries.js';
 import { IChatWidget } from '../chat.js';
 
-
 export interface IChatContextPickerPickItem extends Partial<IQuickItem> {
 	label: string;
 	iconClass?: string;
@@ -53,7 +52,8 @@ export interface IChatContextPicker {
 	 * - A promise that resolves to the picked items
 	 * - A function that maps input query into items to display.
 	 */
-	readonly picks: Promise<ChatContextPick[]> | ((query: IObservable<string>, token: CancellationToken) => IObservable<{ busy: boolean; picks: ChatContextPick[] }>);
+	readonly picks:
+		Promise<ChatContextPick[]> | ((query: IObservable<string>, token: CancellationToken) => IObservable<{ busy: boolean; picks: ChatContextPick[] }>);
 
 	/** Return true to cancel the default behavior */
 	readonly goBack?: () => boolean;
@@ -76,7 +76,9 @@ export interface IChatContextPickerItem extends IChatContextItem {
  * Helper for use in {@IChatContextPickerItem} that wraps a simple query->promise
  * function into the requisite observable.
  */
-export function picksWithPromiseFn(fn: (query: string, token: CancellationToken) => Promise<ChatContextPick[]>): (query: IObservable<string>, token: CancellationToken) => IObservable<{ busy: boolean; picks: ChatContextPick[] }> {
+export function picksWithPromiseFn(
+	fn: (query: string, token: CancellationToken) => Promise<ChatContextPick[]>
+): (query: IObservable<string>, token: CancellationToken) => IObservable<{ busy: boolean; picks: ChatContextPick[] }> {
 	return (query, token) => {
 		const promise = derived(reader => {
 			const queryValue = query.read(reader);
@@ -108,7 +110,6 @@ export interface IChatContextPickService {
 export const IChatContextPickService = createDecorator<IChatContextPickService>('IContextPickService');
 
 export class ChatContextPickService implements IChatContextPickService {
-
 	declare _serviceBrand: undefined;
 
 	private readonly _picks: IChatContextValueItem[] = [];

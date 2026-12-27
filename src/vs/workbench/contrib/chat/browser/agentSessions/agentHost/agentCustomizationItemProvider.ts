@@ -14,14 +14,42 @@ import { Schemas } from '../../../../../../base/common/network.js';
 import { autorun, type IObservable } from '../../../../../../base/common/observable.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { basename, dirname, extUri, extUriBiasedIgnorePathCase, isEqual } from '../../../../../../base/common/resources.js';
-import { getCustomizationDisabledReason, getCustomizationEnablementDecision, getSkillCustomizations, isCustomizationEnabled, type CustomizationDisabledReason } from '../../../../../../platform/agentHost/common/customizationEnablement.js';
-import { getMcpSkillNamePrefix, hasReadableCustomizationContent, isAgentBuiltinCustomizationUri } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { CustomizationLoadStatus, CustomizationType, type AgentCustomization, type ChildCustomization, type ClientPluginCustomization, type Customization, type CustomizationLoadState, type DirectoryCustomization, PluginCustomization } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+import {
+	getCustomizationDisabledReason,
+	getCustomizationEnablementDecision,
+	getSkillCustomizations,
+	isCustomizationEnabled,
+	type CustomizationDisabledReason
+} from '../../../../../../platform/agentHost/common/customizationEnablement.js';
+import {
+	getMcpSkillNamePrefix,
+	hasReadableCustomizationContent,
+	isAgentBuiltinCustomizationUri
+} from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
+import {
+	CustomizationLoadStatus,
+	CustomizationType,
+	type AgentCustomization,
+	type ChildCustomization,
+	type ClientPluginCustomization,
+	type Customization,
+	type CustomizationLoadState,
+	type DirectoryCustomization,
+	PluginCustomization
+} from '../../../../../../platform/agentHost/common/state/sessionState.js';
 import { CustomizationEnablementKind } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { ILogService } from '../../../../../../platform/log/common/log.js';
 import { ILabelService } from '../../../../../../platform/label/common/label.js';
 import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
-import { type CustomizationSourceFolderReadiness, ICustomizationItem, ICustomizationItemAction, ICustomizationItemProvider, ICustomizationSectionNotice, ICustomizationSourceFolder, type IAgentFileToolInventoryEntry } from '../../../common/customizationHarnessService.js';
+import {
+	type CustomizationSourceFolderReadiness,
+	ICustomizationItem,
+	ICustomizationItemAction,
+	ICustomizationItemProvider,
+	ICustomizationSectionNotice,
+	ICustomizationSourceFolder,
+	type IAgentFileToolInventoryEntry
+} from '../../../common/customizationHarnessService.js';
 import { SYNCED_CUSTOMIZATION_SCHEME } from '../../../../../services/agentHost/common/agentHostFileSystemService.js';
 import { IFileService } from '../../../../../../platform/files/common/files.js';
 import { type IAgentConnection } from '../../../../../../platform/agentHost/common/agentService.js';
@@ -41,7 +69,13 @@ import { getHookSourceFormat, HookSourceFormat } from '../../../common/promptSyn
 import { AgentCustomizationContentExpander } from './agentCustomizationContentExpander.js';
 import { IAgentHostCustomizationService } from './agentHostCustomizationService.js';
 import { type ISyncedCustomizationOrigin } from './syncedCustomizationBundler.js';
-import { IAgentSource, ICustomAgent, IExtensionPromptPath, IPromptsService, PromptsStorage as PromptStorage } from '../../../common/promptSyntax/service/promptsService.js';
+import {
+	IAgentSource,
+	ICustomAgent,
+	IExtensionPromptPath,
+	IPromptsService,
+	PromptsStorage as PromptStorage
+} from '../../../common/promptSyntax/service/promptsService.js';
 import { IChatExtensionCustomizationsService } from '../../../common/promptSyntax/service/chatExtensionCustomizationsService.js';
 import { IAgenticSkillsService } from '../../../common/promptSyntax/service/agenticSkillsService.js';
 import { getChatSessionType } from '../../../common/model/chatUri.js';
@@ -49,25 +83,41 @@ import { ChatModeKind } from '../../../common/constants.js';
 import { localize } from '../../../../../../nls.js';
 import { getAgentHostPluginEnablementActions } from '../../agentPluginActions.js';
 import { type IClientPluginEnablement } from './agentHostClientCustomizationsService.js';
-import { CUSTOM_AGENT_HOOK_ITEM_KEY_PREFIX, type ICustomizationHookItem, type ICustomizationSkillItem } from '../../aiCustomization/aiCustomizationItemSource.js';
+import {
+	CUSTOM_AGENT_HOOK_ITEM_KEY_PREFIX,
+	type ICustomizationHookItem,
+	type ICustomizationSkillItem
+} from '../../aiCustomization/aiCustomizationItemSource.js';
 import { getMcpCustomizationSource } from './mcpCustomizationSource.js';
-
 
 const REMOTE_HOST_GROUP = 'remote-host';
 const REMOTE_CLIENT_GROUP = 'remote-client';
 const SOURCE_FOLDER_CUSTOMIZATION_READINESS_TIMEOUT_MS = 2000;
 const SYNCED_FROM_CLIENT = 'syncedFromClient' as const;
 
-
-type PluginMeta = { item: ICustomizationItem; nonce: string | undefined; status: ReturnType<typeof toStatusString>; statusMessage: string | undefined; enabled: boolean | undefined; disabledReason: CustomizationDisabledReason | undefined; delivery: typeof SYNCED_FROM_CLIENT | undefined; isBundleItem: boolean; isDraft: boolean; pluginLabel: string | undefined };
-
+type PluginMeta = {
+	item: ICustomizationItem;
+	nonce: string | undefined;
+	status: ReturnType<typeof toStatusString>;
+	statusMessage: string | undefined;
+	enabled: boolean | undefined;
+	disabledReason: CustomizationDisabledReason | undefined;
+	delivery: typeof SYNCED_FROM_CLIENT | undefined;
+	isBundleItem: boolean;
+	isDraft: boolean;
+	pluginLabel: string | undefined;
+};
 
 export class AgentCustomizationItemProvider extends Disposable implements ICustomizationItemProvider {
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange: Event<void> = this._onDidChange.event;
 
 	/** Cache: pluginUri → last expansion (keyed by nonce and label so we re-fetch on content or display-name changes). */
-	private readonly _expansionCache = new ResourceMap<{ nonce: string | undefined; pluginLabel: string | undefined; children: readonly ICustomizationItem[] }>();
+	private readonly _expansionCache = new ResourceMap<{
+		nonce: string | undefined;
+		pluginLabel: string | undefined;
+		children: readonly ICustomizationItem[];
+	}>();
 	private readonly _sourceFolderReadiness = new ResourceMap<{
 		readonly bounded: Promise<boolean | undefined>;
 		status: CustomizationSourceFolderReadiness;
@@ -83,7 +133,8 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 
 	constructor(
 		private readonly _connection: Pick<IAgentConnection, 'clientId' | 'resourceUris'>,
-		private readonly _getItemActions: ((customization: PluginCustomization, clientId: string | undefined, sessionResource: URI) => ICustomizationItemAction[] | undefined) | undefined,
+		private readonly _getItemActions:
+			((customization: PluginCustomization, clientId: string | undefined, sessionResource: URI) => ICustomizationItemAction[] | undefined) | undefined,
 		private readonly _resolveSyncedOrigin: ((syncedUri: URI) => ISyncedCustomizationOrigin | undefined) | undefined,
 		@IFileService private readonly _fileService: IFileService,
 		@ILogService private readonly _logService: ILogService,
@@ -91,17 +142,21 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 		@IPromptsService private readonly _promptsService: IPromptsService,
 		@IChatExtensionCustomizationsService private readonly _extensionCustomizations: IChatExtensionCustomizationsService,
 		@IAgenticSkillsService private readonly _agenticSkills: IAgenticSkillsService,
-		@ILabelService private readonly _labelService: ILabelService,
+		@ILabelService private readonly _labelService: ILabelService
 	) {
 		super();
 		this._contentExpander = new AgentCustomizationContentExpander(this._fileService, this._logService);
 
-		this._register(this._customAgentsService.onDidChangeCustomizations(() => {
-			this._onDidChange.fire();
-		}));
-		this._register(this._agenticSkills.onDidChange(() => {
-			this._onDidChange.fire();
-		}));
+		this._register(
+			this._customAgentsService.onDidChangeCustomizations(() => {
+				this._onDidChange.fire();
+			})
+		);
+		this._register(
+			this._agenticSkills.onDidChange(() => {
+				this._onDidChange.fire();
+			})
+		);
 	}
 
 	/** Lists the hooks declared in custom agent files, for agent hosts whose runtime runs them. */
@@ -122,18 +177,22 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 
 	setDraftCustomAgents(customAgents: IObservable<readonly AgentCustomization[]>): void {
 		this._draftCustomAgents = customAgents;
-		this._register(autorun(reader => {
-			customAgents.read(reader);
-			this._onDidChange.fire();
-		}));
+		this._register(
+			autorun(reader => {
+				customAgents.read(reader);
+				this._onDidChange.fire();
+			})
+		);
 	}
 
 	setDraftCustomizations(customizations: IObservable<readonly ClientPluginCustomization[]>): void {
 		this._draftCustomizations = customizations;
-		this._register(autorun(reader => {
-			customizations.read(reader);
-			this._onDidChange.fire();
-		}));
+		this._register(
+			autorun(reader => {
+				customizations.read(reader);
+				this._onDidChange.fire();
+			})
+		);
 	}
 
 	/**
@@ -152,12 +211,12 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 	private toBadge(customization: PluginCustomization, fromClient: boolean): { badge?: string; badgeTooltip?: string; groupKey?: string } {
 		if (fromClient) {
 			return {
-				groupKey: REMOTE_CLIENT_GROUP,
+				groupKey: REMOTE_CLIENT_GROUP
 			};
 		}
 
 		return {
-			groupKey: REMOTE_HOST_GROUP,
+			groupKey: REMOTE_HOST_GROUP
 		};
 	}
 
@@ -175,25 +234,36 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			scope: AICustomizationScopes.fromSource(getAgentHostCustomizationSource(customization) ?? source),
 			delivery: clientId !== undefined ? SYNCED_FROM_CLIENT : undefined,
 			status: toStatusString(customization.load),
-			statusMessage: toStatusMessage(customization.load) ?? (runtime && runtime.effectiveEnabled === undefined && customization.load?.kind === CustomizationLoadStatus.Loading
-				? localize('pluginWaitingForSessionStart', "Waiting for Session Start")
-				: undefined),
+			statusMessage:
+				toStatusMessage(customization.load) ??
+				(runtime && runtime.effectiveEnabled === undefined && customization.load?.kind === CustomizationLoadStatus.Loading
+					? localize('pluginWaitingForSessionStart', 'Waiting for Session Start')
+					: undefined),
 			enabled: runtime && runtime.effectiveEnabled === undefined ? undefined : isCustomizationEnabled(customization),
 			disabledReason: getCustomizationDisabledReason(customization),
 			// A plugin the runtime installed states what the organization requires with its activation.
-			organizationControl: readCustomizationOrganizationMeta(customization)
-				?? (runtime?.managedDesiredEnabled !== undefined ? { requiredEnabled: runtime.managedDesiredEnabled } : undefined)
-				?? (clientEnablement?.organizationRequiredEnabled !== undefined ? { requiredEnabled: clientEnablement.organizationRequiredEnabled } : undefined),
+			organizationControl:
+				readCustomizationOrganizationMeta(customization) ??
+				(runtime?.managedDesiredEnabled !== undefined ? { requiredEnabled: runtime.managedDesiredEnabled } : undefined) ??
+				(clientEnablement?.organizationRequiredEnabled !== undefined ? { requiredEnabled: clientEnablement.organizationRequiredEnabled } : undefined),
 			...(readCustomizationTeamProvided(customization) ? { teamProvided: true } : {}),
 			extensionId: undefined,
 			pluginUri: uri,
 			userInvocable: undefined,
 			actions: [
 				...(clientId === undefined
-					? getAgentHostPluginEnablementActions(this._customAgentsService, undefined, sessionResource, customization, this._customAgentsService.getWorkingDirectories(sessionResource).length > 0)
-					: clientEnablement ? [this.createClientPluginEnablementAction(sessionResource, customization, clientEnablement)] : []),
-				...(this._getItemActions?.(customization, clientId, sessionResource) ?? []),
-			],
+					? getAgentHostPluginEnablementActions(
+							this._customAgentsService,
+							undefined,
+							sessionResource,
+							customization,
+							this._customAgentsService.getWorkingDirectories(sessionResource).length > 0
+						)
+					: clientEnablement
+						? [this.createClientPluginEnablementAction(sessionResource, customization, clientEnablement)]
+						: []),
+				...(this._getItemActions?.(customization, clientId, sessionResource) ?? [])
+			]
 		};
 	}
 
@@ -202,17 +272,26 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 	 * in the session and changes the level that decides it: the client's global decision, which the client owns, or a
 	 * workspace or session decision that the host keeps for the plugin.
 	 */
-	private createClientPluginEnablementAction(sessionResource: URI, customization: PluginCustomization, enablement: IClientPluginEnablement): ICustomizationItemAction {
+	private createClientPluginEnablementAction(
+		sessionResource: URI,
+		customization: PluginCustomization,
+		enablement: IClientPluginEnablement
+	): ICustomizationItemAction {
 		const checked = isCustomizationEnabled(customization);
 		const kind = getCustomizationEnablementDecision(customization)?.kind ?? CustomizationEnablementKind.Global;
 		return {
 			id: `agentPlugin.client.${checked ? 'disable' : 'enable'}.${kind}`,
 			label: getClientPluginEnablementLabel(kind, !checked),
 			checked,
-			...(kind === CustomizationEnablementKind.Workspace ? { scope: 'workspace' as const } : kind === CustomizationEnablementKind.Global ? { scope: 'global' as const } : {}),
-			run: () => kind === CustomizationEnablementKind.Global
-				? enablement.setEnabled(!checked)
-				: this._customAgentsService.setCustomizationEnablement(sessionResource, customization.id, customization.enablement, kind, !checked),
+			...(kind === CustomizationEnablementKind.Workspace
+				? { scope: 'workspace' as const }
+				: kind === CustomizationEnablementKind.Global
+					? { scope: 'global' as const }
+					: {}),
+			run: () =>
+				kind === CustomizationEnablementKind.Global
+					? enablement.setEnabled(!checked)
+					: this._customAgentsService.setCustomizationEnablement(sessionResource, customization.id, customization.enablement, kind, !checked)
 		};
 	}
 
@@ -225,39 +304,69 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 		return pluginUri && this._getClientPluginEnablement(pluginUri);
 	}
 
-	private toDirectoryItems(customization: DirectoryCustomization, source: AICustomizationSource, scope: AICustomizationScope | undefined, isRemote: boolean, workingDirectories: readonly string[]): ICustomizationItem[] {
+	private toDirectoryItems(
+		customization: DirectoryCustomization,
+		source: AICustomizationSource,
+		scope: AICustomizationScope | undefined,
+		isRemote: boolean,
+		workingDirectories: readonly string[]
+	): ICustomizationItem[] {
 		const items: ICustomizationItem[] = [];
-		if (!customization.children?.length && customization.contents === CustomizationType.Hook && customization.enabled === false
-			&& !hasReadableCustomizationContent(URI.parse(customization.uri))
-			&& customization.load?.kind === CustomizationLoadStatus.Degraded) {
+		if (
+			!customization.children?.length &&
+			customization.contents === CustomizationType.Hook &&
+			customization.enabled === false &&
+			!hasReadableCustomizationContent(URI.parse(customization.uri)) &&
+			customization.load?.kind === CustomizationLoadStatus.Degraded
+		) {
 			// A disabled, degraded directory without hooks still explains why hooks won't run, such as hooks being turned off.
 			// Other directories without hooks that report a problem are shown as section notices instead.
 			items.push({
-				itemKey: customization.id, uri: this.toRemoteUri(customization.uri), type: PromptsType.hook,
-				name: customization.name, source, description: customization.load.message,
-				extensionId: undefined, pluginUri: undefined,
-				enabled: false, status: 'degraded', statusMessage: customization.load.message, badge: localize('customizationWontRun', "Won't run"), badgeTooltip: customization.load.message,
+				itemKey: customization.id,
+				uri: this.toRemoteUri(customization.uri),
+				type: PromptsType.hook,
+				name: customization.name,
+				source,
+				description: customization.load.message,
+				extensionId: undefined,
+				pluginUri: undefined,
+				enabled: false,
+				status: 'degraded',
+				statusMessage: customization.load.message,
+				badge: localize('customizationWontRun', "Won't run"),
+				badgeTooltip: customization.load.message
 			});
 		}
 		// A disabled directory that reports a degraded load explains why its disabled children won't run.
-		const notRunningMessage = customization.enabled === false && customization.load?.kind === CustomizationLoadStatus.Degraded ? customization.load.message : undefined;
+		const notRunningMessage =
+			customization.enabled === false && customization.load?.kind === CustomizationLoadStatus.Degraded ? customization.load.message : undefined;
 		for (const child of customization.children ?? []) {
-			const childSource = scope !== undefined || source === AICustomizationSources.builtin ? source : getDirectoryChildSource(workingDirectories, child.uri, source);
+			const childSource =
+				scope !== undefined || source === AICustomizationSources.builtin ? source : getDirectoryChildSource(workingDirectories, child.uri, source);
 			const item = this.toDirectoryChildItem(child, childSource, scope, isRemote);
 			if (item) {
-				items.push(notRunningMessage && child.type === CustomizationType.Hook && child.enabled === false ? {
-					...item,
-					status: 'degraded',
-					statusMessage: notRunningMessage,
-					badge: localize('customizationWontRun', "Won't run"),
-					badgeTooltip: notRunningMessage,
-				} : item);
+				items.push(
+					notRunningMessage && child.type === CustomizationType.Hook && child.enabled === false
+						? {
+								...item,
+								status: 'degraded',
+								statusMessage: notRunningMessage,
+								badge: localize('customizationWontRun', "Won't run"),
+								badgeTooltip: notRunningMessage
+							}
+						: item
+				);
 			}
 		}
 		return items;
 	}
 
-	private toDirectoryChildItem(child: ChildCustomization, source: AICustomizationSource, scope: AICustomizationScope | undefined, isRemote: boolean): ICustomizationHookItem | undefined {
+	private toDirectoryChildItem(
+		child: ChildCustomization,
+		source: AICustomizationSource,
+		scope: AICustomizationScope | undefined,
+		isRemote: boolean
+	): ICustomizationHookItem | undefined {
 		const type = toPromptsType(child.type);
 		if (!type) {
 			return undefined;
@@ -281,12 +390,11 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			const pattern = child.globs?.[0];
 			if (child.globs && child.globs.length > 0) {
 				groupKey = 'context-instructions';
-				badge = pattern === '**'
-					? localize('alwaysAdded', 'always added')
-					: pattern;
-				badgeTooltip = pattern === '**'
-					? localize('alwaysIncluded', 'This instruction is automatically included in every interaction.')
-					: localize('contextInstructions', 'This instruction is automatically included when files matching \'{0}\' are in context.', pattern);
+				badge = pattern === '**' ? localize('alwaysAdded', 'always added') : pattern;
+				badgeTooltip =
+					pattern === '**'
+						? localize('alwaysIncluded', 'This instruction is automatically included in every interaction.')
+						: localize('contextInstructions', "This instruction is automatically included when files matching '{0}' are in context.", pattern);
 			} else if (child.alwaysApply) {
 				groupKey = 'agent-instructions';
 			} else {
@@ -297,10 +405,11 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 		const uri = this.toRemoteUri(child.uri);
 		let description = getChildDescription(child);
 		if (discovery?.hookType) {
-			description = hasReadableCustomizationContent(uri) ? discovery.sourceLabel
+			description = hasReadableCustomizationContent(uri)
+				? discovery.sourceLabel
 				: discovery.sourceLabel
-					? localize('discoveredHookSource', "{0} — Source file unavailable", discovery.sourceLabel)
-					: localize('discoveredHookSourceUnavailable', "Source file unavailable");
+					? localize('discoveredHookSource', '{0} — Source file unavailable', discovery.sourceLabel)
+					: localize('discoveredHookSourceUnavailable', 'Source file unavailable');
 		}
 
 		return {
@@ -316,14 +425,19 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			scope,
 			origin: source === AICustomizationSources.builtin ? { kind: 'harness' } : undefined,
 			// Hooks from managed policy can't be disabled by the user.
-			organizationControl: child.type === CustomizationType.Hook && discovery?.source === 'policy' ? (child.enabled === false ? {} : { requiredEnabled: true }) : undefined,
+			organizationControl:
+				child.type === CustomizationType.Hook && discovery?.source === 'policy'
+					? child.enabled === false
+						? {}
+						: { requiredEnabled: true }
+					: undefined,
 			delivery: isRemote ? SYNCED_FROM_CLIENT : undefined,
 			groupKey,
 			badge,
 			badgeTooltip,
 			extensionId: undefined,
 			pluginUri: undefined,
-			userInvocable,
+			userInvocable
 		};
 	}
 
@@ -336,13 +450,13 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			const readiness = this._customAgentsService.whenCustomizationsReady(sessionResource);
 			const entry = {
 				bounded: raceTimeout(readiness, this._sourceFolderReadinessTimeoutMs),
-				status: 'loading' as CustomizationSourceFolderReadiness,
+				status: 'loading' as CustomizationSourceFolderReadiness
 			};
 			readinessEntry = entry;
 			this._sourceFolderReadiness.set(sessionResource, entry);
 			void readiness.then(
-				ready => entry.status = ready ? 'ready' : 'unavailable',
-				() => entry.status = 'unavailable',
+				ready => (entry.status = ready ? 'ready' : 'unavailable'),
+				() => (entry.status = 'unavailable')
 			);
 		}
 		const ready = await raceCancellation(readinessEntry.bounded, token);
@@ -361,15 +475,16 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 				continue;
 			}
 			const roots = workingDirectories;
-			const source = getAgentHostCustomizationSource(customization)
-				?? (isUnderAnyRoot(roots, customization.uri) ? AICustomizationSources.local : AICustomizationSources.user);
+			const source =
+				getAgentHostCustomizationSource(customization) ??
+				(isUnderAnyRoot(roots, customization.uri) ? AICustomizationSources.local : AICustomizationSources.user);
 			const workspaceFolderIndex = roots.findIndex(root => isParentOrEqual(root, customization.uri));
 			folders.push({
 				uri: this.toRemoteUri(customization.uri),
 				label: customization.name,
 				source,
 				destinationGroupId: dirname(this.toRemoteUri(customization.uri)).toString(),
-				workspaceGroupId: clientWorkingDirectories[workspaceFolderIndex]?.toString(),
+				workspaceGroupId: clientWorkingDirectories[workspaceFolderIndex]?.toString()
 			});
 		}
 		return folders;
@@ -380,7 +495,8 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 	}
 
 	getWorkspaceGroupId(sessionResource: URI, resource: URI): string | undefined {
-		return this._customAgentsService.getClientWorkingDirectoryUris(sessionResource)
+		return this._customAgentsService
+			.getClientWorkingDirectoryUris(sessionResource)
 			.find(root => extUriBiasedIgnorePathCase.isEqualOrParent(resource, root))
 			?.toString();
 	}
@@ -431,7 +547,6 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 				target: Target.Undefined
 			} satisfies ICustomAgent;
 		});
-
 	}
 
 	async provideAgentFileTools(sessionResource: URI, token: CancellationToken): Promise<readonly IAgentFileToolInventoryEntry[] | undefined> {
@@ -454,13 +569,18 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			// A hook directory with no files of its own that failed to load reports problems with the section's hooks,
 			// such as files that could not be loaded, rather than with an item.
 			// Disabled directories without hooks explain why hooks won't run and are listed as rows instead.
-			if (isDirectoryCustomization(customization) && customization.contents === CustomizationType.Hook && !customization.children?.length
-				&& customization.enabled !== false && !hasReadableCustomizationContent(URI.parse(customization.uri))
-				&& (customization.load?.kind === CustomizationLoadStatus.Error || customization.load?.kind === CustomizationLoadStatus.Degraded)) {
+			if (
+				isDirectoryCustomization(customization) &&
+				customization.contents === CustomizationType.Hook &&
+				!customization.children?.length &&
+				customization.enabled !== false &&
+				!hasReadableCustomizationContent(URI.parse(customization.uri)) &&
+				(customization.load?.kind === CustomizationLoadStatus.Error || customization.load?.kind === CustomizationLoadStatus.Degraded)
+			) {
 				notices.push({
 					severity: customization.load.kind === CustomizationLoadStatus.Error ? 'error' : 'warning',
 					title: customization.name,
-					message: customization.load.message,
+					message: customization.load.message
 				});
 			}
 		}
@@ -477,7 +597,7 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 
 		const snapshot = this._customAgentsService.getCustomizations(sessionResource);
 		const draftPlugins = new Set(this.getDraftCustomizations(snapshot));
-		const customizations = await this._customAgentsService.resolveRuntimePluginEnablement?.(sessionResource, snapshot) ?? snapshot;
+		const customizations = (await this._customAgentsService.resolveRuntimePluginEnablement?.(sessionResource, snapshot)) ?? snapshot;
 		if (token.isCancellationRequested) {
 			return [];
 		}
@@ -505,7 +625,15 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 					items.set(customizationItemKey(sessionCustomization, sessionCustomization.clientId), item);
 				} else {
 					// create a dummy parent item for the synthetic bundle, it does not go into the items map, just need it to expand.
-					item = { uri: pluginUri ?? URI.parse(sessionCustomization.uri), type: 'plugin', source: AICustomizationSources.plugin, name: '', delivery, extensionId: undefined, pluginUri: undefined } satisfies ICustomizationItem;
+					item = {
+						uri: pluginUri ?? URI.parse(sessionCustomization.uri),
+						type: 'plugin',
+						source: AICustomizationSources.plugin,
+						name: '',
+						delivery,
+						extensionId: undefined,
+						pluginUri: undefined
+					} satisfies ICustomizationItem;
 				}
 				const pluginMeta = {
 					item,
@@ -517,12 +645,16 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 					delivery,
 					isBundleItem,
 					isDraft: draftPlugins.has(sessionCustomization),
-					pluginLabel: isBundleItem ? undefined : item.name,
+					pluginLabel: isBundleItem ? undefined : item.name
 				} satisfies PluginMeta;
 				plugins.push(pluginMeta);
-				expandPromises.push(sessionCustomization.children !== undefined
-					? Promise.resolve(this.toPluginChildItems(pluginMeta, sessionCustomization))
-					: pluginUri && pluginMeta.isDraft ? this._expandPluginContents(pluginMeta, token) : Promise.resolve([]));
+				expandPromises.push(
+					sessionCustomization.children !== undefined
+						? Promise.resolve(this.toPluginChildItems(pluginMeta, sessionCustomization))
+						: pluginUri && pluginMeta.isDraft
+							? this._expandPluginContents(pluginMeta, token)
+							: Promise.resolve([])
+				);
 			}
 		}
 
@@ -552,7 +684,7 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 					status: p.status,
 					statusMessage: p.statusMessage,
 					enabled: p.enabled === false || enriched.enabled === false ? false : p.enabled,
-					disabledReason: p.disabledReason,
+					disabledReason: p.disabledReason
 				});
 			}
 		}
@@ -560,16 +692,20 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 		for (const sessionCustomization of directoryCustomizations) {
 			const discoveredSource = getAgentHostCustomizationSource(sessionCustomization);
 			const scope = discoveredSource !== undefined ? AICustomizationScopes.fromSource(discoveredSource) : undefined;
-			const source = discoveredSource ?? (isAgentBuiltinCustomizationUri(URI.parse(sessionCustomization.uri))
-				? AICustomizationSources.builtin
-				: isUnderAnyRoot(workingDirectories, sessionCustomization.uri) ? AICustomizationSources.local : AICustomizationSources.user);
+			const source =
+				discoveredSource ??
+				(isAgentBuiltinCustomizationUri(URI.parse(sessionCustomization.uri))
+					? AICustomizationSources.builtin
+					: isUnderAnyRoot(workingDirectories, sessionCustomization.uri)
+						? AICustomizationSources.local
+						: AICustomizationSources.user);
 			const isRemote = sessionCustomization.clientId !== undefined;
 			for (const child of this.toDirectoryItems(sessionCustomization, source, scope, isRemote, workingDirectories)) {
 				items.set(child.itemKey ?? child.uri.toString(), {
 					...child,
 					status: toStatusString(sessionCustomization.load),
 					statusMessage: toStatusMessage(sessionCustomization.load),
-					enabled: sessionCustomization.enabled && child.enabled !== false,
+					enabled: sessionCustomization.enabled && child.enabled !== false
 				});
 			}
 		}
@@ -579,16 +715,23 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			if (container.type !== CustomizationType.McpServer || !containerEnabled) {
 				continue;
 			}
-			const plugin = customizations.find((customization): customization is PluginCustomization =>
-				customization.type === CustomizationType.Plugin && customization.children?.includes(container) === true);
+			const plugin = customizations.find(
+				(customization): customization is PluginCustomization =>
+					customization.type === CustomizationType.Plugin && customization.children?.includes(container) === true
+			);
 			const source = readMcpServerSource(container);
 			if (!plugin && source === undefined) {
-				hostConfiguredMcpServers ??= new Set(this._customAgentsService.getMcpServers(sessionResource).filter(server => server.hostConfiguration !== undefined).map(server => server.name));
+				hostConfiguredMcpServers ??= new Set(
+					this._customAgentsService
+						.getMcpServers(sessionResource)
+						.filter(server => server.hostConfiguration !== undefined)
+						.map(server => server.name)
+				);
 			}
-			const customizationSource = plugin ? AICustomizationSources.plugin : getMcpCustomizationSource(source, hostConfiguredMcpServers?.has(container.name));
-			const scope = AICustomizationScopes.fromSource(
-				(plugin ? getAgentHostCustomizationSource(plugin) : undefined)
-				?? customizationSource);
+			const customizationSource = plugin
+				? AICustomizationSources.plugin
+				: getMcpCustomizationSource(source, hostConfiguredMcpServers?.has(container.name));
+			const scope = AICustomizationScopes.fromSource((plugin ? getAgentHostCustomizationSource(plugin) : undefined) ?? customizationSource);
 			const groupKey = plugin ? this.toBadge(plugin, plugin.clientId !== undefined).groupKey : customizationSource;
 			items.set(skill.id, {
 				itemKey: skill.id,
@@ -603,14 +746,14 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 				groupKey,
 				skillBundle: {
 					id: container.id,
-					name: localize('mcpSkillBundleName', "Skills from {0}", readMcpServerDisplayName(container) ?? container.name),
-					description: localize('mcpSkillBundleDescription', "MCP Server"),
-					namePrefix: getMcpSkillNamePrefix(container.name),
+					name: localize('mcpSkillBundleName', 'Skills from {0}', readMcpServerDisplayName(container) ?? container.name),
+					description: localize('mcpSkillBundleDescription', 'MCP Server'),
+					namePrefix: getMcpSkillNamePrefix(container.name)
 				},
 				enabled: skill.enabled !== false,
 				userInvocable: skill.disableUserInvocation !== true,
 				extensionId: undefined,
-				pluginUri: undefined,
+				pluginUri: undefined
 			});
 		}
 
@@ -636,7 +779,7 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 				extensionId: undefined,
 				pluginUri: undefined,
 				enabled: false,
-				userInvocable: true,
+				userInvocable: true
 			});
 		}
 		for (const item of this._listsCustomAgentHooks ? await this.getCustomAgentHooks([...items.values()]) : []) {
@@ -663,33 +806,46 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 		const notRunning = new ResourceSet(notRunningItems.map(item => item.uri));
 		const notRunningMessage = notRunningItems[0]?.statusMessage;
 		const agents = items.filter(item => item.type === PromptsType.agent && hasReadableCustomizationContent(item.uri) && !notRunning.has(item.uri));
-		const hooks = await Promise.all(agents.map(async agent => {
-			let content: string;
-			try {
-				content = (await this._fileService.readFile(agent.uri)).value.toString();
-			} catch {
-				return [];
-			}
-			const header = new PromptFileParser().parse(agent.uri, content).header?.hooksRaw;
-			return (header?.properties ?? []).flatMap(({ key, value }) => value.type !== 'sequence' ? [] : value.items.map((_, index): ICustomizationHookItem => ({
-				itemKey: `${CUSTOM_AGENT_HOOK_ITEM_KEY_PREFIX}${agent.uri.toString()}#${key.value}/${index}`,
-				uri: agent.uri,
-				type: PromptsType.hook,
-				name: getAgentHookMetadata(Target.GitHubCopilot, key.value)?.label ?? key.value,
-				description: localize('customAgentHookDescription', "Runs while {0} is active", agent.name),
-				isHookAction: true,
-				enabled: agent.enabled,
-				source: agent.source,
-				scope: agent.scope,
-				origin: agent.origin,
-				delivery: agent.delivery,
-				extensionId: agent.extensionId,
-				extensionLabel: agent.extensionLabel,
-				pluginUri: agent.pluginUri,
-				pluginLabel: agent.pluginLabel,
-				...(notRunningMessage ? { status: 'degraded', statusMessage: notRunningMessage, badge: localize('customizationWontRun', "Won't run"), badgeTooltip: notRunningMessage } : {}),
-			})));
-		}));
+		const hooks = await Promise.all(
+			agents.map(async agent => {
+				let content: string;
+				try {
+					content = (await this._fileService.readFile(agent.uri)).value.toString();
+				} catch {
+					return [];
+				}
+				const header = new PromptFileParser().parse(agent.uri, content).header?.hooksRaw;
+				return (header?.properties ?? []).flatMap(({ key, value }) =>
+					value.type !== 'sequence'
+						? []
+						: value.items.map((_, index): ICustomizationHookItem => ({
+								itemKey: `${CUSTOM_AGENT_HOOK_ITEM_KEY_PREFIX}${agent.uri.toString()}#${key.value}/${index}`,
+								uri: agent.uri,
+								type: PromptsType.hook,
+								name: getAgentHookMetadata(Target.GitHubCopilot, key.value)?.label ?? key.value,
+								description: localize('customAgentHookDescription', 'Runs while {0} is active', agent.name),
+								isHookAction: true,
+								enabled: agent.enabled,
+								source: agent.source,
+								scope: agent.scope,
+								origin: agent.origin,
+								delivery: agent.delivery,
+								extensionId: agent.extensionId,
+								extensionLabel: agent.extensionLabel,
+								pluginUri: agent.pluginUri,
+								pluginLabel: agent.pluginLabel,
+								...(notRunningMessage
+									? {
+											status: 'degraded',
+											statusMessage: notRunningMessage,
+											badge: localize('customizationWontRun', "Won't run"),
+											badgeTooltip: notRunningMessage
+										}
+									: {})
+							}))
+				);
+			})
+		);
 		return hooks.flat();
 	}
 
@@ -697,12 +853,21 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 	 * Hook files that VS Code's own harness runs and this agent host doesn't, found by comparing files rather than
 	 * by knowing the host's rules.
 	 */
-	private async getHooksNotRunning(sessionResource: URI, directories: readonly DirectoryCustomization[], items: readonly ICustomizationItem[], token: CancellationToken): Promise<ICustomizationItem[]> {
+	private async getHooksNotRunning(
+		sessionResource: URI,
+		directories: readonly DirectoryCustomization[],
+		items: readonly ICustomizationItem[],
+		token: CancellationToken
+	): Promise<ICustomizationItem[]> {
 		const workspaceFolders = this._hooksNotRunningWorkspaceFolders?.();
 		// Without the host's complete hook inventory, supported files would wrongly look unsupported. Disabled degraded
 		// directories only list files that won't run, such as those of untrusted folders.
 		const hookDirectories = directories.filter(directory => directory.contents === CustomizationType.Hook && directory.enabled !== false);
-		if (!workspaceFolders || hookDirectories.length === 0 || hookDirectories.some(directory => directory.load !== undefined && directory.load.kind !== CustomizationLoadStatus.Loaded)) {
+		if (
+			!workspaceFolders ||
+			hookDirectories.length === 0 ||
+			hookDirectories.some(directory => directory.load !== undefined && directory.load.kind !== CustomizationLoadStatus.Loaded)
+		) {
 			return [];
 		}
 		let files;
@@ -720,23 +885,39 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 		// A workspace file belongs to this session when it is in one of the session's folders, or in a configured
 		// location outside every workspace folder. Files of another workspace folder, such as the repository of a
 		// worktree session, are not this session's.
-		const belongsToSession = (uri: URI, source: PromptFileSource | undefined) => isUnder(uri, sessionRoots)
-			|| source === PromptFileSource.ConfigWorkspace && !isUnder(uri, workspaceFolders);
+		const belongsToSession = (uri: URI, source: PromptFileSource | undefined) =>
+			isUnder(uri, sessionRoots) || (source === PromptFileSource.ConfigWorkspace && !isUnder(uri, workspaceFolders));
 		const toHostFile = (uri: URI) => this._connection.resourceUris.toAgentHost(uri).with({ fragment: '' });
-		const hostFiles = new ResourceSet(items.filter(item => item.type === PromptsType.hook).map(item => toHostFile(item.uri)), uri => extUriBiasedIgnorePathCase.getComparisonKey(uri));
+		const hostFiles = new ResourceSet(
+			items.filter(item => item.type === PromptsType.hook).map(item => toHostFile(item.uri)),
+			uri => extUriBiasedIgnorePathCase.getComparisonKey(uri)
+		);
 		const result: ICustomizationItem[] = [];
 		for (const { status, promptPath } of files) {
 			// Claude Code hook files are out of scope here, and plugin and extension hooks are listed with their plugin.
-			if (status !== 'loaded' || (promptPath.storage !== PromptStorage.local && promptPath.storage !== PromptStorage.user)
-				|| getHookSourceFormat(promptPath.uri) === HookSourceFormat.Claude
-				|| promptPath.source === PromptFileSource.ClaudeWorkspace || promptPath.source === PromptFileSource.ClaudeWorkspaceLocal || promptPath.source === PromptFileSource.ClaudePersonal
-				|| promptPath.storage === PromptStorage.local && !belongsToSession(promptPath.uri, promptPath.source)
-				|| hostFiles.has(toHostFile(promptPath.uri))) {
+			if (
+				status !== 'loaded' ||
+				(promptPath.storage !== PromptStorage.local && promptPath.storage !== PromptStorage.user) ||
+				getHookSourceFormat(promptPath.uri) === HookSourceFormat.Claude ||
+				promptPath.source === PromptFileSource.ClaudeWorkspace ||
+				promptPath.source === PromptFileSource.ClaudeWorkspaceLocal ||
+				promptPath.source === PromptFileSource.ClaudePersonal ||
+				(promptPath.storage === PromptStorage.local && !belongsToSession(promptPath.uri, promptPath.source)) ||
+				hostFiles.has(toHostFile(promptPath.uri))
+			) {
 				continue;
 			}
-			const reason = promptPath.source === PromptFileSource.ConfigWorkspace || promptPath.source === PromptFileSource.ConfigPersonal
-				? localize('hookFromConfiguredLocationNotRunning', "Copilot doesn't read hooks from folders added in {0}. Move the file to .github/hooks or ~/.copilot/hooks, and check that its scripts work with Copilot.", 'chat.hookFilesLocations')
-				: localize('hookFromUnsupportedLocationNotRunning', "Copilot doesn't read hooks from this location. Move the file to .github/hooks or ~/.copilot/hooks, and check that its scripts work with Copilot.");
+			const reason =
+				promptPath.source === PromptFileSource.ConfigWorkspace || promptPath.source === PromptFileSource.ConfigPersonal
+					? localize(
+							'hookFromConfiguredLocationNotRunning',
+							"Copilot doesn't read hooks from folders added in {0}. Move the file to .github/hooks or ~/.copilot/hooks, and check that its scripts work with Copilot.",
+							'chat.hookFilesLocations'
+						)
+					: localize(
+							'hookFromUnsupportedLocationNotRunning',
+							"Copilot doesn't read hooks from this location. Move the file to .github/hooks or ~/.copilot/hooks, and check that its scripts work with Copilot."
+						);
 			result.push({
 				itemKey: `hook-not-running:${promptPath.uri.toString()}`,
 				uri: promptPath.uri,
@@ -749,7 +930,7 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 				badge: localize('customizationWontRun', "Won't run"),
 				badgeTooltip: reason,
 				extensionId: undefined,
-				pluginUri: undefined,
+				pluginUri: undefined
 			});
 		}
 		return result;
@@ -757,10 +938,14 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 
 	private getCustomAgents(sessionResource: URI): readonly AgentCustomization[] {
 		const sessionAgents = this._customAgentsService.getCustomAgents(sessionResource);
-		return sessionAgents.length > 0 ? sessionAgents : this._draftCustomAgents?.get() ?? [];
+		return sessionAgents.length > 0 ? sessionAgents : (this._draftCustomAgents?.get() ?? []);
 	}
 
-	private async getAgentSources(sessionResource: URI, agents: readonly AgentCustomization[], token: CancellationToken): Promise<readonly { readonly source: IAgentSource; readonly sourceUri: URI | undefined }[]> {
+	private async getAgentSources(
+		sessionResource: URI,
+		agents: readonly AgentCustomization[],
+		token: CancellationToken
+	): Promise<readonly { readonly source: IAgentSource; readonly sourceUri: URI | undefined }[]> {
 		let extensionFiles: readonly IExtensionPromptPath[] = [];
 		try {
 			extensionFiles = await this._extensionCustomizations.getExtensionPromptFiles(PromptsType.agent, token);
@@ -778,61 +963,77 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			extensionIdsByUri.set(file.uri, id);
 		}
 		const sessionCustomizations = this._customAgentsService.getCustomizations(sessionResource);
-		const containers = [...sessionCustomizations, ...this.getDraftCustomizations(sessionCustomizations)].filter((candidate): candidate is PluginCustomization | DirectoryCustomization =>
-			candidate.type !== CustomizationType.McpServer
-			&& (candidate.type === CustomizationType.Plugin ? isCustomizationEnabled(candidate) : candidate.enabled));
+		const containers = [...sessionCustomizations, ...this.getDraftCustomizations(sessionCustomizations)].filter(
+			(candidate): candidate is PluginCustomization | DirectoryCustomization =>
+				candidate.type !== CustomizationType.McpServer &&
+				(candidate.type === CustomizationType.Plugin ? isCustomizationEnabled(candidate) : candidate.enabled)
+		);
 		const drafts = this._draftCustomAgents?.get() ?? [];
 		const agentUris = new Map(agents.map(agent => [agent, drafts.includes(agent) ? URI.parse(agent.uri) : this.toRemoteUri(agent.uri)]));
-		const origins = new Map(agents.map(agent => {
-			const sourceUri = readAgentCustomizationMeta(agent)['vscode.sourceUri'];
-			const container = containers.find(container => container.type === CustomizationType.Plugin && container.children?.some(child => child.uri === agent.uri));
-			const clientSource = sourceUri !== undefined && container?.type === CustomizationType.Plugin && container.clientId === this._connection.clientId
-				? getAgentHostCustomizationUri(URI.parse(sourceUri), this._connection, container) : undefined;
-			const origin = clientSource ? this._resolveSyncedOrigin?.(clientSource) : undefined;
-			return [agent, origin ?? this._resolveSyncedOrigin?.(agentUris.get(agent)!)] as const;
-		}));
-		const extensionIds = new Map(agents.map(agent => [agent,
-			(origins.get(agent)?.source === AICustomizationSources.extension ? origins.get(agent)?.extensionId : undefined)
-			?? (drafts.includes(agent) ? extensionIdsByUri.get(URI.parse(agent.uri)) : undefined),
-		]));
+		const origins = new Map(
+			agents.map(agent => {
+				const sourceUri = readAgentCustomizationMeta(agent)['vscode.sourceUri'];
+				const container = containers.find(
+					container => container.type === CustomizationType.Plugin && container.children?.some(child => child.uri === agent.uri)
+				);
+				const clientSource =
+					sourceUri !== undefined && container?.type === CustomizationType.Plugin && container.clientId === this._connection.clientId
+						? getAgentHostCustomizationUri(URI.parse(sourceUri), this._connection, container)
+						: undefined;
+				const origin = clientSource ? this._resolveSyncedOrigin?.(clientSource) : undefined;
+				return [agent, origin ?? this._resolveSyncedOrigin?.(agentUris.get(agent)!)] as const;
+			})
+		);
+		const extensionIds = new Map(
+			agents.map(agent => [
+				agent,
+				(origins.get(agent)?.source === AICustomizationSources.extension ? origins.get(agent)?.extensionId : undefined) ??
+					(drafts.includes(agent) ? extensionIdsByUri.get(URI.parse(agent.uri)) : undefined)
+			])
+		);
 		const roots = this._customAgentsService.getWorkingDirectories(sessionResource);
 		const labels = agents.map(agent => {
 			if (readAgentCustomizationMeta(agent)['vscode.chatMode'] === 'ask') {
 				return undefined;
 			}
 			const uri = URI.parse(agent.uri);
-			const published = containers.find(candidate => candidate.children?.some(child => child.type === CustomizationType.Agent && isEqual(URI.parse(child.uri), uri)));
+			const published = containers.find(candidate =>
+				candidate.children?.some(child => child.type === CustomizationType.Agent && isEqual(URI.parse(child.uri), uri))
+			);
 			const isDraft = drafts.some(candidate => isEqual(URI.parse(candidate.uri), uri));
 			const extensionId = extensionIds.get(agent);
 			const extensionLabel = extensionId
-				? localize('agentSource.extension', "Extension: {0}", extensionLabels.get(ExtensionIdentifier.toKey(extensionId)) ?? origins.get(agent)?.extensionLabel ?? extensionId)
+				? localize(
+						'agentSource.extension',
+						'Extension: {0}',
+						extensionLabels.get(ExtensionIdentifier.toKey(extensionId)) ?? origins.get(agent)?.extensionLabel ?? extensionId
+					)
 				: undefined;
-			const draftContainers = !published && isDraft
-				? containers.filter(candidate => {
-					if (candidate.type !== CustomizationType.Plugin) {
-						return false;
-					}
-					const pluginUri = getAgentHostCustomizationUri(URI.parse(candidate.uri), this._connection, candidate);
-					return pluginUri && extUri.isEqualOrParent(uri, pluginUri);
-				})
-				: [];
+			const draftContainers =
+				!published && isDraft
+					? containers.filter(candidate => {
+							if (candidate.type !== CustomizationType.Plugin) {
+								return false;
+							}
+							const pluginUri = getAgentHostCustomizationUri(URI.parse(candidate.uri), this._connection, candidate);
+							return pluginUri && extUri.isEqualOrParent(uri, pluginUri);
+						})
+					: [];
 			const container = published ?? (draftContainers.length === 1 ? draftContainers[0] : undefined);
 			if (container?.type === CustomizationType.Plugin) {
 				return isSyntheticBundle(container)
-					? extensionLabel ?? localize('agentSource.vscode', "VS Code")
-					: localize('agentSource.plugin', "Plugin: {0}", container.name);
+					? (extensionLabel ?? localize('agentSource.vscode', 'VS Code'))
+					: localize('agentSource.plugin', 'Plugin: {0}', container.name);
 			}
 			if (container?.type === CustomizationType.Directory) {
 				if (isAgentBuiltinCustomizationUri(URI.parse(container.uri))) {
-					return localize('agentSource.builtin', "Built-In");
+					return localize('agentSource.builtin', 'Built-In');
 				}
 				return isUnderAnyRoot(roots, agent.uri)
-					? localize('agentSource.workspace', "Workspace")
-					: localize('agentSource.folder', "Folder: {0}", container.name);
+					? localize('agentSource.workspace', 'Workspace')
+					: localize('agentSource.folder', 'Folder: {0}', container.name);
 			}
-			return isDraft
-				? extensionLabel ?? localize('agentSource.vscode', "VS Code")
-				: localize('agentSource.host', "Agent Host");
+			return isDraft ? (extensionLabel ?? localize('agentSource.vscode', 'VS Code')) : localize('agentSource.host', 'Agent Host');
 		});
 		const getSourceUri = (agent: AgentCustomization): URI => {
 			return origins.get(agent)?.uri ?? agentUris.get(agent)!;
@@ -852,7 +1053,7 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 				const locations = [agent, ...siblings].map(other => this._labelService.getUriLabel(getSourceUri(other)));
 				location = shorten(locations, locations.some(path => path.includes('\\')) ? '\\' : '/')[0];
 			}
-			return localize('agentSource.location', "{0} ({1})", label, location);
+			return localize('agentSource.location', '{0} ({1})', label, location);
 		});
 		return agents.map((agent, index) => {
 			const extensionId = extensionIds.get(agent);
@@ -869,8 +1070,14 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			return [];
 		}
 
-		const sessionKeys = new Set(sessionCustomizations.filter(customization => customization.type === CustomizationType.Plugin && customization.clientId === this._connection.clientId).map(customization => `${customization.type}:${customization.id}`));
-		return draftCustomizations.filter(customization => !sessionKeys.has(`${customization.type}:${customization.id}`)).map(customization => ({ ...customization, clientId: this._connection.clientId }));
+		const sessionKeys = new Set(
+			sessionCustomizations
+				.filter(customization => customization.type === CustomizationType.Plugin && customization.clientId === this._connection.clientId)
+				.map(customization => `${customization.type}:${customization.id}`)
+		);
+		return draftCustomizations
+			.filter(customization => !sessionKeys.has(`${customization.type}:${customization.id}`))
+			.map(customization => ({ ...customization, clientId: this._connection.clientId }));
 	}
 
 	private toPluginChildItems(plugin: PluginMeta, customization: PluginCustomization): ICustomizationItem[] {
@@ -879,7 +1086,12 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			if (!toPromptsType(child.type)) {
 				continue;
 			}
-			const item = this.toDirectoryChildItem(child, plugin.item.source, plugin.isBundleItem ? undefined : plugin.item.scope, plugin.delivery !== undefined);
+			const item = this.toDirectoryChildItem(
+				child,
+				plugin.item.source,
+				plugin.isBundleItem ? undefined : plugin.item.scope,
+				plugin.delivery !== undefined
+			);
 			if (!item) {
 				continue;
 			}
@@ -897,7 +1109,7 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 				disabledReason: plugin.disabledReason,
 				delivery: plugin.delivery,
 				pluginUri: plugin.isBundleItem ? undefined : plugin.item.uri,
-				pluginLabel: plugin.isBundleItem ? undefined : plugin.pluginLabel,
+				pluginLabel: plugin.isBundleItem ? undefined : plugin.pluginLabel
 			});
 		}
 		return items;
@@ -922,7 +1134,7 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 			scope: origin.source === AICustomizationSources.extension ? undefined : AICustomizationScopes.fromSource(origin.source),
 			extensionId: origin.extensionId,
 			extensionLabel: origin.extensionLabel,
-			pluginUri: origin.pluginUri,
+			pluginUri: origin.pluginUri
 		};
 	}
 
@@ -936,7 +1148,14 @@ export class AgentCustomizationItemProvider extends Disposable implements ICusto
 		if (cached && cached.nonce === plugin.nonce && cached.pluginLabel === plugin.pluginLabel) {
 			return cached.children;
 		}
-		const children = await this._contentExpander.expandPluginContents(plugin.item.uri, plugin.delivery, plugin.isBundleItem, plugin.item.source, plugin.pluginLabel, token);
+		const children = await this._contentExpander.expandPluginContents(
+			plugin.item.uri,
+			plugin.delivery,
+			plugin.isBundleItem,
+			plugin.item.source,
+			plugin.pluginLabel,
+			token
+		);
 		this._expansionCache.set(plugin.item.uri, { nonce: plugin.nonce, pluginLabel: plugin.pluginLabel, children });
 		return children;
 	}
@@ -986,18 +1205,16 @@ function customizationKey(customization: Customization): string {
 function getClientPluginEnablementLabel(kind: CustomizationEnablementKind, enable: boolean): string {
 	switch (kind) {
 		case CustomizationEnablementKind.Global:
-			return enable ? localize('clientPluginEnableGlobal', "Enable Globally") : localize('clientPluginDisableGlobal', "Disable Globally");
+			return enable ? localize('clientPluginEnableGlobal', 'Enable Globally') : localize('clientPluginDisableGlobal', 'Disable Globally');
 		case CustomizationEnablementKind.Workspace:
-			return enable ? localize('clientPluginEnableWorkspace', "Enable for Workspace") : localize('clientPluginDisableWorkspace', "Disable for Workspace");
+			return enable ? localize('clientPluginEnableWorkspace', 'Enable for Workspace') : localize('clientPluginDisableWorkspace', 'Disable for Workspace');
 		case CustomizationEnablementKind.Session:
-			return enable ? localize('clientPluginEnableSession', "Enable for Session") : localize('clientPluginDisableSession', "Disable for Session");
+			return enable ? localize('clientPluginEnableSession', 'Enable for Session') : localize('clientPluginDisableSession', 'Disable for Session');
 	}
 }
 
 function customizationItemKey(customization: Customization, clientId: string | undefined): string {
-	return clientId !== undefined
-		? `${customizationKey(customization)}::${clientId}`
-		: customizationKey(customization);
+	return clientId !== undefined ? `${customizationKey(customization)}::${clientId}` : customizationKey(customization);
 }
 
 function isDirectoryCustomization(customization: Customization): customization is DirectoryCustomization {

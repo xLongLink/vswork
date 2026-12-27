@@ -24,7 +24,15 @@ import { IViewPaneOptions, ViewPane } from '../../../../browser/parts/views/view
 import { IViewDescriptorService } from '../../../../common/views.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { AccessibilityCommandId } from '../../../accessibility/common/accessibilityCommands.js';
-import { appendPortsTableContainer, getPortsTableAddressHover, hasPortsTableOpenLinkModifier, IPortsTableCell, PORTS_TABLE_CELL_TEMPLATE_ID, PORTS_TABLE_ROW_HEIGHT, PortsTableCellRenderer } from '../../../remote/browser/portsTable.js';
+import {
+	appendPortsTableContainer,
+	getPortsTableAddressHover,
+	hasPortsTableOpenLinkModifier,
+	IPortsTableCell,
+	PORTS_TABLE_CELL_TEMPLATE_ID,
+	PORTS_TABLE_ROW_HEIGHT,
+	PortsTableCellRenderer
+} from '../../../remote/browser/portsTable.js';
 import { ISessionPortItem, ISessionPortsService } from '../../../../services/sessions/common/sessionPorts.js';
 import { SessionPortsCommandId } from '../../common/sessionPorts.js';
 import { Menus } from '../menus.js';
@@ -42,8 +50,8 @@ class SessionPortsDelegate implements ITableVirtualDelegate<ISessionPortItem> {
 }
 
 class PortColumn implements ITableColumn<ISessionPortItem, SessionPortCell> {
-	readonly label = localize('sessionPorts.portColumn.label', "Port");
-	readonly tooltip = localize('sessionPorts.portColumn.tooltip', "The port of a server that runs in the session.");
+	readonly label = localize('sessionPorts.portColumn.label', 'Port');
+	readonly tooltip = localize('sessionPorts.portColumn.tooltip', 'The port of a server that runs in the session.');
 	readonly weight = 1;
 	readonly templateId = PORTS_TABLE_CELL_TEMPLATE_ID;
 
@@ -53,13 +61,20 @@ class PortColumn implements ITableColumn<ISessionPortItem, SessionPortCell> {
 }
 
 class AddressColumn implements ITableColumn<ISessionPortItem, SessionPortCell> {
-	readonly label = localize('sessionPorts.addressColumn.label', "Forwarded Address");
-	readonly tooltip = localize('sessionPorts.addressColumn.tooltip', "The address that the forwarded port is available at.");
+	readonly label = localize('sessionPorts.addressColumn.label', 'Forwarded Address');
+	readonly tooltip = localize('sessionPorts.addressColumn.tooltip', 'The address that the forwarded port is available at.');
 	readonly weight = 1;
 	readonly templateId = PORTS_TABLE_CELL_TEMPLATE_ID;
 
 	project(row: ISessionPortItem): SessionPortCell {
-		return { row, label: row.url, tooltip: row.url, markdownTooltip: getPortsTableAddressHover(row.url), link: true, menuId: Menus.SessionPortAddressInline };
+		return {
+			row,
+			label: row.url,
+			tooltip: row.url,
+			markdownTooltip: getPortsTableAddressHover(row.url),
+			link: true,
+			menuId: Menus.SessionPortAddressInline
+		};
 	}
 }
 
@@ -73,7 +88,6 @@ function isFromRowAction(event: UIEvent | undefined): boolean {
  * table of the core Ports view. Its welcome content describes the state while there are none.
  */
 export class SessionPortsView extends ViewPane {
-
 	private table: WorkbenchTable<ISessionPortItem> | undefined;
 	private ports: readonly ISessionPortItem[] = [];
 	private pendingFocus: { readonly portsId: string; readonly port: number } | undefined;
@@ -90,9 +104,20 @@ export class SessionPortsView extends ViewPane {
 		@IThemeService themeService: IThemeService,
 		@IHoverService hoverService: IHoverService,
 		@ISessionPortsService private readonly portsService: ISessionPortsService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
-		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			options,
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 	}
 
 	protected override renderBody(container: HTMLElement): void {
@@ -101,48 +126,66 @@ export class SessionPortsView extends ViewPane {
 		const tableContainer = appendPortsTableContainer(dom.append(container, $('.tree-explorer-viewlet-tree-view')));
 		const renderer = this.instantiationService.createInstance(PortsTableCellRenderer<ISessionPortItem>, {
 			getContextKeys: row => [['sessionPort', row.port]],
-			getActionContext: row => row,
+			getActionContext: row => row
 		});
-		const table = this.table = this._register(this.instantiationService.createInstance(WorkbenchTable, 'SessionPorts', tableContainer, new SessionPortsDelegate(), [new PortColumn(), new AddressColumn()], [renderer], {
-			identityProvider: { getId: (item: ISessionPortItem) => `${item.portsId}:${item.port}` },
-			accessibilityProvider: {
-				getAriaLabel: (item: ISessionPortItem) => localize('sessionPorts.portAriaLabel', "Port {0}, forwarded to {1}", item.port, item.url),
-				getWidgetAriaLabel: () => this.withHelpHint(localize('sessionPorts.tableAriaLabel', "Forwarded Ports")),
-			},
-			keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: (item: ISessionPortItem) => String(item.port) },
-			multipleSelectionSupport: false,
-			openOnSingleClick: false,
-			overrideStyles: this.getLocationBasedColors().listOverrideStyles,
-		}) as WorkbenchTable<ISessionPortItem>);
+		const table = (this.table = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchTable,
+				'SessionPorts',
+				tableContainer,
+				new SessionPortsDelegate(),
+				[new PortColumn(), new AddressColumn()],
+				[renderer],
+				{
+					identityProvider: { getId: (item: ISessionPortItem) => `${item.portsId}:${item.port}` },
+					accessibilityProvider: {
+						getAriaLabel: (item: ISessionPortItem) => localize('sessionPorts.portAriaLabel', 'Port {0}, forwarded to {1}', item.port, item.url),
+						getWidgetAriaLabel: () => this.withHelpHint(localize('sessionPorts.tableAriaLabel', 'Forwarded Ports'))
+					},
+					keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: (item: ISessionPortItem) => String(item.port) },
+					multipleSelectionSupport: false,
+					openOnSingleClick: false,
+					overrideStyles: this.getLocationBasedColors().listOverrideStyles
+				}
+			) as WorkbenchTable<ISessionPortItem>
+		));
 		const actionRunner = this._register(new ActionRunner());
 		renderer.actionRunner = actionRunner;
 
 		// Enter and double-click open the port, like a modifier click on its address.
-		this._register(table.onDidOpen(e => {
-			if (e.element && !isFromRowAction(e.browserEvent)) {
-				this.openInBrowser(e.element);
-			}
-		}));
-		this._register(table.onMouseClick(e => {
-			if (e.element && hasPortsTableOpenLinkModifier(e.browserEvent, this.configurationService) && !isFromRowAction(e.browserEvent)) {
-				this.openInBrowser(e.element);
-			}
-		}));
+		this._register(
+			table.onDidOpen(e => {
+				if (e.element && !isFromRowAction(e.browserEvent)) {
+					this.openInBrowser(e.element);
+				}
+			})
+		);
+		this._register(
+			table.onMouseClick(e => {
+				if (e.element && hasPortsTableOpenLinkModifier(e.browserEvent, this.configurationService) && !isFromRowAction(e.browserEvent)) {
+					this.openInBrowser(e.element);
+				}
+			})
+		);
 		this._register(table.onContextMenu(e => this.showContextMenu(e, actionRunner)));
 
-		this._register(autorun(reader => {
-			const ports = this.portsService.current.read(reader);
-			const state = ports?.state.read(reader);
-			const busy = ports?.busy.read(reader) ?? false;
-			this.setPorts(state?.kind === 'loaded' ? state.ports : []);
-			this.revealPendingPort(state?.kind !== 'loading' && !busy);
-		}));
-		this._register(autorun(reader => {
-			if (this.portsService.current.read(reader)?.busy.read(reader)) {
-				const progress = this.getProgressIndicator().show(true, 200);
-				reader.store.add(toDisposable(() => progress.done()));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const ports = this.portsService.current.read(reader);
+				const state = ports?.state.read(reader);
+				const busy = ports?.busy.read(reader) ?? false;
+				this.setPorts(state?.kind === 'loaded' ? state.ports : []);
+				this.revealPendingPort(state?.kind !== 'loading' && !busy);
+			})
+		);
+		this._register(
+			autorun(reader => {
+				if (this.portsService.current.read(reader)?.busy.read(reader)) {
+					const progress = this.getProgressIndicator().show(true, 200);
+					reader.store.add(toDisposable(() => progress.done()));
+				}
+			})
+		);
 	}
 
 	protected override layoutBody(height: number, width: number): void {
@@ -181,8 +224,8 @@ export class SessionPortsView extends ViewPane {
 		}
 		const keybinding = this.keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getAriaLabel();
 		return keybinding
-			? localize('sessionPorts.tableAriaLabelWithHelp', "{0}, use {1} for accessibility help", label, keybinding)
-			: localize('sessionPorts.tableAriaLabelWithHelpCommand', "{0}, run the command Open Accessibility Help for accessibility help", label);
+			? localize('sessionPorts.tableAriaLabelWithHelp', '{0}, use {1} for accessibility help', label, keybinding)
+			: localize('sessionPorts.tableAriaLabelWithHelpCommand', '{0}, run the command Open Accessibility Help for accessibility help', label);
 	}
 
 	private setPorts(ports: readonly ISessionPortItem[]): void {
@@ -245,7 +288,7 @@ export class SessionPortsView extends ViewPane {
 			getAnchor: () => e.anchor,
 			getActionsContext: () => item,
 			actionRunner,
-			onHide: () => table.domFocus(),
+			onHide: () => table.domFocus()
 		});
 	}
 }

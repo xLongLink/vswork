@@ -22,15 +22,18 @@ import { isLocalizedString } from '../../../../platform/action/common/action.js'
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { EnablementState, IWorkbenchExtensionEnablementService, IWorkbenchExtensionManagementService } from '../../../services/extensionManagement/common/extensionManagement.js';
+import {
+	EnablementState,
+	IWorkbenchExtensionEnablementService,
+	IWorkbenchExtensionManagementService
+} from '../../../services/extensionManagement/common/extensionManagement.js';
 import { timeout } from '../../../../base/common/async.js';
 import { ExtensionIdentifierSet } from '../../../../platform/extensions/common/extensions.js';
 import { IDisposable } from '../../../../base/common/lifecycle.js';
 
 export class ConfigureLanguageBasedSettingsAction extends Action {
-
 	static readonly ID = 'workbench.action.configureLanguageBasedSettings';
-	static readonly LABEL = nls.localize2('configureLanguageBasedSettings', "Configure Language Specific Settings...");
+	static readonly LABEL = nls.localize2('configureLanguageBasedSettings', 'Configure Language Specific Settings...');
 
 	constructor(
 		id: string,
@@ -46,7 +49,7 @@ export class ConfigureLanguageBasedSettingsAction extends Action {
 	override async run(): Promise<void> {
 		const languages = this.languageService.getSortedRegisteredLanguageNames();
 		const picks: IQuickPickItem[] = languages.map(({ languageName, languageId }): IQuickPickItem => {
-			const description: string = nls.localize('languageDescriptionConfigured', "({0})", languageId);
+			const description: string = nls.localize('languageDescriptionConfigured', '({0})', languageId);
 			// construct a fake resource to be able to show nice icons if any
 			let fakeResource: URI | undefined;
 			const extensions = this.languageService.getExtensions(languageId);
@@ -65,17 +68,15 @@ export class ConfigureLanguageBasedSettingsAction extends Action {
 			};
 		});
 
-		await this.quickInputService.pick(picks, { placeHolder: nls.localize('pickLanguage', "Select Language") })
-			.then(pick => {
-				if (pick) {
-					const languageId = this.languageService.getLanguageIdByLanguageName(pick.label);
-					if (typeof languageId === 'string') {
-						return this.preferencesService.openLanguageSpecificSettings(languageId);
-					}
+		await this.quickInputService.pick(picks, { placeHolder: nls.localize('pickLanguage', 'Select Language') }).then(pick => {
+			if (pick) {
+				const languageId = this.languageService.getLanguageIdByLanguageName(pick.label);
+				if (typeof languageId === 'string') {
+					return this.preferencesService.openLanguageSpecificSettings(languageId);
 				}
-				return undefined;
-			});
-
+			}
+			return undefined;
+		});
 	}
 }
 
@@ -141,10 +142,12 @@ export interface IConfigurationPropertyInformation {
 		};
 	};
 	defaultDefaultValue?: unknown;
-	source?: string | {
-		id: string;
-		displayName?: string;
-	};
+	source?:
+		| string
+		| {
+				id: string;
+				displayName?: string;
+		  };
 	// Additional JSON Schema fields may be present (e.g. minimum, maximum, pattern, items, properties).
 	[key: string]: unknown;
 }
@@ -186,18 +189,19 @@ CommandsRegistry.registerCommand({
 				pending.delete(ext.identifier);
 			}
 			let sub: IDisposable | undefined;
-			const allRegistered = pending.size === 0
-				? Promise.resolve()
-				: new Promise<void>(resolve => {
-					sub = extensionService.onDidChangeExtensions(({ added }) => {
-						for (const ext of added) {
-							pending.delete(ext.identifier);
-						}
-						if (pending.size === 0) {
-							resolve();
-						}
-					});
-				});
+			const allRegistered =
+				pending.size === 0
+					? Promise.resolve()
+					: new Promise<void>(resolve => {
+							sub = extensionService.onDidChangeExtensions(({ added }) => {
+								for (const ext of added) {
+									pending.delete(ext.identifier);
+								}
+								if (pending.size === 0) {
+									resolve();
+								}
+							});
+						});
 			try {
 				await extensionEnablementService.setEnablement(toEnable, EnablementState.EnabledGlobally);
 				await Promise.race([allRegistered, timeout(15000)]);
@@ -208,11 +212,13 @@ CommandsRegistry.registerCommand({
 		}
 
 		const configurationProperties = configRegistry.getConfigurationProperties();
-		const configurationInformation: IConfigurationInformation = Object.fromEntries(Object.entries(configurationProperties).map(([key, property]) => {
-			// A map is not JSON-serializable and is not needed for schema consumers.
-			const { defaultValueSource, ...schema } = property;
-			return [key, schema];
-		}));
+		const configurationInformation: IConfigurationInformation = Object.fromEntries(
+			Object.entries(configurationProperties).map(([key, property]) => {
+				// A map is not JSON-serializable and is not needed for schema consumers.
+				const { defaultValueSource, ...schema } = property;
+				return [key, schema];
+			})
+		);
 
 		const content = JSON.stringify(configurationInformation);
 
@@ -220,11 +226,7 @@ CommandsRegistry.registerCommand({
 			return content;
 		}
 
-		const targetUri = URI.isUri(path)
-			? path
-			: /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(path)
-				? URI.parse(path)
-				: URI.file(path);
+		const targetUri = URI.isUri(path) ? path : /^[a-zA-Z][a-zA-Z\d+.-]*:\/\//.test(path) ? URI.parse(path) : URI.file(path);
 
 		await fileService.writeFile(targetUri, VSBuffer.fromString(content));
 		return targetUri;
@@ -255,9 +257,15 @@ CommandsRegistry.registerCommand('_getAllCommands', function (accessor, filterBy
 				continue;
 			}
 			const title = typeof menuItem.command.title === 'string' ? menuItem.command.title : menuItem.command.title.value;
-			const category = menuItem.command.category ? typeof menuItem.command.category === 'string' ? menuItem.command.category : menuItem.command.category.value : undefined;
+			const category = menuItem.command.category
+				? typeof menuItem.command.category === 'string'
+					? menuItem.command.category
+					: menuItem.command.category.value
+				: undefined;
 			const label = category ? `${category}: ${title}` : title;
-			const description = isLocalizedString(menuItem.command.metadata?.description) ? menuItem.command.metadata.description.value : menuItem.command.metadata?.description;
+			const description = isLocalizedString(menuItem.command.metadata?.description)
+				? menuItem.command.metadata.description.value
+				: menuItem.command.metadata?.description;
 			const keybinding = keybindingService.lookupKeybinding(menuItem.command.id);
 			actions.push({
 				command: menuItem.command.id,

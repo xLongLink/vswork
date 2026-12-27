@@ -13,13 +13,13 @@ export const ISessionAttentionService = createDecorator<ISessionAttentionService
 export const enum InboxTab {
 	ReadyForYou = 'readyForYou',
 	Working = 'working',
-	ReadyToMerge = 'readyToMerge',
+	ReadyToMerge = 'readyToMerge'
 }
 
 export const enum InboxNotificationPriority {
 	Now = 0,
 	Next = 1,
-	Later = 2,
+	Later = 2
 }
 
 /** Live attention classification, independent of sidebar triage decisions. */

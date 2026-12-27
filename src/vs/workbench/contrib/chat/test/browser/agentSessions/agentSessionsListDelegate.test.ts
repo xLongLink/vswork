@@ -12,7 +12,6 @@ import { AgentSessionChatRenderer, AgentSessionRenderer, AgentSessionsListDelega
 import { ChatSessionStatus } from '../../../common/chatSessionsService.js';
 
 suite('AgentSessionsListDelegate', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const session: IAgentSession = {
@@ -25,64 +24,75 @@ suite('AgentSessionsListDelegate', () => {
 		timing: {
 			created: Date.now(),
 			lastRequestStarted: undefined,
-			lastRequestEnded: undefined,
+			lastRequestEnded: undefined
 		},
 		isArchived: () => false,
-		setArchived: () => { },
+		setArchived: () => {},
 		isPinned: () => false,
-		setPinned: () => { },
+		setPinned: () => {},
 		isRead: () => true,
 		isMarkedUnread: () => false,
-		setRead: () => { },
+		setRead: () => {}
 	};
 
 	const section: IAgentSessionSection = {
 		section: AgentSessionSection.Today,
 		label: 'Today',
-		sessions: [session],
+		sessions: [session]
 	};
 
 	test('uses default heights', () => {
 		const delegate = new AgentSessionsListDelegate();
 
-		assert.deepStrictEqual({
-			item: delegate.getHeight(session),
-			section: delegate.getHeight(section),
-		}, {
-			item: AgentSessionsListDelegate.ITEM_HEIGHT,
-			section: AgentSessionsListDelegate.SECTION_HEIGHT,
-		});
+		assert.deepStrictEqual(
+			{
+				item: delegate.getHeight(session),
+				section: delegate.getHeight(section)
+			},
+			{
+				item: AgentSessionsListDelegate.ITEM_HEIGHT,
+				section: AgentSessionsListDelegate.SECTION_HEIGHT
+			}
+		);
 	});
 
 	test('reads current Modern UI heights', () => {
 		let itemHeight = AgentSessionsListDelegate.COMPACT_ITEM_HEIGHT;
 		let sectionHeight = AgentSessionsListDelegate.SPACED_SECTION_HEIGHT;
-		const delegate = new AgentSessionsListDelegate(undefined, undefined, () => itemHeight, () => sectionHeight);
+		const delegate = new AgentSessionsListDelegate(
+			undefined,
+			undefined,
+			() => itemHeight,
+			() => sectionHeight
+		);
 
 		const modernUI = {
 			item: delegate.getHeight(session),
-			section: delegate.getHeight(section),
+			section: delegate.getHeight(section)
 		};
 
 		itemHeight = AgentSessionsListDelegate.ITEM_HEIGHT;
 		sectionHeight = AgentSessionsListDelegate.SECTION_HEIGHT;
 
-		assert.deepStrictEqual({
-			modernUI,
-			defaultUI: {
-				item: delegate.getHeight(session),
-				section: delegate.getHeight(section),
+		assert.deepStrictEqual(
+			{
+				modernUI,
+				defaultUI: {
+					item: delegate.getHeight(session),
+					section: delegate.getHeight(section)
+				}
 			},
-		}, {
-			modernUI: {
-				item: 52,
-				section: 30,
-			},
-			defaultUI: {
-				item: 54,
-				section: 26,
-			},
-		});
+			{
+				modernUI: {
+					item: 52,
+					section: 30
+				},
+				defaultUI: {
+					item: 54,
+					section: 26
+				}
+			}
+		);
 	});
 
 	test('uses compact chat rows', () => {
@@ -92,30 +102,36 @@ suite('AgentSessionsListDelegate', () => {
 			resource: URI.parse('test://session/default#peer'),
 			parentSession: {
 				resource: session.resource,
-				label: session.label,
-			},
+				label: session.label
+			}
 		};
 		const delegate = new AgentSessionsListDelegate();
 
-		assert.deepStrictEqual({
-			sessionHeight: delegate.getHeight(session),
-			sessionTemplate: delegate.getTemplateId(session),
-			chatHeight: delegate.getHeight(chat),
-			chatTemplate: delegate.getTemplateId(chat),
-		}, {
-			sessionHeight: AgentSessionsListDelegate.ITEM_HEIGHT,
-			sessionTemplate: AgentSessionRenderer.TEMPLATE_ID,
-			chatHeight: AgentSessionsListDelegate.CHAT_ITEM_HEIGHT,
-			chatTemplate: AgentSessionChatRenderer.TEMPLATE_ID,
-		});
+		assert.deepStrictEqual(
+			{
+				sessionHeight: delegate.getHeight(session),
+				sessionTemplate: delegate.getTemplateId(session),
+				chatHeight: delegate.getHeight(chat),
+				chatTemplate: delegate.getTemplateId(chat)
+			},
+			{
+				sessionHeight: AgentSessionsListDelegate.ITEM_HEIGHT,
+				sessionTemplate: AgentSessionRenderer.TEMPLATE_ID,
+				chatHeight: AgentSessionsListDelegate.CHAT_ITEM_HEIGHT,
+				chatTemplate: AgentSessionChatRenderer.TEMPLATE_ID
+			}
+		);
 	});
 
 	test('calculates approval row heights', () => {
-		assert.deepStrictEqual([
-			AgentSessionRenderer.getApprovalRowHeight('one'),
-			AgentSessionRenderer.getApprovalRowHeight('one\ntwo'),
-			AgentSessionRenderer.getApprovalRowHeight('one\ntwo\nthree'),
-			AgentSessionRenderer.getApprovalRowHeight('one\ntwo\nthree\nfour'),
-		], [32, 50, 68, 68]);
+		assert.deepStrictEqual(
+			[
+				AgentSessionRenderer.getApprovalRowHeight('one'),
+				AgentSessionRenderer.getApprovalRowHeight('one\ntwo'),
+				AgentSessionRenderer.getApprovalRowHeight('one\ntwo\nthree'),
+				AgentSessionRenderer.getApprovalRowHeight('one\ntwo\nthree\nfour')
+			],
+			[32, 50, 68, 68]
+		);
 	});
 });

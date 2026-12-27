@@ -24,15 +24,55 @@ import { URI } from '../../../../../../../base/common/uri.js';
 import { generateUuid } from '../../../../../../../base/common/uuid.js';
 import { localize } from '../../../../../../../nls.js';
 import { IAccessibilityService } from '../../../../../../../platform/accessibility/common/accessibility.js';
-import { getLocalModelSafetyDisclosure, ILocalModelContextV1, ILocalModelFamilyV1, ILocalModelLoadV1, ILocalModelMemoryWarningV1, ILocalModelOperationV1, ILocalModelStatusV1 } from '../../../../../../../platform/agentHost/common/localModel.js';
+import {
+	getLocalModelSafetyDisclosure,
+	ILocalModelContextV1,
+	ILocalModelFamilyV1,
+	ILocalModelLoadV1,
+	ILocalModelMemoryWarningV1,
+	ILocalModelOperationV1,
+	ILocalModelStatusV1
+} from '../../../../../../../platform/agentHost/common/localModel.js';
 import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
 import { defaultButtonStyles } from '../../../../../../../platform/theme/browser/defaultStyles.js';
 import { getLocalModelErrorActionLabel } from '../../../agentSessions/agentHost/localModelErrorActions.js';
-import { buildLocalModelSetUpConsent, formatLocalModelBytes, formatLocalModelDuration, getLocalModelDrainingStreams, getLocalModelLoad, getLocalModelLoadProgress, getLocalModelLoadStepKey, getLocalModelSetUpAgreement, ILocalModelLicenseLink, ILocalModelSetUpConsent, isLocalModelReload, LocalModelEntryPath, LocalModelLoadTicker } from '../../../agentSessions/agentHost/localModelSetupFlow.js';
+import {
+	buildLocalModelSetUpConsent,
+	formatLocalModelBytes,
+	formatLocalModelDuration,
+	getLocalModelDrainingStreams,
+	getLocalModelLoad,
+	getLocalModelLoadProgress,
+	getLocalModelLoadStepKey,
+	getLocalModelSetUpAgreement,
+	ILocalModelLicenseLink,
+	ILocalModelSetUpConsent,
+	isLocalModelReload,
+	LocalModelEntryPath,
+	LocalModelLoadTicker
+} from '../../../agentSessions/agentHost/localModelSetupFlow.js';
 import { getLocalModelServerStopId } from '../../../../../../services/agentHost/common/localModelService.js';
 import { createModelCardChoiceControl, IModelCardChoice } from './modelPickerCard.js';
 import { createMessageBanner } from './modelPickerHover.js';
-import { formatLocalModelContextTokens, getLocalModelFamilyError, getLocalModelLoadStepLabel, getLocalModelOperationPercent, getLocalModelPausedLabel, getLocalModelPausedReasonLabel, getLocalModelPreparingLabel, getLocalModelRunningAction, getLocalModelServingContextTokens, getLocalModelStateLabel, getLocalModelThinkingProperty, getLocalModelThinkingTitle, ILocalModelDetails, ILocalModelDirectModelConfig, ILocalModelFamilyError, ILocalModelPickerActionRequest, needsLocalModelSetUpConsent } from './modelPickerLocalModelItems.js';
+import {
+	formatLocalModelContextTokens,
+	getLocalModelFamilyError,
+	getLocalModelLoadStepLabel,
+	getLocalModelOperationPercent,
+	getLocalModelPausedLabel,
+	getLocalModelPausedReasonLabel,
+	getLocalModelPreparingLabel,
+	getLocalModelRunningAction,
+	getLocalModelServingContextTokens,
+	getLocalModelStateLabel,
+	getLocalModelThinkingProperty,
+	getLocalModelThinkingTitle,
+	ILocalModelDetails,
+	ILocalModelDirectModelConfig,
+	ILocalModelFamilyError,
+	ILocalModelPickerActionRequest,
+	needsLocalModelSetUpConsent
+} from './modelPickerLocalModelItems.js';
 import { getModelConfigChoices, setModelConfigValues } from './modelPickerModelConfig.js';
 
 /** The parts of the Status section that follow progress without a re-render. */
@@ -62,7 +102,7 @@ function getCardSignature({ status, family, readiness, directModel, pendingStops
 		!!autoModelFusion,
 		status.device,
 		getThinkingSignature(directModel),
-		[operation?.id, getLocalModelServerStopId(family.familyId)].map(id => !!id && !!pendingStops?.has(id)),
+		[operation?.id, getLocalModelServerStopId(family.familyId)].map(id => !!id && !!pendingStops?.has(id))
 	]);
 }
 
@@ -80,8 +120,10 @@ function getStatusProgress(family: ILocalModelFamilyV1, status: ILocalModelStatu
 	if (load && (!operation || (operation.state === 'running' && operation.phase === 'loading'))) {
 		const { percent, remaining, overdue } = getLocalModelLoadProgress(load, now);
 		const note = remaining
-			? localize('localModel.card.remaining', "About {0} remaining", remaining)
-			: overdue ? localize('localModel.card.almostDone', "Almost done\u2026") : undefined;
+			? localize('localModel.card.remaining', 'About {0} remaining', remaining)
+			: overdue
+				? localize('localModel.card.almostDone', 'Almost done\u2026')
+				: undefined;
 		return { text: getLoadStatusText(load, isLocalModelReload(status, family)), percent, note };
 	}
 	return operation && operation.state !== 'error'
@@ -92,7 +134,7 @@ function getStatusProgress(family: ILocalModelFamilyV1, status: ILocalModelStatu
 /** What the Status section says about a load: its step, or that it retries and how. */
 function getLoadStatusText(load: ILocalModelLoadV1, reload: boolean): string {
 	return load.retry === 'withoutSpeculativeDecoding'
-		? localize('localModel.card.retryingWithoutSpeculativeDecoding', "Retrying without speculative decoding\u2026")
+		? localize('localModel.card.retryingWithoutSpeculativeDecoding', 'Retrying without speculative decoding\u2026')
 		: getLocalModelLoadStepLabel(load, reload);
 }
 
@@ -101,11 +143,16 @@ function getOperationText(family: ILocalModelFamilyV1, status: ILocalModelStatus
 	if (operation.state === 'paused') {
 		const reason = getLocalModelPausedReasonLabel(family);
 		return reason
-			? localize('localModel.card.pausedWithReason', "{0} \u00b7 {1}", getLocalModelPausedLabel(family), reason)
+			? localize('localModel.card.pausedWithReason', '{0} \u00b7 {1}', getLocalModelPausedLabel(family), reason)
 			: getLocalModelPausedLabel(family);
 	}
 	if (operation.phase === 'downloading' && operation.totalBytes && operation.completedBytes !== undefined) {
-		return localize('localModel.card.downloading', "Downloading: {0} of {1}", formatLocalModelBytes(operation.completedBytes), formatLocalModelBytes(operation.totalBytes));
+		return localize(
+			'localModel.card.downloading',
+			'Downloading: {0} of {1}',
+			formatLocalModelBytes(operation.completedBytes),
+			formatLocalModelBytes(operation.totalBytes)
+		);
 	}
 	return getLocalModelPreparingLabel(family, status);
 }
@@ -115,10 +162,10 @@ function getRemainingText(operation: ILocalModelOperationV1): string | undefined
 	if (state !== 'running' || phase !== 'downloading' || !totalBytes || completedBytes === undefined || !bytesPerSecond || bytesPerSecond <= 0) {
 		return undefined;
 	}
-	const remainingMs = Math.max(0, totalBytes - completedBytes) / bytesPerSecond * 1000;
+	const remainingMs = (Math.max(0, totalBytes - completedBytes) / bytesPerSecond) * 1000;
 	return remainingMs < 60_000
-		? localize('localModel.card.remainingUnderMinute', "Less than a minute remaining")
-		: localize('localModel.card.remaining', "About {0} remaining", formatLocalModelDuration(remainingMs));
+		? localize('localModel.card.remainingUnderMinute', 'Less than a minute remaining')
+		: localize('localModel.card.remaining', 'About {0} remaining', formatLocalModelDuration(remainingMs));
 }
 
 /** What the first header icon shows: the model's state, and what choosing it does. */
@@ -141,52 +188,63 @@ function getBusyStateText(family: ILocalModelFamilyV1, status: ILocalModelStatus
 	const reload = isLocalModelReload(status, family);
 	if (load && (!operation || operation.phase === 'loading')) {
 		if (load.retry === 'withoutSpeculativeDecoding') {
-			return localize('localModel.card.busy.retrying', "Retrying {0} without speculative decoding", name);
+			return localize('localModel.card.busy.retrying', 'Retrying {0} without speculative decoding', name);
 		}
 		if (load.step === 'warmingUp') {
-			return localize('localModel.card.busy.warmingUp', "Warming up {0}", name);
+			return localize('localModel.card.busy.warmingUp', 'Warming up {0}', name);
 		}
-		return reload ? localize('localModel.card.busy.reloading', "Reloading {0}", name) : localize('localModel.card.busy.loading', "Loading {0}", name);
+		return reload ? localize('localModel.card.busy.reloading', 'Reloading {0}', name) : localize('localModel.card.busy.loading', 'Loading {0}', name);
 	}
 	if (operation) {
 		switch (operation.phase) {
 			case 'downloading': {
 				const percent = getLocalModelOperationPercent(family);
 				return percent === undefined
-					? localize('localModel.card.busy.downloading', "Downloading {0}", name)
-					: localize('localModel.card.busy.downloadingPercent', "Downloading {0} {1}%", name, percent);
+					? localize('localModel.card.busy.downloading', 'Downloading {0}', name)
+					: localize('localModel.card.busy.downloadingPercent', 'Downloading {0} {1}%', name, percent);
 			}
-			case 'verifying': return localize('localModel.card.busy.verifying', "Verifying {0}", name);
+			case 'verifying':
+				return localize('localModel.card.busy.verifying', 'Verifying {0}', name);
 			case 'draining': {
 				const streams = getLocalModelDrainingStreams(status, family);
 				if (streams !== undefined) {
 					return streams === 1
-						? localize('localModel.card.busy.drainingOne', "Waiting for 1 response to finish")
-						: localize('localModel.card.busy.draining', "Waiting for {0} responses to finish", streams);
+						? localize('localModel.card.busy.drainingOne', 'Waiting for 1 response to finish')
+						: localize('localModel.card.busy.draining', 'Waiting for {0} responses to finish', streams);
 				}
 				break;
 			}
 		}
 		switch (operation.kind) {
-			case 'remove': return localize('localModel.card.busy.removing', "Removing {0}", name);
-			case 'update': return localize('localModel.card.busy.updating', "Updating {0}", name);
-			case 'swap': return reload ? localize('localModel.card.busy.reloading', "Reloading {0}", name) : localize('localModel.card.busy.loading', "Loading {0}", name);
-			default: return localize('localModel.card.busy.settingUp', "Setting up {0}", name);
+			case 'remove':
+				return localize('localModel.card.busy.removing', 'Removing {0}', name);
+			case 'update':
+				return localize('localModel.card.busy.updating', 'Updating {0}', name);
+			case 'swap':
+				return reload
+					? localize('localModel.card.busy.reloading', 'Reloading {0}', name)
+					: localize('localModel.card.busy.loading', 'Loading {0}', name);
+			default:
+				return localize('localModel.card.busy.settingUp', 'Setting up {0}', name);
 		}
 	}
 	return status.active?.familyId === family.familyId && status.active.server === 'stopping'
-		? localize('localModel.card.busy.stopping', "Stopping {0}", name)
-		: localize('localModel.card.busy.loading', "Loading {0}", name);
+		? localize('localModel.card.busy.stopping', 'Stopping {0}', name)
+		: localize('localModel.card.busy.loading', 'Loading {0}', name);
 }
 
 /** The in-progress indicator, which turns into `action` (labelled, e.g. Cancel, or Cancelling... once sent) on hover or keyboard focus. */
-function getBusyStateIcon(family: ILocalModelFamilyV1, status: ILocalModelStatusV1, action?: { readonly label: string; readonly icon: ThemeIcon; readonly request: IStateIcon['request'] }): IStateIcon {
+function getBusyStateIcon(
+	family: ILocalModelFamilyV1,
+	status: ILocalModelStatusV1,
+	action?: { readonly label: string; readonly icon: ThemeIcon; readonly request: IStateIcon['request'] }
+): IStateIcon {
 	const state = getBusyStateText(family, status);
 	return {
 		busy: true,
 		icon: action?.icon ?? Codicon.stopCircle,
-		label: action ? localize('localModel.card.busyAction', "{0}, {1}", state, action.label) : state,
-		request: action?.request,
+		label: action ? localize('localModel.card.busyAction', '{0}, {1}', state, action.label) : state,
+		request: action?.request
 	};
 }
 
@@ -199,16 +257,25 @@ function getStateIcon({ family, readiness, status, pendingStops }: ILocalModelDe
 	const operation = family.operation;
 	if (operation?.state === 'running') {
 		const stop = getLocalModelRunningAction(family, status, pendingStops);
-		return getBusyStateIcon(family, status, stop && {
-			label: stop.label,
-			icon: stop.id === 'localModel.pause' ? Codicon.debugPause : Codicon.stopCircle,
-			request: stop.pending ? undefined : stop.request,
-		});
+		return getBusyStateIcon(
+			family,
+			status,
+			stop && {
+				label: stop.label,
+				icon: stop.id === 'localModel.pause' ? Codicon.debugPause : Codicon.stopCircle,
+				request: stop.pending ? undefined : stop.request
+			}
+		);
 	}
 	if (operation?.state === 'paused') {
 		return operation.pausedReason === 'consentChanged'
 			? undefined
-			: { busy: false, icon: Codicon.playCircle, label: localize('localModel.action.resumeModel', "Resume {0}", name), request: { action: 'resume', operationId: operation.id } };
+			: {
+					busy: false,
+					icon: Codicon.playCircle,
+					label: localize('localModel.action.resumeModel', 'Resume {0}', name),
+					request: { action: 'resume', operationId: operation.id }
+				};
 	}
 	if (!family.install || readiness === 'error' || readiness === 'requiresSetup') {
 		return undefined;
@@ -218,16 +285,16 @@ function getStateIcon({ family, readiness, status, pendingStops }: ILocalModelDe
 	switch (active?.server) {
 		case 'starting':
 			return getBusyStateIcon(family, status, {
-				label: stopPending ? localize('localModel.action.cancelling', "Cancelling\u2026") : localize('localModel.action.cancel', "Cancel"),
+				label: stopPending ? localize('localModel.action.cancelling', 'Cancelling\u2026') : localize('localModel.action.cancel', 'Cancel'),
 				icon: Codicon.stopCircle,
-				request: stopPending ? undefined : { action: 'stop' },
+				request: stopPending ? undefined : { action: 'stop' }
 			});
 		case 'stopping':
 			return getBusyStateIcon(family, status);
 		case 'ready':
 			return stopPending
-				? { busy: true, icon: Codicon.stopCircle, label: localize('localModel.card.busy.stopping', "Stopping {0}", name), request: undefined }
-				: { busy: false, icon: Codicon.stopCircle, label: localize('localModel.action.stopModel', "Stop {0}", name), request: { action: 'stop' } };
+				? { busy: true, icon: Codicon.stopCircle, label: localize('localModel.card.busy.stopping', 'Stopping {0}', name), request: undefined }
+				: { busy: false, icon: Codicon.stopCircle, label: localize('localModel.action.stopModel', 'Stop {0}', name), request: { action: 'stop' } };
 		case 'error':
 			return undefined;
 	}
@@ -235,7 +302,12 @@ function getStateIcon({ family, readiness, status, pendingStops }: ILocalModelDe
 	if (!active && status.active?.swapTo === family.familyId) {
 		return getBusyStateIcon(family, status);
 	}
-	return { busy: false, icon: Codicon.playCircle, label: localize('localModel.action.loadModel', "Load {0}", name), request: { action: active ? 'start' : 'makeActive' } };
+	return {
+		busy: false,
+		icon: Codicon.playCircle,
+		label: localize('localModel.action.loadModel', 'Load {0}', name),
+		request: { action: active ? 'start' : 'makeActive' }
+	};
 }
 
 /**
@@ -243,21 +315,26 @@ function getStateIcon({ family, readiness, status, pendingStops }: ILocalModelDe
  * action on hover or focus. It stays the same element through state changes, so focus and the spinner persist.
  */
 class LocalModelStateActionViewItem extends ActionViewItem {
-
 	private readonly _spinner = this._register(new MutableDisposable<IPixelSpinner>());
 	private _indicator: HTMLElement | undefined;
 
-	constructor(action: IAction, options: IActionViewItemOptions, private readonly _accessibilityService: IAccessibilityService) {
+	constructor(
+		action: IAction,
+		options: IActionViewItemOptions,
+		private readonly _accessibilityService: IAccessibilityService
+	) {
 		super(undefined, action, options);
 	}
 
 	override render(container: HTMLElement): void {
 		super.render(container);
 		this.label?.classList.add('chat-local-model-card-state-action');
-		this._register(this._accessibilityService.onDidChangeReducedMotion(() => {
-			this._removeIndicator();
-			this._updateIndicator();
-		}));
+		this._register(
+			this._accessibilityService.onDidChangeReducedMotion(() => {
+				this._removeIndicator();
+				this._updateIndicator();
+			})
+		);
 		this._updateIndicator();
 	}
 
@@ -275,7 +352,7 @@ class LocalModelStateActionViewItem extends ActionViewItem {
 		if (this._indicator) {
 			return;
 		}
-		const indicator = this._indicator = dom.append(label, dom.$('span.chat-local-model-card-busy', { 'aria-hidden': 'true' }));
+		const indicator = (this._indicator = dom.append(label, dom.$('span.chat-local-model-card-busy', { 'aria-hidden': 'true' })));
 		if (this._accessibilityService.isMotionReduced()) {
 			indicator.appendChild(renderIcon(Codicon.sessionInProgress));
 		} else {
@@ -296,7 +373,6 @@ class LocalModelStateActionViewItem extends ActionViewItem {
  * family's status and keep keyboard focus.
  */
 export class LocalModelCard extends DisposableStore {
-
 	readonly element = dom.$('.chat-model-card.chat-local-model-card');
 	readonly headerElement = dom.$('.chat-model-card-header.chat-local-model-card-header');
 
@@ -328,41 +404,53 @@ export class LocalModelCard extends DisposableStore {
 	/** Only the latest thinking level choice re-renders the page once saved. */
 	private _configurationVersion = 0;
 
-	constructor(details: ILocalModelDetails, private readonly _openerService: IOpenerService, accessibilityService: IAccessibilityService) {
+	constructor(
+		details: ILocalModelDetails,
+		private readonly _openerService: IOpenerService,
+		accessibilityService: IAccessibilityService
+	) {
 		super();
 		this._details = details;
 		this._name = dom.append(this.headerElement, dom.$('.chat-model-card-name', { role: 'heading', 'aria-level': '2' }));
 		this.add(getBaseLayerHoverDelegate().setupManagedHover(getDefaultHoverDelegate('mouse'), this._name, () => this._details.family.displayName));
-		this._stateAction = this.add(new Action('chat.modelPicker.localModel.state', '', undefined, true, async () => {
-			const request = this._stateIcon?.request;
-			if (request) {
-				this._request(this._details, request.action, { operationId: request.operationId })();
-			}
-		}));
-		const container = dom.append(this.headerElement, dom.$('.chat-model-card-actions'));
-		this._headerActions = this.add(new ActionBar(container, {
-			ariaLabel: localize('localModel.card.actions', "Model Actions"),
-			actionViewItemProvider: (action, options) => {
-				if (action === this._stateAction) {
-					this._stateViewItem = new LocalModelStateActionViewItem(action, options, accessibilityService);
-					return this._stateViewItem;
+		this._stateAction = this.add(
+			new Action('chat.modelPicker.localModel.state', '', undefined, true, async () => {
+				const request = this._stateIcon?.request;
+				if (request) {
+					this._request(this._details, request.action, { operationId: request.operationId })();
 				}
-				const item = new ActionViewItem(undefined, action, options);
-				this._trailingViewItems.set(action, item);
-				return item;
-			},
-		}));
-		this.add(this._headerActions.onDidRun(event => {
-			if (event.error) {
-				onUnexpectedError(event.error);
-			}
-		}));
+			})
+		);
+		const container = dom.append(this.headerElement, dom.$('.chat-model-card-actions'));
+		this._headerActions = this.add(
+			new ActionBar(container, {
+				ariaLabel: localize('localModel.card.actions', 'Model Actions'),
+				actionViewItemProvider: (action, options) => {
+					if (action === this._stateAction) {
+						this._stateViewItem = new LocalModelStateActionViewItem(action, options, accessibilityService);
+						return this._stateViewItem;
+					}
+					const item = new ActionViewItem(undefined, action, options);
+					this._trailingViewItems.set(action, item);
+					return item;
+				}
+			})
+		);
+		this.add(
+			this._headerActions.onDidRun(event => {
+				if (event.error) {
+					onUnexpectedError(event.error);
+				}
+			})
+		);
 		this._render();
-		this.add(toDisposable(() => {
-			if (this._consentShown && !this._consentAccepted) {
-				this._details.actions.logConsent?.('consentCancelled', this._consentShown);
-			}
-		}));
+		this.add(
+			toDisposable(() => {
+				if (this._consentShown && !this._consentAccepted) {
+					this._details.actions.logConsent?.('consentCancelled', this._consentShown);
+				}
+			})
+		);
 	}
 
 	get familyId(): string {
@@ -384,9 +472,23 @@ export class LocalModelCard extends DisposableStore {
 		}
 		const load = getLocalModelLoad(details.status, details.family);
 		if (previousReadiness !== details.readiness) {
-			ariaStatus(localize('localModel.card.stateChanged', "{0}: {1}", details.family.displayName, getLocalModelStateLabel(details.family, details.readiness, details.status)));
+			ariaStatus(
+				localize(
+					'localModel.card.stateChanged',
+					'{0}: {1}',
+					details.family.displayName,
+					getLocalModelStateLabel(details.family, details.readiness, details.status)
+				)
+			);
 		} else if (load && previousLoad && getLocalModelLoadStepKey(load) !== getLocalModelLoadStepKey(previousLoad)) {
-			ariaStatus(localize('localModel.card.stateChanged', "{0}: {1}", details.family.displayName, getLoadStatusText(load, isLocalModelReload(details.status, details.family))));
+			ariaStatus(
+				localize(
+					'localModel.card.stateChanged',
+					'{0}: {1}',
+					details.family.displayName,
+					getLoadStatusText(load, isLocalModelReload(details.status, details.family))
+				)
+			);
 		}
 	}
 
@@ -463,7 +565,11 @@ export class LocalModelCard extends DisposableStore {
 		}
 	}
 
-	private _request(details: ILocalModelDetails, action: ILocalModelPickerActionRequest['action'], extra?: Partial<ILocalModelPickerActionRequest>): () => void {
+	private _request(
+		details: ILocalModelDetails,
+		action: ILocalModelPickerActionRequest['action'],
+		extra?: Partial<ILocalModelPickerActionRequest>
+	): () => void {
 		return () => details.actions.run({ action, familyId: details.family.familyId, readiness: details.readiness, ...extra });
 	}
 
@@ -509,20 +615,25 @@ export class LocalModelCard extends DisposableStore {
 
 	private _link(container: HTMLElement, key: string, label: string, url: string): void {
 		const link = dom.append(container, dom.$('a.chat-local-model-card-link', { href: url }, label));
-		this._contentDisposables.add(dom.addDisposableListener(link, dom.EventType.CLICK, event => {
-			dom.EventHelper.stop(event, true);
-			void this._openerService.open(URI.parse(url), { allowCommands: false, fromUserGesture: true });
-		}));
+		this._contentDisposables.add(
+			dom.addDisposableListener(link, dom.EventType.CLICK, event => {
+				dom.EventHelper.stop(event, true);
+				void this._openerService.open(URI.parse(url), { allowCommands: false, fromUserGesture: true });
+			})
+		);
 		this._controls.set(key, { element: link, focus: () => link.focus() });
 	}
 
 	private _licenseLink(container: HTMLElement, key: string, license: ILocalModelLicenseLink): void {
 		const line = dom.append(container, dom.$('p.chat-local-model-card-text'));
-		this._link(line, key, localize('localModel.card.viewLicense', "View the {0} license", license.name), license.url);
+		this._link(line, key, localize('localModel.card.viewLicense', 'View the {0} license', license.name), license.url);
 	}
 
 	private _progressBar(container: HTMLElement, label: string): { readonly track: HTMLElement; readonly fill: HTMLElement } {
-		const track = dom.append(container, dom.$('.chat-local-model-card-progress.indeterminate', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': label }));
+		const track = dom.append(
+			container,
+			dom.$('.chat-local-model-card-progress.indeterminate', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-label': label })
+		);
 		const fill = dom.append(track, dom.$('.chat-local-model-card-progress-fill'));
 		return { track, fill };
 	}
@@ -543,7 +654,7 @@ export class LocalModelCard extends DisposableStore {
 		this._name.textContent = family.displayName;
 		this._name.setAttribute('aria-description', getLocalModelStateLabel(family, readiness, status));
 
-		const state = this._stateIcon = getStateIcon(details);
+		const state = (this._stateIcon = getStateIcon(details));
 		const showsState = this._headerActions.hasAction(this._stateAction);
 		if (state) {
 			this._updateStateAction(state);
@@ -565,7 +676,12 @@ export class LocalModelCard extends DisposableStore {
 			}
 			this._trailingActions.clear();
 			this._trailingViewItems.clear();
-			this._trailing = entries.map(entry => ({ key: entry.key, action: this._trailingActions.add(new Action(entry.id, entry.label, ThemeIcon.asClassName(entry.icon), true, async () => this._request(this._details, entry.request)())) }));
+			this._trailing = entries.map(entry => ({
+				key: entry.key,
+				action: this._trailingActions.add(
+					new Action(entry.id, entry.label, ThemeIcon.asClassName(entry.icon), true, async () => this._request(this._details, entry.request)())
+				)
+			}));
 			for (const { action } of this._trailing) {
 				this._headerActions.push(action, { icon: true, label: false });
 			}
@@ -590,17 +706,41 @@ export class LocalModelCard extends DisposableStore {
 	}
 
 	/** The header icons after the state: Update when one is available and nothing else is running, and Remove, which asks first. */
-	private _getTrailingActions(details: ILocalModelDetails): { readonly key: string; readonly id: string; readonly label: string; readonly icon: ThemeIcon; readonly request: ILocalModelPickerActionRequest['action'] }[] {
+	private _getTrailingActions(details: ILocalModelDetails): {
+		readonly key: string;
+		readonly id: string;
+		readonly label: string;
+		readonly icon: ThemeIcon;
+		readonly request: ILocalModelPickerActionRequest['action'];
+	}[] {
 		const { family, readiness } = details;
 		const name = family.displayName;
-		const entries: { readonly key: string; readonly id: string; readonly label: string; readonly icon: ThemeIcon; readonly request: ILocalModelPickerActionRequest['action'] }[] = [];
+		const entries: {
+			readonly key: string;
+			readonly id: string;
+			readonly label: string;
+			readonly icon: ThemeIcon;
+			readonly request: ILocalModelPickerActionRequest['action'];
+		}[] = [];
 		const update = family.install?.update;
 		if (update && readiness !== 'preparing') {
-			entries.push({ key: 'header:update', id: 'chat.modelPicker.localModel.update', label: localize('localModel.action.updateModel', "Update {0} ({1})", name, formatLocalModelBytes(update.downloadBytes)), icon: Codicon.cloudDownload, request: 'update' });
+			entries.push({
+				key: 'header:update',
+				id: 'chat.modelPicker.localModel.update',
+				label: localize('localModel.action.updateModel', 'Update {0} ({1})', name, formatLocalModelBytes(update.downloadBytes)),
+				icon: Codicon.cloudDownload,
+				request: 'update'
+			});
 		}
 		const removing = family.operation?.kind === 'remove' && family.operation.state === 'running';
 		if ((family.install || family.operation?.state === 'paused') && !removing) {
-			entries.push({ key: 'header:remove', id: 'chat.modelPicker.localModel.remove', label: localize('localModel.action.removeModel', "Remove {0}...", name), icon: Codicon.trash, request: 'remove' });
+			entries.push({
+				key: 'header:remove',
+				id: 'chat.modelPicker.localModel.remove',
+				label: localize('localModel.action.removeModel', 'Remove {0}...', name),
+				icon: Codicon.trash,
+				request: 'remove'
+			});
 		}
 		return entries;
 	}
@@ -613,11 +753,27 @@ export class LocalModelCard extends DisposableStore {
 		const context = family.context;
 		const smallerFits = !!context?.options.some(option => option.tokens < context.tokens && option.gpuBytes <= warning.capacityBytes);
 		const message = !context
-			? localize('localModel.card.memoryWarning', "{0} needs about {1} of GPU memory. This device has about {2}.", name, required, capacity)
+			? localize('localModel.card.memoryWarning', '{0} needs about {1} of GPU memory. This device has about {2}.', name, required, capacity)
 			: smallerFits
-				? localize('localModel.card.memoryWarningSmaller', "{0} needs about {1} of GPU memory at {2}. This device has about {3}. Choose a smaller context.", name, required, formatLocalModelContextTokens(context.tokens), capacity)
-				: localize('localModel.card.memoryWarningContext', "{0} needs about {1} of GPU memory at {2}. This device has about {3}.", name, required, formatLocalModelContextTokens(context.tokens), capacity);
-		this.element.appendChild(createMessageBanner(message, 'chat-model-hover-warning-text', Codicon.warningCompact, this._contentDisposables, this._openerService));
+				? localize(
+						'localModel.card.memoryWarningSmaller',
+						'{0} needs about {1} of GPU memory at {2}. This device has about {3}. Choose a smaller context.',
+						name,
+						required,
+						formatLocalModelContextTokens(context.tokens),
+						capacity
+					)
+				: localize(
+						'localModel.card.memoryWarningContext',
+						'{0} needs about {1} of GPU memory at {2}. This device has about {3}.',
+						name,
+						required,
+						formatLocalModelContextTokens(context.tokens),
+						capacity
+					);
+		this.element.appendChild(
+			createMessageBanner(message, 'chat-model-hover-warning-text', Codicon.warningCompact, this._contentDisposables, this._openerService)
+		);
 	}
 
 	/** The error and its fixes. */
@@ -630,7 +786,13 @@ export class LocalModelCard extends DisposableStore {
 		}
 		const bar = this._buttonBar(section);
 		for (const action of error.actions) {
-			this._button(bar, `error:${action}`, getLocalModelErrorActionLabel(action), this._request(details, action, action === 'retry' ? { operationId } : undefined), 'lead');
+			this._button(
+				bar,
+				`error:${action}`,
+				getLocalModelErrorActionLabel(action),
+				this._request(details, action, action === 'retry' ? { operationId } : undefined),
+				'lead'
+			);
 		}
 	}
 
@@ -639,24 +801,40 @@ export class LocalModelCard extends DisposableStore {
 		const { family, status } = details;
 		const operation = family.operation?.state === 'error' ? undefined : family.operation;
 		const load = getLocalModelLoad(status, family);
-		const section = this._section(localize('localModel.card.status', "Status"));
+		const section = this._section(localize('localModel.card.status', 'Status'));
 		const text = this._text(section, '');
 		const showsBar = !!load || operation?.state === 'running' || getLocalModelOperationPercent(family) !== undefined;
-		const bar = showsBar ? this._progressBar(section, localize('localModel.card.progress', "{0} progress", family.displayName)) : undefined;
+		const bar = showsBar ? this._progressBar(section, localize('localModel.card.progress', '{0} progress', family.displayName)) : undefined;
 		const note = dom.append(section, dom.$('p.chat-local-model-card-note'));
 		if (load?.retry === 'withoutSpeculativeDecoding') {
-			dom.append(section, dom.$('p.chat-local-model-card-note', undefined, localize('localModel.card.retryWithoutSpeculativeDecoding', "This llama.cpp build crashed with speculative decoding, so {0} loads without it.", family.displayName)));
+			dom.append(
+				section,
+				dom.$(
+					'p.chat-local-model-card-note',
+					undefined,
+					localize(
+						'localModel.card.retryWithoutSpeculativeDecoding',
+						'This llama.cpp build crashed with speculative decoding, so {0} loads without it.',
+						family.displayName
+					)
+				)
+			);
 		}
 		this._progress = { text, track: bar?.track, fill: bar?.fill, note };
 		this._updateProgress();
-		this._contentDisposables.add(new LocalModelLoadTicker(() => getLocalModelLoad(this._details.status, this._details.family), () => this._updateProgress()));
+		this._contentDisposables.add(
+			new LocalModelLoadTicker(
+				() => getLocalModelLoad(this._details.status, this._details.family),
+				() => this._updateProgress()
+			)
+		);
 	}
 
 	/** Moves the progress, and the state the heading and first header icon give, in place. */
 	private _updateProgress(): void {
 		const { family, status, readiness } = this._details;
 		this._name.setAttribute('aria-description', getLocalModelStateLabel(family, readiness, status));
-		const state = this._stateIcon = getStateIcon(this._details);
+		const state = (this._stateIcon = getStateIcon(this._details));
 		if (state && this._headerActions.hasAction(this._stateAction)) {
 			this._updateStateAction(state);
 		}
@@ -687,7 +865,10 @@ export class LocalModelCard extends DisposableStore {
 		const { family } = details;
 		const section = this._section(consent.title);
 		if (family.operation?.pausedReason === 'consentChanged') {
-			this._text(section, localize('localModel.card.consentChanged', "{0} changed since you agreed to set it up. Review the details to continue.", family.displayName));
+			this._text(
+				section,
+				localize('localModel.card.consentChanged', '{0} changed since you agreed to set it up. Review the details to continue.', family.displayName)
+			);
 		}
 		if (consent.kind === 'notEnoughDisk') {
 			this._message(section, consent.details[0], 'warning');
@@ -749,14 +930,14 @@ export class LocalModelCard extends DisposableStore {
 	 */
 	private _renderContext(details: ILocalModelDetails, context: ILocalModelContextV1): void {
 		const { family, status } = details;
-		const title = localize('localModel.card.context', "Context");
+		const title = localize('localModel.card.context', 'Context');
 		const section = this._section(title);
 		const selected = context.options.find(option => option.tokens === context.tokens);
 		if (context.options.length > 1) {
 			const choices = context.options.map(option => ({
 				label: formatLocalModelContextTokens(option.tokens),
-				description: localize('localModel.card.contextMemory', "About {0} of GPU memory", formatLocalModelBytes(option.gpuBytes)),
-				checked: option.tokens === context.tokens,
+				description: localize('localModel.card.contextMemory', 'About {0} of GPU memory', formatLocalModelBytes(option.gpuBytes)),
+				checked: option.tokens === context.tokens
 			}));
 			this._choice(section, 'context', title, choices, index => {
 				this._request(details, 'setContextSize', { contextTokens: context.options[index].tokens })();
@@ -767,19 +948,40 @@ export class LocalModelCard extends DisposableStore {
 		if (serving !== undefined && serving !== context.tokens) {
 			const operation = family.operation;
 			// A new selection waits for the reload; otherwise the host fit a smaller size to the device.
-			notes.push(operation?.state === 'running' && operation.kind === 'swap'
-				? localize('localModel.card.contextReloading', "Running with {0} until it reloads with {1}.", formatLocalModelContextTokens(serving), formatLocalModelContextTokens(context.tokens))
-				: localize('localModel.card.contextReduced', "Running with {0}: not enough GPU memory for {1} right now.", formatLocalModelContextTokens(serving), formatLocalModelContextTokens(context.tokens)));
+			notes.push(
+				operation?.state === 'running' && operation.kind === 'swap'
+					? localize(
+							'localModel.card.contextReloading',
+							'Running with {0} until it reloads with {1}.',
+							formatLocalModelContextTokens(serving),
+							formatLocalModelContextTokens(context.tokens)
+						)
+					: localize(
+							'localModel.card.contextReduced',
+							'Running with {0}: not enough GPU memory for {1} right now.',
+							formatLocalModelContextTokens(serving),
+							formatLocalModelContextTokens(context.tokens)
+						)
+			);
 		}
-		notes.push(selected
-			? localize('localModel.card.contextSelected', "{0} uses about {1} of GPU memory.", formatLocalModelContextTokens(selected.tokens), formatLocalModelBytes(selected.gpuBytes))
-			: localize('localModel.card.contextSize', "{0} tokens.", formatLocalModelContextTokens(context.tokens)));
+		notes.push(
+			selected
+				? localize(
+						'localModel.card.contextSelected',
+						'{0} uses about {1} of GPU memory.',
+						formatLocalModelContextTokens(selected.tokens),
+						formatLocalModelBytes(selected.gpuBytes)
+					)
+				: localize('localModel.card.contextSize', '{0} tokens.', formatLocalModelContextTokens(context.tokens))
+		);
 		if (context.options.length > 1) {
 			const active = status.active?.familyId === family.familyId ? status.active : undefined;
 			const loaded = active?.server === 'ready' || active?.server === 'starting';
-			notes.push(loaded
-				? localize('localModel.card.contextReloads', "Changing it reloads the model. Running responses finish first.")
-				: localize('localModel.card.contextNextLoad', "A change applies the next time the model loads."));
+			notes.push(
+				loaded
+					? localize('localModel.card.contextReloads', 'Changing it reloads the model. Running responses finish first.')
+					: localize('localModel.card.contextNextLoad', 'A change applies the next time the model loads.')
+			);
 		}
 		const noteId = `chat-local-model-card-context-${generateUuid()}`;
 		const ids = notes.map((note, index) => {
@@ -795,23 +997,31 @@ export class LocalModelCard extends DisposableStore {
 		const { status, family } = details;
 		const active = status.active?.familyId === family.familyId ? status.active : undefined;
 		const tooSlow = active?.autoEligible === false;
-		const label = details.autoModelFusion
-			? localize('localModel.useInFusion', "Use in Copilot Fusion")
-			: localize('localModel.useInAuto', "Use in Auto");
+		const label = details.autoModelFusion ? localize('localModel.useInFusion', 'Use in Copilot Fusion') : localize('localModel.useInAuto', 'Use in Auto');
 		const description = details.autoModelFusion
 			? tooSlow
-				? localize('localModel.useInFusion.tooSlow', "{0} runs on this device but is too slow for Copilot Fusion. You can still select it directly.", family.displayName)
-				: localize('localModel.useInFusion.description', "Let Copilot Fusion route turns to this on-device model, with cloud fallback.")
+				? localize(
+						'localModel.useInFusion.tooSlow',
+						'{0} runs on this device but is too slow for Copilot Fusion. You can still select it directly.',
+						family.displayName
+					)
+				: localize('localModel.useInFusion.description', 'Let Copilot Fusion route turns to this on-device model, with cloud fallback.')
 			: tooSlow
-				? localize('localModel.useInAuto.tooSlow', "{0} runs on this device but is too slow for Auto. You can still select it directly.", family.displayName)
-				: localize('localModel.useInAuto.description', "Let Auto route turns to this on-device model, with cloud fallback.");
+				? localize(
+						'localModel.useInAuto.tooSlow',
+						'{0} runs on this device but is too slow for Auto. You can still select it directly.',
+						family.displayName
+					)
+				: localize('localModel.useInAuto.description', 'Let Auto route turns to this on-device model, with cloud fallback.');
 		const section = this._section();
 		const row = dom.append(section, dom.$('.chat-local-model-card-setting'));
 		const labelId = `chat-local-model-card-auto-${generateUuid()}`;
 		const descriptionId = `${labelId}-description`;
 		const disclosureId = `${labelId}-disclosure`;
 		dom.append(row, dom.$('span.chat-model-card-section-title', { id: labelId }, label));
-		const toggle = this._contentDisposables.add(new Switch({ ariaLabel: label, title: description, checked: status.useInAuto && !tooSlow, disabled: tooSlow }));
+		const toggle = this._contentDisposables.add(
+			new Switch({ ariaLabel: label, title: description, checked: status.useInAuto && !tooSlow, disabled: tooSlow })
+		);
 		toggle.domNode.setAttribute('aria-describedby', `${descriptionId} ${disclosureId}`);
 		row.appendChild(toggle.domNode);
 		this._contentDisposables.add(toggle.onChange(checked => this._request(details, 'toggleAuto', { value: checked })()));

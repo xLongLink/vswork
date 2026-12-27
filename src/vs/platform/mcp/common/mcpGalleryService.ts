@@ -14,8 +14,31 @@ import { localize } from '../../../nls.js';
 import { IFileService } from '../../files/common/files.js';
 import { ILogService } from '../../log/common/log.js';
 import { asJson, asText, isSuccess, IRequestService, readBoundedResponse, retryAfterFromHeaders } from '../../request/common/request.js';
-import { GalleryMcpServerStatus, IGalleryMcpServer, IMcpGalleryQueryPage, IMcpGalleryQueryPageOptions, IMcpGalleryServerResolveResult, IMcpGalleryService, IMcpServerArgument, IMcpServerInput, IMcpServerKeyValueInput, IMcpServerPackage, IQueryOptions, McpGalleryResolveStatus, RegistryType, RemoteTransport, Transport, TransportType } from './mcpManagement.js';
-import { IMcpGalleryManifestService, McpGalleryManifestStatus, getMcpGalleryManifestResourceUri, McpGalleryResourceType, IMcpGalleryManifest } from './mcpGalleryManifest.js';
+import {
+	GalleryMcpServerStatus,
+	IGalleryMcpServer,
+	IMcpGalleryQueryPage,
+	IMcpGalleryQueryPageOptions,
+	IMcpGalleryServerResolveResult,
+	IMcpGalleryService,
+	IMcpServerArgument,
+	IMcpServerInput,
+	IMcpServerKeyValueInput,
+	IMcpServerPackage,
+	IQueryOptions,
+	McpGalleryResolveStatus,
+	RegistryType,
+	RemoteTransport,
+	Transport,
+	TransportType
+} from './mcpManagement.js';
+import {
+	IMcpGalleryManifestService,
+	McpGalleryManifestStatus,
+	getMcpGalleryManifestResourceUri,
+	McpGalleryResourceType,
+	IMcpGalleryManifest
+} from './mcpGalleryManifest.js';
 import { IIterativePager, IIterativePage } from '../../../base/common/paging.js';
 import { CancellationError, isCancellationError } from '../../../base/common/errors.js';
 import { isObject, isString } from '../../../base/common/types.js';
@@ -105,7 +128,7 @@ function toSupportedPackageRegistryType(input: unknown): RegistryType | undefine
 function filterMcpPackages<T>(
 	packages: readonly T[] | undefined,
 	getRegistryType: (serverPackage: T) => unknown,
-	convert: (serverPackage: T, registryType: RegistryType) => IMcpServerPackage,
+	convert: (serverPackage: T, registryType: RegistryType) => IMcpServerPackage
 ): IMcpServerPackage[] | undefined {
 	if (!packages) {
 		return undefined;
@@ -122,10 +145,16 @@ function filterMcpPackages<T>(
 }
 
 function getUnsupportedMcpSetup(data: unknown): { readonly repositoryUrl?: URI } | undefined {
-	if (!isRecord(data) || !isRecord(data.server) || !isString(data.server.name) ||
-		!isString(data.server.version) || !Array.isArray(data.server.packages) ||
-		data.server.packages.length === 0 || data.server.packages.some((item: unknown) => !isRecord(item) || toSupportedPackageRegistryType(item.registryType)) ||
-		(Array.isArray(data.server.remotes) && data.server.remotes.length > 0)) {
+	if (
+		!isRecord(data) ||
+		!isRecord(data.server) ||
+		!isString(data.server.name) ||
+		!isString(data.server.version) ||
+		!Array.isArray(data.server.packages) ||
+		data.server.packages.length === 0 ||
+		data.server.packages.some((item: unknown) => !isRecord(item) || toSupportedPackageRegistryType(item.registryType)) ||
+		(Array.isArray(data.server.remotes) && data.server.remotes.length > 0)
+	) {
 		return undefined;
 	}
 	const repository = data.server.repository;
@@ -156,12 +185,12 @@ export function getUrlInMcpGallery(url: string, mcpGalleryUrl: string): URL | un
 		const serverUrl = new URL(url);
 		const galleryUrl = new URL(mcpGalleryUrl);
 		if (
-			(serverUrl.protocol !== `${Schemas.http}:` && serverUrl.protocol !== `${Schemas.https}:`)
-			|| serverUrl.username
-			|| serverUrl.password
-			|| galleryUrl.username
-			|| galleryUrl.password
-			|| serverUrl.origin !== galleryUrl.origin
+			(serverUrl.protocol !== `${Schemas.http}:` && serverUrl.protocol !== `${Schemas.https}:`) ||
+			serverUrl.username ||
+			serverUrl.password ||
+			galleryUrl.username ||
+			galleryUrl.password ||
+			serverUrl.origin !== galleryUrl.origin
 		) {
 			return undefined;
 		}
@@ -192,9 +221,11 @@ function getLatestServerVersionUrl(name: string, mcpGalleryManifest: IMcpGallery
 }
 
 export function getMcpGalleryServerCardUrl(server: Pick<IGalleryMcpServer, 'name' | 'id'>, manifest: IMcpGalleryManifest): string | undefined {
-	return getLatestServerVersionUrl(server.name, manifest)
-		?? getNamedServerUrl(server.name, manifest)
-		?? (server.id ? getServerIdUrl(server.id, manifest) : undefined);
+	return (
+		getLatestServerVersionUrl(server.name, manifest) ??
+		getNamedServerUrl(server.name, manifest) ??
+		(server.id ? getServerIdUrl(server.id, manifest) : undefined)
+	);
 }
 
 interface IRawGalleryMcpServer {
@@ -238,16 +269,15 @@ const enum IconMimeType {
 	JPEG = 'image/jpeg',
 	JPG = 'image/jpg',
 	SVG = 'image/svg+xml',
-	WEBP = 'image/webp',
+	WEBP = 'image/webp'
 }
 
 const enum IconTheme {
 	LIGHT = 'light',
-	DARK = 'dark',
+	DARK = 'dark'
 }
 
 namespace McpServerSchemaVersion_v2025_07_09 {
-
 	export const VERSION = 'v0-2025-07-09';
 	export const SCHEMA = `https://static.modelcontextprotocol.io/schemas/2025-07-09/server.schema.json`;
 
@@ -381,7 +411,6 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 	}
 
 	class Serializer implements IGalleryMcpServerDataSerializer {
-
 		public toRawGalleryMcpServerResult(input: unknown): IRawGalleryMcpServersResult | undefined {
 			if (!input || typeof input !== 'object' || !Array.isArray((input as RawGalleryMcpServersResult).servers)) {
 				return undefined;
@@ -415,11 +444,7 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 
 			const from = <RawGalleryMcpServer>input;
 
-			if (
-				(!from.name || !isString(from.name))
-				|| (!from.description || !isString(from.description))
-				|| (!from.version || !isString(from.version))
-			) {
+			if (!from.name || !isString(from.name) || !from.description || !isString(from.description) || !from.version || !isString(from.version)) {
 				return undefined;
 			}
 
@@ -433,7 +458,7 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 				return {
 					...input,
 					isRequired: input.is_required,
-					isSecret: input.is_secret,
+					isSecret: input.is_secret
 				};
 			}
 
@@ -453,7 +478,7 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 						isRepeated: arg.is_repeated,
 						isRequired: arg.is_required,
 						isSecret: arg.is_secret,
-						variables: arg.variables ? convertVariables(arg.variables) : undefined,
+						variables: arg.variables ? convertVariables(arg.variables) : undefined
 					};
 				}
 				return {
@@ -461,7 +486,7 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 					isRepeated: arg.is_repeated,
 					isRequired: arg.is_required,
 					isSecret: arg.is_secret,
-					variables: arg.variables ? convertVariables(arg.variables) : undefined,
+					variables: arg.variables ? convertVariables(arg.variables) : undefined
 				};
 			}
 
@@ -470,7 +495,7 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 					...input,
 					isRequired: input.is_required,
 					isSecret: input.is_secret,
-					variables: input.variables ? convertVariables(input.variables) : undefined,
+					variables: input.variables ? convertVariables(input.variables) : undefined
 				};
 			}
 
@@ -478,23 +503,23 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 				switch (input.type) {
 					case 'stdio':
 						return {
-							type: TransportType.STDIO,
+							type: TransportType.STDIO
 						};
 					case 'streamable-http':
 						return {
 							type: TransportType.STREAMABLE_HTTP,
 							url: input.url,
-							headers: input.headers?.map(convertKeyValueInput),
+							headers: input.headers?.map(convertKeyValueInput)
 						};
 					case 'sse':
 						return {
 							type: TransportType.SSE,
 							url: input.url,
-							headers: input.headers?.map(convertKeyValueInput),
+							headers: input.headers?.map(convertKeyValueInput)
 						};
 					default:
 						return {
-							type: TransportType.STDIO,
+							type: TransportType.STDIO
 						};
 				}
 			}
@@ -512,31 +537,37 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 					packageArguments: serverPackage.package_arguments?.map(convertServerArgument),
 					runtimeHint: serverPackage.runtime_hint,
 					runtimeArguments: serverPackage.runtime_arguments?.map(convertServerArgument),
-					environmentVariables: serverPackage.environment_variables?.map(convertKeyValueInput),
-				}),
+					environmentVariables: serverPackage.environment_variables?.map(convertKeyValueInput)
+				})
 			);
 			if (!packages?.length && !from.remotes?.length) {
 				return undefined;
 			}
 
-			const gitHubInfo: RawGitHubInfo | undefined = from._meta['io.modelcontextprotocol.registry/publisher-provided']?.github as RawGitHubInfo | undefined;
+			const gitHubInfo: RawGitHubInfo | undefined = from._meta['io.modelcontextprotocol.registry/publisher-provided']?.github as
+				RawGitHubInfo | undefined;
 
 			return {
 				id: registryInfo.id,
 				name: from.name,
 				description: from.description,
-				repository: from.repository ? {
-					url: from.repository.url,
-					source: from.repository.source,
-					id: from.repository.id,
-				} : undefined,
+				repository: from.repository
+					? {
+							url: from.repository.url,
+							source: from.repository.source,
+							id: from.repository.id
+						}
+					: undefined,
 				readme: from.repository?.readme,
 				version: from.version,
 				createdAt: from.created_at,
 				updatedAt: from.updated_at,
 				packages,
 				remotes: from.remotes?.map(remote => {
-					const type = (<RawGalleryTransport>remote).type ?? (<McpServerDeprecatedRemote>remote).transport_type ?? (<McpServerDeprecatedRemote>remote).transport;
+					const type =
+						(<RawGalleryTransport>remote).type ??
+						(<McpServerDeprecatedRemote>remote).transport_type ??
+						(<McpServerDeprecatedRemote>remote).transport;
 					return {
 						type: type === TransportType.SSE ? TransportType.SSE : TransportType.STREAMABLE_HTTP,
 						url: remote.url,
@@ -546,23 +577,25 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 				registryInfo: {
 					isLatest: registryInfo.is_latest,
 					publishedAt: registryInfo.published_at,
-					updatedAt: registryInfo.updated_at,
+					updatedAt: registryInfo.updated_at
 				},
-				githubInfo: gitHubInfo ? {
-					name: gitHubInfo.name,
-					nameWithOwner: gitHubInfo.name_with_owner,
-					displayName: gitHubInfo.display_name,
-					isInOrganization: gitHubInfo.is_in_organization,
-					license: gitHubInfo.license,
-					opengraphImageUrl: gitHubInfo.opengraph_image_url,
-					ownerAvatarUrl: gitHubInfo.owner_avatar_url,
-					primaryLanguage: gitHubInfo.primary_language,
-					primaryLanguageColor: gitHubInfo.primary_language_color,
-					pushedAt: gitHubInfo.pushed_at,
-					stargazerCount: gitHubInfo.stargazer_count,
-					topics: gitHubInfo.topics,
-					usesCustomOpengraphImage: gitHubInfo.uses_custom_opengraph_image
-				} : undefined
+				githubInfo: gitHubInfo
+					? {
+							name: gitHubInfo.name,
+							nameWithOwner: gitHubInfo.name_with_owner,
+							displayName: gitHubInfo.display_name,
+							isInOrganization: gitHubInfo.is_in_organization,
+							license: gitHubInfo.license,
+							opengraphImageUrl: gitHubInfo.opengraph_image_url,
+							ownerAvatarUrl: gitHubInfo.owner_avatar_url,
+							primaryLanguage: gitHubInfo.primary_language,
+							primaryLanguageColor: gitHubInfo.primary_language_color,
+							pushedAt: gitHubInfo.pushed_at,
+							stargazerCount: gitHubInfo.stargazer_count,
+							topics: gitHubInfo.topics,
+							usesCustomOpengraphImage: gitHubInfo.uses_custom_opengraph_image
+						}
+					: undefined
 			};
 		}
 	}
@@ -571,7 +604,6 @@ namespace McpServerSchemaVersion_v2025_07_09 {
 }
 
 namespace McpServerSchemaVersion_v0_1 {
-
 	export const VERSION = 'v0.1';
 
 	interface RawGalleryMcpServerInput {
@@ -607,9 +639,11 @@ namespace McpServerSchemaVersion_v0_1 {
 
 	type RawGalleryMcpServerArgument = RawGalleryMcpServerPositionalArgument | RawGalleryMcpServerNamedArgument;
 
-	type RawGalleryMcpServerRemotes = ReadonlyArray<(SseTransport | StreamableHttpTransport) & {
-		readonly variables?: Record<string, RawGalleryMcpServerInput>;
-	}>;
+	type RawGalleryMcpServerRemotes = ReadonlyArray<
+		(SseTransport | StreamableHttpTransport) & {
+			readonly variables?: Record<string, RawGalleryMcpServerInput>;
+		}
+	>;
 
 	type RawGalleryTransport = StdioTransport | StreamableHttpTransport | SseTransport;
 
@@ -685,7 +719,6 @@ namespace McpServerSchemaVersion_v0_1 {
 	}
 
 	class Serializer implements IGalleryMcpServerDataSerializer {
-
 		public toRawGalleryMcpServerResult(input: unknown): IRawGalleryMcpServersResult | undefined {
 			if (!input || typeof input !== 'object' || !Array.isArray((input as RawGalleryMcpServersResult).servers)) {
 				return undefined;
@@ -716,10 +749,14 @@ namespace McpServerSchemaVersion_v0_1 {
 			const from = <RawGalleryMcpServerInfo>input;
 
 			if (
-				(!from.server || !isObject(from.server))
-				|| (!from.server.name || !isString(from.server.name))
-				|| (!from.server.description || !isString(from.server.description))
-				|| (!from.server.version || !isString(from.server.version))
+				!from.server ||
+				!isObject(from.server) ||
+				!from.server.name ||
+				!isString(from.server.name) ||
+				!from.server.description ||
+				!isString(from.server.description) ||
+				!from.server.version ||
+				!isString(from.server.version)
 			) {
 				return undefined;
 			}
@@ -729,7 +766,7 @@ namespace McpServerSchemaVersion_v0_1 {
 			const packages = filterMcpPackages(
 				from.server.packages,
 				serverPackage => serverPackage.registryType,
-				(serverPackage, registryType) => ({ ...serverPackage, registryType }),
+				(serverPackage, registryType) => ({ ...serverPackage, registryType })
 			);
 			if (!packages?.length && !from.server.remotes?.length) {
 				return undefined;
@@ -740,11 +777,13 @@ namespace McpServerSchemaVersion_v0_1 {
 				description: from.server.description,
 				version: from.server.version,
 				title: from.server.title,
-				repository: from.server.repository ? {
-					url: from.server.repository.url,
-					source: from.server.repository.source,
-					id: from.server.repository.id,
-				} : undefined,
+				repository: from.server.repository
+					? {
+							url: from.server.repository.url,
+							source: from.server.repository.source,
+							id: from.server.repository.id
+						}
+					: undefined,
 				readme: githubInfo?.readme,
 				icons: from.server.icons,
 				websiteUrl: from.server.websiteUrl,
@@ -762,11 +801,9 @@ namespace McpServerSchemaVersion_v0_1 {
 }
 
 namespace McpServerSchemaVersion_v0 {
-
 	export const VERSION = 'v0';
 
 	class Serializer implements IGalleryMcpServerDataSerializer {
-
 		public toRawGalleryMcpServerResult(input: unknown): IRawGalleryMcpServersResult | undefined {
 			if (!isObject(input)) {
 				return undefined;
@@ -775,7 +812,12 @@ namespace McpServerSchemaVersion_v0 {
 			if (!Array.isArray(candidate.servers) || !isObject(candidate.metadata)) {
 				return undefined;
 			}
-			const metadata = candidate.metadata as { readonly count?: unknown; readonly total?: unknown; readonly nextCursor?: unknown; readonly next_cursor?: unknown };
+			const metadata = candidate.metadata as {
+				readonly count?: unknown;
+				readonly total?: unknown;
+				readonly nextCursor?: unknown;
+				readonly next_cursor?: unknown;
+			};
 			if (metadata.count !== undefined && typeof metadata.count !== 'number') {
 				return undefined;
 			}
@@ -791,9 +833,9 @@ namespace McpServerSchemaVersion_v0 {
 				metadata: {
 					count: metadata.count ?? 0,
 					total: typeof metadata.total === 'number' ? metadata.total : undefined,
-					nextCursor: isString(metadata.nextCursor) ? metadata.nextCursor : isString(metadata.next_cursor) ? metadata.next_cursor : undefined,
+					nextCursor: isString(metadata.nextCursor) ? metadata.nextCursor : isString(metadata.next_cursor) ? metadata.next_cursor : undefined
 				},
-				servers,
+				servers
 			};
 		}
 
@@ -813,11 +855,13 @@ const DefaultPageSize = 50;
 /** Reads the configuration and identity using the same schema adapters as Gallery discovery. */
 export function parseMcpGalleryServerConfiguration(data: unknown): Pick<IGalleryMcpServer, 'name' | 'version' | 'configuration'> | undefined {
 	const server = McpServerSchemaVersion_v0.SERIALIZER.toRawGalleryMcpServer(data);
-	return server ? {
-		name: server.name,
-		version: server.version,
-		configuration: { packages: server.packages, remotes: server.remotes },
-	} : undefined;
+	return server
+		? {
+				name: server.name,
+				version: server.version,
+				configuration: { packages: server.packages, remotes: server.remotes }
+			}
+		: undefined;
 }
 
 const maxMcpGalleryErrorResponseBytes = 1024;
@@ -827,7 +871,12 @@ const maxMcpGalleryErrorResponseBytes = 1024;
  */
 export class McpGalleryInvalidCursorError extends Error {
 	constructor() {
-		super(localize('mcpGalleryInvalidCursor', "The MCP gallery could not continue loading because the registry rejected its pagination cursor. Retry to refresh the results."));
+		super(
+			localize(
+				'mcpGalleryInvalidCursor',
+				'The MCP gallery could not continue loading because the registry rejected its pagination cursor. Retry to refresh the results.'
+			)
+		);
 	}
 }
 
@@ -838,16 +887,21 @@ interface IQueryState {
 }
 
 const DefaultQueryState: IQueryState = {
-	pageSize: DefaultPageSize,
+	pageSize: DefaultPageSize
 };
 
 class Query {
+	constructor(private state = DefaultQueryState) {}
 
-	constructor(private state = DefaultQueryState) { }
-
-	get pageSize(): number { return this.state.pageSize; }
-	get searchText(): string | undefined { return this.state.searchText; }
-	get cursor(): string | undefined { return this.state.cursor; }
+	get pageSize(): number {
+		return this.state.pageSize;
+	}
+	get searchText(): string | undefined {
+		return this.state.searchText;
+	}
+	get cursor(): string | undefined {
+		return this.state.cursor;
+	}
 
 	withPage(cursor: string, pageSize: number = this.pageSize): Query {
 		return new Query({ ...this.state, pageSize, cursor });
@@ -859,7 +913,6 @@ class Query {
 }
 
 export class McpGalleryService extends Disposable implements IMcpGalleryService {
-
 	_serviceBrand: undefined;
 
 	private galleryMcpServerDataSerializers: Map<string, IGalleryMcpServerDataSerializer>;
@@ -869,7 +922,7 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 		@IRequestService private readonly requestService: IRequestService,
 		@IFileService private readonly fileService: IFileService,
 		@ILogService private readonly logService: ILogService,
-		@IMcpGalleryManifestService private readonly mcpGalleryManifestService: IMcpGalleryManifestService,
+		@IMcpGalleryManifestService private readonly mcpGalleryManifestService: IMcpGalleryManifestService
 	) {
 		super();
 		this.galleryMcpServerDataSerializers = new Map();
@@ -885,20 +938,26 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
-		const manifest = galleryManifest ?? await this.mcpGalleryManifestService.getMcpGalleryManifest();
+		const manifest = galleryManifest ?? (await this.mcpGalleryManifestService.getMcpGalleryManifest());
 		if (!manifest) {
-			throw new Error(localize('mcpGalleryNotConfigured', "The MCP gallery is not configured."));
+			throw new Error(localize('mcpGalleryNotConfigured', 'The MCP gallery is not configured.'));
 		}
-		const query = new Query()
-			.withPage(options.cursor ?? '', options.pageSize)
-			.withSearchText(options.cursor ? undefined : options.text?.trim());
+		const query = new Query().withPage(options.cursor ?? '', options.pageSize).withSearchText(options.cursor ? undefined : options.text?.trim());
 		const { servers, metadata } = await this.queryGalleryMcpServers(query, manifest, token, true);
 		const total = metadata.total;
-		return { items: servers, total: total !== undefined && Number.isSafeInteger(total) && total >= servers.length ? total : undefined, nextCursor: metadata.nextCursor };
+		return {
+			items: servers,
+			total: total !== undefined && Number.isSafeInteger(total) && total >= servers.length ? total : undefined,
+			nextCursor: metadata.nextCursor
+		};
 	}
 
-	async query(options?: IQueryOptions, token: CancellationToken = CancellationToken.None, manifest?: IMcpGalleryManifest): Promise<IIterativePager<IGalleryMcpServer>> {
-		const mcpGalleryManifest = manifest ?? await this.mcpGalleryManifestService.getMcpGalleryManifest();
+	async query(
+		options?: IQueryOptions,
+		token: CancellationToken = CancellationToken.None,
+		manifest?: IMcpGalleryManifest
+	): Promise<IIterativePager<IGalleryMcpServer>> {
+		const mcpGalleryManifest = manifest ?? (await this.mcpGalleryManifestService.getMcpGalleryManifest());
 		if (!mcpGalleryManifest) {
 			return {
 				firstPage: { items: [], hasMore: false },
@@ -923,7 +982,11 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 				if (!currentCursor) {
 					return { items: [], hasMore: false };
 				}
-				const { servers, metadata: nextMetadata } = await this.queryGalleryMcpServers(query.withPage(currentCursor).withSearchText(undefined), mcpGalleryManifest, ct);
+				const { servers, metadata: nextMetadata } = await this.queryGalleryMcpServers(
+					query.withPage(currentCursor).withSearchText(undefined),
+					mcpGalleryManifest,
+					ct
+				);
 				currentCursor = nextMetadata.nextCursor;
 				return { items: servers, hasMore: !!nextMetadata.nextCursor };
 			}
@@ -941,9 +1004,12 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 		return mcpServers;
 	}
 
-	async resolveMcpServersFromGallery(infos: { name: string; id?: string }[], manifest?: IMcpGalleryManifest): Promise<Map<string, IMcpGalleryServerResolveResult>> {
+	async resolveMcpServersFromGallery(
+		infos: { name: string; id?: string }[],
+		manifest?: IMcpGalleryManifest
+	): Promise<Map<string, IMcpGalleryServerResolveResult>> {
 		const result = new Map<string, IMcpGalleryServerResolveResult>();
-		const mcpGalleryManifest = manifest ?? await this.mcpGalleryManifestService.getMcpGalleryManifest();
+		const mcpGalleryManifest = manifest ?? (await this.mcpGalleryManifestService.getMcpGalleryManifest());
 		if (!mcpGalleryManifest) {
 			// Without a registry manifest we cannot determine membership; report as failed
 			// (undetermined) so callers do not treat this as a definitive "not found".
@@ -953,26 +1019,32 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 			return result;
 		}
 
-		await Promise.all(infos.map(async info => {
-			try {
-				const mcpServer = await this.getMcpServerByName(info, mcpGalleryManifest);
-				result.set(info.name, mcpServer
-					? { status: McpGalleryResolveStatus.Found, server: mcpServer }
-					: { status: McpGalleryResolveStatus.NotFound });
-			} catch (error) {
-				this.logService.warn(`Failed to resolve MCP server '${info.name}' from gallery: ${error}`);
-				result.set(info.name, { status: McpGalleryResolveStatus.Failed });
-			}
-		}));
+		await Promise.all(
+			infos.map(async info => {
+				try {
+					const mcpServer = await this.getMcpServerByName(info, mcpGalleryManifest);
+					result.set(
+						info.name,
+						mcpServer ? { status: McpGalleryResolveStatus.Found, server: mcpServer } : { status: McpGalleryResolveStatus.NotFound }
+					);
+				} catch (error) {
+					this.logService.warn(`Failed to resolve MCP server '${info.name}' from gallery: ${error}`);
+					result.set(info.name, { status: McpGalleryResolveStatus.Failed });
+				}
+			})
+		);
 
 		return result;
 	}
 
-	private async getMcpServerByName({ name, id }: { name: string; id?: string }, mcpGalleryManifest: IMcpGalleryManifest): Promise<IGalleryMcpServer | undefined> {
+	private async getMcpServerByName(
+		{ name, id }: { name: string; id?: string },
+		mcpGalleryManifest: IMcpGalleryManifest
+	): Promise<IGalleryMcpServer | undefined> {
 		const urls = [
 			getLatestServerVersionUrl(name, mcpGalleryManifest),
 			getNamedServerUrl(name, mcpGalleryManifest),
-			id ? getServerIdUrl(id, mcpGalleryManifest) : undefined,
+			id ? getServerIdUrl(id, mcpGalleryManifest) : undefined
 		];
 
 		let attempted = false;
@@ -1028,14 +1100,17 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 		}
 
 		if (uri.authority !== 'raw.githubusercontent.com') {
-			return new MarkdownString(localize('readme.viewInBrowser', "You can find information about this server [here]({0})", readmeUrl)).value;
+			return new MarkdownString(localize('readme.viewInBrowser', 'You can find information about this server [here]({0})', readmeUrl)).value;
 		}
 
-		const context = await this.requestService.request({
-			type: 'GET',
-			url: readmeUrl,
-			callSite: 'mcpGalleryService.getReadme'
-		}, token);
+		const context = await this.requestService.request(
+			{
+				type: 'GET',
+				url: readmeUrl,
+				callSite: 'mcpGalleryService.getReadme'
+			},
+			token
+		);
 
 		const result = await asText(context);
 		if (!result) {
@@ -1051,7 +1126,10 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 
 		if (server.githubInfo?.name) {
 			if (!displayName) {
-				displayName = server.githubInfo.name.split('-').map(s => s.toLowerCase() === 'mcp' ? 'MCP' : s.toLowerCase() === 'github' ? 'GitHub' : uppercaseFirstLetter(s)).join(' ');
+				displayName = server.githubInfo.name
+					.split('-')
+					.map(s => (s.toLowerCase() === 'mcp' ? 'MCP' : s.toLowerCase() === 'github' ? 'GitHub' : uppercaseFirstLetter(s)))
+					.join(' ');
 			}
 			publisher = server.githubInfo.nameWithOwner.split('/')[0];
 		} else {
@@ -1063,7 +1141,10 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 				}
 			}
 			if (!displayName) {
-				displayName = nameParts[nameParts.length - 1].split('-').map(s => uppercaseFirstLetter(s)).join(' ');
+				displayName = nameParts[nameParts.length - 1]
+					.split('-')
+					.map(s => uppercaseFirstLetter(s))
+					.join(' ');
 			}
 		}
 
@@ -1078,23 +1159,17 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 				light: server.githubInfo.preferredImage,
 				dark: server.githubInfo.preferredImage
 			};
-		}
-
-		else if (server.githubInfo?.ownerAvatarUrl) {
+		} else if (server.githubInfo?.ownerAvatarUrl) {
 			icon = {
 				light: server.githubInfo.ownerAvatarUrl,
 				dark: server.githubInfo.ownerAvatarUrl
 			};
-		}
-
-		else if (server.apicInfo?.['x-ms-icon']) {
+		} else if (server.apicInfo?.['x-ms-icon']) {
 			icon = {
 				light: server.apicInfo['x-ms-icon'],
 				dark: server.apicInfo['x-ms-icon']
 			};
-		}
-
-		else if (server.icons && server.icons.length > 0) {
+		} else if (server.icons && server.icons.length > 0) {
 			const lightIcon = server.icons.find(icon => icon.theme === 'light') ?? server.icons[0];
 			const darkIcon = server.icons.find(icon => icon.theme === 'dark') ?? lightIcon;
 			icon = {
@@ -1117,7 +1192,11 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 			version: server.version,
 			isLatest: server.registryInfo?.isLatest ?? true,
 			publishDate: server.registryInfo?.publishedAt ? Date.parse(server.registryInfo.publishedAt) : undefined,
-			lastUpdated: server.githubInfo?.pushedAt ? Date.parse(server.githubInfo.pushedAt) : server.registryInfo?.updatedAt ? Date.parse(server.registryInfo.updatedAt) : undefined,
+			lastUpdated: server.githubInfo?.pushedAt
+				? Date.parse(server.githubInfo.pushedAt)
+				: server.registryInfo?.updatedAt
+					? Date.parse(server.registryInfo.updatedAt)
+					: undefined,
 			repositoryUrl: server.repository?.url,
 			readme: server.readme,
 			icon,
@@ -1133,7 +1212,12 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 		};
 	}
 
-	private async queryGalleryMcpServers(query: Query, mcpGalleryManifest: IMcpGalleryManifest, token: CancellationToken, strict = false): Promise<IGalleryMcpServersResult> {
+	private async queryGalleryMcpServers(
+		query: Query,
+		mcpGalleryManifest: IMcpGalleryManifest,
+		token: CancellationToken,
+		strict = false
+	): Promise<IGalleryMcpServersResult> {
 		const { servers, metadata } = await this.queryRawGalleryMcpServers(query, mcpGalleryManifest, token, strict);
 		return {
 			servers: servers.map(item => this.toGalleryMcpServer(item, mcpGalleryManifest)),
@@ -1143,15 +1227,22 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 
 	private createRateLimitError(retryAfterSeconds: number | undefined): Error {
 		return retryAfterSeconds === undefined
-			? new Error(localize('mcpGalleryRateLimited', "The MCP gallery is temporarily rate limited. Try again later."))
-			: new Error(localize('mcpGalleryRateLimitedWithRetry', "The MCP gallery is temporarily rate limited. Try again in {0} seconds.", retryAfterSeconds));
+			? new Error(localize('mcpGalleryRateLimited', 'The MCP gallery is temporarily rate limited. Try again later.'))
+			: new Error(
+					localize('mcpGalleryRateLimitedWithRetry', 'The MCP gallery is temporarily rate limited. Try again in {0} seconds.', retryAfterSeconds)
+				);
 	}
 
-	private async queryRawGalleryMcpServers(query: Query, mcpGalleryManifest: IMcpGalleryManifest, token: CancellationToken, strict = false): Promise<IRawGalleryMcpServersResult> {
+	private async queryRawGalleryMcpServers(
+		query: Query,
+		mcpGalleryManifest: IMcpGalleryManifest,
+		token: CancellationToken,
+		strict = false
+	): Promise<IRawGalleryMcpServersResult> {
 		const mcpGalleryUrl = this.getMcpGalleryUrl(mcpGalleryManifest);
 		if (!mcpGalleryUrl) {
 			if (strict) {
-				throw new Error(localize('mcpGalleryNoQueryUrl', "The MCP gallery has no query endpoint."));
+				throw new Error(localize('mcpGalleryNoQueryUrl', 'The MCP gallery has no query endpoint.'));
 			}
 			return { servers: [], metadata: { count: 0 } };
 		}
@@ -1193,11 +1284,14 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 
 		let context;
 		try {
-			context = await this.requestService.request({
-				type: 'GET',
-				url,
-				callSite: 'mcpGalleryService.queryMcpServers'
-			}, token);
+			context = await this.requestService.request(
+				{
+					type: 'GET',
+					url,
+					callSite: 'mcpGalleryService.queryMcpServers'
+				},
+				token
+			);
 		} catch (error) {
 			if (isCancellationError(error)) {
 				throw error;
@@ -1218,7 +1312,7 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 				if (!current || until > current.until) {
 					this.rateLimits.set(mcpGalleryUrl, {
 						until,
-						retryAfterSeconds: retryAfterSeconds === undefined ? undefined : backoffSeconds,
+						retryAfterSeconds: retryAfterSeconds === undefined ? undefined : backoffSeconds
 					});
 				}
 				this.logService.warn(`Failed to query MCP gallery: Server returned 429; retrying is blocked for ${backoffSeconds} seconds.`);
@@ -1228,7 +1322,11 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 				return { servers: [], metadata: { count: 0 } };
 			}
 			if (context.res.statusCode === 400 && query.cursor) {
-				const response = await readBoundedResponse(context, maxMcpGalleryErrorResponseBytes, () => new Error('MCP gallery error response exceeded the size limit.')).catch(() => undefined);
+				const response = await readBoundedResponse(
+					context,
+					maxMcpGalleryErrorResponseBytes,
+					() => new Error('MCP gallery error response exceeded the size limit.')
+				).catch(() => undefined);
 				if (response?.trim() === 'Invalid cursor parameter') {
 					this.logService.error('Failed to query MCP gallery: Server rejected its pagination cursor.');
 					if (strict) {
@@ -1239,7 +1337,7 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 			}
 			this.logService.error(`Failed to query MCP gallery: Server returned ${context.res.statusCode}.`);
 			if (strict) {
-				throw new Error(localize('mcpGalleryQueryFailed', "The MCP gallery returned HTTP {0}.", context.res.statusCode));
+				throw new Error(localize('mcpGalleryQueryFailed', 'The MCP gallery returned HTTP {0}.', context.res.statusCode));
 			}
 			return { servers: [], metadata: { count: 0 } };
 		}
@@ -1247,7 +1345,7 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 
 		if (!data) {
 			if (strict) {
-				throw new Error(localize('mcpGalleryEmptyResponse', "The MCP gallery returned an empty response."));
+				throw new Error(localize('mcpGalleryEmptyResponse', 'The MCP gallery returned an empty response.'));
 			}
 			return { servers: [], metadata: { count: 0 } };
 		}
@@ -1261,8 +1359,12 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 		return result;
 	}
 
-	async getMcpServer(mcpServerUrl: string, mcpGalleryManifest?: IMcpGalleryManifest | null, token: CancellationToken = CancellationToken.None): Promise<IGalleryMcpServer | undefined> {
-		const manifest = mcpGalleryManifest ?? await this.mcpGalleryManifestService.getMcpGalleryManifest();
+	async getMcpServer(
+		mcpServerUrl: string,
+		mcpGalleryManifest?: IMcpGalleryManifest | null,
+		token: CancellationToken = CancellationToken.None
+	): Promise<IGalleryMcpServer | undefined> {
+		const manifest = mcpGalleryManifest ?? (await this.mcpGalleryManifestService.getMcpGalleryManifest());
 		if (!manifest) {
 			throw new Error('Cannot fetch MCP server because no MCP gallery is configured');
 		}
@@ -1306,12 +1408,18 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 
 			let data: unknown;
 			if (mcpGalleryManifest) {
-				const text = await raceCancellationError(readBoundedResponse(context, maxMcpServerResponseBytes,
-					() => new Error(localize('mcpGallery.responseTooLarge', "The MCP registry response is too large to install."))), token);
+				const text = await raceCancellationError(
+					readBoundedResponse(
+						context,
+						maxMcpServerResponseBytes,
+						() => new Error(localize('mcpGallery.responseTooLarge', 'The MCP registry response is too large to install.'))
+					),
+					token
+				);
 				try {
 					data = JSON.parse(text);
 				} catch {
-					throw new Error(localize('mcpGallery.invalidResponse', "The MCP registry returned invalid server metadata."));
+					throw new Error(localize('mcpGallery.invalidResponse', 'The MCP registry returned invalid server metadata.'));
 				}
 			} else {
 				data = await raceCancellationError(asJson(context), token);
@@ -1367,5 +1475,4 @@ export class McpGalleryService extends Disposable implements IMcpGalleryService 
 	private getMcpGalleryUrl(mcpGalleryManifest: IMcpGalleryManifest): string | undefined {
 		return getMcpGalleryManifestResourceUri(mcpGalleryManifest, McpGalleryResourceType.McpServersQueryService);
 	}
-
 }

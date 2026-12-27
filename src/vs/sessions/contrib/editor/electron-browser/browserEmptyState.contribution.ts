@@ -14,7 +14,12 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 import { BrowserEditorInput } from '../../../../workbench/contrib/browserView/common/browserEditorInput.js';
 import { IBrowserViewModel } from '../../../../workbench/contrib/browserView/common/browserView.js';
-import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, IBrowserEditorWidget } from '../../../../workbench/contrib/browserView/electron-browser/browserEditor.js';
+import {
+	BrowserEditor,
+	BrowserEditorContribution,
+	BrowserWidgetLocation,
+	IBrowserEditorWidget
+} from '../../../../workbench/contrib/browserView/electron-browser/browserEditor.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { SessionsEmptyStateActions } from '../../../../workbench/browser/parts/sessions/sessionsEmptyStateActions.js';
 import { SessionsEmptyStateLayout } from '../../../../workbench/browser/parts/sessions/sessionsEmptyStateLayout.js';
@@ -26,16 +31,15 @@ export class SessionsBrowserEmptyState extends BrowserEditorContribution {
 	private emptyStateLayout: SessionsEmptyStateLayout | undefined;
 	private readonly actions: SessionsEmptyStateActions;
 
-	constructor(
-		editor: BrowserEditor,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(editor: BrowserEditor, @IInstantiationService instantiationService: IInstantiationService) {
 		super(editor);
-		this.actions = this._register(instantiationService.createInstance(SessionsEmptyStateActions, this.element, AgentsWindowMenus.EmptyBrowserEditorActions, {
-			ariaLabel: localize('browser.emptyActions', "Browser actions"),
-			telemetrySource: 'browser.emptyState',
-			menuOptions: { arg: editor },
-		}));
+		this.actions = this._register(
+			instantiationService.createInstance(SessionsEmptyStateActions, this.element, AgentsWindowMenus.EmptyBrowserEditorActions, {
+				ariaLabel: localize('browser.emptyActions', 'Browser actions'),
+				telemetrySource: 'browser.emptyState',
+				menuOptions: { arg: editor }
+			})
+		);
 		this._register(toDisposable(() => this.root?.classList.remove('sessions-browser-empty')));
 	}
 
@@ -73,11 +77,13 @@ export class SessionsBrowserEmptyState extends BrowserEditorContribution {
 
 	protected override onModelAttached(model: IBrowserViewModel, store: DisposableStore): void {
 		this.setEmpty(!model.url);
-		store.add(model.onWillNavigate(url => {
-			if (url) {
-				this.setEmpty(false);
-			}
-		}));
+		store.add(
+			model.onWillNavigate(url => {
+				if (url) {
+					this.setEmpty(false);
+				}
+			})
+		);
 		store.add(model.onDidNavigate(event => this.setEmpty(!event.url)));
 	}
 
@@ -103,23 +109,23 @@ MenuRegistry.appendMenuItems([
 		item: {
 			command: {
 				id: BrowserViewCommandId.FocusUrlInput,
-				title: localize2('browser.openAddress', "Open Address..."),
-				icon: registerIcon('sessions-browser-open-address', Codicon.link, localize('browser.openAddressIcon', "Icon for entering a browser address.")),
+				title: localize2('browser.openAddress', 'Open Address...'),
+				icon: registerIcon('sessions-browser-open-address', Codicon.link, localize('browser.openAddressIcon', 'Icon for entering a browser address.'))
 			},
 			group: 'navigation',
-			order: 1,
-		},
+			order: 1
+		}
 	},
 	{
 		id: AgentsWindowMenus.EmptyBrowserEditorActions,
 		item: {
 			command: {
 				id: BrowserViewCommandId.ShowHistory,
-				title: localize2('browser.history', "History"),
-				icon: registerIcon('sessions-browser-history', Codicon.history, localize('browser.historyIcon', "Icon for browser history.")),
+				title: localize2('browser.history', 'History'),
+				icon: registerIcon('sessions-browser-history', Codicon.history, localize('browser.historyIcon', 'Icon for browser history.'))
 			},
 			group: 'navigation',
-			order: 2,
-		},
-	},
+			order: 2
+		}
+	}
 ]);

@@ -60,7 +60,7 @@ export function getReporterWindowBounds(sourceWindow: Pick<CodeWindow, 'screenX'
 		x: Math.max(sourceWindow.screenX, sourceWindow.screenX + sourceWindow.outerWidth - REPORTER_WINDOW_WIDTH),
 		y: Math.max(sourceWindow.screenY, sourceWindow.screenY + sourceWindow.outerHeight - REPORTER_WINDOW_HEIGHT),
 		width: REPORTER_WINDOW_WIDTH,
-		height: REPORTER_WINDOW_HEIGHT,
+		height: REPORTER_WINDOW_HEIGHT
 	};
 }
 
@@ -71,19 +71,22 @@ class ReporterWindow extends DisposableStore {
 	controller: IssueReporterController | undefined;
 	closeApproved = false;
 
-	constructor(readonly auxiliaryWindow: IAuxiliaryWindow, readonly input: IssueReporterEditorInput) {
+	constructor(
+		readonly auxiliaryWindow: IAuxiliaryWindow,
+		readonly input: IssueReporterEditorInput
+	) {
 		super();
 		this.add(input);
 		this.add(auxiliaryWindow);
-		this.add(toDisposable(() => {
-			void this.ready.complete();
-		}));
+		this.add(
+			toDisposable(() => {
+				void this.ready.complete();
+			})
+		);
 	}
-
 }
 
 export class NativeIssueFormService extends IssueFormService implements IIssueFormService {
-
 	private openingReporter: Promise<void> | undefined;
 	private shuttingDown = false;
 	private readonly reporterWindows = this._register(new DisposableMap<number, ReporterWindow>());
@@ -116,15 +119,31 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 		@ILifecycleService lifecycleService: ILifecycleService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IScreenshotToolService private readonly screenshotToolService: IScreenshotToolService,
+		@IScreenshotToolService private readonly screenshotToolService: IScreenshotToolService
 	) {
-		super(instantiationService, auxiliaryWindowService, menuService, contextKeyService, logService, dialogService, hostService, openerService, fileService, githubUploadService, editorService, clipboardService, gitHubService);
-		this._register(lifecycleService.onBeforeShutdown(event => {
-			this.shuttingDown = true;
-			if (this.reporterWindows.size || this.openingReporter) {
-				event.veto(this.vetoShutdown(), 'issueReporter');
-			}
-		}));
+		super(
+			instantiationService,
+			auxiliaryWindowService,
+			menuService,
+			contextKeyService,
+			logService,
+			dialogService,
+			hostService,
+			openerService,
+			fileService,
+			githubUploadService,
+			editorService,
+			clipboardService,
+			gitHubService
+		);
+		this._register(
+			lifecycleService.onBeforeShutdown(event => {
+				this.shuttingDown = true;
+				if (this.reporterWindows.size || this.openingReporter) {
+					event.veto(this.vetoShutdown(), 'issueReporter');
+				}
+			})
+		);
 		const resetShutdown = () => {
 			this.shuttingDown = false;
 			for (const window of this.reporterWindows.values()) {
@@ -144,7 +163,7 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 			this.logService.trace('[IssueReporter] Opening failed while shutdown was waiting:', error);
 		}
 		for (const window of this.reporterWindows.values()) {
-			if (!await this.confirmReporterWindow(window)) {
+			if (!(await this.confirmReporterWindow(window))) {
 				return true;
 			}
 			window.input.cancelPendingSubmissions();
@@ -213,7 +232,11 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 		}
 		const input = this.instantiationService.createInstance(IssueReporterEditorInput, data, layout);
 		if (screenshot) {
-			input.automaticScreenshot = { id: generateUuid(), kind: 'screenshot', screenshot: { dataUrl: screenshot.dataUrl, width: screenshot.width, height: screenshot.height } };
+			input.automaticScreenshot = {
+				id: generateUuid(),
+				kind: 'screenshot',
+				screenshot: { dataUrl: screenshot.dataUrl, width: screenshot.width, height: screenshot.height }
+			};
 			input.savedAttachments = [input.automaticScreenshot];
 		}
 		let auxiliaryWindow: IAuxiliaryWindow | undefined;
@@ -228,7 +251,7 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 			auxiliaryWindow = await this.auxiliaryWindowService.open({
 				mode: AuxiliaryWindowMode.Normal,
 				nativeTitlebar: true,
-				bounds: getReporterWindowBounds(sourceWindow),
+				bounds: getReporterWindowBounds(sourceWindow)
 			});
 			if (this._store.isDisposed) {
 				return;
@@ -252,7 +275,8 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 					event.vetoSilently();
 					void this.closeReporterWindow(window).catch(error => {
 						this.logService.error('[IssueReporter] Close failed:', error);
-						void this.dialogService.error(localize('issueReporterCloseFailed', "The issue reporter could not be closed. Please try again."))
+						void this.dialogService
+							.error(localize('issueReporterCloseFailed', 'The issue reporter could not be closed. Please try again.'))
 							.catch(error => this.logService.error('[IssueReporter] Close error dialog failed:', error));
 					});
 				}
@@ -268,18 +292,20 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 				}
 			});
 			this.registerReporterWindowKeys(window);
-			auxiliaryWindow.window.document.title = localize('issueReporterWindowTitle', "Issue Reporter");
+			auxiliaryWindow.window.document.title = localize('issueReporterWindowTitle', 'Issue Reporter');
 			auxiliaryWindow.container.classList.add('issue-reporter-window');
-			const controller = window.add(this.instantiationService.createInstance(IssueReporterController, auxiliaryWindow.container, {
-				reveal: async () => {
-					if (!window.isDisposed && !input.isDisposed()) {
-						await this.hostService.focus(window.auxiliaryWindow.window);
-						window.controller?.focus();
-					}
-				},
-				close: () => window.auxiliaryWindow.window.close(),
-				getPreviewGroup: () => this.editorGroupService.mainPart.activeGroup,
-			}));
+			const controller = window.add(
+				this.instantiationService.createInstance(IssueReporterController, auxiliaryWindow.container, {
+					reveal: async () => {
+						if (!window.isDisposed && !input.isDisposed()) {
+							await this.hostService.focus(window.auxiliaryWindow.window);
+							window.controller?.focus();
+						}
+					},
+					close: () => window.auxiliaryWindow.window.close(),
+					getPreviewGroup: () => this.editorGroupService.mainPart.activeGroup
+				})
+			);
 			window.controller = controller;
 			window.add(auxiliaryWindow.onDidLayout(dimension => controller.layout(dimension)));
 			controller.setInput(input);
@@ -308,38 +334,42 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 
 	private registerReporterWindowKeys(window: ReporterWindow): void {
 		const targetWindow = window.auxiliaryWindow.window;
-		window.add(addDisposableListener(targetWindow.document, EventType.KEY_DOWN, (event: KeyboardEvent) => {
-			// Keep keybindings local to the standalone form.
-			event.stopPropagation();
-			const key = new StandardKeyboardEvent(event);
-			const resolved = this.keybindingService.softDispatch(key, key.target ?? targetWindow.document.body);
-			if (resolved.kind === ResultKind.KbFound) {
-				if (this.zoomReporterWindow(window, resolved.commandId)) {
-					event.preventDefault();
-					return;
-				}
-				const target = key.target;
-				if ((isHTMLInputElement(target) || isHTMLTextAreaElement(target)) &&
-					(resolved.commandId === 'undo' || resolved.commandId === 'redo' || resolved.commandId === 'editor.action.selectAll')) {
-					// macOS menu shortcuts can reach the form without a native browser editing action.
-					event.preventDefault();
-					if (resolved.commandId === 'undo') {
-						target.ownerDocument.execCommand('undo');
-					} else if (resolved.commandId === 'redo') {
-						target.ownerDocument.execCommand('redo');
-					} else {
-						target.ownerDocument.execCommand('selectAll');
+		window.add(
+			addDisposableListener(targetWindow.document, EventType.KEY_DOWN, (event: KeyboardEvent) => {
+				// Keep keybindings local to the standalone form.
+				event.stopPropagation();
+				const key = new StandardKeyboardEvent(event);
+				const resolved = this.keybindingService.softDispatch(key, key.target ?? targetWindow.document.body);
+				if (resolved.kind === ResultKind.KbFound) {
+					if (this.zoomReporterWindow(window, resolved.commandId)) {
+						event.preventDefault();
+						return;
 					}
-					return;
+					const target = key.target;
+					if (
+						(isHTMLInputElement(target) || isHTMLTextAreaElement(target)) &&
+						(resolved.commandId === 'undo' || resolved.commandId === 'redo' || resolved.commandId === 'editor.action.selectAll')
+					) {
+						// macOS menu shortcuts can reach the form without a native browser editing action.
+						event.preventDefault();
+						if (resolved.commandId === 'undo') {
+							target.ownerDocument.execCommand('undo');
+						} else if (resolved.commandId === 'redo') {
+							target.ownerDocument.execCommand('redo');
+						} else {
+							target.ownerDocument.execCommand('selectAll');
+						}
+						return;
+					}
 				}
-			}
-			const primary = isMacintosh ? key.metaKey : key.ctrlKey;
-			const secondary = isMacintosh ? key.ctrlKey : key.metaKey;
-			if (primary && !secondary && !key.altKey && key.keyCode === KeyCode.KeyW) {
-				event.preventDefault();
-				window.auxiliaryWindow.window.close();
-			}
-		}));
+				const primary = isMacintosh ? key.metaKey : key.ctrlKey;
+				const secondary = isMacintosh ? key.ctrlKey : key.metaKey;
+				if (primary && !secondary && !key.altKey && key.keyCode === KeyCode.KeyW) {
+					event.preventDefault();
+					window.auxiliaryWindow.window.close();
+				}
+			})
+		);
 		window.add(addDisposableListener(targetWindow.document, EventType.KEY_UP, event => event.stopPropagation()));
 	}
 
@@ -380,7 +410,7 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 	}
 
 	private async doCloseReporterWindow(window: ReporterWindow): Promise<boolean> {
-		if (!await this.confirmReporterWindow(window) || window.isDisposed) {
+		if (!(await this.confirmReporterWindow(window)) || window.isDisposed) {
 			return false;
 		}
 		window.input.cancelPendingSubmissions();
@@ -422,7 +452,7 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 		if (window.isDisposed || window.input.isDisposed()) {
 			return true;
 		}
-		return await window.input.closeHandler.confirm([]) !== ConfirmResult.CANCEL;
+		return (await window.input.closeHandler.confirm([])) !== ConfirmResult.CANCEL;
 	}
 
 	/** Brings a reporter window to the front, and waits until its document has focus, which decides where dialogs open. */
@@ -460,7 +490,7 @@ export class NativeIssueFormService extends IssueFormService implements IIssueFo
 				data,
 				{ type: this.type, arch: this.arch, release: this.release },
 				product,
-				this.issueReporterWindow,
+				this.issueReporterWindow
 			);
 			this.legacyReporter.value = issueReporter;
 			this.issueReporterWindow.addEventListener('beforeunload', () => this.legacyReporter.clear(), { once: true });

@@ -54,20 +54,22 @@ suite('Chat code-block action telemetry', () => {
 	let editor: IActiveCodeEditor;
 
 	let codeBlockActions: IDisposable;
-	suiteSetup(() => codeBlockActions = registerChatCodeBlockActions());
+	suiteSetup(() => (codeBlockActions = registerChatCodeBlockActions()));
 	suiteTeardown(() => codeBlockActions.dispose());
 
 	setup(() => {
 		instantiationService = store.add(new TestInstantiationService());
 		const chatSessionsService = new MockChatSessionsService();
-		chatSessionsService.setContributions([
-			['agent-host-copilotcli', 'copilotcli'],
-			['agent-host-claude', 'claude'],
-			['agent-host-codex', 'codex'],
-			['remote-test-copilotcli', 'copilotcli'],
-			['remote-private-machine-codex-openai', 'codex-openai'],
-			['custom-agent-session', 'custom-provider'],
-		].map(([type, agentHostProviderId]) => ({ type, agentHostProviderId, name: type, displayName: type, description: '' })));
+		chatSessionsService.setContributions(
+			[
+				['agent-host-copilotcli', 'copilotcli'],
+				['agent-host-claude', 'claude'],
+				['agent-host-codex', 'codex'],
+				['remote-test-copilotcli', 'copilotcli'],
+				['remote-private-machine-codex-openai', 'codex-openai'],
+				['custom-agent-session', 'custom-provider']
+			].map(([type, agentHostProviderId]) => ({ type, agentHostProviderId, name: type, displayName: type, description: '' }))
+		);
 		instantiationService.stub(IChatSessionsService, chatSessionsService);
 		accepted = [];
 		userActions = [];
@@ -75,46 +77,58 @@ suite('Chat code-block action telemetry', () => {
 		selection = new Selection(1, 1, 1, 1);
 		context = createContext(URI.parse('agent-host-copilotcli:/session#chat'));
 		const model = store.add(createTextModel('const value = 1;'));
-		editor = new class extends mock<IActiveCodeEditor>() {
-			override getEditorType() { return EditorType.ICodeEditor; }
-			override hasModel(): this is IActiveCodeEditor { return true; }
-			override getModel() { return model; }
-			override getSelection() { return selection; }
-			override getSelections() { return [selection]; }
-			override focus() { }
-		};
+		editor = new (class extends mock<IActiveCodeEditor>() {
+			override getEditorType() {
+				return EditorType.ICodeEditor;
+			}
+			override hasModel(): this is IActiveCodeEditor {
+				return true;
+			}
+			override getModel() {
+				return model;
+			}
+			override getSelection() {
+				return selection;
+			}
+			override getSelections() {
+				return [selection];
+			}
+			override focus() {}
+		})();
 
 		instantiationService.stub(IAiEditTelemetryService, {
-			handleCodeAccepted: data => accepted.push(data),
+			handleCodeAccepted: data => accepted.push(data)
 		});
 		instantiationService.stub(IChatService, {
-			notifyUserAction: event => userActions.push(event),
+			notifyUserAction: event => userActions.push(event)
 		});
 		instantiationService.stub(IClipboardService, {
-			writeText: async text => { clipboardWrites.push(text); },
+			writeText: async text => {
+				clipboardWrites.push(text);
+			}
 		});
 		instantiationService.stub(ICodeEditorService, {
 			getFocusedCodeEditor: () => editor,
-			listCodeEditors: () => [editor],
+			listCodeEditors: () => [editor]
 		});
 		instantiationService.stub(IChatWidgetService, { lastFocusedWidget: undefined });
 		instantiationService.stub(IChatCodeBlockContextProviderService, {
-			providers: [{ getCodeBlockContext: () => context }],
+			providers: [{ getCodeBlockContext: () => context }]
 		});
 		instantiationService.stub(IEditorService, {
 			activeTextEditorControl: editor,
 			visibleTextEditorControls: [],
-			openEditor: async () => upcastPartial<ITextDiffEditorPane>({}),
+			openEditor: async () => upcastPartial<ITextDiffEditorPane>({})
 		});
 		instantiationService.stub(ITextFileService, {
 			files: upcastPartial<ITextFileService['files']>({ get: () => undefined }),
-			untitled: upcastPartial<ITextFileService['untitled']>({ get: () => undefined }),
+			untitled: upcastPartial<ITextFileService['untitled']>({ get: () => undefined })
 		});
 		instantiationService.stub(IBulkEditService, {
-			apply: async () => ({ isApplied: true, ariaSummary: '' }),
+			apply: async () => ({ isApplied: true, ariaSummary: '' })
 		});
 		instantiationService.stub(ILanguageService, {});
-		instantiationService.stub(IDialogService, { info: async () => { } });
+		instantiationService.stub(IDialogService, { info: async () => {} });
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.stub(IContextKeyService, {});
 	});
@@ -128,10 +142,10 @@ suite('Chat code-block action telemetry', () => {
 			element: upcastPartial<IChatResponseViewModel>({
 				sessionResource,
 				requestId: 'request-origin',
-				setVote: () => { },
+				setVote: () => {},
 				session: upcastPartial<IChatViewModel>({ getItems: () => [] }),
-				model: upcastPartial<IChatResponseModel>({}),
-			}),
+				model: upcastPartial<IChatResponseModel>({})
+			})
 		};
 	}
 
@@ -149,7 +163,7 @@ suite('Chat code-block action telemetry', () => {
 		['remote', URI.parse('remote-test-copilotcli:/session#chat'), 'session#chat', true, 'copilotcli'],
 		['hyphenated remote provider', URI.parse('remote-private-machine-codex-openai:/session#chat'), 'session#chat', true, 'codex-openai'],
 		['custom contribution', URI.parse('custom-agent-session:/session#chat'), 'custom-agent-session:/session#chat', false, 'custom-provider'],
-		['missing contribution', URI.parse('agent-host-unregistered:/session#chat'), 'agent-host-unregistered:/session#chat', true, 'unknown'],
+		['missing contribution', URI.parse('agent-host-unregistered:/session#chat'), 'agent-host-unregistered:/session#chat', true, 'unknown']
 	] as const) {
 		test(`correlates all four code-block actions for ${name}`, async () => {
 			context = createContext(resource);
@@ -159,25 +173,28 @@ suite('Chat code-block action telemetry', () => {
 			await runCommand('workbench.action.chat.insertIntoNewFile');
 			await instantiationService.createInstance(InsertCodeBlockOperation).run(context);
 
-			assert.deepStrictEqual(accepted.map(data => ({
-				method: data.acceptanceMethod,
-				requestId: data.sourceRequestId,
-				sessionId: data.chatSessionId,
-				agentSessionId: data.agentSessionId,
-				isAgentHostSession: data.isAgentHostSession,
-				provider: data.provider,
-				feature: data.feature,
-				presentation: data.presentation,
-			})), ['copyButton', 'copyManual', 'insertInNewFile', 'insertAtCursor'].map(method => ({
-				method,
-				requestId: 'request-origin',
-				sessionId,
-				agentSessionId: undefined,
-				isAgentHostSession,
-				provider,
-				feature: 'sideBarChat',
-				presentation: 'codeBlock',
-			})));
+			assert.deepStrictEqual(
+				accepted.map(data => ({
+					method: data.acceptanceMethod,
+					requestId: data.sourceRequestId,
+					sessionId: data.chatSessionId,
+					agentSessionId: data.agentSessionId,
+					isAgentHostSession: data.isAgentHostSession,
+					provider: data.provider,
+					feature: data.feature,
+					presentation: data.presentation
+				})),
+				['copyButton', 'copyManual', 'insertInNewFile', 'insertAtCursor'].map(method => ({
+					method,
+					requestId: 'request-origin',
+					sessionId,
+					agentSessionId: undefined,
+					isAgentHostSession,
+					provider,
+					feature: 'sideBarChat',
+					presentation: 'codeBlock'
+				}))
+			);
 		});
 	}
 
@@ -185,25 +202,30 @@ suite('Chat code-block action telemetry', () => {
 		assert.ok(CopyAction);
 		selection = new Selection(1, 1, 1, 6);
 		let nativeCopyCalled = false;
-		store.add(CopyAction.addImplementation(49000, 'test-native-copy', () => {
-			nativeCopyCalled = true;
-			return true;
-		}));
+		store.add(
+			CopyAction.addImplementation(49000, 'test-native-copy', () => {
+				nativeCopyCalled = true;
+				return true;
+			})
+		);
 		await CopyAction.runCommand(instantiationService, undefined);
 
-		assert.deepStrictEqual({
-			nativeCopyCalled,
-			clipboardWrites,
-			copiedCharacters: accepted[0]?.editDeltaInfo?.charsAdded,
-			requestId: accepted[0]?.sourceRequestId,
-			sessionId: accepted[0]?.chatSessionId,
-		}, {
-			nativeCopyCalled: true,
-			clipboardWrites: [],
-			copiedCharacters: 5,
-			requestId: 'request-origin',
-			sessionId: 'agent-host-copilotcli:/session#chat',
-		});
+		assert.deepStrictEqual(
+			{
+				nativeCopyCalled,
+				clipboardWrites,
+				copiedCharacters: accepted[0]?.editDeltaInfo?.charsAdded,
+				requestId: accepted[0]?.sourceRequestId,
+				sessionId: accepted[0]?.chatSessionId
+			},
+			{
+				nativeCopyCalled: true,
+				clipboardWrites: [],
+				copiedCharacters: 5,
+				requestId: 'request-origin',
+				sessionId: 'agent-host-copilotcli:/session#chat'
+			}
+		);
 	});
 
 	for (const method of ['toolbar', 'whole-block keyboard'] as const) {
@@ -211,9 +233,7 @@ suite('Chat code-block action telemetry', () => {
 			const write = new DeferredPromise<void>();
 			instantiationService.stub(IClipboardService, { writeText: () => write.p });
 			assert.ok(CopyAction);
-			const copying = method === 'toolbar'
-				? runCommand('workbench.action.chat.copyCodeBlock')
-				: CopyAction.runCommand(instantiationService, undefined);
+			const copying = method === 'toolbar' ? runCommand('workbench.action.chat.copyCodeBlock') : CopyAction.runCommand(instantiationService, undefined);
 			assert.deepStrictEqual({ accepted, userActions }, { accepted: [], userActions: [] });
 			await write.complete();
 			await copying;
@@ -221,7 +241,11 @@ suite('Chat code-block action telemetry', () => {
 		});
 
 		test(`does not report a failed ${method} clipboard write`, async () => {
-			instantiationService.stub(IClipboardService, { writeText: async () => { throw new Error('clipboard failure'); } });
+			instantiationService.stub(IClipboardService, {
+				writeText: async () => {
+					throw new Error('clipboard failure');
+				}
+			});
 			await assert.rejects(async () => {
 				if (method === 'toolbar') {
 					await runCommand('workbench.action.chat.copyCodeBlock');
@@ -237,7 +261,11 @@ suite('Chat code-block action telemetry', () => {
 	test('does not report insertion without an editor', async () => {
 		instantiationService.stub(IEditorService, { activeTextEditorControl: undefined, visibleTextEditorControls: [] });
 		let notified = false;
-		instantiationService.stub(IDialogService, { info: async () => { notified = true; } });
+		instantiationService.stub(IDialogService, {
+			info: async () => {
+				notified = true;
+			}
+		});
 		await instantiationService.createInstance(InsertCodeBlockOperation).run(context);
 		assert.deepStrictEqual({ accepted, userActions, notified }, { accepted: [], userActions: [], notified: true });
 	});
@@ -245,11 +273,15 @@ suite('Chat code-block action telemetry', () => {
 	test('does not report insertion into a read-only text file', async () => {
 		instantiationService.stub(ITextFileService, {
 			files: upcastPartial<ITextFileService['files']>({
-				get: () => upcastPartial<NonNullable<ReturnType<ITextFileService['files']['get']>>>({ isReadonly: () => true }),
-			}),
+				get: () => upcastPartial<NonNullable<ReturnType<ITextFileService['files']['get']>>>({ isReadonly: () => true })
+			})
 		});
 		let notified = false;
-		instantiationService.stub(IDialogService, { info: async () => { notified = true; } });
+		instantiationService.stub(IDialogService, {
+			info: async () => {
+				notified = true;
+			}
+		});
 		await instantiationService.createInstance(InsertCodeBlockOperation).run(context);
 		assert.deepStrictEqual({ accepted, userActions, notified }, { accepted: [], userActions: [], notified: true });
 	});
@@ -267,19 +299,22 @@ suite('Chat code-block action telemetry', () => {
 				instantiationService.stub(IEditorService, {
 					activeEditorPane: upcastPartial<IVisibleEditorPane>({
 						getId: () => NOTEBOOK_EDITOR_ID,
-						getControl: () => notebookEditor,
+						getControl: () => notebookEditor
 					}),
-					visibleTextEditorControls: [],
+					visibleTextEditorControls: []
 				});
 				instantiationService.stub(ILanguageService, accessor.get(ILanguageService));
 				await instantiationService.createInstance(InsertCodeBlockOperation).run(context);
-				assert.deepStrictEqual({
-					cells: viewModel.viewCells.map(cell => cell.getText()),
-					methods: accepted.map(data => data.acceptanceMethod),
-					userActionCount: userActions.length,
-				}, isReadOnly
-					? { cells: ['before'], methods: [], userActionCount: 0 }
-					: { cells: ['before', context.code], methods: ['insertAtCursor'], userActionCount: 1 });
+				assert.deepStrictEqual(
+					{
+						cells: viewModel.viewCells.map(cell => cell.getText()),
+						methods: accepted.map(data => data.acceptanceMethod),
+						userActionCount: userActions.length
+					},
+					isReadOnly
+						? { cells: ['before'], methods: [], userActionCount: 0 }
+						: { cells: ['before', context.code], methods: ['insertAtCursor'], userActionCount: 1 }
+				);
 			});
 		});
 	}
@@ -288,21 +323,32 @@ suite('Chat code-block action telemetry', () => {
 		instantiationService.stub(IEditorService, {
 			activeEditorPane: upcastPartial<IVisibleEditorPane>({
 				getId: () => NOTEBOOK_EDITOR_ID,
-				getControl: () => upcastPartial<INotebookEditor>({
-					hasModel(): this is IActiveNotebookEditor { return true; },
-					isReadOnly: true,
-				}),
+				getControl: () =>
+					upcastPartial<INotebookEditor>({
+						hasModel(): this is IActiveNotebookEditor {
+							return true;
+						},
+						isReadOnly: true
+					})
 			}),
-			visibleTextEditorControls: [],
+			visibleTextEditorControls: []
 		});
 		let notified = false;
-		instantiationService.stub(IDialogService, { info: async () => { notified = true; } });
+		instantiationService.stub(IDialogService, {
+			info: async () => {
+				notified = true;
+			}
+		});
 		await instantiationService.createInstance(InsertCodeBlockOperation).run(context);
 		assert.deepStrictEqual({ accepted, userActions, notified }, { accepted: [], userActions: [], notified: true });
 	});
 
 	test('propagates failed bulk edits without reporting acceptance', async () => {
-		instantiationService.stub(IBulkEditService, { apply: async () => { throw new Error('edit failure'); } });
+		instantiationService.stub(IBulkEditService, {
+			apply: async () => {
+				throw new Error('edit failure');
+			}
+		});
 		await assert.rejects(() => instantiationService.createInstance(InsertCodeBlockOperation).run(context), /edit failure/);
 		assert.deepStrictEqual({ accepted, userActions }, { accepted: [], userActions: [] });
 	});
@@ -314,7 +360,11 @@ suite('Chat code-block action telemetry', () => {
 	});
 
 	test('propagates new-file failures without reporting acceptance', async () => {
-		instantiationService.stub(IEditorService, { openEditor: async () => { throw new Error('open failure'); } });
+		instantiationService.stub(IEditorService, {
+			openEditor: async () => {
+				throw new Error('open failure');
+			}
+		});
 		await assert.rejects(() => runCommand('workbench.action.chat.insertIntoNewFile'), /open failure/);
 		assert.deepStrictEqual({ accepted, userActions }, { accepted: [], userActions: [] });
 	});
@@ -323,7 +373,7 @@ suite('Chat code-block action telemetry', () => {
 suite('Chat code-block navigation', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let actions: IDisposable;
-	suiteSetup(() => actions = registerChatCodeBlockActions());
+	suiteSetup(() => (actions = registerChatCodeBlockActions()));
 	suiteTeardown(() => actions.dispose());
 
 	for (const reverse of [false, true]) {
@@ -336,8 +386,8 @@ suite('Chat code-block navigation', () => {
 			const model = store.add(createTextModel('const value = 1;'));
 			const editor = upcastPartial<ICodeEditor>({ getModel: () => model });
 			let focusedEditor: ICodeEditor | undefined;
-			const response = upcastPartial<IChatResponseViewModel>({ id: 'preview-response', setVote: () => { } });
-			const otherResponse = upcastPartial<IChatResponseViewModel>({ id: 'other-response', setVote: () => { } });
+			const response = upcastPartial<IChatResponseViewModel>({ id: 'preview-response', setVote: () => {} });
+			const otherResponse = upcastPartial<IChatResponseViewModel>({ id: 'other-response', setVote: () => {} });
 			const visited: number[] = [];
 			const revealed: string[] = [];
 			const blocks: IChatCodeBlockInfo[] = controls.map((control, index) => ({
@@ -347,12 +397,14 @@ suite('Chat code-block navigation', () => {
 				chatSessionResource: URI.parse('chat-session:/navigation'),
 				codemapperUri: undefined,
 				uri: index === 1 ? model.uri : undefined,
-				get isFocused() { return index !== 1 && mainWindow.document.activeElement === control; },
+				get isFocused() {
+					return index !== 1 && mainWindow.document.activeElement === control;
+				},
 				focus: () => {
 					control.focus();
 					focusedEditor = index === 1 ? editor : undefined;
 					visited.push(index);
-				},
+				}
 			}));
 			instantiation.stub(ICodeEditorService, { getFocusedCodeEditor: () => focusedEditor ?? null });
 			instantiation.stub(IChatWidgetService, {
@@ -360,11 +412,11 @@ suite('Chat code-block navigation', () => {
 					inputEditor: upcastPartial<ICodeEditor>({ hasWidgetFocus: () => false }),
 					viewModel: upcastPartial<IChatViewModel>({ getItems: () => [response, otherResponse] }),
 					getFocus: () => otherResponse,
-					getElementFromNode: node => container.contains(node) ? response : undefined,
-					getCodeBlockInfoForEditor: uri => isEqual(uri, model.uri) ? blocks[1] : undefined,
-					getCodeBlockInfosForResponse: item => item === response ? blocks : [],
-					reveal: item => revealed.push(item.id),
-				}),
+					getElementFromNode: node => (container.contains(node) ? response : undefined),
+					getCodeBlockInfoForEditor: uri => (isEqual(uri, model.uri) ? blocks[1] : undefined),
+					getCodeBlockInfosForResponse: item => (item === response ? blocks : []),
+					reveal: item => revealed.push(item.id)
+				})
 			});
 			controls[reverse ? 2 : 0].focus();
 			const command = CommandsRegistry.getCommand(`workbench.action.chat.${reverse ? 'previous' : 'next'}CodeBlock`);
@@ -372,10 +424,13 @@ suite('Chat code-block navigation', () => {
 			for (let step = 0; step < 3; step++) {
 				await command.handler(instantiation);
 			}
-			assert.deepStrictEqual({ visited, revealed }, {
-				visited: reverse ? [1, 0, 2] : [1, 2, 0],
-				revealed: [response.id, response.id, response.id],
-			});
+			assert.deepStrictEqual(
+				{ visited, revealed },
+				{
+					visited: reverse ? [1, 0, 2] : [1, 2, 0],
+					revealed: [response.id, response.id, response.id]
+				}
+			);
 		});
 	}
 });

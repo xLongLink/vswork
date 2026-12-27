@@ -30,7 +30,7 @@ export const OTLP_CHANNEL_SCHEME = 'ahp-otlp';
  * coarse "minimum severity" bucket.
  */
 export const OTLP_LOG_LEVELS = ['trace', 'debug', 'info', 'warn', 'error', 'fatal'] as const;
-export type OtlpLogLevelName = typeof OTLP_LOG_LEVELS[number];
+export type OtlpLogLevelName = (typeof OTLP_LOG_LEVELS)[number];
 
 /**
  * Lowest [OTLP `SeverityNumber`](https://opentelemetry.io/docs/specs/otel/logs/data-model/#field-severitynumber)
@@ -39,12 +39,18 @@ export type OtlpLogLevelName = typeof OTLP_LOG_LEVELS[number];
  */
 export function levelToSeverityNumber(level: OtlpLogLevelName): number {
 	switch (level) {
-		case 'trace': return 1;
-		case 'debug': return 5;
-		case 'info': return 9;
-		case 'warn': return 13;
-		case 'error': return 17;
-		case 'fatal': return 21;
+		case 'trace':
+			return 1;
+		case 'debug':
+			return 5;
+		case 'info':
+			return 9;
+		case 'warn':
+			return 13;
+		case 'error':
+			return 17;
+		case 'fatal':
+			return 21;
 	}
 }
 
@@ -55,7 +61,7 @@ export function levelToSeverityNumber(level: OtlpLogLevelName): number {
  */
 export function parseOtlpLogLevel(value: string): OtlpLogLevelName | undefined {
 	const lower = value.toLowerCase();
-	return (OTLP_LOG_LEVELS as readonly string[]).includes(lower) ? lower as OtlpLogLevelName : undefined;
+	return (OTLP_LOG_LEVELS as readonly string[]).includes(lower) ? (lower as OtlpLogLevelName) : undefined;
 }
 
 /**
@@ -64,11 +70,16 @@ export function parseOtlpLogLevel(value: string): OtlpLogLevelName | undefined {
  */
 export function logLevelToOtlpSeverity(level: LogLevel): { severityNumber: number; severityText: OtlpLogLevelName } {
 	switch (level) {
-		case LogLevel.Trace: return { severityNumber: 1, severityText: 'trace' };
-		case LogLevel.Debug: return { severityNumber: 5, severityText: 'debug' };
-		case LogLevel.Info: return { severityNumber: 9, severityText: 'info' };
-		case LogLevel.Warning: return { severityNumber: 13, severityText: 'warn' };
-		case LogLevel.Error: return { severityNumber: 17, severityText: 'error' };
+		case LogLevel.Trace:
+			return { severityNumber: 1, severityText: 'trace' };
+		case LogLevel.Debug:
+			return { severityNumber: 5, severityText: 'debug' };
+		case LogLevel.Info:
+			return { severityNumber: 9, severityText: 'info' };
+		case LogLevel.Warning:
+			return { severityNumber: 13, severityText: 'warn' };
+		case LogLevel.Error:
+			return { severityNumber: 17, severityText: 'error' };
 		case LogLevel.Off:
 			// `Off` is filtered out before we ever reach this function — but
 			// pick a sentinel so callers can defend if they get here anyway.
@@ -96,10 +107,18 @@ export function logLevelToOtlpLevelName(level: LogLevel): OtlpLogLevelName | und
  * through.
  */
 export function severityNumberToLogLevel(severityNumber: number): LogLevel {
-	if (severityNumber >= 17) { return LogLevel.Error; }
-	if (severityNumber >= 13) { return LogLevel.Warning; }
-	if (severityNumber >= 9) { return LogLevel.Info; }
-	if (severityNumber >= 5) { return LogLevel.Debug; }
+	if (severityNumber >= 17) {
+		return LogLevel.Error;
+	}
+	if (severityNumber >= 13) {
+		return LogLevel.Warning;
+	}
+	if (severityNumber >= 9) {
+		return LogLevel.Info;
+	}
+	if (severityNumber >= 5) {
+		return LogLevel.Debug;
+	}
 	return LogLevel.Trace;
 }
 
@@ -123,7 +142,7 @@ export type OtelAttributeValue = string | number | boolean;
  *   keeping the body free of serialised JSON.
  */
 export class OtelData {
-	constructor(readonly attributes: Readonly<Record<string, OtelAttributeValue>>) { }
+	constructor(readonly attributes: Readonly<Record<string, OtelAttributeValue>>) {}
 
 	toJSON(): Readonly<Record<string, OtelAttributeValue>> {
 		return this.attributes;
@@ -168,7 +187,6 @@ export interface IOtlpLogRecord {
  * connected clients and their subscribed severity).
  */
 export class OtlpLogEmitter extends Disposable {
-
 	private readonly _onDidLog = this._register(new Emitter<IOtlpLogRecord>());
 	readonly onDidLog: Event<IOtlpLogRecord> = this._onDidLog.event;
 
@@ -185,10 +203,9 @@ export class OtlpLogEmitter extends Disposable {
  * call is mirrored to OTLP subscribers without duplicating call sites.
  */
 export class OtlpEmitterLogger extends AbstractMessageLogger {
-
 	constructor(
 		private readonly _emitter: OtlpLogEmitter,
-		initialLevel: LogLevel = LogLevel.Trace,
+		initialLevel: LogLevel = LogLevel.Trace
 	) {
 		super();
 		// Default to `Trace` so the parent `LogService`'s level check is
@@ -224,7 +241,7 @@ export class OtlpEmitterLogger extends AbstractMessageLogger {
 
 	override error(message: string | Error, ...args: unknown[]): void {
 		if (this.canLog(LogLevel.Error)) {
-			const head = message instanceof Error ? message.stack ?? message.message : message;
+			const head = message instanceof Error ? (message.stack ?? message.message) : message;
 			this._emit(LogLevel.Error, head, args);
 		}
 	}
@@ -256,7 +273,7 @@ export class OtlpEmitterLogger extends AbstractMessageLogger {
 			severityNumber,
 			severityText,
 			body: format([message, ...args], verbose),
-			...(attributes ? { attributes } : undefined),
+			...(attributes ? { attributes } : undefined)
 		});
 	}
 }
@@ -293,12 +310,12 @@ export function toResourceLogsPayloadBatch(records: readonly IOtlpLogRecord[]): 
 							severityNumber: r.severityNumber,
 							severityText: r.severityText,
 							body: { stringValue: r.body },
-							...(r.attributes ? { attributes: attributesToOtlp(r.attributes) } : undefined),
-						})),
-					},
-				],
-			},
-		],
+							...(r.attributes ? { attributes: attributesToOtlp(r.attributes) } : undefined)
+						}))
+					}
+				]
+			}
+		]
 	};
 }
 
@@ -354,14 +371,10 @@ function coerceLogRecord(raw: unknown): IOtlpLogRecord | undefined {
 	const severityNumber = typeof r.severityNumber === 'number' ? r.severityNumber : 0;
 	const severityTextRaw = typeof r.severityText === 'string' ? r.severityText.toLowerCase() : '';
 	const severityText = parseOtlpLogLevel(severityTextRaw) ?? severityNameFromNumber(severityNumber);
-	const timeUnixNano = typeof r.timeUnixNano === 'string'
-		? r.timeUnixNano
-		: typeof r.observedTimeUnixNano === 'string' ? r.observedTimeUnixNano : '0';
+	const timeUnixNano = typeof r.timeUnixNano === 'string' ? r.timeUnixNano : typeof r.observedTimeUnixNano === 'string' ? r.observedTimeUnixNano : '0';
 	const body = extractBody(r.body);
 	const attributes = otlpToAttributes(r.attributes);
-	return attributes
-		? { timeUnixNano, severityNumber, severityText, body, attributes }
-		: { timeUnixNano, severityNumber, severityText, body };
+	return attributes ? { timeUnixNano, severityNumber, severityText, body, attributes } : { timeUnixNano, severityNumber, severityText, body };
 }
 
 /**
@@ -374,9 +387,12 @@ function attributesToOtlp(attributes: Readonly<Record<string, OtelAttributeValue
 
 function toAnyValue(value: OtelAttributeValue): Record<string, unknown> {
 	switch (typeof value) {
-		case 'boolean': return { boolValue: value };
-		case 'number': return Number.isInteger(value) ? { intValue: String(value) } : { doubleValue: value };
-		default: return { stringValue: value };
+		case 'boolean':
+			return { boolValue: value };
+		case 'number':
+			return Number.isInteger(value) ? { intValue: String(value) } : { doubleValue: value };
+		default:
+			return { stringValue: value };
 	}
 }
 
@@ -411,23 +427,41 @@ function fromAnyValue(value: unknown): OtelAttributeValue | undefined {
 		return undefined;
 	}
 	const v = value as Record<string, unknown>;
-	if (typeof v.stringValue === 'string') { return v.stringValue; }
-	if (typeof v.boolValue === 'boolean') { return v.boolValue; }
-	if (typeof v.intValue === 'number') { return Number.isSafeInteger(v.intValue) ? v.intValue : undefined; }
+	if (typeof v.stringValue === 'string') {
+		return v.stringValue;
+	}
+	if (typeof v.boolValue === 'boolean') {
+		return v.boolValue;
+	}
+	if (typeof v.intValue === 'number') {
+		return Number.isSafeInteger(v.intValue) ? v.intValue : undefined;
+	}
 	if (typeof v.intValue === 'string') {
 		const parsed = Number(v.intValue);
 		return Number.isSafeInteger(parsed) ? parsed : undefined;
 	}
-	if (typeof v.doubleValue === 'number') { return Number.isFinite(v.doubleValue) ? v.doubleValue : undefined; }
+	if (typeof v.doubleValue === 'number') {
+		return Number.isFinite(v.doubleValue) ? v.doubleValue : undefined;
+	}
 	return undefined;
 }
 
 function severityNameFromNumber(n: number): OtlpLogLevelName {
-	if (n >= 21) { return 'fatal'; }
-	if (n >= 17) { return 'error'; }
-	if (n >= 13) { return 'warn'; }
-	if (n >= 9) { return 'info'; }
-	if (n >= 5) { return 'debug'; }
+	if (n >= 21) {
+		return 'fatal';
+	}
+	if (n >= 17) {
+		return 'error';
+	}
+	if (n >= 13) {
+		return 'warn';
+	}
+	if (n >= 9) {
+		return 'info';
+	}
+	if (n >= 5) {
+		return 'debug';
+	}
 	return 'trace';
 }
 

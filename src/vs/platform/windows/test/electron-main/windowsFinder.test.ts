@@ -21,7 +21,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { FocusMode, IApplicationBadge } from '../../../native/common/native.js';
 
 suite('WindowsFinder', () => {
-
 	const fixturesFolder = FileAccess.asFileUri('vs/platform/windows/test/electron-main/fixtures').fsPath;
 
 	const testWorkspace: IWorkspaceIdentifier = {
@@ -29,11 +28,17 @@ suite('WindowsFinder', () => {
 		configPath: URI.file(join(fixturesFolder, 'workspaces.json'))
 	};
 
-	const testWorkspaceFolders = toWorkspaceFolders([{ path: join(fixturesFolder, 'vscode_workspace_1_folder') }, { path: join(fixturesFolder, 'vscode_workspace_2_folder') }], testWorkspace.configPath, extUriBiasedIgnorePathCase);
-	const localWorkspaceResolver = async (workspace: IWorkspaceIdentifier) => { return workspace === testWorkspace ? { id: testWorkspace.id, configPath: workspace.configPath, folders: testWorkspaceFolders } : undefined; };
+	const testWorkspaceFolders = toWorkspaceFolders(
+		[{ path: join(fixturesFolder, 'vscode_workspace_1_folder') }, { path: join(fixturesFolder, 'vscode_workspace_2_folder') }],
+		testWorkspace.configPath,
+		extUriBiasedIgnorePathCase
+	);
+	const localWorkspaceResolver = async (workspace: IWorkspaceIdentifier) => {
+		return workspace === testWorkspace ? { id: testWorkspace.id, configPath: workspace.configPath, folders: testWorkspaceFolders } : undefined;
+	};
 
 	function createTestCodeWindow(options: { lastFocusTime: number; openedFolderUri?: URI; openedWorkspace?: IWorkspaceIdentifier }): ICodeWindow {
-		return new class implements ICodeWindow {
+		return new (class implements ICodeWindow {
 			readonly onWillLoad: Event<ILoadEvent> = Event.None;
 			onDidMaximize = Event.None;
 			onDidUnmaximize = Event.None;
@@ -58,41 +63,88 @@ suite('WindowsFinder', () => {
 			isReady = true;
 			assignmentContext: string | undefined;
 
-			ready(): Promise<ICodeWindow> { throw new Error('Method not implemented.'); }
-			setReady(): void { throw new Error('Method not implemented.'); }
-			setAssignmentContext(assignmentContext: string | undefined): void { throw new Error('Method not implemented.'); }
-			addTabbedWindow(window: ICodeWindow): void { throw new Error('Method not implemented.'); }
-			load(config: INativeWindowConfiguration, options: { isReload?: boolean }): void { throw new Error('Method not implemented.'); }
-			reload(cli?: NativeParsedArgs): void { throw new Error('Method not implemented.'); }
-			focus(options?: { mode: FocusMode }): void { throw new Error('Method not implemented.'); }
-			close(): void { throw new Error('Method not implemented.'); }
-			getBounds(): Electron.Rectangle { throw new Error('Method not implemented.'); }
-			send(channel: string, ...args: unknown[]): void { throw new Error('Method not implemented.'); }
-			sendWhenReady(channel: string, token: CancellationToken, ...args: unknown[]): void { throw new Error('Method not implemented.'); }
-			toggleFullScreen(): void { throw new Error('Method not implemented.'); }
-			handleTitleDoubleClick(): void { throw new Error('Method not implemented.'); }
-			setRepresentedFilename(name: string): void { throw new Error('Method not implemented.'); }
-			getRepresentedFilename(): string | undefined { throw new Error('Method not implemented.'); }
-			setDocumentEdited(edited: boolean): void { throw new Error('Method not implemented.'); }
-			isDocumentEdited(): boolean { throw new Error('Method not implemented.'); }
-			setApplicationBadge(badge: IApplicationBadge | undefined): void { throw new Error('Method not implemented.'); }
-			updateTouchBar(items: UriDto<ICommandAction>[][]): void { throw new Error('Method not implemented.'); }
-			serializeWindowState(): IWindowState { throw new Error('Method not implemented'); }
-			updateWindowControls(options: { height?: number | undefined; backgroundColor?: string | undefined; foregroundColor?: string | undefined; dimmed?: boolean | undefined }): void { throw new Error('Method not implemented.'); }
-			notifyZoomLevel(level: number): void { throw new Error('Method not implemented.'); }
-			matches(webContents: Electron.WebContents): boolean { throw new Error('Method not implemented.'); }
-			dispose(): void { }
-		};
+			ready(): Promise<ICodeWindow> {
+				throw new Error('Method not implemented.');
+			}
+			setReady(): void {
+				throw new Error('Method not implemented.');
+			}
+			setAssignmentContext(assignmentContext: string | undefined): void {
+				throw new Error('Method not implemented.');
+			}
+			addTabbedWindow(window: ICodeWindow): void {
+				throw new Error('Method not implemented.');
+			}
+			load(config: INativeWindowConfiguration, options: { isReload?: boolean }): void {
+				throw new Error('Method not implemented.');
+			}
+			reload(cli?: NativeParsedArgs): void {
+				throw new Error('Method not implemented.');
+			}
+			focus(options?: { mode: FocusMode }): void {
+				throw new Error('Method not implemented.');
+			}
+			close(): void {
+				throw new Error('Method not implemented.');
+			}
+			getBounds(): Electron.Rectangle {
+				throw new Error('Method not implemented.');
+			}
+			send(channel: string, ...args: unknown[]): void {
+				throw new Error('Method not implemented.');
+			}
+			sendWhenReady(channel: string, token: CancellationToken, ...args: unknown[]): void {
+				throw new Error('Method not implemented.');
+			}
+			toggleFullScreen(): void {
+				throw new Error('Method not implemented.');
+			}
+			handleTitleDoubleClick(): void {
+				throw new Error('Method not implemented.');
+			}
+			setRepresentedFilename(name: string): void {
+				throw new Error('Method not implemented.');
+			}
+			getRepresentedFilename(): string | undefined {
+				throw new Error('Method not implemented.');
+			}
+			setDocumentEdited(edited: boolean): void {
+				throw new Error('Method not implemented.');
+			}
+			isDocumentEdited(): boolean {
+				throw new Error('Method not implemented.');
+			}
+			setApplicationBadge(badge: IApplicationBadge | undefined): void {
+				throw new Error('Method not implemented.');
+			}
+			updateTouchBar(items: UriDto<ICommandAction>[][]): void {
+				throw new Error('Method not implemented.');
+			}
+			serializeWindowState(): IWindowState {
+				throw new Error('Method not implemented');
+			}
+			updateWindowControls(options: {
+				height?: number | undefined;
+				backgroundColor?: string | undefined;
+				foregroundColor?: string | undefined;
+				dimmed?: boolean | undefined;
+			}): void {
+				throw new Error('Method not implemented.');
+			}
+			notifyZoomLevel(level: number): void {
+				throw new Error('Method not implemented.');
+			}
+			matches(webContents: Electron.WebContents): boolean {
+				throw new Error('Method not implemented.');
+			}
+			dispose(): void {}
+		})();
 	}
 
 	const vscodeFolderWindow: ICodeWindow = createTestCodeWindow({ lastFocusTime: 1, openedFolderUri: URI.file(join(fixturesFolder, 'vscode_folder')) });
 	const lastActiveWindow: ICodeWindow = createTestCodeWindow({ lastFocusTime: 3, openedFolderUri: undefined });
 	const noVscodeFolderWindow: ICodeWindow = createTestCodeWindow({ lastFocusTime: 2, openedFolderUri: URI.file(join(fixturesFolder, 'no_vscode_folder')) });
-	const windows: ICodeWindow[] = [
-		vscodeFolderWindow,
-		lastActiveWindow,
-		noVscodeFolderWindow,
-	];
+	const windows: ICodeWindow[] = [vscodeFolderWindow, lastActiveWindow, noVscodeFolderWindow];
 
 	test('New window without folder when no windows exist', async () => {
 		assert.strictEqual(await findWindowOnFile([], URI.file('nonexisting'), localWorkspaceResolver), undefined);
@@ -100,23 +152,52 @@ suite('WindowsFinder', () => {
 	});
 
 	test('Existing window with folder', async () => {
-		assert.strictEqual(await findWindowOnFile(windows, URI.file(join(fixturesFolder, 'no_vscode_folder', 'file.txt')), localWorkspaceResolver), noVscodeFolderWindow);
+		assert.strictEqual(
+			await findWindowOnFile(windows, URI.file(join(fixturesFolder, 'no_vscode_folder', 'file.txt')), localWorkspaceResolver),
+			noVscodeFolderWindow
+		);
 
-		assert.strictEqual(await findWindowOnFile(windows, URI.file(join(fixturesFolder, 'vscode_folder', 'file.txt')), localWorkspaceResolver), vscodeFolderWindow);
+		assert.strictEqual(
+			await findWindowOnFile(windows, URI.file(join(fixturesFolder, 'vscode_folder', 'file.txt')), localWorkspaceResolver),
+			vscodeFolderWindow
+		);
 
-		const window: ICodeWindow = createTestCodeWindow({ lastFocusTime: 1, openedFolderUri: URI.file(join(fixturesFolder, 'vscode_folder', 'nested_folder')) });
-		assert.strictEqual(await findWindowOnFile([window], URI.file(join(fixturesFolder, 'vscode_folder', 'nested_folder', 'subfolder', 'file.txt')), localWorkspaceResolver), window);
+		const window: ICodeWindow = createTestCodeWindow({
+			lastFocusTime: 1,
+			openedFolderUri: URI.file(join(fixturesFolder, 'vscode_folder', 'nested_folder'))
+		});
+		assert.strictEqual(
+			await findWindowOnFile([window], URI.file(join(fixturesFolder, 'vscode_folder', 'nested_folder', 'subfolder', 'file.txt')), localWorkspaceResolver),
+			window
+		);
 	});
 
 	test('More specific existing window wins', async () => {
 		const window: ICodeWindow = createTestCodeWindow({ lastFocusTime: 2, openedFolderUri: URI.file(join(fixturesFolder, 'no_vscode_folder')) });
-		const nestedFolderWindow: ICodeWindow = createTestCodeWindow({ lastFocusTime: 1, openedFolderUri: URI.file(join(fixturesFolder, 'no_vscode_folder', 'nested_folder')) });
-		assert.strictEqual(await findWindowOnFile([window, nestedFolderWindow], URI.file(join(fixturesFolder, 'no_vscode_folder', 'nested_folder', 'subfolder', 'file.txt')), localWorkspaceResolver), nestedFolderWindow);
+		const nestedFolderWindow: ICodeWindow = createTestCodeWindow({
+			lastFocusTime: 1,
+			openedFolderUri: URI.file(join(fixturesFolder, 'no_vscode_folder', 'nested_folder'))
+		});
+		assert.strictEqual(
+			await findWindowOnFile(
+				[window, nestedFolderWindow],
+				URI.file(join(fixturesFolder, 'no_vscode_folder', 'nested_folder', 'subfolder', 'file.txt')),
+				localWorkspaceResolver
+			),
+			nestedFolderWindow
+		);
 	});
 
 	test('Workspace folder wins', async () => {
 		const window: ICodeWindow = createTestCodeWindow({ lastFocusTime: 1, openedWorkspace: testWorkspace });
-		assert.strictEqual(await findWindowOnFile([window], URI.file(join(fixturesFolder, 'vscode_workspace_2_folder', 'nested_vscode_folder', 'subfolder', 'file.txt')), localWorkspaceResolver), window);
+		assert.strictEqual(
+			await findWindowOnFile(
+				[window],
+				URI.file(join(fixturesFolder, 'vscode_workspace_2_folder', 'nested_vscode_folder', 'subfolder', 'file.txt')),
+				localWorkspaceResolver
+			),
+			window
+		);
 	});
 
 	test('Window on the requested path, not a restored one', () => {
@@ -130,9 +211,12 @@ suite('WindowsFinder', () => {
 			findWindowOnRequestedPath(usedWindows, [{ fileUri: file }], noVscodeFolderWindow),
 			// A requested path that doesn't exist isn't resolved, so a single restored window must not be picked
 			findWindowOnRequestedPath([vscodeFolderWindow], [], undefined),
-			findWindowOnRequestedPath(usedWindows, [{ workspace: vscodeFolder }, { workspace: testWorkspace }], undefined),
+			findWindowOnRequestedPath(usedWindows, [{ workspace: vscodeFolder }, { workspace: testWorkspace }], undefined)
 		];
-		assert.deepStrictEqual(found.map(window => window ? usedWindows.indexOf(window) : -1), [0, 2, 1, -1, -1]);
+		assert.deepStrictEqual(
+			found.map(window => (window ? usedWindows.indexOf(window) : -1)),
+			[0, 2, 1, -1, -1]
+		);
 	});
 
 	ensureNoDisposablesAreLeakedInTestSuite();

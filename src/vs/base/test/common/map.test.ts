@@ -10,7 +10,6 @@ import { URI } from '../../common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('Map', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('LinkedMap - Simple', () => {
@@ -545,31 +544,34 @@ suite('Map', () => {
 		const afterCopy = {
 			entries: Array.from(copy),
 			has: [copy.has(fileA), copy.has(fileAUpper)],
-			values: [copy.get(fileA), copy.get(fileAUpper)],
+			values: [copy.get(fileA), copy.get(fileAUpper)]
 		};
 
 		copy.set(fileAUpper, 2);
 		const afterSet = {
 			entries: Array.from(copy),
 			values: [copy.get(fileA), copy.get(fileAUpper)],
-			original: Array.from(original),
+			original: Array.from(original)
 		};
 
 		const deleted = copy.delete(fileA);
 
-		assert.deepStrictEqual({
-			afterCopy,
-			afterSet,
-			deleted,
-			afterDelete: { size: copy.size, has: copy.has(fileAUpper) },
-			original: Array.from(original),
-		}, {
-			afterCopy: { entries: [[fileA, 1]], has: [true, true], values: [1, 1] },
-			afterSet: { entries: [[fileAUpper, 2]], values: [2, 2], original: [[fileA, 1]] },
-			deleted: true,
-			afterDelete: { size: 0, has: false },
-			original: [[fileA, 1]],
-		});
+		assert.deepStrictEqual(
+			{
+				afterCopy,
+				afterSet,
+				deleted,
+				afterDelete: { size: copy.size, has: copy.has(fileAUpper) },
+				original: Array.from(original)
+			},
+			{
+				afterCopy: { entries: [[fileA, 1]], has: [true, true], values: [1, 1] },
+				afterSet: { entries: [[fileAUpper, 2]], values: [2, 2], original: [[fileA, 1]] },
+				deleted: true,
+				afterDelete: { size: 0, has: false },
+				original: [[fileA, 1]]
+			}
+		);
 	});
 
 	test('ResourceMap - clone with new toKey re-keys entries', function () {
@@ -715,7 +717,6 @@ suite('BidirectionalMap', () => {
 });
 
 suite('SetMap', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('add and get', () => {
@@ -744,7 +745,7 @@ suite('SetMap', () => {
 		setMap.add('a', 2);
 		setMap.add('b', 3);
 		let sum = 0;
-		setMap.forEach('a', value => sum += value);
+		setMap.forEach('a', value => (sum += value));
 		assert.strictEqual(sum, 3);
 	});
 
@@ -836,17 +837,6 @@ suite('NKeyMap', () => {
 		map.set(2, 'b', 'a', 'r');
 		map.set(3, 'b', 'a', 'z');
 		map.set(3, 'b', 'o', 'o');
-		assert.strictEqual(map.toString(), [
-			'f: ',
-			'  o: ',
-			'    o: 1',
-			'b: ',
-			'  a: ',
-			'    r: 2',
-			'    z: 3',
-			'  o: ',
-			'    o: 3',
-			'',
-		].join('\n'));
+		assert.strictEqual(map.toString(), ['f: ', '  o: ', '    o: 1', 'b: ', '  a: ', '    r: 2', '    z: 3', '  o: ', '    o: 3', ''].join('\n'));
 	});
 });

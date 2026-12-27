@@ -19,16 +19,24 @@ import { IOpenerService, OpenOptions } from '../../../../../platform/opener/comm
 import { IPickOptions, IQuickInputService, IQuickPickItem, QuickPickInput } from '../../../../../platform/quickinput/common/quickInput.js';
 import { ExternalUriOpenerService, IExternalOpenerProvider, IExternalUriOpener, ILinkHandler } from '../../common/externalUriOpenerService.js';
 
-
 class MockQuickInputService implements Partial<IQuickInputService> {
+	constructor(private readonly pickIndex: number) {}
 
-	constructor(
-		private readonly pickIndex: number
-	) { }
-
-	public pick<T extends IQuickPickItem>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: IPickOptions<T> & { canPickMany: true }, token?: CancellationToken): Promise<T[]>;
-	public pick<T extends IQuickPickItem>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: IPickOptions<T> & { canPickMany: false }, token?: CancellationToken): Promise<T>;
-	public async pick<T extends IQuickPickItem>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: Omit<IPickOptions<T>, 'canPickMany'>, token?: CancellationToken): Promise<T | undefined> {
+	public pick<T extends IQuickPickItem>(
+		picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+		options?: IPickOptions<T> & { canPickMany: true },
+		token?: CancellationToken
+	): Promise<T[]>;
+	public pick<T extends IQuickPickItem>(
+		picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+		options?: IPickOptions<T> & { canPickMany: false },
+		token?: CancellationToken
+	): Promise<T>;
+	public async pick<T extends IQuickPickItem>(
+		picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+		options?: Omit<IPickOptions<T>, 'canPickMany'>,
+		token?: CancellationToken
+	): Promise<T | undefined> {
 		const resolvedPicks = await picks;
 		const item = resolvedPicks[this.pickIndex];
 		if (item.type === 'separator') {
@@ -36,7 +44,6 @@ class MockQuickInputService implements Partial<IQuickInputService> {
 		}
 		return item;
 	}
-
 }
 
 suite('ExternalUriOpenerService', () => {
@@ -48,18 +55,22 @@ suite('ExternalUriOpenerService', () => {
 
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
 		instantiationService.stub(IOpenerService, {
-			registerExternalOpener: () => { return Disposable.None; }
+			registerExternalOpener: () => {
+				return Disposable.None;
+			}
 		});
 	});
 
 	test('Should not open if there are no openers', async () => {
 		const externalUriOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
 
-		externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-			async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-				// noop
-			}
-		});
+		externalUriOpenerService.registerExternalOpenerProvider(
+			new (class implements IExternalOpenerProvider {
+				async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+					// noop
+				}
+			})()
+		);
 
 		const uri = URI.parse('http://contoso.com');
 		const didOpen = await externalUriOpenerService.openExternal(uri.toString(), { sourceUri: uri, sourceHref: uri.toString() }, CancellationToken.None);
@@ -73,29 +84,35 @@ suite('ExternalUriOpenerService', () => {
 
 		let openedWithEnabled = false;
 		let viewColumn: ViewColumn | undefined;
-		externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-			async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-				yield {
-					id: 'disabled-id',
-					label: 'disabled',
-					canOpen: async () => ExternalUriOpenerPriority.None,
-					openExternalUri: async () => true,
-				};
-				yield {
-					id: 'enabled-id',
-					label: 'enabled',
-					canOpen: async () => ExternalUriOpenerPriority.Default,
-					openExternalUri: async (_uri, context) => {
-						openedWithEnabled = true;
-						viewColumn = context.viewColumn;
-						return true;
-					}
-				};
-			}
-		});
+		externalUriOpenerService.registerExternalOpenerProvider(
+			new (class implements IExternalOpenerProvider {
+				async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+					yield {
+						id: 'disabled-id',
+						label: 'disabled',
+						canOpen: async () => ExternalUriOpenerPriority.None,
+						openExternalUri: async () => true
+					};
+					yield {
+						id: 'enabled-id',
+						label: 'enabled',
+						canOpen: async () => ExternalUriOpenerPriority.Default,
+						openExternalUri: async (_uri, context) => {
+							openedWithEnabled = true;
+							viewColumn = context.viewColumn;
+							return true;
+						}
+					};
+				}
+			})()
+		);
 
 		const uri = URI.parse('http://contoso.com');
-		const didOpen = await externalUriOpenerService.openExternal(uri.toString(), { sourceUri: uri, sourceHref: uri.toString(), viewColumn: ViewColumn.Beside }, CancellationToken.None);
+		const didOpen = await externalUriOpenerService.openExternal(
+			uri.toString(),
+			{ sourceUri: uri, sourceHref: uri.toString(), viewColumn: ViewColumn.Beside },
+			CancellationToken.None
+		);
 		assert.deepStrictEqual({ didOpen, openedWithEnabled, viewColumn }, { didOpen: true, openedWithEnabled: true, viewColumn: ViewColumn.Beside });
 	});
 
@@ -103,27 +120,29 @@ suite('ExternalUriOpenerService', () => {
 		const externalUriOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
 
 		let openedWithPreferred = false;
-		externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-			async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-				yield {
-					id: 'other-id',
-					label: 'other',
-					canOpen: async () => ExternalUriOpenerPriority.Default,
-					openExternalUri: async () => {
-						return true;
-					}
-				};
-				yield {
-					id: 'preferred-id',
-					label: 'preferred',
-					canOpen: async () => ExternalUriOpenerPriority.Preferred,
-					openExternalUri: async () => {
-						openedWithPreferred = true;
-						return true;
-					}
-				};
-			}
-		});
+		externalUriOpenerService.registerExternalOpenerProvider(
+			new (class implements IExternalOpenerProvider {
+				async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+					yield {
+						id: 'other-id',
+						label: 'other',
+						canOpen: async () => ExternalUriOpenerPriority.Default,
+						openExternalUri: async () => {
+							return true;
+						}
+					};
+					yield {
+						id: 'preferred-id',
+						label: 'preferred',
+						canOpen: async () => ExternalUriOpenerPriority.Preferred,
+						openExternalUri: async () => {
+							openedWithPreferred = true;
+							return true;
+						}
+					};
+				}
+			})()
+		);
 
 		const uri = URI.parse('http://contoso.com');
 		const didOpen = await externalUriOpenerService.openExternal(uri.toString(), { sourceUri: uri, sourceHref: uri.toString() }, CancellationToken.None);
@@ -142,22 +161,35 @@ suite('ExternalUriOpenerService', () => {
 			const opened: string[] = [];
 			const sourceHrefs: string[] = [];
 			const externalUriOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
-			disposables.add(externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-				async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-					for (const [id, priority] of Object.entries(priorities)) {
-						yield {
-							id, label: id, canOpen: async () => priority,
-							openExternalUri: async (openedHref, context) => {
-								opened.push(`${id}:${openedHref}`);
-								sourceHrefs.push(context.sourceHref);
-								return true;
+			disposables.add(
+				externalUriOpenerService.registerExternalOpenerProvider(
+					new (class implements IExternalOpenerProvider {
+						async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+							for (const [id, priority] of Object.entries(priorities)) {
+								yield {
+									id,
+									label: id,
+									canOpen: async () => priority,
+									openExternalUri: async (openedHref, context) => {
+										opened.push(`${id}:${openedHref}`);
+										sourceHrefs.push(context.sourceHref);
+										return true;
+									}
+								};
 							}
-						};
-					}
-				}
-			}));
-			const didOpen = await externalUriOpenerService.openExternal(href, { sourceUri: URI.parse(sourceHref), sourceHref, preferredOpenerId }, CancellationToken.None);
-			assert.deepStrictEqual(sourceHrefs, opened.map(() => sourceHref));
+						}
+					})()
+				)
+			);
+			const didOpen = await externalUriOpenerService.openExternal(
+				href,
+				{ sourceUri: URI.parse(sourceHref), sourceHref, preferredOpenerId },
+				CancellationToken.None
+			);
+			assert.deepStrictEqual(
+				sourceHrefs,
+				opened.map(() => sourceHref)
+			);
 			return { didOpen, opened };
 		};
 
@@ -169,32 +201,39 @@ suite('ExternalUriOpenerService', () => {
 			firstOfSeveralPreferred: await open({ a: ExternalUriOpenerPriority.Preferred, b: ExternalUriOpenerPriority.Preferred }),
 			requestedDisabled: await open({ a: ExternalUriOpenerPriority.Preferred, b: ExternalUriOpenerPriority.None }, 'b'),
 			requestedDefault: await open({ a: ExternalUriOpenerPriority.Preferred }, 'default'),
-			requestedUnknown: await open({ a: ExternalUriOpenerPriority.Preferred }, 'unknown'),
+			requestedUnknown: await open({ a: ExternalUriOpenerPriority.Preferred }, 'unknown')
 		};
 		await configurationService.setUserConfiguration('workbench.externalUriOpeners', { 'contoso.com': 'b' });
 		const configured = await open({ a: ExternalUriOpenerPriority.Preferred, b: ExternalUriOpenerPriority.None });
 
-		assert.deepStrictEqual({ ...results, configured }, {
-			onlyOptional: { didOpen: false, opened: [] },
-			singleDefault: { didOpen: true, opened: [`b:${href}`] },
-			defaultWinsOverOptional: { didOpen: true, opened: [`b:${href}`] },
-			severalDefaultsPrompt: { didOpen: true, opened: [`a:${href}`] },
-			firstOfSeveralPreferred: { didOpen: true, opened: [`a:${href}`] },
-			requestedDisabled: { didOpen: true, opened: [`b:${href}`] },
-			requestedDefault: { didOpen: false, opened: [] },
-			requestedUnknown: { didOpen: true, opened: [`a:${href}`] },
-			configured: { didOpen: true, opened: [`b:${href}`] },
-		});
+		assert.deepStrictEqual(
+			{ ...results, configured },
+			{
+				onlyOptional: { didOpen: false, opened: [] },
+				singleDefault: { didOpen: true, opened: [`b:${href}`] },
+				defaultWinsOverOptional: { didOpen: true, opened: [`b:${href}`] },
+				severalDefaultsPrompt: { didOpen: true, opened: [`a:${href}`] },
+				firstOfSeveralPreferred: { didOpen: true, opened: [`a:${href}`] },
+				requestedDisabled: { didOpen: true, opened: [`b:${href}`] },
+				requestedDefault: { didOpen: false, opened: [] },
+				requestedUnknown: { didOpen: true, opened: [`a:${href}`] },
+				configured: { didOpen: true, opened: [`b:${href}`] }
+			}
+		);
 	});
 
 	test('Should get the requested or best opener, including optional ones', async () => {
 		const externalUriOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
-		disposables.add(externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-			async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-				yield { id: 'optional', label: 'optional', canOpen: async () => ExternalUriOpenerPriority.Option, openExternalUri: async () => true };
-				yield { id: 'enabled', label: 'enabled', canOpen: async () => ExternalUriOpenerPriority.Default, openExternalUri: async () => true };
-			}
-		}));
+		disposables.add(
+			externalUriOpenerService.registerExternalOpenerProvider(
+				new (class implements IExternalOpenerProvider {
+					async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+						yield { id: 'optional', label: 'optional', canOpen: async () => ExternalUriOpenerPriority.Option, openExternalUri: async () => true };
+						yield { id: 'enabled', label: 'enabled', canOpen: async () => ExternalUriOpenerPriority.Default, openExternalUri: async () => true };
+					}
+				})()
+			)
+		);
 
 		const uri = URI.parse('http://contoso.com');
 		const opener = await externalUriOpenerService.getOpener(uri, { sourceUri: uri }, CancellationToken.None);
@@ -203,15 +242,40 @@ suite('ExternalUriOpenerService', () => {
 
 	test('Should log failing openers but not cancelled ones', async () => {
 		const errors: unknown[] = [];
-		instantiationService.stub(ILogService, new class extends NullLogService { override error(error: unknown) { errors.push(error); } });
+		instantiationService.stub(
+			ILogService,
+			new (class extends NullLogService {
+				override error(error: unknown) {
+					errors.push(error);
+				}
+			})()
+		);
 		const failure = new Error('failed');
 		const externalUriOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
-		disposables.add(externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-			async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-				yield { id: 'cancelled', label: 'cancelled', canOpen: async () => { throw new CancellationError(); }, openExternalUri: async () => true };
-				yield { id: 'failing', label: 'failing', canOpen: async () => { throw failure; }, openExternalUri: async () => true };
-			}
-		}));
+		disposables.add(
+			externalUriOpenerService.registerExternalOpenerProvider(
+				new (class implements IExternalOpenerProvider {
+					async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+						yield {
+							id: 'cancelled',
+							label: 'cancelled',
+							canOpen: async () => {
+								throw new CancellationError();
+							},
+							openExternalUri: async () => true
+						};
+						yield {
+							id: 'failing',
+							label: 'failing',
+							canOpen: async () => {
+								throw failure;
+							},
+							openExternalUri: async () => true
+						};
+					}
+				})()
+			)
+		);
 
 		const uri = URI.parse('http://contoso.com');
 		const opener = await externalUriOpenerService.getOpener(uri, { sourceUri: uri }, CancellationToken.None);
@@ -233,36 +297,48 @@ suite('ExternalUriOpenerService', () => {
 
 		const getLinkHandlers = async (priorities: Record<string, ExternalUriOpenerPriority>) => {
 			const externalUriOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
-			disposables.add(externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-				async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-					for (const [id, priority] of Object.entries(priorities)) {
-						yield { id, label: `Label ${id}`, canOpen: async () => priority, openExternalUri: async () => true };
-					}
-				}
-			}));
+			disposables.add(
+				externalUriOpenerService.registerExternalOpenerProvider(
+					new (class implements IExternalOpenerProvider {
+						async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+							for (const [id, priority] of Object.entries(priorities)) {
+								yield { id, label: `Label ${id}`, canOpen: async () => priority, openExternalUri: async () => true };
+							}
+						}
+					})()
+				)
+			);
 			return externalUriOpenerService.getLinkHandlers(href, CancellationToken.None);
 		};
-		const summarize = (handlers: readonly ILinkHandler[]) => handlers.map(({ id, label, isDefault }) => `${id}${id === 'default' ? '' : `:${label}`}${isDefault ? ' (default)' : ''}`);
+		const summarize = (handlers: readonly ILinkHandler[]) =>
+			handlers.map(({ id, label, isDefault }) => `${id}${id === 'default' ? '' : `:${label}`}${isDefault ? ' (default)' : ''}`);
 
-		const preferred = await getLinkHandlers({ option: ExternalUriOpenerPriority.Option, disabled: ExternalUriOpenerPriority.None, preferred: ExternalUriOpenerPriority.Preferred });
+		const preferred = await getLinkHandlers({
+			option: ExternalUriOpenerPriority.Option,
+			disabled: ExternalUriOpenerPriority.None,
+			preferred: ExternalUriOpenerPriority.Preferred
+		});
 		await preferred[2].open({ openToSide: true });
 		const results = {
 			preferred: summarize(preferred),
 			onlyOptional: summarize(await getLinkHandlers({ option: ExternalUriOpenerPriority.Option })),
 			prompt: summarize(await getLinkHandlers({ a: ExternalUriOpenerPriority.Default, b: ExternalUriOpenerPriority.Default })),
-			noOpeners: summarize(await getLinkHandlers({})),
+			noOpeners: summarize(await getLinkHandlers({}))
 		};
 		await configurationService.setUserConfiguration('workbench.externalUriOpeners', { 'contoso.com': 'disabled' });
 		const configured = summarize(await getLinkHandlers({ preferred: ExternalUriOpenerPriority.Preferred, disabled: ExternalUriOpenerPriority.None }));
 
-		assert.deepStrictEqual({ ...results, configured, opened }, {
-			preferred: ['preferred:Label preferred (default)', 'option:Label option', 'default'],
-			onlyOptional: ['default (default)', 'option:Label option'],
-			prompt: ['a:Label a', 'b:Label b', 'default'],
-			noOpeners: [],
-			configured: ['disabled:Label disabled (default)', 'preferred:Label preferred', 'default'],
-			opened: [{ target: href, options: { openToSide: true, allowContributedOpeners: 'default' } }],
-		});
+		assert.deepStrictEqual(
+			{ ...results, configured, opened },
+			{
+				preferred: ['preferred:Label preferred (default)', 'option:Label option', 'default'],
+				onlyOptional: ['default (default)', 'option:Label option'],
+				prompt: ['a:Label a', 'b:Label b', 'default'],
+				noOpeners: [],
+				configured: ['disabled:Label disabled (default)', 'preferred:Label preferred', 'default'],
+				opened: [{ target: href, options: { openToSide: true, allowContributedOpeners: 'default' } }]
+			}
+		);
 	});
 
 	test('Should open targetUri through openerService when canOpen returns a targetUri', async () => {
@@ -277,40 +353,60 @@ suite('ExternalUriOpenerService', () => {
 		const externalUriOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
 		let openExternalUriCalled = false;
 		const mappedUri = URI.parse('github-pr://microsoft/vscode/123');
-		disposables.add(externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-			async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-				yield {
-					id: 'pr-target-uri',
-					label: 'Open PR',
-					canOpen: async () => ({ priority: ExternalUriOpenerPriority.Preferred, targetUri: mappedUri }),
-					openExternalUri: async () => {
-						openExternalUriCalled = true;
-						return true;
-					},
-				};
-			}
-		}));
+		disposables.add(
+			externalUriOpenerService.registerExternalOpenerProvider(
+				new (class implements IExternalOpenerProvider {
+					async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+						yield {
+							id: 'pr-target-uri',
+							label: 'Open PR',
+							canOpen: async () => ({ priority: ExternalUriOpenerPriority.Preferred, targetUri: mappedUri }),
+							openExternalUri: async () => {
+								openExternalUriCalled = true;
+								return true;
+							}
+						};
+					}
+				})()
+			)
+		);
 
 		const sourceUri = URI.parse('https://github.com/microsoft/vscode/pull/123');
-		const didOpen = await externalUriOpenerService.openExternal(sourceUri.toString(), {
-			sourceUri,
-			sourceHref: sourceUri.toString(),
-			viewColumn: ViewColumn.Beside,
-		}, CancellationToken.None);
+		const didOpen = await externalUriOpenerService.openExternal(
+			sourceUri.toString(),
+			{
+				sourceUri,
+				sourceHref: sourceUri.toString(),
+				viewColumn: ViewColumn.Beside
+			},
+			CancellationToken.None
+		);
 
-		assert.deepStrictEqual({ didOpen, openExternalUriCalled, opened }, {
-			didOpen: true,
-			openExternalUriCalled: false,
-			opened: [{
-				target: mappedUri.toString(),
-				options: { fromUserGesture: true, allowContributedOpeners: false, openToSide: true },
-			}],
-		});
+		assert.deepStrictEqual(
+			{ didOpen, openExternalUriCalled, opened },
+			{
+				didOpen: true,
+				openExternalUriCalled: false,
+				opened: [
+					{
+						target: mappedUri.toString(),
+						options: { fromUserGesture: true, allowContributedOpeners: false, openToSide: true }
+					}
+				]
+			}
+		);
 	});
 
 	test('Should reject http/https/command targetUri schemes returned by canOpen', async () => {
 		const warnings: string[] = [];
-		instantiationService.stub(ILogService, new class extends NullLogService { override warn(message: string) { warnings.push(message); } });
+		instantiationService.stub(
+			ILogService,
+			new (class extends NullLogService {
+				override warn(message: string) {
+					warnings.push(message);
+				}
+			})()
+		);
 		const opened: string[] = [];
 		instantiationService.stub(IOpenerService, {
 			registerExternalOpener: () => Disposable.None,
@@ -320,34 +416,53 @@ suite('ExternalUriOpenerService', () => {
 			}
 		});
 		const externalUriOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
-		disposables.add(externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-			async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-				yield {
-					id: 'bad-target-uri',
-					label: 'Bad Opener',
-					canOpen: async () => ({ priority: ExternalUriOpenerPriority.Preferred, targetUri: URI.parse('command:evil') }),
-					openExternalUri: async () => true,
-				};
-			}
-		}));
+		disposables.add(
+			externalUriOpenerService.registerExternalOpenerProvider(
+				new (class implements IExternalOpenerProvider {
+					async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+						yield {
+							id: 'bad-target-uri',
+							label: 'Bad Opener',
+							canOpen: async () => ({ priority: ExternalUriOpenerPriority.Preferred, targetUri: URI.parse('command:evil') }),
+							openExternalUri: async () => true
+						};
+					}
+				})()
+			)
+		);
 
 		const sourceUri = URI.parse('https://example.com');
-		const didOpen = await externalUriOpenerService.openExternal(sourceUri.toString(), { sourceUri, sourceHref: sourceUri.toString() }, CancellationToken.None);
+		const didOpen = await externalUriOpenerService.openExternal(
+			sourceUri.toString(),
+			{ sourceUri, sourceHref: sourceUri.toString() },
+			CancellationToken.None
+		);
 
 		// Also verify case-insensitive scheme rejection (e.g. HTTPS://)
 		const upperOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
-		disposables.add(upperOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-			async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-				yield {
-					id: 'upper-http-target-uri',
-					label: 'Upper HTTPS Opener',
-					canOpen: async () => ({ priority: ExternalUriOpenerPriority.Preferred, targetUri: URI.parse('HTTPS://example.com') }),
-					openExternalUri: async () => true,
-				};
-			}
-		}));
-		const didOpenUpper = await upperOpenerService.openExternal(sourceUri.toString(), { sourceUri, sourceHref: sourceUri.toString() }, CancellationToken.None);
-		assert.deepStrictEqual({ didOpen, didOpenUpper, opened, warningCount: warnings.length }, { didOpen: false, didOpenUpper: false, opened: [], warningCount: 2 });
+		disposables.add(
+			upperOpenerService.registerExternalOpenerProvider(
+				new (class implements IExternalOpenerProvider {
+					async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+						yield {
+							id: 'upper-http-target-uri',
+							label: 'Upper HTTPS Opener',
+							canOpen: async () => ({ priority: ExternalUriOpenerPriority.Preferred, targetUri: URI.parse('HTTPS://example.com') }),
+							openExternalUri: async () => true
+						};
+					}
+				})()
+			)
+		);
+		const didOpenUpper = await upperOpenerService.openExternal(
+			sourceUri.toString(),
+			{ sourceUri, sourceHref: sourceUri.toString() },
+			CancellationToken.None
+		);
+		assert.deepStrictEqual(
+			{ didOpen, didOpenUpper, opened, warningCount: warnings.length },
+			{ didOpen: false, didOpenUpper: false, opened: [], warningCount: 2 }
+		);
 	});
 
 	test('Should route getOpener() results through targetUri', async () => {
@@ -361,16 +476,22 @@ suite('ExternalUriOpenerService', () => {
 		});
 		const externalUriOpenerService = disposables.add(instantiationService.createInstance(ExternalUriOpenerService));
 		const mappedUri = URI.parse('demo-pr://microsoft/vscode/99');
-		disposables.add(externalUriOpenerService.registerExternalOpenerProvider(new class implements IExternalOpenerProvider {
-			async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
-				yield {
-					id: 'pr-target-uri',
-					label: 'Open PR',
-					canOpen: async () => ({ priority: ExternalUriOpenerPriority.Preferred, targetUri: mappedUri }),
-					openExternalUri: async () => { throw new Error('should not be called'); },
-				};
-			}
-		}));
+		disposables.add(
+			externalUriOpenerService.registerExternalOpenerProvider(
+				new (class implements IExternalOpenerProvider {
+					async *getOpeners(_targetUri: URI): AsyncGenerator<IExternalUriOpener> {
+						yield {
+							id: 'pr-target-uri',
+							label: 'Open PR',
+							canOpen: async () => ({ priority: ExternalUriOpenerPriority.Preferred, targetUri: mappedUri }),
+							openExternalUri: async () => {
+								throw new Error('should not be called');
+							}
+						};
+					}
+				})()
+			)
+		);
 
 		const sourceUri = URI.parse('https://github.com/microsoft/vscode/pull/99');
 		const opener = await externalUriOpenerService.getOpener(sourceUri, { sourceUri }, CancellationToken.None);

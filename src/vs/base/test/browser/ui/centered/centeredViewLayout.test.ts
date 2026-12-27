@@ -12,7 +12,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.j
 import { TestView } from '../grid/util.js';
 
 suite('CenteredViewLayout', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class EditorView extends TestView {
@@ -34,12 +33,20 @@ suite('CenteredViewLayout', () => {
 			grid.resizeView([0], { width: 1200 });
 			const gridView: IView = {
 				element: grid.element,
-				get minimumWidth() { return grid.minimumWidth; },
-				get maximumWidth() { return grid.maximumWidth; },
-				get minimumHeight() { return grid.minimumHeight; },
-				get maximumHeight() { return grid.maximumHeight; },
+				get minimumWidth() {
+					return grid.minimumWidth;
+				},
+				get maximumWidth() {
+					return grid.maximumWidth;
+				},
+				get minimumHeight() {
+					return grid.minimumHeight;
+				},
+				get maximumHeight() {
+					return grid.maximumHeight;
+				},
 				onDidChange: grid.onDidChange,
-				layout: (width, height, top, left) => grid.layout(width, height, top, left),
+				layout: (width, height, top, left) => grid.layout(width, height, top, left)
 			};
 			const centered = store.add(new CenteredViewLayout($('.container'), gridView, undefined, fixedWidth));
 			centered.layout(2400, 70, 0, 0);
@@ -47,10 +54,16 @@ suite('CenteredViewLayout', () => {
 
 			centered.activate(true);
 
-			assert.deepStrictEqual({ initial, widths: [left.width, right.width] }, {
-				initial: [[1200, 70, false], [1200, 70, false]],
-				widths: fixedWidth ? [220, 680] : [220, 1264],
-			});
+			assert.deepStrictEqual(
+				{ initial, widths: [left.width, right.width] },
+				{
+					initial: [
+						[1200, 70, false],
+						[1200, 70, false]
+					],
+					widths: fixedWidth ? [220, 680] : [220, 1264]
+				}
+			);
 		});
 	}
 });

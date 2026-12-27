@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export enum LanguageModelPartAudience {
 		/**
 		 * The part should be shown to the language model.
@@ -18,7 +17,7 @@ declare module 'vscode' {
 		 * The part should should be retained for internal bookkeeping within
 		 * extensions.
 		 */
-		Extension = 2,
+		Extension = 2
 	}
 
 	/**

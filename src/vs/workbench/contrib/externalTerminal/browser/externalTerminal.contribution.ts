@@ -33,7 +33,6 @@ function registerOpenTerminalCommand(id: string, explorerKind: 'integrated' | 'e
 	CommandsRegistry.registerCommand({
 		id: id,
 		handler: async (accessor, resource: URI) => {
-
 			const configurationService = accessor.get(IConfigurationService);
 			const fileService = accessor.get(IFileService);
 			const integratedTerminalService = accessor.get(IIntegratedTerminalService);
@@ -42,9 +41,15 @@ function registerOpenTerminalCommand(id: string, explorerKind: 'integrated' | 'e
 			let externalTerminalService: IExternalTerminalService | undefined = undefined;
 			try {
 				externalTerminalService = accessor.get(IExternalTerminalService);
-			} catch { }
+			} catch {}
 
-			const resources = getMultiSelectedResources(resource, accessor.get(IListService), accessor.get(IEditorService), accessor.get(IEditorGroupsService), accessor.get(IExplorerService));
+			const resources = getMultiSelectedResources(
+				resource,
+				accessor.get(IListService),
+				accessor.get(IEditorService),
+				accessor.get(IEditorGroupsService),
+				accessor.get(IExplorerService)
+			);
 			return fileService.resolveAll(resources.map(r => ({ resource: r }))).then(async stats => {
 				// Always use integrated terminal when using a remote
 				const config = configurationService.getValue<IExternalTerminalConfiguration>();
@@ -73,13 +78,17 @@ function registerOpenTerminalCommand(id: string, explorerKind: 'integrated' | 'e
 						}
 						opened[cwd.path] = true;
 						const instance = await integratedTerminalService.createTerminal({ config: { cwd } });
-						if (instance && instance.target !== TerminalLocation.Editor && (resources.length === 1 || !resource || cwd.path === resource.path || cwd.path === dirname(resource.path))) {
+						if (
+							instance &&
+							instance.target !== TerminalLocation.Editor &&
+							(resources.length === 1 || !resource || cwd.path === resource.path || cwd.path === dirname(resource.path))
+						) {
 							integratedTerminalService.setActiveInstance(instance);
 							terminalGroupService.showPanel(true);
 						}
 					}
 				} else if (externalTerminalService) {
-					distinct(targets.map(({ stat }) => stat!.isDirectory ? stat!.resource.fsPath : dirname(stat!.resource.fsPath))).forEach(cwd => {
+					distinct(targets.map(({ stat }) => (stat!.isDirectory ? stat!.resource.fsPath : dirname(stat!.resource.fsPath)))).forEach(cwd => {
 						externalTerminalService.openTerminal(config.terminal.external, cwd);
 					});
 				}
@@ -92,56 +101,57 @@ registerOpenTerminalCommand(OPEN_IN_TERMINAL_COMMAND_ID, 'external');
 registerOpenTerminalCommand(OPEN_IN_INTEGRATED_TERMINAL_COMMAND_ID, 'integrated');
 
 export class ExternalTerminalContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.externalTerminal.menus';
 
 	private _openInIntegratedTerminalMenuItem: IMenuItem;
 	private _openInTerminalMenuItem: IMenuItem;
 
-	constructor(
-		@IConfigurationService private readonly _configurationService: IConfigurationService
-	) {
+	constructor(@IConfigurationService private readonly _configurationService: IConfigurationService) {
 		super();
 
 		const shouldShowIntegratedOnLocal = ContextKeyExpr.and(
 			ResourceContextKey.Scheme.isEqualTo(Schemas.file),
-			ContextKeyExpr.or(ContextKeyExpr.equals('config.terminal.explorerKind', 'integrated'), ContextKeyExpr.equals('config.terminal.explorerKind', 'both')));
-
+			ContextKeyExpr.or(
+				ContextKeyExpr.equals('config.terminal.explorerKind', 'integrated'),
+				ContextKeyExpr.equals('config.terminal.explorerKind', 'both')
+			)
+		);
 
 		const shouldShowExternalKindOnLocal = ContextKeyExpr.and(
 			ResourceContextKey.Scheme.isEqualTo(Schemas.file),
-			ContextKeyExpr.or(ContextKeyExpr.equals('config.terminal.explorerKind', 'external'), ContextKeyExpr.equals('config.terminal.explorerKind', 'both')));
+			ContextKeyExpr.or(ContextKeyExpr.equals('config.terminal.explorerKind', 'external'), ContextKeyExpr.equals('config.terminal.explorerKind', 'both'))
+		);
 
 		this._openInIntegratedTerminalMenuItem = {
 			group: 'navigation',
 			order: 30,
 			command: {
 				id: OPEN_IN_INTEGRATED_TERMINAL_COMMAND_ID,
-				title: nls.localize('scopedConsoleAction.Integrated', "Open in Integrated Terminal")
+				title: nls.localize('scopedConsoleAction.Integrated', 'Open in Integrated Terminal')
 			},
 			when: ContextKeyExpr.or(shouldShowIntegratedOnLocal, ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote))
 		};
-
 
 		this._openInTerminalMenuItem = {
 			group: 'navigation',
 			order: 31,
 			command: {
 				id: OPEN_IN_TERMINAL_COMMAND_ID,
-				title: nls.localize('scopedConsoleAction.external', "Open in External Terminal")
+				title: nls.localize('scopedConsoleAction.external', 'Open in External Terminal')
 			},
 			when: shouldShowExternalKindOnLocal
 		};
 
-
 		MenuRegistry.appendMenuItem(MenuId.ExplorerContext, this._openInTerminalMenuItem);
 		MenuRegistry.appendMenuItem(MenuId.ExplorerContext, this._openInIntegratedTerminalMenuItem);
 
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('terminal.explorerKind') || e.affectsConfiguration('terminal.external')) {
-				this._refreshOpenInTerminalMenuItemTitle();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('terminal.explorerKind') || e.affectsConfiguration('terminal.external')) {
+					this._refreshOpenInTerminalMenuItemTitle();
+				}
+			})
+		);
 
 		this._refreshOpenInTerminalMenuItemTitle();
 	}
@@ -159,7 +169,7 @@ export class ExternalTerminalContribution extends Disposable implements IWorkben
 
 	private _refreshOpenInTerminalMenuItemTitle(): void {
 		if (this.isWindows()) {
-			this._openInTerminalMenuItem.command.title = nls.localize('scopedConsoleAction.wt', "Open in Windows Terminal");
+			this._openInTerminalMenuItem.command.title = nls.localize('scopedConsoleAction.wt', 'Open in Windows Terminal');
 		}
 	}
 }

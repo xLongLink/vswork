@@ -71,7 +71,10 @@ export interface ISessionPullRequestDetails {
  * created, for example to grant repository access. The form offers {@link signIn} with the error's message.
  */
 export class SessionPullRequestSignInRequiredError extends Error {
-	constructor(message: string, readonly signIn: () => Promise<void>) {
+	constructor(
+		message: string,
+		readonly signIn: () => Promise<void>
+	) {
 		super(message);
 	}
 }

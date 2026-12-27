@@ -48,14 +48,16 @@ suite('ContextViewService', () => {
 		const locallyMountedHost = service.getContextViewElement().getRootNode();
 		assert.ok(isShadowRoot(locallyMountedHost));
 
-		assert.deepStrictEqual({
-			windowMountedAtRoot,
-			locallyMounted: locallyMountedHost.host.parentElement === localContainer
-		}, {
-			windowMountedAtRoot: true,
-			locallyMounted: true
-		});
-
+		assert.deepStrictEqual(
+			{
+				windowMountedAtRoot,
+				locallyMounted: locallyMountedHost.host.parentElement === localContainer
+			},
+			{
+				windowMountedAtRoot: true,
+				locallyMounted: true
+			}
+		);
 	});
 
 	function createWindowContainer() {
@@ -102,7 +104,7 @@ suite('ContextViewService', () => {
 			[true, true, false],
 			[true, true, true],
 			[undefined, false, false],
-			[undefined, true, false],
+			[undefined, true, false]
 		] as const) {
 			const { delegate, contexts } = createDelegate(hostAsPopover);
 			service.showContextView(delegate, owner, shadowRoot, useWindowContainerForShadowRoot);
@@ -118,7 +120,7 @@ suite('ContextViewService', () => {
 			{ domPosition: ContextViewDOMPosition.POPOVER_SHADOW, inOwner: true, popover: true },
 			{ domPosition: ContextViewDOMPosition.FIXED_SHADOW, inOwner: false, popover: false },
 			{ domPosition: ContextViewDOMPosition.FIXED, inOwner: true, popover: false },
-			{ domPosition: ContextViewDOMPosition.FIXED_SHADOW, inOwner: true, popover: false },
+			{ domPosition: ContextViewDOMPosition.FIXED_SHADOW, inOwner: true, popover: false }
 		]);
 	});
 
@@ -134,17 +136,20 @@ suite('ContextViewService', () => {
 		service.showContextView(delegate, disconnectedOwner);
 		const element = service.getContextViewElement();
 
-		assert.deepStrictEqual({
-			domPosition: contexts[0]?.domPosition,
-			parent: element.parentElement === windowContainer,
-			popover: element.hasAttribute('popover'),
-			errors: errors.length
-		}, {
-			domPosition: ContextViewDOMPosition.FIXED,
-			parent: true,
-			popover: false,
-			errors: 0
-		});
+		assert.deepStrictEqual(
+			{
+				domPosition: contexts[0]?.domPosition,
+				parent: element.parentElement === windowContainer,
+				popover: element.hasAttribute('popover'),
+				errors: errors.length
+			},
+			{
+				domPosition: ContextViewDOMPosition.FIXED,
+				parent: true,
+				popover: false,
+				errors: 0
+			}
+		);
 		service.hideContextView();
 	});
 });

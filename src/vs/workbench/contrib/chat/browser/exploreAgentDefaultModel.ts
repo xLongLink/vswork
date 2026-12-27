@@ -18,16 +18,18 @@ export class ExploreAgentDefaultModel extends DefaultModelContribution {
 	static readonly modelLabels = arrays.modelLabels;
 	static readonly modelDescriptions = arrays.modelDescriptions;
 
-	constructor(
-		@ILanguageModelsService languageModelsService: ILanguageModelsService,
-		@ILogService logService: ILogService,
-	) {
-		super(arrays, {
-			configKey: ChatConfiguration.ExploreAgentDefaultModel,
-			configSectionId: 'chatSidebar',
-			logPrefix: '[ExploreAgentDefaultModel]',
-			filter: metadata => !!metadata.capabilities?.toolCalling,
-		}, languageModelsService, logService);
+	constructor(@ILanguageModelsService languageModelsService: ILanguageModelsService, @ILogService logService: ILogService) {
+		super(
+			arrays,
+			{
+				configKey: ChatConfiguration.ExploreAgentDefaultModel,
+				configSectionId: 'chatSidebar',
+				logPrefix: '[ExploreAgentDefaultModel]',
+				filter: metadata => !!metadata.capabilities?.toolCalling
+			},
+			languageModelsService,
+			logService
+		);
 	}
 }
 

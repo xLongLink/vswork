@@ -20,28 +20,32 @@ suite('NativePluginGitCommandService', () => {
 	function createLocalGitStub(overrides?: Partial<ILocalGitService>): ILocalGitService {
 		return {
 			_serviceBrand: undefined,
-			clone: async () => { },
+			clone: async () => {},
 			pull: async () => false,
-			checkout: async () => { },
-			checkoutCommit: async () => { },
+			checkout: async () => {},
+			checkoutCommit: async () => {},
 			revParse: async () => '',
 			getRemoteUrl: async () => 'https://example.com/test/repo.git',
-			fetch: async () => { },
+			fetch: async () => {},
 			revListCount: async () => 0,
-			cancel: async () => { },
-			...overrides,
+			cancel: async () => {},
+			...overrides
 		} as ILocalGitService;
 	}
 
 	function createAuthenticationService(accessToken?: string, scopes: readonly string[] = ['repo']): IAuthenticationService {
-		const sessions: AuthenticationSession[] = accessToken ? [{
-			id: 'session',
-			accessToken,
-			account: { id: 'account', label: 'account' },
-			scopes,
-		}] : [];
+		const sessions: AuthenticationSession[] = accessToken
+			? [
+					{
+						id: 'session',
+						accessToken,
+						account: { id: 'account', label: 'account' },
+						scopes
+					}
+				]
+			: [];
 		return {
-			getSessions: async () => sessions,
+			getSessions: async () => sessions
 		} as Partial<IAuthenticationService> as IAuthenticationService;
 	}
 
@@ -49,8 +53,8 @@ suite('NativePluginGitCommandService', () => {
 		return {
 			_serviceBrand: undefined,
 			exists: async () => false,
-			del: async () => { },
-			...overrides,
+			del: async () => {},
+			...overrides
 		} as Partial<IFileService> as IFileService;
 	}
 
@@ -82,15 +86,25 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 		return error;
 	}
 
-	function createService(localGitService: ILocalGitService, accessToken?: string, fileService = createFileService(), authenticationService = createAuthenticationService(accessToken), logService = new NullLogService()): NativePluginGitCommandService {
+	function createService(
+		localGitService: ILocalGitService,
+		accessToken?: string,
+		fileService = createFileService(),
+		authenticationService = createAuthenticationService(accessToken),
+		logService = new NullLogService()
+	): NativePluginGitCommandService {
 		return new NativePluginGitCommandService(localGitService, authenticationService, fileService, logService);
 	}
 
 	test('cloneRepository delegates to ILocalGitService', async () => {
 		const calls: string[] = [];
-		const service = createService(createLocalGitStub({
-			clone: async (_operationId, url, path, ref) => { calls.push(`clone:${url}:${path}:${ref}`); },
-		}));
+		const service = createService(
+			createLocalGitStub({
+				clone: async (_operationId, url, path, ref) => {
+					calls.push(`clone:${url}:${path}:${ref}`);
+				}
+			})
+		);
 
 		const targetDir = URI.file('/tmp/repo');
 		await service.cloneRepository('https://github.com/test/repo.git', targetDir, 'main');
@@ -103,7 +117,7 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 			getSessions: async () => {
 				sessionLookups++;
 				return [];
-			},
+			}
 		};
 		const service = createService(createLocalGitStub(), undefined, createFileService(), authenticationService as IAuthenticationService);
 
@@ -116,7 +130,7 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 		const authentications: (IGitAuthentication | undefined)[] = [];
 		const debugMessages: string[] = [];
 		const warningMessages: string[] = [];
-		const logService = new class extends NullLogService {
+		const logService = new (class extends NullLogService {
 			override debug(message: string, ...args: unknown[]): void {
 				debugMessages.push([message, ...args].join(' '));
 			}
@@ -124,55 +138,77 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 			override warn(message: string, ...args: unknown[]): void {
 				warningMessages.push([message, ...args].join(' '));
 			}
-		}();
+		})();
 		let deleted = false;
-		const service = createService(createLocalGitStub({
-			clone: async (_operationId, _url, _path, _ref, options) => {
-				authentications.push(options?.authentication);
-				if (!options?.authentication) {
-					throw createSerializedAuthenticationError();
+		const service = createService(
+			createLocalGitStub({
+				clone: async (_operationId, _url, _path, _ref, options) => {
+					authentications.push(options?.authentication);
+					if (!options?.authentication) {
+						throw createSerializedAuthenticationError();
+					}
 				}
-			},
-		}), 'github-token', createFileService({
-			exists: async () => true,
-			del: async () => { deleted = true; },
-		}), createAuthenticationService('github-token'), logService);
+			}),
+			'github-token',
+			createFileService({
+				exists: async () => true,
+				del: async () => {
+					deleted = true;
+				}
+			}),
+			createAuthenticationService('github-token'),
+			logService
+		);
 
 		await service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo'));
 
-		assert.deepStrictEqual(authentications, [undefined, {
-			url: 'https://github.com/test/private.git',
-			authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu',
-		}]);
-		assert.deepStrictEqual({
-			deleted,
-			debugMessages,
-			warningMessages,
-		}, {
-			deleted: true,
-			debugMessages: ['[NativePluginGitCommandService] Native Git authentication failed for \'clone\'. Retrying with VS Code authentication.'],
-			warningMessages: [],
-		});
+		assert.deepStrictEqual(authentications, [
+			undefined,
+			{
+				url: 'https://github.com/test/private.git',
+				authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu'
+			}
+		]);
+		assert.deepStrictEqual(
+			{
+				deleted,
+				debugMessages,
+				warningMessages
+			},
+			{
+				deleted: true,
+				debugMessages: [`[NativePluginGitCommandService] Native Git authentication failed for 'clone'. Retrying with VS Code authentication.`],
+				warningMessages: []
+			}
+		);
 	});
 
 	test('cloneRepository accepts a GitHub session whose scopes include repo', async () => {
 		const authentications: (IGitAuthentication | undefined)[] = [];
 		const authenticationService = createAuthenticationService('github-token', ['read:user', 'repo', 'user:email', 'workflow']);
-		const service = createService(createLocalGitStub({
-			clone: async (_operationId, _url, _path, _ref, options) => {
-				authentications.push(options?.authentication);
-				if (!options?.authentication) {
-					throw createSerializedAuthenticationError();
+		const service = createService(
+			createLocalGitStub({
+				clone: async (_operationId, _url, _path, _ref, options) => {
+					authentications.push(options?.authentication);
+					if (!options?.authentication) {
+						throw createSerializedAuthenticationError();
+					}
 				}
-			},
-		}), undefined, createFileService(), authenticationService);
+			}),
+			undefined,
+			createFileService(),
+			authenticationService
+		);
 
 		await service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo'));
 
-		assert.deepStrictEqual(authentications, [undefined, {
-			url: 'https://github.com/test/private.git',
-			authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu',
-		}]);
+		assert.deepStrictEqual(authentications, [
+			undefined,
+			{
+				url: 'https://github.com/test/private.git',
+				authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu'
+			}
+		]);
 	});
 
 	test('cloneRepository retries session lookup after native authentication failure', async () => {
@@ -182,94 +218,115 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 			getSessions: async (_providerId, scopes) => {
 				sessionLookups.push(Array.isArray(scopes) ? [...scopes] : []);
 				return createAuthenticationService('github-token').getSessions('github', ['repo']);
-			},
+			}
 		};
-		const service = createService(createLocalGitStub({
-			clone: async (_operationId, _url, _path, _ref, options) => {
-				authentication = options?.authentication;
-				if (!authentication) {
-					throw createAuthenticationError();
+		const service = createService(
+			createLocalGitStub({
+				clone: async (_operationId, _url, _path, _ref, options) => {
+					authentication = options?.authentication;
+					if (!authentication) {
+						throw createAuthenticationError();
+					}
 				}
-			},
-		}), undefined, createFileService(), authenticationService as IAuthenticationService);
+			}),
+			undefined,
+			createFileService(),
+			authenticationService as IAuthenticationService
+		);
 
 		await service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo'));
 
-		assert.deepStrictEqual({
-			sessionLookups,
-			authentication,
-		}, {
-			sessionLookups: [[]],
-			authentication: {
-				url: 'https://github.com/test/private.git',
-				authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu',
+		assert.deepStrictEqual(
+			{
+				sessionLookups,
+				authentication
 			},
-		});
+			{
+				sessionLookups: [[]],
+				authentication: {
+					url: 'https://github.com/test/private.git',
+					authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu'
+				}
+			}
+		);
 	});
 
 	for (const status of [401, 403] as const) {
 		test(`cloneRepository retries with VS Code authentication after Git HTTP ${status}`, async () => {
 			const authentications: (IGitAuthentication | undefined)[] = [];
-			const service = createService(createLocalGitStub({
-				clone: async (_operationId, _url, _path, _ref, options) => {
-					authentications.push(options?.authentication);
-					if (!options?.authentication) {
-						throw createHttpAuthenticationError(status);
+			const service = createService(
+				createLocalGitStub({
+					clone: async (_operationId, _url, _path, _ref, options) => {
+						authentications.push(options?.authentication);
+						if (!options?.authentication) {
+							throw createHttpAuthenticationError(status);
+						}
 					}
-				},
-			}), 'github-token');
+				}),
+				'github-token'
+			);
 
 			await service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo'));
 
-			assert.deepStrictEqual(authentications, [undefined, {
-				url: 'https://github.com/test/private.git',
-				authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu',
-			}]);
+			assert.deepStrictEqual(authentications, [
+				undefined,
+				{
+					url: 'https://github.com/test/private.git',
+					authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu'
+				}
+			]);
 		});
 	}
 
 	test('cloneRepository does not use a GitHub session without repo scope', async () => {
 		const authentications: (IGitAuthentication | undefined)[] = [];
 		const authenticationService: Partial<IAuthenticationService> = {
-			getSessions: async () => [{
-				id: 'session',
-				accessToken: 'github-token',
-				account: { id: 'account', label: 'account' },
-				scopes: ['read:user'],
-			}],
+			getSessions: async () => [
+				{
+					id: 'session',
+					accessToken: 'github-token',
+					account: { id: 'account', label: 'account' },
+					scopes: ['read:user']
+				}
+			]
 		};
-		const service = createService(createLocalGitStub({
-			clone: async (_operationId, _url, _path, _ref, options) => {
-				authentications.push(options?.authentication);
-				throw createAuthenticationError();
-			},
-		}), undefined, createFileService(), authenticationService as IAuthenticationService);
-
-		await assert.rejects(
-			service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo')),
-			createAuthenticationError(),
+		const service = createService(
+			createLocalGitStub({
+				clone: async (_operationId, _url, _path, _ref, options) => {
+					authentications.push(options?.authentication);
+					throw createAuthenticationError();
+				}
+			}),
+			undefined,
+			createFileService(),
+			authenticationService as IAuthenticationService
 		);
+
+		await assert.rejects(service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo')), createAuthenticationError());
 
 		assert.deepStrictEqual(authentications, [undefined]);
 	});
 
 	test('cloneRepository does not forward GitHub authentication to unsupported origins', async () => {
 		const authentications: (IGitAuthentication | undefined)[] = [];
-		const service = createService(createLocalGitStub({
-			clone: async (_operationId, _url, _path, _ref, options) => {
-				authentications.push(options?.authentication);
-				if (!options?.authentication) {
-					throw createAuthenticationError();
+		const service = createService(
+			createLocalGitStub({
+				clone: async (_operationId, _url, _path, _ref, options) => {
+					authentications.push(options?.authentication);
+					if (!options?.authentication) {
+						throw createAuthenticationError();
+					}
 				}
-			},
-		}), 'github-token');
+			}),
+			'github-token'
+		);
 
 		for (const url of [
 			'https://example.com/test/repo.git',
 			'https://www.github.com/test/repo.git',
 			'https://github.com:8443/test/repo.git',
 			'http://github.com/test/repo.git',
-			'git@github.com:test/repo.git',
+			'git@github.com:test/repo.git'
 		]) {
 			await assert.rejects(service.cloneRepository(url, URI.file('/tmp/repo')), /unable to get password/);
 		}
@@ -280,56 +337,67 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 	test('cloneRepository does not retry or clean up non-authentication failures', async () => {
 		const authentications: (IGitAuthentication | undefined)[] = [];
 		let deleted = false;
-		const service = createService(createLocalGitStub({
-			clone: async (_operationId, _url, _path, _ref, options) => {
-				authentications.push(options?.authentication);
-				throw createNonAuthenticationError();
-			},
-		}), 'github-token', createFileService({
-			exists: async () => true,
-			del: async () => { deleted = true; },
-		}));
-
-		await assert.rejects(
-			service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo')),
-			/destination path/,
+		const service = createService(
+			createLocalGitStub({
+				clone: async (_operationId, _url, _path, _ref, options) => {
+					authentications.push(options?.authentication);
+					throw createNonAuthenticationError();
+				}
+			}),
+			'github-token',
+			createFileService({
+				exists: async () => true,
+				del: async () => {
+					deleted = true;
+				}
+			})
 		);
+
+		await assert.rejects(service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo')), /destination path/);
 		assert.deepStrictEqual({ authentications, deleted }, { authentications: [undefined], deleted: false });
 	});
 
 	test('pull delegates to ILocalGitService and returns result', async () => {
 		let allowHardResetOnDivergence: boolean | undefined;
 		let skipDetachedHead: boolean | undefined;
-		const service = createService(createLocalGitStub({
-			pull: async (_operationId, _repoPath, options) => {
-				allowHardResetOnDivergence = options?.allowHardResetOnDivergence;
-				skipDetachedHead = options?.skipDetachedHead;
-				return true;
-			},
-		}));
+		const service = createService(
+			createLocalGitStub({
+				pull: async (_operationId, _repoPath, options) => {
+					allowHardResetOnDivergence = options?.allowHardResetOnDivergence;
+					skipDetachedHead = options?.skipDetachedHead;
+					return true;
+				}
+			})
+		);
 
 		const result = await service.pull(URI.file('/tmp/repo'));
-		assert.deepStrictEqual({ result, allowHardResetOnDivergence, skipDetachedHead }, { result: true, allowHardResetOnDivergence: true, skipDetachedHead: true });
+		assert.deepStrictEqual(
+			{ result, allowHardResetOnDivergence, skipDetachedHead },
+			{ result: true, allowHardResetOnDivergence: true, skipDetachedHead: true }
+		);
 	});
 
 	test('pull and fetch forward an existing GitHub session', async () => {
 		const authentications: (IGitAuthentication | undefined)[] = [];
-		const service = createService(createLocalGitStub({
-			getRemoteUrl: async () => 'https://github.com/test/private.git',
-			pull: async (_operationId, _repoPath, options) => {
-				authentications.push(options?.authentication);
-				if (!options?.authentication) {
-					throw createAuthenticationError();
+		const service = createService(
+			createLocalGitStub({
+				getRemoteUrl: async () => 'https://github.com/test/private.git',
+				pull: async (_operationId, _repoPath, options) => {
+					authentications.push(options?.authentication);
+					if (!options?.authentication) {
+						throw createAuthenticationError();
+					}
+					return false;
+				},
+				fetch: async (_operationId, _repoPath, options) => {
+					authentications.push(options?.authentication);
+					if (!options?.authentication) {
+						throw createAuthenticationError();
+					}
 				}
-				return false;
-			},
-			fetch: async (_operationId, _repoPath, options) => {
-				authentications.push(options?.authentication);
-				if (!options?.authentication) {
-					throw createAuthenticationError();
-				}
-			},
-		}), 'github-token');
+			}),
+			'github-token'
+		);
 
 		const repository = URI.file('/tmp/repo');
 		await service.pull(repository);
@@ -337,24 +405,27 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 
 		const expectedAuthentication = {
 			url: 'https://github.com/test/private.git',
-			authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu',
+			authorizationHeader: 'Authorization: Basic eC1hY2Nlc3MtdG9rZW46Z2l0aHViLXRva2Vu'
 		};
 		assert.deepStrictEqual(authentications, [undefined, expectedAuthentication, undefined, expectedAuthentication]);
 	});
 
 	test('pull and fetch do not forward GitHub authentication to non-GitHub remotes', async () => {
 		const authentications: (IGitAuthentication | undefined)[] = [];
-		const service = createService(createLocalGitStub({
-			getRemoteUrl: async () => 'https://gitlab.com/test/private.git',
-			pull: async (_operationId, _repoPath, options) => {
-				authentications.push(options?.authentication);
-				throw createAuthenticationError();
-			},
-			fetch: async (_operationId, _repoPath, options) => {
-				authentications.push(options?.authentication);
-				throw createAuthenticationError();
-			},
-		}), 'github-token');
+		const service = createService(
+			createLocalGitStub({
+				getRemoteUrl: async () => 'https://gitlab.com/test/private.git',
+				pull: async (_operationId, _repoPath, options) => {
+					authentications.push(options?.authentication);
+					throw createAuthenticationError();
+				},
+				fetch: async (_operationId, _repoPath, options) => {
+					authentications.push(options?.authentication);
+					throw createAuthenticationError();
+				}
+			}),
+			'github-token'
+		);
 
 		const repository = URI.file('/tmp/repo');
 		await assert.rejects(service.pull(repository), /unable to get password/);
@@ -366,35 +437,45 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 	test('pull and fetch proceed without authentication when origin cannot be resolved', async () => {
 		const authentications: (IGitAuthentication | undefined)[] = [];
 		const remoteLogErrors: (boolean | undefined)[] = [];
-		const service = createService(createLocalGitStub({
-			getRemoteUrl: async (_operationId, _repoPath, options) => {
-				remoteLogErrors.push(options?.logErrors);
-				throw new Error('No origin remote');
-			},
-			pull: async (_operationId, _repoPath, options) => {
-				authentications.push(options?.authentication);
-				return false;
-			},
-			fetch: async (_operationId, _repoPath, options) => {
-				authentications.push(options?.authentication);
-			},
-		}), 'github-token');
+		const service = createService(
+			createLocalGitStub({
+				getRemoteUrl: async (_operationId, _repoPath, options) => {
+					remoteLogErrors.push(options?.logErrors);
+					throw new Error('No origin remote');
+				},
+				pull: async (_operationId, _repoPath, options) => {
+					authentications.push(options?.authentication);
+					return false;
+				},
+				fetch: async (_operationId, _repoPath, options) => {
+					authentications.push(options?.authentication);
+				}
+			}),
+			'github-token'
+		);
 
 		const repository = URI.file('/tmp/repo');
 		await service.pull(repository);
 		await service.fetchRepository(repository);
 
-		assert.deepStrictEqual({ authentications, remoteLogErrors }, {
-			authentications: [undefined, undefined],
-			remoteLogErrors: [false, false],
-		});
+		assert.deepStrictEqual(
+			{ authentications, remoteLogErrors },
+			{
+				authentications: [undefined, undefined],
+				remoteLogErrors: [false, false]
+			}
+		);
 	});
 
 	test('checkout delegates to ILocalGitService with detached flag', async () => {
 		const calls: string[] = [];
-		const service = createService(createLocalGitStub({
-			checkout: async (_operationId, _path, treeish, detached) => { calls.push(`checkout:${treeish}:${detached}`); },
-		}));
+		const service = createService(
+			createLocalGitStub({
+				checkout: async (_operationId, _path, treeish, detached) => {
+					calls.push(`checkout:${treeish}:${detached}`);
+				}
+			})
+		);
 
 		await service.checkout(URI.file('/tmp/repo'), 'abc123', true);
 		assert.deepStrictEqual(calls, ['checkout:abc123:true']);
@@ -402,11 +483,13 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 
 	test('checkoutCommit delegates to ILocalGitService', async () => {
 		const calls: string[] = [];
-		const service = createService(createLocalGitStub({
-			checkoutCommit: async (_operationId, path, commit) => {
-				calls.push(`checkoutCommit:${path}:${commit}`);
-			},
-		}));
+		const service = createService(
+			createLocalGitStub({
+				checkoutCommit: async (_operationId, path, commit) => {
+					calls.push(`checkoutCommit:${path}:${commit}`);
+				}
+			})
+		);
 
 		const repoDir = URI.file('/tmp/repo');
 		await service.checkoutCommit(repoDir, 'aabbccddeeff00112233445566778899aabbccdd');
@@ -415,9 +498,11 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 	});
 
 	test('revParse delegates to ILocalGitService', async () => {
-		const service = createService(createLocalGitStub({
-			revParse: async () => 'abc123',
-		}));
+		const service = createService(
+			createLocalGitStub({
+				revParse: async () => 'abc123'
+			})
+		);
 
 		const result = await service.revParse(URI.file('/tmp/repo'), 'HEAD');
 		assert.strictEqual(result, 'abc123');
@@ -425,9 +510,13 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 
 	test('fetch delegates to ILocalGitService', async () => {
 		const calls: string[] = [];
-		const service = createService(createLocalGitStub({
-			fetch: async (_operationId, path) => { calls.push(`fetch:${path}`); },
-		}));
+		const service = createService(
+			createLocalGitStub({
+				fetch: async (_operationId, path) => {
+					calls.push(`fetch:${path}`);
+				}
+			})
+		);
 
 		const repoDir = URI.file('/tmp/repo');
 		await service.fetch(repoDir);
@@ -436,9 +525,13 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 
 	test('fetchRepository delegates to ILocalGitService.fetch', async () => {
 		const calls: string[] = [];
-		const service = createService(createLocalGitStub({
-			fetch: async (_operationId, path) => { calls.push(`fetch:${path}`); },
-		}));
+		const service = createService(
+			createLocalGitStub({
+				fetch: async (_operationId, path) => {
+					calls.push(`fetch:${path}`);
+				}
+			})
+		);
 
 		const repoDir = URI.file('/tmp/repo');
 		await service.fetchRepository(repoDir);
@@ -446,9 +539,11 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 	});
 
 	test('revListCount delegates to ILocalGitService', async () => {
-		const service = createService(createLocalGitStub({
-			revListCount: async () => 5,
-		}));
+		const service = createService(
+			createLocalGitStub({
+				revListCount: async () => 5
+			})
+		);
 
 		const result = await service.revListCount(URI.file('/tmp/repo'), 'HEAD', '@{u}');
 		assert.strictEqual(result, 5);
@@ -459,46 +554,60 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 			const cts = store.add(new CancellationTokenSource());
 			let cloneCalls = 0;
 			let cancellationCalls = 0;
-			const service = createService(createLocalGitStub({
-				clone: async () => {
-					cloneCalls++;
-					throw createAuthenticationError();
-				},
-				cancel: async () => { cancellationCalls++; },
-			}), 'github-token', createFileService({
-				exists: async () => {
-					if (cleanupStep === 'exists') {
-						cts.cancel();
+			const service = createService(
+				createLocalGitStub({
+					clone: async () => {
+						cloneCalls++;
+						throw createAuthenticationError();
+					},
+					cancel: async () => {
+						cancellationCalls++;
 					}
-					return true;
-				},
-				del: async () => {
-					if (cleanupStep === 'delete') {
-						cts.cancel();
+				}),
+				'github-token',
+				createFileService({
+					exists: async () => {
+						if (cleanupStep === 'exists') {
+							cts.cancel();
+						}
+						return true;
+					},
+					del: async () => {
+						if (cleanupStep === 'delete') {
+							cts.cancel();
+						}
 					}
-				},
-			}));
+				})
+			);
 
-			await assert.rejects(service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo'), undefined, cts.token), isCancellationError);
+			await assert.rejects(
+				service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo'), undefined, cts.token),
+				isCancellationError
+			);
 			assert.deepStrictEqual({ cloneCalls, cancellationCalls }, { cloneCalls: 1, cancellationCalls: 1 });
 		});
 	}
 
 	test('cancellation errors are not logged', async () => {
 		const logged: string[] = [];
-		const logService = new class extends NullLogService {
+		const logService = new (class extends NullLogService {
 			override error(message: string | Error, ...args: unknown[]): void {
 				logged.push([message, ...args].join(' '));
 			}
-		}();
-		const service = createService(createLocalGitStub({
-			clone: async () => { throw new CancellationError(); },
-		}), undefined, createFileService(), createAuthenticationService(), logService);
-
-		await assert.rejects(
-			service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo')),
-			isCancellationError,
+		})();
+		const service = createService(
+			createLocalGitStub({
+				clone: async () => {
+					throw new CancellationError();
+				}
+			}),
+			undefined,
+			createFileService(),
+			createAuthenticationService(),
+			logService
 		);
+
+		await assert.rejects(service.cloneRepository('https://github.com/test/private.git', URI.file('/tmp/repo')), isCancellationError);
 		assert.deepStrictEqual(logged, []);
 	});
 
@@ -507,14 +616,22 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 		const cancelledIds: string[] = [];
 		let cloneResolve: (() => void) | undefined;
 		let cloneStartedResolve: (() => void) | undefined;
-		const cloneStarted = new Promise<void>(resolve => { cloneStartedResolve = resolve; });
-		const service = createService(createLocalGitStub({
-			clone: () => {
-				cloneStartedResolve!();
-				return new Promise(resolve => { cloneResolve = resolve; });
-			},
-			cancel: async (id) => { cancelledIds.push(id); },
-		}));
+		const cloneStarted = new Promise<void>(resolve => {
+			cloneStartedResolve = resolve;
+		});
+		const service = createService(
+			createLocalGitStub({
+				clone: () => {
+					cloneStartedResolve!();
+					return new Promise(resolve => {
+						cloneResolve = resolve;
+					});
+				},
+				cancel: async id => {
+					cancelledIds.push(id);
+				}
+			})
+		);
 
 		const p = service.cloneRepository('https://github.com/test/repo.git', URI.file('/tmp/repo'), undefined, cts.token);
 		await cloneStarted;
@@ -523,5 +640,4 @@ fatal: could not read Username for 'https://github.com': terminal prompts disabl
 		cloneResolve!();
 		await p;
 	});
-
 });

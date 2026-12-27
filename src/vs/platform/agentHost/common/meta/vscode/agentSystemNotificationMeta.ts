@@ -39,7 +39,7 @@ export const enum AgentSystemNotificationKind {
 	ModelRouterDecisionDetail = 'modelRouterDecisionDetail',
 	/** Something a user-configured hook did, or that happened to it; see {@link IAgentSystemNotificationHookMeta}. */
 	Hook = 'hook',
-	AutomaticAnswer = 'automaticAnswer',
+	AutomaticAnswer = 'automaticAnswer'
 }
 
 /** What happened to a hook a {@link AgentSystemNotificationKind.Hook} notification reports. */
@@ -49,14 +49,10 @@ export const enum AgentHookOutcome {
 	/** A hook blocked the prompt of the turn the notification is in; its message is the hook's reason. */
 	Blocked = 'blocked',
 	/** The provider reported a warning about a hook, such as its message when it exits with code 2 where that does not block, or a part of its answer that was not used. */
-	Warned = 'warned',
+	Warned = 'warned'
 }
 
-const knownHookOutcomes: ReadonlySet<string> = new Set<string>([
-	AgentHookOutcome.Failed,
-	AgentHookOutcome.Blocked,
-	AgentHookOutcome.Warned,
-]);
+const knownHookOutcomes: ReadonlySet<string> = new Set<string>([AgentHookOutcome.Failed, AgentHookOutcome.Blocked, AgentHookOutcome.Warned]);
 
 /** Identifies the hook a {@link AgentSystemNotificationKind.Hook} notification reports. */
 export interface IAgentSystemNotificationHookMeta {
@@ -78,8 +74,31 @@ const modelRouterDecisionActions: ReadonlySet<string> = new Set<ModelRouterDecis
  * message carries on with, and `noAnswer` by nothing, so the routes' wording decided none of the three.
  * `movedUp` is a message that carries on with work on a low-cost model and clearly fits a route on a costlier one.
  */
-export type ModelRouterDecisionReason = 'freshPick' | 'noClearFit' | 'noAnswer' | 'carriedOn' | 'wentBack' | 'newWork' | 'sameRouteWon' | 'noRouteWon' | 'routeUnavailable' | 'chatTooLong' | 'movedUp';
-const modelRouterDecisionReasons: ReadonlySet<string> = new Set<ModelRouterDecisionReason>(['freshPick', 'noClearFit', 'noAnswer', 'carriedOn', 'wentBack', 'newWork', 'sameRouteWon', 'noRouteWon', 'routeUnavailable', 'chatTooLong', 'movedUp']);
+export type ModelRouterDecisionReason =
+	| 'freshPick'
+	| 'noClearFit'
+	| 'noAnswer'
+	| 'carriedOn'
+	| 'wentBack'
+	| 'newWork'
+	| 'sameRouteWon'
+	| 'noRouteWon'
+	| 'routeUnavailable'
+	| 'chatTooLong'
+	| 'movedUp';
+const modelRouterDecisionReasons: ReadonlySet<string> = new Set<ModelRouterDecisionReason>([
+	'freshPick',
+	'noClearFit',
+	'noAnswer',
+	'carriedOn',
+	'wentBack',
+	'newWork',
+	'sameRouteWon',
+	'noRouteWon',
+	'routeUnavailable',
+	'chatTooLong',
+	'movedUp'
+]);
 
 /** How well a route matched a message on its own, whatever the router then did with the turn. */
 export interface IAgentModelRouterDecisionMatch {
@@ -109,9 +128,7 @@ const MAX_MODEL_ROUTER_DECISION_CARD_ROUTES = 32;
 export type AgentModelRouterDecisionInclude = 'guidance' | 'routes';
 
 /** A piece of a question's instructions: its own text, or what the router's file says there. */
-export type AgentModelRouterDecisionInstruction =
-	| { readonly kind: 'text'; readonly text: string }
-	| { readonly kind: AgentModelRouterDecisionInclude };
+export type AgentModelRouterDecisionInstruction = { readonly kind: 'text'; readonly text: string } | { readonly kind: AgentModelRouterDecisionInclude };
 
 /** An answer a question offers. */
 export interface IAgentModelRouterDecisionOption {
@@ -199,13 +216,13 @@ export interface IAgentModelRouterDecisionMeta {
 
 export const enum AgentSystemNotificationWorkspaceKind {
 	Folder = 'folder',
-	Worktree = 'worktree',
+	Worktree = 'worktree'
 }
 
 export const enum AgentSystemNotificationSeverity {
 	Warning = 'warning',
 	/** Something stopped the user's request, such as a hook blocking the prompt. */
-	Error = 'error',
+	Error = 'error'
 }
 
 export type AgentFusionProgressStatus = 'selected' | 'completed' | 'failed' | 'cancelled' | 'degraded';
@@ -233,7 +250,7 @@ const knownKinds: ReadonlySet<string> = new Set<string>([
 	AgentSystemNotificationKind.ModelRouterSuggestion,
 	AgentSystemNotificationKind.ModelRouterDecisionDetail,
 	AgentSystemNotificationKind.Hook,
-	AgentSystemNotificationKind.AutomaticAnswer,
+	AgentSystemNotificationKind.AutomaticAnswer
 ]);
 
 interface IHasSystemNotificationMeta {
@@ -276,15 +293,19 @@ export function readAgentSystemNotificationMeta(source: IHasSystemNotificationMe
 	const hook = readHookMeta(meta.hook);
 	const modelRouterDecision = readModelRouterDecisionMeta(meta[VSCODE_MODEL_ROUTER_DECISION_META_KEY]);
 	return {
-		kind: typeof kind === 'string' && knownKinds.has(kind) ? kind as AgentSystemNotificationKind : undefined,
-		severity: meta.severity === AgentSystemNotificationSeverity.Warning || meta.severity === AgentSystemNotificationSeverity.Error ? meta.severity : undefined,
-		workspaceKind: workspaceKind === AgentSystemNotificationWorkspaceKind.Folder || workspaceKind === AgentSystemNotificationWorkspaceKind.Worktree ? workspaceKind : undefined,
+		kind: typeof kind === 'string' && knownKinds.has(kind) ? (kind as AgentSystemNotificationKind) : undefined,
+		severity:
+			meta.severity === AgentSystemNotificationSeverity.Warning || meta.severity === AgentSystemNotificationSeverity.Error ? meta.severity : undefined,
+		workspaceKind:
+			workspaceKind === AgentSystemNotificationWorkspaceKind.Folder || workspaceKind === AgentSystemNotificationWorkspaceKind.Worktree
+				? workspaceKind
+				: undefined,
 		workspaceName: typeof meta.workspaceName === 'string' ? meta.workspaceName : undefined,
-		fusionStatus: typeof fusionStatus === 'string' && fusionStatuses.has(fusionStatus) ? fusionStatus as AgentFusionProgressStatus : undefined,
+		fusionStatus: typeof fusionStatus === 'string' && fusionStatuses.has(fusionStatus) ? (fusionStatus as AgentFusionProgressStatus) : undefined,
 		...(typeof fusionModel === 'string' && fusionModel ? { fusionModel } : {}),
 		...(typeof fusionFallbackModel === 'string' && fusionFallbackModel ? { fusionFallbackModel } : {}),
 		...(hook ? { hook } : {}),
-		...(modelRouterDecision ? { modelRouterDecision } : {}),
+		...(modelRouterDecision ? { modelRouterDecision } : {})
 	};
 }
 
@@ -293,7 +314,16 @@ function readModelRouterDecisionMeta(value: unknown): IAgentModelRouterDecisionM
 		return undefined;
 	}
 	const { router, action, reason, route, routeName, routeReference, matches, card } = value as Record<string, unknown>;
-	if (typeof router !== 'string' || !router || typeof route !== 'string' || !route || typeof action !== 'string' || !modelRouterDecisionActions.has(action) || typeof reason !== 'string' || !modelRouterDecisionReasons.has(reason)) {
+	if (
+		typeof router !== 'string' ||
+		!router ||
+		typeof route !== 'string' ||
+		!route ||
+		typeof action !== 'string' ||
+		!modelRouterDecisionActions.has(action) ||
+		typeof reason !== 'string' ||
+		!modelRouterDecisionReasons.has(reason)
+	) {
 		return undefined;
 	}
 	return {
@@ -304,7 +334,7 @@ function readModelRouterDecisionMeta(value: unknown): IAgentModelRouterDecisionM
 		...(typeof routeName === 'string' && routeName ? { routeName } : {}),
 		...(typeof routeReference === 'string' && routeReference ? { routeReference } : {}),
 		...readModelRouterDecisionMatches(matches),
-		...readModelRouterDecisionCard(card),
+		...readModelRouterDecisionCard(card)
 	};
 }
 
@@ -316,15 +346,17 @@ function readModelRouterDecisionCard(value: unknown): Pick<IAgentModelRouterDeci
 	if (typeof title !== 'string' || !title || typeof reason !== 'string' || !reason) {
 		return {};
 	}
-	const listed = (Array.isArray(routes) ? routes : []).flatMap((entry: unknown): IAgentModelRouterDecisionCardRoute[] => {
-		if (!entry || typeof entry !== 'object') {
-			return [];
-		}
-		const { route, model, percent } = entry as { route?: unknown; model?: unknown; percent?: unknown };
-		return typeof route === 'string' && route && typeof percent === 'number' && Number.isFinite(percent) && percent >= 0 && percent <= 100
-			? [{ route, ...(typeof model === 'string' && model ? { model } : {}), percent }]
-			: [];
-	}).slice(0, MAX_MODEL_ROUTER_DECISION_CARD_ROUTES);
+	const listed = (Array.isArray(routes) ? routes : [])
+		.flatMap((entry: unknown): IAgentModelRouterDecisionCardRoute[] => {
+			if (!entry || typeof entry !== 'object') {
+				return [];
+			}
+			const { route, model, percent } = entry as { route?: unknown; model?: unknown; percent?: unknown };
+			return typeof route === 'string' && route && typeof percent === 'number' && Number.isFinite(percent) && percent >= 0 && percent <= 100
+				? [{ route, ...(typeof model === 'string' && model ? { model } : {}), percent }]
+				: [];
+		})
+		.slice(0, MAX_MODEL_ROUTER_DECISION_CARD_ROUTES);
 	return {
 		card: {
 			title,
@@ -333,8 +365,8 @@ function readModelRouterDecisionCard(value: unknown): Pick<IAgentModelRouterDeci
 			routes: listed,
 			matchDecided: matchDecided !== false,
 			...(typeof previousRoute === 'string' && previousRoute ? { previousRoute } : {}),
-			...readModelRouterDecisionRequest(request),
-		},
+			...readModelRouterDecisionRequest(request)
+		}
 	};
 }
 
@@ -353,10 +385,26 @@ function readModelRouterDecisionRequest(value: unknown): Pick<IAgentModelRouterD
 		length += text.length;
 		return length <= MAX_MODEL_ROUTER_DECISION_REQUEST_LENGTH;
 	};
-	const isOption = (option: unknown): option is IAgentModelRouterDecisionOption => !!option && typeof option === 'object' && isText((option as IAgentModelRouterDecisionOption).value) && isText((option as IAgentModelRouterDecisionOption).description);
-	if (!isText(model) || !model || typeof durationMs !== 'number' || !Number.isFinite(durationMs) || durationMs < 0 || !isText(input) || (inputKind !== 'text' && inputKind !== 'json')
-		|| !Array.isArray(questions) || questions.length > MAX_MODEL_ROUTER_DECISION_QUESTIONS || !Array.isArray(routes) || routes.length > MAX_MODEL_ROUTER_DECISION_CARD_ROUTES
-		|| (guidance !== undefined && !isText(guidance)) || (routesText !== undefined && !isText(routesText))) {
+	const isOption = (option: unknown): option is IAgentModelRouterDecisionOption =>
+		!!option &&
+		typeof option === 'object' &&
+		isText((option as IAgentModelRouterDecisionOption).value) &&
+		isText((option as IAgentModelRouterDecisionOption).description);
+	if (
+		!isText(model) ||
+		!model ||
+		typeof durationMs !== 'number' ||
+		!Number.isFinite(durationMs) ||
+		durationMs < 0 ||
+		!isText(input) ||
+		(inputKind !== 'text' && inputKind !== 'json') ||
+		!Array.isArray(questions) ||
+		questions.length > MAX_MODEL_ROUTER_DECISION_QUESTIONS ||
+		!Array.isArray(routes) ||
+		routes.length > MAX_MODEL_ROUTER_DECISION_CARD_ROUTES ||
+		(guidance !== undefined && !isText(guidance)) ||
+		(routesText !== undefined && !isText(routesText))
+	) {
 		return {};
 	}
 	const readQuestions: IAgentModelRouterDecisionQuestion[] = [];
@@ -365,9 +413,17 @@ function readModelRouterDecisionRequest(value: unknown): Pick<IAgentModelRouterD
 			return {};
 		}
 		const { name, title, kind, instructions, options, routesAreOptions } = question as Record<string, unknown>;
-		if (!isText(name) || !name || (title !== undefined && !isText(title)) || (kind !== 'choice' && kind !== 'score')
-			|| !Array.isArray(instructions) || instructions.length > MAX_MODEL_ROUTER_DECISION_INSTRUCTIONS
-			|| !Array.isArray(options) || options.length > MAX_MODEL_ROUTER_DECISION_OPTIONS || !options.every(isOption)) {
+		if (
+			!isText(name) ||
+			!name ||
+			(title !== undefined && !isText(title)) ||
+			(kind !== 'choice' && kind !== 'score') ||
+			!Array.isArray(instructions) ||
+			instructions.length > MAX_MODEL_ROUTER_DECISION_INSTRUCTIONS ||
+			!Array.isArray(options) ||
+			options.length > MAX_MODEL_ROUTER_DECISION_OPTIONS ||
+			!options.every(isOption)
+		) {
 			return {};
 		}
 		const pieces: AgentModelRouterDecisionInstruction[] = [];
@@ -387,7 +443,7 @@ function readModelRouterDecisionRequest(value: unknown): Pick<IAgentModelRouterD
 			kind,
 			instructions: pieces,
 			options: options.map(option => ({ value: option.value, description: option.description })),
-			...(routesAreOptions === true ? { routesAreOptions } : {}),
+			...(routesAreOptions === true ? { routesAreOptions } : {})
 		});
 	}
 	const readRoutes: { id: string; description: string }[] = [];
@@ -405,12 +461,16 @@ function readModelRouterDecisionRequest(value: unknown): Pick<IAgentModelRouterD
 	}
 	return {
 		request: {
-			model, durationMs, answered: answered !== false, input, inputKind,
+			model,
+			durationMs,
+			answered: answered !== false,
+			input,
+			inputKind,
 			questions: readQuestions,
 			routes: readRoutes,
 			...(guidance ? { guidance } : {}),
-			...(routesText ? { routesText } : {}),
-		},
+			...(routesText ? { routesText } : {})
+		}
 	};
 }
 
@@ -418,13 +478,17 @@ function readModelRouterDecisionMatches(value: unknown): Pick<IAgentModelRouterD
 	if (!Array.isArray(value)) {
 		return {};
 	}
-	const matches = value.flatMap((entry: unknown): IAgentModelRouterDecisionMatch[] => {
-		if (!entry || typeof entry !== 'object') {
-			return [];
-		}
-		const { route, percent } = entry as { route?: unknown; percent?: unknown };
-		return typeof route === 'string' && route && typeof percent === 'number' && Number.isFinite(percent) && percent >= 0 && percent <= 100 ? [{ route, percent }] : [];
-	}).slice(0, MAX_MODEL_ROUTER_DECISION_MATCHES);
+	const matches = value
+		.flatMap((entry: unknown): IAgentModelRouterDecisionMatch[] => {
+			if (!entry || typeof entry !== 'object') {
+				return [];
+			}
+			const { route, percent } = entry as { route?: unknown; percent?: unknown };
+			return typeof route === 'string' && route && typeof percent === 'number' && Number.isFinite(percent) && percent >= 0 && percent <= 100
+				? [{ route, percent }]
+				: [];
+		})
+		.slice(0, MAX_MODEL_ROUTER_DECISION_MATCHES);
 	return matches.length ? { matches } : {};
 }
 
@@ -440,7 +504,7 @@ function readHookMeta(value: unknown): IAgentSystemNotificationHookMeta | undefi
 		...(typeof type === 'string' && type ? { type } : {}),
 		outcome: outcome as AgentHookOutcome,
 		...(typeof source === 'string' && source ? { source } : {}),
-		...(typeof message === 'string' && message ? { message } : {}),
+		...(typeof message === 'string' && message ? { message } : {})
 	};
 }
 
@@ -451,7 +515,7 @@ export function toAgentSystemNotificationMeta(meta: IAgentSystemNotificationMeta
 		...rest,
 		...(fusionModel !== undefined ? { [VSCODE_FUSION_MODEL_META_KEY]: fusionModel } : {}),
 		...(fusionFallbackModel !== undefined ? { [VSCODE_FUSION_FALLBACK_MODEL_META_KEY]: fusionFallbackModel } : {}),
-		...(modelRouterDecision !== undefined ? { [VSCODE_MODEL_ROUTER_DECISION_META_KEY]: modelRouterDecision } : {}),
+		...(modelRouterDecision !== undefined ? { [VSCODE_MODEL_ROUTER_DECISION_META_KEY]: modelRouterDecision } : {})
 	};
 }
 
@@ -472,15 +536,16 @@ export function parseAgentWorkspaceTransition(value: string): IAgentWorkspaceTra
 		return undefined;
 	}
 	const candidate = parsed as Partial<IAgentWorkspaceTransitionRecord>;
-	if (typeof candidate.content !== 'string'
-		|| typeof candidate.workspaceName !== 'string'
-		|| (candidate.workspaceKind !== AgentSystemNotificationWorkspaceKind.Folder && candidate.workspaceKind !== AgentSystemNotificationWorkspaceKind.Worktree)
+	if (
+		typeof candidate.content !== 'string' ||
+		typeof candidate.workspaceName !== 'string' ||
+		(candidate.workspaceKind !== AgentSystemNotificationWorkspaceKind.Folder && candidate.workspaceKind !== AgentSystemNotificationWorkspaceKind.Worktree)
 	) {
 		return undefined;
 	}
 	return {
 		content: candidate.content,
 		workspaceKind: candidate.workspaceKind,
-		workspaceName: candidate.workspaceName,
+		workspaceName: candidate.workspaceName
 	};
 }

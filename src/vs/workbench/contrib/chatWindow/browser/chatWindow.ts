@@ -94,7 +94,6 @@ export interface IChatWindowChatPart {
 	readonly chatGroups?: readonly number[];
 }
 
-
 /** A chat a chat window shows: one of its chats, each an editor of the window's chat part. Disposed when it leaves the window. */
 export interface IChatWindowChat extends IDisposable {
 	/**
@@ -311,7 +310,6 @@ export interface IChatWindow {
 
 /** Shows chats in chat windows: windows of their own with a chat part beside a main part. */
 export interface IChatWindowService {
-
 	readonly _serviceBrand: undefined;
 
 	/** The open chat windows. */

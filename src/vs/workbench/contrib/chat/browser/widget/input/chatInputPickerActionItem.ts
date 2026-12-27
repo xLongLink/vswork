@@ -42,7 +42,7 @@ export interface IChatInputPickerOptions {
 export function withChatInputPickerMotion(listOptions: IActionListOptions | undefined): IActionListOptions {
 	return {
 		...withActionWidgetDropdownMotion(listOptions),
-		anchorPosition: AnchorPosition.ABOVE,
+		anchorPosition: AnchorPosition.ABOVE
 	};
 }
 
@@ -53,7 +53,11 @@ export function renderModelChipChevron(): HTMLElement {
 	return chevron;
 }
 
-export function renderChatInputPickerSplit(container: HTMLElement, primaryButton = $('a'), secondaryButton = $('a')): { primaryButton: HTMLElement; secondaryButton: HTMLElement } {
+export function renderChatInputPickerSplit(
+	container: HTMLElement,
+	primaryButton = $('a'),
+	secondaryButton = $('a')
+): { primaryButton: HTMLElement; secondaryButton: HTMLElement } {
 	container.classList.add('chat-input-picker-split');
 	container.role = 'group';
 	container.tabIndex = -1;
@@ -99,29 +103,27 @@ export abstract class ChatInputPickerActionViewItem extends ActionWidgetDropdown
 		@IActionWidgetService actionWidgetService: IActionWidgetService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		const listOptionsProvider = actionWidgetOptions.listOptions === undefined ? actionWidgetOptions.listOptionsProvider : undefined;
 		const optionsWithAnchor: Omit<IActionWidgetDropdownOptions, 'label' | 'labelRenderer'> = {
 			...actionWidgetOptions,
 			getAnchor: () => this.getAnchorElement(),
-			listOptions: listOptionsProvider
-				? undefined
-				: withChatInputPickerMotion(actionWidgetOptions.listOptions),
-			listOptionsProvider: listOptionsProvider
-				? { getListOptions: () => withChatInputPickerMotion(listOptionsProvider.getListOptions()) }
-				: undefined,
+			listOptions: listOptionsProvider ? undefined : withChatInputPickerMotion(actionWidgetOptions.listOptions),
+			listOptionsProvider: listOptionsProvider ? { getListOptions: () => withChatInputPickerMotion(listOptionsProvider.getListOptions()) } : undefined
 		};
 
 		super(action, optionsWithAnchor, actionWidgetService, keybindingService, contextKeyService, telemetryService);
 
-		this._register(autorun(reader => {
-			const compact = this.pickerOptions.compact.read(reader);
-			if (this.element) {
-				this.element.classList.toggle('compact', compact);
-				this.renderLabel(this.element);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const compact = this.pickerOptions.compact.read(reader);
+				if (this.element) {
+					this.element.classList.toggle('compact', compact);
+					this.renderLabel(this.element);
+				}
+			})
+		);
 	}
 
 	/**

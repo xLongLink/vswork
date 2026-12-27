@@ -11,7 +11,7 @@ import { IGitHubPullRequestContext, IGitHubPullRequestContextComment } from '../
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 
 export class GitHubPullRequestContextFetcher {
-	constructor(private readonly _client: GitHubApiClient) { }
+	constructor(private readonly _client: GitHubApiClient) {}
 
 	getPullRequestContext(owner: string, repo: string, number: number): Promise<IGitHubPullRequestContext> {
 		return this._client.withClient(async (client, cancellationToken) => {
@@ -21,7 +21,7 @@ export class GitHubPullRequestContextFetcher {
 				client.pullRequests.get(repository, number, cancellationToken, options),
 				client.pullRequests.listFiles(repository, number, cancellationToken, { ...options, query: { page: 1, per_page: 100 }, maxPages: 100 }),
 				client.issues.listComments(repository, number, cancellationToken, { ...options, query: { page: 1, per_page: 100 }, maxPages: 100 }),
-				client.reviews.listComments(repository, number, cancellationToken, { ...options, query: { page: 1, per_page: 100 }, maxPages: 100 }),
+				client.reviews.listComments(repository, number, cancellationToken, { ...options, query: { page: 1, per_page: 100 }, maxPages: 100 })
 			]);
 			return {
 				owner,
@@ -37,20 +37,23 @@ export class GitHubPullRequestContextFetcher {
 				headRef: pullRequest.head.ref,
 				updatedAt: pullRequest.updated_at,
 				patch: createPatch(files),
-				comments: [
-					...issueComments.map(comment => mapComment('issue', comment)),
-					...reviewComments.map(comment => mapComment('review', comment)),
-				].sort((a, b) => a.createdAt.localeCompare(b.createdAt) || a.updatedAt.localeCompare(b.updatedAt)),
+				comments: [...issueComments.map(comment => mapComment('issue', comment)), ...reviewComments.map(comment => mapComment('review', comment))].sort(
+					(a, b) => a.createdAt.localeCompare(b.createdAt) || a.updatedAt.localeCompare(b.updatedAt)
+				)
 			};
 		});
 	}
 }
 
 function createPatch(files: readonly ChangedFile[]): string {
-	return files.map(file => [
-		`diff --git a/${file.filename} b/${file.filename}`,
-		file.patch ?? `[Patch unavailable: ${file.status}, +${file.additions} -${file.deletions}]`,
-	].join('\n')).join('\n\n');
+	return files
+		.map(file =>
+			[
+				`diff --git a/${file.filename} b/${file.filename}`,
+				file.patch ?? `[Patch unavailable: ${file.status}, +${file.additions} -${file.deletions}]`
+			].join('\n')
+		)
+		.join('\n\n');
 }
 
 function mapComment(kind: 'issue' | 'review', comment: IssueComment | ReviewComment): IGitHubPullRequestContextComment {
@@ -62,9 +65,11 @@ function mapComment(kind: 'issue' | 'review', comment: IssueComment | ReviewComm
 		updatedAt: comment.updated_at,
 		...(hasKey(comment, {
 			path: true
-		}) ? {
-			path: comment.path,
-			line: comment.line ?? comment.original_line ?? undefined
-		} : {}),
+		})
+			? {
+					path: comment.path,
+					line: comment.line ?? comment.original_line ?? undefined
+				}
+			: {})
 	};
 }

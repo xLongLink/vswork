@@ -70,10 +70,24 @@ export type SerializedGitHubError =
 	| { readonly type: 'rateLimit'; readonly retryAfterMs: number }
 	| { readonly type: 'cancelled' };
 export type SerializedMissionControlError =
-	| { readonly type: 'missionControl'; readonly statusCode: number; readonly kind: RequestErrorKind; readonly response?: ApiErrorResponse | CodedApiErrorResponse; readonly requestId?: string; readonly code?: string; readonly limitedResource?: string; readonly retryAfterSeconds?: number; readonly outcome?: 'indeterminate'; readonly createdTaskId?: string }
+	| {
+			readonly type: 'missionControl';
+			readonly statusCode: number;
+			readonly kind: RequestErrorKind;
+			readonly response?: ApiErrorResponse | CodedApiErrorResponse;
+			readonly requestId?: string;
+			readonly code?: string;
+			readonly limitedResource?: string;
+			readonly retryAfterSeconds?: number;
+			readonly outcome?: 'indeterminate';
+			readonly createdTaskId?: string;
+	  }
 	| { readonly type: 'mutationUncertain'; readonly kind: RequestErrorKind; readonly statusCode?: number };
 
-export type GitHubErrorResponse = readonly [metadata: { readonly type: 'error'; readonly error: SerializedGitHubError | SerializedMissionControlError }, bodyText: string | undefined];
+export type GitHubErrorResponse = readonly [
+	metadata: { readonly type: 'error'; readonly error: SerializedGitHubError | SerializedMissionControlError },
+	bodyText: string | undefined
+];
 
 /** Small control-plane results; HTTP request and response bodies use their own text slots. */
 export type ClientResponse<T> = readonly [metadata: { readonly type: 'success'; readonly value: T }, bodyText: undefined] | GitHubErrorResponse;
@@ -89,7 +103,7 @@ export const parseRequestEnvelope = parse.object<ApiRequestEnvelope>({
 	clientId: parse.nonEmptyString,
 	target: parse.oneOf('rest', 'graphql', 'rawContent', 'missionControl', 'connectors'),
 	request: parseRequest,
-	requestId: parse.optional(parse.nonEmptyString),
+	requestId: parse.optional(parse.nonEmptyString)
 });
 
 export const parseBodyText = parse.optional(parse.string);
@@ -99,5 +113,5 @@ export const parseAuthorization = parse.object<GitHubAuthorizationContext>({
 	sessionId: parse.nonEmptyString,
 	accountId: parse.optional(parse.nonEmptyString),
 	scopes: parse.arrayOf(parse.nonEmptyString),
-	authorizationServer: parse.optional(parse.nonEmptyString),
+	authorizationServer: parse.optional(parse.nonEmptyString)
 });

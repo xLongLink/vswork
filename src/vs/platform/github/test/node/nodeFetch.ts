@@ -8,8 +8,12 @@ import { CancellationError } from '../../../../base/common/errors.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { FetchFunction } from '../../common/githubTransport.js';
 
-
-export async function nodeFetch(input: Parameters<FetchFunction>[0], init?: Parameters<FetchFunction>[1], fetchToken = CancellationToken.None, _lifetime?: DisposableStore): Promise<Response> {
+export async function nodeFetch(
+	input: Parameters<FetchFunction>[0],
+	init?: Parameters<FetchFunction>[1],
+	fetchToken = CancellationToken.None,
+	_lifetime?: DisposableStore
+): Promise<Response> {
 	const http = await import('http');
 	const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
 	const body = init?.body;
@@ -32,33 +36,41 @@ export async function nodeFetch(input: Parameters<FetchFunction>[0], init?: Para
 			onCancellationSubscription.dispose();
 			callback();
 		};
-		const request = http.request(url, {
-			method: init?.method,
-			headers: init?.headers === undefined ? undefined : Object.fromEntries(new Headers(init.headers)),
-		}, response => {
-			const chunks: Buffer[] = [];
-			response.on('data', chunk => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
-			response.on('aborted', () => finish(() => reject(new Error('Loopback response was aborted'))));
-			response.on('error', error => finish(() => reject(error)));
-			response.on('end', () => {
-				if (!response.complete) {
-					finish(() => reject(new Error('Loopback response ended before it was complete')));
-					return;
-				}
-				const headers = new Headers();
-				for (const [name, value] of Object.entries(response.headers)) {
-					for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) {
-						headers.append(name, item);
+		const request = http.request(
+			url,
+			{
+				method: init?.method,
+				headers: init?.headers === undefined ? undefined : Object.fromEntries(new Headers(init.headers))
+			},
+			response => {
+				const chunks: Buffer[] = [];
+				response.on('data', chunk => chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk)));
+				response.on('aborted', () => finish(() => reject(new Error('Loopback response was aborted'))));
+				response.on('error', error => finish(() => reject(error)));
+				response.on('end', () => {
+					if (!response.complete) {
+						finish(() => reject(new Error('Loopback response ended before it was complete')));
+						return;
 					}
-				}
-				const responseBody = Buffer.concat(chunks);
-				finish(() => resolve(new Response(responseBody.length === 0 ? null : new Uint8Array(responseBody), {
-					status: response.statusCode,
-					statusText: response.statusMessage,
-					headers,
-				})));
-			});
-		});
+					const headers = new Headers();
+					for (const [name, value] of Object.entries(response.headers)) {
+						for (const item of Array.isArray(value) ? value : value === undefined ? [] : [value]) {
+							headers.append(name, item);
+						}
+					}
+					const responseBody = Buffer.concat(chunks);
+					finish(() =>
+						resolve(
+							new Response(responseBody.length === 0 ? null : new Uint8Array(responseBody), {
+								status: response.statusCode,
+								statusText: response.statusMessage,
+								headers
+							})
+						)
+					);
+				});
+			}
+		);
 		const onCancellation = () => {
 			request.destroy();
 			finish(() => reject(new CancellationError()));

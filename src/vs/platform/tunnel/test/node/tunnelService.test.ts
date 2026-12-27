@@ -27,15 +27,24 @@ suite('TunnelService connections', () => {
 			execArgv: [],
 			silent: true
 		});
-		store.add(toDisposable(() => { child.kill(); }));
+		store.add(
+			toDisposable(() => {
+				child.kill();
+			})
+		);
 		const exited = once(child, 'exit');
 		let stderr = '';
-		child.stderr?.on('data', data => stderr += data.toString());
+		child.stderr?.on('data', data => (stderr += data.toString()));
 		try {
-			const result: boolean[][] | undefined = await raceTimeout(Promise.race([
-				once(child, 'message'),
-				exited.then(([code]) => { throw new Error(`Tunnel fixture exited with code ${code}: ${stderr}`); })
-			]), 5000);
+			const result: boolean[][] | undefined = await raceTimeout(
+				Promise.race([
+					once(child, 'message'),
+					exited.then(([code]) => {
+						throw new Error(`Tunnel fixture exited with code ${code}: ${stderr}`);
+					})
+				]),
+				5000
+			);
 			assert.ok(result, 'The loopback tunnel fixture must finish');
 			return result[0];
 		} finally {
@@ -66,11 +75,11 @@ suite('NodeRemoteTunnel', () => {
 			onData: listener => store.add(onData.event(listener)),
 			onEnd: listener => store.add(onEnd.event(listener)),
 			onClose: listener => store.add(onClose.event(listener)),
-			write: () => { },
-			end: () => { },
-			drain: async () => { },
-			traceSocketEvent: () => { },
-			dispose: () => { }
+			write: () => {},
+			end: () => {},
+			drain: async () => {},
+			traceSocketEvent: () => {},
+			dispose: () => {}
 		};
 
 		const server = net.createServer();
@@ -78,10 +87,12 @@ suite('NodeRemoteTunnel', () => {
 		server.listen(0, '127.0.0.1');
 		await once(server, 'listening');
 
-		const connection = new Promise<net.Socket>(resolve => server.once('connection', socket => {
-			store.add(toDisposable(() => socket.destroy()));
-			resolve(socket);
-		}));
+		const connection = new Promise<net.Socket>(resolve =>
+			server.once('connection', socket => {
+				store.add(toDisposable(() => socket.destroy()));
+				resolve(socket);
+			})
+		);
 		const client = net.createConnection({ host: '127.0.0.1', port: (server.address() as net.AddressInfo).port });
 		store.add(toDisposable(() => client.destroy()));
 		const received: Buffer[] = [];
@@ -92,10 +103,7 @@ suite('NodeRemoteTunnel', () => {
 		NodeRemoteTunnel.prototype['_mirrorGenericSocket'](localSocket, remoteSocket);
 
 		const body = Buffer.alloc(16 * 1024 * 1024, 'response');
-		const response = Buffer.concat([
-			Buffer.from(`HTTP/1.1 200 OK\r\nContent-Length: ${body.length}\r\nConnection: close\r\n\r\n`),
-			body
-		]);
+		const response = Buffer.concat([Buffer.from(`HTTP/1.1 200 OK\r\nContent-Length: ${body.length}\r\nConnection: close\r\n\r\n`), body]);
 		// Deliver in message-sized chunks; some platforms (Windows) hand a single large write straight to the kernel without buffering.
 		const chunkSize = 1024 * 1024;
 		for (let offset = 0; offset < response.length; offset += chunkSize) {
@@ -135,7 +143,7 @@ suite('NodeRemoteTunnel', () => {
 
 	test('fails to become ready when the local port cannot be listened on', async () => {
 		// 192.0.2.1 is reserved for documentation, so it is not an address of this machine.
-		const tunnel = store.add(new NodeRemoteTunnel(new class extends mock<IConnectionOptions>() { }(), '192.0.2.1', 'localhost', 3000));
+		const tunnel = store.add(new NodeRemoteTunnel(new (class extends mock<IConnectionOptions>() {})(), '192.0.2.1', 'localhost', 3000));
 
 		await assert.rejects(tunnel.waitForReady());
 	});
@@ -146,7 +154,9 @@ suite('NodeRemoteTunnel', () => {
 		server.listen(0, '127.0.0.1');
 		await once(server, 'listening');
 		const takenPort = (server.address() as net.AddressInfo).port;
-		const tunnel = store.add(new NodeRemoteTunnel(new class extends mock<IConnectionOptions>() { }(), '127.0.0.1', 'localhost', 3000, undefined, async () => takenPort));
+		const tunnel = store.add(
+			new NodeRemoteTunnel(new (class extends mock<IConnectionOptions>() {})(), '127.0.0.1', 'localhost', 3000, undefined, async () => takenPort)
+		);
 
 		await tunnel.waitForReady();
 

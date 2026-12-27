@@ -8,8 +8,8 @@ import { IObservableWithChange, IObserver } from '../../../../base/common/observ
 
 export function onObservableChange<T>(observable: IObservableWithChange<unknown, T>, callback: (value: T) => void): IDisposable {
 	const o: IObserver = {
-		beginUpdate() { },
-		endUpdate() { },
+		beginUpdate() {},
+		endUpdate() {},
 		handlePossibleChange(observable) {
 			observable.reportChanges();
 		},

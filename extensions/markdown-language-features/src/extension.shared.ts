@@ -40,7 +40,7 @@ export function activateShared(
 	client: MdLanguageClient,
 	engine: MarkdownItEngine,
 	logger: ILogger,
-	contributions: MarkdownContributionProvider,
+	contributions: MarkdownContributionProvider
 ) {
 	const telemetryReporter = loadDefaultTelemetryReporter(context.extension);
 
@@ -64,7 +64,7 @@ export function activateShared(
 			if (event.focused) {
 				linkPresentationService.refresh();
 			}
-		}),
+		})
 	);
 
 	const markdownEditorProvider = new MarkdownEditorProvider(
@@ -74,7 +74,7 @@ export function activateShared(
 		contributions,
 		logger,
 		(href, fromResource) => linkPresentationService.openLink(href, fromResource),
-		telemetryReporter,
+		telemetryReporter
 	);
 	context.subscriptions.push(markdownEditorProvider);
 	// Subscriptions are disposed in order: keep the reporter alive until the Markdown editor
@@ -85,29 +85,29 @@ export function activateShared(
 		await telemetryReporter.dispose();
 	};
 	context.subscriptions.push(registerMarkdownEditorCommands(context, markdownEditorProvider));
-	context.subscriptions.push(vscode.window.registerCustomEditorProvider(
-		MarkdownEditorProvider.viewType,
-		markdownEditorProvider,
-		{
+	context.subscriptions.push(
+		vscode.window.registerCustomEditorProvider(MarkdownEditorProvider.viewType, markdownEditorProvider, {
 			webviewOptions: { retainContextWhenHidden: true },
-			supportsMultipleEditorsPerDocument: true,
-		}));
+			supportsMultipleEditorsPerDocument: true
+		})
+	);
 
-	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(() => {
-		previewManager.updateConfiguration();
-	}));
+	context.subscriptions.push(
+		vscode.workspace.onDidChangeConfiguration(() => {
+			previewManager.updateConfiguration();
+		})
+	);
 }
 
-function registerMarkdownEditorCommands(
-	context: vscode.ExtensionContext,
-	provider: MarkdownEditorProvider,
-): vscode.Disposable {
-	const contributions = context.extension.packageJSON.contributes as {
-		readonly commands?: readonly {
-			readonly command?: unknown;
-			readonly $generated?: unknown;
-		}[];
-	} | undefined;
+function registerMarkdownEditorCommands(context: vscode.ExtensionContext, provider: MarkdownEditorProvider): vscode.Disposable {
+	const contributions = context.extension.packageJSON.contributes as
+		| {
+				readonly commands?: readonly {
+					readonly command?: unknown;
+					readonly $generated?: unknown;
+				}[];
+		  }
+		| undefined;
 	const registrations = (contributions?.commands ?? [])
 		.filter(command => command.$generated === true)
 		.map(command => {
@@ -117,17 +117,19 @@ function registerMarkdownEditorCommands(
 			}
 			return vscode.commands.registerCommand(commandId, () => provider.executeCommand(commandId));
 		});
-	for (const id of ['markdown.editor.rename', 'markdown.editor.triggerSuggest', 'markdown.editor.zoomIn', 'markdown.editor.zoomOut', 'markdown.editor.resetZoom']) {
+	for (const id of [
+		'markdown.editor.rename',
+		'markdown.editor.triggerSuggest',
+		'markdown.editor.zoomIn',
+		'markdown.editor.zoomOut',
+		'markdown.editor.resetZoom'
+	]) {
 		registrations.push(vscode.commands.registerCommand(id, () => provider.executeCommand(id)));
 	}
 	return vscode.Disposable.from(...registrations);
 }
 
-function registerMarkdownLanguageFeatures(
-	client: MdLanguageClient,
-	commandManager: CommandManager,
-	parser: IMdParser,
-): vscode.Disposable {
+function registerMarkdownLanguageFeatures(client: MdLanguageClient, commandManager: CommandManager, parser: IMdParser): vscode.Disposable {
 	const selector: vscode.DocumentSelector = markdownLanguageIds;
 	return vscode.Disposable.from(
 		// Language features
@@ -136,6 +138,6 @@ function registerMarkdownLanguageFeatures(
 		registerResourceDropOrPasteSupport(selector, parser),
 		registerPasteUrlSupport(selector, parser),
 		registerUpdateLinksOnRename(client),
-		registerUpdatePastedLinks(selector, client),
+		registerUpdatePastedLinks(selector, client)
 	);
 }

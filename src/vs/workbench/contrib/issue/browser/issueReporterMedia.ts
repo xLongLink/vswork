@@ -38,7 +38,7 @@ export function getIssueReporterMediaFormat(name: string, type = ''): IIssueRepo
 		kind,
 		mimeType,
 		extension: /^[a-z0-9][a-z0-9_+-]*$/.test(originalExtension) ? originalExtension : inferredExtension || 'bin',
-		maxBytes: kind === 'image' ? MAX_ISSUE_IMAGE_BYTES : kind === 'video' ? MAX_ISSUE_VIDEO_BYTES : MAX_ISSUE_FILE_BYTES,
+		maxBytes: kind === 'image' ? MAX_ISSUE_IMAGE_BYTES : kind === 'video' ? MAX_ISSUE_VIDEO_BYTES : MAX_ISSUE_FILE_BYTES
 	};
 }
 
@@ -46,28 +46,35 @@ export function getIssueReporterMediaFormat(name: string, type = ''): IIssueRepo
  * The file of a screenshot. A screenshot that was marked up from an image file keeps the file's name, with the
  * extension of its format, and `screenshotNumber` numbers the other screenshots.
  */
-export function getIssueReporterScreenshotFile(screenshot: IIssueReporterScreenshot, screenshotNumber: number): { dataUrl: string; name: string; format: IIssueReporterMediaFormat } {
+export function getIssueReporterScreenshotFile(
+	screenshot: IIssueReporterScreenshot,
+	screenshotNumber: number
+): { dataUrl: string; name: string; format: IIssueReporterMediaFormat } {
 	const dataUrl = screenshot.annotatedDataUrl ?? screenshot.dataUrl;
 	const format = getIssueReporterMediaFormat('', dataUrl.slice(5, dataUrl.indexOf(',')).split(';', 1)[0]);
 	if (!screenshot.name) {
 		return { dataUrl, name: `screenshot-${screenshotNumber}.${format.extension}`, format };
 	}
-	const name = getIssueReporterMediaFormat(screenshot.name).mimeType === format.mimeType
-		? screenshot.name
-		: `${screenshot.name.slice(0, screenshot.name.length - extname(screenshot.name).length)}.${format.extension}`;
+	const name =
+		getIssueReporterMediaFormat(screenshot.name).mimeType === format.mimeType
+			? screenshot.name
+			: `${screenshot.name.slice(0, screenshot.name.length - extname(screenshot.name).length)}.${format.extension}`;
 	return { dataUrl, name, format };
 }
 
 export function validateIssueReporterMediaFile(file: Pick<File, 'name' | 'type' | 'size'>): IIssueReporterMediaFormat {
-	const name = file.name || localize('unnamedAttachment', "Clipboard attachment");
+	const name = file.name || localize('unnamedAttachment', 'Clipboard attachment');
 	const format = getIssueReporterMediaFormat(file.name, file.type);
 	if (file.size > format.maxBytes) {
-		throw new Error(localize('attachmentTooLarge', "Cannot attach {0}. The limit for this file is {1} MB.", name, format.maxBytes / (1024 * 1024)));
+		throw new Error(localize('attachmentTooLarge', 'Cannot attach {0}. The limit for this file is {1} MB.', name, format.maxBytes / (1024 * 1024)));
 	}
 	return format;
 }
 
-export async function readIssueReporterMediaFile(file: File, token: CancellationToken): Promise<{ format: IIssueReporterMediaFormat; bytes: VSBuffer; durationMs?: number }> {
+export async function readIssueReporterMediaFile(
+	file: File,
+	token: CancellationToken
+): Promise<{ format: IIssueReporterMediaFormat; bytes: VSBuffer; durationMs?: number }> {
 	if (token.isCancellationRequested) {
 		throw new CancellationError();
 	}
@@ -96,7 +103,7 @@ function readWebmDuration(bytes: Uint8Array): number | undefined {
 		let unknownSize = !identifier && value === mask - 1;
 		for (let index = 1; index < length; index++) {
 			value = value * 256 + bytes[offset + index];
-			unknownSize &&= bytes[offset + index] === 0xFF;
+			unknownSize &&= bytes[offset + index] === 0xff;
 		}
 		return { value, unknownSize, next: offset + length };
 	};
@@ -120,14 +127,14 @@ function readWebmDuration(bytes: Uint8Array): number | undefined {
 			continue;
 		}
 		for (const info of elements(segment.start, segment.end)) {
-			if (info.id !== 0x1549A966) {
+			if (info.id !== 0x1549a966) {
 				continue;
 			}
 			let timestampScale = 1_000_000;
 			let duration: number | undefined;
 			for (const field of elements(info.start, info.end)) {
 				const length = field.end - field.start;
-				if (field.id === 0x2AD7B1) {
+				if (field.id === 0x2ad7b1) {
 					if (length === 0 || length > 8) {
 						return undefined;
 					}
@@ -143,7 +150,7 @@ function readWebmDuration(bytes: Uint8Array): number | undefined {
 			if (duration === undefined || !Number.isSafeInteger(timestampScale) || timestampScale <= 0) {
 				return undefined;
 			}
-			const milliseconds = duration * timestampScale / 1_000_000;
+			const milliseconds = (duration * timestampScale) / 1_000_000;
 			return Number.isFinite(milliseconds) && milliseconds > 0 && milliseconds <= Number.MAX_SAFE_INTEGER ? Math.round(milliseconds) : undefined;
 		}
 	}
@@ -153,7 +160,7 @@ function readWebmDuration(bytes: Uint8Array): number | undefined {
 export function readIssueReporterImage(
 	dataUrl: string,
 	token: CancellationToken,
-	createImage: () => HTMLImageElement = () => $('img'),
+	createImage: () => HTMLImageElement = () => $('img')
 ): Promise<{ width: number; height: number }> {
 	if (token.isCancellationRequested) {
 		return Promise.reject(new CancellationError());
@@ -175,12 +182,14 @@ export function readIssueReporterImage(
 				resolve(dimensions);
 			}
 		};
-		const fail = () => finish(new Error(localize('imageDecodeFailed', "The image could not be decoded. It may be damaged or use an unsupported format.")));
-		store.add(toDisposable(() => {
-			image.removeAttribute('src');
-			image.remove();
-		}));
-		store.add(addDisposableListener(image, 'load', () => image.naturalWidth > 0 && image.naturalHeight > 0 ? finish() : fail(), { once: true }));
+		const fail = () => finish(new Error(localize('imageDecodeFailed', 'The image could not be decoded. It may be damaged or use an unsupported format.')));
+		store.add(
+			toDisposable(() => {
+				image.removeAttribute('src');
+				image.remove();
+			})
+		);
+		store.add(addDisposableListener(image, 'load', () => (image.naturalWidth > 0 && image.naturalHeight > 0 ? finish() : fail()), { once: true }));
 		store.add(addDisposableListener(image, 'error', fail));
 		store.add(token.onCancellationRequested(() => finish(new CancellationError())));
 		store.add(new TimeoutTimer(fail, 10000));

@@ -13,11 +13,7 @@ import { URI } from '../../../base/common/uri.js';
 import { IExtHostRpcService } from '../common/extHostRpcService.js';
 
 export class ExtHostDownloadService extends Disposable {
-
-	constructor(
-		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-		@IExtHostCommands commands: IExtHostCommands
-	) {
+	constructor(@IExtHostRpcService extHostRpc: IExtHostRpcService, @IExtHostCommands commands: IExtHostCommands) {
 		super();
 
 		const proxy = extHostRpc.getProxy(MainContext.MainThreadDownloadService);

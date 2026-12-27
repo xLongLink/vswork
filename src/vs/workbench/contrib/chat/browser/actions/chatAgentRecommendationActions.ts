@@ -33,7 +33,7 @@ export class ChatAgentRecommendation extends Disposable implements IWorkbenchCon
 		@IProductService private readonly productService: IProductService,
 		@IExtensionGalleryService private readonly extensionGalleryService: IExtensionGalleryService,
 		@IWorkbenchExtensionManagementService private readonly extensionManagementService: IWorkbenchExtensionManagementService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 		const recommendations = this.productService.chatSessionRecommendations;
@@ -60,39 +60,43 @@ export class ChatAgentRecommendation extends Disposable implements IWorkbenchCon
 		const availabilityContext = new RawContextKey<boolean>(availabilityContextId, false).bindTo(this.contextKeyService);
 		this.availabilityContextKeys.set(extensionKey, availabilityContext);
 
-		const title = localize2('chat.installRecommendation', "New {0}", recommendation.displayName);
+		const title = localize2('chat.installRecommendation', 'New {0}', recommendation.displayName);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: commandId,
-					title,
-					tooltip: recommendation.description,
-					f1: false,
-					category: CHAT_CATEGORY,
-					icon: Codicon.extensions,
-					menu: [
-						{
-							id: MenuId.ChatNewMenu,
-							group: '4_recommendations',
-							when: ContextKeyExpr.equals(availabilityContextId, true)
-						}
-					]
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: commandId,
+							title,
+							tooltip: recommendation.description,
+							f1: false,
+							category: CHAT_CATEGORY,
+							icon: Codicon.extensions,
+							menu: [
+								{
+									id: MenuId.ChatNewMenu,
+									group: '4_recommendations',
+									when: ContextKeyExpr.equals(availabilityContextId, true)
+								}
+							]
+						});
+					}
 
-			override async run(accessor: ServicesAccessor): Promise<void> {
-				const commandService = accessor.get(ICommandService);
-				const productService = accessor.get(IProductService);
-				const chatService = accessor.get(IChatService);
+					override async run(accessor: ServicesAccessor): Promise<void> {
+						const commandService = accessor.get(ICommandService);
+						const productService = accessor.get(IProductService);
+						const chatService = accessor.get(IChatService);
 
-				const installPreReleaseVersion = productService.quality !== 'stable';
-				await commandService.executeCommand('workbench.extensions.installExtension', recommendation.extensionId, {
-					installPreReleaseVersion
-				});
-				await runPostInstallCommand(commandService, chatService, recommendation.postInstallCommand);
-			}
-		}));
+						const installPreReleaseVersion = productService.quality !== 'stable';
+						await commandService.executeCommand('workbench.extensions.installExtension', recommendation.extensionId, {
+							installPreReleaseVersion
+						});
+						await runPostInstallCommand(commandService, chatService, recommendation.postInstallCommand);
+					}
+				}
+			)
+		);
 	}
 
 	private refreshInstallAvailability(): void {
@@ -101,24 +105,27 @@ export class ChatAgentRecommendation extends Disposable implements IWorkbenchCon
 		}
 
 		const currentRequest = ++this.refreshRequestId;
-		this.extensionManagementService.getInstalled().then(installedExtensions => {
-			if (currentRequest !== this.refreshRequestId) {
-				return;
-			}
+		this.extensionManagementService.getInstalled().then(
+			installedExtensions => {
+				if (currentRequest !== this.refreshRequestId) {
+					return;
+				}
 
-			const installed = new Set(installedExtensions.map(ext => ExtensionIdentifier.toKey(ext.identifier.id)));
-			for (const [extensionKey, context] of this.availabilityContextKeys) {
-				context.set(!installed.has(extensionKey));
-			}
-		}, () => {
-			if (currentRequest !== this.refreshRequestId) {
-				return;
-			}
+				const installed = new Set(installedExtensions.map(ext => ExtensionIdentifier.toKey(ext.identifier.id)));
+				for (const [extensionKey, context] of this.availabilityContextKeys) {
+					context.set(!installed.has(extensionKey));
+				}
+			},
+			() => {
+				if (currentRequest !== this.refreshRequestId) {
+					return;
+				}
 
-			for (const [, context] of this.availabilityContextKeys) {
-				context.set(false);
+				for (const [, context] of this.availabilityContextKeys) {
+					context.set(false);
+				}
 			}
-		});
+		);
 	}
 }
 

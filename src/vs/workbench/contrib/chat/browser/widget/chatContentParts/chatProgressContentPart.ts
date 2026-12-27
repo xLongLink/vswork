@@ -19,7 +19,13 @@ import { IMarkdownRenderer } from '../../../../../../platform/markdown/browser/m
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { IProductService } from '../../../../../../platform/product/common/productService.js';
 import { localize } from '../../../../../../nls.js';
-import { IChatProgressMessage, IChatTask, IChatTaskSerialized, IChatToolInvocation, IChatToolInvocationSerialized } from '../../../common/chatService/chatService.js';
+import {
+	IChatProgressMessage,
+	IChatTask,
+	IChatTaskSerialized,
+	IChatToolInvocation,
+	IChatToolInvocationSerialized
+} from '../../../common/chatService/chatService.js';
 import { IChatRendererContent, IChatWorkingProgress, isResponseVM } from '../../../common/model/chatViewModel.js';
 import { ChatTreeItem, IChatWidgetService } from '../../chat.js';
 import { renderFileWidgets } from './chatInlineAnchorWidget.js';
@@ -100,15 +106,11 @@ export class ChatProgressContentPart extends Disposable implements IChatContentP
 		}
 		const isLoadingIcon = !!icon && ThemeIcon.isEqual(icon, ThemeIcon.modify(Codicon.loading, 'spin'));
 		// Even if callers request shimmer, only the active (spinner-visible) progress row should animate.
-		this.useShimmer = (!!isWorkingProgress || !context.suppressProgressShimmer)
-			&& (shimmer ?? (!icon || isLoadingIcon))
-			&& this.showSpinner;
+		this.useShimmer = (!!isWorkingProgress || !context.suppressProgressShimmer) && (shimmer ?? (!icon || isLoadingIcon)) && this.showSpinner;
 		// The persistent footer owns the in-progress signal, so rows without an explicit icon keep the
 		// check they show when shimmering instead of a spinner glyph that would compete with it.
 		const fallbackIcon = this.showSpinner && !this.persistentProgress ? ThemeIcon.modify(Codicon.loading, 'spin') : Codicon.check;
-		const progressIcon = this.useShimmer && !(isWorkingProgress && this.persistentProgress)
-			? Codicon.check
-			: (icon ?? fallbackIcon);
+		const progressIcon = this.useShimmer && !(isWorkingProgress && this.persistentProgress) ? Codicon.check : (icon ?? fallbackIcon);
 		const result = this.chatContentMarkdownRenderer.render(progress.content);
 		result.element.classList.add('progress-step');
 		renderFileWidgets(result.element, this.instantiationService, this.chatMarkdownAnchorService, this._fileWidgetStore);
@@ -130,27 +132,44 @@ export class ChatProgressContentPart extends Disposable implements IChatContentP
 		if (this.progressAction && this.showSpinner && (!this.persistentProgress || isWorkingProgress)) {
 			const detail = append(this.domNode, $('span.chat-progress-action'));
 			append(detail, $('span', { 'aria-hidden': 'true' }, '\u00b7 '));
-			const link = this._register(instantiationService.createInstance(Link, detail, { label: '', href: '#' }, {
-				opener: () => this.progressAction?.get()?.run(),
-			}));
-			this._register(autorun(reader => {
-				const action = this.progressAction!.read(reader);
-				detail.hidden = !action;
-				if (action) {
-					link.link = { label: action.label, href: '#' };
-				}
-			}));
+			const link = this._register(
+				instantiationService.createInstance(
+					Link,
+					detail,
+					{ label: '', href: '#' },
+					{
+						opener: () => this.progressAction?.get()?.run()
+					}
+				)
+			);
+			this._register(
+				autorun(reader => {
+					const action = this.progressAction!.read(reader);
+					detail.hidden = !action;
+					if (action) {
+						link.link = { label: action.label, href: '#' };
+					}
+				})
+			);
 		}
 	}
 
 	tryUpdateProgress(progress: IChatProgressMessage, followingContent: IChatRendererContent[], element: ChatTreeItem): boolean {
-		if (!this.progressAction?.get() || !this.progressId || progress.id !== this.progressId
-			|| followingContent.some(part => part.kind !== 'progressMessage') || this.isHidden
-			|| shouldShowSpinner(followingContent, element) !== this.showSpinner) {
+		if (
+			!this.progressAction?.get() ||
+			!this.progressId ||
+			progress.id !== this.progressId ||
+			followingContent.some(part => part.kind !== 'progressMessage') ||
+			this.isHidden ||
+			shouldShowSpinner(followingContent, element) !== this.showSpinner
+		) {
 			return false;
 		}
-		if (this.showSpinner && progress.content.value !== this.currentContent.value
-			&& this.configurationService.getValue(AccessibilityWorkbenchSettingId.VerboseChatProgressUpdates)) {
+		if (
+			this.showSpinner &&
+			progress.content.value !== this.currentContent.value &&
+			this.configurationService.getValue(AccessibilityWorkbenchSettingId.VerboseChatProgressUpdates)
+		) {
 			alert(stripIcons(renderAsPlaintext(progress.content)));
 		}
 		this.updateMessage(progress.content);
@@ -334,26 +353,25 @@ export class ChatProgressSubPart extends Disposable {
 	public readonly domNode: HTMLElement;
 	public readonly iconElement: HTMLElement;
 
-	constructor(
-		messageElement: HTMLElement,
-		icon: ThemeIcon,
-		tooltip: IMarkdownString | string | undefined,
-		@IHoverService hoverService: IHoverService,
-	) {
+	constructor(messageElement: HTMLElement, icon: ThemeIcon, tooltip: IMarkdownString | string | undefined, @IHoverService hoverService: IHoverService) {
 		super();
 
 		this.domNode = $('.progress-container');
 		this.iconElement = $('div');
 		this.iconElement.classList.add(...ThemeIcon.asClassNameArray(getCompactCodicon(icon)));
 		if (tooltip) {
-			this._register(hoverService.setupDelayedHover(this.iconElement, {
-				content: tooltip,
-				style: HoverStyle.Pointer,
-			}));
-			this._register(hoverService.setupDelayedHover(messageElement, {
-				content: tooltip,
-				style: HoverStyle.Pointer,
-			}));
+			this._register(
+				hoverService.setupDelayedHover(this.iconElement, {
+					content: tooltip,
+					style: HoverStyle.Pointer
+				})
+			);
+			this._register(
+				hoverService.setupDelayedHover(messageElement, {
+					content: tooltip,
+					style: HoverStyle.Pointer
+				})
+			);
 		}
 		append(this.domNode, this.iconElement);
 
@@ -383,10 +401,12 @@ function pickLegacyWorkingLabel(elementId: string, configurationService: IConfig
 		return existing.label;
 	}
 	const fun = maybePickFunWorkingMessage(configurationService);
-	const label = fun ?? (() => {
-		const pool = buildPhrasePool(defaultThinkingMessages, configurationService);
-		return pool[Math.floor(Math.random() * pool.length)];
-	})();
+	const label =
+		fun ??
+		(() => {
+			const pool = buildPhrasePool(defaultThinkingMessages, configurationService);
+			return pool[Math.floor(Math.random() * pool.length)];
+		})();
 	lastPickedLegacyWorkingLabelByElement.set(elementId, { label, pickedAt: now });
 	return label;
 }
@@ -441,14 +461,14 @@ export function pickWorkingLabel(element: ChatTreeItem, configurationService: IC
 }
 
 const imageGenerationMessages = [
-	localize('imageProgress.mixing', "Mixing the colors"),
-	localize('imageProgress.sketching', "Sketching the scene"),
-	localize('imageProgress.color', "Adding a splash of color"),
-	localize('imageProgress.pixels', "Bringing pixels to life"),
-	localize('imageProgress.possibilities', "Painting the possibilities"),
-	localize('imageProgress.brushstrokes', "Laying down the brushstrokes"),
-	localize('imageProgress.canvas', "Giving imagination a canvas"),
-	localize('imageProgress.ideas', "Turning ideas into pixels"),
+	localize('imageProgress.mixing', 'Mixing the colors'),
+	localize('imageProgress.sketching', 'Sketching the scene'),
+	localize('imageProgress.color', 'Adding a splash of color'),
+	localize('imageProgress.pixels', 'Bringing pixels to life'),
+	localize('imageProgress.possibilities', 'Painting the possibilities'),
+	localize('imageProgress.brushstrokes', 'Laying down the brushstrokes'),
+	localize('imageProgress.canvas', 'Giving imagination a canvas'),
+	localize('imageProgress.ideas', 'Turning ideas into pixels')
 ];
 const imageGenerationMessageIntervalMs = 4000;
 
@@ -483,7 +503,7 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 		@IConfigurationService private readonly workingConfigurationService: IConfigurationService,
 		@ILanguageModelToolsService languageModelToolsService: ILanguageModelToolsService,
 		@IProductService productService: IProductService,
-		@IChatWidgetService chatWidgetService: IChatWidgetService,
+		@IChatWidgetService chatWidgetService: IChatWidgetService
 	) {
 		const explicitContent = workingProgress.content;
 		const isActive = workingProgress.isActive ?? true;
@@ -493,38 +513,50 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 			kind: 'progressMessage',
 			content: imageGeneration
 				? new MarkdownString().appendText(imageGenerationMessages[0])
-				: explicitContent ?? new MarkdownString().appendText(pickWorkingLabel(context.element, workingConfigurationService, workingProgress.progressStep))
+				: (explicitContent ??
+					new MarkdownString().appendText(pickWorkingLabel(context.element, workingConfigurationService, workingProgress.progressStep)))
 		};
-		super(progressMessage, chatContentMarkdownRenderer, context,
+		super(
+			progressMessage,
+			chatContentMarkdownRenderer,
+			context,
 			context.suppressProgressShimmer ? isActive : undefined,
 			context.suppressProgressShimmer ? true : undefined,
 			context.suppressProgressShimmer ? getChatWorkingProgressIcon(productService.quality) : undefined,
 			undefined,
 			context.suppressProgressShimmer ? isActive : true,
 			context.suppressProgressShimmer ? true : undefined,
-			instantiationService, chatMarkdownAnchorService, workingConfigurationService);
+			instantiationService,
+			chatMarkdownAnchorService,
+			workingConfigurationService
+		);
 		if (context.suppressProgressShimmer) {
 			this.domNode.classList.add('chat-working-progress');
 			this.domNode.classList.toggle('chat-working-progress-active', isActive);
 			if (!this.progressIconElement) {
 				throw new Error('Working progress requires an icon container');
 			}
-			this.progressIconElement.classList.add('chat-progress-icon', isInsiders ? 'chat-working-progress-icon-insiders' : 'chat-working-progress-icon-stable');
+			this.progressIconElement.classList.add(
+				'chat-progress-icon',
+				isInsiders ? 'chat-working-progress-icon-insiders' : 'chat-working-progress-icon-stable'
+			);
 			this.progressIconElement.setAttribute('aria-hidden', 'true');
 			this.workingLogo = this._register(instantiationService.createInstance(ChatWorkingProgressLogo, isInsiders ? 'insider' : 'stable'));
 			this.workingLogo.domNode.classList.add('chat-working-logo-compact');
 			this.workingLogo.setActive(isActive);
 			this.progressIconElement.appendChild(this.workingLogo.domNode);
-			this.labelTransition = this._register(instantiationService.createInstance(ChatActivityLabelTransition, {
-				getElement: () => this.messageElement,
-				shouldAnimate: () => this.targetContent.value !== this.currentContent.value,
-				showTarget: () => {
-					if (this.targetContent.value !== this.currentContent.value) {
-						this.updateMessage(this.targetContent);
+			this.labelTransition = this._register(
+				instantiationService.createInstance(ChatActivityLabelTransition, {
+					getElement: () => this.messageElement,
+					shouldAnimate: () => this.targetContent.value !== this.currentContent.value,
+					showTarget: () => {
+						if (this.targetContent.value !== this.currentContent.value) {
+							this.updateMessage(this.targetContent);
+						}
+						this.updateGenericLabelState();
 					}
-					this.updateGenericLabelState();
-				},
-			}));
+				})
+			);
 		}
 		this.explicitContent = explicitContent;
 		this.targetContent = this.currentContent;
@@ -540,34 +572,41 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 		});
 		if (this.workingLogo && context.backgroundActivityPillSections) {
 			const response = context.element;
-			const backgroundShells = this._register(instantiationService.createInstance(SessionBackgroundShellsControl, constObservable({
-				backgroundShells: context.backgroundActivityPillSections.backgroundShells,
-			})));
+			const backgroundShells = this._register(
+				instantiationService.createInstance(
+					SessionBackgroundShellsControl,
+					constObservable({
+						backgroundShells: context.backgroundActivityPillSections.backgroundShells
+					})
+				)
+			);
 			const sources = {
 				subagents: context.backgroundActivityPillSections.subagents,
-				backgroundShells: backgroundShells.sections,
+				backgroundShells: backgroundShells.sections
 			};
 			const combinedPillOptions = {
 				...sessionBackgroundShellsPillOptions,
 				widgetId: 'chatBackgroundActivity',
-				title: localize('persistentProgress.backgroundActivity', "Background Activity"),
+				title: localize('persistentProgress.backgroundActivity', 'Background Activity')
 			};
-			const activityPills = ([
-				['subagents', sessionSubagentsPillOptions],
-				['backgroundShells', sessionBackgroundShellsPillOptions],
-				['combined', combinedPillOptions],
-			] as const).map(([kind, pillOptions]) => {
+			const activityPills = (
+				[
+					['subagents', sessionSubagentsPillOptions],
+					['backgroundShells', sessionBackgroundShellsPillOptions],
+					['combined', combinedPillOptions]
+				] as const
+			).map(([kind, pillOptions]) => {
 				const label = derived(reader => {
 					const activity = this.backgroundActivity.read(reader);
 					const combined = !!activity?.subagents && !!activity.backgroundShells;
-					return kind === 'combined'
-						? combined ? this.backgroundActivityLabel.read(reader) : undefined
-						: combined ? undefined : activity?.[kind];
+					return kind === 'combined' ? (combined ? this.backgroundActivityLabel.read(reader) : undefined) : combined ? undefined : activity?.[kind];
 				});
 				const action = this._register(new Action(`chat.progress.${kind}`));
-				this._register(autorun(reader => {
-					action.label = label.read(reader) ?? '';
-				}));
+				this._register(
+					autorun(reader => {
+						action.label = label.read(reader) ?? '';
+					})
+				);
 				const sections = derived(reader => {
 					if (!label.read(reader) || (isResponseVM(response) && !response.model.isIncomplete.read(reader))) {
 						return [];
@@ -578,32 +617,45 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 					return (['subagents', 'backgroundShells'] as const).flatMap(source =>
 						(sources[source]?.read(reader) ?? []).map(section => ({
 							...section,
-							entries: section.entries.map(entry => ({ ...entry, id: `${source}:${entry.id}` })),
-						})));
+							entries: section.entries.map(entry => ({ ...entry, id: `${source}:${entry.id}` }))
+						}))
+					);
 				});
 				const pill: IChatPill = {
 					action,
-					createActionViewItem: options => instantiationService.createInstance(ChatDropdownPillActionViewItem, action, options, sections, {
-						...pillOptions,
-						summaryLabel: () => action.label,
-						summaryAriaLabel: () => kind === 'subagents'
-							? localize('persistentProgress.showSubagents', "{0}. Show Subagents", action.label)
-							: kind === 'backgroundShells'
-								? localize('persistentProgress.showBackgroundShells', "{0}. Show Background Shells", action.label)
-								: localize('persistentProgress.showBackgroundActivity', "{0}. Show Background Activity", action.label),
-					}),
+					createActionViewItem: options =>
+						instantiationService.createInstance(ChatDropdownPillActionViewItem, action, options, sections, {
+							...pillOptions,
+							summaryLabel: () => action.label,
+							summaryAriaLabel: () =>
+								kind === 'subagents'
+									? localize('persistentProgress.showSubagents', '{0}. Show Subagents', action.label)
+									: kind === 'backgroundShells'
+										? localize('persistentProgress.showBackgroundShells', '{0}. Show Background Shells', action.label)
+										: localize('persistentProgress.showBackgroundActivity', '{0}. Show Background Activity', action.label)
+						})
 				};
 				return { pill, sections };
 			});
-			const pills = this._register(instantiationService.createInstance(ChatPillsWidget, {
-				pills: derived(reader => activityPills.flatMap(({ pill, sections }) => sections.read(reader).some(section => section.entries.length > 0) ? [pill] : [])),
-			}, { ariaLabel: combinedPillOptions.title }));
+			const pills = this._register(
+				instantiationService.createInstance(
+					ChatPillsWidget,
+					{
+						pills: derived(reader =>
+							activityPills.flatMap(({ pill, sections }) => (sections.read(reader).some(section => section.entries.length > 0) ? [pill] : []))
+						)
+					},
+					{ ariaLabel: combinedPillOptions.title }
+				)
+			);
 			pills.element.classList.add('chat-working-activities');
 			this.progressIconElement?.after(pills.element);
 			this._register(pills.onDidRemoveFocusedPill(() => chatWidgetService.getWidgetBySessionResource(response.sessionResource)?.focusInput()));
-			this._register(autorun(reader => {
-				this.domNode.classList.toggle('chat-working-progress-has-activities', pills.isVisible.read(reader));
-			}));
+			this._register(
+				autorun(reader => {
+					this.domNode.classList.toggle('chat-working-progress-has-activities', pills.isVisible.read(reader));
+				})
+			);
 		}
 		if (this.workingLogo && isResponseVM(context.element)) {
 			const response = constObservable(context.element.model);
@@ -614,13 +666,15 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 			const trailingStats = this._register(instantiationService.createInstance(ChatLiveResponseStats, ChatResponseStats.ProgressWithMessage, response));
 			trailingStats.element.classList.add('chat-working-progress-trailing-stats');
 			this.domNode.appendChild(trailingStats.element);
-			this._register(autorun(reader => {
-				const showsTrailingStats = trailingStats.isShown.read(reader);
-				this.showsResponseStats = leadingStats.isShown.read(reader) || showsTrailingStats;
-				// Styles rest the separator of the trailing stats in the chevron slot of the activities.
-				this.domNode.classList.toggle('chat-working-progress-has-trailing-stats', showsTrailingStats);
-				this.updateActiveState();
-			}));
+			this._register(
+				autorun(reader => {
+					const showsTrailingStats = trailingStats.isShown.read(reader);
+					this.showsResponseStats = leadingStats.isShown.read(reader) || showsTrailingStats;
+					// Styles rest the separator of the trailing stats in the chevron slot of the activities.
+					this.domNode.classList.toggle('chat-working-progress-has-trailing-stats', showsTrailingStats);
+					this.updateActiveState();
+				})
+			);
 		}
 		this.delayedProgressMessageScheduler = this.workingLogo
 			? this._register(new RunOnceScheduler(() => this.showDelayedProgress(), DELAYED_PROGRESS_MESSAGE_TIMEOUT_MS))
@@ -642,28 +696,42 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 		this._register(toDisposable(() => hide(this.domNode)));
 		const response = context.element;
 		if (isResponseVM(response)) {
-			this._register(autorun(reader => {
-				this.responseComplete = !response.model.isIncomplete.read(reader);
-				if (this.workingLogo) {
-					// Preserve the footer's footprint until the renderer swaps in the response toolbar.
-					this.domNode.style.visibility = this.responseComplete ? 'hidden' : '';
-					this.domNode.ariaHidden = this.responseComplete ? 'true' : null;
-				} else {
-					setVisibility(!this.responseComplete, this.domNode);
-				}
-				this.updateActiveState();
-				this.updateImageGenerationMessageScheduler();
-				this.updateWorkingLabelRotationScheduler();
-				this.onResponseActivity();
-			}));
+			this._register(
+				autorun(reader => {
+					this.responseComplete = !response.model.isIncomplete.read(reader);
+					if (this.workingLogo) {
+						// Preserve the footer's footprint until the renderer swaps in the response toolbar.
+						this.domNode.style.visibility = this.responseComplete ? 'hidden' : '';
+						this.domNode.ariaHidden = this.responseComplete ? 'true' : null;
+					} else {
+						setVisibility(!this.responseComplete, this.domNode);
+					}
+					this.updateActiveState();
+					this.updateImageGenerationMessageScheduler();
+					this.updateWorkingLabelRotationScheduler();
+					this.onResponseActivity();
+				})
+			);
 		}
 
-		this._register(languageModelToolsService.onDidPrepareToolCallBecomeUnresponsive(e => {
-			if (!this.imageGeneration && isEqual(context.element.sessionResource, e.sessionResource) && (!this.workingLogo || !this.explicitContent || this.showingUnresponsiveToolMessage)) {
-				this.updateWorkingContent(new MarkdownString(localize('toolCallUnresponsive', "Waiting for tool '{0}' to respond...", e.toolData.displayName)), true, false, this.progressStep, false);
-				this.showingUnresponsiveToolMessage = true;
-			}
-		}));
+		this._register(
+			languageModelToolsService.onDidPrepareToolCallBecomeUnresponsive(e => {
+				if (
+					!this.imageGeneration &&
+					isEqual(context.element.sessionResource, e.sessionResource) &&
+					(!this.workingLogo || !this.explicitContent || this.showingUnresponsiveToolMessage)
+				) {
+					this.updateWorkingContent(
+						new MarkdownString(localize('toolCallUnresponsive', "Waiting for tool '{0}' to respond...", e.toolData.displayName)),
+						true,
+						false,
+						this.progressStep,
+						false
+					);
+					this.showingUnresponsiveToolMessage = true;
+				}
+			})
+		);
 	}
 
 	get workingLabel(): string {
@@ -671,7 +739,15 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 	}
 
 	/** Returns whether the rendered progress changed. */
-	updateWorkingContent(content: IMarkdownString | undefined, isActive = this.isActive, announce: IChatWorkingProgress['announce'] = false, progressStep = this.progressStep, showDelayedProgressMessage = this.showDelayedProgressMessage, imageGeneration = false, backgroundActivity: IChatWorkingProgress['backgroundActivity'] = undefined): boolean {
+	updateWorkingContent(
+		content: IMarkdownString | undefined,
+		isActive = this.isActive,
+		announce: IChatWorkingProgress['announce'] = false,
+		progressStep = this.progressStep,
+		showDelayedProgressMessage = this.showDelayedProgressMessage,
+		imageGeneration = false,
+		backgroundActivity: IChatWorkingProgress['backgroundActivity'] = undefined
+	): boolean {
 		this.showingUnresponsiveToolMessage = false;
 		const backgroundActivityChanged = !structuralEquals(backgroundActivity, this.backgroundActivity.get());
 		const previousExplicitContent = this.explicitContent;
@@ -679,9 +755,10 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 		const previousImageGeneration = this.imageGeneration;
 		const previousProgressStep = this.progressStep;
 		const previousShowDelayedProgressMessage = this.showDelayedProgressMessage;
-		const shouldResetDelayedProgress = previousExplicitContent?.value !== content?.value
-			|| previousProgressStep !== progressStep
-			|| (!previousShowDelayedProgressMessage && showDelayedProgressMessage);
+		const shouldResetDelayedProgress =
+			previousExplicitContent?.value !== content?.value ||
+			previousProgressStep !== progressStep ||
+			(!previousShowDelayedProgressMessage && showDelayedProgressMessage);
 		this.explicitContent = content;
 		this.isActive = isActive;
 		this.imageGeneration = !!this.workingLogo && imageGeneration;
@@ -697,12 +774,20 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 		this.updateImageGenerationMessageScheduler();
 		this.updateWorkingLabelRotationScheduler(previousProgressStep !== progressStep);
 		const resolvedContent = this.resolveWorkingContent();
-		if (this.workingLogo && content?.value === previousExplicitContent?.value && resolvedContent.value === this.targetContent.value && isActive === previousIsActive && !backgroundActivityChanged) {
+		if (
+			this.workingLogo &&
+			content?.value === previousExplicitContent?.value &&
+			resolvedContent.value === this.targetContent.value &&
+			isActive === previousIsActive &&
+			!backgroundActivityChanged
+		) {
 			return false;
 		}
-		const shouldAnnounce = announce && !!this.workingLogo
-			&& ((!!content && content.value !== previousExplicitContent?.value) || (this.imageGeneration && !previousImageGeneration))
-			&& this.workingConfigurationService.getValue(AccessibilityWorkbenchSettingId.VerboseChatProgressUpdates);
+		const shouldAnnounce =
+			announce &&
+			!!this.workingLogo &&
+			((!!content && content.value !== previousExplicitContent?.value) || (this.imageGeneration && !previousImageGeneration)) &&
+			this.workingConfigurationService.getValue(AccessibilityWorkbenchSettingId.VerboseChatProgressUpdates);
 		if (this.workingLogo) {
 			this.updateActiveState();
 		}
@@ -752,9 +837,11 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 			return new MarkdownString().appendText(imageGenerationMessages[this.imageGenerationMessageIndex]);
 		}
 		if (this.showingDelayedProgressMessage) {
-			return new MarkdownString().appendText(localize('persistentProgress.takingLonger', "This is taking a little longer than usual"));
+			return new MarkdownString().appendText(localize('persistentProgress.takingLonger', 'This is taking a little longer than usual'));
 		}
-		return this.explicitContent ?? new MarkdownString().appendText(pickWorkingLabel(this.contextElement, this.workingConfigurationService, this.progressStep));
+		return (
+			this.explicitContent ?? new MarkdownString().appendText(pickWorkingLabel(this.contextElement, this.workingConfigurationService, this.progressStep))
+		);
 	}
 
 	private updateDelayedProgressMessageScheduler(reset = false): void {
@@ -771,8 +858,9 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 	}
 
 	private shouldRotateImageGenerationMessage(): boolean {
-		return this.imageGeneration && this.isActive
-			&& !(isResponseVM(this.contextElement) && (this.contextElement.isComplete || this.contextElement.isCanceled));
+		return (
+			this.imageGeneration && this.isActive && !(isResponseVM(this.contextElement) && (this.contextElement.isComplete || this.contextElement.isCanceled))
+		);
 	}
 
 	private updateImageGenerationMessageScheduler(): void {
@@ -860,9 +948,12 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 		if (!this.showDelayedProgressMessage || !this.isActive || this.responseComplete) {
 			return;
 		}
-		if (isResponseVM(this.contextElement) && this.contextElement.response.value.some(part =>
-			(part.kind === 'toolInvocation' && !IChatToolInvocation.isComplete(part))
-			|| (part.kind === 'progressTask' && !part.deferred.isSettled))) {
+		if (
+			isResponseVM(this.contextElement) &&
+			this.contextElement.response.value.some(
+				part => (part.kind === 'toolInvocation' && !IChatToolInvocation.isComplete(part)) || (part.kind === 'progressTask' && !part.deferred.isSettled)
+			)
+		) {
 			return;
 		}
 		this.showingDelayedProgressMessage = true;
@@ -874,11 +965,13 @@ export class ChatWorkingProgressContentPart extends ChatProgressContentPart impl
 	}
 
 	override hasSameContent(other: IChatRendererContent, followingContent: IChatRendererContent[], element: ChatTreeItem): boolean {
-		return other.kind === 'working'
-			&& other.content?.value === this.explicitContent?.value
-			&& (other.isActive ?? true) === this.isActive
-			&& structuralEquals(other.backgroundActivity, this.backgroundActivity.get())
-			&& other.progressStep === this.progressStep
-			&& (other.showDelayedProgressMessage ?? false) === this.showDelayedProgressMessage;
+		return (
+			other.kind === 'working' &&
+			other.content?.value === this.explicitContent?.value &&
+			(other.isActive ?? true) === this.isActive &&
+			structuralEquals(other.backgroundActivity, this.backgroundActivity.get()) &&
+			other.progressStep === this.progressStep &&
+			(other.showDelayedProgressMessage ?? false) === this.showDelayedProgressMessage
+		);
 	}
 }

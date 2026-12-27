@@ -24,11 +24,15 @@ suite('ChatExternalPathConfirmationContribution', () => {
 			toolId: 'copilot_readFile',
 			source,
 			parameters: Array.isArray(filePath) ? { filePaths: filePath } : isDirectory ? { path: filePath } : { filePath },
-			chatSessionResource: sessionResource,
+			chatSessionResource: sessionResource
 		};
 	}
 
-	function createContribution(findGitRoot?: (pathUri: URI) => Promise<URI | undefined>, storageService?: IStorageService, pickFolder?: () => Promise<URI | undefined>): ChatExternalPathConfirmationContribution {
+	function createContribution(
+		findGitRoot?: (pathUri: URI) => Promise<URI | undefined>,
+		storageService?: IStorageService,
+		pickFolder?: () => Promise<URI | undefined>
+	): ChatExternalPathConfirmationContribution {
 		const getPathInfo = (ref: ILanguageModelToolConfirmationRef): IExternalPathInfo | IExternalPathInfo[] | undefined => {
 			const params = ref.parameters as { filePath?: string; path?: string; filePaths?: string[] };
 			if (params?.filePaths) {
@@ -43,13 +47,7 @@ suite('ChatExternalPathConfirmationContribution', () => {
 			return undefined;
 		};
 
-		const contribution = new ChatExternalPathConfirmationContribution(
-			getPathInfo,
-			mockLabelService,
-			findGitRoot,
-			storageService,
-			pickFolder,
-		);
+		const contribution = new ChatExternalPathConfirmationContribution(getPathInfo, mockLabelService, findGitRoot, storageService, pickFolder);
 		disposables.add(contribution);
 		return contribution;
 	}
@@ -188,7 +186,7 @@ suite('ChatExternalPathConfirmationContribution', () => {
 			toolId: 'copilot_readFile',
 			source,
 			parameters: { filePath: '/external/repo/src/file.ts' },
-			chatSessionResource: URI.parse('vscode-chat-session:/session/2'),
+			chatSessionResource: URI.parse('vscode-chat-session:/session/2')
 		};
 		assert.strictEqual(contribution.getPreConfirmAction(refOtherSession), undefined);
 	});
@@ -216,11 +214,14 @@ suite('ChatExternalPathConfirmationContribution', () => {
 		await addPath.onDidOpen();
 		const restored = createContribution(undefined, storage);
 		const ref = createRef('/allowed/file.ts');
-		assert.deepStrictEqual([
-			restored.getPreConfirmAction(ref),
-			restored.getPreConfirmAction({ ...ref, workingDirectory: URI.file('/different') }),
-			restored.getPreConfirmAction(createRef('/outside/file.ts')),
-		], [{ type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' }, undefined, undefined]);
+		assert.deepStrictEqual(
+			[
+				restored.getPreConfirmAction(ref),
+				restored.getPreConfirmAction({ ...ref, workingDirectory: URI.file('/different') }),
+				restored.getPreConfirmAction(createRef('/outside/file.ts'))
+			],
+			[{ type: ToolConfirmKind.LmServicePerTool, scope: 'workspace' }, undefined, undefined]
+		);
 	});
 
 	test('combines working directory and session grants without approving additional files or sessions', async () => {
@@ -228,19 +229,22 @@ suite('ChatExternalPathConfirmationContribution', () => {
 		await contribution.getPreConfirmActions(createRef('/external/file.ts'))[0].select();
 		const ref = { ...createRef(['/my-project/file.ts', '/external/file.ts']), workingDirectory: URI.file('/my-project') };
 
-		assert.deepStrictEqual([
-			contribution.getPreConfirmAction(ref),
-			contribution.getPreConfirmAction({ ...ref, parameters: { filePaths: ['/external/file.ts', '/my-project/file.ts'] } }),
-			contribution.getPreConfirmAction({ ...ref, parameters: { filePaths: ['/my-project/file.ts', '/external/file.ts', '/unapproved/file.ts'] } }),
-			contribution.getPreConfirmAction({ ...ref, chatSessionResource: URI.parse('vscode-chat-session:/session/2') }),
-			contribution.getPreConfirmAction({ ...ref, parameters: { filePaths: [] } }),
-		], [
-			{ type: ToolConfirmKind.LmServicePerTool, scope: 'session' },
-			{ type: ToolConfirmKind.LmServicePerTool, scope: 'session' },
-			undefined,
-			undefined,
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			[
+				contribution.getPreConfirmAction(ref),
+				contribution.getPreConfirmAction({ ...ref, parameters: { filePaths: ['/external/file.ts', '/my-project/file.ts'] } }),
+				contribution.getPreConfirmAction({ ...ref, parameters: { filePaths: ['/my-project/file.ts', '/external/file.ts', '/unapproved/file.ts'] } }),
+				contribution.getPreConfirmAction({ ...ref, chatSessionResource: URI.parse('vscode-chat-session:/session/2') }),
+				contribution.getPreConfirmAction({ ...ref, parameters: { filePaths: [] } })
+			],
+			[
+				{ type: ToolConfirmKind.LmServicePerTool, scope: 'session' },
+				{ type: ToolConfirmKind.LmServicePerTool, scope: 'session' },
+				undefined,
+				undefined,
+				undefined
+			]
+		);
 	});
 
 	test('combines stored workspace and session grants while preserving working directory precedence', async () => {
@@ -252,22 +256,24 @@ suite('ChatExternalPathConfirmationContribution', () => {
 		await contribution.getPreConfirmActions(createRef('/session-allowed/file.ts'))[0].select();
 		const ref = createRef(['/workspace-allowed/file.ts', '/session-allowed/file.ts']);
 
-		assert.deepStrictEqual([
-			contribution.getPreConfirmAction(ref),
-			contribution.getPreConfirmAction(createRef(['/workspace-allowed/file.ts', '/unapproved/file.ts'])),
-			contribution.getPreConfirmAction({ ...ref, workingDirectory: URI.file('/different') }),
-		], [{ type: ToolConfirmKind.LmServicePerTool, scope: 'session' }, undefined, undefined]);
+		assert.deepStrictEqual(
+			[
+				contribution.getPreConfirmAction(ref),
+				contribution.getPreConfirmAction(createRef(['/workspace-allowed/file.ts', '/unapproved/file.ts'])),
+				contribution.getPreConfirmAction({ ...ref, workingDirectory: URI.file('/different') })
+			],
+			[{ type: ToolConfirmKind.LmServicePerTool, scope: 'session' }, undefined, undefined]
+		);
 	});
 
 	suite('workingDirectory', () => {
-
 		function createRefWithWorkingDir(filePath: string, workingDirectory: URI): ILanguageModelToolConfirmationRef {
 			return {
 				toolId: 'copilot_readFile',
 				source,
 				parameters: { filePath },
 				chatSessionResource: sessionResource,
-				workingDirectory,
+				workingDirectory
 			};
 		}
 
@@ -287,9 +293,9 @@ suite('ChatExternalPathConfirmationContribution', () => {
 			const contribution = new ChatExternalPathConfirmationContribution(
 				() => [
 					{ path: '/my-project/src/one.ts', isDirectory: false },
-					{ path: '/my-project/src/two.ts', isDirectory: false },
+					{ path: '/my-project/src/two.ts', isDirectory: false }
 				],
-				mockLabelService,
+				mockLabelService
 			);
 			disposables.add(contribution);
 			const ref = createRefWithWorkingDir('/unused', URI.file('/my-project'));
@@ -301,9 +307,9 @@ suite('ChatExternalPathConfirmationContribution', () => {
 			const contribution = new ChatExternalPathConfirmationContribution(
 				() => [
 					{ path: '/my-project/src/one.ts', isDirectory: false },
-					{ path: '/other-project/two.ts', isDirectory: false },
+					{ path: '/other-project/two.ts', isDirectory: false }
 				],
-				mockLabelService,
+				mockLabelService
 			);
 			disposables.add(contribution);
 			const ref = createRefWithWorkingDir('/unused', URI.file('/my-project'));
@@ -314,7 +320,7 @@ suite('ChatExternalPathConfirmationContribution', () => {
 		test('allow folders in session approves every selected folder', async () => {
 			const paths = [
 				{ path: '/external/one/file.ts', isDirectory: false },
-				{ path: '/external/two/file.ts', isDirectory: false },
+				{ path: '/external/two/file.ts', isDirectory: false }
 			];
 			const contribution = new ChatExternalPathConfirmationContribution(() => paths, mockLabelService);
 			disposables.add(contribution);
@@ -323,13 +329,16 @@ suite('ChatExternalPathConfirmationContribution', () => {
 			const actions = contribution.getPreConfirmActions(ref);
 			await actions[0].select();
 
-			assert.deepStrictEqual({
-				label: actions[0].label,
-				selectedFiles: contribution.getPreConfirmAction(ref),
-			}, {
-				label: 'Allow these folders in this session',
-				selectedFiles: { type: ToolConfirmKind.LmServicePerTool, scope: 'session' },
-			});
+			assert.deepStrictEqual(
+				{
+					label: actions[0].label,
+					selectedFiles: contribution.getPreConfirmAction(ref)
+				},
+				{
+					label: 'Allow these folders in this session',
+					selectedFiles: { type: ToolConfirmKind.LmServicePerTool, scope: 'session' }
+				}
+			);
 		});
 
 		test('workingDirectory takes precedence over workspace allowlist', () => {

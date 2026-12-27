@@ -31,12 +31,14 @@ suite('Workbench - MCP - Telemetry', () => {
 		assert.deepStrictEqual(
 			{
 				hashed: await hashMcpTelemetryValue('acme-internal-server'),
-				failed: await hashMcpTelemetryValue('acme-internal-server', async () => { throw new Error('Digest unavailable'); }),
+				failed: await hashMcpTelemetryValue('acme-internal-server', async () => {
+					throw new Error('Digest unavailable');
+				})
 			},
 			{
 				hashed: 'sha256:de2c52762c5b1af153f5b314fde05f3bc8e48f54f52b54f656d02529c33a5625',
-				failed: 'redacted',
-			},
+				failed: 'redacted'
+			}
 		);
 	});
 
@@ -44,7 +46,11 @@ suite('Workbench - MCP - Telemetry', () => {
 		const cases: ReadonlyArray<readonly [string, unknown, McpServerInstallErrorCategory]> = [
 			['cancellation', new CancellationError(), 'canceled'],
 			['ipc cancellation', simulateIpcError(new CancellationError()), 'canceled'],
-			['file permission denied', new FileOperationError('EPERM /Users/alice/mcp.json', FileOperationResult.FILE_PERMISSION_DENIED), 'filePermissionDenied'],
+			[
+				'file permission denied',
+				new FileOperationError('EPERM /Users/alice/mcp.json', FileOperationResult.FILE_PERMISSION_DENIED),
+				'filePermissionDenied'
+			],
 			['file read-only', new FileOperationError('EROFS /Users/alice/mcp.json', FileOperationResult.FILE_WRITE_LOCKED), 'fileReadOnly'],
 			['file modified since', new FileOperationError('modified', FileOperationResult.FILE_MODIFIED_SINCE), 'fileModifiedSince'],
 			['file not found', new FileOperationError('missing', FileOperationResult.FILE_NOT_FOUND), 'fileNotFound'],
@@ -53,8 +59,8 @@ suite('Workbench - MCP - Telemetry', () => {
 			['ipc gallery server url error', simulateIpcError(new McpGalleryServerUrlError()), 'galleryServerUrlError'],
 			['unsupported gallery package', new UnsupportedMcpGalleryPackageError(undefined), 'unsupportedGalleryPackage'],
 			['ipc unsupported gallery package', simulateIpcError(new UnsupportedMcpGalleryPackageError(undefined)), 'unsupportedGalleryPackage'],
-			['type error', new TypeError('Cannot create property \'type\' on string \'${input:SECRET_TOKEN}\''), 'typeError'],
-			['ipc type error', simulateIpcError(new TypeError('Cannot create property \'type\' on string \'secret\'')), 'typeError'],
+			['type error', new TypeError(`Cannot create property 'type' on string '\${input:SECRET_TOKEN}'`), 'typeError'],
+			['ipc type error', simulateIpcError(new TypeError(`Cannot create property 'type' on string 'secret'`)), 'typeError'],
 			['parse error', new Error('Failed to parse scanned MCP servers: [0, 1] Invalid symbol'), 'parseError'],
 			['no server package', new Error('No server package found'), 'noServerPackage'],
 			['not supported', new Error('Not supported'), 'notSupported'],
@@ -64,12 +70,12 @@ suite('Workbench - MCP - Telemetry', () => {
 			['no fs provider', new Error('ENOPRO: No file system provider found'), 'noFileSystemProvider'],
 			['unrecognized error with PII', new Error('Failed for C:\\Users\\alice\\contoso-secret-server'), 'unknown'],
 			['non-Error string with PII', 'EACCES: C:\\Users\\alice\\contoso-secret-server', 'unknown'],
-			['non-Error object', { message: 'contoso-secret' }, 'unknown'],
+			['non-Error object', { message: 'contoso-secret' }, 'unknown']
 		];
 
 		assert.deepStrictEqual(
 			cases.map(([label, error]) => [label, getMcpServerInstallErrorCategory(error)]),
-			cases.map(([label, , expected]) => [label, expected]),
+			cases.map(([label, , expected]) => [label, expected])
 		);
 	});
 
@@ -81,7 +87,9 @@ suite('Workbench - MCP - Telemetry', () => {
 			onUninstallMcpServer: Event.None,
 			onDidUninstallMcpServer: Event.None,
 			onDidUpdateMcpServers: Event.None,
-			install: async () => { throw thrown; },
+			install: async () => {
+				throw thrown;
+			}
 		} as unknown as IMcpManagementService;
 
 		const serverChannel = new McpManagementChannel(managementService, () => null);
@@ -93,17 +101,17 @@ suite('Workbench - MCP - Telemetry', () => {
 					throw simulateIpcError(error);
 				}
 			},
-			listen: () => Event.None,
+			listen: () => Event.None
 		};
 		const allowedService = {
 			_serviceBrand: undefined,
 			onDidChangeAllowedMcpServers: Event.None,
-			isAllowed: () => true,
+			isAllowed: () => true
 		} as unknown as IAllowedMcpServersService;
 		const client = store.add(new McpManagementChannelClient(ipcChannel, allowedService, new NullLogService()));
 		const server: IInstallableMcpServer = {
 			name: 'acme-private',
-			config: { type: McpServerType.LOCAL, command: 'node' },
+			config: { type: McpServerType.LOCAL, command: 'node' }
 		};
 
 		let caught: unknown;
@@ -113,14 +121,17 @@ suite('Workbench - MCP - Telemetry', () => {
 			caught = error;
 		}
 
-		assert.deepStrictEqual({
-			isFileOperationError: caught instanceof FileOperationError,
-			category: getMcpServerInstallErrorCategory(caught),
-			message: caught instanceof Error ? caught.message : undefined,
-		}, {
-			isFileOperationError: true,
-			category: 'filePermissionDenied',
-			message: thrown.message,
-		});
+		assert.deepStrictEqual(
+			{
+				isFileOperationError: caught instanceof FileOperationError,
+				category: getMcpServerInstallErrorCategory(caught),
+				message: caught instanceof Error ? caught.message : undefined
+			},
+			{
+				isFileOperationError: true,
+				category: 'filePermissionDenied',
+				message: thrown.message
+			}
+		);
 	});
 });

@@ -19,17 +19,17 @@ export function createEnablementActions(
 	setEnabled = (state: ContributionEnablementState): Promise<void> => {
 		enablementModel.setEnabled(key, state);
 		return Promise.resolve();
-	},
+	}
 ): [enable: Action, enableWorkspace: Action, disable: Action, disableWorkspace: Action] {
 	return [
-		new Action(`${idPrefix}.enable`, localize('enable', "Enable"), undefined, true,
-			() => setEnabled(ContributionEnablementState.EnabledProfile)),
-		new Action(`${idPrefix}.enableForWorkspace`, localize('enableForWorkspace', "Enable (Workspace)"), undefined, true,
-			() => setEnabled(ContributionEnablementState.EnabledWorkspace)),
-		new Action(`${idPrefix}.disable`, localize('disable', "Disable"), undefined, true,
-			() => setEnabled(ContributionEnablementState.DisabledProfile)),
-		new Action(`${idPrefix}.disableForWorkspace`, localize('disableForWorkspace', "Disable (Workspace)"), undefined, true,
-			() => setEnabled(ContributionEnablementState.DisabledWorkspace)),
+		new Action(`${idPrefix}.enable`, localize('enable', 'Enable'), undefined, true, () => setEnabled(ContributionEnablementState.EnabledProfile)),
+		new Action(`${idPrefix}.enableForWorkspace`, localize('enableForWorkspace', 'Enable (Workspace)'), undefined, true, () =>
+			setEnabled(ContributionEnablementState.EnabledWorkspace)
+		),
+		new Action(`${idPrefix}.disable`, localize('disable', 'Disable'), undefined, true, () => setEnabled(ContributionEnablementState.DisabledProfile)),
+		new Action(`${idPrefix}.disableForWorkspace`, localize('disableForWorkspace', 'Disable (Workspace)'), undefined, true, () =>
+			setEnabled(ContributionEnablementState.DisabledWorkspace)
+		)
 	];
 }
 
@@ -45,7 +45,7 @@ export function buildEnablementContextMenuGroup(
 	enablementModel: IEnablementModel,
 	workspaceContextService: IWorkspaceContextService,
 	idPrefix: string,
-	setEnabled?: (state: ContributionEnablementState) => Promise<void>,
+	setEnabled?: (state: ContributionEnablementState) => Promise<void>
 ): IAction[] {
 	const hasWorkspace = workspaceContextService.getWorkbenchState() !== WorkbenchState.EMPTY;
 	const [enable, enableWorkspace, disable, disableWorkspace] = createEnablementActions(key, enablementModel, idPrefix, setEnabled);

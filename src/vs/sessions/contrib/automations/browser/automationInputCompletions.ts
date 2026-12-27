@@ -37,7 +37,6 @@ CommandsRegistry.registerCommand(ACCEPT_AUTOMATION_SKILL_COMPLETION_COMMAND, (_a
 });
 
 export class AutomationInputCompletions extends AgentHostInputCompletionsBase<void, string> {
-
 	private readonly registration = this._register(new MutableDisposable());
 	private readonly restoreRequest = this._register(new MutableDisposable<IDisposable>());
 	private readonly restoreScheduler = this._register(new RunOnceScheduler(() => this.restorePersistedSkillReferences(), 200));
@@ -50,33 +49,37 @@ export class AutomationInputCompletions extends AgentHostInputCompletionsBase<vo
 		@IChatSessionsService chatSessionsService: IChatSessionsService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@ICodeEditorService codeEditorService: ICodeEditorService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super(languageFeaturesService, chatSessionsService);
 
 		this._register(registerChatInputReferenceDecorationType(codeEditorService, AUTOMATION_SKILL_DECORATION_TYPE));
-		this._register(this.editor.onDidChangeModelContent(() => {
-			this.restoreRequest.clear();
-			this.updateDecorations();
-			this.restoreScheduler.schedule();
-		}));
+		this._register(
+			this.editor.onDidChangeModelContent(() => {
+				this.restoreRequest.clear();
+				this.updateDecorations();
+				this.restoreScheduler.schedule();
+			})
+		);
 
 		let currentScheme: string | undefined;
-		this._register(autorun(reader => {
-			const session = this.sessionsManagementService.automationSession.read(reader);
-			const scheme = session ? getChatSessionType(session.resource) : undefined;
-			if (scheme === currentScheme) {
-				return;
-			}
-			currentScheme = scheme;
-			this.registration.clear();
-			this.restoreRequest.clear();
-			this.restoreScheduler.cancel();
-			this.triggerCharacters = [];
-			if (scheme && isAgentHostTarget(scheme)) {
-				void this.registerForScheme(scheme);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const session = this.sessionsManagementService.automationSession.read(reader);
+				const scheme = session ? getChatSessionType(session.resource) : undefined;
+				if (scheme === currentScheme) {
+					return;
+				}
+				currentScheme = scheme;
+				this.registration.clear();
+				this.restoreRequest.clear();
+				this.restoreScheduler.cancel();
+				this.triggerCharacters = [];
+				if (scheme && isAgentHostTarget(scheme)) {
+					void this.registerForScheme(scheme);
+				}
+			})
+		);
 	}
 
 	private async registerForScheme(scheme: string): Promise<void> {
@@ -95,7 +98,7 @@ export class AutomationInputCompletions extends AgentHostInputCompletionsBase<vo
 			{ scheme: editorUri.scheme, hasAccessToAllModels: true },
 			`automationInputCompletions[${scheme}]`,
 			triggerCharacters,
-			scheme,
+			scheme
 		);
 		this.triggerCharacters = triggerCharacters;
 		this.restorePersistedSkillReferences();
@@ -125,12 +128,14 @@ export class AutomationInputCompletions extends AgentHostInputCompletionsBase<vo
 			command: {
 				id: ACCEPT_AUTOMATION_SKILL_COMPLETION_COMMAND,
 				title: '',
-				arguments: [{
-					handler: this,
-					range: ranges.replace.setEndPosition(ranges.replace.startLineNumber, ranges.replace.startColumn + referenceText.length),
-					text: referenceText,
-				} satisfies IAcceptAutomationSkillCompletionArgument],
-			},
+				arguments: [
+					{
+						handler: this,
+						range: ranges.replace.setEndPosition(ranges.replace.startLineNumber, ranges.replace.startColumn + referenceText.length),
+						text: referenceText
+					} satisfies IAcceptAutomationSkillCompletionArgument
+				]
+			}
 		};
 	}
 
@@ -157,23 +162,35 @@ export class AutomationInputCompletions extends AgentHostInputCompletionsBase<vo
 		this.restoreRequest.value = toDisposable(() => request.dispose(true));
 		void (async () => {
 			const distinctTokens = [...new Map(tokens.map(token => [token.text, token])).values()];
-			const skillResults = await Promise.all(distinctTokens.map(async token => {
-				const result = await this._chatSessionsService.provideChatInputCompletions(session.resource, { text: value, offset: token.end }, request.token);
-				return [token.text, result?.items.some(item =>
-					(item.attachment.kind === 'skill' || (item.attachment.kind === 'command' && item.attachment.isSkill))
-					&& item.insertText.trimEnd() === token.text
-				) === true] as const;
-			}));
+			const skillResults = await Promise.all(
+				distinctTokens.map(async token => {
+					const result = await this._chatSessionsService.provideChatInputCompletions(
+						session.resource,
+						{ text: value, offset: token.end },
+						request.token
+					);
+					return [
+						token.text,
+						result?.items.some(
+							item =>
+								(item.attachment.kind === 'skill' || (item.attachment.kind === 'command' && item.attachment.isSkill)) &&
+								item.insertText.trimEnd() === token.text
+						) === true
+					] as const;
+				})
+			);
 			if (request.token.isCancellationRequested) {
 				return;
 			}
 			const skillTexts = new Set(skillResults.filter(([, isSkill]) => isSkill).map(([text]) => text));
 			const restored = tokens.flatMap(token =>
 				skillTexts.has(token.text)
-					? [{
-						range: Range.fromPositions(model.getPositionAt(token.start), model.getPositionAt(token.end)),
-						text: token.text,
-					}]
+					? [
+							{
+								range: Range.fromPositions(model.getPositionAt(token.start), model.getPositionAt(token.end)),
+								text: token.text
+							}
+						]
 					: []
 			);
 			if (session === this.sessionsManagementService.automationSession.get() && model === this.editor.getModel() && model.getValue() === value) {
@@ -193,10 +210,12 @@ export class AutomationInputCompletions extends AgentHostInputCompletionsBase<vo
 			return;
 		}
 
-		const references = replace ? [] : this.references.flatMap(reference => {
-			const range = model.getDecorationRange(reference.decorationId);
-			return range && model.getValueInRange(range) === reference.text ? [{ range, text: reference.text }] : [];
-		});
+		const references = replace
+			? []
+			: this.references.flatMap(reference => {
+					const range = model.getDecorationRange(reference.decorationId);
+					return range && model.getValueInRange(range) === reference.text ? [{ range, text: reference.text }] : [];
+				});
 		if (accepted) {
 			references.push(accepted);
 		}
@@ -205,7 +224,11 @@ export class AutomationInputCompletions extends AgentHostInputCompletionsBase<vo
 				references.push(reference);
 			}
 		}
-		const decorationIds = this.editor.setDecorationsByType('chat', AUTOMATION_SKILL_DECORATION_TYPE, references.map(reference => ({ range: reference.range })));
+		const decorationIds = this.editor.setDecorationsByType(
+			'chat',
+			AUTOMATION_SKILL_DECORATION_TYPE,
+			references.map(reference => ({ range: reference.range }))
+		);
 		this.references = decorationIds.map((decorationId, index) => ({ decorationId, text: references[index].text }));
 	}
 }

@@ -12,7 +12,13 @@ import { ILanguageModelToolsConfirmationService } from '../languageModelToolsCon
 import { ILanguageModelToolsService } from '../languageModelToolsService.js';
 import { AskQuestionsTool, AskQuestionsToolData } from './askQuestionsTool.js';
 import { ChatUrlFetchingConfirmationContribution } from './chatUrlFetchingConfirmation.js';
-import { ConfirmationTool, ConfirmationToolData, ConfirmationToolWithOptionsData, ModifiedFilesConfirmationTool, ModifiedFilesConfirmationToolData } from './confirmationTool.js';
+import {
+	ConfirmationTool,
+	ConfirmationToolData,
+	ConfirmationToolWithOptionsData,
+	ModifiedFilesConfirmationTool,
+	ModifiedFilesConfirmationToolData
+} from './confirmationTool.js';
 import { EditTool, EditToolData } from './editFileTool.js';
 import { createManageTodoListToolData, ManageTodoListTool } from './manageTodoListTool.js';
 import { ReviewPlanTool, ReviewPlanToolData } from './reviewPlanTool.js';
@@ -22,24 +28,22 @@ import { SetArtifactRulesTool, SetArtifactRulesToolData } from './setArtifactRul
 import { TaskCompleteTool, TaskCompleteToolData } from './taskCompleteTool.js';
 
 export class BuiltinToolsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.builtinTools';
 
 	constructor(
 		@ILanguageModelToolsService toolsService: ILanguageModelToolsService,
 		@ILanguageModelToolsConfirmationService confirmationService: ILanguageModelToolsConfirmationService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 
-		this._register(confirmationService.registerConfirmationContribution(
-			InternalFetchWebPageToolId,
-			instantiationService.createInstance(
-				ChatUrlFetchingConfirmationContribution,
-				params => (params as { urls?: string[] }).urls
+		this._register(
+			confirmationService.registerConfirmationContribution(
+				InternalFetchWebPageToolId,
+				instantiationService.createInstance(ChatUrlFetchingConfirmationContribution, params => (params as { urls?: string[] }).urls)
 			)
-		));
+		);
 
 		const editTool = instantiationService.createInstance(EditTool);
 		this._register(toolsService.registerTool(EditToolData, editTool));
@@ -62,7 +66,6 @@ export class BuiltinToolsContribution extends Disposable implements IWorkbenchCo
 		const modifiedFilesConfirmationTool = instantiationService.createInstance(ModifiedFilesConfirmationTool);
 		this._register(toolsService.registerTool(ModifiedFilesConfirmationToolData, modifiedFilesConfirmationTool));
 
-
 		const taskCompleteTool = instantiationService.createInstance(TaskCompleteTool);
 		this._register(toolsService.registerTool(TaskCompleteToolData, taskCompleteTool));
 
@@ -84,11 +87,13 @@ export class BuiltinToolsContribution extends Disposable implements IWorkbenchCo
 			}
 		};
 		updateArtifactsRegistration();
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatConfiguration.ArtifactsEnabled)) {
-				updateArtifactsRegistration();
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatConfiguration.ArtifactsEnabled)) {
+					updateArtifactsRegistration();
+				}
+			})
+		);
 
 		const runSubagentTool = this._register(instantiationService.createInstance(RunSubagentTool));
 
@@ -110,8 +115,6 @@ export class BuiltinToolsContribution extends Disposable implements IWorkbenchCo
 				toolSetRegistration?.dispose();
 			}
 		});
-
-
 	}
 }
 

@@ -66,16 +66,23 @@ export function setup(context: TestContext) {
 			return;
 		}
 
-		await context.runCliApp('Server', entryPoint,
+		await context.runCliApp(
+			'Server',
+			entryPoint,
 			[
 				'--accept-server-license-terms',
-				'--connection-token', context.getRandomToken(),
-				'--host', '0.0.0.0',
-				'--port', context.getUniquePort(),
-				'--server-data-dir', context.createTempDir(),
-				'--extensions-dir', context.createTempDir()
+				'--connection-token',
+				context.getRandomToken(),
+				'--host',
+				'0.0.0.0',
+				'--port',
+				context.getUniquePort(),
+				'--server-data-dir',
+				context.createTempDir(),
+				'--extensions-dir',
+				context.createTempDir()
 			],
-			async (line) => {
+			async line => {
 				const port = /Extension host agent listening on (\d+)/.exec(line)?.[1];
 				if (!port) {
 					return false;

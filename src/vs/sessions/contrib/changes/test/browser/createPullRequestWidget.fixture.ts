@@ -19,12 +19,19 @@ import { IMarkdownRendererService, MarkdownRendererService } from '../../../../.
 import { IStorageService, InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
 import { CreatePullRequestPreferences, ICreatePullRequestPreferences } from '../../../../../workbench/contrib/sessions/common/createPullRequestPreferences.js';
 import { ISessionPullRequestAgentMergeOptions, ISessionPullRequestDetails } from '../../../../../workbench/contrib/sessions/common/pullRequestCreation.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { CreatePullRequestWidget } from '../../../../../workbench/contrib/sessionChanges/browser/createPullRequestWidget.js';
 
 const details: ISessionPullRequestDetails = {
 	title: 'Preserve keyboard focus when switching sessions',
-	description: '## Summary\nKeep keyboard focus in the active session when navigating between chats.\n\n## Testing\n- Added regression coverage for keyboard navigation\n- Verified focus restoration in the Agents window',
+	description:
+		'## Summary\nKeep keyboard focus in the active session when navigating between chats.\n\n## Testing\n- Added regression coverage for keyboard navigation\n- Verified focus restoration in the Agents window',
 	branchName: 'fix/session-keyboard-focus',
 	baseBranchName: 'main',
 	repository: 'microsoft/vscode',
@@ -35,8 +42,8 @@ const details: ISessionPullRequestDetails = {
 		addressReviews: true,
 		fixCI: true,
 		resolveConflicts: true,
-		mergePullRequest: 'never',
-	},
+		mergePullRequest: 'never'
+	}
 };
 
 interface IFixtureOptions {
@@ -58,7 +65,7 @@ interface IFixtureOptions {
 const longHeader = {
 	repository: 'organization-with-a-long-name/repository-with-a-long-name',
 	baseBranchName: 'release/long-term-support-branch',
-	branchName: 'feature/keep-keyboard-focus-when-switching-between-agent-sessions',
+	branchName: 'feature/keep-keyboard-focus-when-switching-between-agent-sessions'
 };
 
 async function render({ container, disposableStore, theme }: ComponentFixtureContext, options: IFixtureOptions = {}): Promise<void> {
@@ -78,48 +85,62 @@ async function render({ container, disposableStore, theme }: ComponentFixtureCon
 			registration.defineInstance(IStorageService, storage);
 			registration.define(IContextViewService, ContextViewService);
 			registration.define(IContextMenuService, ContextMenuService);
-			registration.defineInstance(ILayoutService, new class extends mock<ILayoutService>() {
-				override readonly mainContainer = container;
-				override readonly activeContainer = container;
-				override readonly onDidLayoutContainer = Event.None;
-				override getContainer(): HTMLElement { return container; }
-			}());
+			registration.defineInstance(
+				ILayoutService,
+				new (class extends mock<ILayoutService>() {
+					override readonly mainContainer = container;
+					override readonly activeContainer = container;
+					override readonly onDidLayoutContainer = Event.None;
+					override getContainer(): HTMLElement {
+						return container;
+					}
+				})()
+			);
 			registration.define(IHoverService, HoverService);
 			registration.define(IMarkdownRendererService, MarkdownRendererService);
-		},
+		}
 	});
-	const widget = disposableStore.add(instantiationService.createInstance(CreatePullRequestWidget, {
-		creation: {
-			operationId: 'create-pr',
-			prepareChatRequest: async query => ({ query }),
-			prepare: () => options.loading ? generation.p : Promise.resolve({
-				...details,
-				...options.header,
-				agentMergeOptions: options.agentMergeOptions ?? details.agentMergeOptions,
-				...(options.generationError ? { title: '', description: '', generationError: 'The generation service is unavailable.' } : {}),
-				...(options.restrictedRepository ? { autoMergeAllowed: false, agentMergeAvailable: false, agentMergeOptions: undefined, mergeMethods: [] } : {}),
-				...(options.artifactIntegrations ? { agentMergeAvailable: false, agentMergeOptions: undefined, autopilotAvailable: true } : {}),
-			}),
-			create: async () => {
-				if (options.creationError) {
-					throw new Error('The remote branch has changed. Sync your changes and try again.');
-				}
-				if (options.creating) {
-					await creation.p;
+	const widget = disposableStore.add(
+		instantiationService.createInstance(CreatePullRequestWidget, {
+			creation: {
+				operationId: 'create-pr',
+				prepareChatRequest: async query => ({ query }),
+				prepare: () =>
+					options.loading
+						? generation.p
+						: Promise.resolve({
+								...details,
+								...options.header,
+								agentMergeOptions: options.agentMergeOptions ?? details.agentMergeOptions,
+								...(options.generationError ? { title: '', description: '', generationError: 'The generation service is unavailable.' } : {}),
+								...(options.restrictedRepository
+									? { autoMergeAllowed: false, agentMergeAvailable: false, agentMergeOptions: undefined, mergeMethods: [] }
+									: {}),
+								...(options.artifactIntegrations ? { agentMergeAvailable: false, agentMergeOptions: undefined, autopilotAvailable: true } : {})
+							}),
+				create: async () => {
+					if (options.creationError) {
+						throw new Error('The remote branch has changed. Sync your changes and try again.');
+					}
+					if (options.creating) {
+						await creation.p;
+					}
 				}
 			},
-		},
-		branchName: options.header?.branchName ?? details.branchName,
-		baseBranchName: options.header?.baseBranchName ?? details.baseBranchName,
-		initialDraft: options.draft,
-		artifactIntegrations: options.artifactIntegrations,
-		preferences: preferences.read(),
-		onDidChangePreferences: change => preferences.update(change),
-		sendToChat: async () => { },
-		onCancel: () => { },
-		onCreated: () => { },
-		onDetachedError: error => { throw error; },
-	}));
+			branchName: options.header?.branchName ?? details.branchName,
+			baseBranchName: options.header?.baseBranchName ?? details.baseBranchName,
+			initialDraft: options.draft,
+			artifactIntegrations: options.artifactIntegrations,
+			preferences: preferences.read(),
+			onDidChangePreferences: change => preferences.update(change),
+			sendToChat: async () => {},
+			onCancel: () => {},
+			onCreated: () => {},
+			onDetachedError: error => {
+				throw error;
+			}
+		})
+	);
 	if (options.narrow) {
 		widget.domNode.style.width = '320px';
 	}
@@ -147,43 +168,80 @@ async function render({ container, disposableStore, theme }: ComponentFixtureCon
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/createPullRequest' }, {
-	Loading: defineComponentFixture({ render: context => render(context, { loading: true }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	LoadingNarrow: defineComponentFixture({ render: context => render(context, { loading: true, narrow: true }) }),
-	Ready: defineComponentFixture({ render: context => render(context), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	ChatPrimary: defineComponentFixture({ render: context => render(context, { preferences: { primaryAction: 'sendToChat' } }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	ChatPrimaryNarrow: defineComponentFixture({ render: context => render(context, { narrow: true, preferences: { primaryAction: 'sendToChat' } }) }),
-	ActionsDropdown: defineComponentFixture({ render: context => render(context, { dropdown: true }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	RememberedAgentMerge: defineComponentFixture({
-		render: context => render(context, {
-			preferences: {
-				draft: true, mergeMode: 'agent', mergeMethod: 'REBASE', primaryAction: 'sendToChat',
-				agentMergeOptions: { addressReviews: true, fixCI: false, resolveConflicts: true, mergePullRequest: 'always' },
-			}
-		})
-	}),
-	RememberedAutoMerge: defineComponentFixture({ render: context => render(context, { preferences: { mergeMode: 'auto', mergeMethod: 'REBASE' } }) }),
-	RememberedRestrictedRepository: defineComponentFixture({
-		render: context => render(context, {
-			restrictedRepository: true, preferences: {
-				mergeMode: 'agent', mergeMethod: 'REBASE', agentMergeOptions: details.agentMergeOptions,
-			}
-		})
-	}),
-	LongHeader: defineComponentFixture({ render: context => render(context, { header: longHeader }) }),
-	LongHeaderNarrow: defineComponentFixture({ render: context => render(context, { header: longHeader, narrow: true }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	NewBranch: defineComponentFixture({ render: context => render(context, { header: { repository: details.repository, baseBranchName: 'main', branchName: 'main' } }) }),
-	Draft: defineComponentFixture({ render: context => render(context, { draft: true }) }),
-	AgentMerge: defineComponentFixture({ render: context => render(context, { mergeMode: 'Agent Merge' }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	AgentMergeCustom: defineComponentFixture({ render: context => render(context, { mergeMode: 'Agent Merge', agentMergeOptions: { addressReviews: false, fixCI: true, resolveConflicts: false, mergePullRequest: 'ifUnchanged' } }) }),
-	AgentMergeNarrow: defineComponentFixture({ render: context => render(context, { mergeMode: 'Agent Merge', narrow: true }) }),
-	DraftWithAgentMerge: defineComponentFixture({ render: context => render(context, { draft: true, mergeMode: 'Agent Merge' }) }),
-	Autopilot: defineComponentFixture({ render: context => render(context, { artifactIntegrations: true, mergeMode: 'Autopilot' }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	DraftWithAutopilot: defineComponentFixture({ render: context => render(context, { artifactIntegrations: true, draft: true, mergeMode: 'Autopilot' }) }),
-	AutoMerge: defineComponentFixture({ render: context => render(context, { mergeMode: 'Auto-Merge' }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
-	Narrow: defineComponentFixture({ render: context => render(context, { narrow: true, mergeMode: 'Auto-Merge' }) }),
-	GenerationFailed: defineComponentFixture({ render: context => render(context, { generationError: true }) }),
-	CreationFailed: defineComponentFixture({ render: context => render(context, { creationError: true }) }),
-	Creating: defineComponentFixture({ render: context => render(context, { creating: true }) }),
-	RestrictedRepository: defineComponentFixture({ render: context => render(context, { restrictedRepository: true }) }),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/createPullRequest' },
+	{
+		Loading: defineComponentFixture({ render: context => render(context, { loading: true }), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
+		LoadingNarrow: defineComponentFixture({ render: context => render(context, { loading: true, narrow: true }) }),
+		Ready: defineComponentFixture({ render: context => render(context), additionalThemes: ['darkHighContrast', 'lightHighContrast'] }),
+		ChatPrimary: defineComponentFixture({
+			render: context => render(context, { preferences: { primaryAction: 'sendToChat' } }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		}),
+		ChatPrimaryNarrow: defineComponentFixture({ render: context => render(context, { narrow: true, preferences: { primaryAction: 'sendToChat' } }) }),
+		ActionsDropdown: defineComponentFixture({
+			render: context => render(context, { dropdown: true }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		}),
+		RememberedAgentMerge: defineComponentFixture({
+			render: context =>
+				render(context, {
+					preferences: {
+						draft: true,
+						mergeMode: 'agent',
+						mergeMethod: 'REBASE',
+						primaryAction: 'sendToChat',
+						agentMergeOptions: { addressReviews: true, fixCI: false, resolveConflicts: true, mergePullRequest: 'always' }
+					}
+				})
+		}),
+		RememberedAutoMerge: defineComponentFixture({ render: context => render(context, { preferences: { mergeMode: 'auto', mergeMethod: 'REBASE' } }) }),
+		RememberedRestrictedRepository: defineComponentFixture({
+			render: context =>
+				render(context, {
+					restrictedRepository: true,
+					preferences: {
+						mergeMode: 'agent',
+						mergeMethod: 'REBASE',
+						agentMergeOptions: details.agentMergeOptions
+					}
+				})
+		}),
+		LongHeader: defineComponentFixture({ render: context => render(context, { header: longHeader }) }),
+		LongHeaderNarrow: defineComponentFixture({
+			render: context => render(context, { header: longHeader, narrow: true }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		}),
+		NewBranch: defineComponentFixture({
+			render: context => render(context, { header: { repository: details.repository, baseBranchName: 'main', branchName: 'main' } })
+		}),
+		Draft: defineComponentFixture({ render: context => render(context, { draft: true }) }),
+		AgentMerge: defineComponentFixture({
+			render: context => render(context, { mergeMode: 'Agent Merge' }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		}),
+		AgentMergeCustom: defineComponentFixture({
+			render: context =>
+				render(context, {
+					mergeMode: 'Agent Merge',
+					agentMergeOptions: { addressReviews: false, fixCI: true, resolveConflicts: false, mergePullRequest: 'ifUnchanged' }
+				})
+		}),
+		AgentMergeNarrow: defineComponentFixture({ render: context => render(context, { mergeMode: 'Agent Merge', narrow: true }) }),
+		DraftWithAgentMerge: defineComponentFixture({ render: context => render(context, { draft: true, mergeMode: 'Agent Merge' }) }),
+		Autopilot: defineComponentFixture({
+			render: context => render(context, { artifactIntegrations: true, mergeMode: 'Autopilot' }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		}),
+		DraftWithAutopilot: defineComponentFixture({ render: context => render(context, { artifactIntegrations: true, draft: true, mergeMode: 'Autopilot' }) }),
+		AutoMerge: defineComponentFixture({
+			render: context => render(context, { mergeMode: 'Auto-Merge' }),
+			additionalThemes: ['darkHighContrast', 'lightHighContrast']
+		}),
+		Narrow: defineComponentFixture({ render: context => render(context, { narrow: true, mergeMode: 'Auto-Merge' }) }),
+		GenerationFailed: defineComponentFixture({ render: context => render(context, { generationError: true }) }),
+		CreationFailed: defineComponentFixture({ render: context => render(context, { creationError: true }) }),
+		Creating: defineComponentFixture({ render: context => render(context, { creating: true }) }),
+		RestrictedRepository: defineComponentFixture({ render: context => render(context, { restrictedRepository: true }) })
+	}
+);

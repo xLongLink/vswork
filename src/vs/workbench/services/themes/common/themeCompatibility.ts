@@ -67,8 +67,23 @@ addSettingMapping('invisibles', editorColorRegistry.editorWhitespaces);
 addSettingMapping('guide', editorColorRegistry.editorIndentGuide1);
 addSettingMapping('activeGuide', editorColorRegistry.editorActiveIndentGuide1);
 
-const ansiColorMap = ['ansiBlack', 'ansiRed', 'ansiGreen', 'ansiYellow', 'ansiBlue', 'ansiMagenta', 'ansiCyan', 'ansiWhite',
-	'ansiBrightBlack', 'ansiBrightRed', 'ansiBrightGreen', 'ansiBrightYellow', 'ansiBrightBlue', 'ansiBrightMagenta', 'ansiBrightCyan', 'ansiBrightWhite'
+const ansiColorMap = [
+	'ansiBlack',
+	'ansiRed',
+	'ansiGreen',
+	'ansiYellow',
+	'ansiBlue',
+	'ansiMagenta',
+	'ansiCyan',
+	'ansiWhite',
+	'ansiBrightBlack',
+	'ansiBrightRed',
+	'ansiBrightGreen',
+	'ansiBrightYellow',
+	'ansiBrightBlue',
+	'ansiBrightMagenta',
+	'ansiBrightCyan',
+	'ansiBrightWhite'
 ];
 
 for (const color of ansiColorMap) {

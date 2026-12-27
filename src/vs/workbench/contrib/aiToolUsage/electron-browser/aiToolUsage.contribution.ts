@@ -9,12 +9,9 @@ import { IAiToolUsageService } from '../common/aiToolUsage.js';
 import { LaunchEnvironmentCollector } from './aiToolUsageCollectors.js';
 
 class AiToolUsageDesktopCollectorsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.aiToolUsageDesktopCollectors';
 
-	constructor(
-		@IAiToolUsageService aiToolUsageService: IAiToolUsageService,
-	) {
+	constructor(@IAiToolUsageService aiToolUsageService: IAiToolUsageService) {
 		super();
 		this._register(aiToolUsageService.registerSnapshotCollector(new LaunchEnvironmentCollector()));
 	}

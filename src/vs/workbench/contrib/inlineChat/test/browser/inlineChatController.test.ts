@@ -30,37 +30,39 @@ suite('InlineChatController', () => {
 
 	setup(() => {
 		model = store.add(createTextModel('first line\nsecond line\nthird line'));
-		attachmentModel = store.add(new ChatAttachmentModel(
-			new class extends mock<IFileService>() { },
-			new class extends mock<ISharedWebContentExtractorService>() { },
-			new class extends mock<IChatAttachmentResolveService>() { },
-		));
+		attachmentModel = store.add(
+			new ChatAttachmentModel(
+				new (class extends mock<IFileService>() {})(),
+				new (class extends mock<ISharedWebContentExtractorService>() {})(),
+				new (class extends mock<IChatAttachmentResolveService>() {})()
+			)
+		);
 	});
 
 	test('uses the cursor line for empty Agent Host attachment selections', () => {
 		const uri = URI.file('/test/target.ts');
 		const entry = attachmentModel.asFileVariableEntry(uri, getAgentHostAttachmentRange(model, new Selection(2, 10, 2, 10)));
 
-		assert.deepStrictEqual({
-			attachment: isLocation(entry.value) ? entry.value : undefined,
-			noSelection: getAgentHostAttachmentRange(model, null),
-		}, {
-			attachment: {
-				uri,
-				range: new Range(2, 1, 2, 12),
+		assert.deepStrictEqual(
+			{
+				attachment: isLocation(entry.value) ? entry.value : undefined,
+				noSelection: getAgentHostAttachmentRange(model, null)
 			},
-			noSelection: undefined,
-		});
+			{
+				attachment: {
+					uri,
+					range: new Range(2, 1, 2, 12)
+				},
+				noSelection: undefined
+			}
+		);
 	});
 
 	test('preserves non-empty Agent Host attachment selections', () => {
 		const selection = new Selection(3, 4, 1, 2);
 		const uri = URI.file('/test/target.ts');
 
-		assert.deepStrictEqual(
-			attachmentModel.asFileVariableEntry(uri, getAgentHostAttachmentRange(model, selection)).value,
-			{ uri, range: selection },
-		);
+		assert.deepStrictEqual(attachmentModel.asFileVariableEntry(uri, getAgentHostAttachmentRange(model, selection)).value, { uri, range: selection });
 	});
 
 	test('keeps an untitled prompt when saving for Agent Host is cancelled', async () => {
@@ -68,10 +70,10 @@ suite('InlineChatController', () => {
 		const saves: URI[] = [];
 		const disposedSessions: URI[] = [];
 		const replays: { resource: URI; message: string }[] = [];
-		const editor = new class extends mock<IEditorIdentifier>() { }();
+		const editor = new (class extends mock<IEditorIdentifier>() {})();
 		const handler = new InlineChatUntitledSaveHandler(
 			() => true,
-			new class extends mock<IEditorService>() {
+			new (class extends mock<IEditorService>() {
 				override findEditors(resource: URI | IResourceEditorInputIdentifier): readonly IEditorIdentifier[] {
 					if (URI.isUri(resource)) {
 						saves.push(resource);
@@ -82,22 +84,25 @@ suite('InlineChatController', () => {
 				override async save(_editor: IEditorIdentifier): Promise<ISaveEditorsResult> {
 					return { success: false, editors: [] };
 				}
-			}(),
+			})(),
 			async (source, target, message) => {
 				disposedSessions.push(source);
 				replays.push({ resource: target, message });
 			},
-			new class extends mock<ILogService>() { }(),
+			new (class extends mock<ILogService>() {})()
 		);
 
 		const handled = await handler.handle(source, 'Add a test');
 
-		assert.deepStrictEqual({ handled, saves, disposedSessions, replays }, {
-			handled: true,
-			saves: [source],
-			disposedSessions: [],
-			replays: [],
-		});
+		assert.deepStrictEqual(
+			{ handled, saves, disposedSessions, replays },
+			{
+				handled: true,
+				saves: [source],
+				disposedSessions: [],
+				replays: []
+			}
+		);
 	});
 
 	test('replays an untitled Agent Host prompt against the saved file', async () => {
@@ -105,10 +110,10 @@ suite('InlineChatController', () => {
 		const target = URI.file('/test/saved.ts');
 		const disposedSessions: URI[] = [];
 		const replays: { resource: URI; message: string }[] = [];
-		const editor = new class extends mock<IEditorIdentifier>() { }();
+		const editor = new (class extends mock<IEditorIdentifier>() {})();
 		const handler = new InlineChatUntitledSaveHandler(
 			() => true,
-			new class extends mock<IEditorService>() {
+			new (class extends mock<IEditorService>() {
 				override findEditors(_resource: URI | IResourceEditorInputIdentifier): readonly IEditorIdentifier[] {
 					return [editor];
 				}
@@ -117,21 +122,24 @@ suite('InlineChatController', () => {
 					const savedEditor: IUntypedEditorInput = { resource: target };
 					return { success: true, editors: [savedEditor] };
 				}
-			}(),
+			})(),
 			async (source, target, message) => {
 				disposedSessions.push(source);
 				replays.push({ resource: target, message });
 			},
-			new class extends mock<ILogService>() { }(),
+			new (class extends mock<ILogService>() {})()
 		);
 
 		const handled = await handler.handle(source, 'Add a test');
 
-		assert.deepStrictEqual({ handled, disposedSessions, replays }, {
-			handled: true,
-			disposedSessions: [source],
-			replays: [{ resource: target, message: 'Add a test' }],
-		});
+		assert.deepStrictEqual(
+			{ handled, disposedSessions, replays },
+			{
+				handled: true,
+				disposedSessions: [source],
+				replays: [{ resource: target, message: 'Add a test' }]
+			}
+		);
 	});
 
 	test('leaves untitled input on the legacy path when Agent Host is disabled', async () => {
@@ -139,16 +147,16 @@ suite('InlineChatController', () => {
 		const saves: URI[] = [];
 		const handler = new InlineChatUntitledSaveHandler(
 			() => false,
-			new class extends mock<IEditorService>() {
+			new (class extends mock<IEditorService>() {
 				override findEditors(resource: URI | IResourceEditorInputIdentifier): readonly IEditorIdentifier[] {
 					if (URI.isUri(resource)) {
 						saves.push(resource);
 					}
 					return [];
 				}
-			}(),
-			async () => { },
-			new class extends mock<ILogService>() { }(),
+			})(),
+			async () => {},
+			new (class extends mock<ILogService>() {})()
 		);
 
 		const handled = await handler.handle(source, 'Add a test');

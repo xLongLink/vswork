@@ -28,7 +28,7 @@ import { VSDataTransfer } from '../../base/common/dataTransfer.js';
 import { ILocalizedString } from '../../platform/action/common/action.js';
 
 export const VIEWS_LOG_ID = 'views';
-export const VIEWS_LOG_NAME = localize('views log', "Views");
+export const VIEWS_LOG_NAME = localize('views log', 'Views');
 export const defaultViewIcon = registerIcon('default-view-icon', Codicon.window, localize('defaultViewIcon', 'Default view icon.'));
 
 export namespace Extensions {
@@ -39,14 +39,17 @@ export namespace Extensions {
 export const enum ViewContainerLocation {
 	Sidebar,
 	Panel,
-	AuxiliaryBar,
+	AuxiliaryBar
 }
 
 export function ViewContainerLocationToString(viewContainerLocation: ViewContainerLocation) {
 	switch (viewContainerLocation) {
-		case ViewContainerLocation.Sidebar: return 'sidebar';
-		case ViewContainerLocation.Panel: return 'panel';
-		case ViewContainerLocation.AuxiliaryBar: return 'auxiliarybar';
+		case ViewContainerLocation.Sidebar:
+			return 'sidebar';
+		case ViewContainerLocation.Panel:
+			return 'panel';
+		case ViewContainerLocation.AuxiliaryBar:
+			return 'auxiliarybar';
 	}
 }
 
@@ -73,7 +76,7 @@ export const enum WindowEnablement {
 	/**
 	 * Visible in both editor and agent sessions windows
 	 */
-	Both = 3,
+	Both = 3
 }
 
 /**
@@ -81,7 +84,6 @@ export const enum WindowEnablement {
  */
 
 export interface IViewContainerDescriptor {
-
 	/**
 	 * The id of the view container
 	 */
@@ -171,7 +173,11 @@ export interface IViewContainersRegistry {
 	 *
 	 * @returns the registered ViewContainer.
 	 */
-	registerViewContainer(viewContainerDescriptor: IViewContainerDescriptor, location: ViewContainerLocation, options?: { isDefault?: boolean; doNotRegisterOpenCommand?: boolean }): ViewContainer;
+	registerViewContainer(
+		viewContainerDescriptor: IViewContainerDescriptor,
+		location: ViewContainerLocation,
+		options?: { isDefault?: boolean; doNotRegisterOpenCommand?: boolean }
+	): ViewContainer;
 
 	/**
 	 * Deregisters the given view container
@@ -206,15 +212,13 @@ interface ViewOrderDelegate {
 	getOrder(group?: string): number | undefined;
 }
 
-export interface ViewContainer extends IViewContainerDescriptor { }
+export interface ViewContainer extends IViewContainerDescriptor {}
 
 interface RelaxedViewContainer extends ViewContainer {
-
 	openCommandActionDescriptor?: OpenCommandActionDescriptor;
 }
 
 class ViewContainersRegistryImpl extends Disposable implements IViewContainersRegistry {
-
 	private readonly _onDidRegister = this._register(new Emitter<{ viewContainer: ViewContainer; viewContainerLocation: ViewContainerLocation }>());
 	readonly onDidRegister: Event<{ viewContainer: ViewContainer; viewContainerLocation: ViewContainerLocation }> = this._onDidRegister.event;
 
@@ -228,14 +232,20 @@ class ViewContainersRegistryImpl extends Disposable implements IViewContainersRe
 		return [...this.viewContainers.values()].flat();
 	}
 
-	registerViewContainer(viewContainerDescriptor: IViewContainerDescriptor, viewContainerLocation: ViewContainerLocation, options?: { isDefault?: boolean; doNotRegisterOpenCommand?: boolean }): ViewContainer {
+	registerViewContainer(
+		viewContainerDescriptor: IViewContainerDescriptor,
+		viewContainerLocation: ViewContainerLocation,
+		options?: { isDefault?: boolean; doNotRegisterOpenCommand?: boolean }
+	): ViewContainer {
 		const existing = this.get(viewContainerDescriptor.id);
 		if (existing) {
 			return existing;
 		}
 
 		const viewContainer: RelaxedViewContainer = viewContainerDescriptor;
-		viewContainer.openCommandActionDescriptor = options?.doNotRegisterOpenCommand ? undefined : (viewContainer.openCommandActionDescriptor ?? { id: viewContainer.id });
+		viewContainer.openCommandActionDescriptor = options?.doNotRegisterOpenCommand
+			? undefined
+			: (viewContainer.openCommandActionDescriptor ?? { id: viewContainer.id });
 		const viewContainers = getOrSet(this.viewContainers, viewContainerLocation, []);
 		viewContainers.push(viewContainer);
 		if (options?.isDefault) {
@@ -269,7 +279,9 @@ class ViewContainersRegistryImpl extends Disposable implements IViewContainersRe
 	}
 
 	getViewContainerLocation(container: ViewContainer): ViewContainerLocation {
-		return [...this.viewContainers.keys()].filter(location => this.getViewContainers(location).filter(viewContainer => viewContainer?.id === container.id).length > 0)[0];
+		return [...this.viewContainers.keys()].filter(
+			location => this.getViewContainers(location).filter(viewContainer => viewContainer?.id === container.id).length > 0
+		)[0];
 	}
 
 	getDefaultViewContainers(location: ViewContainerLocation): ViewContainer[] {
@@ -280,7 +292,6 @@ class ViewContainersRegistryImpl extends Disposable implements IViewContainersRe
 Registry.add(Extensions.ViewContainersRegistry, new ViewContainersRegistryImpl());
 
 export interface IViewDescriptor {
-
 	readonly type?: string;
 
 	readonly id: string;
@@ -354,7 +365,6 @@ export interface IAddedViewDescriptorState {
 }
 
 export interface IViewContainerModel {
-
 	readonly viewContainer: ViewContainer;
 
 	readonly title: string;
@@ -406,7 +416,6 @@ export interface IViewContentDescriptor {
 }
 
 export interface IViewsRegistry {
-
 	readonly onViewsRegistered: Event<{ views: IViewDescriptor[]; viewContainer: ViewContainer }[]>;
 
 	readonly onViewsDeregistered: Event<{ views: IViewDescriptor[]; viewContainer: ViewContainer }>;
@@ -443,14 +452,17 @@ function compareViewContentDescriptors(a: IViewContentDescriptor, b: IViewConten
 }
 
 class ViewsRegistry extends Disposable implements IViewsRegistry {
-
 	private readonly _onViewsRegistered = this._register(new Emitter<{ views: IViewDescriptor[]; viewContainer: ViewContainer }[]>());
 	readonly onViewsRegistered = this._onViewsRegistered.event;
 
-	private readonly _onViewsDeregistered: Emitter<{ views: IViewDescriptor[]; viewContainer: ViewContainer }> = this._register(new Emitter<{ views: IViewDescriptor[]; viewContainer: ViewContainer }>());
+	private readonly _onViewsDeregistered: Emitter<{ views: IViewDescriptor[]; viewContainer: ViewContainer }> = this._register(
+		new Emitter<{ views: IViewDescriptor[]; viewContainer: ViewContainer }>()
+	);
 	readonly onViewsDeregistered: Event<{ views: IViewDescriptor[]; viewContainer: ViewContainer }> = this._onViewsDeregistered.event;
 
-	private readonly _onDidChangeContainer: Emitter<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }> = this._register(new Emitter<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }>());
+	private readonly _onDidChangeContainer: Emitter<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }> = this._register(
+		new Emitter<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }>()
+	);
 	readonly onDidChangeContainer: Event<{ views: IViewDescriptor[]; from: ViewContainer; to: ViewContainer }> = this._onDidChangeContainer.event;
 
 	private readonly _onDidChangeViewWelcomeContent: Emitter<string> = this._register(new Emitter<string>());
@@ -528,10 +540,13 @@ class ViewsRegistry extends Disposable implements IViewsRegistry {
 		for (const [key, content] of viewContentMap) {
 			this._viewWelcomeContents.add(id, content);
 
-			disposables.set(key, toDisposable(() => {
-				this._viewWelcomeContents.delete(id, content);
-				this._onDidChangeViewWelcomeContent.fire(id);
-			}));
+			disposables.set(
+				key,
+				toDisposable(() => {
+					this._viewWelcomeContents.delete(id, content);
+					this._onDidChangeViewWelcomeContent.fire(id);
+				})
+			);
 		}
 		this._onDidChangeViewWelcomeContent.fire(id);
 
@@ -588,7 +603,6 @@ class ViewsRegistry extends Disposable implements IViewsRegistry {
 Registry.add(Extensions.ViewsRegistry, new ViewsRegistry());
 
 export interface IView {
-
 	readonly id: string;
 
 	focus(): void;
@@ -610,12 +624,14 @@ export enum ViewVisibilityState {
 }
 
 export interface IViewDescriptorService {
-
 	readonly _serviceBrand: undefined;
 
 	// ViewContainers
 	readonly viewContainers: ReadonlyArray<ViewContainer>;
-	readonly onDidChangeViewContainers: Event<{ added: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>; removed: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }> }>;
+	readonly onDidChangeViewContainers: Event<{
+		added: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>;
+		removed: ReadonlyArray<{ container: ViewContainer; location: ViewContainerLocation }>;
+	}>;
 
 	getDefaultViewContainer(location: ViewContainerLocation): ViewContainer | undefined;
 	getViewContainerById(id: string): ViewContainer | null;
@@ -651,7 +667,6 @@ export interface IViewDescriptorService {
 // Custom views
 
 export interface ITreeView extends IDisposable {
-
 	dataProvider: ITreeViewDataProvider | undefined;
 
 	dragAndDropController?: ITreeViewDragAndDropController;
@@ -719,13 +734,11 @@ export interface ITreeView extends IDisposable {
 }
 
 export interface IRevealOptions {
-
 	select?: boolean;
 
 	focus?: boolean;
 
 	expand?: boolean | number;
-
 }
 
 export interface ITreeViewDescriptor extends IViewDescriptor {
@@ -750,11 +763,9 @@ export enum TreeItemCollapsibleState {
 }
 
 export interface ITreeItemLabel {
-
 	label: string | IMarkdownString;
 
 	highlights?: [number, number][];
-
 }
 
 export type TreeCommand = Command & { originalId?: string };
@@ -766,7 +777,6 @@ export interface ITreeItemCheckboxState {
 }
 
 export interface ITreeItem {
-
 	handle: string;
 
 	parentHandle?: string;
@@ -818,7 +828,7 @@ export class ResolvableTreeItem implements ITreeItem {
 	resolve: (token: CancellationToken) => Promise<void>;
 	private resolved: boolean = false;
 	private _hasResolve: boolean = false;
-	constructor(treeItem: ITreeItem, resolve?: ((token: CancellationToken) => Promise<ITreeItem | undefined>)) {
+	constructor(treeItem: ITreeItem, resolve?: (token: CancellationToken) => Promise<ITreeItem | undefined>) {
 		mixin(this, treeItem);
 		this._hasResolve = !!resolve;
 		this.resolve = async (token: CancellationToken) => {
@@ -864,7 +874,7 @@ export class ResolvableTreeItem implements ITreeItem {
 export class NoTreeViewError extends Error {
 	override readonly name = 'NoTreeViewError';
 	constructor(treeViewId: string) {
-		super(localize('treeView.notRegistered', 'No tree view with id \'{0}\' registered.', treeViewId));
+		super(localize('treeView.notRegistered', "No tree view with id '{0}' registered.", treeViewId));
 	}
 	static is(err: unknown): err is NoTreeViewError {
 		return !!err && (err as Error).name === 'NoTreeViewError';
@@ -883,7 +893,14 @@ export interface ITreeViewDragAndDropController {
 	readonly dragMimeTypes: string[];
 	handleDrag(sourceTreeItemHandles: string[], operationUuid: string, token: CancellationToken): Promise<VSDataTransfer | undefined>;
 	handleDragEnd?(operationUuid: string): void;
-	handleDrop(elements: VSDataTransfer, target: ITreeItem | undefined, token: CancellationToken, operationUuid?: string, sourceTreeId?: string, sourceTreeItemHandles?: string[]): Promise<void>;
+	handleDrop(
+		elements: VSDataTransfer,
+		target: ITreeItem | undefined,
+		token: CancellationToken,
+		operationUuid?: string,
+		sourceTreeId?: string,
+		sourceTreeItemHandles?: string[]
+	): Promise<void>;
 }
 
 export interface IEditableData {

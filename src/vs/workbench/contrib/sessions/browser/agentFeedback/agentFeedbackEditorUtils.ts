@@ -36,7 +36,7 @@ export function getPRCommentPullRequests(
 	configurationService: IConfigurationService,
 	codeReviewService: ICodeReviewService,
 	sessionResource: URI,
-	resource: URI,
+	resource: URI
 ): readonly IGitHubPullRequestRef[] {
 	if (configurationService.getValue<boolean>(AGENTS_WINDOW_PR_COMMENTS_SETTING) !== true) {
 		return [];
@@ -46,9 +46,7 @@ export function getPRCommentPullRequests(
 
 /** The files that a change is of: the file, and the original and modified sides of its diff. */
 export function getChangeResources(change: ISessionFileChange): URI[] {
-	const resources = isIChatSessionFileChange2(change)
-		? [change.uri, change.originalUri, change.modifiedUri]
-		: [change.modifiedUri, change.originalUri];
+	const resources = isIChatSessionFileChange2(change) ? [change.uri, change.originalUri, change.modifiedUri] : [change.modifiedUri, change.originalUri];
 	return resources.filter(isDefined);
 }
 
@@ -59,7 +57,9 @@ export function getChangeResources(change: ISessionFileChange): URI[] {
  * anywhere while the file has no feedback session, such as when feedback is turned off.
  */
 export function getDraftFeedbackSessionResource(sessionResource: URI | undefined, draftSessionResource: URI | undefined): URI | undefined {
-	return sessionResource && draftSessionResource && !isEqual(draftSessionResource, AGENT_FEEDBACK_NEW_SESSION_RESOURCE) ? draftSessionResource : sessionResource;
+	return sessionResource && draftSessionResource && !isEqual(draftSessionResource, AGENT_FEEDBACK_NEW_SESSION_RESOURCE)
+		? draftSessionResource
+		: sessionResource;
 }
 
 /**
@@ -69,9 +69,7 @@ export function getDraftFeedbackSessionResource(sessionResource: URI | undefined
 export function getAddFeedbackLabel(agentFeedbackService: IAgentFeedbackService, resource: URI): string {
 	const session = agentFeedbackService.getSessionForFile(resource);
 	const hasChanges = !!session && agentFeedbackService.getChatChanges(session.resource).length > 0;
-	return hasChanges
-		? localize('agentFeedback.addFeedback', "Add Feedback")
-		: localize('agentFeedback.addComment', "Add Comment");
+	return hasChanges ? localize('agentFeedback.addFeedback', 'Add Feedback') : localize('agentFeedback.addComment', 'Add Comment');
 }
 
 /**
@@ -79,7 +77,13 @@ export function getAddFeedbackLabel(agentFeedbackService: IAgentFeedbackService,
  * below it when that is preferred and the widget fits, and otherwise above it. `null` when the anchor position is not
  * in view.
  */
-export function getSelectionOverlayWidgetPosition(editor: ICodeEditor, anchorPosition: IPosition, preferBelow: boolean, widgetWidth: number, widgetHeight: number): IOverlayWidgetPosition | null {
+export function getSelectionOverlayWidgetPosition(
+	editor: ICodeEditor,
+	anchorPosition: IPosition,
+	preferBelow: boolean,
+	widgetWidth: number,
+	widgetHeight: number
+): IOverlayWidgetPosition | null {
 	const scrolledPosition = editor.getScrolledVisiblePosition(anchorPosition);
 	if (!scrolledPosition) {
 		return null;
@@ -130,7 +134,7 @@ export function changeMatchesResource(change: ISessionFileChange, resourceUri: U
 export function getSessionChangeForResource(
 	sessionResource: URI | undefined,
 	resourceUri: URI,
-	agentFeedbackService: IAgentFeedbackService,
+	agentFeedbackService: IAgentFeedbackService
 ): ISessionFileChange | undefined {
 	if (!sessionResource) {
 		return undefined;
@@ -139,23 +143,13 @@ export function getSessionChangeForResource(
 	return agentFeedbackService.getChatChanges(sessionResource).find(change => changeMatchesResource(change, resourceUri));
 }
 
-export function createAgentFeedbackContext(
-	editor: ICodeEditor,
-	codeEditorService: ICodeEditorService,
-	resourceUri: URI,
-	range: IRange,
-): IAgentFeedbackContext {
+export function createAgentFeedbackContext(editor: ICodeEditor, codeEditorService: ICodeEditorService, resourceUri: URI, range: IRange): IAgentFeedbackContext {
 	const codeSelection = getCodeSelection(editor, codeEditorService, resourceUri, range);
 	const diffHunks = getDiffHunks(editor, codeEditorService, resourceUri, range);
 	return { codeSelection, diffHunks };
 }
 
-function getCodeSelection(
-	editor: ICodeEditor,
-	codeEditorService: ICodeEditorService,
-	resourceUri: URI,
-	range: IRange,
-): string | undefined {
+function getCodeSelection(editor: ICodeEditor, codeEditorService: ICodeEditorService, resourceUri: URI, range: IRange): string | undefined {
 	const model = getModelForResource(editor, codeEditorService, resourceUri);
 	if (!model) {
 		return undefined;
@@ -165,12 +159,7 @@ function getCodeSelection(
 	return selection.length > 0 ? selection : undefined;
 }
 
-function getDiffHunks(
-	editor: ICodeEditor,
-	codeEditorService: ICodeEditorService,
-	resourceUri: URI,
-	range: IRange,
-): string | undefined {
+function getDiffHunks(editor: ICodeEditor, codeEditorService: ICodeEditorService, resourceUri: URI, range: IRange): string | undefined {
 	const diffEditor = getContainingDiffEditor(editor, codeEditorService);
 	if (!diffEditor) {
 		return undefined;
@@ -195,7 +184,8 @@ function getDiffHunks(
 
 	const selectionIsEmpty = range.startLineNumber === range.endLineNumber && range.startColumn === range.endColumn;
 	const relevantGroups = groupChanges(diffResult.changes2).filter(group => {
-		const changeTouchesSelection = (change: DetailedLineRangeMapping) => rangeTouchesChange(range, selectionIsInOriginal ? change.original : change.modified);
+		const changeTouchesSelection = (change: DetailedLineRangeMapping) =>
+			rangeTouchesChange(range, selectionIsInOriginal ? change.original : change.modified);
 		return selectionIsEmpty ? group.some(changeTouchesSelection) : group.every(changeTouchesSelection);
 	});
 	if (relevantGroups.length === 0) {
@@ -220,9 +210,7 @@ function getDiffHunks(
 }
 
 function getContainingDiffEditor(editor: ICodeEditor, codeEditorService: ICodeEditorService): IDiffEditor | undefined {
-	return codeEditorService.listDiffEditors().find(diffEditor =>
-		diffEditor.getModifiedEditor() === editor || diffEditor.getOriginalEditor() === editor
-	);
+	return codeEditorService.listDiffEditors().find(diffEditor => diffEditor.getModifiedEditor() === editor || diffEditor.getOriginalEditor() === editor);
 }
 
 function getModelForResource(editor: ICodeEditor, codeEditorService: ICodeEditorService, resourceUri: URI) {
@@ -276,7 +264,7 @@ function groupChanges(changes: readonly DetailedLineRangeMapping[]): DetailedLin
 
 function rangeTouchesChange(
 	range: IRange,
-	lineRange: { startLineNumber: number; endLineNumberExclusive: number; isEmpty: boolean; contains(lineNumber: number): boolean },
+	lineRange: { startLineNumber: number; endLineNumberExclusive: number; isEmpty: boolean; contains(lineNumber: number): boolean }
 ): boolean {
 	const isEmptySelection = range.startLineNumber === range.endLineNumber && range.startColumn === range.endColumn;
 	if (isEmptySelection) {
@@ -293,7 +281,7 @@ function renderHunkGroup(
 	originalLines: string[],
 	modifiedLines: string[],
 	originalEndsWithNewline: boolean,
-	modifiedEndsWithNewline: boolean,
+	modifiedEndsWithNewline: boolean
 ): string {
 	const contextSize = 3;
 	const firstChange = group[0];
@@ -385,8 +373,12 @@ export function getActiveResourceCandidates(input: Parameters<typeof EditorResou
 		const items = multiDiffInput.resources.get();
 		if (items) {
 			for (const item of items) {
-				if (item.originalUri) { result.push(item.originalUri); }
-				if (item.modifiedUri) { result.push(item.modifiedUri); }
+				if (item.originalUri) {
+					result.push(item.originalUri);
+				}
+				if (item.modifiedUri) {
+					result.push(item.modifiedUri);
+				}
 			}
 		}
 		return result;
@@ -427,7 +419,10 @@ export interface IFeedbackSessionCandidate {
  * session rather than once per file. Iteration stays lazy so callers keep their
  * early exit once a session with comments is found.
  */
-export function* getFeedbackSessionCandidates(candidates: Iterable<URI>, resolveSessionResource: (resource: URI) => URI | undefined): Iterable<IFeedbackSessionCandidate> {
+export function* getFeedbackSessionCandidates(
+	candidates: Iterable<URI>,
+	resolveSessionResource: (resource: URI) => URI | undefined
+): Iterable<IFeedbackSessionCandidate> {
 	const seenSessions = new ResourceSet();
 	for (const resource of candidates) {
 		const sessionResource = resolveSessionResource(resource);

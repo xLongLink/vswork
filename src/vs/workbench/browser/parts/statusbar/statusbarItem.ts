@@ -8,7 +8,14 @@ import { Disposable, MutableDisposable } from '../../../../base/common/lifecycle
 import { SimpleIconLabel } from '../../../../base/browser/ui/iconLabel/simpleIconLabel.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IStatusbarEntry, isTooltipWithCommands, ShowTooltipCommand, StatusbarEntryKinds, ToggleTooltipCommand, TooltipContent } from '../../../services/statusbar/browser/statusbar.js';
+import {
+	IStatusbarEntry,
+	isTooltipWithCommands,
+	ShowTooltipCommand,
+	StatusbarEntryKinds,
+	ToggleTooltipCommand,
+	TooltipContent
+} from '../../../services/statusbar/browser/statusbar.js';
 import { WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification } from '../../../../base/common/actions.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { ThemeColor } from '../../../../base/common/themables.js';
@@ -28,7 +35,6 @@ import { IManagedHover, IManagedHoverOptions } from '../../../../base/browser/ui
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 
 export class StatusbarEntryItem extends Disposable {
-
 	private readonly label: StatusBarCodiconLabel;
 
 	private entry: IStatusbarEntry | undefined = undefined;
@@ -89,7 +95,6 @@ export class StatusbarEntryItem extends Disposable {
 	}
 
 	update(entry: IStatusbarEntry): void {
-
 		// Update: Progress
 		this.label.showProgress = entry.showProgress ?? false;
 
@@ -158,16 +163,20 @@ export class StatusbarEntryItem extends Disposable {
 				if (command === ToggleTooltipCommand) {
 					// Mouse-down dismisses the hover before click, so capture pinned state on pointer-down.
 					this.commandPointerListener.value = addDisposableListener(this.labelContainer, EventType.POINTER_DOWN, (e: PointerEvent) => {
-						tooltipPointerDown = e.button === 0 ? {
-							pointerId: e.pointerId,
-							wasPinned: !!this.hoverService.getStickyHover(this.container)
-						} : undefined;
+						tooltipPointerDown =
+							e.button === 0
+								? {
+										pointerId: e.pointerId,
+										wasPinned: !!this.hoverService.getStickyHover(this.container)
+									}
+								: undefined;
 					});
 				}
 				const executeCommand = (event: MouseEvent) => {
-					const wasPinned = tooltipPointerDown && isPointerEvent(event) && event.detail > 0 && event.pointerId === tooltipPointerDown.pointerId
-						? tooltipPointerDown.wasPinned
-						: undefined;
+					const wasPinned =
+						tooltipPointerDown && isPointerEvent(event) && event.detail > 0 && event.pointerId === tooltipPointerDown.pointerId
+							? tooltipPointerDown.wasPinned
+							: undefined;
 					tooltipPointerDown = undefined;
 					this.executeCommand(command, wasPinned);
 				};
@@ -247,7 +256,6 @@ export class StatusbarEntryItem extends Disposable {
 	}
 
 	private async executeCommand(command: string | Command, tooltipWasPinnedOnPointerDown?: boolean): Promise<void> {
-
 		// Custom commands from us: Show or toggle tooltip
 		if (command === ShowTooltipCommand || command === ToggleTooltipCommand) {
 			const stickyHover = command === ToggleTooltipCommand ? this.hoverService.getStickyHover(this.container) : undefined;
@@ -262,9 +270,12 @@ export class StatusbarEntryItem extends Disposable {
 		// Any other command is going through command service
 		else {
 			const id = typeof command === 'string' ? command : command.id;
-			const args = typeof command === 'string' ? [] : command.arguments ?? [];
+			const args = typeof command === 'string' ? [] : (command.arguments ?? []);
 
-			this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id, from: 'status bar' });
+			this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+				id,
+				from: 'status bar'
+			});
 			try {
 				await this.commandService.executeCommand(id, ...args);
 			} catch (error) {
@@ -315,15 +326,12 @@ export class StatusbarEntryItem extends Disposable {
 }
 
 class StatusBarCodiconLabel extends SimpleIconLabel {
-
 	private progressCodicon: HTMLElement | undefined;
 
 	private currentText = '';
 	private currentShowProgress: boolean | 'loading' | 'syncing' = false;
 
-	constructor(
-		private readonly container: HTMLElement
-	) {
+	constructor(private readonly container: HTMLElement) {
 		super(container);
 	}
 
@@ -338,11 +346,9 @@ class StatusBarCodiconLabel extends SimpleIconLabel {
 	}
 
 	override set text(text: string) {
-
 		// Progress: insert progress codicon as first element as needed
 		// but keep it stable so that the animation does not reset
 		if (this.currentShowProgress && this.progressCodicon) {
-
 			// Append as needed
 			if (this.container.firstChild !== this.progressCodicon) {
 				this.container.appendChild(this.progressCodicon);

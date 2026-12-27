@@ -20,12 +20,16 @@ const STORAGE_KEY = 'sessions.agentHostFilter.selectedProviderId';
 
 function mapStatus(s: RemoteAgentHostConnectionStatus): AgentHostFilterConnectionStatus {
 	switch (s.kind) {
-		case 'connected': return AgentHostFilterConnectionStatus.Connected;
-		case 'connecting': return AgentHostFilterConnectionStatus.Connecting;
-		case 'reconnecting': return AgentHostFilterConnectionStatus.Connecting;
+		case 'connected':
+			return AgentHostFilterConnectionStatus.Connected;
+		case 'connecting':
+			return AgentHostFilterConnectionStatus.Connecting;
+		case 'reconnecting':
+			return AgentHostFilterConnectionStatus.Connecting;
 		case 'disconnected':
 		case 'incompatible':
-		default: return AgentHostFilterConnectionStatus.Disconnected;
+		default:
+			return AgentHostFilterConnectionStatus.Disconnected;
 	}
 }
 
@@ -58,7 +62,6 @@ function isRemoteAgentHostProvider(provider: unknown): provider is IAgentHostSes
 }
 
 export class AgentHostFilterService extends Disposable implements IAgentHostFilterService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChange = this._register(new Emitter<void>());
@@ -110,7 +113,7 @@ export class AgentHostFilterService extends Disposable implements IAgentHostFilt
 	constructor(
 		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService,
 		@IStorageService private readonly _storageService: IStorageService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 
@@ -119,11 +122,13 @@ export class AgentHostFilterService extends Disposable implements IAgentHostFilt
 
 		this._rewatchProviders();
 		this._register(this._sessionsProvidersService.onDidChangeProviders(() => this._rewatchProviders()));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(RemoteAgentHostsEnabledSettingId)) {
-				this._rewatchProviders();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(RemoteAgentHostsEnabledSettingId)) {
+					this._rewatchProviders();
+				}
+			})
+		);
 	}
 
 	get selectedHostId(): string | undefined {
@@ -201,12 +206,14 @@ export class AgentHostFilterService extends Disposable implements IAgentHostFilt
 		if (!host) {
 			return;
 		}
-		await Promise.all(host.providerIds.map(async providerId => {
-			const provider = this._sessionsProvidersService.getProvider(providerId);
-			if (provider && isAgentHostProvider(provider) && provider.connect) {
-				await provider.connect();
-			}
-		}));
+		await Promise.all(
+			host.providerIds.map(async providerId => {
+				const provider = this._sessionsProvidersService.getProvider(providerId);
+				if (provider && isAgentHostProvider(provider) && provider.connect) {
+					await provider.connect();
+				}
+			})
+		);
 	}
 
 	async disconnect(hostId: string): Promise<void> {
@@ -214,12 +221,14 @@ export class AgentHostFilterService extends Disposable implements IAgentHostFilt
 		if (!host) {
 			return;
 		}
-		await Promise.all(host.providerIds.map(async providerId => {
-			const provider = this._sessionsProvidersService.getProvider(providerId);
-			if (provider && isAgentHostProvider(provider) && provider.disconnect) {
-				await provider.disconnect();
-			}
-		}));
+		await Promise.all(
+			host.providerIds.map(async providerId => {
+				const provider = this._sessionsProvidersService.getProvider(providerId);
+				if (provider && isAgentHostProvider(provider) && provider.disconnect) {
+					await provider.disconnect();
+				}
+			})
+		);
 	}
 
 	/** Replace automatic selections only when a better-ranked entry appears; preserve explicit choices. */
@@ -261,103 +270,114 @@ export class AgentHostFilterService extends Disposable implements IAgentHostFilt
 		const providers = this._sessionsProvidersService.getProviders({ includeSessionBackends: true }).filter(isRemoteAgentHostProvider);
 		const providerLabelsChanged = observableSignalFromEvent(this, Event.any(...providers.map(provider => provider.onDidChangeSessionTypes ?? Event.None)));
 
-		this._providerWatchers.add(autorun(reader => {
-			providerLabelsChanged.read(reader);
-			interface IMutableEntry {
-				id: string;
-				providerIds: string[];
-				label: string;
-				description?: string;
-				grouped: boolean;
-				address: string | undefined;
-				icon: ThemeIcon;
-				status: AgentHostFilterConnectionStatus;
-				connectable: boolean;
-				sessionCreationProviderId?: string;
-				order: number;
-			}
-
-			const grouped = new Map<string, IMutableEntry>();
-			const entries: IMutableEntry[] = [];
-
-			const groupEntry = (group: IAgentHostGroup): IMutableEntry => {
-				let entry = grouped.get(group.id);
-				if (!entry) {
-					// Members roll their status in below; Disconnected is the
-					// identity of that rollup, so an empty group reads as such.
-					entry = {
-						id: group.id,
-						providerIds: [
-							...(group.sessionCreationProviderId && this._sessionsProvidersService.getProvider(group.sessionCreationProviderId) ? [group.sessionCreationProviderId] : []),
-							...(group.sessionProviderIds ?? []).filter(id => this._sessionsProvidersService.getProvider(id) !== undefined),
-						],
-						label: group.label,
-						grouped: true,
-						address: undefined,
-						icon: group.icon ?? Codicon.remote,
-						status: AgentHostFilterConnectionStatus.Disconnected,
-						connectable: group.connectable !== false,
-						sessionCreationProviderId: group.sessionCreationProviderId,
-						order: group.order ?? 0,
-					};
-					grouped.set(group.id, entry);
-					entries.push(entry);
+		this._providerWatchers.add(
+			autorun(reader => {
+				providerLabelsChanged.read(reader);
+				interface IMutableEntry {
+					id: string;
+					providerIds: string[];
+					label: string;
+					description?: string;
+					grouped: boolean;
+					address: string | undefined;
+					icon: ThemeIcon;
+					status: AgentHostFilterConnectionStatus;
+					connectable: boolean;
+					sessionCreationProviderId?: string;
+					order: number;
 				}
-				return entry;
-			};
 
-			// A declared group is a place the user can scope to whether or not
-			// it currently holds anything, so it gets an entry up front.
-			for (const group of this._declaredGroups.values()) {
-				groupEntry(group);
-			}
+				const grouped = new Map<string, IMutableEntry>();
+				const entries: IMutableEntry[] = [];
 
-			const hiddenProviderIds = new Set<string>();
-			for (const provider of providers) {
-				if (provider.isVisibleInEnvironmentPicker?.read(reader) === false) {
-					hiddenProviderIds.add(provider.id);
+				const groupEntry = (group: IAgentHostGroup): IMutableEntry => {
+					let entry = grouped.get(group.id);
+					if (!entry) {
+						// Members roll their status in below; Disconnected is the
+						// identity of that rollup, so an empty group reads as such.
+						entry = {
+							id: group.id,
+							providerIds: [
+								...(group.sessionCreationProviderId && this._sessionsProvidersService.getProvider(group.sessionCreationProviderId)
+									? [group.sessionCreationProviderId]
+									: []),
+								...(group.sessionProviderIds ?? []).filter(id => this._sessionsProvidersService.getProvider(id) !== undefined)
+							],
+							label: group.label,
+							grouped: true,
+							address: undefined,
+							icon: group.icon ?? Codicon.remote,
+							status: AgentHostFilterConnectionStatus.Disconnected,
+							connectable: group.connectable !== false,
+							sessionCreationProviderId: group.sessionCreationProviderId,
+							order: group.order ?? 0
+						};
+						grouped.set(group.id, entry);
+						entries.push(entry);
+					}
+					return entry;
+				};
+
+				// A declared group is a place the user can scope to whether or not
+				// it currently holds anything, so it gets an entry up front.
+				for (const group of this._declaredGroups.values()) {
+					groupEntry(group);
 				}
-				const status = mapStatus(provider.connectionStatus!.read(reader));
-				const group = provider.hostGroup;
-				if (!group) {
-					entries.push({
-						id: provider.id,
-						providerIds: [provider.id],
-						label: provider.label,
-						description: provider.hostDescription?.read(reader),
-						grouped: false,
-						address: provider.remoteAddress,
-						icon: provider.icon,
-						status,
-						connectable: true,
-						order: 0,
-					});
-					continue;
+
+				const hiddenProviderIds = new Set<string>();
+				for (const provider of providers) {
+					if (provider.isVisibleInEnvironmentPicker?.read(reader) === false) {
+						hiddenProviderIds.add(provider.id);
+					}
+					const status = mapStatus(provider.connectionStatus!.read(reader));
+					const group = provider.hostGroup;
+					if (!group) {
+						entries.push({
+							id: provider.id,
+							providerIds: [provider.id],
+							label: provider.label,
+							description: provider.hostDescription?.read(reader),
+							grouped: false,
+							address: provider.remoteAddress,
+							icon: provider.icon,
+							status,
+							connectable: true,
+							order: 0
+						});
+						continue;
+					}
+					const entry = groupEntry(group);
+					entry.providerIds.push(provider.id);
+					entry.status = rollupStatus([entry.status, status]);
 				}
-				const entry = groupEntry(group);
-				entry.providerIds.push(provider.id);
-				entry.status = rollupStatus([entry.status, status]);
-			}
 
-			entries.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
+				entries.sort((a, b) => a.order - b.order || a.label.localeCompare(b.label));
 
-			this._applyHosts(entries.map(({ order, ...entry }) => entry), hiddenProviderIds);
-		}));
+				this._applyHosts(
+					entries.map(({ order, ...entry }) => entry),
+					hiddenProviderIds
+				);
+			})
+		);
 	}
 
 	private _applyHosts(hosts: readonly IAgentHostFilterEntry[], hiddenProviderIds: ReadonlySet<string>): void {
 		const pickerHosts = hosts.filter(host => !hiddenProviderIds.has(host.id));
-		const changed = pickerHosts.length !== this._pickerHosts.length
-			|| pickerHosts.some((host, i) => host.id !== this._pickerHosts[i].id)
-			|| hosts.length !== this._hosts.length
-			|| hosts.some((h, i) => h.id !== this._hosts[i].id
-				|| h.label !== this._hosts[i].label
-				|| h.description !== this._hosts[i].description
-				|| h.address !== this._hosts[i].address
-				|| h.status !== this._hosts[i].status
-				|| h.sessionCreationProviderId !== this._hosts[i].sessionCreationProviderId
-				|| h.providerIds.length !== this._hosts[i].providerIds.length
-				|| h.providerIds.some((p, j) => p !== this._hosts[i].providerIds[j]));
+		const changed =
+			pickerHosts.length !== this._pickerHosts.length ||
+			pickerHosts.some((host, i) => host.id !== this._pickerHosts[i].id) ||
+			hosts.length !== this._hosts.length ||
+			hosts.some(
+				(h, i) =>
+					h.id !== this._hosts[i].id ||
+					h.label !== this._hosts[i].label ||
+					h.description !== this._hosts[i].description ||
+					h.address !== this._hosts[i].address ||
+					h.status !== this._hosts[i].status ||
+					h.sessionCreationProviderId !== this._hosts[i].sessionCreationProviderId ||
+					h.providerIds.length !== this._hosts[i].providerIds.length ||
+					h.providerIds.some((p, j) => p !== this._hosts[i].providerIds[j])
+			);
 
 		this._hosts = hosts;
 		this._pickerHosts = pickerHosts;

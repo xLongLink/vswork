@@ -113,7 +113,7 @@ export async function waitForIdleWithPromptHeuristics(
 	onData: Event<unknown>,
 	instance: ITerminalInstance,
 	idlePollIntervalMs: number,
-	extendedTimeoutMs: number,
+	extendedTimeoutMs: number
 ): Promise<IPromptDetectionResult> {
 	await waitForIdle(onData, idlePollIntervalMs);
 
@@ -178,7 +178,7 @@ export async function trackIdleOnPrompt(
 	store: DisposableStore,
 	promptFallbackMs?: number,
 	logService?: ITerminalLogService,
-	options?: ITrackIdleOnPromptOptions,
+	options?: ITrackIdleOnPromptOptions
 ): Promise<void> {
 	const idleOnPrompt = new DeferredPromise<void>();
 	const onData = instance.onData;
@@ -188,13 +188,13 @@ export async function trackIdleOnPrompt(
 		Initial,
 		Prompt,
 		Executing,
-		PromptAfterExecuting,
+		PromptAfterExecuting
 	}
 	const stateNames: Record<TerminalState, string> = {
 		[TerminalState.Initial]: 'Initial',
 		[TerminalState.Prompt]: 'Prompt',
 		[TerminalState.Executing]: 'Executing',
-		[TerminalState.PromptAfterExecuting]: 'PromptAfterExecuting',
+		[TerminalState.PromptAfterExecuting]: 'PromptAfterExecuting'
 	};
 
 	let state: TerminalState = TerminalState.Initial;
@@ -207,21 +207,25 @@ export async function trackIdleOnPrompt(
 		}
 	}
 
-	const scheduler = store.add(new RunOnceScheduler(() => {
-		log?.(`Idle scheduler fired, completing (dataEvents=${dataEventCount})`);
-		idleOnPrompt.complete();
-	}, idleDurationMs));
+	const scheduler = store.add(
+		new RunOnceScheduler(() => {
+			log?.(`Idle scheduler fired, completing (dataEvents=${dataEventCount})`);
+			idleOnPrompt.complete();
+		}, idleDurationMs)
+	);
 
 	// Fallback in case prompt sequences are not seen but the terminal goes idle.
-	const promptFallbackScheduler = store.add(new RunOnceScheduler(() => {
-		if (state === TerminalState.Executing || state === TerminalState.PromptAfterExecuting) {
-			promptFallbackScheduler.cancel();
-			return;
-		}
-		log?.(`Prompt fallback fired (dataEvents=${dataEventCount})`);
-		setState(TerminalState.PromptAfterExecuting, 'promptFallback');
-		scheduler.schedule();
-	}, promptFallbackMs ?? 1000));
+	const promptFallbackScheduler = store.add(
+		new RunOnceScheduler(() => {
+			if (state === TerminalState.Executing || state === TerminalState.PromptAfterExecuting) {
+				promptFallbackScheduler.cancel();
+				return;
+			}
+			log?.(`Prompt fallback fired (dataEvents=${dataEventCount})`);
+			setState(TerminalState.PromptAfterExecuting, 'promptFallback');
+			scheduler.schedule();
+		}, promptFallbackMs ?? 1000)
+	);
 	// Schedule an initial fallback with a longer timeout so we can detect idle
 	// even when no terminal data events arrive at all (e.g. shell integration
 	// is broken and the command finishes silently or hangs waiting for input).
@@ -231,15 +235,17 @@ export async function trackIdleOnPrompt(
 	// producing output. Once any data arrives, the onData handler takes over
 	// with the shorter promptFallbackMs interval.
 	const disableFallbacks = options?.disableFallbacks ?? false;
-	const initialFallbackScheduler = store.add(new RunOnceScheduler(() => {
-		if (state === TerminalState.Executing || state === TerminalState.PromptAfterExecuting) {
-			log?.(`Initial fallback fired but state is ${stateNames[state]}, skipping`);
-			return;
-		}
-		log?.(`Initial fallback fired, no data events received`);
-		setState(TerminalState.PromptAfterExecuting, 'initialFallback');
-		scheduler.schedule();
-	}, 10_000));
+	const initialFallbackScheduler = store.add(
+		new RunOnceScheduler(() => {
+			if (state === TerminalState.Executing || state === TerminalState.PromptAfterExecuting) {
+				log?.(`Initial fallback fired but state is ${stateNames[state]}, skipping`);
+				return;
+			}
+			log?.(`Initial fallback fired, no data events received`);
+			setState(TerminalState.PromptAfterExecuting, 'initialFallback');
+			scheduler.schedule();
+		}, 10_000)
+	);
 	if (!disableFallbacks) {
 		initialFallbackScheduler.schedule();
 	}
@@ -256,25 +262,29 @@ export async function trackIdleOnPrompt(
 	// In sync (foreground) mode this fallback is disabled: sync commands should
 	// block until the command truly finishes. The overall chat-request timeout
 	// or user-specified timeout serves as the safety net instead.
-	const executingFallbackScheduler = store.add(new RunOnceScheduler(() => {
-		if (state === TerminalState.Executing) {
-			log?.(`Executing fallback fired after 30s data-idle (dataEvents=${dataEventCount})`);
-			setState(TerminalState.PromptAfterExecuting, 'executingFallback');
-			scheduler.schedule();
-		}
-	}, 30_000));
+	const executingFallbackScheduler = store.add(
+		new RunOnceScheduler(() => {
+			if (state === TerminalState.Executing) {
+				log?.(`Executing fallback fired after 30s data-idle (dataEvents=${dataEventCount})`);
+				setState(TerminalState.PromptAfterExecuting, 'executingFallback');
+				scheduler.schedule();
+			}
+		}, 30_000)
+	);
 	// Hard wall-clock safety net for the case where shell integration never
 	// engages at all — no OSC `C`/`D` is ever parsed so state never advances
 	// to Executing. This is purely a resource-cleanup fallback; with recent
 	// shell integration fixes this path is rare. The 5-minute timeout is
 	// generous to avoid prematurely abandoning legitimate commands.
-	const hardCapScheduler = store.add(new RunOnceScheduler(() => {
-		if (state === TerminalState.Initial || state === TerminalState.Prompt) {
-			log?.(`Hard cap fired after 5min in state ${stateNames[state]} (dataEvents=${dataEventCount})`);
-			setState(TerminalState.PromptAfterExecuting, 'hardCap');
-			scheduler.schedule();
-		}
-	}, 60_000));
+	const hardCapScheduler = store.add(
+		new RunOnceScheduler(() => {
+			if (state === TerminalState.Initial || state === TerminalState.Prompt) {
+				log?.(`Hard cap fired after 5min in state ${stateNames[state]} (dataEvents=${dataEventCount})`);
+				setState(TerminalState.PromptAfterExecuting, 'hardCap');
+				scheduler.schedule();
+			}
+		}, 60_000)
+	);
 	if (!disableFallbacks) {
 		hardCapScheduler.schedule();
 	}
@@ -284,49 +294,51 @@ export async function trackIdleOnPrompt(
 	// and the terminal is idle. Note that D is treated as a signal for executed since shell
 	// integration sometimes lacks the C sequence either due to limitations in the integation or the
 	// required hooks aren't available.
-	store.add(onData(e => {
-		dataEventCount++;
-		// Once any data arrives, cancel the initial fallback — the data-driven
-		// promptFallbackScheduler handles rescheduling from here.
-		initialFallbackScheduler.cancel();
-		// Update state
-		// p10k fires C as `133;C;`
-		const matches = e.matchAll(/(?:\x1b\]|\x9d)[16]33;(?<type>[ACD])(?:;.*)?(?:\x1b\\|\x07|\x9c)/g);
-		for (const match of matches) {
-			if (match.groups?.type === 'A') {
-				if (state === TerminalState.Initial) {
-					setState(TerminalState.Prompt, 'sequence A');
-				} else if (state === TerminalState.Executing) {
-					setState(TerminalState.PromptAfterExecuting, 'sequence A after executing');
-					executingFallbackScheduler.cancel();
-				}
-			} else if (match.groups?.type === 'C' || match.groups?.type === 'D') {
-				setState(TerminalState.Executing, `sequence ${match.groups?.type}`);
-				if (!disableFallbacks) {
-					executingFallbackScheduler.schedule();
+	store.add(
+		onData(e => {
+			dataEventCount++;
+			// Once any data arrives, cancel the initial fallback — the data-driven
+			// promptFallbackScheduler handles rescheduling from here.
+			initialFallbackScheduler.cancel();
+			// Update state
+			// p10k fires C as `133;C;`
+			const matches = e.matchAll(/(?:\x1b\]|\x9d)[16]33;(?<type>[ACD])(?:;.*)?(?:\x1b\\|\x07|\x9c)/g);
+			for (const match of matches) {
+				if (match.groups?.type === 'A') {
+					if (state === TerminalState.Initial) {
+						setState(TerminalState.Prompt, 'sequence A');
+					} else if (state === TerminalState.Executing) {
+						setState(TerminalState.PromptAfterExecuting, 'sequence A after executing');
+						executingFallbackScheduler.cancel();
+					}
+				} else if (match.groups?.type === 'C' || match.groups?.type === 'D') {
+					setState(TerminalState.Executing, `sequence ${match.groups?.type}`);
+					if (!disableFallbacks) {
+						executingFallbackScheduler.schedule();
+					}
 				}
 			}
-		}
-		// Re-schedule on every data event as we're tracking data idle
-		if (state === TerminalState.PromptAfterExecuting) {
-			promptFallbackScheduler.cancel();
-			executingFallbackScheduler.cancel();
-			scheduler.schedule();
-		} else {
-			scheduler.cancel();
-			if (state === TerminalState.Initial || state === TerminalState.Prompt) {
-				if (!disableFallbacks) {
-					promptFallbackScheduler.schedule();
-				}
-			} else {
+			// Re-schedule on every data event as we're tracking data idle
+			if (state === TerminalState.PromptAfterExecuting) {
 				promptFallbackScheduler.cancel();
-				// Re-schedule on every data event so it only fires after 30s
-				// of data-idle while in the Executing state.
-				if (!disableFallbacks) {
-					executingFallbackScheduler.schedule();
+				executingFallbackScheduler.cancel();
+				scheduler.schedule();
+			} else {
+				scheduler.cancel();
+				if (state === TerminalState.Initial || state === TerminalState.Prompt) {
+					if (!disableFallbacks) {
+						promptFallbackScheduler.schedule();
+					}
+				} else {
+					promptFallbackScheduler.cancel();
+					// Re-schedule on every data event so it only fires after 30s
+					// of data-idle while in the Executing state.
+					if (!disableFallbacks) {
+						executingFallbackScheduler.schedule();
+					}
 				}
 			}
-		}
-	}));
+		})
+	);
 	return idleOnPrompt.p;
 }

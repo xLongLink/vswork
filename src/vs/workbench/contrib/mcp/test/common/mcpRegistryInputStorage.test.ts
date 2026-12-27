@@ -25,13 +25,9 @@ suite('Workbench - MCP - RegistryInputStorage', () => {
 		testLogService = store.add(new NullLogService());
 
 		// Create the input storage with APPLICATION scope
-		mcpInputStorage = store.add(new McpRegistryInputStorage(
-			StorageScope.APPLICATION,
-			StorageTarget.MACHINE,
-			testStorageService,
-			testSecretStorageService,
-			testLogService
-		));
+		mcpInputStorage = store.add(
+			new McpRegistryInputStorage(StorageScope.APPLICATION, StorageTarget.MACHINE, testStorageService, testSecretStorageService, testLogService)
+		);
 	});
 
 	test('setPlainText stores values that can be retrieved with getMap', async () => {
@@ -159,13 +155,9 @@ suite('Workbench - MCP - RegistryInputStorage', () => {
 		await testStorageService.flush();
 
 		// Create a second instance that should have access to the same storage
-		const secondInstance = store.add(new McpRegistryInputStorage(
-			StorageScope.APPLICATION,
-			StorageTarget.MACHINE,
-			testStorageService,
-			testSecretStorageService,
-			testLogService
-		));
+		const secondInstance = store.add(
+			new McpRegistryInputStorage(StorageScope.APPLICATION, StorageTarget.MACHINE, testStorageService, testSecretStorageService, testLogService)
+		);
 
 		const result = await secondInstance.getMap();
 
@@ -175,4 +167,3 @@ suite('Workbench - MCP - RegistryInputStorage', () => {
 		assert.ok(!testStorageService.get('mcpInputs', StorageScope.APPLICATION)?.includes('secretValue1'));
 	});
 });
-

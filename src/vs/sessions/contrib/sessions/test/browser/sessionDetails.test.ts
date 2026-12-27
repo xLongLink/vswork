@@ -29,62 +29,63 @@ suite('Session Details', () => {
 					root: URI.file('/repo'),
 					workingDirectory: localWorkingDirectory,
 					name: 'repo',
-					description: undefined,
+					description: undefined
 				},
 				{
 					root: remoteWorkingDirectory,
 					workingDirectory: remoteWorkingDirectory,
 					name: 'remote-repo',
-					description: undefined,
-				},
+					description: undefined
+				}
 			],
 			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
+			isVirtualWorkspace: false
 		};
 		const working: ISession = {
 			...createTestSession('Working', { resourceId: 'working' }).session,
-			workspace: constObservable(workspace),
+			workspace: constObservable(workspace)
 		};
 		const quickChat = createTestSession('Quick Chat', { resourceId: 'quick-chat', isQuickChat: true }).session;
 		const archived = createTestSession('Archived', { isArchived: true }).session;
 		const automation: ISession = {
 			...createTestSession('Automation').session,
-			isAutomation: constObservable(true),
+			isAutomation: constObservable(true)
 		};
-		const labelService = new class extends mock<ILabelService>() {
+		const labelService = new (class extends mock<ILabelService>() {
 			override getUriLabel(resource: URI): string {
 				assert.strictEqual(resource, remoteWorkingDirectory);
 				return 'C:\\Code\\repo';
 			}
-		};
+		})();
 
-		assert.strictEqual(formatSessionDetails([working, archived, automation, quickChat], labelService), [
-			'Session Details',
-			'',
-			'Session: Working',
-			`Working directory: ${localWorkingDirectory.fsPath}`,
-			'Working directory: C:\\Code\\repo',
-			'Resource: test-session://working',
-			'',
-			'Session: Quick Chat',
-			'Working directory: (none)',
-			'Resource: test-session://quick-chat',
-			'',
-		].join('\n'));
+		assert.strictEqual(
+			formatSessionDetails([working, archived, automation, quickChat], labelService),
+			[
+				'Session Details',
+				'',
+				'Session: Working',
+				`Working directory: ${localWorkingDirectory.fsPath}`,
+				'Working directory: C:\\Code\\repo',
+				'Resource: test-session://working',
+				'',
+				'Session: Quick Chat',
+				'Working directory: (none)',
+				'Resource: test-session://quick-chat',
+				''
+			].join('\n')
+		);
 	});
 
 	test('reports when there are no non-archived user sessions', () => {
 		const archived = createTestSession('Archived', { isArchived: true }).session;
 		const automation: ISession = {
 			...createTestSession('Automation').session,
-			isAutomation: constObservable(true),
+			isAutomation: constObservable(true)
 		};
 
-		assert.strictEqual(formatSessionDetails([archived, automation], new class extends mock<ILabelService>() { }), [
-			'Session Details',
-			'',
-			'No non-archived user sessions.',
-			'',
-		].join('\n'));
+		assert.strictEqual(
+			formatSessionDetails([archived, automation], new (class extends mock<ILabelService>() {})()),
+			['Session Details', '', 'No non-archived user sessions.', ''].join('\n')
+		);
 	});
 });

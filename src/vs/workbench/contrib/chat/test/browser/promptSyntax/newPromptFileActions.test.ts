@@ -32,7 +32,7 @@ suite('New skill file', () => {
 		'',
 		'<!-- Tip: Use /create-skill in chat to generate content with agent assistance -->',
 		'',
-		'Define the functionality provided by this skill, including detailed instructions and examples',
+		'Define the functionality provided by this skill, including detailed instructions and examples'
 	].join('\n');
 
 	function setup() {
@@ -95,20 +95,23 @@ suite('New skill file', () => {
 			}
 		});
 
-		assert.deepStrictEqual({
-			content: model.getValue(),
-			selectedText: model.getValueInRange(editor.getSelection()!),
-		}, {
-			content: expectedContent,
-			selectedText: 'Describe what this skill does and when to use it. Include keywords that help agents identify relevant tasks.',
-		});
+		assert.deepStrictEqual(
+			{
+				content: model.getValue(),
+				selectedText: model.getValueInRange(editor.getSelection()!)
+			},
+			{
+				content: expectedContent,
+				selectedText: 'Describe what this skill does and when to use it. Include keywords that help agents identify relevant tasks.'
+			}
+		);
 	});
 
 	test('rejects the name of an existing skill and keeps its content', async () => {
 		const { instantiationService, fileService } = setup();
 		await fileService.writeFile(skillFileUri, VSBuffer.fromString('existing'));
 		let opened = false;
-		instantiationService.stub(IOpenerService, { open: async () => opened = true });
+		instantiationService.stub(IOpenerService, { open: async () => (opened = true) });
 		await fileService.createFolder(URI.joinPath(targetFolder, 'folder-without-skill'));
 		await fileService.writeFile(URI.joinPath(targetFolder, 'plain-file'), VSBuffer.fromString(''));
 		let validation: Record<string, unknown> | undefined;
@@ -118,7 +121,7 @@ suite('New skill file', () => {
 					existing: await options?.validateInput?.(' test-skill '),
 					available: await options?.validateInput?.('other-skill'),
 					folderWithoutSkill: await options?.validateInput?.('folder-without-skill'),
-					file: await options?.validateInput?.('plain-file'),
+					file: await options?.validateInput?.('plain-file')
 				};
 				return undefined;
 			}
@@ -126,40 +129,46 @@ suite('New skill file', () => {
 
 		await createSkill(instantiationService);
 
-		assert.deepStrictEqual({
-			validation,
-			opened,
-			content: (await fileService.readFile(skillFileUri)).value.toString(),
-		}, {
-			validation: {
-				existing: 'A skill with this name already exists',
-				available: undefined,
-				folderWithoutSkill: undefined,
-				file: 'A file with this name already exists',
+		assert.deepStrictEqual(
+			{
+				validation,
+				opened,
+				content: (await fileService.readFile(skillFileUri)).value.toString()
 			},
-			opened: false,
-			content: 'existing',
-		});
+			{
+				validation: {
+					existing: 'A skill with this name already exists',
+					available: undefined,
+					folderWithoutSkill: undefined,
+					file: 'A file with this name already exists'
+				},
+				opened: false,
+				content: 'existing'
+			}
+		);
 	});
 
 	test('reports an error when the skill cannot be created', async () => {
 		const { instantiationService, fileService } = setup();
 		await fileService.writeFile(skillFileUri, VSBuffer.fromString('existing'));
 		let opened = false;
-		instantiationService.stub(IOpenerService, { open: async () => opened = true });
+		instantiationService.stub(IOpenerService, { open: async () => (opened = true) });
 		const errors: string[] = [];
 		instantiationService.stub(INotificationService, { error: (message: NotificationMessage) => errors.push(String(message)) });
 
 		await createSkill(instantiationService);
 
-		assert.deepStrictEqual({
-			errors: errors.map(error => error.startsWith(`Unable to create skill 'test-skill': `)),
-			opened,
-			content: (await fileService.readFile(skillFileUri)).value.toString(),
-		}, {
-			errors: [true],
-			opened: false,
-			content: 'existing',
-		});
+		assert.deepStrictEqual(
+			{
+				errors: errors.map(error => error.startsWith(`Unable to create skill 'test-skill': `)),
+				opened,
+				content: (await fileService.readFile(skillFileUri)).value.toString()
+			},
+			{
+				errors: [true],
+				opened: false,
+				content: 'existing'
+			}
+		);
 	});
 });

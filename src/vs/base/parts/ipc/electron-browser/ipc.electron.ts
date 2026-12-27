@@ -15,7 +15,6 @@ import { ipcRenderer } from '../../sandbox/electron-browser/globals.js';
  * provided from sandbox globals (via preload script).
  */
 export class Client extends IPCClient implements IDisposable {
-
 	private protocol: ElectronProtocol;
 
 	private static createProtocol(): ElectronProtocol {

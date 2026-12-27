@@ -61,7 +61,7 @@ async function makeLegacyTelemetryRequest(options: IRequestOptions): Promise<IRe
 				reject(err);
 			});
 		});
-		req.write(options.data, (err) => {
+		req.write(options.data, err => {
 			if (err) {
 				reject(err);
 			}
@@ -94,15 +94,13 @@ async function sendPostAsync(requestService: IRequestService | undefined, payloa
 	}
 }
 
-
 export class OneDataSystemAppender extends AbstractOneDataSystemAppender {
-
 	constructor(
 		requestService: IRequestService | undefined,
 		isInternalTelemetry: boolean,
 		eventPrefix: string,
 		defaultData: { [key: string]: unknown } | null,
-		iKeyOrClientFactory: string | (() => IAppInsightsCore), // allow factory function for testing
+		iKeyOrClientFactory: string | (() => IAppInsightsCore) // allow factory function for testing
 	) {
 		// Override the way events get sent since node doesn't have XHTMLRequest
 		const customHttpXHROverride: IXHROverride = {

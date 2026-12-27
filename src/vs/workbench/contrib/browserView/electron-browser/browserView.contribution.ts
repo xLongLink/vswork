@@ -45,20 +45,11 @@ import './features/browserTabManagementFeatures.js';
 import './features/browserRemoteFeatures.js';
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		BrowserEditor,
-		BrowserEditorInput.EDITOR_ID,
-		localize('browser.editorLabel', "Browser")
-	),
-	[
-		new SyncDescriptor(BrowserEditorInput)
-	]
+	EditorPaneDescriptor.create(BrowserEditor, BrowserEditorInput.EDITOR_ID, localize('browser.editorLabel', 'Browser')),
+	[new SyncDescriptor(BrowserEditorInput)]
 );
 
-Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(
-	BrowserEditorInput.ID,
-	BrowserEditorSerializer
-);
+Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEditorSerializer(BrowserEditorInput.ID, BrowserEditorSerializer);
 
 class BrowserEditorResolverContribution implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.browserEditorResolver';
@@ -68,13 +59,13 @@ class BrowserEditorResolverContribution implements IWorkbenchContribution {
 		@IBrowserViewWorkbenchService browserViewWorkbenchService: IBrowserViewWorkbenchService,
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		editorResolverService.registerEditor(
 			`${Schemas.vscodeBrowser}:/**`,
 			{
 				id: BrowserEditorInput.EDITOR_ID,
-				label: localize('browser.editorLabel', "Browser"),
+				label: localize('browser.editorLabel', 'Browser'),
 				priority: RegisteredEditorPriority.exclusive
 			},
 			{
@@ -116,14 +107,13 @@ class BrowserEditorResolverContribution implements IWorkbenchContribution {
 					`${scheme}:/**/*.${extension}`,
 					{
 						id: BrowserEditorInput.EDITOR_ID,
-						label: localize('browser.htmlEditorLabel', "Integrated Browser"),
+						label: localize('browser.htmlEditorLabel', 'Integrated Browser'),
 						priority: RegisteredEditorPriority.option
 					},
 					{
-						canSupportResource: resource => resource.scheme === scheme && (
-							scheme === Schemas.file ||
-							!!configurationService.getValue<boolean>(BrowserRemoteProxyEnabledSettingId)
-						),
+						canSupportResource: resource =>
+							resource.scheme === scheme &&
+							(scheme === Schemas.file || !!configurationService.getValue<boolean>(BrowserRemoteProxyEnabledSettingId)),
 						singlePerResource: true
 					},
 					{

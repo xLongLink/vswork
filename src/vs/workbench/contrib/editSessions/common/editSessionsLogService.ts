@@ -11,16 +11,18 @@ import { windowLogGroup } from '../../../services/log/common/logConstants.js';
 import { IEditSessionsLogService, editSessionsLogId } from './editSessions.js';
 
 export class EditSessionsLogService extends AbstractLogger implements IEditSessionsLogService {
-
 	declare readonly _serviceBrand: undefined;
 	private readonly logger: ILogger;
 
-	constructor(
-		@ILoggerService loggerService: ILoggerService,
-		@IEnvironmentService environmentService: IEnvironmentService
-	) {
+	constructor(@ILoggerService loggerService: ILoggerService, @IEnvironmentService environmentService: IEnvironmentService) {
 		super();
-		this.logger = this._register(loggerService.createLogger(joinPath(environmentService.logsHome, `${editSessionsLogId}.log`), { id: editSessionsLogId, name: localize('cloudChangesLog', "Cloud Changes"), group: windowLogGroup }));
+		this.logger = this._register(
+			loggerService.createLogger(joinPath(environmentService.logsHome, `${editSessionsLogId}.log`), {
+				id: editSessionsLogId,
+				name: localize('cloudChangesLog', 'Cloud Changes'),
+				group: windowLogGroup
+			})
+		);
 	}
 
 	trace(message: string, ...args: unknown[]): void {

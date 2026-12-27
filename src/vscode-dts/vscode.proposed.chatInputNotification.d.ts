@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * Severity level of a chat input notification.
 	 */
@@ -22,7 +21,7 @@ declare module 'vscode' {
 		/**
 		 * Error notification (e.g., quota exhausted).
 		 */
-		Error = 2,
+		Error = 2
 	}
 
 	/**

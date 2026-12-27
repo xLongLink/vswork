@@ -63,7 +63,7 @@ export class ChatInputOutputMarkdownProgressPart extends BaseChatToolInvocationS
 		@IModelService modelService: IModelService,
 		@ILanguageService languageService: ILanguageService,
 		@IFileService private readonly fileService: IFileService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super(toolInvocation);
 
@@ -110,75 +110,105 @@ export class ChatInputOutputMarkdownProgressPart extends BaseChatToolInvocationS
 		};
 
 		let processedOutput = output;
-		if (typeof output === 'string') { // back compat with older stored versions
+		if (typeof output === 'string') {
+			// back compat with older stored versions
 			processedOutput = [{ type: 'embed', value: output, isText: true }];
 		}
-		const generatedImages = isImageGeneration && processedOutput
-			? getToolResultImageResources({ input, output: processedOutput }, context.element.sessionResource, toolInvocation.toolCallId, 'generated-image')
-			: [];
+		const generatedImages =
+			isImageGeneration && processedOutput
+				? getToolResultImageResources({ input, output: processedOutput }, context.element.sessionResource, toolInvocation.toolCallId, 'generated-image')
+				: [];
 		const generatedImagesByIndex = new Map(generatedImages.map(image => [image.index, image]));
 
-		const collapsibleListPart = this.collapsibleListPart = this._register(instantiationService.createInstance(
-			ChatCollapsibleInputOutputContentPart,
-			message,
-			subtitle,
-			this.getAutoApproveMessageContent(),
-			context,
-			createCodePart(input, inputLanguage),
-			processedOutput && processedOutput.length > 0 ? {
-				showCollapsedResources: !isImageGeneration,
-				renderMetadata: isImageGeneration && IChatToolInvocation.isComplete(toolInvocation)
-					? container => this.renderImageMetadata(container, generatedImages)
-					: undefined,
-				parts: processedOutput.map((o, i): ChatCollapsibleIOPart => {
-					const image = generatedImagesByIndex.get(i);
-					if (image) {
-						return { kind: 'data', uri: image.uri, name: image.name, mimeType: image.mimeType, base64Value: image.base64Value, audience: image.audience };
-					}
-					const permalinkBasename = o.type === 'ref' || o.uri
-						? basename(o.uri!)
-						: o.mimeType && getExtensionForMimeType(o.mimeType)
-							? `file${getExtensionForMimeType(o.mimeType)}`
-							: 'file' + (o.isText ? '.txt' : '.bin');
+		const collapsibleListPart = (this.collapsibleListPart = this._register(
+			instantiationService.createInstance(
+				ChatCollapsibleInputOutputContentPart,
+				message,
+				subtitle,
+				this.getAutoApproveMessageContent(),
+				context,
+				createCodePart(input, inputLanguage),
+				processedOutput && processedOutput.length > 0
+					? {
+							showCollapsedResources: !isImageGeneration,
+							renderMetadata:
+								isImageGeneration && IChatToolInvocation.isComplete(toolInvocation)
+									? container => this.renderImageMetadata(container, generatedImages)
+									: undefined,
+							parts: processedOutput.map((o, i): ChatCollapsibleIOPart => {
+								const image = generatedImagesByIndex.get(i);
+								if (image) {
+									return {
+										kind: 'data',
+										uri: image.uri,
+										name: image.name,
+										mimeType: image.mimeType,
+										base64Value: image.base64Value,
+										audience: image.audience
+									};
+								}
+								const permalinkBasename =
+									o.type === 'ref' || o.uri
+										? basename(o.uri!)
+										: o.mimeType && getExtensionForMimeType(o.mimeType)
+											? `file${getExtensionForMimeType(o.mimeType)}`
+											: 'file' + (o.isText ? '.txt' : '.bin');
 
-
-					if (o.type === 'ref') {
-						return { kind: 'data', uri: o.uri, mimeType: o.mimeType };
-					} else if (o.isText && !o.asResource) {
-						return createCodePart(o.value, getOutputLanguageId(o));
-					} else {
-						// Defer base64 decoding to avoid expensive decode during scroll.
-						// The value will be decoded lazily in ChatToolOutputContentSubPart.
-						const permalinkUri = ChatResponseResource.createUri(context.element.sessionResource, toolInvocation.toolCallId, i, permalinkBasename);
-						if (!o.isText) {
-							// Pass base64 string for lazy decoding
-							return { kind: 'data', base64Value: o.value, mimeType: o.mimeType, uri: permalinkUri, audience: o.audience };
-						} else {
-							// Text content: encode immediately since it's not expensive
-							return { kind: 'data', value: new TextEncoder().encode(o.value), mimeType: o.mimeType, uri: permalinkUri, audience: o.audience };
+								if (o.type === 'ref') {
+									return { kind: 'data', uri: o.uri, mimeType: o.mimeType };
+								} else if (o.isText && !o.asResource) {
+									return createCodePart(o.value, getOutputLanguageId(o));
+								} else {
+									// Defer base64 decoding to avoid expensive decode during scroll.
+									// The value will be decoded lazily in ChatToolOutputContentSubPart.
+									const permalinkUri = ChatResponseResource.createUri(
+										context.element.sessionResource,
+										toolInvocation.toolCallId,
+										i,
+										permalinkBasename
+									);
+									if (!o.isText) {
+										// Pass base64 string for lazy decoding
+										return { kind: 'data', base64Value: o.value, mimeType: o.mimeType, uri: permalinkUri, audience: o.audience };
+									} else {
+										// Text content: encode immediately since it's not expensive
+										return {
+											kind: 'data',
+											value: new TextEncoder().encode(o.value),
+											mimeType: o.mimeType,
+											uri: permalinkUri,
+											audience: o.audience
+										};
+									}
+								}
+							})
 						}
-					}
-				}),
-			} : undefined,
-			isError,
-			ChatInputOutputMarkdownProgressPart._expandedByDefault.get(toolInvocation) ?? false,
-			shouldShimmerForTool(toolInvocation, message),
-			isImageGeneration ? Codicon.fileMedia : undefined,
+					: undefined,
+				isError,
+				ChatInputOutputMarkdownProgressPart._expandedByDefault.get(toolInvocation) ?? false,
+				shouldShimmerForTool(toolInvocation, message),
+				isImageGeneration ? Codicon.fileMedia : undefined
+			)
 		));
 		this._register(toDisposable(() => ChatInputOutputMarkdownProgressPart._expandedByDefault.set(toolInvocation, collapsibleListPart.expanded)));
 
-		const progressObservable = toolInvocation.kind === 'toolInvocation' && !isImageGeneration ? toolInvocation.state.map((s, r) => s.type === IChatToolInvocation.StateKind.Executing ? s.progress.read(r) : undefined) : undefined;
+		const progressObservable =
+			toolInvocation.kind === 'toolInvocation' && !isImageGeneration
+				? toolInvocation.state.map((s, r) => (s.type === IChatToolInvocation.StateKind.Executing ? s.progress.read(r) : undefined))
+				: undefined;
 		const progressBar = new Lazy(() => this._register(new ProgressBar(collapsibleListPart.domNode)));
 		if (progressObservable) {
-			this._register(autorun(reader => {
-				const progress = progressObservable?.read(reader);
-				if (progress?.message) {
-					collapsibleListPart.title = progress.message;
-				}
-				if (progress?.progress && !IChatToolInvocation.isComplete(toolInvocation, reader)) {
-					progressBar.value.setWorked(progress.progress * 100);
-				}
-			}));
+			this._register(
+				autorun(reader => {
+					const progress = progressObservable?.read(reader);
+					if (progress?.message) {
+						collapsibleListPart.title = progress.message;
+					}
+					if (progress?.progress && !IChatToolInvocation.isComplete(toolInvocation, reader)) {
+						progressBar.value.setWorked(progress.progress * 100);
+					}
+				})
+			);
 		}
 
 		this.domNode = collapsibleListPart.domNode;
@@ -192,25 +222,32 @@ export class ChatInputOutputMarkdownProgressPart extends BaseChatToolInvocationS
 			dom.append(field, dom.$('dt', undefined, label));
 			const content = dom.append(field, dom.$('dd', undefined, value ?? '-'));
 			if (value === undefined) {
-				content.setAttribute('aria-label', localize('chat.imageGeneration.notReported', "Not reported"));
+				content.setAttribute('aria-label', localize('chat.imageGeneration.notReported', 'Not reported'));
 			}
 			return content;
 		};
 		const duration = this.toolInvocation.toolSpecificData?.kind === 'generatedImage' ? this.toolInvocation.toolSpecificData.durationMs : undefined;
-		addField(localize('chat.imageGeneration.duration', "Duration"), duration !== undefined && Number.isFinite(duration) && duration >= 0
-			? getDurationString(duration < 1000 ? Math.round(duration) : Math.round(duration / 100) * 100)
-			: undefined);
-		const size = addField(localize('chat.imageGeneration.imageSize', "Image size"));
+		addField(
+			localize('chat.imageGeneration.duration', 'Duration'),
+			duration !== undefined && Number.isFinite(duration) && duration >= 0
+				? getDurationString(duration < 1000 ? Math.round(duration) : Math.round(duration / 100) * 100)
+				: undefined
+		);
+		const size = addField(localize('chat.imageGeneration.imageSize', 'Image size'));
 		const data = this.toolInvocation.toolSpecificData;
 		const usage = data?.kind === 'generatedImage' || data?.kind === 'input' ? data.imageGeneration?.usage : undefined;
-		const tokens = usage?.inputTokens !== undefined || usage?.outputTokens !== undefined
-			? localize('chat.imageGeneration.tokenCounts', "{0} input / {1} output", usage.inputTokens ?? '-', usage.outputTokens ?? '-')
-			: usage?.totalTokens !== undefined ? String(usage.totalTokens) : undefined;
-		addField(localize('chat.imageGeneration.tokens', "Tokens"), tokens);
+		const tokens =
+			usage?.inputTokens !== undefined || usage?.outputTokens !== undefined
+				? localize('chat.imageGeneration.tokenCounts', '{0} input / {1} output', usage.inputTokens ?? '-', usage.outputTokens ?? '-')
+				: usage?.totalTokens !== undefined
+					? String(usage.totalTokens)
+					: undefined;
+		addField(localize('chat.imageGeneration.tokens', 'Tokens'), tokens);
 		const charge = usage?.copilotUsage?.totalNanoAiu;
-		addField(localize('chat.imageGeneration.credits', "AI credits"), charge === undefined
-			? localize('chat.imageGeneration.costUnavailable', "Unavailable")
-			: String(charge / 1_000_000_000));
+		addField(
+			localize('chat.imageGeneration.credits', 'AI credits'),
+			charge === undefined ? localize('chat.imageGeneration.costUnavailable', 'Unavailable') : String(charge / 1_000_000_000)
+		);
 		store.add(toDisposable(() => metadata.remove()));
 		const setSize = (lengths: readonly number[]) => {
 			size.textContent = ByteSize.formatSize(lengths.reduce((total, length) => total + length, 0));
@@ -222,15 +259,16 @@ export class ChatInputOutputMarkdownProgressPart extends BaseChatToolInvocationS
 			} else {
 				void (async () => {
 					try {
-						const lengths = await Promise.all(images.map(async image =>
-							image.byteLength ?? (await this.fileService.readFile(image.uri)).value.byteLength));
+						const lengths = await Promise.all(
+							images.map(async image => image.byteLength ?? (await this.fileService.readFile(image.uri)).value.byteLength)
+						);
 						if (!store.isDisposed) {
 							setSize(lengths);
 						}
 					} catch (error) {
 						this.logService.warn('[ChatInputOutputMarkdownProgressPart] Could not read generated image size', error);
 						if (!store.isDisposed) {
-							size.textContent = localize('chat.imageGeneration.sizeUnavailable', "Unavailable");
+							size.textContent = localize('chat.imageGeneration.sizeUnavailable', 'Unavailable');
 							size.removeAttribute('aria-label');
 						}
 					}

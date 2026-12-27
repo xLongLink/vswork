@@ -11,7 +11,6 @@ import { DisposableStore, toDisposable } from '../../common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 
 suite('Overlay anchors', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createAnchors(count: number): { readonly container: HTMLElement; readonly anchors: HTMLElement[] } {
@@ -32,7 +31,10 @@ suite('Overlay anchors', () => {
 	}
 
 	test('what draws over an anchor hides while anything hides it, and shows once nothing does', () => {
-		const { container, anchors: [anchor] } = createAnchors(1);
+		const {
+			container,
+			anchors: [anchor]
+		} = createAnchors(1);
 		const { host, calls } = createHost();
 		store.add(registerOverlayAnchor(anchor, host));
 
@@ -46,7 +48,10 @@ suite('Overlay anchors', () => {
 	});
 
 	test('registered with another anchor while hidden, it stays hidden as long as what hid it does', () => {
-		const { container, anchors: [first, second] } = createAnchors(2);
+		const {
+			container,
+			anchors: [first, second]
+		} = createAnchors(2);
 		const { host, calls } = createHost();
 		const oldRegistration = registerOverlayAnchor(first, host);
 
@@ -61,7 +66,10 @@ suite('Overlay anchors', () => {
 	});
 
 	test('an overlay follows a later anchor without reloading its iframe', async () => {
-		const { container, anchors: [inlineAnchor] } = createAnchors(1);
+		const {
+			container,
+			anchors: [inlineAnchor]
+		} = createAnchors(1);
 		const overlay = store.add(new OverlayLayoutElement());
 		append(container, overlay.root);
 		overlay.setAnchorElement(inlineAnchor);
@@ -82,16 +90,22 @@ suite('Overlay anchors', () => {
 		const restored = overlay.content.getBoundingClientRect();
 		const inline = inlineAnchor.getBoundingClientRect();
 
-		assert.deepStrictEqual({
-			expandedBoundsMatch,
-			restoredBoundsMatch: restored.x === inline.x && restored.y === inline.y && restored.width === inline.width && restored.height === inline.height,
-			sameDocument: iframe.contentDocument === document,
-			playback: iframe.contentDocument?.body.dataset.playback,
-		}, { expandedBoundsMatch: true, restoredBoundsMatch: true, sameDocument: true, playback: 'playing' });
+		assert.deepStrictEqual(
+			{
+				expandedBoundsMatch,
+				restoredBoundsMatch: restored.x === inline.x && restored.y === inline.y && restored.width === inline.width && restored.height === inline.height,
+				sameDocument: iframe.contentDocument === document,
+				playback: iframe.contentDocument?.body.dataset.playback
+			},
+			{ expandedBoundsMatch: true, restoredBoundsMatch: true, sameDocument: true, playback: 'playing' }
+		);
 	});
 
 	test('reanchoring does not require the state-preserving DOM move API', () => {
-		const { container, anchors: [inlineAnchor] } = createAnchors(1);
+		const {
+			container,
+			anchors: [inlineAnchor]
+		} = createAnchors(1);
 		Object.defineProperty(container, 'moveBefore', { value: undefined });
 		const overlay = store.add(new OverlayLayoutElement());
 		append(container, overlay.root);
@@ -103,12 +117,20 @@ suite('Overlay anchors', () => {
 	});
 
 	test('retained iframe keeps its viewport and scroll while its tab anchor is hidden', async () => {
-		const { container, anchors: [anchor] } = createAnchors(1);
+		const {
+			container,
+			anchors: [anchor]
+		} = createAnchors(1);
 		anchor.style.cssText = 'width: 600px; height: 400px;';
 		const overlay = store.add(new OverlayLayoutElement());
 		append(container, overlay.root);
 		overlay.setAnchorElement(anchor);
-		const iframe = $<HTMLIFrameElement>('iframe', { srcdoc: '<!DOCTYPE html><style>html,body { margin: 0; height: 100%; } #editor { height: 100%; overflow: auto; } p { margin: 0; }</style><div id="editor">' + '<p>A long paragraph of Markdown content that wraps differently when the viewport gets narrower. '.repeat(120) + '</div>' });
+		const iframe = $<HTMLIFrameElement>('iframe', {
+			srcdoc:
+				'<!DOCTYPE html><style>html,body { margin: 0; height: 100%; } #editor { height: 100%; overflow: auto; } p { margin: 0; }</style><div id="editor">' +
+				'<p>A long paragraph of Markdown content that wraps differently when the viewport gets narrower. '.repeat(120) +
+				'</div>'
+		});
 		iframe.style.cssText = 'width: 100%; height: 100%; border: 0;';
 		const loaded = new Promise<void>(resolve => store.add(addDisposableListener(iframe, EventType.LOAD, () => resolve())));
 		append(overlay.content, iframe);
@@ -139,7 +161,10 @@ suite('Overlay anchors', () => {
 	});
 
 	test('disposed while hidden, it shows again, and what hid it no longer acts on it', () => {
-		const { container, anchors: [anchor] } = createAnchors(1);
+		const {
+			container,
+			anchors: [anchor]
+		} = createAnchors(1);
 		const { host, calls } = createHost();
 		const disposables = store.add(new DisposableStore());
 		const registration = registerOverlayAnchor(anchor, host);

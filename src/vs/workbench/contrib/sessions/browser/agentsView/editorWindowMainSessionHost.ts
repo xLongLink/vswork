@@ -41,22 +41,34 @@ export interface IEditorWindowShownChatService {
 }
 
 export class EditorWindowShownChatService implements IEditorWindowShownChatService {
-
 	declare readonly _serviceBrand: undefined;
 
 	/** One per call of {@link bind}, in the order bound. */
-	private readonly _bindings = observableValue<readonly { readonly shown: IObservable<IEditorWindowShownChat | undefined>; readonly override: boolean; readonly priority: number }[]>(this, []);
+	private readonly _bindings = observableValue<
+		readonly { readonly shown: IObservable<IEditorWindowShownChat | undefined>; readonly override: boolean; readonly priority: number }[]
+	>(this, []);
 
 	readonly shown: IObservable<IEditorWindowShownChat | undefined> = derived(this, reader => {
 		const bindings = this._bindings.read(reader);
-		const winner = bindings.reduce<typeof bindings[number] | undefined>((best, binding) => !best || Number(binding.override) > Number(best.override) || (binding.override === best.override && binding.priority >= best.priority) ? binding : best, undefined);
+		const winner = bindings.reduce<(typeof bindings)[number] | undefined>(
+			(best, binding) =>
+				!best || Number(binding.override) > Number(best.override) || (binding.override === best.override && binding.priority >= best.priority)
+					? binding
+					: best,
+			undefined
+		);
 		return winner?.shown.read(reader);
 	});
 
 	bind(shown: IObservable<IEditorWindowShownChat | undefined>, options?: IEditorWindowShownChatBindOptions): IDisposable {
 		const binding = { shown, override: !!options?.override, priority: options?.priority ?? 0 };
 		this._bindings.set([...this._bindings.get(), binding], undefined);
-		return toDisposable(() => this._bindings.set(this._bindings.get().filter(candidate => candidate !== binding), undefined));
+		return toDisposable(() =>
+			this._bindings.set(
+				this._bindings.get().filter(candidate => candidate !== binding),
+				undefined
+			)
+		);
 	}
 }
 
@@ -67,18 +79,14 @@ export class EditorWindowShownChatService implements IEditorWindowShownChatServi
  * binds one, it shows nothing and does nothing: it only derives what it shows from what is bound.
  */
 export class EditorWindowMainSessionHost extends SessionHost {
-
-	constructor(
-		@IContextKeyService contextKeyService: IContextKeyService,
-		@IEditorWindowShownChatService shownChatService: IEditorWindowShownChatService,
-	) {
+	constructor(@IContextKeyService contextKeyService: IContextKeyService, @IEditorWindowShownChatService shownChatService: IEditorWindowShownChatService) {
 		super({
 			kind: SessionHostKind.MainWindow,
 			parent: undefined,
 			session: derived(reader => shownChatService.shown.read(reader)?.session),
 			chat: derived(reader => shownChatService.shown.read(reader)?.chat),
 			contextKeyService,
-			windowId: constObservable(mainWindow.vscodeWindowId),
+			windowId: constObservable(mainWindow.vscodeWindowId)
 		});
 	}
 }

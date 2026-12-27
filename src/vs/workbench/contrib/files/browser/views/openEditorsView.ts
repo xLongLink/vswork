@@ -13,7 +13,15 @@ import { IInstantiationService, ServicesAccessor } from '../../../../../platform
 import { IEditorGroupsService, IEditorGroup, GroupsOrder, GroupOrientation } from '../../../../services/editor/common/editorGroupsService.js';
 import { IConfigurationService, IConfigurationChangeEvent } from '../../../../../platform/configuration/common/configuration.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
-import { Verbosity, EditorResourceAccessor, SideBySideEditor, IEditorIdentifier, GroupModelChangeKind, preventEditorClose, EditorCloseMethod } from '../../../../common/editor.js';
+import {
+	Verbosity,
+	EditorResourceAccessor,
+	SideBySideEditor,
+	IEditorIdentifier,
+	GroupModelChangeKind,
+	preventEditorClose,
+	EditorCloseMethod
+} from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { SaveAllInGroupAction, CloseGroupAction } from '../fileActions.js';
 import { OpenEditorsFocusedContext, ExplorerFocusedContext, IFilesConfiguration, OpenEditor } from '../../common/files.js';
@@ -22,13 +30,29 @@ import { IContextKeyService, ContextKeyExpr } from '../../../../../platform/cont
 import { IThemeService } from '../../../../../platform/theme/common/themeService.js';
 import { asCssVariable, badgeBackground, badgeForeground, contrastBorder } from '../../../../../platform/theme/common/colorRegistry.js';
 import { WorkbenchList } from '../../../../../platform/list/browser/listService.js';
-import { IListVirtualDelegate, IListRenderer, IListContextMenuEvent, IListDragAndDrop, IListDragOverReaction, ListDragOverEffectPosition, ListDragOverEffectType } from '../../../../../base/browser/ui/list/list.js';
+import {
+	IListVirtualDelegate,
+	IListRenderer,
+	IListContextMenuEvent,
+	IListDragAndDrop,
+	IListDragOverReaction,
+	ListDragOverEffectPosition,
+	ListDragOverEffectType
+} from '../../../../../base/browser/ui/list/list.js';
 import { ResourceLabels, IResourceLabel } from '../../../../browser/labels.js';
 import { ActionBar } from '../../../../../base/browser/ui/actionbar/actionbar.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { DisposableMap, IDisposable, dispose } from '../../../../../base/common/lifecycle.js';
 import { MenuId, Action2, registerAction2, MenuRegistry } from '../../../../../platform/actions/common/actions.js';
-import { OpenEditorsDirtyEditorContext, OpenEditorsGroupContext, OpenEditorsReadonlyEditorContext, SAVE_ALL_LABEL, SAVE_ALL_COMMAND_ID, NEW_UNTITLED_FILE_COMMAND_ID, OpenEditorsSelectedFileOrUntitledContext } from '../fileConstants.js';
+import {
+	OpenEditorsDirtyEditorContext,
+	OpenEditorsGroupContext,
+	OpenEditorsReadonlyEditorContext,
+	SAVE_ALL_LABEL,
+	SAVE_ALL_COMMAND_ID,
+	NEW_UNTITLED_FILE_COMMAND_ID,
+	OpenEditorsSelectedFileOrUntitledContext
+} from '../fileConstants.js';
 import { ResourceContextKey, MultipleEditorGroupsContext } from '../../../../common/contextkeys.js';
 import { CodeDataTransfers, containsDragType } from '../../../../../platform/dnd/browser/dnd.js';
 import { ResourcesDropHandler, fillEditorsDragData } from '../../../../browser/dnd.js';
@@ -79,11 +103,10 @@ export function findFirstDirtyEditor(groups: readonly IEditorGroup[]): OpenEdito
 }
 
 export class OpenEditorsView extends ViewPane {
-
 	private static readonly DEFAULT_VISIBLE_OPEN_EDITORS = 9;
 	private static readonly DEFAULT_MIN_VISIBLE_OPEN_EDITORS = 0;
 	static readonly ID = 'workbench.explorer.openEditorsView';
-	static readonly NAME: ILocalizedString = nls.localize2({ key: 'openEditors', comment: ['Open is an adjective'] }, "Open Editors");
+	static readonly NAME: ILocalizedString = nls.localize2({ key: 'openEditors', comment: ['Open is an adjective'] }, 'Open Editors');
 
 	private dirtyCountElement!: HTMLElement;
 	private listRefreshScheduler: RunOnceScheduler | undefined;
@@ -116,7 +139,18 @@ export class OpenEditorsView extends ViewPane {
 		@IOpenerService openerService: IOpenerService,
 		@IFileService private readonly fileService: IFileService
 	) {
-		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			options,
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 
 		this.structuralRefreshDelay = 0;
 		this.sortOrder = configurationService.getValue('explorer.openEditors.sortOrder');
@@ -188,16 +222,20 @@ export class OpenEditorsView extends ViewPane {
 		};
 
 		this.editorGroupService.groups.forEach(g => addGroupListener(g));
-		this._register(this.editorGroupService.onDidAddGroup(group => {
-			addGroupListener(group);
-			updateWholeList();
-		}));
+		this._register(
+			this.editorGroupService.onDidAddGroup(group => {
+				addGroupListener(group);
+				updateWholeList();
+			})
+		);
 		this._register(this.editorGroupService.onDidMoveGroup(() => updateWholeList()));
 		this._register(this.editorGroupService.onDidChangeActiveGroup(() => this.focusActiveEditor()));
-		this._register(this.editorGroupService.onDidRemoveGroup(group => {
-			groupDisposables.deleteAndDispose(group.id);
-			updateWholeList();
-		}));
+		this._register(
+			this.editorGroupService.onDidRemoveGroup(group => {
+				groupDisposables.deleteAndDispose(group.id);
+				updateWholeList();
+			})
+		);
 	}
 
 	protected override renderHeaderTitle(container: HTMLElement): void {
@@ -213,21 +251,31 @@ export class OpenEditorsView extends ViewPane {
 		// The badge acts as a shortcut to the first editor with unsaved changes
 		this.dirtyCountElement.tabIndex = 0;
 		this.dirtyCountElement.setAttribute('role', 'button');
-		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), this.dirtyCountElement, nls.localize('openUnsavedEditor', "Open Unsaved Editor")));
+		this._register(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				this.dirtyCountElement,
+				nls.localize('openUnsavedEditor', 'Open Unsaved Editor')
+			)
+		);
 		this._register(Gesture.addTarget(this.dirtyCountElement));
 		for (const eventType of [dom.EventType.CLICK, TouchEventType.Tap]) {
-			this._register(dom.addDisposableListener(this.dirtyCountElement, eventType, e => {
-				dom.EventHelper.stop(e, true); // prevent the pane from toggling its expanded state
-				this.openFirstDirtyEditor();
-			}));
+			this._register(
+				dom.addDisposableListener(this.dirtyCountElement, eventType, e => {
+					dom.EventHelper.stop(e, true); // prevent the pane from toggling its expanded state
+					this.openFirstDirtyEditor();
+				})
+			);
 		}
-		this._register(dom.addDisposableListener(this.dirtyCountElement, dom.EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
-				dom.EventHelper.stop(e, true); // prevent the pane from toggling its expanded state
-				this.openFirstDirtyEditor();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.dirtyCountElement, dom.EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+					dom.EventHelper.stop(e, true); // prevent the pane from toggling its expanded state
+					this.openFirstDirtyEditor();
+				}
+			})
+		);
 
 		this.updateDirtyIndicator();
 	}
@@ -257,48 +305,57 @@ export class OpenEditorsView extends ViewPane {
 		this.dnd = new OpenEditorsDragAndDrop(this.sortOrder, this.instantiationService, this.editorGroupService);
 
 		this.listLabels = this.instantiationService.createInstance(ResourceLabels, { onDidChangeVisibility: this.onDidChangeBodyVisibility });
-		this.list = this.instantiationService.createInstance(WorkbenchList, 'OpenEditors', container, delegate, [
-			new EditorGroupRenderer(this.keybindingService, this.instantiationService),
-			new OpenEditorRenderer(this.listLabels, this.instantiationService, this.keybindingService, this.configurationService)
-		], {
-			identityProvider: { getId: (element: OpenEditor | IEditorGroup) => this.getElementId(element) },
-			dnd: this.dnd,
-			overrideStyles: this.getLocationBasedColors().listOverrideStyles,
-			accessibilityProvider: new OpenEditorsAccessibilityProvider(),
-			openOnSingleClick: true
-		}) as WorkbenchList<OpenEditor | IEditorGroup>;
+		this.list = this.instantiationService.createInstance(
+			WorkbenchList,
+			'OpenEditors',
+			container,
+			delegate,
+			[
+				new EditorGroupRenderer(this.keybindingService, this.instantiationService),
+				new OpenEditorRenderer(this.listLabels, this.instantiationService, this.keybindingService, this.configurationService)
+			],
+			{
+				identityProvider: { getId: (element: OpenEditor | IEditorGroup) => this.getElementId(element) },
+				dnd: this.dnd,
+				overrideStyles: this.getLocationBasedColors().listOverrideStyles,
+				accessibilityProvider: new OpenEditorsAccessibilityProvider(),
+				openOnSingleClick: true
+			}
+		) as WorkbenchList<OpenEditor | IEditorGroup>;
 		this._register(this.list);
 		this._register(this.listLabels);
 
 		// Register the refresh scheduler
 		let labelChangeListeners: IDisposable[] = [];
-		this.listRefreshScheduler = this._register(new RunOnceScheduler(() => {
-			const preserveSelection = this.preserveSelectionOnRefresh;
-			this.preserveSelectionOnRefresh = false;
+		this.listRefreshScheduler = this._register(
+			new RunOnceScheduler(() => {
+				const preserveSelection = this.preserveSelectionOnRefresh;
+				this.preserveSelectionOnRefresh = false;
 
-			// No need to refresh the list if it's not rendered
-			if (!this.list) {
-				return;
-			}
-			labelChangeListeners = dispose(labelChangeListeners);
-			const previousLength = this.list.length;
-			const elements = this.getElements();
-			this.list.splice(0, this.list.length, elements);
-			this.focusActiveEditor(preserveSelection);
-			if (previousLength !== this.list.length) {
-				this.updateSize();
-			}
-			this.needsRefresh = false;
+				// No need to refresh the list if it's not rendered
+				if (!this.list) {
+					return;
+				}
+				labelChangeListeners = dispose(labelChangeListeners);
+				const previousLength = this.list.length;
+				const elements = this.getElements();
+				this.list.splice(0, this.list.length, elements);
+				this.focusActiveEditor(preserveSelection);
+				if (previousLength !== this.list.length) {
+					this.updateSize();
+				}
+				this.needsRefresh = false;
 
-			if (this.sortOrder === 'alphabetical' || this.sortOrder === 'fullPath') {
-				// We need to resort the list if the editor label changed
-				elements.forEach(e => {
-					if (e instanceof OpenEditor) {
-						labelChangeListeners.push(e.editor.onDidChangeLabel(() => this.scheduleListRefresh(true)));
-					}
-				});
-			}
-		}, this.structuralRefreshDelay));
+				if (this.sortOrder === 'alphabetical' || this.sortOrder === 'fullPath') {
+					// We need to resort the list if the editor label changed
+					elements.forEach(e => {
+						if (e instanceof OpenEditor) {
+							labelChangeListeners.push(e.editor.onDidChangeLabel(() => this.scheduleListRefresh(true)));
+						}
+					});
+				}
+			}, this.structuralRefreshDelay)
+		);
 
 		this.updateSize();
 
@@ -306,49 +363,57 @@ export class OpenEditorsView extends ViewPane {
 		this._register(this.list.onContextMenu(e => this.onListContextMenu(e)));
 
 		// Open when selecting via keyboard
-		this._register(this.list.onMouseMiddleClick(e => {
-			if (e && e.element instanceof OpenEditor) {
-				if (preventEditorClose(e.element.group, e.element.editor, EditorCloseMethod.MOUSE, this.editorGroupService.partOptions)) {
-					return;
-				}
-
-				e.element.group.closeEditor(e.element.editor, { preserveFocus: true });
-			}
-		}));
-		this._register(this.list.onDidOpen(e => {
-			const element = e.element;
-			if (!element) {
-				return;
-			} else if (element instanceof OpenEditor) {
-				if (dom.isMouseEvent(e.browserEvent) && e.browserEvent.button === 1) {
-					return; // middle click already handled above: closes the editor
-				}
-
-				this.withActiveEditorFocusTrackingDisabled(() => {
-					this.openEditor(element, { preserveFocus: e.editorOptions.preserveFocus, pinned: e.editorOptions.pinned, sideBySide: e.sideBySide });
-				});
-			} else {
-				this.withActiveEditorFocusTrackingDisabled(() => {
-					this.editorGroupService.activateGroup(element);
-					if (!e.editorOptions.preserveFocus) {
-						element.focus();
+		this._register(
+			this.list.onMouseMiddleClick(e => {
+				if (e && e.element instanceof OpenEditor) {
+					if (preventEditorClose(e.element.group, e.element.editor, EditorCloseMethod.MOUSE, this.editorGroupService.partOptions)) {
+						return;
 					}
-				});
-			}
-		}));
+
+					e.element.group.closeEditor(e.element.editor, { preserveFocus: true });
+				}
+			})
+		);
+		this._register(
+			this.list.onDidOpen(e => {
+				const element = e.element;
+				if (!element) {
+					return;
+				} else if (element instanceof OpenEditor) {
+					if (dom.isMouseEvent(e.browserEvent) && e.browserEvent.button === 1) {
+						return; // middle click already handled above: closes the editor
+					}
+
+					this.withActiveEditorFocusTrackingDisabled(() => {
+						this.openEditor(element, { preserveFocus: e.editorOptions.preserveFocus, pinned: e.editorOptions.pinned, sideBySide: e.sideBySide });
+					});
+				} else {
+					this.withActiveEditorFocusTrackingDisabled(() => {
+						this.editorGroupService.activateGroup(element);
+						if (!e.editorOptions.preserveFocus) {
+							element.focus();
+						}
+					});
+				}
+			})
+		);
 
 		this.scheduleListRefresh(false, 0);
 
-		this._register(this.onDidChangeBodyVisibility(visible => {
-			if (visible && this.needsRefresh) {
-				this.scheduleListRefresh(false, 0);
-			}
-		}));
+		this._register(
+			this.onDidChangeBodyVisibility(visible => {
+				if (visible && this.needsRefresh) {
+					this.scheduleListRefresh(false, 0);
+				}
+			})
+		);
 
 		const containerModel = this.viewDescriptorService.getViewContainerModel(this.viewDescriptorService.getViewContainerByViewId(this.id)!);
-		this._register(containerModel.onDidChangeAllViewDescriptors(() => {
-			this.updateSize();
-		}));
+		this._register(
+			containerModel.onDidChangeAllViewDescriptors(() => {
+				this.updateSize();
+			})
+		);
 	}
 
 	private handleContextKeys() {
@@ -368,33 +433,37 @@ export class OpenEditorsView extends ViewPane {
 		const resourceContext = this.instantiationService.createInstance(ResourceContextKey);
 		this._register(resourceContext);
 
-		this._register(this.list.onDidChangeFocus(e => {
-			resourceContext.reset();
-			groupFocusedContext.reset();
-			dirtyEditorFocusedContext.reset();
-			readonlyEditorFocusedContext.reset();
+		this._register(
+			this.list.onDidChangeFocus(e => {
+				resourceContext.reset();
+				groupFocusedContext.reset();
+				dirtyEditorFocusedContext.reset();
+				readonlyEditorFocusedContext.reset();
 
-			const element = e.elements.length ? e.elements[0] : undefined;
-			if (element instanceof OpenEditor) {
-				const resource = element.getResource();
-				dirtyEditorFocusedContext.set(element.editor.isDirty() && !element.editor.isSaving());
-				readonlyEditorFocusedContext.set(!!element.editor.isReadonly());
-				resourceContext.set(resource ?? null);
-			} else if (element) {
-				groupFocusedContext.set(true);
-			}
-		}));
-
-		this._register(this.list.onDidChangeSelection(e => {
-			const selectedAreFileOrUntitled = e.elements.every(e => {
-				if (e instanceof OpenEditor) {
-					const resource = e.getResource();
-					return resource && (resource.scheme === Schemas.untitled || this.fileService.hasProvider(resource));
+				const element = e.elements.length ? e.elements[0] : undefined;
+				if (element instanceof OpenEditor) {
+					const resource = element.getResource();
+					dirtyEditorFocusedContext.set(element.editor.isDirty() && !element.editor.isSaving());
+					readonlyEditorFocusedContext.set(!!element.editor.isReadonly());
+					resourceContext.set(resource ?? null);
+				} else if (element) {
+					groupFocusedContext.set(true);
 				}
-				return false;
-			});
-			openEditorsSelectedFileOrUntitledContext.set(selectedAreFileOrUntitled);
-		}));
+			})
+		);
+
+		this._register(
+			this.list.onDidChangeSelection(e => {
+				const selectedAreFileOrUntitled = e.elements.every(e => {
+					if (e instanceof OpenEditor) {
+						const resource = e.getResource();
+						return resource && (resource.scheme === Schemas.untitled || this.fileService.hasProvider(resource));
+					}
+					return false;
+				});
+				openEditorsSelectedFileOrUntitledContext.set(selectedAreFileOrUntitled);
+			})
+		);
 	}
 
 	override focus(): void {
@@ -464,7 +533,10 @@ export class OpenEditorsView extends ViewPane {
 
 	private openEditor(element: OpenEditor, options: { preserveFocus?: boolean; pinned?: boolean; sideBySide?: boolean }): void {
 		if (element) {
-			this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: 'workbench.files.openFile', from: 'openEditors' });
+			this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+				id: 'workbench.files.openFile',
+				from: 'openEditors'
+			});
 
 			const preserveActivateGroup = options.sideBySide && options.preserveFocus; // needed for https://github.com/microsoft/vscode/issues/42399
 			if (!preserveActivateGroup) {
@@ -487,7 +559,10 @@ export class OpenEditorsView extends ViewPane {
 			menuActionOptions: { shouldForwardArgs: true, arg: element instanceof OpenEditor ? EditorResourceAccessor.getOriginalUri(element.editor) : {} },
 			contextKeyService: this.list?.contextKeyService,
 			getAnchor: () => e.anchor,
-			getActionsContext: () => element instanceof OpenEditor ? { groupId: element.groupId, editorIndex: element.group.getIndexOfEditor(element.editor) } : { groupId: element.id }
+			getActionsContext: () =>
+				element instanceof OpenEditor
+					? { groupId: element.groupId, editorIndex: element.group.getIndexOfEditor(element.editor) }
+					: { groupId: element.id }
 		});
 	}
 
@@ -575,7 +650,11 @@ export class OpenEditorsView extends ViewPane {
 	private updateDirtyIndicator(workingCopy?: IWorkingCopy): void {
 		if (workingCopy) {
 			const gotDirty = workingCopy.isDirty();
-			if (gotDirty && !(workingCopy.capabilities & WorkingCopyCapabilities.Untitled) && this.filesConfigurationService.hasShortAutoSaveDelay(workingCopy.resource)) {
+			if (
+				gotDirty &&
+				!(workingCopy.capabilities & WorkingCopyCapabilities.Untitled) &&
+				this.filesConfigurationService.hasShortAutoSaveDelay(workingCopy.resource)
+			) {
 				return; // do not indicate dirty of working copies that are auto saved after short delay
 			}
 		}
@@ -584,14 +663,15 @@ export class OpenEditorsView extends ViewPane {
 		if (dirty === 0) {
 			this.dirtyCountElement.classList.add('hidden');
 		} else {
-			this.dirtyCountElement.textContent = nls.localize('dirtyCounter', "{0} unsaved", dirty);
-			this.dirtyCountElement.setAttribute('aria-label', nls.localize('dirtyCounterAriaLabel', "{0} unsaved, open unsaved editor", dirty));
+			this.dirtyCountElement.textContent = nls.localize('dirtyCounter', '{0} unsaved', dirty);
+			this.dirtyCountElement.setAttribute('aria-label', nls.localize('dirtyCounterAriaLabel', '{0} unsaved, open unsaved editor', dirty));
 			this.dirtyCountElement.classList.remove('hidden');
 		}
 	}
 
 	private get elementCount(): number {
-		return this.editorGroupService.groups.map(g => g.count)
+		return this.editorGroupService.groups
+			.map(g => g.count)
 			.reduce((first, second) => first + second, this.showGroups ? this.editorGroupService.groups.length : 0);
 	}
 
@@ -606,7 +686,7 @@ export class OpenEditorsView extends ViewPane {
 			return Number.POSITIVE_INFINITY;
 		}
 
-		return (Math.max(this.elementCount, minVisibleOpenEditors)) * OpenEditorsDelegate.ITEM_HEIGHT;
+		return Math.max(this.elementCount, minVisibleOpenEditors) * OpenEditorsDelegate.ITEM_HEIGHT;
 	}
 
 	private getMinExpandedBodySize(): number {
@@ -667,7 +747,6 @@ class OpenEditorActionRunner extends ActionRunner {
 }
 
 class OpenEditorsDelegate implements IListVirtualDelegate<OpenEditor | IEditorGroup> {
-
 	public static readonly ITEM_HEIGHT = 22;
 
 	getHeight(_element: OpenEditor | IEditorGroup): number {
@@ -688,7 +767,7 @@ class EditorGroupRenderer implements IListRenderer<IEditorGroup, IEditorGroupTem
 
 	constructor(
 		private keybindingService: IKeybindingService,
-		private instantiationService: IInstantiationService,
+		private instantiationService: IInstantiationService
 	) {
 		// noop
 	}
@@ -705,11 +784,19 @@ class EditorGroupRenderer implements IListRenderer<IEditorGroup, IEditorGroupTem
 
 		const saveAllInGroupAction = this.instantiationService.createInstance(SaveAllInGroupAction, SaveAllInGroupAction.ID, SaveAllInGroupAction.LABEL);
 		const saveAllInGroupKey = this.keybindingService.lookupKeybinding(saveAllInGroupAction.id);
-		editorGroupTemplate.actionBar.push(saveAllInGroupAction, { icon: true, label: false, keybinding: saveAllInGroupKey ? saveAllInGroupKey.getLabel() : undefined });
+		editorGroupTemplate.actionBar.push(saveAllInGroupAction, {
+			icon: true,
+			label: false,
+			keybinding: saveAllInGroupKey ? saveAllInGroupKey.getLabel() : undefined
+		});
 
 		const closeGroupAction = this.instantiationService.createInstance(CloseGroupAction, CloseGroupAction.ID, CloseGroupAction.LABEL);
 		const closeGroupActionKey = this.keybindingService.lookupKeybinding(closeGroupAction.id);
-		editorGroupTemplate.actionBar.push(closeGroupAction, { icon: true, label: false, keybinding: closeGroupActionKey ? closeGroupActionKey.getLabel() : undefined });
+		editorGroupTemplate.actionBar.push(closeGroupAction, {
+			icon: true,
+			label: false,
+			keybinding: closeGroupActionKey ? closeGroupActionKey.getLabel() : undefined
+		});
 
 		return editorGroupTemplate;
 	}
@@ -761,23 +848,30 @@ class OpenEditorRenderer implements IListRenderer<OpenEditor, IOpenEditorTemplat
 		templateData.actionRunner.editor = openedEditor;
 		templateData.container.classList.toggle('dirty', editor.isDirty() && !editor.isSaving());
 		templateData.container.classList.toggle('sticky', openedEditor.isSticky());
-		templateData.root.setResource({
-			resource: EditorResourceAccessor.getOriginalUri(editor, { supportSideBySide: SideBySideEditor.BOTH }),
-			name: editor.getName(),
-			description: editor.getDescription(Verbosity.MEDIUM)
-		}, {
-			italic: openedEditor.isPreview(),
-			extraClasses: ['open-editor'].concat(openedEditor.editor.getLabelExtraClasses()),
-			fileDecorations: this.configurationService.getValue<IFilesConfiguration>().explorer.decorations,
-			title: editor.getTitle(Verbosity.LONG),
-			icon: editor.getIcon()
-		});
+		templateData.root.setResource(
+			{
+				resource: EditorResourceAccessor.getOriginalUri(editor, { supportSideBySide: SideBySideEditor.BOTH }),
+				name: editor.getName(),
+				description: editor.getDescription(Verbosity.MEDIUM)
+			},
+			{
+				italic: openedEditor.isPreview(),
+				extraClasses: ['open-editor'].concat(openedEditor.editor.getLabelExtraClasses()),
+				fileDecorations: this.configurationService.getValue<IFilesConfiguration>().explorer.decorations,
+				title: editor.getTitle(Verbosity.LONG),
+				icon: editor.getIcon()
+			}
+		);
 		const editorAction = openedEditor.isSticky() ? this.unpinEditorAction : this.closeEditorAction;
 		if (!templateData.actionBar.hasAction(editorAction)) {
 			if (!templateData.actionBar.isEmpty()) {
 				templateData.actionBar.clear();
 			}
-			templateData.actionBar.push(editorAction, { icon: true, label: false, keybinding: this.keybindingService.lookupKeybinding(editorAction.id)?.getLabel() });
+			templateData.actionBar.push(editorAction, {
+				icon: true,
+				label: false,
+				keybinding: this.keybindingService.lookupKeybinding(editorAction.id)?.getLabel()
+			});
 		}
 	}
 
@@ -789,7 +883,6 @@ class OpenEditorRenderer implements IListRenderer<OpenEditor, IOpenEditorTemplat
 }
 
 class OpenEditorsDragAndDrop implements IListDragAndDrop<OpenEditor | IEditorGroup> {
-
 	private _sortOrder: 'editorOrder' | 'alphabetical' | 'fullPath';
 	public set sortOrder(value: 'editorOrder' | 'alphabetical' | 'fullPath') {
 		this._sortOrder = value;
@@ -843,7 +936,13 @@ class OpenEditorsDragAndDrop implements IListDragAndDrop<OpenEditor | IEditorGro
 		}
 	}
 
-	onDragOver(data: IDragAndDropData, _targetElement: OpenEditor | IEditorGroup, _targetIndex: number, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): boolean | IListDragOverReaction {
+	onDragOver(
+		data: IDragAndDropData,
+		_targetElement: OpenEditor | IEditorGroup,
+		_targetIndex: number,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): boolean | IListDragOverReaction {
 		if (data instanceof NativeDragAndDropData) {
 			if (!containsDragType(originalEvent, DataTransfers.FILES, CodeDataTransfers.FILES)) {
 				return false;
@@ -864,17 +963,27 @@ class OpenEditorsDragAndDrop implements IListDragAndDrop<OpenEditor | IEditorGro
 		switch (targetSector) {
 			case ListViewTargetSector.TOP:
 			case ListViewTargetSector.CENTER_TOP:
-				dropEffectPosition = (_targetIndex === 0 && _targetElement instanceof EditorGroupView) ? ListDragOverEffectPosition.After : ListDragOverEffectPosition.Before; break;
+				dropEffectPosition =
+					_targetIndex === 0 && _targetElement instanceof EditorGroupView ? ListDragOverEffectPosition.After : ListDragOverEffectPosition.Before;
+				break;
 			case ListViewTargetSector.CENTER_BOTTOM:
 			case ListViewTargetSector.BOTTOM:
-				dropEffectPosition = ListDragOverEffectPosition.After; break;
+				dropEffectPosition = ListDragOverEffectPosition.After;
+				break;
 		}
 
 		return { accept: true, effect: { type: ListDragOverEffectType.Move, position: dropEffectPosition }, feedback: [_targetIndex] };
 	}
 
-	drop(data: IDragAndDropData, targetElement: OpenEditor | IEditorGroup | undefined, _targetIndex: number, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): void {
-		let group = targetElement instanceof OpenEditor ? targetElement.group : targetElement || this.editorGroupService.groups[this.editorGroupService.count - 1];
+	drop(
+		data: IDragAndDropData,
+		targetElement: OpenEditor | IEditorGroup | undefined,
+		_targetIndex: number,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): void {
+		let group =
+			targetElement instanceof OpenEditor ? targetElement.group : targetElement || this.editorGroupService.groups[this.editorGroupService.count - 1];
 		let targetEditorIndex = targetElement instanceof OpenEditor ? targetElement.group.getIndexOfEditor(targetElement.editor) : 0;
 
 		switch (targetSector) {
@@ -904,17 +1013,22 @@ class OpenEditorsDragAndDrop implements IListDragAndDrop<OpenEditor | IEditorGro
 			}
 			this.editorGroupService.activateGroup(group);
 		} else {
-			this.dropHandler.handleDrop(originalEvent, mainWindow, () => group, () => group.focus(), { index: targetEditorIndex });
+			this.dropHandler.handleDrop(
+				originalEvent,
+				mainWindow,
+				() => group,
+				() => group.focus(),
+				{ index: targetEditorIndex }
+			);
 		}
 	}
 
-	dispose(): void { }
+	dispose(): void {}
 }
 
 class OpenEditorsAccessibilityProvider implements IListAccessibilityProvider<OpenEditor | IEditorGroup> {
-
 	getWidgetAriaLabel(): string {
-		return nls.localize('openEditors', "Open Editors");
+		return nls.localize('openEditors', 'Open Editors');
 	}
 
 	getAriaLabel(element: OpenEditor | IEditorGroup): string | null {
@@ -927,111 +1041,119 @@ class OpenEditorsAccessibilityProvider implements IListAccessibilityProvider<Ope
 }
 
 const toggleEditorGroupLayoutId = 'workbench.action.toggleEditorGroupLayout';
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.toggleEditorGroupLayout',
-			title: nls.localize2('flipLayout', "Toggle Vertical/Horizontal Editor Layout"),
-			f1: true,
-			keybinding: {
-				primary: KeyMod.Shift | KeyMod.Alt | KeyCode.Digit0,
-				mac: { primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.Digit0 },
-				weight: KeybindingWeight.WorkbenchContrib
-			},
-			icon: Codicon.editorLayout,
-			menu: {
-				id: MenuId.ViewTitle,
-				group: 'navigation',
-				when: ContextKeyExpr.and(ContextKeyExpr.equals('view', OpenEditorsView.ID), MultipleEditorGroupsContext),
-				order: 10
-			}
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.toggleEditorGroupLayout',
+				title: nls.localize2('flipLayout', 'Toggle Vertical/Horizontal Editor Layout'),
+				f1: true,
+				keybinding: {
+					primary: KeyMod.Shift | KeyMod.Alt | KeyCode.Digit0,
+					mac: { primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.Digit0 },
+					weight: KeybindingWeight.WorkbenchContrib
+				},
+				icon: Codicon.editorLayout,
+				menu: {
+					id: MenuId.ViewTitle,
+					group: 'navigation',
+					when: ContextKeyExpr.and(ContextKeyExpr.equals('view', OpenEditorsView.ID), MultipleEditorGroupsContext),
+					order: 10
+				}
+			});
+		}
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const editorGroupService = accessor.get(IEditorGroupsService);
-		const newOrientation = (editorGroupService.orientation === GroupOrientation.VERTICAL) ? GroupOrientation.HORIZONTAL : GroupOrientation.VERTICAL;
-		editorGroupService.setGroupOrientation(newOrientation);
-		editorGroupService.activeGroup.focus();
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const editorGroupService = accessor.get(IEditorGroupsService);
+			const newOrientation = editorGroupService.orientation === GroupOrientation.VERTICAL ? GroupOrientation.HORIZONTAL : GroupOrientation.VERTICAL;
+			editorGroupService.setGroupOrientation(newOrientation);
+			editorGroupService.activeGroup.focus();
+		}
 	}
-});
+);
 
 MenuRegistry.appendMenuItem(MenuId.MenubarLayoutMenu, {
 	group: '5_flip',
 	command: {
 		id: toggleEditorGroupLayoutId,
 		title: {
-			...nls.localize2('miToggleEditorLayoutWithoutMnemonic', "Flip Layout"),
-			mnemonicTitle: nls.localize({ key: 'miToggleEditorLayout', comment: ['&& denotes a mnemonic'] }, "Flip &&Layout")
+			...nls.localize2('miToggleEditorLayoutWithoutMnemonic', 'Flip Layout'),
+			mnemonicTitle: nls.localize({ key: 'miToggleEditorLayout', comment: ['&& denotes a mnemonic'] }, 'Flip &&Layout')
 		}
 	},
 	order: 1
 });
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.files.saveAll',
-			title: SAVE_ALL_LABEL,
-			f1: true,
-			icon: Codicon.saveAll,
-			menu: {
-				id: MenuId.ViewTitle,
-				group: 'navigation',
-				when: ContextKeyExpr.equals('view', OpenEditorsView.ID),
-				order: 20
-			}
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.files.saveAll',
+				title: SAVE_ALL_LABEL,
+				f1: true,
+				icon: Codicon.saveAll,
+				menu: {
+					id: MenuId.ViewTitle,
+					group: 'navigation',
+					when: ContextKeyExpr.equals('view', OpenEditorsView.ID),
+					order: 20
+				}
+			});
+		}
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const commandService = accessor.get(ICommandService);
-		await commandService.executeCommand(SAVE_ALL_COMMAND_ID);
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const commandService = accessor.get(ICommandService);
+			await commandService.executeCommand(SAVE_ALL_COMMAND_ID);
+		}
 	}
-});
+);
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'openEditors.closeAll',
-			title: CloseAllEditorsAction.LABEL,
-			f1: false,
-			icon: Codicon.closeAll,
-			menu: {
-				id: MenuId.ViewTitle,
-				group: 'navigation',
-				when: ContextKeyExpr.equals('view', OpenEditorsView.ID),
-				order: 30
-			}
-		});
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'openEditors.closeAll',
+				title: CloseAllEditorsAction.LABEL,
+				f1: false,
+				icon: Codicon.closeAll,
+				menu: {
+					id: MenuId.ViewTitle,
+					group: 'navigation',
+					when: ContextKeyExpr.equals('view', OpenEditorsView.ID),
+					order: 30
+				}
+			});
+		}
+
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const instantiationService = accessor.get(IInstantiationService);
+
+			const closeAll = new CloseAllEditorsAction();
+			await instantiationService.invokeFunction(accessor => closeAll.run(accessor));
+		}
 	}
+);
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const instantiationService = accessor.get(IInstantiationService);
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'openEditors.newUntitledFile',
+				title: nls.localize2('newUntitledFile', 'New Untitled Text File'),
+				f1: false,
+				icon: Codicon.newFile,
+				menu: {
+					id: MenuId.ViewTitle,
+					group: 'navigation',
+					when: ContextKeyExpr.equals('view', OpenEditorsView.ID),
+					order: 5
+				}
+			});
+		}
 
-		const closeAll = new CloseAllEditorsAction();
-		await instantiationService.invokeFunction(accessor => closeAll.run(accessor));
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const commandService = accessor.get(ICommandService);
+			await commandService.executeCommand(NEW_UNTITLED_FILE_COMMAND_ID);
+		}
 	}
-});
-
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'openEditors.newUntitledFile',
-			title: nls.localize2('newUntitledFile', "New Untitled Text File"),
-			f1: false,
-			icon: Codicon.newFile,
-			menu: {
-				id: MenuId.ViewTitle,
-				group: 'navigation',
-				when: ContextKeyExpr.equals('view', OpenEditorsView.ID),
-				order: 5
-			}
-		});
-	}
-
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const commandService = accessor.get(ICommandService);
-		await commandService.executeCommand(NEW_UNTITLED_FILE_COMMAND_ID);
-	}
-});
+);

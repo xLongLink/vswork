@@ -18,7 +18,7 @@ export const enum GetStartedChecklistMode {
 	/** Above the sessions list. */
 	AboveSessions = 'aboveSessions',
 	/** Below the sessions list, above Customizations. */
-	BelowSessions = 'belowSessions',
+	BelowSessions = 'belowSessions'
 }
 
 export function toGetStartedChecklistMode(value: unknown): GetStartedChecklistMode {
@@ -30,7 +30,7 @@ export const enum GetStartedItemId {
 	RunInParallel = 'runInParallel',
 	SecondProject = 'secondProject',
 	KeepChanges = 'keepChanges',
-	Automation = 'automation',
+	Automation = 'automation'
 }
 
 export const GET_STARTED_ITEM_IDS: readonly GetStartedItemId[] = [
@@ -38,7 +38,7 @@ export const GET_STARTED_ITEM_IDS: readonly GetStartedItemId[] = [
 	GetStartedItemId.RunInParallel,
 	GetStartedItemId.SecondProject,
 	GetStartedItemId.KeepChanges,
-	GetStartedItemId.Automation,
+	GetStartedItemId.Automation
 ];
 
 /** Id for `onboarding.developerMode`, which previews the checklist regardless of eligibility. */
@@ -108,13 +108,13 @@ export function readGetStartedState(storageService: IStorageService): IGetStarte
 }
 
 function normalizeGetStartedState(parsed: unknown): IGetStartedPersistedState {
-	const value = typeof parsed === 'object' && parsed !== null ? parsed as Record<string, unknown> : {};
+	const value = typeof parsed === 'object' && parsed !== null ? (parsed as Record<string, unknown>) : {};
 	const completed = Array.isArray(value.completed) ? value.completed : [];
 	return {
 		eligible: typeof value.eligible === 'boolean' ? value.eligible : undefined,
 		completed: GET_STARTED_ITEM_IDS.filter(id => completed.includes(id)),
 		collapsed: typeof value.collapsed === 'boolean' ? value.collapsed : undefined,
-		dismissed: value.dismissed === true ? true : undefined,
+		dismissed: value.dismissed === true ? true : undefined
 	};
 }
 
@@ -128,7 +128,6 @@ export interface IGetStartedItemState {
  * experiment trigger and completion state never depend on the assigned variant.
  */
 export class GetStartedChecklistModel extends Disposable {
-
 	private readonly _state = observableValue<IGetStartedPersistedState>(this, { completed: [] });
 	readonly state: IObservable<IGetStartedPersistedState> = this._state;
 
@@ -145,42 +144,48 @@ export class GetStartedChecklistModel extends Disposable {
 		automationsAvailable: IObservable<boolean>,
 		private readonly _storageService: IStorageService,
 		/** Developer-mode previews track progress even for users who are not eligible. */
-		forceEligible: IObservable<boolean> = constObservable(false),
+		forceEligible: IObservable<boolean> = constObservable(false)
 	) {
 		super();
 		this._state.set(readGetStartedState(_storageService), undefined);
 
 		// Keep windows in sync.
 		const storageListener = this._register(new DisposableStore());
-		this._register(_storageService.onDidChangeValue(StorageScope.APPLICATION, GET_STARTED_STATE_STORAGE_KEY, storageListener)(() => {
-			const stored = readGetStartedState(_storageService);
-			if (!equals(stored, this._state.get())) {
-				this._state.set(stored, undefined);
-			}
-		}));
+		this._register(
+			_storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				GET_STARTED_STATE_STORAGE_KEY,
+				storageListener
+			)(() => {
+				const stored = readGetStartedState(_storageService);
+				if (!equals(stored, this._state.get())) {
+					this._state.set(stored, undefined);
+				}
+			})
+		);
 
 		this.items = derived(this, reader => {
 			const completed = this._state.read(reader).completed;
 			const showAutomation = automationsAvailable.read(reader) || completed.includes(GetStartedItemId.Automation);
-			return GET_STARTED_ITEM_IDS
-				.filter(id => id !== GetStartedItemId.Automation || showAutomation)
-				.map(id => ({ id, done: completed.includes(id) }));
+			return GET_STARTED_ITEM_IDS.filter(id => id !== GetStartedItemId.Automation || showAutomation).map(id => ({ id, done: completed.includes(id) }));
 		});
 		this.allDone = derived(this, reader => this.items.read(reader).every(item => item.done));
 
 		// Tracks eligible users only, so nothing is stored for others. Completed items stay
 		// completed, even when the signal that completed them goes away.
-		this._register(autorun(reader => {
-			const state = this._state.read(reader);
-			if (state.eligible !== true && !forceEligible.read(reader)) {
-				return;
-			}
-			const newlyCompleted = getCompletedGetStartedItems(_signals.read(reader)).filter(id => !state.completed.includes(id));
-			if (newlyCompleted.length > 0) {
-				this._update({ completed: GET_STARTED_ITEM_IDS.filter(id => state.completed.includes(id) || newlyCompleted.includes(id)) });
-				this._onDidCompleteItems.fire(newlyCompleted);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const state = this._state.read(reader);
+				if (state.eligible !== true && !forceEligible.read(reader)) {
+					return;
+				}
+				const newlyCompleted = getCompletedGetStartedItems(_signals.read(reader)).filter(id => !state.completed.includes(id));
+				if (newlyCompleted.length > 0) {
+					this._update({ completed: GET_STARTED_ITEM_IDS.filter(id => state.completed.includes(id) || newlyCompleted.includes(id)) });
+					this._onDidCompleteItems.fire(newlyCompleted);
+				}
+			})
+		);
 	}
 
 	/**

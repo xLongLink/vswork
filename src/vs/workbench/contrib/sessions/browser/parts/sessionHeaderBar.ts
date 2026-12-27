@@ -7,7 +7,17 @@ import './media/chatCompositeBar.css';
 import { IAction } from '../../../../../base/common/actions.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { $, addDisposableGenericMouseDownListener, addDisposableListener, addStandardDisposableListener, DisposableResizeObserver, EventHelper, EventType, getWindow, isMouseEvent } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableGenericMouseDownListener,
+	addDisposableListener,
+	addStandardDisposableListener,
+	DisposableResizeObserver,
+	EventHelper,
+	EventType,
+	getWindow,
+	isMouseEvent
+} from '../../../../../base/browser/dom.js';
 import { IconLabel } from '../../../../../base/browser/ui/iconLabel/iconLabel.js';
 import { isEqual } from '../../../../../base/common/resources.js';
 import { StandardMouseEvent } from '../../../../../base/browser/mouseEvent.js';
@@ -18,14 +28,28 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
 import { localize } from '../../../../../nls.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ISessionHost, sessionMenuArgs } from '../../../../services/sessions/browser/sessionHost.js';
-import { getChatCapabilities, getUntitledSessionTitle, IChat, ISession, isSessionCreated, SessionStatus } from '../../../../services/sessions/common/session.js';
+import {
+	getChatCapabilities,
+	getUntitledSessionTitle,
+	IChat,
+	ISession,
+	isSessionCreated,
+	SessionStatus
+} from '../../../../services/sessions/common/session.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/toolbar.js';
 import { IMenuActionOptions } from '../../../../../platform/actions/common/actions.js';
 import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
 import { Menus } from '../menus.js';
 import { LocalSelectionTransfer } from '../../../../../platform/dnd/browser/dnd.js';
-import { DraggedSessionIdentifier, fillSessionChatDragData, fillSessionDataTransfer, fillSessionDragData, isSessionDragFromPaneEdge, onDidEndSessionChatDrag } from '../dnd.js';
+import {
+	DraggedSessionIdentifier,
+	fillSessionChatDragData,
+	fillSessionDataTransfer,
+	fillSessionDragData,
+	isSessionDragFromPaneEdge,
+	onDidEndSessionChatDrag
+} from '../dnd.js';
 import { applyDragImage } from '../../../../../base/browser/ui/dnd/dnd.js';
 import { applySessionBarThemeColors } from './sessionBarStyles.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
@@ -79,7 +103,11 @@ export interface ISessionHeaderBarContext {
 }
 
 /** The close actions of a session header's toolbar, which come after its More Actions, last. */
-const SESSION_TOOLBAR_CLOSE_COMMAND_IDS: ReadonlySet<string> = new Set([CLOSE_CHAT_COMMAND_ID, CLOSE_SESSION_COMMAND_ID, AGENTS_CHAT_PART_CLOSE_CHAT_COMMAND_ID]);
+const SESSION_TOOLBAR_CLOSE_COMMAND_IDS: ReadonlySet<string> = new Set([
+	CLOSE_CHAT_COMMAND_ID,
+	CLOSE_SESSION_COMMAND_ID,
+	AGENTS_CHAT_PART_CLOSE_CHAT_COMMAND_ID
+]);
 
 export function getSessionToolbarSecondaryActionsPosition(primaryActions: readonly IAction[]): number {
 	const closeActionIndex = primaryActions.findIndex(action => SESSION_TOOLBAR_CLOSE_COMMAND_IDS.has(action.id));
@@ -91,7 +119,6 @@ export function getSessionToolbarSecondaryActionsPosition(primaryActions: readon
  * provide the appropriate context through {@link setContext}.
  */
 export class SessionHeaderBar extends Disposable {
-
 	private readonly _container: HTMLElement;
 	private readonly _iconEl: HTMLElement;
 	private readonly _titleEl: HTMLElement;
@@ -169,7 +196,7 @@ export class SessionHeaderBar extends Disposable {
 		@IConfigurationService configurationService: IConfigurationService,
 		@IHoverService hoverService: IHoverService,
 		@ISessionHost private readonly _sessionHost: ISessionHost,
-		@IChatService chatService: IChatService,
+		@IChatService chatService: IChatService
 	) {
 		super();
 
@@ -205,16 +232,20 @@ export class SessionHeaderBar extends Disposable {
 		// Click the title to start an inline rename. Click is preferred over
 		// mousedown so that initiating a drag from the title doesn't also
 		// flip into edit mode.
-		this._register(addDisposableListener(this._titleEl, EventType.CLICK, () => {
-			this.startTitleEditing();
-		}));
-		this._register(addDisposableListener(this._titleEl, EventType.AUXCLICK, e => {
-			if (e.button !== 1 || !this._closeSession || this._renameInput?.contains(e.target as Node)) {
-				return;
-			}
-			EventHelper.stop(e, true);
-			this._closeSession();
-		}));
+		this._register(
+			addDisposableListener(this._titleEl, EventType.CLICK, () => {
+				this.startTitleEditing();
+			})
+		);
+		this._register(
+			addDisposableListener(this._titleEl, EventType.AUXCLICK, e => {
+				if (e.button !== 1 || !this._closeSession || this._renameInput?.contains(e.target as Node)) {
+					return;
+				}
+				EventHelper.stop(e, true);
+				this._closeSession();
+			})
+		);
 
 		// The running response's stats of the chat, right after its title.
 		const lastResponse = derived(this, reader => {
@@ -236,26 +267,35 @@ export class SessionHeaderBar extends Disposable {
 
 		const toolbarContainer = $('.chat-composite-bar-toolbar');
 		titleActions.appendChild(toolbarContainer);
-		this._toolbar = this._register(instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, Menus.SessionBarToolbar, {
-			hiddenItemStrategy: HiddenItemStrategy.Ignore,
-			menuOptions: this.menuActionOptions,
-			getSecondaryActionsPosition: getSessionToolbarSecondaryActionsPosition,
-			highlightToggledItems: true,
-			actionViewItemProvider: createSessionActionViewItemProvider(instantiationService, configurationService),
-		}));
+		this._toolbar = this._register(
+			instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, Menus.SessionBarToolbar, {
+				hiddenItemStrategy: HiddenItemStrategy.Ignore,
+				menuOptions: this.menuActionOptions,
+				getSecondaryActionsPosition: getSessionToolbarSecondaryActionsPosition,
+				highlightToggledItems: true,
+				actionViewItemProvider: createSessionActionViewItemProvider(instantiationService, configurationService)
+			})
+		);
 
-		const heightObserver = this._register(new DisposableResizeObserver('SessionHeaderBar.height', entries => {
-			const entry = entries.find(entry => entry.target === this._container);
-			if (!entry || this._store.isDisposed) {
-				return;
-			}
-			// Match offsetHeight's integer border box, including when an ancestor is hidden.
-			const height = this._visible ? Math.round(entry.borderBoxSize[0]?.blockSize ?? this._container.offsetHeight) : 0;
-			if (this._height !== height) {
-				this._height = height;
-				this._onDidChangeHeight.fire();
-			}
-		}, getWindow(this._container), { resizeObserverCtor }));
+		const heightObserver = this._register(
+			new DisposableResizeObserver(
+				'SessionHeaderBar.height',
+				entries => {
+					const entry = entries.find(entry => entry.target === this._container);
+					if (!entry || this._store.isDisposed) {
+						return;
+					}
+					// Match offsetHeight's integer border box, including when an ancestor is hidden.
+					const height = this._visible ? Math.round(entry.borderBoxSize[0]?.blockSize ?? this._container.offsetHeight) : 0;
+					if (this._height !== height) {
+						this._height = height;
+						this._onDidChangeHeight.fire();
+					}
+				},
+				getWindow(this._container),
+				{ resizeObserverCtor }
+			)
+		);
 		this._register(heightObserver.observe(this._container, { box: 'border-box' }));
 
 		this._applyVisibility(false);
@@ -267,99 +307,113 @@ export class SessionHeaderBar extends Disposable {
 	}
 
 	private _registerContextMenu(): void {
-		this._register(addDisposableListener(this._container, EventType.CONTEXT_MENU, (e: MouseEvent) => {
-			this._activateChatGroup?.();
-			const session = this._session;
-			if (!session) {
-				return;
-			}
+		this._register(
+			addDisposableListener(this._container, EventType.CONTEXT_MENU, (e: MouseEvent) => {
+				this._activateChatGroup?.();
+				const session = this._session;
+				if (!session) {
+					return;
+				}
 
-			let anchor: HTMLElement | StandardMouseEvent = this._container;
-			if (isMouseEvent(e)) {
-				anchor = new StandardMouseEvent(getWindow(this._container), e);
-			}
+				let anchor: HTMLElement | StandardMouseEvent = this._container;
+				if (isMouseEvent(e)) {
+					anchor = new StandardMouseEvent(getWindow(this._container), e);
+				}
 
-			e.preventDefault();
-			e.stopPropagation();
-			this._contextMenuService.showContextMenu({
-				menuId: Menus.SessionHeaderContext,
-				menuActionOptions: this.menuActionOptions,
-				getAnchor: () => anchor,
-				contextKeyService: this._contextKeyService,
-			});
-		}));
+				e.preventDefault();
+				e.stopPropagation();
+				this._contextMenuService.showContextMenu({
+					menuId: Menus.SessionHeaderContext,
+					menuActionOptions: this.menuActionOptions,
+					getAnchor: () => anchor,
+					contextKeyService: this._contextKeyService
+				});
+			})
+		);
 	}
 
 	private _registerDragSource(): void {
 		this._container.draggable = true;
 
-		this._register(addDisposableGenericMouseDownListener(this._container, (e: MouseEvent) => {
-			this._dragFromPaneEdge = isSessionDragFromPaneEdge(this._container, e);
-			this._activateChatGroup?.();
-			this._lastPointerDownTarget = (e.target as Node | null) ?? undefined;
-		}));
+		this._register(
+			addDisposableGenericMouseDownListener(this._container, (e: MouseEvent) => {
+				this._dragFromPaneEdge = isSessionDragFromPaneEdge(this._container, e);
+				this._activateChatGroup?.();
+				this._lastPointerDownTarget = (e.target as Node | null) ?? undefined;
+			})
+		);
 
-		this._register(addDisposableListener(this._container, EventType.DRAG_START, (e: DragEvent) => {
-			const session = this._session;
-			if (this._dragFromPaneEdge || (!this._dragsEditor && (!session || !e.dataTransfer))) {
-				e.preventDefault();
-				return;
-			}
-
-			// Don't swallow a click on the toolbar into a session drag.
-			const target = this._lastPointerDownTarget;
-			if (target && this._titleActionsEl.contains(target)) {
-				e.preventDefault();
-				return;
-			}
-
-			// Don't initiate a drag while the title is being renamed.
-			if (this._renameInput) {
-				e.preventDefault();
-				return;
-			}
-
-			// The header drags the editor that shows the chat, as the editor's drag handle, which fills the drag: it only adds
-			// the session and its chat, on the drag's own data, so that the editor's drag stays as it is and the chat can
-			// also drop where chats do, such as into the main window's grid.
-			if (this._dragsEditor) {
-				// Not of a draft, which drops nowhere as a session: only its editor drags
-				if (session && !this._isDraft) {
-					fillSessionDataTransfer(e, session);
-					if (this._activeChat) {
-						fillSessionChatDragData(e, session.sessionId, this._activeChat.resource);
-					}
-				}
-				return;
-			}
-
-			if (!session || !e.dataTransfer) {
-				return;
-			}
-			if (this._actionsTargetChat) {
-				const chat = this._activeChat;
-				if (!chat) {
+		this._register(
+			addDisposableListener(this._container, EventType.DRAG_START, (e: DragEvent) => {
+				const session = this._session;
+				if (this._dragFromPaneEdge || (!this._dragsEditor && (!session || !e.dataTransfer))) {
 					e.preventDefault();
 					return;
 				}
-				fillSessionChatDragData(e, session.sessionId, chat.resource, this._isDetached);
-			} else {
-				fillSessionDragData(e, session);
-			}
-			e.dataTransfer.effectAllowed = 'move';
 
-			applyDragImage(e, this._container, this._titlePath);
-			e.stopPropagation();
-		}));
+				// Don't swallow a click on the toolbar into a session drag.
+				const target = this._lastPointerDownTarget;
+				if (target && this._titleActionsEl.contains(target)) {
+					e.preventDefault();
+					return;
+				}
 
-		this._register(addDisposableListener(this._container, EventType.DRAG_END, (e: DragEvent) => {
-			this._sessionTransfer.clearData(DraggedSessionIdentifier.prototype);
+				// Don't initiate a drag while the title is being renamed.
+				if (this._renameInput) {
+					e.preventDefault();
+					return;
+				}
 
-			// The header's own drag, of its session or of its chat, can open it in a window of its own
-			if (e.target === this._container && this._session && !this._dragsEditor) {
-				onDidEndSessionChatDrag(e, this._container, this._session, this._actionsTargetChat ? this._activeChat?.resource : undefined, this._titlePath);
-			}
-		}));
+				// The header drags the editor that shows the chat, as the editor's drag handle, which fills the drag: it only adds
+				// the session and its chat, on the drag's own data, so that the editor's drag stays as it is and the chat can
+				// also drop where chats do, such as into the main window's grid.
+				if (this._dragsEditor) {
+					// Not of a draft, which drops nowhere as a session: only its editor drags
+					if (session && !this._isDraft) {
+						fillSessionDataTransfer(e, session);
+						if (this._activeChat) {
+							fillSessionChatDragData(e, session.sessionId, this._activeChat.resource);
+						}
+					}
+					return;
+				}
+
+				if (!session || !e.dataTransfer) {
+					return;
+				}
+				if (this._actionsTargetChat) {
+					const chat = this._activeChat;
+					if (!chat) {
+						e.preventDefault();
+						return;
+					}
+					fillSessionChatDragData(e, session.sessionId, chat.resource, this._isDetached);
+				} else {
+					fillSessionDragData(e, session);
+				}
+				e.dataTransfer.effectAllowed = 'move';
+
+				applyDragImage(e, this._container, this._titlePath);
+				e.stopPropagation();
+			})
+		);
+
+		this._register(
+			addDisposableListener(this._container, EventType.DRAG_END, (e: DragEvent) => {
+				this._sessionTransfer.clearData(DraggedSessionIdentifier.prototype);
+
+				// The header's own drag, of its session or of its chat, can open it in a window of its own
+				if (e.target === this._container && this._session && !this._dragsEditor) {
+					onDidEndSessionChatDrag(
+						e,
+						this._container,
+						this._session,
+						this._actionsTargetChat ? this._activeChat?.resource : undefined,
+						this._titlePath
+					);
+				}
+			})
+		);
 	}
 
 	/**
@@ -380,14 +434,16 @@ export class SessionHeaderBar extends Disposable {
 		const closeSession = context?.closeSession;
 		const isDetached = context?.isDetached ?? false;
 		const isDraft = context?.isDraft ?? false;
-		if (this._session === session
-			&& this._isDraft === isDraft
-			&& this._isDetached === isDetached
-			&& this._activeChatObservable.get() === activeChat
-			&& this._actionsTargetChat === actionsTargetChat
-			&& this._showParentContext === showParentContext
-			&& this._activateChatGroup === activateChatGroup
-			&& this._closeSession === closeSession) {
+		if (
+			this._session === session &&
+			this._isDraft === isDraft &&
+			this._isDetached === isDetached &&
+			this._activeChatObservable.get() === activeChat &&
+			this._actionsTargetChat === actionsTargetChat &&
+			this._showParentContext === showParentContext &&
+			this._activateChatGroup === activateChatGroup &&
+			this._closeSession === closeSession
+		) {
 			return;
 		}
 		// Cancel any in-flight rename when switching sessions.
@@ -419,14 +475,18 @@ export class SessionHeaderBar extends Disposable {
 			return;
 		}
 
-		store.add(autorun(reader => {
-			this._updateHeader(session, activeChat, reader);
-		}));
+		store.add(
+			autorun(reader => {
+				this._updateHeader(session, activeChat, reader);
+			})
+		);
 
-		store.add(autorun(reader => {
-			this._sessionIsCreated = isSessionCreated(session, reader);
-			this._updateVisibility();
-		}));
+		store.add(
+			autorun(reader => {
+				this._sessionIsCreated = isSessionCreated(session, reader);
+				this._updateVisibility();
+			})
+		);
 	}
 
 	/** Whether the header shows that the chat is working, spinning at its end, as the tab of a chat editor does. */
@@ -446,11 +506,7 @@ export class SessionHeaderBar extends Disposable {
 		this._applyVisibility((this._sessionIsCreated || this._isDraft) && this._requestedVisible);
 	}
 
-	private _updateHeader(
-		session: ISession,
-		activeChatObservable: IObservable<IChat | undefined>,
-		reader: IReader,
-	): void {
+	private _updateHeader(session: ISession, activeChatObservable: IObservable<IChat | undefined>, reader: IReader): void {
 		// An empty header must not inherit activity or unread state from other chats.
 		const activeChat = activeChatObservable.read(reader);
 		const status = activeChat?.status.read(reader) ?? SessionStatus.Untitled;
@@ -470,14 +526,19 @@ export class SessionHeaderBar extends Disposable {
 			this._titleEl.classList.remove('editable');
 			return;
 		}
-		this._menuActionArgs.splice(0, this._menuActionArgs.length, ...sessionMenuArgs(session, this._actionsTargetChat ? activeChat : undefined, this._sessionHost));
+		this._menuActionArgs.splice(
+			0,
+			this._menuActionArgs.length,
+			...sessionMenuArgs(session, this._actionsTargetChat ? activeChat : undefined, this._sessionHost)
+		);
 		if (this._activeChat?.resource.toString() !== activeChat.resource.toString()) {
 			this._cancelTitleEditing();
 			this._activeChat = activeChat;
 		}
-		const title = activeChat.status.read(reader) === SessionStatus.Untitled
-			? this._getUntitledTitle(reader)
-			: activeChat.title.read(reader) || this._getUntitledTitle(reader);
+		const title =
+			activeChat.status.read(reader) === SessionStatus.Untitled
+				? this._getUntitledTitle(reader)
+				: activeChat.title.read(reader) || this._getUntitledTitle(reader);
 		this._titleEl.classList.toggle('editable', this._isTitleEditable(reader));
 		this._updateTitle(session, activeChat, title, reader);
 	}
@@ -488,7 +549,7 @@ export class SessionHeaderBar extends Disposable {
 		this._titleLabel.setLabel(title, description);
 		this._titleEl.classList.toggle('has-description', description.length > 0);
 		this._titlePath = [...ancestors, title].join(' / ');
-		this._container.setAttribute('aria-label', localize('chatHeaderLabel', "Chat: {0}", this._titlePath));
+		this._container.setAttribute('aria-label', localize('chatHeaderLabel', 'Chat: {0}', this._titlePath));
 	}
 
 	private _getUntitledTitle(reader?: IReader): string {
@@ -512,10 +573,12 @@ export class SessionHeaderBar extends Disposable {
 	 * The title is editable when the active chat supports renaming.
 	 */
 	private _isTitleEditable(reader?: IReader): boolean {
-		return !!this._session
-			&& !!this._activeChat
-			&& this._activeChat.status.read(reader) !== SessionStatus.Untitled
-			&& getChatCapabilities(this._activeChat, this._session, reader).canRename;
+		return (
+			!!this._session &&
+			!!this._activeChat &&
+			this._activeChat.status.read(reader) !== SessionStatus.Untitled &&
+			getChatCapabilities(this._activeChat, this._session, reader).canRename
+		);
 	}
 
 	/**
@@ -560,7 +623,7 @@ export class SessionHeaderBar extends Disposable {
 		input.className = 'chat-composite-bar-session-title-input';
 		input.value = initialTitle;
 		input.placeholder = fallbackTitle;
-		input.setAttribute('aria-label', localize('renameChat.aria', "Rename chat"));
+		input.setAttribute('aria-label', localize('renameChat.aria', 'Rename chat'));
 		input.spellcheck = false;
 
 		this._titleTextEl.style.display = 'none';
@@ -583,29 +646,31 @@ export class SessionHeaderBar extends Disposable {
 			const newTitle = input.value.trim();
 			this._endTitleEditing();
 			if (commit && newTitle && newTitle !== initialTitle) {
-				this._sessionsManagementService
-					.renameChat(session, activeChat.resource, newTitle)
-					.catch(onUnexpectedError);
+				this._sessionsManagementService.renameChat(session, activeChat.resource, newTitle).catch(onUnexpectedError);
 			}
 		};
 
-		store.add(addStandardDisposableListener(input, EventType.KEY_DOWN, (e: IKeyboardEvent) => {
-			if (e.equals(KeyCode.Enter)) {
-				e.preventDefault();
-				e.stopPropagation();
-				finish(true);
-			} else if (e.equals(KeyCode.Escape)) {
-				e.preventDefault();
-				e.stopPropagation();
-				finish(false);
-			}
-			// Other keys must bubble: clipboard and editing shortcuts (paste, copy,
-			// select all, undo) are workbench keybindings for plain inputs.
-		}));
+		store.add(
+			addStandardDisposableListener(input, EventType.KEY_DOWN, (e: IKeyboardEvent) => {
+				if (e.equals(KeyCode.Enter)) {
+					e.preventDefault();
+					e.stopPropagation();
+					finish(true);
+				} else if (e.equals(KeyCode.Escape)) {
+					e.preventDefault();
+					e.stopPropagation();
+					finish(false);
+				}
+				// Other keys must bubble: clipboard and editing shortcuts (paste, copy,
+				// select all, undo) are workbench keybindings for plain inputs.
+			})
+		);
 
-		store.add(addDisposableListener(input, EventType.BLUR, () => {
-			finish(false);
-		}));
+		store.add(
+			addDisposableListener(input, EventType.BLUR, () => {
+				finish(false);
+			})
+		);
 
 		// Swallow click/pointerdown on the input so the title's click handler
 		// doesn't try to re-enter editing mode. Use the generic mousedown
@@ -642,7 +707,6 @@ export class SessionHeaderBar extends Disposable {
  * Its blank area also serves as the drag source for drafts and the empty composer.
  */
 export class SessionViewFloatingToolbar extends Disposable {
-
 	private readonly _container: HTMLElement;
 	private readonly _toolbar: MenuWorkbenchToolBar;
 	private readonly _toolbarContainer: HTMLElement;
@@ -659,49 +723,62 @@ export class SessionViewFloatingToolbar extends Disposable {
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ISessionHost private readonly _sessionHost: ISessionHost,
+		@ISessionHost private readonly _sessionHost: ISessionHost
 	) {
 		super();
 
 		this._container = $('.chat-composite-bar.chat-composite-bar-toolbar-floating');
 		this._container.draggable = true;
 		this._container.setAttribute('role', 'group');
-		this._container.setAttribute('aria-label', localize('newSessionDragArea', "New Session"));
-		const toolbar = this._toolbarContainer = $('.chat-composite-bar-toolbar');
+		this._container.setAttribute('aria-label', localize('newSessionDragArea', 'New Session'));
+		const toolbar = (this._toolbarContainer = $('.chat-composite-bar-toolbar'));
 		toolbar.style.display = 'none';
 		this._container.appendChild(toolbar);
 
-		this._toolbar = this._register(instantiationService.createInstance(MenuWorkbenchToolBar, toolbar, Menus.SessionBarToolbar, {
-			hiddenItemStrategy: HiddenItemStrategy.Ignore,
-			menuOptions: { args: this._menuActionArgs },
-			getSecondaryActionsPosition: getSessionToolbarSecondaryActionsPosition,
-			highlightToggledItems: true,
-			actionViewItemProvider: createSessionActionViewItemProvider(instantiationService, configurationService),
-		}));
-		const globalToolbar = this._globalToolbarContainer = $('.chat-composite-bar-toolbar');
+		this._toolbar = this._register(
+			instantiationService.createInstance(MenuWorkbenchToolBar, toolbar, Menus.SessionBarToolbar, {
+				hiddenItemStrategy: HiddenItemStrategy.Ignore,
+				menuOptions: { args: this._menuActionArgs },
+				getSecondaryActionsPosition: getSessionToolbarSecondaryActionsPosition,
+				highlightToggledItems: true,
+				actionViewItemProvider: createSessionActionViewItemProvider(instantiationService, configurationService)
+			})
+		);
+		const globalToolbar = (this._globalToolbarContainer = $('.chat-composite-bar-toolbar'));
 		this._container.appendChild(globalToolbar);
-		this._register(instantiationService.createInstance(MenuWorkbenchToolBar, globalToolbar, Menus.NewSessionGlobalToolbar, {
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-			highlightToggledItems: true,
-		}));
+		this._register(
+			instantiationService.createInstance(MenuWorkbenchToolBar, globalToolbar, Menus.NewSessionGlobalToolbar, {
+				hiddenItemStrategy: HiddenItemStrategy.NoHide,
+				highlightToggledItems: true
+			})
+		);
 
 		let canDrag = false;
-		this._register(addDisposableGenericMouseDownListener(this._container, e => {
-			canDrag = !toolbar.contains(e.target as Node | null) && !globalToolbar.contains(e.target as Node | null) && !isSessionDragFromPaneEdge(this._container, e);
-		}));
-		this._register(addDisposableListener(this._container, EventType.DRAG_START, (e: DragEvent) => {
-			if (!canDrag || !e.dataTransfer || isSessionCreated(this._session)) {
-				e.preventDefault();
-				return;
-			}
-			fillSessionDragData(e, this._session);
-			e.dataTransfer.effectAllowed = 'move';
-			applyDragImage(e, this._container, getUntitledSessionTitle(this._session?.isQuickChat?.get() ?? false));
-			e.stopPropagation();
-		}));
-		this._register(addDisposableListener(this._container, EventType.DRAG_END, () => {
-			LocalSelectionTransfer.getInstance<DraggedSessionIdentifier>().clearData(DraggedSessionIdentifier.prototype);
-		}));
+		this._register(
+			addDisposableGenericMouseDownListener(this._container, e => {
+				canDrag =
+					!toolbar.contains(e.target as Node | null) &&
+					!globalToolbar.contains(e.target as Node | null) &&
+					!isSessionDragFromPaneEdge(this._container, e);
+			})
+		);
+		this._register(
+			addDisposableListener(this._container, EventType.DRAG_START, (e: DragEvent) => {
+				if (!canDrag || !e.dataTransfer || isSessionCreated(this._session)) {
+					e.preventDefault();
+					return;
+				}
+				fillSessionDragData(e, this._session);
+				e.dataTransfer.effectAllowed = 'move';
+				applyDragImage(e, this._container, getUntitledSessionTitle(this._session?.isQuickChat?.get() ?? false));
+				e.stopPropagation();
+			})
+		);
+		this._register(
+			addDisposableListener(this._container, EventType.DRAG_END, () => {
+				LocalSelectionTransfer.getInstance<DraggedSessionIdentifier>().clearData(DraggedSessionIdentifier.prototype);
+			})
+		);
 	}
 
 	setSession(session: ISession | undefined): void {
@@ -722,9 +799,11 @@ export class SessionViewFloatingToolbar extends Disposable {
 			return;
 		}
 
-		store.add(autorun(reader => {
-			this._setVisible(!isSessionCreated(session, reader));
-		}));
+		store.add(
+			autorun(reader => {
+				this._setVisible(!isSessionCreated(session, reader));
+			})
+		);
 	}
 
 	private _setVisible(visible: boolean): void {

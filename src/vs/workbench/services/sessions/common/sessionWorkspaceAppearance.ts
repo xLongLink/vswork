@@ -27,12 +27,12 @@ export interface ISessionWorkspaceColor {
 
 /** The colors that the Workspace editor offers, besides a custom color, without the appearance items. */
 export const SESSION_WORKSPACE_COLORS: readonly ISessionWorkspaceColor[] = [
-	{ id: 'terminal.ansiRed', label: localize('workspaceColor.red', "Red") },
-	{ id: 'terminal.ansiYellow', label: localize('workspaceColor.yellow', "Yellow") },
-	{ id: 'terminal.ansiGreen', label: localize('workspaceColor.green', "Green") },
-	{ id: 'terminal.ansiCyan', label: localize('workspaceColor.cyan', "Cyan") },
-	{ id: 'terminal.ansiBlue', label: localize('workspaceColor.blue', "Blue") },
-	{ id: 'terminal.ansiMagenta', label: localize('workspaceColor.magenta', "Magenta") },
+	{ id: 'terminal.ansiRed', label: localize('workspaceColor.red', 'Red') },
+	{ id: 'terminal.ansiYellow', label: localize('workspaceColor.yellow', 'Yellow') },
+	{ id: 'terminal.ansiGreen', label: localize('workspaceColor.green', 'Green') },
+	{ id: 'terminal.ansiCyan', label: localize('workspaceColor.cyan', 'Cyan') },
+	{ id: 'terminal.ansiBlue', label: localize('workspaceColor.blue', 'Blue') },
+	{ id: 'terminal.ansiMagenta', label: localize('workspaceColor.magenta', 'Magenta') }
 ];
 
 /**
@@ -58,7 +58,12 @@ const MIN_ICON_CONTRAST = 3;
  * Each surface lists the background colors painted there, from top to bottom; translucent layers are composited onto
  * the layers below them and finally onto the editor background.
  */
-export function getSessionWorkspaceCssColor(color: string | undefined, theme: IColorTheme, surfaces: readonly (readonly string[])[] = [[SIDE_BAR_BACKGROUND], [quickInputBackground], [inputBackground], [editorBackground]], whenUnreadable: 'foreground' | 'none' = 'foreground'): string | undefined {
+export function getSessionWorkspaceCssColor(
+	color: string | undefined,
+	theme: IColorTheme,
+	surfaces: readonly (readonly string[])[] = [[SIDE_BAR_BACKGROUND], [quickInputBackground], [inputBackground], [editorBackground]],
+	whenUnreadable: 'foreground' | 'none' = 'foreground'
+): string | undefined {
 	if (!color) {
 		return undefined;
 	}

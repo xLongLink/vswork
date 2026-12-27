@@ -70,8 +70,10 @@ suite('Buffer Content Tracker', () => {
 		instantiationService.stub(IContextKeyService, store.add(new MockContextKeyService()));
 		// eslint-disable-next-line local/code-no-any-casts
 		instantiationService.stub(IAccessibilitySignalService, {
-			playSignal: async () => { },
-			isSoundEnabled(signal: unknown) { return false; },
+			playSignal: async () => {},
+			isSoundEnabled(signal: unknown) {
+				return false;
+			}
 		} as any);
 
 		instantiationService.stub(ILayoutService, new TestLayoutService());
@@ -80,16 +82,26 @@ suite('Buffer Content Tracker', () => {
 			capabilities.add(TerminalCapability.NaiveCwdDetection, null!);
 		}
 		const TerminalCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
-		xterm = store.add(instantiationService.createInstance(XtermTerminal, undefined, TerminalCtor, {
-			cols: 80,
-			rows: 30,
-			xtermColorProvider: { getBackgroundColor: () => undefined },
-			capabilities,
-			disableShellIntegrationReporting: true
-		}, undefined));
+		xterm = store.add(
+			instantiationService.createInstance(
+				XtermTerminal,
+				undefined,
+				TerminalCtor,
+				{
+					cols: 80,
+					rows: 30,
+					xtermColorProvider: { getBackgroundColor: () => undefined },
+					capabilities,
+					disableShellIntegrationReporting: true
+				},
+				undefined
+			)
+		);
 		const container = document.createElement('div');
 		xterm.raw.open(container);
-		configurationService = new TestConfigurationService({ terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } } });
+		configurationService = new TestConfigurationService({
+			terminal: { integrated: { tabs: { separator: ' - ', title: '${cwd}', description: '${cwd}' } } }
+		});
 		bufferTracker = store.add(instantiationService.createInstance(BufferContentTracker, xterm));
 	});
 
@@ -120,7 +132,14 @@ suite('Buffer Content Tracker', () => {
 		await writeAndAssertBufferState(promptPlusData, 6, xterm.raw, bufferTracker);
 		await writeP(xterm.raw, '\x1b[3Ainserteddata');
 		bufferTracker.update();
-		assert.deepStrictEqual(bufferTracker.lines, [promptPlusData, promptPlusData, `${promptPlusData}inserteddata`, promptPlusData, promptPlusData, promptPlusData]);
+		assert.deepStrictEqual(bufferTracker.lines, [
+			promptPlusData,
+			promptPlusData,
+			`${promptPlusData}inserteddata`,
+			promptPlusData,
+			promptPlusData,
+			promptPlusData
+		]);
 	});
 	test('should refresh viewport with full scrollback', async () => {
 		const content = `${prompt}\r\n`.repeat(1030).trimEnd();

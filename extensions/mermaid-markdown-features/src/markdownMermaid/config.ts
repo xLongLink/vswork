@@ -17,14 +17,7 @@ const enum ShowControlsMode {
 }
 
 const defaultMermaidTheme = 'vscode';
-const validMermaidThemes = [
-	'vscode',
-	'base',
-	'forest',
-	'dark',
-	'default',
-	'neutral',
-];
+const validMermaidThemes = ['vscode', 'base', 'forest', 'dark', 'default', 'neutral'];
 
 function sanitizeMermaidTheme(theme: string | undefined): string {
 	return typeof theme === 'string' && validMermaidThemes.includes(theme) ? theme : defaultMermaidTheme;
@@ -40,7 +33,7 @@ export function buildMermaidConfigData() {
 		showControls: config.get('controls.show', ShowControlsMode.OnHoverOrFocus),
 		resizable: config.get('resizable', true),
 		maxHeight: config.get('maxHeight', ''),
-		interactiveEditing: config.get('interactiveEditing.enabled', false),
+		interactiveEditing: config.get('interactiveEditing.enabled', false)
 	};
 }
 
@@ -59,9 +52,5 @@ export function renderMermaidConfigSpan(): string {
 }
 
 function escapeHtmlAttribute(str: string): string {
-	return str
-		.replace(/&/g, '&amp;')
-		.replace(/"/g, '&quot;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;');
+	return str.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }

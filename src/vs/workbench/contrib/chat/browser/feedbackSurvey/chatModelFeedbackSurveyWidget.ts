@@ -35,7 +35,7 @@ const KEYS_HANDLED_BY_LIST = new Set<KeyCode>([
 	KeyCode.Space,
 	KeyCode.Escape,
 	KeyCode.Home,
-	KeyCode.End,
+	KeyCode.End
 ]);
 
 const TEXT_INPUT_MAX_HEIGHT = 96;
@@ -50,7 +50,6 @@ const ACKNOWLEDGEMENT_STEP_KEY = 'acknowledged';
  * state lives in the survey service, since chat rows are virtualized and recycle this widget.
  */
 export class ChatModelFeedbackSurveyWidget extends Disposable {
-
 	private readonly renderDisposables = this._register(new DisposableStore());
 	private response: IChatResponseViewModel | undefined;
 	private readonly hasSurveyContextKey: IContextKey<boolean>;
@@ -67,39 +66,50 @@ export class ChatModelFeedbackSurveyWidget extends Disposable {
 		private readonly restoreFocus: () => void,
 		@IChatModelFeedbackSurveyService private readonly surveyService: IChatModelFeedbackSurveyService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
 		this.hasSurveyContextKey = ChatContextKeys.responseHasFeedbackSurvey.bindTo(contextKeyService);
 		this.surveyOpenContextKey = ChatContextKeys.responseFeedbackSurveyOpen.bindTo(contextKeyService);
 
-		this._register(this.surveyService.onDidChangeSurveyState(e => {
-			if (this.response && e.requestId === this.response.requestId && e.sessionResource.toString() === this.response.sessionResource.toString()) {
-				this.render(this.response);
-			}
-		}));
+		this._register(
+			this.surveyService.onDidChangeSurveyState(e => {
+				if (this.response && e.requestId === this.response.requestId && e.sessionResource.toString() === this.response.sessionResource.toString()) {
+					this.render(this.response);
+				}
+			})
+		);
 
 		this._register(this.surveyService.onDidChangeConfiguration(() => this.render(this.response)));
 
 		// Escape is handled in capture, because Button stops propagation on its own Escape.
-		this._register(dom.addDisposableListener(this.container, dom.EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.keyCode === KeyCode.Escape) {
-				event.stopPropagation();
-				event.preventDefault();
-				this.dismiss();
-			}
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				this.container,
+				dom.EventType.KEY_DOWN,
+				e => {
+					const event = new StandardKeyboardEvent(e);
+					if (event.keyCode === KeyCode.Escape) {
+						event.stopPropagation();
+						event.preventDefault();
+						this.dismiss();
+					}
+				},
+				true
+			)
+		);
 
 		// Claimed on the way back up, after the survey has had its turn, so the chat list does
 		// not also move its selection. Stopping these in capture would starve the option list.
-		this._register(dom.addDisposableListener(this.container, dom.EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (KEYS_HANDLED_BY_LIST.has(event.keyCode) && !dom.isEditableElement(e.target as HTMLElement)) {
-				event.stopPropagation();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.container, dom.EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (KEYS_HANDLED_BY_LIST.has(event.keyCode) && !dom.isEditableElement(e.target as HTMLElement)) {
+					event.stopPropagation();
+				}
+			})
+		);
 	}
 
 	/** Renders the survey for `response`, or clears the panel when there is nothing to show. */
@@ -154,9 +164,7 @@ export class ChatModelFeedbackSurveyWidget extends Disposable {
 		const panel = dom.append(this.container, dom.$(`.chat-feedback-survey-container.${CHAT_CARD_LARGE_CLASS}`));
 		const header = dom.append(panel, dom.$(`.chat-feedback-survey-header.${CHAT_CARD_HEADER_CLASS}`));
 		const title = dom.append(header, dom.$(`.chat-feedback-survey-title.${CHAT_CARD_TITLE_CLASS}`));
-		title.textContent = state.isSubmitted
-			? localize('chat.feedbackSurvey.acknowledgement', "Thanks, your feedback has been recorded.")
-			: step.title;
+		title.textContent = state.isSubmitted ? localize('chat.feedbackSurvey.acknowledgement', 'Thanks, your feedback has been recorded.') : step.title;
 
 		const closeButton = this.renderCloseButton(header);
 
@@ -164,7 +172,7 @@ export class ChatModelFeedbackSurveyWidget extends Disposable {
 		if (state.isSubmitted) {
 			if (this.lastFocusedStep !== ACKNOWLEDGEMENT_STEP_KEY) {
 				this.lastFocusedStep = ACKNOWLEDGEMENT_STEP_KEY;
-				status(localize('chat.feedbackSurvey.submitted', "Feedback submitted. Thank you."));
+				status(localize('chat.feedbackSurvey.submitted', 'Feedback submitted. Thank you.'));
 				// Submitting removed the control that had focus, so move it to the one left.
 				closeButton.focus();
 			}
@@ -172,19 +180,20 @@ export class ChatModelFeedbackSurveyWidget extends Disposable {
 		}
 
 		const body = dom.append(panel, dom.$('.chat-feedback-survey-body'));
-		const firstControl = step.kind === ChatModelFeedbackSurveyStepKind.Choice
-			? this.renderChoiceStep(response, body, state.instanceId, step.id, step.options, step.title)
-			: this.renderTextStep(response, state, body, step);
+		const firstControl =
+			step.kind === ChatModelFeedbackSurveyStepKind.Choice
+				? this.renderChoiceStep(response, body, state.instanceId, step.id, step.options, step.title)
+				: this.renderTextStep(response, state, body, step);
 
 		if (state.config.steps.length > 1) {
 			const progress = dom.append(panel, dom.$('.chat-feedback-survey-progress'));
-			progress.textContent = localize('chat.feedbackSurvey.progress', "Step {0} of {1}", state.stepIndex + 1, state.config.steps.length);
+			progress.textContent = localize('chat.feedbackSurvey.progress', 'Step {0} of {1}', state.stepIndex + 1, state.config.steps.length);
 		}
 
 		const stepKey = `${state.instanceId}:${state.stepIndex}`;
 		if (this.lastFocusedStep !== stepKey) {
 			this.lastFocusedStep = stepKey;
-			status(localize('chat.feedbackSurvey.stepAnnouncement', "{0}. Step {1} of {2}.", step.title, state.stepIndex + 1, state.config.steps.length));
+			status(localize('chat.feedbackSurvey.stepAnnouncement', '{0}. Step {1} of {2}.', step.title, state.stepIndex + 1, state.config.steps.length));
 			// A survey the user asked for takes focus, one that appeared on its own does not.
 			if (state.openTrigger === 'manual' || state.stepIndex > 0) {
 				firstControl?.focus();
@@ -193,18 +202,25 @@ export class ChatModelFeedbackSurveyWidget extends Disposable {
 	}
 
 	private renderCloseButton(header: HTMLElement): Button {
-		const label = localize('chat.feedbackSurvey.dismiss', "Dismiss Survey");
+		const label = localize('chat.feedbackSurvey.dismiss', 'Dismiss Survey');
 		const close = createChatCardIconButton(this.renderDisposables, header, this.hoverService, {
 			icon: Codicon.closeSmall,
 			ariaLabel: label,
-			hoverContent: label,
+			hoverContent: label
 		});
 		this.renderDisposables.add(close.onDidClick(() => this.dismiss()));
 		return close;
 	}
 
 	/** Renders the options as a single select list, matching the ask question tool. */
-	private renderChoiceStep(response: IChatResponseViewModel, body: HTMLElement, instanceId: string, stepId: string, options: readonly { id: string; label: string }[], title: string): HTMLElement {
+	private renderChoiceStep(
+		response: IChatResponseViewModel,
+		body: HTMLElement,
+		instanceId: string,
+		stepId: string,
+		options: readonly { id: string; label: string }[],
+		title: string
+	): HTMLElement {
 		const listbox = new ChatCardListbox(dom.append(body, dom.$('.chat-feedback-survey-list')), title, 'active');
 
 		options.forEach((option, index) => {
@@ -214,52 +230,63 @@ export class ChatModelFeedbackSurveyWidget extends Disposable {
 			const label = dom.append(item, dom.$('.chat-feedback-survey-list-label'));
 			label.textContent = option.label;
 
-			this.renderDisposables.add(dom.addDisposableListener(item, dom.EventType.CLICK, e => {
-				dom.EventHelper.stop(e, true);
-				this.surveyService.answerChoice(response, stepId, option.id);
-			}));
+			this.renderDisposables.add(
+				dom.addDisposableListener(item, dom.EventType.CLICK, e => {
+					dom.EventHelper.stop(e, true);
+					this.surveyService.answerChoice(response, stepId, option.id);
+				})
+			);
 		});
 
 		listbox.setActive(0);
 
-		this.renderDisposables.add(dom.addDisposableListener(listbox.domNode, dom.EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.keyCode === KeyCode.DownArrow) {
-				event.preventDefault();
-				listbox.setActive(listbox.wrappedIndex(listbox.activeIndex + 1));
-			} else if (event.keyCode === KeyCode.UpArrow) {
-				event.preventDefault();
-				listbox.setActive(listbox.wrappedIndex(listbox.activeIndex - 1));
-			} else if (event.keyCode === KeyCode.Home) {
-				event.preventDefault();
-				listbox.setActive(0);
-			} else if (event.keyCode === KeyCode.End) {
-				event.preventDefault();
-				listbox.setActive(listbox.length - 1);
-			} else if (event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) {
-				event.preventDefault();
-				this.surveyService.answerChoice(response, stepId, options[listbox.activeIndex].id);
-			}
-		}));
+		this.renderDisposables.add(
+			dom.addDisposableListener(listbox.domNode, dom.EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.keyCode === KeyCode.DownArrow) {
+					event.preventDefault();
+					listbox.setActive(listbox.wrappedIndex(listbox.activeIndex + 1));
+				} else if (event.keyCode === KeyCode.UpArrow) {
+					event.preventDefault();
+					listbox.setActive(listbox.wrappedIndex(listbox.activeIndex - 1));
+				} else if (event.keyCode === KeyCode.Home) {
+					event.preventDefault();
+					listbox.setActive(0);
+				} else if (event.keyCode === KeyCode.End) {
+					event.preventDefault();
+					listbox.setActive(listbox.length - 1);
+				} else if (event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) {
+					event.preventDefault();
+					this.surveyService.answerChoice(response, stepId, options[listbox.activeIndex].id);
+				}
+			})
+		);
 
 		return listbox.domNode;
 	}
 
-	private renderTextStep(response: IChatResponseViewModel, state: IChatModelFeedbackSurveyState, body: HTMLElement, step: IChatModelFeedbackSurveyTextStep): HTMLElement {
-		const inputBox = this.renderDisposables.add(new InputBox(body, undefined, {
-			placeholder: step.placeholder,
-			ariaLabel: step.title,
-			inputBoxStyles: defaultInputBoxStyles,
-			flexibleHeight: true,
-			flexibleMaxHeight: TEXT_INPUT_MAX_HEIGHT,
-		}));
+	private renderTextStep(
+		response: IChatResponseViewModel,
+		state: IChatModelFeedbackSurveyState,
+		body: HTMLElement,
+		step: IChatModelFeedbackSurveyTextStep
+	): HTMLElement {
+		const inputBox = this.renderDisposables.add(
+			new InputBox(body, undefined, {
+				placeholder: step.placeholder,
+				ariaLabel: step.title,
+				inputBoxStyles: defaultInputBoxStyles,
+				flexibleHeight: true,
+				flexibleMaxHeight: TEXT_INPUT_MAX_HEIGHT
+			})
+		);
 		inputBox.value = state.commentDraft || state.answers.get(step.id) || '';
 		inputBox.inputElement.maxLength = step.maxLength;
 		this.renderDisposables.add(inputBox.onDidChange(value => this.surveyService.setCommentDraft(response, value)));
 
 		const actions = dom.append(body, dom.$('.chat-feedback-survey-actions'));
 		const submit = this.renderDisposables.add(new Button(actions, { ...defaultButtonStyles }));
-		submit.label = localize('chat.feedbackSurvey.submit', "Submit");
+		submit.label = localize('chat.feedbackSurvey.submit', 'Submit');
 		this.renderDisposables.add(submit.onDidClick(() => this.surveyService.submit(response, inputBox.value)));
 
 		return inputBox.inputElement;

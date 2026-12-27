@@ -13,7 +13,18 @@ import { withGitHubCredentialDeadline } from '../githubCredentialService.js';
 import { ApiRequestProviders, IGitHubRequestProviderScope, IGitHubService } from '../githubService.js';
 import { GitHubAuthorizationContext, GitHubRequestError } from '../githubTypes.js';
 import { RemoteGitHubCredentialProvider } from './credentialProvider.js';
-import { AcquireClientRequest, ApiRequestMessage, ApiResponseMessage, ClientRequest, ClientResponse, GITHUB_CHANNEL_NAME, GITHUB_CREDENTIALS_CHANNEL_NAME, parseAuthorization, parseBodyText, parseRequestEnvelope } from './ipc.js';
+import {
+	AcquireClientRequest,
+	ApiRequestMessage,
+	ApiResponseMessage,
+	ClientRequest,
+	ClientResponse,
+	GITHUB_CHANNEL_NAME,
+	GITHUB_CREDENTIALS_CHANNEL_NAME,
+	parseAuthorization,
+	parseBodyText,
+	parseRequestEnvelope
+} from './ipc.js';
 import { serializeGitHubError } from './serialization.js';
 
 /** Registers a separate lease owner for each physical connection, even when connection contexts repeat. */
@@ -43,7 +54,7 @@ class GitHubChannel extends Disposable implements IServerChannel<string> {
 
 	constructor(
 		private readonly credentialsChannel: IChannel,
-		@IGitHubService private readonly service: IGitHubService,
+		@IGitHubService private readonly service: IGitHubService
 	) {
 		super();
 	}
@@ -74,9 +85,9 @@ class GitHubChannel extends Disposable implements IServerChannel<string> {
 				return undefined as T;
 			}
 			case 'acquireClient':
-				return await this.acquireClient(parseAcquireClientRequest(arg), token) as T;
+				return (await this.acquireClient(parseAcquireClientRequest(arg), token)) as T;
 			case 'request':
-				return await this.request(arg, token) as T;
+				return (await this.request(arg, token)) as T;
 		}
 		throw new Error(`Unknown command: ${command}`);
 	}
@@ -96,23 +107,30 @@ class GitHubChannel extends Disposable implements IServerChannel<string> {
 		let cancellationError: GitHubRequestError | undefined;
 		const combinedToken = CancellationToken.any([controller.token, cancellationToken], lifetime);
 		try {
-			const credentials = this.credentials.value ??= new RemoteGitHubCredentialProvider(this.credentialsChannel);
-			const scope = this.credentialScope.value ??= this.service.createRequestProviderScope(credentials);
-			lifetime.add(credentials.onDidChange(change => {
-				if (change.providerId === request.authorization.providerId && (!change.sessionIds || change.sessionIds.includes(request.authorization.sessionId))) {
-					if (!combinedToken.isCancellationRequested) {
-						cancellationError = new GitHubRequestError('GitHub client grant changed during acquisition', 'authentication');
-						controller.cancel();
+			const credentials = (this.credentials.value ??= new RemoteGitHubCredentialProvider(this.credentialsChannel));
+			const scope = (this.credentialScope.value ??= this.service.createRequestProviderScope(credentials));
+			lifetime.add(
+				credentials.onDidChange(change => {
+					if (
+						change.providerId === request.authorization.providerId &&
+						(!change.sessionIds || change.sessionIds.includes(request.authorization.sessionId))
+					) {
+						if (!combinedToken.isCancellationRequested) {
+							cancellationError = new GitHubRequestError('GitHub client grant changed during acquisition', 'authentication');
+							controller.cancel();
+						}
 					}
-				}
-			}));
-			const options = await withGitHubCredentialDeadline(combinedToken, cancellationToken => credentials.resolveClient(request.authorization, cancellationToken));
+				})
+			);
+			const options = await withGitHubCredentialDeadline(combinedToken, cancellationToken =>
+				credentials.resolveClient(request.authorization, cancellationToken)
+			);
 			CancellationToken.throwIfCanceled(combinedToken);
 			const client = scope.acquireClient(options);
 			this.clients.set(request.clientId, client);
 			return [{ type: 'success', value: client.object.authorization }, undefined];
 		} catch (error) {
-			return serializeGitHubError(isCancellationError(error) ? cancellationError ?? error : error);
+			return serializeGitHubError(isCancellationError(error) ? (cancellationError ?? error) : error);
 		} finally {
 			if (this.pendingAcquisitions.get(request.clientId) === lifetime) {
 				this.pendingAcquisitions.deleteAndDispose(request.clientId);
@@ -164,8 +182,10 @@ class GitHubChannel extends Disposable implements IServerChannel<string> {
 			throw new GitHubRequestError('GitHub client lease is not available for this connection', 'authorization');
 		}
 		switch (event) {
-			case 'onDidInvalidate': return (client.object.onDidInvalidate ?? Event.None) as Event<T>;
-			case 'onDidChangeCredentials': return (client.object.onDidChangeCredentials ?? Event.None) as Event<T>;
+			case 'onDidInvalidate':
+				return (client.object.onDidInvalidate ?? Event.None) as Event<T>;
+			case 'onDidChangeCredentials':
+				return (client.object.onDidChangeCredentials ?? Event.None) as Event<T>;
 		}
 		throw new Error(`Unknown event: ${event}`);
 	}
@@ -176,7 +196,7 @@ const parseCancellation = parse.object({ clientId: parse.nonEmptyString, request
 
 const parseAcquireClientRequest = parse.object<AcquireClientRequest>({
 	clientId: parse.nonEmptyString,
-	authorization: parseAuthorization,
+	authorization: parseAuthorization
 });
 
 function parseApiRequest(value: unknown): ApiRequestMessage {

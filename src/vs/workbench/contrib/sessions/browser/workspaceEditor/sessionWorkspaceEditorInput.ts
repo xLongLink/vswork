@@ -25,12 +25,12 @@ export type SessionWorkspaceEditorTarget = (
 	| { readonly kind: 'new' }
 	| { readonly kind: 'group'; readonly group: ISessionGroup }
 	| {
-		readonly kind: 'newGroup';
-		/** The sessions the new group holds once created, such as those it was created from. */
-		readonly sessionIds?: readonly string[];
-		/** The group the new group is nested in, or a top-level group when it is gone by then. */
-		readonly parentId?: string;
-	}
+			readonly kind: 'newGroup';
+			/** The sessions the new group holds once created, such as those it was created from. */
+			readonly sessionIds?: readonly string[];
+			/** The group the new group is nested in, or a top-level group when it is gone by then. */
+			readonly parentId?: string;
+	  }
 ) & { readonly source?: SessionWorkspaceActionSource };
 
 /** The changes of the Workspace editor that it has not saved: whether to ask about them before it closes, and how to discard them. */
@@ -45,7 +45,6 @@ export interface ISessionWorkspaceEditorChanges extends IEditorCloseHandler {
  * created, and a new group the group.
  */
 export class SessionWorkspaceEditorInput extends EditorInput implements IModalEditorOptionsProvider {
-
 	static readonly ID = 'sessions.input.workspace';
 
 	readonly resource = undefined;
@@ -79,7 +78,7 @@ export class SessionWorkspaceEditorInput extends EditorInput implements IModalEd
 				}
 			}
 			return result;
-		},
+		}
 	};
 
 	/** Discards the changes that the editor has not saved, as Don't Save does before the editor closes. */
@@ -90,15 +89,22 @@ export class SessionWorkspaceEditorInput extends EditorInput implements IModalEd
 	/**
 	 * @param extUri compares workspace files as the workspaces service does, such as without case where paths ignore it
 	 */
-	constructor(target: SessionWorkspaceEditorTarget, private readonly extUri: IExtUri) {
+	constructor(
+		target: SessionWorkspaceEditorTarget,
+		private readonly extUri: IExtUri
+	) {
 		super();
 		this._target = target;
 	}
 
-	get target(): SessionWorkspaceEditorTarget { return this._target; }
+	get target(): SessionWorkspaceEditorTarget {
+		return this._target;
+	}
 
 	/** The workspace that the editor edits: the one it was opened on, or the one it created. */
-	get workspace(): IRecentSessionWorkspace | undefined { return this._target.kind === 'edit' ? this._target.workspace : undefined; }
+	get workspace(): IRecentSessionWorkspace | undefined {
+		return this._target.kind === 'edit' ? this._target.workspace : undefined;
+	}
 
 	override get typeId(): string {
 		return SessionWorkspaceEditorInput.ID;
@@ -110,10 +116,14 @@ export class SessionWorkspaceEditorInput extends EditorInput implements IModalEd
 
 	override getName(): string {
 		switch (this._target.kind) {
-			case 'new': return localize('workspaceEditor.newTitle', "New Workspace");
-			case 'edit': return localize('workspaceEditor.editTitle', "Edit Workspace");
-			case 'newGroup': return localize('workspaceEditor.newGroupTitle', "New Group");
-			case 'group': return localize('workspaceEditor.editGroupTitle', "Edit Group");
+			case 'new':
+				return localize('workspaceEditor.newTitle', 'New Workspace');
+			case 'edit':
+				return localize('workspaceEditor.editTitle', 'Edit Workspace');
+			case 'newGroup':
+				return localize('workspaceEditor.newGroupTitle', 'New Group');
+			case 'group':
+				return localize('workspaceEditor.editGroupTitle', 'Edit Group');
 		}
 	}
 
@@ -140,7 +150,9 @@ export class SessionWorkspaceEditorInput extends EditorInput implements IModalEd
 	}
 
 	/** The group that the editor edits, as it saved it last: the one it was opened on, or the one it created. */
-	get group(): ISessionGroup | undefined { return this._target.kind === 'group' ? this._target.group : undefined; }
+	get group(): ISessionGroup | undefined {
+		return this._target.kind === 'group' ? this._target.group : undefined;
+	}
 
 	/** Resolves once the editor closed and a Create or Save in progress finished, with the workspace, or `undefined` if none was created. */
 	whenClosed(): Promise<IRecentSessionWorkspace | undefined> {
@@ -155,7 +167,9 @@ export class SessionWorkspaceEditorInput extends EditorInput implements IModalEd
 	override dispose(): void {
 		if (!this._closed.isSettled) {
 			// The editor can let go of this input, and track its last save, after the input is disposed in the same close
-			void Promise.resolve().then(() => this._pendingApply).finally(() => this._closed.complete(this.workspace));
+			void Promise.resolve()
+				.then(() => this._pendingApply)
+				.finally(() => this._closed.complete(this.workspace));
 		}
 		super.dispose();
 	}
@@ -196,7 +210,7 @@ export class SessionWorkspaceEditorInput extends EditorInput implements IModalEd
 			canMoveToEditorArea: false,
 			canMaximize: false,
 			compactHeader: true,
-			fitToContent: true,
+			fitToContent: true
 		};
 	}
 }

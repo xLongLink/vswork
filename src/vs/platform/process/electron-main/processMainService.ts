@@ -13,15 +13,13 @@ import { UtilityProcess } from '../../utilityProcess/electron-main/utilityProces
 import { ProcessItem } from '../../../base/common/processes.js';
 
 export class ProcessMainService implements IProcessService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
 		@ILogService private readonly logService: ILogService,
 		@IDiagnosticsService private readonly diagnosticsService: IDiagnosticsService,
 		@IDiagnosticsMainService private readonly diagnosticsMainService: IDiagnosticsMainService
-	) {
-	}
+	) {}
 
 	async resolveProcesses(): Promise<IResolvedProcessInformation> {
 		const mainProcessInfo = await this.diagnosticsMainService.getMainDiagnostics();
@@ -37,7 +35,7 @@ export class ProcessMainService implements IProcessService {
 
 		const processes: { name: string; rootProcess: ProcessItem | IRemoteDiagnosticError }[] = [];
 		try {
-			processes.push({ name: localize('local', "Local"), rootProcess: await listProcesses(process.pid) });
+			processes.push({ name: localize('local', 'Local'), rootProcess: await listProcesses(process.pid) });
 
 			const remoteDiagnostics = await this.diagnosticsMainService.getRemoteDiagnostics({ includeProcesses: true });
 			remoteDiagnostics.forEach(data => {
@@ -63,13 +61,19 @@ export class ProcessMainService implements IProcessService {
 	}
 
 	async getSystemStatus(): Promise<string> {
-		const [info, remoteData] = await Promise.all([this.diagnosticsMainService.getMainDiagnostics(), this.diagnosticsMainService.getRemoteDiagnostics({ includeProcesses: false, includeWorkspaceMetadata: false })]);
+		const [info, remoteData] = await Promise.all([
+			this.diagnosticsMainService.getMainDiagnostics(),
+			this.diagnosticsMainService.getRemoteDiagnostics({ includeProcesses: false, includeWorkspaceMetadata: false })
+		]);
 
 		return this.diagnosticsService.getDiagnostics(info, remoteData);
 	}
 
 	async getSystemInfo(): Promise<SystemInfo> {
-		const [info, remoteData] = await Promise.all([this.diagnosticsMainService.getMainDiagnostics(), this.diagnosticsMainService.getRemoteDiagnostics({ includeProcesses: false, includeWorkspaceMetadata: false })]);
+		const [info, remoteData] = await Promise.all([
+			this.diagnosticsMainService.getMainDiagnostics(),
+			this.diagnosticsMainService.getRemoteDiagnostics({ includeProcesses: false, includeWorkspaceMetadata: false })
+		]);
 		const msg = await this.diagnosticsService.getSystemInfo(info, remoteData);
 
 		return msg;
@@ -77,7 +81,10 @@ export class ProcessMainService implements IProcessService {
 
 	async getPerformanceInfo(options?: { skipCache?: boolean; unbounded?: boolean }): Promise<PerformanceInfo> {
 		try {
-			const [info, remoteData] = await Promise.all([this.diagnosticsMainService.getMainDiagnostics(), this.diagnosticsMainService.getRemoteDiagnostics({ includeProcesses: true, includeWorkspaceMetadata: true })]);
+			const [info, remoteData] = await Promise.all([
+				this.diagnosticsMainService.getMainDiagnostics(),
+				this.diagnosticsMainService.getRemoteDiagnostics({ includeProcesses: true, includeWorkspaceMetadata: true })
+			]);
 			return await this.diagnosticsService.getPerformanceInfo(info, remoteData, options);
 		} catch (error) {
 			this.logService.warn('issueService#getPerformanceInfo ', error.message);

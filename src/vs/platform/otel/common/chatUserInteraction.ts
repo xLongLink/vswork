@@ -21,7 +21,7 @@ export const chatUserInteractionValidator = vObj({
 	timeToFirstProgress: vOptionalProp(vNumber()),
 	timeToTermination: vOptionalProp(vNumber()),
 	windowVisible: vBoolean(),
-	windowFocused: vBoolean(),
+	windowFocused: vBoolean()
 });
 
 export type IChatUserInteractionTiming = ValidatorType<typeof chatUserInteractionValidator>;
@@ -34,15 +34,24 @@ export function chatUserInteractionAttributes(value: unknown): Record<string, st
 	const data = validated.content;
 	const isId = (value: string) => /^[\w.-]{1,256}$/.test(value);
 	const duration = data.result === 'success' ? data.timeToFirstProgress : data.timeToTermination;
-	if (data.schemaVersion !== 1 || !isId(data.rendererId) || (data.requestId !== undefined && !isId(data.requestId))
-		|| !Number.isSafeInteger(data.interactionOrdinal) || data.interactionOrdinal < 1
-		|| duration === undefined || !Number.isFinite(duration) || duration < 0
-		|| (data.result === 'success'
+	if (
+		data.schemaVersion !== 1 ||
+		!isId(data.rendererId) ||
+		(data.requestId !== undefined && !isId(data.requestId)) ||
+		!Number.isSafeInteger(data.interactionOrdinal) ||
+		data.interactionOrdinal < 1 ||
+		duration === undefined ||
+		!Number.isFinite(duration) ||
+		duration < 0 ||
+		(data.result === 'success'
 			? !data.requestId || !data.firstProgressKind || !data.windowVisible || data.timeToTermination !== undefined
-			: data.firstProgressKind !== undefined || data.timeToFirstProgress !== undefined)) {
+			: data.firstProgressKind !== undefined || data.timeToFirstProgress !== undefined)
+	) {
 		throw new Error('Invalid chat user interaction timing');
 	}
-	return Object.fromEntries(Object.entries(data)
-		.filter((entry): entry is [string, string | number | boolean] => entry[1] !== undefined)
-		.map(([key, value]) => [`${ChatUserInteractionAttributePrefix}${key}`, value]));
+	return Object.fromEntries(
+		Object.entries(data)
+			.filter((entry): entry is [string, string | number | boolean] => entry[1] !== undefined)
+			.map(([key, value]) => [`${ChatUserInteractionAttributePrefix}${key}`, value])
+	);
 }

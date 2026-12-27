@@ -18,7 +18,8 @@ export class CellProgressBar extends CellContentPart {
 	constructor(
 		editorContainer: HTMLElement,
 		collapsedInputContainer: HTMLElement,
-		@INotebookExecutionStateService private readonly _notebookExecutionStateService: INotebookExecutionStateService) {
+		@INotebookExecutionStateService private readonly _notebookExecutionStateService: INotebookExecutionStateService
+	) {
 		super();
 
 		this._progressBar = this._register(new ProgressBar(editorContainer, defaultProgressBarStyles));

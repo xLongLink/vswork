@@ -77,16 +77,14 @@ export function getRuntimeServerMatchKeys(server: IMcpServer): string[] {
 }
 
 export function isMcpServerInUse(primaryEnabled: boolean, activeSessionServer: AgentHostMcpServer | undefined): boolean {
-	return primaryEnabled
-		&& activeSessionServer?.enabled !== false
-		&& activeSessionServer?.disabledReason?.source !== 'plugin';
+	return primaryEnabled && activeSessionServer?.enabled !== false && activeSessionServer?.disabledReason?.source !== 'plugin';
 }
 
 export function getEffectiveMcpServerCount(
 	localServers: readonly IMcpServer[],
 	activeSessionServers: readonly AgentHostMcpServer[],
 	reader: IReader | undefined,
-	hiddenCollectionIds: readonly string[] | undefined,
+	hiddenCollectionIds: readonly string[] | undefined
 ): number {
 	return getEffectiveMcpServerCounts(localServers, activeSessionServers, reader, hiddenCollectionIds).total;
 }
@@ -95,14 +93,14 @@ export function getEffectiveMcpServerCounts(
 	localServers: readonly IMcpServer[],
 	activeSessionServers: readonly AgentHostMcpServer[],
 	reader: IReader | undefined,
-	hiddenCollectionIds: readonly string[] | undefined,
+	hiddenCollectionIds: readonly string[] | undefined
 ): { total: number; authRequired: number; authRequiredServers: readonly AgentHostMcpServer[] } {
 	if (activeSessionServers.length === 0) {
 		return {
-			total: localServers.filter(server =>
-				!hiddenCollectionIds?.includes(server.collection.id)
-				&& isContributionEnabled(server.enablement.read(reader))
-			).length, authRequired: 0, authRequiredServers: []
+			total: localServers.filter(server => !hiddenCollectionIds?.includes(server.collection.id) && isContributionEnabled(server.enablement.read(reader)))
+				.length,
+			authRequired: 0,
+			authRequiredServers: []
 		};
 	}
 
@@ -114,9 +112,10 @@ export function getEffectiveMcpServerCounts(
 			continue;
 		}
 		const activeSessionServer = activeSessionMatcher.take(getRuntimeServerMatchKeys(localServer));
-		const primaryEnabled = activeSessionServer && isHostOwnedPluginMcpServer(activeSessionServer)
-			? getCustomizationScopeEnablement(activeSessionServer).global
-			: isContributionEnabled(localServer.enablement.read(reader));
+		const primaryEnabled =
+			activeSessionServer && isHostOwnedPluginMcpServer(activeSessionServer)
+				? getCustomizationScopeEnablement(activeSessionServer).global
+				: isContributionEnabled(localServer.enablement.read(reader));
 		if (isMcpServerInUse(primaryEnabled, activeSessionServer)) {
 			count++;
 			if (activeSessionServer?.status === McpServerStatus.AuthRequired && !activeSessionServer.authenticating) {

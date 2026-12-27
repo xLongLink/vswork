@@ -29,21 +29,28 @@ function createConfigureAgentsActionConfig(disabled: boolean) {
 	const agentModeDisabledByPolicy = ChatContextKeys.Modes.agentModeDisabledByPolicy;
 	const base = {
 		id: disabled ? CONFIGURE_AGENTS_ACTION_ID + '.disabled' : CONFIGURE_AGENTS_ACTION_ID,
-		title: localize2('configure-agents', "Configure Custom Agents..."),
+		title: localize2('configure-agents', 'Configure Custom Agents...'),
 		category: CHAT_CATEGORY,
 		f1: !disabled,
 		precondition: disabled ? ContextKeyExpr.false() : ContextKeyExpr.and(ChatContextKeys.enabled, agentModeDisabledByPolicy.negate()),
 		menu: {
 			id: MenuId.ChatModePicker,
-			when: ContextKeyExpr.and(ChatContextKeys.enabled, disabled ? agentModeDisabledByPolicy : agentModeDisabledByPolicy.negate()),
-		},
+			when: ContextKeyExpr.and(ChatContextKeys.enabled, disabled ? agentModeDisabledByPolicy : agentModeDisabledByPolicy.negate())
+		}
 	};
-	return disabled ? { ...base, icon: Codicon.lock, tooltip: localize('managedByOrganization', "Managed by your organization") } : base;
+	return disabled ? { ...base, icon: Codicon.lock, tooltip: localize('managedByOrganization', 'Managed by your organization') } : base;
 }
 
-class ConfigureAgentsAction extends ConfigAgentActionImpl { constructor() { super(createConfigureAgentsActionConfig(false)); } }
-class ConfigureAgentsActionDisabled extends ConfigAgentActionImpl { constructor() { super(createConfigureAgentsActionConfig(true)); } }
-
+class ConfigureAgentsAction extends ConfigAgentActionImpl {
+	constructor() {
+		super(createConfigureAgentsActionConfig(false));
+	}
+}
+class ConfigureAgentsActionDisabled extends ConfigAgentActionImpl {
+	constructor() {
+		super(createConfigureAgentsActionConfig(true));
+	}
+}
 
 /**
  * Helper to register all the `Configure Custom Agents` actions.

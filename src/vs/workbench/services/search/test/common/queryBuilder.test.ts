@@ -27,7 +27,10 @@ suite('QueryBuilderCommon', () => {
 	});
 
 	test('resolveResourcesForSearchIncludes escapes paths with special characters', () => {
-		const actual = resolveResourcesForSearchIncludes([URI.file(isWindows ? 'C:\\testWorkspace\\pages\\blog\\[postId]' : '/testWorkspace/pages/blog/[postId]')], context);
+		const actual = resolveResourcesForSearchIncludes(
+			[URI.file(isWindows ? 'C:\\testWorkspace\\pages\\blog\\[postId]' : '/testWorkspace/pages/blog/[postId]')],
+			context
+		);
 		assert.deepStrictEqual(actual, ['./pages/blog/[[]postId[]]']);
 	});
 

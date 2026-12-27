@@ -33,7 +33,7 @@ export interface ISerializedBrowserHistoryEntry {
  * on-disk shape; the split exists so future in-memory-only fields can be
  * added here without changing the wire format.
  */
-export interface IBrowserHistoryEntry extends ISerializedBrowserHistoryEntry { }
+export interface IBrowserHistoryEntry extends ISerializedBrowserHistoryEntry {}
 
 export interface IBrowserHistoryUpdate {
 	/** URL may be updated e.g. during a redirect or in-page navigation. */
@@ -56,8 +56,8 @@ export interface IBrowserHistoryItemHandle {
 /** Returned by {@link BrowserHistoryStore.add} when the store is disabled (max entries = 0). */
 const NOOP_HANDLE: IBrowserHistoryItemHandle = Object.freeze({
 	id: -1,
-	update: () => { },
-	delete: () => { },
+	update: () => {},
+	delete: () => {}
 });
 
 /**
@@ -80,7 +80,6 @@ export interface ISerializedBrowserFaviconsSnapshot {
 const DEFAULT_MAX_ENTRIES = 200;
 
 export class BrowserHistoryEntriesStore extends Disposable {
-
 	private _nextId: number = 1;
 	private _items: IBrowserHistoryEntry[] = [];
 	private _maxEntries: number;
@@ -130,9 +129,7 @@ export class BrowserHistoryEntriesStore extends Disposable {
 		const nextTitle = patch.title && patch.title.length > 0 ? patch.title : existing.title;
 		const nextUrl = patch.url && patch.url.length > 0 ? patch.url : existing.url;
 		// Distinguish "leave alone" (undefined) from explicit clear (null).
-		const nextFaviconHash = patch.faviconHash === undefined
-			? existing.icon
-			: (patch.faviconHash ?? undefined);
+		const nextFaviconHash = patch.faviconHash === undefined ? existing.icon : (patch.faviconHash ?? undefined);
 		// Update the time if the URL has been updated.
 		const nextTime = patch.url ? Date.now() : existing.time;
 		if (nextUrl === existing.url && nextTitle === existing.title && nextFaviconHash === existing.icon && nextTime === existing.time) {
@@ -211,7 +208,6 @@ export class BrowserHistoryEntriesStore extends Disposable {
  * every navigation.
  */
 export class BrowserFaviconsStore extends Disposable {
-
 	private readonly _byHash = new Map<string, string>();
 
 	private readonly _onDidChange = this._register(new Emitter<void>());
@@ -278,7 +274,6 @@ export class BrowserFaviconsStore extends Disposable {
  * persistence layers can flush them independently.
  */
 export class BrowserHistoryStore extends Disposable {
-
 	readonly entries: BrowserHistoryEntriesStore;
 	readonly favicons: BrowserFaviconsStore;
 
@@ -290,10 +285,12 @@ export class BrowserHistoryStore extends Disposable {
 		this.entries = this._register(new BrowserHistoryEntriesStore(maxEntries));
 		this.favicons = this._register(new BrowserFaviconsStore());
 
-		this._register(this.entries.onDidChange(() => {
-			this._gcFavicons();
-			this._onDidChange.fire();
-		}));
+		this._register(
+			this.entries.onDidChange(() => {
+				this._gcFavicons();
+				this._onDidChange.fire();
+			})
+		);
 		this._register(this.favicons.onDidChange(() => this._onDidChange.fire()));
 	}
 
@@ -335,7 +332,7 @@ export class BrowserHistoryStore extends Disposable {
 			},
 			delete: () => {
 				this.entries.delete(id);
-			},
+			}
 		};
 	}
 
@@ -355,10 +352,12 @@ function isValidEntry(value: unknown): value is ISerializedBrowserHistoryEntry {
 		return false;
 	}
 	const e = value as ISerializedBrowserHistoryEntry;
-	return typeof e.id === 'number'
-		&& typeof e.url === 'string'
-		&& typeof e.time === 'number'
-		&& typeof e.title === 'string'
-		&& (e.icon === undefined || typeof e.icon === 'string')
-		&& (e.explicit === undefined || e.explicit === true);
+	return (
+		typeof e.id === 'number' &&
+		typeof e.url === 'string' &&
+		typeof e.time === 'number' &&
+		typeof e.title === 'string' &&
+		(e.icon === undefined || typeof e.icon === 'string') &&
+		(e.explicit === undefined || e.explicit === true)
+	);
 }

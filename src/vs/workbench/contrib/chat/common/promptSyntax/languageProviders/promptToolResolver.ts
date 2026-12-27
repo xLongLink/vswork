@@ -23,33 +23,47 @@ export interface IAgentFileToolCatalogue {
 	readonly isResolved: boolean;
 }
 
-export async function resolveAgentFileTools(target: Target, harnessService: ICustomizationHarnessService, logService: ILogService, token: CancellationToken): Promise<IAgentFileToolCatalogue> {
+export async function resolveAgentFileTools(
+	target: Target,
+	harnessService: ICustomizationHarnessService,
+	logService: ILogService,
+	token: CancellationToken
+): Promise<IAgentFileToolCatalogue> {
 	const descriptors = resolveMatchingAgentFileHarnesses(target, harnessService);
-	const inventories = await Promise.all(descriptors.map(async descriptor => {
-		const itemProvider = descriptor.itemProvider;
-		if (!itemProvider?.provideAgentFileTools) {
-			return undefined;
-		}
-		try {
-			return await itemProvider.provideAgentFileTools(harnessService.getSessionResourceForHarness(descriptor.id), token);
-		} catch (error) {
-			logService.warn(`[AgentFileTools] Failed to resolve tools for harness '${descriptor.id}': ${getErrorMessage(error)}`);
-			return undefined;
-		}
-	}));
+	const inventories = await Promise.all(
+		descriptors.map(async descriptor => {
+			const itemProvider = descriptor.itemProvider;
+			if (!itemProvider?.provideAgentFileTools) {
+				return undefined;
+			}
+			try {
+				return await itemProvider.provideAgentFileTools(harnessService.getSessionResourceForHarness(descriptor.id), token);
+			} catch (error) {
+				logService.warn(`[AgentFileTools] Failed to resolve tools for harness '${descriptor.id}': ${getErrorMessage(error)}`);
+				return undefined;
+			}
+		})
+	);
 	const tools: IAgentFileTool[] = [
 		...knownGithubCopilotTools.map(tool => ({ ...tool, availability: 'available' as const, harnessId: 'github-copilot' })),
 		{ name: '*', availability: 'available', harnessId: 'github-copilot' },
-		...knownGithubCopilotToolNamespaces.map(tool => ({ ...tool, availability: 'available' as const, harnessId: 'github-copilot' })),
+		...knownGithubCopilotToolNamespaces.map(tool => ({ ...tool, availability: 'available' as const, harnessId: 'github-copilot' }))
 	];
 	const staticToolNames = new Set(tools.map(tool => tool.name));
-	tools.push(...inventories.flatMap((inventory, index) => inventory?.filter(tool => !staticToolNames.has(tool.name)).map(tool => ({
-		...tool,
-		harnessId: descriptors[index].id,
-	})) ?? []));
+	tools.push(
+		...inventories.flatMap(
+			(inventory, index) =>
+				inventory
+					?.filter(tool => !staticToolNames.has(tool.name))
+					.map(tool => ({
+						...tool,
+						harnessId: descriptors[index].id
+					})) ?? []
+		)
+	);
 	return {
 		tools,
-		isResolved: descriptors.length > 0 && inventories.every(inventory => inventory !== undefined),
+		isResolved: descriptors.length > 0 && inventories.every(inventory => inventory !== undefined)
 	};
 }
 

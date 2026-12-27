@@ -17,7 +17,14 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { VSBuffer } from '../../../../../../base/common/buffer.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { FileService } from '../../../../../../platform/files/common/fileService.js';
-import { FilePermission, FileSystemProviderCapabilities, FileType, IFileService, IFileWriteOptions, IStat } from '../../../../../../platform/files/common/files.js';
+import {
+	FilePermission,
+	FileSystemProviderCapabilities,
+	FileType,
+	IFileService,
+	IFileWriteOptions,
+	IStat
+} from '../../../../../../platform/files/common/files.js';
 import { InMemoryFileSystemProvider } from '../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
 import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
 import { McpServerType, type IMcpServerConfiguration } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
@@ -25,7 +32,12 @@ import { CustomizationEnablementKind, type SessionActiveClient } from '../../../
 import { parsePlugin } from '../../../../../../platform/agentPlugins/common/pluginParsers.js';
 import { isClientPluginStandalone } from '../../../../../../platform/agentHost/common/meta/clientPluginCustomizationMeta.js';
 import { SYNCED_CUSTOMIZATION_EXECUTABLES } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
-import { type ISyncableMcpServer, type ISyncedCustomizationBundlerOptions, type ISyncedCustomizationOrigin, SyncedCustomizationBundler } from '../../../browser/agentSessions/agentHost/syncedCustomizationBundler.js';
+import {
+	type ISyncableMcpServer,
+	type ISyncedCustomizationBundlerOptions,
+	type ISyncedCustomizationOrigin,
+	SyncedCustomizationBundler
+} from '../../../browser/agentSessions/agentHost/syncedCustomizationBundler.js';
 import { AgentCustomizationContentExpander } from '../../../browser/agentSessions/agentHost/agentCustomizationContentExpander.js';
 import { IAgentHostFileSystemService, SYNCED_CUSTOMIZATION_SCHEME } from '../../../../../../workbench/services/agentHost/common/agentHostFileSystemService.js';
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
@@ -100,7 +112,7 @@ class TestInMemoryFileSystemProvider extends InMemoryFileSystemProvider {
 				...stat,
 				mtime: this.fixedMtime ?? stat.mtime,
 				type: this.symbolicLinks.has(resource) ? stat.type | FileType.SymbolicLink : stat.type,
-				permissions: this.executableFiles.has(resource) ? FilePermission.Executable : stat.permissions,
+				permissions: this.executableFiles.has(resource) ? FilePermission.Executable : stat.permissions
 			};
 		} finally {
 			this.activeStats--;
@@ -117,7 +129,6 @@ class TestInMemoryFileSystemProvider extends InMemoryFileSystemProvider {
 }
 
 suite('SyncedCustomizationBundler', () => {
-
 	const disposables = new DisposableStore();
 	let fileService: FileService;
 	let memFs: TestInMemoryFileSystemProvider;
@@ -127,7 +138,7 @@ suite('SyncedCustomizationBundler', () => {
 	const enabledMcpServer = (name: string, configuration: IMcpServerConfiguration): ISyncableMcpServer => ({
 		name,
 		configuration,
-		enablement: [{ kind: CustomizationEnablementKind.Global, enabled: true }],
+		enablement: [{ kind: CustomizationEnablementKind.Global, enabled: true }]
 	});
 
 	setup(() => {
@@ -142,7 +153,11 @@ suite('SyncedCustomizationBundler', () => {
 		instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(IFileService, fileService);
 		instantiationService.stub(ILogService, new NullLogService());
-		instantiationService.stub(IAgentHostFileSystemService, { ensureSyncedCustomizationProvider() { /* already registered above */ } });
+		instantiationService.stub(IAgentHostFileSystemService, {
+			ensureSyncedCustomizationProvider() {
+				/* already registered above */
+			}
+		});
 	});
 
 	teardown(() => {
@@ -168,11 +183,13 @@ suite('SyncedCustomizationBundler', () => {
 	}
 
 	function serializeOrigin(origin: ISyncedCustomizationOrigin | undefined) {
-		return origin && {
-			...origin,
-			uri: origin.uri.toString(),
-			pluginUri: origin.pluginUri?.toString(),
-		};
+		return (
+			origin && {
+				...origin,
+				uri: origin.uri.toString(),
+				pluginUri: origin.pluginUri?.toString()
+			}
+		);
 	}
 
 	test('returns undefined for empty file list', async () => {
@@ -214,10 +231,15 @@ suite('SyncedCustomizationBundler', () => {
 		const changed = await bundler.bundle([{ ...file, content: `${file.content}\nUse view.` }]);
 		const bundledUri = URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/images.mdc' });
 		const content = await fileService.readFile(bundledUri);
-		assert.deepStrictEqual({
-			content: content.value.toString(), reused: first?.ref.nonce === second?.ref.nonce, changed: first?.ref.nonce !== changed?.ref.nonce,
-			source: bundler.getOrigin(bundledUri)?.uri.toString(),
-		}, { content: `${file.content}\nUse view.`, reused: true, changed: true, source: bundledUri.toString() });
+		assert.deepStrictEqual(
+			{
+				content: content.value.toString(),
+				reused: first?.ref.nonce === second?.ref.nonce,
+				changed: first?.ref.nonce !== changed?.ref.nonce,
+				source: bundler.getOrigin(bundledUri)?.uri.toString()
+			},
+			{ content: `${file.content}\nUse view.`, reused: true, changed: true, source: bundledUri.toString() }
+		);
 	});
 
 	test('bundles files into correct directories by type', async () => {
@@ -231,7 +253,7 @@ suite('SyncedCustomizationBundler', () => {
 			{ uri: instrUri, type: PromptsType.instructions },
 			{ uri: promptUri, type: PromptsType.prompt },
 			{ uri: agentUri, type: PromptsType.agent, source: AICustomizationSources.extension },
-			{ uri: skillUri, type: PromptsType.skill },
+			{ uri: skillUri, type: PromptsType.skill }
 		]);
 		assert.ok(result);
 
@@ -253,61 +275,88 @@ suite('SyncedCustomizationBundler', () => {
 	for (const hasName of [true, false]) {
 		test(`preserves colliding agent files and their ${hasName ? 'authored' : 'file-derived'} names`, async () => {
 			const bundler = createBundler('test-agent', { preserveAgentFileCollisions: true });
-			const files = await Promise.all(['first', 'second'].map(async extensionId => ({
-				uri: await seedFile(`/extensions/${extensionId}/reviewer.agent.md`, `${hasName ? '---\nname: Reviewer\n---\n' : ''}${extensionId}`),
-				type: PromptsType.agent,
-				source: AICustomizationSources.extension,
-				extensionId,
-			})));
+			const files = await Promise.all(
+				['first', 'second'].map(async extensionId => ({
+					uri: await seedFile(`/extensions/${extensionId}/reviewer.agent.md`, `${hasName ? '---\nname: Reviewer\n---\n' : ''}${extensionId}`),
+					type: PromptsType.agent,
+					source: AICustomizationSources.extension,
+					extensionId
+				}))
+			);
 			const result = await bundler.bundle(files);
 			assert.ok(result);
 			const root = URI.parse(result.ref.uri);
-			const parsed = await parsePlugin(root, fileService, undefined, URI.from({ scheme: Schemas.inMemory, path: '/home' }), root, { deduplicateAgentsByName: false });
-			const expanded = await new AgentCustomizationContentExpander(fileService, new NullLogService())
-				.expandPluginContents(root, 'syncedFromClient', true, AICustomizationSources.extension, undefined, CancellationToken.None);
-			const agents = await Promise.all(parsed.agents.map(async agent => ({
-				name: agent.name,
-				source: serializeOrigin(bundler.getOrigin(agent.uri)),
-				content: (await fileService.readFile(agent.uri)).value.toString(),
-			})));
+			const parsed = await parsePlugin(root, fileService, undefined, URI.from({ scheme: Schemas.inMemory, path: '/home' }), root, {
+				deduplicateAgentsByName: false
+			});
+			const expanded = await new AgentCustomizationContentExpander(fileService, new NullLogService()).expandPluginContents(
+				root,
+				'syncedFromClient',
+				true,
+				AICustomizationSources.extension,
+				undefined,
+				CancellationToken.None
+			);
+			const agents = await Promise.all(
+				parsed.agents.map(async agent => ({
+					name: agent.name,
+					source: serializeOrigin(bundler.getOrigin(agent.uri)),
+					content: (await fileService.readFile(agent.uri)).value.toString()
+				}))
+			);
 			const destinations = files.map(file => bundler.getSyncedUri(file.uri)?.toString());
 			const reordered = await bundler.bundle(files.slice().reverse());
-			assert.deepStrictEqual({
-				agents: agents.sort((a, b) => a.content.localeCompare(b.content)),
-				expanded: expanded.map(item => ({ name: item.name, source: bundler.getOrigin(item.uri)?.uri.toString() }))
-					.sort((a, b) => (a.source ?? '').localeCompare(b.source ?? '')),
-				destinationsDistinct: new Set(destinations).size,
-				destinationsStable: files.map(file => bundler.getSyncedUri(file.uri)?.toString()),
-				nonce: reordered?.ref.nonce,
-			}, {
-				agents: files.map(file => ({
-					name: hasName ? 'Reviewer' : 'reviewer',
-					source: { uri: file.uri.toString(), source: 'extension', extensionId: file.extensionId, extensionLabel: undefined, pluginUri: undefined },
-					content: `${hasName ? '---\nname: Reviewer\n---\n' : ''}${file.extensionId}`,
-				})),
-				expanded: files.map(file => ({ name: hasName ? 'Reviewer' : 'reviewer', source: file.uri.toString() })),
-				destinationsDistinct: 2,
-				destinationsStable: destinations,
-				nonce: result.ref.nonce,
-			});
+			assert.deepStrictEqual(
+				{
+					agents: agents.sort((a, b) => a.content.localeCompare(b.content)),
+					expanded: expanded
+						.map(item => ({ name: item.name, source: bundler.getOrigin(item.uri)?.uri.toString() }))
+						.sort((a, b) => (a.source ?? '').localeCompare(b.source ?? '')),
+					destinationsDistinct: new Set(destinations).size,
+					destinationsStable: files.map(file => bundler.getSyncedUri(file.uri)?.toString()),
+					nonce: reordered?.ref.nonce
+				},
+				{
+					agents: files.map(file => ({
+						name: hasName ? 'Reviewer' : 'reviewer',
+						source: {
+							uri: file.uri.toString(),
+							source: 'extension',
+							extensionId: file.extensionId,
+							extensionLabel: undefined,
+							pluginUri: undefined
+						},
+						content: `${hasName ? '---\nname: Reviewer\n---\n' : ''}${file.extensionId}`
+					})),
+					expanded: files.map(file => ({ name: hasName ? 'Reviewer' : 'reviewer', source: file.uri.toString() })),
+					destinationsDistinct: 2,
+					destinationsStable: destinations,
+					nonce: result.ref.nonce
+				}
+			);
 		});
 	}
 
 	test('preserves legacy flat selections and nonces for uniquely named Copilot agents', async () => {
-		const files = await Promise.all(['reviewer', 'planner'].map(async name => ({
-			uri: await seedFile(`/extension/${name}.agent.md`, `---\nname: ${name}\n---\nPrompt`),
-			type: PromptsType.agent,
-			source: AICustomizationSources.extension,
-		})));
+		const files = await Promise.all(
+			['reviewer', 'planner'].map(async name => ({
+				uri: await seedFile(`/extension/${name}.agent.md`, `---\nname: ${name}\n---\nPrompt`),
+				type: PromptsType.agent,
+				source: AICustomizationSources.extension
+			}))
+		);
 		const legacy = createBundler('legacy');
 		const before = await legacy.bundle(files);
 		const selections = files.map(file => legacy.getSyncedUri(file.uri)?.toString());
 		const copilot = createBundler('legacy', { preserveAgentFileCollisions: true });
 		const after = await copilot.bundle(files);
-		assert.deepStrictEqual({
-			nonce: after?.ref.nonce,
-			selections: files.map(file => copilot.getSyncedUri(file.uri)?.toString()),
-		}, { nonce: before?.ref.nonce, selections });
+		assert.deepStrictEqual(
+			{
+				nonce: after?.ref.nonce,
+				selections: files.map(file => copilot.getSyncedUri(file.uri)?.toString())
+			},
+			{ nonce: before?.ref.nonce, selections }
+		);
 	});
 
 	test('keeps the existing flat agent layout for consumers that do not opt in', async () => {
@@ -326,7 +375,7 @@ suite('SyncedCustomizationBundler', () => {
 		const result = await bundler.bundle([
 			{ uri: skillA, type: PromptsType.skill },
 			{ uri: skillB, type: PromptsType.skill },
-			{ uri: skillC, type: PromptsType.skill },
+			{ uri: skillC, type: PromptsType.skill }
 		]);
 		assert.ok(result);
 
@@ -359,32 +408,42 @@ suite('SyncedCustomizationBundler', () => {
 		const referenceUri = URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/my-skill/references/notes.md' });
 		const reference = await fileService.readFile(referenceUri);
 		const script = await fileService.readFile(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/my-skill/scripts/run.sh' }));
-		const template = await fileService.readFile(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/my-skill/assets/templates/default.txt' }));
-		assert.deepStrictEqual({
-			reference: reference.value.toString(),
-			script: script.value.toString(),
-			template: template.value.toString(),
-			gitMetadataExists: await fileService.exists(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/my-skill/.git/config' })),
-			nodeModuleExists: await fileService.exists(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/my-skill/node_modules/dependency/index.js' })),
-			outsideExists: await fileService.exists(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/outside.md' })),
-		}, {
-			reference: 'reference content',
-			script: 'script content',
-			template: 'template content',
-			gitMetadataExists: false,
-			nodeModuleExists: false,
-			outsideExists: false,
-		});
+		const template = await fileService.readFile(
+			URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/my-skill/assets/templates/default.txt' })
+		);
+		assert.deepStrictEqual(
+			{
+				reference: reference.value.toString(),
+				script: script.value.toString(),
+				template: template.value.toString(),
+				gitMetadataExists: await fileService.exists(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/my-skill/.git/config' })),
+				nodeModuleExists: await fileService.exists(
+					URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/my-skill/node_modules/dependency/index.js' })
+				),
+				outsideExists: await fileService.exists(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/outside.md' }))
+			},
+			{
+				reference: 'reference content',
+				script: 'script content',
+				template: 'template content',
+				gitMetadataExists: false,
+				nodeModuleExists: false,
+				outsideExists: false
+			}
+		);
 
 		await fileService.writeFile(referenceSource, VSBuffer.fromString('updated reference'));
 		const after = await fileService.stat(referenceSource);
-		assert.deepStrictEqual({
-			before: { mtime: before.mtime, size: before.size },
-			after: { mtime: after.mtime, size: after.size },
-		}, {
-			before: { mtime: 1, size: 17 },
-			after: { mtime: 1, size: 17 },
-		});
+		assert.deepStrictEqual(
+			{
+				before: { mtime: before.mtime, size: before.size },
+				after: { mtime: after.mtime, size: after.size }
+			},
+			{
+				before: { mtime: 1, size: 17 },
+				after: { mtime: 1, size: 17 }
+			}
+		);
 		const updatedResult = await bundler.bundle([{ uri: skill, type: PromptsType.skill }]);
 		assert.notStrictEqual(updatedResult!.ref.nonce, result.ref.nonce);
 		assert.strictEqual((await fileService.readFile(referenceUri)).value.toString(), 'updated reference');
@@ -403,12 +462,15 @@ suite('SyncedCustomizationBundler', () => {
 		const executable = JSON.parse((await fileService.readFile(metadata)).value.toString());
 		memFs.setExecutable(script, false);
 		const third = await bundler.bundle(files);
-		assert.deepStrictEqual({
-			executable,
-			changed: first?.ref.nonce !== second?.ref.nonce,
-			reverted: first?.ref.nonce === third?.ref.nonce,
-			after: JSON.parse((await fileService.readFile(metadata)).value.toString()),
-		}, { executable: ['skills/my-skill/scripts/run'], changed: true, reverted: true, after: [] });
+		assert.deepStrictEqual(
+			{
+				executable,
+				changed: first?.ref.nonce !== second?.ref.nonce,
+				reverted: first?.ref.nonce === third?.ref.nonce,
+				after: JSON.parse((await fileService.readFile(metadata)).value.toString())
+			},
+			{ executable: ['skills/my-skill/scripts/run'], changed: true, reverted: true, after: [] }
+		);
 	});
 
 	test('excludes worktree metadata files from skill directories', async () => {
@@ -418,10 +480,15 @@ suite('SyncedCustomizationBundler', () => {
 
 		await bundler.bundle([{ uri: skill, type: PromptsType.skill }]);
 
-		assert.strictEqual(await fileService.exists(URI.from({
-			scheme: SYNCED_CUSTOMIZATION_SCHEME,
-			path: '/test-agent/skills/worktree/.git',
-		})), false);
+		assert.strictEqual(
+			await fileService.exists(
+				URI.from({
+					scheme: SYNCED_CUSTOMIZATION_SCHEME,
+					path: '/test-agent/skills/worktree/.git'
+				})
+			),
+			false
+		);
 	});
 
 	test('excludes files ignored by .gitignore files in skill directories', async () => {
@@ -443,27 +510,30 @@ suite('SyncedCustomizationBundler', () => {
 		const updated = await bundler.bundle([{ uri: skill, type: PromptsType.skill }]);
 
 		const synced = (path: string) => fileService.exists(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: `/test-agent/skills/triage/${path}` }));
-		assert.deepStrictEqual({
-			cache: await synced('cache/data.ndjson'),
-			bytecode: await synced('scripts/run.pyc'),
-			nestedIgnored: await synced('references/draft.md'),
-			inheritedIgnored: await synced('references/old.pyc'),
-			nestedAnchoredIgnored: await synced('references/local.md'),
-			nestedAnchoredDeeper: await synced('references/notes/local.md'),
-			script: await synced('scripts/run.py'),
-			reference: await synced('references/guide.md'),
-			nonceUnchanged: updated?.ref.nonce === result?.ref.nonce,
-		}, {
-			cache: false,
-			bytecode: false,
-			nestedIgnored: false,
-			inheritedIgnored: false,
-			nestedAnchoredIgnored: false,
-			nestedAnchoredDeeper: true,
-			script: true,
-			reference: true,
-			nonceUnchanged: true,
-		});
+		assert.deepStrictEqual(
+			{
+				cache: await synced('cache/data.ndjson'),
+				bytecode: await synced('scripts/run.pyc'),
+				nestedIgnored: await synced('references/draft.md'),
+				inheritedIgnored: await synced('references/old.pyc'),
+				nestedAnchoredIgnored: await synced('references/local.md'),
+				nestedAnchoredDeeper: await synced('references/notes/local.md'),
+				script: await synced('scripts/run.py'),
+				reference: await synced('references/guide.md'),
+				nonceUnchanged: updated?.ref.nonce === result?.ref.nonce
+			},
+			{
+				cache: false,
+				bytecode: false,
+				nestedIgnored: false,
+				inheritedIgnored: false,
+				nestedAnchoredIgnored: false,
+				nestedAnchoredDeeper: true,
+				script: true,
+				reference: true,
+				nonceUnchanged: true
+			}
+		);
 	});
 
 	test('finds a differently cased .gitignore on a case-insensitive source', async () => {
@@ -493,17 +563,20 @@ suite('SyncedCustomizationBundler', () => {
 		await bundler.bundle([{ uri: skill, type: PromptsType.skill }]);
 
 		const synced = (path: string) => fileService.exists(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: `/test-agent/skills/triage/${path}` }));
-		assert.deepStrictEqual({
-			git: await synced('.git'),
-			nodeModules: await synced('node_modules/pkg/index.js'),
-			cache: await synced('cache/data.ndjson'),
-			differentlyCasedAsset: await synced('Cache/asset.txt'),
-		}, {
-			git: false,
-			nodeModules: false,
-			cache: false,
-			differentlyCasedAsset: true,
-		});
+		assert.deepStrictEqual(
+			{
+				git: await synced('.git'),
+				nodeModules: await synced('node_modules/pkg/index.js'),
+				cache: await synced('cache/data.ndjson'),
+				differentlyCasedAsset: await synced('Cache/asset.txt')
+			},
+			{
+				git: false,
+				nodeModules: false,
+				cache: false,
+				differentlyCasedAsset: true
+			}
+		);
 	});
 
 	test('includes a symlinked SKILL.md entrypoint but excludes nested symlinks', async () => {
@@ -517,19 +590,22 @@ suite('SyncedCustomizationBundler', () => {
 
 		const skillDestination = URI.from({
 			scheme: SYNCED_CUSTOMIZATION_SCHEME,
-			path: '/test-agent/skills/symlinks/SKILL.md',
+			path: '/test-agent/skills/symlinks/SKILL.md'
 		});
 		const nestedDestination = URI.from({
 			scheme: SYNCED_CUSTOMIZATION_SCHEME,
-			path: '/test-agent/skills/symlinks/references/linked.md',
+			path: '/test-agent/skills/symlinks/references/linked.md'
 		});
-		assert.deepStrictEqual({
-			skill: (await fileService.readFile(skillDestination)).value.toString(),
-			nestedExists: await fileService.exists(nestedDestination),
-		}, {
-			skill: 'skill content',
-			nestedExists: false,
-		});
+		assert.deepStrictEqual(
+			{
+				skill: (await fileService.readFile(skillDestination)).value.toString(),
+				nestedExists: await fileService.exists(nestedDestination)
+			},
+			{
+				skill: 'skill content',
+				nestedExists: false
+			}
+		);
 	});
 
 	test('rebuilds when nested skill resources are added or removed', async () => {
@@ -541,21 +617,24 @@ suite('SyncedCustomizationBundler', () => {
 		const second = await bundler.bundle([{ uri: skill, type: PromptsType.skill }]);
 		const destination = URI.from({
 			scheme: SYNCED_CUSTOMIZATION_SCHEME,
-			path: '/test-agent/skills/evolving/references/notes.md',
+			path: '/test-agent/skills/evolving/references/notes.md'
 		});
 
 		await fileService.del(added);
 		const third = await bundler.bundle([{ uri: skill, type: PromptsType.skill }]);
 
-		assert.deepStrictEqual({
-			addedNonceChanged: second!.ref.nonce !== first!.ref.nonce,
-			removedNonceChanged: third!.ref.nonce !== second!.ref.nonce,
-			destinationExists: await fileService.exists(destination),
-		}, {
-			addedNonceChanged: true,
-			removedNonceChanged: true,
-			destinationExists: false,
-		});
+		assert.deepStrictEqual(
+			{
+				addedNonceChanged: second!.ref.nonce !== first!.ref.nonce,
+				removedNonceChanged: third!.ref.nonce !== second!.ref.nonce,
+				destinationExists: await fileService.exists(destination)
+			},
+			{
+				addedNonceChanged: true,
+				removedNonceChanged: true,
+				destinationExists: false
+			}
+		);
 	});
 
 	test('limits concurrent skill filesystem operations', async () => {
@@ -640,24 +719,37 @@ suite('SyncedCustomizationBundler', () => {
 
 		await bundler.bundle([{ uri: skill, type: PromptsType.skill }]);
 
-		assert.deepStrictEqual({
-			skill: (await fileService.readFile(URI.from({
-				scheme: SYNCED_CUSTOMIZATION_SCHEME,
-				path: '/test-agent/skills/unreadable/SKILL.md',
-			}))).value.toString(),
-			available: (await fileService.readFile(URI.from({
-				scheme: SYNCED_CUSTOMIZATION_SCHEME,
-				path: '/test-agent/skills/unreadable/references/available.md',
-			}))).value.toString(),
-			unavailableExists: await fileService.exists(URI.from({
-				scheme: SYNCED_CUSTOMIZATION_SCHEME,
-				path: '/test-agent/skills/unreadable/references/unavailable.md',
-			})),
-		}, {
-			skill: 'skill content',
-			available: 'available content',
-			unavailableExists: false,
-		});
+		assert.deepStrictEqual(
+			{
+				skill: (
+					await fileService.readFile(
+						URI.from({
+							scheme: SYNCED_CUSTOMIZATION_SCHEME,
+							path: '/test-agent/skills/unreadable/SKILL.md'
+						})
+					)
+				).value.toString(),
+				available: (
+					await fileService.readFile(
+						URI.from({
+							scheme: SYNCED_CUSTOMIZATION_SCHEME,
+							path: '/test-agent/skills/unreadable/references/available.md'
+						})
+					)
+				).value.toString(),
+				unavailableExists: await fileService.exists(
+					URI.from({
+						scheme: SYNCED_CUSTOMIZATION_SCHEME,
+						path: '/test-agent/skills/unreadable/references/unavailable.md'
+					})
+				)
+			},
+			{
+				skill: 'skill content',
+				available: 'available content',
+				unavailableExists: false
+			}
+		);
 	});
 
 	test('bundles binary skill resources and invalidates the nonce when content changes', async () => {
@@ -670,12 +762,12 @@ suite('SyncedCustomizationBundler', () => {
 		assert.ok(result);
 
 		const binaryDest = URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/binary/assets/data.bin' });
-		assert.deepStrictEqual([...((await fileService.readFile(binaryDest)).value.buffer)], [0x80]);
+		assert.deepStrictEqual([...(await fileService.readFile(binaryDest)).value.buffer], [0x80]);
 
 		await fileService.writeFile(binary, VSBuffer.fromByteArray([0x81]));
 		const updatedResult = await bundler.bundle([{ uri: skill, type: PromptsType.skill }]);
 		assert.notStrictEqual(updatedResult!.ref.nonce, result.ref.nonce);
-		assert.deepStrictEqual([...((await fileService.readFile(binaryDest)).value.buffer)], [0x81]);
+		assert.deepStrictEqual([...(await fileService.readFile(binaryDest)).value.buffer], [0x81]);
 	});
 
 	test('writes plugin manifest', async () => {
@@ -694,23 +786,29 @@ suite('SyncedCustomizationBundler', () => {
 		const bundler = createBundler('test-agent-standalone', { standalone: true });
 		const skill = await seedFile('/test/my-skill/SKILL.md', 'skill');
 
-		const result = await bundler.bundle([{ uri: skill, type: PromptsType.skill }], [enabledMcpServer('srv', { type: McpServerType.LOCAL, command: 'srv' })]);
+		const result = await bundler.bundle(
+			[{ uri: skill, type: PromptsType.skill }],
+			[enabledMcpServer('srv', { type: McpServerType.LOCAL, command: 'srv' })]
+		);
 
 		const manifestUri = URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent-standalone/.plugin/plugin.json' });
-		assert.deepStrictEqual({
-			name: result?.ref.name,
-			standalone: result && isClientPluginStandalone(result.ref),
-			meta: result?.ref._meta,
-			manifestName: JSON.parse((await fileService.readFile(manifestUri)).value.toString()).name,
-		}, {
-			name: 'VS Code Standalone Customizations',
-			standalone: true,
-			meta: {
-				'vscode.standaloneCustomizations': true,
-				mcpDefaultCwds: { srv: null },
+		assert.deepStrictEqual(
+			{
+				name: result?.ref.name,
+				standalone: result && isClientPluginStandalone(result.ref),
+				meta: result?.ref._meta,
+				manifestName: JSON.parse((await fileService.readFile(manifestUri)).value.toString()).name
 			},
-			manifestName: 'VS Code Standalone Customizations',
-		});
+			{
+				name: 'VS Code Standalone Customizations',
+				standalone: true,
+				meta: {
+					'vscode.standaloneCustomizations': true,
+					mcpDefaultCwds: { srv: null }
+				},
+				manifestName: 'VS Code Standalone Customizations'
+			}
+		);
 	});
 
 	for (const kind of ['ordinary', 'standalone', 'mcp'] as const) {
@@ -718,29 +816,32 @@ suite('SyncedCustomizationBundler', () => {
 			const bundler = createBundler(`test-agent-${kind}`, { standalone: kind === 'standalone' });
 			const uri = await seedFile('/test/wire-stable.instructions.md', 'First instructions');
 			const files = [{ uri, type: PromptsType.instructions }];
-			const mcpServers = kind === 'mcp'
-				? [enabledMcpServer('srv', { type: McpServerType.LOCAL, command: 'srv' })]
-				: [];
+			const mcpServers = kind === 'mcp' ? [enabledMcpServer('srv', { type: McpServerType.LOCAL, command: 'srv' })] : [];
 			const first = await bundler.bundle(files, mcpServers);
 			const reused = await bundler.bundle(files, mcpServers);
 			await fileService.writeFile(uri, VSBuffer.fromString('Updated instructions'));
 			const updated = await bundler.bundle(files, mcpServers);
 			assert.ok(first && reused && updated);
 			const clients: SessionActiveClient[] = [first, reused, updated].map(result => ({
-				clientId: 'test-client', tools: [], customizations: [result.ref],
+				clientId: 'test-client',
+				tools: [],
+				customizations: [result.ref]
 			}));
 			const echoed: SessionActiveClient[] = JSON.parse(JSON.stringify(clients));
-			assert.deepStrictEqual({
-				echoed,
-				hasMetadata: [first, reused, updated].map(result => Object.hasOwn(result.ref, '_meta')),
-				reusedNonce: reused.ref.nonce === first.ref.nonce,
-				updatedNonce: updated.ref.nonce !== first.ref.nonce,
-			}, {
-				echoed: clients,
-				hasMetadata: Array(3).fill(kind !== 'ordinary'),
-				reusedNonce: true,
-				updatedNonce: true,
-			});
+			assert.deepStrictEqual(
+				{
+					echoed,
+					hasMetadata: [first, reused, updated].map(result => Object.hasOwn(result.ref, '_meta')),
+					reusedNonce: reused.ref.nonce === first.ref.nonce,
+					updatedNonce: updated.ref.nonce !== first.ref.nonce
+				},
+				{
+					echoed: clients,
+					hasMetadata: Array(3).fill(kind !== 'ordinary'),
+					reusedNonce: true,
+					updatedNonce: true
+				}
+			);
 		});
 	}
 
@@ -772,13 +873,16 @@ suite('SyncedCustomizationBundler', () => {
 		await fileService.writeFile(uri, VSBuffer.fromString('v2'));
 		const result2 = await bundler.bundle([{ uri, type: PromptsType.instructions }]);
 
-		assert.deepStrictEqual({
-			nonceChanged: result2!.ref.nonce !== result1!.ref.nonce,
-			content: (await fileService.readFile(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/changing.md' }))).value.toString(),
-		}, {
-			nonceChanged: true,
-			content: 'v2',
-		});
+		assert.deepStrictEqual(
+			{
+				nonceChanged: result2!.ref.nonce !== result1!.ref.nonce,
+				content: (await fileService.readFile(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/changing.md' }))).value.toString()
+			},
+			{
+				nonceChanged: true,
+				content: 'v2'
+			}
+		);
 	});
 
 	test('nonce is order-independent', async () => {
@@ -788,11 +892,11 @@ suite('SyncedCustomizationBundler', () => {
 
 		const result1 = await bundler.bundle([
 			{ uri: uriA, type: PromptsType.instructions },
-			{ uri: uriB, type: PromptsType.instructions },
+			{ uri: uriB, type: PromptsType.instructions }
 		]);
 		const result2 = await bundler.bundle([
 			{ uri: uriB, type: PromptsType.instructions },
-			{ uri: uriA, type: PromptsType.instructions },
+			{ uri: uriA, type: PromptsType.instructions }
 		]);
 		assert.strictEqual(result1!.ref.nonce, result2!.ref.nonce);
 	});
@@ -830,7 +934,7 @@ suite('SyncedCustomizationBundler', () => {
 
 		const result = await bundler.bundle([
 			{ uri: skillA, type: PromptsType.skill },
-			{ uri: skillB, type: PromptsType.skill },
+			{ uri: skillB, type: PromptsType.skill }
 		]);
 		assert.ok(result);
 
@@ -860,7 +964,7 @@ suite('SyncedCustomizationBundler', () => {
 
 		const result = await bundler.bundle([
 			{ uri: skillDir, type: PromptsType.skill },
-			{ uri: skillFlat, type: PromptsType.skill },
+			{ uri: skillFlat, type: PromptsType.skill }
 		]);
 		assert.ok(result);
 
@@ -929,19 +1033,22 @@ suite('SyncedCustomizationBundler', () => {
 		const result2 = await bundler.bundle([{ uri, type: PromptsType.instructions }]);
 		const sourceReads = readFile.callCount;
 
-		assert.deepStrictEqual({
-			reused: result2 === result1,
-			sourceReads,
-			writes: writeFile.callCount,
-			deletes: del.callCount,
-			sentinel: (await fileService.readFile(sentinel)).value.toString(),
-		}, {
-			reused: true,
-			sourceReads: 1,
-			writes: 0,
-			deletes: 0,
-			sentinel: 'keep me',
-		});
+		assert.deepStrictEqual(
+			{
+				reused: result2 === result1,
+				sourceReads,
+				writes: writeFile.callCount,
+				deletes: del.callCount,
+				sentinel: (await fileService.readFile(sentinel)).value.toString()
+			},
+			{
+				reused: true,
+				sourceReads: 1,
+				writes: 0,
+				deletes: 0,
+				sentinel: 'keep me'
+			}
+		);
 	});
 
 	test('avoids redundant stats for flat files and skill entrypoints on rebundle', async () => {
@@ -952,13 +1059,13 @@ suite('SyncedCustomizationBundler', () => {
 		const stat = sinon.spy(memFs, 'stat');
 		const files = [
 			{ uri: flat, type: PromptsType.instructions },
-			{ uri: skill, type: PromptsType.skill },
+			{ uri: skill, type: PromptsType.skill }
 		];
 		const countStats = (resource: URI) => stat.getCalls().filter(call => isEqual(call.args[0], resource)).length;
 		const statCounts = () => ({
 			flat: countStats(flat),
 			skill: countStats(skill),
-			reference: countStats(reference),
+			reference: countStats(reference)
 		});
 
 		const first = await bundler.bundle(files);
@@ -966,15 +1073,18 @@ suite('SyncedCustomizationBundler', () => {
 		stat.resetHistory();
 		const second = await bundler.bundle(files);
 
-		assert.deepStrictEqual({
-			initialStats,
-			rebundleStats: statCounts(),
-			reused: second === first,
-		}, {
-			initialStats: { flat: 1, skill: 2, reference: 2 },
-			rebundleStats: { flat: 1, skill: 2, reference: 2 },
-			reused: true,
-		});
+		assert.deepStrictEqual(
+			{
+				initialStats,
+				rebundleStats: statCounts(),
+				reused: second === first
+			},
+			{
+				initialStats: { flat: 1, skill: 2, reference: 2 },
+				rebundleStats: { flat: 1, skill: 2, reference: 2 },
+				reused: true
+			}
+		);
 	});
 
 	test('reused bundle refreshes origins when source metadata and content are unchanged', async () => {
@@ -989,17 +1099,20 @@ suite('SyncedCustomizationBundler', () => {
 		const result2 = await bundler.bundle([{ uri: second, type: PromptsType.instructions, source: 'plugin' }]);
 		const destination = URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/rule.md' });
 
-		assert.deepStrictEqual({
-			reused: result2 === result1,
-			origin: serializeOrigin(bundler.getOrigin(destination)),
-			writes: writeFile.callCount,
-			deletes: del.callCount,
-		}, {
-			reused: true,
-			origin: { uri: second.toString(), source: 'plugin', extensionId: undefined, extensionLabel: undefined, pluginUri: undefined },
-			writes: 0,
-			deletes: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				reused: result2 === result1,
+				origin: serializeOrigin(bundler.getOrigin(destination)),
+				writes: writeFile.callCount,
+				deletes: del.callCount
+			},
+			{
+				reused: true,
+				origin: { uri: second.toString(), source: 'plugin', extensionId: undefined, extensionLabel: undefined, pluginUri: undefined },
+				writes: 0,
+				deletes: 0
+			}
+		);
 	});
 
 	test('reused bundle updates child enablement without rewriting unchanged content', async () => {
@@ -1010,26 +1123,34 @@ suite('SyncedCustomizationBundler', () => {
 		const writeFile = sinon.spy(fileService, 'writeFile');
 		const del = sinon.spy(fileService, 'del');
 
-		const result2 = await bundler.bundle([{ uri, type: PromptsType.instructions }], [{
-			...server,
-			enablement: [{ kind: CustomizationEnablementKind.Global, enabled: false }],
-		}]);
+		const result2 = await bundler.bundle(
+			[{ uri, type: PromptsType.instructions }],
+			[
+				{
+					...server,
+					enablement: [{ kind: CustomizationEnablementKind.Global, enabled: false }]
+				}
+			]
+		);
 
-		assert.deepStrictEqual({
-			nonceUnchanged: result2!.ref.nonce === result1!.ref.nonce,
-			previousEnablement: result1!.ref.childEnablement,
-			enablement: result2!.ref.childEnablement,
-			bundledMcpServer: bundler.isBundledMcpServer(result2!.ref.uri, 'srv'),
-			writes: writeFile.callCount,
-			deletes: del.callCount,
-		}, {
-			nonceUnchanged: true,
-			previousEnablement: { srv: [{ kind: CustomizationEnablementKind.Global, enabled: true }] },
-			enablement: { srv: [{ kind: CustomizationEnablementKind.Global, enabled: false }] },
-			bundledMcpServer: true,
-			writes: 0,
-			deletes: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				nonceUnchanged: result2!.ref.nonce === result1!.ref.nonce,
+				previousEnablement: result1!.ref.childEnablement,
+				enablement: result2!.ref.childEnablement,
+				bundledMcpServer: bundler.isBundledMcpServer(result2!.ref.uri, 'srv'),
+				writes: writeFile.callCount,
+				deletes: del.callCount
+			},
+			{
+				nonceUnchanged: true,
+				previousEnablement: { srv: [{ kind: CustomizationEnablementKind.Global, enabled: true }] },
+				enablement: { srv: [{ kind: CustomizationEnablementKind.Global, enabled: false }] },
+				bundledMcpServer: true,
+				writes: 0,
+				deletes: 0
+			}
+		);
 	});
 
 	test('propagates a read failure without invalidating the previous bundle', async () => {
@@ -1043,13 +1164,16 @@ suite('SyncedCustomizationBundler', () => {
 		readFile.restore();
 		const result2 = await bundler.bundle([{ uri, type: PromptsType.instructions }]);
 
-		assert.deepStrictEqual({
-			reused: result2 === result1,
-			lastNonce: bundler.lastNonce,
-		}, {
-			reused: true,
-			lastNonce: result1!.ref.nonce,
-		});
+		assert.deepStrictEqual(
+			{
+				reused: result2 === result1,
+				lastNonce: bundler.lastNonce
+			},
+			{
+				reused: true,
+				lastNonce: result1!.ref.nonce
+			}
+		);
 	});
 
 	test('normalizes an in-flight read failure on a reused bundle after disposal to cancellation', async () => {
@@ -1145,7 +1269,10 @@ suite('SyncedCustomizationBundler', () => {
 		const result2 = await bundler.bundle([{ uri, type: PromptsType.instructions }]);
 
 		assert.notStrictEqual(result2!.ref.nonce, result1.ref.nonce);
-		assert.strictEqual((await fileService.readFile(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/retry.md' }))).value.toString(), 'version 2');
+		assert.strictEqual(
+			(await fileService.readFile(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/retry.md' }))).value.toString(),
+			'version 2'
+		);
 	});
 
 	test('rewrites a reverted bundle after a write failure', async () => {
@@ -1162,7 +1289,10 @@ suite('SyncedCustomizationBundler', () => {
 		const result2 = await bundler.bundle([{ uri, type: PromptsType.instructions }]);
 
 		assert.strictEqual(result2!.ref.nonce, result1.ref.nonce);
-		assert.strictEqual((await fileService.readFile(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/revert.md' }))).value.toString(), 'v1');
+		assert.strictEqual(
+			(await fileService.readFile(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/revert.md' }))).value.toString(),
+			'v1'
+		);
 	});
 
 	test('reused rebundle still detects a later content change', async () => {
@@ -1202,7 +1332,7 @@ suite('SyncedCustomizationBundler', () => {
 
 		await bundler.bundle([
 			{ uri: uriA, type: PromptsType.instructions },
-			{ uri: uriB, type: PromptsType.instructions },
+			{ uri: uriB, type: PromptsType.instructions }
 		]);
 
 		// Re-bundle with only the first file — the dropped file should be gone.
@@ -1229,7 +1359,7 @@ suite('SyncedCustomizationBundler', () => {
 
 		const parsed = JSON.parse((await fileService.readFile(mcpUri)).value.toString());
 		assert.deepStrictEqual(parsed, {
-			mcpServers: { srv: { type: McpServerType.LOCAL, command: 'v2' } },
+			mcpServers: { srv: { type: McpServerType.LOCAL, command: 'v2' } }
 		});
 	});
 
@@ -1242,7 +1372,7 @@ suite('SyncedCustomizationBundler', () => {
 		const result = await bundler.bundle([
 			{ uri: uriA, type: PromptsType.instructions },
 			{ uri: uriB, type: PromptsType.agent },
-			{ uri: uriC, type: PromptsType.prompt },
+			{ uri: uriC, type: PromptsType.prompt }
 		]);
 		assert.ok(result);
 		assert.ok(result.ref.nonce, 'should produce a nonce reflecting the bundled files');
@@ -1252,10 +1382,13 @@ suite('SyncedCustomizationBundler', () => {
 		const bundler = createBundler();
 		const defaultCwd = URI.parse('vscode-remote://ssh-remote+linux/home/test/workspace');
 
-		const result = await bundler.bundle([], [
-			{ ...enabledMcpServer('my-server', { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'] }), defaultCwd },
-			enabledMcpServer('session-server', { type: McpServerType.LOCAL, command: 'session-server' }),
-		]);
+		const result = await bundler.bundle(
+			[],
+			[
+				{ ...enabledMcpServer('my-server', { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'] }), defaultCwd },
+				enabledMcpServer('session-server', { type: McpServerType.LOCAL, command: 'session-server' })
+			]
+		);
 		assert.ok(result, 'a bundle with only MCP servers should still produce a result');
 
 		const mcpUri = URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/.mcp.json' });
@@ -1263,24 +1396,27 @@ suite('SyncedCustomizationBundler', () => {
 		assert.deepStrictEqual(parsed, {
 			mcpServers: {
 				'my-server': { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'] },
-				'session-server': { type: McpServerType.LOCAL, command: 'session-server' },
-			},
+				'session-server': { type: McpServerType.LOCAL, command: 'session-server' }
+			}
 		});
 		assert.deepStrictEqual(result.ref._meta, {
 			mcpDefaultCwds: {
 				'my-server': defaultCwd.toString(),
-				'session-server': null,
-			},
+				'session-server': null
+			}
 		});
 		assert.deepStrictEqual(result.ref.childEnablement, {
 			'my-server': [{ kind: CustomizationEnablementKind.Global, enabled: true }],
-			'session-server': [{ kind: CustomizationEnablementKind.Global, enabled: true }],
+			'session-server': [{ kind: CustomizationEnablementKind.Global, enabled: true }]
 		});
-		assert.deepStrictEqual([
-			bundler.isBundledMcpServer(result.ref.uri, 'my-server'),
-			bundler.isBundledMcpServer(result.ref.uri, 'other-server'),
-			bundler.isBundledMcpServer('vscode-synced-customization:///other-plugin', 'my-server'),
-		], [true, false, false]);
+		assert.deepStrictEqual(
+			[
+				bundler.isBundledMcpServer(result.ref.uri, 'my-server'),
+				bundler.isBundledMcpServer(result.ref.uri, 'other-server'),
+				bundler.isBundledMcpServer('vscode-synced-customization:///other-plugin', 'my-server')
+			],
+			[true, false, false]
+		);
 	});
 
 	test('MCP server bundle nonce is stable and order-independent', async () => {
@@ -1320,19 +1456,22 @@ suite('SyncedCustomizationBundler', () => {
 		await bundler.bundle([{ uri: replacement, type: PromptsType.agent, source: 'extension' }]);
 		const replacementDestination = bundler.getSyncedUri(replacement);
 		assert.ok(replacementDestination);
-		assert.deepStrictEqual({
-			firstOrigin,
-			oldSource: bundler.getSyncedUri(source),
-			replacementOrigin: bundler.getOrigin(replacementDestination)?.uri.toString(),
-			sameDestination: isEqual(first, replacementDestination),
-			missing: bundler.getSyncedUri(URI.file('/missing.agent.md')),
-		}, {
-			firstOrigin: source.toString(),
-			oldSource: undefined,
-			replacementOrigin: replacement.toString(),
-			sameDestination: true,
-			missing: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				firstOrigin,
+				oldSource: bundler.getSyncedUri(source),
+				replacementOrigin: bundler.getOrigin(replacementDestination)?.uri.toString(),
+				sameDestination: isEqual(first, replacementDestination),
+				missing: bundler.getSyncedUri(URI.file('/missing.agent.md'))
+			},
+			{
+				firstOrigin: source.toString(),
+				oldSource: undefined,
+				replacementOrigin: replacement.toString(),
+				sameDestination: true,
+				missing: undefined
+			}
+		);
 	});
 
 	test('getOrigin recovers provenance of flattened files by synced URI', async () => {
@@ -1344,7 +1483,7 @@ suite('SyncedCustomizationBundler', () => {
 
 		await bundler.bundle([
 			{ uri: extUri, type: PromptsType.instructions, source: 'extension', extensionId: 'pub.ext', extensionLabel: 'Pub Extension' },
-			{ uri: skillMd, type: PromptsType.skill, source: 'plugin', pluginUri },
+			{ uri: skillMd, type: PromptsType.skill, source: 'plugin', pluginUri }
 		]);
 
 		const ruleDest = URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/rule.md' });
@@ -1353,7 +1492,7 @@ suite('SyncedCustomizationBundler', () => {
 			source: 'extension',
 			extensionId: 'pub.ext',
 			extensionLabel: 'Pub Extension',
-			pluginUri: undefined,
+			pluginUri: undefined
 		});
 
 		// Skills preserve their directory: skills/{skillName}/SKILL.md.
@@ -1363,7 +1502,7 @@ suite('SyncedCustomizationBundler', () => {
 			source: 'plugin',
 			extensionId: undefined,
 			extensionLabel: undefined,
-			pluginUri: pluginUri.toString(),
+			pluginUri: pluginUri.toString()
 		});
 
 		const skillReferenceDest = URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/skills/my-skill/references/notes.md' });
@@ -1372,7 +1511,7 @@ suite('SyncedCustomizationBundler', () => {
 			source: 'plugin',
 			extensionId: undefined,
 			extensionLabel: undefined,
-			pluginUri: pluginUri.toString(),
+			pluginUri: pluginUri.toString()
 		});
 
 		assert.strictEqual(bundler.getOrigin(URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/test-agent/rules/unknown.md' })), undefined);

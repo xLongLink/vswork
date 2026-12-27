@@ -31,8 +31,4 @@ export type Suggestion<ArgT = Metadata.ArgMeta> = Override<
 
 export type Arg = Metadata.ArgMeta;
 export type Option = Internal.Option<Metadata.ArgMeta, Metadata.OptionMeta>;
-export type Subcommand = Internal.Subcommand<
-	Metadata.ArgMeta,
-	Metadata.OptionMeta,
-	Metadata.SubcommandMeta
->;
+export type Subcommand = Internal.Subcommand<Metadata.ArgMeta, Metadata.OptionMeta, Metadata.SubcommandMeta>;

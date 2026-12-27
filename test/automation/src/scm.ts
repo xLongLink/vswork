@@ -14,7 +14,8 @@ const SCM_RESOURCE = `${VIEWLET} .monaco-list-row .resource`;
 const REFRESH_COMMAND = `div[id="workbench.parts.sidebar"] .actions-container a.action-label[aria-label="Refresh"]`;
 const COMMIT_COMMAND = `div[id="workbench.parts.sidebar"] .actions-container a.action-label[aria-label="Commit"]`;
 const SCM_RESOURCE_CLICK = (name: string) => `${SCM_RESOURCE} .monaco-icon-label[aria-label*="${name}"] .label-name`;
-const SCM_RESOURCE_ACTION_CLICK = (name: string, actionName: string) => `${SCM_RESOURCE} .monaco-icon-label[aria-label*="${name}"] .actions .action-label[aria-label="${actionName}"]`;
+const SCM_RESOURCE_ACTION_CLICK = (name: string, actionName: string) =>
+	`${SCM_RESOURCE} .monaco-icon-label[aria-label*="${name}"] .actions .action-label[aria-label="${actionName}"]`;
 
 interface Change {
 	name: string;
@@ -36,15 +37,15 @@ function toChange(element: IElement): Change {
 	};
 }
 
-
 export class SCM extends Viewlet {
-
 	constructor(code: Code) {
 		super(code);
 	}
 
 	async openSCMViewlet(): Promise<any> {
-		await this.code.dispatchKeybinding('ctrl+shift+g', async () => { await this.code.waitForElement(this._editContextSelector()); });
+		await this.code.dispatchKeybinding('ctrl+shift+g', async () => {
+			await this.code.waitForElement(this._editContextSelector());
+		});
 	}
 
 	async waitForChange(name: string, type?: string): Promise<void> {

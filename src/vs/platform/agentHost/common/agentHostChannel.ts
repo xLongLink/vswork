@@ -41,7 +41,7 @@ export interface IAgentHostChannelPolicy {
 /** Limits for windowed state channels: the client's offer and the host's maximum. */
 export const agentHostStateReceiveLimits: Readonly<ChannelReceiveLimits> = withLegacyChannelReceiveLimits({
 	windowBytes: 1024 * 1024,
-	maxFrameBytes: 16 * 1024 * 1024,
+	maxFrameBytes: 16 * 1024 * 1024
 });
 
 /**
@@ -54,7 +54,7 @@ export function negotiateChannelFlowControl(channel: string, offer: ChannelRecei
 	offer = readChannelReceiveLimits(offer);
 	const clientReceive = withLegacyChannelReceiveLimits({
 		windowBytes: Math.min(offer.windowBytes, maximum.windowBytes),
-		maxFrameBytes: Math.min(offer.maxFrameBytes, maximum.maxFrameBytes),
+		maxFrameBytes: Math.min(offer.maxFrameBytes, maximum.maxFrameBytes)
 	});
 	// The smallest useful fragment carries one character, which may need a six-character escape.
 	const frame = { jsonrpc: '2.0', method: 'channel/frame', params: { channel, data: '\u0000', final: false } };
@@ -89,12 +89,17 @@ export const agentHostStateChannelPolicy: IAgentHostChannelPolicy = {
 		if (a.action.type === ActionType.TerminalData && b.action.type === ActionType.TerminalData) {
 			return { ...next, params: { ...b, action: { ...b.action, data: a.action.data + b.action.data } } };
 		}
-		if (a.action.type === ActionType.ChatDelta && b.action.type === ActionType.ChatDelta
-			&& a.action.turnId === b.action.turnId && a.action.partId === b.action.partId && equals(a.action._meta, b.action._meta)) {
+		if (
+			a.action.type === ActionType.ChatDelta &&
+			b.action.type === ActionType.ChatDelta &&
+			a.action.turnId === b.action.turnId &&
+			a.action.partId === b.action.partId &&
+			equals(a.action._meta, b.action._meta)
+		) {
 			return { ...next, params: { ...b, action: { ...b.action, content: a.action.content + b.action.content } } };
 		}
 		return undefined;
-	},
+	}
 };
 
 const snapshotParamsValidator = vObj({ snapshot: vObj({ resource: vString(), state: vObjAny(), fromSeq: vNumber() }) });
@@ -128,21 +133,23 @@ export class AgentHostChannelSubscription extends Disposable {
 		private readonly _scheduler: AgentHostChannelScheduler,
 		private readonly _policy: IAgentHostChannelPolicy,
 		private readonly _accept: (message: JsonRpcNotification) => void | Promise<void>,
-		private readonly _onClose: (error: Error, notifiedPeer: boolean) => void,
+		private readonly _onClose: (error: Error, notifiedPeer: boolean) => void
 	) {
 		super();
 		try {
-			this._delivery = this._register(new AgentHostChannelDelivery(
-				channel,
-				_isHost ? flowControl.clientReceive : flowControl.hostReceive,
-				_isHost ? flowControl.hostReceive : flowControl.clientReceive,
-				_transport,
-				_scheduler,
-				(message, release) => this._receive(message, release),
-				error => this._failed(error),
-				_policy.maximumBufferedBytes,
-				_isHost ? _policy.maximumReceivedMessageBytes?.host : _policy.maximumReceivedMessageBytes?.client,
-			));
+			this._delivery = this._register(
+				new AgentHostChannelDelivery(
+					channel,
+					_isHost ? flowControl.clientReceive : flowControl.hostReceive,
+					_isHost ? flowControl.hostReceive : flowControl.clientReceive,
+					_transport,
+					_scheduler,
+					(message, release) => this._receive(message, release),
+					error => this._failed(error),
+					_policy.maximumBufferedBytes,
+					_isHost ? _policy.maximumReceivedMessageBytes?.host : _policy.maximumReceivedMessageBytes?.client
+				)
+			);
 		} catch (error) {
 			super.dispose();
 			throw error;
@@ -162,11 +169,14 @@ export class AgentHostChannelSubscription extends Disposable {
 		} catch (error) {
 			queued = Promise.reject(error);
 		}
-		const sent = queued.then(() => { }, error => {
-			this.fail(error);
-			throw error;
-		});
-		sent.catch(() => { });
+		const sent = queued.then(
+			() => {},
+			error => {
+				this.fail(error);
+				throw error;
+			}
+		);
+		sent.catch(() => {});
 		return sent;
 	}
 
@@ -250,8 +260,14 @@ export class AgentHostChannelSubscription extends Disposable {
 			throw new AgentHostChannelError(AgentHostChannelErrorCode.InvalidSnapshot, result.error.message);
 		}
 		const { snapshot } = result.content;
-		if (this._isHost || snapshot.resource !== this.channel || !snapshot.state || Array.isArray(snapshot.state)
-			|| !Number.isSafeInteger(snapshot.fromSeq) || snapshot.fromSeq < 0) {
+		if (
+			this._isHost ||
+			snapshot.resource !== this.channel ||
+			!snapshot.state ||
+			Array.isArray(snapshot.state) ||
+			!Number.isSafeInteger(snapshot.fromSeq) ||
+			snapshot.fromSeq < 0
+		) {
 			throw new AgentHostChannelError(AgentHostChannelErrorCode.InvalidSnapshot, 'Invalid channel snapshot');
 		}
 		try {

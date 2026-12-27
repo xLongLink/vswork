@@ -6,7 +6,11 @@
 import * as platform from '../../../../base/common/platform.js';
 import { IExtensionDescription, IExtension } from '../../../../platform/extensions/common/extensions.js';
 import { dedupExtensions } from '../common/extensionsUtil.js';
-import { IExtensionsScannerService, IScannedExtension, toExtensionDescription as toExtensionDescriptionFromScannedExtension } from '../../../../platform/extensionManagement/common/extensionsScannerService.js';
+import {
+	IExtensionsScannerService,
+	IScannedExtension,
+	toExtensionDescription as toExtensionDescriptionFromScannedExtension
+} from '../../../../platform/extensionManagement/common/extensionsScannerService.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import Severity from '../../../../base/common/severity.js';
 import { localize } from '../../../../nls.js';
@@ -20,7 +24,6 @@ import { toExtensionDescription } from '../common/extensions.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 
 export class CachedExtensionScanner {
-
 	public readonly scannedExtensions: Promise<IExtensionDescription[]>;
 	private _scannedExtensionsResolve!: (result: IExtensionDescription[]) => void;
 	private _scannedExtensionsReject!: (err: unknown) => void;
@@ -32,7 +35,7 @@ export class CachedExtensionScanner {
 		@IUserDataProfileService private readonly _userDataProfileService: IUserDataProfileService,
 		@IWorkbenchExtensionManagementService private readonly _extensionManagementService: IWorkbenchExtensionManagementService,
 		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		this.scannedExtensions = new Promise<IExtensionDescription[]>((resolve, reject) => {
 			this._scannedExtensionsResolve = resolve;
@@ -54,7 +57,11 @@ export class CachedExtensionScanner {
 			const language = platform.language;
 			const result = await Promise.allSettled([
 				this._extensionsScannerService.scanSystemExtensions({ language, checkControlFile: true }),
-				this._extensionsScannerService.scanUserExtensions({ language, profileLocation: this._userDataProfileService.currentProfile.extensionsResource, useCache: true }),
+				this._extensionsScannerService.scanUserExtensions({
+					language,
+					profileLocation: this._userDataProfileService.currentProfile.extensionsResource,
+					useCache: true
+				}),
 				this._environmentService.remoteAuthority ? [] : this._extensionManagementService.getInstalledWorkspaceExtensions(false)
 			]);
 
@@ -86,7 +93,10 @@ export class CachedExtensionScanner {
 
 			const scannedDevelopedExtensions: IScannedExtension[] = [];
 			try {
-				const allScannedDevelopedExtensions = await this._extensionsScannerService.scanExtensionsUnderDevelopment([...scannedSystemExtensions, ...scannedUserExtensions], { language, includeInvalid: true });
+				const allScannedDevelopedExtensions = await this._extensionsScannerService.scanExtensionsUnderDevelopment(
+					[...scannedSystemExtensions, ...scannedUserExtensions],
+					{ language, includeInvalid: true }
+				);
 				const invalidExtensions: IScannedExtension[] = [];
 				for (const extensionUnderDevelopment of allScannedDevelopedExtensions) {
 					if (extensionUnderDevelopment.isValid) {
@@ -99,8 +109,18 @@ export class CachedExtensionScanner {
 					this._notificationService.prompt(
 						Severity.Warning,
 						invalidExtensions.length === 1
-							? localize('extensionUnderDevelopment.invalid', "Failed loading extension '{0}' under development because it is invalid: {1}", invalidExtensions[0].location.fsPath, invalidExtensions[0].validations[0][1])
-							: localize('extensionsUnderDevelopment.invalid', "Failed loading extensions {0} under development because they are invalid: {1}", invalidExtensions.map(ext => `'${ext.location.fsPath}'`).join(', '), invalidExtensions.map(ext => `${ext.validations[0][1]}`).join(', ')),
+							? localize(
+									'extensionUnderDevelopment.invalid',
+									"Failed loading extension '{0}' under development because it is invalid: {1}",
+									invalidExtensions[0].location.fsPath,
+									invalidExtensions[0].validations[0][1]
+								)
+							: localize(
+									'extensionsUnderDevelopment.invalid',
+									'Failed loading extensions {0} under development because they are invalid: {1}',
+									invalidExtensions.map(ext => `'${ext.location.fsPath}'`).join(', '),
+									invalidExtensions.map(ext => `${ext.validations[0][1]}`).join(', ')
+								),
 						[]
 					);
 				}
@@ -119,11 +139,13 @@ export class CachedExtensionScanner {
 					disposable.dispose();
 					this._notificationService.prompt(
 						Severity.Error,
-						localize('extensionCache.invalid', "Extensions have been modified on disk. Please reload the window."),
-						[{
-							label: localize('reloadWindow', "Reload Window"),
-							run: () => this._hostService.reload()
-						}]
+						localize('extensionCache.invalid', 'Extensions have been modified on disk. Please reload the window.'),
+						[
+							{
+								label: localize('reloadWindow', 'Reload Window'),
+								run: () => this._hostService.reload()
+							}
+						]
 					);
 				});
 				timeout(5000).then(() => disposable.dispose());
@@ -136,5 +158,4 @@ export class CachedExtensionScanner {
 			return [];
 		}
 	}
-
 }

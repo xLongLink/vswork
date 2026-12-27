@@ -74,7 +74,7 @@ export class PortsTableCellRenderer<T, TCell extends IPortsTableCell<T> = IPorts
 		@IInstantiationService protected readonly instantiationService: IInstantiationService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IMenuService private readonly _menuService: IMenuService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		this._hoverDelegate = getDefaultHoverDelegate('mouse');
 	}
@@ -89,16 +89,19 @@ export class PortsTableCellRenderer<T, TCell extends IPortsTableCell<T> = IPorts
 		const templateDisposables = new DisposableStore();
 		const elementDisposables = new DisposableStore();
 		templateDisposables.add(elementDisposables);
-		const label = templateDisposables.add(new IconLabel(cell,
-			{
+		const label = templateDisposables.add(
+			new IconLabel(cell, {
 				supportHighlights: true,
 				hoverDelegate: this._hoverDelegate
-			}));
+			})
+		);
 		const actionsContainer = dom.append(cell, dom.$('.actions'));
-		const actionBar = templateDisposables.add(new ActionBar(actionsContainer, {
-			actionViewItemProvider: (action, options) => createActionViewItem(this.instantiationService, action, options),
-			hoverDelegate: this._hoverDelegate
-		}));
+		const actionBar = templateDisposables.add(
+			new ActionBar(actionsContainer, {
+				actionViewItemProvider: (action, options) => createActionViewItem(this.instantiationService, action, options),
+				hoverDelegate: this._hoverDelegate
+			})
+		);
 		return { label, icon, actionBar, container: cell, templateDisposables, elementDisposables };
 	}
 
@@ -120,13 +123,12 @@ export class PortsTableCellRenderer<T, TCell extends IPortsTableCell<T> = IPorts
 
 	protected renderLabelAndActions(element: TCell, templateData: IPortsTableCellTemplateData): void {
 		templateData.label.element.style.display = 'flex';
-		templateData.label.setLabel(element.label, undefined,
-			{
-				title: element.markdownTooltip ?
-					{ markdown: element.markdownTooltip(this._configurationService), markdownNotSupportedFallback: element.tooltip }
-					: element.tooltip,
-				extraClasses: element.link ? ['ports-view-actionbar-cell-localaddress'] : undefined
-			});
+		templateData.label.setLabel(element.label, undefined, {
+			title: element.markdownTooltip
+				? { markdown: element.markdownTooltip(this._configurationService), markdownNotSupportedFallback: element.tooltip }
+				: element.tooltip,
+			extraClasses: element.link ? ['ports-view-actionbar-cell-localaddress'] : undefined
+		});
 		templateData.actionBar.context = this._options.getActionContext(element.row);
 		templateData.container.style.paddingLeft = '10px';
 		if (element.menuId) {
@@ -190,15 +192,15 @@ export function getPortsTableAddressHover(address: string): (configurationServic
 		let clickLabel = '';
 		if (editorConf.multiCursorModifier === 'ctrlCmd') {
 			if (isMacintosh) {
-				clickLabel = nls.localize('portsLink.followLinkAlt.mac', "option + click");
+				clickLabel = nls.localize('portsLink.followLinkAlt.mac', 'option + click');
 			} else {
-				clickLabel = nls.localize('portsLink.followLinkAlt', "alt + click");
+				clickLabel = nls.localize('portsLink.followLinkAlt', 'alt + click');
 			}
 		} else {
 			if (isMacintosh) {
-				clickLabel = nls.localize('portsLink.followLinkCmd', "cmd + click");
+				clickLabel = nls.localize('portsLink.followLinkCmd', 'cmd + click');
 			} else {
-				clickLabel = nls.localize('portsLink.followLinkCtrl', "ctrl + click");
+				clickLabel = nls.localize('portsLink.followLinkCtrl', 'ctrl + click');
 			}
 		}
 

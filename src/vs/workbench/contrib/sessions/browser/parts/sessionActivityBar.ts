@@ -4,7 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/sessionActivityBar.css';
-import { $, addDisposableListener, append, EventHelper, EventLike, EventType, getActiveElement, getWindow, isHTMLElement, scheduleAtNextAnimationFrame } from '../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	EventHelper,
+	EventLike,
+	EventType,
+	getActiveElement,
+	getWindow,
+	isHTMLElement,
+	scheduleAtNextAnimationFrame
+} from '../../../../../base/browser/dom.js';
 import { GlobalPointerMoveMonitor } from '../../../../../base/browser/globalPointerMoveMonitor.js';
 import { ActionViewItem, IActionViewItemOptions } from '../../../../../base/browser/ui/actionbar/actionViewItems.js';
 import { AnchorAlignment } from '../../../../../base/browser/ui/contextview/contextview.js';
@@ -47,10 +58,25 @@ import { sessionActivityBarChatActionContext, SessionActivityBarFloatingContext 
 import { LayoutModeContext } from '../../../../common/contextkeys.js';
 import { IWindowCommandContext } from '../../../../common/windowCommandContext.js';
 import { isPhoneLayout } from '../../../../browser/parts/sessions/mobileLayout.js';
-import { findSessionActivityBarExternalHost, ISessionActivityBarExternalHost, observeSessionActivityBarSize, SESSION_ACTIVITY_BAR_COLUMN_WIDTH } from '../../../../browser/parts/sessions/sessionActivityBarHost.js';
+import {
+	findSessionActivityBarExternalHost,
+	ISessionActivityBarExternalHost,
+	observeSessionActivityBarSize,
+	SESSION_ACTIVITY_BAR_COLUMN_WIDTH
+} from '../../../../browser/parts/sessions/sessionActivityBarHost.js';
 import { SubmenuFlyout } from '../../../../browser/parts/sessions/submenuFlyout.js';
 import { agentsActivityBarBackground, agentsBackground } from '../../../../common/agentsColors.js';
-import { ACTIVITY_BAR_ACTIVE_BACKGROUND, ACTIVITY_BAR_FOREGROUND, ACTIVITY_BAR_INACTIVE_FOREGROUND, MODERN_ACTIVITY_BAR_ITEM_ACTIVE_BACKGROUND, MODERN_ACTIVITY_BAR_ITEM_ACTIVE_FOREGROUND, MODERN_ACTIVITY_BAR_ITEM_HOVER_BACKGROUND, MODERN_ACTIVITY_BAR_ITEM_HOVER_FOREGROUND, MODERN_TAB_ACTIVE_BACKGROUND, MODERN_TAB_ACTIVE_FOREGROUND } from '../../../../common/theme.js';
+import {
+	ACTIVITY_BAR_ACTIVE_BACKGROUND,
+	ACTIVITY_BAR_FOREGROUND,
+	ACTIVITY_BAR_INACTIVE_FOREGROUND,
+	MODERN_ACTIVITY_BAR_ITEM_ACTIVE_BACKGROUND,
+	MODERN_ACTIVITY_BAR_ITEM_ACTIVE_FOREGROUND,
+	MODERN_ACTIVITY_BAR_ITEM_HOVER_BACKGROUND,
+	MODERN_ACTIVITY_BAR_ITEM_HOVER_FOREGROUND,
+	MODERN_TAB_ACTIVE_BACKGROUND,
+	MODERN_TAB_ACTIVE_FOREGROUND
+} from '../../../../common/theme.js';
 import { ColorThemeData } from '../../../../services/themes/common/colorThemeData.js';
 
 /**
@@ -61,7 +87,6 @@ import { ColorThemeData } from '../../../../services/themes/common/colorThemeDat
  * strip off with the `sessions.showSessionActivityBar` setting.
  */
 export class SessionActivityBar extends Disposable {
-
 	readonly element: HTMLElement;
 
 	/** Whether the strip is enabled and has entries. */
@@ -82,47 +107,54 @@ export class SessionActivityBar extends Disposable {
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ISessionActivityBarActivityService activityService: ISessionActivityBarActivityService,
 		@IStorageService storageService: IStorageService,
-		@IThemeService themeService: IThemeService,
+		@IThemeService themeService: IThemeService
 	) {
 		super();
 
 		const chosenSize = observeSessionActivityBarSize(this, storageService, this._register(new DisposableStore()));
-		const size = derived(this, reader => this.floating.read(reader) ? MenuActivityBarSize.Compact : chosenSize.read(reader));
+		const size = derived(this, reader => (this.floating.read(reader) ? MenuActivityBarSize.Compact : chosenSize.read(reader)));
 
 		let actionsById = new Map<string, IAction>();
 		const renderedChatActions = this._register(new DisposableMap<string, Action>());
-		const enabled = observableFromEvent(this, configurationService.onDidChangeConfiguration, () => !!configurationService.getValue<boolean>(SESSION_ACTIVITY_BAR_SETTING));
-		const activityBar = this._register(instantiationService.createInstance(MenuActivityBar, container, {
-			menuId: Menus.SessionActivityBar,
-			contextMenuId: Menus.SessionActivityBarContext,
-			ariaLabel: localize('sessionActivityBar', "Session Activity Bar"),
-			telemetrySource: 'sessionActivityBar',
-			enabled,
-			size,
-			// The strip sits at the right edge.
-			hoverPosition: HoverPosition.LEFT,
-			// The entries act on the window the strip is in, which the window that has focus is not yet as a click activates it:
-			// a chat window, or the main window, such as for an entry that would otherwise act on a chat window that has focus.
-			// Read as an entry runs: the strip is created before it is in its window.
-			getActionsContext: () => ({ windowId: getWindow(this.element).vscodeWindowId } satisfies IWindowCommandContext),
-			activities: activityService,
-			getSeparatorClassName: nextAction => nextAction instanceof MenuItemAction && getSessionActivityBarGroup(nextAction) === SessionActivityBarGroup.Notifications
-				? 'notifications-activity-separator'
-				: undefined,
-			actionViewItemProvider: (action, options, scopedInstantiationService) => {
-				const chatAction = renderedChatActions.get(action.id);
-				if (chatAction) {
-					return new ActionViewItem(undefined, chatAction, { ...options, icon: true, label: false });
+		const enabled = observableFromEvent(
+			this,
+			configurationService.onDidChangeConfiguration,
+			() => !!configurationService.getValue<boolean>(SESSION_ACTIVITY_BAR_SETTING)
+		);
+		const activityBar = this._register(
+			instantiationService.createInstance(MenuActivityBar, container, {
+				menuId: Menus.SessionActivityBar,
+				contextMenuId: Menus.SessionActivityBarContext,
+				ariaLabel: localize('sessionActivityBar', 'Session Activity Bar'),
+				telemetrySource: 'sessionActivityBar',
+				enabled,
+				size,
+				// The strip sits at the right edge.
+				hoverPosition: HoverPosition.LEFT,
+				// The entries act on the window the strip is in, which the window that has focus is not yet as a click activates it:
+				// a chat window, or the main window, such as for an entry that would otherwise act on a chat window that has focus.
+				// Read as an entry runs: the strip is created before it is in its window.
+				getActionsContext: () => ({ windowId: getWindow(this.element).vscodeWindowId }) satisfies IWindowCommandContext,
+				activities: activityService,
+				getSeparatorClassName: nextAction =>
+					nextAction instanceof MenuItemAction && getSessionActivityBarGroup(nextAction) === SessionActivityBarGroup.Notifications
+						? 'notifications-activity-separator'
+						: undefined,
+				actionViewItemProvider: (action, options, scopedInstantiationService) => {
+					const chatAction = renderedChatActions.get(action.id);
+					if (chatAction) {
+						return new ActionViewItem(undefined, chatAction, { ...options, icon: true, label: false });
+					}
+					if (action instanceof SubmenuItemAction) {
+						return scopedInstantiationService.createInstance(SessionActivityBarSubmenuViewItem, action, { ...options, icon: true, label: false });
+					}
+					if (action instanceof MenuItemAction) {
+						return scopedInstantiationService.createInstance(SessionActivityBarActionViewItem, action, options);
+					}
+					return undefined;
 				}
-				if (action instanceof SubmenuItemAction) {
-					return scopedInstantiationService.createInstance(SessionActivityBarSubmenuViewItem, action, { ...options, icon: true, label: false });
-				}
-				if (action instanceof MenuItemAction) {
-					return scopedInstantiationService.createInstance(SessionActivityBarActionViewItem, action, options);
-				}
-				return undefined;
-			},
-		}));
+			})
+		);
 		const scopedContextKeyService = activityBar.contextKeyService;
 		this.floatingContext = SessionActivityBarFloatingContext.bindTo(scopedContextKeyService);
 		this.element = activityBar.element;
@@ -133,11 +165,19 @@ export class SessionActivityBar extends Disposable {
 		const updateColors = () => {
 			const theme = themeService.getColorTheme();
 			const baseTheme = theme instanceof ColorThemeData ? theme.getBaseTheme() : theme;
-			const isOverridden = (id: string) => (theme instanceof ColorThemeData && !!theme.getColorCustomization(id))
-				|| !Color.equals(theme.getColor(id) ?? null, baseTheme.getColor(id) ?? null);
+			const isOverridden = (id: string) =>
+				(theme instanceof ColorThemeData && !!theme.getColorCustomization(id)) ||
+				!Color.equals(theme.getColor(id) ?? null, baseTheme.getColor(id) ?? null);
 
-			this.element.classList.toggle('custom-hover-colors',
-				[MODERN_ACTIVITY_BAR_ITEM_HOVER_FOREGROUND, MODERN_ACTIVITY_BAR_ITEM_HOVER_BACKGROUND, 'modernActivityBar.hoverForeground', 'modernActivityBar.hoverBackground'].some(isOverridden));
+			this.element.classList.toggle(
+				'custom-hover-colors',
+				[
+					MODERN_ACTIVITY_BAR_ITEM_HOVER_FOREGROUND,
+					MODERN_ACTIVITY_BAR_ITEM_HOVER_BACKGROUND,
+					'modernActivityBar.hoverForeground',
+					'modernActivityBar.hoverBackground'
+				].some(isOverridden)
+			);
 
 			let useToolbarInactiveForeground = false;
 			let useUndimmedInactiveForeground = false;
@@ -150,11 +190,13 @@ export class SessionActivityBar extends Disposable {
 			// Detached and gradient windows can paint the shell more than once, so don't guess the backdrop of a translucent shell.
 			const rail = railFill?.isOpaque() ? railFill : shell?.isOpaque() ? (railFill ?? Color.transparent).makeOpaque(shell) : undefined;
 			if (theme.type === ColorScheme.LIGHT && toolbarForeground) {
-				const meetsContrast = (foreground: Color | undefined, background: Color) => foreground !== undefined
-					&& foreground.makeOpaque(background).getContrastRatio(background) >= 3;
-				const usesBundledLightPalette = theme instanceof ColorThemeData
-					&& theme.extensionData?.extensionIsBuiltin && theme.extensionData.extensionId === 'vscode.theme-defaults'
-					&& (theme.settingsId === 'Visual Studio Light' || theme.settingsId === 'Light+');
+				const meetsContrast = (foreground: Color | undefined, background: Color) =>
+					foreground !== undefined && foreground.makeOpaque(background).getContrastRatio(background) >= 3;
+				const usesBundledLightPalette =
+					theme instanceof ColorThemeData &&
+					theme.extensionData?.extensionIsBuiltin &&
+					theme.extensionData.extensionId === 'vscode.theme-defaults' &&
+					(theme.settingsId === 'Visual Studio Light' || theme.settingsId === 'Light+');
 				const isActiveColorOverridden = (id: string, ...aliases: string[]) => {
 					for (const candidate of [id, ...aliases]) {
 						if (isOverridden(candidate)) {
@@ -169,8 +211,12 @@ export class SessionActivityBar extends Disposable {
 
 				const inactiveForeground = theme.getColor(ACTIVITY_BAR_INACTIVE_FOREGROUND);
 				const undimmedForeground = theme.getColor(ACTIVITY_BAR_FOREGROUND);
-				if (rail && !theme.defines(ACTIVITY_BAR_INACTIVE_FOREGROUND) && !isOverridden(ACTIVITY_BAR_FOREGROUND)
-					&& !meetsContrast(inactiveForeground, rail)) {
+				if (
+					rail &&
+					!theme.defines(ACTIVITY_BAR_INACTIVE_FOREGROUND) &&
+					!isOverridden(ACTIVITY_BAR_FOREGROUND) &&
+					!meetsContrast(inactiveForeground, rail)
+				) {
 					useToolbarInactiveForeground = meetsContrast(toolbarForeground, rail);
 					useUndimmedInactiveForeground = !useToolbarInactiveForeground && meetsContrast(undimmedForeground, rail);
 				}
@@ -179,18 +225,38 @@ export class SessionActivityBar extends Disposable {
 				const activeFill = classicActiveBackground ?? theme.getColor(MODERN_ACTIVITY_BAR_ITEM_ACTIVE_BACKGROUND) ?? Color.transparent;
 				const activeBackground = rail ? activeFill.makeOpaque(rail) : activeFill.isOpaque() ? activeFill : undefined;
 				const activeForeground = theme.getColor(MODERN_ACTIVITY_BAR_ITEM_ACTIVE_FOREGROUND);
-				if (activeBackground
-					&& !isActiveColorOverridden(MODERN_ACTIVITY_BAR_ITEM_ACTIVE_FOREGROUND, 'modernActivityBar.activeForeground', MODERN_TAB_ACTIVE_FOREGROUND, listInactiveSelectionForeground, foreground)
-					&& !meetsContrast(activeForeground, activeBackground)) {
+				if (
+					activeBackground &&
+					!isActiveColorOverridden(
+						MODERN_ACTIVITY_BAR_ITEM_ACTIVE_FOREGROUND,
+						'modernActivityBar.activeForeground',
+						MODERN_TAB_ACTIVE_FOREGROUND,
+						listInactiveSelectionForeground,
+						foreground
+					) &&
+					!meetsContrast(activeForeground, activeBackground)
+				) {
 					const toolbarBackground = rail && theme.getColor(toolbarActiveBackground)?.makeOpaque(rail);
-					useToolbarActiveBackground = !classicActiveBackground && !!rail && !!toolbarBackground
-						&& !isActiveColorOverridden(MODERN_ACTIVITY_BAR_ITEM_ACTIVE_BACKGROUND, 'modernActivityBar.activeBackground', MODERN_TAB_ACTIVE_BACKGROUND, listInactiveSelectionBackground)
-						&& toolbarBackground.getContrastRatio(rail) > activeBackground.getContrastRatio(rail)
-						&& meetsContrast(toolbarForeground, toolbarBackground);
+					useToolbarActiveBackground =
+						!classicActiveBackground &&
+						!!rail &&
+						!!toolbarBackground &&
+						!isActiveColorOverridden(
+							MODERN_ACTIVITY_BAR_ITEM_ACTIVE_BACKGROUND,
+							'modernActivityBar.activeBackground',
+							MODERN_TAB_ACTIVE_BACKGROUND,
+							listInactiveSelectionBackground
+						) &&
+						toolbarBackground.getContrastRatio(rail) > activeBackground.getContrastRatio(rail) &&
+						meetsContrast(toolbarForeground, toolbarBackground);
 					useToolbarActiveForeground = useToolbarActiveBackground || meetsContrast(toolbarForeground, activeBackground);
 				}
-				if (rail && !useToolbarActiveBackground && Color.equals(activeBackground ?? null, rail)
-					&& (useToolbarInactiveForeground || useUndimmedInactiveForeground || useToolbarActiveForeground)) {
+				if (
+					rail &&
+					!useToolbarActiveBackground &&
+					Color.equals(activeBackground ?? null, rail) &&
+					(useToolbarInactiveForeground || useUndimmedInactiveForeground || useToolbarActiveForeground)
+				) {
 					const resting = useToolbarInactiveForeground ? toolbarForeground : useUndimmedInactiveForeground ? undimmedForeground : inactiveForeground;
 					const checked = useToolbarActiveForeground ? toolbarForeground : activeForeground;
 					needsActiveOutline = !!resting && !!checked && Color.equals(resting.makeOpaque(rail), checked.makeOpaque(rail));
@@ -206,48 +272,50 @@ export class SessionActivityBar extends Disposable {
 		this._register(themeService.onDidColorThemeChange(updateColors));
 
 		const keys = new Map<string, IContextKey<boolean>>();
-		this._register(autorun(reader => {
-			const actions = enabled.read(reader) ? this.chatActions.read(reader)?.read(reader) ?? [] : [];
-			actionsById = new Map(actions.map(action => [action.id, action]));
-			const changed = actions.length !== renderedChatActions.size || actions.some(action => !renderedChatActions.has(action.id));
-			for (const [id] of renderedChatActions) {
-				if (!actionsById.has(id)) {
-					renderedChatActions.deleteAndDispose(id);
-				}
-			}
-			for (const action of actions) {
-				let rendered = renderedChatActions.get(action.id);
-				if (!rendered) {
-					const id = action.id;
-					rendered = new Action(id, action.label, action.class, action.enabled, context => actionsById.get(id)?.run(context));
-					renderedChatActions.set(action.id, rendered);
-				}
-				rendered.label = action.label;
-				rendered.class = action.class ?? '';
-				rendered.enabled = action.enabled;
-				rendered.tooltip = action.tooltip;
-				rendered.checked = action.checked;
-			}
-			scopedContextKeyService.bufferChangeEvents(() => {
-				for (const [id, key] of keys) {
+		this._register(
+			autorun(reader => {
+				const actions = enabled.read(reader) ? (this.chatActions.read(reader)?.read(reader) ?? []) : [];
+				actionsById = new Map(actions.map(action => [action.id, action]));
+				const changed = actions.length !== renderedChatActions.size || actions.some(action => !renderedChatActions.has(action.id));
+				for (const [id] of renderedChatActions) {
 					if (!actionsById.has(id)) {
-						key.reset();
-						keys.delete(id);
+						renderedChatActions.deleteAndDispose(id);
 					}
 				}
 				for (const action of actions) {
-					if (!keys.has(action.id)) {
-						keys.set(action.id, sessionActivityBarChatActionContext(action.id).bindTo(scopedContextKeyService));
+					let rendered = renderedChatActions.get(action.id);
+					if (!rendered) {
+						const id = action.id;
+						rendered = new Action(id, action.label, action.class, action.enabled, context => actionsById.get(id)?.run(context));
+						renderedChatActions.set(action.id, rendered);
 					}
+					rendered.label = action.label;
+					rendered.class = action.class ?? '';
+					rendered.enabled = action.enabled;
+					rendered.tooltip = action.tooltip;
+					rendered.checked = action.checked;
 				}
-				for (const [id, key] of keys) {
-					key.set(actionsById.has(id));
+				scopedContextKeyService.bufferChangeEvents(() => {
+					for (const [id, key] of keys) {
+						if (!actionsById.has(id)) {
+							key.reset();
+							keys.delete(id);
+						}
+					}
+					for (const action of actions) {
+						if (!keys.has(action.id)) {
+							keys.set(action.id, sessionActivityBarChatActionContext(action.id).bindTo(scopedContextKeyService));
+						}
+					}
+					for (const [id, key] of keys) {
+						key.set(actionsById.has(id));
+					}
+				});
+				if (changed) {
+					activityBar.refresh();
 				}
-			});
-			if (changed) {
-				activityBar.refresh();
-			}
-		}));
+			})
+		);
 	}
 
 	setChatActions(actions: IObservable<readonly IAction[]> | undefined): void {
@@ -298,7 +366,6 @@ function isHosting(host: ISessionActivityBarExternalHost | undefined, reader: IR
  * the chat, it is level with the top of the host and has no grip.
  */
 export class ChatViewSessionActivityBar extends Disposable {
-
 	/**
 	 * The width of the column hosts keep at the right of the chat for the strip, the chat laid out to its left:
 	 * {@link SESSION_ACTIVITY_BAR_COLUMN_WIDTH}. Reserved in every chat view while the strip is enabled, not only the
@@ -334,7 +401,7 @@ export class ChatViewSessionActivityBar extends Disposable {
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
 		@ISessionsHostLayoutService hostLayoutService: ISessionsHostLayoutService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 
@@ -344,7 +411,7 @@ export class ChatViewSessionActivityBar extends Disposable {
 		}
 
 		container.classList.add('session-activity-bar-host');
-		const activityBar = this.activityBar = this._register(instantiationService.createInstance(SessionActivityBar, container));
+		const activityBar = (this.activityBar = this._register(instantiationService.createInstance(SessionActivityBar, container)));
 		activityBar.element.classList.add('docked', 'inactive');
 
 		// Shown only while the strip floats beside the chat; see `sessionActivityBar.css`.
@@ -357,22 +424,30 @@ export class ChatViewSessionActivityBar extends Disposable {
 
 		const phoneLayout = observableFromEvent(this, layoutService.onDidLayoutMainContainer, () => isPhoneLayout(layoutService));
 		// While the strip shows in a host outside the chat, the host keeps the column for it.
-		this.reservedWidth = derived(this, reader => activityBar.visible.read(reader) && !phoneLayout.read(reader) && !isHosting(this.externalHost.read(reader), reader) ? SESSION_ACTIVITY_BAR_COLUMN_WIDTH : 0);
+		this.reservedWidth = derived(this, reader =>
+			activityBar.visible.read(reader) && !phoneLayout.read(reader) && !isHosting(this.externalHost.read(reader), reader)
+				? SESSION_ACTIVITY_BAR_COLUMN_WIDTH
+				: 0
+		);
 
-		this._register(autorun(reader => {
-			activityBar.onDidChangeEntries.read(reader);
-			activityBar.visible.read(reader);
-			const host = this.externalHost.read(reader);
-			host?.active.read(reader);
-			host?.enabled?.read(reader);
-			this.height = undefined;
-			this.relocate();
-		}));
-		this._register(toDisposable(() => {
-			this.hostedIn.get()?.setOccupied(this, false);
-			this.hostedIn.set(undefined, undefined);
-			activityBar.element.remove();
-		}));
+		this._register(
+			autorun(reader => {
+				activityBar.onDidChangeEntries.read(reader);
+				activityBar.visible.read(reader);
+				const host = this.externalHost.read(reader);
+				host?.active.read(reader);
+				host?.enabled?.read(reader);
+				this.height = undefined;
+				this.relocate();
+			})
+		);
+		this._register(
+			toDisposable(() => {
+				this.hostedIn.get()?.setOccupied(this, false);
+				this.hostedIn.set(undefined, undefined);
+				activityBar.element.remove();
+			})
+		);
 	}
 
 	/**
@@ -496,35 +571,47 @@ export class ChatViewSessionActivityBar extends Disposable {
 	private registerDragListeners(dragHandle: HTMLElement): IDisposable {
 		const store = new DisposableStore();
 		const monitor = store.add(new GlobalPointerMoveMonitor());
-		store.add(this.hoverService.setupDelayedHover(dragHandle, {
-			content: localize('sessionActivityBar.dragHandle', "Drag to move. Double-click to reset the position."),
-			appearance: { showPointer: true },
-			position: { hoverPosition: HoverPosition.LEFT },
-		}));
-		store.add(addDisposableListener(dragHandle, EventType.DBLCLICK, () => {
-			this.position = DEFAULT_FLOATING_POSITION;
-			this.applyPosition();
-		}));
-		store.add(addDisposableListener(dragHandle, EventType.POINTER_DOWN, (e: PointerEvent) => {
-			if (e.button !== 0 || this.hostedIn.get()) {
-				return;
-			}
-			EventHelper.stop(e, true);
-			// Measure afresh so the drag uses the strip's current height.
-			this.height = undefined;
-			const origin = { y: e.clientY, offset: this.getOffset() };
-			dragHandle.classList.add('dragging');
-			monitor.startMonitoring(dragHandle, e.pointerId, e.buttons, e => {
-				this.position = { edge: 'top', distance: origin.offset + e.clientY - origin.y };
+		store.add(
+			this.hoverService.setupDelayedHover(dragHandle, {
+				content: localize('sessionActivityBar.dragHandle', 'Drag to move. Double-click to reset the position.'),
+				appearance: { showPointer: true },
+				position: { hoverPosition: HoverPosition.LEFT }
+			})
+		);
+		store.add(
+			addDisposableListener(dragHandle, EventType.DBLCLICK, () => {
+				this.position = DEFAULT_FLOATING_POSITION;
 				this.applyPosition();
-			}, () => {
-				dragHandle.classList.remove('dragging');
-				// Anchor to the nearer edge, so a strip parked by the input stays there as the area grows.
-				const offset = this.getOffset();
-				const maximum = this.getMaximumOffset();
-				this.position = offset > maximum / 2 ? { edge: 'bottom', distance: maximum - offset } : { edge: 'top', distance: offset };
-			});
-		}));
+			})
+		);
+		store.add(
+			addDisposableListener(dragHandle, EventType.POINTER_DOWN, (e: PointerEvent) => {
+				if (e.button !== 0 || this.hostedIn.get()) {
+					return;
+				}
+				EventHelper.stop(e, true);
+				// Measure afresh so the drag uses the strip's current height.
+				this.height = undefined;
+				const origin = { y: e.clientY, offset: this.getOffset() };
+				dragHandle.classList.add('dragging');
+				monitor.startMonitoring(
+					dragHandle,
+					e.pointerId,
+					e.buttons,
+					e => {
+						this.position = { edge: 'top', distance: origin.offset + e.clientY - origin.y };
+						this.applyPosition();
+					},
+					() => {
+						dragHandle.classList.remove('dragging');
+						// Anchor to the nearer edge, so a strip parked by the input stays there as the area grows.
+						const offset = this.getOffset();
+						const maximum = this.getMaximumOffset();
+						this.position = offset > maximum / 2 ? { edge: 'bottom', distance: maximum - offset } : { edge: 'top', distance: offset };
+					}
+				);
+			})
+		);
 		return store;
 	}
 }
@@ -541,7 +628,6 @@ function getSessionActivityBarGroup(action: MenuItemAction): string | undefined 
  * this to keep its activity.
  */
 export class SessionActivityBarActionViewItem extends MenuActivityBarActionViewItem {
-
 	/** The entry's group in the menu, which its action does not carry. */
 	private readonly group: string | undefined;
 
@@ -555,9 +641,19 @@ export class SessionActivityBarActionViewItem extends MenuActivityBarActionViewI
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IAccessibilityService accessibilityService: IAccessibilityService,
 		@ISessionActivityBarActivityService activityService: ISessionActivityBarActivityService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
-		super(action, options, activityService, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService);
+		super(
+			action,
+			options,
+			activityService,
+			keybindingService,
+			notificationService,
+			contextKeyService,
+			themeService,
+			contextMenuService,
+			accessibilityService
+		);
 
 		this.group = getSessionActivityBarGroup(action);
 	}
@@ -580,8 +676,12 @@ export class SessionActivityBarActionViewItem extends MenuActivityBarActionViewI
 		const withLayoutModes = !!LayoutModeContext.getValue(this._contextKeyService);
 		// Desktop is grouped with Ports but opens an editor in the side pane.
 		const opensSidePane = this.group === SessionActivityBarGroup.SidePanel || this._menuItemAction.id === OPEN_SESSION_DESKTOP_COMMAND_ID;
-		const command = opensSidePane ? (withLayoutModes ? TOGGLE_WINDOW_EDITOR_COMMAND_ID : TOGGLE_SIDE_PANEL_COMMAND_ID)
-			: this.group === SessionActivityBarGroup.Panel && !withLayoutModes ? TogglePanelAction.ID
+		const command = opensSidePane
+			? withLayoutModes
+				? TOGGLE_WINDOW_EDITOR_COMMAND_ID
+				: TOGGLE_SIDE_PANEL_COMMAND_ID
+			: this.group === SessionActivityBarGroup.Panel && !withLayoutModes
+				? TogglePanelAction.ID
 				: undefined;
 		// The toggles are entries of these groups themselves.
 		return command !== this._menuItemAction.id ? command : undefined;
@@ -591,7 +691,12 @@ export class SessionActivityBarActionViewItem extends MenuActivityBarActionViewI
 		const command = this.getHideCommand();
 		if (command) {
 			// With the context the strip runs its entries with, such as the window it is in.
-			return toAction({ id: command, label: this._menuItemAction.label, run: (context?: unknown) => context === undefined ? this.commandService.executeCommand(command) : this.commandService.executeCommand(command, context) });
+			return toAction({
+				id: command,
+				label: this._menuItemAction.label,
+				run: (context?: unknown) =>
+					context === undefined ? this.commandService.executeCommand(command) : this.commandService.executeCommand(command, context)
+			});
 		}
 		return super.getActionToRun(event);
 	}
@@ -611,14 +716,13 @@ export class SessionActivityBarActionViewItem extends MenuActivityBarActionViewI
 
 /** An icon-only entry that opens its submenu beside the strip, to the left since the strip sits at the right edge. */
 class SessionActivityBarSubmenuViewItem extends ActionViewItem {
-
 	private submenuFlyout: SubmenuFlyout | undefined;
 
 	constructor(
 		private readonly submenuAction: SubmenuItemAction,
 		options: IActionViewItemOptions,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IKeybindingService private readonly keybindingService: IKeybindingService,
+		@IKeybindingService private readonly keybindingService: IKeybindingService
 	) {
 		super(undefined, submenuAction, options);
 	}
@@ -628,22 +732,26 @@ class SessionActivityBarSubmenuViewItem extends ActionViewItem {
 		if (!this.label) {
 			return;
 		}
-		this.submenuFlyout = this._register(this.instantiationService.createInstance(SubmenuFlyout, {
-			anchor: this.label,
-			getActions: () => this.submenuAction.actions,
-			getActionRunner: () => this.actionRunner,
-			// The strip's context, such as the handle of its chat window, as its other entries run with.
-			getActionsContext: () => this._context,
-			lookupKeybinding: commandId => this.keybindingService.lookupKeybinding(commandId),
-			openKeys: [KeyCode.Enter, KeyCode.Space, KeyCode.LeftArrow],
-			closeKeys: [KeyCode.RightArrow],
-			// Opens toward the chat, matching the arrow keys, even when there is room to the right.
-			anchorAlignment: AnchorAlignment.RIGHT,
-		}));
-		this._register(this.submenuFlyout.onDidChangeOpen(() => {
-			this.hideHover();
-			this.updateTooltip();
-		}));
+		this.submenuFlyout = this._register(
+			this.instantiationService.createInstance(SubmenuFlyout, {
+				anchor: this.label,
+				getActions: () => this.submenuAction.actions,
+				getActionRunner: () => this.actionRunner,
+				// The strip's context, such as the handle of its chat window, as its other entries run with.
+				getActionsContext: () => this._context,
+				lookupKeybinding: commandId => this.keybindingService.lookupKeybinding(commandId),
+				openKeys: [KeyCode.Enter, KeyCode.Space, KeyCode.LeftArrow],
+				closeKeys: [KeyCode.RightArrow],
+				// Opens toward the chat, matching the arrow keys, even when there is room to the right.
+				anchorAlignment: AnchorAlignment.RIGHT
+			})
+		);
+		this._register(
+			this.submenuFlyout.onDidChangeOpen(() => {
+				this.hideHover();
+				this.updateTooltip();
+			})
+		);
 	}
 
 	protected override getHoverContents(): IManagedHoverContent | undefined {

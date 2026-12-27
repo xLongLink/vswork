@@ -23,7 +23,12 @@ export interface ISessionWorkspaceDisplayInfo {
  * While `workspaces` are enabled, a workspace created in a workspace file is
  * labeled with the workspace's name, as the sessions list groups it.
  */
-export function getSessionWorkspaceDisplayInfo(session: ISession | undefined, chat: IChat | undefined, reader: IReader, workspaces?: Pick<ISessionWorkspacesService, 'enabled' | 'workspaces' | 'getWorkspace'>): ISessionWorkspaceDisplayInfo | undefined {
+export function getSessionWorkspaceDisplayInfo(
+	session: ISession | undefined,
+	chat: IChat | undefined,
+	reader: IReader,
+	workspaces?: Pick<ISessionWorkspacesService, 'enabled' | 'workspaces' | 'getWorkspace'>
+): ISessionWorkspaceDisplayInfo | undefined {
 	const workspace = chat?.workspace.read(reader);
 	if (!workspace?.label) {
 		return undefined;
@@ -38,7 +43,9 @@ export function getSessionWorkspaceDisplayInfo(session: ISession | undefined, ch
 
 	const worktreePending = session?.worktreePending?.read(reader) ?? false;
 	const kind = getSessionWorkspaceKind(workspace, worktreePending);
-	const icon = workspace.typeIcon ?? (kind === SessionWorkspaceKind.Virtual ? Codicon.cloudCompact : kind === SessionWorkspaceKind.Folder ? Codicon.folderCompact : Codicon.worktreeCompact);
+	const icon =
+		workspace.typeIcon ??
+		(kind === SessionWorkspaceKind.Virtual ? Codicon.cloudCompact : kind === SessionWorkspaceKind.Folder ? Codicon.folderCompact : Codicon.worktreeCompact);
 	const folder = workspace.folders[0];
 	const branch = kind === SessionWorkspaceKind.Worktree && !worktreePending ? folder?.gitRepository?.branchName?.trim() || undefined : undefined;
 	const workingDirectoryPath = worktreePending ? undefined : folder?.workingDirectory.fsPath;

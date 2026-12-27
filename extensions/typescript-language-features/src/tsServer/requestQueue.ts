@@ -22,7 +22,7 @@ export enum RequestQueueingType {
 	 * Fences are not reordered. Unlike a normal request, a fence will never jump in front of a low priority request
 	 * in the request queue.
 	 */
-	Fence = 3,
+	Fence = 3
 }
 
 export interface RequestItem {

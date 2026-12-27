@@ -13,7 +13,6 @@ import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../../se
  * never shows or hides by itself as editors open and close, so there is nothing to suppress.
  */
 export class EditorWindowSessionsHostLayout implements ISessionsHostLayoutService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly agentWorkbenchLayout = AgentWorkbenchLayout.Desktop;
@@ -26,7 +25,7 @@ export class EditorWindowSessionsHostLayout implements ISessionsHostLayoutServic
 
 	private suppressions = 0;
 
-	constructor(@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService) { }
+	constructor(@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService) {}
 
 	revealEditorPartExplicitly(): void {
 		if (!this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow)) {

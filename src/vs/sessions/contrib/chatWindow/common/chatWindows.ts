@@ -7,7 +7,11 @@ import { localize } from '../../../../nls.js';
 import { RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 
 /** Whether a chat window holds a new-session composer that has not sent its session, which cannot leave the window. */
-export const ChatWindowHasUnsentComposerContext = new RawContextKey<boolean>('chatWindowHasUnsentComposer', false, localize('chatWindowHasUnsentComposer', "Whether the chat window holds a new session that has not been sent"));
+export const ChatWindowHasUnsentComposerContext = new RawContextKey<boolean>(
+	'chatWindowHasUnsentComposer',
+	false,
+	localize('chatWindowHasUnsentComposer', 'Whether the chat window holds a new session that has not been sent')
+);
 
 /** Why a new session that has not been sent cannot leave its chat window. */
 export function getUnsentComposerMoveReason(): string {

@@ -27,7 +27,16 @@ import { ILanguageFeaturesService } from '../../../common/services/languageFeatu
 import { IModelService } from '../../../common/services/model.js';
 import { EditSources } from '../../../common/textModelEditSource.js';
 import { TextModelCancellationTokenSource } from '../../editorState/browser/editorState.js';
-import { CodeActionFilter, CodeActionItem, CodeActionKind, CodeActionSet, CodeActionTrigger, CodeActionTriggerSource, filtersAction, mayIncludeActionsOfKind } from '../common/types.js';
+import {
+	CodeActionFilter,
+	CodeActionItem,
+	CodeActionKind,
+	CodeActionSet,
+	CodeActionTrigger,
+	CodeActionTriggerSource,
+	filtersAction,
+	mayIncludeActionsOfKind
+} from '../common/types.js';
 
 export const codeActionCommandId = 'editor.action.codeAction';
 export const quickFixCommandId = 'editor.action.quickFix';
@@ -40,7 +49,6 @@ export const fixAllCommandId = 'editor.action.fixAll';
 const CODE_ACTION_SOUND_APPLIED_DURATION = 1000;
 
 class ManagedCodeActionSet extends Disposable implements CodeActionSet {
-
 	private static codeActionsPreferredComparator(a: languages.CodeAction, b: languages.CodeAction): number {
 		if (a.isPreferred && !b.isPreferred) {
 			return -1;
@@ -72,7 +80,7 @@ class ManagedCodeActionSet extends Disposable implements CodeActionSet {
 	public constructor(
 		actions: readonly CodeActionItem[],
 		public readonly documentation: readonly languages.Command[],
-		disposables: DisposableStore,
+		disposables: DisposableStore
 	) {
 		super();
 
@@ -103,23 +111,23 @@ export async function getCodeActions(
 	rangeOrSelection: Range | Selection,
 	trigger: CodeActionTrigger,
 	progress: IProgress<languages.CodeActionProvider>,
-	token: CancellationToken,
+	token: CancellationToken
 ): Promise<CodeActionSet> {
 	const filter = trigger.filter || {};
 	const notebookFilter: CodeActionFilter = {
 		...filter,
-		excludes: [...(filter.excludes || []), CodeActionKind.Notebook],
+		excludes: [...(filter.excludes || []), CodeActionKind.Notebook]
 	};
 
 	const codeActionContext: languages.CodeActionContext = {
 		only: filter.include?.value,
-		trigger: trigger.type,
+		trigger: trigger.type
 	};
 
 	const cts = new TextModelCancellationTokenSource(model, token);
 	// if the trigger is auto (autosave, lightbulb, etc), we should exclude notebook codeActions
-	const excludeNotebookCodeActions = (trigger.type === languages.CodeActionTriggerType.Auto);
-	const providers = getCodeActionProviders(registry, model, (excludeNotebookCodeActions) ? notebookFilter : filter);
+	const excludeNotebookCodeActions = trigger.type === languages.CodeActionTriggerType.Auto;
+	const providers = getCodeActionProviders(registry, model, excludeNotebookCodeActions ? notebookFilter : filter);
 
 	const disposables = new DisposableStore();
 	const promises = providers.map(async provider => {
@@ -178,32 +186,34 @@ export async function getCodeActions(
 	}
 }
 
-function getCodeActionProviders(
-	registry: LanguageFeatureRegistry<languages.CodeActionProvider>,
-	model: ITextModel,
-	filter: CodeActionFilter
-) {
-	return registry.all(model)
-		// Don't include providers that we know will not return code actions of interest
-		.filter(provider => {
-			if (!provider.providedCodeActionKinds) {
-				// We don't know what type of actions this provider will return.
-				return true;
-			}
-			return provider.providedCodeActionKinds.some(kind => mayIncludeActionsOfKind(filter, new HierarchicalKind(kind)));
-		});
+function getCodeActionProviders(registry: LanguageFeatureRegistry<languages.CodeActionProvider>, model: ITextModel, filter: CodeActionFilter) {
+	return (
+		registry
+			.all(model)
+			// Don't include providers that we know will not return code actions of interest
+			.filter(provider => {
+				if (!provider.providedCodeActionKinds) {
+					// We don't know what type of actions this provider will return.
+					return true;
+				}
+				return provider.providedCodeActionKinds.some(kind => mayIncludeActionsOfKind(filter, new HierarchicalKind(kind)));
+			})
+	);
 }
 
 function* getAdditionalDocumentationForShowingActions(
 	registry: LanguageFeatureRegistry<languages.CodeActionProvider>,
 	model: ITextModel,
 	trigger: CodeActionTrigger,
-	actionsToShow: readonly CodeActionItem[],
+	actionsToShow: readonly CodeActionItem[]
 ): Iterable<languages.Command> {
 	if (model && actionsToShow.length) {
 		for (const provider of registry.all(model)) {
 			if (provider._getAdditionalMenuItems) {
-				yield* provider._getAdditionalMenuItems?.({ trigger: trigger.type, only: trigger.filter?.include?.value }, actionsToShow.map(item => item.action));
+				yield* provider._getAdditionalMenuItems?.(
+					{ trigger: trigger.type, only: trigger.filter?.include?.value },
+					actionsToShow.map(item => item.action)
+				);
 			}
 		}
 	}
@@ -267,7 +277,7 @@ export async function applyCodeAction(
 	item: CodeActionItem,
 	codeActionReason: ApplyCodeActionReason,
 	options?: { readonly preview?: boolean; readonly editor?: ICodeEditor },
-	token: CancellationToken = CancellationToken.None,
+	token: CancellationToken = CancellationToken.None
 ): Promise<void> {
 	const bulkEditService = accessor.get(IBulkEditService);
 	const commandService = accessor.get(ICommandService);
@@ -284,7 +294,11 @@ export async function applyCodeAction(
 	type ApplyCodeEventClassification = {
 		codeActionTitle: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The display label of the applied code action' };
 		codeActionKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The kind (refactor, quickfix) of the applied code action' };
-		codeActionIsPreferred: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Was the code action marked as being a preferred action?' };
+		codeActionIsPreferred: {
+			classification: 'SystemMetaData';
+			purpose: 'FeatureInsight';
+			comment: 'Was the code action marked as being a preferred action?';
+		};
 		reason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The kind of action used to trigger apply code action.' };
 		owner: 'justschen';
 		comment: 'Event used to gain insights into which code actions are being triggered';
@@ -294,7 +308,7 @@ export async function applyCodeAction(
 		codeActionTitle: item.action.title,
 		codeActionKind: item.action.kind,
 		codeActionIsPreferred: !!item.action.isPreferred,
-		reason: codeActionReason,
+		reason: codeActionReason
 	});
 	accessibilitySignalService.playSignal(AccessibilitySignal.codeActionTriggered);
 	await item.resolve(token);
@@ -310,7 +324,7 @@ export async function applyCodeAction(
 			code: 'undoredo.codeAction',
 			respectAutoSaveConfig: codeActionReason !== ApplyCodeActionReason.OnSave,
 			showPreview: options?.preview,
-			reason: EditSources.codeAction({ kind: item.action.kind, providerId: languages.ProviderId.fromExtensionId(item.provider?.extensionId) }),
+			reason: EditSources.codeAction({ kind: item.action.kind, providerId: languages.ProviderId.fromExtensionId(item.provider?.extensionId) })
 		});
 
 		if (!result.isApplied) {
@@ -324,9 +338,8 @@ export async function applyCodeAction(
 		} catch (err) {
 			const message = asMessage(err);
 			notificationService.error(
-				typeof message === 'string'
-					? message
-					: nls.localize('applyCodeActionFailed', "An unknown error occurred while applying the code action"));
+				typeof message === 'string' ? message : nls.localize('applyCodeActionFailed', 'An unknown error occurred while applying the code action')
+			);
 		}
 	}
 	// ensure the start sound and end sound do not overlap
@@ -343,46 +356,56 @@ function asMessage(err: any): string | undefined {
 	}
 }
 
-CommandsRegistry.registerCommand('_executeCodeActionProvider', async function (accessor, resource: URI, rangeOrSelection: Range | Selection, kind?: string, itemResolveCount?: number): Promise<ReadonlyArray<languages.CodeAction>> {
-	if (!(resource instanceof URI)) {
-		throw illegalArgument();
+CommandsRegistry.registerCommand(
+	'_executeCodeActionProvider',
+	async function (
+		accessor,
+		resource: URI,
+		rangeOrSelection: Range | Selection,
+		kind?: string,
+		itemResolveCount?: number
+	): Promise<ReadonlyArray<languages.CodeAction>> {
+		if (!(resource instanceof URI)) {
+			throw illegalArgument();
+		}
+
+		const { codeActionProvider } = accessor.get(ILanguageFeaturesService);
+		const model = accessor.get(IModelService).getModel(resource);
+		if (!model) {
+			throw illegalArgument();
+		}
+
+		const validatedRangeOrSelection = Selection.isISelection(rangeOrSelection)
+			? Selection.liftSelection(rangeOrSelection)
+			: Range.isIRange(rangeOrSelection)
+				? model.validateRange(rangeOrSelection)
+				: undefined;
+
+		if (!validatedRangeOrSelection) {
+			throw illegalArgument();
+		}
+
+		const include = typeof kind === 'string' ? new HierarchicalKind(kind) : undefined;
+		const codeActionSet = await getCodeActions(
+			codeActionProvider,
+			model,
+			validatedRangeOrSelection,
+			{ type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.Default, filter: { includeSourceActions: true, include } },
+			Progress.None,
+			CancellationToken.None
+		);
+
+		const resolving: Promise<any>[] = [];
+		const resolveCount = Math.min(codeActionSet.validActions.length, typeof itemResolveCount === 'number' ? itemResolveCount : 0);
+		for (let i = 0; i < resolveCount; i++) {
+			resolving.push(codeActionSet.validActions[i].resolve(CancellationToken.None));
+		}
+
+		try {
+			await Promise.all(resolving);
+			return codeActionSet.validActions.map(item => item.action);
+		} finally {
+			setTimeout(() => codeActionSet.dispose(), 100);
+		}
 	}
-
-	const { codeActionProvider } = accessor.get(ILanguageFeaturesService);
-	const model = accessor.get(IModelService).getModel(resource);
-	if (!model) {
-		throw illegalArgument();
-	}
-
-	const validatedRangeOrSelection = Selection.isISelection(rangeOrSelection)
-		? Selection.liftSelection(rangeOrSelection)
-		: Range.isIRange(rangeOrSelection)
-			? model.validateRange(rangeOrSelection)
-			: undefined;
-
-	if (!validatedRangeOrSelection) {
-		throw illegalArgument();
-	}
-
-	const include = typeof kind === 'string' ? new HierarchicalKind(kind) : undefined;
-	const codeActionSet = await getCodeActions(
-		codeActionProvider,
-		model,
-		validatedRangeOrSelection,
-		{ type: languages.CodeActionTriggerType.Invoke, triggerAction: CodeActionTriggerSource.Default, filter: { includeSourceActions: true, include } },
-		Progress.None,
-		CancellationToken.None);
-
-	const resolving: Promise<any>[] = [];
-	const resolveCount = Math.min(codeActionSet.validActions.length, typeof itemResolveCount === 'number' ? itemResolveCount : 0);
-	for (let i = 0; i < resolveCount; i++) {
-		resolving.push(codeActionSet.validActions[i].resolve(CancellationToken.None));
-	}
-
-	try {
-		await Promise.all(resolving);
-		return codeActionSet.validActions.map(item => item.action);
-	} finally {
-		setTimeout(() => codeActionSet.dispose(), 100);
-	}
-});
+);

@@ -19,10 +19,28 @@ import { IHostService } from '../../../../services/host/browser/host.js';
 import { IOnboardingPresentation, IOnboardingRunContext } from '../../common/onboardingPresentation.js';
 import { OnboardingModalUi } from '../../common/onboardingModalUi.js';
 import { IOnboardingRunResult, IOnboardingScenario, OnboardingDismissReason, OnboardingOutcome } from '../../common/onboardingScenario.js';
-import { IOnboardingSequenceStep, IOnboardingSequenceStepContext, IOnboardingSequenceStepPresentation, IOnboardingSequenceStepResult } from '../../common/onboardingSequence.js';
-import { IOnboardingTarget, hasOnboardingTargetSelection, isVisibleOnboardingTarget, onDidSelectOnboardingTarget, resolveOnboardingTarget } from './onboardingTarget.js';
+import {
+	IOnboardingSequenceStep,
+	IOnboardingSequenceStepContext,
+	IOnboardingSequenceStepPresentation,
+	IOnboardingSequenceStepResult
+} from '../../common/onboardingSequence.js';
+import {
+	IOnboardingTarget,
+	hasOnboardingTargetSelection,
+	isVisibleOnboardingTarget,
+	onDidSelectOnboardingTarget,
+	resolveOnboardingTarget
+} from './onboardingTarget.js';
 import { ISpotlightContent, SpotlightOverlay } from './spotlightOverlay.js';
-import { ISpotlightPayload, ISpotlightStep, SpotlightMissingTargetBehavior, SPOTLIGHT_BACKDROP_CONFIG, SPOTLIGHT_CLOSE_BUTTON_CONFIG, SPOTLIGHT_PRESENTATION_KIND } from './spotlightTypes.js';
+import {
+	ISpotlightPayload,
+	ISpotlightStep,
+	SpotlightMissingTargetBehavior,
+	SPOTLIGHT_BACKDROP_CONFIG,
+	SPOTLIGHT_CLOSE_BUTTON_CONFIG,
+	SPOTLIGHT_PRESENTATION_KIND
+} from './spotlightTypes.js';
 
 /** How long to wait for a step's target element to appear before skipping it. */
 const TARGET_RESOLVE_TIMEOUT = 2000;
@@ -58,7 +76,6 @@ type StepEnd =
  * scenario engine can drive it without knowing anything about spotlights.
  */
 export class SpotlightPresentation extends Disposable implements IOnboardingPresentation, IOnboardingSequenceStepPresentation {
-
 	readonly kind = SPOTLIGHT_PRESENTATION_KIND;
 	readonly countsAsVisualStep = true;
 
@@ -71,7 +88,7 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IDialogService dialogService: IDialogService,
-		@IQuickInputService quickInputService: IQuickInputService,
+		@IQuickInputService quickInputService: IQuickInputService
 	) {
 		super();
 		this._modalUi = new OnboardingModalUi(dialogService, quickInputService);
@@ -121,7 +138,7 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 				context.visualStepIndex,
 				context.visualStepCount,
 				context.canGoBack,
-				context.isLastVisualStep,
+				context.isLastVisualStep
 			);
 			overlay.hide();
 			switch (end.action) {
@@ -129,7 +146,7 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 					return {
 						action: 'next',
 						shown: true,
-						dismissReason: end.via === 'target' ? OnboardingDismissReason.TargetClick : OnboardingDismissReason.Completed,
+						dismissReason: end.via === 'target' ? OnboardingDismissReason.TargetClick : OnboardingDismissReason.Completed
 					};
 				case 'back':
 					return { action: 'back', shown: true };
@@ -173,12 +190,14 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 		try {
 			let aborted = false;
 			const targetResolutionCancellation = store.add(new CancellationTokenSource());
-			store.add(context.onAbort(() => {
-				aborted = true;
-				targetResolutionCancellation.cancel();
-			}));
+			store.add(
+				context.onAbort(() => {
+					aborted = true;
+					targetResolutionCancellation.cancel();
+				})
+			);
 
-			const steps = payload?.resolveSteps ? await payload.resolveSteps() : payload?.steps ?? [];
+			const steps = payload?.resolveSteps ? await payload.resolveSteps() : (payload?.steps ?? []);
 			const stepCount = steps.length;
 			if (aborted) {
 				return { outcome: OnboardingOutcome.Aborted, shown: false, dismissReason: OnboardingDismissReason.Aborted, lastStepIndex: 0, stepCount };
@@ -215,7 +234,13 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 					break;
 				}
 
-				const target = await this._resolveTarget(context.targetWindow, step.targetId, context.targetScope, targetResolutionCancellation.token, step.missingTarget);
+				const target = await this._resolveTarget(
+					context.targetWindow,
+					step.targetId,
+					context.targetScope,
+					targetResolutionCancellation.token,
+					step.missingTarget
+				);
 				if (aborted) {
 					break;
 				}
@@ -290,11 +315,13 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 		if (backdrop) {
 			// A dialog dims the window itself while it shows, and clears the dimming when it closes.
 			// The Quick Input dims nothing, so the window is not dimmed while the spotlight steps aside for it.
-			store.add(autorun(reader => {
-				if (!this._modalUi.dialogVisible.read(reader)) {
-					this.hostService.setWindowDimmed(targetWindow, !this._modalUi.quickInputVisible.read(reader));
-				}
-			}));
+			store.add(
+				autorun(reader => {
+					if (!this._modalUi.dialogVisible.read(reader)) {
+						this.hostService.setWindowDimmed(targetWindow, !this._modalUi.quickInputVisible.read(reader));
+					}
+				})
+			);
 			store.add(toDisposable(() => this.hostService.setWindowDimmed(targetWindow, false)));
 		}
 
@@ -322,7 +349,13 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 		}
 	}
 
-	private async _resolveTarget(targetWindow: Window, targetId: string, targetScope: string | undefined, cancellationToken: CancellationToken, behavior?: SpotlightMissingTargetBehavior): Promise<IOnboardingTarget | undefined> {
+	private async _resolveTarget(
+		targetWindow: Window,
+		targetId: string,
+		targetScope: string | undefined,
+		cancellationToken: CancellationToken,
+		behavior?: SpotlightMissingTargetBehavior
+	): Promise<IOnboardingTarget | undefined> {
 		if (cancellationToken.isCancellationRequested) {
 			return undefined;
 		}
@@ -361,7 +394,7 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 		if (animations.length > 0) {
 			await Promise.race([
 				Promise.allSettled(animations.map(animation => animation.finished.catch(() => undefined))),
-				timeout(TARGET_ANIMATION_SETTLE_TIMEOUT),
+				timeout(TARGET_ANIMATION_SETTLE_TIMEOUT)
 			]);
 		}
 		await new Promise<void>(resolve => targetWindow.requestAnimationFrame(() => resolve()));
@@ -379,7 +412,16 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 		return animations;
 	}
 
-	private async _runStep(overlay: SpotlightOverlay, context: IOnboardingRunContext, step: ISpotlightStep, target: IOnboardingTarget, index: number, stepCount: number, canGoBack: boolean = index > 0, isLastStep: boolean = index === stepCount - 1): Promise<StepEnd> {
+	private async _runStep(
+		overlay: SpotlightOverlay,
+		context: IOnboardingRunContext,
+		step: ISpotlightStep,
+		target: IOnboardingTarget,
+		index: number,
+		stepCount: number,
+		canGoBack: boolean = index > 0,
+		isLastStep: boolean = index === stepCount - 1
+	): Promise<StepEnd> {
 		const store = new DisposableStore();
 		const cancellation = new CancellationTokenSource();
 		store.add(toDisposable(() => cancellation.dispose(true)));
@@ -413,14 +455,24 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 		}
 	}
 
-	private async _showStep(overlay: SpotlightOverlay, context: IOnboardingRunContext, step: ISpotlightStep, target: IOnboardingTarget, index: number, stepCount: number, canGoBack: boolean, isLastStep: boolean, preserveFocus: boolean): Promise<StepEnd> {
+	private async _showStep(
+		overlay: SpotlightOverlay,
+		context: IOnboardingRunContext,
+		step: ISpotlightStep,
+		target: IOnboardingTarget,
+		index: number,
+		stepCount: number,
+		canGoBack: boolean,
+		isLastStep: boolean,
+		preserveFocus: boolean
+	): Promise<StepEnd> {
 		const stepStore = new DisposableStore();
 		const cancellation = new CancellationTokenSource();
 		stepStore.add(toDisposable(() => cancellation.dispose(true)));
 		let ended = false;
 		let actionStarted = false;
 		let resolveStep: (end: StepEnd) => void;
-		const result = new Promise<StepEnd>(resolve => resolveStep = resolve);
+		const result = new Promise<StepEnd>(resolve => (resolveStep = resolve));
 		const done = (end: StepEnd) => {
 			if (ended) {
 				return;
@@ -430,28 +482,30 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 			resolveStep(end);
 		};
 
-		stepStore.add(overlay.onDidClickNext(async via => {
-			if (!step.primaryAction || via !== 'button') {
-				done({ action: 'next', via });
-				return;
-			}
-			if (ended || actionStarted) {
-				return;
-			}
-			actionStarted = true;
-			overlay.setPrimaryActionEnabled(false);
-			try {
-				await step.primaryAction.run(cancellation.token);
-				if (step.primaryAction.advance) {
-					done({ action: 'next', via: 'button' });
+		stepStore.add(
+			overlay.onDidClickNext(async via => {
+				if (!step.primaryAction || via !== 'button') {
+					done({ action: 'next', via });
+					return;
 				}
-			} catch (error) {
-				if (!ended) {
-					onUnexpectedError(error);
-					done({ action: 'abort' });
+				if (ended || actionStarted) {
+					return;
 				}
-			}
-		}));
+				actionStarted = true;
+				overlay.setPrimaryActionEnabled(false);
+				try {
+					await step.primaryAction.run(cancellation.token);
+					if (step.primaryAction.advance) {
+						done({ action: 'next', via: 'button' });
+					}
+				} catch (error) {
+					if (!ended) {
+						onUnexpectedError(error);
+						done({ action: 'abort' });
+					}
+				}
+			})
+		);
 		stepStore.add(overlay.onDidClickPrevious(() => done({ action: 'back' })));
 		stepStore.add(overlay.onDidSkip(reason => done({ action: 'skip', reason })));
 		stepStore.add(overlay.onDidLoseTarget(() => done({ action: 'missingTarget' })));
@@ -460,21 +514,23 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 		// The latest selection waiting for acceptance, which a dialog such as a trust prompt can decide.
 		let pendingSelection: Promise<boolean> | undefined;
 		if (step.advanceOnTargetSelection) {
-			stepStore.add((target.onDidSelect ?? onDidSelectOnboardingTarget(target.element))(async accepted => {
-				pendingSelection = accepted;
-				try {
-					if (await accepted) {
-						done({ action: 'next', via: 'condition' });
+			stepStore.add(
+				(target.onDidSelect ?? onDidSelectOnboardingTarget(target.element))(async accepted => {
+					pendingSelection = accepted;
+					try {
+						if (await accepted) {
+							done({ action: 'next', via: 'condition' });
+						}
+					} catch (error) {
+						onUnexpectedError(error);
+						done({ action: 'abort' });
+					} finally {
+						if (pendingSelection === accepted) {
+							pendingSelection = undefined;
+						}
 					}
-				} catch (error) {
-					onUnexpectedError(error);
-					done({ action: 'abort' });
-				} finally {
-					if (pendingSelection === accepted) {
-						pendingSelection = undefined;
-					}
-				}
-			}));
+				})
+			);
 		}
 
 		const advanceWhen = step.advanceWhen;
@@ -485,11 +541,13 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 		};
 		if (advanceWhen) {
 			const keys = new Set(advanceWhen.keys());
-			stepStore.add(this.contextKeyService.onDidChangeContext(event => {
-				if (event.affectsSome(keys)) {
-					advanceIfSatisfied();
-				}
-			}));
+			stepStore.add(
+				this.contextKeyService.onDidChangeContext(event => {
+					if (event.affectsSome(keys)) {
+						advanceIfSatisfied();
+					}
+				})
+			);
 		}
 
 		// Every experiment arm shows this step, and only an assigned default changes whether the spotlight dims the window
@@ -516,7 +574,7 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 				canGoBack,
 				isLastStep,
 				showEndTour: !!step.primaryAction || step.endTourLabel !== undefined,
-				focusEndTour: step.focusEndTour,
+				focusEndTour: step.focusEndTour
 			};
 			const openTarget = step.openTarget === 'ifUnselected' ? !hasSelection : step.openTarget;
 			overlay.show(target.element, content, {
@@ -529,7 +587,7 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 				targetOverlayVisible: openTarget,
 				additionalElements: target.additionalElements,
 				padding: step.padding,
-				preserveFocus: renderPreserveFocus,
+				preserveFocus: renderPreserveFocus
 			});
 			if (actionStarted) {
 				overlay.setPrimaryActionEnabled(false);
@@ -578,13 +636,15 @@ export class SpotlightPresentation extends Disposable implements IOnboardingPres
 			// Without the backdrop, a restored step leaves focus where the closed UI returned it outside the spotlight.
 			await render(rendered || preserveFocus);
 		};
-		stepStore.add(autorun(reader => {
-			if (this._modalUi.visible.read(reader) && !suspended && !ended) {
-				suspended = true;
-				overlay.suspend();
-				void restore();
-			}
-		}));
+		stepStore.add(
+			autorun(reader => {
+				if (this._modalUi.visible.read(reader) && !suspended && !ended) {
+					suspended = true;
+					overlay.suspend();
+					void restore();
+				}
+			})
+		);
 
 		if (!suspended) {
 			await render(preserveFocus);

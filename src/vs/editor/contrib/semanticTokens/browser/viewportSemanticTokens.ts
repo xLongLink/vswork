@@ -23,7 +23,6 @@ import { ILanguageFeaturesService } from '../../../common/services/languageFeatu
 import { ISemanticTokensStylingService } from '../../../common/services/semanticTokensStyling.js';
 
 export class ViewportSemanticTokensContribution extends Disposable implements IEditorContribution {
-
 	public static readonly ID = 'editor.contrib.viewportSemanticTokens';
 
 	public static get(editor: ICodeEditor): ViewportSemanticTokensContribution | null {
@@ -43,7 +42,7 @@ export class ViewportSemanticTokensContribution extends Disposable implements IE
 		@IThemeService private readonly _themeService: IThemeService,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ILanguageFeatureDebounceService languageFeatureDebounceService: ILanguageFeatureDebounceService,
-		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
+		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService
 	) {
 		super();
 		this._editor = editor;
@@ -73,41 +72,55 @@ export class ViewportSemanticTokensContribution extends Disposable implements IE
 			}
 		};
 
-		this._register(this._editor.onDidScrollChange(() => {
-			scheduleTokenizeViewport();
-		}));
-		this._register(this._editor.onDidChangeModel(() => {
-			bindRangeProvidersChangeListeners();
-			this._cancelAll();
-			scheduleTokenizeViewport();
-		}));
-		this._register(this._editor.onDidChangeModelLanguage(() => {
-			// The cleanup of the model's semantic tokens happens in the DocumentSemanticTokensFeature
-			bindRangeProvidersChangeListeners();
-			this._cancelAll();
-			scheduleTokenizeViewport();
-		}));
-		this._register(this._editor.onDidChangeModelContent((e) => {
-			this._cancelAll();
-			scheduleTokenizeViewport();
-		}));
-
-		bindRangeProvidersChangeListeners();
-		this._register(this._provider.onDidChange(() => {
-			bindRangeProvidersChangeListeners();
-			this._cancelAll();
-			scheduleTokenizeViewport();
-		}));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(SEMANTIC_HIGHLIGHTING_SETTING_ID)) {
+		this._register(
+			this._editor.onDidScrollChange(() => {
+				scheduleTokenizeViewport();
+			})
+		);
+		this._register(
+			this._editor.onDidChangeModel(() => {
+				bindRangeProvidersChangeListeners();
 				this._cancelAll();
 				scheduleTokenizeViewport();
-			}
-		}));
-		this._register(this._themeService.onDidColorThemeChange(() => {
-			this._cancelAll();
-			scheduleTokenizeViewport();
-		}));
+			})
+		);
+		this._register(
+			this._editor.onDidChangeModelLanguage(() => {
+				// The cleanup of the model's semantic tokens happens in the DocumentSemanticTokensFeature
+				bindRangeProvidersChangeListeners();
+				this._cancelAll();
+				scheduleTokenizeViewport();
+			})
+		);
+		this._register(
+			this._editor.onDidChangeModelContent(e => {
+				this._cancelAll();
+				scheduleTokenizeViewport();
+			})
+		);
+
+		bindRangeProvidersChangeListeners();
+		this._register(
+			this._provider.onDidChange(() => {
+				bindRangeProvidersChangeListeners();
+				this._cancelAll();
+				scheduleTokenizeViewport();
+			})
+		);
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(SEMANTIC_HIGHLIGHTING_SETTING_ID)) {
+					this._cancelAll();
+					scheduleTokenizeViewport();
+				}
+			})
+		);
+		this._register(
+			this._themeService.onDidColorThemeChange(() => {
+				this._cancelAll();
+				scheduleTokenizeViewport();
+			})
+		);
 		scheduleTokenizeViewport();
 	}
 
@@ -166,15 +179,20 @@ export class ViewportSemanticTokensContribution extends Disposable implements IE
 		const requestVersionId = model.getVersionId();
 		const request = createCancelablePromise(token => Promise.resolve(getDocumentRangeSemanticTokens(this._provider, model, range, token)));
 		const sw = new StopWatch(false);
-		request.then((r) => {
-			this._debounceInformation.update(model, sw.elapsed());
-			if (!r || !r.tokens || model.isDisposed() || model.getVersionId() !== requestVersionId) {
-				return;
-			}
-			const { provider, tokens: result } = r;
-			const styling = this._semanticTokensStylingService.getStyling(provider);
-			model.tokenization.setPartialSemanticTokens(range, toMultilineTokens2(result, styling, model.getLanguageId()));
-		}).then(() => this._removeOutstandingRequest(request), () => this._removeOutstandingRequest(request));
+		request
+			.then(r => {
+				this._debounceInformation.update(model, sw.elapsed());
+				if (!r || !r.tokens || model.isDisposed() || model.getVersionId() !== requestVersionId) {
+					return;
+				}
+				const { provider, tokens: result } = r;
+				const styling = this._semanticTokensStylingService.getStyling(provider);
+				model.tokenization.setPartialSemanticTokens(range, toMultilineTokens2(result, styling, model.getLanguageId()));
+			})
+			.then(
+				() => this._removeOutstandingRequest(request),
+				() => this._removeOutstandingRequest(request)
+			);
 		return request;
 	}
 }

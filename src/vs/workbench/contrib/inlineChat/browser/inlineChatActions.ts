@@ -11,7 +11,21 @@ import { EmbeddedDiffEditorWidget } from '../../../../editor/browser/widget/diff
 import { EmbeddedCodeEditorWidget } from '../../../../editor/browser/widget/codeEditor/embeddedCodeEditorWidget.js';
 import { EditorContextKeys } from '../../../../editor/common/editorContextKeys.js';
 import { InlineChatController, InlineChatRunOptions } from './inlineChatController.js';
-import { ACTION_ASK_IN_CHAT, CTX_INLINE_CHAT_FOCUSED, CTX_INLINE_CHAT_VISIBLE, CTX_INLINE_CHAT_OUTER_CURSOR_POSITION, CTX_INLINE_CHAT_POSSIBLE, ACTION_START, CTX_INLINE_CHAT_V2_ENABLED, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT, CTX_INLINE_CHAT_TERMINATED, CTX_FIX_DIAGNOSTICS_ENABLED, CTX_INLINE_CHAT_AFFORDANCE_VISIBLE, CTX_ASK_IN_CHAT_ENABLED, CTX_INLINE_CHAT_HAS_NOTEBOOK_INLINE } from '../common/inlineChat.js';
+import {
+	ACTION_ASK_IN_CHAT,
+	CTX_INLINE_CHAT_FOCUSED,
+	CTX_INLINE_CHAT_VISIBLE,
+	CTX_INLINE_CHAT_OUTER_CURSOR_POSITION,
+	CTX_INLINE_CHAT_POSSIBLE,
+	ACTION_START,
+	CTX_INLINE_CHAT_V2_ENABLED,
+	CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT,
+	CTX_INLINE_CHAT_TERMINATED,
+	CTX_FIX_DIAGNOSTICS_ENABLED,
+	CTX_INLINE_CHAT_AFFORDANCE_VISIBLE,
+	CTX_ASK_IN_CHAT_ENABLED,
+	CTX_INLINE_CHAT_HAS_NOTEBOOK_INLINE
+} from '../common/inlineChat.js';
 import { ctxHasEditorModification, ctxHasRequestInProgress } from '../../chat/browser/chatEditing/chatEditingEditorContextKeys.js';
 import { localize, localize2 } from '../../../../nls.js';
 import { Action2, IAction2Options, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
@@ -32,11 +46,13 @@ import { NOTEBOOK_IS_ACTIVE_EDITOR } from '../../notebook/common/notebookContext
 
 CommandsRegistry.registerCommandAlias('interactiveEditor.start', 'inlineChat.start');
 
-const START_INLINE_CHAT = registerIcon('start-inline-chat', Codicon.sparkle, localize('startInlineChat', 'Icon which spawns the inline chat from the editor toolbar.'));
-
-const inlineChatNotebooksOldEnabled = ContextKeyExpr.or(
-	ContextKeyExpr.and(NOTEBOOK_IS_ACTIVE_EDITOR, CTX_INLINE_CHAT_HAS_NOTEBOOK_INLINE)
+const START_INLINE_CHAT = registerIcon(
+	'start-inline-chat',
+	Codicon.sparkle,
+	localize('startInlineChat', 'Icon which spawns the inline chat from the editor toolbar.')
 );
+
+const inlineChatNotebooksOldEnabled = ContextKeyExpr.or(ContextKeyExpr.and(NOTEBOOK_IS_ACTIVE_EDITOR, CTX_INLINE_CHAT_HAS_NOTEBOOK_INLINE));
 
 const inlineChatContextKey = ContextKeyExpr.and(
 	ContextKeyExpr.or(inlineChatNotebooksOldEnabled, CTX_INLINE_CHAT_V2_ENABLED),
@@ -46,7 +62,6 @@ const inlineChatContextKey = ContextKeyExpr.and(
 );
 
 export class StartSessionAction extends Action2 {
-
 	constructor() {
 		super({
 			id: ACTION_START,
@@ -54,7 +69,10 @@ export class StartSessionAction extends Action2 {
 			shortTitle: localize2('runShort', 'Inline Chat'),
 			category: AbstractInlineChatAction.category,
 			f1: true,
-			precondition: ContextKeyExpr.and(inlineChatContextKey, ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate())),
+			precondition: ContextKeyExpr.and(
+				inlineChatContextKey,
+				ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate())
+			),
 			keybinding: {
 				when: ContextKeyExpr.and(
 					EditorContextKeys.focus,
@@ -65,20 +83,25 @@ export class StartSessionAction extends Action2 {
 				primary: KeyMod.CtrlCmd | KeyCode.KeyI
 			},
 			icon: START_INLINE_CHAT,
-			menu: [{
-				id: MenuId.EditorContext,
-				group: '1_chat',
-				order: 3,
-				when: ContextKeyExpr.and(inlineChatContextKey, ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate()))
-			}, {
-				id: MenuId.ChatTitleBarMenu,
-				group: 'a_open',
-				order: 3,
-			}]
+			menu: [
+				{
+					id: MenuId.EditorContext,
+					group: '1_chat',
+					order: 3,
+					when: ContextKeyExpr.and(
+						inlineChatContextKey,
+						ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate())
+					)
+				},
+				{
+					id: MenuId.ChatTitleBarMenu,
+					group: 'a_open',
+					order: 3
+				}
+			]
 		});
 	}
 	override run(accessor: ServicesAccessor, ...args: unknown[]): any {
-
 		const codeEditorService = accessor.get(ICodeEditorService);
 		const editor = codeEditorService.getActiveCodeEditor();
 		if (!editor || editor.isSimpleWidget) {
@@ -86,9 +109,8 @@ export class StartSessionAction extends Action2 {
 			return;
 		}
 
-
 		// precondition does hold
-		return editor.invokeWithinContext((editorAccessor) => {
+		return editor.invokeWithinContext(editorAccessor => {
 			const kbService = editorAccessor.get(IContextKeyService);
 			const logService = editorAccessor.get(ILogService);
 			const enabled = kbService.contextMatchesRules(this.desc.precondition ?? undefined);
@@ -101,7 +123,6 @@ export class StartSessionAction extends Action2 {
 	}
 
 	private async _runEditorCommand(accessor: ServicesAccessor, editor: ICodeEditor, ...args: unknown[]) {
-
 		const ctrl = InlineChatController.get(editor);
 		if (!ctrl) {
 			return;
@@ -122,33 +143,45 @@ export class StartSessionAction extends Action2 {
 MenuRegistry.appendMenuItem(MenuId.InlineChatEditorAffordance, {
 	group: '0_chat',
 	order: 1,
-	when: ContextKeyExpr.and(EditorContextKeys.writable, EditorContextKeys.hasNonEmptySelection, ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate()), ChatEntitlementContextKeys.Setup.hidden.negate()),
+	when: ContextKeyExpr.and(
+		EditorContextKeys.writable,
+		EditorContextKeys.hasNonEmptySelection,
+		ContextKeyExpr.or(CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate(), CTX_ASK_IN_CHAT_ENABLED.negate()),
+		ChatEntitlementContextKeys.Setup.hidden.negate()
+	),
 	command: {
 		id: ACTION_START,
-		title: localize('editCode', "Ask for Edits"),
-		shortTitle: localize('editCodeShort', "Ask for Edits"),
-		icon: Codicon.sparkle,
+		title: localize('editCode', 'Ask for Edits'),
+		shortTitle: localize('editCodeShort', 'Ask for Edits'),
+		icon: Codicon.sparkle
 	}
 });
 
 export class FocusInlineChat extends EditorAction2 {
-
 	constructor() {
 		super({
 			id: 'inlineChat.focus',
-			title: localize2('focus', "Focus Input"),
+			title: localize2('focus', 'Focus Input'),
 			f1: true,
 			category: AbstractInlineChatAction.category,
-			precondition: ContextKeyExpr.and(EditorContextKeys.editorTextFocus, CTX_INLINE_CHAT_VISIBLE, CTX_INLINE_CHAT_FOCUSED.negate(), CONTEXT_ACCESSIBILITY_MODE_ENABLED.negate()),
-			keybinding: [{
-				weight: KeybindingWeight.EditorCore + 10, // win against core_command
-				when: ContextKeyExpr.and(CTX_INLINE_CHAT_OUTER_CURSOR_POSITION.isEqualTo('above'), EditorContextKeys.isEmbeddedDiffEditor.negate()),
-				primary: KeyMod.CtrlCmd | KeyCode.DownArrow,
-			}, {
-				weight: KeybindingWeight.EditorCore + 10, // win against core_command
-				when: ContextKeyExpr.and(CTX_INLINE_CHAT_OUTER_CURSOR_POSITION.isEqualTo('below'), EditorContextKeys.isEmbeddedDiffEditor.negate()),
-				primary: KeyMod.CtrlCmd | KeyCode.UpArrow,
-			}]
+			precondition: ContextKeyExpr.and(
+				EditorContextKeys.editorTextFocus,
+				CTX_INLINE_CHAT_VISIBLE,
+				CTX_INLINE_CHAT_FOCUSED.negate(),
+				CONTEXT_ACCESSIBILITY_MODE_ENABLED.negate()
+			),
+			keybinding: [
+				{
+					weight: KeybindingWeight.EditorCore + 10, // win against core_command
+					when: ContextKeyExpr.and(CTX_INLINE_CHAT_OUTER_CURSOR_POSITION.isEqualTo('above'), EditorContextKeys.isEmbeddedDiffEditor.negate()),
+					primary: KeyMod.CtrlCmd | KeyCode.DownArrow
+				},
+				{
+					weight: KeybindingWeight.EditorCore + 10, // win against core_command
+					when: ContextKeyExpr.and(CTX_INLINE_CHAT_OUTER_CURSOR_POSITION.isEqualTo('below'), EditorContextKeys.isEmbeddedDiffEditor.negate()),
+					primary: KeyMod.CtrlCmd | KeyCode.UpArrow
+				}
+			]
 		});
 	}
 
@@ -159,8 +192,7 @@ export class FocusInlineChat extends EditorAction2 {
 
 //#region --- VERSION 2
 export abstract class AbstractInlineChatAction extends EditorAction2 {
-
-	static readonly category = localize2('cat', "Inline Chat");
+	static readonly category = localize2('cat', 'Inline Chat');
 
 	constructor(desc: IAction2Options) {
 		const massageMenu = (menu: IAction2Options['menu'] | undefined) => {
@@ -225,30 +257,45 @@ export abstract class AbstractInlineChatAction extends EditorAction2 {
 }
 
 export class FixDiagnosticsAction extends AbstractInlineChatAction {
-
 	constructor() {
 		super({
 			id: 'inlineChat.fixDiagnostics',
 			title: localize2('fix', 'Fix'),
 			icon: Codicon.editSparkle,
-			precondition: ContextKeyExpr.and(CTX_FIX_DIAGNOSTICS_ENABLED, EditorContextKeys.selectionHasDiagnostics, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate()),
-			menu: [{
-				id: MenuId.InlineChatEditorAffordance,
-				group: '1_quickfix',
-				order: 100,
-				when: ContextKeyExpr.and(CTX_FIX_DIAGNOSTICS_ENABLED, EditorContextKeys.selectionHasDiagnostics, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate()),
-			}, {
-				id: MenuId.ChatEditorInlineMenu,
-				group: '2_chat',
-				order: 1,
-				when: ContextKeyExpr.and(CTX_FIX_DIAGNOSTICS_ENABLED, EditorContextKeys.selectionHasDiagnostics, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate()),
-			}, {
-				id: MenuId.MarkerHoverStatusBar,
-				group: '1_fix',
-				order: 1,
-				when: ContextKeyExpr.and(CTX_FIX_DIAGNOSTICS_ENABLED, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate()),
-				precondition: null,
-			}]
+			precondition: ContextKeyExpr.and(
+				CTX_FIX_DIAGNOSTICS_ENABLED,
+				EditorContextKeys.selectionHasDiagnostics,
+				CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate()
+			),
+			menu: [
+				{
+					id: MenuId.InlineChatEditorAffordance,
+					group: '1_quickfix',
+					order: 100,
+					when: ContextKeyExpr.and(
+						CTX_FIX_DIAGNOSTICS_ENABLED,
+						EditorContextKeys.selectionHasDiagnostics,
+						CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate()
+					)
+				},
+				{
+					id: MenuId.ChatEditorInlineMenu,
+					group: '2_chat',
+					order: 1,
+					when: ContextKeyExpr.and(
+						CTX_FIX_DIAGNOSTICS_ENABLED,
+						EditorContextKeys.selectionHasDiagnostics,
+						CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate()
+					)
+				},
+				{
+					id: MenuId.MarkerHoverStatusBar,
+					group: '1_fix',
+					order: 1,
+					when: ContextKeyExpr.and(CTX_FIX_DIAGNOSTICS_ENABLED, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT.negate()),
+					precondition: null
+				}
+			]
 		});
 	}
 
@@ -258,8 +305,10 @@ export class FixDiagnosticsAction extends AbstractInlineChatAction {
 }
 
 class KeepOrUndoSessionAction extends AbstractInlineChatAction {
-
-	constructor(private readonly _keep: boolean, desc: IAction2Options) {
+	constructor(
+		private readonly _keep: boolean,
+		desc: IAction2Options
+	) {
 		super(desc);
 	}
 
@@ -279,97 +328,93 @@ export class KeepSessionAction2 extends KeepOrUndoSessionAction {
 	constructor() {
 		super(true, {
 			id: 'inlineChat2.keep',
-			title: localize2('Keep', "Keep"),
+			title: localize2('Keep', 'Keep'),
 			f1: true,
 			icon: Codicon.check,
-			precondition: ContextKeyExpr.and(
-				CTX_INLINE_CHAT_VISIBLE,
-				ctxHasRequestInProgress.negate(),
-				ctxHasEditorModification,
-			),
-			keybinding: [{
-				when: ContextKeyExpr.and(ChatContextKeys.inputHasFocus, ChatContextKeys.inputHasText.negate()),
-				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyCode.Enter
-			}, {
-				weight: KeybindingWeight.WorkbenchContrib + 10,
-				primary: KeyMod.CtrlCmd | KeyCode.Enter
-			}],
-			menu: [{
-				id: MenuId.ChatEditorInlineExecute,
-				group: 'navigation',
-				order: 4,
-				when: ContextKeyExpr.and(
-					ctxHasRequestInProgress.negate(),
-					ctxHasEditorModification,
-					ChatContextKeys.inputHasText.toNegated()
-				),
-			}]
+			precondition: ContextKeyExpr.and(CTX_INLINE_CHAT_VISIBLE, ctxHasRequestInProgress.negate(), ctxHasEditorModification),
+			keybinding: [
+				{
+					when: ContextKeyExpr.and(ChatContextKeys.inputHasFocus, ChatContextKeys.inputHasText.negate()),
+					weight: KeybindingWeight.WorkbenchContrib,
+					primary: KeyCode.Enter
+				},
+				{
+					weight: KeybindingWeight.WorkbenchContrib + 10,
+					primary: KeyMod.CtrlCmd | KeyCode.Enter
+				}
+			],
+			menu: [
+				{
+					id: MenuId.ChatEditorInlineExecute,
+					group: 'navigation',
+					order: 4,
+					when: ContextKeyExpr.and(ctxHasRequestInProgress.negate(), ctxHasEditorModification, ChatContextKeys.inputHasText.toNegated())
+				}
+			]
 		});
 	}
 }
 
 export class UndoAndCloseSessionAction2 extends KeepOrUndoSessionAction {
-
 	constructor() {
 		super(false, {
 			id: 'inlineChat2.close',
-			title: localize2('close2', "Close"),
+			title: localize2('close2', 'Close'),
 			f1: true,
 			icon: Codicon.close,
 			precondition: ContextKeyExpr.and(CTX_INLINE_CHAT_VISIBLE),
-			keybinding: [{
-				when: ContextKeyExpr.or(
-					ContextKeyExpr.and(EditorContextKeys.focus, ctxHasEditorModification.negate()),
-					ChatContextKeys.inputHasFocus,
-				),
-				weight: KeybindingWeight.WorkbenchContrib + 1,
-				primary: KeyCode.Escape,
-			}],
-			menu: [{
-				id: MenuId.ChatEditorInlineExecute,
-				group: 'navigation',
-				order: 100,
-			}]
+			keybinding: [
+				{
+					when: ContextKeyExpr.or(ContextKeyExpr.and(EditorContextKeys.focus, ctxHasEditorModification.negate()), ChatContextKeys.inputHasFocus),
+					weight: KeybindingWeight.WorkbenchContrib + 1,
+					primary: KeyCode.Escape
+				}
+			],
+			menu: [
+				{
+					id: MenuId.ChatEditorInlineExecute,
+					group: 'navigation',
+					order: 100
+				}
+			]
 		});
 	}
 }
 
 export class CancelSessionAction extends KeepOrUndoSessionAction {
-
 	constructor() {
 		super(false, {
 			id: 'inlineChat2.cancel',
-			title: localize2('cancel', "Cancel"),
+			title: localize2('cancel', 'Cancel'),
 			precondition: ContextKeyExpr.and(CTX_INLINE_CHAT_VISIBLE, ctxHasRequestInProgress),
-			keybinding: [{
-				when: ContextKeyExpr.or(
-					EditorContextKeys.focus,
-					ChatContextKeys.inputHasFocus,
-				),
-				weight: KeybindingWeight.WorkbenchContrib + 1,
-				primary: KeyCode.Escape,
-			}],
+			keybinding: [
+				{
+					when: ContextKeyExpr.or(EditorContextKeys.focus, ChatContextKeys.inputHasFocus),
+					weight: KeybindingWeight.WorkbenchContrib + 1,
+					primary: KeyCode.Escape
+				}
+			],
 			menu: []
 		});
 	}
 }
 
 export class ContinueInlineChatInChatViewAction extends AbstractInlineChatAction {
-
 	constructor() {
 		super({
 			id: 'inlineChat2.continueInChat',
-			title: localize2('continueInChat', "Ask in Chat"),
+			title: localize2('continueInChat', 'Ask in Chat'),
 			icon: Codicon.chatSparkle,
 			// It continues in local chat, which the Agents view does not show
 			precondition: ContextKeyExpr.and(CTX_INLINE_CHAT_VISIBLE, CTX_INLINE_CHAT_TERMINATED, ChatContextKeys.agentsViewActive.negate()),
-			menu: [{
-				id: MenuId.ChatEditorInlineExecute,
-				group: 'navigation',
-				order: 2,
-				when: ContextKeyExpr.and(CTX_INLINE_CHAT_TERMINATED, ChatContextKeys.agentsViewActive.negate())
-			}]
+			menu: [
+				{
+					id: MenuId.ChatEditorInlineExecute,
+					group: 'navigation',
+					order: 2,
+					when: ContextKeyExpr.and(CTX_INLINE_CHAT_TERMINATED, ChatContextKeys.agentsViewActive.negate())
+				}
+			]
 		});
 	}
 
@@ -379,18 +424,19 @@ export class ContinueInlineChatInChatViewAction extends AbstractInlineChatAction
 }
 
 export class RephraseInlineChatSessionAction extends AbstractInlineChatAction {
-
 	constructor() {
 		super({
 			id: 'inlineChat2.rephrase',
-			title: localize2('rephrase', "Rephrase"),
+			title: localize2('rephrase', 'Rephrase'),
 			precondition: ContextKeyExpr.and(CTX_INLINE_CHAT_VISIBLE, CTX_INLINE_CHAT_TERMINATED),
-			menu: [{
-				id: MenuId.ChatEditorInlineExecute,
-				group: 'navigation',
-				order: 1,
-				when: CTX_INLINE_CHAT_TERMINATED
-			}]
+			menu: [
+				{
+					id: MenuId.ChatEditorInlineExecute,
+					group: 'navigation',
+					order: 1,
+					when: CTX_INLINE_CHAT_TERMINATED
+				}
+			]
 		});
 	}
 
@@ -399,9 +445,7 @@ export class RephraseInlineChatSessionAction extends AbstractInlineChatAction {
 	}
 }
 
-
 export class AskInChatAction extends EditorAction2 {
-
 	constructor() {
 		super({
 			id: ACTION_ASK_IN_CHAT,
@@ -415,17 +459,20 @@ export class AskInChatAction extends EditorAction2 {
 				primary: KeyMod.CtrlCmd | KeyCode.KeyI
 			},
 			icon: Codicon.chatSparkle,
-			menu: [{
-				id: MenuId.EditorContext,
-				group: '1_chat',
-				order: 3,
-				when: ContextKeyExpr.and(inlineChatContextKey, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT, CTX_ASK_IN_CHAT_ENABLED)
-			}, {
-				id: MenuId.InlineChatEditorAffordance,
-				group: '0_chat',
-				order: 1,
-				when: ContextKeyExpr.and(EditorContextKeys.hasNonEmptySelection, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT, CTX_ASK_IN_CHAT_ENABLED)
-			}]
+			menu: [
+				{
+					id: MenuId.EditorContext,
+					group: '1_chat',
+					order: 3,
+					when: ContextKeyExpr.and(inlineChatContextKey, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT, CTX_ASK_IN_CHAT_ENABLED)
+				},
+				{
+					id: MenuId.InlineChatEditorAffordance,
+					group: '0_chat',
+					order: 1,
+					when: ContextKeyExpr.and(EditorContextKeys.hasNonEmptySelection, CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT, CTX_ASK_IN_CHAT_ENABLED)
+				}
+			]
 		});
 	}
 
@@ -451,16 +498,15 @@ export class AskInChatAction extends EditorAction2 {
 }
 
 export class DismissEditorAffordanceAction extends EditorAction2 {
-
 	constructor() {
 		super({
 			id: 'inlineChat.dismissEditorAffordance',
-			title: localize2('dismissAffordance', "Dismiss Editor Affordance"),
+			title: localize2('dismissAffordance', 'Dismiss Editor Affordance'),
 			precondition: ContextKeyExpr.and(CTX_INLINE_CHAT_AFFORDANCE_VISIBLE, ContextKeyExpr.equals('config.inlineChat.affordance', 'editor')),
 			keybinding: {
 				when: EditorContextKeys.editorTextFocus,
 				weight: KeybindingWeight.EditorContrib,
-				primary: KeyCode.Escape,
+				primary: KeyCode.Escape
 			}
 		});
 	}

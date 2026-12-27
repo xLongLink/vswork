@@ -47,7 +47,6 @@ export async function commitChatSession(accessor: ServicesAccessor, chatSessionT
 	const contribution = chatSessionsService.getAllChatSessionContributions().find(c => c.type === chatSessionType);
 
 	try {
-
 		// Migrate todos from old session to new session
 		chatTodoListService.migrateTodos(originalResource, modifiedResource);
 
@@ -63,18 +62,19 @@ export async function commitChatSession(accessor: ServicesAccessor, chatSessionT
 		if (chatSessionType === 'copilotcli') {
 			// Fire-and-forget: don't block the editor swap. Errors are
 			// handled internally by invokeProviders via onUnexpectedError.
-			chatDebugService.invokeProviders(modifiedResource).catch(() => { /* handled internally */ });
+			chatDebugService.invokeProviders(modifiedResource).catch(() => {
+				/* handled internally */
+			});
 		}
 
 		// Find the group containing the original editor
 		const originalGroup =
-			editorGroupService.groups.find(group => group.editors.some(editor => isEqual(editor.resource, originalResource)))
-			?? editorGroupService.activeGroup;
+			editorGroupService.groups.find(group => group.editors.some(editor => isEqual(editor.resource, originalResource))) ?? editorGroupService.activeGroup;
 
 		const options: IChatEditorOptions = {
 			title: {
 				preferred: originalEditor?.getName() || undefined,
-				fallback: localize('chatEditorContributionName', "{0}", contribution?.displayName),
+				fallback: localize('chatEditorContributionName', '{0}', contribution?.displayName)
 			}
 		};
 
@@ -90,13 +90,18 @@ export async function commitChatSession(accessor: ServicesAccessor, chatSessionT
 		}
 
 		if (originalEditor) {
-			await editorService.replaceEditors([{
-				editor: originalEditor,
-				replacement: {
-					resource: modifiedResource,
-					options,
-				},
-			}], originalGroup);
+			await editorService.replaceEditors(
+				[
+					{
+						editor: originalEditor,
+						replacement: {
+							resource: modifiedResource,
+							options
+						}
+					}
+				],
+				originalGroup
+			);
 
 			// Re-send queued requests from the original session on the committed session
 			chatService.migrateRequests(originalResource, modifiedResource);

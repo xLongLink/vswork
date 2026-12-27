@@ -39,7 +39,6 @@ import { MainThreadChatAgents2 } from '../../browser/mainThreadChatAgents2.js';
 import { IChatUsageDto, IExtensionChatAgentMetadata } from '../../common/extHost.protocol.js';
 
 suite('MainThreadChatAgents2', function () {
-
 	const AGENT_ID = 'test-agent';
 
 	let disposables: DisposableStore;
@@ -60,67 +59,97 @@ suite('MainThreadChatAgents2', function () {
 
 		// `$invokeAgent` is kept pending so the `_pendingProgress` entry registered at
 		// the start of `invoke` stays alive while we route a usage chunk through it.
-		const invokePromise = new Promise<unknown>(resolve => { resolveInvoke = resolve; });
+		const invokePromise = new Promise<unknown>(resolve => {
+			resolveInvoke = resolve;
+		});
 		const proxy = {
-			$acceptActiveChatSession: () => { },
+			$acceptActiveChatSession: () => {},
 			$invokeAgent: () => invokePromise,
-			$onDidChangePlugins: () => { },
+			$onDidChangePlugins: () => {}
 		};
-		const extHostContext = new class implements IExtHostContext {
+		const extHostContext = new (class implements IExtHostContext {
 			remoteAuthority = '';
 			extensionHostKind = ExtensionHostKind.LocalProcess;
-			dispose() { }
-			assertRegistered() { }
-			set(v: any): any { return null; }
-			getProxy(): any { return proxy; }
-			drain(): any { return null; }
-		};
+			dispose() {}
+			assertRegistered() {}
+			set(v: any): any {
+				return null;
+			}
+			getProxy(): any {
+				return proxy;
+			}
+			drain(): any {
+				return null;
+			}
+		})();
 
 		let capturedImpl: IChatAgentImplementation | undefined;
-		const chatAgentService = new class extends mock<IChatAgentService>() {
-			override getAgent() { return { id: AGENT_ID } as IChatAgentData; }
-			override getAgentsByName() { return []; }
+		const chatAgentService = new (class extends mock<IChatAgentService>() {
+			override getAgent() {
+				return { id: AGENT_ID } as IChatAgentData;
+			}
+			override getAgentsByName() {
+				return [];
+			}
 			override registerAgentImplementation(_id: string, impl: IChatAgentImplementation): IDisposable {
 				capturedImpl = impl;
-				return { dispose() { } };
+				return { dispose() {} };
 			}
-		};
+		})();
 
 		mockChatService = new MockChatService();
 
 		instantiationService.stub(IChatAgentService, chatAgentService);
 		instantiationService.stub(IChatSessionsService, new MockChatSessionsService());
 		instantiationService.stub(IChatService, mockChatService);
-		instantiationService.stub(ILanguageFeaturesService, new class extends mock<ILanguageFeaturesService>() { });
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-			override onDidChangeFocusedSession = Event.None;
-			override get lastFocusedWidget() { return undefined; }
-		});
-		instantiationService.stub(ILogService, new class extends NullLogService {
-			override warn(message: string) { warnings.push(message); }
-			override error = errors;
-		});
+		instantiationService.stub(ILanguageFeaturesService, new (class extends mock<ILanguageFeaturesService>() {})());
+		instantiationService.stub(
+			IChatWidgetService,
+			new (class extends mock<IChatWidgetService>() {
+				override onDidChangeFocusedSession = Event.None;
+				override get lastFocusedWidget() {
+					return undefined;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ILogService,
+			new (class extends NullLogService {
+				override warn(message: string) {
+					warnings.push(message);
+				}
+				override error = errors;
+			})()
+		);
 		instantiationService.stub(IExtensionService, new TestExtensionService());
-		instantiationService.stub(IUriIdentityService, new class extends mock<IUriIdentityService>() { });
-		instantiationService.stub(IPromptsService, new class extends mock<IPromptsService>() {
-			override onDidChangeCustomAgents = Event.None;
-			override onDidChangeInstructions = Event.None;
-			override onDidChangeAgentInstructions = Event.None;
-			override onDidChangeSkills = Event.None;
-			override onDidChangeSlashCommands = Event.None;
-			override onDidChangeHooks = Event.None;
-		});
-		toolsService = new class extends mock<ILanguageModelToolsService>() {
-			override beginToolCall() { return undefined; }
-			override async updateToolStream() { }
-		};
+		instantiationService.stub(IUriIdentityService, new (class extends mock<IUriIdentityService>() {})());
+		instantiationService.stub(
+			IPromptsService,
+			new (class extends mock<IPromptsService>() {
+				override onDidChangeCustomAgents = Event.None;
+				override onDidChangeInstructions = Event.None;
+				override onDidChangeAgentInstructions = Event.None;
+				override onDidChangeSkills = Event.None;
+				override onDidChangeSlashCommands = Event.None;
+				override onDidChangeHooks = Event.None;
+			})()
+		);
+		toolsService = new (class extends mock<ILanguageModelToolsService>() {
+			override beginToolCall() {
+				return undefined;
+			}
+			override async updateToolStream() {}
+		})();
 		instantiationService.stub(ILanguageModelToolsService, toolsService);
-		instantiationService.stub(ICustomizationHarnessService, new class extends mock<ICustomizationHarnessService>() { });
-		instantiationService.stub(ITelemetryService, new class extends mock<ITelemetryService>() { });
-		instantiationService.stub(IAgentPluginService, new class extends mock<IAgentPluginService>() {
-			override readonly plugins = observableValue('plugins', []);
-		});
-		instantiationService.stub(IWorkbenchEnvironmentService, new class extends mock<IWorkbenchEnvironmentService>() { });
+		instantiationService.stub(ICustomizationHarnessService, new (class extends mock<ICustomizationHarnessService>() {})());
+		instantiationService.stub(ITelemetryService, new (class extends mock<ITelemetryService>() {})());
+		instantiationService.stub(
+			IAgentPluginService,
+			new (class extends mock<IAgentPluginService>() {
+				override readonly plugins = observableValue('plugins', []);
+			})()
+		);
+		instantiationService.stub(IWorkbenchEnvironmentService, new (class extends mock<IWorkbenchEnvironmentService>() {})());
 
 		mainThread = disposables.add(instantiationService.createInstance(MainThreadChatAgents2, extHostContext));
 
@@ -140,7 +169,7 @@ suite('MainThreadChatAgents2', function () {
 	function addSession(resource: URI, requests: { id: string; response?: { setUsage: sinon.SinonSpy } }[]): void {
 		mockChatService.addSession({
 			sessionResource: resource,
-			getRequests: () => requests,
+			getRequests: () => requests
 		} as unknown as IChatModel);
 	}
 
@@ -152,7 +181,7 @@ suite('MainThreadChatAgents2', function () {
 			message: 'hello',
 			location: ChatAgentLocation.Chat,
 			variables: { variables: [] },
-			subAgentInvocationId,
+			subAgentInvocationId
 		};
 	}
 
@@ -201,7 +230,10 @@ suite('MainThreadChatAgents2', function () {
 		const forwarded = await routeUsageChunk(makeRequest('req-orphan', sessionResource));
 
 		assert.strictEqual(forwarded.filter(p => p.kind === 'usage').length, 0);
-		assert.ok(warnings.some(w => w.includes('req-orphan')), `expected a warning mentioning the requestId, got: ${JSON.stringify(warnings)}`);
+		assert.ok(
+			warnings.some(w => w.includes('req-orphan')),
+			`expected a warning mentioning the requestId, got: ${JSON.stringify(warnings)}`
+		);
 	});
 
 	test('logs denied tool chunks without dropping markdown or waiting for streaming callbacks', async function () {
@@ -224,18 +256,21 @@ suite('MainThreadChatAgents2', function () {
 			{ kind: 'beginToolInvocation', toolCallId: 'denied-begin', toolName: 'extensionTool' },
 			{ kind: 'updateToolInvocation', toolCallId: 'denied-update', streamData: { partialInput: {} } },
 			{ kind: 'updateToolInvocation', toolCallId: 'pending-update', streamData: { partialInput: {} } },
-			after,
+			after
 		]);
 		await pendingUpdate.complete();
 		resolveInvoke({});
 		await invoke;
 
-		assert.deepStrictEqual({ forwarded, errors: errors.args }, {
-			forwarded: [before, after],
-			errors: [
-				['MainThreadChatAgents2#$handleProgressChunk: Failed to begin tool invocation denied-begin', beginError],
-				['MainThreadChatAgents2#$handleProgressChunk: Failed to update tool invocation denied-update', updateError],
-			],
-		});
+		assert.deepStrictEqual(
+			{ forwarded, errors: errors.args },
+			{
+				forwarded: [before, after],
+				errors: [
+					['MainThreadChatAgents2#$handleProgressChunk: Failed to begin tool invocation denied-begin', beginError],
+					['MainThreadChatAgents2#$handleProgressChunk: Failed to update tool invocation denied-update', updateError]
+				]
+			}
+		);
 	});
 });

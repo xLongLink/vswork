@@ -62,12 +62,10 @@ suite('Debug - Debugger', () => {
 		engines: null!,
 		targetPlatform: TargetPlatform.UNDEFINED,
 		contributes: {
-			'debuggers': [
-				debuggerContribution
-			]
+			'debuggers': [debuggerContribution]
 		},
 		enabledApiProposals: undefined,
-		preRelease: false,
+		preRelease: false
 	};
 
 	const extensionDescriptor1 = {
@@ -94,7 +92,7 @@ suite('Debug - Debugger', () => {
 			]
 		},
 		enabledApiProposals: undefined,
-		preRelease: false,
+		preRelease: false
 	};
 
 	const extensionDescriptor2 = {
@@ -129,9 +127,8 @@ suite('Debug - Debugger', () => {
 			]
 		},
 		enabledApiProposals: undefined,
-		preRelease: false,
+		preRelease: false
 	};
-
 
 	const adapterManager = <IAdapterManager>{
 		getDebugAdapterDescriptor(session: IDebugSession, config: IConfig): Promise<IDebugAdapterExecutable | undefined> {
@@ -145,7 +142,19 @@ suite('Debug - Debugger', () => {
 	const testResourcePropertiesService = new TestTextResourcePropertiesService(configurationService);
 
 	setup(() => {
-		_debugger = new Debugger(adapterManager, debuggerContribution, extensionDescriptor0, configurationService, testResourcePropertiesService, undefined!, undefined!, undefined!, undefined!, undefined!, undefined!);
+		_debugger = new Debugger(
+			adapterManager,
+			debuggerContribution,
+			extensionDescriptor0,
+			configurationService,
+			testResourcePropertiesService,
+			undefined!,
+			undefined!,
+			undefined!,
+			undefined!,
+			undefined!,
+			undefined!
+		);
 	});
 
 	teardown(() => {
@@ -167,14 +176,14 @@ suite('Debug - Debugger', () => {
 			this.skip(); //TODO@debug this test fails when run in node.js environments
 		}
 		const ae = ExecutableDebugAdapter.platformAdapterExecutable([extensionDescriptor1, extensionDescriptor2], 'mock')!;
-		assert.strictEqual(ae.command, platform.isLinux ? 'linuxRuntime' : (platform.isMacintosh ? 'osxRuntime' : 'winRuntime'));
-		const xprogram = platform.isLinux ? 'linuxProgram' : (platform.isMacintosh ? 'osxProgram' : 'winProgram');
+		assert.strictEqual(ae.command, platform.isLinux ? 'linuxRuntime' : platform.isMacintosh ? 'osxRuntime' : 'winRuntime');
+		const xprogram = platform.isLinux ? 'linuxProgram' : platform.isMacintosh ? 'osxProgram' : 'winProgram';
 		assert.deepStrictEqual(ae.args, ['rarg', normalize('/e2/b/c/') + xprogram, 'parg']);
 	});
 
 	test('initial config file content', () => {
-
-		const expected = ['{',
+		const expected = [
+			'{',
 			'	// Use IntelliSense to learn about possible attributes.',
 			'	// Hover to view descriptions of existing attributes.',
 			'	// For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387',
@@ -187,20 +196,24 @@ suite('Debug - Debugger', () => {
 			'			"program": "readme.md"',
 			'		}',
 			'	]',
-			'}'].join(testResourcePropertiesService.getEOL(URI.file('somefile')));
+			'}'
+		].join(testResourcePropertiesService.getEOL(URI.file('somefile')));
 
-		return _debugger.getInitialConfigurationContent().then(content => {
-			assert.strictEqual(content, expected);
-		}, err => assert.fail(err));
+		return _debugger.getInitialConfigurationContent().then(
+			content => {
+				assert.strictEqual(content, expected);
+			},
+			err => assert.fail(err)
+		);
 	});
 
 	test('getSchemaAttributes logs malformed properties and ignores them', () => {
 		let warningMessage: string | undefined;
-		const logService = new class extends NullLogService {
+		const logService = new (class extends NullLogService {
 			override warn(message: string): void {
 				warningMessage = message;
 			}
-		}();
+		})();
 
 		const malformedContribution: IDebuggerContribution = {
 			...debuggerContribution,
@@ -213,7 +226,19 @@ suite('Debug - Debugger', () => {
 				}
 			}
 		};
-		const malformedDebugger = new Debugger(adapterManager, malformedContribution, extensionDescriptor0, configurationService, testResourcePropertiesService, undefined!, undefined!, undefined!, undefined!, undefined!, logService);
+		const malformedDebugger = new Debugger(
+			adapterManager,
+			malformedContribution,
+			extensionDescriptor0,
+			configurationService,
+			testResourcePropertiesService,
+			undefined!,
+			undefined!,
+			undefined!,
+			undefined!,
+			undefined!,
+			logService
+		);
 		const definitions: IJSONSchemaMap = { common: { properties: {} } };
 
 		const attributes = malformedDebugger.getSchemaAttributes(definitions);

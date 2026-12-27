@@ -24,14 +24,14 @@ suite('LinkedText', () => {
 			{ label: 'link text', href: 'http://link.href', title: 'and a title' },
 			'.'
 		]);
-		assert.deepStrictEqual(parseLinkedText('Some message with [link text](http://link.href \'and a title\').').nodes, [
+		assert.deepStrictEqual(parseLinkedText(`Some message with [link text](http://link.href 'and a title').`).nodes, [
 			'Some message with ',
 			{ label: 'link text', href: 'http://link.href', title: 'and a title' },
 			'.'
 		]);
 		assert.deepStrictEqual(parseLinkedText('Some message with [link text](http://link.href "and a \'title\'").').nodes, [
 			'Some message with ',
-			{ label: 'link text', href: 'http://link.href', title: 'and a \'title\'' },
+			{ label: 'link text', href: 'http://link.href', title: `and a 'title'` },
 			'.'
 		]);
 		assert.deepStrictEqual(parseLinkedText('Some message with [link text](http://link.href \'and a "title"\').').nodes, [
@@ -39,25 +39,19 @@ suite('LinkedText', () => {
 			{ label: 'link text', href: 'http://link.href', title: 'and a "title"' },
 			'.'
 		]);
-		assert.deepStrictEqual(parseLinkedText('Some message with [link text](random stuff).').nodes, [
-			'Some message with [link text](random stuff).'
-		]);
+		assert.deepStrictEqual(parseLinkedText('Some message with [link text](random stuff).').nodes, ['Some message with [link text](random stuff).']);
 		assert.deepStrictEqual(parseLinkedText('Some message with [https link](https://link.href).').nodes, [
 			'Some message with ',
 			{ label: 'https link', href: 'https://link.href' },
 			'.'
 		]);
-		assert.deepStrictEqual(parseLinkedText('Some message with [https link](https:).').nodes, [
-			'Some message with [https link](https:).'
-		]);
+		assert.deepStrictEqual(parseLinkedText('Some message with [https link](https:).').nodes, ['Some message with [https link](https:).']);
 		assert.deepStrictEqual(parseLinkedText('Some message with [a command](command:foobar).').nodes, [
 			'Some message with ',
 			{ label: 'a command', href: 'command:foobar' },
 			'.'
 		]);
-		assert.deepStrictEqual(parseLinkedText('Some message with [a command](command:).').nodes, [
-			'Some message with [a command](command:).'
-		]);
+		assert.deepStrictEqual(parseLinkedText('Some message with [a command](command:).').nodes, ['Some message with [a command](command:).']);
 		assert.deepStrictEqual(parseLinkedText('link [one](command:foo "nice") and link [two](http://foo)...').nodes, [
 			'link ',
 			{ label: 'one', href: 'command:foo', title: 'nice' },
@@ -80,7 +74,7 @@ suite('LinkedText', () => {
 			{ label: 'link text 1', href: 'http://link.href', title: 'title1' },
 			' b ',
 			{ label: 'link text 2', href: 'http://link.href', title: 'title2' },
-			' c',
+			' c'
 		]);
 	});
 });

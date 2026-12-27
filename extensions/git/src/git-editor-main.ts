@@ -13,9 +13,12 @@ function main(argv: string[]): void {
 	const ipcClient = new IPCClient('git-editor');
 	const commitMessagePath = argv[argv.length - 1];
 
-	ipcClient.call({ commitMessagePath }).then(() => {
-		setTimeout(() => process.exit(0), 0);
-	}).catch(err => fatal(err));
+	ipcClient
+		.call({ commitMessagePath })
+		.then(() => {
+			setTimeout(() => process.exit(0), 0);
+		})
+		.catch(err => fatal(err));
 }
 
 main(process.argv);

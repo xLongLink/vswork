@@ -7,7 +7,17 @@ import { DeferredPromise } from '../../../../base/common/async.js';
 import { CancellationError } from '../../../../base/common/errors.js';
 import { Event } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, IObservable, IReader, observableFromEvent, observableSignal, observableSignalFromEvent, runOnChange } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	IObservable,
+	IReader,
+	observableFromEvent,
+	observableSignal,
+	observableSignalFromEvent,
+	runOnChange
+} from '../../../../base/common/observable.js';
 import { isEqual } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
@@ -26,7 +36,17 @@ import { IChatEntitlementService } from '../../../services/chat/common/chatEntit
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IBrowserViewModel, IBrowserViewWorkbenchService } from '../../browserView/common/browserView.js';
-import { CanvasInput, canPresentCanvasInGroup, ICanvasContextService, ICanvasModelResolution, ICanvasReopenTarget, ICanvasService, ICanvasWorkingSetOwner, ICanvasWorkingSetState, isCanvasOwner } from '../common/canvas.js';
+import {
+	CanvasInput,
+	canPresentCanvasInGroup,
+	ICanvasContextService,
+	ICanvasModelResolution,
+	ICanvasReopenTarget,
+	ICanvasService,
+	ICanvasWorkingSetOwner,
+	ICanvasWorkingSetState,
+	isCanvasOwner
+} from '../common/canvas.js';
 import { canvasOwnerKey, getCanvasReferenceKey, ICanvas, ICanvasOwner, ICanvasReference } from '../../../common/canvasReference.js';
 
 interface ICanvasPresentation {
@@ -47,7 +67,14 @@ interface ICanvasPresentation {
 	model: IBrowserViewModel | undefined;
 	/** The live source `model` presents, or `undefined` once its provider became unavailable. */
 	modelSource: URI | undefined;
-	modelPromise: { readonly source: URI; readonly value: Promise<IBrowserViewModel>; readonly model?: IBrowserViewModel; readonly onCreated?: Set<(model: IBrowserViewModel) => void> } | undefined;
+	modelPromise:
+		| {
+				readonly source: URI;
+				readonly value: Promise<IBrowserViewModel>;
+				readonly model?: IBrowserViewModel;
+				readonly onCreated?: Set<(model: IBrowserViewModel) => void>;
+		  }
+		| undefined;
 	modelDisposeListener: IDisposable | undefined;
 	modelGeneration: number;
 }
@@ -63,7 +90,6 @@ const settledWorkingSet: ICanvasWorkingSetState = Object.freeze({ owner: undefin
 const MAX_REMEMBERED_LOCATIONS = 20;
 
 export class CanvasService extends Disposable implements ICanvasService {
-
 	declare readonly _serviceBrand: undefined;
 	readonly enabled;
 	readonly reopenableCanvases;
@@ -99,13 +125,17 @@ export class CanvasService extends Disposable implements ICanvasService {
 		@ILogService private readonly logService: ILogService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
-		this.enabled = observableFromEvent(this, Event.any(
-			entitlementService.onDidChangeSentiment,
-			Event.filter(configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(CanvasesEnabledSettingId)),
-		), () => !entitlementService.sentiment.hidden && configurationService.getValue<boolean>(CanvasesEnabledSettingId) === true);
+		this.enabled = observableFromEvent(
+			this,
+			Event.any(
+				entitlementService.onDidChangeSentiment,
+				Event.filter(configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(CanvasesEnabledSettingId))
+			),
+			() => !entitlementService.sentiment.hidden && configurationService.getValue<boolean>(CanvasesEnabledSettingId) === true
+		);
 		this.workingSetState = contextService.workingSets?.state ?? constObservable(settledWorkingSet);
 		this.applyingWorkingSet = observableFromEvent(this, editorGroupsService.onDidChangeApplyingWorkingSet, () => editorGroupsService.isApplyingWorkingSet);
 		this.reopenableCanvases = derived(this, reader => {
@@ -128,170 +158,215 @@ export class CanvasService extends Disposable implements ICanvasService {
 		});
 		this._register(contextService.onDidRemoveOwner(owner => this.removeOwner(owner)));
 		if (contextService.workingSets) {
-			this._register(runOnChange(contextService.workingSets.state, state => {
-				if (state.applying) {
-					this.markPresentedCanvasesForSuspension();
-					return;
-				}
-				if (state.restoring) {
-					return;
-				}
-				this.workingSetSuspensions.clear();
-				this.reconcileRestoredPresentations(state.owner);
-				this.restoreSettled?.complete(true);
-				this.restoreSettled = undefined;
-			}));
+			this._register(
+				runOnChange(contextService.workingSets.state, state => {
+					if (state.applying) {
+						this.markPresentedCanvasesForSuspension();
+						return;
+					}
+					if (state.restoring) {
+						return;
+					}
+					this.workingSetSuspensions.clear();
+					this.reconcileRestoredPresentations(state.owner);
+					this.restoreSettled?.complete(true);
+					this.restoreSettled = undefined;
+				})
+			);
 		} else {
 			this.settledLocation = this.getLocationKey();
-			this._register(editorGroupsService.onDidChangeApplyingWorkingSet(applying => {
-				if (applying) {
-					this.rememberActiveCanvasesByLocation();
-				} else {
-					this.settledLocation = this.getLocationKey();
-				}
-			}));
+			this._register(
+				editorGroupsService.onDidChangeApplyingWorkingSet(applying => {
+					if (applying) {
+						this.rememberActiveCanvasesByLocation();
+					} else {
+						this.settledLocation = this.getLocationKey();
+					}
+				})
+			);
 		}
 		this._register(toDisposable(() => this.restoreSettled?.complete(false)));
-		this._register(toDisposable(() => {
-			for (const presentation of this.presentations.values()) {
-				this.disposePresentationModel(presentation);
-			}
-		}));
-		this._register(autorun(reader => {
-			this.presentationsChanged.read(reader);
-			const enabled = this.enabled.read(reader);
-			const { owner: workingSetOwner, restoring } = this.workingSetState.read(reader);
-			// Only a window without working sets of its own swaps its editors this way; the Agents window tracks its own.
-			const applyingWorkingSet = !contextService.workingSets && this.applyingWorkingSet.read(reader);
-			const contexts = contextService.contexts.read(reader);
-			if (enabled) {
-				this.reconcilePresentations(reader);
-			}
-			const knownOwners = new Set<string>();
-			const liveKeys = new Set<string>();
-			let anyOwnerVisible = false;
-			for (const context of contexts) {
-				const canvases = context.canvases.read(reader);
-				const visible = enabled && contextService.isOwnerVisible(context.owner, reader);
-				if (visible) {
-					// Also when its canvases are not settled yet: the window already shows this owner.
-					anyOwnerVisible = true;
+		this._register(
+			toDisposable(() => {
+				for (const presentation of this.presentations.values()) {
+					this.disposePresentationModel(presentation);
 				}
-				if (canvases === undefined) {
-					continue;
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this.presentationsChanged.read(reader);
+				const enabled = this.enabled.read(reader);
+				const { owner: workingSetOwner, restoring } = this.workingSetState.read(reader);
+				// Only a window without working sets of its own swaps its editors this way; the Agents window tracks its own.
+				const applyingWorkingSet = !contextService.workingSets && this.applyingWorkingSet.read(reader);
+				const contexts = contextService.contexts.read(reader);
+				if (enabled) {
+					this.reconcilePresentations(reader);
 				}
-				knownOwners.add(canvasOwnerKey(context.owner));
-				const workingSetPresented = !applyingWorkingSet && ((!restoring && (!workingSetOwner || workingSetIncludes(workingSetOwner, context.owner)))
-					|| contextService.presentsOutsideWorkingSets?.(context.owner, reader) === true);
-				const requests = context.openRequests?.read(reader);
-				for (const canvas of canvases) {
-					const reference: ICanvasReference = { ...context.owner, canvas: canvas.resource };
-					const key = getCanvasReferenceKey(reference);
-					liveKeys.add(key);
-					const existingInput = this.inputs.get(key);
-					const presentation = this.presentations.get(key);
-					const membershipPending = canvas.instanceId === undefined;
-					existingInput?.setCanvas(membershipPending && presentation?.canvas ? { ...presentation.canvas, source: undefined } : canvas, membershipPending);
-					const request = canvas.instanceId ? requests?.get(canvas.instanceId) : undefined;
-					if (request || !this.requests.has(key)) {
-						this.requests.set(key, request?.id);
+				const knownOwners = new Set<string>();
+				const liveKeys = new Set<string>();
+				let anyOwnerVisible = false;
+				for (const context of contexts) {
+					const canvases = context.canvases.read(reader);
+					const visible = enabled && contextService.isOwnerVisible(context.owner, reader);
+					if (visible) {
+						// Also when its canvases are not settled yet: the window already shows this owner.
+						anyOwnerVisible = true;
 					}
-					const requestId = this.requests.get(key);
-					if (request?.pending) {
-						this.pendingRequests.set(key, request.id);
-					} else if (request && !request.succeeded && this.pendingRequests.get(key) === request.id) {
-						this.pendingRequests.delete(key);
+					if (canvases === undefined) {
+						continue;
 					}
-					if (presentation?.requestId === requestId && this.pendingRequests.get(key) === requestId) {
-						this.pendingRequests.delete(key);
-					}
-					const dismissed = this.dismissed.get(key);
-					const modalActive = this.editorGroupsService.activeModalEditorPart !== undefined;
-					const freshRequest = request?.succeeded && this.pendingRequests.get(key) === requestId && requestId !== presentation?.requestId && requestId !== dismissed?.requestId;
-					if (!visible || !workingSetPresented || canvas.source === undefined
-						|| (dismissed && (dismissed.requestId === requestId || !request?.succeeded))
-						|| (presentation?.opened && (presentation.requestId === requestId || !request?.succeeded))) {
-						if (presentation || existingInput) {
-							this.logService.trace(`[Canvas] Reconcile keeps ${key} closed: visible=${visible} workingSetPresented=${workingSetPresented} (applying=${applyingWorkingSet} restoring=${restoring} owner=${workingSetOwner}) source=${canvas.source !== undefined} dismissed=${!!dismissed} opened=${presentation?.opened} hasInput=${!!existingInput}`);
+					knownOwners.add(canvasOwnerKey(context.owner));
+					const workingSetPresented =
+						!applyingWorkingSet &&
+						((!restoring && (!workingSetOwner || workingSetIncludes(workingSetOwner, context.owner))) ||
+							contextService.presentsOutsideWorkingSets?.(context.owner, reader) === true);
+					const requests = context.openRequests?.read(reader);
+					for (const canvas of canvases) {
+						const reference: ICanvasReference = { ...context.owner, canvas: canvas.resource };
+						const key = getCanvasReferenceKey(reference);
+						liveKeys.add(key);
+						const existingInput = this.inputs.get(key);
+						const presentation = this.presentations.get(key);
+						const membershipPending = canvas.instanceId === undefined;
+						existingInput?.setCanvas(
+							membershipPending && presentation?.canvas ? { ...presentation.canvas, source: undefined } : canvas,
+							membershipPending
+						);
+						const request = canvas.instanceId ? requests?.get(canvas.instanceId) : undefined;
+						if (request || !this.requests.has(key)) {
+							this.requests.set(key, request?.id);
 						}
-						continue;
+						const requestId = this.requests.get(key);
+						if (request?.pending) {
+							this.pendingRequests.set(key, request.id);
+						} else if (request && !request.succeeded && this.pendingRequests.get(key) === request.id) {
+							this.pendingRequests.delete(key);
+						}
+						if (presentation?.requestId === requestId && this.pendingRequests.get(key) === requestId) {
+							this.pendingRequests.delete(key);
+						}
+						const dismissed = this.dismissed.get(key);
+						const modalActive = this.editorGroupsService.activeModalEditorPart !== undefined;
+						const freshRequest =
+							request?.succeeded &&
+							this.pendingRequests.get(key) === requestId &&
+							requestId !== presentation?.requestId &&
+							requestId !== dismissed?.requestId;
+						if (
+							!visible ||
+							!workingSetPresented ||
+							canvas.source === undefined ||
+							(dismissed && (dismissed.requestId === requestId || !request?.succeeded)) ||
+							(presentation?.opened && (presentation.requestId === requestId || !request?.succeeded))
+						) {
+							if (presentation || existingInput) {
+								this.logService.trace(
+									`[Canvas] Reconcile keeps ${key} closed: visible=${visible} workingSetPresented=${workingSetPresented} (applying=${applyingWorkingSet} restoring=${restoring} owner=${workingSetOwner}) source=${canvas.source !== undefined} dismissed=${!!dismissed} opened=${presentation?.opened} hasInput=${!!existingInput}`
+								);
+							}
+							continue;
+						}
+						this.logService.trace(
+							`[Canvas] Reconcile opens ${key}: opened=${presentation?.opened} hasInput=${!!existingInput} applying=${applyingWorkingSet}`
+						);
+						if ((modalActive || context.background === true) && request?.pending) {
+							continue;
+						}
+						if (!existingInput && this.pendingCloses.has(key)) {
+							// Its editor is still closing, which a new one would reveal instead of opening; it opens once that closed.
+							continue;
+						}
+						const input = existingInput ?? this.getOrCreateInput(reference, canvas);
+						if (this.opening.has(input)) {
+							continue;
+						}
+						this.deleteDismissed(key);
+						if (!(modalActive && freshRequest) && presentation?.opened && request?.succeeded && this.editorService.isVisible(input)) {
+							presentation.requestId = requestId;
+							this.pendingRequests.delete(key);
+							continue;
+						}
+						const restoreFallback = presentation?.admitted === true && !presentation.opened;
+						void this.openInput(
+							key,
+							input,
+							restoreFallback,
+							restoreFallback || ((modalActive || context.background === true) && !freshRequest),
+							context.background === true
+						).catch(error => this.reportError('Failed to reveal canvas', error));
 					}
-					this.logService.trace(`[Canvas] Reconcile opens ${key}: opened=${presentation?.opened} hasInput=${!!existingInput} applying=${applyingWorkingSet}`);
-					if ((modalActive || context.background === true) && request?.pending) {
-						continue;
-					}
-					if (!existingInput && this.pendingCloses.has(key)) {
-						// Its editor is still closing, which a new one would reveal instead of opening; it opens once that closed.
-						continue;
-					}
-					const input = existingInput ?? this.getOrCreateInput(reference, canvas);
-					if (this.opening.has(input)) {
-						continue;
-					}
-					this.deleteDismissed(key);
-					if (!(modalActive && freshRequest) && presentation?.opened && request?.succeeded && this.editorService.isVisible(input)) {
-						presentation.requestId = requestId;
+				}
+				if (enabled) {
+					// After inputs are reconciled, so a presentation adopted as an editor is kept.
+					this.releaseExternalPresentations(reader);
+				}
+				for (const [key, dismissed] of this.dismissed) {
+					if (knownOwners.has(canvasOwnerKey(dismissed.reference)) && !liveKeys.has(key)) {
+						this.deleteDismissed(key);
+						this.requests.delete(key);
 						this.pendingRequests.delete(key);
-						continue;
 					}
-					const restoreFallback = presentation?.admitted === true && !presentation.opened;
-					void this.openInput(key, input, restoreFallback, restoreFallback || (modalActive || context.background === true) && !freshRequest, context.background === true)
-						.catch(error => this.reportError('Failed to reveal canvas', error));
 				}
-			}
-			if (enabled) {
-				// After inputs are reconciled, so a presentation adopted as an editor is kept.
-				this.releaseExternalPresentations(reader);
-			}
-			for (const [key, dismissed] of this.dismissed) {
-				if (knownOwners.has(canvasOwnerKey(dismissed.reference)) && !liveKeys.has(key)) {
-					this.deleteDismissed(key);
-					this.requests.delete(key);
-					this.pendingRequests.delete(key);
+				if (!enabled) {
+					for (const key of [...this.presentations.keys()]) {
+						this.deletePresentation(key);
+					}
 				}
-			}
-			if (!enabled) {
-				for (const key of [...this.presentations.keys()]) {
-					this.deletePresentation(key);
+				for (const key of this.requests.keys()) {
+					if (!liveKeys.has(key) && !this.inputs.has(key) && !this.dismissed.has(key) && !this.presentations.has(key)) {
+						this.requests.delete(key);
+						this.pendingRequests.delete(key);
+					}
 				}
-			}
-			for (const key of this.requests.keys()) {
-				if (!liveKeys.has(key) && !this.inputs.has(key) && !this.dismissed.has(key) && !this.presentations.has(key)) {
-					this.requests.delete(key);
-					this.pendingRequests.delete(key);
+				for (const [key, input] of this.inputs) {
+					// A window without working sets keeps no canvas of a conversation it no longer shows, once it shows another.
+					const followsVisibleOwner =
+						!applyingWorkingSet &&
+						!contextService.workingSets &&
+						anyOwnerVisible &&
+						!contextService.isOwnerVisible(input.reference, reader) &&
+						!this.opening.has(input);
+					if (!enabled || followsVisibleOwner || (knownOwners.has(canvasOwnerKey(input.reference)) && !liveKeys.has(key))) {
+						this.logService.trace(
+							`[Canvas] Closing ${key}: enabled=${enabled} followsVisibleOwner=${followsVisibleOwner} ownerGone=${knownOwners.has(canvasOwnerKey(input.reference)) && !liveKeys.has(key)}`
+						);
+						void this.closeInput(key, input).catch(error => this.reportError('Failed to close canvas', error));
+					}
 				}
-			}
-			for (const [key, input] of this.inputs) {
-				// A window without working sets keeps no canvas of a conversation it no longer shows, once it shows another.
-				const followsVisibleOwner = !applyingWorkingSet && !contextService.workingSets && anyOwnerVisible && !contextService.isOwnerVisible(input.reference, reader) && !this.opening.has(input);
-				if (!enabled || followsVisibleOwner || (knownOwners.has(canvasOwnerKey(input.reference)) && !liveKeys.has(key))) {
-					this.logService.trace(`[Canvas] Closing ${key}: enabled=${enabled} followsVisibleOwner=${followsVisibleOwner} ownerGone=${knownOwners.has(canvasOwnerKey(input.reference)) && !liveKeys.has(key)}`);
-					void this.closeInput(key, input).catch(error => this.reportError('Failed to close canvas', error));
-				}
-			}
-		}));
+			})
+		);
 		// A group outside the main window presents the canvases of the chats its window shows: once a chat leaves the
 		// window, its canvases there close, rather than show an error, to show again beside the chat where it shows next.
 		// Not suspended for a working set to restore: that restores into the main window, wherever the chat shows next. A
 		// canvas another surface shows, such as a pinned canvas page, keeps its model there.
 		// Also as a canvas opens in another group, such as one the user moved it to.
-		const canvasOpened = observableSignalFromEvent(this, Event.filter(this.editorService.onDidEditorsChange, ({ event }) => event.kind === GroupModelChangeKind.EDITOR_OPEN && event.editor instanceof CanvasInput));
-		this._register(autorun(reader => {
-			this.presentationsChanged.read(reader);
-			canvasOpened.read(reader);
-			for (const [key, input] of this.inputs) {
-				if (this.opening.has(input)) {
-					continue;
+		const canvasOpened = observableSignalFromEvent(
+			this,
+			Event.filter(
+				this.editorService.onDidEditorsChange,
+				({ event }) => event.kind === GroupModelChangeKind.EDITOR_OPEN && event.editor instanceof CanvasInput
+			)
+		);
+		this._register(
+			autorun(reader => {
+				this.presentationsChanged.read(reader);
+				canvasOpened.read(reader);
+				for (const [key, input] of this.inputs) {
+					if (this.opening.has(input)) {
+						continue;
+					}
+					const presentable = this.editorService.findEditors(input.resource).every(({ editor, groupId }) => {
+						const group = editor === input ? this.editorGroupsService.getGroup(groupId) : undefined;
+						return !group || canPresentCanvasInGroup(input.reference, group, this.editorGroupsService, contextService, reader);
+					});
+					if (!presentable) {
+						void this.closeInput(key, input, false, true).catch(error => this.reportError('Failed to close canvas', error));
+					}
 				}
-				const presentable = this.editorService.findEditors(input.resource).every(({ editor, groupId }) => {
-					const group = editor === input ? this.editorGroupsService.getGroup(groupId) : undefined;
-					return !group || canPresentCanvasInGroup(input.reference, group, this.editorGroupsService, contextService, reader);
-				});
-				if (!presentable) {
-					void this.closeInput(key, input, false, true).catch(error => this.reportError('Failed to close canvas', error));
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	isOwnerPresentable(reference: ICanvasReference, reader?: IReader): boolean {
@@ -299,9 +374,9 @@ export class CanvasService extends Disposable implements ICanvasService {
 	}
 
 	isPresentable(reference: ICanvasReference, reader?: IReader): boolean {
-		return this.enabled.read(reader) && (
-			this.contextService.isOwnerVisible(reference, reader)
-			|| this.contextService.isPresentedElsewhere?.(reference, reader) === true
+		return (
+			this.enabled.read(reader) &&
+			(this.contextService.isOwnerVisible(reference, reader) || this.contextService.isPresentedElsewhere?.(reference, reader) === true)
 		);
 	}
 
@@ -312,7 +387,7 @@ export class CanvasService extends Disposable implements ICanvasService {
 		// After a working-set restore, and once an editor of the canvas that is closing closed, which a new one would reveal
 		// instead of opening; what to reveal is resolved after both.
 		while (true) {
-			if (this.workingSetState.get().restoring && !await this.waitForWorkingSetRestore()) {
+			if (this.workingSetState.get().restoring && !(await this.waitForWorkingSetRestore())) {
 				this.logService.warn(`[Canvas] Not revealing ${key}: the working set restore did not complete`);
 				return;
 			}
@@ -326,7 +401,9 @@ export class CanvasService extends Disposable implements ICanvasService {
 			}
 		}
 		if (!this.isOwnerPresentable(reference)) {
-			this.logService.warn(`[Canvas] Not revealing ${key}: canvases enabled=${this.enabled.get()}, owner visible=${this.contextService.isOwnerVisible(reference)}`);
+			this.logService.warn(
+				`[Canvas] Not revealing ${key}: canvases enabled=${this.enabled.get()}, owner visible=${this.contextService.isOwnerVisible(reference)}`
+			);
 			return;
 		}
 		const context = this.contextService.contexts.get().find(context => isCanvasOwner(context.owner, reference));
@@ -355,9 +432,14 @@ export class CanvasService extends Disposable implements ICanvasService {
 	restoreCanvasInput(serializationId: string): CanvasInput | undefined {
 		const presentation = this.presentationsBySerializationId.get(serializationId);
 		const { owner, restoring } = this.workingSetState.get();
-		if (!presentation?.admitted || !restoring || !owner || !this.enabled.get()
-			|| this.dismissed.has(getCanvasReferenceKey(presentation.reference))
-			|| !workingSetIncludes(owner, presentation.reference)) {
+		if (
+			!presentation?.admitted ||
+			!restoring ||
+			!owner ||
+			!this.enabled.get() ||
+			this.dismissed.has(getCanvasReferenceKey(presentation.reference)) ||
+			!workingSetIncludes(owner, presentation.reference)
+		) {
 			return undefined;
 		}
 		const lookup = this.lookupCanvas(presentation.reference);
@@ -369,9 +451,7 @@ export class CanvasService extends Disposable implements ICanvasService {
 			return undefined;
 		}
 		const membershipPending = !lookup.known || lookup.canvas?.instanceId === undefined;
-		const canvas = membershipPending
-			? presentation.canvas && { ...presentation.canvas, source: undefined }
-			: lookup.canvas;
+		const canvas = membershipPending ? presentation.canvas && { ...presentation.canvas, source: undefined } : lookup.canvas;
 		const input = this.getOrCreateInput(presentation.reference, canvas, membershipPending);
 		input.setCanvas(canvas, membershipPending);
 		input.setSerializationId(serializationId);
@@ -379,7 +459,12 @@ export class CanvasService extends Disposable implements ICanvasService {
 		return input;
 	}
 
-	async resolveCanvasModel(reference: ICanvasReference, source: URI, reload = false, onCreated?: (model: IBrowserViewModel) => void): Promise<ICanvasModelResolution> {
+	async resolveCanvasModel(
+		reference: ICanvasReference,
+		source: URI,
+		reload = false,
+		onCreated?: (model: IBrowserViewModel) => void
+	): Promise<ICanvasModelResolution> {
 		const key = getCanvasReferenceKey(reference);
 		if (!isEqual(this.presentations.get(key)?.canvas?.source, source)) {
 			// A view outside the editor working set, such as a pinned canvas page, observes the canvas
@@ -388,8 +473,12 @@ export class CanvasService extends Disposable implements ICanvasService {
 			await Promise.resolve();
 		}
 		const presentation = this.presentations.get(key) ?? (reload ? undefined : this.createExternalPresentation(reference, source));
-		if (this._store.isDisposed || !presentation || !isEqual(presentation.canvas?.source, source)
-			|| (reload && (!presentation.model || !this.isLiveSource(reference, source)))) {
+		if (
+			this._store.isDisposed ||
+			!presentation ||
+			!isEqual(presentation.canvas?.source, source) ||
+			(reload && (!presentation.model || !this.isLiveSource(reference, source)))
+		) {
 			throw new CancellationError();
 		}
 		const createdModel = presentation.model ?? (isEqual(presentation.modelPromise?.source, source) ? presentation.modelPromise?.model : undefined);
@@ -412,42 +501,52 @@ export class CanvasService extends Disposable implements ICanvasService {
 		const generation = ++presentation.modelGeneration;
 		let loadingModel: IBrowserViewModel | undefined;
 		const callbacks = new Set(onCreated ? [onCreated] : []);
-		const isCurrent = () => this.presentations.get(key) === presentation
-			&& presentation.modelGeneration === generation && isEqual(presentation.canvas?.source, source);
-		const value = this.browserViewService.createExternalBrowserView(source.toString(true), 'canvas', { type: 'agent', sessionId: reference.chat.toString() }, model => {
-			loadingModel = model;
-			if (isCurrent()) {
-				for (const callback of callbacks) {
-					callback(model);
-				}
-				callbacks.clear();
-			} else {
-				model.dispose();
-			}
-		}).then(model => {
-			if (isCurrent()) {
-				presentation.model = model;
-				presentation.modelSource = source;
-				presentation.modelDisposeListener = Event.once(model.onWillDispose)(() => {
-					if (presentation.model !== model) {
-						return;
+		const isCurrent = () =>
+			this.presentations.get(key) === presentation && presentation.modelGeneration === generation && isEqual(presentation.canvas?.source, source);
+		const value = this.browserViewService
+			.createExternalBrowserView(source.toString(true), 'canvas', { type: 'agent', sessionId: reference.chat.toString() }, model => {
+				loadingModel = model;
+				if (isCurrent()) {
+					for (const callback of callbacks) {
+						callback(model);
 					}
-					presentation.model = undefined;
-					presentation.modelSource = undefined;
-					presentation.modelDisposeListener = undefined;
-					presentation.modelGeneration++;
-				});
-			} else {
-				model.dispose();
+					callbacks.clear();
+				} else {
+					model.dispose();
+				}
+			})
+			.then(model => {
+				if (isCurrent()) {
+					presentation.model = model;
+					presentation.modelSource = source;
+					presentation.modelDisposeListener = Event.once(model.onWillDispose)(() => {
+						if (presentation.model !== model) {
+							return;
+						}
+						presentation.model = undefined;
+						presentation.modelSource = undefined;
+						presentation.modelDisposeListener = undefined;
+						presentation.modelGeneration++;
+					});
+				} else {
+					model.dispose();
+				}
+				return model;
+			})
+			.finally(() => {
+				callbacks.clear();
+				if (presentation.modelPromise?.value === value) {
+					presentation.modelPromise = undefined;
+				}
+			});
+		presentation.modelPromise = {
+			source,
+			value,
+			onCreated: callbacks,
+			get model() {
+				return loadingModel;
 			}
-			return model;
-		}).finally(() => {
-			callbacks.clear();
-			if (presentation.modelPromise?.value === value) {
-				presentation.modelPromise = undefined;
-			}
-		});
-		presentation.modelPromise = { source, value, onCreated: callbacks, get model() { return loadingModel; } };
+		};
 		return { model: await value, reused: false };
 	}
 
@@ -463,25 +562,30 @@ export class CanvasService extends Disposable implements ICanvasService {
 		if (!reload || !isEqual(presentation.modelSource, source)) {
 			presentation.modelSource = undefined;
 		}
-		const isCurrent = () => presentation.model === model && presentation.modelGeneration === generation
-			&& isEqual(presentation.canvas?.source, source) && (!reload || this.isLiveSource(presentation.reference, source));
+		const isCurrent = () =>
+			presentation.model === model &&
+			presentation.modelGeneration === generation &&
+			isEqual(presentation.canvas?.source, source) &&
+			(!reload || this.isLiveSource(presentation.reference, source));
 		if (!isCurrent()) {
 			throw new CancellationError();
 		}
 		const url = source.toString(true);
 		const network = model.network;
 		const loaded = network ? this.loadOnRemoteNetwork(model, network, url, isCurrent) : model.loadURL(url);
-		const value = loaded.then(() => {
-			if (!isCurrent()) {
-				throw new CancellationError();
-			}
-			presentation.modelSource = source;
-			return model;
-		}).finally(() => {
-			if (presentation.modelPromise?.value === value) {
-				presentation.modelPromise = undefined;
-			}
-		});
+		const value = loaded
+			.then(() => {
+				if (!isCurrent()) {
+					throw new CancellationError();
+				}
+				presentation.modelSource = source;
+				return model;
+			})
+			.finally(() => {
+				if (presentation.modelPromise?.value === value) {
+					presentation.modelPromise = undefined;
+				}
+			});
 		presentation.modelPromise = { source, value };
 		return value;
 	}
@@ -507,7 +611,7 @@ export class CanvasService extends Disposable implements ICanvasService {
 	private async waitForWorkingSetRestore(): Promise<boolean> {
 		while (this.workingSetState.get().restoring) {
 			this.restoreSettled ??= new DeferredPromise<boolean>();
-			if (!await this.restoreSettled.p) {
+			if (!(await this.restoreSettled.p)) {
 				return false;
 			}
 		}
@@ -533,7 +637,7 @@ export class CanvasService extends Disposable implements ICanvasService {
 	private async doOpenInput(key: string, input: CanvasInput, restoreFallback: boolean, preserveFocus: boolean, background: boolean): Promise<void> {
 		const canvas = input.canvas.get();
 		if (!canvas) {
-			throw new Error(localize('canvas.closed', "This canvas is no longer available."));
+			throw new Error(localize('canvas.closed', 'This canvas is no longer available.'));
 		}
 		const presentation = this.getOrCreatePresentation(input.reference, canvas);
 		const requestId = this.requests.get(key);
@@ -545,20 +649,20 @@ export class CanvasService extends Disposable implements ICanvasService {
 			}
 			const options: IEditorOptions = restoreFallback
 				? {
-					pinned: true,
-					preserveFocus: true,
-					// A background context never takes the active tab, whichever tab the canvas was before its editor closed.
-					inactive: background || !presentation.restoreActive,
-					activation: EditorActivation.PRESERVE,
-				}
+						pinned: true,
+						preserveFocus: true,
+						// A background context never takes the active tab, whichever tab the canvas was before its editor closed.
+						inactive: background || !presentation.restoreActive,
+						activation: EditorActivation.PRESERVE
+					}
 				: preserveFocus
 					? {
-						pinned: true,
-						revealIfOpened: true,
-						preserveFocus: true,
-						inactive: true,
-						activation: EditorActivation.PRESERVE,
-					}
+							pinned: true,
+							revealIfOpened: true,
+							preserveFocus: true,
+							inactive: true,
+							activation: EditorActivation.PRESERVE
+						}
 					: { pinned: true, revealIfOpened: true, preserveFocus: false };
 			const group = this.contextService.getEditorGroup(input.reference, input, restoreFallback);
 			const pane = this.moveToGroup(input, options, group) ? undefined : await this.editorService.openEditor(input, options, group);
@@ -566,9 +670,10 @@ export class CanvasService extends Disposable implements ICanvasService {
 				await this.closeEditors(input);
 				return;
 			}
-			const opened = pane || this.editorService.findEditors(input.resource).some(identifier => !identifier.editor.isDisposed() && identifier.editor.matches(input));
+			const opened =
+				pane || this.editorService.findEditors(input.resource).some(identifier => !identifier.editor.isDisposed() && identifier.editor.matches(input));
 			if (!opened) {
-				throw new Error(localize('canvas.openFailed', "Canvas editor failed to open"));
+				throw new Error(localize('canvas.openFailed', 'Canvas editor failed to open'));
 			}
 			presentation.admitted = true;
 			presentation.external = false;
@@ -611,37 +716,41 @@ export class CanvasService extends Disposable implements ICanvasService {
 		if (this.contextService.workingSets) {
 			lifetime.add(this.contextService.workingSets.registerEditorToRetain(input));
 		}
-		lifetime.add(Event.once(input.onWillDispose)(() => {
-			const isCurrentInput = this.inputs.get(key) === input;
-			// Without working sets of its own, a window swaps editors as the folder location changes: an editor closed then
-			// is no dismissal by the user. It shows again once its owner is visible and the swap is done.
-			const workingSetSuspension = this.workingSetSuspensions.delete(input)
-				|| (!this.contextService.workingSets && this.editorGroupsService.isApplyingWorkingSet);
-			this.logService.trace(`[Canvas] Editor closing ${key}: current=${isCurrentInput} programmatic=${this.programmaticCloses.has(input)} suspension=${workingSetSuspension} applying=${this.editorGroupsService.isApplyingWorkingSet} ownerVisible=${this.contextService.isOwnerVisible(reference)} disposed=${this._store.isDisposed}`);
-			if (isCurrentInput) {
-				// First, so nothing that reacts to the presentation changing below still finds this closing editor.
-				this.inputs.deleteAndLeak(key);
-			}
-			if (isCurrentInput && !this._store.isDisposed && !this.programmaticCloses.has(input)) {
-				const presentation = this.presentations.get(key);
-				if (!workingSetSuspension) {
-					this.rememberDismissed(key, reference);
-					if (presentation && this.contextService.isPresentedElsewhere?.(reference) === true) {
-						// Another surface, such as a pinned canvas page, shows the canvas: only the editor goes away.
-						this.retainExternally(presentation);
-					} else {
-						this.deletePresentation(key);
-					}
-				} else if (presentation && (presentation.admitted || !this.contextService.workingSets)) {
-					presentation.opened = false;
-					this.presentationsChanged.trigger(undefined);
+		lifetime.add(
+			Event.once(input.onWillDispose)(() => {
+				const isCurrentInput = this.inputs.get(key) === input;
+				// Without working sets of its own, a window swaps editors as the folder location changes: an editor closed then
+				// is no dismissal by the user. It shows again once its owner is visible and the swap is done.
+				const workingSetSuspension =
+					this.workingSetSuspensions.delete(input) || (!this.contextService.workingSets && this.editorGroupsService.isApplyingWorkingSet);
+				this.logService.trace(
+					`[Canvas] Editor closing ${key}: current=${isCurrentInput} programmatic=${this.programmaticCloses.has(input)} suspension=${workingSetSuspension} applying=${this.editorGroupsService.isApplyingWorkingSet} ownerVisible=${this.contextService.isOwnerVisible(reference)} disposed=${this._store.isDisposed}`
+				);
+				if (isCurrentInput) {
+					// First, so nothing that reacts to the presentation changing below still finds this closing editor.
+					this.inputs.deleteAndLeak(key);
 				}
-			}
-			if (this.inputLifetimes.get(key) === lifetime) {
-				this.inputLifetimes.deleteAndLeak(key);
-			}
-			lifetime.dispose();
-		}));
+				if (isCurrentInput && !this._store.isDisposed && !this.programmaticCloses.has(input)) {
+					const presentation = this.presentations.get(key);
+					if (!workingSetSuspension) {
+						this.rememberDismissed(key, reference);
+						if (presentation && this.contextService.isPresentedElsewhere?.(reference) === true) {
+							// Another surface, such as a pinned canvas page, shows the canvas: only the editor goes away.
+							this.retainExternally(presentation);
+						} else {
+							this.deletePresentation(key);
+						}
+					} else if (presentation && (presentation.admitted || !this.contextService.workingSets)) {
+						presentation.opened = false;
+						this.presentationsChanged.trigger(undefined);
+					}
+				}
+				if (this.inputLifetimes.get(key) === lifetime) {
+					this.inputLifetimes.deleteAndLeak(key);
+				}
+				lifetime.dispose();
+			})
+		);
 		return input;
 	}
 
@@ -668,7 +777,7 @@ export class CanvasService extends Disposable implements ICanvasService {
 			modelSource: undefined,
 			modelPromise: undefined,
 			modelDisposeListener: undefined,
-			modelGeneration: 0,
+			modelGeneration: 0
 		};
 		this.presentations.set(key, presentation);
 		this.presentationsBySerializationId.set(presentation.serializationId, presentation);
@@ -712,7 +821,7 @@ export class CanvasService extends Disposable implements ICanvasService {
 			const input = this.inputs.get(key);
 			const active = !!input && this.editorService.activeEditor === input;
 			if (leaving !== undefined) {
-				const locations = presentation.activeByLocation ??= new Map();
+				const locations = (presentation.activeByLocation ??= new Map());
 				locations.delete(leaving);
 				locations.set(leaving, active);
 				if (locations.size > MAX_REMEMBERED_LOCATIONS) {
@@ -805,10 +914,12 @@ export class CanvasService extends Disposable implements ICanvasService {
 	/** Disposes retained models of canvases that no editor, other surface or tracker keeps anymore. */
 	private releaseExternalPresentations(reader: IReader): void {
 		for (const [key, presentation] of this.presentations) {
-			if (presentation.external
-				&& !this.inputs.has(key)
-				&& this.contextService.isCanvasTracked?.(presentation.reference, reader) !== true
-				&& this.contextService.isPresentedElsewhere?.(presentation.reference, reader) !== true) {
+			if (
+				presentation.external &&
+				!this.inputs.has(key) &&
+				this.contextService.isCanvasTracked?.(presentation.reference, reader) !== true &&
+				this.contextService.isPresentedElsewhere?.(presentation.reference, reader) !== true
+			) {
 				this.deletePresentation(key);
 			}
 		}
@@ -898,12 +1009,16 @@ export class CanvasService extends Disposable implements ICanvasService {
 	 * a canvas that is already open in another group moves instead of duplicating.
 	 */
 	private moveToGroup(input: CanvasInput, options: IEditorOptions, target: IEditorGroup | undefined): boolean {
-		const source = target && this.editorService.findEditors(input.resource).find(identifier => identifier.editor === input && identifier.groupId !== target.id);
+		const source =
+			target && this.editorService.findEditors(input.resource).find(identifier => identifier.editor === input && identifier.groupId !== target.id);
 		return !!source && !!this.editorGroupsService.getGroup(source.groupId)?.moveEditor(input, target, options);
 	}
 
 	private closeEditors(input: CanvasInput): Promise<void> {
-		return this.editorService.closeEditors(this.editorService.findEditors(input.resource).filter(editor => editor.editor === input), { preserveFocus: true });
+		return this.editorService.closeEditors(
+			this.editorService.findEditors(input.resource).filter(editor => editor.editor === input),
+			{ preserveFocus: true }
+		);
 	}
 
 	private removePresentation(presentation: ICanvasPresentation): void {

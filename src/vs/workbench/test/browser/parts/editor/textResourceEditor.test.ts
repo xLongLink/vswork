@@ -16,14 +16,16 @@ import { UntitledTextEditorInput } from '../../../../services/untitled/common/un
 import { TestEditorGroupView, TestServiceAccessor, workbenchInstantiationService } from '../../workbenchTestServices.js';
 
 suite('TextResourceEditor', () => {
-
 	const disposables = new DisposableStore();
 
 	teardown(() => {
 		disposables.clear();
 	});
 
-	async function pasteIntoUntitled(settings: Record<string, unknown>, mode?: string): Promise<{ languageId: string; insertSpaces: boolean; tabSize: number }> {
+	async function pasteIntoUntitled(
+		settings: Record<string, unknown>,
+		mode?: string
+	): Promise<{ languageId: string; insertSpaces: boolean; tabSize: number }> {
 		const configurationService = new TestConfigurationService({ editor: settings });
 		const instantiationService = workbenchInstantiationService({ configurationService: () => configurationService }, disposables);
 		instantiationService.stub(IUserInteractionService, new MockUserInteractionService());
@@ -45,24 +47,27 @@ suite('TextResourceEditor', () => {
 	}
 
 	test('paste into untitled detects indentation by default', async () => {
-		assert.deepStrictEqual(
-			await pasteIntoUntitled({ detectIndentation: true, insertSpaces: false, tabSize: 4 }, 'typescript'),
-			{ languageId: 'typescript', insertSpaces: true, tabSize: 2 }
-		);
+		assert.deepStrictEqual(await pasteIntoUntitled({ detectIndentation: true, insertSpaces: false, tabSize: 4 }, 'typescript'), {
+			languageId: 'typescript',
+			insertSpaces: true,
+			tabSize: 2
+		});
 	});
 
 	test('paste into untitled respects editor.detectIndentation: false (#330504)', async () => {
-		assert.deepStrictEqual(
-			await pasteIntoUntitled({ detectIndentation: false, insertSpaces: false, tabSize: 4 }, 'typescript'),
-			{ languageId: 'typescript', insertSpaces: false, tabSize: 4 }
-		);
+		assert.deepStrictEqual(await pasteIntoUntitled({ detectIndentation: false, insertSpaces: false, tabSize: 4 }, 'typescript'), {
+			languageId: 'typescript',
+			insertSpaces: false,
+			tabSize: 4
+		});
 	});
 
 	test('paste from outside VS Code into untitled respects editor.detectIndentation: false (#330504)', async () => {
-		assert.deepStrictEqual(
-			await pasteIntoUntitled({ detectIndentation: false, insertSpaces: false, tabSize: 4 }),
-			{ languageId: 'plaintext', insertSpaces: false, tabSize: 4 }
-		);
+		assert.deepStrictEqual(await pasteIntoUntitled({ detectIndentation: false, insertSpaces: false, tabSize: 4 }), {
+			languageId: 'plaintext',
+			insertSpaces: false,
+			tabSize: 4
+		});
 	});
 
 	ensureNoDisposablesAreLeakedInTestSuite();

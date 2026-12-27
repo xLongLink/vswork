@@ -43,7 +43,7 @@ exports.createReport = function (isSingle: boolean, coveragePath?: string, forma
 	return mapStore.transformCoverage(coverageMap).then((transformed: { data: Record<string, { path: string; data: { path: string } }> }) => {
 		// Paths come out all broken
 		const newData = Object.create(null);
-		Object.keys(transformed.data).forEach((file) => {
+		Object.keys(transformed.data).forEach(file => {
 			const entry = transformed.data[file];
 			const fixedPath = fixPath(entry.path);
 			entry.data.path = fixedPath;

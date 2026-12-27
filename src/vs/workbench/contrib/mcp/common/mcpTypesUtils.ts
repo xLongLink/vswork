@@ -13,7 +13,6 @@ import { ToolDataSource } from '../../chat/common/tools/languageModelToolsServic
 import { IMcpServer, IMcpServerStartOpts, IMcpService, McpConnectionState, McpServerCacheState, McpServerTransportType } from './mcpTypes.js';
 import { MCP } from './modelContextProtocol.js';
 
-
 /**
  * Waits up to `timeout` for a server passing the filter to be discovered,
  * and then starts it.
@@ -21,10 +20,12 @@ import { MCP } from './modelContextProtocol.js';
 export function startServerByFilter(mcpService: IMcpService, filter: (s: IMcpServer) => boolean, timeout = 5000) {
 	return new Promise<void>((resolve, reject) => {
 		const store = new DisposableStore();
-		store.add(disposableTimeout(() => {
-			store.dispose();
-			reject(new CancellationError());
-		}, timeout));
+		store.add(
+			disposableTimeout(() => {
+				store.dispose();
+				reject(new CancellationError());
+			}, timeout)
+		);
 		const observer = autorunSelfDisposable(reader => {
 			const servers = mcpService.servers.read(reader);
 			const server = servers.find(filter);
@@ -61,22 +62,26 @@ export async function startServerAndWaitForLiveTools(server: IMcpServer, opts?: 
 		}
 
 		if (token) {
-			store.add(token.onCancellationRequested(() => {
-				resolve(false);
-			}));
+			store.add(
+				token.onCancellationRequested(() => {
+					resolve(false);
+				})
+			);
 		}
 
-		store.add(autorun(reader => {
-			const connState = server.connectionState.read(reader).state;
-			if (connState === McpConnectionState.Kind.Error || connState === McpConnectionState.Kind.Stopped) {
-				resolve(false); // some error, don't block the request
-			}
+		store.add(
+			autorun(reader => {
+				const connState = server.connectionState.read(reader).state;
+				if (connState === McpConnectionState.Kind.Error || connState === McpConnectionState.Kind.Stopped) {
+					resolve(false); // some error, don't block the request
+				}
 
-			const toolState = server.cacheState.read(reader);
-			if (toolState === McpServerCacheState.Live) {
-				resolve(true); // got tools, all done
-			}
-		}));
+				const toolState = server.cacheState.read(reader);
+				if (toolState === McpServerCacheState.Live) {
+					resolve(true); // got tools, all done
+				}
+			})
+		);
 	});
 	store.dispose();
 
@@ -98,7 +103,6 @@ export function mcpServerToSourceData(server: IMcpServer, reader?: IReader): Too
 		definitionId: server.definition.id
 	};
 }
-
 
 /**
  * Validates whether the given HTTP or HTTPS resource is allowed for the specified MCP server.
@@ -125,7 +129,7 @@ export function isTaskResult(obj: MCP.Result | MCP.CreateTaskResult): obj is MCP
 }
 
 export function findMcpServer(mcpService: IMcpService, filter: (s: IMcpServer) => boolean, token?: CancellationToken) {
-	return new Promise<IMcpServer | undefined>((resolve) => {
+	return new Promise<IMcpServer | undefined>(resolve => {
 		autorunSelfDisposable(reader => {
 			if (token) {
 				if (token.isCancellationRequested) {
@@ -134,10 +138,12 @@ export function findMcpServer(mcpService: IMcpService, filter: (s: IMcpServer) =
 					return;
 				}
 
-				reader.store.add(token.onCancellationRequested(() => {
-					reader.dispose();
-					resolve(undefined);
-				}));
+				reader.store.add(
+					token.onCancellationRequested(() => {
+						reader.dispose();
+						resolve(undefined);
+					})
+				);
 			}
 
 			const servers = mcpService.servers.read(reader);

@@ -14,31 +14,43 @@ export interface IChatPhoneInputTarget {
 }
 
 /** The phone input context of `chat` of `session`, the chat its host shows. */
-export function createChatPhoneInputSessionContext(session: Pick<ISession, 'providerId' | 'sessionId' | 'sessionType'> | undefined, chat: Pick<IChat, 'resource' | 'modelId'> | undefined): IChatPhoneInputSessionContext | undefined {
-	return session && chat ? {
-		providerId: session.providerId,
-		sessionId: session.sessionId,
-		sessionType: session.sessionType,
-		chatResource: chat.resource,
-		modelId: chat.modelId.get(),
-	} : undefined;
+export function createChatPhoneInputSessionContext(
+	session: Pick<ISession, 'providerId' | 'sessionId' | 'sessionType'> | undefined,
+	chat: Pick<IChat, 'resource' | 'modelId'> | undefined
+): IChatPhoneInputSessionContext | undefined {
+	return session && chat
+		? {
+				providerId: session.providerId,
+				sessionId: session.sessionId,
+				sessionType: session.sessionType,
+				chatResource: chat.resource,
+				modelId: chat.modelId.get()
+			}
+		: undefined;
 }
 
-export function createChatPhoneInputTarget(session: IChatPhoneInputSessionContext | undefined, uriIdentityService: Pick<IUriIdentityService, 'extUri'>): IChatPhoneInputTarget | undefined {
-	return session ? {
-		providerId: session.providerId,
-		sessionId: session.sessionId,
-		chatResourceKey: uriIdentityService.extUri.getComparisonKey(session.chatResource),
-	} : undefined;
+export function createChatPhoneInputTarget(
+	session: IChatPhoneInputSessionContext | undefined,
+	uriIdentityService: Pick<IUriIdentityService, 'extUri'>
+): IChatPhoneInputTarget | undefined {
+	return session
+		? {
+				providerId: session.providerId,
+				sessionId: session.sessionId,
+				chatResourceKey: uriIdentityService.extUri.getComparisonKey(session.chatResource)
+			}
+		: undefined;
 }
 
 export function matchesChatPhoneInputTarget(
 	target: IChatPhoneInputTarget | undefined,
 	session: IChatPhoneInputSessionContext | undefined,
-	uriIdentityService: Pick<IUriIdentityService, 'extUri'>,
+	uriIdentityService: Pick<IUriIdentityService, 'extUri'>
 ): boolean {
-	return target === undefined ? session === undefined : !!session
-		&& session.providerId === target.providerId
-		&& session.sessionId === target.sessionId
-		&& uriIdentityService.extUri.getComparisonKey(session.chatResource) === target.chatResourceKey;
+	return target === undefined
+		? session === undefined
+		: !!session &&
+				session.providerId === target.providerId &&
+				session.sessionId === target.sessionId &&
+				uriIdentityService.extUri.getComparisonKey(session.chatResource) === target.chatResourceKey;
 }

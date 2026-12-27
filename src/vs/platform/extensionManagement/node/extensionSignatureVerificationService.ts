@@ -31,7 +31,13 @@ export interface IExtensionSignatureVerificationService {
 	 * @param signatureArchiveFilePath The signature archive file path.
 	 * @returns returns the verification result or undefined if the verification was not executed.
 	 */
-	verify(extensionId: string, version: string, vsixFilePath: string, signatureArchiveFilePath: string, clientTargetPlatform?: TargetPlatform): Promise<IExtensionSignatureVerificationResult | undefined>;
+	verify(
+		extensionId: string,
+		version: string,
+		vsixFilePath: string,
+		signatureArchiveFilePath: string,
+		clientTargetPlatform?: TargetPlatform
+	): Promise<IExtensionSignatureVerificationResult | undefined>;
 }
 
 declare namespace vsceSign {
@@ -55,8 +61,8 @@ export class ExtensionSignatureVerificationService implements IExtensionSignatur
 
 	constructor(
 		@ILogService private readonly logService: ILogService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
-	) { }
+		@ITelemetryService private readonly telemetryService: ITelemetryService
+	) {}
 
 	private vsceSign(): Promise<typeof vsceSign> {
 		if (!this.moduleLoadingPromise) {
@@ -71,7 +77,13 @@ export class ExtensionSignatureVerificationService implements IExtensionSignatur
 		return import(mod);
 	}
 
-	public async verify(extensionId: string, version: string, vsixFilePath: string, signatureArchiveFilePath: string, clientTargetPlatform?: TargetPlatform): Promise<IExtensionSignatureVerificationResult | undefined> {
+	public async verify(
+		extensionId: string,
+		version: string,
+		vsixFilePath: string,
+		signatureArchiveFilePath: string,
+		clientTargetPlatform?: TargetPlatform
+	): Promise<IExtensionSignatureVerificationResult | undefined> {
 		let module: typeof vsceSign;
 
 		try {
@@ -98,7 +110,9 @@ export class ExtensionSignatureVerificationService implements IExtensionSignatur
 
 		const duration = new Date().getTime() - startTime;
 
-		this.logService.info(`Extension signature verification result for ${extensionId}: ${result.code}. ${isDefined(result.internalCode) ? `Internal Code: ${result.internalCode}. ` : ''}Executed: ${result.didExecute}. Duration: ${duration}ms.`);
+		this.logService.info(
+			`Extension signature verification result for ${extensionId}: ${result.code}. ${isDefined(result.internalCode) ? `Internal Code: ${result.internalCode}. ` : ''}Executed: ${result.didExecute}. Duration: ${duration}ms.`
+		);
 		this.logService.trace(`Extension signature verification output for ${extensionId}:\n${result.output}`);
 
 		type ExtensionSignatureVerificationClassification = {
@@ -107,8 +121,18 @@ export class ExtensionSignatureVerificationService implements IExtensionSignatur
 			extensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'extension identifier' };
 			extensionVersion: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'extension version' };
 			code: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'result code of the verification' };
-			internalCode?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; 'isMeasurement': true; comment: 'internal code of the verification' };
-			duration: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; 'isMeasurement': true; comment: 'amount of time taken to verify the signature' };
+			internalCode?: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				'isMeasurement': true;
+				comment: 'internal code of the verification';
+			};
+			duration: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				'isMeasurement': true;
+				comment: 'amount of time taken to verify the signature';
+			};
 			didExecute: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'whether the verification was executed' };
 			clientTargetPlatform?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'target platform of the client' };
 		};
@@ -128,7 +152,7 @@ export class ExtensionSignatureVerificationService implements IExtensionSignatur
 			internalCode: result.internalCode,
 			duration,
 			didExecute: result.didExecute,
-			clientTargetPlatform,
+			clientTargetPlatform
 		});
 
 		return { code: result.code };

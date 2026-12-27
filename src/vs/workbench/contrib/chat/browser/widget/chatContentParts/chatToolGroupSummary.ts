@@ -16,7 +16,7 @@ export function getToolGroupSummary(
 	tools: readonly (IChatToolInvocation | IChatToolInvocationSerialized)[],
 	editResourcesByPart: readonly (readonly URI[])[],
 	visibleItemCount: number,
-	extUri: IExtUri,
+	extUri: IExtUri
 ): string | undefined {
 	if (visibleItemCount < tools.length + editResourcesByPart.length) {
 		return undefined;
@@ -63,7 +63,7 @@ export function getToolGroupSummary(
 			continue;
 		}
 		const resultDetails = IChatToolInvocation.resultDetails(tool);
-		if (IChatToolInvocation.resultError(tool) || isToolResultInputOutputDetails(resultDetails) && resultDetails.isError) {
+		if (IChatToolInvocation.resultError(tool) || (isToolResultInputOutputDetails(resultDetails) && resultDetails.isError)) {
 			failed++;
 			continue;
 		}
@@ -141,89 +141,133 @@ export function getToolGroupSummary(
 	const addLabel = (initial: string, continuation: string, steps: number) => labels.push({ text: labels.length === 0 ? initial : continuation, steps });
 	if (edits.size === 1) {
 		const file = basename([...edits][0]);
-		labels.push({ text: localize('toolSummary.editedFile', "Edited {0}", file), steps: editSteps });
+		labels.push({ text: localize('toolSummary.editedFile', 'Edited {0}', file), steps: editSteps });
 	} else if (edits.size > 1) {
-		labels.push({ text: localize('toolSummary.editedFiles', "Edited {0} files", edits.size), steps: editSteps });
+		labels.push({ text: localize('toolSummary.editedFiles', 'Edited {0} files', edits.size), steps: editSteps });
 	}
 	if (commands > 0) {
 		addLabel(
-			commands === 1 ? localize('toolSummary.ranCommand', "Ran 1 command") : localize('toolSummary.ranCommands', "Ran {0} commands", commands),
-			commands === 1 ? localize('toolSummary.ranCommand.continued', "ran 1 command") : localize('toolSummary.ranCommands.continued', "ran {0} commands", commands), commands);
+			commands === 1 ? localize('toolSummary.ranCommand', 'Ran 1 command') : localize('toolSummary.ranCommands', 'Ran {0} commands', commands),
+			commands === 1
+				? localize('toolSummary.ranCommand.continued', 'ran 1 command')
+				: localize('toolSummary.ranCommands.continued', 'ran {0} commands', commands),
+			commands
+		);
 	}
 	if (reads.size === 1) {
 		const file = basename([...reads][0]);
-		addLabel(localize('toolSummary.readFile', "Read {0}", file), localize('toolSummary.readFile.continued', "read {0}", file), readSteps);
+		addLabel(localize('toolSummary.readFile', 'Read {0}', file), localize('toolSummary.readFile.continued', 'read {0}', file), readSteps);
 	} else if (reads.size > 1) {
-		addLabel(localize('toolSummary.readFiles', "Read {0} files", reads.size), localize('toolSummary.readFiles.continued', "read {0} files", reads.size), readSteps);
+		addLabel(
+			localize('toolSummary.readFiles', 'Read {0} files', reads.size),
+			localize('toolSummary.readFiles.continued', 'read {0} files', reads.size),
+			readSteps
+		);
 	}
 	if (phrases.size > 0) {
 		addLabel(
-			phrases.size === 1 ? localize('toolSummary.searchedPhrase', "Searched for 1 phrase") : localize('toolSummary.searchedPhrases', "Searched for {0} phrases", phrases.size),
-			phrases.size === 1 ? localize('toolSummary.searchedPhrase.continued', "searched for 1 phrase") : localize('toolSummary.searchedPhrases.continued', "searched for {0} phrases", phrases.size), textSearchSteps);
+			phrases.size === 1
+				? localize('toolSummary.searchedPhrase', 'Searched for 1 phrase')
+				: localize('toolSummary.searchedPhrases', 'Searched for {0} phrases', phrases.size),
+			phrases.size === 1
+				? localize('toolSummary.searchedPhrase.continued', 'searched for 1 phrase')
+				: localize('toolSummary.searchedPhrases.continued', 'searched for {0} phrases', phrases.size),
+			textSearchSteps
+		);
 	}
 	if (patterns.size > 0) {
 		addLabel(
-			patterns.size === 1 ? localize('toolSummary.searchedPattern', "Searched for 1 file pattern") : localize('toolSummary.searchedPatterns', "Searched for {0} file patterns", patterns.size),
-			patterns.size === 1 ? localize('toolSummary.searchedPattern.continued', "searched for 1 file pattern") : localize('toolSummary.searchedPatterns.continued', "searched for {0} file patterns", patterns.size), fileSearchSteps);
+			patterns.size === 1
+				? localize('toolSummary.searchedPattern', 'Searched for 1 file pattern')
+				: localize('toolSummary.searchedPatterns', 'Searched for {0} file patterns', patterns.size),
+			patterns.size === 1
+				? localize('toolSummary.searchedPattern.continued', 'searched for 1 file pattern')
+				: localize('toolSummary.searchedPatterns.continued', 'searched for {0} file patterns', patterns.size),
+			fileSearchSteps
+		);
 	}
 	if (directories.size > 0) {
 		addLabel(
-			directories.size === 1 ? localize('toolSummary.listedDirectory', "Listed 1 directory") : localize('toolSummary.listedDirectories', "Listed {0} directories", directories.size),
-			directories.size === 1 ? localize('toolSummary.listedDirectory.continued', "listed 1 directory") : localize('toolSummary.listedDirectories.continued', "listed {0} directories", directories.size), directorySteps);
+			directories.size === 1
+				? localize('toolSummary.listedDirectory', 'Listed 1 directory')
+				: localize('toolSummary.listedDirectories', 'Listed {0} directories', directories.size),
+			directories.size === 1
+				? localize('toolSummary.listedDirectory.continued', 'listed 1 directory')
+				: localize('toolSummary.listedDirectories.continued', 'listed {0} directories', directories.size),
+			directorySteps
+		);
 	}
 	if (diagnostics.size > 0) {
 		const first = [...diagnostics][0];
 		addLabel(
-			diagnostics.size === 1 ? localize('toolSummary.checkedPath', "Checked {0} for problems", basename(first) || first.path) : localize('toolSummary.checkedPaths', "Checked {0} paths for problems", diagnostics.size),
-			diagnostics.size === 1 ? localize('toolSummary.checkedPath.continued', "checked {0} for problems", basename(first) || first.path) : localize('toolSummary.checkedPaths.continued', "checked {0} paths for problems", diagnostics.size), diagnosticSteps);
+			diagnostics.size === 1
+				? localize('toolSummary.checkedPath', 'Checked {0} for problems', basename(first) || first.path)
+				: localize('toolSummary.checkedPaths', 'Checked {0} paths for problems', diagnostics.size),
+			diagnostics.size === 1
+				? localize('toolSummary.checkedPath.continued', 'checked {0} for problems', basename(first) || first.path)
+				: localize('toolSummary.checkedPaths.continued', 'checked {0} paths for problems', diagnostics.size),
+			diagnosticSteps
+		);
 	}
 	if (blockedByHook > 0) {
 		labels.push({
-			text: blockedByHook === 1 ? localize('toolSummary.blockedByHook', "1 tool call blocked by a hook") : localize('toolSummary.blockedByHookPlural', "{0} tool calls blocked by hooks", blockedByHook),
+			text:
+				blockedByHook === 1
+					? localize('toolSummary.blockedByHook', '1 tool call blocked by a hook')
+					: localize('toolSummary.blockedByHookPlural', '{0} tool calls blocked by hooks', blockedByHook),
 			steps: blockedByHook,
-			overflowDetail: localize('toolSummary.blockedByHookOverflow', "{0} blocked by hooks", blockedByHook),
+			overflowDetail: localize('toolSummary.blockedByHookOverflow', '{0} blocked by hooks', blockedByHook)
 		});
 	}
 	if (failed > 0) {
 		labels.push({
-			text: failed === 1 ? localize('toolSummary.failed', "1 tool call failed") : localize('toolSummary.failedPlural', "{0} tool calls failed", failed),
+			text: failed === 1 ? localize('toolSummary.failed', '1 tool call failed') : localize('toolSummary.failedPlural', '{0} tool calls failed', failed),
 			steps: failed,
-			overflowDetail: localize('toolSummary.failedOverflow', "{0} failed", failed),
+			overflowDetail: localize('toolSummary.failedOverflow', '{0} failed', failed)
 		});
 	}
 	if (skipped > 0) {
 		labels.push({
-			text: skipped === 1 ? localize('toolSummary.skipped', "1 tool call skipped") : localize('toolSummary.skippedPlural', "{0} tool calls skipped", skipped),
+			text:
+				skipped === 1
+					? localize('toolSummary.skipped', '1 tool call skipped')
+					: localize('toolSummary.skippedPlural', '{0} tool calls skipped', skipped),
 			steps: skipped,
-			overflowDetail: localize('toolSummary.skippedOverflow', "{0} skipped", skipped),
+			overflowDetail: localize('toolSummary.skippedOverflow', '{0} skipped', skipped)
 		});
 	}
 	if (denied > 0) {
 		labels.push({
-			text: denied === 1 ? localize('toolSummary.denied', "1 tool call denied") : localize('toolSummary.deniedPlural', "{0} tool calls denied", denied),
+			text: denied === 1 ? localize('toolSummary.denied', '1 tool call denied') : localize('toolSummary.deniedPlural', '{0} tool calls denied', denied),
 			steps: denied,
-			overflowDetail: localize('toolSummary.deniedOverflow', "{0} denied", denied),
+			overflowDetail: localize('toolSummary.deniedOverflow', '{0} denied', denied)
 		});
 	}
 	if (unfinished > 0) {
 		labels.push({
-			text: unfinished === 1 ? localize('toolSummary.unfinished', "1 unfinished tool call") : localize('toolSummary.unfinishedPlural', "{0} unfinished tool calls", unfinished),
+			text:
+				unfinished === 1
+					? localize('toolSummary.unfinished', '1 unfinished tool call')
+					: localize('toolSummary.unfinishedPlural', '{0} unfinished tool calls', unfinished),
 			steps: unfinished,
-			overflowDetail: localize('toolSummary.unfinishedOverflow', "{0} unfinished", unfinished),
+			overflowDetail: localize('toolSummary.unfinishedOverflow', '{0} unfinished', unfinished)
 		});
 	}
 	const visibleLabels = labels.slice(0, 3).map(label => label.text);
 	const overflow = labels.slice(3);
 	otherSteps += overflow.reduce((total, label) => total + label.steps, 0);
 	if (otherSteps > 0 && visibleLabels.length > 0) {
-		const otherLabel = otherSteps === 1 ? localize('toolSummary.otherStep', "1 other step") : localize('toolSummary.otherSteps', "{0} other steps", otherSteps);
-		const outcomes = combineLabels(overflow.flatMap(label => label.overflowDetail ? [label.overflowDetail] : []));
-		visibleLabels.push(outcomes ? localize('toolSummary.otherStepsWithOutcomes', "{0} ({1})", otherLabel, outcomes) : otherLabel);
+		const otherLabel =
+			otherSteps === 1 ? localize('toolSummary.otherStep', '1 other step') : localize('toolSummary.otherSteps', '{0} other steps', otherSteps);
+		const outcomes = combineLabels(overflow.flatMap(label => (label.overflowDetail ? [label.overflowDetail] : [])));
+		visibleLabels.push(outcomes ? localize('toolSummary.otherStepsWithOutcomes', '{0} ({1})', otherLabel, outcomes) : otherLabel);
 	}
 	return combineLabels(visibleLabels);
 }
 
 function combineLabels(labels: readonly string[]): string | undefined {
-	return labels.reduce<string | undefined>((summary, label) => summary === undefined
-		? label : localize('toolSummary.combined', "{0}, {1}", summary, label), undefined);
+	return labels.reduce<string | undefined>(
+		(summary, label) => (summary === undefined ? label : localize('toolSummary.combined', '{0}, {1}', summary, label)),
+		undefined
+	);
 }

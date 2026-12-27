@@ -9,7 +9,18 @@ import { onUnexpectedError } from '../../../../base/common/errors.js';
 import { hash } from '../../../../base/common/hash.js';
 import { Disposable, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../base/common/map.js';
-import { autorun, derived, derivedOpts, IObservable, IReader, IReaderWithStore, mapObservableArrayCached, observableSignal, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	derivedOpts,
+	IObservable,
+	IReader,
+	IReaderWithStore,
+	mapObservableArrayCached,
+	observableSignal,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../base/common/observable.js';
 import { getComparisonKey } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
@@ -30,7 +41,13 @@ import { getPullRequestKey } from '../common/github/utils.js';
 import { IInboxSessionAttention, InboxNotificationPriority, InboxTab, ISessionAttentionService } from '../common/sessionAttentionService.js';
 import { ISessionsManagementService } from '../common/sessionsManagement.js';
 import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
-import { getGitHubPullRequestRefs, getSessionOwnedGitHubPullRequestRefs, IGitHubPullRequestRef, ISession, SessionStatus } from '../../../services/sessions/common/session.js';
+import {
+	getGitHubPullRequestRefs,
+	getSessionOwnedGitHubPullRequestRefs,
+	IGitHubPullRequestRef,
+	ISession,
+	SessionStatus
+} from '../../../services/sessions/common/session.js';
 
 const ATTENTION_START_TIME_STORAGE_KEY = 'sessions.inboxNotifications.attentionStartTime';
 
@@ -39,7 +56,7 @@ const enum AttentionKind {
 	FailingCI = 'failingCi',
 	PassingCI = 'passingCi',
 	PullRequestMerged = 'pullRequestMerged',
-	ReviewComments = 'reviewComments',
+	ReviewComments = 'reviewComments'
 }
 
 interface IAttentionNotification {
@@ -80,68 +97,76 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 		@IStorageService private readonly storageService: IStorageService,
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
 		@IChatSessionsService chatSessionsService: IChatSessionsService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 		const inboxEnabled = observableConfigValue(SESSIONS_LIST_INBOX_ENABLED_SETTING, false, configurationService);
-		this._trackingEnabled = derived(this, reader => (inboxEnabled.read(reader) || this._attentionConsumers.read(reader) > 0)
-			&& !chatEntitlementService.sentimentObs.read(reader).hidden);
+		this._trackingEnabled = derived(
+			this,
+			reader => (inboxEnabled.read(reader) || this._attentionConsumers.read(reader) > 0) && !chatEntitlementService.sentimentObs.read(reader).hidden
+		);
 		this._attentionStartTime = this.trackAttentionStartTime();
 		const sessionsChanged = observableSignalFromEvent(this, this.sessionsManagementService.onDidChangeSessions);
-		this._register(chatSessionsService.onDidChangeContentProviderSchemes(({ added, removed }) => {
-			for (const type of removed) {
-				this._unregisteredChatProviders.add(type);
-			}
-			for (const [resource, cts] of this._loadingNeedsInputChatModels) {
-				if (removed.includes(getChatSessionType(URI.parse(resource)))) {
-					cts.cancel();
+		this._register(
+			chatSessionsService.onDidChangeContentProviderSchemes(({ added, removed }) => {
+				for (const type of removed) {
+					this._unregisteredChatProviders.add(type);
 				}
-			}
-			for (const [resource, reference] of this._needsInputChatModelRefs) {
-				if (removed.includes(getChatSessionType(URI.parse(resource)))) {
-					this._needsInputChatModelRefs.delete(resource);
+				for (const [resource, cts] of this._loadingNeedsInputChatModels) {
+					if (removed.includes(getChatSessionType(URI.parse(resource)))) {
+						cts.cancel();
+					}
+				}
+				for (const [resource, reference] of this._needsInputChatModelRefs) {
+					if (removed.includes(getChatSessionType(URI.parse(resource)))) {
+						this._needsInputChatModelRefs.delete(resource);
+						reference.dispose();
+					}
+				}
+				for (const type of added) {
+					this._unregisteredChatProviders.delete(type);
+				}
+				this._chatProvidersChanged.trigger(undefined);
+			})
+		);
+		this._register(
+			toDisposable(() => {
+				for (const reference of this._needsInputChatModelRefs.values()) {
 					reference.dispose();
 				}
-			}
-			for (const type of added) {
-				this._unregisteredChatProviders.delete(type);
-			}
-			this._chatProvidersChanged.trigger(undefined);
-		}));
-		this._register(toDisposable(() => {
-			for (const reference of this._needsInputChatModelRefs.values()) {
-				reference.dispose();
-			}
-			this._needsInputChatModelRefs.clear();
-			this._loadingNeedsInputChatModels.clear();
-			this._activeNeedsInputChatResources.clear();
-		}));
-		this._register(autorun(reader => {
-			this._activeNeedsInputChatResources.clear();
-			if (this._trackingEnabled.read(reader)) {
-				sessionsChanged.read(reader);
-				this._chatProvidersChanged.read(reader);
-				this.chatService.chatModels.read(reader);
-				for (const session of this.sessionsManagementService.getSessions()) {
-					if (!session.isArchived.read(reader) && session.status.read(reader) === SessionStatus.NeedsInput) {
-						for (const chat of this.getNeedsInputChats(session, reader)) {
-							this.ensureChatModelLoaded(chat.resource);
+				this._needsInputChatModelRefs.clear();
+				this._loadingNeedsInputChatModels.clear();
+				this._activeNeedsInputChatResources.clear();
+			})
+		);
+		this._register(
+			autorun(reader => {
+				this._activeNeedsInputChatResources.clear();
+				if (this._trackingEnabled.read(reader)) {
+					sessionsChanged.read(reader);
+					this._chatProvidersChanged.read(reader);
+					this.chatService.chatModels.read(reader);
+					for (const session of this.sessionsManagementService.getSessions()) {
+						if (!session.isArchived.read(reader) && session.status.read(reader) === SessionStatus.NeedsInput) {
+							for (const chat of this.getNeedsInputChats(session, reader)) {
+								this.ensureChatModelLoaded(chat.resource);
+							}
 						}
 					}
 				}
-			}
-			for (const [resource, cts] of this._loadingNeedsInputChatModels) {
-				if (!this._activeNeedsInputChatResources.has(resource)) {
-					cts.cancel();
+				for (const [resource, cts] of this._loadingNeedsInputChatModels) {
+					if (!this._activeNeedsInputChatResources.has(resource)) {
+						cts.cancel();
+					}
 				}
-			}
-			for (const [resource, reference] of this._needsInputChatModelRefs) {
-				if (!this._activeNeedsInputChatResources.has(resource)) {
-					this._needsInputChatModelRefs.delete(resource);
-					reference.dispose();
+				for (const [resource, reference] of this._needsInputChatModelRefs) {
+					if (!this._activeNeedsInputChatResources.has(resource)) {
+						this._needsInputChatModelRefs.delete(resource);
+						reference.dispose();
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		const sessions = derived(this, reader => {
 			if (!this._trackingEnabled.read(reader)) {
@@ -163,12 +188,15 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 			return assignments;
 		});
 		const entries = mapObservableArrayCached(this, sessions, (session, store) => {
-			const assignedPullRequests = derivedOpts<readonly string[]>({ owner: this, equalsFn: arrayEquals }, reader =>
-				pullRequestsBySession.read(reader).get(session.resource) ?? []);
+			const assignedPullRequests = derivedOpts<readonly string[]>(
+				{ owner: this, equalsFn: arrayEquals },
+				reader => pullRequestsBySession.read(reader).get(session.resource) ?? []
+			);
 			// Per session, so one pull request update only re-runs polling for the sessions that reference it.
 			store.add(autorun(reader => this.ensureGitHubModels(session, assignedPullRequests.read(reader), reader)));
-			const attention = derived(this, reader => this.getSessionAttention(
-				session, new Map(assignedPullRequests.read(reader).map(key => [key, session])), reader));
+			const attention = derived(this, reader =>
+				this.getSessionAttention(session, new Map(assignedPullRequests.read(reader).map(key => [key, session])), reader)
+			);
 			return { session, attention };
 		});
 		this.sessionAttention = derived(this, reader => {
@@ -182,9 +210,11 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 			return result;
 		});
 		// Keep per-session pull request polling alive while tracking, even before anything reads attention.
-		this._register(autorun(reader => {
-			entries.read(reader);
-		}));
+		this._register(
+			autorun(reader => {
+				entries.read(reader);
+			})
+		);
 	}
 
 	acquireSessionAttention(): IDisposable {
@@ -210,7 +240,12 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 		}).get();
 	}
 
-	private getSessionAttention(session: ISession, owners: ReadonlyMap<string, ISession>, reader: IReaderWithStore, includeArchived = false): IInboxSessionAttention | undefined {
+	private getSessionAttention(
+		session: ISession,
+		owners: ReadonlyMap<string, ISession>,
+		reader: IReaderWithStore,
+		includeArchived = false
+	): IInboxSessionAttention | undefined {
 		const status = session.status.read(reader);
 		if (status === SessionStatus.Untitled) {
 			return undefined;
@@ -221,48 +256,72 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 		const attentionStartTime = this._attentionStartTime.read(reader);
 		const needsAttention = notifications.some(item => item.kind !== AttentionKind.PassingCI);
 		return {
-			tab: needsAttention ? InboxTab.ReadyForYou : status === SessionStatus.InProgress ? InboxTab.Working
-				: notifications.some(item => item.kind === AttentionKind.PassingCI) ? InboxTab.ReadyToMerge : InboxTab.ReadyForYou,
+			tab: needsAttention
+				? InboxTab.ReadyForYou
+				: status === SessionStatus.InProgress
+					? InboxTab.Working
+					: notifications.some(item => item.kind === AttentionKind.PassingCI)
+						? InboxTab.ReadyToMerge
+						: InboxTab.ReadyForYou,
 			priority: notifications[0]?.priority ?? InboxNotificationPriority.Later,
 			notificationIds: notifications.map(item => item.id).sort(),
 			...(pendingInput?.provisionalId ? { pendingInput: { notificationId: pendingInput.id, provisionalId: pendingInput.provisionalId } } : {}),
-			isHistoricalCompletion: status === SessionStatus.Completed && Number.isFinite(attentionStartTime) && timestamp < attentionStartTime
-				&& !notifications.some(item => item.kind !== AttentionKind.PullRequestMerged || item.timestamp !== undefined && item.timestamp >= attentionStartTime),
+			isHistoricalCompletion:
+				status === SessionStatus.Completed &&
+				Number.isFinite(attentionStartTime) &&
+				timestamp < attentionStartTime &&
+				!notifications.some(
+					item => item.kind !== AttentionKind.PullRequestMerged || (item.timestamp !== undefined && item.timestamp >= attentionStartTime)
+				)
 		};
 	}
 
 	private trackAttentionStartTime(): IObservable<number> {
 		const startTime = observableValue(this, Number.POSITIVE_INFINITY);
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, ATTENTION_START_TIME_STORAGE_KEY, this._store)(event => {
-			if (event.external) {
-				startTime.set(this.storageService.getNumber(ATTENTION_START_TIME_STORAGE_KEY, StorageScope.PROFILE, Number.POSITIVE_INFINITY), undefined);
-			}
-		}));
-		this._register(autorun(reader => {
-			if (this._trackingEnabled.read(reader)) {
-				// Persist first demand so late-arriving history cannot backfill the Inbox after reload.
-				const value = this.storageService.getNumber(ATTENTION_START_TIME_STORAGE_KEY, StorageScope.PROFILE) ?? Date.now();
-				this.storageService.store(ATTENTION_START_TIME_STORAGE_KEY, value, StorageScope.PROFILE, StorageTarget.MACHINE);
-				startTime.set(value, undefined);
-			}
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				ATTENTION_START_TIME_STORAGE_KEY,
+				this._store
+			)(event => {
+				if (event.external) {
+					startTime.set(this.storageService.getNumber(ATTENTION_START_TIME_STORAGE_KEY, StorageScope.PROFILE, Number.POSITIVE_INFINITY), undefined);
+				}
+			})
+		);
+		this._register(
+			autorun(reader => {
+				if (this._trackingEnabled.read(reader)) {
+					// Persist first demand so late-arriving history cannot backfill the Inbox after reload.
+					const value = this.storageService.getNumber(ATTENTION_START_TIME_STORAGE_KEY, StorageScope.PROFILE) ?? Date.now();
+					this.storageService.store(ATTENTION_START_TIME_STORAGE_KEY, value, StorageScope.PROFILE, StorageTarget.MACHINE);
+					startTime.set(value, undefined);
+				}
+			})
+		);
 		return startTime;
 	}
 
 	private getPullRequestNotificationSessions(sessions: readonly ISession[], reader: IReader, restoring?: ReadonlySet<string>): ReadonlyMap<string, ISession> {
 		const candidates = new Map<string, { session: ISession; owned: boolean; updatedAt: number }>();
 		for (const session of sessions) {
-			if (session.isArchived.read(reader) && !restoring?.has(session.sessionId) || session.status.read(reader) === SessionStatus.InProgress) {
+			if ((session.isArchived.read(reader) && !restoring?.has(session.sessionId)) || session.status.read(reader) === SessionStatus.InProgress) {
 				continue;
 			}
-			const ownedRefs = new Set(getSessionAttentionPullRequestRefs(session, reader).map(ref => getPullRequestKey(ref.owner, ref.repo, ref.number).toLowerCase()));
+			const ownedRefs = new Set(
+				getSessionAttentionPullRequestRefs(session, reader).map(ref => getPullRequestKey(ref.owner, ref.repo, ref.number).toLowerCase())
+			);
 			const updatedAt = session.updatedAt.read(reader).getTime();
 			for (const ref of getSessionAttentionPullRequestRefs(session, reader, true)) {
 				const key = getPullRequestKey(ref.owner, ref.repo, ref.number).toLowerCase();
 				const owned = ownedRefs.has(key);
 				const previous = candidates.get(key);
-				if (!previous || (owned && !previous.owned) || (owned === previous.owned
-					&& (updatedAt > previous.updatedAt || (updatedAt === previous.updatedAt && session.sessionId < previous.session.sessionId)))) {
+				if (
+					!previous ||
+					(owned && !previous.owned) ||
+					(owned === previous.owned &&
+						(updatedAt > previous.updatedAt || (updatedAt === previous.updatedAt && session.sessionId < previous.session.sessionId)))
+				) {
 					candidates.set(key, { session, owned, updatedAt });
 				}
 			}
@@ -270,7 +329,12 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 		return new Map([...candidates].map(([key, candidate]) => [key, candidate.session]));
 	}
 
-	private collectSessionNotifications(session: ISession, owners: ReadonlyMap<string, ISession>, reader: IReaderWithStore, includeArchived = false): IAttentionNotification[] {
+	private collectSessionNotifications(
+		session: ISession,
+		owners: ReadonlyMap<string, ISession>,
+		reader: IReaderWithStore,
+		includeArchived = false
+	): IAttentionNotification[] {
 		const notifications: IAttentionNotification[] = [];
 		if (session.isArchived.read(reader) && !includeArchived) {
 			return notifications;
@@ -282,8 +346,10 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 			this.chatService.chatModels.read(reader);
 			const key = this.getNeedsInputKey(session, reader) ?? `${updatedAt}`;
 			notifications.push({
-				id: `${session.sessionId}:needsInput:${key}`, kind: AttentionKind.NeedsInput, priority: InboxNotificationPriority.Now,
-				provisionalId: `${session.sessionId}:needsInput:${updatedAt}`,
+				id: `${session.sessionId}:needsInput:${key}`,
+				kind: AttentionKind.NeedsInput,
+				priority: InboxNotificationPriority.Now,
+				provisionalId: `${session.sessionId}:needsInput:${updatedAt}`
 			});
 		}
 		if (status !== SessionStatus.InProgress) {
@@ -327,7 +393,9 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 			}
 			reader.delayedStore.add(reviews.startPolling());
 			if (pullRequest?.headSha) {
-				const ci = reader.delayedStore.add(this.gitHubService.createPullRequestCIModelReference(ref.owner, ref.repo, ref.number, pullRequest.headSha)).object;
+				const ci = reader.delayedStore.add(
+					this.gitHubService.createPullRequestCIModelReference(ref.owner, ref.repo, ref.number, pullRequest.headSha)
+				).object;
 				if (!this._refreshedGitHubModels.has(ci)) {
 					this._refreshedGitHubModels.add(ci);
 					void ci.refresh(false, { priority: 'background' }).catch(onUnexpectedError);
@@ -337,7 +405,12 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 		}
 	}
 
-	private collectPullRequestNotifications(notifications: IAttentionNotification[], session: ISession, owners: ReadonlyMap<string, ISession>, reader: IReaderWithStore): void {
+	private collectPullRequestNotifications(
+		notifications: IAttentionNotification[],
+		session: ISession,
+		owners: ReadonlyMap<string, ISession>,
+		reader: IReaderWithStore
+	): void {
 		const failing: IPullRequestCandidate[] = [];
 		const passing: IPullRequestCandidate[] = [];
 		const merged: IPullRequestCandidate[] = [];
@@ -363,7 +436,7 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 					merged.push({
 						ref,
 						identity: pullRequest?.mergedAt ?? String(parseTimestamp(pullRequest?.updatedAt) ?? updatedAt),
-						timestamp: parseTimestamp(pullRequest?.mergedAt),
+						timestamp: parseTimestamp(pullRequest?.mergedAt)
 					});
 				}
 				continue;
@@ -371,10 +444,16 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 			if (state !== GitHubPullRequestState.Open || !isAssigned) {
 				continue;
 			}
-			const threadsModel = reader.delayedStore.add(this.gitHubService.createPullRequestReviewThreadsModelReference(ref.owner, ref.repo, ref.number)).object;
-			const threads = threadsModel.reviewThreads.read(reader).filter(thread => !thread.isResolved && isCopilotReviewAuthor(thread.comments[0]?.author.login));
+			const threadsModel = reader.delayedStore.add(
+				this.gitHubService.createPullRequestReviewThreadsModelReference(ref.owner, ref.repo, ref.number)
+			).object;
+			const threads = threadsModel.reviewThreads
+				.read(reader)
+				.filter(thread => !thread.isResolved && isCopilotReviewAuthor(thread.comments[0]?.author.login));
 			if (pullRequest?.headSha) {
-				const ci = reader.delayedStore.add(this.gitHubService.createPullRequestCIModelReference(ref.owner, ref.repo, ref.number, pullRequest.headSha)).object;
+				const ci = reader.delayedStore.add(
+					this.gitHubService.createPullRequestCIModelReference(ref.owner, ref.repo, ref.number, pullRequest.headSha)
+				).object;
 				const status = ci.overallStatus.read(reader);
 				if (status === GitHubCIOverallStatus.Failure) {
 					failing.push({ ref, identity: pullRequest.headSha });
@@ -385,9 +464,13 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 			if (threads.length) {
 				reviews.push({
 					ref,
-					identity: String(hash(threads.map(thread => [
-						thread.id, ...thread.comments.map(comment => [comment.id, comment.updatedAt ?? comment.createdAt]),
-					]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))))),
+					identity: String(
+						hash(
+							threads
+								.map(thread => [thread.id, ...thread.comments.map(comment => [comment.id, comment.updatedAt ?? comment.createdAt])])
+								.sort((a, b) => String(a[0]).localeCompare(String(b[0])))
+						)
+					)
 				});
 			}
 		}
@@ -399,15 +482,24 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 		this.addPullRequestNotification(notifications, session, AttentionKind.ReviewComments, reviews);
 	}
 
-	private addPullRequestNotification(notifications: IAttentionNotification[], session: ISession, kind: AttentionKind, candidates: readonly IPullRequestCandidate[]): void {
+	private addPullRequestNotification(
+		notifications: IAttentionNotification[],
+		session: ISession,
+		kind: AttentionKind,
+		candidates: readonly IPullRequestCandidate[]
+	): void {
 		if (candidates.length) {
-			const suffix = candidates.map(candidate => `${candidate.ref.owner}/${candidate.ref.repo}#${candidate.ref.number}:${candidate.identity}`).sort().join(',');
+			const suffix = candidates
+				.map(candidate => `${candidate.ref.owner}/${candidate.ref.repo}#${candidate.ref.number}:${candidate.identity}`)
+				.sort()
+				.join(',');
 			const timestamps = candidates.map(candidate => candidate.timestamp).filter(timestamp => timestamp !== undefined);
 			notifications.push({
 				id: `${session.sessionId}:${kind}:${suffix}`,
 				kind,
-				priority: kind === AttentionKind.FailingCI || kind === AttentionKind.ReviewComments ? InboxNotificationPriority.Now : InboxNotificationPriority.Next,
-				...(timestamps.length ? { timestamp: Math.max(...timestamps) } : {}),
+				priority:
+					kind === AttentionKind.FailingCI || kind === AttentionKind.ReviewComments ? InboxNotificationPriority.Now : InboxNotificationPriority.Next,
+				...(timestamps.length ? { timestamp: Math.max(...timestamps) } : {})
 			});
 		}
 	}
@@ -433,8 +525,12 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 			signal.read(reader);
 			for (const request of model.getRequests().toReversed()) {
 				const response = request.response;
-				if (!response || response.isCanceled || request.isHiddenFromTranscript
-					|| (request.shouldBeRemovedOnSend && !request.shouldBeRemovedOnSend.afterUndoStop)) {
+				if (
+					!response ||
+					response.isCanceled ||
+					request.isHiddenFromTranscript ||
+					(request.shouldBeRemovedOnSend && !request.shouldBeRemovedOnSend.afterUndoStop)
+				) {
 					continue;
 				}
 				let responseChanged = this._responseChangeSignals.get(response);
@@ -475,7 +571,10 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 			}
 			if (part.kind === 'toolInvocation') {
 				const state = part.state.read(reader);
-				if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation || state.type === IChatToolInvocation.StateKind.WaitingForPostApproval) {
+				if (
+					state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+					state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
+				) {
 					return `tc:${response.requestId}:${part.toolCallId}:${state.type === IChatToolInvocation.StateKind.WaitingForPostApproval ? 'result' : 'execution'}`;
 				}
 			}
@@ -486,13 +585,18 @@ export class SessionAttentionService extends Disposable implements ISessionAtten
 	private ensureChatModelLoaded(resource: URI): void {
 		const key = resource.toString();
 		this._activeNeedsInputChatResources.add(key);
-		if (this._unregisteredChatProviders.has(getChatSessionType(resource)) || this.chatService.getSession(resource)
-			|| this._needsInputChatModelRefs.has(key) || this._loadingNeedsInputChatModels.has(key)) {
+		if (
+			this._unregisteredChatProviders.has(getChatSessionType(resource)) ||
+			this.chatService.getSession(resource) ||
+			this._needsInputChatModelRefs.has(key) ||
+			this._loadingNeedsInputChatModels.has(key)
+		) {
 			return;
 		}
 		const cts = new CancellationTokenSource(this._chatLoadToken);
 		this._loadingNeedsInputChatModels.set(key, cts);
-		void this.chatService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, cts.token, 'SessionAttentionService')
+		void this.chatService
+			.acquireOrLoadSession(resource, ChatAgentLocation.Chat, cts.token, 'SessionAttentionService')
 			.then(reference => {
 				if (!reference) {
 					return;
@@ -525,7 +629,7 @@ function getSessionAttentionPullRequestRefs(session: ISession, reader: IReader, 
 		...(session.workspace.read(reader)?.folders ?? []).flatMap(folder => {
 			const gitHubInfo = folder.gitRepository?.gitHubInfo.read(reader);
 			return includeReferences ? getGitHubPullRequestRefs(gitHubInfo) : getSessionOwnedGitHubPullRequestRefs(gitHubInfo);
-		}),
+		})
 	];
 	const seen = new Set<string>();
 	return references.filter(ref => {

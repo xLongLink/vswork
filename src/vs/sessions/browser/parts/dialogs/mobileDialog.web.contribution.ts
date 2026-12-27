@@ -23,7 +23,6 @@ import { MobileAwareDialogHandler } from './mobileAwareDialogHandler.js';
  * the Agents window does not import), so only one handler drains the model.
  */
 export class MobileDialogHandlerContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.mobileDialogHandler';
 
 	private readonly model: IDialogsModel;
@@ -34,18 +33,20 @@ export class MobileDialogHandlerContribution extends Disposable implements IWork
 	constructor(
 		@IDialogService private dialogService: IDialogService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IProductService private productService: IProductService,
+		@IProductService private productService: IProductService
 	) {
 		super();
 
 		this.impl = new Lazy(() => instantiationService.createInstance(MobileAwareDialogHandler));
 		this.model = (this.dialogService as DialogService).model;
 
-		this._register(this.model.onWillShowDialog(() => {
-			if (!this.currentDialog) {
-				this.processDialogs();
-			}
-		}));
+		this._register(
+			this.model.onWillShowDialog(() => {
+				if (!this.currentDialog) {
+					this.processDialogs();
+				}
+			})
+		);
 
 		this.processDialogs();
 	}

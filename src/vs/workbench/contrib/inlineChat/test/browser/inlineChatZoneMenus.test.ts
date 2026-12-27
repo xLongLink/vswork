@@ -8,7 +8,13 @@ import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { isIMenuItem, MenuId, MenuRegistry, registerAction2 } from '../../../../../platform/actions/common/actions.js';
 import { ContextKeyValue, IContext } from '../../../../../platform/contextkey/common/contextkey.js';
-import { KeepSessionAction2, UndoAndCloseSessionAction2, CancelSessionAction, ContinueInlineChatInChatViewAction, RephraseInlineChatSessionAction, } from '../../browser/inlineChatActions.js';
+import {
+	KeepSessionAction2,
+	UndoAndCloseSessionAction2,
+	CancelSessionAction,
+	ContinueInlineChatInChatViewAction,
+	RephraseInlineChatSessionAction
+} from '../../browser/inlineChatActions.js';
 import { registerChatExecuteActions } from '../../../chat/browser/actions/chatExecuteActions.js';
 import { registerChatContextActions } from '../../../chat/browser/actions/chatContextActions.js';
 import { registerChatToolActions } from '../../../chat/browser/actions/chatToolActions.js';
@@ -25,7 +31,6 @@ import { registerChatToolActions } from '../../../chat/browser/actions/chatToolA
  * inline chat zone widget specifically and update the expected ids.
  */
 suite('Inline chat zone widget — menu contributions', function () {
-
 	const disposables = new DisposableStore();
 
 	suiteSetup(() => {
@@ -70,7 +75,7 @@ suite('Inline chat zone widget — menu contributions', function () {
 		// chat is enabled
 		'chatIsEnabled': true,
 		// mode is 'ask'
-		'chatAgentKind': 'ask',
+		'chatAgentKind': 'ask'
 	};
 
 	function createContext(overrides: Record<string, ContextKeyValue> = {}): IContext {
@@ -93,23 +98,17 @@ suite('Inline chat zone widget — menu contributions', function () {
 			'chatInputHasText': true,
 			'chatSessionHasActiveRequest': false,
 			'chatEdits.isRequestInProgress': false,
-			'chatEdits.hasEditorModifications': false,
+			'chatEdits.hasEditorModifications': false
 		});
-		assert.deepStrictEqual(visibleIds(MenuId.ChatEditorInlineExecute, ctx), [
-			'inlineChat2.close',
-			'workbench.action.chat.submit',
-		].sort());
+		assert.deepStrictEqual(visibleIds(MenuId.ChatEditorInlineExecute, ctx), ['inlineChat2.close', 'workbench.action.chat.submit'].sort());
 	});
 
 	test('ChatEditorInlineExecute — request in progress', () => {
 		const ctx = createContext({
 			'chatEdits.isRequestInProgress': true,
-			'chatSessionHasActiveRequest': true,
+			'chatSessionHasActiveRequest': true
 		});
-		assert.deepStrictEqual(visibleIds(MenuId.ChatEditorInlineExecute, ctx), [
-			'inlineChat2.close',
-			'workbench.action.chat.cancel',
-		].sort());
+		assert.deepStrictEqual(visibleIds(MenuId.ChatEditorInlineExecute, ctx), ['inlineChat2.close', 'workbench.action.chat.cancel'].sort());
 	});
 
 	test('ChatEditorInlineExecute — terminated', () => {
@@ -117,14 +116,12 @@ suite('Inline chat zone widget — menu contributions', function () {
 			'inlineChatTerminated': true,
 			'chatEdits.hasEditorModifications': false,
 			'chatEdits.isRequestInProgress': false,
-			'chatSessionHasActiveRequest': false,
+			'chatSessionHasActiveRequest': false
 		});
-		assert.deepStrictEqual(visibleIds(MenuId.ChatEditorInlineExecute, ctx), [
-			'inlineChat2.close',
-			'inlineChat2.continueInChat',
-			'inlineChat2.rephrase',
-			'workbench.action.chat.submit',
-		].sort());
+		assert.deepStrictEqual(
+			visibleIds(MenuId.ChatEditorInlineExecute, ctx),
+			['inlineChat2.close', 'inlineChat2.continueInChat', 'inlineChat2.rephrase', 'workbench.action.chat.submit'].sort()
+		);
 	});
 
 	// --- ChatEditorInlineInputSide ---
@@ -138,7 +135,7 @@ suite('Inline chat zone widget — menu contributions', function () {
 
 	test('ChatInput — inline chat context must NOT show panel-only items', () => {
 		const ctx = createContext({
-			'agentSupportsAttachments': true,
+			'agentSupportsAttachments': true
 		});
 		const ids = visibleIds(MenuId.ChatInput, ctx);
 
@@ -147,7 +144,7 @@ suite('Inline chat zone widget — menu contributions', function () {
 			'workbench.action.chat.openModePicker',
 			'workbench.action.chat.openSessionTargetPicker',
 			'workbench.action.chat.openWorkspacePicker',
-			'workbench.action.chat.chatSessionPrimaryPicker',
+			'workbench.action.chat.chatSessionPrimaryPicker'
 		];
 		for (const cmd of panelOnlyCommands) {
 			assert.ok(!ids.includes(cmd), `panel-only command "${cmd}" should NOT appear in inline chat`);
@@ -162,7 +159,7 @@ suite('Inline chat zone widget — menu contributions', function () {
 			'chatLocation': 'panel',
 			'agentSupportsAttachments': true,
 			'chatIsEnabled': true,
-			'chatSessionHasCustomAgentTarget': true,
+			'chatSessionHasCustomAgentTarget': true
 		});
 		const ids = visibleIds(MenuId.ChatInput, ctx);
 
@@ -176,7 +173,7 @@ suite('Inline chat zone widget — menu contributions', function () {
 	test('ChatExecute — inline chat idle with ask mode', () => {
 		const ctx = createContext({
 			'chatSessionHasActiveRequest': false,
-			'withinEditSessionDiff': false,
+			'withinEditSessionDiff': false
 		});
 		const ids = visibleIds(MenuId.ChatExecute, ctx);
 		assert.ok(ids.includes('workbench.action.chat.submit'), 'submit should appear');
@@ -188,7 +185,7 @@ suite('Inline chat zone widget — menu contributions', function () {
 		const ctx = createContext({
 			'chatSessionHasActiveRequest': true,
 			'chatSessionCurrentlyEditing': false,
-			'chatRemoteJobCreating': false,
+			'chatRemoteJobCreating': false
 		});
 		const ids = visibleIds(MenuId.ChatExecute, ctx);
 		assert.ok(ids.includes('workbench.action.chat.cancel'), 'cancel should appear during request');
@@ -199,11 +196,10 @@ suite('Inline chat zone widget — menu contributions', function () {
 		// Quick chat specific items (those gated on quickChatHasFocus) must not appear
 		const ctx = createContext({
 			'quickChatHasFocus': false,
-			'chatSessionHasActiveRequest': false,
+			'chatSessionHasActiveRequest': false
 		});
 		const ids = visibleIds(MenuId.ChatExecute, ctx);
 		// The attach context action in ChatExecute is gated on quickChatHasFocus
-		assert.ok(!ids.includes('workbench.action.chat.attachContext'),
-			'attachContext (quick chat variant) should NOT appear in inline chat');
+		assert.ok(!ids.includes('workbench.action.chat.attachContext'), 'attachContext (quick chat variant) should NOT appear in inline chat');
 	});
 });

@@ -12,7 +12,14 @@ import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
 import { IUserDataProfile } from '../../userDataProfile/common/userDataProfile.js';
 import { AbstractJsonSynchronizer } from './abstractJsonSynchronizer.js';
-import { IUserDataSyncLocalStoreService, IUserDataSynchroniser, IUserDataSyncLogService, IUserDataSyncEnablementService, IUserDataSyncStoreService, SyncResource } from './userDataSync.js';
+import {
+	IUserDataSyncLocalStoreService,
+	IUserDataSynchroniser,
+	IUserDataSyncLogService,
+	IUserDataSyncEnablementService,
+	IUserDataSyncStoreService,
+	SyncResource
+} from './userDataSync.js';
 
 interface IMcpSyncContent {
 	mcp?: string;
@@ -29,7 +36,6 @@ export function getMcpContentFromSyncContent(syncContent: string, logService: IL
 }
 
 export class McpSynchroniser extends AbstractJsonSynchronizer implements IUserDataSynchroniser {
-
 	constructor(
 		profile: IUserDataProfile,
 		collection: string | undefined,
@@ -42,9 +48,24 @@ export class McpSynchroniser extends AbstractJsonSynchronizer implements IUserDa
 		@IEnvironmentService environmentService: IEnvironmentService,
 		@IStorageService storageService: IStorageService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
-		super(profile.mcpResource, { syncResource: SyncResource.Mcp, profile }, collection, 'mcp.json', fileService, environmentService, storageService, userDataSyncStoreService, userDataSyncLocalStoreService, userDataSyncEnablementService, telemetryService, logService, configurationService, uriIdentityService);
+		super(
+			profile.mcpResource,
+			{ syncResource: SyncResource.Mcp, profile },
+			collection,
+			'mcp.json',
+			fileService,
+			environmentService,
+			storageService,
+			userDataSyncStoreService,
+			userDataSyncLocalStoreService,
+			userDataSyncEnablementService,
+			telemetryService,
+			logService,
+			configurationService,
+			uriIdentityService
+		);
 	}
 
 	protected getContentFromSyncContent(syncContent: string): string | null {

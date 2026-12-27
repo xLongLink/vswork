@@ -27,8 +27,10 @@ suite('Sessions - requestSessionWorkspaceTrust', () => {
 	/** Opens a session in `folders`, answering each trust dialog shown with `accept`: whether it opens, the folders of each dialog, and the folders then trusted. */
 	async function openSession(folders: URI[], accept: boolean) {
 		const trusted = new Set([trustedFolder.path]);
-		const trustManagement = new class extends mock<IWorkspaceTrustManagementService>() {
-			override async getUriTrustInfo(uri: URI) { return { uri, trusted: trusted.has(uri.path) }; }
+		const trustManagement = new (class extends mock<IWorkspaceTrustManagementService>() {
+			override async getUriTrustInfo(uri: URI) {
+				return { uri, trusted: trusted.has(uri.path) };
+			}
 			override async setUrisTrust(uris: URI[], value: boolean) {
 				for (const uri of uris) {
 					if (value) {
@@ -38,34 +40,39 @@ suite('Sessions - requestSessionWorkspaceTrust', () => {
 					}
 				}
 			}
-		};
+		})();
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
 		instantiationService.stub(IWorkspaceTrustManagementService, trustManagement);
 		instantiationService.stub(INotificationService, new TestNotificationService());
 		const trustRequests = store.add(instantiationService.createInstance(WorkspaceTrustRequestService));
 		const dialogs: string[][] = [];
-		store.add(trustRequests.onDidInitiateResourcesTrustRequest(options => {
-			dialogs.push((options.uris ?? [options.uri]).map(uri => uri.path));
-			void trustRequests.completeResourcesTrustRequest(options.uri, accept ? WorkspaceTrustUriResponse.Open : WorkspaceTrustUriResponse.Cancel);
-		}));
+		store.add(
+			trustRequests.onDidInitiateResourcesTrustRequest(options => {
+				dialogs.push((options.uris ?? [options.uri]).map(uri => uri.path));
+				void trustRequests.completeResourcesTrustRequest(options.uri, accept ? WorkspaceTrustUriResponse.Open : WorkspaceTrustUriResponse.Cancel);
+			})
+		);
 		const workspace = upcastPartial<ISessionWorkspace>({
 			requiresWorkspaceTrust: true,
-			folders: folders.map(folder => upcastPartial<ISessionFolder>({ root: folder, workingDirectory: folder })),
+			folders: folders.map(folder => upcastPartial<ISessionFolder>({ root: folder, workingDirectory: folder }))
 		});
 		const opens = await requestSessionWorkspaceTrust(workspace, () => undefined, trustManagement, trustRequests);
 		return { opens, dialogs, trusted: [...trusted].sort() };
 	}
 
 	test('asks for all the untrusted folders of a session in one dialog, and opens it only when they are trusted', async () => {
-		assert.deepStrictEqual({
-			accepted: await openSession([alpha, trustedFolder, beta], true),
-			declined: await openSession([alpha, trustedFolder, beta], false),
-			alreadyTrusted: await openSession([trustedFolder], true),
-		}, {
-			accepted: { opens: true, dialogs: [['/work/alpha', '/work/beta']], trusted: ['/work/alpha', '/work/beta', '/work/trusted'] },
-			declined: { opens: false, dialogs: [['/work/alpha', '/work/beta']], trusted: ['/work/trusted'] },
-			alreadyTrusted: { opens: true, dialogs: [], trusted: ['/work/trusted'] },
-		});
+		assert.deepStrictEqual(
+			{
+				accepted: await openSession([alpha, trustedFolder, beta], true),
+				declined: await openSession([alpha, trustedFolder, beta], false),
+				alreadyTrusted: await openSession([trustedFolder], true)
+			},
+			{
+				accepted: { opens: true, dialogs: [['/work/alpha', '/work/beta']], trusted: ['/work/alpha', '/work/beta', '/work/trusted'] },
+				declined: { opens: false, dialogs: [['/work/alpha', '/work/beta']], trusted: ['/work/trusted'] },
+				alreadyTrusted: { opens: true, dialogs: [], trusted: ['/work/trusted'] }
+			}
+		);
 	});
 });

@@ -23,7 +23,9 @@ suite('Agents window reveal intent', () => {
 	function createHarness() {
 		const messages: { channel: string; args: unknown[] }[] = [];
 		const window = upcastPartial<ICodeWindow>({
-			sendWhenReady: (channel, _token, ...args) => { messages.push({ channel, args }); },
+			sendWhenReady: (channel, _token, ...args) => {
+				messages.push({ channel, args });
+			}
 		});
 		return { window, messages };
 	}
@@ -32,13 +34,36 @@ suite('Agents window reveal intent', () => {
 		for (const reveal of [undefined, session, 'new'] as const) {
 			test(`${initiallyOpen ? 'existing' : 'new'} window with reveal ${reveal ?? 'omitted'}`, () => {
 				const harness = createHarness();
-				sendAgentsWindowOpenIntent(harness.window, initiallyOpen, { context: OpenContext.API, cli }, {
-					folderUri: folder, reveal, revealRemoteAuthority: 'tunnel+box', source: AgentsWindowOpenSource.TitleBar,
-				});
-				assert.deepStrictEqual(harness.messages, initiallyOpen && reveal === undefined ? [] : [{
-					channel: 'vscode:selectAgentsFolder',
-					args: [folder.toJSON(), reveal === 'new' ? 'new' : reveal?.toJSON(), AgentsWindowOpenSource.TitleBar, false, undefined, undefined, 'tunnel+box'],
-				}]);
+				sendAgentsWindowOpenIntent(
+					harness.window,
+					initiallyOpen,
+					{ context: OpenContext.API, cli },
+					{
+						folderUri: folder,
+						reveal,
+						revealRemoteAuthority: 'tunnel+box',
+						source: AgentsWindowOpenSource.TitleBar
+					}
+				);
+				assert.deepStrictEqual(
+					harness.messages,
+					initiallyOpen && reveal === undefined
+						? []
+						: [
+								{
+									channel: 'vscode:selectAgentsFolder',
+									args: [
+										folder.toJSON(),
+										reveal === 'new' ? 'new' : reveal?.toJSON(),
+										AgentsWindowOpenSource.TitleBar,
+										false,
+										undefined,
+										undefined,
+										'tunnel+box'
+									]
+								}
+							]
+				);
 			});
 		}
 	}
@@ -48,20 +73,24 @@ suite('Agents window reveal intent', () => {
 		const config = { context: OpenContext.API, cli };
 		sendAgentsWindowOpenIntent(harness.window, false, config, { reveal: session });
 		sendAgentsWindowOpenIntent(harness.window, true, config, { folderUri: folder });
-		assert.deepStrictEqual(harness.messages, [{
-			channel: 'vscode:selectAgentsFolder',
-			args: [undefined, session.toJSON(), AgentsWindowOpenSource.Unknown, false, undefined, undefined, undefined],
-		}]);
+		assert.deepStrictEqual(harness.messages, [
+			{
+				channel: 'vscode:selectAgentsFolder',
+				args: [undefined, session.toJSON(), AgentsWindowOpenSource.Unknown, false, undefined, undefined, undefined]
+			}
+		]);
 	});
 
 	for (const context of [OpenContext.CLI, OpenContext.LINK]) {
 		test(`preserves workspace handoff when reusing a window from ${context}`, () => {
 			const harness = createHarness();
 			sendAgentsWindowOpenIntent(harness.window, true, { context, cli }, { folderUri: folder });
-			assert.deepStrictEqual(harness.messages, [{
-				channel: 'vscode:selectAgentsFolder',
-				args: [folder.toJSON(), undefined, AgentsWindowOpenSource.Unknown, false, undefined, undefined, undefined],
-			}]);
+			assert.deepStrictEqual(harness.messages, [
+				{
+					channel: 'vscode:selectAgentsFolder',
+					args: [folder.toJSON(), undefined, AgentsWindowOpenSource.Unknown, false, undefined, undefined, undefined]
+				}
+			]);
 		});
 	}
 
@@ -69,37 +98,64 @@ suite('Agents window reveal intent', () => {
 		test(`serializes reveal ${reveal ?? 'omitted'} and only copies drafts for new-session intent`, () => {
 			const harness = createHarness();
 			const draft = { inputText: 'Editor draft', attachments: '[]' };
-			sendAgentsWindowOpenIntent(harness.window, false, { context: OpenContext.API, cli }, {
-				folderUri: folder.toJSON(),
-				reveal: reveal === 'new' ? 'new' : reveal?.toJSON(),
-				draft,
-				source: AgentsWindowOpenSource.TitleBar,
-			});
-			assert.deepStrictEqual(harness.messages, [{
-				channel: 'vscode:selectAgentsFolder',
-				args: [folder.toJSON(), reveal === 'new' ? 'new' : reveal?.toJSON(), AgentsWindowOpenSource.TitleBar, false, reveal === 'new' ? draft : undefined, undefined, undefined],
-			}]);
+			sendAgentsWindowOpenIntent(
+				harness.window,
+				false,
+				{ context: OpenContext.API, cli },
+				{
+					folderUri: folder.toJSON(),
+					reveal: reveal === 'new' ? 'new' : reveal?.toJSON(),
+					draft,
+					source: AgentsWindowOpenSource.TitleBar
+				}
+			);
+			assert.deepStrictEqual(harness.messages, [
+				{
+					channel: 'vscode:selectAgentsFolder',
+					args: [
+						folder.toJSON(),
+						reveal === 'new' ? 'new' : reveal?.toJSON(),
+						AgentsWindowOpenSource.TitleBar,
+						false,
+						reveal === 'new' ? draft : undefined,
+						undefined,
+						undefined
+					]
+				}
+			]);
 		});
 	}
 
-	test('sends the editor window\'s multi-root workspace after the other arguments', () => {
+	test(`sends the editor window's multi-root workspace after the other arguments`, () => {
 		const harness = createHarness();
-		const workspace = { file: URI.file('/work/app.code-workspace').toJSON(), folders: [URI.file('/work/client').toJSON(), URI.file('/work/server').toJSON()] };
-		sendAgentsWindowOpenIntent(harness.window, false, { context: OpenContext.API, cli }, { folderUri: folder, source: AgentsWindowOpenSource.TitleBar, workspace });
-		assert.deepStrictEqual(harness.messages, [{
-			channel: 'vscode:selectAgentsFolder',
-			args: [folder.toJSON(), undefined, AgentsWindowOpenSource.TitleBar, false, undefined, undefined, undefined, workspace],
-		}]);
+		const workspace = {
+			file: URI.file('/work/app.code-workspace').toJSON(),
+			folders: [URI.file('/work/client').toJSON(), URI.file('/work/server').toJSON()]
+		};
+		sendAgentsWindowOpenIntent(
+			harness.window,
+			false,
+			{ context: OpenContext.API, cli },
+			{ folderUri: folder, source: AgentsWindowOpenSource.TitleBar, workspace }
+		);
+		assert.deepStrictEqual(harness.messages, [
+			{
+				channel: 'vscode:selectAgentsFolder',
+				args: [folder.toJSON(), undefined, AgentsWindowOpenSource.TitleBar, false, undefined, undefined, undefined, workspace]
+			}
+		]);
 	});
 
 	test('preserves a new-session deep link draft without a separate reveal argument', () => {
 		const harness = createHarness();
 		const draft = { inputText: 'Linked draft', attachments: '[]' };
 		sendAgentsWindowOpenIntent(harness.window, true, { context: OpenContext.LINK, cli }, { draft, source: AgentsWindowOpenSource.Link });
-		assert.deepStrictEqual(harness.messages, [{
-			channel: 'vscode:selectAgentsFolder',
-			args: [undefined, undefined, AgentsWindowOpenSource.Link, false, draft, undefined, undefined],
-		}]);
+		assert.deepStrictEqual(harness.messages, [
+			{
+				channel: 'vscode:selectAgentsFolder',
+				args: [undefined, undefined, AgentsWindowOpenSource.Link, false, draft, undefined, undefined]
+			}
+		]);
 	});
 });
 
@@ -108,20 +164,22 @@ suite('Agents window CLI folder', () => {
 	const folder = URI.file('/project');
 	const resolvedFolder = { workspace: { id: 'project', uri: folder } };
 
-	async function resolveFolder(options: {
-		cli?: NativeParsedArgs;
-		context?: OpenContext;
-		initialStartup?: boolean;
-		folderUri?: URI;
-		sessionResource?: URI;
-		source?: AgentsWindowOpenSource;
-		paths?: readonly { readonly workspace?: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier }[];
-	} = {}) {
+	async function resolveFolder(
+		options: {
+			cli?: NativeParsedArgs;
+			context?: OpenContext;
+			initialStartup?: boolean;
+			folderUri?: URI;
+			sessionResource?: URI;
+			source?: AgentsWindowOpenSource;
+			paths?: readonly { readonly workspace?: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier }[];
+		} = {}
+	) {
 		const calls: NativeParsedArgs[] = [];
 		const openConfig: IOpenConfiguration = {
 			context: options.context ?? OpenContext.CLI,
 			cli: options.cli ?? { _: ['/project'], agents: true },
-			initialStartup: options.initialStartup,
+			initialStartup: options.initialStartup
 		};
 		const result = await resolveAgentsWindowFolder(openConfig, options.folderUri, options.sessionResource, options.source, async cli => {
 			calls.push(cli);
@@ -134,7 +192,7 @@ suite('Agents window CLI folder', () => {
 		test(`selects a CLI folder on ${initialStartup ? 'initial' : 'subsequent'} launch`, async () => {
 			assert.deepStrictEqual(await resolveFolder({ initialStartup }), {
 				folder: folder.toString(),
-				calls: [{ _: ['/project'], agents: true }],
+				calls: [{ _: ['/project'], agents: true }]
 			});
 		});
 	}
@@ -155,20 +213,26 @@ suite('Agents window CLI folder', () => {
 	});
 
 	test('selects the first folder, not files or multi-root workspaces', async () => {
-		assert.deepStrictEqual(await resolveFolder({
-			paths: [
-				{},
-				{ workspace: { id: 'multi-root', configPath: URI.file('/project.code-workspace') } },
-				resolvedFolder,
-				{ workspace: { id: 'second', uri: URI.file('/second') } },
-			],
-		}), { folder: folder.toString(), calls: [{ _: ['/project'], agents: true }] });
+		assert.deepStrictEqual(
+			await resolveFolder({
+				paths: [
+					{},
+					{ workspace: { id: 'multi-root', configPath: URI.file('/project.code-workspace') } },
+					resolvedFolder,
+					{ workspace: { id: 'second', uri: URI.file('/second') } }
+				]
+			}),
+			{ folder: folder.toString(), calls: [{ _: ['/project'], agents: true }] }
+		);
 	});
 
 	test('does not select files or multi-root workspaces as folders', async () => {
-		assert.deepStrictEqual(await resolveFolder({
-			paths: [{}, { workspace: { id: 'multi-root', configPath: URI.file('/project.code-workspace') } }],
-		}), { folder: undefined, calls: [{ _: ['/project'], agents: true }] });
+		assert.deepStrictEqual(
+			await resolveFolder({
+				paths: [{}, { workspace: { id: 'multi-root', configPath: URI.file('/project.code-workspace') } }]
+			}),
+			{ folder: undefined, calls: [{ _: ['/project'], agents: true }] }
+		);
 	});
 
 	test('preserves an explicit folder over CLI arguments', async () => {
@@ -197,7 +261,7 @@ suite('Agents window CLI folder', () => {
 	test('accepts an explicit command-line source', async () => {
 		assert.deepStrictEqual(await resolveFolder({ source: AgentsWindowOpenSource.CommandLine }), {
 			folder: folder.toString(),
-			calls: [{ _: ['/project'], agents: true }],
+			calls: [{ _: ['/project'], agents: true }]
 		});
 	});
 });

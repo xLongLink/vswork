@@ -18,11 +18,23 @@ import { ITextModel } from '../../../../../editor/common/model.js';
 import { createTestCodeEditor } from '../../../../../editor/test/browser/testCodeEditor.js';
 import { createTextModel } from '../../../../../editor/test/common/testTextModel.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { ChatDictationSurface, ChatSpeechToTextState, IChatDictationTranscript, IChatSpeechToTextService, isDictationActiveOnSurface } from '../../browser/speechToText/chatSpeechToTextService.js';
-import { isDictating, isDictationActiveForEditor, onDidChangeDictationEditor, startDictation, stopDictation, stopDictationForEditor } from '../../browser/speechToText/dictationSession.js';
+import {
+	ChatDictationSurface,
+	ChatSpeechToTextState,
+	IChatDictationTranscript,
+	IChatSpeechToTextService,
+	isDictationActiveOnSurface
+} from '../../browser/speechToText/chatSpeechToTextService.js';
+import {
+	isDictating,
+	isDictationActiveForEditor,
+	onDidChangeDictationEditor,
+	startDictation,
+	stopDictation,
+	stopDictationForEditor
+} from '../../browser/speechToText/dictationSession.js';
 
 suite('DictationSession', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/**
@@ -30,7 +42,17 @@ suite('DictationSession', () => {
 	 * the test drive interim updates through the returned emitter. `setTranscript`
 	 * updates what a subsequent `stopAndTranscribe` resolves with.
 	 */
-	function createService(transcript: string, showTranscriptWhileDictating: boolean, cancelBarrier?: Promise<void>): { service: IChatSpeechToTextService; onDidUpdateTranscript: Emitter<IChatDictationTranscript>; setTranscript(text: string): void; starts: ChatDictationSurface[]; blockStop(): () => void } {
+	function createService(
+		transcript: string,
+		showTranscriptWhileDictating: boolean,
+		cancelBarrier?: Promise<void>
+	): {
+		service: IChatSpeechToTextService;
+		onDidUpdateTranscript: Emitter<IChatDictationTranscript>;
+		setTranscript(text: string): void;
+		starts: ChatDictationSurface[];
+		blockStop(): () => void;
+	} {
 		const onDidUpdateTranscript = store.add(new Emitter<IChatDictationTranscript>());
 		const onDidChangeState = store.add(new Emitter<ChatSpeechToTextState>());
 		const starts: ChatDictationSurface[] = [];
@@ -45,17 +67,39 @@ suite('DictationSession', () => {
 			onDidChangePreparingModel: store.add(new Emitter<boolean>()).event,
 			onDidChangeDownloadingModel: store.add(new Emitter<boolean>()).event,
 			onDidChangeModelDownloadProgress: store.add(new Emitter<void>()).event,
-			get state() { return state; },
-			get isBusy() { return state !== ChatSpeechToTextState.Idle; },
-			get currentSurface() { return currentSurface; },
-			get showTranscriptWhileDictating() { return showTranscriptWhileDictating; },
-			get analyserNode() { return undefined; },
-			get isConfigured() { return true; },
-			get isPreparingModel() { return false; },
-			get isDownloadingModel() { return false; },
-			get modelDownloadProgress() { return undefined; },
-			get currentBackend() { return 'mai' as const; },
-			async switchMicrophone() { return undefined; },
+			get state() {
+				return state;
+			},
+			get isBusy() {
+				return state !== ChatSpeechToTextState.Idle;
+			},
+			get currentSurface() {
+				return currentSurface;
+			},
+			get showTranscriptWhileDictating() {
+				return showTranscriptWhileDictating;
+			},
+			get analyserNode() {
+				return undefined;
+			},
+			get isConfigured() {
+				return true;
+			},
+			get isPreparingModel() {
+				return false;
+			},
+			get isDownloadingModel() {
+				return false;
+			},
+			get modelDownloadProgress() {
+				return undefined;
+			},
+			get currentBackend() {
+				return 'mai' as const;
+			},
+			async switchMicrophone() {
+				return undefined;
+			},
 			async start(_window, surface = 'chat') {
 				currentSurface = surface;
 				starts.push(surface);
@@ -74,24 +118,27 @@ suite('DictationSession', () => {
 				onDidChangeState.fire(state);
 				await cancelBarrier;
 			},
-			logDictationAccuracy() { },
+			logDictationAccuracy() {}
 		};
 		return {
 			service,
 			onDidUpdateTranscript,
-			setTranscript: text => { finalTranscript = text; },
+			setTranscript: text => {
+				finalTranscript = text;
+			},
 			starts,
 			blockStop: () => {
 				const deferred = new DeferredPromise<void>();
 				stopBarrier = deferred.p;
 				return () => deferred.complete();
-			},
+			}
 		};
 	}
 
 	/** Ranges rendered as still being processed, as `[startLine,startColumn -> endLine,endColumn]`. */
 	function processingRanges(model: ITextModel): string[] {
-		return model.getAllDecorations()
+		return model
+			.getAllDecorations()
 			.filter(decoration => decoration.options.inlineClassName === 'dictation-interim-processing')
 			.map(decoration => Range.lift(decoration.range).toString());
 	}
@@ -139,7 +186,9 @@ suite('DictationSession', () => {
 		const editor = store.add(createTestCodeEditor(store.add(createTextModel(''))));
 		const focus = sinon.spy(editor, 'focus');
 		// Another chat input: its editor, and a toolbar button activated from the keyboard.
-		const otherInput = mainWindow.document.body.appendChild(dom.$('.interactive-input-part', undefined, dom.$('.monaco-editor', undefined, dom.$('textarea')), dom.$('button')));
+		const otherInput = mainWindow.document.body.appendChild(
+			dom.$('.interactive-input-part', undefined, dom.$('.monaco-editor', undefined, dom.$('textarea')), dom.$('button'))
+		);
 		store.add(toDisposable(() => otherInput.remove()));
 
 		for (const target of [otherInput.querySelector('textarea')!, otherInput.querySelector('button')!]) {
@@ -165,13 +214,16 @@ suite('DictationSession', () => {
 			await startDictation(service, editor, mainWindow, new NullLogService());
 			await clock.tickAsync(20 * 60 * 1000);
 
-			assert.deepStrictEqual({
-				isDictating: isDictating(),
-				value: editor.getValue(),
-			}, {
-				isDictating: false,
-				value: transcript,
-			});
+			assert.deepStrictEqual(
+				{
+					isDictating: isDictating(),
+					value: editor.getValue()
+				},
+				{
+					isDictating: false,
+					value: transcript
+				}
+			);
 		} finally {
 			clock.restore();
 		}
@@ -181,20 +233,25 @@ suite('DictationSession', () => {
 		const { service } = createService('', true);
 		const editor = store.add(createTestCodeEditor(store.add(createTextModel(''))));
 		let starts = 0;
-		service.start = async () => { starts++; };
+		service.start = async () => {
+			starts++;
+		};
 
 		await startDictation(service, editor, mainWindow, new NullLogService());
 		await startDictation(service, editor, mainWindow, new NullLogService());
 
-		assert.deepStrictEqual({
-			starts,
-			isDictating: isDictating(),
-			isActiveForEditor: isDictationActiveForEditor(editor),
-		}, {
-			starts: 2,
-			isDictating: false,
-			isActiveForEditor: false,
-		});
+		assert.deepStrictEqual(
+			{
+				starts,
+				isDictating: isDictating(),
+				isActiveForEditor: isDictationActiveForEditor(editor)
+			},
+			{
+				starts: 2,
+				isDictating: false,
+				isActiveForEditor: false
+			}
+		);
 	});
 
 	test('stops only when the submitted editor owns dictation', async () => {
@@ -207,15 +264,18 @@ suite('DictationSession', () => {
 		const afterOtherEditor = isDictating();
 		await stopDictationForEditor(dictationEditor);
 
-		assert.deepStrictEqual({
-			afterOtherEditor,
-			afterDictationEditor: isDictating(),
-			value: dictationEditor.getValue(),
-		}, {
-			afterOtherEditor: true,
-			afterDictationEditor: false,
-			value: 'hello world',
-		});
+		assert.deepStrictEqual(
+			{
+				afterOtherEditor,
+				afterDictationEditor: isDictating(),
+				value: dictationEditor.getValue()
+			},
+			{
+				afterOtherEditor: true,
+				afterDictationEditor: false,
+				value: 'hello world'
+			}
+		);
 	});
 
 	test('a second submit during finalization waits for the final transcript', async () => {
@@ -237,30 +297,35 @@ suite('DictationSession', () => {
 		// A second submit for the same editor arrives mid-finalization; it must
 		// await the in-flight finalization rather than returning early.
 		let secondResolved = false;
-		const secondStop = stopDictationForEditor(editor).then(() => { secondResolved = true; });
+		const secondStop = stopDictationForEditor(editor).then(() => {
+			secondResolved = true;
+		});
 		await timeout(0);
 		const secondResolvedWhileBlocked = secondResolved;
 
 		release();
 		await Promise.all([firstStop, secondStop]);
 
-		assert.deepStrictEqual({
-			ownsFinalizingDictation,
-			otherOwnsFinalizingDictation,
-			ownershipChanges,
-			secondResolvedWhileBlocked,
-			secondResolvedAfterFinal: secondResolved,
-			ownsCompletedDictation: isDictationActiveForEditor(editor),
-			value: editor.getValue(),
-		}, {
-			ownsFinalizingDictation: true,
-			otherOwnsFinalizingDictation: false,
-			ownershipChanges: [false, true, false],
-			secondResolvedWhileBlocked: false,
-			secondResolvedAfterFinal: true,
-			ownsCompletedDictation: false,
-			value: 'hello world',
-		});
+		assert.deepStrictEqual(
+			{
+				ownsFinalizingDictation,
+				otherOwnsFinalizingDictation,
+				ownershipChanges,
+				secondResolvedWhileBlocked,
+				secondResolvedAfterFinal: secondResolved,
+				ownsCompletedDictation: isDictationActiveForEditor(editor),
+				value: editor.getValue()
+			},
+			{
+				ownsFinalizingDictation: true,
+				otherOwnsFinalizingDictation: false,
+				ownershipChanges: [false, true, false],
+				secondResolvedWhileBlocked: false,
+				secondResolvedAfterFinal: true,
+				ownsCompletedDictation: false,
+				value: 'hello world'
+			}
+		);
 	});
 
 	test('renders the whole in-progress transcript as still processing', async () => {
@@ -336,10 +401,7 @@ suite('DictationSession', () => {
 		setTranscript('world');
 		await stopDictation();
 
-		assert.deepStrictEqual(
-			[editor1WhileDictating, editor1.getValue(), editor2WhileDictating, editor2.getValue()],
-			['hello', 'hello', 'world', 'world'],
-		);
+		assert.deepStrictEqual([editor1WhileDictating, editor1.getValue(), editor2WhileDictating, editor2.getValue()], ['hello', 'hello', 'world', 'world']);
 	});
 
 	test('reports dictation activity only for the active surface', async () => {
@@ -351,14 +413,11 @@ suite('DictationSession', () => {
 		const whileDictating = [
 			isDictationActiveOnSurface(service, 'chat'),
 			isDictationActiveOnSurface(service, 'editor'),
-			isDictationActiveOnSurface(service, 'terminal'),
+			isDictationActiveOnSurface(service, 'terminal')
 		];
 		await stopDictation();
 
-		assert.deepStrictEqual(
-			[whileDictating, isDictationActiveOnSurface(service, 'editor')],
-			[[false, true, false], false],
-		);
+		assert.deepStrictEqual([whileDictating, isDictationActiveOnSurface(service, 'editor')], [[false, true, false], false]);
 	});
 
 	test('waits for cancellation to settle before starting a replacement', async () => {

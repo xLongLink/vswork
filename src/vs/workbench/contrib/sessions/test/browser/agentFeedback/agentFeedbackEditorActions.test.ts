@@ -27,7 +27,12 @@ import { ICodeReviewService, IPRReviewState, PRReviewStateKind } from '../../../
 import { IEditorGroupsService } from '../../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { IVisibleEditorPane } from '../../../../../common/editor.js';
-import { clearAllFeedbackActionId, hasUnsubmittedAgentFeedback, registerAgentFeedbackEditorActions, submitFeedbackActionId } from '../../../browser/agentFeedback/agentFeedbackEditorActions.js';
+import {
+	clearAllFeedbackActionId,
+	hasUnsubmittedAgentFeedback,
+	registerAgentFeedbackEditorActions,
+	submitFeedbackActionId
+} from '../../../browser/agentFeedback/agentFeedbackEditorActions.js';
 
 // Fill the global registries the way the contribution does, so the assertions below
 // inspect the rule that ships rather than a copy of its when clause.
@@ -41,85 +46,127 @@ function context(values: Record<string, boolean>): IContext {
 }
 
 suite('Agent Feedback - Submit Feedback keybinding', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('takes Ctrl/Cmd+Enter only in a focused editor holding submittable feedback', () => {
-		const rule = KeybindingsRegistry.getDefaultKeybindings()
-			.find(item => item.command === submitFeedbackActionId && item.keybinding?.getHashCode() === CTRL_CMD_ENTER);
+		const rule = KeybindingsRegistry.getDefaultKeybindings().find(
+			item => item.command === submitFeedbackActionId && item.keybinding?.getHashCode() === CTRL_CMD_ENTER
+		);
 		const submittable = {
 			[ChatContextKeys.enabled.key]: true,
 			[IsSessionsWindowContext.key]: true,
 			[EditorContextKeys.editorTextFocus.key]: true,
-			[hasUnsubmittedAgentFeedback.key]: true,
+			[hasUnsubmittedAgentFeedback.key]: true
 		};
 		const evaluate = (overrides: Record<string, boolean> = {}) => rule?.when?.evaluate(context({ ...submittable, ...overrides })) ?? false;
 
-		assert.deepStrictEqual({
-			bound: !!rule,
-			// A higher weight than the editor's Insert Line After, so this rule is consulted
-			// first and that command keeps the chord everywhere the when clause misses.
-			winsOverInsertLineAfter: rule?.weight1,
-			submittableFeedback: evaluate(),
-			normalWindow: evaluate({ [IsSessionsWindowContext.key]: false }),
-			unfocusedEditor: evaluate({ [EditorContextKeys.editorTextFocus.key]: false }),
-			fileWithoutFeedback: evaluate({ [hasUnsubmittedAgentFeedback.key]: false }),
-			chatDisabled: evaluate({ [ChatContextKeys.enabled.key]: false }),
-		}, {
-			bound: true,
-			winsOverInsertLineAfter: KeybindingWeight.SessionsContrib,
-			submittableFeedback: true,
-			normalWindow: false,
-			unfocusedEditor: false,
-			fileWithoutFeedback: false,
-			chatDisabled: false,
-		});
+		assert.deepStrictEqual(
+			{
+				bound: !!rule,
+				// A higher weight than the editor's Insert Line After, so this rule is consulted
+				// first and that command keeps the chord everywhere the when clause misses.
+				winsOverInsertLineAfter: rule?.weight1,
+				submittableFeedback: evaluate(),
+				normalWindow: evaluate({ [IsSessionsWindowContext.key]: false }),
+				unfocusedEditor: evaluate({ [EditorContextKeys.editorTextFocus.key]: false }),
+				fileWithoutFeedback: evaluate({ [hasUnsubmittedAgentFeedback.key]: false }),
+				chatDisabled: evaluate({ [ChatContextKeys.enabled.key]: false })
+			},
+			{
+				bound: true,
+				winsOverInsertLineAfter: KeybindingWeight.SessionsContrib,
+				submittableFeedback: true,
+				normalWindow: false,
+				unfocusedEditor: false,
+				fileWithoutFeedback: false,
+				chatDisabled: false
+			}
+		);
 	});
 });
 
 suite('Agent Feedback - Clear All Feedback', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('asks for confirmation with the number of feedback comments, and clears only when confirmed', async () => {
 		const sessionResource = URI.parse('agent-host-copilotcli:/session-1');
 		const fileResource = URI.file('/workspace/math.ts');
 		const feedback = (id: string, line: number, state: AgentFeedbackState): IAgentFeedback => ({
-			id, text: `Comment ${id}`, resourceUri: fileResource, range: new Range(line, 1, line, 1), sessionResource, kind: AgentFeedbackKind.UserReview, state,
+			id,
+			text: `Comment ${id}`,
+			resourceUri: fileResource,
+			range: new Range(line, 1, line, 1),
+			sessionResource,
+			kind: AgentFeedbackKind.UserReview,
+			state
 		});
 		// The resolved item is hidden in the editor, so it is not part of the count.
-		const items = [feedback('a', 3, AgentFeedbackState.Accepted), feedback('b', 5, AgentFeedbackState.Created), feedback('c', 7, AgentFeedbackState.Resolved)];
+		const items = [
+			feedback('a', 3, AgentFeedbackState.Accepted),
+			feedback('b', 5, AgentFeedbackState.Created),
+			feedback('c', 7, AgentFeedbackState.Resolved)
+		];
 		const cleared: string[] = [];
 		const confirmations: IConfirmation[] = [];
 		let confirmResult = false;
 
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override readonly activeEditorPane = new class extends mock<IVisibleEditorPane>() {
-				override readonly input = new class extends mock<EditorInput>() {
-					override get typeId() { return 'test.feedbackInput'; }
-					override get resource() { return fileResource; }
-				}();
-			}();
-		}());
-		instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() { }());
-		instantiationService.stub(ICodeReviewService, new class extends mock<ICodeReviewService>() {
-			override getPRReviewState() { return constObservable<IPRReviewState>({ kind: PRReviewStateKind.None }); }
-		}());
-		instantiationService.stub(IAgentFeedbackService, new class extends mock<IAgentFeedbackService>() {
-			override getFeedbackSessionResource() { return sessionResource; }
-			override getFeedback() { return items; }
-			override getVisibleResolvedFeedbackIds() { return new Set<string>(); }
-			override isAgentHostSession() { return true; }
-			override hasLoadedFeedback() { return true; }
-			override clearFeedback(resource: URI) { cleared.push(resource.toString()); }
-		}());
-		instantiationService.stub(IDialogService, new class extends mock<IDialogService>() {
-			override async confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
-				confirmations.push(confirmation);
-				return { confirmed: confirmResult };
-			}
-		}());
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override readonly activeEditorPane = new (class extends mock<IVisibleEditorPane>() {
+					override readonly input = new (class extends mock<EditorInput>() {
+						override get typeId() {
+							return 'test.feedbackInput';
+						}
+						override get resource() {
+							return fileResource;
+						}
+					})();
+				})();
+			})()
+		);
+		instantiationService.stub(IEditorGroupsService, new (class extends mock<IEditorGroupsService>() {})());
+		instantiationService.stub(
+			ICodeReviewService,
+			new (class extends mock<ICodeReviewService>() {
+				override getPRReviewState() {
+					return constObservable<IPRReviewState>({ kind: PRReviewStateKind.None });
+				}
+			})()
+		);
+		instantiationService.stub(
+			IAgentFeedbackService,
+			new (class extends mock<IAgentFeedbackService>() {
+				override getFeedbackSessionResource() {
+					return sessionResource;
+				}
+				override getFeedback() {
+					return items;
+				}
+				override getVisibleResolvedFeedbackIds() {
+					return new Set<string>();
+				}
+				override isAgentHostSession() {
+					return true;
+				}
+				override hasLoadedFeedback() {
+					return true;
+				}
+				override clearFeedback(resource: URI) {
+					cleared.push(resource.toString());
+				}
+			})()
+		);
+		instantiationService.stub(
+			IDialogService,
+			new (class extends mock<IDialogService>() {
+				override async confirm(confirmation: IConfirmation): Promise<IConfirmationResult> {
+					confirmations.push(confirmation);
+					return { confirmed: confirmResult };
+				}
+			})()
+		);
 		const clearAll = CommandsRegistry.getCommand(clearAllFeedbackActionId)?.handler;
 		assert.ok(clearAll);
 
@@ -128,19 +175,22 @@ suite('Agent Feedback - Clear All Feedback', () => {
 		confirmResult = true;
 		await clearAll(instantiationService);
 
-		assert.deepStrictEqual({
-			confirmations: confirmations.map(({ type, message, detail, primaryButton }) => ({ type, message, detail, primaryButton })),
-			clearedAfterCancel,
-			clearedAfterConfirm: cleared,
-		}, {
-			confirmations: Array(2).fill({
-				type: 'warning',
-				message: 'Clear all 2 feedback comments?',
-				detail: 'This removes the feedback comments from all files in this session. This action cannot be undone.',
-				primaryButton: '&&Clear All',
-			}),
-			clearedAfterCancel: [],
-			clearedAfterConfirm: [sessionResource.toString()],
-		});
+		assert.deepStrictEqual(
+			{
+				confirmations: confirmations.map(({ type, message, detail, primaryButton }) => ({ type, message, detail, primaryButton })),
+				clearedAfterCancel,
+				clearedAfterConfirm: cleared
+			},
+			{
+				confirmations: Array(2).fill({
+					type: 'warning',
+					message: 'Clear all 2 feedback comments?',
+					detail: 'This removes the feedback comments from all files in this session. This action cannot be undone.',
+					primaryButton: '&&Clear All'
+				}),
+				clearedAfterCancel: [],
+				clearedAfterConfirm: [sessionResource.toString()]
+			}
+		);
 	});
 });

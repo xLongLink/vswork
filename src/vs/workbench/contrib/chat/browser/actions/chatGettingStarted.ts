@@ -24,7 +24,7 @@ export class ChatGettingStartedContribution extends Disposable implements IWorkb
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IExtensionManagementService private readonly extensionManagementService: IExtensionManagementService,
 		@IStorageService private readonly storageService: IStorageService,
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService
 	) {
 		super();
 
@@ -38,31 +38,33 @@ export class ChatGettingStartedContribution extends Disposable implements IWorkb
 	}
 
 	private registerListeners(defaultChatAgent: IDefaultChatAgent): void {
-
-		this._register(this.extensionManagementService.onDidInstallExtensions(async (result) => {
-			for (const e of result) {
-				if (ExtensionIdentifier.equals(defaultChatAgent.extensionId, e.identifier.id) && e.operation === InstallOperation.Install) {
-					this.recentlyInstalled = true;
-					return;
-				}
-			}
-		}));
-
-		this._register(this.extensionService.onDidChangeExtensionsStatus(async (event) => {
-			for (const ext of event) {
-				if (ExtensionIdentifier.equals(defaultChatAgent.extensionId, ext.value)) {
-					const extensionStatus = this.extensionService.getExtensionsStatus();
-					if (extensionStatus[ext.value].activationTimes && this.recentlyInstalled) {
-						this.onDidInstallChat();
+		this._register(
+			this.extensionManagementService.onDidInstallExtensions(async result => {
+				for (const e of result) {
+					if (ExtensionIdentifier.equals(defaultChatAgent.extensionId, e.identifier.id) && e.operation === InstallOperation.Install) {
+						this.recentlyInstalled = true;
 						return;
 					}
 				}
-			}
-		}));
+			})
+		);
+
+		this._register(
+			this.extensionService.onDidChangeExtensionsStatus(async event => {
+				for (const ext of event) {
+					if (ExtensionIdentifier.equals(defaultChatAgent.extensionId, ext.value)) {
+						const extensionStatus = this.extensionService.getExtensionsStatus();
+						if (extensionStatus[ext.value].activationTimes && this.recentlyInstalled) {
+							this.onDidInstallChat();
+							return;
+						}
+					}
+				}
+			})
+		);
 	}
 
 	private async onDidInstallChat() {
-
 		this.chatWidgetService.revealWidget();
 
 		// Only do this once

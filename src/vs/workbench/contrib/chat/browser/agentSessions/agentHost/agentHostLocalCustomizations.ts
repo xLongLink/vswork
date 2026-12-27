@@ -9,7 +9,12 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { isRemoteAgentHostSessionType, parseAgentHostHarness } from '../../../../../../platform/agentHost/common/agentHostSessionType.js';
 import { withCustomizationEnablement } from '../../../../../../platform/agentHost/common/customizationEnablement.js';
 import { toAgentCustomizationMeta } from '../../../../../../platform/agentHost/common/meta/agentCustomizationMeta.js';
-import { CustomizationEnablementKind, type AgentCustomization, CustomizationType, type URI as ProtocolURI } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import {
+	CustomizationEnablementKind,
+	type AgentCustomization,
+	CustomizationType,
+	type URI as ProtocolURI
+} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { customizationId, type ClientPluginCustomization } from '../../../../../../platform/agentHost/common/state/sessionState.js';
 import { IFileService } from '../../../../../../platform/files/common/files.js';
 import { AICustomizationSources } from '../../../common/aiCustomizationWorkspaceService.js';
@@ -45,32 +50,34 @@ export async function resolveLocalCustomAgents(fileService: IFileService, snapsh
 	}
 
 	const parser = new PromptFileParser();
-	const result = await Promise.all(candidates.map(async (agent): Promise<AgentCustomization> => {
-		let name = agent.name ?? basename(agent.uri, '.agent.md');
-		let description = agent.description;
-		let disableUserInvocation: boolean | undefined;
-		let welcomeMessage: string | undefined;
-		try {
-			const content = await fileService.readFile(agent.uri);
-			const header = parser.parse(agent.uri, content.value.toString()).header;
-			name = header?.name ?? name;
-			description = header?.description ?? description;
-			disableUserInvocation = header?.userInvocable === false || undefined;
-			welcomeMessage = header?.welcomeMessage;
-		} catch {
-			// The host will parse the full agent after session creation. Keep the
-			// discovery metadata as a best-effort draft fallback if the file moved.
-		}
-		return {
-			type: CustomizationType.Agent,
-			id: agent.uri.toString(),
-			uri: agent.uri.toString(),
-			name,
-			description,
-			disableUserInvocation,
-			...(welcomeMessage ? { _meta: toAgentCustomizationMeta({ 'vscode.welcomeMessage': welcomeMessage }) } : {}),
-		};
-	}));
+	const result = await Promise.all(
+		candidates.map(async (agent): Promise<AgentCustomization> => {
+			let name = agent.name ?? basename(agent.uri, '.agent.md');
+			let description = agent.description;
+			let disableUserInvocation: boolean | undefined;
+			let welcomeMessage: string | undefined;
+			try {
+				const content = await fileService.readFile(agent.uri);
+				const header = parser.parse(agent.uri, content.value.toString()).header;
+				name = header?.name ?? name;
+				description = header?.description ?? description;
+				disableUserInvocation = header?.userInvocable === false || undefined;
+				welcomeMessage = header?.welcomeMessage;
+			} catch {
+				// The host will parse the full agent after session creation. Keep the
+				// discovery metadata as a best-effort draft fallback if the file moved.
+			}
+			return {
+				type: CustomizationType.Agent,
+				id: agent.uri.toString(),
+				uri: agent.uri.toString(),
+				name,
+				description,
+				disableUserInvocation,
+				...(welcomeMessage ? { _meta: toAgentCustomizationMeta({ 'vscode.welcomeMessage': welcomeMessage }) } : {})
+			};
+		})
+	);
 	result.sort((a, b) => a.name.localeCompare(b.name) || a.uri.toString().localeCompare(b.uri.toString()));
 	return result;
 }
@@ -91,8 +98,10 @@ export interface ISyncedCustomizationBundlers {
  * workbench lockdown blocks only standalone prompt files.
  */
 function isStandaloneSkillOrAgent(file: ISyncableFile): boolean {
-	return (file.type === PromptsType.skill || file.type === PromptsType.agent)
-		&& (file.source === AICustomizationSources.local || file.source === AICustomizationSources.user);
+	return (
+		(file.type === PromptsType.skill || file.type === PromptsType.agent) &&
+		(file.source === AICustomizationSources.local || file.source === AICustomizationSources.user)
+	);
 }
 
 /**
@@ -111,7 +120,7 @@ export async function resolveCustomizationRefs(
 	fileService: IFileService,
 	snapshot: IClientCustomizationSnapshot,
 	bundlers: ISyncedCustomizationBundlers,
-	sessionType: string,
+	sessionType: string
 ): Promise<ClientPluginCustomization[]> {
 	const looseFiles: ISyncableFile[] = snapshot.files
 		.filter(file => !file.disabled)
@@ -127,7 +136,8 @@ export async function resolveCustomizationRefs(
 			uri: URI.from({ scheme: SYNCED_CUSTOMIZATION_SCHEME, path: '/builtin/vscode-local-images.mdc' }),
 			type: PromptsType.instructions,
 			source: AICustomizationSources.builtin,
-			content: '---\ndescription: Showing image files in VS Code\nalwaysApply: true\n---\n\nTo show the user an image file, reference its absolute path with `![alt](/absolute/path.png)`. If no earlier tool call in this session (such as a screenshot) already returned that image, call `view` on the path once first; never re-view an image just to show it.\n',
+			content:
+				'---\ndescription: Showing image files in VS Code\nalwaysApply: true\n---\n\nTo show the user an image file, reference its absolute path with `![alt](/absolute/path.png)`. If no earlier tool call in this session (such as a screenshot) already returned that image, call `view` on the path once first; never re-view an image just to show it.\n'
 		});
 	}
 	if (syncedFiles.length > 0) {
@@ -156,8 +166,8 @@ async function toPluginRef(fileService: IFileService, { plugin, enabled }: IClie
 		name: plugin.label,
 		enablement: withCustomizationEnablement(undefined, CustomizationEnablementKind.Global, {
 			kind: CustomizationEnablementKind.Global,
-			enabled,
-		}),
+			enabled
+		})
 	};
 	if (nonce !== undefined) {
 		ref.nonce = nonce.toString(16);

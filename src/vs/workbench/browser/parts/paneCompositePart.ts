@@ -13,11 +13,36 @@ import { IPaneComposite } from '../../common/panecomposite.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../common/views.js';
 import { DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
 import { IView } from '../../../base/browser/ui/grid/grid.js';
-import { IWorkbenchLayoutService, Parts, SINGLE_WINDOW_PARTS, getFloatingOuterGutterEdges, getFloatingPaneCompositeHorizontalMargins, getFloatingPaneCompositeVerticalMargins, getFloatingPaneCompositeVerticalOuterEdges } from '../../services/layout/browser/layoutService.js';
+import {
+	IWorkbenchLayoutService,
+	Parts,
+	SINGLE_WINDOW_PARTS,
+	getFloatingOuterGutterEdges,
+	getFloatingPaneCompositeHorizontalMargins,
+	getFloatingPaneCompositeVerticalMargins,
+	getFloatingPaneCompositeVerticalOuterEdges
+} from '../../services/layout/browser/layoutService.js';
 import { CompositePart, ICompositePartOptions, ICompositeTitleLabel } from './compositePart.js';
-import { getPinnedViewContainers, IPaneCompositeBarOptions, onDidChangePinnedViewContainers, PaneCompositeBar, setWindowPinnedViewContainers } from './paneCompositeBar.js';
+import {
+	getPinnedViewContainers,
+	IPaneCompositeBarOptions,
+	onDidChangePinnedViewContainers,
+	PaneCompositeBar,
+	setWindowPinnedViewContainers
+} from './paneCompositeBar.js';
 import { IPinnedViewContainerState } from '../../services/panecomposite/browser/panecomposite.js';
-import { Dimension, EventHelper, trackFocus, $, addDisposableListener, EventType, prepend, getWindow, scheduleAtNextAnimationFrame, computeScreenAwareSize } from '../../../base/browser/dom.js';
+import {
+	Dimension,
+	EventHelper,
+	trackFocus,
+	$,
+	addDisposableListener,
+	EventType,
+	prepend,
+	getWindow,
+	scheduleAtNextAnimationFrame,
+	computeScreenAwareSize
+} from '../../../base/browser/dom.js';
 import { Registry } from '../../../platform/registry/common/platform.js';
 import { INotificationService } from '../../../platform/notification/common/notification.js';
 import { IStorageService } from '../../../platform/storage/common/storage.js';
@@ -50,7 +75,6 @@ export enum CompositeBarPosition {
 }
 
 export interface IPaneCompositePart extends IView {
-
 	readonly partId: SINGLE_WINDOW_PARTS;
 	readonly registryId: string;
 
@@ -124,7 +148,6 @@ export interface IPaneCompositePart extends IView {
 }
 
 export abstract class AbstractPaneCompositePart extends CompositePart<PaneComposite> implements IPaneCompositePart {
-
 	private static readonly MIN_COMPOSITE_BAR_WIDTH = 50;
 
 	get snap(): boolean {
@@ -133,13 +156,19 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		return this.layoutService.isVisible(this.partId) || !!this.paneCompositeBar.value?.getVisiblePaneCompositeIds().length;
 	}
 
-	get onDidPaneCompositeOpen(): Event<IPaneComposite> { return Event.map(this.onDidCompositeOpen.event, compositeEvent => <IPaneComposite>compositeEvent.composite); }
+	get onDidPaneCompositeOpen(): Event<IPaneComposite> {
+		return Event.map(this.onDidCompositeOpen.event, compositeEvent => <IPaneComposite>compositeEvent.composite);
+	}
 	readonly onDidPaneCompositeClose = this.onDidCompositeClose.event as Event<IPaneComposite>;
 
 	private _onDidChangePinnedViewContainers: Event<void> | undefined;
 	get onDidChangePinnedViewContainers(): Event<void> {
 		// Created once used, as the options of the bar are not there yet while the part is constructed
-		this._onDidChangePinnedViewContainers ??= onDidChangePinnedViewContainers(this.storageService, this.getCompositeBarOptions().pinnedViewContainersKey, this._store);
+		this._onDidChangePinnedViewContainers ??= onDidChangePinnedViewContainers(
+			this.storageService,
+			this.getCompositeBarOptions().pinnedViewContainersKey,
+			this._store
+		);
 		return this._onDidChangePinnedViewContainers;
 	}
 
@@ -182,7 +211,7 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		@IContextKeyService protected readonly contextKeyService: IContextKeyService,
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IMenuService protected readonly menuService: IMenuService,
-		@IConfigurationService protected readonly configurationService: IConfigurationService,
+		@IConfigurationService protected readonly configurationService: IConfigurationService
 	) {
 		super(
 			notificationService,
@@ -210,27 +239,31 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		this._register(this.onDidPaneCompositeOpen(composite => this.onDidOpen(composite)));
 		this._register(this.onDidPaneCompositeClose(this.onDidClose, this));
 
-		this._register(this.registry.onDidDeregister((viewletDescriptor: PaneCompositeDescriptor) => {
+		this._register(
+			this.registry.onDidDeregister((viewletDescriptor: PaneCompositeDescriptor) => {
+				const activeContainers = this.viewDescriptorService
+					.getViewContainersByLocation(this.location)
+					.filter(container => this.viewDescriptorService.getViewContainerModel(container).activeViewDescriptors.length > 0);
 
-			const activeContainers = this.viewDescriptorService.getViewContainersByLocation(this.location)
-				.filter(container => this.viewDescriptorService.getViewContainerModel(container).activeViewDescriptors.length > 0);
-
-			if (activeContainers.length) {
-				if (this.getActiveComposite()?.getId() === viewletDescriptor.id) {
-					const defaultViewletId = this.viewDescriptorService.getDefaultViewContainer(this.location)?.id;
-					const containerToOpen = activeContainers.filter(c => c.id === defaultViewletId)[0] || activeContainers[0];
-					this.doOpenPaneComposite(containerToOpen.id);
+				if (activeContainers.length) {
+					if (this.getActiveComposite()?.getId() === viewletDescriptor.id) {
+						const defaultViewletId = this.viewDescriptorService.getDefaultViewContainer(this.location)?.id;
+						const containerToOpen = activeContainers.filter(c => c.id === defaultViewletId)[0] || activeContainers[0];
+						this.doOpenPaneComposite(containerToOpen.id);
+					}
+				} else {
+					this.layoutService.setPartHidden(true, this.partId);
 				}
-			} else {
-				this.layoutService.setPartHidden(true, this.partId);
-			}
 
-			this.removeComposite(viewletDescriptor.id);
-		}));
+				this.removeComposite(viewletDescriptor.id);
+			})
+		);
 
-		this._register(this.extensionService.onDidRegisterExtensions(() => {
-			this.layoutCompositeBar();
-		}));
+		this._register(
+			this.extensionService.onDidRegisterExtensions(() => {
+				this.layoutCompositeBar();
+			})
+		);
 	}
 
 	private onDidOpen(composite: IComposite): void {
@@ -281,7 +314,7 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		this.emptyPaneMessageElement = $('.empty-pane-message-area');
 
 		const messageElement = $('.empty-pane-message');
-		messageElement.textContent = localize('pane.emptyMessage', "Drag a view here to display.");
+		messageElement.textContent = localize('pane.emptyMessage', 'Drag a view here to display.');
 
 		this.emptyPaneMessageElement.appendChild(messageElement);
 		parent.appendChild(this.emptyPaneMessageElement);
@@ -301,59 +334,59 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		};
 
 		if (this.viewDescriptorService.canMoveViews()) {
-			this._register(CompositeDragAndDropObserver.INSTANCE.registerTarget(this.element, {
-				onDragOver: (e) => {
-					EventHelper.stop(e.eventData, true);
-					if (this.paneCompositeBar.value) {
-						const validDropTarget = this.paneCompositeBar.value.dndHandler.onDragEnter(e.dragAndDropData, undefined, e.eventData);
-						toggleDropEffect(e.eventData.dataTransfer, 'move', validDropTarget);
-					}
-				},
-				onDragEnter: (e) => {
-					EventHelper.stop(e.eventData, true);
-					if (this.paneCompositeBar.value) {
-						const validDropTarget = this.paneCompositeBar.value.dndHandler.onDragEnter(e.dragAndDropData, undefined, e.eventData);
-						setDropBackgroundFeedback(validDropTarget);
-					}
-				},
-				onDragLeave: (e) => {
-					EventHelper.stop(e.eventData, true);
-					setDropBackgroundFeedback(false);
-				},
-				onDragEnd: (e) => {
-					EventHelper.stop(e.eventData, true);
-					setDropBackgroundFeedback(false);
-				},
-				onDrop: (e) => {
-					EventHelper.stop(e.eventData, true);
-					setDropBackgroundFeedback(false);
-					if (this.paneCompositeBar.value) {
-						this.paneCompositeBar.value.dndHandler.drop(e.dragAndDropData, undefined, e.eventData);
-					} else {
-						// Allow opening views/composites if the composite bar is hidden
-						const dragData = e.dragAndDropData.getData();
-
-						if (dragData.type === 'composite') {
-							const currentContainer = this.viewDescriptorService.getViewContainerById(dragData.id)!;
-							this.viewDescriptorService.moveViewContainerToLocation(currentContainer, this.location, undefined, 'dnd');
-							this.openPaneComposite(currentContainer.id, true);
+			this._register(
+				CompositeDragAndDropObserver.INSTANCE.registerTarget(this.element, {
+					onDragOver: e => {
+						EventHelper.stop(e.eventData, true);
+						if (this.paneCompositeBar.value) {
+							const validDropTarget = this.paneCompositeBar.value.dndHandler.onDragEnter(e.dragAndDropData, undefined, e.eventData);
+							toggleDropEffect(e.eventData.dataTransfer, 'move', validDropTarget);
 						}
+					},
+					onDragEnter: e => {
+						EventHelper.stop(e.eventData, true);
+						if (this.paneCompositeBar.value) {
+							const validDropTarget = this.paneCompositeBar.value.dndHandler.onDragEnter(e.dragAndDropData, undefined, e.eventData);
+							setDropBackgroundFeedback(validDropTarget);
+						}
+					},
+					onDragLeave: e => {
+						EventHelper.stop(e.eventData, true);
+						setDropBackgroundFeedback(false);
+					},
+					onDragEnd: e => {
+						EventHelper.stop(e.eventData, true);
+						setDropBackgroundFeedback(false);
+					},
+					onDrop: e => {
+						EventHelper.stop(e.eventData, true);
+						setDropBackgroundFeedback(false);
+						if (this.paneCompositeBar.value) {
+							this.paneCompositeBar.value.dndHandler.drop(e.dragAndDropData, undefined, e.eventData);
+						} else {
+							// Allow opening views/composites if the composite bar is hidden
+							const dragData = e.dragAndDropData.getData();
 
-						else if (dragData.type === 'view') {
-							const viewToMove = this.viewDescriptorService.getViewDescriptorById(dragData.id)!;
-							if (viewToMove.canMoveView) {
-								this.viewDescriptorService.moveViewToLocation(viewToMove, this.location, 'dnd');
+							if (dragData.type === 'composite') {
+								const currentContainer = this.viewDescriptorService.getViewContainerById(dragData.id)!;
+								this.viewDescriptorService.moveViewContainerToLocation(currentContainer, this.location, undefined, 'dnd');
+								this.openPaneComposite(currentContainer.id, true);
+							} else if (dragData.type === 'view') {
+								const viewToMove = this.viewDescriptorService.getViewDescriptorById(dragData.id)!;
+								if (viewToMove.canMoveView) {
+									this.viewDescriptorService.moveViewToLocation(viewToMove, this.location, 'dnd');
 
-								const newContainer = this.viewDescriptorService.getViewContainerByViewId(viewToMove.id)!;
+									const newContainer = this.viewDescriptorService.getViewContainerByViewId(viewToMove.id)!;
 
-								this.openPaneComposite(newContainer.id, true).then(composite => {
-									composite?.openView(viewToMove.id, true);
-								});
+									this.openPaneComposite(newContainer.id, true).then(composite => {
+										composite?.openView(viewToMove.id, true);
+									});
+								}
 							}
 						}
 					}
-				},
-			}));
+				})
+			);
 		}
 	}
 
@@ -363,32 +396,34 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 			return undefined;
 		}
 
-		this._register(addDisposableListener(titleArea, EventType.CONTEXT_MENU, e => {
-			this.onTitleAreaContextMenu(new StandardMouseEvent(getWindow(titleArea), e));
-		}));
+		this._register(
+			addDisposableListener(titleArea, EventType.CONTEXT_MENU, e => {
+				this.onTitleAreaContextMenu(new StandardMouseEvent(getWindow(titleArea), e));
+			})
+		);
 		this._register(Gesture.addTarget(titleArea));
-		this._register(addDisposableListener(titleArea, GestureEventType.Contextmenu, e => {
-			this.onTitleAreaContextMenu(new StandardMouseEvent(getWindow(titleArea), e));
-		}));
+		this._register(
+			addDisposableListener(titleArea, GestureEventType.Contextmenu, e => {
+				this.onTitleAreaContextMenu(new StandardMouseEvent(getWindow(titleArea), e));
+			})
+		);
 
 		const globalTitleActionsContainer = titleArea.appendChild($('.global-actions'));
 
 		// Global Actions Toolbar
-		this.globalToolBar = this._register(this.instantiationService.createInstance(MenuWorkbenchToolBar,
-			globalTitleActionsContainer,
-			this.globalActionsMenuId,
-			{
+		this.globalToolBar = this._register(
+			this.instantiationService.createInstance(MenuWorkbenchToolBar, globalTitleActionsContainer, this.globalActionsMenuId, {
 				actionViewItemProvider: (action, options) => this.actionViewItemProvider(action, options),
 				orientation: ActionsOrientation.HORIZONTAL,
 				getKeyBinding: action => this.keybindingService.lookupKeybinding(action.id),
 				anchorAlignmentProvider: () => this.getTitleAreaDropDownAnchorAlignment(),
-				toggleMenuTitle: localize('moreActions', "More Actions..."),
+				toggleMenuTitle: localize('moreActions', 'More Actions...'),
 				hoverDelegate: this.toolbarHoverDelegate,
 				hiddenItemStrategy: HiddenItemStrategy.NoHide,
 				highlightToggledItems: true,
 				telemetrySource: this.nameForTelemetry
-			}
-		));
+			})
+		);
 
 		// The separator after the composite's actions separates them from the part's, so it shows only while the part has
 		// any (see `no-global-actions` in paneCompositePart.css). Hidden, it takes no width, which the overflow follows.
@@ -426,7 +461,7 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 			const badge = badgeWidget.badge;
 			titleLabelContainer.classList.toggle('has-title-badge', !!badge);
 			if (badge) {
-				titleLabelElement.setAttribute('aria-label', localize('titleWithBadge', "{0}, {1}", titleLabelElement.textContent ?? '', badge.ariaLabel));
+				titleLabelElement.setAttribute('aria-label', localize('titleWithBadge', '{0}, {1}', titleLabelElement.textContent ?? '', badge.ariaLabel));
 			} else {
 				titleLabelElement.removeAttribute('aria-label');
 			}
@@ -463,7 +498,8 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 
 		// Remove old composite bar
 		if (wasCompositeBarVisible) {
-			const previousCompositeBarContainer = previousPosition === CompositeBarPosition.TITLE ? this.titleContainer : this.headerFooterCompositeBarContainer;
+			const previousCompositeBarContainer =
+				previousPosition === CompositeBarPosition.TITLE ? this.titleContainer : this.headerFooterCompositeBarContainer;
 			if (!this.paneCompositeBarContainer || !this.paneCompositeBar.value || !previousCompositeBarContainer) {
 				throw new Error('Composite bar containers should exist when removing the previous composite bar');
 			}
@@ -484,12 +520,17 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		// Create new composite bar
 		let newCompositeBarContainer;
 		switch (newPosition) {
-			case CompositeBarPosition.TOP: newCompositeBarContainer = this.createHeaderArea(); break;
-			case CompositeBarPosition.TITLE: newCompositeBarContainer = this.titleContainer; break;
-			case CompositeBarPosition.BOTTOM: newCompositeBarContainer = this.createFooterArea(); break;
+			case CompositeBarPosition.TOP:
+				newCompositeBarContainer = this.createHeaderArea();
+				break;
+			case CompositeBarPosition.TITLE:
+				newCompositeBarContainer = this.titleContainer;
+				break;
+			case CompositeBarPosition.BOTTOM:
+				newCompositeBarContainer = this.createFooterArea();
+				break;
 		}
 		if (isCompositeBarVisible) {
-
 			if (this.paneCompositeBarContainer || this.paneCompositeBar.value || !newCompositeBarContainer) {
 				throw new Error('Invalid composite bar state when creating the new composite bar');
 			}
@@ -532,13 +573,17 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		}
 		this.headerFooterCompositeBarContainer = area;
 
-		this.headerFooterCompositeBarDispoables.add(addDisposableListener(area, EventType.CONTEXT_MENU, e => {
-			this.onCompositeBarAreaContextMenu(new StandardMouseEvent(getWindow(area), e));
-		}));
+		this.headerFooterCompositeBarDispoables.add(
+			addDisposableListener(area, EventType.CONTEXT_MENU, e => {
+				this.onCompositeBarAreaContextMenu(new StandardMouseEvent(getWindow(area), e));
+			})
+		);
 		this.headerFooterCompositeBarDispoables.add(Gesture.addTarget(area));
-		this.headerFooterCompositeBarDispoables.add(addDisposableListener(area, GestureEventType.Contextmenu, e => {
-			this.onCompositeBarAreaContextMenu(new StandardMouseEvent(getWindow(area), e));
-		}));
+		this.headerFooterCompositeBarDispoables.add(
+			addDisposableListener(area, GestureEventType.Contextmenu, e => {
+				this.onCompositeBarAreaContextMenu(new StandardMouseEvent(getWindow(area), e));
+			})
+		);
 
 		return area;
 	}
@@ -617,18 +662,17 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 	}
 
 	getPaneComposites(): PaneCompositeDescriptor[] {
-		return (this.registry as PaneCompositeRegistry).getPaneComposites()
-			.sort((v1, v2) => {
-				if (typeof v1.order !== 'number') {
-					return 1;
-				}
+		return (this.registry as PaneCompositeRegistry).getPaneComposites().sort((v1, v2) => {
+			if (typeof v1.order !== 'number') {
+				return 1;
+			}
 
-				if (typeof v2.order !== 'number') {
-					return -1;
-				}
+			if (typeof v2.order !== 'number') {
+				return -1;
+			}
 
-				return v1.order - v2.order;
-			});
+			return v1.order - v2.order;
+		});
 	}
 
 	getPinnedPaneCompositeIds(): string[] {
@@ -684,9 +728,7 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 		// When the floating panels experiment is enabled, shrink the content to
 		// leave room for the card margin and border applied via CSS on the part.
 		const floatingInset = this.getFloatingInset();
-		this.element.style.height = this.layoutService.isFloatingPanelsEnabled()
-			? `calc(100% - ${floatingInset.verticalMargin}px)`
-			: '';
+		this.element.style.height = this.layoutService.isFloatingPanelsEnabled() ? `calc(100% - ${floatingInset.verticalMargin}px)` : '';
 		if (floatingInset.width > 0 || floatingInset.height > 0) {
 			width = Math.max(0, width - floatingInset.width);
 			height = Math.max(0, height - floatingInset.height);
@@ -847,7 +889,9 @@ export abstract class AbstractPaneCompositePart extends CompositePart<PaneCompos
 			const menu = this.menuService.getMenuActions(ViewsSubMenu, scopedContextKeyService, { shouldForwardArgs: true, renderShortTitle: true });
 			const viewsActions = getActionBarActions(menu, () => true).primary;
 			disposables.dispose();
-			return viewsActions.length > 1 && viewsActions.some(a => a.enabled) ? new SubmenuAction('views', localize('views', "Views"), viewsActions) : undefined;
+			return viewsActions.length > 1 && viewsActions.some(a => a.enabled)
+				? new SubmenuAction('views', localize('views', 'Views'), viewsActions)
+				: undefined;
 		}
 		return undefined;
 	}

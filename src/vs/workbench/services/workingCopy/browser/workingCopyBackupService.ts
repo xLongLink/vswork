@@ -15,7 +15,6 @@ import { WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/
 import { BrowserWorkingCopyBackupTracker } from './workingCopyBackupTracker.js';
 
 export class BrowserWorkingCopyBackupService extends WorkingCopyBackupService {
-
 	constructor(
 		@IWorkspaceContextService contextService: IWorkspaceContextService,
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,

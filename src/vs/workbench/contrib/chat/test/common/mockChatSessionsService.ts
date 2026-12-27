@@ -10,7 +10,32 @@ import { ResourceMap } from '../../../../../base/common/map.js';
 import { constObservable, IObservable } from '../../../../../base/common/observable.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { ReadonlyChatSessionOptionsMap, IChatNewSessionRequest, IChatSession, IChatSessionCommitEvent, IChatSessionContentProvider, IChatSessionCustomizationItemGroup, IChatSessionCustomizationsProvider, IChatSessionForkOptions, IChatSessionHistoryItem, IChatSessionItem, IChatSessionItemArchiveProvider, IChatSessionItemArchiveState, IChatSessionItemController, IChatSessionItemsDelta, IChatSessionOptionsChangeEvent, IChatSessionProviderOptionGroup, IChatSessionRequestHistoryItem, IChatSessionsExtensionPoint, IChatSessionsService, ResolvedChatSessionsExtensionPoint, ChatSessionOptionsMap, ChatSessionRefreshReason, IChatInputCompletionsParams, IChatInputCompletionsResult } from '../../common/chatSessionsService.js';
+import {
+	ReadonlyChatSessionOptionsMap,
+	IChatNewSessionRequest,
+	IChatSession,
+	IChatSessionCommitEvent,
+	IChatSessionContentProvider,
+	IChatSessionCustomizationItemGroup,
+	IChatSessionCustomizationsProvider,
+	IChatSessionForkOptions,
+	IChatSessionHistoryItem,
+	IChatSessionItem,
+	IChatSessionItemArchiveProvider,
+	IChatSessionItemArchiveState,
+	IChatSessionItemController,
+	IChatSessionItemsDelta,
+	IChatSessionOptionsChangeEvent,
+	IChatSessionProviderOptionGroup,
+	IChatSessionRequestHistoryItem,
+	IChatSessionsExtensionPoint,
+	IChatSessionsService,
+	ResolvedChatSessionsExtensionPoint,
+	ChatSessionOptionsMap,
+	ChatSessionRefreshReason,
+	IChatInputCompletionsParams,
+	IChatInputCompletionsResult
+} from '../../common/chatSessionsService.js';
 import { IChatSideChatOrigin, IChatSideChatSelection } from '../../common/chatSideChatService.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { IChatAgentAttachmentCapabilities } from '../../common/participants/chatAgents.js';
@@ -19,8 +44,12 @@ import { Target } from '../../common/promptSyntax/promptTypes.js';
 export class MockChatSessionsService implements IChatSessionsService {
 	_serviceBrand: undefined;
 	readonly archivedSessionItems = constObservable<IChatSessionItemArchiveState>({ available: false, state: 'loaded' });
-	registerChatSessionItemArchiveProvider(_provider: IChatSessionItemArchiveProvider): IDisposable { return toDisposable(() => { }); }
-	acquireArchivedSessionItems(): IDisposable { return toDisposable(() => { }); }
+	registerChatSessionItemArchiveProvider(_provider: IChatSessionItemArchiveProvider): IDisposable {
+		return toDisposable(() => {});
+	}
+	acquireArchivedSessionItems(): IDisposable {
+		return toDisposable(() => {});
+	}
 
 	private readonly _onDidChangeSessionOptions = new Emitter<IChatSessionOptionsChangeEvent>();
 	readonly onDidChangeSessionOptions = this._onDidChangeSessionOptions.event;
@@ -99,7 +128,7 @@ export class MockChatSessionsService implements IChatSessionsService {
 	private resolveContribution(contribution: IChatSessionsExtensionPoint): ResolvedChatSessionsExtensionPoint {
 		return {
 			...contribution,
-			icon: contribution.icon && typeof contribution.icon === 'string' ? ThemeIcon.fromId(contribution.icon) : undefined,
+			icon: contribution.icon && typeof contribution.icon === 'string' ? ThemeIcon.fromId(contribution.icon) : undefined
 		};
 	}
 
@@ -111,7 +140,10 @@ export class MockChatSessionsService implements IChatSessionsService {
 		// Noop, nothing to activate
 	}
 
-	async *getChatSessionItems(providerTypeFilter: readonly string[] | undefined, token: CancellationToken): AsyncIterable<{ readonly chatSessionType: string; readonly items: readonly IChatSessionItem[] }> {
+	async *getChatSessionItems(
+		providerTypeFilter: readonly string[] | undefined,
+		token: CancellationToken
+	): AsyncIterable<{ readonly chatSessionType: string; readonly items: readonly IChatSessionItem[] }> {
 		for (const [chatSessionType, controllerEntry] of this.sessionItemControllers.entries()) {
 			if (!providerTypeFilter || providerTypeFilter.includes(chatSessionType)) {
 				await controllerEntry.initialRefresh; // ensure initial refresh is done
@@ -123,13 +155,19 @@ export class MockChatSessionsService implements IChatSessionsService {
 		}
 	}
 
-	async refreshChatSessionItems(providerTypeFilter: readonly string[] | undefined, token: CancellationToken, _onError?: (error: unknown) => void, reason: ChatSessionRefreshReason = 'manual'): Promise<void> {
+	async refreshChatSessionItems(
+		providerTypeFilter: readonly string[] | undefined,
+		token: CancellationToken,
+		_onError?: (error: unknown) => void,
+		reason: ChatSessionRefreshReason = 'manual'
+	): Promise<void> {
 		await Promise.all(
 			Array.from(this.sessionItemControllers.entries())
 				.filter(([chatSessionType]) => !providerTypeFilter || providerTypeFilter.includes(chatSessionType))
 				.map(async ([_chatSessionType, controllerEntry]) => {
 					await controllerEntry.controller.refresh(token, reason);
-				}));
+				})
+		);
 	}
 
 	getInProgress(): { chatSessionType: string; count: number }[] {
@@ -218,7 +256,11 @@ export class MockChatSessionsService implements IChatSessionsService {
 		return this.contentProviders.has(sessionType);
 	}
 
-	async provideChatInputCompletions(sessionResource: URI, params: IChatInputCompletionsParams, token: CancellationToken): Promise<IChatInputCompletionsResult | undefined> {
+	async provideChatInputCompletions(
+		sessionResource: URI,
+		params: IChatInputCompletionsParams,
+		token: CancellationToken
+	): Promise<IChatInputCompletionsResult | undefined> {
 		const sessionType = getChatSessionType(sessionResource);
 		const provider = this.contentProviders.get(sessionType);
 		if (!provider?.provideChatInputCompletions) {
@@ -327,7 +369,12 @@ export class MockChatSessionsService implements IChatSessionsService {
 		throw new Error('Not implemented');
 	}
 
-	async forkChatSession(_sessionResource: URI, _request: IChatSessionRequestHistoryItem | undefined, _token: CancellationToken, _options?: IChatSessionForkOptions): Promise<IChatSessionItem> {
+	async forkChatSession(
+		_sessionResource: URI,
+		_request: IChatSessionRequestHistoryItem | undefined,
+		_token: CancellationToken,
+		_options?: IChatSessionForkOptions
+	): Promise<IChatSessionItem> {
 		throw new Error('Not implemented');
 	}
 
@@ -343,7 +390,11 @@ export class MockChatSessionsService implements IChatSessionsService {
 		return Array.from(this.contentProviders.keys());
 	}
 
-	async createNewChatSessionItem(_chatSessionType: string, _request: IChatNewSessionRequest, _token: CancellationToken): Promise<IChatSessionItem | undefined> {
+	async createNewChatSessionItem(
+		_chatSessionType: string,
+		_request: IChatNewSessionRequest,
+		_token: CancellationToken
+	): Promise<IChatSessionItem | undefined> {
 		return undefined;
 	}
 
@@ -400,7 +451,7 @@ export class MockChatSessionsService implements IChatSessionsService {
 	readonly onDidChangeCustomizations = this._onDidChangeCustomizations.event;
 
 	registerCustomizationsProvider(_chatSessionType: string, _provider: IChatSessionCustomizationsProvider): IDisposable {
-		return { dispose: () => { } };
+		return { dispose: () => {} };
 	}
 
 	hasCustomizationsProvider(_chatSessionType: string): boolean {
@@ -410,5 +461,4 @@ export class MockChatSessionsService implements IChatSessionsService {
 	async getCustomizations(_chatSessionType: string, _token: CancellationToken): Promise<IChatSessionCustomizationItemGroup[] | undefined> {
 		return undefined;
 	}
-
 }

@@ -54,15 +54,31 @@ type FileTelemetryDataFragment = {
 	mimeType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The language type of the file (for example XML).' };
 	ext: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The file extension of the file (for example xml).' };
 	path: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The path of the file as a hash.' };
-	reason?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The reason why a file is read or written. Allows to e.g. distinguish auto save from normal save.' };
-	allowlistedjson?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The name of the file but only if it matches some well known file names such as package.json or tsconfig.json.' };
+	reason?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The reason why a file is read or written. Allows to e.g. distinguish auto save from normal save.';
+	};
+	allowlistedjson?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The name of the file but only if it matches some well known file names such as package.json or tsconfig.json.';
+	};
 };
 
 export class TelemetryContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.telemetry.workbench';
 
-	private static ALLOWLIST_JSON = ['package.json', 'package-lock.json', 'tsconfig.json', 'jsconfig.json', 'bower.json', '.eslintrc.json', 'tslint.json', 'composer.json'];
+	private static ALLOWLIST_JSON = [
+		'package.json',
+		'package-lock.json',
+		'tsconfig.json',
+		'jsconfig.json',
+		'bower.json',
+		'.eslintrc.json',
+		'tslint.json',
+		'composer.json'
+	];
 	private static ALLOWLIST_WORKSPACE_JSON = ['settings.json', 'extensions.json', 'tasks.json', 'launch.json'];
 
 	constructor(
@@ -88,8 +104,16 @@ export class TelemetryContribution extends Disposable implements IWorkbenchContr
 		type WindowSizeFragment = {
 			innerHeight: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The height of the current window.' };
 			innerWidth: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The width of the current window.' };
-			outerHeight: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The height of the current window with all decoration removed.' };
-			outerWidth: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The width of the current window with all decoration removed.' };
+			outerHeight: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The height of the current window with all decoration removed.';
+			};
+			outerWidth: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The width of the current window with all decoration removed.';
+			};
 			owner: 'bpasero';
 			comment: 'The size of the window.';
 		};
@@ -98,7 +122,11 @@ export class TelemetryContribution extends Disposable implements IWorkbenchContr
 			owner: 'bpasero';
 			emptyWorkbench: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether a folder or workspace is opened or not.' };
 			windowSize: WindowSizeFragment;
-			'workbench.filesToOpenOrCreate': { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Number of files that should open or be created.' };
+			'workbench.filesToOpenOrCreate': {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Number of files that should open or be created.';
+			};
 			'workbench.filesToDiff': { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Number of files that should be compared.' };
 			'workbench.filesToMerge': { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Number of files that should be merged.' };
 			customKeybindingsCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Number of custom keybindings' };
@@ -127,11 +155,16 @@ export class TelemetryContribution extends Disposable implements IWorkbenchContr
 		};
 
 		telemetryService.publicLog2<WorkspaceLoadEvent, WorkspaceLoadClassification>('workspaceLoad', {
-			windowSize: { innerHeight: mainWindow.innerHeight, innerWidth: mainWindow.innerWidth, outerHeight: mainWindow.outerHeight, outerWidth: mainWindow.outerWidth },
+			windowSize: {
+				innerHeight: mainWindow.innerHeight,
+				innerWidth: mainWindow.innerWidth,
+				outerHeight: mainWindow.outerHeight,
+				outerWidth: mainWindow.outerWidth
+			},
 			emptyWorkbench: contextService.getWorkbenchState() === WorkbenchState.EMPTY,
-			'workbench.filesToOpenOrCreate': filesToOpenOrCreate && filesToOpenOrCreate.length || 0,
-			'workbench.filesToDiff': filesToDiff && filesToDiff.length || 0,
-			'workbench.filesToMerge': filesToMerge && filesToMerge.length || 0,
+			'workbench.filesToOpenOrCreate': (filesToOpenOrCreate && filesToOpenOrCreate.length) || 0,
+			'workbench.filesToDiff': (filesToDiff && filesToDiff.length) || 0,
+			'workbench.filesToMerge': (filesToMerge && filesToMerge.length) || 0,
 			customKeybindingsCount: keybindingsService.customKeybindingsCount(),
 			theme: themeService.getColorTheme().id,
 			language,
@@ -238,25 +271,29 @@ export class TelemetryContribution extends Disposable implements IWorkbenchContr
 	private async handleTelemetryOutputVisibility(): Promise<void> {
 		const that = this;
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.showTelemetry',
-					title: localize2('showTelemetry', "Show Telemetry"),
-					category: Categories.Developer,
-					f1: true
-				});
-			}
-			async run(): Promise<void> {
-				for (const logger of that.loggerService.getRegisteredLoggers()) {
-					if (logger.group?.id === TelemetryLogGroup.id) {
-						that.loggerService.setLogLevel(logger.resource, LogLevel.Trace);
-						that.loggerService.setVisibility(logger.resource, true);
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.showTelemetry',
+							title: localize2('showTelemetry', 'Show Telemetry'),
+							category: Categories.Developer,
+							f1: true
+						});
+					}
+					async run(): Promise<void> {
+						for (const logger of that.loggerService.getRegisteredLoggers()) {
+							if (logger.group?.id === TelemetryLogGroup.id) {
+								that.loggerService.setLogLevel(logger.resource, LogLevel.Trace);
+								that.loggerService.setVisibility(logger.resource, true);
+							}
+						}
+						that.outputService.showChannel(TelemetryLogGroup.id);
 					}
 				}
-				that.outputService.showChannel(TelemetryLogGroup.id);
-			}
-		}));
+			)
+		);
 
 		if (![...this.loggerService.getRegisteredLoggers()].find(logger => logger.id === telemetryLogId)) {
 			await Event.toPromise(Event.filter(this.loggerService.onDidChangeLoggers, e => [...e.added].some(logger => logger.id === telemetryLogId)));
@@ -288,7 +325,6 @@ export class TelemetryContribution extends Disposable implements IWorkbenchContr
 }
 
 export class ConfigurationTelemetryContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.configurationTelemetry';
 
 	private readonly configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
@@ -296,7 +332,7 @@ export class ConfigurationTelemetryContribution extends Disposable implements IW
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -315,10 +351,17 @@ export class ConfigurationTelemetryContribution extends Disposable implements IW
 	/**
 	 * Report value of a setting only if it is an enum, boolean, or number or an array of those.
 	 */
-	private getValueToReport(key: string, target: ConfigurationTarget.APPLICATION | ConfigurationTarget.USER_LOCAL | ConfigurationTarget.WORKSPACE): string | undefined {
+	private getValueToReport(
+		key: string,
+		target: ConfigurationTarget.APPLICATION | ConfigurationTarget.USER_LOCAL | ConfigurationTarget.WORKSPACE
+	): string | undefined {
 		const inspectData = this.configurationService.inspect(key);
-		const value = target === ConfigurationTarget.APPLICATION ? inspectData.application?.value
-			: target === ConfigurationTarget.USER_LOCAL ? inspectData.user?.value : inspectData.workspace?.value;
+		const value =
+			target === ConfigurationTarget.APPLICATION
+				? inspectData.application?.value
+				: target === ConfigurationTarget.USER_LOCAL
+					? inspectData.user?.value
+					: inspectData.workspace?.value;
 		if (isNumber(value) || isBoolean(value)) {
 			return value.toString();
 		}
@@ -346,176 +389,247 @@ export class ConfigurationTelemetryContribution extends Disposable implements IW
 		const source = ConfigurationTargetToString(target);
 
 		switch (key) {
-
 			case LayoutSettings.ACTIVITY_BAR_LOCATION:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'sandy081';
-					comment: 'This is used to know where activity bar is shown in the workbench.';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('workbench.activityBar.location', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'sandy081';
+						comment: 'This is used to know where activity bar is shown in the workbench.';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('workbench.activityBar.location', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case LayoutSettings.MODERN_UI:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'mrleemurray';
-					comment: 'This is used to know if the experimental Modern UI Update is explicitly enabled or disabled by the user.';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('workbench.experimental.modernUI', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'mrleemurray';
+						comment: 'This is used to know if the experimental Modern UI Update is explicitly enabled or disabled by the user.';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('workbench.experimental.modernUI', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case LayoutSettings.MODERN_UI_FROSTED_GLASS:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'mrleemurray';
-					comment: 'Tracks whether the user explicitly enables or disables Modern UI frosted glass overlays.';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The explicitly configured enablement value, serialized as a string.' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The configuration scope containing the explicit setting.' };
-				}>('workbench.modernUIFrostedGlass', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'mrleemurray';
+						comment: 'Tracks whether the user explicitly enables or disables Modern UI frosted glass overlays.';
+						settingValue: {
+							classification: 'SystemMetaData';
+							purpose: 'FeatureInsight';
+							comment: 'The explicitly configured enablement value, serialized as a string.';
+						};
+						source: {
+							classification: 'SystemMetaData';
+							purpose: 'FeatureInsight';
+							comment: 'The configuration scope containing the explicit setting.';
+						};
+					}
+				>('workbench.modernUIFrostedGlass', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case LayoutSettings.MODERN_UI_FROSTED_GLASS_OPACITY:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'mrleemurray';
-					comment: 'Tracks the background tint opacity explicitly chosen for Modern UI frosted glass overlays.';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The configured background tint percentage, serialized as a string.' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The configuration scope containing the explicit setting.' };
-				}>('workbench.modernUIFrostedGlassOpacity', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'mrleemurray';
+						comment: 'Tracks the background tint opacity explicitly chosen for Modern UI frosted glass overlays.';
+						settingValue: {
+							classification: 'SystemMetaData';
+							purpose: 'FeatureInsight';
+							comment: 'The configured background tint percentage, serialized as a string.';
+						};
+						source: {
+							classification: 'SystemMetaData';
+							purpose: 'FeatureInsight';
+							comment: 'The configuration scope containing the explicit setting.';
+						};
+					}
+				>('workbench.modernUIFrostedGlassOpacity', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case LayoutSettings.MODERN_UI_DENSITY:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'mrleemurray';
-					comment: 'This is used to know which Modern UI Update spacing density the user has selected.';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('window.density.layout', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'mrleemurray';
+						comment: 'This is used to know which Modern UI Update spacing density the user has selected.';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('window.density.layout', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case AutoUpdateConfigurationKey:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'sandy081';
-					comment: 'This is used to know if extensions are getting auto updated or not';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('extensions.autoUpdate', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'sandy081';
+						comment: 'This is used to know if extensions are getting auto updated or not';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('extensions.autoUpdate', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case 'editor.stickyScroll.enabled':
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'aiday-mar';
-					comment: 'This is used to know if editor sticky scroll is enabled or not';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('editor.stickyScroll.enabled', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'aiday-mar';
+						comment: 'This is used to know if editor sticky scroll is enabled or not';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('editor.stickyScroll.enabled', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case 'editor.experimentalGpuAcceleration':
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'alexdima';
-					comment: 'This is used to know how many users explicitly turn the experimental GPU rendering of the editor on or off.';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The explicitly configured renderer: off, on or editorView.' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The configuration scope containing the explicit setting.' };
-				}>('editor.experimentalGpuAcceleration', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'alexdima';
+						comment: 'This is used to know how many users explicitly turn the experimental GPU rendering of the editor on or off.';
+						settingValue: {
+							classification: 'SystemMetaData';
+							purpose: 'FeatureInsight';
+							comment: 'The explicitly configured renderer: off, on or editorView.';
+						};
+						source: {
+							classification: 'SystemMetaData';
+							purpose: 'FeatureInsight';
+							comment: 'The configuration scope containing the explicit setting.';
+						};
+					}
+				>('editor.experimentalGpuAcceleration', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case 'typescript.experimental.expandableHover':
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'aiday-mar';
-					comment: 'This is used to know if the TypeScript expandbale hover is enabled or not';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('typescript.experimental.expandableHover', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'aiday-mar';
+						comment: 'This is used to know if the TypeScript expandbale hover is enabled or not';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('typescript.experimental.expandableHover', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case 'window.titleBarStyle':
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'benibenj';
-					comment: 'This is used to know if window title bar style is set to custom or not';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('window.titleBarStyle', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'benibenj';
+						comment: 'This is used to know if window title bar style is set to custom or not';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('window.titleBarStyle', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case 'workbench.secondarySideBar.defaultVisibility':
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'bpasero';
-					comment: 'This is used to know if secondary side bar is visible or not';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('workbench.secondarySideBar.defaultVisibility', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'bpasero';
+						comment: 'This is used to know if secondary side bar is visible or not';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('workbench.secondarySideBar.defaultVisibility', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
 			case VerifyExtensionSignatureConfigKey:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'sandy081';
-					comment: 'This is used to know if extensions signature verification is enabled or not';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('extensions.verifySignature', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'sandy081';
+						comment: 'This is used to know if extensions signature verification is enabled or not';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('extensions.verifySignature', { settingValue: this.getValueToReport(key, target), source });
 				return;
 
-			case 'window.newWindowProfile':
-				{
-					const valueToReport = this.getValueToReport(key, target);
-					const settingValue =
-						valueToReport === null ? 'null'
-							: valueToReport === this.userDataProfilesService.defaultProfile.name
-								? 'default'
-								: 'custom';
-					this.telemetryService.publicLog2<UpdatedSettingEvent, {
+			case 'window.newWindowProfile': {
+				const valueToReport = this.getValueToReport(key, target);
+				const settingValue =
+					valueToReport === null ? 'null' : valueToReport === this.userDataProfilesService.defaultProfile.name ? 'default' : 'custom';
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
 						owner: 'sandy081';
 						comment: 'This is used to know the new window profile that is being used';
 						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'if the profile is default or not' };
 						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-					}>('window.newWindowProfile', { settingValue, source });
-					return;
-				}
+					}
+				>('window.newWindowProfile', { settingValue, source });
+				return;
+			}
 
 			case AutoRestartConfigurationKey:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'sandy081';
-					comment: 'This is used to know if extensions are getting auto restarted or not';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('extensions.autoRestart', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'sandy081';
+						comment: 'This is used to know if extensions are getting auto restarted or not';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('extensions.autoRestart', { settingValue: this.getValueToReport(key, target), source });
 				return;
 			case TerminalContribSettingId.OutputLocation:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'meganrogge';
-					comment: 'This is used to know the output location for chat terminals';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('terminal.integrated.chatAgentTools.outputLocation', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'meganrogge';
+						comment: 'This is used to know the output location for chat terminals';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('terminal.integrated.chatAgentTools.outputLocation', { settingValue: this.getValueToReport(key, target), source });
 				return;
 			case TerminalContribSettingId.SuggestEnabled:
-
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'meganrogge';
-					comment: 'This is used to know if terminal suggestions are enabled or not';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('terminal.integrated.suggest.enabled', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'meganrogge';
+						comment: 'This is used to know if terminal suggestions are enabled or not';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('terminal.integrated.suggest.enabled', { settingValue: this.getValueToReport(key, target), source });
 				return;
 			case TerminalContribSettingId.AgentSandboxEnabled:
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'isidorn';
-					comment: 'This is used to know if agent sandbox is enabled or not';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('chat.agent.sandbox', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'isidorn';
+						comment: 'This is used to know if agent sandbox is enabled or not';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('chat.agent.sandbox', { settingValue: this.getValueToReport(key, target), source });
 				return;
 			case 'sessions.list.nestedStatus.enabled':
-				this.telemetryService.publicLog2<UpdatedSettingEvent, {
-					owner: 'chryw';
-					comment: 'This is used to know if users explicitly opt in to or out of nested session status in the Agents window sessions list.';
-					settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
-					source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
-				}>('sessions.list.nestedStatus.enabled', { settingValue: this.getValueToReport(key, target), source });
+				this.telemetryService.publicLog2<
+					UpdatedSettingEvent,
+					{
+						owner: 'chryw';
+						comment: 'This is used to know if users explicitly opt in to or out of nested session status in the Agents window sessions list.';
+						settingValue: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'value of the setting' };
+						source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'source of the setting' };
+					}
+				>('sessions.list.nestedStatus.enabled', { settingValue: this.getValueToReport(key, target), source });
 				return;
 		}
 	}
-
 }
 
 registerWorkbenchContribution2(TelemetryContribution.ID, TelemetryContribution, WorkbenchPhase.AfterRestored);

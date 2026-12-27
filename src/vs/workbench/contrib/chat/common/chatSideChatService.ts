@@ -88,7 +88,6 @@ export interface IChatSideChatService {
 }
 
 export class ChatSideChatService extends Disposable implements IChatSideChatService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _providers = observableValue<readonly IChatSideChatProvider[]>(this, []);
@@ -124,22 +123,25 @@ export class ChatSideChatService extends Disposable implements IChatSideChatServ
 	observeSideChatOrigin(sessionResource: URI): IObservable<IChatSideChatOrigin | undefined> {
 		let origin = this._sideChatOrigins.get(sessionResource);
 		if (!origin) {
-			origin = derivedOpts({
-				owner: this,
-				onLastObserverRemoved: () => {
-					if (this._sideChatOrigins.get(sessionResource) === origin) {
-						this._sideChatOrigins.delete(sessionResource);
+			origin = derivedOpts(
+				{
+					owner: this,
+					onLastObserverRemoved: () => {
+						if (this._sideChatOrigins.get(sessionResource) === origin) {
+							this._sideChatOrigins.delete(sessionResource);
+						}
 					}
 				},
-			}, reader => {
-				for (const provider of this._providers.read(reader)) {
-					const providerOrigin = provider.observeSideChatOrigin(sessionResource).read(reader);
-					if (providerOrigin !== undefined) {
-						return providerOrigin;
+				reader => {
+					for (const provider of this._providers.read(reader)) {
+						const providerOrigin = provider.observeSideChatOrigin(sessionResource).read(reader);
+						if (providerOrigin !== undefined) {
+							return providerOrigin;
+						}
 					}
+					return undefined;
 				}
-				return undefined;
-			});
+			);
 			this._sideChatOrigins.set(sessionResource, origin);
 		}
 		return origin;

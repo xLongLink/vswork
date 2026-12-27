@@ -8,7 +8,6 @@ import { Position } from '../common/core/position.js';
 import { ScrollType } from '../common/editorCommon.js';
 
 export class StableEditorScrollState {
-
 	public static capture(editor: ICodeEditor): StableEditorScrollState {
 		if (editor.getScrollTop() === 0 || editor.hasPendingScrollAnimation()) {
 			// Never mess with the scroll top if the editor is at the top of the file or if there is a pending scroll animation
@@ -31,9 +30,8 @@ export class StableEditorScrollState {
 		private readonly _initialContentHeight: number,
 		private readonly _visiblePosition: Position | null,
 		private readonly _visiblePositionScrollDelta: number,
-		private readonly _cursorPosition: Position | null,
-	) {
-	}
+		private readonly _cursorPosition: Position | null
+	) {}
 
 	public restore(editor: ICodeEditor): void {
 		if (this._initialContentHeight === editor.getContentHeight() && this._initialScrollTop === editor.getScrollTop()) {
@@ -64,9 +62,7 @@ export class StableEditorScrollState {
 	}
 }
 
-
 export class StableEditorBottomScrollState {
-
 	public static capture(editor: ICodeEditor): StableEditorBottomScrollState {
 		if (editor.hasPendingScrollAnimation()) {
 			// Never mess with the scroll if there is a pending scroll animation
@@ -88,9 +84,8 @@ export class StableEditorBottomScrollState {
 		private readonly _initialScrollTop: number,
 		private readonly _initialContentHeight: number,
 		private readonly _visiblePosition: Position | null,
-		private readonly _visiblePositionScrollDelta: number,
-	) {
-	}
+		private readonly _visiblePositionScrollDelta: number
+	) {}
 
 	public restore(editor: ICodeEditor): void {
 		if (this._initialContentHeight === editor.getContentHeight() && this._initialScrollTop === editor.getScrollTop()) {

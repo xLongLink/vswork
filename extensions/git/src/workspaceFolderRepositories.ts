@@ -80,7 +80,6 @@ export interface IFolderLocationModel<T> {
  * the folder left the location while it opened. Only the repositories of the switching folders are affected.
  */
 export class WorkspaceFolderRepositories<T extends IFolderLocationRepository> {
-
 	/**
 	 * The warm repositories, the least recently left first, each with the listener that disposes it once it is gone.
 	 * The model does not hold them.
@@ -106,7 +105,7 @@ export class WorkspaceFolderRepositories<T extends IFolderLocationRepository> {
 		private readonly model: IFolderLocationModel<T>,
 		private readonly getWorkspaceFolders: () => readonly WorkspaceFolder[] = () => workspace.workspaceFolders ?? [],
 		private readonly warmCapacity = 3
-	) { }
+	) {}
 
 	/** The warm repositories, the least recently left first. */
 	get warmRepositories(): T[] {
@@ -130,9 +129,12 @@ export class WorkspaceFolderRepositories<T extends IFolderLocationRepository> {
 
 		const result: IFolderLocationSwitch[] = [];
 		for (const from of e.removed) {
-			const to = e.added.find(folder => !pathEquals(folder.uri.fsPath, from.uri.fsPath)
-				&& !result.some(s => s.to === folder)
-				&& (from.locations ?? []).some(location => location.uri.scheme === 'file' && pathEquals(location.uri.fsPath, folder.uri.fsPath)));
+			const to = e.added.find(
+				folder =>
+					!pathEquals(folder.uri.fsPath, from.uri.fsPath) &&
+					!result.some(s => s.to === folder) &&
+					(from.locations ?? []).some(location => location.uri.scheme === 'file' && pathEquals(location.uri.fsPath, folder.uri.fsPath))
+			);
 			if (!to) {
 				return undefined;
 			}
@@ -232,8 +234,13 @@ export class WorkspaceFolderRepositories<T extends IFolderLocationRepository> {
 		// and is still open, warm or shown. That one must not be shown as the folder's repository.
 		for (const folder of switchingFolders) {
 			const repository = getDeepest(repositories, folder.uri.fsPath);
-			if ((folder.locations?.length ?? 0) > 1 && !this.isOpening(folder.uri.fsPath)
-				&& (!repository || this.warm.has(repository) || (!pathEquals(repository.root, folder.uri.fsPath) && isOtherFolderLocation(repository.root, [folder])))) {
+			if (
+				(folder.locations?.length ?? 0) > 1 &&
+				!this.isOpening(folder.uri.fsPath) &&
+				(!repository ||
+					this.warm.has(repository) ||
+					(!pathEquals(repository.root, folder.uri.fsPath) && isOtherFolderLocation(repository.root, [folder])))
+			) {
 				changes.open.push(this.addOpening(folder.uri.fsPath));
 			}
 		}
@@ -250,8 +257,13 @@ export class WorkspaceFolderRepositories<T extends IFolderLocationRepository> {
 		}
 
 		for (const repository of repositories) {
-			if (this.isShown(repository) && !this.isOpening(repository.root) && !changes.show.includes(repository)
-				&& isOtherFolderLocation(repository.root, switchingFolders) && !this.isCurrent(repository, workspaceFolders, repositories)) {
+			if (
+				this.isShown(repository) &&
+				!this.isOpening(repository.root) &&
+				!changes.show.includes(repository) &&
+				isOtherFolderLocation(repository.root, switchingFolders) &&
+				!this.isCurrent(repository, workspaceFolders, repositories)
+			) {
 				this.keepWarm(repository, changes);
 			}
 		}
@@ -316,7 +328,9 @@ export class WorkspaceFolderRepositories<T extends IFolderLocationRepository> {
 	 * attach it, see `Model.openRepository`.
 	 */
 	takeWarmRepositoryAt(repoPath: string): T | undefined {
-		const repository = [...this.warm.keys()].find(r => pathEquals(r.root, repoPath) || (r.rootRealPath !== undefined && pathEquals(r.rootRealPath, repoPath)));
+		const repository = [...this.warm.keys()].find(
+			r => pathEquals(r.root, repoPath) || (r.rootRealPath !== undefined && pathEquals(r.rootRealPath, repoPath))
+		);
 		if (repository) {
 			this.takeWarmRepository(repository);
 		}
@@ -374,7 +388,10 @@ export class WorkspaceFolderRepositories<T extends IFolderLocationRepository> {
 		let onDidDisappear = this.warm.get(repository);
 		this.warm.delete(repository);
 		if (!onDidDisappear) {
-			onDidDisappear = filterEvent(repository.onDidChangeState, state => state === RepositoryState.Disposed)(() => this.disposeWarmRepository(repository));
+			onDidDisappear = filterEvent(
+				repository.onDidChangeState,
+				state => state === RepositoryState.Disposed
+			)(() => this.disposeWarmRepository(repository));
 			changes.warm.push(repository);
 		}
 		this.warm.set(repository, onDidDisappear);
@@ -406,10 +423,18 @@ export class WorkspaceFolderRepositories<T extends IFolderLocationRepository> {
 	 * Whether `repository` is the deepest open repository of a workspace folder, other than the `excluded` ones. A folder
 	 * whose location a switch opens is at no repository yet: the deepest open one can be the one it left, which contains it.
 	 */
-	private isCurrent(repository: T, workspaceFolders: readonly WorkspaceFolder[], repositories: readonly T[], excluded: readonly WorkspaceFolder[] = []): boolean {
-		return workspaceFolders.some(folder => !excluded.some(e => pathEquals(e.uri.fsPath, folder.uri.fsPath))
-			&& !this.isOpening(folder.uri.fsPath)
-			&& getDeepest(repositories, folder.uri.fsPath) === repository);
+	private isCurrent(
+		repository: T,
+		workspaceFolders: readonly WorkspaceFolder[],
+		repositories: readonly T[],
+		excluded: readonly WorkspaceFolder[] = []
+	): boolean {
+		return workspaceFolders.some(
+			folder =>
+				!excluded.some(e => pathEquals(e.uri.fsPath, folder.uri.fsPath)) &&
+				!this.isOpening(folder.uri.fsPath) &&
+				getDeepest(repositories, folder.uri.fsPath) === repository
+		);
 	}
 }
 
@@ -435,6 +460,9 @@ function isAtOrInside(parent: string, fsPath: string): boolean {
  * Whether `fsPath` is a known location of a workspace folder other than the one it is at.
  */
 function isOtherFolderLocation(fsPath: string, workspaceFolders: readonly WorkspaceFolder[]): boolean {
-	return workspaceFolders.some(folder => !pathEquals(folder.uri.fsPath, fsPath)
-		&& (folder.locations ?? []).some(location => location.uri.scheme === 'file' && pathEquals(location.uri.fsPath, fsPath)));
+	return workspaceFolders.some(
+		folder =>
+			!pathEquals(folder.uri.fsPath, fsPath) &&
+			(folder.locations ?? []).some(location => location.uri.scheme === 'file' && pathEquals(location.uri.fsPath, fsPath))
+	);
 }

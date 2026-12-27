@@ -17,7 +17,6 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { IExtensionDescription } from '../../../../platform/extensions/common/extensions.js';
 
 class DefaultFoldingRangeProvider extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.defaultFoldingRangeProvider';
 
 	static readonly configName = 'editor.defaultFoldingRangeProvider';
@@ -28,7 +27,7 @@ class DefaultFoldingRangeProvider extends Disposable implements IWorkbenchContri
 
 	constructor(
 		@IExtensionService private readonly _extensionService: IExtensionService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 		this._store.add(this._extensionService.onDidChangeExtensions(this._updateConfigValues, this));
@@ -46,7 +45,7 @@ class DefaultFoldingRangeProvider extends Disposable implements IWorkbenchContri
 
 		DefaultFoldingRangeProvider.extensionIds.push(null);
 		DefaultFoldingRangeProvider.extensionItemLabels.push(nls.localize('null', 'All'));
-		DefaultFoldingRangeProvider.extensionDescriptions.push(nls.localize('nullFormatterDescription', "All active folding range providers"));
+		DefaultFoldingRangeProvider.extensionDescriptions.push(nls.localize('nullFormatterDescription', 'All active folding range providers'));
 
 		const languageExtensions: IExtensionDescription[] = [];
 		const otherExtensions: IExtensionDescription[] = [];
@@ -88,7 +87,10 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 	...editorConfigurationBaseNode,
 	properties: {
 		[DefaultFoldingRangeProvider.configName]: {
-			description: nls.localize('formatter.default', "Defines a default folding range provider that takes precedence over all other folding range providers. Must be the identifier of an extension contributing a folding range provider."),
+			description: nls.localize(
+				'formatter.default',
+				'Defines a default folding range provider that takes precedence over all other folding range providers. Must be the identifier of an extension contributing a folding range provider.'
+			),
 			type: ['string', 'null'],
 			default: null,
 			enum: DefaultFoldingRangeProvider.extensionIds,
@@ -99,4 +101,3 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 });
 
 registerWorkbenchContribution2(DefaultFoldingRangeProvider.ID, DefaultFoldingRangeProvider, WorkbenchPhase.AfterRestored);
-

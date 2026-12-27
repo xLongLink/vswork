@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 // #######################################################################
 // ###                                                                 ###
 // ###  Mobile web entry point of the Agents Window.                   ###
@@ -26,7 +25,6 @@ import './sessions.core.main.js';
 import './sessions.core.web.main.js';
 
 //#endregion
-
 
 //#region --- shared services the phone needs without their editors or views
 
@@ -56,7 +54,10 @@ registerSingleton(IOutputService, OutputService, InstantiationType.Delayed);
 
 // chatEditingService resolves multi-file edits through IMultiDiffSourceResolverService.
 // The phone reviews changes with its own diff overlays; the multi-diff editor is not shipped.
-import { IMultiDiffSourceResolverService, MultiDiffSourceResolverService } from '../workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
+import {
+	IMultiDiffSourceResolverService,
+	MultiDiffSourceResolverService
+} from '../workbench/contrib/multiDiffEditor/browser/multiDiffSourceResolverService.js';
 registerSingleton(IMultiDiffSourceResolverService, MultiDiffSourceResolverService, InstantiationType.Delayed);
 
 // The chat outline creator requires IOutlineService.
@@ -72,7 +73,6 @@ import { TerminalChatService } from '../workbench/contrib/terminalContrib/chat/b
 registerSingleton(ITerminalChatService, TerminalChatService, InstantiationType.Delayed);
 
 //#endregion
-
 
 //#region --- services forced by the extension host API surface
 
@@ -151,7 +151,6 @@ import '../workbench/contrib/tasks/browser/taskService.js';
 
 //#endregion
 
-
 //#region --- workbench actions
 
 import '../workbench/browser/actions/textInputActions.js';
@@ -160,7 +159,6 @@ import '../workbench/browser/actions/navigationActions.js';
 import '../workbench/browser/actions/widgetNavigationCommands.js';
 
 //#endregion
-
 
 //#region --- web bootstrap and phone presentation
 
@@ -174,7 +172,6 @@ import './browser/web.main.js';
 import './contrib/layout/browser/sessions.mobile.layout.contribution.js';
 
 //#endregion
-
 
 //#region --- workbench contributions the phone needs
 
@@ -239,7 +236,6 @@ import '../workbench/contrib/debug/browser/extensionHostDebugService.js';
 
 //#endregion
 
-
 //#region --- sessions contributions the phone needs
 
 // Parts and shared sessions services
@@ -299,7 +295,6 @@ import '../workbench/services/policies/browser/managedSettingsUpdate.contributio
 import './contrib/agentFeedback/browser/nullAgentFeedbackService.contribution.js';
 
 //#endregion
-
 
 //#region --- phone presentations of shared services
 

@@ -10,5 +10,5 @@ export const INTERACTIVE_INPUT_CURSOR_BOUNDARY = new RawContextKey<'none' | 'top
 export const ReplEditorSettings = {
 	interactiveWindowAlwaysScrollOnNewCell: 'interactiveWindow.alwaysScrollOnNewCell',
 	executeWithShiftEnter: 'interactiveWindow.executeWithShiftEnter',
-	showExecutionHint: 'interactiveWindow.showExecutionHint',
+	showExecutionHint: 'interactiveWindow.showExecutionHint'
 };

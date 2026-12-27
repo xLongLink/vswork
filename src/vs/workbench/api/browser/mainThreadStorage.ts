@@ -15,7 +15,6 @@ import { ILogService } from '../../../platform/log/common/log.js';
 
 @extHostNamedCustomer(MainContext.MainThreadStorage)
 export class MainThreadStorage implements MainThreadStorageShape {
-
 	private readonly _proxy: ExtHostStorageShape;
 	private readonly _storageListener = new DisposableStore();
 	private readonly _sharedStorageKeysToWatch: Map<string, boolean> = new Map<string, boolean>();
@@ -25,18 +24,24 @@ export class MainThreadStorage implements MainThreadStorageShape {
 		@IExtensionStorageService private readonly _extensionStorageService: IExtensionStorageService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostStorage);
 
-		this._storageListener.add(this._storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._storageListener)(e => {
-			if (this._sharedStorageKeysToWatch.has(e.key)) {
-				const rawState = this._extensionStorageService.getExtensionStateRaw(e.key, true);
-				if (typeof rawState === 'string') {
-					this._proxy.$acceptValue(true, e.key, rawState);
+		this._storageListener.add(
+			this._storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				undefined,
+				this._storageListener
+			)(e => {
+				if (this._sharedStorageKeysToWatch.has(e.key)) {
+					const rawState = this._extensionStorageService.getExtensionStateRaw(e.key, true);
+					if (typeof rawState === 'string') {
+						this._proxy.$acceptValue(true, e.key, rawState);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	dispose(): void {
@@ -44,7 +49,6 @@ export class MainThreadStorage implements MainThreadStorageShape {
 	}
 
 	async $initializeExtensionStorage(shared: boolean, extensionId: string): Promise<string | undefined> {
-
 		await this.checkAndMigrateExtensionStorage(extensionId, shared);
 
 		if (shared) {
@@ -78,7 +82,12 @@ export class MainThreadStorage implements MainThreadStorageShape {
 				// In Web, extension state was used to be stored in lower case extension id.
 				// Hence check that if the lower cased source extension was not yet migrated in web
 				// If not take the lower cased source extension id for migration
-				if (isWeb && sourceExtensionId !== sourceExtensionId.toLowerCase() && this._extensionStorageService.getExtensionState(sourceExtensionId.toLowerCase(), shared) && !this._extensionStorageService.getExtensionState(sourceExtensionId, shared)) {
+				if (
+					isWeb &&
+					sourceExtensionId !== sourceExtensionId.toLowerCase() &&
+					this._extensionStorageService.getExtensionState(sourceExtensionId.toLowerCase(), shared) &&
+					!this._extensionStorageService.getExtensionState(sourceExtensionId, shared)
+				) {
 					sourceExtensionId = sourceExtensionId.toLowerCase();
 				}
 				await migrateExtensionStorage(sourceExtensionId, extensionId, shared, this._instantiationService);

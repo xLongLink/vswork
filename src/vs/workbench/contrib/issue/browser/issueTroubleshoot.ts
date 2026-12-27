@@ -10,10 +10,20 @@ import { IProductService } from '../../../../platform/product/common/productServ
 import { IWorkbenchIssueService } from '../common/issue.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { Action2, registerAction2 } from '../../../../platform/actions/common/actions.js';
-import { IUserDataProfileImportExportService, IUserDataProfileManagementService, IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
+import {
+	IUserDataProfileImportExportService,
+	IUserDataProfileManagementService,
+	IUserDataProfileService
+} from '../../../services/userDataProfile/common/userDataProfile.js';
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { IExtensionBisectService } from '../../../services/extensionManagement/browser/extensionBisect.js';
-import { INotificationHandle, INotificationService, IPromptChoice, NotificationPriority, Severity } from '../../../../platform/notification/common/notification.js';
+import {
+	INotificationHandle,
+	INotificationService,
+	IPromptChoice,
+	NotificationPriority,
+	Severity
+} from '../../../../platform/notification/common/notification.js';
 import { IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IUserDataProfile, IUserDataProfilesService } from '../../../../platform/userDataProfile/common/userDataProfile.js';
@@ -40,38 +50,35 @@ interface ITroubleshootIssueService {
 
 enum TroubleshootStage {
 	EXTENSIONS = 1,
-	WORKBENCH,
+	WORKBENCH
 }
 
 type TroubleShootResult = 'good' | 'bad' | 'stop';
 
 class TroubleShootState {
-
 	static fromJSON(raw: string | undefined): TroubleShootState | undefined {
 		if (!raw) {
 			return undefined;
 		}
 		try {
-			interface Raw extends TroubleShootState { }
+			interface Raw extends TroubleShootState {}
 			const data: Raw = JSON.parse(raw);
-			if (
-				(data.stage === TroubleshootStage.EXTENSIONS || data.stage === TroubleshootStage.WORKBENCH)
-				&& typeof data.profile === 'string'
-			) {
+			if ((data.stage === TroubleshootStage.EXTENSIONS || data.stage === TroubleshootStage.WORKBENCH) && typeof data.profile === 'string') {
 				return new TroubleShootState(data.stage, data.profile);
 			}
-		} catch { /* ignore */ }
+		} catch {
+			/* ignore */
+		}
 		return undefined;
 	}
 
 	constructor(
 		readonly stage: TroubleshootStage,
-		readonly profile: string,
-	) { }
+		readonly profile: string
+	) {}
 }
 
 class TroubleshootIssueService extends Disposable implements ITroubleshootIssueService {
-
 	readonly _serviceBrand: undefined;
 
 	static readonly storageKey = 'issueTroubleshootState';
@@ -92,7 +99,7 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
 		@IProductService private readonly productService: IProductService,
 		@IHostService private readonly hostService: IHostService,
 		@IStorageService private readonly storageService: IStorageService,
-		@IOpenerService private readonly openerService: IOpenerService,
+		@IOpenerService private readonly openerService: IOpenerService
 	) {
 		super();
 	}
@@ -107,9 +114,13 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
 		}
 
 		const res = await this.dialogService.confirm({
-			message: localize('troubleshoot issue', "Troubleshoot Issue"),
-			detail: localize('detail.start', "Issue troubleshooting is a process to help you identify the cause for an issue. The cause for an issue can be a misconfiguration, due to an extension, or be {0} itself.\n\nDuring the process the window reloads repeatedly. Each time you must confirm if you are still seeing the issue.", this.productService.nameLong),
-			primaryButton: localize({ key: 'msg', comment: ['&& denotes a mnemonic'] }, "&&Troubleshoot Issue"),
+			message: localize('troubleshoot issue', 'Troubleshoot Issue'),
+			detail: localize(
+				'detail.start',
+				'Issue troubleshooting is a process to help you identify the cause for an issue. The cause for an issue can be a misconfiguration, due to an extension, or be {0} itself.\n\nDuring the process the window reloads repeatedly. Each time you must confirm if you are still seeing the issue.',
+				this.productService.nameLong
+			),
+			primaryButton: localize({ key: 'msg', comment: ['&& denotes a mnemonic'] }, '&&Troubleshoot Issue'),
 			custom: true
 		});
 
@@ -164,7 +175,12 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
 			return;
 		}
 
-		const result = await this.askToReproduceIssue(localize('profile.extensions.disabled', "Issue troubleshooting is active and has temporarily disabled all installed extensions. Check if you can still reproduce the problem and proceed by selecting from these options."));
+		const result = await this.askToReproduceIssue(
+			localize(
+				'profile.extensions.disabled',
+				'Issue troubleshooting is active and has temporarily disabled all installed extensions. Check if you can still reproduce the problem and proceed by selecting from these options.'
+			)
+		);
 		if (result === 'good') {
 			const profile = this.userDataProfilesService.profiles.find(p => p.id === this.state!.profile) ?? this.userDataProfilesService.defaultProfile;
 			await this.reproduceIssueWithExtensionsBisect(profile);
@@ -180,21 +196,35 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
 	private async reproduceIssueWithEmptyProfile(): Promise<void> {
 		await this.userDataProfileManagementService.createAndEnterTransientProfile();
 		this.updateState(this.state);
-		const result = await this.askToReproduceIssue(localize('empty.profile', "Issue troubleshooting is active and has temporarily reset your configurations to defaults. Check if you can still reproduce the problem and proceed by selecting from these options."));
+		const result = await this.askToReproduceIssue(
+			localize(
+				'empty.profile',
+				'Issue troubleshooting is active and has temporarily reset your configurations to defaults. Check if you can still reproduce the problem and proceed by selecting from these options.'
+			)
+		);
 		if (result === 'stop') {
 			await this.stop();
 		}
 		if (result === 'good') {
-			await this.askToReportIssue(localize('issue is with configuration', "Issue troubleshooting has identified that the issue is caused by your configurations. Please report the issue by exporting your configurations using \"Export Profile\" command and share the file in the issue report."));
+			await this.askToReportIssue(
+				localize(
+					'issue is with configuration',
+					'Issue troubleshooting has identified that the issue is caused by your configurations. Please report the issue by exporting your configurations using "Export Profile" command and share the file in the issue report.'
+				)
+			);
 		}
 		if (result === 'bad') {
-			await this.askToReportIssue(localize('issue is in core', "Issue troubleshooting has identified that the issue is with {0}.", this.productService.nameLong));
+			await this.askToReportIssue(
+				localize('issue is in core', 'Issue troubleshooting has identified that the issue is with {0}.', this.productService.nameLong)
+			);
 		}
 	}
 
 	private async reproduceIssueWithExtensionsBisect(profile: IUserDataProfile): Promise<void> {
 		await this.userDataProfileManagementService.switchProfile(profile);
-		const extensions = (await this.extensionManagementService.getInstalled(ExtensionType.User)).filter(ext => this.extensionEnablementService.isEnabled(ext));
+		const extensions = (await this.extensionManagementService.getInstalled(ExtensionType.User)).filter(ext =>
+			this.extensionEnablementService.isEnabled(ext)
+		);
 		await this.extensionBisectService.start(extensions);
 		await this.hostService.reload();
 	}
@@ -206,19 +236,17 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
 				run: () => c('good')
 			};
 			const badPrompt: IPromptChoice = {
-				label: localize('This is Bad', "I Can Reproduce"),
+				label: localize('This is Bad', 'I Can Reproduce'),
 				run: () => c('bad')
 			};
 			const stop: IPromptChoice = {
-				label: localize('Stop', "Stop"),
+				label: localize('Stop', 'Stop'),
 				run: () => c('stop')
 			};
-			this.notificationHandle = this.notificationService.prompt(
-				Severity.Info,
-				message,
-				[goodPrompt, badPrompt, stop],
-				{ sticky: true, priority: NotificationPriority.URGENT }
-			);
+			this.notificationHandle = this.notificationService.prompt(Severity.Info, message, [goodPrompt, badPrompt, stop], {
+				sticky: true,
+				priority: NotificationPriority.URGENT
+			});
 		});
 	}
 
@@ -229,8 +257,12 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
 			if (res === 'good') {
 				await this.dialogService.prompt({
 					type: Severity.Info,
-					message: localize('troubleshoot issue', "Troubleshoot Issue"),
-					detail: localize('use insiders', "This likely means that the issue has been addressed already and will be available in an upcoming release. You can safely use {0} insiders until the new stable version is available.", this.productService.nameLong),
+					message: localize('troubleshoot issue', 'Troubleshoot Issue'),
+					detail: localize(
+						'use insiders',
+						'This likely means that the issue has been addressed already and will be available in an upcoming release. You can safely use {0} insiders until the new stable version is available.',
+						this.productService.nameLong
+					),
 					custom: true
 				});
 				return;
@@ -245,19 +277,19 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
 		}
 
 		await this.issueService.openReporter({
-			issueBody: `> ${message} ${isCheckedInInsiders ? `It is confirmed that the issue exists in ${this.productService.nameLong} Insiders` : ''}`,
+			issueBody: `> ${message} ${isCheckedInInsiders ? `It is confirmed that the issue exists in ${this.productService.nameLong} Insiders` : ''}`
 		});
 	}
 
 	private async askToReproduceIssueWithInsiders(): Promise<TroubleShootResult | undefined> {
 		const confirmRes = await this.dialogService.confirm({
 			type: 'info',
-			message: localize('troubleshoot issue', "Troubleshoot Issue"),
-			primaryButton: localize('download insiders', "Download {0} Insiders", this.productService.nameLong),
-			cancelButton: localize('report anyway', "Report Issue Anyway"),
-			detail: localize('ask to download insiders', "Please try to download and reproduce the issue in {0} insiders.", this.productService.nameLong),
+			message: localize('troubleshoot issue', 'Troubleshoot Issue'),
+			primaryButton: localize('download insiders', 'Download {0} Insiders', this.productService.nameLong),
+			cancelButton: localize('report anyway', 'Report Issue Anyway'),
+			detail: localize('ask to download insiders', 'Please try to download and reproduce the issue in {0} insiders.', this.productService.nameLong),
 			custom: {
-				disableCloseAction: true,
+				disableCloseAction: true
 			}
 		});
 
@@ -272,21 +304,28 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
 
 		const res = await this.dialogService.prompt<TroubleShootResult>({
 			type: 'info',
-			message: localize('troubleshoot issue', "Troubleshoot Issue"),
-			buttons: [{
-				label: localize('good', "I can't reproduce"),
-				run: () => 'good'
-			}, {
-				label: localize('bad', "I can reproduce"),
-				run: () => 'bad'
-			}],
+			message: localize('troubleshoot issue', 'Troubleshoot Issue'),
+			buttons: [
+				{
+					label: localize('good', "I can't reproduce"),
+					run: () => 'good'
+				},
+				{
+					label: localize('bad', 'I can reproduce'),
+					run: () => 'bad'
+				}
+			],
 			cancelButton: {
-				label: localize('stop', "Stop"),
+				label: localize('stop', 'Stop'),
 				run: () => 'stop'
 			},
-			detail: localize('ask to reproduce issue', "Please try to reproduce the issue in {0} insiders and confirm if the issue exists there.", this.productService.nameLong),
+			detail: localize(
+				'ask to reproduce issue',
+				'Please try to reproduce the issue in {0} insiders and confirm if the issue exists there.',
+				this.productService.nameLong
+			),
 			custom: {
-				disableCloseAction: true,
+				disableCloseAction: true
 			}
 		});
 
@@ -317,7 +356,6 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
 }
 
 class IssueTroubleshootUi extends Disposable {
-
 	static readonly ID = 'workbench.contrib.issueTroubleshootUi';
 
 	static ctxIsTroubleshootActive = new RawContextKey<boolean>('isIssueTroubleshootActive', false);
@@ -325,56 +363,64 @@ class IssueTroubleshootUi extends Disposable {
 	constructor(
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@ITroubleshootIssueService private readonly troubleshootIssueService: ITroubleshootIssueService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
 		super();
 		this.updateContext();
 		if (troubleshootIssueService.isActive()) {
 			troubleshootIssueService.resume();
 		}
-		this._register(storageService.onDidChangeValue(StorageScope.PROFILE, TroubleshootIssueService.storageKey, this._store)(() => {
-			this.updateContext();
-		}));
+		this._register(
+			storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				TroubleshootIssueService.storageKey,
+				this._store
+			)(() => {
+				this.updateContext();
+			})
+		);
 	}
 
 	private updateContext(): void {
 		IssueTroubleshootUi.ctxIsTroubleshootActive.bindTo(this.contextKeyService).set(this.troubleshootIssueService.isActive());
 	}
-
 }
 
 registerWorkbenchContribution2(IssueTroubleshootUi.ID, IssueTroubleshootUi, WorkbenchPhase.AfterRestored);
 
-registerAction2(class TroubleshootIssueAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.troubleshootIssue.start',
-			title: localize2('troubleshootIssue', 'Troubleshoot Issue...'),
-			category: Categories.Help,
-			f1: true,
-			precondition: ContextKeyExpr.and(IssueTroubleshootUi.ctxIsTroubleshootActive.negate(), RemoteNameContext.isEqualTo(''), IsWebContext.negate()),
-		});
+registerAction2(
+	class TroubleshootIssueAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.troubleshootIssue.start',
+				title: localize2('troubleshootIssue', 'Troubleshoot Issue...'),
+				category: Categories.Help,
+				f1: true,
+				precondition: ContextKeyExpr.and(IssueTroubleshootUi.ctxIsTroubleshootActive.negate(), RemoteNameContext.isEqualTo(''), IsWebContext.negate())
+			});
+		}
+		run(accessor: ServicesAccessor): Promise<void> {
+			return accessor.get(ITroubleshootIssueService).start();
+		}
 	}
-	run(accessor: ServicesAccessor): Promise<void> {
-		return accessor.get(ITroubleshootIssueService).start();
-	}
-});
+);
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.troubleshootIssue.stop',
-			title: localize2('title.stop', 'Stop Troubleshoot Issue'),
-			category: Categories.Help,
-			f1: true,
-			precondition: IssueTroubleshootUi.ctxIsTroubleshootActive
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.troubleshootIssue.stop',
+				title: localize2('title.stop', 'Stop Troubleshoot Issue'),
+				category: Categories.Help,
+				f1: true,
+				precondition: IssueTroubleshootUi.ctxIsTroubleshootActive
+			});
+		}
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		return accessor.get(ITroubleshootIssueService).stop();
+		async run(accessor: ServicesAccessor): Promise<void> {
+			return accessor.get(ITroubleshootIssueService).stop();
+		}
 	}
-});
-
+);
 
 registerSingleton(ITroubleshootIssueService, TroubleshootIssueService, InstantiationType.Delayed);

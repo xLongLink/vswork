@@ -45,7 +45,7 @@ suite('Context menu alternative actions', () => {
 			const host = append(mainWindow.document.body, $('div'));
 			disposables.add(toDisposable(() => host.remove()));
 			let hide: (() => void) | undefined;
-			const contextViewService = new class extends mock<IContextViewService>() {
+			const contextViewService = new (class extends mock<IContextViewService>() {
 				override showContextView(delegate: IContextViewDelegate) {
 					const rendered = disposables.add(delegate.render(host));
 					hide = () => {
@@ -59,11 +59,33 @@ suite('Context menu alternative actions', () => {
 					hide = undefined;
 					onHide?.();
 				}
-			};
-			const service = disposables.add(new ContextMenuService(NullTelemetryService, new TestNotificationService(), contextViewService, new MockKeybindingService(), new class extends mock<IMenuService>() { }, new MockContextKeyService()));
+			})();
+			const service = disposables.add(
+				new ContextMenuService(
+					NullTelemetryService,
+					new TestNotificationService(),
+					contextViewService,
+					new MockKeybindingService(),
+					new (class extends mock<IMenuService>() {})(),
+					new MockContextKeyService()
+				)
+			);
 			service.configure({ blockMouse: false });
-			const action = toAction({ id: 'primary', label: 'Primary', run: () => { }, alt: toAction({ id: 'alternative', label: 'Alternative', run: () => { } }) });
-			const press = () => mainWindow.dispatchEvent(new KeyboardEvent('keydown', { key: modifier, keyCode: modifier === 'Alt' ? 18 : 16, altKey: modifier === 'Alt', shiftKey: modifier === 'Shift' }));
+			const action = toAction({
+				id: 'primary',
+				label: 'Primary',
+				run: () => {},
+				alt: toAction({ id: 'alternative', label: 'Alternative', run: () => {} })
+			});
+			const press = () =>
+				mainWindow.dispatchEvent(
+					new KeyboardEvent('keydown', {
+						key: modifier,
+						keyCode: modifier === 'Alt' ? 18 : 16,
+						altKey: modifier === 'Alt',
+						shiftKey: modifier === 'Shift'
+					})
+				);
 			press();
 			service.showContextMenu({ getAnchor: () => host, getActions: () => [action] });
 			const labels = [host.querySelector('.action-label')?.textContent];
@@ -73,9 +95,14 @@ suite('Context menu alternative actions', () => {
 			labels.push(host.querySelector('.action-label')?.textContent);
 			contextViewService.hideContextView();
 			const alternative = modifier === 'Alt' || isWindows || isLinux ? 'Alternative' : 'Primary';
-			assert.deepStrictEqual({ labels, altKey: modifiers.keyStatus.altKey, shiftKey: modifiers.keyStatus.shiftKey }, {
-				labels: [alternative, 'Primary', alternative], altKey: false, shiftKey: false
-			});
+			assert.deepStrictEqual(
+				{ labels, altKey: modifiers.keyStatus.altKey, shiftKey: modifiers.keyStatus.shiftKey },
+				{
+					labels: [alternative, 'Primary', alternative],
+					altKey: false,
+					shiftKey: false
+				}
+			);
 		});
 	}
 
@@ -87,13 +114,16 @@ suite('Context menu alternative actions', () => {
 				const action = new MenuItemAction(
 					{ id: 'primary', title: 'Primary' },
 					{ id: 'alternative', title: 'Alternative' },
-					{ args: ['source'] }, undefined, undefined, new MockContextKeyService(),
-					new class extends mock<ICommandService>() {
+					{ args: ['source'] },
+					undefined,
+					undefined,
+					new MockContextKeyService(),
+					new (class extends mock<ICommandService>() {
 						override async executeCommand<T>(...args: unknown[]): Promise<T | undefined> {
 							commands.push(args);
 							return undefined;
 						}
-					}
+					})()
 				);
 				mainWindow.dispatchEvent(new KeyboardEvent('keydown', { key: 'Alt', keyCode: 18, altKey: altAtOpen }));
 				disposables.add(toDisposable(() => modifiers.resetKeyStatus()));
@@ -105,13 +135,18 @@ suite('Context menu alternative actions', () => {
 				const labelAtOpen = host.querySelector('.action-label')?.textContent;
 				mainWindow.dispatchEvent(new KeyboardEvent(altAtActivation ? 'keydown' : 'keyup', { key: 'Alt', keyCode: 18, altKey: altAtActivation }));
 				const labelAtActivation = host.querySelector('.action-label')?.textContent;
-				host.querySelector<HTMLElement>('.action-item')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, altKey: altAtActivation, bubbles: true }));
+				host.querySelector<HTMLElement>('.action-item')!.dispatchEvent(
+					new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, altKey: altAtActivation, bubbles: true })
+				);
 				await Promise.resolve();
-				assert.deepStrictEqual({ labelAtOpen, labelAtActivation, commands }, {
-					labelAtOpen: altAtOpen ? 'Alternative' : 'Primary',
-					labelAtActivation: altAtActivation ? 'Alternative' : 'Primary',
-					commands: [[altAtActivation ? 'alternative' : 'primary', 'source']]
-				});
+				assert.deepStrictEqual(
+					{ labelAtOpen, labelAtActivation, commands },
+					{
+						labelAtOpen: altAtOpen ? 'Alternative' : 'Primary',
+						labelAtActivation: altAtActivation ? 'Alternative' : 'Primary',
+						commands: [[altAtActivation ? 'alternative' : 'primary', 'source']]
+					}
+				);
 			});
 		}
 	}
@@ -134,7 +169,7 @@ suite('DropdownWithDefaultActionViewItem', () => {
 		const storageService = disposables.add(new InMemoryStorageService());
 		const executed: string[] = [];
 		const pending: DeferredPromise<void>[] = [];
-		const commandService = new class extends mock<ICommandService>() {
+		const commandService = new (class extends mock<ICommandService>() {
 			override readonly onDidExecuteCommand = Event.None;
 			override async executeCommand<T>(id: string): Promise<T | undefined> {
 				executed.push(id);
@@ -145,21 +180,21 @@ suite('DropdownWithDefaultActionViewItem', () => {
 				}
 				return undefined;
 			}
-		};
+		})();
 		let menuDelegate: IContextMenuDelegate | undefined;
-		const contextMenuService = new class extends mock<IContextMenuService>() {
+		const contextMenuService = new (class extends mock<IContextMenuService>() {
 			override readonly onDidShowContextMenu = Event.None;
 			override readonly onDidHideContextMenu = Event.None;
 			override showContextMenu(delegate: IContextMenuDelegate): void {
 				menuDelegate = delegate;
 			}
-		};
+		})();
 		const contextKeyService = new MockContextKeyService();
 		const instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(IKeybindingService, new MockKeybindingService());
 		instantiationService.stub(INotificationService, new TestNotificationService());
 		instantiationService.stub(IContextMenuService, contextMenuService);
-		instantiationService.stub(IMenuService, new class extends mock<IMenuService>() { });
+		instantiationService.stub(IMenuService, new (class extends mock<IMenuService>() {})());
 		instantiationService.stub(IStorageService, storageService);
 		instantiationService.stub(ICommandService, commandService);
 		instantiationService.stub(IContextKeyService, contextKeyService);
@@ -167,13 +202,15 @@ suite('DropdownWithDefaultActionViewItem', () => {
 		instantiationService.stub(IAccessibilityService, new TestAccessibilityService());
 
 		// `first` is a toggle that is on, like a primary toggle action.
-		const actionContextKeyService = new class extends MockContextKeyService {
+		const actionContextKeyService = new (class extends MockContextKeyService {
 			override contextMatchesRules(rules: ContextKeyExpression): boolean {
 				return rules.evaluate({ getValue: () => undefined });
 			}
-		}();
-		const [first, second] = [{ id: 'first', title: 'first', toggled: ContextKeyExpr.true() }, { id: 'second', title: 'second' }]
-			.map(item => new MenuItemAction(item, undefined, undefined, undefined, undefined, actionContextKeyService, commandService));
+		})();
+		const [first, second] = [
+			{ id: 'first', title: 'first', toggled: ContextKeyExpr.true() },
+			{ id: 'second', title: 'second' }
+		].map(item => new MenuItemAction(item, undefined, undefined, undefined, undefined, actionContextKeyService, commandService));
 		// Separated like the groups of a submenu.
 		const actions = [first, new Separator(), second];
 		const submenu = new MenuId(`test.dropdownWithDefault.${generateUuid()}`);
@@ -200,7 +237,10 @@ suite('DropdownWithDefaultActionViewItem', () => {
 			completePending,
 			createItem: (togglePrimaryAction = true, excludePrimaryActionFromDropdown = false) => {
 				const submenuAction = new SubmenuItemAction({ title: 'Run', submenu, isSplitButton: { togglePrimaryAction: true } }, undefined, actions);
-				const item = instantiationService.createInstance(DropdownWithDefaultActionViewItem, submenuAction, { togglePrimaryAction, excludePrimaryActionFromDropdown });
+				const item = instantiationService.createInstance(DropdownWithDefaultActionViewItem, submenuAction, {
+					togglePrimaryAction,
+					excludePrimaryActionFromDropdown
+				});
 				const container = append(mainWindow.document.body, $('div'));
 				disposables.add(toDisposable(() => container.remove()));
 				item.render(container);
@@ -210,7 +250,10 @@ suite('DropdownWithDefaultActionViewItem', () => {
 				const delegate = openDropdown(item);
 				await delegate.actionRunner!.run(actions.find(action => action.id === actionId)!);
 			},
-			dropdownActionIds: item => openDropdown(item).getActions().map(action => action.id),
+			dropdownActionIds: item =>
+				openDropdown(item)
+					.getActions()
+					.map(action => action.id),
 			clickPrimary: async item => {
 				const label = item.element!.querySelector<HTMLElement>('.action-container .action-label')!;
 				label.dispatchEvent(new MouseEvent('click', { button: 0, bubbles: true }));
@@ -233,13 +276,16 @@ suite('DropdownWithDefaultActionViewItem', () => {
 		const recreated = disposables.add(fixture.createItem());
 		await fixture.clickPrimary(recreated);
 
-		assert.deepStrictEqual({
-			stored: fixture.storageService.get(`${recreated.action.id.replace('submenuitem.', '')}_lastActionId`, StorageScope.WORKSPACE),
-			executed: fixture.executed
-		}, {
-			stored: 'second',
-			executed: ['second', 'second']
-		});
+		assert.deepStrictEqual(
+			{
+				stored: fixture.storageService.get(`${recreated.action.id.replace('submenuitem.', '')}_lastActionId`, StorageScope.WORKSPACE),
+				executed: fixture.executed
+			},
+			{
+				stored: 'second',
+				executed: ['second', 'second']
+			}
+		);
 	});
 
 	test('makes the selected action primary while it is still running', async () => {
@@ -282,11 +328,14 @@ suite('DropdownWithDefaultActionViewItem', () => {
 		const promoted = fixture.dropdownActionIds(excluding);
 		const including = disposables.add(fixture.createItem(false));
 
-		assert.deepStrictEqual({ initial, promoted, including: fixture.dropdownActionIds(including) }, {
-			initial: ['second'],
-			promoted: ['first'],
-			including: ['first', Separator.ID, 'second'],
-		});
+		assert.deepStrictEqual(
+			{ initial, promoted, including: fixture.dropdownActionIds(including) },
+			{
+				initial: ['second'],
+				promoted: ['first'],
+				including: ['first', Separator.ID, 'second']
+			}
+		);
 	});
 
 	test('shows the toggled state of its primary action across the whole split button', async () => {
@@ -295,9 +344,12 @@ suite('DropdownWithDefaultActionViewItem', () => {
 		const toggledPrimary = item.element!.classList.contains('primary-checked');
 		await fixture.runFromDropdown(item, 'second');
 
-		assert.deepStrictEqual({ toggledPrimary, untoggledPrimary: item.element!.classList.contains('primary-checked') }, {
-			toggledPrimary: true,
-			untoggledPrimary: false,
-		});
+		assert.deepStrictEqual(
+			{ toggledPrimary, untoggledPrimary: item.element!.classList.contains('primary-checked') },
+			{
+				toggledPrimary: true,
+				untoggledPrimary: false
+			}
+		);
 	});
 });

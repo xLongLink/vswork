@@ -128,8 +128,7 @@ export class MonotonousArray<T> {
 	private _findLastMonotonousLastIdx = 0;
 	private _prevFindLastPredicate: ((item: T) => boolean) | undefined;
 
-	constructor(private readonly _array: readonly T[]) {
-	}
+	constructor(private readonly _array: readonly T[]) {}
 
 	/**
 	 * The predicate must be monotonous, i.e. `arr.map(predicate)` must be like `[true, ..., true, false, ..., false]`!
@@ -155,7 +154,7 @@ export class MonotonousArray<T> {
 
 /**
  * Returns the first item that is equal to or greater than every other item.
-*/
+ */
 export function findFirstMax<T>(array: readonly T[], comparator: Comparator<T>): T | undefined {
 	if (array.length === 0) {
 		return undefined;
@@ -173,7 +172,7 @@ export function findFirstMax<T>(array: readonly T[], comparator: Comparator<T>):
 
 /**
  * Returns the last item that is equal to or greater than every other item.
-*/
+ */
 export function findLastMax<T>(array: readonly T[], comparator: Comparator<T>): T | undefined {
 	if (array.length === 0) {
 		return undefined;
@@ -191,7 +190,7 @@ export function findLastMax<T>(array: readonly T[], comparator: Comparator<T>): 
 
 /**
  * Returns the first item that is equal to or less than every other item.
-*/
+ */
 export function findFirstMin<T>(array: readonly T[], comparator: Comparator<T>): T | undefined {
 	return findFirstMax(array, (a, b) => -comparator(a, b));
 }

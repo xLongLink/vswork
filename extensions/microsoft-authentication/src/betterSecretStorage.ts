@@ -30,9 +30,12 @@ export class BetterTokenStorage<T> {
 	 * @param keylistKey The key in the secret storage that will hold the list of keys associated with this instance of BetterTokenStorage
 	 * @param context the vscode Context used to register disposables and retreive the vscode.SecretStorage for this instance of VS Code
 	 */
-	constructor(private keylistKey: string, context: ExtensionContext) {
+	constructor(
+		private keylistKey: string,
+		context: ExtensionContext
+	) {
 		this._secretStorage = context.secrets;
-		context.subscriptions.push(context.secrets.onDidChange((e) => this.handleSecretChange(e)));
+		context.subscriptions.push(context.secrets.onDidChange(e => this.handleSecretChange(e)));
 		this.initialize();
 	}
 
@@ -48,12 +51,15 @@ export class BetterTokenStorage<T> {
 
 					const keyList: Array<string> = JSON.parse(keyListStr);
 					// Gather promises that contain key value pairs our of secret storage
-					const promises = keyList.map(key => new Promise<{ key: string; value: string | undefined }>((res, rej) => {
-						this._secretStorage.get(key).then((value) => {
-							res({ key, value });
-						}, rej);
-					}));
-					Promise.allSettled(promises).then((results => {
+					const promises = keyList.map(
+						key =>
+							new Promise<{ key: string; value: string | undefined }>((res, rej) => {
+								this._secretStorage.get(key).then(value => {
+									res({ key, value });
+								}, rej);
+							})
+					);
+					Promise.allSettled(promises).then(results => {
 						const tokens = new Map<string, T>();
 						results.forEach(p => {
 							if (p.status === 'fulfilled' && p.value.value) {
@@ -66,12 +72,13 @@ export class BetterTokenStorage<T> {
 							}
 						});
 						resolve(tokens);
-					}));
+					});
 				},
 				err => {
 					Logger.error(err);
 					resolve(new Map());
-				});
+				}
+			);
 		});
 		this._operationInProgress = false;
 	}
@@ -128,10 +135,7 @@ export class BetterTokenStorage<T> {
 
 		this._operationInProgress = true;
 		this._tokensPromise = new Promise((resolve, _) => {
-			Promise.allSettled([
-				this._secretStorage.delete(key),
-				this.updateKeyList(tokens)
-			]).then(results => {
+			Promise.allSettled([this._secretStorage.delete(key), this.updateKeyList(tokens)]).then(results => {
 				results.forEach(r => {
 					if (r.status === 'rejected') {
 						Logger.error(r.reason);
@@ -203,45 +207,49 @@ export class BetterTokenStorage<T> {
 
 		this._operationInProgress = true;
 		this._tokensPromise = new Promise((resolve, _) => {
-			this._secretStorage.get(key).then(
-				storageSecretStr => {
-					if (!storageSecretStr) {
-						// true -> secret was deleted in another window
-						// false -> secret was deleted in this window
-						if (tokens.has(key)) {
-							const value = tokens.get(key)!;
-							tokens.delete(key);
-							this._didChangeInOtherWindow.fire({ added: [], updated: [], removed: [{ key, value }] });
+			this._secretStorage
+				.get(key)
+				.then(
+					storageSecretStr => {
+						if (!storageSecretStr) {
+							// true -> secret was deleted in another window
+							// false -> secret was deleted in this window
+							if (tokens.has(key)) {
+								const value = tokens.get(key)!;
+								tokens.delete(key);
+								this._didChangeInOtherWindow.fire({ added: [], updated: [], removed: [{ key, value }] });
+							}
+							return tokens;
 						}
+
+						const storageSecret = this.parseSecret(storageSecretStr);
+						const cachedSecret = tokens.get(key);
+
+						if (!cachedSecret) {
+							// token was added in another window
+							tokens.set(key, storageSecret);
+							this._didChangeInOtherWindow.fire({ added: [key], updated: [], removed: [] });
+							return tokens;
+						}
+
+						const cachedSecretStr = this.serializeSecret(cachedSecret);
+						if (storageSecretStr !== cachedSecretStr) {
+							// token was updated in another window
+							tokens.set(key, storageSecret);
+							this._didChangeInOtherWindow.fire({ added: [], updated: [key], removed: [] });
+						}
+
+						// what's in our token cache and what's in storage must be the same
+						// which means this should cover the last two scenarios of
+						// Added in this window & Updated in this window.
+						return tokens;
+					},
+					err => {
+						Logger.error(err);
 						return tokens;
 					}
-
-					const storageSecret = this.parseSecret(storageSecretStr);
-					const cachedSecret = tokens.get(key);
-
-					if (!cachedSecret) {
-						// token was added in another window
-						tokens.set(key, storageSecret);
-						this._didChangeInOtherWindow.fire({ added: [key], updated: [], removed: [] });
-						return tokens;
-					}
-
-					const cachedSecretStr = this.serializeSecret(cachedSecret);
-					if (storageSecretStr !== cachedSecretStr) {
-						// token was updated in another window
-						tokens.set(key, storageSecret);
-						this._didChangeInOtherWindow.fire({ added: [], updated: [key], removed: [] });
-					}
-
-					// what's in our token cache and what's in storage must be the same
-					// which means this should cover the last two scenarios of
-					// Added in this window & Updated in this window.
-					return tokens;
-				},
-				err => {
-					Logger.error(err);
-					return tokens;
-				}).then(resolve);
+				)
+				.then(resolve);
 		});
 		this._operationInProgress = false;
 	}

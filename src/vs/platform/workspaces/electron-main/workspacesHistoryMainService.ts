@@ -23,7 +23,18 @@ import { ILifecycleMainService, LifecycleMainPhase } from '../../lifecycle/elect
 import { ILogService } from '../../log/common/log.js';
 import { StorageScope, StorageTarget } from '../../storage/common/storage.js';
 import { IApplicationStorageMainService } from '../../storage/electron-main/storageMainService.js';
-import { IRecent, IRecentFile, IRecentFolder, IRecentlyOpened, IRecentWorkspace, isRecentFile, isRecentFolder, isRecentWorkspace, restoreRecentlyOpened, toStoreData } from '../common/workspaces.js';
+import {
+	IRecent,
+	IRecentFile,
+	IRecentFolder,
+	IRecentlyOpened,
+	IRecentWorkspace,
+	isRecentFile,
+	isRecentFolder,
+	isRecentWorkspace,
+	restoreRecentlyOpened,
+	toStoreData
+} from '../common/workspaces.js';
 import { IWorkspaceIdentifier, WORKSPACE_EXTENSION } from '../../workspace/common/workspace.js';
 import { getWorkspaceIdentifier } from '../common/workspaceIdentifier.js';
 import { IWorkspacesManagementMainService } from './workspacesManagementMainService.js';
@@ -34,7 +45,6 @@ import { IEnvironmentMainService } from '../../environment/electron-main/environ
 export const IWorkspacesHistoryMainService = createDecorator<IWorkspacesHistoryMainService>('workspacesHistoryMainService');
 
 export interface IWorkspacesHistoryMainService {
-
 	readonly _serviceBrand: undefined;
 
 	readonly onDidChangeRecentlyOpened: CommonEvent<void>;
@@ -46,7 +56,6 @@ export interface IWorkspacesHistoryMainService {
 }
 
 export class WorkspacesHistoryMainService extends Disposable implements IWorkspacesHistoryMainService {
-
 	private static readonly MAX_TOTAL_RECENT_ENTRIES = 500;
 
 	private static readonly RECENTLY_OPENED_STORAGE_KEY = 'history.recentlyOpenedPathsList';
@@ -71,13 +80,16 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 	}
 
 	private registerListeners(): void {
-
 		// Install window jump list delayed after opening window
 		// because perf measurements have shown this to be slow
 		this.lifecycleMainService.when(LifecycleMainPhase.Eventually).then(() => this.handleWindowsJumpList());
 
 		// Add to history when entering workspace
-		this._register(this.workspacesManagementMainService.onDidEnterWorkspace(event => this.addRecentlyOpened([{ workspace: event.workspace, remoteAuthority: event.window.remoteAuthority }])));
+		this._register(
+			this.workspacesManagementMainService.onDidEnterWorkspace(event =>
+				this.addRecentlyOpened([{ workspace: event.workspace, remoteAuthority: event.window.remoteAuthority }])
+			)
+		);
 	}
 
 	//#region Workspaces History
@@ -87,7 +99,6 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 		let files: IRecentFile[] = [];
 
 		for (const recent of recentToAdd) {
-
 			// Workspace
 			if (isRecentWorkspace(recent)) {
 				if (!this.workspacesManagementMainService.isUntitledWorkspace(recent.workspace) && !this.containsWorkspace(workspaces, recent.workspace)) {
@@ -105,7 +116,8 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 			// File
 			else {
 				const alreadyExistsInHistory = this.containsFile(files, recent.fileUri);
-				const shouldBeFiltered = recent.fileUri.scheme === Schemas.file && WorkspacesHistoryMainService.COMMON_FILES_FILTER.indexOf(basename(recent.fileUri)) >= 0;
+				const shouldBeFiltered =
+					recent.fileUri.scheme === Schemas.file && WorkspacesHistoryMainService.COMMON_FILES_FILTER.indexOf(basename(recent.fileUri)) >= 0;
 
 				if (!alreadyExistsInHistory && !shouldBeFiltered) {
 					files.push(recent);
@@ -175,11 +187,11 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 			const { response } = await this.dialogMainService.showMessageBox({
 				type: 'warning',
 				buttons: [
-					localize({ key: 'clearButtonLabel', comment: ['&& denotes a mnemonic'] }, "&&Clear"),
-					localize({ key: 'cancel', comment: ['&& denotes a mnemonic'] }, "&&Cancel")
+					localize({ key: 'clearButtonLabel', comment: ['&& denotes a mnemonic'] }, '&&Clear'),
+					localize({ key: 'cancel', comment: ['&& denotes a mnemonic'] }, '&&Cancel')
 				],
-				message: localize('confirmClearRecentsMessage', "Do you want to clear all recently opened files and workspaces?"),
-				detail: localize('confirmClearDetail', "This action is irreversible!"),
+				message: localize('confirmClearRecentsMessage', 'Do you want to clear all recently opened files and workspaces?'),
+				detail: localize('confirmClearDetail', 'This action is irreversible!'),
 				cancelId: 1
 			});
 
@@ -218,7 +230,7 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 					agentsWindowAdded = true;
 					result.push({
 						workspace: getWorkspaceIdentifier(this.environmentMainService.agentSessionsWorkspace),
-						label: localize('agentsWindowRecentWorkspace', "Agents Window")
+						label: localize('agentsWindowRecentWorkspace', 'Agents Window')
 					});
 				}
 			} else {
@@ -236,12 +248,13 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 
 		// Recents can retain Agents workspaces from other profile and worktree user-data directories.
 		const agentSessionsWorkspace = this.environmentMainService.agentSessionsWorkspace;
-		return basename(workspace.configPath) === basename(agentSessionsWorkspace)
-			&& basename(dirname(workspace.configPath)) === basename(dirname(agentSessionsWorkspace));
+		return (
+			basename(workspace.configPath) === basename(agentSessionsWorkspace) &&
+			basename(dirname(workspace.configPath)) === basename(dirname(agentSessionsWorkspace))
+		);
 	}
 
 	private async mergeEntriesFromStorage(existingEntries?: IRecentlyOpened): Promise<IRecentlyOpened> {
-
 		// Build maps for more efficient lookup of existing entries that
 		// are passed in by storing based on workspace/file identifier
 
@@ -287,14 +300,16 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 	}
 
 	private async getRecentlyOpenedFromStorage(): Promise<IRecentlyOpened> {
-
 		// Wait for global storage to be ready
 		await this.applicationStorageMainService.whenReady;
 
 		let storedRecentlyOpened: object | undefined = undefined;
 
 		// First try with storage service
-		const storedRecentlyOpenedRaw = this.applicationStorageMainService.get(WorkspacesHistoryMainService.RECENTLY_OPENED_STORAGE_KEY, StorageScope.APPLICATION_SHARED);
+		const storedRecentlyOpenedRaw = this.applicationStorageMainService.get(
+			WorkspacesHistoryMainService.RECENTLY_OPENED_STORAGE_KEY,
+			StorageScope.APPLICATION_SHARED
+		);
 		if (typeof storedRecentlyOpenedRaw === 'string') {
 			try {
 				storedRecentlyOpened = JSON.parse(storedRecentlyOpenedRaw);
@@ -307,12 +322,16 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 	}
 
 	private async saveRecentlyOpened(recent: IRecentlyOpened): Promise<void> {
-
 		// Wait for global storage to be ready
 		await this.applicationStorageMainService.whenReady;
 
 		// Store in application shared storage (but do not sync since this is mainly local paths)
-		this.applicationStorageMainService.store(WorkspacesHistoryMainService.RECENTLY_OPENED_STORAGE_KEY, JSON.stringify(toStoreData(recent)), StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
+		this.applicationStorageMainService.store(
+			WorkspacesHistoryMainService.RECENTLY_OPENED_STORAGE_KEY,
+			JSON.stringify(toStoreData(recent)),
+			StorageScope.APPLICATION_SHARED,
+			StorageTarget.MACHINE
+		);
 	}
 
 	private location(recent: IRecent): URI {
@@ -341,18 +360,13 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 
 	//#endregion
 
-
 	//#region macOS Dock / Windows JumpList
 
-	private static readonly MAX_MACOS_DOCK_RECENT_WORKSPACES = 7; 		// prefer higher number of workspaces...
-	private static readonly MAX_MACOS_DOCK_RECENT_ENTRIES_TOTAL = 10; 	// ...over number of files
+	private static readonly MAX_MACOS_DOCK_RECENT_WORKSPACES = 7; // prefer higher number of workspaces...
+	private static readonly MAX_MACOS_DOCK_RECENT_ENTRIES_TOTAL = 10; // ...over number of files
 
 	// Exclude some very common files from the dock/taskbar
-	private static readonly COMMON_FILES_FILTER = [
-		'COMMIT_EDITMSG',
-		'MERGE_MSG',
-		'git-rebase-todo'
-	];
+	private static readonly COMMON_FILES_FILTER = ['COMMIT_EDITMSG', 'MERGE_MSG', 'git-rebase-todo'];
 
 	private readonly macOSRecentDocumentsUpdater = this._register(new ThrottledDelayer<void>(800));
 
@@ -368,11 +382,13 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 
 		await this.updateWindowsJumpList();
 		this._register(this.onDidChangeRecentlyOpened(() => this.updateWindowsJumpList()));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
-				this.updateWindowsJumpList();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
+					this.updateWindowsJumpList();
+				}
+			})
+		);
 	}
 
 	private async updateWindowsJumpList(): Promise<void> {
@@ -387,8 +403,8 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 		const tasks: JumpListItem[] = [
 			{
 				type: 'task',
-				title: localize('newWindow', "New Window"),
-				description: localize('newWindowDesc', "Opens a new window"),
+				title: localize('newWindow', 'New Window'),
+				description: localize('newWindowDesc', 'Opens a new window'),
 				program: process.execPath,
 				args: '-n', // force new window
 				iconPath: process.execPath,
@@ -400,8 +416,8 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 		if (this.configurationService.getValue<boolean>(ChatAIDisabledSettingId) !== true) {
 			tasks.push({
 				type: 'task',
-				title: localize('agentsWindow', "Agents Window"),
-				description: localize('openAgentsWindowDesc', "Opens the Agents Window"),
+				title: localize('agentsWindow', 'Agents Window'),
+				description: localize('openAgentsWindowDesc', 'Opens the Agents Window'),
 				program: process.execPath,
 				args: '--agents',
 				iconPath: join(this.environmentMainService.appRoot, 'resources/win32/sessions.ico'),
@@ -416,7 +432,6 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 
 		// Recent Workspaces
 		if (recentWorkspaces.length > 0) {
-
 			// The user might have meanwhile removed items from the jump list and we have to respect that
 			// so we need to update our list of recent paths with the choice of the user to not add them again
 			// Also: Windows will not show our custom category at all if there is any entry which was removed
@@ -437,33 +452,35 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 
 			// Add entries up to the slot count Explorer requested (jumpListSettings.minItems).
 			let hasWorkspaces = false;
-			const items: JumpListItem[] = coalesce(recentWorkspaces.slice(0, jumpListSettings.minItems).map(recent => {
-				const workspace = isRecentWorkspace(recent) ? recent.workspace : recent.folderUri;
+			const items: JumpListItem[] = coalesce(
+				recentWorkspaces.slice(0, jumpListSettings.minItems).map(recent => {
+					const workspace = isRecentWorkspace(recent) ? recent.workspace : recent.folderUri;
 
-				const { title, description } = this.getWindowsJumpListLabel(workspace, recent.label);
-				let args;
-				if (URI.isUri(workspace)) {
-					args = `--folder-uri "${workspace.toString()}"`;
-				} else {
-					hasWorkspaces = true;
-					args = `--file-uri "${workspace.configPath.toString()}"`;
-				}
+					const { title, description } = this.getWindowsJumpListLabel(workspace, recent.label);
+					let args;
+					if (URI.isUri(workspace)) {
+						args = `--folder-uri "${workspace.toString()}"`;
+					} else {
+						hasWorkspaces = true;
+						args = `--file-uri "${workspace.configPath.toString()}"`;
+					}
 
-				return {
-					type: 'task',
-					title: title.substr(0, 255), 				// Windows seems to be picky around the length of entries
-					description: description.substr(0, 255),	// (see https://github.com/microsoft/vscode/issues/111177)
-					program: process.execPath,
-					args,
-					iconPath: 'explorer.exe', // simulate folder icon
-					iconIndex: 0
-				};
-			}));
+					return {
+						type: 'task',
+						title: title.substr(0, 255), // Windows seems to be picky around the length of entries
+						description: description.substr(0, 255), // (see https://github.com/microsoft/vscode/issues/111177)
+						program: process.execPath,
+						args,
+						iconPath: 'explorer.exe', // simulate folder icon
+						iconIndex: 0
+					};
+				})
+			);
 
 			if (items.length > 0) {
 				jumpList.push({
 					type: 'custom',
-					name: hasWorkspaces ? localize('recentFoldersAndWorkspaces', "Recent Folders & Workspaces") : localize('recentFolders', "Recent Folders"),
+					name: hasWorkspaces ? localize('recentFoldersAndWorkspaces', 'Recent Folders & Workspaces') : localize('recentFolders', 'Recent Folders'),
 					items
 				});
 			}
@@ -489,7 +506,6 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 	}
 
 	private getWindowsJumpListLabel(workspace: IWorkspaceIdentifier | URI, recentLabel: string | undefined): { title: string; description: string } {
-
 		// Prefer recent label
 		if (recentLabel) {
 			return { title: splitRecentLabel(recentLabel).name, description: recentLabel };
@@ -502,7 +518,7 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 
 		// Workspace: Untitled
 		if (this.workspacesManagementMainService.isUntitledWorkspace(workspace)) {
-			return { title: localize('untitledWorkspace', "Untitled (Workspace)"), description: '' };
+			return { title: localize('untitledWorkspace', 'Untitled (Workspace)'), description: '' };
 		}
 
 		// Workspace: normal
@@ -511,7 +527,7 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 			filename = filename.substr(0, filename.length - WORKSPACE_EXTENSION.length - 1);
 		}
 
-		return { title: localize('workspaceName', "{0} (Workspace)", filename), description: this.renderJumpListPathDescription(workspace.configPath) };
+		return { title: localize('workspaceName', '{0} (Workspace)', filename), description: this.renderJumpListPathDescription(workspace.configPath) };
 	}
 
 	private renderJumpListPathDescription(uri: URI) {
@@ -551,7 +567,7 @@ export class WorkspacesHistoryMainService extends Disposable implements IWorkspa
 				const filePath = originalFSPath(loc);
 				if (
 					WorkspacesHistoryMainService.COMMON_FILES_FILTER.includes(basename(loc)) || // skip some well known file entries
-					workspaceEntries.includes(filePath)											// prefer a workspace entry over a file entry (e.g. for .code-workspace)
+					workspaceEntries.includes(filePath) // prefer a workspace entry over a file entry (e.g. for .code-workspace)
 				) {
 					continue;
 				}

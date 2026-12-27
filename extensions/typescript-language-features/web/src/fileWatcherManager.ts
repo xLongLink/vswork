@@ -14,11 +14,11 @@ import { PathMapper, fromResource, looksLikeLibDtsPath, looksLikeNodeModules, ma
 enum FileWatcherEventKind {
 	Created = 0,
 	Changed = 1,
-	Deleted = 2,
+	Deleted = 2
 }
 
 export class FileWatcherManager {
-	private static readonly noopWatcher: ts.FileWatcher = { close() { } };
+	private static readonly noopWatcher: ts.FileWatcher = { close() {} };
 
 	private readonly watchFiles = new Map<string, { callback: ts.FileWatcherCallback; pollingInterval?: number; options?: ts.WatchOptions }>();
 	private readonly watchDirectories = new Map<string, { callback: ts.DirectoryWatcherCallback; recursive?: boolean; options?: ts.WatchOptions }>();
@@ -36,7 +36,8 @@ export class FileWatcherManager {
 	}
 
 	watchFile(path: string, callback: ts.FileWatcherCallback, pollingInterval?: number, options?: ts.WatchOptions): ts.FileWatcher {
-		if (looksLikeLibDtsPath(path)) { // We don't support watching lib files on web since they are readonly
+		if (looksLikeLibDtsPath(path)) {
+			// We don't support watching lib files on web since they are readonly
 			return FileWatcherManager.noopWatcher;
 		}
 
@@ -123,4 +124,3 @@ export class FileWatcherManager {
 		throw new Error(`Unknown event: ${event}`);
 	}
 }
-

@@ -60,8 +60,13 @@ export function normalizeAuthenticationScopes(scopes: readonly string[] | undefi
 
 export function parseCredentialPrincipal(serialized: string): IAgentHostCredentialPrincipal {
 	const value: unknown = JSON.parse(serialized);
-	if (!isRecord(value) || typeof value.apiOrigin !== 'string' || typeof value.userId !== 'string'
-		|| !/^[1-9][0-9]*$/.test(value.userId) || new URL(value.apiOrigin).protocol !== 'https:') {
+	if (
+		!isRecord(value) ||
+		typeof value.apiOrigin !== 'string' ||
+		typeof value.userId !== 'string' ||
+		!/^[1-9][0-9]*$/.test(value.userId) ||
+		new URL(value.apiOrigin).protocol !== 'https:'
+	) {
 		throw new Error('Invalid persisted credential principal');
 	}
 
@@ -73,8 +78,9 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 export function isScopedCredentialUsable(credential: IAgentHostScopedCredential): boolean {
-	return (credential.expiresAt === undefined || Number.isFinite(credential.expiresAt))
-		&& !isExpired(credential.expiresAt) && (credential.isUsable?.() ?? true);
+	return (
+		(credential.expiresAt === undefined || Number.isFinite(credential.expiresAt)) && !isExpired(credential.expiresAt) && (credential.isUsable?.() ?? true)
+	);
 }
 
 export function isAuthRequiredError(error: unknown): error is ProtocolError {
@@ -100,15 +106,22 @@ export function captureCredentialSource(source: IAgentHostCredentialSource, reso
 				return undefined;
 			}
 			return credential;
-		},
-	};
-	capturedSourceKeys.set(snapshot, JSON.stringify([...captured].sort(([a], [b]) => a.localeCompare(b)).map(([resource, credential]) => {
-		let id = credentialIds.get(credential);
-		if (id === undefined) {
-			id = ++nextCredentialId;
-			credentialIds.set(credential, id);
 		}
-		return [resource, id, credential.revision, credential.expiresAt ?? null, normalizeAuthenticationScopes(credential.scopes)];
-	})));
+	};
+	capturedSourceKeys.set(
+		snapshot,
+		JSON.stringify(
+			[...captured]
+				.sort(([a], [b]) => a.localeCompare(b))
+				.map(([resource, credential]) => {
+					let id = credentialIds.get(credential);
+					if (id === undefined) {
+						id = ++nextCredentialId;
+						credentialIds.set(credential, id);
+					}
+					return [resource, id, credential.revision, credential.expiresAt ?? null, normalizeAuthenticationScopes(credential.scopes)];
+				})
+		)
+	);
 	return snapshot;
 }

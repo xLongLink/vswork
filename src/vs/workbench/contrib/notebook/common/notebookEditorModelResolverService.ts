@@ -53,5 +53,9 @@ export interface INotebookEditorModelResolverService {
 	createUntitledNotebookTextModel(viewType: string): Promise<NotebookTextModel>;
 
 	resolve(resource: URI, viewType?: string, creationOptions?: NotebookEditorModelCreationOptions): Promise<IReference<IResolvedNotebookEditorModel>>;
-	resolve(resource: IUntitledNotebookResource, viewType: string, creationOtions?: NotebookEditorModelCreationOptions): Promise<IReference<IResolvedNotebookEditorModel>>;
+	resolve(
+		resource: IUntitledNotebookResource,
+		viewType: string,
+		creationOtions?: NotebookEditorModelCreationOptions
+	): Promise<IReference<IResolvedNotebookEditorModel>>;
 }

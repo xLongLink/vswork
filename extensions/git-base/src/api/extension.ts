@@ -9,7 +9,6 @@ import { Event, EventEmitter } from 'vscode';
 import { ApiImpl } from './api1';
 
 export class GitBaseExtensionImpl implements GitBaseExtension {
-
 	enabled: boolean = false;
 
 	private _onDidChangeEnablement = new EventEmitter<boolean>();

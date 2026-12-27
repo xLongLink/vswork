@@ -14,7 +14,6 @@ import { DiagnosticsManager } from './diagnostics';
 import FileConfigurationManager from './fileConfigurationManager';
 import { conditionalRegistration, requireSomeCapability } from './util/dependentRegistration';
 
-
 interface AutoFix {
 	readonly codes: Set<number>;
 	readonly fixName: string;
@@ -26,7 +25,7 @@ async function buildIndividualFixes(
 	client: ITypeScriptServiceClient,
 	file: string,
 	diagnostics: readonly vscode.Diagnostic[],
-	token: vscode.CancellationToken,
+	token: vscode.CancellationToken
 ): Promise<void> {
 	for (const diagnostic of diagnostics) {
 		for (const { codes, fixName } of fixes) {
@@ -40,7 +39,7 @@ async function buildIndividualFixes(
 
 			const args: Proto.CodeFixRequestArgs = {
 				...typeConverters.Range.toFileRangeRequestArgs(file, diagnostic.range),
-				errorCodes: [+(diagnostic.code!)]
+				errorCodes: [+diagnostic.code!]
 			};
 
 			const response = await client.execute('getCodeFixes', args, token);
@@ -63,7 +62,7 @@ async function buildCombinedFix(
 	client: ITypeScriptServiceClient,
 	file: string,
 	diagnostics: readonly vscode.Diagnostic[],
-	token: vscode.CancellationToken,
+	token: vscode.CancellationToken
 ): Promise<void> {
 	for (const diagnostic of diagnostics) {
 		for (const { codes, fixName } of fixes) {
@@ -77,7 +76,7 @@ async function buildCombinedFix(
 
 			const args: Proto.CodeFixRequestArgs = {
 				...typeConverters.Range.toFileRangeRequestArgs(file, diagnostic.range),
-				errorCodes: [+(diagnostic.code!)]
+				errorCodes: [+diagnostic.code!]
 			};
 
 			const response = await client.execute('getCodeFixes', args, token);
@@ -100,7 +99,7 @@ async function buildCombinedFix(
 					type: 'file',
 					args: { file }
 				},
-				fixId: fix.fixId,
+				fixId: fix.fixId
 			};
 
 			const combinedResponse = await client.execute('getCombinedCodeFix', combinedArgs, token);
@@ -117,88 +116,82 @@ async function buildCombinedFix(
 // #region Source Actions
 
 abstract class SourceAction extends vscode.CodeAction {
-	abstract build(
-		client: ITypeScriptServiceClient,
-		file: string,
-		diagnostics: readonly vscode.Diagnostic[],
-		token: vscode.CancellationToken,
-	): Promise<void>;
+	abstract build(client: ITypeScriptServiceClient, file: string, diagnostics: readonly vscode.Diagnostic[], token: vscode.CancellationToken): Promise<void>;
 }
 
 class SourceFixAll extends SourceAction {
-
 	static readonly kind = vscode.CodeActionKind.SourceFixAll.append('ts');
 
 	constructor() {
-		super(vscode.l10n.t("Fix all fixable JS/TS issues"), SourceFixAll.kind);
+		super(vscode.l10n.t('Fix all fixable JS/TS issues'), SourceFixAll.kind);
 	}
 
 	async build(client: ITypeScriptServiceClient, file: string, diagnostics: readonly vscode.Diagnostic[], token: vscode.CancellationToken): Promise<void> {
 		this.edit = new vscode.WorkspaceEdit();
 
-		await buildIndividualFixes([
-			{ codes: errorCodes.incorrectlyImplementsInterface, fixName: fixNames.classIncorrectlyImplementsInterface },
-			{ codes: errorCodes.asyncOnlyAllowedInAsyncFunctions, fixName: fixNames.awaitInSyncFunction },
-		], this.edit, client, file, diagnostics, token);
+		await buildIndividualFixes(
+			[
+				{ codes: errorCodes.incorrectlyImplementsInterface, fixName: fixNames.classIncorrectlyImplementsInterface },
+				{ codes: errorCodes.asyncOnlyAllowedInAsyncFunctions, fixName: fixNames.awaitInSyncFunction }
+			],
+			this.edit,
+			client,
+			file,
+			diagnostics,
+			token
+		);
 
-		await buildCombinedFix([
-			{ codes: errorCodes.unreachableCode, fixName: fixNames.unreachableCode }
-		], this.edit, client, file, diagnostics, token);
+		await buildCombinedFix([{ codes: errorCodes.unreachableCode, fixName: fixNames.unreachableCode }], this.edit, client, file, diagnostics, token);
 	}
 }
 
 class SourceRemoveUnused extends SourceAction {
-
 	static readonly kind = vscode.CodeActionKind.Source.append('removeUnused').append('ts');
 
 	constructor() {
-		super(vscode.l10n.t("Remove all unused code"), SourceRemoveUnused.kind);
+		super(vscode.l10n.t('Remove all unused code'), SourceRemoveUnused.kind);
 	}
 
 	async build(client: ITypeScriptServiceClient, file: string, diagnostics: readonly vscode.Diagnostic[], token: vscode.CancellationToken): Promise<void> {
 		this.edit = new vscode.WorkspaceEdit();
-		await buildCombinedFix([
-			{ codes: errorCodes.variableDeclaredButNeverUsed, fixName: fixNames.unusedIdentifier },
-		], this.edit, client, file, diagnostics, token);
+		await buildCombinedFix(
+			[{ codes: errorCodes.variableDeclaredButNeverUsed, fixName: fixNames.unusedIdentifier }],
+			this.edit,
+			client,
+			file,
+			diagnostics,
+			token
+		);
 	}
 }
 
 class SourceAddMissingImports extends SourceAction {
-
 	static readonly kind = vscode.CodeActionKind.Source.append('addMissingImports').append('ts');
 
 	constructor() {
-		super(vscode.l10n.t("Add all missing imports"), SourceAddMissingImports.kind);
+		super(vscode.l10n.t('Add all missing imports'), SourceAddMissingImports.kind);
 	}
 
 	async build(client: ITypeScriptServiceClient, file: string, diagnostics: readonly vscode.Diagnostic[], token: vscode.CancellationToken): Promise<void> {
 		this.edit = new vscode.WorkspaceEdit();
-		await buildCombinedFix([
-			{ codes: errorCodes.cannotFindName, fixName: fixNames.fixImport }
-		],
-			this.edit, client, file, diagnostics, token);
+		await buildCombinedFix([{ codes: errorCodes.cannotFindName, fixName: fixNames.fixImport }], this.edit, client, file, diagnostics, token);
 	}
 }
 
 //#endregion
 
 class TypeScriptAutoFixProvider implements vscode.CodeActionProvider {
-
-	private static readonly kindProviders = [
-		SourceFixAll,
-		SourceRemoveUnused,
-		SourceAddMissingImports,
-	];
+	private static readonly kindProviders = [SourceFixAll, SourceRemoveUnused, SourceAddMissingImports];
 
 	constructor(
 		private readonly client: ITypeScriptServiceClient,
 		private readonly fileConfigurationManager: FileConfigurationManager,
-		private readonly diagnosticsManager: DiagnosticsManager,
-	) { }
+		private readonly diagnosticsManager: DiagnosticsManager
+	) {}
 
 	public get metadata(): vscode.CodeActionProviderMetadata {
 		return {
-			providedCodeActionKinds: TypeScriptAutoFixProvider.kindProviders.map(x => x.kind),
+			providedCodeActionKinds: TypeScriptAutoFixProvider.kindProviders.map(x => x.kind)
 		};
 	}
 
@@ -236,9 +229,7 @@ class TypeScriptAutoFixProvider implements vscode.CodeActionProvider {
 	}
 
 	private getFixAllActions(only: vscode.CodeActionKind): SourceAction[] {
-		return TypeScriptAutoFixProvider.kindProviders
-			.filter(provider => only.intersects(provider.kind))
-			.map(provider => new provider());
+		return TypeScriptAutoFixProvider.kindProviders.filter(provider => only.intersects(provider.kind)).map(provider => new provider());
 	}
 }
 
@@ -246,11 +237,9 @@ export function register(
 	selector: DocumentSelector,
 	client: ITypeScriptServiceClient,
 	fileConfigurationManager: FileConfigurationManager,
-	diagnosticsManager: DiagnosticsManager,
+	diagnosticsManager: DiagnosticsManager
 ) {
-	return conditionalRegistration([
-		requireSomeCapability(client, ClientCapability.Semantic),
-	], () => {
+	return conditionalRegistration([requireSomeCapability(client, ClientCapability.Semantic)], () => {
 		const provider = new TypeScriptAutoFixProvider(client, fileConfigurationManager, diagnosticsManager);
 		return vscode.languages.registerCodeActionsProvider(selector.semantic, provider, provider.metadata);
 	});

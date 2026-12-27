@@ -21,9 +21,7 @@ import { Disposable } from './utils/dispose';
 import { UnifiedConfigValue } from './utils/configuration';
 import { isWeb, isWebAndHasSharedArrayBuffers, supportsReadableByteStreams } from './utils/platform';
 
-
 export default class LanguageProvider extends Disposable {
-
 	constructor(
 		private readonly client: TypeScriptServiceClient,
 		private readonly description: LanguageDescription,
@@ -31,13 +29,15 @@ export default class LanguageProvider extends Disposable {
 		private readonly telemetryReporter: TelemetryReporter,
 		private readonly typingsStatus: TypingsStatus,
 		private readonly fileConfigurationManager: FileConfigurationManager,
-		private readonly onCompletionAccepted: (item: vscode.CompletionItem) => void,
+		private readonly onCompletionAccepted: (item: vscode.CompletionItem) => void
 	) {
 		super();
 
 		const scope: vscode.ConfigurationScope = { languageId: this.description.languageIds[0] };
 
-		const validateConfig = this._register(new UnifiedConfigValue<boolean>('validate.enabled', true, { scope, fallbackSection: this.id, fallbackSubSectionNameOverride: 'validate.enable' }));
+		const validateConfig = this._register(
+			new UnifiedConfigValue<boolean>('validate.enabled', true, { scope, fallbackSection: this.id, fallbackSubSectionNameOverride: 'validate.enable' })
+		);
 		this.updateValidate(validateConfig.getValue());
 		this._register(validateConfig.onDidChange(value => this.updateValidate(value)));
 
@@ -68,34 +68,80 @@ export default class LanguageProvider extends Disposable {
 
 		await Promise.all([
 			import('./languageFeatures/callHierarchy').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/codeLens/implementationsCodeLens').then(provider => this._register(provider.register(selector, this.description, this.client, cachedNavTreeResponse))),
-			import('./languageFeatures/codeLens/referencesCodeLens').then(provider => this._register(provider.register(selector, this.description, this.client, cachedNavTreeResponse))),
-			import('./languageFeatures/completions').then(provider => this._register(provider.register(selector, this.description, this.client, this.typingsStatus, this.fileConfigurationManager, this.commandManager, this.telemetryReporter, this.onCompletionAccepted))),
-			import('./languageFeatures/copyPaste').then(provider => this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))),
+			import('./languageFeatures/codeLens/implementationsCodeLens').then(provider =>
+				this._register(provider.register(selector, this.description, this.client, cachedNavTreeResponse))
+			),
+			import('./languageFeatures/codeLens/referencesCodeLens').then(provider =>
+				this._register(provider.register(selector, this.description, this.client, cachedNavTreeResponse))
+			),
+			import('./languageFeatures/completions').then(provider =>
+				this._register(
+					provider.register(
+						selector,
+						this.description,
+						this.client,
+						this.typingsStatus,
+						this.fileConfigurationManager,
+						this.commandManager,
+						this.telemetryReporter,
+						this.onCompletionAccepted
+					)
+				)
+			),
+			import('./languageFeatures/copyPaste').then(provider =>
+				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))
+			),
 			import('./languageFeatures/definitions').then(provider => this._register(provider.register(selector, this.client))),
 			import('./languageFeatures/directiveCommentCompletions').then(provider => this._register(provider.register(selector, this.client))),
 			import('./languageFeatures/documentHighlight').then(provider => this._register(provider.register(selector, this.client))),
 			import('./languageFeatures/documentSymbol').then(provider => this._register(provider.register(selector, this.client, cachedNavTreeResponse))),
 			import('./languageFeatures/fileReferences').then(provider => this._register(provider.register(this.client, this.commandManager))),
-			import('./languageFeatures/fixAll').then(provider => this._register(provider.register(selector, this.client, this.fileConfigurationManager, this.client.diagnosticsManager))),
+			import('./languageFeatures/fixAll').then(provider =>
+				this._register(provider.register(selector, this.client, this.fileConfigurationManager, this.client.diagnosticsManager))
+			),
 			import('./languageFeatures/folding').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/formatting').then(provider => this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))),
+			import('./languageFeatures/formatting').then(provider =>
+				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))
+			),
 			import('./languageFeatures/hover').then(provider => this._register(provider.register(selector, this.client, this.fileConfigurationManager))),
 			import('./languageFeatures/implementations').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/inlayHints').then(provider => this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager, this.telemetryReporter))),
-			import('./languageFeatures/jsDocCompletions').then(provider => this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))),
+			import('./languageFeatures/inlayHints').then(provider =>
+				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager, this.telemetryReporter))
+			),
+			import('./languageFeatures/jsDocCompletions').then(provider =>
+				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))
+			),
 			import('./languageFeatures/linkedEditing').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/organizeImports').then(provider => this._register(provider.register(selector, this.client, this.commandManager, this.fileConfigurationManager, this.telemetryReporter))),
-			import('./languageFeatures/quickFix').then(provider => this._register(provider.register(selector, this.client, this.fileConfigurationManager, this.commandManager, this.client.diagnosticsManager, this.telemetryReporter))),
-			import('./languageFeatures/refactor').then(provider => this._register(provider.register(selector, this.client, cachedNavTreeResponse, this.fileConfigurationManager, this.commandManager, this.telemetryReporter))),
+			import('./languageFeatures/organizeImports').then(provider =>
+				this._register(provider.register(selector, this.client, this.commandManager, this.fileConfigurationManager, this.telemetryReporter))
+			),
+			import('./languageFeatures/quickFix').then(provider =>
+				this._register(
+					provider.register(
+						selector,
+						this.client,
+						this.fileConfigurationManager,
+						this.commandManager,
+						this.client.diagnosticsManager,
+						this.telemetryReporter
+					)
+				)
+			),
+			import('./languageFeatures/refactor').then(provider =>
+				this._register(
+					provider.register(selector, this.client, cachedNavTreeResponse, this.fileConfigurationManager, this.commandManager, this.telemetryReporter)
+				)
+			),
 			import('./languageFeatures/references').then(provider => this._register(provider.register(selector, this.client))),
-			import('./languageFeatures/rename').then(provider => this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))),
+			import('./languageFeatures/rename').then(provider =>
+				this._register(provider.register(selector, this.description, this.client, this.fileConfigurationManager))
+			),
 			import('./languageFeatures/semanticTokens').then(provider => this._register(provider.register(selector, this.client))),
 			import('./languageFeatures/signatureHelp').then(provider => this._register(provider.register(selector, this.client))),
 			import('./languageFeatures/smartSelect').then(provider => this._register(provider.register(selector, this.client))),
 			import('./languageFeatures/sourceDefinition').then(provider => this._register(provider.register(this.client, this.commandManager))),
 			import('./languageFeatures/tagClosing').then(provider => this._register(provider.register(selector, this.description, this.client))),
-			import('./languageFeatures/typeDefinitions').then(provider => this._register(provider.register(selector, this.client))),
+			import('./languageFeatures/typeDefinitions').then(provider => this._register(provider.register(selector, this.client)))
 		]);
 	}
 
@@ -110,7 +156,7 @@ export default class LanguageProvider extends Disposable {
 
 	private handlesConfigFile(resource: vscode.Uri) {
 		const base = basename(resource.fsPath);
-		return !!base && (!!this.description.configFilePattern && this.description.configFilePattern.test(base));
+		return !!base && !!this.description.configFilePattern && this.description.configFilePattern.test(base);
 	}
 
 	private get id(): string {
@@ -141,17 +187,18 @@ export default class LanguageProvider extends Disposable {
 		diagnosticsKind: DiagnosticKind,
 		file: vscode.Uri,
 		diagnostics: (vscode.Diagnostic & { reportUnnecessary: any; reportDeprecated: any })[],
-		ranges: vscode.Range[] | undefined): void {
+		ranges: vscode.Range[] | undefined
+	): void {
 		if (diagnosticsKind !== DiagnosticKind.Syntax && !this.client.hasCapabilityForResource(file, ClientCapability.Semantic)) {
 			return;
 		}
 
 		if (diagnosticsKind === DiagnosticKind.Semantic && isWeb()) {
 			if (
-				!isWebAndHasSharedArrayBuffers()
-				|| !supportsReadableByteStreams() // No ata. Will result in lots of false positives
-				|| this.client.configuration.webProjectWideIntellisenseSuppressSemanticErrors
-				|| !this.client.configuration.webProjectWideIntellisenseEnabled
+				!isWebAndHasSharedArrayBuffers() ||
+				!supportsReadableByteStreams() || // No ata. Will result in lots of false positives
+				this.client.configuration.webProjectWideIntellisenseSuppressSemanticErrors ||
+				!this.client.configuration.webProjectWideIntellisenseEnabled
 			) {
 				return;
 			}

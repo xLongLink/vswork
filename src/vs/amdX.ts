@@ -19,7 +19,7 @@ class DefineCall {
 		public readonly id: string | null | undefined,
 		public readonly dependencies: string[] | null | undefined,
 		public readonly callback: any
-	) { }
+	) {}
 }
 
 enum AMDModuleImporterState {
@@ -31,7 +31,7 @@ enum AMDModuleImporterState {
 class AMDModuleImporter {
 	public static INSTANCE = new AMDModuleImporter();
 
-	private readonly _isWebWorker = (typeof self === 'object' && self.constructor && self.constructor.name === 'DedicatedWorkerGlobalScope');
+	private readonly _isWebWorker = typeof self === 'object' && self.constructor && self.constructor.name === 'DedicatedWorkerGlobalScope';
 	private readonly _isRenderer = typeof document === 'object';
 
 	private readonly _defineCalls: DefineCall[] = [];
@@ -39,7 +39,7 @@ class AMDModuleImporter {
 	private _state = AMDModuleImporterState.Uninitialized;
 	private _amdPolicy: Pick<TrustedTypePolicy, 'name' | 'createScriptURL'> | undefined;
 
-	constructor() { }
+	constructor() {}
 
 	private _initialize(): void {
 		if (this._state === AMDModuleImporterState.Uninitialized) {
@@ -79,23 +79,27 @@ class AMDModuleImporter {
 		}
 
 		if (this._isRenderer) {
-			this._amdPolicy = globalThis._VSCODE_WEB_PACKAGE_TTP ?? window.trustedTypes?.createPolicy('amdLoader', {
-				createScriptURL(value: any) {
-					if (value.startsWith(window.location.origin)) {
-						return value;
+			this._amdPolicy =
+				globalThis._VSCODE_WEB_PACKAGE_TTP ??
+				window.trustedTypes?.createPolicy('amdLoader', {
+					createScriptURL(value: any) {
+						if (value.startsWith(window.location.origin)) {
+							return value;
+						}
+						if (value.startsWith(`${Schemas.vscodeFileResource}://${VSCODE_AUTHORITY}`)) {
+							return value;
+						}
+						throw new Error(`[trusted_script_src] Invalid script url: ${value}`);
 					}
-					if (value.startsWith(`${Schemas.vscodeFileResource}://${VSCODE_AUTHORITY}`)) {
-						return value;
-					}
-					throw new Error(`[trusted_script_src] Invalid script url: ${value}`);
-				}
-			});
+				});
 		} else if (this._isWebWorker) {
-			this._amdPolicy = globalThis._VSCODE_WEB_PACKAGE_TTP ?? globalThis.trustedTypes?.createPolicy('amdLoader', {
-				createScriptURL(value: string) {
-					return value;
-				}
-			});
+			this._amdPolicy =
+				globalThis._VSCODE_WEB_PACKAGE_TTP ??
+				globalThis.trustedTypes?.createPolicy('amdLoader', {
+					createScriptURL(value: string) {
+						return value;
+					}
+				});
 		}
 	}
 
@@ -111,7 +115,11 @@ class AMDModuleImporter {
 			});
 		}
 
-		const defineCall = await (this._isWebWorker ? this._workerLoadScript(scriptSrc) : this._isRenderer ? this._rendererLoadScript(scriptSrc) : this._nodeJSLoadScript(scriptSrc));
+		const defineCall = await (this._isWebWorker
+			? this._workerLoadScript(scriptSrc)
+			: this._isRenderer
+				? this._rendererLoadScript(scriptSrc)
+				: this._nodeJSLoadScript(scriptSrc));
 		if (!defineCall) {
 			console.warn(`Did not receive a define call from script ${scriptSrc}`);
 			return <T>undefined;
@@ -122,7 +130,6 @@ class AMDModuleImporter {
 		const dependencyModules: string[] = [];
 
 		if (Array.isArray(defineCall.dependencies)) {
-
 			for (const mod of defineCall.dependencies) {
 				if (mod === 'exports') {
 					dependencyObjs.push(exports);
@@ -241,8 +248,8 @@ export async function importAMDNodeModule<T>(nodeModuleName: string, pathInsideN
 		// bit of a special case for: src/vs/workbench/services/languageDetection/browser/languageDetectionWebWorker.ts
 		scriptSrc = nodeModulePath;
 	} else {
-		const useASAR = (isBuilt && (platform.isElectron || (platform.isWebWorker && platform.hasElectronUserAgent)));
-		const actualNodeModulesPath = (useASAR ? nodeModulesAsarPath : nodeModulesPath);
+		const useASAR = isBuilt && (platform.isElectron || (platform.isWebWorker && platform.hasElectronUserAgent));
+		const actualNodeModulesPath = useASAR ? nodeModulesAsarPath : nodeModulesPath;
 		const resourcePath: AppResourcePath = `${actualNodeModulesPath}/${nodeModulePath}`;
 		scriptSrc = FileAccess.asBrowserUri(resourcePath).toString(true);
 	}
@@ -254,10 +261,10 @@ export async function importAMDNodeModule<T>(nodeModuleName: string, pathInsideN
 export function resolveAmdNodeModulePath(nodeModuleName: string, pathInsideNodeModule: string): string {
 	const product = globalThis._VSCODE_PRODUCT_JSON as unknown as IProductConfiguration;
 	const isBuilt = Boolean((product ?? globalThis.vscode?.context?.configuration()?.product)?.commit);
-	const useASAR = (isBuilt && (platform.isElectron || (platform.isWebWorker && platform.hasElectronUserAgent)));
+	const useASAR = isBuilt && (platform.isElectron || (platform.isWebWorker && platform.hasElectronUserAgent));
 
 	const nodeModulePath = `${nodeModuleName}/${pathInsideNodeModule}`;
-	const actualNodeModulesPath = (useASAR ? nodeModulesAsarPath : nodeModulesPath);
+	const actualNodeModulesPath = useASAR ? nodeModulesAsarPath : nodeModulesPath;
 	const resourcePath: AppResourcePath = `${actualNodeModulesPath}/${nodeModulePath}`;
 	return FileAccess.asBrowserUri(resourcePath).toString(true);
 }

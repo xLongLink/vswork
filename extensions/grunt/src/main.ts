@@ -12,7 +12,7 @@ type AutoDetect = 'on' | 'off';
 
 function exists(file: string): Promise<boolean> {
 	return new Promise<boolean>((resolve, _reject) => {
-		fs.exists(file, (value) => {
+		fs.exists(file, value => {
 			resolve(value);
 		});
 	});
@@ -58,8 +58,9 @@ function getOutputChannel(): vscode.OutputChannel {
 }
 
 function showError() {
-	vscode.window.showWarningMessage(vscode.l10n.t("Problem finding grunt tasks. See the output for more information."),
-		vscode.l10n.t("Go to output")).then(() => {
+	vscode.window
+		.showWarningMessage(vscode.l10n.t('Problem finding grunt tasks. See the output for more information.'), vscode.l10n.t('Go to output'))
+		.then(() => {
 			getOutputChannel().show(true);
 		});
 }
@@ -72,9 +73,9 @@ interface GruntTaskDefinition extends vscode.TaskDefinition {
 async function findGruntCommand(rootPath: string): Promise<string> {
 	let command: string;
 	const platform = process.platform;
-	if (platform === 'win32' && await exists(path.join(rootPath!, 'node_modules', '.bin', 'grunt.cmd'))) {
+	if (platform === 'win32' && (await exists(path.join(rootPath!, 'node_modules', '.bin', 'grunt.cmd')))) {
 		command = path.join('.', 'node_modules', '.bin', 'grunt.cmd');
-	} else if ((platform === 'linux' || platform === 'darwin') && await exists(path.join(rootPath!, 'node_modules', '.bin', 'grunt'))) {
+	} else if ((platform === 'linux' || platform === 'darwin') && (await exists(path.join(rootPath!, 'node_modules', '.bin', 'grunt')))) {
 		command = path.join('.', 'node_modules', '.bin', 'grunt');
 	} else {
 		command = 'grunt';
@@ -83,14 +84,13 @@ async function findGruntCommand(rootPath: string): Promise<string> {
 }
 
 class FolderDetector {
-
 	private fileWatcher: vscode.FileSystemWatcher | undefined;
 	private promise: Thenable<vscode.Task[]> | undefined;
 
 	constructor(
 		private _workspaceFolder: vscode.WorkspaceFolder,
-		private _gruntCommand: Promise<string>) {
-	}
+		private _gruntCommand: Promise<string>
+	) {}
 
 	public get workspaceFolder(): vscode.WorkspaceFolder {
 		return this._workspaceFolder;
@@ -103,9 +103,9 @@ class FolderDetector {
 	public start(): void {
 		const pattern = path.join(this._workspaceFolder.uri.fsPath, '{node_modules,[Gg]runtfile.js}');
 		this.fileWatcher = vscode.workspace.createFileSystemWatcher(pattern);
-		this.fileWatcher.onDidChange(() => this.promise = undefined);
-		this.fileWatcher.onDidCreate(() => this.promise = undefined);
-		this.fileWatcher.onDidDelete(() => this.promise = undefined);
+		this.fileWatcher.onDidChange(() => (this.promise = undefined));
+		this.fileWatcher.onDidCreate(() => (this.promise = undefined));
+		this.fileWatcher.onDidDelete(() => (this.promise = undefined));
 	}
 
 	public async getTasks(): Promise<vscode.Task[]> {
@@ -125,9 +125,22 @@ class FolderDetector {
 		if (gruntTask) {
 			const options: vscode.ShellExecutionOptions = { cwd: this.workspaceFolder.uri.fsPath };
 			const source = 'grunt';
-			const task = gruntTask.indexOf(' ') === -1
-				? new vscode.Task(taskDefinition, this.workspaceFolder, gruntTask, source, new vscode.ShellExecution(`${await this._gruntCommand}`, [gruntTask, ...taskDefinition.args], options))
-				: new vscode.Task(taskDefinition, this.workspaceFolder, gruntTask, source, new vscode.ShellExecution(`${await this._gruntCommand}`, [`"${gruntTask}"`, ...taskDefinition.args], options));
+			const task =
+				gruntTask.indexOf(' ') === -1
+					? new vscode.Task(
+							taskDefinition,
+							this.workspaceFolder,
+							gruntTask,
+							source,
+							new vscode.ShellExecution(`${await this._gruntCommand}`, [gruntTask, ...taskDefinition.args], options)
+						)
+					: new vscode.Task(
+							taskDefinition,
+							this.workspaceFolder,
+							gruntTask,
+							source,
+							new vscode.ShellExecution(`${await this._gruntCommand}`, [`"${gruntTask}"`, ...taskDefinition.args], options)
+						);
 			return task;
 		}
 		return undefined;
@@ -139,7 +152,7 @@ class FolderDetector {
 		if (!rootPath) {
 			return emptyTasks;
 		}
-		if (!await exists(path.join(rootPath, 'gruntfile.js')) && !await exists(path.join(rootPath, 'Gruntfile.js'))) {
+		if (!(await exists(path.join(rootPath, 'gruntfile.js'))) && !(await exists(path.join(rootPath, 'Gruntfile.js')))) {
 			return emptyTasks;
 		}
 
@@ -189,9 +202,22 @@ class FolderDetector {
 								};
 								const source = 'grunt';
 								const options: vscode.ShellExecutionOptions = { cwd: this.workspaceFolder.uri.fsPath };
-								const task = name.indexOf(' ') === -1
-									? new vscode.Task(kind, this.workspaceFolder, name, source, new vscode.ShellExecution(`${await this._gruntCommand} ${name}`, options))
-									: new vscode.Task(kind, this.workspaceFolder, name, source, new vscode.ShellExecution(`${await this._gruntCommand} "${name}"`, options));
+								const task =
+									name.indexOf(' ') === -1
+										? new vscode.Task(
+												kind,
+												this.workspaceFolder,
+												name,
+												source,
+												new vscode.ShellExecution(`${await this._gruntCommand} ${name}`, options)
+											)
+										: new vscode.Task(
+												kind,
+												this.workspaceFolder,
+												name,
+												source,
+												new vscode.ShellExecution(`${await this._gruntCommand} "${name}"`, options)
+											);
 								result.push(task);
 								const lowerCaseTaskName = name.toLowerCase();
 								if (isBuildTask(lowerCaseTaskName)) {
@@ -213,7 +239,13 @@ class FolderDetector {
 			if (err.stdout) {
 				channel.appendLine(err.stdout);
 			}
-			channel.appendLine(vscode.l10n.t("Auto detecting Grunt for folder {0} failed with error: {1}", this.workspaceFolder.name, err.error ? err.error.toString() : 'unknown'));
+			channel.appendLine(
+				vscode.l10n.t(
+					'Auto detecting Grunt for folder {0} failed with error: {1}',
+					this.workspaceFolder.name,
+					err.error ? err.error.toString() : 'unknown'
+				)
+			);
 			showError();
 			return emptyTasks;
 		}
@@ -228,19 +260,17 @@ class FolderDetector {
 }
 
 class TaskDetector {
-
 	private taskProvider: vscode.Disposable | undefined;
 	private detectors: Map<string, FolderDetector> = new Map();
 
-	constructor() {
-	}
+	constructor() {}
 
 	public start(): void {
 		const folders = vscode.workspace.workspaceFolders;
 		if (folders) {
 			this.updateWorkspaceFolders(folders, []);
 		}
-		vscode.workspace.onDidChangeWorkspaceFolders((event) => this.updateWorkspaceFolders(event.added, event.removed));
+		vscode.workspace.onDidChangeWorkspaceFolders(event => this.updateWorkspaceFolders(event.added, event.removed));
 		vscode.workspace.onDidChangeConfiguration(this.updateConfiguration, this);
 	}
 
@@ -301,8 +331,7 @@ class TaskDetector {
 					return thisCapture.getTask(_task);
 				}
 			});
-		}
-		else if (this.taskProvider && this.detectors.size === 0) {
+		} else if (this.taskProvider && this.detectors.size === 0) {
 			this.taskProvider.dispose();
 			this.taskProvider = undefined;
 		}
@@ -320,9 +349,14 @@ class TaskDetector {
 		} else {
 			const promises: Promise<vscode.Task[]>[] = [];
 			for (const detector of this.detectors.values()) {
-				promises.push(detector.getTasks().then((value) => value, () => []));
+				promises.push(
+					detector.getTasks().then(
+						value => value,
+						() => []
+					)
+				);
 			}
-			return Promise.all(promises).then((values) => {
+			return Promise.all(promises).then(values => {
 				const result: vscode.Task[] = [];
 				for (const tasks of values) {
 					if (tasks && tasks.length > 0) {
@@ -340,7 +374,7 @@ class TaskDetector {
 		} else if (this.detectors.size === 1) {
 			return this.detectors.values().next().value!.getTask(task);
 		} else {
-			if ((task.scope === vscode.TaskScope.Workspace) || (task.scope === vscode.TaskScope.Global)) {
+			if (task.scope === vscode.TaskScope.Workspace || task.scope === vscode.TaskScope.Global) {
 				return undefined;
 			} else if (task.scope) {
 				const detector = this.detectors.get(task.scope.uri.toString());

@@ -22,7 +22,6 @@ let netLogCounter = 1;
 const NET_LOG_MAX_SIZE_MB = 200;
 
 export async function launch(options: LaunchOptions): Promise<{ serverProcess: ChildProcess; driver: PlaywrightDriver }> {
-
 	// Launch server
 	const { serverProcess, endpoint } = await launchServer(options);
 
@@ -86,12 +85,8 @@ async function launchServer(options: LaunchOptions) {
 	logger.log(`Storing log files into '${serverLogsPath}'`);
 
 	logger.log(`Command line: '${serverLocation}' ${args.join(' ')}`);
-	const shell: boolean = (process.platform === 'win32');
-	const serverProcess = spawn(
-		serverLocation,
-		args,
-		{ env, shell }
-	);
+	const shell: boolean = process.platform === 'win32';
+	const serverProcess = spawn(serverLocation, args, { env, shell });
 
 	logger.log(`Started server for browser smoke tests (pid: ${serverProcess.pid})`);
 
@@ -111,26 +106,32 @@ async function launchBrowser(options: LaunchOptions, endpoint: string) {
 	// failing with `ERR_CONNECTION_REFUSED` on `localhost` can be root caused. The log
 	// is written outside of the logs folder and the driver only keeps a compressed copy
 	// when the workbench did not restore (see `PlaywrightDriver.close`).
-	const netLogPath = process.platform === 'win32' && browserType === 'chromium'
-		? join(tmpdir(), `vscode-smoke-netlog-${process.pid}-${netLogCounter++}.json`)
-		: undefined;
-	const browser = await measureAndLog(() => playwrightImpl[browserType as unknown as 'chromium' | 'webkit' | 'firefox'].launch({
-		headless: headless ?? false,
-		timeout: 0,
-		channel: browserChannel,
-		args: netLogPath ? [`--log-net-log=${netLogPath}`, `--net-log-max-size-mb=${NET_LOG_MAX_SIZE_MB}`] : undefined,
-	}), 'playwright#launch', logger);
+	const netLogPath =
+		process.platform === 'win32' && browserType === 'chromium' ? join(tmpdir(), `vscode-smoke-netlog-${process.pid}-${netLogCounter++}.json`) : undefined;
+	const browser = await measureAndLog(
+		() =>
+			playwrightImpl[browserType as unknown as 'chromium' | 'webkit' | 'firefox'].launch({
+				headless: headless ?? false,
+				timeout: 0,
+				channel: browserChannel,
+				args: netLogPath ? [`--log-net-log=${netLogPath}`, `--net-log-max-size-mb=${NET_LOG_MAX_SIZE_MB}`] : undefined
+			}),
+		'playwright#launch',
+		logger
+	);
 
 	browser.on('disconnected', () => logger.log(`Playwright: browser disconnected`));
 
 	const context = await measureAndLog(
-		() => browser.newContext({
-			recordVideo: options.videosPath
-				? {
-					dir: options.videosPath,
-					size: { width: 1920, height: 1080 }
-				} : undefined,
-		}),
+		() =>
+			browser.newContext({
+				recordVideo: options.videosPath
+					? {
+							dir: options.videosPath,
+							size: { width: 1920, height: 1080 }
+						}
+					: undefined
+			}),
 		'browser.newContext',
 		logger
 	);
@@ -175,10 +176,10 @@ async function launchBrowser(options: LaunchOptions, endpoint: string) {
 		page.on('framenavigated', () => logger.log(`Playwright (Browser): page.on('framenavigated')`));
 	}
 
-	page.on('pageerror', async (error) => logger.log(`Playwright (Browser) ERROR: page error: ${error}`));
+	page.on('pageerror', async error => logger.log(`Playwright (Browser) ERROR: page error: ${error}`));
 	page.on('crash', () => logger.log('Playwright (Browser) ERROR: page crash'));
 	page.on('close', () => logger.log('Playwright (Browser): page close'));
-	page.on('response', async (response) => {
+	page.on('response', async response => {
 		if (response.status() >= 400) {
 			logger.log(`Playwright (Browser) ERROR: HTTP status ${response.status()} for ${response.url()}`);
 		}
@@ -212,7 +213,9 @@ async function launchBrowser(options: LaunchOptions, endpoint: string) {
 			} catch {
 				// Ignore
 			}
-			await measureAndLog(() => saveOrDeleteNetLog(netLogPath, options.logsPath, true, logger), 'saveOrDeleteNetLog()', logger).catch(e => logger.log(`Error saving network log (${e})`));
+			await measureAndLog(() => saveOrDeleteNetLog(netLogPath, options.logsPath, true, logger), 'saveOrDeleteNetLog()', logger).catch(e =>
+				logger.log(`Error saving network log (${e})`)
+			);
 		}
 		throw error;
 	}

@@ -34,7 +34,7 @@ suite('CompositeBarActionViewItem', () => {
 		{ name: 'bottom activity bar', section: '.header-or-footer.footer', compact: true, icon: true, size: 13 },
 		{ name: 'title icons', section: '.title', compact: true, icon: true, size: 13 },
 		{ name: 'compact left activity bar', section: undefined, side: 'left', compact: true, icon: true, size: 13 },
-		{ name: 'compact right activity bar', section: undefined, side: 'right', compact: true, icon: true, size: 13 },
+		{ name: 'compact right activity bar', section: undefined, side: 'right', compact: true, icon: true, size: 13 }
 	];
 
 	for (const layout of layouts) {
@@ -53,12 +53,19 @@ suite('CompositeBarActionViewItem', () => {
 			const container = append(actions, $('li.action-item'));
 			const action = store.add(new CompositeBarAction({ id: 'testing', name: 'Testing' }));
 			const instantiationService = workbenchInstantiationService(undefined, store);
-			const viewItem = store.add(instantiationService.createInstance(CompositeBarActionViewItem, action, {
-				icon: layout.icon,
-				compact: layout.compact,
-				colors: () => ({}),
-				hoverOptions: { position: () => HoverPosition.RIGHT },
-			}, () => true));
+			const viewItem = store.add(
+				instantiationService.createInstance(
+					CompositeBarActionViewItem,
+					action,
+					{
+						icon: layout.icon,
+						compact: layout.compact,
+						colors: () => ({}),
+						hoverOptions: { position: () => HoverPosition.RIGHT }
+					},
+					() => true
+				)
+			);
 			viewItem.render(container);
 
 			const badge = container.querySelector<HTMLElement>('.badge')!;
@@ -72,7 +79,7 @@ suite('CompositeBarActionViewItem', () => {
 					height: content.offsetHeight,
 					padding: style.padding,
 					classes: badge.className,
-					label: container.getAttribute('aria-label'),
+					label: container.getAttribute('aria-label')
 				};
 			};
 			action.activities = [{ badge: numberBadge }];
@@ -80,33 +87,36 @@ suite('CompositeBarActionViewItem', () => {
 
 			action.activities = [{ badge: new IconBadge(spinningLoading, () => 'Tests are running') }];
 			const style = mainWindow.getComputedStyle(content);
-			assert.deepStrictEqual({
-				width: content.offsetWidth,
-				height: content.offsetHeight,
-				padding: style.padding,
-				display: style.display,
-				alignItems: style.alignItems,
-				justifyContent: style.justifyContent,
-				fontSize: style.fontSize,
-				spinning: content.classList.contains('codicon-modifier-spin'),
-				label: container.getAttribute('aria-label'),
-				decorativeCap: container.querySelector('.active-item-indicator > .tab-connected-edge')?.getAttribute('aria-hidden'),
-				decorativeDivider: container.querySelector('.tab-divider')?.getAttribute('aria-hidden'),
-				legacyDividerDisplay: mainWindow.getComputedStyle(container.querySelector('.tab-divider')!).display,
-			}, {
-				width: layout.size,
-				height: layout.size,
-				padding: '0px',
-				display: 'flex',
-				alignItems: 'center',
-				justifyContent: 'center',
-				fontSize: '12px',
-				spinning: true,
-				label: 'Testing - Tests are running',
-				decorativeCap: 'true',
-				decorativeDivider: 'true',
-				legacyDividerDisplay: 'none',
-			});
+			assert.deepStrictEqual(
+				{
+					width: content.offsetWidth,
+					height: content.offsetHeight,
+					padding: style.padding,
+					display: style.display,
+					alignItems: style.alignItems,
+					justifyContent: style.justifyContent,
+					fontSize: style.fontSize,
+					spinning: content.classList.contains('codicon-modifier-spin'),
+					label: container.getAttribute('aria-label'),
+					decorativeCap: container.querySelector('.active-item-indicator > .tab-connected-edge')?.getAttribute('aria-hidden'),
+					decorativeDivider: container.querySelector('.tab-divider')?.getAttribute('aria-hidden'),
+					legacyDividerDisplay: mainWindow.getComputedStyle(container.querySelector('.tab-divider')!).display
+				},
+				{
+					width: layout.size,
+					height: layout.size,
+					padding: '0px',
+					display: 'flex',
+					alignItems: 'center',
+					justifyContent: 'center',
+					fontSize: '12px',
+					spinning: true,
+					label: 'Testing - Tests are running',
+					decorativeCap: 'true',
+					decorativeDivider: 'true',
+					legacyDividerDisplay: 'none'
+				}
+			);
 
 			action.activities = [{ badge: numberBadge }];
 			assert.deepStrictEqual(numberState(), initialNumberState);
@@ -116,11 +126,18 @@ suite('CompositeBarActionViewItem', () => {
 	test('keeps the descriptions of number badges in the label while an icon badge is shown', () => {
 		const container = append(workbench, $('li.action-item'));
 		const action = store.add(new CompositeBarAction({ id: 'testing', name: 'Explorer' }));
-		const viewItem = store.add(workbenchInstantiationService(undefined, store).createInstance(CompositeBarActionViewItem, action, {
-			icon: true,
-			colors: () => ({}),
-			hoverOptions: { position: () => HoverPosition.RIGHT },
-		}, () => true));
+		const viewItem = store.add(
+			workbenchInstantiationService(undefined, store).createInstance(
+				CompositeBarActionViewItem,
+				action,
+				{
+					icon: true,
+					colors: () => ({}),
+					hoverOptions: { position: () => HoverPosition.RIGHT }
+				},
+				() => true
+			)
+		);
 		viewItem.render(container);
 
 		action.activities = [

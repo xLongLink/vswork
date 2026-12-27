@@ -42,9 +42,12 @@ export class CooldownState extends Disposable {
 		const state = this._states.get(this._key(account, resource));
 		const resourceBlockedUntil = state?.blockedUntil ?? (state?.remaining === 0 ? state.resetAt : undefined);
 		const accountBlockedUntil = this._accountBlockedUntil.get(accountKey);
-		const blockedUntil = resourceBlockedUntil === undefined
-			? accountBlockedUntil
-			: accountBlockedUntil === undefined ? resourceBlockedUntil : Math.max(resourceBlockedUntil, accountBlockedUntil);
+		const blockedUntil =
+			resourceBlockedUntil === undefined
+				? accountBlockedUntil
+				: accountBlockedUntil === undefined
+					? resourceBlockedUntil
+					: Math.max(resourceBlockedUntil, accountBlockedUntil);
 		const delay = blockedUntil === undefined ? 0 : Math.max(0, blockedUntil - this._scheduler.now());
 		return account.kind === 'bootstrap' && account.accountId !== undefined
 			? Math.max(delay, this.getDelay({ ...account, accountId: undefined }, resource))
@@ -117,7 +120,7 @@ export class CooldownState extends Disposable {
 		let expiresAt = this._accountBlockedUntil.get(accountKey) ?? 0;
 		for (const [key, state] of this._states) {
 			if (key.startsWith(prefix)) {
-				expiresAt = Math.max(expiresAt, state.blockedUntil ?? (state.remaining === 0 ? state.resetAt ?? 0 : 0));
+				expiresAt = Math.max(expiresAt, state.blockedUntil ?? (state.remaining === 0 ? (state.resetAt ?? 0) : 0));
 			}
 		}
 		if (expiresAt > this._scheduler.now()) {
@@ -148,14 +151,17 @@ export class CooldownState extends Disposable {
 		for (const expiresAt of this._inactiveAccounts.values()) {
 			next = Math.min(next, expiresAt);
 		}
-		this._cleanup.value = this._scheduler.schedule(() => {
-			for (const [accountKey, expiresAt] of this._inactiveAccounts) {
-				if (expiresAt <= this._scheduler.now()) {
-					this._clearAccount(accountKey);
+		this._cleanup.value = this._scheduler.schedule(
+			() => {
+				for (const [accountKey, expiresAt] of this._inactiveAccounts) {
+					if (expiresAt <= this._scheduler.now()) {
+						this._clearAccount(accountKey);
+					}
 				}
-			}
-			this._scheduleCleanup();
-		}, Math.max(0, next - this._scheduler.now()));
+				this._scheduleCleanup();
+			},
+			Math.max(0, next - this._scheduler.now())
+		);
 	}
 
 	override dispose(): void {

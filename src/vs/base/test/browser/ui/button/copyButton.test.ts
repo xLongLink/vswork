@@ -27,19 +27,22 @@ suite('CopyButton', () => {
 
 	test('waits for success, preserves focus and restores the original label and hover', async () => {
 		const pending = new DeferredPromise<void>();
-		const button = store.add(new CopyButton(container, {
-			title: 'Copy Details',
-			ariaLabel: 'Copy Event Details',
-			copy: () => pending.p,
-		}));
+		const button = store.add(
+			new CopyButton(container, {
+				title: 'Copy Details',
+				ariaLabel: 'Copy Event Details',
+				copy: () => pending.p
+			})
+		);
 		const setTitle = sinon.spy(button, 'setTitle');
 		const states: object[] = [];
-		const record = () => states.push({
-			copy: button.element.classList.contains('codicon-copy'),
-			check: button.element.classList.contains('codicon-check'),
-			label: button.element.getAttribute('aria-label'),
-			focused: button.hasFocus(),
-		});
+		const record = () =>
+			states.push({
+				copy: button.element.classList.contains('codicon-copy'),
+				check: button.element.classList.contains('codicon-check'),
+				label: button.element.getAttribute('aria-label'),
+				focused: button.hasFocus()
+			});
 		button.focus();
 		const copying = button.copy();
 		record();
@@ -51,41 +54,57 @@ suite('CopyButton', () => {
 		clock.tick(1);
 		record();
 
-		assert.deepStrictEqual({
-			states,
-			titles: setTitle.args,
-			role: button.element.getAttribute('role'),
-		}, {
-			states: [
-				{ copy: true, check: false, label: 'Copy Event Details', focused: true },
-				{ copy: false, check: true, label: 'Copied', focused: true },
-				{ copy: false, check: true, label: 'Copied', focused: true },
-				{ copy: true, check: false, label: 'Copy Event Details', focused: true },
-			],
-			titles: [['Copied'], ['Copy Details']],
-			role: 'button',
-		});
+		assert.deepStrictEqual(
+			{
+				states,
+				titles: setTitle.args,
+				role: button.element.getAttribute('role')
+			},
+			{
+				states: [
+					{ copy: true, check: false, label: 'Copy Event Details', focused: true },
+					{ copy: false, check: true, label: 'Copied', focused: true },
+					{ copy: false, check: true, label: 'Copied', focused: true },
+					{ copy: true, check: false, label: 'Copy Event Details', focused: true }
+				],
+				titles: [['Copied'], ['Copy Details']],
+				role: 'button'
+			}
+		);
 	});
 
 	test('propagates copy failures without showing success', async () => {
-		const button = store.add(new CopyButton(container, {
-			copy: async () => { throw new Error('Clipboard unavailable'); },
-		}));
+		const button = store.add(
+			new CopyButton(container, {
+				copy: async () => {
+					throw new Error('Clipboard unavailable');
+				}
+			})
+		);
 		const setTitle = sinon.spy(button, 'setTitle');
 
 		await assert.rejects(button.copy(), /Clipboard unavailable/);
 		clock.tick(1200);
 
-		assert.deepStrictEqual({
-			copy: button.element.classList.contains('codicon-copy'),
-			label: button.element.getAttribute('aria-label'),
-			feedbackUpdates: setTitle.callCount,
-		}, { copy: true, label: 'Copy', feedbackUpdates: 0 });
+		assert.deepStrictEqual(
+			{
+				copy: button.element.classList.contains('codicon-copy'),
+				label: button.element.getAttribute('aria-label'),
+				feedbackUpdates: setTitle.callCount
+			},
+			{ copy: true, label: 'Copy', feedbackUpdates: 0 }
+		);
 	});
 
 	test('supports pointer and keyboard activation without activating the parent', async () => {
 		let copies = 0;
-		const button = store.add(new CopyButton(container, { copy: async () => { copies++; } }));
+		const button = store.add(
+			new CopyButton(container, {
+				copy: async () => {
+					copies++;
+				}
+			})
+		);
 		const parentClick = sinon.spy();
 		store.add(addDisposableListener(container, EventType.CLICK, parentClick));
 
@@ -94,11 +113,14 @@ suite('CopyButton', () => {
 		button.element.dispatchEvent(new KeyboardEvent('keydown', { keyCode: 32, bubbles: true }));
 		await Promise.resolve();
 
-		assert.deepStrictEqual({
-			copies,
-			parentClicks: parentClick.callCount,
-			check: button.element.classList.contains('codicon-check'),
-		}, { copies: 3, parentClicks: 0, check: true });
+		assert.deepStrictEqual(
+			{
+				copies,
+				parentClicks: parentClick.callCount,
+				check: button.element.classList.contains('codicon-check')
+			},
+			{ copies: 3, parentClicks: 0, check: true }
+		);
 	});
 
 	test('disabled controls do not copy', () => {
@@ -121,10 +143,13 @@ suite('CopyButton', () => {
 		await copying;
 		clock.tick(1200);
 
-		assert.deepStrictEqual({
-			children: container.childElementCount,
-			feedbackUpdates: setTitle.callCount,
-		}, { children: 0, feedbackUpdates: 0 });
+		assert.deepStrictEqual(
+			{
+				children: container.childElementCount,
+				feedbackUpdates: setTitle.callCount
+			},
+			{ children: 0, feedbackUpdates: 0 }
+		);
 	});
 });
 
@@ -149,12 +174,15 @@ suite('CopyFeedback', () => {
 		const stillActive = first.copied;
 		clock.tick(1);
 
-		assert.deepStrictEqual({ active, stillActive, firstStates, secondStates }, {
-			active: [true, false],
-			stillActive: true,
-			firstStates: [true, true, false],
-			secondStates: [true, false],
-		});
+		assert.deepStrictEqual(
+			{ active, stillActive, firstStates, secondStates },
+			{
+				active: [true, false],
+				stillActive: true,
+				firstStates: [true, true, false],
+				secondStates: [true, false]
+			}
+		);
 	});
 
 	test('disposal cancels pending feedback and ignores subsequent successes', () => {

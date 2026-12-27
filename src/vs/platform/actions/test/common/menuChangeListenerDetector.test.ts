@@ -13,12 +13,15 @@ suite('Menu change listener detector', () => {
 
 	test('reports listeners added and not removed', () => {
 		const before = menuChangeListenerDetector.snapshot();
-		const listener = MenuRegistry.onDidChangeMenu(() => { });
+		const listener = MenuRegistry.onDidChangeMenu(() => {});
 		const findings = menuChangeListenerDetector.check(before);
 		listener.dispose();
-		assert.deepStrictEqual({ findings, restored: menuChangeListenerDetector.check(before) }, {
-			findings: ['left 1 MenuRegistry.onDidChangeMenu listener(s), from menus that were not disposed'],
-			restored: [],
-		});
+		assert.deepStrictEqual(
+			{ findings, restored: menuChangeListenerDetector.check(before) },
+			{
+				findings: ['left 1 MenuRegistry.onDidChangeMenu listener(s), from menus that were not disposed'],
+				restored: []
+			}
+		);
 	});
 });

@@ -51,11 +51,14 @@ export function parseWorkflowJobs(text: string): ReadonlyMap<string, WorkflowJob
 		result.set(key.value, {
 			id: key.value,
 			name: name?.type === 'scalar' && name.value ? name.value : key.value,
-			needs: needs?.type === 'scalar' ? [needs.value]
-				: needs?.type === 'sequence' ? needs.items.flatMap(item => item.type === 'scalar' ? [item.value] : [])
-					: [],
+			needs:
+				needs?.type === 'scalar'
+					? [needs.value]
+					: needs?.type === 'sequence'
+						? needs.items.flatMap(item => (item.type === 'scalar' ? [item.value] : []))
+						: [],
 			reusable: getMapValue(value, 'uses') !== undefined,
-			matrix: strategy?.type === 'map' && getMapValue(strategy, 'matrix') !== undefined,
+			matrix: strategy?.type === 'map' && getMapValue(strategy, 'matrix') !== undefined
 		});
 	}
 	return result;
@@ -77,7 +80,7 @@ export function parseWorkflowJobs(text: string): ReadonlyMap<string, WorkflowJob
 export function annotateRequiredCheckDependencies(
 	checks: readonly PullRequestCheck[],
 	requiredNames: Iterable<string>,
-	getWorkflowJobs: (path: string) => ReadonlyMap<string, WorkflowJob> | undefined,
+	getWorkflowJobs: (path: string) => ReadonlyMap<string, WorkflowJob> | undefined
 ): readonly PullRequestCheck[] {
 	const runChecks = new Map<string, PullRequestCheck[]>();
 	for (const check of checks) {
@@ -199,10 +202,9 @@ export interface RequiredPullRequestChecks {
 export function classifyRequiredPullRequestChecks(value: PullRequestChecks, isIgnored: (name: string) => boolean = () => false): RequiredPullRequestChecks {
 	const required = getRequiredPullRequestCheckNames(value);
 	if (required.size === 0) {
-		const checks = [
-			...value.checks,
-			...value.expectedSuites.filter(suite => !suite.checkRunsReported).map(toUnreportedCheckSuiteCheck),
-		].filter(check => !isIgnored(check.name));
+		const checks = [...value.checks, ...value.expectedSuites.filter(suite => !suite.checkRunsReported).map(toUnreportedCheckSuiteCheck)].filter(
+			check => !isIgnored(check.name)
+		);
 		return summarize(true, checks, []);
 	}
 	const counted = new Set<PullRequestCheck>();
@@ -227,7 +229,11 @@ export function classifyRequiredPullRequestChecks(value: PullRequestChecks, isIg
 			}
 		}
 	}
-	return summarize(false, value.checks.filter(check => counted.has(check)), missing);
+	return summarize(
+		false,
+		value.checks.filter(check => counted.has(check)),
+		missing
+	);
 }
 
 const unreportedCheckSuitePrefix = 'suite:';
@@ -285,7 +291,7 @@ function summarize(everyCheck: boolean, checks: readonly PullRequestCheck[], mis
 		checks,
 		failed: checks.filter(check => getPullRequestCheckState(check) === 'failed'),
 		missing,
-		pending: missing.length > 0 || checks.some(check => getPullRequestCheckState(check) === 'pending'),
+		pending: missing.length > 0 || checks.some(check => getPullRequestCheckState(check) === 'pending')
 	};
 }
 

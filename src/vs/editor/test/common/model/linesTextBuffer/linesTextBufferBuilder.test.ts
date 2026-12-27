@@ -19,7 +19,6 @@ function testTextBufferFactory(text: string, eol: string, mightContainNonBasicAS
 }
 
 suite('ModelBuilder', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('t1', () => {

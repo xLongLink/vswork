@@ -24,20 +24,31 @@ import { isOnColorDecoratorOf } from '../../browser/hoverColorPicker/hoverColorP
 import { ColorHover, HoverColorPickerParticipant } from '../../browser/hoverColorPicker/hoverColorPickerParticipant.js';
 
 suite('Hover color picker', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	async function renderColorPicker(editor: ICodeEditor, instantiationService: IInstantiationService, participant: HoverColorPickerParticipant, range: Range, provider: DocumentColorProvider) {
-		const colorHover = ColorHover.fromBaseColor(participant, await createColorHover(editor.getModel()!, { range, color: { red: 1, green: 1, blue: 1, alpha: 1 } }, provider));
+	async function renderColorPicker(
+		editor: ICodeEditor,
+		instantiationService: IInstantiationService,
+		participant: HoverColorPickerParticipant,
+		range: Range,
+		provider: DocumentColorProvider
+	) {
+		const colorHover = ColorHover.fromBaseColor(
+			participant,
+			await createColorHover(editor.getModel()!, { range, color: { red: 1, green: 1, blue: 1, alpha: 1 } }, provider)
+		);
 		store.add(colorHover.model);
-		const renderedParts = participant.renderHoverParts({
-			fragment: mainWindow.document.createDocumentFragment(),
-			statusBar: store.add(instantiationService.createInstance(EditorHoverStatusBar)),
-			onContentsChanged: () => { },
-			setMinimumDimensions: () => { },
-			hide: () => { },
-			focus: () => { }
-		}, [colorHover]);
+		const renderedParts = participant.renderHoverParts(
+			{
+				fragment: mainWindow.document.createDocumentFragment(),
+				statusBar: store.add(instantiationService.createInstance(EditorHoverStatusBar)),
+				onContentsChanged: () => {},
+				setMinimumDimensions: () => {},
+				hide: () => {},
+				focus: () => {}
+			},
+			[colorHover]
+		);
 		return { model: colorHover.model, renderedParts };
 	}
 
@@ -45,13 +56,15 @@ suite('Hover color picker', () => {
 		await withAsyncTestCodeEditor('color: white; background: black;', {}, async (editor, viewModel, instantiationService) => {
 			const white = new Range(1, 8, 1, 13);
 			const black = new Range(1, 27, 1, 32);
-			store.add(instantiationService.get(ILanguageFeaturesService).colorProvider.register('*', {
-				provideDocumentColors: () => [
-					{ range: white, color: { red: 1, green: 1, blue: 1, alpha: 1 } },
-					{ range: black, color: { red: 0, green: 0, blue: 0, alpha: 1 } }
-				],
-				provideColorPresentations: () => []
-			}));
+			store.add(
+				instantiationService.get(ILanguageFeaturesService).colorProvider.register('*', {
+					provideDocumentColors: () => [
+						{ range: white, color: { red: 1, green: 1, blue: 1, alpha: 1 } },
+						{ range: black, color: { red: 0, green: 0, blue: 0, alpha: 1 } }
+					],
+					provideColorPresentations: () => []
+				})
+			);
 			// The detector sizes its decorators on the editor container, which the test editor doesn't have
 			const container = mainWindow.document.createElement('div');
 			editor.getContainerDomNode = () => container;
@@ -63,7 +76,10 @@ suite('Hover color picker', () => {
 				const start = color.getStartPosition();
 				const before = viewModel.coordinatesConverter.convertModelPositionToViewPosition(start);
 				const after = viewModel.coordinatesConverter.convertModelPositionToViewPosition(start, PositionAffinity.Right);
-				const viewTarget = MouseTarget.createContentText(null, before.column, before, Range.fromPositions(before, after), { mightBeForeignElement: true, injectedText: viewModel.getInjectedTextAt(before) });
+				const viewTarget = MouseTarget.createContentText(null, before.column, before, Range.fromPositions(before, after), {
+					mightBeForeignElement: true,
+					injectedText: viewModel.getInjectedTextAt(before)
+				});
 				return {
 					event: new StandardMouseEvent(mainWindow, new MouseEvent('mousemove', { view: mainWindow })),
 					target: ViewUserInputEvents.convertViewToModelMouseTarget(viewTarget, viewModel.coordinatesConverter)
@@ -71,15 +87,18 @@ suite('Hover color picker', () => {
 			};
 			const onWhite = mouseOnDecoratorOf(white);
 
-			assert.deepStrictEqual({
-				targetRange: onWhite.target?.range,
-				onWhite: isOnColorDecoratorOf(onWhite, white),
-				onBlack: isOnColorDecoratorOf(mouseOnDecoratorOf(black), white)
-			}, {
-				targetRange: new Range(1, 8, 1, 8),
-				onWhite: true,
-				onBlack: false
-			});
+			assert.deepStrictEqual(
+				{
+					targetRange: onWhite.target?.range,
+					onWhite: isOnColorDecoratorOf(onWhite, white),
+					onBlack: isOnColorDecoratorOf(mouseOnDecoratorOf(black), white)
+				},
+				{
+					targetRange: new Range(1, 8, 1, 8),
+					onWhite: true,
+					onBlack: false
+				}
+			);
 		});
 	});
 
@@ -88,11 +107,13 @@ suite('Hover color picker', () => {
 			// Like a presentation that adds an import, every picker edit inserts a line before the color
 			const provider: DocumentColorProvider = {
 				provideDocumentColors: () => [],
-				provideColorPresentations: (_model, colorInfo) => [{
-					label: 'red',
-					textEdit: { range: colorInfo.range, text: 'red' },
-					additionalTextEdits: [{ range: new Range(1, 1, 1, 1), text: '// import\n' }]
-				}]
+				provideColorPresentations: (_model, colorInfo) => [
+					{
+						label: 'red',
+						textEdit: { range: colorInfo.range, text: 'red' },
+						additionalTextEdits: [{ range: new Range(1, 1, 1, 1), text: '// import\n' }]
+					}
+				]
 			};
 			const participant = instantiationService.createInstance(HoverColorPickerParticipant, editor);
 			const { model, renderedParts } = await renderColorPicker(editor, instantiationService, participant, new Range(1, 8, 1, 13), provider);
@@ -110,15 +131,18 @@ suite('Hover color picker', () => {
 			participant.handleHide();
 			await edited;
 
-			assert.deepStrictEqual({
-				text: editor.getModel()!.getValue(),
-				whileShown,
-				afterHide: participant.getColorPickerRange()
-			}, {
-				text: '// import\n// import\ncolor: red;',
-				whileShown: new Range(2, 8, 2, 11),
-				afterHide: undefined
-			});
+			assert.deepStrictEqual(
+				{
+					text: editor.getModel()!.getValue(),
+					whileShown,
+					afterHide: participant.getColorPickerRange()
+				},
+				{
+					text: '// import\n// import\ncolor: red;',
+					whileShown: new Range(2, 8, 2, 11),
+					afterHide: undefined
+				}
+			);
 		});
 	});
 
@@ -136,10 +160,13 @@ suite('Hover color picker', () => {
 			// Like moving to other text on the line: the hover drops the picker without hiding
 			second.renderedParts.dispose();
 
-			assert.deepStrictEqual({ replaced, dropped: state() }, {
-				replaced: { visible: true, range: new Range(1, 27, 1, 32) },
-				dropped: { visible: false, range: undefined }
-			});
+			assert.deepStrictEqual(
+				{ replaced, dropped: state() },
+				{
+					replaced: { visible: true, range: new Range(1, 27, 1, 32) },
+					dropped: { visible: false, range: undefined }
+				}
+			);
 		});
 	});
 });

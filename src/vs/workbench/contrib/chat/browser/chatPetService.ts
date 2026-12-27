@@ -15,7 +15,17 @@ import product from '../../../../platform/product/common/product.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { allChatPetAchievements, chatPetAchievements, ChatPetAccessoryId, ChatPetAchievementId, ChatPetAchievementIds, getChatPetAchievementForAccessory, isChatPetAccessoryId, isChatPetAchievementEnabled, isChatPetAchievementId } from './chatPetAchievements.js';
+import {
+	allChatPetAchievements,
+	chatPetAchievements,
+	ChatPetAccessoryId,
+	ChatPetAchievementId,
+	ChatPetAchievementIds,
+	getChatPetAchievementForAccessory,
+	isChatPetAccessoryId,
+	isChatPetAchievementEnabled,
+	isChatPetAchievementId
+} from './chatPetAchievements.js';
 import { ChatPetColor, ChatPetVariant, chatPetColorPresets, isDefaultChatPetColor, parseChatPetColor } from './chatPetColors.js';
 
 export type { ChatPetVariant } from './chatPetColors.js';
@@ -58,7 +68,7 @@ const CHAT_PET_HORIZONTAL_POSITION_STORAGE_KEY = 'chat.vscodePet.horizontalPosit
 export const CHAT_PET_DEFAULT_SCALE = 1;
 
 export const ChatPetContextKeys = {
-	enabled: new RawContextKey<boolean>('chatPetEnabled', false, localize('chatPet.context.enabled', "Whether the VS Code pet is enabled")),
+	enabled: new RawContextKey<boolean>('chatPetEnabled', false, localize('chatPet.context.enabled', 'Whether the VS Code pet is enabled'))
 };
 
 type ChatPetEnablementEvent = {
@@ -70,7 +80,11 @@ type ChatPetEnablementClassification = {
 	owner: 'justschen';
 	comment: 'Tracks VS Code pet enablement so adoption can be measured.';
 	enabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the VS Code pet is enabled.' };
-	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the state was observed at startup or changed while VS Code was running.' };
+	source: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the state was observed at startup or changed while VS Code was running.';
+	};
 };
 
 export function getChatPetVariant(configuredVariant: string | undefined, productQuality: string | undefined): ChatPetVariant {
@@ -135,7 +149,6 @@ export interface IChatPetService {
 }
 
 export class ChatPetService extends Disposable implements IChatPetService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _enabled;
@@ -164,7 +177,7 @@ export class ChatPetService extends Disposable implements IChatPetService {
 		@IStorageService private readonly storageService: IStorageService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILogService private readonly logService: ILogService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -176,7 +189,7 @@ export class ChatPetService extends Disposable implements IChatPetService {
 		this.enabled = this._enabled;
 		this._windowColors = {
 			editor: observableValue(this, this._readColor('editor')),
-			agents: observableValue(this, this._readColor('agents')),
+			agents: observableValue(this, this._readColor('agents'))
 		};
 		this.color = this._windowColors[this._windowKind];
 		this._scale = observableValue(this, getChatPetScale(this.storageService.get(CHAT_PET_SCALE_STORAGE_KEY, StorageScope.APPLICATION)));
@@ -187,39 +200,87 @@ export class ChatPetService extends Disposable implements IChatPetService {
 		this.unseenAchievements = this._unseenAchievements;
 		this._windowAccessories = {
 			editor: observableValue<ChatPetAccessoryId | undefined>(this, this._readAccessory('editor')),
-			agents: observableValue<ChatPetAccessoryId | undefined>(this, this._readAccessory('agents')),
+			agents: observableValue<ChatPetAccessoryId | undefined>(this, this._readAccessory('agents'))
 		};
 		this.selectedAccessory = this._windowAccessories[this._windowKind];
-		this._horizontalPosition = observableValue(this, getChatPetHorizontalPosition(this.storageService.get(CHAT_PET_HORIZONTAL_POSITION_STORAGE_KEY, StorageScope.APPLICATION)));
+		this._horizontalPosition = observableValue(
+			this,
+			getChatPetHorizontalPosition(this.storageService.get(CHAT_PET_HORIZONTAL_POSITION_STORAGE_KEY, StorageScope.APPLICATION))
+		);
 		this.horizontalPosition = this._horizontalPosition;
 
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, CHAT_PET_ENABLED_STORAGE_KEY, this._store)(() => {
-			this._setEnabled(this.storageService.getBoolean(CHAT_PET_ENABLED_STORAGE_KEY, StorageScope.APPLICATION, false));
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				CHAT_PET_ENABLED_STORAGE_KEY,
+				this._store
+			)(() => {
+				this._setEnabled(this.storageService.getBoolean(CHAT_PET_ENABLED_STORAGE_KEY, StorageScope.APPLICATION, false));
+			})
+		);
 		for (const key of [CHAT_PET_VARIANT_STORAGE_KEY, CHAT_PET_COLOR_STORAGE_KEY, ...getChatPetWindowStorageKeys(CHAT_PET_COLOR_STORAGE_KEY)]) {
-			this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, key, this._store)(() => {
-				this._refreshAppearance();
-			}));
+			this._register(
+				this.storageService.onDidChangeValue(
+					StorageScope.APPLICATION,
+					key,
+					this._store
+				)(() => {
+					this._refreshAppearance();
+				})
+			);
 		}
 		for (const achievement of allChatPetAchievements) {
-			this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION_SHARED, this._getAchievementStorageKey(achievement.id), this._store)(() => {
-				this._refreshAchievementState(!this.locallyUnlockingAchievement);
-			}));
-			this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION_SHARED, this._getAchievementSeenStorageKey(achievement.id), this._store)(() => {
-				this._refreshUnseenAchievementState();
-			}));
+			this._register(
+				this.storageService.onDidChangeValue(
+					StorageScope.APPLICATION_SHARED,
+					this._getAchievementStorageKey(achievement.id),
+					this._store
+				)(() => {
+					this._refreshAchievementState(!this.locallyUnlockingAchievement);
+				})
+			);
+			this._register(
+				this.storageService.onDidChangeValue(
+					StorageScope.APPLICATION_SHARED,
+					this._getAchievementSeenStorageKey(achievement.id),
+					this._store
+				)(() => {
+					this._refreshUnseenAchievementState();
+				})
+			);
 		}
 		for (const key of [CHAT_PET_ACCESSORY_STORAGE_KEY, ...getChatPetWindowStorageKeys(CHAT_PET_ACCESSORY_STORAGE_KEY)]) {
-			this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION_SHARED, key, this._store)(() => {
-				this._refreshAppearance();
-			}));
+			this._register(
+				this.storageService.onDidChangeValue(
+					StorageScope.APPLICATION_SHARED,
+					key,
+					this._store
+				)(() => {
+					this._refreshAppearance();
+				})
+			);
 		}
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, CHAT_PET_SCALE_STORAGE_KEY, this._store)(() => {
-			this._scale.set(getChatPetScale(this.storageService.get(CHAT_PET_SCALE_STORAGE_KEY, StorageScope.APPLICATION)), undefined);
-		}));
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, CHAT_PET_HORIZONTAL_POSITION_STORAGE_KEY, this._store)(() => {
-			this._horizontalPosition.set(getChatPetHorizontalPosition(this.storageService.get(CHAT_PET_HORIZONTAL_POSITION_STORAGE_KEY, StorageScope.APPLICATION)), undefined);
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				CHAT_PET_SCALE_STORAGE_KEY,
+				this._store
+			)(() => {
+				this._scale.set(getChatPetScale(this.storageService.get(CHAT_PET_SCALE_STORAGE_KEY, StorageScope.APPLICATION)), undefined);
+			})
+		);
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				CHAT_PET_HORIZONTAL_POSITION_STORAGE_KEY,
+				this._store
+			)(() => {
+				this._horizontalPosition.set(
+					getChatPetHorizontalPosition(this.storageService.get(CHAT_PET_HORIZONTAL_POSITION_STORAGE_KEY, StorageScope.APPLICATION)),
+					undefined
+				);
+			})
+		);
 		this._logEnablement(this._enabled.get(), 'startup');
 	}
 
@@ -227,9 +288,11 @@ export class ChatPetService extends Disposable implements IChatPetService {
 		const enabled = !this._enabled.get();
 		this._setEnabled(enabled);
 		this.storageService.store(CHAT_PET_ENABLED_STORAGE_KEY, enabled, StorageScope.APPLICATION, StorageTarget.USER);
-		status(enabled
-			? localize('chatPet.enabled', "VS Code pet enabled. Click the pet to interact with it, or use the Left and Right Arrow keys to move it.")
-			: localize('chatPet.disabled', "VS Code pet disabled"));
+		status(
+			enabled
+				? localize('chatPet.enabled', 'VS Code pet enabled. Click the pet to interact with it, or use the Left and Right Arrow keys to move it.')
+				: localize('chatPet.disabled', 'VS Code pet disabled')
+		);
 		return enabled;
 	}
 
@@ -259,11 +322,16 @@ export class ChatPetService extends Disposable implements IChatPetService {
 			throw new Error(`Invalid chat pet color: ${color}`);
 		}
 		if (!isDefaultChatPetColor(normalizedColor) && !this._unlockedAchievements.get().includes(ChatPetAchievementIds.Blobby)) {
-			throw new Error(localize('chatPet.color.locked', "Use /blobby in Chat to unlock color customization."));
+			throw new Error(localize('chatPet.color.locked', 'Use /blobby in Chat to unlock color customization.'));
 		}
 		this._changeAppearance(() => {
 			if (target !== 'both') {
-				this.storageService.store(getChatPetWindowStorageKey(CHAT_PET_COLOR_STORAGE_KEY, target), normalizedColor, StorageScope.APPLICATION, StorageTarget.USER);
+				this.storageService.store(
+					getChatPetWindowStorageKey(CHAT_PET_COLOR_STORAGE_KEY, target),
+					normalizedColor,
+					StorageScope.APPLICATION,
+					StorageTarget.USER
+				);
 				return;
 			}
 			// Store the shared color before removing overrides, so other windows never show an intermediate color.
@@ -273,17 +341,21 @@ export class ChatPetService extends Disposable implements IChatPetService {
 			}
 		});
 		const label = chatPetColorPresets.find(preset => preset.color === normalizedColor)?.label ?? normalizedColor;
-		status(target === 'editor'
-			? localize('chatPet.color.changedInEditor', "Blobby's color in editor windows changed to {0}", label)
-			: target === 'agents'
-				? localize('chatPet.color.changedInAgents', "Blobby's color in the Agents window changed to {0}", label)
-				: localize('chatPet.color.changed', "Blobby's color changed to {0}", label));
+		status(
+			target === 'editor'
+				? localize('chatPet.color.changedInEditor', "Blobby's color in editor windows changed to {0}", label)
+				: target === 'agents'
+					? localize('chatPet.color.changedInAgents', "Blobby's color in the Agents window changed to {0}", label)
+					: localize('chatPet.color.changed', "Blobby's color changed to {0}", label)
+		);
 	}
 
 	private _readColor(windowKind: ChatPetWindowKind): ChatPetColor {
-		return this._readStoredColor(getChatPetWindowStorageKey(CHAT_PET_COLOR_STORAGE_KEY, windowKind))
-			?? this._readStoredColor(CHAT_PET_COLOR_STORAGE_KEY)
-			?? getChatPetVariant(this.storageService.get(CHAT_PET_VARIANT_STORAGE_KEY, StorageScope.APPLICATION), product.quality);
+		return (
+			this._readStoredColor(getChatPetWindowStorageKey(CHAT_PET_COLOR_STORAGE_KEY, windowKind)) ??
+			this._readStoredColor(CHAT_PET_COLOR_STORAGE_KEY) ??
+			getChatPetVariant(this.storageService.get(CHAT_PET_VARIANT_STORAGE_KEY, StorageScope.APPLICATION), product.quality)
+		);
 	}
 
 	private _readStoredColor(key: string): ChatPetColor | undefined {
@@ -319,9 +391,10 @@ export class ChatPetService extends Disposable implements IChatPetService {
 	}
 
 	setHorizontalPosition(position: ChatPetHorizontalPosition): void {
-		const normalizedPosition = typeof position === 'number'
-			? Math.max(0, Math.min(1, position))
-			: { edge: position.edge, inset: Math.max(0, position.inset) } satisfies ChatPetHorizontalAnchor;
+		const normalizedPosition =
+			typeof position === 'number'
+				? Math.max(0, Math.min(1, position))
+				: ({ edge: position.edge, inset: Math.max(0, position.inset) } satisfies ChatPetHorizontalAnchor);
 		this._horizontalPosition.set(normalizedPosition, undefined);
 		this.storageService.store(
 			CHAT_PET_HORIZONTAL_POSITION_STORAGE_KEY,
@@ -381,7 +454,12 @@ export class ChatPetService extends Disposable implements IChatPetService {
 		}
 		this._changeAppearance(() => {
 			if (target !== 'both') {
-				this.storageService.store(getChatPetWindowStorageKey(CHAT_PET_ACCESSORY_STORAGE_KEY, target), id ?? CHAT_PET_NO_ACCESSORY, StorageScope.APPLICATION_SHARED, StorageTarget.USER);
+				this.storageService.store(
+					getChatPetWindowStorageKey(CHAT_PET_ACCESSORY_STORAGE_KEY, target),
+					id ?? CHAT_PET_NO_ACCESSORY,
+					StorageScope.APPLICATION_SHARED,
+					StorageTarget.USER
+				);
 				return;
 			}
 			// Store the shared hat before removing overrides, so other windows never show an intermediate hat.
@@ -484,9 +562,14 @@ export class ChatPetService extends Disposable implements IChatPetService {
 			wasUnlocked('checkpointRestore'),
 			wasUnlocked('chatFork'),
 			wasUnlocked(ChatPetAchievementIds.RequestRevision),
-			wasUnlocked(ChatPetAchievementIds.ModelSwitch),
+			wasUnlocked(ChatPetAchievementIds.ModelSwitch)
 		);
-		this.storageService.store(CHAT_PET_ACHIEVEMENT_CATALOG_VERSION_STORAGE_KEY, CHAT_PET_ACHIEVEMENT_CATALOG_VERSION, StorageScope.APPLICATION_SHARED, StorageTarget.USER);
+		this.storageService.store(
+			CHAT_PET_ACHIEVEMENT_CATALOG_VERSION_STORAGE_KEY,
+			CHAT_PET_ACHIEVEMENT_CATALOG_VERSION,
+			StorageScope.APPLICATION_SHARED,
+			StorageTarget.USER
+		);
 	}
 
 	private _migrateLocalAchievementStorage(): void {
@@ -509,36 +592,61 @@ export class ChatPetService extends Disposable implements IChatPetService {
 			checkpointRestoreUnlocked,
 			chatForkUnlocked,
 			localUnlockedAchievements.includes(ChatPetAchievementIds.RequestRevision),
-			localUnlockedAchievements.includes(ChatPetAchievementIds.ModelSwitch),
+			localUnlockedAchievements.includes(ChatPetAchievementIds.ModelSwitch)
 		);
 		if (localAccessory !== undefined && this.storageService.get(CHAT_PET_ACCESSORY_STORAGE_KEY, StorageScope.APPLICATION_SHARED) === undefined) {
 			this.storageService.store(CHAT_PET_ACCESSORY_STORAGE_KEY, localAccessory, StorageScope.APPLICATION_SHARED, StorageTarget.USER);
 		}
-		this.storageService.store(CHAT_PET_LOCAL_ACHIEVEMENT_MIGRATION_VERSION_STORAGE_KEY, CHAT_PET_LOCAL_ACHIEVEMENT_MIGRATION_VERSION, StorageScope.APPLICATION, StorageTarget.USER);
+		this.storageService.store(
+			CHAT_PET_LOCAL_ACHIEVEMENT_MIGRATION_VERSION_STORAGE_KEY,
+			CHAT_PET_LOCAL_ACHIEVEMENT_MIGRATION_VERSION,
+			StorageScope.APPLICATION,
+			StorageTarget.USER
+		);
 	}
 
-	private _storeLegacyAchievementRewards(checkpointRestoreUnlocked: boolean, chatForkUnlocked: boolean, requestRevisionUnlocked: boolean, modelSwitchUnlocked: boolean): void {
+	private _storeLegacyAchievementRewards(
+		checkpointRestoreUnlocked: boolean,
+		chatForkUnlocked: boolean,
+		requestRevisionUnlocked: boolean,
+		modelSwitchUnlocked: boolean
+	): void {
 		if (checkpointRestoreUnlocked || chatForkUnlocked) {
-			this.storageService.store(this._getAchievementStorageKey(ChatPetAchievementIds.FirstChatMessage), true, StorageScope.APPLICATION_SHARED, StorageTarget.USER);
+			this.storageService.store(
+				this._getAchievementStorageKey(ChatPetAchievementIds.FirstChatMessage),
+				true,
+				StorageScope.APPLICATION_SHARED,
+				StorageTarget.USER
+			);
 		}
 		if (requestRevisionUnlocked) {
-			this.storageService.store(this._getAchievementStorageKey(ChatPetAchievementIds.ChatOutputCopied), true, StorageScope.APPLICATION_SHARED, StorageTarget.USER);
+			this.storageService.store(
+				this._getAchievementStorageKey(ChatPetAchievementIds.ChatOutputCopied),
+				true,
+				StorageScope.APPLICATION_SHARED,
+				StorageTarget.USER
+			);
 		}
 		if (modelSwitchUnlocked) {
-			this.storageService.store(this._getAchievementStorageKey(ChatPetAchievementIds.QueueOrSteeringMessage), true, StorageScope.APPLICATION_SHARED, StorageTarget.USER);
+			this.storageService.store(
+				this._getAchievementStorageKey(ChatPetAchievementIds.QueueOrSteeringMessage),
+				true,
+				StorageScope.APPLICATION_SHARED,
+				StorageTarget.USER
+			);
 		}
 	}
 
 	private _readUnlockedAchievements(): readonly ChatPetAchievementId[] {
-		return chatPetAchievements
-			.filter(achievement => this._isAchievementStored(achievement.id))
-			.map(achievement => achievement.id);
+		return chatPetAchievements.filter(achievement => this._isAchievementStored(achievement.id)).map(achievement => achievement.id);
 	}
 
 	private _isAchievementStored(id: ChatPetAchievementId): boolean {
 		const achievementKey = this._getAchievementStorageKey(id);
-		return this.storageService.getBoolean(achievementKey, StorageScope.APPLICATION_SHARED, false)
-			|| this.storageService.getBoolean(achievementKey, StorageScope.APPLICATION, false);
+		return (
+			this.storageService.getBoolean(achievementKey, StorageScope.APPLICATION_SHARED, false) ||
+			this.storageService.getBoolean(achievementKey, StorageScope.APPLICATION, false)
+		);
 	}
 
 	private _refreshAchievementState(fireUnlockEvents = false): void {
@@ -562,7 +670,11 @@ export class ChatPetService extends Disposable implements IChatPetService {
 	private _readUnseenAchievements(): readonly ChatPetAchievementId[] {
 		const unlocked = new Set(this._unlockedAchievements.get());
 		return chatPetAchievements
-			.filter(achievement => unlocked.has(achievement.id) && !this.storageService.getBoolean(this._getAchievementSeenStorageKey(achievement.id), StorageScope.APPLICATION_SHARED, false))
+			.filter(
+				achievement =>
+					unlocked.has(achievement.id) &&
+					!this.storageService.getBoolean(this._getAchievementSeenStorageKey(achievement.id), StorageScope.APPLICATION_SHARED, false)
+			)
 			.map(achievement => achievement.id);
 	}
 
@@ -579,9 +691,13 @@ export class ChatPetService extends Disposable implements IChatPetService {
 
 	private _readAccessory(windowKind: ChatPetWindowKind): ChatPetAccessoryId | undefined {
 		const overrideKey = getChatPetWindowStorageKey(CHAT_PET_ACCESSORY_STORAGE_KEY, windowKind);
-		const accessory = this._readStoredAccessory(overrideKey, this.storageService.get(overrideKey, StorageScope.APPLICATION_SHARED))
-			?? this._readStoredAccessory(CHAT_PET_ACCESSORY_STORAGE_KEY, this.storageService.get(CHAT_PET_ACCESSORY_STORAGE_KEY, StorageScope.APPLICATION_SHARED)
-				?? this.storageService.get(CHAT_PET_ACCESSORY_STORAGE_KEY, StorageScope.APPLICATION));
+		const accessory =
+			this._readStoredAccessory(overrideKey, this.storageService.get(overrideKey, StorageScope.APPLICATION_SHARED)) ??
+			this._readStoredAccessory(
+				CHAT_PET_ACCESSORY_STORAGE_KEY,
+				this.storageService.get(CHAT_PET_ACCESSORY_STORAGE_KEY, StorageScope.APPLICATION_SHARED) ??
+					this.storageService.get(CHAT_PET_ACCESSORY_STORAGE_KEY, StorageScope.APPLICATION)
+			);
 		return accessory === CHAT_PET_NO_ACCESSORY ? undefined : accessory;
 	}
 

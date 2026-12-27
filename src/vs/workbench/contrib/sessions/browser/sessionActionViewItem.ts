@@ -22,21 +22,22 @@ import { ITelemetryService } from '../../../../platform/telemetry/common/telemet
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { ARCHIVE_SESSION_COMMAND_ID, ARCHIVE_SESSION_GROUP_COMMAND_ID } from '../common/sessionCommands.js';
 
-export function getSessionArchiveActionViewItemOptions(options: IActionViewItemOptions, configurationService: IConfigurationService, shouldTriggerClickAnimation?: (context: unknown) => boolean): IMenuEntryActionViewItemOptions {
+export function getSessionArchiveActionViewItemOptions(
+	options: IActionViewItemOptions,
+	configurationService: IConfigurationService,
+	shouldTriggerClickAnimation?: (context: unknown) => boolean
+): IMenuEntryActionViewItemOptions {
 	return {
 		...options,
 		shouldTriggerClickAnimation,
 		get onClickAnimation() {
-			return configurationService.getValue<boolean>(SESSIONS_MARK_AS_DONE_CONFETTI_SETTING)
-				? ClickAnimation.Confetti
-				: undefined;
+			return configurationService.getValue<boolean>(SESSIONS_MARK_AS_DONE_CONFETTI_SETTING) ? ClickAnimation.Confetti : undefined;
 		}
 	};
 }
 
 /** The Mark as Done button, whose click is where {@link SESSIONS_MARK_AS_DONE_CONFETTI_SETTING} decides whether to celebrate. */
 export class SessionArchiveActionViewItem extends MenuEntryActionViewItem {
-
 	private readonly _beforeActionAnimationOptions: IMenuEntryActionViewItemOptions | undefined;
 	private readonly _animateBeforeAction: boolean;
 
@@ -49,7 +50,7 @@ export class SessionArchiveActionViewItem extends MenuEntryActionViewItem {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IThemeService themeService: IThemeService,
 		@IContextMenuService contextMenuService: IContextMenuService,
-		@IAccessibilityService private readonly _accessibility: IAccessibilityService,
+		@IAccessibilityService private readonly _accessibility: IAccessibilityService
 	) {
 		const animateBeforeAction = action.id === ARCHIVE_SESSION_COMMAND_ID;
 		super(action, options, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, _accessibility);
@@ -67,7 +68,12 @@ export class SessionArchiveActionViewItem extends MenuEntryActionViewItem {
 			logSettingExperimentTrigger(this._telemetryService, SESSIONS_MARK_AS_DONE_CONFETTI_SETTING);
 		}
 		const animation = this._beforeActionAnimationOptions?.onClickAnimation;
-		if (animation && this.element && !this._accessibility.isMotionReduced() && (this._beforeActionAnimationOptions?.shouldTriggerClickAnimation?.(this._context) ?? true)) {
+		if (
+			animation &&
+			this.element &&
+			!this._accessibility.isMotionReduced() &&
+			(this._beforeActionAnimationOptions?.shouldTriggerClickAnimation?.(this._context) ?? true)
+		) {
 			const icon = this._menuItemAction.item.icon;
 			triggerClickAnimation(this.element, animation, ThemeIcon.isThemeIcon(icon) ? icon : undefined);
 			this._beforeActionAnimationOptions?.onDidTriggerClickAnimation?.();
@@ -76,10 +82,18 @@ export class SessionArchiveActionViewItem extends MenuEntryActionViewItem {
 	}
 }
 
-export function createSessionActionViewItemProvider(instantiationService: IInstantiationService, configurationService: IConfigurationService, shouldTriggerClickAnimation?: (context: unknown) => boolean): IActionViewItemProvider {
+export function createSessionActionViewItemProvider(
+	instantiationService: IInstantiationService,
+	configurationService: IConfigurationService,
+	shouldTriggerClickAnimation?: (context: unknown) => boolean
+): IActionViewItemProvider {
 	return (action, options) => {
 		if (action instanceof MenuItemAction && (action.id === ARCHIVE_SESSION_COMMAND_ID || action.id === ARCHIVE_SESSION_GROUP_COMMAND_ID)) {
-			return instantiationService.createInstance(SessionArchiveActionViewItem, action, getSessionArchiveActionViewItemOptions(options, configurationService, shouldTriggerClickAnimation));
+			return instantiationService.createInstance(
+				SessionArchiveActionViewItem,
+				action,
+				getSessionArchiveActionViewItemOptions(options, configurationService, shouldTriggerClickAnimation)
+			);
 		}
 		return undefined;
 	};

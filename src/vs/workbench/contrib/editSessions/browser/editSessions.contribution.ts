@@ -11,7 +11,26 @@ import { ILifecycleService, ShutdownReason } from '../../../services/lifecycle/c
 import { Action2, IAction2Options, MenuId, MenuRegistry, registerAction2 } from '../../../../platform/actions/common/actions.js';
 import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
 import { localize, localize2 } from '../../../../nls.js';
-import { IEditSessionsStorageService, Change, ChangeType, Folder, EditSession, FileType, EDIT_SESSION_SYNC_CATEGORY, EDIT_SESSIONS_CONTAINER_ID, EditSessionSchemaVersion, IEditSessionsLogService, EDIT_SESSIONS_VIEW_ICON, EDIT_SESSIONS_TITLE, EDIT_SESSIONS_SHOW_VIEW, EDIT_SESSIONS_DATA_VIEW_ID, decodeEditSessionFileContent, hashedEditSessionId, editSessionsLogId, EDIT_SESSIONS_PENDING } from '../common/editSessions.js';
+import {
+	IEditSessionsStorageService,
+	Change,
+	ChangeType,
+	Folder,
+	EditSession,
+	FileType,
+	EDIT_SESSION_SYNC_CATEGORY,
+	EDIT_SESSIONS_CONTAINER_ID,
+	EditSessionSchemaVersion,
+	IEditSessionsLogService,
+	EDIT_SESSIONS_VIEW_ICON,
+	EDIT_SESSIONS_TITLE,
+	EDIT_SESSIONS_SHOW_VIEW,
+	EDIT_SESSIONS_DATA_VIEW_ID,
+	decodeEditSessionFileContent,
+	hashedEditSessionId,
+	editSessionsLogId,
+	EDIT_SESSIONS_PENDING
+} from '../common/editSessions.js';
 import { ISCMRepository, ISCMService } from '../../scm/common/scm.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
@@ -74,7 +93,6 @@ import { ResourceSet } from '../../../../base/common/map.js';
 registerSingleton(IEditSessionsLogService, EditSessionsLogService, InstantiationType.Delayed);
 registerSingleton(IEditSessionsStorageService, EditSessionsWorkbenchService, InstantiationType.Delayed);
 
-
 const continueWorkingOnCommand: IAction2Options = {
 	id: '_workbench.editSessions.actions.continueEditSession',
 	title: localize2('continue working on', 'Continue Working On...'),
@@ -89,33 +107,37 @@ const openLocalFolderCommand: IAction2Options = {
 };
 const showOutputChannelCommand: IAction2Options = {
 	id: 'workbench.editSessions.actions.showOutputChannel',
-	title: localize2('show log', "Show Log"),
+	title: localize2('show log', 'Show Log'),
 	category: EDIT_SESSION_SYNC_CATEGORY
 };
 const installAdditionalContinueOnOptionsCommand = {
 	id: 'workbench.action.continueOn.extensions',
-	title: localize('continueOn.installAdditional', 'Install additional development environment options'),
+	title: localize('continueOn.installAdditional', 'Install additional development environment options')
 };
-registerAction2(class extends Action2 {
-	constructor() {
-		super({ ...installAdditionalContinueOnOptionsCommand, f1: false });
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({ ...installAdditionalContinueOnOptionsCommand, f1: false });
+		}
 
-	async run(accessor: ServicesAccessor): Promise<void> {
-		return accessor.get(IExtensionsWorkbenchService).openSearch('@tag:continueOn');
+		async run(accessor: ServicesAccessor): Promise<void> {
+			return accessor.get(IExtensionsWorkbenchService).openSearch('@tag:continueOn');
+		}
 	}
-});
+);
 
-const resumeProgressOptionsTitle = NotificationText.link(localize('resuming working changes window', 'Resuming working changes...'), `command:${showOutputChannelCommand.id}`);
+const resumeProgressOptionsTitle = NotificationText.link(
+	localize('resuming working changes window', 'Resuming working changes...'),
+	`command:${showOutputChannelCommand.id}`
+);
 const resumeProgressOptions = {
 	location: ProgressLocation.Window,
-	type: 'syncing',
+	type: 'syncing'
 };
 const queryParamName = 'editSessionId';
 
 const useEditSessionsWithContinueOn = 'workbench.editSessions.continueOn';
 export class EditSessionsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.editSessions.workbench';
 
 	private continueEditSessionOptions: ContinueEditSessionItem[] = [];
@@ -160,7 +182,7 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 		@IRequestService private readonly requestService: IRequestService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@IWorkspaceIdentityService private readonly workspaceIdentityService: IWorkspaceIdentityService,
+		@IWorkspaceIdentityService private readonly workspaceIdentityService: IWorkspaceIdentityService
 	) {
 		super();
 
@@ -172,9 +194,30 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 			return;
 		}
 
-		this.editSessionsStorageClient = new EditSessionsStoreClient(URI.parse(this.productService['editSessions.store'].url), this.productService, this.requestService, this.logService, this.environmentService, this.fileService, this.storageService);
+		this.editSessionsStorageClient = new EditSessionsStoreClient(
+			URI.parse(this.productService['editSessions.store'].url),
+			this.productService,
+			this.requestService,
+			this.logService,
+			this.environmentService,
+			this.fileService,
+			this.storageService
+		);
 		this.editSessionsStorageService.storeClient = this.editSessionsStorageClient;
-		this.workspaceStateSynchronizer = new WorkspaceStateSynchroniser(this.userDataProfilesService.defaultProfile, undefined, this.editSessionsStorageClient, this.logService, this.fileService, this.environmentService, this.telemetryService, this.configurationService, this.storageService, this.uriIdentityService, this.workspaceIdentityService, this.editSessionsStorageService);
+		this.workspaceStateSynchronizer = new WorkspaceStateSynchroniser(
+			this.userDataProfilesService.defaultProfile,
+			undefined,
+			this.editSessionsStorageClient,
+			this.logService,
+			this.fileService,
+			this.environmentService,
+			this.telemetryService,
+			this.configurationService,
+			this.storageService,
+			this.uriIdentityService,
+			this.workspaceIdentityService,
+			this.editSessionsStorageService
+		);
 
 		this.autoResumeEditSession();
 
@@ -182,12 +225,24 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 		this.registerViews();
 		this.registerContributedEditSessionOptions();
 
-		this._register(this.fileService.registerProvider(EditSessionsFileSystemProvider.SCHEMA, new EditSessionsFileSystemProvider(this.editSessionsStorageService)));
-		this._register(this.lifecycleService.onWillShutdown((e) => {
-			if (e.reason !== ShutdownReason.RELOAD && this.editSessionsStorageService.isSignedIn && this.configurationService.getValue('workbench.experimental.cloudChanges.autoStore') === 'onShutdown' && !isWeb) {
-				e.join(this.autoStoreEditSession(), { id: 'autoStoreWorkingChanges', label: localize('autoStoreWorkingChanges', 'Storing current working changes...') });
-			}
-		}));
+		this._register(
+			this.fileService.registerProvider(EditSessionsFileSystemProvider.SCHEMA, new EditSessionsFileSystemProvider(this.editSessionsStorageService))
+		);
+		this._register(
+			this.lifecycleService.onWillShutdown(e => {
+				if (
+					e.reason !== ShutdownReason.RELOAD &&
+					this.editSessionsStorageService.isSignedIn &&
+					this.configurationService.getValue('workbench.experimental.cloudChanges.autoStore') === 'onShutdown' &&
+					!isWeb
+				) {
+					e.join(this.autoStoreEditSession(), {
+						id: 'autoStoreWorkingChanges',
+						label: localize('autoStoreWorkingChanges', 'Storing current working changes...')
+					});
+				}
+			})
+		);
 		this._register(this.editSessionsStorageService.onDidSignIn(() => this.updateAccountsMenuBadge()));
 		this._register(this.editSessionsStorageService.onDidSignOut(() => this.updateAccountsMenuBadge()));
 	}
@@ -197,17 +252,32 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 
 		if (this.environmentService.editSessionId !== undefined) {
 			this.logService.info(`Resuming cloud changes, reason: found editSessionId ${this.environmentService.editSessionId} in environment service...`);
-			await this.progressService.withProgress(resumeProgressOptions, async (progress) => await this.resumeEditSession(this.environmentService.editSessionId, undefined, undefined, undefined, progress).finally(() => this.environmentService.editSessionId = undefined));
+			await this.progressService.withProgress(
+				resumeProgressOptions,
+				async progress =>
+					await this.resumeEditSession(this.environmentService.editSessionId, undefined, undefined, undefined, progress).finally(
+						() => (this.environmentService.editSessionId = undefined)
+					)
+			);
 		} else if (shouldAutoResumeOnReload && this.editSessionsStorageService.isSignedIn) {
 			this.logService.info('Resuming cloud changes, reason: cloud changes enabled...');
 			// Attempt to resume edit session based on edit workspace identifier
 			// Note: at this point if the user is not signed into edit sessions,
 			// we don't want them to be prompted to sign in and should just return early
-			await this.progressService.withProgress(resumeProgressOptions, async (progress) => await this.resumeEditSession(undefined, true, undefined, undefined, progress));
+			await this.progressService.withProgress(
+				resumeProgressOptions,
+				async progress => await this.resumeEditSession(undefined, true, undefined, undefined, progress)
+			);
 		} else if (shouldAutoResumeOnReload) {
 			// The application has previously launched via a protocol URL Continue On flow
-			const hasApplicationLaunchedFromContinueOnFlow = this.storageService.getBoolean(EditSessionsContribution.APPLICATION_LAUNCHED_VIA_CONTINUE_ON_STORAGE_KEY, StorageScope.APPLICATION, false);
-			this.logService.info(`Prompting to enable cloud changes, has application previously launched from Continue On flow: ${hasApplicationLaunchedFromContinueOnFlow}`);
+			const hasApplicationLaunchedFromContinueOnFlow = this.storageService.getBoolean(
+				EditSessionsContribution.APPLICATION_LAUNCHED_VIA_CONTINUE_ON_STORAGE_KEY,
+				StorageScope.APPLICATION,
+				false
+			);
+			this.logService.info(
+				`Prompting to enable cloud changes, has application previously launched from Continue On flow: ${hasApplicationLaunchedFromContinueOnFlow}`
+			);
 
 			const handlePendingEditSessions = () => {
 				// display a badge in the accounts menu but do not prompt the user to sign in again
@@ -218,28 +288,41 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 				const disposable = this.editSessionsStorageService.onDidSignIn(async () => {
 					disposable.dispose();
 					this.logService.info('Showing badge to enable cloud changes in accounts menu succeeded, resuming cloud changes...');
-					await this.progressService.withProgress(resumeProgressOptions, async (progress) => await this.resumeEditSession(undefined, true, undefined, undefined, progress));
+					await this.progressService.withProgress(
+						resumeProgressOptions,
+						async progress => await this.resumeEditSession(undefined, true, undefined, undefined, progress)
+					);
 					this.storageService.remove(EditSessionsContribution.APPLICATION_LAUNCHED_VIA_CONTINUE_ON_STORAGE_KEY, StorageScope.APPLICATION);
 					this.environmentService.continueOn = undefined;
 				});
 			};
 
-			if ((this.environmentService.continueOn !== undefined) &&
+			if (
+				this.environmentService.continueOn !== undefined &&
 				!this.editSessionsStorageService.isSignedIn &&
 				// and user has not yet been prompted to sign in on this machine
 				hasApplicationLaunchedFromContinueOnFlow === false
 			) {
 				// store the fact that we prompted the user
-				this.storageService.store(EditSessionsContribution.APPLICATION_LAUNCHED_VIA_CONTINUE_ON_STORAGE_KEY, true, StorageScope.APPLICATION, StorageTarget.MACHINE);
+				this.storageService.store(
+					EditSessionsContribution.APPLICATION_LAUNCHED_VIA_CONTINUE_ON_STORAGE_KEY,
+					true,
+					StorageScope.APPLICATION,
+					StorageTarget.MACHINE
+				);
 				this.logService.info('Prompting to enable cloud changes...');
 				await this.editSessionsStorageService.initialize('read');
 				if (this.editSessionsStorageService.isSignedIn) {
 					this.logService.info('Prompting to enable cloud changes succeeded, resuming cloud changes...');
-					await this.progressService.withProgress(resumeProgressOptions, async (progress) => await this.resumeEditSession(undefined, true, undefined, undefined, progress));
+					await this.progressService.withProgress(
+						resumeProgressOptions,
+						async progress => await this.resumeEditSession(undefined, true, undefined, undefined, progress)
+					);
 				} else {
 					handlePendingEditSessions();
 				}
-			} else if (!this.editSessionsStorageService.isSignedIn &&
+			} else if (
+				!this.editSessionsStorageService.isSignedIn &&
 				// and user has been prompted to sign in on this machine
 				hasApplicationLaunchedFromContinueOnFlow === true
 			) {
@@ -261,14 +344,18 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 
 	private async autoStoreEditSession() {
 		const cancellationTokenSource = new CancellationTokenSource();
-		await this.progressService.withProgress({
-			location: ProgressLocation.Window,
-			type: 'syncing',
-			title: localize('store working changes', 'Storing working changes...')
-		}, async () => this.storeEditSession(false, cancellationTokenSource.token), () => {
-			cancellationTokenSource.cancel();
-			cancellationTokenSource.dispose();
-		});
+		await this.progressService.withProgress(
+			{
+				location: ProgressLocation.Window,
+				type: 'syncing',
+				title: localize('store working changes', 'Storing working changes...')
+			},
+			async () => this.storeEditSession(false, cancellationTokenSource.token),
+			() => {
+				cancellationTokenSource.cancel();
+				cancellationTokenSource.dispose();
+			}
+		);
 	}
 
 	private registerViews() {
@@ -276,13 +363,12 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 			{
 				id: EDIT_SESSIONS_CONTAINER_ID,
 				title: EDIT_SESSIONS_TITLE,
-				ctorDescriptor: new SyncDescriptor(
-					ViewPaneContainer,
-					[EDIT_SESSIONS_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: true }]
-				),
+				ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [EDIT_SESSIONS_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: true }]),
 				icon: EDIT_SESSIONS_VIEW_ICON,
 				hideIfEmpty: true
-			}, ViewContainerLocation.Sidebar, { doNotRegisterOpenCommand: true }
+			},
+			ViewContainerLocation.Sidebar,
+			{ doNotRegisterOpenCommand: true }
 		);
 		this._register(this.instantiationService.createInstance(EditSessionsDataViews, container));
 	}
@@ -300,197 +386,269 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 	}
 
 	private registerShowEditSessionOutputChannelAction() {
-		this._register(registerAction2(class ShowEditSessionOutput extends Action2 {
-			constructor() {
-				super(showOutputChannelCommand);
-			}
+		this._register(
+			registerAction2(
+				class ShowEditSessionOutput extends Action2 {
+					constructor() {
+						super(showOutputChannelCommand);
+					}
 
-			run(accessor: ServicesAccessor, ...args: unknown[]) {
-				const outputChannel = accessor.get(IOutputService);
-				void outputChannel.showChannel(editSessionsLogId);
-			}
-		}));
+					run(accessor: ServicesAccessor, ...args: unknown[]) {
+						const outputChannel = accessor.get(IOutputService);
+						void outputChannel.showChannel(editSessionsLogId);
+					}
+				}
+			)
+		);
 	}
 
 	private registerShowEditSessionViewAction() {
 		const that = this;
-		this._register(registerAction2(class ShowEditSessionView extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.editSessions.actions.showEditSessions',
-					title: localize2('show cloud changes', 'Show Cloud Changes'),
-					category: EDIT_SESSION_SYNC_CATEGORY,
-					f1: true
-				});
-			}
+		this._register(
+			registerAction2(
+				class ShowEditSessionView extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.editSessions.actions.showEditSessions',
+							title: localize2('show cloud changes', 'Show Cloud Changes'),
+							category: EDIT_SESSION_SYNC_CATEGORY,
+							f1: true
+						});
+					}
 
-			async run(accessor: ServicesAccessor) {
-				that.shouldShowViewsContext.set(true);
-				const viewsService = accessor.get(IViewsService);
-				await viewsService.openView(EDIT_SESSIONS_DATA_VIEW_ID);
-			}
-		}));
+					async run(accessor: ServicesAccessor) {
+						that.shouldShowViewsContext.set(true);
+						const viewsService = accessor.get(IViewsService);
+						await viewsService.openView(EDIT_SESSIONS_DATA_VIEW_ID);
+					}
+				}
+			)
+		);
 	}
 
 	private registerContinueEditSessionAction() {
 		const that = this;
-		this._register(registerAction2(class ContinueEditSessionAction extends Action2 {
-			constructor() {
-				super(continueWorkingOnCommand);
-			}
-
-			async run(accessor: ServicesAccessor, workspaceUri: URI | undefined, destination: string | undefined): Promise<void> {
-				type ContinueOnEventOutcome = { outcome: string; hashedId?: string };
-				type ContinueOnClassificationOutcome = {
-					owner: 'joyceerhl'; comment: 'Reporting the outcome of invoking the Continue On action.';
-					outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The outcome of invoking continue edit session.' };
-					hashedId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The hash of the stored edit session id, for correlating success of stores and resumes.' };
-				};
-
-				// First ask the user to pick a destination, if necessary
-				let uri: URI | 'noDestinationUri' | undefined = workspaceUri;
-				if (!destination && !uri) {
-					destination = await that.pickContinueEditSessionDestination();
-					if (!destination) {
-						that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>('continueOn.editSessions.pick.outcome', { outcome: 'noSelection' });
-						return;
+		this._register(
+			registerAction2(
+				class ContinueEditSessionAction extends Action2 {
+					constructor() {
+						super(continueWorkingOnCommand);
 					}
-				}
 
-				// Determine if we need to store an edit session, asking for edit session auth if necessary
-				const shouldStoreEditSession = await that.shouldContinueOnWithEditSession();
+					async run(accessor: ServicesAccessor, workspaceUri: URI | undefined, destination: string | undefined): Promise<void> {
+						type ContinueOnEventOutcome = { outcome: string; hashedId?: string };
+						type ContinueOnClassificationOutcome = {
+							owner: 'joyceerhl';
+							comment: 'Reporting the outcome of invoking the Continue On action.';
+							outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The outcome of invoking continue edit session.' };
+							hashedId?: {
+								classification: 'SystemMetaData';
+								purpose: 'FeatureInsight';
+								comment: 'The hash of the stored edit session id, for correlating success of stores and resumes.';
+							};
+						};
 
-				// Run the store action to get back a ref
-				let ref: string | undefined;
-				if (shouldStoreEditSession) {
-					type ContinueWithEditSessionEvent = {};
-					type ContinueWithEditSessionClassification = {
-						owner: 'joyceerhl'; comment: 'Reporting when storing an edit session as part of the Continue On flow.';
-					};
-					that.telemetryService.publicLog2<ContinueWithEditSessionEvent, ContinueWithEditSessionClassification>('continueOn.editSessions.store');
-
-					const cancellationTokenSource = new CancellationTokenSource();
-					try {
-						ref = await that.progressService.withProgress({
-							location: ProgressLocation.Notification,
-							cancellable: true,
-							type: 'syncing',
-							title: localize('store your working changes', 'Storing your working changes...')
-						}, async () => {
-							const ref = await that.storeEditSession(false, cancellationTokenSource.token);
-							if (ref !== undefined) {
-								that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>('continueOn.editSessions.store.outcome', { outcome: 'storeSucceeded', hashedId: hashedEditSessionId(ref) });
-							} else {
-								that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>('continueOn.editSessions.store.outcome', { outcome: 'storeSkipped' });
+						// First ask the user to pick a destination, if necessary
+						let uri: URI | 'noDestinationUri' | undefined = workspaceUri;
+						if (!destination && !uri) {
+							destination = await that.pickContinueEditSessionDestination();
+							if (!destination) {
+								that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>(
+									'continueOn.editSessions.pick.outcome',
+									{ outcome: 'noSelection' }
+								);
+								return;
 							}
-							return ref;
-						}, () => {
-							cancellationTokenSource.cancel();
-							cancellationTokenSource.dispose();
-							that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>('continueOn.editSessions.store.outcome', { outcome: 'storeCancelledByUser' });
-						});
-					} catch (ex) {
-						that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>('continueOn.editSessions.store.outcome', { outcome: 'storeFailed' });
-						throw ex;
+						}
+
+						// Determine if we need to store an edit session, asking for edit session auth if necessary
+						const shouldStoreEditSession = await that.shouldContinueOnWithEditSession();
+
+						// Run the store action to get back a ref
+						let ref: string | undefined;
+						if (shouldStoreEditSession) {
+							type ContinueWithEditSessionEvent = {};
+							type ContinueWithEditSessionClassification = {
+								owner: 'joyceerhl';
+								comment: 'Reporting when storing an edit session as part of the Continue On flow.';
+							};
+							that.telemetryService.publicLog2<ContinueWithEditSessionEvent, ContinueWithEditSessionClassification>(
+								'continueOn.editSessions.store'
+							);
+
+							const cancellationTokenSource = new CancellationTokenSource();
+							try {
+								ref = await that.progressService.withProgress(
+									{
+										location: ProgressLocation.Notification,
+										cancellable: true,
+										type: 'syncing',
+										title: localize('store your working changes', 'Storing your working changes...')
+									},
+									async () => {
+										const ref = await that.storeEditSession(false, cancellationTokenSource.token);
+										if (ref !== undefined) {
+											that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>(
+												'continueOn.editSessions.store.outcome',
+												{ outcome: 'storeSucceeded', hashedId: hashedEditSessionId(ref) }
+											);
+										} else {
+											that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>(
+												'continueOn.editSessions.store.outcome',
+												{ outcome: 'storeSkipped' }
+											);
+										}
+										return ref;
+									},
+									() => {
+										cancellationTokenSource.cancel();
+										cancellationTokenSource.dispose();
+										that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>(
+											'continueOn.editSessions.store.outcome',
+											{ outcome: 'storeCancelledByUser' }
+										);
+									}
+								);
+							} catch (ex) {
+								that.telemetryService.publicLog2<ContinueOnEventOutcome, ContinueOnClassificationOutcome>(
+									'continueOn.editSessions.store.outcome',
+									{ outcome: 'storeFailed' }
+								);
+								throw ex;
+							}
+						}
+
+						// Append the ref to the URI
+						uri = destination ? await that.resolveDestination(destination) : uri;
+						if (uri === undefined) {
+							return;
+						}
+
+						if (ref !== undefined && uri !== 'noDestinationUri') {
+							const encodedRef = encodeURIComponent(ref);
+							uri = uri.with({
+								query:
+									uri.query.length > 0
+										? uri.query + `&${queryParamName}=${encodedRef}&continueOn=1`
+										: `${queryParamName}=${encodedRef}&continueOn=1`
+							});
+
+							// Open the URI
+							that.logService.info(`Opening ${uri.toString()}`);
+							await that.openerService.open(uri, { openExternal: true });
+						} else if ((!shouldStoreEditSession || ref === undefined) && uri !== 'noDestinationUri') {
+							// Open the URI without an edit session ref
+							that.logService.info(`Opening ${uri.toString()}`);
+							await that.openerService.open(uri, { openExternal: true });
+						} else if (ref === undefined && shouldStoreEditSession) {
+							that.logService.warn(`Failed to store working changes when invoking ${continueWorkingOnCommand.id}.`);
+						}
 					}
 				}
-
-				// Append the ref to the URI
-				uri = destination ? await that.resolveDestination(destination) : uri;
-				if (uri === undefined) {
-					return;
-				}
-
-				if (ref !== undefined && uri !== 'noDestinationUri') {
-					const encodedRef = encodeURIComponent(ref);
-					uri = uri.with({
-						query: uri.query.length > 0 ? (uri.query + `&${queryParamName}=${encodedRef}&continueOn=1`) : `${queryParamName}=${encodedRef}&continueOn=1`
-					});
-
-					// Open the URI
-					that.logService.info(`Opening ${uri.toString()}`);
-					await that.openerService.open(uri, { openExternal: true });
-				} else if ((!shouldStoreEditSession || ref === undefined) && uri !== 'noDestinationUri') {
-					// Open the URI without an edit session ref
-					that.logService.info(`Opening ${uri.toString()}`);
-					await that.openerService.open(uri, { openExternal: true });
-				} else if (ref === undefined && shouldStoreEditSession) {
-					that.logService.warn(`Failed to store working changes when invoking ${continueWorkingOnCommand.id}.`);
-				}
-			}
-		}));
+			)
+		);
 	}
 
 	private registerResumeLatestEditSessionAction(): void {
 		const that = this;
-		this._register(registerAction2(class ResumeLatestEditSessionAction extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.editSessions.actions.resumeLatest',
-					title: localize2('resume latest cloud changes', 'Resume Latest Changes from Cloud'),
-					category: EDIT_SESSION_SYNC_CATEGORY,
-					f1: true,
-				});
-			}
+		this._register(
+			registerAction2(
+				class ResumeLatestEditSessionAction extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.editSessions.actions.resumeLatest',
+							title: localize2('resume latest cloud changes', 'Resume Latest Changes from Cloud'),
+							category: EDIT_SESSION_SYNC_CATEGORY,
+							f1: true
+						});
+					}
 
-			async run(accessor: ServicesAccessor, editSessionId?: string, forceApplyUnrelatedChange?: boolean): Promise<void> {
-				await that.progressService.withProgress({ ...resumeProgressOptions, title: resumeProgressOptionsTitle }, async () => await that.resumeEditSession(editSessionId, undefined, forceApplyUnrelatedChange));
-			}
-		}));
-		this._register(registerAction2(class ResumeLatestEditSessionAction extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.editSessions.actions.resumeFromSerializedPayload',
-					title: localize2('resume cloud changes', 'Resume Changes from Serialized Data'),
-					category: 'Developer',
-					f1: true,
-				});
-			}
-
-			async run(accessor: ServicesAccessor, editSessionId?: string): Promise<void> {
-				const data = await that.quickInputService.input({ prompt: 'Enter serialized data' });
-				if (data) {
-					that.editSessionsStorageService.lastReadResources.set('editSessions', { content: data, ref: '' });
+					async run(accessor: ServicesAccessor, editSessionId?: string, forceApplyUnrelatedChange?: boolean): Promise<void> {
+						await that.progressService.withProgress(
+							{ ...resumeProgressOptions, title: resumeProgressOptionsTitle },
+							async () => await that.resumeEditSession(editSessionId, undefined, forceApplyUnrelatedChange)
+						);
+					}
 				}
-				await that.progressService.withProgress({ ...resumeProgressOptions, title: resumeProgressOptionsTitle }, async () => await that.resumeEditSession(editSessionId, undefined, undefined, undefined, undefined, data));
-			}
-		}));
+			)
+		);
+		this._register(
+			registerAction2(
+				class ResumeLatestEditSessionAction extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.editSessions.actions.resumeFromSerializedPayload',
+							title: localize2('resume cloud changes', 'Resume Changes from Serialized Data'),
+							category: 'Developer',
+							f1: true
+						});
+					}
+
+					async run(accessor: ServicesAccessor, editSessionId?: string): Promise<void> {
+						const data = await that.quickInputService.input({ prompt: 'Enter serialized data' });
+						if (data) {
+							that.editSessionsStorageService.lastReadResources.set('editSessions', { content: data, ref: '' });
+						}
+						await that.progressService.withProgress(
+							{ ...resumeProgressOptions, title: resumeProgressOptionsTitle },
+							async () => await that.resumeEditSession(editSessionId, undefined, undefined, undefined, undefined, data)
+						);
+					}
+				}
+			)
+		);
 	}
 
 	private registerStoreLatestEditSessionAction(): void {
 		const that = this;
-		this._register(registerAction2(class StoreLatestEditSessionAction extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.editSessions.actions.storeCurrent',
-					title: localize2('store working changes in cloud', 'Store Working Changes in Cloud'),
-					category: EDIT_SESSION_SYNC_CATEGORY,
-					f1: true,
-				});
-			}
+		this._register(
+			registerAction2(
+				class StoreLatestEditSessionAction extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.editSessions.actions.storeCurrent',
+							title: localize2('store working changes in cloud', 'Store Working Changes in Cloud'),
+							category: EDIT_SESSION_SYNC_CATEGORY,
+							f1: true
+						});
+					}
 
-			async run(accessor: ServicesAccessor): Promise<void> {
-				const cancellationTokenSource = new CancellationTokenSource();
-				await that.progressService.withProgress({
-					location: ProgressLocation.Notification,
-					title: localize('storing working changes', 'Storing working changes...')
-				}, async () => {
-					type StoreEvent = {};
-					type StoreClassification = {
-						owner: 'joyceerhl'; comment: 'Reporting when the store edit session action is invoked.';
-					};
-					that.telemetryService.publicLog2<StoreEvent, StoreClassification>('editSessions.store');
+					async run(accessor: ServicesAccessor): Promise<void> {
+						const cancellationTokenSource = new CancellationTokenSource();
+						await that.progressService.withProgress(
+							{
+								location: ProgressLocation.Notification,
+								title: localize('storing working changes', 'Storing working changes...')
+							},
+							async () => {
+								type StoreEvent = {};
+								type StoreClassification = {
+									owner: 'joyceerhl';
+									comment: 'Reporting when the store edit session action is invoked.';
+								};
+								that.telemetryService.publicLog2<StoreEvent, StoreClassification>('editSessions.store');
 
-					await that.storeEditSession(true, cancellationTokenSource.token);
-				}, () => {
-					cancellationTokenSource.cancel();
-					cancellationTokenSource.dispose();
-				});
-			}
-		}));
+								await that.storeEditSession(true, cancellationTokenSource.token);
+							},
+							() => {
+								cancellationTokenSource.cancel();
+								cancellationTokenSource.dispose();
+							}
+						);
+					}
+				}
+			)
+		);
 	}
 
-	async resumeEditSession(ref?: string, silent?: boolean, forceApplyUnrelatedChange?: boolean, applyPartialMatch?: boolean, progress?: IProgress<IProgressStep>, serializedData?: string): Promise<void> {
+	async resumeEditSession(
+		ref?: string,
+		silent?: boolean,
+		forceApplyUnrelatedChange?: boolean,
+		applyPartialMatch?: boolean,
+		progress?: IProgress<IProgressStep>,
+		serializedData?: string
+	): Promise<void> {
 		// Wait for the remote environment to become available, if any
 		await this.remoteAgentService.getEnvironment();
 
@@ -508,9 +666,14 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 
 		type ResumeEvent = { outcome: string; hashedId?: string };
 		type ResumeClassification = {
-			owner: 'joyceerhl'; comment: 'Reporting when an edit session is resumed from an edit session identifier.';
+			owner: 'joyceerhl';
+			comment: 'Reporting when an edit session is resumed from an edit session identifier.';
 			outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The outcome of resuming the edit session.' };
-			hashedId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The hash of the stored edit session id, for correlating success of stores and resumes.' };
+			hashedId?: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The hash of the stored edit session id, for correlating success of stores and resumes.';
+			};
 		};
 		this.telemetryService.publicLog2<ResumeEvent, ResumeClassification>('editSessions.resume');
 
@@ -524,7 +687,11 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 			} else if (ref !== undefined) {
 				this.notificationService.warn(localize('no cloud changes for ref', 'Could not resume changes from the cloud for ID {0}.', ref));
 			}
-			this.logService.info(ref !== undefined ? `Aborting resuming changes from cloud as no edit session content is available to be applied from ref ${ref}.` : `Aborting resuming edit session as no edit session content is available to be applied`);
+			this.logService.info(
+				ref !== undefined
+					? `Aborting resuming changes from cloud as no edit session content is available to be applied from ref ${ref}.`
+					: `Aborting resuming edit session as no edit session content is available to be applied`
+			);
 			return;
 		}
 
@@ -533,8 +700,17 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 		ref = data.ref;
 
 		if (editSession.version > EditSessionSchemaVersion) {
-			this.notificationService.error(localize('client too old', "Please upgrade to a newer version of {0} to resume your working changes from the cloud.", this.productService.nameLong));
-			this.telemetryService.publicLog2<ResumeEvent, ResumeClassification>('editSessions.resume.outcome', { hashedId: hashedEditSessionId(ref), outcome: 'clientUpdateNeeded' });
+			this.notificationService.error(
+				localize(
+					'client too old',
+					'Please upgrade to a newer version of {0} to resume your working changes from the cloud.',
+					this.productService.nameLong
+				)
+			);
+			this.telemetryService.publicLog2<ResumeEvent, ResumeClassification>('editSessions.resume.outcome', {
+				hashedId: hashedEditSessionId(ref),
+				outcome: 'clientUpdateNeeded'
+			});
 			return;
 		}
 
@@ -550,10 +726,19 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 
 				const { confirmed } = await this.dialogService.confirm({
 					type: Severity.Warning,
-					message: conflictingChanges.length > 1 ?
-						localize('resume edit session warning many', 'Resuming your working changes from the cloud will overwrite the following {0} files. Do you want to proceed?', conflictingChanges.length) :
-						localize('resume edit session warning 1', 'Resuming your working changes from the cloud will overwrite {0}. Do you want to proceed?', basename(conflictingChanges[0].uri)),
-					detail: conflictingChanges.length > 1 ? getFileNamesMessage(conflictingChanges.map((c) => c.uri)) : undefined
+					message:
+						conflictingChanges.length > 1
+							? localize(
+									'resume edit session warning many',
+									'Resuming your working changes from the cloud will overwrite the following {0} files. Do you want to proceed?',
+									conflictingChanges.length
+								)
+							: localize(
+									'resume edit session warning 1',
+									'Resuming your working changes from the cloud will overwrite {0}. Do you want to proceed?',
+									basename(conflictingChanges[0].uri)
+								),
+					detail: conflictingChanges.length > 1 ? getFileNamesMessage(conflictingChanges.map(c => c.uri)) : undefined
 				});
 
 				if (!confirmed) {
@@ -564,7 +749,7 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 			for (const { uri, type, contents } of changes) {
 				if (type === ChangeType.Addition) {
 					await this.fileService.writeFile(uri, decodeEditSessionFileContent(editSession.version, contents!));
-				} else if (type === ChangeType.Deletion && await this.fileService.exists(uri)) {
+				} else if (type === ChangeType.Deletion && (await this.fileService.exists(uri))) {
 					await this.fileService.del(uri);
 				}
 			}
@@ -575,17 +760,20 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 			await this.editSessionsStorageService.delete('editSessions', ref);
 			this.logService.info(`Deleted edit session with ref ${ref}.`);
 
-			this.telemetryService.publicLog2<ResumeEvent, ResumeClassification>('editSessions.resume.outcome', { hashedId: hashedEditSessionId(ref), outcome: 'resumeSucceeded' });
+			this.telemetryService.publicLog2<ResumeEvent, ResumeClassification>('editSessions.resume.outcome', {
+				hashedId: hashedEditSessionId(ref),
+				outcome: 'resumeSucceeded'
+			});
 		} catch (ex) {
 			this.logService.error('Failed to resume edit session, reason: ', (ex as Error).toString());
-			this.notificationService.error(localize('resume failed', "Failed to resume your working changes from the cloud."));
+			this.notificationService.error(localize('resume failed', 'Failed to resume your working changes from the cloud.'));
 		}
 
 		performance.mark('code/didResumeEditSessionFromIdentifier');
 	}
 
 	private async generateChanges(editSession: EditSession, ref: string, forceApplyUnrelatedChange = false, applyPartialMatch = false) {
-		const changes: ({ uri: URI; type: ChangeType; contents: string | undefined })[] = [];
+		const changes: { uri: URI; type: ChangeType; contents: string | undefined }[] = [];
 		const conflictingChanges = [];
 		const workspaceFolders = this.contextService.getWorkspace().folders;
 		const cancellationTokenSource = new CancellationTokenSource();
@@ -605,18 +793,27 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 					}
 
 					if (identity !== undefined) {
-						const match = await this.editSessionIdentityService.provideEditSessionIdentityMatch(f, identity, folder.canonicalIdentity, cancellationTokenSource.token);
+						const match = await this.editSessionIdentityService.provideEditSessionIdentityMatch(
+							f,
+							identity,
+							folder.canonicalIdentity,
+							cancellationTokenSource.token
+						);
 						if (match === EditSessionIdentityMatch.Complete) {
 							folderRoot = f;
 							break;
-						} else if (match === EditSessionIdentityMatch.Partial &&
+						} else if (
+							match === EditSessionIdentityMatch.Partial &&
 							this.configurationService.getValue('workbench.experimental.cloudChanges.partialMatches.enabled') === true
 						) {
 							if (!applyPartialMatch) {
 								// Surface partially matching edit session
 								this.notificationService.prompt(
 									Severity.Info,
-									localize('editSessionPartialMatch', 'You have pending working changes in the cloud for this workspace. Would you like to resume them?'),
+									localize(
+										'editSessionPartialMatch',
+										'You have pending working changes in the cloud for this workspace. Would you like to resume them?'
+									),
 									[{ label: localize('resume', 'Resume'), run: () => this.resumeEditSession(ref, false, undefined, true) }]
 								);
 							} else {
@@ -627,21 +824,21 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 					}
 				}
 			} else {
-				folderRoot = workspaceFolders.find((f) => f.name === folder.name);
+				folderRoot = workspaceFolders.find(f => f.name === folder.name);
 			}
 
 			if (!folderRoot) {
-				this.logService.info(`Skipping applying ${folder.workingChanges.length} changes from edit session with ref ${ref} as no matching workspace folder was found.`);
+				this.logService.info(
+					`Skipping applying ${folder.workingChanges.length} changes from edit session with ref ${ref} as no matching workspace folder was found.`
+				);
 				return { changes: [], conflictingChanges: [], contributedStateHandlers: [] };
 			}
 
 			const localChanges = new Set<string>();
 			for (const repository of this.scmService.repositories) {
-				if (repository.provider.rootUri !== undefined &&
-					this.contextService.getWorkspaceFolder(repository.provider.rootUri)?.name === folder.name
-				) {
+				if (repository.provider.rootUri !== undefined && this.contextService.getWorkspaceFolder(repository.provider.rootUri)?.name === folder.name) {
 					const repositoryChanges = this.getChangedResources(repository);
-					repositoryChanges.forEach((change) => localChanges.add(change.toString()));
+					repositoryChanges.forEach(change => localChanges.add(change.toString()));
 				}
 			}
 
@@ -670,14 +867,14 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 		const { contents, type } = incomingChange;
 
 		switch (type) {
-			case (ChangeType.Addition): {
+			case ChangeType.Addition: {
 				const [originalContents, incomingContents] = await Promise.all([
 					hashAsync(contents),
 					hashAsync(encodeBase64((await this.fileService.readFile(uriWithIncomingChanges)).value))
 				]);
 				return originalContents !== incomingContents;
 			}
-			case (ChangeType.Deletion): {
+			case ChangeType.Deletion: {
 				return await this.fileService.exists(uriWithIncomingChanges);
 			}
 			default:
@@ -737,10 +934,9 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 					if (!(await this.fileService.stat(uri)).isFile) {
 						continue;
 					}
-				} catch { }
+				} catch {}
 
 				hasEdits = true;
-
 
 				if (await this.fileService.exists(uri)) {
 					const contents = encodeBase64((await this.fileService.readFile(uri)).value);
@@ -772,7 +968,9 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 		if (!hasEdits) {
 			this.logService.info('Skipped storing working changes in the cloud as there are no edits to store.');
 			if (fromStoreCommand) {
-				this.notificationService.info(localize('no working changes to store', 'Skipped storing working changes in the cloud as there are no edits to store.'));
+				this.notificationService.info(
+					localize('no working changes to store', 'Skipped storing working changes in the cloud as there are no edits to store.')
+				);
 			}
 			return undefined;
 		}
@@ -789,7 +987,8 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 
 			type UploadFailedEvent = { reason: string };
 			type UploadFailedClassification = {
-				owner: 'joyceerhl'; comment: 'Reporting when Continue On server request fails.';
+				owner: 'joyceerhl';
+				comment: 'Reporting when Continue On server request fails.';
 				reason?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The reason that the server request failed.' };
 			};
 
@@ -813,7 +1012,7 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 
 	private getChangedResources(repository: ISCMRepository) {
 		return repository.provider.groups.reduce((resources, resourceGroups) => {
-			resourceGroups.resources.forEach((resource) => resources.add(resource.sourceUri));
+			resourceGroups.resources.forEach(resource => resources.add(resource.sourceUri));
 			return resources;
 		}, new Set<URI>()); // A URI might appear in more than one resource group
 	}
@@ -830,8 +1029,13 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 	private async shouldContinueOnWithEditSession(): Promise<boolean> {
 		type EditSessionsAuthCheckEvent = { outcome: string };
 		type EditSessionsAuthCheckClassification = {
-			owner: 'joyceerhl'; comment: 'Reporting whether we can and should store edit session as part of Continue On.';
-			outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The outcome of checking whether we can store an edit session as part of the Continue On flow.' };
+			owner: 'joyceerhl';
+			comment: 'Reporting whether we can and should store edit session as part of Continue On.';
+			outcome: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The outcome of checking whether we can store an edit session as part of the Continue On flow.';
+			};
 		};
 
 		// If the user is already signed in, we should store edit session
@@ -841,7 +1045,9 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 
 		// If the user has been asked before and said no, don't use edit sessions
 		if (this.configurationService.getValue(useEditSessionsWithContinueOn) === 'off') {
-			this.telemetryService.publicLog2<EditSessionsAuthCheckEvent, EditSessionsAuthCheckClassification>('continueOn.editSessions.canStore.outcome', { outcome: 'disabledEditSessionsViaSetting' });
+			this.telemetryService.publicLog2<EditSessionsAuthCheckEvent, EditSessionsAuthCheckClassification>('continueOn.editSessions.canStore.outcome', {
+				outcome: 'disabledEditSessionsViaSetting'
+			});
 			return false;
 		}
 
@@ -849,33 +1055,41 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 		if (this.hasEditSession()) {
 			const disposables = new DisposableStore();
 			const quickpick = disposables.add(this.quickInputService.createQuickPick<IQuickPickItem>());
-			quickpick.placeholder = localize('continue with cloud changes', "Select whether to bring your working changes with you");
+			quickpick.placeholder = localize('continue with cloud changes', 'Select whether to bring your working changes with you');
 			quickpick.ok = false;
 			quickpick.ignoreFocusOut = true;
-			const withCloudChanges = { label: localize('with cloud changes', "Yes, continue with my working changes") };
-			const withoutCloudChanges = { label: localize('without cloud changes', "No, continue without my working changes") };
+			const withCloudChanges = { label: localize('with cloud changes', 'Yes, continue with my working changes') };
+			const withoutCloudChanges = { label: localize('without cloud changes', 'No, continue without my working changes') };
 			quickpick.items = [withCloudChanges, withoutCloudChanges];
 
 			const continueWithCloudChanges = await new Promise<boolean>((resolve, reject) => {
-				disposables.add(quickpick.onDidAccept(() => {
-					resolve(quickpick.selectedItems[0] === withCloudChanges);
-					disposables.dispose();
-				}));
-				disposables.add(quickpick.onDidHide(() => {
-					reject(new CancellationError());
-					disposables.dispose();
-				}));
+				disposables.add(
+					quickpick.onDidAccept(() => {
+						resolve(quickpick.selectedItems[0] === withCloudChanges);
+						disposables.dispose();
+					})
+				);
+				disposables.add(
+					quickpick.onDidHide(() => {
+						reject(new CancellationError());
+						disposables.dispose();
+					})
+				);
 				quickpick.show();
 			});
 
 			if (!continueWithCloudChanges) {
-				this.telemetryService.publicLog2<EditSessionsAuthCheckEvent, EditSessionsAuthCheckClassification>('continueOn.editSessions.canStore.outcome', { outcome: 'didNotEnableEditSessionsWhenPrompted' });
+				this.telemetryService.publicLog2<EditSessionsAuthCheckEvent, EditSessionsAuthCheckClassification>('continueOn.editSessions.canStore.outcome', {
+					outcome: 'didNotEnableEditSessionsWhenPrompted'
+				});
 				return continueWithCloudChanges;
 			}
 
 			const initialized = await this.editSessionsStorageService.initialize('write');
 			if (!initialized) {
-				this.telemetryService.publicLog2<EditSessionsAuthCheckEvent, EditSessionsAuthCheckClassification>('continueOn.editSessions.canStore.outcome', { outcome: 'didNotEnableEditSessionsWhenPrompted' });
+				this.telemetryService.publicLog2<EditSessionsAuthCheckEvent, EditSessionsAuthCheckClassification>('continueOn.editSessions.canStore.outcome', {
+					outcome: 'didNotEnableEditSessionsWhenPrompted'
+				});
 			}
 			return initialized;
 		}
@@ -905,16 +1119,24 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 					const title = typeof command.title === 'string' ? command.title : command.title.value;
 					const when = ContextKeyExpr.deserialize(contribution.when);
 
-					continueEditSessionOptions.push(new ContinueEditSessionItem(
-						ThemeIcon.isThemeIcon(icon) ? `$(${icon.id}) ${title}` : title,
-						command.id,
-						command.source?.title,
-						when,
-						contribution.documentation
-					));
+					continueEditSessionOptions.push(
+						new ContinueEditSessionItem(
+							ThemeIcon.isThemeIcon(icon) ? `$(${icon.id}) ${title}` : title,
+							command.id,
+							command.source?.title,
+							when,
+							contribution.documentation
+						)
+					);
 
 					if (contribution.qualifiedName) {
-						this.generateStandaloneOptionCommand(command.id, contribution.qualifiedName, contribution.category ?? command.category, when, contribution.remoteGroup);
+						this.generateStandaloneOptionCommand(
+							command.id,
+							contribution.qualifiedName,
+							contribution.category ?? command.category,
+							when,
+							contribution.remoteGroup
+						);
 					}
 				}
 			}
@@ -922,7 +1144,13 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 		});
 	}
 
-	private generateStandaloneOptionCommand(commandId: string, qualifiedName: string, category: string | ILocalizedString | undefined, when: ContextKeyExpression | undefined, remoteGroup: string | undefined) {
+	private generateStandaloneOptionCommand(
+		commandId: string,
+		qualifiedName: string,
+		category: string | ILocalizedString | undefined,
+		when: ContextKeyExpression | undefined,
+		remoteGroup: string | undefined
+	) {
 		const command: IAction2Options = {
 			id: `${continueWorkingOnCommand.id}.${commandId}`,
 			title: { original: qualifiedName, value: qualifiedName },
@@ -934,15 +1162,19 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 		if (!this.registeredCommands.has(command.id)) {
 			this.registeredCommands.add(command.id);
 
-			this._register(registerAction2(class StandaloneContinueOnOption extends Action2 {
-				constructor() {
-					super(command);
-				}
+			this._register(
+				registerAction2(
+					class StandaloneContinueOnOption extends Action2 {
+						constructor() {
+							super(command);
+						}
 
-				async run(accessor: ServicesAccessor): Promise<void> {
-					return accessor.get(ICommandService).executeCommand(continueWorkingOnCommand.id, undefined, commandId);
-				}
-			}));
+						async run(accessor: ServicesAccessor): Promise<void> {
+							return accessor.get(ICommandService).executeCommand(continueWorkingOnCommand.id, undefined, commandId);
+						}
+					}
+				)
+			);
 
 			if (remoteGroup !== undefined) {
 				MenuRegistry.appendMenuItem(MenuId.StatusBarRemoteIndicatorMenu, {
@@ -956,30 +1188,42 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 
 	private registerContinueInLocalFolderAction(): void {
 		const that = this;
-		this._register(registerAction2(class ContinueInLocalFolderAction extends Action2 {
-			constructor() {
-				super(openLocalFolderCommand);
-			}
+		this._register(
+			registerAction2(
+				class ContinueInLocalFolderAction extends Action2 {
+					constructor() {
+						super(openLocalFolderCommand);
+					}
 
-			async run(accessor: ServicesAccessor): Promise<URI | undefined> {
-				const selection = await that.fileDialogService.showOpenDialog({
-					title: localize('continueEditSession.openLocalFolder.title.v2', 'Select a local folder to continue working in'),
-					canSelectFolders: true,
-					canSelectMany: false,
-					canSelectFiles: false,
-					availableFileSystems: [Schemas.file]
-				});
+					async run(accessor: ServicesAccessor): Promise<URI | undefined> {
+						const selection = await that.fileDialogService.showOpenDialog({
+							title: localize('continueEditSession.openLocalFolder.title.v2', 'Select a local folder to continue working in'),
+							canSelectFolders: true,
+							canSelectMany: false,
+							canSelectFiles: false,
+							availableFileSystems: [Schemas.file]
+						});
 
-				return selection?.length !== 1 ? undefined : URI.from({
-					scheme: that.productService.urlProtocol,
-					authority: Schemas.file,
-					path: selection[0].path
-				});
-			}
-		}));
+						return selection?.length !== 1
+							? undefined
+							: URI.from({
+									scheme: that.productService.urlProtocol,
+									authority: Schemas.file,
+									path: selection[0].path
+								});
+					}
+				}
+			)
+		);
 
 		if (getVirtualWorkspaceLocation(this.contextService.getWorkspace()) !== undefined && isNative) {
-			this.generateStandaloneOptionCommand(openLocalFolderCommand.id, localize('continueWorkingOn.existingLocalFolder', 'Continue Working in Existing Local Folder'), undefined, openLocalFolderCommand.precondition, undefined);
+			this.generateStandaloneOptionCommand(
+				openLocalFolderCommand.id,
+				localize('continueWorkingOn.existingLocalFolder', 'Continue Working in Existing Local Folder'),
+				undefined,
+				openLocalFolderCommand.precondition,
+				undefined
+			);
 		}
 	}
 
@@ -987,42 +1231,60 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 		const disposables = new DisposableStore();
 		const quickPick = disposables.add(this.quickInputService.createQuickPick<ContinueEditSessionItem>({ useSeparators: true }));
 
-		const workspaceContext = this.contextService.getWorkbenchState() === WorkbenchState.FOLDER
-			? this.contextService.getWorkspace().folders[0].name
-			: this.contextService.getWorkspace().folders.map((folder) => folder.name).join(', ');
-		quickPick.placeholder = localize('continueEditSessionPick.title.v2', "Select a development environment to continue working on {0} in", `'${workspaceContext}'`);
+		const workspaceContext =
+			this.contextService.getWorkbenchState() === WorkbenchState.FOLDER
+				? this.contextService.getWorkspace().folders[0].name
+				: this.contextService
+						.getWorkspace()
+						.folders.map(folder => folder.name)
+						.join(', ');
+		quickPick.placeholder = localize(
+			'continueEditSessionPick.title.v2',
+			'Select a development environment to continue working on {0} in',
+			`'${workspaceContext}'`
+		);
 		quickPick.items = this.createPickItems();
-		disposables.add(this.extensionService.onDidChangeExtensions(() => {
-			quickPick.items = this.createPickItems();
-		}));
+		disposables.add(
+			this.extensionService.onDidChangeExtensions(() => {
+				quickPick.items = this.createPickItems();
+			})
+		);
 
 		const command = await new Promise<string | undefined>((resolve, reject) => {
-			disposables.add(quickPick.onDidHide(() => {
-				disposables.dispose();
-				resolve(undefined);
-			}));
+			disposables.add(
+				quickPick.onDidHide(() => {
+					disposables.dispose();
+					resolve(undefined);
+				})
+			);
 
-			disposables.add(quickPick.onDidAccept((e) => {
-				const selection = quickPick.activeItems[0].command;
+			disposables.add(
+				quickPick.onDidAccept(e => {
+					const selection = quickPick.activeItems[0].command;
 
-				if (selection === installAdditionalContinueOnOptionsCommand.id) {
-					void this.commandService.executeCommand(installAdditionalContinueOnOptionsCommand.id);
-				} else {
-					resolve(selection);
-					quickPick.hide();
-				}
-			}));
+					if (selection === installAdditionalContinueOnOptionsCommand.id) {
+						void this.commandService.executeCommand(installAdditionalContinueOnOptionsCommand.id);
+					} else {
+						resolve(selection);
+						quickPick.hide();
+					}
+				})
+			);
 
 			quickPick.show();
 
-			disposables.add(quickPick.onDidTriggerItemButton(async (e) => {
-				if (e.item.documentation !== undefined) {
-					const uri = URI.isUri(e.item.documentation) ? URI.parse(e.item.documentation) : await this.commandService.executeCommand<URI>(e.item.documentation);
-					if (uri) {
-						void this.openerService.open(uri, { openExternal: true });
+			disposables.add(
+				quickPick.onDidTriggerItemButton(async e => {
+					if (e.item.documentation !== undefined) {
+						const uri = URI.isUri(e.item.documentation)
+							? URI.parse(e.item.documentation)
+							: await this.commandService.executeCommand<URI>(e.item.documentation);
+						if (uri) {
+							void this.openerService.open(uri, { openExternal: true });
+						}
 					}
-				}
-			}));
+				})
+			);
 		});
 
 		quickPick.dispose();
@@ -1033,9 +1295,14 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 	private async resolveDestination(command: string): Promise<URI | 'noDestinationUri' | undefined> {
 		type EvaluateContinueOnDestinationEvent = { outcome: string; selection: string };
 		type EvaluateContinueOnDestinationClassification = {
-			owner: 'joyceerhl'; comment: 'Reporting the outcome of evaluating a selected Continue On destination option.';
+			owner: 'joyceerhl';
+			comment: 'Reporting the outcome of evaluating a selected Continue On destination option.';
 			selection: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The selected Continue On destination option.' };
-			outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The outcome of evaluating the selected Continue On destination option.' };
+			outcome: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The outcome of evaluating the selected Continue On destination option.';
+			};
 		};
 
 		try {
@@ -1045,40 +1312,62 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
 			// to support extensions which want to be in control
 			// of how the destination is opened
 			if (uri === undefined) {
-				this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>('continueOn.openDestination.outcome', { selection: command, outcome: 'noDestinationUri' });
+				this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>(
+					'continueOn.openDestination.outcome',
+					{ selection: command, outcome: 'noDestinationUri' }
+				);
 				return 'noDestinationUri';
 			}
 
 			if (URI.isUri(uri)) {
-				this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>('continueOn.openDestination.outcome', { selection: command, outcome: 'resolvedUri' });
+				this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>(
+					'continueOn.openDestination.outcome',
+					{ selection: command, outcome: 'resolvedUri' }
+				);
 				return uri;
 			}
 
-			this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>('continueOn.openDestination.outcome', { selection: command, outcome: 'invalidDestination' });
+			this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>(
+				'continueOn.openDestination.outcome',
+				{ selection: command, outcome: 'invalidDestination' }
+			);
 			return undefined;
 		} catch (ex) {
 			if (ex instanceof CancellationError) {
-				this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>('continueOn.openDestination.outcome', { selection: command, outcome: 'cancelled' });
+				this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>(
+					'continueOn.openDestination.outcome',
+					{ selection: command, outcome: 'cancelled' }
+				);
 			} else {
-				this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>('continueOn.openDestination.outcome', { selection: command, outcome: 'unknownError' });
+				this.telemetryService.publicLog2<EvaluateContinueOnDestinationEvent, EvaluateContinueOnDestinationClassification>(
+					'continueOn.openDestination.outcome',
+					{ selection: command, outcome: 'unknownError' }
+				);
 			}
 			return undefined;
 		}
 	}
 
 	private createPickItems(): (ContinueEditSessionItem | IQuickPickSeparator)[] {
-		const items = [...this.continueEditSessionOptions].filter((option) => option.when === undefined || this.contextKeyService.contextMatchesRules(option.when));
+		const items = [...this.continueEditSessionOptions].filter(
+			option => option.when === undefined || this.contextKeyService.contextMatchesRules(option.when)
+		);
 
 		if (getVirtualWorkspaceLocation(this.contextService.getWorkspace()) !== undefined && isNative) {
-			items.push(new ContinueEditSessionItem(
-				'$(folder) ' + localize('continueEditSessionItem.openInLocalFolder.v2', 'Open in Local Folder'),
-				openLocalFolderCommand.id,
-				localize('continueEditSessionItem.builtin', 'Built-in')
-			));
+			items.push(
+				new ContinueEditSessionItem(
+					'$(folder) ' + localize('continueEditSessionItem.openInLocalFolder.v2', 'Open in Local Folder'),
+					openLocalFolderCommand.id,
+					localize('continueEditSessionItem.builtin', 'Built-in')
+				)
+			);
 		}
 
 		const sortedItems: (ContinueEditSessionItem | IQuickPickSeparator)[] = items.sort((item1, item2) => item1.label.localeCompare(item2.label));
-		return sortedItems.concat({ type: 'separator' }, new ContinueEditSessionItem(installAdditionalContinueOnOptionsCommand.title, installAdditionalContinueOnOptionsCommand.id));
+		return sortedItems.concat(
+			{ type: 'separator' },
+			new ContinueEditSessionItem(installAdditionalContinueOnOptionsCommand.title, installAdditionalContinueOnOptionsCommand.id)
+		);
 	}
 }
 
@@ -1091,13 +1380,15 @@ class ContinueEditSessionItem implements IQuickPickItem {
 		public readonly command: string,
 		public readonly description?: string,
 		public readonly when?: ContextKeyExpression,
-		public readonly documentation?: string,
+		public readonly documentation?: string
 	) {
 		if (documentation !== undefined) {
-			this.buttons = [{
-				iconClass: infoButtonClass,
-				tooltip: localize('learnMoreTooltip', 'Learn More'),
-			}];
+			this.buttons = [
+				{
+					iconClass: infoButtonClass,
+					tooltip: localize('learnMoreTooltip', 'Learn More')
+				}
+			];
 		}
 	}
 }
@@ -1121,7 +1412,10 @@ const continueEditSessionExtPoint = ExtensionsRegistry.registerExtensionPoint<IC
 			type: 'object',
 			properties: {
 				command: {
-					description: localize('continueEditSessionExtPoint.command', 'Identifier of the command to execute. The command must be declared in the \'commands\'-section and return a URI representing a different environment where the current edit session can be continued.'),
+					description: localize(
+						'continueEditSessionExtPoint.command',
+						"Identifier of the command to execute. The command must be declared in the 'commands'-section and return a URI representing a different environment where the current edit session can be continued."
+					),
 					type: 'string'
 				},
 				group: {
@@ -1129,11 +1423,17 @@ const continueEditSessionExtPoint = ExtensionsRegistry.registerExtensionPoint<IC
 					type: 'string'
 				},
 				qualifiedName: {
-					description: localize('continueEditSessionExtPoint.qualifiedName', 'A fully qualified name for this item which is used for display in menus.'),
+					description: localize(
+						'continueEditSessionExtPoint.qualifiedName',
+						'A fully qualified name for this item which is used for display in menus.'
+					),
 					type: 'string'
 				},
 				description: {
-					description: localize('continueEditSessionExtPoint.description', "The url, or a command that returns the url, to the option's documentation page."),
+					description: localize(
+						'continueEditSessionExtPoint.description',
+						"The url, or a command that returns the url, to the option's documentation page."
+					),
 					type: 'string'
 				},
 				remoteGroup: {
@@ -1160,41 +1460,56 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 		'workbench.experimental.cloudChanges.autoStore': {
 			enum: ['onShutdown', 'off'],
 			enumDescriptions: [
-				localize('autoStoreWorkingChanges.onShutdown', "Automatically store current working changes in the cloud on window close."),
-				localize('autoStoreWorkingChanges.off', "Never attempt to automatically store working changes in the cloud.")
+				localize('autoStoreWorkingChanges.onShutdown', 'Automatically store current working changes in the cloud on window close.'),
+				localize('autoStoreWorkingChanges.off', 'Never attempt to automatically store working changes in the cloud.')
 			],
 			'type': 'string',
 			'tags': ['experimental', 'usesOnlineServices'],
 			'default': 'off',
-			'markdownDescription': localize('autoStoreWorkingChangesDescription', "Controls whether to automatically store available working changes in the cloud for the current workspace. This setting has no effect in the web."),
+			'markdownDescription': localize(
+				'autoStoreWorkingChangesDescription',
+				'Controls whether to automatically store available working changes in the cloud for the current workspace. This setting has no effect in the web.'
+			)
 		},
 		'workbench.cloudChanges.autoResume': {
 			enum: ['onReload', 'off'],
 			enumDescriptions: [
-				localize('autoResumeWorkingChanges.onReload', "Automatically resume available working changes from the cloud on window reload."),
-				localize('autoResumeWorkingChanges.off', "Never attempt to resume working changes from the cloud.")
+				localize('autoResumeWorkingChanges.onReload', 'Automatically resume available working changes from the cloud on window reload.'),
+				localize('autoResumeWorkingChanges.off', 'Never attempt to resume working changes from the cloud.')
 			],
 			'type': 'string',
 			'tags': ['usesOnlineServices'],
 			'default': 'onReload',
-			'markdownDescription': localize('autoResumeWorkingChanges', "Controls whether to automatically resume available working changes stored in the cloud for the current workspace."),
+			'markdownDescription': localize(
+				'autoResumeWorkingChanges',
+				'Controls whether to automatically resume available working changes stored in the cloud for the current workspace.'
+			)
 		},
 		'workbench.cloudChanges.continueOn': {
 			enum: ['prompt', 'off'],
 			enumDescriptions: [
 				localize('continueOnCloudChanges.promptForAuth', 'Prompt the user to sign in to store working changes in the cloud with Continue Working On.'),
-				localize('continueOnCloudChanges.off', 'Do not store working changes in the cloud with Continue Working On unless the user has already turned on Cloud Changes.')
+				localize(
+					'continueOnCloudChanges.off',
+					'Do not store working changes in the cloud with Continue Working On unless the user has already turned on Cloud Changes.'
+				)
 			],
 			type: 'string',
 			tags: ['usesOnlineServices'],
 			default: 'prompt',
-			markdownDescription: localize('continueOnCloudChanges', 'Controls whether to prompt the user to store working changes in the cloud when using Continue Working On.')
+			markdownDescription: localize(
+				'continueOnCloudChanges',
+				'Controls whether to prompt the user to store working changes in the cloud when using Continue Working On.'
+			)
 		},
 		'workbench.experimental.cloudChanges.partialMatches.enabled': {
 			'type': 'boolean',
 			'tags': ['experimental', 'usesOnlineServices'],
 			'default': false,
-			'markdownDescription': localize('cloudChangesPartialMatchesEnabled', "Controls whether to surface cloud changes which partially match the current session.")
+			'markdownDescription': localize(
+				'cloudChangesPartialMatchesEnabled',
+				'Controls whether to surface cloud changes which partially match the current session.'
+			)
 		}
 	}
 });

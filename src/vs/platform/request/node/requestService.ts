@@ -23,13 +23,13 @@ import { Agent, getProxyAgent } from './proxy.js';
 import { createGunzip } from 'zlib';
 
 const TRANSIENT_ERROR_CODES = new Set([
-	'EAI_AGAIN',     // DNS lookup timed out
-	'ECONNREFUSED',  // Connection refused by server
-	'EHOSTDOWN',     // Host is down
-	'EHOSTUNREACH',  // No route to host
-	'ENETDOWN',      // Network is down
-	'ENETUNREACH',   // Network is unreachable
-	'EPROTO'         // Protocol error (TLS/SSL handshake failure)
+	'EAI_AGAIN', // DNS lookup timed out
+	'ECONNREFUSED', // Connection refused by server
+	'EHOSTDOWN', // Host is down
+	'EHOSTUNREACH', // No route to host
+	'ENETDOWN', // Network is down
+	'ENETUNREACH', // Network is unreachable
+	'EPROTO' // Protocol error (TLS/SSL handshake failure)
 ]);
 
 const IDEMPOTENT_HTTP_METHODS_REGEX = /^(GET|HEAD|OPTIONS)$/i;
@@ -59,7 +59,6 @@ export interface NodeRequestOptions extends IRequestOptions {
  * or configured proxy settings.
  */
 export class RequestService extends AbstractRequestService implements IRequestService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private proxyUrl?: string;
@@ -71,15 +70,17 @@ export class RequestService extends AbstractRequestService implements IRequestSe
 		private readonly machine: 'local' | 'remote',
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@INativeEnvironmentService private readonly environmentService: INativeEnvironmentService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super(logService);
 		this.configure();
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('http')) {
-				this.configure();
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('http')) {
+					this.configure();
+				}
+			})
+		);
 	}
 
 	private configure() {
@@ -143,7 +144,7 @@ export class RequestService extends AbstractRequestService implements IRequestSe
 		const proxyAgent = await import('@vscode/proxy-agent');
 		return proxyAgent.loadSystemCertificates({
 			loadSystemCertificatesFromNode: () => this.getConfigValue<boolean>('http.systemCertificatesNode', systemCertificatesNodeDefault),
-			log: this.logService,
+			log: this.logService
 		});
 	}
 
@@ -160,8 +161,7 @@ export async function lookupKerberosAuthorization(urlStr: string, spnConfig: str
 	const importKerberos = await import('kerberos');
 	const kerberos = importKerberos.default || importKerberos;
 	const url = new URL(urlStr);
-	const spn = spnConfig
-		|| (process.platform === 'win32' ? `HTTP/${url.hostname}` : `HTTP@${url.hostname}`);
+	const spn = spnConfig || (process.platform === 'win32' ? `HTTP/${url.hostname}` : `HTTP@${url.hostname}`);
 	logService.debug(`${logPrefix} Kerberos authentication lookup`, `proxyURL:${url}`, `spn:${spn}`);
 	const client = await kerberos.initializeClient(spn);
 	return client.step('');
@@ -242,17 +242,22 @@ export async function nodeRequest(options: NodeRequestOptions, token: Cancellati
 async function nodeRequestAttempt(options: NodeRequestOptions, token: CancellationToken): Promise<IRequestContext> {
 	return Promises.withAsyncBody<IRequestContext>(async (resolve, reject) => {
 		const endpoint = parseUrl(options.url!);
-		const hasOriginCredentials = !!endpoint.auth || options.user !== undefined || options.password !== undefined
-			|| Object.keys(options.headers ?? {}).some(name => ORIGIN_CREDENTIAL_HEADERS.has(name.toLowerCase()));
+		const hasOriginCredentials =
+			!!endpoint.auth ||
+			options.user !== undefined ||
+			options.password !== undefined ||
+			Object.keys(options.headers ?? {}).some(name => ORIGIN_CREDENTIAL_HEADERS.has(name.toLowerCase()));
 		const manualRedirects = !options.isChromiumNetwork || isNumber(options.followRedirects) || hasOriginCredentials;
 		const followRedirects = isNumber(options.followRedirects) ? options.followRedirects : options.isChromiumNetwork ? 20 : 3;
-		const rawRequest = options.getRawRequest
-			? options.getRawRequest(options)
-			: await getNodeRequest(options);
+		const rawRequest = options.getRawRequest ? options.getRawRequest(options) : await getNodeRequest(options);
 
-		const opts: https.RequestOptions & { cache?: 'default' | 'no-store' | 'reload' | 'no-cache' | 'force-cache' | 'only-if-cached'; redirect?: 'manual'; url?: string } = {
+		const opts: https.RequestOptions & {
+			cache?: 'default' | 'no-store' | 'reload' | 'no-cache' | 'force-cache' | 'only-if-cached';
+			redirect?: 'manual';
+			url?: string;
+		} = {
 			hostname: endpoint.hostname,
-			port: endpoint.port ? parseInt(endpoint.port) : (endpoint.protocol === 'https:' ? 443 : 80),
+			port: endpoint.port ? parseInt(endpoint.port) : endpoint.protocol === 'https:' ? 443 : 80,
 			protocol: endpoint.protocol,
 			path: endpoint.path,
 			method: options.type || 'GET',
@@ -278,21 +283,25 @@ async function nodeRequestAttempt(options: NodeRequestOptions, token: Cancellati
 		}
 
 		const followRedirect = (statusCode: number | undefined, location: string | undefined, method = options.type): boolean => {
-			const target = statusCode && statusCode >= 300 && statusCode < 400 && followRedirects > 0 && location
-				? resolveRedirectTarget(options.url!, location)
-				: undefined;
+			const target =
+				statusCode && statusCode >= 300 && statusCode < 400 && followRedirects > 0 && location
+					? resolveRedirectTarget(options.url!, location)
+					: undefined;
 			if (target) {
 				const removeBody = method !== (options.type || 'GET') && (method === 'GET' || method === 'HEAD');
-				nodeRequest({
-					...options,
-					url: target.url,
-					type: method,
-					data: removeBody ? undefined : options.data,
-					followRedirects: followRedirects - 1,
-					headers: stripRedirectHeaders(options.headers, target.crossOrigin, removeBody),
-					user: target.crossOrigin ? undefined : options.user,
-					password: target.crossOrigin ? undefined : options.password
-				}, token).then(resolve, reject);
+				nodeRequest(
+					{
+						...options,
+						url: target.url,
+						type: method,
+						data: removeBody ? undefined : options.data,
+						followRedirects: followRedirects - 1,
+						headers: stripRedirectHeaders(options.headers, target.crossOrigin, removeBody),
+						user: target.crossOrigin ? undefined : options.user,
+						password: target.crossOrigin ? undefined : options.password
+					},
+					token
+				).then(resolve, reject);
 				return true;
 			}
 			return false;
@@ -311,7 +320,7 @@ async function nodeRequestAttempt(options: NodeRequestOptions, token: Cancellati
 				// Refs https://source.chromium.org/chromium/chromium/src/+/main:net/url_request/url_request_http_job.cc;l=1266-1318
 				if (!options.isChromiumNetwork && res.headers['content-encoding'] === 'gzip') {
 					// Unlike pipe(), pipeline() fails the decompressed stream when the response is cut short. Errors reach readers through that stream.
-					stream = pipeline(res, createGunzip(), () => { });
+					stream = pipeline(res, createGunzip(), () => {});
 				}
 
 				body = stream;

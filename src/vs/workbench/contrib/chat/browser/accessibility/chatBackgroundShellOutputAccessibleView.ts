@@ -35,7 +35,7 @@ export class ChatBackgroundShellOutputAccessibleView implements IAccessibleViewI
 					chatWidgetService.lastFocusedWidget?.focusInput();
 				}
 			},
-			AccessibilityVerbositySettingId.TerminalChatOutput,
+			AccessibilityVerbositySettingId.TerminalChatOutput
 		);
 	}
 }

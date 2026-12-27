@@ -41,7 +41,6 @@ export interface CellOutputMetadata {
 	__isJson?: boolean;
 }
 
-
 /**
  * Metadata we store in VS Code cells.
  * This contains the original metadata from the Jupyter cells.
@@ -49,7 +48,7 @@ export interface CellOutputMetadata {
 export interface CellMetadata {
 	/**
 	 * Cell id for notebooks created with the new 4.5 version of nbformat.
-	*/
+	 */
 	id?: string;
 	/**
 	 * Stores attachments for cells.
@@ -64,8 +63,6 @@ export interface CellMetadata {
 	 */
 	execution_count?: number | null;
 }
-
-
 
 type KeysOfUnionType<T> = T extends T ? keyof T : never;
 type FilterType<T, TTest> = T extends TTest ? T : never;
@@ -90,7 +87,10 @@ type MakeOptionalAndBool<T extends object> = { [K in keyof T]?: boolean };
  * }
  * ```
  */
-export function hasKey<T extends object, TKeys>(x: T, key: TKeys & MakeOptionalAndBool<T>): x is FilterType<T, { [K in KeysOfUnionType<T> & keyof TKeys]: unknown }> {
+export function hasKey<T extends object, TKeys>(
+	x: T,
+	key: TKeys & MakeOptionalAndBool<T>
+): x is FilterType<T, { [K in KeysOfUnionType<T> & keyof TKeys]: unknown }> {
 	for (const k in key) {
 		if (!(k in x)) {
 			return false;

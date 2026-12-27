@@ -66,7 +66,12 @@ const ttPolicy = ((): ReturnType<typeof createTrustedTypesPolicy> => {
 	// when available.
 	// Refs https://github.com/microsoft/vscode/issues/222193
 	const workerGlobalThis = globalThis as WorkerGlobalWithPolicy;
-	if (typeof self === 'object' && self.constructor && self.constructor.name === 'DedicatedWorkerGlobalScope' && workerGlobalThis.workerttPolicy !== undefined) {
+	if (
+		typeof self === 'object' &&
+		self.constructor &&
+		self.constructor.name === 'DedicatedWorkerGlobalScope' &&
+		workerGlobalThis.workerttPolicy !== undefined
+	) {
 		return workerGlobalThis.workerttPolicy;
 	} else {
 		return createTrustedTypesPolicy('defaultWorkerFactory', { createScriptURL: value => value });
@@ -77,7 +82,7 @@ export function createBlobWorker(blobUrl: string, options?: WorkerOptions): Work
 	if (!blobUrl.startsWith('blob:')) {
 		throw new URIError('Not a blob-url: ' + blobUrl);
 	}
-	return new Worker(ttPolicy ? ttPolicy.createScriptURL(blobUrl) as unknown as string : blobUrl, { ...options, type: 'module' });
+	return new Worker(ttPolicy ? (ttPolicy.createScriptURL(blobUrl) as unknown as string) : blobUrl, { ...options, type: 'module' });
 }
 
 function getWorkerBootstrapUrl(label: string, workerScriptUrl: string, workerLoadingFailedErrorMessage: string | undefined): string {
@@ -87,9 +92,7 @@ function getWorkerBootstrapUrl(label: string, workerScriptUrl: string, workerLoa
 	} else {
 		const start = workerScriptUrl.lastIndexOf('?');
 		const end = workerScriptUrl.lastIndexOf('#', start);
-		const params = start > 0
-			? new URLSearchParams(workerScriptUrl.substring(start + 1, ~end ? end : undefined))
-			: new URLSearchParams();
+		const params = start > 0 ? new URLSearchParams(workerScriptUrl.substring(start + 1, ~end ? end : undefined)) : new URLSearchParams();
 
 		COI.addSearchParam(params, true, true);
 		const search = params.toString();
@@ -103,22 +106,27 @@ function getWorkerBootstrapUrl(label: string, workerScriptUrl: string, workerLoa
 	// In below blob code, we are using JSON.stringify to ensure the passed
 	// in values are not breaking our script. The values may contain string
 	// terminating characters (such as ' or ").
-	const blob = new Blob([coalesce([
-		`/*${label}*/`,
-		`globalThis._VSCODE_NLS_MESSAGES = ${JSON.stringify(getNLSMessages())};`,
-		`globalThis._VSCODE_NLS_LANGUAGE = ${JSON.stringify(getNLSLanguage())};`,
-		`globalThis._VSCODE_FILE_ROOT = ${JSON.stringify(globalThis._VSCODE_FILE_ROOT)};`,
-		`globalThis._VSCODE_PRODUCT_JSON = ${JSON.stringify(globalThis._VSCODE_PRODUCT_JSON)};`,
-		`const ttPolicy = globalThis.trustedTypes?.createPolicy('defaultWorkerFactory', { createScriptURL: value => value });`,
-		`globalThis.workerttPolicy = ttPolicy;`,
+	const blob = new Blob(
+		[
+			coalesce([
+				`/*${label}*/`,
+				`globalThis._VSCODE_NLS_MESSAGES = ${JSON.stringify(getNLSMessages())};`,
+				`globalThis._VSCODE_NLS_LANGUAGE = ${JSON.stringify(getNLSLanguage())};`,
+				`globalThis._VSCODE_FILE_ROOT = ${JSON.stringify(globalThis._VSCODE_FILE_ROOT)};`,
+				`globalThis._VSCODE_PRODUCT_JSON = ${JSON.stringify(globalThis._VSCODE_PRODUCT_JSON)};`,
+				`const ttPolicy = globalThis.trustedTypes?.createPolicy('defaultWorkerFactory', { createScriptURL: value => value });`,
+				`globalThis.workerttPolicy = ttPolicy;`,
 
-		workerLoadingFailedErrorMessage ? 'try {' : '',
-		`await import(ttPolicy?.createScriptURL(${JSON.stringify(workerScriptUrl)}) ?? ${JSON.stringify(workerScriptUrl)});`,
-		workerLoadingFailedErrorMessage ? `} catch (err) { console.error(${JSON.stringify(workerLoadingFailedErrorMessage)}, err); throw err; }` : '',
+				workerLoadingFailedErrorMessage ? 'try {' : '',
+				`await import(ttPolicy?.createScriptURL(${JSON.stringify(workerScriptUrl)}) ?? ${JSON.stringify(workerScriptUrl)});`,
+				workerLoadingFailedErrorMessage ? `} catch (err) { console.error(${JSON.stringify(workerLoadingFailedErrorMessage)}, err); throw err; }` : '',
 
-		`globalThis.postMessage({ type: 'vscode-worker-ready' });`,
-		`/*${label}*/`
-	]).join('')], { type: 'application/javascript' });
+				`globalThis.postMessage({ type: 'vscode-worker-ready' });`,
+				`/*${label}*/`
+			]).join('')
+		],
+		{ type: 'application/javascript' }
+	);
 	return URL.createObjectURL(blob);
 }
 
@@ -156,26 +164,28 @@ export class WebWorker extends Disposable implements IWebWorker {
 		const errorHandler = (ev: ErrorEvent) => {
 			this._onError.fire(ev);
 		};
-		this.worker.then((w) => {
-			w.onmessage = (ev) => {
+		this.worker.then(w => {
+			w.onmessage = ev => {
 				this._onMessage.fire(ev.data);
 			};
-			w.onmessageerror = (ev) => {
+			w.onmessageerror = ev => {
 				this._onError.fire(ev);
 			};
 			if (typeof w.addEventListener === 'function') {
 				w.addEventListener('error', errorHandler);
 			}
 		});
-		this._register(toDisposable(() => {
-			this.worker?.then(w => {
-				w.onmessage = null;
-				w.onmessageerror = null;
-				w.removeEventListener('error', errorHandler);
-				w.terminate();
-			});
-			this.worker = null;
-		}));
+		this._register(
+			toDisposable(() => {
+				this.worker?.then(w => {
+					w.onmessage = null;
+					w.onmessageerror = null;
+					w.removeEventListener('error', errorHandler);
+					w.terminate();
+				});
+				this.worker = null;
+			})
+		);
 	}
 
 	public getId(): number {

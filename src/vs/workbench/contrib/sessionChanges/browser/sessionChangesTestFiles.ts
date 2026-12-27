@@ -14,8 +14,19 @@ import { URI } from '../../../../base/common/uri.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { parseChangesetUri } from '../../../../platform/agentHost/common/changesetUri.js';
-import { GITHUB_REMOTE_FILE_SCHEME, IChat, ISession, ISessionChangeset, ISessionFileChange, SESSION_CHANGES_CHANGESET_ID } from '../../../services/sessions/common/session.js';
-import { DEFAULT_SESSIONS_CHANGES_TEST_FILE_PATTERNS, observableSessionChangesTestFilesSeparated, SESSIONS_CHANGES_TEST_FILE_PATTERNS_SETTING } from '../../sessions/common/changes.js';
+import {
+	GITHUB_REMOTE_FILE_SCHEME,
+	IChat,
+	ISession,
+	ISessionChangeset,
+	ISessionFileChange,
+	SESSION_CHANGES_CHANGESET_ID
+} from '../../../services/sessions/common/session.js';
+import {
+	DEFAULT_SESSIONS_CHANGES_TEST_FILE_PATTERNS,
+	observableSessionChangesTestFilesSeparated,
+	SESSIONS_CHANGES_TEST_FILE_PATTERNS_SETTING
+} from '../../sessions/common/changes.js';
 import { getChangesEditorFileResource } from './changesEditorLabels.js';
 
 /** Session changes split into regular files and, while separation is enabled, test files. */
@@ -29,21 +40,19 @@ export function getChangesetWorkingDirectories(
 	session: ISession | undefined,
 	chat: IChat | undefined,
 	changeset: ISessionChangeset | undefined,
-	reader: IReader,
+	reader: IReader
 ): readonly URI[] {
 	// A peer chat can publish its own `session` changeset whose resource is owned by the chat (`sessionUri === undefined`),
 	// while a session-wide `session` changeset has no chat owner.
-	const isSessionOwned = changeset?.id === SESSION_CHANGES_CHANGESET_ID
-		&& (!changeset.resource || parseChangesetUri(changeset.resource.toString())?.sessionUri !== undefined);
-	const workspace = isSessionOwned
-		? session?.workspace?.read(reader)
-		: (chat?.workspace?.read(reader) ?? session?.workspace?.read(reader));
+	const isSessionOwned =
+		changeset?.id === SESSION_CHANGES_CHANGESET_ID && (!changeset.resource || parseChangesetUri(changeset.resource.toString())?.sessionUri !== undefined);
+	const workspace = isSessionOwned ? session?.workspace?.read(reader) : (chat?.workspace?.read(reader) ?? session?.workspace?.read(reader));
 	return workspace?.folders.map(folder => folder.workingDirectory) ?? [];
 }
 
 /** The enabled patterns of a test file patterns setting value; other values use the default patterns. */
 function getTestFileExpression(value: unknown): IExpression {
-	const patterns = isObject(value) ? value as Record<string, unknown> : DEFAULT_SESSIONS_CHANGES_TEST_FILE_PATTERNS;
+	const patterns = isObject(value) ? (value as Record<string, unknown>) : DEFAULT_SESSIONS_CHANGES_TEST_FILE_PATTERNS;
 	const expression: IExpression = Object.create(null);
 	for (const [pattern, enabled] of Object.entries(patterns)) {
 		if (enabled === true) {
@@ -57,20 +66,18 @@ const MAX_CACHED_MATCHERS = 64;
 
 /** Applies the shared test-file separation preference to session changes. */
 export class SessionChangesTestFileSeparator extends Disposable {
-
 	private readonly _testFilesSeparated: IObservable<boolean>;
 	private readonly _testFilePatternsChanged: IObservable<void>;
 	private readonly _matchers = new Map<string, ParsedExpression>();
 
 	constructor(
 		private readonly _configurationService: IConfigurationService,
-		storageService: IStorageService,
+		storageService: IStorageService
 	) {
 		super();
 		this._testFilesSeparated = observableSessionChangesTestFilesSeparated(this, storageService, this._store);
-		const onDidChangeTestFilePatterns = Event.filter(
-			_configurationService.onDidChangeConfiguration,
-			event => event.affectsConfiguration(SESSIONS_CHANGES_TEST_FILE_PATTERNS_SETTING),
+		const onDidChangeTestFilePatterns = Event.filter(_configurationService.onDidChangeConfiguration, event =>
+			event.affectsConfiguration(SESSIONS_CHANGES_TEST_FILE_PATTERNS_SETTING)
 		);
 		this._register(onDidChangeTestFilePatterns(() => this._matchers.clear()));
 		this._testFilePatternsChanged = observableSignalFromEvent(this, onDidChangeTestFilePatterns);
@@ -95,7 +102,9 @@ export class SessionChangesTestFileSeparator extends Disposable {
 	private _isTestFile(change: ISessionFileChange, workingDirectories: readonly URI[]): boolean {
 		const resource = getChangesEditorFileResource(change);
 		const configResource = getTestFileConfigResource(resource, workingDirectories);
-		const expression = getTestFileExpression(this._configurationService.getValue(SESSIONS_CHANGES_TEST_FILE_PATTERNS_SETTING, { resource: configResource }));
+		const expression = getTestFileExpression(
+			this._configurationService.getValue(SESSIONS_CHANGES_TEST_FILE_PATTERNS_SETTING, { resource: configResource })
+		);
 		const key = JSON.stringify(expression);
 		let matcher = this._matchers.get(key);
 		if (!matcher) {

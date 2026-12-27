@@ -12,7 +12,6 @@ import { canceled } from '../../../base/common/errors.js';
 import { DeferredPromise } from '../../../base/common/async.js';
 
 class TunnelData extends Disposable implements IAddressProvider {
-
 	private _address: IAddress | null;
 	private _addressPromise: DeferredPromise<IAddress> | null;
 
@@ -56,14 +55,14 @@ export class SharedProcessTunnelService extends Disposable implements ISharedPro
 
 	constructor(
 		@ISharedTunnelsService private readonly _tunnelService: ISharedTunnelsService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 	}
 
 	public override dispose(): void {
 		super.dispose();
-		this._tunnels.forEach((tunnel) => tunnel.dispose());
+		this._tunnels.forEach(tunnel => tunnel.dispose());
 	}
 
 	async createTunnel(): Promise<{ id: string }> {
@@ -71,11 +70,21 @@ export class SharedProcessTunnelService extends Disposable implements ISharedPro
 		return { id };
 	}
 
-	async startTunnel(authority: string, id: string, tunnelRemoteHost: string, tunnelRemotePort: number, tunnelLocalHost: string, tunnelLocalPort: number | undefined, elevateIfNeeded: boolean | undefined): Promise<ISharedProcessTunnel> {
+	async startTunnel(
+		authority: string,
+		id: string,
+		tunnelRemoteHost: string,
+		tunnelRemotePort: number,
+		tunnelLocalHost: string,
+		tunnelLocalPort: number | undefined,
+		elevateIfNeeded: boolean | undefined
+	): Promise<ISharedProcessTunnel> {
 		const tunnelData = new TunnelData();
 
-		const tunnel = await Promise.resolve(this._tunnelService.openTunnel(authority, tunnelData, tunnelRemoteHost, tunnelRemotePort, tunnelLocalHost, tunnelLocalPort, elevateIfNeeded));
-		if (!tunnel || (typeof tunnel === 'string')) {
+		const tunnel = await Promise.resolve(
+			this._tunnelService.openTunnel(authority, tunnelData, tunnelRemoteHost, tunnelRemotePort, tunnelLocalHost, tunnelLocalPort, elevateIfNeeded)
+		);
+		if (!tunnel || typeof tunnel === 'string') {
 			this._logService.info(`[SharedProcessTunnelService] Could not create a tunnel to ${tunnelRemoteHost}:${tunnelRemotePort} (remote).`);
 			tunnelData.dispose();
 			throw new Error(typeof tunnel === 'string' ? tunnel : `Could not create tunnel`);
@@ -91,7 +100,9 @@ export class SharedProcessTunnelService extends Disposable implements ISharedPro
 		tunnelData.setTunnel(tunnel);
 		this._tunnels.set(id, tunnelData);
 
-		this._logService.info(`[SharedProcessTunnelService] Created tunnel ${id}: ${tunnel.localAddress} (local) to ${tunnelRemoteHost}:${tunnelRemotePort} (remote).`);
+		this._logService.info(
+			`[SharedProcessTunnelService] Created tunnel ${id}: ${tunnel.localAddress} (local) to ${tunnelRemoteHost}:${tunnelRemotePort} (remote).`
+		);
 		const result: ISharedProcessTunnel = {
 			tunnelLocalPort: tunnel.tunnelLocalPort,
 			localAddress: tunnel.localAddress

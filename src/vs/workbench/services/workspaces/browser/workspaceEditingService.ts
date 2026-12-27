@@ -26,7 +26,6 @@ import { IUserDataProfileService } from '../../userDataProfile/common/userDataPr
 import { ILogService } from '../../../../platform/log/common/log.js';
 
 export class BrowserWorkspaceEditingService extends AbstractWorkspaceEditingService {
-
 	constructor(
 		@IJSONEditingService jsonEditingService: IJSONEditingService,
 		@IWorkspaceContextService contextService: IEditableWorkspaceContextService,
@@ -46,16 +45,35 @@ export class BrowserWorkspaceEditingService extends AbstractWorkspaceEditingServ
 		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
 		@ILogService logService: ILogService,
 		@IWorkspaceFolderLocationService workspaceFolderLocationService: IWorkspaceFolderLocationService,
-		@IWorkspaceTrustEnablementService workspaceTrustEnablementService: IWorkspaceTrustEnablementService,
+		@IWorkspaceTrustEnablementService workspaceTrustEnablementService: IWorkspaceTrustEnablementService
 	) {
-		super(jsonEditingService, contextService, configurationService, notificationService, commandService, fileService, textFileService, workspacesService, environmentService, fileDialogService, dialogService, hostService, uriIdentityService, workspaceTrustManagementService, userDataProfilesService, userDataProfileService, logService, workspaceFolderLocationService, workspaceTrustEnablementService);
+		super(
+			jsonEditingService,
+			contextService,
+			configurationService,
+			notificationService,
+			commandService,
+			fileService,
+			textFileService,
+			workspacesService,
+			environmentService,
+			fileDialogService,
+			dialogService,
+			hostService,
+			uriIdentityService,
+			workspaceTrustManagementService,
+			userDataProfilesService,
+			userDataProfileService,
+			logService,
+			workspaceFolderLocationService,
+			workspaceTrustEnablementService
+		);
 	}
 
 	async enterWorkspace(workspaceUri: URI): Promise<void> {
 		const oldWorkspace = toWorkspaceIdentifier(this.contextService.getWorkspace());
 		const result = await this.doEnterWorkspace(workspaceUri);
 		if (result) {
-
 			// Fire event to allow participants to join
 			// and possibly migrate data into this workspace
 			await this.fireDidEnterWorkspace(oldWorkspace, result.workspace);

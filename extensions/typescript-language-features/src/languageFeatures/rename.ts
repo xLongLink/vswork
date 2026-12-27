@@ -16,27 +16,24 @@ import FileConfigurationManager from './fileConfigurationManager';
 import { conditionalRegistration, requireSomeCapability } from './util/dependentRegistration';
 import { LanguageDescription } from '../configuration/languageDescription';
 
-type RenameResponse = {
-	readonly type: 'rename';
-	readonly body: Proto.RenameResponseBody;
-} | {
-	readonly type: 'jsxLinkedEditing';
-	readonly spans: readonly Proto.TextSpan[];
-};
+type RenameResponse =
+	| {
+			readonly type: 'rename';
+			readonly body: Proto.RenameResponseBody;
+	  }
+	| {
+			readonly type: 'jsxLinkedEditing';
+			readonly spans: readonly Proto.TextSpan[];
+	  };
 
 class TypeScriptRenameProvider implements vscode.RenameProvider {
-
 	public constructor(
 		private readonly language: LanguageDescription,
 		private readonly client: ITypeScriptServiceClient,
 		private readonly fileConfigurationManager: FileConfigurationManager
-	) { }
+	) {}
 
-	public async prepareRename(
-		document: vscode.TextDocument,
-		position: vscode.Position,
-		token: vscode.CancellationToken
-	): Promise<vscode.Range | undefined> {
+	public async prepareRename(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken): Promise<vscode.Range | undefined> {
 		const response = await this.execRename(document, position, token);
 		if (!response) {
 			return undefined;
@@ -51,9 +48,7 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
 				return typeConverters.Range.fromTextSpan(renameInfo.triggerSpan);
 			}
 			case 'jsxLinkedEditing': {
-				return response.spans
-					.map(typeConverters.Range.fromTextSpan)
-					.find(range => range.contains(position));
+				return response.spans.map(typeConverters.Range.fromTextSpan).find(range => range.contains(position));
 			}
 		}
 	}
@@ -86,33 +81,35 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
 					if (edits) {
 						return edits;
 					} else {
-						return Promise.reject<vscode.WorkspaceEdit>(vscode.l10n.t("An error occurred while renaming file"));
+						return Promise.reject<vscode.WorkspaceEdit>(vscode.l10n.t('An error occurred while renaming file'));
 					}
 				}
 
 				return this.updateLocs(response.body.locs, newName);
 			}
 			case 'jsxLinkedEditing': {
-				return this.updateLocs([{
-					file,
-					locs: response.spans.map((span): Proto.RenameTextSpan => ({ ...span })),
-				}], newName);
+				return this.updateLocs(
+					[
+						{
+							file,
+							locs: response.spans.map((span): Proto.RenameTextSpan => ({ ...span }))
+						}
+					],
+					newName
+				);
 			}
 		}
 	}
 
-	public async execRename(
-		document: vscode.TextDocument,
-		position: vscode.Position,
-		token: vscode.CancellationToken
-	): Promise<RenameResponse | undefined> {
+	public async execRename(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken): Promise<RenameResponse | undefined> {
 		const file = this.client.toOpenTsFilePath(document);
 		if (!file) {
 			return undefined;
 		}
 
 		// Prefer renaming matching jsx tag when available
-		if (this.client.apiVersion.gte(API.v510) &&
+		if (
+			this.client.apiVersion.gte(API.v510) &&
 			readUnifiedConfig<boolean>('preferences.renameMatchingJsxTags', true, { scope: document, fallbackSection: this.language.id }) &&
 			this.looksLikePotentialJsxTagContext(document, position)
 		) {
@@ -150,16 +147,12 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
 		return /\<\/?\s*[\w\d_$.]*$/.test(prefix);
 	}
 
-	private updateLocs(
-		locations: ReadonlyArray<Proto.SpanGroup>,
-		newName: string
-	) {
+	private updateLocs(locations: ReadonlyArray<Proto.SpanGroup>, newName: string) {
 		const edit = new vscode.WorkspaceEdit();
 		for (const spanGroup of locations) {
 			const resource = this.client.toResource(spanGroup.file);
 			for (const textSpan of spanGroup.locs) {
-				edit.replace(resource, typeConverters.Range.fromTextSpan(textSpan),
-					(textSpan.prefixText || '') + newName + (textSpan.suffixText || ''));
+				edit.replace(resource, typeConverters.Range.fromTextSpan(textSpan), (textSpan.prefixText || '') + newName + (textSpan.suffixText || ''));
 			}
 		}
 		return edit;
@@ -169,13 +162,12 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
 		fileToRename: string,
 		fullDisplayName: string,
 		newName: string,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<vscode.WorkspaceEdit | undefined> {
 		// Make sure we preserve file extension if extension is unchanged or none provided
 		if (!path.extname(newName)) {
 			newName += path.extname(fileToRename);
-		}
-		else if (path.extname(newName) === path.extname(fullDisplayName)) {
+		} else if (path.extname(newName) === path.extname(fullDisplayName)) {
 			newName = newName.slice(0, newName.length - path.extname(newName).length) + path.extname(fileToRename);
 		}
 
@@ -185,7 +177,7 @@ class TypeScriptRenameProvider implements vscode.RenameProvider {
 		const args: Proto.GetEditsForFileRenameRequestArgs & { file: string } = {
 			file: fileToRename,
 			oldFilePath: fileToRename,
-			newFilePath: newFilePath,
+			newFilePath: newFilePath
 		};
 		const response = await this.client.execute('getEditsForFileRename', args, token);
 		if (response.type !== 'response' || !response.body) {
@@ -202,12 +194,9 @@ export function register(
 	selector: DocumentSelector,
 	language: LanguageDescription,
 	client: ITypeScriptServiceClient,
-	fileConfigurationManager: FileConfigurationManager,
+	fileConfigurationManager: FileConfigurationManager
 ) {
-	return conditionalRegistration([
-		requireSomeCapability(client, ClientCapability.Semantic),
-	], () => {
-		return vscode.languages.registerRenameProvider(selector.semantic,
-			new TypeScriptRenameProvider(language, client, fileConfigurationManager));
+	return conditionalRegistration([requireSomeCapability(client, ClientCapability.Semantic)], () => {
+		return vscode.languages.registerRenameProvider(selector.semantic, new TypeScriptRenameProvider(language, client, fileConfigurationManager));
 	});
 }

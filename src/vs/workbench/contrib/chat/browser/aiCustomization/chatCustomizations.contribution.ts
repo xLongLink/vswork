@@ -26,48 +26,59 @@ export const chatCustomizationsConfigurationProperties: Record<string, IConfigur
 		type: 'string',
 		enum: ['auto', 'sidebar', 'sessionsHeader', 'chatToolbar', 'chatInput'],
 		enumDescriptions: [
-			localize('chat.customizations.location.auto', "Use the default location for the window and sidebar layout."),
-			localize('chat.customizations.location.sidebar', "Below the Sessions view in the Agents window. Uses the Chat toolbar in editor windows."),
-			localize('chat.customizations.location.sessionsHeader', "At the top left of the Sessions view in the Agents window. Uses the Chat toolbar in editor windows."),
-			localize('chat.customizations.location.chatToolbar', "In the Chat toolbar."),
-			localize('chat.customizations.location.chatInput', "Inside the chat input, after the model pickers and before the voice controls."),
+			localize('chat.customizations.location.auto', 'Use the default location for the window and sidebar layout.'),
+			localize('chat.customizations.location.sidebar', 'Below the Sessions view in the Agents window. Uses the Chat toolbar in editor windows.'),
+			localize(
+				'chat.customizations.location.sessionsHeader',
+				'At the top left of the Sessions view in the Agents window. Uses the Chat toolbar in editor windows.'
+			),
+			localize('chat.customizations.location.chatToolbar', 'In the Chat toolbar.'),
+			localize('chat.customizations.location.chatInput', 'Inside the chat input, after the model pickers and before the voice controls.')
 		],
-		description: localize('chat.customizations.location', "Controls where the Customizations button appears. Explicit choices override the default location."),
-		deprecationMessage: localize('chat.customizations.location.deprecated', "Use `chat.customizations.showInChatInput` instead."),
+		description: localize(
+			'chat.customizations.location',
+			'Controls where the Customizations button appears. Explicit choices override the default location.'
+		),
+		deprecationMessage: localize('chat.customizations.location.deprecated', 'Use `chat.customizations.showInChatInput` instead.'),
 		default: 'auto',
 		scope: ConfigurationScope.APPLICATION,
-		tags: ['experimental'],
+		tags: ['experimental']
 	},
 	[ChatConfiguration.ChatCustomizationsShowInChatInput]: {
 		type: 'boolean',
-		description: localize('chat.customizations.showInChatInput', "Controls whether the Customizations button is shown in the chat input. When disabled, editor windows show it in the Chat toolbar instead. The Agents window always provides a separate Customizations entry in the Sessions view."),
+		description: localize(
+			'chat.customizations.showInChatInput',
+			'Controls whether the Customizations button is shown in the chat input. When disabled, editor windows show it in the Chat toolbar instead. The Agents window always provides a separate Customizations entry in the Sessions view.'
+		),
 		default: true,
 		scope: ConfigurationScope.APPLICATION,
 		tags: ['experimental'],
-		experiment: { mode: 'startup' },
-	},
+		experiment: { mode: 'startup' }
+	}
 };
 
-export const chatCustomizationsConfigurationMigrations: ConfigurationMigration[] = [{
-	key: 'chat.customizations.location',
-	includeApplication: true,
-	migrateFn: (value, accessor) => {
-		const result: ConfigurationKeyValuePairs = [['chat.customizations.location', { value: undefined }]];
-		if (accessor(ChatConfiguration.ChatCustomizationsShowInChatInput, ConfigurationTarget.APPLICATION) === undefined) {
-			if (value === 'chatInput') {
-				result.push([ChatConfiguration.ChatCustomizationsShowInChatInput, { value: true }]);
-			} else if (value === 'sidebar' || value === 'sessionsHeader' || value === 'chatToolbar') {
-				result.push([ChatConfiguration.ChatCustomizationsShowInChatInput, { value: false }]);
+export const chatCustomizationsConfigurationMigrations: ConfigurationMigration[] = [
+	{
+		key: 'chat.customizations.location',
+		includeApplication: true,
+		migrateFn: (value, accessor) => {
+			const result: ConfigurationKeyValuePairs = [['chat.customizations.location', { value: undefined }]];
+			if (accessor(ChatConfiguration.ChatCustomizationsShowInChatInput, ConfigurationTarget.APPLICATION) === undefined) {
+				if (value === 'chatInput') {
+					result.push([ChatConfiguration.ChatCustomizationsShowInChatInput, { value: true }]);
+				} else if (value === 'sidebar' || value === 'sessionsHeader' || value === 'chatToolbar') {
+					result.push([ChatConfiguration.ChatCustomizationsShowInChatInput, { value: false }]);
+				}
 			}
+			return result;
 		}
-		return result;
 	}
-}];
+];
 
 const command = {
 	id: AICustomizationManagementCommands.OpenEditor,
-	title: localize('openChatCustomizations', "Open Customizations"),
-	icon: Codicon.extensions,
+	title: localize('openChatCustomizations', 'Open Customizations'),
+	icon: Codicon.extensions
 };
 
 MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
@@ -78,8 +89,8 @@ MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
 		ChatContextKeys.enabled,
 		ContextKeyExpr.equals('view', ChatViewId),
 		IsSessionsWindowContext.negate(),
-		ChatCustomizationsInChatInputContext.negate(),
-	),
+		ChatCustomizationsInChatInputContext.negate()
+	)
 });
 
 MenuRegistry.appendMenuItem(MenuId.ChatExecute, {
@@ -92,16 +103,14 @@ MenuRegistry.appendMenuItem(MenuId.ChatExecute, {
 		ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
 		ChatContextKeys.inQuickChat.negate(),
 		ChatContextKeys.currentlyEditing.negate(),
-		ChatCustomizationsInChatInputContext,
-	),
+		ChatCustomizationsInChatInputContext
+	)
 });
 
 class ChatCustomizationsEntryPointContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'workbench.contrib.chatCustomizationsEntryPoint';
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		super();
 		this._register(instantiationService.createInstance(ChatCustomizationsTelemetry).observeInputVisibilityChanges());
 	}

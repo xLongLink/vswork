@@ -20,7 +20,6 @@ import { ILogService, NullLogService } from '../../../log/common/log.js';
 import { FileStorage, SaveStrategy } from '../../node/stateService.js';
 
 flakySuite('StateService', () => {
-
 	let testDir: string;
 	let fileService: IFileService;
 	let logService: ILogService;

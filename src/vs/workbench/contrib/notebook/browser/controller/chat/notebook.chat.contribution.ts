@@ -22,7 +22,12 @@ import { IQuickInputService, IQuickPickItem } from '../../../../../../platform/q
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../../common/contributions.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
 import { IChatWidget, IChatWidgetService } from '../../../../chat/browser/chat.js';
-import { IChatContextPicker, IChatContextPickerItem, IChatContextPickerPickItem, IChatContextPickService } from '../../../../chat/browser/attachments/chatContextPickService.js';
+import {
+	IChatContextPicker,
+	IChatContextPickerItem,
+	IChatContextPickerPickItem,
+	IChatContextPickService
+} from '../../../../chat/browser/attachments/chatContextPickService.js';
 import { ChatDynamicVariableModel } from '../../../../chat/browser/attachments/chatDynamicVariables.js';
 import { computeCompletionRanges } from '../../../../chat/browser/widget/input/editor/chatInputCompletionUtils.js';
 import { IChatAgentService } from '../../../../chat/common/participants/chatAgents.js';
@@ -69,49 +74,68 @@ class NotebookChatContribution extends Disposable implements IWorkbenchContribut
 		updateNotebookAgentStatus();
 		this._register(chatAgentService.onDidChangeAgents(updateNotebookAgentStatus));
 
-		this._register(this.languageFeaturesService.completionProvider.register({ scheme: Schemas.vscodeChatInput, hasAccessToAllModels: true }, {
-			_debugDisplayName: 'chatKernelDynamicCompletions',
-			triggerCharacters: [chatVariableLeader],
-			provideCompletionItems: async (model: ITextModel, position: Position, _context: CompletionContext, token: CancellationToken) => {
-				const widget = this.chatWidgetService.getWidgetByInputUri(model.uri);
-				if (!widget || !widget.supportsFileReferences) {
-					return null;
+		this._register(
+			this.languageFeaturesService.completionProvider.register(
+				{ scheme: Schemas.vscodeChatInput, hasAccessToAllModels: true },
+				{
+					_debugDisplayName: 'chatKernelDynamicCompletions',
+					triggerCharacters: [chatVariableLeader],
+					provideCompletionItems: async (model: ITextModel, position: Position, _context: CompletionContext, token: CancellationToken) => {
+						const widget = this.chatWidgetService.getWidgetByInputUri(model.uri);
+						if (!widget || !widget.supportsFileReferences) {
+							return null;
+						}
+
+						if (widget.location !== ChatAgentLocation.Notebook) {
+							return null;
+						}
+
+						const variableNameDef = new RegExp(`${chatVariableLeader}\\w*`, 'g');
+						const range = computeCompletionRanges(model, position, variableNameDef, true);
+						if (!range) {
+							return null;
+						}
+
+						const result: CompletionList = { suggestions: [] };
+
+						const afterRange = new Range(
+							position.lineNumber,
+							range.replace.startColumn,
+							position.lineNumber,
+							range.replace.startColumn + `${chatVariableLeader}${NotebookKernelVariableKey}:`.length
+						);
+						result.suggestions.push({
+							label: `${chatVariableLeader}${NotebookKernelVariableKey}`,
+							insertText: `${chatVariableLeader}${NotebookKernelVariableKey}:`,
+							detail: localize('pickKernelVariableLabel', 'Pick a variable from the kernel'),
+							range,
+							kind: CompletionItemKind.Text,
+							command: {
+								id: SelectAndInsertKernelVariableAction.ID,
+								title: SelectAndInsertKernelVariableAction.ID,
+								arguments: [{ widget, range: afterRange }]
+							},
+							sortText: 'z'
+						});
+
+						await this.addKernelVariableCompletion(widget, result, range, token);
+
+						return result;
+					}
 				}
-
-				if (widget.location !== ChatAgentLocation.Notebook) {
-					return null;
-				}
-
-				const variableNameDef = new RegExp(`${chatVariableLeader}\\w*`, 'g');
-				const range = computeCompletionRanges(model, position, variableNameDef, true);
-				if (!range) {
-					return null;
-				}
-
-				const result: CompletionList = { suggestions: [] };
-
-				const afterRange = new Range(position.lineNumber, range.replace.startColumn, position.lineNumber, range.replace.startColumn + `${chatVariableLeader}${NotebookKernelVariableKey}:`.length);
-				result.suggestions.push({
-					label: `${chatVariableLeader}${NotebookKernelVariableKey}`,
-					insertText: `${chatVariableLeader}${NotebookKernelVariableKey}:`,
-					detail: localize('pickKernelVariableLabel', "Pick a variable from the kernel"),
-					range,
-					kind: CompletionItemKind.Text,
-					command: { id: SelectAndInsertKernelVariableAction.ID, title: SelectAndInsertKernelVariableAction.ID, arguments: [{ widget, range: afterRange }] },
-					sortText: 'z'
-				});
-
-				await this.addKernelVariableCompletion(widget, result, range, token);
-
-				return result;
-			}
-		}));
+			)
+		);
 
 		// output context
 		NOTEBOOK_CELL_OUTPUT_MIME_TYPE_LIST_FOR_CHAT.bindTo(contextKeyService).set(NOTEBOOK_CELL_OUTPUT_MIME_TYPE_LIST_FOR_CHAT_CONST);
 	}
 
-	private async addKernelVariableCompletion(widget: IChatWidget, result: CompletionList, info: { insert: Range; replace: Range; varWord: IWordAtPosition | null }, token: CancellationToken) {
+	private async addKernelVariableCompletion(
+		widget: IChatWidget,
+		result: CompletionList,
+		info: { insert: Range; replace: Range; varWord: IWordAtPosition | null },
+		token: CancellationToken
+	) {
 		let pattern: string | undefined;
 		if (info.varWord?.word && info.varWord.word.startsWith(chatVariableLeader)) {
 			pattern = info.varWord.word.toLowerCase().slice(1);
@@ -144,9 +168,13 @@ class NotebookChatContribution extends Disposable implements IWorkbenchContribut
 				range: info,
 				kind: CompletionItemKind.Variable,
 				sortText: 'z',
-				command: { id: SelectAndInsertKernelVariableAction.ID, title: SelectAndInsertKernelVariableAction.ID, arguments: [{ widget, range: info.insert, variable: variable.name }] },
+				command: {
+					id: SelectAndInsertKernelVariableAction.ID,
+					title: SelectAndInsertKernelVariableAction.ID,
+					arguments: [{ widget, range: info.insert, variable: variable.name }]
+				},
 				detail: variable.type,
-				documentation: variable.value,
+				documentation: variable.value
 			});
 		}
 	}
@@ -201,13 +229,14 @@ export class SelectAndInsertKernelVariableAction extends Action2 {
 			quickPickItems.push({
 				label: variable.name,
 				description: variable.value,
-				detail: variable.type,
+				detail: variable.type
 			});
 		}
 
-		const placeHolder = quickPickItems.length > 0
-			? localize('selectKernelVariablePlaceholder', "Select a kernel variable")
-			: localize('noKernelVariables', "No kernel variables found");
+		const placeHolder =
+			quickPickItems.length > 0
+				? localize('selectKernelVariablePlaceholder', 'Select a kernel variable')
+				: localize('noKernelVariables', 'No kernel variables found');
 
 		const pickedVariable = await quickInputService.pick(quickPickItems, { placeHolder });
 		if (!pickedVariable) {
@@ -231,10 +260,15 @@ export class SelectAndInsertKernelVariableAction extends Action2 {
 
 			widget.getContrib<ChatDynamicVariableModel>(ChatDynamicVariableModel.ID)?.addReference({
 				id: 'vscode.notebook.variable',
-				range: { startLineNumber: range.startLineNumber, startColumn: range.startColumn, endLineNumber: range.endLineNumber, endColumn: range.startColumn + text.length },
+				range: {
+					startLineNumber: range.startLineNumber,
+					startColumn: range.startColumn,
+					endLineNumber: range.endLineNumber,
+					endColumn: range.startColumn + text.length
+				},
 				data: variableName,
 				fullName: variableName,
-				icon: codiconsLibrary.variable,
+				icon: codiconsLibrary.variable
 			});
 		} else {
 			widget.attachmentModel.addContext({
@@ -249,24 +283,24 @@ export class SelectAndInsertKernelVariableAction extends Action2 {
 }
 
 class KernelVariableContextPicker implements IChatContextPickerItem {
-
 	readonly type = 'pickerPick';
 	readonly label = localize('chatContext.notebook.kernelVariable', 'Kernel Variable...');
 	readonly icon = Codicon.serverEnvironment;
 
 	constructor(
 		@IEditorService private readonly editorService: IEditorService,
-		@INotebookKernelService private readonly notebookKernelService: INotebookKernelService,
-	) { }
+		@INotebookKernelService private readonly notebookKernelService: INotebookKernelService
+	) {}
 
 	isEnabled(widget: IChatWidget): Promise<boolean> | boolean {
-		return widget.location === ChatAgentLocation.Notebook && Boolean(getNotebookEditorFromEditorPane(this.editorService.activeEditorPane)?.getViewModel()?.notebookDocument);
+		return (
+			widget.location === ChatAgentLocation.Notebook &&
+			Boolean(getNotebookEditorFromEditorPane(this.editorService.activeEditorPane)?.getViewModel()?.notebookDocument)
+		);
 	}
 
 	asPicker(): IChatContextPicker {
-
 		const picks = (async () => {
-
 			const notebook = getNotebookEditorFromEditorPane(this.editorService.activeEditorPane)?.getViewModel()?.notebookDocument;
 
 			if (!notebook) {
@@ -293,9 +327,9 @@ class KernelVariableContextPicker implements IChatContextPickerItem {
 							id: 'vscode.notebook.variable',
 							name: variable.name,
 							value: variable.value,
-							icon: codiconsLibrary.variable,
+							icon: codiconsLibrary.variable
 						};
-					},
+					}
 				});
 			}
 
@@ -309,82 +343,90 @@ class KernelVariableContextPicker implements IChatContextPickerItem {
 	}
 }
 
-
-registerAction2(class AddCellOutputToChatAction extends Action2 {
-	constructor() {
-		super({
-			id: 'notebook.cellOutput.addToChat',
-			title: localize('notebookActions.addOutputToChat', "Add Cell Output to Chat"),
-			menu: {
-				id: MenuId.NotebookOutputToolbar,
-				when: ContextKeyExpr.and(NOTEBOOK_CELL_HAS_OUTPUTS, ContextKeyExpr.in(NOTEBOOK_CELL_OUTPUT_MIMETYPE.key, NOTEBOOK_CELL_OUTPUT_MIME_TYPE_LIST_FOR_CHAT.key)),
-				order: 10,
-				group: 'notebook_chat_actions'
-			},
-			category: NOTEBOOK_ACTIONS_CATEGORY,
-			icon: icons.copyIcon,
-			precondition: ChatContextKeys.enabled
-		});
-	}
-
-	private getNoteboookEditor(editorService: IEditorService, outputContext: INotebookOutputActionContext | { outputViewModel: ICellOutputViewModel } | undefined): INotebookEditor | undefined {
-		if (outputContext && 'notebookEditor' in outputContext) {
-			return outputContext.notebookEditor;
-		}
-		return getNotebookEditorFromEditorPane(editorService.activeEditorPane);
-	}
-
-	async run(accessor: ServicesAccessor, outputContext: INotebookOutputActionContext | { outputViewModel: ICellOutputViewModel } | undefined): Promise<void> {
-		const notebookEditor = this.getNoteboookEditor(accessor.get(IEditorService), outputContext);
-
-		if (!notebookEditor) {
-			return;
+registerAction2(
+	class AddCellOutputToChatAction extends Action2 {
+		constructor() {
+			super({
+				id: 'notebook.cellOutput.addToChat',
+				title: localize('notebookActions.addOutputToChat', 'Add Cell Output to Chat'),
+				menu: {
+					id: MenuId.NotebookOutputToolbar,
+					when: ContextKeyExpr.and(
+						NOTEBOOK_CELL_HAS_OUTPUTS,
+						ContextKeyExpr.in(NOTEBOOK_CELL_OUTPUT_MIMETYPE.key, NOTEBOOK_CELL_OUTPUT_MIME_TYPE_LIST_FOR_CHAT.key)
+					),
+					order: 10,
+					group: 'notebook_chat_actions'
+				},
+				category: NOTEBOOK_ACTIONS_CATEGORY,
+				icon: icons.copyIcon,
+				precondition: ChatContextKeys.enabled
+			});
 		}
 
-		let outputViewModel: ICellOutputViewModel | undefined;
-		if (outputContext && 'outputId' in outputContext && typeof outputContext.outputId === 'string') {
-			outputViewModel = getOutputViewModelFromId(outputContext.outputId, notebookEditor);
-		} else if (outputContext && 'outputViewModel' in outputContext) {
-			outputViewModel = outputContext.outputViewModel;
+		private getNoteboookEditor(
+			editorService: IEditorService,
+			outputContext: INotebookOutputActionContext | { outputViewModel: ICellOutputViewModel } | undefined
+		): INotebookEditor | undefined {
+			if (outputContext && 'notebookEditor' in outputContext) {
+				return outputContext.notebookEditor;
+			}
+			return getNotebookEditorFromEditorPane(editorService.activeEditorPane);
 		}
 
-		if (!outputViewModel) {
-			// not able to find the output from the provided context, use the active cell
-			const activeCell = notebookEditor.getActiveCell();
-			if (!activeCell) {
+		async run(
+			accessor: ServicesAccessor,
+			outputContext: INotebookOutputActionContext | { outputViewModel: ICellOutputViewModel } | undefined
+		): Promise<void> {
+			const notebookEditor = this.getNoteboookEditor(accessor.get(IEditorService), outputContext);
+
+			if (!notebookEditor) {
 				return;
 			}
 
-			if (activeCell.focusedOutputId !== undefined) {
-				outputViewModel = activeCell.outputsViewModels.find(output => {
-					return output.model.outputId === activeCell.focusedOutputId;
-				});
-			} else {
-				outputViewModel = activeCell.outputsViewModels.find(output => output.pickedMimeType?.isTrusted);
+			let outputViewModel: ICellOutputViewModel | undefined;
+			if (outputContext && 'outputId' in outputContext && typeof outputContext.outputId === 'string') {
+				outputViewModel = getOutputViewModelFromId(outputContext.outputId, notebookEditor);
+			} else if (outputContext && 'outputViewModel' in outputContext) {
+				outputViewModel = outputContext.outputViewModel;
 			}
-		}
 
-		if (!outputViewModel) {
-			return;
-		}
+			if (!outputViewModel) {
+				// not able to find the output from the provided context, use the active cell
+				const activeCell = notebookEditor.getActiveCell();
+				if (!activeCell) {
+					return;
+				}
 
-		const mimeType = outputViewModel.pickedMimeType?.mimeType;
+				if (activeCell.focusedOutputId !== undefined) {
+					outputViewModel = activeCell.outputsViewModels.find(output => {
+						return output.model.outputId === activeCell.focusedOutputId;
+					});
+				} else {
+					outputViewModel = activeCell.outputsViewModels.find(output => output.pickedMimeType?.isTrusted);
+				}
+			}
 
-		const chatWidgetService = accessor.get(IChatWidgetService);
-		const widget = await chatWidgetService.revealWidget();
-		if (widget && mimeType && NOTEBOOK_CELL_OUTPUT_MIME_TYPE_LIST_FOR_CHAT_CONST.includes(mimeType)) {
-
-			const entry = createNotebookOutputVariableEntry(outputViewModel, mimeType, notebookEditor);
-			if (!entry) {
+			if (!outputViewModel) {
 				return;
 			}
 
-			widget.attachmentModel.addContext(entry);
-			(await chatWidgetService.revealWidget())?.focusInput();
+			const mimeType = outputViewModel.pickedMimeType?.mimeType;
+
+			const chatWidgetService = accessor.get(IChatWidgetService);
+			const widget = await chatWidgetService.revealWidget();
+			if (widget && mimeType && NOTEBOOK_CELL_OUTPUT_MIME_TYPE_LIST_FOR_CHAT_CONST.includes(mimeType)) {
+				const entry = createNotebookOutputVariableEntry(outputViewModel, mimeType, notebookEditor);
+				if (!entry) {
+					return;
+				}
+
+				widget.attachmentModel.addContext(entry);
+				(await chatWidgetService.revealWidget())?.focusInput();
+			}
 		}
 	}
-
-});
+);
 
 registerAction2(SelectAndInsertKernelVariableAction);
 registerWorkbenchContribution2(NotebookChatContribution.ID, NotebookChatContribution, WorkbenchPhase.BlockRestore);

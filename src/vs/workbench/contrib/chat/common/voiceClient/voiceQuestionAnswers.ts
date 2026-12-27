@@ -29,21 +29,22 @@ export interface IBackendQuestionAnswer {
  * the mirror was stale. A single unresolvable entry rejects the whole set: a
  * half-applied form is not something the user can see went wrong.
  */
-export function resolveQuestionAnswers(
-	questions: readonly IChatQuestion[],
-	answers: readonly IBackendQuestionAnswer[],
-): IChatQuestionAnswers | undefined {
+export function resolveQuestionAnswers(questions: readonly IChatQuestion[], answers: readonly IBackendQuestionAnswer[]): IChatQuestionAnswers | undefined {
 	if (answers.length === 0) {
 		return undefined;
 	}
 	const byId = new Map(questions.map(q => [q.id, q]));
 	const resolved: IChatQuestionAnswers = {};
 	for (const answer of answers) {
-		if (!answer || typeof answer !== 'object' || Array.isArray(answer)
-			|| typeof answer.question_id !== 'string'
-			|| (answer.value !== undefined && typeof answer.value !== 'string')
-			|| (answer.freeform !== undefined && typeof answer.freeform !== 'string')
-			|| (answer.values !== undefined && (!Array.isArray(answer.values) || answer.values.some(value => typeof value !== 'string')))) {
+		if (
+			!answer ||
+			typeof answer !== 'object' ||
+			Array.isArray(answer) ||
+			typeof answer.question_id !== 'string' ||
+			(answer.value !== undefined && typeof answer.value !== 'string') ||
+			(answer.freeform !== undefined && typeof answer.freeform !== 'string') ||
+			(answer.values !== undefined && (!Array.isArray(answer.values) || answer.values.some(value => typeof value !== 'string')))
+		) {
 			return undefined;
 		}
 		const question = byId.get(answer.question_id);
@@ -81,7 +82,7 @@ export function resolveQuestionAnswers(
 				}
 				resolved[question.id] = {
 					selectedValue: answer.value,
-					...(freeform ? { freeformValue: freeform } : {}),
+					...(freeform ? { freeformValue: freeform } : {})
 				};
 				continue;
 			}
@@ -104,7 +105,7 @@ export function resolveQuestionAnswers(
 		}
 		resolved[question.id] = {
 			selectedValues: selected,
-			...(freeform ? { freeformValue: freeform } : {}),
+			...(freeform ? { freeformValue: freeform } : {})
 		};
 	}
 	return resolved;

@@ -45,32 +45,37 @@ function feedbackSummary(items: readonly { resourceUri: URI; range: { startLineN
 }
 
 suite('AgentFeedbackService - PR review authority', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('includes raw PR comments until Agent Host feedback has loaded', () => {
 		let loaded = false;
-		const service = new class extends mock<IAgentFeedbackService>() {
-			override isAgentHostSession(): boolean { return true; }
-			override hasLoadedFeedback(): boolean { return loaded; }
-		}();
+		const service = new (class extends mock<IAgentFeedbackService>() {
+			override isAgentHostSession(): boolean {
+				return true;
+			}
+			override hasLoadedFeedback(): boolean {
+				return loaded;
+			}
+		})();
 		const session = URI.parse('vscode-agent-session://test/session');
 
 		const beforeLoad = shouldIncludeRawPRReviewComments(service, session);
 		loaded = true;
 
-		assert.deepStrictEqual({
-			beforeLoad,
-			afterLoad: shouldIncludeRawPRReviewComments(service, session),
-		}, {
-			beforeLoad: true,
-			afterLoad: false,
-		});
+		assert.deepStrictEqual(
+			{
+				beforeLoad,
+				afterLoad: shouldIncludeRawPRReviewComments(service, session)
+			},
+			{
+				beforeLoad: true,
+				afterLoad: false
+			}
+		);
 	});
 });
 
 suite('AgentFeedbackService - Ordering', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let service: IAgentFeedbackService;
 	let session: URI;
@@ -83,24 +88,42 @@ suite('AgentFeedbackService - Ordering', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		onDidDeleteSession = store.add(new Emitter<ISession>());
 
-		instantiationService.stub(IChatEditingService, new class extends mock<IChatEditingService>() {
-			override editingSessionsObs = constObservable([]);
-		});
+		instantiationService.stub(
+			IChatEditingService,
+			new (class extends mock<IChatEditingService>() {
+				override editingSessionsObs = constObservable([]);
+			})()
+		);
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override onDidVisibleEditorsChange = Event.None;
-			override visibleEditorPanes = [];
-			override openEditor(..._args: unknown[]): Promise<undefined> { return Promise.resolve(undefined); }
-		});
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override onDidDeleteSession = onDidDeleteSession.event;
-			override onDidChangeSessions = Event.None;
-			override getSession(_resource: URI) { return undefined; }
-		});
-		instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-			override onDidChangeProviders = Event.None;
-		});
-		instantiationService.stub(ISessionsService, { activeSession: observableValue<ITestSessionWithChat | undefined>('activeSession', undefined) } as unknown as ISessionsService);
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override onDidVisibleEditorsChange = Event.None;
+				override visibleEditorPanes = [];
+				override openEditor(..._args: unknown[]): Promise<undefined> {
+					return Promise.resolve(undefined);
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override onDidDeleteSession = onDidDeleteSession.event;
+				override onDidChangeSessions = Event.None;
+				override getSession(_resource: URI) {
+					return undefined;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsProvidersService,
+			new (class extends mock<ISessionsProvidersService>() {
+				override onDidChangeProviders = Event.None;
+			})()
+		);
+		instantiationService.stub(ISessionsService, {
+			activeSession: observableValue<ITestSessionWithChat | undefined>('activeSession', undefined)
+		} as unknown as ISessionsService);
 		stubFocusedSessionHostFromSessionsService(instantiationService);
 
 		service = store.add(instantiationService.createInstance(AgentFeedbackService));
@@ -115,11 +138,7 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.addFeedback(session, fileA, r(5), 'line 5');
 		service.addFeedback(session, fileA, r(10), 'line 10');
 
-		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), [
-			'/a.ts:5',
-			'/a.ts:10',
-			'/a.ts:20',
-		]);
+		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), ['/a.ts:5', '/a.ts:10', '/a.ts:20']);
 	});
 
 	test('multiple files - files ordered by recency, items within file sorted by line', () => {
@@ -128,12 +147,7 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.addFeedback(session, fileB, r(20), 'B:20');
 		service.addFeedback(session, fileB, r(3), 'B:3');
 
-		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), [
-			'/a.ts:5',
-			'/a.ts:10',
-			'/b.ts:3',
-			'/b.ts:20',
-		]);
+		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), ['/a.ts:5', '/a.ts:10', '/b.ts:3', '/b.ts:20']);
 	});
 
 	test('new file appended to end', () => {
@@ -141,11 +155,7 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.addFeedback(session, fileB, r(1), 'B:1');
 		service.addFeedback(session, fileC, r(1), 'C:1');
 
-		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), [
-			'/a.ts:1',
-			'/b.ts:1',
-			'/c.ts:1',
-		]);
+		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), ['/a.ts:1', '/b.ts:1', '/c.ts:1']);
 	});
 
 	test('adding to existing file does not change file ordering', () => {
@@ -155,12 +165,7 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.addFeedback(session, fileA, r(5), 'A:5');
 		service.addFeedback(session, fileA, r(20), 'A:20');
 
-		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), [
-			'/a.ts:5',
-			'/a.ts:10',
-			'/a.ts:20',
-			'/b.ts:10',
-		]);
+		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), ['/a.ts:5', '/a.ts:10', '/a.ts:20', '/b.ts:10']);
 	});
 
 	test('interleaved adds across files maintain file recency and line sort', () => {
@@ -171,14 +176,7 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.addFeedback(session, fileB, r(5), 'B:5');
 		service.addFeedback(session, fileA, r(20), 'A:20');
 
-		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), [
-			'/a.ts:10',
-			'/a.ts:20',
-			'/a.ts:30',
-			'/b.ts:5',
-			'/b.ts:50',
-			'/c.ts:1',
-		]);
+		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), ['/a.ts:10', '/a.ts:20', '/a.ts:30', '/b.ts:5', '/b.ts:50', '/c.ts:1']);
 	});
 
 	test('navigation follows sorted order', () => {
@@ -243,22 +241,29 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.getNextFeedback(session, true);
 		const revealedBearing = service.getNavigationBearing(session);
 
-		assert.deepStrictEqual({ passiveBearing, revealedBearing, reveals }, {
-			passiveBearing: { activeIdx: 0, totalCount: 2, reveal: false },
-			revealedBearing: { activeIdx: 1, totalCount: 3, reveal: true },
-			reveals: [false, false, true],
-		});
+		assert.deepStrictEqual(
+			{ passiveBearing, revealedBearing, reveals },
+			{
+				passiveBearing: { activeIdx: 0, totalCount: 2, reveal: false },
+				revealedBearing: { activeIdx: 1, totalCount: 3, reveal: true },
+				reveals: [false, false, true]
+			}
+		);
 	});
 
 	test('revealFeedback anchors the matching session editor comment so its widget expands', async () => {
 		const f1 = service.addFeedback(session, fileA, r(5), 'A:5');
 		const f2 = service.addFeedback(session, fileA, r(20), 'A:20');
 		const reveals: { session: string; commentId: string; resource: string }[] = [];
-		store.add(service.onDidRevealSessionComment(event => reveals.push({
-			session: event.sessionResource.toString(),
-			commentId: event.commentId,
-			resource: event.resourceUri.toString(),
-		})));
+		store.add(
+			service.onDidRevealSessionComment(event =>
+				reveals.push({
+					session: event.sessionResource.toString(),
+					commentId: event.commentId,
+					resource: event.resourceUri.toString()
+				})
+			)
+		);
 
 		// The editor widget contribution expands the widget whose session
 		// editor comment matches the navigation anchor. revealFeedback must set
@@ -275,7 +280,7 @@ suite('AgentFeedbackService - Ordering', () => {
 		assert.strictEqual(comments[bearingAfter.activeIdx]?.sourceId, f1.id);
 		assert.deepStrictEqual(reveals, [
 			{ session: session.toString(), commentId: comments[1].id, resource: fileA.toString() },
-			{ session: session.toString(), commentId: comments[0].id, resource: fileA.toString() },
+			{ session: session.toString(), commentId: comments[0].id, resource: fileA.toString() }
 		]);
 	});
 
@@ -289,14 +294,12 @@ suite('AgentFeedbackService - Ordering', () => {
 			undefined,
 			undefined,
 			AgentFeedbackKind.UserReview,
-			AgentFeedbackState.Resolved,
+			AgentFeedbackState.Resolved
 		);
-		const visibleComments = () => getSessionEditorComments(
-			session,
-			service.getFeedback(session),
-			undefined,
-			service.getVisibleResolvedFeedbackIds(session),
-		).map(comment => comment.sourceId);
+		const visibleComments = () =>
+			getSessionEditorComments(session, service.getFeedback(session), undefined, service.getVisibleResolvedFeedbackIds(session)).map(
+				comment => comment.sourceId
+			);
 
 		const beforeReveal = visibleComments();
 		await service.revealFeedback(session, feedback.id);
@@ -312,21 +315,24 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.hideFeedbackInEditor(session, feedback.id);
 		const afterHide = visibleComments();
 
-		assert.deepStrictEqual({
-			beforeReveal,
-			afterReveal,
-			afterUnresolve,
-			afterReresolve,
-			afterShow,
-			afterHide,
-		}, {
-			beforeReveal: [],
-			afterReveal: [feedback.id],
-			afterUnresolve: [feedback.id],
-			afterReresolve: [],
-			afterShow: [feedback.id],
-			afterHide: [],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeReveal,
+				afterReveal,
+				afterUnresolve,
+				afterReresolve,
+				afterShow,
+				afterHide
+			},
+			{
+				beforeReveal: [],
+				afterReveal: [feedback.id],
+				afterUnresolve: [feedback.id],
+				afterReresolve: [],
+				afterShow: [feedback.id],
+				afterHide: []
+			}
+		);
 	});
 
 	test('removing feedback preserves ordering', () => {
@@ -334,17 +340,10 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.addFeedback(session, fileA, r(10), 'A:10');
 		service.addFeedback(session, fileA, r(20), 'A:20');
 
-		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), [
-			'/a.ts:10',
-			'/a.ts:20',
-			'/a.ts:30',
-		]);
+		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), ['/a.ts:10', '/a.ts:20', '/a.ts:30']);
 
 		service.removeFeedback(session, f1.id);
-		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), [
-			'/a.ts:10',
-			'/a.ts:20',
-		]);
+		assert.deepStrictEqual(feedbackSummary(service.getFeedback(session)), ['/a.ts:10', '/a.ts:20']);
 	});
 
 	test('same line number items are stable', () => {
@@ -359,7 +358,7 @@ suite('AgentFeedbackService - Ordering', () => {
 	test('preserves optional feedback context fields', () => {
 		const feedback = service.addFeedback(session, fileA, r(10), 'with context', undefined, {
 			codeSelection: 'const value = 1;',
-			diffHunks: '@@ -1,1 +1,1 @@\n-const value = 0;\n+const value = 1;',
+			diffHunks: '@@ -1,1 +1,1 @@\n-const value = 0;\n+const value = 1;'
 		});
 
 		assert.strictEqual(feedback.codeSelection, 'const value = 1;');
@@ -372,16 +371,19 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.addReply(session, feedback.id, 'second reply');
 
 		const items = service.getFeedback(session);
-		assert.deepStrictEqual({
-			text: items[0].text,
-			replies: items[0].replies,
-		}, {
-			text: 'initial',
-			replies: [
-				{ text: 'first reply', author: 'user' },
-				{ text: 'second reply', author: 'user' },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				text: items[0].text,
+				replies: items[0].replies
+			},
+			{
+				text: 'initial',
+				replies: [
+					{ text: 'first reply', author: 'user' },
+					{ text: 'second reply', author: 'user' }
+				]
+			}
+		);
 	});
 
 	test('addReply ignores unknown feedback ids', () => {
@@ -401,13 +403,16 @@ suite('AgentFeedbackService - Ordering', () => {
 
 		onDidDeleteSession.fire({ resource: session } as ISession);
 
-		assert.deepStrictEqual({
-			visibleResolved: [...service.getVisibleResolvedFeedbackIds(session)],
-			anchoredIdx: service.getNavigationBearing(session).activeIdx,
-		}, {
-			visibleResolved: [],
-			anchoredIdx: -1,
-		});
+		assert.deepStrictEqual(
+			{
+				visibleResolved: [...service.getVisibleResolvedFeedbackIds(session)],
+				anchoredIdx: service.getNavigationBearing(session).activeIdx
+			},
+			{
+				visibleResolved: [],
+				anchoredIdx: -1
+			}
+		);
 	});
 
 	test('deleting a session drops its in-memory feedback', () => {
@@ -415,30 +420,34 @@ suite('AgentFeedbackService - Ordering', () => {
 		service.addFeedback(other, fileB, r(5), 'kept session comment');
 		service.addFeedback(session, fileA, r(10), 'deleted session comment');
 		let changes = 0;
-		store.add(service.onDidChangeFeedback(e => {
-			if (e.sessionResource.toString() === session.toString()) {
-				changes++;
-			}
-		}));
+		store.add(
+			service.onDidChangeFeedback(e => {
+				if (e.sessionResource.toString() === session.toString()) {
+					changes++;
+				}
+			})
+		);
 
 		onDidDeleteSession.fire({ resource: session } as ISession);
 
-		assert.deepStrictEqual({
-			deleted: service.getFeedback(session).map(f => f.text),
-			kept: service.getFeedback(other).map(f => f.text),
-			mostRecentForFile: service.getMostRecentSessionForResource(fileA)?.toString(),
-			changes,
-		}, {
-			deleted: [],
-			kept: ['kept session comment'],
-			mostRecentForFile: undefined,
-			changes: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				deleted: service.getFeedback(session).map(f => f.text),
+				kept: service.getFeedback(other).map(f => f.text),
+				mostRecentForFile: service.getMostRecentSessionForResource(fileA)?.toString(),
+				changes
+			},
+			{
+				deleted: [],
+				kept: ['kept session comment'],
+				mostRecentForFile: undefined,
+				changes: 1
+			}
+		);
 	});
 });
 
 suite('AgentFeedbackService - getSessionForFile', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let service: IAgentFeedbackService;
@@ -461,23 +470,19 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 		// Two resources: a resource-side-by-side shaped input so that
 		// `EditorResourceAccessor.getOriginalUri(..., supportSideBySide: BOTH)`
 		// surfaces both URIs.
-		const input = resources.length === 1
-			? { resource: resources[0] }
-			: { primary: { resource: resources[0] }, secondary: { resource: resources[1] } };
+		const input = resources.length === 1 ? { resource: resources[0] } : { primary: { resource: resources[0] }, secondary: { resource: resources[1] } };
 		return { input };
 	}
 
 	function makeSession(resource: URI, status: SessionStatus = SessionStatus.InProgress, options?: { folders?: URI[]; changes?: URI[] }): ISession {
-		const workspace = options?.folders
-			? { folders: options.folders.map(root => ({ root, workingDirectory: root })) }
-			: undefined;
+		const workspace = options?.folders ? { folders: options.folders.map(root => ({ root, workingDirectory: root })) } : undefined;
 		const changes = (options?.changes ?? []).map(uri => ({ modifiedUri: uri, originalUri: uri }));
 		return {
 			resource,
 			status: observableValue<SessionStatus>('status', status),
 			isCreated: observableValue('isCreated', status !== SessionStatus.Untitled),
 			workspace: observableValue('workspace', workspace),
-			changes: observableValue('changes', changes),
+			changes: observableValue('changes', changes)
 		} as unknown as ISession;
 	}
 
@@ -502,23 +507,34 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 
 		const instantiationService = store.add(new TestInstantiationService());
 
-		instantiationService.stub(IChatEditingService, new class extends mock<IChatEditingService>() { });
+		instantiationService.stub(IChatEditingService, new (class extends mock<IChatEditingService>() {})());
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override onDidVisibleEditorsChange = visibleEditorsEmitter.event;
-			override get visibleEditorPanes() { return visiblePanes; }
-		});
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override onDidDeleteSession = Event.None;
-			override onDidChangeSessions = sessionsChangedEmitter.event;
-			override getSession(resource: URI) {
-				managementLookups++;
-				return sessions.get(resource.toString());
-			}
-		});
-		instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-			override onDidChangeProviders = providersChangedEmitter.event;
-		});
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override onDidVisibleEditorsChange = visibleEditorsEmitter.event;
+				override get visibleEditorPanes() {
+					return visiblePanes;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override onDidDeleteSession = Event.None;
+				override onDidChangeSessions = sessionsChangedEmitter.event;
+				override getSession(resource: URI) {
+					managementLookups++;
+					return sessions.get(resource.toString());
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsProvidersService,
+			new (class extends mock<ISessionsProvidersService>() {
+				override onDidChangeProviders = providersChangedEmitter.event;
+			})()
+		);
 		instantiationService.stub(ISessionsService, { activeSession: activeSessionObs } as unknown as ISessionsService);
 		stubFocusedSessionHostFromSessionsService(instantiationService);
 
@@ -540,23 +556,26 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 	test('returns changes from the active chat instead of aggregate session changes', () => {
 		const aggregateChange = URI.file('/aggregate.ts');
 		const activeChatChange = URI.file('/active-chat.ts');
-		const activeChat = new class extends mock<IChat>() {
-			override readonly changes = observableValue<readonly ISessionFileChange[]>('activeChatChanges', [{
-				modifiedUri: activeChatChange,
-				originalUri: activeChatChange,
-				insertions: 1,
-				deletions: 0,
-			}]);
-		}();
+		const activeChat = new (class extends mock<IChat>() {
+			override readonly changes = observableValue<readonly ISessionFileChange[]>('activeChatChanges', [
+				{
+					modifiedUri: activeChatChange,
+					originalUri: activeChatChange,
+					insertions: 1,
+					deletions: 0
+				}
+			]);
+		})();
 		const activeSession = {
 			...makeSession(sessionS1, SessionStatus.InProgress, { changes: [aggregateChange] }),
-			activeChat: observableValue('activeChat', activeChat),
+			activeChat: observableValue('activeChat', activeChat)
 		} as unknown as ITestSessionWithChat;
 		setActiveSession(activeSession);
 
-		assert.deepStrictEqual(service.getChatChanges(sessionS1).map(change => change.modifiedUri?.toString()), [
-			activeChatChange.toString(),
-		]);
+		assert.deepStrictEqual(
+			service.getChatChanges(sessionS1).map(change => change.modifiedUri?.toString()),
+			[activeChatChange.toString()]
+		);
 	});
 
 	test('a file in a window that shows a session of its own belongs to that session, whichever session is active or opened the file', () => {
@@ -565,17 +584,20 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 		setVisibleEditors([pane(fileA)]);
 		const windowSession = sessions.get(sessionS2.toString())!;
 
-		assert.deepStrictEqual({
-			inTheWindow: service.getFeedbackSessionResource(fileA, windowSession)?.toString(),
-			sessionInTheWindow: service.getSessionForFile(fileA, windowSession)?.resource.toString(),
-			elsewhere: service.getFeedbackSessionResource(fileA)?.toString(),
-			untitledWindow: service.getFeedbackSessionResource(fileB, makeSession(sessionS2, SessionStatus.Untitled))?.toString(),
-		}, {
-			inTheWindow: sessionS2.toString(),
-			sessionInTheWindow: sessionS2.toString(),
-			elsewhere: sessionS1.toString(),
-			untitledWindow: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				inTheWindow: service.getFeedbackSessionResource(fileA, windowSession)?.toString(),
+				sessionInTheWindow: service.getSessionForFile(fileA, windowSession)?.resource.toString(),
+				elsewhere: service.getFeedbackSessionResource(fileA)?.toString(),
+				untitledWindow: service.getFeedbackSessionResource(fileB, makeSession(sessionS2, SessionStatus.Untitled))?.toString()
+			},
+			{
+				inTheWindow: sessionS2.toString(),
+				sessionInTheWindow: sessionS2.toString(),
+				elsewhere: sessionS1.toString(),
+				untitledWindow: undefined
+			}
+		);
 	});
 
 	test('uses one shared feedback scope for undefined and workspace-less drafts', () => {
@@ -590,20 +612,23 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 
 		assert.deepStrictEqual(
 			[withoutSession, withFirstDraft, withSecondDraft].map(resource => resource?.toString()),
-			Array(3).fill(AGENT_FEEDBACK_NEW_SESSION_RESOURCE.toString()),
+			Array(3).fill(AGENT_FEEDBACK_NEW_SESSION_RESOURCE.toString())
 		);
 	});
 
 	test('scopes any file a draft has open to the shared new-session resource', () => {
 		setActiveSession(makeSession(sessionS1, SessionStatus.Untitled, { folders: [URI.file('/workspace')] }));
 
-		assert.deepStrictEqual({
-			inWorkspace: service.getFeedbackSessionResource(URI.file('/workspace/a.ts'))?.toString(),
-			outsideWorkspace: service.getFeedbackSessionResource(URI.file('/elsewhere/a.ts'))?.toString(),
-		}, {
-			inWorkspace: AGENT_FEEDBACK_NEW_SESSION_RESOURCE.toString(),
-			outsideWorkspace: AGENT_FEEDBACK_NEW_SESSION_RESOURCE.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				inWorkspace: service.getFeedbackSessionResource(URI.file('/workspace/a.ts'))?.toString(),
+				outsideWorkspace: service.getFeedbackSessionResource(URI.file('/elsewhere/a.ts'))?.toString()
+			},
+			{
+				inWorkspace: AGENT_FEEDBACK_NEW_SESSION_RESOURCE.toString(),
+				outsideWorkspace: AGENT_FEEDBACK_NEW_SESSION_RESOURCE.toString()
+			}
+		);
 	});
 
 	test('discards the shared new-session comments when the draft workspace changes', () => {
@@ -621,13 +646,16 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 
 		setActiveSession(draftInG);
 
-		assert.deepStrictEqual({
-			afterCreatedSessionRoundTrip,
-			afterWorkspaceChange: service.getFeedback(AGENT_FEEDBACK_NEW_SESSION_RESOURCE).length,
-		}, {
-			afterCreatedSessionRoundTrip: 1,
-			afterWorkspaceChange: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				afterCreatedSessionRoundTrip,
+				afterWorkspaceChange: service.getFeedback(AGENT_FEEDBACK_NEW_SESSION_RESOURCE).length
+			},
+			{
+				afterCreatedSessionRoundTrip: 1,
+				afterWorkspaceChange: 0
+			}
+		);
 	});
 
 	test('lets a workspace-less draft adopt its first selection after the comments were cleared', () => {
@@ -654,13 +682,16 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 		setActiveSession(sessions.get(sessionS2.toString())!);
 		const createdScope = service.getFeedbackSessionResource(fileA);
 
-		assert.deepStrictEqual({
-			draftScope: draftScope?.toString(),
-			createdScope: createdScope?.toString(),
-		}, {
-			draftScope: AGENT_FEEDBACK_NEW_SESSION_RESOURCE.toString(),
-			createdScope: sessionS2.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				draftScope: draftScope?.toString(),
+				createdScope: createdScope?.toString()
+			},
+			{
+				draftScope: AGENT_FEEDBACK_NEW_SESSION_RESOURCE.toString(),
+				createdScope: sessionS2.toString()
+			}
+		);
 	});
 
 	test('explicit resource scope uses its supplied session and announces scope changes', () => {
@@ -672,31 +703,37 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 		const registeredScope = service.getFeedbackSessionResource(fileA);
 		registration.dispose();
 
-		assert.deepStrictEqual({
-			registeredScope: registeredScope?.toString(),
-			scopeAfterDispose: service.getFeedbackSessionResource(fileA)?.toString(),
-			scopeChanges,
-		}, {
-			registeredScope: sessionS2.toString(),
-			scopeAfterDispose: sessionS1.toString(),
-			scopeChanges: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				registeredScope: registeredScope?.toString(),
+				scopeAfterDispose: service.getFeedbackSessionResource(fileA)?.toString(),
+				scopeChanges
+			},
+			{
+				registeredScope: sessionS2.toString(),
+				scopeAfterDispose: sessionS1.toString(),
+				scopeChanges: 2
+			}
+		);
 	});
 
-	test('a terminal or the output shown as an editor is in no session\'s scope, even when visible: only files fall back to the active session', () => {
+	test(`a terminal or the output shown as an editor is in no session's scope, even when visible: only files fall back to the active session`, () => {
 		setActiveSession(sessions.get(sessionS1.toString())!);
 		const terminal = URI.from({ scheme: Schemas.vscodeTerminal, path: '/1' });
 		const output = URI.from({ scheme: Schemas.outputChannel, path: '/tasks' });
 		setVisibleEditors([pane(terminal), pane(output)]);
 
-		assert.deepStrictEqual([fileA, terminal, output].map(resource => ({
-			session: service.getSessionForFile(resource)?.resource.toString(),
-			scope: service.getFeedbackSessionResource(resource)?.toString(),
-		})), [
-			{ session: sessionS1.toString(), scope: sessionS1.toString() },
-			{ session: undefined, scope: undefined },
-			{ session: undefined, scope: undefined },
-		]);
+		assert.deepStrictEqual(
+			[fileA, terminal, output].map(resource => ({
+				session: service.getSessionForFile(resource)?.resource.toString(),
+				scope: service.getFeedbackSessionResource(resource)?.toString()
+			})),
+			[
+				{ session: sessionS1.toString(), scope: sessionS1.toString() },
+				{ session: undefined, scope: undefined },
+				{ session: undefined, scope: undefined }
+			]
+		);
 	});
 
 	test('untracked file falls back to the active session', () => {
@@ -760,15 +797,18 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 		const trackedFile = service.getSessionForFile(fileA);
 		const untrackedFile = service.getSessionForFile(fileB);
 
-		assert.deepStrictEqual({
-			trackedFile: trackedFile?.resource.toString(),
-			untrackedFile: untrackedFile?.resource.toString(),
-			managementLookups,
-		}, {
-			trackedFile: sessionS1.toString(),
-			untrackedFile: sessionS1.toString(),
-			managementLookups: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				trackedFile: trackedFile?.resource.toString(),
+				untrackedFile: untrackedFile?.resource.toString(),
+				managementLookups
+			},
+			{
+				trackedFile: sessionS1.toString(),
+				untrackedFile: sessionS1.toString(),
+				managementLookups: 0
+			}
+		);
 	});
 
 	test('looks a non-active session up once until the sessions change', () => {
@@ -784,15 +824,18 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 		sessionsChangedEmitter.fire({ added: [], removed: [], changed: [] });
 		sessions.delete(sessionS1.toString());
 
-		assert.deepStrictEqual({
-			lookupsBeforeChange,
-			sessionAfterChange: service.getSessionForFile(fileA)?.resource.toString(),
-			lookupsAfterChange: managementLookups - lookupsBeforeChange,
-		}, {
-			lookupsBeforeChange: 1,
-			sessionAfterChange: undefined,
-			lookupsAfterChange: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				lookupsBeforeChange,
+				sessionAfterChange: service.getSessionForFile(fileA)?.resource.toString(),
+				lookupsAfterChange: managementLookups - lookupsBeforeChange
+			},
+			{
+				lookupsBeforeChange: 1,
+				sessionAfterChange: undefined,
+				lookupsAfterChange: 1
+			}
+		);
 	});
 
 	test('remembers that a session is unknown to the management service', () => {
@@ -805,15 +848,18 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 		const first = service.getSessionForFile(fileA);
 		const second = service.getSessionForFile(fileA);
 
-		assert.deepStrictEqual({
-			first,
-			second,
-			managementLookups,
-		}, {
-			first: undefined,
-			second: undefined,
-			managementLookups: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				first,
+				second,
+				managementLookups
+			},
+			{
+				first: undefined,
+				second: undefined,
+				managementLookups: 1
+			}
+		);
 	});
 
 	test('looks a non-active session up again when providers are added or removed', () => {
@@ -834,13 +880,16 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 		providersChangedEmitter.fire({ added: [provider], removed: [] });
 		const afterProviderAdded = service.getSessionForFile(fileA);
 
-		assert.deepStrictEqual({
-			afterProviderRemoved: afterProviderRemoved?.resource.toString(),
-			afterProviderAdded: afterProviderAdded?.resource.toString(),
-		}, {
-			afterProviderRemoved: undefined,
-			afterProviderAdded: sessionS1.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				afterProviderRemoved: afterProviderRemoved?.resource.toString(),
+				afterProviderAdded: afterProviderAdded?.resource.toString()
+			},
+			{
+				afterProviderRemoved: undefined,
+				afterProviderAdded: sessionS1.toString()
+			}
+		);
 	});
 
 	test('returns undefined when the active session has Untitled status', () => {
@@ -864,13 +913,16 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 		sessions.set(sessionS1.toString(), wsSession);
 		setActiveSession(wsSession);
 
-		assert.deepStrictEqual({
-			outsideWorkspace: service.getSessionForFile(URI.file('/home/user/settings.json'))?.resource.toString(),
-			insideWorkspace: service.getSessionForFile(URI.file('/workspace/a.ts'))?.resource.toString(),
-		}, {
-			outsideWorkspace: sessionS1.toString(),
-			insideWorkspace: sessionS1.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				outsideWorkspace: service.getSessionForFile(URI.file('/home/user/settings.json'))?.resource.toString(),
+				insideWorkspace: service.getSessionForFile(URI.file('/workspace/a.ts'))?.resource.toString()
+			},
+			{
+				outsideWorkspace: sessionS1.toString(),
+				insideWorkspace: sessionS1.toString()
+			}
+		);
 	});
 
 	test('does not return a session for output view resources', () => {
@@ -883,7 +935,6 @@ suite('AgentFeedbackService - getSessionForFile', () => {
 });
 
 suite('AgentFeedbackService - State', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let service: IAgentFeedbackService;
 	let session: URI;
@@ -894,26 +945,39 @@ suite('AgentFeedbackService - State', () => {
 	setup(() => {
 		sessionProviderId = undefined;
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IChatEditingService, new class extends mock<IChatEditingService>() { });
+		instantiationService.stub(IChatEditingService, new (class extends mock<IChatEditingService>() {})());
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override onDidVisibleEditorsChange = Event.None;
-			override visibleEditorPanes = [];
-		});
-		instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-			override onDidChangeProviders = Event.None;
-			override getProvider<T extends ISessionsProvider>(_providerId: string): T | undefined { return undefined; }
-		});
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override onDidDeleteSession = Event.None;
-			override onDidChangeSessions = Event.None;
-			override getSession(_resource: URI) {
-				return sessionProviderId
-					? { providerId: sessionProviderId, sessionId: 'session-1' } as unknown as ISession
-					: undefined;
-			}
-		});
-		instantiationService.stub(ISessionsService, { activeSession: observableValue<ITestSessionWithChat | undefined>('activeSession', undefined), visibleSessionPanes: observableValue<readonly ITestSessionWithChat[]>('visibleSessionPanes', []), panes: observableValue<readonly ISessionGridPane[]>('panes', []) } as unknown as ISessionsService);
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override onDidVisibleEditorsChange = Event.None;
+				override visibleEditorPanes = [];
+			})()
+		);
+		instantiationService.stub(
+			ISessionsProvidersService,
+			new (class extends mock<ISessionsProvidersService>() {
+				override onDidChangeProviders = Event.None;
+				override getProvider<T extends ISessionsProvider>(_providerId: string): T | undefined {
+					return undefined;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override onDidDeleteSession = Event.None;
+				override onDidChangeSessions = Event.None;
+				override getSession(_resource: URI) {
+					return sessionProviderId ? ({ providerId: sessionProviderId, sessionId: 'session-1' } as unknown as ISession) : undefined;
+				}
+			})()
+		);
+		instantiationService.stub(ISessionsService, {
+			activeSession: observableValue<ITestSessionWithChat | undefined>('activeSession', undefined),
+			visibleSessionPanes: observableValue<readonly ITestSessionWithChat[]>('visibleSessionPanes', []),
+			panes: observableValue<readonly ISessionGridPane[]>('panes', [])
+		} as unknown as ISessionsService);
 		stubFocusedSessionHostFromSessionsService(instantiationService);
 
 		service = store.add(instantiationService.createInstance(AgentFeedbackService));
@@ -927,7 +991,17 @@ suite('AgentFeedbackService - State', () => {
 	});
 
 	test('created feedback transitions to accepted on acceptFeedback', () => {
-		const created = service.addFeedback(session, fileA, r(10), 'pending', undefined, undefined, undefined, AgentFeedbackKind.AgentReview, AgentFeedbackState.Created);
+		const created = service.addFeedback(
+			session,
+			fileA,
+			r(10),
+			'pending',
+			undefined,
+			undefined,
+			undefined,
+			AgentFeedbackKind.AgentReview,
+			AgentFeedbackState.Created
+		);
 		assert.strictEqual(created.state, AgentFeedbackState.Created);
 
 		service.acceptFeedback(session, created.id);
@@ -935,7 +1009,17 @@ suite('AgentFeedbackService - State', () => {
 	});
 
 	test('backfills a missing source pull request without replacing an existing one', () => {
-		const created = service.addFeedback(session, fileA, r(10), 'pending', undefined, undefined, 'thread-1', AgentFeedbackKind.PRReview, AgentFeedbackState.Created);
+		const created = service.addFeedback(
+			session,
+			fileA,
+			r(10),
+			'pending',
+			undefined,
+			undefined,
+			'thread-1',
+			AgentFeedbackKind.PRReview,
+			AgentFeedbackState.Created
+		);
 		const sourcePullRequest = { owner: 'owner', repo: 'repo', number: 42 };
 
 		service.updateFeedbackSourcePullRequest(session, created.id, sourcePullRequest);
@@ -946,19 +1030,46 @@ suite('AgentFeedbackService - State', () => {
 
 	test('retains the PR author through acceptance and source backfilling', () => {
 		const sourcePullRequest = { owner: 'owner', repo: 'repo', number: 42 };
-		const created = service.addFeedback(session, fileA, r(10), 'pending', undefined, undefined, 'thread-1', AgentFeedbackKind.PRReview, AgentFeedbackState.Created, sourcePullRequest, 'reviewer');
+		const created = service.addFeedback(
+			session,
+			fileA,
+			r(10),
+			'pending',
+			undefined,
+			undefined,
+			'thread-1',
+			AgentFeedbackKind.PRReview,
+			AgentFeedbackState.Created,
+			sourcePullRequest,
+			'reviewer'
+		);
 		service.acceptFeedback(session, created.id);
 		service.updateFeedbackSourcePullRequest(session, created.id, sourcePullRequest, 'other-reviewer');
 
-		assert.deepStrictEqual({
-			author: service.getFeedback(session)[0].sourcePRReviewCommentAuthor,
-			state: service.getFeedback(session)[0].state,
-		}, { author: 'reviewer', state: AgentFeedbackState.Accepted });
+		assert.deepStrictEqual(
+			{
+				author: service.getFeedback(session)[0].sourcePRReviewCommentAuthor,
+				state: service.getFeedback(session)[0].state
+			},
+			{ author: 'reviewer', state: AgentFeedbackState.Accepted }
+		);
 	});
 
 	test('backfills an empty PR author when the originating pull request is already known', () => {
 		const sourcePullRequest = { owner: 'owner', repo: 'repo', number: 42 };
-		const created = service.addFeedback(session, fileA, r(10), 'pending', undefined, undefined, 'thread-1', AgentFeedbackKind.PRReview, AgentFeedbackState.Created, sourcePullRequest, '');
+		const created = service.addFeedback(
+			session,
+			fileA,
+			r(10),
+			'pending',
+			undefined,
+			undefined,
+			'thread-1',
+			AgentFeedbackKind.PRReview,
+			AgentFeedbackState.Created,
+			sourcePullRequest,
+			''
+		);
 		service.updateFeedbackSourcePullRequest(session, created.id, sourcePullRequest, 'reviewer');
 
 		assert.strictEqual(service.getFeedback(session)[0].sourcePRReviewCommentAuthor, 'reviewer');
@@ -966,18 +1077,31 @@ suite('AgentFeedbackService - State', () => {
 
 	test('markFeedbackSubmitted resolves accepted items directly for non-agent-host sessions', () => {
 		const accepted = service.addFeedback(session, fileA, r(10), 'accepted');
-		const created = service.addFeedback(session, fileA, r(20), 'created', undefined, undefined, undefined, AgentFeedbackKind.AgentReview, AgentFeedbackState.Created);
+		const created = service.addFeedback(
+			session,
+			fileA,
+			r(20),
+			'created',
+			undefined,
+			undefined,
+			undefined,
+			AgentFeedbackKind.AgentReview,
+			AgentFeedbackState.Created
+		);
 
 		service.markFeedbackSubmitted(session);
 
 		const stateById = new Map(service.getFeedback(session).map(item => [item.id, item.state]));
-		assert.deepStrictEqual({
-			accepted: stateById.get(accepted.id),
-			created: stateById.get(created.id),
-		}, {
-			accepted: AgentFeedbackState.Resolved,
-			created: AgentFeedbackState.Created,
-		});
+		assert.deepStrictEqual(
+			{
+				accepted: stateById.get(accepted.id),
+				created: stateById.get(created.id)
+			},
+			{
+				accepted: AgentFeedbackState.Resolved,
+				created: AgentFeedbackState.Created
+			}
+		);
 	});
 
 	test('markFeedbackSubmitted keeps accepted items submitted for agent-host sessions', () => {
@@ -1004,7 +1128,6 @@ suite('AgentFeedbackService - State', () => {
 });
 
 suite('AgentFeedbackService - Submit (agent host)', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let service: IAgentFeedbackService;
 	let session: URI;
@@ -1047,32 +1170,52 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 		sessionLoaded = true;
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(ILogService, new NullLogService());
-		instantiationService.stub(IChatEditingService, new class extends mock<IChatEditingService>() { });
+		instantiationService.stub(IChatEditingService, new (class extends mock<IChatEditingService>() {})());
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override onDidVisibleEditorsChange = Event.None;
-			override visibleEditorPanes = [];
-		});
-		instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-			override onDidChangeProviders = Event.None;
-			override getProvider<T extends ISessionsProvider>(_providerId: string): T | undefined { return undefined; }
-		});
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-			override onDidDeleteSession = Event.None;
-			override onDidChangeSessions = Event.None;
-			override getSession(resource: URI) {
-				return { resource, providerId, sessionId: 'session-1', chats, mainChat: derived(reader => chats.read(reader)[0]) } as unknown as ISession;
-			}
-			override async sendRequestInBackground(_session: ISession, chat: IChat, options: ISendRequestOptions): Promise<void> {
-				if (backgroundSendError) {
-					throw backgroundSendError;
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override onDidVisibleEditorsChange = Event.None;
+				override visibleEditorPanes = [];
+			})()
+		);
+		instantiationService.stub(
+			ISessionsProvidersService,
+			new (class extends mock<ISessionsProvidersService>() {
+				override onDidChangeProviders = Event.None;
+				override getProvider<T extends ISessionsProvider>(_providerId: string): T | undefined {
+					return undefined;
 				}
-				const entry = options.attachedContext?.[0];
-				backgroundRequests.push({ chat: chat.resource.toString(), query: options.query, queue: options.queue, attachedTexts: entry?.kind === 'agentFeedback' ? entry.feedbackItems.map(item => item.text) : undefined });
-			}
-		});
+			})()
+		);
+		instantiationService.stub(
+			ISessionsManagementService,
+			new (class extends mock<ISessionsManagementService>() {
+				override onDidDeleteSession = Event.None;
+				override onDidChangeSessions = Event.None;
+				override getSession(resource: URI) {
+					return { resource, providerId, sessionId: 'session-1', chats, mainChat: derived(reader => chats.read(reader)[0]) } as unknown as ISession;
+				}
+				override async sendRequestInBackground(_session: ISession, chat: IChat, options: ISendRequestOptions): Promise<void> {
+					if (backgroundSendError) {
+						throw backgroundSendError;
+					}
+					const entry = options.attachedContext?.[0];
+					backgroundRequests.push({
+						chat: chat.resource.toString(),
+						query: options.query,
+						queue: options.queue,
+						attachedTexts: entry?.kind === 'agentFeedback' ? entry.feedbackItems.map(item => item.text) : undefined
+					});
+				}
+			})()
+		);
 		activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', undefined);
-		instantiationService.stub(ISessionsService, { activeSession, visibleSessionPanes: observableValue<readonly ITestSessionWithChat[]>('visibleSessionPanes', []), panes: observableValue<readonly ISessionGridPane[]>('panes', []) } as unknown as ISessionsService);
+		instantiationService.stub(ISessionsService, {
+			activeSession,
+			visibleSessionPanes: observableValue<readonly ITestSessionWithChat[]>('visibleSessionPanes', []),
+			panes: observableValue<readonly ISessionGridPane[]>('panes', [])
+		} as unknown as ISessionsService);
 		stubFocusedSessionHostFromSessionsService(instantiationService);
 
 		const onDidChangeViewModel = store.add(new Emitter<IChatWidgetViewModelChangeEvent>());
@@ -1084,7 +1227,7 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 				addContext: (...entries: IAgentFeedbackVariableEntry[]) => {
 					addedEntries.push(...entries);
 					widgetOps.push(`add:${entries[0]?.id}`);
-				},
+				}
 			},
 			acceptInput: async (query: string, options?: IChatAcceptInputOptions) => {
 				widgetOps.push(`accept:${query}`);
@@ -1094,20 +1237,25 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 				const response = await acceptInputSent.p;
 				widgetOps.push(`sent:${query}`);
 				return response;
-			},
+			}
 		} as unknown as IChatWidget;
 		loadSession = () => {
 			sessionLoaded = true;
 			onDidChangeViewModel.fire({ previousSessionResource: undefined, currentSessionResource: session });
 		};
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-			override onDidAddWidget = Event.None;
-			override getAllWidgets(): readonly IChatWidget[] { return [widget]; }
-			override getWidgetBySessionResource(resource: URI): IChatWidget | undefined {
-				widgetLookups.push(resource.toString());
-				return sessionLoaded && (!widgetChats || widgetChats.some(chat => chat.toString() === resource.toString())) ? widget : undefined;
-			}
-		});
+		instantiationService.stub(
+			IChatWidgetService,
+			new (class extends mock<IChatWidgetService>() {
+				override onDidAddWidget = Event.None;
+				override getAllWidgets(): readonly IChatWidget[] {
+					return [widget];
+				}
+				override getWidgetBySessionResource(resource: URI): IChatWidget | undefined {
+					widgetLookups.push(resource.toString());
+					return sessionLoaded && (!widgetChats || widgetChats.some(chat => chat.toString() === resource.toString())) ? widget : undefined;
+				}
+			})()
+		);
 
 		service = store.add(instantiationService.createInstance(AgentFeedbackService));
 		session = URI.parse('test://session/1');
@@ -1117,15 +1265,18 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 
 	/** Makes the focused host show `chat` of the session at `resource`. */
 	function showChat(resource: URI, chat: IChat): void {
-		activeSession.set({
-			resource,
-			providerId,
-			status: constObservable(SessionStatus.InProgress),
-			workspace: constObservable(undefined),
-			chats,
-			mainChat: derived(reader => chats.read(reader)[0]),
-			activeChat: constObservable(chat),
-		} as unknown as ITestSessionWithChat, undefined);
+		activeSession.set(
+			{
+				resource,
+				providerId,
+				status: constObservable(SessionStatus.InProgress),
+				workspace: constObservable(undefined),
+				chats,
+				mainChat: derived(reader => chats.read(reader)[0]),
+				activeChat: constObservable(chat)
+			} as unknown as ITestSessionWithChat,
+			undefined
+		);
 	}
 
 	test('attaches the just-submitted feedback to the request and clears the attachment afterwards', async () => {
@@ -1134,23 +1285,21 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 		await service.submitFeedback(session);
 
 		const attachmentId = `agentFeedback:${session.toString()}`;
-		assert.deepStrictEqual(widgetOps, [
-			`delete:${attachmentId}`,
-			`add:${attachmentId}`,
-			'accept:/act-on-feedback',
-			`delete:${attachmentId}`,
-		]);
-		assert.deepStrictEqual({
-			count: addedEntries.length,
-			kind: addedEntries[0]?.kind,
-			texts: addedEntries[0]?.feedbackItems.map(item => item.text),
-			state: service.getFeedback(session)[0].state,
-		}, {
-			count: 1,
-			kind: 'agentFeedback',
-			texts: ['Please simplify'],
-			state: AgentFeedbackState.Submitted,
-		});
+		assert.deepStrictEqual(widgetOps, [`delete:${attachmentId}`, `add:${attachmentId}`, 'accept:/act-on-feedback', `delete:${attachmentId}`]);
+		assert.deepStrictEqual(
+			{
+				count: addedEntries.length,
+				kind: addedEntries[0]?.kind,
+				texts: addedEntries[0]?.feedbackItems.map(item => item.text),
+				state: service.getFeedback(session)[0].state
+			},
+			{
+				count: 1,
+				kind: 'agentFeedback',
+				texts: ['Please simplify'],
+				state: AgentFeedbackState.Submitted
+			}
+		);
 	});
 
 	test('submits only selected feedback with a custom request', async () => {
@@ -1161,23 +1310,26 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 		await service.submitFeedback(session, {
 			query: '/act-on-feedback for #42',
 			feedbackIds: [first.id],
-			onRequestAccepted: () => accepted++,
+			onRequestAccepted: () => accepted++
 		});
 
-		assert.deepStrictEqual({
-			accepted,
-			request: widgetOps.find(operation => operation.startsWith('accept:')),
-			attachedTexts: addedEntries[0]?.feedbackItems.map(item => item.text),
-			states: service.getFeedback(session).map(item => ({ id: item.id, state: item.state })),
-		}, {
-			accepted: 1,
-			request: 'accept:/act-on-feedback for #42',
-			attachedTexts: ['Fix the PR comment'],
-			states: [
-				{ id: first.id, state: AgentFeedbackState.Submitted },
-				{ id: second.id, state: AgentFeedbackState.Accepted },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				accepted,
+				request: widgetOps.find(operation => operation.startsWith('accept:')),
+				attachedTexts: addedEntries[0]?.feedbackItems.map(item => item.text),
+				states: service.getFeedback(session).map(item => ({ id: item.id, state: item.state }))
+			},
+			{
+				accepted: 1,
+				request: 'accept:/act-on-feedback for #42',
+				attachedTexts: ['Fix the PR comment'],
+				states: [
+					{ id: first.id, state: AgentFeedbackState.Submitted },
+					{ id: second.id, state: AgentFeedbackState.Accepted }
+				]
+			}
+		);
 	});
 
 	test('sends session feedback to another chat while reading and marking it under the session', async () => {
@@ -1186,17 +1338,20 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 
 		const submitted = await service.submitFeedback(session, { query: '/act-on-feedback', feedbackIds: [first.id], targetChat });
 
-		assert.deepStrictEqual({
-			submitted,
-			lookups: [...new Set(widgetLookups)],
-			attachedTexts: addedEntries[0]?.feedbackItems.map(item => item.text),
-			state: service.getFeedback(session)[0].state,
-		}, {
-			submitted: true,
-			lookups: [targetChat.toString()],
-			attachedTexts: ['Fix the PR comment'],
-			state: AgentFeedbackState.Submitted,
-		});
+		assert.deepStrictEqual(
+			{
+				submitted,
+				lookups: [...new Set(widgetLookups)],
+				attachedTexts: addedEntries[0]?.feedbackItems.map(item => item.text),
+				state: service.getFeedback(session)[0].state
+			},
+			{
+				submitted: true,
+				lookups: [targetChat.toString()],
+				attachedTexts: ['Fix the PR comment'],
+				state: AgentFeedbackState.Submitted
+			}
+		);
 	});
 
 	const nestedChat = URI.parse('test://session/1#nested');
@@ -1207,36 +1362,48 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 		{ name: 'a fork, which shares the session folder', shown: forkChat, expected: forkChat },
 		{ name: 'a side chat of a nested chat', shown: sideChat, expected: nestedChat },
 		{ name: 'an explicit target over the shown chat', shown: nestedChat, targetChat: forkChat, expected: forkChat },
-		{ name: 'another session', shown: URI.parse('test://session/2'), expected: URI.parse('test://session/1') },
+		{ name: 'another session', shown: URI.parse('test://session/2'), expected: URI.parse('test://session/1') }
 	]) {
 		test(`submits to the chat that owns the work of the shown chat: ${name}`, async () => {
-			chats.set([
-				{ resource: session } as IChat,
-				{ resource: nestedChat } as IChat,
-				{ resource: forkChat, origin: { kind: ChatOriginKind.Fork, parentChat: session } } as IChat,
-				{ resource: sideChat, origin: { kind: ChatOriginKind.SideChat, parentChat: nestedChat } } as IChat,
-			], undefined);
-			showChat(shown.fragment ? session : shown, chats.get().find(chat => chat.resource.toString() === shown.toString()) ?? { resource: shown } as IChat);
+			chats.set(
+				[
+					{ resource: session } as IChat,
+					{ resource: nestedChat } as IChat,
+					{ resource: forkChat, origin: { kind: ChatOriginKind.Fork, parentChat: session } } as IChat,
+					{ resource: sideChat, origin: { kind: ChatOriginKind.SideChat, parentChat: nestedChat } } as IChat
+				],
+				undefined
+			);
+			showChat(
+				shown.fragment ? session : shown,
+				chats.get().find(chat => chat.resource.toString() === shown.toString()) ?? ({ resource: shown } as IChat)
+			);
 			service.addFeedback(session, fileA, r(10), 'Fix the PR comment');
 
 			const submitted = await service.submitFeedback(session, { targetChat });
 
-			assert.deepStrictEqual({
-				submitted,
-				lookups: [...new Set(widgetLookups)],
-				attachedTexts: addedEntries[0]?.feedbackItems.map(item => item.text),
-				state: service.getFeedback(session)[0].state,
-			}, {
-				submitted: true,
-				lookups: [expected.toString()],
-				attachedTexts: ['Fix the PR comment'],
-				state: AgentFeedbackState.Submitted,
-			});
+			assert.deepStrictEqual(
+				{
+					submitted,
+					lookups: [...new Set(widgetLookups)],
+					attachedTexts: addedEntries[0]?.feedbackItems.map(item => item.text),
+					state: service.getFeedback(session)[0].state
+				},
+				{
+					submitted: true,
+					lookups: [expected.toString()],
+					attachedTexts: ['Fix the PR comment'],
+					state: AgentFeedbackState.Submitted
+				}
+			);
 		});
 	}
 
-	test('sends a side chat\'s feedback to the main chat when the chat it was started from no longer exists', async () => {
-		chats.set([{ resource: session } as IChat, { resource: sideChat, origin: { kind: ChatOriginKind.SideChat, parentChat: nestedChat } } as IChat], undefined);
+	test(`sends a side chat's feedback to the main chat when the chat it was started from no longer exists`, async () => {
+		chats.set(
+			[{ resource: session } as IChat, { resource: sideChat, origin: { kind: ChatOriginKind.SideChat, parentChat: nestedChat } } as IChat],
+			undefined
+		);
 		showChat(session, chats.get()[1]);
 		service.addFeedback(session, fileA, r(10), 'Fix the PR comment');
 
@@ -1247,11 +1414,14 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 
 	for (const fails of [false, true]) {
 		test(`queues the feedback in the background when no widget shows its chat: ${fails ? 'fails' : 'succeeds'}`, async () => {
-			chats.set([
-				{ resource: session } as IChat,
-				{ resource: nestedChat } as IChat,
-				{ resource: sideChat, origin: { kind: ChatOriginKind.SideChat, parentChat: nestedChat } } as IChat,
-			], undefined);
+			chats.set(
+				[
+					{ resource: session } as IChat,
+					{ resource: nestedChat } as IChat,
+					{ resource: sideChat, origin: { kind: ChatOriginKind.SideChat, parentChat: nestedChat } } as IChat
+				],
+				undefined
+			);
 			showChat(session, chats.get()[2]);
 			widgetChats = [sideChat];
 			backgroundSendError = fails ? new Error('The agent host is unavailable') : undefined;
@@ -1261,17 +1431,34 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 			const submitted = await service.submitFeedback(session, { onRequestAccepted: () => accepted++ });
 			const second = service.addFeedback(session, fileA, r(20), 'Added after the submission');
 
-			assert.deepStrictEqual({
-				submitted, accepted, widgetOps, backgroundRequests,
-				states: service.getFeedback(session).map(item => ({ id: item.id, state: item.state })),
-			}, {
-				submitted: !fails, accepted: fails ? 0 : 1, widgetOps: [],
-				backgroundRequests: fails ? [] : [{ chat: nestedChat.toString(), query: '/act-on-feedback', queue: ChatRequestQueueKind.Queued, attachedTexts: ['Fix the PR comment'] }],
-				states: [
-					{ id: first.id, state: fails ? AgentFeedbackState.Accepted : AgentFeedbackState.Submitted },
-					{ id: second.id, state: AgentFeedbackState.Accepted },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					submitted,
+					accepted,
+					widgetOps,
+					backgroundRequests,
+					states: service.getFeedback(session).map(item => ({ id: item.id, state: item.state }))
+				},
+				{
+					submitted: !fails,
+					accepted: fails ? 0 : 1,
+					widgetOps: [],
+					backgroundRequests: fails
+						? []
+						: [
+								{
+									chat: nestedChat.toString(),
+									query: '/act-on-feedback',
+									queue: ChatRequestQueueKind.Queued,
+									attachedTexts: ['Fix the PR comment']
+								}
+							],
+					states: [
+						{ id: first.id, state: fails ? AgentFeedbackState.Accepted : AgentFeedbackState.Submitted },
+						{ id: second.id, state: AgentFeedbackState.Accepted }
+					]
+				}
+			);
 		});
 	}
 
@@ -1289,20 +1476,31 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 					request = { query, attachment };
 					return accepted;
 				},
-				onRequestAccepted: () => acknowledged++,
+				onRequestAccepted: () => acknowledged++
 			});
-			assert.deepStrictEqual({
-				submitted, acknowledged, lookups: widgetLookups, widgetOps,
-				query: request?.query, attached: request?.attachment.feedbackItems.map(item => item.id),
-				states: service.getFeedback(session).map(item => ({ id: item.id, state: item.state })),
-			}, {
-				submitted: accepted, acknowledged: accepted ? 1 : 0, lookups: [], widgetOps: [],
-				query: '/fix-ci\n\n/act-on-feedback', attached: [first.id],
-				states: [
-					{ id: first.id, state: accepted ? AgentFeedbackState.Submitted : AgentFeedbackState.Accepted },
-					{ id: second.id, state: AgentFeedbackState.Accepted },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					submitted,
+					acknowledged,
+					lookups: widgetLookups,
+					widgetOps,
+					query: request?.query,
+					attached: request?.attachment.feedbackItems.map(item => item.id),
+					states: service.getFeedback(session).map(item => ({ id: item.id, state: item.state }))
+				},
+				{
+					submitted: accepted,
+					acknowledged: accepted ? 1 : 0,
+					lookups: [],
+					widgetOps: [],
+					query: '/fix-ci\n\n/act-on-feedback',
+					attached: [first.id],
+					states: [
+						{ id: first.id, state: accepted ? AgentFeedbackState.Submitted : AgentFeedbackState.Accepted },
+						{ id: second.id, state: AgentFeedbackState.Accepted }
+					]
+				}
+			);
 		});
 	}
 
@@ -1313,16 +1511,19 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 
 		await service.submitFeedback(session, {
 			query: '/act-on-feedback',
-			feedbackIds: [first.id],
+			feedbackIds: [first.id]
 		});
 
-		assert.deepStrictEqual(service.getFeedback(session).map(item => ({
-			id: item.id,
-			state: item.state,
-		})), [
-			{ id: first.id, state: AgentFeedbackState.Resolved },
-			{ id: second.id, state: AgentFeedbackState.Resolved },
-		]);
+		assert.deepStrictEqual(
+			service.getFeedback(session).map(item => ({
+				id: item.id,
+				state: item.state
+			})),
+			[
+				{ id: first.id, state: AgentFeedbackState.Resolved },
+				{ id: second.id, state: AgentFeedbackState.Resolved }
+			]
+		);
 	});
 
 	test('marks feedback as submitted once the request is queued behind an in-progress request', async () => {
@@ -1332,15 +1533,18 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 		// once the in-progress request completes.
 		const submitted = await service.submitFeedback(session);
 
-		assert.deepStrictEqual({
-			submitted,
-			state: service.getFeedback(session)[0].state,
-			sent: widgetOps.includes('sent:/act-on-feedback'),
-		}, {
-			submitted: true,
-			state: AgentFeedbackState.Submitted,
-			sent: false,
-		});
+		assert.deepStrictEqual(
+			{
+				submitted,
+				state: service.getFeedback(session)[0].state,
+				sent: widgetOps.includes('sent:/act-on-feedback')
+			},
+			{
+				submitted: true,
+				state: AgentFeedbackState.Submitted,
+				sent: false
+			}
+		);
 	});
 
 	test('keeps feedback accepted when the request is not accepted by the widget', async () => {
@@ -1350,13 +1554,16 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 
 		const submitted = await service.submitFeedback(session);
 
-		assert.deepStrictEqual({
-			submitted,
-			state: service.getFeedback(session)[0].state,
-		}, {
-			submitted: false,
-			state: AgentFeedbackState.Accepted,
-		});
+		assert.deepStrictEqual(
+			{
+				submitted,
+				state: service.getFeedback(session)[0].state
+			},
+			{
+				submitted: false,
+				state: AgentFeedbackState.Accepted
+			}
+		);
 	});
 
 	test('keeps accepted feedback retryable after a send failure', async () => {
@@ -1388,20 +1595,25 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 
 			await service.submitFeedback(session, { feedbackIds: [resolved.id, unresolved.id] });
 			await acceptInputSent.complete({
-				get state() { return response.get(); },
-				isIncomplete: response.map(state => state === ResponseModelState.Pending),
+				get state() {
+					return response.get();
+				},
+				isIncomplete: response.map(state => state === ResponseModelState.Pending)
 			} as unknown as IChatResponseModel);
 			service.setFeedbackResolved(session, resolved.id, true);
 			await timeout(0);
 			response.set(failed ? ResponseModelState.Failed : ResponseModelState.Complete, undefined);
 			await timeout(0);
 
-			assert.deepStrictEqual(service.getFeedback(session).map(item => item.state), [
-				AgentFeedbackState.Submitted,
-				AgentFeedbackState.Resolved,
-				failed ? AgentFeedbackState.Accepted : AgentFeedbackState.Submitted,
-				AgentFeedbackState.Accepted,
-			]);
+			assert.deepStrictEqual(
+				service.getFeedback(session).map(item => item.state),
+				[
+					AgentFeedbackState.Submitted,
+					AgentFeedbackState.Resolved,
+					failed ? AgentFeedbackState.Accepted : AgentFeedbackState.Submitted,
+					AgentFeedbackState.Accepted
+				]
+			);
 		});
 	}
 
@@ -1416,22 +1628,24 @@ suite('AgentFeedbackService - Submit (agent host)', () => {
 
 		loadSession();
 
-		assert.deepStrictEqual({
-			submittedBeforeLoad,
-			submitted: await pending,
-			state: service.getFeedback(session)[0].state,
-			accepted: widgetOps.includes('accept:/act-on-feedback'),
-		}, {
-			submittedBeforeLoad: false,
-			submitted: true,
-			state: AgentFeedbackState.Submitted,
-			accepted: true,
-		});
+		assert.deepStrictEqual(
+			{
+				submittedBeforeLoad,
+				submitted: await pending,
+				state: service.getFeedback(session)[0].state,
+				accepted: widgetOps.includes('accept:/act-on-feedback')
+			},
+			{
+				submittedBeforeLoad: false,
+				submitted: true,
+				state: AgentFeedbackState.Submitted,
+				accepted: true
+			}
+		);
 	});
 });
 
 suite('whenChatWidgetForSession', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const session = URI.parse('test://session/1');
 
@@ -1444,13 +1658,15 @@ suite('whenChatWidgetForSession', () => {
 		const widget = { onDidChangeViewModel: onDidChangeViewModel.event } as unknown as IChatWidget;
 		let loaded = false;
 
-		const service = new class extends mock<IChatWidgetService>() {
+		const service = new (class extends mock<IChatWidgetService>() {
 			override onDidAddWidget = Event.None;
-			override getAllWidgets(): readonly IChatWidget[] { return [widget]; }
+			override getAllWidgets(): readonly IChatWidget[] {
+				return [widget];
+			}
 			override getWidgetBySessionResource(_resource: URI): IChatWidget | undefined {
 				return loaded ? widget : undefined;
 			}
-		};
+		})();
 
 		return {
 			widget,
@@ -1458,7 +1674,7 @@ suite('whenChatWidgetForSession', () => {
 			load: () => {
 				loaded = true;
 				onDidChangeViewModel.fire({ previousSessionResource: undefined, currentSessionResource: session });
-			},
+			}
 		};
 	}
 
@@ -1490,11 +1706,15 @@ suite('whenChatWidgetForSession', () => {
 		const widget = { onDidChangeViewModel: Event.None } as unknown as IChatWidget;
 		let widgets: IChatWidget[] = [];
 
-		const service = new class extends mock<IChatWidgetService>() {
+		const service = new (class extends mock<IChatWidgetService>() {
 			override onDidAddWidget = onDidAddWidget.event;
-			override getAllWidgets(): readonly IChatWidget[] { return widgets; }
-			override getWidgetBySessionResource(_resource: URI): IChatWidget | undefined { return widgets[0]; }
-		};
+			override getAllWidgets(): readonly IChatWidget[] {
+				return widgets;
+			}
+			override getWidgetBySessionResource(_resource: URI): IChatWidget | undefined {
+				return widgets[0];
+			}
+		})();
 
 		const pending = whenChatWidgetForSession(service, session, { timeoutMs: 5000 });
 		await timeout(0);

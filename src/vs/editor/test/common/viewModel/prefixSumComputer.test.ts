@@ -33,20 +33,32 @@ function createBoth(values: number[]): IPrefixSumComputer[] {
 	const psc = new PrefixSumComputer(toUint32Array(values));
 	const wrapped: IPrefixSumComputer = {
 		getTotalSum: () => psc.getTotalSum(),
-		getPrefixSum: (count: number) => count === 0 ? 0 : psc.getPrefixSum(count - 1),
+		getPrefixSum: (count: number) => (count === 0 ? 0 : psc.getPrefixSum(count - 1)),
 		getIndexOf: (sum: number) => psc.getIndexOf(sum),
-		setValue: (index: number, value: number) => { psc.setValue(index, value); },
-		insertValues: (insertIndex: number, insertArr: number[]) => { psc.insertValues(insertIndex, toUint32Array(insertArr)); },
-		removeValues: (start: number, deleteCount: number) => { psc.removeValues(start, deleteCount); },
+		setValue: (index: number, value: number) => {
+			psc.setValue(index, value);
+		},
+		insertValues: (insertIndex: number, insertArr: number[]) => {
+			psc.insertValues(insertIndex, toUint32Array(insertArr));
+		},
+		removeValues: (start: number, deleteCount: number) => {
+			psc.removeValues(start, deleteCount);
+		}
 	};
 	const ct = new ConstantTimePrefixSumComputer([...values]);
 	const wrappedCt: IPrefixSumComputer = {
 		getTotalSum: () => ct.getTotalSum(),
 		getPrefixSum: (count: number) => ct.getPrefixSum(count),
 		getIndexOf: (sum: number) => ct.getIndexOf(sum),
-		setValue: (index: number, value: number) => { ct.setValue(index, value); },
-		insertValues: (insertIndex: number, insertArr: number[]) => { ct.insertValues(insertIndex, insertArr); },
-		removeValues: (start: number, deleteCount: number) => { ct.removeValues(start, deleteCount); },
+		setValue: (index: number, value: number) => {
+			ct.setValue(index, value);
+		},
+		insertValues: (insertIndex: number, insertArr: number[]) => {
+			ct.insertValues(insertIndex, insertArr);
+		},
+		removeValues: (start: number, deleteCount: number) => {
+			ct.removeValues(start, deleteCount);
+		}
 	};
 	return [wrapped, wrappedCt];
 }
@@ -58,7 +70,6 @@ function forBoth(values: number[], callback: (psc: IPrefixSumComputer) => void):
 }
 
 suite('Editor ViewModel - PrefixSumComputer', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('comprehensive setValue and getIndexOf', () => {

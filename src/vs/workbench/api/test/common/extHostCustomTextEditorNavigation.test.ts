@@ -39,50 +39,95 @@ suite('ExtHostCustomTextEditorNavigation', () => {
 		const controller: vscode.CustomTextEditorNavigation = {
 			selection: new Selection(1, 2, 1, 5),
 			onDidChangeSelection: selectionChanged.event,
-			revealRange: (range, options, token) => { revealed.push({ range, options, canceled: token.isCancellationRequested }); },
+			revealRange: (range, options, token) => {
+				revealed.push({ range, options, canceled: token.isCancellationRequested });
+			},
 			captureViewState: () => captured,
-			restoreViewState: state => { restored.push(state); },
-			dispose: () => { disposeCount++; }
+			restoreViewState: state => {
+				restored.push(state);
+			},
+			dispose: () => {
+				disposeCount++;
+			}
 		};
-		const proxy = new class extends mock<MainThreadCustomEditorsShape>() {
-			override $registerTextEditorProvider(): void { }
-			override $unregisterEditorProvider(): void { }
-			override $onDidChangeCustomTextEditorSelection(handle: string, selection: unknown): void { changes.push({ handle, selection }); }
-		};
-		const documents = new class extends mock<ExtHostDocuments>() {
-			override getDocument(): vscode.TextDocument { return new class extends mock<vscode.TextDocument>() { override uri = resource; }; }
-		};
-		const webviews = new class extends mock<ExtHostWebviews>() {
-			override createNewWebview(): ExtHostWebview { return new class extends mock<ExtHostWebview>() { }; }
-			override ensureDefaultContentOptions(): void { }
-		};
-		const webviewPanels = new class extends mock<ExtHostWebviewPanels>() {
+		const proxy = new (class extends mock<MainThreadCustomEditorsShape>() {
+			override $registerTextEditorProvider(): void {}
+			override $unregisterEditorProvider(): void {}
+			override $onDidChangeCustomTextEditorSelection(handle: string, selection: unknown): void {
+				changes.push({ handle, selection });
+			}
+		})();
+		const documents = new (class extends mock<ExtHostDocuments>() {
+			override getDocument(): vscode.TextDocument {
+				return new (class extends mock<vscode.TextDocument>() {
+					override uri = resource;
+				})();
+			}
+		})();
+		const webviews = new (class extends mock<ExtHostWebviews>() {
+			override createNewWebview(): ExtHostWebview {
+				return new (class extends mock<ExtHostWebview>() {})();
+			}
+			override ensureDefaultContentOptions(): void {}
+		})();
+		const webviewPanels = new (class extends mock<ExtHostWebviewPanels>() {
 			override createNewWebviewPanel(handle: string): Panel {
-				const panel = new class extends mock<Panel>() { override onDidDispose = disposed.event; };
+				const panel = new (class extends mock<Panel>() {
+					override onDidDispose = disposed.event;
+				})();
 				panels.set(handle, panel);
 				return panel;
 			}
-			override getWebviewPanel(handle: string): Panel | undefined { return panels.get(handle); }
-		};
+			override getWebviewPanel(handle: string): Panel | undefined {
+				return panels.get(handle);
+			}
+		})();
 		const editors = new ExtHostCustomEditors(SingleProxyRPCProtocol(proxy), documents, undefined, webviews, webviewPanels);
 		let resolved = false;
-		const registration = store.add(editors.registerCustomEditorProvider(extension, viewType, {
-			resolveCustomTextEditor: () => { resolved = true; },
-			resolveCustomTextEditorNavigation: resolve ?? (() => {
-				assert.strictEqual(resolved, true);
-				return controller;
-			})
-		}, {}));
+		const registration = store.add(
+			editors.registerCustomEditorProvider(
+				extension,
+				viewType,
+				{
+					resolveCustomTextEditor: () => {
+						resolved = true;
+					},
+					resolveCustomTextEditorNavigation:
+						resolve ??
+						(() => {
+							assert.strictEqual(resolved, true);
+							return controller;
+						})
+				},
+				{}
+			)
+		);
 		async function open(handle = 'panel', token = CancellationToken.None) {
 			await editors.$resolveCustomEditor(resource, handle, viewType, { title: '', contentOptions: {}, options: {}, active: true }, 0, token);
 			return editors.$resolveCustomTextEditorNavigation(handle, viewType, resource, token);
 		}
-		return { editors, open, registration, controller, changes, revealed, restored, selectionChanged, disposed, setCapture: (value: unknown) => { captured = value; }, disposeCount: () => disposeCount };
+		return {
+			editors,
+			open,
+			registration,
+			controller,
+			changes,
+			revealed,
+			restored,
+			selectionChanged,
+			disposed,
+			setCapture: (value: unknown) => {
+				captured = value;
+			},
+			disposeCount: () => disposeCount
+		};
 	}
 
 	test('resolves after the panel and reports directional selection and clearing per panel', async () => {
 		const fixture = setupNavigation();
-		assert.deepStrictEqual(await fixture.open(), { selection: { selectionStartLineNumber: 2, selectionStartColumn: 3, positionLineNumber: 2, positionColumn: 6 } });
+		assert.deepStrictEqual(await fixture.open(), {
+			selection: { selectionStartLineNumber: 2, selectionStartColumn: 3, positionLineNumber: 2, positionColumn: 6 }
+		});
 		fixture.selectionChanged.fire(new Selection(3, 4, 2, 1));
 		fixture.selectionChanged.fire(undefined);
 		assert.deepStrictEqual(fixture.changes, [
@@ -124,7 +169,13 @@ suite('ExtHostCustomTextEditorNavigation', () => {
 		await fixture.editors.$captureCustomTextEditorViewState('panel', 1);
 		await fixture.editors.$restoreCustomTextEditorViewState('panel', 1, CancellationToken.Cancelled);
 		await fixture.editors.$restoreCustomTextEditorViewState('panel', 1, CancellationToken.None);
-		await fixture.editors.$revealCustomTextEditorRange('panel', { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 }, undefined, true, CancellationToken.Cancelled);
+		await fixture.editors.$revealCustomTextEditorRange(
+			'panel',
+			{ startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 },
+			undefined,
+			true,
+			CancellationToken.Cancelled
+		);
 		assert.deepStrictEqual({ restored: fixture.restored, revealed: fixture.revealed }, { restored: [], revealed: [] });
 	});
 
@@ -149,9 +200,28 @@ suite('ExtHostCustomTextEditorNavigation', () => {
 	});
 
 	test('navigation requires the proposal before registering a provider', () => {
-		const editors = new ExtHostCustomEditors(SingleProxyRPCProtocol(new class extends mock<MainThreadCustomEditorsShape>() { }),
-			new class extends mock<ExtHostDocuments>() { }, undefined, new class extends mock<ExtHostWebviews>() { }, new class extends mock<ExtHostWebviewPanels>() { });
-		assert.throws(() => editors.registerCustomEditorProvider(nullExtensionDescription, viewType, { resolveCustomTextEditor: () => { }, resolveCustomTextEditorNavigation: () => { throw new Error('not reached'); } }, {}), /customTextEditorNavigation/);
+		const editors = new ExtHostCustomEditors(
+			SingleProxyRPCProtocol(new (class extends mock<MainThreadCustomEditorsShape>() {})()),
+			new (class extends mock<ExtHostDocuments>() {})(),
+			undefined,
+			new (class extends mock<ExtHostWebviews>() {})(),
+			new (class extends mock<ExtHostWebviewPanels>() {})()
+		);
+		assert.throws(
+			() =>
+				editors.registerCustomEditorProvider(
+					nullExtensionDescription,
+					viewType,
+					{
+						resolveCustomTextEditor: () => {},
+						resolveCustomTextEditorNavigation: () => {
+							throw new Error('not reached');
+						}
+					},
+					{}
+				),
+			/customTextEditorNavigation/
+		);
 	});
 
 	test('controller state handles are isolated between split panels', async () => {

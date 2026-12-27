@@ -24,8 +24,14 @@ suite('MainThreadCustomTextEditorNavigation', () => {
 		let revealToken: CancellationToken | undefined;
 		let reveal: Promise<void> = Promise.resolve();
 		let focuses = 0;
-		const proxy = new class extends mock<ExtHostCustomEditorsShape>() {
-			override async $revealCustomTextEditorRange(handle: string, range: Range, selection: Selection | undefined, preserveFocus: boolean, token: CancellationToken) {
+		const proxy = new (class extends mock<ExtHostCustomEditorsShape>() {
+			override async $revealCustomTextEditorRange(
+				handle: string,
+				range: Range,
+				selection: Selection | undefined,
+				preserveFocus: boolean,
+				token: CancellationToken
+			) {
 				calls.push({ handle, range, selection, preserveFocus });
 				revealToken = token;
 				await reveal;
@@ -35,13 +41,28 @@ suite('MainThreadCustomTextEditorNavigation', () => {
 				captures.set(stateId, capture);
 				return capture.p;
 			}
-			override async $restoreCustomTextEditorViewState(handle: string, stateId: number): Promise<void> { calls.push({ restore: handle, stateId }); }
-			override $releaseCustomTextEditorViewState(handle: string, stateId: number): void { calls.push({ release: handle, stateId }); }
-			override $disposeCustomTextEditorNavigation(handle: string): void { calls.push({ dispose: handle }); }
-		};
+			override async $restoreCustomTextEditorViewState(handle: string, stateId: number): Promise<void> {
+				calls.push({ restore: handle, stateId });
+			}
+			override $releaseCustomTextEditorViewState(handle: string, stateId: number): void {
+				calls.push({ release: handle, stateId });
+			}
+			override $disposeCustomTextEditorNavigation(handle: string): void {
+				calls.push({ dispose: handle });
+			}
+		})();
 		const model = store.add(createTextModel('hello'));
 		const navigation = store.add(new MainThreadCustomTextEditorNavigation(model, undefined, 'panel', proxy, () => focuses++));
-		return { navigation, calls, captures, focuses: () => focuses, revealToken: () => revealToken, setReveal: (value: Promise<void>) => { reveal = value; } };
+		return {
+			navigation,
+			calls,
+			captures,
+			focuses: () => focuses,
+			revealToken: () => revealToken,
+			setReveal: (value: Promise<void>) => {
+				reveal = value;
+			}
+		};
 	}
 
 	test('preview preserves focus and reveal focuses the originating panel', async () => {

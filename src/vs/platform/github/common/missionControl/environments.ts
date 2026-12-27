@@ -221,27 +221,29 @@ interface EnvironmentConnectionQuery {
 export type EnvironmentConnectionOptions = ApiQueryOptions<EnvironmentConnectionQuery>;
 
 /** Query parameters for creating a new logical client connection. */
-export type ConnectEnvironmentOptions = ApiQueryOptions<EnvironmentConnectionQuery & {
-	/** Request an observer-only client; explicit false conflicts when policy requires passive access. */
-	readonly passive?: boolean;
-}>;
+export type ConnectEnvironmentOptions = ApiQueryOptions<
+	EnvironmentConnectionQuery & {
+		/** Request an observer-only client; explicit false conflicts when policy requires passive access. */
+		readonly passive?: boolean;
+	}
+>;
 
 /** Connection credentials (200) or a pending environment wake operation (202). */
 export type EnvironmentConnectResult = (
 	| {
-		/** Credentials were successfully minted. */
-		readonly status: 200;
-		/** The short-lived connection credentials. */
-		readonly data: ClientTokenResponse;
-	}
+			/** Credentials were successfully minted. */
+			readonly status: 200;
+			/** The short-lived connection credentials. */
+			readonly data: ClientTokenResponse;
+	  }
 	| {
-		/** Connection setup is pending and no credentials have been issued. */
-		readonly status: 202;
-		/** The waking environment and optional activation context. */
-		readonly data: WakingResponse;
-		/** The Retry-After delay in seconds, omitted if the service supplied no delay. */
-		readonly retryAfterSeconds?: number;
-	}
+			/** Connection setup is pending and no credentials have been issued. */
+			readonly status: 202;
+			/** The waking environment and optional activation context. */
+			readonly data: WakingResponse;
+			/** The Retry-After delay in seconds, omitted if the service supplied no delay. */
+			readonly retryAfterSeconds?: number;
+	  }
 ) & {
 	/** The server's request identifier for correlating connection diagnostics. */
 	readonly requestId?: string;
@@ -276,11 +278,21 @@ export interface IEnvironmentsClient {
 	stopForwardingPort(environmentId: string, port: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<void>;
 
 	/** POST /agents/environments/{environment_id}/seal-token: seal a credential through the approved credential gateway without replay or caching. */
-	sealToken(environmentId: string, request: SealEnvironmentTokenRequest, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<SealedEnvironmentToken>;
+	sealToken(
+		environmentId: string,
+		request: SealEnvironmentTokenRequest,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<SealedEnvironmentToken>;
 
 	/** GET /agents/environments/{environment_id}/connect: request credentials for a new logical client connection, or report that the environment is waking. */
 	connect(environmentId: string, cancellationToken: CancellationToken, options?: ConnectEnvironmentOptions): Promise<EnvironmentConnectResult>;
 
 	/** GET /agents/environments/{environment_id}/reconnect: refresh an existing client's credentials, or report that the environment is waking. */
-	reconnect(environmentId: string, clientId: string, cancellationToken: CancellationToken, options?: EnvironmentConnectionOptions): Promise<EnvironmentConnectResult>;
+	reconnect(
+		environmentId: string,
+		clientId: string,
+		cancellationToken: CancellationToken,
+		options?: EnvironmentConnectionOptions
+	): Promise<EnvironmentConnectResult>;
 }

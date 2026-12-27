@@ -57,7 +57,7 @@ export function createDefaultModelArrays(defaultEntryLabel?: string, defaultEntr
 	return {
 		modelIds: [''],
 		modelLabels: [defaultEntryLabel ?? localize('defaultModel', 'Auto (Vendor Default)')],
-		modelDescriptions: [defaultEntryDescription ?? localize('defaultModelDescription', "Use the vendor's default model")],
+		modelDescriptions: [defaultEntryDescription ?? localize('defaultModelDescription', "Use the vendor's default model")]
 	};
 }
 
@@ -66,12 +66,11 @@ export function createDefaultModelArrays(defaultEntryLabel?: string, defaultEntr
  * of language models for a settings picker.
  */
 export abstract class DefaultModelContribution extends Disposable {
-
 	constructor(
 		private readonly _arrays: DefaultModelArrays,
 		private readonly _options: DefaultModelContributionOptions,
 		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 		this._register(_languageModelsService.onDidChangeLanguageModels(() => this._updateModelValues()));
@@ -162,19 +161,24 @@ export abstract class DefaultModelContribution extends Disposable {
 
 			for (const model of supportedModels) {
 				try {
-					const storedId = storageFormat === 'vendorAndId'
-						? `${model.metadata.vendor}/${model.metadata.id}`
-						: ILanguageModelChatMetadata.asQualifiedName(model.metadata);
+					const storedId =
+						storageFormat === 'vendorAndId'
+							? `${model.metadata.vendor}/${model.metadata.id}`
+							: ILanguageModelChatMetadata.asQualifiedName(model.metadata);
 					if (ambiguousVendorIds.has(storedId)) {
-						this._logService.trace(`${logPrefix} Skipping model '${model.metadata.name}' (${storedId}): key collides with another registered model.`);
+						this._logService.trace(
+							`${logPrefix} Skipping model '${model.metadata.name}' (${storedId}): key collides with another registered model.`
+						);
 						continue;
 					}
 					const vendorDisplayName = vendorDisplayNames.get(model.metadata.vendor);
 					if (!vendorDisplayName) {
-						this._logService.trace(`${logPrefix} No vendor descriptor for '${model.metadata.vendor}' (model '${model.metadata.id}'); falling back to vendor id in label.`);
+						this._logService.trace(
+							`${logPrefix} No vendor descriptor for '${model.metadata.vendor}' (model '${model.metadata.id}'); falling back to vendor id in label.`
+						);
 					}
 					modelIds.push(storedId);
-					modelLabels.push(localize('modelLabelWithVendor', "{0} ({1})", model.metadata.name, vendorDisplayName ?? model.metadata.vendor));
+					modelLabels.push(localize('modelLabelWithVendor', '{0} ({1})', model.metadata.name, vendorDisplayName ?? model.metadata.vendor));
 					modelDescriptions.push(model.metadata.tooltip ?? model.metadata.detail ?? '');
 				} catch (e) {
 					this._logService.error(`${logPrefix} Error adding model ${model.metadata.name}:`, e);

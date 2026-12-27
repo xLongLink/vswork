@@ -20,11 +20,32 @@ import { IChatQuestion, IChatQuestionAnswers, IChatService, IChatSingleSelectAns
 import { ChatConfiguration, ChatPermissionLevel } from '../../../chat/common/constants.js';
 import { ChatQuestionCarouselData } from '../../../chat/common/model/chatProgressTypes/chatQuestionCarouselData.js';
 import { IChatRequestModel } from '../../../chat/common/model/chatModel.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { BrowserViewSharingState, IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
 import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
-import { createBrowserPageLink, errorResult, findExistingPagesByHost, getBrowserNetworkPolicyError, getExistingPagesResult, getExternalTunnelNetworkPolicyError, getSessionId, localNetworkFallbackNotice, remoteUrlRewriteNotice, rewriteRemoteLocalhostUrl } from './browserToolHelpers.js';
+import {
+	createBrowserPageLink,
+	errorResult,
+	findExistingPagesByHost,
+	getBrowserNetworkPolicyError,
+	getExistingPagesResult,
+	getExternalTunnelNetworkPolicyError,
+	getSessionId,
+	localNetworkFallbackNotice,
+	remoteUrlRewriteNotice,
+	rewriteRemoteLocalhostUrl
+} from './browserToolHelpers.js';
 import { IRemoteExplorerService } from '../../../../services/remote/common/remoteExplorerService.js';
 import { getAgentBrowserViewCreationDefaults } from '../../../../../platform/browserView/common/browserView.js';
 import { ISandboxNetworkRestrictions } from '../../../../../platform/sandbox/common/sandboxSettingsResolutionHelper.js';
@@ -50,15 +71,17 @@ Important: Prefer to reuse existing pages whenever possible and only call this t
 		properties: {
 			url: {
 				type: 'string',
-				description: 'The URL to open in the browser. Must be an absolute URI with a scheme such as file:, http:, or https:. For local files, use the canonical absolute form, for example file:///path/to/file.'
+				description:
+					'The URL to open in the browser. Must be an absolute URI with a scheme such as file:, http:, or https:. For local files, use the canonical absolute form, for example file:///path/to/file.'
 			},
 			forceNew: {
 				type: 'boolean',
 				description: 'Whether to force opening a new page even if a page with the same host already exists. Default is false.'
 			}
 		},
-		$comment: 'If you omit "url", the user will be prompted to share an existing page instead. Use this if there are unshared pages that the user may be interested in sharing with you.'
-	},
+		$comment:
+			'If you omit "url", the user will be prompted to share an existing page instead. Use this if there are unshared pages that the user may be interested in sharing with you.'
+	}
 };
 
 export interface IOpenBrowserToolParams {
@@ -78,19 +101,24 @@ export class OpenBrowserTool implements IToolImpl {
 		@IChatService private readonly chatService: IChatService,
 		@IConfigurationService private readonly configService: IConfigurationService,
 		@ILogService private readonly logService: ILogService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
-	) { }
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
+	) {}
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const params = context.parameters as IOpenBrowserToolParams;
 
 		if (!params.url) {
 			if (context.sandboxNetworkRestrictions?.sandboxEnabled) {
-				throw new Error(localize('browser.sandbox.requiresUrl', "Sandboxed Copilot sessions must open a URL in an isolated browser page instead of sharing a user-owned page."));
+				throw new Error(
+					localize(
+						'browser.sandbox.requiresUrl',
+						'Sandboxed Copilot sessions must open a URL in an isolated browser page instead of sharing a user-owned page.'
+					)
+				);
 			}
 			return {
-				invocationMessage: localize('browser.open.prompt.invocation', "Prompting user to share a browser tab"),
-				pastTenseMessage: localize('browser.open.prompt.past', "Prompted user to share a browser tab"),
+				invocationMessage: localize('browser.open.prompt.invocation', 'Prompting user to share a browser tab'),
+				pastTenseMessage: localize('browser.open.prompt.past', 'Prompted user to share a browser tab')
 			};
 		}
 
@@ -107,13 +135,17 @@ export class OpenBrowserTool implements IToolImpl {
 		}
 
 		return {
-			invocationMessage: localize('browser.open.invocation', "Opening browser page at {0}", parsed.href),
-			pastTenseMessage: localize('browser.open.past', "Opened browser page at {0}", parsed.href),
+			invocationMessage: localize('browser.open.invocation', 'Opening browser page at {0}', parsed.href),
+			pastTenseMessage: localize('browser.open.past', 'Opened browser page at {0}', parsed.href),
 			confirmationMessages: {
 				title: localize('browser.open.confirmTitle', 'Open Browser Page?'),
-				message: localize('browser.open.confirmMessage', 'This will open {0} in the integrated browser. The agent will be able to read and interact with its contents.', parsed.href),
-				allowAutoConfirm: true,
-			},
+				message: localize(
+					'browser.open.confirmMessage',
+					'This will open {0} in the integrated browser. The agent will be able to read and interact with its contents.',
+					parsed.href
+				),
+				allowAutoConfirm: true
+			}
 		};
 	}
 
@@ -124,13 +156,22 @@ export class OpenBrowserTool implements IToolImpl {
 		const restrictions = invocation.context?.sandboxNetworkRestrictions;
 		if (restrictions?.sandboxEnabled) {
 			if (!params.url) {
-				return errorResult(localize('browser.sandbox.requiresUrl', "Sandboxed Copilot sessions must open a URL in an isolated browser page instead of sharing a user-owned page."));
+				return errorResult(
+					localize(
+						'browser.sandbox.requiresUrl',
+						'Sandboxed Copilot sessions must open a URL in an isolated browser page instead of sharing a user-owned page.'
+					)
+				);
 			}
 			const policyError = getBrowserNetworkPolicyError(params.url, this.agentNetworkFilterService);
 			if (policyError) {
 				return errorResult(policyError);
 			}
-			const rewrite = rewriteRemoteLocalhostUrl(params.url, this.remoteExplorerService, !!this.browserViewService.resolveNetwork({ type: 'agent', sessionId }));
+			const rewrite = rewriteRemoteLocalhostUrl(
+				params.url,
+				this.remoteExplorerService,
+				!!this.browserViewService.resolveNetwork({ type: 'agent', sessionId })
+			);
 			const tunnelError = getExternalTunnelNetworkPolicyError(rewrite, this.agentNetworkFilterService);
 			if (tunnelError) {
 				return errorResult(tunnelError);
@@ -163,11 +204,11 @@ export class OpenBrowserTool implements IToolImpl {
 		const rewriteNotice = rewrite.rewritten ? remoteUrlRewriteNotice(logicalUrl, rewrite.url) : undefined;
 		params.url = rewrite.url;
 
-		const withNotice = (result: IToolResult): IToolResult =>
-			rewriteNotice ? { ...result, content: [rewriteNotice, ...result.content] } : result;
+		const withNotice = (result: IToolResult): IToolResult => (rewriteNotice ? { ...result, content: [rewriteNotice, ...result.content] } : result);
 
-		const networkPolicyError = getBrowserNetworkPolicyError(logicalUrl, this.agentNetworkFilterService)
-			?? getExternalTunnelNetworkPolicyError(rewrite, this.agentNetworkFilterService);
+		const networkPolicyError =
+			getBrowserNetworkPolicyError(logicalUrl, this.agentNetworkFilterService) ??
+			getExternalTunnelNetworkPolicyError(rewrite, this.agentNetworkFilterService);
 		if (networkPolicyError) {
 			return withNotice(errorResult(networkPolicyError));
 		}
@@ -180,15 +221,20 @@ export class OpenBrowserTool implements IToolImpl {
 				withNotice(fallbackNotice ? { ...result, content: [fallbackNotice, ...result.content] } : result);
 
 			// If there are already-shared pages, tell the model to reuse them
-			const shared = findExistingPagesByHost(this.browserViewService, params.url, pageNetwork, { includeBlank: true, sharingState: BrowserViewSharingState.Shared, activeSessionId });
+			const shared = findExistingPagesByHost(this.browserViewService, params.url, pageNetwork, {
+				includeBlank: true,
+				sharingState: BrowserViewSharingState.Shared,
+				activeSessionId
+			});
 			const alreadyShared = await getExistingPagesResult(this.editorService, shared, { agentNetworkFilterService: this.agentNetworkFilterService });
 			if (alreadyShared) {
 				return withReuseNotice(alreadyShared);
 			}
 
 			// If there are unshared pages on the same host, prompt user to share one
-			const unshared = findExistingPagesByHost(this.browserViewService, params.url, pageNetwork, { includeBlank: false, activeSessionId })
-				.filter(editor => editor.model?.sharingState === BrowserViewSharingState.Available);
+			const unshared = findExistingPagesByHost(this.browserViewService, params.url, pageNetwork, { includeBlank: false, activeSessionId }).filter(
+				editor => editor.model?.sharingState === BrowserViewSharingState.Available
+			);
 			if (unshared.length > 0) {
 				const shareResult = await this._promptForUnsharedPages(invocation, unshared, params, token);
 				if (shareResult) {
@@ -205,7 +251,12 @@ export class OpenBrowserTool implements IToolImpl {
 	 * browser pages instead of opening a new page. Returns `undefined` if the
 	 * prompt should be skipped or the user chose to open a new page.
 	 */
-	private async _promptForUnsharedPages(invocation: IToolInvocation, candidateEditors: BrowserEditorInput[], params: IOpenBrowserToolParams, token: CancellationToken): Promise<IToolResult | undefined> {
+	private async _promptForUnsharedPages(
+		invocation: IToolInvocation,
+		candidateEditors: BrowserEditorInput[],
+		params: IOpenBrowserToolParams,
+		token: CancellationToken
+	): Promise<IToolResult | undefined> {
 		const directlyShareableEditors: BrowserEditorInput[] = [];
 		for (const editor of candidateEditors) {
 			const model = await editor.resolve();
@@ -227,7 +278,11 @@ export class OpenBrowserTool implements IToolImpl {
 
 		// In autopilot/auto-reply, don't block — just open the new page. The same applies to subagents:
 		// the carousel is appended to the parent request, so the user would not see it in the subagent view.
-		if (invocation.subAgentInvocationId || request.modeInfo?.permissionLevel === ChatPermissionLevel.Autopilot || this.configService.getValue<boolean>(ChatConfiguration.AutoReply)) {
+		if (
+			invocation.subAgentInvocationId ||
+			request.modeInfo?.permissionLevel === ChatPermissionLevel.Autopilot ||
+			this.configService.getValue<boolean>(ChatConfiguration.AutoReply)
+		) {
 			return undefined;
 		}
 
@@ -289,9 +344,9 @@ export class OpenBrowserTool implements IToolImpl {
 					{ key: 'browser.open.shareExistingOption', comment: ['{Locked=" - "}', '{0} is the editor title', '{1} is the truncated URL'] },
 					'Yes, share "{0}" - {1}',
 					editorTitle,
-					truncatedUrl,
+					truncatedUrl
 				),
-				value: editor.id,
+				value: editor.id
 			});
 		}
 
@@ -299,19 +354,19 @@ export class OpenBrowserTool implements IToolImpl {
 		options.push({
 			id: DECLINE_OPTION_ID,
 			label: url
-				? localize('browser.open.newPageOption', "No, open a new page at {0}", url)
-				: localize({ key: 'browser.open.noPagesOption', comment: ['{Locked=" - "}'] }, "No - Do not share any tabs with the agent"),
-			value: DECLINE_OPTION_ID,
+				? localize('browser.open.newPageOption', 'No, open a new page at {0}', url)
+				: localize({ key: 'browser.open.noPagesOption', comment: ['{Locked=" - "}'] }, 'No - Do not share any tabs with the agent'),
+			value: DECLINE_OPTION_ID
 		});
 
 		const question: IChatQuestion = {
 			id: `${resolveId}:0`,
 			type: 'singleSelect',
-			title: localize('browser.open.shareQuestion.title', "Share Browser Tab"),
-			message: localize('browser.open.shareQuestion.message', "Share an existing browser tab?"),
+			title: localize('browser.open.shareQuestion.title', 'Share Browser Tab'),
+			message: localize('browser.open.shareQuestion.message', 'Share an existing browser tab?'),
 			options,
 			defaultValue: DECLINE_OPTION_ID,
-			allowFreeformInput: false,
+			allowFreeformInput: false
 		};
 
 		return new ChatQuestionCarouselData([question], true, resolveId);
@@ -335,15 +390,22 @@ export class OpenBrowserTool implements IToolImpl {
 	}
 
 	private async _openNewPage(sessionId: string, url: string, restrictions?: ISandboxNetworkRestrictions): Promise<IToolResult> {
-		const input = await this.browserViewService.createBrowserView({
-			...getAgentBrowserViewCreationDefaults(sessionId, restrictions || this.environmentService.isSessionsWindow ? sessionId : undefined, this.browserViewService.resolveNetwork({ type: 'agent', sessionId })),
-			...(restrictions?.sandboxEnabled ? { initialAudiences: [{ type: 'agent' as const, sessionId }] } : {}),
-			...(restrictions ? { sandboxNetworkRestrictions: restrictions } : {}),
-			initialUrl: url,
-			openSource: 'cdpCreated'
-		}, { preserveFocus: true });
+		const input = await this.browserViewService.createBrowserView(
+			{
+				...getAgentBrowserViewCreationDefaults(
+					sessionId,
+					restrictions || this.environmentService.isSessionsWindow ? sessionId : undefined,
+					this.browserViewService.resolveNetwork({ type: 'agent', sessionId })
+				),
+				...(restrictions?.sandboxEnabled ? { initialAudiences: [{ type: 'agent' as const, sessionId }] } : {}),
+				...(restrictions ? { sandboxNetworkRestrictions: restrictions } : {}),
+				initialUrl: url,
+				openSource: 'cdpCreated'
+			},
+			{ preserveFocus: true }
+		);
 		const summary = await this.playwrightService.waitForPageAndGetSummary(sessionId, input.id, url, OPEN_PAGE_READY_TIMEOUT_MS);
-		const result = this._pageResult(input.id, summary, localize('browser.open.result', "Opened {0}", createBrowserPageLink(input.id)));
+		const result = this._pageResult(input.id, summary, localize('browser.open.result', 'Opened {0}', createBrowserPageLink(input.id)));
 		const notice = localNetworkFallbackNotice(input.network, input.model?.network);
 		return notice ? { ...result, content: [notice, ...result.content] } : result;
 	}
@@ -360,16 +422,16 @@ export class OpenBrowserTool implements IToolImpl {
 		}
 
 		const summary = await this.playwrightService.waitForPageAndGetSummary(sessionId, sharedModel.id, sharedModel.url, OPEN_PAGE_READY_TIMEOUT_MS);
-		return this._pageResult(sharedModel.id, summary, localize('browser.open.sharedResult', "User shared {0}", createBrowserPageLink(sharedModel.id)));
+		return this._pageResult(sharedModel.id, summary, localize('browser.open.sharedResult', 'User shared {0}', createBrowserPageLink(sharedModel.id)));
 	}
 
 	private _pageResult(pageId: string, summary: string, resultMessage: string): IToolResult {
 		return {
 			content: [
 				{ kind: 'text', value: `Page ID: ${pageId}\n\nSummary:\n` },
-				{ kind: 'text', value: summary },
+				{ kind: 'text', value: summary }
 			],
-			toolResultMessage: new MarkdownString(resultMessage),
+			toolResultMessage: new MarkdownString(resultMessage)
 		};
 	}
 

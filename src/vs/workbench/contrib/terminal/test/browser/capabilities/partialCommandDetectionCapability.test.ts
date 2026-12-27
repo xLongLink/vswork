@@ -21,8 +21,14 @@ suite('PartialCommandDetectionCapability', () => {
 	let onDidExecuteTextEmitter: Emitter<void>;
 
 	function assertCommands(expectedLines: number[]) {
-		deepStrictEqual(capability.commands.map(e => e.line), expectedLines);
-		deepStrictEqual(addEvents.map(e => e.line), expectedLines);
+		deepStrictEqual(
+			capability.commands.map(e => e.line),
+			expectedLines
+		);
+		deepStrictEqual(
+			addEvents.map(e => e.line),
+			expectedLines
+		);
 	}
 
 	setup(async () => {
@@ -73,7 +79,10 @@ suite('PartialCommandDetectionCapability', () => {
 		await writeP(xterm, 'cd');
 		xterm.input('\x0d');
 		await writeP(xterm, '\r\n');
-		deepStrictEqual(capability.commands.map(e => e.line), [0, 2]);
+		deepStrictEqual(
+			capability.commands.map(e => e.line),
+			[0, 2]
+		);
 		await writeP(xterm, 'line\r\n'.repeat(xterm.rows));
 		strictEqual(xterm.buffer.active.baseY > 0, true);
 

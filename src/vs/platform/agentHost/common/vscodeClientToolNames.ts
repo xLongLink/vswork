@@ -13,13 +13,13 @@ export const AutomationClientToolName = {
 	List: 'listAutomations',
 	Configure: 'configureAutomation',
 	Run: 'runAutomation',
-	Delete: 'deleteAutomation',
+	Delete: 'deleteAutomation'
 } as const;
 
 /** Names of the Sessions list tools that VS Code publishes to the agent host as client tools. */
 export const SessionsListClientToolName = {
 	Read: 'readSessionsList',
-	Organize: 'organizeSessionsList',
+	Organize: 'organizeSessionsList'
 } as const;
 
 /** Names of the model comparison tools that VS Code publishes to the agent host as client tools. */
@@ -29,7 +29,7 @@ export const ModelComparisonClientToolName = {
 	ListModelComparisons: 'listModelComparisons',
 	ReadModelComparison: 'readModelComparison',
 	ReadAttemptComparison: 'readAttemptComparison',
-	CompleteAttemptComparison: 'completeAttemptComparison',
+	CompleteAttemptComparison: 'completeAttemptComparison'
 } as const;
 
 /**
@@ -48,14 +48,40 @@ export const VSCODE_CLIENT_TOOL_NAMES: readonly string[] = [
 	SEMANTIC_SEARCH_TOOL_NAME,
 	SendRemoteMessageToolReferenceName,
 	// Chat
-	'askQuestions', 'todo', 'reviewPlan', 'runSubagent', 'artifacts', 'artifactRules', 'usages', 'report_customization_migration',
+	'askQuestions',
+	'todo',
+	'reviewPlan',
+	'runSubagent',
+	'artifacts',
+	'artifactRules',
+	'usages',
+	'report_customization_migration',
 	// Terminal and tasks
-	'runInTerminal', 'sendToTerminal', 'getTerminalOutput', 'killTerminal', 'terminalLastCommand', 'terminalSelection',
-	'runTask', 'createAndRunTask', 'getTaskOutput',
+	'runInTerminal',
+	'sendToTerminal',
+	'getTerminalOutput',
+	'killTerminal',
+	'terminalLastCommand',
+	'terminalSelection',
+	'runTask',
+	'createAndRunTask',
+	'getTaskOutput',
 	// Testing, extensions and notebooks
-	'runTests', 'testFailure', 'extensions', 'installExtensions',
-	'createJupyterNotebook', 'editNotebook', 'runNotebookCell', 'getNotebookSummary', 'readNotebookCellOutput',
+	'runTests',
+	'testFailure',
+	'extensions',
+	'installExtensions',
+	'createJupyterNotebook',
+	'editNotebook',
+	'runNotebookCell',
+	'getNotebookSummary',
+	'readNotebookCellOutput',
 	// Agents window
-	'setChatBackground', 'getThemeColors', 'screenshotWindow',
-	'list_agent_hosts', 'create_remote_session', 'get_remote_session', 'create_dev_container',
+	'setChatBackground',
+	'getThemeColors',
+	'screenshotWindow',
+	'list_agent_hosts',
+	'create_remote_session',
+	'get_remote_session',
+	'create_dev_container'
 ];

@@ -70,20 +70,27 @@ class TestProgressBar extends ProgressBar {
 		this.fShowCount++;
 	}
 
-	override hide(): void { }
+	override hide(): void {}
 }
 
 suite('Progress Indicator', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('ScopedProgressIndicator', async () => {
 		const testProgressBar = disposables.add(new TestProgressBar(document.createElement('div')));
-		const progressScope = disposables.add(new class extends AbstractProgressScope {
-			constructor() { super('test.scopeId', true); }
-			testOnScopeOpened(scopeId: string) { super.onScopeOpened(scopeId); }
-			testOnScopeClosed(scopeId: string): void { super.onScopeClosed(scopeId); }
-		}());
+		const progressScope = disposables.add(
+			new (class extends AbstractProgressScope {
+				constructor() {
+					super('test.scopeId', true);
+				}
+				testOnScopeOpened(scopeId: string) {
+					super.onScopeOpened(scopeId);
+				}
+				testOnScopeClosed(scopeId: string): void {
+					super.onScopeClosed(scopeId);
+				}
+			})()
+		);
 		const testObject = disposables.add(new ScopedProgressIndicator(testProgressBar, progressScope));
 
 		// Active: Show (Infinite)
@@ -134,15 +141,25 @@ suite('Progress Indicator', () => {
 
 	test('ScopedProgressIndicator - showWhile keeps start time and delay for replay', async () => {
 		const testProgressBar = disposables.add(new TestProgressBar(document.createElement('div')));
-		const progressScope = disposables.add(new class extends AbstractProgressScope {
-			constructor() { super('test.scopeId', false); }
-			testOnScopeOpened(scopeId: string) { super.onScopeOpened(scopeId); }
-			testOnScopeClosed(scopeId: string): void { super.onScopeClosed(scopeId); }
-		}());
+		const progressScope = disposables.add(
+			new (class extends AbstractProgressScope {
+				constructor() {
+					super('test.scopeId', false);
+				}
+				testOnScopeOpened(scopeId: string) {
+					super.onScopeOpened(scopeId);
+				}
+				testOnScopeClosed(scopeId: string): void {
+					super.onScopeClosed(scopeId);
+				}
+			})()
+		);
 		const testObject = disposables.add(new ScopedProgressIndicator(testProgressBar, progressScope));
 
 		let resolvePromise!: () => void;
-		const promise = new Promise<void>(resolve => { resolvePromise = resolve; });
+		const promise = new Promise<void>(resolve => {
+			resolvePromise = resolve;
+		});
 
 		const startTime = Date.now();
 		const showWhileDone = testObject.showWhile(promise, 5000);
@@ -158,7 +175,11 @@ suite('Progress Indicator', () => {
 		// Reactivation replays the progress with the remaining delay
 		progressScope.testOnScopeOpened('test.scopeId');
 		assert.strictEqual(true, !!testProgressBar.fInfinite);
-		assert.strictEqual(true, typeof testProgressBar.fShowDelay === 'number' && testProgressBar.fShowDelay > 3000 && testProgressBar.fShowDelay <= 5000, `unexpected show delay: ${testProgressBar.fShowDelay}`);
+		assert.strictEqual(
+			true,
+			typeof testProgressBar.fShowDelay === 'number' && testProgressBar.fShowDelay > 3000 && testProgressBar.fShowDelay <= 5000,
+			`unexpected show delay: ${testProgressBar.fShowDelay}`
+		);
 
 		resolvePromise();
 		await showWhileDone;
@@ -183,7 +204,11 @@ suite('Progress Indicator', () => {
 		searching.done();
 		const afterLatestDoneWithReplacedNotDone = shown();
 		let resolveWhile!: () => void;
-		const showWhileDone = testObject.showWhile(new Promise<void>(resolve => { resolveWhile = resolve; }));
+		const showWhileDone = testObject.showWhile(
+			new Promise<void>(resolve => {
+				resolveWhile = resolve;
+			})
+		);
 		const reporting = testObject.show(true);
 		resolveWhile();
 		await showWhileDone;
@@ -195,14 +220,24 @@ suite('Progress Indicator', () => {
 		const afterDoneOfPreviousEditor = shown();
 		next.done();
 
-		assert.deepStrictEqual({ afterReplacedDone, afterLatestDone, afterLatestDoneWithReplacedNotDone, afterReplacedShowWhileDone, afterActiveEditorChange, afterDoneOfPreviousEditor }, {
-			afterReplacedDone: true,
-			afterLatestDone: false,
-			afterLatestDoneWithReplacedNotDone: false,
-			afterReplacedShowWhileDone: true,
-			afterActiveEditorChange: false,
-			afterDoneOfPreviousEditor: true,
-		});
+		assert.deepStrictEqual(
+			{
+				afterReplacedDone,
+				afterLatestDone,
+				afterLatestDoneWithReplacedNotDone,
+				afterReplacedShowWhileDone,
+				afterActiveEditorChange,
+				afterDoneOfPreviousEditor
+			},
+			{
+				afterReplacedDone: true,
+				afterLatestDone: false,
+				afterLatestDoneWithReplacedNotDone: false,
+				afterReplacedShowWhileDone: true,
+				afterActiveEditorChange: false,
+				afterDoneOfPreviousEditor: true
+			}
+		);
 	});
 
 	test('EditorProgressIndicator - does not show an infinite progress again while it shows, so as not to restart its accessibility signal, but does while it is yet to show', () => {
@@ -214,7 +249,7 @@ suite('Progress Indicator', () => {
 		testObject.show(true);
 		testObject.show(true, 200);
 		const replacedWhileShowing = shows();
-		testObject.showWhile(new Promise<void>(() => { }));
+		testObject.showWhile(new Promise<void>(() => {}));
 		const replacedByShowWhile = shows();
 		testObject.show(true).done();
 		const done = shows();
@@ -227,14 +262,17 @@ suite('Progress Indicator', () => {
 		testObject.show(true);
 		const afterTotal = shows();
 
-		assert.deepStrictEqual({ replacedWhileShowing, replacedByShowWhile, done, replacedWhileYetToShow, replacedWhileYetToShowRightAway, afterTotal }, {
-			replacedWhileShowing: 1,
-			replacedByShowWhile: 1,
-			done: 1,
-			replacedWhileYetToShow: 3,
-			replacedWhileYetToShowRightAway: 4,
-			afterTotal: 6,
-		});
+		assert.deepStrictEqual(
+			{ replacedWhileShowing, replacedByShowWhile, done, replacedWhileYetToShow, replacedWhileYetToShowRightAway, afterTotal },
+			{
+				replacedWhileShowing: 1,
+				replacedByShowWhile: 1,
+				done: 1,
+				replacedWhileYetToShow: 3,
+				replacedWhileYetToShowRightAway: 4,
+				afterTotal: 6
+			}
+		);
 	});
 
 	test('EditorProgressIndicator - a reporter that another replaced reports no more work', () => {
@@ -246,10 +284,14 @@ suite('Progress Indicator', () => {
 		testObject.show(true).done();
 		replaced.total(50);
 		replaced.worked(1);
-		const afterReplacedReported = { done: testProgressBar.fDone, total: testProgressBar.fTotal, worked: testProgressBar.fWorked, infinite: testProgressBar.fInfinite };
+		const afterReplacedReported = {
+			done: testProgressBar.fDone,
+			total: testProgressBar.fTotal,
+			worked: testProgressBar.fWorked,
+			infinite: testProgressBar.fInfinite
+		};
 		replaced.done();
 
 		assert.deepStrictEqual(afterReplacedReported, { done: true, total: null, worked: null, infinite: null });
 	});
-
 });

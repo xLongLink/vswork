@@ -17,17 +17,21 @@ import { WebviewElement } from './webviewElement.js';
  * the text file service, including backups of unsaved changes. Elements are only created once shown.
  */
 export class WebviewUnattendedRestartParticipant extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.webviewUnattendedRestartParticipant';
 
-	constructor(
-		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
-		@IWebviewService webviewService: IWebviewService,
-	) {
+	constructor(@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService, @IWebviewService webviewService: IWebviewService) {
 		super();
 
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => Iterable.some(webviewService.webviews, webview => webview instanceof WebviewElement && !!webview.options.retainContextWhenHidden && !webview.options.canRestoreOnRestart) ? 'webview.retainedContext' : undefined
-		}));
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () =>
+					Iterable.some(
+						webviewService.webviews,
+						webview => webview instanceof WebviewElement && !!webview.options.retainContextWhenHidden && !webview.options.canRestoreOnRestart
+					)
+						? 'webview.retainedContext'
+						: undefined
+			})
+		);
 	}
 }

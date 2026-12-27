@@ -19,7 +19,6 @@ import { scrollEditorToLine, StartingScrollFragment, StartingScrollLine, Startin
 import { getVisibleLine, TopmostLineMonitor } from './topmostLineMonitor';
 import type { DiffScrollSyncData, MarkdownPreviewLineChanges } from '../../types/previewMessaging';
 
-
 export interface DynamicPreviewSettings {
 	readonly resourceColumn: vscode.ViewColumn;
 	readonly previewColumn: vscode.ViewColumn;
@@ -27,7 +26,6 @@ export interface DynamicPreviewSettings {
 }
 
 class PreviewStore<T extends IManagedMarkdownPreview> extends Disposable {
-
 	readonly #previews = new Set<T>();
 
 	public override dispose(): void {
@@ -74,7 +72,6 @@ class PreviewStore<T extends IManagedMarkdownPreview> extends Disposable {
 }
 
 export class MarkdownPreviewManager extends Disposable implements vscode.WebviewPanelSerializer, vscode.CustomTextEditorProvider {
-
 	readonly #topmostLineMonitor = new TopmostLineMonitor();
 	readonly #previewConfigurations = new MarkdownPreviewConfigurationManager();
 
@@ -94,7 +91,7 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 		logger: ILogger,
 		contributions: MarkdownContributionProvider,
 		opener: MdLinkOpener,
-		workspaceState: vscode.Memento,
+		workspaceState: vscode.Memento
 	) {
 		super();
 
@@ -106,19 +103,23 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 
 		this._register(vscode.window.registerWebviewPanelSerializer(DynamicMarkdownPreview.viewType, this));
 
-		this._register(vscode.window.registerCustomEditorProvider(StaticMarkdownPreview.customEditorViewType, this, {
-			webviewOptions: { enableFindWidget: true }
-		}));
+		this._register(
+			vscode.window.registerCustomEditorProvider(StaticMarkdownPreview.customEditorViewType, this, {
+				webviewOptions: { enableFindWidget: true }
+			})
+		);
 
-		this._register(vscode.window.onDidChangeActiveTextEditor(textEditor => {
-			// When at a markdown file, apply existing scroll settings
-			if (textEditor?.document && isMarkdownFile(textEditor.document)) {
-				const line = this.#topmostLineMonitor.getPreviousStaticEditorLineByUri(textEditor.document.uri);
-				if (typeof line === 'number') {
-					scrollEditorToLine(line, textEditor);
+		this._register(
+			vscode.window.onDidChangeActiveTextEditor(textEditor => {
+				// When at a markdown file, apply existing scroll settings
+				if (textEditor?.document && isMarkdownFile(textEditor.document)) {
+					const line = this.#topmostLineMonitor.getPreviousStaticEditorLineByUri(textEditor.document.uri);
+					if (typeof line === 'number') {
+						scrollEditorToLine(line, textEditor);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	public refresh() {
@@ -139,10 +140,7 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 		}
 	}
 
-	public openDynamicPreview(
-		resource: vscode.Uri,
-		settings: DynamicPreviewSettings
-	): void {
+	public openDynamicPreview(resource: vscode.Uri, settings: DynamicPreviewSettings): void {
 		const scrollLocation = resource.fragment ? new StartingScrollFragment(resource.fragment) : this.#getActiveTextEditorScrollLocation(resource);
 		let preview = this.#dynamicPreviews.get(resource, settings);
 		if (preview) {
@@ -151,10 +149,7 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 			preview = this.#createNewDynamicPreview(resource, settings, scrollLocation);
 		}
 
-		preview.update(
-			resource,
-			scrollLocation
-		);
+		preview.update(resource, scrollLocation);
 	}
 
 	public get activePreviewResource() {
@@ -193,10 +188,7 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 		return this.#opener.openDocumentLink(linkText, fromResource, viewColumn);
 	}
 
-	public async deserializeWebviewPanel(
-		webview: vscode.WebviewPanel,
-		state: any
-	): Promise<void> {
+	public async deserializeWebviewPanel(webview: vscode.WebviewPanel, state: any): Promise<void> {
 		try {
 			const resource = vscode.Uri.parse(state.resource);
 			const locked = state.locked;
@@ -211,13 +203,14 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 				this.#logger,
 				this.#topmostLineMonitor,
 				this.#contributions,
-				this.#opener);
+				this.#opener
+			);
 
 			this.#registerDynamicPreview(preview);
 		} catch (e) {
 			console.error(e);
 
-			webview.webview.html = /* html */`<!DOCTYPE html>
+			webview.webview.html = /* html */ `<!DOCTYPE html>
 			<html lang="en">
 			<head>
 				<meta charset="UTF-8">
@@ -245,16 +238,13 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 				<meta http-equiv="Content-Security-Policy" content="default-src 'none';">
 			</head>
 			<body class="error-container">
-				<p>${vscode.l10n.t("An unexpected error occurred while restoring the Markdown preview.")}</p>
+				<p>${vscode.l10n.t('An unexpected error occurred while restoring the Markdown preview.')}</p>
 			</body>
 			</html>`;
 		}
 	}
 
-	public async resolveCustomTextEditor(
-		document: vscode.TextDocument,
-		webview: vscode.WebviewPanel
-	): Promise<void> {
+	public async resolveCustomTextEditor(document: vscode.TextDocument, webview: vscode.WebviewPanel): Promise<void> {
 		this.#resolveCustomTextEditor(document, webview);
 	}
 
@@ -274,21 +264,25 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 		const lineDiffProvider = new MarkdownPreviewLineDiffProvider(documents.original, documents.modified);
 		const channelName = `md-diff-scroll-${generateUuid()}`;
 		const originalPreview = this.#resolveCustomTextEditor(
-			documents.original, webviewPanels.original,
+			documents.original,
+			webviewPanels.original,
 			() => lineDiffProvider.getOriginalLineChanges(),
 			async () => ({
 				channelName,
 				role: 'original' as const,
-				lineMappings: [...await lineDiffProvider.getModifiedToOriginalMappings()],
-			}));
+				lineMappings: [...(await lineDiffProvider.getModifiedToOriginalMappings())]
+			})
+		);
 		const modifiedPreview = this.#resolveCustomTextEditor(
-			documents.modified, webviewPanels.modified,
+			documents.modified,
+			webviewPanels.modified,
 			() => lineDiffProvider.getModifiedLineChanges(),
 			async () => ({
 				channelName,
 				role: 'modified' as const,
-				lineMappings: [...await lineDiffProvider.getOriginalToModifiedMappings()],
-			}));
+				lineMappings: [...(await lineDiffProvider.getOriginalToModifiedMappings())]
+			})
+		);
 		this.#refreshPreviewWhenDocumentChanges(originalPreview, documents.modified);
 		this.#refreshPreviewWhenDocumentChanges(modifiedPreview, documents.original);
 	}
@@ -297,7 +291,7 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 		document: vscode.TextDocument,
 		webview: vscode.WebviewPanel,
 		getLineChanges?: () => MarkdownPreviewLineChanges | Promise<MarkdownPreviewLineChanges | undefined> | undefined,
-		getDiffScrollSync?: () => DiffScrollSyncData | Promise<DiffScrollSyncData | undefined> | undefined,
+		getDiffScrollSync?: () => DiffScrollSyncData | Promise<DiffScrollSyncData | undefined> | undefined
 	): StaticMarkdownPreview {
 		const lineNumber = this.#topmostLineMonitor.getPreviousTextEditorLineByUri(document.uri);
 		const preview = StaticMarkdownPreview.revive(
@@ -330,14 +324,14 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 	#createNewDynamicPreview(
 		resource: vscode.Uri,
 		previewSettings: DynamicPreviewSettings,
-		scrollLocation: StartingScrollLocation | undefined,
+		scrollLocation: StartingScrollLocation | undefined
 	): DynamicMarkdownPreview {
 		const preview = DynamicMarkdownPreview.create(
 			{
 				resource,
 				resourceColumn: previewSettings.resourceColumn,
 				locked: previewSettings.locked,
-				line: scrollLocation?.type === 'line' ? scrollLocation.line : undefined,
+				line: scrollLocation?.type === 'line' ? scrollLocation.line : undefined
 			},
 			previewSettings.previewColumn,
 			this.#contentProvider,
@@ -345,7 +339,8 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 			this.#logger,
 			this.#topmostLineMonitor,
 			this.#contributions,
-			this.#opener);
+			this.#opener
+		);
 
 		this.#setActivePreview(preview);
 		return this.#registerDynamicPreview(preview);
@@ -404,5 +399,4 @@ export class MarkdownPreviewManager extends Disposable implements vscode.Webview
 		this.#activePreview = preview;
 		this.#renderedDiffWarning.setActiveDiffPreview(!!preview?.isDiffView);
 	}
-
 }

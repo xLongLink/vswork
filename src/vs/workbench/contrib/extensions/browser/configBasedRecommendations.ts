@@ -13,7 +13,6 @@ import { Emitter } from '../../../../base/common/event.js';
 type ConfigBasedExtensionRecommendation = ExtensionRecommendation & { whenNotInstalled: string[] | undefined };
 
 export class ConfigBasedRecommendations extends ExtensionRecommendations {
-
 	private importantTips: IConfigBasedExtensionTip[] = [];
 	private otherTips: IConfigBasedExtensionTip[] = [];
 
@@ -21,16 +20,22 @@ export class ConfigBasedRecommendations extends ExtensionRecommendations {
 	readonly onDidChangeRecommendations = this._onDidChangeRecommendations.event;
 
 	private _otherRecommendations: ConfigBasedExtensionRecommendation[] = [];
-	get otherRecommendations(): ReadonlyArray<ConfigBasedExtensionRecommendation> { return this._otherRecommendations; }
+	get otherRecommendations(): ReadonlyArray<ConfigBasedExtensionRecommendation> {
+		return this._otherRecommendations;
+	}
 
 	private _importantRecommendations: ConfigBasedExtensionRecommendation[] = [];
-	get importantRecommendations(): ReadonlyArray<ConfigBasedExtensionRecommendation> { return this._importantRecommendations; }
+	get importantRecommendations(): ReadonlyArray<ConfigBasedExtensionRecommendation> {
+		return this._importantRecommendations;
+	}
 
-	get recommendations(): ReadonlyArray<ConfigBasedExtensionRecommendation> { return [...this.importantRecommendations, ...this.otherRecommendations]; }
+	get recommendations(): ReadonlyArray<ConfigBasedExtensionRecommendation> {
+		return [...this.importantRecommendations, ...this.otherRecommendations];
+	}
 
 	constructor(
 		@IExtensionTipsService private readonly extensionTipsService: IExtensionTipsService,
-		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService
 	) {
 		super();
 	}
@@ -76,10 +81,9 @@ export class ConfigBasedRecommendations extends ExtensionRecommendations {
 			extension: tip.extensionId,
 			reason: {
 				reasonId: ExtensionRecommendationReason.WorkspaceConfig,
-				reasonText: localize('exeBasedRecommendation', "This extension is recommended because of the current workspace configuration")
+				reasonText: localize('exeBasedRecommendation', 'This extension is recommended because of the current workspace configuration')
 			},
 			whenNotInstalled: tip.whenNotInstalled
 		};
 	}
-
 }

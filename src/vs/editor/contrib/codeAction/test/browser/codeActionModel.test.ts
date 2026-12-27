@@ -23,16 +23,15 @@ import { CodeActionTriggerSource } from '../../common/types.js';
 const testProvider = {
 	provideCodeActions(): languages.CodeActionList {
 		return {
-			actions: [
-				{ title: 'test', command: { id: 'test-command', title: 'test', arguments: [] } }
-			],
-			dispose() { /* noop*/ }
+			actions: [{ title: 'test', command: { id: 'test-command', title: 'test', arguments: [] } }],
+			dispose() {
+				/* noop*/
+			}
 		};
 	}
 };
 
 suite('CodeActionModel', () => {
-
 	const languageId = 'foo-lang';
 	const uri = URI.parse('untitled:path');
 	let model: TextModel;
@@ -65,27 +64,34 @@ suite('CodeActionModel', () => {
 
 			const contextKeys = new MockContextKeyService();
 			const model = store.add(new CodeActionModel(editor, registry, markerService, contextKeys, undefined));
-			store.add(model.onDidChangeState((e: CodeActionsState.State) => {
-				assertType(e.type === CodeActionsState.Type.Triggered);
+			store.add(
+				model.onDidChangeState((e: CodeActionsState.State) => {
+					assertType(e.type === CodeActionsState.Type.Triggered);
 
-				assert.strictEqual(e.trigger.type, languages.CodeActionTriggerType.Auto);
-				assert.ok(e.actions);
+					assert.strictEqual(e.trigger.type, languages.CodeActionTriggerType.Auto);
+					assert.ok(e.actions);
 
-				e.actions.then(fixes => {
-					model.dispose();
-					assert.strictEqual(fixes.validActions.length, 1);
-					done();
-				}, done);
-			}));
+					e.actions.then(fixes => {
+						model.dispose();
+						assert.strictEqual(fixes.validActions.length, 1);
+						done();
+					}, done);
+				})
+			);
 
 			// start here
-			markerService.changeOne('fake', uri, [{
-				startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 6,
-				message: 'error',
-				severity: 1,
-				code: '',
-				source: ''
-			}]);
+			markerService.changeOne('fake', uri, [
+				{
+					startLineNumber: 1,
+					startColumn: 1,
+					endLineNumber: 1,
+					endColumn: 6,
+					message: 'error',
+					severity: 1,
+					code: '',
+					source: ''
+				}
+			]);
 			return donePromise;
 		});
 	});
@@ -95,30 +101,37 @@ suite('CodeActionModel', () => {
 			const reg = registry.register(languageId, testProvider);
 			store.add(reg);
 
-			markerService.changeOne('fake', uri, [{
-				startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 6,
-				message: 'error',
-				severity: 1,
-				code: '',
-				source: ''
-			}]);
+			markerService.changeOne('fake', uri, [
+				{
+					startLineNumber: 1,
+					startColumn: 1,
+					endLineNumber: 1,
+					endColumn: 6,
+					message: 'error',
+					severity: 1,
+					code: '',
+					source: ''
+				}
+			]);
 
 			editor.setPosition({ lineNumber: 2, column: 1 });
 
 			return new Promise((resolve, reject) => {
 				const contextKeys = new MockContextKeyService();
 				const model = store.add(new CodeActionModel(editor, registry, markerService, contextKeys, undefined));
-				store.add(model.onDidChangeState((e: CodeActionsState.State) => {
-					assertType(e.type === CodeActionsState.Type.Triggered);
+				store.add(
+					model.onDidChangeState((e: CodeActionsState.State) => {
+						assertType(e.type === CodeActionsState.Type.Triggered);
 
-					assert.strictEqual(e.trigger.type, languages.CodeActionTriggerType.Auto);
-					assert.ok(e.actions);
-					e.actions.then(fixes => {
-						model.dispose();
-						assert.strictEqual(fixes.validActions.length, 1);
-						resolve(undefined);
-					}, reject);
-				}));
+						assert.strictEqual(e.trigger.type, languages.CodeActionTriggerType.Auto);
+						assert.ok(e.actions);
+						e.actions.then(fixes => {
+							model.dispose();
+							assert.strictEqual(fixes.validActions.length, 1);
+							resolve(undefined);
+						}, reject);
+					})
+				);
 				// start here
 				editor.setPosition({ lineNumber: 1, column: 1 });
 			});
@@ -134,27 +147,34 @@ suite('CodeActionModel', () => {
 			let triggerCount = 0;
 			const contextKeys = new MockContextKeyService();
 			const model = store.add(new CodeActionModel(editor, registry, markerService, contextKeys, undefined));
-			store.add(model.onDidChangeState((e: CodeActionsState.State) => {
-				assertType(e.type === CodeActionsState.Type.Triggered);
+			store.add(
+				model.onDidChangeState((e: CodeActionsState.State) => {
+					assertType(e.type === CodeActionsState.Type.Triggered);
 
-				assert.strictEqual(e.trigger.type, languages.CodeActionTriggerType.Auto);
-				++triggerCount;
+					assert.strictEqual(e.trigger.type, languages.CodeActionTriggerType.Auto);
+					++triggerCount;
 
-				// give time for second trigger before completing test
-				setTimeout(() => {
-					model.dispose();
-					assert.strictEqual(triggerCount, 1);
-					done();
-				}, 0);
-			}, 5 /*delay*/));
+					// give time for second trigger before completing test
+					setTimeout(() => {
+						model.dispose();
+						assert.strictEqual(triggerCount, 1);
+						done();
+					}, 0);
+				}, 5 /*delay*/)
+			);
 
-			markerService.changeOne('fake', uri, [{
-				startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 6,
-				message: 'error',
-				severity: 1,
-				code: '',
-				source: ''
-			}]);
+			markerService.changeOne('fake', uri, [
+				{
+					startLineNumber: 1,
+					startColumn: 1,
+					endLineNumber: 1,
+					endColumn: 6,
+					message: 'error',
+					severity: 1,
+					code: '',
+					source: ''
+				}
+			]);
 
 			editor.setSelection({ startLineNumber: 1, startColumn: 1, endLineNumber: 4, endColumn: 1 });
 
@@ -164,35 +184,37 @@ suite('CodeActionModel', () => {
 
 	test('disposes manually triggered code actions when the editor model is cleared', async () => {
 		let disposeCount = 0;
-		store.add(registry.register(languageId, {
-			provideCodeActions(_model, _range, context): languages.CodeActionList | undefined {
-				if (context.trigger !== languages.CodeActionTriggerType.Invoke) {
-					return undefined;
-				}
-				return {
-					actions: [
-						{ title: 'test', command: { id: 'test-command', title: 'test', arguments: [] } }
-					],
-					dispose() {
-						disposeCount++;
+		store.add(
+			registry.register(languageId, {
+				provideCodeActions(_model, _range, context): languages.CodeActionList | undefined {
+					if (context.trigger !== languages.CodeActionTriggerType.Invoke) {
+						return undefined;
 					}
-				};
-			}
-		}));
+					return {
+						actions: [{ title: 'test', command: { id: 'test-command', title: 'test', arguments: [] } }],
+						dispose() {
+							disposeCount++;
+						}
+					};
+				}
+			})
+		);
 
 		const contextKeys = new MockContextKeyService();
 		const codeActionModel = store.add(new CodeActionModel(editor, registry, markerService, contextKeys, undefined));
 		const { promise, resolve } = Promise.withResolvers<CodeActionsState.Triggered>();
-		store.add(codeActionModel.onDidChangeState(state => {
-			if (state.type !== CodeActionsState.Type.Triggered || state.trigger.type !== languages.CodeActionTriggerType.Invoke) {
-				return;
-			}
-			resolve(state);
-		}));
+		store.add(
+			codeActionModel.onDidChangeState(state => {
+				if (state.type !== CodeActionsState.Type.Triggered || state.trigger.type !== languages.CodeActionTriggerType.Invoke) {
+					return;
+				}
+				resolve(state);
+			})
+		);
 
 		codeActionModel.trigger({
 			type: languages.CodeActionTriggerType.Invoke,
-			triggerAction: CodeActionTriggerSource.Default,
+			triggerAction: CodeActionTriggerSource.Default
 		});
 		const state = await promise;
 		await state.actions;
@@ -204,58 +226,67 @@ suite('CodeActionModel', () => {
 		const { promise: automaticResult, resolve: resolveAutomaticResult } = Promise.withResolvers<languages.CodeActionList>();
 		let provideCount = 0;
 		let manualDisposeCount = 0;
-		store.add(registry.register(languageId, {
-			provideCodeActions(_model, _range, context): languages.ProviderResult<languages.CodeActionList> {
-				if (provideCount++ === 0) {
-					return automaticResult;
-				}
-				assert.strictEqual(context.trigger, languages.CodeActionTriggerType.Invoke);
-				return {
-					actions: [{
-						title: 'test',
-						kind: 'quickfix',
-						command: { id: 'test-command', title: 'test', arguments: [{ value: true }] }
-					}],
-					dispose() {
-						manualDisposeCount++;
+		store.add(
+			registry.register(languageId, {
+				provideCodeActions(_model, _range, context): languages.ProviderResult<languages.CodeActionList> {
+					if (provideCount++ === 0) {
+						return automaticResult;
 					}
-				};
-			}
-		}));
+					assert.strictEqual(context.trigger, languages.CodeActionTriggerType.Invoke);
+					return {
+						actions: [
+							{
+								title: 'test',
+								kind: 'quickfix',
+								command: { id: 'test-command', title: 'test', arguments: [{ value: true }] }
+							}
+						],
+						dispose() {
+							manualDisposeCount++;
+						}
+					};
+				}
+			})
+		);
 
 		const contextKeys = new MockContextKeyService();
 		const configurationService = new TestConfigurationService({ 'editor.codeActionWidget.includeNearbyQuickFixes': true });
 		const codeActionModel = store.add(new CodeActionModel(editor, registry, markerService, contextKeys, undefined, configurationService));
 		const { promise, resolve } = Promise.withResolvers<CodeActionsState.Triggered>();
-		store.add(codeActionModel.onDidChangeState(state => {
-			if (state.type === CodeActionsState.Type.Triggered && state.trigger.type === languages.CodeActionTriggerType.Invoke) {
-				resolve(state);
-			}
-		}));
+		store.add(
+			codeActionModel.onDidChangeState(state => {
+				if (state.type === CodeActionsState.Type.Triggered && state.trigger.type === languages.CodeActionTriggerType.Invoke) {
+					resolve(state);
+				}
+			})
+		);
 
 		codeActionModel.trigger({
 			type: languages.CodeActionTriggerType.Invoke,
-			triggerAction: CodeActionTriggerSource.QuickFix,
+			triggerAction: CodeActionTriggerSource.QuickFix
 		});
 		const manualActionSet = await (await promise).actions;
 		let manualActions = claimBeforeAutomaticResultCompletes ? codeActionModel.takeCodeActions(manualActionSet) : undefined;
 
-		resolveAutomaticResult({ actions: [], dispose() { } });
+		resolveAutomaticResult({ actions: [], dispose() {} });
 		await new Promise(resolve => setTimeout(resolve, 0));
 		manualActions ??= codeActionModel.takeCodeActions(manualActionSet);
 		const wasClaimed = !!manualActions;
 		const disposeCountBeforeRelease = manualDisposeCount;
 		manualActions?.dispose();
 
-		assert.deepStrictEqual({
-			wasClaimed,
-			disposeCountBeforeRelease,
-			disposeCountAfterRelease: manualDisposeCount,
-		}, {
-			wasClaimed: true,
-			disposeCountBeforeRelease: 0,
-			disposeCountAfterRelease: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				wasClaimed,
+				disposeCountBeforeRelease,
+				disposeCountAfterRelease: manualDisposeCount
+			},
+			{
+				wasClaimed: true,
+				disposeCountBeforeRelease: 0,
+				disposeCountAfterRelease: 1
+			}
+		);
 	}
 
 	test('does not dispose claimed manual code actions when a canceled automatic request completes', async () => {

@@ -54,7 +54,7 @@ import { IUntitledTextEditorService } from '../../services/untitled/common/untit
 
 const enum CustomEditorModelType {
 	Custom,
-	Text,
+	Text
 }
 
 type CustomEditorWebviewInput = CustomEditorInput | CustomEditorDiffInput | CustomEditorSideBySideDiffInput;
@@ -81,7 +81,6 @@ interface PendingCustomEditorSideBySideDiffResolution {
 }
 
 export class MainThreadCustomEditors extends Disposable implements extHostProtocol.MainThreadCustomEditorsShape {
-
 	private readonly _proxyCustomEditors: extHostProtocol.ExtHostCustomEditorsShape;
 
 	private readonly _editorProviders = this._register(new DisposableMap<string>());
@@ -114,7 +113,7 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		@IWebviewWorkbenchService private readonly _webviewWorkbenchService: IWebviewWorkbenchService,
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
 		@IUntitledTextEditorService private readonly _untitledTextEditorService: IUntitledTextEditorService,
-		@IOutlineService private readonly _outlineService: IOutlineService,
+		@IOutlineService private readonly _outlineService: IOutlineService
 	) {
 		super();
 
@@ -122,35 +121,51 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 
 		this._proxyCustomEditors = context.getProxy(extHostProtocol.ExtHostContext.ExtHostCustomEditors);
 
-		this._register(workingCopyFileService.registerWorkingCopyProvider((editorResource) => {
-			const matchedWorkingCopies: IWorkingCopy[] = [];
+		this._register(
+			workingCopyFileService.registerWorkingCopyProvider(editorResource => {
+				const matchedWorkingCopies: IWorkingCopy[] = [];
 
-			for (const workingCopy of workingCopyService.workingCopies) {
-				if (workingCopy instanceof MainThreadCustomEditorModel) {
-					if (isEqualOrParent(editorResource, workingCopy.editorResource)) {
-						matchedWorkingCopies.push(workingCopy);
+				for (const workingCopy of workingCopyService.workingCopies) {
+					if (workingCopy instanceof MainThreadCustomEditorModel) {
+						if (isEqualOrParent(editorResource, workingCopy.editorResource)) {
+							matchedWorkingCopies.push(workingCopy);
+						}
 					}
 				}
-			}
-			return matchedWorkingCopies;
-		}));
+				return matchedWorkingCopies;
+			})
+		);
 
 		// This reviver's only job is to activate custom editor extensions.
-		this._register(_webviewWorkbenchService.registerResolver({
-			canResolve: (webview: WebviewInput) => {
-				if (webview instanceof CustomEditorInput || webview instanceof CustomEditorDiffInput || webview instanceof CustomEditorSideBySideDiffInput) {
-					extensionService.activateByEvent(`onCustomEditor:${webview.viewType}`);
+		this._register(
+			_webviewWorkbenchService.registerResolver({
+				canResolve: (webview: WebviewInput) => {
+					if (
+						webview instanceof CustomEditorInput ||
+						webview instanceof CustomEditorDiffInput ||
+						webview instanceof CustomEditorSideBySideDiffInput
+					) {
+						extensionService.activateByEvent(`onCustomEditor:${webview.viewType}`);
+					}
+					return false;
+				},
+				resolveWebview: () => {
+					throw new Error('not implemented');
 				}
-				return false;
-			},
-			resolveWebview: () => { throw new Error('not implemented'); }
-		}));
+			})
+		);
 
 		// Working copy operations
 		this._register(workingCopyFileService.onWillRunWorkingCopyFileOperation(async e => this.onWillRunWorkingCopyFileOperation(e)));
 	}
 
-	public $registerTextEditorProvider(extensionData: extHostProtocol.WebviewExtensionDescription, viewType: string, options: extHostProtocol.IWebviewPanelOptions, capabilities: extHostProtocol.CustomEditorProviderCapabilities, serializeBuffersForPostMessage: boolean): void {
+	public $registerTextEditorProvider(
+		extensionData: extHostProtocol.WebviewExtensionDescription,
+		viewType: string,
+		options: extHostProtocol.IWebviewPanelOptions,
+		capabilities: extHostProtocol.CustomEditorProviderCapabilities,
+		serializeBuffersForPostMessage: boolean
+	): void {
 		this.registerEditorProvider(
 			CustomEditorModelType.Text,
 			reviveWebviewExtension(extensionData),
@@ -162,7 +177,14 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		);
 	}
 
-	public $registerCustomEditorProvider(extensionData: extHostProtocol.WebviewExtensionDescription, viewType: string, options: extHostProtocol.IWebviewPanelOptions, capabilities: extHostProtocol.CustomEditorProviderCapabilities, supportsMultipleEditorsPerDocument: boolean, serializeBuffersForPostMessage: boolean): void {
+	public $registerCustomEditorProvider(
+		extensionData: extHostProtocol.WebviewExtensionDescription,
+		viewType: string,
+		options: extHostProtocol.IWebviewPanelOptions,
+		capabilities: extHostProtocol.CustomEditorProviderCapabilities,
+		supportsMultipleEditorsPerDocument: boolean,
+		serializeBuffersForPostMessage: boolean
+	): void {
 		this.registerEditorProvider(
 			CustomEditorModelType.Custom,
 			reviveWebviewExtension(extensionData),
@@ -181,7 +203,7 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		options: extHostProtocol.IWebviewPanelOptions,
 		capabilities: extHostProtocol.CustomEditorProviderCapabilities,
 		supportsMultipleEditorsPerDocument: boolean,
-		serializeBuffersForPostMessage: boolean,
+		serializeBuffersForPostMessage: boolean
 	): void {
 		if (this._editorProviders.has(viewType)) {
 			throw new Error(`Provider for ${viewType} already registered`);
@@ -189,158 +211,198 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 
 		const disposables = new DisposableStore();
 
-		disposables.add(this._customEditorService.registerCustomEditorCapabilities(viewType, {
-			supportsMultipleEditorsPerDocument,
-			isTextEditor: modelType === CustomEditorModelType.Text,
-			supportsInlineDiff: capabilities.supportsInlineDiff,
-			supportsSideBySideDiff: capabilities.supportsSideBySideDiff,
-		}));
+		disposables.add(
+			this._customEditorService.registerCustomEditorCapabilities(viewType, {
+				supportsMultipleEditorsPerDocument,
+				isTextEditor: modelType === CustomEditorModelType.Text,
+				supportsInlineDiff: capabilities.supportsInlineDiff,
+				supportsSideBySideDiff: capabilities.supportsSideBySideDiff
+			})
+		);
 
-		disposables.add(this._webviewWorkbenchService.registerResolver({
-			canResolve: (webviewInput) => {
-				return (webviewInput instanceof CustomEditorInput || webviewInput instanceof CustomEditorDiffInput || webviewInput instanceof CustomEditorSideBySideDiffInput) && webviewInput.viewType === viewType;
-			},
-			resolveWebview: async (webviewInput: WebviewInput, cancellation: CancellationToken) => {
-				if (!(webviewInput instanceof CustomEditorInput || webviewInput instanceof CustomEditorDiffInput || webviewInput instanceof CustomEditorSideBySideDiffInput)) {
-					return;
-				}
-
-				webviewInput.webview.origin = this._webviewOriginStore.getOrigin(viewType, extension.id);
-
-				const handle = this.getOrAddWebviewInput(webviewInput, serializeBuffersForPostMessage);
-				webviewInput.webview.options = {
-					...options,
-					canRestoreOnRestart: modelType === CustomEditorModelType.Text,
-				};
-				webviewInput.webview.extension = extension;
-
-				const resource = webviewInput instanceof CustomEditorDiffInput ? webviewInput.modifiedResource : webviewInput.resource;
-
-				// If there's an old resource this was a move and we must resolve the backup at the same time as the webview
-				// This is because the backup must be ready upon model creation, and the input resolve method comes after
-				let backupId: string | undefined;
-				if (webviewInput instanceof CustomEditorInput) {
-					backupId = webviewInput.backupId;
-					if (webviewInput.oldResource && !webviewInput.backupId) {
-						const backup = this._editorRenameBackups.get(webviewInput.oldResource.toString());
-						backupId = backup?.backupId;
-						this._editorRenameBackups.delete(webviewInput.oldResource.toString());
-					}
-				}
-
-				let modelRef: IReference<ICustomEditorModel> | undefined;
-				const additionalModelRefs = new DisposableStore();
-				try {
-					modelRef = await this.getOrCreateCustomEditorModel(modelType, resource, viewType, { backupId }, cancellation);
-					if (webviewInput instanceof CustomEditorDiffInput && !isEqual(webviewInput.originalResource, resource)) {
-						additionalModelRefs.add(await this.getOrCreateCustomEditorModel(modelType, webviewInput.originalResource, viewType, {}, cancellation));
-					} else if (modelType === CustomEditorModelType.Text && webviewInput instanceof CustomEditorSideBySideDiffInput) {
-						const otherResource = webviewInput.side === 'original' ? webviewInput.modifiedResource : webviewInput.originalResource;
-						if (!isEqual(otherResource, resource)) {
-							additionalModelRefs.add(await this.getOrCreateCustomEditorModel(modelType, otherResource, viewType, {}, cancellation));
-						}
-					}
-				} catch (error) {
-					additionalModelRefs.dispose();
-					modelRef?.dispose();
-					// Let the editor show the error. Resolving again, for example with Try Again, creates the document again
-					throw error;
-				}
-
-				if (!modelRef) {
-					additionalModelRefs.dispose();
-					return;
-				}
-				let resolvedModelRef = modelRef;
-
-				if (cancellation.isCancellationRequested) {
-					additionalModelRefs.dispose();
-					resolvedModelRef.dispose();
-					return;
-				}
-
-				const disposeModelRefs = () => {
-					additionalModelRefs.dispose();
-
-					// If the model is still dirty, make sure we have time to save it
-					if (resolvedModelRef.object.isDirty()) {
-						const sub = resolvedModelRef.object.onDidChangeDirty(() => {
-							if (!resolvedModelRef.object.isDirty()) {
-								sub.dispose();
-								resolvedModelRef.dispose();
-							}
-						});
+		disposables.add(
+			this._webviewWorkbenchService.registerResolver({
+				canResolve: webviewInput => {
+					return (
+						(webviewInput instanceof CustomEditorInput ||
+							webviewInput instanceof CustomEditorDiffInput ||
+							webviewInput instanceof CustomEditorSideBySideDiffInput) &&
+						webviewInput.viewType === viewType
+					);
+				},
+				resolveWebview: async (webviewInput: WebviewInput, cancellation: CancellationToken) => {
+					if (!(
+						webviewInput instanceof CustomEditorInput ||
+						webviewInput instanceof CustomEditorDiffInput ||
+						webviewInput instanceof CustomEditorSideBySideDiffInput
+					)) {
 						return;
 					}
 
-					resolvedModelRef.dispose();
-				};
+					webviewInput.webview.origin = this._webviewOriginStore.getOrigin(viewType, extension.id);
 
-				const disposeSub = webviewInput.webview.onDidDispose(() => {
-					disposeSub.dispose();
-					inputDisposeSub.dispose();
-					disposeModelRefs();
-				});
-
-				// Also listen for when the input is disposed (e.g., during SaveAs when the webview is transferred to a new editor).
-				// In this case, webview.onDidDispose won't fire because the webview is reused.
-				const inputDisposeSub = webviewInput.onWillDispose(() => {
-					inputDisposeSub.dispose();
-					disposeSub.dispose();
-					disposeModelRefs();
-				});
-
-				if (webviewInput instanceof CustomEditorInput && capabilities.supportsMove) {
-					webviewInput.onMove(async (newResource: URI) => {
-						const oldModel = resolvedModelRef;
-						resolvedModelRef = await this.getOrCreateCustomEditorModel(modelType, newResource, viewType, {}, CancellationToken.None);
-						this._proxyCustomEditors.$onMoveCustomEditor(handle, newResource, viewType);
-						oldModel.dispose();
-					});
-				}
-
-				try {
-					const initData = {
-						title: webviewInput.getTitle(),
-						contentOptions: webviewInput.webview.contentOptions,
-						options: webviewInput.webview.options,
-						active: webviewInput === this._editorService.activeEditor,
+					const handle = this.getOrAddWebviewInput(webviewInput, serializeBuffersForPostMessage);
+					webviewInput.webview.options = {
+						...options,
+						canRestoreOnRestart: modelType === CustomEditorModelType.Text
 					};
-					const position = editorGroupToColumn(this._editorGroupService, webviewInput.group || 0);
+					webviewInput.webview.extension = extension;
 
-					if (webviewInput instanceof CustomEditorDiffInput) {
-						const originalResource = modelType === CustomEditorModelType.Text ? this._uriIdentityService.asCanonicalUri(webviewInput.originalResource) : webviewInput.originalResource;
-						const modifiedResource = modelType === CustomEditorModelType.Text ? this._uriIdentityService.asCanonicalUri(webviewInput.modifiedResource) : webviewInput.modifiedResource;
-						await this._proxyCustomEditors.$resolveCustomEditorInlineDiff(
-							originalResource,
-							modifiedResource,
-							handle,
-							viewType,
-							initData,
-							position,
-							cancellation
-						);
-					} else if (webviewInput instanceof CustomEditorSideBySideDiffInput) {
-						await this.resolveCustomEditorSideBySideDiff(modelType, webviewInput, handle, viewType, initData, position, cancellation);
-					} else {
-						const actualResource = modelType === CustomEditorModelType.Text ? this._uriIdentityService.asCanonicalUri(resource) : resource;
-						await this._proxyCustomEditors.$resolveCustomEditor(actualResource, handle, viewType, initData, position, cancellation);
-						if (modelType === CustomEditorModelType.Text && capabilities.supportsNavigation && !cancellation.isCancellationRequested && !webviewInput.isDisposed()) {
-							await this.resolveCustomTextEditorNavigation(webviewInput, handle, viewType, actualResource, resolvedModelRef.object, cancellation, disposables);
-						}
-						if (modelType === CustomEditorModelType.Custom && capabilities.supportsOutline && !cancellation.isCancellationRequested && !webviewInput.isDisposed() && !disposables.isDisposed) {
-							void this.resolveCustomEditorOutline(webviewInput, handle, viewType, actualResource, cancellation, disposables);
+					const resource = webviewInput instanceof CustomEditorDiffInput ? webviewInput.modifiedResource : webviewInput.resource;
+
+					// If there's an old resource this was a move and we must resolve the backup at the same time as the webview
+					// This is because the backup must be ready upon model creation, and the input resolve method comes after
+					let backupId: string | undefined;
+					if (webviewInput instanceof CustomEditorInput) {
+						backupId = webviewInput.backupId;
+						if (webviewInput.oldResource && !webviewInput.backupId) {
+							const backup = this._editorRenameBackups.get(webviewInput.oldResource.toString());
+							backupId = backup?.backupId;
+							this._editorRenameBackups.delete(webviewInput.oldResource.toString());
 						}
 					}
-				} catch (error) {
-					onUnexpectedError(error);
-					webviewInput.webview.setHtml(this.mainThreadWebview.getWebviewResolvedFailedContent(viewType));
-					additionalModelRefs.dispose();
-					resolvedModelRef.dispose();
-					return;
+
+					let modelRef: IReference<ICustomEditorModel> | undefined;
+					const additionalModelRefs = new DisposableStore();
+					try {
+						modelRef = await this.getOrCreateCustomEditorModel(modelType, resource, viewType, { backupId }, cancellation);
+						if (webviewInput instanceof CustomEditorDiffInput && !isEqual(webviewInput.originalResource, resource)) {
+							additionalModelRefs.add(
+								await this.getOrCreateCustomEditorModel(modelType, webviewInput.originalResource, viewType, {}, cancellation)
+							);
+						} else if (modelType === CustomEditorModelType.Text && webviewInput instanceof CustomEditorSideBySideDiffInput) {
+							const otherResource = webviewInput.side === 'original' ? webviewInput.modifiedResource : webviewInput.originalResource;
+							if (!isEqual(otherResource, resource)) {
+								additionalModelRefs.add(await this.getOrCreateCustomEditorModel(modelType, otherResource, viewType, {}, cancellation));
+							}
+						}
+					} catch (error) {
+						additionalModelRefs.dispose();
+						modelRef?.dispose();
+						// Let the editor show the error. Resolving again, for example with Try Again, creates the document again
+						throw error;
+					}
+
+					if (!modelRef) {
+						additionalModelRefs.dispose();
+						return;
+					}
+					let resolvedModelRef = modelRef;
+
+					if (cancellation.isCancellationRequested) {
+						additionalModelRefs.dispose();
+						resolvedModelRef.dispose();
+						return;
+					}
+
+					const disposeModelRefs = () => {
+						additionalModelRefs.dispose();
+
+						// If the model is still dirty, make sure we have time to save it
+						if (resolvedModelRef.object.isDirty()) {
+							const sub = resolvedModelRef.object.onDidChangeDirty(() => {
+								if (!resolvedModelRef.object.isDirty()) {
+									sub.dispose();
+									resolvedModelRef.dispose();
+								}
+							});
+							return;
+						}
+
+						resolvedModelRef.dispose();
+					};
+
+					const disposeSub = webviewInput.webview.onDidDispose(() => {
+						disposeSub.dispose();
+						inputDisposeSub.dispose();
+						disposeModelRefs();
+					});
+
+					// Also listen for when the input is disposed (e.g., during SaveAs when the webview is transferred to a new editor).
+					// In this case, webview.onDidDispose won't fire because the webview is reused.
+					const inputDisposeSub = webviewInput.onWillDispose(() => {
+						inputDisposeSub.dispose();
+						disposeSub.dispose();
+						disposeModelRefs();
+					});
+
+					if (webviewInput instanceof CustomEditorInput && capabilities.supportsMove) {
+						webviewInput.onMove(async (newResource: URI) => {
+							const oldModel = resolvedModelRef;
+							resolvedModelRef = await this.getOrCreateCustomEditorModel(modelType, newResource, viewType, {}, CancellationToken.None);
+							this._proxyCustomEditors.$onMoveCustomEditor(handle, newResource, viewType);
+							oldModel.dispose();
+						});
+					}
+
+					try {
+						const initData = {
+							title: webviewInput.getTitle(),
+							contentOptions: webviewInput.webview.contentOptions,
+							options: webviewInput.webview.options,
+							active: webviewInput === this._editorService.activeEditor
+						};
+						const position = editorGroupToColumn(this._editorGroupService, webviewInput.group || 0);
+
+						if (webviewInput instanceof CustomEditorDiffInput) {
+							const originalResource =
+								modelType === CustomEditorModelType.Text
+									? this._uriIdentityService.asCanonicalUri(webviewInput.originalResource)
+									: webviewInput.originalResource;
+							const modifiedResource =
+								modelType === CustomEditorModelType.Text
+									? this._uriIdentityService.asCanonicalUri(webviewInput.modifiedResource)
+									: webviewInput.modifiedResource;
+							await this._proxyCustomEditors.$resolveCustomEditorInlineDiff(
+								originalResource,
+								modifiedResource,
+								handle,
+								viewType,
+								initData,
+								position,
+								cancellation
+							);
+						} else if (webviewInput instanceof CustomEditorSideBySideDiffInput) {
+							await this.resolveCustomEditorSideBySideDiff(modelType, webviewInput, handle, viewType, initData, position, cancellation);
+						} else {
+							const actualResource = modelType === CustomEditorModelType.Text ? this._uriIdentityService.asCanonicalUri(resource) : resource;
+							await this._proxyCustomEditors.$resolveCustomEditor(actualResource, handle, viewType, initData, position, cancellation);
+							if (
+								modelType === CustomEditorModelType.Text &&
+								capabilities.supportsNavigation &&
+								!cancellation.isCancellationRequested &&
+								!webviewInput.isDisposed()
+							) {
+								await this.resolveCustomTextEditorNavigation(
+									webviewInput,
+									handle,
+									viewType,
+									actualResource,
+									resolvedModelRef.object,
+									cancellation,
+									disposables
+								);
+							}
+							if (
+								modelType === CustomEditorModelType.Custom &&
+								capabilities.supportsOutline &&
+								!cancellation.isCancellationRequested &&
+								!webviewInput.isDisposed() &&
+								!disposables.isDisposed
+							) {
+								void this.resolveCustomEditorOutline(webviewInput, handle, viewType, actualResource, cancellation, disposables);
+							}
+						}
+					} catch (error) {
+						onUnexpectedError(error);
+						webviewInput.webview.setHtml(this.mainThreadWebview.getWebviewResolvedFailedContent(viewType));
+						additionalModelRefs.dispose();
+						resolvedModelRef.dispose();
+						return;
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		this._editorProviders.set(viewType, disposables);
 	}
@@ -355,7 +417,15 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		return handle;
 	}
 
-	private async resolveCustomTextEditorNavigation(input: CustomEditorInput, handle: extHostProtocol.WebviewHandle, viewType: string, resource: URI, model: ICustomEditorModel, token: CancellationToken, providerDisposables: DisposableStore): Promise<void> {
+	private async resolveCustomTextEditorNavigation(
+		input: CustomEditorInput,
+		handle: extHostProtocol.WebviewHandle,
+		viewType: string,
+		resource: URI,
+		model: ICustomEditorModel,
+		token: CancellationToken,
+		providerDisposables: DisposableStore
+	): Promise<void> {
 		if (!(model instanceof CustomTextEditorModel)) {
 			return;
 		}
@@ -366,32 +436,43 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		const clear = () => {
 			cleanup.dispose();
 		};
-		cleanup.add(toDisposable(() => {
-			providerDisposables.delete(cleanup);
-			lifetime.dispose(true);
-			this._pendingNavigation.delete(handle);
-			this._navigation.deleteAndDispose(handle);
-			if (input.navigation) {
-				input.navigation = undefined;
-				this._outlineService.notifyOutlineChanged();
-			}
-		}));
+		cleanup.add(
+			toDisposable(() => {
+				providerDisposables.delete(cleanup);
+				lifetime.dispose(true);
+				this._pendingNavigation.delete(handle);
+				this._navigation.deleteAndDispose(handle);
+				if (input.navigation) {
+					input.navigation = undefined;
+					this._outlineService.notifyOutlineChanged();
+				}
+			})
+		);
 		cleanup.add(input.onWillDispose(clear));
 		cleanup.add(input.webview.onDidDispose(clear));
 		providerDisposables.add(cleanup);
 		try {
-			const result = await raceCancellation(this._proxyCustomEditors.$resolveCustomTextEditorNavigation(handle, viewType, resource, lifetime.token), lifetime.token);
+			const result = await raceCancellation(
+				this._proxyCustomEditors.$resolveCustomTextEditorNavigation(handle, viewType, resource, lifetime.token),
+				lifetime.token
+			);
 			if (!result || lifetime.token.isCancellationRequested || input.isDisposed()) {
 				this._proxyCustomEditors.$disposeCustomTextEditorNavigation(handle);
 				clear();
 				return;
 			}
-			const navigation = new MainThreadCustomTextEditorNavigation(model.textEditorModel, pending.changed ? pending.selection : result.selection, handle, this._proxyCustomEditors, () => {
-				const group = input.group === undefined ? undefined : this._editorGroupService.getGroup(input.group);
-				if (group?.activeEditor === input) {
-					group.focus();
+			const navigation = new MainThreadCustomTextEditorNavigation(
+				model.textEditorModel,
+				pending.changed ? pending.selection : result.selection,
+				handle,
+				this._proxyCustomEditors,
+				() => {
+					const group = input.group === undefined ? undefined : this._editorGroupService.getGroup(input.group);
+					if (group?.activeEditor === input) {
+						group.focus();
+					}
 				}
-			});
+			);
 			this._navigation.set(handle, navigation);
 			input.navigation = navigation;
 			this._outlineService.notifyOutlineChanged();
@@ -414,31 +495,47 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		}
 	}
 
-	private async resolveCustomEditorOutline(input: CustomEditorInput, handle: extHostProtocol.WebviewHandle, viewType: string, resource: URI, token: CancellationToken, providerDisposables: DisposableStore): Promise<void> {
+	private async resolveCustomEditorOutline(
+		input: CustomEditorInput,
+		handle: extHostProtocol.WebviewHandle,
+		viewType: string,
+		resource: URI,
+		token: CancellationToken,
+		providerDisposables: DisposableStore
+	): Promise<void> {
 		// Shown first, to take the symbols that the extension sends while it resolves the outline, and for Go to Symbol opened meanwhile
-		const outline = new CustomEditorOutline((version, id, preserveFocus) => this._proxyCustomEditors.$revealCustomEditorOutlineSymbol(handle, version, id, preserveFocus));
+		const outline = new CustomEditorOutline((version, id, preserveFocus) =>
+			this._proxyCustomEditors.$revealCustomEditorOutlineSymbol(handle, version, id, preserveFocus)
+		);
 		this._outlines.set(handle, outline);
 		// The caller checked that the provider is not disposed, so it disposes the cleanup with it
 		const cleanup = providerDisposables.add(new DisposableStore());
 		const lifetime = new CancellationTokenSource(token);
 		cleanup.add(toDisposable(() => lifetime.dispose(true)));
-		cleanup.add(toDisposable(() => {
-			providerDisposables.delete(cleanup);
-			this._outlines.deleteAndDispose(handle);
-			if (input.outline === outline) {
-				input.outline = undefined;
-				this._outlineService.notifyOutlineChanged();
-			}
-		}));
+		cleanup.add(
+			toDisposable(() => {
+				providerDisposables.delete(cleanup);
+				this._outlines.deleteAndDispose(handle);
+				if (input.outline === outline) {
+					input.outline = undefined;
+					this._outlineService.notifyOutlineChanged();
+				}
+			})
+		);
 		cleanup.add(input.onWillDispose(() => cleanup.dispose()));
 		input.outline = outline;
 		this._outlineService.notifyOutlineChanged();
-		if (!await this._proxyCustomEditors.$resolveCustomEditorOutline(handle, viewType, resource, lifetime.token).catch(onUnexpectedError)) {
+		if (!(await this._proxyCustomEditors.$resolveCustomEditorOutline(handle, viewType, resource, lifetime.token).catch(onUnexpectedError))) {
 			cleanup.dispose();
 		}
 	}
 
-	$onDidChangeCustomEditorOutline(handle: extHostProtocol.WebviewHandle, version: number, symbols: ICustomEditorOutlineSymbol[] | undefined, activeSymbol: number): void {
+	$onDidChangeCustomEditorOutline(
+		handle: extHostProtocol.WebviewHandle,
+		version: number,
+		symbols: ICustomEditorOutlineSymbol[] | undefined,
+		activeSymbol: number
+	): void {
 		this._outlines.get(handle)?.update(version, symbols, activeSymbol);
 	}
 
@@ -449,14 +546,14 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		viewType: string,
 		initData: CustomEditorDiffInitData,
 		position: EditorGroupColumn,
-		cancellation: CancellationToken,
+		cancellation: CancellationToken
 	): Promise<void> {
 		let pending = this._pendingSideBySideDiffResolutions.get(webviewInput.diffId);
 		if (!pending) {
 			pending = {
 				promise: new DeferredPromise<void>(),
 				cancellation: new CancellationTokenSource(),
-				disposables: new DisposableStore(),
+				disposables: new DisposableStore()
 			};
 			this._pendingSideBySideDiffResolutions.set(webviewInput.diffId, pending);
 		}
@@ -467,41 +564,51 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 			pending.cancellation.dispose();
 		};
 
-		pending.disposables.add(cancellation.onCancellationRequested(() => {
-			pending.cancellation.cancel();
-			if (!pending.started) {
-				pending.promise.cancel();
-				cleanup();
-			}
-		}));
+		pending.disposables.add(
+			cancellation.onCancellationRequested(() => {
+				pending.cancellation.cancel();
+				if (!pending.started) {
+					pending.promise.cancel();
+					cleanup();
+				}
+			})
+		);
 
 		pending[webviewInput.side] = { handle, initData };
 
 		if (pending.original && pending.modified && !pending.started) {
 			pending.started = true;
-			pending.promise.settleWith((async () => {
-				try {
-					const originalResource = modelType === CustomEditorModelType.Text ? this._uriIdentityService.asCanonicalUri(webviewInput.originalResource) : webviewInput.originalResource;
-					const modifiedResource = modelType === CustomEditorModelType.Text ? this._uriIdentityService.asCanonicalUri(webviewInput.modifiedResource) : webviewInput.modifiedResource;
-					await this._proxyCustomEditors.$resolveCustomEditorSideBySideDiff(
-						originalResource,
-						modifiedResource,
-						{
-							original: pending.original!.handle,
-							modified: pending.modified!.handle,
-						},
-						viewType,
-						{
-							original: pending.original!.initData,
-							modified: pending.modified!.initData,
-						},
-						position,
-						pending.cancellation.token
-					);
-				} finally {
-					cleanup();
-				}
-			})());
+			pending.promise.settleWith(
+				(async () => {
+					try {
+						const originalResource =
+							modelType === CustomEditorModelType.Text
+								? this._uriIdentityService.asCanonicalUri(webviewInput.originalResource)
+								: webviewInput.originalResource;
+						const modifiedResource =
+							modelType === CustomEditorModelType.Text
+								? this._uriIdentityService.asCanonicalUri(webviewInput.modifiedResource)
+								: webviewInput.modifiedResource;
+						await this._proxyCustomEditors.$resolveCustomEditorSideBySideDiff(
+							originalResource,
+							modifiedResource,
+							{
+								original: pending.original!.handle,
+								modified: pending.modified!.handle
+							},
+							viewType,
+							{
+								original: pending.original!.initData,
+								modified: pending.modified!.initData
+							},
+							position,
+							pending.cancellation.token
+						);
+					} finally {
+						cleanup();
+					}
+				})()
+			);
 		}
 
 		return pending.promise.p;
@@ -522,7 +629,7 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		resource: URI,
 		viewType: string,
 		options: { backupId?: string },
-		cancellation: CancellationToken,
+		cancellation: CancellationToken
 	): Promise<IReference<ICustomEditorModel>> {
 		const existingModel = this._customEditorService.models.tryRetain(resource, viewType);
 		if (existingModel) {
@@ -530,22 +637,31 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		}
 
 		switch (modelType) {
-			case CustomEditorModelType.Text:
-				{
-					const model = CustomTextEditorModel.create(this._instantiationService, viewType, resource);
-					return this._customEditorService.models.add(resource, viewType, model);
-				}
-			case CustomEditorModelType.Custom:
-				{
-					const model = MainThreadCustomEditorModel.create(this._instantiationService, this._proxyCustomEditors, viewType, resource, options, this._untitledTextEditorService, () => {
-						return Array.from(this.mainThreadWebviewPanels.webviewInputs)
-							.filter(editor =>
-								(editor instanceof CustomEditorInput && isEqual(editor.resource, resource))
-								|| (editor instanceof CustomEditorDiffInput && (isEqual(editor.originalResource, resource) || isEqual(editor.modifiedResource, resource)))
-								|| (editor instanceof CustomEditorSideBySideDiffInput && isEqual(editor.resource, resource))) as CustomEditorWebviewInput[];
-					}, cancellation);
-					return this._customEditorService.models.add(resource, viewType, model);
-				}
+			case CustomEditorModelType.Text: {
+				const model = CustomTextEditorModel.create(this._instantiationService, viewType, resource);
+				return this._customEditorService.models.add(resource, viewType, model);
+			}
+			case CustomEditorModelType.Custom: {
+				const model = MainThreadCustomEditorModel.create(
+					this._instantiationService,
+					this._proxyCustomEditors,
+					viewType,
+					resource,
+					options,
+					this._untitledTextEditorService,
+					() => {
+						return Array.from(this.mainThreadWebviewPanels.webviewInputs).filter(
+							editor =>
+								(editor instanceof CustomEditorInput && isEqual(editor.resource, resource)) ||
+								(editor instanceof CustomEditorDiffInput &&
+									(isEqual(editor.originalResource, resource) || isEqual(editor.modifiedResource, resource))) ||
+								(editor instanceof CustomEditorSideBySideDiffInput && isEqual(editor.resource, resource))
+						) as CustomEditorWebviewInput[];
+					},
+					cancellation
+				);
+				return this._customEditorService.models.add(resource, viewType, model);
+			}
 		}
 	}
 
@@ -573,23 +689,25 @@ export class MainThreadCustomEditors extends Disposable implements extHostProtoc
 		if (e.operation !== FileOperation.MOVE) {
 			return;
 		}
-		e.waitUntil((async () => {
-			const models = [];
-			for (const file of e.files) {
-				if (file.source) {
-					models.push(...(await this._customEditorService.models.getAllModels(file.source)));
-				}
-			}
-			for (const model of models) {
-				if (model instanceof MainThreadCustomEditorModel && model.isDirty()) {
-					const workingCopy = await model.backup(CancellationToken.None);
-					if (workingCopy.meta) {
-						// This cast is safe because we do an instanceof check above and a custom document backup data is always returned
-						this._editorRenameBackups.set(model.editorResource.toString(), workingCopy.meta as CustomDocumentBackupData);
+		e.waitUntil(
+			(async () => {
+				const models = [];
+				for (const file of e.files) {
+					if (file.source) {
+						models.push(...(await this._customEditorService.models.getAllModels(file.source)));
 					}
 				}
-			}
-		})());
+				for (const model of models) {
+					if (model instanceof MainThreadCustomEditorModel && model.isDirty()) {
+						const workingCopy = await model.backup(CancellationToken.None);
+						if (workingCopy.meta) {
+							// This cast is safe because we do an instanceof check above and a custom document backup data is always returned
+							this._editorRenameBackups.set(model.editorResource.toString(), workingCopy.meta as CustomDocumentBackupData);
+						}
+					}
+				}
+			})()
+		);
 	}
 	//#endregion
 }
@@ -598,7 +716,7 @@ namespace HotExitState {
 	export const enum Type {
 		Allowed,
 		NotAllowed,
-		Pending,
+		Pending
 	}
 
 	export const Allowed = Object.freeze({ type: Type.Allowed } as const);
@@ -607,17 +725,13 @@ namespace HotExitState {
 	export class Pending {
 		readonly type = Type.Pending;
 
-		constructor(
-			public readonly operation: CancelablePromise<string>,
-		) { }
+		constructor(public readonly operation: CancelablePromise<string>) {}
 	}
 
 	export type State = typeof Allowed | typeof NotAllowed | Pending;
 }
 
-
 class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustomEditorModel {
-
 	private _fromBackup: boolean = false;
 	private _hotExitState: HotExitState.State = HotExitState.Allowed;
 	private _backupId: string | undefined;
@@ -649,7 +763,7 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 		options: { backupId?: string },
 		untitledTextEditorService: IUntitledTextEditorService,
 		getEditors: () => CustomEditorWebviewInput[],
-		cancellation: CancellationToken,
+		cancellation: CancellationToken
 	): Promise<MainThreadCustomEditorModel> {
 		const editors = getEditors();
 		let untitledDocumentData: VSBuffer | undefined;
@@ -666,7 +780,16 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 			untitledTextEditorService.get(resource)?.revert();
 		}
 
-		return instantiationService.createInstance(MainThreadCustomEditorModel, proxy, viewType, resource, !!options.backupId, editable, !!untitledDocumentData, getEditors);
+		return instantiationService.createInstance(
+			MainThreadCustomEditorModel,
+			proxy,
+			viewType,
+			resource,
+			!!options.backupId,
+			editable,
+			!!untitledDocumentData,
+			getEditors
+		);
 	}
 
 	constructor(
@@ -684,7 +807,7 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
 		@IWorkingCopyService workingCopyService: IWorkingCopyService,
 		@IPathService private readonly _pathService: IPathService,
-		@IExtensionService extensionService: IExtensionService,
+		@IExtensionService extensionService: IExtensionService
 	) {
 		super(MainThreadCustomEditorModel.toWorkingCopyResource(_viewType, _editorResource), fileService);
 
@@ -697,9 +820,11 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 		if (_editable) {
 			this._register(workingCopyService.registerWorkingCopy(this));
 
-			this._register(extensionService.onWillStop(e => {
-				e.veto(true, localize('vetoExtHostRestart', "An extension provided editor for '{0}' is still open that would close otherwise.", this.name));
-			}));
+			this._register(
+				extensionService.onWillStop(e => {
+					e.veto(true, localize('vetoExtHostRestart', "An extension provided editor for '{0}' is still open that would close otherwise.", this.name));
+				})
+			);
 		}
 	}
 
@@ -727,7 +852,7 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 			scheme: Schemas.vscodeCustomEditor,
 			authority: authority,
 			path: path,
-			query: JSON.stringify(resource.toJSON()),
+			query: JSON.stringify(resource.toJSON())
 		});
 	}
 
@@ -791,10 +916,10 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 		this._undoService.pushElement({
 			type: UndoRedoElementType.Resource,
 			resource: this._editorResource,
-			label: label ?? localize('defaultEditLabel', "Edit"),
+			label: label ?? localize('defaultEditLabel', 'Edit'),
 			code: 'undoredo.customEditorEdit',
 			undo: () => this.undo(),
-			redo: () => this.redo(),
+			redo: () => this.redo()
 		});
 	}
 
@@ -842,9 +967,7 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 		const start = this._currentEditIndex + 1;
 		const toRemove = this._edits.length - this._currentEditIndex;
 
-		const removedEdits = typeof editToInsert === 'number'
-			? this._edits.splice(start, toRemove, editToInsert)
-			: this._edits.splice(start, toRemove);
+		const removedEdits = typeof editToInsert === 'number' ? this._edits.splice(start, toRemove, editToInsert) : this._edits.splice(start, toRemove);
 
 		if (removedEdits.length) {
 			this._proxy.$disposeEdits(this._editorResource, this._viewType, removedEdits);
@@ -883,7 +1006,7 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 	}
 
 	public async save(options?: ISaveOptions): Promise<boolean> {
-		const result = !!await this.saveCustomEditor(options);
+		const result = !!(await this.saveCustomEditor(options));
 
 		// Emit Save Event
 		if (result) {
@@ -915,7 +1038,8 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 		try {
 			await savePromise;
 
-			if (this._ongoingSave === savePromise) { // Make sure we are still doing the same save
+			if (this._ongoingSave === savePromise) {
+				// Make sure we are still doing the same save
 				this.change(() => {
 					this._isDirtyFromContentChange = false;
 					this._savePoint = this._currentEditIndex;
@@ -923,7 +1047,8 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 				});
 			}
 		} finally {
-			if (this._ongoingSave === savePromise) { // Make sure we are still doing the same save
+			if (this._ongoingSave === savePromise) {
+				// Make sure we are still doing the same save
 				this._ongoingSave = undefined;
 			}
 		}
@@ -959,7 +1084,9 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 		}
 	}
 
-	public get canHotExit() { return typeof this._backupId === 'string' && this._hotExitState.type === HotExitState.Type.Allowed; }
+	public get canHotExit() {
+		return typeof this._backupId === 'string' && this._hotExitState.type === HotExitState.Type.Allowed;
+	}
 
 	public async backup(token: CancellationToken): Promise<IWorkingCopyBackup> {
 		const editors = this._getEditors();
@@ -974,14 +1101,16 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 			customTitle: primaryEditor.getWebviewTitle(),
 			iconPath: primaryEditor.iconPath,
 			backupId: '',
-			extension: primaryEditor.extension ? {
-				id: primaryEditor.extension.id.value,
-				location: primaryEditor.extension.location!,
-			} : undefined,
+			extension: primaryEditor.extension
+				? {
+						id: primaryEditor.extension.id.value,
+						location: primaryEditor.extension.location!
+					}
+				: undefined,
 			webview: {
 				origin: primaryEditor.webview.origin,
 				options: primaryEditor.webview.options,
-				state: primaryEditor.webview.state,
+				state: primaryEditor.webview.state
 			}
 		};
 
@@ -998,8 +1127,8 @@ class MainThreadCustomEditorModel extends ResourceWorkingCopy implements ICustom
 		}
 
 		const pendingState = new HotExitState.Pending(
-			createCancelablePromise(token =>
-				this._proxy.$backup(this._editorResource.toJSON(), this.viewType, token)));
+			createCancelablePromise(token => this._proxy.$backup(this._editorResource.toJSON(), this.viewType, token))
+		);
 		this._hotExitState = pendingState;
 
 		token.onCancellationRequested(() => {

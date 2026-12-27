@@ -11,8 +11,29 @@ import * as performance from '../../base/common/performance.js';
 import { Event } from '../../base/common/event.js';
 import { IURITransformer, transformOutgoingURIs } from '../../base/common/uriIpc.js';
 import { IServerChannel } from '../../base/parts/ipc/common/ipc.js';
-import { ContextKeyDefinedExpr, ContextKeyEqualsExpr, ContextKeyExpr, ContextKeyExpression, ContextKeyGreaterEqualsExpr, ContextKeyGreaterExpr, ContextKeyInExpr, ContextKeyNotEqualsExpr, ContextKeyNotExpr, ContextKeyNotInExpr, ContextKeyRegexExpr, ContextKeySmallerEqualsExpr, ContextKeySmallerExpr, ContextKeyValue, IContextKeyExprMapper } from '../../platform/contextkey/common/contextkey.js';
-import { IExtensionGalleryService, IExtensionManagementService, InstallExtensionSummary, InstallOptions } from '../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	ContextKeyDefinedExpr,
+	ContextKeyEqualsExpr,
+	ContextKeyExpr,
+	ContextKeyExpression,
+	ContextKeyGreaterEqualsExpr,
+	ContextKeyGreaterExpr,
+	ContextKeyInExpr,
+	ContextKeyNotEqualsExpr,
+	ContextKeyNotExpr,
+	ContextKeyNotInExpr,
+	ContextKeyRegexExpr,
+	ContextKeySmallerEqualsExpr,
+	ContextKeySmallerExpr,
+	ContextKeyValue,
+	IContextKeyExprMapper
+} from '../../platform/contextkey/common/contextkey.js';
+import {
+	IExtensionGalleryService,
+	IExtensionManagementService,
+	InstallExtensionSummary,
+	InstallOptions
+} from '../../platform/extensionManagement/common/extensionManagement.js';
 import { ExtensionManagementCLI } from '../../platform/extensionManagement/common/extensionManagementCLI.js';
 import { IExtensionsScannerService, toExtensionDescription } from '../../platform/extensionManagement/common/extensionsScannerService.js';
 import { ExtensionType, IExtensionDescription } from '../../platform/extensions/common/extensions.js';
@@ -26,7 +47,6 @@ import { ILanguagePackService } from '../../platform/languagePacks/common/langua
 import { areSameExtensions } from '../../platform/extensionManagement/common/extensionManagementUtil.js';
 
 export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerService {
-
 	readonly _serviceBrand: undefined;
 
 	private readonly _whenBuiltinExtensionsReady = Promise.resolve<InstallExtensionSummary>({ failed: [] });
@@ -40,22 +60,29 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 		private readonly _logService: ILogService,
 		private readonly _extensionGalleryService: IExtensionGalleryService,
 		private readonly _languagePackService: ILanguagePackService,
-		private readonly _extensionManagementService: IExtensionManagementService,
+		private readonly _extensionManagementService: IExtensionManagementService
 	) {
 		const builtinExtensionsToInstall = environmentService.args['install-builtin-extension'];
 		if (builtinExtensionsToInstall) {
 			_logService.trace('Installing builtin extensions passed via args...');
-			const installOptions: InstallOptions = { isMachineScoped: !!environmentService.args['do-not-sync'], installPreReleaseVersion: !!environmentService.args['pre-release'] };
+			const installOptions: InstallOptions = {
+				isMachineScoped: !!environmentService.args['do-not-sync'],
+				installPreReleaseVersion: !!environmentService.args['pre-release']
+			};
 			performance.mark('code/server/willInstallBuiltinExtensions');
-			this._whenExtensionsReady = this._whenBuiltinExtensionsReady = _extensionManagementCLI.installExtensions([], this._asExtensionIdOrVSIX(builtinExtensionsToInstall), installOptions, !!environmentService.args.force)
-				.then(() => {
-					performance.mark('code/server/didInstallBuiltinExtensions');
-					_logService.trace('Finished installing builtin extensions');
-					return { failed: [] };
-				}, error => {
-					_logService.error(error);
-					return { failed: [] };
-				});
+			this._whenExtensionsReady = this._whenBuiltinExtensionsReady = _extensionManagementCLI
+				.installExtensions([], this._asExtensionIdOrVSIX(builtinExtensionsToInstall), installOptions, !!environmentService.args.force)
+				.then(
+					() => {
+						performance.mark('code/server/didInstallBuiltinExtensions');
+						_logService.trace('Finished installing builtin extensions');
+						return { failed: [] };
+					},
+					error => {
+						_logService.error(error);
+						return { failed: [] };
+					}
+				);
 		}
 
 		const extensionsToInstall = environmentService.args['install-extension'];
@@ -67,40 +94,50 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 				isApplicationScoped: true // extensions installed during server startup are available to all profiles
 			};
 			this._whenExtensionsReady = this._whenBuiltinExtensionsReady
-				.then(() => _extensionManagementCLI.installExtensions(this._asExtensionIdOrVSIX(extensionsToInstall), [], installOptions, !!environmentService.args.force))
-				.then(async () => {
-					_logService.trace('Finished installing extensions');
-					return { failed: [] };
-				}, async error => {
-					_logService.error(error);
+				.then(() =>
+					_extensionManagementCLI.installExtensions(
+						this._asExtensionIdOrVSIX(extensionsToInstall),
+						[],
+						installOptions,
+						!!environmentService.args.force
+					)
+				)
+				.then(
+					async () => {
+						_logService.trace('Finished installing extensions');
+						return { failed: [] };
+					},
+					async error => {
+						_logService.error(error);
 
-					const failed: {
-						id: string;
-						installOptions: InstallOptions;
-					}[] = [];
-					const alreadyInstalled = await this._extensionManagementService.getInstalled(ExtensionType.User);
+						const failed: {
+							id: string;
+							installOptions: InstallOptions;
+						}[] = [];
+						const alreadyInstalled = await this._extensionManagementService.getInstalled(ExtensionType.User);
 
-					for (const id of this._asExtensionIdOrVSIX(extensionsToInstall)) {
-						if (typeof id === 'string') {
-							if (!alreadyInstalled.some(e => areSameExtensions(e.identifier, { id }))) {
-								failed.push({ id, installOptions });
+						for (const id of this._asExtensionIdOrVSIX(extensionsToInstall)) {
+							if (typeof id === 'string') {
+								if (!alreadyInstalled.some(e => areSameExtensions(e.identifier, { id }))) {
+									failed.push({ id, installOptions });
+								}
 							}
 						}
-					}
 
-					if (!failed.length) {
-						_logService.trace(`No extensions to report as failed`);
-						return { failed: [] };
-					}
+						if (!failed.length) {
+							_logService.trace(`No extensions to report as failed`);
+							return { failed: [] };
+						}
 
-					_logService.info(`Relaying the following extensions to install later: ${failed.map(f => f.id).join(', ')}`);
-					return { failed };
-				});
+						_logService.info(`Relaying the following extensions to install later: ${failed.map(f => f.id).join(', ')}`);
+						return { failed };
+					}
+				);
 		}
 	}
 
 	private _asExtensionIdOrVSIX(inputs: string[]): (string | URI)[] {
-		return inputs.map(input => /\.vsix$/i.test(input) ? URI.file(isAbsolute(input) ? input : join(cwd(), input)) : input);
+		return inputs.map(input => (/\.vsix$/i.test(input) ? URI.file(isAbsolute(input) ? input : join(cwd(), input)) : input));
 	}
 
 	whenExtensionsReady(): Promise<InstallExtensionSummary> {
@@ -119,10 +156,18 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 
 		await this._whenBuiltinExtensionsReady;
 
-		const extensionDevelopmentPaths = extensionDevelopmentLocations ? extensionDevelopmentLocations.filter(url => url.scheme === Schemas.file).map(url => url.fsPath) : undefined;
+		const extensionDevelopmentPaths = extensionDevelopmentLocations
+			? extensionDevelopmentLocations.filter(url => url.scheme === Schemas.file).map(url => url.fsPath)
+			: undefined;
 		profileLocation = profileLocation ?? this._userDataProfilesService.defaultProfile.extensionsResource;
 
-		const extensions = await this._scanExtensions(profileLocation, language ?? platform.language, workspaceExtensionLocations, extensionDevelopmentPaths, languagePackId);
+		const extensions = await this._scanExtensions(
+			profileLocation,
+			language ?? platform.language,
+			workspaceExtensionLocations,
+			extensionDevelopmentPaths,
+			languagePackId
+		);
 
 		this._logService.trace('Scanned Extensions', extensions);
 		this._massageWhenConditions(extensions);
@@ -131,7 +176,13 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 		return extensions;
 	}
 
-	private async _scanExtensions(profileLocation: URI, language: string, workspaceInstalledExtensionLocations: URI[] | undefined, extensionDevelopmentPath: string[] | undefined, languagePackId: string | undefined): Promise<IExtensionDescription[]> {
+	private async _scanExtensions(
+		profileLocation: URI,
+		language: string,
+		workspaceInstalledExtensionLocations: URI[] | undefined,
+		extensionDevelopmentPath: string[] | undefined,
+		languagePackId: string | undefined
+	): Promise<IExtensionDescription[]> {
 		await this._ensureLanguagePackIsInstalled(language, languagePackId);
 
 		const [builtinExtensions, installedExtensions, workspaceInstalledExtensions, developedExtensions] = await Promise.all([
@@ -146,7 +197,15 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 
 	private async _scanDevelopedExtensions(language: string, extensionDevelopmentPaths?: string[]): Promise<IExtensionDescription[]> {
 		if (extensionDevelopmentPaths) {
-			return (await Promise.all(extensionDevelopmentPaths.map(extensionDevelopmentPath => this._extensionsScannerService.scanOneOrMultipleExtensions(URI.file(resolve(extensionDevelopmentPath)), ExtensionType.User, { language }))))
+			return (
+				await Promise.all(
+					extensionDevelopmentPaths.map(extensionDevelopmentPath =>
+						this._extensionsScannerService.scanOneOrMultipleExtensions(URI.file(resolve(extensionDevelopmentPath)), ExtensionType.User, {
+							language
+						})
+					)
+				)
+			)
 				.flat()
 				.map(e => toExtensionDescription(e, true));
 		}
@@ -156,7 +215,9 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 	private async _scanWorkspaceInstalledExtensions(language: string, workspaceInstalledExtensions?: URI[]): Promise<IExtensionDescription[]> {
 		const result: IExtensionDescription[] = [];
 		if (workspaceInstalledExtensions?.length) {
-			const scannedExtensions = await Promise.all(workspaceInstalledExtensions.map(location => this._extensionsScannerService.scanExistingExtension(location, ExtensionType.User, { language })));
+			const scannedExtensions = await Promise.all(
+				workspaceInstalledExtensions.map(location => this._extensionsScannerService.scanExistingExtension(location, ExtensionType.User, { language }))
+			);
 			for (const scannedExtension of scannedExtensions) {
 				if (scannedExtension) {
 					result.push(toExtensionDescription(scannedExtension, false));
@@ -214,9 +275,13 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 	private _massageWhenConditions(extensions: IExtensionDescription[]): void {
 		// Massage "when" conditions which mention `resourceScheme`
 
-		interface WhenUser { when?: string }
+		interface WhenUser {
+			when?: string;
+		}
 
-		interface LocWhenUser { [loc: string]: WhenUser[] }
+		interface LocWhenUser {
+			[loc: string]: WhenUser[];
+		}
 
 		const _mapResourceSchemeValue = (value: string, isRegex: boolean): string => {
 			// console.log(`_mapResourceSchemeValue: ${value}, ${isRegex}`);
@@ -231,7 +296,7 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 			return new RegExp(_mapResourceSchemeValue(value.source, true), flags);
 		};
 
-		const _exprKeyMapper = new class implements IContextKeyExprMapper {
+		const _exprKeyMapper = new (class implements IContextKeyExprMapper {
 			mapDefined(key: string): ContextKeyExpression {
 				return ContextKeyDefinedExpr.create(key);
 			}
@@ -277,7 +342,7 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 			mapNotIn(key: string, valueKey: string): ContextKeyNotInExpr {
 				return ContextKeyNotInExpr.create(key, valueKey);
 			}
-		};
+		})();
 
 		const _massageWhenUser = (element: WhenUser) => {
 			if (!element || !element.when || !/resourceScheme/.test(element.when)) {
@@ -309,7 +374,7 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 			}
 		};
 
-		extensions.forEach((extension) => {
+		extensions.forEach(extension => {
 			if (extension.contributes) {
 				if (extension.contributes.menus) {
 					_massageLocWhenUser(<LocWhenUser>extension.contributes.menus);
@@ -326,8 +391,10 @@ export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerS
 }
 
 export class RemoteExtensionsScannerChannel implements IServerChannel {
-
-	constructor(private service: RemoteExtensionsScannerService, private getUriTransformer: (requestContext: any) => IURITransformer) { }
+	constructor(
+		private service: RemoteExtensionsScannerService,
+		private getUriTransformer: (requestContext: any) => IURITransformer
+	) {}
 
 	listen(context: any, event: string): Event<any> {
 		throw new Error('Invalid listen');
@@ -336,7 +403,8 @@ export class RemoteExtensionsScannerChannel implements IServerChannel {
 	async call(context: any, command: string, args?: any): Promise<any> {
 		const uriTransformer = this.getUriTransformer(context);
 		switch (command) {
-			case 'whenExtensionsReady': return await this.service.whenExtensionsReady();
+			case 'whenExtensionsReady':
+				return await this.service.whenExtensionsReady();
 
 			case 'scanExtensions': {
 				const language = args[0];

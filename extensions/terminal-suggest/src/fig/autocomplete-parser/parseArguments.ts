@@ -5,13 +5,7 @@
 
 // import { filepaths, folders } from '@fig/autocomplete-generators';
 import * as Internal from '../shared/internal';
-import {
-	firstMatchingToken,
-	makeArray,
-	SpecLocationSource,
-	SuggestionFlag,
-	SuggestionFlags,
-} from '../shared/utils';
+import { firstMatchingToken, makeArray, SpecLocationSource, SuggestionFlag, SuggestionFlags } from '../shared/utils';
 // import {
 // 	executeCommand,
 // 	executeLoginShell,
@@ -19,20 +13,13 @@ import {
 // 	isInDevMode,
 // 	SETTINGS,
 // } from '../../api-bindings-wrappers/src';
-import {
-	Command,
-	substituteAlias,
-} from '../shell-parser';
+import { Command, substituteAlias } from '../shell-parser';
 // import {
 // 	getSpecPath,
 // 	loadSubcommandCached,
 // 	serializeSpecLocation,
 // } from './loadSpec.js';
-import {
-	ParseArgumentsError,
-	ParsingHistoryError,
-	UpdateStateError,
-} from './errors.js';
+import { ParseArgumentsError, ParsingHistoryError, UpdateStateError } from './errors.js';
 import { convertSubcommand, initializeDefault } from '../fig-autocomplete-shared';
 import { exec, type ExecException } from 'child_process';
 import type { IFigExecuteExternals } from '../execute';
@@ -51,24 +38,24 @@ export enum TokenType {
 	SubcommandArg = 'subcommand_arg',
 
 	// Option chain or option passed with arg in a single token.
-	Composite = 'composite',
+	Composite = 'composite'
 }
 
 export type BasicAnnotation =
 	| {
-		text: string;
-		type: Exclude<TokenType, TokenType.Composite>;
+			text: string;
+			type: Exclude<TokenType, TokenType.Composite>;
 
-		// Same as text, unless in CompositeAnnotation, where, e.g. in ls -lah
-		// the "a" token has text: "a" but tokenName: -a
-		tokenName?: string;
-	}
+			// Same as text, unless in CompositeAnnotation, where, e.g. in ls -lah
+			// the "a" token has text: "a" but tokenName: -a
+			tokenName?: string;
+	  }
 	| {
-		text: string;
-		type: TokenType.Subcommand;
-		spec: Internal.Subcommand;
-		specLocation: Internal.SpecLocation;
-	};
+			text: string;
+			type: TokenType.Subcommand;
+			spec: Internal.Subcommand;
+			specLocation: Internal.SpecLocation;
+	  };
 
 type CompositeAnnotation = {
 	text: string;
@@ -123,34 +110,26 @@ export const createArgState = (args?: Internal.Arg[]): ArgArrayState => {
 			}
 
 			if (updatedGenerator && typeof generator !== 'string' && generator.filterTemplateSuggestions) {
-				updatedGenerator.filterTemplateSuggestions =
-					generator.filterTemplateSuggestions;
+				updatedGenerator.filterTemplateSuggestions = generator.filterTemplateSuggestions;
 			}
 			updatedGenerators.add(updatedGenerator ?? generator);
 		}
 
 		updatedArgs.push({
 			...arg,
-			generators: [...updatedGenerators],
+			generators: [...updatedGenerators]
 		});
 	}
 	return {
 		args: updatedArgs.length > 0 ? updatedArgs : null,
-		index: 0,
+		index: 0
 	};
 };
 
-export const optionsAreEqual = (a: Internal.Option, b: Internal.Option) =>
-	a.name.some((name) => b.name.includes(name));
+export const optionsAreEqual = (a: Internal.Option, b: Internal.Option) => a.name.some(name => b.name.includes(name));
 
-export const countEqualOptions = (
-	option: Internal.Option,
-	options: Internal.Option[],
-) =>
-	options.reduce(
-		(count, opt) => (optionsAreEqual(option, opt) ? count + 1 : count),
-		0,
-	);
+export const countEqualOptions = (option: Internal.Option, options: Internal.Option[]) =>
+	options.reduce((count, opt) => (optionsAreEqual(option, opt) ? count + 1 : count), 0);
 
 export const updateArgState = (argState: ArgArrayState): ArgArrayState => {
 	// Consume an argument and update the arg state accordingly.
@@ -167,32 +146,19 @@ export const updateArgState = (argState: ArgArrayState): ArgArrayState => {
 	return { args: null, index: 0 };
 };
 
-export const getCurrentArg = (argState: ArgArrayState): Internal.Arg | null =>
-	(argState.args && argState.args[argState.index]) || null;
+export const getCurrentArg = (argState: ArgArrayState): Internal.Arg | null => (argState.args && argState.args[argState.index]) || null;
 
-export const isMandatoryOrVariadic = (arg: Internal.Arg | null): boolean =>
-	!!arg && (arg.isVariadic || !arg.isOptional);
+export const isMandatoryOrVariadic = (arg: Internal.Arg | null): boolean => !!arg && (arg.isVariadic || !arg.isOptional);
 
 const preferOptionArg = (state: ArgumentParserState): boolean =>
-	isMandatoryOrVariadic(getCurrentArg(state.optionArgState)) ||
-	!getCurrentArg(state.subcommandArgState);
+	isMandatoryOrVariadic(getCurrentArg(state.optionArgState)) || !getCurrentArg(state.subcommandArgState);
 
-const getArgState = (state: ArgumentParserState): ArgArrayState =>
-	preferOptionArg(state) ? state.optionArgState : state.subcommandArgState;
+const getArgState = (state: ArgumentParserState): ArgArrayState => (preferOptionArg(state) ? state.optionArgState : state.subcommandArgState);
 
 const canConsumeOptions = (state: ArgumentParserState): boolean => {
-	const {
-		subcommandArgState,
-		optionArgState,
-		isEndOfOptions,
-		haveEnteredSubcommandArgs,
-		completionObj,
-	} = state;
+	const { subcommandArgState, optionArgState, isEndOfOptions, haveEnteredSubcommandArgs, completionObj } = state;
 
-	if (
-		haveEnteredSubcommandArgs &&
-		completionObj.parserDirectives?.optionsMustPrecedeArguments === true
-	) {
+	if (haveEnteredSubcommandArgs && completionObj.parserDirectives?.optionsMustPrecedeArguments === true) {
 		return false;
 	}
 
@@ -206,21 +172,13 @@ const canConsumeOptions = (state: ArgumentParserState): boolean => {
 		// If option arg is mandatory or variadic, we may still be able to consume
 		// an option if options can break and we have already passed at least one
 		// variadic option arg.
-		if (
-			optionArg?.isVariadic &&
-			optionArgState.variadicCount &&
-			optionArg.optionsCanBreakVariadicArg !== false
-		) {
+		if (optionArg?.isVariadic && optionArgState.variadicCount && optionArg.optionsCanBreakVariadicArg !== false) {
 			return true;
 		}
 		return false;
 	}
 
-	if (
-		subcommandArg &&
-		subcommandArgState.variadicCount &&
-		subcommandArg?.optionsCanBreakVariadicArg === false
-	) {
+	if (subcommandArg && subcommandArgState.variadicCount && subcommandArg?.optionsCanBreakVariadicArg === false) {
 		// If we are in the middle of a variadic subcommand arg, we cannot consume the
 		// next token as an option if optionsCanBreakVariadicArg is false
 		return false;
@@ -229,10 +187,7 @@ const canConsumeOptions = (state: ArgumentParserState): boolean => {
 	return true;
 };
 
-export const findOption = (
-	spec: Internal.Subcommand,
-	token: string,
-): Internal.Option => {
+export const findOption = (spec: Internal.Subcommand, token: string): Internal.Option => {
 	const option = spec.options[token] || spec.persistentOptions[token];
 	if (!option) {
 		throw new UpdateStateError(`Option not found: ${token}`);
@@ -240,10 +195,7 @@ export const findOption = (
 	return option;
 };
 
-export const findSubcommand = (
-	spec: Internal.Subcommand,
-	token: string,
-): Internal.Subcommand => {
+export const findSubcommand = (spec: Internal.Subcommand, token: string): Internal.Subcommand => {
 	const subcommand = spec.subcommands[token];
 	if (!subcommand) {
 		throw new UpdateStateError('Subcommand not found');
@@ -251,11 +203,7 @@ export const findSubcommand = (
 	return subcommand;
 };
 
-const updateStateForSubcommand = (
-	state: ArgumentParserState,
-	token: string,
-	isFinalToken = false,
-): ArgumentParserState => {
+const updateStateForSubcommand = (state: ArgumentParserState, token: string, isFinalToken = false): ArgumentParserState => {
 	const { completionObj, haveEnteredSubcommandArgs } = state;
 	if (!completionObj.subcommands) {
 		throw new UpdateStateError('No subcommands');
@@ -267,10 +215,7 @@ const updateStateForSubcommand = (
 
 	const newCompletionObj = findSubcommand(state.completionObj, token);
 
-	const annotations: Annotation[] = [
-		...state.annotations,
-		{ text: token, type: TokenType.Subcommand },
-	];
+	const annotations: Annotation[] = [...state.annotations, { text: token, type: TokenType.Subcommand }];
 
 	if (isFinalToken) {
 		return { ...state, annotations };
@@ -282,10 +227,7 @@ const updateStateForSubcommand = (
 		newCompletionObj.parserDirectives = completionObj.parserDirectives;
 	}
 
-	Object.assign(
-		newCompletionObj.persistentOptions,
-		completionObj.persistentOptions,
-	);
+	Object.assign(newCompletionObj.persistentOptions, completionObj.persistentOptions);
 
 	return {
 		...state,
@@ -294,15 +236,11 @@ const updateStateForSubcommand = (
 		completionObj: newCompletionObj,
 		passedOptions: [],
 		optionArgState: createArgState(),
-		subcommandArgState: createArgState(newCompletionObj.args),
+		subcommandArgState: createArgState(newCompletionObj.args)
 	};
 };
 
-const updateStateForOption = (
-	state: ArgumentParserState,
-	token: string,
-	isFinalToken = false,
-): ArgumentParserState => {
+const updateStateForOption = (state: ArgumentParserState, token: string, isFinalToken = false): ArgumentParserState => {
 	const option = findOption(state.completionObj, token);
 	let { isRepeatable } = option;
 	if (isRepeatable === false) {
@@ -312,16 +250,12 @@ const updateStateForOption = (
 		const currentRepetitions = countEqualOptions(option, state.passedOptions);
 		if (currentRepetitions >= isRepeatable) {
 			throw new UpdateStateError(
-				`Cannot pass option again, already passed ${currentRepetitions} times, ` +
-				`and can only be passed ${isRepeatable} times`,
+				`Cannot pass option again, already passed ${currentRepetitions} times, ` + `and can only be passed ${isRepeatable} times`
 			);
 		}
 	}
 
-	const annotations: Annotation[] = [
-		...state.annotations,
-		{ text: token, type: TokenType.Option },
-	];
+	const annotations: Annotation[] = [...state.annotations, { text: token, type: TokenType.Option }];
 
 	if (isFinalToken) {
 		return { ...state, annotations };
@@ -331,23 +265,16 @@ const updateStateForOption = (
 		...state,
 		annotations,
 		passedOptions: [...state.passedOptions, option],
-		optionArgState: createArgState(option.args),
+		optionArgState: createArgState(option.args)
 	};
 };
 
-const updateStateForOptionArg = (
-	state: ArgumentParserState,
-	token: string,
-	isFinalToken = false,
-): ArgumentParserState => {
+const updateStateForOptionArg = (state: ArgumentParserState, token: string, isFinalToken = false): ArgumentParserState => {
 	if (!getCurrentArg(state.optionArgState)) {
 		throw new UpdateStateError('Cannot consume option arg.');
 	}
 
-	const annotations: Annotation[] = [
-		...state.annotations,
-		{ text: token, type: TokenType.OptionArg },
-	];
+	const annotations: Annotation[] = [...state.annotations, { text: token, type: TokenType.OptionArg }];
 
 	if (isFinalToken) {
 		return { ...state, annotations };
@@ -356,24 +283,17 @@ const updateStateForOptionArg = (
 	return {
 		...state,
 		annotations,
-		optionArgState: updateArgState(state.optionArgState),
+		optionArgState: updateArgState(state.optionArgState)
 	};
 };
 
-const updateStateForSubcommandArg = (
-	state: ArgumentParserState,
-	token: string,
-	isFinalToken = false,
-): ArgumentParserState => {
+const updateStateForSubcommandArg = (state: ArgumentParserState, token: string, isFinalToken = false): ArgumentParserState => {
 	// Consume token as subcommand arg if possible.
 	if (!getCurrentArg(state.subcommandArgState)) {
 		throw new UpdateStateError('Cannot consume subcommand arg.');
 	}
 
-	const annotations: Annotation[] = [
-		...state.annotations,
-		{ text: token, type: TokenType.SubcommandArg },
-	];
+	const annotations: Annotation[] = [...state.annotations, { text: token, type: TokenType.SubcommandArg }];
 
 	if (isFinalToken) {
 		return { ...state, annotations };
@@ -383,15 +303,11 @@ const updateStateForSubcommandArg = (
 		...state,
 		annotations,
 		subcommandArgState: updateArgState(state.subcommandArgState),
-		haveEnteredSubcommandArgs: true,
+		haveEnteredSubcommandArgs: true
 	};
 };
 
-const updateStateForChainedOptionToken = (
-	state: ArgumentParserState,
-	token: string,
-	isFinalToken = false,
-): ArgumentParserState => {
+const updateStateForChainedOptionToken = (state: ArgumentParserState, token: string, isFinalToken = false): ArgumentParserState => {
 	// Handle composite option tokens, accounting for different types of inputs.
 	// https://en.wikipedia.org/wiki/Command-line_interface#Option_conventions_in_Unix-like_systems
 	// See https://stackoverflow.com/a/10818697
@@ -404,24 +320,16 @@ const updateStateForChainedOptionToken = (
 		return {
 			...state,
 			isEndOfOptions: true,
-			annotations: [
-				...state.annotations,
-				{ text: token, type: TokenType.Option },
-			],
-			optionArgState: { args: null, index: 0 },
+			annotations: [...state.annotations, { text: token, type: TokenType.Option }],
+			optionArgState: { args: null, index: 0 }
 		};
 	}
 
 	const { parserDirectives } = state.completionObj;
-	const isLongOption =
-		parserDirectives?.flagsArePosixNoncompliant ||
-		token.startsWith('--') ||
-		!token.startsWith('-');
+	const isLongOption = parserDirectives?.flagsArePosixNoncompliant || token.startsWith('--') || !token.startsWith('-');
 
 	if (isLongOption) {
-		const optionSeparators = new Set(
-			parserDirectives?.optionArgSeparators || '=',
-		);
+		const optionSeparators = new Set(parserDirectives?.optionArgSeparators || '=');
 		const separatorMatches = firstMatchingToken(token, optionSeparators);
 
 		if (separatorMatches) {
@@ -432,16 +340,10 @@ const updateStateForChainedOptionToken = (
 			const optionState = updateStateForOption(state, flag);
 
 			if ((optionState.optionArgState.args?.length ?? 0) > 1) {
-				throw new UpdateStateError(
-					'Cannot pass argument with separator: option takes multiple args',
-				);
+				throw new UpdateStateError('Cannot pass argument with separator: option takes multiple args');
 			}
 
-			const finalState = updateStateForOptionArg(
-				optionState,
-				optionArg,
-				isFinalToken,
-			);
+			const finalState = updateStateForOptionArg(optionState, optionArg, isFinalToken);
 
 			return {
 				...finalState,
@@ -454,21 +356,19 @@ const updateStateForChainedOptionToken = (
 							{
 								type: TokenType.Option,
 								text: `${flag}${matchedSeparator}`,
-								tokenName: flag,
+								tokenName: flag
 							},
-							{ type: TokenType.OptionArg, text: optionArg },
-						],
-					},
-				],
+							{ type: TokenType.OptionArg, text: optionArg }
+						]
+					}
+				]
 			};
 		}
 
 		// Normal long option
 		const finalState = updateStateForOption(state, token, isFinalToken);
 		const option = findOption(state.completionObj, token);
-		return option.requiresEquals || option.requiresSeparator
-			? { ...finalState, optionArgState: { args: null, index: 0 } }
-			: finalState;
+		return option.requiresEquals || option.requiresSeparator ? { ...finalState, optionArgState: { args: null, index: 0 } } : finalState;
 	}
 
 	let optionState = state;
@@ -492,7 +392,7 @@ const updateStateForChainedOptionToken = (
 		subtokens.push({
 			type: TokenType.Option,
 			text: i === 1 ? optionFlag : token[i],
-			tokenName: optionFlag,
+			tokenName: optionFlag
 		});
 
 		if (isMandatoryOrVariadic(getCurrentArg(optionState.optionArgState))) {
@@ -503,9 +403,7 @@ const updateStateForChainedOptionToken = (
 
 	if (optionArg) {
 		if ((optionState.optionArgState.args?.length ?? 0) > 1) {
-			throw new UpdateStateError(
-				'Cannot chain option argument: option takes multiple args',
-			);
+			throw new UpdateStateError('Cannot chain option argument: option takes multiple args');
 		}
 
 		optionState = updateStateForOptionArg(optionState, optionArg, isFinalToken);
@@ -520,23 +418,18 @@ const updateStateForChainedOptionToken = (
 			{
 				type: TokenType.Composite,
 				text: token,
-				subtokens,
-			},
+				subtokens
+			}
 		],
-		passedOptions: isFinalToken ? passedOptions : optionState.passedOptions,
+		passedOptions: isFinalToken ? passedOptions : optionState.passedOptions
 	};
 };
 
 const canConsumeSubcommands = (state: ArgumentParserState): boolean =>
-	!isMandatoryOrVariadic(getCurrentArg(state.optionArgState)) &&
-	!state.haveEnteredSubcommandArgs;
+	!isMandatoryOrVariadic(getCurrentArg(state.optionArgState)) && !state.haveEnteredSubcommandArgs;
 
 // State machine for argument parser.
-function updateState(
-	state: ArgumentParserState,
-	token: string,
-	isFinalToken = false,
-): ArgumentParserState {
+function updateState(state: ArgumentParserState, token: string, isFinalToken = false): ArgumentParserState {
 	if (canConsumeSubcommands(state)) {
 		try {
 			return updateStateForSubcommand(state, token, isFinalToken);
@@ -564,37 +457,25 @@ function updateState(
 	return updateStateForSubcommandArg(state, token, isFinalToken);
 }
 
-const getInitialState = (
-	spec: Internal.Subcommand,
-	text?: string,
-	specLocation?: Internal.SpecLocation,
-): ArgumentParserState => ({
+const getInitialState = (spec: Internal.Subcommand, text?: string, specLocation?: Internal.SpecLocation): ArgumentParserState => ({
 	completionObj: spec,
 	passedOptions: [],
 
-	annotations:
-		text && specLocation
-			? [{ text, type: TokenType.Subcommand, spec, specLocation }]
-			: [],
+	annotations: text && specLocation ? [{ text, type: TokenType.Subcommand, spec, specLocation }] : [],
 	commandIndex: 0,
 
 	optionArgState: createArgState(),
 	subcommandArgState: createArgState(spec.args),
 
 	haveEnteredSubcommandArgs: false,
-	isEndOfOptions: false,
+	isEndOfOptions: false
 });
 
 const historyExecuteShellCommand: Fig.ExecuteCommandFunction = async () => {
-	throw new ParsingHistoryError(
-		'Cannot run shell command while parsing history',
-	);
+	throw new ParsingHistoryError('Cannot run shell command while parsing history');
 };
 
-function getExecuteShellCommandFunction(
-	isParsingHistory = false,
-	executeExternals: IFigExecuteExternals,
-) {
+function getExecuteShellCommandFunction(isParsingHistory = false, executeExternals: IFigExecuteExternals) {
 	if (isParsingHistory) {
 		return historyExecuteShellCommand;
 	}
@@ -695,13 +576,10 @@ function getExecuteShellCommandFunction(
 // 	return state;
 // };
 
-export const getResultFromState = (
-	state: ArgumentParserState,
-): ArgumentParserResult => {
+export const getResultFromState = (state: ArgumentParserState): ArgumentParserResult => {
 	const { completionObj, passedOptions, commandIndex, annotations } = state;
 
-	const lastAnnotation: Annotation | undefined =
-		annotations[annotations.length - 1];
+	const lastAnnotation: Annotation | undefined = annotations[annotations.length - 1];
 	let argState = getArgState(state);
 	let searchTerm = lastAnnotation?.text ?? '';
 
@@ -710,8 +588,7 @@ export const getResultFromState = (
 	if (lastAnnotation?.type === TokenType.Composite) {
 		argState = state.optionArgState;
 
-		const lastSubtoken =
-			lastAnnotation.subtokens[lastAnnotation.subtokens.length - 1];
+		const lastSubtoken = lastAnnotation.subtokens[lastAnnotation.subtokens.length - 1];
 		if (lastSubtoken.type === TokenType.OptionArg) {
 			searchTerm = lastSubtoken.text;
 			onlySuggestArgs = true;
@@ -741,7 +618,7 @@ export const getResultFromState = (
 
 		currentArg,
 		searchTerm,
-		suggestionFlags,
+		suggestionFlags
 	};
 };
 
@@ -775,7 +652,7 @@ const parseArgumentsCached = async (
 	executeExternals: IFigExecuteExternals,
 	// authClient: AuthClient,
 	isParsingHistory?: boolean,
-	startIndex = 0,
+	startIndex = 0
 	// localconsole: console.console = console,
 ): Promise<ArgumentParserState> => {
 	// Route to cp.exec instead, we don't need to deal with ipc
@@ -842,11 +719,7 @@ const parseArgumentsCached = async (
 		throw new UpdateStateError('Failed loading spec');
 	}
 
-	let state: ArgumentParserState = getInitialState(
-		convertSubcommand(spec, initializeDefault),
-		tokens[0].text,
-		specPath,
-	);
+	let state: ArgumentParserState = getInitialState(convertSubcommand(spec, initializeDefault), tokens[0].text, specPath);
 
 	// let generatedSpec = false;
 
@@ -922,9 +795,7 @@ const parseArgumentsCached = async (
 		const token = tokens[i].text;
 
 		const lastArgObject = getCurrentArg(getArgState(state));
-		const lastArgType = preferOptionArg(state)
-			? TokenType.OptionArg
-			: TokenType.SubcommandArg;
+		const lastArgType = preferOptionArg(state) ? TokenType.OptionArg : TokenType.SubcommandArg;
 
 		const lastState = state;
 
@@ -933,20 +804,12 @@ const parseArgumentsCached = async (
 
 		const { annotations } = state;
 		const lastAnnotation = annotations[annotations.length - 1];
-		const lastType =
-			lastAnnotation.type === TokenType.Composite
-				? lastAnnotation.subtokens[lastAnnotation.subtokens.length - 1].type
-				: lastAnnotation.type;
+		const lastType = lastAnnotation.type === TokenType.Composite ? lastAnnotation.subtokens[lastAnnotation.subtokens.length - 1].type : lastAnnotation.type;
 
-		if (
-			lastType === lastArgType &&
-			lastArgObject?.parserDirectives?.alias &&
-			!substitutedAliases.has(token)
-		) {
+		if (lastType === lastArgType && lastArgObject?.parserDirectives?.alias && !substitutedAliases.has(token)) {
 			const { alias } = lastArgObject.parserDirectives;
 			try {
-				const aliasValue =
-					typeof alias === 'string' ? alias : await alias(token, exec);
+				const aliasValue = typeof alias === 'string' ? alias : await alias(token, exec);
 				try {
 					currentCommand = substituteAlias(command, tokens[i], aliasValue);
 					// tokens[...i] should be the same, but tokens[i+1...] may be different.
@@ -1039,9 +902,9 @@ const firstTokenSpec: Internal.Subcommand = {
 						if (context?.currentProcess.includes('fish')) {
 							const commands = await executeLoginShell({
 								command: 'complete -C ""',
-								executable: context.currentProcess,
+								executable: context.currentProcess
 							});
-							result = commands.split('\n').map((commandString) => {
+							result = commands.split('\n').map(commandString => {
 								const splitIndex = commandString.indexOf('\t');
 								const name = commandString.slice(0, splitIndex + 1);
 								const description = commandString.slice(splitIndex + 1);
@@ -1050,23 +913,19 @@ const firstTokenSpec: Internal.Subcommand = {
 						} else if (context?.currentProcess.includes('bash')) {
 							const commands = await executeLoginShell({
 								command: 'compgen -c',
-								executable: context.currentProcess,
+								executable: context.currentProcess
 							});
-							result = commands
-								.split('\n')
-								.map((name) => ({ name, type: 'subcommand' }));
+							result = commands.split('\n').map(name => ({ name, type: 'subcommand' }));
 						} else if (context?.currentProcess.includes('zsh')) {
 							const commands = await executeLoginShell({
 								command: `for key in \${(k)commands}; do echo $key; done && alias +r`,
-								executable: context.currentProcess,
+								executable: context.currentProcess
 							});
-							result = commands
-								.split('\n')
-								.map((name) => ({ name, type: 'subcommand' }));
+							result = commands.split('\n').map(name => ({ name, type: 'subcommand' }));
 						}
 
 						const names = new Set();
-						return result.filter((suggestion) => {
+						return result.filter(suggestion => {
 							if (names.has(suggestion.name)) {
 								return false;
 							}
@@ -1076,22 +935,16 @@ const firstTokenSpec: Internal.Subcommand = {
 					},
 					cache: {
 						strategy: 'stale-while-revalidate',
-						ttl: 10 * 1000, // 10s
-					},
-				},
-			],
-		},
+						ttl: 10 * 1000 // 10s
+					}
+				}
+			]
+		}
 	],
-	parserDirectives: {},
+	parserDirectives: {}
 };
 
-const executeLoginShell = async ({
-	command,
-	executable,
-}: {
-	command: string;
-	executable: string;
-}): Promise<string> => {
+const executeLoginShell = async ({ command, executable }: { command: string; executable: string }): Promise<string> => {
 	return new Promise((resolve, reject) => {
 		exec(`${executable} -c "${command}"`, (error: ExecException | null, stdout: string, stderr: string) => {
 			if (error) {
@@ -1109,7 +962,7 @@ export const parseArguments = async (
 	spec: Fig.Spec,
 	executeExternals: IFigExecuteExternals,
 	// authClient: AuthClient,
-	isParsingHistory = false,
+	isParsingHistory = false
 	// localconsole: console.console = console,
 ): Promise<ArgumentParserResult> => {
 	const tokens = command?.tokens ?? [];
@@ -1119,9 +972,7 @@ export const parseArguments = async (
 
 	if (tokens.length === 1) {
 		const showFirstCommandCompletion = true;
-		const spec = showFirstCommandCompletion
-			? firstTokenSpec
-			: { ...firstTokenSpec, args: [] };
+		const spec = showFirstCommandCompletion ? firstTokenSpec : { ...firstTokenSpec, args: [] };
 		let specPath = { name: 'firstTokenSpec', type: SpecLocationSource.GLOBAL };
 		if (tokens[0].text.includes('/')) {
 			// special-case: Symfony has "bin/console" which can be invoked directly
@@ -1143,7 +994,7 @@ export const parseArguments = async (
 		spec,
 		executeExternals,
 		isParsingHistory,
-		0,
+		0
 	);
 
 	const finalToken = tokens[tokens.length - 1].text;
@@ -1152,10 +1003,7 @@ export const parseArguments = async (
 	} catch (_err) {
 		state = {
 			...state,
-			annotations: [
-				...state.annotations,
-				{ type: TokenType.None, text: finalToken },
-			],
+			annotations: [...state.annotations, { type: TokenType.None, text: finalToken }]
 		};
 	}
 	return getResultFromState(state);

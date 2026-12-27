@@ -37,7 +37,14 @@ suite('Files - Paste', () => {
 		const notification = instantiationService.spy(INotificationService, 'error');
 
 		const source = new ExplorerItem(URI.file('/workspace/some-file'), fileService, configurationService, NullFilesConfigurationService, undefined, false);
-		const destination = new ExplorerItem(URI.file('/workspace/some-folder'), fileService, configurationService, NullFilesConfigurationService, undefined, true);
+		const destination = new ExplorerItem(
+			URI.file('/workspace/some-folder'),
+			fileService,
+			configurationService,
+			NullFilesConfigurationService,
+			undefined,
+			true
+		);
 		const error = new FileOperationError('The target already exists at the destination.', FileOperationResult.FILE_MOVE_CONFLICT);
 		let context = [source];
 		instantiationService.stub(IExplorerService, {
@@ -46,7 +53,9 @@ suite('Files - Paste', () => {
 			setToCopy: async items => {
 				await clipboardService.writeResources(items.map(item => item.resource));
 			},
-			applyBulkEdit: async () => { throw error; }
+			applyBulkEdit: async () => {
+				throw error;
+			}
 		});
 
 		await instantiationService.invokeFunction(cutFileHandler);
@@ -69,15 +78,24 @@ suite('Files - New File', () => {
 		const explorerService = disposables.add(instantiationService.createInstance(ExplorerService));
 		instantiationService.stub(IExplorerService, explorerService);
 		let focus: ExplorerItem[] = [];
-		explorerService.registerView(new class extends mock<IExplorerView>() {
-			override async setEditable(): Promise<void> { }
-			override async refresh(): Promise<void> { }
-			override getContext(): ExplorerItem[] {
-				return focus;
-			}
-		});
+		explorerService.registerView(
+			new (class extends mock<IExplorerView>() {
+				override async setEditable(): Promise<void> {}
+				override async refresh(): Promise<void> {}
+				override getContext(): ExplorerItem[] {
+					return focus;
+				}
+			})()
+		);
 		const root = explorerService.roots[0];
-		const folder = new ExplorerItem(joinPath(root.resource, 'src'), instantiationService.get(IFileService), configurationService, NullFilesConfigurationService, root, true);
+		const folder = new ExplorerItem(
+			joinPath(root.resource, 'src'),
+			instantiationService.get(IFileService),
+			configurationService,
+			NullFilesConfigurationService,
+			root,
+			true
+		);
 		root.addChild(folder);
 		const newFile = () => instantiationService.invokeFunction(CommandsRegistry.getCommand(NEW_FILE_COMMAND_ID)!.handler);
 
@@ -89,16 +107,22 @@ suite('Files - New File', () => {
 		await newFile();
 		const second = explorerService.getEditable()?.stat;
 
-		assert.deepStrictEqual({ replaced: first !== second, parent: second?.parent?.name, children: [...folder.children.values()].map(child => child === second ? 'second' : child.name) }, {
-			replaced: true,
-			parent: 'src',
-			children: ['second'],
-		});
+		assert.deepStrictEqual(
+			{
+				replaced: first !== second,
+				parent: second?.parent?.name,
+				children: [...folder.children.values()].map(child => (child === second ? 'second' : child.name))
+			},
+			{
+				replaced: true,
+				parent: 'src',
+				children: ['second']
+			}
+		);
 	});
 });
 
 suite('Files - Increment file name simple', () => {
-
 	test('Increment file name without any version', function () {
 		const name = 'test.js';
 		const result = incrementFileName(name, false, 'simple');
@@ -229,7 +253,6 @@ suite('Files - Increment file name simple', () => {
 });
 
 suite('Files - Increment file name smart', () => {
-
 	test('Increment file name without any version', function () {
 		const name = 'test.js';
 		const result = incrementFileName(name, false, 'smart');

@@ -453,10 +453,7 @@ suite('computeEditKind', () => {
 	suite('Multiple replacements', () => {
 		test('multiple inserts', () => {
 			const model = createTextModel('hello world');
-			const edit = new StringEdit([
-				StringEdit.insert(0, 'A').replacements[0],
-				StringEdit.insert(5, 'B').replacements[0],
-			]);
+			const edit = new StringEdit([StringEdit.insert(0, 'A').replacements[0], StringEdit.insert(5, 'B').replacements[0]]);
 			const result = computeEditKind(edit, model);
 
 			assert.ok(result);
@@ -468,10 +465,7 @@ suite('computeEditKind', () => {
 
 		test('mixed operations', () => {
 			const model = createTextModel('hello world');
-			const edit = new StringEdit([
-				StringEdit.insert(0, 'prefix').replacements[0],
-				StringEdit.delete(new OffsetRange(5, 6)).replacements[0],
-			]);
+			const edit = new StringEdit([StringEdit.insert(0, 'prefix').replacements[0], StringEdit.delete(new OffsetRange(5, 6)).replacements[0]]);
 			const result = computeEditKind(edit, model);
 
 			assert.ok(result);

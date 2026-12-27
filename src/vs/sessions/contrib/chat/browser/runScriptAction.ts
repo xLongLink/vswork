@@ -30,7 +30,13 @@ import { logSessionsInteraction } from '../../../../workbench/contrib/sessions/c
 import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
 import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { getFocusedSessionChatSource, getWindowHost, IFocusedSessionHostService, ISessionChatSource, ISessionHost } from '../../../../workbench/services/sessions/browser/sessionHost.js';
+import {
+	getFocusedSessionChatSource,
+	getWindowHost,
+	IFocusedSessionHostService,
+	ISessionChatSource,
+	ISessionHost
+} from '../../../../workbench/services/sessions/browser/sessionHost.js';
 import { SessionWorkspaceIsVirtualContext, SessionsWelcomeVisibleContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { IChat, ISession } from '../../../../workbench/services/sessions/common/session.js';
 import { IChatWidgetService } from '../../../../workbench/contrib/chat/browser/chat.js';
@@ -38,7 +44,6 @@ import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { INonSessionTaskEntry, ISessionsTasksService, ISessionTaskWithTarget, ITaskEntry, TaskStorageTarget } from './sessionsTasksService.js';
 import { IsAuxiliaryWindowContext, LayoutModeContext } from '../../../../workbench/common/contextkeys.js';
 import { IRunScriptCustomTaskWidgetResult, RunScriptCustomTaskWidget } from './runScriptCustomTaskWidget.js';
-
 
 // Menu IDs - exported for use in auxiliary bar part
 export const RunScriptDropdownMenuId = MenuId.for('AgentSessionsRunScriptDropdown');
@@ -50,8 +55,8 @@ const CONFIGURE_DEFAULT_RUN_ACTION_ID = 'workbench.action.agentSessions.configur
 const GENERATE_RUN_ACTION_ID = 'workbench.action.agentSessions.generateRunAction';
 const closeQuickWidgetButton: IQuickInputButton = {
 	iconClass: ThemeIcon.asClassName(Codicon.close),
-	tooltip: localize('closeQuickWidget', "Close"),
-	alwaysVisible: true,
+	tooltip: localize('closeQuickWidget', 'Close'),
+	alwaysVisible: true
 };
 
 function getTaskDisplayLabel(task: ITaskEntry): string {
@@ -75,7 +80,7 @@ function getTaskCommandPreview(task: ITaskEntry): string {
 		return task.command;
 	}
 	if (task.script && task.script.length > 0) {
-		return localize('npmTaskCommandPreview', "npm run {0}", task.script);
+		return localize('npmTaskCommandPreview', 'npm run {0}', task.script);
 	}
 	if (task.task && task.task.toString().length > 0) {
 		return task.task.toString();
@@ -125,7 +130,6 @@ type TaskConfigurationMode = 'add' | 'configure';
  * for running a task via tasks.json.
  */
 export class RunScriptContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentSessions.runScript';
 
 	private readonly _activeRunState: IObservable<IRunScriptActionContext | undefined>;
@@ -140,7 +144,7 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 		@IWorkbenchLayoutService private readonly _layoutService: IWorkbenchLayoutService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
-		@ICommandService private readonly _commandService: ICommandService,
+		@ICommandService private readonly _commandService: ICommandService
 	) {
 		super();
 
@@ -153,44 +157,55 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 
 	/** What the Run actions act on for the session and chat `source` shows. */
 	private _createRunState(source: ISessionChatSource): IObservable<IRunScriptActionContext | undefined> {
-		return derivedOpts<IRunScriptActionContext | undefined>({
-			owner: this,
-			equalsFn: (a, b) => {
-				if (a === b) { return true; }
-				if (!a || !b) { return false; }
-				return a.session === b.session
-					&& a.chat === b.chat
-					&& a.pinnedTaskLabel === b.pinnedTaskLabel
-					&& a.browserUrl === b.browserUrl
-					&& a.pinnedBrowser === b.pinnedBrowser
-					&& equals(a.tasks, b.tasks, (t1, t2) =>
-						t1.task.label === t2.task.label
-						&& t1.task.command === t2.task.command
-						&& t1.target === t2.target
-						&& t1.task.runOptions?.runOn === t2.task.runOptions?.runOn);
-			}
-		}, reader => {
-			const activeSession = source.session.read(reader);
-			if (!activeSession) {
-				return undefined;
-			}
+		return derivedOpts<IRunScriptActionContext | undefined>(
+			{
+				owner: this,
+				equalsFn: (a, b) => {
+					if (a === b) {
+						return true;
+					}
+					if (!a || !b) {
+						return false;
+					}
+					return (
+						a.session === b.session &&
+						a.chat === b.chat &&
+						a.pinnedTaskLabel === b.pinnedTaskLabel &&
+						a.browserUrl === b.browserUrl &&
+						a.pinnedBrowser === b.pinnedBrowser &&
+						equals(
+							a.tasks,
+							b.tasks,
+							(t1, t2) =>
+								t1.task.label === t2.task.label &&
+								t1.task.command === t2.task.command &&
+								t1.target === t2.target &&
+								t1.task.runOptions?.runOn === t2.task.runOptions?.runOn
+						)
+					);
+				}
+			},
+			reader => {
+				const activeSession = source.session.read(reader);
+				if (!activeSession) {
+					return undefined;
+				}
 
-			const activeChat = source.chat.read(reader) ?? activeSession.mainChat.read(reader);
-			const tasks = this._sessionsConfigService.getSessionTasks(activeChat).read(reader);
-			const folder = activeChat.workspace.read(reader)?.folders[0];
-			const pinnedTaskLabel = this._sessionsConfigService.getPinnedTaskLabel(folder?.root).read(reader);
-			const browserUrl = this._sessionsConfigService.getBrowserUrl(folder?.root).read(reader);
-			const pinnedBrowser = this._sessionsConfigService.getPinnedBrowser(folder?.root).read(reader);
-			return { session: activeSession, chat: activeChat, tasks, pinnedTaskLabel, browserUrl, pinnedBrowser };
-		});
+				const activeChat = source.chat.read(reader) ?? activeSession.mainChat.read(reader);
+				const tasks = this._sessionsConfigService.getSessionTasks(activeChat).read(reader);
+				const folder = activeChat.workspace.read(reader)?.folders[0];
+				const pinnedTaskLabel = this._sessionsConfigService.getPinnedTaskLabel(folder?.root).read(reader);
+				const browserUrl = this._sessionsConfigService.getBrowserUrl(folder?.root).read(reader);
+				const pinnedBrowser = this._sessionsConfigService.getPinnedBrowser(folder?.root).read(reader);
+				return { session: activeSession, chat: activeChat, tasks, pinnedTaskLabel, browserUrl, pinnedBrowser };
+			}
+		);
 	}
 
 	private _registerActionViewItemProvider(): void {
 		const that = this;
-		this._register(this._actionViewItemService.register(
-			AgentsWindowMenus.TitleBarCenterRight,
-			RunScriptDropdownMenuId,
-			(action, options, instantiationService) => {
+		this._register(
+			this._actionViewItemService.register(AgentsWindowMenus.TitleBarCenterRight, RunScriptDropdownMenuId, (action, options, instantiationService) => {
 				if (!(action instanceof SubmenuItemAction)) {
 					return undefined;
 				}
@@ -203,79 +218,92 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 					that._createRunState(windowHost),
 					state => that._runPrimary(state),
 					(session: ISession, chat: IChat) => that._showConfigureQuickPick(session, chat),
-					(session: ISession, chat: IChat, existingTask: INonSessionTaskEntry, mode?: TaskConfigurationMode) => that._showCustomCommandInput(session, chat, existingTask, mode),
+					(session: ISession, chat: IChat, existingTask: INonSessionTaskEntry, mode?: TaskConfigurationMode) =>
+						that._showCustomCommandInput(session, chat, existingTask, mode),
 					(session: ISession, chat: IChat) => that._generateNewTask(session, chat),
-					(_session: ISession, chat: IChat) => that._configureBrowserUrl(chat),
+					(_session: ISession, chat: IChat) => that._configureBrowserUrl(chat)
 				);
-			},
-		));
+			})
+		);
 	}
 
 	private _registerActions(): void {
 		const that = this;
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RUN_SCRIPT_ACTION_PRIMARY_ID,
-					title: { value: localize('runPrimaryTask', 'Run Primary Task'), original: 'Run Primary Task' },
-					icon: Codicon.play,
-					category: SessionsCategories.Sessions,
-					f1: true,
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RUN_SCRIPT_ACTION_PRIMARY_ID,
+							title: { value: localize('runPrimaryTask', 'Run Primary Task'), original: 'Run Primary Task' },
+							icon: Codicon.play,
+							category: SessionsCategories.Sessions,
+							f1: true
+						});
+					}
 
-			async run(): Promise<void> {
-				await that._runPrimary(that._activeRunState.get());
-			}
-		}));
+					async run(): Promise<void> {
+						await that._runPrimary(that._activeRunState.get());
+					}
+				}
+			)
+		);
 
 		// Registered once, in one fixed group and without state-dependent conditions: they only keep the submenu
 		// non-empty (the Run view item builds its own dropdown), and any change to the menu would rebuild every
 		// toolbar showing it.
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: CONFIGURE_DEFAULT_RUN_ACTION_ID,
-					title: localize2('configureDefaultRunAction', "Add Task..."),
-					category: SessionsCategories.Sessions,
-					icon: Codicon.add,
-					menu: { id: RunScriptDropdownMenuId, group: '1_configure', order: 0 }
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: CONFIGURE_DEFAULT_RUN_ACTION_ID,
+							title: localize2('configureDefaultRunAction', 'Add Task...'),
+							category: SessionsCategories.Sessions,
+							icon: Codicon.add,
+							menu: { id: RunScriptDropdownMenuId, group: '1_configure', order: 0 }
+						});
+					}
 
-			async run(): Promise<void> {
-				const state = that._activeRunState.get();
-				if (!state) {
-					return;
+					async run(): Promise<void> {
+						const state = that._activeRunState.get();
+						if (!state) {
+							return;
+						}
+						logSessionsInteraction(that._telemetryService, 'addTask', 'menu');
+						const task = await that._showConfigureQuickPick(state.session, state.chat);
+						if (task) {
+							await that._sessionsConfigService.runTask(task, state.session, state.chat);
+						}
+					}
 				}
-				logSessionsInteraction(that._telemetryService, 'addTask', 'menu');
-				const task = await that._showConfigureQuickPick(state.session, state.chat);
-				if (task) {
-					await that._sessionsConfigService.runTask(task, state.session, state.chat);
-				}
-			}
-		}));
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: GENERATE_RUN_ACTION_ID,
-					title: localize2('generateRunAction', "Generate New Task..."),
-					category: SessionsCategories.Sessions,
-					menu: { id: RunScriptDropdownMenuId, group: '1_configure', order: 1 }
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: GENERATE_RUN_ACTION_ID,
+							title: localize2('generateRunAction', 'Generate New Task...'),
+							category: SessionsCategories.Sessions,
+							menu: { id: RunScriptDropdownMenuId, group: '1_configure', order: 1 }
+						});
+					}
 
-			async run(): Promise<void> {
-				const state = that._activeRunState.get();
-				if (!state) {
-					return;
+					async run(): Promise<void> {
+						const state = that._activeRunState.get();
+						if (!state) {
+							return;
+						}
+						logSessionsInteraction(that._telemetryService, 'generateNewTask', 'menu');
+						await that._generateNewTask(state.session, state.chat);
+					}
 				}
-				logSessionsInteraction(that._telemetryService, 'generateNewTask', 'menu');
-				await that._generateNewTask(state.session, state.chat);
-			}
-		}));
+			)
+		);
 	}
 
 	private async _runPrimary(state: IRunScriptActionContext | undefined): Promise<void> {
@@ -325,11 +353,11 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 		}
 		const currentUrl = this._sessionsConfigService.getBrowserUrl(folder.root).get();
 		const url = await this._quickInputService.input({
-			title: localize('configureBrowserUrlTitle', "Configure Browser URL"),
-			prompt: localize('configureBrowserUrlPrompt', "Enter the URL to open in the integrated browser. Leave empty to clear."),
+			title: localize('configureBrowserUrlTitle', 'Configure Browser URL'),
+			prompt: localize('configureBrowserUrlPrompt', 'Enter the URL to open in the integrated browser. Leave empty to clear.'),
 			placeHolder: 'https://example.com',
 			value: currentUrl ?? '',
-			ignoreFocusLost: true,
+			ignoreFocusLost: true
 		});
 		if (url === undefined) {
 			return;
@@ -351,26 +379,26 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 
 		const items: (ITaskPickItem | IQuickPickSeparator)[] = [];
 
-		items.push({ type: 'separator', label: localize('custom', "Custom") });
+		items.push({ type: 'separator', label: localize('custom', 'Custom') });
 		items.push({
-			label: localize('createNewTask', "Create new task..."),
-			description: localize('enterCustomCommandDesc', "Create a new shell task"),
+			label: localize('createNewTask', 'Create new task...'),
+			description: localize('enterCustomCommandDesc', 'Create a new shell task')
 		});
 
 		if (nonSessionTasks.length > 0) {
-			items.push({ type: 'separator', label: localize('existingTasks', "Existing Tasks") });
+			items.push({ type: 'separator', label: localize('existingTasks', 'Existing Tasks') });
 			for (const { task, target } of nonSessionTasks) {
 				items.push({
 					label: getTaskDisplayLabel(task),
 					description: task.command,
 					task,
-					source: target,
+					source: target
 				});
 			}
 		}
 
 		const picked = await this._quickInputService.pick(items, {
-			placeHolder: localize('pickRunAction', "Select or create a task"),
+			placeHolder: localize('pickRunAction', 'Select or create a task')
 		});
 
 		if (!picked) {
@@ -386,7 +414,13 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 		}
 	}
 
-	private async _showCustomCommandInput(session: ISession, chat: IChat, existingTask?: INonSessionTaskEntry, mode: TaskConfigurationMode = 'add', allowBackNavigation = false): Promise<ITaskEntry | undefined> {
+	private async _showCustomCommandInput(
+		session: ISession,
+		chat: IChat,
+		existingTask?: INonSessionTaskEntry,
+		mode: TaskConfigurationMode = 'add',
+		allowBackNavigation = false
+	): Promise<ITaskEntry | undefined> {
 		const taskConfiguration = await this._showCustomCommandWidget(chat, existingTask, mode, allowBackNavigation);
 		if (!taskConfiguration) {
 			return undefined;
@@ -402,13 +436,13 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 				let updatedTask: ITaskEntry = {
 					...existingTask.task,
 					label: newLabel,
-					inAgents: true,
+					inAgents: true
 				};
 
 				if (taskConfiguration.command && existingTask.task.command !== undefined) {
 					updatedTask = {
 						...updatedTask,
-						command: taskConfiguration.command,
+						command: taskConfiguration.command
 					};
 				}
 
@@ -417,8 +451,8 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 						...updatedTask,
 						runOptions: {
 							...(existingTask.task.runOptions ?? {}),
-							runOn: taskConfiguration.runOn,
-						},
+							runOn: taskConfiguration.runOn
+						}
 					};
 				}
 
@@ -430,7 +464,7 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 			return {
 				...existingTask.task,
 				inAgents: true,
-				...(taskConfiguration.runOn ? { runOptions: { runOn: taskConfiguration.runOn } } : {}),
+				...(taskConfiguration.runOn ? { runOptions: { runOn: taskConfiguration.runOn } } : {})
 			};
 		}
 
@@ -443,10 +477,15 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 		);
 	}
 
-	private _showCustomCommandWidget(chat: IChat, existingTask?: INonSessionTaskEntry, mode: TaskConfigurationMode = 'add', allowBackNavigation = false): Promise<IRunScriptCustomTaskWidgetResult | 'back' | undefined> {
+	private _showCustomCommandWidget(
+		chat: IChat,
+		existingTask?: INonSessionTaskEntry,
+		mode: TaskConfigurationMode = 'add',
+		allowBackNavigation = false
+	): Promise<IRunScriptCustomTaskWidgetResult | 'back' | undefined> {
 		const folder = chat.workspace.get()?.folders[0];
 		const workspaceTargetDisabledReason = !(folder?.workingDirectory ?? folder?.root)
-			? localize('workspaceStorageUnavailableTooltip', "Workspace storage is unavailable for this session")
+			? localize('workspaceStorageUnavailableTooltip', 'Workspace storage is unavailable for this session')
 			: undefined;
 		const isConfigureMode = mode === 'configure';
 
@@ -456,37 +495,48 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 
 			const quickWidget = disposables.add(this._quickInputService.createQuickWidget());
 			quickWidget.title = isConfigureMode
-				? localize('configureActionWidgetTitle', "Configure Task")
+				? localize('configureActionWidgetTitle', 'Configure Task')
 				: existingTask
-					? localize('addExistingActionWidgetTitle', "Add Existing Task")
-					: localize('addActionWidgetTitle', "Add Task");
+					? localize('addExistingActionWidgetTitle', 'Add Existing Task')
+					: localize('addActionWidgetTitle', 'Add Task');
 			quickWidget.description = isConfigureMode
-				? localize('configureActionWidgetDescription', "Update how this task is named, saved, and run.")
+				? localize('configureActionWidgetDescription', 'Update how this task is named, saved, and run.')
 				: existingTask
-					? localize('addExistingActionWidgetDescription', "Enable an existing task for sessions and configure when it should run.")
-					: localize('addActionWidgetDescription', "Create a shell task and configure how it should be saved and run.");
+					? localize('addExistingActionWidgetDescription', 'Enable an existing task for sessions and configure when it should run.')
+					: localize('addActionWidgetDescription', 'Create a shell task and configure how it should be saved and run.');
 			quickWidget.ignoreFocusOut = true;
-			quickWidget.buttons = allowBackNavigation
-				? [this._quickInputService.backButton, closeQuickWidgetButton]
-				: [closeQuickWidgetButton];
-			const widget = disposables.add(new RunScriptCustomTaskWidget({
-				label: existingTask?.task.label,
-				labelDisabledReason: existingTask && !isConfigureMode ? localize('existingTaskLabelLocked', "This name comes from an existing task and cannot be changed here.") : undefined,
-				command: existingTask ? getTaskCommandPreview(existingTask.task) : undefined,
-				commandDisabledReason: existingTask && !isConfigureMode ? localize('existingTaskCommandLocked', "This command comes from an existing task and cannot be changed here.") : undefined,
-				target: existingTask?.target,
-				targetDisabledReason: existingTask && !isConfigureMode ? localize('existingTaskTargetLocked', "This existing task cannot be moved between workspace and user storage.") : workspaceTargetDisabledReason,
-				runOn: existingTask?.task.runOptions?.runOn === 'worktreeCreated' ? 'worktreeCreated' : undefined,
-				mode: isConfigureMode ? 'configure' : existingTask ? 'add-existing' : 'add',
-			}));
+			quickWidget.buttons = allowBackNavigation ? [this._quickInputService.backButton, closeQuickWidgetButton] : [closeQuickWidgetButton];
+			const widget = disposables.add(
+				new RunScriptCustomTaskWidget({
+					label: existingTask?.task.label,
+					labelDisabledReason:
+						existingTask && !isConfigureMode
+							? localize('existingTaskLabelLocked', 'This name comes from an existing task and cannot be changed here.')
+							: undefined,
+					command: existingTask ? getTaskCommandPreview(existingTask.task) : undefined,
+					commandDisabledReason:
+						existingTask && !isConfigureMode
+							? localize('existingTaskCommandLocked', 'This command comes from an existing task and cannot be changed here.')
+							: undefined,
+					target: existingTask?.target,
+					targetDisabledReason:
+						existingTask && !isConfigureMode
+							? localize('existingTaskTargetLocked', 'This existing task cannot be moved between workspace and user storage.')
+							: workspaceTargetDisabledReason,
+					runOn: existingTask?.task.runOptions?.runOn === 'worktreeCreated' ? 'worktreeCreated' : undefined,
+					mode: isConfigureMode ? 'configure' : existingTask ? 'add-existing' : 'add'
+				})
+			);
 			quickWidget.widget = widget.domNode;
 			this._layoutService.mainContainer.classList.add(RUN_SCRIPT_ACTION_MODAL_VISIBLE_CLASS);
 			const backdrop = append(this._layoutService.mainContainer, $('.run-script-action-modal-backdrop'));
-			disposables.add(addDisposableGenericMouseDownListener(backdrop, e => {
-				e.preventDefault();
-				e.stopPropagation();
-				complete(undefined);
-			}));
+			disposables.add(
+				addDisposableGenericMouseDownListener(backdrop, e => {
+					e.preventDefault();
+					e.stopPropagation();
+					complete(undefined);
+				})
+			);
 			disposables.add({ dispose: () => backdrop.remove() });
 			disposables.add({ dispose: () => this._layoutService.mainContainer.classList.remove(RUN_SCRIPT_ACTION_MODAL_VISIBLE_CLASS) });
 
@@ -501,24 +551,28 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
 
 			disposables.add(widget.onDidSubmit(result => complete(result)));
 			disposables.add(widget.onDidCancel(() => complete(undefined)));
-			disposables.add(quickWidget.onDidTriggerButton(button => {
-				if (allowBackNavigation && button === this._quickInputService.backButton) {
-					settled = true;
-					resolve('back');
-					quickWidget.hide();
-					return;
-				}
-				if (button === closeQuickWidgetButton) {
-					complete(undefined);
-				}
-			}));
-			disposables.add(quickWidget.onDidHide(() => {
-				if (!settled) {
-					settled = true;
-					resolve(undefined);
-				}
-				disposables.dispose();
-			}));
+			disposables.add(
+				quickWidget.onDidTriggerButton(button => {
+					if (allowBackNavigation && button === this._quickInputService.backButton) {
+						settled = true;
+						resolve('back');
+						quickWidget.hide();
+						return;
+					}
+					if (button === closeQuickWidgetButton) {
+						complete(undefined);
+					}
+				})
+			);
+			disposables.add(
+				quickWidget.onDidHide(() => {
+					if (!settled) {
+						settled = true;
+						resolve(undefined);
+					}
+					disposables.dispose();
+				})
+			);
 
 			quickWidget.show();
 			widget.focus();
@@ -533,7 +587,6 @@ export class RunScriptContribution extends Disposable implements IWorkbenchContr
  * toolbar actions (pin, configure, remove).
  */
 class RunScriptActionViewItem extends BaseActionViewItem {
-
 	private readonly _primaryActionAction: Action;
 	private readonly _primaryAction: ActionViewItem;
 	private readonly _dropdown: ChevronActionWidgetDropdown;
@@ -544,7 +597,12 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 		private readonly _activeRunState: IObservable<IRunScriptActionContext | undefined>,
 		private readonly _runPrimary: (state: IRunScriptActionContext | undefined) => Promise<void>,
 		private readonly _showConfigureQuickPick: (session: ISession, chat: IChat) => Promise<ITaskEntry | undefined>,
-		private readonly _showCustomCommandInput: (session: ISession, chat: IChat, existingTask: INonSessionTaskEntry, mode?: TaskConfigurationMode) => Promise<ITaskEntry | undefined>,
+		private readonly _showCustomCommandInput: (
+			session: ISession,
+			chat: IChat,
+			existingTask: INonSessionTaskEntry,
+			mode?: TaskConfigurationMode
+		) => Promise<ITaskEntry | undefined>,
 		private readonly _generateNewTask: (session: ISession, chat: IChat) => Promise<void>,
 		private readonly _configureBrowserUrl: (session: ISession, chat: IChat) => Promise<void>,
 		@ICommandService private readonly _commandService: ICommandService,
@@ -552,7 +610,7 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@IActionWidgetService private readonly _actionWidgetService: IActionWidgetService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@ITelemetryService private readonly _telemetryService: ITelemetryService,
+		@ITelemetryService private readonly _telemetryService: ITelemetryService
 	) {
 		super(undefined, action);
 
@@ -560,36 +618,38 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 		const isPrimaryEnabled = !!state && (state.tasks.length > 0 || state.pinnedBrowser);
 
 		// Primary action button - runs the pinned task (or first task when none is pinned)
-		this._primaryActionAction = this._register(new Action(
-			'agentSessions.runScriptPrimary',
-			this._getPrimaryActionTooltip(state),
-			ThemeIcon.asClassName(Codicon.play),
-			isPrimaryEnabled,
-			() => this._runPrimary(this._activeRunState.get())
-		));
+		this._primaryActionAction = this._register(
+			new Action('agentSessions.runScriptPrimary', this._getPrimaryActionTooltip(state), ThemeIcon.asClassName(Codicon.play), isPrimaryEnabled, () =>
+				this._runPrimary(this._activeRunState.get())
+			)
+		);
 		this._primaryAction = this._register(new ActionViewItem(undefined, this._primaryActionAction, { icon: true, label: false }));
 
 		// Update enabled state when tasks change
-		this._register(autorun(reader => {
-			const runState = this._activeRunState.read(reader);
-			this._primaryActionAction.enabled = !!runState && (runState.tasks.length > 0 || runState.pinnedBrowser);
-			this._primaryActionAction.label = this._getPrimaryActionTooltip(runState);
-		}));
+		this._register(
+			autorun(reader => {
+				const runState = this._activeRunState.read(reader);
+				this._primaryActionAction.enabled = !!runState && (runState.tasks.length > 0 || runState.pinnedBrowser);
+				this._primaryActionAction.label = this._getPrimaryActionTooltip(runState);
+			})
+		);
 
 		// Dropdown with categorized task actions and per-item toolbars
-		const dropdownAction = this._register(new Action('agentSessions.runScriptDropdown', localize('runDropdown', "More Tasks...")));
-		this._dropdown = this._register(new ChevronActionWidgetDropdown(
-			dropdownAction,
-			{
-				actionProvider: { getActions: () => this._getDropdownActions() },
-				showItemKeybindings: true,
-				listOptions: { className: 'compact-icons' },
-			},
-			this._actionWidgetService,
-			this._keybindingService,
-			contextKeyService,
-			this._telemetryService,
-		));
+		const dropdownAction = this._register(new Action('agentSessions.runScriptDropdown', localize('runDropdown', 'More Tasks...')));
+		this._dropdown = this._register(
+			new ChevronActionWidgetDropdown(
+				dropdownAction,
+				{
+					actionProvider: { getActions: () => this._getDropdownActions() },
+					showItemKeybindings: true,
+					listOptions: { className: 'compact-icons' }
+				},
+				this._actionWidgetService,
+				this._keybindingService,
+				contextKeyService,
+				this._telemetryService
+			)
+		);
 	}
 
 	override render(container: HTMLElement): void {
@@ -599,26 +659,30 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 		// Primary action button
 		const primaryContainer = $('.action-container');
 		this._primaryAction.render(append(container, primaryContainer));
-		this._register(addDisposableListener(primaryContainer, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyCode.RightArrow)) {
-				this._primaryAction.blur();
-				this._dropdown.focus();
-				event.stopPropagation();
-			}
-		}));
+		this._register(
+			addDisposableListener(primaryContainer, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.equals(KeyCode.RightArrow)) {
+					this._primaryAction.blur();
+					this._dropdown.focus();
+					event.stopPropagation();
+				}
+			})
+		);
 
 		// Dropdown arrow button
 		const dropdownContainer = $('.dropdown-action-container');
 		this._dropdown.render(append(container, dropdownContainer));
-		this._register(addDisposableListener(dropdownContainer, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyCode.LeftArrow)) {
-				this._dropdown.setFocusable(false);
-				this._primaryAction.focus();
-				event.stopPropagation();
-			}
-		}));
+		this._register(
+			addDisposableListener(dropdownContainer, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.equals(KeyCode.LeftArrow)) {
+					this._dropdown.setFocusable(false);
+					this._primaryAction.focus();
+					event.stopPropagation();
+				}
+			})
+		);
 	}
 
 	override focus(fromRight?: boolean): void {
@@ -643,21 +707,19 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 
 	private _getPrimaryActionTooltip(state: IRunScriptActionContext | undefined): string {
 		const keybindingLabel = this._keybindingService.lookupKeybinding(RUN_SCRIPT_ACTION_PRIMARY_ID)?.getLabel();
-		const withKeybinding = (label: string) => keybindingLabel
-			? localize('runActionTooltipKeybinding', "{0} ({1})", label, keybindingLabel)
-			: label;
+		const withKeybinding = (label: string) => (keybindingLabel ? localize('runActionTooltipKeybinding', '{0} ({1})', label, keybindingLabel) : label);
 
 		if (state?.pinnedBrowser) {
-			return withKeybinding(localize('openBrowserAction', "Open Browser"));
+			return withKeybinding(localize('openBrowserAction', 'Open Browser'));
 		}
 
 		if (!state || state.tasks.length === 0) {
-			return localize('runPrimaryTaskTooltip', "Run Primary Task");
+			return localize('runPrimaryTaskTooltip', 'Run Primary Task');
 		}
 
 		const primaryTask = getPrimaryTask(state.tasks, state.pinnedTaskLabel)?.task;
 		if (!primaryTask) {
-			return localize('runPrimaryTaskTooltip', "Run Primary Task");
+			return localize('runPrimaryTaskTooltip', 'Run Primary Task');
 		}
 
 		return withKeybinding(getTaskDisplayLabel(primaryTask));
@@ -676,9 +738,9 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 		// Category for normal tasks (no header shown)
 		const defaultCategory = { label: '', order: 0, showHeader: false };
 		// Category for worktree-creation tasks
-		const worktreeCategory = { label: localize('worktreeCreationCategory', "Run on Worktree Creation"), order: 1, showHeader: true };
+		const worktreeCategory = { label: localize('worktreeCreationCategory', 'Run on Worktree Creation'), order: 1, showHeader: true };
 		// Category for task creation and management
-		const tasksCategory = { label: localize('tasksActionsCategory', "Tasks"), order: 2, showHeader: true };
+		const tasksCategory = { label: localize('tasksActionsCategory', 'Tasks'), order: 2, showHeader: true };
 
 		for (let i = 0; i < tasks.length; i++) {
 			const entry = tasks[i];
@@ -689,8 +751,8 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 			const toolbarActions: IAction[] = [
 				{
 					id: `runScript.pin.${i}`,
-					label: isPinned ? localize('unpinTask', "Unpin") : localize('pinTask', "Pin"),
-					tooltip: isPinned ? localize('unpinTaskTooltip', "Unpin") : localize('pinTaskTooltip', "Pin"),
+					label: isPinned ? localize('unpinTask', 'Unpin') : localize('pinTask', 'Pin'),
+					tooltip: isPinned ? localize('unpinTaskTooltip', 'Unpin') : localize('pinTaskTooltip', 'Pin'),
 					class: ThemeIcon.asClassName(isPinned ? Codicon.pinned : Codicon.pin),
 					enabled: !!folder?.root,
 					run: async () => {
@@ -700,8 +762,8 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 				},
 				{
 					id: `runScript.configure.${i}`,
-					label: localize('configureTask', "Configure"),
-					tooltip: localize('configureTask', "Configure"),
+					label: localize('configureTask', 'Configure'),
+					tooltip: localize('configureTask', 'Configure'),
 					class: ThemeIcon.asClassName(Codicon.gear),
 					enabled: true,
 					run: async () => {
@@ -711,8 +773,8 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 				},
 				{
 					id: `runScript.remove.${i}`,
-					label: localize('removeTask', "Remove"),
-					tooltip: localize('removeTask', "Remove"),
+					label: localize('removeTask', 'Remove'),
+					tooltip: localize('removeTask', 'Remove'),
 					class: ThemeIcon.asClassName(Codicon.close),
 					enabled: true,
 					run: async () => {
@@ -727,7 +789,7 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 				label: getTaskDisplayLabel(task),
 				tooltip: '',
 				hover: {
-					content: localize('runActionTooltip', "Run '{0}' in terminal", getTaskDisplayLabel(task)),
+					content: localize('runActionTooltip', "Run '{0}' in terminal", getTaskDisplayLabel(task))
 				},
 				icon: Codicon.runCompact,
 				enabled: true,
@@ -736,7 +798,7 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 				toolbarActions,
 				run: async () => {
 					await this._sessionsConfigService.runTask(task, session, chat);
-				},
+				}
 			});
 		}
 
@@ -744,12 +806,12 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 		const canConfigure = !!(folder?.workingDirectory ?? folder?.root);
 		actions.push({
 			id: 'runScript.addAction',
-			label: localize('configureDefaultRunAction', "Add Task..."),
+			label: localize('configureDefaultRunAction', 'Add Task...'),
 			tooltip: '',
 			hover: {
 				content: canConfigure
-					? localize('addActionTooltip', "Add a new task")
-					: localize('addActionTooltipDisabled', "Cannot add tasks to this session because workspace storage is unavailable"),
+					? localize('addActionTooltip', 'Add a new task')
+					: localize('addActionTooltipDisabled', 'Cannot add tasks to this session because workspace storage is unavailable')
 			},
 			icon: Codicon.addCompact,
 			enabled: canConfigure,
@@ -761,16 +823,16 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 				if (task) {
 					await this._sessionsConfigService.runTask(task, session, chat);
 				}
-			},
+			}
 		});
 
 		// "Generate New Task..." action
 		actions.push({
 			id: 'runScript.generateAction',
-			label: localize('generateRunAction', "Generate New Task..."),
+			label: localize('generateRunAction', 'Generate New Task...'),
 			tooltip: '',
 			hover: {
-				content: localize('generateRunActionTooltip', "Generate a new workspace task"),
+				content: localize('generateRunActionTooltip', 'Generate a new workspace task')
 			},
 			icon: Codicon.sparkleCompact,
 			enabled: true,
@@ -779,24 +841,24 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 			run: async () => {
 				logSessionsInteraction(this._telemetryService, 'generateNewTask', 'actionWidget');
 				await this._generateNewTask(session, chat);
-			},
+			}
 		});
 
 		// Browser category - Open Browser action
-		const browserCategory = { label: localize('browserActionsCategory', "Browser"), order: 3, showHeader: true };
+		const browserCategory = { label: localize('browserActionsCategory', 'Browser'), order: 3, showHeader: true };
 		const browserUrl = state.browserUrl;
 		const browserUrlDescription = formatBrowserUrlDescription(browserUrl, 20);
 		const canConfigureBrowser = !!folder?.root;
 		const isBrowserPinned = state.pinnedBrowser;
 		actions.push({
 			id: 'runScript.openBrowser',
-			label: localize('openBrowserAction', "Open Browser"),
+			label: localize('openBrowserAction', 'Open Browser'),
 			tooltip: '',
 			description: browserUrlDescription,
 			hover: {
 				content: browserUrl
 					? localize('openBrowserActionTooltip', "Open '{0}' in the integrated browser", browserUrl)
-					: localize('openBrowserActionTooltipUnconfigured', "Open the integrated browser"),
+					: localize('openBrowserActionTooltipUnconfigured', 'Open the integrated browser')
 			},
 			icon: Codicon.windowCompact,
 			enabled: true,
@@ -805,8 +867,8 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 			toolbarActions: [
 				{
 					id: 'runScript.pinBrowser',
-					label: isBrowserPinned ? localize('unpinBrowser', "Unpin") : localize('pinBrowser', "Pin"),
-					tooltip: isBrowserPinned ? localize('unpinBrowserTooltip', "Unpin") : localize('pinBrowserTooltip', "Pin"),
+					label: isBrowserPinned ? localize('unpinBrowser', 'Unpin') : localize('pinBrowser', 'Pin'),
+					tooltip: isBrowserPinned ? localize('unpinBrowserTooltip', 'Unpin') : localize('pinBrowserTooltip', 'Pin'),
 					class: ThemeIcon.asClassName(isBrowserPinned ? Codicon.pinned : Codicon.pin),
 					enabled: !!folder?.root,
 					run: async () => {
@@ -816,8 +878,8 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 				},
 				{
 					id: 'runScript.configureBrowser',
-					label: localize('configureBrowserUrl', "Configure URL"),
-					tooltip: localize('configureBrowserUrl', "Configure URL"),
+					label: localize('configureBrowserUrl', 'Configure URL'),
+					tooltip: localize('configureBrowserUrl', 'Configure URL'),
 					class: ThemeIcon.asClassName(Codicon.gear),
 					enabled: canConfigureBrowser,
 					run: async () => {
@@ -828,7 +890,7 @@ class RunScriptActionViewItem extends BaseActionViewItem {
 			],
 			run: async () => {
 				await this._commandService.executeCommand('simpleBrowser.show', browserUrl);
-			},
+			}
 		});
 
 		return actions;
@@ -851,11 +913,15 @@ class ChevronActionWidgetDropdown extends ActionWidgetDropdownActionViewItem {
 MenuRegistry.appendMenuItem(AgentsWindowMenus.TitleBarCenterRight, {
 	submenu: RunScriptDropdownMenuId,
 	isSplitButton: true,
-	title: localize2('run', "Run"),
+	title: localize2('run', 'Run'),
 	icon: Codicon.play,
 	group: 'navigation',
 	order: 6,
-	when: ContextKeyExpr.and(ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!, SessionsWelcomeVisibleContext.toNegated(), SessionWorkspaceIsVirtualContext.toNegated())
+	when: ContextKeyExpr.and(
+		ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!,
+		SessionsWelcomeVisibleContext.toNegated(),
+		SessionWorkspaceIsVirtualContext.toNegated()
+	)
 });
 
 // Disabled placeholder shown in the titlebar when the active session does not support running scripts
@@ -863,20 +929,26 @@ class RunScriptNotAvailableAction extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.action.agentSessions.runScript.notAvailable',
-			title: localize2('run', "Run"),
-			tooltip: localize('runScriptNotAvailableTooltip', "Run Task is not available for this session type"),
+			title: localize2('run', 'Run'),
+			tooltip: localize('runScriptNotAvailableTooltip', 'Run Task is not available for this session type'),
 			icon: Codicon.play,
 			precondition: ContextKeyExpr.false(),
-			menu: [{
-				id: AgentsWindowMenus.TitleBarCenterRight,
-				group: 'navigation',
-				order: 6,
-				when: ContextKeyExpr.and(ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!, SessionsWelcomeVisibleContext.toNegated(), SessionWorkspaceIsVirtualContext)
-			}]
+			menu: [
+				{
+					id: AgentsWindowMenus.TitleBarCenterRight,
+					group: 'navigation',
+					order: 6,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!,
+						SessionsWelcomeVisibleContext.toNegated(),
+						SessionWorkspaceIsVirtualContext
+					)
+				}
+			]
 		});
 	}
 
-	override run(): void { }
+	override run(): void {}
 }
 
 registerAction2(RunScriptNotAvailableAction);

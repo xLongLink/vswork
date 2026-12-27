@@ -6,7 +6,13 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { getCanonicalAgentHookName, HOOKS_BY_TARGET, HookType } from '../../../common/promptSyntax/hookTypes.js';
-import { parseCopilotHooks, parseHooksFromFile, HookSourceFormat, buildNewCopilotHookFile, getLocalFormatHookEvents } from '../../../common/promptSyntax/hookCompatibility.js';
+import {
+	parseCopilotHooks,
+	parseHooksFromFile,
+	HookSourceFormat,
+	buildNewCopilotHookFile,
+	getLocalFormatHookEvents
+} from '../../../common/promptSyntax/hookCompatibility.js';
 import { Target } from '../../../common/promptSyntax/promptTypes.js';
 import { URI } from '../../../../../../base/common/uri.js';
 
@@ -27,22 +33,26 @@ suite('HookCompatibility', () => {
 			const eventNames = Object.keys(HOOKS_BY_TARGET[Target.GitHubCopilot]);
 			assert.deepStrictEqual(
 				eventNames.map(eventName => [...parseCopilotHooks(buildNewCopilotHookFile(eventName), undefined, '').values()].map(entry => entry.originalId)),
-				eventNames.map(eventName => [eventName]));
+				eventNames.map(eventName => [eventName])
+			);
 		});
 	});
 
 	test('recognizes userPromptTransformed for Copilot without advertising it for other harnesses', () => {
-		assert.deepStrictEqual({
-			copilot: HOOKS_BY_TARGET[Target.GitHubCopilot].userPromptTransformed,
-			alias: getCanonicalAgentHookName(Target.GitHubCopilot, 'UserPromptTransformed'),
-			vscode: getCanonicalAgentHookName(Target.VSCode, 'UserPromptTransformed'),
-			claude: getCanonicalAgentHookName(Target.Claude, 'UserPromptTransformed'),
-		}, {
-			copilot: HookType.UserPromptTransformed,
-			alias: 'userPromptTransformed',
-			vscode: undefined,
-			claude: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				copilot: HOOKS_BY_TARGET[Target.GitHubCopilot].userPromptTransformed,
+				alias: getCanonicalAgentHookName(Target.GitHubCopilot, 'UserPromptTransformed'),
+				vscode: getCanonicalAgentHookName(Target.VSCode, 'UserPromptTransformed'),
+				claude: getCanonicalAgentHookName(Target.Claude, 'UserPromptTransformed')
+			},
+			{
+				copilot: HookType.UserPromptTransformed,
+				alias: 'userPromptTransformed',
+				vscode: undefined,
+				claude: undefined
+			}
+		);
 	});
 
 	suite('parseCopilotHooks', () => {
@@ -53,9 +63,7 @@ suite('HookCompatibility', () => {
 			test('parses simple hook with command', () => {
 				const json = {
 					hooks: {
-						PreToolUse: [
-							{ type: 'command', command: 'echo "pre-tool"' }
-						]
+						PreToolUse: [{ type: 'command', command: 'echo "pre-tool"' }]
 					}
 				};
 
@@ -94,9 +102,7 @@ suite('HookCompatibility', () => {
 						PreToolUse: [
 							{
 								matcher: 'Bash',
-								hooks: [
-									{ type: 'command', command: 'echo "from matcher"' }
-								]
+								hooks: [{ type: 'command', command: 'echo "from matcher"' }]
 							}
 						]
 					}
@@ -140,9 +146,7 @@ suite('HookCompatibility', () => {
 							{ type: 'command', command: 'echo "direct"' },
 							{
 								matcher: 'Bash',
-								hooks: [
-									{ type: 'command', command: 'echo "nested"' }
-								]
+								hooks: [{ type: 'command', command: 'echo "nested"' }]
 							}
 						]
 					}
@@ -160,9 +164,7 @@ suite('HookCompatibility', () => {
 				// Claude allows omitting the type field
 				const json = {
 					hooks: {
-						SessionStart: [
-							{ command: 'echo "no type"' }
-						]
+						SessionStart: [{ command: 'echo "no type"' }]
 					}
 				};
 
@@ -183,9 +185,7 @@ suite('HookCompatibility', () => {
 			const fileUri = URI.file('/workspace/.github/hooks/my-hooks.json');
 			const json = {
 				hooks: {
-					PreToolUse: [
-						{ type: 'command', command: 'echo "test"' }
-					]
+					PreToolUse: [{ type: 'command', command: 'echo "test"' }]
 				}
 			};
 
@@ -201,9 +201,7 @@ suite('HookCompatibility', () => {
 			const json = {
 				disableAllHooks: true,
 				hooks: {
-					PreToolUse: [
-						{ type: 'command', command: 'echo "test"' }
-					]
+					PreToolUse: [{ type: 'command', command: 'echo "test"' }]
 				}
 			};
 
@@ -219,9 +217,7 @@ suite('HookCompatibility', () => {
 			const json = {
 				disableAllHooks: true,
 				hooks: {
-					SessionStart: [
-						{ type: 'command', command: 'echo "start"' }
-					]
+					SessionStart: [{ type: 'command', command: 'echo "start"' }]
 				}
 			};
 
@@ -237,9 +233,7 @@ suite('HookCompatibility', () => {
 			const json = {
 				disableAllHooks: true,
 				hooks: {
-					SessionStart: [
-						{ type: 'command', command: 'echo "start"' }
-					]
+					SessionStart: [{ type: 'command', command: 'echo "start"' }]
 				}
 			};
 
@@ -254,23 +248,26 @@ suite('HookCompatibility', () => {
 		test('marks capitalised event names, with or without a version, outside .claude folders', () => {
 			const hookFile = URI.file('/workspace/.github/hooks/guard.json');
 			const hooks = (json: object) => ({ hooks: json });
-			assert.deepStrictEqual({
-				local: getLocalFormatHookEvents(hookFile, hooks({ PreToolUse: [], Stop: [] })),
-				halfMigrated: getLocalFormatHookEvents(hookFile, { version: 1, ...hooks({ PreToolUse: [], postToolUse: [] }) }),
-				nativeWithoutVersion: getLocalFormatHookEvents(hookFile, hooks({ preToolUse: [] })),
-				claudeSettings: getLocalFormatHookEvents(URI.file('/workspace/.claude/settings.json'), hooks({ PreToolUse: [] })),
-				claudeFolder: getLocalFormatHookEvents(URI.file('/workspace/.claude/hooks/guard.json'), hooks({ PreToolUse: [] })),
-				unknownCapitalised: getLocalFormatHookEvents(hookFile, hooks({ BeforeAnything: [] })),
-				invalid: getLocalFormatHookEvents(hookFile, { hooks: [] }),
-			}, {
-				local: ['PreToolUse', 'Stop'],
-				halfMigrated: ['PreToolUse'],
-				nativeWithoutVersion: [],
-				claudeSettings: [],
-				claudeFolder: [],
-				unknownCapitalised: [],
-				invalid: [],
-			});
+			assert.deepStrictEqual(
+				{
+					local: getLocalFormatHookEvents(hookFile, hooks({ PreToolUse: [], Stop: [] })),
+					halfMigrated: getLocalFormatHookEvents(hookFile, { version: 1, ...hooks({ PreToolUse: [], postToolUse: [] }) }),
+					nativeWithoutVersion: getLocalFormatHookEvents(hookFile, hooks({ preToolUse: [] })),
+					claudeSettings: getLocalFormatHookEvents(URI.file('/workspace/.claude/settings.json'), hooks({ PreToolUse: [] })),
+					claudeFolder: getLocalFormatHookEvents(URI.file('/workspace/.claude/hooks/guard.json'), hooks({ PreToolUse: [] })),
+					unknownCapitalised: getLocalFormatHookEvents(hookFile, hooks({ BeforeAnything: [] })),
+					invalid: getLocalFormatHookEvents(hookFile, { hooks: [] })
+				},
+				{
+					local: ['PreToolUse', 'Stop'],
+					halfMigrated: ['PreToolUse'],
+					nativeWithoutVersion: [],
+					claudeSettings: [],
+					claudeFolder: [],
+					unknownCapitalised: [],
+					invalid: []
+				}
+			);
 		});
 	});
 });

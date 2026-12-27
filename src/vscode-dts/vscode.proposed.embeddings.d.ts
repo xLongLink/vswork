@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/212083
 
 	export interface Embedding {
@@ -13,7 +12,6 @@ declare module 'vscode' {
 
 	// TODO@API strictly not the right namespace...
 	export namespace lm {
-
 		export const embeddingModels: string[];
 
 		export const onDidChangeEmbeddingModels: Event<void>;

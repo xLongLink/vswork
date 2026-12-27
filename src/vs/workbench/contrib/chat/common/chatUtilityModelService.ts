@@ -62,7 +62,7 @@ export class ChatUtilityModelService extends Disposable implements IChatUtilityM
 
 	constructor(
 		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 	}
@@ -84,13 +84,25 @@ export class ChatUtilityModelService extends Disposable implements IChatUtilityM
 	}
 
 	private _create(request: IChatUtilityModelRequest): IPendingRequest {
-		const pending: IPendingRequest = { request, result: new DeferredPromise(), cancellation: new CancellationTokenSource(), callerListeners: new DisposableStore(), callers: new Set(), cancelWhenUnused: false, started: false };
+		const pending: IPendingRequest = {
+			request,
+			result: new DeferredPromise(),
+			cancellation: new CancellationTokenSource(),
+			callerListeners: new DisposableStore(),
+			callers: new Set(),
+			cancelWhenUnused: false,
+			started: false
+		};
 		this._pending.add(pending);
 		return pending;
 	}
 
 	private _start(pending: IPendingRequest): void {
-		const run = () => this._run(pending).then(text => this._settle(pending, text), error => this._settle(pending, undefined, error));
+		const run = () =>
+			this._run(pending).then(
+				text => this._settle(pending, text),
+				error => this._settle(pending, undefined, error)
+			);
 		if (pending.request.background) {
 			this._backgroundLimiter.queue(run);
 		} else {
@@ -132,8 +144,11 @@ export class ChatUtilityModelService extends Disposable implements IChatUtilityM
 		const sentAt = Date.now();
 		try {
 			const options = { ...request.options, modelOptions: { ...request.options?.modelOptions, _requestPurpose: request.purpose } };
-			const response = await raceCancellation(this._languageModelsService.sendChatRequest(request.model, undefined, request.messages, options, token), token);
-			const text = response && await raceCancellation(collectText(response), token);
+			const response = await raceCancellation(
+				this._languageModelsService.sendChatRequest(request.model, undefined, request.messages, options, token),
+				token
+			);
+			const text = response && (await raceCancellation(collectText(response), token));
 			this._log(request, text === undefined ? 'cancelled' : 'success', ` elapsedMs=${Date.now() - sentAt}`);
 			return text;
 		} catch (error) {

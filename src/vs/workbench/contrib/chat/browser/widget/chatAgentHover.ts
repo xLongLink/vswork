@@ -35,27 +35,25 @@ export class ChatAgentHover extends Disposable {
 	constructor(
 		@IChatAgentService private readonly chatAgentService: IChatAgentService,
 		@IExtensionsWorkbenchService private readonly extensionService: IExtensionsWorkbenchService,
-		@IChatAgentNameService private readonly chatAgentNameService: IChatAgentNameService,
+		@IChatAgentNameService private readonly chatAgentNameService: IChatAgentNameService
 	) {
 		super();
 
-		const hoverElement = dom.h(
-			'.chat-agent-hover@root',
-			[
-				dom.h('.chat-agent-hover-header', [
-					dom.h('.chat-agent-hover-icon@icon'),
-					dom.h('.chat-agent-hover-details', [
-						dom.h('.chat-agent-hover-name@name'),
-						dom.h('.chat-agent-hover-extension', [
-							dom.h('.chat-agent-hover-extension-name@extensionName'),
-							dom.h('.chat-agent-hover-separator@separator'),
-							dom.h('.chat-agent-hover-publisher@publisher'),
-						]),
-					]),
-				]),
-				dom.h('.chat-agent-hover-warning@warning'),
-				dom.h('span.chat-agent-hover-description@description'),
-			]);
+		const hoverElement = dom.h('.chat-agent-hover@root', [
+			dom.h('.chat-agent-hover-header', [
+				dom.h('.chat-agent-hover-icon@icon'),
+				dom.h('.chat-agent-hover-details', [
+					dom.h('.chat-agent-hover-name@name'),
+					dom.h('.chat-agent-hover-extension', [
+						dom.h('.chat-agent-hover-extension-name@extensionName'),
+						dom.h('.chat-agent-hover-separator@separator'),
+						dom.h('.chat-agent-hover-publisher@publisher')
+					])
+				])
+			]),
+			dom.h('.chat-agent-hover-warning@warning'),
+			dom.h('span.chat-agent-hover-description@description')
+		]);
 		this.domNode = hoverElement.root;
 
 		this.icon = hoverElement.icon;
@@ -68,13 +66,10 @@ export class ChatAgentHover extends Disposable {
 		const verifiedBadge = dom.$('span.extension-verified-publisher', undefined, renderIcon(verifiedPublisherIcon));
 
 		this.publisherName = dom.$('span.chat-agent-hover-publisher-name');
-		dom.append(
-			hoverElement.publisher,
-			verifiedBadge,
-			this.publisherName);
+		dom.append(hoverElement.publisher, verifiedBadge, this.publisherName);
 
 		hoverElement.warning.appendChild(renderIcon(Codicon.warning));
-		hoverElement.warning.appendChild(dom.$('span', undefined, localize('reservedName', "This chat extension is using a reserved name.")));
+		hoverElement.warning.appendChild(dom.$('span', undefined, localize('reservedName', 'This chat extension is using a reserved name.')));
 	}
 
 	setAgent(id: string): void {
@@ -123,13 +118,13 @@ export class ChatAgentHover extends Disposable {
 export function getChatAgentHoverOptions(getAgent: () => IChatAgentData | undefined, commandService: ICommandService): IManagedHoverOptions {
 	const viewExtensionAction: IHoverAction = {
 		commandId: showExtensionsWithIdsCommandId,
-		label: localize('viewExtensionLabel', "View Extension"),
+		label: localize('viewExtensionLabel', 'View Extension'),
 		run: () => {
 			const agent = getAgent();
 			if (agent) {
 				commandService.executeCommand(showExtensionsWithIdsCommandId, [agent.extensionId.value]);
 			}
-		},
+		}
 	};
 
 	// `actions` is a getter so the agent is only resolved at hover-show time.

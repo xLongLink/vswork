@@ -16,7 +16,21 @@ import { IChatSlashCommandService } from '../participants/chatSlashCommands.js';
 import { IPromptsService, matchesSessionType } from '../promptSyntax/service/promptsService.js';
 import { slashCommandNamePattern } from '../promptSyntax/utils/promptsServiceUtils.js';
 import { ToolAndToolSetEnablementMap, IToolData, IToolSet, isToolSet } from '../tools/languageModelToolsService.js';
-import { ChatRequestAgentPart, ChatRequestAgentSubcommandPart, ChatRequestDynamicVariablePart, ChatRequestSlashCommandPart, ChatRequestSlashPromptPart, ChatRequestTextPart, ChatRequestToolPart, ChatRequestToolSetPart, IParsedChatRequest, IParsedChatRequestPart, chatAgentLeader, chatSubcommandLeader, chatVariableLeader } from './chatParserTypes.js';
+import {
+	ChatRequestAgentPart,
+	ChatRequestAgentSubcommandPart,
+	ChatRequestDynamicVariablePart,
+	ChatRequestSlashCommandPart,
+	ChatRequestSlashPromptPart,
+	ChatRequestTextPart,
+	ChatRequestToolPart,
+	ChatRequestToolSetPart,
+	IParsedChatRequest,
+	IParsedChatRequestPart,
+	chatAgentLeader,
+	chatSubcommandLeader,
+	chatVariableLeader
+} from './chatParserTypes.js';
 
 export const agentReg = /^@([\w_\-\.]+)(?=(\s|$|\b))/i; // An @-agent
 export const variableReg = /^#([\w_\-]+)(:\d+)?(?=(\s|$|\b))/i; // A #-variable with an optional numeric : arg (@response:2)
@@ -45,11 +59,16 @@ export class ChatRequestParser {
 		@IChatAgentService private readonly agentService: IChatAgentService,
 		@IChatVariablesService private readonly variableService: IChatVariablesService,
 		@IChatSlashCommandService private readonly slashCommandService: IChatSlashCommandService,
-		@IPromptsService private readonly promptsService: IPromptsService,
-	) { }
+		@IPromptsService private readonly promptsService: IPromptsService
+	) {}
 
-	parseChatRequest(sessionResource: URI, message: string, location: ChatAgentLocation = ChatAgentLocation.Chat, context: IChatParserContext = {}): IParsedChatRequest {
-		const references = context.references ?? [...this.variableService.getDynamicVariables(sessionResource), ...context.fallbackReferences ?? []]; // must access this list before any async calls
+	parseChatRequest(
+		sessionResource: URI,
+		message: string,
+		location: ChatAgentLocation = ChatAgentLocation.Chat,
+		context: IChatParserContext = {}
+	): IParsedChatRequest {
+		const references = context.references ?? [...this.variableService.getDynamicVariables(sessionResource), ...(context.fallbackReferences ?? [])]; // must access this list before any async calls
 		const selectedToolAndToolSets = this.variableService.getSelectedToolAndToolSets(sessionResource);
 		if (!context.sessionType) {
 			context = { ...context, sessionType: getChatSessionType(sessionResource) };
@@ -57,7 +76,13 @@ export class ChatRequestParser {
 		return this.parseChatRequestWithReferences(references, selectedToolAndToolSets, message, location, context);
 	}
 
-	parseChatRequestWithReferences(references: ReadonlyArray<IDynamicVariable>, selectedToolAndToolSets: ToolAndToolSetEnablementMap, message: string, location: ChatAgentLocation = ChatAgentLocation.Chat, context?: IChatParserContext): IParsedChatRequest {
+	parseChatRequestWithReferences(
+		references: ReadonlyArray<IDynamicVariable>,
+		selectedToolAndToolSets: ToolAndToolSetEnablementMap,
+		message: string,
+		location: ChatAgentLocation = ChatAgentLocation.Chat,
+		context?: IChatParserContext
+	): IParsedChatRequest {
 		const parts: IParsedChatRequestPart[] = [];
 		const toolsByName = new Map<string, IToolData>();
 		const toolSetsByName = new Map<string, IToolSet>();
@@ -86,9 +111,10 @@ export class ChatRequestParser {
 					newPart = this.tryToParseAgent(message.slice(i), message, i, new Position(lineNumber, column), parts, location, context);
 				} else if (char === chatSubcommandLeader) {
 					const reference = this.tryToParseDynamicVariable(message.slice(i), i, new Position(lineNumber, column), references);
-					newPart = reference && getAgentHostCompletionReferenceKindFromValue(reference.data) !== undefined
-						? reference
-						: this.tryToParseSlashCommand(message.slice(i), message, i, new Position(lineNumber, column), parts, location, context);
+					newPart =
+						reference && getAgentHostCompletionReferenceKindFromValue(reference.data) !== undefined
+							? reference
+							: this.tryToParseSlashCommand(message.slice(i), message, i, new Position(lineNumber, column), parts, location, context);
 				}
 
 				if (!newPart) {
@@ -103,10 +129,13 @@ export class ChatRequestParser {
 					const previousPartEnd = previousPart?.range.endExclusive ?? 0;
 					const previousPartEditorRangeEndLine = previousPart?.editorRange.endLineNumber ?? 1;
 					const previousPartEditorRangeEndCol = previousPart?.editorRange.endColumn ?? 1;
-					parts.push(new ChatRequestTextPart(
-						new OffsetRange(previousPartEnd, i),
-						new Range(previousPartEditorRangeEndLine, previousPartEditorRangeEndCol, lineNumber, column),
-						message.slice(previousPartEnd, i)));
+					parts.push(
+						new ChatRequestTextPart(
+							new OffsetRange(previousPartEnd, i),
+							new Range(previousPartEditorRangeEndLine, previousPartEditorRangeEndCol, lineNumber, column),
+							message.slice(previousPartEnd, i)
+						)
+					);
 				}
 
 				parts.push(newPart);
@@ -123,19 +152,30 @@ export class ChatRequestParser {
 		const lastPart = parts.at(-1);
 		const lastPartEnd = lastPart?.range.endExclusive ?? 0;
 		if (lastPartEnd < message.length) {
-			parts.push(new ChatRequestTextPart(
-				new OffsetRange(lastPartEnd, message.length),
-				new Range(lastPart?.editorRange.endLineNumber ?? 1, lastPart?.editorRange.endColumn ?? 1, lineNumber, column),
-				message.slice(lastPartEnd, message.length)));
+			parts.push(
+				new ChatRequestTextPart(
+					new OffsetRange(lastPartEnd, message.length),
+					new Range(lastPart?.editorRange.endLineNumber ?? 1, lastPart?.editorRange.endColumn ?? 1, lineNumber, column),
+					message.slice(lastPartEnd, message.length)
+				)
+			);
 		}
 
 		return {
 			parts,
-			text: message,
+			text: message
 		};
 	}
 
-	private tryToParseAgent(message: string, fullMessage: string, offset: number, position: IPosition, parts: Array<IParsedChatRequestPart>, location: ChatAgentLocation, context: IChatParserContext | undefined): ChatRequestAgentPart | undefined {
+	private tryToParseAgent(
+		message: string,
+		fullMessage: string,
+		offset: number,
+		position: IPosition,
+		parts: Array<IParsedChatRequestPart>,
+		location: ChatAgentLocation,
+		context: IChatParserContext | undefined
+	): ChatRequestAgentPart | undefined {
 		const nextAgentMatch = message.match(agentReg);
 		if (!nextAgentMatch) {
 			return;
@@ -155,9 +195,7 @@ export class ChatRequestParser {
 
 		// If there is more than one agent with this name, and the user picked it from the suggest widget, then the selected agent should be in the
 		// context and we use that one.
-		const agent = agents.length > 1 && context?.selectedAgent ?
-			context.selectedAgent :
-			agents.find((a) => a.locations.includes(location));
+		const agent = agents.length > 1 && context?.selectedAgent ? context.selectedAgent : agents.find(a => a.locations.includes(location));
 		if (!agent) {
 			return;
 		}
@@ -186,7 +224,14 @@ export class ChatRequestParser {
 		return new ChatRequestAgentPart(agentRange, agentEditorRange, agent);
 	}
 
-	private tryToParseVariable(message: string, offset: number, position: IPosition, parts: ReadonlyArray<IParsedChatRequestPart>, toolsByName: ReadonlyMap<string, IToolData>, toolSetsByName: ReadonlyMap<string, IToolSet>): ChatRequestToolPart | ChatRequestToolSetPart | undefined {
+	private tryToParseVariable(
+		message: string,
+		offset: number,
+		position: IPosition,
+		parts: ReadonlyArray<IParsedChatRequestPart>,
+		toolsByName: ReadonlyMap<string, IToolData>,
+		toolSetsByName: ReadonlyMap<string, IToolSet>
+	): ChatRequestToolPart | ChatRequestToolSetPart | undefined {
 		const nextVariableMatch = message.match(variableReg);
 		if (!nextVariableMatch) {
 			return;
@@ -210,7 +255,15 @@ export class ChatRequestParser {
 		return;
 	}
 
-	private tryToParseSlashCommand(remainingMessage: string, fullMessage: string, offset: number, position: IPosition, parts: ReadonlyArray<IParsedChatRequestPart>, location: ChatAgentLocation, context?: IChatParserContext): ChatRequestSlashCommandPart | ChatRequestAgentSubcommandPart | ChatRequestSlashPromptPart | undefined {
+	private tryToParseSlashCommand(
+		remainingMessage: string,
+		fullMessage: string,
+		offset: number,
+		position: IPosition,
+		parts: ReadonlyArray<IParsedChatRequestPart>,
+		location: ChatAgentLocation,
+		context?: IChatParserContext
+	): ChatRequestSlashCommandPart | ChatRequestAgentSubcommandPart | ChatRequestSlashPromptPart | undefined {
 		const nextSlashMatch = remainingMessage.match(slashReg);
 		if (!nextSlashMatch) {
 			return;
@@ -233,8 +286,8 @@ export class ChatRequestParser {
 		const slashRange = new OffsetRange(offset, offset + full.length);
 		const slashEditorRange = new Range(position.lineNumber, position.column, position.lineNumber, position.column + full.length);
 
-		const usedAgent = parts.find((p): p is ChatRequestAgentPart => p instanceof ChatRequestAgentPart)?.agent ??
-			(context?.forcedAgent ? context.forcedAgent : undefined);
+		const usedAgent =
+			parts.find((p): p is ChatRequestAgentPart => p instanceof ChatRequestAgentPart)?.agent ?? (context?.forcedAgent ? context.forcedAgent : undefined);
 		if (usedAgent) {
 			const subCommand = usedAgent.slashCommands.find(c => c.name === command);
 			if (subCommand) {
@@ -291,15 +344,32 @@ export class ChatRequestParser {
 		return;
 	}
 
-	private tryToParseDynamicVariable(message: string, offset: number, position: IPosition, references: ReadonlyArray<IDynamicVariable>): ChatRequestDynamicVariablePart | undefined {
-		const refAtThisPosition = references.find(r =>
-			r.range.startLineNumber === position.lineNumber &&
-			r.range.startColumn === position.column);
+	private tryToParseDynamicVariable(
+		message: string,
+		offset: number,
+		position: IPosition,
+		references: ReadonlyArray<IDynamicVariable>
+	): ChatRequestDynamicVariablePart | undefined {
+		const refAtThisPosition = references.find(r => r.range.startLineNumber === position.lineNumber && r.range.startColumn === position.column);
 		if (refAtThisPosition) {
 			const length = refAtThisPosition.range.endColumn - refAtThisPosition.range.startColumn;
 			const text = message.substring(0, length);
 			const range = new OffsetRange(offset, offset + length);
-			return new ChatRequestDynamicVariablePart(range, refAtThisPosition.range, text, refAtThisPosition.id, refAtThisPosition.modelDescription, refAtThisPosition.data, refAtThisPosition.fullName, refAtThisPosition.icon, refAtThisPosition.isFile, refAtThisPosition.isDirectory, refAtThisPosition._meta, refAtThisPosition.isAttachmentReference, refAtThisPosition.promptText);
+			return new ChatRequestDynamicVariablePart(
+				range,
+				refAtThisPosition.range,
+				text,
+				refAtThisPosition.id,
+				refAtThisPosition.modelDescription,
+				refAtThisPosition.data,
+				refAtThisPosition.fullName,
+				refAtThisPosition.icon,
+				refAtThisPosition.isFile,
+				refAtThisPosition.isDirectory,
+				refAtThisPosition._meta,
+				refAtThisPosition.isAttachmentReference,
+				refAtThisPosition.promptText
+			);
 		}
 
 		return;

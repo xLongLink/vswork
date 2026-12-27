@@ -26,18 +26,25 @@ import { INotebookFileInstanceMatch } from '../../browser/notebookSearch/noteboo
 import { MatchImpl } from '../../browser/searchTreeModel/match.js';
 
 suite('Search Actions', () => {
-
 	let instantiationService: TestInstantiationService;
 	let counter: number;
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	setup(() => {
 		instantiationService = new TestInstantiationService();
-		instantiationService.stub(IModelService, stubModelService(instantiationService, (e) => store.add(e)));
-		instantiationService.stub(INotebookEditorService, stubNotebookEditorService(instantiationService, (e) => store.add(e)));
+		instantiationService.stub(
+			IModelService,
+			stubModelService(instantiationService, e => store.add(e))
+		);
+		instantiationService.stub(
+			INotebookEditorService,
+			stubNotebookEditorService(instantiationService, e => store.add(e))
+		);
 		instantiationService.stub(IKeybindingService, {});
 		instantiationService.stub(ILabelService, { getUriBasenameLabel: (uri: URI) => '' });
-		instantiationService.stub(IKeybindingService, 'resolveKeybinding', (keybinding: Keybinding) => USLayoutResolvedKeybinding.resolveKeybinding(keybinding, OS));
+		instantiationService.stub(IKeybindingService, 'resolveKeybinding', (keybinding: Keybinding) =>
+			USLayoutResolvedKeybinding.resolveKeybinding(keybinding, OS)
+		);
 		instantiationService.stub(IKeybindingService, 'lookupKeybinding', (id: string) => null);
 		instantiationService.stub(IKeybindingService, 'lookupKeybinding', (id: string) => null);
 		counter = 0;
@@ -122,15 +129,35 @@ suite('Search Actions', () => {
 
 		const searchModel = instantiationService.createInstance(SearchModelImpl);
 		store.add(searchModel);
-		const folderMatch = instantiationService.createInstance(FolderMatchImpl, URI.file('somepath'), '', 0, {
-			type: QueryType.Text, folderQueries: [{ folder: createFileUriFromPathFromRoot() }], contentPattern: {
-				pattern: ''
-			}
-		}, searchModel.searchResult.plainTextSearchResult, searchModel.searchResult, null);
+		const folderMatch = instantiationService.createInstance(
+			FolderMatchImpl,
+			URI.file('somepath'),
+			'',
+			0,
+			{
+				type: QueryType.Text,
+				folderQueries: [{ folder: createFileUriFromPathFromRoot() }],
+				contentPattern: {
+					pattern: ''
+				}
+			},
+			searchModel.searchResult.plainTextSearchResult,
+			searchModel.searchResult,
+			null
+		);
 		store.add(folderMatch);
-		const fileMatch = instantiationService.createInstance(NotebookCompatibleFileMatch, {
-			pattern: ''
-		}, undefined, undefined, folderMatch, rawMatch, null, '');
+		const fileMatch = instantiationService.createInstance(
+			NotebookCompatibleFileMatch,
+			{
+				pattern: ''
+			},
+			undefined,
+			undefined,
+			folderMatch,
+			rawMatch,
+			null,
+			''
+		);
 		fileMatch.createMatches();
 		store.add(fileMatch);
 		return fileMatch;

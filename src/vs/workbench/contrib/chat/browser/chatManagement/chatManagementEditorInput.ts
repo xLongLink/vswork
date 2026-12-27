@@ -11,10 +11,13 @@ import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.
 import { EditorInputCapabilities, IUntypedEditorInput } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 
-const ModelsManagementEditorIcon = registerIcon('models-management-editor-label-icon', Codicon.settings, nls.localize('modelsManagementEditorLabelIcon', 'Icon of the Models Management editor label.'));
+const ModelsManagementEditorIcon = registerIcon(
+	'models-management-editor-label-icon',
+	Codicon.settings,
+	nls.localize('modelsManagementEditorLabelIcon', 'Icon of the Models Management editor label.')
+);
 
 export class ModelsManagementEditorInput extends EditorInput implements IModalEditorOptionsProvider {
-
 	static readonly ID: string = 'workbench.input.modelsManagement';
 
 	readonly resource = undefined;
@@ -36,7 +39,7 @@ export class ModelsManagementEditorInput extends EditorInput implements IModalEd
 	}
 
 	override getName(): string {
-		return nls.localize('modelsManagementEditorInputName', "Language Models");
+		return nls.localize('modelsManagementEditorInputName', 'Language Models');
 	}
 
 	override getIcon(): ThemeIcon {

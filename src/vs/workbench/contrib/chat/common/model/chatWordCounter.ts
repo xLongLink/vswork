@@ -21,25 +21,22 @@ const r = String.raw;
  */
 const linkPattern =
 	r`(?<!\\)` + // Must not start with escape
-
 	// text
 	r`(!?\[` + // open prefix match -->
-	/**/r`(?:` +
-	/*****/r`[^\[\]\\]|` + // Non-bracket chars, or...
-	/*****/r`\\.|` + // Escaped char, or...
-	/*****/r`\[[^\[\]]*\]` + // Matched bracket pair
-	/**/r`)*` +
+	/**/ r`(?:` +
+	/*****/ r`[^\[\]\\]|` + // Non-bracket chars, or...
+	/*****/ r`\\.|` + // Escaped char, or...
+	/*****/ r`\[[^\[\]]*\]` + // Matched bracket pair
+	/**/ r`)*` +
 	r`\])` + // <-- close prefix match
-
 	// Destination
 	r`(\(\s*)` + // Pre href
-	/**/r`(` +
-	/*****/r`[^\s\(\)<](?:[^\s\(\)]|\([^\s\(\)]*?\))*|` + // Link without whitespace, or...
-	/*****/r`<(?:\\[<>]|[^<>])+>` + // In angle brackets
-	/**/r`)` +
-
+	/**/ r`(` +
+	/*****/ r`[^\s\(\)<](?:[^\s\(\)]|\([^\s\(\)]*?\))*|` + // Link without whitespace, or...
+	/*****/ r`<(?:\\[<>]|[^<>])+>` + // In angle brackets
+	/**/ r`)` +
 	// Title
-	/**/r`\s*(?:"[^"]*"|'[^']*'|\([^\(\)]*\))?\s*` +
+	/**/ r`\s*(?:"[^"]*"|'[^']*'|\([^\(\)]*\))?\s*` +
 	r`\)`;
 
 export function getNWords(str: string, numWordsToCount: number): IWordCountResult {
@@ -51,14 +48,20 @@ export function getNWords(str: string, numWordsToCount: number): IWordCountResul
 	// One or more characters that aren't whitepace or any of the above
 	const backtick = '`';
 
-	const wordRegExp = new RegExp('(?:' + linkPattern + ')|(?:' + markedKatexExtension.mathInlineRegExp.source + r`)|\p{sc=Han}|=+|\++|-+|[^\s\|\p{sc=Han}|=|\+|\-|${backtick}]+`, 'gu');
+	const wordRegExp = new RegExp(
+		'(?:' + linkPattern + ')|(?:' + markedKatexExtension.mathInlineRegExp.source + r`)|\p{sc=Han}|=+|\++|-+|[^\s\|\p{sc=Han}|=|\+|\-|${backtick}]+`,
+		'gu'
+	);
 	const allWordMatches = Array.from(str.matchAll(wordRegExp));
 
 	const targetWords = allWordMatches.slice(0, numWordsToCount);
 
-	const endIndex = numWordsToCount >= allWordMatches.length
-		? str.length // Reached end of string
-		: targetWords.length ? targetWords.at(-1)!.index + targetWords.at(-1)![0].length : 0;
+	const endIndex =
+		numWordsToCount >= allWordMatches.length
+			? str.length // Reached end of string
+			: targetWords.length
+				? targetWords.at(-1)!.index + targetWords.at(-1)![0].length
+				: 0;
 
 	const value = str.substring(0, endIndex);
 	return {

@@ -27,16 +27,9 @@ function createExplorerItem(
 	isFolder: boolean,
 	fileService: IFileService,
 	configService: TestConfigurationService,
-	parent?: ExplorerItem,
+	parent?: ExplorerItem
 ): ExplorerItem {
-	return new ExplorerItem(
-		URI.file(path),
-		fileService,
-		configService,
-		NullFilesConfigurationService,
-		parent,
-		isFolder,
-	);
+	return new ExplorerItem(URI.file(path), fileService, configService, NullFilesConfigurationService, parent, isFolder);
 }
 
 suite('OpenImagesInCarouselFromExplorerAction', () => {
@@ -76,7 +69,7 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 
 	function stubExplorerService(items: ExplorerItem[]): void {
 		instantiationService.stub(IExplorerService, {
-			getContext: () => items,
+			getContext: () => items
 		});
 	}
 
@@ -109,14 +102,15 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 		const txtData = VSBuffer.fromString('text file');
 
 		const resolveMap = new Map<string, IFileStat>();
-		resolveMap.set('/workspace/images', createFileStat(
-			URI.file('/workspace/images'), false, false, true, false, [
-			{ resource: URI.file('/workspace/images/photo.png'), isFile: true },
-			{ resource: URI.file('/workspace/images/other.jpg'), isFile: true },
-			{ resource: URI.file('/workspace/images/readme.txt'), isFile: true },
-			{ resource: URI.file('/workspace/images/subfolder'), isDirectory: true, isFile: false },
-		]
-		));
+		resolveMap.set(
+			'/workspace/images',
+			createFileStat(URI.file('/workspace/images'), false, false, true, false, [
+				{ resource: URI.file('/workspace/images/photo.png'), isFile: true },
+				{ resource: URI.file('/workspace/images/other.jpg'), isFile: true },
+				{ resource: URI.file('/workspace/images/readme.txt'), isFile: true },
+				{ resource: URI.file('/workspace/images/subfolder'), isDirectory: true, isFile: false }
+			])
+		);
 
 		const fileContents = new Map<string, VSBuffer>();
 		fileContents.set('/workspace/images/photo.png', pngData);
@@ -155,13 +149,14 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 		const webpData = VSBuffer.fromString('fake-webp');
 
 		const resolveMap = new Map<string, IFileStat>();
-		resolveMap.set('/workspace/images', createFileStat(
-			URI.file('/workspace/images'), false, false, true, false, [
-			{ resource: URI.file('/workspace/images/anim.gif'), isFile: true },
-			{ resource: URI.file('/workspace/images/photo.webp'), isFile: true },
-			{ resource: URI.file('/workspace/images/script.js'), isFile: true },
-		]
-		));
+		resolveMap.set(
+			'/workspace/images',
+			createFileStat(URI.file('/workspace/images'), false, false, true, false, [
+				{ resource: URI.file('/workspace/images/anim.gif'), isFile: true },
+				{ resource: URI.file('/workspace/images/photo.webp'), isFile: true },
+				{ resource: URI.file('/workspace/images/script.js'), isFile: true }
+			])
+		);
 
 		const fileContents = new Map<string, VSBuffer>();
 		fileContents.set('/workspace/images/anim.gif', gifData);
@@ -222,13 +217,14 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 
 		const folderUri = URI.file('/workspace/photos');
 		const resolveMap = new Map<string, IFileStat>();
-		resolveMap.set('/workspace/photos', createFileStat(
-			folderUri, false, false, true, false, [
-			{ resource: URI.file('/workspace/photos/sunset.png'), isFile: true },
-			{ resource: URI.file('/workspace/photos/mountain.jpg'), isFile: true },
-			{ resource: URI.file('/workspace/photos/notes.txt'), isFile: true },
-		]
-		));
+		resolveMap.set(
+			'/workspace/photos',
+			createFileStat(folderUri, false, false, true, false, [
+				{ resource: URI.file('/workspace/photos/sunset.png'), isFile: true },
+				{ resource: URI.file('/workspace/photos/mountain.jpg'), isFile: true },
+				{ resource: URI.file('/workspace/photos/notes.txt'), isFile: true }
+			])
+		);
 
 		const fileContents = new Map<string, VSBuffer>();
 		fileContents.set('/workspace/photos/sunset.png', pngData);
@@ -261,12 +257,13 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 		const readmeUri = URI.joinPath(wsRoot, 'readme.md');
 
 		const resolveMap = new Map<string, IFileStat>();
-		resolveMap.set(wsRoot.path, createFileStat(
-			wsRoot, false, false, true, false, [
-			{ resource: logoUri, isFile: true },
-			{ resource: readmeUri, isFile: true },
-		]
-		));
+		resolveMap.set(
+			wsRoot.path,
+			createFileStat(wsRoot, false, false, true, false, [
+				{ resource: logoUri, isFile: true },
+				{ resource: readmeUri, isFile: true }
+			])
+		);
 
 		const fileContents = new Map<string, VSBuffer>();
 		fileContents.set(logoUri.path, pngData);
@@ -291,11 +288,10 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 	test('empty selection with no images shows notification', async () => {
 		const folderUri = URI.file('/workspace/docs');
 		const resolveMap = new Map<string, IFileStat>();
-		resolveMap.set('/workspace/docs', createFileStat(
-			folderUri, false, false, true, false, [
-			{ resource: URI.file('/workspace/docs/readme.md'), isFile: true },
-		]
-		));
+		resolveMap.set(
+			'/workspace/docs',
+			createFileStat(folderUri, false, false, true, false, [{ resource: URI.file('/workspace/docs/readme.md'), isFile: true }])
+		);
 
 		stubFileService(resolveMap, new Map());
 		stubExplorerService([]);
@@ -317,12 +313,13 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 		const folderItem = createExplorerItem('/workspace/docs', true, fileService, configService);
 
 		const resolveMap = new Map<string, IFileStat>();
-		resolveMap.set('/workspace/docs', createFileStat(
-			URI.file('/workspace/docs'), false, false, true, false, [
-			{ resource: URI.file('/workspace/docs/readme.md'), isFile: true },
-			{ resource: URI.file('/workspace/docs/notes.txt'), isFile: true },
-		]
-		));
+		resolveMap.set(
+			'/workspace/docs',
+			createFileStat(URI.file('/workspace/docs'), false, false, true, false, [
+				{ resource: URI.file('/workspace/docs/readme.md'), isFile: true },
+				{ resource: URI.file('/workspace/docs/notes.txt'), isFile: true }
+			])
+		);
 
 		stubFileService(resolveMap, new Map());
 		stubExplorerService([folderItem]);
@@ -365,12 +362,13 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 		const folderUri = URI.file('/workspace/broken');
 
 		const resolveMap = new Map<string, IFileStat>();
-		resolveMap.set('/workspace/broken', createFileStat(
-			folderUri, false, false, true, false, [
-			{ resource: URI.file('/workspace/broken/corrupt.png'), isFile: true },
-			{ resource: URI.file('/workspace/broken/missing.jpg'), isFile: true },
-		]
-		));
+		resolveMap.set(
+			'/workspace/broken',
+			createFileStat(folderUri, false, false, true, false, [
+				{ resource: URI.file('/workspace/broken/corrupt.png'), isFile: true },
+				{ resource: URI.file('/workspace/broken/missing.jpg'), isFile: true }
+			])
+		);
 
 		// No file contents — with lazy loading, no readFile should be called at action time
 		let readFileCallCount = 0;
@@ -402,15 +400,16 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 		const folderItem = createExplorerItem('/workspace/media', true, fileService, configService);
 
 		const resolveMap = new Map<string, IFileStat>();
-		resolveMap.set('/workspace/media', createFileStat(
-			URI.file('/workspace/media'), false, false, true, false, [
-			{ resource: URI.file('/workspace/media/clip.mp4'), isFile: true },
-			{ resource: URI.file('/workspace/media/photo.png'), isFile: true },
-			{ resource: URI.file('/workspace/media/demo.webm'), isFile: true },
-			{ resource: URI.file('/workspace/media/intro.mov'), isFile: true },
-			{ resource: URI.file('/workspace/media/readme.txt'), isFile: true },
-		]
-		));
+		resolveMap.set(
+			'/workspace/media',
+			createFileStat(URI.file('/workspace/media'), false, false, true, false, [
+				{ resource: URI.file('/workspace/media/clip.mp4'), isFile: true },
+				{ resource: URI.file('/workspace/media/photo.png'), isFile: true },
+				{ resource: URI.file('/workspace/media/demo.webm'), isFile: true },
+				{ resource: URI.file('/workspace/media/intro.mov'), isFile: true },
+				{ resource: URI.file('/workspace/media/readme.txt'), isFile: true }
+			])
+		);
 
 		stubFileService(resolveMap, new Map());
 		stubExplorerService([folderItem]);
@@ -437,13 +436,14 @@ suite('OpenImagesInCarouselFromExplorerAction', () => {
 		const videoItem = createExplorerItem('/workspace/media/clip.mp4', false, fileService, configService, parent);
 
 		const resolveMap = new Map<string, IFileStat>();
-		resolveMap.set('/workspace/media', createFileStat(
-			URI.file('/workspace/media'), false, false, true, false, [
-			{ resource: URI.file('/workspace/media/clip.mp4'), isFile: true },
-			{ resource: URI.file('/workspace/media/photo.png'), isFile: true },
-			{ resource: URI.file('/workspace/media/notes.txt'), isFile: true },
-		]
-		));
+		resolveMap.set(
+			'/workspace/media',
+			createFileStat(URI.file('/workspace/media'), false, false, true, false, [
+				{ resource: URI.file('/workspace/media/clip.mp4'), isFile: true },
+				{ resource: URI.file('/workspace/media/photo.png'), isFile: true },
+				{ resource: URI.file('/workspace/media/notes.txt'), isFile: true }
+			])
+		);
 
 		stubFileService(resolveMap, new Map());
 		stubExplorerService([videoItem]);

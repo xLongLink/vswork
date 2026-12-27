@@ -22,21 +22,24 @@ suite('ExtHostComments', () => {
 		let controllerHandle = -1;
 		let createdThreadCount = 0;
 		const rpcProtocol = new TestRPCProtocol();
-		rpcProtocol.set(MainContext.MainThreadComments, new class extends mock<MainThreadCommentsShape>() {
-			override $registerCommentController(handle: number): void {
-				controllerHandle = handle;
-			}
-			override $unregisterCommentController(): void { }
-			override $createCommentThread(): undefined {
-				createdThreadCount++;
-				return undefined;
-			}
-			override $deleteCommentThread(): void { }
-		});
+		rpcProtocol.set(
+			MainContext.MainThreadComments,
+			new (class extends mock<MainThreadCommentsShape>() {
+				override $registerCommentController(handle: number): void {
+					controllerHandle = handle;
+				}
+				override $unregisterCommentController(): void {}
+				override $createCommentThread(): undefined {
+					createdThreadCount++;
+					return undefined;
+				}
+				override $deleteCommentThread(): void {}
+			})()
+		);
 
-		const commands = new class extends mock<ExtHostCommands>() {
-			override registerArgumentProcessor(_processor: ArgumentProcessor): void { }
-		};
+		const commands = new (class extends mock<ExtHostCommands>() {
+			override registerArgumentProcessor(_processor: ArgumentProcessor): void {}
+		})();
 		const extension = {
 			...nullExtensionDescription,
 			identifier: new ExtensionIdentifier('test.comments'),

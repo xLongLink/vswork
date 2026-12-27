@@ -24,8 +24,14 @@ export function readChannelReceiveLimits(value: unknown): ChannelReceiveLimits {
 	if (!result.error && isObject(value)) {
 		const windowBytes = result.content.windowBytes;
 		const maxFrameBytes = Object.hasOwn(value, 'maxFrameBytes') ? result.content.maxFrameBytes : result.content.maximumFrameBytes;
-		if (typeof windowBytes === 'number' && Number.isSafeInteger(windowBytes) && windowBytes > 0
-			&& typeof maxFrameBytes === 'number' && Number.isSafeInteger(maxFrameBytes) && maxFrameBytes >= 1024) {
+		if (
+			typeof windowBytes === 'number' &&
+			Number.isSafeInteger(windowBytes) &&
+			windowBytes > 0 &&
+			typeof maxFrameBytes === 'number' &&
+			Number.isSafeInteger(maxFrameBytes) &&
+			maxFrameBytes >= 1024
+		) {
 			return { windowBytes, maxFrameBytes };
 		}
 	}
@@ -52,7 +58,12 @@ export function withLegacyChangesetFile(file: ChangesetFile): ChangesetFile & { 
 	return file.status === undefined ? file : { ...file, isEditing: !!(file.status & ChangesetFileStatus.Editing) };
 }
 
-export function getSessionAnnotationsResource(session: Pick<SessionSummary, 'annotations'>, sessionResource: string, host: InitializeResult | undefined, root?: RootState): string | undefined {
+export function getSessionAnnotationsResource(
+	session: Pick<SessionSummary, 'annotations'>,
+	sessionResource: string,
+	host: InitializeResult | undefined,
+	root?: RootState
+): string | undefined {
 	// Only native hosts used the unadvertised suffix; conforming peers own their resource addresses.
 	return session.annotations?.resource ?? (isNativeAgentHost(host, root) ? `${sessionResource}/annotations` : undefined);
 }

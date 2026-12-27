@@ -69,14 +69,19 @@ export class IssueReporterModel extends Disposable {
 
 		this._data = initialData ? Object.assign(defaultData, initialData) : defaultData;
 
-		this._register(addDisposableListener(mainWindow, 'message', event => {
-			if (event.data && event.data.sendChannel === 'vscode:triggerIssueData') {
-				mainWindow.postMessage({
-					data: { issueBody: this._data.issueDescription, issueTitle: this._data.issueTitle },
-					replyChannel: 'vscode:triggerIssueDataResponse'
-				}, '*');
-			}
-		}));
+		this._register(
+			addDisposableListener(mainWindow, 'message', event => {
+				if (event.data && event.data.sendChannel === 'vscode:triggerIssueData') {
+					mainWindow.postMessage(
+						{
+							data: { issueBody: this._data.issueDescription, issueTitle: this._data.issueTitle },
+							replyChannel: 'vscode:triggerIssueDataResponse'
+						},
+						'*'
+					);
+				}
+			})
+		);
 	}
 
 	getData(): IssueReporterData {
@@ -110,17 +115,19 @@ ${this.getInfos()}
 
 	private getRemoteOSes(): string {
 		if (this._data.systemInfo && this._data.systemInfo.remoteData.length) {
-			return this._data.systemInfo.remoteData
-				.map(remote => isRemoteDiagnosticError(remote) ? remote.errorMessage : `Remote OS version: ${remote.machineInfo.os}`).join('\n') + '\n';
+			return (
+				this._data.systemInfo.remoteData
+					.map(remote => (isRemoteDiagnosticError(remote) ? remote.errorMessage : `Remote OS version: ${remote.machineInfo.os}`))
+					.join('\n') + '\n'
+			);
 		}
 
 		return '';
 	}
 
 	fileOnExtension(): boolean | undefined {
-		const fileOnExtensionSupported = this._data.issueType === IssueType.Bug
-			|| this._data.issueType === IssueType.PerformanceIssue
-			|| this._data.issueType === IssueType.FeatureRequest;
+		const fileOnExtensionSupported =
+			this._data.issueType === IssueType.Bug || this._data.issueType === IssueType.PerformanceIssue || this._data.issueType === IssueType.FeatureRequest;
 
 		return fileOnExtensionSupported && this._data.fileOnExtension;
 	}
@@ -192,9 +199,10 @@ ${this.getInfos()}
 `;
 
 		if (this._data.systemInfo) {
-
 			md += `|CPUs|${this._data.systemInfo.cpus}|
-|GPU Status|${Object.keys(this._data.systemInfo.gpuStatus).map(key => `${key}: ${this._data.systemInfo!.gpuStatus[key]}`).join('<br>')}|
+|GPU Status|${Object.keys(this._data.systemInfo.gpuStatus)
+				.map(key => `${key}: ${this._data.systemInfo!.gpuStatus[key]}`)
+				.join('<br>')}|
 |Load (avg)|${this._data.systemInfo.load}|
 |Memory (System)|${this._data.systemInfo.memory}|
 |Process Argv|${this._data.systemInfo.processArgs.replace(/\\/g, '\\\\')}|
@@ -286,9 +294,11 @@ ${this._data.experimentInfo}
 ---|---|---|---`;
 
 		if (this._data.enabledNonThemeExtesions && this._data.enabledNonThemeExtesions.length > 0) {
-			const table = this._data.enabledNonThemeExtesions.map(e => {
-				return `${e.displayName || e.name}|${e.id}|${e.publisher ?? 'N/A'}|${e.version}`;
-			}).join('\n');
+			const table = this._data.enabledNonThemeExtesions
+				.map(e => {
+					return `${e.displayName || e.name}|${e.id}|${e.publisher ?? 'N/A'}|${e.version}`;
+				})
+				.join('\n');
 
 			md += `<details><summary>Extensions (${this._data.enabledNonThemeExtesions.length})</summary>
 

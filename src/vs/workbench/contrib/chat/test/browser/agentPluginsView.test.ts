@@ -16,12 +16,15 @@ suite('AgentPluginsView', () => {
 	test('browse action searches for agent plugins', async () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		const searches: string[] = [];
-		instantiationService.stub(IExtensionsWorkbenchService, new class extends mock<IExtensionsWorkbenchService>() {
-			override openSearch(searchValue: string): Promise<void> {
-				searches.push(searchValue);
-				return Promise.resolve();
-			}
-		}());
+		instantiationService.stub(
+			IExtensionsWorkbenchService,
+			new (class extends mock<IExtensionsWorkbenchService>() {
+				override openSearch(searchValue: string): Promise<void> {
+					searches.push(searchValue);
+					return Promise.resolve();
+				}
+			})()
+		);
 
 		await instantiationService.invokeFunction(accessor => new AgentPluginsBrowseCommand().run(accessor));
 

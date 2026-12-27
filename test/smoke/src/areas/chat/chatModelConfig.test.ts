@@ -5,7 +5,18 @@
 
 import * as assert from 'assert';
 import { Application, Chat, Logger } from '../../../../automation';
-import { dumpFailureDiagnostics, getCopilotSmokeTestEnv, getMockLlmServerPath, installAllHandlers, latestUserInputCarriesTag, MOCK_CONFIG_MODEL_DEFAULT_LABEL, MOCK_CONFIG_MODEL_DEFAULT_SECTIONS, MockLlmServer, openLocalChatInChatView, preseedChatExtensionEnablement } from '../../utils';
+import {
+	dumpFailureDiagnostics,
+	getCopilotSmokeTestEnv,
+	getMockLlmServerPath,
+	installAllHandlers,
+	latestUserInputCarriesTag,
+	MOCK_CONFIG_MODEL_DEFAULT_LABEL,
+	MOCK_CONFIG_MODEL_DEFAULT_SECTIONS,
+	MockLlmServer,
+	openLocalChatInChatView,
+	preseedChatExtensionEnablement
+} from '../../utils';
 
 /**
  * A chat request captured by the mock LLM server, exposed via
@@ -78,9 +89,38 @@ const CONFIG_CASES: readonly ConfigCase[] = [
 	// Listed first so the Effort Level picker is still at its schema default
 	// (`medium`): this case leaves the effort untouched and only selects the
 	// context size, verifying that an unmodified picker forwards its default.
-	{ name: 'Default effort (untouched), full context', expectedEffort: 'medium', contextLabel: '1M', expectedCompactThreshold: 829_800, expectedConfigLabel: 'Medium \u00b7 1M', expectedContextWindowLabel: '1M', scenarioId: 'smoke-model-config-default-long', reply: 'MOCKED_MODEL_CONFIG_DEFAULT_LONG' },
-	{ name: 'High effort, full context', effortLabel: 'High', expectedEffort: 'high', contextLabel: '1M', expectedCompactThreshold: 829_800, expectedConfigLabel: 'High \u00b7 1M', expectedContextWindowLabel: '1M', scenarioId: 'smoke-model-config-high-long', reply: 'MOCKED_MODEL_CONFIG_HIGH_LONG' },
-	{ name: 'Medium effort, default context', effortLabel: 'Medium', expectedEffort: 'medium', contextLabel: '272K', expectedCompactThreshold: 244_800, expectedConfigLabel: 'Medium \u00b7 272K', expectedContextWindowLabel: '400K', scenarioId: 'smoke-model-config-medium-default', reply: 'MOCKED_MODEL_CONFIG_MEDIUM_DEFAULT' },
+	{
+		name: 'Default effort (untouched), full context',
+		expectedEffort: 'medium',
+		contextLabel: '1M',
+		expectedCompactThreshold: 829_800,
+		expectedConfigLabel: 'Medium \u00b7 1M',
+		expectedContextWindowLabel: '1M',
+		scenarioId: 'smoke-model-config-default-long',
+		reply: 'MOCKED_MODEL_CONFIG_DEFAULT_LONG'
+	},
+	{
+		name: 'High effort, full context',
+		effortLabel: 'High',
+		expectedEffort: 'high',
+		contextLabel: '1M',
+		expectedCompactThreshold: 829_800,
+		expectedConfigLabel: 'High \u00b7 1M',
+		expectedContextWindowLabel: '1M',
+		scenarioId: 'smoke-model-config-high-long',
+		reply: 'MOCKED_MODEL_CONFIG_HIGH_LONG'
+	},
+	{
+		name: 'Medium effort, default context',
+		effortLabel: 'Medium',
+		expectedEffort: 'medium',
+		contextLabel: '272K',
+		expectedCompactThreshold: 244_800,
+		expectedConfigLabel: 'Medium \u00b7 272K',
+		expectedContextWindowLabel: '400K',
+		scenarioId: 'smoke-model-config-medium-default',
+		reply: 'MOCKED_MODEL_CONFIG_MEDIUM_DEFAULT'
+	}
 ];
 
 /**
@@ -137,7 +177,6 @@ async function sendWarmUpUntilReady(chat: Chat, logger: Logger): Promise<void> {
 }
 
 export function setup(logger: Logger) {
-
 	describe('Chat Model Configuration', function () {
 		this.timeout(5 * 60 * 1000);
 		this.retries(0);
@@ -165,24 +204,28 @@ export function setup(logger: Logger) {
 			logger.log(`[Chat Model Config] mock LLM server started at ${mockServer.url}`);
 		});
 
-		installAllHandlers(logger, opts => {
-			const copilotEnv = getCopilotSmokeTestEnv(mockServer, { userDataDir: opts.userDataDir });
-			return {
-				...opts,
-				extraArgs: [...(opts.extraArgs ?? []), '--log=trace'],
-				extraEnv: {
-					...(opts.extraEnv ?? {}),
-					...copilotEnv,
-				},
-			};
-		}, async app => {
-			// Seed the migration storage key so the from-source built-in
-			// copilot-chat stays enabled on the fresh per-run profile. Without
-			// this, BuiltinChatExtensionEnablementMigration disables it (chat
-			// setup is never "completed" in automation) and the first send fails
-			// through chat-setup's install path before the warm-up retry recovers.
-			await preseedChatExtensionEnablement(app.userDataPath);
-		});
+		installAllHandlers(
+			logger,
+			opts => {
+				const copilotEnv = getCopilotSmokeTestEnv(mockServer, { userDataDir: opts.userDataDir });
+				return {
+					...opts,
+					extraArgs: [...(opts.extraArgs ?? []), '--log=trace'],
+					extraEnv: {
+						...(opts.extraEnv ?? {}),
+						...copilotEnv
+					}
+				};
+			},
+			async app => {
+				// Seed the migration storage key so the from-source built-in
+				// copilot-chat stays enabled on the fresh per-run profile. Without
+				// this, BuiltinChatExtensionEnablementMigration disables it (chat
+				// setup is never "completed" in automation) and the first send fails
+				// through chat-setup's install path before the warm-up retry recovers.
+				await preseedChatExtensionEnablement(app.userDataPath);
+			}
+		);
 
 		before(async function () {
 			const app = this.app as Application;
@@ -203,7 +246,7 @@ export function setup(logger: Logger) {
 				// Enable Responses-API context management so the chosen Context Size
 				// is forwarded as a `compact_threshold`. This is an experiment-based
 				// setting (default off); set it explicitly for a deterministic run.
-				['github.copilot.chat.responsesApiContextManagement.enabled', 'true'],
+				['github.copilot.chat.responsesApiContextManagement.enabled', 'true']
 			]);
 			logger.log(`[Chat Model Config] user settings written`);
 		});
@@ -235,7 +278,7 @@ export function setup(logger: Logger) {
 				// Select the mock model that exposes both configuration pickers.
 				await chat.selectModel(MODEL_NAME);
 			} catch (error) {
-				logger.log(`[Chat Model Config] SETUP FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+				logger.log(`[Chat Model Config] SETUP FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 				await dumpFailureDiagnostics(app, logger, 'Chat Model Configuration');
 				throw error;
 			}
@@ -270,7 +313,7 @@ export function setup(logger: Logger) {
 
 				logger.log(`[Chat Model Config] defaults verified: label='${defaultLabel}', sections=${JSON.stringify(sections)}`);
 			} catch (error) {
-				logger.log(`[Chat Model Config] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+				logger.log(`[Chat Model Config] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 				await dumpFailureDiagnostics(app, logger, 'Chat Model Configuration');
 				throw error;
 			}
@@ -282,7 +325,9 @@ export function setup(logger: Logger) {
 
 			try {
 				for (const testCase of CONFIG_CASES) {
-					logger.log(`[Chat Model Config] case '${testCase.name}': selecting effort='${testCase.effortLabel ?? '(default)'}', context='${testCase.contextLabel}'`);
+					logger.log(
+						`[Chat Model Config] case '${testCase.name}': selecting effort='${testCase.effortLabel ?? '(default)'}', context='${testCase.contextLabel}'`
+					);
 
 					// Select the Effort Level (when the case specifies one) and the
 					// Context Size on the model's details page. Cases without an
@@ -316,10 +361,7 @@ export function setup(logger: Logger) {
 					);
 
 					const requestBody = findResponsesRequest(mockServer.getRequests(), requestsBefore, scenarioTag);
-					assert.ok(
-						requestBody,
-						`Expected a /responses request carrying ${scenarioTag} for '${testCase.name}'.`
-					);
+					assert.ok(requestBody, `Expected a /responses request carrying ${scenarioTag} for '${testCase.name}'.`);
 
 					assert.strictEqual(
 						requestBody.reasoning?.effort,
@@ -346,10 +388,12 @@ export function setup(logger: Logger) {
 						`Expected context-usage gauge denominator='${testCase.expectedContextWindowLabel}' for '${testCase.name}', got '${contextWindowLabel}' (full label '${usageLabel}').`
 					);
 
-					logger.log(`[Chat Model Config] case '${testCase.name}' verified: reasoning.effort='${requestBody.reasoning?.effort}', compact_threshold=${compactThreshold}, contextWindow='${contextWindowLabel}'`);
+					logger.log(
+						`[Chat Model Config] case '${testCase.name}' verified: reasoning.effort='${requestBody.reasoning?.effort}', compact_threshold=${compactThreshold}, contextWindow='${contextWindowLabel}'`
+					);
 				}
 			} catch (error) {
-				logger.log(`[Chat Model Config] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+				logger.log(`[Chat Model Config] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 				await dumpFailureDiagnostics(app, logger, 'Chat Model Configuration');
 				throw error;
 			} finally {

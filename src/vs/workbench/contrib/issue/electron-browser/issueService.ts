@@ -18,7 +18,23 @@ import { INotificationService } from '../../../../platform/notification/common/n
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { logSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { buttonBackground, buttonForeground, buttonHoverBackground, foreground, inputActiveOptionBorder, inputBackground, inputBorder, inputForeground, inputValidationErrorBackground, inputValidationErrorBorder, inputValidationErrorForeground, scrollbarSliderActiveBackground, scrollbarSliderHoverBackground, textLinkActiveForeground, textLinkForeground } from '../../../../platform/theme/common/colorRegistry.js';
+import {
+	buttonBackground,
+	buttonForeground,
+	buttonHoverBackground,
+	foreground,
+	inputActiveOptionBorder,
+	inputBackground,
+	inputBorder,
+	inputForeground,
+	inputValidationErrorBackground,
+	inputValidationErrorBorder,
+	inputValidationErrorForeground,
+	scrollbarSliderActiveBackground,
+	scrollbarSliderHoverBackground,
+	textLinkActiveForeground,
+	textLinkForeground
+} from '../../../../platform/theme/common/colorRegistry.js';
 import { IColorTheme, IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
 import { SIDE_BAR_BACKGROUND } from '../../../common/theme.js';
@@ -48,19 +64,34 @@ export class NativeIssueService implements IWorkbenchIssueService {
 		@IProductService private readonly productService: IProductService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILogService private readonly logService: ILogService,
-		@INotificationService private readonly notificationService: INotificationService,
-	) { }
+		@INotificationService private readonly notificationService: INotificationService
+	) {}
 
 	async openReporter(dataOverrides: Partial<IssueReporterData> = {}): Promise<void> {
 		const useWizard = this.configurationService.getValue<boolean>('issueReporter.wizard.enabled');
-		if (useWizard && !dataOverrides.extensionId && dataOverrides.issueSource !== IssueSource.Extension && dataOverrides.issueSource !== IssueSource.Marketplace
-			&& isPublicVSCodeIssueUrl(URI.revive(dataOverrides.uri)?.toString() ?? this.productService.reportIssueUrl)) {
+		if (
+			useWizard &&
+			!dataOverrides.extensionId &&
+			dataOverrides.issueSource !== IssueSource.Extension &&
+			dataOverrides.issueSource !== IssueSource.Marketplace &&
+			isPublicVSCodeIssueUrl(URI.revive(dataOverrides.uri)?.toString() ?? this.productService.reportIssueUrl)
+		) {
 			logSettingExperimentTrigger(this.telemetryService, issueReporterAdditionalRepositoriesSettingId);
 			try {
-				dataOverrides = { ...dataOverrides, additionalRepositories: parseIssueReporterRepositories(this.configurationService.getValue<unknown>(issueReporterAdditionalRepositoriesSettingId)) };
+				dataOverrides = {
+					...dataOverrides,
+					additionalRepositories: parseIssueReporterRepositories(
+						this.configurationService.getValue<unknown>(issueReporterAdditionalRepositoriesSettingId)
+					)
+				};
 			} catch (error) {
 				this.logService.error('[IssueReporter] Invalid additional repositories setting.', error);
-				this.notificationService.warn(localize('invalidAdditionalRepositories', "The issueReporter.additionalRepositories setting must be an array of GitHub repositories in owner/repo format. Additional destinations were not loaded."));
+				this.notificationService.warn(
+					localize(
+						'invalidAdditionalRepositories',
+						'The issueReporter.additionalRepositories setting must be an array of GitHub repositories in owner/repo format. Additional destinations were not loaded.'
+					)
+				);
 				dataOverrides = { ...dataOverrides, additionalRepositories: [] };
 			}
 		}
@@ -78,24 +109,33 @@ export class NativeIssueService implements IWorkbenchIssueService {
 		const theme = this.themeService.getColorTheme();
 		const extensionsLoaded = new DeferredPromise<void>();
 		const dataComplete = new DeferredPromise<void>();
-		const issueReporterData: IssueReporterData = Object.assign({
-			styles: getIssueReporterStyles(theme),
-			zoomLevel: getZoomLevel(mainWindow),
-			enabledExtensions: [],
-			whenExtensionsLoaded: extensionsLoaded.p,
-			whenDataComplete: dataComplete.p,
-			restrictedMode: !this.workspaceTrustManagementService.isWorkspaceTrusted(),
-			isInstallationPure: true,
-			isSessionsWindow: this.environmentService.isSessionsWindow,
-			githubAccessToken: '',
-			getGitHubAccessToken: dataOverrides.githubAccessToken === undefined ? async () => {
-				const sessions = await this.authenticationService.getSessions('github');
-				return sessions.find(session => session.scopes.includes('repo'))?.accessToken ?? '';
-			} : undefined,
-		}, dataOverrides);
+		const issueReporterData: IssueReporterData = Object.assign(
+			{
+				styles: getIssueReporterStyles(theme),
+				zoomLevel: getZoomLevel(mainWindow),
+				enabledExtensions: [],
+				whenExtensionsLoaded: extensionsLoaded.p,
+				whenDataComplete: dataComplete.p,
+				restrictedMode: !this.workspaceTrustManagementService.isWorkspaceTrusted(),
+				isInstallationPure: true,
+				isSessionsWindow: this.environmentService.isSessionsWindow,
+				githubAccessToken: '',
+				getGitHubAccessToken:
+					dataOverrides.githubAccessToken === undefined
+						? async () => {
+								const sessions = await this.authenticationService.getSessions('github');
+								return sessions.find(session => session.scopes.includes('repo'))?.accessToken ?? '';
+							}
+						: undefined
+			},
+			dataOverrides
+		);
 
 		const openPromise = this.issueFormService.openReporter(issueReporterData);
-		this.populateReporterDataAsync(issueReporterData, dataOverrides, extensionsLoaded).then(() => dataComplete.complete(), () => dataComplete.complete());
+		this.populateReporterDataAsync(issueReporterData, dataOverrides, extensionsLoaded).then(
+			() => dataComplete.complete(),
+			() => dataComplete.complete()
+		);
 		return openPromise;
 	}
 
@@ -103,27 +143,32 @@ export class NativeIssueService implements IWorkbenchIssueService {
 		const extensionData: IssueReporterExtensionData[] = [];
 		try {
 			const extensions = await this.extensionManagementService.getInstalled();
-			const enabledExtensions = extensions.filter(extension => this.extensionEnablementService.isEnabled(extension) || (dataOverrides.extensionId && extension.identifier.id === dataOverrides.extensionId));
-			extensionData.push(...enabledExtensions.map((extension): IssueReporterExtensionData => {
-				const { manifest } = extension;
-				const manifestKeys = manifest.contributes ? Object.keys(manifest.contributes) : [];
-				const isTheme = !manifest.main && !manifest.browser && manifestKeys.length === 1 && manifestKeys[0] === 'themes';
-				const isBuiltin = extension.type === ExtensionType.System;
-				return {
-					name: manifest.name,
-					publisher: manifest.publisher,
-					version: manifest.version,
-					repositoryUrl: manifest.repository && manifest.repository.url,
-					bugsUrl: manifest.bugs && manifest.bugs.url,
-					displayName: manifest.displayName,
-					id: extension.identifier.id,
-					data: dataOverrides.data,
-					uri: dataOverrides.uri,
-					isTheme,
-					isBuiltin,
-					extensionData: 'Extensions data loading',
-				};
-			}));
+			const enabledExtensions = extensions.filter(
+				extension =>
+					this.extensionEnablementService.isEnabled(extension) || (dataOverrides.extensionId && extension.identifier.id === dataOverrides.extensionId)
+			);
+			extensionData.push(
+				...enabledExtensions.map((extension): IssueReporterExtensionData => {
+					const { manifest } = extension;
+					const manifestKeys = manifest.contributes ? Object.keys(manifest.contributes) : [];
+					const isTheme = !manifest.main && !manifest.browser && manifestKeys.length === 1 && manifestKeys[0] === 'themes';
+					const isBuiltin = extension.type === ExtensionType.System;
+					return {
+						name: manifest.name,
+						publisher: manifest.publisher,
+						version: manifest.version,
+						repositoryUrl: manifest.repository && manifest.repository.url,
+						bugsUrl: manifest.bugs && manifest.bugs.url,
+						displayName: manifest.displayName,
+						id: extension.identifier.id,
+						data: dataOverrides.data,
+						uri: dataOverrides.uri,
+						isTheme,
+						isBuiltin,
+						extensionData: 'Extensions data loading'
+					};
+				})
+			);
 		} catch (e) {
 			// Surface the load failure in the issue body so triage doesn't mistake an
 			// empty list for "no extensions installed".
@@ -137,7 +182,7 @@ export class NativeIssueService implements IWorkbenchIssueService {
 				displayName: undefined,
 				repositoryUrl: undefined,
 				bugsUrl: undefined,
-				extensionData: `Extensions could not be loaded: ${e instanceof Error ? e.message : String(e)}`,
+				extensionData: `Extensions could not be loaded: ${e instanceof Error ? e.message : String(e)}`
 			});
 		}
 
@@ -147,9 +192,9 @@ export class NativeIssueService implements IWorkbenchIssueService {
 		let githubAuthorization: GitHubAuthorizationContext | undefined;
 		try {
 			const githubSessions = await this.authenticationService.getSessions('github');
-			const session = githubSessions.find(session => dataOverrides.githubAccessToken === undefined
-				? session.scopes.includes('repo')
-				: session.accessToken === dataOverrides.githubAccessToken);
+			const session = githubSessions.find(session =>
+				dataOverrides.githubAccessToken === undefined ? session.scopes.includes('repo') : session.accessToken === dataOverrides.githubAccessToken
+			);
 			githubAccessToken = session?.accessToken ?? '';
 			githubAuthorization = session && toGitHubAuthorizationContext('github', session);
 		} catch (e) {
@@ -164,26 +209,36 @@ export class NativeIssueService implements IWorkbenchIssueService {
 		}
 
 		const theme = this.themeService.getColorTheme();
-		const issueReporterData: IssueReporterData = Object.assign({
-			styles: getIssueReporterStyles(theme),
-			zoomLevel: getZoomLevel(mainWindow),
-			enabledExtensions: extensionData,
-			experiments: experiments?.join('\n'),
-			restrictedMode: !this.workspaceTrustManagementService.isWorkspaceTrusted(),
-			isInstallationPure,
-			isSessionsWindow: this.environmentService.isSessionsWindow,
-			githubAccessToken,
-			githubAuthorization,
-		}, dataOverrides);
+		const issueReporterData: IssueReporterData = Object.assign(
+			{
+				styles: getIssueReporterStyles(theme),
+				zoomLevel: getZoomLevel(mainWindow),
+				enabledExtensions: extensionData,
+				experiments: experiments?.join('\n'),
+				restrictedMode: !this.workspaceTrustManagementService.isWorkspaceTrusted(),
+				isInstallationPure,
+				isSessionsWindow: this.environmentService.isSessionsWindow,
+				githubAccessToken,
+				githubAuthorization
+			},
+			dataOverrides
+		);
 
 		return this.issueFormService.openReporter(issueReporterData);
 	}
 
-	private async populateReporterDataAsync(data: IssueReporterData, dataOverrides: Partial<IssueReporterData>, extensionsLoaded?: DeferredPromise<void>): Promise<void> {
+	private async populateReporterDataAsync(
+		data: IssueReporterData,
+		dataOverrides: Partial<IssueReporterData>,
+		extensionsLoaded?: DeferredPromise<void>
+	): Promise<void> {
 		// Extensions
 		try {
 			const extensions = await this.extensionManagementService.getInstalled();
-			const enabledExtensions = extensions.filter(extension => this.extensionEnablementService.isEnabled(extension) || (dataOverrides.extensionId && extension.identifier.id === dataOverrides.extensionId));
+			const enabledExtensions = extensions.filter(
+				extension =>
+					this.extensionEnablementService.isEnabled(extension) || (dataOverrides.extensionId && extension.identifier.id === dataOverrides.extensionId)
+			);
 			data.enabledExtensions = enabledExtensions.map((extension): IssueReporterExtensionData => {
 				const { manifest } = extension;
 				const manifestKeys = manifest.contributes ? Object.keys(manifest.contributes) : [];
@@ -203,7 +258,7 @@ export class NativeIssueService implements IWorkbenchIssueService {
 					privateUri: isSelectedExtension ? dataOverrides.privateUri : undefined,
 					isTheme,
 					isBuiltin,
-					extensionData: 'Extensions data loading',
+					extensionData: 'Extensions data loading'
 				};
 			});
 		} catch (e) {
@@ -236,7 +291,6 @@ export class NativeIssueService implements IWorkbenchIssueService {
 			// Ignore
 		}
 	}
-
 }
 
 export function getIssueReporterStyles(theme: IColorTheme): IssueReporterStyles {
@@ -257,7 +311,7 @@ export function getIssueReporterStyles(theme: IColorTheme): IssueReporterStyles 
 		buttonHoverBackground: getColor(theme, buttonHoverBackground),
 		sliderActiveColor: getColor(theme, scrollbarSliderActiveBackground),
 		sliderBackgroundColor: getColor(theme, SIDE_BAR_BACKGROUND),
-		sliderHoverColor: getColor(theme, scrollbarSliderHoverBackground),
+		sliderHoverColor: getColor(theme, scrollbarSliderHoverBackground)
 	};
 }
 

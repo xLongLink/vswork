@@ -17,32 +17,40 @@ import { readUnifiedConfig } from '../utils/configuration';
 
 function getSymbolKind(item: Proto.NavtoItem): vscode.SymbolKind {
 	switch (item.kind) {
-		case PConst.Kind.method: return vscode.SymbolKind.Method;
-		case PConst.Kind.enum: return vscode.SymbolKind.Enum;
-		case PConst.Kind.enumMember: return vscode.SymbolKind.EnumMember;
-		case PConst.Kind.function: return vscode.SymbolKind.Function;
-		case PConst.Kind.class: return vscode.SymbolKind.Class;
-		case PConst.Kind.interface: return vscode.SymbolKind.Interface;
-		case PConst.Kind.type: return vscode.SymbolKind.Class;
-		case PConst.Kind.memberVariable: return vscode.SymbolKind.Field;
-		case PConst.Kind.memberGetAccessor: return vscode.SymbolKind.Field;
-		case PConst.Kind.memberSetAccessor: return vscode.SymbolKind.Field;
-		case PConst.Kind.variable: return vscode.SymbolKind.Variable;
-		default: return vscode.SymbolKind.Variable;
+		case PConst.Kind.method:
+			return vscode.SymbolKind.Method;
+		case PConst.Kind.enum:
+			return vscode.SymbolKind.Enum;
+		case PConst.Kind.enumMember:
+			return vscode.SymbolKind.EnumMember;
+		case PConst.Kind.function:
+			return vscode.SymbolKind.Function;
+		case PConst.Kind.class:
+			return vscode.SymbolKind.Class;
+		case PConst.Kind.interface:
+			return vscode.SymbolKind.Interface;
+		case PConst.Kind.type:
+			return vscode.SymbolKind.Class;
+		case PConst.Kind.memberVariable:
+			return vscode.SymbolKind.Field;
+		case PConst.Kind.memberGetAccessor:
+			return vscode.SymbolKind.Field;
+		case PConst.Kind.memberSetAccessor:
+			return vscode.SymbolKind.Field;
+		case PConst.Kind.variable:
+			return vscode.SymbolKind.Variable;
+		default:
+			return vscode.SymbolKind.Variable;
 	}
 }
 
 class TypeScriptWorkspaceSymbolProvider implements vscode.WorkspaceSymbolProvider {
-
 	public constructor(
 		private readonly client: ITypeScriptServiceClient,
-		private readonly modeIds: readonly string[],
-	) { }
+		private readonly modeIds: readonly string[]
+	) {}
 
-	public async provideWorkspaceSymbols(
-		search: string,
-		token: vscode.CancellationToken
-	): Promise<vscode.SymbolInformation[]> {
+	public async provideWorkspaceSymbols(search: string, token: vscode.CancellationToken): Promise<vscode.SymbolInformation[]> {
 		let file: string | undefined;
 		if (this.searchAllOpenProjects) {
 			file = undefined;
@@ -58,7 +66,7 @@ class TypeScriptWorkspaceSymbolProvider implements vscode.WorkspaceSymbolProvide
 		const args: Proto.NavtoRequestArgs = {
 			file,
 			searchValue: search,
-			maxResultCount: 256,
+			maxResultCount: 256
 		};
 
 		const response = await this.client.execute('navto', args, token);
@@ -70,8 +78,10 @@ class TypeScriptWorkspaceSymbolProvider implements vscode.WorkspaceSymbolProvide
 	}
 
 	private get searchAllOpenProjects() {
-		return this.client.apiVersion.gte(API.v390)
-			&& readUnifiedConfig<string>('workspaceSymbols.scope', 'allOpenProjects', { scope: null, fallbackSection: 'typescript' }) === 'allOpenProjects';
+		return (
+			this.client.apiVersion.gte(API.v390) &&
+			readUnifiedConfig<string>('workspaceSymbols.scope', 'allOpenProjects', { scope: null, fallbackSection: 'typescript' }) === 'allOpenProjects'
+		);
 	}
 
 	private async toOpenedFiledPath(document: vscode.TextDocument) {
@@ -100,11 +110,7 @@ class TypeScriptWorkspaceSymbolProvider implements vscode.WorkspaceSymbolProvide
 		}
 
 		const label = TypeScriptWorkspaceSymbolProvider.getLabel(item);
-		const info = new vscode.SymbolInformation(
-			label,
-			getSymbolKind(item),
-			item.containerName || '',
-			typeConverters.Location.fromTextSpan(uri, item));
+		const info = new vscode.SymbolInformation(label, getSymbolKind(item), item.containerName || '', typeConverters.Location.fromTextSpan(uri, item));
 		const kindModifiers = item.kindModifiers ? parseKindModifier(item.kindModifiers) : undefined;
 		if (kindModifiers?.has(PConst.KindModifiers.deprecated)) {
 			info.tags = [vscode.SymbolTag.Deprecated];
@@ -142,10 +148,6 @@ class TypeScriptWorkspaceSymbolProvider implements vscode.WorkspaceSymbolProvide
 	}
 }
 
-export function register(
-	client: ITypeScriptServiceClient,
-	modeIds: readonly string[],
-) {
-	return vscode.languages.registerWorkspaceSymbolProvider(
-		new TypeScriptWorkspaceSymbolProvider(client, modeIds));
+export function register(client: ITypeScriptServiceClient, modeIds: readonly string[]) {
+	return vscode.languages.registerWorkspaceSymbolProvider(new TypeScriptWorkspaceSymbolProvider(client, modeIds));
 }

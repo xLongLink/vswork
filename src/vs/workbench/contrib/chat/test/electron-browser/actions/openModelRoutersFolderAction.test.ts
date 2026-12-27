@@ -35,7 +35,14 @@ suite('Open Model Routers Folder', () => {
 		}
 		instantiationService.stub(IFileService, fileService);
 		instantiationService.stub(IPathService, upcastPartial<IPathService>({ userHome }));
-		instantiationService.stub(INativeHostService, upcastPartial<INativeHostService>({ showItemInFolder: async path => { shown.push(path); } }));
+		instantiationService.stub(
+			INativeHostService,
+			upcastPartial<INativeHostService>({
+				showItemInFolder: async path => {
+					shown.push(path);
+				}
+			})
+		);
 		const run = () => instantiationService.invokeFunction(accessor => new OpenModelRoutersFolderAction().run(accessor));
 		const folder = joinPath(home, '.agents', 'model-routers');
 

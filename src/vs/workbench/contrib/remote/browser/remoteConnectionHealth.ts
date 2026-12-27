@@ -20,13 +20,11 @@ import { Codicon } from '../../../../base/common/codicons.js';
 import Severity from '../../../../base/common/severity.js';
 import { ILinkDescriptor } from '../../../../platform/opener/browser/link.js';
 
-
 const REMOTE_UNSUPPORTED_CONNECTION_CHOICE_KEY = 'remote.unsupportedConnectionChoice';
 const BANNER_REMOTE_UNSUPPORTED_CONNECTION_DISMISSED_KEY = 'workbench.banner.remote.unsupportedConnection.dismissed';
 const BANNER_REMOTE_ARM32_DEPRECATION_DISMISSED_KEY = 'workbench.banner.remote.arm32Deprecation.dismissed';
 
 export class InitialRemoteConnectionHealthContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.initialRemoteConnectionHealth';
 
 	constructor(
@@ -38,7 +36,7 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
 		@IOpenerService private readonly openerService: IOpenerService,
 		@IHostService private readonly hostService: IHostService,
 		@IStorageService private readonly storageService: IStorageService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		if (this._environmentService.remoteAuthority) {
 			this._checkInitialRemoteConnectionHealth();
@@ -54,22 +52,25 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
 
 		const { result, checkboxChecked } = await this.dialogService.prompt<ConnectionChoice>({
 			type: Severity.Warning,
-			message: localize('unsupportedGlibcWarning', "You are about to connect to an OS version that is unsupported by {0}.", this.productService.nameLong),
+			message: localize('unsupportedGlibcWarning', 'You are about to connect to an OS version that is unsupported by {0}.', this.productService.nameLong),
 			buttons: [
 				{
-					label: localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, "&&Allow"),
+					label: localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, '&&Allow'),
 					run: () => ConnectionChoice.Allow
 				},
 				{
-					label: localize({ key: 'learnMore', comment: ['&& denotes a mnemonic'] }, "&&Learn More"),
-					run: async () => { await this.openerService.open('https://aka.ms/vscode-remote/faq/old-linux'); return ConnectionChoice.LearnMore; }
+					label: localize({ key: 'learnMore', comment: ['&& denotes a mnemonic'] }, '&&Learn More'),
+					run: async () => {
+						await this.openerService.open('https://aka.ms/vscode-remote/faq/old-linux');
+						return ConnectionChoice.LearnMore;
+					}
 				}
 			],
 			cancelButton: {
 				run: () => ConnectionChoice.Cancel
 			},
 			checkbox: {
-				label: localize('remember', "Do not show again"),
+				label: localize('remember', 'Do not show again')
 			}
 		});
 
@@ -79,7 +80,12 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
 
 		const allowed = result === ConnectionChoice.Allow;
 		if (allowed && checkboxChecked) {
-			this.storageService.store(`${REMOTE_UNSUPPORTED_CONNECTION_CHOICE_KEY}.${this._environmentService.remoteAuthority}`, allowed, StorageScope.PROFILE, StorageTarget.MACHINE);
+			this.storageService.store(
+				`${REMOTE_UNSUPPORTED_CONNECTION_CHOICE_KEY}.${this._environmentService.remoteAuthority}`,
+				allowed,
+				StorageScope.PROFILE,
+				StorageTarget.MACHINE
+			);
 		}
 
 		return allowed;
@@ -91,7 +97,10 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
 			const isArm32Server = environment?.os === OperatingSystem.Linux && environment.arch === 'arm';
 
 			if (environment && environment.isUnsupportedGlibc) {
-				let allowed = this.storageService.getBoolean(`${REMOTE_UNSUPPORTED_CONNECTION_CHOICE_KEY}.${this._environmentService.remoteAuthority}`, StorageScope.PROFILE);
+				let allowed = this.storageService.getBoolean(
+					`${REMOTE_UNSUPPORTED_CONNECTION_CHOICE_KEY}.${this._environmentService.remoteAuthority}`,
+					StorageScope.PROFILE
+				);
 				if (allowed === undefined) {
 					allowed = await this._confirmConnection();
 				}
@@ -99,10 +108,14 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
 					this._showVersionedBanner(
 						'unsupportedGlibcWarning.banner',
 						BANNER_REMOTE_UNSUPPORTED_CONNECTION_DISMISSED_KEY,
-						localize('unsupportedGlibcWarning.banner', "You are connected to an OS version that is unsupported by {0}.", this.productService.nameLong),
+						localize(
+							'unsupportedGlibcWarning.banner',
+							'You are connected to an OS version that is unsupported by {0}.',
+							this.productService.nameLong
+						),
 						[
 							{
-								label: localize('unsupportedGlibcBannerLearnMore', "Learn More"),
+								label: localize('unsupportedGlibcBannerLearnMore', 'Learn More'),
 								href: 'https://aka.ms/vscode-remote/faq/old-linux'
 							}
 						]
@@ -117,10 +130,14 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
 				this._showVersionedBanner(
 					'arm32ServerDeprecation.banner',
 					BANNER_REMOTE_ARM32_DEPRECATION_DISMISSED_KEY,
-					localize('arm32ServerDeprecation.banner', "Support for 32-bit ARM remote servers is deprecated and will be removed in a future release of {0}.", this.productService.nameLong),
+					localize(
+						'arm32ServerDeprecation.banner',
+						'Support for 32-bit ARM remote servers is deprecated and will be removed in a future release of {0}.',
+						this.productService.nameLong
+					),
 					[
 						{
-							label: localize('arm32ServerDeprecationBannerLearnMore', "Learn More"),
+							label: localize('arm32ServerDeprecationBannerLearnMore', 'Learn More'),
 							href: 'https://aka.ms/vscode-remote-linux-arm-32-eol'
 						}
 					]
@@ -149,9 +166,7 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
 			});
 
 			await this._measureExtHostLatency();
-
 		} catch (err) {
-
 			type RemoteConnectionFailureClassification = {
 				owner: 'alexdima';
 				comment: 'The initial connection failed';
@@ -172,14 +187,15 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
 				remoteName: getRemoteName(this._environmentService.remoteAuthority),
 				message: err ? err.message : ''
 			});
-
 		}
 	}
 
 	private _showVersionedBanner(id: string, storageKey: string, message: string, actions?: ReadonlyArray<ILinkDescriptor>): void {
 		const bannerDismissedVersion = this.storageService.get(storageKey, StorageScope.PROFILE) ?? '';
 		// Ignore patch versions and dismiss the banner if the major and minor versions match.
-		const shouldShowBanner = bannerDismissedVersion.slice(0, bannerDismissedVersion.lastIndexOf('.')) !== this.productService.version.slice(0, this.productService.version.lastIndexOf('.'));
+		const shouldShowBanner =
+			bannerDismissedVersion.slice(0, bannerDismissedVersion.lastIndexOf('.')) !==
+			this.productService.version.slice(0, this.productService.version.lastIndexOf('.'));
 		if (!shouldShowBanner) {
 			return;
 		}
@@ -189,7 +205,7 @@ export class InitialRemoteConnectionHealthContribution implements IWorkbenchCont
 			message,
 			actions,
 			icon: Codicon.warning,
-			closeLabel: localize('remoteBannerDoNotShowAgainThisVersion', "Do not show again in v{0}", this.productService.version),
+			closeLabel: localize('remoteBannerDoNotShowAgainThisVersion', 'Do not show again in v{0}', this.productService.version),
 			onClose: () => {
 				this.storageService.store(storageKey, this.productService.version, StorageScope.PROFILE, StorageTarget.MACHINE);
 			}

@@ -25,20 +25,26 @@ export function createCombinedWorkspaceEdit(uri: URI, ranges: readonly Range[], 
 
 	return {
 		edits: [
-			...ranges.map(range =>
-				new ResourceTextEdit(uri,
-					{ range, text: typeof edit.insertText === 'string' ? SnippetParser.escape(edit.insertText) + '$0' : edit.insertText.snippet, insertAsSnippet: true }
-				)),
+			...ranges.map(
+				range =>
+					new ResourceTextEdit(uri, {
+						range,
+						text: typeof edit.insertText === 'string' ? SnippetParser.escape(edit.insertText) + '$0' : edit.insertText.snippet,
+						insertAsSnippet: true
+					})
+			),
 			...(edit.additionalEdit?.edits ?? [])
 		]
 	};
 }
 
-export function sortEditsByYieldTo<T extends {
-	readonly kind: HierarchicalKind | undefined;
-	readonly handledMimeType?: string;
-	readonly yieldTo?: readonly DropYieldTo[];
-}>(edits: readonly T[]): T[] {
+export function sortEditsByYieldTo<
+	T extends {
+		readonly kind: HierarchicalKind | undefined;
+		readonly handledMimeType?: string;
+		readonly yieldTo?: readonly DropYieldTo[];
+	}
+>(edits: readonly T[]): T[] {
 	function yieldsTo(yTo: DropYieldTo, other: T): boolean {
 		if (hasKey(yTo, { mimeType: true })) {
 			return yTo.mimeType === other.handledMimeType;

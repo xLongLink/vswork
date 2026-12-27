@@ -43,10 +43,7 @@ export class ContributedStatusBarItemController extends Disposable implements IN
 		itemsToUpdate.forEach(handle => this._visibleCells.get(handle)?.update());
 	}
 
-	private _updateVisibleCells(e: {
-		added: ICellViewModel[];
-		removed: { handle: number }[];
-	}): void {
+	private _updateVisibleCells(e: { added: ICellViewModel[]; removed: { handle: number }[] }): void {
 		const vm = this._notebookEditor.getViewModel();
 		if (!vm) {
 			return;
@@ -114,7 +111,7 @@ class CellStatusBarHelper extends Disposable {
 		const viewType = this._notebookViewModel.notebookDocument.viewType;
 
 		this._activeToken?.dispose(true);
-		const tokenSource = this._activeToken = new CancellationTokenSource();
+		const tokenSource = (this._activeToken = new CancellationTokenSource());
 		const itemLists = await this._notebookCellStatusBarService.getStatusBarItemsForCell(docUri, cellIndex, viewType, tokenSource.token);
 		if (tokenSource.token.isCancellationRequested) {
 			itemLists.forEach(itemList => itemList.dispose && itemList.dispose());

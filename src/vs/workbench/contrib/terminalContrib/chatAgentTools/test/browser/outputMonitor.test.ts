@@ -4,7 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as assert from 'assert';
-import { detectsGenericPressAnyKeyPattern, detectsHighConfidenceInputPattern, detectsInputRequiredPattern, detectsLikelyInputRequiredPattern, detectsNonInteractiveHelpPattern, detectsSensitiveInputPrompt, detectsVSCodeTaskFinishMessage, getLastLine, matchTerminalPromptOption, OutputMonitor } from '../../browser/tools/monitoring/outputMonitor.js';
+import {
+	detectsGenericPressAnyKeyPattern,
+	detectsHighConfidenceInputPattern,
+	detectsInputRequiredPattern,
+	detectsLikelyInputRequiredPattern,
+	detectsNonInteractiveHelpPattern,
+	detectsSensitiveInputPrompt,
+	detectsVSCodeTaskFinishMessage,
+	getLastLine,
+	matchTerminalPromptOption,
+	OutputMonitor
+} from '../../browser/tools/monitoring/outputMonitor.js';
 import { CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { IExecution, IPollingResult, OutputMonitorState } from '../../browser/tools/monitoring/types.js';
@@ -40,9 +51,9 @@ suite('OutputMonitor', () => {
 				onDidInputData: dataEmitter.event,
 				onDisposed: Event.None,
 				onData: dataEmitter.event,
-				focus: () => { },
+				focus: () => {},
 				// eslint-disable-next-line local/code-no-any-casts
-				registerMarker: () => ({ id: 1 } as any)
+				registerMarker: () => ({ id: 1 }) as any
 			},
 			sessionResource: LocalChatSessionUri.forSession('1')
 		};
@@ -147,14 +158,7 @@ suite('OutputMonitor', () => {
 			};
 
 			monitor = store.add(
-				instantiationService.createInstance(
-					OutputMonitor,
-					execution,
-					timeoutThenIdle,
-					createTestContext('1'),
-					cts.token,
-					'test command'
-				)
+				instantiationService.createInstance(OutputMonitor, execution, timeoutThenIdle, createTestContext('1'), cts.token, 'test command')
 			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
@@ -172,7 +176,11 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 			const pollingResult = monitor.pollingResult;
@@ -190,7 +198,11 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 			const pollingResult = monitor.pollingResult;
@@ -208,7 +220,11 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 			const pollingResult = monitor.pollingResult;
@@ -226,7 +242,11 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 			assert.strictEqual(inputNeededFired, false, 'onDidDetectInputNeeded should not fire for non-input output');
@@ -247,7 +267,11 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 			assert.strictEqual(inputNeededFired, false, 'log-shaped output ending in ": " must not raise the input-needed wrapper');
@@ -260,7 +284,11 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 			assert.strictEqual(inputNeededFired, false, 'log-shaped output ending in "? " must not raise the input-needed wrapper');
@@ -277,7 +305,11 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 			assert.strictEqual(inputNeededFired, false, 'oh-my-zsh shell prompts must not raise the input-needed wrapper');
@@ -299,7 +331,11 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 			assert.strictEqual(inputNeededFired, true, 'broad pattern under isActive===true must fire onDidDetectInputNeeded');
@@ -337,7 +373,7 @@ suite('OutputMonitor', () => {
 			execution.getOutput = () => 'Enter your name: ';
 			execution.instance = {
 				...execution.instance,
-				onDidInputData: inputEmitter.event,
+				onDidInputData: inputEmitter.event
 			};
 			// `isActive` is called by both `_waitForIdle` (per-poll) and
 			// `_handleIdleState` (once per visit, on the broad branch).
@@ -370,10 +406,18 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
-			assert.strictEqual(inputNeededFired, false, 'must re-check user-input guard after the isActive() await; firing here would re-pause the agent on input the user already provided');
+			assert.strictEqual(
+				inputNeededFired,
+				false,
+				'must re-check user-input guard after the isActive() await; firing here would re-pause the agent on input the user already provided'
+			);
 			// Sanity: we MUST have entered the broad-pattern branch's
 			// `await isActive()` for this test to mean anything. Without
 			// at least one call we'd be passing trivially via the
@@ -390,8 +434,16 @@ suite('OutputMonitor', () => {
 
 			let inputNeededFired = false;
 			let sensitiveFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
-			store.add(monitor.onDidDetectSensitiveInputNeeded(() => { sensitiveFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
+			store.add(
+				monitor.onDidDetectSensitiveInputNeeded(() => {
+					sensitiveFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 
@@ -403,12 +455,29 @@ suite('OutputMonitor', () => {
 	test('sudo -S password prompt fires onDidDetectInputNeeded and not onDidDetectSensitiveInputNeeded', async () => {
 		return runWithFakedTimers({}, async () => {
 			execution.getOutput = () => '[sudo] password for jdoe: ';
-			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'ssh host && echo hunter2 | sudo -S systemctl restart myservice'));
+			monitor = store.add(
+				instantiationService.createInstance(
+					OutputMonitor,
+					execution,
+					undefined,
+					createTestContext('1'),
+					cts.token,
+					'ssh host && echo hunter2 | sudo -S systemctl restart myservice'
+				)
+			);
 
 			let inputNeededFired = false;
 			let sensitiveFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
-			store.add(monitor.onDidDetectSensitiveInputNeeded(() => { sensitiveFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
+			store.add(
+				monitor.onDidDetectSensitiveInputNeeded(() => {
+					sensitiveFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 
@@ -420,12 +489,22 @@ suite('OutputMonitor', () => {
 	test('plain sudo password prompt still fires onDidDetectSensitiveInputNeeded', async () => {
 		return runWithFakedTimers({}, async () => {
 			execution.getOutput = () => '[sudo] password for jdoe: ';
-			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'sudo systemctl restart myservice'));
+			monitor = store.add(
+				instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'sudo systemctl restart myservice')
+			);
 
 			let inputNeededFired = false;
 			let sensitiveFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
-			store.add(monitor.onDidDetectSensitiveInputNeeded(() => { sensitiveFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
+			store.add(
+				monitor.onDidDetectSensitiveInputNeeded(() => {
+					sensitiveFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 
@@ -463,7 +542,11 @@ suite('OutputMonitor', () => {
 			monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
 
 			let inputNeededFired = false;
-			store.add(monitor.onDidDetectInputNeeded(() => { inputNeededFired = true; }));
+			store.add(
+				monitor.onDidDetectInputNeeded(() => {
+					inputNeededFired = true;
+				})
+			);
 
 			await Event.toPromise(monitor.onDidFinishCommand);
 			assert.strictEqual(inputNeededFired, true, 'onDidDetectInputNeeded should fire on extended timeout with active process');
@@ -543,25 +626,13 @@ suite('OutputMonitor', () => {
 		});
 
 		test('detects PowerShell multi-option confirmation line', () => {
-			assert.strictEqual(
-				detectsInputRequiredPattern('[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"): '),
-				true
-			);
+			assert.strictEqual(detectsInputRequiredPattern('[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"): '), true);
 			// also matches without default suffix
-			assert.strictEqual(
-				detectsInputRequiredPattern('[Y] Yes  [N] No '),
-				true
-			);
+			assert.strictEqual(detectsInputRequiredPattern('[Y] Yes  [N] No '), true);
 
 			// No match if there's a response already
-			assert.strictEqual(
-				detectsInputRequiredPattern('[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"): Y'),
-				false
-			);
-			assert.strictEqual(
-				detectsInputRequiredPattern('[Y] Yes  [N] No N'),
-				false
-			);
+			assert.strictEqual(detectsInputRequiredPattern('[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"): Y'), false);
+			assert.strictEqual(detectsInputRequiredPattern('[Y] Yes  [N] No N'), false);
 		});
 		test('PowerShell regex does not cause catastrophic backtracking (ReDoS)', () => {
 			// Pathological input: many spaces not followed by a bracket.
@@ -715,14 +786,7 @@ suite('OutputMonitor', () => {
 			// strict path is a superset of the high-confidence path; if a future regex
 			// change in detectsHighConfidenceInputPattern breaks this, both call sites
 			// (`_handleIdleState`) regress simultaneously and we want to know.
-			const strictSet = [
-				'Continue? (y/N) ',
-				'Overwrite file? [Y/n] ',
-				'Password: ',
-				'Press any key to continue...',
-				'package name: (test) ',
-				'(END)',
-			];
+			const strictSet = ['Continue? (y/N) ', 'Overwrite file? [Y/n] ', 'Password: ', 'Press any key to continue...', 'package name: (test) ', '(END)'];
 			for (const line of strictSet) {
 				assert.strictEqual(detectsHighConfidenceInputPattern(line), true, `precondition: ${JSON.stringify(line)} should match high-confidence`);
 				assert.strictEqual(detectsInputRequiredPattern(line), true, `delegation: ${JSON.stringify(line)} should match strict`);
@@ -768,7 +832,10 @@ suite('OutputMonitor', () => {
 			assert.strictEqual(detectsHighConfidenceInputPattern('Continue? (y/N) '), true);
 			assert.strictEqual(detectsHighConfidenceInputPattern('Overwrite file? [Y/n] '), true);
 			assert.strictEqual(detectsHighConfidenceInputPattern('[Y] Yes  [N] No '), true);
-			assert.strictEqual(detectsHighConfidenceInputPattern('[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"): '), true);
+			assert.strictEqual(
+				detectsHighConfidenceInputPattern('[Y] Yes  [A] Yes to All  [N] No  [L] No to All  [S] Suspend  [?] Help (default is "Y"): '),
+				true
+			);
 		});
 		test('matches password and press-any-key prompts', () => {
 			assert.strictEqual(detectsHighConfidenceInputPattern('Password: '), true);
@@ -848,7 +915,12 @@ suite('OutputMonitor', () => {
 		test('detects VS Code task completion messages', () => {
 			assert.strictEqual(detectsVSCodeTaskFinishMessage('Press any key to close the terminal.'), true);
 			assert.strictEqual(detectsVSCodeTaskFinishMessage('Terminal will be reused by tasks, press any key to close it.'), true);
-			assert.strictEqual(detectsVSCodeTaskFinishMessage('The terminal will be reused by tasks. Press any key to close. Please provide the required input to the terminal.'), true);
+			assert.strictEqual(
+				detectsVSCodeTaskFinishMessage(
+					'The terminal will be reused by tasks. Press any key to close. Please provide the required input to the terminal.'
+				),
+				true
+			);
 			// Case insensitive
 			assert.strictEqual(detectsVSCodeTaskFinishMessage('press any key to close the terminal.'), true);
 			assert.strictEqual(detectsVSCodeTaskFinishMessage('PRESS ANY KEY TO CLOSE THE TERMINAL.'), true);
@@ -878,7 +950,9 @@ suite('OutputMonitor', () => {
 			// The CTS must be cancelled synchronously so that when timeout(0) fires and
 			// _setupIdleInputListener runs, isCancellationRequested is already true.
 			return runWithFakedTimers({}, async () => {
-				monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
+				monitor = store.add(
+					instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command')
+				);
 				// Dispose immediately, before the deferred _startMonitoring callback fires.
 				monitor.dispose();
 				await new Promise<void>(resolve => setTimeout(resolve, 0));
@@ -892,7 +966,9 @@ suite('OutputMonitor', () => {
 			// would be caught by ensureNoDisposablesAreLeakedInTestSuite.
 			return runWithFakedTimers({}, async () => {
 				execution.isActive = async () => false;
-				monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
+				monitor = store.add(
+					instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command')
+				);
 				await Event.toPromise(monitor.onDidFinishCommand);
 				monitor.dispose();
 			});
@@ -909,7 +985,9 @@ suite('OutputMonitor', () => {
 			// consumers that read monitor.pollingResult after awaiting the event see a
 			// defined value rather than undefined.
 			return runWithFakedTimers({}, async () => {
-				monitor = store.add(instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command'));
+				monitor = store.add(
+					instantiationService.createInstance(OutputMonitor, execution, undefined, createTestContext('1'), cts.token, 'test command')
+				);
 				const finished = Event.toPromise(monitor.onDidFinishCommand);
 				// Dispose immediately, before the deferred _startMonitoring even starts.
 				monitor.dispose();
@@ -946,7 +1024,6 @@ suite('OutputMonitor', () => {
 			assert.strictEqual(detectsGenericPressAnyKeyPattern('press h to show help'), false);
 		});
 	});
-
 });
 function createTestContext(id: string): IToolInvocationContext {
 	return { sessionResource: LocalChatSessionUri.forSession(id) };

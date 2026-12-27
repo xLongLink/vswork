@@ -18,11 +18,10 @@ import { IEnvironmentService } from '../../../../platform/environment/common/env
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('MainThreadConfiguration', function () {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const proxy = {
-		$initializeConfiguration: () => { }
+		$initializeConfiguration: () => {}
 	};
 	let instantiationService: TestInstantiationService;
 	let target: sinon.SinonSpy;
@@ -160,7 +159,13 @@ suite('MainThreadConfiguration', function () {
 		instantiationService.stub(IWorkspaceContextService, <IWorkspaceContextService>{ getWorkbenchState: () => WorkbenchState.FOLDER });
 		const testObject: MainThreadConfiguration = instantiationService.createInstance(MainThreadConfiguration, SingleProxyRPCProtocol(proxy));
 
-		testObject.$updateConfigurationOption(ConfigurationTarget.WORKSPACE_FOLDER, 'extHostConfiguration.window', 'value', { resource: URI.file('abc') }, undefined);
+		testObject.$updateConfigurationOption(
+			ConfigurationTarget.WORKSPACE_FOLDER,
+			'extHostConfiguration.window',
+			'value',
+			{ resource: URI.file('abc') },
+			undefined
+		);
 
 		assert.strictEqual(ConfigurationTarget.WORKSPACE_FOLDER, target.args[0][3]);
 	});

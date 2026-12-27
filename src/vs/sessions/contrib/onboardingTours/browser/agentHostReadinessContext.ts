@@ -17,7 +17,7 @@ export class AgentHostReadinessContextContribution extends Disposable implements
 
 	constructor(
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 		this._agentHostSessionTypesAvailable = AgentHostSessionTypesAvailableContext.bindTo(contextKeyService);
@@ -27,8 +27,9 @@ export class AgentHostReadinessContextContribution extends Disposable implements
 	}
 
 	private _update(): void {
-		this._agentHostSessionTypesAvailable.set(this._sessionsManagementService.getAllProviderSessionTypes()
-			.some(({ providerId }) => isAgentHostProviderId(providerId)));
+		this._agentHostSessionTypesAvailable.set(
+			this._sessionsManagementService.getAllProviderSessionTypes().some(({ providerId }) => isAgentHostProviderId(providerId))
+		);
 	}
 }
 

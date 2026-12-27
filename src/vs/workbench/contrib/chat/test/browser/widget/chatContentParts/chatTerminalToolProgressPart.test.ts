@@ -44,14 +44,29 @@ import { IChatOutputRendererService } from '../../../../browser/chatOutputItemRe
 import { IChatMarkdownAnchorService } from '../../../../browser/widget/chatContentParts/chatMarkdownAnchorService.js';
 import { IChatContentPartRenderContext, InlineTextModelCollection } from '../../../../browser/widget/chatContentParts/chatContentParts.js';
 import { DiffEditorPool, EditorPool } from '../../../../browser/widget/chatContentParts/chatContentCodePools.js';
-import { ChatTerminalThinkingCollapsibleWrapper, ChatTerminalToolOutputSection, ChatTerminalToolProgressPart } from '../../../../browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolProgressPart.js';
+import {
+	ChatTerminalThinkingCollapsibleWrapper,
+	ChatTerminalToolOutputSection,
+	ChatTerminalToolProgressPart
+} from '../../../../browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolProgressPart.js';
 import { ChatContextKeys } from '../../../../common/actions/chatContextKeys.js';
 import { IChatSessionsService } from '../../../../common/chatSessionsService.js';
 import { IChatTerminalToolInvocationData, IChatToolInvocationSerialized, ToolConfirmKind } from '../../../../common/chatService/chatService.js';
 import { ChatConfiguration } from '../../../../common/constants.js';
 import { IChatResponseViewModel } from '../../../../common/model/chatViewModel.js';
-import { TerminalToolAutoExpand, TerminalToolAutoExpandTimeout } from '../../../../browser/widget/chatContentParts/toolInvocationParts/terminalToolAutoExpand.js';
-import { IChatTerminalToolProgressPart, ITerminalChatService, ITerminalConfigurationService, ITerminalInstance, ITerminalService, type IChatTerminalOutputSource, type IDetachedXTermOptions } from '../../../../../terminal/browser/terminal.js';
+import {
+	TerminalToolAutoExpand,
+	TerminalToolAutoExpandTimeout
+} from '../../../../browser/widget/chatContentParts/toolInvocationParts/terminalToolAutoExpand.js';
+import {
+	IChatTerminalToolProgressPart,
+	ITerminalChatService,
+	ITerminalConfigurationService,
+	ITerminalInstance,
+	ITerminalService,
+	type IChatTerminalOutputSource,
+	type IDetachedXTermOptions
+} from '../../../../../terminal/browser/terminal.js';
 import { AgentHostOutputChannel } from '../../../../../terminal/browser/agentHostOutputChannel.js';
 import type { ITerminalFont } from '../../../../../terminal/common/terminal.js';
 import type { XtermTerminal } from '../../../../../terminal/browser/xterm/xtermTerminal.js';
@@ -74,7 +89,7 @@ class TestTerminalChatService extends mock<ITerminalChatService>() {
 	constructor(
 		private readonly continueInBackgroundEmitter: Emitter<string>,
 		private readonly terminalInstance: ITerminalInstance,
-		private readonly outputSource?: IChatTerminalOutputSource,
+		private readonly outputSource?: IChatTerminalOutputSource
 	) {
 		super();
 		this.onDidContinueInBackground = continueInBackgroundEmitter.event;
@@ -110,8 +125,8 @@ class TestTerminalChatService extends mock<ITerminalChatService>() {
 		return undefined;
 	}
 
-	override setFocusedProgressPart(): void { }
-	override clearFocusedProgressPart(): void { }
+	override setFocusedProgressPart(): void {}
+	override clearFocusedProgressPart(): void {}
 }
 
 suite('ChatTerminalToolProgressPart listener ownership', () => {
@@ -121,36 +136,42 @@ suite('ChatTerminalToolProgressPart listener ownership', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const continueInBackgroundEmitter = store.add(new Emitter<string>());
 		const capabilities = store.add(new TerminalCapabilityStore());
-		const terminalInstance = new class extends mock<ITerminalInstance>() {
+		const terminalInstance = new (class extends mock<ITerminalInstance>() {
 			override readonly isDisposed = false;
 			override readonly onDisposed = Event.None;
 			override readonly onWillData = Event.None;
 			override readonly capabilities = capabilities;
-		}();
+		})();
 		const terminalChatService = new TestTerminalChatService(continueInBackgroundEmitter, terminalInstance);
 		instantiationService.stub(ITerminalChatService, terminalChatService);
-		instantiationService.stub(ITerminalService, new class extends mock<ITerminalService>() {
-			override readonly whenConnected = Promise.resolve();
-		}());
-		instantiationService.stub(IAccessibleViewService, new class extends mock<IAccessibleViewService>() { }());
+		instantiationService.stub(
+			ITerminalService,
+			new (class extends mock<ITerminalService>() {
+				override readonly whenConnected = Promise.resolve();
+			})()
+		);
+		instantiationService.stub(IAccessibleViewService, new (class extends mock<IAccessibleViewService>() {})());
 		instantiationService.stub(IChatMarkdownAnchorService, {
 			_serviceBrand: undefined,
-			register: () => toDisposable(() => { }),
-			lastFocusedAnchor: undefined,
+			register: () => toDisposable(() => {}),
+			lastFocusedAnchor: undefined
 		});
-		instantiationService.stub(IAiEditTelemetryService, new class extends mock<IAiEditTelemetryService>() { }());
-		instantiationService.stub(IChatOutputRendererService, new class extends mock<IChatOutputRendererService>() {
-			override hasCodeBlockRenderer(): boolean {
-				return false;
-			}
-		}());
-		instantiationService.stub(IChatSessionsService, new class extends mock<IChatSessionsService>() { }());
+		instantiationService.stub(IAiEditTelemetryService, new (class extends mock<IAiEditTelemetryService>() {})());
+		instantiationService.stub(
+			IChatOutputRendererService,
+			new (class extends mock<IChatOutputRendererService>() {
+				override hasCodeBlockRenderer(): boolean {
+					return false;
+				}
+			})()
+		);
+		instantiationService.stub(IChatSessionsService, new (class extends mock<IChatSessionsService>() {})());
 
 		const markdownRenderer: IMarkdownRenderer = {
 			render: (markdown, _options, outElement) => {
 				const element = outElement ?? mainWindow.document.createElement('div');
 				element.textContent = renderAsPlaintext(markdown);
-				return { element, dispose() { } };
+				return { element, dispose() {} };
 			}
 		};
 		const editorPool = Object.create(EditorPool.prototype) as EditorPool;
@@ -169,7 +190,7 @@ suite('ChatTerminalToolProgressPart listener ownership', () => {
 				kind: 'terminal',
 				commandLine: { original: `echo ${index}` },
 				language: 'shellscript',
-				terminalToolSessionId: index === 24 || index === 25 ? targetSessionId : `terminal-session-${index}`,
+				terminalToolSessionId: index === 24 || index === 25 ? targetSessionId : `terminal-session-${index}`
 			};
 			const invocation: IChatToolInvocationSerialized = {
 				presentation: undefined,
@@ -182,14 +203,16 @@ suite('ChatTerminalToolProgressPart listener ownership', () => {
 				toolCallId: `tool-call-${index}`,
 				toolId: 'run_in_terminal',
 				source: undefined,
-				kind: 'toolInvocationSerialized',
+				kind: 'toolInvocationSerialized'
 			};
 			const element = Object.assign(Object.create(null) as IChatResponseViewModel, {
 				id: `response-${index}`,
 				isComplete: true,
 				sessionResource: URI.parse('chat-session://test/session'),
-				setVote() { },
-				get model() { return {} as IChatResponseViewModel['model']; },
+				setVote() {},
+				get model() {
+					return {} as IChatResponseViewModel['model'];
+				}
 			});
 			const context: IChatContentPartRenderContext = {
 				element,
@@ -203,18 +226,11 @@ suite('ChatTerminalToolProgressPart listener ownership', () => {
 				treeStartIndex: 0,
 				diffEditorPool: Object.create(DiffEditorPool.prototype) as DiffEditorPool,
 				currentWidth: observableValue('testWidth', 500),
-				onDidChangeVisibility: Event.None,
+				onDidChangeVisibility: Event.None
 			};
-			const part = store.add(instantiationService.createInstance(
-				ChatTerminalToolProgressPart,
-				invocation,
-				data,
-				context,
-				markdownRenderer,
-				editorPool,
-				() => 500,
-				0,
-			));
+			const part = store.add(
+				instantiationService.createInstance(ChatTerminalToolProgressPart, invocation, data, context, markdownRenderer, editorPool, () => 500, 0)
+			);
 			host.appendChild(part.domNode);
 			terminalData.push(data);
 			parts.push(part);
@@ -226,23 +242,26 @@ suite('ChatTerminalToolProgressPart listener ownership', () => {
 		parts[24].continueInBackground();
 		const actionCountsAfter = parts.map(part => part.domNode.querySelectorAll('.action-item').length);
 
-		assert.deepStrictEqual({
-			renderedRows: parts.filter(part => part.domNode.isConnected).length,
-			listenerCounts: [listenerCountBeforeRender, listenerCountAfterRender],
-			actionCountsBefore: [...new Set(actionCountsBefore)],
-			continuedRows: terminalData.flatMap((data, index) => data.didContinueInBackground ? [index] : []),
-			matchingActionCountsAfter: [actionCountsAfter[24], actionCountsAfter[25]],
-			unmatchedActionCountAfter: actionCountsAfter[0],
-			eventSessionIds,
-		}, {
-			renderedRows: 50,
-			listenerCounts: [1, 1],
-			actionCountsBefore: [2],
-			continuedRows: [24, 25],
-			matchingActionCountsAfter: [1, 1],
-			unmatchedActionCountAfter: 2,
-			eventSessionIds: [targetSessionId],
-		});
+		assert.deepStrictEqual(
+			{
+				renderedRows: parts.filter(part => part.domNode.isConnected).length,
+				listenerCounts: [listenerCountBeforeRender, listenerCountAfterRender],
+				actionCountsBefore: [...new Set(actionCountsBefore)],
+				continuedRows: terminalData.flatMap((data, index) => (data.didContinueInBackground ? [index] : [])),
+				matchingActionCountsAfter: [actionCountsAfter[24], actionCountsAfter[25]],
+				unmatchedActionCountAfter: actionCountsAfter[0],
+				eventSessionIds
+			},
+			{
+				renderedRows: 50,
+				listenerCounts: [1, 1],
+				actionCountsBefore: [2],
+				continuedRows: [24, 25],
+				matchingActionCountsAfter: [1, 1],
+				unmatchedActionCountAfter: 2,
+				eventSessionIds: [targetSessionId]
+			}
+		);
 	});
 });
 
@@ -280,68 +299,82 @@ async function createTerminalFullOutputHarness(store: Pick<DisposableStore, 'add
 	let terminalActivationCount = 0;
 	let terminalCreationCount = 0;
 	const outputTerminals = new Map<HTMLElement, ReturnType<typeof createFakeDetachedTerminal>>();
-	const terminalService = new class extends mock<ITerminalService>() {
+	const terminalService = new (class extends mock<ITerminalService>() {
 		override readonly whenConnected = Promise.resolve();
 		override async createDetachedTerminal(options: IDetachedXTermOptions) {
 			terminalCreationCount++;
 			const fake = createFakeDetachedTerminal(XTermBaseCtor, options, terminalFont);
-			return { ...fake.instance, attachToElement: (container: HTMLElement) => { outputTerminals.set(container, fake); } };
+			return {
+				...fake.instance,
+				attachToElement: (container: HTMLElement) => {
+					outputTerminals.set(container, fake);
+				}
+			};
 		}
 		override setActiveInstance(): void {
 			terminalActivationCount++;
 		}
-	}();
+	})();
 	instantiationService.stub(ITerminalService, terminalService);
 	instantiationService.stub(ITerminalConfigurationService, {
-		getFont: () => terminalFont,
+		getFont: () => terminalFont
 	} as Partial<ITerminalConfigurationService>);
 
 	const capabilities = store.add(new TerminalCapabilityStore());
-	const terminalInstance = new class extends mock<ITerminalInstance>() {
+	const terminalInstance = new (class extends mock<ITerminalInstance>() {
 		override readonly isDisposed = false;
 		override readonly onDisposed = Event.None;
 		override readonly onWillData = Event.None;
 		override readonly capabilities = capabilities;
-	}();
+	})();
 	const continueInBackgroundEmitter = store.add(new Emitter<string>());
 	instantiationService.stub(ITerminalChatService, new TestTerminalChatService(continueInBackgroundEmitter, terminalInstance, outputSource));
-	instantiationService.stub(IAccessibleViewService, new class extends mock<IAccessibleViewService>() {
-		override getOpenAriaHint(): null {
-			return null;
-		}
-	}());
+	instantiationService.stub(
+		IAccessibleViewService,
+		new (class extends mock<IAccessibleViewService>() {
+			override getOpenAriaHint(): null {
+				return null;
+			}
+		})()
+	);
 	instantiationService.stub(IChatMarkdownAnchorService, {
 		_serviceBrand: undefined,
-		register: () => toDisposable(() => { }),
-		lastFocusedAnchor: undefined,
+		register: () => toDisposable(() => {}),
+		lastFocusedAnchor: undefined
 	});
-	instantiationService.stub(IAiEditTelemetryService, new class extends mock<IAiEditTelemetryService>() { }());
-	instantiationService.stub(IChatOutputRendererService, new class extends mock<IChatOutputRendererService>() {
-		override hasCodeBlockRenderer(): boolean {
-			return false;
-		}
-	}());
-	instantiationService.stub(IChatSessionsService, new class extends mock<IChatSessionsService>() { }());
+	instantiationService.stub(IAiEditTelemetryService, new (class extends mock<IAiEditTelemetryService>() {})());
+	instantiationService.stub(
+		IChatOutputRendererService,
+		new (class extends mock<IChatOutputRendererService>() {
+			override hasCodeBlockRenderer(): boolean {
+				return false;
+			}
+		})()
+	);
+	instantiationService.stub(IChatSessionsService, new (class extends mock<IChatSessionsService>() {})());
 
 	const probes: URI[] = [];
 
 	const openedEditors: IResourceEditorInput[] = [];
-	instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-		override async openEditor(...args: unknown[]): Promise<undefined> {
-			const input = args[0];
-			if (!isResourceEditorInput(input)) {
-				throw new Error('Expected a resource editor input');
+	instantiationService.stub(
+		IEditorService,
+		new (class extends mock<IEditorService>() {
+			override async openEditor(...args: unknown[]): Promise<undefined> {
+				const input = args[0];
+				if (!isResourceEditorInput(input)) {
+					throw new Error('Expected a resource editor input');
+				}
+				openedEditors.push(input);
+				return undefined;
 			}
-			openedEditors.push(input);
-			return undefined;
-		}
-	}());
+		})()
+	);
 
 	const markdownRenderer: IMarkdownRenderer = {
 		render: (markdown, _options, outElement) => {
 			const element = outElement ?? mainWindow.document.createElement('div');
 			element.textContent = renderAsPlaintext(markdown);
-			return { element, dispose() { } };
+			return { element, dispose() {} };
 		}
 	};
 	const editorPool = Object.create(EditorPool.prototype) as EditorPool;
@@ -363,23 +396,26 @@ async function createTerminalFullOutputHarness(store: Pick<DisposableStore, 'add
 
 		const sessionResource = options.sessionResource ?? URI.parse('chat-session://test/full-output');
 		const toolCallId = options.toolCallId ?? 'terminal-tool-call';
-		const terminal = options.hasReference === false ? undefined : options.terminalUri ?? URI.parse('agenthost-terminal://shell/session/full-output');
-		const data: IChatTerminalToolInvocationData = options.invocation?.toolSpecificData?.kind === 'terminal' ? options.invocation.toolSpecificData : {
-			kind: 'terminal',
-			commandLine: { original: options.command ?? 'printf output' },
-			intention: options.intention,
-			language: 'shellscript',
-			isPty: false,
-			terminalToolSessionId: outputSource ? `full-output-${toolCallId}` : undefined,
-			terminalCommandUri: terminal,
-			terminalCommandState: options.exitCode === undefined ? undefined : { exitCode: options.exitCode },
-			didContinueInBackground: options.runningInBackground,
-			terminalCommandOutput: {
-				text: options.fallback ?? 'Saved to: /artifact/terminal-output.txt',
-				truncated: options.truncated ?? !!terminal,
-				...(options.hasPreview === false ? {} : { fullOutputPreview: options.preview ?? 'preview output' }),
-			},
-		};
+		const terminal = options.hasReference === false ? undefined : (options.terminalUri ?? URI.parse('agenthost-terminal://shell/session/full-output'));
+		const data: IChatTerminalToolInvocationData =
+			options.invocation?.toolSpecificData?.kind === 'terminal'
+				? options.invocation.toolSpecificData
+				: {
+						kind: 'terminal',
+						commandLine: { original: options.command ?? 'printf output' },
+						intention: options.intention,
+						language: 'shellscript',
+						isPty: false,
+						terminalToolSessionId: outputSource ? `full-output-${toolCallId}` : undefined,
+						terminalCommandUri: terminal,
+						terminalCommandState: options.exitCode === undefined ? undefined : { exitCode: options.exitCode },
+						didContinueInBackground: options.runningInBackground,
+						terminalCommandOutput: {
+							text: options.fallback ?? 'Saved to: /artifact/terminal-output.txt',
+							truncated: options.truncated ?? !!terminal,
+							...(options.hasPreview === false ? {} : { fullOutputPreview: options.preview ?? 'preview output' })
+						}
+					};
 		const invocation: IChatToolInvocationSerialized = options.invocation ?? {
 			presentation: undefined,
 			toolSpecificData: data,
@@ -391,15 +427,17 @@ async function createTerminalFullOutputHarness(store: Pick<DisposableStore, 'add
 			toolCallId,
 			toolId: 'run_in_terminal',
 			source: undefined,
-			kind: 'toolInvocationSerialized',
+			kind: 'toolInvocationSerialized'
 		};
 		const element = Object.assign(Object.create(null) as IChatResponseViewModel, {
 			id: `response-${toolCallId}`,
 			isComplete: true,
 			isTerminalCommand: false,
 			sessionResource,
-			setVote() { },
-			get model() { return {} as IChatResponseViewModel['model']; },
+			setVote() {},
+			get model() {
+				return {} as IChatResponseViewModel['model'];
+			}
 		});
 		const context: IChatContentPartRenderContext = {
 			element,
@@ -413,18 +451,11 @@ async function createTerminalFullOutputHarness(store: Pick<DisposableStore, 'add
 			treeStartIndex: 0,
 			diffEditorPool: Object.create(DiffEditorPool.prototype) as DiffEditorPool,
 			currentWidth: observableValue('terminalFullOutputWidth', 800),
-			onDidChangeVisibility: Event.None,
+			onDidChangeVisibility: Event.None
 		};
-		const part = store.add(instantiationService.createInstance(
-			ChatTerminalToolProgressPart,
-			invocation,
-			data,
-			context,
-			markdownRenderer,
-			editorPool,
-			() => 800,
-			0,
-		));
+		const part = store.add(
+			instantiationService.createInstance(ChatTerminalToolProgressPart, invocation, data, context, markdownRenderer, editorPool, () => 800, 0)
+		);
 		host.appendChild(part.domNode);
 		return { part, mode: options.mode, sessionResource, toolCallId, terminal, invocation };
 	}
@@ -488,9 +519,13 @@ async function createTerminalFullOutputHarness(store: Pick<DisposableStore, 'add
 			return terminal.raw;
 		},
 		probes,
-		get terminalActivationCount() { return terminalActivationCount; },
-		get terminalCreationCount() { return terminalCreationCount; },
-		configurationService: testConfigurationService,
+		get terminalActivationCount() {
+			return terminalActivationCount;
+		},
+		get terminalCreationCount() {
+			return terminalCreationCount;
+		},
+		configurationService: testConfigurationService
 	};
 }
 
@@ -529,18 +564,26 @@ suite('ChatTerminalToolProgressPart output rendering', () => {
 
 	test('restored collapsed terminals create no mirrors until expanded', async () => {
 		const harness = await createTerminalFullOutputHarness(store);
-		const entries = Array.from({ length: 100 }, (_, index) => harness.createPart({
-			mode: 'thinking', toolCallId: `restored-${index}`, hasReference: false, fallback: 'Recorded command output',
-		}));
+		const entries = Array.from({ length: 100 }, (_, index) =>
+			harness.createPart({
+				mode: 'thinking',
+				toolCallId: `restored-${index}`,
+				hasReference: false,
+				fallback: 'Recorded command output'
+			})
+		);
 		await timeout(0);
 		const before = harness.terminalCreationCount;
 		await harness.expand(entries[0].part, 'thinking');
-		assert.deepStrictEqual({
-			before,
-			after: harness.terminalCreationCount,
-			output: snapshotText(harness.raw(entries[0].part)),
-			remainingCollapsed: entries.slice(1).every(entry => entry.part.domNode.classList.contains('chat-used-context-collapsed')),
-		}, { before: 0, after: 1, output: 'Recorded command output', remainingCollapsed: true });
+		assert.deepStrictEqual(
+			{
+				before,
+				after: harness.terminalCreationCount,
+				output: snapshotText(harness.raw(entries[0].part)),
+				remainingCollapsed: entries.slice(1).every(entry => entry.part.domNode.classList.contains('chat-used-context-collapsed'))
+			},
+			{ before: 0, after: 1, output: 'Recorded command output', remainingCollapsed: true }
+		);
 	});
 
 	test('restored collapsed output preserves an explicit collapse across row recycling', async () => {
@@ -572,12 +615,23 @@ suite('ChatTerminalToolProgressPart output rendering', () => {
 		const before = harness.terminalCreationCount;
 		const expanded = restored.part.domNode.querySelector('.monaco-button')?.getAttribute('aria-expanded');
 		harness.container.style.top = '0px';
-		await retry(async () => {
-			assert.ok(restored.part.domNode.querySelector('.chat-terminal-output-container.expanded'));
-		}, 10, 100);
-		assert.deepStrictEqual({ offscreen, before, expanded, after: harness.terminalCreationCount, output: snapshotText(harness.raw(restored.part)) }, {
-			offscreen: false, before: 1, expanded: 'true', after: 2, output: 'Saved expanded output',
-		});
+		await retry(
+			async () => {
+				assert.ok(restored.part.domNode.querySelector('.chat-terminal-output-container.expanded'));
+			},
+			10,
+			100
+		);
+		assert.deepStrictEqual(
+			{ offscreen, before, expanded, after: harness.terminalCreationCount, output: snapshotText(harness.raw(restored.part)) },
+			{
+				offscreen: false,
+				before: 1,
+				expanded: 'true',
+				after: 2,
+				output: 'Saved expanded output'
+			}
+		);
 	});
 
 	for (const disposed of [false, true]) {
@@ -600,9 +654,15 @@ suite('ChatTerminalToolProgressPart output rendering', () => {
 			} else {
 				await retry(async () => assert.strictEqual(harness.terminalCreationCount, 1), 10, 100);
 			}
-			assert.deepStrictEqual({ before, expanded, accessibleText, after: harness.terminalCreationCount }, {
-				before: 0, expanded: 'true', accessibleText: true, after: disposed ? 0 : 1,
-			});
+			assert.deepStrictEqual(
+				{ before, expanded, accessibleText, after: harness.terminalCreationCount },
+				{
+					before: 0,
+					expanded: 'true',
+					accessibleText: true,
+					after: disposed ? 0 : 1
+				}
+			);
 		});
 	}
 
@@ -611,7 +671,10 @@ suite('ChatTerminalToolProgressPart output rendering', () => {
 		harness.container.style.cssText = 'position: fixed; top: 20000px; left: 0; width: 800px;';
 		const { part } = harness.createPart({ mode: 'thinking', hasReference: false, runningInBackground: true, fallback: 'Live command output' });
 		await retry(async () => assert.ok(part.domNode.querySelector('.chat-terminal-output-container.expanded')), 10, 100);
-		assert.deepStrictEqual({ mirrors: harness.terminalCreationCount, output: snapshotText(harness.raw(part)) }, { mirrors: 1, output: 'Live command output' });
+		assert.deepStrictEqual(
+			{ mirrors: harness.terminalCreationCount, output: snapshotText(harness.raw(part)) },
+			{ mirrors: 1, output: 'Live command output' }
+		);
 	});
 
 	for (const exitCode of [0, undefined]) {
@@ -621,22 +684,28 @@ suite('ChatTerminalToolProgressPart output rendering', () => {
 				output: 'Finished command output',
 				outputPosition: { generation: 1, start: 0 },
 				hasExited: true,
-				exitCode,
+				exitCode
 			};
 			const harness = await createTerminalFullOutputHarness(store, source);
 			harness.container.style.cssText = 'position: fixed; top: 20000px; left: 0; width: 800px;';
 			const { part } = harness.createPart({ mode: 'thinking', hasReference: false, runningInBackground: true });
 			await observeIntersection(part.domNode);
 			const button = part.domNode.querySelector<HTMLElement>('.chat-terminal-thinking-collapsible > .chat-used-context-label .monaco-button');
-			assert.deepStrictEqual({
-				completed: button?.textContent?.startsWith('Ran '),
-				expanded: button?.ariaExpanded,
-				mirrors: harness.terminalCreationCount,
-			}, { completed: true, expanded: 'false', mirrors: 0 });
+			assert.deepStrictEqual(
+				{
+					completed: button?.textContent?.startsWith('Ran '),
+					expanded: button?.ariaExpanded,
+					mirrors: harness.terminalCreationCount
+				},
+				{ completed: true, expanded: 'false', mirrors: 0 }
+			);
 		});
 	}
 
-	for (const [key, keyCode] of [['Enter', 13], [' ', 32]] as const) {
+	for (const [key, keyCode] of [
+		['Enter', 13],
+		[' ', 32]
+	] as const) {
 		test(`keyboard expansion loads restored terminal output immediately (${keyCode})`, async () => {
 			const harness = await createTerminalFullOutputHarness(store);
 			harness.container.style.cssText = 'position: fixed; top: 20000px; left: 0; width: 800px;';
@@ -645,9 +714,14 @@ suite('ChatTerminalToolProgressPart output rendering', () => {
 			assert.ok(button);
 			button.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true }));
 			await retry(async () => assert.ok(part.domNode.querySelector('.chat-terminal-output-container.expanded')), 10, 100);
-			assert.deepStrictEqual({ mirrors: harness.terminalCreationCount, expanded: button.ariaExpanded, output: snapshotText(harness.raw(part)) }, {
-				mirrors: 1, expanded: 'true', output: 'Keyboard output',
-			});
+			assert.deepStrictEqual(
+				{ mirrors: harness.terminalCreationCount, expanded: button.ariaExpanded, output: snapshotText(harness.raw(part)) },
+				{
+					mirrors: 1,
+					expanded: 'true',
+					output: 'Keyboard output'
+				}
+			);
 		});
 	}
 
@@ -663,9 +737,13 @@ suite('ChatTerminalToolProgressPart output rendering', () => {
 		const restored = harness.createPart({ mode: 'thinking', hasReference: false, invocation: original.invocation });
 		harness.container.style.top = '0px';
 		await observeIntersection(restored.part.domNode);
-		assert.deepStrictEqual({ mirrors: harness.terminalCreationCount, collapsed: restored.part.domNode.classList.contains('chat-used-context-collapsed') }, {
-			mirrors: 0, collapsed: true,
-		});
+		assert.deepStrictEqual(
+			{ mirrors: harness.terminalCreationCount, collapsed: restored.part.domNode.classList.contains('chat-used-context-collapsed') },
+			{
+				mirrors: 0,
+				collapsed: true
+			}
+		);
 	});
 
 	test('offscreen plain failure output is deferred without hiding its error state', async () => {
@@ -677,11 +755,15 @@ suite('ChatTerminalToolProgressPart output rendering', () => {
 		const before = harness.terminalCreationCount;
 		harness.container.style.top = '0px';
 		await retry(async () => assert.ok(part.domNode.querySelector('.chat-terminal-output-container.expanded')), 10, 100);
-		assert.deepStrictEqual({ before, after: harness.terminalCreationCount, output: snapshotText(harness.raw(part)) }, {
-			before: 0, after: 1, output: 'Plain failure output',
-		});
+		assert.deepStrictEqual(
+			{ before, after: harness.terminalCreationCount, output: snapshotText(harness.raw(part)) },
+			{
+				before: 0,
+				after: 1,
+				output: 'Plain failure output'
+			}
+		);
 	});
-
 });
 
 suite('ChatTerminalToolProgressPart output scrollback', () => {
@@ -709,8 +791,12 @@ suite('ChatTerminalToolProgressPart completion', () => {
 			onDidChange: onDidChange.event,
 			output: 'Live command output',
 			outputPosition: { generation: 1, start: 0 },
-			get hasExited() { return !!exit; },
-			get exitCode() { return exit?.exitCode; },
+			get hasExited() {
+				return !!exit;
+			},
+			get exitCode() {
+				return exit?.exitCode;
+			}
 		};
 		return {
 			source,
@@ -718,7 +804,7 @@ suite('ChatTerminalToolProgressPart completion', () => {
 			exit: (exitCode: number) => {
 				exit = { exitCode };
 				onDidChange.fire();
-			},
+			}
 		};
 	}
 
@@ -736,7 +822,7 @@ suite('ChatTerminalToolProgressPart completion', () => {
 	function expansion(part: ChatTerminalToolProgressPart, mode: TerminalFullOutputRenderingMode) {
 		return {
 			output: !!part.domNode.querySelector('.chat-terminal-output-container.expanded'),
-			wrapper: mode === 'plain' ? undefined : !part.domNode.classList.contains('chat-used-context-collapsed'),
+			wrapper: mode === 'plain' ? undefined : !part.domNode.classList.contains('chat-used-context-collapsed')
 		};
 	}
 
@@ -750,10 +836,13 @@ suite('ChatTerminalToolProgressPart completion', () => {
 			const whileRunning = expansion(part, mode);
 			running.exit(0);
 			await timeout(0);
-			assert.deepStrictEqual({ whileRunning, afterExit: expansion(part, mode) }, {
-				whileRunning: { output: true, wrapper: mode === 'plain' ? undefined : true },
-				afterExit: collapsed,
-			});
+			assert.deepStrictEqual(
+				{ whileRunning, afterExit: expansion(part, mode) },
+				{
+					whileRunning: { output: true, wrapper: mode === 'plain' ? undefined : true },
+					afterExit: collapsed
+				}
+			);
 		});
 
 		test(`waits for focus to leave the card before collapsing a finished command in ${mode} mode`, async () => {
@@ -774,11 +863,14 @@ suite('ChatTerminalToolProgressPart completion', () => {
 			output.dispatchEvent(new FocusEvent('focusout', { bubbles: true, relatedTarget: null }));
 			await timeout(0);
 			const expanded = { output: true, wrapper: mode === 'plain' ? undefined : true };
-			assert.deepStrictEqual({ whileFocused, whileWindowInactive, afterLeaving: expansion(part, mode) }, {
-				whileFocused: { ...expanded, focused: true },
-				whileWindowInactive: expanded,
-				afterLeaving: collapsed,
-			});
+			assert.deepStrictEqual(
+				{ whileFocused, whileWindowInactive, afterLeaving: expansion(part, mode) },
+				{
+					whileFocused: { ...expanded, focused: true },
+					whileWindowInactive: expanded,
+					afterLeaving: collapsed
+				}
+			);
 		});
 
 		test(`starts collapsed when rebuilt for a completed tool call that expanded automatically in ${mode} mode`, async () => {
@@ -844,16 +936,20 @@ suite('ChatTerminalToolProgressPart Auto-Expand Logic', () => {
 
 	function setupAutoExpandLogic(): void {
 		// Use the real TerminalToolAutoExpand class with event-based interface
-		const autoExpand = store.add(new TerminalToolAutoExpand({
-			onCommandExecuted: onCommandExecuted.event,
-			onCommandFinished: onCommandFinished.event,
-			onWillData: onWillData.event,
-			shouldAutoExpand,
-			hasRealOutput,
-		}));
-		store.add(autoExpand.onDidRequestExpand(() => {
-			isExpanded = true;
-		}));
+		const autoExpand = store.add(
+			new TerminalToolAutoExpand({
+				onCommandExecuted: onCommandExecuted.event,
+				onCommandFinished: onCommandFinished.event,
+				onWillData: onWillData.event,
+				shouldAutoExpand,
+				hasRealOutput
+			})
+		);
+		store.add(
+			autoExpand.onDidRequestExpand(() => {
+				isExpanded = true;
+			})
+		);
 	}
 
 	setup(() => {
@@ -868,33 +964,49 @@ suite('ChatTerminalToolProgressPart Auto-Expand Logic', () => {
 
 	suite('ChatTerminalThinkingCollapsibleWrapper', () => {
 		test('keeps Show targeting the live terminal for local background commands', () => {
-			const context = new class extends mock<IChatContentPartRenderContext>() {
-				override readonly element = new class extends mock<IChatResponseViewModel>() { }();
+			const context = new (class extends mock<IChatContentPartRenderContext>() {
+				override readonly element = new (class extends mock<IChatResponseViewModel>() {})();
 				override readonly content = [];
 				override readonly contentIndex = 0;
-			}();
+			})();
 			let focusedTerminal = 0;
 			const instantiationService = workbenchInstantiationService(undefined, store);
-			const part = store.add(instantiationService.createInstance(
-				ChatTerminalThinkingCollapsibleWrapper,
-				'echo test', undefined, false, mainWindow.document.createElement('div'), context,
-				false, false, false, true, () => focusedTerminal++, true,
-			));
+			const part = store.add(
+				instantiationService.createInstance(
+					ChatTerminalThinkingCollapsibleWrapper,
+					'echo test',
+					undefined,
+					false,
+					mainWindow.document.createElement('div'),
+					context,
+					false,
+					false,
+					false,
+					true,
+					() => focusedTerminal++,
+					true
+				)
+			);
 			const show = part.domNode.querySelector<HTMLElement>('.chat-terminal-show-link');
 			assert.ok(show);
 			const label = show.textContent;
 			show.click();
 			part.markComplete();
-			assert.deepStrictEqual({
-				label, focusedTerminal, remainingAction: part.domNode.querySelector('.chat-terminal-show-link'),
-			}, { label: 'Show', focusedTerminal: 1, remainingAction: null });
+			assert.deepStrictEqual(
+				{
+					label,
+					focusedTerminal,
+					remainingAction: part.domNode.querySelector('.chat-terminal-show-link')
+				},
+				{ label: 'Show', focusedTerminal: 1, remainingAction: null }
+			);
 		});
 
 		test('animates terminal content and keeps collapsed content inert', () => {
 			const context: IChatContentPartRenderContext = {
 				element: Object.assign(Object.create(null) as IChatResponseViewModel, {
 					id: 'response',
-					sessionResource: URI.parse('chat-session://test/session'),
+					sessionResource: URI.parse('chat-session://test/session')
 				}),
 				elementIndex: 0,
 				container: mainWindow.document.createElement('div'),
@@ -906,25 +1018,27 @@ suite('ChatTerminalToolProgressPart Auto-Expand Logic', () => {
 				treeStartIndex: 0,
 				diffEditorPool: Object.create(DiffEditorPool.prototype) as DiffEditorPool,
 				currentWidth: observableValue('testWidth', 500),
-				onDidChangeVisibility: Event.None,
+				onDidChangeVisibility: Event.None
 			};
 			const terminalContent = mainWindow.document.createElement('div');
 			terminalContent.textContent = 'terminal output';
 			const instantiationService = workbenchInstantiationService(undefined, store);
-			const part = store.add(instantiationService.createInstance(
-				ChatTerminalThinkingCollapsibleWrapper,
-				'echo test',
-				undefined,
-				false,
-				terminalContent,
-				context,
-				false,
-				false,
-				false,
-				true,
-				undefined,
-				true,
-			));
+			const part = store.add(
+				instantiationService.createInstance(
+					ChatTerminalThinkingCollapsibleWrapper,
+					'echo test',
+					undefined,
+					false,
+					terminalContent,
+					context,
+					false,
+					false,
+					false,
+					true,
+					undefined,
+					true
+				)
+			);
 			mainWindow.document.body.appendChild(part.domNode);
 			store.add(toDisposable(() => part.domNode.remove()));
 
@@ -937,28 +1051,31 @@ suite('ChatTerminalToolProgressPart Auto-Expand Logic', () => {
 			const initiallyInert = animationContent.inert;
 			button.click();
 
-			assert.deepStrictEqual({
-				hasAnimationClass: part.domNode.classList.contains('chat-collapsible-content-animated'),
-				animationDisplay: mainWindow.getComputedStyle(animationContainer).display,
-				initiallyInert,
-				expandedInert: animationContent.inert,
-				containsTerminal: animationContent.contains(terminalContent),
-				hasShowLink: !!part.domNode.querySelector('.chat-terminal-show-link'),
-			}, {
-				hasAnimationClass: true,
-				animationDisplay: 'grid',
-				initiallyInert: true,
-				expandedInert: false,
-				containsTerminal: true,
-				hasShowLink: false,
-			});
+			assert.deepStrictEqual(
+				{
+					hasAnimationClass: part.domNode.classList.contains('chat-collapsible-content-animated'),
+					animationDisplay: mainWindow.getComputedStyle(animationContainer).display,
+					initiallyInert,
+					expandedInert: animationContent.inert,
+					containsTerminal: animationContent.contains(terminalContent),
+					hasShowLink: !!part.domNode.querySelector('.chat-terminal-show-link')
+				},
+				{
+					hasAnimationClass: true,
+					animationDisplay: 'grid',
+					initiallyInert: true,
+					expandedInert: false,
+					containsTerminal: true,
+					hasShowLink: false
+				}
+			);
 		});
 
 		test('logs telemetry when the user toggles the header', () => {
 			const context: IChatContentPartRenderContext = {
 				element: Object.assign(Object.create(null) as IChatResponseViewModel, {
 					id: 'response',
-					sessionResource: URI.parse('chat-session://test/session'),
+					sessionResource: URI.parse('chat-session://test/session')
 				}),
 				elementIndex: 0,
 				container: mainWindow.document.createElement('div'),
@@ -970,26 +1087,28 @@ suite('ChatTerminalToolProgressPart Auto-Expand Logic', () => {
 				treeStartIndex: 0,
 				diffEditorPool: Object.create(DiffEditorPool.prototype) as DiffEditorPool,
 				currentWidth: observableValue('testWidth', 500),
-				onDidChangeVisibility: Event.None,
+				onDidChangeVisibility: Event.None
 			};
 			const telemetryService = new TestTelemetryService();
 			const instantiationService = workbenchInstantiationService(undefined, store);
 			instantiationService.stub(ITelemetryService, telemetryService);
 			const thinkingStyle = instantiationService.get(IConfigurationService).getValue<string>(ChatConfiguration.ThinkingStyle) ?? 'unknown';
-			const part = store.add(instantiationService.createInstance(
-				ChatTerminalThinkingCollapsibleWrapper,
-				'echo test',
-				undefined,
-				false,
-				mainWindow.document.createElement('div'),
-				context,
-				false,
-				false,
-				false,
-				false,
-				undefined,
-				true,
-			));
+			const part = store.add(
+				instantiationService.createInstance(
+					ChatTerminalThinkingCollapsibleWrapper,
+					'echo test',
+					undefined,
+					false,
+					mainWindow.document.createElement('div'),
+					context,
+					false,
+					false,
+					false,
+					false,
+					undefined,
+					true
+				)
+			);
 			mainWindow.document.body.appendChild(part.domNode);
 			store.add(toDisposable(() => part.domNode.remove()));
 
@@ -1003,29 +1122,30 @@ suite('ChatTerminalToolProgressPart Auto-Expand Logic', () => {
 				{ name: 'chat.collapsibleToggle', data: { kind: 'terminal', previousExpanded: true, thinkingStyle, inThinking: true } },
 				{ name: 'terminal/chatThinkingBlockToggle', data: { previousExpanded: true, inThinking: true, thinkingStyle } },
 				{ name: 'chat.collapsibleToggle', data: { kind: 'terminal', previousExpanded: false, thinkingStyle, inThinking: true } },
-				{ name: 'terminal/chatThinkingBlockToggle', data: { previousExpanded: false, inThinking: true, thinkingStyle } },
+				{ name: 'terminal/chatThinkingBlockToggle', data: { previousExpanded: false, inThinking: true, thinkingStyle } }
 			]);
 		});
 	});
 
-	test('data arriving cancels no-data timeout', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		hasRealOutputValue = true; // Would have expanded if no-data timeout fired
-		setupAutoExpandLogic();
+	test('data arriving cancels no-data timeout', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			hasRealOutputValue = true; // Would have expanded if no-data timeout fired
+			setupAutoExpandLogic();
 
-		// Command executes
-		onCommandExecuted.fire(undefined);
+			// Command executes
+			onCommandExecuted.fire(undefined);
 
-		// Data arrives (cancels no-data timeout)
-		onWillData.fire('output');
+			// Data arrives (cancels no-data timeout)
+			onWillData.fire('output');
 
-		// Command finishes immediately after data (before data timeout would fire)
-		onCommandFinished.fire(undefined);
+			// Command finishes immediately after data (before data timeout would fire)
+			onCommandFinished.fire(undefined);
 
-		// Wait past all timeouts (faked timers advance instantly)
-		await timeout(TerminalToolAutoExpandTimeout.NoData + 100);
+			// Wait past all timeouts (faked timers advance instantly)
+			await timeout(TerminalToolAutoExpandTimeout.NoData + 100);
 
-		assert.strictEqual(isExpanded, false, 'No-data timeout should be cancelled when data arrives');
-	}));
+			assert.strictEqual(isExpanded, false, 'No-data timeout should be cancelled when data arrives');
+		}));
 });
 
 suite('ChatTerminalToolOutputSection layout', () => {
@@ -1074,20 +1194,26 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		store.add(toDisposable(() => container.remove()));
 	});
 
-	function createSection(output: IChatTerminalToolInvocationData['terminalCommandOutput'], fullOutputAction?: IAction, options?: { command?: ITerminalCommand; source?: IChatTerminalOutputSource; isRunning?: () => boolean; terminal?: ITerminalInstance }): ChatTerminalToolOutputSection {
-		const section = store.add(instantiationService.createInstance(
-			ChatTerminalToolOutputSection,
-			async () => options?.terminal,
-			() => options?.command,
-			() => options?.source,
-			() => output,
-			() => 'echo test',
-			() => undefined,
-			() => undefined,
-			() => options?.isRunning?.() ?? false,
-			() => fullOutputAction,
-			false,
-		));
+	function createSection(
+		output: IChatTerminalToolInvocationData['terminalCommandOutput'],
+		fullOutputAction?: IAction,
+		options?: { command?: ITerminalCommand; source?: IChatTerminalOutputSource; isRunning?: () => boolean; terminal?: ITerminalInstance }
+	): ChatTerminalToolOutputSection {
+		const section = store.add(
+			instantiationService.createInstance(
+				ChatTerminalToolOutputSection,
+				async () => options?.terminal,
+				() => options?.command,
+				() => options?.source,
+				() => output,
+				() => 'echo test',
+				() => undefined,
+				() => undefined,
+				() => options?.isRunning?.() ?? false,
+				() => fullOutputAction,
+				false
+			)
+		);
 		container.appendChild(section.domNode);
 		return section;
 	}
@@ -1098,27 +1224,27 @@ suite('ChatTerminalToolOutputSection layout', () => {
 			const marker = raw.registerMarker(0);
 			assert.ok(marker);
 			store.add(marker);
-			const xterm = new class extends mock<XtermTerminal>() {
+			const xterm = new (class extends mock<XtermTerminal>() {
 				override readonly raw = raw;
 				override async getRangeAsVT(): Promise<string> {
 					return 'test output\r\n';
 				}
-			}();
-			const command = new class extends mock<ITerminalCommand>() {
+			})();
+			const command = new (class extends mock<ITerminalCommand>() {
 				override readonly command = 'echo test';
 				override readonly executedMarker = marker;
 				override readonly endMarker = marker;
-			}();
+			})();
 			const ready = new DeferredPromise<XtermTerminal | undefined>();
 			const readyRequested = new DeferredPromise<void>();
-			const terminal = new class extends mock<ITerminalInstance>() {
+			const terminal = new (class extends mock<ITerminalInstance>() {
 				override readonly isDisposed = false;
 				override readonly xterm = xterm;
 				override get xtermReadyPromise(): Promise<XtermTerminal | undefined> {
 					void readyRequested.complete();
 					return ready.p;
 				}
-			}();
+			})();
 			if (alreadyReady) {
 				await ready.complete(xterm);
 			}
@@ -1133,15 +1259,18 @@ suite('ChatTerminalToolOutputSection layout', () => {
 			const firstLine = fakes[0]?.raw.buffer.active.getLine(0)?.translateToString(true);
 			const disposeSpies = fakes.map(fake => sinon.spy(fake.instance, 'dispose'));
 			section.dispose();
-			assert.deepStrictEqual({
-				mirrors: fakes.length,
-				firstLine,
-				disposeCalls: disposeSpies.map(spy => spy.callCount),
-			}, {
-				mirrors: 1,
-				firstLine: 'test output',
-				disposeCalls: [1],
-			});
+			assert.deepStrictEqual(
+				{
+					mirrors: fakes.length,
+					firstLine,
+					disposeCalls: disposeSpies.map(spy => spy.callCount)
+				},
+				{
+					mirrors: 1,
+					firstLine: 'test output',
+					disposeCalls: [1]
+				}
+			);
 		});
 	}
 
@@ -1156,7 +1285,13 @@ suite('ChatTerminalToolOutputSection layout', () => {
 	test('only enables Enter and View Full Output activation for completed output with an enabled action', async () => {
 		let running = true;
 		let opens = 0;
-		const action = toAction({ id: 'test.openFullOutput', label: 'Open Full Output', run: () => { opens++; } });
+		const action = toAction({
+			id: 'test.openFullOutput',
+			label: 'Open Full Output',
+			run: () => {
+				opens++;
+			}
+		});
 		const section = createSection({ text: 'preview', truncated: true }, action, { isRunning: () => running });
 		await section.toggle(true);
 		const region = section.domNode.querySelector<HTMLElement>('.monaco-scrollable-element');
@@ -1181,42 +1316,53 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		await timeout(0);
 		const disabledState = state();
 
-		assert.deepStrictEqual({ runningState, completedState, disabledState }, {
-			runningState: { opens: 0, guidance: 'Output truncated.' },
-			completedState: { opens: 2, guidance: fullOutputPreviewGuidance },
-			disabledState: { opens: 2, guidance: 'Output truncated.' },
-		});
+		assert.deepStrictEqual(
+			{ runningState, completedState, disabledState },
+			{
+				runningState: { opens: 0, guidance: 'Output truncated.' },
+				completedState: { opens: 2, guidance: fullOutputPreviewGuidance },
+				disabledState: { opens: 2, guidance: 'Output truncated.' }
+			}
+		);
 	});
 
 	for (const hasReference of [false, true]) {
 		for (const rawOutput of [undefined, '', 'live output']) {
 			test(`accessible full output guidance for a command with ${hasReference ? 'a reference' : 'no reference'} and ${JSON.stringify(rawOutput)} output`, () => {
-				const command = new class extends mock<ITerminalCommand>() {
+				const command = new (class extends mock<ITerminalCommand>() {
 					override readonly command = 'echo test';
 					override getOutput(): string | undefined {
 						return rawOutput;
 					}
-				}();
-				const action = hasReference ? toAction({ id: 'test.openFullOutput', label: 'Open Full Output', run: () => { } }) : undefined;
-				const section = createSection({
-					text: 'stored preview',
-					truncated: hasReference,
-				}, action, { command });
+				})();
+				const action = hasReference ? toAction({ id: 'test.openFullOutput', label: 'Open Full Output', run: () => {} }) : undefined;
+				const section = createSection(
+					{
+						text: 'stored preview',
+						truncated: hasReference
+					},
+					action,
+					{ command }
+				);
 				const outputText = rawOutput || (hasReference ? 'A preview is not available.' : 'No output was produced by the command.');
-				const hint = hasReference
-					? '\nUse Open Full Output (Read-Only) to view the captured output.'
-					: '';
+				const hint = hasReference ? '\nUse Open Full Output (Read-Only) to view the captured output.' : '';
 				assert.strictEqual(section.getCommandAndOutputAsText(), `Command: echo test\n${outputText}${hint}`);
 			});
 		}
 	}
 
 	test('accessible full output guidance preserves nonempty truncated snapshots', () => {
-		const section = createSection({
-			text: 'line one\nline two\n',
-			truncated: true,
-		}, toAction({ id: 'test.openFullOutput', label: 'Open Full Output', run: () => { } }));
-		assert.strictEqual(section.getCommandAndOutputAsText(), 'Command: echo test\nline one\nline two\nUse Open Full Output (Read-Only) to view the captured output.');
+		const section = createSection(
+			{
+				text: 'line one\nline two\n',
+				truncated: true
+			},
+			toAction({ id: 'test.openFullOutput', label: 'Open Full Output', run: () => {} })
+		);
+		assert.strictEqual(
+			section.getCommandAndOutputAsText(),
+			'Command: echo test\nline one\nline two\nUse Open Full Output (Read-Only) to view the captured output.'
+		);
 	});
 
 	for (const text of ['', 'streamed output']) {
@@ -1226,37 +1372,54 @@ suite('ChatTerminalToolOutputSection layout', () => {
 				output: text,
 				outputPosition: { generation: 0, start: 0 },
 				hasExited: true,
-				exitCode: 0,
+				exitCode: 0
 			};
-			const section = createSection(
-				{ text: '', truncated: true },
-				toAction({ id: 'test.openFullOutput', label: 'Open Full Output', run: () => { } }),
-				{ source },
-			);
-			await section.toggle(true);
-			assert.deepStrictEqual({
-				accessible: section.getCommandAndOutputAsText(),
-				emptyMessage: text ? undefined : section.domNode.querySelector('.chat-terminal-output-empty')?.textContent,
-			}, {
-				accessible: `Command: echo test\n${text || 'A preview is not available.'}\nUse Open Full Output (Read-Only) to view the captured output.`,
-				emptyMessage: text ? undefined : 'A preview is not available.',
+			const section = createSection({ text: '', truncated: true }, toAction({ id: 'test.openFullOutput', label: 'Open Full Output', run: () => {} }), {
+				source
 			});
+			await section.toggle(true);
+			assert.deepStrictEqual(
+				{
+					accessible: section.getCommandAndOutputAsText(),
+					emptyMessage: text ? undefined : section.domNode.querySelector('.chat-terminal-output-empty')?.textContent
+				},
+				{
+					accessible: `Command: echo test\n${text || 'A preview is not available.'}\nUse Open Full Output (Read-Only) to view the captured output.`,
+					emptyMessage: text ? undefined : 'A preview is not available.'
+				}
+			);
 		});
 	}
 
 	test('rewrites the output when a replacement source takes over at the same position', async () => {
 		const createOutputChannel = (value: string) => {
-			const state: TerminalState = { title: 'Output', content: [{ type: 'unclassified', value }], claim: { kind: TerminalClaimKind.Client, clientId: 'test-client' }, lifecycle: { status: TerminalLifecycleStatus.Running }, isPty: false };
-			const subscription: IAgentSubscription<TerminalState> = { value: state, verifiedValue: state, onDidChange: Event.None, onWillApplyAction: Event.None, onDidApplyAction: Event.None };
-			const connection = new class extends mock<IAgentConnection>() {
+			const state: TerminalState = {
+				title: 'Output',
+				content: [{ type: 'unclassified', value }],
+				claim: { kind: TerminalClaimKind.Client, clientId: 'test-client' },
+				lifecycle: { status: TerminalLifecycleStatus.Running },
+				isPty: false
+			};
+			const subscription: IAgentSubscription<TerminalState> = {
+				value: state,
+				verifiedValue: state,
+				onDidChange: Event.None,
+				onWillApplyAction: Event.None,
+				onDidApplyAction: Event.None
+			};
+			const connection = new (class extends mock<IAgentConnection>() {
 				override getSubscription<T>(): IReference<IAgentSubscription<T>> {
-					return { object: subscription as IAgentSubscription<T>, dispose: () => { } };
+					return { object: subscription as IAgentSubscription<T>, dispose: () => {} };
 				}
-			}();
+			})();
 			return store.add(new AgentHostOutputChannel(connection, URI.parse('agenthost-terminal:///replaced/output')));
 		};
 		let source: IChatTerminalOutputSource = createOutputChannel('first run\n');
-		const section = createSection(undefined, undefined, { get source() { return source; } });
+		const section = createSection(undefined, undefined, {
+			get source() {
+				return source;
+			}
+		});
 		await section.toggle(true);
 
 		// Both channels start at the same position, so only their generations tell the two outputs apart.
@@ -1266,7 +1429,10 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		source = createOutputChannel('another, longer run\n');
 		await section.refresh();
 
-		assert.deepStrictEqual({ mirrors: fakes.length, sameLength, longer: snapshotText(fakes[0].raw) }, { mirrors: 1, sameLength: 'other run', longer: 'another, longer run' });
+		assert.deepStrictEqual(
+			{ mirrors: fakes.length, sameLength, longer: snapshotText(fakes[0].raw) },
+			{ mirrors: 1, sameLength: 'other run', longer: 'another, longer run' }
+		);
 	});
 
 	test('accessible output keeps the scrollback of output that a stream has dropped', async () => {
@@ -1274,7 +1440,17 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		const wrapped = `${'a '.repeat(100)}end`;
 		let output = `one\r\n${wrapped}\r\n`;
 		let outputPosition = { generation: 1, start: 0 };
-		const source: IChatTerminalOutputSource = { onDidChange: Event.None, get output() { return output; }, get outputPosition() { return outputPosition; }, hasExited: false, exitCode: undefined };
+		const source: IChatTerminalOutputSource = {
+			onDidChange: Event.None,
+			get output() {
+				return output;
+			},
+			get outputPosition() {
+				return outputPosition;
+			},
+			hasExited: false,
+			exitCode: undefined
+		};
 		const section = createSection(undefined, undefined, { source });
 		await section.toggle(true);
 
@@ -1290,17 +1466,30 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		outputPosition = { generation: 1, start: 1000 };
 		const afterGap = section.getCommandAndOutputAsText();
 
-		assert.deepStrictEqual({ firstRenderedLine: fakes[0].raw.buffer.active.getLine(0)?.translateToString(true), afterTrim, afterGap }, {
-			firstRenderedLine: 'one',
-			afterTrim: `Command: echo test\none\n${wrapped}\nthree\nfour`,
-			afterGap: 'Command: echo test\nsix',
-		});
+		assert.deepStrictEqual(
+			{ firstRenderedLine: fakes[0].raw.buffer.active.getLine(0)?.translateToString(true), afterTrim, afterGap },
+			{
+				firstRenderedLine: 'one',
+				afterTrim: `Command: echo test\none\n${wrapped}\nthree\nfour`,
+				afterGap: 'Command: echo test\nsix'
+			}
+		);
 	});
 
 	test('keeps a collapsed mirror current, so expanding it again shows the stream without a gap', async () => {
 		let output = '';
 		let start = 0;
-		const source: IChatTerminalOutputSource = { onDidChange: Event.None, get output() { return output; }, get outputPosition() { return { generation: 1, start }; }, hasExited: false, exitCode: undefined };
+		const source: IChatTerminalOutputSource = {
+			onDidChange: Event.None,
+			get output() {
+				return output;
+			},
+			get outputPosition() {
+				return { generation: 1, start };
+			},
+			hasExited: false,
+			exitCode: undefined
+		};
 		const section = createSection(undefined, undefined, { source });
 		// Streams numbered lines and, like a real source, keeps only its newest output
 		const stream = async (from: number, to: number) => {
@@ -1321,10 +1510,13 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		await stream(3, 40);
 		await section.toggle(true);
 
-		assert.deepStrictEqual({ mirrors: fakes.length, rendered: snapshotText(fakes[0].raw) }, {
-			mirrors: 1,
-			rendered: Array.from({ length: 40 }, (_, index) => `line ${index}`).join('\n'),
-		});
+		assert.deepStrictEqual(
+			{ mirrors: fakes.length, rendered: snapshotText(fakes[0].raw) },
+			{
+				mirrors: 1,
+				rendered: Array.from({ length: 40 }, (_, index) => `line ${index}`).join('\n')
+			}
+		);
 	});
 
 	function boxHeight(section: ChatTerminalToolOutputSection): string {
@@ -1354,27 +1546,30 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		inChatEditor.reset();
 		const initialResolvedBackgrounds = [
 			mainWindow.getComputedStyle(panelSection.domNode).backgroundColor,
-			mainWindow.getComputedStyle(editorSection.domNode).backgroundColor,
+			mainWindow.getComputedStyle(editorSection.domNode).backgroundColor
 		];
 		container.style.setProperty('--vscode-panel-background', '#070809');
 		container.style.setProperty('--vscode-editor-background', '#0a0b0c');
 
-		assert.deepStrictEqual({
-			listenerCounts: [listenerCountBefore, listenerCount(themeService._onThemeChange)],
-			panelBackground: panelSection.domNode.style.backgroundColor,
-			editorBackground: editorSection.domNode.style.backgroundColor,
-			initialResolvedBackgrounds,
-			updatedResolvedBackgrounds: [
-				mainWindow.getComputedStyle(panelSection.domNode).backgroundColor,
-				mainWindow.getComputedStyle(editorSection.domNode).backgroundColor,
-			],
-		}, {
-			listenerCounts: [0, 0],
-			panelBackground: 'var(--vscode-panel-background)',
-			editorBackground: 'var(--vscode-editor-background)',
-			initialResolvedBackgrounds: ['rgb(1, 2, 3)', 'rgb(4, 5, 6)'],
-			updatedResolvedBackgrounds: ['rgb(7, 8, 9)', 'rgb(10, 11, 12)'],
-		});
+		assert.deepStrictEqual(
+			{
+				listenerCounts: [listenerCountBefore, listenerCount(themeService._onThemeChange)],
+				panelBackground: panelSection.domNode.style.backgroundColor,
+				editorBackground: editorSection.domNode.style.backgroundColor,
+				initialResolvedBackgrounds,
+				updatedResolvedBackgrounds: [
+					mainWindow.getComputedStyle(panelSection.domNode).backgroundColor,
+					mainWindow.getComputedStyle(editorSection.domNode).backgroundColor
+				]
+			},
+			{
+				listenerCounts: [0, 0],
+				panelBackground: 'var(--vscode-panel-background)',
+				editorBackground: 'var(--vscode-editor-background)',
+				initialResolvedBackgrounds: ['rgb(1, 2, 3)', 'rgb(4, 5, 6)'],
+				updatedResolvedBackgrounds: ['rgb(7, 8, 9)', 'rgb(10, 11, 12)']
+			}
+		);
 	});
 
 	test('box height uses the mirror row height, not the config estimate', async () => {
@@ -1388,9 +1583,9 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		const section = createSection(
 			{
 				text: Array.from({ length: 20 }, (_, index) => `line ${index}`).join('\r\n'),
-				truncated: true,
+				truncated: true
 			},
-			toAction({ id: 'test.openFullOutput', label: 'Open Full Output', run: () => { } }),
+			toAction({ id: 'test.openFullOutput', label: 'Open Full Output', run: () => {} })
 		);
 		await section.toggle(true);
 		const scrollable = section.domNode.querySelector<HTMLElement>(':scope > .monaco-scrollable-element');
@@ -1399,17 +1594,20 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		assert.ok(guidance);
 		const maxHeight = Number.parseFloat(mainWindow.getComputedStyle(section.domNode).maxHeight);
 
-		assert.deepStrictEqual({
-			footer: section.domNode.querySelector('.chat-terminal-full-output-footer'),
-			totalHeight: section.domNode.offsetHeight <= maxHeight,
-			guidanceInsideScroller: scrollable.contains(guidance),
-			truncation: guidance.textContent,
-		}, {
-			footer: null,
-			totalHeight: true,
-			guidanceInsideScroller: false,
-			truncation: fullOutputPreviewGuidance,
-		});
+		assert.deepStrictEqual(
+			{
+				footer: section.domNode.querySelector('.chat-terminal-full-output-footer'),
+				totalHeight: section.domNode.offsetHeight <= maxHeight,
+				guidanceInsideScroller: scrollable.contains(guidance),
+				truncation: guidance.textContent
+			},
+			{
+				footer: null,
+				totalHeight: true,
+				guidanceInsideScroller: false,
+				truncation: fullOutputPreviewGuidance
+			}
+		);
 	});
 
 	test('falls back to the config-font estimate while mirror metrics are unavailable', async () => {
@@ -1426,9 +1624,21 @@ suite('ChatTerminalToolOutputSection layout', () => {
 				await configurationService.setUserConfiguration(ChatConfiguration.TerminalOutputReflow, reflow);
 				container.style.width = '220px';
 				const text = 'x'.repeat(100);
-				const section = createSection(streamed ? undefined : { text }, undefined, streamed ? {
-					source: { output: text, outputPosition: { generation: 0, start: 0 }, onDidChange: Event.None, hasExited: false, exitCode: undefined },
-				} : undefined);
+				const section = createSection(
+					streamed ? undefined : { text },
+					undefined,
+					streamed
+						? {
+								source: {
+									output: text,
+									outputPosition: { generation: 0, start: 0 },
+									onDidChange: Event.None,
+									hasExited: false,
+									exitCode: undefined
+								}
+							}
+						: undefined
+				);
 				await section.toggle(true);
 				const fake = fakes[0];
 				const initialColumns = fake.raw.cols;
@@ -1436,17 +1646,20 @@ suite('ChatTerminalToolOutputSection layout', () => {
 				container.style.width = '800px';
 				await section['_handleResize']();
 
-				assert.deepStrictEqual({
-					initiallyFixed: initialColumns === 80,
-					resized: fake.raw.cols !== initialColumns,
-					heightMatchesRows: boxHeight(section) === expectedHeight(section, Math.ceil(text.length / fake.raw.cols), 20),
-					rewrites: fake.counters.writeCalls - initialWriteCalls,
-				}, {
-					initiallyFixed: reflow === false,
-					resized: reflow !== false,
-					heightMatchesRows: true,
-					rewrites: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						initiallyFixed: initialColumns === 80,
+						resized: fake.raw.cols !== initialColumns,
+						heightMatchesRows: boxHeight(section) === expectedHeight(section, Math.ceil(text.length / fake.raw.cols), 20),
+						rewrites: fake.counters.writeCalls - initialWriteCalls
+					},
+					{
+						initiallyFixed: reflow === false,
+						resized: reflow !== false,
+						heightMatchesRows: true,
+						rewrites: 0
+					}
+				);
 			});
 		}
 	}
@@ -1468,7 +1681,7 @@ suite('ChatTerminalToolOutputSection layout', () => {
 					affectsConfiguration: key => key === ChatConfiguration.TerminalOutputReflow,
 					affectedKeys: new Set([ChatConfiguration.TerminalOutputReflow]),
 					source: ConfigurationTarget.USER,
-					change: { keys: [ChatConfiguration.TerminalOutputReflow], overrides: [] },
+					change: { keys: [ChatConfiguration.TerminalOutputReflow], overrides: [] }
 				});
 				if (collapsed) {
 					await section.toggle(true);
@@ -1478,12 +1691,12 @@ suite('ChatTerminalToolOutputSection layout', () => {
 				results.push({
 					cols: fake.raw.cols,
 					heightMatchesRows: boxHeight(section) === expectedHeight(section, Math.ceil(100 / fake.raw.cols), 20),
-					writeCalls: fake.counters.writeCalls,
+					writeCalls: fake.counters.writeCalls
 				});
 			}
 			assert.deepStrictEqual(results, [
 				{ cols: 80, heightMatchesRows: true, writeCalls: 1 },
-				{ cols: reflowColumns, heightMatchesRows: true, writeCalls: 1 },
+				{ cols: reflowColumns, heightMatchesRows: true, writeCalls: 1 }
 			]);
 		});
 	}
@@ -1509,14 +1722,14 @@ suite('ChatTerminalToolOutputSection layout', () => {
 				scans: scan.callCount,
 				narrower: fake.raw.cols < initialColumns,
 				heightMatchesReflow: boxHeight(section) === expectedHeight(section, rows, 20),
-				rewrites: fake.counters.writeCalls - initialWriteCalls,
+				rewrites: fake.counters.writeCalls - initialWriteCalls
 			});
 		}
 
 		assert.deepStrictEqual(results, [
 			{ scans: 1, narrower: true, heightMatchesReflow: true, rewrites: 0 },
 			{ scans: 1, narrower: false, heightMatchesReflow: true, rewrites: 0 },
-			{ scans: 1, narrower: false, heightMatchesReflow: true, rewrites: 0 },
+			{ scans: 1, narrower: false, heightMatchesReflow: true, rewrites: 0 }
 		]);
 	});
 
@@ -1544,13 +1757,16 @@ suite('ChatTerminalToolOutputSection layout', () => {
 
 		await section['_handleResize']();
 
-		assert.deepStrictEqual({
-			columns: fakes[0].raw.cols,
-			height: boxHeight(section),
-		}, {
-			columns,
-			height: expectedHeight(section, 2, 20),
-		});
+		assert.deepStrictEqual(
+			{
+				columns: fakes[0].raw.cols,
+				height: boxHeight(section)
+			},
+			{
+				columns,
+				height: expectedHeight(section, 2, 20)
+			}
+		);
 	});
 
 	test('does not lay out or scroll after disposal during reflow', async () => {
@@ -1594,10 +1810,13 @@ suite('ChatTerminalToolOutputSection layout', () => {
 		const beforeFrame = { reflows, layouts, scrolls };
 		await laidOut.p;
 
-		assert.deepStrictEqual({ beforeFrame, afterFrame: { reflows, layouts, scrolls } }, {
-			beforeFrame: { reflows: 0, layouts: 0, scrolls: 0 },
-			afterFrame: { reflows: 1, layouts: 1, scrolls: 1 },
-		});
+		assert.deepStrictEqual(
+			{ beforeFrame, afterFrame: { reflows, layouts, scrolls } },
+			{
+				beforeFrame: { reflows: 0, layouts: 0, scrolls: 0 },
+				afterFrame: { reflows: 1, layouts: 1, scrolls: 1 }
+			}
+		);
 	});
 
 	test('cancels scheduled output layout on disposal', async () => {

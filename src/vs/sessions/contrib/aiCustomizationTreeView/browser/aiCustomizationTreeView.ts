@@ -14,7 +14,7 @@ export const AI_CUSTOMIZATION_VIEW_ID = 'aiCustomization.view';
 /**
  * Category for AI Customization commands.
  */
-export const AI_CUSTOMIZATION_CATEGORY = localize2('aiCustomization', "Chat Customization");
+export const AI_CUSTOMIZATION_CATEGORY = localize2('aiCustomization', 'Chat Customization');
 
 //#region Menu IDs
 

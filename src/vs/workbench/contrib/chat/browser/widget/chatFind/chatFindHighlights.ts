@@ -4,7 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 export interface IChatFindHighlightWindow {
-	readonly Highlight?: { new(): { add(range: Range): void; clear(): void; priority?: number } };
+	readonly Highlight?: { new (): { add(range: Range): void; clear(): void; priority?: number } };
 	readonly CSS?: { readonly highlights?: { set(name: string, h: unknown): void; delete(name: string): boolean } };
 }
 
@@ -94,6 +94,6 @@ export function createChatFindHighlightRegistry(targetWindow: IChatFindHighlight
 			for (const name of byName.keys()) {
 				repaint(name);
 			}
-		},
+		}
 	};
 }

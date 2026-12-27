@@ -15,14 +15,17 @@ suite('MenuMotion', () => {
 		const anchor = $('.anchor');
 		const options = getWorkbenchMenuMotionContextMenuOptions(anchor);
 
-		assert.deepStrictEqual({
-			anchor: options.getAnchor(),
-			menuClassName: options.getMenuClassName?.(),
-			closeAnimation: options.closeAnimation
-		}, {
-			anchor,
-			menuClassName: WORKBENCH_MENU_MOTION_CLASS,
-			closeAnimation: workbenchMenuCloseAnimation
-		});
+		assert.deepStrictEqual(
+			{
+				anchor: options.getAnchor(),
+				menuClassName: options.getMenuClassName?.(),
+				closeAnimation: options.closeAnimation
+			},
+			{
+				anchor,
+				menuClassName: WORKBENCH_MENU_MOTION_CLASS,
+				closeAnimation: workbenchMenuCloseAnimation
+			}
+		);
 	});
 });

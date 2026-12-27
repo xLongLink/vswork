@@ -21,7 +21,27 @@ import { IInstantiationService } from '../../instantiation/common/instantiation.
 import { ILogService } from '../../log/common/log.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
 import { IUserDataProfilesService } from '../../userDataProfile/common/userDataProfile.js';
-import { DidUninstallMcpServerEvent, IGalleryMcpServer, ILocalMcpServer, IMcpGalleryService, IMcpManagementService, IMcpServerInput, IGalleryMcpServerConfiguration, InstallMcpServerEvent, InstallMcpServerResult, RegistryType, UninstallMcpServerEvent, InstallOptions, UninstallOptions, IInstallableMcpServer, IAllowedMcpServersService, IMcpServerArgument, IMcpServerKeyValueInput, McpServerConfigurationParseResult, replaceMcpServerVariableReferences } from './mcpManagement.js';
+import {
+	DidUninstallMcpServerEvent,
+	IGalleryMcpServer,
+	ILocalMcpServer,
+	IMcpGalleryService,
+	IMcpManagementService,
+	IMcpServerInput,
+	IGalleryMcpServerConfiguration,
+	InstallMcpServerEvent,
+	InstallMcpServerResult,
+	RegistryType,
+	UninstallMcpServerEvent,
+	InstallOptions,
+	UninstallOptions,
+	IInstallableMcpServer,
+	IAllowedMcpServersService,
+	IMcpServerArgument,
+	IMcpServerKeyValueInput,
+	McpServerConfigurationParseResult,
+	replaceMcpServerVariableReferences
+} from './mcpManagement.js';
 import { IMcpSandboxConfiguration, IMcpServerVariable, McpServerVariableType, IMcpServerConfiguration, McpServerType } from './mcpPlatformTypes.js';
 import { IMcpResourceScannerService, McpResourceTarget } from './mcpResourceScannerService.js';
 import { getWorkspaceRootMcpConfigurationError, McpResourceFormat } from './mcpWorkspaceConfiguration.js';
@@ -48,7 +68,6 @@ export interface ILocalMcpServerInfo {
 }
 
 export abstract class AbstractCommonMcpManagementService extends Disposable implements IMcpManagementService {
-
 	_serviceBrand: undefined;
 
 	abstract onInstallMcpServer: Event<InstallMcpServerEvent>;
@@ -64,9 +83,7 @@ export abstract class AbstractCommonMcpManagementService extends Disposable impl
 	abstract uninstall(server: ILocalMcpServer, options?: UninstallOptions): Promise<void>;
 	abstract canInstall(server: IGalleryMcpServer | IInstallableMcpServer): true | IMarkdownString;
 
-	constructor(
-		@ILogService protected readonly logService: ILogService
-	) {
+	constructor(@ILogService protected readonly logService: ILogService) {
 		super();
 	}
 
@@ -76,16 +93,16 @@ export abstract class AbstractCommonMcpManagementService extends Disposable impl
 }
 
 export class McpServerManifestParser {
-
 	getMcpServerConfigurationFromManifest(manifest: IGalleryMcpServerConfiguration, packageType: RegistryType): McpServerConfigurationParseResult {
-
 		// remote
 		if (packageType === RegistryType.REMOTE && manifest.remotes?.length) {
 			const remote = manifest.remotes[0];
 			const urlVariables = remote.variables ? this.getVariables(remote.variables) : [];
 			const url = replaceMcpServerVariableReferences(remote.url, remote.variables);
 			const headers = remote.headers ?? [];
-			const processedHeaders = this.processKeyValueInputs(url.startsWith('https://api.githubcopilot.com/mcp') ? headers.filter(h => h.name.toLowerCase() !== 'authorization') : headers);
+			const processedHeaders = this.processKeyValueInputs(
+				url.startsWith('https://api.githubcopilot.com/mcp') ? headers.filter(h => h.name.toLowerCase() !== 'authorization') : headers
+			);
 			const variables = [...urlVariables];
 			this.appendVariables(variables, processedHeaders.variables);
 			return {
@@ -93,11 +110,11 @@ export class McpServerManifestParser {
 					config: {
 						type: McpServerType.REMOTE,
 						url,
-						headers: Object.keys(processedHeaders.inputs).length ? processedHeaders.inputs : undefined,
+						headers: Object.keys(processedHeaders.inputs).length ? processedHeaders.inputs : undefined
 					},
-					inputs: variables.length ? variables : undefined,
+					inputs: variables.length ? variables : undefined
 				},
-				notices: processedHeaders.notices,
+				notices: processedHeaders.notices
 			};
 		}
 
@@ -151,14 +168,13 @@ export class McpServerManifestParser {
 				}
 				args.push(serverPackage.version ? `${serverPackage.identifier}@${serverPackage.version}` : serverPackage.identifier);
 				break;
-			case RegistryType.DOCKER:
-				{
-					const dockerIdentifier = serverPackage.registryBaseUrl
-						? `${serverPackage.registryBaseUrl}/${serverPackage.identifier}`
-						: serverPackage.identifier;
-					args.push(serverPackage.version ? `${dockerIdentifier}:${serverPackage.version}` : dockerIdentifier);
-					break;
-				}
+			case RegistryType.DOCKER: {
+				const dockerIdentifier = serverPackage.registryBaseUrl
+					? `${serverPackage.registryBaseUrl}/${serverPackage.identifier}`
+					: serverPackage.identifier;
+				args.push(serverPackage.version ? `${dockerIdentifier}:${serverPackage.version}` : dockerIdentifier);
+				break;
+			}
 			case RegistryType.NUGET:
 				args.push(serverPackage.version ? `${serverPackage.identifier}@${serverPackage.version}` : serverPackage.identifier);
 				args.push('--yes'); // installation is confirmed by the UI, so --yes is appropriate here
@@ -185,20 +201,25 @@ export class McpServerManifestParser {
 					type: McpServerType.LOCAL,
 					command: this.getCommandName(serverPackage.registryType),
 					args: args.length ? args : undefined,
-					env: Object.keys(env).length ? env : undefined,
+					env: Object.keys(env).length ? env : undefined
 				},
-				inputs: inputs.length ? inputs : undefined,
+				inputs: inputs.length ? inputs : undefined
 			}
 		};
 	}
 
 	protected getCommandName(packageType: RegistryType): string {
 		switch (packageType) {
-			case RegistryType.NODE: return 'npx';
-			case RegistryType.DOCKER: return 'docker';
-			case RegistryType.PYTHON: return 'uvx';
-			case RegistryType.NUGET: return 'dnx';
-			default: throw new Error(`Unsupported MCP server package registry type: ${packageType}`);
+			case RegistryType.NODE:
+				return 'npx';
+			case RegistryType.DOCKER:
+				return 'docker';
+			case RegistryType.PYTHON:
+				return 'uvx';
+			case RegistryType.NUGET:
+				return 'dnx';
+			default:
+				throw new Error(`Unsupported MCP server package registry type: ${packageType}`);
 		}
 	}
 
@@ -214,7 +235,7 @@ export class McpServerManifestParser {
 				description: value.description ?? '',
 				password: !!value.isSecret,
 				default: value.default,
-				options: value.choices,
+				options: value.choices
 			});
 		}
 		return variables;
@@ -231,7 +252,11 @@ export class McpServerManifestParser {
 		}
 	}
 
-	private processKeyValueInputs(keyValueInputs: ReadonlyArray<IMcpServerKeyValueInput>): { inputs: Record<string, string>; variables: IMcpServerVariable[]; notices: string[] } {
+	private processKeyValueInputs(keyValueInputs: ReadonlyArray<IMcpServerKeyValueInput>): {
+		inputs: Record<string, string>;
+		variables: IMcpServerVariable[];
+		notices: string[];
+	} {
 		const notices: string[] = [];
 		const inputs: Record<string, string> = {};
 		const variables: IMcpServerVariable[] = [];
@@ -251,7 +276,7 @@ export class McpServerManifestParser {
 					description: input.description ?? '',
 					password: !!input.isSecret,
 					default: input.default,
-					options: input.choices,
+					options: input.choices
 				});
 				value = `\${input:${input.name}}`;
 			}
@@ -284,7 +309,7 @@ export class McpServerManifestParser {
 						type: McpServerVariableType.PROMPT,
 						description: arg.description ?? '',
 						password: false,
-						default: arg.default,
+						default: arg.default
 					});
 					args.push(`\${input:${arg.valueHint}}`);
 				} else {
@@ -311,7 +336,7 @@ export class McpServerManifestParser {
 						type: McpServerVariableType.PROMPT,
 						description: arg.description ?? '',
 						password: false,
-						default: arg.default,
+						default: arg.default
 					});
 					args.push(`\${input:${variableId}}`);
 				}
@@ -319,11 +344,9 @@ export class McpServerManifestParser {
 		}
 		return { args, variables, notices };
 	}
-
 }
 
 export abstract class AbstractMcpResourceManagementService extends AbstractCommonMcpManagementService {
-
 	private initializePromise: Promise<void> | undefined;
 	private readonly reloadConfigurationScheduler: RunOnceScheduler;
 	private local = new Map<string, ILocalMcpServer>();
@@ -332,16 +355,24 @@ export abstract class AbstractMcpResourceManagementService extends AbstractCommo
 	readonly onInstallMcpServer = this._onInstallMcpServer.event;
 
 	protected readonly _onDidInstallMcpServers = this._register(new Emitter<InstallMcpServerResult[]>());
-	get onDidInstallMcpServers() { return this._onDidInstallMcpServers.event; }
+	get onDidInstallMcpServers() {
+		return this._onDidInstallMcpServers.event;
+	}
 
 	protected readonly _onDidUpdateMcpServers = this._register(new Emitter<InstallMcpServerResult[]>());
-	get onDidUpdateMcpServers() { return this._onDidUpdateMcpServers.event; }
+	get onDidUpdateMcpServers() {
+		return this._onDidUpdateMcpServers.event;
+	}
 
 	protected readonly _onUninstallMcpServer = this._register(new Emitter<UninstallMcpServerEvent>());
-	get onUninstallMcpServer() { return this._onUninstallMcpServer.event; }
+	get onUninstallMcpServer() {
+		return this._onUninstallMcpServer.event;
+	}
 
 	protected _onDidUninstallMcpServer = this._register(new Emitter<DidUninstallMcpServerEvent>());
-	get onDidUninstallMcpServer() { return this._onDidUninstallMcpServer.event; }
+	get onDidUninstallMcpServer() {
+		return this._onDidUninstallMcpServer.event;
+	}
 
 	constructor(
 		protected readonly mcpResource: URI,
@@ -352,7 +383,7 @@ export abstract class AbstractMcpResourceManagementService extends AbstractCommo
 		@IUriIdentityService protected readonly uriIdentityService: IUriIdentityService,
 		@ILogService logService: ILogService,
 		@IMcpResourceScannerService protected readonly mcpResourceScannerService: IMcpResourceScannerService,
-		@IAllowedMcpServersService protected readonly allowedMcpServersService: IAllowedMcpServersService,
+		@IAllowedMcpServersService protected readonly allowedMcpServersService: IAllowedMcpServersService
 	) {
 		super(logService);
 		this.reloadConfigurationScheduler = this._register(new RunOnceScheduler(() => this.updateLocal(), 50));
@@ -391,10 +422,12 @@ export abstract class AbstractMcpResourceManagementService extends AbstractCommo
 		try {
 			const scannedMcpServers = await this.mcpResourceScannerService.scanMcpServers(this.mcpResource, this.target, this.format);
 			if (scannedMcpServers.servers) {
-				await Promise.allSettled(Object.entries(scannedMcpServers.servers).map(async ([name, scannedServer]) => {
-					const server = await this.scanLocalServer(name, scannedServer, scannedMcpServers.sandbox);
-					local.set(name, server);
-				}));
+				await Promise.allSettled(
+					Object.entries(scannedMcpServers.servers).map(async ([name, scannedServer]) => {
+						const server = await this.scanLocalServer(name, scannedServer, scannedMcpServers.sandbox);
+						local.set(name, server);
+					})
+				);
 			}
 		} catch (error) {
 			this.logService.debug('Could not read user MCP servers:', error);
@@ -405,11 +438,13 @@ export abstract class AbstractMcpResourceManagementService extends AbstractCommo
 
 	private startWatching(): void {
 		this._register(this.fileService.watch(this.mcpResource));
-		this._register(this.fileService.onDidFilesChange(e => {
-			if (e.affects(this.mcpResource)) {
-				this.reloadConfigurationScheduler.schedule();
-			}
-		}));
+		this._register(
+			this.fileService.onDidFilesChange(e => {
+				if (e.affects(this.mcpResource)) {
+					this.reloadConfigurationScheduler.schedule();
+				}
+			})
+		);
 	}
 
 	protected async updateLocal(source?: IGalleryMcpServer): Promise<void> {
@@ -443,13 +478,26 @@ export abstract class AbstractMcpResourceManagementService extends AbstractCommo
 			}
 
 			if (updated.length) {
-				this._onDidUpdateMcpServers.fire(updated.map(server => ({ name: server.name, local: server, source: source?.name === server.name ? source : undefined, mcpResource: this.mcpResource })));
+				this._onDidUpdateMcpServers.fire(
+					updated.map(server => ({
+						name: server.name,
+						local: server,
+						source: source?.name === server.name ? source : undefined,
+						mcpResource: this.mcpResource
+					}))
+				);
 			}
 
 			if (added.length) {
-				this._onDidInstallMcpServers.fire(added.map(server => ({ name: server.name, local: server, source: source?.name === server.name ? source : undefined, mcpResource: this.mcpResource })));
+				this._onDidInstallMcpServers.fire(
+					added.map(server => ({
+						name: server.name,
+						local: server,
+						source: source?.name === server.name ? source : undefined,
+						mcpResource: this.mcpResource
+					}))
+				);
 			}
-
 		} catch (error) {
 			this.logService.error('Failed to load installed MCP servers:', error);
 		}
@@ -538,7 +586,6 @@ export abstract class AbstractMcpResourceManagementService extends AbstractCommo
 }
 
 export class McpUserResourceManagementService extends AbstractMcpResourceManagementService {
-
 	protected readonly mcpLocation: URI;
 
 	constructor(
@@ -551,7 +598,17 @@ export class McpUserResourceManagementService extends AbstractMcpResourceManagem
 		@IAllowedMcpServersService allowedMcpServersService: IAllowedMcpServersService,
 		@IEnvironmentService environmentService: IEnvironmentService
 	) {
-		super(mcpResource, ConfigurationTarget.USER, McpResourceFormat.Vscode, mcpGalleryService, fileService, uriIdentityService, logService, mcpResourceScannerService, allowedMcpServersService);
+		super(
+			mcpResource,
+			ConfigurationTarget.USER,
+			McpResourceFormat.Vscode,
+			mcpGalleryService,
+			fileService,
+			uriIdentityService,
+			logService,
+			mcpResourceScannerService,
+			allowedMcpServersService
+		);
 		this.mcpLocation = uriIdentityService.extUri.joinPath(environmentService.userRoamingDataHome, 'mcp');
 	}
 
@@ -593,7 +650,7 @@ export class McpUserResourceManagementService extends AbstractMcpResourceManagem
 			licenseUrl: gallery.license,
 			icon: gallery.icon,
 			codicon: gallery.codicon,
-			manifest,
+			manifest
 		};
 		await this.fileService.writeFile(manifestPath, VSBuffer.fromString(JSON.stringify(local)));
 
@@ -624,7 +681,7 @@ export class McpUserResourceManagementService extends AbstractMcpResourceManagem
 
 				storedMcpServerInfo.location = location;
 				readmeUrl = this.uriIdentityService.extUri.joinPath(location, 'README.md');
-				if (!await this.fileService.exists(readmeUrl)) {
+				if (!(await this.fileService.exists(readmeUrl))) {
 					readmeUrl = undefined;
 				}
 				storedMcpServerInfo.readmeUrl = readmeUrl;
@@ -643,9 +700,9 @@ export class McpUserResourceManagementService extends AbstractMcpResourceManagem
 		const folderName = version ? `${name.replace('/', '.')}-${version}` : name.replace('/', '.');
 		const location = this.uriIdentityService.extUri.joinPath(this.mcpLocation, folderName);
 		if (
-			this.uriIdentityService.extUri.basename(location) !== folderName
-			|| this.uriIdentityService.extUri.isEqual(location, this.mcpLocation)
-			|| !this.uriIdentityService.extUri.isEqualOrParent(location, this.mcpLocation)
+			this.uriIdentityService.extUri.basename(location) !== folderName ||
+			this.uriIdentityService.extUri.isEqual(location, this.mcpLocation) ||
+			!this.uriIdentityService.extUri.isEqualOrParent(location, this.mcpLocation)
 		) {
 			throw new Error(`Invalid MCP server location for ${name}`);
 		}
@@ -659,14 +716,12 @@ export class McpUserResourceManagementService extends AbstractMcpResourceManagem
 	override canInstall(): true | IMarkdownString {
 		throw new Error('Not supported');
 	}
-
 }
 
 export abstract class AbstractMcpManagementService extends AbstractCommonMcpManagementService implements IMcpManagementService {
-
 	constructor(
 		@IAllowedMcpServersService protected readonly allowedMcpServersService: IAllowedMcpServersService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super(logService);
 	}
@@ -674,14 +729,13 @@ export abstract class AbstractMcpManagementService extends AbstractCommonMcpMana
 	canInstall(server: IGalleryMcpServer | IInstallableMcpServer): true | IMarkdownString {
 		const allowedToInstall = this.allowedMcpServersService.isAllowed(server);
 		if (allowedToInstall !== true) {
-			return new MarkdownString(localize('not allowed to install', "This mcp server cannot be installed because {0}", allowedToInstall.value));
+			return new MarkdownString(localize('not allowed to install', 'This mcp server cannot be installed because {0}', allowedToInstall.value));
 		}
 		return true;
 	}
 }
 
 export class McpManagementService extends AbstractMcpManagementService implements IMcpManagementService {
-
 	private readonly _onInstallMcpServer = this._register(new Emitter<InstallMcpServerEvent>());
 	readonly onInstallMcpServer = this._onInstallMcpServer.event;
 
@@ -703,7 +757,7 @@ export class McpManagementService extends AbstractMcpManagementService implement
 		@IAllowedMcpServersService allowedMcpServersService: IAllowedMcpServersService,
 		@ILogService logService: ILogService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
-		@IInstantiationService protected readonly instantiationService: IInstantiationService,
+		@IInstantiationService protected readonly instantiationService: IInstantiationService
 	) {
 		super(allowedMcpServersService, logService);
 	}
@@ -718,7 +772,7 @@ export class McpManagementService extends AbstractMcpManagementService implement
 			disposables.add(service.onDidUpdateMcpServers(e => this._onDidUpdateMcpServers.fire(e)));
 			disposables.add(service.onUninstallMcpServer(e => this._onUninstallMcpServer.fire(e)));
 			disposables.add(service.onDidUninstallMcpServer(e => this._onDidUninstallMcpServer.fire(e)));
-			this.mcpResourceManagementServices.set(mcpResource, mcpResourceManagementService = { service, dispose: () => disposables.dispose() });
+			this.mcpResourceManagementServices.set(mcpResource, (mcpResourceManagementService = { service, dispose: () => disposables.dispose() }));
 		}
 		return mcpResourceManagementService.service;
 	}
@@ -756,5 +810,4 @@ export class McpManagementService extends AbstractMcpManagementService implement
 	protected createMcpResourceManagementService(mcpResource: URI): McpUserResourceManagementService {
 		return this.instantiationService.createInstance(McpUserResourceManagementService, mcpResource);
 	}
-
 }

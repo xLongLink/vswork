@@ -28,12 +28,11 @@ interface ISerializedUntitledTextEditorInput {
 }
 
 export class UntitledTextEditorInputSerializer implements IEditorSerializer {
-
 	constructor(
 		@IFilesConfigurationService private readonly filesConfigurationService: IFilesConfigurationService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
 		@IPathService private readonly pathService: IPathService
-	) { }
+	) {}
 
 	canSerialize(editorInput: EditorInput): boolean {
 		return this.filesConfigurationService.isHotExitEnabled && !editorInput.isDisposed();
@@ -85,7 +84,6 @@ export class UntitledTextEditorInputSerializer implements IEditorSerializer {
 }
 
 export class UntitledTextEditorWorkingCopyEditorHandler extends Disposable implements IWorkbenchContribution, IWorkingCopyEditorHandler {
-
 	static readonly ID = 'workbench.contrib.untitledTextEditorWorkingCopyEditorHandler';
 
 	constructor(

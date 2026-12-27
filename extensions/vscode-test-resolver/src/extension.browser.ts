@@ -77,7 +77,6 @@ class InitialManagedMessagePassing implements vscode.ManagedMessagePassing {
 }
 
 class OpeningManagedMessagePassing {
-
 	private readonly socket: WebSocket;
 	private isOpen = false;
 	private bufferedData: Uint8Array<ArrayBuffer>[] = [];
@@ -90,8 +89,8 @@ class OpeningManagedMessagePassing {
 	) {
 		this.socket = new WebSocket(`ws://localhost:9888${url.pathname}${url.search.replace(/skipWebSocketFrames=true/, 'skipWebSocketFrames=false')}`);
 		this.socket.addEventListener('close', () => closeEmitter.fire(undefined));
-		this.socket.addEventListener('error', (e) => closeEmitter.fire(new Error(String(e))));
-		this.socket.addEventListener('message', async (e) => {
+		this.socket.addEventListener('error', e => closeEmitter.fire(new Error(String(e))));
+		this.socket.addEventListener('message', async e => {
 			const arrayBuffer = await e.data.arrayBuffer();
 			dataEmitter.fire(new Uint8Array(arrayBuffer));
 		});
@@ -107,12 +106,7 @@ class OpeningManagedMessagePassing {
 			// const hash = crypto.createHash('sha1');
 			// hash.update(requestNonce + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11');
 			// const responseNonce = hash.digest('base64');
-			const responseHeaders = [
-				`HTTP/1.1 101 Switching Protocols`,
-				`Upgrade: websocket`,
-				`Connection: Upgrade`,
-				`Sec-WebSocket-Accept: TODO`
-			];
+			const responseHeaders = [`HTTP/1.1 101 Switching Protocols`, `Upgrade: websocket`, `Connection: Upgrade`, `Sec-WebSocket-Accept: TODO`];
 			const textEncoder = new TextEncoder();
 			textEncoder.encode(responseHeaders.join('\r\n') + '\r\n\r\n');
 			dataEmitter.fire(textEncoder.encode(responseHeaders.join('\r\n') + '\r\n\r\n'));

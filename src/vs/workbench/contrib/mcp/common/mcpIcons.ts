@@ -10,18 +10,12 @@ import { Dto } from '../../../services/extensions/common/proxyIdentifier.js';
 import { IMcpIcons, McpServerLaunch, McpServerTransportType } from './mcpTypes.js';
 import { MCP } from './modelContextProtocol.js';
 
-const mcpAllowableContentTypes: readonly string[] = [
-	'image/webp',
-	'image/png',
-	'image/jpeg',
-	'image/jpg',
-	'image/gif'
-];
+const mcpAllowableContentTypes: readonly string[] = ['image/webp', 'image/png', 'image/jpeg', 'image/jpg', 'image/gif'];
 
 const enum IconTheme {
 	Light,
 	Dark,
-	Any,
+	Any
 }
 
 interface IIcon {
@@ -35,7 +29,6 @@ interface IIcon {
 
 export type ParsedMcpIcons = IIcon[];
 export type StoredMcpIcons = Dto<IIcon>[];
-
 
 function validateIcon(icon: MCP.Icon, launch: McpServerLaunch, logger: ILogger): URI | undefined {
 	const mimeType = icon.mimeType?.toLowerCase() || getMediaMime(icon.src);
@@ -90,10 +83,12 @@ export function parseAndValidateMcpIcon(icons: MCP.Icons, launch: McpServerLaunc
 		result.push({
 			src: uri,
 			theme: icon.theme === 'light' ? IconTheme.Light : icon.theme === 'dark' ? IconTheme.Dark : IconTheme.Any,
-			sizes: sizesArr.map(size => {
-				const [widthStr, heightStr] = size.toLowerCase().split('x');
-				return { width: Number(widthStr) || 0, height: Number(heightStr) || 0 };
-			}).sort((a, b) => a.width - b.width)
+			sizes: sizesArr
+				.map(size => {
+					const [widthStr, heightStr] = size.toLowerCase().split('x');
+					return { width: Number(widthStr) || 0, height: Number(heightStr) || 0 };
+				})
+				.sort((a, b) => a.width - b.width)
 		});
 	}
 
@@ -111,7 +106,7 @@ export class McpIcons implements IMcpIcons {
 		return new McpIcons(icons || []);
 	}
 
-	protected constructor(private readonly _icons: IIcon[]) { }
+	protected constructor(private readonly _icons: IIcon[]) {}
 
 	getUrl(size: number): { dark: URI; light?: URI } | undefined {
 		const dark = this.getSizeWithTheme(size, IconTheme.Dark);
@@ -131,7 +126,8 @@ export class McpIcons implements IMcpIcons {
 		let bestOfAnySize: IIcon | undefined;
 
 		for (const icon of this._icons) {
-			if (icon.theme === theme || icon.theme === IconTheme.Any || icon.theme === undefined) { // undefined check for back compat
+			if (icon.theme === theme || icon.theme === IconTheme.Any || icon.theme === undefined) {
+				// undefined check for back compat
 				bestOfAnySize = icon;
 
 				const matchingSize = icon.sizes.find(s => s.width >= size);

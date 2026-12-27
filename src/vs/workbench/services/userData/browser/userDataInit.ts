@@ -23,11 +23,9 @@ export interface IUserDataInitializationService extends IUserDataInitializer {
 }
 
 export class UserDataInitializationService implements IUserDataInitializationService {
-
 	_serviceBrand: undefined;
 
-	constructor(private readonly initializers: IUserDataInitializer[] = []) {
-	}
+	constructor(private readonly initializers: IUserDataInitializer[] = []) {}
 
 	async whenInitializationFinished(): Promise<void> {
 		if (await this.requiresInitialization()) {
@@ -56,11 +54,9 @@ export class UserDataInitializationService implements IUserDataInitializationSer
 			await Promise.all(this.initializers.map(initializer => initializer.initializeInstalledExtensions(instantiationService)));
 		}
 	}
-
 }
 
 class InitializeOtherResourcesContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.initializeOtherResources';
 
 	constructor(
@@ -71,7 +67,10 @@ class InitializeOtherResourcesContribution implements IWorkbenchContribution {
 		extensionService.whenInstalledExtensionsRegistered().then(() => this.initializeOtherResource(userDataInitializeService, instantiationService));
 	}
 
-	private async initializeOtherResource(userDataInitializeService: IUserDataInitializationService, instantiationService: IInstantiationService): Promise<void> {
+	private async initializeOtherResource(
+		userDataInitializeService: IUserDataInitializationService,
+		instantiationService: IInstantiationService
+	): Promise<void> {
 		if (await userDataInitializeService.requiresInitialization()) {
 			mark('code/willInitOtherUserData');
 			await userDataInitializeService.initializeOtherResources(instantiationService);

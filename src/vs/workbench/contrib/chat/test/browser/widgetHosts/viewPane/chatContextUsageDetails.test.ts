@@ -18,7 +18,7 @@ suite('ChatContextUsageDetails', () => {
 			completionTokens: 4_000,
 			totalContextWindow: 100_000,
 			percentage: 50,
-			...overrides,
+			...overrides
 		};
 	}
 
@@ -44,15 +44,18 @@ suite('ChatContextUsageDetails', () => {
 
 		observable.set(data({ sessionCost: 12345.67 }), undefined);
 
-		assert.deepStrictEqual({
-			initialCost,
-			updatedCost: details.domNode.querySelector('.session-cost-value')?.textContent,
-			display: details.domNode.querySelector<HTMLElement>('.session-cost-section')?.style.display,
-		}, {
-			initialCost: '12,268 credits',
-			updatedCost: '12,345.7 credits',
-			display: '',
-		});
+		assert.deepStrictEqual(
+			{
+				initialCost,
+				updatedCost: details.domNode.querySelector('.session-cost-value')?.textContent,
+				display: details.domNode.querySelector<HTMLElement>('.session-cost-section')?.style.display
+			},
+			{
+				initialCost: '12,268 credits',
+				updatedCost: '12,345.7 credits',
+				display: ''
+			}
+		);
 	});
 
 	test('re-renders in place when the observable changes (open-popover refresh)', () => {

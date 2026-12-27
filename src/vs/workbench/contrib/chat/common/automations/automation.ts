@@ -46,25 +46,22 @@ export interface IAutomationSchedule {
 }
 
 /** Repository isolation for a workspace-backed Automation target. */
-export type AutomationWorkspaceIsolation =
-	| { readonly kind: 'default' }
-	| { readonly kind: 'folder' }
-	| { readonly kind: 'worktree'; readonly branch: string };
+export type AutomationWorkspaceIsolation = { readonly kind: 'default' } | { readonly kind: 'folder' } | { readonly kind: 'worktree'; readonly branch: string };
 
 /** The mutually exclusive execution targets an Automation can use. */
 export type AutomationTarget =
 	| {
-		readonly kind: 'workspace';
-		readonly folderUri: URI;
-		readonly providerId?: string;
-		readonly sessionTypeId?: string;
-		readonly isolation: AutomationWorkspaceIsolation;
-	}
+			readonly kind: 'workspace';
+			readonly folderUri: URI;
+			readonly providerId?: string;
+			readonly sessionTypeId?: string;
+			readonly isolation: AutomationWorkspaceIsolation;
+	  }
 	| {
-		readonly kind: 'quickChat';
-		readonly providerId: string;
-		readonly sessionTypeId: string;
-	};
+			readonly kind: 'quickChat';
+			readonly providerId: string;
+			readonly sessionTypeId: string;
+	  };
 
 /** Provider-owned values used to create each Automation run session. */
 export interface IAutomationSessionTemplate {
@@ -81,13 +78,20 @@ export interface IAutomationSessionTemplate {
 export function isAutomationModelConfiguration(value: unknown, allowUndefined?: false): value is NonNullable<IAutomationSessionTemplate['modelConfiguration']>;
 export function isAutomationModelConfiguration(value: unknown, allowUndefined: true): value is Readonly<Record<string, JsonPrimitive | undefined>>;
 export function isAutomationModelConfiguration(value: unknown, allowUndefined = false): value is Readonly<Record<string, JsonPrimitive | undefined>> {
-	return !!value && typeof value === 'object' && !Array.isArray(value)
-		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null)
-		&& Object.values(value).every(entry => entry === null
-			|| (allowUndefined && entry === undefined)
-			|| typeof entry === 'string'
-			|| typeof entry === 'boolean'
-			|| (typeof entry === 'number' && Number.isFinite(entry)));
+	return (
+		!!value &&
+		typeof value === 'object' &&
+		!Array.isArray(value) &&
+		(Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null) &&
+		Object.values(value).every(
+			entry =>
+				entry === null ||
+				(allowUndefined && entry === undefined) ||
+				typeof entry === 'string' ||
+				typeof entry === 'boolean' ||
+				(typeof entry === 'number' && Number.isFinite(entry))
+		)
+	);
 }
 
 export function assertAutomationSessionTemplate(template: IAutomationSessionTemplate | undefined): void {

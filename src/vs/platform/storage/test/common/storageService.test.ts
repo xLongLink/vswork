@@ -6,10 +6,17 @@
 import { deepStrictEqual, ok, strictEqual } from 'assert';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { InMemoryStorageService, IStorageService, IStorageTargetChangeEvent, IStorageValueChangeEvent, StorageScope, StorageTarget, TARGET_KEY } from '../../common/storage.js';
+import {
+	InMemoryStorageService,
+	IStorageService,
+	IStorageTargetChangeEvent,
+	IStorageValueChangeEvent,
+	StorageScope,
+	StorageTarget,
+	TARGET_KEY
+} from '../../common/storage.js';
 
 export function createSuite<T extends IStorageService>(params: { setup: () => Promise<T>; teardown: (service: T) => Promise<void> }): void {
-
 	let storageService: T;
 
 	const disposables = new DisposableStore();
@@ -57,10 +64,13 @@ export function createSuite<T extends IStorageService>(params: { setup: () => Pr
 	test('unfiltered keys include records whose target metadata has not propagated', () => {
 		storageService.store('test.independentRecord', 'content', StorageScope.PROFILE, StorageTarget.MACHINE);
 		storageService.store(TARGET_KEY, '{}', StorageScope.PROFILE, StorageTarget.MACHINE);
-		deepStrictEqual({
-			unfiltered: storageService.keys(StorageScope.PROFILE).includes('test.independentRecord'),
-			filtered: storageService.keys(StorageScope.PROFILE, StorageTarget.MACHINE).includes('test.independentRecord'),
-		}, { unfiltered: true, filtered: false });
+		deepStrictEqual(
+			{
+				unfiltered: storageService.keys(StorageScope.PROFILE).includes('test.independentRecord'),
+				filtered: storageService.keys(StorageScope.PROFILE, StorageTarget.MACHINE).includes('test.independentRecord')
+			},
+			{ unfiltered: true, filtered: false }
+		);
 	});
 
 	test('Storage change event scope (all keys)', () => {
@@ -103,49 +113,52 @@ export function createSuite<T extends IStorageService>(params: { setup: () => Pr
 		deepStrictEqual(storageService.getObject('test.getObject', scope, []), []);
 
 		storageService.store('test.get', 'foobar', scope, StorageTarget.MACHINE);
-		strictEqual(storageService.get('test.get', scope, (undefined)!), 'foobar');
+		strictEqual(storageService.get('test.get', scope, undefined!), 'foobar');
 		let storageValueChangeEvent = storageValueChangeEvents.find(e => e.key === 'test.get');
 		strictEqual(storageValueChangeEvent?.scope, scope);
 		strictEqual(storageValueChangeEvent?.key, 'test.get');
 		storageValueChangeEvents = [];
 
 		storageService.store('test.get', '', scope, StorageTarget.MACHINE);
-		strictEqual(storageService.get('test.get', scope, (undefined)!), '');
+		strictEqual(storageService.get('test.get', scope, undefined!), '');
 		storageValueChangeEvent = storageValueChangeEvents.find(e => e.key === 'test.get');
 		strictEqual(storageValueChangeEvent!.scope, scope);
 		strictEqual(storageValueChangeEvent!.key, 'test.get');
 
 		storageService.store('test.getNumber', 5, scope, StorageTarget.MACHINE);
-		strictEqual(storageService.getNumber('test.getNumber', scope, (undefined)!), 5);
+		strictEqual(storageService.getNumber('test.getNumber', scope, undefined!), 5);
 
 		storageService.store('test.getNumber', 0, scope, StorageTarget.MACHINE);
-		strictEqual(storageService.getNumber('test.getNumber', scope, (undefined)!), 0);
+		strictEqual(storageService.getNumber('test.getNumber', scope, undefined!), 0);
 
 		storageService.store('test.getBoolean', true, scope, StorageTarget.MACHINE);
-		strictEqual(storageService.getBoolean('test.getBoolean', scope, (undefined)!), true);
+		strictEqual(storageService.getBoolean('test.getBoolean', scope, undefined!), true);
 
 		storageService.store('test.getBoolean', false, scope, StorageTarget.MACHINE);
-		strictEqual(storageService.getBoolean('test.getBoolean', scope, (undefined)!), false);
+		strictEqual(storageService.getBoolean('test.getBoolean', scope, undefined!), false);
 
 		storageService.store('test.getObject', {}, scope, StorageTarget.MACHINE);
-		deepStrictEqual(storageService.getObject('test.getObject', scope, (undefined)!), {});
+		deepStrictEqual(storageService.getObject('test.getObject', scope, undefined!), {});
 
 		storageService.store('test.getObject', [42], scope, StorageTarget.MACHINE);
-		deepStrictEqual(storageService.getObject('test.getObject', scope, (undefined)!), [42]);
+		deepStrictEqual(storageService.getObject('test.getObject', scope, undefined!), [42]);
 
 		storageService.store('test.getObject', { 'foo': {} }, scope, StorageTarget.MACHINE);
-		deepStrictEqual(storageService.getObject('test.getObject', scope, (undefined)!), { 'foo': {} });
+		deepStrictEqual(storageService.getObject('test.getObject', scope, undefined!), { 'foo': {} });
 
 		strictEqual(storageService.get('test.getDefault', scope, 'getDefault'), 'getDefault');
 		strictEqual(storageService.getNumber('test.getNumberDefault', scope, 5), 5);
 		strictEqual(storageService.getBoolean('test.getBooleanDefault', scope, true), true);
 		deepStrictEqual(storageService.getObject('test.getObjectDefault', scope, { 'foo': 42 }), { 'foo': 42 });
 
-		storageService.storeAll([
-			{ key: 'test.storeAll1', value: 'foobar', scope, target: StorageTarget.MACHINE },
-			{ key: 'test.storeAll2', value: 4, scope, target: StorageTarget.MACHINE },
-			{ key: 'test.storeAll3', value: null, scope, target: StorageTarget.MACHINE }
-		], false);
+		storageService.storeAll(
+			[
+				{ key: 'test.storeAll1', value: 'foobar', scope, target: StorageTarget.MACHINE },
+				{ key: 'test.storeAll2', value: 4, scope, target: StorageTarget.MACHINE },
+				{ key: 'test.storeAll3', value: null, scope, target: StorageTarget.MACHINE }
+			],
+			false
+		);
 
 		strictEqual(storageService.get('test.storeAll1', scope, 'foobar'), 'foobar');
 		strictEqual(storageService.get('test.storeAll2', scope, '4'), '4');
@@ -169,10 +182,10 @@ export function createSuite<T extends IStorageService>(params: { setup: () => Pr
 		storageService.onDidChangeValue(scope, undefined, disposables)(e => storageValueChangeEvents.push(e), undefined, disposables);
 
 		storageService.store('test.remove', 'foobar', scope, StorageTarget.MACHINE);
-		strictEqual('foobar', storageService.get('test.remove', scope, (undefined)!));
+		strictEqual('foobar', storageService.get('test.remove', scope, undefined!));
 
 		storageService.remove('test.remove', scope);
-		ok(!storageService.get('test.remove', scope, (undefined)!));
+		ok(!storageService.get('test.remove', scope, undefined!));
 		const storageValueChangeEvent = storageValueChangeEvents.find(e => e.key === 'test.remove');
 		strictEqual(storageValueChangeEvent?.scope, scope);
 		strictEqual(storageValueChangeEvent?.key, 'test.remove');
@@ -180,7 +193,7 @@ export function createSuite<T extends IStorageService>(params: { setup: () => Pr
 
 	test('Keys (in-memory)', () => {
 		let storageTargetEvent: IStorageTargetChangeEvent | undefined = undefined;
-		storageService.onDidChangeTarget(e => storageTargetEvent = e, undefined, disposables);
+		storageService.onDidChangeTarget(e => (storageTargetEvent = e), undefined, disposables);
 
 		// Empty
 		for (const scope of [StorageScope.WORKSPACE, StorageScope.PROFILE, StorageScope.APPLICATION]) {
@@ -193,7 +206,7 @@ export function createSuite<T extends IStorageService>(params: { setup: () => Pr
 
 		// Add values
 		for (const scope of [StorageScope.WORKSPACE, StorageScope.PROFILE, StorageScope.APPLICATION]) {
-			storageService.onDidChangeValue(scope, undefined, disposables)(e => storageValueChangeEvent = e, undefined, disposables);
+			storageService.onDidChangeValue(scope, undefined, disposables)(e => (storageValueChangeEvent = e), undefined, disposables);
 
 			for (const target of [StorageTarget.MACHINE, StorageTarget.USER]) {
 				storageTargetEvent = Object.create(null);
@@ -294,7 +307,6 @@ export function createSuite<T extends IStorageService>(params: { setup: () => Pr
 }
 
 suite('StorageService (in-memory)', function () {
-
 	const disposables = new DisposableStore();
 
 	teardown(() => {
@@ -303,7 +315,7 @@ suite('StorageService (in-memory)', function () {
 
 	createSuite<InMemoryStorageService>({
 		setup: async () => disposables.add(new InMemoryStorageService()),
-		teardown: async () => { }
+		teardown: async () => {}
 	});
 
 	ensureNoDisposablesAreLeakedInTestSuite();

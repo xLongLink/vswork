@@ -30,11 +30,7 @@ import { AgentsVoiceStorageKeys } from './agentsVoice.js';
  *   coding_event     — a status transition on a Copilot coding session
  *                       (started, finished, needs-input, errored)
  */
-export type VoiceTranscriptKind =
-	| 'user_voice'
-	| 'agent_voice'
-	| 'agent_tool_call'
-	| 'coding_event';
+export type VoiceTranscriptKind = 'user_voice' | 'agent_voice' | 'agent_tool_call' | 'coding_event';
 
 /**
  * Free-form metadata for non-voice entries. Field meaning depends on ``kind``:
@@ -159,7 +155,6 @@ export interface IVoiceTranscriptStore {
  * completes before the window closes.
  */
 export class VoiceTranscriptStore extends Disposable implements IVoiceTranscriptStore {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly storageRoot: URI;
@@ -176,27 +171,26 @@ export class VoiceTranscriptStore extends Disposable implements IVoiceTranscript
 		@IStorageService private readonly storageService: IStorageService,
 		@IUserDataProfilesService userDataProfilesService: IUserDataProfilesService,
 		@ILifecycleService private readonly lifecycleService: ILifecycleService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
-		this.storageRoot = joinPath(
-			userDataProfilesService.defaultProfile.globalStorageHome,
-			'voiceTranscripts'
-		);
+		this.storageRoot = joinPath(userDataProfilesService.defaultProfile.globalStorageHome, 'voiceTranscripts');
 
 		this.indexCache = this.readIndexFromStorage();
 
-		this._register(this.lifecycleService.onWillShutdown(e => {
-			this.shuttingDown = true;
-			if (!this.pendingWrite) {
-				return;
-			}
-			e.join(this.pendingWrite, {
-				id: 'join.voiceTranscriptStore',
-				label: localize('join.voiceTranscriptStore', "Saving voice transcript")
-			});
-		}));
+		this._register(
+			this.lifecycleService.onWillShutdown(e => {
+				this.shuttingDown = true;
+				if (!this.pendingWrite) {
+					return;
+				}
+				e.join(this.pendingWrite, {
+					id: 'join.voiceTranscriptStore',
+					label: localize('join.voiceTranscriptStore', 'Saving voice transcript')
+				});
+			})
+		);
 	}
 
 	// --- Public API ---
@@ -339,16 +333,16 @@ export class VoiceTranscriptStore extends Disposable implements IVoiceTranscript
 		const existing = this.indexCache.entries[userId];
 		const next: IVoiceTranscriptIndexEntry = existing
 			? {
-				...existing,
-				lastUpdatedAt: turn.timestamp,
-				turnCount: existing.turnCount + 1,
-			}
+					...existing,
+					lastUpdatedAt: turn.timestamp,
+					turnCount: existing.turnCount + 1
+				}
 			: {
-				userId,
-				createdAt: turn.timestamp,
-				lastUpdatedAt: turn.timestamp,
-				turnCount: 1,
-			};
+					userId,
+					createdAt: turn.timestamp,
+					lastUpdatedAt: turn.timestamp,
+					turnCount: 1
+				};
 
 		this.updateIndexEntry(userId, next);
 	}
@@ -356,29 +350,21 @@ export class VoiceTranscriptStore extends Disposable implements IVoiceTranscript
 	private updateIndexEntry(userId: string, entry: IVoiceTranscriptIndexEntry): void {
 		this.indexCache = {
 			...this.indexCache,
-			entries: { ...this.indexCache.entries, [userId]: entry },
+			entries: { ...this.indexCache.entries, [userId]: entry }
 		};
 		this.flushIndex();
 	}
 
 	private flushIndex(): void {
 		try {
-			this.storageService.store(
-				AgentsVoiceStorageKeys.TranscriptIndex,
-				JSON.stringify(this.indexCache),
-				StorageScope.PROFILE,
-				StorageTarget.MACHINE,
-			);
+			this.storageService.store(AgentsVoiceStorageKeys.TranscriptIndex, JSON.stringify(this.indexCache), StorageScope.PROFILE, StorageTarget.MACHINE);
 		} catch (e) {
 			this.logService.error(`VoiceTranscriptStore: failed to flush transcript index`, e);
 		}
 	}
 
 	private readIndexFromStorage(): IVoiceTranscriptIndex {
-		const raw = this.storageService.get(
-			AgentsVoiceStorageKeys.TranscriptIndex,
-			StorageScope.PROFILE,
-		);
+		const raw = this.storageService.get(AgentsVoiceStorageKeys.TranscriptIndex, StorageScope.PROFILE);
 		if (!raw) {
 			return { entries: {}, version: 1 };
 		}

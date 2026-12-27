@@ -16,7 +16,7 @@ import { Direction } from '../../../../base/browser/ui/grid/grid.js';
 
 export const enum ClosedItemKind {
 	Chat = 'chat',
-	Session = 'session',
+	Session = 'session'
 }
 
 /** A chat tab that was closed (hidden) within a session. */
@@ -51,7 +51,6 @@ export type ClosedItem = IClosedChatItem | IClosedSessionItem;
  * history. In-memory only — a window reload starts empty.
  */
 export class ClosedItemHistory extends Disposable {
-
 	private readonly _item: ISettableObservable<ClosedItem | undefined> = observableValue(this, undefined);
 
 	private _suspendDepth = 0;
@@ -61,7 +60,7 @@ export class ClosedItemHistory extends Disposable {
 		private readonly _openChat: (session: ISession, chatResource: URI) => Promise<void>,
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@ISessionsPartService private readonly _sessionsPartService: ISessionsPartService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
@@ -169,8 +168,11 @@ export class ClosedItemHistory extends Disposable {
 		this._visibility.insertAtIndex(session, item.index, item.sticky);
 		if (item.placement && this._visibility.getSlot(item.placement.sessionId)) {
 			const direction = item.placement.direction;
-			this._visibility.insertAt(session, item.placement.sessionId,
-				direction === Direction.Left ? 'left' : direction === Direction.Right ? 'right' : direction === Direction.Up ? 'up' : 'down');
+			this._visibility.insertAt(
+				session,
+				item.placement.sessionId,
+				direction === Direction.Left ? 'left' : direction === Direction.Right ? 'right' : direction === Direction.Up ? 'up' : 'down'
+			);
 		}
 	}
 
@@ -178,7 +180,14 @@ export class ClosedItemHistory extends Disposable {
 		// An untitled draft is discarded rather than hidden when it leaves the
 		// grid, so there is nothing meaningful to restore.
 		if (session.status.get() !== SessionStatus.Untitled) {
-			this._record({ kind: ClosedItemKind.Session, session, index, sticky, replacedBy, placement: this._sessionsPartService.getSessionPlacement(session.sessionId) });
+			this._record({
+				kind: ClosedItemKind.Session,
+				session,
+				index,
+				sticky,
+				replacedBy,
+				placement: this._sessionsPartService.getSessionPlacement(session.sessionId)
+			});
 		}
 	}
 

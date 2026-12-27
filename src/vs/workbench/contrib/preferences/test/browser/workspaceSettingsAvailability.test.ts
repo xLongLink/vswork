@@ -17,7 +17,13 @@ import { MockContextKeyService } from '../../../../../platform/keybinding/test/c
 import { INotificationHandle, INotificationService, NotificationMessage } from '../../../../../platform/notification/common/notification.js';
 import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
 import { IURLService } from '../../../../../platform/url/common/url.js';
-import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent, toWorkspaceFolder, WorkbenchState, Workspace } from '../../../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspaceContextService,
+	IWorkspaceFoldersChangeEvent,
+	toWorkspaceFolder,
+	WorkbenchState,
+	Workspace
+} from '../../../../../platform/workspace/common/workspace.js';
 import { IJSONEditingService } from '../../../../services/configuration/common/jsonEditing.js';
 import { TestJSONEditingService } from '../../../../services/configuration/test/common/testServices.js';
 import { PreferencesService } from '../../../../services/preferences/browser/preferencesService.js';
@@ -28,14 +34,20 @@ import { WorkspaceSettingsAvailabilityContribution } from '../../browser/workspa
 import { CONTEXT_HAS_WORKSPACE_SETTINGS } from '../../common/preferences.js';
 
 suite('WorkspaceSettingsAvailabilityContribution', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('registers the title button, and shows the commands opening workspace settings, only while the workspace has settings to open, as a window shows other workspaces', async () => {
 		const onDidChangeWorkbenchState = disposables.add(new Emitter<WorkbenchState>());
 		const onDidChangeWorkspaceFolders = disposables.add(new Emitter<IWorkspaceFoldersChangeEvent>());
 		const onDidChangeWorkspaceName = disposables.add(new Emitter<void>());
-		const createWorkspace = (configuration: URI | null, folders: URI[] = []) => new Workspace('workspace', folders.map(folder => toWorkspaceFolder(folder)), false, configuration, () => false);
+		const createWorkspace = (configuration: URI | null, folders: URI[] = []) =>
+			new Workspace(
+				'workspace',
+				folders.map(folder => toWorkspaceFolder(folder)),
+				false,
+				configuration,
+				() => false
+			);
 		// A workspace with neither a workspace file nor folders
 		let workspace = createWorkspace(null);
 		const contextKeyService = new MockContextKeyService();
@@ -48,13 +60,19 @@ suite('WorkspaceSettingsAvailabilityContribution', () => {
 		}
 
 		const testInstantiationService = workbenchInstantiationService(undefined, disposables);
-		testInstantiationService.stub(IWorkspaceContextService, { getWorkbenchState: () => WorkbenchState.WORKSPACE, getWorkspace: () => workspace, onDidChangeWorkbenchState: onDidChangeWorkbenchState.event, onDidChangeWorkspaceFolders: onDidChangeWorkspaceFolders.event, onDidChangeWorkspaceName: onDidChangeWorkspaceName.event });
+		testInstantiationService.stub(IWorkspaceContextService, {
+			getWorkbenchState: () => WorkbenchState.WORKSPACE,
+			getWorkspace: () => workspace,
+			onDidChangeWorkbenchState: onDidChangeWorkbenchState.event,
+			onDidChangeWorkspaceFolders: onDidChangeWorkspaceFolders.event,
+			onDidChangeWorkspaceName: onDidChangeWorkspaceName.event
+		});
 		testInstantiationService.stub(IContextKeyService, contextKeyService);
 		testInstantiationService.stub(INotificationService, new RecordingNotificationService());
 		testInstantiationService.stub(IJSONEditingService, TestJSONEditingService);
 		testInstantiationService.stub(IRemoteAgentService, TestRemoteAgentService);
 		testInstantiationService.stub(ICommandService, TestCommandService);
-		testInstantiationService.stub(IURLService, { registerHandler: () => ({ dispose: () => { } }) });
+		testInstantiationService.stub(IURLService, { registerHandler: () => ({ dispose: () => {} }) });
 		const collection = new ServiceCollection();
 		collection.set(IPreferencesService, new SyncDescriptor(PreferencesService));
 		const instantiationService = disposables.add(testInstantiationService.createChild(collection));
@@ -62,11 +80,13 @@ suite('WorkspaceSettingsAvailabilityContribution', () => {
 		instantiationService.stub(IPreferencesService, preferencesService);
 
 		const registered = () => {
-			const titleButtons = MenuRegistry.getMenuItems(MenuId.EditorTitle).filter(item => isIMenuItem(item) && item.command.id === WorkspaceSettingsAvailabilityContribution.COMMAND_ID);
+			const titleButtons = MenuRegistry.getMenuItems(MenuId.EditorTitle).filter(
+				item => isIMenuItem(item) && item.command.id === WorkspaceSettingsAvailabilityContribution.COMMAND_ID
+			);
 			return {
 				command: !!CommandsRegistry.getCommand(WorkspaceSettingsAvailabilityContribution.COMMAND_ID),
 				titleButtons: titleButtons.map(item => /\/workspace\/\w+\.code-workspace/.exec(item.when?.serialize() ?? '')?.[0]),
-				hasWorkspaceSettings: contextKeyService.getContextKeyValue(CONTEXT_HAS_WORKSPACE_SETTINGS.key),
+				hasWorkspaceSettings: contextKeyService.getContextKeyValue(CONTEXT_HAS_WORKSPACE_SETTINGS.key)
 			};
 		};
 		const states: ReturnType<typeof registered>[] = [];
@@ -78,7 +98,10 @@ suite('WorkspaceSettingsAvailabilityContribution', () => {
 
 		// The commands opening workspace settings are hidden from the Command Palette without workspace settings; run another way, such as
 		// from a keybinding, the user is told there are no workspace settings to open, rather than it failing or doing nothing
-		const openInMode = await preferencesService.openWorkspaceSettings({ jsonEditor: false }).then(() => 'opened', error => ({ rejectedWith: error }));
+		const openInMode = await preferencesService.openWorkspaceSettings({ jsonEditor: false }).then(
+			() => 'opened',
+			error => ({ rejectedWith: error })
+		);
 
 		// Showing a workspace file brings its settings
 		workspace = createWorkspace(URI.file('/workspace/test.code-workspace'));
@@ -108,19 +131,22 @@ suite('WorkspaceSettingsAvailabilityContribution', () => {
 		contribution.dispose();
 		states.push(registered());
 
-		assert.deepStrictEqual({ states, openInMode, messages }, {
-			states: [
-				{ command: false, titleButtons: [], hasWorkspaceSettings: false },
-				{ command: false, titleButtons: [], hasWorkspaceSettings: false },
-				{ command: true, titleButtons: ['/workspace/test.code-workspace'], hasWorkspaceSettings: true },
-				{ command: true, titleButtons: ['/workspace/other.code-workspace'], hasWorkspaceSettings: true },
-				{ command: false, titleButtons: [], hasWorkspaceSettings: false },
-				{ command: false, titleButtons: [], hasWorkspaceSettings: true },
-				{ command: false, titleButtons: [], hasWorkspaceSettings: true },
-				{ command: false, titleButtons: [], hasWorkspaceSettings: false },
-			],
-			openInMode: { rejectedWith: null },
-			messages: ['Open a folder or workspace first to create workspace or folder settings.'],
-		});
+		assert.deepStrictEqual(
+			{ states, openInMode, messages },
+			{
+				states: [
+					{ command: false, titleButtons: [], hasWorkspaceSettings: false },
+					{ command: false, titleButtons: [], hasWorkspaceSettings: false },
+					{ command: true, titleButtons: ['/workspace/test.code-workspace'], hasWorkspaceSettings: true },
+					{ command: true, titleButtons: ['/workspace/other.code-workspace'], hasWorkspaceSettings: true },
+					{ command: false, titleButtons: [], hasWorkspaceSettings: false },
+					{ command: false, titleButtons: [], hasWorkspaceSettings: true },
+					{ command: false, titleButtons: [], hasWorkspaceSettings: true },
+					{ command: false, titleButtons: [], hasWorkspaceSettings: false }
+				],
+				openInMode: { rejectedWith: null },
+				messages: ['Open a folder or workspace first to create workspace or folder settings.']
+			}
+		);
 	});
 });

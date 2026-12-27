@@ -18,7 +18,7 @@ export interface IPostCommitCommandsProviderRegistry {
 }
 
 export class GitPostCommitCommandsProvider implements PostCommitCommandsProvider {
-	constructor(private readonly _repositoryResolver: IRepositoryResolver) { }
+	constructor(private readonly _repositoryResolver: IRepositoryResolver) {}
 
 	getCommands(apiRepository: ApiRepository): Command[] {
 		const repository = this._repositoryResolver.getRepository(apiRepository.rootUri);
@@ -39,23 +39,17 @@ export class GitPostCommitCommandsProvider implements PostCommitCommandsProvider
 		const icon = isCommitInProgress ? '$(sync~spin)' : alwaysPrompt ? '$(lock)' : alwaysCommitToNewBranch ? '$(git-branch)' : undefined;
 
 		// Tooltip (default)
-		let pushCommandTooltip = !alwaysCommitToNewBranch ?
-			l10n.t('Commit & Push Changes') :
-			l10n.t('Commit to New Branch & Push Changes');
+		let pushCommandTooltip = !alwaysCommitToNewBranch ? l10n.t('Commit & Push Changes') : l10n.t('Commit to New Branch & Push Changes');
 
-		let syncCommandTooltip = !alwaysCommitToNewBranch ?
-			l10n.t('Commit & Sync Changes') :
-			l10n.t('Commit to New Branch & Synchronize Changes');
+		let syncCommandTooltip = !alwaysCommitToNewBranch ? l10n.t('Commit & Sync Changes') : l10n.t('Commit to New Branch & Synchronize Changes');
 
 		// Tooltip (in progress)
 		if (isCommitInProgress) {
-			pushCommandTooltip = !alwaysCommitToNewBranch ?
-				l10n.t('Committing & Pushing Changes...') :
-				l10n.t('Committing to New Branch & Pushing Changes...');
+			pushCommandTooltip = !alwaysCommitToNewBranch ? l10n.t('Committing & Pushing Changes...') : l10n.t('Committing to New Branch & Pushing Changes...');
 
-			syncCommandTooltip = !alwaysCommitToNewBranch ?
-				l10n.t('Committing & Synchronizing Changes...') :
-				l10n.t('Committing to New Branch & Synchronizing Changes...');
+			syncCommandTooltip = !alwaysCommitToNewBranch
+				? l10n.t('Committing & Synchronizing Changes...')
+				: l10n.t('Committing to New Branch & Synchronizing Changes...');
 		}
 
 		return [
@@ -68,15 +62,16 @@ export class GitPostCommitCommandsProvider implements PostCommitCommandsProvider
 				command: 'git.sync',
 				title: l10n.t('{0} Commit & Sync', icon ?? '$(sync)'),
 				tooltip: syncCommandTooltip
-			},
+			}
 		];
 	}
 }
 
 export class CommitCommandsCenter {
-
 	private _onDidChange = new EventEmitter<void>();
-	get onDidChange(): Event<void> { return this._onDidChange.event; }
+	get onDidChange(): Event<void> {
+		return this._onDidChange.event;
+	}
 
 	private disposables: Disposable[] = [];
 
@@ -87,8 +82,7 @@ export class CommitCommandsCenter {
 			return;
 		}
 
-		this.globalState.update(this.getGlobalStateKey(), command)
-			.then(() => this._onDidChange.fire());
+		this.globalState.update(this.getGlobalStateKey(), command).then(() => this._onDidChange.fire());
 	}
 
 	constructor(
@@ -99,27 +93,30 @@ export class CommitCommandsCenter {
 		const root = Uri.file(repository.root);
 
 		// Migrate post commit command storage
-		this.migratePostCommitCommandStorage()
-			.then(() => {
-				const onRememberPostCommitCommandChange = async () => {
-					const config = workspace.getConfiguration('git', root);
-					if (!config.get<boolean>('rememberPostCommitCommand')) {
-						await this.globalState.update(this.getGlobalStateKey(), undefined);
-					}
-				};
-				this.disposables.push(workspace.onDidChangeConfiguration(e => {
+		this.migratePostCommitCommandStorage().then(() => {
+			const onRememberPostCommitCommandChange = async () => {
+				const config = workspace.getConfiguration('git', root);
+				if (!config.get<boolean>('rememberPostCommitCommand')) {
+					await this.globalState.update(this.getGlobalStateKey(), undefined);
+				}
+			};
+			this.disposables.push(
+				workspace.onDidChangeConfiguration(e => {
 					if (e.affectsConfiguration('git.rememberPostCommitCommand', root)) {
 						onRememberPostCommitCommandChange();
 					}
-				}));
-				onRememberPostCommitCommandChange();
+				})
+			);
+			onRememberPostCommitCommandChange();
 
-				this.disposables.push(postCommitCommandsProviderRegistry.onDidChangePostCommitCommandsProviders(() => this._onDidChange.fire()));
-			});
+			this.disposables.push(postCommitCommandsProviderRegistry.onDidChangePostCommitCommandsProviders(() => this._onDidChange.fire()));
+		});
 	}
 
 	getPrimaryCommand(): Command {
-		const allCommands = this.getSecondaryCommands().map(c => c).flat();
+		const allCommands = this.getSecondaryCommands()
+			.map(c => c)
+			.flat();
 		const commandFromStorage = allCommands.find(c => c.arguments?.length === 2 && c.arguments[1] === this.getPostCommitCommandStringFromStorage());
 		const commandFromSetting = allCommands.find(c => c.arguments?.length === 2 && c.arguments[1] === this.getPostCommitCommandStringFromSetting());
 
@@ -131,9 +128,11 @@ export class CommitCommandsCenter {
 
 		for (const provider of this.postCommitCommandsProviderRegistry.getPostCommitCommandsProviders()) {
 			const commands = provider.getCommands(new ApiRepository(this.repository));
-			commandGroups.push((commands ?? []).map(c => {
-				return { command: 'git.commit', title: c.title, tooltip: c.tooltip, arguments: [this.repository.sourceControl.sourceControl, c.command] };
-			}));
+			commandGroups.push(
+				(commands ?? []).map(c => {
+					return { command: 'git.commit', title: c.title, tooltip: c.tooltip, arguments: [this.repository.sourceControl.sourceControl, c.command] };
+				})
+			);
 		}
 
 		if (commandGroups.length > 0) {
@@ -162,8 +161,7 @@ export class CommitCommandsCenter {
 			}
 		} catch (err) {
 			throw err;
-		}
-		finally {
+		} finally {
 			if (!this.isRememberPostCommitCommandEnabled()) {
 				await this.globalState.update(this.getGlobalStateKey(), undefined);
 				this._onDidChange.fire();
@@ -189,22 +187,25 @@ export class CommitCommandsCenter {
 
 		// Tooltip (default)
 		const branch = this.repository.HEAD?.name;
-		let tooltip = alwaysCommitToNewBranch ?
-			l10n.t('Commit Changes to New Branch') :
-			branch ?
-				l10n.t('Commit Changes on "{0}"', branch) :
-				l10n.t('Commit Changes');
+		let tooltip = alwaysCommitToNewBranch
+			? l10n.t('Commit Changes to New Branch')
+			: branch
+				? l10n.t('Commit Changes on "{0}"', branch)
+				: l10n.t('Commit Changes');
 
 		// Tooltip (in progress)
 		if (this.repository.operations.isRunning(OperationKind.Commit)) {
-			tooltip = !alwaysCommitToNewBranch ?
-				l10n.t('Committing Changes...') :
-				l10n.t('Committing Changes to New Branch...');
+			tooltip = !alwaysCommitToNewBranch ? l10n.t('Committing Changes...') : l10n.t('Committing Changes to New Branch...');
 		}
 
 		return [
 			{ command: 'git.commit', title: l10n.t('{0} Commit', icon ?? '$(check)'), tooltip, arguments: [this.repository.sourceControl.sourceControl, null] },
-			{ command: 'git.commitAmend', title: l10n.t('{0} Commit (Amend)', icon ?? '$(check)'), tooltip, arguments: [this.repository.sourceControl.sourceControl, null] },
+			{
+				command: 'git.commitAmend',
+				title: l10n.t('{0} Commit (Amend)', icon ?? '$(check)'),
+				tooltip,
+				arguments: [this.repository.sourceControl.sourceControl, null]
+			}
 		];
 	}
 

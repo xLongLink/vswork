@@ -52,7 +52,11 @@ import { IWorkbenchLayoutService } from '../../../../services/layout/browser/lay
 import { IssueReporterController } from '../../electron-browser/issueReporterController.js';
 import { issueReporterImageFixture, issueReporterVideoFixtures } from '../common/issueReporterMediaFixtures.js';
 import { IScreenshotToolEdit, IScreenshotToolService, ScreenshotToolResult } from '../../../screenshotTool/browser/screenshotTool.js';
-import { createTestScreenshotToolService, TestScreenshotToolService, TestScreenshotToolTelemetryService } from '../../../screenshotTool/test/browser/screenshotToolTestUtils.js';
+import {
+	createTestScreenshotToolService,
+	TestScreenshotToolService,
+	TestScreenshotToolTelemetryService
+} from '../../../screenshotTool/test/browser/screenshotToolTestUtils.js';
 import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
 
 interface INativeResourceAccess {
@@ -71,7 +75,9 @@ class MediaFileService extends mock<IFileService>() {
 	writeError: Error | undefined;
 
 	override async createFolder(resource: URI): Promise<IFileStatWithMetadata> {
-		return new class extends mock<IFileStatWithMetadata>() { override readonly resource = resource; }();
+		return new (class extends mock<IFileStatWithMetadata>() {
+			override readonly resource = resource;
+		})();
 	}
 
 	override async writeFile(resource: URI, contents: Parameters<IFileService['writeFile']>[1]): Promise<IFileStatWithMetadata> {
@@ -83,7 +89,9 @@ class MediaFileService extends mock<IFileService>() {
 		if (this.writeError) {
 			throw this.writeError;
 		}
-		return new class extends mock<IFileStatWithMetadata>() { override readonly resource = resource; }();
+		return new (class extends mock<IFileStatWithMetadata>() {
+			override readonly resource = resource;
+		})();
 	}
 
 	override async del(resource: URI): Promise<void> {
@@ -94,7 +102,10 @@ class MediaFileService extends mock<IFileService>() {
 	override async readFile(resource: URI): Promise<IFileContent> {
 		this.reads.push(resource);
 		const value = this.files.get(resource)!;
-		return new class extends mock<IFileContent>() { override readonly value = value; override readonly resource = resource; }();
+		return new (class extends mock<IFileContent>() {
+			override readonly value = value;
+			override readonly resource = resource;
+		})();
 	}
 }
 
@@ -108,7 +119,12 @@ class MediaTestController extends IssueReporterController {
 		return this.thumbnailDecoder ? this.thumbnailDecoder(resource) : issueReporterImageFixture;
 	}
 
-	protected override importAttachments(files: readonly IIssueReporterAttachmentImport[], wizard: IssueReporterOverlay, input: IssueReporterEditorInput, token: CancellationToken): Promise<void> {
+	protected override importAttachments(
+		files: readonly IIssueReporterAttachmentImport[],
+		wizard: IssueReporterOverlay,
+		input: IssueReporterEditorInput,
+		token: CancellationToken
+	): Promise<void> {
 		const operation = super.importAttachments(files, wizard, input, token);
 		this.imports.push(operation);
 		return operation;
@@ -196,16 +212,28 @@ suite('Issue reporter media import lifecycle', () => {
 	/* eslint-disable local/code-no-bracket-notation-for-identifiers -- Pass typed File fakes through the same reservation seam as paste/drop. */
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	function savedFiles(input: IssueReporterEditorInput) {
-		return input.savedAttachments?.flatMap(attachment => attachment.kind === 'file' ? [attachment.file] : []);
+		return input.savedAttachments?.flatMap(attachment => (attachment.kind === 'file' ? [attachment.file] : []));
 	}
 
 	function capturedScreenshots(count: number): IssueReporterAttachment<IScreenshot>[] {
-		return Array.from({ length: count }, (_, index) => ({ id: `screenshot-${index}`, kind: 'screenshot', screenshot: { dataUrl: issueReporterImageFixture, width: 48, height: 32 } }));
+		return Array.from({ length: count }, (_, index) => ({
+			id: `screenshot-${index}`,
+			kind: 'screenshot',
+			screenshot: { dataUrl: issueReporterImageFixture, width: 48, height: 32 }
+		}));
 	}
 	const data: IssueReporterData = {
-		styles: {}, zoomLevel: 0, enabledExtensions: [], restrictedMode: false,
-		isInstallationPure: true, isSessionsWindow: false, githubAccessToken: '',
-		issueSource: IssueSource.VSCode, issueType: IssueType.Bug, issueTitle: 'Media import', issueBody: 'Description',
+		styles: {},
+		zoomLevel: 0,
+		enabledExtensions: [],
+		restrictedMode: false,
+		isInstallationPure: true,
+		isSessionsWindow: false,
+		githubAccessToken: '',
+		issueSource: IssueSource.VSCode,
+		issueType: IssueType.Bug,
+		issueTitle: 'Media import',
+		issueBody: 'Description'
 	};
 	const globalStorageHome = URI.file('/native-media-test/profile/User/globalStorage');
 	const tmpDir = URI.file('/native-media-test/os-temp');
@@ -213,11 +241,15 @@ suite('Issue reporter media import lifecycle', () => {
 		appRoot: URI.file('/native-media-test/app').fsPath,
 		extensionsPath: URI.file('/native-media-test/extensions').fsPath,
 		globalStorageHome: globalStorageHome.fsPath,
-		workspaceStorageHome: URI.file('/native-media-test/profile/User/workspaceStorage').fsPath,
+		workspaceStorageHome: URI.file('/native-media-test/profile/User/workspaceStorage').fsPath
 	};
 
 	function checkNativeResourceAccess(resource: URI): Promise<INativeResourceAccess> {
-		return ipcRenderer.invoke('vscode:test-file-resource', FileAccess.uriToBrowserUri(resource).toString(true), protocolRoots) as Promise<INativeResourceAccess>;
+		return ipcRenderer.invoke(
+			'vscode:test-file-resource',
+			FileAccess.uriToBrowserUri(resource).toString(true),
+			protocolRoots
+		) as Promise<INativeResourceAccess>;
 	}
 
 	function createInput(overrides: Partial<IssueReporterData> = {}): IssueReporterEditorInput {
@@ -225,9 +257,15 @@ suite('Issue reporter media import lifecycle', () => {
 		return store.add(instantiation.createInstance(IssueReporterEditorInput, { ...data, ...overrides }, 'detailed'));
 	}
 
-	async function createPane(input = createInput(), files = new MediaFileService(), recording?: IRecordingService, filesConfigurationService: IFilesConfigurationService = NullFilesConfigurationService, screenshotTool: TestScreenshotToolService = createTestScreenshotToolService(store).service) {
+	async function createPane(
+		input = createInput(),
+		files = new MediaFileService(),
+		recording?: IRecordingService,
+		filesConfigurationService: IFilesConfigurationService = NullFilesConfigurationService,
+		screenshotTool: TestScreenshotToolService = createTestScreenshotToolService(store).service
+	) {
 		const instantiation = workbenchInstantiationService(undefined, store);
-		instantiation.stub(IClipboardService, { writeText: async () => { } });
+		instantiation.stub(IClipboardService, { writeText: async () => {} });
 		instantiation.stub(IConfigurationService, new TestConfigurationService({ 'editor.editContext': false }));
 		instantiation.stub(IUserInteractionService, new UserInteractionService());
 		for (const dependency of _util.getServiceDependencies(IssueReporterController as typeof IssueReporterController & _util.DI_TARGET_OBJ)) {
@@ -243,24 +281,28 @@ suite('Issue reporter media import lifecycle', () => {
 		instantiation.stub(ILogService, new NullLogService());
 		instantiation.stub(IRecordingService, recording ?? { isSupported: false, onDidChangeState: Event.None, onDidFailRecording: Event.None });
 		instantiation.stub(INotificationService, {
-			error: message => { errors.push(String(message)); },
-			warn: message => { warnings.push(String(message)); },
-			prompt: () => new NoOpNotification(),
+			error: message => {
+				errors.push(String(message));
+			},
+			warn: message => {
+				warnings.push(String(message));
+			},
+			prompt: () => new NoOpNotification()
 		});
 		instantiation.stub(IFileService, files);
 		instantiation.stub(IFilesConfigurationService, filesConfigurationService);
 		instantiation.stub(IUserDataProfilesService, {
-			defaultProfile: new class extends mock<IUserDataProfile>() {
+			defaultProfile: new (class extends mock<IUserDataProfile>() {
 				override readonly globalStorageHome = globalStorageHome.with({ scheme: Schemas.vscodeUserData });
-			}(),
+			})()
 		});
 		instantiation.stub(IContextViewService, { getContextViewElement: () => mainWindow.document.createElement('div') });
 		instantiation.stub(IMarkdownRendererService, {
 			render: markdown => {
 				const element = mainWindow.document.createElement('div');
 				element.textContent = markdown.value;
-				return { element, dispose: () => { } };
-			},
+				return { element, dispose: () => {} };
+			}
 		});
 		instantiation.stub(IIssueFormService, { submitIssue: submit });
 		instantiation.stub(IUpdateService, { state: { type: StateType.Uninitialized }, onStateChange: Event.None });
@@ -270,13 +312,22 @@ suite('Issue reporter media import lifecycle', () => {
 		container.style.height = '900px';
 		mainWindow.document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
-		instantiation.stub(IWorkbenchLayoutService, new class extends TestLayoutService {
-			override getContainer(): HTMLElement { return container; }
-		}());
-		const pane = store.add(instantiation.createInstance(MediaTestController, container, {
-			reveal: async () => { await openEditor(input); },
-			close: () => input.dispose(),
-		}));
+		instantiation.stub(
+			IWorkbenchLayoutService,
+			new (class extends TestLayoutService {
+				override getContainer(): HTMLElement {
+					return container;
+				}
+			})()
+		);
+		const pane = store.add(
+			instantiation.createInstance(MediaTestController, container, {
+				reveal: async () => {
+					await openEditor(input);
+				},
+				close: () => input.dispose()
+			})
+		);
 		pane.setInput(input);
 		const editor = input.descriptionInput;
 		return { pane, input, files, container, submit, openEditor, errors, warnings, editor, screenshotTool };
@@ -288,7 +339,9 @@ suite('Issue reporter media import lifecycle', () => {
 
 	function video(name = 'clip.mp4', type = 'video/mp4'): InstrumentedMediaFile {
 		const extension = getIssueReporterMediaFormat(name, type)?.extension;
-		const bytes = decodeBase64(extension === 'webm' ? issueReporterVideoFixtures.webm : extension === 'mov' ? issueReporterVideoFixtures.mov : issueReporterVideoFixtures.mp4);
+		const bytes = decodeBase64(
+			extension === 'webm' ? issueReporterVideoFixtures.webm : extension === 'mov' ? issueReporterVideoFixtures.mov : issueReporterVideoFixtures.mp4
+		);
 		return new InstrumentedMediaFile([new Uint8Array(bytes.buffer)], name, { type });
 	}
 
@@ -313,7 +366,10 @@ suite('Issue reporter media import lifecycle', () => {
 		}
 		const used = modelService.getModels().length - before;
 		candidates.forEach(candidate => candidate.dispose());
-		assert.deepStrictEqual({ unused, editors: editors.length, used, remaining: modelService.getModels().length - before }, { unused: 0, editors: 1, used: 0, remaining: 0 });
+		assert.deepStrictEqual(
+			{ unused, editors: editors.length, used, remaining: modelService.getModels().length - before },
+			{ unused: 0, editors: 1, used: 0, remaining: 0 }
+		);
 	});
 
 	test('opens generic copies read-only with an explanation and retains that state until input disposal', async () => {
@@ -333,10 +389,24 @@ suite('Issue reporter media import lifecycle', () => {
 		const second = await createPane(first.input, first.files, undefined, readonlyService);
 		const restored = savedFiles(second.input)?.[0].name;
 		first.input.dispose();
-		assert.deepStrictEqual({
-			message, opened: first.openEditor.callCount, retained, restored,
-			released: readonlyService.isReadonly(resource), original: readonlyService.isReadonly(URI.file('/user-files/notes.txt')),
-		}, { message: 'Issue reporter attachments are read-only. Edit the original file and attach it again.', opened: 1, retained: true, restored: 'notes.txt', released: false, original: false });
+		assert.deepStrictEqual(
+			{
+				message,
+				opened: first.openEditor.callCount,
+				retained,
+				restored,
+				released: readonlyService.isReadonly(resource),
+				original: readonlyService.isReadonly(URI.file('/user-files/notes.txt'))
+			},
+			{
+				message: 'Issue reporter attachments are read-only. Edit the original file and attach it again.',
+				opened: 1,
+				retained: true,
+				restored: 'notes.txt',
+				released: false,
+				original: false
+			}
+		);
 	});
 
 	test('persists Marketplace category normalization across pane rebuilds', async () => {
@@ -347,12 +417,16 @@ suite('Issue reporter media import lifecycle', () => {
 		first.pane.dispose();
 		const second = await createPane(first.input, first.files);
 		second.container.querySelector<HTMLElement>('.wizard-preview')!.click();
-		assert.deepStrictEqual({
-			persisted, restored: second.input.data?.issueType,
-			selected: second.container.querySelector('.wizard-type-btn.selected[data-type]')?.getAttribute('data-type'),
-			performanceHidden: second.container.querySelector(`[data-type="${IssueType.PerformanceIssue}"]`)?.classList.contains('hidden'),
-			submitted: second.submit.callCount,
-		}, { persisted: IssueType.Bug, restored: IssueType.Bug, selected: String(IssueType.Bug), performanceHidden: true, submitted: 1 });
+		assert.deepStrictEqual(
+			{
+				persisted,
+				restored: second.input.data?.issueType,
+				selected: second.container.querySelector('.wizard-type-btn.selected[data-type]')?.getAttribute('data-type'),
+				performanceHidden: second.container.querySelector(`[data-type="${IssueType.PerformanceIssue}"]`)?.classList.contains('hidden'),
+				submitted: second.submit.callCount
+			},
+			{ persisted: IssueType.Bug, restored: IssueType.Bug, selected: String(IssueType.Bug), performanceHidden: true, submitted: 1 }
+		);
 	});
 
 	test('normalizes unsupported restored categories and restores all options when the source changes', async () => {
@@ -362,7 +436,10 @@ suite('Issue reporter media import lifecycle', () => {
 		const performance = container.querySelector<HTMLElement>(`[data-type="${IssueType.PerformanceIssue}"]`)!;
 		const available = !performance.classList.contains('hidden');
 		performance.click();
-		assert.deepStrictEqual({ restored, available, selected: input.data?.issueType }, { restored: IssueType.Bug, available: true, selected: IssueType.PerformanceIssue });
+		assert.deepStrictEqual(
+			{ restored, available, selected: input.data?.issueType },
+			{ restored: IssueType.Bug, available: true, selected: IssueType.PerformanceIssue }
+		);
 	});
 
 	test('stores imported videos inside the native protocol global storage root and deletes only owned copies', async () => {
@@ -376,7 +453,7 @@ suite('Issue reporter media import lifecycle', () => {
 		pane.getWizard()!['requestAddAttachments']([
 			video(originals[0].fsPath),
 			video(originals[1].fsPath, 'video/webm'),
-			video(originals[2].fsPath, 'video/quicktime'),
+			video(originals[2].fsPath, 'video/quicktime')
 		]);
 		await pane.waitForImports();
 		for (const resource of files.writes) {
@@ -386,25 +463,28 @@ suite('Issue reporter media import lifecycle', () => {
 		}
 		const attached = savedFiles(input)?.length;
 		input.dispose();
-		assert.deepStrictEqual({
-			accesses,
-			attached,
-			inGlobalStorage: files.writes.every(resource => isEqual(URI.joinPath(resource, '..'), URI.joinPath(globalStorageHome, 'issue-attachments'))),
-			fileSchemes: files.writes.map(resource => resource.scheme),
-			uniqueFiles: new Set(files.writes.map(resource => resource.path)).size,
-			deletions: files.deletions,
-			preserved: [...originals, otherReporterFile].map(resource => files.files.get(resource)?.toString()),
-			reads: files.reads,
-		}, {
-			accesses: Array.from({ length: 3 }, () => ({ status: 200, pathMatches: true })),
-			attached: 3,
-			inGlobalStorage: true,
-			fileSchemes: [Schemas.file, Schemas.file, Schemas.file],
-			uniqueFiles: 3,
-			deletions: files.writes,
-			preserved: ['untouched', 'untouched', 'untouched', 'untouched'],
-			reads: [],
-		});
+		assert.deepStrictEqual(
+			{
+				accesses,
+				attached,
+				inGlobalStorage: files.writes.every(resource => isEqual(URI.joinPath(resource, '..'), URI.joinPath(globalStorageHome, 'issue-attachments'))),
+				fileSchemes: files.writes.map(resource => resource.scheme),
+				uniqueFiles: new Set(files.writes.map(resource => resource.path)).size,
+				deletions: files.deletions,
+				preserved: [...originals, otherReporterFile].map(resource => files.files.get(resource)?.toString()),
+				reads: files.reads
+			},
+			{
+				accesses: Array.from({ length: 3 }, () => ({ status: 200, pathMatches: true })),
+				attached: 3,
+				inGlobalStorage: true,
+				fileSchemes: [Schemas.file, Schemas.file, Schemas.file],
+				uniqueFiles: 3,
+				deletions: files.writes,
+				preserved: ['untouched', 'untouched', 'untouched', 'untouched'],
+				reads: []
+			}
+		);
 	});
 
 	test('keeps unowned WebM and MOV outside approved native resource roots blocked', async () => {
@@ -413,16 +493,19 @@ suite('Issue reporter media import lifecycle', () => {
 			URI.joinPath(tmpDir, 'unowned.webm'),
 			URI.joinPath(tmpDir, 'unowned.mov'),
 			URI.file(`${globalStorageHome.fsPath}-unowned/clip.webm`),
-			globalStorageHome.with({ path: `${globalStorageHome.path}/../unowned.mov` }),
+			globalStorageHome.with({ path: `${globalStorageHome.path}/../unowned.mov` })
 		];
 		const accesses = await Promise.all(resources.map(resource => checkNativeResourceAccess(resource)));
-		assert.deepStrictEqual(accesses.map(access => ({ status: access.status, refused: access.errors.some(error => error.includes('Refused to load resource')) })), [
-			{ status: 200, refused: false },
-			{ status: 0, refused: true },
-			{ status: 0, refused: true },
-			{ status: 0, refused: true },
-			{ status: 0, refused: true },
-		]);
+		assert.deepStrictEqual(
+			accesses.map(access => ({ status: access.status, refused: access.errors.some(error => error.includes('Refused to load resource')) })),
+			[
+				{ status: 200, refused: false },
+				{ status: 0, refused: true },
+				{ status: 0, refused: true },
+				{ status: 0, refused: true },
+				{ status: 0, refused: true }
+			]
+		);
 	});
 
 	for (const extension of ['mp4', 'webm'] as const) {
@@ -448,25 +531,31 @@ suite('Issue reporter media import lifecycle', () => {
 			pane.dispose();
 			const survivedPane = files.files.has(owned);
 			const second = await createPane(input, files);
-			const restored = second.pane.getWizard()!.getFileAttachments().map(recording => recording.filePath);
+			const restored = second.pane
+				.getWizard()!
+				.getFileAttachments()
+				.map(recording => recording.filePath);
 			input.dispose();
-			assert.deepStrictEqual({
-				accesses,
-				inGlobalStorage: isEqual(URI.joinPath(owned, '..'), URI.joinPath(globalStorageHome, 'issue-recordings')),
-				survivedPane,
-				restored,
-				deletions: files.deletions,
-				preserved: files.files.get(otherReporterFile)?.toString(),
-				errors,
-			}, {
-				accesses: [200],
-				inGlobalStorage: true,
-				survivedPane: true,
-				restored: [owned.fsPath],
-				deletions: [owned],
-				preserved: 'untouched',
-				errors: [],
-			});
+			assert.deepStrictEqual(
+				{
+					accesses,
+					inGlobalStorage: isEqual(URI.joinPath(owned, '..'), URI.joinPath(globalStorageHome, 'issue-recordings')),
+					survivedPane,
+					restored,
+					deletions: files.deletions,
+					preserved: files.files.get(otherReporterFile)?.toString(),
+					errors
+				},
+				{
+					accesses: [200],
+					inGlobalStorage: true,
+					survivedPane: true,
+					restored: [owned.fsPath],
+					deletions: [owned],
+					preserved: 'untouched',
+					errors: []
+				}
+			);
 		});
 	}
 
@@ -490,27 +579,53 @@ suite('Issue reporter media import lifecycle', () => {
 			}
 			const starting = pane['pendingRecordingStart']!;
 			await (phase === 'permission' ? recording.permissionRequested.p : recording.startRequested.p);
-			assert.deepStrictEqual({
-				captureEnabled: wizard['captureStripCaptureBtn']!.enabled,
-				recordEnabled: wizard['captureStripRecordBtn']!.enabled,
-			}, { captureEnabled: false, recordEnabled: false });
+			assert.deepStrictEqual(
+				{
+					captureEnabled: wizard['captureStripCaptureBtn']!.enabled,
+					recordEnabled: wizard['captureStripRecordBtn']!.enabled
+				},
+				{ captureEnabled: false, recordEnabled: false }
+			);
 			wizard['requestAddAttachments']([image()]);
 			await pane.waitForImports();
 			await gate.complete();
 			await starting;
-			assert.deepStrictEqual({
-				screenshots: wizard.getScreenshots().length,
-				state: wizard.recordingState,
-				occupied: wizard['getOccupiedAttachmentSlots'](),
-			}, { screenshots: 4, state: RecordingState.Recording, occupied: 5 });
+			assert.deepStrictEqual(
+				{
+					screenshots: wizard.getScreenshots().length,
+					state: wizard.recordingState,
+					occupied: wizard['getOccupiedAttachmentSlots']()
+				},
+				{ screenshots: 4, state: RecordingState.Recording, occupied: 5 }
+			);
 			wizard.triggerToggleRecording();
 			await pane['pendingRecordingStop'];
-			assert.deepStrictEqual({
-				screenshots: wizard.getScreenshots().length, recordings: wizard.getFileAttachments().length,
-				state: wizard.recordingState, occupied: wizard['getOccupiedAttachmentSlots'](),
-				starts: recording.starts, writes: files.writes.length, files: files.files.size,
-				attachedFile: wizard.getFileAttachments()[0].filePath, errors, warnings,
-			}, { screenshots: 4, recordings: 1, state: RecordingState.Idle, occupied: 5, starts: 1, writes: 1, files: 1, attachedFile: files.writes[0].fsPath, errors: [], warnings: [] });
+			assert.deepStrictEqual(
+				{
+					screenshots: wizard.getScreenshots().length,
+					recordings: wizard.getFileAttachments().length,
+					state: wizard.recordingState,
+					occupied: wizard['getOccupiedAttachmentSlots'](),
+					starts: recording.starts,
+					writes: files.writes.length,
+					files: files.files.size,
+					attachedFile: wizard.getFileAttachments()[0].filePath,
+					errors,
+					warnings
+				},
+				{
+					screenshots: 4,
+					recordings: 1,
+					state: RecordingState.Idle,
+					occupied: 5,
+					starts: 1,
+					writes: 1,
+					files: 1,
+					attachedFile: files.writes[0].fsPath,
+					errors: [],
+					warnings: []
+				}
+			);
 		});
 	}
 
@@ -535,13 +650,20 @@ suite('Issue reporter media import lifecycle', () => {
 			await pane.waitForImports();
 			await gate.complete();
 			await starting;
-			assert.deepStrictEqual({
-				occupied: wizard['getOccupiedAttachmentSlots'](), state: wizard.recordingState,
-				recordEnabled: wizard['captureStripRecordBtn']!.enabled,
-			}, { occupied: 4, state: RecordingState.Idle, recordEnabled: true });
+			assert.deepStrictEqual(
+				{
+					occupied: wizard['getOccupiedAttachmentSlots'](),
+					state: wizard.recordingState,
+					recordEnabled: wizard['captureStripRecordBtn']!.enabled
+				},
+				{ occupied: 4, state: RecordingState.Idle, recordEnabled: true }
+			);
 			wizard['requestAddAttachments']([image()]);
 			await pane.waitForImports();
-			assert.deepStrictEqual({ screenshots: wizard.getScreenshots().length, attachments: wizard.getFileAttachments().length, writes: files.writes.length }, { screenshots: 4, attachments: 1, writes: 1 });
+			assert.deepStrictEqual(
+				{ screenshots: wizard.getScreenshots().length, attachments: wizard.getFileAttachments().length, writes: files.writes.length },
+				{ screenshots: 4, attachments: 1, writes: 1 }
+			);
 		});
 	}
 
@@ -562,11 +684,16 @@ suite('Issue reporter media import lifecycle', () => {
 			pane.dispose();
 			await gate.complete();
 			await starting;
-			assert.deepStrictEqual({
-				reserved: wizard['recordingSlotReserved'], state: recording.state,
-				recordings: wizard.getFileAttachments(), writes: files.writes,
-				discards: recording.discards,
-			}, { reserved: false, state: RecordingState.Idle, recordings: [], writes: [], discards: phase === 'start' ? 1 : 0 });
+			assert.deepStrictEqual(
+				{
+					reserved: wizard['recordingSlotReserved'],
+					state: recording.state,
+					recordings: wizard.getFileAttachments(),
+					writes: files.writes,
+					discards: recording.discards
+				},
+				{ reserved: false, state: RecordingState.Idle, recordings: [], writes: [], discards: phase === 'start' ? 1 : 0 }
+			);
 		});
 	}
 
@@ -584,7 +711,15 @@ suite('Issue reporter media import lifecycle', () => {
 		await pane.waitForImports();
 		await recording.permissionGate.complete();
 		await starting;
-		assert.deepStrictEqual({ screenshots: wizard.getScreenshots().length, attachments: wizard.getFileAttachments().length, occupied: wizard['getOccupiedAttachmentSlots'](), starts: recording.starts }, { screenshots: 4, attachments: 1, occupied: 5, starts: 0 });
+		assert.deepStrictEqual(
+			{
+				screenshots: wizard.getScreenshots().length,
+				attachments: wizard.getFileAttachments().length,
+				occupied: wizard['getOccupiedAttachmentSlots'](),
+				starts: recording.starts
+			},
+			{ screenshots: 4, attachments: 1, occupied: 5, starts: 0 }
+		);
 	});
 
 	test('MR-3 retains the reserved slot when the recording stops before startup resolves', async () => {
@@ -596,10 +731,15 @@ suite('Issue reporter media import lifecycle', () => {
 		wizard.restoreAttachments(capturedScreenshots(4));
 		wizard.triggerToggleRecording();
 		await pane['pendingRecordingStart'];
-		assert.deepStrictEqual({
-			recordings: wizard.getFileAttachments().length, occupied: wizard['getOccupiedAttachmentSlots'](),
-			state: wizard.recordingState, writes: files.writes.length,
-		}, { recordings: 1, occupied: 5, state: RecordingState.Idle, writes: 1 });
+		assert.deepStrictEqual(
+			{
+				recordings: wizard.getFileAttachments().length,
+				occupied: wizard['getOccupiedAttachmentSlots'](),
+				state: wizard.recordingState,
+				writes: files.writes.length
+			},
+			{ recordings: 1, occupied: 5, state: RecordingState.Idle, writes: 1 }
+		);
 	});
 
 	test('MR-3 removes and reports a completed recording that unexpectedly cannot be attached', async () => {
@@ -612,10 +752,16 @@ suite('Issue reporter media import lifecycle', () => {
 		wizard.restoreAttachments(capturedScreenshots(5));
 		wizard.triggerToggleRecording();
 		await pane['pendingRecordingStop'];
-		assert.deepStrictEqual({
-			recordings: wizard.getFileAttachments(), files: files.files.size, removed: files.deletions,
-			warnings: warnings.length, explained: warnings[0]?.includes('attachment limit'),
-		}, { recordings: [], files: 0, removed: files.writes, warnings: 1, explained: true });
+		assert.deepStrictEqual(
+			{
+				recordings: wizard.getFileAttachments(),
+				files: files.files.size,
+				removed: files.deletions,
+				warnings: warnings.length,
+				explained: warnings[0]?.includes('attachment limit')
+			},
+			{ recordings: [], files: 0, removed: files.writes, warnings: 1, explained: true }
+		);
 	});
 
 	test('MR-3 removes a late recording write after the owning pane is disposed', async () => {
@@ -632,7 +778,10 @@ suite('Issue reporter media import lifecycle', () => {
 		pane.dispose();
 		await files.writeGate.complete();
 		await stopping;
-		assert.deepStrictEqual({ recordings: wizard.getFileAttachments(), files: files.files.size, removed: files.deletions }, { recordings: [], files: 0, removed: files.writes });
+		assert.deepStrictEqual(
+			{ recordings: wizard.getFileAttachments(), files: files.files.size, removed: files.deletions },
+			{ recordings: [], files: 0, removed: files.writes }
+		);
 	});
 
 	test('pastes real image media once through the pane without uploading or opening annotation', async () => {
@@ -644,11 +793,24 @@ suite('Issue reporter media import lifecycle', () => {
 		const event = new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true });
 		description.dispatchEvent(event);
 		await pane.waitForImports();
-		assert.deepStrictEqual({
-			imports: pane.imports.length, attachments: savedFiles(input)?.map(file => ({ name: file.name, mimeType: file.mimeType, thumbnailDataUrl: file.thumbnailDataUrl })),
-			writes: files.writes.length, submissions: submit.callCount, focus: mainWindow.document.activeElement === editor,
-			tool: screenshotTool.requests,
-		}, { imports: 1, attachments: [{ name: 'image.png', mimeType: 'image/png', thumbnailDataUrl: issueReporterImageFixture }], writes: 1, submissions: 0, focus: true, tool: [] });
+		assert.deepStrictEqual(
+			{
+				imports: pane.imports.length,
+				attachments: savedFiles(input)?.map(file => ({ name: file.name, mimeType: file.mimeType, thumbnailDataUrl: file.thumbnailDataUrl })),
+				writes: files.writes.length,
+				submissions: submit.callCount,
+				focus: mainWindow.document.activeElement === editor,
+				tool: screenshotTool.requests
+			},
+			{
+				imports: 1,
+				attachments: [{ name: 'image.png', mimeType: 'image/png', thumbnailDataUrl: issueReporterImageFixture }],
+				writes: 1,
+				submissions: 0,
+				focus: true,
+				tool: []
+			}
+		);
 	});
 
 	suite('Screenshots', () => {
@@ -671,10 +833,10 @@ suite('Issue reporter media import lifecycle', () => {
 				summary: {
 					screenshot: screenshot?.kind === 'screenshot' ? screenshot.screenshot : undefined,
 					pending: wizard['screenshotCapturePending'],
-					tool: service.requests,
+					tool: service.requests
 				},
 				container,
-				input,
+				input
 			};
 		}
 
@@ -687,20 +849,31 @@ suite('Issue reporter media import lifecycle', () => {
 			container.querySelector<HTMLElement>('.wizard-screenshot-card')!.click();
 			await timeout(0);
 			const edited = input.savedAttachments?.find(attachment => attachment.kind === 'screenshot');
-			assert.deepStrictEqual({ captured, edited: edited?.kind === 'screenshot' ? edited.screenshot : undefined, tool: service.requests, captures: telemetry.captures }, {
-				captured: { screenshot: original, pending: false, tool: ['capture'] },
-				edited: { ...original, annotatedDataUrl: annotated.dataUrl, annotationState },
-				tool: ['capture', 'edit 48x32'],
-				captures: [{ entryPoint: 'issueReporter', outcome: 'attached', mode: 'area' }],
-			});
+			assert.deepStrictEqual(
+				{ captured, edited: edited?.kind === 'screenshot' ? edited.screenshot : undefined, tool: service.requests, captures: telemetry.captures },
+				{
+					captured: { screenshot: original, pending: false, tool: ['capture'] },
+					edited: { ...original, annotatedDataUrl: annotated.dataUrl, annotationState },
+					tool: ['capture', 'edit 48x32'],
+					captures: [{ entryPoint: 'issueReporter', outcome: 'attached', mode: 'area' }]
+				}
+			);
 		});
 
 		test('marks up a pasted image from its thumbnail, which becomes a screenshot with its name once it has annotations', async () => {
 			const { service } = createTestScreenshotToolService(store);
-			const { pane, input, files, container } = await createPane(createInput(), new MediaFileService(), undefined, NullFilesConfigurationService, service);
+			const { pane, input, files, container } = await createPane(
+				createInput(),
+				new MediaFileService(),
+				undefined,
+				NullFilesConfigurationService,
+				service
+			);
 			const transfer = new DataTransfer();
 			transfer.items.add(image('diagram.png'));
-			container.querySelector('.wizard-screenshots')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true }));
+			container
+				.querySelector('.wizard-screenshots')!
+				.dispatchEvent(new ClipboardEvent('paste', { clipboardData: transfer, bubbles: true, cancelable: true }));
 			await pane.waitForImports();
 			const markUp = async (edit: IScreenshotToolEdit) => {
 				service.editResult = edit;
@@ -709,39 +882,55 @@ suite('Issue reporter media import lifecycle', () => {
 				await requested;
 				await timeout(0);
 				return {
-					attachments: input.savedAttachments?.map(attachment => attachment.kind === 'screenshot' ? attachment.screenshot : attachment.kind),
+					attachments: input.savedAttachments?.map(attachment => (attachment.kind === 'screenshot' ? attachment.screenshot : attachment.kind)),
 					card: container.querySelector('.wizard-file-name')?.textContent,
-					deletedCopies: files.deletions.length,
+					deletedCopies: files.deletions.length
 				};
 			};
 			const withoutAnnotations = await markUp({ original, annotationState: undefined, image: original, annotated: false });
 			const withAnnotations = await markUp({ original, annotationState, image: annotated, annotated: true });
-			assert.deepStrictEqual({ withoutAnnotations, withAnnotations, tool: service.requests }, {
-				withoutAnnotations: { attachments: ['file'], card: 'diagram.png', deletedCopies: 0 },
-				withAnnotations: { attachments: [{ ...original, name: 'diagram.png', annotatedDataUrl: annotated.dataUrl, annotationState }], card: 'diagram.png', deletedCopies: 1 },
-				tool: ['edit 48x32 named diagram.png', 'edit 48x32 named diagram.png'],
-			});
+			assert.deepStrictEqual(
+				{ withoutAnnotations, withAnnotations, tool: service.requests },
+				{
+					withoutAnnotations: { attachments: ['file'], card: 'diagram.png', deletedCopies: 0 },
+					withAnnotations: {
+						attachments: [{ ...original, name: 'diagram.png', annotatedDataUrl: annotated.dataUrl, annotationState }],
+						card: 'diagram.png',
+						deletedCopies: 1
+					},
+					tool: ['edit 48x32 named diagram.png', 'edit 48x32 named diagram.png']
+				}
+			);
 		});
 
 		test('captures the whole window after the countdown and attaches it', async () => {
 			const { service, telemetry } = createTestScreenshotToolService(store);
 			service.windowImage = original;
 			const { summary } = await capture(service, telemetry, true);
-			assert.deepStrictEqual({ ...summary, captures: telemetry.captures }, {
-				screenshot: original,
-				pending: false, tool: ['captureWindow'],
-				captures: [{ entryPoint: 'issueReporter', outcome: 'attached', mode: 'window' }],
-			});
+			assert.deepStrictEqual(
+				{ ...summary, captures: telemetry.captures },
+				{
+					screenshot: original,
+					pending: false,
+					tool: ['captureWindow'],
+					captures: [{ entryPoint: 'issueReporter', outcome: 'attached', mode: 'window' }]
+				}
+			);
 		});
 
 		test('releases the capture slot without attaching when the screenshot is cancelled', async () => {
 			const { service, telemetry } = createTestScreenshotToolService(store);
 			service.result = { kind: 'cancelled', mode: 'none' };
 			const { summary } = await capture(service, telemetry, false);
-			assert.deepStrictEqual({ ...summary, captures: telemetry.captures }, {
-				screenshot: undefined, pending: false, tool: ['capture'],
-				captures: [{ entryPoint: 'issueReporter', outcome: 'cancelled', mode: 'none' }],
-			});
+			assert.deepStrictEqual(
+				{ ...summary, captures: telemetry.captures },
+				{
+					screenshot: undefined,
+					pending: false,
+					tool: ['capture'],
+					captures: [{ entryPoint: 'issueReporter', outcome: 'cancelled', mode: 'none' }]
+				}
+			);
 		});
 
 		test('hides the floating bar while the tool is active, also when the bar may appear in screenshots', async () => {
@@ -751,7 +940,7 @@ suite('Issue reporter media import lifecycle', () => {
 			wizard['_hideToolbarInScreenshots'] = false;
 			const bar = wizard['floatingBar']!;
 			let barDuringSession: string | undefined;
-			service.duringSession = () => barDuringSession = bar.style.display;
+			service.duringSession = () => (barDuringSession = bar.style.display);
 			const logged = Event.toPromise(telemetry.onDidLogCapture);
 			wizard.triggerCaptureScreenshot();
 			await logged;
@@ -773,16 +962,41 @@ suite('Issue reporter media import lifecycle', () => {
 		await Promise.resolve();
 		const owned = URI.file(recording.filePath);
 		const editorInput = openEditor.firstCall.args[0];
-		assert.deepStrictEqual({
-			duration: recording.durationMs, thumbnail: recording.thumbnailDataUrl, name: recording.name, mimeType: recording.mimeType,
-			originalUntouched: files.files.get(original) === originalBytes,
-			ownedBytes: files.files.get(owned)?.equals(originalBytes),
-			differentFile: recording.filePath !== original.fsPath,
-			reads: files.reads, submissions: submit.callCount,
-			editorResource: hasKey(editorInput, { resource: true }) && isEqual(editorInput.resource, owned),
-		}, { duration: undefined, thumbnail: undefined, name: original.fsPath, mimeType: 'video/mp4', originalUntouched: true, ownedBytes: true, differentFile: true, reads: [], submissions: 0, editorResource: true });
+		assert.deepStrictEqual(
+			{
+				duration: recording.durationMs,
+				thumbnail: recording.thumbnailDataUrl,
+				name: recording.name,
+				mimeType: recording.mimeType,
+				originalUntouched: files.files.get(original) === originalBytes,
+				ownedBytes: files.files.get(owned)?.equals(originalBytes),
+				differentFile: recording.filePath !== original.fsPath,
+				reads: files.reads,
+				submissions: submit.callCount,
+				editorResource: hasKey(editorInput, { resource: true }) && isEqual(editorInput.resource, owned)
+			},
+			{
+				duration: undefined,
+				thumbnail: undefined,
+				name: original.fsPath,
+				mimeType: 'video/mp4',
+				originalUntouched: true,
+				ownedBytes: true,
+				differentFile: true,
+				reads: [],
+				submissions: 0,
+				editorResource: true
+			}
+		);
 		container.querySelector<HTMLElement>('.wizard-file-card .wizard-screenshot-delete')!.click();
-		assert.deepStrictEqual({ recordings: savedFiles(input), deletions: files.deletions.map(file => file.path), originalUntouched: files.files.get(original) === originalBytes }, { recordings: [], deletions: [owned.path], originalUntouched: true });
+		assert.deepStrictEqual(
+			{
+				recordings: savedFiles(input),
+				deletions: files.deletions.map(file => file.path),
+				originalUntouched: files.files.get(original) === originalBytes
+			},
+			{ recordings: [], deletions: [owned.path], originalUntouched: true }
+		);
 	});
 
 	test('uses a generated filename and the video editor for a nameless or path-like MOV import', async () => {
@@ -792,34 +1006,50 @@ suite('Issue reporter media import lifecycle', () => {
 		const path = savedFiles(input)![0].filePath;
 		container.querySelector<HTMLElement>('.wizard-file-card')!.click();
 		await Promise.resolve();
-		assert.deepStrictEqual({
-			generated: /[/\\]issue-attachments[/\\]import-[a-f\d-]+\.mov$/.test(path),
-			originalInName: path.includes('original'),
-			writes: files.writes.length,
-			editor: openEditor.firstCall.args[0],
-		}, { generated: true, originalInName: false, writes: 1, editor: { resource: URI.file(path), options: { override: 'vscode.videoPreview' } } });
+		assert.deepStrictEqual(
+			{
+				generated: /[/\\]issue-attachments[/\\]import-[a-f\d-]+\.mov$/.test(path),
+				originalInName: path.includes('original'),
+				writes: files.writes.length,
+				editor: openEditor.firstCall.args[0]
+			},
+			{ generated: true, originalInName: false, writes: 1, editor: { resource: URI.file(path), options: { override: 'vscode.videoPreview' } } }
+		);
 	});
 
-	for (const [kind, maximum] of [['image', MAX_ISSUE_IMAGE_BYTES], ['video', MAX_ISSUE_VIDEO_BYTES], ['file', MAX_ISSUE_FILE_BYTES]] as const) {
+	for (const [kind, maximum] of [
+		['image', MAX_ISSUE_IMAGE_BYTES],
+		['video', MAX_ISSUE_VIDEO_BYTES],
+		['file', MAX_ISSUE_FILE_BYTES]
+	] as const) {
 		test(`rejects ${kind} one byte over its limit without reading or decoding it`, async () => {
 			const { pane, files, container } = await createPane();
-			const file = kind === 'image' ? image() : kind === 'video' ? video() : new InstrumentedMediaFile(['zip'], 'report.zip', { type: 'application/zip' });
+			const file =
+				kind === 'image' ? image() : kind === 'video' ? video() : new InstrumentedMediaFile(['zip'], 'report.zip', { type: 'application/zip' });
 			file.reportedSize = maximum + 1;
 			pane.getWizard()!['requestAddAttachments']([file]);
 			await pane.waitForImports();
-			assert.deepStrictEqual({
-				reads: file.reads, writes: files.writes,
-				limit: container.querySelector('.wizard-attachment-status')?.textContent?.includes(`${maximum / (1024 * 1024)} MB`),
-			}, { reads: 0, writes: [], limit: true });
+			assert.deepStrictEqual(
+				{
+					reads: file.reads,
+					writes: files.writes,
+					limit: container.querySelector('.wizard-attachment-status')?.textContent?.includes(`${maximum / (1024 * 1024)} MB`)
+				},
+				{ reads: 0, writes: [], limit: true }
+			);
 		});
 
 		test(`accepts ${kind} exactly at its byte limit`, async () => {
 			const { pane } = await createPane();
-			const file = kind === 'image' ? image() : kind === 'video' ? video() : new InstrumentedMediaFile(['zip'], 'report.zip', { type: 'application/zip' });
+			const file =
+				kind === 'image' ? image() : kind === 'video' ? video() : new InstrumentedMediaFile(['zip'], 'report.zip', { type: 'application/zip' });
 			file.reportedSize = maximum;
 			pane.getWizard()!['requestAddAttachments']([file]);
 			await pane.waitForImports();
-			assert.deepStrictEqual({ reads: file.reads, attachments: pane.getWizard()!.getScreenshots().length + pane.getWizard()!.getFileAttachments().length }, { reads: 1, attachments: 1 });
+			assert.deepStrictEqual(
+				{ reads: file.reads, attachments: pane.getWizard()!.getScreenshots().length + pane.getWizard()!.getFileAttachments().length },
+				{ reads: 1, attachments: 1 }
+			);
 		});
 	}
 
@@ -835,7 +1065,10 @@ suite('Issue reporter media import lifecycle', () => {
 		pane.getWizard()!['requestAddAttachments'](imports.slice(4));
 		await gate.complete();
 		await pane.waitForImports();
-		assert.deepStrictEqual({ reads: imports.map(file => file.reads), attachments: pane.getWizard()!.getFileAttachments().length }, { reads: [1, 1, 1, 1, 1, 0, 0], attachments: 5 });
+		assert.deepStrictEqual(
+			{ reads: imports.map(file => file.reads), attachments: pane.getWizard()!.getFileAttachments().length },
+			{ reads: [1, 1, 1, 1, 1, 0, 0], attachments: 5 }
+		);
 	});
 
 	test('retains original names and MIME types rather than rewriting them from signatures', async () => {
@@ -844,12 +1077,21 @@ suite('Issue reporter media import lifecycle', () => {
 		const misleadingVideo = new File([new Uint8Array(decodeBase64(issueReporterVideoFixtures.mp4).buffer)], 'video.webm', { type: 'video/webm' });
 		pane.getWizard()!['requestAddAttachments']([misleadingImage, misleadingVideo]);
 		await pane.waitForImports();
-		assert.deepStrictEqual(savedFiles(input)?.map(file => ({ name: file.name, mimeType: file.mimeType })), [
-			{ name: 'picture.jpg', mimeType: 'image/jpeg' }, { name: 'video.webm', mimeType: 'video/webm' },
-		]);
+		assert.deepStrictEqual(
+			savedFiles(input)?.map(file => ({ name: file.name, mimeType: file.mimeType })),
+			[
+				{ name: 'picture.jpg', mimeType: 'image/jpeg' },
+				{ name: 'video.webm', mimeType: 'video/webm' }
+			]
+		);
 	});
 
-	for (const [name, mimeType] of [['undecodable.mov', 'video/quicktime'], ['bundle.zip', 'application/zip'], ['custom.bin', 'application/x-custom'], ['broken.png', 'image/png']]) {
+	for (const [name, mimeType] of [
+		['undecodable.mov', 'video/quicktime'],
+		['bundle.zip', 'application/zip'],
+		['custom.bin', 'application/x-custom'],
+		['broken.png', 'image/png']
+	]) {
 		test(`accepts ${name} without decoding and retains original bytes`, async () => {
 			const { pane, input, files, submit, container } = await createPane();
 			const bytes = new Uint8Array([0, 1, 255, 3]);
@@ -857,12 +1099,18 @@ suite('Issue reporter media import lifecycle', () => {
 			pane.getWizard()!['requestAddAttachments']([file]);
 			await pane.waitForImports();
 			const attachment = savedFiles(input)![0];
-			assert.deepStrictEqual({
-				name: attachment.name, mimeType: attachment.mimeType,
-				bytes: [...files.files.get(URI.file(attachment.filePath))!.buffer],
-				reads: file.reads, thumbnails: pane.thumbnailRequests,
-				submissions: submit.callCount, error: container.querySelector('.wizard-attachment-status')?.textContent,
-			}, { name, mimeType, bytes: [0, 1, 255, 3], reads: 1, thumbnails: 0, submissions: 0, error: '' });
+			assert.deepStrictEqual(
+				{
+					name: attachment.name,
+					mimeType: attachment.mimeType,
+					bytes: [...files.files.get(URI.file(attachment.filePath))!.buffer],
+					reads: file.reads,
+					thumbnails: pane.thumbnailRequests,
+					submissions: submit.callCount,
+					error: container.querySelector('.wizard-attachment-status')?.textContent
+				},
+				{ name, mimeType, bytes: [0, 1, 255, 3], reads: 1, thumbnails: 0, submissions: 0, error: '' }
+			);
 		});
 	}
 
@@ -872,7 +1120,7 @@ suite('Issue reporter media import lifecycle', () => {
 		['document.PDF', 'application/pdf', 'application/pdf'],
 		['settings.json', 'application/x-custom-json', 'application/x-custom-json'],
 		['photo.JPEG', 'application/octet-stream', 'image/jpeg'],
-		['photo.jpe', '', 'image/jpeg'],
+		['photo.jpe', '', 'image/jpeg']
 	]) {
 		test(`preserves the original name, bytes and editor suffix of ${name} declared as ${suppliedMimeType || 'no MIME type'}`, async () => {
 			const { pane, input, files, container, openEditor } = await createPane();
@@ -888,16 +1136,26 @@ suite('Issue reporter media import lifecycle', () => {
 			await requested;
 			await timeout(0);
 			const opened = openEditor.firstCall?.args[0];
-			assert.deepStrictEqual({
-				name: attachment.name, mimeType: attachment.mimeType,
-				suffix: resource.path.slice(resource.path.lastIndexOf('.') + 1),
-				owned: resource.path.startsWith(`${globalStorageHome.path}/issue-attachments/import-`),
-				bytes: [...files.files.get(resource)!.buffer], reads: file.reads,
-				previewPath: opened && hasKey(opened, { resource: true }) ? opened.resource?.path : undefined,
-			}, {
-				name, mimeType: expectedMimeType, suffix: name.split('.').at(-1)!.toLowerCase(),
-				owned: true, bytes: [...contents], reads: 1, previewPath: resource.path,
-			});
+			assert.deepStrictEqual(
+				{
+					name: attachment.name,
+					mimeType: attachment.mimeType,
+					suffix: resource.path.slice(resource.path.lastIndexOf('.') + 1),
+					owned: resource.path.startsWith(`${globalStorageHome.path}/issue-attachments/import-`),
+					bytes: [...files.files.get(resource)!.buffer],
+					reads: file.reads,
+					previewPath: opened && hasKey(opened, { resource: true }) ? opened.resource?.path : undefined
+				},
+				{
+					name,
+					mimeType: expectedMimeType,
+					suffix: name.split('.').at(-1)!.toLowerCase(),
+					owned: true,
+					bytes: [...contents],
+					reads: 1,
+					previewPath: resource.path
+				}
+			);
 		});
 	}
 
@@ -906,10 +1164,14 @@ suite('Issue reporter media import lifecycle', () => {
 		pane.getWizard()!['requestAddAttachments']([video('recording.webm', 'video/webm')]);
 		await pane.waitForImports();
 		const recording = pane.getWizard()!.getFileAttachments()[0];
-		assert.deepStrictEqual({
-			duration: recording.durationMs, thumbnail: recording.thumbnailDataUrl,
-			label: container.querySelector('.wizard-recording-duration')?.textContent,
-		}, { duration: undefined, thumbnail: undefined, label: undefined });
+		assert.deepStrictEqual(
+			{
+				duration: recording.durationMs,
+				thumbnail: recording.thumbnailDataUrl,
+				label: container.querySelector('.wizard-recording-duration')?.textContent
+			},
+			{ duration: undefined, thumbnail: undefined, label: undefined }
+		);
 	});
 
 	test('keeps completed imports with their input across pane moves and deletes them only on input disposal', async () => {
@@ -920,9 +1182,15 @@ suite('Issue reporter media import lifecycle', () => {
 		first.pane.dispose();
 		const survivedPane = first.files.files.has(owned);
 		const second = await createPane(first.input, first.files);
-		const restored = second.pane.getWizard()!.getFileAttachments().map(recording => recording.filePath);
+		const restored = second.pane
+			.getWizard()!
+			.getFileAttachments()
+			.map(recording => recording.filePath);
 		first.input.dispose();
-		assert.deepStrictEqual({ survivedPane, restored, deletions: first.files.deletions }, { survivedPane: true, restored: [owned.fsPath], deletions: [owned] });
+		assert.deepStrictEqual(
+			{ survivedPane, restored, deletions: first.files.deletions },
+			{ survivedPane: true, restored: [owned.fsPath], deletions: [owned] }
+		);
 	});
 
 	test('persists mixed request order, annotations and upload badges across pane moves', async () => {
@@ -933,11 +1201,13 @@ suite('Issue reporter media import lifecycle', () => {
 		wizard['requestAddAttachments']([pending]);
 		await pending.reading.p;
 		const captured = new DeferredPromise<void>();
-		store.add(wizard.onDidChangeAttachments(() => {
-			if (wizard.getAttachments().some(attachment => attachment.kind === 'screenshot')) {
-				void captured.complete();
-			}
-		}));
+		store.add(
+			wizard.onDidChangeAttachments(() => {
+				if (wizard.getAttachments().some(attachment => attachment.kind === 'screenshot')) {
+					void captured.complete();
+				}
+			})
+		);
 		const original = { dataUrl: issueReporterImageFixture, width: 48, height: 32 };
 		first.screenshotTool.result = { kind: 'captured', mode: 'area', image: original };
 		wizard.triggerCaptureScreenshot();
@@ -962,14 +1232,27 @@ suite('Issue reporter media import lifecycle', () => {
 		const restored = second.pane.getWizard()!.getAttachments();
 		const owned = URI.file(savedFiles(first.input)![0].filePath);
 		second.container.querySelector<HTMLElement>('.wizard-screenshot-delete')!.click();
-		assert.deepStrictEqual({
-			order: restored.map(attachment => attachment.kind === 'file' ? attachment.file.name : 'capture'),
-			identities: restored.map(attachment => attachment.id),
-			annotationPreserved: restored.find(attachment => attachment.kind === 'screenshot') === annotated && !!annotated.screenshot.annotationState,
-			remaining: second.pane.getWizard()!.getAttachments().map(attachment => attachment.kind === 'file' ? attachment.file.name : 'capture'),
-			checks: second.container.querySelectorAll('.upload-done .review-progress-check').length,
-			deletions: first.files.deletions.map(file => file.path),
-		}, { order: ['A.png', 'capture', 'B.png'], identities: saved.map(attachment => attachment.id), annotationPreserved: true, remaining: ['capture', 'B.png'], checks: 2, deletions: [owned.path] });
+		assert.deepStrictEqual(
+			{
+				order: restored.map(attachment => (attachment.kind === 'file' ? attachment.file.name : 'capture')),
+				identities: restored.map(attachment => attachment.id),
+				annotationPreserved: restored.find(attachment => attachment.kind === 'screenshot') === annotated && !!annotated.screenshot.annotationState,
+				remaining: second.pane
+					.getWizard()!
+					.getAttachments()
+					.map(attachment => (attachment.kind === 'file' ? attachment.file.name : 'capture')),
+				checks: second.container.querySelectorAll('.upload-done .review-progress-check').length,
+				deletions: first.files.deletions.map(file => file.path)
+			},
+			{
+				order: ['A.png', 'capture', 'B.png'],
+				identities: saved.map(attachment => attachment.id),
+				annotationPreserved: true,
+				remaining: ['capture', 'B.png'],
+				checks: 2,
+				deletions: [owned.path]
+			}
+		);
 	});
 
 	test('keeps native text and selection across pane moves and supports subsequent undo', async () => {
@@ -980,14 +1263,21 @@ suite('Issue reporter media import lifecycle', () => {
 		first.editor.setSelectionRange(2, 10);
 		first.pane.dispose();
 		const second = await createPane(first.input, first.files);
-		const restored = { sameInput: second.editor === first.editor, value: second.editor.value, selection: [second.editor.selectionStart, second.editor.selectionEnd] };
+		const restored = {
+			sameInput: second.editor === first.editor,
+			value: second.editor.value,
+			selection: [second.editor.selectionStart, second.editor.selectionEnd]
+		};
 		second.editor.focus();
 		document.execCommand('insertText', false, 'new text');
 		document.execCommand('undo');
-		assert.deepStrictEqual({ restored, undone: second.editor.value }, {
-			restored: { sameInput: true, value: '**Markdown**', selection: [2, 10] },
-			undone: '**Markdown**',
-		});
+		assert.deepStrictEqual(
+			{ restored, undone: second.editor.value },
+			{
+				restored: { sameInput: true, value: '**Markdown**', selection: [2, 10] },
+				undone: '**Markdown**'
+			}
+		);
 		first.input.dispose();
 		assert.deepStrictEqual({ attached: second.editor.isConnected, body: first.input.data?.issueBody }, { attached: false, body: '**Markdown**' });
 	});
@@ -1003,19 +1293,28 @@ suite('Issue reporter media import lifecycle', () => {
 		wizard.updateModel({ experimentInfo: 'New background data' });
 		const restored = second.container.querySelector('[data-diagnostic-option="includeExtensionData"]')!;
 		let body = '';
-		store.add(wizard.onDidSubmit(submission => { body = submission.body; }));
+		store.add(
+			wizard.onDidSubmit(submission => {
+				body = submission.body;
+			})
+		);
 		second.container.querySelector<HTMLElement>('.wizard-preview')!.click();
-		assert.deepStrictEqual({
-			included: restored.querySelector('.review-diag-checkbox')?.getAttribute('aria-checked'),
-			expanded: restored.querySelector('.review-diag-toggle-area')?.getAttribute('aria-expanded'),
-			contentHidden: restored.querySelector<HTMLElement>('.review-diag-content')?.hidden,
-			bodyIncludesDiagnostic: body.includes('Private diagnostic context'),
-			bodyIncludesExperiments: body.includes('New background data'),
-		}, { included: 'false', expanded: 'true', contentHidden: false, bodyIncludesDiagnostic: false, bodyIncludesExperiments: true });
+		assert.deepStrictEqual(
+			{
+				included: restored.querySelector('.review-diag-checkbox')?.getAttribute('aria-checked'),
+				expanded: restored.querySelector('.review-diag-toggle-area')?.getAttribute('aria-expanded'),
+				contentHidden: restored.querySelector<HTMLElement>('.review-diag-content')?.hidden,
+				bodyIncludesDiagnostic: body.includes('Private diagnostic context'),
+				bodyIncludesExperiments: body.includes('New background data')
+			},
+			{ included: 'false', expanded: 'true', contentHidden: false, bodyIncludesDiagnostic: false, bodyIncludesExperiments: true }
+		);
 	});
 
 	test('retains description scroll position across pane moves', async () => {
-		const first = await createPane(createInput({ issueBody: Array.from({ length: 30 }, (_, index) => `## Heading ${index}\n\nParagraph ${index}`).join('\n\n') }));
+		const first = await createPane(
+			createInput({ issueBody: Array.from({ length: 30 }, (_, index) => `## Heading ${index}\n\nParagraph ${index}`).join('\n\n') })
+		);
 		first.editor.scrollTop = 100;
 		const before = first.editor.scrollTop;
 		first.pane.dispose();
@@ -1036,13 +1335,28 @@ suite('Issue reporter media import lifecycle', () => {
 		store.add(toDisposable(() => frame.remove()));
 		store.add(registerTestIframe(frame));
 		frame.contentDocument!.body.appendChild(first.container);
-		const moved = { text: first.editor.value, selection: [first.editor.selectionStart, first.editor.selectionEnd], document: first.editor.ownerDocument === frame.contentDocument };
+		const moved = {
+			text: first.editor.value,
+			selection: [first.editor.selectionStart, first.editor.selectionEnd],
+			document: first.editor.ownerDocument === frame.contentDocument
+		};
 		first.pane.dispose();
 		const second = await createPane(first.input, first.files);
-		assert.deepStrictEqual({ moved, restored: { same: second.editor === first.editor, text: second.editor.value, selection: [second.editor.selectionStart, second.editor.selectionEnd], document: second.editor.ownerDocument === document } }, {
-			moved: { text: 'A moved draft', selection: [2, 7], document: true },
-			restored: { same: true, text: 'A moved draft', selection: [2, 7], document: true },
-		});
+		assert.deepStrictEqual(
+			{
+				moved,
+				restored: {
+					same: second.editor === first.editor,
+					text: second.editor.value,
+					selection: [second.editor.selectionStart, second.editor.selectionEnd],
+					document: second.editor.ownerDocument === document
+				}
+			},
+			{
+				moved: { text: 'A moved draft', selection: [2, 7], document: true },
+				restored: { same: true, text: 'A moved draft', selection: [2, 7], document: true }
+			}
+		);
 	});
 
 	test('refreshes Preview and its native field descriptions after returning to a cached controller', async () => {
@@ -1055,16 +1369,20 @@ suite('Issue reporter media import lifecycle', () => {
 		first.pane.setInput(first.input);
 		first.container.querySelectorAll<HTMLElement>('.wizard-description-tabs [role=tab]')[1].click();
 		const identifiers = [first.container, second.container].flatMap(container => [...container.querySelectorAll('[id]')].map(element => element.id));
-		assert.deepStrictEqual({
-			preview: first.container.querySelector('.wizard-description-preview')?.textContent,
-			inputOwner: first.container.contains(first.editor),
-			description: first.editor.getAttribute('aria-describedby'),
-			uniqueIdentifiers: new Set(identifiers).size === identifiers.length,
-		}, {
-			preview: 'Text changed in the other pane', inputOwner: true,
-			description: first.container.querySelector('.wizard-description-guidance')!.id,
-			uniqueIdentifiers: true,
-		});
+		assert.deepStrictEqual(
+			{
+				preview: first.container.querySelector('.wizard-description-preview')?.textContent,
+				inputOwner: first.container.contains(first.editor),
+				description: first.editor.getAttribute('aria-describedby'),
+				uniqueIdentifiers: new Set(identifiers).size === identifiers.length
+			},
+			{
+				preview: 'Text changed in the other pane',
+				inputOwner: true,
+				description: first.container.querySelector('.wizard-description-guidance')!.id,
+				uniqueIdentifiers: true
+			}
+		);
 	});
 
 	test('transfers ownership while both groups remain open and disables stale controls before returning', async () => {
@@ -1081,7 +1399,7 @@ suite('Issue reporter media import lifecycle', () => {
 			controller: IssueReporterController.getAnyLiveInstance() === second.pane,
 			released: first.pane.getWizard() === undefined,
 			oldGroupOpen: first.container.isConnected,
-			bars: document.querySelectorAll('.issue-reporter-floating-bar').length,
+			bars: document.querySelectorAll('.issue-reporter-floating-bar').length
 		};
 		oldRemove.click();
 		oldPreview.click();
@@ -1091,8 +1409,11 @@ suite('Issue reporter media import lifecycle', () => {
 		await first.pane.waitForImports();
 		await timeout(0);
 		const afterStaleActions = {
-			attachments: savedFiles(first.input)?.map(file => file.name), exists: first.files.files.has(owned),
-			submitted: first.submit.callCount, capturing: second.pane.getWizard()!.hasPendingOperations(), writes: first.files.writes.length,
+			attachments: savedFiles(first.input)?.map(file => file.name),
+			exists: first.files.files.has(owned),
+			submitted: first.submit.callCount,
+			capturing: second.pane.getWizard()!.hasPendingOperations(),
+			writes: first.files.writes.length
 		};
 		first.pane.setInput(first.input);
 		const returnedWizard = first.pane.getWizard()!;
@@ -1101,15 +1422,18 @@ suite('Issue reporter media import lifecycle', () => {
 			released: second.pane.getWizard() === undefined,
 			oldGroupOpen: second.container.isConnected,
 			bars: document.querySelectorAll('.issue-reporter-floating-bar').length,
-			attachments: returnedWizard.getFileAttachments().map(file => file.name),
+			attachments: returnedWizard.getFileAttachments().map(file => file.name)
 		};
 		first.pane.setInput(first.input);
-		assert.deepStrictEqual({ moved, afterStaleActions, returned, sameOwnerRetained: first.pane.getWizard() === returnedWizard }, {
-			moved: { controller: true, released: true, oldGroupOpen: true, bars: 1 },
-			afterStaleActions: { attachments: ['report.json'], exists: true, submitted: 0, capturing: false, writes: 1 },
-			returned: { controller: true, released: true, oldGroupOpen: true, bars: 1, attachments: ['report.json'] },
-			sameOwnerRetained: true,
-		});
+		assert.deepStrictEqual(
+			{ moved, afterStaleActions, returned, sameOwnerRetained: first.pane.getWizard() === returnedWizard },
+			{
+				moved: { controller: true, released: true, oldGroupOpen: true, bars: 1 },
+				afterStaleActions: { attachments: ['report.json'], exists: true, submitted: 0, capturing: false, writes: 1 },
+				returned: { controller: true, released: true, oldGroupOpen: true, bars: 1, attachments: ['report.json'] },
+				sameOwnerRetained: true
+			}
+		);
 	});
 
 	test('keeps an in-progress import when the same input is hidden and shown again', async () => {
@@ -1137,7 +1461,10 @@ suite('Issue reporter media import lifecycle', () => {
 		pane.setInput(input);
 		await pending.readGate.complete();
 		await pane.waitForImports();
-		assert.deepStrictEqual(savedFiles(input)?.map(file => file.name), ['first.png', 'second.png']);
+		assert.deepStrictEqual(
+			savedFiles(input)?.map(file => file.name),
+			['first.png', 'second.png']
+		);
 	});
 
 	for (const otherPane of ['retained', 'disposed'] as const) {
@@ -1159,7 +1486,7 @@ suite('Issue reporter media import lifecycle', () => {
 				operation,
 				pending: wizard.hasPendingOperations(),
 				move: typeof first.input.canMove(1, 2),
-				confirm: first.input.closeHandler.showConfirm(),
+				confirm: first.input.closeHandler.showConfirm()
 			});
 			wizard.setUploading(true);
 			const pending = [observe('upload')];
@@ -1177,30 +1504,37 @@ suite('Issue reporter media import lifecycle', () => {
 			const capture = new DeferredPromise<ScreenshotToolResult>();
 			first.screenshotTool.result = capture.p;
 			const captured = new DeferredPromise<void>();
-			store.add(wizard.onDidChangeAttachments(() => { void captured.complete(); }));
+			store.add(
+				wizard.onDidChangeAttachments(() => {
+					void captured.complete();
+				})
+			);
 			wizard.triggerCaptureScreenshot();
 			pending.push(observe('capture'));
 			await capture.complete({ kind: 'captured', mode: 'window', image: { dataUrl: issueReporterImageFixture, width: 48, height: 32 } });
 			await captured.p;
 			await timeout(0);
 			wizard.markPreviewOpened();
-			assert.deepStrictEqual({
-				reused: first.pane.getWizard() === wizard,
-				movedController: movedController === second.pane,
-				returnedController: IssueReporterController.getAnyLiveInstance() === first.pane,
-				pending,
-				completed: { pending: wizard.hasPendingOperations(), move: first.input.canMove(1, 2), confirm: first.input.closeHandler.showConfirm() },
-			}, {
-				reused: true,
-				movedController: true,
-				returnedController: true,
-				pending: [
-					{ operation: 'upload', pending: true, move: 'string', confirm: true },
-					{ operation: 'import', pending: true, move: 'string', confirm: true },
-					{ operation: 'capture', pending: true, move: 'string', confirm: true },
-				],
-				completed: { pending: false, move: true, confirm: false },
-			});
+			assert.deepStrictEqual(
+				{
+					reused: first.pane.getWizard() === wizard,
+					movedController: movedController === second.pane,
+					returnedController: IssueReporterController.getAnyLiveInstance() === first.pane,
+					pending,
+					completed: { pending: wizard.hasPendingOperations(), move: first.input.canMove(1, 2), confirm: first.input.closeHandler.showConfirm() }
+				},
+				{
+					reused: true,
+					movedController: true,
+					returnedController: true,
+					pending: [
+						{ operation: 'upload', pending: true, move: 'string', confirm: true },
+						{ operation: 'import', pending: true, move: 'string', confirm: true },
+						{ operation: 'capture', pending: true, move: 'string', confirm: true }
+					],
+					completed: { pending: false, move: true, confirm: false }
+				}
+			);
 		});
 	}
 
@@ -1213,9 +1547,15 @@ suite('Issue reporter media import lifecycle', () => {
 		const pending = { crossGroup: typeof input.canMove(1, 2), sameGroup: input.canMove(1, 1), newWindow: typeof input.canMoveToNewWindow(1) };
 		await file.readGate.complete();
 		await pane.waitForImports();
-		assert.deepStrictEqual({ pending, completed: input.canMove(1, 2), completedNewWindow: input.canMoveToNewWindow(1), files: savedFiles(input)?.length }, {
-			pending: { crossGroup: 'string', sameGroup: true, newWindow: 'string' }, completed: true, completedNewWindow: true, files: 1,
-		});
+		assert.deepStrictEqual(
+			{ pending, completed: input.canMove(1, 2), completedNewWindow: input.canMoveToNewWindow(1), files: savedFiles(input)?.length },
+			{
+				pending: { crossGroup: 'string', sameGroup: true, newWindow: 'string' },
+				completed: true,
+				completedNewWindow: true,
+				files: 1
+			}
+		);
 	});
 
 	test('prevents moving an active upload and releases the guard on completion', async () => {
@@ -1240,7 +1580,10 @@ suite('Issue reporter media import lifecycle', () => {
 		const active = typeof input.canMove(1, 2);
 		wizard.triggerToggleRecording();
 		await pane['pendingRecordingStop'];
-		assert.deepStrictEqual({ permission, active, completed: input.canMove(1, 2), discards: recording.discards }, { permission: 'string', active: 'string', completed: true, discards: 0 });
+		assert.deepStrictEqual(
+			{ permission, active, completed: input.canMove(1, 2), discards: recording.discards },
+			{ permission: 'string', active: 'string', completed: true, discards: 0 }
+		);
 	});
 
 	test('restores an explicitly empty attachment list instead of retaining stale cards', async () => {
@@ -1262,7 +1605,10 @@ suite('Issue reporter media import lifecycle', () => {
 		const firstFile = URI.file(savedFiles(first.input)![0].filePath);
 		const secondFile = URI.file(savedFiles(second.input)![0].filePath);
 		first.input.dispose();
-		assert.deepStrictEqual({ deletions: files.deletions.map(file => file.path), secondExists: files.files.has(secondFile), distinct: !isEqual(firstFile, secondFile) }, { deletions: [firstFile.path], secondExists: true, distinct: true });
+		assert.deepStrictEqual(
+			{ deletions: files.deletions.map(file => file.path), secondExists: files.files.has(secondFile), distinct: !isEqual(firstFile, secondFile) },
+			{ deletions: [firstFile.path], secondExists: true, distinct: true }
+		);
 	});
 
 	test('cancels a late file read after input replacement without attaching to the new reporter', async () => {
@@ -1275,7 +1621,10 @@ suite('Issue reporter media import lifecycle', () => {
 		pane.setInput(replacement);
 		await pane.waitForImports();
 		await file.readGate.complete();
-		assert.deepStrictEqual({ old: savedFiles(input), current: pane.getWizard()!.getFileAttachments(), writes: files.writes }, { old: undefined, current: [], writes: [] });
+		assert.deepStrictEqual(
+			{ old: savedFiles(input), current: pane.getWizard()!.getFileAttachments(), writes: files.writes },
+			{ old: undefined, current: [], writes: [] }
+		);
 	});
 
 	test('cleans a late owned write after disposal without decoding or retaining the copy', async () => {
@@ -1286,7 +1635,10 @@ suite('Issue reporter media import lifecycle', () => {
 		pane.dispose();
 		await files.writeGate.complete();
 		await pane.waitForImports();
-		assert.deepStrictEqual({ filesLeft: files.files.size, deletions: files.deletions, recordings: savedFiles(input) }, { filesLeft: 0, deletions: files.writes, recordings: undefined });
+		assert.deepStrictEqual(
+			{ filesLeft: files.files.size, deletions: files.deletions, recordings: savedFiles(input) },
+			{ filesLeft: 0, deletions: files.writes, recordings: undefined }
+		);
 	});
 
 	test('removes a late owned write after input replacement', async () => {
@@ -1297,7 +1649,10 @@ suite('Issue reporter media import lifecycle', () => {
 		pane.setInput(createInput());
 		await files.writeGate.complete();
 		await pane.waitForImports();
-		assert.deepStrictEqual({ old: savedFiles(input), current: pane.getWizard()!.getFileAttachments(), filesLeft: files.files.size, deletions: files.deletions }, { old: undefined, current: [], filesLeft: 0, deletions: files.writes });
+		assert.deepStrictEqual(
+			{ old: savedFiles(input), current: pane.getWizard()!.getFileAttachments(), filesLeft: files.files.size, deletions: files.deletions },
+			{ old: undefined, current: [], filesLeft: 0, deletions: files.writes }
+		);
 	});
 
 	for (const failure of ['write', 'read'] as const) {
@@ -1313,10 +1668,16 @@ suite('Issue reporter media import lifecycle', () => {
 			}
 			pane.getWizard()!['requestAddAttachments']([file]);
 			await pane.waitForImports();
-			assert.deepStrictEqual({
-				recordings: savedFiles(input), originalExists: files.files.has(original), copies: files.files.size - 1,
-				deletions: files.deletions, error: container.querySelector('.wizard-attachment-status')?.textContent?.includes('failed'),
-			}, { recordings: undefined, originalExists: true, copies: 0, deletions: files.writes, error: true });
+			assert.deepStrictEqual(
+				{
+					recordings: savedFiles(input),
+					originalExists: files.files.has(original),
+					copies: files.files.size - 1,
+					deletions: files.deletions,
+					error: container.querySelector('.wizard-attachment-status')?.textContent?.includes('failed')
+				},
+				{ recordings: undefined, originalExists: true, copies: 0, deletions: files.writes, error: true }
+			);
 		});
 	}
 
@@ -1326,8 +1687,14 @@ suite('Issue reporter media import lifecycle', () => {
 		pane.getWizard()!['requestAddAttachments']([file]);
 		await pane.waitForImports();
 		const recording = pane.getWizard()!.getFileAttachments()[0];
-		assert.deepStrictEqual({ reads: files.reads, mime: recording.mimeType, name: recording.name, originalType: file.type }, {
-			reads: [], mime: 'video/webm', name: '/user-videos/original.webm', originalType: 'application/octet-stream',
-		});
+		assert.deepStrictEqual(
+			{ reads: files.reads, mime: recording.mimeType, name: recording.name, originalType: file.type },
+			{
+				reads: [],
+				mime: 'video/webm',
+				name: '/user-videos/original.webm',
+				originalType: 'application/octet-stream'
+			}
+		);
 	});
 });

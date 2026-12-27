@@ -21,7 +21,7 @@ import {
 	IQuickPickItemButtonEvent,
 	IQuickPickSeparator,
 	IQuickPickSeparatorButtonEvent,
-	QuickInputHideReason,
+	QuickInputHideReason
 } from '../../../../../../platform/quickinput/common/quickInput.js';
 import { BrowserEditorContribution, IBrowserUrlPickerActionProvider, IBrowserUrlSuggestionProvider } from '../../../electron-browser/browserEditor.js';
 import { BrowserEditorInput } from '../../../common/browserEditorInput.js';
@@ -92,7 +92,9 @@ class FakeQuickPick<T extends IQuickPickItem> extends Disposable {
 		}
 	}
 
-	show(): void { this.visible = true; }
+	show(): void {
+		this.visible = true;
+	}
 	hide(reason: QuickInputHideReason = QuickInputHideReason.Other): void {
 		if (!this.visible) {
 			return;
@@ -156,7 +158,7 @@ suite('BrowserUrlBarWidget', () => {
 					picker.hide();
 				}
 				picker.dispose();
-			},
+			}
 		});
 
 		let replacementActive = false;
@@ -165,22 +167,28 @@ suite('BrowserUrlBarWidget', () => {
 				if (replacementActive) {
 					return {} as unknown as IQuickInput;
 				}
-				return picker.visible ? asPicker(picker) as unknown as IQuickInput : undefined;
+				return picker.visible ? (asPicker(picker) as unknown as IQuickInput) : undefined;
 			},
-			createQuickPick: ((..._args: unknown[]) => asPicker(picker)) as IQuickInputService['createQuickPick'],
+			createQuickPick: ((..._args: unknown[]) => asPicker(picker)) as IQuickInputService['createQuickPick']
 		};
 
 		const navigated: string[] = [];
 		const inputState = {
 			url: 'https://example.com/',
-			navigate(url: string) { navigated.push(url); },
+			navigate(url: string) {
+				navigated.push(url);
+			}
 		};
 
 		let ensureBrowserFocusCalls = 0;
 		const host: IBrowserUrlBarHost = {
-			get input() { return asInput(inputState); },
+			get input() {
+				return asInput(inputState);
+			},
 			isReadonly: readonly,
-			ensureBrowserFocus() { ensureBrowserFocusCalls++; },
+			ensureBrowserFocus() {
+				ensureBrowserFocusCalls++;
+			}
 		};
 
 		const instantiationService = store.add(new TestInstantiationService());
@@ -190,8 +198,10 @@ suite('BrowserUrlBarWidget', () => {
 			...NullHoverService,
 			setupManagedHover: (...args: Parameters<IHoverService['setupManagedHover']>) => ({
 				...NullHoverService.setupManagedHover(...args),
-				show: () => { hoverShowCount++; },
-			}),
+				show: () => {
+					hoverShowCount++;
+				}
+			})
 		});
 
 		const widget = store.add(instantiationService.createInstance(BrowserUrlBarWidget, host));
@@ -209,7 +219,9 @@ suite('BrowserUrlBarWidget', () => {
 			navigated,
 			ensureBrowserFocusCalls: () => ensureBrowserFocusCalls,
 			hoverShowCount: () => hoverShowCount,
-			setReplaced: (active: boolean) => { replacementActive = active; },
+			setReplaced: (active: boolean) => {
+				replacementActive = active;
+			}
 		};
 	}
 
@@ -218,7 +230,7 @@ suite('BrowserUrlBarWidget', () => {
 			widgets: [],
 			urlRenderers: [],
 			urlSuggestionProviders: [provider],
-			urlPickerActionProviders: [],
+			urlPickerActionProviders: []
 		} as unknown as BrowserEditorContribution;
 		widget.mountContributions([contribution]);
 	}
@@ -230,21 +242,24 @@ suite('BrowserUrlBarWidget', () => {
 		harness.display.dispatchEvent(new FocusEvent('focus', { relatedTarget: mainWindow.document.body }));
 		harness.display.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
 
-		assert.deepStrictEqual({
-			activeElement: mainWindow.document.activeElement === harness.display,
-			contentEditable: harness.display.contentEditable,
-			ariaReadonly: harness.display.getAttribute('aria-readonly'),
-			ariaLabel: harness.display.getAttribute('aria-label'),
-			pickerVisible: harness.picker.visible,
-			navigated: harness.navigated
-		}, {
-			activeElement: true,
-			contentEditable: 'false',
-			ariaReadonly: 'true',
-			ariaLabel: 'Address. This address cannot be changed because the browser is locked to a file resource.',
-			pickerVisible: false,
-			navigated: []
-		});
+		assert.deepStrictEqual(
+			{
+				activeElement: mainWindow.document.activeElement === harness.display,
+				contentEditable: harness.display.contentEditable,
+				ariaReadonly: harness.display.getAttribute('aria-readonly'),
+				ariaLabel: harness.display.getAttribute('aria-label'),
+				pickerVisible: harness.picker.visible,
+				navigated: harness.navigated
+			},
+			{
+				activeElement: true,
+				contentEditable: 'false',
+				ariaReadonly: 'true',
+				ariaLabel: 'Address. This address cannot be changed because the browser is locked to a file resource.',
+				pickerVisible: false,
+				navigated: []
+			}
+		);
 	});
 
 	test('edit attempts on a readonly URL bar show the read-only hover', () => {
@@ -257,7 +272,7 @@ suite('BrowserUrlBarWidget', () => {
 				{ key: 'Delete', keyCode: 46 },
 				{ key: 'Enter', keyCode: 13 },
 				{ key: 'a', keyCode: 65, ctrlKey: true },
-				{ key: 'c', keyCode: 67, metaKey: true },
+				{ key: 'c', keyCode: 67, metaKey: true }
 			];
 			for (const init of inits) {
 				harness.display.dispatchEvent(new KeyboardEvent('keydown', { ...init, bubbles: true, cancelable: true }));
@@ -274,7 +289,7 @@ suite('BrowserUrlBarWidget', () => {
 			widgets: [],
 			urlRenderers: [],
 			urlSuggestionProviders: [],
-			urlPickerActionProviders: [provider],
+			urlPickerActionProviders: [provider]
 		} as unknown as BrowserEditorContribution;
 		widget.mountContributions([contribution]);
 	}
@@ -320,14 +335,14 @@ suite('BrowserUrlBarWidget', () => {
 				visible: picker.visible,
 				value: picker.value,
 				valueSelection: picker.valueSelection,
-				anchorPosition: picker.anchorPosition,
+				anchorPosition: picker.anchorPosition
 			},
 			{
 				visible: true,
 				value: 'https://example.com/',
 				valueSelection: [0, 'https://example.com/'.length],
-				anchorPosition: 'overlay',
-			},
+				anchorPosition: 'overlay'
+			}
 		);
 	});
 
@@ -361,12 +376,16 @@ suite('BrowserUrlBarWidget', () => {
 		const applyCalls: BrowserEditorInput[] = [];
 		mountSuggestionProvider(widget, {
 			async getSuggestions() {
-				return [{
-					id: 'sugg-1',
-					label: 'Suggestion',
-					apply(input) { applyCalls.push(input); },
-				}];
-			},
+				return [
+					{
+						id: 'sugg-1',
+						label: 'Suggestion',
+						apply(input) {
+							applyCalls.push(input);
+						}
+					}
+				];
+			}
 		});
 
 		widget.openUrlPicker();
@@ -389,13 +408,13 @@ suite('BrowserUrlBarWidget', () => {
 			{
 				display: display.textContent,
 				visible: picker.visible,
-				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls(),
+				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls()
 			},
 			{
 				display: 'https://example.com/',
 				visible: false,
-				ensureBrowserFocusCalls: 1,
-			},
+				ensureBrowserFocusCalls: 1
+			}
 		);
 	});
 
@@ -409,13 +428,13 @@ suite('BrowserUrlBarWidget', () => {
 			{
 				display: display.textContent,
 				visible: picker.visible,
-				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls(),
+				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls()
 			},
 			{
 				display: 'https://example.com/',
 				visible: false,
-				ensureBrowserFocusCalls: 0,
-			},
+				ensureBrowserFocusCalls: 0
+			}
 		);
 	});
 
@@ -424,10 +443,7 @@ suite('BrowserUrlBarWidget', () => {
 		widget.openUrlPicker();
 		picker.type('https://wip.test/');
 		widget.clear();
-		assert.deepStrictEqual(
-			{ display: display.textContent, visible: picker.visible },
-			{ display: 'https://example.com/', visible: false },
-		);
+		assert.deepStrictEqual({ display: display.textContent, visible: picker.visible }, { display: 'https://example.com/', visible: false });
 	});
 
 	test('typing in the picker mirrors into the display', () => {
@@ -447,13 +463,13 @@ suite('BrowserUrlBarWidget', () => {
 			{
 				display: display.textContent,
 				active: display.ownerDocument.activeElement === display,
-				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls(),
+				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls()
 			},
 			{
 				display: 'https://in-progress.test/',
 				active: true,
-				ensureBrowserFocusCalls: 0,
-			},
+				ensureBrowserFocusCalls: 0
+			}
 		);
 	});
 
@@ -467,10 +483,7 @@ suite('BrowserUrlBarWidget', () => {
 		// what the QuickInputController does on the replacement's hide) must
 		// NOT reopen the picker thanks to the armed suppress flag.
 		display.focus();
-		assert.deepStrictEqual(
-			{ display: display.textContent, pickerVisible: picker.visible },
-			{ display: 'https://example.com/', pickerVisible: false },
-		);
+		assert.deepStrictEqual({ display: display.textContent, pickerVisible: picker.visible }, { display: 'https://example.com/', pickerVisible: false });
 	});
 
 	test('accept with no active item navigates to the picker value', () => {
@@ -539,7 +552,9 @@ suite('BrowserUrlBarWidget', () => {
 			id: 'bookmark-toggle',
 			tooltip: 'Toggle bookmark',
 			iconClass: 'icon',
-			run(input) { runCalls.push(input); },
+			run(input) {
+				runCalls.push(input);
+			}
 		};
 		mountPickerActionProvider(widget, { getActions: () => [action] });
 
@@ -550,9 +565,9 @@ suite('BrowserUrlBarWidget', () => {
 			{
 				runCount: runCalls.length,
 				calledWithInput: runCalls[0] === asInput(harness.inputState),
-				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls(),
+				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls()
 			},
-			{ runCount: 1, calledWithInput: true, ensureBrowserFocusCalls: 1 },
+			{ runCount: 1, calledWithInput: true, ensureBrowserFocusCalls: 1 }
 		);
 	});
 
@@ -564,17 +579,21 @@ suite('BrowserUrlBarWidget', () => {
 			id: 'delete-bookmark',
 			tooltip: 'Delete bookmark',
 			iconClass: 'icon',
-			run(input: BrowserEditorInput) { runCalls.push(input); },
+			run(input: BrowserEditorInput) {
+				runCalls.push(input);
+			}
 		};
 		mountSuggestionProvider(widget, {
 			async getSuggestions() {
-				return [{
-					id: 'sugg-2',
-					label: 'Bookmark',
-					apply() { },
-					actions: [itemAction],
-				}];
-			},
+				return [
+					{
+						id: 'sugg-2',
+						label: 'Bookmark',
+						apply() {},
+						actions: [itemAction]
+					}
+				];
+			}
 		});
 		widget.openUrlPicker();
 		await waitForProviderRender();
@@ -584,9 +603,9 @@ suite('BrowserUrlBarWidget', () => {
 			{
 				runCount: runCalls.length,
 				calledWithInput: runCalls[0] === asInput(inputState),
-				pickerVisible: picker.visible,
+				pickerVisible: picker.visible
 			},
-			{ runCount: 1, calledWithInput: true, pickerVisible: true },
+			{ runCount: 1, calledWithInput: true, pickerVisible: true }
 		);
 	});
 
@@ -606,13 +625,13 @@ suite('BrowserUrlBarWidget', () => {
 			{
 				navigated: [...navigated],
 				display: display.textContent,
-				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls(),
+				ensureBrowserFocusCalls: harness.ensureBrowserFocusCalls()
 			},
 			{
 				navigated: ['https://typed-into-display.test/'],
 				display: 'https://typed-into-display.test/',
-				ensureBrowserFocusCalls: 1,
-			},
+				ensureBrowserFocusCalls: 1
+			}
 		);
 	});
 
@@ -625,34 +644,42 @@ suite('BrowserUrlBarWidget', () => {
 			onDidChange: refresh.event,
 			async getSuggestions() {
 				counter++;
-				return [{
-					id: `sugg-${counter}`,
-					label: `Suggestion ${counter}`,
-					apply() { },
-				}];
-			},
+				return [
+					{
+						id: `sugg-${counter}`,
+						label: `Suggestion ${counter}`,
+						apply() {}
+					}
+				];
+			}
 		});
 
 		widget.openUrlPicker();
 		await waitForProviderRender();
-		assert.ok(picker.items.some(i => i.type !== 'separator' && i.id === 'sugg-1'), 'initial suggestion present');
+		assert.ok(
+			picker.items.some(i => i.type !== 'separator' && i.id === 'sugg-1'),
+			'initial suggestion present'
+		);
 
 		refresh.fire();
 		await waitForProviderRender();
-		assert.ok(picker.items.some(i => i.type !== 'separator' && i.id === 'sugg-2'), 'refreshed suggestion present');
+		assert.ok(
+			picker.items.some(i => i.type !== 'separator' && i.id === 'sugg-2'),
+			'refreshed suggestion present'
+		);
 	});
 
 	test('coalesces provider results into one picker render', async () => {
 		const { widget, picker } = makeHarness();
 		mountSuggestionProvider(widget, {
 			async getSuggestions() {
-				return [{ id: 'sugg-1', label: 'Suggestion 1', apply() { } }];
-			},
+				return [{ id: 'sugg-1', label: 'Suggestion 1', apply() {} }];
+			}
 		});
 		mountSuggestionProvider(widget, {
 			async getSuggestions() {
-				return [{ id: 'sugg-2', label: 'Suggestion 2', apply() { } }];
-			},
+				return [{ id: 'sugg-2', label: 'Suggestion 2', apply() {} }];
+			}
 		});
 
 		widget.openUrlPicker();
@@ -662,13 +689,13 @@ suite('BrowserUrlBarWidget', () => {
 			{
 				itemsAssignmentCount: picker.itemsAssignmentCount,
 				activeItemsAssignmentCount: picker.activeItemsAssignmentCount,
-				itemIds: picker.items.filter((item): item is IQuickPickItem => item.type !== 'separator').map(item => item.id),
+				itemIds: picker.items.filter((item): item is IQuickPickItem => item.type !== 'separator').map(item => item.id)
 			},
 			{
 				itemsAssignmentCount: 2,
 				activeItemsAssignmentCount: 1,
-				itemIds: ['https://example.com/', 'sugg-1', 'sugg-2'],
-			},
+				itemIds: ['https://example.com/', 'sugg-1', 'sugg-2']
+			}
 		);
 	});
 
@@ -680,7 +707,7 @@ suite('BrowserUrlBarWidget', () => {
 			getSuggestions({ text }, token) {
 				calls.push({ text, cancelled: () => token.isCancellationRequested });
 				return new Promise(resolve => complete.push(() => resolve([])));
-			},
+			}
 		});
 
 		widget.openUrlPicker();
@@ -690,8 +717,8 @@ suite('BrowserUrlBarWidget', () => {
 			calls.map(call => ({ text: call.text, cancelled: call.cancelled() })),
 			[
 				{ text: 'https://example.com/', cancelled: true },
-				{ text: 'https://example.test/', cancelled: false },
-			],
+				{ text: 'https://example.test/', cancelled: false }
+			]
 		);
 		complete.forEach(resolve => resolve());
 	});
@@ -703,7 +730,7 @@ suite('BrowserUrlBarWidget', () => {
 			async getSuggestions({ text }) {
 				values.push(text);
 				return [];
-			},
+			}
 		});
 
 		widget.openUrlPicker();
@@ -718,8 +745,8 @@ suite('BrowserUrlBarWidget', () => {
 		const { widget, picker } = makeHarness();
 		mountSuggestionProvider(widget, {
 			async getSuggestions() {
-				return [{ id: 'tab-1', label: 'A tab', apply() { } }];
-			},
+				return [{ id: 'tab-1', label: 'A tab', apply() {} }];
+			}
 		});
 
 		widget.openUrlPicker();
@@ -729,7 +756,10 @@ suite('BrowserUrlBarWidget', () => {
 
 		// Once the asynchronous suggestion streams in, focus must NOT jump to it.
 		await waitForProviderRender();
-		assert.ok(picker.items.some(i => i.type !== 'separator' && i.id === 'tab-1'), 'suggestion streamed in');
+		assert.ok(
+			picker.items.some(i => i.type !== 'separator' && i.id === 'tab-1'),
+			'suggestion streamed in'
+		);
 		assert.strictEqual(picker.activeItems[0]?.id, 'https://typed.test/');
 	});
 
@@ -740,8 +770,8 @@ suite('BrowserUrlBarWidget', () => {
 		mountSuggestionProvider(widget, {
 			onDidChange: refresh.event,
 			async getSuggestions() {
-				return [{ id: 'tab-1', label: 'A tab', apply() { } }];
-			},
+				return [{ id: 'tab-1', label: 'A tab', apply() {} }];
+			}
 		});
 
 		widget.openUrlPicker();

@@ -34,8 +34,7 @@ export interface IChatViewTitleDelegate {
 }
 
 export class ChatViewTitleControl extends Disposable {
-
-	private static readonly DEFAULT_TITLE = localize('chat', "Chat");
+	private static readonly DEFAULT_TITLE = localize('chat', 'Chat');
 	private static readonly PICK_AGENT_SESSION_ACTION_ID = 'workbench.action.chat.pickAgentSession';
 
 	private readonly _onDidChangeHeight = this._register(new Emitter<void>());
@@ -60,23 +59,30 @@ export class ChatViewTitleControl extends Disposable {
 		private readonly delegate: IChatViewTitleDelegate,
 		resizeObserverCtor: typeof ResizeObserver | undefined,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
+		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService
 	) {
 		super();
 
 		this.render(this.container);
 		// Avoid forcing layout; ResizeObserver reports the final size before paint and triggers relayout.
-		const resizeObserver = this._register(new DisposableResizeObserver('ChatViewTitleControl.height', entries => {
-			const entry = entries.find(entry => entry.target === this.titleContainer);
-			if (!entry) {
-				return;
-			}
-			const height = entry.borderBoxSize[0]?.blockSize ?? entry.contentRect.height;
-			if (height !== this.lastKnownHeight) {
-				this.lastKnownHeight = height;
-				this._onDidChangeHeight.fire();
-			}
-		}, getWindow(this.titleContainer!), { resizeObserverCtor }));
+		const resizeObserver = this._register(
+			new DisposableResizeObserver(
+				'ChatViewTitleControl.height',
+				entries => {
+					const entry = entries.find(entry => entry.target === this.titleContainer);
+					if (!entry) {
+						return;
+					}
+					const height = entry.borderBoxSize[0]?.blockSize ?? entry.contentRect.height;
+					if (height !== this.lastKnownHeight) {
+						this.lastKnownHeight = height;
+						this._onDidChangeHeight.fire();
+					}
+				},
+				getWindow(this.titleContainer!),
+				{ resizeObserverCtor }
+			)
+		);
 		this._register(resizeObserver.observe(this.titleContainer!, { box: 'border-box' }));
 
 		this.registerActions();
@@ -85,58 +91,68 @@ export class ChatViewTitleControl extends Disposable {
 	private registerActions(): void {
 		const that = this;
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: ChatViewTitleControl.PICK_AGENT_SESSION_ACTION_ID,
-					title: localize('chat.pickAgentSession', "Pick Agent Session"),
-					f1: false,
-					menu: [{
-						id: MenuId.ChatViewSessionTitleNavigationToolbar,
-						group: 'navigation',
-						order: 2
-					}]
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: ChatViewTitleControl.PICK_AGENT_SESSION_ACTION_ID,
+							title: localize('chat.pickAgentSession', 'Pick Agent Session'),
+							f1: false,
+							menu: [
+								{
+									id: MenuId.ChatViewSessionTitleNavigationToolbar,
+									group: 'navigation',
+									order: 2
+								}
+							]
+						});
+					}
 
-			async run(accessor: ServicesAccessor): Promise<void> {
-				const instantiationService = accessor.get(IInstantiationService);
+					async run(accessor: ServicesAccessor): Promise<void> {
+						const instantiationService = accessor.get(IInstantiationService);
 
-				const agentSessionsPicker = instantiationService.createInstance(AgentSessionsPicker, that.titleLabel.value?.element, undefined);
-				await agentSessionsPicker.pickAgentSession();
-			}
-		}));
+						const agentSessionsPicker = instantiationService.createInstance(AgentSessionsPicker, that.titleLabel.value?.element, undefined);
+						await agentSessionsPicker.pickAgentSession();
+					}
+				}
+			)
+		);
 	}
 
 	private render(parent: HTMLElement): void {
 		const elements = h('div.chat-view-title-container', [
 			h('div.chat-view-title-inner', [
 				h('div.chat-view-title-navigation-toolbar@navigationToolbar'),
-				h('div.chat-view-title-actions-toolbar@actionsToolbar'),
-			]),
+				h('div.chat-view-title-actions-toolbar@actionsToolbar')
+			])
 		]);
 
 		// Toolbar on the left
-		this.navigationToolbar = this._register(this.instantiationService.createInstance(MenuWorkbenchToolBar, elements.navigationToolbar, MenuId.ChatViewSessionTitleNavigationToolbar, {
-			actionViewItemProvider: (action: IAction) => {
-				if (action.id === ChatViewTitleControl.PICK_AGENT_SESSION_ACTION_ID) {
-					this.titleLabel.value = new ChatViewTitleLabel(action);
-					this.titleLabel.value.updateTitle(this.title ?? ChatViewTitleControl.DEFAULT_TITLE, this.harnessLabel);
+		this.navigationToolbar = this._register(
+			this.instantiationService.createInstance(MenuWorkbenchToolBar, elements.navigationToolbar, MenuId.ChatViewSessionTitleNavigationToolbar, {
+				actionViewItemProvider: (action: IAction) => {
+					if (action.id === ChatViewTitleControl.PICK_AGENT_SESSION_ACTION_ID) {
+						this.titleLabel.value = new ChatViewTitleLabel(action);
+						this.titleLabel.value.updateTitle(this.title ?? ChatViewTitleControl.DEFAULT_TITLE, this.harnessLabel);
 
-					return this.titleLabel.value;
-				}
+						return this.titleLabel.value;
+					}
 
-				return undefined;
-			},
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-			menuOptions: { shouldForwardArgs: true }
-		}));
+					return undefined;
+				},
+				hiddenItemStrategy: HiddenItemStrategy.NoHide,
+				menuOptions: { shouldForwardArgs: true }
+			})
+		);
 
 		// Actions toolbar on the right
-		this.actionsToolbar = this._register(this.instantiationService.createInstance(MenuWorkbenchToolBar, elements.actionsToolbar, MenuId.ChatViewSessionTitleToolbar, {
-			menuOptions: { shouldForwardArgs: true },
-			hiddenItemStrategy: HiddenItemStrategy.NoHide
-		}));
+		this.actionsToolbar = this._register(
+			this.instantiationService.createInstance(MenuWorkbenchToolBar, elements.actionsToolbar, MenuId.ChatViewSessionTitleToolbar, {
+				menuOptions: { shouldForwardArgs: true },
+				hiddenItemStrategy: HiddenItemStrategy.NoHide
+			})
+		);
 
 		// The running response's stats, right after the title
 		const lastResponse = derived(this, reader => this.model.read(reader)?.lastRequestObs.read(reader)?.response);
@@ -147,9 +163,11 @@ export class ChatViewTitleControl extends Disposable {
 		this.titleContainer = elements.root;
 		this._register(Gesture.addTarget(this.titleContainer));
 		for (const eventType of [TouchEventType.Tap, EventType.CLICK]) {
-			this._register(addDisposableListener(this.titleContainer, eventType, () => {
-				this.delegate.focusChat();
-			}));
+			this._register(
+				addDisposableListener(this.titleContainer, eventType, () => {
+					this.delegate.focusChat();
+				})
+			);
 		}
 
 		parent.appendChild(this.titleContainer);
@@ -175,11 +193,13 @@ export class ChatViewTitleControl extends Disposable {
 
 		this.updateTitle(this.title ?? ChatViewTitleControl.DEFAULT_TITLE, this.harnessLabel);
 
-		const context = model && {
-			$mid: MarshalledId.ChatViewContext,
-			sessionResource: model.sessionResource,
-			inputUri: this.delegate.getInputUri(),
-		} satisfies IChatViewTitleActionContext;
+		const context =
+			model &&
+			({
+				$mid: MarshalledId.ChatViewContext,
+				sessionResource: model.sessionResource,
+				inputUri: this.delegate.getInputUri()
+			} satisfies IChatViewTitleActionContext);
 
 		if (this.navigationToolbar) {
 			this.navigationToolbar.context = context;
@@ -225,7 +245,6 @@ export class ChatViewTitleControl extends Disposable {
 }
 
 class ChatViewTitleLabel extends ActionViewItem {
-
 	private title: string | undefined;
 	private harnessLabel: string | undefined;
 

@@ -19,7 +19,19 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { EditorCloseContext, EditorExtensions, GroupIdentifier, GroupModelChangeKind, IEditorFactoryRegistry, IEditorPartOptions, IActiveEditorChangeEvent, IEditorCloseEvent, IEditorWillMoveEvent, IMatchEditorOptions, IUntypedEditorInput } from '../../../../common/editor.js';
+import {
+	EditorCloseContext,
+	EditorExtensions,
+	GroupIdentifier,
+	GroupModelChangeKind,
+	IEditorFactoryRegistry,
+	IEditorPartOptions,
+	IActiveEditorChangeEvent,
+	IEditorCloseEvent,
+	IEditorWillMoveEvent,
+	IMatchEditorOptions,
+	IUntypedEditorInput
+} from '../../../../common/editor.js';
 import { IGroupModelChangeEvent } from '../../../../common/editor/editorGroupModel.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { MenuId } from '../../../../../platform/actions/common/actions.js';
@@ -29,18 +41,32 @@ import { IChatWindow, IChatWindowChat, IChatWindowContent, IChatWindowOpenOption
 import { showChatInsteadOfEmptyMainPart } from '../../browser/chatWindowParts.js';
 import { TERMINAL_EDITOR_TYPE_ID } from '../../browser/chatWindowGrid.js';
 import { reopenChatWindow } from '../../browser/chatWindowEditors.js';
-import { ChatWindow, ChatWindowService, enforceChatPartOptions, findGroupShowing, getChatPartGroupViewOptions, getLastChatDestination, getTerminalsPartGroupViewOptions } from '../../browser/chatWindowService.js';
+import {
+	ChatWindow,
+	ChatWindowService,
+	enforceChatPartOptions,
+	findGroupShowing,
+	getChatPartGroupViewOptions,
+	getLastChatDestination,
+	getTerminalsPartGroupViewOptions
+} from '../../browser/chatWindowService.js';
 import { ChatWindowLayoutMode, ChatWindowTerminalPosition } from '../../common/chatWindowLayout.js';
 import { ChatWindowDefaults, ChatWindowState } from '../../common/chatWindowState.js';
 
 class TestInput extends EditorInput {
-	override get typeId() { return 'test.input'; }
-	override get resource() { return undefined; }
+	override get typeId() {
+		return 'test.input';
+	}
+	override get resource() {
+		return undefined;
+	}
 }
 
 /** A view of a chat, which, as views of the same chat do, matches any other view of it. */
 class ChatViewInput extends TestInput {
-	constructor(readonly chatResource: URI) { super(); }
+	constructor(readonly chatResource: URI) {
+		super();
+	}
 	override matches(other: EditorInput | IUntypedEditorInput): boolean {
 		return other instanceof ChatViewInput && isEqual(other.chatResource, this.chatResource);
 	}
@@ -48,21 +74,26 @@ class ChatViewInput extends TestInput {
 
 /** An editor that shows only in the main window, such as a canvas: it cannot move to a chat window. */
 class MainWindowOnlyInput extends TestInput {
-	override canMove(): true | string { return 'shows only in the main window'; }
+	override canMove(): true | string {
+		return 'shows only in the main window';
+	}
 }
 
 /** An editor that cannot move to another window, such as one whose model only that window has. */
 class ImmovableInput extends TestInput {
-	override canMove(): true | string { return 'cannot move'; }
+	override canMove(): true | string {
+		return 'cannot move';
+	}
 }
 
 /** A terminal, which cannot move to another window either, but goes to the panel as its window closes. */
 class ImmovableTerminalInput extends ImmovableInput {
-	override get typeId() { return TERMINAL_EDITOR_TYPE_ID; }
+	override get typeId() {
+		return TERMINAL_EDITOR_TYPE_ID;
+	}
 }
 
 suite('Chat window', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class TestGroup extends mock<IEditorGroup>() {
@@ -80,8 +111,12 @@ suite('Chat window', () => {
 		/** The window it is in, which tests of windows of their own set. */
 		override windowId = -1;
 		private _active: EditorInput | undefined;
-		override get activeEditor() { return this._active && this.testEditors.includes(this._active) ? this._active : this.testEditors.at(-1) ?? null; }
-		override get count() { return this.testEditors.length; }
+		override get activeEditor() {
+			return this._active && this.testEditors.includes(this._active) ? this._active : (this.testEditors.at(-1) ?? null);
+		}
+		override get count() {
+			return this.testEditors.length;
+		}
 		/** As a group opens an editor beside the active one, unless given an index. */
 		insertsAfterActive = false;
 		/** As a group opens an editor asked to open inactive behind the active one, which stays active. */
@@ -119,12 +154,27 @@ suite('Chat window', () => {
 		/** Runs as it opens an editor, such as an open that fails, or its window closing meanwhile. */
 		beforeOpen: ((editor: EditorInput) => void | Promise<void>) | undefined;
 		vetoClose = false;
-		override get isEmpty() { return this.testEditors.length === 0; }
-		override getEditors() { return [...this.testEditors]; }
-		override getIndexOfEditor(editor: EditorInput) { return this.testEditors.indexOf(editor); }
-		override contains(editor: EditorInput, options?: { strictEquals?: boolean }) { return this.testEditors.some(candidate => options?.strictEquals ? candidate === editor : candidate.matches(editor)); }
-		constructor(private readonly _events: string[], private readonly _name: string) { super(); }
-		override focus() { this._events.push(`focus ${this._name}`); }
+		override get isEmpty() {
+			return this.testEditors.length === 0;
+		}
+		override getEditors() {
+			return [...this.testEditors];
+		}
+		override getIndexOfEditor(editor: EditorInput) {
+			return this.testEditors.indexOf(editor);
+		}
+		override contains(editor: EditorInput, options?: { strictEquals?: boolean }) {
+			return this.testEditors.some(candidate => (options?.strictEquals ? candidate === editor : candidate.matches(editor)));
+		}
+		constructor(
+			private readonly _events: string[],
+			private readonly _name: string
+		) {
+			super();
+		}
+		override focus() {
+			this._events.push(`focus ${this._name}`);
+		}
 		open(editor: EditorInput, activate = true) {
 			this.testEditors.push(editor);
 			if (activate) {
@@ -195,7 +245,7 @@ suite('Chat window', () => {
 		const onDidAddGroup = disposables.add(new Emitter<IEditorGroup>());
 		const onWillMoveGroupOut = disposables.add(new Emitter<IEditorGroup>());
 		const onDidChangeActiveGroup = disposables.add(new Emitter<IEditorGroup>());
-		const part = new class extends mock<IContentPart>() {
+		const part = new (class extends mock<IContentPart>() {
 			override readonly onWillClose = onWillClose.event;
 			override readonly onWillMoveGroupOut = onWillMoveGroupOut.event;
 			override readonly groups: IEditorGroup[] = [group];
@@ -211,7 +261,9 @@ suite('Chat window', () => {
 				}
 				return this.groups;
 			}
-			override createState() { return { groups: this.groups.map(candidate => (candidate as TestGroup).testEditors.length) }; }
+			override createState() {
+				return { groups: this.groups.map(candidate => (candidate as TestGroup).testEditors.length) };
+			}
 			override close() {
 				events.push(`close ${name}`);
 				if (options?.veto) {
@@ -229,7 +281,7 @@ suite('Chat window', () => {
 				onWillClose.fire();
 				return true;
 			}
-		}();
+		})();
 		const addGroup = (options?: { first?: boolean }) => {
 			const added = new TestGroup(events, `${name} 2`);
 			if (options?.first) {
@@ -252,20 +304,26 @@ suite('Chat window', () => {
 		return { part, group, addGroup, moveGroupOut, activateGroup };
 	}
 
-	function createWindow(options?: { vetoMain?: boolean; chatPartThrowsOnce?: Error; chatPartTearsDown?: boolean; unloading?: { value: boolean }; otherPart?: boolean }) {
+	function createWindow(options?: {
+		vetoMain?: boolean;
+		chatPartThrowsOnce?: Error;
+		chatPartTearsDown?: boolean;
+		unloading?: { value: boolean };
+		otherPart?: boolean;
+	}) {
 		const events: string[] = [];
 		// What the window says of its close to what arranges its parts
 		const closingStates: boolean[] = [];
 		const chatInput = disposables.add(new TestInput());
 		const onDidEnd = disposables.add(new Emitter<void>());
-		const content = new class extends mock<IChatWindowContent>() { }();
-		const firstChat = new class extends mock<IChatWindowChat>() {
+		const content = new (class extends mock<IChatWindowContent>() {})();
+		const firstChat = new (class extends mock<IChatWindowChat>() {
 			override readonly chat = constObservable(URI.parse('test:/chat'));
 			override readonly input = chatInput;
 			override readonly title = constObservable('chat');
 			override readonly onDidEnd = onDidEnd.event;
-			override dispose() { }
-		}();
+			override dispose() {}
+		})();
 		const storage = disposables.add(new InMemoryStorageService());
 		const remembered: unknown[] = [];
 		const state = new ChatWindowState(new ChatWindowDefaults(storage), { initial: undefined, set: layout => remembered.push(layout) });
@@ -279,34 +337,54 @@ suite('Chat window', () => {
 		const elsewhere = createPart(events, 'elsewhere');
 		// A group of the window becoming active or getting focus, in any of its parts
 		const groupActivation = disposables.add(new Emitter<IEditorGroup>());
-		const window = disposables.add(new ChatWindow(1, content, firstChat, state, main.part, chat.part, {
-			focusWindow: () => events.push('focus window'),
-			closeWindow: () => events.push('close window'),
-			isUnloading: () => !!options?.unloading?.value,
-			setClosing: closing => closingStates.push(closing),
-			mainWindowGroup: () => 99,
-			createTerminalsPart: () => {
-				events.push('create terminals');
-				terminals = createPart(events, 'terminals');
-				return terminals.part;
-			},
-			terminalsVisible: constObservable(false),
-			resizing: constObservable(false),
-			didMoveChatOut: () => events.push('moved out'),
-			didMoveOneChatOut: movedChat => events.push(`moved out ${movedChat.path}`),
-			findGroup: editor => [...chat.part.groups, ...main.part.groups, ...elsewhere.part.groups].find(group => group.contains(editor)),
-			showMoveVeto: message => events.push(`veto ${message}`),
-			resetLayout: () => events.push('reset layout'),
-			windowGroups: options?.otherPart ? {
-				get groups() { return [...chat.part.groups, ...main.part.groups, ...other.part.groups, ...(terminals?.part.groups ?? [])]; },
-				onDidAddGroup: Event.None,
-				onDidRemoveGroup: Event.None,
-				onDidActivateGroup: groupActivation.event,
-			} : undefined,
-		}));
+		const window = disposables.add(
+			new ChatWindow(1, content, firstChat, state, main.part, chat.part, {
+				focusWindow: () => events.push('focus window'),
+				closeWindow: () => events.push('close window'),
+				isUnloading: () => !!options?.unloading?.value,
+				setClosing: closing => closingStates.push(closing),
+				mainWindowGroup: () => 99,
+				createTerminalsPart: () => {
+					events.push('create terminals');
+					terminals = createPart(events, 'terminals');
+					return terminals.part;
+				},
+				terminalsVisible: constObservable(false),
+				resizing: constObservable(false),
+				didMoveChatOut: () => events.push('moved out'),
+				didMoveOneChatOut: movedChat => events.push(`moved out ${movedChat.path}`),
+				findGroup: editor => [...chat.part.groups, ...main.part.groups, ...elsewhere.part.groups].find(group => group.contains(editor)),
+				showMoveVeto: message => events.push(`veto ${message}`),
+				resetLayout: () => events.push('reset layout'),
+				windowGroups: options?.otherPart
+					? {
+							get groups() {
+								return [...chat.part.groups, ...main.part.groups, ...other.part.groups, ...(terminals?.part.groups ?? [])];
+							},
+							onDidAddGroup: Event.None,
+							onDidRemoveGroup: Event.None,
+							onDidActivateGroup: groupActivation.event
+						}
+					: undefined
+			})
+		);
 		disposables.add(window.onWillClose(() => events.push('will close')));
 		disposables.add(window.onDidClose(() => events.push('closed')));
-		return { window, state, main, chat, other, elsewhere, chatInput, onDidEnd, events, storage, remembered, closingStates, activateGroup: (group: IEditorGroup) => groupActivation.fire(group) };
+		return {
+			window,
+			state,
+			main,
+			chat,
+			other,
+			elsewhere,
+			chatInput,
+			onDidEnd,
+			events,
+			storage,
+			remembered,
+			closingStates,
+			activateGroup: (group: IEditorGroup) => groupActivation.fire(group)
+		};
 	}
 
 	const editor = () => disposables.add(new TestInput());
@@ -317,23 +395,26 @@ suite('Chat window', () => {
 		const options = getTerminalsPartGroupViewOptions({ menuIds: { headerPrimary, editorActions }, showHeader: true, useModernUITabs: true });
 		const editorOf = (typeId: string) => upcastPartial<EditorInput>({ typeId });
 
-		assert.deepStrictEqual({
-			menuIds: options.menuIds,
-			showHeader: options.showHeader,
-			useModernUITabs: options.useModernUITabs,
-			hideLockActions: options.hideLockActions,
-			changes: options.showHeaderFor?.(editorOf('workbench.editors.sessionChangesEditor')),
-			terminal: options.showHeaderFor?.(editorOf('workbench.editors.terminal')),
-			withoutMainPartOptions: getTerminalsPartGroupViewOptions(undefined).menuIds,
-		}, {
-			menuIds: { headerPrimary, headerSecondary: undefined, headerLayout: undefined },
-			showHeader: true,
-			useModernUITabs: undefined,
-			hideLockActions: true,
-			changes: true,
-			terminal: false,
-			withoutMainPartOptions: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				menuIds: options.menuIds,
+				showHeader: options.showHeader,
+				useModernUITabs: options.useModernUITabs,
+				hideLockActions: options.hideLockActions,
+				changes: options.showHeaderFor?.(editorOf('workbench.editors.sessionChangesEditor')),
+				terminal: options.showHeaderFor?.(editorOf('workbench.editors.terminal')),
+				withoutMainPartOptions: getTerminalsPartGroupViewOptions(undefined).menuIds
+			},
+			{
+				menuIds: { headerPrimary, headerSecondary: undefined, headerLayout: undefined },
+				showHeader: true,
+				useModernUITabs: undefined,
+				hideLockActions: true,
+				changes: true,
+				terminal: false,
+				withoutMainPartOptions: undefined
+			}
+		);
 	});
 
 	test('its main part shows when an editor opens in it, and the window shows only its chat once its last editor closes, but not for a move', () => {
@@ -361,7 +442,10 @@ suite('Chat window', () => {
 		const restored = window.layoutMode.get();
 		main.group.open(editor());
 
-		assert.deepStrictEqual({ restored, afterUserOpen: window.layoutMode.get() }, { restored: ChatWindowLayoutMode.ChatOnly, afterUserOpen: ChatWindowLayoutMode.SideBySide });
+		assert.deepStrictEqual(
+			{ restored, afterUserOpen: window.layoutMode.get() },
+			{ restored: ChatWindowLayoutMode.ChatOnly, afterUserOpen: ChatWindowLayoutMode.SideBySide }
+		);
 	});
 
 	test('an editor the user opens while the window still restores another one shows its main part, even when the window restores that very editor next, and a restore that fails stops treating its editor as restored', async () => {
@@ -372,7 +456,7 @@ suite('Chat window', () => {
 		let release!: () => void;
 		const restoring = window.restoreMainPartEditor(first, async () => {
 			main.group.open(first);
-			await new Promise<void>(resolve => release = resolve);
+			await new Promise<void>(resolve => (release = resolve));
 		});
 		const afterRestoredOpen = window.layoutMode.get();
 		main.group.open(queued);
@@ -382,14 +466,28 @@ suite('Chat window', () => {
 
 		state.setLayoutMode(ChatWindowLayoutMode.ChatOnly);
 		const failed = editor();
-		await assert.rejects(window.restoreMainPartEditor(failed, async () => { throw new Error('failed'); }));
+		await assert.rejects(
+			window.restoreMainPartEditor(failed, async () => {
+				throw new Error('failed');
+			})
+		);
 		main.group.open(failed);
 
-		assert.deepStrictEqual({ afterRestoredOpen, afterUserOpen, afterFailedRestore: window.layoutMode.get() }, { afterRestoredOpen: ChatWindowLayoutMode.ChatOnly, afterUserOpen: ChatWindowLayoutMode.SideBySide, afterFailedRestore: ChatWindowLayoutMode.SideBySide });
+		assert.deepStrictEqual(
+			{ afterRestoredOpen, afterUserOpen, afterFailedRestore: window.layoutMode.get() },
+			{
+				afterRestoredOpen: ChatWindowLayoutMode.ChatOnly,
+				afterUserOpen: ChatWindowLayoutMode.SideBySide,
+				afterFailedRestore: ChatWindowLayoutMode.SideBySide
+			}
+		);
 	});
 
 	test('as the window restores the editors of its main part, the user opening one of them that the restore did not open yet shows the main part right away, and the restore keeps the order and the active editor', async () => {
-		const { service, windows: [a] } = createService(['a']);
+		const {
+			service,
+			windows: [a]
+		} = createService(['a']);
 		const group = a.main.group;
 		const first = editor();
 		const queued = editor();
@@ -410,20 +508,34 @@ suite('Chat window', () => {
 		});
 		a.window.setLayoutMode(ChatWindowLayoutMode.ChatOnly);
 
-		const restoring: Promise<void> = Reflect.get(service, '_openEditors').call(service, { editors: [first, queued, last], activeEditor: queued }, a.main.part, a.window);
+		const restoring: Promise<void> = Reflect.get(service, '_openEditors').call(
+			service,
+			{ editors: [first, queued, last], activeEditor: queued },
+			a.main.part,
+			a.window
+		);
 		const whileRestoring = a.window.layoutMode.get();
 		group.open(queued);
 		const afterUserOpen = a.window.layoutMode.get();
 		gate.complete();
 		await restoring;
 
-		assert.deepStrictEqual({ whileRestoring, afterUserOpen, afterRestore: a.window.layoutMode.get(), order: group.testEditors.map(input => input === first ? 'first' : input === queued ? 'queued' : 'last'), active: group.activeEditor === queued }, {
-			whileRestoring: ChatWindowLayoutMode.ChatOnly,
-			afterUserOpen: ChatWindowLayoutMode.SideBySide,
-			afterRestore: ChatWindowLayoutMode.SideBySide,
-			order: ['first', 'queued', 'last'],
-			active: true,
-		});
+		assert.deepStrictEqual(
+			{
+				whileRestoring,
+				afterUserOpen,
+				afterRestore: a.window.layoutMode.get(),
+				order: group.testEditors.map(input => (input === first ? 'first' : input === queued ? 'queued' : 'last')),
+				active: group.activeEditor === queued
+			},
+			{
+				whileRestoring: ChatWindowLayoutMode.ChatOnly,
+				afterUserOpen: ChatWindowLayoutMode.SideBySide,
+				afterRestore: ChatWindowLayoutMode.SideBySide,
+				order: ['first', 'queued', 'last'],
+				active: true
+			}
+		);
 	});
 
 	test('an editor of its main part dropped beside the chat splits the chat part and empties the main part, which changes no mode: never Editor Only', () => {
@@ -436,7 +548,10 @@ suite('Chat window', () => {
 		main.group.fireCloseEditor(file, EditorCloseContext.MOVE);
 		modes.push(window.layoutMode.get());
 
-		assert.deepStrictEqual({ modes, chatVisible: window.chatVisible }, { modes: [ChatWindowLayoutMode.SideBySide, ChatWindowLayoutMode.SideBySide], chatVisible: true });
+		assert.deepStrictEqual(
+			{ modes, chatVisible: window.chatVisible },
+			{ modes: [ChatWindowLayoutMode.SideBySide, ChatWindowLayoutMode.SideBySide], chatVisible: true }
+		);
 	});
 
 	test('it opens showing only its chat while its main part has no editor, whatever mode is remembered for its chat, which stays remembered', () => {
@@ -448,19 +563,22 @@ suite('Chat window', () => {
 			showChatInsteadOfEmptyMainPart({ groups: [upcastPartial<IEditorGroup>({ isEmpty: !hasEditor })] }, state);
 			return `${state.layoutMode.get()}, default ${defaults.getLayoutMode() === remembered ? 'kept' : 'changed'}`;
 		};
-		assert.deepStrictEqual({
-			sideBySideNoEditor: opened(ChatWindowLayoutMode.SideBySide, false),
-			stackedNoEditor: opened(ChatWindowLayoutMode.Stacked, false),
-			editorOnlyNoEditor: opened(ChatWindowLayoutMode.EditorOnly, false),
-			sideBySideWithEditor: opened(ChatWindowLayoutMode.SideBySide, true),
-			editorOnlyWithEditor: opened(ChatWindowLayoutMode.EditorOnly, true),
-		}, {
-			sideBySideNoEditor: `${ChatWindowLayoutMode.ChatOnly}, default kept`,
-			stackedNoEditor: `${ChatWindowLayoutMode.ChatOnly}, default kept`,
-			editorOnlyNoEditor: `${ChatWindowLayoutMode.ChatOnly}, default kept`,
-			sideBySideWithEditor: `${ChatWindowLayoutMode.SideBySide}, default kept`,
-			editorOnlyWithEditor: `${ChatWindowLayoutMode.EditorOnly}, default kept`,
-		});
+		assert.deepStrictEqual(
+			{
+				sideBySideNoEditor: opened(ChatWindowLayoutMode.SideBySide, false),
+				stackedNoEditor: opened(ChatWindowLayoutMode.Stacked, false),
+				editorOnlyNoEditor: opened(ChatWindowLayoutMode.EditorOnly, false),
+				sideBySideWithEditor: opened(ChatWindowLayoutMode.SideBySide, true),
+				editorOnlyWithEditor: opened(ChatWindowLayoutMode.EditorOnly, true)
+			},
+			{
+				sideBySideNoEditor: `${ChatWindowLayoutMode.ChatOnly}, default kept`,
+				stackedNoEditor: `${ChatWindowLayoutMode.ChatOnly}, default kept`,
+				editorOnlyNoEditor: `${ChatWindowLayoutMode.ChatOnly}, default kept`,
+				sideBySideWithEditor: `${ChatWindowLayoutMode.SideBySide}, default kept`,
+				editorOnlyWithEditor: `${ChatWindowLayoutMode.EditorOnly}, default kept`
+			}
+		);
 	});
 
 	test('resetting its layout forgets what the host remembered for its chat and shows it as chat windows show it, only its chat while its main part has no editor', () => {
@@ -473,17 +591,27 @@ suite('Chat window', () => {
 		state.setLayoutMode(ChatWindowLayoutMode.EditorOnly);
 		window.resetLayout();
 
-		assert.deepStrictEqual({ withoutEditors, withEditors: window.layoutMode.get(), splitLayout: window.splitLayout.get(), inputOnly: window.inputOnly.get(), terminalPosition: window.terminalPosition.get(), events }, {
-			withoutEditors: ChatWindowLayoutMode.ChatOnly,
-			withEditors: ChatWindowLayoutMode.SideBySide,
-			splitLayout: ChatWindowLayoutMode.SideBySide,
-			inputOnly: true,
-			terminalPosition: ChatWindowTerminalPosition.FullWidth,
-			events: ['reset layout', 'reset layout'],
-		});
+		assert.deepStrictEqual(
+			{
+				withoutEditors,
+				withEditors: window.layoutMode.get(),
+				splitLayout: window.splitLayout.get(),
+				inputOnly: window.inputOnly.get(),
+				terminalPosition: window.terminalPosition.get(),
+				events
+			},
+			{
+				withoutEditors: ChatWindowLayoutMode.ChatOnly,
+				withEditors: ChatWindowLayoutMode.SideBySide,
+				splitLayout: ChatWindowLayoutMode.SideBySide,
+				inputOnly: true,
+				terminalPosition: ChatWindowTerminalPosition.FullWidth,
+				events: ['reset layout', 'reset layout']
+			}
+		);
 	});
 
-	test('a layout command moves the chat\'s editor back into the chat part first, such as after it was dropped into the main part, so that the chat never hides with the part it is in', () => {
+	test(`a layout command moves the chat's editor back into the chat part first, such as after it was dropped into the main part, so that the chat never hides with the part it is in`, () => {
 		const { window, state, main, chat, chatInput, events } = createWindow();
 		state.setLayoutMode(ChatWindowLayoutMode.SideBySide);
 		// The chat dropped onto the middle of the main part: it moves into the main part's group.
@@ -492,27 +620,37 @@ suite('Chat window', () => {
 		const merged = { inChat: chat.group.contains(chatInput), inMain: main.group.contains(chatInput), mode: window.layoutMode.get() };
 		window.setLayoutMode(ChatWindowLayoutMode.ChatOnly);
 
-		assert.deepStrictEqual({ merged, afterChatOnly: { inChat: chat.group.contains(chatInput), inMain: main.group.contains(chatInput), mode: window.layoutMode.get() }, events }, {
-			merged: { inChat: false, inMain: true, mode: ChatWindowLayoutMode.SideBySide },
-			afterChatOnly: { inChat: true, inMain: false, mode: ChatWindowLayoutMode.ChatOnly },
-			events: ['move to chat'],
-		});
+		assert.deepStrictEqual(
+			{
+				merged,
+				afterChatOnly: { inChat: chat.group.contains(chatInput), inMain: main.group.contains(chatInput), mode: window.layoutMode.get() },
+				events
+			},
+			{
+				merged: { inChat: false, inMain: true, mode: ChatWindowLayoutMode.SideBySide },
+				afterChatOnly: { inChat: true, inMain: false, mode: ChatWindowLayoutMode.ChatOnly },
+				events: ['move to chat']
+			}
+		);
 	});
 
-	test('a layout command moves the chat\'s editor back into the chat part from any part of the window, such as one created for an editor dropped on its edge', () => {
+	test(`a layout command moves the chat's editor back into the chat part from any part of the window, such as one created for an editor dropped on its edge`, () => {
 		const { window, chat, other, chatInput, events } = createWindow({ otherPart: true });
 		other.group.open(chatInput);
 		chat.group.fireCloseEditor(chatInput, EditorCloseContext.MOVE);
 		window.setLayoutMode(ChatWindowLayoutMode.SideBySide);
 
-		assert.deepStrictEqual({ inChat: chat.group.contains(chatInput), inOther: other.group.contains(chatInput), events }, {
-			inChat: true,
-			inOther: false,
-			events: ['move to chat'],
-		});
+		assert.deepStrictEqual(
+			{ inChat: chat.group.contains(chatInput), inOther: other.group.contains(chatInput), events },
+			{
+				inChat: true,
+				inOther: false,
+				events: ['move to chat']
+			}
+		);
 	});
 
-	test('closing the chat\'s editor closes the window once the editor closed, closing its chat part before its main part', async () => {
+	test(`closing the chat's editor closes the window once the editor closed, closing its chat part before its main part`, async () => {
 		const { chat, chatInput, events } = createWindow();
 
 		chat.group.fireCloseEditor(chatInput);
@@ -528,13 +666,15 @@ suite('Chat window', () => {
 		const input = disposables.add(new TestInput());
 		const onDidEndSecond = disposables.add(new Emitter<void>());
 		const disposed: string[] = [];
-		const second = new class extends mock<IChatWindowChat>() {
+		const second = new (class extends mock<IChatWindowChat>() {
 			override readonly chat = constObservable(URI.parse('test:/second'));
 			override readonly input = input;
 			override readonly title = constObservable('second');
 			override readonly onDidEnd = onDidEndSecond.event;
-			override dispose() { disposed.push('second'); }
-		}();
+			override dispose() {
+				disposed.push('second');
+			}
+		})();
 		// As the service adds a chat: one of its chats once its editor opened
 		window.addChat(second);
 		group.open(input);
@@ -548,16 +688,24 @@ suite('Chat window', () => {
 
 		const closed = window.close();
 
-		assert.deepStrictEqual({ closed, events }, {
-			closed: true,
-			events: ['close main', 'close chat', 'will close', 'close window', 'closed'],
-		});
+		assert.deepStrictEqual(
+			{ closed, events },
+			{
+				closed: true,
+				events: ['close main', 'close chat', 'will close', 'close window', 'closed']
+			}
+		);
 	});
 
-	test('with several chats, the active chat and the title follow the chat editor last active, and closing one chat\'s editor removes only that chat; the window closes with the last', async () => {
+	test(`with several chats, the active chat and the title follow the chat editor last active, and closing one chat's editor removes only that chat; the window closes with the last`, async () => {
 		const { window, chat, chatInput, events } = createWindow();
 		const second = addSecondChat(window, chat.group);
-		const snapshot = () => ({ chats: window.chats.get().map(resource => resource.path), active: window.chat.get().path, title: window.title.get(), chatEditor: window.chatEditor === chatInput ? 'first' : 'second' });
+		const snapshot = () => ({
+			chats: window.chats.get().map(resource => resource.path),
+			active: window.chat.get().path,
+			title: window.title.get(),
+			chatEditor: window.chatEditor === chatInput ? 'first' : 'second'
+		});
 
 		const withBoth = snapshot();
 		await chat.group.openEditor(chatInput);
@@ -568,14 +716,17 @@ suite('Chat window', () => {
 		chat.group.fireCloseEditor(second.input);
 		await timeout(0);
 
-		assert.deepStrictEqual({ withBoth, firstActive, afterClosingFirst, events, disposed: second.disposed }, {
-			withBoth: { chats: ['/chat', '/second'], active: '/second', title: 'second', chatEditor: 'second' },
-			firstActive: { chats: ['/chat', '/second'], active: '/chat', title: 'chat', chatEditor: 'first' },
-			afterClosingFirst: { chats: ['/second'], active: '/second', title: 'second', chatEditor: 'second', events: [] },
-			events: ['close main', 'close chat', 'will close', 'close window', 'closed'],
-			// The last chat goes away with the window
-			disposed: [],
-		});
+		assert.deepStrictEqual(
+			{ withBoth, firstActive, afterClosingFirst, events, disposed: second.disposed },
+			{
+				withBoth: { chats: ['/chat', '/second'], active: '/second', title: 'second', chatEditor: 'second' },
+				firstActive: { chats: ['/chat', '/second'], active: '/chat', title: 'chat', chatEditor: 'first' },
+				afterClosingFirst: { chats: ['/second'], active: '/second', title: 'second', chatEditor: 'second', events: [] },
+				events: ['close main', 'close chat', 'will close', 'close window', 'closed'],
+				// The last chat goes away with the window
+				disposed: []
+			}
+		);
 	});
 
 	test('with chats split to the side and below, in any group of the chat part, the active chat follows the active editor of the group that becomes active', async () => {
@@ -584,7 +735,7 @@ suite('Chat window', () => {
 		const second = addSecondChat(window, beside);
 		const below = chat.addGroup();
 		addSecondChat(window, below);
-		const active = () => window.chatEditor === chatInput ? 'first' : window.chatEditor === second.input ? 'second' : 'third';
+		const active = () => (window.chatEditor === chatInput ? 'first' : window.chatEditor === second.input ? 'second' : 'third');
 
 		const afterSplits = active();
 		chat.activateGroup(chat.group);
@@ -595,17 +746,29 @@ suite('Chat window', () => {
 		await window.mainPart.activeGroup.openEditor(disposables.add(new TestInput()));
 		const afterMainPartEditor = active();
 
-		assert.deepStrictEqual({ afterSplits, firstGroup, besideGroup, afterMainPartEditor, chats: window.chats.get().length, events }, {
-			// Chats that open in groups without focus leave the active chat as it is
-			afterSplits: 'first', firstGroup: 'first', besideGroup: 'second', afterMainPartEditor: 'second', chats: 3, events: [],
-		});
+		assert.deepStrictEqual(
+			{ afterSplits, firstGroup, besideGroup, afterMainPartEditor, chats: window.chats.get().length, events },
+			{
+				// Chats that open in groups without focus leave the active chat as it is
+				afterSplits: 'first',
+				firstGroup: 'first',
+				besideGroup: 'second',
+				afterMainPartEditor: 'second',
+				chats: 3,
+				events: []
+			}
+		);
 	});
 
 	test('with chats in groups of other parts, the active chat follows the group that becomes active or gets focus, not a chat opening in a group without focus', () => {
 		const { window, chat, other, chatInput, activateGroup } = createWindow({ otherPart: true });
 		// B opens in a group of another part without focus, as restoring a split of chats does: A stays the active chat
 		const second = addSecondChat(window, other.group);
-		const snapshot = () => ({ chat: window.chat.get().path, title: window.title.get(), editor: window.chatEditor === chatInput ? 'A' : window.chatEditor === second.input ? 'B' : '?' });
+		const snapshot = () => ({
+			chat: window.chat.get().path,
+			title: window.title.get(),
+			editor: window.chatEditor === chatInput ? 'A' : window.chatEditor === second.input ? 'B' : '?'
+		});
 
 		const afterOpening = snapshot();
 		activateGroup(other.group);
@@ -614,14 +777,17 @@ suite('Chat window', () => {
 		activateGroup(chat.group);
 		const firstFocused = snapshot();
 
-		assert.deepStrictEqual({ afterOpening, otherFocused, firstFocused }, {
-			afterOpening: { chat: '/chat', title: 'chat', editor: 'A' },
-			otherFocused: { chat: '/second', title: 'second', editor: 'B' },
-			firstFocused: { chat: '/chat', title: 'chat', editor: 'A' },
-		});
+		assert.deepStrictEqual(
+			{ afterOpening, otherFocused, firstFocused },
+			{
+				afterOpening: { chat: '/chat', title: 'chat', editor: 'A' },
+				otherFocused: { chat: '/second', title: 'second', editor: 'B' },
+				firstFocused: { chat: '/chat', title: 'chat', editor: 'A' }
+			}
+		);
 	});
 
-	test('with several chats, the end of one closes only its editor, and moving one chat\'s editor out of the window takes only that chat out', async () => {
+	test(`with several chats, the end of one closes only its editor, and moving one chat's editor out of the window takes only that chat out`, async () => {
 		const { window, chat, chatInput, elsewhere, events } = createWindow();
 		const second = addSecondChat(window, chat.group);
 
@@ -630,12 +796,15 @@ suite('Chat window', () => {
 		const third = addSecondChat(window, chat.group);
 		chat.group.moveEditor(third.input, elsewhere.group);
 
-		assert.deepStrictEqual({ afterEnd, afterMove: window.chats.get().map(resource => resource.path), events, chatStays: chat.group.contains(chatInput) }, {
-			afterEnd: ['/chat'],
-			afterMove: ['/chat'],
-			events: ['move to elsewhere', 'moved out /second'],
-			chatStays: true,
-		});
+		assert.deepStrictEqual(
+			{ afterEnd, afterMove: window.chats.get().map(resource => resource.path), events, chatStays: chat.group.contains(chatInput) },
+			{
+				afterEnd: ['/chat'],
+				afterMove: ['/chat'],
+				events: ['move to elsewhere', 'moved out /second'],
+				chatStays: true
+			}
+		);
 	});
 
 	test('the end of its chat closes the window, and closing it again does nothing', () => {
@@ -673,34 +842,61 @@ suite('Chat window', () => {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		if (moveVeto) {
-			instantiationService.stub(IDialogService, upcastPartial<IDialogService>({ error: async (message: string) => { events.push(`error ${message}`); } }));
+			instantiationService.stub(
+				IDialogService,
+				upcastPartial<IDialogService>({
+					error: async (message: string) => {
+						events.push(`error ${message}`);
+					}
+				})
+			);
 		}
 		const windows: ChatWindow[] = [];
 		const parts: IContentPart[] = [];
 		let mainPart: IContentPart | undefined;
-		instantiationService.stub(IEditorGroupsService, upcastPartial<IEditorGroupsService>({
-			get parts() { return parts as unknown as IEditorPart[]; },
-			get mainPart() { return mainPart as unknown as IEditorPart; },
-			get groups() { return parts.flatMap(part => part.groups); },
-			// A group split off to the right of `reference`, in its part, as opening beside a chat does
-			addGroup: (reference: IEditorGroup | GroupIdentifier) => {
-				const referenceGroup = reference as TestGroup;
-				const added = new TestGroup(events, 'beside');
-				added.windowId = referenceGroup.windowId;
-				(parts.find(part => part.groups.includes(referenceGroup))!.groups as IEditorGroup[]).push(added);
-				return added;
-			},
-		}));
+		instantiationService.stub(
+			IEditorGroupsService,
+			upcastPartial<IEditorGroupsService>({
+				get parts() {
+					return parts as unknown as IEditorPart[];
+				},
+				get mainPart() {
+					return mainPart as unknown as IEditorPart;
+				},
+				get groups() {
+					return parts.flatMap(part => part.groups);
+				},
+				// A group split off to the right of `reference`, in its part, as opening beside a chat does
+				addGroup: (reference: IEditorGroup | GroupIdentifier) => {
+					const referenceGroup = reference as TestGroup;
+					const added = new TestGroup(events, 'beside');
+					added.windowId = referenceGroup.windowId;
+					(parts.find(part => part.groups.includes(referenceGroup))!.groups as IEditorGroup[]).push(added);
+					return added;
+				}
+			})
+		);
 		const service = store.add(instantiationService.createInstance(ChatWindowService));
-		store.add(service.registerProvider(upcastPartial<IChatWindowProvider>({
-			onDidRemoveChats: Event.None,
-			restoreEnabled: constObservable(false),
-			...(moveVeto ? { moveVeto, moveToMainWindow: async (moved: readonly URI[]) => { events.push(`to main window ${moved.map(chat => chat.path).join(', ')}`); } } : {}),
-			resolveContent: async chat => {
-				events.push(`new window ${chat.path}`);
-				return undefined;
-			},
-		})));
+		store.add(
+			service.registerProvider(
+				upcastPartial<IChatWindowProvider>({
+					onDidRemoveChats: Event.None,
+					restoreEnabled: constObservable(false),
+					...(moveVeto
+						? {
+								moveVeto,
+								moveToMainWindow: async (moved: readonly URI[]) => {
+									events.push(`to main window ${moved.map(chat => chat.path).join(', ')}`);
+								}
+							}
+						: {}),
+					resolveContent: async chat => {
+						events.push(`new window ${chat.path}`);
+						return undefined;
+					}
+				})
+			)
+		);
 		const created = chats.map((name, index) => {
 			const main = createPart(events, `${name} main`);
 			const chat = createPart(events, `${name} chat`);
@@ -708,95 +904,126 @@ suite('Chat window', () => {
 			parts.push(main.part, chat.part);
 			const input = store.add(new ChatViewInput(URI.parse(`test:/${name}`)));
 			chat.group.testEditors.push(input);
-			const chatOf = (resource: URI, chatInput: EditorInput) => new class extends mock<IChatWindowChat>() {
-				override readonly chat = constObservable(resource);
-				override readonly input = chatInput;
-				override readonly title = constObservable(resource.path);
-				override readonly onDidEnd = Event.None;
-				override dispose() { }
-			}();
+			const chatOf = (resource: URI, chatInput: EditorInput) =>
+				new (class extends mock<IChatWindowChat>() {
+					override readonly chat = constObservable(resource);
+					override readonly input = chatInput;
+					override readonly title = constObservable(resource.path);
+					override readonly onDidEnd = Event.None;
+					override dispose() {}
+				})();
 			// What the window resolves a chat it shows to: a view of its own of the chat
-			const content = new class extends mock<IChatWindowContent>() {
+			const content = new (class extends mock<IChatWindowContent>() {
 				override async resolveChat(resource: URI) {
 					events.push(`${name} takes ${resource.path}`);
 					return chatOf(resource, store.add(new ChatViewInput(resource)));
 				}
-			}();
-			const state = new ChatWindowState(new ChatWindowDefaults(store.add(new InMemoryStorageService())), { initial: undefined, set: () => { } });
-			const window: ChatWindow = store.add(new ChatWindow(index + 2, content, chatOf(URI.parse(`test:/${name}`), input), state, main.part, chat.part, {
-				focusWindow: () => { },
-				closeWindow: () => events.push(`close window ${name}`),
-				isUnloading: () => false,
-				mainWindowGroup: () => 99,
-				createTerminalsPart: () => createPart(events, `${name} terminals`).part,
-				terminalsVisible: constObservable(false),
-				resizing: constObservable(false),
-				didMoveChatOut: () => void Reflect.get(service, '_didMoveChatOut').call(service, window),
-				didMoveOneChatOut: () => { },
-				findGroup: editor => parts.flatMap(part => part.groups).find(group => group.contains(editor)),
-				resetLayout: () => { },
-			}));
+			})();
+			const state = new ChatWindowState(new ChatWindowDefaults(store.add(new InMemoryStorageService())), { initial: undefined, set: () => {} });
+			const window: ChatWindow = store.add(
+				new ChatWindow(index + 2, content, chatOf(URI.parse(`test:/${name}`), input), state, main.part, chat.part, {
+					focusWindow: () => {},
+					closeWindow: () => events.push(`close window ${name}`),
+					isUnloading: () => false,
+					mainWindowGroup: () => 99,
+					createTerminalsPart: () => createPart(events, `${name} terminals`).part,
+					terminalsVisible: constObservable(false),
+					resizing: constObservable(false),
+					didMoveChatOut: () => void Reflect.get(service, '_didMoveChatOut').call(service, window),
+					didMoveOneChatOut: () => {},
+					findGroup: editor => parts.flatMap(part => part.groups).find(group => group.contains(editor)),
+					resetLayout: () => {}
+				})
+			);
 			windows.push(window);
 			return { window, main, chat, input };
 		});
 		(Reflect.get(service, '_windows') as ISettableObservable<ChatWindow[]>).set(windows, undefined);
-		return { service, events, windows: created, parts, instantiationService, setMainPart: (part: IContentPart) => mainPart = part };
+		return { service, events, windows: created, parts, instantiationService, setMainPart: (part: IContentPart) => (mainPart = part) };
 	}
 
 	test('a new chat opens in a window as its provider opens one, as asked: beside its active chat, without focus; without a provider that offers new chats, nothing opens', async () => {
-		const { service, windows: [a] } = createService(['a']);
+		const {
+			service,
+			windows: [a]
+		} = createService(['a']);
 		const opened: string[] = [];
 
 		await service.openNewChat(a.window);
-		disposables.add(service.registerProvider(upcastPartial<IChatWindowProvider>({
-			onDidRemoveChats: Event.None,
-			restoreEnabled: constObservable(false),
-			openNewChat: async (window, options) => { opened.push(`${window.windowId}${options?.beside ? ' beside' : ''}${options?.preserveFocus ? ' preserving focus' : ''}`); },
-		})));
+		disposables.add(
+			service.registerProvider(
+				upcastPartial<IChatWindowProvider>({
+					onDidRemoveChats: Event.None,
+					restoreEnabled: constObservable(false),
+					openNewChat: async (window, options) => {
+						opened.push(`${window.windowId}${options?.beside ? ' beside' : ''}${options?.preserveFocus ? ' preserving focus' : ''}`);
+					}
+				})
+			)
+		);
 		await service.openNewChat(a.window, { beside: true, preserveFocus: true });
 
 		assert.deepStrictEqual(opened, ['2 beside preserving focus']);
 	});
 
 	test('moving the chats of a window to the main window that its provider vetoes, such as for a chat that cannot leave it yet, says why and leaves the window and its chats as they are; without a veto they move', async () => {
-		const { service, events, windows: [kept, moved] } = createService(['a', 'b'], chats => chats.some(chat => chat.path === '/a') ? 'Send it first.' : undefined);
+		const {
+			service,
+			events,
+			windows: [kept, moved]
+		} = createService(['a', 'b'], chats => (chats.some(chat => chat.path === '/a') ? 'Send it first.' : undefined));
 
 		await service.moveToMainWindow(kept.window);
 		const afterVeto = { events: [...events], chats: kept.window.chats.get().map(chat => chat.path) };
 		events.length = 0;
 		await service.moveToMainWindow(moved.window);
 
-		assert.deepStrictEqual({ afterVeto, moved: events.filter(event => event.startsWith('close window') || event.startsWith('to main window') || event.startsWith('error')) }, {
-			afterVeto: { events: ['error Send it first.'], chats: ['/a'] },
-			moved: ['close window b', 'to main window /b'],
-		});
+		assert.deepStrictEqual(
+			{ afterVeto, moved: events.filter(event => event.startsWith('close window') || event.startsWith('to main window') || event.startsWith('error')) },
+			{
+				afterVeto: { events: ['error Send it first.'], chats: ['/a'] },
+				moved: ['close window b', 'to main window /b']
+			}
+		);
 	});
 
 	test('the last chat of a window dropped into another chat window is taken over by that window, and only then its window closes: no new window opens', async () => {
-		const { events, windows: [source, target] } = createService(['a', 'b']);
+		const {
+			events,
+			windows: [source, target]
+		} = createService(['a', 'b']);
 
 		source.chat.group.moveEditor(source.input, target.chat.group);
 		await timeout(0);
 
 		const adopted = target.window.chatsOfWindow.find(chat => chat.chat.get().path === '/a')?.input;
-		assert.deepStrictEqual({
-			targetChats: target.window.chats.get().map(chat => chat.path),
-			targetActive: target.window.chat.get()?.path,
-			// Its own view of the chat, rather than the one that moved, which matches it
-			shown: target.chat.group.testEditors.map(editor => editor === target.input ? 'b' : editor === adopted ? 'adopted a' : editor === source.input ? 'moved a' : 'other'),
-			targetShowsItsChats: chatsAndEditors(target),
-			events: events.filter(event => !event.startsWith('move') && !event.startsWith('close a') && !event.startsWith('close b ')),
-		}, {
-			targetChats: ['/b', '/a'],
-			targetActive: '/a',
-			shown: ['b', 'adopted a'],
-			targetShowsItsChats: { chats: ['/b', '/a'], editors: ['/b', '/a'] },
-			events: ['b takes /a', 'close window a'],
-		});
+		assert.deepStrictEqual(
+			{
+				targetChats: target.window.chats.get().map(chat => chat.path),
+				targetActive: target.window.chat.get()?.path,
+				// Its own view of the chat, rather than the one that moved, which matches it
+				shown: target.chat.group.testEditors.map(editor =>
+					editor === target.input ? 'b' : editor === adopted ? 'adopted a' : editor === source.input ? 'moved a' : 'other'
+				),
+				targetShowsItsChats: chatsAndEditors(target),
+				events: events.filter(event => !event.startsWith('move') && !event.startsWith('close a') && !event.startsWith('close b '))
+			},
+			{
+				targetChats: ['/b', '/a'],
+				targetActive: '/a',
+				shown: ['b', 'adopted a'],
+				targetShowsItsChats: { chats: ['/b', '/a'], editors: ['/b', '/a'] },
+				events: ['b takes /a', 'close window a']
+			}
+		);
 	});
 
 	test('a chat opened as a tab of one of the chats of a window opens in the group that chat is in, not the active one; a chat another window shows is revealed there, not added', async () => {
-		const { service, events, windows: [target, other] } = createService(['a', 'b']);
+		const {
+			service,
+			events,
+			windows: [target, other]
+		} = createService(['a', 'b']);
 		await service.open(URI.parse('test:/c'), { window: target.window });
 		const [, cInput] = target.chat.group.testEditors;
 		// The group of the chat part where the user split `a` off, while `c`, the window's active chat, stays in the first group
@@ -810,54 +1037,85 @@ suite('Chat window', () => {
 		await service.open(URI.parse('test:/b'), { window: target.window, tabOf: URI.parse('test:/a') });
 
 		const names = (group: TestGroup) => group.testEditors.map(editor => (editor as ChatViewInput).chatResource.path);
-		assert.deepStrictEqual({
-			active: names(target.chat.group),
-			split: names(split),
-			targetChats: target.window.chats.get().map(chat => chat.path),
-			otherChats: other.window.chats.get().map(chat => chat.path),
-			otherEditors: names(other.chat.group),
-		}, {
-			active: ['/c'],
-			split: ['/a', '/d'],
-			targetChats: ['/a', '/c', '/d'],
-			otherChats: ['/b'],
-			otherEditors: ['/b'],
-		});
+		assert.deepStrictEqual(
+			{
+				active: names(target.chat.group),
+				split: names(split),
+				targetChats: target.window.chats.get().map(chat => chat.path),
+				otherChats: other.window.chats.get().map(chat => chat.path),
+				otherEditors: names(other.chat.group)
+			},
+			{
+				active: ['/c'],
+				split: ['/a', '/d'],
+				targetChats: ['/a', '/c', '/d'],
+				otherChats: ['/b'],
+				otherEditors: ['/b']
+			}
+		);
 	});
 
-	test('a chat opened in a window with the editors the main window shows for it takes them along into the window\'s main part, before the window takes the chat: as a tab, beside, and in the background; those that cannot move there stay', async () => {
+	test(`a chat opened in a window with the editors the main window shows for it takes them along into the window's main part, before the window takes the chat: as a tab, beside, and in the background; those that cannot move there stay`, async () => {
 		const opened = async (options: IChatWindowOpenOptions) => {
-			const { service, events, windows: [target] } = createService(['a']);
+			const {
+				service,
+				events,
+				windows: [target]
+			} = createService(['a']);
 			const mainWindow = createPart(events, 'main window');
 			const canvas = disposables.add(new MainWindowOnlyInput());
 			const file = editor();
 			mainWindow.group.open(canvas);
 			mainWindow.group.open(file);
 			await service.open(URI.parse('test:/c'), { ...options, window: target.window, editors: { moveFrom: [mainWindow.group] } });
-			const name = (input: EditorInput) => input === file ? 'file' : input === canvas ? 'canvas' : (input as ChatViewInput).chatResource.path;
+			const name = (input: EditorInput) => (input === file ? 'file' : input === canvas ? 'canvas' : (input as ChatViewInput).chatResource.path);
 			return {
 				events: events.filter(event => event.startsWith('move') || event.includes(' takes ')),
 				mainWindow: mainWindow.group.testEditors.map(name),
 				windowMainPart: target.main.group.testEditors.map(name),
 				windowMainPartActive: target.main.group.activeEditor && name(target.main.group.activeEditor),
-				chatGroups: target.chat.part.groups.map(group => (group as TestGroup).testEditors.map(name)),
+				chatGroups: target.chat.part.groups.map(group => (group as TestGroup).testEditors.map(name))
 			};
 		};
 
-		assert.deepStrictEqual({
-			tab: await opened({}),
-			beside: await opened({ beside: URI.parse('test:/a') }),
-			background: await opened({ preserveFocus: true }),
-		}, {
-			tab: { events: ['move to a main', 'a takes /c'], mainWindow: ['canvas'], windowMainPart: ['file'], windowMainPartActive: 'file', chatGroups: [['/a', '/c']] },
-			beside: { events: ['move to a main', 'a takes /c'], mainWindow: ['canvas'], windowMainPart: ['file'], windowMainPartActive: 'file', chatGroups: [['/a'], ['/c']] },
-			background: { events: ['move to a main', 'a takes /c'], mainWindow: ['canvas'], windowMainPart: ['file'], windowMainPartActive: 'file', chatGroups: [['/a', '/c']] },
-		});
+		assert.deepStrictEqual(
+			{
+				tab: await opened({}),
+				beside: await opened({ beside: URI.parse('test:/a') }),
+				background: await opened({ preserveFocus: true })
+			},
+			{
+				tab: {
+					events: ['move to a main', 'a takes /c'],
+					mainWindow: ['canvas'],
+					windowMainPart: ['file'],
+					windowMainPartActive: 'file',
+					chatGroups: [['/a', '/c']]
+				},
+				beside: {
+					events: ['move to a main', 'a takes /c'],
+					mainWindow: ['canvas'],
+					windowMainPart: ['file'],
+					windowMainPartActive: 'file',
+					chatGroups: [['/a'], ['/c']]
+				},
+				background: {
+					events: ['move to a main', 'a takes /c'],
+					mainWindow: ['canvas'],
+					windowMainPart: ['file'],
+					windowMainPartActive: 'file',
+					chatGroups: [['/a', '/c']]
+				}
+			}
+		);
 	});
 
-	test('a chat opened in a window with editors resolved for it, such as those stashed for its session, opens them in the window\'s main part once the window takes the chat, with the active one active and one the window shows already not twice; not when the window does not take the chat', async () => {
+	test(`a chat opened in a window with editors resolved for it, such as those stashed for its session, opens them in the window's main part once the window takes the chat, with the active one active and one the window shows already not twice; not when the window does not take the chat`, async () => {
 		const opened = async (when?: 'file in window' | 'not taken' | 'refused' | 'second active') => {
-			const { service, windows: [target] } = createService(['a']);
+			const {
+				service,
+				windows: [target]
+			} = createService(['a']);
 			const file = editor();
 			const notes = editor();
 			target.main.group.honorsInactive = true;
@@ -870,34 +1128,46 @@ suite('Chat window', () => {
 			if (when === 'not taken') {
 				Reflect.set(target.window.content, 'resolveChat', async () => undefined);
 			}
-			await service.open(URI.parse('test:/c'), { window: target.window, editors: { editors: [file, notes], activeEditor: when === 'second active' ? notes : file } });
-			const name = (input: EditorInput) => input === file ? 'file' : 'notes';
+			await service.open(URI.parse('test:/c'), {
+				window: target.window,
+				editors: { editors: [file, notes], activeEditor: when === 'second active' ? notes : file }
+			});
+			const name = (input: EditorInput) => (input === file ? 'file' : 'notes');
 			return { editors: target.main.group.testEditors.map(name), active: target.main.group.activeEditor && name(target.main.group.activeEditor) };
 		};
 
-		assert.deepStrictEqual({
-			taken: await opened(),
-			fileInWindow: await opened('file in window'),
-			notTaken: await opened('not taken'),
-			refused: await opened('refused'),
-			secondActive: await opened('second active'),
-		}, {
-			taken: { editors: ['file', 'notes'], active: 'file' },
-			fileInWindow: { editors: ['file', 'notes'], active: 'file' },
-			notTaken: { editors: [], active: null },
-			refused: { editors: [], active: null },
-			secondActive: { editors: ['file', 'notes'], active: 'notes' },
-		});
+		assert.deepStrictEqual(
+			{
+				taken: await opened(),
+				fileInWindow: await opened('file in window'),
+				notTaken: await opened('not taken'),
+				refused: await opened('refused'),
+				secondActive: await opened('second active')
+			},
+			{
+				taken: { editors: ['file', 'notes'], active: 'file' },
+				fileInWindow: { editors: ['file', 'notes'], active: 'file' },
+				notTaken: { editors: [], active: null },
+				refused: { editors: [], active: null },
+				secondActive: { editors: ['file', 'notes'], active: 'notes' }
+			}
+		);
 	});
 
 	test('the editors a chat brings along into a window, the active one that is not the first included, do not count as an editor the user opens: a window showing only its chat stays so', async () => {
 		const opened = async (when: 'second active' | 'user opens after') => {
-			const { service, windows: [target] } = createService(['a']);
+			const {
+				service,
+				windows: [target]
+			} = createService(['a']);
 			target.main.group.honorsInactive = true;
 			target.window.setLayoutMode(ChatWindowLayoutMode.ChatOnly);
 			const file = editor();
 			const notes = editor();
-			await service.open(URI.parse('test:/c'), { window: target.window, editors: { editors: [file, notes], activeEditor: when === 'second active' ? notes : file } });
+			await service.open(URI.parse('test:/c'), {
+				window: target.window,
+				editors: { editors: [file, notes], activeEditor: when === 'second active' ? notes : file }
+			});
 			const handedOver = target.window.layoutMode.get();
 			if (when === 'user opens after') {
 				target.main.group.open(editor());
@@ -905,18 +1175,27 @@ suite('Chat window', () => {
 			return { handedOver, editors: target.main.group.testEditors.length, mode: target.window.layoutMode.get() };
 		};
 
-		assert.deepStrictEqual({
-			secondActive: await opened('second active'),
-			userOpensAfter: await opened('user opens after'),
-		}, {
-			secondActive: { handedOver: ChatWindowLayoutMode.ChatOnly, editors: 2, mode: ChatWindowLayoutMode.ChatOnly },
-			userOpensAfter: { handedOver: ChatWindowLayoutMode.ChatOnly, editors: 3, mode: ChatWindowLayoutMode.SideBySide },
-		});
+		assert.deepStrictEqual(
+			{
+				secondActive: await opened('second active'),
+				userOpensAfter: await opened('user opens after')
+			},
+			{
+				secondActive: { handedOver: ChatWindowLayoutMode.ChatOnly, editors: 2, mode: ChatWindowLayoutMode.ChatOnly },
+				userOpensAfter: { handedOver: ChatWindowLayoutMode.ChatOnly, editors: 3, mode: ChatWindowLayoutMode.SideBySide }
+			}
+		);
 	});
 
-	test('the editors a chat brings along into a window go back to where they came from when the chat does not open in that window: it does not resolve, or it shows in another window; one the window showed already stays there too, and the window\'s active editor stays active; with the group they came from gone, they go to the main part\'s active group', async () => {
+	test(`the editors a chat brings along into a window go back to where they came from when the chat does not open in that window: it does not resolve, or it shows in another window; one the window showed already stays there too, and the window's active editor stays active; with the group they came from gone, they go to the main part's active group`, async () => {
 		const opened = async (resolvesTo: 'nothing' | 'chat of another window', when?: 'file in window' | 'source gone') => {
-			const { service, events, windows: [target, other], parts, setMainPart } = createService(['a', 'b']);
+			const {
+				service,
+				events,
+				windows: [target, other],
+				parts,
+				setMainPart
+			} = createService(['a', 'b']);
 			const mainWindow = createPart(events, 'main window');
 			const fallback = createPart(events, 'fallback');
 			parts.push(mainWindow.part, fallback.part);
@@ -934,17 +1213,30 @@ suite('Chat window', () => {
 				target.main.group.open(own);
 			}
 			let revealed: string | undefined;
-			Reflect.set(other.window, 'revealChat', (chat: URI) => { revealed = chat.path; });
+			Reflect.set(other.window, 'revealChat', (chat: URI) => {
+				revealed = chat.path;
+			});
 			// The window resolves the chat to nothing, or to the chat the other window shows, such as the main chat of its session
 			Reflect.set(target.window.content, 'resolveChat', async () => {
 				// The group the editors came from goes away while the window takes the chat
 				if (when === 'source gone') {
 					parts.splice(parts.indexOf(mainWindow.part), 1);
 				}
-				return resolvesTo === 'nothing' ? undefined : upcastPartial<IChatWindowChat>({ chat: constObservable(URI.parse('test:/b')), dispose: () => { } });
+				return resolvesTo === 'nothing'
+					? undefined
+					: upcastPartial<IChatWindowChat>({ chat: constObservable(URI.parse('test:/b')), dispose: () => {} });
 			});
 			const result = await service.open(URI.parse('test:/session-b'), { window: target.window, editors: { moveFrom: [mainWindow.group] } });
-			const name = (input: EditorInput) => input === file ? 'file' : input === notes ? 'notes' : input === canvas ? 'canvas' : input === own ? 'own' : (input as ChatViewInput).chatResource.path;
+			const name = (input: EditorInput) =>
+				input === file
+					? 'file'
+					: input === notes
+						? 'notes'
+						: input === canvas
+							? 'canvas'
+							: input === own
+								? 'own'
+								: (input as ChatViewInput).chatResource.path;
 			return {
 				opened: result === target.window ? 'a' : result === other.window ? 'b' : undefined,
 				revealed,
@@ -954,41 +1246,88 @@ suite('Chat window', () => {
 				fallback: fallback.group.testEditors.map(name),
 				windowMainPart: target.main.group.testEditors.map(name),
 				windowMainPartActive: target.main.group.activeEditor && name(target.main.group.activeEditor),
-				windowChats: target.window.chats.get().map(chat => chat.path),
+				windowChats: target.window.chats.get().map(chat => chat.path)
 			};
 		};
 
-		assert.deepStrictEqual({
-			nothing: await opened('nothing'),
-			otherWindow: await opened('chat of another window'),
-			fileInWindow: await opened('nothing', 'file in window'),
-			sourceGone: await opened('nothing', 'source gone'),
-		}, {
-			nothing: { opened: undefined, revealed: undefined, events: ['move to a main', 'move to a main', 'move to main window', 'move to main window'], mainWindow: ['canvas', 'notes', 'file'], mainWindowActive: 'file', fallback: [], windowMainPart: [], windowMainPartActive: null, windowChats: ['/a'] },
-			otherWindow: { opened: 'b', revealed: '/b', events: ['move to a main', 'move to a main', 'move to main window', 'move to main window'], mainWindow: ['canvas', 'notes', 'file'], mainWindowActive: 'file', fallback: [], windowMainPart: [], windowMainPartActive: null, windowChats: ['/a'] },
-			fileInWindow: { opened: undefined, revealed: undefined, events: ['move to a main', 'move to a main', 'move to main window', 'copy to main window'], mainWindow: ['canvas', 'notes', 'file'], mainWindowActive: 'file', fallback: [], windowMainPart: ['file', 'own'], windowMainPartActive: 'own', windowChats: ['/a'] },
-			sourceGone: { opened: undefined, revealed: undefined, events: ['move to a main', 'move to a main', 'move to fallback', 'move to fallback'], mainWindow: ['canvas'], mainWindowActive: 'canvas', fallback: ['notes', 'file'], windowMainPart: [], windowMainPartActive: null, windowChats: ['/a'] },
-		});
+		assert.deepStrictEqual(
+			{
+				nothing: await opened('nothing'),
+				otherWindow: await opened('chat of another window'),
+				fileInWindow: await opened('nothing', 'file in window'),
+				sourceGone: await opened('nothing', 'source gone')
+			},
+			{
+				nothing: {
+					opened: undefined,
+					revealed: undefined,
+					events: ['move to a main', 'move to a main', 'move to main window', 'move to main window'],
+					mainWindow: ['canvas', 'notes', 'file'],
+					mainWindowActive: 'file',
+					fallback: [],
+					windowMainPart: [],
+					windowMainPartActive: null,
+					windowChats: ['/a']
+				},
+				otherWindow: {
+					opened: 'b',
+					revealed: '/b',
+					events: ['move to a main', 'move to a main', 'move to main window', 'move to main window'],
+					mainWindow: ['canvas', 'notes', 'file'],
+					mainWindowActive: 'file',
+					fallback: [],
+					windowMainPart: [],
+					windowMainPartActive: null,
+					windowChats: ['/a']
+				},
+				fileInWindow: {
+					opened: undefined,
+					revealed: undefined,
+					events: ['move to a main', 'move to a main', 'move to main window', 'copy to main window'],
+					mainWindow: ['canvas', 'notes', 'file'],
+					mainWindowActive: 'file',
+					fallback: [],
+					windowMainPart: ['file', 'own'],
+					windowMainPartActive: 'own',
+					windowChats: ['/a']
+				},
+				sourceGone: {
+					opened: undefined,
+					revealed: undefined,
+					events: ['move to a main', 'move to a main', 'move to fallback', 'move to fallback'],
+					mainWindow: ['canvas'],
+					mainWindowActive: 'canvas',
+					fallback: ['notes', 'file'],
+					windowMainPart: [],
+					windowMainPartActive: null,
+					windowChats: ['/a']
+				}
+			}
+		);
 	});
 
 	test('an exact open of a chat does not share the pending open that resolves the same resource by default', async () => {
 		const { service } = createService(['a']);
 		const resolved: (boolean | undefined)[] = [];
 		const gate = new DeferredPromise<void>();
-		disposables.add(service.registerProvider(upcastPartial<IChatWindowProvider>({
-			onDidRemoveChats: Event.None,
-			restoreEnabled: constObservable(false),
-			resolveContent: async () => {
-				await gate.p;
-				return new class extends mock<IChatWindowContent>() {
-					override async resolveChat(_resource: URI, exactChat?: boolean) {
-						resolved.push(exactChat);
-						return undefined;
+		disposables.add(
+			service.registerProvider(
+				upcastPartial<IChatWindowProvider>({
+					onDidRemoveChats: Event.None,
+					restoreEnabled: constObservable(false),
+					resolveContent: async () => {
+						await gate.p;
+						return new (class extends mock<IChatWindowContent>() {
+							override async resolveChat(_resource: URI, exactChat?: boolean) {
+								resolved.push(exactChat);
+								return undefined;
+							}
+							override dispose() {}
+						})();
 					}
-					override dispose() { }
-				}();
-			},
-		})));
+				})
+			)
+		);
 		const session = URI.parse('test:/session');
 
 		const generic = service.open(session);
@@ -1010,7 +1349,9 @@ suite('Chat window', () => {
 			isGoingAway: false,
 			chats: constObservable([main]),
 			openedChats: constObservable([main]),
-			revealChat: () => { events.push('reveal'); },
+			revealChat: () => {
+				events.push('reveal');
+			}
 		});
 		Reflect.set(service, '_openWindow', async (_provider: unknown, _content: unknown, _firstChat: unknown, _options: unknown, store: DisposableStore) => {
 			disposables.add(store);
@@ -1019,20 +1360,25 @@ suite('Chat window', () => {
 			windows.set([...windows.get(), created], undefined);
 			return created;
 		});
-		disposables.add(service.registerProvider(upcastPartial<IChatWindowProvider>({
-			onDidRemoveChats: Event.None,
-			restoreEnabled: constObservable(false),
-			resolveContent: async () => new class extends mock<IChatWindowContent>() {
-				// Both the default and the exact resolution give the main chat
-				override async resolveChat() {
-					return new class extends mock<IChatWindowChat>() {
-						override readonly chat = constObservable(main);
-						override dispose() { }
-					}();
-				}
-				override dispose() { }
-			}(),
-		})));
+		disposables.add(
+			service.registerProvider(
+				upcastPartial<IChatWindowProvider>({
+					onDidRemoveChats: Event.None,
+					restoreEnabled: constObservable(false),
+					resolveContent: async () =>
+						new (class extends mock<IChatWindowContent>() {
+							// Both the default and the exact resolution give the main chat
+							override async resolveChat() {
+								return new (class extends mock<IChatWindowChat>() {
+									override readonly chat = constObservable(main);
+									override dispose() {}
+								})();
+							}
+							override dispose() {}
+						})()
+				})
+			)
+		);
 
 		const generic = service.open(main);
 		const exact = service.open(main, { exactChat: true });
@@ -1054,7 +1400,9 @@ suite('Chat window', () => {
 			isGoingAway: false,
 			chats,
 			openedChats: chats,
-			revealChat: () => { events.push('reveal'); },
+			revealChat: () => {
+				events.push('reveal');
+			}
 		});
 		windows.set([target], undefined);
 		Reflect.set(service, '_addChat', async () => {
@@ -1083,20 +1431,25 @@ suite('Chat window', () => {
 			await gate.p;
 			return undefined;
 		});
-		disposables.add(service.registerProvider(upcastPartial<IChatWindowProvider>({
-			onDidRemoveChats: Event.None,
-			restoreEnabled: constObservable(false),
-			resolveContent: async () => new class extends mock<IChatWindowContent>() {
-				// A session resolves to a chat of its own: the one that a window shows
-				override async resolveChat(resource: URI) {
-					return new class extends mock<IChatWindowChat>() {
-						override readonly chat = constObservable(resource.path === '/session-b' ? URI.parse('test:/b') : resource);
-						override dispose() { }
-					}();
-				}
-				override dispose() { }
-			}(),
-		})));
+		disposables.add(
+			service.registerProvider(
+				upcastPartial<IChatWindowProvider>({
+					onDidRemoveChats: Event.None,
+					restoreEnabled: constObservable(false),
+					resolveContent: async () =>
+						new (class extends mock<IChatWindowContent>() {
+							// A session resolves to a chat of its own: the one that a window shows
+							override async resolveChat(resource: URI) {
+								return new (class extends mock<IChatWindowChat>() {
+									override readonly chat = constObservable(resource.path === '/session-b' ? URI.parse('test:/b') : resource);
+									override dispose() {}
+								})();
+							}
+							override dispose() {}
+						})()
+				})
+			)
+		);
 
 		const slow = service.open(URI.parse('test:/x'));
 		await timeout(0);
@@ -1109,7 +1462,11 @@ suite('Chat window', () => {
 	});
 
 	test('a click in the chat of a group that is not the active one makes that chat the active chat of the window, so a link opens as a tab of its group', async () => {
-		const { service, events, windows: [target] } = createService(['a']);
+		const {
+			service,
+			events,
+			windows: [target]
+		} = createService(['a']);
 		await service.open(URI.parse('test:/c'), { window: target.window });
 		const [, cInput] = target.chat.group.testEditors;
 		const split = new TestGroup(events, 'split');
@@ -1123,28 +1480,49 @@ suite('Chat window', () => {
 		await service.open(URI.parse('test:/d'), { window: target.window, tabOf: clicked });
 
 		const names = (group: TestGroup) => group.testEditors.map(editor => (editor as ChatViewInput).chatResource.path);
-		assert.deepStrictEqual({ clicked: clicked.path, first: names(target.chat.group), split: names(split) }, { clicked: '/a', first: ['/c'], split: ['/a', '/d'] });
+		assert.deepStrictEqual(
+			{ clicked: clicked.path, first: names(target.chat.group), split: names(split) },
+			{ clicked: '/a', first: ['/c'], split: ['/a', '/d'] }
+		);
 	});
 
 	test('the chats of a window are stored in the order of its tabs, also after a chat opened as a tab of a chat that is not the last', async () => {
-		const { service, windows: [target] } = createService(['a']);
+		const {
+			service,
+			windows: [target]
+		} = createService(['a']);
 		target.chat.group.insertsAfterActive = true;
 		await service.open(URI.parse('test:/b'), { window: target.window });
 		// A click in `a`, the first tab, makes it the active tab
 		await target.chat.group.openEditor(target.input);
 		await service.open(URI.parse('test:/c'), { window: target.window, tabOf: URI.parse('test:/a') });
 
-		assert.deepStrictEqual({
-			tabs: target.chat.group.testEditors.map(input => (input as ChatViewInput).chatResource.path),
-			joined: target.window.chats.get().map(chat => chat.path),
-			stored: target.window.chatsInTabOrder().map(chat => chat.path),
-		}, { tabs: ['/a', '/c', '/b'], joined: ['/a', '/b', '/c'], stored: ['/a', '/c', '/b'] });
+		assert.deepStrictEqual(
+			{
+				tabs: target.chat.group.testEditors.map(input => (input as ChatViewInput).chatResource.path),
+				joined: target.window.chats.get().map(chat => chat.path),
+				stored: target.window.chatsInTabOrder().map(chat => chat.path)
+			},
+			{ tabs: ['/a', '/c', '/b'], joined: ['/a', '/b', '/c'], stored: ['/a', '/c', '/b'] }
+		);
 	});
 
 	test('chats restored into a group open behind the chat restored before them, so that their tabs are in the stored order', async () => {
-		const { service, windows: [target] } = createService(['a']);
+		const {
+			service,
+			windows: [target]
+		} = createService(['a']);
 		target.chat.group.insertsAfterActive = true;
-		const addChat = Reflect.get(service, '_addChat').bind(service) as (window: ChatWindow, chat: URI, options: unknown, group: unknown, opening: boolean, leaving: undefined, replacing: undefined, after: unknown) => Promise<unknown>;
+		const addChat = Reflect.get(service, '_addChat').bind(service) as (
+			window: ChatWindow,
+			chat: URI,
+			options: unknown,
+			group: unknown,
+			opening: boolean,
+			leaving: undefined,
+			replacing: undefined,
+			after: unknown
+		) => Promise<unknown>;
 		let previous: EditorInput = target.input;
 		for (const name of ['c', 'b']) {
 			await addChat(target.window, URI.parse(`test:/${name}`), { preserveFocus: true }, target.chat.group, true, undefined, undefined, previous);
@@ -1153,49 +1531,66 @@ suite('Chat window', () => {
 			await target.chat.group.openEditor(target.input);
 		}
 
-		assert.deepStrictEqual(target.chat.group.testEditors.map(input => (input as ChatViewInput).chatResource.path), ['/a', '/c', '/b']);
+		assert.deepStrictEqual(
+			target.chat.group.testEditors.map(input => (input as ChatViewInput).chatResource.path),
+			['/a', '/c', '/b']
+		);
 	});
 
 	/** The chats a window has, and the chats of the editors it shows: always the same ones. */
 	function chatsAndEditors({ window, chat }: { window: ChatWindow; chat: { group: TestGroup } }) {
 		return {
 			chats: window.chatsOfWindow.map(candidate => candidate.chat.get().path),
-			editors: chat.group.testEditors.map(editor => window.chatsOfWindow.find(candidate => candidate.input === editor)?.chat.get().path ?? 'not one of its chats'),
+			editors: chat.group.testEditors.map(
+				editor => window.chatsOfWindow.find(candidate => candidate.input === editor)?.chat.get().path ?? 'not one of its chats'
+			)
 		};
 	}
 
 	test('the last chat of a window dropped into another chat window whose view of it cannot replace the one that moved goes back to its window, which stays', async () => {
-		const { events, windows: [source, target] } = createService(['a', 'b']);
+		const {
+			events,
+			windows: [source, target]
+		} = createService(['a', 'b']);
 		target.chat.group.vetoClose = true;
 
 		source.chat.group.moveEditor(source.input, target.chat.group);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			target: chatsAndEditors(target),
-			source: chatsAndEditors(source),
-			events: events.filter(event => event.includes('window') || event.includes('takes')),
-		}, {
-			target: { chats: ['/b'], editors: ['/b'] },
-			source: { chats: ['/a'], editors: ['/a'] },
-			events: ['b takes /a'],
-		});
+		assert.deepStrictEqual(
+			{
+				target: chatsAndEditors(target),
+				source: chatsAndEditors(source),
+				events: events.filter(event => event.includes('window') || event.includes('takes'))
+			},
+			{
+				target: { chats: ['/b'], editors: ['/b'] },
+				source: { chats: ['/a'], editors: ['/a'] },
+				events: ['b takes /a']
+			}
+		);
 	});
 
-	test('the last chat of a window dropped into another chat window that does not open its view of it is not one of that window\'s chats: it shows in a chat window of its own again', async () => {
-		const { events, windows: [source, target] } = createService(['a', 'b']);
+	test(`the last chat of a window dropped into another chat window that does not open its view of it is not one of that window's chats: it shows in a chat window of its own again`, async () => {
+		const {
+			events,
+			windows: [source, target]
+		} = createService(['a', 'b']);
 		target.chat.group.refuseOpen = true;
 
 		source.chat.group.moveEditor(source.input, target.chat.group);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			target: chatsAndEditors(target),
-			events: events.filter(event => event.includes('window') || event.includes('takes')),
-		}, {
-			target: { chats: ['/b'], editors: ['/b'] },
-			events: ['b takes /a', 'close window a', 'new window /a'],
-		});
+		assert.deepStrictEqual(
+			{
+				target: chatsAndEditors(target),
+				events: events.filter(event => event.includes('window') || event.includes('takes'))
+			},
+			{
+				target: { chats: ['/b'], editors: ['/b'] },
+				events: ['b takes /a', 'close window a', 'new window /a']
+			}
+		);
 	});
 
 	/** Runs `run`, with the errors it reports, rather than failing the test with them. */
@@ -1213,7 +1608,10 @@ suite('Chat window', () => {
 
 	for (const outcome of ['refused', 'rejected'] as const) {
 		test(`the last chat of a window dropped into another chat window whose own chat the user closes while its view of the chat opens, which is then ${outcome}: the other window goes away with no chat left, and the chat shows in a new chat window of its own`, async () => {
-			const { events, windows: [source, target] } = createService(['a', 'b']);
+			const {
+				events,
+				windows: [source, target]
+			} = createService(['a', 'b']);
 			const opening = new DeferredPromise<void>();
 			target.chat.group.beforeOpen = () => opening.p;
 
@@ -1231,20 +1629,26 @@ suite('Chat window', () => {
 				await timeout(0);
 			});
 
-			assert.deepStrictEqual({
-				targetGoingAway: target.window.isGoingAway,
-				reported,
-				events: events.filter(event => event.includes('window') || event.includes('takes')),
-			}, {
-				targetGoingAway: true,
-				reported: outcome === 'rejected' ? ['open failed'] : [],
-				events: ['b takes /a', 'close window b', 'close window a', 'new window /a'],
-			});
+			assert.deepStrictEqual(
+				{
+					targetGoingAway: target.window.isGoingAway,
+					reported,
+					events: events.filter(event => event.includes('window') || event.includes('takes'))
+				},
+				{
+					targetGoingAway: true,
+					reported: outcome === 'rejected' ? ['open failed'] : [],
+					events: ['b takes /a', 'close window b', 'close window a', 'new window /a']
+				}
+			);
 		});
 	}
 
 	test('the last chat of a window dropped into another chat window, which drops it as the user closed its own chat meanwhile but cannot close, as an editor in it cannot move to the main window: it stays open, empty, without claiming the chat, which shows in a new chat window of its own', async () => {
-		const { events, windows: [source, target] } = createService(['a', 'b']);
+		const {
+			events,
+			windows: [source, target]
+		} = createService(['a', 'b']);
 		target.main.group.open(disposables.add(new ImmovableInput()));
 		const opening = new DeferredPromise<void>();
 		target.chat.group.beforeOpen = () => opening.p;
@@ -1256,55 +1660,78 @@ suite('Chat window', () => {
 		opening.complete();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			targetGoingAway: target.window.isGoingAway,
-			targetChats: target.window.chats.get().map(chat => chat.path),
-			events: events.filter(event => event.includes('window') || event.includes('takes')),
-		}, {
-			targetGoingAway: false,
-			targetChats: [],
-			events: ['b takes /a', 'close window a', 'new window /a'],
-		});
+		assert.deepStrictEqual(
+			{
+				targetGoingAway: target.window.isGoingAway,
+				targetChats: target.window.chats.get().map(chat => chat.path),
+				events: events.filter(event => event.includes('window') || event.includes('takes'))
+			},
+			{
+				targetGoingAway: false,
+				targetChats: [],
+				events: ['b takes /a', 'close window a', 'new window /a']
+			}
+		);
 	});
 
-	test('the last chat of a window dropped into another chat window that fails to open its view of it is not one of that window\'s chats: it shows in a chat window of its own again, and the failure is reported', async () => {
-		const { events, windows: [source, target] } = createService(['a', 'b']);
-		target.chat.group.beforeOpen = () => { throw new Error('open failed'); };
+	test(`the last chat of a window dropped into another chat window that fails to open its view of it is not one of that window's chats: it shows in a chat window of its own again, and the failure is reported`, async () => {
+		const {
+			events,
+			windows: [source, target]
+		} = createService(['a', 'b']);
+		target.chat.group.beforeOpen = () => {
+			throw new Error('open failed');
+		};
 
 		const reported = await withReportedErrors(async () => {
 			source.chat.group.moveEditor(source.input, target.chat.group);
 			await timeout(0);
 		});
 
-		assert.deepStrictEqual({
-			target: chatsAndEditors(target),
-			reported,
-			events: events.filter(event => event.includes('window') || event.includes('takes')),
-		}, {
-			target: { chats: ['/b'], editors: ['/b'] },
-			reported: ['open failed'],
-			events: ['b takes /a', 'close window a', 'new window /a'],
-		});
+		assert.deepStrictEqual(
+			{
+				target: chatsAndEditors(target),
+				reported,
+				events: events.filter(event => event.includes('window') || event.includes('takes'))
+			},
+			{
+				target: { chats: ['/b'], editors: ['/b'] },
+				reported: ['open failed'],
+				events: ['b takes /a', 'close window a', 'new window /a']
+			}
+		);
 	});
 
 	test('the last chat of a window dropped into another chat window that goes away as it takes the chat over is not taken over: it shows in a chat window of its own again', async () => {
-		const { events, windows: [source, target] } = createService(['a', 'b']);
-		target.chat.group.beforeOpen = () => { target.window.close(); };
+		const {
+			events,
+			windows: [source, target]
+		} = createService(['a', 'b']);
+		target.chat.group.beforeOpen = () => {
+			target.window.close();
+		};
 
 		source.chat.group.moveEditor(source.input, target.chat.group);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			targetGoingAway: target.window.isGoingAway,
-			events: events.filter(event => event.includes('window') || event.includes('takes')),
-		}, {
-			targetGoingAway: true,
-			events: ['b takes /a', 'close window b', 'close window a', 'new window /a'],
-		});
+		assert.deepStrictEqual(
+			{
+				targetGoingAway: target.window.isGoingAway,
+				events: events.filter(event => event.includes('window') || event.includes('takes'))
+			},
+			{
+				targetGoingAway: true,
+				events: ['b takes /a', 'close window b', 'close window a', 'new window /a']
+			}
+		);
 	});
 
 	test('a window whose last chat closed is going away: it shows the chat nowhere, so opening the chat in it opens a window of its own', async () => {
-		const { service, events, windows: [source] } = createService(['a']);
+		const {
+			service,
+			events,
+			windows: [source]
+		} = createService(['a']);
 		const before = await service.open(URI.parse('test:/a'));
 
 		await source.chat.group.closeEditor(source.input);
@@ -1312,29 +1739,48 @@ suite('Chat window', () => {
 		await service.open(URI.parse('test:/a'), { window: source.window, preserveFocus: true });
 		await timeout(0);
 
-		assert.deepStrictEqual({ revealedBefore: before === source.window, goingAway, events: events.filter(event => event.startsWith('new window') || event.startsWith('close window')) }, {
-			revealedBefore: true,
-			goingAway: true,
-			events: ['new window /a', 'close window a'],
-		});
+		assert.deepStrictEqual(
+			{
+				revealedBefore: before === source.window,
+				goingAway,
+				events: events.filter(event => event.startsWith('new window') || event.startsWith('close window'))
+			},
+			{
+				revealedBefore: true,
+				goingAway: true,
+				events: ['new window /a', 'close window a']
+			}
+		);
 	});
 
 	for (const shownAs of ['itself', 'another chat'] as const) {
 		test(`opening a chat that a window shows already, as ${shownAs}, reveals that window: only a restore also opens the chats beside it there, in their order after its others and without focus, and the window keeps its chat active`, async () => {
 			const open = async (restore: boolean) => {
-				const { service, events, windows: [a] } = createService(['a']);
+				const {
+					service,
+					events,
+					windows: [a]
+				} = createService(['a']);
 				if (shownAs === 'another chat') {
 					// The provider resolves the chat as the one the window shows
-					const content = new class extends mock<IChatWindowContent>() {
+					const content = new (class extends mock<IChatWindowContent>() {
 						override async resolveChat() {
-							return new class extends mock<IChatWindowChat>() {
+							return new (class extends mock<IChatWindowChat>() {
 								override readonly chat = constObservable(URI.parse('test:/a'));
-								override dispose() { }
-							}();
+								override dispose() {}
+							})();
 						}
-						override dispose() { }
-					}();
-					disposables.add(service.registerProvider(upcastPartial<IChatWindowProvider>({ onDidRemoveChats: Event.None, restoreEnabled: constObservable(false), resolveContent: async () => content })));
+						override dispose() {}
+					})();
+					disposables.add(
+						service.registerProvider(
+							upcastPartial<IChatWindowProvider>({
+								onDidRemoveChats: Event.None,
+								restoreEnabled: constObservable(false),
+								resolveContent: async () => content
+							})
+						)
+					);
 				}
 				// As a group opens editors: beside the active one, which stays active for one opened inactive; behind its chat, a tab of another editor
 				a.chat.group.insertsAfterActive = true;
@@ -1342,27 +1788,48 @@ suite('Chat window', () => {
 				a.chat.group.testEditors.push(disposables.add(new TestInput()));
 				await a.chat.group.openEditor(a.input);
 				events.length = 0;
-				await service.open(URI.parse(shownAs === 'itself' ? 'test:/a' : 'test:/alias'), { preserveFocus: true, chats: [URI.parse('test:/x'), URI.parse('test:/y')], restoreChatsOnReveal: restore });
+				await service.open(URI.parse(shownAs === 'itself' ? 'test:/a' : 'test:/alias'), {
+					preserveFocus: true,
+					chats: [URI.parse('test:/x'), URI.parse('test:/y')],
+					restoreChatsOnReveal: restore
+				});
 				return {
 					taken: events.filter(event => event.includes(' takes ')),
 					chats: a.window.chats.get().map(chat => chat.path),
-					tabs: a.chat.group.getEditors().map(editor => editor instanceof ChatViewInput ? editor.chatResource.path : 'other'),
+					tabs: a.chat.group.getEditors().map(editor => (editor instanceof ChatViewInput ? editor.chatResource.path : 'other')),
 					active: a.window.chat.get()?.path,
-					activeTab: a.chat.group.activeEditor === a.input,
+					activeTab: a.chat.group.activeEditor === a.input
 				};
 			};
 
-			assert.deepStrictEqual({ byDefault: await open(false), restoring: await open(true) }, {
-				byDefault: { taken: [], chats: ['/a'], tabs: ['/a', 'other'], active: '/a', activeTab: true },
-				restoring: { taken: ['a takes /x', 'a takes /y'], chats: ['/a', '/x', '/y'], tabs: ['/a', 'other', '/x', '/y'], active: '/a', activeTab: true },
-			});
+			assert.deepStrictEqual(
+				{ byDefault: await open(false), restoring: await open(true) },
+				{
+					byDefault: { taken: [], chats: ['/a'], tabs: ['/a', 'other'], active: '/a', activeTab: true },
+					restoring: {
+						taken: ['a takes /x', 'a takes /y'],
+						chats: ['/a', '/x', '/y'],
+						tabs: ['/a', 'other', '/x', '/y'],
+						active: '/a',
+						activeTab: true
+					}
+				}
+			);
 		});
 	}
 
 	test('a chat a window takes is one of its opened chats once its editor opened there, not while that opens, though it is one of its chats meanwhile, as before, so opening it finds it there; one whose editor fails to open, or whose open is refused, never is', async () => {
-		const { service, events, windows: [a] } = createService(['a']);
+		const {
+			service,
+			events,
+			windows: [a]
+		} = createService(['a']);
 		const seen: string[][] = [];
-		disposables.add(autorun(reader => { seen.push(a.window.openedChats.read(reader).map(chat => chat.path)); }));
+		disposables.add(
+			autorun(reader => {
+				seen.push(a.window.openedChats.read(reader).map(chat => chat.path));
+			})
+		);
 		const opening = new DeferredPromise<void>();
 		const reached = new DeferredPromise<{ chats: string[]; opened: string[] }>();
 		a.chat.group.beforeOpen = async editor => {
@@ -1380,21 +1847,35 @@ suite('Chat window', () => {
 		let whileOpening: { chats: string[]; opened: string[] } | undefined;
 		let openedAgainIn: IChatWindow | undefined;
 		const reported = await withReportedErrors(async () => {
-			const restoring = service.open(URI.parse('test:/a'), { preserveFocus: true, chats: ['failing', 'refused', 'slow'].map(name => URI.parse(`test:/${name}`)), restoreChatsOnReveal: true });
+			const restoring = service.open(URI.parse('test:/a'), {
+				preserveFocus: true,
+				chats: ['failing', 'refused', 'slow'].map(name => URI.parse(`test:/${name}`)),
+				restoreChatsOnReveal: true
+			});
 			whileOpening = await reached.p;
 			openedAgainIn = await service.open(URI.parse('test:/slow'), { preserveFocus: true });
 			opening.complete();
 			await restoring;
 		});
 
-		assert.deepStrictEqual({ seen, whileOpening, openedAgainThere: openedAgainIn === a.window, newWindows: events.filter(event => event.startsWith('new window')), chats: a.window.chats.get().map(chat => chat.path), reported }, {
-			seen: [['/a'], ['/a', '/slow']],
-			whileOpening: { chats: ['/a', '/slow'], opened: ['/a'] },
-			openedAgainThere: true,
-			newWindows: [],
-			chats: ['/a', '/slow'],
-			reported: ['open failed'],
-		});
+		assert.deepStrictEqual(
+			{
+				seen,
+				whileOpening,
+				openedAgainThere: openedAgainIn === a.window,
+				newWindows: events.filter(event => event.startsWith('new window')),
+				chats: a.window.chats.get().map(chat => chat.path),
+				reported
+			},
+			{
+				seen: [['/a'], ['/a', '/slow']],
+				whileOpening: { chats: ['/a', '/slow'], opened: ['/a'] },
+				openedAgainThere: true,
+				newWindows: [],
+				chats: ['/a', '/slow'],
+				reported: ['open failed']
+			}
+		);
 	});
 
 	/** Opens `test:/slow` in the window of `a`, whose editor opens there once `opened` is called; resolves as it starts opening. */
@@ -1413,19 +1894,28 @@ suite('Chat window', () => {
 		};
 	}
 
-	test('while the editor of a chat a window takes opens, moving the window\'s chats to the main window asks the provider about that chat too and moves it, as before', async () => {
-		const { service, windows: [a] } = createService(['a']);
+	test(`while the editor of a chat a window takes opens, moving the window's chats to the main window asks the provider about that chat too and moves it, as before`, async () => {
+		const {
+			service,
+			windows: [a]
+		} = createService(['a']);
 		const asked: string[][] = [];
 		const moved: string[][] = [];
-		disposables.add(service.registerProvider(upcastPartial<IChatWindowProvider>({
-			onDidRemoveChats: Event.None,
-			restoreEnabled: constObservable(false),
-			moveVeto: chats => {
-				asked.push(chats.map(chat => chat.path));
-				return undefined;
-			},
-			moveToMainWindow: async chats => { moved.push(chats.map(chat => chat.path)); },
-		})));
+		disposables.add(
+			service.registerProvider(
+				upcastPartial<IChatWindowProvider>({
+					onDidRemoveChats: Event.None,
+					restoreEnabled: constObservable(false),
+					moveVeto: chats => {
+						asked.push(chats.map(chat => chat.path));
+						return undefined;
+					},
+					moveToMainWindow: async chats => {
+						moved.push(chats.map(chat => chat.path));
+					}
+				})
+			)
+		);
 		const opened = await startOpeningSlowly(service, a);
 
 		await service.moveToMainWindow(a.window);
@@ -1435,11 +1925,22 @@ suite('Chat window', () => {
 	});
 
 	test('while the editor of a chat a window takes opens, reopening the window in a window of its own, as moving its chat out does, takes that chat along, as before', async () => {
-		const { service, instantiationService, windows: [a] } = createService(['a']);
+		const {
+			service,
+			instantiationService,
+			windows: [a]
+		} = createService(['a']);
 		const opened = await startOpeningSlowly(service, a);
 		const reopened: string[][] = [];
 
-		await reopenChatWindow(a.window, instantiationService, async (chat, options) => { reopened.push([chat.path, ...(options.chats ?? []).map(other => other.path)]); }, { chatPart: undefined, createdParts: [] });
+		await reopenChatWindow(
+			a.window,
+			instantiationService,
+			async (chat, options) => {
+				reopened.push([chat.path, ...(options.chats ?? []).map(other => other.path)]);
+			},
+			{ chatPart: undefined, createdParts: [] }
+		);
 		await opened();
 
 		assert.deepStrictEqual(reopened, [['/a', '/slow']]);
@@ -1465,12 +1966,15 @@ suite('Chat window', () => {
 		const afterFailure = { events: [...events], closingStates: [...closingStates] };
 		const closed = window.close();
 
-		assert.deepStrictEqual({ afterFailure, closed, events, closingStates }, {
-			afterFailure: { events: ['close main', 'close chat'], closingStates: [true, false] },
-			closed: true,
-			events: ['close main', 'close chat', 'close main', 'close chat', 'will close', 'close window', 'closed'],
-			closingStates: [true, false, true],
-		});
+		assert.deepStrictEqual(
+			{ afterFailure, closed, events, closingStates },
+			{
+				afterFailure: { events: ['close main', 'close chat'], closingStates: [true, false] },
+				closed: true,
+				events: ['close main', 'close chat', 'close main', 'close chat', 'will close', 'close window', 'closed'],
+				closingStates: [true, false, true]
+			}
+		);
 	});
 
 	test('an editor beside the chat in the chat part moves into the main part before the parts close, so that the chat part closes without asking', () => {
@@ -1480,7 +1984,10 @@ suite('Chat window', () => {
 
 		const closed = window.close();
 
-		assert.deepStrictEqual({ closed, events }, { closed: true, events: ['move to main', 'close main', 'close chat', 'will close', 'close window', 'closed'] });
+		assert.deepStrictEqual(
+			{ closed, events },
+			{ closed: true, events: ['move to main', 'close main', 'close chat', 'will close', 'close window', 'closed'] }
+		);
 	});
 
 	test('as it closes, what shows in its parts can leave the window once nothing keeps it open, after editors beside the chat moved into the main part and before the main part closes; not while an editor beside the chat cannot leave', () => {
@@ -1497,10 +2004,13 @@ suite('Chat window', () => {
 		closing.window.close();
 		kept.window.close();
 
-		assert.deepStrictEqual({ closing: closing.events, kept: kept.events }, {
-			closing: ['move to main', 'will close parts', 'close main', 'close chat', 'will close', 'close window', 'closed'],
-			kept: [],
-		});
+		assert.deepStrictEqual(
+			{ closing: closing.events, kept: kept.events },
+			{
+				closing: ['move to main', 'will close parts', 'close main', 'close chat', 'will close', 'close window', 'closed'],
+				kept: []
+			}
+		);
 	});
 
 	test('the window stays as it was, none of its parts closed, while an editor beside the chat cannot leave the chat part', () => {
@@ -1512,13 +2022,16 @@ suite('Chat window', () => {
 
 		const closed = window.close();
 
-		assert.deepStrictEqual({ closed, events, chatShows: chat.group.contains(chatInput), besideChat: beside.contains(file), mainGroups: main.part.groups.length }, {
-			closed: false,
-			events: [],
-			chatShows: true,
-			besideChat: true,
-			mainGroups: 1,
-		});
+		assert.deepStrictEqual(
+			{ closed, events, chatShows: chat.group.contains(chatInput), besideChat: beside.contains(file), mainGroups: main.part.groups.length },
+			{
+				closed: false,
+				events: [],
+				chatShows: true,
+				besideChat: true,
+				mainGroups: 1
+			}
+		);
 	});
 
 	test('while an editor of the window cannot move to the main window, closing it does nothing at all but say why: no editor moves or closes, also not those that would close without asking', () => {
@@ -1532,13 +2045,22 @@ suite('Chat window', () => {
 
 		const closed = window.close();
 
-		assert.deepStrictEqual({ closed, events, closingStates, main: [main.group.contains(clean), main.group.contains(immovable)], chat: [chat.group.contains(chatInput), chat.group.contains(tab)] }, {
-			closed: false,
-			events: ['veto cannot move'],
-			closingStates: [],
-			main: [true, true],
-			chat: [true, true],
-		});
+		assert.deepStrictEqual(
+			{
+				closed,
+				events,
+				closingStates,
+				main: [main.group.contains(clean), main.group.contains(immovable)],
+				chat: [chat.group.contains(chatInput), chat.group.contains(tab)]
+			},
+			{
+				closed: false,
+				events: ['veto cannot move'],
+				closingStates: [],
+				main: [true, true],
+				chat: [true, true]
+			}
+		);
 	});
 
 	test('the chat moving out of the window, such as into an editor window, leaves its group, with the tabs beside it, to open it with again: the chat goes back into that group', () => {
@@ -1548,7 +2070,10 @@ suite('Chat window', () => {
 		const elsewhere = createPart([], 'elsewhere');
 		chat.group.moveEditor(chatInput, elsewhere.group);
 
-		assert.deepStrictEqual({ events, captured: window.captureChatPart() }, { events: ['move to elsewhere', 'moved out'], captured: { state: { groups: [2] }, chatGroup: 0 } });
+		assert.deepStrictEqual(
+			{ events, captured: window.captureChatPart() },
+			{ events: ['move to elsewhere', 'moved out'], captured: { state: { groups: [2] }, chatGroup: 0 } }
+		);
 	});
 
 	test('the chat moving out of the window alone in its group, which then goes away, leaves the groups split beside it to open it with again', () => {
@@ -1560,7 +2085,10 @@ suite('Chat window', () => {
 		// Its group, empty, goes away, as empty groups close
 		chat.part.groups.splice(chat.part.groups.indexOf(chat.group), 1);
 
-		assert.deepStrictEqual({ events, captured: window.captureChatPart() }, { events: ['move to elsewhere', 'moved out'], captured: { state: { groups: [1, 1] }, chatGroup: 0 } });
+		assert.deepStrictEqual(
+			{ events, captured: window.captureChatPart() },
+			{ events: ['move to elsewhere', 'moved out'], captured: { state: { groups: [1, 1] }, chatGroup: 0 } }
+		);
 	});
 
 	test('the part that holds its terminals keeps the window open for another editor there that cannot move to the main window, but not for its terminals, which go to the panel', () => {
@@ -1573,13 +2101,16 @@ suite('Chat window', () => {
 			return result;
 		};
 
-		assert.deepStrictEqual({
-			other: close(disposables.add(new ImmovableInput())),
-			terminal: close(disposables.add(new ImmovableTerminalInput())),
-		}, {
-			other: { closed: false, closedWindow: false },
-			terminal: { closed: true, closedWindow: true },
-		});
+		assert.deepStrictEqual(
+			{
+				other: close(disposables.add(new ImmovableInput())),
+				terminal: close(disposables.add(new ImmovableTerminalInput()))
+			},
+			{
+				other: { closed: false, closedWindow: false },
+				terminal: { closed: true, closedWindow: true }
+			}
+		);
 	});
 
 	test('the chat moving out of a window that cannot close, such as for an editor that cannot move to the main window, goes back into its group once the move is done, rather than out of the window', async () => {
@@ -1588,10 +2119,13 @@ suite('Chat window', () => {
 		chat.group.moveEditor(chatInput, elsewhere.group);
 		await timeout(0);
 
-		assert.deepStrictEqual({ events, chat: chat.group.contains(chatInput), elsewhere: elsewhere.group.contains(chatInput) }, { events: ['move to elsewhere', 'veto cannot move', 'move to chat'], chat: true, elsewhere: false });
+		assert.deepStrictEqual(
+			{ events, chat: chat.group.contains(chatInput), elsewhere: elsewhere.group.contains(chatInput) },
+			{ events: ['move to elsewhere', 'veto cannot move', 'move to chat'], chat: true, elsewhere: false }
+		);
 	});
 
-	test('the chat\'s group moving to another window, which opens the chat there and closes it in the group it leaves rather than moving it, takes the chat out of the window, with the tabs beside it and the groups split beside it, rather than closing the window', async () => {
+	test(`the chat's group moving to another window, which opens the chat there and closes it in the group it leaves rather than moving it, takes the chat out of the window, with the tabs beside it and the groups split beside it, rather than closing the window`, async () => {
 		const { window, chat, elsewhere, chatInput, events } = createWindow();
 		chat.group.open(editor());
 		await chat.group.openEditor(chatInput);
@@ -1600,16 +2134,22 @@ suite('Chat window', () => {
 		chat.moveGroupOut(chat.group, elsewhere.group);
 		await timeout(0);
 
-		assert.deepStrictEqual({ events, captured: window.captureChatPart() }, { events: ['moved out'], captured: { state: { groups: [2, 1] }, chatGroup: 0 } });
+		assert.deepStrictEqual(
+			{ events, captured: window.captureChatPart() },
+			{ events: ['moved out'], captured: { state: { groups: [2, 1] }, chatGroup: 0 } }
+		);
 	});
 
-	test('the chat\'s group merging into a group of another window, such as a new one, moves its editors one by one: the tabs ahead of the chat still go back with it', () => {
+	test(`the chat's group merging into a group of another window, such as a new one, moves its editors one by one: the tabs ahead of the chat still go back with it`, () => {
 		const { window, chat, elsewhere, chatInput, events } = createWindow();
 		const tab = editor();
 		chat.group.open(tab);
 		chat.group.moveEditors([{ editor: tab }, { editor: chatInput }], elsewhere.group);
 
-		assert.deepStrictEqual({ events, captured: window.captureChatPart() }, { events: ['move to elsewhere', 'move to elsewhere', 'moved out'], captured: { state: { groups: [2] }, chatGroup: 0 } });
+		assert.deepStrictEqual(
+			{ events, captured: window.captureChatPart() },
+			{ events: ['move to elsewhere', 'move to elsewhere', 'moved out'], captured: { state: { groups: [2] }, chatGroup: 0 } }
+		);
 	});
 
 	test('the chat moved into another part of the window, such as its main part, no longer has the chat part as it left it to open the window with', () => {
@@ -1629,7 +2169,10 @@ suite('Chat window', () => {
 
 		const closed = window.close();
 
-		assert.deepStrictEqual({ closed, events, closingStates, main: main.group.contains(clean), other: other.group.contains(immovable) }, { closed: false, events: ['veto cannot move'], closingStates: [], main: true, other: true });
+		assert.deepStrictEqual(
+			{ closed, events, closingStates, main: main.group.contains(clean), other: other.group.contains(immovable) },
+			{ closed: false, events: ['veto cannot move'], closingStates: [], main: true, other: true }
+		);
 	});
 
 	test('closing a window that shows only its chat, with an editor beside the chat, changes neither its mode, nor what is remembered for it, nor the default of new windows', () => {
@@ -1640,7 +2183,10 @@ suite('Chat window', () => {
 
 		const closed = window.close();
 
-		assert.deepStrictEqual({ closed, mode: state.layoutMode.get(), remembered: remembered.length, defaults: new ChatWindowDefaults(storage).getLayoutMode() }, { closed: true, ...before });
+		assert.deepStrictEqual(
+			{ closed, mode: state.layoutMode.get(), remembered: remembered.length, defaults: new ChatWindowDefaults(storage).getLayoutMode() },
+			{ closed: true, ...before }
+		);
 	});
 
 	test('when an editor beside the chat cannot move, the window stays as it was: the editors that moved go back beside the chat, and its mode stays', () => {
@@ -1656,13 +2202,22 @@ suite('Chat window', () => {
 
 		const closed = window.close();
 
-		assert.deepStrictEqual({ closed, besideChat: [beside.contains(movable), beside.contains(immovable)], inMain: main.group.contains(movable), mode: state.layoutMode.get(), events }, {
-			closed: false,
-			besideChat: [true, true],
-			inMain: false,
-			mode,
-			events: ['move to main', 'move to chat 2'],
-		});
+		assert.deepStrictEqual(
+			{
+				closed,
+				besideChat: [beside.contains(movable), beside.contains(immovable)],
+				inMain: main.group.contains(movable),
+				mode: state.layoutMode.get(),
+				events
+			},
+			{
+				closed: false,
+				besideChat: [true, true],
+				inMain: false,
+				mode,
+				events: ['move to main', 'move to chat 2']
+			}
+		);
 	});
 
 	test('its parts closing as its window unloads neither close it again nor change its layout', async () => {
@@ -1689,11 +2244,14 @@ suite('Chat window', () => {
 		window.close();
 		window.willUnload();
 
-		assert.deepStrictEqual({ created, closedPart: window.terminalsPart.get(), events }, {
-			created: true,
-			closedPart: undefined,
-			events: ['create terminals', 'close main', 'close chat', 'will close', 'close terminals', 'close window', 'closed'],
-		});
+		assert.deepStrictEqual(
+			{ created, closedPart: window.terminalsPart.get(), events },
+			{
+				created: true,
+				closedPart: undefined,
+				events: ['create terminals', 'close main', 'close chat', 'will close', 'close terminals', 'close window', 'closed']
+			}
+		);
 	});
 
 	test('its terminals stay when a close does not happen, and leave the window as it unloads', () => {
@@ -1716,7 +2274,7 @@ suite('Chat window', () => {
 		assert.deepStrictEqual(events, ['focus window', 'focus chat', 'focus window', 'focus main']);
 	});
 
-	test('the chat\'s editor moves between the groups of its part, such as when the part splits, and still closes the window when it closes there', async () => {
+	test(`the chat's editor moves between the groups of its part, such as when the part splits, and still closes the window when it closes there`, async () => {
 		const { chat, chatInput, events } = createWindow();
 		const split = chat.addGroup();
 		split.testEditors.push(chatInput);
@@ -1728,7 +2286,7 @@ suite('Chat window', () => {
 		assert.deepStrictEqual({ afterMove, events }, { afterMove: [], events: ['close main', 'close chat', 'will close', 'close window', 'closed'] });
 	});
 
-	test('the chat\'s editor merged into the main part is still the window: closing it there closes the window, and moving it out of the window from there takes the chat out', async () => {
+	test(`the chat's editor merged into the main part is still the window: closing it there closes the window, and moving it out of the window from there takes the chat out`, async () => {
 		const merge = () => {
 			const created = createWindow();
 			created.main.group.open(created.chatInput);
@@ -1742,14 +2300,17 @@ suite('Chat window', () => {
 		const movedOut = merge();
 		movedOut.main.group.fireCloseEditor(movedOut.chatInput, EditorCloseContext.MOVE);
 
-		assert.deepStrictEqual({ afterMerge, closed: closed.events, movedOut: movedOut.events }, {
-			afterMerge: [],
-			closed: ['close main', 'close chat', 'will close', 'close window', 'closed'],
-			movedOut: ['moved out'],
-		});
+		assert.deepStrictEqual(
+			{ afterMerge, closed: closed.events, movedOut: movedOut.events },
+			{
+				afterMerge: [],
+				closed: ['close main', 'close chat', 'will close', 'close window', 'closed'],
+				movedOut: ['moved out']
+			}
+		);
 	});
 
-	test('the chat\'s editor merged into a part the window created is still the window: closing it there closes the window, and moving it out from there takes the chat out', async () => {
+	test(`the chat's editor merged into a part the window created is still the window: closing it there closes the window, and moving it out from there takes the chat out`, async () => {
 		const merge = () => {
 			const created = createWindow({ otherPart: true });
 			created.other.group.open(created.chatInput);
@@ -1763,11 +2324,14 @@ suite('Chat window', () => {
 		const movedOut = merge();
 		movedOut.other.group.fireCloseEditor(movedOut.chatInput, EditorCloseContext.MOVE);
 
-		assert.deepStrictEqual({ afterMerge, closed: closed.events, movedOut: movedOut.events }, {
-			afterMerge: [],
-			closed: ['close main', 'close chat', 'will close', 'close window', 'closed'],
-			movedOut: ['moved out'],
-		});
+		assert.deepStrictEqual(
+			{ afterMerge, closed: closed.events, movedOut: movedOut.events },
+			{
+				afterMerge: [],
+				closed: ['close main', 'close chat', 'will close', 'close window', 'closed'],
+				movedOut: ['moved out']
+			}
+		);
 	});
 
 	test('focusing it shows and focuses the chat, also where another editor beside it, as a tab, shows', () => {
@@ -1781,7 +2345,7 @@ suite('Chat window', () => {
 	test('a layout that shows the chat shows it where another editor beside it, as a tab, shows; one that shows only the main part does not', () => {
 		const { window, chat, chatInput } = createWindow();
 		const tab = editor();
-		const active = () => chat.group.activeEditor === chatInput ? 'chat' : 'tab';
+		const active = () => (chat.group.activeEditor === chatInput ? 'chat' : 'tab');
 		chat.group.open(tab);
 		window.setLayoutMode(ChatWindowLayoutMode.EditorOnly);
 		const editorOnly = active();
@@ -1794,32 +2358,49 @@ suite('Chat window', () => {
 		assert.deepStrictEqual({ editorOnly, chatOnly, sideBySide }, { editorOnly: 'tab', chatOnly: 'chat', sideBySide: 'chat' });
 	});
 
-	test('the groups of its chat part look as those of its main part, but for the header of the chat\'s group while the chat shows, as the chat shows its own, and for the Add Tab menu, which adds to the main part', () => {
+	test(`the groups of its chat part look as those of its main part, but for the header of the chat's group while the chat shows, as the chat shows its own, and for the Add Tab menu, which adds to the main part`, () => {
 		const chatInput = editor();
 		const other = editor();
 		const headerPrimary = new MenuId('test.chatPart.headerPrimary');
 		const tabsBarAddTab = new MenuId('test.chatPart.tabsBarAddTab');
-		const options = getChatPartGroupViewOptions({ menuIds: { headerPrimary, tabsBarAddTab }, showHeader: true, useModernUITabs: true }, candidate => candidate === chatInput);
+		const options = getChatPartGroupViewOptions(
+			{ menuIds: { headerPrimary, tabsBarAddTab }, showHeader: true, useModernUITabs: true },
+			candidate => candidate === chatInput
+		);
 
-		assert.deepStrictEqual({
-			menuIds: options?.menuIds,
-			showHeader: options?.showHeader,
-			useModernUITabs: options?.useModernUITabs,
-			chat: options?.showHeaderFor?.(chatInput),
-			other: options?.showHeaderFor?.(other),
-			withoutMainPartOptions: getChatPartGroupViewOptions(undefined, candidate => candidate === chatInput),
-		}, { menuIds: { headerPrimary }, showHeader: true, useModernUITabs: true, chat: false, other: true, withoutMainPartOptions: undefined });
+		assert.deepStrictEqual(
+			{
+				menuIds: options?.menuIds,
+				showHeader: options?.showHeader,
+				useModernUITabs: options?.useModernUITabs,
+				chat: options?.showHeaderFor?.(chatInput),
+				other: options?.showHeaderFor?.(other),
+				withoutMainPartOptions: getChatPartGroupViewOptions(undefined, candidate => candidate === chatInput)
+			},
+			{ menuIds: { headerPrimary }, showHeader: true, useModernUITabs: true, chat: false, other: true, withoutMainPartOptions: undefined }
+		);
 	});
 
 	test('the tabs of its chat part, of chats with long titles, are all as wide, at most as an editor tab is by default, whatever sizing editor tabs have and as the options of its main part change; the tabs of other parts size as editor tabs do', async () => {
 		const store = disposables.add(new DisposableStore());
-		const instantiationService = workbenchInstantiationService({ configurationService: () => new TestConfigurationService({ workbench: { editor: { tabSizing: 'shrink', tabSizingFixedMinWidth: 50, tabSizingFixedMaxWidth: 300 } } }) }, store);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({ workbench: { editor: { tabSizing: 'shrink', tabSizingFixedMinWidth: 50, tabSizingFixedMaxWidth: 300 } } })
+			},
+			store
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, store);
 		const createPart = (label: string) => {
 			const container = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 			const part = parts.createEditorPart({ container, label });
-			store.add(toDisposable(() => { part.close(); container.remove(); }));
+			store.add(
+				toDisposable(() => {
+					part.close();
+					container.remove();
+				})
+			);
 			return part;
 		};
 		const mainPart = createPart('Editor');
@@ -1835,13 +2416,16 @@ suite('Chat window', () => {
 		mainPartOptions.set({ showTabs: 'single', tabSizing: 'fit' }, undefined);
 		const afterMainPartOptionsChange = sizing(chatPart);
 
-		assert.deepStrictEqual({ initial, afterMainPartOptionsChange }, {
-			initial: {
-				main: { showTabs: 'multiple', tabSizing: 'shrink', tabSizingFixedMinWidth: 50, tabSizingFixedMaxWidth: 300 },
-				chat: { showTabs: 'multiple', tabSizing: 'fixed', tabSizingFixedMinWidth: 80, tabSizingFixedMaxWidth: 160 },
-			},
-			afterMainPartOptionsChange: { showTabs: 'single', tabSizing: 'fixed', tabSizingFixedMinWidth: 80, tabSizingFixedMaxWidth: 160 },
-		});
+		assert.deepStrictEqual(
+			{ initial, afterMainPartOptionsChange },
+			{
+				initial: {
+					main: { showTabs: 'multiple', tabSizing: 'shrink', tabSizingFixedMinWidth: 50, tabSizingFixedMaxWidth: 300 },
+					chat: { showTabs: 'multiple', tabSizing: 'fixed', tabSizingFixedMinWidth: 80, tabSizingFixedMaxWidth: 160 }
+				},
+				afterMainPartOptionsChange: { showTabs: 'single', tabSizing: 'fixed', tabSizingFixedMinWidth: 80, tabSizingFixedMaxWidth: 160 }
+			}
+		);
 	});
 
 	test('an editor beside the chat in its own group, as a tab, moves into the main part before the parts close; when it cannot move, the window stays as it was', () => {
@@ -1855,35 +2439,52 @@ suite('Chat window', () => {
 		const stuck = editor();
 		staying.chat.group.open(stuck);
 		staying.chat.group.immovable.add(stuck);
-		const stayed = { closed: staying.window.close(), events: staying.events, besideChat: staying.chat.group.contains(stuck) && staying.chat.group.contains(staying.chatInput) };
+		const stayed = {
+			closed: staying.window.close(),
+			events: staying.events,
+			besideChat: staying.chat.group.contains(stuck) && staying.chat.group.contains(staying.chatInput)
+		};
 
 		// What arranges the parts waits from the start of the close, and arranges them again when the window stays open
-		assert.deepStrictEqual({ closedResult, closing: closing.closingStates, stayed, stayedClosing: staying.closingStates }, {
-			closedResult: { closed: true, events: ['move to main', 'close main', 'close chat', 'will close', 'close window', 'closed'] },
-			closing: [true],
-			stayed: { closed: false, events: [], besideChat: true },
-			stayedClosing: [true, false],
-		});
+		assert.deepStrictEqual(
+			{ closedResult, closing: closing.closingStates, stayed, stayedClosing: staying.closingStates },
+			{
+				closedResult: { closed: true, events: ['move to main', 'close main', 'close chat', 'will close', 'close window', 'closed'] },
+				closing: [true],
+				stayed: { closed: false, events: [], besideChat: true },
+				stayedClosing: [true, false]
+			}
+		);
 	});
 
 	test('the chat is still open in a group that shows its editor itself, not in one that shows only an editor that matches it, such as another view of the chat', () => {
 		const chatInput = editor();
-		const lookalike = disposables.add(new class extends TestInput {
-			override matches(other: EditorInput | IUntypedEditorInput): boolean { return other === chatInput || super.matches(other); }
-		}());
-		const groupOf = (...editors: EditorInput[]) => new class extends mock<IEditorGroup>() {
-			override contains(candidate: EditorInput, options?: IMatchEditorOptions) { return editors.some(shown => options?.strictEquals ? shown === candidate : shown.matches(candidate)); }
-		}();
+		const lookalike = disposables.add(
+			new (class extends TestInput {
+				override matches(other: EditorInput | IUntypedEditorInput): boolean {
+					return other === chatInput || super.matches(other);
+				}
+			})()
+		);
+		const groupOf = (...editors: EditorInput[]) =>
+			new (class extends mock<IEditorGroup>() {
+				override contains(candidate: EditorInput, options?: IMatchEditorOptions) {
+					return editors.some(shown => (options?.strictEquals ? shown === candidate : shown.matches(candidate)));
+				}
+			})();
 		const withLookalike = groupOf(lookalike);
 		const withChat = groupOf(chatInput);
 
-		assert.deepStrictEqual({
-			lookalikeOnly: findGroupShowing([withLookalike], chatInput),
-			chat: findGroupShowing([withLookalike, withChat], chatInput) === withChat,
-		}, { lookalikeOnly: undefined, chat: true });
+		assert.deepStrictEqual(
+			{
+				lookalikeOnly: findGroupShowing([withLookalike], chatInput),
+				chat: findGroupShowing([withLookalike, withChat], chatInput) === withChat
+			},
+			{ lookalikeOnly: undefined, chat: true }
+		);
 	});
 
-	test('the chat\'s editor moving out of the window, such as into the main window or an editor window, takes the chat out of the window rather than closing it', () => {
+	test(`the chat's editor moving out of the window, such as into the main window or an editor window, takes the chat out of the window rather than closing it`, () => {
 		const { chat, chatInput, events } = createWindow();
 
 		chat.group.fireCloseEditor(chatInput, EditorCloseContext.MOVE);
@@ -1891,7 +2492,7 @@ suite('Chat window', () => {
 		assert.deepStrictEqual(events, ['moved out']);
 	});
 
-	test('the chat\'s editor moved into another part of the window stays in the window: closing it there closes the window, and the main part closing its last editor keeps the layout', async () => {
+	test(`the chat's editor moved into another part of the window stays in the window: closing it there closes the window, and the main part closing its last editor keeps the layout`, async () => {
 		const { window, state, main, chat, other, chatInput, events } = createWindow({ otherPart: true });
 		state.setLayoutMode(ChatWindowLayoutMode.SideBySide);
 
@@ -1907,10 +2508,13 @@ suite('Chat window', () => {
 		other.group.fireCloseEditor(chatInput);
 		await timeout(0);
 
-		assert.deepStrictEqual({ afterMove, modeAfterLastMainEditor, closed: events.includes('closed') }, {
-			afterMove: [],
-			modeAfterLastMainEditor: ChatWindowLayoutMode.SideBySide,
-			closed: true
-		});
+		assert.deepStrictEqual(
+			{ afterMove, modeAfterLastMainEditor, closed: events.includes('closed') },
+			{
+				afterMove: [],
+				modeAfterLastMainEditor: ChatWindowLayoutMode.SideBySide,
+				closed: true
+			}
+		);
 	});
 });

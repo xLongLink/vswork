@@ -9,7 +9,14 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { logSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { ENABLE_EARLY_STAGING_SETTING, isEarlyStagingSupported, isUnattendedRestartSupported, IUpdateService, RESTART_WHEN_IDLE_SETTING, StateType } from '../../../../platform/update/common/update.js';
+import {
+	ENABLE_EARLY_STAGING_SETTING,
+	isEarlyStagingSupported,
+	isUnattendedRestartSupported,
+	IUpdateService,
+	RESTART_WHEN_IDLE_SETTING,
+	StateType
+} from '../../../../platform/update/common/update.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IPowerService } from '../../../services/power/common/powerService.js';
 
@@ -17,7 +24,6 @@ import { IPowerService } from '../../../services/power/common/powerService.js';
  * Coordinates renderer side update experiment defaults and scorecard triggers.
  */
 export class UpdateExperiments extends Disposable {
-
 	private isScreenLocked = false;
 
 	constructor(
@@ -25,7 +31,7 @@ export class UpdateExperiments extends Disposable {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IPowerService powerService: IPowerService,
 		@IUpdateService private readonly updateService: IUpdateService,
-		@ITelemetryService private readonly telemetryService: ITelemetryService,
+		@ITelemetryService private readonly telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -36,22 +42,28 @@ export class UpdateExperiments extends Disposable {
 		}
 
 		if (unattendedRestartSupported) {
-			this._register(powerService.onDidLockScreen(() => {
-				this.isScreenLocked = true;
-				this.onUpdateOrLockStateChanged();
-			}));
-			this._register(powerService.onDidUnlockScreen(() => {
-				this.isScreenLocked = false;
-			}));
+			this._register(
+				powerService.onDidLockScreen(() => {
+					this.isScreenLocked = true;
+					this.onUpdateOrLockStateChanged();
+				})
+			);
+			this._register(
+				powerService.onDidUnlockScreen(() => {
+					this.isScreenLocked = false;
+				})
+			);
 		}
 
 		if (earlyStagingSupported) {
 			this.syncEarlyStagingDefault();
-			this._register(configurationService.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration(ENABLE_EARLY_STAGING_SETTING)) {
-					this.syncEarlyStagingDefault();
-				}
-			}));
+			this._register(
+				configurationService.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration(ENABLE_EARLY_STAGING_SETTING)) {
+						this.syncEarlyStagingDefault();
+					}
+				})
+			);
 		}
 
 		this.onUpdateOrLockStateChanged();
@@ -77,12 +89,9 @@ export class UpdateExperiments extends Disposable {
 }
 
 export class UpdateExperimentsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.updateExperiments';
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		this._register(instantiationService.createInstance(UpdateExperiments, OS));

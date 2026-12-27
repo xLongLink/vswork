@@ -16,7 +16,11 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../ba
 import { IMarkdownRendererService } from '../../../../../../../platform/markdown/browser/markdownRenderer.js';
 import { INotificationService } from '../../../../../../../platform/notification/common/notification.js';
 import { workbenchInstantiationService } from '../../../../../../test/browser/workbenchTestServices.js';
-import { ChatCustomConfirmationWidget, ChatQueryTitlePart, type IChatConfirmationButton } from '../../../../browser/widget/chatContentParts/chatConfirmationWidget.js';
+import {
+	ChatCustomConfirmationWidget,
+	ChatQueryTitlePart,
+	type IChatConfirmationButton
+} from '../../../../browser/widget/chatContentParts/chatConfirmationWidget.js';
 import type { IChatContentPartRenderContext } from '../../../../browser/widget/chatContentParts/chatContentParts.js';
 import { ChatTerminalToolExplanation } from '../../../../browser/widget/chatContentParts/toolInvocationParts/chatTerminalToolExplanation.js';
 import { IChatSideChatService } from '../../../../common/chatSideChatService.js';
@@ -40,18 +44,32 @@ suite('ChatTerminalToolExplanation', () => {
 		const disabledWhilePending = explanation.button!.disabled;
 		await pending.complete();
 		await first;
-		assert.deepStrictEqual({
-			calls: ask.getCalls().map(call => call.args),
-			disabled, disabledWhilePending, disabledAfter: explanation.button!.disabled,
-		}, {
-			calls: [[resource, 'Explain what this terminal command will do. Do not run it.\n\n`edited command`', undefined, { sourceTurnId: 'turn', includeSourceContext: false }]],
-			disabled: [true, false], disabledWhilePending: true, disabledAfter: false,
-		});
+		assert.deepStrictEqual(
+			{
+				calls: ask.getCalls().map(call => call.args),
+				disabled,
+				disabledWhilePending,
+				disabledAfter: explanation.button!.disabled
+			},
+			{
+				calls: [
+					[
+						resource,
+						'Explain what this terminal command will do. Do not run it.\n\n`edited command`',
+						undefined,
+						{ sourceTurnId: 'turn', includeSourceContext: false }
+					]
+				],
+				disabled: [true, false],
+				disabledWhilePending: true,
+				disabledAfter: false
+			}
+		);
 	});
 
 	test('formats shell backticks as part of the command rather than markdown delimiters', async () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		const ask = sinon.spy(async (_resource: URI, _query: string) => { });
+		const ask = sinon.spy(async (_resource: URI, _query: string) => {});
 		instantiationService.stub(IChatSideChatService, { canAskInSideChat: () => true, askInSideChat: ask });
 		const explanation = store.add(instantiationService.createInstance(ChatTerminalToolExplanation, URI.parse('test:///chat'), 'turn', () => 'echo `pwd`'));
 
@@ -60,12 +78,15 @@ suite('ChatTerminalToolExplanation', () => {
 		assert.strictEqual(ask.firstCall.args[1], 'Explain what this terminal command will do. Do not run it.\n\n`` echo `pwd` ``');
 	});
 
-	for (const [name, eol] of [['LF', '\n'], ['CRLF', '\r\n']]) {
+	for (const [name, eol] of [
+		['LF', '\n'],
+		['CRLF', '\r\n']
+	]) {
 		test(`preserves multiline commands with ${name} line endings and embedded backtick fences`, async () => {
 			const instantiationService = workbenchInstantiationService(undefined, store);
-			const ask = sinon.spy(async (_resource: URI, _query: string) => { });
+			const ask = sinon.spy(async (_resource: URI, _query: string) => {});
 			instantiationService.stub(IChatSideChatService, { canAskInSideChat: () => true, askInSideChat: ask });
-			const command = ['cat <<\'EOF\'', 'first line', '', '```', 'last line', 'EOF'].join(eol);
+			const command = [`cat <<'EOF'`, 'first line', '', '```', 'last line', 'EOF'].join(eol);
 			const explanation = store.add(instantiationService.createInstance(ChatTerminalToolExplanation, URI.parse('test:///chat'), 'turn', () => command));
 
 			await explanation.explain();
@@ -77,16 +98,26 @@ suite('ChatTerminalToolExplanation', () => {
 	test('omits unsupported explanations and reports failures without leaving the action disabled', async () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		let supported = false;
-		instantiationService.stub(IChatSideChatService, { canAskInSideChat: () => supported, askInSideChat: async () => { throw new Error('Unavailable'); } });
+		instantiationService.stub(IChatSideChatService, {
+			canAskInSideChat: () => supported,
+			askInSideChat: async () => {
+				throw new Error('Unavailable');
+			}
+		});
 		const error = sinon.spy();
 		instantiationService.stub(INotificationService, 'error', error);
 		const explanation = store.add(instantiationService.createInstance(ChatTerminalToolExplanation, URI.parse('test:///chat'), undefined, () => 'command'));
 		const unsupported = explanation.button;
 		supported = true;
 		await explanation.explain();
-		assert.deepStrictEqual({ unsupported, disabled: explanation.button!.disabled, errors: error.getCalls().map(call => call.args[0]) }, {
-			unsupported: undefined, disabled: false, errors: ['The side chat could not be started: Unavailable'],
-		});
+		assert.deepStrictEqual(
+			{ unsupported, disabled: explanation.button!.disabled, errors: error.getCalls().map(call => call.args[0]) },
+			{
+				unsupported: undefined,
+				disabled: false,
+				errors: ['The side chat could not be started: Unavailable']
+			}
+		);
 	});
 });
 
@@ -105,11 +136,14 @@ suite('ChatQueryTitlePart', () => {
 			titles.push(container.textContent?.replace(/\u00a0/g, ' ') ?? '');
 			assert.strictEqual(container.querySelector('a, img, strong, .codicon'), null);
 		}
-		assert.deepStrictEqual({ markdownRenders: render.callCount, first: titles[0], last: titles[199] }, {
-			markdownRenders: 0,
-			first: '<tool-0> **literal** [details] $(check)',
-			last: '<tool-199> **literal** [details] $(check)',
-		});
+		assert.deepStrictEqual(
+			{ markdownRenders: render.callCount, first: titles[0], last: titles[199] },
+			{
+				markdownRenders: 0,
+				first: '<tool-0> **literal** [details] $(check)',
+				last: '<tool-199> **literal** [details] $(check)'
+			}
+		);
 	});
 
 	test('keeps markdown titles on the sanitized rendering path', () => {
@@ -121,15 +155,31 @@ suite('ChatQueryTitlePart', () => {
 		const formatted = !!container.querySelector('strong');
 		const unsafe = !!container.querySelector('script');
 		part.title = 'Done';
-		assert.deepStrictEqual({ formatted, unsafe, text: container.textContent, markdownRenders: render.callCount }, {
-			formatted: true, unsafe: false, text: 'Done', markdownRenders: 1,
-		});
+		assert.deepStrictEqual(
+			{ formatted, unsafe, text: container.textContent, markdownRenders: render.callCount },
+			{
+				formatted: true,
+				unsafe: false,
+				text: 'Done',
+				markdownRenders: 1
+			}
+		);
 	});
 
 	test('preserves the markup of escaped plain text, links, and multiline titles', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const renderer = instantiationService.get(IMarkdownRendererService);
-		for (const text of ['', 'Read file.ts', '  spaced\ttext  ', '<img src=x onerror=alert(1)> **literal** $(check)', '&copy; &amp;', 'Visit https://example.com', 'Contact test@example.com', 'First line\nSecond line', 'x'.repeat(100_001)]) {
+		for (const text of [
+			'',
+			'Read file.ts',
+			'  spaced\ttext  ',
+			'<img src=x onerror=alert(1)> **literal** $(check)',
+			'&copy; &amp;',
+			'Visit https://example.com',
+			'Contact test@example.com',
+			'First line\nSecond line',
+			'x'.repeat(100_001)
+		]) {
 			const expected = store.add(renderer.render(new MarkdownString('', { supportThemeIcons: true }).appendText(text)));
 			const container = document.createElement('div');
 			store.add(instantiationService.createInstance(ChatQueryTitlePart, container, text, undefined, undefined));
@@ -141,12 +191,18 @@ suite('ChatQueryTitlePart', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const render = sinon.spy(instantiationService.get(IMarkdownRendererService), 'render');
 		const container = document.createElement('div');
-		store.add(instantiationService.createInstance(ChatQueryTitlePart, container, new MarkdownString('Visit https://example.com'), undefined, {
-			markdownRenderOptions: { markedOptions: { gfm: false } },
-		}));
-		assert.deepStrictEqual({ markdownRenders: render.callCount, hasLink: !!container.querySelector('a') }, {
-			markdownRenders: 1, hasLink: false,
-		});
+		store.add(
+			instantiationService.createInstance(ChatQueryTitlePart, container, new MarkdownString('Visit https://example.com'), undefined, {
+				markdownRenderOptions: { markedOptions: { gfm: false } }
+			})
+		);
+		assert.deepStrictEqual(
+			{ markdownRenders: render.callCount, hasLink: !!container.querySelector('a') },
+			{
+				markdownRenders: 1,
+				hasLink: false
+			}
+		);
 	});
 });
 
@@ -156,11 +212,13 @@ suite('ChatCustomConfirmationWidget', () => {
 	function createWidget(buttons: IChatConfirmationButton<boolean>[]): ChatCustomConfirmationWidget<boolean> {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const message = mainWindow.document.createElement('div');
-		const widget = store.add(instantiationService.createInstance(
-			ChatCustomConfirmationWidget<boolean>,
-			{} as IChatContentPartRenderContext,
-			{ title: 'Confirm', message, buttons }
-		));
+		const widget = store.add(
+			instantiationService.createInstance(ChatCustomConfirmationWidget<boolean>, {} as IChatContentPartRenderContext, {
+				title: 'Confirm',
+				message,
+				buttons
+			})
+		);
 		mainWindow.document.body.appendChild(widget.domNode);
 		store.add(toDisposable(() => widget.domNode.remove()));
 		return widget;
@@ -183,7 +241,7 @@ suite('ChatCustomConfirmationWidget', () => {
 
 		assert.deepStrictEqual(clicks, [
 			{ label: 'Allow Once', data: true, isTouchClick: false },
-			{ label: 'Deny Once', data: false, isTouchClick: false },
+			{ label: 'Deny Once', data: false, isTouchClick: false }
 		]);
 	});
 
@@ -191,7 +249,7 @@ suite('ChatCustomConfirmationWidget', () => {
 		const disablement = store.add(new Emitter<boolean>());
 		const widget = createWidget([
 			{ ...button('Reveal Selected'), disabled: true, onDidChangeDisablement: disablement.event },
-			{ label: 'Cancel', data: false, isSecondary: true },
+			{ label: 'Cancel', data: false, isSecondary: true }
 		]);
 		const clicks: string[] = [];
 		store.add(widget.onDidClick(({ button }) => clicks.push(button.label)));
@@ -211,7 +269,7 @@ suite('ChatCustomConfirmationWidget', () => {
 			button('Allow'),
 			button('Allow Empty', []),
 			{ ...button('Allow Separator'), moreActions: [new Separator()] },
-			button('Allow More', [button('Always Allow')]),
+			button('Allow More', [button('Always Allow')])
 		]);
 
 		assert.deepStrictEqual(

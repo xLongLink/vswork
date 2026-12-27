@@ -73,14 +73,17 @@ export const availableSpecs: Fig.Spec[] = [
 	...Object.values(upstreamSpecs)
 ];
 
-const getShellSpecificGlobals: Map<TerminalShellType, (options: ExecOptionsWithStringEncoding, existingCommands?: Set<string>) => Promise<(string | ICompletionResource)[]>> = new Map([
+const getShellSpecificGlobals: Map<
+	TerminalShellType,
+	(options: ExecOptionsWithStringEncoding, existingCommands?: Set<string>) => Promise<(string | ICompletionResource)[]>
+> = new Map([
 	[TerminalShellType.Bash, getBashGlobals],
 	[TerminalShellType.Zsh, getZshGlobals],
 	[TerminalShellType.GitBash, getBashGlobals], // Git Bash is a bash shell
 	// TODO: Ghost text in the command line prevents completions from working ATM for fish
 	[TerminalShellType.Fish, getFishGlobals],
 	[TerminalShellType.PowerShell, getPwshGlobals],
-	[TerminalShellType.WindowsPowerShell, getPwshGlobals],
+	[TerminalShellType.WindowsPowerShell, getPwshGlobals]
 ]);
 
 async function getShellGlobals(
@@ -156,7 +159,7 @@ async function fetchAndCacheShellGlobals(
 			}
 			const options: ExecOptionsWithStringEncoding = { encoding: 'utf-8', shell: execShellType, windowsHide: true };
 			const mixedCommands: (string | ICompletionResource)[] | undefined = await getShellSpecificGlobals.get(shellType)?.(options, existingCommands);
-			const normalizedCommands = mixedCommands?.map(command => typeof command === 'string' ? ({ label: command }) : command);
+			const normalizedCommands = mixedCommands?.map(command => (typeof command === 'string' ? { label: command } : command));
 			if (machineId) {
 				const cacheKey = getCacheKey(machineId, remoteAuthority, shellType);
 				cachedGlobals.set(cacheKey, {
@@ -183,7 +186,6 @@ async function fetchAndCacheShellGlobals(
 
 	return requestPromise;
 }
-
 
 async function writeGlobalsCache(): Promise<void> {
 	if (!globalStorageUri) {
@@ -212,7 +214,6 @@ async function writeGlobalsCache(): Promise<void> {
 	}
 }
 
-
 async function readGlobalsCache(): Promise<void> {
 	if (!globalStorageUri) {
 		return;
@@ -237,8 +238,6 @@ async function readGlobalsCache(): Promise<void> {
 	}
 }
 
-
-
 export async function activate(context: vscode.ExtensionContext) {
 	pathExecutableCache = new PathExecutableCache();
 	context.subscriptions.push(pathExecutableCache);
@@ -251,82 +250,102 @@ export async function activate(context: vscode.ExtensionContext) {
 	const machineId = await vscode.env.machineId;
 	const remoteAuthority = vscode.env.remoteName;
 
-	context.subscriptions.push(vscode.window.registerTerminalCompletionProvider({
-		async provideTerminalCompletions(terminal: vscode.Terminal, terminalContext: vscode.TerminalCompletionContext, token: vscode.CancellationToken): Promise<vscode.TerminalCompletionItem[] | vscode.TerminalCompletionList | undefined> {
-			const trustedShellEnv = getTrustedShellIntegrationEnv(terminal.shellIntegration?.env);
-			currentTerminalEnv = trustedShellEnv ?? process.env;
-			if (token.isCancellationRequested) {
-				console.debug('#terminalCompletions token cancellation requested');
-				return;
-			}
+	context.subscriptions.push(
+		vscode.window.registerTerminalCompletionProvider(
+			{
+				async provideTerminalCompletions(
+					terminal: vscode.Terminal,
+					terminalContext: vscode.TerminalCompletionContext,
+					token: vscode.CancellationToken
+				): Promise<vscode.TerminalCompletionItem[] | vscode.TerminalCompletionList | undefined> {
+					const trustedShellEnv = getTrustedShellIntegrationEnv(terminal.shellIntegration?.env);
+					currentTerminalEnv = trustedShellEnv ?? process.env;
+					if (token.isCancellationRequested) {
+						console.debug('#terminalCompletions token cancellation requested');
+						return;
+					}
 
-			const shellType: string | undefined = Object.hasOwn(terminal.state, 'shell') ? terminal.state.shell as string : undefined;
-			const terminalShellType = getTerminalShellType(shellType);
-			if (!terminalShellType) {
-				console.debug(`#terminalCompletions Shell type ${shellType} not supported`);
-				return;
-			}
+					const shellType: string | undefined = Object.hasOwn(terminal.state, 'shell') ? (terminal.state.shell as string) : undefined;
+					const terminalShellType = getTerminalShellType(shellType);
+					if (!terminalShellType) {
+						console.debug(`#terminalCompletions Shell type ${shellType} not supported`);
+						return;
+					}
 
-			const commandsInPath = await pathExecutableCache.getExecutablesInPath(trustedShellEnv, terminalShellType);
-			const shellGlobals = await getShellGlobals(terminalShellType, commandsInPath?.labels, machineId, remoteAuthority) ?? [];
+					const commandsInPath = await pathExecutableCache.getExecutablesInPath(trustedShellEnv, terminalShellType);
+					const shellGlobals = (await getShellGlobals(terminalShellType, commandsInPath?.labels, machineId, remoteAuthority)) ?? [];
 
-			if (!commandsInPath?.completionResources) {
-				console.debug('#terminalCompletions No commands found in path');
-				return;
-			}
-			// Order is important here, add shell globals first so they are prioritized over path commands
-			const commands = [...shellGlobals, ...commandsInPath.completionResources];
-			const currentCommandString = getCurrentCommandAndArgs(terminalContext.commandLine, terminalContext.cursorIndex, terminalShellType);
-			const pathSeparator = isWindows ? '\\' : '/';
-			const tokenType = getTokenType(terminalContext, terminalShellType);
-			const result = await Promise.race([
-				getCompletionItemsFromSpecs(
-					availableSpecs,
-					terminalContext,
-					commands,
-					currentCommandString,
-					tokenType,
-					terminal.shellIntegration?.cwd,
-					getEnvAsRecord(currentTerminalEnv),
-					terminal.name,
-					token
-				),
-				createTimeoutPromise(5000, undefined)
-			]);
-			if (!result) {
-				console.debug('#terminalCompletions Timed out fetching completions from specs');
-				return;
-			}
+					if (!commandsInPath?.completionResources) {
+						console.debug('#terminalCompletions No commands found in path');
+						return;
+					}
+					// Order is important here, add shell globals first so they are prioritized over path commands
+					const commands = [...shellGlobals, ...commandsInPath.completionResources];
+					const currentCommandString = getCurrentCommandAndArgs(terminalContext.commandLine, terminalContext.cursorIndex, terminalShellType);
+					const pathSeparator = isWindows ? '\\' : '/';
+					const tokenType = getTokenType(terminalContext, terminalShellType);
+					const result = await Promise.race([
+						getCompletionItemsFromSpecs(
+							availableSpecs,
+							terminalContext,
+							commands,
+							currentCommandString,
+							tokenType,
+							terminal.shellIntegration?.cwd,
+							getEnvAsRecord(currentTerminalEnv),
+							terminal.name,
+							token
+						),
+						createTimeoutPromise(5000, undefined)
+					]);
+					if (!result) {
+						console.debug('#terminalCompletions Timed out fetching completions from specs');
+						return;
+					}
 
-			if (terminal.shellIntegration?.env) {
-				const homeDirCompletion = result.items.find(i => i.label === '~');
-				if (homeDirCompletion && terminal.shellIntegration.env?.value?.HOME) {
-					homeDirCompletion.documentation = getFriendlyResourcePath(vscode.Uri.file(terminal.shellIntegration.env.value.HOME), pathSeparator, vscode.TerminalCompletionItemKind.Folder);
-					homeDirCompletion.kind = vscode.TerminalCompletionItemKind.Folder;
+					if (terminal.shellIntegration?.env) {
+						const homeDirCompletion = result.items.find(i => i.label === '~');
+						if (homeDirCompletion && terminal.shellIntegration.env?.value?.HOME) {
+							homeDirCompletion.documentation = getFriendlyResourcePath(
+								vscode.Uri.file(terminal.shellIntegration.env.value.HOME),
+								pathSeparator,
+								vscode.TerminalCompletionItemKind.Folder
+							);
+							homeDirCompletion.kind = vscode.TerminalCompletionItemKind.Folder;
+						}
+					}
+
+					const cwd = result.cwd ?? terminal.shellIntegration?.cwd;
+					if (cwd && (result.showFiles || result.showDirectories)) {
+						const globPattern = createFileGlobPattern(result.fileExtensions, result.fileNames);
+						return new vscode.TerminalCompletionList(result.items, {
+							showFiles: result.showFiles,
+							showDirectories: result.showDirectories,
+							globPattern,
+							cwd
+						});
+					}
+					return result.items;
 				}
-			}
-
-			const cwd = result.cwd ?? terminal.shellIntegration?.cwd;
-			if (cwd && (result.showFiles || result.showDirectories)) {
-				const globPattern = createFileGlobPattern(result.fileExtensions, result.fileNames);
-				return new vscode.TerminalCompletionList(result.items, {
-					showFiles: result.showFiles,
-					showDirectories: result.showDirectories,
-					globPattern,
-					cwd,
-				});
-			}
-			return result.items;
-		}
-	}, '/', '\\'));
+			},
+			'/',
+			'\\'
+		)
+	);
 	watchPathDirectories(context, currentTerminalEnv, pathExecutableCache);
 
-	context.subscriptions.push(vscode.commands.registerCommand('terminal.integrated.suggest.clearCachedGlobals', () => {
-		cachedGlobals.clear();
-	}));
+	context.subscriptions.push(
+		vscode.commands.registerCommand('terminal.integrated.suggest.clearCachedGlobals', () => {
+			cachedGlobals.clear();
+		})
+	);
 }
 
-async function watchPathDirectories(context: vscode.ExtensionContext, env: ITerminalEnvironment, pathExecutableCache: PathExecutableCache | undefined): Promise<void> {
+async function watchPathDirectories(
+	context: vscode.ExtensionContext,
+	env: ITerminalEnvironment,
+	pathExecutableCache: PathExecutableCache | undefined
+): Promise<void> {
 	const pathDirectories = new Set<string>();
 
 	const envPath = env.PATH;
@@ -430,7 +449,6 @@ export async function resolveCwdFromCurrentCommandString(currentCommandString: s
 // Retrurns the string that represents the current command and its arguments up to the cursor position.
 // Uses shell specific separators to determine the current command and its arguments.
 export function getCurrentCommandAndArgs(commandLine: string, cursorIndex: number, shellType: TerminalShellType | undefined): string {
-
 	// Return an empty string if the command line is empty after trimming
 	if (commandLine.trim() === '') {
 		return '';
@@ -444,7 +462,7 @@ export function getCurrentCommandAndArgs(commandLine: string, cursorIndex: numbe
 	// Extract the part of the line up to the cursor position
 	const beforeCursor = commandLine.slice(0, cursorIndex);
 
-	const resetChars = shellType ? shellTypeResetChars.get(shellType) ?? defaultShellTypeResetChars : defaultShellTypeResetChars;
+	const resetChars = shellType ? (shellTypeResetChars.get(shellType) ?? defaultShellTypeResetChars) : defaultShellTypeResetChars;
 	// Find the last reset character before the cursor
 	let lastResetIndex = -1;
 	for (const char of resetChars) {
@@ -477,8 +495,15 @@ export async function getCompletionItemsFromSpecs(
 	env: Record<string, string>,
 	name: string,
 	token?: vscode.CancellationToken,
-	executeExternals?: IFigExecuteExternals,
-): Promise<{ items: vscode.TerminalCompletionItem[]; showFiles: boolean; showDirectories: boolean; fileExtensions?: string[]; fileNames?: string[]; cwd?: vscode.Uri }> {
+	executeExternals?: IFigExecuteExternals
+): Promise<{
+	items: vscode.TerminalCompletionItem[];
+	showFiles: boolean;
+	showDirectories: boolean;
+	fileExtensions?: string[];
+	fileNames?: string[];
+	cwd?: vscode.Uri;
+}> {
 	let items: vscode.TerminalCompletionItem[] = [];
 	let showFiles = false;
 	let showDirectories = false;
@@ -490,7 +515,8 @@ export async function getCompletionItemsFromSpecs(
 		const spaceIndex = currentCommandString.indexOf(' ');
 		const commandEndIndex = spaceIndex === -1 ? currentCommandString.length : spaceIndex;
 		const lastDotIndex = currentCommandString.lastIndexOf('.', commandEndIndex);
-		if (lastDotIndex > 0) { // Don't treat dotfiles as extensions
+		if (lastDotIndex > 0) {
+			// Don't treat dotfiles as extensions
 			currentCommandString = currentCommandString.substring(0, lastDotIndex) + currentCommandString.substring(spaceIndex);
 		}
 	}
@@ -505,14 +531,25 @@ export async function getCompletionItemsFromSpecs(
 		env: Record<string, string | undefined>;
 	} = {
 		cwd: executeExternalsFallbackCwd,
-		env,
+		env
 	};
 	const executeExternalsWithFallback = executeExternals ?? {
 		executeCommand: executeCommand.bind(executeCommand, executeExternalsFallbacks),
-		executeCommandTimeout: executeCommandTimeout.bind(executeCommandTimeout, executeExternalsFallbacks),
+		executeCommandTimeout: executeCommandTimeout.bind(executeCommandTimeout, executeExternalsFallbacks)
 	};
 
-	const result = await getFigSuggestions(specs, terminalContext, availableCommands, currentCommandString, tokenType, shellIntegrationCwd, env, name, executeExternalsWithFallback, token);
+	const result = await getFigSuggestions(
+		specs,
+		terminalContext,
+		availableCommands,
+		currentCommandString,
+		tokenType,
+		shellIntegrationCwd,
+		env,
+		name,
+		executeExternalsWithFallback,
+		token
+	);
 	if (result) {
 		hasCurrentArg ||= result.hasCurrentArg;
 		showFiles ||= result.showFiles;
@@ -526,23 +563,24 @@ export async function getCompletionItemsFromSpecs(
 
 	if (tokenType === TokenType.Command) {
 		// Include builitin/available commands in the results
-		const labels = new Set(items.map((i) => typeof i.label === 'string' ? i.label : i.label.label));
+		const labels = new Set(items.map(i => (typeof i.label === 'string' ? i.label : i.label.label)));
 		for (const command of availableCommands) {
 			const commandTextLabel = typeof command.label === 'string' ? command.label : command.label.label;
 			// Remove any file extension for matching on Windows
 			const labelWithoutExtension = isWindows ? commandTextLabel.replace(/\.[^ ]+$/, '') : commandTextLabel;
 			if (!labels.has(labelWithoutExtension)) {
-				items.push(createCompletionItem(
-					terminalContext.cursorIndex,
-					currentCommandString,
-					command,
-					command.detail,
-					command.documentation,
-					vscode.TerminalCompletionItemKind.Method
-				));
+				items.push(
+					createCompletionItem(
+						terminalContext.cursorIndex,
+						currentCommandString,
+						command,
+						command.detail,
+						command.documentation,
+						vscode.TerminalCompletionItemKind.Method
+					)
+				);
 				labels.add(commandTextLabel);
-			}
-			else {
+			} else {
 				const existingItem = items.find(i => (typeof i.label === 'string' ? i.label : i.label.label) === commandTextLabel);
 				if (!existingItem) {
 					continue;
@@ -611,12 +649,7 @@ export function sanitizeProcessEnvironment(env: Record<string, string>, ...prese
 		set[key] = true;
 		return set;
 	}, {});
-	const keysToRemove = [
-		/^ELECTRON_.$/,
-		/^VSCODE_(?!(PORTABLE|SHELL_LOGIN|ENV_REPLACE|ENV_APPEND|ENV_PREPEND)).+$/,
-		/^SNAP(|_.*)$/,
-		/^GDK_PIXBUF_.$/,
-	];
+	const keysToRemove = [/^ELECTRON_.$/, /^VSCODE_(?!(PORTABLE|SHELL_LOGIN|ENV_REPLACE|ENV_APPEND|ENV_PREPEND)).+$/, /^SNAP(|_.*)$/, /^GDK_PIXBUF_.$/];
 	const envKeys = Object.keys(env);
 	envKeys
 		.filter(key => !set[key])
@@ -640,7 +673,7 @@ function createFileGlobPattern(fileExtensions?: string[], fileNames?: string[]):
 		}
 		return `**/{${fileNames.join(',')}}`;
 	}
-	const exts = fileExtensions.map(ext => ext.startsWith('.') ? ext.slice(1) : ext);
+	const exts = fileExtensions.map(ext => (ext.startsWith('.') ? ext.slice(1) : ext));
 	if (fileNames?.length) {
 		return `**/{${[...fileNames, ...exts.map(ext => `*.${ext}`)].join(',')}}`;
 	}

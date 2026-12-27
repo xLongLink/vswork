@@ -62,22 +62,31 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 		@IChatMarkdownAnchorService private readonly chatMarkdownAnchorService: IChatMarkdownAnchorService,
 		@ILanguageModelToolsConfirmationService private readonly confirmationService: ILanguageModelToolsConfirmationService,
 		@IChatToolRiskAssessmentService riskAssessmentService: IChatToolRiskAssessmentService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		const state = toolInvocation.state.get();
 		if (state.type !== IChatToolInvocation.StateKind.WaitingForConfirmation || !state.confirmationMessages?.title) {
 			throw new Error('Confirmation messages are missing');
 		}
 
-		super(toolInvocation, context, instantiationService, keybindingService, contextKeyService, chatWidgetService, languageModelToolsService, riskAssessmentService);
+		super(
+			toolInvocation,
+			context,
+			instantiationService,
+			keybindingService,
+			contextKeyService,
+			chatWidgetService,
+			languageModelToolsService,
+			riskAssessmentService
+		);
 
 		this.render({
 			allowActionId: AcceptToolConfirmationActionId,
 			skipActionId: SkipToolConfirmationActionId,
-			allowLabel: state.confirmationMessages.confirmResults ? localize('allowReview', "Allow and Review Once") : localize('allow', "Allow Once"),
+			allowLabel: state.confirmationMessages.confirmResults ? localize('allowReview', 'Allow and Review Once') : localize('allow', 'Allow Once'),
 			skipLabel: localize('skip.detail', 'Proceed without running this tool'),
 			partType: 'chatToolConfirmation',
-			subtitle: typeof toolInvocation.originMessage === 'string' ? toolInvocation.originMessage : toolInvocation.originMessage?.value,
+			subtitle: typeof toolInvocation.originMessage === 'string' ? toolInvocation.originMessage : toolInvocation.originMessage?.value
 		});
 	}
 
@@ -94,10 +103,10 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 			const approveCombination = state.confirmationMessages?.approveCombination;
 			const combination = approveCombination
 				? {
-					label: typeof approveCombination.label === 'string' ? approveCombination.label : approveCombination.label.value,
-					key: approveCombination.key,
-					arguments: approveCombination.arguments,
-				}
+						label: typeof approveCombination.label === 'string' ? approveCombination.label : approveCombination.label.value,
+						key: approveCombination.key,
+						arguments: approveCombination.arguments
+					}
 				: undefined;
 
 			// Get actions from confirmation service
@@ -106,7 +115,7 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 				source: this.toolInvocation.source,
 				parameters: state.parameters,
 				chatSessionResource: this.context.element.sessionResource,
-				combination,
+				combination
 			});
 
 			for (const action of confirmActions) {
@@ -135,7 +144,7 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 						this.confirmWith(this.toolInvocation, { type: ToolConfirmKind.UserAction });
 					}
 				},
-				new Separator(),
+				new Separator()
 			);
 		}
 
@@ -157,9 +166,12 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 		}
 		const { message, disclaimer } = state.confirmationMessages!;
 		const toolInvocation = this.toolInvocation as IChatToolInvocation;
-		const inputData = toolInvocation.toolSpecificData?.kind === 'input'
-			&& toolInvocation.toolSpecificData.rawInput && !isEmptyObject(toolInvocation.toolSpecificData.rawInput)
-			? toolInvocation.toolSpecificData : undefined;
+		const inputData =
+			toolInvocation.toolSpecificData?.kind === 'input' &&
+			toolInvocation.toolSpecificData.rawInput &&
+			!isEmptyObject(toolInvocation.toolSpecificData.rawInput)
+				? toolInvocation.toolSpecificData
+				: undefined;
 
 		if (typeof message === 'string' && !disclaimer && !inputData) {
 			// A paragraph, so that literal text is spaced like a Markdown message.
@@ -171,25 +183,22 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 				verticalPadding: 5,
 				editorOptions: {
 					tabFocusMode: true,
-					ariaLabel: this.getTitle(),
-				},
+					ariaLabel: this.getTitle()
+				}
 			};
 
 			const elements = dom.h('div', [
 				dom.h('.message@messageContainer', [
 					dom.h('.message-wrapper@message'),
-					dom.h('.see-more@showMore', [
-						dom.h('a', [localize('showMore', "Show More")])
-					]),
+					dom.h('.see-more@showMore', [dom.h('a', [localize('showMore', 'Show More')])])
 				]),
 				dom.h('.editor@editor'),
-				dom.h('.disclaimer@disclaimer'),
+				dom.h('.disclaimer@disclaimer')
 			]);
 
 			if (inputData) {
-
 				const titleEl = document.createElement('h3');
-				titleEl.textContent = localize('chat.input', "Input");
+				titleEl.textContent = localize('chat.input', 'Input');
 				elements.editor.appendChild(titleEl);
 
 				// Editable unless a producer opts out, so tools that predate the flag are unchanged.
@@ -203,7 +212,7 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 					editorOptions: {
 						wordWrap: 'off',
 						readOnly: !isEditable,
-						ariaLabel: this.getTitle(),
+						ariaLabel: this.getTitle()
 					}
 				};
 
@@ -215,20 +224,22 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 
 				const key = CodeBlockPart.poolKey(this.context.element.id, this.codeBlockStartIndex);
 				const editor = this._register(this.editorPool.get(key));
-				editor.object.render({
-					codeBlockIndex: this.codeBlockStartIndex,
-					element: this.context.element,
-					languageId: langId ?? 'json',
-					text: initialText,
-					renderOptions: codeBlockRenderOptions,
-					chatSessionResource: this.context.element.sessionResource
-				}, this.currentWidthDelegate());
+				editor.object.render(
+					{
+						codeBlockIndex: this.codeBlockStartIndex,
+						element: this.context.element,
+						languageId: langId ?? 'json',
+						text: initialText,
+						renderOptions: codeBlockRenderOptions,
+						chatSessionResource: this.context.element.sessionResource
+					},
+					this.currentWidthDelegate()
+				);
 				const model = editor.object.editor.getModel()!;
 
 				const markerOwner = generateUuid();
 				const schemaUri = createToolSchemaUri(toolInvocation.toolId);
 				const validator = new RunOnceScheduler(async () => {
-
 					const newMarker: IMarkerData[] = [];
 
 					type JsonDiagnostic = {
@@ -271,36 +282,44 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 					chatSessionResource: this.context.element.sessionResource
 				});
 				if (isEditable) {
-					this._register(model.onDidChangeContent(e => {
-						try {
-							inputData.rawInput = JSON.parse(model.getValue());
-						} catch {
-							// ignore
-						}
-					}));
+					this._register(
+						model.onDidChangeContent(e => {
+							try {
+								inputData.rawInput = JSON.parse(model.getValue());
+							} catch {
+								// ignore
+							}
+						})
+					);
 				}
 
 				elements.editor.append(editor.object.element);
 
 				if (canSeeMore) {
 					const seeMore = dom.h('div.see-more', [dom.h('a@link')]);
-					seeMore.link.textContent = localize('seeMore', "See more");
-					this._register(dom.addDisposableGenericMouseDownListener(seeMore.link, () => {
-						try {
-							const parsed = JSON.parse(model.getValue());
-							model.setValue(JSON.stringify(parsed, null, 2));
-							editor.object.editor.updateOptions({ tabFocusMode: false });
-							editor.object.editor.updateOptions({ wordWrap: 'on' });
-						} catch {
-							// ignored
-						}
-						seeMore.root.remove();
-					}));
+					seeMore.link.textContent = localize('seeMore', 'See more');
+					this._register(
+						dom.addDisposableGenericMouseDownListener(seeMore.link, () => {
+							try {
+								const parsed = JSON.parse(model.getValue());
+								model.setValue(JSON.stringify(parsed, null, 2));
+								editor.object.editor.updateOptions({ tabFocusMode: false });
+								editor.object.editor.updateOptions({ wordWrap: 'on' });
+							} catch {
+								// ignored
+							}
+							seeMore.root.remove();
+						})
+					);
 					elements.editor.append(seeMore.root);
 				}
 			}
 
-			const mdPart = this._makeMarkdownPart(elements.message, typeof message === 'string' ? new MarkdownString().appendText(message) : message!, codeBlockRenderOptions);
+			const mdPart = this._makeMarkdownPart(
+				elements.message,
+				typeof message === 'string' ? new MarkdownString().appendText(message) : message!,
+				codeBlockRenderOptions
+			);
 
 			const messageSeeMoreObserver = this._register(new ElementSizeObserver(mdPart.domNode, undefined));
 			const updateSeeMoreDisplayed = () => {
@@ -310,11 +329,12 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 				}
 			};
 
-			this._register(dom.addDisposableListener(elements.showMore, 'click', () => {
-				elements.messageContainer.classList.toggle('can-see-more', false);
-				messageSeeMoreObserver.dispose();
-			}));
-
+			this._register(
+				dom.addDisposableListener(elements.showMore, 'click', () => {
+					elements.messageContainer.classList.toggle('can-see-more', false);
+					messageSeeMoreObserver.dispose();
+				})
+			);
 
 			this._register(messageSeeMoreObserver.onDidChange(updateSeeMoreDisplayed));
 			messageSeeMoreObserver.startObserving();
@@ -342,20 +362,23 @@ export class ToolConfirmationSubPart extends AbstractToolConfirmationSubPart {
 	}
 
 	private _makeMarkdownPart(container: HTMLElement, message: string | IMarkdownString, codeBlockRenderOptions: ICodeBlockRenderOptions) {
-		const part = this._register(this.instantiationService.createInstance(ChatMarkdownContentPart,
-			{
-				kind: 'markdownContent',
-				content: typeof message === 'string' ? new MarkdownString().appendMarkdown(message) : message,
-			},
-			this.context,
-			this.editorPool,
-			false,
-			this.codeBlockStartIndex,
-			this.renderer,
-			undefined,
-			this.currentWidthDelegate,
-			{ codeBlockRenderOptions },
-		));
+		const part = this._register(
+			this.instantiationService.createInstance(
+				ChatMarkdownContentPart,
+				{
+					kind: 'markdownContent',
+					content: typeof message === 'string' ? new MarkdownString().appendMarkdown(message) : message
+				},
+				this.context,
+				this.editorPool,
+				false,
+				this.codeBlockStartIndex,
+				this.renderer,
+				undefined,
+				this.currentWidthDelegate,
+				{ codeBlockRenderOptions }
+			)
+		);
 		renderFileWidgets(part.domNode, this.instantiationService, this.chatMarkdownAnchorService, this._store, this.openedEditors.fileWidgetOptions);
 		container.append(part.domNode);
 

@@ -10,5 +10,5 @@ export const enum ChatFindCommandId {
 	FindPrevious = 'workbench.action.chat.findPrevious',
 	ToggleFindRegex = 'workbench.action.chat.toggleFindRegex',
 	ToggleFindWholeWord = 'workbench.action.chat.toggleFindWholeWord',
-	ToggleFindCaseSensitive = 'workbench.action.chat.toggleFindCaseSensitive',
+	ToggleFindCaseSensitive = 'workbench.action.chat.toggleFindCaseSensitive'
 }

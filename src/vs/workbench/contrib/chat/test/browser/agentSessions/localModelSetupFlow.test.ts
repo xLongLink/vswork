@@ -26,7 +26,7 @@ suite('LocalModelSetupFlow', () => {
 			details: consent.details,
 			license: consent.license,
 			buttons: consent.buttons.map(button => button.label),
-			agreements: consent.buttons.map(() => getLocalModelSetUpAgreement(family)),
+			agreements: consent.buttons.map(() => getLocalModelSetUpAgreement(family))
 		};
 	}
 
@@ -40,11 +40,11 @@ suite('LocalModelSetupFlow', () => {
 				details: ['Uses Example Flash 1.0, which is already on this device.'],
 				license: undefined,
 				buttons: ['Set Up'],
-				agreements: [{ consent: { scope: computeLocalModelConsentScope({ family }) }, entryPath: 'none' }],
+				agreements: [{ consent: { scope: computeLocalModelConsentScope({ family }) }, entryPath: 'none' }]
 			});
 		});
 
-		test('no llama.cpp and nothing on the device: Download says loading needs llama.cpp, which VS Code doesn\'t install; it says nothing about Auto or local model safety', () => {
+		test(`no llama.cpp and nothing on the device: Download says loading needs llama.cpp, which VS Code doesn't install; it says nothing about Auto or local model safety`, () => {
 			assert.deepStrictEqual(consentOf(createStatus([offeredFamily], { useInAuto: false }), offeredFamily), {
 				kind: 'consent',
 				title: 'Download',
@@ -52,29 +52,41 @@ suite('LocalModelSetupFlow', () => {
 					'Download size: 56.7 GB. Free space needed during setup: 57.2 GB on C:.',
 					'Source: Azure ML registry. License: MIT.',
 					'Stored in ~/.copilot/azureml-models and shared with other Copilot apps.',
-					'Loading Example Flash 1.0 needs llama.cpp, which VS Code doesn\'t install. You can get it while the model downloads.',
-					KEEP_WORKING,
+					`Loading Example Flash 1.0 needs llama.cpp, which VS Code doesn't install. You can get it while the model downloads.`,
+					KEEP_WORKING
 				],
 				license: { name: 'MIT', url: 'https://example.com/license' },
 				buttons: ['Download'],
-				agreements: [{ consent: { scope: computeLocalModelConsentScope({ family: offeredFamily }) }, entryPath: 'modelOnly' }],
+				agreements: [{ consent: { scope: computeLocalModelConsentScope({ family: offeredFamily }) }, entryPath: 'modelOnly' }]
 			});
 		});
 
 		test('no llama.cpp, model files on the device: Set Up says loading needs llama.cpp', () => {
 			const family: ILocalModelFamilyV1 = { ...offeredFamily, entry: { modelFilesPresent: true } };
-			assert.deepStrictEqual(consentOf(createStatus([family]), family).details, ['Uses Example Flash 1.0, which is already on this device.', 'Loading Example Flash 1.0 needs llama.cpp, which VS Code doesn\'t install.']);
+			assert.deepStrictEqual(consentOf(createStatus([family]), family).details, [
+				'Uses Example Flash 1.0, which is already on this device.',
+				`Loading Example Flash 1.0 needs llama.cpp, which VS Code doesn't install.`
+			]);
 		});
 
-		test('the download can\'t start without enough disk space (no button)', () => {
-			const tooBig: ILocalModelFamilyV1 = { ...offeredFamily, entry: { modelFilesPresent: false, disk: { volume: 'C:', availableBytes: 10 * 1024 ** 3, requiredBytes: 60 * 1024 ** 3 } } };
+		test(`the download can't start without enough disk space (no button)`, () => {
+			const tooBig: ILocalModelFamilyV1 = {
+				...offeredFamily,
+				entry: { modelFilesPresent: false, disk: { volume: 'C:', availableBytes: 10 * 1024 ** 3, requiredBytes: 60 * 1024 ** 3 } }
+			};
 			const { kind, title, details, buttons } = consentOf(createStatus([tooBig]), tooBig);
-			assert.deepStrictEqual({ kind, title, details, buttons }, {
-				kind: 'notEnoughDisk',
-				title: 'Not Enough Disk Space',
-				details: ['Not enough free space on C: (10.0 GB available, 60.0 GB needed).', 'Free up space on C:, then download Example Flash 1.0 again.'],
-				buttons: [],
-			});
+			assert.deepStrictEqual(
+				{ kind, title, details, buttons },
+				{
+					kind: 'notEnoughDisk',
+					title: 'Not Enough Disk Space',
+					details: [
+						'Not enough free space on C: (10.0 GB available, 60.0 GB needed).',
+						'Free up space on C:, then download Example Flash 1.0 again.'
+					],
+					buttons: []
+				}
+			);
 		});
 	});
 
@@ -83,26 +95,33 @@ suite('LocalModelSetupFlow', () => {
 			...offeredFamily,
 			autoCapable: false,
 			offer: { ...offeredFamily.offer!, fit: 'near', requiredGpuBytes: 72 * 1024 ** 3, licenseName: undefined, licenseUrl: undefined },
-			entry: { modelFilesPresent: false },
+			entry: { modelFilesPresent: false }
 		};
 		const consent = buildLocalModelSetUpConsent(createStatus([family], { runtime: { version: 'b11459' } }), family);
-		assert.deepStrictEqual({ details: consent.details, license: consent.license, entryPath: consent.entryPath }, {
-			details: [
-				'Download size: 56.7 GB. Free space needed during setup: 57.2 GB.',
-				'Source: Azure ML registry.',
-				'Stored in ~/.copilot/azureml-models and shared with other Copilot apps.',
-				'This device has about 67.2 GB of GPU memory; the model needs about 72.0 GB. Part of it will run from system memory, so responses may be slower.',
-				KEEP_WORKING,
-			],
-			license: undefined,
-			entryPath: 'modelOnly',
-		});
+		assert.deepStrictEqual(
+			{ details: consent.details, license: consent.license, entryPath: consent.entryPath },
+			{
+				details: [
+					'Download size: 56.7 GB. Free space needed during setup: 57.2 GB.',
+					'Source: Azure ML registry.',
+					'Stored in ~/.copilot/azureml-models and shared with other Copilot apps.',
+					'This device has about 67.2 GB of GPU memory; the model needs about 72.0 GB. Part of it will run from system memory, so responses may be slower.',
+					KEEP_WORKING
+				],
+				license: undefined,
+				entryPath: 'modelOnly'
+			}
+		);
 	});
 	test('loading another model asks nothing; Stop Now and Remove stay confirmations that show usage counts and gate the requests', async () => {
 		const connection = new TestLocalModelConnection();
 		disposables.add({ dispose: () => connection.dispose() });
 		const active: ILocalModelFamilyV1 = { ...otherFamily, usage: { runningStreams: 2, boundDirectChats: 2, liveAutoRoutes: 1 } };
-		connection.setStatus(createStatus([installedFamily, active], { active: { familyId: active.familyId, contentId: 'q1', servingGeneration: 1, server: 'ready', drain: { runningStreams: 2 } } }));
+		connection.setStatus(
+			createStatus([installedFamily, active], {
+				active: { familyId: active.familyId, contentId: 'q1', servingGeneration: 1, server: 'ready', drain: { runningStreams: 2 } }
+			})
+		);
 		const service = disposables.add(new LocalModelService(new TestConfigurationService(), new NullLogService()));
 		const dialogs = new ScriptedDialogService();
 		disposables.add(service.registerInteractionHandler(new LocalModelSetupFlow(dialogs)));
@@ -111,23 +130,26 @@ suite('LocalModelSetupFlow', () => {
 			service.makeActive(connection, installedFamily.familyId),
 			await service.stopNow(connection),
 			await service.remove(connection, active.familyId),
-			await service.remove(connection, installedFamily.familyId),
+			await service.remove(connection, installedFamily.familyId)
 		];
-		assert.deepStrictEqual({
-			results,
-			dialogs: dialogs.shown.map(dialog => `${dialog.message} | ${dialog.detail} | ${dialog.buttons.join(',')}`),
-			requests: connection.requests,
-		}, {
-			results: [true, false, true, false],
-			dialogs: [
-				'Stop 2 running responses? | They will end without finishing. | Stop Now',
-				'Remove Example Coder? | 3 chats are using it. Running responses will finish first.\n\nIts model files are deleted from this device. | Remove',
-				'Remove Example Flash 1.0? | Its model files are deleted from this device. | Remove',
-			],
-			requests: [
-				{ action: 'makeActive', familyId: installedFamily.familyId },
-				{ action: 'remove', familyId: active.familyId },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				results,
+				dialogs: dialogs.shown.map(dialog => `${dialog.message} | ${dialog.detail} | ${dialog.buttons.join(',')}`),
+				requests: connection.requests
+			},
+			{
+				results: [true, false, true, false],
+				dialogs: [
+					'Stop 2 running responses? | They will end without finishing. | Stop Now',
+					'Remove Example Coder? | 3 chats are using it. Running responses will finish first.\n\nIts model files are deleted from this device. | Remove',
+					'Remove Example Flash 1.0? | Its model files are deleted from this device. | Remove'
+				],
+				requests: [
+					{ action: 'makeActive', familyId: installedFamily.familyId },
+					{ action: 'remove', familyId: active.familyId }
+				]
+			}
+		);
 	});
 });

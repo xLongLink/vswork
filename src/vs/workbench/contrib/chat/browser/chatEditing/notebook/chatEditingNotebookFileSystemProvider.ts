@@ -10,21 +10,32 @@ import { Disposable, IDisposable } from '../../../../../../base/common/lifecycle
 import { ResourceMap } from '../../../../../../base/common/map.js';
 import { ReadableStreamEvents } from '../../../../../../base/common/stream.js';
 import { URI } from '../../../../../../base/common/uri.js';
-import { FileSystemProviderCapabilities, FileType, IFileChange, IFileDeleteOptions, IFileOpenOptions, IFileOverwriteOptions, IFileReadStreamOptions, IFileService, IFileSystemProvider, IFileWriteOptions, IStat, IWatchOptions } from '../../../../../../platform/files/common/files.js';
+import {
+	FileSystemProviderCapabilities,
+	FileType,
+	IFileChange,
+	IFileDeleteOptions,
+	IFileOpenOptions,
+	IFileOverwriteOptions,
+	IFileReadStreamOptions,
+	IFileService,
+	IFileSystemProvider,
+	IFileWriteOptions,
+	IStat,
+	IWatchOptions
+} from '../../../../../../platform/files/common/files.js';
 import { IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { IWorkbenchContribution } from '../../../../../common/contributions.js';
 import { IChatEditingService } from '../../../common/editing/chatEditingService.js';
 import { LocalChatSessionUri } from '../../../common/model/chatUri.js';
 import { ChatEditingNotebookSnapshotScheme } from './chatEditingModifiedNotebookSnapshot.js';
 
-
 export class ChatEditingNotebookFileSystemProviderContrib extends Disposable implements IWorkbenchContribution {
 	static ID = 'chatEditingNotebookFileSystemProviderContribution';
 	constructor(
 		@IFileService private readonly fileService: IFileService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
-
 		super();
 		const fileSystemProvider = instantiationService.createInstance(ChatEditingNotebookFileSystemProvider);
 		this._register(this.fileService.registerProvider(ChatEditingNotebookSnapshotScheme, fileSystemProvider));
@@ -35,7 +46,8 @@ type ChatEditingSnapshotNotebookContentQueryData = { sessionId: string; requestI
 
 export class ChatEditingNotebookFileSystemProvider implements IFileSystemProvider {
 	private static registeredFiles = new ResourceMap<VSBuffer>();
-	public readonly capabilities: FileSystemProviderCapabilities = FileSystemProviderCapabilities.Readonly | FileSystemProviderCapabilities.FileAtomicRead | FileSystemProviderCapabilities.FileReadWrite;
+	public readonly capabilities: FileSystemProviderCapabilities =
+		FileSystemProviderCapabilities.Readonly | FileSystemProviderCapabilities.FileAtomicRead | FileSystemProviderCapabilities.FileReadWrite;
 	public static registerFile(resource: URI, buffer: VSBuffer): IDisposable {
 		ChatEditingNotebookFileSystemProvider.registeredFiles.set(resource, buffer);
 		return {
@@ -47,7 +59,7 @@ export class ChatEditingNotebookFileSystemProvider implements IFileSystemProvide
 		};
 	}
 
-	constructor(@IChatEditingService private readonly _chatEditingService: IChatEditingService) { }
+	constructor(@IChatEditingService private readonly _chatEditingService: IChatEditingService) {}
 
 	readonly onDidChangeCapabilities = Event.None;
 	readonly onDidChangeFile: Event<readonly IFileChange[]> = Event.None;

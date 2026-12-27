@@ -19,26 +19,27 @@ import { IAgentSessionsService } from './agentSessionsService.js';
  * already: the one of it shown last, else its most recent session that is not archived.
  */
 export class AgentSessionsWorktreeOpener extends Disposable {
-
 	private readonly _lastSessions = new WorktreeLastSessions();
 
 	constructor(
 		@IChatViewHostService private readonly _chatViewHostService: IChatViewHostService,
 		@IAgentSessionsService private readonly _agentSessionsService: IAgentSessionsService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService
 	) {
 		super();
 		// Also as where the shown session works becomes known or changes, which it can after it shows, such as after its first request
 		const sessionsChanged = observableSignalFromEvent(this, this._agentSessionsService.model.onDidChangeSessions);
-		this._register(autorun(reader => {
-			sessionsChanged.read(reader);
-			const shown = this._chatViewHostService.shownSession.read(reader);
-			const session = shown && this._describe(this._agentSessionsService.getSession(shown.resource));
-			if (session?.worktree) {
-				this._lastSessions.remember(session.worktree, session.id);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				sessionsChanged.read(reader);
+				const shown = this._chatViewHostService.shownSession.read(reader);
+				const session = shown && this._describe(this._agentSessionsService.getSession(shown.resource));
+				if (session?.worktree) {
+					this._lastSessions.remember(session.worktree, session.id);
+				}
+			})
+		);
 	}
 
 	async open(worktree: string): Promise<void> {
@@ -48,7 +49,7 @@ export class AgentSessionsWorktreeOpener extends Disposable {
 			worktree,
 			this._describe(shownResource && this._agentSessionsService.getSession(shownResource)),
 			sessions.map(session => this._describe(session)!),
-			this._lastSessions.get(worktree),
+			this._lastSessions.get(worktree)
 		);
 		const session = pick && sessions.find(candidate => candidate.resource.toString() === pick.id);
 		if (session) {
@@ -70,7 +71,7 @@ export class AgentSessionsWorktreeOpener extends Disposable {
 			id: session.resource.toString(),
 			worktree: worktree && getWorktreeFilterKey(worktree.folder, this._uriIdentityService.extUri),
 			isArchived: session.isArchived(),
-			time: session.timing.lastRequestEnded ?? session.timing.lastRequestStarted ?? session.timing.created,
+			time: session.timing.lastRequestEnded ?? session.timing.lastRequestStarted ?? session.timing.created
 		};
 	}
 }

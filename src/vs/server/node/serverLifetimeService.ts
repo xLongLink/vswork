@@ -67,7 +67,7 @@ export class ServerLifetimeService extends Disposable implements IServerLifetime
 	constructor(
 		private readonly _options: IServerLifetimeOptions,
 		private readonly _exit: (code?: number) => never = process.exit,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
@@ -154,9 +154,13 @@ export class ServerLifetimeService extends Disposable implements IServerLifetime
 		const generation = this._shutdownGeneration;
 		const joins: Promise<void>[] = [];
 		this._onWillShutdown.fire({ join: promise => joins.push(promise) });
-		this._shutdownPromise = Promise.all(joins.map(promise => promise.catch(error => {
-			this._logService.error('ServerLifetime: shutdown participant failed', error);
-		}))).then(() => {
+		this._shutdownPromise = Promise.all(
+			joins.map(promise =>
+				promise.catch(error => {
+					this._logService.error('ServerLifetime: shutdown participant failed', error);
+				})
+			)
+		).then(() => {
 			this._shutdownPromise = undefined;
 			if (this._totalCount > 0 || generation !== this._shutdownGeneration) {
 				this._logService.info('ServerLifetime: consumer became active during shutdown, aborting exit');

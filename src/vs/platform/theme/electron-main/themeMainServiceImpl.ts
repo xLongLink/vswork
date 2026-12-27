@@ -32,8 +32,10 @@ const THEME_WINDOW_SPLASH_KEY = 'windowSplash';
 const THEME_WINDOW_SPLASH_OVERRIDE_KEY = 'windowSplashWorkspaceOverride';
 
 class Setting<T> {
-	constructor(public readonly key: string, public readonly defaultValue: T) {
-	}
+	constructor(
+		public readonly key: string,
+		public readonly defaultValue: T
+	) {}
 	getValue(configurationService: IConfigurationService): T {
 		return configurationService.getValue<T>(this.key) ?? this.defaultValue;
 	}
@@ -44,7 +46,10 @@ namespace Setting {
 	export const DETECT_COLOR_SCHEME = new Setting<boolean>('window.autoDetectColorScheme', false);
 	export const DETECT_HC = new Setting<boolean>('window.autoDetectHighContrast', true);
 	export const SYSTEM_COLOR_THEME = new Setting<'default' | 'auto' | 'light' | 'dark'>('window.systemColorTheme', 'default');
-	export const AUXILIARYBAR_DEFAULT_VISIBILITY = new Setting<'hidden' | 'visibleInWorkspace' | 'visible' | 'maximizedInWorkspace' | 'maximized'>('workbench.secondarySideBar.defaultVisibility', 'visibleInWorkspace');
+	export const AUXILIARYBAR_DEFAULT_VISIBILITY = new Setting<'hidden' | 'visibleInWorkspace' | 'visible' | 'maximizedInWorkspace' | 'maximized'>(
+		'workbench.secondarySideBar.defaultVisibility',
+		'visibleInWorkspace'
+	);
 }
 
 interface IPartSplashOverrideWorkspaces {
@@ -64,7 +69,6 @@ interface IPartsSplashOverride {
 }
 
 export class ThemeMainService extends Disposable implements IThemeMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly DEFAULT_BAR_WIDTH = 300;
@@ -83,30 +87,41 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
 
 		// System Theme
 		if (!isLinux) {
-			this._register(this.configurationService.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration(Setting.SYSTEM_COLOR_THEME.key) || e.affectsConfiguration(Setting.DETECT_COLOR_SCHEME.key)) {
-					this.updateSystemColorTheme();
-					this.logThemeSettings();
-				}
-			}));
+			this._register(
+				this.configurationService.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration(Setting.SYSTEM_COLOR_THEME.key) || e.affectsConfiguration(Setting.DETECT_COLOR_SCHEME.key)) {
+						this.updateSystemColorTheme();
+						this.logThemeSettings();
+					}
+				})
+			);
 		}
 		this.updateSystemColorTheme();
 		this.logThemeSettings();
 
 		// Color Scheme changes
-		this._register(Event.fromNodeEventEmitter(electron.nativeTheme, 'updated')(() => {
-			this.logThemeSettings();
-			this._onDidChangeColorScheme.fire(this.getColorScheme());
-		}));
+		this._register(
+			Event.fromNodeEventEmitter(
+				electron.nativeTheme,
+				'updated'
+			)(() => {
+				this.logThemeSettings();
+				this._onDidChangeColorScheme.fire(this.getColorScheme());
+			})
+		);
 	}
 
 	private logThemeSettings(): void {
 		if (this.logService.getLevel() >= LogLevel.Debug) {
 			const logSetting = (setting: Setting<string | boolean>) => `${setting.key}=${setting.getValue(this.configurationService)}`;
-			this.logService.debug(`[theme main service] ${logSetting(Setting.DETECT_COLOR_SCHEME)}, ${logSetting(Setting.DETECT_HC)}, ${logSetting(Setting.SYSTEM_COLOR_THEME)}`);
+			this.logService.debug(
+				`[theme main service] ${logSetting(Setting.DETECT_COLOR_SCHEME)}, ${logSetting(Setting.DETECT_HC)}, ${logSetting(Setting.SYSTEM_COLOR_THEME)}`
+			);
 
 			const logProperty = (property: keyof Electron.NativeTheme) => `${String(property)}=${electron.nativeTheme[property]}`;
-			this.logService.debug(`[theme main service] electron.nativeTheme: ${logProperty('themeSource')}, ${logProperty('shouldUseDarkColors')}, ${logProperty('shouldUseHighContrastColors')}, ${logProperty('shouldUseInvertedColorScheme')}, ${logProperty('shouldUseDarkColorsForSystemIntegratedUI')}	`);
+			this.logService.debug(
+				`[theme main service] electron.nativeTheme: ${logProperty('themeSource')}, ${logProperty('shouldUseDarkColors')}, ${logProperty('shouldUseHighContrastColors')}, ${logProperty('shouldUseInvertedColorScheme')}, ${logProperty('shouldUseDarkColorsForSystemIntegratedUI')}	`
+			);
 			this.logService.debug(`[theme main service] New color scheme: ${JSON.stringify(this.getColorScheme())}`);
 		}
 	}
@@ -124,9 +139,14 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
 					break;
 				case 'auto':
 					switch (this.getPreferredBaseTheme() ?? this.getStoredBaseTheme()) {
-						case ThemeTypeSelector.VS: electron.nativeTheme.themeSource = 'light'; break;
-						case ThemeTypeSelector.VS_DARK: electron.nativeTheme.themeSource = 'dark'; break;
-						default: electron.nativeTheme.themeSource = 'system';
+						case ThemeTypeSelector.VS:
+							electron.nativeTheme.themeSource = 'light';
+							break;
+						case ThemeTypeSelector.VS_DARK:
+							electron.nativeTheme.themeSource = 'dark';
+							break;
+						default:
+							electron.nativeTheme.themeSource = 'system';
 					}
 					break;
 				default:
@@ -137,7 +157,6 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
 	}
 
 	getColorScheme(): IColorScheme {
-
 		// high contrast is reflected by the shouldUseInvertedColorScheme property
 		if (isWindows) {
 			if (electron.nativeTheme.shouldUseHighContrastColors) {
@@ -201,35 +220,44 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
 
 		// Otherwise we return the default background for the preferred base theme. If there's no preferred, use the stored one.
 		switch (preferred ?? stored) {
-			case ThemeTypeSelector.VS: return DEFAULT_BG_LIGHT;
-			case ThemeTypeSelector.HC_BLACK: return DEFAULT_BG_HC_BLACK;
-			case ThemeTypeSelector.HC_LIGHT: return DEFAULT_BG_HC_LIGHT;
-			default: return DEFAULT_BG_DARK;
+			case ThemeTypeSelector.VS:
+				return DEFAULT_BG_LIGHT;
+			case ThemeTypeSelector.HC_BLACK:
+				return DEFAULT_BG_HC_BLACK;
+			case ThemeTypeSelector.HC_LIGHT:
+				return DEFAULT_BG_HC_LIGHT;
+			default:
+				return DEFAULT_BG_DARK;
 		}
 	}
 
 	private getStoredBaseTheme(): ThemeTypeSelector {
 		const baseTheme = this.stateService.getItem<ThemeTypeSelector>(THEME_STORAGE_KEY, ThemeTypeSelector.VS_DARK).split(' ')[0];
 		switch (baseTheme) {
-			case ThemeTypeSelector.VS: return ThemeTypeSelector.VS;
-			case ThemeTypeSelector.HC_BLACK: return ThemeTypeSelector.HC_BLACK;
-			case ThemeTypeSelector.HC_LIGHT: return ThemeTypeSelector.HC_LIGHT;
-			default: return ThemeTypeSelector.VS_DARK;
+			case ThemeTypeSelector.VS:
+				return ThemeTypeSelector.VS;
+			case ThemeTypeSelector.HC_BLACK:
+				return ThemeTypeSelector.HC_BLACK;
+			case ThemeTypeSelector.HC_LIGHT:
+				return ThemeTypeSelector.HC_LIGHT;
+			default:
+				return ThemeTypeSelector.VS_DARK;
 		}
 	}
 
 	saveWindowSplash(windowId: number | undefined, workspace: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | undefined, splash: IPartsSplash): void {
-
 		// Update override as needed
 		const splashOverride = this.updateWindowSplashOverride(workspace, splash);
 
 		// Update in storage
-		this.stateService.setItems(coalesce([
-			{ key: THEME_STORAGE_KEY, data: splash.baseTheme },
-			{ key: THEME_BG_STORAGE_KEY, data: splash.colorInfo.background },
-			{ key: THEME_WINDOW_SPLASH_KEY, data: splash },
-			splashOverride ? { key: THEME_WINDOW_SPLASH_OVERRIDE_KEY, data: splashOverride } : undefined
-		]));
+		this.stateService.setItems(
+			coalesce([
+				{ key: THEME_STORAGE_KEY, data: splash.baseTheme },
+				{ key: THEME_BG_STORAGE_KEY, data: splash.colorInfo.background },
+				{ key: THEME_WINDOW_SPLASH_KEY, data: splash },
+				splashOverride ? { key: THEME_WINDOW_SPLASH_OVERRIDE_KEY, data: splashOverride } : undefined
+			])
+		);
 
 		// Update in opened windows
 		if (typeof windowId === 'number') {
@@ -240,7 +268,10 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
 		this.updateSystemColorTheme();
 	}
 
-	private updateWindowSplashOverride(workspace: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | undefined, splash: IPartsSplash): IPartsSplashOverride | undefined {
+	private updateWindowSplashOverride(
+		workspace: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | undefined,
+		splash: IPartsSplash
+	): IPartsSplashOverride | undefined {
 		let splashOverride: IPartsSplashOverride | undefined = undefined;
 		let changed = false;
 		if (workspace) {
@@ -253,7 +284,12 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
 		return changed ? splashOverride : undefined;
 	}
 
-	private doUpdateWindowSplashOverride(workspace: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier, splash: IPartsSplash, splashOverride: IPartsSplashOverride, part: 'sideBar' | 'auxiliaryBar'): boolean {
+	private doUpdateWindowSplashOverride(
+		workspace: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier,
+		splash: IPartsSplash,
+		splashOverride: IPartsSplashOverride,
+		part: 'sideBar' | 'auxiliaryBar'
+	): boolean {
 		const currentWidth = part === 'sideBar' ? splash.layoutInfo?.sideBarWidth : splash.layoutInfo?.auxiliaryBarWidth;
 		const overrideWidth = part === 'sideBar' ? splashOverride.layoutInfo.sideBarWidth : splashOverride.layoutInfo.auxiliaryBarWidth;
 
@@ -386,9 +422,10 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
 			auxiliaryBarWidth = 0; // technically not true if configured 'visible', but we never store splash per empty window, so we decide on a default here
 		}
 
-		const partBounds = sideBarWidth === partSplash.layoutInfo.sideBarWidth && auxiliaryBarWidth === partSplash.layoutInfo.auxiliaryBarWidth
-			? partSplash.layoutInfo.partBounds
-			: undefined;
+		const partBounds =
+			sideBarWidth === partSplash.layoutInfo.sideBarWidth && auxiliaryBarWidth === partSplash.layoutInfo.auxiliaryBarWidth
+				? partSplash.layoutInfo.partBounds
+				: undefined;
 
 		return {
 			...partSplash,

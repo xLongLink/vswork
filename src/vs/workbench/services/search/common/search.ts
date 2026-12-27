@@ -52,7 +52,13 @@ export interface ISearchService {
 	textSearch(query: ITextQuery, token?: CancellationToken, onProgress?: (result: ISearchProgressItem) => void): Promise<ISearchComplete>;
 	aiTextSearch(query: IAITextQuery, token?: CancellationToken, onProgress?: (result: ISearchProgressItem) => void): Promise<ISearchComplete>;
 	getAIName(): Promise<string | undefined>;
-	textSearchSplitSyncAsync(query: ITextQuery, token?: CancellationToken | undefined, onProgress?: ((result: ISearchProgressItem) => void) | undefined, notebookFilesToIgnore?: ResourceSet, asyncNotebookFilesToIgnore?: Promise<ResourceSet>): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> };
+	textSearchSplitSyncAsync(
+		query: ITextQuery,
+		token?: CancellationToken | undefined,
+		onProgress?: ((result: ISearchProgressItem) => void) | undefined,
+		notebookFilesToIgnore?: ResourceSet,
+		asyncNotebookFilesToIgnore?: Promise<ResourceSet>
+	): { syncResults: ISearchComplete; asyncResults: Promise<ISearchComplete> };
 	fileSearch(query: IFileQuery, token?: CancellationToken): Promise<ISearchComplete>;
 	schemeHasFileSearchProvider(scheme: string): boolean;
 	clearCache(cacheKey: string): Promise<void>;
@@ -74,7 +80,6 @@ export interface ISearchResultProvider {
 	fileSearch(query: IFileQuery, token?: CancellationToken): Promise<ISearchComplete>;
 	clearCache(cacheKey: string): Promise<void>;
 }
-
 
 export interface ExcludeGlobPattern<U extends UriComponents = URI> {
 	folder?: U;
@@ -367,7 +372,6 @@ export class TextSearchMatch implements ITextSearchMatch {
 					source: range,
 					preview: new OneLineRange(0, range.startColumn - shift, range.endColumn - shift)
 				});
-
 			}
 
 			this.previewText = result;
@@ -433,7 +437,7 @@ export const enum SearchSortOrder {
 export const enum SemanticSearchBehavior {
 	Auto = 'auto',
 	Manual = 'manual',
-	RunOnEmpty = 'runOnEmpty',
+	RunOnEmpty = 'runOnEmpty'
 }
 
 export interface ISearchConfigurationProperties {
@@ -566,13 +570,15 @@ export function createQueryResourceFilter(query: ICommonQueryProps<URI>, ignoreG
 			}
 			inSearchFolder = true;
 			const relativePath = uriComparer.relativePath(root, resource)!;
-			if (excludes?.some(({ base, matches }) => {
-				if (base && !uriComparer.isEqualOrParent(resource, base)) {
-					return false;
-				}
-				const path = base ? uriComparer.relativePath(base, resource) : relativePath;
-				return !!path && matches(path);
-			})) {
+			if (
+				excludes?.some(({ base, matches }) => {
+					if (base && !uriComparer.isEqualOrParent(resource, base)) {
+						return false;
+					}
+					const path = base ? uriComparer.relativePath(base, resource) : relativePath;
+					return !!path && matches(path);
+				})
+			) {
 				continue;
 			}
 			if (included || (query.usingSearchPaths && (!include || include.value(relativePath)))) {
@@ -594,7 +600,10 @@ export enum SearchErrorCode {
 }
 
 export class SearchError extends Error {
-	constructor(message: string, readonly code?: SearchErrorCode) {
+	constructor(
+		message: string,
+		readonly code?: SearchErrorCode
+	) {
 		super(message);
 	}
 }
@@ -647,7 +656,11 @@ export interface IRawFileMatch {
 }
 
 export interface ISearchEngine<T> {
-	search: (onResult: (matches: T) => void, onProgress: (progress: IProgressMessage) => void, done: (error: Error | null, complete: ISearchEngineSuccess) => void) => void;
+	search: (
+		onResult: (matches: T) => void,
+		onProgress: (progress: IProgressMessage) => void,
+		done: (error: Error | null, complete: ISearchEngineSuccess) => void
+	) => void;
 	cancel: () => void;
 }
 
@@ -698,9 +711,9 @@ const filePatternIgnoreCaseOptions = { ignoreCase: true };
 
 export function isFilePatternMatch(candidate: IRawFileMatch, filePatternToUse: string, fuzzy = true, ignoreCase?: boolean): boolean {
 	const pathToMatch = candidate.searchPath ? candidate.searchPath : candidate.relativePath;
-	return fuzzy ?
-		fuzzyContains(pathToMatch, filePatternToUse) :
-		glob.match(filePatternToUse, pathToMatch, ignoreCase ? filePatternIgnoreCaseOptions : undefined);
+	return fuzzy
+		? fuzzyContains(pathToMatch, filePatternToUse)
+		: glob.match(filePatternToUse, pathToMatch, ignoreCase ? filePatternIgnoreCaseOptions : undefined);
 }
 
 export interface ISerializedFileMatch {
@@ -712,7 +725,6 @@ export interface ISerializedFileMatch {
 // Type of the possible values for progress calls from the engine
 export type ISerializedSearchProgressItem = ISerializedFileMatch | ISerializedFileMatch[] | IProgressMessage;
 export type IFileSearchProgressItem = IRawFileMatch | IRawFileMatch[] | IProgressMessage;
-
 
 export class SerializableFileMatch implements ISerializedFileMatch {
 	path: string;
@@ -745,11 +757,10 @@ export function resolvePatternsForProvider(globalPattern: glob.IExpression | und
 		...(folderPattern || {})
 	};
 
-	return Object.keys(merged)
-		.filter(key => {
-			const value = merged[key];
-			return typeof value === 'boolean' && value;
-		});
+	return Object.keys(merged).filter(key => {
+		const value = merged[key];
+		return typeof value === 'boolean' && value;
+	});
 }
 
 /**
@@ -767,7 +778,10 @@ export function getExcludeExceptionCounts(query: ICommonQueryProps<URI>): { excl
 	const expressions = [query.excludePattern, ...query.folderQueries.flatMap(fq => fq.excludePattern?.map(e => e.pattern) ?? [])];
 	const exceptions = new Set(expressions.flatMap(expression => glob.getExcludeExceptions(expression)));
 
-	return { excludeExceptionCount: exceptions.size, unanchoredExcludeExceptionCount: [...exceptions].filter(exception => exception.startsWith(glob.GLOBSTAR)).length };
+	return {
+		excludeExceptionCount: exceptions.size,
+		unanchoredExcludeExceptionCount: [...exceptions].filter(exception => exception.startsWith(glob.GLOBSTAR)).length
+	};
 }
 
 /**
@@ -778,7 +792,6 @@ export function resolveExcludeExceptionsForProvider(globalPattern: glob.IExpress
 }
 
 export class QueryGlobTester implements glob.IExcludeTreeEvaluator {
-
 	private _excludeExpression: glob.IExpression[]; // TODO: evaluate globs based on baseURI of pattern
 	private _parsedExcludeExpression: glob.ParsedExpression[];
 	private _parsedExcludeExpressionWithExceptions: glob.IParsedExcludeExpression[];
@@ -789,12 +802,13 @@ export class QueryGlobTester implements glob.IExcludeTreeEvaluator {
 		const globOptions = config.ignoreGlobCase || folderQuery.ignoreGlobCase ? { ignoreCase: true } : undefined;
 
 		// todo: try to incorporate folderQuery.excludePattern.folder if available
-		this._excludeExpression = folderQuery.excludePattern?.map(excludePattern => {
-			return {
-				...(config.excludePattern || {}),
-				...(excludePattern.pattern || {})
-			} satisfies glob.IExpression;
-		}) ?? [];
+		this._excludeExpression =
+			folderQuery.excludePattern?.map(excludePattern => {
+				return {
+					...(config.excludePattern || {}),
+					...(excludePattern.pattern || {})
+				} satisfies glob.IExpression;
+			}) ?? [];
 
 		if (this._excludeExpression.length === 0) {
 			// even if there are no folderQueries, we want to observe  the global excludes
@@ -827,7 +841,6 @@ export class QueryGlobTester implements glob.IExcludeTreeEvaluator {
 		let result: string | null = null;
 
 		for (const folderExclude of this._parsedExcludeExpression) {
-
 			// find first non-null result
 			const evaluation = folderExclude(testPath, basename, hasSibling);
 
@@ -838,7 +851,6 @@ export class QueryGlobTester implements glob.IExcludeTreeEvaluator {
 		}
 		return result;
 	}
-
 
 	matchesExcludesSync(testPath: string, basename?: string, hasSibling?: (name: string) => boolean): boolean {
 		if (this._parsedExcludeExpression && this._evalParsedExcludeExpression(testPath, basename, hasSibling)) {
@@ -868,34 +880,30 @@ export class QueryGlobTester implements glob.IExcludeTreeEvaluator {
 	 * unless the expression is async.
 	 */
 	includedInQuery(testPath: string, basename?: string, hasSibling?: (name: string) => boolean | Promise<boolean>): Promise<boolean> | boolean {
-
 		const isIncluded = () => {
-			return this._parsedIncludeExpression ?
-				!!(this._parsedIncludeExpression(testPath, basename, hasSibling)) :
-				true;
+			return this._parsedIncludeExpression ? !!this._parsedIncludeExpression(testPath, basename, hasSibling) : true;
 		};
 
-		return Promise.all(this._parsedExcludeExpression.map(e => {
-			const excluded = e(testPath, basename, hasSibling);
-			if (isThenable(excluded)) {
-				return excluded.then(excluded => {
-					if (excluded) {
-						return false;
-					}
+		return Promise.all(
+			this._parsedExcludeExpression.map(e => {
+				const excluded = e(testPath, basename, hasSibling);
+				if (isThenable(excluded)) {
+					return excluded.then(excluded => {
+						if (excluded) {
+							return false;
+						}
 
-					return isIncluded();
-				});
-			}
+						return isIncluded();
+					});
+				}
 
-			if (excluded) {
-				return false;
-			}
+				if (excluded) {
+					return false;
+				}
 
-			return isIncluded();
-
-		})).then(e => e.some(e => !!e));
-
-
+				return isIncluded();
+			})
+		).then(e => e.some(e => !!e));
 	}
 
 	/**
@@ -942,8 +950,7 @@ export function hasSiblingPromiseFn(siblingsFn?: () => Promise<string[]>) {
 	let siblings: Promise<Record<string, true>>;
 	return (name: string) => {
 		if (!siblings) {
-			siblings = (siblingsFn() || Promise.resolve([]))
-				.then(list => list ? listToMap(list) : {});
+			siblings = (siblingsFn() || Promise.resolve([])).then(list => (list ? listToMap(list) : {}));
 		}
 		return siblings.then(map => !!map[name]);
 	};
@@ -973,13 +980,16 @@ function listToMap(list: string[]) {
 }
 
 export function excludeToGlobPattern(excludesForFolder: { baseUri?: URI | undefined; patterns: string[] }[]): GlobPattern[] {
-	return excludesForFolder.flatMap(exclude => exclude.patterns.map(pattern => {
-		return exclude.baseUri ?
-			{
-				baseUri: exclude.baseUri,
-				pattern: pattern
-			} : pattern;
-	}));
+	return excludesForFolder.flatMap(exclude =>
+		exclude.patterns.map(pattern => {
+			return exclude.baseUri
+				? {
+						baseUri: exclude.baseUri,
+						pattern: pattern
+					}
+				: pattern;
+		})
+	);
 }
 
 export const DEFAULT_TEXT_SEARCH_PREVIEW_OPTIONS = {

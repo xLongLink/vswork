@@ -20,20 +20,16 @@ import { FoldingController } from '../../../../editor/contrib/folding/browser/fo
 import { ColorDetector } from '../../../../editor/contrib/colorPicker/browser/colorDetector.js';
 
 const openSettingsCommand = 'workbench.action.openSettings';
-const configureSettingsLabel = nls.localize('status.button.configure', "Configure");
+const configureSettingsLabel = nls.localize('status.button.configure', 'Configure');
 
 /**
  * Uses that language status indicator to show information which language features have been limited for performance reasons.
  * Currently this is used for folding ranges, for color decorators and for marker decorations.
  */
 export class LimitIndicatorContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.limitIndicator.languageStatus';
 
-	constructor(
-		@IEditorService editorService: IEditorService,
-		@ILanguageStatusService languageStatusService: ILanguageStatusService
-	) {
+	constructor(@IEditorService editorService: IEditorService, @ILanguageStatusService languageStatusService: ILanguageStatusService) {
 		super();
 
 		const accessors = [new ColorDecorationAccessor(), new FoldingRangeAccessor(), new DiagnosticDecorationAccessor()];
@@ -56,9 +52,7 @@ export class LimitIndicatorContribution extends Disposable implements IWorkbench
 
 		onActiveEditorChanged();
 	}
-
 }
-
 
 export interface LimitInfo {
 	readonly onDidChange: Event<void>;
@@ -101,9 +95,9 @@ class FoldingRangeAccessor implements LanguageFeatureAccessor {
 
 class DiagnosticDecorationAccessor implements LanguageFeatureAccessor {
 	readonly id = 'diagnosticsLimitInfo';
-	readonly name = nls.localize('diagnosticHighlightsStatusItem.name', "Problems Status");
-	readonly label = nls.localize('status.limitedDiagnosticHighlights.short', "Problems");
-	readonly source = nls.localize('diagnosticHighlightsStatusItem.source', "Problems");
+	readonly name = nls.localize('diagnosticHighlightsStatusItem.name', 'Problems Status');
+	readonly label = nls.localize('status.limitedDiagnosticHighlights.short', 'Problems');
+	readonly source = nls.localize('diagnosticHighlightsStatusItem.source', 'Problems');
 
 	getLimitReporter(editor: ICodeEditor): LimitInfo | undefined {
 		return DiagnosticDecorationLimitReporter.get(editor) ?? undefined;
@@ -111,7 +105,6 @@ class DiagnosticDecorationAccessor implements LanguageFeatureAccessor {
 }
 
 export class DiagnosticDecorationLimitReporter extends Disposable implements IEditorContribution, LimitInfo {
-
 	static readonly ID = 'editor.contrib.diagnosticDecorationLimitReporter';
 
 	static get(editor: ICodeEditor): DiagnosticDecorationLimitReporter | null {
@@ -134,24 +127,27 @@ export class DiagnosticDecorationLimitReporter extends Disposable implements IEd
 		super();
 
 		this._register(this._editor.onDidChangeModel(() => this._update()));
-		this._register(this._editor.onDidChangeConfiguration(e => {
-			if (e.hasChanged(EditorOption.renderValidationDecorations) || e.hasChanged(EditorOption.readOnly)) {
-				this._update();
-			}
-		}));
-		this._register(_markerDecorationsService.onDidChangeMarkerLimit(model => {
-			if (model === this._editor.getModel()) {
-				this._update();
-			}
-		}));
+		this._register(
+			this._editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.renderValidationDecorations) || e.hasChanged(EditorOption.readOnly)) {
+					this._update();
+				}
+			})
+		);
+		this._register(
+			_markerDecorationsService.onDidChangeMarkerLimit(model => {
+				if (model === this._editor.getModel()) {
+					this._update();
+				}
+			})
+		);
 		this._update();
 	}
 
 	private _update(): void {
 		const model = this._editor.getModel();
-		const markerLimit = model && !filterValidationDecorations(this._editor.getOptions())
-			? this._markerDecorationsService.getMarkerLimits(model.uri)
-			: undefined;
+		const markerLimit =
+			model && !filterValidationDecorations(this._editor.getOptions()) ? this._markerDecorationsService.getMarkerLimits(model.uri) : undefined;
 		if (!markerLimit) {
 			if (this._limited !== false) {
 				this._limited = false;
@@ -168,25 +164,30 @@ export class DiagnosticDecorationLimitReporter extends Disposable implements IEd
 
 	private _getLimitedMessage(limited: number | false, isMarkersSourceTruncated: boolean): string | false {
 		if (isMarkersSourceTruncated && limited !== false) {
-			return nls.localize('status.limitedDiagnosticsAndHighlights.details', "Some problems are not shown in the problems view, and only {0} problems are rendered in the editor for performance reasons.", limited);
+			return nls.localize(
+				'status.limitedDiagnosticsAndHighlights.details',
+				'Some problems are not shown in the problems view, and only {0} problems are rendered in the editor for performance reasons.',
+				limited
+			);
 		}
 		if (isMarkersSourceTruncated) {
-			return nls.localize('status.limitedDiagnostics.details', "Some problems are not shown in the problems view for performance reasons.");
+			return nls.localize('status.limitedDiagnostics.details', 'Some problems are not shown in the problems view for performance reasons.');
 		}
 		if (limited !== false) {
-			return nls.localize('status.limitedDiagnosticHighlights.details', "Only {0} problems are rendered in the editor for performance reasons.", limited);
+			return nls.localize('status.limitedDiagnosticHighlights.details', 'Only {0} problems are rendered in the editor for performance reasons.', limited);
 		}
 		return false;
 	}
 }
 
 class LanguageStatusEntry implements IDisposable {
-
 	private _limitStatusItem: IDisposable | undefined;
 	private _indicatorChangeListener: IDisposable | undefined;
 
-	constructor(private languageStatusService: ILanguageStatusService, private accessor: LanguageFeatureAccessor) {
-	}
+	constructor(
+		private languageStatusService: ILanguageStatusService,
+		private accessor: LanguageFeatureAccessor
+	) {}
 
 	onActiveEditorChanged(editor: ICodeEditor | null): boolean {
 		if (this._indicatorChangeListener) {
@@ -208,7 +209,6 @@ class LanguageStatusEntry implements IDisposable {
 		return false;
 	}
 
-
 	private updateStatusItem(info: LimitInfo | undefined) {
 		if (this._limitStatusItem) {
 			this._limitStatusItem.dispose();
@@ -216,11 +216,12 @@ class LanguageStatusEntry implements IDisposable {
 		}
 		let detail: string | undefined;
 		if (info) {
-			detail = typeof info.limited === 'string'
-				? info.limited
-				: info.limited !== false
-					? nls.localize('status.limited.details', 'only {0} shown for performance reasons', info.limited)
-					: undefined;
+			detail =
+				typeof info.limited === 'string'
+					? info.limited
+					: info.limited !== false
+						? nls.localize('status.limited.details', 'only {0} shown for performance reasons', info.limited)
+						: undefined;
 		}
 		if (detail) {
 			const status: ILanguageStatus = {
@@ -230,7 +231,9 @@ class LanguageStatusEntry implements IDisposable {
 				severity: Severity.Warning,
 				label: this.accessor.label,
 				detail,
-				command: this.accessor.settingsId ? { id: openSettingsCommand, arguments: [this.accessor.settingsId], title: configureSettingsLabel } : undefined,
+				command: this.accessor.settingsId
+					? { id: openSettingsCommand, arguments: [this.accessor.settingsId], title: configureSettingsLabel }
+					: undefined,
 				accessibilityInfo: undefined,
 				source: this.accessor.source,
 				busy: false

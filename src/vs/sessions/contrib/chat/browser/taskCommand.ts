@@ -20,8 +20,10 @@ export type TaskTargetOS = 'windows' | 'osx' | 'linux';
  */
 export function osToTaskTargetOS(os: OperatingSystem): TaskTargetOS {
 	switch (os) {
-		case OperatingSystem.Windows: return 'windows';
-		case OperatingSystem.Macintosh: return 'osx';
+		case OperatingSystem.Windows:
+			return 'windows';
+		case OperatingSystem.Macintosh:
+			return 'osx';
 		case OperatingSystem.Linux:
 		default:
 			return 'linux';
@@ -85,10 +87,14 @@ async function renderArg(arg: CommandString, ctx: ITaskResolutionContext): Promi
 	}
 	const value = await expandVariables(CommandString.value(arg), ctx);
 	switch (arg.quoting) {
-		case 'strong': return posixStrong(value);
-		case 'weak': return posixWeak(value);
-		case 'escape': return posixEscape(value);
-		default: return POSIX_NEEDS_QUOTING.test(value) ? posixStrong(value) : value;
+		case 'strong':
+			return posixStrong(value);
+		case 'weak':
+			return posixWeak(value);
+		case 'escape':
+			return posixEscape(value);
+		default:
+			return POSIX_NEEDS_QUOTING.test(value) ? posixStrong(value) : value;
 	}
 }
 
@@ -96,7 +102,7 @@ async function renderArg(arg: CommandString, ctx: ITaskResolutionContext): Promi
  * Resolves a task entry's own `command`/`script` (ignoring `dependsOn`).
  */
 async function resolveOwnCommand(task: ITaskEntry, ctx: ITaskResolutionContext): Promise<string | undefined> {
-	const override = ctx.targetOS ? task[ctx.targetOS] as { command?: string; args?: CommandString[] } | undefined : undefined;
+	const override = ctx.targetOS ? (task[ctx.targetOS] as { command?: string; args?: CommandString[] } | undefined) : undefined;
 	const command = override?.command ?? task.command;
 	const args = override?.args ?? task.args;
 
@@ -144,9 +150,7 @@ async function resolveDependencies(task: ITaskEntry, ctx: ITaskResolutionContext
 		return resolved[0];
 	}
 	// parallel: backgrounded subshells + `wait`. sequence/default: `&&` chain.
-	return task.dependsOrder === 'parallel'
-		? `${resolved.map(c => `( ${c} )`).join(' & ')} & wait`
-		: resolved.join(' && ');
+	return task.dependsOrder === 'parallel' ? `${resolved.map(c => `( ${c} )`).join(' & ')} & wait` : resolved.join(' && ');
 }
 
 async function resolveInternal(task: ITaskEntry, ctx: ITaskResolutionContext, stack: Set<string>): Promise<string | undefined> {

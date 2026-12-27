@@ -17,7 +17,7 @@ import { ICommandFileWriteParser } from './commandParsers/commandFileWriteParser
 
 export const enum TreeSitterCommandParserLanguage {
 	Bash = 'bash',
-	PowerShell = 'powershell',
+	PowerShell = 'powershell'
 }
 
 export interface IAutoApprovalCommandParseResult {
@@ -47,13 +47,9 @@ function maskPwshFlagEquals(commandLine: string): string {
 export class TreeSitterCommandParser extends Disposable {
 	private readonly _parser: Lazy<Promise<Parser>>;
 	private readonly _treeCache = this._register(new TreeCache());
-	private readonly _commandFileWriteParsers: ICommandFileWriteParser[] = [
-		new SedFileWriteParser(),
-	];
+	private readonly _commandFileWriteParsers: ICommandFileWriteParser[] = [new SedFileWriteParser()];
 
-	constructor(
-		@ITreeSitterLibraryService private readonly _treeSitterLibraryService: ITreeSitterLibraryService,
-	) {
+	constructor(@ITreeSitterLibraryService private readonly _treeSitterLibraryService: ITreeSitterLibraryService) {
 		super();
 		this._parser = new Lazy(() => this._treeSitterLibraryService.getParserClass().then(ParserCtor => new ParserCtor()));
 	}
@@ -74,9 +70,10 @@ export class TreeSitterCommandParser extends Disposable {
 
 	async extractAutoApprovalSubCommands(languageId: TreeSitterCommandParserLanguage, commandLine: string): Promise<IAutoApprovalCommandParseResult> {
 		const masked = languageId === TreeSitterCommandParserLanguage.PowerShell ? maskPwshFlagEquals(commandLine) : commandLine;
-		const querySource = languageId === TreeSitterCommandParserLanguage.PowerShell
-			? '(command) @command (assignment_expression) @unanalyzable (invokation_expression) @unanalyzable'
-			: '(command) @command (variable_assignment) @unanalyzable (declaration_command) @unanalyzable';
+		const querySource =
+			languageId === TreeSitterCommandParserLanguage.PowerShell
+				? '(command) @command (assignment_expression) @unanalyzable (invokation_expression) @unanalyzable'
+				: '(command) @command (variable_assignment) @unanalyzable (declaration_command) @unanalyzable';
 		const { captures, hasError } = await this._queryTreeWithParseStatus(languageId, masked, querySource);
 		const subCommands: string[] = [];
 		let hasUnanalyzableSyntax = false;
@@ -94,18 +91,17 @@ export class TreeSitterCommandParser extends Disposable {
 		}
 		hasUnanalyzableSyntax ||= shouldRequireConfirmationForAutoApproveParse(
 			languageId === TreeSitterCommandParserLanguage.PowerShell ? 'powershell' : 'bash',
-			hasError,
+			hasError
 		);
 		return { subCommands, hasUnanalyzableSyntax };
 	}
 
 	async extractPwshDoubleAmpersandChainOperators(commandLine: string): Promise<QueryCapture[]> {
-		const captures = await this._queryTree(TreeSitterCommandParserLanguage.PowerShell, commandLine, [
-			'(',
-			'  (pipeline',
-			'    (pipeline_chain_tail) @double.ampersand)',
-			')',
-		].join('\n'));
+		const captures = await this._queryTree(
+			TreeSitterCommandParserLanguage.PowerShell,
+			commandLine,
+			['(', '  (pipeline', '    (pipeline_chain_tail) @double.ampersand)', ')'].join('\n')
+		);
 		return captures;
 	}
 
@@ -135,16 +131,10 @@ export class TreeSitterCommandParser extends Disposable {
 		let query: string;
 		switch (languageId) {
 			case TreeSitterCommandParserLanguage.Bash:
-				query = [
-					'(file_redirect',
-					'  destination: [(word) (string (string_content)) (raw_string) (concatenation)] @file)',
-				].join('\n');
+				query = ['(file_redirect', '  destination: [(word) (string (string_content)) (raw_string) (concatenation)] @file)'].join('\n');
 				break;
 			case TreeSitterCommandParserLanguage.PowerShell:
-				query = [
-					'(redirection',
-					'  (redirected_file_name) @file)',
-				].join('\n');
+				query = ['(redirection', '  (redirected_file_name) @file)'].join('\n');
 				break;
 		}
 		const captures = await this._queryTree(languageId, commandLine, query);
@@ -187,12 +177,16 @@ export class TreeSitterCommandParser extends Disposable {
 		}
 	}
 
-	private async _queryTreeWithParseStatus(languageId: TreeSitterCommandParserLanguage, commandLine: string, querySource: string): Promise<{ captures: QueryCapture[]; hasError: boolean }> {
+	private async _queryTreeWithParseStatus(
+		languageId: TreeSitterCommandParserLanguage,
+		commandLine: string,
+		querySource: string
+	): Promise<{ captures: QueryCapture[]; hasError: boolean }> {
 		const { tree, query } = await this._doQuery(languageId, commandLine, querySource);
 		try {
 			return {
 				captures: query.captures(tree.rootNode),
-				hasError: tree.rootNode.hasError,
+				hasError: tree.rootNode.hasError
 			};
 		} finally {
 			query.delete();
@@ -242,7 +236,7 @@ export class TreeSitterCommandParser extends Disposable {
 
 		return {
 			keyword,
-			args: tokens.slice(commandIndex + 1),
+			args: tokens.slice(commandIndex + 1)
 		};
 	}
 
@@ -274,7 +268,7 @@ export class TreeSitterCommandParser extends Disposable {
 	private _splitCommandTokens(commandText: string): string[] {
 		const tokens: string[] = [];
 		let current = '';
-		let quote: '\'' | '"' | undefined;
+		let quote: `'` | '"' | undefined;
 		let escaping = false;
 
 		for (const char of commandText.trim()) {
@@ -284,7 +278,7 @@ export class TreeSitterCommandParser extends Disposable {
 				continue;
 			}
 
-			if (char === '\\' && quote !== '\'') {
+			if (char === '\\' && quote !== `'`) {
 				escaping = true;
 				continue;
 			}
@@ -298,7 +292,7 @@ export class TreeSitterCommandParser extends Disposable {
 				continue;
 			}
 
-			if (char === '\'' || char === '"') {
+			if (char === `'` || char === '"') {
 				quote = char;
 				continue;
 			}

@@ -34,30 +34,32 @@ suite('SessionsExplorerView folder reveal', () => {
 		const instantiation = workbenchInstantiationService(undefined, store);
 		instantiation.stub(IViewDescriptorService, {
 			onDidChangeLocation: Event.None,
-			getViewLocationById: () => ViewContainerLocation.AuxiliaryBar,
+			getViewLocationById: () => ViewContainerLocation.AuxiliaryBar
 		});
-		instantiation.stub(IExplorerService, { registerView: () => { } });
+		instantiation.stub(IExplorerService, { registerView: () => {} });
 		instantiation.stub(ICommandService, {
 			executeCommand: async id => {
 				calls.push({ command: id });
 				await openFiles();
-			},
+			}
 		});
 		sinon.stub(ExplorerView.prototype, 'selectResource').callsFake(async (uri, reveal, retry) => {
 			calls.push({ select: uri, reveal, retry });
 		});
-		const view = store.add(instantiation.createInstance(TestSessionsExplorerView, {
-			id: SESSIONS_FILES_VIEW_ID,
-			title: 'Files',
-			delegate: { willOpenElement: () => { }, didOpenElement: () => { } },
-		}));
+		const view = store.add(
+			instantiation.createInstance(TestSessionsExplorerView, {
+				id: SESSIONS_FILES_VIEW_ID,
+				title: 'Files',
+				delegate: { willOpenElement: () => {}, didOpenElement: () => {} }
+			})
+		);
 		sinon.stub(view, 'isExpanded').returns(true);
 		view.setVisible(visible);
 		return view;
 	}
 
 	test('content sizing restores the original minimum and leaves uninitialized content height unknown', () => {
-		const view = createView(async () => { }, []);
+		const view = createView(async () => {}, []);
 		view.minimumBodySize = 120;
 		let changes = 0;
 		store.add(view.onDidChangeOptimalHeight(() => changes++));
@@ -65,36 +67,47 @@ suite('SessionsExplorerView folder reveal', () => {
 		view.setSizeToContent(true);
 		const fitted = { minimum: view.minimumBodySize, optimal: view.getOptimalHeight() };
 		view.setSizeToContent(false);
-		assert.deepStrictEqual({ fitted, restored: view.minimumBodySize, changes }, {
-			fitted: { minimum: 0, optimal: undefined }, restored: 120, changes: 2,
-		});
+		assert.deepStrictEqual(
+			{ fitted, restored: view.minimumBodySize, changes },
+			{
+				fitted: { minimum: 0, optimal: undefined },
+				restored: 120,
+				changes: 2
+			}
+		);
 	});
 
 	for (const horizontalScrolling of [false, true]) {
 		test(`content fitting includes scrollbar reservation and restores docked padding (horizontal=${horizontalScrolling})`, () => {
-			const view = createView(async () => { }, []);
+			const view = createView(async () => {}, []);
 			view.headerVisible = false;
 			let paddingBottom = 22;
 			view.setTreeForTest({
 				contentHeight: 44,
-				get scrollHeight() { return 44 + (horizontalScrolling ? 10 : 0) + paddingBottom; },
+				get scrollHeight() {
+					return 44 + (horizontalScrolling ? 10 : 0) + paddingBottom;
+				},
 				updateOptions: options => {
 					if (options.paddingBottom !== undefined) {
 						paddingBottom = options.paddingBottom;
 					}
-				},
+				}
 			});
 			view.setSizeToContent(true);
 			const floating = { contentHeight: view.getOptimalHeight(), paddingBottom };
 			view.setSizeToContent(false);
-			assert.deepStrictEqual({ floating, dockedPadding: paddingBottom }, {
-				floating: { contentHeight: horizontalScrolling ? 54 : 44, paddingBottom: 0 }, dockedPadding: 22,
-			});
+			assert.deepStrictEqual(
+				{ floating, dockedPadding: paddingBottom },
+				{
+					floating: { contentHeight: horizontalScrolling ? 54 : 44, paddingBottom: 0 },
+					dockedPadding: 22
+				}
+			);
 		});
 	}
 
 	test('content fitting also applies when the tree is created after the mode was selected', () => {
-		const view = createView(async () => { }, []);
+		const view = createView(async () => {}, []);
 		view.setSizeToContent(true);
 		let paddingBottom = 22;
 		view.setTreeForTest({
@@ -104,7 +117,7 @@ suite('SessionsExplorerView folder reveal', () => {
 				if (options.paddingBottom !== undefined) {
 					paddingBottom = options.paddingBottom;
 				}
-			},
+			}
 		});
 		view.setSizeToContent(true);
 		assert.strictEqual(paddingBottom, 0);
@@ -118,42 +131,48 @@ suite('SessionsExplorerView folder reveal', () => {
 		const whileActivating = [...calls];
 		await activation.complete();
 		await selection;
-		assert.deepStrictEqual({ whileActivating, calls }, {
-			whileActivating: [{ command: NEW_FILE_TAB_COMMAND_ID }],
-			calls: [
-				{ command: NEW_FILE_TAB_COMMAND_ID },
-				{ select: resource, reveal: 'force', retry: 0 },
-			],
-		});
+		assert.deepStrictEqual(
+			{ whileActivating, calls },
+			{
+				whileActivating: [{ command: NEW_FILE_TAB_COMMAND_ID }],
+				calls: [{ command: NEW_FILE_TAB_COMMAND_ID }, { select: resource, reveal: 'force', retry: 0 }]
+			}
+		);
 	});
 
 	test('waits for the sidebar to become visible after Files tab activation completes', async () => {
 		const activated = new DeferredPromise<void>();
 		const calls: object[] = [];
-		const view = createView(async () => { await activated.complete(); }, calls, false);
+		const view = createView(
+			async () => {
+				await activated.complete();
+			},
+			calls,
+			false
+		);
 		const selection = view.selectResource(resource, 'force');
 		await activated.p;
 		await timeout(0);
 		const beforeVisibility = [...calls];
 		view.setVisible(true);
 		await selection;
-		assert.deepStrictEqual({ beforeVisibility, calls }, {
-			beforeVisibility: [{ command: NEW_FILE_TAB_COMMAND_ID }],
-			calls: [
-				{ command: NEW_FILE_TAB_COMMAND_ID },
-				{ select: resource, reveal: 'force', retry: 0 },
-			],
-		});
+		assert.deepStrictEqual(
+			{ beforeVisibility, calls },
+			{
+				beforeVisibility: [{ command: NEW_FILE_TAB_COMMAND_ID }],
+				calls: [{ command: NEW_FILE_TAB_COMMAND_ID }, { select: resource, reveal: 'force', retry: 0 }]
+			}
+		);
 	});
 
 	for (const { uri, reveal, retry } of [
 		{ uri: resource, reveal: true, retry: 0 },
 		{ uri: resource, reveal: 'force', retry: 1 },
-		{ uri: undefined, reveal: 'force', retry: 0 },
+		{ uri: undefined, reveal: 'force', retry: 0 }
 	] as const) {
 		test(`does not change tabs for automatic selection or retries (${reveal}, ${retry}, ${uri})`, async () => {
 			const calls: object[] = [];
-			const view = createView(async () => { }, calls);
+			const view = createView(async () => {}, calls);
 			await view.selectResource(uri, reveal, retry);
 			assert.deepStrictEqual(calls, [{ select: uri, reveal, retry }]);
 		});
@@ -162,7 +181,9 @@ suite('SessionsExplorerView folder reveal', () => {
 	test('propagates Files tab activation failures without selecting a hidden tree', async () => {
 		const error = new Error('Files activation failed');
 		const calls: object[] = [];
-		const view = createView(async () => { throw error; }, calls);
+		const view = createView(async () => {
+			throw error;
+		}, calls);
 		await assert.rejects(view.selectResource(resource, 'force'), error);
 		assert.deepStrictEqual(calls, [{ command: NEW_FILE_TAB_COMMAND_ID }]);
 	});

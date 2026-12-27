@@ -13,7 +13,6 @@ import { IWorkspaceIdentifier } from '../../../workspace/common/workspace.js';
 import { IRecentFolder, IRecentlyOpened, IRecentWorkspace, isRecentFolder, restoreRecentlyOpened, toStoreData } from '../../common/workspaces.js';
 
 suite('History Storage', () => {
-
 	function toWorkspace(uri: URI): IWorkspaceIdentifier {
 		return {
 			id: '1234',
@@ -103,7 +102,10 @@ suite('History Storage', () => {
 		assertRestoring(ro, 'labels');
 		ro = {
 			files: [{ label: 'abc', remoteAuthority: 'test', fileUri: testRemoteFileURI }],
-			workspaces: [{ label: 'def', remoteAuthority: 'test', workspace: toWorkspace(testWSPath) }, { folderUri: testRemoteFolderURI, remoteAuthority: 'test' }]
+			workspaces: [
+				{ label: 'def', remoteAuthority: 'test', workspace: toWorkspace(testWSPath) },
+				{ folderUri: testRemoteFolderURI, remoteAuthority: 'test' }
+			]
 		};
 		assertRestoring(ro, 'authority');
 	});
@@ -148,18 +150,22 @@ suite('History Storage', () => {
 	test('toStoreData drops label if it matches path', () => {
 		const actual = toStoreData({
 			workspaces: [],
-			files: [{
-				fileUri: URI.parse('file:///foo/bar/test.txt'),
-				label: '/foo/bar/test.txt',
-				remoteAuthority: undefined
-			}]
+			files: [
+				{
+					fileUri: URI.parse('file:///foo/bar/test.txt'),
+					label: '/foo/bar/test.txt',
+					remoteAuthority: undefined
+				}
+			]
 		});
 		assert.deepStrictEqual(actual, {
-			entries: [{
-				fileUri: 'file:///foo/bar/test.txt',
-				label: undefined,
-				remoteAuthority: undefined
-			}]
+			entries: [
+				{
+					fileUri: 'file:///foo/bar/test.txt',
+					label: undefined,
+					remoteAuthority: undefined
+				}
+			]
 		});
 	});
 

@@ -9,11 +9,9 @@ import { testUrlMatchesGlob } from '../../common/urlGlob.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('urlGlob', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('testUrlMatchesGlob', () => {
-
 		test('exact match', () => {
 			assert.strictEqual(testUrlMatchesGlob('https://example.com', 'https://example.com'), true);
 			assert.strictEqual(testUrlMatchesGlob('http://example.com', 'http://example.com'), true);
@@ -53,22 +51,28 @@ suite('urlGlob', () => {
 		});
 
 		test('preserves nonempty trailing wildcard and path-prefix semantics', () => {
-			assert.deepStrictEqual([
-				testUrlMatchesGlob('https://example.test/a', 'https://example.test/a*'),
-				testUrlMatchesGlob('https://example.test/ab', 'https://example.test/a*'),
-				testUrlMatchesGlob('https://example.test/ab', 'https://example.test/*b'),
-				testUrlMatchesGlob('https://example.test/ab', 'https://example.test/*b*'),
-				testUrlMatchesGlob('https://example.test/a/b', 'https://example.test/a'),
-				testUrlMatchesGlob('https://example.test/', 'https://example.test:*'),
-			], [false, true, true, false, true, true]);
+			assert.deepStrictEqual(
+				[
+					testUrlMatchesGlob('https://example.test/a', 'https://example.test/a*'),
+					testUrlMatchesGlob('https://example.test/ab', 'https://example.test/a*'),
+					testUrlMatchesGlob('https://example.test/ab', 'https://example.test/*b'),
+					testUrlMatchesGlob('https://example.test/ab', 'https://example.test/*b*'),
+					testUrlMatchesGlob('https://example.test/a/b', 'https://example.test/a'),
+					testUrlMatchesGlob('https://example.test/', 'https://example.test:*')
+				],
+				[false, true, true, false, true, true]
+			);
 		});
 
 		test('matches long paths without recursive stack growth', () => {
 			const segment = 'x'.repeat(8192);
-			assert.deepStrictEqual([
-				testUrlMatchesGlob(`https://example.test/docs/${segment}/match`, 'https://example.test/docs/*/match'),
-				testUrlMatchesGlob(`https://example.test/docs/${segment}/miss`, 'https://example.test/docs/*/match'),
-			], [true, false]);
+			assert.deepStrictEqual(
+				[
+					testUrlMatchesGlob(`https://example.test/docs/${segment}/match`, 'https://example.test/docs/*/match'),
+					testUrlMatchesGlob(`https://example.test/docs/${segment}/miss`, 'https://example.test/docs/*/match')
+				],
+				[true, false]
+			);
 		});
 
 		test('dot segments cannot escape a path-scoped glob', () => {
@@ -79,7 +83,7 @@ suite('urlGlob', () => {
 				'/allowed/%2e%2e/outside',
 				'/allowed/.%2E/outside',
 				'/allowed/%2E./outside',
-				'/allowed/..',
+				'/allowed/..'
 			];
 			const globs = ['https://example.com/allowed', 'example.com/allowed', 'https://*.example.com:*/allowed/*'];
 
@@ -88,7 +92,7 @@ suite('urlGlob', () => {
 					const url = `https://example.com${path}`;
 					return globs.map(glob => ({
 						string: testUrlMatchesGlob(url, glob),
-						uri: testUrlMatchesGlob(URI.parse(url), glob),
+						uri: testUrlMatchesGlob(URI.parse(url), glob)
 					}));
 				}),
 				paths.map(() => globs.map(() => ({ string: false, uri: false })))
@@ -99,24 +103,28 @@ suite('urlGlob', () => {
 			const whitespace = ['\t', '\n', '\r'];
 
 			assert.deepStrictEqual(
-				whitespace.map(character => ['http', 'https'].map(scheme => {
-					const url = `${scheme}://example.com/allowed/.${character}./outside`;
-					const glob = `${scheme}://example.com/allowed`;
-					return {
-						browserPath: new URL(url).pathname,
-						string: testUrlMatchesGlob(url, glob),
-						uri: testUrlMatchesGlob(URI.parse(url), glob),
-						wildcard: testUrlMatchesGlob(url, `${glob}/*`),
-						withinScope: testUrlMatchesGlob(`${scheme}://example.com/allowed/in${character}side`, glob),
-					};
-				})),
-				whitespace.map(() => ['http', 'https'].map(() => ({
-					browserPath: '/outside',
-					string: false,
-					uri: false,
-					wildcard: false,
-					withinScope: true,
-				})))
+				whitespace.map(character =>
+					['http', 'https'].map(scheme => {
+						const url = `${scheme}://example.com/allowed/.${character}./outside`;
+						const glob = `${scheme}://example.com/allowed`;
+						return {
+							browserPath: new URL(url).pathname,
+							string: testUrlMatchesGlob(url, glob),
+							uri: testUrlMatchesGlob(URI.parse(url), glob),
+							wildcard: testUrlMatchesGlob(url, `${glob}/*`),
+							withinScope: testUrlMatchesGlob(`${scheme}://example.com/allowed/in${character}side`, glob)
+						};
+					})
+				),
+				whitespace.map(() =>
+					['http', 'https'].map(() => ({
+						browserPath: '/outside',
+						string: false,
+						uri: false,
+						wildcard: false,
+						withinScope: true
+					}))
+				)
 			);
 		});
 
@@ -130,45 +138,39 @@ suite('urlGlob', () => {
 		});
 
 		test('HTTP paths resolve backslash separators', () => {
-			assert.deepStrictEqual([
-				testUrlMatchesGlob('http://example.com/allowed/../outside', 'http://example.com/allowed'),
-				testUrlMatchesGlob(String.raw`https://example.com/allowed/..\outside`, 'https://example.com/allowed'),
-				testUrlMatchesGlob(String.raw`http://example.com/allowed/..\outside`, 'http://example.com/allowed'),
-				testUrlMatchesGlob(String.raw`https://example.com/allowed/child\..\page`, 'https://example.com/allowed'),
-			], [
-				false,
-				false,
-				false,
-				true,
-			]);
+			assert.deepStrictEqual(
+				[
+					testUrlMatchesGlob('http://example.com/allowed/../outside', 'http://example.com/allowed'),
+					testUrlMatchesGlob(String.raw`https://example.com/allowed/..\outside`, 'https://example.com/allowed'),
+					testUrlMatchesGlob(String.raw`http://example.com/allowed/..\outside`, 'http://example.com/allowed'),
+					testUrlMatchesGlob(String.raw`https://example.com/allowed/child\..\page`, 'https://example.com/allowed')
+				],
+				[false, false, false, true]
+			);
 		});
 
 		test('resolving dot segments preserves empty path segments', () => {
-			assert.deepStrictEqual([
-				testUrlMatchesGlob('https://example.com/allowed//../page', 'https://example.com/allowed'),
-				testUrlMatchesGlob('https://example.com/other//../allowed/page', 'https://example.com/allowed'),
-				testUrlMatchesGlob('https://example.com/allowed//../../outside', 'https://example.com/allowed'),
-				testUrlMatchesGlob('https://example.com/allowed//page', 'https://example.com/allowed/page'),
-			], [
-				true,
-				false,
-				false,
-				false,
-			]);
+			assert.deepStrictEqual(
+				[
+					testUrlMatchesGlob('https://example.com/allowed//../page', 'https://example.com/allowed'),
+					testUrlMatchesGlob('https://example.com/other//../allowed/page', 'https://example.com/allowed'),
+					testUrlMatchesGlob('https://example.com/allowed//../../outside', 'https://example.com/allowed'),
+					testUrlMatchesGlob('https://example.com/allowed//page', 'https://example.com/allowed/page')
+				],
+				[true, false, false, false]
+			);
 		});
 
 		test('resolving dot segments preserves encoded path characters', () => {
-			assert.deepStrictEqual([
-				testUrlMatchesGlob('https://example.com/allowed/child/../file%3Fpart%23part', 'https://example.com/allowed/*file%3Fpart%23part'),
-				testUrlMatchesGlob('https://example.com/allowed/child/../space%20name', 'https://example.com/allowed/*space%20name'),
-				testUrlMatchesGlob('https://example.com/allowed/%252e%252e/page', 'https://example.com/allowed'),
-				testUrlMatchesGlob('https://example.com/allowed/child/../%F0%9F%9A%80', 'https://example.com/allowed/*%F0%9F%9A%80'),
-			], [
-				true,
-				true,
-				true,
-				true,
-			]);
+			assert.deepStrictEqual(
+				[
+					testUrlMatchesGlob('https://example.com/allowed/child/../file%3Fpart%23part', 'https://example.com/allowed/*file%3Fpart%23part'),
+					testUrlMatchesGlob('https://example.com/allowed/child/../space%20name', 'https://example.com/allowed/*space%20name'),
+					testUrlMatchesGlob('https://example.com/allowed/%252e%252e/page', 'https://example.com/allowed'),
+					testUrlMatchesGlob('https://example.com/allowed/child/../%F0%9F%9A%80', 'https://example.com/allowed/*%F0%9F%9A%80')
+				],
+				[true, true, true, true]
+			);
 		});
 
 		test('unpaired surrogates do not throw or bypass path-scoped globs', () => {
@@ -181,7 +183,7 @@ suite('urlGlob', () => {
 					return {
 						string: testUrlMatchesGlob(url, glob),
 						uri: testUrlMatchesGlob(URI.parse(url), glob),
-						outside: testUrlMatchesGlob(`https://example.com/allowed/${surrogate}/../../outside`, glob),
+						outside: testUrlMatchesGlob(`https://example.com/allowed/${surrogate}/../../outside`, glob)
 					};
 				}),
 				surrogates.map(() => ({ string: true, uri: true, outside: false }))
@@ -189,27 +191,25 @@ suite('urlGlob', () => {
 		});
 
 		test('resolving dot segments does not broaden the supplied path match', () => {
-			assert.deepStrictEqual([
-				testUrlMatchesGlob('https://example.com/other/../allowed/page', 'https://example.com/allowed'),
-				testUrlMatchesGlob('https://example.com/other%2F..%2Fallowed/page', 'https://example.com/allowed'),
-				testUrlMatchesGlob('https://example.com/allowed/page/../outside', 'https://example.com/allowed/page'),
-			], [
-				false,
-				false,
-				false,
-			]);
+			assert.deepStrictEqual(
+				[
+					testUrlMatchesGlob('https://example.com/other/../allowed/page', 'https://example.com/allowed'),
+					testUrlMatchesGlob('https://example.com/other%2F..%2Fallowed/page', 'https://example.com/allowed'),
+					testUrlMatchesGlob('https://example.com/allowed/page/../outside', 'https://example.com/allowed/page')
+				],
+				[false, false, false]
+			);
 		});
 
 		test('glob paths and non-HTTP paths are not resolved', () => {
-			assert.deepStrictEqual([
-				testUrlMatchesGlob('https://example.com/outside', 'https://example.com/allowed/../outside'),
-				testUrlMatchesGlob('https://example.com/outside', 'https://example.com/allowed/*/../../outside'),
-				testUrlMatchesGlob('custom://example.com/allowed/../outside', 'custom://example.com/allowed'),
-			], [
-				false,
-				false,
-				true,
-			]);
+			assert.deepStrictEqual(
+				[
+					testUrlMatchesGlob('https://example.com/outside', 'https://example.com/allowed/../outside'),
+					testUrlMatchesGlob('https://example.com/outside', 'https://example.com/allowed/*/../../outside'),
+					testUrlMatchesGlob('custom://example.com/allowed/../outside', 'custom://example.com/allowed')
+				],
+				[false, false, true]
+			);
 		});
 
 		test('subdomain wildcard matching', () => {
@@ -229,14 +229,14 @@ suite('urlGlob', () => {
 				{ url: 'https://api.github.com/resource', pattern: 'https://*.github.com', matches: true },
 				{ url: 'https://evil.example/resource', pattern: 'https://*.github.com', matches: false },
 				{ url: String.raw`custom://example.com\segment/resource`, pattern: String.raw`custom://example.com\segment`, matches: true },
-				{ url: String.raw`custom://example.com\segment/resource`, pattern: 'custom://example.com/segment', matches: false },
+				{ url: String.raw`custom://example.com\segment/resource`, pattern: 'custom://example.com/segment', matches: false }
 			];
 
 			assert.deepStrictEqual(
 				cases.map(({ url, pattern }) => ({
 					url,
 					string: testUrlMatchesGlob(url, pattern),
-					uri: testUrlMatchesGlob(URI.parse(url), pattern),
+					uri: testUrlMatchesGlob(URI.parse(url), pattern)
 				})),
 				cases.map(({ url, matches }) => ({ url, string: matches, uri: matches }))
 			);
@@ -247,7 +247,7 @@ suite('urlGlob', () => {
 				{ url: 'https://example.com/.github.com/resource', pattern: String.raw`https://example.com\.github.com`, matches: true },
 				{ url: 'https://example.com/.github.com/resource', pattern: String.raw`example.com\.github.com`, matches: true },
 				{ url: 'https://example.com/path/resource', pattern: String.raw`https://example.com\path\*`, matches: true },
-				{ url: 'https://api.github.com/resource', pattern: String.raw`https://example.com\.github.com`, matches: false },
+				{ url: 'https://api.github.com/resource', pattern: String.raw`https://example.com\.github.com`, matches: false }
 			];
 
 			assert.deepStrictEqual(
@@ -257,16 +257,24 @@ suite('urlGlob', () => {
 		});
 
 		test('IDN literal hostname components match Unicode and Punycode spellings', () => {
-			const hosts = ['bücher.example.test', 'xn--bcher-kva.example.test', 'b%C3%BCcher.example.test', 'BÜCHER.EXAMPLE.TEST', 'XN--BCHER-KVA.EXAMPLE.TEST'];
+			const hosts = [
+				'bücher.example.test',
+				'xn--bcher-kva.example.test',
+				'b%C3%BCcher.example.test',
+				'BÜCHER.EXAMPLE.TEST',
+				'XN--BCHER-KVA.EXAMPLE.TEST'
+			];
 			const patterns = ['bücher.example.test', 'xn--bcher-kva.example.test'];
 
 			assert.deepStrictEqual(
-				hosts.map(host => patterns.map(pattern => ({
-					exact: testUrlMatchesGlob(`https://${host}`, `https://${pattern}`),
-					wildcard: testUrlMatchesGlob(`https://x.${host}`, `https://*.${pattern}`),
-					bare: testUrlMatchesGlob(`https://${host}`, `https://*.${pattern}`),
-					uri: testUrlMatchesGlob(URI.parse(`https://x.${host}`), `https://*.${pattern}`),
-				}))),
+				hosts.map(host =>
+					patterns.map(pattern => ({
+						exact: testUrlMatchesGlob(`https://${host}`, `https://${pattern}`),
+						wildcard: testUrlMatchesGlob(`https://x.${host}`, `https://*.${pattern}`),
+						bare: testUrlMatchesGlob(`https://${host}`, `https://*.${pattern}`),
+						uri: testUrlMatchesGlob(URI.parse(`https://x.${host}`), `https://*.${pattern}`)
+					}))
+				),
 				hosts.map(() => patterns.map(() => ({ exact: true, wildcard: true, bare: true, uri: true })))
 			);
 		});
@@ -294,13 +302,13 @@ suite('urlGlob', () => {
 				['https://bücher.example.test', 'https://bü*.example.test', true],
 				['https://x.bücher.example.test', 'https://＊.bücher.example.test', false],
 				['https://127.0.0.1', 'https://127.1', false],
-				['https://[::1]:8443', 'https://[::1]:*', true],
+				['https://[::1]:8443', 'https://[::1]:*', true]
 			] as const;
 
 			assert.deepStrictEqual(
 				cases.map(([url, pattern]) => ({
 					string: testUrlMatchesGlob(url, pattern),
-					uri: testUrlMatchesGlob(URI.parse(url), pattern),
+					uri: testUrlMatchesGlob(URI.parse(url), pattern)
 				})),
 				cases.map(([, , expected]) => ({ string: expected, uri: expected }))
 			);

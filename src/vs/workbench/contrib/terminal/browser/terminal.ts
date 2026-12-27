@@ -12,16 +12,49 @@ import { OperatingSystem } from '../../../../base/common/platform.js';
 import { URI, UriComponents } from '../../../../base/common/uri.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { IKeyMods } from '../../../../platform/quickinput/common/quickInput.js';
-import { IMarkProperties, ITerminalCapabilityImplMap, ITerminalCapabilityStore, ITerminalCommand, TerminalCapability } from '../../../../platform/terminal/common/capabilities/capabilities.js';
+import {
+	IMarkProperties,
+	ITerminalCapabilityImplMap,
+	ITerminalCapabilityStore,
+	ITerminalCommand,
+	TerminalCapability
+} from '../../../../platform/terminal/common/capabilities/capabilities.js';
 import { IMergedEnvironmentVariableCollection } from '../../../../platform/terminal/common/environmentVariable.js';
-import { IExtensionTerminalProfile, IReconnectionProperties, IShellIntegration, IShellLaunchConfig, ITerminalBackend, ITerminalDimensions, ITerminalLaunchError, ITerminalProfile, ITerminalTabLayoutInfoById, TerminalExitReason, TerminalIcon, TerminalLocation, TerminalShellType, TerminalType, TitleEventSource, WaitOnExitValue, type IDecorationAddon, type ShellIntegrationInjectionFailureReason } from '../../../../platform/terminal/common/terminal.js';
+import {
+	IExtensionTerminalProfile,
+	IReconnectionProperties,
+	IShellIntegration,
+	IShellLaunchConfig,
+	ITerminalBackend,
+	ITerminalDimensions,
+	ITerminalLaunchError,
+	ITerminalProfile,
+	ITerminalTabLayoutInfoById,
+	TerminalExitReason,
+	TerminalIcon,
+	TerminalLocation,
+	TerminalShellType,
+	TerminalType,
+	TitleEventSource,
+	WaitOnExitValue,
+	type IDecorationAddon,
+	type ShellIntegrationInjectionFailureReason
+} from '../../../../platform/terminal/common/terminal.js';
 import { IColorTheme } from '../../../../platform/theme/common/themeService.js';
 import { IWorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditableData } from '../../../common/views.js';
 import { ITerminalStatusList } from './terminalStatusList.js';
 import { XtermTerminal } from './xterm/xtermTerminal.js';
-import { IRegisterContributedProfileArgs, IRemoteTerminalAttachTarget, IStartExtensionTerminalRequest, ITerminalConfiguration, ITerminalFont, ITerminalProcessExtHostProxy, ITerminalProcessInfo } from '../common/terminal.js';
+import {
+	IRegisterContributedProfileArgs,
+	IRemoteTerminalAttachTarget,
+	IStartExtensionTerminalRequest,
+	ITerminalConfiguration,
+	ITerminalFont,
+	ITerminalProcessExtHostProxy,
+	ITerminalProcessInfo
+} from '../common/terminal.js';
 import type { IMarker, ITheme, Terminal as RawXtermTerminal, IBufferRange, IMarker as IXtermMarker } from '@xterm/xterm';
 import { ScrollPosition } from './xterm/markNavigationAddon.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
@@ -520,7 +553,8 @@ export interface IDetachedTerminalInstance extends IDisposable, IBaseTerminalIns
 	attachToElement(container: HTMLElement, options?: Partial<IXtermAttachToElementOptions>): void;
 }
 
-export const isDetachedTerminalInstance = (t: ITerminalInstance | IDetachedTerminalInstance): t is IDetachedTerminalInstance => !isNumber((t as ITerminalInstance).instanceId);
+export const isDetachedTerminalInstance = (t: ITerminalInstance | IDetachedTerminalInstance): t is IDetachedTerminalInstance =>
+	!isNumber((t as ITerminalInstance).instanceId);
 
 export interface ITerminalService extends ITerminalInstanceHost {
 	readonly _serviceBrand: undefined;
@@ -653,7 +687,10 @@ export interface ITerminalService extends ITerminalInstanceHost {
 	 * @param capabilityId The capability type to listen to an event on.
 	 * @param getEvent Maps the capability to the event.
 	 */
-	createOnInstanceCapabilityEvent<T extends TerminalCapability, K>(capabilityId: T, getEvent: (capability: ITerminalCapabilityImplMap[T]) => Event<K>): IDynamicListEventMultiplexer<{ instance: ITerminalInstance; data: K }>;
+	createOnInstanceCapabilityEvent<T extends TerminalCapability, K>(
+		capabilityId: T,
+		getEvent: (capability: ITerminalCapabilityImplMap[T]) => Event<K>
+	): IDynamicListEventMultiplexer<{ instance: ITerminalInstance; data: K }>;
 
 	/**
 	 * Reveals the terminal and, if provided, scrolls to the command mark.
@@ -695,9 +732,7 @@ export interface ITerminalConfigurationService {
 	shouldCommandSkipShell(commandId: string): boolean;
 }
 
-export class TerminalLinkQuickPickEvent extends MouseEvent {
-
-}
+export class TerminalLinkQuickPickEvent extends MouseEvent {}
 export interface ITerminalServiceNativeDelegate {
 	getWindowCount(): Promise<number>;
 }
@@ -739,13 +774,12 @@ interface ITerminalEditorInputObject {
 	readonly shellIntegrationNonce: string;
 }
 
-export interface ISerializedTerminalEditorInput extends ITerminalEditorInputObject {
-}
+export interface ISerializedTerminalEditorInput extends ITerminalEditorInputObject {}
 
-export interface IDeserializedTerminalEditorInput extends ITerminalEditorInputObject {
-}
+export interface IDeserializedTerminalEditorInput extends ITerminalEditorInputObject {}
 
-export type ITerminalLocationOptions = TerminalLocation | TerminalEditorLocation | { parentTerminal: MaybePromise<ITerminalInstance> } | { splitActiveTerminal: boolean };
+export type ITerminalLocationOptions =
+	TerminalLocation | TerminalEditorLocation | { parentTerminal: MaybePromise<ITerminalInstance> } | { splitActiveTerminal: boolean };
 
 export interface ICreateTerminalOptions {
 	/**
@@ -1271,12 +1305,12 @@ export interface ITerminalInstance extends IBaseTerminalInstance {
 	 */
 	getUriLabelForShell(uri: URI): Promise<string>;
 
-	/** Scroll the terminal buffer down 1 line. */   scrollDownLine(): void;
-	/** Scroll the terminal buffer down 1 page. */   scrollDownPage(): void;
+	/** Scroll the terminal buffer down 1 line. */ scrollDownLine(): void;
+	/** Scroll the terminal buffer down 1 page. */ scrollDownPage(): void;
 	/** Scroll the terminal buffer to the bottom. */ scrollToBottom(): void;
-	/** Scroll the terminal buffer up 1 line. */     scrollUpLine(): void;
-	/** Scroll the terminal buffer up 1 page. */     scrollUpPage(): void;
-	/** Scroll the terminal buffer to the top. */    scrollToTop(): void;
+	/** Scroll the terminal buffer up 1 line. */ scrollUpLine(): void;
+	/** Scroll the terminal buffer up 1 page. */ scrollUpPage(): void;
+	/** Scroll the terminal buffer to the top. */ scrollToTop(): void;
 
 	/**
 	 * Clears the terminal buffer, leaving only the prompt line and moving it to the top of the
@@ -1477,7 +1511,7 @@ export interface IXtermTerminal extends IDisposable {
 
 	/**
 	 * Find the next instance of the term
-	*/
+	 */
 	findNext(term: string, searchOptions: ISearchOptions): Promise<boolean>;
 
 	/**
@@ -1660,7 +1694,7 @@ export interface IRequestAddInstanceToGroupEvent {
 export const enum LinuxDistro {
 	Unknown = 1,
 	Fedora = 2,
-	Ubuntu = 3,
+	Ubuntu = 3
 }
 
 export const enum TerminalDataTransfers {

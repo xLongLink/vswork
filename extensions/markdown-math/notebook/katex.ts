@@ -51,7 +51,7 @@ export async function activate(ctx: RendererContext<void>) {
 		globalGroup: true,
 		enableBareBlocks: true,
 		enableFencedBlocks: true,
-		macros: {},
+		macros: {}
 	};
 	markdownItRenderer.extendMarkdownIt((md: markdownIt.MarkdownIt) => {
 		md.use(katex, katexOptions);

@@ -36,7 +36,7 @@ suite('RipgrepFileSearch - etc', () => {
 			['/', 'glob/**', '/glob/**'],
 
 			// absolute paths are not resolved further
-			['/', '/project/folder', '/project/folder'],
+			['/', '/project/folder', '/project/folder']
 		].forEach(testGetAbsGlob);
 	});
 });

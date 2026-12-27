@@ -30,5 +30,5 @@ export const powershellAutoApproveRules: Readonly<Record<string, boolean>> = {
 	'Compare-Object': true,
 	'Format-List': true,
 	'Format-Table': true,
-	'Sort-Object': true,
+	'Sort-Object': true
 };

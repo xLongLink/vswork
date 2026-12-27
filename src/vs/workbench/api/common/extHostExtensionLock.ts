@@ -16,7 +16,6 @@ import { MainThreadExtensionServiceShape } from './extHost.protocol.js';
 export const IExtHostExtensionLocks = createDecorator<IExtHostExtensionLocks>('IExtHostExtensionLocks');
 
 export interface IExtHostExtensionLocks {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -55,7 +54,6 @@ interface IRunningTask {
  * exactly like two calls in different windows do.
  */
 export class ExtensionLock {
-
 	private readonly _extensionId: string;
 	private readonly _waiting = new Set<string>();
 	private readonly _running = new Set<IRunningTask>();
@@ -69,7 +67,7 @@ export class ExtensionLock {
 	constructor(
 		extensionId: ExtensionIdentifier,
 		private readonly _proxy: MainThreadExtensionServiceShape,
-		private readonly _onDidLoseConnection: Event<void>,
+		private readonly _onDidLoseConnection: Event<void>
 	) {
 		this._extensionId = extensionId.value;
 	}
@@ -121,7 +119,7 @@ export class ExtensionLock {
 			try {
 				const isGranted = await Promise.race([
 					this._proxy.$acquireExtensionLock(callId, this._extensionId).then(() => true),
-					connectionLost.then(() => false),
+					connectionLost.then(() => false)
 				]);
 				if (isGranted) {
 					return callId;

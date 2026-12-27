@@ -11,7 +11,15 @@ import { EditorOption } from '../../../common/config/editorOptions.js';
 import { Range } from '../../../common/core/range.js';
 import { TokenizationRegistry } from '../../../common/languages.js';
 import { HoverOperation, HoverResult, HoverStartMode, HoverStartSource } from './hoverOperation.js';
-import { HoverAnchor, HoverParticipantRegistry, HoverRangeAnchor, IEditorHoverContext, IEditorHoverParticipant, IHoverPart, IHoverWidget } from './hoverTypes.js';
+import {
+	HoverAnchor,
+	HoverParticipantRegistry,
+	HoverRangeAnchor,
+	IEditorHoverContext,
+	IEditorHoverParticipant,
+	IHoverPart,
+	IHoverWidget
+} from './hoverTypes.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { HoverVerbosityAction } from '../../../common/standalone/standaloneEnums.js';
@@ -25,7 +33,6 @@ import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
 
 export class ContentHoverWidgetWrapper extends Disposable implements IHoverWidget {
-
 	private _currentResult: ContentHoverResult | null = null;
 	private readonly _renderedContentHover = this._register(new MutableDisposable<RenderedContentHover>());
 
@@ -57,37 +64,51 @@ export class ContentHoverWidgetWrapper extends Disposable implements IHoverWidge
 			participants.push(participantInstance);
 		}
 		participants.sort((p1, p2) => p1.hoverOrdinal - p2.hoverOrdinal);
-		this._register(this._contentHoverWidget.onDidResize(() => {
-			this._participants.forEach(participant => participant.handleResize?.());
-		}));
-		this._register(this._contentHoverWidget.onContentsChanged(() => {
-			this._participants.forEach(participant => participant.handleContentsChanged?.());
-		}));
+		this._register(
+			this._contentHoverWidget.onDidResize(() => {
+				this._participants.forEach(participant => participant.handleResize?.());
+			})
+		);
+		this._register(
+			this._contentHoverWidget.onContentsChanged(() => {
+				this._participants.forEach(participant => participant.handleContentsChanged?.());
+			})
+		);
 		return participants;
 	}
 
 	private _registerListeners(): void {
-		this._register(this._hoverOperation.onResult((result) => {
-			const messages = (result.hasLoadingMessage ? this._addLoadingMessage(result) : result.value);
-			this._withResult(new ContentHoverResult(messages, result.isComplete, result.options));
-		}));
+		this._register(
+			this._hoverOperation.onResult(result => {
+				const messages = result.hasLoadingMessage ? this._addLoadingMessage(result) : result.value;
+				this._withResult(new ContentHoverResult(messages, result.isComplete, result.options));
+			})
+		);
 		const contentHoverWidgetNode = this._contentHoverWidget.getDomNode();
-		this._register(dom.addStandardDisposableListener(contentHoverWidgetNode, 'keydown', (e) => {
-			if (e.equals(KeyCode.Escape)) {
-				this.hide();
-			}
-		}));
-		this._register(dom.addStandardDisposableListener(contentHoverWidgetNode, 'mouseleave', (e) => {
-			this._onMouseLeave(e);
-		}));
-		this._register(TokenizationRegistry.onDidChange(() => {
-			if (this._contentHoverWidget.position && this._currentResult) {
-				this._setCurrentResult(this._currentResult); // render again
-			}
-		}));
-		this._register(this._contentHoverWidget.onContentsChanged(() => {
-			this._onContentsChanged.fire();
-		}));
+		this._register(
+			dom.addStandardDisposableListener(contentHoverWidgetNode, 'keydown', e => {
+				if (e.equals(KeyCode.Escape)) {
+					this.hide();
+				}
+			})
+		);
+		this._register(
+			dom.addStandardDisposableListener(contentHoverWidgetNode, 'mouseleave', e => {
+				this._onMouseLeave(e);
+			})
+		);
+		this._register(
+			TokenizationRegistry.onDidChange(() => {
+				if (this._contentHoverWidget.position && this._currentResult) {
+					this._setCurrentResult(this._currentResult); // render again
+				}
+			})
+		);
+		this._register(
+			this._contentHoverWidget.onContentsChanged(() => {
+				this._onContentsChanged.fire();
+			})
+		);
 	}
 
 	/**
@@ -130,7 +151,8 @@ export class ContentHoverWidgetWrapper extends Disposable implements IHoverWidge
 			return true;
 		}
 		// If mouse if not getting closer and anchor is defined, and the new anchor is not compatible with the previous anchor
-		const currentAnchorCompatibleWithPreviousAnchor = this._currentResult && anchor.canAdoptVisibleHover(this._currentResult.options.anchor, this._contentHoverWidget.position);
+		const currentAnchorCompatibleWithPreviousAnchor =
+			this._currentResult && anchor.canAdoptVisibleHover(this._currentResult.options.anchor, this._contentHoverWidget.position);
 		if (!currentAnchorCompatibleWithPreviousAnchor) {
 			this._setCurrentResult(null);
 			this._startHoverOperationIfNecessary(anchor, mode, source, focus, false);
@@ -145,7 +167,13 @@ export class ContentHoverWidgetWrapper extends Disposable implements IHoverWidge
 		return true;
 	}
 
-	private _startHoverOperationIfNecessary(anchor: HoverAnchor, mode: HoverStartMode, source: HoverStartSource, shouldFocus: boolean, insistOnKeepingHoverVisible: boolean): void {
+	private _startHoverOperationIfNecessary(
+		anchor: HoverAnchor,
+		mode: HoverStartMode,
+		source: HoverStartSource,
+		shouldFocus: boolean,
+		insistOnKeepingHoverVisible: boolean
+	): void {
 		const options = this._hoverOperation.options;
 		if (options?.anchor.equals(anchor) && options.source === source) {
 			return;
@@ -215,7 +243,15 @@ export class ContentHoverWidgetWrapper extends Disposable implements IHoverWidge
 
 	private _showHover(hoverResult: ContentHoverResult): void {
 		const context = this._getHoverContext();
-		this._renderedContentHover.value = new RenderedContentHover(this._editor, hoverResult, this._participants, context, this._keybindingService, this._hoverService, this._clipboardService);
+		this._renderedContentHover.value = new RenderedContentHover(
+			this._editor,
+			hoverResult,
+			this._participants,
+			context,
+			this._keybindingService,
+			this._hoverService,
+			this._clipboardService
+		);
 		if (this._renderedContentHover.value.domNodeHasChildren) {
 			this._contentHoverWidget.show(this._renderedContentHover.value);
 		} else {
@@ -241,7 +277,6 @@ export class ContentHoverWidgetWrapper extends Disposable implements IHoverWidge
 		const focus = () => this.focus();
 		return { hide, onContentsChanged, setMinimumDimensions, focus };
 	}
-
 
 	public showsOrWillShow(mouseEvent: IEditorMouseEvent): boolean {
 		const isContentWidgetResizing = this._contentHoverWidget.isResizing;
@@ -281,9 +316,10 @@ export class ContentHoverWidgetWrapper extends Disposable implements IHoverWidge
 			case MouseTargetType.CONTENT_EMPTY: {
 				const epsilon = this._editor.getOption(EditorOption.fontInfo).typicalHalfwidthCharacterWidth / 2;
 				// Let hover kick in even when the mouse is technically in the empty area after a line, given the distance is small enough
-				const mouseIsWithinLinesAndCloseToHover = !target.detail.isAfterLines
-					&& typeof target.detail.horizontalDistanceToText === 'number'
-					&& target.detail.horizontalDistanceToText < epsilon;
+				const mouseIsWithinLinesAndCloseToHover =
+					!target.detail.isAfterLines &&
+					typeof target.detail.horizontalDistanceToText === 'number' &&
+					target.detail.horizontalDistanceToText < epsilon;
 				if (!mouseIsWithinLinesAndCloseToHover) {
 					break;
 				}
@@ -344,7 +380,7 @@ export class ContentHoverWidgetWrapper extends Disposable implements IHoverWidge
 	}
 
 	public containsNode(node: Node | null | undefined): boolean {
-		return (node ? this._contentHoverWidget.getDomNode().contains(node) : false);
+		return node ? this._contentHoverWidget.getDomNode().contains(node) : false;
 	}
 
 	public focus(): void {

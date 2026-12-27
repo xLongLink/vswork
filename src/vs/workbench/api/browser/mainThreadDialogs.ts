@@ -10,10 +10,9 @@ import { IFileDialogService, IOpenDialogOptions, ISaveDialogOptions } from '../.
 
 @extHostNamedCustomer(MainContext.MainThreadDialogs)
 export class MainThreadDialogs implements MainThreadDiaglogsShape {
-
 	constructor(
 		context: IExtHostContext,
-		@IFileDialogService private readonly _fileDialogService: IFileDialogService,
+		@IFileDialogService private readonly _fileDialogService: IFileDialogService
 	) {
 		//
 	}

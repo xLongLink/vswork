@@ -30,11 +30,18 @@ import { ThemeIcon } from '../../../../base/common/themables.js';
 
 const $ = dom.$;
 
-const parameterHintsNextIcon = registerIcon('parameter-hints-next', Codicon.chevronDown, nls.localize('parameterHintsNextIcon', 'Icon for show next parameter hint.'));
-const parameterHintsPreviousIcon = registerIcon('parameter-hints-previous', Codicon.chevronUp, nls.localize('parameterHintsPreviousIcon', 'Icon for show previous parameter hint.'));
+const parameterHintsNextIcon = registerIcon(
+	'parameter-hints-next',
+	Codicon.chevronDown,
+	nls.localize('parameterHintsNextIcon', 'Icon for show next parameter hint.')
+);
+const parameterHintsPreviousIcon = registerIcon(
+	'parameter-hints-previous',
+	Codicon.chevronUp,
+	nls.localize('parameterHintsPreviousIcon', 'Icon for show previous parameter hint.')
+);
 
 export class ParameterHintsWidget extends Disposable implements IContentWidget {
-
 	private static readonly ID = 'editor.widget.parameterHintsWidget';
 
 	private readonly renderDisposeables = this._register(new DisposableStore());
@@ -59,7 +66,7 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
 		private readonly editor: ICodeEditor,
 		private readonly model: ParameterHintsModel,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 
@@ -77,19 +84,23 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
 		const overloads = dom.append(controls, $('.overloads'));
 		const next = dom.append(controls, $('.button' + ThemeIcon.asCSSSelector(parameterHintsNextIcon)));
 
-		this._register(dom.addDisposableListener(previous, 'click', e => {
-			dom.EventHelper.stop(e);
-			this.previous();
-		}));
+		this._register(
+			dom.addDisposableListener(previous, 'click', e => {
+				dom.EventHelper.stop(e);
+				this.previous();
+			})
+		);
 
-		this._register(dom.addDisposableListener(next, 'click', e => {
-			dom.EventHelper.stop(e);
-			this.next();
-		}));
+		this._register(
+			dom.addDisposableListener(next, 'click', e => {
+				dom.EventHelper.stop(e);
+				this.next();
+			})
+		);
 
 		const body = $('.body');
 		const scrollbar = new DomScrollableElement(body, {
-			alwaysConsumeMouseWheel: true,
+			alwaysConsumeMouseWheel: true
 		});
 		this._register(scrollbar);
 		wrapper.appendChild(scrollbar.getDomNode());
@@ -104,17 +115,19 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
 			signature,
 			overloads,
 			docs,
-			scrollbar,
+			scrollbar
 		};
 
 		this.editor.addContentWidget(this);
 		this.hide();
 
-		this._register(this.editor.onDidChangeCursorSelection(e => {
-			if (this.visible) {
-				this.editor.layoutContentWidget(this);
-			}
-		}));
+		this._register(
+			this.editor.onDidChangeCursorSelection(e => {
+				if (this.visible) {
+					this.editor.layoutContentWidget(this);
+				}
+			})
+		);
 
 		const updateFont = () => {
 			if (!this.domNodes) {
@@ -131,10 +144,9 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
 
 		updateFont();
 
-		this._register(Event.chain(
-			this.editor.onDidChangeConfiguration.bind(this.editor),
-			$ => $.filter(e => e.hasChanged(EditorOption.fontInfo))
-		)(updateFont));
+		this._register(
+			Event.chain(this.editor.onDidChangeConfiguration.bind(this.editor), $ => $.filter(e => e.hasChanged(EditorOption.fontInfo)))(updateFont)
+		);
 
 		this._register(this.editor.onDidLayoutChange(e => this.updateMaxHeight()));
 		this.updateMaxHeight();
@@ -259,7 +271,7 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
 			// We do not want to spam the user with same announcements, so we only announce if the current parameter changed.
 
 			if (this.announcedLabel !== labelToAnnounce) {
-				aria.alert(nls.localize('hint', "{0}, hint", labelToAnnounce));
+				aria.alert(nls.localize('hint', '{0}, hint', labelToAnnounce));
 				this.announcedLabel = labelToAnnounce;
 			}
 		}
@@ -269,13 +281,15 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
 	}
 
 	private renderMarkdownDocs(markdown: IMarkdownString): IRenderedMarkdown {
-		const renderedContents = this.renderDisposeables.add(this.markdownRendererService.render(markdown, {
-			context: this.editor,
-			sanitizerConfig: getEditorMarkdownSanitizerConfig(this.editor),
-			asyncRenderCallback: () => {
-				this.domNodes?.scrollbar.scanDomNode();
-			}
-		}));
+		const renderedContents = this.renderDisposeables.add(
+			this.markdownRendererService.render(markdown, {
+				context: this.editor,
+				sanitizerConfig: getEditorMarkdownSanitizerConfig(this.editor),
+				asyncRenderCallback: () => {
+					this.domNodes?.scrollbar.scanDomNode();
+				}
+			})
+		);
 		renderedContents.element.classList.add('markdown-docs');
 		return renderedContents;
 	}
@@ -324,9 +338,7 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
 			const regex = new RegExp(`(\\W|^)${escapeRegExpCharacters(param.label)}(?=\\W|$)`, 'g');
 			regex.test(signature.label);
 			const idx = regex.lastIndex - param.label.length;
-			return idx >= 0
-				? [idx, regex.lastIndex]
-				: [0, 0];
+			return idx >= 0 ? [idx, regex.lastIndex] : [0, 0];
 		}
 	}
 
@@ -366,4 +378,8 @@ export class ParameterHintsWidget extends Disposable implements IContentWidget {
 	}
 }
 
-registerColor('editorHoverWidget.highlightForeground', listHighlightForeground, nls.localize('editorHoverWidgetHighlightForeground', 'Foreground color of the active item in the parameter hint.'));
+registerColor(
+	'editorHoverWidget.highlightForeground',
+	listHighlightForeground,
+	nls.localize('editorHoverWidgetHighlightForeground', 'Foreground color of the active item in the parameter hint.')
+);

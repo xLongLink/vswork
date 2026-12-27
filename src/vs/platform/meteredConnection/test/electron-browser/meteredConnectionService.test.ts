@@ -32,20 +32,22 @@ suite('NativeMeteredConnectionService', () => {
 
 	test('reports the initial browser connection state to the main process', () => {
 		const channel = new TestChannel();
-		const mainProcessService = new class extends mock<IMainProcessService>() {
+		const mainProcessService = new (class extends mock<IMainProcessService>() {
 			override getChannel(channelName: string): IChannel {
 				assert.strictEqual(channelName, METERED_CONNECTION_CHANNEL);
 				return channel;
 			}
-		};
+		})();
 		const configurationService = new TestConfigurationService();
 		store.add(configurationService.onDidChangeConfigurationEmitter);
 
 		store.add(new NativeMeteredConnectionService(() => true, configurationService, mainProcessService));
 
-		assert.deepStrictEqual(channel.calls, [{
-			command: MeteredConnectionCommand.SetIsBrowserConnectionMetered,
-			argument: true,
-		}]);
+		assert.deepStrictEqual(channel.calls, [
+			{
+				command: MeteredConnectionCommand.SetIsBrowserConnectionMetered,
+				argument: true
+			}
+		]);
 	});
 });

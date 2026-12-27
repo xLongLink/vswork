@@ -9,9 +9,20 @@ import { derived, IObservable, waitForState } from '../../../../../base/common/o
 import { localize } from '../../../../../nls.js';
 import { ICustomizationItemAction, ICustomizationOrganizationControl } from '../../common/customizationHarnessService.js';
 import { ICustomizationHarnessOperations } from '../../common/customizationHarness/customizationHarness.js';
-import { ICustomizationMarketplace, ICustomizationMarketplaceOperations, ICustomizationMarketplacePluginEntry, ICustomizationMarketplacePluginRecommendation } from '../../common/customizationHarness/customizationMarketplaceOperations.js';
+import {
+	ICustomizationMarketplace,
+	ICustomizationMarketplaceOperations,
+	ICustomizationMarketplacePluginEntry,
+	ICustomizationMarketplacePluginRecommendation
+} from '../../common/customizationHarness/customizationMarketplaceOperations.js';
 import { ICustomizationInventory } from '../../common/customizationHarness/customizationHarnessTypes.js';
-import { ICustomizationPlugin, ICustomizationPluginContent, ICustomizationPluginContents, ICustomizationPluginHook, ICustomizationPluginOperations } from '../../common/customizationHarness/customizationPluginOperations.js';
+import {
+	ICustomizationPlugin,
+	ICustomizationPluginContent,
+	ICustomizationPluginContents,
+	ICustomizationPluginHook,
+	ICustomizationPluginOperations
+} from '../../common/customizationHarness/customizationPluginOperations.js';
 
 /**
  * A plugin installed in a harness, shown with the plugin operations of that harness.
@@ -55,7 +66,10 @@ export function isHarnessPluginDetailInput(input: PluginDetailInput): input is I
 /**
  * Whether `plugin` was installed from the plugin of a marketplace that `item` describes.
  */
-export function isInstalledFromMarketplacePlugin(plugin: ICustomizationPlugin, item: Pick<IHarnessMarketplacePluginItem, 'marketplace' | 'pluginName'>): boolean {
+export function isInstalledFromMarketplacePlugin(
+	plugin: ICustomizationPlugin,
+	item: Pick<IHarnessMarketplacePluginItem, 'marketplace' | 'pluginName'>
+): boolean {
 	return plugin.marketplaceId === item.marketplace.id && plugin.marketplacePlugin === item.pluginName;
 }
 
@@ -78,11 +92,11 @@ export function getPluginInstallBlockedByOrganizationMessage(): string {
  */
 export function getMarketplacePluginRecommendationTooltip(recommendation: ICustomizationMarketplacePluginRecommendation): string {
 	if (recommendation.source === 'workspace') {
-		return localize('pluginRecommendedForWorkspace', "Recommended for this workspace");
+		return localize('pluginRecommendedForWorkspace', 'Recommended for this workspace');
 	}
 	return recommendation.reason
-		? localize('pluginRecommendedByOrganizationWithReason', "Recommended by your organization: {0}", recommendation.reason)
-		: localize('pluginRecommendedByOrganization', "Recommended by your organization");
+		? localize('pluginRecommendedByOrganizationWithReason', 'Recommended by your organization: {0}', recommendation.reason)
+		: localize('pluginRecommendedByOrganization', 'Recommended by your organization');
 }
 
 /**
@@ -111,7 +125,10 @@ export async function installHarnessMarketplacePlugin(item: IHarnessMarketplaceP
  * Waits until `operations` has listed its marketplaces, or failed to. Rejects with a cancellation error when `token`
  * is cancelled first.
  */
-export function whenMarketplacesListed(operations: ICustomizationMarketplaceOperations, token: CancellationToken): Promise<ICustomizationInventory<ICustomizationMarketplace>> {
+export function whenMarketplacesListed(
+	operations: ICustomizationMarketplaceOperations,
+	token: CancellationToken
+): Promise<ICustomizationInventory<ICustomizationMarketplace>> {
 	return waitForState(operations.marketplaces, inventory => inventory.resolved || inventory.error !== undefined, undefined, token);
 }
 
@@ -122,7 +139,7 @@ export function whenMarketplacesListed(operations: ICustomizationMarketplaceOper
 export async function waitForInstalledPlugin(
 	pluginOperations: IObservable<ICustomizationPluginOperations | undefined>,
 	matches: (plugin: ICustomizationPlugin) => boolean,
-	token: CancellationToken,
+	token: CancellationToken
 ): Promise<IHarnessPluginDetailInput | undefined> {
 	const installed = derived(reader => {
 		const operations = pluginOperations.read(reader);
@@ -152,7 +169,10 @@ export function getHarnessPluginOrganizationControl(plugin: ICustomizationPlugin
  * and, when the harness has a workspace level for the plugin, an action that moves that decision between the
  * workspace and global levels.
  */
-export function getHarnessPluginEnablementActions(plugin: ICustomizationPlugin, operations: Pick<ICustomizationPluginOperations, 'enablementScopes' | 'setEnabled'>): ICustomizationItemAction[] {
+export function getHarnessPluginEnablementActions(
+	plugin: ICustomizationPlugin,
+	operations: Pick<ICustomizationPluginOperations, 'enablementScopes' | 'setEnabled'>
+): ICustomizationItemAction[] {
 	const { enablement } = plugin;
 	const enabled = enablement.lockedReason === undefined;
 	// The harness reports no workspace level when the session or window has no workspace.
@@ -162,28 +182,42 @@ export function getHarnessPluginEnablementActions(plugin: ICustomizationPlugin, 
 	const toggle: ICustomizationItemAction = {
 		id: `customizationPlugin.${checked ? 'disable' : 'enable'}.${workspaceScope ? 'workspace' : 'global'}`,
 		label: workspaceScope
-			? checked ? localize('harnessPluginDisableWorkspace', "Disable for Workspace") : localize('harnessPluginEnableWorkspace', "Enable for Workspace")
-			: checked ? localize('harnessPluginDisableGlobal', "Disable Globally") : localize('harnessPluginEnableGlobal', "Enable Globally"),
+			? checked
+				? localize('harnessPluginDisableWorkspace', 'Disable for Workspace')
+				: localize('harnessPluginEnableWorkspace', 'Enable for Workspace')
+			: checked
+				? localize('harnessPluginDisableGlobal', 'Disable Globally')
+				: localize('harnessPluginEnableGlobal', 'Enable Globally'),
 		checked,
 		scope: workspaceScope ? 'workspace' : 'global',
 		enabled,
 		...(enablement.lockedReason ? { tooltip: enablement.lockedReason } : {}),
-		run: () => operations.setEnabled(plugin.id, workspaceScope ? 'workspace' : 'global', !checked),
+		run: () => operations.setEnabled(plugin.id, workspaceScope ? 'workspace' : 'global', !checked)
 	};
 	if (!workspaceSupported) {
 		return [toggle];
 	}
-	return [toggle, {
-		id: `customizationPlugin.scope.${workspaceScope ? 'global' : 'workspace'}`,
-		label: workspaceScope ? localize('harnessPluginScopeGlobal', "Use Global Enablement") : localize('harnessPluginScopeWorkspace', "Manage Enablement for This Workspace"),
-		scope: workspaceScope ? 'global' : 'workspace',
-		enabled,
-		tooltip: enablement.lockedReason ?? (workspaceScope
-			? localize('harnessPluginScopeGlobalDescription', "Remove the workspace override and follow global enablement. This may change whether the plugin is enabled.")
-			: localize('harnessPluginScopeWorkspaceDescription', "Change enablement only for this workspace. The current activation is preserved.")),
-		// Moving the decision to the workspace keeps the current activation.
-		run: () => operations.setEnabled(plugin.id, 'workspace', workspaceScope ? null : checked),
-	}];
+	return [
+		toggle,
+		{
+			id: `customizationPlugin.scope.${workspaceScope ? 'global' : 'workspace'}`,
+			label: workspaceScope
+				? localize('harnessPluginScopeGlobal', 'Use Global Enablement')
+				: localize('harnessPluginScopeWorkspace', 'Manage Enablement for This Workspace'),
+			scope: workspaceScope ? 'global' : 'workspace',
+			enabled,
+			tooltip:
+				enablement.lockedReason ??
+				(workspaceScope
+					? localize(
+							'harnessPluginScopeGlobalDescription',
+							'Remove the workspace override and follow global enablement. This may change whether the plugin is enabled.'
+						)
+					: localize('harnessPluginScopeWorkspaceDescription', 'Change enablement only for this workspace. The current activation is preserved.')),
+			// Moving the decision to the workspace keeps the current activation.
+			run: () => operations.setEnabled(plugin.id, 'workspace', workspaceScope ? null : checked)
+		}
+	];
 }
 
 /**
@@ -209,7 +243,7 @@ export function getHarnessPluginContentGroups(contents: ICustomizationPluginCont
 		{ kind: 'instructions', items: contents.instructions },
 		{ kind: 'mcp', items: contents.mcpServers },
 		{ kind: 'hooks', items: contents.hooks },
-		{ kind: 'automations', items: contents.automations },
+		{ kind: 'automations', items: contents.automations }
 	];
 	return groups.filter(group => group.items.length > 0);
 }

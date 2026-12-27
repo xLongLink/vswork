@@ -11,14 +11,17 @@ import { getUserDataPath } from './userDataPath.js';
 import { IProductService } from '../../product/common/productService.js';
 
 export class NativeEnvironmentService extends AbstractNativeEnvironmentService {
-
 	constructor(args: NativeParsedArgs, productService: IProductService) {
 		const homeDir = homedir();
-		super(args, {
-			homeDir,
-			tmpDir: tmpdir(),
-			userDataDir: getUserDataPath(args, productService.nameShort),
-		}, productService);
+		super(
+			args,
+			{
+				homeDir,
+				tmpDir: tmpdir(),
+				userDataDir: getUserDataPath(args, productService.nameShort)
+			},
+			productService
+		);
 	}
 }
 

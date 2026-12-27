@@ -75,72 +75,83 @@ suite('ManageTodoListTool prepareToolInvocation', () => {
 			_serviceBrand: undefined,
 			onDidUpdateTodos: Event.None,
 			getTodos: () => todos,
-			setTodos: () => { },
-			migrateTodos: () => { },
+			setTodos: () => {},
+			migrateTodos: () => {}
 		};
 	}
 
 	function createTool(todos: IChatTodo[] = []): ManageTodoListTool {
-		return store.add(new ManageTodoListTool(
-			createMockTodoListService(todos),
-			new NullLogService(),
-			NullTelemetryService,
-		));
+		return store.add(new ManageTodoListTool(createMockTodoListService(todos), new NullLogService(), NullTelemetryService));
 	}
 
 	test('presentation is Hidden when todoList param is empty', async () => {
 		const tool = createTool();
-		const result = await tool.prepareToolInvocation({
-			parameters: { todoList: [] },
-			toolCallId: 'call-1',
-			chatSessionResource: sessionResource,
-		}, CancellationToken.None);
+		const result = await tool.prepareToolInvocation(
+			{
+				parameters: { todoList: [] },
+				toolCallId: 'call-1',
+				chatSessionResource: sessionResource
+			},
+			CancellationToken.None
+		);
 
 		assert.strictEqual(result?.presentation, ToolInvocationPresentation.Hidden);
 	});
 
 	test('presentation is undefined when todoList param has items', async () => {
 		const tool = createTool();
-		const result = await tool.prepareToolInvocation({
-			parameters: {
-				todoList: [{ id: 1, title: 'Task 1', status: 'not-started' }],
+		const result = await tool.prepareToolInvocation(
+			{
+				parameters: {
+					todoList: [{ id: 1, title: 'Task 1', status: 'not-started' }]
+				},
+				toolCallId: 'call-1',
+				chatSessionResource: sessionResource
 			},
-			toolCallId: 'call-1',
-			chatSessionResource: sessionResource,
-		}, CancellationToken.None);
+			CancellationToken.None
+		);
 
 		assert.strictEqual(result?.presentation, undefined);
 	});
 
 	test('presentation is Hidden for read operation with no existing todos', async () => {
 		const tool = createTool([]);
-		const result = await tool.prepareToolInvocation({
-			parameters: { operation: 'read' },
-			toolCallId: 'call-1',
-			chatSessionResource: sessionResource,
-		}, CancellationToken.None);
+		const result = await tool.prepareToolInvocation(
+			{
+				parameters: { operation: 'read' },
+				toolCallId: 'call-1',
+				chatSessionResource: sessionResource
+			},
+			CancellationToken.None
+		);
 
 		assert.strictEqual(result?.presentation, ToolInvocationPresentation.Hidden);
 	});
 
 	test('presentation is undefined for read operation with existing todos', async () => {
 		const tool = createTool([{ id: 1, title: 'Existing', status: 'in-progress' }]);
-		const result = await tool.prepareToolInvocation({
-			parameters: { operation: 'read' },
-			toolCallId: 'call-1',
-			chatSessionResource: sessionResource,
-		}, CancellationToken.None);
+		const result = await tool.prepareToolInvocation(
+			{
+				parameters: { operation: 'read' },
+				toolCallId: 'call-1',
+				chatSessionResource: sessionResource
+			},
+			CancellationToken.None
+		);
 
 		assert.strictEqual(result?.presentation, undefined);
 	});
 
 	test('returns undefined when no chatSessionResource is provided', async () => {
 		const tool = createTool();
-		const result = await tool.prepareToolInvocation({
-			parameters: { todoList: [{ id: 1, title: 'Task', status: 'not-started' }] },
-			toolCallId: 'call-1',
-			chatSessionResource: undefined,
-		}, CancellationToken.None);
+		const result = await tool.prepareToolInvocation(
+			{
+				parameters: { todoList: [{ id: 1, title: 'Task', status: 'not-started' }] },
+				toolCallId: 'call-1',
+				chatSessionResource: undefined
+			},
+			CancellationToken.None
+		);
 
 		assert.strictEqual(result, undefined);
 	});

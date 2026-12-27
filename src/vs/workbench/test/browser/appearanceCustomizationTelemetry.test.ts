@@ -23,52 +23,70 @@ suite('Appearance customization telemetry', () => {
 		pointerInteractionCount: 3,
 		keyboardInteractionCount: 1,
 		usedIconFilter: true,
-		usedCustomColor: true,
+		usedCustomColor: true
 	};
 
 	test('a changed close emits only the specified safe fields with canonical changed parts', () => {
 		const events: { name: string | undefined; data: object | undefined }[] = [];
-		const telemetry = new class extends NullTelemetryServiceShape {
-			override publicLog2(name?: string, data?: object): void { events.push({ name, data }); }
-		};
+		const telemetry = new (class extends NullTelemetryServiceShape {
+			override publicLog2(name?: string, data?: object): void {
+				events.push({ name, data });
+			}
+		})();
 		logAppearanceCustomizationClosed(telemetry, 'agentsGroup', 'keyboardContext', summary);
 		assert.deepStrictEqual(events, [
 			{
 				name: 'appearanceCustomizationApplied',
 				data: {
-					surface: 'agentsGroup', entryPoint: 'keyboardContext', durationMs: 1200,
-					changedParts: 'name+icon+color', iconKind: 'emoji', colorKind: 'ansi',
-					interactionCount: 6, usedIconFilter: true, usedCustomColor: true, isNewGroup: false,
-				},
+					surface: 'agentsGroup',
+					entryPoint: 'keyboardContext',
+					durationMs: 1200,
+					changedParts: 'name+icon+color',
+					iconKind: 'emoji',
+					colorKind: 'ansi',
+					interactionCount: 6,
+					usedIconFilter: true,
+					usedCustomColor: true,
+					isNewGroup: false
+				}
 			},
 			{
 				name: 'appearanceCustomizationDismissed',
-				data: { surface: 'agentsGroup', entryPoint: 'keyboardContext', durationMs: 1200, hadChanges: true },
-			},
+				data: { surface: 'agentsGroup', entryPoint: 'keyboardContext', durationMs: 1200, hadChanges: true }
+			}
 		]);
 	});
 
 	test('a reverted close emits only one dismissed event even after interactions and repeated close', () => {
 		const events: { name: string | undefined; data: object | undefined }[] = [];
-		const telemetry = new class extends NullTelemetryServiceShape {
-			override publicLog2(name?: string, data?: object): void { events.push({ name, data }); }
-		};
+		const telemetry = new (class extends NullTelemetryServiceShape {
+			override publicLog2(name?: string, data?: object): void {
+				events.push({ name, data });
+			}
+		})();
 		const target = $('div');
 		const model = new AppearanceCustomizationModel({
-			anchor: target, focusTarget: target, targetLabel: 'Build', name: { value: 'Build', state: 'editable', emptyValue: '' },
+			anchor: target,
+			focusTarget: target,
+			targetLabel: 'Build',
+			name: { value: 'Build', state: 'editable', emptyValue: '' },
 			appearance: { icon: undefined, color: undefined },
-			capabilities: { name: true, emoji: false, customColor: false }, palette: [],
-			apply: () => { }, reset: () => { },
-			onClose: value => logAppearanceCustomizationClosed(telemetry, 'terminalPanel', 'command', { ...value, durationMs: 1200 }),
+			capabilities: { name: true, emoji: false, customColor: false },
+			palette: [],
+			apply: () => {},
+			reset: () => {},
+			onClose: value => logAppearanceCustomizationClosed(telemetry, 'terminalPanel', 'command', { ...value, durationMs: 1200 })
 		});
 		model.interact(undefined);
 		model.apply({ name: 'Temporary' });
 		model.apply({ name: 'Build' });
 		model.close();
 		model.close();
-		assert.deepStrictEqual(events, [{
-			name: 'appearanceCustomizationDismissed',
-			data: { surface: 'terminalPanel', entryPoint: 'command', durationMs: 1200, hadChanges: false },
-		}]);
+		assert.deepStrictEqual(events, [
+			{
+				name: 'appearanceCustomizationDismissed',
+				data: { surface: 'terminalPanel', entryPoint: 'command', durationMs: 1200, hadChanges: false }
+			}
+		]);
 	});
 });

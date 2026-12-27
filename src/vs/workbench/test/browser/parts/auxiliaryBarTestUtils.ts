@@ -37,36 +37,72 @@ class TestAuxiliaryBarMenuService extends MenuService {
  * Parts that coexist in one test must share a `viewDescriptorService`: each instance registers
  * a reset-location command for every registered view container, and command ids are global.
  */
-export function createTestAuxiliaryBarPart(container: HTMLElement, store: Pick<DisposableStore, 'add'>, options?: { readonly globalActions?: boolean; readonly onDidUpdateKeybindings?: Event<void>; readonly viewDescriptorService?: IViewDescriptorService }): TestAuxiliaryBarPart {
+export function createTestAuxiliaryBarPart(
+	container: HTMLElement,
+	store: Pick<DisposableStore, 'add'>,
+	options?: { readonly globalActions?: boolean; readonly onDidUpdateKeybindings?: Event<void>; readonly viewDescriptorService?: IViewDescriptorService }
+): TestAuxiliaryBarPart {
 	const instantiationService = workbenchInstantiationService({}, store);
 	const onDidUpdateKeybindings = options?.onDidUpdateKeybindings;
 	if (onDidUpdateKeybindings) {
-		instantiationService.stub(IKeybindingService, new class extends MockKeybindingService {
-			override get onDidUpdateKeybindings() { return onDidUpdateKeybindings; }
-		}());
+		instantiationService.stub(
+			IKeybindingService,
+			new (class extends MockKeybindingService {
+				override get onDidUpdateKeybindings() {
+					return onDidUpdateKeybindings;
+				}
+			})()
+		);
 	}
 	instantiationService.stub(IContextKeyService, store.add(instantiationService.createInstance(ContextKeyService)));
 	instantiationService.stub(IViewDescriptorService, options?.viewDescriptorService ?? store.add(instantiationService.createInstance(ViewDescriptorService)));
 	instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(TestAuxiliaryBarMenuService)));
-	for (const [order, [id, title, icon]] of (options?.globalActions === false ? [] : [
-		['test.maximize', 'Maximize Secondary Side Bar', Codicon.screenFull],
-		['test.close', 'Hide Secondary Side Bar', Codicon.close],
-	] as const).entries()) {
+	for (const [order, [id, title, icon]] of (options?.globalActions === false
+		? []
+		: ([
+				['test.maximize', 'Maximize Secondary Side Bar', Codicon.screenFull],
+				['test.close', 'Hide Secondary Side Bar', Codicon.close]
+			] as const)
+	).entries()) {
 		store.add(MenuRegistry.appendMenuItem(testAuxiliaryBarGlobalActionsMenu, { command: { id, title, icon }, group: 'navigation', order }));
 	}
 	const part = store.add(instantiationService.createInstance(TestAuxiliaryBarPart));
 	part.create(container);
-	const newChat = instantiationService.createInstance(MenuItemAction, { id: 'new', title: 'New Chat', icon: Codicon.plus }, undefined, undefined, undefined, undefined);
-	const newWindow = instantiationService.createInstance(MenuItemAction, { id: 'window', title: 'New Chat in New Window' }, undefined, undefined, undefined, undefined);
-	part.setTitleActions('Chat', [
-		new SubmenuItemAction({ submenu: newChatMenu, title: 'New Chat', icon: Codicon.plus, isSplitButton: true }, undefined, [newChat, newWindow]),
-		instantiationService.createInstance(MenuItemAction, { id: 'settings', title: 'Open Customizations', icon: Codicon.gear }, undefined, undefined, undefined, undefined),
-	], [store.add(new Action('history', 'History'))]);
+	const newChat = instantiationService.createInstance(
+		MenuItemAction,
+		{ id: 'new', title: 'New Chat', icon: Codicon.plus },
+		undefined,
+		undefined,
+		undefined,
+		undefined
+	);
+	const newWindow = instantiationService.createInstance(
+		MenuItemAction,
+		{ id: 'window', title: 'New Chat in New Window' },
+		undefined,
+		undefined,
+		undefined,
+		undefined
+	);
+	part.setTitleActions(
+		'Chat',
+		[
+			new SubmenuItemAction({ submenu: newChatMenu, title: 'New Chat', icon: Codicon.plus, isSplitButton: true }, undefined, [newChat, newWindow]),
+			instantiationService.createInstance(
+				MenuItemAction,
+				{ id: 'settings', title: 'Open Customizations', icon: Codicon.gear },
+				undefined,
+				undefined,
+				undefined,
+				undefined
+			)
+		],
+		[store.add(new Action('history', 'History'))]
+	);
 	return part;
 }
 
 export class TestAuxiliaryBarPart extends AuxiliaryBarPart {
-
 	private toolbarAvailableWidth: number | undefined;
 
 	/** Renders title actions as the active view would, such as the Chat view's New button. */
@@ -84,14 +120,14 @@ export class TestAuxiliaryBarPart extends AuxiliaryBarPart {
 			getId: () => 'test.chat',
 			getTitle: () => 'Chat',
 			getControl: () => undefined,
-			focus: () => { },
+			focus: () => {}
 		};
 	}
 
 	protected override getToolbarResponsiveBehavior(): IToolBarResponsiveBehaviorOptions {
 		return {
 			...super.getToolbarResponsiveBehavior(),
-			getAvailableWidth: () => this.toolbarAvailableWidth ?? this.toolBar?.getElement().getBoundingClientRect().width ?? 0,
+			getAvailableWidth: () => this.toolbarAvailableWidth ?? this.toolBar?.getElement().getBoundingClientRect().width ?? 0
 		};
 	}
 

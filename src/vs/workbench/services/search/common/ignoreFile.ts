@@ -7,14 +7,14 @@ import * as glob from '../../../../base/common/glob.js';
 import { startsWithIgnoreCase } from '../../../../base/common/strings.js';
 
 export class IgnoreFile {
-
 	private isPathIgnored: (path: string, isDir: boolean) => boolean;
 
 	constructor(
 		contents: string,
 		private readonly location: string,
 		public parent?: IgnoreFile,
-		private readonly ignoreCase = false) {
+		private readonly ignoreCase = false
+	) {
 		if (location[location.length - 1] === '\\') {
 			throw Error('Unexpected path format, do not use trailing backslashes');
 		}
@@ -115,19 +115,27 @@ export class IgnoreFile {
 		const isDirIncluded = this.gitignoreLinesToExpression(dirIncludeLines, dirPath, false);
 
 		const isPathIgnored = (path: string, isDir: boolean) => {
-			if (!(this.ignoreCase ? startsWithIgnoreCase(path, dirPath) : path.startsWith(dirPath))) { return false; }
+			if (!(this.ignoreCase ? startsWithIgnoreCase(path, dirPath) : path.startsWith(dirPath))) {
+				return false;
+			}
 
 			const dirIncluded = isDir && isDirIncluded(path);
-			if (isDir && isDirIgnored(path) && !dirIncluded) { return true; }
+			if (isDir && isDirIgnored(path) && !dirIncluded) {
+				return true;
+			}
 
 			const fileIncluded = isFileIncluded(path);
-			if (isFileIgnored(path) && !fileIncluded) { return true; }
+			if (isFileIgnored(path) && !fileIncluded) {
+				return true;
+			}
 
 			// If this file explicitly un-ignores a path via a negation pattern
 			// (e.g., `!.myconfig/`), do not delegate to the parent. In git, a
 			// negation in a child .gitignore overrides a positive pattern in a
 			// parent or global .gitignore.
-			if (dirIncluded || fileIncluded) { return false; }
+			if (dirIncluded || fileIncluded) {
+				return false;
+			}
 
 			return this.parent?.isPathIgnored(path, isDir) ?? false;
 		};

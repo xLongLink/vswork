@@ -29,7 +29,6 @@ interface IStoredProfileExtension {
 }
 
 export const enum ExtensionsProfileScanningErrorCode {
-
 	/**
 	 * Error when trying to scan extensions from a profile that does not exist.
 	 */
@@ -38,12 +37,14 @@ export const enum ExtensionsProfileScanningErrorCode {
 	/**
 	 * Error when profile file is invalid.
 	 */
-	ERROR_INVALID_CONTENT = 'ERROR_INVALID_CONTENT',
-
+	ERROR_INVALID_CONTENT = 'ERROR_INVALID_CONTENT'
 }
 
 export class ExtensionsProfileScanningError extends Error {
-	constructor(message: string, public code: ExtensionsProfileScanningErrorCode) {
+	constructor(
+		message: string,
+		public code: ExtensionsProfileScanningErrorCode
+	) {
 		super(message);
 	}
 }
@@ -82,7 +83,11 @@ export interface IExtensionsProfileScannerService {
 	readonly onDidRemoveExtensions: Event<DidRemoveProfileExtensionsEvent>;
 
 	scanProfileExtensions(profileLocation: URI, options?: IProfileExtensionsScanOptions): Promise<IScannedProfileExtension[]>;
-	addExtensionsToProfile(extensions: [IExtension, Metadata | undefined][], profileLocation: URI, keepExistingVersions?: boolean): Promise<IScannedProfileExtension[]>;
+	addExtensionsToProfile(
+		extensions: [IExtension, Metadata | undefined][],
+		profileLocation: URI,
+		keepExistingVersions?: boolean
+	): Promise<IScannedProfileExtension[]>;
 	updateMetadata(extensions: [IExtension, Metadata | undefined][], profileLocation: URI): Promise<IScannedProfileExtension[]>;
 	removeExtensionsFromProfile(extensions: IExtensionIdentifier[], profileLocation: URI): Promise<void>;
 }
@@ -109,7 +114,7 @@ export abstract class AbstractExtensionsProfileScannerService extends Disposable
 		@IFileService private readonly fileService: IFileService,
 		@IUserDataProfilesService private readonly userDataProfilesService: IUserDataProfilesService,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 	}
@@ -118,7 +123,11 @@ export abstract class AbstractExtensionsProfileScannerService extends Disposable
 		return this.withProfileExtensions(profileLocation, undefined, options);
 	}
 
-	async addExtensionsToProfile(extensions: [IExtension, Metadata | undefined][], profileLocation: URI, keepExistingVersions?: boolean): Promise<IScannedProfileExtension[]> {
+	async addExtensionsToProfile(
+		extensions: [IExtension, Metadata | undefined][],
+		profileLocation: URI,
+		keepExistingVersions?: boolean
+	): Promise<IScannedProfileExtension[]> {
 		const extensionsToRemove: IScannedProfileExtension[] = [];
 		const extensionsToAdd: IScannedProfileExtension[] = [];
 		try {
@@ -177,7 +186,10 @@ export abstract class AbstractExtensionsProfileScannerService extends Disposable
 		await this.withProfileExtensions(profileLocation, profileExtensions => {
 			const result: IScannedProfileExtension[] = [];
 			for (const profileExtension of profileExtensions) {
-				const extension = extensions.find(([e]) => areSameExtensions({ id: e.identifier.id }, { id: profileExtension.identifier.id }) && e.manifest.version === profileExtension.version);
+				const extension = extensions.find(
+					([e]) =>
+						areSameExtensions({ id: e.identifier.id }, { id: profileExtension.identifier.id }) && e.manifest.version === profileExtension.version
+				);
 				if (extension) {
 					profileExtension.metadata = { ...profileExtension.metadata, ...extension[1] };
 					updatedExtensions.push(profileExtension);
@@ -219,7 +231,11 @@ export abstract class AbstractExtensionsProfileScannerService extends Disposable
 		}
 	}
 
-	private async withProfileExtensions(file: URI, updateFn?: (extensions: Mutable<IScannedProfileExtension>[]) => IScannedProfileExtension[], options?: IProfileExtensionsScanOptions): Promise<IScannedProfileExtension[]> {
+	private async withProfileExtensions(
+		file: URI,
+		updateFn?: (extensions: Mutable<IScannedProfileExtension>[]) => IScannedProfileExtension[],
+		options?: IProfileExtensionsScanOptions
+	): Promise<IScannedProfileExtension[]> {
 		return this.getResourceAccessQueue(file).queue(async () => {
 			let extensions: IScannedProfileExtension[] = [];
 
@@ -275,7 +291,7 @@ export abstract class AbstractExtensionsProfileScannerService extends Disposable
 						identifier: uuid ? { id: e.identifier.id, uuid } : { id: e.identifier.id },
 						location,
 						version: e.version,
-						metadata: e.metadata,
+						metadata: e.metadata
 					});
 				}
 				if (migrate) {
@@ -319,8 +335,14 @@ export abstract class AbstractExtensionsProfileScannerService extends Disposable
 	private async migrateFromOldDefaultProfileExtensionsLocation(): Promise<IStoredProfileExtension[] | undefined> {
 		if (!this._migrationPromise) {
 			this._migrationPromise = (async () => {
-				const oldDefaultProfileExtensionsLocation = this.uriIdentityService.extUri.joinPath(this.userDataProfilesService.defaultProfile.location, 'extensions.json');
-				const oldDefaultProfileExtensionsInitLocation = this.uriIdentityService.extUri.joinPath(this.extensionsLocation, '.init-default-profile-extensions');
+				const oldDefaultProfileExtensionsLocation = this.uriIdentityService.extUri.joinPath(
+					this.userDataProfilesService.defaultProfile.location,
+					'extensions.json'
+				);
+				const oldDefaultProfileExtensionsInitLocation = this.uriIdentityService.extUri.joinPath(
+					this.extensionsLocation,
+					'.init-default-profile-extensions'
+				);
 				let content: string;
 				try {
 					content = (await this.fileService.readFile(oldDefaultProfileExtensionsLocation)).value.toString();
@@ -347,11 +369,23 @@ export abstract class AbstractExtensionsProfileScannerService extends Disposable
 
 				if (storedProfileExtensions) {
 					try {
-						await this.fileService.createFile(this.userDataProfilesService.defaultProfile.extensionsResource, VSBuffer.fromString(JSON.stringify(storedProfileExtensions)), { overwrite: false });
-						this.logService.info('Migrated extensions from old default profile location to new location', oldDefaultProfileExtensionsLocation.toString(), this.userDataProfilesService.defaultProfile.extensionsResource.toString());
+						await this.fileService.createFile(
+							this.userDataProfilesService.defaultProfile.extensionsResource,
+							VSBuffer.fromString(JSON.stringify(storedProfileExtensions)),
+							{ overwrite: false }
+						);
+						this.logService.info(
+							'Migrated extensions from old default profile location to new location',
+							oldDefaultProfileExtensionsLocation.toString(),
+							this.userDataProfilesService.defaultProfile.extensionsResource.toString()
+						);
 					} catch (error) {
 						if (toFileOperationResult(error) === FileOperationResult.FILE_MODIFIED_SINCE) {
-							this.logService.info('Migration from old default profile location to new location is done by another window', oldDefaultProfileExtensionsLocation.toString(), this.userDataProfilesService.defaultProfile.extensionsResource.toString());
+							this.logService.info(
+								'Migration from old default profile location to new location is done by another window',
+								oldDefaultProfileExtensionsLocation.toString(),
+								this.userDataProfilesService.defaultProfile.extensionsResource.toString()
+							);
 						} else {
 							throw error;
 						}
@@ -392,12 +426,14 @@ export abstract class AbstractExtensionsProfileScannerService extends Disposable
 
 function isStoredProfileExtension(obj: unknown): obj is IStoredProfileExtension {
 	const candidate = obj as IStoredProfileExtension | undefined;
-	return isObject(candidate)
-		&& isIExtensionIdentifier(candidate.identifier)
-		&& (isUriComponents(candidate.location) || (isString(candidate.location) && !!candidate.location))
-		&& (isUndefined(candidate.relativeLocation) || isString(candidate.relativeLocation))
-		&& !!candidate.version
-		&& isString(candidate.version);
+	return (
+		isObject(candidate) &&
+		isIExtensionIdentifier(candidate.identifier) &&
+		(isUriComponents(candidate.location) || (isString(candidate.location) && !!candidate.location)) &&
+		(isUndefined(candidate.relativeLocation) || isString(candidate.relativeLocation)) &&
+		!!candidate.version &&
+		isString(candidate.version)
+	);
 }
 
 function isUriComponents(obj: unknown): obj is UriComponents {
@@ -405,6 +441,5 @@ function isUriComponents(obj: unknown): obj is UriComponents {
 		return false;
 	}
 	const thing = obj as UriComponents | undefined;
-	return typeof thing?.path === 'string' &&
-		typeof thing?.scheme === 'string';
+	return typeof thing?.path === 'string' && typeof thing?.scheme === 'string';
 }

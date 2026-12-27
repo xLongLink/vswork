@@ -35,7 +35,10 @@ export interface ISystemWideKeybindingRejection {
  * and to the user's chords that start with its key, which it would take over otherwise, and is left out silently, like
  * one that is not a single key combination.
  */
-export function selectSystemWideKeybindings(items: readonly ResolvedKeybindingItem[], context?: Pick<IContextKeyService, 'contextMatchesRules'>): ISystemWideKeybindingSelection {
+export function selectSystemWideKeybindings(
+	items: readonly ResolvedKeybindingItem[],
+	context?: Pick<IContextKeyService, 'contextMatchesRules'>
+): ISystemWideKeybindingSelection {
 	const seen = new Set<string>();
 	const candidates: ISystemWideKeybindingCandidate[] = [];
 	const unsupported: ISystemWideKeybindingRejection[] = [];
@@ -55,7 +58,7 @@ export function selectSystemWideKeybindings(items: readonly ResolvedKeybindingIt
 		if (!accelerator) {
 			unsupported.push({
 				commandId: item.command,
-				userSettingsLabel: resolved.getUserSettingsLabel() ?? item.command,
+				userSettingsLabel: resolved.getUserSettingsLabel() ?? item.command
 			});
 			continue;
 		}
@@ -63,7 +66,7 @@ export function selectSystemWideKeybindings(items: readonly ResolvedKeybindingIt
 		if (seen.has(accelerator)) {
 			duplicates.push({
 				commandId: item.command,
-				userSettingsLabel: resolved.getUserSettingsLabel() ?? accelerator,
+				userSettingsLabel: resolved.getUserSettingsLabel() ?? accelerator
 			});
 			continue;
 		}
@@ -75,7 +78,7 @@ export function selectSystemWideKeybindings(items: readonly ResolvedKeybindingIt
 			args: item.commandArgs ?? undefined,
 			userSettingsLabel: resolved.getUserSettingsLabel() ?? accelerator,
 			hasWhen: !!item.when,
-			isDefault: false,
+			isDefault: false
 		});
 	}
 
@@ -92,14 +95,14 @@ export function selectSystemWideKeybindings(items: readonly ResolvedKeybindingIt
 	const userChordStarts = new Set<string>();
 	for (const item of items) {
 		const command = item.command;
-		const [key, ...rest] = !item.isDefault && command ? item.resolvedKeybinding?.getDispatchChords() ?? [] : [];
+		const [key, ...rest] = !item.isDefault && command ? (item.resolvedKeybinding?.getDispatchChords() ?? []) : [];
 		if (!key || !command) {
 			continue;
 		}
 		if (rest.length) {
 			userChordStarts.add(key);
 		} else {
-			userCommands.set(key, [...userCommands.get(key) ?? [], command]);
+			userCommands.set(key, [...(userCommands.get(key) ?? []), command]);
 		}
 	}
 	for (const item of defaults) {
@@ -119,7 +122,7 @@ export function selectSystemWideKeybindings(items: readonly ResolvedKeybindingIt
 			args: item.commandArgs ?? undefined,
 			userSettingsLabel: item.resolvedKeybinding?.getUserSettingsLabel() ?? accelerator,
 			hasWhen: false,
-			isDefault: true,
+			isDefault: true
 		});
 	}
 

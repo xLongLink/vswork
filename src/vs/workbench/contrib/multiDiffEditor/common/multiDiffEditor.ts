@@ -33,27 +33,36 @@ export function getWorkbenchMultiDiffEditorVariant(variant: MultiDiffEditorExper
 	return variant;
 }
 
-export function observableWorkbenchMultiDiffEditorVariant(
-	owner: object,
-	configurationService: IConfigurationService,
-): IObservable<MultiDiffEditorVariant> {
+export function observableWorkbenchMultiDiffEditorVariant(owner: object, configurationService: IConfigurationService): IObservable<MultiDiffEditorVariant> {
 	return observableConfigValue<MultiDiffEditorExperimentalVariant>(
 		multiDiffEditorExperimentalVariantSetting,
 		defaultMultiDiffEditorExperimentalVariant,
-		configurationService,
+		configurationService
 	).map(owner, getWorkbenchMultiDiffEditorVariant);
 }
 
 const multiDiffEditorFileListHiddenStorageKey = 'multiDiffEditor.fileListHidden';
 
-export const MultiDiffEditorFileListAvailableContext = new RawContextKey<boolean>('multiDiffEditorFileListAvailable', false, localize('multiDiffEditorFileListAvailable', "Whether the active multi diff editor supports the changed files list"));
-export const MultiDiffEditorFileListEnabledContext = new RawContextKey<boolean>('multiDiffEditorFileListEnabled', false, localize('multiDiffEditorFileListEnabled', "Whether the active multi diff editor shows the changed files list"));
-export const MultiDiffEditorFileListFocusedContext = new RawContextKey<boolean>('multiDiffEditorFileListFocus', true, localize('multiDiffEditorFileListFocus', "Whether focus is in the multi diff editor changed files list"));
+export const MultiDiffEditorFileListAvailableContext = new RawContextKey<boolean>(
+	'multiDiffEditorFileListAvailable',
+	false,
+	localize('multiDiffEditorFileListAvailable', 'Whether the active multi diff editor supports the changed files list')
+);
+export const MultiDiffEditorFileListEnabledContext = new RawContextKey<boolean>(
+	'multiDiffEditorFileListEnabled',
+	false,
+	localize('multiDiffEditorFileListEnabled', 'Whether the active multi diff editor shows the changed files list')
+);
+export const MultiDiffEditorFileListFocusedContext = new RawContextKey<boolean>(
+	'multiDiffEditorFileListFocus',
+	true,
+	localize('multiDiffEditorFileListFocus', 'Whether focus is in the multi diff editor changed files list')
+);
 
 /** Whether the active editor is a multi diff editor that supports the changed files list. */
 export const ActiveMultiDiffEditorHasFileListContext = ContextKeyExpr.and(
 	ActiveEditorContext.isEqualTo(MULTI_DIFF_EDITOR_ID),
-	MultiDiffEditorFileListAvailableContext,
+	MultiDiffEditorFileListAvailableContext
 )!;
 
 /** The submenu that switches the changed files list between a list and a tree, and moves it to either side of the diffs. The chat windows of the Agents window offer it in their editor title menu. */
@@ -66,7 +75,12 @@ export const MultiDiffEditorFileListToggleMenu = new MenuId('MultiDiffEditorFile
  * Observes whether the file list should be shown: while the editor offers it and the user has not hidden it.
  * All multi diff editors share the hidden state, so toggling the list in one editor updates the others.
  */
-export function observableMultiDiffEditorFileListVisible(owner: object, available: IObservable<boolean>, storageService: IStorageService, store: DisposableStore): IObservable<boolean> {
+export function observableMultiDiffEditorFileListVisible(
+	owner: object,
+	available: IObservable<boolean>,
+	storageService: IStorageService,
+	store: DisposableStore
+): IObservable<boolean> {
 	const hidden = observableMultiDiffEditorFileListHidden(owner, storageService, store);
 	return derived(owner, reader => available.read(reader) && !hidden.read(reader));
 }
@@ -75,10 +89,8 @@ export function observableMultiDiffEditorFileListVisible(owner: object, availabl
  * Observes whether the user has hidden the file list, which all multi diff editors share.
  */
 export function observableMultiDiffEditorFileListHidden(owner: object, storageService: IStorageService, store: DisposableStore): IObservable<boolean> {
-	return observableFromEvent(
-		owner,
-		storageService.onDidChangeValue(StorageScope.PROFILE, multiDiffEditorFileListHiddenStorageKey, store),
-		() => storageService.getBoolean(multiDiffEditorFileListHiddenStorageKey, StorageScope.PROFILE, false),
+	return observableFromEvent(owner, storageService.onDidChangeValue(StorageScope.PROFILE, multiDiffEditorFileListHiddenStorageKey, store), () =>
+		storageService.getBoolean(multiDiffEditorFileListHiddenStorageKey, StorageScope.PROFILE, false)
 	);
 }
 
@@ -95,14 +107,20 @@ export type MultiDiffEditorFileListViewMode = 'list' | 'tree';
 
 const multiDiffEditorFileListViewModeStorageKey = 'multiDiffEditor.fileListViewMode';
 
-export const MultiDiffEditorFileListViewModeContext = new RawContextKey<MultiDiffEditorFileListViewMode>('multiDiffEditorFileListViewMode', 'list', localize('multiDiffEditorFileListViewMode', "Whether the multi diff editor file list shows the files as a flat list or as a tree of folders"));
+export const MultiDiffEditorFileListViewModeContext = new RawContextKey<MultiDiffEditorFileListViewMode>(
+	'multiDiffEditorFileListViewMode',
+	'list',
+	localize('multiDiffEditorFileListViewMode', 'Whether the multi diff editor file list shows the files as a flat list or as a tree of folders')
+);
 
 /** Observes the view mode of the file list, shared by all multi diff editors. */
-export function observableMultiDiffEditorFileListViewMode(owner: object, storageService: IStorageService, store: DisposableStore): IObservable<MultiDiffEditorFileListViewMode> {
-	return observableFromEvent(
-		owner,
-		storageService.onDidChangeValue(StorageScope.PROFILE, multiDiffEditorFileListViewModeStorageKey, store),
-		() => storageService.get(multiDiffEditorFileListViewModeStorageKey, StorageScope.PROFILE) === 'tree' ? 'tree' : 'list',
+export function observableMultiDiffEditorFileListViewMode(
+	owner: object,
+	storageService: IStorageService,
+	store: DisposableStore
+): IObservable<MultiDiffEditorFileListViewMode> {
+	return observableFromEvent(owner, storageService.onDidChangeValue(StorageScope.PROFILE, multiDiffEditorFileListViewModeStorageKey, store), () =>
+		storageService.get(multiDiffEditorFileListViewModeStorageKey, StorageScope.PROFILE) === 'tree' ? 'tree' : 'list'
 	);
 }
 
@@ -152,7 +170,7 @@ export function sortMultiDiffEditorFileListItems<T>(items: readonly T[], getUri:
 	const result: T[] = [];
 	const collect = (folder: IResourceNode<T[], null>) => {
 		for (const child of [...folder.children].sort(compareFileListTreeNodes)) {
-			result.push(...child.element ?? []);
+			result.push(...(child.element ?? []));
 			collect(child);
 		}
 	};
@@ -164,14 +182,20 @@ export type MultiDiffEditorFileListPosition = 'left' | 'right';
 
 const multiDiffEditorFileListPositionStorageKey = 'multiDiffEditor.fileListPosition';
 
-export const MultiDiffEditorFileListPositionContext = new RawContextKey<MultiDiffEditorFileListPosition>('multiDiffEditorFileListPosition', 'right', localize('multiDiffEditorFileListPosition', "The position of the multi diff editor file list"));
+export const MultiDiffEditorFileListPositionContext = new RawContextKey<MultiDiffEditorFileListPosition>(
+	'multiDiffEditorFileListPosition',
+	'right',
+	localize('multiDiffEditorFileListPosition', 'The position of the multi diff editor file list')
+);
 
 /** Observes the position of the file list, shared by all multi diff editors. */
-export function observableMultiDiffEditorFileListPosition(owner: object, storageService: IStorageService, store: DisposableStore): IObservable<MultiDiffEditorFileListPosition> {
-	return observableFromEvent(
-		owner,
-		storageService.onDidChangeValue(StorageScope.PROFILE, multiDiffEditorFileListPositionStorageKey, store),
-		() => storageService.get(multiDiffEditorFileListPositionStorageKey, StorageScope.PROFILE) === 'left' ? 'left' : 'right',
+export function observableMultiDiffEditorFileListPosition(
+	owner: object,
+	storageService: IStorageService,
+	store: DisposableStore
+): IObservable<MultiDiffEditorFileListPosition> {
+	return observableFromEvent(owner, storageService.onDidChangeValue(StorageScope.PROFILE, multiDiffEditorFileListPositionStorageKey, store), () =>
+		storageService.get(multiDiffEditorFileListPositionStorageKey, StorageScope.PROFILE) === 'left' ? 'left' : 'right'
 	);
 }
 
@@ -185,23 +209,23 @@ export function setMultiDiffEditorFileListPosition(storageService: IStorageServi
 
 Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfiguration({
 	id: 'multiDiffEditor',
-	title: localize('multiDiffEditorConfigurationTitle', "Multi Diff Editor"),
+	title: localize('multiDiffEditorConfigurationTitle', 'Multi Diff Editor'),
 	type: 'object',
 	properties: {
 		[multiDiffEditorExperimentalVariantSetting]: {
 			type: 'string',
 			enum: ['cards', 'noCards'],
 			enumDescriptions: [
-				localize('multiDiffEditor.experimental.variant.cards', "Use the compact card-based variant."),
-				localize('multiDiffEditor.experimental.variant.noCards', "Use the compact variant without cards."),
+				localize('multiDiffEditor.experimental.variant.cards', 'Use the compact card-based variant.'),
+				localize('multiDiffEditor.experimental.variant.noCards', 'Use the compact variant without cards.')
 			],
 			default: defaultMultiDiffEditorExperimentalVariant,
-			description: localize('multiDiffEditor.experimental.variant', "Controls the experimental variant of the multi diff editor."),
+			description: localize('multiDiffEditor.experimental.variant', 'Controls the experimental variant of the multi diff editor.'),
 			scope: ConfigurationScope.WINDOW,
 			tags: ['experimental'],
-			experiment: { mode: 'auto' },
-		},
-	},
+			experiment: { mode: 'auto' }
+		}
+	}
 });
 
 /** The state of the changed files list of an editor pane, which {@link bindMultiDiffEditorFileListContextKeys} reflects in context keys. */
@@ -217,7 +241,11 @@ export interface IMultiDiffEditorFileListState {
  * The other editor panes of the group share that context and can bind the same keys, so a pane only sets them while it is
  * visible, as the active editor of its group, and sets them again whenever it becomes visible.
  */
-export function bindMultiDiffEditorFileListContextKeys(contextKeyService: IContextKeyService, paneVisible: IObservable<boolean>, state: IMultiDiffEditorFileListState): IDisposable {
+export function bindMultiDiffEditorFileListContextKeys(
+	contextKeyService: IContextKeyService,
+	paneVisible: IObservable<boolean>,
+	state: IMultiDiffEditorFileListState
+): IDisposable {
 	const available = MultiDiffEditorFileListAvailableContext.bindTo(contextKeyService);
 	const enabled = MultiDiffEditorFileListEnabledContext.bindTo(contextKeyService);
 	const viewMode = MultiDiffEditorFileListViewModeContext.bindTo(contextKeyService);

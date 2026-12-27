@@ -22,8 +22,8 @@ export class ManageTrustedExtensionsForAccountAction extends Action2 {
 	constructor() {
 		super({
 			id: '_manageTrustedExtensionsForAccount',
-			title: localize2('manageTrustedExtensionsForAccount', "Manage Trusted Extensions For Account"),
-			category: localize2('accounts', "Accounts"),
+			title: localize2('manageTrustedExtensionsForAccount', 'Manage Trusted Extensions For Account'),
+			category: localize2('accounts', 'Accounts'),
 			f1: true
 		});
 	}
@@ -41,13 +41,13 @@ interface TrustedExtensionsQuickPickItem extends IQuickPickItem {
 
 class ManageTrustedExtensionsForAccountActionImpl {
 	private readonly _viewDetailsButton = {
-		tooltip: localize('viewExtensionDetails', "View extension details"),
-		iconClass: ThemeIcon.asClassName(Codicon.info),
+		tooltip: localize('viewExtensionDetails', 'View extension details'),
+		iconClass: ThemeIcon.asClassName(Codicon.info)
 	};
 
 	private readonly _managePreferencesButton = {
-		tooltip: localize('accountPreferences', "Manage account preferences for this extension"),
-		iconClass: ThemeIcon.asClassName(Codicon.settingsGear),
+		tooltip: localize('accountPreferences', 'Manage account preferences for this extension'),
+		iconClass: ThemeIcon.asClassName(Codicon.settingsGear)
 	};
 
 	constructor(
@@ -58,7 +58,7 @@ class ManageTrustedExtensionsForAccountActionImpl {
 		@IAuthenticationQueryService private readonly _authenticationQueryService: IAuthenticationQueryService,
 		@ICommandService private readonly _commandService: ICommandService,
 		@IExtensionsWorkbenchService private readonly _extensionsWorkbenchService: IExtensionsWorkbenchService
-	) { }
+	) {}
 
 	async run(options?: { providerId: string; accountLabel: string }) {
 		const accountQuery = await this._resolveAccountQuery(options?.providerId, options?.accountLabel);
@@ -85,8 +85,8 @@ class ManageTrustedExtensionsForAccountActionImpl {
 
 		const accounts = await this._getAllAvailableAccounts();
 		const pick = await this._quickInputService.pick(accounts, {
-			placeHolder: localize('pickAccount', "Pick an account to manage trusted extensions for"),
-			matchOnDescription: true,
+			placeHolder: localize('pickAccount', 'Pick an account to manage trusted extensions for'),
+			matchOnDescription: true
 		});
 
 		return pick ? this._authenticationQueryService.provider(pick.providerId).account(pick.label) : undefined;
@@ -143,7 +143,7 @@ class ManageTrustedExtensionsForAccountActionImpl {
 			});
 
 		if (!filteredExtensions.length) {
-			this._dialogService.info(localize('noTrustedExtensions', "This account has not been used by any extensions."));
+			this._dialogService.info(localize('noTrustedExtensions', 'This account has not been used by any extensions.'));
 			return [];
 		}
 
@@ -154,7 +154,7 @@ class ManageTrustedExtensionsForAccountActionImpl {
 		const _toQuickPickItem = this._toQuickPickItem.bind(this);
 		return [
 			...otherExtensions.sort(sortByLastUsed).map(_toQuickPickItem),
-			{ type: 'separator', label: localize('trustedExtensions', "Trusted by Microsoft") } satisfies IQuickPickSeparator,
+			{ type: 'separator', label: localize('trustedExtensions', 'Trusted by Microsoft') } satisfies IQuickPickSeparator,
 			...trustedExtensions.sort(sortByLastUsed).map(_toQuickPickItem)
 		];
 	}
@@ -162,12 +162,16 @@ class ManageTrustedExtensionsForAccountActionImpl {
 	private _toQuickPickItem(extension: AllowedExtension): TrustedExtensionsQuickPickItem {
 		const lastUsed = extension.lastUsed;
 		const description = lastUsed
-			? localize({ key: 'accountLastUsedDate', comment: ['The placeholder {0} is a string with time information, such as "3 days ago"'] }, "Last used this account {0}", fromNow(lastUsed, true))
-			: localize('notUsed', "Has not used this account");
+			? localize(
+					{ key: 'accountLastUsedDate', comment: ['The placeholder {0} is a string with time information, such as "3 days ago"'] },
+					'Last used this account {0}',
+					fromNow(lastUsed, true)
+				)
+			: localize('notUsed', 'Has not used this account');
 		let tooltip: string | undefined;
 		let disabled: boolean | undefined;
 		if (extension.trusted) {
-			tooltip = localize('trustedExtensionTooltip', "This extension is trusted by Microsoft and\nalways has access to this account");
+			tooltip = localize('trustedExtensionTooltip', 'This extension is trusted by Microsoft and\nalways has access to this account');
 			disabled = true;
 		}
 		return {
@@ -190,32 +194,36 @@ class ManageTrustedExtensionsForAccountActionImpl {
 		quickPick.customButton = true;
 		quickPick.customLabel = localize('manageTrustedExtensions.cancel', 'Cancel');
 		quickPick.customButtonSecondary = true;
-		quickPick.title = localize('manageTrustedExtensions', "Manage Trusted Extensions");
-		quickPick.placeholder = localize('manageExtensions', "Choose which extensions can access this account");
+		quickPick.title = localize('manageTrustedExtensions', 'Manage Trusted Extensions');
+		quickPick.placeholder = localize('manageExtensions', 'Choose which extensions can access this account');
 
 		// Set up event handlers
-		disposableStore.add(quickPick.onDidAccept(() => {
-			const updatedAllowedList = quickPick.items
-				.filter((item): item is TrustedExtensionsQuickPickItem => item.type !== 'separator')
-				.map(i => i.extension);
+		disposableStore.add(
+			quickPick.onDidAccept(() => {
+				const updatedAllowedList = quickPick.items
+					.filter((item): item is TrustedExtensionsQuickPickItem => item.type !== 'separator')
+					.map(i => i.extension);
 
-			const allowedExtensionsSet = new Set(quickPick.selectedItems.map(i => i.extension));
-			for (const extension of updatedAllowedList) {
-				const allowed = allowedExtensionsSet.has(extension);
-				accountQuery.extension(extension.id).setAccessAllowed(allowed, extension.name);
-			}
-			quickPick.hide();
-		}));
+				const allowedExtensionsSet = new Set(quickPick.selectedItems.map(i => i.extension));
+				for (const extension of updatedAllowedList) {
+					const allowed = allowedExtensionsSet.has(extension);
+					accountQuery.extension(extension.id).setAccessAllowed(allowed, extension.name);
+				}
+				quickPick.hide();
+			})
+		);
 
 		disposableStore.add(quickPick.onDidHide(() => disposableStore.dispose()));
 		disposableStore.add(quickPick.onDidCustom(() => quickPick.hide()));
-		disposableStore.add(quickPick.onDidTriggerItemButton(e => {
-			if (e.button === this._managePreferencesButton) {
-				this._commandService.executeCommand('_manageAccountPreferencesForExtension', e.item.extension.id, accountQuery.providerId);
-			} else if (e.button === this._viewDetailsButton) {
-				this._extensionsWorkbenchService.open(e.item.extension.id);
-			}
-		}));
+		disposableStore.add(
+			quickPick.onDidTriggerItemButton(e => {
+				if (e.button === this._managePreferencesButton) {
+					this._commandService.executeCommand('_manageAccountPreferencesForExtension', e.item.extension.id, accountQuery.providerId);
+				} else if (e.button === this._viewDetailsButton) {
+					this._extensionsWorkbenchService.open(e.item.extension.id);
+				}
+			})
+		);
 
 		return quickPick;
 	}

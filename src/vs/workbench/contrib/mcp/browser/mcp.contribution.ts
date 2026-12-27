@@ -38,7 +38,37 @@ import { McpSamplingService } from '../common/mcpSamplingService.js';
 import { McpService } from '../common/mcpService.js';
 import { IMcpElicitationService, IMcpSamplingService, IMcpService, IMcpWorkbenchService } from '../common/mcpTypes.js';
 import { McpAddContextContribution } from './mcpAddContextContribution.js';
-import { AddConfigurationAction, EditStoredInput, InstallFromManifestAction, ListMcpServerCommand, McpAgentHostServerOptionsCommand, McpAuthenticateAgentHostServerCommand, McpBrowseCommand, McpBrowsePageCommand, McpBrowseResourcesCommand, McpConfigureSamplingModels, McpConfirmationServerOptionsCommand, MCPServerActionRendering, McpServerOptionsCommand, McpSkipCurrentAutostartCommand, McpStartPromptingServerCommand, OpenRemoteUserMcpResourceCommand, OpenUserMcpResourceCommand, OpenWorkspaceFolderMcpResourceCommand, OpenWorkspaceMcpResourceCommand, RemoveStoredInput, ResetMcpCachedTools, ResetMcpTrustCommand, RestartServer, SetOAuthClientSecret, ShowConfiguration, ShowInstalledMcpServersCommand, ShowOutput, StartServer, StopServer } from './mcpCommands.js';
+import {
+	AddConfigurationAction,
+	EditStoredInput,
+	InstallFromManifestAction,
+	ListMcpServerCommand,
+	McpAgentHostServerOptionsCommand,
+	McpAuthenticateAgentHostServerCommand,
+	McpBrowseCommand,
+	McpBrowsePageCommand,
+	McpBrowseResourcesCommand,
+	McpConfigureSamplingModels,
+	McpConfirmationServerOptionsCommand,
+	MCPServerActionRendering,
+	McpServerOptionsCommand,
+	McpSkipCurrentAutostartCommand,
+	McpStartPromptingServerCommand,
+	OpenRemoteUserMcpResourceCommand,
+	OpenUserMcpResourceCommand,
+	OpenWorkspaceFolderMcpResourceCommand,
+	OpenWorkspaceMcpResourceCommand,
+	RemoveStoredInput,
+	ResetMcpCachedTools,
+	ResetMcpTrustCommand,
+	RestartServer,
+	SetOAuthClientSecret,
+	ShowConfiguration,
+	ShowInstalledMcpServersCommand,
+	ShowOutput,
+	StartServer,
+	StopServer
+} from './mcpCommands.js';
 import { McpDiscovery } from './mcpDiscovery.js';
 import { McpElicitationService } from './mcpElicitationService.js';
 import { McpLanguageFeatures } from './mcpLanguageFeatures.js';
@@ -111,29 +141,25 @@ const jsonRegistry = <jsonContributionRegistry.IJSONContributionRegistry>Registr
 jsonRegistry.registerSchema(mcpSchemaId, mcpServerSchema);
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(
-		McpServerEditor,
-		McpServerEditor.ID,
-		localize('mcpServer', "MCP Server")
-	),
-	[
-		new SyncDescriptor(McpServerEditorInput)
-	]);
+	EditorPaneDescriptor.create(McpServerEditor, McpServerEditor.ID, localize('mcpServer', 'MCP Server')),
+	[new SyncDescriptor(McpServerEditorInput)]
+);
 
 Registry.as<IQuickAccessRegistry>(QuickAccessExtensions.Quickaccess).registerQuickAccessProvider({
 	ctor: McpResourceQuickAccess,
 	prefix: McpResourceQuickAccess.PREFIX,
 	when: ChatContextKeys.enabled,
-	placeholder: localize('mcp.quickaccess.placeholder', "Filter to an MCP resource"),
-	helpEntries: [{
-		description: localize('mcp.quickaccess.add', "MCP Server Resources"),
-		commandId: McpCommandIds.AddConfiguration
-	}]
+	placeholder: localize('mcp.quickaccess.placeholder', 'Filter to an MCP resource'),
+	helpEntries: [
+		{
+			description: localize('mcp.quickaccess.add', 'MCP Server Resources'),
+			commandId: McpCommandIds.AddConfiguration
+		}
+	]
 });
 
-
-Registry.as<IConfigurationMigrationRegistry>(ConfigurationMigrationExtensions.ConfigurationMigration)
-	.registerConfigurationMigrations([{
+Registry.as<IConfigurationMigrationRegistry>(ConfigurationMigrationExtensions.ConfigurationMigration).registerConfigurationMigrations([
+	{
 		key: 'chat.mcp.enabled',
 		migrateFn: (value, accessor) => {
 			const result: ConfigurationKeyValuePairs = [['chat.mcp.enabled', { value: undefined }]];
@@ -145,4 +171,5 @@ Registry.as<IConfigurationMigrationRegistry>(ConfigurationMigrationExtensions.Co
 			}
 			return result;
 		}
-	}]);
+	}
+]);

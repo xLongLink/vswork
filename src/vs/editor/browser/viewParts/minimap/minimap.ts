@@ -115,7 +115,6 @@ export interface IMinimapPainter {
 }
 
 class MinimapOptions {
-
 	public readonly renderMinimap: RenderMinimap;
 	public readonly size: 'proportional' | 'fill' | 'fit';
 	public readonly minimapHeightIsEditorHeight: boolean;
@@ -246,41 +245,43 @@ class MinimapOptions {
 	}
 
 	public equals(other: MinimapOptions): boolean {
-		return (this.renderMinimap === other.renderMinimap
-			&& this.size === other.size
-			&& this.minimapHeightIsEditorHeight === other.minimapHeightIsEditorHeight
-			&& this.scrollBeyondLastLine === other.scrollBeyondLastLine
-			&& this.paddingTop === other.paddingTop
-			&& this.paddingBottom === other.paddingBottom
-			&& this.showSlider === other.showSlider
-			&& this.autohide === other.autohide
-			&& this.pixelRatio === other.pixelRatio
-			&& this.typicalHalfwidthCharacterWidth === other.typicalHalfwidthCharacterWidth
-			&& this.lineHeight === other.lineHeight
-			&& this.minimapLeft === other.minimapLeft
-			&& this.minimapWidth === other.minimapWidth
-			&& this.minimapHeight === other.minimapHeight
-			&& this.canvasInnerWidth === other.canvasInnerWidth
-			&& this.canvasInnerHeight === other.canvasInnerHeight
-			&& this.canvasOuterWidth === other.canvasOuterWidth
-			&& this.canvasOuterHeight === other.canvasOuterHeight
-			&& this.isSampling === other.isSampling
-			&& this.editorHeight === other.editorHeight
-			&& this.fontScale === other.fontScale
-			&& this.minimapLineHeight === other.minimapLineHeight
-			&& this.minimapCharWidth === other.minimapCharWidth
-			&& this.sectionHeaderFontSize === other.sectionHeaderFontSize
-			&& this.sectionHeaderLetterSpacing === other.sectionHeaderLetterSpacing
-			&& this.sectionHeaderFontColor.equals(other.sectionHeaderFontColor)
-			&& this.defaultBackgroundColor && this.defaultBackgroundColor.equals(other.defaultBackgroundColor)
-			&& this.backgroundColor && this.backgroundColor.equals(other.backgroundColor)
-			&& this.foregroundAlpha === other.foregroundAlpha
+		return (
+			this.renderMinimap === other.renderMinimap &&
+			this.size === other.size &&
+			this.minimapHeightIsEditorHeight === other.minimapHeightIsEditorHeight &&
+			this.scrollBeyondLastLine === other.scrollBeyondLastLine &&
+			this.paddingTop === other.paddingTop &&
+			this.paddingBottom === other.paddingBottom &&
+			this.showSlider === other.showSlider &&
+			this.autohide === other.autohide &&
+			this.pixelRatio === other.pixelRatio &&
+			this.typicalHalfwidthCharacterWidth === other.typicalHalfwidthCharacterWidth &&
+			this.lineHeight === other.lineHeight &&
+			this.minimapLeft === other.minimapLeft &&
+			this.minimapWidth === other.minimapWidth &&
+			this.minimapHeight === other.minimapHeight &&
+			this.canvasInnerWidth === other.canvasInnerWidth &&
+			this.canvasInnerHeight === other.canvasInnerHeight &&
+			this.canvasOuterWidth === other.canvasOuterWidth &&
+			this.canvasOuterHeight === other.canvasOuterHeight &&
+			this.isSampling === other.isSampling &&
+			this.editorHeight === other.editorHeight &&
+			this.fontScale === other.fontScale &&
+			this.minimapLineHeight === other.minimapLineHeight &&
+			this.minimapCharWidth === other.minimapCharWidth &&
+			this.sectionHeaderFontSize === other.sectionHeaderFontSize &&
+			this.sectionHeaderLetterSpacing === other.sectionHeaderLetterSpacing &&
+			this.sectionHeaderFontColor.equals(other.sectionHeaderFontColor) &&
+			this.defaultBackgroundColor &&
+			this.defaultBackgroundColor.equals(other.defaultBackgroundColor) &&
+			this.backgroundColor &&
+			this.backgroundColor.equals(other.backgroundColor) &&
+			this.foregroundAlpha === other.foregroundAlpha
 		);
 	}
 }
 
 export class MinimapLayout {
-
 	constructor(
 		/**
 		 * The given editor scrollTop (input), measured without view zones in `fit`/`fill` mode.
@@ -312,7 +313,7 @@ export class MinimapLayout {
 		 * minimap render end line number.
 		 */
 		public readonly endLineNumber: number
-	) { }
+	) {}
 
 	/**
 	 * Compute a desired `scrollPosition` such that the slider moves by `delta`.
@@ -342,7 +343,7 @@ export class MinimapLayout {
 	 * Get the inner minimap y coordinate for a line number.
 	 */
 	public getYForLineNumber(lineNumber: number, minimapLineHeight: number): number {
-		return + (lineNumber - this.startLineNumber + this.topPaddingLineCount) * minimapLineHeight;
+		return +(lineNumber - this.startLineNumber + this.topPaddingLineCount) * minimapLineHeight;
 	}
 
 	/**
@@ -382,7 +383,7 @@ export class MinimapLayout {
 		} else {
 			const lineTop = viewLayout.getVerticalOffsetForLineNumber(viewportStartLineNumber);
 			const lineHeightAtTop = viewLayout.getLineHeightForLineNumber(viewportStartLineNumber);
-			const offsetIntoLine = lineHeightAtTop > 0 ? Math.min(Math.max(scrollTop - lineTop, 0), lineHeightAtTop) * lineHeight / lineHeightAtTop : 0;
+			const offsetIntoLine = lineHeightAtTop > 0 ? (Math.min(Math.max(scrollTop - lineTop, 0), lineHeightAtTop) * lineHeight) / lineHeightAtTop : 0;
 			zoneFreeScrollTop = (viewportStartLineNumber - 1) * lineHeight + paddingTop + offsetIntoLine;
 		}
 		return { scrollTop: Math.min(zoneFreeScrollTop, zoneFreeScrollHeight - viewportHeight), scrollHeight: zoneFreeScrollHeight };
@@ -418,11 +419,25 @@ export class MinimapLayout {
 		}
 		const lineNumber = Math.min(Math.max(Math.floor((zoneFreeScrollTop - paddingTop) / lineHeight) + 1, 1), lineCount);
 		const offsetIntoLine = zoneFreeScrollTop - ((lineNumber - 1) * lineHeight + paddingTop);
-		return Math.min(maxScrollTop, viewLayout.getVerticalOffsetForLineNumber(lineNumber) + offsetIntoLine * viewLayout.getLineHeightForLineNumber(lineNumber) / lineHeight);
+		return Math.min(
+			maxScrollTop,
+			viewLayout.getVerticalOffsetForLineNumber(lineNumber) + (offsetIntoLine * viewLayout.getLineHeightForLineNumber(lineNumber)) / lineHeight
+		);
 	}
 
 	public static create(
-		options: Pick<MinimapOptions, 'pixelRatio' | 'minimapLineHeight' | 'canvasInnerHeight' | 'lineHeight' | 'minimapHeightIsEditorHeight' | 'minimapHeight' | 'paddingTop' | 'paddingBottom' | 'scrollBeyondLastLine'>,
+		options: Pick<
+			MinimapOptions,
+			| 'pixelRatio'
+			| 'minimapLineHeight'
+			| 'canvasInnerHeight'
+			| 'lineHeight'
+			| 'minimapHeightIsEditorHeight'
+			| 'minimapHeight'
+			| 'paddingTop'
+			| 'paddingBottom'
+			| 'scrollBeyondLastLine'
+		>,
 		viewportStartLineNumber: number,
 		viewportEndLineNumber: number,
 		viewportStartLineNumberVerticalOffset: number,
@@ -441,24 +456,30 @@ export class MinimapLayout {
 		const lineHeight = options.lineHeight;
 
 		if (options.minimapHeightIsEditorHeight) {
-			let logicalScrollHeight = (
-				realLineCount * options.lineHeight
-				+ options.paddingTop
-				+ options.paddingBottom
-			);
+			let logicalScrollHeight = realLineCount * options.lineHeight + options.paddingTop + options.paddingBottom;
 			if (options.scrollBeyondLastLine) {
 				logicalScrollHeight += Math.max(0, viewportHeight - options.lineHeight - options.paddingBottom);
 			}
-			const sliderHeight = Math.max(1, Math.floor(viewportHeight * viewportHeight / logicalScrollHeight));
+			const sliderHeight = Math.max(1, Math.floor((viewportHeight * viewportHeight) / logicalScrollHeight));
 			const maxMinimapSliderTop = Math.max(0, options.minimapHeight - sliderHeight);
 			// The slider can move from 0 to `maxMinimapSliderTop`
 			// in the same way `scrollTop` can move from 0 to `scrollHeight` - `viewportHeight`.
-			const computedSliderRatio = (maxMinimapSliderTop) / (scrollHeight - viewportHeight);
-			const sliderTop = (scrollTop * computedSliderRatio);
-			const sliderNeeded = (maxMinimapSliderTop > 0);
+			const computedSliderRatio = maxMinimapSliderTop / (scrollHeight - viewportHeight);
+			const sliderTop = scrollTop * computedSliderRatio;
+			const sliderNeeded = maxMinimapSliderTop > 0;
 			const maxLinesFitting = Math.floor(options.canvasInnerHeight / options.minimapLineHeight);
 			const topPaddingLineCount = Math.floor(options.paddingTop / options.lineHeight);
-			return new MinimapLayout(scrollTop, scrollHeight, sliderNeeded, computedSliderRatio, sliderTop, sliderHeight, topPaddingLineCount, 1, Math.min(lineCount, maxLinesFitting));
+			return new MinimapLayout(
+				scrollTop,
+				scrollHeight,
+				sliderNeeded,
+				computedSliderRatio,
+				sliderTop,
+				sliderHeight,
+				topPaddingLineCount,
+				1,
+				Math.min(lineCount, maxLinesFitting)
+			);
 		}
 
 		// The visible line count in a viewport can change due to a number of reasons:
@@ -476,11 +497,11 @@ export class MinimapLayout {
 			// case b) from above: there are whitespace gaps in the viewport.
 			// In this case, the height of the slider directly reflects the visible line count.
 			const viewportLineCount = viewportEndLineNumber - viewportStartLineNumber + 1;
-			sliderHeight = Math.floor(viewportLineCount * minimapLineHeight / pixelRatio);
+			sliderHeight = Math.floor((viewportLineCount * minimapLineHeight) / pixelRatio);
 		} else {
 			// The slider has a stable height
 			const expectedViewportLineCount = viewportHeight / lineHeight;
-			sliderHeight = Math.floor(expectedViewportLineCount * minimapLineHeight / pixelRatio);
+			sliderHeight = Math.floor((expectedViewportLineCount * minimapLineHeight) / pixelRatio);
 		}
 
 		const extraLinesAtTheTop = Math.floor(options.paddingTop / lineHeight);
@@ -494,21 +515,21 @@ export class MinimapLayout {
 		if (extraLinesAtTheBottom > 0) {
 			const expectedViewportLineCount = viewportHeight / lineHeight;
 			// The minimap slider, when dragged all the way down, will contain the last line at its top
-			maxMinimapSliderTop = (extraLinesAtTheTop + lineCount + extraLinesAtTheBottom - expectedViewportLineCount - 1) * minimapLineHeight / pixelRatio;
+			maxMinimapSliderTop = ((extraLinesAtTheTop + lineCount + extraLinesAtTheBottom - expectedViewportLineCount - 1) * minimapLineHeight) / pixelRatio;
 		} else {
 			// The minimap slider, when dragged all the way down, will contain the last line at its bottom
-			maxMinimapSliderTop = Math.max(0, (extraLinesAtTheTop + lineCount) * minimapLineHeight / pixelRatio - sliderHeight);
+			maxMinimapSliderTop = Math.max(0, ((extraLinesAtTheTop + lineCount) * minimapLineHeight) / pixelRatio - sliderHeight);
 		}
 		maxMinimapSliderTop = Math.min(options.minimapHeight - sliderHeight, maxMinimapSliderTop);
 
 		// The slider can move from 0 to `maxMinimapSliderTop`
 		// in the same way `scrollTop` can move from 0 to `scrollHeight` - `viewportHeight`.
-		const computedSliderRatio = (maxMinimapSliderTop) / (scrollHeight - viewportHeight);
-		const sliderTop = (scrollTop * computedSliderRatio);
+		const computedSliderRatio = maxMinimapSliderTop / (scrollHeight - viewportHeight);
+		const sliderTop = scrollTop * computedSliderRatio;
 
 		if (minimapLinesFitting >= extraLinesAtTheTop + lineCount + extraLinesAtTheBottom) {
 			// All lines fit in the minimap
-			const sliderNeeded = (maxMinimapSliderTop > 0);
+			const sliderNeeded = maxMinimapSliderTop > 0;
 			return new MinimapLayout(scrollTop, scrollHeight, sliderNeeded, computedSliderRatio, sliderTop, sliderHeight, extraLinesAtTheTop, 1, lineCount);
 		} else {
 			let consideringStartLineNumber: number;
@@ -519,7 +540,7 @@ export class MinimapLayout {
 			}
 
 			let topPaddingLineCount: number;
-			let startLineNumber = Math.max(1, Math.floor(consideringStartLineNumber - sliderTop * pixelRatio / minimapLineHeight));
+			let startLineNumber = Math.max(1, Math.floor(consideringStartLineNumber - (sliderTop * pixelRatio) / minimapLineHeight));
 			if (startLineNumber < extraLinesAtTheTop) {
 				topPaddingLineCount = extraLinesAtTheTop - startLineNumber + 1;
 				startLineNumber = 1;
@@ -547,24 +568,35 @@ export class MinimapLayout {
 			// When the viewport starts inside a view zone, the top padding or a taller line, the first
 			// visible line does not start at `scrollTop`; clamp so the slider never moves backwards.
 			// A custom line height can round to 0px, and such a line has no partial progress
-			const partialLine = viewportStartLineNumberLineHeight > 0
-				? Math.min(Math.max(0, scrollTop - viewportStartLineNumberVerticalOffset), viewportStartLineNumberLineHeight) / viewportStartLineNumberLineHeight
-				: 0;
+			const partialLine =
+				viewportStartLineNumberLineHeight > 0
+					? Math.min(Math.max(0, scrollTop - viewportStartLineNumberVerticalOffset), viewportStartLineNumberLineHeight) /
+						viewportStartLineNumberLineHeight
+					: 0;
 
 			let sliderTopAligned: number;
 			if (scrollTop >= options.paddingTop) {
-				sliderTopAligned = (viewportStartLineNumber - startLineNumber + topPaddingLineCount + partialLine) * minimapLineHeight / pixelRatio;
+				sliderTopAligned = ((viewportStartLineNumber - startLineNumber + topPaddingLineCount + partialLine) * minimapLineHeight) / pixelRatio;
 			} else {
-				sliderTopAligned = (scrollTop / options.paddingTop) * (topPaddingLineCount + partialLine) * minimapLineHeight / pixelRatio;
+				sliderTopAligned = ((scrollTop / options.paddingTop) * (topPaddingLineCount + partialLine) * minimapLineHeight) / pixelRatio;
 			}
 
-			return new MinimapLayout(scrollTop, scrollHeight, true, computedSliderRatio, sliderTopAligned, sliderHeight, topPaddingLineCount, startLineNumber, endLineNumber);
+			return new MinimapLayout(
+				scrollTop,
+				scrollHeight,
+				true,
+				computedSliderRatio,
+				sliderTopAligned,
+				sliderHeight,
+				topPaddingLineCount,
+				startLineNumber,
+				endLineNumber
+			);
 		}
 	}
 }
 
 class MinimapLine implements ILine {
-
 	public static readonly INVALID = new MinimapLine(-1);
 
 	dy: number;
@@ -619,9 +651,7 @@ class RenderData {
 	 */
 	public paintedLinesEquals(startLineNumber: number, endLineNumber: number): boolean {
 		const { rendLineNumberStart, lines } = this._renderedLines._get();
-		return rendLineNumberStart === startLineNumber
-			&& rendLineNumberStart + lines.length - 1 === endLineNumber
-			&& this._linesValid();
+		return rendLineNumberStart === startLineNumber && rendLineNumberStart + lines.length - 1 === endLineNumber && this._linesValid();
 	}
 
 	private _linesValid(): boolean {
@@ -641,8 +671,7 @@ class RenderData {
 	 * Check if the current RenderData matches the new layout's scroll position
 	 */
 	public scrollEquals(layout: MinimapLayout): boolean {
-		return this.renderedLayout.startLineNumber === layout.startLineNumber
-			&& this.renderedLayout.endLineNumber === layout.endLineNumber;
+		return this.renderedLayout.startLineNumber === layout.startLineNumber && this.renderedLayout.endLineNumber === layout.endLineNumber;
 	}
 
 	_get(): { imageData: ImageData | null; rendLineNumberStart: number; lines: MinimapLine[] } {
@@ -675,17 +704,13 @@ class RenderData {
  * Always gives a buffer that is filled with the background color.
  */
 class MinimapBuffers {
-
 	private readonly _backgroundFillData: Uint8ClampedArray;
 	private readonly _buffers: [ImageData, ImageData];
 	private _lastUsedBuffer: number;
 
 	constructor(ctx: CanvasRenderingContext2D, WIDTH: number, HEIGHT: number, background: RGBA8) {
 		this._backgroundFillData = MinimapBuffers._createBackgroundFillData(WIDTH, HEIGHT, background);
-		this._buffers = [
-			ctx.createImageData(WIDTH, HEIGHT),
-			ctx.createImageData(WIDTH, HEIGHT)
-		];
+		this._buffers = [ctx.createImageData(WIDTH, HEIGHT), ctx.createImageData(WIDTH, HEIGHT)];
 		this._lastUsedBuffer = 0;
 	}
 
@@ -800,8 +825,11 @@ interface SamplingStateFlushEvent {
 type SamplingStateEvent = SamplingStateLinesInsertedEvent | SamplingStateLinesDeletedEvent | SamplingStateFlushEvent;
 
 class MinimapSamplingState {
-
-	public static compute(options: MinimapOptions, viewLineCount: number, oldSamplingState: MinimapSamplingState | null): [MinimapSamplingState | null, SamplingStateEvent[]] {
+	public static compute(
+		options: MinimapOptions,
+		viewLineCount: number,
+		oldSamplingState: MinimapSamplingState | null
+	): [MinimapSamplingState | null, SamplingStateEvent[]] {
 		if (options.renderMinimap === RenderMinimap.None || !options.isSampling) {
 			return [null, []];
 		}
@@ -851,7 +879,12 @@ class MinimapSamplingState {
 					if (lastEvent && lastEvent.type === 'deleted' && lastEvent._oldIndex === oldIndex - 1) {
 						lastEvent.deleteToLineNumber++;
 					} else {
-						lastEvent = { type: 'deleted', _oldIndex: oldIndex, deleteFromLineNumber: oldMinimapLineNumber, deleteToLineNumber: oldMinimapLineNumber };
+						lastEvent = {
+							type: 'deleted',
+							_oldIndex: oldIndex,
+							deleteFromLineNumber: oldMinimapLineNumber,
+							deleteToLineNumber: oldMinimapLineNumber
+						};
 						events.push(lastEvent);
 					}
 					oldDeltaLineCount--;
@@ -910,9 +943,8 @@ class MinimapSamplingState {
 
 	constructor(
 		public readonly samplingRatio: number,
-		public readonly minimapLines: number[]	// a map of 0-based minimap line indexes to 1-based view line numbers
-	) {
-	}
+		public readonly minimapLines: number[] // a map of 0-based minimap line indexes to 1-based view line numbers
+	) {}
 
 	public modelLineToMinimapLine(lineNumber: number): number {
 		return Math.min(this.minimapLines.length, Math.max(1, Math.round(lineNumber / this.samplingRatio)));
@@ -996,7 +1028,6 @@ class MinimapSamplingState {
  * view of the file.
  */
 export class Minimap extends ViewPart implements IMinimapModel {
-
 	public readonly tokensColorTracker: MinimapTokensColorTracker;
 
 	private _selections: Selection[];
@@ -1020,16 +1051,18 @@ export class Minimap extends ViewPart implements IMinimapModel {
 		this._minimapSelections = null;
 
 		this.options = new MinimapOptions(this._context.configuration, this._context.theme, this.tokensColorTracker);
-		const [samplingState,] = MinimapSamplingState.compute(this.options, this._context.viewModel.getLineCount(), null);
+		const [samplingState] = MinimapSamplingState.compute(this.options, this._context.viewModel.getLineCount(), null);
 		this._samplingState = samplingState;
 		this._shouldCheckSampling = false;
 
 		this._actual = new InnerMinimap(context.theme, this, painter);
 		if (painter) {
-			this._register(painter.onDidChangeCanPaint(() => {
-				this._actual.onPainterChanged();
-				this.forceShouldRender();
-			}));
+			this._register(
+				painter.onDidChangeCanPaint(() => {
+					this._actual.onPainterChanged();
+					this.forceShouldRender();
+				})
+			);
 		}
 	}
 
@@ -1158,7 +1191,16 @@ export class Minimap extends ViewPart implements IMinimapModel {
 		let scrollTop = ctx.scrollTop;
 		let scrollHeight = ctx.scrollHeight;
 		if (this.options.minimapHeightIsEditorHeight) {
-			({ scrollTop, scrollHeight } = MinimapLayout.getZoneFreeScrollPosition(ctx, this.getRealLineCount(), this.options.lineHeight, this.options.paddingTop, viewportStartLineNumber, ctx.viewportHeight, ctx.scrollTop, ctx.scrollHeight));
+			({ scrollTop, scrollHeight } = MinimapLayout.getZoneFreeScrollPosition(
+				ctx,
+				this.getRealLineCount(),
+				this.options.lineHeight,
+				this.options.paddingTop,
+				viewportStartLineNumber,
+				ctx.viewportHeight,
+				ctx.scrollTop,
+				ctx.scrollHeight
+			));
 		}
 
 		if (this._samplingState) {
@@ -1167,7 +1209,7 @@ export class Minimap extends ViewPart implements IMinimapModel {
 		}
 
 		const minimapCtx: IMinimapRenderingContext = {
-			viewportContainsWhitespaceGaps: (ctx.viewportData.whitespaceViewportData.length > 0),
+			viewportContainsWhitespaceGaps: ctx.viewportData.whitespaceViewportData.length > 0,
 
 			scrollWidth: ctx.scrollWidth,
 			scrollHeight: scrollHeight,
@@ -1181,7 +1223,7 @@ export class Minimap extends ViewPart implements IMinimapModel {
 			scrollLeft: ctx.scrollLeft,
 
 			viewportWidth: ctx.viewportWidth,
-			viewportHeight: ctx.viewportHeight,
+			viewportHeight: ctx.viewportHeight
 		};
 		this._actual.render(minimapCtx);
 	}
@@ -1258,7 +1300,10 @@ export class Minimap extends ViewPart implements IMinimapModel {
 			if (this._samplingState) {
 				this._minimapSelections = [];
 				for (const selection of this._selections) {
-					const [minimapLineStart, minimapLineEnd] = this._samplingState.decorationLineRangeToMinimapLineRange(selection.startLineNumber, selection.endLineNumber);
+					const [minimapLineStart, minimapLineEnd] = this._samplingState.decorationLineRangeToMinimapLineRange(
+						selection.startLineNumber,
+						selection.endLineNumber
+					);
 					this._minimapSelections.push(new Selection(minimapLineStart, selection.startColumn, minimapLineEnd, selection.endColumn));
 				}
 			} else {
@@ -1269,26 +1314,23 @@ export class Minimap extends ViewPart implements IMinimapModel {
 	}
 
 	public getMinimapDecorationsInViewport(startLineNumber: number, endLineNumber: number): ViewModelDecoration[] {
-		return this._getMinimapDecorationsInViewport(startLineNumber, endLineNumber)
-			.filter(decoration => !decoration.options.minimap?.sectionHeaderStyle);
+		return this._getMinimapDecorationsInViewport(startLineNumber, endLineNumber).filter(decoration => !decoration.options.minimap?.sectionHeaderStyle);
 	}
 
 	public getMinimapViewDecorationsInViewport(startLineNumber: number, endLineNumber: number): ViewModelDecoration[] {
-		return this._getViewDecorationsInViewport(startLineNumber, endLineNumber)
-			.filter(decoration => decoration.options.minimap && !decoration.options.minimap.sectionHeaderStyle);
+		return this._getViewDecorationsInViewport(startLineNumber, endLineNumber).filter(
+			decoration => decoration.options.minimap && !decoration.options.minimap.sectionHeaderStyle
+		);
 	}
 
 	public getSampling(): { readonly ratio: number; readonly lines: readonly number[] } | undefined {
-		return this._samplingState
-			? { ratio: this._samplingState.samplingRatio, lines: this._samplingState.minimapLines }
-			: undefined;
+		return this._samplingState ? { ratio: this._samplingState.samplingRatio, lines: this._samplingState.minimapLines } : undefined;
 	}
 
 	public getSectionHeaderDecorationsInViewport(startLineNumber: number, endLineNumber: number): ViewModelDecoration[] {
 		const headerHeightInMinimapLines = this.options.sectionHeaderFontSize / this.options.minimapLineHeight;
 		startLineNumber = Math.floor(Math.max(1, startLineNumber - headerHeightInMinimapLines));
-		return this._getMinimapDecorationsInViewport(startLineNumber, endLineNumber)
-			.filter(decoration => !!decoration.options.minimap?.sectionHeaderStyle);
+		return this._getMinimapDecorationsInViewport(startLineNumber, endLineNumber).filter(decoration => !!decoration.options.minimap?.sectionHeaderStyle);
 	}
 
 	/** Decorations with minimap paint on the given minimap lines, in view coordinates. */
@@ -1316,7 +1358,9 @@ export class Minimap extends ViewPart implements IMinimapModel {
 				const range = decoration.range;
 				const minimapStartLineNumber = this._samplingState.modelLineToMinimapLine(range.startLineNumber);
 				const minimapEndLineNumber = this._samplingState.modelLineToMinimapLine(range.endLineNumber);
-				result.push(new ViewModelDecoration(new Range(minimapStartLineNumber, range.startColumn, minimapEndLineNumber, range.endColumn), decoration.options));
+				result.push(
+					new ViewModelDecoration(new Range(minimapStartLineNumber, range.startColumn, minimapEndLineNumber, range.endColumn), decoration.options)
+				);
 			}
 			return result;
 		}
@@ -1346,19 +1390,21 @@ export class Minimap extends ViewPart implements IMinimapModel {
 		if (this._samplingState) {
 			lineNumber = this._samplingState.minimapLines[lineNumber - 1];
 		}
-		this._context.viewModel.revealRange(
-			'mouse',
-			false,
-			new Range(lineNumber, 1, lineNumber, 1),
-			viewEvents.VerticalRevealType.Center,
-			ScrollType.Smooth
-		);
+		this._context.viewModel.revealRange('mouse', false, new Range(lineNumber, 1, lineNumber, 1), viewEvents.VerticalRevealType.Center, ScrollType.Smooth);
 	}
 
 	public setScrollTop(scrollTop: number): void {
 		if (this.options.minimapHeightIsEditorHeight) {
 			const viewLayout = this._context.viewModel.viewLayout;
-			scrollTop = MinimapLayout.getScrollTopFromZoneFreeScrollTop(viewLayout, this.getRealLineCount(), this.options.lineHeight, this.options.paddingTop, viewLayout.getCurrentViewport().height, scrollTop, viewLayout.getScrollHeight());
+			scrollTop = MinimapLayout.getScrollTopFromZoneFreeScrollTop(
+				viewLayout,
+				this.getRealLineCount(),
+				this.options.lineHeight,
+				this.options.paddingTop,
+				viewLayout.getCurrentViewport().height,
+				scrollTop,
+				viewLayout.getScrollHeight()
+			);
 		}
 		this.setEditorScrollTop(scrollTop);
 	}
@@ -1368,16 +1414,18 @@ export class Minimap extends ViewPart implements IMinimapModel {
 	}
 
 	public setEditorScrollTop(scrollTop: number): void {
-		this._context.viewModel.viewLayout.setScrollPosition({
-			scrollTop: scrollTop
-		}, ScrollType.Immediate);
+		this._context.viewModel.viewLayout.setScrollPosition(
+			{
+				scrollTop: scrollTop
+			},
+			ScrollType.Immediate
+		);
 	}
 
 	//#endregion
 }
 
 class InnerMinimap extends Disposable {
-
 	private readonly _theme: EditorTheme;
 	private readonly _model: IMinimapModel;
 
@@ -1426,11 +1474,7 @@ class InnerMinimap extends Disposable {
 	/** Whether decorations changed since the painter last got them. */
 	private _painterDecorationsChanged = true;
 
-	constructor(
-		theme: EditorTheme,
-		model: IMinimapModel,
-		painter?: IMinimapPainter
-	) {
+	constructor(theme: EditorTheme, model: IMinimapModel, painter?: IMinimapPainter) {
 		super();
 
 		this._theme = theme;
@@ -1495,18 +1539,22 @@ class InnerMinimap extends Disposable {
 		this._hideDelayedScheduler = this._register(new RunOnceScheduler(() => this._hideImmediatelyIfMouseIsOutside(), 500));
 		this._hideSliderAfterScrollScheduler = this._register(new RunOnceScheduler(() => this._domNode.toggleClassName('slider-scrolling', false), 500));
 
-		this._register(dom.addStandardDisposableListener(this._domNode.domNode, dom.EventType.MOUSE_OVER, () => {
-			this._isMouseOverMinimap = true;
-		}));
-		this._register(dom.addStandardDisposableListener(this._domNode.domNode, dom.EventType.MOUSE_LEAVE, () => {
-			this._isMouseOverMinimap = false;
-		}));
+		this._register(
+			dom.addStandardDisposableListener(this._domNode.domNode, dom.EventType.MOUSE_OVER, () => {
+				this._isMouseOverMinimap = true;
+			})
+		);
+		this._register(
+			dom.addStandardDisposableListener(this._domNode.domNode, dom.EventType.MOUSE_LEAVE, () => {
+				this._isMouseOverMinimap = false;
+			})
+		);
 
-		this._pointerDownListener = dom.addStandardDisposableListener(this._domNode.domNode, dom.EventType.POINTER_DOWN, (e) => {
+		this._pointerDownListener = dom.addStandardDisposableListener(this._domNode.domNode, dom.EventType.POINTER_DOWN, e => {
 			e.preventDefault();
 
-			const isMouse = (e.pointerType === 'mouse');
-			const isLeftClick = (e.button === 0);
+			const isMouse = e.pointerType === 'mouse';
+			const isLeftClick = e.button === 0;
 
 			const renderMinimap = this._model.options.renderMinimap;
 			if (renderMinimap === RenderMinimap.None) {
@@ -1539,7 +1587,7 @@ class InnerMinimap extends Disposable {
 
 		this._sliderPointerMoveMonitor = new GlobalPointerMoveMonitor();
 
-		this._sliderPointerDownListener = dom.addStandardDisposableListener(this._slider.domNode, dom.EventType.POINTER_DOWN, (e) => {
+		this._sliderPointerDownListener = dom.addStandardDisposableListener(this._slider.domNode, dom.EventType.POINTER_DOWN, e => {
 			e.preventDefault();
 			e.stopPropagation();
 			if (e.button === 0 && this._lastRenderData) {
@@ -1548,23 +1596,33 @@ class InnerMinimap extends Disposable {
 		});
 
 		this._gestureDisposable = Gesture.addTarget(this._domNode.domNode);
-		this._sliderTouchStartListener = dom.addDisposableListener(this._domNode.domNode, EventType.Start, (e: GestureEvent) => {
-			e.preventDefault();
-			e.stopPropagation();
-			if (this._lastRenderData) {
-				this._slider.toggleClassName('active', true);
-				this._gestureInProgress = true;
-				this.scrollDueToTouchEvent(e);
-			}
-		}, { passive: false });
+		this._sliderTouchStartListener = dom.addDisposableListener(
+			this._domNode.domNode,
+			EventType.Start,
+			(e: GestureEvent) => {
+				e.preventDefault();
+				e.stopPropagation();
+				if (this._lastRenderData) {
+					this._slider.toggleClassName('active', true);
+					this._gestureInProgress = true;
+					this.scrollDueToTouchEvent(e);
+				}
+			},
+			{ passive: false }
+		);
 
-		this._sliderTouchMoveListener = dom.addDisposableListener(this._domNode.domNode, EventType.Change, (e: GestureEvent) => {
-			e.preventDefault();
-			e.stopPropagation();
-			if (this._lastRenderData && this._gestureInProgress) {
-				this.scrollDueToTouchEvent(e);
-			}
-		}, { passive: false });
+		this._sliderTouchMoveListener = dom.addDisposableListener(
+			this._domNode.domNode,
+			EventType.Change,
+			(e: GestureEvent) => {
+				e.preventDefault();
+				e.stopPropagation();
+				if (this._lastRenderData && this._gestureInProgress) {
+					this.scrollDueToTouchEvent(e);
+				}
+			},
+			{ passive: false }
+		);
 
 		this._sliderTouchEndListener = dom.addStandardDisposableListener(this._domNode.domNode, EventType.End, (e: GestureEvent) => {
 			e.preventDefault();
@@ -1871,9 +1929,8 @@ class InnerMinimap extends Disposable {
 		const topPaddingLineCount = startLineNumber - top;
 
 		const lastRenderData = this._lastRenderData;
-		const linesEqual = lastRenderData !== null
-			&& previous?.top === top && previous.margin === margin
-			&& lastRenderData.paintedLinesEquals(startLineNumber, endLineNumber);
+		const linesEqual =
+			lastRenderData !== null && previous?.top === top && previous.margin === margin && lastRenderData.paintedLinesEquals(startLineNumber, endLineNumber);
 		const invalidated = this._painterInvalidated || !linesEqual;
 		const tokensColorTracker = this._model.tokensColorTracker;
 		const painted = painter.paint(canvas.domNode, {
@@ -1896,7 +1953,7 @@ class InnerMinimap extends Disposable {
 			sampling,
 			// The painter keeps the decorations of the lines it last painted.
 			decorations: this._painterDecorationsChanged || invalidated ? this._getPainterDecorations(startLineNumber, endLineNumber) : undefined,
-			invalidated,
+			invalidated
 		});
 		if (!painted) {
 			this._setPaintsWithPainter(false);
@@ -1967,7 +2024,7 @@ class InnerMinimap extends Disposable {
 		const lineHeight = options.minimapLineHeight;
 		const pixelRatio = options.pixelRatio;
 		canvas.setHeight((options.canvasInnerHeight + 2 * margin * lineHeight) / pixelRatio);
-		const offset = (top - visibleTop) * lineHeight / pixelRatio;
+		const offset = ((top - visibleTop) * lineHeight) / pixelRatio;
 		canvas.domNode.style.transform = offset === 0 ? '' : `translate3d(0px, ${offset}px, 0px)`;
 		// Below its last whole row, the minimap shows no line but its background,
 		// so a margin's row must not show there: the clip ends at that row and
@@ -2123,7 +2180,6 @@ class InnerMinimap extends Disposable {
 		minimapLineHeight: number,
 		canvasInnerWidth: number
 	): void {
-
 		const highlightColors = new Map<string, string>();
 
 		// Loop backwards to hit first decorations with higher `zIndex`
@@ -2186,7 +2242,19 @@ class InnerMinimap extends Disposable {
 			const [startLineNumber, endLineNumber] = intersection;
 
 			for (let line = startLineNumber; line <= endLineNumber; line++) {
-				this.renderDecorationOnLine(frame, lineOffsetMap, selection, this._selectionColor, layout, line, lineHeight, lineHeight, tabSize, characterWidth, canvasInnerWidth);
+				this.renderDecorationOnLine(
+					frame,
+					lineOffsetMap,
+					selection,
+					this._selectionColor,
+					layout,
+					line,
+					lineHeight,
+					lineHeight,
+					tabSize,
+					characterWidth,
+					canvasInnerWidth
+				);
 			}
 		}
 	}
@@ -2203,7 +2271,6 @@ class InnerMinimap extends Disposable {
 	): void {
 		// Loop forwards to hit first decorations with lower `zIndex`
 		for (const decoration of decorations) {
-
 			const minimapOptions = <ModelDecorationMinimapOptions | null | undefined>decoration.options.minimap;
 			if (!minimapOptions) {
 				continue;
@@ -2223,9 +2290,20 @@ class InnerMinimap extends Disposable {
 
 			for (let line = startLineNumber; line <= endLineNumber; line++) {
 				switch (minimapOptions.position) {
-
 					case MinimapPosition.Inline:
-						this.renderDecorationOnLine(frame, lineOffsetMap, decoration.range, decorationColor, layout, line, minimapLineHeight, minimapLineHeight, tabSize, characterWidth, canvasInnerWidth);
+						this.renderDecorationOnLine(
+							frame,
+							lineOffsetMap,
+							decoration.range,
+							decorationColor,
+							layout,
+							line,
+							minimapLineHeight,
+							minimapLineHeight,
+							tabSize,
+							characterWidth,
+							canvasInnerWidth
+						);
 						continue;
 
 					case MinimapPosition.Gutter: {
@@ -2260,8 +2338,8 @@ class InnerMinimap extends Disposable {
 		}
 
 		const { startLineNumber, endLineNumber } = decorationRange;
-		const startColumn = (startLineNumber === lineNumber ? decorationRange.startColumn : 1);
-		const endColumn = (endLineNumber === lineNumber ? decorationRange.endColumn : this._model.getLineMaxColumn(lineNumber));
+		const startColumn = startLineNumber === lineNumber ? decorationRange.startColumn : 1;
+		const endColumn = endLineNumber === lineNumber ? decorationRange.endColumn : this._model.getLineMaxColumn(lineNumber);
 
 		const x1 = this.getXOffsetForPosition(lineOffsetMap, lineNumber, startColumn, tabSize, charWidth, canvasInnerWidth);
 		const x2 = this.getXOffsetForPosition(lineOffsetMap, lineNumber, endColumn, tabSize, charWidth, canvasInnerWidth);
@@ -2296,11 +2374,7 @@ class InnerMinimap extends Disposable {
 			let prevx = MINIMAP_GUTTER_WIDTH;
 			for (let i = 1; i < lineData.length + 1; i++) {
 				const charCode = lineData.charCodeAt(i - 1);
-				const dx = charCode === CharCode.Tab
-					? tabSize * charWidth
-					: strings.isFullWidthCharacter(charCode)
-						? 2 * charWidth
-						: charWidth;
+				const dx = charCode === CharCode.Tab ? tabSize * charWidth : strings.isFullWidthCharacter(charCode) ? 2 * charWidth : charWidth;
 
 				const x = prevx + dx;
 				if (x >= canvasInnerWidth) {
@@ -2409,7 +2483,8 @@ class InnerMinimap extends Disposable {
 					backgroundFillY,
 					backgroundFillHeight,
 					y,
-					separatorY);
+					separatorY
+				);
 				target.restore();
 			});
 		}
@@ -2419,11 +2494,7 @@ class InnerMinimap extends Disposable {
 		}
 	}
 
-	private static _fitSectionHeader(
-		target: CanvasRenderingContext2D,
-		maxWidth: number,
-		headerText: string,
-	): string {
+	private static _fitSectionHeader(target: CanvasRenderingContext2D, maxWidth: number, headerText: string): string {
 		if (!headerText) {
 			return headerText;
 		}
@@ -2447,8 +2518,7 @@ class InnerMinimap extends Disposable {
 		}
 
 		// Split with ellipsis
-		return headerText.substring(0, halfCharCount)
-			+ ellipsis + headerText.substring(len - (maxCharCount - halfCharCount));
+		return headerText.substring(0, halfCharCount) + ellipsis + headerText.substring(len - (maxCharCount - halfCharCount));
 	}
 
 	private static _renderSectionLabel(
@@ -2523,9 +2593,9 @@ class InnerMinimap extends Disposable {
 		const fontScale = this._model.options.fontScale;
 		const minimapCharWidth = this._model.options.minimapCharWidth;
 
-		const baseCharHeight = (renderMinimap === RenderMinimap.Text ? Constants.BASE_CHAR_HEIGHT : Constants.BASE_CHAR_HEIGHT + 1);
+		const baseCharHeight = renderMinimap === RenderMinimap.Text ? Constants.BASE_CHAR_HEIGHT : Constants.BASE_CHAR_HEIGHT + 1;
 		const renderMinimapLineHeight = baseCharHeight * fontScale;
-		const innerLinePadding = (minimapLineHeight > renderMinimapLineHeight ? Math.floor((minimapLineHeight - renderMinimapLineHeight) / 2) : 0);
+		const innerLinePadding = minimapLineHeight > renderMinimapLineHeight ? Math.floor((minimapLineHeight - renderMinimapLineHeight) / 2) : 0;
 
 		// Render the rest of lines
 		const backgroundA = background.a / 255;
@@ -2561,8 +2631,8 @@ class InnerMinimap extends Disposable {
 			dy += minimapLineHeight;
 		}
 
-		const dirtyY1 = (_dirtyY1 === -1 ? 0 : _dirtyY1);
-		const dirtyY2 = (_dirtyY2 === -1 ? imageData.height : _dirtyY2);
+		const dirtyY1 = _dirtyY1 === -1 ? 0 : _dirtyY1;
+		const dirtyY2 = _dirtyY2 === -1 ? imageData.height : _dirtyY2;
 		const dirtyHeight = dirtyY2 - dirtyY1;
 
 		// Finally, paint to the canvas
@@ -2570,11 +2640,7 @@ class InnerMinimap extends Disposable {
 		ctx.putImageData(imageData, 0, 0, 0, dirtyY1, imageData.width, dirtyHeight);
 
 		// Save rendered data for reuse on next frame if possible
-		return new RenderData(
-			layout,
-			imageData,
-			renderedLines
-		);
+		return new RenderData(layout, imageData, renderedLines);
 	}
 
 	private static _renderUntouchedLines(
@@ -2583,9 +2649,8 @@ class InnerMinimap extends Disposable {
 		startLineNumber: number,
 		endLineNumber: number,
 		minimapLineHeight: number,
-		lastRenderData: RenderData | null,
+		lastRenderData: RenderData | null
 	): [number, number, boolean[]] {
-
 		const needed: boolean[] = [];
 		const _lastData = lastRenderData?._get();
 		if (!_lastData?.imageData) {
@@ -2615,7 +2680,7 @@ class InnerMinimap extends Disposable {
 		for (let lineNumber = startLineNumber; lineNumber <= endLineNumber; lineNumber++) {
 			const lineIndex = lineNumber - startLineNumber;
 			const lastLineIndex = lineNumber - lastStartLineNumber;
-			const source_dy = (lastLineIndex >= 0 && lastLineIndex < lastLinesLength ? lastLines[lastLineIndex].dy : -1);
+			const source_dy = lastLineIndex >= 0 && lastLineIndex < lastLinesLength ? lastLines[lastLineIndex].dy : -1;
 
 			if (source_dy === -1) {
 				needed[lineIndex] = true;
@@ -2664,8 +2729,8 @@ class InnerMinimap extends Disposable {
 			}
 		}
 
-		const dirtyY1 = (dirtyPixel1 === -1 ? -1 : dirtyPixel1 / (WIDTH * 4));
-		const dirtyY2 = (dirtyPixel2 === -1 ? -1 : dirtyPixel2 / (WIDTH * 4));
+		const dirtyY1 = dirtyPixel1 === -1 ? -1 : dirtyPixel1 / (WIDTH * 4);
+		const dirtyY2 = dirtyPixel2 === -1 ? -1 : dirtyPixel2 / (WIDTH * 4);
 
 		return [dirtyY1, dirtyY2, needed];
 	}
@@ -2690,7 +2755,7 @@ class InnerMinimap extends Disposable {
 		const content = lineData.content;
 		const tokens = lineData.tokens;
 		const maxDx = target.width - charWidth;
-		const force1pxHeight = (minimapLineHeight === 1);
+		const force1pxHeight = minimapLineHeight === 1;
 
 		let dx = MINIMAP_GUTTER_WIDTH;
 		let charIndex = 0;
@@ -2709,7 +2774,7 @@ class InnerMinimap extends Disposable {
 				const charCode = content.charCodeAt(charIndex);
 
 				if (charCode === CharCode.Tab) {
-					const insertSpacesCount = tabSize - (charIndex + tabsCharDelta) % tabSize;
+					const insertSpacesCount = tabSize - ((charIndex + tabsCharDelta) % tabSize);
 					tabsCharDelta += insertSpacesCount - 1;
 					// No need to render anything since tab is invisible
 					dx += insertSpacesCount * charWidth;
@@ -2722,9 +2787,31 @@ class InnerMinimap extends Disposable {
 
 					for (let i = 0; i < count; i++) {
 						if (renderMinimap === RenderMinimap.Blocks) {
-							minimapCharRenderer.blockRenderChar(target, dx, dy + innerLinePadding, tokenColor, foregroundAlpha, backgroundColor, backgroundAlpha, force1pxHeight);
-						} else { // RenderMinimap.Text
-							minimapCharRenderer.renderChar(target, dx, dy + innerLinePadding, charCode, tokenColor, foregroundAlpha, backgroundColor, backgroundAlpha, fontScale, useLighterFont, force1pxHeight);
+							minimapCharRenderer.blockRenderChar(
+								target,
+								dx,
+								dy + innerLinePadding,
+								tokenColor,
+								foregroundAlpha,
+								backgroundColor,
+								backgroundAlpha,
+								force1pxHeight
+							);
+						} else {
+							// RenderMinimap.Text
+							minimapCharRenderer.renderChar(
+								target,
+								dx,
+								dy + innerLinePadding,
+								charCode,
+								tokenColor,
+								foregroundAlpha,
+								backgroundColor,
+								backgroundAlpha,
+								fontScale,
+								useLighterFont,
+								force1pxHeight
+							);
 						}
 
 						dx += charWidth;
@@ -2741,7 +2828,6 @@ class InnerMinimap extends Disposable {
 }
 
 class ContiguousLineMap<T> {
-
 	private readonly _startLineNumber: number;
 	private readonly _endLineNumber: number;
 	private readonly _defaultValue: T;
@@ -2758,7 +2844,7 @@ class ContiguousLineMap<T> {
 	}
 
 	public has(lineNumber: number): boolean {
-		return (this.get(lineNumber) !== this._defaultValue);
+		return this.get(lineNumber) !== this._defaultValue;
 	}
 
 	public set(lineNumber: number, value: T): void {
@@ -2775,4 +2861,3 @@ class ContiguousLineMap<T> {
 		return this._values[lineNumber - this._startLineNumber];
 	}
 }
-

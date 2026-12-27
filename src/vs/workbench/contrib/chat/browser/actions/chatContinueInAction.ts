@@ -58,11 +58,12 @@ async function resolveGitRemoteNwo(repoPath: string, fileService: IFileService):
 			} else {
 				// Git worktree — .git is a file with "gitdir: <path>"
 				const gitFile = await fileService.readFile(gitUri);
-				const gitDir = gitFile.value.toString().trim().replace(/^gitdir:\s*/, '');
+				const gitDir = gitFile.value
+					.toString()
+					.trim()
+					.replace(/^gitdir:\s*/, '');
 				// Resolve relative paths
-				const resolvedGitDir = gitDir.startsWith('/')
-					? gitDir
-					: `${repoPath}/${gitDir}`;
+				const resolvedGitDir = gitDir.startsWith('/') ? gitDir : `${repoPath}/${gitDir}`;
 				// The config is in the common dir (parent of worktree git dirs)
 				// e.g., gitdir points to /repo/.git/worktrees/name, config is at /repo/.git/config
 				const commonDir = resolvedGitDir.replace(/\/worktrees\/[^/]+$/, '');
@@ -108,11 +109,13 @@ export interface IDelegationTranscriptRequest {
  * model's token limits.
  */
 export function buildDelegationTranscript(requests: readonly IDelegationTranscriptRequest[], maxLength: number = MAX_DELEGATION_TRANSCRIPT_LENGTH): string {
-	let transcript = requests.map(req => {
-		const userMsg = `User: ${req.message.text}`;
-		const respMsg = req.response?.response ? `Assistant: ${req.response.response.getMarkdown()}` : '';
-		return respMsg ? `${userMsg}\n${respMsg}` : userMsg;
-	}).join('\n\n');
+	let transcript = requests
+		.map(req => {
+			const userMsg = `User: ${req.message.text}`;
+			const respMsg = req.response?.response ? `Assistant: ${req.response.response.getMarkdown()}` : '';
+			return respMsg ? `${userMsg}\n${respMsg}` : userMsg;
+		})
+		.join('\n\n');
 	if (transcript.length > maxLength) {
 		transcript = transcript.substring(transcript.length - maxLength);
 	}
@@ -120,7 +123,7 @@ export function buildDelegationTranscript(requests: readonly IDelegationTranscri
 }
 
 export class CreateRemoteAgentJobAction {
-	constructor() { }
+	constructor() {}
 
 	private openUntitledEditor(commandService: ICommandService, continuationTarget: ResolvedChatSessionsExtensionPoint) {
 		commandService.executeCommand(`${NEW_CHAT_SESSION_ACTION_ID}.${continuationTarget.type}`);
@@ -130,7 +133,13 @@ export class CreateRemoteAgentJobAction {
 	 * Extracts the GitHub "owner/repo" NWO from the source session by checking
 	 * multiple data sources: chat model repoData, session metadata, and session options.
 	 */
-	private async extractRepoNwoFromSession(agentSessionsService: IAgentSessionsService, chatSessionsService: IChatSessionsService, fileService: IFileService, sessionResource: URI, chatModel: ChatModel): Promise<string | undefined> {
+	private async extractRepoNwoFromSession(
+		agentSessionsService: IAgentSessionsService,
+		chatSessionsService: IChatSessionsService,
+		fileService: IFileService,
+		sessionResource: URI,
+		chatModel: ChatModel
+	): Promise<string | undefined> {
 		// 1. Try chat model's repoData (populated when local git repo exists)
 		const repoData = chatModel.repoData;
 		if (repoData?.remoteUrl) {
@@ -203,7 +212,9 @@ export class CreateRemoteAgentJobAction {
 								return `${parts[0]}/${parts[1]}`;
 							}
 						}
-					} catch { /* ignore */ }
+					} catch {
+						/* ignore */
+					}
 					// Local filesystem path — resolve git remote
 					if (isAbsolute(optionValue)) {
 						const nwoFromGit = await resolveGitRemoteNwo(optionValue, fileService);
@@ -277,7 +288,7 @@ export class CreateRemoteAgentJobAction {
 							value: {
 								uri: activeEditorUri,
 								range: selection
-							},
+							}
 						});
 					}
 				}
@@ -292,12 +303,20 @@ export class CreateRemoteAgentJobAction {
 
 				// process paste attachments, so for those we inline it into the prompt.
 				const transcript = buildDelegationTranscript(chatRequests);
-				const sourceContribution = chatSessionsService.getAllChatSessionContributions().find(c => c.type === sourceSessionType || getAgentSessionProvider(c.type) === sourceSessionType);
+				const sourceContribution = chatSessionsService
+					.getAllChatSessionContributions()
+					.find(c => c.type === sourceSessionType || getAgentSessionProvider(c.type) === sourceSessionType);
 				const sourceName = sourceContribution?.displayName ?? getAgentSessionProviderName(sourceSessionType);
 				const continuationContext = attachedContext.asArray();
 				let handoffPrompt = userPrompt;
 				if (transcript) {
-					handoffPrompt = localize('chat.delegation.inlinePrompt', "The following is the conversation history from a previous {0} session. Continue working on it.\n\n{1}\n\nUser: {2}", sourceName, transcript, userPrompt);
+					handoffPrompt = localize(
+						'chat.delegation.inlinePrompt',
+						'The following is the conversation history from a previous {0} session. Continue working on it.\n\n{1}\n\nUser: {2}',
+						sourceName,
+						transcript,
+						userPrompt
+					);
 				}
 
 				// Extract repository info from the source session to pass to the target session
@@ -313,7 +332,7 @@ export class CreateRemoteAgentJobAction {
 				await commandService.executeCommand(actionId, {
 					prompt: handoffPrompt,
 					attachedContext: continuationContext,
-					initialSessionOptions: initialSessionOptions.size > 0 ? initialSessionOptions : undefined,
+					initialSessionOptions: initialSessionOptions.size > 0 ? initialSessionOptions : undefined
 				});
 				return;
 			}
@@ -322,14 +341,14 @@ export class CreateRemoteAgentJobAction {
 			const requestParser = instantiationService.createInstance(ChatRequestParser);
 			const context = { sessionType: getChatSessionType(sessionResource) };
 			// Add the request to the model first
-			const parsedRequest = requestParser.parseChatRequestWithReferences(getDynamicVariablesForWidget(widget), getSelectedToolAndToolSetsForWidget(widget), userPrompt, ChatAgentLocation.Chat, context);
-			const addedRequest = chatModel.addRequest(
-				parsedRequest,
-				{ variables: attachedContext.asArray() },
-				0,
-				undefined,
-				defaultAgent
+			const parsedRequest = requestParser.parseChatRequestWithReferences(
+				getDynamicVariablesForWidget(widget),
+				getSelectedToolAndToolSetsForWidget(widget),
+				userPrompt,
+				ChatAgentLocation.Chat,
+				context
 			);
+			const addedRequest = chatModel.addRequest(parsedRequest, { variables: attachedContext.asArray() }, 0, undefined, defaultAgent);
 
 			await chatService.removeRequest(sessionResource, addedRequest.id);
 			const sendResult = await chatService.sendRequest(sessionResource, userPrompt, {

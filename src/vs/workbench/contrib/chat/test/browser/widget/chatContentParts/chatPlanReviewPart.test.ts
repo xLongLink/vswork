@@ -26,7 +26,11 @@ import sinon from 'sinon';
 import { IResourceEditorInput, ITextEditorOptions } from '../../../../../../../platform/editor/common/editor.js';
 import { ITextFileContent, ITextFileService } from '../../../../../../services/textfile/common/textfiles.js';
 import { DeferredPromise } from '../../../../../../../base/common/async.js';
-import { AgentEditorCommentsBridge, IAgentEditorComment, IAgentEditorCommentsBridge } from '../../../../../../services/agentEditorComments/common/agentEditorComments.js';
+import {
+	AgentEditorCommentsBridge,
+	IAgentEditorComment,
+	IAgentEditorCommentsBridge
+} from '../../../../../../services/agentEditorComments/common/agentEditorComments.js';
 import { Emitter, Event as VSCodeEvent } from '../../../../../../../base/common/event.js';
 import { IContextMenuService } from '../../../../../../../platform/contextview/browser/contextView.js';
 import { INotificationService } from '../../../../../../../platform/notification/common/notification.js';
@@ -40,26 +44,32 @@ function createMockReview(overrides?: Partial<IChatPlanReview>): IChatPlanReview
 		content: '# Plan\n- step 1\n- step 2',
 		actions: [{ label: 'Autopilot', default: true }],
 		canProvideFeedback: false,
-		...overrides,
+		...overrides
 	};
 }
 
 /** A plan review as the model has it while it is pending, whose comments every widget that shows it shares. */
 function createReviewDataWithPlan(): ChatPlanReviewData {
-	return new ChatPlanReviewData('Review Plan', '# Plan\n- step 1\n- step 2', [{ label: 'Autopilot', default: true }], true, URI.parse('file:///plan.md').toJSON());
+	return new ChatPlanReviewData(
+		'Review Plan',
+		'# Plan\n- step 1\n- step 2',
+		[{ label: 'Autopilot', default: true }],
+		true,
+		URI.parse('file:///plan.md').toJSON()
+	);
 }
 
 function createMockReviewWithPlan(overrides?: Partial<IChatPlanReview>): IChatPlanReview {
 	return createMockReview({
 		canProvideFeedback: true,
 		planUri: URI.parse('file:///plan.md').toJSON(),
-		...overrides,
+		...overrides
 	});
 }
 
 function createMockContext(): IChatContentPartRenderContext {
 	return {
-		element: { sessionResource: URI.parse('test://session/1') },
+		element: { sessionResource: URI.parse('test://session/1') }
 	} as IChatContentPartRenderContext;
 }
 
@@ -103,7 +113,12 @@ suite('ChatPlanReviewPart', () => {
 	let fileChangesEmitter: Emitter<FileChangesEvent> | undefined;
 	const notificationErrors: string[] = [];
 
-	function createWidget(review: IChatPlanReview, dialogService?: TestDialogService, onSubmit?: () => void, setup?: (inst: TestInstantiationService) => void): ChatPlanReviewPart {
+	function createWidget(
+		review: IChatPlanReview,
+		dialogService?: TestDialogService,
+		onSubmit?: () => void,
+		setup?: (inst: TestInstantiationService) => void
+	): ChatPlanReviewPart {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		setup?.(instantiationService);
 		sinon.stub(instantiationService.get(INotificationService), 'error').callsFake(message => {
@@ -112,7 +127,8 @@ suite('ChatPlanReviewPart', () => {
 		const commentsBridge = store.add(new AgentEditorCommentsBridge());
 		const feedbackService = store.add(new PlanReviewFeedbackService(commentsBridge));
 		instantiationService.stub(IAgentEditorCommentsBridge, commentsBridge);
-		instantiationService.stub(IPlanReviewFeedbackService, feedbackService); instantiationService.stub(IUserInteractionService, new MockUserInteractionService());
+		instantiationService.stub(IPlanReviewFeedbackService, feedbackService);
+		instantiationService.stub(IUserInteractionService, new MockUserInteractionService());
 
 		lastFeedbackService = feedbackService;
 		lastInstantiationService = instantiationService;
@@ -124,7 +140,7 @@ suite('ChatPlanReviewPart', () => {
 		if (fileChangesEmitter) {
 			sinon.stub(instantiationService.get(IFileService), 'createWatcher').returns({
 				onDidChange: fileChangesEmitter.event,
-				dispose: () => { },
+				dispose: () => {}
 			});
 		}
 		if (dialogService) {
@@ -187,15 +203,18 @@ suite('ChatPlanReviewPart', () => {
 			createWidget(createMockReviewWithPlan({ isOutdated: true }));
 
 			const badge = widget.domNode.querySelector<HTMLElement>('.chat-plan-review-outdated');
-			assert.deepStrictEqual({
-				text: badge?.textContent,
-				display: badge?.style.display,
-				ariaLabel: badge?.getAttribute('aria-label'),
-			}, {
-				text: 'Outdated',
-				display: '',
-				ariaLabel: 'Plan summary is outdated',
-			});
+			assert.deepStrictEqual(
+				{
+					text: badge?.textContent,
+					display: badge?.style.display,
+					ariaLabel: badge?.getAttribute('aria-label')
+				},
+				{
+					text: 'Outdated',
+					display: '',
+					ariaLabel: 'Plan summary is outdated'
+				}
+			);
 		});
 
 		test('hides the outdated pill for current summaries', () => {
@@ -206,40 +225,31 @@ suite('ChatPlanReviewPart', () => {
 
 		test('marks the summary outdated when the plan model changes', () => {
 			const planUri = URI.parse('file:///outdated-plan.md');
-			const review = new ChatPlanReviewData(
-				'Plan summary',
-				'Generated summary',
-				[{ label: 'Go', default: true }],
-				true,
-				planUri.toJSON(),
-			);
+			const review = new ChatPlanReviewData('Plan summary', 'Generated summary', [{ label: 'Go', default: true }], true, planUri.toJSON());
 			createWidget(review);
 			const model = store.add(lastModelService!.createModel('# Original plan', null, planUri));
 
 			model.setValue('# Edited plan');
 
-			assert.deepStrictEqual({
-				isOutdated: review.isOutdated,
-				persistedIsOutdated: review.toJSON().isOutdated,
-				badgeDisplay: widget.domNode.querySelector<HTMLElement>('.chat-plan-review-outdated')?.style.display,
-				summary: review.content,
-			}, {
-				isOutdated: true,
-				persistedIsOutdated: true,
-				badgeDisplay: '',
-				summary: 'Generated summary',
-			});
+			assert.deepStrictEqual(
+				{
+					isOutdated: review.isOutdated,
+					persistedIsOutdated: review.toJSON().isOutdated,
+					badgeDisplay: widget.domNode.querySelector<HTMLElement>('.chat-plan-review-outdated')?.style.display,
+					summary: review.content
+				},
+				{
+					isOutdated: true,
+					persistedIsOutdated: true,
+					badgeDisplay: '',
+					summary: 'Generated summary'
+				}
+			);
 		});
 
 		test('marks the summary outdated when an open plan is deleted', () => {
 			const planUri = URI.parse('file:///deleted-plan.md');
-			const review = new ChatPlanReviewData(
-				'Plan summary',
-				'Generated summary',
-				[{ label: 'Go', default: true }],
-				true,
-				planUri.toJSON(),
-			);
+			const review = new ChatPlanReviewData('Plan summary', 'Generated summary', [{ label: 'Go', default: true }], true, planUri.toJSON());
 			fileChangesEmitter = store.add(new Emitter<FileChangesEvent>());
 			createWidget(review);
 			const model = lastModelService!.createModel('# Original plan', null, planUri);
@@ -276,8 +286,14 @@ suite('ChatPlanReviewPart', () => {
 
 			const buttons = getFooterButtons(widget);
 			assert.ok(buttons.length >= 2, 'should have at least approve and reject buttons');
-			assert.ok(buttons.some(b => b.textContent?.includes('Autopilot')), 'should have approve button');
-			assert.ok(buttons.some(b => b.textContent?.includes('Reject')), 'should have reject button');
+			assert.ok(
+				buttons.some(b => b.textContent?.includes('Autopilot')),
+				'should have approve button'
+			);
+			assert.ok(
+				buttons.some(b => b.textContent?.includes('Reject')),
+				'should have reject button'
+			);
 		});
 
 		test('hides feedback section initially when canProvideFeedback and planUri are both set', () => {
@@ -342,14 +358,11 @@ suite('ChatPlanReviewPart', () => {
 			let submitCount = 0;
 			const instantiationService = workbenchInstantiationService(undefined, store);
 			const options: IChatPlanReviewPartOptions = {
-				onSubmit: () => { submitCount++; }
+				onSubmit: () => {
+					submitCount++;
+				}
 			};
-			widget = store.add(instantiationService.createInstance(
-				ChatPlanReviewPart,
-				createMockReview(),
-				createMockContext(),
-				options
-			));
+			widget = store.add(instantiationService.createInstance(ChatPlanReviewPart, createMockReview(), createMockContext(), options));
 			mainWindow.document.body.appendChild(widget.domNode);
 
 			const approveButton = getFooterButtons(widget).find(b => b.textContent?.includes('Autopilot'));
@@ -372,12 +385,14 @@ suite('ChatPlanReviewPart', () => {
 
 	suite('Feedback mode', () => {
 		test('clicking Review button opens the plan editor and preserves the approval dropdown', async () => {
-			createWidget(createMockReviewWithPlan({
-				actions: [
-					{ id: 'interactive', label: 'Implement Plan', default: true },
-					{ id: 'autopilot', label: 'Implement with Autopilot' },
-				],
-			}));
+			createWidget(
+				createMockReviewWithPlan({
+					actions: [
+						{ id: 'interactive', label: 'Implement Plan', default: true },
+						{ id: 'autopilot', label: 'Implement with Autopilot' }
+					]
+				})
+			);
 			const openEditorSpy = sinon.spy(lastEditorService!, 'openEditor');
 			const showContextMenuStub = sinon.stub(lastContextMenuService!, 'showContextMenu');
 
@@ -396,8 +411,14 @@ suite('ChatPlanReviewPart', () => {
 
 			// Footer should keep approval available when no feedback has been entered.
 			const buttons = getFooterButtons(widget);
-			assert.ok(buttons.some(b => b.textContent?.includes('Submit Feedback')), 'should have Submit Feedback button');
-			assert.ok(buttons.some(b => b.textContent?.includes('Reject')), 'should still have Reject button');
+			assert.ok(
+				buttons.some(b => b.textContent?.includes('Submit Feedback')),
+				'should have Submit Feedback button'
+			);
+			assert.ok(
+				buttons.some(b => b.textContent?.includes('Reject')),
+				'should still have Reject button'
+			);
 			const dropdown = widget.domNode.querySelector('.chat-plan-review-footer .monaco-button-dropdown');
 			assert.ok(dropdown, 'approval dropdown should remain visible');
 			assert.ok(!dropdown.classList.contains('disabled'), 'approval dropdown should remain enabled without feedback');
@@ -420,7 +441,10 @@ suite('ChatPlanReviewPart', () => {
 			await tick();
 
 			const buttons = getFooterButtons(widget);
-			assert.ok(buttons.some(b => b.textContent?.includes('Reject')), 'reject button should still be visible');
+			assert.ok(
+				buttons.some(b => b.textContent?.includes('Reject')),
+				'reject button should still be visible'
+			);
 		});
 
 		test('clicking Review button opens feedback section and shows Submit Feedback button', async () => {
@@ -436,9 +460,18 @@ suite('ChatPlanReviewPart', () => {
 
 			// Footer should have Submit Feedback + Approve + Reject.
 			const buttons = getFooterButtons(widget);
-			assert.ok(buttons.some(b => b.textContent?.includes('Submit Feedback')), 'should have Submit Feedback button');
-			assert.ok(buttons.some(b => b.textContent?.includes('Reject')), 'should still have Reject button');
-			assert.ok(buttons.some(b => b.textContent?.includes('Autopilot')), 'approve button should remain visible');
+			assert.ok(
+				buttons.some(b => b.textContent?.includes('Submit Feedback')),
+				'should have Submit Feedback button'
+			);
+			assert.ok(
+				buttons.some(b => b.textContent?.includes('Reject')),
+				'should still have Reject button'
+			);
+			assert.ok(
+				buttons.some(b => b.textContent?.includes('Autopilot')),
+				'approve button should remain visible'
+			);
 		});
 
 		test('clicking Review while in feedback mode reopens the plan editor', async () => {
@@ -476,7 +509,7 @@ suite('ChatPlanReviewPart', () => {
 				action: 'Autopilot',
 				rejected: false,
 				feedback: 'Please also add tests',
-				feedbackOverall: 'Please also add tests',
+				feedbackOverall: 'Please also add tests'
 			});
 		});
 
@@ -494,7 +527,7 @@ suite('ChatPlanReviewPart', () => {
 			assert.deepStrictEqual(lastSubmitResult, {
 				rejected: true,
 				feedback: 'Not the right approach',
-				feedbackOverall: 'Not the right approach',
+				feedbackOverall: 'Not the right approach'
 			});
 		});
 
@@ -522,24 +555,30 @@ suite('ChatPlanReviewPart', () => {
 			textarea.value = 'Please change the plan';
 			textarea.dispatchEvent(new Event('input'));
 
-			assert.deepStrictEqual({
-				approveDisabled: approveButton.classList.contains('disabled'),
-				submitDisabled: submitButton.classList.contains('disabled'),
-			}, {
-				approveDisabled: true,
-				submitDisabled: false,
-			});
+			assert.deepStrictEqual(
+				{
+					approveDisabled: approveButton.classList.contains('disabled'),
+					submitDisabled: submitButton.classList.contains('disabled')
+				},
+				{
+					approveDisabled: true,
+					submitDisabled: false
+				}
+			);
 
 			textarea.value = '';
 			textarea.dispatchEvent(new Event('input'));
 
-			assert.deepStrictEqual({
-				approveDisabled: approveButton.classList.contains('disabled'),
-				submitDisabled: submitButton.classList.contains('disabled'),
-			}, {
-				approveDisabled: false,
-				submitDisabled: true,
-			});
+			assert.deepStrictEqual(
+				{
+					approveDisabled: approveButton.classList.contains('disabled'),
+					submitDisabled: submitButton.classList.contains('disabled')
+				},
+				{
+					approveDisabled: false,
+					submitDisabled: true
+				}
+			);
 		});
 
 		test('closing feedback mode keeps approval disabled while feedback is pending', async () => {
@@ -558,15 +597,18 @@ suite('ChatPlanReviewPart', () => {
 			const approveButton = getFooterButtons(widget).find(b => b.textContent?.includes('Autopilot'))!;
 			approveButton.click();
 			await tick();
-			assert.deepStrictEqual({
-				feedbackHidden: getFeedbackSection(widget).style.display,
-				approveDisabled: approveButton.classList.contains('disabled'),
-				submitResult: lastSubmitResult,
-			}, {
-				feedbackHidden: 'none',
-				approveDisabled: true,
-				submitResult: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					feedbackHidden: getFeedbackSection(widget).style.display,
+					approveDisabled: approveButton.classList.contains('disabled'),
+					submitResult: lastSubmitResult
+				},
+				{
+					feedbackHidden: 'none',
+					approveDisabled: true,
+					submitResult: undefined
+				}
+			);
 		});
 	});
 
@@ -587,38 +629,44 @@ suite('ChatPlanReviewPart', () => {
 			textarea.dispatchEvent(new Event('input'));
 			const submitted = await service.submitAllFeedback(planUri);
 
-			assert.deepStrictEqual({
-				submitted,
-				used: widget.domNode.classList.contains('chat-plan-review-used'),
-				comments: service.getFeedback(planUri).map(item => item.text),
-				overall: textarea.value,
-				errors: notificationErrors,
-			}, {
-				submitted: false,
-				used: false,
-				comments: ['Keep this comment'],
-				overall: 'Keep this overall feedback',
-				errors: ['Unable to submit plan feedback: Submission failed'],
-			});
+			assert.deepStrictEqual(
+				{
+					submitted,
+					used: widget.domNode.classList.contains('chat-plan-review-used'),
+					comments: service.getFeedback(planUri).map(item => item.text),
+					overall: textarea.value,
+					errors: notificationErrors
+				},
+				{
+					submitted: false,
+					used: false,
+					comments: ['Keep this comment'],
+					overall: 'Keep this overall feedback',
+					errors: ['Unable to submit plan feedback: Submission failed']
+				}
+			);
 
 			failSubmission = false;
 			const retried = await service.submitAllFeedback(planUri);
-			assert.deepStrictEqual({
-				retried,
-				used: widget.domNode.classList.contains('chat-plan-review-used'),
-				comments: service.getFeedback(planUri),
-				result: lastSubmitResult,
-			}, {
-				retried: true,
-				used: true,
-				comments: [],
-				result: {
-					rejected: false,
-					feedback: 'Keep this overall feedback\n\nInline comments on `plan.md`:\n- **Line 5:** Keep this comment',
-					feedbackOverall: 'Keep this overall feedback',
-					feedbackInlineMarkdown: 'Inline comments on `plan.md`:\n- **Line 5:** Keep this comment',
+			assert.deepStrictEqual(
+				{
+					retried,
+					used: widget.domNode.classList.contains('chat-plan-review-used'),
+					comments: service.getFeedback(planUri),
+					result: lastSubmitResult
 				},
-			});
+				{
+					retried: true,
+					used: true,
+					comments: [],
+					result: {
+						rejected: false,
+						feedback: 'Keep this overall feedback\n\nInline comments on `plan.md`:\n- **Line 5:** Keep this comment',
+						feedbackOverall: 'Keep this overall feedback',
+						feedbackInlineMarkdown: 'Inline comments on `plan.md`:\n- **Line 5:** Keep this comment'
+					}
+				}
+			);
 		});
 
 		test('a review rendered by two widgets that show its chat, one docking it, has one set of inline comments, kept as either lets go of it', async () => {
@@ -628,7 +676,14 @@ suite('ChatPlanReviewPart', () => {
 			const service = lastFeedbackService!;
 			service.addFeedback(planUri, 5, 1, 'From A');
 			const results: IChatPlanReviewResult[] = [];
-			const createCopy = () => store.add(lastInstantiationService!.createInstance(ChatPlanReviewPart, review, createMockContext(), { onSubmit: result => { results.push(result); } }));
+			const createCopy = () =>
+				store.add(
+					lastInstantiationService!.createInstance(ChatPlanReviewPart, review, createMockContext(), {
+						onSubmit: result => {
+							results.push(result);
+						}
+					})
+				);
 			const comments = () => service.getFeedback(planUri).map(item => item.text);
 
 			const copy = createCopy();
@@ -638,28 +693,40 @@ suite('ChatPlanReviewPart', () => {
 			createCopy();
 			const submitted = await service.submitAllFeedback(planUri);
 
-			assert.deepStrictEqual({ seenByCopy, keptForA, submitted, results: results.map(result => result.feedbackInlineMarkdown) }, {
-				seenByCopy: ['From A'],
-				keptForA: ['From A'],
-				submitted: true,
-				results: ['Inline comments on `plan.md`:\n- **Line 5:** From A'],
-			});
+			assert.deepStrictEqual(
+				{ seenByCopy, keptForA, submitted, results: results.map(result => result.feedbackInlineMarkdown) },
+				{
+					seenByCopy: ['From A'],
+					keptForA: ['From A'],
+					submitted: true,
+					results: ['Inline comments on `plan.md`:\n- **Line 5:** From A']
+				}
+			);
 		});
 
-		test('a review\'s overall comment is the same in every widget that shows it: the one registered last submits the comment typed in another', async () => {
+		test(`a review's overall comment is the same in every widget that shows it: the one registered last submits the comment typed in another`, async () => {
 			const review = createReviewDataWithPlan();
 			createWidget(review);
 			const first = widget;
 			const planUri = URI.revive(review.planUri!);
 			const results: IChatPlanReviewResult[] = [];
-			store.add(lastInstantiationService!.createInstance(ChatPlanReviewPart, review, createMockContext(), { onSubmit: result => { results.push(result); } }));
+			store.add(
+				lastInstantiationService!.createInstance(ChatPlanReviewPart, review, createMockContext(), {
+					onSubmit: result => {
+						results.push(result);
+					}
+				})
+			);
 			const textarea = first.domNode.querySelector('.chat-plan-review-feedback-textarea') as HTMLTextAreaElement;
 			textarea.value = 'Written in the first copy';
 			textarea.dispatchEvent(new Event('input'));
 
 			const submitted = await lastFeedbackService!.submitAllFeedback(planUri);
 
-			assert.deepStrictEqual({ submitted, fromFirst: lastSubmitResult, fromLater: results.map(result => result.feedbackOverall) }, { submitted: true, fromFirst: undefined, fromLater: ['Written in the first copy'] });
+			assert.deepStrictEqual(
+				{ submitted, fromFirst: lastSubmitResult, fromLater: results.map(result => result.feedbackOverall) },
+				{ submitted: true, fromFirst: undefined, fromLater: ['Written in the first copy'] }
+			);
 		});
 
 		test('renders comments list and updates Submit Feedback count when service has items', async () => {
@@ -691,35 +758,42 @@ suite('ChatPlanReviewPart', () => {
 
 			const planUri = URI.revive(review.planUri!);
 			const changed = store.add(new Emitter<void>());
-			const comments = [{
-				id: 'live-comment',
-				resource: planUri,
-				range: {
-					startLineNumber: 5,
-					startColumn: 1,
-					endLineNumber: 5,
-					endColumn: 10,
-				},
-				body: 'New live comment',
-			}];
-			store.add(lastCommentsBridge!.registerProvider({
-				priority: 100,
-				onDidChangeComments: changed.event,
-				onDidRevealComment: VSCodeEvent.None,
-				acceptsComments: () => true,
-				getComments: () => comments,
-				addComment: () => { },
-				deleteComment: () => { },
-			}));
+			const comments = [
+				{
+					id: 'live-comment',
+					resource: planUri,
+					range: {
+						startLineNumber: 5,
+						startColumn: 1,
+						endLineNumber: 5,
+						endColumn: 10
+					},
+					body: 'New live comment'
+				}
+			];
+			store.add(
+				lastCommentsBridge!.registerProvider({
+					priority: 100,
+					onDidChangeComments: changed.event,
+					onDidRevealComment: VSCodeEvent.None,
+					acceptsComments: () => true,
+					getComments: () => comments,
+					addComment: () => {},
+					deleteComment: () => {}
+				})
+			);
 			changed.fire();
 
-			assert.deepStrictEqual({
-				rows: widget.domNode.querySelectorAll('.chat-plan-review-comment-row').length,
-				submitLabel: getFooterButtons(widget).find(button => button.textContent?.includes('Submit Feedback'))?.textContent,
-			}, {
-				rows: 1,
-				submitLabel: 'Submit Feedback (1)',
-			});
+			assert.deepStrictEqual(
+				{
+					rows: widget.domNode.querySelectorAll('.chat-plan-review-comment-row').length,
+					submitLabel: getFooterButtons(widget).find(button => button.textContent?.includes('Submit Feedback'))?.textContent
+				},
+				{
+					rows: 1,
+					submitLabel: 'Submit Feedback (1)'
+				}
+			);
 		});
 
 		test('reveals a related comment in its own resource', async () => {
@@ -731,20 +805,24 @@ suite('ChatPlanReviewPart', () => {
 			const planUri = URI.revive(review.planUri!);
 			const relatedUri = URI.parse('file:///related.ts');
 			const changed = store.add(new Emitter<void>());
-			store.add(lastCommentsBridge!.registerProvider({
-				priority: 100,
-				onDidChangeComments: changed.event,
-				onDidRevealComment: VSCodeEvent.None,
-				acceptsComments: () => true,
-				getComments: () => [{
-					id: 'related-comment',
-					resource: relatedUri,
-					range: { startLineNumber: 7, startColumn: 3, endLineNumber: 7, endColumn: 8 },
-					body: 'Update this source',
-				}],
-				addComment: () => { },
-				deleteComment: () => { },
-			}));
+			store.add(
+				lastCommentsBridge!.registerProvider({
+					priority: 100,
+					onDidChangeComments: changed.event,
+					onDidRevealComment: VSCodeEvent.None,
+					acceptsComments: () => true,
+					getComments: () => [
+						{
+							id: 'related-comment',
+							resource: relatedUri,
+							range: { startLineNumber: 7, startColumn: 3, endLineNumber: 7, endColumn: 8 },
+							body: 'Update this source'
+						}
+					],
+					addComment: () => {},
+					deleteComment: () => {}
+				})
+			);
 			changed.fire();
 			const openEditorSpy = sinon.spy(lastEditorService!, 'openEditor');
 
@@ -752,17 +830,20 @@ suite('ChatPlanReviewPart', () => {
 			await tick();
 
 			const editorInput = openEditorSpy.lastCall.args[0] as IResourceEditorInput;
-			assert.deepStrictEqual({
-				resource: editorInput.resource?.toString(),
-				override: editorInput.options?.override,
-				selection: (editorInput.options as ITextEditorOptions | undefined)?.selection,
-				planResource: planUri.toString(),
-			}, {
-				resource: relatedUri.toString(),
-				override: undefined,
-				selection: { startLineNumber: 7, startColumn: 3 },
-				planResource: planUri.toString(),
-			});
+			assert.deepStrictEqual(
+				{
+					resource: editorInput.resource?.toString(),
+					override: editorInput.options?.override,
+					selection: (editorInput.options as ITextEditorOptions | undefined)?.selection,
+					planResource: planUri.toString()
+				},
+				{
+					resource: relatedUri.toString(),
+					override: undefined,
+					selection: { startLineNumber: 7, startColumn: 3 },
+					planResource: planUri.toString()
+				}
+			);
 		});
 
 		test('inline comments alone are enough to enable Submit Feedback', async () => {
@@ -793,22 +874,25 @@ suite('ChatPlanReviewPart', () => {
 
 			const didSubmit = await service.submitAllFeedback(planUri);
 
-			assert.deepStrictEqual({
-				submitResult: lastSubmitResult,
-				didSubmit,
-				commentsChanged,
-				remainingComments: lastCommentsBridge!.getComments(planUri),
-			}, {
-				submitResult: {
-					rejected: false,
-					feedback: 'Inline comments on `plan.md`:\n- **Line 5:** Fix this step',
-					feedbackOverall: undefined,
-					feedbackInlineMarkdown: 'Inline comments on `plan.md`:\n- **Line 5:** Fix this step',
+			assert.deepStrictEqual(
+				{
+					submitResult: lastSubmitResult,
+					didSubmit,
+					commentsChanged,
+					remainingComments: lastCommentsBridge!.getComments(planUri)
 				},
-				didSubmit: true,
-				commentsChanged: 1,
-				remainingComments: [],
-			});
+				{
+					submitResult: {
+						rejected: false,
+						feedback: 'Inline comments on `plan.md`:\n- **Line 5:** Fix this step',
+						feedbackOverall: undefined,
+						feedbackInlineMarkdown: 'Inline comments on `plan.md`:\n- **Line 5:** Fix this step'
+					},
+					didSubmit: true,
+					commentsChanged: 1,
+					remainingComments: []
+				}
+			);
 			assert.ok(widget.domNode.classList.contains('chat-plan-review-used'));
 		});
 
@@ -826,7 +910,7 @@ suite('ChatPlanReviewPart', () => {
 				rejected: false,
 				feedback: 'Please simplify the rollout',
 				feedbackOverall: 'Please simplify the rollout',
-				feedbackInlineMarkdown: undefined,
+				feedbackInlineMarkdown: undefined
 			});
 		});
 
@@ -835,26 +919,30 @@ suite('ChatPlanReviewPart', () => {
 			createWidget(review);
 			const planUri = URI.revive(review.planUri!);
 			const changed = store.add(new Emitter<void>());
-			const comments: IAgentEditorComment[] = [{
-				id: 'submitted',
-				resource: planUri,
-				range: { startLineNumber: 5, startColumn: 1, endLineNumber: 5, endColumn: 2 },
-				body: 'Submit this',
-			}];
-			store.add(lastCommentsBridge!.registerProvider({
-				priority: 100,
-				onDidChangeComments: changed.event,
-				onDidRevealComment: VSCodeEvent.None,
-				acceptsComments: () => true,
-				getComments: () => comments,
-				addComment: () => { },
-				deleteComment: (_resource, id) => {
-					const index = comments.findIndex(comment => comment.id === id);
-					if (index !== -1) {
-						comments.splice(index, 1);
+			const comments: IAgentEditorComment[] = [
+				{
+					id: 'submitted',
+					resource: planUri,
+					range: { startLineNumber: 5, startColumn: 1, endLineNumber: 5, endColumn: 2 },
+					body: 'Submit this'
+				}
+			];
+			store.add(
+				lastCommentsBridge!.registerProvider({
+					priority: 100,
+					onDidChangeComments: changed.event,
+					onDidRevealComment: VSCodeEvent.None,
+					acceptsComments: () => true,
+					getComments: () => comments,
+					addComment: () => {},
+					deleteComment: (_resource, id) => {
+						const index = comments.findIndex(comment => comment.id === id);
+						if (index !== -1) {
+							comments.splice(index, 1);
+						}
 					}
-				},
-			}));
+				})
+			);
 			changed.fire();
 			const saveDeferred = new DeferredPromise<URI | undefined>();
 			sinon.stub(lastTextFileService!, 'isDirty').returns(true);
@@ -866,19 +954,22 @@ suite('ChatPlanReviewPart', () => {
 				id: 'added-during-save',
 				resource: planUri,
 				range: { startLineNumber: 8, startColumn: 1, endLineNumber: 8, endColumn: 2 },
-				body: 'Keep this',
+				body: 'Keep this'
 			});
 			changed.fire();
 			saveDeferred.complete(planUri);
 			await tick();
 
-			assert.deepStrictEqual({
-				submittedFeedback: lastSubmitResult?.feedback,
-				remainingCommentIds: lastCommentsBridge!.getComments(planUri, true).map(comment => comment.id),
-			}, {
-				submittedFeedback: 'Inline comments on `plan.md`:\n- **Line 5:** Submit this',
-				remainingCommentIds: ['added-during-save'],
-			});
+			assert.deepStrictEqual(
+				{
+					submittedFeedback: lastSubmitResult?.feedback,
+					remainingCommentIds: lastCommentsBridge!.getComments(planUri, true).map(comment => comment.id)
+				},
+				{
+					submittedFeedback: 'Inline comments on `plan.md`:\n- **Line 5:** Submit this',
+					remainingCommentIds: ['added-during-save']
+				}
+			);
 		});
 
 		test('inline comments auto-promote into review mode even before Review button is clicked', () => {
@@ -915,7 +1006,11 @@ suite('ChatPlanReviewPart', () => {
 			removeButtons[1].click();
 
 			const remaining = service.getFeedback(planUri);
-			assert.deepStrictEqual(remaining.map(i => i.text), ['Fix this', 'Add detail'], 'middle comment should be removed');
+			assert.deepStrictEqual(
+				remaining.map(i => i.text),
+				['Fix this', 'Add detail'],
+				'middle comment should be removed'
+			);
 		});
 
 		test('Clear All button is hidden when there are no inline comments', async () => {
@@ -1026,13 +1121,22 @@ suite('ChatPlanReviewPart', () => {
 
 			// Inline action should be Submit Feedback (preserves the mode).
 			const inlineButtons = getInlineButtons(widget);
-			assert.ok(inlineButtons.some(b => b.textContent?.includes('Submit Feedback')), 'inline action should be Submit Feedback when feedback mode is active');
+			assert.ok(
+				inlineButtons.some(b => b.textContent?.includes('Submit Feedback')),
+				'inline action should be Submit Feedback when feedback mode is active'
+			);
 
 			// Expand again — still in feedback mode.
 			collapseButton.click();
 			const footerButtons = getFooterButtons(widget);
-			assert.ok(footerButtons.some(b => b.textContent?.includes('Submit Feedback')), 'submit feedback button should remain after expand');
-			assert.ok(footerButtons.some(b => b.textContent?.includes('Autopilot')), 'approve should remain available in feedback mode');
+			assert.ok(
+				footerButtons.some(b => b.textContent?.includes('Submit Feedback')),
+				'submit feedback button should remain after expand'
+			);
+			assert.ok(
+				footerButtons.some(b => b.textContent?.includes('Autopilot')),
+				'approve should remain available in feedback mode'
+			);
 		});
 
 		test('a comment added while collapsed is reflected in the inline action', async () => {
@@ -1066,35 +1170,70 @@ suite('ChatPlanReviewPart', () => {
 			const open = sinon.stub(lastEditorService!, 'openEditor').resolves(undefined);
 			getReviewButton(widget)!.click();
 			await tick();
-			assert.deepStrictEqual({
-				input: open.firstCall.args[0],
-				native: fromAgentHostUri(remoteUri).toString(),
-			}, {
-				input: { resource: remoteUri, options: { pinned: true, override: 'vscode.markdown.editor' } },
-				native: nativeUri.toString(),
-			});
+			assert.deepStrictEqual(
+				{
+					input: open.firstCall.args[0],
+					native: fromAgentHostUri(remoteUri).toString()
+				},
+				{
+					input: { resource: remoteUri, options: { pinned: true, override: 'vscode.markdown.editor' } },
+					native: nativeUri.toString()
+				}
+			);
 		});
 
 		for (const rejected of [false, true]) {
 			test(`plan read failure is visible and ${rejected ? 'rejection' : 'approval'} can be retried`, async () => {
 				const planUri = URI.parse('vscode-agent-host://windows-host/c:/Users/test/.copilot/session-state/native-id/plan.md');
-				const review = new ChatPlanReviewData('Review Plan', 'Summary', [{ id: 'implement', label: 'Implement Plan', default: true }], true, planUri.toJSON());
+				const review = new ChatPlanReviewData(
+					'Review Plan',
+					'Summary',
+					[{ id: 'implement', label: 'Implement Plan', default: true }],
+					true,
+					planUri.toJSON()
+				);
 				createWidget(review);
 				sinon.stub(lastTextFileService!, 'isDirty').returns(false);
 				const read = sinon.stub(lastTextFileService!, 'read');
 				read.onFirstCall().rejects(new Error('Resource is outside the host workspace grants'));
-				read.onSecondCall().resolves({ resource: planUri, name: 'plan.md', size: 11, mtime: 1, ctime: 1, etag: '1', readonly: false, locked: false, executable: false, encoding: 'utf8', value: '# Full plan' });
+				read.onSecondCall().resolves({
+					resource: planUri,
+					name: 'plan.md',
+					size: 11,
+					mtime: 1,
+					ctime: 1,
+					etag: '1',
+					readonly: false,
+					locked: false,
+					executable: false,
+					encoding: 'utf8',
+					value: '# Full plan'
+				});
 				const label = rejected ? 'Reject' : 'Implement Plan';
-				getFooterButtons(widget).find(button => button.textContent?.includes(label))!.click();
+				getFooterButtons(widget)
+					.find(button => button.textContent?.includes(label))!
+					.click();
 				await tick();
-				assert.deepStrictEqual({ errors: notificationErrors, submitCount, used: widget.domNode.classList.contains('chat-plan-review-used') }, {
-					errors: [`Unable to ${rejected ? 'reject' : 'approve'} the plan: Resource is outside the host workspace grants`], submitCount: 0, used: false,
-				});
-				getFooterButtons(widget).find(button => button.textContent?.includes(label))!.click();
+				assert.deepStrictEqual(
+					{ errors: notificationErrors, submitCount, used: widget.domNode.classList.contains('chat-plan-review-used') },
+					{
+						errors: [`Unable to ${rejected ? 'reject' : 'approve'} the plan: Resource is outside the host workspace grants`],
+						submitCount: 0,
+						used: false
+					}
+				);
+				getFooterButtons(widget)
+					.find(button => button.textContent?.includes(label))!
+					.click();
 				await tick();
-				assert.deepStrictEqual({ result: lastSubmitResult, submitCount, content: review.content }, {
-					result: rejected ? { rejected: true } : { action: 'Implement Plan', actionId: 'implement', rejected: false }, submitCount: 1, content: '# Full plan',
-				});
+				assert.deepStrictEqual(
+					{ result: lastSubmitResult, submitCount, content: review.content },
+					{
+						result: rejected ? { rejected: true } : { action: 'Implement Plan', actionId: 'implement', rejected: false },
+						submitCount: 1,
+						content: '# Full plan'
+					}
+				);
 			});
 		}
 
@@ -1102,9 +1241,14 @@ suite('ChatPlanReviewPart', () => {
 			createWidget(createMockReviewWithPlan({ actions: [{ id: 'implement', label: 'Implement Plan', default: true }] }));
 			sinon.stub(lastTextFileService!, 'isDirty').returns(true);
 			sinon.stub(lastTextFileService!, 'save').resolves(undefined);
-			getFooterButtons(widget).find(button => button.textContent?.includes('Implement Plan'))!.click();
+			getFooterButtons(widget)
+				.find(button => button.textContent?.includes('Implement Plan'))!
+				.click();
 			await tick();
-			assert.deepStrictEqual({ errors: notificationErrors, submitCount }, { errors: ['Unable to approve the plan: The plan file could not be saved.'], submitCount: 0 });
+			assert.deepStrictEqual(
+				{ errors: notificationErrors, submitCount },
+				{ errors: ['Unable to approve the plan: The plan file could not be saved.'], submitCount: 0 }
+			);
 		});
 
 		test('persists edited plan content before submission', async () => {
@@ -1114,7 +1258,7 @@ suite('ChatPlanReviewPart', () => {
 				'# Original plan',
 				[{ id: 'approve', label: 'Approve', default: true }],
 				true,
-				planUri.toJSON(),
+				planUri.toJSON()
 			);
 			createWidget(review);
 			sinon.stub(lastTextFileService!, 'isDirty').returns(true);
@@ -1130,24 +1274,29 @@ suite('ChatPlanReviewPart', () => {
 				locked: false,
 				executable: false,
 				encoding: 'utf8',
-				value: '# Edited plan',
+				value: '# Edited plan'
 			} satisfies ITextFileContent);
 
-			getFooterButtons(widget).find(button => button.textContent?.includes('Approve'))!.click();
+			getFooterButtons(widget)
+				.find(button => button.textContent?.includes('Approve'))!
+				.click();
 			await tick();
 
-			assert.deepStrictEqual({
-				content: review.content,
-				serializedContent: review.toJSON().content,
-			}, {
-				content: '# Edited plan',
-				serializedContent: '# Edited plan',
-			});
+			assert.deepStrictEqual(
+				{
+					content: review.content,
+					serializedContent: review.toJSON().content
+				},
+				{
+					content: '# Edited plan',
+					serializedContent: '# Edited plan'
+				}
+			);
 		});
 
 		test('concurrent approval attempts submit only once', async () => {
 			const review = createMockReviewWithPlan({
-				actions: [{ id: 'approve', label: 'Approve', default: true }],
+				actions: [{ id: 'approve', label: 'Approve', default: true }]
 			});
 			createWidget(review);
 
@@ -1168,10 +1317,7 @@ suite('ChatPlanReviewPart', () => {
 		});
 
 		test('renders dropdown when multiple actions exist', () => {
-			const actions: IChatPlanApprovalAction[] = [
-				{ label: 'Autopilot', default: true },
-				{ label: 'Interactive' },
-			];
+			const actions: IChatPlanApprovalAction[] = [{ label: 'Autopilot', default: true }, { label: 'Interactive' }];
 			createWidget(createMockReview({ actions }));
 
 			const dropdown = widget.domNode.querySelector('.monaco-button-dropdown');
@@ -1186,9 +1332,11 @@ suite('ChatPlanReviewPart', () => {
 		});
 
 		test('emits actionId for the default action when clicked', () => {
-			createWidget(createMockReview({
-				actions: [{ id: 'approve', label: 'Approve', default: true }]
-			}));
+			createWidget(
+				createMockReview({
+					actions: [{ id: 'approve', label: 'Approve', default: true }]
+				})
+			);
 
 			const approveButton = getFooterButtons(widget).find(b => b.textContent?.includes('Approve'));
 			assert.ok(approveButton);
@@ -1200,7 +1348,7 @@ suite('ChatPlanReviewPart', () => {
 		test('emits actionId for a non-default dropdown action when chosen', () => {
 			const actions: IChatPlanApprovalAction[] = [
 				{ id: 'approve', label: 'Approve', default: true },
-				{ id: 'approveBypass', label: 'Approve & Bypass Permissions' },
+				{ id: 'approveBypass', label: 'Approve & Bypass Permissions' }
 			];
 			createWidget(createMockReview({ actions }));
 
@@ -1222,12 +1370,14 @@ suite('ChatPlanReviewPart', () => {
 		});
 
 		test('emits actionId when bypass action is the default', () => {
-			createWidget(createMockReview({
-				actions: [
-					{ id: 'approveBypass', label: 'Approve & Bypass Permissions', default: true },
-					{ id: 'approve', label: 'Approve' },
-				]
-			}));
+			createWidget(
+				createMockReview({
+					actions: [
+						{ id: 'approveBypass', label: 'Approve & Bypass Permissions', default: true },
+						{ id: 'approve', label: 'Approve' }
+					]
+				})
+			);
 
 			const bypassButton = getFooterButtons(widget).find(b => b.textContent?.includes('Bypass'));
 			assert.ok(bypassButton);
@@ -1249,9 +1399,11 @@ suite('ChatPlanReviewPart', () => {
 	suite('Autopilot confirmation dialog', () => {
 		test('shows confirmation dialog for autopilot permission level and proceeds on confirm', async () => {
 			// Default TestDialogService runs the first button (Enable → true)
-			createWidget(createMockReview({
-				actions: [{ label: 'Autopilot', default: true, permissionLevel: 'autopilot' }]
-			}));
+			createWidget(
+				createMockReview({
+					actions: [{ label: 'Autopilot', default: true, permissionLevel: 'autopilot' }]
+				})
+			);
 
 			const approveButton = getFooterButtons(widget).find(b => b.textContent?.includes('Autopilot'));
 			approveButton!.click();
@@ -1264,9 +1416,12 @@ suite('ChatPlanReviewPart', () => {
 
 		test('cancels autopilot when dialog is dismissed', async () => {
 			const dialogService = new TestDialogService(undefined, { result: false });
-			createWidget(createMockReview({
-				actions: [{ label: 'Autopilot', default: true, permissionLevel: 'autopilot' }]
-			}), dialogService);
+			createWidget(
+				createMockReview({
+					actions: [{ label: 'Autopilot', default: true, permissionLevel: 'autopilot' }]
+				}),
+				dialogService
+			);
 
 			const approveButton = getFooterButtons(widget).find(b => b.textContent?.includes('Autopilot'));
 			approveButton!.click();
@@ -1278,9 +1433,11 @@ suite('ChatPlanReviewPart', () => {
 		});
 
 		test('no confirmation dialog for actions without permissionLevel', () => {
-			createWidget(createMockReview({
-				actions: [{ label: 'Interactive', default: true }]
-			}));
+			createWidget(
+				createMockReview({
+					actions: [{ label: 'Interactive', default: true }]
+				})
+			);
 
 			const approveButton = getFooterButtons(widget).find(b => b.textContent?.includes('Interactive'));
 			approveButton!.click();
@@ -1313,28 +1470,25 @@ suite('ChatPlanReviewPart', () => {
 		});
 
 		test('dismiss disposes the active plan registration', () => {
-			const review = new ChatPlanReviewData(
-				'Review Plan',
-				'# Plan',
-				[{ label: 'Go', default: true }],
-				true,
-				URI.parse('file:///plan.md').toJSON(),
-			);
+			const review = new ChatPlanReviewData('Review Plan', '# Plan', [{ label: 'Go', default: true }], true, URI.parse('file:///plan.md').toJSON());
 			createWidget(review);
 			const planUri = URI.revive(review.planUri!);
 			assert.strictEqual(lastFeedbackService!.isActivePlanReview(planUri), true);
 
 			review.dismiss();
 
-			assert.deepStrictEqual({
-				active: lastFeedbackService!.isActivePlanReview(planUri),
-				used: widget.domNode.classList.contains('chat-plan-review-used'),
-				buttonCount: getFooterButtons(widget).length,
-			}, {
-				active: false,
-				used: true,
-				buttonCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					active: lastFeedbackService!.isActivePlanReview(planUri),
+					used: widget.domNode.classList.contains('chat-plan-review-used'),
+					buttonCount: getFooterButtons(widget).length
+				},
+				{
+					active: false,
+					used: true,
+					buttonCount: 0
+				}
+			);
 		});
 	});
 
@@ -1343,40 +1497,66 @@ suite('ChatPlanReviewPart', () => {
 			const interactions: string[] = [];
 			const service = {
 				claimAnswerSurface: (_session, kind, requestId) => ({
-					answer: kind === 'planDecision' && requestId === 'r1' ? { reviewId: 'r1', decision, ...(decision === 'approve' ? { approveInstead: { exit_only: 'interactive' } } : {}), freeform } : undefined,
+					answer:
+						kind === 'planDecision' && requestId === 'r1'
+							? { reviewId: 'r1', decision, ...(decision === 'approve' ? { approveInstead: { exit_only: 'interactive' } } : {}), freeform }
+							: undefined,
 					onDidChangeAnswer: VSCodeEvent.None,
-					dispose() { },
-					submit() { },
+					dispose() {},
+					submit() {},
 					reportInteraction: state => interactions.push(state),
-					bindAnswerBox: () => toDisposable(() => { }),
-					focusAnswer() { },
-				}),
+					bindAnswerBox: () => toDisposable(() => {}),
+					focusAnswer() {}
+				})
 			} satisfies Pick<IChatInputSuggestionService, 'claimAnswerSurface'>;
 			return { interactions, setup: (inst: TestInstantiationService) => inst.stub(IChatInputSuggestionService, service) };
 		}
-		const starred = () => [...widget.domNode.querySelectorAll('.chat-plan-review-footer .chat-plan-review-suggested-action')].map(b => b.textContent?.trim());
+		const starred = () =>
+			[...widget.domNode.querySelectorAll('.chat-plan-review-footer .chat-plan-review-suggested-action')].map(b => b.textContent?.trim());
 
-		test('an approving suggestion stars the review\'s own action, never choosing it', () => {
+		test(`an approving suggestion stars the review's own action, never choosing it`, () => {
 			const s = suggesting('approve');
-			createWidget(createMockReview({ resolveId: 'r1', actions: [{ label: 'Implement Plan', default: true }, { label: 'Autopilot' }] }), undefined, undefined, s.setup);
+			createWidget(
+				createMockReview({ resolveId: 'r1', actions: [{ label: 'Implement Plan', default: true }, { label: 'Autopilot' }] }),
+				undefined,
+				undefined,
+				s.setup
+			);
 			assert.deepStrictEqual(starred(), ['Implement Plan']);
 			assert.deepStrictEqual([...new Set(s.interactions)], ['shown']);
 			assert.strictEqual(submitCount, 0);
 		});
 
-		test('an approving suggestion stars the action it takes in place of the review\'s selected one', () => {
+		test(`an approving suggestion stars the action it takes in place of the review's selected one`, () => {
 			const s = suggesting('approve');
-			const actions = [{ id: 'exit_only', label: 'Approve Plan Only', default: true }, { id: 'autopilot', label: 'Implement with Autopilot' }, { id: 'interactive', label: 'Implement Plan' }];
+			const actions = [
+				{ id: 'exit_only', label: 'Approve Plan Only', default: true },
+				{ id: 'autopilot', label: 'Implement with Autopilot' },
+				{ id: 'interactive', label: 'Implement Plan' }
+			];
 			createWidget(createMockReview({ resolveId: 'r1', actions }), undefined, undefined, s.setup);
 			assert.deepStrictEqual(starred(), ['Implement Plan']);
-			getFooterButtons(widget).find(b => b.textContent?.trim() === 'Implement Plan')!.click();
+			getFooterButtons(widget)
+				.find(b => b.textContent?.trim() === 'Implement Plan')!
+				.click();
 			assert.deepStrictEqual(lastSubmitResult, { action: 'Implement Plan', actionId: 'interactive', rejected: false });
 			assert.strictEqual(s.interactions.at(-1), 'accepted');
 		});
 
-		test('without a suggestion to approve, the agent\'s recommendation stays the primary action', () => {
+		test(`without a suggestion to approve, the agent's recommendation stays the primary action`, () => {
 			const s = suggesting('reject');
-			createWidget(createMockReview({ resolveId: 'r1', actions: [{ id: 'exit_only', label: 'Approve Plan Only', default: true }, { id: 'interactive', label: 'Implement Plan' }] }), undefined, undefined, s.setup);
+			createWidget(
+				createMockReview({
+					resolveId: 'r1',
+					actions: [
+						{ id: 'exit_only', label: 'Approve Plan Only', default: true },
+						{ id: 'interactive', label: 'Implement Plan' }
+					]
+				}),
+				undefined,
+				undefined,
+				s.setup
+			);
 			assert.ok(getFooterButtons(widget).some(b => b.textContent?.trim() === 'Approve Plan Only'));
 		});
 

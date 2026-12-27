@@ -12,7 +12,6 @@ import { ExcludeResourceGlobMatcher, ResourceGlobMatcher } from '../../common/re
 import { TestContextService } from './workbenchTestServices.js';
 
 suite('ResourceGlobMatcher', () => {
-
 	const SETTING = 'test.matcher';
 
 	let contextService: IWorkspaceContextService;
@@ -31,7 +30,14 @@ suite('ResourceGlobMatcher', () => {
 	});
 
 	test('Basics', async () => {
-		const matcher = disposables.add(new ResourceGlobMatcher(() => configurationService.getValue(SETTING), e => e.affectsConfiguration(SETTING), contextService, configurationService));
+		const matcher = disposables.add(
+			new ResourceGlobMatcher(
+				() => configurationService.getValue(SETTING),
+				e => e.affectsConfiguration(SETTING),
+				contextService,
+				configurationService
+			)
+		);
 
 		// Matching
 		assert.equal(matcher.matches(URI.file('/foo/bar')), false);
@@ -76,17 +82,34 @@ suite('ResourceGlobMatcher', () => {
 			'**/node_modules/**': true,
 			'!**/node_modules/@types/**': true
 		});
-		const matcher = disposables.add(new ResourceGlobMatcher(() => configurationService.getValue(SETTING), e => e.affectsConfiguration(SETTING), contextService, configurationService));
-		const excludeMatcher = disposables.add(new ExcludeResourceGlobMatcher(() => configurationService.getValue(SETTING), e => e.affectsConfiguration(SETTING), contextService, configurationService));
+		const matcher = disposables.add(
+			new ResourceGlobMatcher(
+				() => configurationService.getValue(SETTING),
+				e => e.affectsConfiguration(SETTING),
+				contextService,
+				configurationService
+			)
+		);
+		const excludeMatcher = disposables.add(
+			new ExcludeResourceGlobMatcher(
+				() => configurationService.getValue(SETTING),
+				e => e.affectsConfiguration(SETTING),
+				contextService,
+				configurationService
+			)
+		);
 		const resources = [URI.file('/foo/node_modules/a.js'), URI.file('/foo/node_modules/@types/a.d.ts')];
 
-		assert.deepStrictEqual({
-			literal: resources.map(resource => matcher.matches(resource)),
-			exceptions: resources.map(resource => excludeMatcher.matches(resource)),
-		}, {
-			literal: [true, true],
-			exceptions: [true, false],
-		});
+		assert.deepStrictEqual(
+			{
+				literal: resources.map(resource => matcher.matches(resource)),
+				exceptions: resources.map(resource => excludeMatcher.matches(resource))
+			},
+			{
+				literal: [true, true],
+				exceptions: [true, false]
+			}
+		);
 	});
 
 	test('Exclude exceptions also apply when an absolute pattern matches', async () => {
@@ -95,10 +118,19 @@ suite('ResourceGlobMatcher', () => {
 			'/testWorkspace/src/**': true,
 			'!src/keep.txt': true
 		});
-		const excludeMatcher = disposables.add(new ExcludeResourceGlobMatcher(() => configurationService.getValue(SETTING), e => e.affectsConfiguration(SETTING), contextService, configurationService));
+		const excludeMatcher = disposables.add(
+			new ExcludeResourceGlobMatcher(
+				() => configurationService.getValue(SETTING),
+				e => e.affectsConfiguration(SETTING),
+				contextService,
+				configurationService
+			)
+		);
 		const folder = contextService.getWorkspace().folders[0].uri;
 
-		assert.deepStrictEqual([excludeMatcher.matches(URI.joinPath(folder, 'src', 'keep.txt')), excludeMatcher.matches(URI.joinPath(folder, 'src', 'drop.txt'))], [false, true]);
+		assert.deepStrictEqual(
+			[excludeMatcher.matches(URI.joinPath(folder, 'src', 'keep.txt')), excludeMatcher.matches(URI.joinPath(folder, 'src', 'drop.txt'))],
+			[false, true]
+		);
 	});
-
 });

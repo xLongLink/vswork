@@ -24,7 +24,13 @@ import { IWebWorkerService } from '../../../../platform/webWorker/browser/webWor
 import { ISharedWebContentExtractorService } from '../../../../platform/webContentExtractor/common/webContentExtractor.js';
 import { encodeImageAsPng } from '../../mediaPreview/browser/imageViewer.js';
 
-export function createChatImageCopyActions(accessor: ServicesAccessor, widget: HTMLElement, resource?: URI, readData?: () => Promise<Uint8Array>, mimeType?: string): () => IAction[] {
+export function createChatImageCopyActions(
+	accessor: ServicesAccessor,
+	widget: HTMLElement,
+	resource?: URI,
+	readData?: () => Promise<Uint8Array>,
+	mimeType?: string
+): () => IAction[] {
 	const clipboardService = accessor.get(IClipboardService);
 	const notificationService = accessor.get(INotificationService);
 	const requestService = accessor.get(IRequestService);
@@ -34,7 +40,7 @@ export function createChatImageCopyActions(accessor: ServicesAccessor, widget: H
 	return () => {
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const image = widget instanceof HTMLImageElement || widget instanceof getWindow(widget).HTMLImageElement ? widget : widget.querySelector('img');
-		const canCopy = !!readData || !!image?.complete && image.naturalWidth > 0;
+		const canCopy = !!readData || (!!image?.complete && image.naturalWidth > 0);
 
 		const readPng = async () => {
 			if (!readData && image && !/^https?:/.test(image.currentSrc || image.src)) {
@@ -56,20 +62,28 @@ export function createChatImageCopyActions(accessor: ServicesAccessor, widget: H
 					try {
 						context = await requestService.request({ url, type: 'GET', callSite: 'chat.copyImage', logUrl: false }, CancellationToken.None);
 					} catch (error) {
-						throw new Error(localize('chat.copyImage.browserAccess', "Unable to read the image. In a browser, the image server must allow cross-origin access. Try opening the chat in the desktop application. {0}", toErrorMessage(error)));
+						throw new Error(
+							localize(
+								'chat.copyImage.browserAccess',
+								'Unable to read the image. In a browser, the image server must allow cross-origin access. Try opening the chat in the desktop application. {0}',
+								toErrorMessage(error)
+							)
+						);
 					}
 					if (context.res.statusCode !== 200) {
-						throw new Error(localize('chat.copyImage.httpError', "Image request failed ({0}).", context.res.statusCode));
+						throw new Error(localize('chat.copyImage.httpError', 'Image request failed ({0}).', context.res.statusCode));
 					}
 					const contentType = context.res.headers['content-type'] ?? context.res.headers['Content-Type'];
 					imageMimeType = (Array.isArray(contentType) ? contentType[0] : contentType)?.split(';', 1)[0].trim();
 					bytes = (await streamToBuffer(context.stream)).buffer;
 				}
 			} else {
-				throw new Error(localize('chat.copyImage.unavailable', "The image is not available."));
+				throw new Error(localize('chat.copyImage.unavailable', 'The image is not available.'));
 			}
 
-			const source = URL.createObjectURL(new Blob([bytes as Uint8Array<ArrayBuffer>], { type: imageMimeType === 'image/svg' ? 'image/svg+xml' : imageMimeType }));
+			const source = URL.createObjectURL(
+				new Blob([bytes as Uint8Array<ArrayBuffer>], { type: imageMimeType === 'image/svg' ? 'image/svg+xml' : imageMimeType })
+			);
 			const decoded = $<HTMLImageElement>('img', { src: source });
 			try {
 				await decoded.decode();
@@ -79,26 +93,30 @@ export function createChatImageCopyActions(accessor: ServicesAccessor, widget: H
 			}
 		};
 
-		const actions = [toAction({
-			id: 'workbench.action.chat.copyImage',
-			label: localize('chat.copyImage', "Copy Image"),
-			enabled: canCopy,
-			run: async () => {
-				try {
-					await clipboardService.writeImage(readPng());
-					status(localize('chat.copyImage.success', "Image copied to clipboard"));
-				} catch (error) {
-					notificationService.error(localize('chat.copyImage.error', "Failed to copy image: {0}", toErrorMessage(error)));
+		const actions = [
+			toAction({
+				id: 'workbench.action.chat.copyImage',
+				label: localize('chat.copyImage', 'Copy Image'),
+				enabled: canCopy,
+				run: async () => {
+					try {
+						await clipboardService.writeImage(readPng());
+						status(localize('chat.copyImage.success', 'Image copied to clipboard'));
+					} catch (error) {
+						notificationService.error(localize('chat.copyImage.error', 'Failed to copy image: {0}', toErrorMessage(error)));
+					}
 				}
-			},
-		})];
+			})
+		];
 
 		if (resource && [Schemas.file, Schemas.vscodeRemote, AGENT_HOST_SCHEME].includes(resource.scheme)) {
-			actions.push(toAction({
-				id: 'workbench.action.chat.copyImagePath',
-				label: localize('chat.copyImagePath', "Copy Image Path"),
-				run: () => clipboardService.writeText(labelService.getUriLabel(resource, { noPrefix: true })),
-			}));
+			actions.push(
+				toAction({
+					id: 'workbench.action.chat.copyImagePath',
+					label: localize('chat.copyImagePath', 'Copy Image Path'),
+					run: () => clipboardService.writeText(labelService.getUriLabel(resource, { noPrefix: true }))
+				})
+			);
 		}
 		return actions;
 	};

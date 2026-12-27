@@ -44,28 +44,39 @@ suite('Decoration Render Options', () => {
 		const styleSheet = s.globalStyleSheet;
 		store.add(s.registerDecorationType('test', 'example', options));
 		const sheet = readStyleSheet(styleSheet);
-		assert(sheet.indexOf(`{background:url('${CSS.escape('https://github.com/microsoft/vscode/blob/main/resources/linux/code.png')}') center center no-repeat;background-size:contain;}`) >= 0);
+		assert(
+			sheet.indexOf(
+				`{background:url('${CSS.escape('https://github.com/microsoft/vscode/blob/main/resources/linux/code.png')}') center center no-repeat;background-size:contain;}`
+			) >= 0
+		);
 		assert(sheet.indexOf(`{background-color:red;border-color:yellow;box-sizing: border-box;}`) >= 0);
 	});
 
 	test('theme color', () => {
 		const options: IDecorationRenderOptions = {
 			backgroundColor: { id: 'editorBackground' },
-			borderColor: { id: 'editorBorder' },
+			borderColor: { id: 'editorBorder' }
 		};
 
-		const themeService = new TestThemeService(new TestColorTheme({
-			editorBackground: '#FF0000'
-		}));
+		const themeService = new TestThemeService(
+			new TestColorTheme({
+				editorBackground: '#FF0000'
+			})
+		);
 		const s = store.add(new TestCodeEditorService(themeService));
 		const styleSheet = s.globalStyleSheet;
 		s.registerDecorationType('test', 'example', options);
-		assert.strictEqual(readStyleSheet(styleSheet), '.monaco-editor .ced-example-0 {background-color:#ff0000;border-color:transparent;box-sizing: border-box;}');
+		assert.strictEqual(
+			readStyleSheet(styleSheet),
+			'.monaco-editor .ced-example-0 {background-color:#ff0000;border-color:transparent;box-sizing: border-box;}'
+		);
 
-		themeService.setTheme(new TestColorTheme({
-			editorBackground: '#EE0000',
-			editorBorder: '#00FFFF'
-		}));
+		themeService.setTheme(
+			new TestColorTheme({
+				editorBackground: '#EE0000',
+				editorBorder: '#00FFFF'
+			})
+		);
 		assert.strictEqual(readStyleSheet(styleSheet), '.monaco-editor .ced-example-0 {background-color:#ee0000;border-color:#00ffff;box-sizing: border-box;}');
 
 		s.removeDecorationType('example');
@@ -86,10 +97,12 @@ suite('Decoration Render Options', () => {
 			}
 		};
 
-		const themeService = new TestThemeService(new TestColorTheme({
-			editorBackground: '#FF0000',
-			infoForeground: '#444444'
-		}));
+		const themeService = new TestThemeService(
+			new TestColorTheme({
+				editorBackground: '#FF0000',
+				infoForeground: '#444444'
+			})
+		);
 		const s = store.add(new TestCodeEditorService(themeService));
 		const styleSheet = s.globalStyleSheet;
 		s.registerDecorationType('test', 'example', options);
@@ -117,8 +130,8 @@ suite('Decoration Render Options', () => {
 		function assertBackground(url1: string, url2: string) {
 			const actual = readStyleSheet(styleSheet);
 			assert(
-				actual.indexOf(`{background:url('${url1}') center center no-repeat;}`) > 0
-				|| actual.indexOf(`{background:url('${url2}') center center no-repeat;}`) > 0
+				actual.indexOf(`{background:url('${url1}') center center no-repeat;}`) > 0 ||
+					actual.indexOf(`{background:url('${url2}') center center no-repeat;}`) > 0
 			);
 		}
 
@@ -129,8 +142,8 @@ suite('Decoration Render Options', () => {
 			s.removeDecorationType('example');
 
 			// single quote must always be escaped/encoded
-			s.registerDecorationType('test', 'example', { gutterIconPath: URI.file('c:\\files\\foo\\b\'ar.png') });
-			assertBackground(CSS.escape('file:///c:/files/foo/b\'ar.png'), CSS.escape('vscode-file://vscode-app/c:/files/foo/b\'ar.png'));
+			s.registerDecorationType('test', 'example', { gutterIconPath: URI.file(`c:\\files\\foo\\b'ar.png`) });
+			assertBackground(CSS.escape(`file:///c:/files/foo/b'ar.png`), CSS.escape(`vscode-file://vscode-app/c:/files/foo/b'ar.png`));
 			s.removeDecorationType('example');
 		} else {
 			// unix file path (used as string)
@@ -139,13 +152,13 @@ suite('Decoration Render Options', () => {
 			s.removeDecorationType('example');
 
 			// single quote must always be escaped/encoded
-			s.registerDecorationType('test', 'example', { gutterIconPath: URI.file('/Users/foo/b\'ar.png') });
-			assertBackground(CSS.escape('file:///Users/foo/b\'ar.png'), CSS.escape('vscode-file://vscode-app/Users/foo/b\'ar.png'));
+			s.registerDecorationType('test', 'example', { gutterIconPath: URI.file(`/Users/foo/b'ar.png`) });
+			assertBackground(CSS.escape(`file:///Users/foo/b'ar.png`), CSS.escape(`vscode-file://vscode-app/Users/foo/b'ar.png`));
 			s.removeDecorationType('example');
 		}
 
-		s.registerDecorationType('test', 'example', { gutterIconPath: URI.parse('http://test/pa\'th') });
-		assert(readStyleSheet(styleSheet).indexOf(`{background:url('${CSS.escape('http://test/pa\'th')}') center center no-repeat;}`) > 0);
+		s.registerDecorationType('test', 'example', { gutterIconPath: URI.parse(`http://test/pa'th`) });
+		assert(readStyleSheet(styleSheet).indexOf(`{background:url('${CSS.escape(`http://test/pa'th`)}') center center no-repeat;}`) > 0);
 		s.removeDecorationType('example');
 	});
 });

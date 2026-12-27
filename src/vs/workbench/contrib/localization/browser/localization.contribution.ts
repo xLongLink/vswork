@@ -7,7 +7,6 @@ import { BaseLocalizationWorkbenchContribution } from '../common/localization.co
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 
 export class WebLocalizationWorkbenchContribution extends BaseLocalizationWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.webLocalization';
 }
 

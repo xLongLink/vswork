@@ -39,63 +39,68 @@ suite('NewSessionViewV3Tour', () => {
 			missingTarget: step.missingTarget,
 			openTarget: step.openTarget,
 			allowTargetInteraction: step.allowTargetInteraction,
-			advanceWhen: step.advanceWhen?.serialize(),
+			advanceWhen: step.advanceWhen?.serialize()
 		});
 
-		assert.deepStrictEqual({
-			id: scenario.id,
-			seenKey: scenario.seenKey,
-			priority: scenario.priority,
-			experiment: scenario.experiment,
-			developerModeVariations: scenario.developerModeVariations,
-			criteriaMatchV2: scenario.when?.serialize() === v2Scenario.when?.serialize(),
-			presentationKind: scenario.presentation.kind,
-			steps: steps.map(step => ({ id: step.id, kind: step.kind })),
-			workspaceStep: summarizeWorkspaceStep(workspaceStep),
-			v2WorkspaceStep: summarizeWorkspaceStep(v2WorkspaceStep),
-			receivedTokenIsForwarded: receivedToken === CancellationToken.None,
-			runResult,
-		}, {
-			id: NEW_SESSION_VIEW_V3_TOUR_ID,
-			seenKey: NEW_SESSION_ONBOARDING_SEEN_KEY,
-			priority: 120,
-			experiment: {
-				behaviorFlag: 'onb.newSessionViewV3.show',
-				assignmentContextIdFlag: 'onb.newSessionViewV3.id',
+		assert.deepStrictEqual(
+			{
+				id: scenario.id,
+				seenKey: scenario.seenKey,
+				priority: scenario.priority,
+				experiment: scenario.experiment,
+				developerModeVariations: scenario.developerModeVariations,
+				criteriaMatchV2: scenario.when?.serialize() === v2Scenario.when?.serialize(),
+				presentationKind: scenario.presentation.kind,
+				steps: steps.map(step => ({ id: step.id, kind: step.kind })),
+				workspaceStep: summarizeWorkspaceStep(workspaceStep),
+				v2WorkspaceStep: summarizeWorkspaceStep(v2WorkspaceStep),
+				receivedTokenIsForwarded: receivedToken === CancellationToken.None,
+				runResult
 			},
-			developerModeVariations: ['prompt', 'githubPrompt', 'options'],
-			criteriaMatchV2: true,
-			presentationKind: 'sequence',
-			steps: [
-				{ id: 'workspacePicker', kind: 'spotlight' },
-				{ id: 'insertPrompt', kind: 'run' },
-			],
-			workspaceStep: {
-				id: 'workspacePicker',
-				targetId: 'sessions.newSession.workspacePicker',
-				title: 'Choose a workspace',
-				description: 'A workspace is the folder or repository where your agent reads context and makes changes. Choose one so it can understand your project and work on the right files.',
-				placement: 'above',
-				when: 'sessionWorkspacePickerVisible && !sessionHasWorkspace',
-				missingTarget: { kind: 'skip' },
-				openTarget: true,
-				allowTargetInteraction: true,
-				advanceWhen: 'sessionHasWorkspace',
-			},
-			v2WorkspaceStep: {
-				id: 'workspacePicker',
-				targetId: 'sessions.newSession.workspacePicker',
-				title: 'Choose a workspace',
-				description: 'A workspace is the folder or repository where your agent reads context and makes changes. Choose one for project-specific work, or continue without one.',
-				placement: 'above',
-				when: 'sessionWorkspacePickerVisible && !sessionHasWorkspace',
-				missingTarget: { kind: 'skip' },
-				openTarget: true,
-				allowTargetInteraction: true,
-				advanceWhen: undefined,
-			},
-			receivedTokenIsForwarded: true,
-			runResult: { shown: true },
-		});
+			{
+				id: NEW_SESSION_VIEW_V3_TOUR_ID,
+				seenKey: NEW_SESSION_ONBOARDING_SEEN_KEY,
+				priority: 120,
+				experiment: {
+					behaviorFlag: 'onb.newSessionViewV3.show',
+					assignmentContextIdFlag: 'onb.newSessionViewV3.id'
+				},
+				developerModeVariations: ['prompt', 'githubPrompt', 'options'],
+				criteriaMatchV2: true,
+				presentationKind: 'sequence',
+				steps: [
+					{ id: 'workspacePicker', kind: 'spotlight' },
+					{ id: 'insertPrompt', kind: 'run' }
+				],
+				workspaceStep: {
+					id: 'workspacePicker',
+					targetId: 'sessions.newSession.workspacePicker',
+					title: 'Choose a workspace',
+					description:
+						'A workspace is the folder or repository where your agent reads context and makes changes. Choose one so it can understand your project and work on the right files.',
+					placement: 'above',
+					when: 'sessionWorkspacePickerVisible && !sessionHasWorkspace',
+					missingTarget: { kind: 'skip' },
+					openTarget: true,
+					allowTargetInteraction: true,
+					advanceWhen: 'sessionHasWorkspace'
+				},
+				v2WorkspaceStep: {
+					id: 'workspacePicker',
+					targetId: 'sessions.newSession.workspacePicker',
+					title: 'Choose a workspace',
+					description:
+						'A workspace is the folder or repository where your agent reads context and makes changes. Choose one for project-specific work, or continue without one.',
+					placement: 'above',
+					when: 'sessionWorkspacePickerVisible && !sessionHasWorkspace',
+					missingTarget: { kind: 'skip' },
+					openTarget: true,
+					allowTargetInteraction: true,
+					advanceWhen: undefined
+				},
+				receivedTokenIsForwarded: true,
+				runResult: { shown: true }
+			}
+		);
 	});
 });

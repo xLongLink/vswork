@@ -36,6 +36,6 @@ export function toGitHubAuthorizationContext(providerId: string, session: Authen
 		sessionId: session.id,
 		accountId: session.account.id,
 		scopes: [...session.scopes],
-		authorizationServer: session.authorizationServer?.toString(),
+		authorizationServer: session.authorizationServer?.toString()
 	};
 }

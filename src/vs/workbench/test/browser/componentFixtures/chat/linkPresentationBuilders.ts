@@ -3,28 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export type LinkPresentationKind =
-	| 'resource'
-	| 'issue'
-	| 'pullRequest'
-	| 'commit'
-	| 'file'
-	| 'folder'
-	| 'session'
-	| 'repository'
-	| 'branch';
+export type LinkPresentationKind = 'resource' | 'issue' | 'pullRequest' | 'commit' | 'file' | 'folder' | 'session' | 'repository' | 'branch';
 
-export type LinkPresentationStatusKind =
-	| 'neutral'
-	| 'pending'
-	| 'success'
-	| 'warning'
-	| 'error'
-	| 'open'
-	| 'closed'
-	| 'merged'
-	| 'draft'
-	| 'notPlanned';
+export type LinkPresentationStatusKind = 'neutral' | 'pending' | 'success' | 'warning' | 'error' | 'open' | 'closed' | 'merged' | 'draft' | 'notPlanned';
 
 export interface LinkPresentationStatus {
 	readonly kind: LinkPresentationStatusKind;
@@ -73,7 +54,7 @@ export function buildGitHubIssuePresentation(data: GitHubIssuePresentationData):
 		reference: `#${data.number}`,
 		status: data.status,
 		tooltip: `${data.owner}/${data.repository}#${data.number} · ${data.status.label}`,
-		ariaLabel: `Issue ${data.owner} slash ${data.repository} number ${data.number}, ${data.status.label}: ${data.title}`,
+		ariaLabel: `Issue ${data.owner} slash ${data.repository} number ${data.number}, ${data.status.label}: ${data.title}`
 	};
 }
 
@@ -93,7 +74,7 @@ export function buildGitHubPullRequestPresentation(data: GitHubPullRequestPresen
 		status: data.status,
 		...(checksStatus ? { secondaryStatus: checksStatus } : {}),
 		tooltip: [`${data.owner}/${data.repository}#${data.number}`, data.status.label, checksStatus?.label].filter(Boolean).join(' · '),
-		ariaLabel: `Pull request ${data.owner} slash ${data.repository} number ${data.number}, ${data.status.label}${checksStatus ? `, ${checksStatus.label}` : ''}: ${data.title}`,
+		ariaLabel: `Pull request ${data.owner} slash ${data.repository} number ${data.number}, ${data.status.label}${checksStatus ? `, ${checksStatus.label}` : ''}: ${data.title}`
 	};
 }
 
@@ -103,15 +84,12 @@ export interface GitHubRepositoryPresentationData extends GitHubResourcePresenta
 }
 
 export function buildGitHubRepositoryPresentation(data: GitHubRepositoryPresentationData): LinkPresentation {
-	const details = [
-		data.language,
-		data.stars === undefined ? undefined : `${formatCount(data.stars)} stars`,
-	].filter((value): value is string => !!value);
+	const details = [data.language, data.stars === undefined ? undefined : `${formatCount(data.stars)} stars`].filter((value): value is string => !!value);
 	return {
 		kind: 'repository',
 		...(details.length ? { detail: details.join(' · ') } : {}),
 		tooltip: `${data.owner}/${data.repository}`,
-		ariaLabel: `GitHub repository ${data.owner} slash ${data.repository}`,
+		ariaLabel: `GitHub repository ${data.owner} slash ${data.repository}`
 	};
 }
 
@@ -125,7 +103,7 @@ export function buildGitHubFolderPresentation(data: GitHubFolderPresentationData
 		kind: 'folder',
 		detail: `${data.owner}/${data.repository} · ${data.path}`,
 		tooltip: data.href,
-		ariaLabel: `Folder ${data.path} in ${data.owner} slash ${data.repository}`,
+		ariaLabel: `Folder ${data.path} in ${data.owner} slash ${data.repository}`
 	};
 }
 
@@ -139,7 +117,7 @@ export function buildGitHubBranchPresentation(data: GitHubBranchPresentationData
 		kind: 'branch',
 		detail: data.sha.slice(0, 7),
 		tooltip: `${data.owner}/${data.repository} · ${data.branch}`,
-		ariaLabel: `Branch ${data.branch} in ${data.owner} slash ${data.repository}`,
+		ariaLabel: `Branch ${data.branch} in ${data.owner} slash ${data.repository}`
 	};
 }
 
@@ -153,7 +131,7 @@ export function buildGitHubFilePresentation(data: GitHubFilePresentationData): L
 		kind: 'file',
 		detail: `${data.owner}/${data.repository} · ${data.path}`,
 		tooltip: data.href,
-		ariaLabel: `File ${data.path} in ${data.owner} slash ${data.repository}`,
+		ariaLabel: `File ${data.path} in ${data.owner} slash ${data.repository}`
 	};
 }
 
@@ -169,7 +147,7 @@ export function buildGitHubLookupFailurePresentation(data: GitHubLookupFailurePr
 		kind: data.kind,
 		status: { kind: 'error', label: data.label },
 		tooltip: `${data.detail} ${data.errorMessage ?? ''}`.trim(),
-		ariaLabel: `GitHub ${data.kind} lookup failed: ${data.label}`,
+		ariaLabel: `GitHub ${data.kind} lookup failed: ${data.label}`
 	};
 }
 
@@ -191,7 +169,7 @@ export function buildGitCommitPresentation(commit: GitCommitPresentationData): L
 		kind: 'commit',
 		detail: title,
 		tooltip: `${shortHash} · ${title} · ${insertions} insertions, ${deletions} deletions`,
-		ariaLabel: `Commit ${shortHash}, ${insertions} insertions and ${deletions} deletions: ${title}`,
+		ariaLabel: `Commit ${shortHash}, ${insertions} insertions and ${deletions} deletions: ${title}`
 	};
 }
 
@@ -200,7 +178,7 @@ export function buildGitCommitLookupFailurePresentation(shortHash: string, toolt
 		kind: 'commit',
 		status: { kind: 'error', label: 'Not available' },
 		tooltip,
-		ariaLabel: `Git commit ${shortHash} could not be resolved`,
+		ariaLabel: `Git commit ${shortHash} could not be resolved`
 	};
 }
 
@@ -218,7 +196,7 @@ export function buildWorkspaceRepositoryPresentation(data: WorkspaceRepositoryPr
 		...(detail ? { detail } : {}),
 		status: data.branch ? { kind: data.changeCount ? 'warning' : 'success', label: data.branch } : undefined,
 		tooltip: data.href,
-		ariaLabel: `Local repository ${data.label}${data.branch ? ` on branch ${data.branch}` : ''}, ${data.changeCount ? `${data.changeCount} changes` : 'clean'}`,
+		ariaLabel: `Local repository ${data.label}${data.branch ? ` on branch ${data.branch}` : ''}, ${data.changeCount ? `${data.changeCount} changes` : 'clean'}`
 	};
 }
 
@@ -231,37 +209,28 @@ export interface WorkspaceResourcePresentationData {
 }
 
 export function buildWorkspaceResourcePresentation(data: WorkspaceResourcePresentationData): LinkPresentation {
-	const details = [
-		compactParent(data.label),
-		data.branch,
-		data.modified ? 'modified' : undefined,
-	].filter((value): value is string => !!value);
+	const details = [compactParent(data.label), data.branch, data.modified ? 'modified' : undefined].filter((value): value is string => !!value);
 	return {
 		kind: data.kind,
 		...(details.length ? { detail: details.join(' · ') } : {}),
 		tooltip: data.href,
-		ariaLabel: `${data.kind === 'folder' ? 'Folder' : 'File'} ${data.label}`,
+		ariaLabel: `${data.kind === 'folder' ? 'Folder' : 'File'} ${data.label}`
 	};
 }
 
 export function buildLoadingLinkPresentation(kind: LinkPresentation['kind'], label = 'Loading'): LinkPresentation {
 	return {
 		kind,
-		status: { kind: 'pending', label },
+		status: { kind: 'pending', label }
 	};
 }
 
-export function buildWorkspaceLookupFailurePresentation(
-	kind: 'file' | 'folder',
-	label: string,
-	tooltip: string,
-	ariaLabel: string,
-): LinkPresentation {
+export function buildWorkspaceLookupFailurePresentation(kind: 'file' | 'folder', label: string, tooltip: string, ariaLabel: string): LinkPresentation {
 	return {
 		kind,
 		status: { kind: 'error', label },
 		tooltip,
-		ariaLabel,
+		ariaLabel
 	};
 }
 
@@ -282,7 +251,11 @@ function compactParent(value: string): string | undefined {
 	if (!/^(?:[a-z]:[\\/]|[\\/])/i.test(parent)) {
 		return parent;
 	}
-	return parent.split(/[\\/]+/).filter(Boolean).slice(-4).join('/');
+	return parent
+		.split(/[\\/]+/)
+		.filter(Boolean)
+		.slice(-4)
+		.join('/');
 }
 
 function formatCount(value: number): string {

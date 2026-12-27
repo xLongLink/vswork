@@ -20,7 +20,11 @@ import { IHoverService } from '../../../../../../../platform/hover/browser/hover
 import { ILabelService } from '../../../../../../../platform/label/common/label.js';
 import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
 import { IWebviewService, WebviewContentPurpose } from '../../../../../webview/browser/webview.js';
-import { getWorkPresentationMediaMimeType, IWorkPresentationMedia, toWorkPresentationMediaUri } from '../../../../../../../platform/agentHost/common/workPresentation.js';
+import {
+	getWorkPresentationMediaMimeType,
+	IWorkPresentationMedia,
+	toWorkPresentationMediaUri
+} from '../../../../../../../platform/agentHost/common/workPresentation.js';
 import { IChatWidgetService } from '../../../chat.js';
 import { delegateWebviewScrollToChatWidget, IChatOutputRendererService } from '../../../chatOutputItemRenderer.js';
 import { createHtmlPreviewDocument, getHtmlPreviewWebviewOptions } from '../chatHtmlPreviewDocument.js';
@@ -35,16 +39,20 @@ export function getWorkPresentationMediaLabel(media: IWorkPresentationMedia): st
 		return media.label;
 	}
 	if (media.role === 'before') {
-		return localize('chat.workPresentation.defaultLabel.before', "Before");
+		return localize('chat.workPresentation.defaultLabel.before', 'Before');
 	}
 	if (media.role === 'after') {
-		return localize('chat.workPresentation.defaultLabel.after', "After");
+		return localize('chat.workPresentation.defaultLabel.after', 'After');
 	}
 	switch (media.type) {
-		case 'image': return localize('chat.workPresentation.defaultLabel.image', "Screenshot");
-		case 'video': return localize('chat.workPresentation.defaultLabel.video', "Recording");
-		case 'mermaid': return localize('chat.workPresentation.defaultLabel.mermaid', "Diagram");
-		case 'html': return localize('chat.workPresentation.defaultLabel.html', "Report");
+		case 'image':
+			return localize('chat.workPresentation.defaultLabel.image', 'Screenshot');
+		case 'video':
+			return localize('chat.workPresentation.defaultLabel.video', 'Recording');
+		case 'mermaid':
+			return localize('chat.workPresentation.defaultLabel.mermaid', 'Diagram');
+		case 'html':
+			return localize('chat.workPresentation.defaultLabel.html', 'Report');
 	}
 }
 
@@ -54,17 +62,21 @@ export function getWorkPresentationMediaLabel(media: IWorkPresentationMedia): st
  * render under the window's content security policy.
  */
 export class WorkPresentationMediaLoader extends Disposable {
-
 	private readonly urls = new Map<string, Promise<string>>();
 	private readonly texts = new Map<string, Promise<string>>();
 
 	constructor(@IFileService private readonly fileService: IFileService) {
 		super();
-		this._register(toDisposable(() => {
-			for (const url of this.urls.values()) {
-				url.then(value => URL.revokeObjectURL(value), () => { });
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const url of this.urls.values()) {
+					url.then(
+						value => URL.revokeObjectURL(value),
+						() => {}
+					);
+				}
+			})
+		);
 	}
 
 	loadObjectUrl(media: IWorkPresentationMedia): Promise<string> {
@@ -90,7 +102,7 @@ export class WorkPresentationMediaLoader extends Disposable {
 		const uri = toWorkPresentationMediaUri(media.path!);
 		const mimeType = getWorkPresentationMediaMimeType(media.type, uri);
 		if (!mimeType) {
-			throw new Error(localize('chat.workPresentation.unsupportedFormat', "Unsupported file type {0}.", extname(uri) || basename(uri)));
+			throw new Error(localize('chat.workPresentation.unsupportedFormat', 'Unsupported file type {0}.', extname(uri) || basename(uri)));
 		}
 		const content = await this.fileService.readFile(uri, { limits: { size: media.type === 'video' ? maxVideoSize : maxImageSize } });
 		if (this._store.isDisposed) {
@@ -146,7 +158,6 @@ export function formatWorkPresentationTime(seconds: number): string {
 
 /** Shows one visual of a presentation with its annotate and open actions. */
 export class WorkPresentationMediaView extends Disposable {
-
 	readonly element: HTMLElement;
 	/** The label shown for the visual and used to name it in actions and messages. */
 	readonly label: string;
@@ -156,7 +167,9 @@ export class WorkPresentationMediaView extends Disposable {
 	private _video: HTMLVideoElement | undefined;
 	private image: HTMLImageElement | undefined;
 
-	get video(): HTMLVideoElement | undefined { return this._video; }
+	get video(): HTMLVideoElement | undefined {
+		return this._video;
+	}
 
 	constructor(
 		readonly media: IWorkPresentationMedia,
@@ -166,7 +179,7 @@ export class WorkPresentationMediaView extends Disposable {
 		@ILabelService private readonly labelService: ILabelService,
 		@IWebviewService private readonly webviewService: IWebviewService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@IChatOutputRendererService private readonly chatOutputRendererService: IChatOutputRendererService,
+		@IChatOutputRendererService private readonly chatOutputRendererService: IChatOutputRendererService
 	) {
 		super();
 		this.label = getWorkPresentationMediaLabel(media);
@@ -198,11 +211,13 @@ export class WorkPresentationMediaView extends Disposable {
 		const toolbar = dom.append(frame, dom.$('.chat-wp-media-toolbar'));
 		this.loadedOnly.push(toolbar);
 		if (this.media.type === 'image' || this.media.type === 'video') {
-			this.addToolbarButton(toolbar, Codicon.edit, localize('chat.workPresentation.annotate', "Annotate {0}", this.label), () => this.annotate());
+			this.addToolbarButton(toolbar, Codicon.edit, localize('chat.workPresentation.annotate', 'Annotate {0}', this.label), () => this.annotate());
 		}
 		if (this.media.path) {
 			const uri = toWorkPresentationMediaUri(this.media.path);
-			this.addToolbarButton(toolbar, Codicon.linkExternal, localize('chat.workPresentation.openMedia', "Open {0}", this.label), () => this.openerService.open(uri, { fromUserGesture: true }));
+			this.addToolbarButton(toolbar, Codicon.linkExternal, localize('chat.workPresentation.openMedia', 'Open {0}', this.label), () =>
+				this.openerService.open(uri, { fromUserGesture: true })
+			);
 		}
 	}
 
@@ -212,36 +227,45 @@ export class WorkPresentationMediaView extends Disposable {
 		button.setAttribute('aria-label', label);
 		dom.append(button, dom.$(ThemeIcon.asCSSSelector(icon))).setAttribute('aria-hidden', 'true');
 		this._register(this.hoverService.setupDelayedHover(button, { content: label }));
-		this._register(dom.addDisposableListener(button, dom.EventType.CLICK, event => {
-			dom.EventHelper.stop(event, true);
-			run();
-		}));
+		this._register(
+			dom.addDisposableListener(button, dom.EventType.CLICK, event => {
+				dom.EventHelper.stop(event, true);
+				run();
+			})
+		);
 	}
 
 	private renderStage(): void {
 		switch (this.media.type) {
-			case 'image': return this.renderImage();
-			case 'video': return this.renderVideo();
-			case 'mermaid': return this.renderMermaid();
-			case 'html': return this.renderHtml();
+			case 'image':
+				return this.renderImage();
+			case 'video':
+				return this.renderVideo();
+			case 'mermaid':
+				return this.renderMermaid();
+			case 'html':
+				return this.renderHtml();
 		}
 	}
 
 	private renderImage(): void {
-		const image = this.image = dom.append(this.stage, dom.$<HTMLImageElement>('img.chat-wp-image'));
+		const image = (this.image = dom.append(this.stage, dom.$<HTMLImageElement>('img.chat-wp-image')));
 		image.alt = this.media.caption ? `${this.label}: ${this.media.caption}` : this.label;
 		image.draggable = false;
 		this._register(dom.addDisposableListener(image, 'load', () => this.options.onDidChangeHeight()));
 		this._register(dom.addDisposableListener(image, dom.EventType.CLICK, () => this.annotate()));
-		this.options.loader.loadObjectUrl(this.media).then(url => {
-			if (!this._store.isDisposed) {
-				image.src = url;
-			}
-		}, error => this.showError(error));
+		this.options.loader.loadObjectUrl(this.media).then(
+			url => {
+				if (!this._store.isDisposed) {
+					image.src = url;
+				}
+			},
+			error => this.showError(error)
+		);
 	}
 
 	private renderVideo(): void {
-		const video = this._video = dom.append(this.stage, dom.$<HTMLVideoElement>('video.chat-wp-video'));
+		const video = (this._video = dom.append(this.stage, dom.$<HTMLVideoElement>('video.chat-wp-video')));
 		video.controls = true;
 		video.muted = true;
 		video.loop = true;
@@ -249,11 +273,14 @@ export class WorkPresentationMediaView extends Disposable {
 		video.preload = 'metadata';
 		video.setAttribute('aria-label', this.media.caption ? `${this.label}: ${this.media.caption}` : this.label);
 		this._register(dom.addDisposableListener(video, 'loadedmetadata', () => this.options.onDidChangeHeight()));
-		this.options.loader.loadObjectUrl(this.media).then(url => {
-			if (!this._store.isDisposed) {
-				video.src = url;
-			}
-		}, error => this.showError(error));
+		this.options.loader.loadObjectUrl(this.media).then(
+			url => {
+				if (!this._store.isDisposed) {
+					video.src = url;
+				}
+			},
+			error => this.showError(error)
+		);
 	}
 
 	/**
@@ -268,16 +295,18 @@ export class WorkPresentationMediaView extends Disposable {
 		const mount = () => {
 			connection.clear();
 			if (!this._store.isDisposed) {
-				const store = connection.value = new DisposableStore();
+				const store = (connection.value = new DisposableStore());
 				render(container, store);
 			}
 		};
 		observer.onDidConnect = mount;
 		observer.onDidDisconnect = () => connection.clear();
-		this._register(toDisposable(() => {
-			observer.onDidConnect = undefined;
-			observer.onDidDisconnect = undefined;
-		}));
+		this._register(
+			toDisposable(() => {
+				observer.onDidConnect = undefined;
+				observer.onDidDisconnect = undefined;
+			})
+		);
 		if (observer.isConnected) {
 			mount();
 		}
@@ -292,48 +321,66 @@ export class WorkPresentationMediaView extends Disposable {
 		this.renderWhileConnected((container, store) => {
 			const cts = new CancellationTokenSource();
 			store.add(toDisposable(() => cts.dispose(true)));
-			this.chatOutputRendererService.renderCodeBlock('mermaid', VSBuffer.fromString(source).buffer, container, { chatSessionResource: this.options.chatSessionResource, title: this.label }, cts.token).then(rendered => {
-				if (store.isDisposed) {
-					rendered.dispose();
-					return;
-				}
-				store.add(rendered);
-				store.add(rendered.onDidChangeHeight(() => this.options.onDidChangeHeight()));
-			}, error => {
-				if (!store.isDisposed) {
-					this.showError(error);
-				}
-			});
+			this.chatOutputRendererService
+				.renderCodeBlock(
+					'mermaid',
+					VSBuffer.fromString(source).buffer,
+					container,
+					{ chatSessionResource: this.options.chatSessionResource, title: this.label },
+					cts.token
+				)
+				.then(
+					rendered => {
+						if (store.isDisposed) {
+							rendered.dispose();
+							return;
+						}
+						store.add(rendered);
+						store.add(rendered.onDidChangeHeight(() => this.options.onDidChangeHeight()));
+					},
+					error => {
+						if (!store.isDisposed) {
+							this.showError(error);
+						}
+					}
+				);
 		});
 	}
 
 	private renderHtml(): void {
 		const html = this.media.path ? this.options.loader.loadText(this.media.path) : Promise.resolve(this.media.source!);
 		this.renderWhileConnected((container, store) => {
-			html.then(text => {
-				if (store.isDisposed) {
-					return;
-				}
-				const webviewOptions = getHtmlPreviewWebviewOptions(this.label);
-				const webview = store.add(this.webviewService.createWebviewElement({
-					...webviewOptions,
-					options: { ...webviewOptions.options, purpose: WebviewContentPurpose.ChatOutputItem },
-				}));
-				store.add(delegateWebviewScrollToChatWidget(webview, this.options.chatSessionResource, this.chatWidgetService));
-				store.add(autorun(reader => {
-					const size = webview.intrinsicContentSize.read(reader);
-					if (size && Number.isFinite(size.height) && size.height > 0) {
-						container.style.height = `${size.height}px`;
-						this.options.onDidChangeHeight();
+			html.then(
+				text => {
+					if (store.isDisposed) {
+						return;
 					}
-				}));
-				webview.setHtml(createHtmlPreviewDocument(text, undefined, 'inline'));
-				webview.mountTo(container, dom.getWindow(container));
-			}, error => {
-				if (!store.isDisposed) {
-					this.showError(error);
+					const webviewOptions = getHtmlPreviewWebviewOptions(this.label);
+					const webview = store.add(
+						this.webviewService.createWebviewElement({
+							...webviewOptions,
+							options: { ...webviewOptions.options, purpose: WebviewContentPurpose.ChatOutputItem }
+						})
+					);
+					store.add(delegateWebviewScrollToChatWidget(webview, this.options.chatSessionResource, this.chatWidgetService));
+					store.add(
+						autorun(reader => {
+							const size = webview.intrinsicContentSize.read(reader);
+							if (size && Number.isFinite(size.height) && size.height > 0) {
+								container.style.height = `${size.height}px`;
+								this.options.onDidChangeHeight();
+							}
+						})
+					);
+					webview.setHtml(createHtmlPreviewDocument(text, undefined, 'inline'));
+					webview.mountTo(container, dom.getWindow(container));
+				},
+				error => {
+					if (!store.isDisposed) {
+						this.showError(error);
+					}
 				}
-			});
+			);
 		});
 	}
 
@@ -348,9 +395,15 @@ export class WorkPresentationMediaView extends Disposable {
 		const message = dom.append(this.stage, dom.$('.chat-wp-media-error'));
 		message.setAttribute('role', 'note');
 		dom.append(message, dom.$(ThemeIcon.asCSSSelector(Codicon.warning))).setAttribute('aria-hidden', 'true');
-		dom.append(message, dom.$('span')).textContent = error instanceof Error && toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND && this.media.path
-			? localize('chat.workPresentation.mediaNotFound', "Couldn't find {0} at {1}", this.label, this.labelService.getUriLabel(toWorkPresentationMediaUri(this.media.path)))
-			: localize('chat.workPresentation.mediaError', "Couldn't show {0}: {1}", this.label, error instanceof Error ? error.message : String(error));
+		dom.append(message, dom.$('span')).textContent =
+			error instanceof Error && toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND && this.media.path
+				? localize(
+						'chat.workPresentation.mediaNotFound',
+						"Couldn't find {0} at {1}",
+						this.label,
+						this.labelService.getUriLabel(toWorkPresentationMediaUri(this.media.path))
+					)
+				: localize('chat.workPresentation.mediaError', "Couldn't show {0}: {1}", this.label, error instanceof Error ? error.message : String(error));
 		this.options.onDidChangeHeight();
 	}
 
@@ -358,12 +411,16 @@ export class WorkPresentationMediaView extends Disposable {
 	 * A track under a recording with a marker for each comment, and a button that comments on the
 	 * current time. A marker seeks to its comment. A comment goes to the chat input with its frame.
 	 */
-	private renderTimeline(video: HTMLVideoElement, comments: IWorkPresentationTimelineComment[], onComment: NonNullable<IWorkPresentationMediaViewOptions['onTimelineComment']>): void {
+	private renderTimeline(
+		video: HTMLVideoElement,
+		comments: IWorkPresentationTimelineComment[],
+		onComment: NonNullable<IWorkPresentationMediaViewOptions['onTimelineComment']>
+	): void {
 		const timeline = dom.append(this.element, dom.$('.chat-wp-timeline'));
 		this.loadedOnly.push(timeline);
 		const track = dom.append(timeline, dom.$('.chat-wp-timeline-track'));
 		track.setAttribute('role', 'group');
-		track.setAttribute('aria-label', localize('chat.workPresentation.timeline', "Comments on {0}", this.label));
+		track.setAttribute('aria-label', localize('chat.workPresentation.timeline', 'Comments on {0}', this.label));
 		const progress = dom.append(track, dom.$('.chat-wp-timeline-progress'));
 		progress.setAttribute('aria-hidden', 'true');
 		const markers = dom.append(track, dom.$('.chat-wp-timeline-markers'));
@@ -382,7 +439,7 @@ export class WorkPresentationMediaView extends Disposable {
 		// The moment and frame the open comment is about, captured together so seeking meanwhile does not change them.
 		let pendingTime = 0;
 		let pendingFrame: HTMLCanvasElement | undefined;
-		const duration = () => Number.isFinite(video.duration) && video.duration > 0 ? video.duration : undefined;
+		const duration = () => (Number.isFinite(video.duration) && video.duration > 0 ? video.duration : undefined);
 		const markerStore = this._register(new DisposableStore());
 		const renderMarkers = () => {
 			markerStore.clear();
@@ -391,20 +448,22 @@ export class WorkPresentationMediaView extends Disposable {
 			for (const comment of comments) {
 				const marker = dom.append(markers, dom.$<HTMLButtonElement>('button.chat-wp-timeline-marker'));
 				marker.type = 'button';
-				marker.style.left = total ? `${Math.min(100, comment.time / total * 100)}%` : '0';
-				const label = localize('chat.workPresentation.marker', "Comment at {0}: {1}", formatWorkPresentationTime(comment.time), comment.text);
+				marker.style.left = total ? `${Math.min(100, (comment.time / total) * 100)}%` : '0';
+				const label = localize('chat.workPresentation.marker', 'Comment at {0}: {1}', formatWorkPresentationTime(comment.time), comment.text);
 				marker.setAttribute('aria-label', label);
 				markerStore.add(this.hoverService.setupDelayedHover(marker, { content: label }));
-				markerStore.add(dom.addDisposableListener(marker, dom.EventType.CLICK, () => {
-					video.pause();
-					video.currentTime = comment.time;
-				}));
+				markerStore.add(
+					dom.addDisposableListener(marker, dom.EventType.CLICK, () => {
+						video.pause();
+						video.currentTime = comment.time;
+					})
+				);
 			}
 		};
 		const update = () => {
 			const total = duration();
-			progress.style.width = total ? `${Math.min(100, video.currentTime / total * 100)}%` : '0';
-			addLabel.textContent = localize('chat.workPresentation.commentAt', "Comment at {0}", formatWorkPresentationTime(video.currentTime));
+			progress.style.width = total ? `${Math.min(100, (video.currentTime / total) * 100)}%` : '0';
+			addLabel.textContent = localize('chat.workPresentation.commentAt', 'Comment at {0}', formatWorkPresentationTime(video.currentTime));
 		};
 		const close = (restoreFocus: boolean) => {
 			composer.hidden = true;
@@ -437,52 +496,60 @@ export class WorkPresentationMediaView extends Disposable {
 					onComment(comment, undefined);
 					return;
 				}
-				blob.arrayBuffer().then(buffer => onComment(comment, {
-					label: localize('chat.workPresentation.videoFrame', "{0} at {1}", this.label, formatWorkPresentationTime(comment.time)),
-					png: new Uint8Array(buffer),
-				}));
+				blob.arrayBuffer().then(buffer =>
+					onComment(comment, {
+						label: localize('chat.workPresentation.videoFrame', '{0} at {1}', this.label, formatWorkPresentationTime(comment.time)),
+						png: new Uint8Array(buffer)
+					})
+				);
 			}, 'image/png');
 		};
 
 		this._register(dom.addDisposableListener(video, 'timeupdate', update));
-		this._register(dom.addDisposableListener(video, 'loadedmetadata', () => {
-			update();
-			renderMarkers();
-		}));
+		this._register(
+			dom.addDisposableListener(video, 'loadedmetadata', () => {
+				update();
+				renderMarkers();
+			})
+		);
 		const createField = (): HTMLInputElement => {
 			const field = dom.append(composer, dom.$<HTMLInputElement>('input.chat-wp-timeline-input'));
 			field.type = 'text';
 			const submit = dom.append(composer, dom.$<HTMLButtonElement>('button.chat-wp-timeline-submit'));
 			submit.type = 'button';
-			submit.textContent = localize('chat.workPresentation.addComment', "Add to Chat");
+			submit.textContent = localize('chat.workPresentation.addComment', 'Add to Chat');
 			const cancel = dom.append(composer, dom.$<HTMLButtonElement>('button.chat-wp-timeline-cancel'));
 			cancel.type = 'button';
-			cancel.textContent = localize('chat.workPresentation.cancelComment', "Cancel");
+			cancel.textContent = localize('chat.workPresentation.cancelComment', 'Cancel');
 			this._register(dom.addDisposableListener(submit, dom.EventType.CLICK, commit));
 			this._register(dom.addDisposableListener(cancel, dom.EventType.CLICK, () => close(true)));
-			this._register(dom.addDisposableListener(field, dom.EventType.KEY_DOWN, event => {
-				const keyboardEvent = new StandardKeyboardEvent(event);
-				if (keyboardEvent.equals(KeyCode.Enter)) {
-					dom.EventHelper.stop(event, true);
-					commit();
-				} else if (keyboardEvent.equals(KeyCode.Escape)) {
-					dom.EventHelper.stop(event, true);
-					close(true);
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(field, dom.EventType.KEY_DOWN, event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyCode.Enter)) {
+						dom.EventHelper.stop(event, true);
+						commit();
+					} else if (keyboardEvent.equals(KeyCode.Escape)) {
+						dom.EventHelper.stop(event, true);
+						close(true);
+					}
+				})
+			);
 			return field;
 		};
-		this._register(dom.addDisposableListener(add, dom.EventType.CLICK, () => {
-			video.pause();
-			pendingTime = video.currentTime;
-			pendingFrame = this.captureFrame();
-			input ??= createField();
-			input.placeholder = localize('chat.workPresentation.commentPlaceholder', "What should change at {0}?", formatWorkPresentationTime(pendingTime));
-			input.setAttribute('aria-label', input.placeholder);
-			composer.hidden = false;
-			this.options.onDidChangeHeight();
-			input.focus();
-		}));
+		this._register(
+			dom.addDisposableListener(add, dom.EventType.CLICK, () => {
+				video.pause();
+				pendingTime = video.currentTime;
+				pendingFrame = this.captureFrame();
+				input ??= createField();
+				input.placeholder = localize('chat.workPresentation.commentPlaceholder', 'What should change at {0}?', formatWorkPresentationTime(pendingTime));
+				input.setAttribute('aria-label', input.placeholder);
+				composer.hidden = false;
+				this.options.onDidChangeHeight();
+				input.focus();
+			})
+		);
 		update();
 		renderMarkers();
 	}
@@ -513,10 +580,10 @@ export class WorkPresentationMediaView extends Disposable {
 				return;
 			}
 			this.options.onAnnotate({
-				label: localize('chat.workPresentation.videoFrame', "{0} at {1}", this.label, formatWorkPresentationTime(video.currentTime)),
+				label: localize('chat.workPresentation.videoFrame', '{0} at {1}', this.label, formatWorkPresentationTime(video.currentTime)),
 				image: frame,
 				width: frame.width,
-				height: frame.height,
+				height: frame.height
 			});
 		}
 	}

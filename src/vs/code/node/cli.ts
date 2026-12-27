@@ -31,14 +31,16 @@ import { URI } from '../../base/common/uri.js';
 import { DeferredPromise } from '../../base/common/async.js';
 
 function shouldSpawnCliProcess(argv: NativeParsedArgs): boolean {
-	return !!argv['install-source']
-		|| !!argv['list-extensions']
-		|| !!argv['install-extension']
-		|| !!argv['uninstall-extension']
-		|| !!argv['update-extensions']
-		|| !!argv['locate-extension']
-		|| !!argv['add-mcp']
-		|| !!argv.telemetry;
+	return (
+		!!argv['install-source'] ||
+		!!argv['list-extensions'] ||
+		!!argv['install-extension'] ||
+		!!argv['uninstall-extension'] ||
+		!!argv['update-extensions'] ||
+		!!argv['locate-extension'] ||
+		!!argv['add-mcp'] ||
+		!!argv.telemetry
+	);
 }
 
 export async function main(argv: string[]): Promise<void> {
@@ -73,10 +75,11 @@ export async function main(argv: string[]): Promise<void> {
 				if (process.env['VSCODE_DEV']) {
 					tunnelProcess = spawn('cargo', ['run', '--', subcommand, ...tunnelArgs], { cwd: join(getAppRoot(), 'cli'), stdio, env });
 				} else {
-					const appPath = process.platform === 'darwin'
-						// ./Contents/MacOS/Code => ./Contents/Resources/app/bin/code-tunnel-insiders
-						? join(dirname(dirname(process.execPath)), 'Resources', 'app')
-						: dirname(process.execPath);
+					const appPath =
+						process.platform === 'darwin'
+							? // ./Contents/MacOS/Code => ./Contents/Resources/app/bin/code-tunnel-insiders
+								join(dirname(dirname(process.execPath)), 'Resources', 'app')
+							: dirname(process.execPath);
 					const tunnelCommand = join(appPath, 'bin', `${product.tunnelApplicationName}${isWindows ? '.exe' : ''}`);
 					tunnelProcess = spawn(tunnelCommand, [subcommand, ...tunnelArgs], { cwd: cwd(), stdio, env });
 				}
@@ -111,21 +114,29 @@ export async function main(argv: string[]): Promise<void> {
 		let file: string;
 		switch (args['locate-shell-integration-path']) {
 			// Usage: `[[ "$TERM_PROGRAM" == "vscode" ]] && . "$(code --locate-shell-integration-path bash)"`
-			case 'bash': file = 'shellIntegration-bash.sh'; break;
+			case 'bash':
+				file = 'shellIntegration-bash.sh';
+				break;
 			// Usage: `if ($env:TERM_PROGRAM -eq "vscode") { . "$(code --locate-shell-integration-path pwsh)" }`
-			case 'pwsh': file = 'shellIntegration.ps1'; break;
+			case 'pwsh':
+				file = 'shellIntegration.ps1';
+				break;
 			// Usage: `[[ "$TERM_PROGRAM" == "vscode" ]] && . "$(code --locate-shell-integration-path zsh)"`
-			case 'zsh': file = 'shellIntegration-rc.zsh'; break;
+			case 'zsh':
+				file = 'shellIntegration-rc.zsh';
+				break;
 			// Usage: `string match -q "$TERM_PROGRAM" "vscode"; and . (code --locate-shell-integration-path fish)`
-			case 'fish': file = 'shellIntegration.fish'; break;
-			default: throw new Error('Error using --locate-shell-integration-path: Invalid shell type');
+			case 'fish':
+				file = 'shellIntegration.fish';
+				break;
+			default:
+				throw new Error('Error using --locate-shell-integration-path: Invalid shell type');
 		}
 		console.log(join(getAppRoot(), 'out', 'vs', 'workbench', 'contrib', 'terminal', 'common', 'scripts', file));
 	}
 
 	// Extensions Management
 	else if (shouldSpawnCliProcess(args)) {
-
 		// We do not bundle `cliProcessMain.js` into this file because
 		// it is rather large and only needed for very few CLI operations.
 		// This has the downside that we need to know if we run OSS or
@@ -173,16 +184,20 @@ export async function main(argv: string[]): Promise<void> {
 
 		// Validate
 		if (
-			!source || !target || source === target ||				// make sure source and target are provided and are not the same
-			!isAbsolute(source) || !isAbsolute(target) ||			// make sure both source and target are absolute paths
-			!existsSync(source) || !statSync(source).isFile() ||	// make sure source exists as file
-			!existsSync(target) || !statSync(target).isFile()		// make sure target exists as file
+			!source ||
+			!target ||
+			source === target || // make sure source and target are provided and are not the same
+			!isAbsolute(source) ||
+			!isAbsolute(target) || // make sure both source and target are absolute paths
+			!existsSync(source) ||
+			!statSync(source).isFile() || // make sure source exists as file
+			!existsSync(target) ||
+			!statSync(target).isFile() // make sure target exists as file
 		) {
 			throw new Error('Using --file-write with invalid arguments.');
 		}
 
 		try {
-
 			// Check for readonly status and chmod if so if we are told so
 			let targetMode = 0;
 			let restoreMode = false;
@@ -260,7 +275,9 @@ export async function main(argv: string[]): Promise<void> {
 			addArg(argv, '--agents-user-data-dir', tempAgentsUserDataDir);
 			addArg(argv, '--agents-extensions-dir', tempAgentsExtensionsDir);
 
-			console.log(`State is temporarily stored. Relaunch this state with: ${product.applicationName} --user-data-dir "${tempUserDataDir}" --extensions-dir "${tempExtensionsDir}" --shared-data-dir "${tempSharedDataDir}" --agent-plugins-dir "${tempAgentPluginsDir}" --agents-user-data-dir "${tempAgentsUserDataDir}" --agents-extensions-dir "${tempAgentsExtensionsDir}"`);
+			console.log(
+				`State is temporarily stored. Relaunch this state with: ${product.applicationName} --user-data-dir "${tempUserDataDir}" --extensions-dir "${tempExtensionsDir}" --shared-data-dir "${tempSharedDataDir}" --agent-plugins-dir "${tempAgentPluginsDir}" --agents-user-data-dir "${tempAgentsUserDataDir}" --agents-extensions-dir "${tempAgentsExtensionsDir}"`
+			);
 		}
 
 		const hasReadStdinArg = args._.some(arg => arg === '-') || args.chat?._.some(arg => arg === '-');
@@ -272,7 +289,6 @@ export async function main(argv: string[]): Promise<void> {
 
 		let stdinFilePath: string | undefined;
 		if (hasStdinWithoutTty()) {
-
 			// Read from stdin: we require a single "-" argument to be passed in order to start reading from
 			// stdin. We do this because there is no reliable way to find out if data is piped to stdin. Just
 			// checking for stdin being connected to a TTY is not enough (https://github.com/microsoft/vscode/issues/40351)
@@ -284,7 +300,6 @@ export async function main(argv: string[]): Promise<void> {
 					const readFromStdinDone = new DeferredPromise<void>();
 					await readFromStdin(stdinFilePath, !!args.verbose, () => readFromStdinDone.complete());
 					if (!args.wait) {
-
 						// if `--wait` is not provided, we keep this process alive
 						// for at least as long as the stdin stream is open to
 						// ensure that we read all the data.
@@ -318,14 +333,15 @@ export async function main(argv: string[]): Promise<void> {
 					stdinFilePath = undefined;
 				}
 			} else {
-
 				// If the user pipes data via stdin but forgot to add the "-" argument, help by printing a message
 				// if we detect that data flows into via stdin after a certain timeout.
-				processCallbacks.push(_ => stdinDataListener(1000).then(dataReceived => {
-					if (dataReceived) {
-						console.log(buildStdinMessage(product.applicationName, !!args.chat));
-					}
-				}));
+				processCallbacks.push(_ =>
+					stdinDataListener(1000).then(dataReceived => {
+						if (dataReceived) {
+							console.log(buildStdinMessage(product.applicationName, !!args.chat));
+						}
+					})
+				);
 			}
 		}
 
@@ -364,11 +380,7 @@ export async function main(argv: string[]): Promise<void> {
 					childExitPromise = Event.toPromise(Event.fromNodeEventEmitter(child, 'exit'));
 				}
 				try {
-					await Promise.race([
-						whenDeleted(waitMarkerFilePath!),
-						Event.toPromise(Event.fromNodeEventEmitter(child, 'error')),
-						childExitPromise
-					]);
+					await Promise.race([whenDeleted(waitMarkerFilePath!), Event.toPromise(Event.fromNodeEventEmitter(child, 'error')), childExitPromise]);
 				} finally {
 					if (stdinFilePath) {
 						unlinkSync(stdinFilePath); // Make sure to delete the tmp stdin file if we have any
@@ -403,10 +415,8 @@ export async function main(argv: string[]): Promise<void> {
 			writeFileSync(filenamePrefix, argv.slice(-6).join('|'));
 
 			processCallbacks.push(async _child => {
-
 				class Profiler {
 					static async start(name: string, filenamePrefix: string, opts: { port: number; tries?: number; target?: (targets: Target[]) => Target }) {
-
 						let session: ProfilingSession;
 						try {
 							session = await startProfiling({ ...opts, host: profileHost });
@@ -471,7 +481,6 @@ export async function main(argv: string[]): Promise<void> {
 
 					// re-create the marker file to signal that profiling is done
 					writeFileSync(filenamePrefix, '');
-
 				} catch (e) {
 					console.error('Failed to profile startup. Make sure to quit Code first.');
 				}
@@ -522,7 +531,6 @@ export async function main(argv: string[]): Promise<void> {
 				// so we make it redirect those to temp files, and then use a logger to
 				// redirect the file output to the console
 				for (const outputType of args.verbose ? ['stdout', 'stderr'] : ['stdout']) {
-
 					// Tmp file to target output to
 					const tmpName = randomPath(tmpdir(), `code-${outputType}`);
 					writeFileSync(tmpName, '');
@@ -539,7 +547,14 @@ export async function main(argv: string[]): Promise<void> {
 								// but the watcher might still be reading data.
 								setTimeout(() => cts.dispose(true), 200);
 							});
-							await watchFileContents(tmpName, chunk => stream.write(chunk), () => { /* ignore */ }, cts.token);
+							await watchFileContents(
+								tmpName,
+								chunk => stream.write(chunk),
+								() => {
+									/* ignore */
+								},
+								cts.token
+							);
 						} finally {
 							unlinkSync(tmpName);
 						}

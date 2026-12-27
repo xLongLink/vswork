@@ -16,7 +16,12 @@ export interface ILinesDiffWithFallback {
 	readonly fallback: DiffFallbackReason | undefined;
 }
 
-export type LinesDiffWithFallbackComputer = (originalLines: string[], modifiedLines: string[], options: ILinesDiffComputerOptions, verify: boolean) => ILinesDiffWithFallback;
+export type LinesDiffWithFallbackComputer = (
+	originalLines: string[],
+	modifiedLines: string[],
+	options: ILinesDiffComputerOptions,
+	verify: boolean
+) => ILinesDiffWithFallback;
 
 /**
  * Resolves the requested diff algorithm. The returned function computes diffs synchronously, so callers must
@@ -28,7 +33,7 @@ export type LinesDiffWithFallbackComputer = (originalLines: string[], modifiedLi
  */
 export async function resolveLinesDiffComputerWithFallback(
 	algorithm: DiffAlgorithmName,
-	resolve: (algorithm: DiffAlgorithmName) => ILinesDiffComputer | Promise<ILinesDiffComputer>,
+	resolve: (algorithm: DiffAlgorithmName) => ILinesDiffComputer | Promise<ILinesDiffComputer>
 ): Promise<LinesDiffWithFallbackComputer> {
 	const isPackage = algorithm === 'advanced-external' || algorithm === 'advanced-wasm';
 	let computer: ILinesDiffComputer | undefined;
@@ -42,7 +47,7 @@ export async function resolveLinesDiffComputerWithFallback(
 	}
 
 	return (originalLines, modifiedLines, options, verify) => {
-		const verifyDiff = (diff: LinesDiff) => verify ? verifyLinesDiff(diff, originalLines, modifiedLines, options.ignoreTrimWhitespace) : undefined;
+		const verifyDiff = (diff: LinesDiff) => (verify ? verifyLinesDiff(diff, originalLines, modifiedLines, options.ignoreTrimWhitespace) : undefined);
 		const computeBuiltin = (fallback: DiffFallbackReason): ILinesDiffWithFallback => {
 			const result = linesDiffComputers.getDefault().computeDiff(originalLines, modifiedLines, options);
 			return { result, validity: verifyDiff(result), fallback };

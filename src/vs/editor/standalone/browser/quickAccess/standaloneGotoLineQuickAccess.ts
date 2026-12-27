@@ -17,7 +17,6 @@ import { IQuickInputService } from '../../../../platform/quickinput/common/quick
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 
 export class StandaloneGotoLineQuickAccessProvider extends AbstractGotoLineQuickAccessProvider {
-
 	protected readonly onDidActiveTextEditorControlChange = Event.None;
 
 	constructor(
@@ -33,7 +32,6 @@ export class StandaloneGotoLineQuickAccessProvider extends AbstractGotoLineQuick
 }
 
 export class GotoLineAction extends EditorAction {
-
 	static readonly ID = 'editor.action.gotoLine';
 
 	constructor() {
@@ -65,7 +63,6 @@ Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess).registerQuickAccessPro
 });
 
 class GotoOffsetAction extends EditorAction {
-
 	static readonly ID = 'editor.action.gotoOffset';
 
 	constructor() {
@@ -73,7 +70,7 @@ class GotoOffsetAction extends EditorAction {
 			id: GotoOffsetAction.ID,
 			label: GoToLineNLS.gotoOffsetActionLabel,
 			alias: 'Go to Offset...',
-			precondition: undefined,
+			precondition: undefined
 		});
 	}
 
@@ -89,4 +86,3 @@ Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess).registerQuickAccessPro
 	prefix: StandaloneGotoLineQuickAccessProvider.GO_TO_OFFSET_PREFIX,
 	helpEntries: [{ description: GoToLineNLS.gotoOffsetActionLabel, commandId: GotoOffsetAction.ID }]
 });
-

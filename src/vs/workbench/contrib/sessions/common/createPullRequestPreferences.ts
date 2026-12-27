@@ -25,8 +25,8 @@ export class CreatePullRequestPreferences {
 
 	constructor(
 		private readonly storageService: IStorageService,
-		private readonly logService: ILogService,
-	) { }
+		private readonly logService: ILogService
+	) {}
 
 	read(): ICreatePullRequestPreferences {
 		let stored: ICreatePullRequestPreferences | undefined;
@@ -41,7 +41,12 @@ export class CreatePullRequestPreferences {
 	}
 
 	update(change: ICreatePullRequestPreferences): void {
-		this.storageService.store(CreatePullRequestPreferences.storageKey, this.validate({ ...this.read(), ...change }), StorageScope.PROFILE, StorageTarget.MACHINE);
+		this.storageService.store(
+			CreatePullRequestPreferences.storageKey,
+			this.validate({ ...this.read(), ...change }),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 	}
 
 	private validate(stored: ICreatePullRequestPreferences | undefined): ICreatePullRequestPreferences {
@@ -52,28 +57,43 @@ export class CreatePullRequestPreferences {
 		const autopilot = stored.autopilotOptions;
 		return {
 			...(typeof stored.draft === 'boolean' ? { draft: stored.draft } : {}),
-			...(stored.mergeMode === 'manual' || stored.mergeMode === 'agent' || stored.mergeMode === 'autopilot' || stored.mergeMode === 'auto' ? { mergeMode: stored.mergeMode } : {}),
-			...(stored.mergeMethod === 'MERGE' || stored.mergeMethod === 'SQUASH' || stored.mergeMethod === 'REBASE' ? { mergeMethod: stored.mergeMethod } : {}),
+			...(stored.mergeMode === 'manual' || stored.mergeMode === 'agent' || stored.mergeMode === 'autopilot' || stored.mergeMode === 'auto'
+				? { mergeMode: stored.mergeMode }
+				: {}),
+			...(stored.mergeMethod === 'MERGE' || stored.mergeMethod === 'SQUASH' || stored.mergeMethod === 'REBASE'
+				? { mergeMethod: stored.mergeMethod }
+				: {}),
 			...(stored.primaryAction === 'create' || stored.primaryAction === 'sendToChat' ? { primaryAction: stored.primaryAction } : {}),
-			...(agent && typeof agent.addressReviews === 'boolean' && typeof agent.fixCI === 'boolean' && typeof agent.resolveConflicts === 'boolean'
-				&& (agent.mergePullRequest === 'never' || agent.mergePullRequest === 'ifUnchanged' || agent.mergePullRequest === 'always') ? {
-				agentMergeOptions: {
-					addressReviews: agent.addressReviews,
-					fixCI: agent.fixCI,
-					resolveConflicts: agent.resolveConflicts,
-					mergePullRequest: agent.mergePullRequest,
-				},
-			} : {}),
-			...(autopilot && typeof autopilot.addressReviews === 'boolean' && typeof autopilot.fixCI === 'boolean' && typeof autopilot.resolveConflicts === 'boolean'
-				&& typeof autopilot.markReady === 'boolean' && (autopilot.merge === 'never' || autopilot.merge === 'ifUnchanged' || autopilot.merge === 'always') ? {
-				autopilotOptions: {
-					addressReviews: autopilot.addressReviews,
-					fixCI: autopilot.fixCI,
-					resolveConflicts: autopilot.resolveConflicts,
-					markReady: autopilot.markReady,
-					merge: autopilot.merge,
-				},
-			} : {}),
+			...(agent &&
+			typeof agent.addressReviews === 'boolean' &&
+			typeof agent.fixCI === 'boolean' &&
+			typeof agent.resolveConflicts === 'boolean' &&
+			(agent.mergePullRequest === 'never' || agent.mergePullRequest === 'ifUnchanged' || agent.mergePullRequest === 'always')
+				? {
+						agentMergeOptions: {
+							addressReviews: agent.addressReviews,
+							fixCI: agent.fixCI,
+							resolveConflicts: agent.resolveConflicts,
+							mergePullRequest: agent.mergePullRequest
+						}
+					}
+				: {}),
+			...(autopilot &&
+			typeof autopilot.addressReviews === 'boolean' &&
+			typeof autopilot.fixCI === 'boolean' &&
+			typeof autopilot.resolveConflicts === 'boolean' &&
+			typeof autopilot.markReady === 'boolean' &&
+			(autopilot.merge === 'never' || autopilot.merge === 'ifUnchanged' || autopilot.merge === 'always')
+				? {
+						autopilotOptions: {
+							addressReviews: autopilot.addressReviews,
+							fixCI: autopilot.fixCI,
+							resolveConflicts: autopilot.resolveConflicts,
+							markReady: autopilot.markReady,
+							merge: autopilot.merge
+						}
+					}
+				: {})
 		};
 	}
 }

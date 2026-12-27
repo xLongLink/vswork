@@ -80,57 +80,63 @@ suite('ResourcePool', () => {
 		assert.ok(b.isDisposed, 'idle item should be disposed');
 	});
 
-	test('trimming disposes excess idle items after delay', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const pool = createPool({ maxIdleSize: 1, trimIdleDelay: 50 });
+	test('trimming disposes excess idle items after delay', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const pool = createPool({ maxIdleSize: 1, trimIdleDelay: 50 });
 
-		const a = pool.get();
-		const b = pool.get();
-		const c = pool.get();
-		pool.release(a);
-		pool.release(b);
-		pool.release(c);
+			const a = pool.get();
+			const b = pool.get();
+			const c = pool.get();
+			pool.release(a);
+			pool.release(b);
+			pool.release(c);
 
-		assert.ok(!a.isDisposed);
-		assert.ok(!b.isDisposed);
-		assert.ok(!c.isDisposed);
+			assert.ok(!a.isDisposed);
+			assert.ok(!b.isDisposed);
+			assert.ok(!c.isDisposed);
 
-		await timeout(100);
+			await timeout(100);
 
-		const disposedCount = [a, b, c].filter(x => x.isDisposed).length;
-		assert.strictEqual(disposedCount, 2, 'should dispose 2 excess items');
-	}));
+			const disposedCount = [a, b, c].filter(x => x.isDisposed).length;
+			assert.strictEqual(disposedCount, 2, 'should dispose 2 excess items');
+		}));
 
-	test('trim timer is debounced on rapid releases', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const pool = createPool({ maxIdleSize: 0, trimIdleDelay: 100 });
+	test('trim timer is debounced on rapid releases', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const pool = createPool({ maxIdleSize: 0, trimIdleDelay: 100 });
 
-		const a = pool.get();
-		pool.release(a);
-		assert.ok(!a.isDisposed, 'should not be disposed immediately');
+			const a = pool.get();
+			pool.release(a);
+			assert.ok(!a.isDisposed, 'should not be disposed immediately');
 
-		const b = pool.get();
-		pool.release(b);
+			const b = pool.get();
+			pool.release(b);
 
-		await timeout(50);
-		assert.ok(!a.isDisposed, 'should not be disposed yet (timer was debounced)');
+			await timeout(50);
+			assert.ok(!a.isDisposed, 'should not be disposed yet (timer was debounced)');
 
-		await timeout(100);
-		assert.ok(a.isDisposed, 'should be disposed after debounce completes');
-	}));
+			await timeout(100);
+			assert.ok(a.isDisposed, 'should be disposed after debounce completes');
+		}));
 
-	test('no trimming when maxIdleSize is not set', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const pool = createPool();
+	test('no trimming when maxIdleSize is not set', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const pool = createPool();
 
-		const items = [];
-		for (let i = 0; i < 10; i++) {
-			items.push(pool.get());
-		}
-		for (const item of items) {
-			pool.release(item);
-		}
+			const items = [];
+			for (let i = 0; i < 10; i++) {
+				items.push(pool.get());
+			}
+			for (const item of items) {
+				pool.release(item);
+			}
 
-		await timeout(50);
-		assert.ok(items.every(i => !i.isDisposed), 'no items should be disposed without maxIdleSize');
-	}));
+			await timeout(50);
+			assert.ok(
+				items.every(i => !i.isDisposed),
+				'no items should be disposed without maxIdleSize'
+			);
+		}));
 });
 
 suite('KeyedResourcePool', () => {
@@ -249,36 +255,38 @@ suite('KeyedResourcePool', () => {
 		assert.ok(b.isDisposed);
 	});
 
-	test('trimming disposes excess idle items', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const pool = createPool({ maxIdleSize: 1, trimIdleDelay: 50 });
+	test('trimming disposes excess idle items', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const pool = createPool({ maxIdleSize: 1, trimIdleDelay: 50 });
 
-		const a = pool.get('a');
-		const b = pool.get('b');
-		const c = pool.get('c');
-		pool.release(a, 'a');
-		pool.release(b, 'b');
-		pool.release(c, 'c');
+			const a = pool.get('a');
+			const b = pool.get('b');
+			const c = pool.get('c');
+			pool.release(a, 'a');
+			pool.release(b, 'b');
+			pool.release(c, 'c');
 
-		await timeout(100);
+			await timeout(100);
 
-		const disposedCount = [a, b, c].filter(x => x.isDisposed).length;
-		assert.strictEqual(disposedCount, 2, 'should dispose 2 excess items');
-	}));
+			const disposedCount = [a, b, c].filter(x => x.isDisposed).length;
+			assert.strictEqual(disposedCount, 2, 'should dispose 2 excess items');
+		}));
 
-	test('trimming cleans up key associations for disposed items', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const pool = createPool({ maxIdleSize: 0, trimIdleDelay: 50 });
+	test('trimming cleans up key associations for disposed items', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const pool = createPool({ maxIdleSize: 0, trimIdleDelay: 50 });
 
-		const a = pool.get('key1');
-		pool.release(a, 'key1');
+			const a = pool.get('key1');
+			pool.release(a, 'key1');
 
-		await timeout(100);
+			await timeout(100);
 
-		assert.ok(a.isDisposed);
+			assert.ok(a.isDisposed);
 
-		const b = pool.get('key1');
-		assert.notStrictEqual(a, b, 'should create new item since keyed item was trimmed');
-		assert.strictEqual(createCount, 2);
-	}));
+			const b = pool.get('key1');
+			assert.notStrictEqual(a, b, 'should create new item since keyed item was trimmed');
+			assert.strictEqual(createCount, 2);
+		}));
 
 	test('repeated key reassignment does not grow stale associations', () => {
 		const pool = createPool();

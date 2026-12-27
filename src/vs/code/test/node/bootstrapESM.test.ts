@@ -37,13 +37,18 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 		fixtureDirectory = await mkdtemp(join(tmpdir(), 'vscode-bootstrap-esm-'));
 		fixturePath = join(fixtureDirectory, 'fixture.mjs');
 		reentrantHookPath = join(fixtureDirectory, 'reentrant-hook.mjs');
-		await writeFile(join(fixtureDirectory, 'required-esm.mjs'), `
+		await writeFile(
+			join(fixtureDirectory, 'required-esm.mjs'),
+			`
 			import fs from 'fs';
 			import originalFs from 'original-fs';
 
 			export const usesOriginalFs = fs === originalFs;
-		`);
-		await writeFile(reentrantHookPath, `
+		`
+		);
+		await writeFile(
+			reentrantHookPath,
+			`
 			import { createRequire, registerHooks } from 'node:module';
 
 			const require = createRequire(import.meta.url);
@@ -57,8 +62,11 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 					return nextResolve(specifier, context);
 				}
 			});
-		`);
-		await writeFile(fixturePath, `
+		`
+		);
+		await writeFile(
+			fixturePath,
+			`
 			import fs from 'fs';
 			import originalFs from 'original-fs';
 			import { createRequire } from 'node:module';
@@ -73,7 +81,8 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 				esmUsesOriginalFs: fs === originalFs,
 				requiredESMUsesOriginalFs: requiredESM.usesOriginalFs
 			}));
-		`);
+		`
+		);
 
 		const outRoot = join(dirname(fileURLToPath(import.meta.url)), '../../../../');
 		const packagedAppRoot = join(fixtureDirectory, 'resources', 'app');
@@ -85,7 +94,7 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 			copyFile(join(outRoot, 'bootstrap-node.js'), join(packagedOutRoot, 'bootstrap-node.js')),
 			copyFile(join(outRoot, 'vs', 'base', 'common', 'performance.js'), join(packagedOutRoot, 'vs', 'base', 'common', 'performance.js')),
 			writeFile(join(packagedAppRoot, 'product.json'), '{}'),
-			writeFile(join(packagedAppRoot, 'package.json'), '{"type":"module"}'),
+			writeFile(join(packagedAppRoot, 'package.json'), '{"type":"module"}')
 		]);
 
 		const archiveSource = join(fixtureDirectory, 'archive-source');
@@ -96,14 +105,17 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 
 		const collisionPackageRoot = join(archiveSource, 'cache-collision');
 		await mkdir(collisionPackageRoot, { recursive: true });
-		await writeFile(join(collisionPackageRoot, 'package.json'), JSON.stringify({
-			name: 'cache-collision',
-			type: 'module',
-			exports: {
-				type: './condition.js',
-				default: './attribute.json'
-			}
-		}));
+		await writeFile(
+			join(collisionPackageRoot, 'package.json'),
+			JSON.stringify({
+				name: 'cache-collision',
+				type: 'module',
+				exports: {
+					type: './condition.js',
+					default: './attribute.json'
+				}
+			})
+		);
 		await writeFile(join(collisionPackageRoot, 'condition.js'), 'export const value = "condition";');
 		await writeFile(join(collisionPackageRoot, 'attribute.json'), '{"value":"attribute"}');
 
@@ -115,15 +127,23 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 		packagedBootstrapPath = join(packagedOutRoot, 'bootstrap-esm.js');
 		packagedTracePath = join(fixtureDirectory, 'asar-trace.log');
 		packagedCollisionTracePath = join(fixtureDirectory, 'asar-collision-trace.log');
-		await writeFile(join(packagedOutRoot, 'cache-parent-a.mjs'), `
+		await writeFile(
+			join(packagedOutRoot, 'cache-parent-a.mjs'),
+			`
 			export const first = () => import('cache-test');
 			export const second = () => import('cache-test');
-		`);
-		await writeFile(join(packagedOutRoot, 'cache-parent-b.mjs'), `
+		`
+		);
+		await writeFile(
+			join(packagedOutRoot, 'cache-parent-b.mjs'),
+			`
 			export const first = () => import('cache-test');
 			export const second = () => import('cache-test');
-		`);
-		await writeFile(packagedFixturePath, `
+		`
+		);
+		await writeFile(
+			packagedFixturePath,
+			`
 			const firstParent = await import('./cache-parent-a.mjs');
 			const secondParent = await import('./cache-parent-b.mjs');
 			const modules = await Promise.all([
@@ -133,8 +153,11 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 				secondParent.second()
 			]);
 			process.stdout.write(JSON.stringify(modules.map(module => module.value)));
-		`);
-		await writeFile(packagedCollisionFixturePath, `
+		`
+		);
+		await writeFile(
+			packagedCollisionFixturePath,
+			`
 			import { registerHooks } from 'node:module';
 
 			let first = true;
@@ -154,7 +177,8 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 			const conditional = await import('cache-collision');
 			const attributed = await import('cache-collision', { with: { type: 'json' } });
 			process.stdout.write(JSON.stringify([conditional.value, attributed.default.value]));
-		`);
+		`
+		);
 	});
 
 	suiteTeardown(async () => {
@@ -171,13 +195,7 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 	for (const condition of [undefined, 'require', 'import']) {
 		test(`preserves ESM and CommonJS fs behavior with the ${condition ? `"${condition}" user condition` : 'default conditions'}`, async () => {
 			const bootstrapPath = join(dirname(fileURLToPath(import.meta.url)), '../../../../bootstrap-esm.js');
-			const args = [
-				'--import',
-				pathToFileURL(reentrantHookPath).href,
-				'--import',
-				pathToFileURL(bootstrapPath).href,
-				fixturePath
-			];
+			const args = ['--import', pathToFileURL(reentrantHookPath).href, '--import', pathToFileURL(bootstrapPath).href, fixturePath];
 			const env: NodeJS.ProcessEnv = {
 				...process.env,
 				ELECTRON_RUN_AS_NODE: '1',
@@ -208,24 +226,23 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 		delete env.NODE_OPTIONS;
 		delete env.VSCODE_DEV;
 
-		const { stdout } = await execFileAsync(process.execPath, [
-			'--import',
-			pathToFileURL(packagedBootstrapPath).href,
-			packagedFixturePath
-		], { env });
+		const { stdout } = await execFileAsync(process.execPath, ['--import', pathToFileURL(packagedBootstrapPath).href, packagedFixturePath], { env });
 		const trace = await readFile(packagedTracePath, 'utf8');
 
-		assert.deepStrictEqual({
-			values: JSON.parse(stdout),
-			resolveCount: trace.match(/resolve "cache-test"/g)?.length,
-			archiveLookupCount: trace.match(/archive pkg\.json/g)?.length,
-			cacheHitCount: trace.match(/cache ->/g)?.length,
-		}, {
-			values: [1, 1, 1, 1],
-			resolveCount: 4,
-			archiveLookupCount: 2,
-			cacheHitCount: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				values: JSON.parse(stdout),
+				resolveCount: trace.match(/resolve "cache-test"/g)?.length,
+				archiveLookupCount: trace.match(/archive pkg\.json/g)?.length,
+				cacheHitCount: trace.match(/cache ->/g)?.length
+			},
+			{
+				values: [1, 1, 1, 1],
+				resolveCount: 4,
+				archiveLookupCount: 2,
+				cacheHitCount: 2
+			}
+		);
 	});
 
 	test('distinguishes conditions from import attributes in the resolution cache', async () => {
@@ -237,23 +254,24 @@ const { createPackage, uncache } = nodeRequire('asar') as {
 		delete env.NODE_OPTIONS;
 		delete env.VSCODE_DEV;
 
-		const { stdout } = await execFileAsync(process.execPath, [
-			'--import',
-			pathToFileURL(packagedBootstrapPath).href,
-			packagedCollisionFixturePath
-		], { env });
+		const { stdout } = await execFileAsync(process.execPath, ['--import', pathToFileURL(packagedBootstrapPath).href, packagedCollisionFixturePath], {
+			env
+		});
 		const trace = await readFile(packagedCollisionTracePath, 'utf8');
 
-		assert.deepStrictEqual({
-			values: JSON.parse(stdout),
-			resolveCount: trace.match(/resolve "cache-collision"/g)?.length,
-			archiveLookupCount: trace.match(/archive pkg\.json/g)?.length,
-			cacheHitCount: trace.match(/cache ->/g)?.length ?? 0,
-		}, {
-			values: ['condition', 'attribute'],
-			resolveCount: 2,
-			archiveLookupCount: 2,
-			cacheHitCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				values: JSON.parse(stdout),
+				resolveCount: trace.match(/resolve "cache-collision"/g)?.length,
+				archiveLookupCount: trace.match(/archive pkg\.json/g)?.length,
+				cacheHitCount: trace.match(/cache ->/g)?.length ?? 0
+			},
+			{
+				values: ['condition', 'attribute'],
+				resolveCount: 2,
+				archiveLookupCount: 2,
+				cacheHitCount: 0
+			}
+		);
 	});
 });

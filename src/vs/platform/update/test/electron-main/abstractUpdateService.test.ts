@@ -31,7 +31,7 @@ class TestMeteredConnectionService extends Disposable implements IMeteredConnect
 
 	constructor(
 		public isConnectionMetered: boolean,
-		readonly whenConnectionStateInitialized?: Promise<void>,
+		readonly whenConnectionStateInitialized?: Promise<void>
 	) {
 		super();
 	}
@@ -43,34 +43,51 @@ class TestMeteredConnectionService extends Disposable implements IMeteredConnect
 }
 
 class TestUpdateService extends AbstractUpdateService {
-
 	private readonly _initialized = new DeferredPromise<void>();
-	get whenInitialized(): Promise<void> { return this._initialized.p; }
+	get whenInitialized(): Promise<void> {
+		return this._initialized.p;
+	}
 	private readonly _postInitializeStarted = new DeferredPromise<void>();
-	get whenPostInitializeStarted(): Promise<void> { return this._postInitializeStarted.p; }
+	get whenPostInitializeStarted(): Promise<void> {
+		return this._postInitializeStarted.p;
+	}
 	private _postInitializeGate: Promise<void> | undefined;
-	blockPostInitialize(gate: Promise<void>): void { this._postInitializeGate = gate; }
+	blockPostInitialize(gate: Promise<void>): void {
+		this._postInitializeGate = gate;
+	}
 
 	private _checkCount = 0;
-	get checkCount(): number { return this._checkCount; }
+	get checkCount(): number {
+		return this._checkCount;
+	}
 
 	private _cancelCount = 0;
-	get cancelCount(): number { return this._cancelCount; }
+	get cancelCount(): number {
+		return this._cancelCount;
+	}
 
 	private _downloadCount = 0;
-	get downloadCount(): number { return this._downloadCount; }
+	get downloadCount(): number {
+		return this._downloadCount;
+	}
 	private _latestVersionResult: Promise<boolean | undefined> | undefined;
-	setLatestVersionResult(result: Promise<boolean | undefined>): void { this._latestVersionResult = result; }
+	setLatestVersionResult(result: Promise<boolean | undefined>): void {
+		this._latestVersionResult = result;
+	}
 	deferDownload(update: IUpdate, explicit: boolean): boolean {
 		return this.deferAutomaticDownload(update, explicit);
 	}
 
 	/** When set, `cancelUpdate` blocks on this promise so tests can observe the transient Cancelling state. */
 	private _cancelGate: Promise<void> | undefined;
-	blockCancelUpdate(gate: Promise<void>): void { this._cancelGate = gate; }
+	blockCancelUpdate(gate: Promise<void>): void {
+		this._cancelGate = gate;
+	}
 
 	/** Forces the service into a given state so tests can exercise cancellation from a cancellable state. */
-	forceState(state: State, options?: { deferred?: boolean }): void { this.setState(state, options); }
+	forceState(state: State, options?: { deferred?: boolean }): void {
+		this.setState(state, options);
+	}
 
 	feedUrl: string | undefined = 'https://update.example/feed';
 
@@ -117,7 +134,6 @@ class TestUpdateService extends AbstractUpdateService {
 }
 
 suite('AbstractUpdateService', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class PolicyTestConfigurationService extends TestConfigurationService {
@@ -144,14 +160,25 @@ suite('AbstractUpdateService', () => {
 	let requestCount: number;
 	let meteredConnectionService: TestMeteredConnectionService;
 
-	function createService(mode: string, options?: { isBuilt?: boolean; disableUpdates?: boolean; updateUrl?: string; isConnectionMetered?: boolean; meteredConnectionInitialization?: Promise<void>; postInitializeGate?: Promise<void>; supportsUpdateOverwrite?: boolean }): TestUpdateService {
+	function createService(
+		mode: string,
+		options?: {
+			isBuilt?: boolean;
+			disableUpdates?: boolean;
+			updateUrl?: string;
+			isConnectionMetered?: boolean;
+			meteredConnectionInitialization?: Promise<void>;
+			postInitializeGate?: Promise<void>;
+			supportsUpdateOverwrite?: boolean;
+		}
+	): TestUpdateService {
 		configurationService = new PolicyTestConfigurationService();
 		configurationService.setUserConfiguration('update.mode', mode);
 		requestCount = 0;
 
 		const lifecycleMainService = {
 			when: () => Promise.resolve(),
-			setRelaunchHandler: () => { },
+			setRelaunchHandler: () => {},
 			quit: () => Promise.resolve(false),
 			onWillShutdown: Event.None
 		} as unknown as ILifecycleMainService;
@@ -179,7 +206,7 @@ suite('AbstractUpdateService', () => {
 		const applicationStorageMainService = {
 			whenReady: Promise.resolve(),
 			get: () => undefined,
-			store: () => { }
+			store: () => {}
 		} as unknown as IApplicationStorageMainService;
 
 		meteredConnectionService = store.add(new TestMeteredConnectionService(options?.isConnectionMetered ?? false, options?.meteredConnectionInitialization));
@@ -343,15 +370,18 @@ suite('AbstractUpdateService', () => {
 		meteredConnectionService.setIsConnectionMetered(false);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			checkCount: service.checkCount,
-			downloadCount: service.downloadCount,
-			requestCount,
-		}, {
-			checkCount: 1,
-			downloadCount: 1,
-			requestCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				checkCount: service.checkCount,
+				downloadCount: service.downloadCount,
+				requestCount
+			},
+			{
+				checkCount: 1,
+				downloadCount: 1,
+				requestCount: 1
+			}
+		);
 	});
 
 	test('automatic checks resume when the connection is no longer metered', async () => {
@@ -403,19 +433,24 @@ suite('AbstractUpdateService', () => {
 		meteredConnectionService.setIsConnectionMetered(false);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			downloadsWithoutDeferredIntent,
-			downloadsAfterDeferredIntent: service.downloadCount,
-		}, {
-			downloadsWithoutDeferredIntent: 0,
-			downloadsAfterDeferredIntent: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				downloadsWithoutDeferredIntent,
+				downloadsAfterDeferredIntent: service.downloadCount
+			},
+			{
+				downloadsWithoutDeferredIntent: 0,
+				downloadsAfterDeferredIntent: 1
+			}
+		);
 	});
 
 	test('resumes an automatic download deferred after an update check', async () => {
 		const service = createService('default', { isConnectionMetered: true });
 		await service.whenInitialized;
-		service.forceState(State.AvailableForDownload({ version: '1.1.0', productVersion: '1.1.0', url: 'https://update.example/download' }), { deferred: true });
+		service.forceState(State.AvailableForDownload({ version: '1.1.0', productVersion: '1.1.0', url: 'https://update.example/download' }), {
+			deferred: true
+		});
 
 		meteredConnectionService.setIsConnectionMetered(false);
 		await timeout(0);
@@ -431,11 +466,14 @@ suite('AbstractUpdateService', () => {
 
 		meteredConnectionService.setIsConnectionMetered(true);
 		const deferred = service.deferDownload(update, false);
-		assert.deepStrictEqual({ deferred, state: service.state.type, downloadCount: service.downloadCount }, {
-			deferred: true,
-			state: StateType.AvailableForDownload,
-			downloadCount: 0,
-		});
+		assert.deepStrictEqual(
+			{ deferred, state: service.state.type, downloadCount: service.downloadCount },
+			{
+				deferred: true,
+				state: StateType.AvailableForDownload,
+				downloadCount: 0
+			}
+		);
 
 		meteredConnectionService.setIsConnectionMetered(false);
 		await timeout(0);
@@ -445,7 +483,9 @@ suite('AbstractUpdateService', () => {
 	test('resumes deferred work when automatic mode is re-enabled while unmetered', async () => {
 		const service = createService('manual', { isConnectionMetered: true });
 		await service.whenInitialized;
-		service.forceState(State.AvailableForDownload({ version: '1.1.0', productVersion: '1.1.0', url: 'https://update.example/download' }), { deferred: true });
+		service.forceState(State.AvailableForDownload({ version: '1.1.0', productVersion: '1.1.0', url: 'https://update.example/download' }), {
+			deferred: true
+		});
 
 		meteredConnectionService.setIsConnectionMetered(false);
 		await timeout(0);
@@ -518,7 +558,7 @@ suite('AbstractUpdateService', () => {
 
 			assert.deepStrictEqual(results, {
 				unattended: { checkCount: 0, state: StateType.Restarting },
-				explicit: { checkCount: 1, state: StateType.Overwriting },
+				explicit: { checkCount: 1, state: StateType.Overwriting }
 			});
 		} finally {
 			clock.restore();

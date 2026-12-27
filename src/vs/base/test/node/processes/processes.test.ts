@@ -21,13 +21,15 @@ suite('killTree', () => {
 	}
 
 	teardown(async () => {
-		await Promise.all(children.splice(0).map(async child => {
-			if (child.exitCode === null && child.signalCode === null) {
-				const exited = once(child, 'exit');
-				child.kill('SIGKILL');
-				await exited;
-			}
-		}));
+		await Promise.all(
+			children.splice(0).map(async child => {
+				if (child.exitCode === null && child.signalCode === null) {
+					const exited = once(child, 'exit');
+					child.kill('SIGKILL');
+					await exited;
+				}
+			})
+		);
 	});
 
 	test('resolves when the process exits on its own before taskkill reaches it', async () => {
@@ -37,7 +39,7 @@ suite('killTree', () => {
 		const output = [
 			`SUCCESS: The process with PID 1228 (child process of PID ${pid}) has been terminated.`,
 			`ERROR: The process with PID ${pid} (child process of PID ${process.pid}) could not be terminated.`,
-			'Reason: There is no running instance of the task.',
+			'Reason: There is no running instance of the task.'
 		].join('\r\n');
 		const taskkill = `
 			setTimeout(() => process.exit(1), 5000).unref();
@@ -51,23 +53,38 @@ suite('killTree', () => {
 					process.exitCode = 255;
 				}
 			}, 10);`;
-		await killTree(pid, true, message => messages.push(message), () => spawnNode(taskkill));
+		await killTree(
+			pid,
+			true,
+			message => messages.push(message),
+			() => spawnNode(taskkill)
+		);
 		assert.deepStrictEqual(messages, [
-			`killTree: ignoring termination command failure for root PID ${pid}, which is no longer running (exit code: 255, signal: null): ${output}`,
+			`killTree: ignoring termination command failure for root PID ${pid}, which is no longer running (exit code: 255, signal: null): ${output}`
 		]);
 	});
 
 	test('does not log successful termination commands', async () => {
 		const messages: string[] = [];
-		await killTree(process.pid, true, message => messages.push(message), () => spawnNode('process.exitCode = 0'));
+		await killTree(
+			process.pid,
+			true,
+			message => messages.push(message),
+			() => spawnNode('process.exitCode = 0')
+		);
 		assert.deepStrictEqual(messages, []);
 	});
 
 	test('rejects without logging when the root is still running', async () => {
 		const messages: string[] = [];
 		await assert.rejects(
-			killTree(process.pid, true, message => messages.push(message), () => spawnNode('process.stderr.write("termination failed"); process.exitCode = 1')),
-			{ message: 'taskkill exited with code 1: termination failed' },
+			killTree(
+				process.pid,
+				true,
+				message => messages.push(message),
+				() => spawnNode('process.stderr.write("termination failed"); process.exitCode = 1')
+			),
+			{ message: 'taskkill exited with code 1: termination failed' }
 		);
 		assert.deepStrictEqual(messages, []);
 	});
@@ -75,15 +92,30 @@ suite('killTree', () => {
 	test('rejects without logging when spawning the terminator fails', async () => {
 		const messages: string[] = [];
 		const error = new Error('Could not spawn terminator');
-		await assert.rejects(killTree(process.pid, true, message => messages.push(message), () => { throw error; }), error);
+		await assert.rejects(
+			killTree(
+				process.pid,
+				true,
+				message => messages.push(message),
+				() => {
+					throw error;
+				}
+			),
+			error
+		);
 		assert.deepStrictEqual(messages, []);
 	});
 
 	test('rejects without logging when the terminator emits an error', async () => {
 		const messages: string[] = [];
 		await assert.rejects(
-			killTree(process.pid, true, message => messages.push(message), () => spawn(`${process.execPath}.missing-killTree-test`, [], { stdio: ['ignore', 'pipe', 'pipe'] })),
-			{ code: 'ENOENT' },
+			killTree(
+				process.pid,
+				true,
+				message => messages.push(message),
+				() => spawn(`${process.execPath}.missing-killTree-test`, [], { stdio: ['ignore', 'pipe', 'pipe'] })
+			),
+			{ code: 'ENOENT' }
 		);
 		assert.deepStrictEqual(messages, []);
 	});
@@ -92,9 +124,14 @@ suite('killTree', () => {
 		const target = spawnNode('');
 		await once(target, 'exit');
 		const messages: string[] = [];
-		await killTree(target.pid!, true, message => messages.push(message), () => spawnNode('process.stderr.write("termination failed"); process.exitCode = 1'));
+		await killTree(
+			target.pid!,
+			true,
+			message => messages.push(message),
+			() => spawnNode('process.stderr.write("termination failed"); process.exitCode = 1')
+		);
 		assert.deepStrictEqual(messages, [
-			`killTree: ignoring termination command failure for root PID ${target.pid}, which is no longer running (exit code: 1, signal: null): termination failed`,
+			`killTree: ignoring termination command failure for root PID ${target.pid}, which is no longer running (exit code: 1, signal: null): termination failed`
 		]);
 	});
 
@@ -102,13 +139,18 @@ suite('killTree', () => {
 		const target = spawnNode('');
 		await once(target, 'exit');
 		const messages: string[] = [];
-		await killTree(target.pid!, true, message => messages.push(message), () => {
-			const terminator = spawnNode('setTimeout(() => process.exit(0), 10000)');
-			terminator.once('spawn', () => terminator.kill('SIGTERM'));
-			return terminator;
-		});
+		await killTree(
+			target.pid!,
+			true,
+			message => messages.push(message),
+			() => {
+				const terminator = spawnNode('setTimeout(() => process.exit(0), 10000)');
+				terminator.once('spawn', () => terminator.kill('SIGTERM'));
+				return terminator;
+			}
+		);
 		assert.deepStrictEqual(messages, [
-			`killTree: ignoring termination command failure for root PID ${target.pid}, which is no longer running (exit code: null, signal: SIGTERM): `,
+			`killTree: ignoring termination command failure for root PID ${target.pid}, which is no longer running (exit code: null, signal: SIGTERM): `
 		]);
 	});
 
@@ -116,6 +158,16 @@ suite('killTree', () => {
 		const target = spawnNode('');
 		await once(target, 'exit');
 		const error = new Error('Logging failed');
-		await assert.rejects(killTree(target.pid!, true, () => { throw error; }, () => spawnNode('process.exitCode = 255')), error);
+		await assert.rejects(
+			killTree(
+				target.pid!,
+				true,
+				() => {
+					throw error;
+				},
+				() => spawnNode('process.exitCode = 255')
+			),
+			error
+		);
 	});
 });

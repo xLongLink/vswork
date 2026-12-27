@@ -5,12 +5,7 @@
 
 export type CustomizationDiscoveryType = 'skill' | 'mcp' | 'plugin' | 'canvas';
 
-const typeOrder = [
-	'skill',
-	'mcp',
-	'plugin',
-	'canvas',
-] as const;
+const typeOrder = ['skill', 'mcp', 'plugin', 'canvas'] as const;
 
 const typeAliases = new Map<string, CustomizationDiscoveryType>([
 	['skill', 'skill'],
@@ -20,7 +15,7 @@ const typeAliases = new Map<string, CustomizationDiscoveryType>([
 	['plugin', 'plugin'],
 	['plugins', 'plugin'],
 	['canvas', 'canvas'],
-	['canvases', 'canvas'],
+	['canvases', 'canvas']
 ]);
 
 function normalizeText(value: string): string {
@@ -28,12 +23,11 @@ function normalizeText(value: string): string {
 }
 
 export class CustomizationDiscoveryQuery {
-
 	private constructor(
 		readonly text: string,
 		readonly installed: boolean,
-		private readonly selectedTypes: ReadonlySet<CustomizationDiscoveryType>,
-	) { }
+		private readonly selectedTypes: ReadonlySet<CustomizationDiscoveryType>
+	) {}
 
 	static parse(value: string): CustomizationDiscoveryQuery {
 		let installed = false;

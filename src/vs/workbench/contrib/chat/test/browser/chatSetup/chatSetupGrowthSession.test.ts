@@ -21,7 +21,6 @@ import { MockChatWidgetService } from '../widget/mockChatWidget.js';
 import { ServicesAccessor } from '../../../../../../editor/browser/editorExtensions.js';
 
 class TestMockChatWidgetService extends MockChatWidgetService {
-
 	private readonly _onDidAddWidget = new Emitter<IChatWidget>();
 	override readonly onDidAddWidget = this._onDidAddWidget.event;
 
@@ -35,7 +34,6 @@ class TestMockChatWidgetService extends MockChatWidgetService {
 }
 
 suite('GrowthSessionController', () => {
-
 	const disposables = new DisposableStore();
 	let instantiationService: TestInstantiationService;
 	let mockWidgetService: TestMockChatWidgetService;
@@ -81,9 +79,11 @@ suite('GrowthSessionController', () => {
 		const controller = disposables.add(instantiationService.createInstance(GrowthSessionController));
 
 		let fired = false;
-		disposables.add(controller.onDidChangeChatSessionItems(() => {
-			fired = true;
-		}));
+		disposables.add(
+			controller.onDidChangeChatSessionItems(() => {
+				fired = true;
+			})
+		);
 
 		await new Promise<void>(r => setTimeout(r, 0));
 
@@ -95,9 +95,11 @@ suite('GrowthSessionController', () => {
 		const controller = disposables.add(instantiationService.createInstance(GrowthSessionController));
 
 		let fireCount = 0;
-		disposables.add(controller.onDidChangeChatSessionItems(() => {
-			fireCount++;
-		}));
+		disposables.add(
+			controller.onDidChangeChatSessionItems(() => {
+				fireCount++;
+			})
+		);
 
 		await new Promise<void>(r => setTimeout(r, 0));
 
@@ -114,7 +116,6 @@ suite('GrowthSessionController', () => {
 });
 
 suite('GrowthSessionOpenerParticipant', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('should return false for non-Growth sessions', async () => {
@@ -128,12 +129,12 @@ suite('GrowthSessionOpenerParticipant', () => {
 			icon: Codicon.vm,
 			timing: { created: Date.now(), lastRequestStarted: undefined, lastRequestEnded: undefined },
 			isArchived: () => false,
-			setArchived: () => { },
+			setArchived: () => {},
 			isPinned: () => false,
-			setPinned: () => { },
+			setPinned: () => {},
 			isRead: () => true,
 			isMarkedUnread: () => false,
-			setRead: () => { },
+			setRead: () => {}
 		};
 
 		// The participant checks providerType before touching the accessor,

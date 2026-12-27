@@ -46,7 +46,7 @@ suite('Korean', () => {
 				['ᄏ', 'z'],
 				['ᄐ', 'x'],
 				['ᄑ', 'v'],
-				['ᄒ', 'g'],
+				['ᄒ', 'g']
 			]);
 			for (const [hangul, alt] of cases.entries()) {
 				strictEqual(getKoreanAltCharsForString(hangul), alt, `"${hangul}" should result in "${alt}"`);
@@ -81,7 +81,7 @@ suite('Korean', () => {
 				['ᆿ', 'z'],
 				['ᇀ', 'x'],
 				['ᇁ', 'v'],
-				['ᇂ', 'g'],
+				['ᇂ', 'g']
 			]);
 			for (const [hangul, alt] of cases.entries()) {
 				strictEqual(getKoreanAltCharsForString(hangul), alt, `"${hangul}" (0x${hangul.charCodeAt(0).toString(16)}) should result in "${alt}"`);
@@ -110,7 +110,7 @@ suite('Korean', () => {
 				['ᅲ', 'b'],
 				['ᅳ', 'm'],
 				['ᅴ', 'ml'],
-				['ᅵ', 'l'],
+				['ᅵ', 'l']
 			]);
 			for (const [hangul, alt] of cases.entries()) {
 				strictEqual(getKoreanAltCharsForString(hangul), alt, `"${hangul}" (0x${hangul.charCodeAt(0).toString(16)}) should result in "${alt}"`);
@@ -169,7 +169,7 @@ suite('Korean', () => {
 				['ㅠ', 'b'],
 				['ㅡ', 'm'],
 				['ㅢ', 'ml'],
-				['ㅣ', 'l'],
+				['ㅣ', 'l']
 				// HF: Hangul Filler (everything after this is archaic)
 			]);
 			for (const [hangul, alt] of cases.entries()) {
@@ -262,7 +262,7 @@ suite('Korean', () => {
 				['ㅈ디채ㅡㄷ퍋ㅈㄴ', 'welcomeViews'],
 				['ㅈ디채ㅡㄷㅉ미ㅏ소개ㅕ호', 'welcomeWalkthrough'],
 				['재가넴ㅊㄷ', 'workspace'],
-				['재가넴ㅊㄷㄴ', 'workspaces'],
+				['재가넴ㅊㄷㄴ', 'workspaces']
 			]);
 			for (const [hangul, alt] of cases.entries()) {
 				// Compare with lower case as some cases do not have

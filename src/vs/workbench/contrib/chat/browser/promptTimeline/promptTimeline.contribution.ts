@@ -18,10 +18,13 @@ configurationRegistry.registerConfiguration({
 		[PROMPT_TIMELINE_STICKY_SCROLL_SETTING]: {
 			type: 'boolean',
 			default: true,
-			description: localize('chat.stickyScroll.enabled', "Controls whether the current prompt is pinned to the top of the chat transcript while scrolling."),
-			experiment: { mode: 'startup' },
-		},
-	},
+			description: localize(
+				'chat.stickyScroll.enabled',
+				'Controls whether the current prompt is pinned to the top of the chat transcript while scrolling.'
+			),
+			experiment: { mode: 'startup' }
+		}
+	}
 });
 
 configurationRegistry.registerConfiguration({
@@ -31,14 +34,20 @@ configurationRegistry.registerConfiguration({
 			type: 'string',
 			enum: [...PROMPT_TIMELINE_RAIL_STYLES],
 			enumDescriptions: [
-				localize('sessions.chatTimeline.display.off', "Do not show the prompt timeline."),
-				localize('sessions.chatTimeline.display.ruler', "Show an overview ruler beside the transcript scrollbar that fans into prompt pills on engagement. Outside the Agents window, the handle in the left gutter is shown instead."),
-				localize('sessions.chatTimeline.display.gutter', "Show a handle in the transcript's left gutter. Select a prompt title in the list to jump to it."),
+				localize('sessions.chatTimeline.display.off', 'Do not show the prompt timeline.'),
+				localize(
+					'sessions.chatTimeline.display.ruler',
+					'Show an overview ruler beside the transcript scrollbar that fans into prompt pills on engagement. Outside the Agents window, the handle in the left gutter is shown instead.'
+				),
+				localize(
+					'sessions.chatTimeline.display.gutter',
+					"Show a handle in the transcript's left gutter. Select a prompt title in the list to jump to it."
+				)
 			],
 			default: 'gutter',
-			description: localize('sessions.chatTimeline.display', "Controls how the prompt timeline is displayed next to the chat transcript."),
-		},
-	},
+			description: localize('sessions.chatTimeline.display', 'Controls how the prompt timeline is displayed next to the chat transcript.')
+		}
+	}
 });
 
 ChatWidget.CONTRIBS.push(PromptTimelineWidgetContrib);

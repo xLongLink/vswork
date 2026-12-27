@@ -14,7 +14,6 @@ import { Registry } from '../../../registry/common/platform.js';
 import { restoreConfigurationRegistryAfterSuite } from './configurationRegistryTestUtils.js';
 
 suite('DefaultConfiguration', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
 	const reset = restoreConfigurationRegistryAfterSuite();
@@ -29,8 +28,8 @@ suite('DefaultConfiguration', () => {
 			id: 'test.hiddenDefaults',
 			properties: {
 				[key]: { type: 'boolean', default: false, included: false, experiment: { mode: 'auto' } },
-				[otherKey]: { type: 'boolean', default: true, included: false },
-			},
+				[otherKey]: { type: 'boolean', default: true, included: false }
+			}
 		};
 		configurationRegistry.registerConfiguration(configuration);
 		const defaults = disposables.add(new DefaultConfiguration(new NullLogService()));
@@ -38,11 +37,13 @@ suite('DefaultConfiguration', () => {
 		const otherDefault = defaults.configurationModel.getValue(otherKey);
 		const values = [defaults.configurationModel.getValue<boolean | undefined>(key)];
 		const changes: (boolean | undefined)[] = [];
-		disposables.add(defaults.onDidChangeConfiguration(e => {
-			if (e.properties.includes(key)) {
-				changes.push(e.defaults.getValue<boolean | undefined>(key));
-			}
-		}));
+		disposables.add(
+			defaults.onDidChangeConfiguration(e => {
+				if (e.properties.includes(key)) {
+					changes.push(e.defaults.getValue<boolean | undefined>(key));
+				}
+			})
+		);
 		const override = { overrides: { [key]: true }, source: 'experiments' };
 		configurationRegistry.registerDefaultConfigurations([override]);
 		values.push(defaults.configurationModel.getValue<boolean | undefined>(key));
@@ -52,19 +53,22 @@ suite('DefaultConfiguration', () => {
 		values.push(defaults.configurationModel.getValue<boolean | undefined>(key));
 		configurationRegistry.deregisterConfigurations([configuration]);
 		values.push(defaults.configurationModel.getValue<boolean | undefined>(key));
-		assert.deepStrictEqual({
-			values,
-			changes,
-			visibleDuringOverride,
-			otherDefault,
-			excludedAfterRemoval: configurationRegistry.getExcludedConfigurationProperties()[key],
-		}, {
-			values: [false, true, true, false, undefined],
-			changes: [true, false, undefined],
-			visibleDuringOverride: false,
-			otherDefault: undefined,
-			excludedAfterRemoval: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				values,
+				changes,
+				visibleDuringOverride,
+				otherDefault,
+				excludedAfterRemoval: configurationRegistry.getExcludedConfigurationProperties()[key]
+			},
+			{
+				values: [false, true, true, false, undefined],
+				changes: [true, false, undefined],
+				visibleDuringOverride: false,
+				otherDefault: undefined,
+				excludedAfterRemoval: undefined
+			}
+		);
 	});
 
 	test('notifies when a hidden experimental setting is registered after initialization', async () => {
@@ -72,11 +76,13 @@ suite('DefaultConfiguration', () => {
 		await defaults.initialize();
 		const key = 'test.lateHiddenExperimentalDefault';
 		const changes: (boolean | undefined)[] = [];
-		disposables.add(defaults.onDidChangeConfiguration(e => {
-			if (e.properties.includes(key)) {
-				changes.push(e.defaults.getValue<boolean | undefined>(key));
-			}
-		}));
+		disposables.add(
+			defaults.onDidChangeConfiguration(e => {
+				if (e.properties.includes(key)) {
+					changes.push(e.defaults.getValue<boolean | undefined>(key));
+				}
+			})
+		);
 		const configuration = { properties: { [key]: { type: 'boolean' as const, default: false, included: false, experiment: { mode: 'auto' as const } } } };
 		configurationRegistry.registerConfiguration(configuration);
 		configurationRegistry.deregisterConfigurations([configuration]);
@@ -94,7 +100,7 @@ suite('DefaultConfiguration', () => {
 				'a': {
 					'description': 'a',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		});
@@ -113,7 +119,7 @@ suite('DefaultConfiguration', () => {
 				'a': {
 					'description': 'a',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		});
@@ -133,7 +139,7 @@ suite('DefaultConfiguration', () => {
 				'defaultConfiguration.testSetting1': {
 					'description': 'a',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		});
@@ -169,12 +175,12 @@ suite('DefaultConfiguration', () => {
 				'a.b': {
 					'description': '1',
 					'type': 'object',
-					'default': {},
+					'default': {}
 				},
 				'a.b.c': {
 					'description': '2',
 					'type': 'object',
-					'default': '2',
+					'default': '2'
 				}
 			}
 		});
@@ -197,7 +203,7 @@ suite('DefaultConfiguration', () => {
 				'a': {
 					'description': 'a',
 					'type': 'boolean',
-					'default': true,
+					'default': true
 				}
 			}
 		});
@@ -210,7 +216,7 @@ suite('DefaultConfiguration', () => {
 				'a': {
 					'description': 'a',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		});
@@ -220,13 +226,15 @@ suite('DefaultConfiguration', () => {
 
 	test('Test registering an override identifier', async () => {
 		const testObject = disposables.add(new DefaultConfiguration(new NullLogService()));
-		configurationRegistry.registerDefaultConfigurations([{
-			overrides: {
-				'[a]': {
-					'b': true
+		configurationRegistry.registerDefaultConfigurations([
+			{
+				overrides: {
+					'[a]': {
+						'b': true
+					}
 				}
 			}
-		}]);
+		]);
 		const actual = await testObject.initialize();
 		assert.ok(equals(actual.getValue('[a]'), { 'b': true }));
 		assert.ok(equals(actual.contents, { '[a]': { 'b': true } }));
@@ -246,18 +254,20 @@ suite('DefaultConfiguration', () => {
 				'b': {
 					'description': 'b',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		});
 
-		configurationRegistry.registerDefaultConfigurations([{
-			overrides: {
-				'[a]': {
-					'b': true
+		configurationRegistry.registerDefaultConfigurations([
+			{
+				overrides: {
+					'[a]': {
+						'b': true
+					}
 				}
 			}
-		}]);
+		]);
 
 		const actual = await testObject.initialize();
 		assert.deepStrictEqual(actual.getValue('b'), false);
@@ -271,13 +281,15 @@ suite('DefaultConfiguration', () => {
 	test('Test normal property is registered after override identifier', async () => {
 		const testObject = disposables.add(new DefaultConfiguration(new NullLogService()));
 		const promise = Event.toPromise(testObject.onDidChangeConfiguration);
-		configurationRegistry.registerDefaultConfigurations([{
-			overrides: {
-				'[a]': {
-					'b': true
+		configurationRegistry.registerDefaultConfigurations([
+			{
+				overrides: {
+					'[a]': {
+						'b': true
+					}
 				}
 			}
-		}]);
+		]);
 
 		await testObject.initialize();
 
@@ -290,7 +302,7 @@ suite('DefaultConfiguration', () => {
 				'b': {
 					'description': 'b',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		});
@@ -317,19 +329,21 @@ suite('DefaultConfiguration', () => {
 				'b': {
 					'description': 'b',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		});
 		await testObject.initialize();
 
-		configurationRegistry.registerDefaultConfigurations([{
-			overrides: {
-				'[a]': {
-					'b': true
+		configurationRegistry.registerDefaultConfigurations([
+			{
+				overrides: {
+					'[a]': {
+						'b': true
+					}
 				}
 			}
-		}]);
+		]);
 
 		const { defaults: actual, properties } = await promise;
 		assert.deepStrictEqual(actual.getValue('b'), false);
@@ -355,17 +369,19 @@ suite('DefaultConfiguration', () => {
 				'b': {
 					'description': 'b',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		});
-		configurationRegistry.registerDefaultConfigurations([{
-			overrides: {
-				'[a]': {
-					'b': true
+		configurationRegistry.registerDefaultConfigurations([
+			{
+				overrides: {
+					'[a]': {
+						'b': true
+					}
 				}
 			}
-		}]);
+		]);
 
 		const actual = testObject.configurationModel;
 		assert.deepStrictEqual(actual.getValue('b'), false);
@@ -388,7 +404,7 @@ suite('DefaultConfiguration', () => {
 				'a': {
 					'description': 'a',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		};
@@ -414,7 +430,7 @@ suite('DefaultConfiguration', () => {
 				'b': {
 					'description': 'b',
 					'type': 'boolean',
-					'default': false,
+					'default': false
 				}
 			}
 		});
@@ -446,7 +462,7 @@ suite('DefaultConfiguration', () => {
 				'b': {
 					'description': 'b',
 					'type': 'object',
-					'default': {},
+					'default': {}
 				}
 			}
 		});

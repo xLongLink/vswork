@@ -5,7 +5,29 @@
 
 import * as fs from 'fs';
 import { exec } from 'child_process';
-import { app, BrowserWindow, clipboard, contentTracing, desktopCapturer, Display, Menu, MessageBoxOptions, MessageBoxReturnValue, nativeImage, Notification, OpenDevToolsOptions, OpenDialogOptions, OpenDialogReturnValue, powerMonitor, SaveDialogOptions, SaveDialogReturnValue, screen, shell, systemPreferences, webContents } from 'electron';
+import {
+	app,
+	BrowserWindow,
+	clipboard,
+	contentTracing,
+	desktopCapturer,
+	Display,
+	Menu,
+	MessageBoxOptions,
+	MessageBoxReturnValue,
+	nativeImage,
+	Notification,
+	OpenDevToolsOptions,
+	OpenDialogOptions,
+	OpenDialogReturnValue,
+	powerMonitor,
+	SaveDialogOptions,
+	SaveDialogReturnValue,
+	screen,
+	shell,
+	systemPreferences,
+	webContents
+} from 'electron';
 import { arch, cpus, freemem, loadavg, platform, release, totalmem, type } from 'os';
 import { promisify } from 'util';
 import { memoize } from '../../../base/common/decorators.js';
@@ -27,7 +49,31 @@ import { IEnvironmentMainService } from '../../environment/electron-main/environ
 import { createDecorator, IInstantiationService } from '../../instantiation/common/instantiation.js';
 import { ILifecycleMainService, IRelaunchOptions } from '../../lifecycle/electron-main/lifecycleMainService.js';
 import { ILogService } from '../../log/common/log.js';
-import { FocusMode, IApplicationBadge, ICommonNativeHostService, INativeAppWindow, INativeAppWindows, INativeHostOptions, INativeSystemWideKeybinding, INativeSystemWideKeybindingResult, INativeZipFile, INativeZipOptions, INativeZipProgress, INativeZipResult, IOpenAgentsWindowOptions, IOSProperties, IOSProxy, IOSProxyConfig, IOSStatistics, IStartTracingOptions, IToastOptions, IToastResult, PowerSaveBlockerType, SystemIdleState, ThermalState } from '../common/native.js';
+import {
+	FocusMode,
+	IApplicationBadge,
+	ICommonNativeHostService,
+	INativeAppWindow,
+	INativeAppWindows,
+	INativeHostOptions,
+	INativeSystemWideKeybinding,
+	INativeSystemWideKeybindingResult,
+	INativeZipFile,
+	INativeZipOptions,
+	INativeZipProgress,
+	INativeZipResult,
+	IOpenAgentsWindowOptions,
+	IOSProperties,
+	IOSProxy,
+	IOSProxyConfig,
+	IOSStatistics,
+	IStartTracingOptions,
+	IToastOptions,
+	IToastResult,
+	PowerSaveBlockerType,
+	SystemIdleState,
+	ThermalState
+} from '../common/native.js';
 import { excludeOwnWindowSources, getScreenWindowId, getWindowSourceId, OrderedAppWindow, orderAppWindows } from '../common/appWindows.js';
 import { AppWindowCaptureFeedback, IAppWindowCaptureFeedbackOptions, IAppWindowCaptureOverlay } from './appWindowCaptureFeedback.js';
 import { captureMacWindow, getMacScreenWindows } from './macScreenWindows.js';
@@ -37,9 +83,28 @@ import { IProductService } from '../../product/common/productService.js';
 import { IPartsSplash } from '../../theme/common/themeService.js';
 import { IThemeMainService } from '../../theme/electron-main/themeMainService.js';
 import { defaultWindowState, ICodeWindow, LoadReason } from '../../window/electron-main/window.js';
-import { AGENTS_LAUNCHER_IPC_CHANNEL, AgentsWindowOpenSource, IAgentsLauncherOptions, IColorScheme, IOpenedAuxiliaryWindow, IOpenedMainWindow, IOpenEmptyWindowOptions, IOpenWindowOptions, IPoint, IRectangle, IWindowFolderLocation, IWindowOpenable } from '../../window/common/window.js';
+import {
+	AGENTS_LAUNCHER_IPC_CHANNEL,
+	AgentsWindowOpenSource,
+	IAgentsLauncherOptions,
+	IColorScheme,
+	IOpenedAuxiliaryWindow,
+	IOpenedMainWindow,
+	IOpenEmptyWindowOptions,
+	IOpenWindowOptions,
+	IPoint,
+	IRectangle,
+	IWindowFolderLocation,
+	IWindowOpenable
+} from '../../window/common/window.js';
 import { IFolderLocationsMainService } from '../../windows/electron-main/folderLocationsMainService.js';
-import { defaultBrowserWindowOptions, isBackgroundThrottlingAllowed, isHiddenWindowMode, IWindowsMainService, OpenContext } from '../../windows/electron-main/windows.js';
+import {
+	defaultBrowserWindowOptions,
+	isBackgroundThrottlingAllowed,
+	isHiddenWindowMode,
+	IWindowsMainService,
+	OpenContext
+} from '../../windows/electron-main/windows.js';
 import { isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier, toWorkspaceIdentifier } from '../../workspace/common/workspace.js';
 import { IWorkspacesManagementMainService } from '../../workspaces/electron-main/workspacesManagementMainService.js';
 import { VSBuffer } from '../../../base/common/buffer.js';
@@ -56,7 +121,12 @@ import { AuthInfo, Credentials, IRequestService } from '../../request/common/req
 import { randomPath } from '../../../base/common/extpath.js';
 import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
 import { GPUCompositingState } from './gpuCompositingState.js';
-import { AgentHostEditorUpdate, AgentsWindowInvitationState, IAgentHostEditorState, IAgentsWindowInvitation } from '../../chat/common/agentsWindowInvitation.js';
+import {
+	AgentHostEditorUpdate,
+	AgentsWindowInvitationState,
+	IAgentHostEditorState,
+	IAgentsWindowInvitation
+} from '../../chat/common/agentsWindowInvitation.js';
 import { IApplicationStorageMainService } from '../../storage/electron-main/storageMainService.js';
 import { isOnBatteryPower, isPowerSaveBlockerStarted, onDidChangeOnBatteryPower, startPowerSaveBlocker, stopPowerSaveBlocker } from './power.js';
 import { MouseMoveForwarder } from './mouseMoveForwarder.js';
@@ -68,11 +138,14 @@ import { isValidAssignmentContext } from '../../telemetry/common/assignmentConte
  */
 const needsMouseMoveForwarder = isWindows && parseInt(process.versions.electron, 10) < 44;
 
-export interface INativeHostMainService extends AddFirstParameterToFunctions<ICommonNativeHostService, Promise<unknown> /* only methods, not events */, number | undefined /* window ID */> { }
+export interface INativeHostMainService extends AddFirstParameterToFunctions<
+	ICommonNativeHostService,
+	Promise<unknown> /* only methods, not events */,
+	number | undefined /* window ID */
+> {}
 
 export const INativeHostMainService = createDecorator<INativeHostMainService>('nativeHostMainService');
 export class NativeHostMainService extends Disposable implements INativeHostMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly gpuCompositingState: GPUCompositingState;
@@ -97,7 +170,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IGlobalKeybindingsMainService private readonly globalKeybindingsMainService: IGlobalKeybindingsMainService,
 		@IGPUProcessMainService gpuProcessMainService: IGPUProcessMainService,
-		@IApplicationStorageMainService private readonly applicationStorageService: IApplicationStorageMainService,
+		@IApplicationStorageMainService private readonly applicationStorageService: IApplicationStorageMainService
 	) {
 		super();
 
@@ -105,7 +178,9 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		this.agentsWindowInvitations = this._register(new AgentsWindowInvitationState(Date.now, applicationStorageService));
 		this.onDidChangeAgentHostEditorState = this.agentsWindowInvitations.onDidChange;
 		this._register(windowsMainService.onDidDestroyWindow(window => this.agentsWindowInvitations.resetWindow(window.id, false)));
-		this._register(lifecycleMainService.onWillLoadWindow(event => this.agentsWindowInvitations.resetWindow(event.window.id, event.reason === LoadReason.RELOAD)));
+		this._register(
+			lifecycleMainService.onWillLoadWindow(event => this.agentsWindowInvitations.resetWindow(event.window.id, event.reason === LoadReason.RELOAD))
+		);
 
 		// Events
 		{
@@ -135,19 +210,47 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 				Event.map(this.auxiliaryWindowsMainService.onDidChangeAlwaysOnTop, e => ({ windowId: e.window.id, alwaysOnTop: e.alwaysOnTop }))
 			);
 
-			this.onDidBlurMainWindow = Event.filter(Event.fromNodeEventEmitter(app, 'browser-window-blur', (event, window: BrowserWindow) => window.id), windowId => !!this.windowsMainService.getWindowById(windowId));
+			this.onDidBlurMainWindow = Event.filter(
+				Event.fromNodeEventEmitter(app, 'browser-window-blur', (event, window: BrowserWindow) => window.id),
+				windowId => !!this.windowsMainService.getWindowById(windowId)
+			);
 			this.onDidFocusMainWindow = Event.any(
-				Event.map(Event.filter(Event.map(this.windowsMainService.onDidChangeWindowsCount, () => this.windowsMainService.getLastActiveWindow()), window => !!window), window => window!.id),
-				Event.filter(Event.fromNodeEventEmitter(app, 'browser-window-focus', (event, window: BrowserWindow) => window.id), windowId => !!this.windowsMainService.getWindowById(windowId))
+				Event.map(
+					Event.filter(
+						Event.map(this.windowsMainService.onDidChangeWindowsCount, () => this.windowsMainService.getLastActiveWindow()),
+						window => !!window
+					),
+					window => window!.id
+				),
+				Event.filter(
+					Event.fromNodeEventEmitter(app, 'browser-window-focus', (event, window: BrowserWindow) => window.id),
+					windowId => !!this.windowsMainService.getWindowById(windowId)
+				)
 			);
 
 			this.onDidBlurMainOrAuxiliaryWindow = Event.any(
 				this.onDidBlurMainWindow,
-				Event.map(Event.filter(Event.fromNodeEventEmitter(app, 'browser-window-blur', (event, window: BrowserWindow) => this.auxiliaryWindowsMainService.getWindowByWebContents(window.webContents)), window => !!window), window => window!.id)
+				Event.map(
+					Event.filter(
+						Event.fromNodeEventEmitter(app, 'browser-window-blur', (event, window: BrowserWindow) =>
+							this.auxiliaryWindowsMainService.getWindowByWebContents(window.webContents)
+						),
+						window => !!window
+					),
+					window => window!.id
+				)
 			);
 			this.onDidFocusMainOrAuxiliaryWindow = Event.any(
 				this.onDidFocusMainWindow,
-				Event.map(Event.filter(Event.fromNodeEventEmitter(app, 'browser-window-focus', (event, window: BrowserWindow) => this.auxiliaryWindowsMainService.getWindowByWebContents(window.webContents)), window => !!window), window => window!.id)
+				Event.map(
+					Event.filter(
+						Event.fromNodeEventEmitter(app, 'browser-window-focus', (event, window: BrowserWindow) =>
+							this.auxiliaryWindowsMainService.getWindowByWebContents(window.webContents)
+						),
+						window => !!window
+					),
+					window => window!.id
+				)
 			);
 
 			this.onDidSuspendOS = Event.fromNodeEventEmitter(powerMonitor, 'suspend');
@@ -156,16 +259,10 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 			this.onDidChangeOnBatteryPower = onDidChangeOnBatteryPower;
 
 			// Thermal state events (macOS only)
-			this.onDidChangeThermalState = Event.map(
-				Event.fromNodeEventEmitter<{ state: ThermalState }>(powerMonitor, 'thermal-state-change'),
-				e => e.state
-			);
+			this.onDidChangeThermalState = Event.map(Event.fromNodeEventEmitter<{ state: ThermalState }>(powerMonitor, 'thermal-state-change'), e => e.state);
 
 			// Speed limit events (macOS and Windows only)
-			this.onDidChangeSpeedLimit = Event.map(
-				Event.fromNodeEventEmitter<{ limit: number }>(powerMonitor, 'speed-limit-change'),
-				e => e.limit
-			);
+			this.onDidChangeSpeedLimit = Event.map(Event.fromNodeEventEmitter<{ limit: number }>(powerMonitor, 'speed-limit-change'), e => e.limit);
 
 			// Shutdown event (Linux and macOS only)
 			this.onWillShutdownOS = Event.fromNodeEventEmitter(powerMonitor, 'shutdown');
@@ -178,26 +275,37 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 			this.onDidChangeGPUCompositing = this.gpuCompositingState.onDidChange;
 
-			this.onDidChangeDisplay = Event.debounce(Event.any(
-				Event.filter(Event.fromNodeEventEmitter(screen, 'display-metrics-changed', (event: Electron.Event, display: Display, changedMetrics?: string[]) => changedMetrics), changedMetrics => {
-					// Electron will emit 'display-metrics-changed' events even when actually
-					// going fullscreen, because the dock hides. However, we do not want to
-					// react on this event as there is no change in display bounds.
-					return !(Array.isArray(changedMetrics) && changedMetrics.length === 1 && changedMetrics[0] === 'workArea');
-				}),
-				Event.fromNodeEventEmitter(screen, 'display-added'),
-				Event.fromNodeEventEmitter(screen, 'display-removed')
-			), () => { }, 100);
+			this.onDidChangeDisplay = Event.debounce(
+				Event.any(
+					Event.filter(
+						Event.fromNodeEventEmitter(
+							screen,
+							'display-metrics-changed',
+							(event: Electron.Event, display: Display, changedMetrics?: string[]) => changedMetrics
+						),
+						changedMetrics => {
+							// Electron will emit 'display-metrics-changed' events even when actually
+							// going fullscreen, because the dock hides. However, we do not want to
+							// react on this event as there is no change in display bounds.
+							return !(Array.isArray(changedMetrics) && changedMetrics.length === 1 && changedMetrics[0] === 'workArea');
+						}
+					),
+					Event.fromNodeEventEmitter(screen, 'display-added'),
+					Event.fromNodeEventEmitter(screen, 'display-removed')
+				),
+				() => {},
+				100
+			);
 		}
 	}
 
-
 	//#region Properties
 
-	get windowId(): never { throw new Error('Not implemented in electron-main'); }
+	get windowId(): never {
+		throw new Error('Not implemented in electron-main');
+	}
 
 	//#endregion
-
 
 	//#region Events
 
@@ -239,7 +347,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#endregion
 
-
 	//#region Window
 
 	async getAgentHostEditorState(windowId: number | undefined, legacyEditorSessionCount: number): Promise<IAgentHostEditorState> {
@@ -257,7 +364,11 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		this.agentsWindowInvitations.update(this.getEditorWindowId(windowId), update);
 	}
 
-	async claimAgentsWindowInvitation(windowId: number | undefined, resource: UriComponents, developerMode: boolean): Promise<IAgentsWindowInvitation | undefined> {
+	async claimAgentsWindowInvitation(
+		windowId: number | undefined,
+		resource: UriComponents,
+		developerMode: boolean
+	): Promise<IAgentsWindowInvitation | undefined> {
 		await this.applicationStorageService.whenReady;
 		return this.agentsWindowInvitations.claim(this.getEditorWindowId(windowId), URI.revive(resource), developerMode);
 	}
@@ -294,12 +405,14 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 		const auxiliaryWindows = [];
 		if (options.includeAuxiliaryWindows) {
-			auxiliaryWindows.push(...this.auxiliaryWindowsMainService.getWindows().map(window => ({
-				id: window.id,
-				parentId: window.parentId,
-				title: window.win?.getTitle() ?? '',
-				filename: window.getRepresentedFilename()
-			})));
+			auxiliaryWindows.push(
+				...this.auxiliaryWindowsMainService.getWindows().map(window => ({
+					id: window.id,
+					parentId: window.parentId,
+					title: window.win?.getTitle() ?? '',
+					filename: window.getRepresentedFilename()
+				}))
+			);
 		}
 
 		return [...mainWindows, ...auxiliaryWindows];
@@ -363,7 +476,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 				waitMarkerFileURI: options.waitMarkerFileURI,
 				remoteAuthority: options.remoteAuthority || undefined,
 				forceProfile: options.forceProfile,
-				forceTempProfile: options.forceTempProfile,
+				forceTempProfile: options.forceTempProfile
 			});
 
 			// Hand off a chat session to the opened window so it restores both the
@@ -378,18 +491,31 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	}
 
 	private async doOpenEmptyWindow(windowId: number | undefined, options?: IOpenEmptyWindowOptions): Promise<void> {
-		await this.windowsMainService.openEmptyWindow({
-			context: OpenContext.API,
-			contextWindowId: windowId
-		}, options);
+		await this.windowsMainService.openEmptyWindow(
+			{
+				context: OpenContext.API,
+				contextWindowId: windowId
+			},
+			options
+		);
 	}
 
 	async openAgentsWindow(windowId: number | undefined, options?: IOpenAgentsWindowOptions): Promise<void> {
-		const windows = await this.windowsMainService.openAgentsWindow({
-			context: OpenContext.API,
-			contextWindowId: windowId,
-			cli: this.environmentMainService.args,
-		}, options?.folderUri ? URI.revive(options.folderUri) : undefined, options?.reveal === 'new' ? 'new' : URI.revive(options?.reveal), options?.source, options?.folderUriIsDefault, options?.draft, options?.onboardingSessionResource ? URI.revive(options.onboardingSessionResource) : undefined, options?.revealRemoteAuthority, options?.workspace);
+		const windows = await this.windowsMainService.openAgentsWindow(
+			{
+				context: OpenContext.API,
+				contextWindowId: windowId,
+				cli: this.environmentMainService.args
+			},
+			options?.folderUri ? URI.revive(options.folderUri) : undefined,
+			options?.reveal === 'new' ? 'new' : URI.revive(options?.reveal),
+			options?.source,
+			options?.folderUriIsDefault,
+			options?.draft,
+			options?.onboardingSessionResource ? URI.revive(options.onboardingSessionResource) : undefined,
+			options?.revealRemoteAuthority,
+			options?.workspace
+		);
 		if (windows.length > 0) {
 			// Transfer focus is a no-op on macOS while VS Code is hidden, e.g. when run from a system-wide keybinding
 			windows[0].focus({ mode: FocusMode.Force });
@@ -407,11 +533,16 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		}
 
 		this.logService.trace('nativeHostMainService#showAgentsLauncher: opening Agents window');
-		const windows = await this.windowsMainService.openAgentsWindow({
-			context: OpenContext.API,
-			contextWindowId: windowId,
-			cli: this.environmentMainService.args,
-		}, undefined, undefined, AgentsWindowOpenSource.AgentsLauncher);
+		const windows = await this.windowsMainService.openAgentsWindow(
+			{
+				context: OpenContext.API,
+				contextWindowId: windowId,
+				cli: this.environmentMainService.args
+			},
+			undefined,
+			undefined,
+			AgentsWindowOpenSource.AgentsLauncher
+		);
 		if (windows.length > 0) {
 			windows[0].sendWhenReady(AGENTS_LAUNCHER_IPC_CHANNEL, CancellationToken.None, options);
 		}
@@ -554,17 +685,25 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	private forwardMouseMoves(win: BrowserWindow): DisposableStore {
 		const id = win.id;
 		const store = new DisposableStore();
-		store.add(new MouseMoveForwarder({
-			onDidChangeVisibility: Event.any(Event.fromNodeEventEmitter(win, 'show'), Event.fromNodeEventEmitter(win, 'hide')),
-			isVisible: () => win.isVisible(),
-			getContentBounds: () => win.getContentBounds(),
-			sendMouseMove: (x, y) => win.webContents.sendInputEvent({ type: 'mouseMove', x, y }),
-		}, () => screen.getCursorScreenPoint()));
+		store.add(
+			new MouseMoveForwarder(
+				{
+					onDidChangeVisibility: Event.any(Event.fromNodeEventEmitter(win, 'show'), Event.fromNodeEventEmitter(win, 'hide')),
+					isVisible: () => win.isVisible(),
+					getContentBounds: () => win.getContentBounds(),
+					sendMouseMove: (x, y) => win.webContents.sendInputEvent({ type: 'mouseMove', x, y })
+				},
+				() => screen.getCursorScreenPoint()
+			)
+		);
 		store.add(Event.fromNodeEventEmitter(win, 'closed')(() => this.mouseMoveForwarders.deleteAndDispose(id)));
 		return store;
 	}
 
-	async updateWindowControls(windowId: number | undefined, options: INativeHostOptions & { height?: number; horizontalInset?: number; backgroundColor?: string; foregroundColor?: string; dimmed?: boolean }): Promise<void> {
+	async updateWindowControls(
+		windowId: number | undefined,
+		options: INativeHostOptions & { height?: number; horizontalInset?: number; backgroundColor?: string; foregroundColor?: string; dimmed?: boolean }
+	): Promise<void> {
 		const window = this.windowById(options?.targetWindowId, windowId);
 		window?.updateWindowControls(options);
 	}
@@ -643,7 +782,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#endregion
 
-
 	//#region macOS Shell Command
 
 	async installShellCommand(windowId: number | undefined): Promise<void> {
@@ -670,11 +808,12 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	private async installShellCommandWithPrivileges(windowId: number | undefined, source: string, target: string): Promise<void> {
 		const { response } = await this.showMessageBox(windowId, {
 			type: 'info',
-			message: localize('warnEscalation', "{0} will now prompt with 'osascript' for Administrator privileges to install the shell command.", this.productService.nameShort),
-			buttons: [
-				localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, "&&OK"),
-				localize('cancel', "Cancel")
-			]
+			message: localize(
+				'warnEscalation',
+				"{0} will now prompt with 'osascript' for Administrator privileges to install the shell command.",
+				this.productService.nameShort
+			),
+			buttons: [localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK'), localize('cancel', 'Cancel')]
 		});
 
 		if (response === 1 /* Cancel */) {
@@ -699,11 +838,12 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 				case 'EACCES': {
 					const { response } = await this.showMessageBox(windowId, {
 						type: 'info',
-						message: localize('warnEscalationUninstall', "{0} will now prompt with 'osascript' for Administrator privileges to uninstall the shell command.", this.productService.nameShort),
-						buttons: [
-							localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, "&&OK"),
-							localize('cancel', "Cancel")
-						]
+						message: localize(
+							'warnEscalationUninstall',
+							"{0} will now prompt with 'osascript' for Administrator privileges to uninstall the shell command.",
+							this.productService.nameShort
+						),
+						buttons: [localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK'), localize('cancel', 'Cancel')]
 					});
 
 					if (response === 1 /* Cancel */) {
@@ -761,28 +901,46 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	async pickFileFolderAndOpen(windowId: number | undefined, options: INativeOpenDialogOptions): Promise<void> {
 		const paths = await this.dialogMainService.pickFileFolder(options);
 		if (paths) {
-			await this.doOpenPicked(await Promise.all(paths.map(async path => (await SymlinkSupport.existsDirectory(path)) ? { folderUri: URI.file(path) } : { fileUri: URI.file(path) })), options, windowId);
+			await this.doOpenPicked(
+				await Promise.all(
+					paths.map(async path => ((await SymlinkSupport.existsDirectory(path)) ? { folderUri: URI.file(path) } : { fileUri: URI.file(path) }))
+				),
+				options,
+				windowId
+			);
 		}
 	}
 
 	async pickFolderAndOpen(windowId: number | undefined, options: INativeOpenDialogOptions): Promise<void> {
 		const paths = await this.dialogMainService.pickFolder(options);
 		if (paths) {
-			await this.doOpenPicked(paths.map(path => ({ folderUri: URI.file(path) })), options, windowId);
+			await this.doOpenPicked(
+				paths.map(path => ({ folderUri: URI.file(path) })),
+				options,
+				windowId
+			);
 		}
 	}
 
 	async pickFileAndOpen(windowId: number | undefined, options: INativeOpenDialogOptions): Promise<void> {
 		const paths = await this.dialogMainService.pickFile(options);
 		if (paths) {
-			await this.doOpenPicked(paths.map(path => ({ fileUri: URI.file(path) })), options, windowId);
+			await this.doOpenPicked(
+				paths.map(path => ({ fileUri: URI.file(path) })),
+				options,
+				windowId
+			);
 		}
 	}
 
 	async pickWorkspaceAndOpen(windowId: number | undefined, options: INativeOpenDialogOptions): Promise<void> {
 		const paths = await this.dialogMainService.pickWorkspace(options);
 		if (paths) {
-			await this.doOpenPicked(paths.map(path => ({ workspaceUri: URI.file(path) })), options, windowId);
+			await this.doOpenPicked(
+				paths.map(path => ({ workspaceUri: URI.file(path) })),
+				options,
+				windowId
+			);
 		}
 	}
 
@@ -792,13 +950,12 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 			contextWindowId: windowId,
 			cli: this.environmentMainService.args,
 			urisToOpen: openable,
-			forceNewWindow: options.forceNewWindow,
+			forceNewWindow: options.forceNewWindow
 			/* remoteAuthority will be determined based on openable */
 		});
 	}
 
 	//#endregion
-
 
 	//#region OS
 
@@ -808,7 +965,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	async startFileDrag(windowId: number | undefined, path: string, options?: INativeHostOptions): Promise<void> {
 		const window = this.windowById(options?.targetWindowId, windowId);
-		if (!window?.win || !isAbsolute(path) || !await Promises.exists(path)) {
+		if (!window?.win || !isAbsolute(path) || !(await Promises.exists(path))) {
 			return;
 		}
 		// macOS requires an image under the cursor; the file's own icon shows what the drop adds.
@@ -867,7 +1024,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 					// Use `open.apps` helper to allow cross-platform browser
 					// aliases to be looked up properly. Fallback to the
 					// configured value if not found.
-					name: Object.hasOwn(apps, configuredBrowser) ? apps[(configuredBrowser as keyof typeof apps)] : configuredBrowser
+					name: Object.hasOwn(apps, configuredBrowser) ? apps[configuredBrowser as keyof typeof apps] : configuredBrowser
 				}
 			});
 
@@ -896,23 +1053,23 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 			let message: string;
 			if (matchesSomeScheme(url, Schemas.http, Schemas.https)) {
 				isLink = true;
-				message = localize('openExternalErrorLinkMessage', "An error occurred opening a link in your default browser.");
+				message = localize('openExternalErrorLinkMessage', 'An error occurred opening a link in your default browser.');
 			} else {
 				isLink = false;
-				message = localize('openExternalProgramErrorMessage', "An error occurred opening an external program.");
+				message = localize('openExternalProgramErrorMessage', 'An error occurred opening an external program.');
 			}
 
-			const { response } = await this.dialogMainService.showMessageBox({
-				type: 'error',
-				message,
-				detail: error.message,
-				buttons: isLink ? [
-					localize({ key: 'copyLink', comment: ['&& denotes a mnemonic'] }, "&&Copy Link"),
-					localize('cancel', "Cancel")
-				] : [
-					localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, "&&OK")
-				]
-			}, this.windowById(windowId)?.win ?? undefined);
+			const { response } = await this.dialogMainService.showMessageBox(
+				{
+					type: 'error',
+					message,
+					detail: error.message,
+					buttons: isLink
+						? [localize({ key: 'copyLink', comment: ['&& denotes a mnemonic'] }, '&&Copy Link'), localize('cancel', 'Cancel')]
+						: [localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK')]
+				},
+				this.windowById(windowId)?.win ?? undefined
+			);
 
 			if (response === 1 /* Cancel */) {
 				return;
@@ -926,7 +1083,10 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		return shell.trashItem(fullPath);
 	}
 
-	async getMediaAccessStatus(windowId: number | undefined, mediaType: 'microphone' | 'camera' | 'screen'): Promise<'not-determined' | 'granted' | 'denied' | 'restricted' | 'unknown'> {
+	async getMediaAccessStatus(
+		windowId: number | undefined,
+		mediaType: 'microphone' | 'camera' | 'screen'
+	): Promise<'not-determined' | 'granted' | 'denied' | 'restricted' | 'unknown'> {
 		// systemPreferences.getMediaAccessStatus is implemented on macOS only.
 		// On Linux and Windows there's no per-app screen-recording permission
 		// concept; the OS handles capture without an app-level gate, so report
@@ -976,10 +1136,14 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 			throw error;
 		}
 
-		const ownSourceIds = BrowserWindow.getAllWindows().filter(window => !window.isDestroyed()).map(window => window.getMediaSourceId());
+		const ownSourceIds = BrowserWindow.getAllWindows()
+			.filter(window => !window.isDestroyed())
+			.map(window => window.getMediaSourceId());
 		const others = excludeOwnWindowSources(sources, ownSourceIds);
 		const screen = await screenWindows;
-		const ordered: OrderedAppWindow<Electron.DesktopCapturerSource>[] = screen ? orderAppWindows(others, screen, process.pid) : others.map(source => ({ source, window: undefined }));
+		const ordered: OrderedAppWindow<Electron.DesktopCapturerSource>[] = screen
+			? orderAppWindows(others, screen, process.pid)
+			: others.map(source => ({ source, window: undefined }));
 		// Desktop media sources leave out the windows that the screen doesn't show, which take their application's icon.
 		const appPaths = new Set<string>();
 		for (const { source, window } of ordered) {
@@ -988,17 +1152,24 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 			}
 		}
 		const appIcons = new Map(await Promise.all(Array.from(appPaths, async path => [path, await this.getAppIconDataUrl(path)] as const)));
-		const windows = ordered.map(({ source, window }): INativeAppWindow => source ? {
-			sourceId: source.id,
-			title: source.name,
-			iconDataUrl: source.appIcon && !source.appIcon.isEmpty() ? source.appIcon.resize({ width: 32, height: 32, quality: 'best' }).toDataURL() : undefined,
-			bounds: window?.bounds,
-		} : {
-			sourceId: getWindowSourceId(window),
-			title: window.title ?? '',
-			iconDataUrl: window.appPath ? appIcons.get(window.appPath) : undefined,
-			bounds: window.bounds,
-		});
+		const windows = ordered.map(({ source, window }): INativeAppWindow =>
+			source
+				? {
+						sourceId: source.id,
+						title: source.name,
+						iconDataUrl:
+							source.appIcon && !source.appIcon.isEmpty()
+								? source.appIcon.resize({ width: 32, height: 32, quality: 'best' }).toDataURL()
+								: undefined,
+						bounds: window?.bounds
+					}
+				: {
+						sourceId: getWindowSourceId(window),
+						title: window.title ?? '',
+						iconDataUrl: window.appPath ? appIcons.get(window.appPath) : undefined,
+						bounds: window.bounds
+					}
+		);
 		return { kind: 'windows', windows };
 	}
 
@@ -1015,7 +1186,11 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	private appWindowCaptureFeedback: AppWindowCaptureFeedback | undefined;
 
-	async captureAppWindow(windowId: number | undefined, window: INativeAppWindow, options?: { readonly feedback?: IAppWindowCaptureFeedbackOptions }): Promise<VSBuffer | undefined> {
+	async captureAppWindow(
+		windowId: number | undefined,
+		window: INativeAppWindow,
+		options?: { readonly feedback?: IAppWindowCaptureFeedbackOptions }
+	): Promise<VSBuffer | undefined> {
 		let overlay: IAppWindowCaptureOverlay | undefined;
 		if (options?.feedback && window.bounds) {
 			this.appWindowCaptureFeedback ??= this._register(new AppWindowCaptureFeedback(this.logService));
@@ -1032,7 +1207,11 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		return VSBuffer.wrap(image);
 	}
 
-	async endAppWindowCaptureFeedback(windowId: number | undefined, screenshot?: { readonly image?: string; readonly destination?: IRectangle; readonly radius?: number }, options?: INativeHostOptions): Promise<void> {
+	async endAppWindowCaptureFeedback(
+		windowId: number | undefined,
+		screenshot?: { readonly image?: string; readonly destination?: IRectangle; readonly radius?: number },
+		options?: INativeHostOptions
+	): Promise<void> {
 		let destination: IRectangle | undefined;
 		const content = screenshot?.destination && this.windowById(options?.targetWindowId, windowId)?.win?.getContentBounds();
 		if (screenshot?.destination && content) {
@@ -1069,7 +1248,10 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 				const promptOptions = {
 					name: this.productService.nameLong.replace('-', ''),
-					icns: (isMacintosh && this.environmentMainService.isBuilt) ? join(dirname(this.environmentMainService.appRoot), `${this.productService.nameShort}.icns`) : undefined
+					icns:
+						isMacintosh && this.environmentMainService.isBuilt
+							? join(dirname(this.environmentMainService.appRoot), `${this.productService.nameShort}.icns`)
+							: undefined
 				};
 
 				this.logService.trace(`[sudo-prompt] running command: ${sudoCommand.join(' ')}`);
@@ -1105,7 +1287,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	@memoize
 	private get cliPath(): string {
-
 		// Windows
 		if (isWindows) {
 			if (this.environmentMainService.isBuilt) {
@@ -1173,7 +1354,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#endregion
 
-
 	//#region Screenshots
 
 	async getScreenshot(windowId: number | undefined, rect?: IRectangle, options?: INativeHostOptions): Promise<VSBuffer | undefined> {
@@ -1186,10 +1366,16 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#endregion
 
-
 	//#region GitHub mobile upload API
 
-	async uploadFileViaMobileApi(_windowId: number | undefined, token: string, repoId: string, fileName: string, fileBytes: VSBuffer, contentType: string): Promise<{ fileName: string; assetUrl: string; contentType: string }> {
+	async uploadFileViaMobileApi(
+		_windowId: number | undefined,
+		token: string,
+		repoId: string,
+		fileName: string,
+		fileBytes: VSBuffer,
+		contentType: string
+	): Promise<{ fileName: string; assetUrl: string; contentType: string }> {
 		const { net } = await import('electron');
 
 		// Step 1: Get upload policy
@@ -1198,14 +1384,14 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 			headers: {
 				'Authorization': `Bearer ${token}`,
 				'Content-Type': 'application/json',
-				'Accept': 'application/json',
+				'Accept': 'application/json'
 			},
 			body: JSON.stringify({
 				name: fileName,
 				size: fileBytes.byteLength,
 				content_type: contentType,
-				repository_id: parseInt(repoId, 10),
-			}),
+				repository_id: parseInt(repoId, 10)
+			})
 		});
 		if (!policyResponse.ok) {
 			const text = await policyResponse.text();
@@ -1224,7 +1410,9 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		// Sanitize the filename for multipart header safety: strip CR/LF (which would
 		// terminate the header / inject extra fields) and escape backslashes and double
 		// quotes (RFC 2616 quoted-string semantics).
-		const safeName = String(asset.name).replace(/[\r\n]+/g, ' ').replace(/[\\"]/g, '_');
+		const safeName = String(asset.name)
+			.replace(/[\r\n]+/g, ' ')
+			.replace(/[\\"]/g, '_');
 		multipartBody += `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="${safeName}"\r\nContent-Type: ${contentType}\r\n\r\n`;
 		const epilogue = `\r\n--${boundary}--\r\n`;
 
@@ -1237,7 +1425,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		const s3Response = await net.fetch(policy.upload_url as string, {
 			method: 'POST',
 			headers: { 'Content-Type': `multipart/form-data; boundary=${boundary}` },
-			body: bodyBuffer,
+			body: bodyBuffer
 		});
 		if (s3Response.status !== 204 && s3Response.status !== 201) {
 			const text = await s3Response.text();
@@ -1249,8 +1437,8 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 			method: 'PUT',
 			headers: {
 				'Authorization': `Bearer ${token}`,
-				'Accept': 'application/json',
-			},
+				'Accept': 'application/json'
+			}
 		});
 		if (!confirmResponse.ok) {
 			const text = await confirmResponse.text();
@@ -1261,7 +1449,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	}
 
 	//#endregion
-
 
 	//#region Process
 
@@ -1275,7 +1462,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	}
 
 	//#endregion
-
 
 	//#region Clipboard
 
@@ -1304,7 +1490,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		return clipboard.writeText(text, type);
 	}
 
-	async readClipboardFindText(windowId: number | undefined,): Promise<string> {
+	async readClipboardFindText(windowId: number | undefined): Promise<string> {
 		return clipboard.readFindText();
 	}
 
@@ -1325,7 +1511,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	}
 
 	//#endregion
-
 
 	//#region macOS Touchbar
 
@@ -1366,7 +1551,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#endregion
 
-
 	//#region Lifecycle
 
 	async notifyReady(windowId: number | undefined): Promise<void> {
@@ -1381,7 +1565,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	async reload(windowId: number | undefined, options?: { disableExtensions?: boolean }): Promise<void> {
 		const window = this.codeWindowById(windowId);
 		if (window) {
-
 			// Special case: support `transient` workspaces by preventing
 			// the reload and rather go back to an empty window. Transient
 			// workspaces should never restore, even when the user wants
@@ -1398,7 +1581,10 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 			}
 
 			// Proceed normally to reload the window
-			return this.lifecycleMainService.reload(window, options?.disableExtensions !== undefined ? { _: [], 'disable-extensions': options.disableExtensions } : undefined);
+			return this.lifecycleMainService.reload(
+				window,
+				options?.disableExtensions !== undefined ? { _: [], 'disable-extensions': options.disableExtensions } : undefined
+			);
 		}
 	}
 
@@ -1408,7 +1594,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	}
 
 	async quit(windowId: number | undefined): Promise<void> {
-
 		// If the user selected to exit from an extension development host window, do not quit, but just
 		// close the window unless this is the last window that is opened.
 		const window = this.windowsMainService.getLastActiveWindow();
@@ -1428,7 +1613,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#endregion
 
-
 	//#region Telemetry
 
 	async setWindowAssignmentContext(windowId: number | undefined, assignmentContext: string | undefined): Promise<void> {
@@ -1437,7 +1621,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	}
 
 	//#endregion
-
 
 	//#region Connectivity
 
@@ -1480,7 +1663,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#endregion
 
-
 	//#region Development
 
 	private gpuInfoWindowId: number | undefined;
@@ -1517,7 +1699,11 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 		this.openChildWindow(parentWindow.win, url);
 	}
 
-	private openChildWindow(parentWindow: BrowserWindow | null, url: string, overrideWindowOptions: Electron.BrowserWindowConstructorOptions = {}): BrowserWindow {
+	private openChildWindow(
+		parentWindow: BrowserWindow | null,
+		url: string,
+		overrideWindowOptions: Electron.BrowserWindowConstructorOptions = {}
+	): BrowserWindow {
 		const options = this.instantiationService.invokeFunction(defaultBrowserWindowOptions, defaultWindowState(), { forceNativeTitlebar: true });
 
 		const windowOptions: Electron.BrowserWindowConstructorOptions = {
@@ -1547,7 +1733,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 		if (typeof this.gpuInfoWindowId !== 'number') {
 			const gpuInfoWindow = this.openChildWindow(parentWindow.win, 'chrome://gpu');
-			gpuInfoWindow.once('close', () => this.gpuInfoWindowId = undefined);
+			gpuInfoWindow.once('close', () => (this.gpuInfoWindowId = undefined));
 
 			this.gpuInfoWindowId = gpuInfoWindow.id;
 		}
@@ -1586,7 +1772,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 				`);
 				contentTracingWindow.show();
 			});
-			contentTracingWindow.once('close', () => this.contentTracingWindowId = undefined);
+			contentTracingWindow.once('close', () => (this.contentTracingWindowId = undefined));
 			this.contentTracingWindowId = contentTracingWindow.id;
 		}
 
@@ -1603,7 +1789,13 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	async startTracing(windowId: number | undefined, categories: string, options?: IStartTracingOptions): Promise<void> {
 		if (this._isTracing) {
-			throw new Error(localize('tracing.alreadyInProgress', 'A tracing session is already in progress. Use command `"{0}"` to stop it first.', 'workbench.action.stopTracing'));
+			throw new Error(
+				localize(
+					'tracing.alreadyInProgress',
+					'A tracing session is already in progress. Use command `"{0}"` to stop it first.',
+					'workbench.action.stopTracing'
+				)
+			);
 		}
 
 		if (options?.enableHeapProfiling) {
@@ -1612,9 +1804,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 				recording_mode: 'record-until-full',
 				included_categories: categories.split(','),
 				memory_dump_config: {
-					triggers: [
-						{ mode: 'detailed', type: 'periodic_interval', periodic_interval_ms: 10000 }
-					]
+					triggers: [{ mode: 'detailed', type: 'periodic_interval', periodic_interval_ms: 10000 }]
 				}
 			});
 		} else {
@@ -1636,15 +1826,20 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 		this._isTracing = false;
 
-		const path = await contentTracing.stopRecording(`${randomPath(this.environmentMainService.userHome.fsPath, this.productService.applicationName)}.trace.txt`);
+		const path = await contentTracing.stopRecording(
+			`${randomPath(this.environmentMainService.userHome.fsPath, this.productService.applicationName)}.trace.txt`
+		);
 
 		// Inform user to report an issue
-		await this.dialogMainService.showMessageBox({
-			type: 'info',
-			message: localize('trace.message', "Successfully created the trace file"),
-			detail: localize('trace.detail', "Please create an issue and manually attach the following file:\n{0}", path),
-			buttons: [localize({ key: 'trace.ok', comment: ['&& denotes a mnemonic'] }, "&&OK")],
-		}, BrowserWindow.getFocusedWindow() ?? undefined);
+		await this.dialogMainService.showMessageBox(
+			{
+				type: 'info',
+				message: localize('trace.message', 'Successfully created the trace file'),
+				detail: localize('trace.detail', 'Please create an issue and manually attach the following file:\n{0}', path),
+				buttons: [localize({ key: 'trace.ok', comment: ['&& denotes a mnemonic'] }, '&&OK')]
+			},
+			BrowserWindow.getFocusedWindow() ?? undefined
+		);
 
 		// Show item in explorer
 		this.showItemInFolder(undefined, path);
@@ -1698,20 +1893,22 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 		const cts = new CancellationTokenSource();
 
-		disposables.add(toDisposable(() => {
-			this.activeToasts.deleteAndDispose(options.id);
-			if (options.dedupeKey && this.activeToastDedupeKeys.get(options.dedupeKey) === options.id) {
-				this.activeToastDedupeKeys.delete(options.dedupeKey);
-			}
-			toast.removeAllListeners();
-			toast.close();
-			cts.dispose(true);
-		}));
+		disposables.add(
+			toDisposable(() => {
+				this.activeToasts.deleteAndDispose(options.id);
+				if (options.dedupeKey && this.activeToastDedupeKeys.get(options.dedupeKey) === options.id) {
+					this.activeToastDedupeKeys.delete(options.dedupeKey);
+				}
+				toast.removeAllListeners();
+				toast.close();
+				cts.dispose(true);
+			})
+		);
 
 		return new Promise<IToastResult>(r => {
 			const resolve = (result: IToastResult) => {
-				r(result);				// first return the result before...
-				disposables.dispose();	// ...disposing which would invalidate the result object
+				r(result); // first return the result before...
+				disposables.dispose(); // ...disposing which would invalidate the result object
 			};
 
 			disposables.add(cts.token.onCancellationRequested(() => resolve({ supported: true, clicked: false })));
@@ -1737,7 +1934,12 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 
 	//#region Registry (windows)
 
-	async windowsGetStringRegKey(windowId: number | undefined, hive: 'HKEY_CURRENT_USER' | 'HKEY_LOCAL_MACHINE' | 'HKEY_CLASSES_ROOT' | 'HKEY_USERS' | 'HKEY_CURRENT_CONFIG', path: string, name: string): Promise<string | undefined> {
+	async windowsGetStringRegKey(
+		windowId: number | undefined,
+		hive: 'HKEY_CURRENT_USER' | 'HKEY_LOCAL_MACHINE' | 'HKEY_CLASSES_ROOT' | 'HKEY_USERS' | 'HKEY_CURRENT_CONFIG',
+		path: string,
+		name: string
+	): Promise<string | undefined> {
 		if (!isWindows) {
 			return undefined;
 		}
@@ -1804,18 +2006,24 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 					if (options) {
 						await validateZip(sourceArchive.fsPath, {
 							maxEntries: options.maxEntries,
-							maxUncompressedSize: maxSize,
+							maxUncompressedSize: maxSize
 						});
 					}
 					await extract(sourceArchive.fsPath, temporaryDirectory, {}, cancellation.token);
-					zipFiles.push(...await collectZipFiles(temporaryDirectory));
+					zipFiles.push(...(await collectZipFiles(temporaryDirectory)));
 					continue;
 				}
 				const source = URI.revive(file.source);
 				if (source.scheme !== Schemas.file) {
 					throw new Error(`Cannot add non-local resource '${source.toString()}' to a zip file`);
 				}
-				zipFiles.push({ path: file.path, localPath: source.fsPath, localPathSize: file.size, skipSourceErrors: file.skipSourceErrors, compress: file.compress });
+				zipFiles.push({
+					path: file.path,
+					localPath: source.fsPath,
+					localPathSize: file.size,
+					skipSourceErrors: file.skipSourceErrors,
+					compress: file.compress
+				});
 			}
 
 			const paths = new Set<string>();
@@ -1857,13 +2065,15 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 			await zip(zipPath.fsPath, availableZipFiles, {
 				token: operationId ? cancellation.token : undefined,
 				onSourceError,
-				onProgress: operationId ? (bytes, path) => {
-					const now = Date.now();
-					if (bytes === uncompressedSize || now - lastReport >= 100) {
-						lastReport = now;
-						this._onDidProgressZipFile.fire({ operationId, bytes, total: uncompressedSize, path });
-					}
-				} : undefined,
+				onProgress: operationId
+					? (bytes, path) => {
+							const now = Date.now();
+							if (bytes === uncompressedSize || now - lastReport >= 100) {
+								lastReport = now;
+								this._onDidProgressZipFile.fire({ operationId, bytes, total: uncompressedSize, path });
+							}
+						}
+					: undefined
 			});
 			if (maxSize !== undefined) {
 				const zipSize = (await fs.promises.stat(zipPath.fsPath)).size;
@@ -1884,7 +2094,6 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
 	}
 
 	//#endregion
-
 
 	//#region Power
 
@@ -1958,7 +2167,7 @@ async function collectZipFiles(root: string, relative = ''): Promise<IFile[]> {
 	for (const entry of entries) {
 		const path = relative ? posix.join(relative, entry.name) : entry.name;
 		if (entry.isDirectory()) {
-			files.push(...await collectZipFiles(root, path));
+			files.push(...(await collectZipFiles(root, path)));
 		} else if (entry.isFile()) {
 			files.push({ path, localPath: join(root, path) });
 		}

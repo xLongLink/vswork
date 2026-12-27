@@ -10,7 +10,15 @@ import * as nls from '../../../nls.js';
 import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
 import { createDecorator } from '../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../platform/log/common/log.js';
-import { DisposableTunnel, ProvidedOnAutoForward, ProvidedPortAttributes, RemoteTunnel, TunnelCreationOptions, TunnelOptions, TunnelPrivacyId } from '../../../platform/tunnel/common/tunnel.js';
+import {
+	DisposableTunnel,
+	ProvidedOnAutoForward,
+	ProvidedPortAttributes,
+	RemoteTunnel,
+	TunnelCreationOptions,
+	TunnelOptions,
+	TunnelPrivacyId
+} from '../../../platform/tunnel/common/tunnel.js';
 import { ExtHostTunnelServiceShape, MainContext, MainThreadTunnelServiceShape, PortAttributesSelector, TunnelDto } from './extHost.protocol.js';
 import { IExtHostInitDataService } from './extHostInitDataService.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
@@ -18,7 +26,7 @@ import * as types from './extHostTypes.js';
 import { CandidatePort } from '../../services/remote/common/tunnelModel.js';
 import * as vscode from 'vscode';
 
-class ExtensionTunnel extends DisposableTunnel implements vscode.Tunnel { }
+class ExtensionTunnel extends DisposableTunnel implements vscode.Tunnel {}
 
 export namespace TunnelDtoConverter {
 	export function fromApiTunnel(tunnel: vscode.Tunnel): TunnelDto {
@@ -54,7 +62,10 @@ export interface IExtHostTunnelService extends ExtHostTunnelServiceShape {
 	openTunnel(extension: IExtensionDescription, forward: TunnelOptions): Promise<vscode.Tunnel | undefined>;
 	getTunnels(): Promise<vscode.TunnelDescription[]>;
 	onDidChangeTunnels: vscode.Event<void>;
-	setTunnelFactory(provider: vscode.RemoteAuthorityResolver | undefined, managedRemoteAuthority: vscode.ManagedResolvedAuthority | undefined): Promise<IDisposable>;
+	setTunnelFactory(
+		provider: vscode.RemoteAuthorityResolver | undefined,
+		managedRemoteAuthority: vscode.ManagedResolvedAuthority | undefined
+	): Promise<IDisposable>;
 	registerPortsAttributesProvider(portSelector: PortAttributesSelector, provider: vscode.PortAttributesProvider): IDisposable;
 	registerTunnelProvider(provider: vscode.TunnelProvider, information: vscode.TunnelInformation): Promise<IDisposable>;
 	hasTunnelProvider(): Promise<boolean>;
@@ -65,8 +76,16 @@ export const IExtHostTunnelService = createDecorator<IExtHostTunnelService>('IEx
 export class ExtHostTunnelService extends Disposable implements IExtHostTunnelService {
 	readonly _serviceBrand: undefined;
 	protected readonly _proxy: MainThreadTunnelServiceShape;
-	private _forwardPortProvider: ((tunnelOptions: TunnelOptions, tunnelCreationOptions: TunnelCreationOptions, token?: vscode.CancellationToken) => Thenable<vscode.Tunnel | undefined> | undefined) | undefined;
-	private _showCandidatePort: (host: string, port: number, detail: string) => Thenable<boolean> = () => { return Promise.resolve(true); };
+	private _forwardPortProvider:
+		| ((
+				tunnelOptions: TunnelOptions,
+				tunnelCreationOptions: TunnelCreationOptions,
+				token?: vscode.CancellationToken
+		  ) => Thenable<vscode.Tunnel | undefined> | undefined)
+		| undefined;
+	private _showCandidatePort: (host: string, port: number, detail: string) => Thenable<boolean> = () => {
+		return Promise.resolve(true);
+	};
 	private _extensionTunnels: Map<string, Map<number, { tunnel: vscode.Tunnel; disposeListener: IDisposable }>> = new Map();
 	private _onDidChangeTunnels: Emitter<void> = this._register(new Emitter<void>());
 	onDidChangeTunnels: vscode.Event<void> = this._onDidChangeTunnels.event;
@@ -84,7 +103,9 @@ export class ExtHostTunnelService extends Disposable implements IExtHostTunnelSe
 	}
 
 	async openTunnel(extension: IExtensionDescription, forward: TunnelOptions): Promise<vscode.Tunnel | undefined> {
-		this.logService.trace(`ForwardedPorts: (ExtHostTunnelService) ${extension.identifier.value} called openTunnel API for ${forward.remoteAddress.host}:${forward.remoteAddress.port}.`);
+		this.logService.trace(
+			`ForwardedPorts: (ExtHostTunnelService) ${extension.identifier.value} called openTunnel API for ${forward.remoteAddress.host}:${forward.remoteAddress.port}.`
+		);
 		const tunnel = await this._proxy.$openTunnel(forward, extension.displayName);
 		if (tunnel) {
 			const disposableTunnel: vscode.Tunnel = new ExtensionTunnel(tunnel.remoteAddress, tunnel.localAddress, () => {
@@ -117,36 +138,57 @@ export class ExtHostTunnelService extends Disposable implements IExtHostTunnelSe
 		});
 	}
 
-	async $providePortAttributes(handles: number[], ports: number[], pid: number | undefined, commandLine: string | undefined, cancellationToken: vscode.CancellationToken): Promise<ProvidedPortAttributes[]> {
+	async $providePortAttributes(
+		handles: number[],
+		ports: number[],
+		pid: number | undefined,
+		commandLine: string | undefined,
+		cancellationToken: vscode.CancellationToken
+	): Promise<ProvidedPortAttributes[]> {
 		const providedAttributes: { providedAttributes: vscode.PortAttributes | null | undefined; port: number }[] = [];
 		for (const handle of handles) {
 			const provider = this._portAttributesProviders.get(handle);
 			if (!provider) {
 				return [];
 			}
-			providedAttributes.push(...(await Promise.all(ports.map(async (port) => {
-				let providedAttributes: vscode.PortAttributes | null | undefined;
-				try {
-					providedAttributes = await provider.provider.providePortAttributes({ port, pid, commandLine }, cancellationToken);
-				} catch (e) {
-					// Call with old signature for breaking API change
-					providedAttributes = await (provider.provider.providePortAttributes as unknown as (port: number, pid: number | undefined, commandLine: string | undefined, token: vscode.CancellationToken) => vscode.ProviderResult<vscode.PortAttributes>)(port, pid, commandLine, cancellationToken);
-				}
-				return { providedAttributes, port };
-			}))));
+			providedAttributes.push(
+				...(await Promise.all(
+					ports.map(async port => {
+						let providedAttributes: vscode.PortAttributes | null | undefined;
+						try {
+							providedAttributes = await provider.provider.providePortAttributes({ port, pid, commandLine }, cancellationToken);
+						} catch (e) {
+							// Call with old signature for breaking API change
+							providedAttributes = await (
+								provider.provider.providePortAttributes as unknown as (
+									port: number,
+									pid: number | undefined,
+									commandLine: string | undefined,
+									token: vscode.CancellationToken
+								) => vscode.ProviderResult<vscode.PortAttributes>
+							)(port, pid, commandLine, cancellationToken);
+						}
+						return { providedAttributes, port };
+					})
+				))
+			);
 		}
 
-		const allAttributes = <{ providedAttributes: vscode.PortAttributes; port: number }[]>providedAttributes.filter(attribute => !!attribute.providedAttributes);
+		const allAttributes = <{ providedAttributes: vscode.PortAttributes; port: number }[]>(
+			providedAttributes.filter(attribute => !!attribute.providedAttributes)
+		);
 
-		return (allAttributes.length > 0) ? allAttributes.map(attributes => {
-			return {
-				autoForwardAction: <ProvidedOnAutoForward><unknown>attributes.providedAttributes.autoForwardAction,
-				port: attributes.port
-			};
-		}) : [];
+		return allAttributes.length > 0
+			? allAttributes.map(attributes => {
+					return {
+						autoForwardAction: <ProvidedOnAutoForward>(<unknown>attributes.providedAttributes.autoForwardAction),
+						port: attributes.port
+					};
+				})
+			: [];
 	}
 
-	async $registerCandidateFinder(_enable: boolean): Promise<void> { }
+	async $registerCandidateFinder(_enable: boolean): Promise<void> {}
 
 	registerTunnelProvider(provider: vscode.TunnelProvider, information: vscode.TunnelInformation): Promise<IDisposable> {
 		if (this._forwardPortProvider) {
@@ -157,17 +199,21 @@ export class ExtHostTunnelService extends Disposable implements IExtHostTunnelSe
 			return result ?? undefined;
 		};
 
-		const tunnelFeatures = information.tunnelFeatures ? {
-			elevation: !!information.tunnelFeatures?.elevation,
-			privacyOptions: information.tunnelFeatures?.privacyOptions,
-			protocol: information.tunnelFeatures.protocol === undefined ? true : information.tunnelFeatures.protocol,
-		} : undefined;
+		const tunnelFeatures = information.tunnelFeatures
+			? {
+					elevation: !!information.tunnelFeatures?.elevation,
+					privacyOptions: information.tunnelFeatures?.privacyOptions,
+					protocol: information.tunnelFeatures.protocol === undefined ? true : information.tunnelFeatures.protocol
+				}
+			: undefined;
 
 		this._proxy.$setTunnelProvider(tunnelFeatures, true);
-		return Promise.resolve(toDisposable(() => {
-			this._forwardPortProvider = undefined;
-			this._proxy.$setTunnelProvider(undefined, false);
-		}));
+		return Promise.resolve(
+			toDisposable(() => {
+				this._forwardPortProvider = undefined;
+				this._proxy.$setTunnelProvider(undefined, false);
+			})
+		);
 	}
 
 	hasTunnelProvider(): Promise<boolean> {
@@ -182,7 +228,10 @@ export class ExtHostTunnelService extends Disposable implements IExtHostTunnelSe
 	 * If this is the case, the tunnel cannot be connected to via a websocket from
 	 * the share process, so a synethic tunnel factory is used as a default.
 	 */
-	async setTunnelFactory(provider: vscode.RemoteAuthorityResolver | undefined, managedRemoteAuthority: vscode.ManagedResolvedAuthority | undefined): Promise<IDisposable> {
+	async setTunnelFactory(
+		provider: vscode.RemoteAuthorityResolver | undefined,
+		managedRemoteAuthority: vscode.ManagedResolvedAuthority | undefined
+	): Promise<IDisposable> {
 		// Do not wait for any of the proxy promises here.
 		// It will delay startup and there is nothing that needs to be waited for.
 		if (provider) {
@@ -197,27 +246,29 @@ export class ExtHostTunnelService extends Disposable implements IExtHostTunnelSe
 			if (tunnelFactory) {
 				this._forwardPortProvider = tunnelFactory;
 				let privacyOptions = provider.tunnelFeatures?.privacyOptions ?? [];
-				if (provider.tunnelFeatures?.public && (privacyOptions.length === 0)) {
+				if (provider.tunnelFeatures?.public && privacyOptions.length === 0) {
 					privacyOptions = [
 						{
 							id: 'private',
-							label: nls.localize('tunnelPrivacy.private', "Private"),
+							label: nls.localize('tunnelPrivacy.private', 'Private'),
 							themeIcon: 'lock'
 						},
 						{
 							id: 'public',
-							label: nls.localize('tunnelPrivacy.public', "Public"),
+							label: nls.localize('tunnelPrivacy.public', 'Public'),
 							themeIcon: 'eye'
 						}
 					];
 				}
 
-				const tunnelFeatures = provider.tunnelFeatures ? {
-					elevation: !!provider.tunnelFeatures?.elevation,
-					public: !!provider.tunnelFeatures?.public,
-					privacyOptions,
-					protocol: true
-				} : undefined;
+				const tunnelFeatures = provider.tunnelFeatures
+					? {
+							elevation: !!provider.tunnelFeatures?.elevation,
+							public: !!provider.tunnelFeatures?.public,
+							privacyOptions,
+							protocol: true
+						}
+					: undefined;
 
 				this._proxy.$setTunnelProvider(tunnelFeatures, !!provider.tunnelFactory);
 			}
@@ -254,7 +305,7 @@ export class ExtHostTunnelService extends Disposable implements IExtHostTunnelSe
 		if (this._forwardPortProvider) {
 			try {
 				this.logService.trace('ForwardedPorts: (ExtHostTunnelService) Getting tunnel from provider.');
-				const providedPort = this._forwardPortProvider(tunnelOptions, tunnelCreationOptions,);
+				const providedPort = this._forwardPortProvider(tunnelOptions, tunnelCreationOptions);
 				this.logService.trace('ForwardedPorts: (ExtHostTunnelService) Got tunnel promise from provider.');
 				if (providedPort !== undefined) {
 					const tunnel = await providedPort;
@@ -266,10 +317,12 @@ export class ExtHostTunnelService extends Disposable implements IExtHostTunnelSe
 					if (!this._extensionTunnels.has(tunnelOptions.remoteAddress.host)) {
 						this._extensionTunnels.set(tunnelOptions.remoteAddress.host, new Map());
 					}
-					const disposeListener = this._register(tunnel.onDidDispose(() => {
-						this.logService.trace('ForwardedPorts: (ExtHostTunnelService) Extension fired tunnel\'s onDidDispose.');
-						return this._proxy.$closeTunnel(tunnel.remoteAddress);
-					}));
+					const disposeListener = this._register(
+						tunnel.onDidDispose(() => {
+							this.logService.trace(`ForwardedPorts: (ExtHostTunnelService) Extension fired tunnel's onDidDispose.`);
+							return this._proxy.$closeTunnel(tunnel.remoteAddress);
+						})
+					);
 					this._extensionTunnels.get(tunnelOptions.remoteAddress.host)!.set(tunnelOptions.remoteAddress.port, { tunnel, disposeListener });
 					return TunnelDtoConverter.fromApiTunnel(tunnel);
 				} else {
@@ -288,7 +341,9 @@ export class ExtHostTunnelService extends Disposable implements IExtHostTunnelSe
 	async $applyCandidateFilter(candidates: CandidatePort[]): Promise<CandidatePort[]> {
 		const filter = await Promise.all(candidates.map(candidate => this._showCandidatePort(candidate.host, candidate.port, candidate.detail ?? '')));
 		const result = candidates.filter((candidate, index) => filter[index]);
-		this.logService.trace(`ForwardedPorts: (ExtHostTunnelService) filtered from ${candidates.map(port => port.port).join(', ')} to ${result.map(port => port.port).join(', ')}`);
+		this.logService.trace(
+			`ForwardedPorts: (ExtHostTunnelService) filtered from ${candidates.map(port => port.port).join(', ')} to ${result.map(port => port.port).join(', ')}`
+		);
 		return result;
 	}
 }

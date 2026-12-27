@@ -16,11 +16,27 @@ import { IViewsService } from '../../../../../workbench/services/views/common/vi
 import { CLOSE_MOBILE_SIDEBAR_DRAWER_COMMAND_ID } from '../../../../browser/workbench.js';
 import { EditorsVisibleContext, EditorAreaFocusContext, IsSessionsWindowContext } from '../../../../../workbench/common/contextkeys.js';
 import { SessionsCategories } from '../../../../../workbench/contrib/sessions/common/categories.js';
-import { IsNewChatSessionContext, IsPhoneLayoutContext, SessionItemIsMultiSelectionContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { SessionGroupToolbarMenuId, SessionGroupIsComparisonContext, ISessionGroupItem, NEW_SESSION_IN_GROUP_ACTION_ID, NEW_SESSION_IN_FOCUSED_GROUP_COMMAND_ID, SessionsListFocusedGroupContext } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import {
+	IsNewChatSessionContext,
+	IsPhoneLayoutContext,
+	SessionItemIsMultiSelectionContext
+} from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
+import {
+	SessionGroupToolbarMenuId,
+	SessionGroupIsComparisonContext,
+	ISessionGroupItem,
+	NEW_SESSION_IN_GROUP_ACTION_ID,
+	NEW_SESSION_IN_FOCUSED_GROUP_COMMAND_ID,
+	SessionsListFocusedGroupContext
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { ISession } from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionGroupsService } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
-import { SessionsViewId, SessionsView, getActiveSessionsView, SessionsViewFocusedContext } from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+import {
+	SessionsViewId,
+	SessionsView,
+	getActiveSessionsView,
+	SessionsViewFocusedContext
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
 import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../../browser/agentsWindowMenus.js';
 import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
@@ -36,28 +52,35 @@ import { AICustomizationManagementCommands } from '../../../../../workbench/cont
 import { WorkbenchListFocusContextKey } from '../../../../../platform/list/browser/listService.js';
 import { AppearanceCustomizationEnabledContext } from '../../../../../workbench/browser/appearanceCustomization/appearanceCustomizationModel.js';
 
-import { SessionsArchiveActionsContribution, openNewSessionLikeLatest, registerSessionsListActions, registerSessionsListReadStateActions } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListActions.js';
+import {
+	SessionsArchiveActionsContribution,
+	openNewSessionLikeLatest,
+	registerSessionsListActions,
+	registerSessionsListReadStateActions
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListActions.js';
 
 registerSessionsListActions();
 registerSessionsListReadStateActions();
 
 const CLOSE_SESSION_COMMAND_ID = 'sessionsViewPane.closeSession';
-registerAction2(class CloseSessionAction extends Action2 {
-	constructor() {
-		super({
-			id: CLOSE_SESSION_COMMAND_ID,
-			title: localize2('closeSession', "Close Session"),
-			f1: true,
-			precondition: ContextKeyExpr.and(IsNewChatSessionContext.negate(), EditorsVisibleContext.negate()),
-			category: SessionsCategories.Sessions,
-		});
+registerAction2(
+	class CloseSessionAction extends Action2 {
+		constructor() {
+			super({
+				id: CLOSE_SESSION_COMMAND_ID,
+				title: localize2('closeSession', 'Close Session'),
+				f1: true,
+				precondition: ContextKeyExpr.and(IsNewChatSessionContext.negate(), EditorsVisibleContext.negate()),
+				category: SessionsCategories.Sessions
+			});
+		}
+		override async run(accessor: ServicesAccessor) {
+			accessor.get(INewSessionComposerService).notifyUserNavigation();
+			const sessionsService = accessor.get(ISessionsService);
+			sessionsService.openNewSession();
+		}
 	}
-	override async run(accessor: ServicesAccessor) {
-		accessor.get(INewSessionComposerService).notifyUserNavigation();
-		const sessionsService = accessor.get(ISessionsService);
-		sessionsService.openNewSession();
-	}
-});
+);
 
 //  Open Session at Index (Ctrl/Cmd+1..9)
 
@@ -65,16 +88,26 @@ const OPEN_SESSION_AT_INDEX_COMMAND_ID = 'sessionsViewPane.openSessionAtIndex';
 
 function digitToKeyCode(digit: number): KeyCode {
 	switch (digit) {
-		case 1: return KeyCode.Digit1;
-		case 2: return KeyCode.Digit2;
-		case 3: return KeyCode.Digit3;
-		case 4: return KeyCode.Digit4;
-		case 5: return KeyCode.Digit5;
-		case 6: return KeyCode.Digit6;
-		case 7: return KeyCode.Digit7;
-		case 8: return KeyCode.Digit8;
-		case 9: return KeyCode.Digit9;
-		default: return KeyCode.Unknown;
+		case 1:
+			return KeyCode.Digit1;
+		case 2:
+			return KeyCode.Digit2;
+		case 3:
+			return KeyCode.Digit3;
+		case 4:
+			return KeyCode.Digit4;
+		case 5:
+			return KeyCode.Digit5;
+		case 6:
+			return KeyCode.Digit6;
+		case 7:
+			return KeyCode.Digit7;
+		case 8:
+			return KeyCode.Digit8;
+		case 9:
+			return KeyCode.Digit9;
+		default:
+			return KeyCode.Unknown;
 	}
 }
 
@@ -90,9 +123,7 @@ const openSessionAtIndex = async (accessor: ServicesAccessor, sessionIndex: unkn
 		return;
 	}
 	// Index -1 means "last session"
-	const target = sessionIndex === -1
-		? visible[visible.length - 1]
-		: visible[sessionIndex];
+	const target = sessionIndex === -1 ? visible[visible.length - 1] : visible[sessionIndex];
 	if (!target) {
 		return;
 	}
@@ -138,18 +169,14 @@ const navigateSessionInList = async (accessor: ServicesAccessor, direction: 'pre
 	// what the user sees (respecting grouping, filtering, and collapsed sections).
 	// The sessions list is the main window's: navigation starts from the session the main window shows.
 	const activeResource = getMainWindowHost(sessionHostService).session.get()?.resource.toString();
-	const currentIndex = activeResource === undefined
-		? -1
-		: visible.findIndex(session => session.resource.toString() === activeResource);
+	const currentIndex = activeResource === undefined ? -1 : visible.findIndex(session => session.resource.toString() === activeResource);
 
 	let targetIndex: number;
 	if (currentIndex === -1) {
 		// No active session in the visible list: start from the nearest edge.
 		targetIndex = direction === 'next' ? 0 : visible.length - 1;
 	} else {
-		targetIndex = direction === 'next'
-			? Math.min(currentIndex + 1, visible.length - 1)
-			: Math.max(currentIndex - 1, 0);
+		targetIndex = direction === 'next' ? Math.min(currentIndex + 1, visible.length - 1) : Math.max(currentIndex - 1, 0);
 	}
 
 	// At the list edges the target clamps to the active session; don't re-open it.
@@ -165,87 +192,95 @@ const navigateSessionInList = async (accessor: ServicesAccessor, direction: 'pre
 	}
 };
 
-registerAction2(class NavigatePreviousSessionAction extends Action2 {
-	constructor() {
-		super({
-			id: 'sessionsViewPane.navigatePreviousSession',
-			title: {
-				value: localize('navigatePreviousSession', "Go to Previous Session"),
-				original: 'Go to Previous Session',
-				mnemonicTitle: localize('navigatePreviousSession.mnemonic', "&&Previous Session"),
-			},
-			f1: true,
-			category: SessionsCategories.Sessions,
-			keybinding: {
-				// Mirror core "Previous Editor"; keep Alt+Up as a sessions-only alternate outside the editor area.
-				weight: KeybindingWeight.SessionsContrib,
-				when: ContextKeyExpr.and(IsSessionsWindowContext, EditorAreaFocusContext.toNegated()),
-				primary: KeyMod.CtrlCmd | KeyCode.PageUp,
-				secondary: [KeyMod.Alt | KeyCode.UpArrow],
-				mac: {
-					primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.LeftArrow,
+registerAction2(
+	class NavigatePreviousSessionAction extends Action2 {
+		constructor() {
+			super({
+				id: 'sessionsViewPane.navigatePreviousSession',
+				title: {
+					value: localize('navigatePreviousSession', 'Go to Previous Session'),
+					original: 'Go to Previous Session',
+					mnemonicTitle: localize('navigatePreviousSession.mnemonic', '&&Previous Session')
+				},
+				f1: true,
+				category: SessionsCategories.Sessions,
+				keybinding: {
+					// Mirror core "Previous Editor"; keep Alt+Up as a sessions-only alternate outside the editor area.
+					weight: KeybindingWeight.SessionsContrib,
+					when: ContextKeyExpr.and(IsSessionsWindowContext, EditorAreaFocusContext.toNegated()),
+					primary: KeyMod.CtrlCmd | KeyCode.PageUp,
 					secondary: [KeyMod.Alt | KeyCode.UpArrow],
+					mac: {
+						primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.LeftArrow,
+						secondary: [KeyMod.Alt | KeyCode.UpArrow]
+					}
 				},
-			},
-			menu: [{
-				id: AgentsWindowMenus.GoMenu,
-				group: '2_list_nav',
-				order: 1,
-			}]
-		});
+				menu: [
+					{
+						id: AgentsWindowMenus.GoMenu,
+						group: '2_list_nav',
+						order: 1
+					}
+				]
+			});
+		}
+		override run(accessor: ServicesAccessor): Promise<void> {
+			return navigateSessionInList(accessor, 'previous');
+		}
 	}
-	override run(accessor: ServicesAccessor): Promise<void> {
-		return navigateSessionInList(accessor, 'previous');
-	}
-});
+);
 
-registerAction2(class NavigateNextSessionAction extends Action2 {
-	constructor() {
-		super({
-			id: 'sessionsViewPane.navigateNextSession',
-			title: {
-				value: localize('navigateNextSession', "Go to Next Session"),
-				original: 'Go to Next Session',
-				mnemonicTitle: localize('navigateNextSession.mnemonic', "&&Next Session"),
-			},
-			f1: true,
-			category: SessionsCategories.Sessions,
-			keybinding: {
-				// Mirror core "Next Editor"; keep Alt+Down as a sessions-only alternate outside the editor area.
-				weight: KeybindingWeight.SessionsContrib,
-				when: ContextKeyExpr.and(IsSessionsWindowContext, EditorAreaFocusContext.toNegated()),
-				primary: KeyMod.CtrlCmd | KeyCode.PageDown,
-				secondary: [KeyMod.Alt | KeyCode.DownArrow],
-				mac: {
-					primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.RightArrow,
-					secondary: [KeyMod.Alt | KeyCode.DownArrow],
+registerAction2(
+	class NavigateNextSessionAction extends Action2 {
+		constructor() {
+			super({
+				id: 'sessionsViewPane.navigateNextSession',
+				title: {
+					value: localize('navigateNextSession', 'Go to Next Session'),
+					original: 'Go to Next Session',
+					mnemonicTitle: localize('navigateNextSession.mnemonic', '&&Next Session')
 				},
-			},
-			menu: [{
-				id: AgentsWindowMenus.GoMenu,
-				group: '2_list_nav',
-				order: 2,
-			}]
-		});
+				f1: true,
+				category: SessionsCategories.Sessions,
+				keybinding: {
+					// Mirror core "Next Editor"; keep Alt+Down as a sessions-only alternate outside the editor area.
+					weight: KeybindingWeight.SessionsContrib,
+					when: ContextKeyExpr.and(IsSessionsWindowContext, EditorAreaFocusContext.toNegated()),
+					primary: KeyMod.CtrlCmd | KeyCode.PageDown,
+					secondary: [KeyMod.Alt | KeyCode.DownArrow],
+					mac: {
+						primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.RightArrow,
+						secondary: [KeyMod.Alt | KeyCode.DownArrow]
+					}
+				},
+				menu: [
+					{
+						id: AgentsWindowMenus.GoMenu,
+						group: '2_list_nav',
+						order: 2
+					}
+				]
+			});
+		}
+		override run(accessor: ServicesAccessor): Promise<void> {
+			return navigateSessionInList(accessor, 'next');
+		}
 	}
-	override run(accessor: ServicesAccessor): Promise<void> {
-		return navigateSessionInList(accessor, 'next');
-	}
-});
+);
 
 // The keybindings of New Quick Chat and New Session in Folder..., which an editor window has none of: Cmd+O opens files there
 KeybindingsRegistry.registerKeybindingRule({
 	id: NEW_QUICK_CHAT_COMMAND_ID,
 	weight: KeybindingWeight.SessionsContrib,
 	primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyN),
-	when: ContextKeyExpr.and(QuickChatEnabledContext, IsSessionsWindowContext, EditorAreaFocusContext.negate()),
+	when: ContextKeyExpr.and(QuickChatEnabledContext, IsSessionsWindowContext, EditorAreaFocusContext.negate())
 });
 KeybindingsRegistry.registerKeybindingRule({
 	id: NEW_SESSION_PICK_FOLDER_COMMAND_ID,
 	// Wins over the desktop Open File/Folder actions' Cmd+O when both match.
 	weight: KeybindingWeight.SessionsContrib,
 	when: IsSessionsWindowContext,
-	primary: KeyMod.CtrlCmd | KeyCode.KeyO,
+	primary: KeyMod.CtrlCmd | KeyCode.KeyO
 });
 
 /**
@@ -281,122 +316,145 @@ async function openNewSessionInGroup(accessor: ServicesAccessor, context: ISessi
 	sessionsService.focusActiveSession();
 }
 
-registerAction2(class NewSessionInGroupAction extends Action2 {
-	constructor() {
-		super({
-			id: NEW_SESSION_IN_GROUP_ACTION_ID,
-			title: localize2('newSessionInGroup', "New Session"),
-			icon: Codicon.plus,
-			menu: [SessionGroupToolbarMenuId, Menus.SessionGroupContext].map(id => ({
-				id,
-				group: 'navigation',
-				order: 1,
-				when: SessionGroupIsComparisonContext.negate(),
-			}))
-		});
+registerAction2(
+	class NewSessionInGroupAction extends Action2 {
+		constructor() {
+			super({
+				id: NEW_SESSION_IN_GROUP_ACTION_ID,
+				title: localize2('newSessionInGroup', 'New Session'),
+				icon: Codicon.plus,
+				menu: [SessionGroupToolbarMenuId, Menus.SessionGroupContext].map(id => ({
+					id,
+					group: 'navigation',
+					order: 1,
+					when: SessionGroupIsComparisonContext.negate()
+				}))
+			});
+		}
+		run(accessor: ServicesAccessor, context?: ISessionGroupItem): Promise<void> {
+			return openNewSessionInGroup(accessor, context);
+		}
 	}
-	run(accessor: ServicesAccessor, context?: ISessionGroupItem): Promise<void> {
-		return openNewSessionInGroup(accessor, context);
-	}
-});
+);
 
-registerAction2(class NewSessionInFocusedGroupAction extends Action2 {
-	constructor() {
-		super({
-			id: NEW_SESSION_IN_FOCUSED_GROUP_COMMAND_ID,
-			title: localize2('newSessionInFocusedGroup', "New Session in Focused Group"),
-			keybinding: {
-				primary: KeyMod.CtrlCmd | KeyCode.KeyN,
-				weight: KeybindingWeight.SessionsContrib + 1,
-				when: ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled, SessionsViewFocusedContext, WorkbenchListFocusContextKey, SessionsListFocusedGroupContext, AppearanceCustomizationEnabledContext),
-			},
-		});
+registerAction2(
+	class NewSessionInFocusedGroupAction extends Action2 {
+		constructor() {
+			super({
+				id: NEW_SESSION_IN_FOCUSED_GROUP_COMMAND_ID,
+				title: localize2('newSessionInFocusedGroup', 'New Session in Focused Group'),
+				keybinding: {
+					primary: KeyMod.CtrlCmd | KeyCode.KeyN,
+					weight: KeybindingWeight.SessionsContrib + 1,
+					when: ContextKeyExpr.and(
+						IsSessionsWindowContext,
+						ChatContextKeys.enabled,
+						SessionsViewFocusedContext,
+						WorkbenchListFocusContextKey,
+						SessionsListFocusedGroupContext,
+						AppearanceCustomizationEnabledContext
+					)
+				}
+			});
+		}
+		run(accessor: ServicesAccessor): Promise<void> {
+			return openNewSessionInGroup(accessor, getActiveSessionsView(accessor)?.sessionsControl?.getFocusedGroup());
+		}
 	}
-	run(accessor: ServicesAccessor): Promise<void> {
-		return openNewSessionInGroup(accessor, getActiveSessionsView(accessor)?.sessionsControl?.getFocusedGroup());
-	}
-});
+);
 
 //  Session Item Actions
 
-registerAction2(class OpenSessionCustomizationsAction extends Action2 {
-	constructor() {
-		super({
-			id: 'sessionsViewPane.openCustomizations',
-			title: localize2('openSessionCustomizations', "Open Customizations"),
-			icon: Codicon.extensions,
-			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate(), SessionItemIsMultiSelectionContext.negate()),
-			menu: {
-				id: Menus.SessionItemContextMenu,
-				group: 'navigation',
-				order: 6,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate()),
-			},
-		});
-	}
+registerAction2(
+	class OpenSessionCustomizationsAction extends Action2 {
+		constructor() {
+			super({
+				id: 'sessionsViewPane.openCustomizations',
+				title: localize2('openSessionCustomizations', 'Open Customizations'),
+				icon: Codicon.extensions,
+				precondition: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate(), SessionItemIsMultiSelectionContext.negate()),
+				menu: {
+					id: Menus.SessionItemContextMenu,
+					group: 'navigation',
+					order: 6,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, IsPhoneLayoutContext.negate())
+				}
+			});
+		}
 
-	async run(accessor: ServicesAccessor, context?: ISession | ISession[]): Promise<void> {
-		const sessions = context ? Array.isArray(context) ? context : [context] : [];
-		if (sessions.length !== 1) {
-			throw new Error(localize('openSessionCustomizations.selectSingleSession', "Select a single session to open its customizations."));
+		async run(accessor: ServicesAccessor, context?: ISession | ISession[]): Promise<void> {
+			const sessions = context ? (Array.isArray(context) ? context : [context]) : [];
+			if (sessions.length !== 1) {
+				throw new Error(localize('openSessionCustomizations.selectSingleSession', 'Select a single session to open its customizations.'));
+			}
+			await accessor.get(ICommandService).executeCommand(AICustomizationManagementCommands.OpenEditor, { sessionResource: sessions[0].resource });
 		}
-		await accessor.get(ICommandService).executeCommand(AICustomizationManagementCommands.OpenEditor, { sessionResource: sessions[0].resource });
 	}
-});
+);
 
-registerAction2(class OpenSessionToTheSideAction extends Action2 {
-	constructor() {
-		super({
-			id: 'sessionsViewPane.openToTheSide',
-			title: localize2('splitView', "Split View"),
-			menu: [{
-				id: Menus.SessionItemOpenIn,
-				group: 'navigation',
-				order: 1,
-				when: IsSessionsWindowContext,
-			}]
-		});
-	}
-	async run(accessor: ServicesAccessor, context?: ISession | ISession[]): Promise<void> {
-		if (!context) {
-			return;
+registerAction2(
+	class OpenSessionToTheSideAction extends Action2 {
+		constructor() {
+			super({
+				id: 'sessionsViewPane.openToTheSide',
+				title: localize2('splitView', 'Split View'),
+				menu: [
+					{
+						id: Menus.SessionItemOpenIn,
+						group: 'navigation',
+						order: 1,
+						when: IsSessionsWindowContext
+					}
+				]
+			});
 		}
-		const sessions = Array.isArray(context) ? context : [context];
-		const sessionsService = accessor.get(ISessionsService);
-		if (sessions.length === 1) {
-			await sessionsService.openSessionToSide(sessions[0], { source: 'sessionsList', forceMainChat: true });
-		} else {
-			const reference = sessionsService.slotPanes.get().at(-1)?.session.get();
-			await sessionsService.openSessionsAt(sessions, reference?.sessionId, 'right', { source: 'sessionsList', activate: 'last', forceMainChat: true });
+		async run(accessor: ServicesAccessor, context?: ISession | ISession[]): Promise<void> {
+			if (!context) {
+				return;
+			}
+			const sessions = Array.isArray(context) ? context : [context];
+			const sessionsService = accessor.get(ISessionsService);
+			if (sessions.length === 1) {
+				await sessionsService.openSessionToSide(sessions[0], { source: 'sessionsList', forceMainChat: true });
+			} else {
+				const reference = sessionsService.slotPanes.get().at(-1)?.session.get();
+				await sessionsService.openSessionsAt(sessions, reference?.sessionId, 'right', {
+					source: 'sessionsList',
+					activate: 'last',
+					forceMainChat: true
+				});
+			}
 		}
 	}
-});
+);
 
 registerWorkbenchContribution2(SessionsArchiveActionsContribution.ID, SessionsArchiveActionsContribution, WorkbenchPhase.BlockStartup);
 
 const MARK_ALL_AUTOMATION_RUNS_READ_COMMAND_ID = 'sessionsView.markAllAutomationRunsRead';
 
-registerAction2(class MarkAllAutomationRunsReadAction extends Action2 {
-	constructor() {
-		super({
-			id: MARK_ALL_AUTOMATION_RUNS_READ_COMMAND_ID,
-			title: localize2('markAllAutomationRunsRead', "Mark All as Read"),
-		});
-	}
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		const automationService = accessor.get(IAutomationService);
-		const sessionsManagementService = accessor.get(ISessionsManagementService);
+registerAction2(
+	class MarkAllAutomationRunsReadAction extends Action2 {
+		constructor() {
+			super({
+				id: MARK_ALL_AUTOMATION_RUNS_READ_COMMAND_ID,
+				title: localize2('markAllAutomationRunsRead', 'Mark All as Read')
+			});
+		}
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			const automationService = accessor.get(IAutomationService);
+			const sessionsManagementService = accessor.get(ISessionsManagementService);
 
-		const runs = automationService.runs.get();
-		const sessions = new Map<string, ISession>();
-		for (const run of runs) {
-			if ((run.status === 'completed' || run.status === 'failed') && run.sessionResource) {
-				const session = sessionsManagementService.getSession(run.sessionResource);
-				if (session && !session.isRead.get()) {
-					sessions.set(session.resource.toString(), session);
+			const runs = automationService.runs.get();
+			const sessions = new Map<string, ISession>();
+			for (const run of runs) {
+				if ((run.status === 'completed' || run.status === 'failed') && run.sessionResource) {
+					const session = sessionsManagementService.getSession(run.sessionResource);
+					if (session && !session.isRead.get()) {
+						sessions.set(session.resource.toString(), session);
+					}
 				}
 			}
+			await sessionsManagementService.markAllRead([...sessions.values()]);
 		}
-		await sessionsManagementService.markAllRead([...sessions.values()]);
 	}
-});
+);

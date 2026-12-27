@@ -9,7 +9,13 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { ConfigurationTarget } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { addGitHubEnterpriseUri, getConfiguredGitHubEnterpriseUris, getGitHubEnterpriseUri, gitHubEnterpriseUrisSetting, isValidGitHubEnterpriseUri } from '../../common/githubEnterprise.js';
+import {
+	addGitHubEnterpriseUri,
+	getConfiguredGitHubEnterpriseUris,
+	getGitHubEnterpriseUri,
+	gitHubEnterpriseUrisSetting,
+	isValidGitHubEnterpriseUri
+} from '../../common/githubEnterprise.js';
 
 suite('GitHub Enterprise enrollment configuration', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -23,14 +29,15 @@ suite('GitHub Enterprise enrollment configuration', () => {
 
 	test('plural takes precedence, including explicit empty, and absent plural falls back to legacy', () => {
 		const legacy = 'https://legacy.ghe.com';
-		assert.deepStrictEqual([
-			{},
-			{ 'github-enterprise.uri': legacy },
-			{ 'github-enterprise.uri': legacy, [gitHubEnterpriseUrisSetting]: ['https://b.ghe.com', 'https://a.ghe.com'] },
-			{ 'github-enterprise.uri': legacy, [gitHubEnterpriseUrisSetting]: [] },
-		].map(values => getConfiguredGitHubEnterpriseUris(configuration(values), true)), [
-			[], [legacy], ['https://b.ghe.com', 'https://a.ghe.com'], []
-		]);
+		assert.deepStrictEqual(
+			[
+				{},
+				{ 'github-enterprise.uri': legacy },
+				{ 'github-enterprise.uri': legacy, [gitHubEnterpriseUrisSetting]: ['https://b.ghe.com', 'https://a.ghe.com'] },
+				{ 'github-enterprise.uri': legacy, [gitHubEnterpriseUrisSetting]: [] }
+			].map(values => getConfiguredGitHubEnterpriseUris(configuration(values), true)),
+			[[], [legacy], ['https://b.ghe.com', 'https://a.ghe.com'], []]
+		);
 	});
 
 	test('schema defaults do not disable the deprecated setting', () => {
@@ -57,18 +64,21 @@ suite('GitHub Enterprise enrollment configuration', () => {
 		await addGitHubEnterpriseUri(service, 'https://second.ghe.com', true);
 		await addGitHubEnterpriseUri(service, 'https://third.ghe.com', true);
 		await addGitHubEnterpriseUri(service, 'https://third.ghe.com', true);
-		assert.deepStrictEqual({
-			writes: write.getCalls().map(call => call.args),
-			legacy: service.getValue('github-enterprise.uri'),
-			hosts: getConfiguredGitHubEnterpriseUris(service, true)
-		}, {
-			writes: [
-				[gitHubEnterpriseUrisSetting, ['https://legacy.ghe.com', 'https://second.ghe.com'], ConfigurationTarget.USER],
-				[gitHubEnterpriseUrisSetting, ['https://legacy.ghe.com', 'https://second.ghe.com', 'https://third.ghe.com'], ConfigurationTarget.USER]
-			],
-			legacy: 'https://legacy.ghe.com',
-			hosts: ['https://legacy.ghe.com', 'https://second.ghe.com', 'https://third.ghe.com']
-		});
+		assert.deepStrictEqual(
+			{
+				writes: write.getCalls().map(call => call.args),
+				legacy: service.getValue('github-enterprise.uri'),
+				hosts: getConfiguredGitHubEnterpriseUris(service, true)
+			},
+			{
+				writes: [
+					[gitHubEnterpriseUrisSetting, ['https://legacy.ghe.com', 'https://second.ghe.com'], ConfigurationTarget.USER],
+					[gitHubEnterpriseUrisSetting, ['https://legacy.ghe.com', 'https://second.ghe.com', 'https://third.ghe.com'], ConfigurationTarget.USER]
+				],
+				legacy: 'https://legacy.ghe.com',
+				hosts: ['https://legacy.ghe.com', 'https://second.ghe.com', 'https://third.ghe.com']
+			}
+		);
 	});
 
 	test('enrollment honors an explicitly empty workspace host list instead of writing a shadowed user value', async () => {
@@ -104,7 +114,10 @@ suite('GitHub Enterprise enrollment configuration', () => {
 	test('invalid replacement URLs are rejected without changing configuration', async () => {
 		const service = configuration({ [gitHubEnterpriseUrisSetting]: ['https://first.ghe.com', 'not-a-url'] });
 		const write = sinon.stub(service, 'updateValue').resolves();
-		await assert.rejects(addGitHubEnterpriseUri(service, 'still not a URL', true, 'github-enterprise.uri', 'not-a-url'), /Invalid GitHub Enterprise instance URI/);
+		await assert.rejects(
+			addGitHubEnterpriseUri(service, 'still not a URL', true, 'github-enterprise.uri', 'not-a-url'),
+			/Invalid GitHub Enterprise instance URI/
+		);
 		assert.strictEqual(write.callCount, 0);
 	});
 
@@ -116,10 +129,13 @@ suite('GitHub Enterprise enrollment configuration', () => {
 			const write = sinon.stub(service, 'updateValue').resolves();
 			const hosts = getConfiguredGitHubEnterpriseUris(service, false);
 			await addGitHubEnterpriseUri(service, 'https://new.ghe.com', false);
-			assert.deepStrictEqual({
-				hosts,
-				writes: write.getCalls().map(call => call.args)
-			}, { hosts: [legacy], writes: [[gitHubEnterpriseUrisSetting, [legacy, 'https://new.ghe.com'], ConfigurationTarget.USER]] });
+			assert.deepStrictEqual(
+				{
+					hosts,
+					writes: write.getCalls().map(call => call.args)
+				},
+				{ hosts: [legacy], writes: [[gitHubEnterpriseUrisSetting, [legacy, 'https://new.ghe.com'], ConfigurationTarget.USER]] }
+			);
 		});
 	}
 
@@ -131,10 +147,13 @@ suite('GitHub Enterprise enrollment configuration', () => {
 				const write = sinon.stub(service, 'updateValue').resolves();
 				const hosts = getConfiguredGitHubEnterpriseUris(service, false);
 				await addGitHubEnterpriseUri(service, 'https://new.ghe.com', false);
-				assert.deepStrictEqual({
-					hosts,
-					writes: write.getCalls().map(call => call.args)
-				}, { hosts: uris, writes: [[gitHubEnterpriseUrisSetting, [...uris, 'https://new.ghe.com'], ConfigurationTarget.USER]] });
+				assert.deepStrictEqual(
+					{
+						hosts,
+						writes: write.getCalls().map(call => call.args)
+					},
+					{ hosts: uris, writes: [[gitHubEnterpriseUrisSetting, [...uris, 'https://new.ghe.com'], ConfigurationTarget.USER]] }
+				);
 			});
 		}
 	}
@@ -145,17 +164,34 @@ suite('GitHub Enterprise instance validation', () => {
 
 	test('accepts cloud and server URLs without changing path case, ports or escapes', () => {
 		const values = ['https://tenant.ghe.com', 'HTTP://GHE.LOCAL:8080/Team', 'https://ghe.local:443/Team%20One%25/', 'https://ghe.local/Team///'];
-		assert.deepStrictEqual(values.map(isValidGitHubEnterpriseUri), values.map(() => true));
+		assert.deepStrictEqual(
+			values.map(isValidGitHubEnterpriseUri),
+			values.map(() => true)
+		);
 	});
 
 	test('rejects values that the authentication extension cannot use as instance URLs', () => {
 		const values = [
-			'', 'not-a-url', 'https:/ghe.local', 'file:///ghe.local', 'ftp://ghe.local',
-			'https://github.com', 'https://github.com.:443', 'https://www.github.com', 'https://api.github.com',
-			'https://user:password@ghe.local', 'https://ghe.local?query', 'https://ghe.local#fragment',
-			'https://ghe.local/a/../b', 'https://ghe.local/a//b', 'https://ghe.local:invalid'
+			'',
+			'not-a-url',
+			'https:/ghe.local',
+			'file:///ghe.local',
+			'ftp://ghe.local',
+			'https://github.com',
+			'https://github.com.:443',
+			'https://www.github.com',
+			'https://api.github.com',
+			'https://user:password@ghe.local',
+			'https://ghe.local?query',
+			'https://ghe.local#fragment',
+			'https://ghe.local/a/../b',
+			'https://ghe.local/a//b',
+			'https://ghe.local:invalid'
 		];
-		assert.deepStrictEqual(values.map(isValidGitHubEnterpriseUri), values.map(() => false));
+		assert.deepStrictEqual(
+			values.map(isValidGitHubEnterpriseUri),
+			values.map(() => false)
+		);
 	});
 });
 
@@ -167,27 +203,30 @@ suite('GitHub Enterprise session provenance', () => {
 	});
 
 	test('derives enterprise cloud and server bases from the OAuth issuer', () => {
-		assert.deepStrictEqual([
-			'https://a.ghe.com/login/oauth',
-			'https://b.ghe.com/login/oauth',
-			'http://ghe.local:8080/Team/login/oauth',
-			'HTTPS://GHE.LOCAL:443/Team/login/oauth',
-			'https://ghe.local:443/team/login/oauth',
-			'http://[::1]:8080/login/oauth',
-		].map(value => getGitHubEnterpriseUri(URI.parse(value))?.toString()), [
-			'https://a.ghe.com/',
-			'https://b.ghe.com/',
-			'http://ghe.local:8080/Team',
-			'https://ghe.local:443/Team',
-			'https://ghe.local:443/team',
-			'http://[::1]:8080/',
-		]);
+		assert.deepStrictEqual(
+			[
+				'https://a.ghe.com/login/oauth',
+				'https://b.ghe.com/login/oauth',
+				'http://ghe.local:8080/Team/login/oauth',
+				'HTTPS://GHE.LOCAL:443/Team/login/oauth',
+				'https://ghe.local:443/team/login/oauth',
+				'http://[::1]:8080/login/oauth'
+			].map(value => getGitHubEnterpriseUri(URI.parse(value))?.toString()),
+			[
+				'https://a.ghe.com/',
+				'https://b.ghe.com/',
+				'http://ghe.local:8080/Team',
+				'https://ghe.local:443/Team',
+				'https://ghe.local:443/team',
+				'http://[::1]:8080/'
+			]
+		);
 	});
 
 	test('preserves escaped base paths and explicit default ports', () => {
 		assert.strictEqual(
 			getGitHubEnterpriseUri(URI.parse('https://GHE.LOCAL:443/Team%20One%25/login/oauth'))?.toString(),
-			'https://ghe.local:443/Team%20One%25',
+			'https://ghe.local:443/Team%20One%25'
 		);
 	});
 
@@ -196,9 +235,12 @@ suite('GitHub Enterprise session provenance', () => {
 			'https://github.com/login/oauth',
 			'https://github.com.:443/login/oauth',
 			'https://api.github.com/login/oauth',
-			'https://www.github.com/login/oauth',
+			'https://www.github.com/login/oauth'
 		];
-		assert.deepStrictEqual(issuers.map(value => getGitHubEnterpriseUri(URI.parse(value))), issuers.map(() => undefined));
+		assert.deepStrictEqual(
+			issuers.map(value => getGitHubEnterpriseUri(URI.parse(value))),
+			issuers.map(() => undefined)
+		);
 	});
 
 	test('rejects invalid or non-OAuth provenance', () => {
@@ -212,8 +254,11 @@ suite('GitHub Enterprise session provenance', () => {
 			'https://ghe.local/../base/login/oauth',
 			'https://ghe.local/base/login/oauth?tenant=a',
 			'https://ghe.local/base/login/oauth#fragment',
-			'https://ghe.local/base/login/oauth//',
+			'https://ghe.local/base/login/oauth//'
 		];
-		assert.deepStrictEqual(issuers.map(value => getGitHubEnterpriseUri(URI.parse(value))), issuers.map(() => undefined));
+		assert.deepStrictEqual(
+			issuers.map(value => getGitHubEnterpriseUri(URI.parse(value))),
+			issuers.map(() => undefined)
+		);
 	});
 });

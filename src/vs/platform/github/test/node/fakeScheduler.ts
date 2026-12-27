@@ -24,7 +24,6 @@ export interface IFakeSchedulerOptions {
  * A deterministic {@link IRequestScheduler} for unit tests.
  */
 export class FakeScheduler implements IRequestScheduler, IDisposable {
-
 	private readonly _jitterValues: readonly number[];
 	private readonly _tasks: IFakeSchedulerTask[] = [];
 	private _now: number;
@@ -65,7 +64,7 @@ export class FakeScheduler implements IRequestScheduler, IDisposable {
 			id: this._nextTaskId++,
 			dueTime: this._now + Math.max(0, delay),
 			callback,
-			cancelled: false,
+			cancelled: false
 		};
 		this._tasks.push(task);
 		this._sortTasks();

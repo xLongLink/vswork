@@ -41,7 +41,7 @@ export function parseImageGenerationToolUsage(value: unknown): IImageGenerationT
 			usage[key] = count;
 		}
 	}
-	const billing = isObject(raw.copilotUsage) ? raw.copilotUsage as Record<string, unknown> : undefined;
+	const billing = isObject(raw.copilotUsage) ? (raw.copilotUsage as Record<string, unknown>) : undefined;
 	const charge = billing?.totalNanoAiu;
 	if (typeof charge === 'number' && Number.isFinite(charge) && charge >= 0) {
 		usage.copilotUsage = { totalNanoAiu: charge };

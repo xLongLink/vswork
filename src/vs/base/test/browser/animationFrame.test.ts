@@ -11,7 +11,6 @@ import { toDisposable } from '../../common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 
 suite('Animation frame window lifetime', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let windowId = 11000;
 
@@ -49,12 +48,16 @@ suite('Animation frame window lifetime', () => {
 		const auxiliary = createWindow();
 		const calls: string[] = [];
 		await new Promise<void>(resolve => {
-			scheduleAtNextAnimationFrame(auxiliary.targetWindow, () => {
-				calls.push('close');
-				auxiliary.registration.dispose();
-				auxiliary.iframe.remove();
-				resolve();
-			}, 100);
+			scheduleAtNextAnimationFrame(
+				auxiliary.targetWindow,
+				() => {
+					calls.push('close');
+					auxiliary.registration.dispose();
+					auxiliary.iframe.remove();
+					resolve();
+				},
+				100
+			);
 			scheduleAtNextAnimationFrame(auxiliary.targetWindow, () => calls.push('retired'));
 		});
 
@@ -72,16 +75,24 @@ suite('Animation frame window lifetime', () => {
 		await new Promise<void>(resolve => {
 			scheduleAtNextAnimationFrame(live.targetWindow, () => calls.push('low'), -100);
 			scheduleAtNextAnimationFrame(live.targetWindow, () => calls.push('canceled')).dispose();
-			scheduleAtNextAnimationFrame(live.targetWindow, () => {
-				calls.push('high');
-				runAtThisOrScheduleAtNextAnimationFrame(live.targetWindow, () => calls.push('current'), 50);
-				scheduleAtNextAnimationFrame(live.targetWindow, () => {
-					calls.push('next');
-					live.registration.dispose();
-					live.iframe.remove();
-					resolve();
-				}, 200);
-			}, 100);
+			scheduleAtNextAnimationFrame(
+				live.targetWindow,
+				() => {
+					calls.push('high');
+					runAtThisOrScheduleAtNextAnimationFrame(live.targetWindow, () => calls.push('current'), 50);
+					scheduleAtNextAnimationFrame(
+						live.targetWindow,
+						() => {
+							calls.push('next');
+							live.registration.dispose();
+							live.iframe.remove();
+							resolve();
+						},
+						200
+					);
+				},
+				100
+			);
 		});
 
 		assert.deepStrictEqual(calls, ['high', 'current', 'low', 'next']);

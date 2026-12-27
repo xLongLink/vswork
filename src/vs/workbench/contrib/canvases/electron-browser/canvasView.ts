@@ -21,7 +21,12 @@ import { isEqual } from '../../../../base/common/resources.js';
 import { StopWatch } from '../../../../base/common/stopwatch.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
-import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType, IAccessibleViewService } from '../../../../platform/accessibility/browser/accessibleView.js';
+import {
+	AccessibleContentProvider,
+	AccessibleViewProviderId,
+	AccessibleViewType,
+	IAccessibleViewService
+} from '../../../../platform/accessibility/browser/accessibleView.js';
 import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
 import { IBrowserViewBounds } from '../../../../platform/browserView/common/browserView.js';
 import { IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
@@ -49,8 +54,17 @@ type CanvasLoadClassification = {
 	owner: 'jruales';
 	comment: 'Measures completed canvas load attempts, not first paint or application readiness. Crashes may leave no completion.';
 	schemaVersion: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Canvas load event schema version.' };
-	outcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the load completed, failed, was cancelled, or became irrelevant after an input, owner, or editor lifetime change.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Elapsed milliseconds from starting browser creation through the load attempt completion.' };
+	outcome: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Whether the load completed, failed, was cancelled, or became irrelevant after an input, owner, or editor lifetime change.';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Elapsed milliseconds from starting browser creation through the load attempt completion.';
+	};
 };
 
 /** The canvas a {@link CanvasView} presents. */
@@ -102,7 +116,6 @@ export function getFocusedCanvasView(): CanvasView | undefined {
  * and accessible content.
  */
 export class CanvasView extends Disposable {
-
 	readonly element: HTMLElement;
 	private readonly wrapper: HTMLElement;
 	private readonly container: HTMLElement;
@@ -153,7 +166,7 @@ export class CanvasView extends Disposable {
 		@IOpenerService private readonly openerService: IOpenerService,
 		@ILogService private readonly logService: ILogService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IChatEntitlementService private readonly entitlementService: IChatEntitlementService,
+		@IChatEntitlementService private readonly entitlementService: IChatEntitlementService
 	) {
 		super();
 
@@ -165,14 +178,14 @@ export class CanvasView extends Disposable {
 		this.container = $('.browser-container');
 		this.container.tabIndex = 0;
 		this.container.setAttribute('role', 'group');
-		this.container.setAttribute('aria-label', localize('canvas.content', "Canvas content. Use Accessibility Help for keyboard navigation."));
+		this.container.setAttribute('aria-label', localize('canvas.content', 'Canvas content. Use Accessibility Help for keyboard navigation.'));
 		const placeholder = $('.browser-placeholder-contents');
 		const canvasStatus = $('.session-canvas-status');
 		this.message = $('.session-canvas-message');
 		this.message.setAttribute('role', 'status');
 		canvasStatus.appendChild(this.message);
 		this.reloadButton = this._register(new Button(canvasStatus, defaultButtonStyles));
-		this.reloadButton.label = localize('canvas.reload', "Reload Canvas");
+		this.reloadButton.label = localize('canvas.reload', 'Reload Canvas');
 		this.reloadButton.enabled = false;
 		this.reloadButton.element.style.display = 'none';
 		this._register(this.reloadButton.onDidClick(() => this._reload()));
@@ -194,39 +207,43 @@ export class CanvasView extends Disposable {
 		liveViews.add(this);
 		this._register(toDisposable(() => liveViews.delete(this)));
 
-		this._register(onDidChangeZoomLevel(windowId => {
-			if (windowId === this.targetWindow.vscodeWindowId) {
-				this.layout();
-			}
-		}));
-		this._register(autorun(reader => {
-			const input = this.currentInput.read(reader);
-			if (!input || !this.canvasService.enabled.read(reader) || !this.canvasService.isPresentable(input.reference, reader)) {
-				this.yieldedKey = undefined;
-				this._detach(this.options.notPresentableMessage.read(reader));
-				return;
-			}
-			const canvas = input.canvas.read(reader);
-			const membershipPending = input.membershipPending.read(reader);
-			if (!membershipPending && !canvas) {
-				this._detach(localize('canvas.closed', "This canvas is no longer available."));
-				return;
-			}
-			if (membershipPending || canvas?.source === undefined) {
-				if (this._presents(input)) {
-					// Freeze the last frame while the provider reconnects; the next source loads into the same page in place.
-					this._invalidateLoad();
-					this._setReconnecting(true);
-				} else {
-					this._detachUnavailable(membershipPending);
+		this._register(
+			onDidChangeZoomLevel(windowId => {
+				if (windowId === this.targetWindow.vscodeWindowId) {
+					this.layout();
 				}
-				return;
-			}
-			const key = getLoadKey(canvas.resource, canvas.source);
-			if (this.loadingKey !== key && this.loadedKey !== key && this.yieldedKey !== key) {
-				void this._load(input, key);
-			}
-		}));
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const input = this.currentInput.read(reader);
+				if (!input || !this.canvasService.enabled.read(reader) || !this.canvasService.isPresentable(input.reference, reader)) {
+					this.yieldedKey = undefined;
+					this._detach(this.options.notPresentableMessage.read(reader));
+					return;
+				}
+				const canvas = input.canvas.read(reader);
+				const membershipPending = input.membershipPending.read(reader);
+				if (!membershipPending && !canvas) {
+					this._detach(localize('canvas.closed', 'This canvas is no longer available.'));
+					return;
+				}
+				if (membershipPending || canvas?.source === undefined) {
+					if (this._presents(input)) {
+						// Freeze the last frame while the provider reconnects; the next source loads into the same page in place.
+						this._invalidateLoad();
+						this._setReconnecting(true);
+					} else {
+						this._detachUnavailable(membershipPending);
+					}
+					return;
+				}
+				const key = getLoadKey(canvas.resource, canvas.source);
+				if (this.loadingKey !== key && this.loadedKey !== key && this.yieldedKey !== key) {
+					void this._load(input, key);
+				}
+			})
+		);
 	}
 
 	get input(): ICanvasViewInput | undefined {
@@ -277,8 +294,14 @@ export class CanvasView extends Disposable {
 		}
 		const input = this.currentInput.get();
 		const canvas = input?.canvas.get();
-		if (!input || !canvas?.source || input.membershipPending.get() || !this.canvasService.enabled.get()
-			|| !this.canvasService.isPresentable(input.reference) || !this._presents(input)) {
+		if (
+			!input ||
+			!canvas?.source ||
+			input.membershipPending.get() ||
+			!this.canvasService.enabled.get() ||
+			!this.canvasService.isPresentable(input.reference) ||
+			!this._presents(input)
+		) {
 			return;
 		}
 		void this._load(input, getLoadKey(canvas.resource, canvas.source), true);
@@ -307,10 +330,10 @@ export class CanvasView extends Disposable {
 		if (this._presents(input)) {
 			this.loadedKey = undefined;
 			if (reload) {
-				this.message.textContent = localize('canvas.pageLoading', "Loading canvas page…");
+				this.message.textContent = localize('canvas.pageLoading', 'Loading canvas page…');
 			}
 		} else {
-			this._detach(localize('canvas.loading', "Loading canvas…"));
+			this._detach(localize('canvas.loading', 'Loading canvas…'));
 		}
 		this.loadDialogListener.clear();
 		const sequence = ++this.loadSequence;
@@ -351,22 +374,22 @@ export class CanvasView extends Disposable {
 			}
 			if (!this._claim(model)) {
 				this.yieldedKey = key;
-				this.message.textContent = localize('canvas.shownElsewhere', "This canvas is shown in another view.");
+				this.message.textContent = localize('canvas.shownElsewhere', 'This canvas is shown in another view.');
 				outcome = 'interrupted';
 				return;
 			}
 			this._setModel(model);
 			this.modelCanvas = getCanvasReferenceKey(input.reference);
-			this.message.textContent = localize('canvas.pageLoading', "Loading canvas page…");
+			this.message.textContent = localize('canvas.pageLoading', 'Loading canvas page…');
 			this.loadedKey = key;
 			this._setReconnecting(false);
-			this.message.textContent = model.error ? localize('canvas.pageFailed', "The canvas page failed to load.") : '';
+			this.message.textContent = model.error ? localize('canvas.pageFailed', 'The canvas page failed to load.') : '';
 			outcome = model.error ? 'error' : 'loaded';
 		} catch (error) {
 			const current = this._isCurrent(input, canvas.source, sequence);
 			outcome = !current ? 'interrupted' : isCancellationError(error) ? 'cancelled' : 'error';
 			if (current && !isCancellationError(error)) {
-				const message = localize('canvas.loadFailed', "The canvas could not be loaded.");
+				const message = localize('canvas.loadFailed', 'The canvas could not be loaded.');
 				if (reload && this._presents(input)) {
 					this.loadedKey = key;
 					this.message.textContent = message;
@@ -385,18 +408,20 @@ export class CanvasView extends Disposable {
 				this.telemetryService.publicLog2<CanvasLoadEvent, CanvasLoadClassification>('agentCanvas.loadCompleted', {
 					schemaVersion: 1,
 					outcome,
-					durationMs: stopwatch.elapsed(),
+					durationMs: stopwatch.elapsed()
 				});
 			}
 		}
 	}
 
 	private _isCurrent(input: ICanvasViewInput, source: URI, sequence: number): boolean {
-		return !this._store.isDisposed
-			&& sequence === this.loadSequence
-			&& this.currentInput.get() === input
-			&& isEqual(input.canvas.get()?.source, source)
-			&& this.canvasService.isPresentable(input.reference);
+		return (
+			!this._store.isDisposed &&
+			sequence === this.loadSequence &&
+			this.currentInput.get() === input &&
+			isEqual(input.canvas.get()?.source, source) &&
+			this.canvasService.isPresentable(input.reference)
+		);
 	}
 
 	/**
@@ -417,7 +442,7 @@ export class CanvasView extends Disposable {
 
 	private _yield(): void {
 		const key = this.loadedKey ?? this.loadingKey;
-		this._detach(localize('canvas.shownElsewhere', "This canvas is shown in another view."));
+		this._detach(localize('canvas.shownElsewhere', 'This canvas is shown in another view.'));
 		this.yieldedKey = key;
 	}
 
@@ -433,11 +458,13 @@ export class CanvasView extends Disposable {
 		this._presentationVisible.set(false, undefined);
 		if (model) {
 			attachedViews.set(model, this);
-			this.modelLifetime.add(toDisposable(() => {
-				if (attachedViews.get(model) === this) {
-					attachedViews.delete(model);
-				}
-			}));
+			this.modelLifetime.add(
+				toDisposable(() => {
+					if (attachedViews.get(model) === this) {
+						attachedViews.delete(model);
+					}
+				})
+			);
 			// Attach hidden: only `layout` may reveal the native view, after its visible bounds are applied.
 			this.host.setVisible(false);
 		}
@@ -447,52 +474,62 @@ export class CanvasView extends Disposable {
 		if (!model) {
 			return;
 		}
-		this.modelLifetime.add(model.onDidChangeFocus(event => {
-			if (!event.focused) {
-				return;
-			}
-			this._onDidFocus.fire();
-			focusWebContentsViewContainer(this.container);
-			if (!this.helpAnnounced && this.accessibilityService.isScreenReaderOptimized()) {
-				const hint = this.accessibleViewService.getOpenAriaHint(AccessibilityVerbositySettingId.SessionCanvas);
-				if (hint) {
-					status(hint);
+		this.modelLifetime.add(
+			model.onDidChangeFocus(event => {
+				if (!event.focused) {
+					return;
 				}
-				this.helpAnnounced = true;
-			}
-		}));
-		this.modelLifetime.add(model.onDidChangeLoadingState(event => {
-			// The reconnect status owns the message until the returning source has loaded.
-			if (this.reconnecting) {
-				return;
-			}
-			this.message.textContent = event.error
-				? localize('canvas.pageFailed', "The canvas page failed to load.")
-				: event.loading ? localize('canvas.pageLoading', "Loading canvas page…") : '';
-			this._updateReloadButton();
-		}));
+				this._onDidFocus.fire();
+				focusWebContentsViewContainer(this.container);
+				if (!this.helpAnnounced && this.accessibilityService.isScreenReaderOptimized()) {
+					const hint = this.accessibleViewService.getOpenAriaHint(AccessibilityVerbositySettingId.SessionCanvas);
+					if (hint) {
+						status(hint);
+					}
+					this.helpAnnounced = true;
+				}
+			})
+		);
+		this.modelLifetime.add(
+			model.onDidChangeLoadingState(event => {
+				// The reconnect status owns the message until the returning source has loaded.
+				if (this.reconnecting) {
+					return;
+				}
+				this.message.textContent = event.error
+					? localize('canvas.pageFailed', 'The canvas page failed to load.')
+					: event.loading
+						? localize('canvas.pageLoading', 'Loading canvas page…')
+						: '';
+				this._updateReloadButton();
+			})
+		);
 		this.modelLifetime.add(model.onDidNavigate(() => this.invalidateSemanticContent()));
-		this.modelLifetime.add(model.onDidRequestOpenExternal(url => {
-			void this._openExternalLink(url);
-		}));
-		this.modelLifetime.add(model.onWillDispose(() => {
-			if (this.model !== model) {
-				return;
-			}
-			this.model = undefined;
-			this._updateReloadButton();
-			this.modelCanvas = undefined;
-			this.loadedKey = undefined;
-			this.host.setModel(undefined);
-			const input = this.currentInput.get();
-			const canvas = input?.canvas.get();
-			if (input && canvas?.source && this.canvasService.isPresentable(input.reference)) {
-				void this._load(input, getLoadKey(canvas.resource, canvas.source));
-			} else if (input && this.canvasService.isPresentable(input.reference)) {
-				// The page kept while its provider was unavailable is gone.
-				this._detachUnavailable(input.membershipPending.get());
-			}
-		}));
+		this.modelLifetime.add(
+			model.onDidRequestOpenExternal(url => {
+				void this._openExternalLink(url);
+			})
+		);
+		this.modelLifetime.add(
+			model.onWillDispose(() => {
+				if (this.model !== model) {
+					return;
+				}
+				this.model = undefined;
+				this._updateReloadButton();
+				this.modelCanvas = undefined;
+				this.loadedKey = undefined;
+				this.host.setModel(undefined);
+				const input = this.currentInput.get();
+				const canvas = input?.canvas.get();
+				if (input && canvas?.source && this.canvasService.isPresentable(input.reference)) {
+					void this._load(input, getLoadKey(canvas.resource, canvas.source));
+				} else if (input && this.canvasService.isPresentable(input.reference)) {
+					// The page kept while its provider was unavailable is gone.
+					this._detachUnavailable(input.membershipPending.get());
+				}
+			})
+		);
 		this.layout();
 	}
 
@@ -507,7 +544,7 @@ export class CanvasView extends Disposable {
 				...(isSessionLink ? {} : { openExternal: true, allowContributedOpeners: true }),
 				fromUserGesture: true,
 				// In the window of the canvas: focus is in its page, outside the workbench, so it cannot tell the window.
-				sourceWindowId: this.targetWindow.vscodeWindowId,
+				sourceWindowId: this.targetWindow.vscodeWindowId
 			});
 			if (!opened) {
 				this.logService.warn(`${this.options.logPrefix} External canvas link was not opened`);
@@ -537,9 +574,11 @@ export class CanvasView extends Disposable {
 	}
 
 	private _detachUnavailable(membershipPending: boolean): void {
-		this._detach(membershipPending
-			? localize('canvas.pending', "Waiting for this canvas to become available.")
-			: localize('canvas.unavailable', "The canvas provider is temporarily unavailable."));
+		this._detach(
+			membershipPending
+				? localize('canvas.pending', 'Waiting for this canvas to become available.')
+				: localize('canvas.unavailable', 'The canvas provider is temporarily unavailable.')
+		);
 	}
 
 	/**
@@ -557,9 +596,9 @@ export class CanvasView extends Disposable {
 			// A copy, because the host clears its own screenshot when the retained page fails to load.
 			const screenshot = this.model?.screenshot;
 			this.frozenFrame.style.backgroundImage = screenshot ? getFrameImage(screenshot) : '';
-			this.message.textContent = localize('canvas.reconnecting', "Reconnecting to the canvas provider…");
+			this.message.textContent = localize('canvas.reconnecting', 'Reconnecting to the canvas provider…');
 			this.reconnectTimeout.value = disposableTimeout(() => {
-				this.message.textContent = localize('canvas.providerUnavailable', "The canvas provider is unavailable.");
+				this.message.textContent = localize('canvas.providerUnavailable', 'The canvas provider is unavailable.');
 			}, PROVIDER_RECONNECT_TIMEOUT);
 		} else {
 			this.frozenFrame.style.backgroundImage = '';
@@ -639,15 +678,24 @@ export class CanvasView extends Disposable {
 		const snap = (value: number) => Math.floor(value * zoomFactor) / zoomFactor;
 		// The native view paints above the DOM, so it takes its corner shape from the container's CSS.
 		const cornerRadius = parseFloat(this.targetWindow.getComputedStyle(this.container).borderTopLeftRadius) || 0;
-		const bounds = { x: snap(rect.left), y: snap(rect.top), width: snap(rect.width), height: snap(rect.height), windowId: this.targetWindow.vscodeWindowId, zoomFactor, cornerRadius };
-		const visible = this.viewVisible.get()
-			&& !this.reconnecting
-			&& bounds.width > 0
-			&& bounds.height > 0
-			&& rect.right > 0
-			&& rect.bottom > 0
-			&& rect.left < this.targetWindow.innerWidth
-			&& rect.top < this.targetWindow.innerHeight;
+		const bounds = {
+			x: snap(rect.left),
+			y: snap(rect.top),
+			width: snap(rect.width),
+			height: snap(rect.height),
+			windowId: this.targetWindow.vscodeWindowId,
+			zoomFactor,
+			cornerRadius
+		};
+		const visible =
+			this.viewVisible.get() &&
+			!this.reconnecting &&
+			bounds.width > 0 &&
+			bounds.height > 0 &&
+			rect.right > 0 &&
+			rect.bottom > 0 &&
+			rect.left < this.targetWindow.innerWidth &&
+			rect.top < this.targetWindow.innerHeight;
 		return { rect, bounds, visible };
 	}
 
@@ -686,13 +734,13 @@ export class CanvasView extends Disposable {
 		const reloadFocused = this.reloadButton.hasFocus();
 		const help = [
 			this.options.getHelpContent(),
-			localize('canvas.help.reload', "If the canvas page fails while its provider is available, use Reload Canvas to reload the page."),
+			localize('canvas.help.reload', 'If the canvas page fails while its provider is available, use Reload Canvas to reload the page.')
 		].join('\n\n');
-		this.semanticText = localize('canvas.reading', "Reading accessible canvas content…");
+		this.semanticText = localize('canvas.reading', 'Reading accessible canvas content…');
 		return new AccessibleContentProvider(
 			AccessibleViewProviderId.SessionCanvas,
 			{ type, language: 'plaintext' },
-			() => type === AccessibleViewType.Help ? help : this.semanticText,
+			() => (type === AccessibleViewType.Help ? help : this.semanticText),
 			() => {
 				if (input && this.currentInput.get() === input && this._measure().visible && this.canvasService.isPresentable(input.reference)) {
 					if (reloadFocused && this.reloadButton.enabled) {
@@ -703,17 +751,21 @@ export class CanvasView extends Disposable {
 				}
 			},
 			AccessibilityVerbositySettingId.SessionCanvas,
-			type === AccessibleViewType.View ? () => { void this.refreshSemanticContent(); } : undefined,
+			type === AccessibleViewType.View
+				? () => {
+						void this.refreshSemanticContent();
+					}
+				: undefined,
 			undefined,
 			undefined,
 			undefined,
-			this.semanticChanged.event,
+			this.semanticChanged.event
 		);
 	}
 
 	private invalidateSemanticContent(): void {
 		this.semanticSequence++;
-		this.semanticText = localize('canvas.semanticChanged', "The canvas changed. Reopen Accessible View to read its current content.");
+		this.semanticText = localize('canvas.semanticChanged', 'The canvas changed. Reopen Accessible View to read its current content.');
 		this.semanticChanged.fire();
 	}
 
@@ -721,22 +773,22 @@ export class CanvasView extends Disposable {
 		const model = this.model;
 		const sequence = ++this.semanticSequence;
 		if (!model) {
-			this.semanticText = localize('canvas.noPage', "No canvas page is currently attached.");
+			this.semanticText = localize('canvas.noPage', 'No canvas page is currently attached.');
 		} else {
 			try {
 				const snapshot = await model.getAccessibilitySnapshot();
 				if (this.model !== model || sequence !== this.semanticSequence || this._store.isDisposed) {
 					return;
 				}
-				this.semanticText = snapshot.text || localize('canvas.noSemantics', "This canvas exposes no named accessible content.");
+				this.semanticText = snapshot.text || localize('canvas.noSemantics', 'This canvas exposes no named accessible content.');
 				if (snapshot.truncated) {
-					this.semanticText += '\n\n' + localize('canvas.truncated', "The bounded accessible snapshot is incomplete.");
+					this.semanticText += '\n\n' + localize('canvas.truncated', 'The bounded accessible snapshot is incomplete.');
 				}
 			} catch (error) {
 				if (this.model !== model || sequence !== this.semanticSequence || this._store.isDisposed) {
 					return;
 				}
-				this.semanticText = localize('canvas.semanticError', "The canvas accessible content could not be read.");
+				this.semanticText = localize('canvas.semanticError', 'The canvas accessible content could not be read.');
 				this.logService.error(`${this.options.logPrefix} Failed to read accessible canvas content`, error);
 			}
 		}

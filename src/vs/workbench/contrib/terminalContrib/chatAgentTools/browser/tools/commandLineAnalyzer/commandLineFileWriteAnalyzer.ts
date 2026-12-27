@@ -28,7 +28,7 @@ export class CommandLineFileWriteAnalyzer extends Disposable implements ICommand
 		private readonly _log: (message: string, ...args: unknown[]) => void,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ILabelService private readonly _labelService: ILabelService,
-		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService
 	) {
 		super();
 	}
@@ -51,12 +51,14 @@ export class CommandLineFileWriteAnalyzer extends Disposable implements ICommand
 		let fileWrites: FileWrite[] = [];
 
 		// Get file writes from redirections (via tree-sitter grammar)
-		const capturedFileWrites = (await this._treeSitterCommandParser.getFileWrites(options.treeSitterLanguage, options.commandLine))
-			.map(this._mapNullDevice.bind(this, options));
+		const capturedFileWrites = (await this._treeSitterCommandParser.getFileWrites(options.treeSitterLanguage, options.commandLine)).map(
+			this._mapNullDevice.bind(this, options)
+		);
 
 		// Get file writes from command-specific parsers (e.g., sed -i in-place editing)
-		const commandFileWrites = (await this._treeSitterCommandParser.getCommandFileWrites(options.treeSitterLanguage, options.commandLine))
-			.map(this._mapNullDevice.bind(this, options));
+		const commandFileWrites = (await this._treeSitterCommandParser.getCommandFileWrites(options.treeSitterLanguage, options.commandLine)).map(
+			this._mapNullDevice.bind(this, options)
+		);
 
 		const allCapturedFileWrites = [...capturedFileWrites, ...commandFileWrites];
 
@@ -93,16 +95,16 @@ export class CommandLineFileWriteAnalyzer extends Disposable implements ICommand
 				fileWrites = allCapturedFileWrites;
 			}
 		}
-		this._log('File writes detected', fileWrites.map(e => e.toString()));
+		this._log(
+			'File writes detected',
+			fileWrites.map(e => e.toString())
+		);
 		return fileWrites;
 	}
 
 	private _stripSurroundingQuotes(text: string): string {
 		let result = text;
-		while (
-			(result.startsWith('"') && result.endsWith('"')) ||
-			(result.startsWith('\'') && result.endsWith('\''))
-		) {
+		while ((result.startsWith('"') && result.endsWith('"')) || (result.startsWith(`'`) && result.endsWith(`'`))) {
 			result = result.slice(1, -1);
 		}
 		return result;
@@ -110,13 +112,9 @@ export class CommandLineFileWriteAnalyzer extends Disposable implements ICommand
 
 	private _mapNullDevice(options: ICommandLineAnalyzerOptions, rawFileWrite: string): string | typeof nullDevice {
 		if (options.treeSitterLanguage === TreeSitterCommandParserLanguage.PowerShell) {
-			return rawFileWrite === '$null'
-				? nullDevice
-				: rawFileWrite;
+			return rawFileWrite === '$null' ? nullDevice : rawFileWrite;
 		}
-		return rawFileWrite === '/dev/null'
-			? nullDevice
-			: rawFileWrite;
+		return rawFileWrite === '/dev/null' ? nullDevice : rawFileWrite;
 	}
 
 	private _getResult(options: ICommandLineAnalyzerOptions, fileWrites: FileWrite[]): ICommandLineAnalyzerResult {
@@ -157,13 +155,15 @@ export class CommandLineFileWriteAnalyzer extends Disposable implements ICommand
 							// as inside the workspace while expanding at runtime to a location outside it.
 							if (fileUri.fsPath.match(/[$\(\){}`~%]/) || containsCmdDelayedExpansion(fileUri.fsPath)) {
 								isAutoApproveAllowed = false;
-								this._log('File write blocked due to likely containing a variable, sub-command, or tilde/environment-variable expansion', fileUri.toString());
+								this._log(
+									'File write blocked due to likely containing a variable, sub-command, or tilde/environment-variable expansion',
+									fileUri.toString()
+								);
 								break;
 							}
 
-							const isInsideWorkspace = workspaceFolders.some(folder =>
-								folder.uri.scheme === fileUri.scheme &&
-								extUri.isEqualOrParent(fileUri, folder.uri)
+							const isInsideWorkspace = workspaceFolders.some(
+								folder => folder.uri.scheme === fileUri.scheme && extUri.isEqualOrParent(fileUri, folder.uri)
 							);
 							if (!isInsideWorkspace) {
 								// Allow writes to OS temp locations when the user has opted into
@@ -195,16 +195,20 @@ export class CommandLineFileWriteAnalyzer extends Disposable implements ICommand
 
 		const disclaimers: string[] = [];
 		if (fileWrites.length > 0) {
-			const fileWritesList = fileWrites.map(fw => `\`${URI.isUri(fw) ? this._labelService.getUriLabel(fw) : fw === nullDevice ? '/dev/null' : fw.toString()}\``).join(', ');
+			const fileWritesList = fileWrites
+				.map(fw => `\`${URI.isUri(fw) ? this._labelService.getUriLabel(fw) : fw === nullDevice ? '/dev/null' : fw.toString()}\``)
+				.join(', ');
 			if (!isAutoApproveAllowed) {
-				disclaimers.push(localize('runInTerminal.fileWriteBlockedDisclaimer', 'File write operations detected that cannot be auto approved: {0}', fileWritesList));
+				disclaimers.push(
+					localize('runInTerminal.fileWriteBlockedDisclaimer', 'File write operations detected that cannot be auto approved: {0}', fileWritesList)
+				);
 			} else {
 				disclaimers.push(localize('runInTerminal.fileWriteDisclaimer', 'File write operations detected: {0}', fileWritesList));
 			}
 		}
 		return {
 			isAutoApproveAllowed,
-			disclaimers,
+			disclaimers
 		};
 	}
 

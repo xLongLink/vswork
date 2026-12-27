@@ -41,7 +41,6 @@ import { IWorkbenchConfigurationService } from '../../../services/configuration/
 import { settingsEditIcon, settingsScopeDropDownIcon } from './preferencesIcons.js';
 
 export class FolderSettingsActionViewItem extends BaseActionViewItem {
-
 	private _folder: IWorkspaceFolder | null;
 	private _folderSettingCounts = new Map<string, number>();
 
@@ -56,7 +55,7 @@ export class FolderSettingsActionViewItem extends BaseActionViewItem {
 		action: IAction,
 		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super(null, action);
 		const workspace = this.contextService.getWorkspace();
@@ -90,11 +89,17 @@ export class FolderSettingsActionViewItem extends BaseActionViewItem {
 		this.labelElement = DOM.$('.action-title');
 		this.detailsElement = DOM.$('.action-details');
 		this.dropDownElement = DOM.$('.dropdown-icon.hide' + ThemeIcon.asCSSSelector(settingsScopeDropDownIcon));
-		this.anchorElement = DOM.$('a.action-label.folder-settings', {
-			role: 'button',
-			'aria-haspopup': 'true',
-			'tabindex': '0'
-		}, this.labelElement, this.detailsElement, this.dropDownElement);
+		this.anchorElement = DOM.$(
+			'a.action-label.folder-settings',
+			{
+				role: 'button',
+				'aria-haspopup': 'true',
+				'tabindex': '0'
+			},
+			this.labelElement,
+			this.detailsElement,
+			this.dropDownElement
+		);
 		this.anchorElementHover = this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), this.anchorElement, ''));
 		this._register(DOM.addDisposableListener(this.anchorElement, DOM.EventType.MOUSE_DOWN, e => DOM.EventHelper.stop(e)));
 		this._register(DOM.addDisposableListener(this.anchorElement, DOM.EventType.CLICK, e => this.onClick(e)));
@@ -149,7 +154,7 @@ export class FolderSettingsActionViewItem extends BaseActionViewItem {
 
 	private update(): void {
 		let total = 0;
-		this._folderSettingCounts.forEach(n => total += n);
+		this._folderSettingCounts.forEach(n => (total += n));
 
 		const workspace = this.contextService.getWorkspace();
 		if (this._folder) {
@@ -185,18 +190,20 @@ export class FolderSettingsActionViewItem extends BaseActionViewItem {
 		const actions: IAction[] = [];
 		const workspaceFolders = this.contextService.getWorkspace().folders;
 		if (this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE && workspaceFolders.length > 0) {
-			actions.push(...workspaceFolders.map((folder, index) => {
-				const folderCount = this._folderSettingCounts.get(folder.uri.toString());
-				return {
-					id: 'folderSettingsTarget' + index,
-					label: this.labelWithCount(folder.name, folderCount),
-					tooltip: this.labelWithCount(folder.name, folderCount),
-					checked: !!this.folder && isEqual(this.folder.uri, folder.uri),
-					enabled: true,
-					class: undefined,
-					run: () => this._action.run(folder)
-				};
-			}));
+			actions.push(
+				...workspaceFolders.map((folder, index) => {
+					const folderCount = this._folderSettingCounts.get(folder.uri.toString());
+					return {
+						id: 'folderSettingsTarget' + index,
+						label: this.labelWithCount(folder.name, folderCount),
+						tooltip: this.labelWithCount(folder.name, folderCount),
+						checked: !!this.folder && isEqual(this.folder.uri, folder.uri),
+						enabled: true,
+						class: undefined,
+						run: () => this._action.run(folder)
+					};
+				})
+			);
 		}
 		return actions;
 	}
@@ -211,14 +218,19 @@ export class FolderSettingsActionViewItem extends BaseActionViewItem {
 	}
 }
 
-export type SettingsTarget = ConfigurationTarget.APPLICATION | ConfigurationTarget.USER_LOCAL | ConfigurationTarget.USER_REMOTE | ConfigurationTarget.WORKSPACE | ConfigurationTarget.LAYOUT | URI;
+export type SettingsTarget =
+	| ConfigurationTarget.APPLICATION
+	| ConfigurationTarget.USER_LOCAL
+	| ConfigurationTarget.USER_REMOTE
+	| ConfigurationTarget.WORKSPACE
+	| ConfigurationTarget.LAYOUT
+	| URI;
 
 export interface ISettingsTargetsWidgetOptions {
 	enableRemoteSettings?: boolean;
 }
 
 export class SettingsTargetsWidget extends Widget {
-
 	private settingsSwitcherBar!: ActionBar;
 	private userLocalSettings!: Action;
 	private userRemoteSettings!: Action;
@@ -255,10 +267,10 @@ export class SettingsTargetsWidget extends Widget {
 	private resetLabels() {
 		const remoteAuthority = this.environmentService.remoteAuthority;
 		const hostLabel = remoteAuthority && this.labelService.getHostLabel(Schemas.vscodeRemote, remoteAuthority);
-		this.userLocalSettings.label = localize('userSettings', "User");
-		this.userRemoteSettings.label = localize('userSettingsRemote', "Remote") + (hostLabel ? ` [${hostLabel}]` : '');
-		this.workspaceSettings.label = this.contextService.getWorkspace().name || localize('workspaceSettings', "Workspace");
-		this.folderSettingsAction.label = localize('folderSettings', "Folder");
+		this.userLocalSettings.label = localize('userSettings', 'User');
+		this.userRemoteSettings.label = localize('userSettingsRemote', 'Remote') + (hostLabel ? ` [${hostLabel}]` : '');
+		this.workspaceSettings.label = this.contextService.getWorkspace().name || localize('workspaceSettings', 'Workspace');
+		this.folderSettingsAction.label = localize('folderSettings', 'Folder');
 		this.layoutSettings.label = this.getLayoutSettingsLabel();
 	}
 
@@ -268,33 +280,41 @@ export class SettingsTargetsWidget extends Widget {
 	private getLayoutSettingsLabel(): string {
 		const layoutName = this.configurationService.layoutSettings?.name;
 		return layoutName
-			? localize({ key: 'layoutSettingsWithName', comment: ['{0} is the name of the active layout'] }, "Layout [{0}]", layoutName)
-			: localize('layoutSettings', "Layout");
+			? localize({ key: 'layoutSettingsWithName', comment: ['{0} is the name of the active layout'] }, 'Layout [{0}]', layoutName)
+			: localize('layoutSettings', 'Layout');
 	}
 
 	private create(parent: HTMLElement): void {
 		const settingsTabsWidget = DOM.append(parent, DOM.$('.settings-tabs-widget'));
-		this.settingsSwitcherBar = this._register(new ActionBar(settingsTabsWidget, {
-			orientation: ActionsOrientation.HORIZONTAL,
-			focusOnlyEnabledItems: true,
-			ariaLabel: localize('settingsSwitcherBarAriaLabel', "Settings Switcher"),
-			ariaRole: 'tablist',
-			actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => action.id === 'folderSettings' ? this.folderSettings : undefined
-		}));
+		this.settingsSwitcherBar = this._register(
+			new ActionBar(settingsTabsWidget, {
+				orientation: ActionsOrientation.HORIZONTAL,
+				focusOnlyEnabledItems: true,
+				ariaLabel: localize('settingsSwitcherBarAriaLabel', 'Settings Switcher'),
+				ariaRole: 'tablist',
+				actionViewItemProvider: (action: IAction, options: IActionViewItemOptions) => (action.id === 'folderSettings' ? this.folderSettings : undefined)
+			})
+		);
 
 		this.userLocalSettings = this._register(new Action('userSettings', '', '.settings-tab', true, () => this.updateTarget(ConfigurationTarget.USER_LOCAL)));
-		this.userLocalSettings.tooltip = localize('userSettings', "User");
+		this.userLocalSettings.tooltip = localize('userSettings', 'User');
 
-		this.userRemoteSettings = this._register(new Action('userSettingsRemote', '', '.settings-tab', true, () => this.updateTarget(ConfigurationTarget.USER_REMOTE)));
+		this.userRemoteSettings = this._register(
+			new Action('userSettingsRemote', '', '.settings-tab', true, () => this.updateTarget(ConfigurationTarget.USER_REMOTE))
+		);
 		const remoteAuthority = this.environmentService.remoteAuthority;
 		const hostLabel = remoteAuthority && this.labelService.getHostLabel(Schemas.vscodeRemote, remoteAuthority);
-		this.userRemoteSettings.tooltip = localize('userSettingsRemote', "Remote") + (hostLabel ? ` [${hostLabel}]` : '');
+		this.userRemoteSettings.tooltip = localize('userSettingsRemote', 'Remote') + (hostLabel ? ` [${hostLabel}]` : '');
 
-		this.workspaceSettings = this._register(new Action('workspaceSettings', '', '.settings-tab', false, () => this.updateTarget(ConfigurationTarget.WORKSPACE)));
+		this.workspaceSettings = this._register(
+			new Action('workspaceSettings', '', '.settings-tab', false, () => this.updateTarget(ConfigurationTarget.WORKSPACE))
+		);
 
-		this.folderSettingsAction = this._register(new Action('folderSettings', '', '.settings-tab', false, async folder => {
-			this.updateTarget(isWorkspaceFolder(folder) ? folder.uri : ConfigurationTarget.USER_LOCAL);
-		}));
+		this.folderSettingsAction = this._register(
+			new Action('folderSettings', '', '.settings-tab', false, async folder => {
+				this.updateTarget(isWorkspaceFolder(folder) ? folder.uri : ConfigurationTarget.USER_LOCAL);
+			})
+		);
 		this.folderSettings = this._register(this.instantiationService.createInstance(FolderSettingsActionViewItem, this.folderSettingsAction));
 
 		// Shown only while a named layout is active, whose settings take precedence over all other scopes
@@ -303,7 +323,13 @@ export class SettingsTargetsWidget extends Widget {
 		this.resetLabels();
 		this.update();
 
-		this.settingsSwitcherBar.push([this.userLocalSettings, this.userRemoteSettings, this.workspaceSettings, this.folderSettingsAction, this.layoutSettings]);
+		this.settingsSwitcherBar.push([
+			this.userLocalSettings,
+			this.userRemoteSettings,
+			this.workspaceSettings,
+			this.folderSettingsAction,
+			this.layoutSettings
+		]);
 	}
 
 	get settingsTarget(): SettingsTarget | null {
@@ -326,14 +352,14 @@ export class SettingsTargetsWidget extends Widget {
 
 	setResultCount(settingsTarget: SettingsTarget, count: number): void {
 		if (settingsTarget === ConfigurationTarget.WORKSPACE) {
-			let label = this.contextService.getWorkspace().name ?? localize('workspaceSettings', "Workspace");
+			let label = this.contextService.getWorkspace().name ?? localize('workspaceSettings', 'Workspace');
 			if (count) {
 				label += ` (${count})`;
 			}
 
 			this.workspaceSettings.label = label;
 		} else if (settingsTarget === ConfigurationTarget.USER_LOCAL) {
-			let label = localize('userSettings', "User");
+			let label = localize('userSettings', 'User');
 			if (count) {
 				label += ` (${count})`;
 			}
@@ -368,7 +394,10 @@ export class SettingsTargetsWidget extends Widget {
 	private onWorkbenchStateChanged(): void {
 		this.folderSettings.folder = null;
 		this.update();
-		if (this.settingsTarget === ConfigurationTarget.WORKSPACE && (this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE || this.isAgentsMode)) {
+		if (
+			this.settingsTarget === ConfigurationTarget.WORKSPACE &&
+			(this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE || this.isAgentsMode)
+		) {
 			this.updateTarget(ConfigurationTarget.USER_LOCAL);
 		}
 	}
@@ -388,7 +417,9 @@ export class SettingsTargetsWidget extends Widget {
 
 	private onLayoutSettingsChanged(): void {
 		// The Layout tab hides once no named layout is active: the focus that it has goes to the User tab
-		const layoutTabFocused = !this.configurationService.layoutSettings && this.settingsSwitcherBar.isFocused(this.settingsSwitcherBar.viewItems.findIndex(item => item.action === this.layoutSettings));
+		const layoutTabFocused =
+			!this.configurationService.layoutSettings &&
+			this.settingsSwitcherBar.isFocused(this.settingsSwitcherBar.viewItems.findIndex(item => item.action === this.layoutSettings));
 		this.layoutSettings.label = this.getLayoutSettingsLabel();
 		this.update();
 		if (this.settingsTarget === ConfigurationTarget.LAYOUT && !this.configurationService.layoutSettings) {
@@ -400,10 +431,9 @@ export class SettingsTargetsWidget extends Widget {
 	}
 
 	updateTarget(settingsTarget: SettingsTarget): Promise<void> {
-		const isSameTarget = this.settingsTarget === settingsTarget ||
-			settingsTarget instanceof URI &&
-			this.settingsTarget instanceof URI &&
-			isEqual(this.settingsTarget, settingsTarget);
+		const isSameTarget =
+			this.settingsTarget === settingsTarget ||
+			(settingsTarget instanceof URI && this.settingsTarget instanceof URI && isEqual(this.settingsTarget, settingsTarget));
 
 		if (!isSameTarget) {
 			this.settingsTarget = settingsTarget;
@@ -421,11 +451,16 @@ export class SettingsTargetsWidget extends Widget {
 		this.settingsSwitcherBar.domNode.classList.toggle('empty-workbench', !this.hasWorkspaceSettings());
 		this.userRemoteSettings.enabled = !!(this.options.enableRemoteSettings && this.environmentService.remoteAuthority);
 		this.workspaceSettings.enabled = this.hasWorkspaceSettings();
-		this.folderSettings.action.enabled = this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE && this.contextService.getWorkspace().folders.length > 0;
+		this.folderSettings.action.enabled =
+			this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE && this.contextService.getWorkspace().folders.length > 0;
 		this.layoutSettings.enabled = !!this.configurationService.layoutSettings;
 
-		this.workspaceSettings.tooltip = localize('workspaceSettings', "Workspace");
-		this.layoutSettings.tooltip = localize('layoutSettingsTooltip', "Settings of the active layout {0}. They take precedence over user and workspace settings in this window.", this.configurationService.layoutSettings?.name ?? '');
+		this.workspaceSettings.tooltip = localize('workspaceSettings', 'Workspace');
+		this.layoutSettings.tooltip = localize(
+			'layoutSettingsTooltip',
+			'Settings of the active layout {0}. They take precedence over user and workspace settings in this window.',
+			this.configurationService.layoutSettings?.name ?? ''
+		);
 	}
 }
 
@@ -437,7 +472,6 @@ export interface SearchOptions extends IHistoryInputOptions {
 }
 
 export class SearchWidget extends Widget {
-
 	domNode!: HTMLElement;
 
 	private countElement!: HTMLElement;
@@ -446,12 +480,18 @@ export class SearchWidget extends Widget {
 	private controlsDiv!: HTMLElement;
 
 	private readonly _onDidChange: Emitter<string> = this._register(new Emitter<string>());
-	public get onDidChange(): Event<string> { return this._onDidChange.event; }
+	public get onDidChange(): Event<string> {
+		return this._onDidChange.event;
+	}
 
 	private readonly _onFocus: Emitter<void> = this._register(new Emitter<void>());
-	public get onFocus(): Event<void> { return this._onFocus.event; }
+	public get onFocus(): Event<void> {
+		return this._onFocus.event;
+	}
 
-	constructor(parent: HTMLElement, protected options: SearchOptions,
+	constructor(
+		parent: HTMLElement,
+		protected options: SearchOptions,
 		@IContextViewService private readonly contextViewService: IContextViewService,
 		@IInstantiationService protected instantiationService: IInstantiationService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
@@ -546,7 +586,7 @@ export class SearchWidget extends Widget {
 	}
 
 	setValue(value: string): string {
-		return this.inputBox.value = value;
+		return (this.inputBox.value = value);
 	}
 
 	override dispose(): void {
@@ -556,7 +596,6 @@ export class SearchWidget extends Widget {
 }
 
 export class EditPreferenceWidget<T> extends Disposable {
-
 	private _line: number = -1;
 	private _preferences: T[] = [];
 
@@ -568,12 +607,14 @@ export class EditPreferenceWidget<T> extends Disposable {
 	constructor(private editor: ICodeEditor) {
 		super();
 		this._editPreferenceDecoration = this.editor.createDecorationsCollection();
-		this._register(this.editor.onMouseDown((e: IEditorMouseEvent) => {
-			if (e.target.type !== MouseTargetType.GUTTER_GLYPH_MARGIN || e.target.detail.isAfterLines || !this.isVisible()) {
-				return;
-			}
-			this._onClick.fire(e);
-		}));
+		this._register(
+			this.editor.onMouseDown((e: IEditorMouseEvent) => {
+				if (e.target.type !== MouseTargetType.GUTTER_GLYPH_MARGIN || e.target.detail.isAfterLines || !this.isVisible()) {
+					return;
+				}
+				this._onClick.fire(e);
+			})
+		);
 	}
 
 	get preferences(): T[] {
@@ -593,7 +634,7 @@ export class EditPreferenceWidget<T> extends Disposable {
 				description: 'edit-preference-widget-decoration',
 				glyphMarginClassName: ThemeIcon.asClassName(settingsEditIcon),
 				glyphMarginHoverMessage: new MarkdownString().appendText(hoverMessage),
-				stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges,
+				stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges
 			},
 			range: {
 				startLineNumber: line,

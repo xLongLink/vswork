@@ -12,7 +12,15 @@ import { mark, PerformanceMark } from '../../base/common/performance.js';
 import { MenuId, MenuRegistry } from '../../platform/actions/common/actions.js';
 import { DeferredPromise } from '../../base/common/async.js';
 import { asArray } from '../../base/common/arrays.js';
-import { IProgress, IProgressCompositeOptions, IProgressDialogOptions, IProgressNotificationOptions, IProgressOptions, IProgressStep, IProgressWindowOptions } from '../../platform/progress/common/progress.js';
+import {
+	IProgress,
+	IProgressCompositeOptions,
+	IProgressDialogOptions,
+	IProgressNotificationOptions,
+	IProgressOptions,
+	IProgressStep,
+	IProgressWindowOptions
+} from '../../platform/progress/common/progress.js';
 import { LogLevel } from '../../platform/log/common/log.js';
 import { IEmbedderTerminalOptions } from '../services/terminal/common/embedderTerminalService.js';
 
@@ -26,7 +34,6 @@ const workbenchPromise = new DeferredPromise<IWorkbench>();
  * @param options for setting up the workbench
  */
 export function create(domElement: HTMLElement, options: IWorkbenchConstructionOptions): IDisposable {
-
 	// Mark start of workbench
 	mark('code/didLoadWorkbenchMain');
 
@@ -41,7 +48,6 @@ export function create(domElement: HTMLElement, options: IWorkbenchConstructionO
 	// Register commands if any
 	if (Array.isArray(options.commands)) {
 		for (const command of options.commands) {
-
 			CommandsRegistry.registerCommand(command.id, (accessor, ...args) => {
 				// we currently only pass on the arguments but not the accessor
 				// to the command to reduce our exposure of internal API.
@@ -75,13 +81,14 @@ export function create(domElement: HTMLElement, options: IWorkbenchConstructionO
 
 function asMenuId(menu: Menu): MenuId {
 	switch (menu) {
-		case Menu.CommandPalette: return MenuId.CommandPalette;
-		case Menu.StatusBarWindowIndicatorMenu: return MenuId.StatusBarWindowIndicatorMenu;
+		case Menu.CommandPalette:
+			return MenuId.CommandPalette;
+		case Menu.StatusBarWindowIndicatorMenu:
+			return MenuId.StatusBarWindowIndicatorMenu;
 	}
 }
 
 export namespace commands {
-
 	/**
 	 * {@linkcode IWorkbench.commands IWorkbench.commands.executeCommand}
 	 */
@@ -93,7 +100,6 @@ export namespace commands {
 }
 
 export namespace logger {
-
 	/**
 	 * {@linkcode IWorkbench.logger IWorkbench.logger.log}
 	 */
@@ -103,7 +109,6 @@ export namespace logger {
 }
 
 export namespace env {
-
 	/**
 	 * {@linkcode IWorkbench.env IWorkbench.env.retrievePerformanceMarks}
 	 */
@@ -133,7 +138,6 @@ export namespace env {
 }
 
 export namespace window {
-
 	/**
 	 * {@linkcode IWorkbench.window IWorkbench.window.withProgress}
 	 */
@@ -158,7 +162,6 @@ export namespace window {
 }
 
 export namespace workspace {
-
 	/**
 	 * {@linkcode IWorkbench.workspace IWorkbench.workspace.didResolveRemoteAuthority}
 	 */

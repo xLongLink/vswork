@@ -14,7 +14,7 @@ const enum PendingChangeKind {
 	InsertOrChange,
 	Remove,
 	LinesDeleted,
-	LinesInserted,
+	LinesInserted
 }
 
 /** A line with a custom height (see {@link LineHeightsManager.getCustomLineHeights}). */
@@ -24,13 +24,18 @@ export interface ICustomLineHeight {
 }
 
 type PendingChange =
-	| { readonly kind: PendingChangeKind.InsertOrChange; readonly decorationId: string; readonly startLineNumber: number; readonly endLineNumber: number; readonly lineHeight: number }
+	| {
+			readonly kind: PendingChangeKind.InsertOrChange;
+			readonly decorationId: string;
+			readonly startLineNumber: number;
+			readonly endLineNumber: number;
+			readonly lineHeight: number;
+	  }
 	| { readonly kind: PendingChangeKind.Remove; readonly decorationId: string }
 	| { readonly kind: PendingChangeKind.LinesDeleted; readonly fromLineNumber: number; readonly toLineNumber: number }
 	| { readonly kind: PendingChangeKind.LinesInserted; readonly fromLineNumber: number; readonly toLineNumber: number };
 
 export class CustomLine {
-
 	public index: number;
 	public lineNumber: number;
 	public specialHeight: number;
@@ -77,7 +82,6 @@ export class CustomLine {
  * which are tracked by their unique decoration IDs.
  */
 export class LineHeightsManager {
-
 	private _decorationIDToCustomLine: ArrayMap<string, CustomLine> = new ArrayMap<string, CustomLine>();
 	private _orderedCustomLines: CustomLine[] = [];
 	private _pendingChanges: PendingChange[] = [];
@@ -151,7 +155,9 @@ export class LineHeightsManager {
 		}
 		const modifiedIndex = -(searchIndex + 1);
 		const previousSpecialLine = this._orderedCustomLines[modifiedIndex - 1];
-		return previousSpecialLine.prefixSum + previousSpecialLine.maximumSpecialHeight + this._defaultLineHeight * (lineNumber - previousSpecialLine.lineNumber);
+		return (
+			previousSpecialLine.prefixSum + previousSpecialLine.maximumSpecialHeight + this._defaultLineHeight * (lineNumber - previousSpecialLine.lineNumber)
+		);
 	}
 
 	public onLinesDeleted(fromLineNumber: number, toLineNumber: number): void {
@@ -181,7 +187,14 @@ export class LineHeightsManager {
 					this._doRemoveCustomLineHeight(change.decorationId, stagedIdMap);
 					break;
 				case PendingChangeKind.InsertOrChange:
-					this._doInsertOrChangeCustomLineHeight(change.decorationId, change.startLineNumber, change.endLineNumber, change.lineHeight, stagedInserts, stagedIdMap);
+					this._doInsertOrChangeCustomLineHeight(
+						change.decorationId,
+						change.startLineNumber,
+						change.endLineNumber,
+						change.lineHeight,
+						stagedInserts,
+						stagedIdMap
+					);
 					break;
 				case PendingChangeKind.LinesDeleted:
 					this._flushStagedDecorationChanges(stagedInserts, stagedIdMap);
@@ -214,7 +227,14 @@ export class LineHeightsManager {
 		}
 	}
 
-	private _doInsertOrChangeCustomLineHeight(decorationId: string, startLineNumber: number, endLineNumber: number, lineHeight: number, stagedInserts: CustomLine[], stagedIdMap: ArrayMap<string, CustomLine>): void {
+	private _doInsertOrChangeCustomLineHeight(
+		decorationId: string,
+		startLineNumber: number,
+		endLineNumber: number,
+		lineHeight: number,
+		stagedInserts: CustomLine[],
+		stagedIdMap: ArrayMap<string, CustomLine>
+	): void {
 		this._doRemoveCustomLineHeight(decorationId, stagedIdMap);
 		for (let lineNumber = startLineNumber; lineNumber <= endLineNumber; lineNumber++) {
 			const customLine = new CustomLine(decorationId, -1, lineNumber, lineHeight, 0);
@@ -251,7 +271,7 @@ export class LineHeightsManager {
 		}
 
 		let numberOfDeletions = 0;
-		let previousSpecialLine: CustomLine | undefined = (this._invalidIndex > 0) ? newOrderedSpecialLines[this._invalidIndex - 1] : undefined;
+		let previousSpecialLine: CustomLine | undefined = this._invalidIndex > 0 ? newOrderedSpecialLines[this._invalidIndex - 1] : undefined;
 		for (let i = this._invalidIndex; i < this._orderedCustomLines.length; i++) {
 			const customLine = this._orderedCustomLines[i];
 			if (customLine.deleted) {
@@ -278,7 +298,10 @@ export class LineHeightsManager {
 
 				let prefixSum: number;
 				if (previousSpecialLine) {
-					prefixSum = previousSpecialLine.prefixSum + previousSpecialLine.maximumSpecialHeight + this._defaultLineHeight * (customLine.lineNumber - previousSpecialLine.lineNumber - 1);
+					prefixSum =
+						previousSpecialLine.prefixSum +
+						previousSpecialLine.maximumSpecialHeight +
+						this._defaultLineHeight * (customLine.lineNumber - previousSpecialLine.lineNumber - 1);
 				} else {
 					prefixSum = this._defaultLineHeight * (customLine.lineNumber - 1);
 				}
@@ -308,7 +331,10 @@ export class LineHeightsManager {
 				}
 			}
 		} else {
-			startIndexOfDeletion = candidateStartIndexOfDeletion === -(numberOfCustomLines + 1) && candidateStartIndexOfDeletion !== -1 ? numberOfCustomLines - 1 : -(candidateStartIndexOfDeletion + 1);
+			startIndexOfDeletion =
+				candidateStartIndexOfDeletion === -(numberOfCustomLines + 1) && candidateStartIndexOfDeletion !== -1
+					? numberOfCustomLines - 1
+					: -(candidateStartIndexOfDeletion + 1);
 		}
 		const candidateEndIndexOfDeletion = this._binarySearchOverOrderedCustomLinesArray(toLineNumber);
 		let endIndexOfDeletion: number;
@@ -322,13 +348,17 @@ export class LineHeightsManager {
 				}
 			}
 		} else {
-			endIndexOfDeletion = candidateEndIndexOfDeletion === -(numberOfCustomLines + 1) && candidateEndIndexOfDeletion !== -1 ? numberOfCustomLines - 1 : -(candidateEndIndexOfDeletion + 1);
+			endIndexOfDeletion =
+				candidateEndIndexOfDeletion === -(numberOfCustomLines + 1) && candidateEndIndexOfDeletion !== -1
+					? numberOfCustomLines - 1
+					: -(candidateEndIndexOfDeletion + 1);
 		}
 		const isEndIndexBiggerThanStartIndex = endIndexOfDeletion > startIndexOfDeletion;
-		const isEndIndexEqualToStartIndexAndCoversCustomLine = endIndexOfDeletion === startIndexOfDeletion
-			&& this._orderedCustomLines[startIndexOfDeletion]
-			&& this._orderedCustomLines[startIndexOfDeletion].lineNumber >= fromLineNumber
-			&& this._orderedCustomLines[startIndexOfDeletion].lineNumber <= toLineNumber;
+		const isEndIndexEqualToStartIndexAndCoversCustomLine =
+			endIndexOfDeletion === startIndexOfDeletion &&
+			this._orderedCustomLines[startIndexOfDeletion] &&
+			this._orderedCustomLines[startIndexOfDeletion].lineNumber >= fromLineNumber &&
+			this._orderedCustomLines[startIndexOfDeletion].lineNumber <= toLineNumber;
 
 		if (isEndIndexBiggerThanStartIndex || isEndIndexEqualToStartIndexAndCoversCustomLine) {
 			let maximumSpecialHeightOnDeletedInterval = 0;
@@ -338,20 +368,28 @@ export class LineHeightsManager {
 			let prefixSumOnDeletedInterval = 0;
 			if (startIndexOfDeletion > 0) {
 				const previousSpecialLine = this._orderedCustomLines[startIndexOfDeletion - 1];
-				prefixSumOnDeletedInterval = previousSpecialLine.prefixSum + previousSpecialLine.maximumSpecialHeight + this._defaultLineHeight * (fromLineNumber - previousSpecialLine.lineNumber - 1);
+				prefixSumOnDeletedInterval =
+					previousSpecialLine.prefixSum +
+					previousSpecialLine.maximumSpecialHeight +
+					this._defaultLineHeight * (fromLineNumber - previousSpecialLine.lineNumber - 1);
 			} else {
 				prefixSumOnDeletedInterval = fromLineNumber > 0 ? (fromLineNumber - 1) * this._defaultLineHeight : 0;
 			}
 			const firstSpecialLineDeleted = this._orderedCustomLines[startIndexOfDeletion];
 			const lastSpecialLineDeleted = this._orderedCustomLines[endIndexOfDeletion];
 			const firstSpecialLineAfterDeletion = this._orderedCustomLines[endIndexOfDeletion + 1];
-			const heightOfFirstLineAfterDeletion = firstSpecialLineAfterDeletion && firstSpecialLineAfterDeletion.lineNumber === toLineNumber + 1 ? firstSpecialLineAfterDeletion.maximumSpecialHeight : this._defaultLineHeight;
-			const totalHeightDeleted = lastSpecialLineDeleted.prefixSum
-				+ lastSpecialLineDeleted.maximumSpecialHeight
-				- firstSpecialLineDeleted.prefixSum
-				+ this._defaultLineHeight * (toLineNumber - lastSpecialLineDeleted.lineNumber)
-				+ this._defaultLineHeight * (firstSpecialLineDeleted.lineNumber - fromLineNumber)
-				+ heightOfFirstLineAfterDeletion - maximumSpecialHeightOnDeletedInterval;
+			const heightOfFirstLineAfterDeletion =
+				firstSpecialLineAfterDeletion && firstSpecialLineAfterDeletion.lineNumber === toLineNumber + 1
+					? firstSpecialLineAfterDeletion.maximumSpecialHeight
+					: this._defaultLineHeight;
+			const totalHeightDeleted =
+				lastSpecialLineDeleted.prefixSum +
+				lastSpecialLineDeleted.maximumSpecialHeight -
+				firstSpecialLineDeleted.prefixSum +
+				this._defaultLineHeight * (toLineNumber - lastSpecialLineDeleted.lineNumber) +
+				this._defaultLineHeight * (firstSpecialLineDeleted.lineNumber - fromLineNumber) +
+				heightOfFirstLineAfterDeletion -
+				maximumSpecialHeightOnDeletedInterval;
 
 			const decorationIdsSeen = new Set<string>();
 			const newOrderedCustomLines: CustomLine[] = [];
@@ -456,7 +494,7 @@ export class LineHeightsManager {
 	}
 
 	private _binarySearchOverOrderedCustomLinesArray(lineNumber: number): number {
-		return binarySearch2(this._orderedCustomLines.length, (index) => {
+		return binarySearch2(this._orderedCustomLines.length, index => {
 			const line = this._orderedCustomLines[index];
 			if (line.lineNumber === lineNumber) {
 				return 0;
@@ -470,17 +508,20 @@ export class LineHeightsManager {
 }
 
 export class CustomLineHeightData {
-
 	constructor(
 		readonly decorationId: string,
 		readonly startLineNumber: number,
 		readonly endLineNumber: number,
 		readonly lineHeight: number
-	) { }
+	) {}
 
-	public static fromDecorations(decorations: IModelDecoration[], coordinatesConverter: ICoordinatesConverter, configuration: IEditorConfiguration): CustomLineHeightData[] {
+	public static fromDecorations(
+		decorations: IModelDecoration[],
+		coordinatesConverter: ICoordinatesConverter,
+		configuration: IEditorConfiguration
+	): CustomLineHeightData[] {
 		const defaultLineHeight = configuration.options.get(EditorOption.lineHeight);
-		return decorations.map((d) => {
+		return decorations.map(d => {
 			const viewRange = coordinatesConverter.convertModelRangeToViewRange(d.range);
 			return new CustomLineHeightData(
 				d.id,
@@ -493,10 +534,9 @@ export class CustomLineHeightData {
 }
 
 class ArrayMap<K, T> {
-
 	private _map: Map<K, T[]> = new Map<K, T[]>();
 
-	constructor() { }
+	constructor() {}
 
 	add(key: K, value: T) {
 		const array = this._map.get(key);

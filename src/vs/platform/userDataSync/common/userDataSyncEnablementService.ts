@@ -13,7 +13,6 @@ import { ALL_SYNC_RESOURCES, getEnablementKey, IUserDataSyncEnablementService, I
 const enablementKey = 'sync.enable';
 
 export class UserDataSyncEnablementService extends Disposable implements IUserDataSyncEnablementService {
-
 	_serviceBrand: undefined;
 
 	private _onDidChangeEnablement = this._register(new Emitter<boolean>());
@@ -25,7 +24,7 @@ export class UserDataSyncEnablementService extends Disposable implements IUserDa
 	constructor(
 		@IStorageService private readonly storageService: IStorageService,
 		@IEnvironmentService protected readonly environmentService: IEnvironmentService,
-		@IUserDataSyncStoreManagementService private readonly userDataSyncStoreManagementService: IUserDataSyncStoreManagementService,
+		@IUserDataSyncStoreManagementService private readonly userDataSyncStoreManagementService: IUserDataSyncStoreManagementService
 	) {
 		super();
 		this._register(storageService.onDidChangeValue(StorageScope.APPLICATION, undefined, this._store)(e => this.onDidStorageChange(e)));
@@ -61,7 +60,7 @@ export class UserDataSyncEnablementService extends Disposable implements IUserDa
 	isResourceEnablementConfigured(resource: SyncResource): boolean {
 		const storedValue = this.storageService.getBoolean(getEnablementKey(resource), StorageScope.APPLICATION);
 
-		return (storedValue !== undefined);
+		return storedValue !== undefined;
 	}
 
 	setResourceEnablement(resource: SyncResource, enabled: boolean): void {
@@ -76,7 +75,12 @@ export class UserDataSyncEnablementService extends Disposable implements IUserDa
 	}
 
 	private storeResourceEnablement(resourceEnablementKey: string, enabled: boolean): void {
-		this.storageService.store(resourceEnablementKey, enabled, StorageScope.APPLICATION, isWeb ? StorageTarget.USER /* sync in web */ : StorageTarget.MACHINE);
+		this.storageService.store(
+			resourceEnablementKey,
+			enabled,
+			StorageScope.APPLICATION,
+			isWeb ? StorageTarget.USER /* sync in web */ : StorageTarget.MACHINE
+		);
 	}
 
 	private onDidStorageChange(storageChangeEvent: IApplicationStorageValueChangeEvent): void {

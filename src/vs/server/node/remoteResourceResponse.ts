@@ -7,11 +7,14 @@ import { Schemas, VSCODE_AUTHORITY } from '../../base/common/network.js';
 
 const NATIVE_WORKBENCH_ORIGIN = `${Schemas.vscodeFileResource}://${VSCODE_AUTHORITY}`;
 
-export function getRemoteResourceResponseHeaders(requestOrigin: string | undefined, isAllowedWebEndpointOrigin: (origin: string) => boolean): Record<string, string> {
+export function getRemoteResourceResponseHeaders(
+	requestOrigin: string | undefined,
+	isAllowedWebEndpointOrigin: (origin: string) => boolean
+): Record<string, string> {
 	const headers: Record<string, string> = {
 		'Content-Security-Policy': `default-src 'none'; sandbox`,
 		'X-Content-Type-Options': 'nosniff',
-		'Vary': 'Origin',
+		'Vary': 'Origin'
 	};
 
 	if (requestOrigin && (requestOrigin === NATIVE_WORKBENCH_ORIGIN || isAllowedWebEndpointOrigin(requestOrigin))) {

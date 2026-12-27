@@ -19,7 +19,18 @@ import { cancelOnDispose } from '../../../../base/common/cancellation.js';
 import { RunOnceScheduler } from '../../../../base/common/async.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { isCancellationError } from '../../../../base/common/errors.js';
-import { autorun, constObservable, derived, derivedObservableWithCache, IObservable, IReader, keepObserved, observableFromEvent, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	derivedObservableWithCache,
+	IObservable,
+	IReader,
+	keepObserved,
+	observableFromEvent,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../base/common/observable.js';
 import { CountBadge } from '../../../../base/browser/ui/countBadge/countBadge.js';
 import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
 import { basename, dirname, isEqual, relativePath } from '../../../../base/common/resources.js';
@@ -50,7 +61,14 @@ import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
-import { SessionAgentMergeEnabledContext, SessionArtifactIntegrationsEnabledContext, SessionIsActiveContext, DesktopChangesEditorTransitionContext, DesktopLayoutContext, SessionChangesEditorDrawsHeaderContext } from '../../sessions/common/contextkeys.js';
+import {
+	SessionAgentMergeEnabledContext,
+	SessionArtifactIntegrationsEnabledContext,
+	SessionIsActiveContext,
+	DesktopChangesEditorTransitionContext,
+	DesktopLayoutContext,
+	SessionChangesEditorDrawsHeaderContext
+} from '../../sessions/common/contextkeys.js';
 import { SessionChangesEditorInput } from './sessionChangesEditorInput.js';
 import { defaultCountBadgeStyles, defaultProgressBarStyles } from '../../../../platform/theme/browser/defaultStyles.js';
 import { IWorkspaceContextService, IWorkspaceFolder, WorkspaceFolder } from '../../../../platform/workspace/common/workspace.js';
@@ -76,7 +94,26 @@ import { ISessionChangesService } from './sessionChangesService.js';
 import { createSessionActionsInstantiationService } from './sessionActionsHost.js';
 import { getWindowHost, ISessionHost, SessionHostKind } from '../../../services/sessions/browser/sessionHost.js';
 import { CIStatusWidget } from './checksWidget.js';
-import { BRANCH_CHANGES_CHANGESET_ID, getWellKnownChangesetId, GITHUB_REMOTE_FILE_SCHEME, IChat, ISessionChangeset, ISessionChangesetBaseBranchSelection, ISessionFolder, ISessionChangesetOperation, ISessionChangesSummary, ISessionWorkspace, isSessionCreated, SESSION_CHANGES_CHANGESET_ID, SessionChangesetOperationScope, SessionChangesetOperationStatus, SessionStatus, TURN_CHANGES_CHANGESET_ID, UNCOMMITTED_CHANGES_CHANGESET_ID, ISession } from '../../../services/sessions/common/session.js';
+import {
+	BRANCH_CHANGES_CHANGESET_ID,
+	getWellKnownChangesetId,
+	GITHUB_REMOTE_FILE_SCHEME,
+	IChat,
+	ISessionChangeset,
+	ISessionChangesetBaseBranchSelection,
+	ISessionFolder,
+	ISessionChangesetOperation,
+	ISessionChangesSummary,
+	ISessionWorkspace,
+	isSessionCreated,
+	SESSION_CHANGES_CHANGESET_ID,
+	SessionChangesetOperationScope,
+	SessionChangesetOperationStatus,
+	SessionStatus,
+	TURN_CHANGES_CHANGESET_ID,
+	UNCOMMITTED_CHANGES_CHANGESET_ID,
+	ISession
+} from '../../../services/sessions/common/session.js';
 import { isAgentHostProviderId } from '../../sessions/common/agentHostSessionsProvider.js';
 import { ISessionsManagementService } from '../../sessions/common/sessionsManagement.js';
 import { Orientation } from '../../../../base/browser/ui/sash/sash.js';
@@ -88,17 +125,54 @@ import { logChangesViewFileSelect, logChangesViewVersionModeChange, logChangesVi
 import { ChangesEmptyState } from './changesEmptyState.js';
 import { ChecksViewModel } from './checksViewModel.js';
 import { REVEAL_CI_CHECKS_COMMAND_ID } from '../../sessions/browser/fixCIChecks.js';
-import { AGENT_HOST_AUTO_MERGE_OPERATION_IDS, AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID, AGENT_HOST_PULL_REQUEST_OPERATION_IDS } from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
+import {
+	AGENT_HOST_AUTO_MERGE_OPERATION_IDS,
+	AGENT_HOST_COMMIT_CHANGESET_OPERATION_ID,
+	AGENT_HOST_PULL_REQUEST_OPERATION_IDS
+} from '../../../../platform/agentHost/common/agentHostChangesetOperationService.js';
 import { getBaseBranchLabel } from '../../../../platform/agentHost/common/agentHostGitService.js';
-import { ActiveSessionContextKeys, CHANGES_VIEW_CONTAINER_ID, CHANGES_VIEW_ID, ChangesContextKeys, ChangesViewMode, IsolationMode, SESSIONS_CHANGES_OPEN_SINGLE_FILE_DIFF_SETTING } from '../../sessions/common/changes.js';
-import { buildChangesTreeChildren, ChangesSectionRenderer, ChangesTreeElement, ChangesTreeRenderer, getChangesSectionAriaLabel, getChangesTreeElementId, IChangesFileItem, IChangesRootItem, IChangesTreeRootInfo, isChangesFileItem, isChangesRootItem, isChangesFileResource, isChangesSectionItem, toIChangesFileItem } from './changesViewRenderer.js';
+import {
+	ActiveSessionContextKeys,
+	CHANGES_VIEW_CONTAINER_ID,
+	CHANGES_VIEW_ID,
+	ChangesContextKeys,
+	ChangesViewMode,
+	IsolationMode,
+	SESSIONS_CHANGES_OPEN_SINGLE_FILE_DIFF_SETTING
+} from '../../sessions/common/changes.js';
+import {
+	buildChangesTreeChildren,
+	ChangesSectionRenderer,
+	ChangesTreeElement,
+	ChangesTreeRenderer,
+	getChangesSectionAriaLabel,
+	getChangesTreeElementId,
+	IChangesFileItem,
+	IChangesRootItem,
+	IChangesTreeRootInfo,
+	isChangesFileItem,
+	isChangesRootItem,
+	isChangesFileResource,
+	isChangesSectionItem,
+	toIChangesFileItem
+} from './changesViewRenderer.js';
 import type { IChangesRepositoryGroup } from '../../sessions/common/changesRepositories.js';
 import { ResourceTree } from '../../../../base/common/resourceTree.js';
 import { compareFileNames, comparePaths } from '../../../../base/common/comparers.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
 import { IMarkdownString } from '../../../../base/common/htmlContent.js';
-import { ChangesViewSection, findDefaultChangeset, IChangesDetailsViewState, IChangesDetailsViewStateTransfer, IChangesSessionObservables, IChangesEditorScope, IChangesSessionScope, IChangesViewService, getActiveSessionChanges } from '../../sessions/common/changesViewService.js';
+import {
+	ChangesViewSection,
+	findDefaultChangeset,
+	IChangesDetailsViewState,
+	IChangesDetailsViewStateTransfer,
+	IChangesSessionObservables,
+	IChangesEditorScope,
+	IChangesSessionScope,
+	IChangesViewService,
+	getActiveSessionChanges
+} from '../../sessions/common/changesViewService.js';
 import { ChangesSummaryWidget } from './changesSummaryWidget.js';
 import { ChangesStatsWidget, IChangesStats } from '../../../browser/changesStatsWidget.js';
 import { Menus } from '../../sessions/browser/menus.js';
@@ -127,7 +201,7 @@ const CHAT_PET_CREATE_PULL_REQUEST_ACTION_IDS = new Set([
 	'create-pr-auto-squash',
 	'create-pr-auto-rebase',
 	'create-pr-agent-merge',
-	'github.copilot.chat.createPullRequestCopilotCLIAgentSession.createPR',
+	'github.copilot.chat.createPullRequestCopilotCLIAgentSession.createPR'
 ]);
 
 /** Breathing room rendered beneath the last file row when the whole list fits. */
@@ -137,8 +211,7 @@ const TREE_PANE_LIST_BOTTOM_PADDING = 12;
 const TREE_PANE_MIN_VISIBLE_ROWS = 5;
 
 export function unlockChatPetCreatePullRequestAchievement(actionId: string, chatPetService: IChatPetService): boolean {
-	return CHAT_PET_CREATE_PULL_REQUEST_ACTION_IDS.has(actionId)
-		&& chatPetService.unlockAchievement(ChatPetAchievementIds.CreatePullRequest);
+	return CHAT_PET_CREATE_PULL_REQUEST_ACTION_IDS.has(actionId) && chatPetService.unlockAchievement(ChatPetAchievementIds.CreatePullRequest);
 }
 
 // --- ButtonBar widget
@@ -159,7 +232,13 @@ export function createChangesSessionScope(changesViewService: IChangesViewServic
 	const windowHost = getWindowHost(host);
 	const isMainWindow = windowHost.kind === SessionHostKind.MainWindow;
 	const { session, chat } = windowHost;
-	return { session, chat, isMainWindow, hostCommandContext: windowHost.commandContext, changes: isMainWindow ? getActiveSessionChanges(changesViewService) : changesViewService.getSessionChanges(session, chat) };
+	return {
+		session,
+		chat,
+		isMainWindow,
+		hostCommandContext: windowHost.commandContext,
+		changes: isMainWindow ? getActiveSessionChanges(changesViewService) : changesViewService.getSessionChanges(session, chat)
+	};
 }
 
 /**
@@ -170,7 +249,13 @@ export function createChangesSessionScope(changesViewService: IChangesViewServic
  * it is the scope of the session of `source` in any window: of the chat it names, else of the chat the window shows of that
  * session, as are its diffs, while the window shows it.
  */
-export function createChangesEditorScope(changesViewService: IChangesViewService, sessionsManagementService: ISessionsManagementService, host: ISessionHost, source: IObservable<{ readonly session: URI; readonly chat: URI | undefined } | undefined>, followsInput = false): IChangesSessionScope {
+export function createChangesEditorScope(
+	changesViewService: IChangesViewService,
+	sessionsManagementService: ISessionsManagementService,
+	host: ISessionHost,
+	source: IObservable<{ readonly session: URI; readonly chat: URI | undefined } | undefined>,
+	followsInput = false
+): IChangesSessionScope {
 	const windowHost = getWindowHost(host);
 	if (followsInput) {
 		const sessionsChangedOfInput = observableSignalFromEvent('changesEditorScope.inputSessions', sessionsManagementService.onDidChangeSessions);
@@ -198,7 +283,13 @@ export function createChangesEditorScope(changesViewService: IChangesViewService
 		});
 		const session = derived(reader => shown.read(reader)?.session);
 		const chat = derived(reader => shown.read(reader)?.chat);
-		return { session, chat, isMainWindow: false, hostCommandContext: windowHost.commandContext, changes: changesViewService.getSessionChanges(session, chat) };
+		return {
+			session,
+			chat,
+			isMainWindow: false,
+			hostCommandContext: windowHost.commandContext,
+			changes: changesViewService.getSessionChanges(session, chat)
+		};
 	}
 	if (windowHost.kind === SessionHostKind.MainWindow) {
 		return createChangesSessionScope(changesViewService, host);
@@ -224,12 +315,13 @@ export function createChangesEditorScope(changesViewService: IChangesViewService
 }
 
 class ChangesMenuWorkbenchButtonBarWidget extends Disposable implements IChangesButtonBarWidget {
-
 	private readonly _onDidChangeActions = this._register(new Emitter<void>());
 	readonly onDidChangeActions = this._onDidChangeActions.event;
 
 	private _currentButtonBar: MenuWorkbenchButtonBar | undefined;
-	get hasActions(): boolean { return (this._currentButtonBar?.buttons.length ?? 0) > 0; }
+	get hasActions(): boolean {
+		return (this._currentButtonBar?.buttons.length ?? 0) > 0;
+	}
 
 	constructor(
 		container: HTMLElement,
@@ -241,7 +333,7 @@ class ChangesMenuWorkbenchButtonBarWidget extends Disposable implements IChanges
 		@IKeybindingService keybindingService: IKeybindingService,
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IHoverService hoverService: IHoverService,
-		@IChatPetService chatPetService: IChatPetService,
+		@IChatPetService chatPetService: IChatPetService
 	) {
 		super();
 
@@ -256,59 +348,71 @@ class ChangesMenuWorkbenchButtonBarWidget extends Disposable implements IChanges
 		});
 
 		const runningLabelObs = observableValue<string | IMarkdownString | undefined>(this, undefined);
-		const sessionIsActiveObs = observableFromEvent(Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(new Set([SessionIsActiveContext.key]))), () => SessionIsActiveContext.getValue(contextKeyService) ?? false);
+		const sessionIsActiveObs = observableFromEvent(
+			Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(new Set([SessionIsActiveContext.key]))),
+			() => SessionIsActiveContext.getValue(contextKeyService) ?? false
+		);
 
 		// Clear the running label override
-		this._register(autorun(reader => {
-			if (!hasGitOperationInProgressObs.read(reader)) {
-				runningLabelObs.set(undefined, undefined);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (!hasGitOperationInProgressObs.read(reader)) {
+					runningLabelObs.set(undefined, undefined);
+				}
+			})
+		);
 
-		this._register(autorun(reader => {
-			const hasGitOperationInProgress = hasGitOperationInProgressObs.read(reader);
-			sessionIsActiveObs.read(reader);
-			const sessionResource = changes.resourceObs.read(reader);
-			const outgoingChanges = outgoingChangesObs.read(reader) ?? 0;
+		this._register(
+			autorun(reader => {
+				const hasGitOperationInProgress = hasGitOperationInProgressObs.read(reader);
+				sessionIsActiveObs.read(reader);
+				const sessionResource = changes.resourceObs.read(reader);
+				const outgoingChanges = outgoingChangesObs.read(reader) ?? 0;
 
-			const buttonBar = new MenuWorkbenchButtonBar(
-				container,
-				MenuId.AgentsChangesToolbar,
-				{
-					telemetrySource: 'changesView',
-					renderSecondaryActions: false,
-					menuOptions: sessionResource
-						? { arg: sessionResource }
-						: { shouldForwardArgs: true },
-					buttonConfigProvider: (action, index) => {
-						const configuration = this._getButtonConfiguration(action, outgoingChanges, hasGitOperationInProgress, runningLabelObs);
-						return index === 0
-							? { ...configuration, showIcon: true, showLabel: true }
-							: configuration;
-					}
-				},
-				menuService, contextKeyService, contextMenuService, keybindingService, telemetryService, hoverService
-			);
+				const buttonBar = new MenuWorkbenchButtonBar(
+					container,
+					MenuId.AgentsChangesToolbar,
+					{
+						telemetrySource: 'changesView',
+						renderSecondaryActions: false,
+						menuOptions: sessionResource ? { arg: sessionResource } : { shouldForwardArgs: true },
+						buttonConfigProvider: (action, index) => {
+							const configuration = this._getButtonConfiguration(action, outgoingChanges, hasGitOperationInProgress, runningLabelObs);
+							return index === 0 ? { ...configuration, showIcon: true, showLabel: true } : configuration;
+						}
+					},
+					menuService,
+					contextKeyService,
+					contextMenuService,
+					keybindingService,
+					telemetryService,
+					hoverService
+				);
 
-			// Set the running label override
-			reader.store.add(buttonBar.onWillRun(e => {
-				runningLabelObs.set(e.action.label, undefined);
-				unlockChatPetCreatePullRequestAchievement(e.action.id, chatPetService);
-			}));
+				// Set the running label override
+				reader.store.add(
+					buttonBar.onWillRun(e => {
+						runningLabelObs.set(e.action.label, undefined);
+						unlockChatPetCreatePullRequestAchievement(e.action.id, chatPetService);
+					})
+				);
 
-			this._currentButtonBar = buttonBar;
-			reader.store.add(buttonBar.onDidChange(() => this._onDidChangeActions.fire()));
-			this._onDidChangeActions.fire();
+				this._currentButtonBar = buttonBar;
+				reader.store.add(buttonBar.onDidChange(() => this._onDidChangeActions.fire()));
+				this._onDidChangeActions.fire();
 
-			reader.store.add(buttonBar);
-		}));
+				reader.store.add(buttonBar);
+			})
+		);
 	}
 
-	private _getButtonConfiguration(action: IAction, outgoingChanges: number, hasGitOperationInProgress: boolean, runningLabelObs: IObservable<string | IMarkdownString | undefined>): IButtonConfig | undefined {
-		if (
-			action.id === 'github.copilot.sessions.commit' ||
-			action.id === 'github.copilot.chat.createPullRequestCopilotCLIAgentSession.createPR'
-		) {
+	private _getButtonConfiguration(
+		action: IAction,
+		outgoingChanges: number,
+		hasGitOperationInProgress: boolean,
+		runningLabelObs: IObservable<string | IMarkdownString | undefined>
+	): IButtonConfig | undefined {
+		if (action.id === 'github.copilot.sessions.commit' || action.id === 'github.copilot.chat.createPullRequestCopilotCLIAgentSession.createPR') {
 			if (!hasGitOperationInProgress) {
 				return { showIcon: true, showLabel: true, isSecondary: false };
 			}
@@ -317,13 +421,8 @@ class ChangesMenuWorkbenchButtonBarWidget extends Disposable implements IChanges
 			const customLabelObs = derived(reader => runningLabelObs.read(reader) ?? action.label);
 			return { showIcon: true, showLabel: true, isSecondary: false, showSpinner: true, customLabelObs };
 		}
-		if (
-			action.id === 'github.copilot.sessions.sync' ||
-			action.id === 'github.copilot.sessions.commitAndSync'
-		) {
-			const labelWithCount = outgoingChanges > 0
-				? `${action.label} ${outgoingChanges}↑`
-				: `${action.label}`;
+		if (action.id === 'github.copilot.sessions.sync' || action.id === 'github.copilot.sessions.commitAndSync') {
+			const labelWithCount = outgoingChanges > 0 ? `${action.label} ${outgoingChanges}↑` : `${action.label}`;
 			return { showIcon: true, showLabel: true, isSecondary: false, customLabel: labelWithCount, showSpinner: hasGitOperationInProgress };
 		}
 		if (
@@ -371,14 +470,21 @@ class ChangesMenuWorkbenchButtonBarWidget extends Disposable implements IChanges
  */
 export const CHANGES_OPERATIONS_DROPDOWN_PRIMARY_GROUP = 'primary';
 
-export function isChangesActionsWorkspaceReady(session: ISession | undefined, chat: IChat | undefined, mountedFolders: readonly IWorkspaceFolder[], reader: IReader | undefined): boolean {
+export function isChangesActionsWorkspaceReady(
+	session: ISession | undefined,
+	chat: IChat | undefined,
+	mountedFolders: readonly IWorkspaceFolder[],
+	reader: IReader | undefined
+): boolean {
 	if (!session || !isSessionCreated(session, reader) || session.isQuickChat?.read(reader)) {
 		return true;
 	}
 	const workspace = chat?.workspace.read(reader);
-	return !!workspace
-		&& workspace.folders.length === mountedFolders.length
-		&& workspace.folders.every((folder, index) => isEqual(folder.workingDirectory, mountedFolders[index].uri));
+	return (
+		!!workspace &&
+		workspace.folders.length === mountedFolders.length &&
+		workspace.folders.every((folder, index) => isEqual(folder.workingDirectory, mountedFolders[index].uri))
+	);
 }
 
 const AGENT_MERGE_ENABLED_CONTEXT_KEYS: ReadonlySet<string> = new Set([SessionAgentMergeEnabledContext.key]);
@@ -386,10 +492,11 @@ const ARTIFACT_INTEGRATIONS_ENABLED_CONTEXT_KEYS: ReadonlySet<string> = new Set(
 const CHANGES_EDITOR_TRANSITION_CONTEXT_KEYS: ReadonlySet<string> = new Set([DesktopChangesEditorTransitionContext.key]);
 
 class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButtonBarWidget {
-
 	private readonly _buttonBar: WorkbenchButtonBar;
 	readonly onDidChangeActions: Event<void>;
-	get hasActions(): boolean { return this._buttonBar.buttons.length > 0; }
+	get hasActions(): boolean {
+		return this._buttonBar.buttons.length > 0;
+	}
 
 	/** Signature of the last logged button bar, so only changes are logged. */
 	private _lastLoggedButtonBar: string | undefined;
@@ -405,7 +512,7 @@ class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButt
 		@IChatPetService chatPetService: IChatPetService,
 		@ILogService private readonly logService: ILogService,
 		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
-		@INotificationService notificationService: INotificationService,
+		@INotificationService notificationService: INotificationService
 	) {
 		super();
 
@@ -414,20 +521,20 @@ class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButt
 		const dropdownMenu = this._register(menuService.createMenu(Menus.ChangesOperationsDropdown, contextKeyService, { emitEventsForSubmenuChanges: true }));
 		const createPullRequestContextView = this._register(instantiationService.createInstance(CreatePullRequestContextView));
 		const createPullRequestChatRequest = instantiationService.createInstance(CreatePullRequestChatRequest);
-		this._register(autorun(reader => {
-			changes.resourceObs.read(reader);
-			createPullRequestContextView.close();
-		}));
+		this._register(
+			autorun(reader => {
+				changes.resourceObs.read(reader);
+				createPullRequestContextView.close();
+			})
+		);
 		// Whether the primary button's work is in flight. Read by the button
 		// config provider below, which `buttonBar.update` calls synchronously
 		// from the same autorun that computes it.
 		let primaryIsBusy = false;
 		let primaryCustomLabel: string | undefined;
 
-		const buttonBar = this._buttonBar = this._register(instantiationService.createInstance(
-			WorkbenchButtonBar,
-			container,
-			{
+		const buttonBar = (this._buttonBar = this._register(
+			instantiationService.createInstance(WorkbenchButtonBar, container, {
 				telemetrySource: 'changesView',
 				renderSecondaryActions: false,
 				buttonConfigProvider: (action, index) => {
@@ -435,22 +542,26 @@ class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButt
 						? { showIcon: true, showLabel: true, customLabel: primaryCustomLabel ?? stripIcons(action.label), showSpinner: primaryIsBusy }
 						: { showIcon: true, showLabel: false };
 				}
-			}
+			})
 		));
-		this._register(buttonBar.onWillRun(e => {
-			const operation = changes.changesetOperationsObs.get().find(operation => operation.id === e.action.id);
-			if (!operation || !isSessionPullRequestOperation(operation)) {
-				unlockChatPetCreatePullRequestAchievement(e.action.id, chatPetService);
-			}
-		}));
+		this._register(
+			buttonBar.onWillRun(e => {
+				const operation = changes.changesetOperationsObs.get().find(operation => operation.id === e.action.id);
+				if (!operation || !isSessionPullRequestOperation(operation)) {
+					unlockChatPetCreatePullRequestAchievement(e.action.id, chatPetService);
+				}
+			})
+		);
 		// The button bar's action runner catches what an operation throws, such
 		// as a merge the agent host rejects, so report it here.
-		this._register(buttonBar.onDidRun(({ action, error }) => {
-			if (error && !isCancellationError(error)) {
-				this.logService.error(`[ChangesWorkbenchButtonBarWidget] Changeset operation failed: operation=${action.id}`, error);
-				notificationService.error(error);
-			}
-		}));
+		this._register(
+			buttonBar.onDidRun(({ action, error }) => {
+				if (error && !isCancellationError(error)) {
+					this.logService.error(`[ChangesWorkbenchButtonBarWidget] Changeset operation failed: operation=${action.id}`, error);
+					notificationService.error(error);
+				}
+			})
+		);
 		this.onDidChangeActions = Event.signal(buttonBar.onDidChange);
 
 		const menuChanged = observableSignalFromEvent(this, menu.onDidChange);
@@ -464,20 +575,30 @@ class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButt
 			}
 			// Of the chat whose changes these are, which a Changes editor can name while its window shows another
 			const chat = chatObs.read(reader);
-			return getActionBarActions(actionsNamingSession(
-				menu.getActions({ args: [chat ? { session, chat } : session, undefined, hostCommandContext], shouldForwardArgs: true }),
-				menu.getActions({ arg: session.resource, shouldForwardArgs: true }),
-			));
+			return getActionBarActions(
+				actionsNamingSession(
+					menu.getActions({ args: [chat ? { session, chat } : session, undefined, hostCommandContext], shouldForwardArgs: true }),
+					menu.getActions({ arg: session.resource, shouldForwardArgs: true })
+				)
+			);
 		});
 
-		const agentMergeEnabledObs = observableFromEvent(Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(AGENT_MERGE_ENABLED_CONTEXT_KEYS)), () =>
-			contextKeyService.getContextKeyValue<boolean>(SessionAgentMergeEnabledContext.key) === true);
-		const artifactIntegrationsEnabledObs = observableFromEvent(Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(ARTIFACT_INTEGRATIONS_ENABLED_CONTEXT_KEYS)), () =>
-			SessionArtifactIntegrationsEnabledContext.getValue(contextKeyService) === true);
-		const changesEditorTransitionObs = observableFromEvent(Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(CHANGES_EDITOR_TRANSITION_CONTEXT_KEYS)), () =>
-			DesktopChangesEditorTransitionContext.getValue(contextKeyService) === true);
-		const workspaceFoldersObs = observableFromEvent(workspaceContextService.onDidChangeWorkspaceFolders, () =>
-			workspaceContextService.getWorkspace().folders);
+		const agentMergeEnabledObs = observableFromEvent(
+			Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(AGENT_MERGE_ENABLED_CONTEXT_KEYS)),
+			() => contextKeyService.getContextKeyValue<boolean>(SessionAgentMergeEnabledContext.key) === true
+		);
+		const artifactIntegrationsEnabledObs = observableFromEvent(
+			Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(ARTIFACT_INTEGRATIONS_ENABLED_CONTEXT_KEYS)),
+			() => SessionArtifactIntegrationsEnabledContext.getValue(contextKeyService) === true
+		);
+		const changesEditorTransitionObs = observableFromEvent(
+			Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(CHANGES_EDITOR_TRANSITION_CONTEXT_KEYS)),
+			() => DesktopChangesEditorTransitionContext.getValue(contextKeyService) === true
+		);
+		const workspaceFoldersObs = observableFromEvent(
+			workspaceContextService.onDidChangeWorkspaceFolders,
+			() => workspaceContextService.getWorkspace().folders
+		);
 
 		const openPullRequestForm = (op: ISessionPullRequestOperation, restore?: ICreatePullRequestFormSnapshot) => {
 			const state = changes.stateObs.read(undefined);
@@ -486,30 +607,43 @@ class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButt
 			const chat = chatObs.read(undefined);
 			// The button is shown by now, so this is its window rather than the one it was rendered in.
 			const windowId = dom.getWindowId(dom.getWindow(container));
-			createPullRequestContextView.show(container, op.pullRequestCreation, {
-				chat: chat?.resource,
-				branchName: state?.branchName,
-				baseBranchName: state?.baseBranchName,
-				artifactIntegrations: artifactIntegrationsEnabledObs.read(undefined),
-				restore,
-				sendToChat: session ? options => createPullRequestChatRequest.send(session, options, op.pullRequestCreation, chat) : undefined,
-				onRestoreFocus: () => buttonBar.buttons[0]?.focus(),
-				reopen: formOpeners ? snapshot => formOpeners.open(op.pullRequestCreation, windowId, snapshot) : undefined,
-			}, options => {
-				if (!options.draft) {
-					unlockChatPetCreatePullRequestAchievement(op.id, chatPetService);
+			createPullRequestContextView.show(
+				container,
+				op.pullRequestCreation,
+				{
+					chat: chat?.resource,
+					branchName: state?.branchName,
+					baseBranchName: state?.baseBranchName,
+					artifactIntegrations: artifactIntegrationsEnabledObs.read(undefined),
+					restore,
+					sendToChat: session ? options => createPullRequestChatRequest.send(session, options, op.pullRequestCreation, chat) : undefined,
+					onRestoreFocus: () => buttonBar.buttons[0]?.focus(),
+					reopen: formOpeners ? snapshot => formOpeners.open(op.pullRequestCreation, windowId, snapshot) : undefined
+				},
+				options => {
+					if (!options.draft) {
+						unlockChatPetCreatePullRequestAchievement(op.id, chatPetService);
+					}
 				}
-			});
+			);
 		};
 		if (formOpeners) {
 			// Lets a form that this bar's predecessor opened open again from this bar's button.
-			this._register(autorun(reader => {
-				const op = changes.changesetOperationsObs.read(reader).find((op): op is ISessionPullRequestOperation =>
-					op.scopes.includes(SessionChangesetOperationScope.Changeset) && !excludedOperationIds.has(op.id) && isSessionPullRequestOperation(op));
-				if (op) {
-					reader.store.add(formOpeners.register(op.pullRequestCreation, container, snapshot => openPullRequestForm(op, snapshot)));
-				}
-			}));
+			this._register(
+				autorun(reader => {
+					const op = changes.changesetOperationsObs
+						.read(reader)
+						.find(
+							(op): op is ISessionPullRequestOperation =>
+								op.scopes.includes(SessionChangesetOperationScope.Changeset) &&
+								!excludedOperationIds.has(op.id) &&
+								isSessionPullRequestOperation(op)
+						);
+					if (op) {
+						reader.store.add(formOpeners.register(op.pullRequestCreation, container, snapshot => openPullRequestForm(op, snapshot)));
+					}
+				})
+			);
 		}
 
 		// Client-side entries that belong *inside* the operations dropdown rather
@@ -527,25 +661,36 @@ class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButt
 			// rather than on whichever session is active.
 			const dropdownSession = sessionObs.read(reader);
 			const dropdownChat = !isMainWindow ? chatObs.read(reader) : undefined;
-			const groups = dropdownMenu.getActions({ args: [dropdownSession && dropdownChat ? { session: dropdownSession, chat: dropdownChat } : dropdownSession, undefined, hostCommandContext], shouldForwardArgs: true });
+			const groups = dropdownMenu.getActions({
+				args: [dropdownSession && dropdownChat ? { session: dropdownSession, chat: dropdownChat } : dropdownSession, undefined, hostCommandContext],
+				shouldForwardArgs: true
+			});
 			const primaryGroup = groups.find(([group]) => group === CHANGES_OPERATIONS_DROPDOWN_PRIMARY_GROUP)?.[1] ?? [];
 			const rest = groups.filter(([group]) => group !== CHANGES_OPERATIONS_DROPDOWN_PRIMARY_GROUP).map(([, actions]) => actions);
 			const contributed = primaryGroup[0];
 			const delegated = contributed instanceof SubmenuItemAction ? contributed.actions[0] : undefined;
-			const primary = contributed instanceof SubmenuItemAction && delegated
-				? toAction({
-					id: delegated.id,
-					label: delegated.label,
-					tooltip: delegated.tooltip,
-					enabled: delegated.enabled,
-					// Wrapping the submenu in a plain action would drop the icon
-					// its menu item declared, so it is carried over the way any
-					// action carries one.
-					class: ThemeIcon.isThemeIcon(contributed.item.icon) ? ThemeIcon.asClassName(contributed.item.icon) : undefined,
-					run: () => delegated.run(),
-				})
-				: contributed instanceof SubmenuItemAction ? undefined : contributed;
-			return { primary, contributed, isAgentMerge: contributed instanceof SubmenuItemAction && contributed.item.submenu === Menus.ChangesAgentMerge, groups: primaryGroup.length > 0 ? [primaryGroup, ...rest] : rest };
+			const primary =
+				contributed instanceof SubmenuItemAction && delegated
+					? toAction({
+							id: delegated.id,
+							label: delegated.label,
+							tooltip: delegated.tooltip,
+							enabled: delegated.enabled,
+							// Wrapping the submenu in a plain action would drop the icon
+							// its menu item declared, so it is carried over the way any
+							// action carries one.
+							class: ThemeIcon.isThemeIcon(contributed.item.icon) ? ThemeIcon.asClassName(contributed.item.icon) : undefined,
+							run: () => delegated.run()
+						})
+					: contributed instanceof SubmenuItemAction
+						? undefined
+						: contributed;
+			return {
+				primary,
+				contributed,
+				isAgentMerge: contributed instanceof SubmenuItemAction && contributed.item.submenu === Menus.ChangesAgentMerge,
+				groups: primaryGroup.length > 0 ? [primaryGroup, ...rest] : rest
+			};
 		});
 
 		const operationActionGroupsObs = derived<{ readonly groups: IAction[][]; readonly hasRunning: boolean }>(reader => {
@@ -571,23 +716,24 @@ class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButt
 				.filter(op => !hidesPullRequestOperations || !AGENT_HOST_PULL_REQUEST_OPERATION_IDS.has(op.id))
 				.filter(op => !excludedOperationIds.has(op.id));
 
-			const toOperationAction = (op: ISessionChangesetOperation) => toAction({
-				id: op.id,
-				label: op.label,
-				// The button renders the icon the action carries; a running
-				// operation shows the animated spinner in its place.
-				class: op.icon ? ThemeIcon.asClassName(op.icon) : undefined,
-				tooltip: op.description ?? op.label,
-				enabled: op.status !== SessionChangesetOperationStatus.Disabled && op.status !== SessionChangesetOperationStatus.Running,
-				run: () => {
-					if (isSessionPullRequestOperation(op)) {
-						openPullRequestForm(op);
-						return;
+			const toOperationAction = (op: ISessionChangesetOperation) =>
+				toAction({
+					id: op.id,
+					label: op.label,
+					// The button renders the icon the action carries; a running
+					// operation shows the animated spinner in its place.
+					class: op.icon ? ThemeIcon.asClassName(op.icon) : undefined,
+					tooltip: op.description ?? op.label,
+					enabled: op.status !== SessionChangesetOperationStatus.Disabled && op.status !== SessionChangesetOperationStatus.Running,
+					run: () => {
+						if (isSessionPullRequestOperation(op)) {
+							openPullRequestForm(op);
+							return;
+						}
+						this.logService.info(`[ChangesWorkbenchButtonBarWidget] Invoking changeset operation from the title bar: operation=${op.id}`);
+						return changeset.invokeOperation(op.id);
 					}
-					this.logService.info(`[ChangesWorkbenchButtonBarWidget] Invoking changeset operation from the title bar: operation=${op.id}`);
-					return changeset.invokeOperation(op.id);
-				},
-			});
+				});
 
 			// Group the remaining changeset-scoped operations by their
 			// group identifier, preserving the order in which groups
@@ -610,90 +756,83 @@ class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButt
 
 			// Running operations are extracted into a dedicated group that appears first
 			// so that the running operation acts as the primary action of the dropdown.
-			const runningActions = changesetOperations
-				.filter(op => op.status === SessionChangesetOperationStatus.Running)
-				.map(toOperationAction);
+			const runningActions = changesetOperations.filter(op => op.status === SessionChangesetOperationStatus.Running).map(toOperationAction);
 
 			return {
-				groups: [
-					...(runningActions.length > 0
-						? [runningActions]
-						: []),
-					...groups.values(),
-				],
-				hasRunning: runningActions.length > 0,
+				groups: [...(runningActions.length > 0 ? [runningActions] : []), ...groups.values()],
+				hasRunning: runningActions.length > 0
 			};
 		});
 
-		this._register(autorun(reader => {
-			const isLoading = changes.loadingObs.read(reader);
-			if (changesEditorTransitionObs.read(reader) || isLoading) {
-				return;
-			}
-
-			// Resource-scoped Git settings can change the advertised operations once the new chat's folders are mounted.
-			// Only the main window's session is mounted: the bar of another session, such as in a chat window, never waits.
-			if (isMainWindow && !isChangesActionsWorkspaceReady(sessionObs.read(reader), chatObs.read(reader), workspaceFoldersObs.read(reader), reader)) {
-				if (buttonBar.buttons.length > 0) {
-					buttonBar.update([], []);
+		this._register(
+			autorun(reader => {
+				const isLoading = changes.loadingObs.read(reader);
+				if (changesEditorTransitionObs.read(reader) || isLoading) {
+					return;
 				}
-				return;
-			}
 
-			const operations = operationActionGroupsObs.read(reader);
-			const menuActions = menuActionsObs.read(reader);
-			const dropdownMenuActions = dropdownMenuActionsObs.read(reader);
-
-			const primaryActions: IAction[] = [];
-			// A running operation always keeps the primary button so its spinner
-			// stays visible; otherwise a contributed primary entry wins over the
-			// first advertised operation.
-			const usesContributedPrimary = !operations.hasRunning && dropdownMenuActions.primary !== undefined;
-			const primaryAction = usesContributedPrimary ? dropdownMenuActions.primary : operations.groups[0]?.[0];
-
-			// The bar renders a single button, so while an operation owns it the
-			// actions of the toolbar's submenus, such as Submit Feedback, join
-			// its dropdown rather than being dropped behind it.
-			const toolbarActions = primaryAction ? getChangesToolbarDropdownActions(menuActions.primary) : [];
-
-			// The button bar treats the first entry of a submenu as the button
-			// itself and the remainder as the dropdown, so the primary has to
-			// lead. A contributed primary only names its own actions, so the
-			// menu entry it came from is dropped rather than repeated below it.
-			const groups = [...operations.groups, ...dropdownMenuActions.groups, toolbarActions]
-				.map(group => group.filter(action => action !== dropdownMenuActions.contributed))
-				.filter(group => group.length > 0);
-			const entryCount = groups.reduce((count, group) => count + group.length, 0);
-
-			if (primaryAction && (usesContributedPrimary ? entryCount > 0 : entryCount > 1)) {
-				// Join the groups with separators to
-				// visually separate related operations.
-				const dropdownActions: IAction[] = usesContributedPrimary ? [primaryAction] : [];
-				for (const group of groups) {
-					if (dropdownActions.length > 0) {
-						dropdownActions.push(new Separator());
+				// Resource-scoped Git settings can change the advertised operations once the new chat's folders are mounted.
+				// Only the main window's session is mounted: the bar of another session, such as in a chat window, never waits.
+				if (isMainWindow && !isChangesActionsWorkspaceReady(sessionObs.read(reader), chatObs.read(reader), workspaceFoldersObs.read(reader), reader)) {
+					if (buttonBar.buttons.length > 0) {
+						buttonBar.update([], []);
 					}
-					dropdownActions.push(...group);
+					return;
 				}
 
-				primaryActions.push(new SubmenuAction('changesView.operations.primary.dropdown', primaryAction.label, dropdownActions));
-			} else if (primaryAction) {
-				primaryActions.push(primaryAction);
-			}
+				const operations = operationActionGroupsObs.read(reader);
+				const menuActions = menuActionsObs.read(reader);
+				const dropdownMenuActions = dropdownMenuActionsObs.read(reader);
 
-			primaryActions.push(...menuActions.primary);
+				const primaryActions: IAction[] = [];
+				// A running operation always keeps the primary button so its spinner
+				// stays visible; otherwise a contributed primary entry wins over the
+				// first advertised operation.
+				const usesContributedPrimary = !operations.hasRunning && dropdownMenuActions.primary !== undefined;
+				const primaryAction = usesContributedPrimary ? dropdownMenuActions.primary : operations.groups[0]?.[0];
 
-			// A contributed primary is a group label rather than an action, so it
-			// cannot report progress itself. Agent Merge is busy for as long as
-			// it is enabled, since it watches the pull request continuously.
-			primaryIsBusy = usesContributedPrimary
-				? dropdownMenuActions.isAgentMerge && agentMergeEnabledObs.read(reader)
-				: operations.hasRunning;
-			primaryCustomLabel = usesContributedPrimary ? stripIcons(dropdownMenuActions.contributed?.label ?? primaryAction?.label ?? '') : undefined;
-			buttonBar.update(primaryActions, menuActions.secondary);
+				// The bar renders a single button, so while an operation owns it the
+				// actions of the toolbar's submenus, such as Submit Feedback, join
+				// its dropdown rather than being dropped behind it.
+				const toolbarActions = primaryAction ? getChangesToolbarDropdownActions(menuActions.primary) : [];
 
-			this._logButtonBar(primaryAction, usesContributedPrimary, operations.hasRunning, primaryIsBusy, groups, menuActions.primary);
-		}));
+				// The button bar treats the first entry of a submenu as the button
+				// itself and the remainder as the dropdown, so the primary has to
+				// lead. A contributed primary only names its own actions, so the
+				// menu entry it came from is dropped rather than repeated below it.
+				const groups = [...operations.groups, ...dropdownMenuActions.groups, toolbarActions]
+					.map(group => group.filter(action => action !== dropdownMenuActions.contributed))
+					.filter(group => group.length > 0);
+				const entryCount = groups.reduce((count, group) => count + group.length, 0);
+
+				if (primaryAction && (usesContributedPrimary ? entryCount > 0 : entryCount > 1)) {
+					// Join the groups with separators to
+					// visually separate related operations.
+					const dropdownActions: IAction[] = usesContributedPrimary ? [primaryAction] : [];
+					for (const group of groups) {
+						if (dropdownActions.length > 0) {
+							dropdownActions.push(new Separator());
+						}
+						dropdownActions.push(...group);
+					}
+
+					primaryActions.push(new SubmenuAction('changesView.operations.primary.dropdown', primaryAction.label, dropdownActions));
+				} else if (primaryAction) {
+					primaryActions.push(primaryAction);
+				}
+
+				primaryActions.push(...menuActions.primary);
+
+				// A contributed primary is a group label rather than an action, so it
+				// cannot report progress itself. Agent Merge is busy for as long as
+				// it is enabled, since it watches the pull request continuously.
+				primaryIsBusy = usesContributedPrimary ? dropdownMenuActions.isAgentMerge && agentMergeEnabledObs.read(reader) : operations.hasRunning;
+				primaryCustomLabel = usesContributedPrimary ? stripIcons(dropdownMenuActions.contributed?.label ?? primaryAction?.label ?? '') : undefined;
+				buttonBar.update(primaryActions, menuActions.secondary);
+
+				this._logButtonBar(primaryAction, usesContributedPrimary, operations.hasRunning, primaryIsBusy, groups, menuActions.primary);
+			})
+		);
 	}
 
 	/**
@@ -707,28 +846,38 @@ class ChangesWorkbenchButtonBarWidget extends Disposable implements IChangesButt
 		hasRunningOperation: boolean,
 		showsSpinner: boolean,
 		dropdownGroups: readonly IAction[][],
-		trailingActions: readonly IAction[],
+		trailingActions: readonly IAction[]
 	): void {
 		const primaryLabel = primaryAction ? stripIcons(primaryAction.label) : undefined;
 		const dropdownIds = dropdownGroups.flat().map(action => action.id);
-		const signature = JSON.stringify([primaryAction?.id, primaryLabel, usesContributedPrimary, hasRunningOperation, showsSpinner, dropdownIds, trailingActions.map(action => action.id)]);
+		const signature = JSON.stringify([
+			primaryAction?.id,
+			primaryLabel,
+			usesContributedPrimary,
+			hasRunningOperation,
+			showsSpinner,
+			dropdownIds,
+			trailingActions.map(action => action.id)
+		]);
 		if (this._lastLoggedButtonBar === signature) {
 			return;
 		}
 		this._lastLoggedButtonBar = signature;
 
 		if (!primaryAction) {
-			this.logService.info(`[ChangesWorkbenchButtonBarWidget] Title bar button hidden: no primary action is available${trailingActions.length > 0 ? `, trailing=[${trailingActions.map(action => action.id).join(', ')}]` : ''}`);
+			this.logService.info(
+				`[ChangesWorkbenchButtonBarWidget] Title bar button hidden: no primary action is available${trailingActions.length > 0 ? `, trailing=[${trailingActions.map(action => action.id).join(', ')}]` : ''}`
+			);
 			return;
 		}
 
 		// `source` answers "why is *this* button showing" at a glance: a running
 		// operation pins the button, a contributed primary (e.g. Agent Merge)
 		// takes it over, otherwise it is the host's first advertised operation.
-		const source = hasRunningOperation
-			? 'running-operation'
-			: usesContributedPrimary ? 'contributed-menu' : 'advertised-operation';
-		this.logService.info(`[ChangesWorkbenchButtonBarWidget] Title bar button: label="${primaryLabel}", id=${primaryAction.id}, source=${source}, spinner=${showsSpinner}, dropdown=[${dropdownIds.join(', ')}]`);
+		const source = hasRunningOperation ? 'running-operation' : usesContributedPrimary ? 'contributed-menu' : 'advertised-operation';
+		this.logService.info(
+			`[ChangesWorkbenchButtonBarWidget] Title bar button: label="${primaryLabel}", id=${primaryAction.id}, source=${source}, spinner=${showsSpinner}, dropdown=[${dropdownIds.join(', ')}]`
+		);
 	}
 }
 
@@ -750,15 +899,17 @@ export class ChangesActionsBar extends Disposable {
 		excludedOperationIds: ReadonlySet<string>,
 		formOpeners: CreatePullRequestFormOpeners | undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
 		container.classList.add('changes-actions-bar');
 		this._register(markOnboardingTarget(container, 'sessions.changes.actions'));
 
-		const hasGitOperationInProgressGlobalObs = observableFromEvent(Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(new Set(['sessions.hasGitOperationInProgress']))), () =>
-			contextKeyService.getContextKeyValue('sessions.hasGitOperationInProgress') === true);
+		const hasGitOperationInProgressGlobalObs = observableFromEvent(
+			Event.filter(contextKeyService.onDidChangeContext, e => e.affectsSome(new Set(['sessions.hasGitOperationInProgress']))),
+			() => contextKeyService.getContextKeyValue('sessions.hasGitOperationInProgress') === true
+		);
 		const hasGitOperationInProgressObs = derived(reader => {
 			if (hasGitOperationInProgressGlobalObs.read(reader)) {
 				return true;
@@ -777,24 +928,27 @@ export class ChangesActionsBar extends Disposable {
 			dom.setVisibility(visible, container);
 		};
 
-		this._register(autorun(reader => {
-			dom.clearNode(container);
+		this._register(
+			autorun(reader => {
+				dom.clearNode(container);
 
-			const widget = isAgentHostSessionObs.read(reader)
-				? instantiationService.createInstance(ChangesWorkbenchButtonBarWidget, container, source, excludedOperationIds, formOpeners)
-				: instantiationService.createInstance(ChangesMenuWorkbenchButtonBarWidget, container, source.changes, hasGitOperationInProgressObs);
-			reader.store.add(widget);
-			currentWidget = widget;
-			reader.store.add(widget.onDidChangeActions(() => updateVisibility()));
-			updateVisibility();
-		}));
+				const widget = isAgentHostSessionObs.read(reader)
+					? instantiationService.createInstance(ChangesWorkbenchButtonBarWidget, container, source, excludedOperationIds, formOpeners)
+					: instantiationService.createInstance(ChangesMenuWorkbenchButtonBarWidget, container, source.changes, hasGitOperationInProgressObs);
+				reader.store.add(widget);
+				currentWidget = widget;
+				reader.store.add(widget.onDidChangeActions(() => updateVisibility()));
+				updateVisibility();
+			})
+		);
 
-		this._register(autorun(reader => {
-			source.session.read(reader)?.status.read(reader);
-			updateVisibility();
-		}));
+		this._register(
+			autorun(reader => {
+				source.session.read(reader)?.status.read(reader);
+				updateVisibility();
+			})
+		);
 	}
-
 }
 
 // --- Editor header menus (desktop): actions contribute to the group-owned
@@ -808,8 +962,14 @@ export const CHANGES_HEADER_ACTIONS_ID = 'workbench.changesView.headerActions';
  * `withResource`; the others from `withSession`, which get the session itself, which names it whichever window has
  * focus. Both are the actions of the same menu.
  */
-export function actionsNamingSession<T extends MenuItemAction | SubmenuItemAction>(withSession: [string, T[]][], withResource: [string, T[]][]): [string, T[]][] {
-	return withSession.map(([group, actions], groupIndex) => [group, actions.map((action, index) => action instanceof MenuItemAction && action.item.source ? withResource[groupIndex]?.[1][index] ?? action : action)]);
+export function actionsNamingSession<T extends MenuItemAction | SubmenuItemAction>(
+	withSession: [string, T[]][],
+	withResource: [string, T[]][]
+): [string, T[]][] {
+	return withSession.map(([group, actions], groupIndex) => [
+		group,
+		actions.map((action, index) => (action instanceof MenuItemAction && action.item.source ? (withResource[groupIndex]?.[1][index] ?? action) : action))
+	]);
 }
 
 /**
@@ -818,9 +978,7 @@ export function actionsNamingSession<T extends MenuItemAction | SubmenuItemActio
  * so the submenu itself would never show, and the dropdown is a flat list.
  */
 export function getChangesToolbarDropdownActions(actions: readonly IAction[]): IAction[] {
-	return actions.flatMap(action => action instanceof SubmenuAction
-		? action.actions.filter(child => !(child instanceof Separator))
-		: []);
+	return actions.flatMap(action => (action instanceof SubmenuAction ? action.actions.filter(child => !(child instanceof Separator)) : []));
 }
 
 export class ChangesActionsBarActionViewItem extends BaseActionViewItem {
@@ -831,7 +989,7 @@ export class ChangesActionsBarActionViewItem extends BaseActionViewItem {
 		private readonly formOpeners: CreatePullRequestFormOpeners | undefined,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IChangesViewService private readonly changesViewService: IChangesViewService,
-		@ISessionHost private readonly sessionHost: ISessionHost,
+		@ISessionHost private readonly sessionHost: ISessionHost
 	) {
 		super(undefined, action, options);
 	}
@@ -873,15 +1031,29 @@ export function createChangesPickerLabelObservable(owner: object, changes: IChan
 		const repository = changes.repositoryObs.read(reader);
 		const repositoryChangeset = repository ? changes.operationsChangesetObs.read(reader) : undefined;
 		const describedChangeset = repository
-			? repositoryChangeset !== changeset ? repositoryChangeset : undefined
-			: changes.repositoriesObs.read(reader).length > 1 ? undefined : changeset;
+			? repositoryChangeset !== changeset
+				? repositoryChangeset
+				: undefined
+			: changes.repositoriesObs.read(reader).length > 1
+				? undefined
+				: changeset;
 		return {
 			label: baseBranchRef
-				? localize({ key: 'changesView.picker.branchLabel', comment: ['{0} is the changeset label, for example Branch. {1} is the base branch the host compares the changes against, as shown in the Branch row, for example origin/main.'] }, "{0} → {1}", changeset.label, getBaseBranchLabel(baseBranchRef))
+				? localize(
+						{
+							key: 'changesView.picker.branchLabel',
+							comment: [
+								'{0} is the changeset label, for example Branch. {1} is the base branch the host compares the changes against, as shown in the Branch row, for example origin/main.'
+							]
+						},
+						'{0} → {1}',
+						changeset.label,
+						getBaseBranchLabel(baseBranchRef)
+					)
 				: changeset.label,
 			changesetLabel: changeset.label,
 			tooltip: changeset.id === BRANCH_CHANGES_CHANGESET_ID ? describedChangeset?.description : undefined,
-			isNonDefault: changeset.id !== defaultChangeset?.id,
+			isNonDefault: changeset.id !== defaultChangeset?.id
 		};
 	});
 }
@@ -889,7 +1061,6 @@ export function createChangesPickerLabelObservable(owner: object, changes: IChan
 // --- View Pane
 
 export class ChangesViewPane extends ViewPane {
-
 	/** The root row of the changes outside every repository, which has no resource. */
 	private static readonly OUTSIDE_REPOSITORIES_ROOT = URI.from({ scheme: 'changes-outside-repositories', path: '/' });
 
@@ -960,18 +1131,26 @@ export class ChangesViewPane extends ViewPane {
 		@ISessionsHostLayoutService private readonly hostLayoutService: ISessionsHostLayoutService,
 		@IWorkspaceFolderLabelService private readonly workspaceFolderLabelService: IWorkspaceFolderLabelService,
 		@ISessionHost private readonly sessionHost: ISessionHost,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
-		super({ ...options, titleMenuId: MenuId.ChatEditingSessionTitleToolbar }, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			{ ...options, titleMenuId: MenuId.ChatEditingSessionTitleToolbar },
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 
 		this.scope = createChangesSessionScope(this.changesViewService, this.sessionHost);
 		this.testFileSeparator = this._register(new SessionChangesTestFileSeparator(configurationService, storageService));
-		const workingDirectoriesObs = derived(this, reader => getChangesetWorkingDirectories(
-			this.scope.session.read(reader),
-			this.scope.chat.read(reader),
-			this.scope.changes.changesetObs.read(reader),
-			reader,
-		));
+		const workingDirectoriesObs = derived(this, reader =>
+			getChangesetWorkingDirectories(this.scope.session.read(reader), this.scope.chat.read(reader), this.scope.changes.changesetObs.read(reader), reader)
+		);
 		this.changesByKindObs = derived(this, reader => {
 			const { files, testFiles } = this.testFileSeparator.separate(this.scope.changes.changesObs.read(reader), workingDirectoriesObs, reader);
 			return { files: toIChangesFileItem(files), testFiles: toIChangesFileItem(testFiles) };
@@ -991,26 +1170,35 @@ export class ChangesViewPane extends ViewPane {
 		this.hasGitOperationInProgressContextKey = ActiveSessionContextKeys.HasGitOperationInProgress.bindTo(this.scopedContextKeyService);
 
 		// Version mode
-		this._register(bindContextKey(ChangesContextKeys.VersionMode, this.scopedContextKeyService, reader => {
-			return this.scope.changes.changesetObs.read(reader)?.id ?? '';
-		}));
+		this._register(
+			bindContextKey(ChangesContextKeys.VersionMode, this.scopedContextKeyService, reader => {
+				return this.scope.changes.changesetObs.read(reader)?.id ?? '';
+			})
+		);
 
 		// View mode
-		this._register(bindContextKey(ChangesContextKeys.ViewMode, this.scopedContextKeyService, reader => {
-			return this.changesViewService.viewModeObs.read(reader);
-		}));
+		this._register(
+			bindContextKey(ChangesContextKeys.ViewMode, this.scopedContextKeyService, reader => {
+				return this.changesViewService.viewModeObs.read(reader);
+			})
+		);
 
 		// Set chatSessionType on the view's context key service so ViewTitle menu items
 		// can use it in their `when` clauses. Update reactively when the active session
 		// changes.
-		this._register(bindContextKey(ChatContextKeys.agentSessionType, this.scopedContextKeyService, reader => {
-			return this.scope.changes.typeObs.read(reader) ?? '';
-		}));
+		this._register(
+			bindContextKey(ChatContextKeys.agentSessionType, this.scopedContextKeyService, reader => {
+				return this.scope.changes.typeObs.read(reader) ?? '';
+			})
+		);
 
 		// Git operation in progress set in the global context key service by the extension
-		const hasGitOperationInProgressGlobalContextObs = observableFromEvent(Event.filter(this.contextKeyService.onDidChangeContext, e => e.affectsSome(new Set(['sessions.hasGitOperationInProgress']))), () => {
-			return this.contextKeyService.getContextKeyValue('sessions.hasGitOperationInProgress') === true;
-		});
+		const hasGitOperationInProgressGlobalContextObs = observableFromEvent(
+			Event.filter(this.contextKeyService.onDidChangeContext, e => e.affectsSome(new Set(['sessions.hasGitOperationInProgress']))),
+			() => {
+				return this.contextKeyService.getContextKeyValue('sessions.hasGitOperationInProgress') === true;
+			}
+		);
 
 		// Git operation in progress set in the session state
 		const hasGitOperationInProgressStateObs = derived(reader => {
@@ -1024,9 +1212,7 @@ export class ChangesViewPane extends ViewPane {
 
 			// The global context key service is being set as soon as the command starts
 			// so we need to prefer it first before falling back to the session state.
-			const contextKeyValue = hasGitOperationInProgressGlobalContext === true
-				? hasGitOperationInProgressGlobalContext
-				: hasGitOperationInProgressState;
+			const contextKeyValue = hasGitOperationInProgressGlobalContext === true ? hasGitOperationInProgressGlobalContext : hasGitOperationInProgressState;
 
 			// Propagate global context service value to the scoped context key service
 			// as the scoped context key service is what it is being used in the view
@@ -1085,21 +1271,21 @@ export class ChangesViewPane extends ViewPane {
 		this.ciStatusWidget = this._register(this.scopedInstantiationService.createInstance(CIStatusWidget, this.splitViewContainer));
 
 		// Create SplitView
-		this.splitView = this._register(new SplitView(this.splitViewContainer, {
-			orientation: Orientation.VERTICAL,
-			proportionalLayout: false,
-		}));
+		this.splitView = this._register(
+			new SplitView(this.splitViewContainer, {
+				orientation: Orientation.VERTICAL,
+				proportionalLayout: false
+			})
+		);
 
 		// Shared constants for pane sizing
 		const ciWidget = this.ciStatusWidget;
 		const ciMinHeight = CIStatusWidget.HEADER_HEIGHT + CIStatusWidget.MIN_BODY_HEIGHT;
 		const getCIContentHeight = () => Math.max(CIStatusWidget.HEADER_HEIGHT, ciWidget.desiredHeight);
-		const getCIMinimumHeight = () => ciWidget.collapsed ? CIStatusWidget.HEADER_HEIGHT : Math.min(ciMinHeight, getCIContentHeight());
-		const getCIPreferredHeight = () => Math.max(
-			getCIMinimumHeight(),
-			Math.min(getCIContentHeight(), CIStatusWidget.HEADER_HEIGHT + CIStatusWidget.PREFERRED_BODY_HEIGHT)
-		);
-		const getReservedSectionHeight = () => ciWidget.visible ? getCIMinimumHeight() : 0;
+		const getCIMinimumHeight = () => (ciWidget.collapsed ? CIStatusWidget.HEADER_HEIGHT : Math.min(ciMinHeight, getCIContentHeight()));
+		const getCIPreferredHeight = () =>
+			Math.max(getCIMinimumHeight(), Math.min(getCIContentHeight(), CIStatusWidget.HEADER_HEIGHT + CIStatusWidget.PREFERRED_BODY_HEIGHT));
+		const getReservedSectionHeight = () => (ciWidget.visible ? getCIMinimumHeight() : 0);
 		this.rebalanceSectionPanes = () => {
 			if (!this.splitView || this.sectionPanesUserResized || !ciWidget.visible || ciWidget.collapsed) {
 				return;
@@ -1111,28 +1297,36 @@ export class ChangesViewPane extends ViewPane {
 		// Top pane: file tree
 		const treePane: IView = {
 			element: this.contentContainer,
-			get minimumSize() { return thisView.getTreePaneMinimumSize(getReservedSectionHeight()); },
-			get maximumSize() { return thisView.getTreePaneMaximumSize(); },
+			get minimumSize() {
+				return thisView.getTreePaneMinimumSize(getReservedSectionHeight());
+			},
+			get maximumSize() {
+				return thisView.getTreePaneMaximumSize();
+			},
 			onDidChange: this.treePaneSizeChange.event,
-			layout: (height) => {
+			layout: height => {
 				this.contentContainer!.style.height = `${height}px`;
 				this._layoutTreeInPane(height);
-			},
+			}
 		};
 
 		// Bottom pane: CI checks
 		const ciElement = this.ciStatusWidget.element;
 		const ciPane: IView = {
 			element: ciElement,
-			get minimumSize() { return getCIMinimumHeight(); },
-			get maximumSize() { return ciWidget.collapsed ? CIStatusWidget.HEADER_HEIGHT : getCIContentHeight(); },
+			get minimumSize() {
+				return getCIMinimumHeight();
+			},
+			get maximumSize() {
+				return ciWidget.collapsed ? CIStatusWidget.HEADER_HEIGHT : getCIContentHeight();
+			},
 			priority: LayoutPriority.Low,
 			onDidChange: Event.map(this.ciStatusWidget.onDidChangeHeight, () => undefined),
-			layout: (height) => {
+			layout: height => {
 				ciElement.style.height = `${height}px`;
 				const bodyHeight = Math.max(0, height - CIStatusWidget.HEADER_HEIGHT);
 				ciWidget.layout(bodyHeight);
-			},
+			}
 		};
 
 		this.splitView.addView(treePane, Sizing.Distribute, 0, true);
@@ -1145,7 +1339,7 @@ export class ChangesViewPane extends ViewPane {
 		};
 		updateSplitViewStyles();
 		this._register(this.themeService.onDidColorThemeChange(updateSplitViewStyles));
-		this._register(this.splitView.onDidSashChange(() => this.sectionPanesUserResized = true));
+		this._register(this.splitView.onDidSashChange(() => (this.sectionPanesUserResized = true)));
 
 		// Initially hide the CI pane until content arrives
 		this.splitView.setViewVisible(1, false);
@@ -1153,20 +1347,24 @@ export class ChangesViewPane extends ViewPane {
 		// CI checks pane (index 1)
 		this._wireSectionPane(this.ciStatusWidget, 1, CIStatusWidget.HEADER_HEIGHT, getCIPreferredHeight);
 		this._register(this.ciStatusWidget.onDidChangeHeight(() => this.fireTreePaneSizeChange()));
-		this._register(autorun(reader => {
-			const state = this.scope.changes.sectionCollapseStateObs.read(reader);
-			ciWidget.setCollapsed(state.checks);
-		}));
+		this._register(
+			autorun(reader => {
+				const state = this.scope.changes.sectionCollapseStateObs.read(reader);
+				ciWidget.setCollapsed(state.checks);
+			})
+		);
 		this._register(ciWidget.onDidToggleCollapsed(collapsed => this.setActiveSectionCollapsed('checks', collapsed)));
 
-		this._register(this.onDidChangeBodyVisibility(visible => {
-			if (visible) {
-				this.onVisible();
-			} else {
-				this.captureDetailsViewState();
-				this.renderDisposables.clear();
-			}
-		}));
+		this._register(
+			this.onDidChangeBodyVisibility(visible => {
+				if (visible) {
+					this.onVisible();
+				} else {
+					this.captureDetailsViewState();
+					this.renderDisposables.clear();
+				}
+			})
+		);
 
 		// Trigger initial render if already visible
 		if (this.isBodyVisible()) {
@@ -1182,20 +1380,24 @@ export class ChangesViewPane extends ViewPane {
 		this.renderDisposables.clear();
 
 		// Title actions
-		this.renderDisposables.add(autorun(reader => {
-			this.scope.changes.resourceObs.read(reader);
-			this.updateActions();
-		}));
+		this.renderDisposables.add(
+			autorun(reader => {
+				this.scope.changes.resourceObs.read(reader);
+				this.updateActions();
+			})
+		);
 
 		// Loading
-		this.renderDisposables.add(autorun(reader => {
-			const isLoading = this.scope.changes.changesetLoadingObs.read(reader);
-			if (isLoading) {
-				this.changesProgressBar.infinite().show(200);
-			} else {
-				this.changesProgressBar.stop().hide();
-			}
-		}));
+		this.renderDisposables.add(
+			autorun(reader => {
+				const isLoading = this.scope.changes.changesetLoadingObs.read(reader);
+				if (isLoading) {
+					this.changesProgressBar.infinite().show(200);
+				} else {
+					this.changesProgressBar.stop().hide();
+				}
+			})
+		);
 
 		// Changes, with separated test files after the others
 		const changesObs = derived(reader => {
@@ -1212,7 +1414,8 @@ export class ChangesViewPane extends ViewPane {
 
 			const entries = changesObs.read(reader);
 
-			let added = 0, removed = 0;
+			let added = 0,
+				removed = 0;
 
 			for (const entry of entries) {
 				added += entry.linesAdded;
@@ -1238,41 +1441,45 @@ export class ChangesViewPane extends ViewPane {
 		});
 
 		// Update visibility based on entries
-		this.renderDisposables.add(autorun(reader => {
-			if (this.scope.changes.changesetLoadingObs.read(reader)) {
-				return;
-			}
+		this.renderDisposables.add(
+			autorun(reader => {
+				if (this.scope.changes.changesetLoadingObs.read(reader)) {
+					return;
+				}
 
-			// Hide the actions toolbar for untitled sessions.
-			const activeSessionStatus = activeSessionStatusObs.read(reader);
-			const isUntitled = activeSessionStatus === SessionStatus.Untitled;
-			if (this.actionsContainer) {
-				dom.setVisibility(this.isActionsContainerVisible(isUntitled), this.actionsContainer);
-			}
+				// Hide the actions toolbar for untitled sessions.
+				const activeSessionStatus = activeSessionStatusObs.read(reader);
+				const isUntitled = activeSessionStatus === SessionStatus.Untitled;
+				if (this.actionsContainer) {
+					dom.setVisibility(this.isActionsContainerVisible(isUntitled), this.actionsContainer);
+				}
 
-			const stats = topLevelStats.read(reader);
-			// A repository whose changes failed shows why, also without files
-			const repositories = this.scope.changes.repositoriesObs.read(reader);
-			const picked = this.scope.changes.repositoryObs.read(reader);
-			const failures = repositories.length ? this.scope.changes.changesetObs.read(reader)?.folderFailures?.read(reader) ?? [] : [];
-			const hasFailedRepository = failures.length > 0 && (picked ? [picked] : repositories).some(repository => this.changesViewService.findRepositoryFailure(repository, failures));
-			const hasEntries = (stats !== undefined && stats.files > 0) || hasFailedRepository;
+				const stats = topLevelStats.read(reader);
+				// A repository whose changes failed shows why, also without files
+				const repositories = this.scope.changes.repositoriesObs.read(reader);
+				const picked = this.scope.changes.repositoryObs.read(reader);
+				const failures = repositories.length ? (this.scope.changes.changesetObs.read(reader)?.folderFailures?.read(reader) ?? []) : [];
+				const hasFailedRepository =
+					failures.length > 0 &&
+					(picked ? [picked] : repositories).some(repository => this.changesViewService.findRepositoryFailure(repository, failures));
+				const hasEntries = (stats !== undefined && stats.files > 0) || hasFailedRepository;
 
-			// Files header visibility (original layout only; absent in desktop redesign).
-			if (this.filesHeaderNode) {
-				const hasGitRepository = this.scope.changes.hasGitRepositoryObs.read(reader);
-				dom.setVisibility(this.isFilesHeaderVisible({ isUntitled, hasGitRepository, hasEntries, showsRepository: !!picked }), this.filesHeaderNode);
-			}
-			if (this.fileHeaderToolbarContainer) {
-				dom.setVisibility(hasEntries, this.fileHeaderToolbarContainer);
-			}
+				// Files header visibility (original layout only; absent in desktop redesign).
+				if (this.filesHeaderNode) {
+					const hasGitRepository = this.scope.changes.hasGitRepositoryObs.read(reader);
+					dom.setVisibility(this.isFilesHeaderVisible({ isUntitled, hasGitRepository, hasEntries, showsRepository: !!picked }), this.filesHeaderNode);
+				}
+				if (this.fileHeaderToolbarContainer) {
+					dom.setVisibility(hasEntries, this.fileHeaderToolbarContainer);
+				}
 
-			dom.setVisibility(hasEntries, this.listContainer!);
-			dom.setVisibility(!hasEntries, this.welcomeContainer!);
+				dom.setVisibility(hasEntries, this.listContainer!);
+				dom.setVisibility(!hasEntries, this.welcomeContainer!);
 
-			this.fireTreePaneSizeChange();
-			this.layoutSplitView();
-		}));
+				this.fireTreePaneSizeChange();
+				this.layoutSplitView();
+			})
+		);
 
 		// Create the tree
 		if (!this.tree && this.listContainer) {
@@ -1284,38 +1491,42 @@ export class ChangesViewPane extends ViewPane {
 			const tree = this.tree;
 
 			// Re-layout when tree content changes so the card height adjusts
-			this.renderDisposables.add(tree.onDidChangeContentHeight(() => {
-				this.fireTreePaneSizeChange();
-				this.layoutSplitView();
-			}));
+			this.renderDisposables.add(
+				tree.onDidChangeContentHeight(() => {
+					this.fireTreePaneSizeChange();
+					this.layoutSplitView();
+				})
+			);
 
-			this.renderDisposables.add(tree.onDidOpen((e) => {
-				if (!e.element || !isChangesFileItem(e.element)) {
-					return;
-				}
+			this.renderDisposables.add(
+				tree.onDidOpen(e => {
+					if (!e.element || !isChangesFileItem(e.element)) {
+						return;
+					}
 
-				logChangesViewFileSelect(this.telemetryService, e.element.changeType);
+					logChangesViewFileSelect(this.telemetryService, e.element.changeType);
 
-				if (this.shouldOpenModalDiff()) {
-					const changesByKind = this.changesByKindObs.get();
-					const itemCount = changesByKind.files.length + changesByKind.testFiles.length;
-					this._openFileItem(e.element, changesByKind, e.sideBySide, !!e.editorOptions?.preserveFocus, !!e.editorOptions?.pinned, itemCount > 1);
-					return;
-				}
+					if (this.shouldOpenModalDiff()) {
+						const changesByKind = this.changesByKindObs.get();
+						const itemCount = changesByKind.files.length + changesByKind.testFiles.length;
+						this._openFileItem(e.element, changesByKind, e.sideBySide, !!e.editorOptions?.preserveFocus, !!e.editorOptions?.pinned, itemCount > 1);
+						return;
+					}
 
-				// Holding Alt inverts the configured single/multi file diff behavior.
-				const altKey = !!(e.browserEvent as MouseEvent | KeyboardEvent | undefined)?.altKey;
-				const openSingleFileDiff = this.shouldOpenSingleFileDiffByDefault() !== altKey;
-				if (openSingleFileDiff) {
-					// Alt here only switches the diff mode, not the target group.
-					const sideBySide = e.sideBySide && !altKey;
-					void this._openSingleFileDiffEditor(e.element, sideBySide, !!e.editorOptions?.preserveFocus, !!e.editorOptions?.pinned);
-					return;
-				}
+					// Holding Alt inverts the configured single/multi file diff behavior.
+					const altKey = !!(e.browserEvent as MouseEvent | KeyboardEvent | undefined)?.altKey;
+					const openSingleFileDiff = this.shouldOpenSingleFileDiffByDefault() !== altKey;
+					if (openSingleFileDiff) {
+						// Alt here only switches the diff mode, not the target group.
+						const sideBySide = e.sideBySide && !altKey;
+						void this._openSingleFileDiffEditor(e.element, sideBySide, !!e.editorOptions?.preserveFocus, !!e.editorOptions?.pinned);
+						return;
+					}
 
-				// Open multi-file diff editor
-				void this._openMultiFileDiffEditor(e.element.uri);
-			}));
+					// Open multi-file diff editor
+					void this._openMultiFileDiffEditor(e.element.uri);
+				})
+			);
 		}
 
 		// Checks
@@ -1327,64 +1538,66 @@ export class ChangesViewPane extends ViewPane {
 		}
 
 		// Update tree data with combined entries
-		this.renderDisposables.add(autorun(reader => {
-			const changesByKind = this.changesByKindObs.read(reader);
-			const changes = changesObs.read(reader);
-			const viewMode = this.changesViewService.viewModeObs.read(reader);
-			const activeSessionChangesetLoading = this.scope.changes.changesetLoadingObs.read(reader);
-			const sessionResource = this.scope.changes.resourceObs.read(reader);
+		this.renderDisposables.add(
+			autorun(reader => {
+				const changesByKind = this.changesByKindObs.read(reader);
+				const changes = changesObs.read(reader);
+				const viewMode = this.changesViewService.viewModeObs.read(reader);
+				const activeSessionChangesetLoading = this.scope.changes.changesetLoadingObs.read(reader);
+				const sessionResource = this.scope.changes.resourceObs.read(reader);
 
-			// Read session state so this autorun re-runs when git state (e.g. branch
-			// name) arrives asynchronously, since the tree root label depends on it.
-			this.scope.changes.stateObs.read(reader);
-			const workspace = this.getActiveChangesetWorkspace(reader);
-			const folder = this.getTreeRootFolder(workspace);
+				// Read session state so this autorun re-runs when git state (e.g. branch
+				// name) arrives asynchronously, since the tree root label depends on it.
+				this.scope.changes.stateObs.read(reader);
+				const workspace = this.getActiveChangesetWorkspace(reader);
+				const folder = this.getTreeRootFolder(workspace);
 
-			if (!this.tree || activeSessionChangesetLoading) {
-				return;
-			}
-			const detailsViewStateTransfer = this.changesViewService.detailsViewStateTransferObs.read(reader);
-			if (detailsViewStateTransfer !== this.detailsViewStateTransfer) {
-				this.detailsViewStateTransfer = detailsViewStateTransfer;
-				if (detailsViewStateTransfer && this.renderedTreeState) {
-					const renderedSessionResource = this.renderedTreeState.sessionResource;
-					if (isEqual(renderedSessionResource, detailsViewStateTransfer.from)) {
-						this.captureDetailsViewState(detailsViewStateTransfer.to);
-						this.renderedTreeState = undefined;
-						if (sessionResource && isEqual(sessionResource, detailsViewStateTransfer.from)) {
-							return;
-						}
-					} else if (!isEqual(renderedSessionResource, detailsViewStateTransfer.to)) {
-						this.captureDetailsViewState();
-						if (sessionResource && isEqual(sessionResource, renderedSessionResource)) {
-							return;
+				if (!this.tree || activeSessionChangesetLoading) {
+					return;
+				}
+				const detailsViewStateTransfer = this.changesViewService.detailsViewStateTransferObs.read(reader);
+				if (detailsViewStateTransfer !== this.detailsViewStateTransfer) {
+					this.detailsViewStateTransfer = detailsViewStateTransfer;
+					if (detailsViewStateTransfer && this.renderedTreeState) {
+						const renderedSessionResource = this.renderedTreeState.sessionResource;
+						if (isEqual(renderedSessionResource, detailsViewStateTransfer.from)) {
+							this.captureDetailsViewState(detailsViewStateTransfer.to);
+							this.renderedTreeState = undefined;
+							if (sessionResource && isEqual(sessionResource, detailsViewStateTransfer.from)) {
+								return;
+							}
+						} else if (!isEqual(renderedSessionResource, detailsViewStateTransfer.to)) {
+							this.captureDetailsViewState();
+							if (sessionResource && isEqual(sessionResource, renderedSessionResource)) {
+								return;
+							}
 						}
 					}
+				} else {
+					this.captureDetailsViewState();
 				}
-			} else {
-				this.captureDetailsViewState();
-			}
-			const detailsViewState = sessionResource ? this.changesViewService.getDetailsViewState(sessionResource, viewMode) : undefined;
+				const detailsViewState = sessionResource ? this.changesViewService.getDetailsViewState(sessionResource, viewMode) : undefined;
 
-			// Toggle list-mode class to remove tree indentation in list mode
-			this.listContainer?.classList.toggle('list-mode', viewMode === ChangesViewMode.List);
+				// Toggle list-mode class to remove tree indentation in list mode
+				this.listContainer?.classList.toggle('list-mode', viewMode === ChangesViewMode.List);
 
-			const repositoryChildren = this.getRepositoryChildren(changesByKind, viewMode, reader);
-			if (repositoryChildren) {
-				this.setDetailsTreeChildren(sessionResource, viewMode, detailsViewState, repositoryChildren);
-			} else {
-				const treeRootInfo = viewMode === ChangesViewMode.Tree ? this.getTreeRootInfo(changes, folder) : undefined;
-				this.setDetailsTreeChildren(sessionResource, viewMode, detailsViewState, buildChangesTreeChildren(changesByKind, viewMode, treeRootInfo));
-			}
-			// Rows kept across updates render file descriptions relative to the previous folder.
-			if (!isEqual(this.renderedTreeFolder, folder?.workingDirectory)) {
-				this.renderedTreeFolder = folder?.workingDirectory;
-				this.tree.rerender();
-			}
+				const repositoryChildren = this.getRepositoryChildren(changesByKind, viewMode, reader);
+				if (repositoryChildren) {
+					this.setDetailsTreeChildren(sessionResource, viewMode, detailsViewState, repositoryChildren);
+				} else {
+					const treeRootInfo = viewMode === ChangesViewMode.Tree ? this.getTreeRootInfo(changes, folder) : undefined;
+					this.setDetailsTreeChildren(sessionResource, viewMode, detailsViewState, buildChangesTreeChildren(changesByKind, viewMode, treeRootInfo));
+				}
+				// Rows kept across updates render file descriptions relative to the previous folder.
+				if (!isEqual(this.renderedTreeFolder, folder?.workingDirectory)) {
+					this.renderedTreeFolder = folder?.workingDirectory;
+					this.tree.rerender();
+				}
 
-			this.fireTreePaneSizeChange();
-			this.layoutSplitView();
-		}));
+				this.fireTreePaneSizeChange();
+				this.layoutSplitView();
+			})
+		);
 	}
 
 	override saveState(): void {
@@ -1401,11 +1614,16 @@ export class ChangesViewPane extends ViewPane {
 		this.changesViewService.setDetailsViewState(sessionResource ?? this.renderedTreeState.sessionResource, this.renderedTreeState.viewMode, {
 			...state,
 			focus: Array.from(state.focus),
-			selection: Array.from(state.selection),
+			selection: Array.from(state.selection)
 		});
 	}
 
-	private setDetailsTreeChildren(sessionResource: URI | undefined, viewMode: ChangesViewMode, state: IChangesDetailsViewState | undefined, children: readonly IObjectTreeElement<ChangesTreeElement>[]): void {
+	private setDetailsTreeChildren(
+		sessionResource: URI | undefined,
+		viewMode: ChangesViewMode,
+		state: IChangesDetailsViewState | undefined,
+		children: readonly IObjectTreeElement<ChangesTreeElement>[]
+	): void {
 		if (!this.tree) {
 			return;
 		}
@@ -1424,59 +1642,63 @@ export class ChangesViewPane extends ViewPane {
 	private applyDetailsViewState(
 		children: readonly IObjectTreeElement<ChangesTreeElement>[],
 		state: IChangesDetailsViewState | undefined,
-		elementsById: Map<string, ChangesTreeElement>,
+		elementsById: Map<string, ChangesTreeElement>
 	): IObjectTreeElement<ChangesTreeElement>[] {
 		return children.map(child => {
 			const id = getChangesTreeElementId(child.element);
 			elementsById.set(id, child.element);
-			const restoredChildren = child.children
-				? this.applyDetailsViewState(Array.from(child.children), state, elementsById)
-				: undefined;
+			const restoredChildren = child.children ? this.applyDetailsViewState(Array.from(child.children), state, elementsById) : undefined;
 			const expanded = state?.expanded[id];
 			return {
 				...child,
 				children: restoredChildren,
-				collapsed: expanded === undefined ? child.collapsed : expanded === 0,
+				collapsed: expanded === undefined ? child.collapsed : expanded === 0
 			};
 		});
 	}
 
 	private _bindContextKeys(topLevelStats: IObservable<{ files: number } | undefined>): void {
 		// Request in progress (can be updated independently since it only affects action enablement, and not visibility)
-		this.renderDisposables.add(bindContextKey(ChatContextKeys.requestInProgress, this.scopedContextKeyService, reader => {
-			const activeSessionStatus = this.scope.session.read(reader)?.status.read(reader);
-			return activeSessionStatus !== SessionStatus.Completed && activeSessionStatus !== SessionStatus.Error;
-		}));
+		this.renderDisposables.add(
+			bindContextKey(ChatContextKeys.requestInProgress, this.scopedContextKeyService, reader => {
+				const activeSessionStatus = this.scope.session.read(reader)?.status.read(reader);
+				return activeSessionStatus !== SessionStatus.Completed && activeSessionStatus !== SessionStatus.Error;
+			})
+		);
 
 		// Has changes (can be updated independently since it only affects action enablement, and not visibility)
-		this.renderDisposables.add(bindContextKey(ChatContextKeys.hasAgentSessionChanges, this.scopedContextKeyService, reader => {
-			const stats = topLevelStats.read(reader);
-			return stats !== undefined && stats.files > 0;
-		}));
+		this.renderDisposables.add(
+			bindContextKey(ChatContextKeys.hasAgentSessionChanges, this.scopedContextKeyService, reader => {
+				const stats = topLevelStats.read(reader);
+				return stats !== undefined && stats.files > 0;
+			})
+		);
 
 		// Bulk update the context keys
-		this.renderDisposables.add(autorun(reader => {
-			const state = this.scope.changes.stateObs.read(reader);
-			if (!state || state.hasGitOperationInProgress) {
-				return;
-			}
+		this.renderDisposables.add(
+			autorun(reader => {
+				const state = this.scope.changes.stateObs.read(reader);
+				if (!state || state.hasGitOperationInProgress) {
+					return;
+				}
 
-			this.logService.info(`[ChangesViewPane][_bindContextKeys] Context keys: ${JSON.stringify(state)}`);
+				this.logService.info(`[ChangesViewPane][_bindContextKeys] Context keys: ${JSON.stringify(state)}`);
 
-			this.scopedContextKeyService.bufferChangeEvents(() => {
-				this.isolationModeContextKey.set(state.isolationMode);
-				this.hasGitRepositoryContextKey.set(state.hasGitRepository);
-				this.hasGitHubRemoteContextKey.set(state.hasGitHubRemote === true);
-				this.hasPullRequestContextKey.set(state.hasPullRequest === true);
-				this.hasOpenPullRequestContextKey.set(state.hasOpenPullRequest === true);
-				this.hasUpstreamContextKey.set(state.upstreamBranchName !== undefined);
-				this.hasIncomingChangesContextKey.set(state.incomingChanges !== undefined && state.incomingChanges > 0);
-				this.hasOutgoingChangesContextKey.set(state.outgoingChanges !== undefined && state.outgoingChanges > 0);
-				this.hasUncommittedChangesContextKey.set(state.uncommittedChanges !== undefined && state.uncommittedChanges > 0);
-				this.hasBranchChangesContextKey.set(state.hasBranchChanges === true);
-				this.hasGitOperationInProgressContextKey.set(state.hasGitOperationInProgress === true);
-			});
-		}));
+				this.scopedContextKeyService.bufferChangeEvents(() => {
+					this.isolationModeContextKey.set(state.isolationMode);
+					this.hasGitRepositoryContextKey.set(state.hasGitRepository);
+					this.hasGitHubRemoteContextKey.set(state.hasGitHubRemote === true);
+					this.hasPullRequestContextKey.set(state.hasPullRequest === true);
+					this.hasOpenPullRequestContextKey.set(state.hasOpenPullRequest === true);
+					this.hasUpstreamContextKey.set(state.upstreamBranchName !== undefined);
+					this.hasIncomingChangesContextKey.set(state.incomingChanges !== undefined && state.incomingChanges > 0);
+					this.hasOutgoingChangesContextKey.set(state.outgoingChanges !== undefined && state.outgoingChanges > 0);
+					this.hasUncommittedChangesContextKey.set(state.uncommittedChanges !== undefined && state.uncommittedChanges > 0);
+					this.hasBranchChangesContextKey.set(state.hasBranchChanges === true);
+					this.hasGitOperationInProgressContextKey.set(state.hasGitOperationInProgress === true);
+				});
+			})
+		);
 	}
 
 	/** Layout the tree within its SplitView pane. */
@@ -1539,11 +1761,13 @@ export class ChangesViewPane extends ViewPane {
 	}
 
 	protected override getOptimalBodyHeight(): number | undefined {
-		if (!this.tree || this.tree.contentHeight === 0 && this.changesViewService.activeSessionChangesetLoadingObs.get()) {
+		if (!this.tree || (this.tree.contentHeight === 0 && this.changesViewService.activeSessionChangesetLoadingObs.get())) {
 			return undefined;
 		}
 		const checksHeight = this.ciStatusWidget?.visible
-			? this.ciStatusWidget.collapsed ? CIStatusWidget.HEADER_HEIGHT : Math.max(CIStatusWidget.HEADER_HEIGHT, this.ciStatusWidget.desiredHeight)
+			? this.ciStatusWidget.collapsed
+				? CIStatusWidget.HEADER_HEIGHT
+				: Math.max(CIStatusWidget.HEADER_HEIGHT, this.ciStatusWidget.desiredHeight)
 			: 0;
 		const actionsHeight = this.actionsContainer?.offsetHeight ?? 0;
 		return this.getTreePaneDesiredSize() + checksHeight + (this.isSizeToContent ? 0 : 16) + actionsHeight + (actionsHeight > 0 ? 8 : 0);
@@ -1582,46 +1806,55 @@ export class ChangesViewPane extends ViewPane {
 	 * content show/hide the pane and re-layout.
 	 */
 	private _wireSectionPane(
-		widget: { readonly collapsed: boolean; readonly visible: boolean; readonly onDidToggleCollapsed: Event<boolean>; readonly onDidChangeHeight: Event<void> },
+		widget: {
+			readonly collapsed: boolean;
+			readonly visible: boolean;
+			readonly onDidToggleCollapsed: Event<boolean>;
+			readonly onDidChangeHeight: Event<void>;
+		},
 		paneIndex: number,
 		headerHeight: number,
-		getPreferredHeight: () => number,
+		getPreferredHeight: () => number
 	): void {
 		let savedPaneHeight = getPreferredHeight();
 
-		this._register(widget.onDidToggleCollapsed(collapsed => {
-			if (!this.splitView) {
-				return;
-			}
-			if (collapsed) {
-				// Save current size before collapsing
-				const currentSize = this.splitView.getViewSize(paneIndex);
-				if (currentSize > headerHeight) {
-					savedPaneHeight = currentSize;
+		this._register(
+			widget.onDidToggleCollapsed(collapsed => {
+				if (!this.splitView) {
+					return;
 				}
-				this.splitView.resizeView(paneIndex, headerHeight);
-			} else {
-				// Restore saved size on expand
-				this.splitView.resizeView(paneIndex, savedPaneHeight);
-			}
-			this.layoutSplitView();
-		}));
-
-		this._register(widget.onDidChangeHeight(() => {
-			if (!this.splitView) {
-				return;
-			}
-			const visible = widget.visible;
-			const isCurrentlyVisible = this.splitView.isViewVisible(paneIndex);
-			if (visible !== isCurrentlyVisible) {
-				this.splitView.setViewVisible(paneIndex, visible);
-				if (visible && !widget.collapsed && !this.sectionPanesUserResized) {
-					savedPaneHeight = getPreferredHeight();
+				if (collapsed) {
+					// Save current size before collapsing
+					const currentSize = this.splitView.getViewSize(paneIndex);
+					if (currentSize > headerHeight) {
+						savedPaneHeight = currentSize;
+					}
+					this.splitView.resizeView(paneIndex, headerHeight);
+				} else {
+					// Restore saved size on expand
 					this.splitView.resizeView(paneIndex, savedPaneHeight);
 				}
-			}
-			this.layoutSplitView();
-		}));
+				this.layoutSplitView();
+			})
+		);
+
+		this._register(
+			widget.onDidChangeHeight(() => {
+				if (!this.splitView) {
+					return;
+				}
+				const visible = widget.visible;
+				const isCurrentlyVisible = this.splitView.isViewVisible(paneIndex);
+				if (visible !== isCurrentlyVisible) {
+					this.splitView.setViewVisible(paneIndex, visible);
+					if (visible && !widget.collapsed && !this.sectionPanesUserResized) {
+						savedPaneHeight = getPreferredHeight();
+						this.splitView.resizeView(paneIndex, savedPaneHeight);
+					}
+				}
+				this.layoutSplitView();
+			})
+		);
 	}
 
 	private setActiveSectionCollapsed(section: ChangesViewSection, collapsed: boolean): void {
@@ -1648,7 +1881,11 @@ export class ChangesViewPane extends ViewPane {
 	 * The rows of the changes of a chat in several repositories: grouped under a row for each repository, or, for one
 	 * repository shown on its own, under its row. `undefined` for a chat in one repository, whose rows are as before.
 	 */
-	private getRepositoryChildren(changesByKind: ISessionChangesByKind<IChangesFileItem>, viewMode: ChangesViewMode, reader: IReader | undefined): ICompressedTreeElement<ChangesTreeElement>[] | undefined {
+	private getRepositoryChildren(
+		changesByKind: ISessionChangesByKind<IChangesFileItem>,
+		viewMode: ChangesViewMode,
+		reader: IReader | undefined
+	): ICompressedTreeElement<ChangesTreeElement>[] | undefined {
 		const repositories = this.scope.changes.repositoriesObs.read(reader);
 		if (!repositories.length) {
 			return undefined;
@@ -1667,32 +1904,45 @@ export class ChangesViewPane extends ViewPane {
 			// A list of one repository's files needs no row for its root, which only a tree or a failure needs
 			return viewMode === ChangesViewMode.List && !failure ? Array.from(children[0]?.children ?? []) : children;
 		}
-		return this.buildRepositoryChildren(this.changesViewService.groupByRepository(items, item => item.uri, repositories, failures), testFileUris, viewMode);
+		return this.buildRepositoryChildren(
+			this.changesViewService.groupByRepository(items, item => item.uri, repositories, failures),
+			testFileUris,
+			viewMode
+		);
 	}
 
 	/**
 	 * The rows of changes grouped by repository: a root row for each repository, then one for the changes outside every
 	 * repository, with the files of each in a tree or flat.
 	 */
-	private buildRepositoryChildren(groups: readonly IChangesRepositoryGroup<IChangesFileItem>[], testFileUris: ResourceSet, viewMode: ChangesViewMode): ICompressedTreeElement<ChangesTreeElement>[] {
+	private buildRepositoryChildren(
+		groups: readonly IChangesRepositoryGroup<IChangesFileItem>[],
+		testFileUris: ResourceSet,
+		viewMode: ChangesViewMode
+	): ICompressedTreeElement<ChangesTreeElement>[] {
 		return groups.map(group => {
 			const root: IChangesRootItem = group.repository
 				? {
-					type: 'root',
-					uri: group.repository.root,
-					name: group.repository.description ?? group.repository.name,
-					...(group.failure ? { failure: group.failure } : {}),
-				}
-				: { type: 'root', uri: ChangesViewPane.OUTSIDE_REPOSITORIES_ROOT, name: localize('changesOutsideRepositories', "Other Changes") };
+						type: 'root',
+						uri: group.repository.root,
+						name: group.repository.description ?? group.repository.name,
+						...(group.failure ? { failure: group.failure } : {})
+					}
+				: { type: 'root', uri: ChangesViewPane.OUTSIDE_REPOSITORIES_ROOT, name: localize('changesOutsideRepositories', 'Other Changes') };
 			// With the repository's root, which their rows show their paths relative to; navigation finds them by their URI
 			const items = group.repository ? group.items.map(item => ({ ...item, root: group.repository!.root })) : group.items;
-			const groupChanges: ISessionChangesByKind<IChangesFileItem> = testFileUris.size > 0
-				? { files: items.filter(item => !testFileUris.has(item.uri)), testFiles: items.filter(item => testFileUris.has(item.uri)) }
-				: { files: items, testFiles: [] };
+			const groupChanges: ISessionChangesByKind<IChangesFileItem> =
+				testFileUris.size > 0
+					? { files: items.filter(item => !testFileUris.has(item.uri)), testFiles: items.filter(item => testFileUris.has(item.uri)) }
+					: { files: items, testFiles: [] };
 			// The tree of a repository's files under its own root row, which takes the place of the one the tree builds
-			const children: ICompressedTreeElement<ChangesTreeElement>[] = viewMode === ChangesViewMode.Tree && group.repository
-				? Array.from(buildChangesTreeChildren(groupChanges, ChangesViewMode.Tree, { root, resourceTreeRootUri: group.repository.root }, root.uri)[0]?.children ?? [])
-				: buildChangesTreeChildren(groupChanges, ChangesViewMode.List, undefined, root.uri);
+			const children: ICompressedTreeElement<ChangesTreeElement>[] =
+				viewMode === ChangesViewMode.Tree && group.repository
+					? Array.from(
+							buildChangesTreeChildren(groupChanges, ChangesViewMode.Tree, { root, resourceTreeRootUri: group.repository.root }, root.uri)[0]
+								?.children ?? []
+						)
+					: buildChangesTreeChildren(groupChanges, ChangesViewMode.List, undefined, root.uri);
 			return { element: root, children, collapsible: true, collapsed: false, incompressible: true };
 		});
 	}
@@ -1704,7 +1954,7 @@ export class ChangesViewPane extends ViewPane {
 	private getChangesFileAriaLabel(element: IChangesFileItem, labelRoot: { readonly uri: URI | undefined; readonly isSharedRepository: boolean }): string {
 		const name = basename(element.uri);
 		const folder = !element.root && labelRoot.isSharedRepository && labelRoot.uri ? relativePath(labelRoot.uri, dirname(element.uri)) : undefined;
-		return folder ? localize('changesFileInFolderAria', "{0}, {1}", name, folder) : name;
+		return folder ? localize('changesFileInFolderAria', '{0}, {1}', name, folder) : name;
 	}
 
 	private getTreeRootFolder(workspace: ISessionWorkspace | undefined): ISessionFolder | undefined {
@@ -1729,10 +1979,11 @@ export class ChangesViewPane extends ViewPane {
 			};
 		}
 
-		const folderLabel = this.workspaceFolderLabelService.getWorkspaceFolderLabel(
-			new WorkspaceFolder({ uri: folder.workingDirectory, name: folder.name, index: 0 }),
-			true
-		) ?? folder.name;
+		const folderLabel =
+			this.workspaceFolderLabelService.getWorkspaceFolderLabel(
+				new WorkspaceFolder({ uri: folder.workingDirectory, name: folder.name, index: 0 }),
+				true
+			) ?? folder.name;
 		return {
 			root: {
 				type: 'root',
@@ -1768,7 +2019,14 @@ export class ChangesViewPane extends ViewPane {
 		onDidLayout: Event<{ readonly height: number; readonly width: number }>,
 		contextKeyService: IContextKeyService,
 		changesByKind: ISessionChangesByKind<IChangesFileItem>,
-		openFileItem: (item: IChangesFileItem, changesByKind: ISessionChangesByKind<IChangesFileItem>, sideBySide: boolean, preserveFocus: boolean, pinned: boolean, includeSidebar: boolean) => void,
+		openFileItem: (
+			item: IChangesFileItem,
+			changesByKind: ISessionChangesByKind<IChangesFileItem>,
+			sideBySide: boolean,
+			preserveFocus: boolean,
+			pinned: boolean,
+			includeSidebar: boolean
+		) => void
 	): IDisposable {
 		const disposables = new DisposableStore();
 		const items = [...changesByKind.files, ...changesByKind.testFiles];
@@ -1781,16 +2039,23 @@ export class ChangesViewPane extends ViewPane {
 		// "Changes" header
 		const headerNode = dom.append(container, $('.changes-sidebar-header'));
 		const headerLabel = dom.append(headerNode, $('span'));
-		headerLabel.textContent = localize('changes', "Changes");
+		headerLabel.textContent = localize('changes', 'Changes');
 		const countBadge = disposables.add(new CountBadge(headerNode, { count: items.length }, defaultCountBadgeStyles));
 		countBadge.setCount(items.length);
 
-		const tree = this.createChangesTree(container, Event.None, disposables, () => tree.getSelection().filter(item => !!item && isChangesFileItem(item)), contextKeyService);
+		const tree = this.createChangesTree(
+			container,
+			Event.None,
+			disposables,
+			() => tree.getSelection().filter(item => !!item && isChangesFileItem(item)),
+			contextKeyService
+		);
 
 		const repositoryChildren = this.getRepositoryChildren(changesByKind, viewMode, undefined);
-		const treeRootInfo = !repositoryChildren && viewMode === ChangesViewMode.Tree
-			? this.getTreeRootInfo(items, this.getTreeRootFolder(this.getActiveChangesetWorkspace(undefined)))
-			: undefined;
+		const treeRootInfo =
+			!repositoryChildren && viewMode === ChangesViewMode.Tree
+				? this.getTreeRootInfo(items, this.getTreeRootFolder(this.getActiveChangesetWorkspace(undefined)))
+				: undefined;
 		const children = repositoryChildren ?? buildChangesTreeChildren(changesByKind, viewMode, treeRootInfo);
 		tree.setChildren(null, children);
 		// The rows' own items by URI: those of a repository's or section's files are copies of the items
@@ -1810,44 +2075,58 @@ export class ChangesViewPane extends ViewPane {
 		// Open file on selection. The `updatingSelection` guard relies on
 		// `tree.setFocus`/`setSelection` firing events synchronously.
 		let updatingSelection = false;
-		disposables.add(tree.onDidOpen(e => {
-			if (e.element && isChangesFileItem(e.element) && !updatingSelection) {
-				openFileItem(e.element, changesByKind, e.sideBySide, !!e.editorOptions.preserveFocus, !!e.editorOptions.pinned, false /* preserve existing sidebar */);
-			}
-		}));
+		disposables.add(
+			tree.onDidOpen(e => {
+				if (e.element && isChangesFileItem(e.element) && !updatingSelection) {
+					openFileItem(
+						e.element,
+						changesByKind,
+						e.sideBySide,
+						!!e.editorOptions.preserveFocus,
+						!!e.editorOptions.pinned,
+						false /* preserve existing sidebar */
+					);
+				}
+			})
+		);
 
 		// Track active editor and highlight in sidebar
-		disposables.add(Event.runAndSubscribe(this.editorService.onDidActiveEditorChange, () => {
-			const activeEditor = this.editorService.activeEditor;
-			if (!activeEditor) {
-				return;
-			}
-
-			const primaryResource = EditorResourceAccessor.getCanonicalUri(activeEditor, { supportSideBySide: SideBySideEditor.PRIMARY });
-			const secondaryResource = EditorResourceAccessor.getCanonicalUri(activeEditor, { supportSideBySide: SideBySideEditor.SECONDARY });
-
-			const index = items.findIndex(i =>
-				(primaryResource !== undefined && isEqual(i.uri, primaryResource)) ||
-				(secondaryResource !== undefined && i.originalUri !== undefined && isEqual(i.originalUri, secondaryResource))
-			);
-			if (index >= 0) {
-				updatingSelection = true;
-				try {
-					const row = rowItems.get(items[index].uri) ?? items[index];
-					tree.setFocus([row]);
-					tree.setSelection([row]);
-					tree.reveal(row);
-				} finally {
-					updatingSelection = false;
+		disposables.add(
+			Event.runAndSubscribe(this.editorService.onDidActiveEditorChange, () => {
+				const activeEditor = this.editorService.activeEditor;
+				if (!activeEditor) {
+					return;
 				}
-			}
-		}));
+
+				const primaryResource = EditorResourceAccessor.getCanonicalUri(activeEditor, { supportSideBySide: SideBySideEditor.PRIMARY });
+				const secondaryResource = EditorResourceAccessor.getCanonicalUri(activeEditor, { supportSideBySide: SideBySideEditor.SECONDARY });
+
+				const index = items.findIndex(
+					i =>
+						(primaryResource !== undefined && isEqual(i.uri, primaryResource)) ||
+						(secondaryResource !== undefined && i.originalUri !== undefined && isEqual(i.originalUri, secondaryResource))
+				);
+				if (index >= 0) {
+					updatingSelection = true;
+					try {
+						const row = rowItems.get(items[index].uri) ?? items[index];
+						tree.setFocus([row]);
+						tree.setSelection([row]);
+						tree.reveal(row);
+					} finally {
+						updatingSelection = false;
+					}
+				}
+			})
+		);
 
 		// Layout on resize, accounting for the header height
-		disposables.add(onDidLayout(e => {
-			const headerHeight = headerNode.offsetHeight;
-			tree.layout(Math.max(0, e.height - headerHeight), e.width);
-		}));
+		disposables.add(
+			onDidLayout(e => {
+				const headerHeight = headerNode.offsetHeight;
+				tree.layout(Math.max(0, e.height - headerHeight), e.width);
+			})
+		);
 
 		return disposables;
 	}
@@ -1857,7 +2136,7 @@ export class ChangesViewPane extends ViewPane {
 		onDidChangeVisibility: Event<boolean>,
 		disposables: DisposableStore,
 		getSelection?: () => IChangesFileItem[],
-		contextKeyService?: IContextKeyService,
+		contextKeyService?: IContextKeyService
 	): WorkbenchCompressibleObjectTree<ChangesTreeElement> {
 		// When a scoped context key service is provided (e.g. when rendering into
 		// the modal editor sidebar), create the tree with an instantiation service
@@ -1869,11 +2148,13 @@ export class ChangesViewPane extends ViewPane {
 			: this.instantiationService;
 
 		const resourceLabels = disposables.add(this.instantiationService.createInstance(ResourceLabels, { onDidChangeVisibility }));
-		const actionRunner = disposables.add(new ChangesViewActionRunner(
-			() => this.scope.changes.resourceObs.get(),
-			() => this.getSessionDiscardRef(),
-			getSelection ?? (() => this.getTreeSelection()),
-		));
+		const actionRunner = disposables.add(
+			new ChangesViewActionRunner(
+				() => this.scope.changes.resourceObs.get(),
+				() => this.getSessionDiscardRef(),
+				getSelection ?? (() => this.getTreeSelection())
+			)
+		);
 		// The root the changes' labels are relative to: the one folder, or the one repository several folders are in, whose
 		// changes are not grouped; computed once for the workspace, not for each row
 		const labelRoot = derived(reader => {
@@ -1881,67 +2162,83 @@ export class ChangesViewPane extends ViewPane {
 			const folder = this.getTreeRootFolder(workspace);
 			return folder?.root.scheme === GITHUB_REMOTE_FILE_SCHEME
 				? { uri: URI.from({ scheme: Schemas.copilotPr, path: '/' }), isSharedRepository: false }
-				: folder ? { uri: folder.workingDirectory, isSharedRepository: false } : { uri: this.changesViewService.getSharedRepositoryRoot(workspace), isSharedRepository: true };
+				: folder
+					? { uri: folder.workingDirectory, isSharedRepository: false }
+					: { uri: this.changesViewService.getSharedRepositoryRoot(workspace), isSharedRepository: true };
 		});
 		disposables.add(keepObserved(labelRoot));
-		return disposables.add(treeInstantiationService.createInstance(
-			WorkbenchCompressibleObjectTree<ChangesTreeElement>,
-			'ChangesViewTree',
-			container,
-			new ChangesTreeDelegate(),
-			[this.instantiationService.createInstance(ChangesTreeRenderer, resourceLabels, actionRunner,
-				// Pass in the tree root to be used to compute the label description
-				() => labelRoot.get().uri, this.scope), new ChangesSectionRenderer()],
-			{
-				alwaysConsumeMouseWheel: false,
-				accessibilityProvider: {
-					getAriaLabel: (element: ChangesTreeElement) => isChangesFileItem(element)
-						? this.getChangesFileAriaLabel(element, labelRoot.get())
-						: isChangesSectionItem(element)
-							? getChangesSectionAriaLabel(element)
-							: isChangesRootItem(element) && element.failure
-								? localize('changesRepositoryFailedAria', "{0}, its changes could not be loaded: {1}", element.name, element.failure.message)
-								: element.name,
-					getWidgetAriaLabel: () => localize('changesViewTree', "Changes Tree")
-				},
-				dnd: {
-					getDragURI: (element: ChangesTreeElement) => isChangesSectionItem(element) ? null : element.uri.toString(),
-					getDragLabel: (elements) => {
-						const uris = elements.map(e => e.uri);
-						if (uris.length === 1) {
-							return this.labelService.getUriLabel(uris[0], { relative: true });
-						}
-						return `${uris.length}`;
+		return disposables.add(
+			treeInstantiationService.createInstance(
+				WorkbenchCompressibleObjectTree<ChangesTreeElement>,
+				'ChangesViewTree',
+				container,
+				new ChangesTreeDelegate(),
+				[
+					this.instantiationService.createInstance(
+						ChangesTreeRenderer,
+						resourceLabels,
+						actionRunner,
+						// Pass in the tree root to be used to compute the label description
+						() => labelRoot.get().uri,
+						this.scope
+					),
+					new ChangesSectionRenderer()
+				],
+				{
+					alwaysConsumeMouseWheel: false,
+					accessibilityProvider: {
+						getAriaLabel: (element: ChangesTreeElement) =>
+							isChangesFileItem(element)
+								? this.getChangesFileAriaLabel(element, labelRoot.get())
+								: isChangesSectionItem(element)
+									? getChangesSectionAriaLabel(element)
+									: isChangesRootItem(element) && element.failure
+										? localize(
+												'changesRepositoryFailedAria',
+												'{0}, its changes could not be loaded: {1}',
+												element.name,
+												element.failure.message
+											)
+										: element.name,
+						getWidgetAriaLabel: () => localize('changesViewTree', 'Changes Tree')
 					},
-					dispose: () => { },
-					onDragOver: () => false,
-					drop: () => { },
-					onDragStart: (data, originalEvent) => {
-						try {
-							const elements = data.getData() as ChangesTreeElement[];
-							const uris = elements.filter(isChangesFileItem).map(e => e.uri);
-							this.instantiationService.invokeFunction(accessor => fillEditorsDragData(accessor, uris, originalEvent));
-						} catch {
-							// noop
+					dnd: {
+						getDragURI: (element: ChangesTreeElement) => (isChangesSectionItem(element) ? null : element.uri.toString()),
+						getDragLabel: elements => {
+							const uris = elements.map(e => e.uri);
+							if (uris.length === 1) {
+								return this.labelService.getUriLabel(uris[0], { relative: true });
+							}
+							return `${uris.length}`;
+						},
+						dispose: () => {},
+						onDragOver: () => false,
+						drop: () => {},
+						onDragStart: (data, originalEvent) => {
+							try {
+								const elements = data.getData() as ChangesTreeElement[];
+								const uris = elements.filter(isChangesFileItem).map(e => e.uri);
+								this.instantiationService.invokeFunction(accessor => fillEditorsDragData(accessor, uris, originalEvent));
+							} catch {
+								// noop
+							}
 						}
 					},
-				},
-				identityProvider: {
-					getId: getChangesTreeElementId
-				},
-				indent: this.changesViewService.viewModeObs.get() === ChangesViewMode.List ? 0 : 8,
-				compressionEnabled: true,
-				sorter: new ChangesTreeSorter(() => this.changesViewService.viewModeObs.get()),
-				twistieAdditionalCssClass: (e: unknown) => {
-					if (isChangesSectionItem(e as ChangesTreeElement)) {
-						return 'force-twistie';
+					identityProvider: {
+						getId: getChangesTreeElementId
+					},
+					indent: this.changesViewService.viewModeObs.get() === ChangesViewMode.List ? 0 : 8,
+					compressionEnabled: true,
+					sorter: new ChangesTreeSorter(() => this.changesViewService.viewModeObs.get()),
+					twistieAdditionalCssClass: (e: unknown) => {
+						if (isChangesSectionItem(e as ChangesTreeElement)) {
+							return 'force-twistie';
+						}
+						return this.changesViewService.viewModeObs.get() === ChangesViewMode.List ? 'force-no-twistie' : undefined;
 					}
-					return this.changesViewService.viewModeObs.get() === ChangesViewMode.List
-						? 'force-no-twistie'
-						: undefined;
-				},
-			}
-		));
+				}
+			)
+		);
 	}
 
 	async openChanges(resource?: URI): Promise<void> {
@@ -1970,26 +2267,40 @@ export class ChangesViewPane extends ViewPane {
 		this.filesHeaderNode = dom.append(contentContainer, $('.changes-files-header'));
 
 		const filesHeaderToolbarContainer = dom.append(this.filesHeaderNode, $('.changes-files-header-toolbar'));
-		this._register(this.scopedInstantiationService.createInstance(MenuWorkbenchToolBar, filesHeaderToolbarContainer, MenuId.ChatEditingSessionChangesFileHeaderToolbar, {
-			menuOptions: { shouldForwardArgs: true },
-			actionViewItemProvider: (action) => {
-				if (action.id === 'chatEditing.versionsPicker' && action instanceof MenuItemAction) {
-					return this.scopedInstantiationService.createInstance(ChangesPickerActionItem, action, undefined, undefined, this.scope);
+		this._register(
+			this.scopedInstantiationService.createInstance(
+				MenuWorkbenchToolBar,
+				filesHeaderToolbarContainer,
+				MenuId.ChatEditingSessionChangesFileHeaderToolbar,
+				{
+					menuOptions: { shouldForwardArgs: true },
+					actionViewItemProvider: action => {
+						if (action.id === 'chatEditing.versionsPicker' && action instanceof MenuItemAction) {
+							return this.scopedInstantiationService.createInstance(ChangesPickerActionItem, action, undefined, undefined, this.scope);
+						}
+						return undefined;
+					}
 				}
-				return undefined;
-			},
-		}));
+			)
+		);
 
 		this.fileHeaderToolbarContainer = dom.append(this.filesHeaderNode, $('.changes-files-header-right-toolbar'));
-		this._register(this.scopedInstantiationService.createInstance(MenuWorkbenchToolBar, this.fileHeaderToolbarContainer, MenuId.ChatEditingSessionChangesFileHeaderRightToolbar, {
-			menuOptions: { shouldForwardArgs: true },
-			actionViewItemProvider: (action, options) => {
-				if (action.id === ChangesDiffStatsAction.ID && action instanceof MenuItemAction) {
-					return this.scopedInstantiationService.createInstance(ChangesDiffStatsActionItem, action, options, this.scope);
+		this._register(
+			this.scopedInstantiationService.createInstance(
+				MenuWorkbenchToolBar,
+				this.fileHeaderToolbarContainer,
+				MenuId.ChatEditingSessionChangesFileHeaderRightToolbar,
+				{
+					menuOptions: { shouldForwardArgs: true },
+					actionViewItemProvider: (action, options) => {
+						if (action.id === ChangesDiffStatsAction.ID && action instanceof MenuItemAction) {
+							return this.scopedInstantiationService.createInstance(ChangesDiffStatsActionItem, action, options, this.scope);
+						}
+						return undefined;
+					}
 				}
-				return undefined;
-			},
-		}));
+			)
+		);
 	}
 
 	/**
@@ -2008,16 +2319,29 @@ export class ChangesViewPane extends ViewPane {
 		});
 
 		const source = createChangesSessionScope(this.changesViewService, this.sessionHost);
-		this.renderDisposables.add(autorun(reader => {
-			dom.clearNode(this.actionsContainer!);
+		this.renderDisposables.add(
+			autorun(reader => {
+				dom.clearNode(this.actionsContainer!);
 
-			const isAgentHostSession = isAgentHostSessionObs.read(reader);
+				const isAgentHostSession = isAgentHostSessionObs.read(reader);
 
-			const widget = isAgentHostSession
-				? this.scopedInstantiationService.createInstance(ChangesWorkbenchButtonBarWidget, this.actionsContainer!, source, new Set<string>(), undefined)
-				: this.scopedInstantiationService.createInstance(ChangesMenuWorkbenchButtonBarWidget, this.actionsContainer!, source.changes, this.hasGitOperationInProgressObs);
-			reader.store.add(widget);
-		}));
+				const widget = isAgentHostSession
+					? this.scopedInstantiationService.createInstance(
+							ChangesWorkbenchButtonBarWidget,
+							this.actionsContainer!,
+							source,
+							new Set<string>(),
+							undefined
+						)
+					: this.scopedInstantiationService.createInstance(
+							ChangesMenuWorkbenchButtonBarWidget,
+							this.actionsContainer!,
+							source.changes,
+							this.hasGitOperationInProgressObs
+						);
+				reader.store.add(widget);
+			})
+		);
 	}
 
 	/**
@@ -2033,7 +2357,17 @@ export class ChangesViewPane extends ViewPane {
 	 * Whether the files header shows, with the Repository picker in it: for a session with a Git repository or changes, and
 	 * while one of several repositories is shown, also one without changes, so that the user can switch to another.
 	 */
-	protected isFilesHeaderVisible({ isUntitled, hasGitRepository, hasEntries, showsRepository }: { readonly isUntitled: boolean; readonly hasGitRepository: boolean; readonly hasEntries: boolean; readonly showsRepository: boolean }): boolean {
+	protected isFilesHeaderVisible({
+		isUntitled,
+		hasGitRepository,
+		hasEntries,
+		showsRepository
+	}: {
+		readonly isUntitled: boolean;
+		readonly hasGitRepository: boolean;
+		readonly hasEntries: boolean;
+		readonly showsRepository: boolean;
+	}): boolean {
 		return !isUntitled && (hasGitRepository || hasEntries || showsRepository);
 	}
 
@@ -2065,18 +2399,37 @@ export class ChangesViewPane extends ViewPane {
 		this.ciStatusWidget.focus();
 	}
 
-	private async _openFileItem(item: IChangesFileItem, changesByKind: ISessionChangesByKind<IChangesFileItem>, sideBySide: boolean, preserveFocus: boolean, pinned: boolean, includeSidebar: boolean): Promise<void> {
+	private async _openFileItem(
+		item: IChangesFileItem,
+		changesByKind: ISessionChangesByKind<IChangesFileItem>,
+		sideBySide: boolean,
+		preserveFocus: boolean,
+		pinned: boolean,
+		includeSidebar: boolean
+	): Promise<void> {
 		const items = [...changesByKind.files, ...changesByKind.testFiles];
 		const { uri: modifiedFileUri, originalUri, isDeletion } = item;
 		// By URI: the rows of a repository's files are copies of the items, with its root
 		const currentIndex = items.findIndex(candidate => isEqual(candidate.uri, item.uri));
 
-		const sidebar = includeSidebar ? {
-			render: (container: unknown, onDidLayout: Event<{ readonly height: number; readonly width: number }>, contextKeyService: IContextKeyService) => {
-				return this.renderSidebarList(container as HTMLElement, onDidLayout, contextKeyService, changesByKind, (file, nextChangesByKind, nextSideBySide, nextPreserveFocus, nextPinned, nextIncludeSidebar) =>
-					this._openFileItem(file, nextChangesByKind, nextSideBySide, nextPreserveFocus, nextPinned, nextIncludeSidebar));
-			}
-		} : undefined;
+		const sidebar = includeSidebar
+			? {
+					render: (
+						container: unknown,
+						onDidLayout: Event<{ readonly height: number; readonly width: number }>,
+						contextKeyService: IContextKeyService
+					) => {
+						return this.renderSidebarList(
+							container as HTMLElement,
+							onDidLayout,
+							contextKeyService,
+							changesByKind,
+							(file, nextChangesByKind, nextSideBySide, nextPreserveFocus, nextPinned, nextIncludeSidebar) =>
+								this._openFileItem(file, nextChangesByKind, nextSideBySide, nextPreserveFocus, nextPinned, nextIncludeSidebar)
+						);
+					}
+				}
+			: undefined;
 
 		const navigation = {
 			total: items.length,
@@ -2093,29 +2446,38 @@ export class ChangesViewPane extends ViewPane {
 		const labels = getChangesEditorLabels(item.uri, this.labelService);
 
 		if (isDeletion && originalUri) {
-			this.editorService.openEditor({
-				resource: originalUri,
-				...labels,
-				options: { preserveFocus, pinned, modal: { sidebar, navigation } }
-			}, group);
+			this.editorService.openEditor(
+				{
+					resource: originalUri,
+					...labels,
+					options: { preserveFocus, pinned, modal: { sidebar, navigation } }
+				},
+				group
+			);
 			return;
 		}
 
 		if (originalUri) {
-			this.editorService.openEditor({
-				original: { resource: originalUri },
-				modified: { resource: modifiedFileUri },
-				...labels,
-				options: { preserveFocus, pinned, modal: { sidebar, navigation } }
-			}, group);
+			this.editorService.openEditor(
+				{
+					original: { resource: originalUri },
+					modified: { resource: modifiedFileUri },
+					...labels,
+					options: { preserveFocus, pinned, modal: { sidebar, navigation } }
+				},
+				group
+			);
 			return;
 		}
 
-		this.editorService.openEditor({
-			resource: modifiedFileUri,
-			...labels,
-			options: { preserveFocus, pinned, modal: { sidebar, navigation } }
-		}, group);
+		this.editorService.openEditor(
+			{
+				resource: modifiedFileUri,
+				...labels,
+				options: { preserveFocus, pinned, modal: { sidebar, navigation } }
+			},
+			group
+		);
 	}
 
 	private async _openSingleFileDiffEditor(item: IChangesFileItem, sideBySide: boolean, preserveFocus: boolean, pinned: boolean): Promise<void> {
@@ -2127,12 +2489,15 @@ export class ChangesViewPane extends ViewPane {
 		// (no modified) are shown as a diff against an empty side, matching the
 		// "Open Changes" action.
 		const modifiedUri = isDeletion ? undefined : uri;
-		const pane = await this.editorService.openEditor({
-			original: { resource: originalUri },
-			modified: { resource: modifiedUri },
-			...labels,
-			options: { preserveFocus, pinned }
-		}, group);
+		const pane = await this.editorService.openEditor(
+			{
+				original: { resource: originalUri },
+				modified: { resource: modifiedUri },
+				...labels,
+				options: { preserveFocus, pinned }
+			},
+			group
+		);
 
 		// Show the whole file rather than folding unchanged regions, since this
 		// diff is opened to review one specific file. No open-call option exists
@@ -2149,7 +2514,9 @@ export class ChangesViewPane extends ViewPane {
 					return;
 				}
 				listener.dispose();
-				control.updateOptions({ hideUnchangedRegions: { enabled: this.configurationService.getValue<boolean>('diffEditor.hideUnchangedRegions.enabled') } });
+				control.updateOptions({
+					hideUnchangedRegions: { enabled: this.configurationService.getValue<boolean>('diffEditor.hideUnchangedRegions.enabled') }
+				});
 			});
 			this._register(listener);
 		}
@@ -2180,10 +2547,10 @@ export class ChangesViewPane extends ViewPane {
 						revealData: {
 							resource: {
 								original: target.originalUri,
-								modified: target.modifiedUri,
-							},
-						},
-					},
+								modified: target.modifiedUri
+							}
+						}
+					}
 				} satisfies IMultiDiffEditorOptions;
 			}
 		}
@@ -2207,7 +2574,6 @@ export class ChangesViewPane extends ViewPane {
  * in-panel header/actions.
  */
 export class DesktopChangesViewPane extends ChangesViewPane {
-
 	protected override createFilesHeader(_contentContainer: HTMLElement): void {
 		// No in-panel header in desktop; it lives in the Changes editor.
 	}
@@ -2238,9 +2604,23 @@ export class ChangesViewPaneContainer extends ViewPaneContainer {
 		@IExtensionService extensionService: IExtensionService,
 		@IWorkspaceContextService contextService: IWorkspaceContextService,
 		@IViewDescriptorService viewDescriptorService: IViewDescriptorService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
-		super(CHANGES_VIEW_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: true }, instantiationService, configurationService, layoutService, contextMenuService, telemetryService, extensionService, themeService, storageService, contextService, viewDescriptorService, logService);
+		super(
+			CHANGES_VIEW_CONTAINER_ID,
+			{ mergeViewWithContainerWhenSingleView: true },
+			instantiationService,
+			configurationService,
+			layoutService,
+			contextMenuService,
+			telemetryService,
+			extensionService,
+			themeService,
+			storageService,
+			contextService,
+			viewDescriptorService,
+			logService
+		);
 	}
 
 	override create(parent: HTMLElement): void {
@@ -2252,7 +2632,6 @@ export class ChangesViewPaneContainer extends ViewPaneContainer {
 // --- Action Runner
 
 class ChangesViewActionRunner extends ActionRunner {
-
 	constructor(
 		private readonly getSessionResource: () => URI | undefined,
 		private readonly getSessionDiscardRef: () => string,
@@ -2272,13 +2651,15 @@ class ChangesViewActionRunner extends ActionRunner {
 
 		const contextIsSelected = selection.some(s => s === context);
 		const actualContext = contextIsSelected ? selection : [context];
-		const args = actualContext.map(e => {
-			if (ResourceTree.isResourceNode(e)) {
-				return ResourceTree.collect(e);
-			}
+		const args = actualContext
+			.map(e => {
+				if (ResourceTree.isResourceNode(e)) {
+					return ResourceTree.collect(e);
+				}
 
-			return isChangesFileItem(e) ? [e] : [];
-		}).flat();
+				return isChangesFileItem(e) ? [e] : [];
+			})
+			.flat();
 		await action.run(sessionResource, discardRef, ...args.map(item => item.uri));
 	}
 }
@@ -2298,7 +2679,7 @@ class ChangesTreeDelegate implements IListVirtualDelegate<ChangesTreeElement> {
 }
 
 class ChangesTreeSorter implements ITreeSorter<ChangesTreeElement> {
-	constructor(private readonly viewMode: () => ChangesViewMode) { }
+	constructor(private readonly viewMode: () => ChangesViewMode) {}
 
 	compare(a: ChangesTreeElement, b: ChangesTreeElement): number {
 		// Repository rows keep their order: the folders', with changes outside every repository last
@@ -2326,12 +2707,8 @@ class ChangesTreeSorter implements ITreeSorter<ChangesTreeElement> {
 			return aIsDirectory ? -1 : 1;
 		}
 
-		const aName = ResourceTree.isResourceNode(a)
-			? a.name
-			: basename((a as IChangesFileItem).uri);
-		const bName = ResourceTree.isResourceNode(b)
-			? b.name
-			: basename((b as IChangesFileItem).uri);
+		const aName = ResourceTree.isResourceNode(a) ? a.name : basename((a as IChangesFileItem).uri);
+		const bName = ResourceTree.isResourceNode(b) ? b.name : basename((b as IChangesFileItem).uri);
 
 		return compareFileNames(aName, bName);
 	}
@@ -2343,7 +2720,7 @@ export class SetChangesListViewModeAction extends ViewAction<ChangesViewPane> {
 	constructor() {
 		super({
 			id: 'workbench.changesView.action.setListViewMode',
-			title: localize('setListViewMode', "View as List"),
+			title: localize('setListViewMode', 'View as List'),
 			viewId: CHANGES_VIEW_ID,
 			f1: false,
 			icon: Codicon.listFlat,
@@ -2366,7 +2743,7 @@ export class SetChangesTreeViewModeAction extends ViewAction<ChangesViewPane> {
 	constructor() {
 		super({
 			id: 'workbench.changesView.action.setTreeViewMode',
-			title: localize('setTreeViewMode', "View as Tree"),
+			title: localize('setTreeViewMode', 'View as Tree'),
 			viewId: CHANGES_VIEW_ID,
 			f1: false,
 			icon: Codicon.listTree,
@@ -2397,27 +2774,31 @@ export class VersionsPickerAction extends Action2 {
 			category: CHAT_CATEGORY,
 			icon: Codicon.listFilter,
 			f1: false,
-			menu: [{
-				id: MenuId.ChatEditingSessionChangesFileHeaderToolbar,
-				group: 'navigation',
-				order: 9,
-				when: ActiveSessionContextKeys.HasGitRepository,
-			}, {
-				id: Menus.SessionsEditorHeaderPrimary,
-				group: 'navigation',
-				order: 1,
-				when: desktopChangesEditorHeader,
-			}, {
-				// The header that the Changes editor draws itself, where the editor part around it does not
-				id: Menus.SessionsEditorHeaderPrimary,
-				group: 'navigation',
-				order: 1,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, SessionChangesEditorDrawsHeaderContext),
-			}],
+			menu: [
+				{
+					id: MenuId.ChatEditingSessionChangesFileHeaderToolbar,
+					group: 'navigation',
+					order: 9,
+					when: ActiveSessionContextKeys.HasGitRepository
+				},
+				{
+					id: Menus.SessionsEditorHeaderPrimary,
+					group: 'navigation',
+					order: 1,
+					when: desktopChangesEditorHeader
+				},
+				{
+					// The header that the Changes editor draws itself, where the editor part around it does not
+					id: Menus.SessionsEditorHeaderPrimary,
+					group: 'navigation',
+					order: 1,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, SessionChangesEditorDrawsHeaderContext)
+				}
+			]
 		});
 	}
 
-	override async run(): Promise<void> { }
+	override async run(): Promise<void> {}
 }
 
 /** A {@link ChangesPickerSummary} lease: the summary elements to host in a picker label. */
@@ -2427,26 +2808,33 @@ interface IChangesPickerSummaryLease extends IDisposable {
 
 /** The `· N Files +x -y` elements of the Changes picker, rendered with animated counters. */
 class ChangesPickerSummaryContent extends Disposable {
-
 	readonly elements: readonly HTMLElement[];
 
-	constructor(
-		summaryObs: IObservable<ISessionChangesSummary | undefined>,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(summaryObs: IObservable<ISessionChangesSummary | undefined>, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		const separator = dom.$('span.changes-picker-separator', { 'aria-hidden': 'true' }, '\u00b7');
 		const summaryElement = dom.$('span.changes-picker-summary', { 'aria-hidden': 'true' });
 		this.elements = [separator, summaryElement];
 
-		this._register(instantiationService.createInstance(ChangesStatsWidget, summaryElement, derived(reader => {
-			const summary = summaryObs.read(reader);
-			return summary ? { files: summary.files, insertions: summary.additions, deletions: summary.deletions } satisfies IChangesStats : undefined;
-		}), true));
-		this._register(autorun(reader => {
-			dom.setVisibility(!!summaryObs.read(reader), separator, summaryElement);
-		}));
+		this._register(
+			instantiationService.createInstance(
+				ChangesStatsWidget,
+				summaryElement,
+				derived(reader => {
+					const summary = summaryObs.read(reader);
+					return summary
+						? ({ files: summary.files, insertions: summary.additions, deletions: summary.deletions } satisfies IChangesStats)
+						: undefined;
+				}),
+				true
+			)
+		);
+		this._register(
+			autorun(reader => {
+				dom.setVisibility(!!summaryObs.read(reader), separator, summaryElement);
+			})
+		);
 	}
 }
 
@@ -2460,7 +2848,6 @@ class ChangesPickerSummaryContent extends Disposable {
  * its last lease briefly so that the next picker can pick it up.
  */
 export class ChangesPickerSummary extends Disposable {
-
 	private static readonly RELEASE_DELAY = 1000;
 
 	private readonly _content = this._register(new MutableDisposable<ChangesPickerSummaryContent>());
@@ -2469,7 +2856,7 @@ export class ChangesPickerSummary extends Disposable {
 
 	constructor(
 		private readonly _summaryObs: IObservable<ISessionChangesSummary | undefined>,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 	}
@@ -2486,7 +2873,7 @@ export class ChangesPickerSummary extends Disposable {
 
 		this._leased = true;
 		this._releaseScheduler.cancel();
-		const content = this._content.value ??= this._createContent();
+		const content = (this._content.value ??= this._createContent());
 		let released = false;
 		return {
 			elements: content.elements,
@@ -2499,7 +2886,7 @@ export class ChangesPickerSummary extends Disposable {
 				if (!this._store.isDisposed) {
 					this._releaseScheduler.schedule();
 				}
-			},
+			}
 		};
 	}
 
@@ -2540,7 +2927,7 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
 		@IChangesViewService changesViewService: IChangesViewService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IChangesEditorScope editorScope: IChangesEditorScope,
-		@INotificationService private readonly notificationService: INotificationService,
+		@INotificationService private readonly notificationService: INotificationService
 	) {
 		// Without an explicit scope the picker follows the active session.
 		const changes = scope?.changes ?? getActiveSessionChanges(changesViewService);
@@ -2554,33 +2941,35 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
 				const catalogueLoading = changes.changesetsLoadingObs.get();
 				const session = scope?.session.get();
 
-				return changesets.map(changeset => ({
-					...action,
-					id: `agents.changes.changeset.${getWellKnownChangesetId(changeset.id)}`,
-					label: changeset.label,
-					detail: changeset.description,
-					checked: selectedChangeset?.id === changeset.id,
-					category: {
-						label: this._getChangesetCategory(changeset),
-						showHeader: false,
-						order: 0
-					},
-					enabled: !catalogueLoading && changeset.isEnabled.get(),
-					...(changeset.id === BRANCH_CHANGES_CHANGESET_ID ? this._getBaseBranchSubmenu() : undefined),
-					run: async () => {
-						if (changes.changesetsLoadingObs.get()
-							|| !isEqual(changes.resourceObs.get(), sessionResource)) {
-							return;
-						}
-						// An explicit scope without a session must never write to the active session.
-						if (scope && !session) {
-							return;
-						}
-						changesViewService.setChangesetId(changeset.id, session, scope?.chat.get());
-						logChangesViewVersionModeChange(this.telemetryService, changeset.id);
-					}
-				} satisfies IActionWidgetDropdownAction));
-			},
+				return changesets.map(
+					changeset =>
+						({
+							...action,
+							id: `agents.changes.changeset.${getWellKnownChangesetId(changeset.id)}`,
+							label: changeset.label,
+							detail: changeset.description,
+							checked: selectedChangeset?.id === changeset.id,
+							category: {
+								label: this._getChangesetCategory(changeset),
+								showHeader: false,
+								order: 0
+							},
+							enabled: !catalogueLoading && changeset.isEnabled.get(),
+							...(changeset.id === BRANCH_CHANGES_CHANGESET_ID ? this._getBaseBranchSubmenu() : undefined),
+							run: async () => {
+								if (changes.changesetsLoadingObs.get() || !isEqual(changes.resourceObs.get(), sessionResource)) {
+									return;
+								}
+								// An explicit scope without a session must never write to the active session.
+								if (scope && !session) {
+									return;
+								}
+								changesViewService.setChangesetId(changeset.id, session, scope?.chat.get());
+								logChangesViewVersionModeChange(this.telemetryService, changeset.id);
+							}
+						}) satisfies IActionWidgetDropdownAction
+				);
+			}
 		};
 
 		super(action, { actionProvider, listOptions: { detailItemHeight: 44 } }, actionWidgetService, keybindingService, contextKeyService, telemetryService);
@@ -2598,23 +2987,23 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
 			return changesets?.some(changeset => changeset.isEnabled.read(reader)) ?? false;
 		});
 
-		const changesPendingObs = this._changesPendingObs = editorScope.changesPendingObs ?? constObservable(false);
+		const changesPendingObs = (this._changesPendingObs = editorScope.changesPendingObs ?? constObservable(false));
 		// Stats of other changes must not show over the editor's diffs, nor be announced, while it does not show these.
-		this._summaryObs = this._summary
-			? derived(reader => changesPendingObs.read(reader) ? undefined : changes.changesSummaryObs.read(reader))
-			: undefined;
-		this._register(autorun(reader => {
-			this._labelObs.read(reader);
-			this._summaryObs?.read(reader);
-			const pickerEnabled = this._pickerEnabledObs.read(reader);
-			this._container?.classList.toggle('changes-pending', changesPendingObs.read(reader));
+		this._summaryObs = this._summary ? derived(reader => (changesPendingObs.read(reader) ? undefined : changes.changesSummaryObs.read(reader))) : undefined;
+		this._register(
+			autorun(reader => {
+				this._labelObs.read(reader);
+				this._summaryObs?.read(reader);
+				const pickerEnabled = this._pickerEnabledObs.read(reader);
+				this._container?.classList.toggle('changes-pending', changesPendingObs.read(reader));
 
-			if (this.element) {
-				this.updatePickerLabel();
-				this.updateTooltip();
-				this.updateAvailability(pickerEnabled);
-			}
-		}));
+				if (this.element) {
+					this.updatePickerLabel();
+					this.updateTooltip();
+					this.updateAvailability(pickerEnabled);
+				}
+			})
+		);
 	}
 
 	/** Ties the lifetime of `disposable` to this item. */
@@ -2684,18 +3073,14 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
 		}
 
 		const summary = this._summaryObs?.get();
-		return summary
-			? localize('changesView.picker.tooltipWithSummary', "{0}, {1}", tooltip, getChangesSummaryLabel(summary))
-			: tooltip;
+		return summary ? localize('changesView.picker.tooltipWithSummary', '{0}, {1}', tooltip, getChangesSummaryLabel(summary)) : tooltip;
 	}
 
 	protected override setAriaLabelAttributes(element: HTMLElement): void {
 		super.setAriaLabelAttributes(element);
 		const label = this._labelObs.get();
 		const tooltip = this.getTooltip();
-		element.ariaLabel = label?.tooltip
-			? localize('changesView.picker.ariaLabelWithDescription', "{0}: {1}", label.label, tooltip)
-			: tooltip;
+		element.ariaLabel = label?.tooltip ? localize('changesView.picker.ariaLabelWithDescription', '{0}: {1}', label.label, tooltip) : tooltip;
 	}
 
 	private _getChangesetCategory(changeset: ISessionChangeset): string {
@@ -2716,7 +3101,10 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
 		if (this._changes.repositoryObs.read(reader)) {
 			return undefined;
 		}
-		return this._changes.changesetsObs.read(reader)?.find(changeset => changeset.id === BRANCH_CHANGES_CHANGESET_ID)?.baseBranchSelection?.read(reader);
+		return this._changes.changesetsObs
+			.read(reader)
+			?.find(changeset => changeset.id === BRANCH_CHANGES_CHANGESET_ID)
+			?.baseBranchSelection?.read(reader);
 	}
 
 	/** The submenu of the Branch row, which a pen opens to change the base branch it compares against, while the base can change. */
@@ -2725,7 +3113,12 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
 		const currentRef = selection && this._changes.baseBranchRefObs.get();
 		const sessionResource = this._changes.resourceObs.get();
 		// Branches of another selection are of another session, chat or changeset, as the changesets may be while the catalogue loads.
-		if (!selection || !currentRef || this._changes.changesetsLoadingObs.get() || (this._baseBranchCandidates && this._baseBranchCandidates.selection !== selection)) {
+		if (
+			!selection ||
+			!currentRef ||
+			this._changes.changesetsLoadingObs.get() ||
+			(this._baseBranchCandidates && this._baseBranchCandidates.selection !== selection)
+		) {
 			return undefined;
 		}
 		// The list asks for its rows before it tells this item it opens.
@@ -2735,13 +3128,20 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
 		}
 		return {
 			// Like the row's own run, a pick changes nothing while the catalogue loads, when it still lists the changesets shown before.
-			submenuActions: getBaseBranchSubmenuActions(candidates, currentRef, selection, () => !this._changes.changesetsLoadingObs.get()
-				&& isEqual(this._changes.resourceObs.get(), sessionResource)
-				&& this._getBaseBranchSelection() === selection, this.notificationService),
+			submenuActions: getBaseBranchSubmenuActions(
+				candidates,
+				currentRef,
+				selection,
+				() =>
+					!this._changes.changesetsLoadingObs.get() &&
+					isEqual(this._changes.resourceObs.get(), sessionResource) &&
+					this._getBaseBranchSelection() === selection,
+				this.notificationService
+			),
 			submenuOptions: getBaseBranchSubmenuOptions(),
-			submenuButton: { icon: Codicon.editCompact, label: localize('changesView.picker.changeBaseBranch', "Change Base Branch...") },
+			submenuButton: { icon: Codicon.editCompact, label: localize('changesView.picker.changeBaseBranch', 'Change Base Branch...') },
 			// The branches line up with the list of changesets rather than center on the Branch row.
-			hover: { alignToParentTop: true },
+			hover: { alignToParentTop: true }
 		};
 	}
 
@@ -2752,31 +3152,36 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
 			this._setBaseBranchCandidates(undefined);
 			return;
 		}
-		const request = this._baseBranchCandidatesRequest.value = new DisposableStore();
+		const request = (this._baseBranchCandidatesRequest.value = new DisposableStore());
 		// Observing the selection keeps the Branch changeset loaded while another changeset is shown, so the pen shows as soon as its state arrives.
 		const selectionObs = derived(reader => this._getBaseBranchSelection(reader));
-		request.add(autorun(reader => {
-			const selection = selectionObs.read(reader);
-			if (!selection) {
-				this._setBaseBranchCandidates(undefined);
-				return;
-			}
-			const token = cancelOnDispose(reader.store);
-			this._setBaseBranchCandidates({ selection, state: { kind: 'loading' } });
-			selection.getCandidates(token).then(candidates => {
-				if (!token.isCancellationRequested) {
-					this._setBaseBranchCandidates({ selection, state: { kind: 'loaded', candidates } });
-				}
-			}, error => {
-				if (token.isCancellationRequested) {
+		request.add(
+			autorun(reader => {
+				const selection = selectionObs.read(reader);
+				if (!selection) {
+					this._setBaseBranchCandidates(undefined);
 					return;
 				}
-				if (!isCancellationError(error)) {
-					this.notificationService.error(error);
-				}
-				this._setBaseBranchCandidates({ selection, state: { kind: 'failed' } });
-			});
-		}));
+				const token = cancelOnDispose(reader.store);
+				this._setBaseBranchCandidates({ selection, state: { kind: 'loading' } });
+				selection.getCandidates(token).then(
+					candidates => {
+						if (!token.isCancellationRequested) {
+							this._setBaseBranchCandidates({ selection, state: { kind: 'loaded', candidates } });
+						}
+					},
+					error => {
+						if (token.isCancellationRequested) {
+							return;
+						}
+						if (!isCancellationError(error)) {
+							this.notificationService.error(error);
+						}
+						this._setBaseBranchCandidates({ selection, state: { kind: 'failed' } });
+					}
+				);
+			})
+		);
 	}
 
 	private _setBaseBranchCandidates(candidates: IBaseBranchCandidatesOfSelection | undefined): void {
@@ -2786,13 +3191,11 @@ export class ChangesPickerActionItem extends ActionWidgetDropdownActionViewItem 
 }
 
 function getChangesSummaryFilesLabel(files: number): string {
-	return files === 1
-		? localize('changesView.diffStats.file', "1 file")
-		: localize('changesView.diffStats.files', "{0} files", files);
+	return files === 1 ? localize('changesView.diffStats.file', '1 file') : localize('changesView.diffStats.files', '{0} files', files);
 }
 
 function getChangesSummaryLabel({ files, additions, deletions }: ISessionChangesSummary): string {
-	return localize('changesView.diffStats.accessibleLabel', "{0}, {1} additions, {2} deletions", getChangesSummaryFilesLabel(files), additions, deletions);
+	return localize('changesView.diffStats.accessibleLabel', '{0}, {1} additions, {2} deletions', getChangesSummaryFilesLabel(files), additions, deletions);
 }
 
 // --- Diff Stats Actions
@@ -2805,12 +3208,14 @@ export class ChangesDiffStatsAction extends Action2 {
 			id: ChangesDiffStatsAction.ID,
 			title: localize2('changesView.viewChanges', 'View All Changes'),
 			f1: false,
-			menu: [{
-				id: MenuId.ChatEditingSessionChangesFileHeaderRightToolbar,
-				group: 'navigation',
-				order: 1,
-				when: ChatContextKeys.hasAgentSessionChanges
-			}],
+			menu: [
+				{
+					id: MenuId.ChatEditingSessionChangesFileHeaderRightToolbar,
+					group: 'navigation',
+					order: 1,
+					when: ChatContextKeys.hasAgentSessionChanges
+				}
+			]
 		});
 	}
 
@@ -2832,7 +3237,7 @@ export class RevealCIChecksAction extends Action2 {
 			id: RevealCIChecksAction.ID,
 			title: localize2('revealChecks', 'Reveal Checks'),
 			category: CHAT_CATEGORY,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -2850,20 +3255,22 @@ class ChangesDiffStatsActionItem extends ActionViewItem {
 		action: MenuItemAction,
 		options: IActionViewItemOptions,
 		scope: IChangesSessionScope,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(null, action, { ...options, icon: false, label: false });
 
 		this._widget = this._register(instantiationService.createInstance(ChangesSummaryWidget, scope.changes.changesSummaryObs));
 
-		this._register(autorun(reader => {
-			const changesSummary = this._widget.summary.read(reader);
-			if (changesSummary === undefined) {
-				return;
-			}
+		this._register(
+			autorun(reader => {
+				const changesSummary = this._widget.summary.read(reader);
+				if (changesSummary === undefined) {
+					return;
+				}
 
-			this.updateTooltip();
-		}));
+				this.updateTooltip();
+			})
+		);
 	}
 
 	override render(container: HTMLElement): void {

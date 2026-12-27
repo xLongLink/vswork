@@ -54,8 +54,10 @@ const getComputedState = <T>(accessor: IComputedStateAccessor<T>, node: T, force
 			stateMap[childComputed]++;
 
 			// If all children are skipped, make the current state skipped too if unset (#131537)
-			computed = childComputed === TestResultState.Skipped && computed === TestResultState.Unset
-				? TestResultState.Skipped : maxPriority(computed, childComputed);
+			computed =
+				childComputed === TestResultState.Skipped && computed === TestResultState.Unset
+					? TestResultState.Skipped
+					: maxPriority(computed, childComputed);
 		}
 
 		if (childrenCount > LARGE_NODE_THRESHOLD) {
@@ -102,12 +104,17 @@ const getNewDurationCached = <T>(
 	parent: T,
 	oldDuration: number | undefined,
 	previousChildDuration: number | undefined,
-	childDuration: number | undefined,
+	childDuration: number | undefined
 ): number | undefined => {
 	const cache = accessor.getCache(parent);
 	const childCount = cache.childrenWithDuration;
-	if (childCount !== undefined && accessor.getOwnDuration(parent) === undefined
-		&& Number.isFinite(oldDuration ?? 0) && Number.isFinite(previousChildDuration ?? 0) && Number.isFinite(childDuration ?? 0)) {
+	if (
+		childCount !== undefined &&
+		accessor.getOwnDuration(parent) === undefined &&
+		Number.isFinite(oldDuration ?? 0) &&
+		Number.isFinite(previousChildDuration ?? 0) &&
+		Number.isFinite(childDuration ?? 0)
+	) {
 		const newChildCount = childCount + Number(childDuration !== undefined) - Number(previousChildDuration !== undefined);
 		cache.childrenWithDuration = newChildCount;
 		return newChildCount ? (oldDuration ?? 0) - (previousChildDuration ?? 0) + (childDuration ?? 0) : undefined;
@@ -122,12 +129,7 @@ const LARGE_NODE_THRESHOLD = 64;
  * Refreshes the computed state for the node and its parents. Any changes
  * elements cause `addUpdated` to be called.
  */
-export const refreshComputedState = <T>(
-	accessor: IComputedStateAccessor<T>,
-	node: T,
-	explicitNewComputedState?: TestResultState,
-	refreshDuration = true,
-) => {
+export const refreshComputedState = <T>(accessor: IComputedStateAccessor<T>, node: T, explicitNewComputedState?: TestResultState, refreshDuration = true) => {
 	const oldState = accessor.getCurrentComputedState(node);
 	const oldPriority = statePriority[oldState];
 	const newState = explicitNewComputedState ?? getComputedState(accessor, node, true);
@@ -188,9 +190,10 @@ export const refreshComputedState = <T>(
 		let childDuration: number | undefined;
 		for (const parent of Iterable.concat(Iterable.single(node), accessor.getParents(node))) {
 			const oldDuration = accessor.getCurrentComputedDuration(parent);
-			const newDuration = parent === node
-				? getComputedDuration(accessor, parent, true)
-				: getNewDurationCached(accessor, parent, oldDuration, previousChildDuration, childDuration);
+			const newDuration =
+				parent === node
+					? getComputedDuration(accessor, parent, true)
+					: getNewDurationCached(accessor, parent, oldDuration, previousChildDuration, childDuration);
 			if (oldDuration === newDuration) {
 				break;
 			}

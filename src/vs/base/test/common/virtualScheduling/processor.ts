@@ -33,8 +33,12 @@ export type TerminationPolicy =
 	| { readonly kind: 'time'; readonly time: VirtualTime };
 
 export const untilIdle: TerminationPolicy = { kind: 'idle' };
-export function untilToken(token: CancellationToken): TerminationPolicy { return { kind: 'token', token }; }
-export function untilTime(time: VirtualTime): TerminationPolicy { return { kind: 'time', time }; }
+export function untilToken(token: CancellationToken): TerminationPolicy {
+	return { kind: 'token', token };
+}
+export function untilTime(time: VirtualTime): TerminationPolicy {
+	return { kind: 'time', time };
+}
 
 export interface RunOptions {
 	readonly until: TerminationPolicy;
@@ -59,20 +63,31 @@ class Run {
 	private _resolve!: () => void;
 	private _reject!: (e: Error) => void;
 	private _settled = false;
-	public get settled(): boolean { return this._settled; }
+	public get settled(): boolean {
+		return this._settled;
+	}
 
 	constructor(
 		public readonly options: RunOptions,
 		public readonly executedAtStart: number,
-		public readonly maxEvents: number,
+		public readonly maxEvents: number
 	) {
-		this.promise = new Promise<void>((res, rej) => { this._resolve = res; this._reject = rej; });
+		this.promise = new Promise<void>((res, rej) => {
+			this._resolve = res;
+			this._reject = rej;
+		});
 	}
 
 	settle(error?: Error): void {
-		if (this._settled) { return; }
+		if (this._settled) {
+			return;
+		}
 		this._settled = true;
-		if (error) { this._reject(error); } else { this._resolve(); }
+		if (error) {
+			this._reject(error);
+		} else {
+			this._resolve();
+		}
 	}
 
 	evaluate(clock: VirtualClock, executedTotal: number, makeOverflow: () => Error): RunStatus {
@@ -171,7 +186,6 @@ export interface VirtualTimeProcessorOptions {
  * any race between the processor's hops and the trace-reset timer.
  */
 export class VirtualTimeProcessor extends Disposable {
-
 	private readonly _runs = new Map<Run, IDisposable>();
 	private readonly _history: VirtualEvent[] = [];
 	private _executedTotal = 0;
@@ -182,14 +196,18 @@ export class VirtualTimeProcessor extends Disposable {
 
 	private readonly _defaultMaxEvents: number;
 
-	public get history(): readonly VirtualEvent[] { return this._history; }
-	public get executedTotal(): number { return this._executedTotal; }
+	public get history(): readonly VirtualEvent[] {
+		return this._history;
+	}
+	public get executedTotal(): number {
+		return this._executedTotal;
+	}
 
 	constructor(
 		private readonly _clock: VirtualClock,
 		private readonly _embedding: Embedding,
 		private readonly _realApi: TimeApi,
-		opts: VirtualTimeProcessorOptions = {},
+		opts: VirtualTimeProcessorOptions = {}
 	) {
 		super();
 		this._defaultMaxEvents = opts.defaultMaxEvents ?? 100;
@@ -214,11 +232,15 @@ export class VirtualTimeProcessor extends Disposable {
 		// resolve early just because the queue happens to be empty *now*.
 		if (options.until.kind === 'time' && options.until.time > this._clock.now) {
 			const source: EventSource = { toString: () => `<deadline of run #${run.id}>` };
-			cleanup.add(this._clock.schedule({
-				time: options.until.time,
-				source,
-				run: () => { /* sentinel: no-op */ },
-			}));
+			cleanup.add(
+				this._clock.schedule({
+					time: options.until.time,
+					source,
+					run: () => {
+						/* sentinel: no-op */
+					}
+				})
+			);
 		}
 
 		this._runs.set(run, cleanup);
@@ -229,13 +251,19 @@ export class VirtualTimeProcessor extends Disposable {
 	// ---- The pure step --------------------------------------------------
 
 	private _step(): StepOutcome {
-		if (this._disposed) { return 'quiesce'; }
+		if (this._disposed) {
+			return 'quiesce';
+		}
 
 		this._settleFinishedRuns();
-		if (this._runs.size === 0) { return 'quiesce'; }
+		if (this._runs.size === 0) {
+			return 'quiesce';
+		}
 
 		const next = this._clock.peekNext();
-		if (next === undefined) { return 'park'; }
+		if (next === undefined) {
+			return 'park';
+		}
 
 		// Per-run trace-depth check: reject any run whose limit this event
 		// would exceed, before executing.
@@ -248,7 +276,9 @@ export class VirtualTimeProcessor extends Disposable {
 				depthOverflow = true;
 			}
 		}
-		if (depthOverflow) { return 'progress'; }
+		if (depthOverflow) {
+			return 'progress';
+		}
 
 		this._executeOne(next);
 		return 'progress';
@@ -269,36 +299,49 @@ export class VirtualTimeProcessor extends Disposable {
 					// Route the trace-reset through the same host primitive
 					// the embedding uses, so there is no race between this
 					// timer and the embedding's next hop.
-					afterMicrotaskClosure: cb => nextMacrotask(this._realApi, cb),
-				},
+					afterMicrotaskClosure: cb => nextMacrotask(this._realApi, cb)
+				}
 			);
 		} catch (e) {
 			const err = e instanceof Error ? e : new Error(String(e));
 			// We can't tell which run "owned" the throwing event. Reject all
 			// active runs so the failure is observed exactly once per caller.
-			for (const run of [...this._runs.keys()]) { this._settleRun(run, err); }
+			for (const run of [...this._runs.keys()]) {
+				this._settleRun(run, err);
+			}
 		}
 	}
 
 	// ---- The trampoline -------------------------------------------------
 
 	private readonly _drive = (): void => {
-		if (this._inDrive) { return; }
+		if (this._inDrive) {
+			return;
+		}
 		this._inDrive = true;
 		try {
 			while (true) {
 				const outcome = this._step();
-				if (outcome === 'quiesce') { return; }
-				if (outcome === 'park') { this._park(); return; }
+				if (outcome === 'quiesce') {
+					return;
+				}
+				if (outcome === 'park') {
+					this._park();
+					return;
+				}
 
 				// 'progress': read the next event so the embedding can pick a
 				// per-event primitive. If there is none, loop and let the next
 				// `_step` decide between 'park' and 'quiesce'.
 				const next = this._clock.peekNext();
-				if (next === undefined) { continue; }
+				if (next === undefined) {
+					continue;
+				}
 
 				const choice = this._embedding(next, this._drive);
-				if (choice === 'cbScheduled') { return; }
+				if (choice === 'cbScheduled') {
+					return;
+				}
 				// 'continueSync': loop in place.
 			}
 		} finally {
@@ -321,7 +364,9 @@ export class VirtualTimeProcessor extends Disposable {
 	}
 
 	private _wake(): void {
-		if (this._disposed) { return; }
+		if (this._disposed) {
+			return;
+		}
 		this._unpark();
 		// Re-enter the trampoline on a host macrotask, NOT a microtask. This:
 		//  - coalesces multiple wake() calls in the same tick,
@@ -341,7 +386,9 @@ export class VirtualTimeProcessor extends Disposable {
 
 	private _settleFinishedRuns(): void {
 		for (const run of [...this._runs.keys()]) {
-			if (run.settled) { continue; }
+			if (run.settled) {
+				continue;
+			}
 			const status = run.evaluate(this._clock, this._executedTotal, () => this._buildOverflow(run));
 			if (status === 'done') {
 				this._settleRun(run);
@@ -353,7 +400,9 @@ export class VirtualTimeProcessor extends Disposable {
 
 	private _settleRun(run: Run, error?: Error): void {
 		const cleanup = this._runs.get(run);
-		if (!cleanup) { return; }
+		if (!cleanup) {
+			return;
+		}
 		this._runs.delete(run);
 		cleanup.dispose();
 		run.settle(error);
@@ -363,15 +412,15 @@ export class VirtualTimeProcessor extends Disposable {
 		const local = this._executedTotal - run.executedAtStart;
 		return new Error(
 			`[VirtualTimeProcessor] Run #${run.id} exceeded maxEvents (${run.maxEvents}) — ` +
-			`executed ${local} virtual event(s) and the queue is still not empty.`
+				`executed ${local} virtual event(s) and the queue is still not empty.`
 		);
 	}
 
 	private _buildDepthOverflow(run: Run, depth: number): Error {
 		return new Error(
 			`[VirtualTimeProcessor] Run #${run.id} exceeded maxTraceDepth (${run.options.maxTraceDepth}) — ` +
-			`next event has trace depth ${depth}. ` +
-			`This usually indicates a runaway self-rescheduling timer.`
+				`next event has trace depth ${depth}. ` +
+				`This usually indicates a runaway self-rescheduling timer.`
 		);
 	}
 
@@ -379,6 +428,8 @@ export class VirtualTimeProcessor extends Disposable {
 		this._disposed = true;
 		this._unpark();
 		const err = new Error('VirtualTimeProcessor disposed');
-		for (const run of [...this._runs.keys()]) { this._settleRun(run, err); }
+		for (const run of [...this._runs.keys()]) {
+			this._settleRun(run, err);
+		}
 	}
 }

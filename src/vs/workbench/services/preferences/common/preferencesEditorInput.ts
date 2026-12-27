@@ -16,10 +16,13 @@ import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorIn
 import { getDefaultSettingsResource, IPreferencesService, ISettingsEditorOptions } from './preferences.js';
 import { Settings2EditorModel } from './preferencesModels.js';
 
-const SettingsEditorIcon = registerIcon('settings-editor-label-icon', Codicon.settings, nls.localize('settingsEditorLabelIcon', 'Icon of the settings editor label.'));
+const SettingsEditorIcon = registerIcon(
+	'settings-editor-label-icon',
+	Codicon.settings,
+	nls.localize('settingsEditorLabelIcon', 'Icon of the settings editor label.')
+);
 
 export class SettingsEditor2Input extends EditorInput {
-
 	static readonly ID: string = 'workbench.input.settings2';
 	private readonly _settingsModel: Settings2EditorModel;
 
@@ -28,9 +31,7 @@ export class SettingsEditor2Input extends EditorInput {
 		path: `settingseditor`
 	});
 
-	constructor(
-		@IPreferencesService _preferencesService: IPreferencesService,
-	) {
+	constructor(@IPreferencesService _preferencesService: IPreferencesService) {
 		super();
 
 		this._settingsModel = _preferencesService.createSettings2EditorModel();
@@ -45,7 +46,7 @@ export class SettingsEditor2Input extends EditorInput {
 	}
 
 	override getName(): string {
-		return nls.localize('settingsEditor2InputName', "Settings");
+		return nls.localize('settingsEditor2InputName', 'Settings');
 	}
 
 	override getIcon(): ThemeIcon {
@@ -63,10 +64,13 @@ export class SettingsEditor2Input extends EditorInput {
 	}
 }
 
-const PreferencesEditorIcon = registerIcon('preferences-editor-label-icon', Codicon.settings, nls.localize('preferencesEditorLabelIcon', 'Icon of the preferences editor label.'));
+const PreferencesEditorIcon = registerIcon(
+	'preferences-editor-label-icon',
+	Codicon.settings,
+	nls.localize('preferencesEditorLabelIcon', 'Icon of the preferences editor label.')
+);
 
 export class PreferencesEditorInput extends EditorInput {
-
 	static readonly ID: string = 'workbench.input.preferences';
 
 	readonly resource: URI = URI.from({
@@ -83,7 +87,7 @@ export class PreferencesEditorInput extends EditorInput {
 	}
 
 	override getName(): string {
-		return nls.localize('preferencesEditorInputName', "Preferences");
+		return nls.localize('preferencesEditorInputName', 'Preferences');
 	}
 
 	override getIcon(): ThemeIcon {
@@ -101,7 +105,6 @@ export class PreferencesEditorInput extends EditorInput {
  * registration of the editor resolver.
  */
 export class SplitSettingsEditorInput extends SideBySideEditorInput {
-
 	/**
 	 * The editor id of the split settings editor registration. Kept at its
 	 * historical value so that existing editor associations continue to match.
@@ -126,9 +129,11 @@ export class SplitSettingsEditorInput extends SideBySideEditorInput {
 		}
 
 		const options: ISettingsEditorOptions | undefined = otherInput.options;
-		return options?.override === SplitSettingsEditorInput.EDITOR_ID &&
+		return (
+			options?.override === SplitSettingsEditorInput.EDITOR_ID &&
 			options.target !== undefined &&
 			isEqual(otherInput.resource, this.primary.resource) &&
-			isEqual(getDefaultSettingsResource(options.target), this.secondary.resource);
+			isEqual(getDefaultSettingsResource(options.target), this.secondary.resource)
+		);
 	}
 }

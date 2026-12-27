@@ -76,7 +76,11 @@ export class GitHubEnvironmentSharingError extends Error {
 	/** Present for {@link GitHubEnvironmentSharingFailureReason} `fileSystemRoot` and `projectFolder`. */
 	readonly fileErrorCode: FileSystemProviderErrorCode | undefined;
 
-	constructor(message: string, readonly reason: GitHubEnvironmentSharingFailureReason, options?: { readonly cause?: unknown; readonly diagnostic?: IConnectionDiagnosticError; readonly fileErrorCode?: FileSystemProviderErrorCode }) {
+	constructor(
+		message: string,
+		readonly reason: GitHubEnvironmentSharingFailureReason,
+		options?: { readonly cause?: unknown; readonly diagnostic?: IConnectionDiagnosticError; readonly fileErrorCode?: FileSystemProviderErrorCode }
+	) {
 		super(message, { cause: options?.cause });
 		this.diagnostic = options?.diagnostic;
 		this.fileErrorCode = options?.fileErrorCode;

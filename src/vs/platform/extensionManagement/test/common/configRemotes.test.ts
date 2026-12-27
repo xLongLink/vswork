@@ -8,26 +8,18 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { getDomainsOfRemotes, getRemotes } from '../../common/configRemotes.js';
 
 suite('Config Remotes', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	const allowedDomains = [
-		'github.com',
-		'github2.com',
-		'github3.com',
-		'example.com',
-		'example2.com',
-		'example3.com',
-		'server.org',
-		'server2.org',
-	];
+	const allowedDomains = ['github.com', 'github2.com', 'github3.com', 'example.com', 'example2.com', 'example3.com', 'server.org', 'server2.org'];
 
 	test('HTTPS remotes', function () {
 		assert.deepStrictEqual(getDomainsOfRemotes(remote('https://github.com/microsoft/vscode.git'), allowedDomains), ['github.com']);
 		assert.deepStrictEqual(getDomainsOfRemotes(remote('https://git.example.com/gitproject.git'), allowedDomains), ['example.com']);
 		assert.deepStrictEqual(getDomainsOfRemotes(remote('https://username@github2.com/username/repository.git'), allowedDomains), ['github2.com']);
 		assert.deepStrictEqual(getDomainsOfRemotes(remote('https://username:password@github3.com/username/repository.git'), allowedDomains), ['github3.com']);
-		assert.deepStrictEqual(getDomainsOfRemotes(remote('https://username:password@example2.com:1234/username/repository.git'), allowedDomains), ['example2.com']);
+		assert.deepStrictEqual(getDomainsOfRemotes(remote('https://username:password@example2.com:1234/username/repository.git'), allowedDomains), [
+			'example2.com'
+		]);
 		assert.deepStrictEqual(getDomainsOfRemotes(remote('https://example3.com:1234/username/repository.git'), allowedDomains), ['example3.com']);
 	});
 
@@ -61,7 +53,9 @@ suite('Config Remotes', () => {
 		assert.deepStrictEqual(getRemotes(remote('https://git.example.com/gitproject.git')), ['git.example.com/gitproject.git']);
 		assert.deepStrictEqual(getRemotes(remote('https://username@github2.com/username/repository.git')), ['github2.com/username/repository.git']);
 		assert.deepStrictEqual(getRemotes(remote('https://username:password@github3.com/username/repository.git')), ['github3.com/username/repository.git']);
-		assert.deepStrictEqual(getRemotes(remote('https://username:password@example2.com:1234/username/repository.git')), ['example2.com/username/repository.git']);
+		assert.deepStrictEqual(getRemotes(remote('https://username:password@example2.com:1234/username/repository.git')), [
+			'example2.com/username/repository.git'
+		]);
 		assert.deepStrictEqual(getRemotes(remote('https://example3.com:1234/username/repository.git')), ['example3.com/username/repository.git']);
 
 		// Strip .git
@@ -69,16 +63,30 @@ suite('Config Remotes', () => {
 		assert.deepStrictEqual(getRemotes(remote('https://git.example.com/gitproject.git'), true), ['git.example.com/gitproject']);
 		assert.deepStrictEqual(getRemotes(remote('https://username@github2.com/username/repository.git'), true), ['github2.com/username/repository']);
 		assert.deepStrictEqual(getRemotes(remote('https://username:password@github3.com/username/repository.git'), true), ['github3.com/username/repository']);
-		assert.deepStrictEqual(getRemotes(remote('https://username:password@example2.com:1234/username/repository.git'), true), ['example2.com/username/repository']);
+		assert.deepStrictEqual(getRemotes(remote('https://username:password@example2.com:1234/username/repository.git'), true), [
+			'example2.com/username/repository'
+		]);
 		assert.deepStrictEqual(getRemotes(remote('https://example3.com:1234/username/repository.git'), true), ['example3.com/username/repository']);
 
 		// Compare Striped .git with no .git
 		assert.deepStrictEqual(getRemotes(remote('https://github.com/microsoft/vscode.git'), true), getRemotes(remote('https://github.com/microsoft/vscode')));
 		assert.deepStrictEqual(getRemotes(remote('https://git.example.com/gitproject.git'), true), getRemotes(remote('https://git.example.com/gitproject')));
-		assert.deepStrictEqual(getRemotes(remote('https://username@github2.com/username/repository.git'), true), getRemotes(remote('https://username@github2.com/username/repository')));
-		assert.deepStrictEqual(getRemotes(remote('https://username:password@github3.com/username/repository.git'), true), getRemotes(remote('https://username:password@github3.com/username/repository')));
-		assert.deepStrictEqual(getRemotes(remote('https://username:password@example2.com:1234/username/repository.git'), true), getRemotes(remote('https://username:password@example2.com:1234/username/repository')));
-		assert.deepStrictEqual(getRemotes(remote('https://example3.com:1234/username/repository.git'), true), getRemotes(remote('https://example3.com:1234/username/repository')));
+		assert.deepStrictEqual(
+			getRemotes(remote('https://username@github2.com/username/repository.git'), true),
+			getRemotes(remote('https://username@github2.com/username/repository'))
+		);
+		assert.deepStrictEqual(
+			getRemotes(remote('https://username:password@github3.com/username/repository.git'), true),
+			getRemotes(remote('https://username:password@github3.com/username/repository'))
+		);
+		assert.deepStrictEqual(
+			getRemotes(remote('https://username:password@example2.com:1234/username/repository.git'), true),
+			getRemotes(remote('https://username:password@example2.com:1234/username/repository'))
+		);
+		assert.deepStrictEqual(
+			getRemotes(remote('https://example3.com:1234/username/repository.git'), true),
+			getRemotes(remote('https://example3.com:1234/username/repository'))
+		);
 	});
 
 	test('SSH remotes to be hashed', function () {
@@ -130,5 +138,4 @@ suite('Config Remotes', () => {
 	fetch = +refs/heads/*:refs/remotes/origin/*
 `;
 	}
-
 });

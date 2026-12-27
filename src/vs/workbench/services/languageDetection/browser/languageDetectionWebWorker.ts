@@ -43,12 +43,19 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
 		this._workerTextModelSyncServer.bindToServer(workerServer);
 	}
 
-	public async $detectLanguage(uri: string, langBiases: Record<string, number> | undefined, preferHistory: boolean, supportedLangs?: string[]): Promise<string | undefined> {
+	public async $detectLanguage(
+		uri: string,
+		langBiases: Record<string, number> | undefined,
+		preferHistory: boolean,
+		supportedLangs?: string[]
+	): Promise<string | undefined> {
 		const languages: string[] = [];
 		const confidences: number[] = [];
 		const stopWatch = new StopWatch();
 		const documentTextSample = this.getTextForDetection(uri);
-		if (!documentTextSample) { return; }
+		if (!documentTextSample) {
+			return;
+		}
 
 		const neuralResolver = async () => {
 			for await (const language of this.detectLanguagesImpl(documentTextSample)) {
@@ -74,14 +81,22 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
 
 		if (preferHistory) {
 			const history = await historicalResolver();
-			if (history) { return history; }
+			if (history) {
+				return history;
+			}
 			const neural = await neuralResolver();
-			if (neural) { return neural; }
+			if (neural) {
+				return neural;
+			}
 		} else {
 			const neural = await neuralResolver();
-			if (neural) { return neural; }
+			if (neural) {
+				return neural;
+			}
 			const history = await historicalResolver();
-			if (history) { return history; }
+			if (history) {
+				return history;
+			}
 		}
 
 		return undefined;
@@ -89,7 +104,9 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
 
 	private getTextForDetection(uri: string): string | undefined {
 		const editorModel = this._workerTextModelSyncServer.getModel(uri);
-		if (!editorModel) { return; }
+		if (!editorModel) {
+			return;
+		}
 
 		const end = editorModel.positionAt(10000);
 		const content = editorModel.getValueInRange({
@@ -110,7 +127,7 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
 		}
 		const uri: string = await this._host.$getRegexpModelUri();
 		try {
-			this._regexpModel = await importAMDNodeModule(uri, '') as RegexpModel;
+			this._regexpModel = (await importAMDNodeModule(uri, '')) as RegexpModel;
 			return this._regexpModel;
 		} catch (e) {
 			this._regexpLoadFailed = true;
@@ -121,7 +138,9 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
 
 	private async runRegexpModel(content: string, langBiases: Record<string, number>, supportedLangs?: string[]): Promise<string | undefined> {
 		const regexpModel = await this.getRegexpModel();
-		if (!regexpModel) { return; }
+		if (!regexpModel) {
+			return;
+		}
 
 		if (supportedLangs?.length) {
 			// When using supportedLangs, normally computed biases are too extreme. Just use a "bitmask" of sorts.
@@ -144,7 +163,7 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
 		}
 
 		const uri: string = await this._host.$getIndexJsUri();
-		const { ModelOperations } = await importAMDNodeModule(uri, '') as typeof import('@vscode/vscode-languagedetection');
+		const { ModelOperations } = (await importAMDNodeModule(uri, '')) as typeof import('@vscode/vscode-languagedetection');
 		this._modelOperations = new ModelOperations({
 			modelJsonLoaderFunc: async () => {
 				const response = await fetch(await this._host.$getModelJsonUri());
@@ -214,12 +233,11 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
 
 			default:
 				break;
-
 		}
 		return modelResult;
 	}
 
-	private async * detectLanguagesImpl(content: string): AsyncGenerator<ModelResult, void, unknown> {
+	private async *detectLanguagesImpl(content: string): AsyncGenerator<ModelResult, void, unknown> {
 		if (this._loadFailed) {
 			return;
 		}
@@ -241,9 +259,7 @@ export class LanguageDetectionWorker implements ILanguageDetectionWorker {
 			console.warn(e);
 		}
 
-		if (!modelResults
-			|| modelResults.length === 0
-			|| modelResults[0].confidence < LanguageDetectionWorker.expectedRelativeConfidence) {
+		if (!modelResults || modelResults.length === 0 || modelResults[0].confidence < LanguageDetectionWorker.expectedRelativeConfidence) {
 			return;
 		}
 

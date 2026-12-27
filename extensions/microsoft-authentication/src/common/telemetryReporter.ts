@@ -30,10 +30,7 @@ export class MicrosoftAuthenticationTelemetryReporter implements IExperimentatio
 
 	postEvent(eventName: string, props: Map<string, string>): void {
 		const eventProperties: TelemetryEventProperties = { ...this.sharedProperties, ...Object.fromEntries(props) };
-		this._telemetryReporter.sendTelemetryEvent(
-			eventName,
-			eventProperties
-		);
+		this._telemetryReporter.sendTelemetryEvent(eventName, eventProperties);
 	}
 
 	sendActivatedWithMsalNoBrokerEvent(): void {
@@ -53,7 +50,7 @@ export class MicrosoftAuthenticationTelemetryReporter implements IExperimentatio
 		*/
 		this._telemetryReporter.sendTelemetryEvent('login', {
 			// Get rid of guids from telemetry.
-			scopes: JSON.stringify(this._scrubGuids(scopes)),
+			scopes: JSON.stringify(this._scrubGuids(scopes))
 		});
 	}
 	sendLoginFailedEvent(): void {
@@ -104,7 +101,7 @@ export class MicrosoftAuthenticationTelemetryReporter implements IExperimentatio
 			errorMessage,
 			errorName,
 			errorCode,
-			errorCorrelationId,
+			errorCorrelationId
 		});
 	}
 
@@ -183,7 +180,7 @@ export class MicrosoftSovereignCloudAuthenticationTelemetryReporter extends Micr
 		*/
 		this._telemetryReporter.sendTelemetryEvent('loginMicrosoftSovereignCloud', {
 			// Get rid of guids from telemetry.
-			scopes: JSON.stringify(this._scrubGuids(scopes)),
+			scopes: JSON.stringify(this._scrubGuids(scopes))
 		});
 	}
 	override sendLoginFailedEvent(): void {

@@ -18,7 +18,17 @@ import { IWorkbenchLocalMcpServer } from '../../../../services/mcp/common/mcpWor
 import { getMcpServerMapping } from '../mcpConfigFileUtils.js';
 import { mcpConfigurationSection } from '../mcpConfiguration.js';
 import { IMcpRegistry } from '../mcpRegistryTypes.js';
-import { getMcpCollectionProvenance, IMcpConfigPath, IMcpWorkbenchService, MCP_CONFIGURATION_COLLECTION_ID_PREFIX, McpCollectionDefinition, McpCollectionSortOrder, McpServerDefinition, McpServerLaunch, McpServerTrust } from '../mcpTypes.js';
+import {
+	getMcpCollectionProvenance,
+	IMcpConfigPath,
+	IMcpWorkbenchService,
+	MCP_CONFIGURATION_COLLECTION_ID_PREFIX,
+	McpCollectionDefinition,
+	McpCollectionSortOrder,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpServerTrust
+} from '../mcpTypes.js';
 import { IMcpDiscovery } from './mcpDiscovery.js';
 
 interface CollectionState extends IDisposable {
@@ -27,7 +37,6 @@ interface CollectionState extends IDisposable {
 }
 
 export class InstalledMcpServersDiscovery extends Disposable implements IMcpDiscovery {
-
 	readonly fromGallery = true;
 	private readonly collections = this._register(new DisposableMap<string, CollectionState>());
 
@@ -35,7 +44,7 @@ export class InstalledMcpServersDiscovery extends Disposable implements IMcpDisc
 		@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService,
 		@IMcpRegistry private readonly mcpRegistry: IMcpRegistry,
 		@ITextModelService private readonly textModelService: ITextModelService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 	}
@@ -63,13 +72,15 @@ export class InstalledMcpServersDiscovery extends Disposable implements IMcpDisc
 	private async sync(): Promise<void> {
 		try {
 			const collections = new Map<string, [IMcpConfigPath | undefined, McpServerDefinition[]]>();
-			const mcpConfigPathInfos = new ResourceMap<Promise<IMcpConfigPath & { locations: Map<string, Location> } | undefined>>();
+			const mcpConfigPathInfos = new ResourceMap<Promise<(IMcpConfigPath & { locations: Map<string, Location> }) | undefined>>();
 			for (const server of this.mcpWorkbenchService.getEnabledLocalMcpServers()) {
 				let mcpConfigPathPromise = mcpConfigPathInfos.get(server.mcpResource);
 				if (!mcpConfigPathPromise) {
 					mcpConfigPathPromise = (async (local: IWorkbenchLocalMcpServer) => {
 						const mcpConfigPath = this.mcpWorkbenchService.getMcpConfigPath(local);
-						const locations = mcpConfigPath?.uri ? await this.getServerIdMapping(mcpConfigPath?.uri, mcpConfigPath.section ? [...mcpConfigPath.section, 'servers'] : ['servers']) : new Map();
+						const locations = mcpConfigPath?.uri
+							? await this.getServerIdMapping(mcpConfigPath?.uri, mcpConfigPath.section ? [...mcpConfigPath.section, 'servers'] : ['servers'])
+							: new Map();
 						return mcpConfigPath ? { ...mcpConfigPath, locations } : undefined;
 					})(server);
 					mcpConfigPathInfos.set(server.mcpResource, mcpConfigPathPromise);
@@ -103,7 +114,7 @@ export class InstalledMcpServersDiscovery extends Disposable implements IMcpDisc
 					variableReplacement: {
 						folder: mcpConfigPath?.workspaceFolder,
 						section: mcpConfigurationSection,
-						target: mcpConfigPath?.target ?? ConfigurationTarget.USER,
+						target: mcpConfigPath?.target ?? ConfigurationTarget.USER
 					},
 					devMode: config.dev,
 					version: config.version,
@@ -129,19 +140,21 @@ export class InstalledMcpServersDiscovery extends Disposable implements IMcpDisc
 					label: mcpConfigPath?.label ?? '',
 					order: mcpConfigPath?.order ?? McpCollectionSortOrder.User,
 					presentation: {
-						origin: mcpConfigPath?.uri,
+						origin: mcpConfigPath?.uri
 					},
 					remoteAuthority: mcpConfigPath?.remoteAuthority ?? null,
 					serverDefinitions: newServerDefinitions,
 					trustBehavior: McpServerTrust.Kind.Trusted,
 					configTarget: mcpConfigPath?.target ?? ConfigurationTarget.USER,
-					scope: mcpConfigPath?.scope ?? StorageScope.PROFILE,
+					scope: mcpConfigPath?.scope ?? StorageScope.PROFILE
 				};
 				const existingCollection = this.collections.get(id);
 
 				const collectionDefinitionsChanged = existingCollection ? !McpCollectionDefinition.equals(existingCollection.definition, newCollection) : true;
 				if (!collectionDefinitionsChanged) {
-					const serverDefinitionsChanged = existingCollection ? !equals(existingCollection.definition.serverDefinitions.get(), newCollection.serverDefinitions.get(), McpServerDefinition.equals) : true;
+					const serverDefinitionsChanged = existingCollection
+						? !equals(existingCollection.definition.serverDefinitions.get(), newCollection.serverDefinitions.get(), McpServerDefinition.equals)
+						: true;
 					if (serverDefinitionsChanged) {
 						existingCollection?.serverDefinitions.set(serverDefinitions, undefined);
 					}
@@ -156,7 +169,6 @@ export class InstalledMcpServersDiscovery extends Disposable implements IMcpDisc
 					dispose: () => disposable.dispose()
 				});
 			}
-
 		} catch (error) {
 			this.logService.error(error);
 		}

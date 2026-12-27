@@ -50,14 +50,14 @@ suite('ChatSessionOperationLog', () => {
 	function createTestSchema() {
 		const itemSchema = Adapt.object<TestItem, TestItem>({
 			id: Adapt.t(i => i.id, Adapt.key()),
-			value: Adapt.t(i => i.value, Adapt.value()),
+			value: Adapt.t(i => i.value, Adapt.value())
 		});
 
 		return Adapt.object<TestObject, TestObject>({
 			name: Adapt.t(o => o.name, Adapt.value()),
 			count: Adapt.t(o => o.count, Adapt.value()),
 			items: Adapt.t(o => o.items, Adapt.array(itemSchema)),
-			metadata: Adapt.v(o => o.metadata, equals),
+			metadata: Adapt.v(o => o.metadata, equals)
 		});
 	}
 
@@ -93,10 +93,14 @@ suite('ChatSessionOperationLog', () => {
 
 		const model = store.add(instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
 		const text = 'Create a plan';
-		const request = model.addRequest({
-			text,
-			parts: [new ChatRequestTextPart(new OffsetRange(0, text.length), new Range(1, 1, 1, text.length + 1), text)],
-		}, { variables: [] }, 0);
+		const request = model.addRequest(
+			{
+				text,
+				parts: [new ChatRequestTextPart(new OffsetRange(0, text.length), new Range(1, 1, 1, text.length + 1), text)]
+			},
+			{ variables: [] },
+			0
+		);
 		const review = new ChatPlanReviewData('Plan summary', 'Generated summary', [{ label: 'Approve' }], true);
 		model.acceptResponseProgress(request, review);
 
@@ -115,7 +119,7 @@ suite('ChatSessionOperationLog', () => {
 		assert.strictEqual(restoredReview.isOutdated, true);
 	});
 
-	test('persists the latest call\'s output separately from the whole-response total', () => {
+	test(`persists the latest call's output separately from the whole-response total`, () => {
 		const store = testDisposables.add(new DisposableStore());
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IStorageService, store.add(new TestStorageService()));
@@ -167,7 +171,7 @@ suite('ChatSessionOperationLog', () => {
 		test('object extracts and compares properties', () => {
 			const schema = Adapt.object<{ x: number; y: string }, { x: number; y: string }>({
 				x: Adapt.t(o => o.x, Adapt.value()),
-				y: Adapt.t(o => o.y, Adapt.value()),
+				y: Adapt.t(o => o.y, Adapt.value())
 			});
 
 			const extracted = schema.extract({ x: 1, y: 'test' });
@@ -176,10 +180,7 @@ suite('ChatSessionOperationLog', () => {
 		});
 
 		test('t composes getter with transform', () => {
-			const transform = Adapt.t(
-				(obj: { nested: { value: number } }) => obj.nested.value,
-				Adapt.value<number, number>()
-			);
+			const transform = Adapt.t((obj: { nested: { value: number } }) => obj.nested.value, Adapt.value<number, number>());
 
 			assert.strictEqual(transform.extract({ nested: { value: 42 } }), 42);
 		});
@@ -187,7 +188,7 @@ suite('ChatSessionOperationLog', () => {
 		test('differentiated uses separate extract and equals functions', () => {
 			const transform = Adapt.v<{ type: string; data: number }, string>(
 				obj => `${obj.type}:${obj.data}`,
-				(a, b) => a.split(':')[0] === b.split(':')[0], // compare only the type prefix
+				(a, b) => a.split(':')[0] === b.split(':')[0] // compare only the type prefix
 			);
 
 			const extracted = transform.extract({ type: 'test', data: 123 });
@@ -277,38 +278,38 @@ suite('ChatSessionOperationLog', () => {
 			type Item = { id: string; value: number[] };
 			const itemSchema = Adapt.object<Item, Item>({
 				id: Adapt.t(i => i.id, Adapt.key()),
-				value: Adapt.t(i => i.value, Adapt.array(Adapt.value())),
+				value: Adapt.t(i => i.value, Adapt.array(Adapt.value()))
 			});
 
 			type TestObject = { items: Item[] };
 			const schema = Adapt.object<TestObject, TestObject>({
-				items: Adapt.t(o => o.items, Adapt.array(itemSchema)),
+				items: Adapt.t(o => o.items, Adapt.array(itemSchema))
 			});
 
 			const adapter = new Adapt.ObjectMutationLog(schema);
 
 			adapter.createInitial({ items: [{ id: 'a', value: [1, 2] }] });
 
-
 			const result1 = adapter.write({ items: [{ id: 'a', value: [1, 2, 3] }] });
 			adapter.confirmWrite();
-			assert.deepStrictEqual(
-				JSON.parse(result1.data.toString().trim()),
-				{ kind: 2, k: ['items', 0, 'value'], v: [3] },
-			);
+			assert.deepStrictEqual(JSON.parse(result1.data.toString().trim()), { kind: 2, k: ['items', 0, 'value'], v: [3] });
 
 			const result2 = adapter.write({ items: [{ id: 'b', value: [1, 2, 3] }] });
-			assert.deepStrictEqual(
-				JSON.parse(result2.data.toString().trim()),
-				{ kind: 2, k: ['items'], i: 0, v: [{ id: 'b', value: [1, 2, 3] }] },
-			);
+			assert.deepStrictEqual(JSON.parse(result2.data.toString().trim()), { kind: 2, k: ['items'], i: 0, v: [{ id: 'b', value: [1, 2, 3] }] });
 		});
 
 		test('write detects array truncation', () => {
 			const schema = createTestSchema();
 			const adapter = new Adapt.ObjectMutationLog(schema);
 
-			const obj: TestObject = { name: 'test', count: 0, items: [{ id: 'a', value: 1 }, { id: 'b', value: 2 }] };
+			const obj: TestObject = {
+				name: 'test',
+				count: 0,
+				items: [
+					{ id: 'a', value: 1 },
+					{ id: 'b', value: 2 }
+				]
+			};
 			adapter.createInitial(obj);
 
 			const updated: TestObject = { ...obj, items: [obj.items[0]] };
@@ -328,14 +329,22 @@ suite('ChatSessionOperationLog', () => {
 			const obj: TestObject = {
 				name: 'test',
 				count: 0,
-				items: [{ id: 'a', value: 1 }, { id: 'b', value: 2 }, { id: 'c', value: 3 }]
+				items: [
+					{ id: 'a', value: 1 },
+					{ id: 'b', value: 2 },
+					{ id: 'c', value: 3 }
+				]
 			};
 			adapter.createInitial(obj);
 
 			// Modify middle item - key 'id' matches, so we recurse to set the 'value' property
 			const updated: TestObject = {
 				...obj,
-				items: [{ id: 'a', value: 1 }, { id: 'b', value: 999 }, { id: 'c', value: 3 }]
+				items: [
+					{ id: 'a', value: 1 },
+					{ id: 'b', value: 999 },
+					{ id: 'c', value: 3 }
+				]
 			};
 			const result = adapter.write(updated);
 
@@ -354,7 +363,7 @@ suite('ChatSessionOperationLog', () => {
 				{ kind: 0, v: initial },
 				{ kind: 1, k: ['count'], v: 5 },
 				{ kind: 2, k: ['items'], v: [{ id: 'a', value: 1 }] },
-				{ kind: 2, k: ['items'], v: [{ id: 'b', value: 2 }] },
+				{ kind: 2, k: ['items'], v: [{ id: 'b', value: 2 }] }
 			];
 			const logContent = entries.map(e => JSON.stringify(e)).join('\n') + '\n';
 
@@ -375,8 +384,15 @@ suite('ChatSessionOperationLog', () => {
 			const updates: TestObject[] = [
 				{ name: 'test', count: 1, items: [] },
 				{ name: 'test', count: 1, items: [{ id: 'a', value: 10 }] },
-				{ name: 'test', count: 2, items: [{ id: 'a', value: 10 }, { id: 'b', value: 20 }] },
-				{ name: 'test', count: 2, items: [{ id: 'a', value: 10 }] }, // Remove item
+				{
+					name: 'test',
+					count: 2,
+					items: [
+						{ id: 'a', value: 10 },
+						{ id: 'b', value: 20 }
+					]
+				},
+				{ name: 'test', count: 2, items: [{ id: 'a', value: 10 }] } // Remove item
 			];
 
 			const result = simulateFileRoundtrip(adapter, initial, updates);
@@ -404,7 +420,10 @@ suite('ChatSessionOperationLog', () => {
 			assert.strictEqual(result.op, 'replace');
 
 			// Verify the compacted log only has initial entry
-			const lines = result.data.toString().split('\n').filter(l => l.trim());
+			const lines = result.data
+				.toString()
+				.split('\n')
+				.filter(l => l.trim());
 			assert.strictEqual(lines.length, 1);
 			const entry = JSON.parse(lines[0]);
 			assert.strictEqual(entry.kind, 0); // EntryKind.Initial
@@ -437,9 +456,9 @@ suite('ChatSessionOperationLog', () => {
 					o => o.data,
 					Adapt.v<{ type: string; version: number }, string>(
 						obj => `${obj.type}:${obj.version}`,
-						(a, b) => a.split(':')[0] === b.split(':')[0], // compare only the type prefix
+						(a, b) => a.split(':')[0] === b.split(':')[0] // compare only the type prefix
 					)
-				),
+				)
 			});
 
 			const adapter = new Adapt.ObjectMutationLog(schema);
@@ -491,16 +510,19 @@ suite('ChatSessionOperationLog', () => {
 				items: SealedItem[];
 			}
 
-			const itemSchema = Adapt.object<SealedItem, SealedItem>({
-				id: Adapt.t(i => i.id, Adapt.key()),
-				value: Adapt.t(i => i.value, Adapt.value()),
-				isSealed: Adapt.t(i => i.isSealed, Adapt.value()),
-			}, {
-				sealed: (obj) => obj.isSealed,
-			});
+			const itemSchema = Adapt.object<SealedItem, SealedItem>(
+				{
+					id: Adapt.t(i => i.id, Adapt.key()),
+					value: Adapt.t(i => i.value, Adapt.value()),
+					isSealed: Adapt.t(i => i.isSealed, Adapt.value())
+				},
+				{
+					sealed: obj => obj.isSealed
+				}
+			);
 
 			const schema = Adapt.object<SealedTestObject, SealedTestObject>({
-				items: Adapt.t(o => o.items, Adapt.array(itemSchema)),
+				items: Adapt.t(o => o.items, Adapt.array(itemSchema))
 			});
 
 			const adapter = new Adapt.ObjectMutationLog(schema);
@@ -524,16 +546,19 @@ suite('ChatSessionOperationLog', () => {
 				items: SealedItem[];
 			}
 
-			const itemSchema = Adapt.object<SealedItem, SealedItem>({
-				id: Adapt.t(i => i.id, Adapt.key()),
-				value: Adapt.t(i => i.value, Adapt.value()),
-				isSealed: Adapt.t(i => i.isSealed, Adapt.value()),
-			}, {
-				sealed: (obj) => obj.isSealed,
-			});
+			const itemSchema = Adapt.object<SealedItem, SealedItem>(
+				{
+					id: Adapt.t(i => i.id, Adapt.key()),
+					value: Adapt.t(i => i.value, Adapt.value()),
+					isSealed: Adapt.t(i => i.isSealed, Adapt.value())
+				},
+				{
+					sealed: obj => obj.isSealed
+				}
+			);
 
 			const schema = Adapt.object<SealedTestObject, SealedTestObject>({
-				items: Adapt.t(o => o.items, Adapt.array(itemSchema)),
+				items: Adapt.t(o => o.items, Adapt.array(itemSchema))
 			});
 
 			const adapter = new Adapt.ObjectMutationLog(schema);
@@ -560,16 +585,19 @@ suite('ChatSessionOperationLog', () => {
 				items: SealedItem[];
 			}
 
-			const itemSchema = Adapt.object<SealedItem, SealedItem>({
-				id: Adapt.t(i => i.id, Adapt.key()),
-				value: Adapt.t(i => i.value, Adapt.value()),
-				isSealed: Adapt.t(i => i.isSealed, Adapt.value()),
-			}, {
-				sealed: (obj) => obj.isSealed,
-			});
+			const itemSchema = Adapt.object<SealedItem, SealedItem>(
+				{
+					id: Adapt.t(i => i.id, Adapt.key()),
+					value: Adapt.t(i => i.value, Adapt.value()),
+					isSealed: Adapt.t(i => i.isSealed, Adapt.value())
+				},
+				{
+					sealed: obj => obj.isSealed
+				}
+			);
 
 			const schema = Adapt.object<SealedTestObject, SealedTestObject>({
-				items: Adapt.t(o => o.items, Adapt.array(itemSchema)),
+				items: Adapt.t(o => o.items, Adapt.array(itemSchema))
 			});
 
 			const adapter = new Adapt.ObjectMutationLog(schema);
@@ -598,16 +626,19 @@ suite('ChatSessionOperationLog', () => {
 				items: SealedItem[];
 			}
 
-			const itemSchema = Adapt.object<SealedItem, SealedItem>({
-				id: Adapt.t(i => i.id, Adapt.key()),
-				value: Adapt.t(i => i.value, Adapt.value()),
-				isSealed: Adapt.t(i => i.isSealed, Adapt.value()),
-			}, {
-				sealed: (obj) => obj.isSealed,
-			});
+			const itemSchema = Adapt.object<SealedItem, SealedItem>(
+				{
+					id: Adapt.t(i => i.id, Adapt.key()),
+					value: Adapt.t(i => i.value, Adapt.value()),
+					isSealed: Adapt.t(i => i.isSealed, Adapt.value())
+				},
+				{
+					sealed: obj => obj.isSealed
+				}
+			);
 
 			const schema = Adapt.object<SealedTestObject, SealedTestObject>({
-				items: Adapt.t(o => o.items, Adapt.array(itemSchema)),
+				items: Adapt.t(o => o.items, Adapt.array(itemSchema))
 			});
 
 			const adapter = new Adapt.ObjectMutationLog(schema);
@@ -632,14 +663,14 @@ suite('ChatSessionOperationLog', () => {
 
 			const result = simulateFileRoundtrip(adapter, initial, [
 				{ name: 'test', count: 10, items: [], metadata: { tags: ['foo'] } },
-				{ name: 'test', count: undefined, items: [], metadata: undefined },
+				{ name: 'test', count: undefined, items: [], metadata: undefined }
 			]);
 			assert.deepStrictEqual(result, { name: 'test', count: undefined, items: [], metadata: undefined });
 
 			const result2 = simulateFileRoundtrip(adapter, initial, [
 				{ name: 'test', count: 10, items: [], metadata: { tags: ['foo'] } },
 				{ name: 'test', count: undefined, items: [], metadata: undefined },
-				{ name: 'test', count: 12, items: [], metadata: { tags: ['bar'] } },
+				{ name: 'test', count: 12, items: [], metadata: { tags: ['bar'] } }
 			]);
 			assert.deepStrictEqual(result2, { name: 'test', count: 12, items: [], metadata: { tags: ['bar'] } });
 		});
@@ -652,7 +683,7 @@ suite('ChatSessionOperationLog', () => {
 			const entries = [
 				{ kind: 0, v: initial },
 				{ kind: 3, k: ['metadata'] }, // Delete
-				{ kind: 1, k: ['metadata'], v: { tags: ['b', 'c'] } }, // Set to new value
+				{ kind: 1, k: ['metadata'], v: { tags: ['b', 'c'] } } // Set to new value
 			];
 			const logContent = entries.map(e => JSON.stringify(e)).join('\n') + '\n';
 
@@ -677,7 +708,7 @@ suite('ChatSessionOperationLog', () => {
 			const result2 = adapter.write({ ...obj, count: 2 });
 			assert.deepStrictEqual(
 				{ op: result2.op, entry: JSON.parse(result2.data.toString().trim()) },
-				{ op: 'replace', entry: { kind: 0, v: { name: 'test', count: 2, items: [] } } },
+				{ op: 'replace', entry: { kind: 0, v: { name: 'test', count: 2, items: [] } } }
 			);
 		});
 
@@ -695,7 +726,7 @@ suite('ChatSessionOperationLog', () => {
 			const result = adapter.write({ ...obj, count: 2 });
 			assert.deepStrictEqual(
 				{ op: result.op, entry: JSON.parse(result.data.toString().trim()) },
-				{ op: 'append', entry: { kind: 1, k: ['count'], v: 2 } },
+				{ op: 'append', entry: { kind: 1, k: ['count'], v: 2 } }
 			);
 		});
 
@@ -808,7 +839,7 @@ suite('ChatSessionOperationLog', () => {
 						throw new RangeError('Invalid string length');
 					}
 					return { content: 'recovered' };
-				},
+				}
 			};
 			const out = Adapt.stringifyEntryWithFallback(entry);
 			assert.strictEqual(calls, 2, 'should have been called twice (initial + retry)');
@@ -827,7 +858,7 @@ suite('ChatSessionOperationLog', () => {
 						throw new RangeError('Invalid string length');
 					}
 					return { content: big, label: 'ok' };
-				},
+				}
 			};
 			const out = Adapt.stringifyEntryWithFallback(entry);
 			const parsed = JSON.parse(out);
@@ -860,7 +891,7 @@ suite('ChatSessionOperationLog', () => {
 						throw new RangeError('Invalid string length');
 					}
 					return { huge: big, label: 'ok' };
-				},
+				}
 			};
 			const clone = Adapt.deepCloneWithFallback(value);
 			assert.strictEqual(calls, 2, 'should have been called twice (initial + retry)');
@@ -882,7 +913,7 @@ suite('ChatSessionOperationLog', () => {
 						throw new RangeError('Invalid string length');
 					}
 					return { dump: big, kept: 'meta' };
-				},
+				}
 			};
 			const transform = Adapt.value<typeof huge, { dump: string; kept: string }>((a, b) => a.dump === b.dump && a.kept === b.kept);
 			const extracted = transform.extract(huge);

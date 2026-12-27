@@ -13,7 +13,13 @@ import { IKeybindingService } from '../../../../../../../platform/keybinding/com
 import { ChatResponseResource } from '../../../../common/model/chatModel.js';
 import { IChatToolInvocation, ToolConfirmKind } from '../../../../common/chatService/chatService.js';
 import { ILanguageModelToolsConfirmationService } from '../../../../common/tools/languageModelToolsConfirmationService.js';
-import { ILanguageModelToolsService, IToolResultDataPart, IToolResultPromptTsxPart, IToolResultTextPart, stringifyPromptTsxPart } from '../../../../common/tools/languageModelToolsService.js';
+import {
+	ILanguageModelToolsService,
+	IToolResultDataPart,
+	IToolResultPromptTsxPart,
+	IToolResultTextPart,
+	stringifyPromptTsxPart
+} from '../../../../common/tools/languageModelToolsService.js';
 import { AcceptToolPostConfirmationActionId, SkipToolPostConfirmationActionId } from '../../../actions/chatToolActions.js';
 import { IChatCodeBlockInfo, IChatWidgetService } from '../../../chat.js';
 import { IChatToolRiskAssessmentService } from '../../../tools/chatToolRiskAssessmentService.js';
@@ -37,17 +43,26 @@ export class ChatToolPostExecuteConfirmationPart extends AbstractToolConfirmatio
 		@IChatWidgetService chatWidgetService: IChatWidgetService,
 		@ILanguageModelToolsService languageModelToolsService: ILanguageModelToolsService,
 		@ILanguageModelToolsConfirmationService private readonly confirmationService: ILanguageModelToolsConfirmationService,
-		@IChatToolRiskAssessmentService riskAssessmentService: IChatToolRiskAssessmentService,
+		@IChatToolRiskAssessmentService riskAssessmentService: IChatToolRiskAssessmentService
 	) {
-		super(toolInvocation, context, instantiationService, keybindingService, contextKeyService, chatWidgetService, languageModelToolsService, riskAssessmentService);
+		super(
+			toolInvocation,
+			context,
+			instantiationService,
+			keybindingService,
+			contextKeyService,
+			chatWidgetService,
+			languageModelToolsService,
+			riskAssessmentService
+		);
 		const subtitle = toolInvocation.pastTenseMessage || toolInvocation.invocationMessage;
 		this.render({
 			allowActionId: AcceptToolPostConfirmationActionId,
 			skipActionId: SkipToolPostConfirmationActionId,
-			allowLabel: localize('allow', "Allow Once"),
+			allowLabel: localize('allow', 'Allow Once'),
 			skipLabel: localize('skip.post', 'Skip Results'),
 			partType: 'chatToolPostConfirmation',
-			subtitle: typeof subtitle === 'string' ? subtitle : subtitle?.value,
+			subtitle: typeof subtitle === 'string' ? subtitle : subtitle?.value
 		});
 	}
 
@@ -64,7 +79,7 @@ export class ChatToolPostExecuteConfirmationPart extends AbstractToolConfirmatio
 	}
 
 	protected getTitle(): string {
-		return localize('approveToolResult', "Approve Tool Result");
+		return localize('approveToolResult', 'Approve Tool Result');
 	}
 
 	protected override additionalPrimaryActions() {
@@ -102,7 +117,10 @@ export class ChatToolPostExecuteConfirmationPart extends AbstractToolConfirmatio
 		return actions;
 	}
 
-	private createResultsDisplay(toolInvocation: IChatToolInvocation, contentForModel: (IToolResultPromptTsxPart | IToolResultTextPart | IToolResultDataPart)[]): HTMLElement {
+	private createResultsDisplay(
+		toolInvocation: IChatToolInvocation,
+		contentForModel: (IToolResultPromptTsxPart | IToolResultTextPart | IToolResultDataPart)[]
+	): HTMLElement {
 		const container = dom.$('.tool-postconfirm-display');
 
 		if (!contentForModel || contentForModel.length === 0) {
@@ -202,11 +220,7 @@ export class ChatToolPostExecuteConfirmationPart extends AbstractToolConfirmatio
 		}
 
 		if (parts.length > 0) {
-			const outputSubPart = this._register(this.instantiationService.createInstance(
-				ChatToolOutputContentSubPart,
-				this.context,
-				parts,
-			));
+			const outputSubPart = this._register(this.instantiationService.createInstance(ChatToolOutputContentSubPart, this.context, parts));
 
 			this._codeblocks.push(...outputSubPart.codeblocks);
 			outputSubPart.domNode.classList.add('tool-postconfirm-display');

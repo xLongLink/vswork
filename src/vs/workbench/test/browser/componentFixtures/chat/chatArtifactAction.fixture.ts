@@ -5,7 +5,10 @@
 
 import * as dom from '../../../../../base/browser/dom.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { AgentHostArtifactRequestMetaKey, AgentHostArtifactRunMetaKey } from '../../../../../platform/agentHost/common/meta/agentHostArtifactIntegrationMeta.js';
+import {
+	AgentHostArtifactRequestMetaKey,
+	AgentHostArtifactRunMetaKey
+} from '../../../../../platform/agentHost/common/meta/agentHostArtifactIntegrationMeta.js';
 import { MessageKind, Turn, TurnState } from '../../../../../platform/agentHost/common/state/sessionState.js';
 import { ArtifactRequestPresentation } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
 import { createTestArtifactRequestPresentation } from '../../../../../platform/artifactIntegrations/test/common/artifactIntegrationTestUtils.js';
@@ -18,37 +21,91 @@ const pullRequest = {
 	resource: 'https://github.com/microsoft/vscode/pull/338107',
 	label: 'microsoft/vscode#338107',
 	description: 'Add pull request artifact integration',
-	icon: { id: 'git-pull-request', colorId: chartsGreen },
+	icon: { id: 'git-pull-request', colorId: chartsGreen }
 };
 
 const checks: ArtifactRequestPresentation = {
-	version: 1, integrationLabel: 'GitHub Pull Requests', source: 'automation',
+	version: 1,
+	integrationLabel: 'GitHub Pull Requests',
+	source: 'automation',
 	action: { label: 'Fix CI', iconId: 'lightbulb' },
 	artifact: pullRequest,
-	details: [{
-		title: 'Checks', description: '1 of 5 checks passed; 3 failed; 1 in progress.',
-		availability: { kind: 'available' }, links: [], completeness: 'complete',
-		items: [
-			{ id: 'linux', label: 'Linux Unit Tests', description: 'Failed', icon: { id: 'error', colorId: 'errorForeground' }, resource: `${pullRequest.resource}/checks` },
-			{ id: 'macos', label: 'macOS Unit Tests', description: 'Failed', icon: { id: 'error', colorId: 'errorForeground' }, resource: `${pullRequest.resource}/checks` },
-			{ id: 'lint', label: 'Hygiene', description: 'Failed', icon: { id: 'error', colorId: 'errorForeground' }, resource: `${pullRequest.resource}/checks` },
-			{ id: 'windows', label: 'Windows Unit Tests', description: 'In progress', icon: { id: 'circle-large-outline', colorId: 'editorWarning.foreground' }, resource: `${pullRequest.resource}/checks` },
-			{ id: 'compile', label: 'Compile', description: 'Passed', icon: { id: 'pass', colorId: chartsGreen }, resource: `${pullRequest.resource}/checks` },
-		],
-	}],
+	details: [
+		{
+			title: 'Checks',
+			description: '1 of 5 checks passed; 3 failed; 1 in progress.',
+			availability: { kind: 'available' },
+			links: [],
+			completeness: 'complete',
+			items: [
+				{
+					id: 'linux',
+					label: 'Linux Unit Tests',
+					description: 'Failed',
+					icon: { id: 'error', colorId: 'errorForeground' },
+					resource: `${pullRequest.resource}/checks`
+				},
+				{
+					id: 'macos',
+					label: 'macOS Unit Tests',
+					description: 'Failed',
+					icon: { id: 'error', colorId: 'errorForeground' },
+					resource: `${pullRequest.resource}/checks`
+				},
+				{
+					id: 'lint',
+					label: 'Hygiene',
+					description: 'Failed',
+					icon: { id: 'error', colorId: 'errorForeground' },
+					resource: `${pullRequest.resource}/checks`
+				},
+				{
+					id: 'windows',
+					label: 'Windows Unit Tests',
+					description: 'In progress',
+					icon: { id: 'circle-large-outline', colorId: 'editorWarning.foreground' },
+					resource: `${pullRequest.resource}/checks`
+				},
+				{
+					id: 'compile',
+					label: 'Compile',
+					description: 'Passed',
+					icon: { id: 'pass', colorId: chartsGreen },
+					resource: `${pullRequest.resource}/checks`
+				}
+			]
+		}
+	]
 };
 
 const comments: ArtifactRequestPresentation = {
 	...checks,
 	action: { label: 'Address Comments', iconId: 'comment' },
-	details: [{
-		title: 'Comments', description: '2 unresolved review comments.',
-		availability: { kind: 'available' }, links: [], completeness: 'complete',
-		items: [
-			{ id: 'disposal', label: 'src/artifactDetails.ts:42', description: 'octocat: Dispose the details observation when the request finishes.', icon: { id: 'comment' }, resource: `${pullRequest.resource}#discussion_r1` },
-			{ id: 'history', label: 'src/artifactModel.ts:128', description: 'reviewer: Preserve the action snapshot when restoring a session.', icon: { id: 'comment' }, resource: `${pullRequest.resource}#discussion_r2` },
-		],
-	}],
+	details: [
+		{
+			title: 'Comments',
+			description: '2 unresolved review comments.',
+			availability: { kind: 'available' },
+			links: [],
+			completeness: 'complete',
+			items: [
+				{
+					id: 'disposal',
+					label: 'src/artifactDetails.ts:42',
+					description: 'octocat: Dispose the details observation when the request finishes.',
+					icon: { id: 'comment' },
+					resource: `${pullRequest.resource}#discussion_r1`
+				},
+				{
+					id: 'history',
+					label: 'src/artifactModel.ts:128',
+					description: 'reviewer: Preserve the action snapshot when restoring a session.',
+					icon: { id: 'comment' },
+					resource: `${pullRequest.resource}#discussion_r2`
+				}
+			]
+		}
+	]
 };
 
 const experiment = createTestArtifactRequestPresentation();
@@ -59,10 +116,12 @@ function message(presentation: ArtifactRequestPresentation, index: number): IFix
 		message: {
 			text: `${presentation.action.label} for ${presentation.artifact.resource}.\n\nUse the current session and preserve the existing permission settings.`,
 			origin: { kind: MessageKind.SystemNotification },
-			_meta: { [AgentHostArtifactRunMetaKey]: `run-${index}`, [AgentHostArtifactRequestMetaKey]: presentation },
+			_meta: { [AgentHostArtifactRunMetaKey]: `run-${index}`, [AgentHostArtifactRequestMetaKey]: presentation }
 		},
-		state: TurnState.Complete, responseParts: [], usage: undefined,
-		startedAt: '2026-09-30T15:33:00.000Z',
+		state: TurnState.Complete,
+		responseParts: [],
+		usage: undefined,
+		startedAt: '2026-09-30T15:33:00.000Z'
 	};
 	const request = turnsToHistory(URI.parse('fixture-host://session'), [turn], 'fixture-agent', 'fixture-host')[0];
 	if (request?.type !== 'request' || request.requestSource !== 'artifactIntegration' || !request.artifactRequest) {
@@ -71,16 +130,28 @@ function message(presentation: ArtifactRequestPresentation, index: number): IFix
 	return {
 		user: request.prompt,
 		isSystemInitiated: request.isSystemInitiated,
-		requestSource: request.requestSource, artifactRequest: request.artifactRequest, timestamp: request.timestamp,
-		assistant: [{ kind: 'markdown', text: 'I will investigate the reported state and make the necessary changes.' }],
+		requestSource: request.requestSource,
+		artifactRequest: request.artifactRequest,
+		timestamp: request.timestamp,
+		assistant: [{ kind: 'markdown', text: 'I will investigate the reported state and make the necessary changes.' }]
 	};
 }
 
-async function render(context: ComponentFixtureContext, presentations: readonly ArtifactRequestPresentation[], expanded = false, agentMessage = false, width = 720): Promise<void> {
+async function render(
+	context: ComponentFixtureContext,
+	presentations: readonly ArtifactRequestPresentation[],
+	expanded = false,
+	agentMessage = false,
+	width = 720
+): Promise<void> {
 	const messages = presentations.map(message);
 	await renderChatWidget(context, {
-		messages, width, height: expanded ? 620 : 500, listHeight: expanded ? 600 : 480,
-		inputVisible: false, responseFooterAction: true,
+		messages,
+		width,
+		height: expanded ? 620 : 500,
+		listHeight: expanded ? 600 : 480,
+		inputVisible: false,
+		responseFooterAction: true
 	});
 	const targetWindow = dom.getWindow(context.container);
 	await new Promise<void>(resolve => targetWindow.requestAnimationFrame(() => resolve()));
@@ -130,34 +201,46 @@ async function render(context: ComponentFixtureContext, presentations: readonly 
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	InChat: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => render(context, [checks, comments, experiment]),
-	}),
-	Checks: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => render(context, [checks], true),
-	}),
-	Comments: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => render(context, [comments], true),
-	}),
-	Experiment: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => render(context, [experiment], true),
-	}),
-	AgentMessage: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => render(context, [checks], true, true),
-	}),
-	Narrow: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => render(context, [createTestArtifactRequestPresentation({
-			source: 'manual',
-			artifact: { ...experiment.artifact, label: 'Experiment 42 - Ranking relevance across all search result categories' },
-		})], true, false, 380),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		InChat: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => render(context, [checks, comments, experiment])
+		}),
+		Checks: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => render(context, [checks], true)
+		}),
+		Comments: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => render(context, [comments], true)
+		}),
+		Experiment: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => render(context, [experiment], true)
+		}),
+		AgentMessage: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => render(context, [checks], true, true)
+		}),
+		Narrow: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context =>
+				render(
+					context,
+					[
+						createTestArtifactRequestPresentation({
+							source: 'manual',
+							artifact: { ...experiment.artifact, label: 'Experiment 42 - Ranking relevance across all search result categories' }
+						})
+					],
+					true,
+					false,
+					380
+				)
+		})
+	}
+);

@@ -25,7 +25,7 @@ import {
 	PullRequestReviewThread,
 	PullRequestSnapshot,
 	PullRequestSubscription,
-	PullRequestSubscriptionOptions,
+	PullRequestSubscriptionOptions
 } from './githubPullRequestService.js';
 import { GitHubRequestError, isSamlEnforcementError } from './githubTransport.js';
 import { EffectivePullRequestFragmentInterest, pullRequestOptionsForFragment, unionPullRequestInterests } from './pullRequestInterests.js';
@@ -51,9 +51,11 @@ function resourceErrorKind(error: unknown): string {
 }
 
 function dataInterestExpanded(left: EffectivePullRequestFragmentInterest, right: EffectivePullRequestFragmentInterest): boolean {
-	return !left.includeBodies && right.includeBodies === true
-		|| !left.requiredChecks && right.requiredChecks === true
-		|| !left.includeOptionalChecks && right.includeOptionalChecks === true;
+	return (
+		(!left.includeBodies && right.includeBodies === true) ||
+		(!left.requiredChecks && right.requiredChecks === true) ||
+		(!left.includeOptionalChecks && right.includeOptionalChecks === true)
+	);
 }
 
 export interface PullRequestPollingPolicy {
@@ -95,17 +97,10 @@ const defaultPollingPolicy: PullRequestPollingPolicy = {
 	mergeQueueVisible: 15_000,
 	mergeQueueBackground: 60_000,
 	failureBackoff: { immediateRetries: 0, base: 30_000, maximum: 300_000, jitter: 5_000 },
-	jitter: 5_000,
+	jitter: 5_000
 };
 
-const fragments: readonly PullRequestFragment[] = [
-	'core',
-	'topLevelComments',
-	'submittedReviews',
-	'reviewThreads',
-	'checks',
-	'mergeability',
-];
+const fragments: readonly PullRequestFragment[] = ['core', 'topLevelComments', 'submittedReviews', 'reviewThreads', 'checks', 'mergeability'];
 
 type AnyFragmentState =
 	| FragmentState<PullRequestCore>
@@ -124,8 +119,7 @@ interface IFragmentOperation {
 }
 
 class PullRequestResourceImpl implements PullRequestResource {
-
-	constructor(private readonly _entry: PullRequestEntry) { }
+	constructor(private readonly _entry: PullRequestEntry) {}
 
 	get ref(): PullRequestRef {
 		return this._entry.ref;
@@ -137,7 +131,6 @@ class PullRequestResourceImpl implements PullRequestResource {
 }
 
 class PullRequestEntry {
-
 	readonly resource = new PullRequestResourceImpl(this);
 	readonly snapshot: ISettableObservable<PullRequestSnapshot>;
 	readonly subscriptions = new Set<PullRequestSubscriptionImpl>();
@@ -157,7 +150,7 @@ class PullRequestEntry {
 
 	constructor(
 		readonly id: number,
-		ref: PullRequestRef,
+		ref: PullRequestRef
 	) {
 		this.ref = ref;
 		this.snapshot = observableValue(this, initialSnapshot(ref));
@@ -170,14 +163,13 @@ class PullRequestEntry {
 }
 
 class PullRequestSubscriptionImpl implements PullRequestSubscription {
-
 	private _disposed = false;
 
 	constructor(
 		readonly resource: PullRequestResource,
 		entry: PullRequestEntry,
 		private readonly _service: PullRequestResourceService,
-		options: PullRequestSubscriptionOptions,
+		options: PullRequestSubscriptionOptions
 	) {
 		this.entry = entry;
 		this.options = options;
@@ -193,11 +185,7 @@ class PullRequestSubscriptionImpl implements PullRequestSubscription {
 		this._service.updateSubscription(this, options);
 	}
 
-	refresh(
-		fragment?: PullRequestFragment,
-		token: CancellationToken = CancellationToken.None,
-		options?: PullRequestRefreshOptions,
-	): Promise<void> {
+	refresh(fragment?: PullRequestFragment, token: CancellationToken = CancellationToken.None, options?: PullRequestRefreshOptions): Promise<void> {
 		if (this._disposed) {
 			return Promise.reject(new Error('Pull request subscription has been disposed'));
 		}
@@ -214,7 +202,6 @@ class PullRequestSubscriptionImpl implements PullRequestSubscription {
 }
 
 export class PullRequestResourceService extends Disposable implements IPullRequestResources {
-
 	private readonly _entriesByKey = new Map<string, PullRequestEntry>();
 	private readonly _entries = new Set<PullRequestEntry>();
 	private readonly _dormant = new Map<number, PullRequestEntry>();
@@ -226,7 +213,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		private readonly _policy: PullRequestPollingPolicy = defaultPollingPolicy,
 		private readonly _credentials: IGitHubCredentials,
 		private readonly _queries: IPullRequestQuery,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		super();
 		this._scheduler = this._register(new PullRequestScheduler(scheduler));
@@ -254,7 +241,9 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		}
 		const subscription = new PullRequestSubscriptionImpl(entry.resource, entry, this, options);
 		entry.subscriptions.add(subscription);
-		this._logService.trace(`[PullRequestResourceService] Added subscription for ${formatPullRequestRef(entry.ref)} (entry ${entry.id}, subscriptions: ${entry.subscriptions.size})`);
+		this._logService.trace(
+			`[PullRequestResourceService] Added subscription for ${formatPullRequestRef(entry.ref)} (entry ${entry.id}, subscriptions: ${entry.subscriptions.size})`
+		);
 		this._updateEffectiveInterests(entry);
 		return subscription;
 	}
@@ -271,7 +260,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 				...current,
 				status: current.value ? 'stale' : 'missing',
 				complete: false,
-				error: undefined,
+				error: undefined
 			});
 			if (entry.subscriptions.size > 0 && entry.effective.has(fragment)) {
 				this._scheduleFragment(entry, fragment, this._clock.now());
@@ -291,7 +280,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		subscription: PullRequestSubscriptionImpl,
 		fragment: PullRequestFragment | undefined,
 		token: CancellationToken,
-		options?: PullRequestRefreshOptions,
+		options?: PullRequestRefreshOptions
 	): Promise<void> {
 		if (!subscription.entry.subscriptions.has(subscription)) {
 			throw new Error('Pull request subscription is no longer active');
@@ -305,9 +294,11 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		}
 		await this._refreshFragment(subscription.entry, 'core', token, options?.authoritative === true);
 		const entry = subscription.entry;
-		await Promise.all([...entry.effective.keys()]
-			.filter(candidate => candidate !== 'core')
-			.map(candidate => this._refreshFragment(entry, candidate, token, options?.authoritative === true)));
+		await Promise.all(
+			[...entry.effective.keys()]
+				.filter(candidate => candidate !== 'core')
+				.map(candidate => this._refreshFragment(entry, candidate, token, options?.authoritative === true))
+		);
 	}
 
 	removeSubscription(subscription: PullRequestSubscriptionImpl): void {
@@ -382,12 +373,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		}
 	}
 
-	private async _refreshFragment(
-		entry: PullRequestEntry,
-		fragment: PullRequestFragment,
-		token: CancellationToken,
-		authoritative = false,
-	): Promise<void> {
+	private async _refreshFragment(entry: PullRequestEntry, fragment: PullRequestFragment, token: CancellationToken, authoritative = false): Promise<void> {
 		entry = this._resolveEntry(entry);
 		if (entry.disposed || entry.subscriptions.size === 0 || !entry.effective.has(fragment)) {
 			return;
@@ -423,20 +409,12 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 			controller,
 			generation: fragmentGeneration,
 			interest,
-			promise: this._runFragmentFetch(
-				entry,
-				fragment,
-				interest,
-				entryGeneration,
-				fragmentGeneration,
-				headAtStart,
-				controller,
-			).finally(() => {
+			promise: this._runFragmentFetch(entry, fragment, interest, entryGeneration, fragmentGeneration, headAtStart, controller).finally(() => {
 				controller.dispose();
 				if (entry.operations.get(fragment) === operation) {
 					entry.operations.delete(fragment);
 				}
-			}),
+			})
 		};
 		entry.operations.set(fragment, operation);
 		await raceCancellationError(operation.promise, token);
@@ -449,12 +427,14 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		entryGeneration: number,
 		fragmentGeneration: number,
 		headAtStart: string | undefined,
-		controller: CancellationTokenSource,
+		controller: CancellationTokenSource
 	): Promise<void> {
 		let credential: GitHubCredential | undefined;
 		const startedAt = this._clock.now();
 		const reauthorizationsAtStart = entry.reauthorizations;
-		this._logService.trace(`[PullRequestResourceService] Refreshing ${fragment} for ${formatPullRequestRef(entry.ref)} (entry ${entry.id}, generation ${entryGeneration})`);
+		this._logService.trace(
+			`[PullRequestResourceService] Refreshing ${fragment} for ${formatPullRequestRef(entry.ref)} (entry ${entry.id}, generation ${entryGeneration})`
+		);
 		const lifetime = new DisposableStore();
 		try {
 			credential = await this._credentials.getCredential(controller.token);
@@ -471,9 +451,14 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 				fragment,
 				entry.ref,
 				entry.snapshot.get().core.value,
-				{ ...options, get priority() { return entry.effective.get(fragment)?.priority ?? interest.priority; } },
+				{
+					...options,
+					get priority() {
+						return entry.effective.get(fragment)?.priority ?? interest.priority;
+					}
+				},
 				credential,
-				cancellationToken,
+				cancellationToken
 			);
 			if (!this._canCommit(entry, fragment, entryGeneration, fragmentGeneration, credential, headAtStart)) {
 				if (!controller.token.isCancellationRequested && this._isFragmentActive(entry, fragment)) {
@@ -482,15 +467,23 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 				return;
 			}
 			const committedEntry = this._commitResult(entry, result);
-			this._logService.trace(`[PullRequestResourceService] Refreshed ${fragment} for ${formatPullRequestRef(committedEntry.ref)} in ${this._clock.now() - startedAt}ms (entry ${committedEntry.id}, generation ${committedEntry.generation})`);
+			this._logService.trace(
+				`[PullRequestResourceService] Refreshed ${fragment} for ${formatPullRequestRef(committedEntry.ref)} in ${this._clock.now() - startedAt}ms (entry ${committedEntry.id}, generation ${committedEntry.generation})`
+			);
 			committedEntry.failureCounts.delete(fragment);
 			this._scheduleNext(committedEntry, fragment, committedEntry.effective.get(fragment) ?? interest);
 		} catch (error) {
 			// GitHub refused a request sent before the credential was reauthorized, which may have lifted the refusal,
 			// so the fragment asks again instead of reporting it.
-			if (entry.reauthorizations !== reauthorizationsAtStart && isCredentialRefusal(error) && !controller.token.isCancellationRequested
-				&& this._canCommit(entry, fragment, entryGeneration, fragmentGeneration, credential, headAtStart)) {
-				this._logService.debug(`[PullRequestResourceService] Retrying ${fragment} for ${formatPullRequestRef(entry.ref)} refused before reauthorization`);
+			if (
+				entry.reauthorizations !== reauthorizationsAtStart &&
+				isCredentialRefusal(error) &&
+				!controller.token.isCancellationRequested &&
+				this._canCommit(entry, fragment, entryGeneration, fragmentGeneration, credential, headAtStart)
+			) {
+				this._logService.debug(
+					`[PullRequestResourceService] Retrying ${fragment} for ${formatPullRequestRef(entry.ref)} refused before reauthorization`
+				);
 				return this._runFragmentFetch(entry, fragment, interest, entryGeneration, fragmentGeneration, headAtStart, controller);
 			}
 			if (credential && sameAccount(credential.account, entry.ref)) {
@@ -500,10 +493,16 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 			if (canCommit) {
 				this._setError(entry, fragment, error);
 			}
-			this._logService.debug(`[PullRequestResourceService] Refresh ${fragment} for ${formatPullRequestRef(entry.ref)} ${controller.token.isCancellationRequested ? 'cancelled' : 'failed'} after ${this._clock.now() - startedAt}ms (${resourceErrorKind(error)})`);
+			this._logService.debug(
+				`[PullRequestResourceService] Refresh ${fragment} for ${formatPullRequestRef(entry.ref)} ${controller.token.isCancellationRequested ? 'cancelled' : 'failed'} after ${this._clock.now() - startedAt}ms (${resourceErrorKind(error)})`
+			);
 			if (canCommit && !controller.token.isCancellationRequested && this._isFragmentActive(entry, fragment)) {
 				this._scheduleAfterFailure(entry, fragment, interest, error);
-			} else if (credential?.cancellationToken.isCancellationRequested && !controller.token.isCancellationRequested && this._isFragmentActive(entry, fragment)) {
+			} else if (
+				credential?.cancellationToken.isCancellationRequested &&
+				!controller.token.isCancellationRequested &&
+				this._isFragmentActive(entry, fragment)
+			) {
 				this._scheduleFragment(entry, fragment, this._clock.now());
 			}
 			throw error;
@@ -518,12 +517,14 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		entryGeneration: number,
 		fragmentGeneration: number,
 		credential: GitHubCredential | undefined,
-		headAtStart: string | undefined,
+		headAtStart: string | undefined
 	): boolean {
-		if (entry.disposed
-			|| entry.generation !== entryGeneration
-			|| entry.fragmentGenerations.get(fragment) !== fragmentGeneration
-			|| credential?.cancellationToken.isCancellationRequested) {
+		if (
+			entry.disposed ||
+			entry.generation !== entryGeneration ||
+			entry.fragmentGenerations.get(fragment) !== fragmentGeneration ||
+			credential?.cancellationToken.isCancellationRequested
+		) {
 			return false;
 		}
 		return !isHeadFragment(fragment) || entry.snapshot.get().core.value?.headSha === headAtStart;
@@ -545,7 +546,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 				status: 'ready',
 				complete: true,
 				observedAt,
-				attemptedAt: observedAt,
+				attemptedAt: observedAt
 			});
 			if (result.value.state !== 'open') {
 				for (const fragment of entry.effective.keys()) {
@@ -599,7 +600,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 				status: current.value ? 'stale' : 'missing',
 				complete: false,
 				headSha: undefined,
-				error: undefined,
+				error: undefined
 			});
 			if (entry.effective.has(fragment)) {
 				this._scheduleFragment(entry, fragment, this._clock.now());
@@ -614,7 +615,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 			status: 'loading',
 			complete: false,
 			attemptedAt: toTimestamp(this._clock.now()),
-			error: undefined,
+			error: undefined
 		});
 	}
 
@@ -625,7 +626,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 			status: 'error',
 			complete: false,
 			attemptedAt: toTimestamp(this._clock.now()),
-			error: toFragmentError(error),
+			error: toFragmentError(error)
 		});
 	}
 
@@ -633,7 +634,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		this._publishSnapshot(entry, {
 			...withFragmentState(entry.snapshot.get(), fragment, state),
 			generation: entry.generation,
-			headGeneration: entry.headGeneration,
+			headGeneration: entry.headGeneration
 		});
 	}
 
@@ -648,7 +649,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 			this._setFragmentState(entry, fragment, {
 				...current,
 				status: current.value ? 'stale' : 'missing',
-				complete: false,
+				complete: false
 			});
 		}
 	}
@@ -667,7 +668,10 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		this._scheduler.schedule(this._fragmentTaskKey(entry, fragment), dueAt, () => {
 			void this._refreshFragment(entry, fragment, CancellationToken.None).catch(error => {
 				if (!entry.disposed && entry.subscriptions.size > 0) {
-					this._logService.warn(`[PullRequestResourceService] Failed to refresh ${fragment} for ${entry.ref.owner}/${entry.ref.repo}#${entry.ref.number}`, error);
+					this._logService.warn(
+						`[PullRequestResourceService] Failed to refresh ${fragment} for ${entry.ref.owner}/${entry.ref.repo}#${entry.ref.number}`,
+						error
+					);
 				}
 			});
 		});
@@ -685,7 +689,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		entry: PullRequestEntry,
 		fragment: PullRequestFragment,
 		interest: EffectivePullRequestFragmentInterest,
-		error: unknown,
+		error: unknown
 	): void {
 		const core = entry.snapshot.get().core.value;
 		// The pull request is final, but its SSO challenge can change or be resolved in the browser.
@@ -695,8 +699,10 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		if (error instanceof GitHubRequestError && error.kind === 'authentication') {
 			return;
 		}
-		if (error instanceof GitHubRequestError
-			&& (error.kind === 'notFound' || error.kind === 'validation' || error.kind === 'schema' || error.kind === 'rateLimit')) {
+		if (
+			error instanceof GitHubRequestError &&
+			(error.kind === 'notFound' || error.kind === 'validation' || error.kind === 'schema' || error.kind === 'rateLimit')
+		) {
 			this._scheduleNext(entry, fragment, interest);
 			return;
 		}
@@ -713,8 +719,11 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		const queued = !!entry.snapshot.get().mergeability.value?.mergeQueueEntryId;
 		switch (fragment) {
 			case 'core':
-				return queued ? this._mergeQueueDelay(visible, this._policy.coreVisible, this._policy.coreBackground)
-					: visible ? this._policy.coreVisible : this._policy.coreBackground;
+				return queued
+					? this._mergeQueueDelay(visible, this._policy.coreVisible, this._policy.coreBackground)
+					: visible
+						? this._policy.coreVisible
+						: this._policy.coreBackground;
 			case 'topLevelComments':
 			case 'submittedReviews':
 			case 'reviewThreads':
@@ -723,12 +732,17 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 				// An errored fragment carries no trustworthy pending signal.
 				const checks = entry.snapshot.get().checks;
 				return checks.status !== 'error' && checksPending(checks.value)
-					? visible ? this._policy.checksPendingVisible : this._policy.checksPendingBackground
+					? visible
+						? this._policy.checksPendingVisible
+						: this._policy.checksPendingBackground
 					: this._policy.checksBackstop;
 			}
 			case 'mergeability':
-				return queued ? this._mergeQueueDelay(visible, this._policy.mergeabilityVisible, this._policy.mergeabilityBackground)
-					: visible ? this._policy.mergeabilityVisible : this._policy.mergeabilityBackground;
+				return queued
+					? this._mergeQueueDelay(visible, this._policy.mergeabilityVisible, this._policy.mergeabilityBackground)
+					: visible
+						? this._policy.mergeabilityVisible
+						: this._policy.mergeabilityBackground;
 		}
 	}
 
@@ -750,12 +764,18 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 		switch (fragment) {
 			case 'topLevelComments':
 				if (snapshot.topLevelComments.value) {
-					this._setFragmentState(entry, fragment, { ...snapshot.topLevelComments, value: snapshot.topLevelComments.value.map(({ body, ...comment }) => comment) });
+					this._setFragmentState(entry, fragment, {
+						...snapshot.topLevelComments,
+						value: snapshot.topLevelComments.value.map(({ body, ...comment }) => comment)
+					});
 				}
 				break;
 			case 'submittedReviews':
 				if (snapshot.submittedReviews.value) {
-					this._setFragmentState(entry, fragment, { ...snapshot.submittedReviews, value: snapshot.submittedReviews.value.map(({ body, ...review }) => review) });
+					this._setFragmentState(entry, fragment, {
+						...snapshot.submittedReviews,
+						value: snapshot.submittedReviews.value.map(({ body, ...review }) => review)
+					});
 				}
 				break;
 			case 'reviewThreads':
@@ -764,8 +784,8 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 						...snapshot.reviewThreads,
 						value: snapshot.reviewThreads.value.map(thread => ({
 							...thread,
-							comments: thread.comments.map(({ body, ...comment }) => comment),
-						})),
+							comments: thread.comments.map(({ body, ...comment }) => comment)
+						}))
 					});
 				}
 				break;
@@ -778,10 +798,9 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 			return entry;
 		}
 		const canonicalRef = { ...entry.ref, owner, repo };
-		const aliases = [
-			pullRequestKey(canonicalRef),
-			core.repositoryId ? stablePullRequestKey(canonicalRef, core.repositoryId) : undefined,
-		].filter((key): key is string => key !== undefined);
+		const aliases = [pullRequestKey(canonicalRef), core.repositoryId ? stablePullRequestKey(canonicalRef, core.repositoryId) : undefined].filter(
+			(key): key is string => key !== undefined
+		);
 		let target = entry;
 		let merged = false;
 		for (const key of aliases) {
@@ -814,7 +833,9 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 			this._updateEffectiveInterests(entry);
 		}
 		if (refChanged || aliasAdded || merged) {
-			this._logService.debug(`[PullRequestResourceService] Canonicalized ${formatPullRequestRef(entry.ref)} (entry ${entry.id}, aliases: ${entry.keys.size})`);
+			this._logService.debug(
+				`[PullRequestResourceService] Canonicalized ${formatPullRequestRef(entry.ref)} (entry ${entry.id}, aliases: ${entry.keys.size})`
+			);
 			entry.generation++;
 			for (const fragment of entry.effective.keys()) {
 				if (fragment !== 'core') {
@@ -892,7 +913,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 							...current,
 							status: current.value ? 'stale' : 'missing',
 							complete: false,
-							error: undefined,
+							error: undefined
 						});
 						if (entry.subscriptions.size > 0 && entry.effective.has(fragment)) {
 							this._scheduleFragment(entry, fragment, this._clock.now());
@@ -928,8 +949,7 @@ export class PullRequestResourceService extends Disposable implements IPullReque
 
 	private _trimDormantEntries(): void {
 		while (this._dormant.size > this._policy.maximumDormantEntries) {
-			const oldest = [...this._dormant.values()]
-				.sort((left, right) => (left.dormantAt ?? 0) - (right.dormantAt ?? 0) || left.id - right.id)[0];
+			const oldest = [...this._dormant.values()].sort((left, right) => (left.dormantAt ?? 0) - (right.dormantAt ?? 0) || left.id - right.id)[0];
 			this._disposeEntry(oldest);
 		}
 	}
@@ -962,7 +982,7 @@ function initialSnapshot(ref: PullRequestRef): PullRequestSnapshot {
 		submittedReviews: missing,
 		reviewThreads: missing,
 		checks: missing,
-		mergeability: missing,
+		mergeability: missing
 	};
 }
 
@@ -978,13 +998,7 @@ function normalizeRef(ref: PullRequestRef): PullRequestRef {
 }
 
 function pullRequestKey(ref: PullRequestRef): string {
-	return [
-		ref.host.toLowerCase(),
-		ref.accountId,
-		ref.owner.toLowerCase(),
-		ref.repo.toLowerCase(),
-		ref.number,
-	].join('\x00');
+	return [ref.host.toLowerCase(), ref.accountId, ref.owner.toLowerCase(), ref.repo.toLowerCase(), ref.number].join('\x00');
 }
 
 function stablePullRequestKey(ref: PullRequestRef, repositoryId: string): string {
@@ -996,10 +1010,12 @@ function sameAccount(left: { readonly host: string; readonly accountId: string }
 }
 
 function sameInterest(left: EffectivePullRequestFragmentInterest, right: EffectivePullRequestFragmentInterest): boolean {
-	return left.priority === right.priority
-		&& (left.includeBodies === true) === (right.includeBodies === true)
-		&& (left.requiredChecks === true) === (right.requiredChecks === true)
-		&& (left.includeOptionalChecks === true) === (right.includeOptionalChecks === true);
+	return (
+		left.priority === right.priority &&
+		(left.includeBodies === true) === (right.includeBodies === true) &&
+		(left.requiredChecks === true) === (right.requiredChecks === true) &&
+		(left.includeOptionalChecks === true) === (right.includeOptionalChecks === true)
+	);
 }
 
 function isConversationFragment(fragment: PullRequestFragment): fragment is 'topLevelComments' | 'submittedReviews' | 'reviewThreads' {
@@ -1016,30 +1032,40 @@ function isHeadFragment(fragment: PullRequestFragment): fragment is 'reviewThrea
  * `classifyRequiredPullRequestChecks`), so its result is polled for sooner.
  */
 function checksPending(value: PullRequestChecks | undefined): boolean {
-	return !value
-		|| value.checks.some(check => getPullRequestCheckState(check) === 'pending')
-		|| classifyRequiredPullRequestChecks(value).pending;
+	return !value || value.checks.some(check => getPullRequestCheckState(check) === 'pending') || classifyRequiredPullRequestChecks(value).pending;
 }
 
 function fragmentState(snapshot: PullRequestSnapshot, fragment: PullRequestFragment): AnyFragmentState {
 	switch (fragment) {
-		case 'core': return snapshot.core;
-		case 'topLevelComments': return snapshot.topLevelComments;
-		case 'submittedReviews': return snapshot.submittedReviews;
-		case 'reviewThreads': return snapshot.reviewThreads;
-		case 'checks': return snapshot.checks;
-		case 'mergeability': return snapshot.mergeability;
+		case 'core':
+			return snapshot.core;
+		case 'topLevelComments':
+			return snapshot.topLevelComments;
+		case 'submittedReviews':
+			return snapshot.submittedReviews;
+		case 'reviewThreads':
+			return snapshot.reviewThreads;
+		case 'checks':
+			return snapshot.checks;
+		case 'mergeability':
+			return snapshot.mergeability;
 	}
 }
 
 function withFragmentState(snapshot: PullRequestSnapshot, fragment: PullRequestFragment, state: AnyFragmentState): PullRequestSnapshot {
 	switch (fragment) {
-		case 'core': return { ...snapshot, core: state as FragmentState<PullRequestCore> };
-		case 'topLevelComments': return { ...snapshot, topLevelComments: state as FragmentState<readonly PullRequestComment[]> };
-		case 'submittedReviews': return { ...snapshot, submittedReviews: state as FragmentState<readonly PullRequestReview[]> };
-		case 'reviewThreads': return { ...snapshot, reviewThreads: state as FragmentState<readonly PullRequestReviewThread[]> };
-		case 'checks': return { ...snapshot, checks: state as FragmentState<PullRequestChecks> };
-		case 'mergeability': return { ...snapshot, mergeability: state as FragmentState<PullRequestMergeability> };
+		case 'core':
+			return { ...snapshot, core: state as FragmentState<PullRequestCore> };
+		case 'topLevelComments':
+			return { ...snapshot, topLevelComments: state as FragmentState<readonly PullRequestComment[]> };
+		case 'submittedReviews':
+			return { ...snapshot, submittedReviews: state as FragmentState<readonly PullRequestReview[]> };
+		case 'reviewThreads':
+			return { ...snapshot, reviewThreads: state as FragmentState<readonly PullRequestReviewThread[]> };
+		case 'checks':
+			return { ...snapshot, checks: state as FragmentState<PullRequestChecks> };
+		case 'mergeability':
+			return { ...snapshot, mergeability: state as FragmentState<PullRequestMergeability> };
 	}
 }
 
@@ -1048,8 +1074,11 @@ function isCredentialRefusal(error: unknown): boolean {
 }
 
 function isSingleSignOnRefusal(error: unknown): boolean {
-	return error instanceof GitHubRequestError && error.kind === 'authorization'
-		&& (!!error.responseMetadata?.ssoAuthorizationUrl || isSamlEnforcementError(error.message));
+	return (
+		error instanceof GitHubRequestError &&
+		error.kind === 'authorization' &&
+		(!!error.responseMetadata?.ssoAuthorizationUrl || isSamlEnforcementError(error.message))
+	);
 }
 
 function toFragmentError(error: unknown): GitHubFragmentError {
@@ -1071,7 +1100,7 @@ function readyState<T>(value: T, complete: boolean, observedAt: string, headSha?
 		complete,
 		observedAt,
 		attemptedAt: observedAt,
-		headSha,
+		headSha
 	};
 }
 
@@ -1082,7 +1111,7 @@ function mergeSnapshotValues(target: PullRequestSnapshot, source: PullRequestSna
 		submittedReviews: retainFragmentValue(target.submittedReviews, source.submittedReviews),
 		reviewThreads: retainFragmentValue(target.reviewThreads, source.reviewThreads),
 		checks: retainFragmentValue(target.checks, source.checks),
-		mergeability: retainFragmentValue(target.mergeability, source.mergeability),
+		mergeability: retainFragmentValue(target.mergeability, source.mergeability)
 	};
 }
 
@@ -1094,6 +1123,6 @@ function retainFragmentValue<T>(target: FragmentState<T>, source: FragmentState<
 		...source,
 		status: 'stale',
 		complete: false,
-		error: undefined,
+		error: undefined
 	};
 }

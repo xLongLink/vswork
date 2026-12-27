@@ -26,17 +26,13 @@ export interface IWindowChatsState {
  * window started, which {@link SessionsWindowChatsContribution} remembers with the window across reloads.
  */
 export class SessionsWindowChats extends Disposable {
-
 	/**
 	 * In a folder or workspace window in Agents mode, which chats without a workspace its sessions list shows; `undefined`
 	 * elsewhere, such as in an empty window, outside the mode or in the Agents window, which list all chats.
 	 */
 	readonly state: IObservable<IWindowChatsState | undefined>;
 
-	constructor(
-		@IStorageService storageService: IStorageService,
-		@IAgentsModeService agentsModeService: IAgentsModeService,
-	) {
+	constructor(@IStorageService storageService: IStorageService, @IAgentsModeService agentsModeService: IAgentsModeService) {
 		super();
 		const storageListener = this._register(new DisposableStore());
 		const startedChanged = observableSignalFromEvent(this, storageService.onDidChangeValue(StorageScope.WORKSPACE, STARTED_STORAGE_KEY, storageListener));
@@ -76,30 +72,36 @@ export class SessionsWindowChats extends Disposable {
  * sessions list: what {@link SessionsWindowChats} reads. An empty window lists all chats, so it remembers none.
  */
 export class SessionsWindowChatsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionsWindowChats';
 
 	constructor(
 		@IStorageService private readonly storageService: IStorageService,
 		@IAgentsModeService agentsModeService: IAgentsModeService,
-		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
+		@ISessionsManagementService sessionsManagementService: ISessionsManagementService
 	) {
 		super();
-		this._register(sessionsManagementService.onDidStartSession(session => {
-			if (SessionsWindowChats.listsOwnChats(agentsModeService)) {
-				const key = session.resource.toString();
-				this.updateStarted(keys => [...keys.filter(k => k !== key), key]);
-			}
-		}));
+		this._register(
+			sessionsManagementService.onDidStartSession(session => {
+				if (SessionsWindowChats.listsOwnChats(agentsModeService)) {
+					const key = session.resource.toString();
+					this.updateStarted(keys => [...keys.filter(k => k !== key), key]);
+				}
+			})
+		);
 		// A draft that becomes a committed session stays the window's under its new resource
-		this._register(sessionsManagementService.onDidReplaceSession(({ from, to }) => {
-			const fromKey = from.resource.toString(), toKey = to.resource.toString();
-			this.updateStarted(keys => keys.includes(fromKey) ? [...keys.filter(k => k !== fromKey && k !== toKey), toKey] : keys);
-		}));
-		this._register(sessionsManagementService.onDidDeleteSession(session => {
-			const key = session.resource.toString();
-			this.updateStarted(keys => keys.filter(k => k !== key));
-		}));
+		this._register(
+			sessionsManagementService.onDidReplaceSession(({ from, to }) => {
+				const fromKey = from.resource.toString(),
+					toKey = to.resource.toString();
+				this.updateStarted(keys => (keys.includes(fromKey) ? [...keys.filter(k => k !== fromKey && k !== toKey), toKey] : keys));
+			})
+		);
+		this._register(
+			sessionsManagementService.onDidDeleteSession(session => {
+				const key = session.resource.toString();
+				this.updateStarted(keys => keys.filter(k => k !== key));
+			})
+		);
 	}
 
 	private updateStarted(update: (keys: readonly string[]) => readonly string[]): void {

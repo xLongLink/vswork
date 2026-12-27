@@ -7,10 +7,9 @@ import type { CredentialsProvider, Credentials, API as GitAPI } from './typings/
 import { workspace, Uri, Disposable } from 'vscode';
 import { getSession } from './auth.js';
 
-const EmptyDisposable: Disposable = { dispose() { } };
+const EmptyDisposable: Disposable = { dispose() {} };
 
 class GitHubCredentialProvider implements CredentialsProvider {
-
 	async getCredentials(host: Uri): Promise<Credentials | undefined> {
 		const hostname = host.authority.replace(/:\d+$/, '').toLowerCase();
 		if (hostname !== 'github.com') {
@@ -23,7 +22,6 @@ class GitHubCredentialProvider implements CredentialsProvider {
 }
 
 export class GithubCredentialProviderManager {
-
 	private providerDisposable: Disposable = EmptyDisposable;
 	private readonly disposable: Disposable;
 

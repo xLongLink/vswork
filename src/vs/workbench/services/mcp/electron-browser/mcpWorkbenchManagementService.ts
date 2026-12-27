@@ -20,7 +20,6 @@ import { IMcpWorkspaceInstallTargetService } from '../common/mcpWorkspaceInstall
 import { IMcpResourceScannerService } from '../../../../platform/mcp/common/mcpResourceScannerService.js';
 
 export class WorkbenchMcpManagementService extends BaseWorkbenchMcpManagementService {
-
 	constructor(
 		@IAllowedMcpServersService allowedMcpServersService: IAllowedMcpServersService,
 		@ILogService logService: ILogService,
@@ -33,10 +32,23 @@ export class WorkbenchMcpManagementService extends BaseWorkbenchMcpManagementSer
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ISharedProcessService sharedProcessService: ISharedProcessService,
 		@IMcpWorkspaceInstallTargetService workspaceInstallTargetService: IMcpWorkspaceInstallTargetService,
-		@IMcpResourceScannerService mcpResourceScannerService: IMcpResourceScannerService,
+		@IMcpResourceScannerService mcpResourceScannerService: IMcpResourceScannerService
 	) {
 		const mcpManagementService = new McpManagementChannelClient(sharedProcessService.getChannel('mcpManagement'), allowedMcpServersService, logService);
-		super(mcpManagementService, allowedMcpServersService, logService, userDataProfileService, uriIdentityService, workspaceContextService, remoteAgentService, userDataProfilesService, remoteUserDataProfilesService, instantiationService, workspaceInstallTargetService, mcpResourceScannerService);
+		super(
+			mcpManagementService,
+			allowedMcpServersService,
+			logService,
+			userDataProfileService,
+			uriIdentityService,
+			workspaceContextService,
+			remoteAgentService,
+			userDataProfilesService,
+			remoteUserDataProfilesService,
+			instantiationService,
+			workspaceInstallTargetService,
+			mcpResourceScannerService
+		);
 		this._register(mcpManagementService);
 	}
 }

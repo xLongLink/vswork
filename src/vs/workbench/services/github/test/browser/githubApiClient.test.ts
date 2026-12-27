@@ -25,7 +25,11 @@ suite('GitHubApiClient', () => {
 		const invalidated = store.add(new Emitter<void>());
 		const defaultClientChanged = store.add(new Emitter<void>());
 		const provider = { id: 'github', name: 'GitHub', enterprise: false };
-		let account: IDefaultAccount | null = upcastPartial<IDefaultAccount>({ sessionId: 'selected', accountName: 'octocat', authenticationProvider: provider });
+		let account: IDefaultAccount | null = upcastPartial<IDefaultAccount>({
+			sessionId: 'selected',
+			accountName: 'octocat',
+			authenticationProvider: provider
+		});
 		let available = true;
 		let microsoftDefault = false;
 		let acquisition: Promise<void> | undefined;
@@ -38,9 +42,11 @@ suite('GitHubApiClient', () => {
 		const acquired = new DeferredPromise<void>();
 		const facade = upcastPartial<IGitHubAccountClient>({
 			onDidInvalidate: invalidated.event,
-			dispose: () => { releases++; },
+			dispose: () => {
+				releases++;
+			}
 		});
-		const workbench = new class extends mock<IWorkbenchGitHubService>() {
+		const workbench = new (class extends mock<IWorkbenchGitHubService>() {
 			override readonly onDidChangeDefaultClient = defaultClientChanged.event;
 			override async acquireDefaultAccountApiClient(cancellationToken: CancellationToken): Promise<IGitHubAccountClient> {
 				signals.push(cancellationToken);
@@ -51,12 +57,18 @@ suite('GitHubApiClient', () => {
 				}
 				return facade;
 			}
-		}();
-		const defaults = new class extends mock<IDefaultAccountService>() {
+		})();
+		const defaults = new (class extends mock<IDefaultAccountService>() {
 			override readonly onDidChangeDefaultAccount = changed.event;
-			override get currentDefaultAccount() { return account; }
-			override getDefaultAccountAuthenticationProvider() { return provider; }
-			override resolveGitHubUrl() { return enterpriseUrl; }
+			override get currentDefaultAccount() {
+				return account;
+			}
+			override getDefaultAccountAuthenticationProvider() {
+				return provider;
+			}
+			override resolveGitHubUrl() {
+				return enterpriseUrl;
+			}
 			override async signIn(options?: Parameters<IDefaultAccountService['signIn']>[0]) {
 				signIns.push(options);
 				if (signInError) {
@@ -73,23 +85,49 @@ suite('GitHubApiClient', () => {
 				defaultClientChanged.fire();
 				return account;
 			}
-		}();
+		})();
 		const client = store.add(new GitHubApiClient(workbench, defaults));
 		return {
-			client, facade, signals, signIns, invalidated, acquired, defaultClientChanged,
-			get releases() { return releases; },
+			client,
+			facade,
+			signals,
+			signIns,
+			invalidated,
+			acquired,
+			defaultClientChanged,
+			get releases() {
+				return releases;
+			},
 			changeAccount: () => {
 				account = upcastPartial<IDefaultAccount>({ sessionId: 'other', authenticationProvider: provider });
 				changed.fire(account);
 				defaultClientChanged.fire();
 			},
 			repeatAccount: () => changed.fire(account),
-			setAvailable: (value: boolean) => { available = value; },
-			useMicrosoftDefault: () => { microsoftDefault = true; account = upcastPartial<IDefaultAccount>({ sessionId: 'microsoft', authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false } }); },
-			delayAcquisition: (value: Promise<void>) => { acquisition = value; },
-			setSignInError: (value: Error | string) => { signInError = value; },
-			setSignInResult: (value: boolean) => { signInResult = value; },
-			setEnterprise: (url: string | undefined) => { provider.enterprise = true; provider.id = 'github-enterprise'; enterpriseUrl = url; },
+			setAvailable: (value: boolean) => {
+				available = value;
+			},
+			useMicrosoftDefault: () => {
+				microsoftDefault = true;
+				account = upcastPartial<IDefaultAccount>({
+					sessionId: 'microsoft',
+					authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false }
+				});
+			},
+			delayAcquisition: (value: Promise<void>) => {
+				acquisition = value;
+			},
+			setSignInError: (value: Error | string) => {
+				signInError = value;
+			},
+			setSignInResult: (value: boolean) => {
+				signInResult = value;
+			},
+			setEnterprise: (url: string | undefined) => {
+				provider.enterprise = true;
+				provider.id = 'github-enterprise';
+				enterpriseUrl = url;
+			}
 		};
 	}
 
@@ -103,15 +141,24 @@ suite('GitHubApiClient', () => {
 		const results = await Promise.all([first, second, setup.client.withClient(async client => client === setup.facade)]);
 		setup.repeatAccount();
 		setup.client.dispose();
-		assert.deepStrictEqual({ results, acquisitions: setup.signals.length, releases: setup.releases, signIns: setup.signIns }, {
-			results: [true, true, true], acquisitions: 1, releases: 1, signIns: [],
-		});
+		assert.deepStrictEqual(
+			{ results, acquisitions: setup.signals.length, releases: setup.releases, signIns: setup.signIns },
+			{
+				results: [true, true, true],
+				acquisitions: 1,
+				releases: 1,
+				signIns: []
+			}
+		);
 	});
 
 	test('does not prompt or fall back when the selected repository grant is unavailable', async () => {
 		const setup = setupClient();
 		setup.setAvailable(false);
-		await assert.rejects(setup.client.withClient(async () => undefined), { kind: 'authentication' });
+		await assert.rejects(
+			setup.client.withClient(async () => undefined),
+			{ kind: 'authentication' }
+		);
 		setup.setAvailable(true);
 		await setup.client.withClient(async () => undefined);
 		assert.deepStrictEqual({ acquisitions: setup.signals.length, signIns: setup.signIns }, { acquisitions: 2, signIns: [] });
@@ -127,9 +174,13 @@ suite('GitHubApiClient', () => {
 		const setup = setupClient();
 		setup.setAvailable(false);
 		await setup.client.authenticate(['repo'], CancellationToken.None);
-		assert.deepStrictEqual({ acquisitions: setup.signals.length, signIns: setup.signIns }, {
-			acquisitions: 2, signIns: [{ additionalScopes: ['repo'] }],
-		});
+		assert.deepStrictEqual(
+			{ acquisitions: setup.signals.length, signIns: setup.signIns },
+			{
+				acquisitions: 2,
+				signIns: [{ additionalScopes: ['repo'] }]
+			}
+		);
 	});
 
 	test('explicit authentication with a Microsoft default account adds repository access and retries', async () => {
@@ -137,9 +188,13 @@ suite('GitHubApiClient', () => {
 		setup.useMicrosoftDefault();
 		setup.setAvailable(false);
 		await setup.client.authenticate(['repo'], CancellationToken.None);
-		assert.deepStrictEqual({ acquisitions: setup.signals.length, signIns: setup.signIns }, {
-			acquisitions: 2, signIns: [{ additionalScopes: ['repo'] }],
-		});
+		assert.deepStrictEqual(
+			{ acquisitions: setup.signals.length, signIns: setup.signIns },
+			{
+				acquisitions: 2,
+				signIns: [{ additionalScopes: ['repo'] }]
+			}
+		);
 	});
 
 	test('rejects explicit sign-in without a selected account', async () => {
@@ -160,7 +215,10 @@ suite('GitHubApiClient', () => {
 
 	test('does not acquire a client for an already cancelled operation', async () => {
 		const setup = setupClient();
-		await assert.rejects(setup.client.withClient(async () => undefined, CancellationToken.Cancelled), isCancellationError);
+		await assert.rejects(
+			setup.client.withClient(async () => undefined, CancellationToken.Cancelled),
+			isCancellationError
+		);
 		assert.deepStrictEqual({ acquisitions: setup.signals.length, signIns: setup.signIns }, { acquisitions: 0, signIns: [] });
 	});
 
@@ -169,15 +227,23 @@ suite('GitHubApiClient', () => {
 		const gate = new DeferredPromise<void>();
 		setup.delayAcquisition(gate.p);
 		const source = store.add(new CancellationTokenSource());
-		const rejected = assert.rejects(setup.client.withClient(async () => 'cancelled', source.token), isCancellationError);
+		const rejected = assert.rejects(
+			setup.client.withClient(async () => 'cancelled', source.token),
+			isCancellationError
+		);
 		const peer = setup.client.withClient(async () => 'peer');
 		await setup.acquired.p;
 		source.cancel();
 		await rejected;
 		await gate.complete();
-		assert.deepStrictEqual({ peer: await peer, acquisitions: setup.signals.length, aborted: setup.signals[0].isCancellationRequested }, {
-			peer: 'peer', acquisitions: 1, aborted: false,
-		});
+		assert.deepStrictEqual(
+			{ peer: await peer, acquisitions: setup.signals.length, aborted: setup.signals[0].isCancellationRequested },
+			{
+				peer: 'peer',
+				acquisitions: 1,
+				aborted: false
+			}
+		);
 	});
 
 	for (const reason of ['account', 'grant'] as const) {
@@ -199,9 +265,14 @@ suite('GitHubApiClient', () => {
 			await gate.complete();
 			await rejected;
 			await setup.client.withClient(async () => undefined);
-			assert.deepStrictEqual({ aborted: cancellationToken.isCancellationRequested, acquisitions: setup.signals.length, releases: setup.releases }, {
-				aborted: true, acquisitions: 2, releases: 1,
-			});
+			assert.deepStrictEqual(
+				{ aborted: cancellationToken.isCancellationRequested, acquisitions: setup.signals.length, releases: setup.releases },
+				{
+					aborted: true,
+					acquisitions: 2,
+					releases: 1
+				}
+			);
 		});
 	}
 
@@ -209,7 +280,10 @@ suite('GitHubApiClient', () => {
 		const setup = setupClient();
 		const gate = new DeferredPromise<void>();
 		setup.delayAcquisition(gate.p);
-		const rejected = assert.rejects(setup.client.withClient(async () => assert.fail('No old-account request expected')), isCancellationError);
+		const rejected = assert.rejects(
+			setup.client.withClient(async () => assert.fail('No old-account request expected')),
+			isCancellationError
+		);
 		await setup.acquired.p;
 		setup.changeAccount();
 		await rejected;
@@ -222,15 +296,23 @@ suite('GitHubApiClient', () => {
 		const setup = setupClient();
 		const gate = new DeferredPromise<void>();
 		setup.delayAcquisition(gate.p);
-		const rejected = assert.rejects(setup.client.withClient(async () => assert.fail('No stale request expected')), isCancellationError);
+		const rejected = assert.rejects(
+			setup.client.withClient(async () => assert.fail('No stale request expected')),
+			isCancellationError
+		);
 		await setup.acquired.p;
 		setup.defaultClientChanged.fire();
 		await rejected;
 		await gate.complete();
 		await setup.client.withClient(async () => undefined);
-		assert.deepStrictEqual({ generation: setup.client.generation, acquisitions: setup.signals.length, releases: setup.releases }, {
-			generation: 1, acquisitions: 2, releases: 1,
-		});
+		assert.deepStrictEqual(
+			{ generation: setup.client.generation, acquisitions: setup.signals.length, releases: setup.releases },
+			{
+				generation: 1,
+				acquisitions: 2,
+				releases: 1
+			}
+		);
 	});
 
 	test('reports the selected Enterprise host without substituting public endpoints', () => {
@@ -240,8 +322,13 @@ suite('GitHubApiClient', () => {
 		setup.setEnterprise('https://tenant.ghe.com');
 		const cloud = setup.client.enterpriseHost;
 		setup.setEnterprise(undefined);
-		assert.deepStrictEqual({ server, cloud, missing: setup.client.enterpriseHost }, {
-			server: 'enterprise.example.com', cloud: 'tenant.ghe.com', missing: undefined,
-		});
+		assert.deepStrictEqual(
+			{ server, cloud, missing: setup.client.enterpriseHost },
+			{
+				server: 'enterprise.example.com',
+				cloud: 'tenant.ghe.com',
+				missing: undefined
+			}
+		);
 	});
 });

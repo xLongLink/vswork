@@ -16,7 +16,6 @@ import { Schemas } from '../../../base/common/network.js';
 export const IWorkspaceContextService = createDecorator<IWorkspaceContextService>('contextService');
 
 export interface IWorkspaceContextService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -108,7 +107,6 @@ export interface IResolvedWorkspace extends IWorkspaceIdentifier, IBaseWorkspace
 }
 
 export interface IBaseWorkspace {
-
 	/**
 	 * If present, marks the window that opens the workspace
 	 * as a remote window with the given authority.
@@ -126,7 +124,6 @@ export interface IBaseWorkspace {
 }
 
 export interface IBaseWorkspaceIdentifier {
-
 	/**
 	 * Every workspace (multi-root, single folder or empty)
 	 * has a unique identifier. It is not possible to open
@@ -139,7 +136,6 @@ export interface IBaseWorkspaceIdentifier {
  * A single folder workspace identifier is a path to a folder + id.
  */
 export interface ISingleFolderWorkspaceIdentifier extends IBaseWorkspaceIdentifier {
-
 	/**
 	 * Folder path as `URI`.
 	 */
@@ -150,14 +146,13 @@ export interface ISingleFolderWorkspaceIdentifier extends IBaseWorkspaceIdentifi
  * A multi-root workspace identifier is a path to a workspace file + id.
  */
 export interface IWorkspaceIdentifier extends IBaseWorkspaceIdentifier {
-
 	/**
 	 * Workspace config file path as `URI`.
 	 */
 	configPath: URI;
 }
 
-export interface IEmptyWorkspaceIdentifier extends IBaseWorkspaceIdentifier { }
+export interface IEmptyWorkspaceIdentifier extends IBaseWorkspaceIdentifier {}
 
 export type IAnyWorkspaceIdentifier = IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | IEmptyWorkspaceIdentifier;
 
@@ -169,9 +164,7 @@ export function isSingleFolderWorkspaceIdentifier(obj: unknown): obj is ISingleF
 
 export function isEmptyWorkspaceIdentifier(obj: unknown): obj is IEmptyWorkspaceIdentifier {
 	const emptyWorkspaceIdentifier = obj as IEmptyWorkspaceIdentifier | undefined;
-	return typeof emptyWorkspaceIdentifier?.id === 'string'
-		&& !isSingleFolderWorkspaceIdentifier(obj)
-		&& !isWorkspaceIdentifier(obj);
+	return typeof emptyWorkspaceIdentifier?.id === 'string' && !isSingleFolderWorkspaceIdentifier(obj) && !isWorkspaceIdentifier(obj);
 }
 
 export const EXTENSION_DEVELOPMENT_EMPTY_WINDOW_WORKSPACE: IEmptyWorkspaceIdentifier = { id: 'ext-dev' };
@@ -180,10 +173,8 @@ export const UNKNOWN_EMPTY_WINDOW_WORKSPACE: IEmptyWorkspaceIdentifier = { id: '
 export function toWorkspaceIdentifier(workspace: IWorkspace): IAnyWorkspaceIdentifier;
 export function toWorkspaceIdentifier(backupPath: string | undefined, isExtensionDevelopment: boolean): IEmptyWorkspaceIdentifier;
 export function toWorkspaceIdentifier(arg0: IWorkspace | string | undefined, isExtensionDevelopment?: boolean): IAnyWorkspaceIdentifier {
-
 	// Empty workspace
 	if (typeof arg0 === 'string' || typeof arg0 === 'undefined') {
-
 		// With a backupPath, the basename is the empty workspace identifier
 		if (typeof arg0 === 'string') {
 			return {
@@ -230,9 +221,12 @@ export function reviveIdentifier(identifier: undefined): undefined;
 export function reviveIdentifier(identifier: ISerializedWorkspaceIdentifier): IWorkspaceIdentifier;
 export function reviveIdentifier(identifier: ISerializedSingleFolderWorkspaceIdentifier): ISingleFolderWorkspaceIdentifier;
 export function reviveIdentifier(identifier: IEmptyWorkspaceIdentifier): IEmptyWorkspaceIdentifier;
-export function reviveIdentifier(identifier: ISerializedWorkspaceIdentifier | ISerializedSingleFolderWorkspaceIdentifier | IEmptyWorkspaceIdentifier | undefined): IAnyWorkspaceIdentifier | undefined;
-export function reviveIdentifier(identifier: ISerializedWorkspaceIdentifier | ISerializedSingleFolderWorkspaceIdentifier | IEmptyWorkspaceIdentifier | undefined): IAnyWorkspaceIdentifier | undefined {
-
+export function reviveIdentifier(
+	identifier: ISerializedWorkspaceIdentifier | ISerializedSingleFolderWorkspaceIdentifier | IEmptyWorkspaceIdentifier | undefined
+): IAnyWorkspaceIdentifier | undefined;
+export function reviveIdentifier(
+	identifier: ISerializedWorkspaceIdentifier | ISerializedSingleFolderWorkspaceIdentifier | IEmptyWorkspaceIdentifier | undefined
+): IAnyWorkspaceIdentifier | undefined {
 	// Single Folder
 	const singleFolderIdentifierCandidate = identifier as ISerializedSingleFolderWorkspaceIdentifier | undefined;
 	if (singleFolderIdentifierCandidate?.uri) {
@@ -284,7 +278,6 @@ export const enum WorkbenchMode {
 }
 
 export interface IWorkspaceFoldersWillChangeEvent {
-
 	readonly changes: IWorkspaceFoldersChangeEvent;
 	readonly fromCache: boolean;
 
@@ -310,7 +303,6 @@ export interface IWorkspaceFoldersChangeEvent {
 }
 
 export interface IWorkspace {
-
 	/**
 	 * the unique identifier of the workspace.
 	 */
@@ -345,19 +337,15 @@ export interface IWorkspace {
 	 * Optional display name for the workspace.
 	 */
 	readonly name?: string;
-
 }
 
 export function isWorkspace(thing: unknown): thing is IWorkspace {
 	const candidate = thing as IWorkspace | undefined;
 
-	return !!(candidate && typeof candidate === 'object'
-		&& typeof candidate.id === 'string'
-		&& Array.isArray(candidate.folders));
+	return !!(candidate && typeof candidate === 'object' && typeof candidate.id === 'string' && Array.isArray(candidate.folders));
 }
 
 export interface IWorkspaceFolderData {
-
 	/**
 	 * The associated URI for this workspace folder.
 	 */
@@ -376,8 +364,6 @@ export interface IWorkspaceFolderData {
 }
 
 export interface IWorkspaceFolder extends IWorkspaceFolderData {
-
-
 	/**
 	 * Given workspace folder relative path, returns the resource with the absolute path.
 	 */
@@ -387,18 +373,22 @@ export interface IWorkspaceFolder extends IWorkspaceFolderData {
 export function isWorkspaceFolder(thing: unknown): thing is IWorkspaceFolder {
 	const candidate = thing as IWorkspaceFolder;
 
-	return !!(candidate && typeof candidate === 'object'
-		&& URI.isUri(candidate.uri)
-		&& typeof candidate.name === 'string'
-		&& typeof candidate.toResource === 'function');
+	return !!(
+		candidate &&
+		typeof candidate === 'object' &&
+		URI.isUri(candidate.uri) &&
+		typeof candidate.name === 'string' &&
+		typeof candidate.toResource === 'function'
+	);
 }
 
 export class Workspace implements IWorkspace {
-
 	private foldersMap: TernarySearchTree<URI, WorkspaceFolder>;
 
 	private _folders!: WorkspaceFolder[];
-	get folders(): WorkspaceFolder[] { return this._folders; }
+	get folders(): WorkspaceFolder[] {
+		return this._folders;
+	}
 	set folders(folders: WorkspaceFolder[]) {
 		this._folders = folders;
 		this.updateFoldersMap();
@@ -411,7 +401,7 @@ export class Workspace implements IWorkspace {
 		private _configuration: URI | null,
 		private ignorePathCasing: (key: URI) => boolean,
 		private _workspaceName?: string,
-		private _uri?: URI,
+		private _uri?: URI
 	) {
 		this._uri ??= _configuration ?? (folders.length === 1 ? folders[0].uri : undefined);
 		this.foldersMap = TernarySearchTree.forUris<WorkspaceFolder>(this.ignorePathCasing, () => true);
@@ -483,7 +473,6 @@ export interface IRawUriWorkspaceFolder {
 }
 
 export class WorkspaceFolder implements IWorkspaceFolder {
-
 	readonly uri: URI;
 	readonly name: string;
 	readonly index: number;
@@ -519,7 +508,7 @@ export function toWorkspaceFolder(resource: URI): WorkspaceFolder {
 
 export const WORKSPACE_EXTENSION = 'code-workspace';
 export const WORKSPACE_SUFFIX = `.${WORKSPACE_EXTENSION}`;
-export const WORKSPACE_FILTER = [{ name: localize('codeWorkspace', "Code Workspace"), extensions: [WORKSPACE_EXTENSION] }];
+export const WORKSPACE_FILTER = [{ name: localize('codeWorkspace', 'Code Workspace'), extensions: [WORKSPACE_EXTENSION] }];
 export const UNTITLED_WORKSPACE_NAME = 'workspace.json';
 
 export function isUntitledWorkspace(path: URI, environmentService: IEnvironmentService): boolean {
@@ -549,7 +538,7 @@ export function isSavedWorkspace(path: URI, environmentService: IEnvironmentServ
 }
 
 export function hasWorkspaceFileExtension(path: string | URI) {
-	const ext = (typeof path === 'string') ? extname(path) : resourceExtname(path);
+	const ext = typeof path === 'string' ? extname(path) : resourceExtname(path);
 
 	return ext === WORKSPACE_SUFFIX;
 }

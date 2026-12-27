@@ -13,7 +13,13 @@ import { IActiveIndentGuideInfo, BracketGuideOptions, IndentGuide, IndentGuideHo
 import { ModelDecorationOptions } from '../model/textModel.js';
 import * as viewEvents from '../viewEvents.js';
 import { createModelLineProjection, IModelLineProjection } from './modelLineProjection.js';
-import { ILineBreaksComputer, ModelLineProjectionData, InjectedText, ILineBreaksComputerFactory, ILineBreaksComputerContext } from '../modelLineProjectionData.js';
+import {
+	ILineBreaksComputer,
+	ModelLineProjectionData,
+	InjectedText,
+	ILineBreaksComputerFactory,
+	ILineBreaksComputerContext
+} from '../modelLineProjectionData.js';
 import { ConstantTimePrefixSumComputer } from '../model/prefixSumComputer.js';
 import { ViewLineData } from '../viewModel.js';
 import { ICoordinatesConverter, IdentityCoordinatesConverter } from '../coordinatesConverter.js';
@@ -22,7 +28,14 @@ import { LineInjectedText } from '../textModelEvents.js';
 export interface IViewModelLines extends IDisposable {
 	createCoordinatesConverter(): ICoordinatesConverter;
 
-	setWrappingSettings(fontInfo: FontInfo, wrappingStrategy: 'simple' | 'advanced', wrappingColumn: number, wrappingIndent: WrappingIndent, wordBreak: 'normal' | 'keepAll', useTwoCellFullwidthCharacters: boolean): boolean;
+	setWrappingSettings(
+		fontInfo: FontInfo,
+		wrappingStrategy: 'simple' | 'advanced',
+		wrappingColumn: number,
+		wrappingIndent: WrappingIndent,
+		wordBreak: 'normal' | 'keepAll',
+		useTwoCellFullwidthCharacters: boolean
+	): boolean;
 	setTabSize(newTabSize: number): boolean;
 	getHiddenAreas(): Range[];
 	setHiddenAreas(_ranges: readonly Range[]): boolean;
@@ -30,8 +43,17 @@ export interface IViewModelLines extends IDisposable {
 	createLineBreaksComputer(context?: ILineBreaksComputerContext): ILineBreaksComputer;
 	onModelFlushed(): void;
 	onModelLinesDeleted(versionId: number | null, fromLineNumber: number, toLineNumber: number): viewEvents.ViewLinesDeletedEvent | null;
-	onModelLinesInserted(versionId: number | null, fromLineNumber: number, toLineNumber: number, lineBreaks: (ModelLineProjectionData | null)[]): viewEvents.ViewLinesInsertedEvent | null;
-	onModelLineChanged(versionId: number | null, lineNumber: number, lineBreakData: ModelLineProjectionData | null): [boolean, viewEvents.ViewLinesChangedEvent | null, viewEvents.ViewLinesInsertedEvent | null, viewEvents.ViewLinesDeletedEvent | null];
+	onModelLinesInserted(
+		versionId: number | null,
+		fromLineNumber: number,
+		toLineNumber: number,
+		lineBreaks: (ModelLineProjectionData | null)[]
+	): viewEvents.ViewLinesInsertedEvent | null;
+	onModelLineChanged(
+		versionId: number | null,
+		lineNumber: number,
+		lineBreakData: ModelLineProjectionData | null
+	): [boolean, viewEvents.ViewLinesChangedEvent | null, viewEvents.ViewLinesInsertedEvent | null, viewEvents.ViewLinesDeletedEvent | null];
 	acceptVersionId(versionId: number): void;
 
 	getViewLineCount(): number;
@@ -46,7 +68,14 @@ export interface IViewModelLines extends IDisposable {
 	getViewLineData(viewLineNumber: number): ViewLineData;
 	getViewLinesData(viewStartLineNumber: number, viewEndLineNumber: number, needed: boolean[]): Array<ViewLineData | null>;
 
-	getDecorationsInRange(range: Range, ownerId: number, filterOutValidation: boolean, filterFontDecorations: boolean, onlyMinimapDecorations: boolean, onlyMarginDecorations: boolean): IModelDecoration[];
+	getDecorationsInRange(
+		range: Range,
+		ownerId: number,
+		filterOutValidation: boolean,
+		filterFontDecorations: boolean,
+		onlyMinimapDecorations: boolean,
+		onlyMarginDecorations: boolean
+	): IModelDecoration[];
 	/**
 	 * The model range from which {@link getDecorationsInRange} reads the decorations of the view range `range`,
 	 * or `null` if it reads them from several model ranges (when `range` contains hidden lines).
@@ -59,7 +88,7 @@ export interface IViewModelLines extends IDisposable {
 	/**
 	 * Gets the column at which indentation stops at a given line.
 	 * @internal
-	*/
+	 */
 	getLineIndentColumn(lineNumber: number): number;
 }
 
@@ -84,7 +113,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 
 	/**
 	 * Reflects the sum of the line counts of all projected model lines.
-	*/
+	 */
 	private projectedModelLineLineCounts!: ConstantTimePrefixSumComputer;
 
 	private hiddenAreasDecorationIds!: string[];
@@ -117,7 +146,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		this.wrapOnEscapedLineFeeds = wrapOnEscapedLineFeeds;
 		this.useTwoCellFullwidthCharacters = useTwoCellFullwidthCharacters;
 
-		this._constructLines(/*resetHiddenAreas*/true, null);
+		this._constructLines(/*resetHiddenAreas*/ true, null);
 	}
 
 	public dispose(): void {
@@ -128,7 +157,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		return new CoordinatesConverter(this);
 	}
 
-	private _constructLines(resetHiddenAreas: boolean, previousLineBreaks: ((ModelLineProjectionData | null)[]) | null): void {
+	private _constructLines(resetHiddenAreas: boolean, previousLineBreaks: (ModelLineProjectionData | null)[] | null): void {
 		this.modelLineProjections = [];
 
 		if (resetHiddenAreas) {
@@ -146,10 +175,11 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 
 		const values: number[] = [];
 
-		const hiddenAreas = this.hiddenAreasDecorationIds.map((areaId) => this.model.getDecorationRange(areaId)!).sort(Range.compareRangesUsingStarts);
-		let hiddenAreaStart = 1, hiddenAreaEnd = 0;
+		const hiddenAreas = this.hiddenAreasDecorationIds.map(areaId => this.model.getDecorationRange(areaId)!).sort(Range.compareRangesUsingStarts);
+		let hiddenAreaStart = 1,
+			hiddenAreaEnd = 0;
 		let hiddenAreaIdx = -1;
-		let nextLineNumberToUpdateHiddenArea = (hiddenAreaIdx + 1 < hiddenAreas.length) ? hiddenAreaEnd + 1 : lineCount + 2;
+		let nextLineNumberToUpdateHiddenArea = hiddenAreaIdx + 1 < hiddenAreas.length ? hiddenAreaEnd + 1 : lineCount + 2;
 
 		for (let i = 0; i < lineCount; i++) {
 			const lineNumber = i + 1;
@@ -158,10 +188,10 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 				hiddenAreaIdx++;
 				hiddenAreaStart = hiddenAreas[hiddenAreaIdx].startLineNumber;
 				hiddenAreaEnd = hiddenAreas[hiddenAreaIdx].endLineNumber;
-				nextLineNumberToUpdateHiddenArea = (hiddenAreaIdx + 1 < hiddenAreas.length) ? hiddenAreaEnd + 1 : lineCount + 2;
+				nextLineNumberToUpdateHiddenArea = hiddenAreaIdx + 1 < hiddenAreas.length ? hiddenAreaEnd + 1 : lineCount + 2;
 			}
 
-			const isInHiddenArea = (lineNumber >= hiddenAreaStart && lineNumber <= hiddenAreaEnd);
+			const isInHiddenArea = lineNumber >= hiddenAreaStart && lineNumber <= hiddenAreaEnd;
 			const line = createModelLineProjection(linesBreaks[i], !isInHiddenArea);
 			values[i] = line.getViewLineCount();
 			this.modelLineProjections[i] = line;
@@ -175,9 +205,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 	}
 
 	public getHiddenAreas(): Range[] {
-		return this.hiddenAreasDecorationIds.map(
-			(decId) => this.model.getDecorationRange(decId)!
-		);
+		return this.hiddenAreasDecorationIds.map(decId => this.model.getDecorationRange(decId)!);
 	}
 
 	public setHiddenAreas(_ranges: Range[]): boolean {
@@ -187,7 +215,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		// TODO@Martin: Please stop calling this method on each model change!
 
 		// This checks if there really was a change
-		const oldRanges = this.hiddenAreasDecorationIds.map((areaId) => this.model.getDecorationRange(areaId)!).sort(Range.compareRangesUsingStarts);
+		const oldRanges = this.hiddenAreasDecorationIds.map(areaId => this.model.getDecorationRange(areaId)!).sort(Range.compareRangesUsingStarts);
 		if (newRanges.length === oldRanges.length) {
 			let hasDifference = false;
 			for (let i = 0; i < newRanges.length; i++) {
@@ -201,20 +229,18 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 			}
 		}
 
-		const newDecorations = newRanges.map<IModelDeltaDecoration>(
-			(r) =>
-			({
-				range: r,
-				options: ModelDecorationOptions.EMPTY,
-			})
-		);
+		const newDecorations = newRanges.map<IModelDeltaDecoration>(r => ({
+			range: r,
+			options: ModelDecorationOptions.EMPTY
+		}));
 
 		this.hiddenAreasDecorationIds = this.model.deltaDecorations(this.hiddenAreasDecorationIds, newDecorations);
 
 		const hiddenAreas = newRanges;
-		let hiddenAreaStart = 1, hiddenAreaEnd = 0;
+		let hiddenAreaStart = 1,
+			hiddenAreaEnd = 0;
 		let hiddenAreaIdx = -1;
-		let nextLineNumberToUpdateHiddenArea = (hiddenAreaIdx + 1 < hiddenAreas.length) ? hiddenAreaEnd + 1 : this.modelLineProjections.length + 2;
+		let nextLineNumberToUpdateHiddenArea = hiddenAreaIdx + 1 < hiddenAreas.length ? hiddenAreaEnd + 1 : this.modelLineProjections.length + 2;
 
 		let hasVisibleLine = false;
 		for (let i = 0; i < this.modelLineProjections.length; i++) {
@@ -224,7 +250,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 				hiddenAreaIdx++;
 				hiddenAreaStart = hiddenAreas[hiddenAreaIdx].startLineNumber;
 				hiddenAreaEnd = hiddenAreas[hiddenAreaIdx].endLineNumber;
-				nextLineNumberToUpdateHiddenArea = (hiddenAreaIdx + 1 < hiddenAreas.length) ? hiddenAreaEnd + 1 : this.modelLineProjections.length + 2;
+				nextLineNumberToUpdateHiddenArea = hiddenAreaIdx + 1 < hiddenAreas.length ? hiddenAreaEnd + 1 : this.modelLineProjections.length + 2;
 			}
 
 			let lineChanged = false;
@@ -278,23 +304,31 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		}
 		this.tabSize = newTabSize;
 
-		this._constructLines(/*resetHiddenAreas*/false, null);
+		this._constructLines(/*resetHiddenAreas*/ false, null);
 
 		return true;
 	}
 
-	public setWrappingSettings(fontInfo: FontInfo, wrappingStrategy: 'simple' | 'advanced', wrappingColumn: number, wrappingIndent: WrappingIndent, wordBreak: 'normal' | 'keepAll', useTwoCellFullwidthCharacters: boolean): boolean {
+	public setWrappingSettings(
+		fontInfo: FontInfo,
+		wrappingStrategy: 'simple' | 'advanced',
+		wrappingColumn: number,
+		wrappingIndent: WrappingIndent,
+		wordBreak: 'normal' | 'keepAll',
+		useTwoCellFullwidthCharacters: boolean
+	): boolean {
 		const equalFontInfo = this.fontInfo.equals(fontInfo);
-		const equalWrappingStrategy = (this.wrappingStrategy === wrappingStrategy);
-		const equalWrappingColumn = (this.wrappingColumn === wrappingColumn);
-		const equalWrappingIndent = (this.wrappingIndent === wrappingIndent);
-		const equalWordBreak = (this.wordBreak === wordBreak);
-		const equalUseTwoCellFullwidthCharacters = (this.useTwoCellFullwidthCharacters === useTwoCellFullwidthCharacters);
+		const equalWrappingStrategy = this.wrappingStrategy === wrappingStrategy;
+		const equalWrappingColumn = this.wrappingColumn === wrappingColumn;
+		const equalWrappingIndent = this.wrappingIndent === wrappingIndent;
+		const equalWordBreak = this.wordBreak === wordBreak;
+		const equalUseTwoCellFullwidthCharacters = this.useTwoCellFullwidthCharacters === useTwoCellFullwidthCharacters;
 		if (equalFontInfo && equalWrappingStrategy && equalWrappingColumn && equalWrappingIndent && equalWordBreak && equalUseTwoCellFullwidthCharacters) {
 			return false;
 		}
 
-		const onlyWrappingColumnChanged = (equalFontInfo && equalWrappingStrategy && !equalWrappingColumn && equalWrappingIndent && equalWordBreak && equalUseTwoCellFullwidthCharacters);
+		const onlyWrappingColumnChanged =
+			equalFontInfo && equalWrappingStrategy && !equalWrappingColumn && equalWrappingIndent && equalWordBreak && equalUseTwoCellFullwidthCharacters;
 
 		this.fontInfo = fontInfo;
 		this.wrappingStrategy = wrappingStrategy;
@@ -303,7 +337,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		this.wordBreak = wordBreak;
 		this.useTwoCellFullwidthCharacters = useTwoCellFullwidthCharacters;
 
-		let previousLineBreaks: ((ModelLineProjectionData | null)[]) | null = null;
+		let previousLineBreaks: (ModelLineProjectionData | null)[] | null = null;
 		if (onlyWrappingColumnChanged) {
 			previousLineBreaks = [];
 			for (let i = 0, len = this.modelLineProjections.length; i < len; i++) {
@@ -311,17 +345,13 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 			}
 		}
 
-		this._constructLines(/*resetHiddenAreas*/false, previousLineBreaks);
+		this._constructLines(/*resetHiddenAreas*/ false, previousLineBreaks);
 
 		return true;
 	}
 
 	public createLineBreaksComputer(_context?: ILineBreaksComputerContext): ILineBreaksComputer {
-		const lineBreaksComputerFactory = (
-			this.wrappingStrategy === 'advanced'
-				? this._domLineBreaksComputerFactory
-				: this._monospaceLineBreaksComputerFactory
-		);
+		const lineBreaksComputerFactory = this.wrappingStrategy === 'advanced' ? this._domLineBreaksComputerFactory : this._monospaceLineBreaksComputerFactory;
 		const context: ILineBreaksComputerContext = _context ?? {
 			getLineContent: (lineNumber: number): string => {
 				return this.model.getLineContent(lineNumber);
@@ -330,11 +360,20 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 				return this.model.getLineInjectedText(lineNumber, this._editorId);
 			}
 		};
-		return lineBreaksComputerFactory.createLineBreaksComputer(context, this.fontInfo, this.tabSize, this.wrappingColumn, this.wrappingIndent, this.wordBreak, this.wrapOnEscapedLineFeeds, this.useTwoCellFullwidthCharacters);
+		return lineBreaksComputerFactory.createLineBreaksComputer(
+			context,
+			this.fontInfo,
+			this.tabSize,
+			this.wrappingColumn,
+			this.wrappingIndent,
+			this.wordBreak,
+			this.wrapOnEscapedLineFeeds,
+			this.useTwoCellFullwidthCharacters
+		);
 	}
 
 	public onModelFlushed(): void {
-		this._constructLines(/*resetHiddenAreas*/true, null);
+		this._constructLines(/*resetHiddenAreas*/ true, null);
 	}
 
 	public onModelLinesDeleted(versionId: number | null, fromLineNumber: number, toLineNumber: number): viewEvents.ViewLinesDeletedEvent | null {
@@ -344,7 +383,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 			return null;
 		}
 
-		const outputFromLineNumber = (fromLineNumber === 1 ? 1 : this.projectedModelLineLineCounts.getPrefixSum(fromLineNumber - 1) + 1);
+		const outputFromLineNumber = fromLineNumber === 1 ? 1 : this.projectedModelLineLineCounts.getPrefixSum(fromLineNumber - 1) + 1;
 		const outputToLineNumber = this.projectedModelLineLineCounts.getPrefixSum(toLineNumber);
 
 		this.modelLineProjections.splice(fromLineNumber - 1, toLineNumber - fromLineNumber + 1);
@@ -353,7 +392,12 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		return new viewEvents.ViewLinesDeletedEvent(outputFromLineNumber, outputToLineNumber);
 	}
 
-	public onModelLinesInserted(versionId: number | null, fromLineNumber: number, _toLineNumber: number, lineBreaks: (ModelLineProjectionData | null)[]): viewEvents.ViewLinesInsertedEvent | null {
+	public onModelLinesInserted(
+		versionId: number | null,
+		fromLineNumber: number,
+		_toLineNumber: number,
+		lineBreaks: (ModelLineProjectionData | null)[]
+	): viewEvents.ViewLinesInsertedEvent | null {
 		if (!versionId || versionId <= this._validModelVersionId) {
 			// Here we check for versionId in case the lines were reconstructed in the meantime.
 			// We don't want to apply stale change events on top of a newer read model state.
@@ -361,9 +405,9 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		}
 
 		// cannot use this.getHiddenAreas() because those decorations have already seen the effect of this model change
-		const isInHiddenArea = (fromLineNumber > 2 && !this.modelLineProjections[fromLineNumber - 2].isVisible());
+		const isInHiddenArea = fromLineNumber > 2 && !this.modelLineProjections[fromLineNumber - 2].isVisible();
 
-		const outputFromLineNumber = (fromLineNumber === 1 ? 1 : this.projectedModelLineLineCounts.getPrefixSum(fromLineNumber - 1) + 1);
+		const outputFromLineNumber = fromLineNumber === 1 ? 1 : this.projectedModelLineLineCounts.getPrefixSum(fromLineNumber - 1) + 1;
 
 		let totalOutputLineCount = 0;
 		const insertLines: IModelLineProjection[] = [];
@@ -379,17 +423,21 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		}
 
 		// TODO@Alex: use arrays.arrayInsert
-		this.modelLineProjections =
-			this.modelLineProjections.slice(0, fromLineNumber - 1)
-				.concat(insertLines)
-				.concat(this.modelLineProjections.slice(fromLineNumber - 1));
+		this.modelLineProjections = this.modelLineProjections
+			.slice(0, fromLineNumber - 1)
+			.concat(insertLines)
+			.concat(this.modelLineProjections.slice(fromLineNumber - 1));
 
 		this.projectedModelLineLineCounts.insertValues(fromLineNumber - 1, insertPrefixSumValues);
 
 		return new viewEvents.ViewLinesInsertedEvent(outputFromLineNumber, outputFromLineNumber + totalOutputLineCount - 1);
 	}
 
-	public onModelLineChanged(versionId: number | null, lineNumber: number, lineBreakData: ModelLineProjectionData | null): [boolean, viewEvents.ViewLinesChangedEvent | null, viewEvents.ViewLinesInsertedEvent | null, viewEvents.ViewLinesDeletedEvent | null] {
+	public onModelLineChanged(
+		versionId: number | null,
+		lineNumber: number,
+		lineBreakData: ModelLineProjectionData | null
+	): [boolean, viewEvents.ViewLinesChangedEvent | null, viewEvents.ViewLinesInsertedEvent | null, viewEvents.ViewLinesDeletedEvent | null] {
 		if (versionId !== null && versionId <= this._validModelVersionId) {
 			// Here we check for versionId in case the lines were reconstructed in the meantime.
 			// We don't want to apply stale change events on top of a newer read model state.
@@ -431,9 +479,9 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 
 		this.projectedModelLineLineCounts.setValue(lineIndex, newOutputLineCount);
 
-		const viewLinesChangedEvent = (changeFrom <= changeTo ? new viewEvents.ViewLinesChangedEvent(changeFrom, changeTo - changeFrom + 1) : null);
-		const viewLinesInsertedEvent = (insertFrom <= insertTo ? new viewEvents.ViewLinesInsertedEvent(insertFrom, insertTo) : null);
-		const viewLinesDeletedEvent = (deleteFrom <= deleteTo ? new viewEvents.ViewLinesDeletedEvent(deleteFrom, deleteTo) : null);
+		const viewLinesChangedEvent = changeFrom <= changeTo ? new viewEvents.ViewLinesChangedEvent(changeFrom, changeTo - changeFrom + 1) : null;
+		const viewLinesInsertedEvent = insertFrom <= insertTo ? new viewEvents.ViewLinesInsertedEvent(insertFrom, insertTo) : null;
+		const viewLinesDeletedEvent = deleteFrom <= deleteTo ? new viewEvents.ViewLinesDeletedEvent(deleteFrom, deleteTo) : null;
 
 		return [lineMappingChanged, viewLinesChangedEvent, viewLinesInsertedEvent, viewLinesDeletedEvent];
 	}
@@ -512,29 +560,15 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 
 	private getModelStartPositionOfViewLine(viewLineInfo: ViewLineInfo): Position {
 		const line = this.modelLineProjections[viewLineInfo.modelLineNumber - 1];
-		const minViewColumn = line.getViewLineMinColumn(
-			this.model,
-			viewLineInfo.modelLineNumber,
-			viewLineInfo.modelLineWrappedLineIdx
-		);
-		const column = line.getModelColumnOfViewPosition(
-			viewLineInfo.modelLineWrappedLineIdx,
-			minViewColumn
-		);
+		const minViewColumn = line.getViewLineMinColumn(this.model, viewLineInfo.modelLineNumber, viewLineInfo.modelLineWrappedLineIdx);
+		const column = line.getModelColumnOfViewPosition(viewLineInfo.modelLineWrappedLineIdx, minViewColumn);
 		return new Position(viewLineInfo.modelLineNumber, column);
 	}
 
 	private getModelEndPositionOfViewLine(viewLineInfo: ViewLineInfo): Position {
 		const line = this.modelLineProjections[viewLineInfo.modelLineNumber - 1];
-		const maxViewColumn = line.getViewLineMaxColumn(
-			this.model,
-			viewLineInfo.modelLineNumber,
-			viewLineInfo.modelLineWrappedLineIdx
-		);
-		const column = line.getModelColumnOfViewPosition(
-			viewLineInfo.modelLineWrappedLineIdx,
-			maxViewColumn
-		);
+		const maxViewColumn = line.getViewLineMaxColumn(this.model, viewLineInfo.modelLineNumber, viewLineInfo.modelLineWrappedLineIdx);
+		const column = line.getModelColumnOfViewPosition(viewLineInfo.modelLineWrappedLineIdx, maxViewColumn);
 		return new Position(viewLineInfo.modelLineNumber, column);
 	}
 
@@ -550,15 +584,9 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 			const line = this.modelLineProjections[curModelLine - 1];
 
 			if (line.isVisible()) {
-				const startOffset =
-					curModelLine === startViewLine.modelLineNumber
-						? startViewLine.modelLineWrappedLineIdx
-						: 0;
+				const startOffset = curModelLine === startViewLine.modelLineNumber ? startViewLine.modelLineWrappedLineIdx : 0;
 
-				const endOffset =
-					curModelLine === endViewLine.modelLineNumber
-						? endViewLine.modelLineWrappedLineIdx + 1
-						: line.getViewLineCount();
+				const endOffset = curModelLine === endViewLine.modelLineNumber ? endViewLine.modelLineWrappedLineIdx + 1 : line.getViewLineCount();
 
 				for (let i = startOffset; i < endOffset; i++) {
 					viewLines.push(new ViewLineInfo(curModelLine, i));
@@ -588,8 +616,15 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 
 	// #endregion
 
-	public getViewLinesBracketGuides(viewStartLineNumber: number, viewEndLineNumber: number, activeViewPosition: IPosition | null, options: BracketGuideOptions): IndentGuide[][] {
-		const modelActivePosition = activeViewPosition ? this.convertViewPositionToModelPosition(activeViewPosition.lineNumber, activeViewPosition.column) : null;
+	public getViewLinesBracketGuides(
+		viewStartLineNumber: number,
+		viewEndLineNumber: number,
+		activeViewPosition: IPosition | null,
+		options: BracketGuideOptions
+	): IndentGuide[][] {
+		const modelActivePosition = activeViewPosition
+			? this.convertViewPositionToModelPosition(activeViewPosition.lineNumber, activeViewPosition.column)
+			: null;
 		const resultPerViewLine: IndentGuide[][] = [];
 
 		for (const group of this.getViewLineInfosGroupedByModelRanges(viewStartLineNumber, viewEndLineNumber)) {
@@ -603,7 +638,6 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 			);
 
 			for (const viewLineInfo of group.viewLines) {
-
 				const bracketGuides = bracketGuidesPerModelLine[viewLineInfo.modelLineNumber - modelRangeStartLineNumber];
 
 				// visibleColumns stay as they are (this is a bug and needs to be fixed, but it is not a regression)
@@ -617,7 +651,10 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 					}
 
 					if (g.forWrappedLinesBeforeOrAtColumn !== -1) {
-						const p = this.modelLineProjections[viewLineInfo.modelLineNumber - 1].getViewPositionOfModelPosition(0, g.forWrappedLinesBeforeOrAtColumn);
+						const p = this.modelLineProjections[viewLineInfo.modelLineNumber - 1].getViewPositionOfModelPosition(
+							0,
+							g.forWrappedLinesBeforeOrAtColumn
+						);
 						if (p.lineNumber < viewLineInfo.modelLineWrappedLineIdx) {
 							return undefined;
 						}
@@ -642,11 +679,13 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 					const viewPosition = this.convertModelPositionToViewPosition(viewLineInfo.modelLineNumber, g.horizontalLine.endColumn);
 					const p = this.modelLineProjections[viewLineInfo.modelLineNumber - 1].getViewPositionOfModelPosition(0, g.horizontalLine.endColumn);
 					if (p.lineNumber === viewLineInfo.modelLineWrappedLineIdx) {
-						return new IndentGuide(g.visibleColumn, column, g.className,
-							new IndentGuideHorizontalLine(g.horizontalLine.top,
-								viewPosition.column),
+						return new IndentGuide(
+							g.visibleColumn,
+							column,
+							g.className,
+							new IndentGuideHorizontalLine(g.horizontalLine.top, viewPosition.column),
 							-1,
-							-1,
+							-1
 						);
 					} else if (p.lineNumber < viewLineInfo.modelLineWrappedLineIdx) {
 						return undefined;
@@ -655,17 +694,17 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 							// Don't repeat horizontal lines that use visibleColumn for unrelated lines.
 							return undefined;
 						}
-						return new IndentGuide(g.visibleColumn, column, g.className,
-							new IndentGuideHorizontalLine(g.horizontalLine.top,
-								this.getMaxColumnOfViewLine(viewLineInfo)
-							),
+						return new IndentGuide(
+							g.visibleColumn,
+							column,
+							g.className,
+							new IndentGuideHorizontalLine(g.horizontalLine.top, this.getMaxColumnOfViewLine(viewLineInfo)),
 							-1,
-							-1,
+							-1
 						);
 					}
 				});
 				resultPerViewLine.push(result.filter((r): r is IndentGuide => !!r));
-
 			}
 		}
 
@@ -698,7 +737,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 				let option = IndentGuideRepeatOption.BlockNone;
 				if (count > 1 && line.getViewLineMinColumn(this.model, modelLineIndex + 1, viewLineEndIndex) === 1) {
 					// wrapped lines should block indent guides
-					option = (viewLineStartIndex === 0 ? IndentGuideRepeatOption.BlockSubsequent : IndentGuideRepeatOption.BlockAll);
+					option = viewLineStartIndex === 0 ? IndentGuideRepeatOption.BlockSubsequent : IndentGuideRepeatOption.BlockAll;
 				}
 				resultRepeatCount.push(count);
 				resultRepeatOption.push(option);
@@ -773,11 +812,15 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 	public getViewLineData(viewLineNumber: number): ViewLineData {
 		const info = this.getViewLineInfo(viewLineNumber);
 		const baseViewLineNumber = this.projectedModelLineLineCounts.getPrefixSum(info.modelLineNumber - 1) + 1;
-		return this.modelLineProjections[info.modelLineNumber - 1].getViewLineData(this.model, info.modelLineNumber, info.modelLineWrappedLineIdx, baseViewLineNumber);
+		return this.modelLineProjections[info.modelLineNumber - 1].getViewLineData(
+			this.model,
+			info.modelLineNumber,
+			info.modelLineWrappedLineIdx,
+			baseViewLineNumber
+		);
 	}
 
 	public getViewLinesData(viewStartLineNumber: number, viewEndLineNumber: number, needed: boolean[]): ViewLineData[] {
-
 		viewStartLineNumber = this._toValidViewLineNumber(viewStartLineNumber);
 		viewEndLineNumber = this._toValidViewLineNumber(viewEndLineNumber);
 
@@ -792,7 +835,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 			if (!line.isVisible()) {
 				continue;
 			}
-			const fromViewLineIndex = (modelLineIndex === startModelLineIndex ? startRemainder : 0);
+			const fromViewLineIndex = modelLineIndex === startModelLineIndex ? startRemainder : 0;
 			let remainingViewLineCount = line.getViewLineCount() - fromViewLineIndex;
 
 			let lastLine = false;
@@ -801,7 +844,16 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 				remainingViewLineCount = viewEndLineNumber - viewLineNumber + 1;
 			}
 			const baseViewLineNumber = this.projectedModelLineLineCounts.getPrefixSum(modelLineIndex) + 1;
-			line.getViewLinesData(this.model, modelLineIndex + 1, fromViewLineIndex, remainingViewLineCount, baseViewLineNumber, viewLineNumber - viewStartLineNumber, needed, result);
+			line.getViewLinesData(
+				this.model,
+				modelLineIndex + 1,
+				fromViewLineIndex,
+				remainingViewLineCount,
+				baseViewLineNumber,
+				viewLineNumber - viewStartLineNumber,
+				needed,
+				result
+			);
 
 			viewLineNumber += remainingViewLineCount;
 
@@ -861,13 +913,19 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		return new Range(start.lineNumber, start.column, end.lineNumber, end.column);
 	}
 
-	public convertModelPositionToViewPosition(_modelLineNumber: number, _modelColumn: number, affinity: PositionAffinity = PositionAffinity.None, allowZeroLineNumber: boolean = false, belowHiddenRanges: boolean = false): Position {
-
+	public convertModelPositionToViewPosition(
+		_modelLineNumber: number,
+		_modelColumn: number,
+		affinity: PositionAffinity = PositionAffinity.None,
+		allowZeroLineNumber: boolean = false,
+		belowHiddenRanges: boolean = false
+	): Position {
 		const validPosition = this.model.validatePosition(new Position(_modelLineNumber, _modelColumn));
 		const inputLineNumber = validPosition.lineNumber;
 		const inputColumn = validPosition.column;
 
-		let lineIndex = inputLineNumber - 1, lineIndexChanged = false;
+		let lineIndex = inputLineNumber - 1,
+			lineIndexChanged = false;
 		if (belowHiddenRanges) {
 			while (lineIndex < this.modelLineProjections.length && !this.modelLineProjections[lineIndex].isVisible()) {
 				lineIndex++;
@@ -904,7 +962,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 
 	/**
 	 * @param affinity The affinity in case of an empty range. Has no effect for non-empty ranges.
-	*/
+	 */
 	public convertModelRangeToViewRange(modelRange: Range, affinity: PositionAffinity = PositionAffinity.Left): Range {
 		if (modelRange.isEmpty()) {
 			const start = this.convertModelPositionToViewPosition(modelRange.startLineNumber, modelRange.startColumn, affinity);
@@ -948,10 +1006,24 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 		return null;
 	}
 
-	public getDecorationsInRange(range: Range, ownerId: number, filterOutValidation: boolean, filterFontDecorations: boolean, onlyMinimapDecorations: boolean, onlyMarginDecorations: boolean): IModelDecoration[] {
+	public getDecorationsInRange(
+		range: Range,
+		ownerId: number,
+		filterOutValidation: boolean,
+		filterFontDecorations: boolean,
+		onlyMinimapDecorations: boolean,
+		onlyMarginDecorations: boolean
+	): IModelDecoration[] {
 		const modelRange = this.getDecorationsModelRange(range);
 		if (modelRange) {
-			return this.model.getDecorationsInRange(modelRange, ownerId, filterOutValidation, filterFontDecorations, onlyMinimapDecorations, onlyMarginDecorations);
+			return this.model.getDecorationsInRange(
+				modelRange,
+				ownerId,
+				filterOutValidation,
+				filterFontDecorations,
+				onlyMinimapDecorations,
+				onlyMarginDecorations
+			);
 		}
 
 		const modelStart = this.convertViewPositionToModelPosition(range.startLineNumber, range.startColumn);
@@ -972,14 +1044,30 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
 				// hit invisible line => flush request
 				if (reqStart !== null) {
 					const maxLineColumn = this.model.getLineMaxColumn(modelLineIndex);
-					result = result.concat(this.model.getDecorationsInRange(new Range(reqStart.lineNumber, reqStart.column, modelLineIndex, maxLineColumn), ownerId, filterOutValidation, filterFontDecorations, onlyMinimapDecorations));
+					result = result.concat(
+						this.model.getDecorationsInRange(
+							new Range(reqStart.lineNumber, reqStart.column, modelLineIndex, maxLineColumn),
+							ownerId,
+							filterOutValidation,
+							filterFontDecorations,
+							onlyMinimapDecorations
+						)
+					);
 					reqStart = null;
 				}
 			}
 		}
 
 		if (reqStart !== null) {
-			result = result.concat(this.model.getDecorationsInRange(new Range(reqStart.lineNumber, reqStart.column, modelEnd.lineNumber, modelEnd.column), ownerId, filterOutValidation, filterFontDecorations, onlyMinimapDecorations));
+			result = result.concat(
+				this.model.getDecorationsInRange(
+					new Range(reqStart.lineNumber, reqStart.column, modelEnd.lineNumber, modelEnd.column),
+					ownerId,
+					filterOutValidation,
+					filterFontDecorations,
+					onlyMinimapDecorations
+				)
+			);
 			reqStart = null;
 		}
 
@@ -1046,7 +1134,7 @@ export class ViewModelLinesFromProjectedModel implements IViewModelLines {
  * [       )  [ ) [        )
  *
  * Note: This function only considers line information! Columns are ignored.
-*/
+ */
 function normalizeLineRanges(ranges: Range[]): Range[] {
 	if (ranges.length === 0) {
 		return [];
@@ -1084,16 +1172,18 @@ class ViewLineInfo {
 
 	constructor(
 		public readonly modelLineNumber: number,
-		public readonly modelLineWrappedLineIdx: number,
-	) { }
+		public readonly modelLineWrappedLineIdx: number
+	) {}
 }
 
 /**
  * A list of view lines that have a contiguous span in the model.
-*/
+ */
 class ViewLineInfoGroupedByModelRange {
-	constructor(public readonly modelRange: Range, public readonly viewLines: ViewLineInfo[]) {
-	}
+	constructor(
+		public readonly modelRange: Range,
+		public readonly viewLines: ViewLineInfo[]
+	) {}
 }
 
 class CoordinatesConverter implements ICoordinatesConverter {
@@ -1123,7 +1213,12 @@ class CoordinatesConverter implements ICoordinatesConverter {
 
 	// Model -> View conversion and related methods
 
-	public convertModelPositionToViewPosition(modelPosition: Position, affinity?: PositionAffinity, allowZero?: boolean, belowHiddenRanges?: boolean): Position {
+	public convertModelPositionToViewPosition(
+		modelPosition: Position,
+		affinity?: PositionAffinity,
+		allowZero?: boolean,
+		belowHiddenRanges?: boolean
+	): Position {
 		return this._lines.convertModelPositionToViewPosition(modelPosition.lineNumber, modelPosition.column, affinity, allowZero, belowHiddenRanges);
 	}
 
@@ -1157,8 +1252,7 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
 		this.model = model;
 	}
 
-	public dispose(): void {
-	}
+	public dispose(): void {}
 
 	public createCoordinatesConverter(): ICoordinatesConverter {
 		return new IdentityCoordinatesConverter(this.model);
@@ -1176,7 +1270,12 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
 		return false;
 	}
 
-	public setWrappingSettings(_fontInfo: FontInfo, _wrappingStrategy: 'simple' | 'advanced', _wrappingColumn: number, _wrappingIndent: WrappingIndent): boolean {
+	public setWrappingSettings(
+		_fontInfo: FontInfo,
+		_wrappingStrategy: 'simple' | 'advanced',
+		_wrappingColumn: number,
+		_wrappingIndent: WrappingIndent
+	): boolean {
 		return false;
 	}
 
@@ -1192,23 +1291,30 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
 		};
 	}
 
-	public onModelFlushed(): void {
-	}
+	public onModelFlushed(): void {}
 
 	public onModelLinesDeleted(_versionId: number | null, fromLineNumber: number, toLineNumber: number): viewEvents.ViewLinesDeletedEvent | null {
 		return new viewEvents.ViewLinesDeletedEvent(fromLineNumber, toLineNumber);
 	}
 
-	public onModelLinesInserted(_versionId: number | null, fromLineNumber: number, toLineNumber: number, lineBreaks: (ModelLineProjectionData | null)[]): viewEvents.ViewLinesInsertedEvent | null {
+	public onModelLinesInserted(
+		_versionId: number | null,
+		fromLineNumber: number,
+		toLineNumber: number,
+		lineBreaks: (ModelLineProjectionData | null)[]
+	): viewEvents.ViewLinesInsertedEvent | null {
 		return new viewEvents.ViewLinesInsertedEvent(fromLineNumber, toLineNumber);
 	}
 
-	public onModelLineChanged(_versionId: number | null, lineNumber: number, lineBreakData: ModelLineProjectionData | null): [boolean, viewEvents.ViewLinesChangedEvent | null, viewEvents.ViewLinesInsertedEvent | null, viewEvents.ViewLinesDeletedEvent | null] {
+	public onModelLineChanged(
+		_versionId: number | null,
+		lineNumber: number,
+		lineBreakData: ModelLineProjectionData | null
+	): [boolean, viewEvents.ViewLinesChangedEvent | null, viewEvents.ViewLinesInsertedEvent | null, viewEvents.ViewLinesDeletedEvent | null] {
 		return [false, new viewEvents.ViewLinesChangedEvent(lineNumber, 1), null, null];
 	}
 
-	public acceptVersionId(_versionId: number): void {
-	}
+	public acceptVersionId(_versionId: number): void {}
 
 	public getViewLineCount(): number {
 		return this.model.getLineCount();
@@ -1258,15 +1364,7 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
 	public getViewLineData(viewLineNumber: number): ViewLineData {
 		const lineTokens = this.model.tokenization.getLineTokens(viewLineNumber);
 		const lineContent = lineTokens.getLineContent();
-		return new ViewLineData(
-			lineContent,
-			false,
-			1,
-			lineContent.length + 1,
-			0,
-			lineTokens.inflate(),
-			null
-		);
+		return new ViewLineData(lineContent, false, 1, lineContent.length + 1, 0, lineTokens.inflate(), null);
 	}
 
 	public getViewLinesData(viewStartLineNumber: number, viewEndLineNumber: number, needed: boolean[]): Array<ViewLineData | null> {
@@ -1283,7 +1381,14 @@ export class ViewModelLinesFromModelAsIs implements IViewModelLines {
 		return result;
 	}
 
-	public getDecorationsInRange(range: Range, ownerId: number, filterOutValidation: boolean, filterFontDecorations: boolean, onlyMinimapDecorations: boolean, onlyMarginDecorations: boolean): IModelDecoration[] {
+	public getDecorationsInRange(
+		range: Range,
+		ownerId: number,
+		filterOutValidation: boolean,
+		filterFontDecorations: boolean,
+		onlyMinimapDecorations: boolean,
+		onlyMarginDecorations: boolean
+	): IModelDecoration[] {
 		return this.model.getDecorationsInRange(range, ownerId, filterOutValidation, filterFontDecorations, onlyMinimapDecorations, onlyMarginDecorations);
 	}
 

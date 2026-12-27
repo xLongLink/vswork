@@ -23,7 +23,13 @@ import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { ITelemetryService, TELEMETRY_SETTING_ID, TelemetryLevel } from '../../../../../platform/telemetry/common/telemetry.js';
-import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationExtensionsService, IAuthenticationGetSessionsOptions, IAuthenticationService } from '../../../authentication/common/authentication.js';
+import {
+	AuthenticationSession,
+	AuthenticationSessionsChangeEvent,
+	IAuthenticationExtensionsService,
+	IAuthenticationGetSessionsOptions,
+	IAuthenticationService
+} from '../../../authentication/common/authentication.js';
 import { WorkbenchGitHubService } from '../../browser/githubService.js';
 import { getGitHubClientInternals } from '../../../../../platform/github/test/common/githubClientTestUtils.js';
 
@@ -41,48 +47,78 @@ suite('Workbench GitHub service', () => {
 		return {
 			authorization: { providerId: 'github', sessionId, scopes: ['repo'] },
 			apiBaseUri: 'https://api.github.com',
-			graphQlUri: 'https://api.github.com/graphql',
+			graphQlUri: 'https://api.github.com/graphql'
 		};
 	}
 
-	function setup(sessions: AuthenticationSession[] = [session()], telemetryService: ITelemetryService = NullTelemetryService, getSessions?: () => Promise<readonly AuthenticationSession[]>) {
+	function setup(
+		sessions: AuthenticationSession[] = [session()],
+		telemetryService: ITelemetryService = NullTelemetryService,
+		getSessions?: () => Promise<readonly AuthenticationSession[]>
+	) {
 		const changed = store.add(new Emitter<{ providerId: string; label: string; event: AuthenticationSessionsChangeEvent }>());
 		const defaultChanged = store.add(new Emitter<IDefaultAccount | null>());
 		const configuration = new TestConfigurationService({ [TELEMETRY_SETTING_ID]: 'all' });
 		store.add(configuration.onDidChangeConfigurationEmitter);
-		const state: { account: IDefaultAccount | null; configuredProvider?: IDefaultAccount['authenticationProvider']; enterpriseUrl?: string; pendingDefaultAccount?: Promise<IDefaultAccount | null>; preferences: { [extensionId: string]: string | undefined } } = {
+		const state: {
+			account: IDefaultAccount | null;
+			configuredProvider?: IDefaultAccount['authenticationProvider'];
+			enterpriseUrl?: string;
+			pendingDefaultAccount?: Promise<IDefaultAccount | null>;
+			preferences: { [extensionId: string]: string | undefined };
+		} = {
 			account: { authenticationProvider: provider, accountName: 'account', sessionId: 'session', enterprise: false },
-			preferences: {},
+			preferences: {}
 		};
 		const preferenceChanged = store.add(new Emitter<{ extensionIds: string[]; providerId: string }>());
 		const calls: { providerId: string; options: IAuthenticationGetSessionsOptions | undefined }[] = [];
-		const service = store.add(new WorkbenchGitHubService(
-			new class extends mock<IAuthenticationService>() {
-				override readonly onDidChangeSessions = changed.event;
-				override async getSessions(providerId: string, _scopes: readonly string[], options?: IAuthenticationGetSessionsOptions): Promise<readonly AuthenticationSession[]> {
-					calls.push({ providerId, options });
-					return getSessions ? getSessions() : sessions;
-				}
-			}(),
-			new class extends mock<IDefaultAccountService>() {
-				override readonly onDidChangeDefaultAccount = defaultChanged.event;
-				override get currentDefaultAccount() { return state.account; }
-				override async getDefaultAccount() { return state.pendingDefaultAccount ?? state.account; }
-				override getDefaultAccountAuthenticationProvider() { return asGitHubAccount(state.account)?.authenticationProvider ?? state.configuredProvider ?? provider; }
-				override resolveGitHubUrl() { return state.enterpriseUrl; }
-			}(),
-			new NullLogService(), telemetryService,
-			new class extends mock<IProductService>() {
-				override readonly applicationName = 'code-insiders';
-				override readonly version = '1.141.0';
-				override readonly defaultChatAgent = { chatExtensionId: 'GitHub.copilot-chat', extensionId: 'GitHub.copilot' } as IProductService['defaultChatAgent'];
-			}(),
-			configuration,
-			new class extends mock<IAuthenticationExtensionsService>() {
-				override readonly onDidChangeAccountPreference = preferenceChanged.event;
-				override getAccountPreference(extensionId: string): string | undefined { return state.preferences[ExtensionIdentifier.toKey(extensionId)]; }
-			}(),
-		));
+		const service = store.add(
+			new WorkbenchGitHubService(
+				new (class extends mock<IAuthenticationService>() {
+					override readonly onDidChangeSessions = changed.event;
+					override async getSessions(
+						providerId: string,
+						_scopes: readonly string[],
+						options?: IAuthenticationGetSessionsOptions
+					): Promise<readonly AuthenticationSession[]> {
+						calls.push({ providerId, options });
+						return getSessions ? getSessions() : sessions;
+					}
+				})(),
+				new (class extends mock<IDefaultAccountService>() {
+					override readonly onDidChangeDefaultAccount = defaultChanged.event;
+					override get currentDefaultAccount() {
+						return state.account;
+					}
+					override async getDefaultAccount() {
+						return state.pendingDefaultAccount ?? state.account;
+					}
+					override getDefaultAccountAuthenticationProvider() {
+						return asGitHubAccount(state.account)?.authenticationProvider ?? state.configuredProvider ?? provider;
+					}
+					override resolveGitHubUrl() {
+						return state.enterpriseUrl;
+					}
+				})(),
+				new NullLogService(),
+				telemetryService,
+				new (class extends mock<IProductService>() {
+					override readonly applicationName = 'code-insiders';
+					override readonly version = '1.141.0';
+					override readonly defaultChatAgent = {
+						chatExtensionId: 'GitHub.copilot-chat',
+						extensionId: 'GitHub.copilot'
+					} as IProductService['defaultChatAgent'];
+				})(),
+				configuration,
+				new (class extends mock<IAuthenticationExtensionsService>() {
+					override readonly onDidChangeAccountPreference = preferenceChanged.event;
+					override getAccountPreference(extensionId: string): string | undefined {
+						return state.preferences[ExtensionIdentifier.toKey(extensionId)];
+					}
+				})()
+			)
+		);
 		return { service, sessions, state, changed, defaultChanged, preferenceChanged, calls, configuration };
 	}
 
@@ -91,13 +127,16 @@ suite('Workbench GitHub service', () => {
 			const lookup = new DeferredPromise<readonly AuthenticationSession[]>();
 			const { service } = setup(undefined, undefined, () => lookup.p);
 			const controller = store.add(new CancellationTokenSource());
-			const pending = selection === 'legacy'
-				? service.acquireDefaultAccountClient(controller.token)
-				: selection === 'portable'
-					? service.acquireDefaultAccountApiClient(controller.token)
-					: service.acquireAccountApiClient('github', session(), controller.token);
+			const pending =
+				selection === 'legacy'
+					? service.acquireDefaultAccountClient(controller.token)
+					: selection === 'portable'
+						? service.acquireDefaultAccountApiClient(controller.token)
+						: service.acquireAccountApiClient('github', session(), controller.token);
 			let settled = false;
-			const rejected = assert.rejects(pending, isCancellationError).then(() => { settled = true; });
+			const rejected = assert.rejects(pending, isCancellationError).then(() => {
+				settled = true;
+			});
 			controller.cancel();
 			await timeout(0);
 			const cancelledBeforeProviderResolved = settled;
@@ -110,13 +149,16 @@ suite('Workbench GitHub service', () => {
 			await runWithFakedTimers({}, async () => {
 				const lookup = new DeferredPromise<readonly AuthenticationSession[]>();
 				const { service } = setup(undefined, undefined, () => lookup.p);
-				const pending = selection === 'legacy'
-					? service.acquireDefaultAccountClient(cancellationToken())
-					: selection === 'portable'
-						? service.acquireDefaultAccountApiClient(cancellationToken())
-						: service.acquireAccountApiClient('github', session(), cancellationToken());
+				const pending =
+					selection === 'legacy'
+						? service.acquireDefaultAccountClient(cancellationToken())
+						: selection === 'portable'
+							? service.acquireDefaultAccountApiClient(cancellationToken())
+							: service.acquireAccountApiClient('github', session(), cancellationToken());
 				let settled = false;
-				const rejected = assert.rejects(pending, { kind: 'timeout' }).then(() => { settled = true; });
+				const rejected = assert.rejects(pending, { kind: 'timeout' }).then(() => {
+					settled = true;
+				});
 				await timeout(5 * 60_000);
 				const timedOutBeforeProviderResolved = settled;
 				await lookup.complete([session()]);
@@ -134,10 +176,15 @@ suite('Workbench GitHub service', () => {
 		const controller = store.add(new CancellationTokenSource());
 		controller.cancel();
 		await assert.rejects(service.acquireAnonymousApiClient(controller.token), isCancellationError);
-		assert.deepStrictEqual({
-			wrapped: Object.hasOwn(client, 'object'), acquired: acquire.callCount,
-			local: acquire.firstCall.returnValue === client, authenticationCalls: calls,
-		}, { wrapped: false, acquired: 1, local: true, authenticationCalls: [] });
+		assert.deepStrictEqual(
+			{
+				wrapped: Object.hasOwn(client, 'object'),
+				acquired: acquire.callCount,
+				local: acquire.firstCall.returnValue === client,
+				authenticationCalls: calls
+			},
+			{ wrapped: false, acquired: 1, local: true, authenticationCalls: [] }
+		);
 	});
 
 	test('retains the selected default client between consumers', async () => {
@@ -155,13 +202,20 @@ suite('Workbench GitHub service', () => {
 		store.add(client.onDidInvalidate(() => invalidations++));
 		sessions[0] = { ...sessions[0], scopes: ['repo', 'gist'] };
 		changed.fire({ providerId: 'github', label: 'GitHub', event: { added: [], changed: [sessions[0]], removed: [] } });
-		assert.deepStrictEqual({
-			wrapped: Object.hasOwn(client, 'object'), authorization: client.authorization,
-			domains: [typeof client.automations.list, typeof client.tasks.abort, typeof client.repositories.get], invalidations,
-		}, {
-			wrapped: false, authorization: { providerId: 'github', sessionId: 'session', accountId: 'account', scopes: ['repo'] },
-			domains: ['function', 'function', 'function'], invalidations: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				wrapped: Object.hasOwn(client, 'object'),
+				authorization: client.authorization,
+				domains: [typeof client.automations.list, typeof client.tasks.abort, typeof client.repositories.get],
+				invalidations
+			},
+			{
+				wrapped: false,
+				authorization: { providerId: 'github', sessionId: 'session', accountId: 'account', scopes: ['repo'] },
+				domains: ['function', 'function', 'function'],
+				invalidations: 1
+			}
+		);
 	});
 
 	test('session acquisition preserves a non-default, non-repository grant without selecting an account', async () => {
@@ -173,12 +227,15 @@ suite('Workbench GitHub service', () => {
 		let invalidated = 0;
 		store.add(client.onDidInvalidate(() => invalidated++));
 		changed.fire({ providerId: 'github', label: 'GitHub', event: { added: [], changed: [], removed: [explicit] } });
-		assert.deepStrictEqual({ authorization: client.authorization, calls, invalidated, defaultAccount: state.account }, {
-			authorization: { ...authorization, authorizationServer: undefined },
-			calls: [{ providerId: 'github', options: { silent: true } }],
-			invalidated: 1,
-			defaultAccount: null,
-		});
+		assert.deepStrictEqual(
+			{ authorization: client.authorization, calls, invalidated, defaultAccount: state.account },
+			{
+				authorization: { ...authorization, authorizationServer: undefined },
+				calls: [{ providerId: 'github', options: { silent: true } }],
+				invalidated: 1,
+				defaultAccount: null
+			}
+		);
 	});
 
 	test('session acquisition rejects unsupported providers', async () => {
@@ -189,7 +246,7 @@ suite('Workbench GitHub service', () => {
 	for (const { providerId, issuer } of [
 		{ providerId: 'github', issuer: undefined },
 		{ providerId: 'github', issuer: URI.parse('https://github.com/login/oauth') },
-		{ providerId: 'github-enterprise', issuer: URI.parse('https://tenant.ghe.com') },
+		{ providerId: 'github-enterprise', issuer: URI.parse('https://tenant.ghe.com') }
 	]) {
 		test(`session acquisition preserves the ${providerId} grant with issuer ${issuer ?? 'unset'}`, async () => {
 			const explicit = { ...session('explicit', 'other-account', ['read:user']), authorizationServer: issuer };
@@ -197,14 +254,20 @@ suite('Workbench GitHub service', () => {
 			state.account = null;
 			const client = store.add(await service.acquireAccountApiClient(providerId, explicit, cancellationToken()));
 
-			assert.deepStrictEqual({ authorization: client.authorization, calls, defaultAccount: state.account }, {
-				authorization: {
-					providerId, sessionId: explicit.id, accountId: explicit.account.id,
-					scopes: ['read:user'], authorizationServer: issuer?.toString(),
-				},
-				calls: [{ providerId, options: { silent: true } }],
-				defaultAccount: null,
-			});
+			assert.deepStrictEqual(
+				{ authorization: client.authorization, calls, defaultAccount: state.account },
+				{
+					authorization: {
+						providerId,
+						sessionId: explicit.id,
+						accountId: explicit.account.id,
+						scopes: ['read:user'],
+						authorizationServer: issuer?.toString()
+					},
+					calls: [{ providerId, options: { silent: true } }],
+					defaultAccount: null
+				}
+			);
 		});
 	}
 
@@ -215,7 +278,7 @@ suite('Workbench GitHub service', () => {
 			{ ...selected, account: { id: 'other-account', label: 'Other Account' } },
 			{ ...selected, scopes: ['repo'] },
 			{ ...selected, authorizationServer: URI.parse('https://github.com/login/oauth') },
-			{ ...selected, id: 'removed-session' },
+			{ ...selected, id: 'removed-session' }
 		]) {
 			await assert.rejects(service.acquireAccountApiClient('github', captured, cancellationToken()), { kind: 'authentication' });
 		}
@@ -231,7 +294,11 @@ suite('Workbench GitHub service', () => {
 			const controller = store.add(new CancellationTokenSource());
 			const pending = service.acquireDefaultAccountClient(controller.token);
 			let settled = false;
-			const rejected = assert.rejects(pending, error => stop === 'cancel' ? isCancellationError(error) : error instanceof Error && /disposed/.test(error.message)).then(() => { settled = true; });
+			const rejected = assert
+				.rejects(pending, error => (stop === 'cancel' ? isCancellationError(error) : error instanceof Error && /disposed/.test(error.message)))
+				.then(() => {
+					settled = true;
+				});
 			if (stop === 'cancel') {
 				controller.cancel();
 			} else {
@@ -248,7 +315,12 @@ suite('Workbench GitHub service', () => {
 	test('does not combine a stale account selection with a replacement enterprise endpoint', async () => {
 		const lookup = new DeferredPromise<readonly AuthenticationSession[]>();
 		const { service, state, defaultChanged } = setup(undefined, undefined, () => lookup.p);
-		state.account = { authenticationProvider: { id: 'github-enterprise', name: 'Enterprise', enterprise: true }, accountName: 'account', sessionId: 'session', enterprise: true };
+		state.account = {
+			authenticationProvider: { id: 'github-enterprise', name: 'Enterprise', enterprise: true },
+			accountName: 'account',
+			sessionId: 'session',
+			enterprise: true
+		};
 		state.enterpriseUrl = 'https://first.ghe.com';
 		const pending = assert.rejects(service.acquireDefaultAccountClient(cancellationToken()), { kind: 'authentication' });
 		state.enterpriseUrl = 'https://second.ghe.com';
@@ -262,13 +334,17 @@ suite('Workbench GitHub service', () => {
 			session('session', 'account', ['read:user']),
 			session('broad', 'account', ['repo', 'user:email']),
 			session('other-account', 'other', ['repo']),
-			session('repository', 'account', ['repo']),
+			session('repository', 'account', ['repo'])
 		]);
 		const client = store.add(await service.acquireDefaultAccountClient(cancellationToken())).object;
-		assert.deepStrictEqual({ authorization: client.authorization, endpoint: getGitHubClientInternals(client).endpoint.getApiBaseUri(), calls }, {
-			authorization: { providerId: 'github', sessionId: 'repository', scopes: ['repo'] },
-			endpoint: 'https://api.github.com', calls: [{ providerId: 'github', options: { silent: true } }],
-		});
+		assert.deepStrictEqual(
+			{ authorization: client.authorization, endpoint: getGitHubClientInternals(client).endpoint.getApiBaseUri(), calls },
+			{
+				authorization: { providerId: 'github', sessionId: 'repository', scopes: ['repo'] },
+				endpoint: 'https://api.github.com',
+				calls: [{ providerId: 'github', options: { silent: true } }]
+			}
+		);
 	});
 
 	test('missing repository access does not prompt or use another account', async () => {
@@ -284,19 +360,69 @@ suite('Workbench GitHub service', () => {
 		await assert.rejects(service.acquireDefaultAccountClient(cancellationToken()), { kind: 'authentication' });
 	});
 
-	const microsoftAccount: IDefaultAccount = { authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false }, accountName: 'alice', sessionId: 'microsoft-session', enterprise: false };
+	const microsoftAccount: IDefaultAccount = {
+		authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false },
+		accountName: 'alice',
+		sessionId: 'microsoft-session',
+		enterprise: false
+	};
 	const authenticationRequired = { kind: 'authentication', message: 'Sign in to GitHub to load GitHub data.' };
 
 	const githubDefaultAccount: IDefaultAccount = { authenticationProvider: provider, accountName: 'account', sessionId: 'session', enterprise: false };
-	const rows: { name: string; account: IDefaultAccount | null; sessions: AuthenticationSession[]; preferences?: { [extensionId: string]: string }; expected: object }[] = [
+	const rows: {
+		name: string;
+		account: IDefaultAccount | null;
+		sessions: AuthenticationSession[];
+		preferences?: { [extensionId: string]: string };
+		expected: object;
+	}[] = [
 		{ name: 'no GitHub account', account: microsoftAccount, sessions: [], expected: authenticationRequired },
-		{ name: 'one GitHub account without a preference', account: microsoftAccount, sessions: [session('alice-session', 'alice')], expected: { sessionId: 'alice-session' } },
-		{ name: 'two GitHub accounts and a preference', account: microsoftAccount, sessions: [session('alice-session', 'alice'), session('bob-session', 'bob')], preferences: { 'github.copilot': 'bob' }, expected: { sessionId: 'bob-session' } },
-		{ name: 'two GitHub accounts and the first extension preference winning', account: microsoftAccount, sessions: [session('alice-session', 'alice'), session('bob-session', 'bob')], preferences: { 'github.copilot-chat': 'bob', 'github.copilot': 'alice' }, expected: { sessionId: 'bob-session' } },
-		{ name: 'two GitHub accounts and no preference', account: microsoftAccount, sessions: [session('alice-session', 'alice'), session('bob-session', 'bob')], expected: authenticationRequired },
-		{ name: 'one GitHub account and a preference for an account that is not signed in', account: microsoftAccount, sessions: [session('alice-session', 'alice')], preferences: { 'github.copilot': 'carol' }, expected: { sessionId: 'alice-session' } },
-		{ name: 'two GitHub accounts and a preference for an account that is not signed in', account: microsoftAccount, sessions: [session('alice-session', 'alice'), session('bob-session', 'bob')], preferences: { 'github.copilot': 'carol' }, expected: authenticationRequired },
-		{ name: 'no default account and a GitHub repository session', account: null, sessions: [session('alice-session', 'alice')], expected: authenticationRequired },
+		{
+			name: 'one GitHub account without a preference',
+			account: microsoftAccount,
+			sessions: [session('alice-session', 'alice')],
+			expected: { sessionId: 'alice-session' }
+		},
+		{
+			name: 'two GitHub accounts and a preference',
+			account: microsoftAccount,
+			sessions: [session('alice-session', 'alice'), session('bob-session', 'bob')],
+			preferences: { 'github.copilot': 'bob' },
+			expected: { sessionId: 'bob-session' }
+		},
+		{
+			name: 'two GitHub accounts and the first extension preference winning',
+			account: microsoftAccount,
+			sessions: [session('alice-session', 'alice'), session('bob-session', 'bob')],
+			preferences: { 'github.copilot-chat': 'bob', 'github.copilot': 'alice' },
+			expected: { sessionId: 'bob-session' }
+		},
+		{
+			name: 'two GitHub accounts and no preference',
+			account: microsoftAccount,
+			sessions: [session('alice-session', 'alice'), session('bob-session', 'bob')],
+			expected: authenticationRequired
+		},
+		{
+			name: 'one GitHub account and a preference for an account that is not signed in',
+			account: microsoftAccount,
+			sessions: [session('alice-session', 'alice')],
+			preferences: { 'github.copilot': 'carol' },
+			expected: { sessionId: 'alice-session' }
+		},
+		{
+			name: 'two GitHub accounts and a preference for an account that is not signed in',
+			account: microsoftAccount,
+			sessions: [session('alice-session', 'alice'), session('bob-session', 'bob')],
+			preferences: { 'github.copilot': 'carol' },
+			expected: authenticationRequired
+		},
+		{
+			name: 'no default account and a GitHub repository session',
+			account: null,
+			sessions: [session('alice-session', 'alice')],
+			expected: authenticationRequired
+		}
 	];
 	for (const row of rows) {
 		test(`default client for a non-GitHub default account: ${row.name}`, async () => {
@@ -305,14 +431,18 @@ suite('Workbench GitHub service', () => {
 			state.preferences = row.preferences ?? {};
 			const result = await service.acquireDefaultAccountClient(cancellationToken()).then(
 				client => ({ sessionId: store.add(client).object.authorization.sessionId }),
-				(error: Error & { kind?: string }) => ({ kind: error.kind, message: error.message }));
+				(error: Error & { kind?: string }) => ({ kind: error.kind, message: error.message })
+			);
 			assert.deepStrictEqual(result, row.expected);
 		});
 	}
 
 	test('a Microsoft default account linked to a GitHub account uses the linked session while another GitHub account is signed in', async () => {
 		const { service, state } = setup([session('bob-session', 'bob'), session('alice-session', 'alice')]);
-		state.account = { ...microsoftAccount, linkedGitHubAccount: { authenticationProvider: provider, accountName: 'alice', sessionId: 'alice-session', enterprise: false } };
+		state.account = {
+			...microsoftAccount,
+			linkedGitHubAccount: { authenticationProvider: provider, accountName: 'alice', sessionId: 'alice-session', enterprise: false }
+		};
 		state.preferences = { 'github.copilot': 'bob' };
 		const client = store.add(await service.acquireDefaultAccountClient(cancellationToken()));
 		assert.deepStrictEqual(client.object.authorization.sessionId, 'alice-session');
@@ -323,12 +453,18 @@ suite('Workbench GitHub service', () => {
 			const { service, state } = setup(sessions);
 			state.account = microsoftAccount;
 			state.configuredProvider = { id: 'github-enterprise', name: 'Enterprise', enterprise: true };
-			return service.acquireDefaultAccountClient(cancellationToken()).then(() => undefined, (error: Error) => error.message);
+			return service.acquireDefaultAccountClient(cancellationToken()).then(
+				() => undefined,
+				(error: Error) => error.message
+			);
 		};
-		assert.deepStrictEqual({ signedOut: await messageFor([]), signedIn: await messageFor([session()]) }, {
-			signedOut: 'Sign in to GitHub to load GitHub data.',
-			signedIn: 'The GitHub Enterprise URL is unavailable. Sign in and try again.',
-		});
+		assert.deepStrictEqual(
+			{ signedOut: await messageFor([]), signedIn: await messageFor([session()]) },
+			{
+				signedOut: 'Sign in to GitHub to load GitHub data.',
+				signedIn: 'The GitHub Enterprise URL is unavailable. Sign in and try again.'
+			}
+		);
 	});
 
 	test('a configuration change fires default client changes only when it changes the provider and the default account is not a GitHub account', () => {
@@ -336,9 +472,14 @@ suite('Workbench GitHub service', () => {
 			const { state, service, configuration } = setup();
 			state.account = account;
 			let count = 0;
-			const announce = () => configuration.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(): boolean { return false; }
-			}());
+			const announce = () =>
+				configuration.onDidChangeConfigurationEmitter.fire(
+					new (class extends mock<IConfigurationChangeEvent>() {
+						override affectsConfiguration(): boolean {
+							return false;
+						}
+					})()
+				);
 			// The first announcement only records the key for this account.
 			announce();
 			store.add(service.onDidChangeDefaultClient(() => count++));
@@ -354,15 +495,18 @@ suite('Workbench GitHub service', () => {
 			state.configuredProvider = { id: 'github-enterprise', name: 'Enterprise', enterprise: true };
 			state.enterpriseUrl = 'https://example.ghe.com';
 		};
-		assert.deepStrictEqual({
-			microsoft: fires(microsoftAccount, enterprise),
-			github: fires(githubDefaultAccount, enterprise),
-			none: fires(null, enterprise),
-		}, {
-			microsoft: { unchanged: 0, changed: 1, repeated: 0 },
-			github: { unchanged: 0, changed: 0, repeated: 0 },
-			none: { unchanged: 0, changed: 1, repeated: 0 },
-		});
+		assert.deepStrictEqual(
+			{
+				microsoft: fires(microsoftAccount, enterprise),
+				github: fires(githubDefaultAccount, enterprise),
+				none: fires(null, enterprise)
+			},
+			{
+				microsoft: { unchanged: 0, changed: 1, repeated: 0 },
+				github: { unchanged: 0, changed: 0, repeated: 0 },
+				none: { unchanged: 0, changed: 1, repeated: 0 }
+			}
+		);
 	});
 
 	test('a Microsoft default account fires default client changes for GitHub sessions and the Copilot account preference only', () => {
@@ -391,10 +535,13 @@ suite('Workbench GitHub service', () => {
 		preferenceChange('github', 'another.extension');
 		const nonFires = ignored();
 
-		assert.deepStrictEqual({ noDefaultAccount, githubDefaultAccount, fires: fires.length, nonFires }, { noDefaultAccount: [], githubDefaultAccount: [], fires: 4, nonFires: [] });
+		assert.deepStrictEqual(
+			{ noDefaultAccount, githubDefaultAccount, fires: fires.length, nonFires },
+			{ noDefaultAccount: [], githubDefaultAccount: [], fires: 4, nonFires: [] }
+		);
 	});
 
-	test('after a client was acquired, another account\'s GitHub session fires default client changes for a Microsoft default account only', async () => {
+	test(`after a client was acquired, another account's GitHub session fires default client changes for a Microsoft default account only`, async () => {
 		const unrelatedSessionFires = async (account: IDefaultAccount, sessions: AuthenticationSession[]) => {
 			const { state, changed, service } = setup(sessions);
 			state.account = account;
@@ -404,10 +551,13 @@ suite('Workbench GitHub service', () => {
 			changed.fire({ providerId: 'github', label: 'github', event: { added: [session('bob-session', 'bob')], changed: [], removed: [] } });
 			return fires;
 		};
-		assert.deepStrictEqual({
-			microsoft: await unrelatedSessionFires(microsoftAccount, [session('alice-session', 'alice')]),
-			github: await unrelatedSessionFires(githubDefaultAccount, [session()]),
-		}, { microsoft: 1, github: 0 });
+		assert.deepStrictEqual(
+			{
+				microsoft: await unrelatedSessionFires(microsoftAccount, [session('alice-session', 'alice')]),
+				github: await unrelatedSessionFires(githubDefaultAccount, [session()])
+			},
+			{ microsoft: 1, github: 0 }
+		);
 	});
 
 	test('a Microsoft default account fires default client changes when the default account appears or disappears', () => {
@@ -419,12 +569,15 @@ suite('Workbench GitHub service', () => {
 			defaultChanged.fire(account);
 			return fired.splice(0).length;
 		};
-		assert.deepStrictEqual({
-			toNone: transition(null),
-			toMicrosoft: transition(microsoftAccount),
-			sameMicrosoft: transition({ ...microsoftAccount }),
-			toNoneAgain: transition(null),
-		}, { toNone: 1, toMicrosoft: 1, sameMicrosoft: 0, toNoneAgain: 1 });
+		assert.deepStrictEqual(
+			{
+				toNone: transition(null),
+				toMicrosoft: transition(microsoftAccount),
+				sameMicrosoft: transition({ ...microsoftAccount }),
+				toNoneAgain: transition(null)
+			},
+			{ toNone: 1, toMicrosoft: 1, sameMicrosoft: 0, toNoneAgain: 1 }
+		);
 	});
 
 	test('a Microsoft default account follows the account preference on one service instance and retires a request in flight', async () => {
@@ -435,9 +588,11 @@ suite('Workbench GitHub service', () => {
 			return sessions;
 		});
 		state.account = microsoftAccount;
-		const acquire = () => service.acquireDefaultAccountClient(cancellationToken()).then(
-			client => store.add(client).object.authorization.sessionId,
-			(error: Error & { kind?: string }) => `${error.kind}: ${error.message}`);
+		const acquire = () =>
+			service.acquireDefaultAccountClient(cancellationToken()).then(
+				client => store.add(client).object.authorization.sessionId,
+				(error: Error & { kind?: string }) => `${error.kind}: ${error.message}`
+			);
 		const results = [await acquire()];
 		state.preferences = { 'github.copilot': 'alice' };
 		preferenceChanged.fire({ providerId: 'github', extensionIds: ['github.copilot'] });
@@ -456,7 +611,7 @@ suite('Workbench GitHub service', () => {
 			'authentication: Sign in to GitHub to load GitHub data.',
 			'alice-session',
 			'authentication: The selected GitHub account changed. Try again.',
-			'bob-session',
+			'bob-session'
 		]);
 	});
 
@@ -464,7 +619,10 @@ suite('Workbench GitHub service', () => {
 		const { service, state } = setup();
 		state.pendingDefaultAccount = Promise.resolve(state.account);
 		state.account = null;
-		const message = await service.acquireDefaultAccountClient(cancellationToken()).then(() => undefined, (error: Error) => error.message);
+		const message = await service.acquireDefaultAccountClient(cancellationToken()).then(
+			() => undefined,
+			(error: Error) => error.message
+		);
 		assert.strictEqual(message, 'The selected GitHub account changed. Try again.');
 	});
 
@@ -483,7 +641,10 @@ suite('Workbench GitHub service', () => {
 		const client = store.add(await pending);
 
 		assert.deepStrictEqual(client.authorization, {
-			providerId: 'github', sessionId: 'session', accountId: 'account', scopes: ['repo'],
+			providerId: 'github',
+			sessionId: 'session',
+			accountId: 'account',
+			scopes: ['repo']
 		});
 	});
 
@@ -492,8 +653,11 @@ suite('Workbench GitHub service', () => {
 			const staleSession = session();
 			const currentSession = {
 				...staleSession,
-				...(change === 'scopes' ? { scopes: ['repo', 'gist'] }
-					: change === 'issuer' ? { authorizationServer: URI.parse('https://github.com/login/oauth') } : {}),
+				...(change === 'scopes'
+					? { scopes: ['repo', 'gist'] }
+					: change === 'issuer'
+						? { authorizationServer: URI.parse('https://github.com/login/oauth') }
+						: {})
 			};
 			const currentSessions = change === 'removed' ? [] : [currentSession];
 			const lookup = new DeferredPromise<readonly AuthenticationSession[]>();
@@ -507,8 +671,9 @@ suite('Workbench GitHub service', () => {
 			});
 			const rejected = assert.rejects(service.acquireDefaultAccountApiClient(cancellationToken()), { kind: 'authentication' });
 			changed.fire({
-				providerId: 'github', label: 'GitHub',
-				event: { added: [], changed: change === 'removed' ? [] : [currentSession], removed: change === 'removed' ? [staleSession] : [] },
+				providerId: 'github',
+				label: 'GitHub',
+				event: { added: [], changed: change === 'removed' ? [] : [currentSession], removed: change === 'removed' ? [staleSession] : [] }
 			});
 			await lookup.complete([staleSession]);
 			await rejected;
@@ -517,14 +682,17 @@ suite('Workbench GitHub service', () => {
 			} else {
 				const client = store.add(await service.acquireDefaultAccountApiClient(cancellationToken()));
 				assert.deepStrictEqual(client.authorization, {
-					providerId: 'github', sessionId: 'session', accountId: 'account', scopes: [...currentSession.scopes].sort(),
-					...(currentSession.authorizationServer ? { authorizationServer: currentSession.authorizationServer.toString() } : {}),
+					providerId: 'github',
+					sessionId: 'session',
+					accountId: 'account',
+					scopes: [...currentSession.scopes].sort(),
+					...(currentSession.authorizationServer ? { authorizationServer: currentSession.authorizationServer.toString() } : {})
 				});
 			}
 			assert.deepStrictEqual(calls, [
 				{ providerId: 'github', options: { silent: true } },
 				{ providerId: 'github', options: { silent: true } },
-				{ providerId: 'github', options: { silent: true } },
+				{ providerId: 'github', options: { silent: true } }
 			]);
 		});
 	}
@@ -536,9 +704,12 @@ suite('Workbench GitHub service', () => {
 		let call = 0;
 		const { service, changed, calls } = setup(undefined, undefined, () => {
 			switch (++call) {
-				case 1: return Promise.resolve([original]);
-				case 2: return lookup.p;
-				default: return Promise.resolve([renewed]);
+				case 1:
+					return Promise.resolve([original]);
+				case 2:
+					return lookup.p;
+				default:
+					return Promise.resolve([renewed]);
 			}
 		});
 		const first = store.add(await service.acquireDefaultAccountClient(cancellationToken())).object;
@@ -548,9 +719,14 @@ suite('Workbench GitHub service', () => {
 		changed.fire({ providerId: 'github', label: 'GitHub', event: { added: [], changed: [renewed], removed: [] } });
 		await lookup.complete([original]);
 		const reference = store.add(await pending);
-		assert.deepStrictEqual({ lookups: calls.length, sameClient: reference.object === first, invalidations }, {
-			lookups: 3, sameClient: true, invalidations: 0,
-		});
+		assert.deepStrictEqual(
+			{ lookups: calls.length, sameClient: reference.object === first, invalidations },
+			{
+				lookups: 3,
+				sameClient: true,
+				invalidations: 0
+			}
+		);
 	});
 
 	test('does not retry a pending session lookup for another provider change', async () => {
@@ -560,9 +736,13 @@ suite('Workbench GitHub service', () => {
 		changed.fire({ providerId: 'github-enterprise', label: 'Enterprise', event: { added: [], changed: [session()], removed: [] } });
 		await lookup.complete([session()]);
 		const client = store.add(await pending);
-		assert.deepStrictEqual({ lookups: calls.length, providerId: client.authorization.providerId }, {
-			lookups: 1, providerId: 'github',
-		});
+		assert.deepStrictEqual(
+			{ lookups: calls.length, providerId: client.authorization.providerId },
+			{
+				lookups: 1,
+				providerId: 'github'
+			}
+		);
 	});
 
 	test('session lookup retries remain cancellable without another provider call', async () => {
@@ -577,8 +757,11 @@ suite('Workbench GitHub service', () => {
 		});
 		const controller = store.add(new CancellationTokenSource());
 		const pending = service.acquireDefaultAccountApiClient(controller.token).then(
-			client => { store.add(client); return undefined; },
-			error => error,
+			client => {
+				store.add(client);
+				return undefined;
+			},
+			error => error
 		);
 		changed.fire({ providerId: 'github', label: 'GitHub', event: { added: [], changed: [session('session', 'account', ['repo', 'gist'])], removed: [] } });
 		await first.complete([session()]);
@@ -592,9 +775,10 @@ suite('Workbench GitHub service', () => {
 	for (const selection of ['legacy', 'portable'] as const) {
 		test(`${selection} client survives same-session token renewal`, async () => {
 			const { service, sessions, changed } = setup([session('session', 'account', ['repo', 'user:email'])]);
-			const acquire = async () => selection === 'legacy'
-				? getGitHubClientInternals(store.add(await service.acquireDefaultAccountClient(cancellationToken())).object)
-				: store.add(await service.acquireDefaultAccountApiClient(cancellationToken()));
+			const acquire = async () =>
+				selection === 'legacy'
+					? getGitHubClientInternals(store.add(await service.acquireDefaultAccountClient(cancellationToken())).object)
+					: store.add(await service.acquireDefaultAccountApiClient(cancellationToken()));
 			const first = await acquire();
 			let invalidations = 0;
 			let selectionsChanged = 0;
@@ -603,18 +787,25 @@ suite('Workbench GitHub service', () => {
 			sessions[0] = { ...sessions[0], accessToken: 'renewed-token', scopes: ['user:email', 'repo'] };
 			changed.fire({ providerId: 'github', label: 'GitHub', event: { added: [], removed: [], changed: [sessions[0]] } });
 			const next = await acquire();
-			assert.deepStrictEqual({
-				sameLegacyClient: selection === 'legacy' ? next === first : undefined,
-				authorization: next.authorization, invalidations, selectionsChanged,
-			}, {
-				sameLegacyClient: selection === 'legacy' ? true : undefined,
-				authorization: first.authorization, invalidations: 0, selectionsChanged: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					sameLegacyClient: selection === 'legacy' ? next === first : undefined,
+					authorization: next.authorization,
+					invalidations,
+					selectionsChanged
+				},
+				{
+					sameLegacyClient: selection === 'legacy' ? true : undefined,
+					authorization: first.authorization,
+					invalidations: 0,
+					selectionsChanged: 0
+				}
+			);
 		});
 	}
 
 	test('token renewal during default selection does not invalidate the selection', async () => {
-		let renew = () => { };
+		let renew = () => {};
 		const original = [session()];
 		const { service, sessions, changed } = setup(original, undefined, async () => {
 			renew();
@@ -622,7 +813,7 @@ suite('Workbench GitHub service', () => {
 		});
 		const first = store.add(await service.acquireDefaultAccountClient(cancellationToken())).object;
 		renew = () => {
-			renew = () => { };
+			renew = () => {};
 			sessions[0] = { ...sessions[0], accessToken: 'renewed-token' };
 			changed.fire({ providerId: 'github', label: 'GitHub', event: { added: [], removed: [], changed: [sessions[0]] } });
 		};
@@ -638,9 +829,13 @@ suite('Workbench GitHub service', () => {
 		store.add(service.onDidChangeDefaultClient(() => selectionsChanged++));
 		defaultChanged.fire(state.account);
 		const next = store.add(await service.acquireDefaultAccountClient(cancellationToken()));
-		assert.deepStrictEqual({ sameClient: next.object === first.object, selectionsChanged }, {
-			sameClient: true, selectionsChanged: 0,
-		});
+		assert.deepStrictEqual(
+			{ sameClient: next.object === first.object, selectionsChanged },
+			{
+				sameClient: true,
+				selectionsChanged: 0
+			}
+		);
 	});
 
 	for (const grant of ['account', 'scopes', 'issuer'] as const) {
@@ -655,17 +850,25 @@ suite('Workbench GitHub service', () => {
 			store.add(service.onDidChangeDefaultClient(() => selectionsChanged++));
 			sessions[0] = {
 				...sessions[0],
-				...(grant === 'account' ? { account: { id: 'replacement', label: 'replacement' } }
-					: grant === 'scopes' ? { scopes: ['repo', 'gist'] }
-						: { authorizationServer: URI.parse('https://github.com/login/oauth') }),
+				...(grant === 'account'
+					? { account: { id: 'replacement', label: 'replacement' } }
+					: grant === 'scopes'
+						? { scopes: ['repo', 'gist'] }
+						: { authorizationServer: URI.parse('https://github.com/login/oauth') })
 			};
 			changed.fire({ providerId: 'github', label: 'GitHub', event: { added: [], removed: [], changed: [sessions[0]] } });
 			await assert.rejects(first.credentials.getCredential(cancellationToken()), /disposed/);
 			const retained = store.add(service.acquireClient(clientOptions('peer'))).object;
 			const replacement = store.add(await service.acquireDefaultAccountClient(cancellationToken())).object;
-			assert.deepStrictEqual({ invalidations, selectionsChanged, retainedPeer: retained === peer, replaced: replacement !== first }, {
-				invalidations: ['first'], selectionsChanged: 1, retainedPeer: true, replaced: true,
-			});
+			assert.deepStrictEqual(
+				{ invalidations, selectionsChanged, retainedPeer: retained === peer, replaced: replacement !== first },
+				{
+					invalidations: ['first'],
+					selectionsChanged: 1,
+					retainedPeer: true,
+					replaced: true
+				}
+			);
 		});
 	}
 
@@ -687,7 +890,11 @@ suite('Workbench GitHub service', () => {
 		const originalAccount = state.account;
 		const first = store.add(await service.acquireDefaultAccountClient(cancellationToken())).object;
 		let invalidated = false;
-		store.add(getGitHubClientInternals(first).onDidInvalidate(() => { invalidated = true; }));
+		store.add(
+			getGitHubClientInternals(first).onDidInvalidate(() => {
+				invalidated = true;
+			})
+		);
 		state.account = { authenticationProvider: provider, accountName: 'other', sessionId: 'second', enterprise: false };
 		defaultChanged.fire(state.account);
 		const second = store.add(await service.acquireDefaultAccountClient(cancellationToken())).object;
@@ -699,34 +906,63 @@ suite('Workbench GitHub service', () => {
 
 	test('enterprise selection requires a known endpoint and pins it per client', async () => {
 		const { service, state } = setup();
-		state.account = { authenticationProvider: { id: 'github-enterprise', name: 'Enterprise', enterprise: true }, accountName: 'account', sessionId: 'session', enterprise: true };
+		state.account = {
+			authenticationProvider: { id: 'github-enterprise', name: 'Enterprise', enterprise: true },
+			accountName: 'account',
+			sessionId: 'session',
+			enterprise: true
+		};
 		await assert.rejects(service.acquireDefaultAccountClient(cancellationToken()), { kind: 'authentication' });
 		state.enterpriseUrl = 'https://tenant.ghe.com';
 		const first = store.add(await service.acquireDefaultAccountClient(cancellationToken())).object;
 		state.enterpriseUrl = 'https://ghe.example.test';
 		const second = store.add(await service.acquireDefaultAccountClient(cancellationToken())).object;
-		assert.deepStrictEqual([getGitHubClientInternals(first).endpoint.getApiBaseUri(), getGitHubClientInternals(first).endpoint.getGraphQlUri(), getGitHubClientInternals(second).endpoint.getApiBaseUri(), getGitHubClientInternals(second).endpoint.getGraphQlUri()], [
-			'https://api.tenant.ghe.com', 'https://api.tenant.ghe.com/graphql', 'https://ghe.example.test/api/v3', 'https://ghe.example.test/api/graphql',
-		]);
+		assert.deepStrictEqual(
+			[
+				getGitHubClientInternals(first).endpoint.getApiBaseUri(),
+				getGitHubClientInternals(first).endpoint.getGraphQlUri(),
+				getGitHubClientInternals(second).endpoint.getApiBaseUri(),
+				getGitHubClientInternals(second).endpoint.getGraphQlUri()
+			],
+			['https://api.tenant.ghe.com', 'https://api.tenant.ghe.com/graphql', 'https://ghe.example.test/api/v3', 'https://ghe.example.test/api/graphql']
+		);
 	});
 
 	test('drops pending GitHub telemetry when configuration opts out and back in while idle', async () => {
 		const events: string[] = [];
-		const { service, configuration } = setup(undefined, new class extends mock<ITelemetryService>() {
-			override readonly telemetryLevel = TelemetryLevel.USAGE;
-			override publicLog2(name: string): void { events.push(name); }
-		}());
+		const { service, configuration } = setup(
+			undefined,
+			new (class extends mock<ITelemetryService>() {
+				override readonly telemetryLevel = TelemetryLevel.USAGE;
+				override publicLog2(name: string): void {
+					events.push(name);
+				}
+			})()
+		);
 		const client = store.add(await service.acquireDefaultAccountClient(cancellationToken())).object;
 		const controller = store.add(new CancellationTokenSource());
 		controller.cancel();
-		await assert.rejects(getGitHubClientInternals(client).transport.rest({ host: 'api.github.com', accountId: '1' }, 'token', {
-			method: 'GET', url: 'https://api.github.com/user',
-		}, controller.token), isCancellationError);
+		await assert.rejects(
+			getGitHubClientInternals(client).transport.rest(
+				{ host: 'api.github.com', accountId: '1' },
+				'token',
+				{
+					method: 'GET',
+					url: 'https://api.github.com/user'
+				},
+				controller.token
+			),
+			isCancellationError
+		);
 		for (const level of ['off', 'all']) {
 			await configuration.setUserConfiguration(TELEMETRY_SETTING_ID, level);
-			configuration.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(key: string): boolean { return key === TELEMETRY_SETTING_ID; }
-			}());
+			configuration.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(key: string): boolean {
+						return key === TELEMETRY_SETTING_ID;
+					}
+				})()
+			);
 		}
 		service.dispose();
 		assert.deepStrictEqual(events, []);

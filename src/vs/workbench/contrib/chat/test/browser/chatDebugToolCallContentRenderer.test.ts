@@ -22,22 +22,23 @@ suite('Chat debug section copy button', () => {
 		const clock = sinon.useFakeTimers();
 		const pending = new DeferredPromise<void>();
 		const copied: string[] = [];
-		const clipboard = new class extends mock<IClipboardService>() {
+		const clipboard = new (class extends mock<IClipboardService>() {
 			override async writeText(value: string): Promise<void> {
 				copied.push(value);
 				await pending.p;
 			}
-		}();
+		})();
 		const container = $('div');
 		renderSection(container, 'Arguments', '{"path":"file.ts"}', undefined, store.add(new DisposableStore()), false, clipboard);
 		const button = container.querySelector<HTMLElement>('.chat-debug-section-copy-btn')!;
 		const wrapper = container.querySelector<HTMLElement>('.chat-debug-message-section-content-wrapper')!;
 		const states: object[] = [];
-		const record = () => states.push({
-			label: button.getAttribute('aria-label'),
-			check: button.classList.contains('codicon-check'),
-			display: wrapper.style.display,
-		});
+		const record = () =>
+			states.push({
+				label: button.getAttribute('aria-label'),
+				check: button.classList.contains('codicon-check'),
+				display: wrapper.style.display
+			});
 
 		button.click();
 		record();
@@ -48,13 +49,16 @@ suite('Chat debug section copy button', () => {
 		clock.tick(1200);
 		record();
 
-		assert.deepStrictEqual({ copied, states }, {
-			copied: ['{"path":"file.ts"}'],
-			states: [
-				{ label: 'Copy', check: false, display: 'block' },
-				{ label: 'Copied', check: true, display: 'block' },
-				{ label: 'Copy', check: false, display: 'block' },
-			],
-		});
+		assert.deepStrictEqual(
+			{ copied, states },
+			{
+				copied: ['{"path":"file.ts"}'],
+				states: [
+					{ label: 'Copy', check: false, display: 'block' },
+					{ label: 'Copied', check: true, display: 'block' },
+					{ label: 'Copy', check: false, display: 'block' }
+				]
+			}
+		);
 	});
 });

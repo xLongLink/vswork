@@ -17,7 +17,6 @@ import { ICustomizationInventory } from './customizationHarnessTypes.js';
  * reloads are coalesced, and a failed reload keeps the last snapshot.
  */
 export class CustomizationInventoryLoader<T> extends Disposable {
-
 	private readonly _inventory = observableValue<ICustomizationInventory<T>>(this, { resolved: false, items: [] });
 	readonly inventory: IObservable<ICustomizationInventory<T>> = this._inventory;
 
@@ -25,7 +24,7 @@ export class CustomizationInventoryLoader<T> extends Disposable {
 
 	constructor(
 		private readonly _load: (token: CancellationToken) => Promise<readonly T[]>,
-		onDidChange: Event<unknown>,
+		onDidChange: Event<unknown>
 	) {
 		super();
 		this._register(onDidChange(() => this.refresh()));

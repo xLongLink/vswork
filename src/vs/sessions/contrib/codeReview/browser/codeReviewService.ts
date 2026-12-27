@@ -18,11 +18,23 @@ import { LineRangeMapping } from '../../../../editor/common/diff/rangeMapping.js
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IGitHubService } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
 import { IGitHubChangedFile, IGitHubPullRequest, IGitHubPullRequestReviewThread } from '../../../../workbench/contrib/sessions/common/github/types.js';
-import { getGitHubPullRequestRefs, IChat, IGitHubPullRequestRef, isSessionArchiveConfirmed, ISessionFileChange } from '../../../../workbench/services/sessions/common/session.js';
+import {
+	getGitHubPullRequestRefs,
+	IChat,
+	IGitHubPullRequestRef,
+	isSessionArchiveConfirmed,
+	ISessionFileChange
+} from '../../../../workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
 import { parsePRContentUri } from '../../../../workbench/contrib/sessions/common/github/utils.js';
-import { PRReviewStateKind, IPRReviewState, IPRReviewComment, IPRReviewCommentTarget, ICodeReviewService } from '../../../../workbench/contrib/sessions/browser/codeReviewService.js';
+import {
+	PRReviewStateKind,
+	IPRReviewState,
+	IPRReviewComment,
+	IPRReviewCommentTarget,
+	ICodeReviewService
+} from '../../../../workbench/contrib/sessions/browser/codeReviewService.js';
 import { isIChatSessionFileChange2 } from '../../../../workbench/common/chatSessionFileChange.js';
 
 // --- Implementation ----------------------------------------------------------
@@ -36,18 +48,19 @@ function isSamePullRequest(a: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'nu
 }
 
 function isSamePRReviewComment(a: IPRReviewComment, b: IPRReviewComment): boolean {
-	return a.id === b.id
-		&& a.body === b.body
-		&& a.author === b.author
-		&& isEqual(a.uri, b.uri)
-		&& Range.equalsRange(a.range, b.range)
-		&& isSamePullRequest(a.pullRequest, b.pullRequest);
+	return (
+		a.id === b.id &&
+		a.body === b.body &&
+		a.author === b.author &&
+		isEqual(a.uri, b.uri) &&
+		Range.equalsRange(a.range, b.range) &&
+		isSamePullRequest(a.pullRequest, b.pullRequest)
+	);
 }
 
 function isSamePRReviewState(a: IPRReviewState, b: IPRReviewState): boolean {
 	if (a.kind === PRReviewStateKind.Loaded && b.kind === PRReviewStateKind.Loaded) {
-		return arrayEquals(a.comments, b.comments, isSamePRReviewComment)
-			&& arrayEquals(a.incompletePullRequests, b.incompletePullRequests, isSamePullRequest);
+		return arrayEquals(a.comments, b.comments, isSamePRReviewComment) && arrayEquals(a.incompletePullRequests, b.incompletePullRequests, isSamePullRequest);
 	}
 	if (a.kind === PRReviewStateKind.Error && b.kind === PRReviewStateKind.Error) {
 		return a.reason === b.reason;
@@ -55,19 +68,25 @@ function isSamePRReviewState(a: IPRReviewState, b: IPRReviewState): boolean {
 	return a.kind === b.kind;
 }
 
-export function getPRReviewComments(pullRequest: IGitHubPullRequestRef, threads: readonly IGitHubPullRequestReviewThread[], workingDirectory: URI): IPRReviewComment[] {
-	return threads.filter(thread => !thread.isResolved).map(thread => {
-		const line = thread.line ?? 1;
-		const firstComment = thread.comments[0];
-		return {
-			id: String(thread.id),
-			pullRequest,
-			uri: URI.joinPath(workingDirectory, thread.path),
-			range: new Range(thread.startLine ?? line, 1, line, 1),
-			body: firstComment?.body ?? '',
-			author: firstComment?.author.login ?? '',
-		};
-	});
+export function getPRReviewComments(
+	pullRequest: IGitHubPullRequestRef,
+	threads: readonly IGitHubPullRequestReviewThread[],
+	workingDirectory: URI
+): IPRReviewComment[] {
+	return threads
+		.filter(thread => !thread.isResolved)
+		.map(thread => {
+			const line = thread.line ?? 1;
+			const firstComment = thread.comments[0];
+			return {
+				id: String(thread.id),
+				pullRequest,
+				uri: URI.joinPath(workingDirectory, thread.path),
+				range: new Range(thread.startLine ?? line, 1, line, 1),
+				body: firstComment?.body ?? '',
+				author: firstComment?.author.login ?? ''
+			};
+		});
 }
 
 interface IPRReviewCommentContext {
@@ -106,37 +125,34 @@ export function commentableRightLines(patch: string): ReadonlySet<number> {
 export function mapCurrentLineToPullRequestLine(pullRequestContent: string, currentContent: string, currentLine: number): number | undefined {
 	return mapCurrentRangeToPullRequestRange(pullRequestContent, currentContent, {
 		startLineNumber: currentLine,
-		endLineNumber: currentLine,
+		endLineNumber: currentLine
 	})?.startLineNumber;
 }
 
 export function mapCurrentRangeToPullRequestRange(
 	pullRequestContent: string,
 	currentContent: string,
-	currentRange: Pick<IRange, 'startLineNumber' | 'endLineNumber'>,
+	currentRange: Pick<IRange, 'startLineNumber' | 'endLineNumber'>
 ): Pick<IRange, 'startLineNumber' | 'endLineNumber'> | undefined {
 	const pullRequestLines = splitLines(pullRequestContent);
 	const currentLines = splitLines(currentContent);
 	const diff = linesDiffComputers.getDefault().computeDiff(pullRequestLines, currentLines, {
 		ignoreTrimWhitespace: false,
 		maxComputationTimeMs: 1000,
-		computeMoves: false,
+		computeMoves: false
 	});
 	if (diff.hitTimeout) {
 		return undefined;
 	}
 	const unchanged = LineRangeMapping.inverse(diff.changes, pullRequestLines.length, currentLines.length);
-	const mapping = unchanged.find(mapping =>
-		mapping.modified.contains(currentRange.startLineNumber)
-		&& mapping.modified.contains(currentRange.endLineNumber)
-	);
+	const mapping = unchanged.find(mapping => mapping.modified.contains(currentRange.startLineNumber) && mapping.modified.contains(currentRange.endLineNumber));
 	if (!mapping) {
 		return undefined;
 	}
 	const lineOffset = mapping.original.startLineNumber - mapping.modified.startLineNumber;
 	return {
 		startLineNumber: currentRange.startLineNumber + lineOffset,
-		endLineNumber: currentRange.endLineNumber + lineOffset,
+		endLineNumber: currentRange.endLineNumber + lineOffset
 	};
 }
 
@@ -169,7 +185,10 @@ interface IPRCommentableFileEntry {
  * Identifies the changes of a pull request, which only change with its head commit, or with the base commit that it is
  * compared with, such as when it is retargeted or an earlier commit of a stacked pull request is merged into its base.
  */
-function getPullRequestChangesKey(pullRequest: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>, details: Pick<IGitHubPullRequest, 'baseRef' | 'baseSha' | 'headSha'>): string {
+function getPullRequestChangesKey(
+	pullRequest: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>,
+	details: Pick<IGitHubPullRequest, 'baseRef' | 'baseSha' | 'headSha'>
+): string {
 	return `${pullRequest.owner}/${pullRequest.repo}#${pullRequest.number} ${details.baseRef}@${details.baseSha}...${details.headSha}`;
 }
 
@@ -179,7 +198,7 @@ function getPRReviewCommentTarget(
 	path: string,
 	file: IPRCommentableFile,
 	range: IRange,
-	currentContent: string,
+	currentContent: string
 ): IPRReviewCommentTarget | undefined {
 	const pullRequestRange = mapCurrentRangeToPullRequestRange(file.headContent, currentContent, range);
 	if (!pullRequestRange) {
@@ -197,12 +216,11 @@ function getPRReviewCommentTarget(
 		commitId: headSha,
 		path,
 		startLine,
-		line,
+		line
 	};
 }
 
 export class CodeReviewService extends Disposable implements ICodeReviewService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _prReviewBySession = new Map<string, IPRSessionReviewData>();
@@ -224,91 +242,107 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 		@ILogService private readonly _logService: ILogService,
 		@IGitHubService private readonly _gitHubService: IGitHubService,
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
-		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService,
+		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService
 	) {
 		super();
 		this._registerSessionListeners();
 
-		const activeReviewContext = derivedOpts<IActivePRReviewContext | undefined>({
-			owner: this,
-			equalsFn: (a, b) => a === b || !!a && !!b &&
-				isEqual(a.sessionResource, b.sessionResource) &&
-				isEqual(a.workingDirectory, b.workingDirectory) &&
-				arrayEquals(a.pullRequests, b.pullRequests, (x, y) =>
-					x.owner === y.owner && x.repo === y.repo && x.number === y.number)
-		}, reader => {
-			const activeSession = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
-			if (!activeSession) {
-				return undefined;
-			}
-			const workspace = this._focusedSessionHostService.focusedHost.read(reader).chat.read(reader)?.workspace.read(reader);
-			const gitHubInfo = workspace?.folders[0]?.gitRepository?.gitHubInfo.read(reader);
-			return {
-				sessionResource: activeSession.resource,
-				workingDirectory: workspace?.folders[0]?.workingDirectory,
-				pullRequests: getGitHubPullRequestRefs(gitHubInfo),
-			};
-		});
-
-		this._register(autorun(reader => {
-			const context = activeReviewContext.read(reader);
-			for (const pullRequest of context?.pullRequests ?? []) {
-				const reviewThreadsRef = reader.store.add(this._gitHubService.createPullRequestReviewThreadsModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number));
-				void reviewThreadsRef.object.refresh(false, { priority: 'visible' });
-				reader.store.add(reviewThreadsRef.object.startPolling());
-			}
-		}));
-
-		this._register(autorun(reader => {
-			const context = activeReviewContext.read(reader);
-			if (!context || context.pullRequests.length === 0) {
-				return;
-			}
-
-			const data = this._getOrCreatePRReviewData(context.sessionResource);
-			if (data.state.read(undefined).kind === PRReviewStateKind.None) {
-				data.state.set({ kind: PRReviewStateKind.Loading }, undefined);
-			}
-
-			const converted = this._convertedPRCommentsBySession.get(context.sessionResource.toString());
-			const comments: IPRReviewComment[] = [];
-			const incompletePullRequests: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>[] = [];
-			let initialRefreshCompleted = true;
-			for (const pullRequest of context.pullRequests) {
-				const reviewThreadsRef = reader.store.add(this._gitHubService.createPullRequestReviewThreadsModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number));
-				const reviewThreadsModel = reviewThreadsRef.object;
-				initialRefreshCompleted = reviewThreadsModel.initialRefreshCompleted.read(reader) && initialRefreshCompleted;
-				if (!reviewThreadsModel.hasLoaded.read(reader)) {
-					incompletePullRequests.push(pullRequest);
+		const activeReviewContext = derivedOpts<IActivePRReviewContext | undefined>(
+			{
+				owner: this,
+				equalsFn: (a, b) =>
+					a === b ||
+					(!!a &&
+						!!b &&
+						isEqual(a.sessionResource, b.sessionResource) &&
+						isEqual(a.workingDirectory, b.workingDirectory) &&
+						arrayEquals(a.pullRequests, b.pullRequests, (x, y) => x.owner === y.owner && x.repo === y.repo && x.number === y.number))
+			},
+			reader => {
+				const activeSession = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
+				if (!activeSession) {
+					return undefined;
 				}
-				const threads = reviewThreadsModel.reviewThreads.read(reader);
-				if (context.workingDirectory) {
-					comments.push(...getPRReviewComments(pullRequest, threads, context.workingDirectory)
-						.filter(comment => !converted?.has(comment.id)));
+				const workspace = this._focusedSessionHostService.focusedHost.read(reader).chat.read(reader)?.workspace.read(reader);
+				const gitHubInfo = workspace?.folders[0]?.gitRepository?.gitHubInfo.read(reader);
+				return {
+					sessionResource: activeSession.resource,
+					workingDirectory: workspace?.folders[0]?.workingDirectory,
+					pullRequests: getGitHubPullRequestRefs(gitHubInfo)
+				};
+			}
+		);
+
+		this._register(
+			autorun(reader => {
+				const context = activeReviewContext.read(reader);
+				for (const pullRequest of context?.pullRequests ?? []) {
+					const reviewThreadsRef = reader.store.add(
+						this._gitHubService.createPullRequestReviewThreadsModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number)
+					);
+					void reviewThreadsRef.object.refresh(false, { priority: 'visible' });
+					reader.store.add(reviewThreadsRef.object.startPolling());
 				}
-			}
-			if (!initialRefreshCompleted) {
-				data.state.set({ kind: PRReviewStateKind.Loading }, undefined);
-				return;
-			}
-			data.state.set({ kind: PRReviewStateKind.Loaded, comments, incompletePullRequests }, undefined);
-		}));
+			})
+		);
+
+		this._register(
+			autorun(reader => {
+				const context = activeReviewContext.read(reader);
+				if (!context || context.pullRequests.length === 0) {
+					return;
+				}
+
+				const data = this._getOrCreatePRReviewData(context.sessionResource);
+				if (data.state.read(undefined).kind === PRReviewStateKind.None) {
+					data.state.set({ kind: PRReviewStateKind.Loading }, undefined);
+				}
+
+				const converted = this._convertedPRCommentsBySession.get(context.sessionResource.toString());
+				const comments: IPRReviewComment[] = [];
+				const incompletePullRequests: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>[] = [];
+				let initialRefreshCompleted = true;
+				for (const pullRequest of context.pullRequests) {
+					const reviewThreadsRef = reader.store.add(
+						this._gitHubService.createPullRequestReviewThreadsModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number)
+					);
+					const reviewThreadsModel = reviewThreadsRef.object;
+					initialRefreshCompleted = reviewThreadsModel.initialRefreshCompleted.read(reader) && initialRefreshCompleted;
+					if (!reviewThreadsModel.hasLoaded.read(reader)) {
+						incompletePullRequests.push(pullRequest);
+					}
+					const threads = reviewThreadsModel.reviewThreads.read(reader);
+					if (context.workingDirectory) {
+						comments.push(...getPRReviewComments(pullRequest, threads, context.workingDirectory).filter(comment => !converted?.has(comment.id)));
+					}
+				}
+				if (!initialRefreshCompleted) {
+					data.state.set({ kind: PRReviewStateKind.Loading }, undefined);
+					return;
+				}
+				data.state.set({ kind: PRReviewStateKind.Loaded, comments, incompletePullRequests }, undefined);
+			})
+		);
 	}
 
 	private _registerSessionListeners(): void {
-		this._register(this._sessionsManagementService.onDidChangeSessions(e => {
-			// Dispose PR review state for removed or archived sessions.
-			for (const session of [...e.removed, ...e.changed.filter(s => isSessionArchiveConfirmed(s))]) {
-				this._disposePRReview(session.resource);
-			}
-		}));
+		this._register(
+			this._sessionsManagementService.onDidChangeSessions(e => {
+				// Dispose PR review state for removed or archived sessions.
+				for (const session of [...e.removed, ...e.changed.filter(s => isSessionArchiveConfirmed(s))]) {
+					this._disposePRReview(session.resource);
+				}
+			})
+		);
 		// New-session drafts are deleted when discarded or replaced, without a session change event.
 		this._register(this._sessionsManagementService.onDidDiscardNewSession(session => this._disposePRReview(session.resource)));
-		this._register(this._sessionsManagementService.onDidReplaceNewDraftSession(({ from, to }) => {
-			if (!isEqual(from.resource, to.resource)) {
-				this._disposePRReview(from.resource);
-			}
-		}));
+		this._register(
+			this._sessionsManagementService.onDidReplaceNewDraftSession(({ from, to }) => {
+				if (!isEqual(from.resource, to.resource)) {
+					this._disposePRReview(from.resource);
+				}
+			})
+		);
 	}
 
 	getPRReviewState(sessionResource: URI): IObservable<IPRReviewState> {
@@ -329,23 +363,27 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 				return undefined;
 			}
 			const { owner, repo, prNumber } = pullRequestContent;
-			const sessionPullRequests = workspace?.folders
-				.flatMap(folder => getGitHubPullRequestRefs(folder.gitRepository?.gitHubInfo.get()))
-				.filter(pullRequest =>
-					// GitHub owner and repository names are case-insensitive, and pull request changes editors lowercase them.
-					equalsIgnoreCase(pullRequest.owner, owner)
-					&& equalsIgnoreCase(pullRequest.repo, repo)
-					&& pullRequest.number === prNumber
-				) ?? [];
+			const sessionPullRequests =
+				workspace?.folders
+					.flatMap(folder => getGitHubPullRequestRefs(folder.gitRepository?.gitHubInfo.get()))
+					.filter(
+						pullRequest =>
+							// GitHub owner and repository names are case-insensitive, and pull request changes editors lowercase them.
+							equalsIgnoreCase(pullRequest.owner, owner) && equalsIgnoreCase(pullRequest.repo, repo) && pullRequest.number === prNumber
+					) ?? [];
 			return {
 				path: pullRequestContent.fileName,
 				// Pull request changes editors also open for pull requests the session doesn't track, such as ones linked in chat.
-				pullRequests: sessionPullRequests.length ? sessionPullRequests : [{
-					owner,
-					repo,
-					number: prNumber,
-					uri: URI.from({ scheme: 'https', authority: 'github.com', path: `/${owner}/${repo}/pull/${prNumber}` }),
-				}],
+				pullRequests: sessionPullRequests.length
+					? sessionPullRequests
+					: [
+							{
+								owner,
+								repo,
+								number: prNumber,
+								uri: URI.from({ scheme: 'https', authority: 'github.com', path: `/${owner}/${repo}/pull/${prNumber}` })
+							}
+						]
 			};
 		}
 		const workspaceResource = this._resolveWorkspaceResource(resource, chat?.changes.get());
@@ -357,11 +395,10 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 
 		return {
 			path,
-			pullRequests: getGitHubPullRequestRefs(folder.gitRepository?.gitHubInfo.get())
-				.filter(pullRequest => {
-					const state = pullRequest.liveState ?? pullRequest.state;
-					return state === undefined || state === 'open';
-				}),
+			pullRequests: getGitHubPullRequestRefs(folder.gitRepository?.gitHubInfo.get()).filter(pullRequest => {
+				const state = pullRequest.liveState ?? pullRequest.state;
+				return state === undefined || state === 'open';
+			})
 		};
 	}
 
@@ -378,7 +415,7 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 		resource: URI,
 		range: IRange,
 		currentContent: string,
-		pullRequest?: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>,
+		pullRequest?: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>
 	): Promise<readonly IPRReviewCommentTarget[]> {
 		const context = this._getPRReviewCommentContext(sessionResource, resource);
 		if (!context) {
@@ -386,22 +423,26 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 		}
 
 		const pullRequests = pullRequest
-			? context.pullRequests.filter(candidate => candidate.owner === pullRequest.owner && candidate.repo === pullRequest.repo && candidate.number === pullRequest.number)
+			? context.pullRequests.filter(
+					candidate => candidate.owner === pullRequest.owner && candidate.repo === pullRequest.repo && candidate.number === pullRequest.number
+				)
 			: context.pullRequests;
-		const targets = await Promise.all(pullRequests.map(async pullRequest => {
-			const pullRequestRef = this._gitHubService.createPullRequestModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number);
-			try {
-				await pullRequestRef.object.refresh();
-				const details = pullRequestRef.object.pullRequest.get();
-				if (!details) {
-					return undefined;
+		const targets = await Promise.all(
+			pullRequests.map(async pullRequest => {
+				const pullRequestRef = this._gitHubService.createPullRequestModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number);
+				try {
+					await pullRequestRef.object.refresh();
+					const details = pullRequestRef.object.pullRequest.get();
+					if (!details) {
+						return undefined;
+					}
+					const file = await this._getCommentableFile(pullRequest, details, context.path, true).promise;
+					return file && getPRReviewCommentTarget(pullRequest, details.headSha, context.path, file, range, currentContent);
+				} finally {
+					pullRequestRef.dispose();
 				}
-				const file = await this._getCommentableFile(pullRequest, details, context.path, true).promise;
-				return file && getPRReviewCommentTarget(pullRequest, details.headSha, context.path, file, range, currentContent);
-			} finally {
-				pullRequestRef.dispose();
-			}
-		}));
+			})
+		);
 		return targets.filter(target => target !== undefined);
 	}
 
@@ -451,17 +492,23 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 			// Peeking needs the head commit too, which is only known once the pull request loads. Nothing else loads a pull
 			// request that the session doesn't track, such as one opened from chat, until its diff editor next polls it.
 			const cancellation = new CancellationTokenSource();
-			this._pendingPrefetches.set(key, toDisposable(() => {
-				cancellation.dispose(true);
-				pullRequestRef.dispose();
-			}));
+			this._pendingPrefetches.set(
+				key,
+				toDisposable(() => {
+					cancellation.dispose(true);
+					pullRequestRef.dispose();
+				})
+			);
 			void pullRequestRef.object.refresh({ priority: 'visible' });
-			waitForState(pullRequestRef.object.pullRequest, isDefined, undefined, cancellation.token).then(details => {
-				this._pendingPrefetches.deleteAndDispose(key);
-				this._getCommentableFile(pullRequest, details, context.path, false);
-			}, () => {
-				// Cancelled with the service.
-			});
+			waitForState(pullRequestRef.object.pullRequest, isDefined, undefined, cancellation.token).then(
+				details => {
+					this._pendingPrefetches.deleteAndDispose(key);
+					this._getCommentableFile(pullRequest, details, context.path, false);
+				},
+				() => {
+					// Cancelled with the service.
+				}
+			);
 		}
 	}
 
@@ -470,7 +517,12 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 	 * loading. Lines that failed to load are only loaded again when `retryFailed`, so that what asks for them often,
 	 * like a prefetch, doesn't keep asking GitHub.
 	 */
-	private _getCommentableFile(pullRequest: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>, details: Pick<IGitHubPullRequest, 'baseRef' | 'baseSha' | 'headSha'>, path: string, retryFailed: boolean): IPRCommentableFileEntry {
+	private _getCommentableFile(
+		pullRequest: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>,
+		details: Pick<IGitHubPullRequest, 'baseRef' | 'baseSha' | 'headSha'>,
+		path: string,
+		retryFailed: boolean
+	): IPRCommentableFileEntry {
 		const changesKey = getPullRequestChangesKey(pullRequest, details);
 		const key = `${changesKey}\n${path}`;
 		const cached = this._commentableFiles.get(key);
@@ -478,16 +530,24 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 			return cached;
 		}
 		const entry: IPRCommentableFileEntry = { promise: this._loadCommentableFile(changesKey, pullRequest, details.headSha, path) };
-		entry.promise.then(file => {
-			entry.loaded = { file };
-		}, () => {
-			entry.failed = true;
-		});
+		entry.promise.then(
+			file => {
+				entry.loaded = { file };
+			},
+			() => {
+				entry.failed = true;
+			}
+		);
 		this._commentableFiles.set(key, entry);
 		return entry;
 	}
 
-	private async _loadCommentableFile(changesKey: string, pullRequest: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>, headSha: string, path: string): Promise<IPRCommentableFile | undefined> {
+	private async _loadCommentableFile(
+		changesKey: string,
+		pullRequest: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>,
+		headSha: string,
+		path: string
+	): Promise<IPRCommentableFile | undefined> {
 		const changedFiles = await this._getPullRequestChanges(changesKey, pullRequest);
 		const patch = changedFiles.find(file => file.filename === path)?.patch;
 		if (!patch) {
@@ -497,7 +557,10 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 		return { headContent, lines: commentableRightLines(patch) };
 	}
 
-	private _getPullRequestChanges(changesKey: string, pullRequest: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>): Promise<readonly IGitHubChangedFile[]> {
+	private _getPullRequestChanges(
+		changesKey: string,
+		pullRequest: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>
+	): Promise<readonly IGitHubChangedFile[]> {
 		let changes = this._pullRequestChanges.get(changesKey);
 		if (!changes) {
 			const pending = this._gitHubService.getPullRequestChangedFiles(pullRequest.owner, pullRequest.repo, pullRequest.number);
@@ -515,7 +578,7 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 
 	private _resolveWorkspaceResource(resource: URI, changes: readonly ISessionFileChange[] | undefined): URI {
 		for (const change of changes ?? []) {
-			const current = isIChatSessionFileChange2(change) ? change.modifiedUri ?? change.uri : change.modifiedUri;
+			const current = isIChatSessionFileChange2(change) ? (change.modifiedUri ?? change.uri) : change.modifiedUri;
 			const candidates = isIChatSessionFileChange2(change)
 				? [change.uri, change.modifiedUri, change.originalUri]
 				: [change.modifiedUri, change.originalUri];
@@ -546,9 +609,10 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 	async resolvePRReviewThread(sessionResource: URI, threadId: string, pullRequest?: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>): Promise<void> {
 		const gitHubInfo = this._getFocusedChat(sessionResource)?.workspace.get()?.folders[0]?.gitRepository?.gitHubInfo.get();
 		const state = this._prReviewBySession.get(sessionResource.toString())?.state.get();
-		const source = pullRequest
-			?? (state?.kind === PRReviewStateKind.Loaded ? state.comments.find(comment => comment.id === threadId)?.pullRequest : undefined)
-			?? getGitHubPullRequestRefs(gitHubInfo)[0];
+		const source =
+			pullRequest ??
+			(state?.kind === PRReviewStateKind.Loaded ? state.comments.find(comment => comment.id === threadId)?.pullRequest : undefined) ??
+			getGitHubPullRequestRefs(gitHubInfo)[0];
 		if (source) {
 			const modelRef = this._gitHubService.createPullRequestReviewThreadsModelReference(source.owner, source.repo, source.number);
 			try {
@@ -610,7 +674,10 @@ export class CodeReviewService extends Disposable implements ICodeReviewService 
 		if (!data) {
 			data = {
 				// The review threads are polled, so most polls find the same comments.
-				state: observableValueOpts<IPRReviewState>({ owner: this, debugName: `prReview.state.${key}`, equalsFn: isSamePRReviewState }, { kind: PRReviewStateKind.None }),
+				state: observableValueOpts<IPRReviewState>(
+					{ owner: this, debugName: `prReview.state.${key}`, equalsFn: isSamePRReviewState },
+					{ kind: PRReviewStateKind.None }
+				)
 			};
 			this._prReviewBySession.set(key, data);
 		}

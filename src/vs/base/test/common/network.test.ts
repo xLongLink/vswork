@@ -11,11 +11,9 @@ import { URI } from '../../common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('network', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	(isWeb ? test.skip : test)('FileAccess: URI (native)', () => {
-
 		// asCodeUri() & asFileUri(): simple, without authority
 		let originalFileUri = URI.file('network.test.ts');
 		let browserUri = FileAccess.uriToBrowserUri(originalFileUri);

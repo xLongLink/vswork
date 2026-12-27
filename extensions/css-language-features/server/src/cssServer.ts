@@ -4,10 +4,34 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	Connection, TextDocuments, InitializeParams, InitializeResult, ServerCapabilities, ConfigurationRequest, WorkspaceFolder, TextDocumentSyncKind, NotificationType, Disposable, TextDocumentIdentifier, Range, FormattingOptions, TextEdit, Diagnostic
+	Connection,
+	TextDocuments,
+	InitializeParams,
+	InitializeResult,
+	ServerCapabilities,
+	ConfigurationRequest,
+	WorkspaceFolder,
+	TextDocumentSyncKind,
+	NotificationType,
+	Disposable,
+	TextDocumentIdentifier,
+	Range,
+	FormattingOptions,
+	TextEdit,
+	Diagnostic
 } from 'vscode-languageserver';
 import { URI } from 'vscode-uri';
-import { getCSSLanguageService, getSCSSLanguageService, getLESSLanguageService, LanguageSettings, LanguageService, Stylesheet, TextDocument, Position, CodeActionKind } from 'vscode-css-languageservice';
+import {
+	getCSSLanguageService,
+	getSCSSLanguageService,
+	getLESSLanguageService,
+	LanguageSettings,
+	LanguageService,
+	Stylesheet,
+	TextDocument,
+	Position,
+	CodeActionKind
+} from 'vscode-css-languageservice';
 import { getLanguageModelCache } from './languageModelCache.js';
 import { runSafeAsync } from './utils/runner.js';
 import { DiagnosticsSupport, registerDiagnosticsPullSupport, registerDiagnosticsPushSupport } from './utils/validation.js';
@@ -35,7 +59,6 @@ export interface RuntimeEnvironment {
 }
 
 export function startServer(connection: Connection, runtime: RuntimeEnvironment) {
-
 	// Create a text document manager.
 	const documents = new TextDocuments(TextDocument);
 	// Make the text document manager listen on the connection
@@ -67,7 +90,6 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	// After the server has started the client sends an initialize request. The server receives
 	// in the passed params the rootPath of the workspace plus the client capabilities.
 	connection.onInitialize((params: InitializeParams): InitializeResult => {
-
 		const initializationOptions = params.initializationOptions || {};
 
 		if (!Array.isArray(params.workspaceFolders)) {
@@ -133,7 +155,7 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 				workspaceDiagnostics: false
 			},
 			documentRangeFormattingProvider: initializationOptions?.provideFormatter === true,
-			documentFormattingProvider: initializationOptions?.provideFormatter === true,
+			documentFormattingProvider: initializationOptions?.provideFormatter === true
 		};
 		return { capabilities };
 	});
@@ -196,164 +218,240 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	}
 
 	connection.onCompletion((textDocumentPosition, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(textDocumentPosition.textDocument.uri);
-			if (document) {
-				const [settings,] = await Promise.all([getDocumentSettings(document), dataProvidersReady]);
-				const styleSheet = stylesheets.get(document);
-				const documentContext = getDocumentContext(document.uri, workspaceFolders);
-				return getLanguageService(document).doComplete2(document, textDocumentPosition.position, styleSheet, documentContext, settings?.completion);
-			}
-			return null;
-		}, null, `Error while computing completions for ${textDocumentPosition.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(textDocumentPosition.textDocument.uri);
+				if (document) {
+					const [settings] = await Promise.all([getDocumentSettings(document), dataProvidersReady]);
+					const styleSheet = stylesheets.get(document);
+					const documentContext = getDocumentContext(document.uri, workspaceFolders);
+					return getLanguageService(document).doComplete2(document, textDocumentPosition.position, styleSheet, documentContext, settings?.completion);
+				}
+				return null;
+			},
+			null,
+			`Error while computing completions for ${textDocumentPosition.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onHover((textDocumentPosition, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(textDocumentPosition.textDocument.uri);
-			if (document) {
-				const [settings,] = await Promise.all([getDocumentSettings(document), dataProvidersReady]);
-				const styleSheet = stylesheets.get(document);
-				return getLanguageService(document).doHover(document, textDocumentPosition.position, styleSheet, settings?.hover);
-			}
-			return null;
-		}, null, `Error while computing hover for ${textDocumentPosition.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(textDocumentPosition.textDocument.uri);
+				if (document) {
+					const [settings] = await Promise.all([getDocumentSettings(document), dataProvidersReady]);
+					const styleSheet = stylesheets.get(document);
+					return getLanguageService(document).doHover(document, textDocumentPosition.position, styleSheet, settings?.hover);
+				}
+				return null;
+			},
+			null,
+			`Error while computing hover for ${textDocumentPosition.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDocumentSymbol((documentSymbolParams, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(documentSymbolParams.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).findDocumentSymbols2(document, stylesheet);
-			}
-			return [];
-		}, [], `Error while computing document symbols for ${documentSymbolParams.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(documentSymbolParams.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).findDocumentSymbols2(document, stylesheet);
+				}
+				return [];
+			},
+			[],
+			`Error while computing document symbols for ${documentSymbolParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDefinition((documentDefinitionParams, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(documentDefinitionParams.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).findDefinition(document, documentDefinitionParams.position, stylesheet);
-			}
-			return null;
-		}, null, `Error while computing definitions for ${documentDefinitionParams.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(documentDefinitionParams.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).findDefinition(document, documentDefinitionParams.position, stylesheet);
+				}
+				return null;
+			},
+			null,
+			`Error while computing definitions for ${documentDefinitionParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDocumentHighlight((documentHighlightParams, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(documentHighlightParams.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).findDocumentHighlights(document, documentHighlightParams.position, stylesheet);
-			}
-			return [];
-		}, [], `Error while computing document highlights for ${documentHighlightParams.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(documentHighlightParams.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).findDocumentHighlights(document, documentHighlightParams.position, stylesheet);
+				}
+				return [];
+			},
+			[],
+			`Error while computing document highlights for ${documentHighlightParams.textDocument.uri}`,
+			token
+		);
 	});
-
 
 	connection.onDocumentLinks(async (documentLinkParams, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(documentLinkParams.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				const documentContext = getDocumentContext(document.uri, workspaceFolders);
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).findDocumentLinks2(document, stylesheet, documentContext);
-			}
-			return [];
-		}, [], `Error while computing document links for ${documentLinkParams.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(documentLinkParams.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					const documentContext = getDocumentContext(document.uri, workspaceFolders);
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).findDocumentLinks2(document, stylesheet, documentContext);
+				}
+				return [];
+			},
+			[],
+			`Error while computing document links for ${documentLinkParams.textDocument.uri}`,
+			token
+		);
 	});
 
-
 	connection.onReferences((referenceParams, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(referenceParams.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).findReferences(document, referenceParams.position, stylesheet);
-			}
-			return [];
-		}, [], `Error while computing references for ${referenceParams.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(referenceParams.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).findReferences(document, referenceParams.position, stylesheet);
+				}
+				return [];
+			},
+			[],
+			`Error while computing references for ${referenceParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onCodeAction((codeActionParams, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(codeActionParams.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).doCodeActions2(document, codeActionParams.range, codeActionParams.context, stylesheet);
-			}
-			return [];
-		}, [], `Error while computing code actions for ${codeActionParams.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(codeActionParams.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).doCodeActions2(document, codeActionParams.range, codeActionParams.context, stylesheet);
+				}
+				return [];
+			},
+			[],
+			`Error while computing code actions for ${codeActionParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDocumentColor((params, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).findDocumentColors(document, stylesheet);
-			}
-			return [];
-		}, [], `Error while computing document colors for ${params.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).findDocumentColors(document, stylesheet);
+				}
+				return [];
+			},
+			[],
+			`Error while computing document colors for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onColorPresentation((params, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).getColorPresentations(document, stylesheet, params.color, params.range);
-			}
-			return [];
-		}, [], `Error while computing color presentations for ${params.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).getColorPresentations(document, stylesheet, params.color, params.range);
+				}
+				return [];
+			},
+			[],
+			`Error while computing color presentations for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onRenameRequest((renameParameters, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(renameParameters.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).doRename(document, renameParameters.position, renameParameters.newName, stylesheet);
-			}
-			return null;
-		}, null, `Error while computing renames for ${renameParameters.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(renameParameters.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).doRename(document, renameParameters.position, renameParameters.newName, stylesheet);
+				}
+				return null;
+			},
+			null,
+			`Error while computing renames for ${renameParameters.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onFoldingRanges((params, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			if (document) {
-				await dataProvidersReady;
-				return getLanguageService(document).getFoldingRanges(document, { rangeLimit: foldingRangeLimit });
-			}
-			return null;
-		}, null, `Error while computing folding ranges for ${params.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				if (document) {
+					await dataProvidersReady;
+					return getLanguageService(document).getFoldingRanges(document, { rangeLimit: foldingRangeLimit });
+				}
+				return null;
+			},
+			null,
+			`Error while computing folding ranges for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onSelectionRanges((params, token) => {
-		return runSafeAsync(runtime, async () => {
-			const document = documents.get(params.textDocument.uri);
-			const positions: Position[] = params.positions;
+		return runSafeAsync(
+			runtime,
+			async () => {
+				const document = documents.get(params.textDocument.uri);
+				const positions: Position[] = params.positions;
 
-			if (document) {
-				await dataProvidersReady;
-				const stylesheet = stylesheets.get(document);
-				return getLanguageService(document).getSelectionRanges(document, positions, stylesheet);
-			}
-			return [];
-		}, [], `Error while computing selection ranges for ${params.textDocument.uri}`, token);
+				if (document) {
+					await dataProvidersReady;
+					const stylesheet = stylesheets.get(document);
+					return getLanguageService(document).getSelectionRanges(document, positions, stylesheet);
+				}
+				return [];
+			},
+			[],
+			`Error while computing selection ranges for ${params.textDocument.uri}`,
+			token
+		);
 	});
 
 	async function onFormat(textDocument: TextDocumentIdentifier, range: Range | undefined, options: FormattingOptions): Promise<TextEdit[]> {
@@ -370,23 +468,31 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 	}
 
 	connection.onDocumentRangeFormatting((formatParams, token) => {
-		return runSafeAsync(runtime, () => onFormat(formatParams.textDocument, formatParams.range, formatParams.options), [], `Error while formatting range for ${formatParams.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			() => onFormat(formatParams.textDocument, formatParams.range, formatParams.options),
+			[],
+			`Error while formatting range for ${formatParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onDocumentFormatting((formatParams, token) => {
-		return runSafeAsync(runtime, () => onFormat(formatParams.textDocument, undefined, formatParams.options), [], `Error while formatting ${formatParams.textDocument.uri}`, token);
+		return runSafeAsync(
+			runtime,
+			() => onFormat(formatParams.textDocument, undefined, formatParams.options),
+			[],
+			`Error while formatting ${formatParams.textDocument.uri}`,
+			token
+		);
 	});
 
 	connection.onNotification(CustomDataChangedNotification.type, updateDataProviders);
 
 	// Listen on the connection
 	connection.listen();
-
 }
 
 function getFullRange(document: TextDocument): Range {
 	return Range.create(Position.create(0, 0), document.positionAt(document.getText().length));
 }
-
-
-

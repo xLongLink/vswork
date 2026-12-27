@@ -20,7 +20,6 @@ import { IPathService } from '../../../../services/path/common/pathService.js';
 import { FetchWebPageTool, FetchWebPageToolData } from './fetchPageTool.js';
 
 export class NativeBuiltinToolsContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.nativeBuiltinTools';
 
 	constructor(
@@ -31,7 +30,7 @@ export class NativeBuiltinToolsContribution extends Disposable implements IWorkb
 		@IStorageService storageService: IStorageService,
 		@IFileDialogService fileDialogService: IFileDialogService,
 		@ILabelService labelService: ILabelService,
-		@IPathService pathService: IPathService,
+		@IPathService pathService: IPathService
 	) {
 		super();
 
@@ -41,7 +40,7 @@ export class NativeBuiltinToolsContribution extends Disposable implements IWorkb
 		// Register external path confirmation contribution for read_file and list_dir
 		// They share the same allowlist so approving a folder for reading files also allows listing that directory
 		const externalPathConfirmation = new ChatExternalPathConfirmationContribution(
-			(ref) => {
+			ref => {
 				const params = ref.parameters as { filePath?: string; path?: string };
 				// read_file uses filePath (it's a file), list_dir uses path (it's a directory)
 				if (params?.filePath) {
@@ -59,21 +58,15 @@ export class NativeBuiltinToolsContribution extends Disposable implements IWorkb
 				const result = await fileDialogService.showOpenDialog({
 					canSelectFolders: true,
 					canSelectFiles: false,
-					canSelectMany: false,
+					canSelectMany: false
 				});
 				return result?.[0];
 			}
 		);
 		this._register(externalPathConfirmation);
 
-		this._register(confirmationService.registerConfirmationContribution(
-			'copilot_readFile',
-			externalPathConfirmation
-		));
+		this._register(confirmationService.registerConfirmationContribution('copilot_readFile', externalPathConfirmation));
 
-		this._register(confirmationService.registerConfirmationContribution(
-			'copilot_listDirectory',
-			externalPathConfirmation
-		));
+		this._register(confirmationService.registerConfirmationContribution('copilot_listDirectory', externalPathConfirmation));
 	}
 }

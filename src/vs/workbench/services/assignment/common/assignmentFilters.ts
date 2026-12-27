@@ -18,7 +18,6 @@ import { IChatEntitlementService } from '../../chat/common/chatEntitlementServic
 import { IExtensionService } from '../../extensions/common/extensions.js';
 
 export enum ExtensionsFilter {
-
 	/**
 	 * Version of the github.copilot extension.
 	 */
@@ -62,7 +61,7 @@ export enum ExtensionsFilter {
 	/**
 	 * Whether the account belongs to a Proxima deployment.
 	 */
-	CopilotIsProxima = 'X-GitHub-Copilot-IsProxima',
+	CopilotIsProxima = 'X-GitHub-Copilot-IsProxima'
 }
 
 enum StorageVersionKeys {
@@ -74,7 +73,7 @@ enum StorageVersionKeys {
 	CopilotTrackingId = 'extensionsAssignmentFilterProvider.copilotTrackingId',
 	CopilotIsSn = 'extensionsAssignmentFilterProvider.copilotIsSn',
 	CopilotIsFcv1 = 'extensionsAssignmentFilterProvider.copilotIsFcv1',
-	CopilotIsProxima = 'extensionsAssignmentFilterProvider.copilotIsProxima',
+	CopilotIsProxima = 'extensionsAssignmentFilterProvider.copilotIsProxima'
 }
 
 /**
@@ -105,7 +104,7 @@ export class CopilotAssignmentFilterProvider extends Disposable implements IExpe
 		@ILogService private readonly _logService: ILogService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService,
-		@IDefaultAccountService private readonly _defaultAccountService: IDefaultAccountService,
+		@IDefaultAccountService private readonly _defaultAccountService: IDefaultAccountService
 	) {
 		super();
 
@@ -123,19 +122,29 @@ export class CopilotAssignmentFilterProvider extends Disposable implements IExpe
 		this.updateCopilotEntitlementInfo();
 		this.updateCopilotTokenInfo();
 
-		this._register(this._extensionService.onDidChangeExtensionsStatus(extensionIdentifiers => {
-			if (extensionIdentifiers.some(identifier => ExtensionIdentifier.equals(identifier, 'github.copilot') || ExtensionIdentifier.equals(identifier, 'github.copilot-chat'))) {
-				this.updateExtensionVersions();
-			}
-		}));
+		this._register(
+			this._extensionService.onDidChangeExtensionsStatus(extensionIdentifiers => {
+				if (
+					extensionIdentifiers.some(
+						identifier => ExtensionIdentifier.equals(identifier, 'github.copilot') || ExtensionIdentifier.equals(identifier, 'github.copilot-chat')
+					)
+				) {
+					this.updateExtensionVersions();
+				}
+			})
+		);
 
-		this._register(this._chatEntitlementService.onDidChangeEntitlement(() => {
-			this.updateCopilotEntitlementInfo();
-		}));
+		this._register(
+			this._chatEntitlementService.onDidChangeEntitlement(() => {
+				this.updateCopilotEntitlementInfo();
+			})
+		);
 
-		this._register(this._defaultAccountService.onDidChangeCopilotTokenInfo(() => {
-			this.updateCopilotTokenInfo();
-		}));
+		this._register(
+			this._defaultAccountService.onDidChangeCopilotTokenInfo(() => {
+				this.updateCopilotTokenInfo();
+			})
+		);
 	}
 
 	private async updateExtensionVersions() {
@@ -146,7 +155,7 @@ export class CopilotAssignmentFilterProvider extends Disposable implements IExpe
 		try {
 			const [copilotExtension, copilotChatExtension] = await Promise.all([
 				this._extensionService.getExtension('github.copilot'),
-				this._extensionService.getExtension('github.copilot-chat'),
+				this._extensionService.getExtension('github.copilot-chat')
 			]);
 
 			copilotExtensionVersion = copilotExtension?.version;
@@ -156,9 +165,11 @@ export class CopilotAssignmentFilterProvider extends Disposable implements IExpe
 			this._logService.error('Failed to update extension version assignments', error);
 		}
 
-		if (this.copilotCompletionsVersion === copilotCompletionsVersion &&
+		if (
+			this.copilotCompletionsVersion === copilotCompletionsVersion &&
 			this.copilotExtensionVersion === copilotExtensionVersion &&
-			this.copilotChatExtensionVersion === copilotChatExtensionVersion) {
+			this.copilotChatExtensionVersion === copilotChatExtensionVersion
+		) {
 			return;
 		}
 
@@ -167,7 +178,12 @@ export class CopilotAssignmentFilterProvider extends Disposable implements IExpe
 		this.copilotCompletionsVersion = copilotCompletionsVersion;
 
 		this._storageService.store(StorageVersionKeys.CopilotExtensionVersion, this.copilotExtensionVersion, StorageScope.PROFILE, StorageTarget.MACHINE);
-		this._storageService.store(StorageVersionKeys.CopilotChatExtensionVersion, this.copilotChatExtensionVersion, StorageScope.PROFILE, StorageTarget.MACHINE);
+		this._storageService.store(
+			StorageVersionKeys.CopilotChatExtensionVersion,
+			this.copilotChatExtensionVersion,
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 		this._storageService.store(StorageVersionKeys.CompletionsVersion, this.copilotCompletionsVersion, StorageScope.PROFILE, StorageTarget.MACHINE);
 
 		// Notify that the filters have changed.
@@ -223,7 +239,7 @@ export class CopilotAssignmentFilterProvider extends Disposable implements IExpe
 	 * Ref: https://github.com/microsoft/tas-client/blob/30340d5e1da37c2789049fcf45928b954680606f/vscode-tas-client/src/vscode-tas-client/VSCodeFilterProvider.ts#L35
 	 *
 	 * @param version Version string to be trimmed.
-	*/
+	 */
 	private static trimVersionSuffix(version: string): string {
 		const regex = /\-[a-zA-Z0-9]+$/;
 		const result = version.split(regex);
@@ -268,9 +284,7 @@ export class CopilotAssignmentFilterProvider extends Disposable implements IExpe
 
 	/** Maps the core-available Copilot filters to new TAS userParams without forwarding legacy headers. */
 	getAssignmentsFilters(): Map<string, string | null> {
-		return new Map([
-			['vscode_core_copilotchatextensionversion', this.getFilterValue(ExtensionsFilter.CopilotChatExtensionVersion)],
-		]);
+		return new Map([['vscode_core_copilotchatextensionversion', this.getFilterValue(ExtensionsFilter.CopilotChatExtensionVersion)]]);
 	}
 }
 
@@ -301,7 +315,7 @@ export enum GitHubAssignmentsFilter {
 	/** The universal key of who pays for the user's Copilot. */
 	CopilotBillableEntityId = 'github_core_copilotbillableentityid',
 	/** Whether the account belongs to a Proxima deployment. */
-	CopilotIsProxima = 'github_core_isproxima',
+	CopilotIsProxima = 'github_core_isproxima'
 }
 
 /**
@@ -314,9 +328,7 @@ export class GitHubCoreAssignmentsFilterProvider extends Disposable implements I
 	private readonly _onDidChangeFilters = this._register(new Emitter<void>());
 	readonly onDidChangeFilters = this._onDidChangeFilters.event;
 
-	constructor(
-		@IDefaultAccountService private readonly _defaultAccountService: IDefaultAccountService,
-	) {
+	constructor(@IDefaultAccountService private readonly _defaultAccountService: IDefaultAccountService) {
 		super();
 
 		this.filters = this.getFilters();

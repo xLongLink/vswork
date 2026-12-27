@@ -17,7 +17,6 @@ import { isPhoneLayout } from '../../../../workbench/browser/parts/sessions/mobi
  * working.
  */
 export class MobilePanelPart extends PanelPart {
-
 	override updateStyles(): void {
 		super.updateStyles();
 

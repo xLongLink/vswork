@@ -40,9 +40,7 @@ export function getChangesFileUri(change: ISessionFileChange): URI {
 }
 
 export function isChangesFileResource(change: ISessionFileChange, resource: URI): boolean {
-	return isEqual(change.originalUri, resource)
-		|| isEqual(change.modifiedUri, resource)
-		|| isEqual(getChangesFileUri(change), resource);
+	return isEqual(change.originalUri, resource) || isEqual(change.modifiedUri, resource) || isEqual(getChangesFileUri(change), resource);
 }
 
 export function toIChangesFileItem(changes: readonly ISessionFileChange[]): IChangesFileItem[] {
@@ -57,11 +55,7 @@ export function toIChangesFileItem(changes: readonly ISessionFileChange[]): ICha
 			originalUri: change.originalUri,
 			isDeletion,
 			state: ModifiedFileEntryState.Accepted,
-			changeType: isAddition
-				? 'added'
-				: isDeletion
-					? 'deleted'
-					: 'modified',
+			changeType: isAddition ? 'added' : isDeletion ? 'deleted' : 'modified',
 			linesAdded: change.insertions,
 			linesRemoved: change.deletions
 		} satisfies IChangesFileItem;
@@ -131,8 +125,8 @@ export function getChangesTreeElementId(element: ChangesTreeElement): string {
 
 export function getChangesSectionAriaLabel(section: IChangesSectionItem): string {
 	return section.fileCount === 1
-		? localize('changesSection.oneFile', "{0}, 1 file", section.name)
-		: localize('changesSection.files', "{0}, {1} files", section.name, section.fileCount);
+		? localize('changesSection.oneFile', '{0}, 1 file', section.name)
+		: localize('changesSection.files', '{0}, {1} files', section.name, section.fileCount);
 }
 
 const TEST_FILES_SECTION_URI = URI.from({ scheme: 'sessions-changes-section', path: '/testFiles' });
@@ -153,7 +147,11 @@ function getResourceTreeRootUri(items: readonly IChangesFileItem[], treeRootInfo
 	return URI.file('/');
 }
 
-function buildFolderChildren(items: readonly IChangesFileItem[], rootUri: URI, section: IChangesSectionItem | undefined): ICompressedTreeElement<ChangesTreeElement>[] {
+function buildFolderChildren(
+	items: readonly IChangesFileItem[],
+	rootUri: URI,
+	section: IChangesSectionItem | undefined
+): ICompressedTreeElement<ChangesTreeElement>[] {
 	const resourceTree = new ResourceTree<IChangesFileItem, IChangesSectionItem | undefined>(section, rootUri, extUriBiasedIgnorePathCase);
 	for (const item of items) {
 		resourceTree.add(item.uri, item);
@@ -167,7 +165,7 @@ function buildFolderChildren(items: readonly IChangesFileItem[], rootUri: URI, s
 				result.push({
 					element: child.element,
 					collapsible: false,
-					incompressible: true,
+					incompressible: true
 				});
 			} else {
 				// Folder node. Ensure that the first level of folders is not
@@ -178,7 +176,7 @@ function buildFolderChildren(items: readonly IChangesFileItem[], rootUri: URI, s
 					children: convertChildren(child),
 					incompressible: parent === resourceTree.root,
 					collapsible: true,
-					collapsed: false,
+					collapsed: false
 				});
 			}
 		}
@@ -193,7 +191,7 @@ export function buildChangesTreeChildren(
 	changes: ISessionChangesByKind<IChangesFileItem>,
 	viewMode: ChangesViewMode,
 	treeRootInfo: IChangesTreeRootInfo | undefined,
-	sectionScopeUri?: URI,
+	sectionScopeUri?: URI
 ): ICompressedTreeElement<ChangesTreeElement>[] {
 	if (changes.files.length === 0 && changes.testFiles.length === 0) {
 		return [];
@@ -204,41 +202,46 @@ export function buildChangesTreeChildren(
 		const section: IChangesSectionItem = {
 			type: 'section',
 			uri: sectionScopeUri ? TEST_FILES_SECTION_URI.with({ query: sectionScopeUri.toString() }) : TEST_FILES_SECTION_URI,
-			name: localize('changesTestFilesSection', "Test Files"),
-			fileCount: changes.testFiles.length,
+			name: localize('changesTestFilesSection', 'Test Files'),
+			fileCount: changes.testFiles.length
 		};
-		const sectionChildren = viewMode === ChangesViewMode.Tree
-			? buildFolderChildren(changes.testFiles, getResourceTreeRootUri(changes.testFiles, treeRootInfo), section)
-			: changes.testFiles.map(item => ({ element: { ...item, inSection: true }, collapsible: false, incompressible: true }));
+		const sectionChildren =
+			viewMode === ChangesViewMode.Tree
+				? buildFolderChildren(changes.testFiles, getResourceTreeRootUri(changes.testFiles, treeRootInfo), section)
+				: changes.testFiles.map(item => ({ element: { ...item, inSection: true }, collapsible: false, incompressible: true }));
 		sectionElement = {
 			element: section,
 			children: sectionChildren,
 			collapsible: true,
 			collapsed: false,
-			incompressible: true,
+			incompressible: true
 		};
 	}
 
 	if (viewMode !== ChangesViewMode.Tree) {
-		const listChildren: ICompressedTreeElement<ChangesTreeElement>[] = changes.files.map(item => ({ element: item, collapsible: false, incompressible: true }));
+		const listChildren: ICompressedTreeElement<ChangesTreeElement>[] = changes.files.map(item => ({
+			element: item,
+			collapsible: false,
+			incompressible: true
+		}));
 		return sectionElement ? [...listChildren, sectionElement] : listChildren;
 	}
 
-	const regularChildren = changes.files.length > 0
-		? buildFolderChildren(changes.files, getResourceTreeRootUri(changes.files, treeRootInfo), undefined)
-		: [];
+	const regularChildren = changes.files.length > 0 ? buildFolderChildren(changes.files, getResourceTreeRootUri(changes.files, treeRootInfo), undefined) : [];
 	const children = sectionElement ? [...regularChildren, sectionElement] : regularChildren;
 	if (!treeRootInfo) {
 		return children;
 	}
 
-	return [{
-		element: treeRootInfo.root,
-		children,
-		collapsible: true,
-		collapsed: false,
-		incompressible: true,
-	}];
+	return [
+		{
+			element: treeRootInfo.root,
+			children,
+			collapsible: true,
+			collapsed: false,
+			incompressible: true
+		}
+	];
 }
 
 interface IChangesTreeTemplate {
@@ -267,8 +270,8 @@ export class ChangesTreeRenderer implements ICompressibleTreeRenderer<ChangesTre
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IChangesViewService private readonly changesViewService: IChangesViewService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@ILabelService private readonly labelService: ILabelService,
-	) { }
+		@ILabelService private readonly labelService: ILabelService
+	) {}
 
 	renderTemplate(container: HTMLElement): IChangesTreeTemplate {
 		const templateDisposables = new DisposableStore();
@@ -289,31 +292,54 @@ export class ChangesTreeRenderer implements ICompressibleTreeRenderer<ChangesTre
 
 		const actionBarContainer = $('.chat-collapsible-list-action-bar');
 		const contextKeyService = templateDisposables.add(this.contextKeyService.createScoped(actionBarContainer));
-		const scopedInstantiationService = templateDisposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
-		const toolbar = templateDisposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, actionBarContainer, MenuId.AgentsChangeInlineToolbar, {
-			menuOptions: { shouldForwardArgs: true, arg: undefined }, actionRunner: this.actionRunner
-		}));
+		const scopedInstantiationService = templateDisposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
+		const toolbar = templateDisposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, actionBarContainer, MenuId.AgentsChangeInlineToolbar, {
+				menuOptions: { shouldForwardArgs: true, arg: undefined },
+				actionRunner: this.actionRunner
+			})
+		);
 		label.element.appendChild(actionBarContainer);
 
-		templateDisposables.add(bindContextKey(ChatContextKeys.agentSessionType, contextKeyService, reader => {
-			const activeSession = this.scope.session.read(reader);
-			return activeSession?.sessionType ?? '';
-		}));
+		templateDisposables.add(
+			bindContextKey(ChatContextKeys.agentSessionType, contextKeyService, reader => {
+				const activeSession = this.scope.session.read(reader);
+				return activeSession?.sessionType ?? '';
+			})
+		);
 
-		templateDisposables.add(bindContextKey(ActiveSessionContextKeys.HasGitRepository, contextKeyService, reader => {
-			return this.scope.changes.hasGitRepositoryObs.read(reader);
-		}));
+		templateDisposables.add(
+			bindContextKey(ActiveSessionContextKeys.HasGitRepository, contextKeyService, reader => {
+				return this.scope.changes.hasGitRepositoryObs.read(reader);
+			})
+		);
 
-		templateDisposables.add(bindContextKey(ChangesContextKeys.VersionMode, contextKeyService, reader => {
-			return this.scope.changes.changesetObs.read(reader)?.id ?? '';
-		}));
+		templateDisposables.add(
+			bindContextKey(ChangesContextKeys.VersionMode, contextKeyService, reader => {
+				return this.scope.changes.changesetObs.read(reader)?.id ?? '';
+			})
+		);
 
 		const changeKindContextKey = ChangesContextKeys.ChangeKind.bindTo(contextKeyService);
 
 		const decorationBadge = dom.$('.changes-decoration-badge');
 		label.element.appendChild(decorationBadge);
 
-		return { label, toolbar, changeKindContextKey, reviewCommentsBadge, agentFeedbackBadge, decorationBadge, addedSpan, removedSpan, lineCountsContainer, elementDisposables: new DisposableStore(), templateDisposables };
+		return {
+			label,
+			toolbar,
+			changeKindContextKey,
+			reviewCommentsBadge,
+			agentFeedbackBadge,
+			decorationBadge,
+			addedSpan,
+			removedSpan,
+			lineCountsContainer,
+			elementDisposables: new DisposableStore(),
+			templateDisposables
+		};
 	}
 
 	renderElement(node: ITreeNode<ChangesTreeElement, void>, _index: number, templateData: IChangesTreeTemplate): void {
@@ -339,10 +365,13 @@ export class ChangesTreeRenderer implements ICompressibleTreeRenderer<ChangesTre
 		templateData.label.element.style.display = 'flex';
 
 		const label = compressed.elements.map(e => e.name);
-		templateData.label.setResource({ resource: folder.uri, name: label }, {
-			fileKind: FileKind.FOLDER,
-			separator: this.labelService.getSeparator(folder.uri.scheme),
-		});
+		templateData.label.setResource(
+			{ resource: folder.uri, name: label },
+			{
+				fileKind: FileKind.FOLDER,
+				separator: this.labelService.getSeparator(folder.uri.scheme)
+			}
+		);
 
 		// Hide file-specific decorations for folders
 		templateData.reviewCommentsBadge.style.display = 'none';
@@ -361,20 +390,19 @@ export class ChangesTreeRenderer implements ICompressibleTreeRenderer<ChangesTre
 		const root = data.root ?? this.getRootUri();
 		const viewMode = this.changesViewService.viewModeObs.get();
 
-		templateData.label.setResource({
-			resource: data.uri,
-			name: basename(data.uri),
-			description: viewMode === ChangesViewMode.List
-				? root
-					? relativePath(root, dirname(data.uri))
-					: undefined
-				: undefined,
-		}, {
-			fileKind: FileKind.FILE,
-			fileDecorations: undefined,
-			strikethrough: data.changeType === 'deleted',
-			extraClasses: data.inSection ? ['changes-section-item'] : undefined,
-		});
+		templateData.label.setResource(
+			{
+				resource: data.uri,
+				name: basename(data.uri),
+				description: viewMode === ChangesViewMode.List ? (root ? relativePath(root, dirname(data.uri)) : undefined) : undefined
+			},
+			{
+				fileKind: FileKind.FILE,
+				fileDecorations: undefined,
+				strikethrough: data.changeType === 'deleted',
+				extraClasses: data.inSection ? ['changes-section-item'] : undefined
+			}
+		);
 
 		const showChangeDecorations = data.changeType !== 'none';
 
@@ -383,40 +411,41 @@ export class ChangesTreeRenderer implements ICompressibleTreeRenderer<ChangesTre
 		templateData.decorationBadge.style.display = showChangeDecorations ? '' : 'none';
 
 		// Review comments
-		templateData.elementDisposables.add(autorun(reader => {
-			const reviewCommentByFile = this.scope.changes.reviewCommentCountByFileObs.read(reader);
-			const reviewCommentCount = reviewCommentByFile?.get(data.uri.fsPath) ?? 0;
+		templateData.elementDisposables.add(
+			autorun(reader => {
+				const reviewCommentByFile = this.scope.changes.reviewCommentCountByFileObs.read(reader);
+				const reviewCommentCount = reviewCommentByFile?.get(data.uri.fsPath) ?? 0;
 
-			if (reviewCommentCount > 0) {
-				templateData.reviewCommentsBadge.style.display = '';
-				templateData.reviewCommentsBadge.className = 'changes-review-comments-badge';
-				templateData.reviewCommentsBadge.replaceChildren(
-					dom.$('.codicon.codicon-comment-unresolved'),
-					dom.$('span', undefined, `${reviewCommentCount}`)
-				);
-			} else {
-				templateData.reviewCommentsBadge.style.display = 'none';
-				templateData.reviewCommentsBadge.replaceChildren();
-			}
-		}));
+				if (reviewCommentCount > 0) {
+					templateData.reviewCommentsBadge.style.display = '';
+					templateData.reviewCommentsBadge.className = 'changes-review-comments-badge';
+					templateData.reviewCommentsBadge.replaceChildren(
+						dom.$('.codicon.codicon-comment-unresolved'),
+						dom.$('span', undefined, `${reviewCommentCount}`)
+					);
+				} else {
+					templateData.reviewCommentsBadge.style.display = 'none';
+					templateData.reviewCommentsBadge.replaceChildren();
+				}
+			})
+		);
 
 		// Agent feedback
-		templateData.elementDisposables.add(autorun(reader => {
-			const agentFeedbackByFile = this.scope.changes.agentFeedbackCountByFileObs.read(reader);
-			const agentFeedbackCount = agentFeedbackByFile?.get(data.uri.fsPath) ?? 0;
+		templateData.elementDisposables.add(
+			autorun(reader => {
+				const agentFeedbackByFile = this.scope.changes.agentFeedbackCountByFileObs.read(reader);
+				const agentFeedbackCount = agentFeedbackByFile?.get(data.uri.fsPath) ?? 0;
 
-			if (agentFeedbackCount > 0) {
-				templateData.agentFeedbackBadge.style.display = '';
-				templateData.agentFeedbackBadge.className = 'changes-agent-feedback-badge';
-				templateData.agentFeedbackBadge.replaceChildren(
-					dom.$('.codicon.codicon-comment'),
-					dom.$('span', undefined, `${agentFeedbackCount}`)
-				);
-			} else {
-				templateData.agentFeedbackBadge.style.display = 'none';
-				templateData.agentFeedbackBadge.replaceChildren();
-			}
-		}));
+				if (agentFeedbackCount > 0) {
+					templateData.agentFeedbackBadge.style.display = '';
+					templateData.agentFeedbackBadge.className = 'changes-agent-feedback-badge';
+					templateData.agentFeedbackBadge.replaceChildren(dom.$('.codicon.codicon-comment'), dom.$('span', undefined, `${agentFeedbackCount}`));
+				} else {
+					templateData.agentFeedbackBadge.style.display = 'none';
+					templateData.agentFeedbackBadge.replaceChildren();
+				}
+			})
+		);
 
 		const badge = templateData.decorationBadge;
 		badge.className = 'changes-decoration-badge';
@@ -454,16 +483,19 @@ export class ChangesTreeRenderer implements ICompressibleTreeRenderer<ChangesTre
 	}
 
 	private renderRootElement(data: IChangesRootItem, templateData: IChangesTreeTemplate): void {
-		templateData.label.setResource({
-			resource: data.uri,
-			name: data.name,
-			description: data.failure?.message,
-		}, {
-			fileKind: FileKind.ROOT_FOLDER,
-			separator: this.labelService.getSeparator(data.uri.scheme, data.uri.authority),
-			extraClasses: data.failure ? ['changes-repository-failed'] : undefined,
-			title: data.failure ? data.failure.detail ?? data.failure.message : undefined,
-		});
+		templateData.label.setResource(
+			{
+				resource: data.uri,
+				name: data.name,
+				description: data.failure?.message
+			},
+			{
+				fileKind: FileKind.ROOT_FOLDER,
+				separator: this.labelService.getSeparator(data.uri.scheme, data.uri.authority),
+				extraClasses: data.failure ? ['changes-repository-failed'] : undefined,
+				title: data.failure ? (data.failure.detail ?? data.failure.message) : undefined
+			}
+		);
 
 		templateData.reviewCommentsBadge.style.display = 'none';
 		templateData.agentFeedbackBadge.style.display = 'none';
@@ -477,7 +509,7 @@ export class ChangesTreeRenderer implements ICompressibleTreeRenderer<ChangesTre
 	private renderFolderElement(node: ChangesFolderNode, templateData: IChangesTreeTemplate): void {
 		templateData.label.setFile(node.uri, {
 			fileKind: FileKind.FOLDER,
-			hidePath: true,
+			hidePath: true
 		});
 
 		// Hide file-specific decorations for folders

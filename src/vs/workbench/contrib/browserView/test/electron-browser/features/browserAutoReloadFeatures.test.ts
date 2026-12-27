@@ -20,12 +20,16 @@ import { IBrowserViewModel, IBrowserViewWorkbenchService } from '../../../common
 import { BrowserAutoReloadService, BrowserAutoReloadWatcher } from '../../../electron-browser/features/browserAutoReloadFeatures.js';
 
 function networkFiles(remoteAuthority?: string) {
-	return upcastPartial<IBrowserViewWorkbenchService>({ getNetworkFileSystem: (network: IBrowserViewNetwork) => ({ scheme: network.authority === remoteAuthority ? 'vscode-remote' : 'vscode-agent-host', caseSensitive: true }) });
+	return upcastPartial<IBrowserViewWorkbenchService>({
+		getNetworkFileSystem: (network: IBrowserViewNetwork) => ({
+			scheme: network.authority === remoteAuthority ? 'vscode-remote' : 'vscode-agent-host',
+			caseSensitive: true
+		})
+	});
 }
 
 suite('Browser Auto Reload Features', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
-
 
 	test('watches only non-empty file URLs', () => {
 		const fileService = new TestFileService();
@@ -37,14 +41,14 @@ suite('Browser Auto Reload Features', () => {
 		assert.deepStrictEqual(fileService.snapshot(), {
 			resources: [],
 			activeWatchers: 0,
-			disposedWatchers: 0,
+			disposedWatchers: 0
 		});
 
 		emptyModel.navigate('file:///workspace/index.html?theme=dark#section');
 		assert.deepStrictEqual(fileService.snapshot(), {
 			resources: ['file:///workspace/index.html'],
 			activeWatchers: 1,
-			disposedWatchers: 0,
+			disposedWatchers: 0
 		});
 	});
 
@@ -52,12 +56,16 @@ suite('Browser Auto Reload Features', () => {
 		const fileService = new TestFileService();
 		const remoteModel = disposables.add(new TestBrowserViewModel('file:///workspace/a.html', { authority: 'ssh-remote+host' }));
 		const agentHostModel = disposables.add(new TestBrowserViewModel('file:///workspace/b.html', { authority: 'other' }));
-		disposables.add(new BrowserAutoReloadWatcher(new TestBrowserEditorInput(remoteModel).input, true, fileService.service, networkFiles('ssh-remote+host')));
-		disposables.add(new BrowserAutoReloadWatcher(new TestBrowserEditorInput(agentHostModel).input, true, fileService.service, networkFiles('ssh-remote+host')));
+		disposables.add(
+			new BrowserAutoReloadWatcher(new TestBrowserEditorInput(remoteModel).input, true, fileService.service, networkFiles('ssh-remote+host'))
+		);
+		disposables.add(
+			new BrowserAutoReloadWatcher(new TestBrowserEditorInput(agentHostModel).input, true, fileService.service, networkFiles('ssh-remote+host'))
+		);
 
 		assert.deepStrictEqual(fileService.snapshot().resources, [
 			URI.from({ scheme: 'vscode-remote', authority: 'ssh-remote+host', path: '/workspace/a.html' }).toString(),
-			toAgentHostUri(URI.file('/workspace/b.html'), 'other').toString(),
+			toAgentHostUri(URI.file('/workspace/b.html'), 'other').toString()
 		]);
 	});
 
@@ -69,28 +77,28 @@ suite('Browser Auto Reload Features', () => {
 		assert.deepStrictEqual(fileService.snapshot(), {
 			resources: ['file:///workspace/index.html'],
 			activeWatchers: 1,
-			disposedWatchers: 0,
+			disposedWatchers: 0
 		});
 
 		model.navigate('https://example.com');
 		assert.deepStrictEqual(fileService.snapshot(), {
 			resources: ['file:///workspace/index.html'],
 			activeWatchers: 0,
-			disposedWatchers: 1,
+			disposedWatchers: 1
 		});
 
 		model.navigate('file:///workspace/other.html');
 		assert.deepStrictEqual(fileService.snapshot(), {
 			resources: ['file:///workspace/index.html', 'file:///workspace/other.html'],
 			activeWatchers: 1,
-			disposedWatchers: 1,
+			disposedWatchers: 1
 		});
 
 		watcher.setEnabled(false);
 		assert.deepStrictEqual(fileService.snapshot(), {
 			resources: ['file:///workspace/index.html', 'file:///workspace/other.html'],
 			activeWatchers: 0,
-			disposedWatchers: 2,
+			disposedWatchers: 2
 		});
 	});
 
@@ -168,13 +176,16 @@ suite('Browser Auto Reload Features', () => {
 		const changes: Array<{ browserId: string; enabled: boolean }> = [];
 		disposables.add(service.onDidChangeState(e => changes.push(e)));
 
-		assert.deepStrictEqual({
-			firstEnabled: service.isEnabled('first'),
-			watchers: fileService.snapshot().activeWatchers,
-		}, {
-			firstEnabled: true,
-			watchers: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				firstEnabled: service.isEnabled('first'),
+				watchers: fileService.snapshot().activeWatchers
+			},
+			{
+				firstEnabled: true,
+				watchers: 1
+			}
+		);
 
 		service.setEnabled('first', false);
 		configurationService.setDefault(false);
@@ -182,20 +193,23 @@ suite('Browser Auto Reload Features', () => {
 		browserViewService.set('second', new TestBrowserEditorInput(secondModel).input);
 		configurationService.setDefault(true);
 
-		assert.deepStrictEqual({
-			firstEnabled: service.isEnabled('first'),
-			secondEnabled: service.isEnabled('second'),
-			watchers: fileService.snapshot().activeWatchers,
-			changes,
-		}, {
-			firstEnabled: false,
-			secondEnabled: true,
-			watchers: 1,
-			changes: [
-				{ browserId: 'first', enabled: false },
-				{ browserId: 'second', enabled: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				firstEnabled: service.isEnabled('first'),
+				secondEnabled: service.isEnabled('second'),
+				watchers: fileService.snapshot().activeWatchers,
+				changes
+			},
+			{
+				firstEnabled: false,
+				secondEnabled: true,
+				watchers: 1,
+				changes: [
+					{ browserId: 'first', enabled: false },
+					{ browserId: 'second', enabled: true }
+				]
+			}
+		);
 
 		browserViewService.delete('first');
 		assert.strictEqual(service.isEnabled('first'), true);
@@ -210,7 +224,7 @@ class TestBrowserEditorInput {
 			onceModelResolves: callback => {
 				callback(model.model);
 				return Disposable.None;
-			},
+			}
 		} as Partial<BrowserEditorInput> as BrowserEditorInput;
 	}
 }
@@ -232,13 +246,19 @@ class TestBrowserViewModel extends Disposable {
 		this.model = {
 			id: url,
 			network: network as IBrowserViewModel['network'],
-			get url() { return thisTest._url; },
-			get visible() { return thisTest._visible; },
+			get url() {
+				return thisTest._url;
+			},
+			get visible() {
+				return thisTest._visible;
+			},
 			onDidNavigate: this._onDidNavigate.event,
 			onDidChangeVisibility: this._onDidChangeVisibility.event,
 			onWillDispose: this._onWillDispose.event,
-			reload: async () => { this.reloadCount++; },
-			dispose: () => this.dispose(),
+			reload: async () => {
+				this.reloadCount++;
+			},
+			dispose: () => this.dispose()
 		} as Partial<IBrowserViewModel> as IBrowserViewModel;
 	}
 
@@ -249,7 +269,7 @@ class TestBrowserViewModel extends Disposable {
 			title: '',
 			canGoBack: false,
 			canGoForward: false,
-			certificateError: undefined,
+			certificateError: undefined
 		});
 	}
 
@@ -279,9 +299,9 @@ class TestFileService {
 						watcher.disposed = true;
 						watcher.emitter.dispose();
 					}
-				},
+				}
 			};
-		},
+		}
 	} as Partial<IFileService> as IFileService;
 
 	fire(resource: URI, type: FileChangeType = FileChangeType.UPDATED): void {
@@ -296,7 +316,7 @@ class TestFileService {
 		return {
 			resources: this.watchers.map(watcher => watcher.resource.toString()),
 			activeWatchers: this.watchers.filter(watcher => !watcher.disposed).length,
-			disposedWatchers: this.watchers.filter(watcher => watcher.disposed).length,
+			disposedWatchers: this.watchers.filter(watcher => watcher.disposed).length
 		};
 	}
 }
@@ -308,7 +328,7 @@ class TestBrowserViewWorkbenchService {
 	readonly service = {
 		_serviceBrand: undefined,
 		onDidChangeBrowserViews: this._onDidChangeBrowserViews.event,
-		getKnownBrowserViews: () => this.inputs,
+		getKnownBrowserViews: () => this.inputs
 	} as Partial<IBrowserViewWorkbenchService> as IBrowserViewWorkbenchService;
 
 	set(id: string, input: BrowserEditorInput): void {
@@ -328,15 +348,15 @@ class TestConfigurationService {
 	readonly service = {
 		_serviceBrand: undefined,
 		onDidChangeConfiguration: this._onDidChangeConfiguration.event,
-		getValue: <T>() => this.defaultValue as T,
+		getValue: <T>() => this.defaultValue as T
 	} as Partial<IConfigurationService> as IConfigurationService;
 
-	constructor(private defaultValue: boolean) { }
+	constructor(private defaultValue: boolean) {}
 
 	setDefault(value: boolean): void {
 		this.defaultValue = value;
 		this._onDidChangeConfiguration.fire({
-			affectsConfiguration: () => true,
+			affectsConfiguration: () => true
 		} as Partial<IConfigurationChangeEvent> as IConfigurationChangeEvent);
 	}
 }

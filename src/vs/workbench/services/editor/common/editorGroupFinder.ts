@@ -8,8 +8,25 @@ import { EditorActivation, resolveModalEditorOptions } from '../../../../platfor
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { EditorInputWithOptions, isEditorInputWithOptions, IUntypedEditorInput, isEditorInput, EditorInputCapabilities } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
-import { IEditorGroup, GroupsOrder, preferredSideBySideGroupDirection, IEditorGroupsService, IModalEditorPart, IEditorGroupsContainer, getWindowMainPart } from './editorGroupsService.js';
-import { AUX_WINDOW_GROUP, AUX_WINDOW_GROUP_TYPE, MODAL_GROUP, MODAL_GROUP_TYPE, PreferredGroup, SIDE_GROUP, USE_MODAL_EDITOR_SETTING, UseModalEditorMode } from './editorService.js';
+import {
+	IEditorGroup,
+	GroupsOrder,
+	preferredSideBySideGroupDirection,
+	IEditorGroupsService,
+	IModalEditorPart,
+	IEditorGroupsContainer,
+	getWindowMainPart
+} from './editorGroupsService.js';
+import {
+	AUX_WINDOW_GROUP,
+	AUX_WINDOW_GROUP_TYPE,
+	MODAL_GROUP,
+	MODAL_GROUP_TYPE,
+	PreferredGroup,
+	SIDE_GROUP,
+	USE_MODAL_EDITOR_SETTING,
+	UseModalEditorMode
+} from './editorService.js';
 
 type FindGroupResult = Promise<[IEditorGroup, EditorActivation | undefined]> | [IEditorGroup, EditorActivation | undefined];
 
@@ -18,19 +35,53 @@ type FindGroupResult = Promise<[IEditorGroup, EditorActivation | undefined]> | [
  * that is best for the editor and matches the preferred group if
  * possible.
  */
-export function findGroup(accessor: ServicesAccessor, editor: IUntypedEditorInput, preferredGroup: Exclude<PreferredGroup, AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE> | undefined): FindGroupResult;
-export function findGroup(accessor: ServicesAccessor, editor: EditorInputWithOptions, preferredGroup: Exclude<PreferredGroup, AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE> | undefined): FindGroupResult;
-export function findGroup(accessor: ServicesAccessor, editor: EditorInputWithOptions | IUntypedEditorInput, preferredGroup: Exclude<PreferredGroup, AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE> | undefined): FindGroupResult;
-export function findGroup(accessor: ServicesAccessor, editor: IUntypedEditorInput, preferredGroup: AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE): Promise<[IEditorGroup, EditorActivation | undefined]>;
-export function findGroup(accessor: ServicesAccessor, editor: EditorInputWithOptions, preferredGroup: AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE): Promise<[IEditorGroup, EditorActivation | undefined]>;
-export function findGroup(accessor: ServicesAccessor, editor: EditorInputWithOptions | IUntypedEditorInput, preferredGroup: AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE): Promise<[IEditorGroup, EditorActivation | undefined]>;
-export function findGroup(accessor: ServicesAccessor, editor: EditorInputWithOptions | IUntypedEditorInput, preferredGroup: PreferredGroup | undefined, groupsContainer?: IEditorGroupsContainer): FindGroupResult;
+export function findGroup(
+	accessor: ServicesAccessor,
+	editor: IUntypedEditorInput,
+	preferredGroup: Exclude<PreferredGroup, AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE> | undefined
+): FindGroupResult;
+export function findGroup(
+	accessor: ServicesAccessor,
+	editor: EditorInputWithOptions,
+	preferredGroup: Exclude<PreferredGroup, AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE> | undefined
+): FindGroupResult;
+export function findGroup(
+	accessor: ServicesAccessor,
+	editor: EditorInputWithOptions | IUntypedEditorInput,
+	preferredGroup: Exclude<PreferredGroup, AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE> | undefined
+): FindGroupResult;
+export function findGroup(
+	accessor: ServicesAccessor,
+	editor: IUntypedEditorInput,
+	preferredGroup: AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE
+): Promise<[IEditorGroup, EditorActivation | undefined]>;
+export function findGroup(
+	accessor: ServicesAccessor,
+	editor: EditorInputWithOptions,
+	preferredGroup: AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE
+): Promise<[IEditorGroup, EditorActivation | undefined]>;
+export function findGroup(
+	accessor: ServicesAccessor,
+	editor: EditorInputWithOptions | IUntypedEditorInput,
+	preferredGroup: AUX_WINDOW_GROUP_TYPE | MODAL_GROUP_TYPE
+): Promise<[IEditorGroup, EditorActivation | undefined]>;
+export function findGroup(
+	accessor: ServicesAccessor,
+	editor: EditorInputWithOptions | IUntypedEditorInput,
+	preferredGroup: PreferredGroup | undefined,
+	groupsContainer?: IEditorGroupsContainer
+): FindGroupResult;
 /**
  * @param groupsContainer the groups that an open without a specific group
  * (the active group or to the side) resolves against, such as the groups of
  * one editor part. Defaults to all groups.
  */
-export function findGroup(accessor: ServicesAccessor, editor: EditorInputWithOptions | IUntypedEditorInput, preferredGroup: PreferredGroup | undefined, groupsContainer?: IEditorGroupsContainer): FindGroupResult {
+export function findGroup(
+	accessor: ServicesAccessor,
+	editor: EditorInputWithOptions | IUntypedEditorInput,
+	preferredGroup: PreferredGroup | undefined,
+	groupsContainer?: IEditorGroupsContainer
+): FindGroupResult {
 	const editorGroupService = accessor.get(IEditorGroupsService);
 	const configurationService = accessor.get(IConfigurationService);
 
@@ -59,7 +110,13 @@ function requiresModalEditorPart(editor: EditorInput | IUntypedEditorInput, moda
 	return editor.hasCapability(EditorInputCapabilities.RequiresModal) && modalEditorMode !== 'off';
 }
 
-function handleGroupResult(group: IEditorGroup, editor: EditorInputWithOptions | IUntypedEditorInput, preferredGroup: PreferredGroup | undefined, editorGroupService: IEditorGroupsService, configurationService: IConfigurationService): FindGroupResult {
+function handleGroupResult(
+	group: IEditorGroup,
+	editor: EditorInputWithOptions | IUntypedEditorInput,
+	preferredGroup: PreferredGroup | undefined,
+	editorGroupService: IEditorGroupsService,
+	configurationService: IConfigurationService
+): FindGroupResult {
 	const modalEditorPart = editorGroupService.activeModalEditorPart;
 	const modalEditorMode = configurationService.getValue<UseModalEditorMode>(USE_MODAL_EDITOR_SETTING);
 	const editorInput = isEditorInputWithOptions(editor) ? editor.editor : editor;
@@ -74,7 +131,13 @@ function handleGroupResult(group: IEditorGroup, editor: EditorInputWithOptions |
 	return handleGroupActivation(group, editor, preferredGroup, editorGroupService);
 }
 
-async function handleModalEditorPart(group: IEditorGroup, editor: EditorInputWithOptions | IUntypedEditorInput, modalEditorPart: IModalEditorPart, editorGroupService: IEditorGroupsService, preferredGroup: PreferredGroup | undefined): Promise<[IEditorGroup, EditorActivation | undefined]> {
+async function handleModalEditorPart(
+	group: IEditorGroup,
+	editor: EditorInputWithOptions | IUntypedEditorInput,
+	modalEditorPart: IModalEditorPart,
+	editorGroupService: IEditorGroupsService,
+	preferredGroup: PreferredGroup | undefined
+): Promise<[IEditorGroup, EditorActivation | undefined]> {
 	const options = editor.options;
 
 	// If the resolved group is part of the modal, redirect
@@ -91,16 +154,21 @@ async function handleModalEditorPart(group: IEditorGroup, editor: EditorInputWit
 	return handleGroupActivation(group, editor, preferredGroup, editorGroupService);
 }
 
-function handleGroupActivation(group: IEditorGroup, editor: EditorInputWithOptions | IUntypedEditorInput, preferredGroup: PreferredGroup | undefined, editorGroupService: IEditorGroupsService): [IEditorGroup, EditorActivation | undefined] {
-
+function handleGroupActivation(
+	group: IEditorGroup,
+	editor: EditorInputWithOptions | IUntypedEditorInput,
+	preferredGroup: PreferredGroup | undefined,
+	editorGroupService: IEditorGroupsService
+): [IEditorGroup, EditorActivation | undefined] {
 	// Resolve editor activation strategy
 	let activation: EditorActivation | undefined = undefined;
 	if (
-		editorGroupService.activeGroup !== group && 		// only if target group is not already active
-		editor.options && !editor.options.inactive &&		// never for inactive editors
-		editor.options.preserveFocus &&						// only if preserveFocus
-		typeof editor.options.activation !== 'number' &&	// only if activation is not already defined (either true or false)
-		preferredGroup !== SIDE_GROUP						// never for the SIDE_GROUP
+		editorGroupService.activeGroup !== group && // only if target group is not already active
+		editor.options &&
+		!editor.options.inactive && // never for inactive editors
+		editor.options.preserveFocus && // only if preserveFocus
+		typeof editor.options.activation !== 'number' && // only if activation is not already defined (either true or false)
+		preferredGroup !== SIDE_GROUP // never for the SIDE_GROUP
 	) {
 		// If the resolved group is not the active one, we typically
 		// want the group to become active. There are a few cases
@@ -117,15 +185,20 @@ function handleGroupActivation(group: IEditorGroup, editor: EditorInputWithOptio
 	return [group, activation];
 }
 
-function doFindGroup(input: EditorInputWithOptions | IUntypedEditorInput, preferredGroup: PreferredGroup | undefined, editorGroupService: IEditorGroupsService, groupsContainer: IEditorGroupsContainer, configurationService: IConfigurationService): Promise<IEditorGroup> | IEditorGroup {
+function doFindGroup(
+	input: EditorInputWithOptions | IUntypedEditorInput,
+	preferredGroup: PreferredGroup | undefined,
+	editorGroupService: IEditorGroupsService,
+	groupsContainer: IEditorGroupsContainer,
+	configurationService: IConfigurationService
+): Promise<IEditorGroup> | IEditorGroup {
 	let group: Promise<IEditorGroup> | IEditorGroup | undefined;
 	const editor = isEditorInputWithOptions(input) ? input.editor : input;
 	const options = input.options;
 
 	// Group: Force modal if the editor requires it
 	if (requiresModalEditorPart(editor, configurationService.getValue<UseModalEditorMode>(USE_MODAL_EDITOR_SETTING))) {
-		group = editorGroupService.createModalEditorPart(options?.modal)
-			.then(part => part.activeGroup);
+		group = editorGroupService.createModalEditorPart(options?.modal).then(part => part.activeGroup);
 	}
 
 	// Group: Instance of Group
@@ -145,8 +218,9 @@ function doFindGroup(input: EditorInputWithOptions | IUntypedEditorInput, prefer
 		// select the locked group.
 		if (group && group !== specificGroup && isGroupLockedForEditor(group, editor)) {
 			const destinationPart = editorGroupService.getPart(group);
-			group = destinationPart.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE).find(candidate => !isGroupLockedForEditor(candidate, editor))
-				?? destinationPart.addGroup(group, preferredSideBySideGroupDirection(configurationService));
+			group =
+				destinationPart.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE).find(candidate => !isGroupLockedForEditor(candidate, editor)) ??
+				destinationPart.addGroup(group, preferredSideBySideGroupDirection(configurationService));
 		}
 	}
 
@@ -159,7 +233,11 @@ function doFindGroup(input: EditorInputWithOptions | IUntypedEditorInput, prefer
 		const sourceContainer = sourceGroup === activeGroup ? groupsContainer : editorGroupService.getPart(sourceGroup);
 
 		let candidateGroup = sourceContainer.findGroup({ direction }, sourceGroup);
-		if (!candidateGroup || isGroupLockedForEditor(candidateGroup, editor) || handOffFromSelfTitledEditorFor(editor, candidateGroup, editorGroupService) !== candidateGroup) {
+		if (
+			!candidateGroup ||
+			isGroupLockedForEditor(candidateGroup, editor) ||
+			handOffFromSelfTitledEditorFor(editor, candidateGroup, editorGroupService) !== candidateGroup
+		) {
 			// Create new group either when the candidate group
 			// is locked, hands the editor off or was not found
 			// in the direction
@@ -171,14 +249,12 @@ function doFindGroup(input: EditorInputWithOptions | IUntypedEditorInput, prefer
 
 	// Group: Aux Window
 	else if (preferredGroup === AUX_WINDOW_GROUP) {
-		group = editorGroupService.createAuxiliaryEditorPart(options?.auxiliary)
-			.then(group => group.activeGroup);
+		group = editorGroupService.createAuxiliaryEditorPart(options?.auxiliary).then(group => group.activeGroup);
 	}
 
 	// Group: Modal (gated behind a setting)
 	else if (preferredGroup === MODAL_GROUP && configurationService.getValue<UseModalEditorMode>(USE_MODAL_EDITOR_SETTING) !== 'off') {
-		group = editorGroupService.createModalEditorPart(options?.modal)
-			.then(part => part.activeGroup);
+		group = editorGroupService.createModalEditorPart(options?.modal).then(part => part.activeGroup);
 	}
 
 	// Group: Unspecified without a specific index to open
@@ -200,7 +276,12 @@ function doFindGroup(input: EditorInputWithOptions | IUntypedEditorInput, prefer
 		// We also try to reveal an editor if it has the `ForceReveal` or `Singleton`
 		// capability which indicates that editor prefers to be revealed.
 		if (!group) {
-			if (options?.revealIfOpened || configurationService.getValue<boolean>('workbench.editor.revealIfOpen') || (isEditorInput(editor) && (editor.hasCapability(EditorInputCapabilities.ForceReveal) || editor.hasCapability(EditorInputCapabilities.Singleton)))) {
+			if (
+				options?.revealIfOpened ||
+				configurationService.getValue<boolean>('workbench.editor.revealIfOpen') ||
+				(isEditorInput(editor) &&
+					(editor.hasCapability(EditorInputCapabilities.ForceReveal) || editor.hasCapability(EditorInputCapabilities.Singleton)))
+			) {
 				let groupWithInputActive: IEditorGroup | undefined = undefined;
 				let groupWithInputOpened: IEditorGroup | undefined = undefined;
 
@@ -228,8 +309,7 @@ function doFindGroup(input: EditorInputWithOptions | IUntypedEditorInput, prefer
 
 	// Force modal editor part: redirect to the modal group when setting is 'on'
 	if (!group && configurationService.getValue<UseModalEditorMode>(USE_MODAL_EDITOR_SETTING) === 'all') {
-		group = editorGroupService.createModalEditorPart(options?.modal)
-			.then(part => part.activeGroup);
+		group = editorGroupService.createModalEditorPart(options?.modal).then(part => part.activeGroup);
 	}
 
 	// Fallback to active group if target not valid but avoid
@@ -278,7 +358,9 @@ function doFindGroup(input: EditorInputWithOptions | IUntypedEditorInput, prefer
  * group, such as of a drop or a move, puts editors beside it.
  */
 export function handOffFromSelfTitledEditor(group: IEditorGroup, editorGroupService: Pick<IEditorGroupsService, 'parts' | 'mainPart'>): IEditorGroup {
-	const holdsSelfTitledEditor = (group.count === 1 && group.activeEditorPane?.providesTitle) || group.editors.some(editor => editor.hasCapability(EditorInputCapabilities.ProvidesTitle));
+	const holdsSelfTitledEditor =
+		(group.count === 1 && group.activeEditorPane?.providesTitle) ||
+		group.editors.some(editor => editor.hasCapability(EditorInputCapabilities.ProvidesTitle));
 	if (!holdsSelfTitledEditor) {
 		return group;
 	}
@@ -298,7 +380,11 @@ export function handOffFromSelfTitledEditor(group: IEditorGroup, editorGroupServ
  * opens beside other such editors, or it is open in the group already, which
  * reveals it there.
  */
-function handOffFromSelfTitledEditorFor(editor: EditorInput | IUntypedEditorInput, group: IEditorGroup, editorGroupService: Pick<IEditorGroupsService, 'parts' | 'mainPart'>): IEditorGroup {
+function handOffFromSelfTitledEditorFor(
+	editor: EditorInput | IUntypedEditorInput,
+	group: IEditorGroup,
+	editorGroupService: Pick<IEditorGroupsService, 'parts' | 'mainPart'>
+): IEditorGroup {
 	if ((isEditorInput(editor) && editor.hasCapability(EditorInputCapabilities.ProvidesTitle)) || isOpened(group, editor)) {
 		return group;
 	}

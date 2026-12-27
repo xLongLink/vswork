@@ -17,7 +17,14 @@ import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/com
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
-import { IScreenshotToolCaptureEvent, IScreenshotToolEdit, IScreenshotToolEditable, IScreenshotToolImage, ScreenshotToolResult, ScreenshotToolSurface } from '../../browser/screenshotTool.js';
+import {
+	IScreenshotToolCaptureEvent,
+	IScreenshotToolEdit,
+	IScreenshotToolEditable,
+	IScreenshotToolImage,
+	ScreenshotToolResult,
+	ScreenshotToolSurface
+} from '../../browser/screenshotTool.js';
 import { ScreenshotToolService } from '../../browser/screenshotToolService.js';
 
 /** Records screenshot tool events. */
@@ -79,7 +86,9 @@ export class TestScreenshotToolService extends ScreenshotToolService {
 	}
 
 	override async edit(screenshot: IScreenshotToolEditable, _surface: ScreenshotToolSurface, name?: string): Promise<IScreenshotToolEdit | undefined> {
-		this.requests.push(`edit ${screenshot.original.width}x${screenshot.original.height}${screenshot.annotationState ? ' with annotations' : ''}${name ? ` named ${name}` : ''}`);
+		this.requests.push(
+			`edit ${screenshot.original.width}x${screenshot.original.height}${screenshot.annotationState ? ' with annotations' : ''}${name ? ` named ${name}` : ''}`
+		);
 		this._onDidRequestEdit.fire();
 		return this.editResult;
 	}
@@ -91,20 +100,25 @@ export class TestScreenshotToolService extends ScreenshotToolService {
 	}
 }
 
-export function createTestScreenshotToolService(store: Pick<DisposableStore, 'add'>, supported = true): { readonly service: TestScreenshotToolService; readonly telemetry: TestScreenshotToolTelemetryService } {
+export function createTestScreenshotToolService(
+	store: Pick<DisposableStore, 'add'>,
+	supported = true
+): { readonly service: TestScreenshotToolService; readonly telemetry: TestScreenshotToolTelemetryService } {
 	const telemetry = new TestScreenshotToolTelemetryService();
-	const service = store.add(new TestScreenshotToolService(
-		new TestConfigurationService(),
-		telemetry,
-		new class extends mock<IHostService>() { }(),
-		new class extends mock<IWorkbenchLayoutService>() { }(),
-		new TestAccessibilityService(),
-		new MockKeybindingService(),
-		new MockContextKeyService(),
-		new NullLogService(),
-		new class extends mock<IEditorService>() { }(),
-		new TestDialogService(),
-	));
+	const service = store.add(
+		new TestScreenshotToolService(
+			new TestConfigurationService(),
+			telemetry,
+			new (class extends mock<IHostService>() {})(),
+			new (class extends mock<IWorkbenchLayoutService>() {})(),
+			new TestAccessibilityService(),
+			new MockKeybindingService(),
+			new MockContextKeyService(),
+			new NullLogService(),
+			new (class extends mock<IEditorService>() {})(),
+			new TestDialogService()
+		)
+	);
 	service.supported = supported;
 	return { service, telemetry };
 }

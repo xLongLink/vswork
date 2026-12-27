@@ -26,11 +26,28 @@ import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { ChatRequestQueueKind, IChatService } from '../../common/chatService/chatService.js';
 import { isAutopilotLevel } from '../../common/constants.js';
 import { CopilotConnectorToolId } from '../../common/tools/copilotConnectorToolIds.js';
-import { CountTokensCallback, ILanguageModelToolsService, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress } from '../../common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	ILanguageModelToolsService,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../../common/tools/languageModelToolsService.js';
 import { IChatWidgetService } from '../chat.js';
 import { IAgentHostCustomizationService } from '../agentSessions/agentHost/agentHostCustomizationService.js';
 import { COPILOT_AGENT_HOST_ONLY_TOOL_TAG } from '../agentSessions/agentHost/agentHostToolUtils.js';
-import { CopilotConnectorConnectionStatus, CopilotConnectorConnectionStatusDetail, CopilotConnectorsError, ICopilotConnector, ICopilotConnectorsService } from './copilotConnectorsService.js';
+import {
+	CopilotConnectorConnectionStatus,
+	CopilotConnectorConnectionStatusDetail,
+	CopilotConnectorsError,
+	ICopilotConnector,
+	ICopilotConnectorsService
+} from './copilotConnectorsService.js';
 import { ICopilotConnectorSuggestionService } from './copilotConnectorSuggestionService.js';
 
 /** Whether connectors can be listed and suggested for the current account. */
@@ -39,7 +56,14 @@ type CopilotConnectorsAvailability = 'available' | 'signInRequired' | 'unavailab
 /** Why a connector cannot be suggested. */
 type ConnectorSuggestionBlocker = 'connected' | 'authenticationRequired' | 'connectionPending' | 'unavailable' | 'declinedByUser' | 'alreadySuggested';
 
-type SuggestConnectorNotShownReason = ConnectorSuggestionBlocker | Exclude<CopilotConnectorsAvailability, 'available'> | 'unknownConnector' | 'ambiguousConnector' | 'missingReason' | 'autopilot' | 'noUserChoice';
+type SuggestConnectorNotShownReason =
+	| ConnectorSuggestionBlocker
+	| Exclude<CopilotConnectorsAvailability, 'available'>
+	| 'unknownConnector'
+	| 'ambiguousConnector'
+	| 'missingReason'
+	| 'autopilot'
+	| 'noUserChoice';
 
 type SuggestConnectorOutcome = 'connected' | 'connectFailed' | 'connectCancelled' | 'notNow' | 'dontSuggestAgain' | 'notShown';
 
@@ -49,7 +73,7 @@ type SuggestionTelemetryOutcome = SuggestConnectorOutcome | 'dismissed';
 const enum SuggestConnectorOption {
 	Connect = 'connect',
 	NotNow = 'notNow',
-	DontSuggestAgain = 'dontSuggestAgain',
+	DontSuggestAgain = 'dontSuggestAgain'
 }
 
 interface IConnectorCatalog {
@@ -95,8 +119,7 @@ type SuggestedConnector = Pick<ICopilotConnector, 'name' | 'displayName' | 'conn
 
 /** The decision an invocation acts on. A card known only from its data has no start time for telemetry. */
 type InvocationDecision =
-	| Extract<SuggestionDecision, { readonly kind: 'notShown' }>
-	| { readonly kind: 'show'; readonly connector: SuggestedConnector; readonly shownAt?: number };
+	Extract<SuggestionDecision, { readonly kind: 'notShown' }> | { readonly kind: 'show'; readonly connector: SuggestedConnector; readonly shownAt?: number };
 
 /** A shown suggestion that waits for the user's choice. Disposing it stops watching for its dismissal. */
 interface IPendingSuggestion extends IDisposable {
@@ -117,12 +140,38 @@ type CopilotConnectorSuggestionEvent = {
 type CopilotConnectorSuggestionClassification = {
 	owner: 'benibenj';
 	comment: 'Tracks agent suggestions to connect a Copilot connector and how the user responded, to measure whether suggestions lead to connected connectors.';
-	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The user\'s choice on the suggestion, the result of connecting, notShown when no suggestion was shown, or dismissed when a shown suggestion got no choice because its turn was stopped or ended.' };
-	notShownReason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded reason a suggestion was not shown, such as connected, declinedByUser or alreadySuggested.' };
-	connector: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Connector catalog name with the githubcopilot prefix or on the explicit allowlist, or other.' };
-	connectionStatus: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Catalog connection state of the connector when the suggestion was evaluated, or none when no connector matched.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Milliseconds from showing the suggestion until the user chose and any connection finished, or until it was dismissed; 0 when no suggestion was shown.' };
-	choiceMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Milliseconds from showing the suggestion until the user chose an option, before any connection started; -1 when no option was chosen.' };
+	outcome: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: `The user's choice on the suggestion, the result of connecting, notShown when no suggestion was shown, or dismissed when a shown suggestion got no choice because its turn was stopped or ended.`;
+	};
+	notShownReason: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded reason a suggestion was not shown, such as connected, declinedByUser or alreadySuggested.';
+	};
+	connector: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Connector catalog name with the githubcopilot prefix or on the explicit allowlist, or other.';
+	};
+	connectionStatus: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Catalog connection state of the connector when the suggestion was evaluated, or none when no connector matched.';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Milliseconds from showing the suggestion until the user chose and any connection finished, or until it was dismissed; 0 when no suggestion was shown.';
+	};
+	choiceMs: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Milliseconds from showing the suggestion until the user chose an option, before any connection started; -1 when no option was chosen.';
+	};
 };
 
 const maxListedDescriptionLength = 200;
@@ -152,9 +201,17 @@ function getConversation(originatingChatResource: URI | undefined, sessionResour
 }
 
 /** Loads the connector catalog and classifies why it is unavailable, if it is. */
-async function loadConnectorCatalog(connectorsService: ICopilotConnectorsService, configurationService: IConfigurationService, token: CancellationToken): Promise<IConnectorCatalog> {
+async function loadConnectorCatalog(
+	connectorsService: ICopilotConnectorsService,
+	configurationService: IConfigurationService,
+	token: CancellationToken
+): Promise<IConnectorCatalog> {
 	if (isConnectorsDisabledByPolicy(configurationService)) {
-		return { availability: 'disabledByPolicy', message: 'The user\'s organization disabled Copilot connectors by policy, so no service can be connected.', connectors: [] };
+		return {
+			availability: 'disabledByPolicy',
+			message: `The user's organization disabled Copilot connectors by policy, so no service can be connected.`,
+			connectors: []
+		};
 	}
 	try {
 		const connectors = await connectorsService.getConnectors(token);
@@ -196,7 +253,12 @@ function getConnectorsRequiringAuthentication(customizationService: IAgentHostCu
 }
 
 /** Why a connector cannot be suggested right now, or `undefined` when it can. */
-function getConnectorSuggestionBlocker(connector: ICopilotConnector, authenticationRequired: boolean, declinedByUser: boolean, alreadySuggested: boolean): ConnectorSuggestionBlocker | undefined {
+function getConnectorSuggestionBlocker(
+	connector: ICopilotConnector,
+	authenticationRequired: boolean,
+	declinedByUser: boolean,
+	alreadySuggested: boolean
+): ConnectorSuggestionBlocker | undefined {
 	if (connector.connectionStatus === 'connected') {
 		return authenticationRequired ? 'authenticationRequired' : 'connected';
 	}
@@ -228,8 +290,9 @@ const minimumConnectorPrefixLength = 4;
 function matchConnectors(connectors: readonly ICopilotConnector[], value: string): readonly ICopilotConnector[] {
 	const trimmed = value.trim();
 	const normalized = normalizeConnectorName(trimmed);
-	const named = connectors.find(connector => connector.name === trimmed)
-		?? (normalized ? connectors.find(connector => normalizeConnectorName(connector.name) === normalized) : undefined);
+	const named =
+		connectors.find(connector => connector.name === trimmed) ??
+		(normalized ? connectors.find(connector => normalizeConnectorName(connector.name) === normalized) : undefined);
 	if (named || !normalized) {
 		return named ? [named] : [];
 	}
@@ -258,13 +321,12 @@ function getBlockerMessage(blocker: ConnectorSuggestionBlocker, displayName: str
 }
 
 export class ListConnectorsTool implements IToolImpl {
-
 	constructor(
 		@ICopilotConnectorsService private readonly connectorsService: ICopilotConnectorsService,
 		@ICopilotConnectorSuggestionService private readonly suggestionService: ICopilotConnectorSuggestionService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IAgentHostCustomizationService private readonly customizationService: IAgentHostCustomizationService,
-	) { }
+		@IAgentHostCustomizationService private readonly customizationService: IAgentHostCustomizationService
+	) {}
 
 	getToolData(): IToolData {
 		return {
@@ -272,8 +334,8 @@ export class ListConnectorsTool implements IToolImpl {
 			toolReferenceName: CopilotConnectorToolName.List,
 			canBeReferencedInPrompt: false,
 			icon: Codicon.plug,
-			displayName: localize('copilotConnectors.tool.list.displayName', "List Connectors"),
-			userDescription: localize('copilotConnectors.tool.list.userDescription', "List Copilot connectors and whether they are connected"),
+			displayName: localize('copilotConnectors.tool.list.displayName', 'List Connectors'),
+			userDescription: localize('copilotConnectors.tool.list.userDescription', 'List Copilot connectors and whether they are connected'),
 			modelDescription: `List Copilot connectors, which bring external services such as Slack or Notion into chat, with whether each is connected, needs the user to authenticate it, and can be suggested. When you have tools from a connected connector, call them directly.`,
 			source: ToolDataSource.Internal,
 			when: ChatContextKeys.enabled,
@@ -285,34 +347,47 @@ export class ListConnectorsTool implements IToolImpl {
 				properties: {
 					query: {
 						type: 'string',
-						description: 'Optional words to filter by, such as "teams", "jira", "confluence", "outlook" or "postgres".',
-					},
+						description: 'Optional words to filter by, such as "teams", "jira", "confluence", "outlook" or "postgres".'
+					}
 				},
-				additionalProperties: false,
-			},
+				additionalProperties: false
+			}
 		};
 	}
 
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation> {
 		return {
-			invocationMessage: localize('copilotConnectors.tool.list.invocationMessage', "Reading connectors"),
-			pastTenseMessage: localize('copilotConnectors.tool.list.pastTenseMessage', "Read connectors"),
+			invocationMessage: localize('copilotConnectors.tool.list.invocationMessage', 'Reading connectors'),
+			pastTenseMessage: localize('copilotConnectors.tool.list.pastTenseMessage', 'Read connectors')
 		};
 	}
 
 	async invoke(invocation: IToolInvocation, _countTokens: CountTokensCallback, _progress: ToolProgress, token: CancellationToken): Promise<IToolResult> {
 		const catalog = await loadConnectorCatalog(this.connectorsService, this.configurationService, token);
 		const conversation = getConversation(invocation.originatingChatResource, invocation.context?.sessionResource);
-		const query = typeof invocation.parameters.query === 'string' ? invocation.parameters.query.toLowerCase().split(/\s+/).filter(word => word.length > 0) : [];
+		const query =
+			typeof invocation.parameters.query === 'string'
+				? invocation.parameters.query
+						.toLowerCase()
+						.split(/\s+/)
+						.filter(word => word.length > 0)
+				: [];
 		const requiringAuthentication = getConnectorsRequiringAuthentication(this.customizationService, invocation.context?.sessionResource);
 		const connectors = catalog.connectors
 			.filter(connector => {
-				const text = [connector.name, connector.displayName, connector.description, ...connector.keywords, ...connector.capabilities].join(' ').toLowerCase();
+				const text = [connector.name, connector.displayName, connector.description, ...connector.keywords, ...connector.capabilities]
+					.join(' ')
+					.toLowerCase();
 				return query.every(word => text.includes(word));
 			})
 			.map((connector): IListedConnector => {
 				const authenticationRequired = connector.connectionStatus === 'connected' && requiringAuthentication.has(connector.name);
-				const blocker = getConnectorSuggestionBlocker(connector, authenticationRequired, this.suggestionService.isDeclined(connector.name), !!conversation && this.suggestionService.wasSuggested(conversation, connector.name));
+				const blocker = getConnectorSuggestionBlocker(
+					connector,
+					authenticationRequired,
+					this.suggestionService.isDeclined(connector.name),
+					!!conversation && this.suggestionService.wasSuggested(conversation, connector.name)
+				);
 				return {
 					name: connector.name,
 					displayName: connector.displayName,
@@ -321,30 +396,32 @@ export class ListConnectorsTool implements IToolImpl {
 					...(connector.connectionStatusDetail ? { connectionDetail: connector.connectionStatusDetail } : {}),
 					...(authenticationRequired ? { authenticationRequired } : {}),
 					canSuggest: !blocker,
-					...(blocker ? { cannotSuggestReason: blocker } : {}),
+					...(blocker ? { cannotSuggestReason: blocker } : {})
 				};
 			});
-		const message = catalog.message ?? (connectors.some(connector => connector.authenticationRequired)
-			? 'Connectors with authenticationRequired are connected, but their tools are unavailable until the user authenticates them with the Authenticate button that chat shows for them.'
-			: undefined);
+		const message =
+			catalog.message ??
+			(connectors.some(connector => connector.authenticationRequired)
+				? 'Connectors with authenticationRequired are connected, but their tools are unavailable until the user authenticates them with the Authenticate button that chat shows for them.'
+				: undefined);
 		const result: IListConnectorsResult = {
 			availability: catalog.availability,
 			...(message ? { message } : {}),
-			connectors,
+			connectors
 		};
 		return {
 			content: [{ kind: 'text', value: JSON.stringify(result, undefined, 2) }],
-			toolResultMessage: catalog.availability !== 'available'
-				? localize('copilotConnectors.tool.list.unavailable', "Connectors are unavailable")
-				: connectors.length === 1
-					? localize('copilotConnectors.tool.list.result.singular', "Listed 1 connector")
-					: localize('copilotConnectors.tool.list.result.plural', "Listed {0} connectors", connectors.length),
+			toolResultMessage:
+				catalog.availability !== 'available'
+					? localize('copilotConnectors.tool.list.unavailable', 'Connectors are unavailable')
+					: connectors.length === 1
+						? localize('copilotConnectors.tool.list.result.singular', 'Listed 1 connector')
+						: localize('copilotConnectors.tool.list.result.plural', 'Listed {0} connectors', connectors.length)
 		};
 	}
 }
 
 export class SuggestConnectorTool extends Disposable implements IToolImpl {
-
 	/** The decision each tool call was prepared with, so the invocation acts on the suggestion the user saw. */
 	private readonly decisions = new LRUCache<string, SuggestionDecision>(50);
 
@@ -361,7 +438,7 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 		@IChatService private readonly chatService: IChatService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IAgentHostCustomizationService private readonly customizationService: IAgentHostCustomizationService,
+		@IAgentHostCustomizationService private readonly customizationService: IAgentHostCustomizationService
 	) {
 		super();
 	}
@@ -372,8 +449,11 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 			toolReferenceName: CopilotConnectorToolName.Suggest,
 			canBeReferencedInPrompt: false,
 			icon: Codicon.plug,
-			displayName: localize('copilotConnectors.tool.suggest.displayName', "Suggest Connector"),
-			userDescription: localize('copilotConnectors.tool.suggest.userDescription', "Suggest connecting a service that would help with the current request"),
+			displayName: localize('copilotConnectors.tool.suggest.displayName', 'Suggest Connector'),
+			userDescription: localize(
+				'copilotConnectors.tool.suggest.userDescription',
+				'Suggest connecting a service that would help with the current request'
+			),
 			modelDescription: `Offer to connect an external service, such as Slack, Notion, Work IQ, Atlassian Rovo, Figma, Linear, Azure DevOps or Supabase, when the request needs one you have no tools for. For example, when asked to share a summary with a colleague on Slack, write the summary, then suggest Slack. The user decides whether to connect, and the result reports the outcome.`,
 			source: ToolDataSource.Internal,
 			when: ChatContextKeys.enabled,
@@ -386,16 +466,17 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 				properties: {
 					connector: {
 						type: 'string',
-						description: `The connector name from ${CopilotConnectorToolName.List}, or the service name, such as "Slack".`,
+						description: `The connector name from ${CopilotConnectorToolName.List}, or the service name, such as "Slack".`
 					},
 					reason: {
 						type: 'string',
-						description: 'One short sentence shown to the user about what connecting lets you do now, such as "I can send this summary to Alex on Slack."',
-					},
+						description:
+							'One short sentence shown to the user about what connecting lets you do now, such as "I can send this summary to Alex on Slack."'
+					}
 				},
 				required: ['connector', 'reason'],
-				additionalProperties: false,
-			},
+				additionalProperties: false
+			}
 		};
 	}
 
@@ -405,7 +486,12 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 		if (decision.kind === 'show' && conversation) {
 			// Sibling agents can suggest the same connector at once, so reserve it before anything else awaits.
 			if (this.suggestionService.wasSuggested(conversation, decision.connector.name)) {
-				decision = { kind: 'notShown', reason: 'alreadySuggested', message: getBlockerMessage('alreadySuggested', decision.connector.displayName), connector: decision.connector };
+				decision = {
+					kind: 'notShown',
+					reason: 'alreadySuggested',
+					message: getBlockerMessage('alreadySuggested', decision.connector.displayName),
+					connector: decision.connector
+				};
 			} else {
 				this.suggestionService.markSuggested(conversation, decision.connector.name);
 			}
@@ -415,8 +501,8 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 			const name = decision.connector?.displayName;
 			return {
 				invocationMessage: name
-					? localize('copilotConnectors.tool.suggest.checking', "Checking the {0} connector", name)
-					: localize('copilotConnectors.tool.suggest.checkingAny', "Checking connectors"),
+					? localize('copilotConnectors.tool.suggest.checking', 'Checking the {0} connector', name)
+					: localize('copilotConnectors.tool.suggest.checkingAny', 'Checking connectors')
 			};
 		}
 
@@ -425,24 +511,32 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 		const reconnect = connector.connectionStatus === 'error';
 		const reason = truncate(String(context.parameters.reason).trim(), maxReasonLength);
 		return {
-			invocationMessage: localize('copilotConnectors.tool.suggest.invocationMessage', "Suggesting the {0} connector", connector.displayName),
+			invocationMessage: localize('copilotConnectors.tool.suggest.invocationMessage', 'Suggesting the {0} connector', connector.displayName),
 			confirmationMessages: {
 				title: reconnect
-					? localize('copilotConnectors.tool.suggest.reconnectTitle', "Reconnect {0}?", connector.displayName)
-					: localize('copilotConnectors.tool.suggest.connectTitle', "Connect {0}?", connector.displayName),
+					? localize('copilotConnectors.tool.suggest.reconnectTitle', 'Reconnect {0}?', connector.displayName)
+					: localize('copilotConnectors.tool.suggest.connectTitle', 'Connect {0}?', connector.displayName),
 				// The reason is written by the agent, so it is rendered as plain text without links.
 				message: new MarkdownString(escapeUntrustedMarkdown(reason)),
 				customOptions: [
 					{
 						id: SuggestConnectorOption.Connect,
 						label: reconnect
-							? localize('copilotConnectors.tool.suggest.reconnect', "Reconnect")
-							: localize('copilotConnectors.tool.suggest.connect', "Connect"),
-						kind: ConfirmationOptionKind.Approve,
+							? localize('copilotConnectors.tool.suggest.reconnect', 'Reconnect')
+							: localize('copilotConnectors.tool.suggest.connect', 'Connect'),
+						kind: ConfirmationOptionKind.Approve
 					},
-					{ id: SuggestConnectorOption.NotNow, label: localize('copilotConnectors.tool.suggest.notNow', "Not Now"), kind: ConfirmationOptionKind.Deny },
-					{ id: SuggestConnectorOption.DontSuggestAgain, label: localize('copilotConnectors.tool.suggest.dontSuggestAgain', "Don't Suggest Again"), kind: ConfirmationOptionKind.Deny },
-				],
+					{
+						id: SuggestConnectorOption.NotNow,
+						label: localize('copilotConnectors.tool.suggest.notNow', 'Not Now'),
+						kind: ConfirmationOptionKind.Deny
+					},
+					{
+						id: SuggestConnectorOption.DontSuggestAgain,
+						label: localize('copilotConnectors.tool.suggest.dontSuggestAgain', "Don't Suggest Again"),
+						kind: ConfirmationOptionKind.Deny
+					}
+				]
 			},
 			toolSpecificData: {
 				kind: 'connectorSuggestion',
@@ -450,8 +544,8 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 				displayName: connector.displayName,
 				description: connector.description,
 				icon: connector.icon,
-				reason,
-			},
+				reason
+			}
 		};
 	}
 
@@ -460,42 +554,103 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 		const choseAt = Date.now();
 		const decision = await this.getInvocationDecision(invocation, token);
 		if (decision.kind === 'notShown') {
-			return this.finish(invocation, { outcome: 'notShown', reason: decision.reason, message: decision.message, ...toResultConnector(decision.connector) }, decision.connector, 0);
+			return this.finish(
+				invocation,
+				{ outcome: 'notShown', reason: decision.reason, message: decision.message, ...toResultConnector(decision.connector) },
+				decision.connector,
+				0
+			);
 		}
 
 		const { connector, shownAt } = decision;
 		const displayName = connector.displayName;
-		const elapsed = () => shownAt === undefined ? 0 : Date.now() - shownAt;
+		const elapsed = () => (shownAt === undefined ? 0 : Date.now() - shownAt);
 		const choiceMs = shownAt === undefined ? -1 : choseAt - shownAt;
 		switch (invocation.selectedCustomButton) {
 			case SuggestConnectorOption.Connect:
 				break;
 			case SuggestConnectorOption.NotNow:
-				return this.finish(invocation, { outcome: 'notNow', ...toResultConnector(connector), message: `The user chose not to connect ${displayName} now. Continue without it and do not suggest it again in this conversation.` }, connector, elapsed(), choiceMs);
+				return this.finish(
+					invocation,
+					{
+						outcome: 'notNow',
+						...toResultConnector(connector),
+						message: `The user chose not to connect ${displayName} now. Continue without it and do not suggest it again in this conversation.`
+					},
+					connector,
+					elapsed(),
+					choiceMs
+				);
 			case SuggestConnectorOption.DontSuggestAgain:
 				this.suggestionService.decline(connector.name);
-				return this.finish(invocation, { outcome: 'dontSuggestAgain', ...toResultConnector(connector), message: `The user asked never to be offered ${displayName} again. Continue without it and do not suggest it again.` }, connector, elapsed(), choiceMs);
+				return this.finish(
+					invocation,
+					{
+						outcome: 'dontSuggestAgain',
+						...toResultConnector(connector),
+						message: `The user asked never to be offered ${displayName} again. Continue without it and do not suggest it again.`
+					},
+					connector,
+					elapsed(),
+					choiceMs
+				);
 			default:
 				// The suggestion was approved without a choice, for example by a hook; never connect on the user's behalf.
-				return this.finish(invocation, { outcome: 'notShown', reason: 'noUserChoice', ...toResultConnector(connector), message: `The user did not choose whether to connect ${displayName}. Continue without it.` }, connector, 0);
+				return this.finish(
+					invocation,
+					{
+						outcome: 'notShown',
+						reason: 'noUserChoice',
+						...toResultConnector(connector),
+						message: `The user did not choose whether to connect ${displayName}. Continue without it.`
+					},
+					connector,
+					0
+				);
 		}
 
 		try {
 			// Connecting first makes sure GitHub granted the connector permission, which can show its own sign-in prompt.
-			progress.report({ message: localize('copilotConnectors.tool.suggest.connecting', "Connecting {0}", displayName) });
-			const signInHint = disposableTimeout(() => progress.report({ message: localize('copilotConnectors.tool.suggest.signingIn', "Waiting for you to sign in to GitHub to connect {0}", displayName) }), signInHintDelay);
+			progress.report({ message: localize('copilotConnectors.tool.suggest.connecting', 'Connecting {0}', displayName) });
+			const signInHint = disposableTimeout(
+				() =>
+					progress.report({
+						message: localize('copilotConnectors.tool.suggest.signingIn', 'Waiting for you to sign in to GitHub to connect {0}', displayName)
+					}),
+				signInHintDelay
+			);
 			try {
 				await this.connectorsService.authorize(token);
 			} finally {
 				signInHint.dispose();
 			}
-			progress.report({ message: localize('copilotConnectors.tool.suggest.waiting', "Waiting for you to authorize {0} in your browser", displayName) });
+			progress.report({ message: localize('copilotConnectors.tool.suggest.waiting', 'Waiting for you to authorize {0} in your browser', displayName) });
 			await this.connectorsService.connect(connector.name, token);
 		} catch (error) {
 			if (isCancellationError(error)) {
-				return this.finish(invocation, { outcome: 'connectCancelled', ...toResultConnector(connector), message: `Connecting ${displayName} was cancelled. Continue without it and do not suggest it again in this conversation.` }, connector, elapsed(), choiceMs);
+				return this.finish(
+					invocation,
+					{
+						outcome: 'connectCancelled',
+						...toResultConnector(connector),
+						message: `Connecting ${displayName} was cancelled. Continue without it and do not suggest it again in this conversation.`
+					},
+					connector,
+					elapsed(),
+					choiceMs
+				);
 			}
-			return this.finish(invocation, { outcome: 'connectFailed', ...toResultConnector(connector), message: `Connecting ${displayName} failed: ${getErrorMessage(error)} Tell the user, and do not suggest it again in this conversation.` }, connector, elapsed(), choiceMs);
+			return this.finish(
+				invocation,
+				{
+					outcome: 'connectFailed',
+					...toResultConnector(connector),
+					message: `Connecting ${displayName} failed: ${getErrorMessage(error)} Tell the user, and do not suggest it again in this conversation.`
+				},
+				connector,
+				elapsed(),
+				choiceMs
+			);
 		}
 		const message = this.continueWhenTurnEnds(invocation.context?.sessionResource, displayName)
 			? `${displayName} is connected. Its tools are expected once this turn ends, when the conversation continues automatically. End your turn now with one short sentence; do not continue the request yourself.`
@@ -507,7 +662,13 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 	 * Records a shown suggestion that gets no choice, because its tool call was cancelled or its turn ended while the
 	 * card waited, so telemetry accounts for every suggestion the user saw. A choice ends the watch.
 	 */
-	private watchForDismissal(toolCallId: string, connector: ICopilotConnector, shownAt: number, sessionResource: URI | undefined, token: CancellationToken): void {
+	private watchForDismissal(
+		toolCallId: string,
+		connector: ICopilotConnector,
+		shownAt: number,
+		sessionResource: URI | undefined,
+		token: CancellationToken
+	): void {
 		const store = new DisposableStore();
 		const pending: IPendingSuggestion = {
 			shownAt,
@@ -517,7 +678,7 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 					this.logSuggestion('dismissed', undefined, connector, Date.now() - shownAt, -1);
 				}
 			},
-			dispose: () => store.dispose(),
+			dispose: () => store.dispose()
 		};
 		this.pendingSuggestions.set(toolCallId, pending);
 		store.add(token.onCancellationRequested(() => pending.dismiss()));
@@ -525,7 +686,10 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 		if (response?.isIncomplete.get()) {
 			const cancellation = new CancellationTokenSource();
 			store.add(toDisposable(() => cancellation.dispose(true)));
-			waitForState(response.isIncomplete, incomplete => !incomplete, undefined, cancellation.token).then(() => pending.dismiss(), () => { });
+			waitForState(response.isIncomplete, incomplete => !incomplete, undefined, cancellation.token).then(
+				() => pending.dismiss(),
+				() => {}
+			);
 		}
 	}
 
@@ -548,7 +712,15 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 		this.pendingSuggestions.deleteAndDispose(invocation.callId);
 		const card = invocation.toolSpecificData?.kind === 'connectorSuggestion' ? invocation.toolSpecificData : undefined;
 		if (!card) {
-			return prepared ?? this.decide(invocation.parameters, getConversation(invocation.originatingChatResource, invocation.context?.sessionResource), invocation.context?.sessionResource, token);
+			return (
+				prepared ??
+				this.decide(
+					invocation.parameters,
+					getConversation(invocation.originatingChatResource, invocation.context?.sessionResource),
+					invocation.context?.sessionResource,
+					token
+				)
+			);
 		}
 		if (prepared?.kind === 'show' && prepared.connector.name === card.name) {
 			return prepared;
@@ -576,36 +748,47 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 		store.add(model.onDidDispose(() => this.continuations.deleteAndDispose(key)));
 		this.continuations.set(key, store);
 		// `isIncomplete`, unlike the model's `requestInProgress`, stays true while the turn waits on a confirmation.
-		waitForState(response.isIncomplete, incomplete => !incomplete, undefined, cancellation.token).then(async () => {
-			if (this.continuations.get(key) === store) {
-				this.continuations.deleteAndDispose(key);
-			}
-			// Leave the conversation to the user when they stopped the turn, it failed, or they already sent something else.
-			if (model.lastRequest !== request || response.isCanceled || response.result?.errorDetails || model.getPendingRequests().length > 0) {
-				return;
-			}
-			// The chat service releases the finished request just after its response completes, so queue rather than
-			// send: the queue sends once the session is free, which is immediately or right after that release.
-			// Connected doesn't mean its tools are ready: the host can still defer loading them or need the user to
-			// authenticate. So the notice only confirms the connection, and the agent checks its tools.
-			await this.chatService.sendRequest(sessionResource, `<system_notification>\n${displayName} is now connected. If you have its tools now, continue with the previous request. Otherwise tell the user that its tools aren't available yet.\n</system_notification>`, {
-				isSystemInitiated: true,
-				systemInitiatedLabel: localize('copilotConnectors.continuation', "{0} is now connected", displayName),
-				userSelectedModelId: request.modelId,
-				userSelectedModelConfiguration: request.modelConfiguration,
-				modeInfo: request.modeInfo,
-				agentIdSilent: response.agent?.id,
-				queue: ChatRequestQueueKind.Queued,
+		waitForState(response.isIncomplete, incomplete => !incomplete, undefined, cancellation.token)
+			.then(async () => {
+				if (this.continuations.get(key) === store) {
+					this.continuations.deleteAndDispose(key);
+				}
+				// Leave the conversation to the user when they stopped the turn, it failed, or they already sent something else.
+				if (model.lastRequest !== request || response.isCanceled || response.result?.errorDetails || model.getPendingRequests().length > 0) {
+					return;
+				}
+				// The chat service releases the finished request just after its response completes, so queue rather than
+				// send: the queue sends once the session is free, which is immediately or right after that release.
+				// Connected doesn't mean its tools are ready: the host can still defer loading them or need the user to
+				// authenticate. So the notice only confirms the connection, and the agent checks its tools.
+				await this.chatService.sendRequest(
+					sessionResource,
+					`<system_notification>\n${displayName} is now connected. If you have its tools now, continue with the previous request. Otherwise tell the user that its tools aren't available yet.\n</system_notification>`,
+					{
+						isSystemInitiated: true,
+						systemInitiatedLabel: localize('copilotConnectors.continuation', '{0} is now connected', displayName),
+						userSelectedModelId: request.modelId,
+						userSelectedModelConfiguration: request.modelConfiguration,
+						modeInfo: request.modeInfo,
+						agentIdSilent: response.agent?.id,
+						queue: ChatRequestQueueKind.Queued
+					}
+				);
+			})
+			.catch(error => {
+				if (!isCancellationError(error)) {
+					onUnexpectedError(error);
+				}
 			});
-		}).catch(error => {
-			if (!isCancellationError(error)) {
-				onUnexpectedError(error);
-			}
-		});
 		return true;
 	}
 
-	private async decide(parameters: Record<string, unknown>, conversation: URI | undefined, sessionResource: URI | undefined, token: CancellationToken): Promise<SuggestionDecision> {
+	private async decide(
+		parameters: Record<string, unknown>,
+		conversation: URI | undefined,
+		sessionResource: URI | undefined,
+		token: CancellationToken
+	): Promise<SuggestionDecision> {
 		const requested = typeof parameters.connector === 'string' ? parameters.connector : '';
 		const catalog = await loadConnectorCatalog(this.connectorsService, this.configurationService, token);
 		if (catalog.availability !== 'available') {
@@ -613,22 +796,46 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 		}
 		const matches = matchConnectors(catalog.connectors, requested);
 		if (matches.length > 1) {
-			return { kind: 'notShown', reason: 'ambiguousConnector', message: `"${requested}" matches several connectors: ${matches.map(match => `${match.name} (${match.displayName})`).join(', ')}. Call ${CopilotConnectorToolName.Suggest} again with the name of the one that helps.` };
+			return {
+				kind: 'notShown',
+				reason: 'ambiguousConnector',
+				message: `"${requested}" matches several connectors: ${matches.map(match => `${match.name} (${match.displayName})`).join(', ')}. Call ${CopilotConnectorToolName.Suggest} again with the name of the one that helps.`
+			};
 		}
 		const connector = matches.at(0);
 		if (!connector) {
-			return { kind: 'notShown', reason: 'unknownConnector', message: `No connector matches "${requested}". Use ${CopilotConnectorToolName.List} to find a connector name, and do not suggest services that have no connector.` };
+			return {
+				kind: 'notShown',
+				reason: 'unknownConnector',
+				message: `No connector matches "${requested}". Use ${CopilotConnectorToolName.List} to find a connector name, and do not suggest services that have no connector.`
+			};
 		}
-		const authenticationRequired = connector.connectionStatus === 'connected' && getConnectorsRequiringAuthentication(this.customizationService, sessionResource).has(connector.name);
-		const blocker = getConnectorSuggestionBlocker(connector, authenticationRequired, this.suggestionService.isDeclined(connector.name), !!conversation && this.suggestionService.wasSuggested(conversation, connector.name));
+		const authenticationRequired =
+			connector.connectionStatus === 'connected' && getConnectorsRequiringAuthentication(this.customizationService, sessionResource).has(connector.name);
+		const blocker = getConnectorSuggestionBlocker(
+			connector,
+			authenticationRequired,
+			this.suggestionService.isDeclined(connector.name),
+			!!conversation && this.suggestionService.wasSuggested(conversation, connector.name)
+		);
 		if (blocker) {
 			return { kind: 'notShown', reason: blocker, message: getBlockerMessage(blocker, connector.displayName), connector };
 		}
 		if (typeof parameters.reason !== 'string' || !parameters.reason.trim()) {
-			return { kind: 'notShown', reason: 'missingReason', message: 'Provide a short reason that says what connecting lets you do for the current request.', connector };
+			return {
+				kind: 'notShown',
+				reason: 'missingReason',
+				message: 'Provide a short reason that says what connecting lets you do for the current request.',
+				connector
+			};
 		}
 		if (this.isInAutopilot(sessionResource)) {
-			return { kind: 'notShown', reason: 'autopilot', message: `The chat runs in Autopilot, which does not stop to ask the user, so no suggestion was shown. If ${connector.displayName} would help, mention in your final response that the user can connect it.`, connector };
+			return {
+				kind: 'notShown',
+				reason: 'autopilot',
+				message: `The chat runs in Autopilot, which does not stop to ask the user, so no suggestion was shown. If ${connector.displayName} would help, mention in your final response that the user can connect it.`,
+				connector
+			};
 		}
 		return { kind: 'show', connector, shownAt: Date.now() };
 	}
@@ -647,7 +854,13 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 		return isAutopilotLevel(requestLevel) || isAutopilotLevel(widget?.input.currentModeInfo.permissionLevel);
 	}
 
-	private finish(invocation: IToolInvocation, result: ISuggestConnectorResult, connector: SuggestedConnector | undefined, durationMs: number, choiceMs = -1): IToolResult {
+	private finish(
+		invocation: IToolInvocation,
+		result: ISuggestConnectorResult,
+		connector: SuggestedConnector | undefined,
+		durationMs: number,
+		choiceMs = -1
+	): IToolResult {
 		this.logSuggestion(result.outcome, result.outcome === 'notShown' ? result.reason : undefined, connector, durationMs, choiceMs);
 		const output = JSON.stringify(result, undefined, 2);
 		const name = connector?.displayName;
@@ -656,19 +869,25 @@ export class SuggestConnectorTool extends Disposable implements IToolImpl {
 			toolResultMessage: getSuggestionResultMessage(result.outcome, name),
 			toolResultDetails: {
 				input: JSON.stringify(invocation.parameters, undefined, 2),
-				output: [{ type: 'embed', isText: true, mimeType: 'application/json', value: output }],
-			},
+				output: [{ type: 'embed', isText: true, mimeType: 'application/json', value: output }]
+			}
 		};
 	}
 
-	private logSuggestion(outcome: SuggestionTelemetryOutcome, notShownReason: string | undefined, connector: SuggestedConnector | undefined, durationMs: number, choiceMs: number): void {
+	private logSuggestion(
+		outcome: SuggestionTelemetryOutcome,
+		notShownReason: string | undefined,
+		connector: SuggestedConnector | undefined,
+		durationMs: number,
+		choiceMs: number
+	): void {
 		this.telemetryService.publicLog2<CopilotConnectorSuggestionEvent, CopilotConnectorSuggestionClassification>('copilotConnectors.suggestion', {
 			outcome,
 			notShownReason,
 			connector: toCopilotConnectorTelemetryName(connector?.name),
 			connectionStatus: connector?.connectionStatus ?? 'none',
 			durationMs,
-			choiceMs,
+			choiceMs
 		});
 	}
 }
@@ -683,11 +902,11 @@ function getSuggestionResultMessage(outcome: SuggestConnectorOutcome, displayNam
 	}
 	switch (outcome) {
 		case 'connected':
-			return localize('copilotConnectors.tool.suggest.result.connected', "Connected {0}", displayName);
+			return localize('copilotConnectors.tool.suggest.result.connected', 'Connected {0}', displayName);
 		case 'connectFailed':
 			return localize('copilotConnectors.tool.suggest.result.connectFailed', "Couldn't connect {0}", displayName);
 		case 'connectCancelled':
-			return localize('copilotConnectors.tool.suggest.result.connectCancelled', "Cancelled connecting {0}", displayName);
+			return localize('copilotConnectors.tool.suggest.result.connectCancelled', 'Cancelled connecting {0}', displayName);
 		case 'notNow':
 			return localize('copilotConnectors.tool.suggest.result.notNow', "Didn't connect {0}", displayName);
 		case 'dontSuggestAgain':
@@ -709,22 +928,27 @@ export class CopilotConnectorToolsContribution extends Disposable implements IWo
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@ILanguageModelToolsService private readonly toolsService: ILanguageModelToolsService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 		this.update();
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled)
-				|| event.affectsConfiguration(CustomizationMarketplaceConfiguration.CopilotConnectorSuggestionsEnabled)) {
-				this.update();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (
+					event.affectsConfiguration(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) ||
+					event.affectsConfiguration(CustomizationMarketplaceConfiguration.CopilotConnectorSuggestionsEnabled)
+				) {
+					this.update();
+				}
+			})
+		);
 	}
 
 	private update(): void {
-		const offered = this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorSuggestionsEnabled) === true
-			&& (this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true
-				|| isConnectorsDisabledByPolicy(this.configurationService));
+		const offered =
+			this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorSuggestionsEnabled) === true &&
+			(this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true ||
+				isConnectorsDisabledByPolicy(this.configurationService));
 		if (offered === !!this.registrations.value) {
 			return;
 		}
@@ -733,7 +957,10 @@ export class CopilotConnectorToolsContribution extends Disposable implements IWo
 			return;
 		}
 		const store = new DisposableStore();
-		for (const tool of [this.instantiationService.createInstance(ListConnectorsTool), store.add(this.instantiationService.createInstance(SuggestConnectorTool))]) {
+		for (const tool of [
+			this.instantiationService.createInstance(ListConnectorsTool),
+			store.add(this.instantiationService.createInstance(SuggestConnectorTool))
+		]) {
 			store.add(this.toolsService.registerTool(tool.getToolData(), tool));
 		}
 		this.registrations.value = store;

@@ -31,27 +31,32 @@ export class ChatSandboxPrerequisiteConfirmationSubPart extends AbstractToolConf
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IChatWidgetService chatWidgetService: IChatWidgetService,
 		@ILanguageModelToolsService languageModelToolsService: ILanguageModelToolsService,
-		@IChatToolRiskAssessmentService riskAssessmentService: IChatToolRiskAssessmentService,
+		@IChatToolRiskAssessmentService riskAssessmentService: IChatToolRiskAssessmentService
 	) {
-		super(toolInvocation, context, instantiationService, keybindingService, contextKeyService, chatWidgetService, languageModelToolsService, riskAssessmentService);
+		super(
+			toolInvocation,
+			context,
+			instantiationService,
+			keybindingService,
+			contextKeyService,
+			chatWidgetService,
+			languageModelToolsService,
+			riskAssessmentService
+		);
 
 		const hasSandboxRemediations = !!terminalData.sandboxRemediations?.length;
 		this.render({
 			allowActionId: AcceptToolConfirmationActionId,
 			skipActionId: SkipToolConfirmationActionId,
-			allowLabel: hasSandboxRemediations
-				? localize('sandboxPrerequisite.applyFix', "Apply Fix and Retry")
-				: localize('missingDeps.install', "Install"),
-			skipLabel: localize('sandboxPrerequisite.cancel', "Cancel"),
-			partType: hasSandboxRemediations ? 'chatSandboxRemediationConfirmation' : 'chatMissingSandboxDepsConfirmation',
+			allowLabel: hasSandboxRemediations ? localize('sandboxPrerequisite.applyFix', 'Apply Fix and Retry') : localize('missingDeps.install', 'Install'),
+			skipLabel: localize('sandboxPrerequisite.cancel', 'Cancel'),
+			partType: hasSandboxRemediations ? 'chatSandboxRemediationConfirmation' : 'chatMissingSandboxDepsConfirmation'
 		});
 	}
 
 	protected override createContentElement(): HTMLElement {
 		const state = this.toolInvocation.state.get();
-		const message = state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-			? state.confirmationMessages?.message
-			: undefined;
+		const message = state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ? state.confirmationMessages?.message : undefined;
 
 		const container = dom.$('.chat-sandbox-prerequisite-confirmation');
 		if (message) {
@@ -66,9 +71,7 @@ export class ChatSandboxPrerequisiteConfirmationSubPart extends AbstractToolConf
 	protected override getTitle(): string {
 		const state = this.toolInvocation.state.get();
 		if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation && state.confirmationMessages?.title) {
-			return typeof state.confirmationMessages.title === 'string'
-				? state.confirmationMessages.title
-				: state.confirmationMessages.title.value;
+			return typeof state.confirmationMessages.title === 'string' ? state.confirmationMessages.title : state.confirmationMessages.title.value;
 		}
 		return '';
 	}

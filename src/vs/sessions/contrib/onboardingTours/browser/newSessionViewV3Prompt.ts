@@ -17,18 +17,46 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IGitHubRemoteInfo } from '../../../../workbench/contrib/git/common/utils.js';
-import { getOnboardingDeveloperModeVariation, isOnboardingDeveloperModeEnabled, OnboardingDeveloperModeVariations, ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG } from '../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
+import {
+	getOnboardingDeveloperModeVariation,
+	isOnboardingDeveloperModeEnabled,
+	OnboardingDeveloperModeVariations,
+	ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG
+} from '../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
 import { IWorkbenchAssignmentService } from '../../../../workbench/services/assignment/common/assignmentService.js';
 import { isAgentHostProviderId } from '../../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { INewSessionComposer, INewSessionComposerService, INewSessionPromptOption, INewSessionPromptOptionsController, NEW_SESSION_PROMPT_TYPING_DURATION_MS, NewSessionPromptOptionsProgress, NewSessionPromptOptionsState } from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
+import {
+	INewSessionComposer,
+	INewSessionComposerService,
+	INewSessionPromptOption,
+	INewSessionPromptOptionsController,
+	NEW_SESSION_PROMPT_TYPING_DURATION_MS,
+	NewSessionPromptOptionsProgress,
+	NewSessionPromptOptionsState
+} from '../../../../workbench/contrib/sessions/browser/newSessionComposerService.js';
 import { getGitHubRepositoryFromUri } from '../../../../workbench/contrib/sessions/common/github/utils.js';
 import { GitHubRequestError } from '../../../../platform/github/common/githubTypes.js';
 import { ApiRequestOptions } from '../../../../platform/github/common/client/request.js';
-import { IGitHubRecentIssue, IGitHubRecentPullRequest, IGitHubRecentUserWork } from '../../../../workbench/contrib/sessions/browser/github/fetchers/githubRecentUserWorkFetcher.js';
+import {
+	IGitHubRecentIssue,
+	IGitHubRecentPullRequest,
+	IGitHubRecentUserWork
+} from '../../../../workbench/contrib/sessions/browser/github/fetchers/githubRecentUserWorkFetcher.js';
 import { IGitHubService } from '../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { computeIssueIcon, computePullRequestIcon, GitHubIssueState, GitHubPullRequestState } from '../../../../workbench/contrib/sessions/common/github/types.js';
+import {
+	computeIssueIcon,
+	computePullRequestIcon,
+	GitHubIssueState,
+	GitHubPullRequestState
+} from '../../../../workbench/contrib/sessions/common/github/types.js';
 import { resolveGitHubRepositoryFromGitConfig } from '../../../../workbench/contrib/sessions/browser/gitHubRepositoryResolver.js';
-import { NEW_SESSION_VIEW_V3_GITHUB_PROMPT_VARIATION, NEW_SESSION_VIEW_V3_OPTIONS_VARIATION, NEW_SESSION_VIEW_V3_PROMPT_VARIATION, NEW_SESSION_VIEW_V3_TOUR_ID, NEW_SESSION_VIEW_V3_VARIATION_TREATMENT } from './tours/newSessionViewV3Tour.js';
+import {
+	NEW_SESSION_VIEW_V3_GITHUB_PROMPT_VARIATION,
+	NEW_SESSION_VIEW_V3_OPTIONS_VARIATION,
+	NEW_SESSION_VIEW_V3_PROMPT_VARIATION,
+	NEW_SESSION_VIEW_V3_TOUR_ID,
+	NEW_SESSION_VIEW_V3_VARIATION_TREATMENT
+} from './tours/newSessionViewV3Tour.js';
 import { isSessionCreated, ISession } from '../../../../workbench/services/sessions/common/session.js';
 
 /**
@@ -42,13 +70,16 @@ const DEFAULT_GITHUB_LOOKUP_TIMEOUTS = {
 	totalMs: 10_000,
 	summaryMs: 4_000,
 	linkageMs: 1_500,
-	reviewMs: 3_000,
+	reviewMs: 3_000
 };
 const LOG_PREFIX = '[NewSessionViewV3Prompt]';
 const PROMPT_TEMPLATE_TREATMENT = 'onb.newSessionViewV3.promptTemplate';
 const PLACEHOLDER_TREATMENT = 'onb.newSessionViewV3.placeholder';
-const DEFAULT_TASK_PLACEHOLDER = localize('sessions.onboarding.newSessionViewV3.prompt.taskPlaceholder', "[describe the coding task]");
-const DEFAULT_PROMPT_TEMPLATE = localize('sessions.onboarding.newSessionViewV3.prompt.text', "Help me complete {0} in this project. First, inspect the relevant files and explain your approach briefly. Then implement the solution using existing project conventions, avoid unrelated changes, and run the most relevant tests or checks. If anything is unclear, make a reasonable assumption and state it. When finished, summarize what changed and mention any remaining issues.");
+const DEFAULT_TASK_PLACEHOLDER = localize('sessions.onboarding.newSessionViewV3.prompt.taskPlaceholder', '[describe the coding task]');
+const DEFAULT_PROMPT_TEMPLATE = localize(
+	'sessions.onboarding.newSessionViewV3.prompt.text',
+	'Help me complete {0} in this project. First, inspect the relevant files and explain your approach briefly. Then implement the solution using existing project conventions, avoid unrelated changes, and run the most relevant tests or checks. If anything is unclear, make a reasonable assumption and state it. When finished, summarize what changed and mention any remaining issues.'
+);
 const PROMPT_OPTION_COUNT = 3;
 
 export type NewSessionViewV3ConfiguredVariation = 'prompt' | 'githubPrompt' | 'options' | 'unknown';
@@ -61,7 +92,8 @@ export interface INewSessionPromptRunnerOptions {
 	readonly variation?: Exclude<NewSessionViewV3ConfiguredVariation, 'unknown'>;
 }
 export type NewSessionViewV3EffectiveStrategy = 'prompt' | 'options' | 'githubMergeConflict' | 'githubCiFailure' | 'githubReviewComments' | 'githubIssue';
-export type NewSessionViewV3FallbackReason = 'none' | 'unsupportedVariation' | 'noRepository' | 'noAuthentication' | 'timeout' | 'requestFailed' | 'noCandidate' | 'noComposer';
+export type NewSessionViewV3FallbackReason =
+	'none' | 'unsupportedVariation' | 'noRepository' | 'noAuthentication' | 'timeout' | 'requestFailed' | 'noCandidate' | 'noComposer';
 
 /** The dependent GitHub lookup stages that share the total lookup budget. */
 type NewSessionViewV3LookupStage = 'repository' | 'issueSummary' | 'issueLinkage' | 'prSummary' | 'prReview';
@@ -79,7 +111,15 @@ type NewSessionViewV3TimedOutStage = NewSessionViewV3LookupStage | 'none' | 'unk
 const LOOKUP_STAGE_ORDER: readonly NewSessionViewV3LookupStage[] = ['repository', 'issueSummary', 'prSummary', 'issueLinkage', 'prReview'];
 
 /** Outcome severity, lowest first. Stages that run more than once report their most severe outcome. */
-const LOOKUP_STAGE_OUTCOME_SEVERITY: readonly NewSessionViewV3StageOutcome[] = ['notRun', 'skipped', 'success', 'cancelled', 'requestFailed', 'timeout', 'noAuthentication'];
+const LOOKUP_STAGE_OUTCOME_SEVERITY: readonly NewSessionViewV3StageOutcome[] = [
+	'notRun',
+	'skipped',
+	'success',
+	'cancelled',
+	'requestFailed',
+	'timeout',
+	'noAuthentication'
+];
 
 interface INewSessionViewV3PromptPlan {
 	readonly prompt: string;
@@ -130,7 +170,7 @@ const NO_LOOKUP_TELEMETRY: INewSessionViewV3LookupTelemetry = {
 	issueLinkageOutcome: 'notRun',
 	prSummaryOutcome: 'notRun',
 	prReviewOutcome: 'notRun',
-	timedOutStage: 'none',
+	timedOutStage: 'none'
 };
 
 interface INewSessionViewV3PromptOptionsPlan {
@@ -154,13 +194,14 @@ type AgentHostRepositoryResolution =
 
 type GitHubPromptResult =
 	| { readonly kind: 'candidate'; readonly candidate: INewSessionViewV3GitHubCandidate }
-	| { readonly kind: 'fallback'; readonly reason: Extract<NewSessionViewV3FallbackReason, 'noRepository' | 'noAuthentication' | 'timeout' | 'requestFailed' | 'noCandidate'> };
+	| {
+			readonly kind: 'fallback';
+			readonly reason: Extract<NewSessionViewV3FallbackReason, 'noRepository' | 'noAuthentication' | 'timeout' | 'requestFailed' | 'noCandidate'>;
+	  };
 
 type GitHubLookupFailureReason = 'noAuthentication' | 'timeout' | 'requestFailed' | 'cancelled';
 
-type GitHubLookupOutcome<T> =
-	| { readonly kind: 'success'; readonly value: T }
-	| { readonly kind: 'failure'; readonly reason: GitHubLookupFailureReason };
+type GitHubLookupOutcome<T> = { readonly kind: 'success'; readonly value: T } | { readonly kind: 'failure'; readonly reason: GitHubLookupFailureReason };
 
 interface IGitHubReviewLookupResult {
 	readonly candidates: readonly INewSessionViewV3GitHubCandidate[];
@@ -174,12 +215,15 @@ interface IGitHubCandidateLookupResult {
 
 type GitHubPromptOptionsResult =
 	| {
-		readonly kind: 'candidates';
-		readonly issueCandidates: readonly INewSessionViewV3GitHubCandidate[];
-		readonly pullRequestCandidates: readonly INewSessionViewV3GitHubCandidate[];
-		readonly failures: readonly GitHubLookupFailureReason[];
-	}
-	| { readonly kind: 'fallback'; readonly reason: Extract<NewSessionViewV3FallbackReason, 'noRepository' | 'noAuthentication' | 'timeout' | 'requestFailed' | 'noCandidate'> };
+			readonly kind: 'candidates';
+			readonly issueCandidates: readonly INewSessionViewV3GitHubCandidate[];
+			readonly pullRequestCandidates: readonly INewSessionViewV3GitHubCandidate[];
+			readonly failures: readonly GitHubLookupFailureReason[];
+	  }
+	| {
+			readonly kind: 'fallback';
+			readonly reason: Extract<NewSessionViewV3FallbackReason, 'noRepository' | 'noAuthentication' | 'timeout' | 'requestFailed' | 'noCandidate'>;
+	  };
 
 interface IGitHubPromptOptionsProgress {
 	readonly context: INewSessionViewV3RepositoryContext;
@@ -247,7 +291,7 @@ class GitHubLookupDiagnostics {
 			issueLinkageOutcome: this._outcomes.get('issueLinkage') ?? 'notRun',
 			prSummaryOutcome: this._outcomes.get('prSummary') ?? 'notRun',
 			prReviewOutcome: this._outcomes.get('prReview') ?? 'notRun',
-			timedOutStage: this._timedOutStage,
+			timedOutStage: this._timedOutStage
 		};
 	}
 }
@@ -272,7 +316,7 @@ export class NewSessionViewV3PromptRunner {
 		private readonly _telemetryService: ITelemetryService,
 		private readonly _logService: ILogService,
 		gitHubLookupTimeouts: Partial<IGitHubLookupTimeouts> = {},
-		private readonly _options: INewSessionPromptRunnerOptions = {},
+		private readonly _options: INewSessionPromptRunnerOptions = {}
 	) {
 		this._gitHubLookupTimeouts = { ...DEFAULT_GITHUB_LOOKUP_TIMEOUTS, ...gitHubLookupTimeouts };
 	}
@@ -285,7 +329,7 @@ export class NewSessionViewV3PromptRunner {
 		this._logService.info(`${LOG_PREFIX} Starting prompt resolution for '${this._scenarioId}'.`);
 		this._impressionId = generateUuid();
 		this._renderedPromptOptions = [];
-		const configuredVariation = this._options.variation ?? await this._resolveConfiguredVariation();
+		const configuredVariation = this._options.variation ?? (await this._resolveConfiguredVariation());
 		if (token.isCancellationRequested) {
 			this._logService.trace(`${LOG_PREFIX} Prompt resolution was cancelled after resolving the configured variation.`);
 			return false;
@@ -295,9 +339,7 @@ export class NewSessionViewV3PromptRunner {
 			return this._runPromptOptions(configuredVariation, token, configuredVariation === 'unknown' ? 'unsupportedVariation' : undefined);
 		}
 
-		const plan = configuredVariation === 'githubPrompt'
-			? await this._resolveGitHubPromptWithFallback(token)
-			: await this._resolvePrompt('none');
+		const plan = configuredVariation === 'githubPrompt' ? await this._resolveGitHubPromptWithFallback(token) : await this._resolvePrompt('none');
 		if (token.isCancellationRequested) {
 			this._logService.trace(`${LOG_PREFIX} Prompt resolution was cancelled before prompt insertion.`);
 			return false;
@@ -312,13 +354,16 @@ export class NewSessionViewV3PromptRunner {
 
 	private async _resolveConfiguredVariation(): Promise<NewSessionViewV3ConfiguredVariation> {
 		const developerModeEnabled = isOnboardingDeveloperModeEnabled(this._configurationService, NEW_SESSION_VIEW_V3_TOUR_ID);
-		const developerVariations = this._configurationService.getValue<OnboardingDeveloperModeVariations | undefined>(ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG);
-		const configuredDeveloperVariation = typeof developerVariations === 'object' && developerVariations !== null
-			? developerVariations[NEW_SESSION_VIEW_V3_TOUR_ID]
-			: undefined;
+		const developerVariations = this._configurationService.getValue<OnboardingDeveloperModeVariations | undefined>(
+			ONBOARDING_DEVELOPER_MODE_VARIATIONS_CONFIG
+		);
+		const configuredDeveloperVariation =
+			typeof developerVariations === 'object' && developerVariations !== null ? developerVariations[NEW_SESSION_VIEW_V3_TOUR_ID] : undefined;
 		const developerVariation = getOnboardingDeveloperModeVariation(this._configurationService, NEW_SESSION_VIEW_V3_TOUR_ID);
 		if (configuredDeveloperVariation && !developerModeEnabled) {
-			this._logService.warn(`${LOG_PREFIX} Ignoring developer variation '${configuredDeveloperVariation}' because developer mode is not enabled for '${NEW_SESSION_VIEW_V3_TOUR_ID}'.`);
+			this._logService.warn(
+				`${LOG_PREFIX} Ignoring developer variation '${configuredDeveloperVariation}' because developer mode is not enabled for '${NEW_SESSION_VIEW_V3_TOUR_ID}'.`
+			);
 		}
 		if (developerVariation) {
 			this._logService.info(`${LOG_PREFIX} Using developer variation '${developerVariation}'.`);
@@ -345,7 +390,11 @@ export class NewSessionViewV3PromptRunner {
 		return 'unknown';
 	}
 
-	private async _runPromptOptions(configuredVariation: NewSessionViewV3ConfiguredVariation, token: CancellationToken, configuredFallbackReason?: NewSessionViewV3FallbackReason): Promise<boolean> {
+	private async _runPromptOptions(
+		configuredVariation: NewSessionViewV3ConfiguredVariation,
+		token: CancellationToken,
+		configuredFallbackReason?: NewSessionViewV3FallbackReason
+	): Promise<boolean> {
 		const composer = this._getActiveComposer();
 		if (!composer) {
 			this._logService.warn(`${LOG_PREFIX} Skipping prompt options because no active new-session composer is available.`);
@@ -380,7 +429,7 @@ export class NewSessionViewV3PromptRunner {
 			const controller: INewSessionPromptOptionsController = {
 				resolve: resolveOptions,
 				onDidSelectOption: option => this._reportPromptOptionInteraction('selected', option),
-				onDidClose: () => this._reportPromptOptionInteraction('closed'),
+				onDidClose: () => this._reportPromptOptionInteraction('closed')
 			};
 			composer.setPromptOptionsController(controller);
 			this._logService.info(`${LOG_PREFIX} Showing prompt option loading skeletons.`);
@@ -398,10 +447,20 @@ export class NewSessionViewV3PromptRunner {
 		}
 		this._logService.info(`${LOG_PREFIX} Showing prompt option loading skeletons.`);
 		const state = await resolveOptions(token);
-		if (token.isCancellationRequested || this._newSessionComposerService.activeComposer.get() !== composer || isSessionCreated(this._mainWindowSession.get())) {
+		if (
+			token.isCancellationRequested ||
+			this._newSessionComposerService.activeComposer.get() !== composer ||
+			isSessionCreated(this._mainWindowSession.get())
+		) {
 			composer.showPromptOptions(undefined);
 			this._logService.trace(`${LOG_PREFIX} Prompt option resolution was cancelled or its composer is no longer active.`);
-			this._reportStrategy(configuredVariation, 'options', configuredFallbackReason ?? latestPlan?.fallbackReason ?? 'requestFailed', false, latestPlan?.lookup);
+			this._reportStrategy(
+				configuredVariation,
+				'options',
+				configuredFallbackReason ?? latestPlan?.fallbackReason ?? 'requestFailed',
+				false,
+				latestPlan?.lookup
+			);
 			return false;
 		}
 
@@ -417,8 +476,7 @@ export class NewSessionViewV3PromptRunner {
 	 * never re-render the widget.
 	 */
 	private _hasRenderedPromptOptionsChanged(options: readonly INewSessionPromptOption[]): boolean {
-		return this._renderedPromptOptions.length !== options.length
-			|| options.some((option, index) => this._renderedPromptOptions[index]?.id !== option.id);
+		return this._renderedPromptOptions.length !== options.length || options.some((option, index) => this._renderedPromptOptions[index]?.id !== option.id);
 	}
 
 	private _getActiveComposer(): INewSessionComposer | undefined {
@@ -429,16 +487,20 @@ export class NewSessionViewV3PromptRunner {
 		return this._newSessionComposerService.activeComposer.get();
 	}
 
-	private async _resolveGitHubPromptOptionsWithFallback(token: CancellationToken, reportOptions?: (options: readonly INewSessionPromptOption[]) => void): Promise<INewSessionViewV3PromptOptionsPlan> {
+	private async _resolveGitHubPromptOptionsWithFallback(
+		token: CancellationToken,
+		reportOptions?: (options: readonly INewSessionPromptOption[]) => void
+	): Promise<INewSessionViewV3PromptOptionsPlan> {
 		this._logService.info(`${LOG_PREFIX} Starting GitHub prompt option lookup with a ${this._gitHubLookupTimeouts.totalMs}ms total timeout.`);
 		const operationCts = new CancellationTokenSource(token);
 		const diagnostics = new GitHubLookupDiagnostics();
 		let latestProgress: IGitHubPromptOptionsProgress | undefined;
 		let timedOut = false;
 		const createTimeoutPlan = () => {
-			const candidates = latestProgress && this._isCurrentRepositoryContext(latestProgress.context)
-				? [...latestProgress.issueCandidates, ...latestProgress.pullRequestCandidates]
-				: [];
+			const candidates =
+				latestProgress && this._isCurrentRepositoryContext(latestProgress.context)
+					? [...latestProgress.issueCandidates, ...latestProgress.pullRequestCandidates]
+					: [];
 			return this._createPromptOptionsPlan(candidates, candidates.length === PROMPT_OPTION_COUNT ? 'none' : 'timeout', diagnostics);
 		};
 		try {
@@ -451,9 +513,11 @@ export class NewSessionViewV3PromptRunner {
 				() => {
 					timedOut = true;
 					diagnostics.markTimedOut();
-					this._logService.warn(`${LOG_PREFIX} GitHub prompt option lookup timed out after ${this._gitHubLookupTimeouts.totalMs}ms; filling with standard options.`);
+					this._logService.warn(
+						`${LOG_PREFIX} GitHub prompt option lookup timed out after ${this._gitHubLookupTimeouts.totalMs}ms; filling with standard options.`
+					);
 					operationCts.cancel();
-				},
+				}
 			);
 			if (timedOut || !result) {
 				return createTimeoutPlan();
@@ -474,7 +538,9 @@ export class NewSessionViewV3PromptRunner {
 				return this._createPromptOptionsPlan([], 'requestFailed', diagnostics);
 			}
 			if (error instanceof GitHubRequestError && error.kind === 'authentication') {
-				this._logService.warn(`${LOG_PREFIX} No existing GitHub authentication session is available; filling with standard options without requesting sign-in.`);
+				this._logService.warn(
+					`${LOG_PREFIX} No existing GitHub authentication session is available; filling with standard options without requesting sign-in.`
+				);
 				return this._createPromptOptionsPlan([], 'noAuthentication', diagnostics);
 			}
 			this._logService.error(`${LOG_PREFIX} GitHub prompt option lookup failed; filling with standard options.`, error);
@@ -484,7 +550,11 @@ export class NewSessionViewV3PromptRunner {
 		}
 	}
 
-	private async _resolveGitHubPromptOptions(token: CancellationToken, diagnostics: GitHubLookupDiagnostics, reportProgress: (progress: IGitHubPromptOptionsProgress) => void): Promise<GitHubPromptOptionsResult> {
+	private async _resolveGitHubPromptOptions(
+		token: CancellationToken,
+		diagnostics: GitHubLookupDiagnostics,
+		reportProgress: (progress: IGitHubPromptOptionsProgress) => void
+	): Promise<GitHubPromptOptionsResult> {
 		while (!token.isCancellationRequested) {
 			diagnostics.begin('repository');
 			const repositoryStartTime = Date.now();
@@ -507,7 +577,7 @@ export class NewSessionViewV3PromptRunner {
 							context,
 							issueCandidates: issueResult?.candidates ?? [],
 							pullRequestCandidates: pullRequestResult?.candidates ?? [],
-							failures: [...(issueResult?.failures ?? []), ...(pullRequestResult?.failures ?? [])],
+							failures: [...(issueResult?.failures ?? []), ...(pullRequestResult?.failures ?? [])]
 						});
 					}
 				};
@@ -528,10 +598,7 @@ export class NewSessionViewV3PromptRunner {
 					publishProgress();
 					return pullRequestResult;
 				};
-				const [issues, pullRequests] = await Promise.all([
-					resolveIssues(),
-					resolvePullRequests(),
-				]);
+				const [issues, pullRequests] = await Promise.all([resolveIssues(), resolvePullRequests()]);
 				if (!this._isCurrentRepositoryContext(context)) {
 					this._logService.info(`${LOG_PREFIX} The selected workspace changed during prompt option lookup; retrying for the current workspace.`);
 					continue;
@@ -540,7 +607,7 @@ export class NewSessionViewV3PromptRunner {
 					kind: 'candidates',
 					issueCandidates: issues.candidates,
 					pullRequestCandidates: pullRequests.candidates,
-					failures: [...issues.failures, ...pullRequests.failures],
+					failures: [...issues.failures, ...pullRequests.failures]
 				};
 			} finally {
 				lookupCts.dispose(true);
@@ -554,9 +621,11 @@ export class NewSessionViewV3PromptRunner {
 		repo: string,
 		token: CancellationToken,
 		diagnostics?: GitHubLookupDiagnostics,
-		reportCandidates: (candidates: readonly INewSessionViewV3GitHubCandidate[]) => void = () => undefined,
+		reportCandidates: (candidates: readonly INewSessionViewV3GitHubCandidate[]) => void = () => undefined
 	): Promise<IGitHubCandidateLookupResult> {
-		const outcome = await this._resolveIssueCandidates(owner, repo, token, diagnostics, issues => reportCandidates(toIssuePromptOptionCandidates(issues)), { priority: 'enrichment' });
+		const outcome = await this._resolveIssueCandidates(owner, repo, token, diagnostics, issues => reportCandidates(toIssuePromptOptionCandidates(issues)), {
+			priority: 'enrichment'
+		});
 		if (outcome.kind === 'failure') {
 			return { candidates: [], failures: [outcome.reason] };
 		}
@@ -568,7 +637,7 @@ export class NewSessionViewV3PromptRunner {
 		repo: string,
 		token: CancellationToken,
 		diagnostics?: GitHubLookupDiagnostics,
-		reportCandidates: (candidates: readonly INewSessionViewV3GitHubCandidate[]) => void = () => undefined,
+		reportCandidates: (candidates: readonly INewSessionViewV3GitHubCandidate[]) => void = () => undefined
 	): Promise<IGitHubCandidateLookupResult> {
 		const summary = await this._runGitHubLookup(
 			'authored pull request summaries',
@@ -576,7 +645,7 @@ export class NewSessionViewV3PromptRunner {
 			token,
 			lookupToken => this._gitHubService.getRecentAuthoredPullRequests(owner, repo, lookupToken, { priority: 'enrichment' }),
 			'prSummary',
-			diagnostics,
+			diagnostics
 		);
 		if (summary.kind === 'failure') {
 			return { candidates: [], failures: [summary.reason] };
@@ -587,12 +656,10 @@ export class NewSessionViewV3PromptRunner {
 			.map((pullRequest, index) => ({ index, candidate: toDirectPullRequestCandidate(pullRequest) }))
 			.filter((entry): entry is { readonly index: number; readonly candidate: INewSessionViewV3GitHubCandidate } => entry.candidate !== undefined);
 		const secondDirectCandidateIndex = directCandidates[1]?.index ?? pullRequests.length;
-		const reviewPullRequests = pullRequests
-			.slice(0, secondDirectCandidateIndex)
-			.filter(pullRequest => !toDirectPullRequestCandidate(pullRequest));
+		const reviewPullRequests = pullRequests.slice(0, secondDirectCandidateIndex).filter(pullRequest => !toDirectPullRequestCandidate(pullRequest));
 		const stableCandidates = getCandidatesInPullRequestOrder(
 			pullRequests.slice(0, reviewPullRequests[0] ? pullRequests.indexOf(reviewPullRequests[0]) : secondDirectCandidateIndex),
-			directCandidates.map(entry => entry.candidate),
+			directCandidates.map(entry => entry.candidate)
 		).slice(0, 2);
 		if (stableCandidates.length > 0) {
 			reportCandidates(stableCandidates);
@@ -602,14 +669,14 @@ export class NewSessionViewV3PromptRunner {
 		// change were already published above, so this stage can only ever delay the `githubReviewComments`
 		// option, never the merge-conflict, CI or issue options that are already known.
 		const reviewLookup = await this._resolveReviewCandidates(owner, repo, reviewPullRequests, token, diagnostics, { priority: 'enrichment' });
-		const candidates = getCandidatesInPullRequestOrder(
-			pullRequests,
-			[...directCandidates.map(entry => entry.candidate), ...reviewLookup.candidates],
-		).slice(0, 2);
+		const candidates = getCandidatesInPullRequestOrder(pullRequests, [...directCandidates.map(entry => entry.candidate), ...reviewLookup.candidates]).slice(
+			0,
+			2
+		);
 		reportCandidates(candidates);
 		return {
 			candidates,
-			failures: reviewLookup.failures,
+			failures: reviewLookup.failures
 		};
 	}
 
@@ -618,15 +685,13 @@ export class NewSessionViewV3PromptRunner {
 		const operationCts = new CancellationTokenSource(token);
 		let timedOut = false;
 		try {
-			const result = await raceTimeout(
-				this._resolveGitHubPrompt(operationCts.token),
-				this._gitHubLookupTimeouts.totalMs,
-				() => {
-					timedOut = true;
-					this._logService.warn(`${LOG_PREFIX} GitHub prompt lookup timed out after ${this._gitHubLookupTimeouts.totalMs}ms; using the prompt variation.`);
-					operationCts.cancel();
-				},
-			);
+			const result = await raceTimeout(this._resolveGitHubPrompt(operationCts.token), this._gitHubLookupTimeouts.totalMs, () => {
+				timedOut = true;
+				this._logService.warn(
+					`${LOG_PREFIX} GitHub prompt lookup timed out after ${this._gitHubLookupTimeouts.totalMs}ms; using the prompt variation.`
+				);
+				operationCts.cancel();
+			});
 			if (timedOut) {
 				return this._resolvePrompt('timeout');
 			}
@@ -648,7 +713,9 @@ export class NewSessionViewV3PromptRunner {
 				return this._resolvePrompt('requestFailed');
 			}
 			if (error instanceof GitHubRequestError && error.kind === 'authentication') {
-				this._logService.warn(`${LOG_PREFIX} No existing GitHub authentication session is available; using the prompt variation without requesting sign-in.`);
+				this._logService.warn(
+					`${LOG_PREFIX} No existing GitHub authentication session is available; using the prompt variation without requesting sign-in.`
+				);
 				return this._resolvePrompt('noAuthentication');
 			}
 			this._logService.error(`${LOG_PREFIX} GitHub prompt lookup failed; using the prompt variation.`, error);
@@ -675,7 +742,7 @@ export class NewSessionViewV3PromptRunner {
 					'authored pull request summaries',
 					this._gitHubLookupTimeouts.summaryMs,
 					lookupCts.token,
-					lookupToken => this._gitHubService.getRecentAuthoredPullRequests(owner, repo, lookupToken),
+					lookupToken => this._gitHubService.getRecentAuthoredPullRequests(owner, repo, lookupToken)
 				);
 				if (!this._isCurrentRepositoryContext(context)) {
 					this._logService.info(`${LOG_PREFIX} The selected workspace changed during the GitHub lookup; retrying for the current workspace.`);
@@ -687,8 +754,12 @@ export class NewSessionViewV3PromptRunner {
 					const pullRequests = [...pullRequestsLookup.value].sort(compareUpdatedAtDescending);
 					const directCandidates = pullRequests
 						.map((pullRequest, index) => ({ index, candidate: toDirectPullRequestCandidate(pullRequest) }))
-						.filter((entry): entry is { readonly index: number; readonly candidate: INewSessionViewV3GitHubCandidate } => entry.candidate !== undefined);
-					this._logService.info(`${LOG_PREFIX} Pull request summary lookup returned ${pullRequests.length} open authored pull request(s), including ${pullRequests.filter(pullRequest => pullRequest.hasMergeConflicts).length} with merge conflicts and ${pullRequests.filter(isFailingPullRequest).length} with failing CI.`);
+						.filter(
+							(entry): entry is { readonly index: number; readonly candidate: INewSessionViewV3GitHubCandidate } => entry.candidate !== undefined
+						);
+					this._logService.info(
+						`${LOG_PREFIX} Pull request summary lookup returned ${pullRequests.length} open authored pull request(s), including ${pullRequests.filter(pullRequest => pullRequest.hasMergeConflicts).length} with merge conflicts and ${pullRequests.filter(isFailingPullRequest).length} with failing CI.`
+					);
 					if (directCandidates[0]?.index === 0) {
 						return { kind: 'candidate', candidate: directCandidates[0].candidate };
 					}
@@ -703,10 +774,10 @@ export class NewSessionViewV3PromptRunner {
 						this._logService.info(`${LOG_PREFIX} The selected workspace changed during review lookup; retrying for the current workspace.`);
 						continue;
 					}
-					const candidate = getCandidatesInPullRequestOrder(
-						pullRequests,
-						[...directCandidates.map(entry => entry.candidate), ...reviewLookup.candidates],
-					)[0];
+					const candidate = getCandidatesInPullRequestOrder(pullRequests, [
+						...directCandidates.map(entry => entry.candidate),
+						...reviewLookup.candidates
+					])[0];
 					if (candidate) {
 						return { kind: 'candidate', candidate };
 					}
@@ -745,7 +816,7 @@ export class NewSessionViewV3PromptRunner {
 		token: CancellationToken,
 		diagnostics?: GitHubLookupDiagnostics,
 		reportIssues?: (issues: readonly IGitHubRecentIssue[]) => void,
-		options?: ApiRequestOptions,
+		options?: ApiRequestOptions
 	): Promise<GitHubLookupOutcome<readonly IGitHubRecentIssue[]>> {
 		const issues = await this._runGitHubLookup(
 			'assigned issue summaries',
@@ -753,7 +824,7 @@ export class NewSessionViewV3PromptRunner {
 			token,
 			lookupToken => this._gitHubService.getRecentAssignedIssues(owner, repo, lookupToken, options),
 			'issueSummary',
-			diagnostics,
+			diagnostics
 		);
 		if (issues.kind === 'failure' || issues.value.length === 0) {
 			diagnostics?.record('issueLinkage', 'skipped', 0);
@@ -768,20 +839,31 @@ export class NewSessionViewV3PromptRunner {
 			'issue pull request linkage',
 			this._gitHubLookupTimeouts.linkageMs,
 			token,
-			lookupToken => this._gitHubService.getIssuesWithLinkedPullRequests(owner, repo, issues.value.map(issue => issue.number), lookupToken, options),
+			lookupToken =>
+				this._gitHubService.getIssuesWithLinkedPullRequests(
+					owner,
+					repo,
+					issues.value.map(issue => issue.number),
+					lookupToken,
+					options
+				),
 			'issueLinkage',
-			diagnostics,
+			diagnostics
 		);
 		if (linkedIssues.kind === 'success') {
 			const unlinkedIssues = issues.value.filter(issue => !linkedIssues.value.has(issue.number));
-			this._logService.info(`${LOG_PREFIX} Issue linkage lookup excluded ${issues.value.length - unlinkedIssues.length} issue(s) with related pull requests.`);
+			this._logService.info(
+				`${LOG_PREFIX} Issue linkage lookup excluded ${issues.value.length - unlinkedIssues.length} issue(s) with related pull requests.`
+			);
 			return { kind: 'success', value: unlinkedIssues };
 		}
 		if (linkedIssues.reason === 'cancelled' && token.isCancellationRequested) {
 			return linkedIssues;
 		}
 
-		this._logService.warn(`${LOG_PREFIX} Issue linkage was unavailable (${linkedIssues.reason}); treating all assigned issues as having no related pull request.`);
+		this._logService.warn(
+			`${LOG_PREFIX} Issue linkage was unavailable (${linkedIssues.reason}); treating all assigned issues as having no related pull request.`
+		);
 		return issues;
 	}
 
@@ -791,7 +873,7 @@ export class NewSessionViewV3PromptRunner {
 		pullRequests: readonly IGitHubRecentPullRequest[],
 		token: CancellationToken,
 		diagnostics?: GitHubLookupDiagnostics,
-		options?: ApiRequestOptions,
+		options?: ApiRequestOptions
 	): Promise<IGitHubReviewLookupResult> {
 		const eligiblePullRequests = pullRequests.filter(pullRequest => !!pullRequest.latestCommitAt);
 		if (eligiblePullRequests.length === 0) {
@@ -801,21 +883,23 @@ export class NewSessionViewV3PromptRunner {
 		}
 
 		this._logService.info(`${LOG_PREFIX} Starting ${eligiblePullRequests.length} independent review-thread lookup(s).`);
-		const results = await Promise.all(eligiblePullRequests.map(async pullRequest => {
-			const outcome = await this._runGitHubLookup(
-				`review threads for pull request #${pullRequest.number}`,
-				this._gitHubLookupTimeouts.reviewMs,
-				token,
-				lookupToken => this._gitHubService.getPullRequestReviewThreads(owner, repo, pullRequest.number, lookupToken, options),
-				'prReview',
-				diagnostics,
-			);
-			if (outcome.kind === 'success') {
-				const completedPullRequest = { ...pullRequest, reviewThreads: outcome.value };
-				return { pullRequest: completedPullRequest, outcome };
-			}
-			return { pullRequest, outcome };
-		}));
+		const results = await Promise.all(
+			eligiblePullRequests.map(async pullRequest => {
+				const outcome = await this._runGitHubLookup(
+					`review threads for pull request #${pullRequest.number}`,
+					this._gitHubLookupTimeouts.reviewMs,
+					token,
+					lookupToken => this._gitHubService.getPullRequestReviewThreads(owner, repo, pullRequest.number, lookupToken, options),
+					'prReview',
+					diagnostics
+				);
+				if (outcome.kind === 'success') {
+					const completedPullRequest = { ...pullRequest, reviewThreads: outcome.value };
+					return { pullRequest: completedPullRequest, outcome };
+				}
+				return { pullRequest, outcome };
+			})
+		);
 		const completedPullRequests: IGitHubRecentPullRequest[] = [];
 		const failures: GitHubLookupFailureReason[] = [];
 		for (const result of results) {
@@ -827,10 +911,12 @@ export class NewSessionViewV3PromptRunner {
 		}
 
 		const reviewPullRequests = completedPullRequests.sort(compareUpdatedAtDescending).filter(hasUnaddressedReviewComments);
-		this._logService.info(`${LOG_PREFIX} Review-thread lookups completed for ${completedPullRequests.length} of ${eligiblePullRequests.length} pull request(s); ${reviewPullRequests.length} eligible pull request(s) were found.`);
+		this._logService.info(
+			`${LOG_PREFIX} Review-thread lookups completed for ${completedPullRequests.length} of ${eligiblePullRequests.length} pull request(s); ${reviewPullRequests.length} eligible pull request(s) were found.`
+		);
 		return {
 			candidates: reviewPullRequests.map(pullRequest => toCandidate(pullRequest, 'githubReviewComments')),
-			failures,
+			failures
 		};
 	}
 
@@ -840,7 +926,7 @@ export class NewSessionViewV3PromptRunner {
 		token: CancellationToken,
 		lookup: (token: CancellationToken) => Promise<T>,
 		stage?: NewSessionViewV3LookupStage,
-		diagnostics?: GitHubLookupDiagnostics,
+		diagnostics?: GitHubLookupDiagnostics
 	): Promise<GitHubLookupOutcome<T>> {
 		const lookupCts = new CancellationTokenSource(token);
 		const startTime = Date.now();
@@ -857,15 +943,11 @@ export class NewSessionViewV3PromptRunner {
 			diagnostics?.begin(stage);
 		}
 		try {
-			const value = await raceTimeout(
-				lookup(lookupCts.token),
-				timeoutMs,
-				() => {
-					timedOut = true;
-					this._logService.warn(`${LOG_PREFIX} ${capitalize(label)} lookup timed out after ${timeoutMs}ms.`);
-					lookupCts.cancel();
-				},
-			);
+			const value = await raceTimeout(lookup(lookupCts.token), timeoutMs, () => {
+				timedOut = true;
+				this._logService.warn(`${LOG_PREFIX} ${capitalize(label)} lookup timed out after ${timeoutMs}ms.`);
+				lookupCts.cancel();
+			});
 			if (timedOut || value === undefined) {
 				record('timeout');
 				return { kind: 'failure', reason: 'timeout' };
@@ -878,7 +960,9 @@ export class NewSessionViewV3PromptRunner {
 				return { kind: 'failure', reason: 'timeout' };
 			}
 			if (error instanceof GitHubRequestError && error.kind === 'authentication') {
-				this._logService.warn(`${LOG_PREFIX} ${capitalize(label)} lookup could not run because no existing GitHub authentication session is available.`);
+				this._logService.warn(
+					`${LOG_PREFIX} ${capitalize(label)} lookup could not run because no existing GitHub authentication session is available.`
+				);
 				record('noAuthentication');
 				return { kind: 'failure', reason: 'noAuthentication' };
 			}
@@ -917,20 +1001,29 @@ export class NewSessionViewV3PromptRunner {
 			const gitHubInfo = folder.gitRepository?.gitHubInfo.get();
 			if (!enterpriseHost && gitHubInfo) {
 				this._logService.info(`${LOG_PREFIX} Resolved GitHub repository '${gitHubInfo.owner}/${gitHubInfo.repo}' from session metadata.`);
-				return this._createRepositoryContext(activeSession, workspace.uri.toString(), folder.workingDirectory.toString(), { owner: gitHubInfo.owner, repo: gitHubInfo.repo });
+				return this._createRepositoryContext(activeSession, workspace.uri.toString(), folder.workingDirectory.toString(), {
+					owner: gitHubInfo.owner,
+					repo: gitHubInfo.repo
+				});
 			}
-			const repositoryFromUri = enterpriseHost ? undefined : getGitHubRepositoryFromUri(folder.root)
-				?? getGitHubRepositoryFromUri(folder.workingDirectory)
-				?? (folder.gitRepository ? getGitHubRepositoryFromUri(folder.gitRepository.uri) : undefined);
+			const repositoryFromUri = enterpriseHost
+				? undefined
+				: (getGitHubRepositoryFromUri(folder.root) ??
+					getGitHubRepositoryFromUri(folder.workingDirectory) ??
+					(folder.gitRepository ? getGitHubRepositoryFromUri(folder.gitRepository.uri) : undefined));
 			if (repositoryFromUri) {
-				this._logService.info(`${LOG_PREFIX} Resolved GitHub repository '${repositoryFromUri.owner}/${repositoryFromUri.repo}' from the workspace URI.`);
+				this._logService.info(
+					`${LOG_PREFIX} Resolved GitHub repository '${repositoryFromUri.owner}/${repositoryFromUri.repo}' from the workspace URI.`
+				);
 				return this._createRepositoryContext(activeSession, workspace.uri.toString(), folder.workingDirectory.toString(), repositoryFromUri);
 			}
 
 			try {
 				const repositoryFromConfig = await resolveGitHubRepositoryFromGitConfig(this._fileService, folder.workingDirectory, supportedHosts);
 				if (repositoryFromConfig) {
-					this._logService.info(`${LOG_PREFIX} Resolved GitHub repository '${repositoryFromConfig.owner}/${repositoryFromConfig.repo}' directly from .git/config.`);
+					this._logService.info(
+						`${LOG_PREFIX} Resolved GitHub repository '${repositoryFromConfig.owner}/${repositoryFromConfig.repo}' directly from .git/config.`
+					);
 					return this._createRepositoryContext(activeSession, workspace.uri.toString(), folder.workingDirectory.toString(), repositoryFromConfig);
 				}
 				this._logService.trace(`${LOG_PREFIX} No supported GitHub remote was found directly in .git/config.`);
@@ -950,7 +1043,9 @@ export class NewSessionViewV3PromptRunner {
 					return undefined;
 				}
 				if (result.kind === 'resolved') {
-					this._logService.info(`${LOG_PREFIX} Resolved GitHub repository '${result.context.repository.owner}/${result.context.repository.repo}' from asynchronously published Agent Host metadata.`);
+					this._logService.info(
+						`${LOG_PREFIX} Resolved GitHub repository '${result.context.repository.owner}/${result.context.repository.repo}' from asynchronously published Agent Host metadata.`
+					);
 					return result.context;
 				}
 			}
@@ -980,7 +1075,10 @@ export class NewSessionViewV3PromptRunner {
 				if (workspace && folder && gitHubInfo) {
 					finish({
 						kind: 'resolved',
-						context: this._createRepositoryContext(activeSession, workspace.uri.toString(), folder.workingDirectory.toString(), { owner: gitHubInfo.owner, repo: gitHubInfo.repo }),
+						context: this._createRepositoryContext(activeSession, workspace.uri.toString(), folder.workingDirectory.toString(), {
+							owner: gitHubInfo.owner,
+							repo: gitHubInfo.repo
+						})
 					});
 					return;
 				}
@@ -988,10 +1086,12 @@ export class NewSessionViewV3PromptRunner {
 					finish({ kind: 'noGitHubRemote' });
 				}
 			});
-			disposables.add(token.onCancellationRequested(() => {
-				disposables.dispose();
-				reject(new CancellationError());
-			}));
+			disposables.add(
+				token.onCancellationRequested(() => {
+					disposables.dispose();
+					reject(new CancellationError());
+				})
+			);
 			if (token.isCancellationRequested) {
 				disposables.dispose();
 				reject(new CancellationError());
@@ -1004,33 +1104,45 @@ export class NewSessionViewV3PromptRunner {
 		const folder = workspace?.folders[0];
 		const gitRepository = folder?.gitRepository;
 		const gitHubInfo = gitRepository?.gitHubInfo.get();
-		this._logService.info(`${LOG_PREFIX} Workspace snapshot: provider='${activeSession.providerId}', sessionType='${activeSession.sessionType}', workspace='${workspace?.uri.toString() ?? 'none'}', root='${folder?.root.toString() ?? 'none'}', workingDirectory='${folder?.workingDirectory.toString() ?? 'none'}', gitRepository='${gitRepository?.uri.toString() ?? 'none'}', hasGitHubRemote=${String(gitRepository?.hasGitHubRemote)}, gitHubRepository='${gitHubInfo ? `${gitHubInfo.owner}/${gitHubInfo.repo}` : 'none'}'.`);
+		this._logService.info(
+			`${LOG_PREFIX} Workspace snapshot: provider='${activeSession.providerId}', sessionType='${activeSession.sessionType}', workspace='${workspace?.uri.toString() ?? 'none'}', root='${folder?.root.toString() ?? 'none'}', workingDirectory='${folder?.workingDirectory.toString() ?? 'none'}', gitRepository='${gitRepository?.uri.toString() ?? 'none'}', hasGitHubRemote=${String(gitRepository?.hasGitHubRemote)}, gitHubRepository='${gitHubInfo ? `${gitHubInfo.owner}/${gitHubInfo.repo}` : 'none'}'.`
+		);
 	}
 
-	private _createRepositoryContext(session: ISession, workspaceUri: string, folderUri: string, repository: IGitHubRemoteInfo): INewSessionViewV3RepositoryContext {
+	private _createRepositoryContext(
+		session: ISession,
+		workspaceUri: string,
+		folderUri: string,
+		repository: IGitHubRemoteInfo
+	): INewSessionViewV3RepositoryContext {
 		return {
 			session,
 			workspaceUri,
 			folderUri,
-			repository,
+			repository
 		};
 	}
 
 	private _isCurrentRepositoryContext(context: INewSessionViewV3RepositoryContext): boolean {
 		const activeSession = this._mainWindowSession.get();
 		const workspace = activeSession?.workspace.get();
-		return activeSession === context.session
-			&& workspace?.uri.toString() === context.workspaceUri
-			&& workspace.folders[0]?.workingDirectory.toString() === context.folderUri;
+		return (
+			activeSession === context.session &&
+			workspace?.uri.toString() === context.workspaceUri &&
+			workspace.folders[0]?.workingDirectory.toString() === context.folderUri
+		);
 	}
 
 	private async _resolvePrompt(fallbackReason: NewSessionViewV3FallbackReason): Promise<INewSessionViewV3PromptPlan> {
 		const [promptTemplateTreatment, placeholderTreatment] = await Promise.all([
 			this._assignmentService.getTreatment<string>(PROMPT_TEMPLATE_TREATMENT),
-			this._assignmentService.getTreatment<string>(PLACEHOLDER_TREATMENT),
+			this._assignmentService.getTreatment<string>(PLACEHOLDER_TREATMENT)
 		]);
-		const hasTreatment = typeof promptTemplateTreatment === 'string' && !!promptTemplateTreatment.trim()
-			&& typeof placeholderTreatment === 'string' && !!placeholderTreatment.trim();
+		const hasTreatment =
+			typeof promptTemplateTreatment === 'string' &&
+			!!promptTemplateTreatment.trim() &&
+			typeof placeholderTreatment === 'string' &&
+			!!placeholderTreatment.trim();
 		const promptTemplate = hasTreatment ? promptTemplateTreatment : DEFAULT_PROMPT_TEMPLATE;
 		const taskPlaceholder = hasTreatment ? placeholderTreatment : DEFAULT_TASK_PLACEHOLDER;
 		if (hasTreatment) {
@@ -1043,16 +1155,20 @@ export class NewSessionViewV3PromptRunner {
 			prompt: format(promptTemplate, taskPlaceholder),
 			taskPlaceholder,
 			effectiveStrategy: 'prompt',
-			fallbackReason,
+			fallbackReason
 		};
 	}
 
-	private _createPromptOptionsPlan(candidates: readonly INewSessionViewV3GitHubCandidate[], fallbackReason: NewSessionViewV3FallbackReason, diagnostics: GitHubLookupDiagnostics): INewSessionViewV3PromptOptionsPlan {
+	private _createPromptOptionsPlan(
+		candidates: readonly INewSessionViewV3GitHubCandidate[],
+		fallbackReason: NewSessionViewV3FallbackReason,
+		diagnostics: GitHubLookupDiagnostics
+	): INewSessionViewV3PromptOptionsPlan {
 		const options = this._createPromptOptions(candidates);
 		return {
 			options,
 			fallbackReason,
-			lookup: diagnostics.summarize(candidates.length, Math.min(candidates.length, PROMPT_OPTION_COUNT)),
+			lookup: diagnostics.summarize(candidates.length, Math.min(candidates.length, PROMPT_OPTION_COUNT))
 		};
 	}
 
@@ -1065,20 +1181,22 @@ export class NewSessionViewV3PromptRunner {
 
 	private _createGitHubPromptOption(candidate: INewSessionViewV3GitHubCandidate): INewSessionPromptOption {
 		const plan = this._createGitHubPrompt(candidate);
-		const title = candidate.strategy === 'githubIssue'
-			? localize('sessions.onboarding.newSessionViewV3.options.githubIssue.title', "Tackle issue")
-			: candidate.strategy === 'githubMergeConflict'
-				? localize('sessions.onboarding.newSessionViewV3.options.githubConflicts.title', "Resolve conflicts")
-				: candidate.strategy === 'githubCiFailure'
-					? localize('sessions.onboarding.newSessionViewV3.options.githubCi.title', "Fix CI")
-					: localize('sessions.onboarding.newSessionViewV3.options.githubReview.title', "Address PR comments");
-		const icon = candidate.strategy === 'githubIssue'
-			? computeIssueIcon(GitHubIssueState.Open, undefined)
-			: computePullRequestIcon(GitHubPullRequestState.Open, {
-				hasMergeConflicts: candidate.strategy === 'githubMergeConflict',
-				hasFailingChecks: candidate.strategy === 'githubCiFailure',
-				hasUnresolvedComments: candidate.strategy === 'githubReviewComments',
-			});
+		const title =
+			candidate.strategy === 'githubIssue'
+				? localize('sessions.onboarding.newSessionViewV3.options.githubIssue.title', 'Tackle issue')
+				: candidate.strategy === 'githubMergeConflict'
+					? localize('sessions.onboarding.newSessionViewV3.options.githubConflicts.title', 'Resolve conflicts')
+					: candidate.strategy === 'githubCiFailure'
+						? localize('sessions.onboarding.newSessionViewV3.options.githubCi.title', 'Fix CI')
+						: localize('sessions.onboarding.newSessionViewV3.options.githubReview.title', 'Address PR comments');
+		const icon =
+			candidate.strategy === 'githubIssue'
+				? computeIssueIcon(GitHubIssueState.Open, undefined)
+				: computePullRequestIcon(GitHubPullRequestState.Open, {
+						hasMergeConflicts: candidate.strategy === 'githubMergeConflict',
+						hasFailingChecks: candidate.strategy === 'githubCiFailure',
+						hasUnresolvedComments: candidate.strategy === 'githubReviewComments'
+					});
 		return {
 			id: `${candidate.strategy}:${candidate.url}`,
 			title,
@@ -1086,55 +1204,88 @@ export class NewSessionViewV3PromptRunner {
 			description: candidate.title,
 			prompt: plan.prompt,
 			placeholder: '',
-			icon,
+			icon
 		};
 	}
 
 	private _createStandardPromptOptions(): readonly INewSessionPromptOption[] {
-		const implementFeaturePlaceholder = localize('sessions.onboarding.newSessionViewV3.options.implementFeature.placeholder', "[describe the feature]");
-		const fixBugPlaceholder = localize('sessions.onboarding.newSessionViewV3.options.fixBug.placeholder', "[describe the bug]");
-		const fixCiPlaceholder = localize('sessions.onboarding.newSessionViewV3.options.fixCi.placeholder', "[describe the CI failure or paste a link]");
+		const implementFeaturePlaceholder = localize('sessions.onboarding.newSessionViewV3.options.implementFeature.placeholder', '[describe the feature]');
+		const fixBugPlaceholder = localize('sessions.onboarding.newSessionViewV3.options.fixBug.placeholder', '[describe the bug]');
+		const fixCiPlaceholder = localize('sessions.onboarding.newSessionViewV3.options.fixCi.placeholder', '[describe the CI failure or paste a link]');
 		return [
 			{
 				id: 'standard:implementFeature',
-				title: localize('sessions.onboarding.newSessionViewV3.options.implementFeature.title', "Implement a feature"),
-				description: localize('sessions.onboarding.newSessionViewV3.options.implementFeature.description', "Describe what you want to build"),
-				prompt: localize('sessions.onboarding.newSessionViewV3.options.implementFeature.prompt', "Help me implement {0} in this project. Ask me questions if anything is unclear regarding the intended behaviour.", implementFeaturePlaceholder),
+				title: localize('sessions.onboarding.newSessionViewV3.options.implementFeature.title', 'Implement a feature'),
+				description: localize('sessions.onboarding.newSessionViewV3.options.implementFeature.description', 'Describe what you want to build'),
+				prompt: localize(
+					'sessions.onboarding.newSessionViewV3.options.implementFeature.prompt',
+					'Help me implement {0} in this project. Ask me questions if anything is unclear regarding the intended behaviour.',
+					implementFeaturePlaceholder
+				),
 				placeholder: implementFeaturePlaceholder,
-				icon: Codicon.lightbulbSparkleAutofix,
+				icon: Codicon.lightbulbSparkleAutofix
 			},
 			{
 				id: 'standard:fixBug',
-				title: localize('sessions.onboarding.newSessionViewV3.options.fixBug.title', "Fix a bug"),
-				description: localize('sessions.onboarding.newSessionViewV3.options.fixBug.description', "Describe the unexpected behavior"),
-				prompt: localize('sessions.onboarding.newSessionViewV3.options.fixBug.prompt', "Help me fix {0} in this project. Ask me questions if anything is unclear regarding the bug or the intended behaviour.", fixBugPlaceholder),
+				title: localize('sessions.onboarding.newSessionViewV3.options.fixBug.title', 'Fix a bug'),
+				description: localize('sessions.onboarding.newSessionViewV3.options.fixBug.description', 'Describe the unexpected behavior'),
+				prompt: localize(
+					'sessions.onboarding.newSessionViewV3.options.fixBug.prompt',
+					'Help me fix {0} in this project. Ask me questions if anything is unclear regarding the bug or the intended behaviour.',
+					fixBugPlaceholder
+				),
 				placeholder: fixBugPlaceholder,
-				icon: Codicon.bug,
+				icon: Codicon.bug
 			},
 			{
 				id: 'standard:fixCi',
-				title: localize('sessions.onboarding.newSessionViewV3.options.fixCi.title', "Fix CI"),
-				description: localize('sessions.onboarding.newSessionViewV3.options.fixCi.description', "Describe a failing check or paste a link"),
-				prompt: localize('sessions.onboarding.newSessionViewV3.options.fixCi.prompt', "Help me fix the failing CI for {0} in this project. Ask me questions if anything is unclear regarding the CI failure or how it should be fixed.", fixCiPlaceholder),
+				title: localize('sessions.onboarding.newSessionViewV3.options.fixCi.title', 'Fix CI'),
+				description: localize('sessions.onboarding.newSessionViewV3.options.fixCi.description', 'Describe a failing check or paste a link'),
+				prompt: localize(
+					'sessions.onboarding.newSessionViewV3.options.fixCi.prompt',
+					'Help me fix the failing CI for {0} in this project. Ask me questions if anything is unclear regarding the CI failure or how it should be fixed.',
+					fixCiPlaceholder
+				),
 				placeholder: fixCiPlaceholder,
-				icon: Codicon.runErrors,
-			},
+				icon: Codicon.runErrors
+			}
 		];
 	}
 
 	private _createGitHubPrompt(candidate: INewSessionViewV3GitHubCandidate): INewSessionViewV3PromptPlan {
-		const prompt = candidate.strategy === 'githubMergeConflict'
-			? localize('sessions.onboarding.newSessionViewV3.githubPrompt.mergeConflict', "The following pull request has merge conflicts: \"{0}\" ({1}). Resolve the conflicts and update the pull request.", candidate.title, candidate.url)
-			: candidate.strategy === 'githubCiFailure'
-				? localize('sessions.onboarding.newSessionViewV3.githubPrompt.ciFailure', "The following pull request has failing CI checks: \"{0}\" ({1}). Investigate the failures and resolve them.", candidate.title, candidate.url)
-				: candidate.strategy === 'githubReviewComments'
-					? localize('sessions.onboarding.newSessionViewV3.githubPrompt.reviewComments', "The following pull request has unresolved review comments that have not been addressed by a newer commit: \"{0}\" ({1}). Address the review comments and update the pull request.", candidate.title, candidate.url)
-					: localize('sessions.onboarding.newSessionViewV3.githubPrompt.issue', "Tackle the following issue and create a pull request for it: \"{0}\" ({1}).", candidate.title, candidate.url);
+		const prompt =
+			candidate.strategy === 'githubMergeConflict'
+				? localize(
+						'sessions.onboarding.newSessionViewV3.githubPrompt.mergeConflict',
+						'The following pull request has merge conflicts: "{0}" ({1}). Resolve the conflicts and update the pull request.',
+						candidate.title,
+						candidate.url
+					)
+				: candidate.strategy === 'githubCiFailure'
+					? localize(
+							'sessions.onboarding.newSessionViewV3.githubPrompt.ciFailure',
+							'The following pull request has failing CI checks: "{0}" ({1}). Investigate the failures and resolve them.',
+							candidate.title,
+							candidate.url
+						)
+					: candidate.strategy === 'githubReviewComments'
+						? localize(
+								'sessions.onboarding.newSessionViewV3.githubPrompt.reviewComments',
+								'The following pull request has unresolved review comments that have not been addressed by a newer commit: "{0}" ({1}). Address the review comments and update the pull request.',
+								candidate.title,
+								candidate.url
+							)
+						: localize(
+								'sessions.onboarding.newSessionViewV3.githubPrompt.issue',
+								'Tackle the following issue and create a pull request for it: "{0}" ({1}).',
+								candidate.title,
+								candidate.url
+							);
 		return {
 			prompt,
 			taskPlaceholder: '',
 			effectiveStrategy: candidate.strategy,
-			fallbackReason: 'none',
+			fallbackReason: 'none'
 		};
 	}
 
@@ -1153,7 +1304,13 @@ export class NewSessionViewV3PromptRunner {
 		return composer.animatePrompt(prompt, NEW_SESSION_PROMPT_TYPING_DURATION_MS, taskPlaceholder, token);
 	}
 
-	private _reportStrategy(configuredVariation: NewSessionViewV3ConfiguredVariation, effectiveStrategy: NewSessionViewV3EffectiveStrategy, fallbackReason: NewSessionViewV3FallbackReason, shown: boolean, lookup: INewSessionViewV3LookupTelemetry = NO_LOOKUP_TELEMETRY): void {
+	private _reportStrategy(
+		configuredVariation: NewSessionViewV3ConfiguredVariation,
+		effectiveStrategy: NewSessionViewV3EffectiveStrategy,
+		fallbackReason: NewSessionViewV3FallbackReason,
+		shown: boolean,
+		lookup: INewSessionViewV3LookupTelemetry = NO_LOOKUP_TELEMETRY
+	): void {
 		type OnboardingPromptStrategyEvent = {
 			scenarioId: string;
 			impressionId: string;
@@ -1179,24 +1336,100 @@ export class NewSessionViewV3PromptRunner {
 			owner: 'benibenj';
 			comment: 'Reports which prompt experience an onboarding tour selected, and where the GitHub personalization budget went, without collecting prompt or repository content.';
 			scenarioId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The id of the onboarding scenario that ran.' };
-			impressionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A random identifier generated for this prompt impression, used only to join this event with the interaction events of the same impression.' };
-			configuredVariation: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The configured prompt experience, reduced to a known category.' };
-			effectiveStrategy: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The effective prompt or prompt-option strategy selected for the tour.' };
-			fallbackReason: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The categorical reason GitHub personalization fell back to a default prompt or standard options.' };
+			impressionId: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'A random identifier generated for this prompt impression, used only to join this event with the interaction events of the same impression.';
+			};
+			configuredVariation: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The configured prompt experience, reduced to a known category.';
+			};
+			effectiveStrategy: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The effective prompt or prompt-option strategy selected for the tour.';
+			};
+			fallbackReason: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'The categorical reason GitHub personalization fell back to a default prompt or standard options.';
+			};
 			shown: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the selected prompt or prompt-option widget was shown.' };
-			gitHubOptionCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'How many of the rendered prompt-option slots were personalized GitHub items, from zero to the number of slots.' };
-			candidatesFound: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'How many GitHub candidates the lookup found before they were truncated to the number of prompt-option slots.' };
-			lookupDurationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Total time in milliseconds spent in the GitHub prompt-option lookup, including repository resolution.' };
-			repositoryMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds spent resolving the GitHub repository of the selected workspace, or zero when that stage did not run.' };
-			issueSummaryMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds spent fetching assigned issue summaries, or zero when that stage did not run.' };
-			issueLinkageMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds spent checking which assigned issues already have linked pull requests, or zero when that stage did not run.' };
-			prSummaryMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds spent fetching authored pull request summaries, or zero when that stage did not run.' };
-			prReviewMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Longest time in milliseconds spent fetching pull request review threads, or zero when that stage did not run.' };
-			issueSummaryOutcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The categorical outcome of the assigned issue summary stage.' };
-			issueLinkageOutcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The categorical outcome of the issue pull request linkage stage.' };
-			prSummaryOutcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The categorical outcome of the authored pull request summary stage.' };
-			prReviewOutcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The most severe categorical outcome of the pull request review-thread stage.' };
-			timedOutStage: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The categorical lookup stage that was still running when the total lookup budget expired, or none.' };
+			gitHubOptionCount: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'How many of the rendered prompt-option slots were personalized GitHub items, from zero to the number of slots.';
+			};
+			candidatesFound: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'How many GitHub candidates the lookup found before they were truncated to the number of prompt-option slots.';
+			};
+			lookupDurationMs: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'Total time in milliseconds spent in the GitHub prompt-option lookup, including repository resolution.';
+			};
+			repositoryMs: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'Time in milliseconds spent resolving the GitHub repository of the selected workspace, or zero when that stage did not run.';
+			};
+			issueSummaryMs: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'Time in milliseconds spent fetching assigned issue summaries, or zero when that stage did not run.';
+			};
+			issueLinkageMs: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'Time in milliseconds spent checking which assigned issues already have linked pull requests, or zero when that stage did not run.';
+			};
+			prSummaryMs: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'Time in milliseconds spent fetching authored pull request summaries, or zero when that stage did not run.';
+			};
+			prReviewMs: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'Longest time in milliseconds spent fetching pull request review threads, or zero when that stage did not run.';
+			};
+			issueSummaryOutcome: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'The categorical outcome of the assigned issue summary stage.';
+			};
+			issueLinkageOutcome: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'The categorical outcome of the issue pull request linkage stage.';
+			};
+			prSummaryOutcome: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'The categorical outcome of the authored pull request summary stage.';
+			};
+			prReviewOutcome: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'The most severe categorical outcome of the pull request review-thread stage.';
+			};
+			timedOutStage: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'The categorical lookup stage that was still running when the total lookup budget expired, or none.';
+			};
 		};
 		this._telemetryService.publicLog2<OnboardingPromptStrategyEvent, OnboardingPromptStrategyClassification>('onboarding.promptStrategy', {
 			scenarioId: this._scenarioId,
@@ -1205,7 +1438,7 @@ export class NewSessionViewV3PromptRunner {
 			effectiveStrategy,
 			fallbackReason,
 			shown,
-			...lookup,
+			...lookup
 		});
 	}
 
@@ -1221,21 +1454,49 @@ export class NewSessionViewV3PromptRunner {
 		type OnboardingPromptOptionInteractionClassification = {
 			owner: 'benibenj';
 			comment: 'Reports privacy-safe interactions with onboarding prompt options without collecting prompt or repository content.';
-			scenarioId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The id of the onboarding scenario that showed the prompt options.' };
-			impressionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A random identifier generated for this prompt impression, used only to join this event with the strategy event of the same impression.' };
-			interaction: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether an option was selected or the prompt-option widget was closed.' };
-			option: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The categorical prompt option selected, or none when the widget was closed.' };
-			optionIndex: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The zero-based slot position of the selected option, or -1 when the widget was closed or the option is no longer rendered.' };
-			optionKindsShown: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The comma separated categorical kinds of the prompt options that were rendered, in slot order.' };
+			scenarioId: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The id of the onboarding scenario that showed the prompt options.';
+			};
+			impressionId: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'A random identifier generated for this prompt impression, used only to join this event with the strategy event of the same impression.';
+			};
+			interaction: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'Whether an option was selected or the prompt-option widget was closed.';
+			};
+			option: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The categorical prompt option selected, or none when the widget was closed.';
+			};
+			optionIndex: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'The zero-based slot position of the selected option, or -1 when the widget was closed or the option is no longer rendered.';
+			};
+			optionKindsShown: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The comma separated categorical kinds of the prompt options that were rendered, in slot order.';
+			};
 		};
-		this._telemetryService.publicLog2<OnboardingPromptOptionInteractionEvent, OnboardingPromptOptionInteractionClassification>('onboarding.promptOptionInteraction', {
-			scenarioId: this._scenarioId,
-			impressionId: this._impressionId,
-			interaction,
-			option: option ? getPromptOptionTelemetryKind(option) : 'none',
-			optionIndex: option ? this._renderedPromptOptions.findIndex(candidate => candidate.id === option.id) : -1,
-			optionKindsShown: this._renderedPromptOptions.map(getPromptOptionTelemetryKind).join(','),
-		});
+		this._telemetryService.publicLog2<OnboardingPromptOptionInteractionEvent, OnboardingPromptOptionInteractionClassification>(
+			'onboarding.promptOptionInteraction',
+			{
+				scenarioId: this._scenarioId,
+				impressionId: this._impressionId,
+				interaction,
+				option: option ? getPromptOptionTelemetryKind(option) : 'none',
+				optionIndex: option ? this._renderedPromptOptions.findIndex(candidate => candidate.id === option.id) : -1,
+				optionKindsShown: this._renderedPromptOptions.map(getPromptOptionTelemetryKind).join(',')
+			}
+		);
 	}
 }
 
@@ -1265,8 +1526,9 @@ function toDirectPullRequestCandidate(pullRequest: IGitHubRecentPullRequest): IN
 }
 
 function toPullRequestCandidate(pullRequest: IGitHubRecentPullRequest): INewSessionViewV3GitHubCandidate | undefined {
-	return toDirectPullRequestCandidate(pullRequest)
-		?? (hasUnaddressedReviewComments(pullRequest) ? toCandidate(pullRequest, 'githubReviewComments') : undefined);
+	return (
+		toDirectPullRequestCandidate(pullRequest) ?? (hasUnaddressedReviewComments(pullRequest) ? toCandidate(pullRequest, 'githubReviewComments') : undefined)
+	);
 }
 
 function hasUnaddressedReviewComments(pullRequest: IGitHubRecentPullRequest): boolean {
@@ -1280,7 +1542,9 @@ function hasUnaddressedReviewComments(pullRequest: IGitHubRecentPullRequest): bo
 	});
 }
 
-function getLookupFallbackReason(failures: readonly GitHubLookupFailureReason[]): Extract<NewSessionViewV3FallbackReason, 'noAuthentication' | 'timeout' | 'requestFailed' | 'noCandidate'> {
+function getLookupFallbackReason(
+	failures: readonly GitHubLookupFailureReason[]
+): Extract<NewSessionViewV3FallbackReason, 'noAuthentication' | 'timeout' | 'requestFailed' | 'noCandidate'> {
 	if (failures.includes('noAuthentication')) {
 		return 'noAuthentication';
 	}
@@ -1299,13 +1563,16 @@ function compareUpdatedAtDescending(a: { readonly updatedAt: string }, b: { read
 
 function getCandidatesInPullRequestOrder(
 	pullRequests: readonly IGitHubRecentPullRequest[],
-	candidates: readonly INewSessionViewV3GitHubCandidate[],
+	candidates: readonly INewSessionViewV3GitHubCandidate[]
 ): INewSessionViewV3GitHubCandidate[] {
 	const candidatesByNumber = new Map(candidates.map(candidate => [candidate.number, candidate]));
 	return pullRequests.map(pullRequest => candidatesByNumber.get(pullRequest.number)).filter(candidate => candidate !== undefined);
 }
 
-function toCandidate(pullRequest: IGitHubRecentPullRequest, strategy: 'githubMergeConflict' | 'githubCiFailure' | 'githubReviewComments'): INewSessionViewV3GitHubCandidate {
+function toCandidate(
+	pullRequest: IGitHubRecentPullRequest,
+	strategy: 'githubMergeConflict' | 'githubCiFailure' | 'githubReviewComments'
+): INewSessionViewV3GitHubCandidate {
 	return { number: pullRequest.number, title: pullRequest.title, url: pullRequest.url, strategy };
 }
 
@@ -1316,7 +1583,9 @@ function toIssuePromptOptionCandidates(issues: readonly IGitHubRecentIssue[]): I
 		.map(issue => ({ number: issue.number, title: issue.title, url: issue.url, strategy: 'githubIssue' as const }));
 }
 
-function getPromptOptionTelemetryKind(option: INewSessionPromptOption): 'implementFeature' | 'fixBug' | 'fixCI' | 'githubIssue' | 'githubPRConflicts' | 'githubPRCI' | 'githubPRComments' | 'unknown' {
+function getPromptOptionTelemetryKind(
+	option: INewSessionPromptOption
+): 'implementFeature' | 'fixBug' | 'fixCI' | 'githubIssue' | 'githubPRConflicts' | 'githubPRCI' | 'githubPRComments' | 'unknown' {
 	switch (option.id.split(':', 1)[0]) {
 		case 'standard':
 			switch (option.id) {

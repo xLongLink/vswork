@@ -14,7 +14,19 @@ import { newWriteableStream, ReadableStreamEvents } from '../../../../../base/co
 import { URI } from '../../../../../base/common/uri.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
-import { createFileSystemProviderError, FileSystemProviderCapabilities, FileSystemProviderErrorCode, FileType, IFileReadStreamOptions, IFileService, IFileSystemProvider, IFileSystemProviderWithFileAtomicReadCapability, IFileSystemProviderWithFileReadStreamCapability, IFileSystemProviderWithFileReadWriteCapability, IStat } from '../../../../../platform/files/common/files.js';
+import {
+	createFileSystemProviderError,
+	FileSystemProviderCapabilities,
+	FileSystemProviderErrorCode,
+	FileType,
+	IFileReadStreamOptions,
+	IFileService,
+	IFileSystemProvider,
+	IFileSystemProviderWithFileAtomicReadCapability,
+	IFileSystemProviderWithFileReadStreamCapability,
+	IFileSystemProviderWithFileReadWriteCapability,
+	IStat
+} from '../../../../../platform/files/common/files.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { ChatResponseResource, IChatModel } from '../model/chatModel.js';
 import { IChatService, IChatToolInvocation, IChatToolInvocationSerialized } from '../chatService/chatService.js';
@@ -68,23 +80,26 @@ export interface IChatResponseResourceFileSystemProvider extends IFileSystemProv
 	associate(data: Uint8Array | { base64: string }, options?: IChatResourceAssociateOptions): IChatResourceAssociation;
 }
 
-export class ChatResponseResourceFileSystemProvider extends Disposable implements
-	IChatResponseResourceFileSystemProvider,
-	IFileSystemProviderWithFileReadWriteCapability,
-	IFileSystemProviderWithFileAtomicReadCapability,
-	IFileSystemProviderWithFileReadStreamCapability {
-
+export class ChatResponseResourceFileSystemProvider
+	extends Disposable
+	implements
+		IChatResponseResourceFileSystemProvider,
+		IFileSystemProviderWithFileReadWriteCapability,
+		IFileSystemProviderWithFileAtomicReadCapability,
+		IFileSystemProviderWithFileReadStreamCapability
+{
 	declare readonly _serviceBrand: undefined;
 
 	public readonly onDidChangeCapabilities = Event.None;
 	public readonly onDidChangeFile = Event.None;
 
-	public readonly capabilities: FileSystemProviderCapabilities = FileSystemProviderCapabilities.None
-		| FileSystemProviderCapabilities.Readonly
-		| FileSystemProviderCapabilities.PathCaseSensitive
-		| FileSystemProviderCapabilities.FileReadStream
-		| FileSystemProviderCapabilities.FileAtomicRead
-		| FileSystemProviderCapabilities.FileReadWrite;
+	public readonly capabilities: FileSystemProviderCapabilities =
+		FileSystemProviderCapabilities.None |
+		FileSystemProviderCapabilities.Readonly |
+		FileSystemProviderCapabilities.PathCaseSensitive |
+		FileSystemProviderCapabilities.FileReadStream |
+		FileSystemProviderCapabilities.FileAtomicRead |
+		FileSystemProviderCapabilities.FileReadWrite;
 
 	/** In-memory store for data associated via {@link associate}, keyed by URI. */
 	private readonly _associated = new ResourceMap<IAssociatedEntry>();
@@ -94,31 +109,33 @@ export class ChatResponseResourceFileSystemProvider extends Disposable implement
 
 	constructor(
 		@IChatService private readonly chatService: IChatService,
-		@IFileService private readonly _fileService: IFileService,
+		@IFileService private readonly _fileService: IFileService
 	) {
 		super();
-		this._register(this.chatService.onDidDisposeSession(e => {
-			for (const sessionResource of e.sessionResources) {
-				const uris = this._sessionAssociations.get(sessionResource);
-				if (!uris) {
-					continue;
-				}
-				// Releasing mutates the session's set, so iterate over a snapshot of it.
-				for (const uri of [...uris]) {
-					const entry = this._associated.get(uri);
-					if (entry) {
-						this._forget(uri, entry);
+		this._register(
+			this.chatService.onDidDisposeSession(e => {
+				for (const sessionResource of e.sessionResources) {
+					const uris = this._sessionAssociations.get(sessionResource);
+					if (!uris) {
+						continue;
 					}
+					// Releasing mutates the session's set, so iterate over a snapshot of it.
+					for (const uri of [...uris]) {
+						const entry = this._associated.get(uri);
+						if (entry) {
+							this._forget(uri, entry);
+						}
+					}
+					this._sessionAssociations.delete(sessionResource);
 				}
-				this._sessionAssociations.delete(sessionResource);
-			}
-		}));
+			})
+		);
 	}
 
 	associate(data: Uint8Array | { base64: string }, options?: IChatResourceAssociateOptions): IChatResourceAssociation {
 		const uri = URI.from({
 			scheme: ChatResponseResource.scheme,
-			path: `/assoc/${options?.id ?? generateUuid()}` + (options?.name ? `/${options.name}` : ''),
+			path: `/assoc/${options?.id ?? generateUuid()}` + (options?.name ? `/${options.name}` : '')
 		});
 
 		// A stable id can be associated more than once, e.g. when the same artifact is
@@ -146,7 +163,7 @@ export class ChatResponseResourceFileSystemProvider extends Disposable implement
 		return {
 			resource: uri,
 			// Guarded so a repeated dispose cannot release a reference it does not own.
-			dispose: createSingleCallFunction(() => this._release(uri)),
+			dispose: createSingleCallFunction(() => this._release(uri))
 		};
 	}
 
@@ -190,20 +207,25 @@ export class ChatResponseResourceFileSystemProvider extends Disposable implement
 			return stream;
 		}
 		disposables.add(token.onCancellationRequested(() => finish(undefined, canceled())));
-		Promise.resolve().then(() => {
-			if (token.isCancellationRequested) {
-				throw canceled();
-			}
-			return this.lookupURI(resource);
-		}).then(value => {
-			if (token.isCancellationRequested) {
-				finish(undefined, canceled());
-				return;
-			}
-			const start = Math.max(0, options.position ?? 0);
-			const end = typeof options.length === 'number' ? start + Math.max(0, options.length) : value.byteLength;
-			finish(value.subarray(start, end), undefined);
-		}, error => finish(undefined, error instanceof Error ? error : new Error(String(error))));
+		Promise.resolve()
+			.then(() => {
+				if (token.isCancellationRequested) {
+					throw canceled();
+				}
+				return this.lookupURI(resource);
+			})
+			.then(
+				value => {
+					if (token.isCancellationRequested) {
+						finish(undefined, canceled());
+						return;
+					}
+					const start = Math.max(0, options.position ?? 0);
+					const end = typeof options.length === 'number' ? start + Math.max(0, options.length) : value.byteLength;
+					finish(value.subarray(start, end), undefined);
+				},
+				error => finish(undefined, error instanceof Error ? error : new Error(String(error)))
+			);
 		return stream;
 	}
 
@@ -213,7 +235,7 @@ export class ChatResponseResourceFileSystemProvider extends Disposable implement
 			type: FileType.File,
 			ctime: 0,
 			mtime: 0,
-			size: r.length,
+			size: r.length
 		};
 	}
 
@@ -245,7 +267,10 @@ export class ChatResponseResourceFileSystemProvider extends Disposable implement
 		const requests = session.getRequests();
 		for (let k = requests.length - 1; k >= 0; k--) {
 			const req = requests[k];
-			const tc = req.response?.entireResponse.value.find((r): r is IChatToolInvocation | IChatToolInvocationSerialized => (r.kind === 'toolInvocation' || r.kind === 'toolInvocationSerialized') && r.toolCallId === toolCallId);
+			const tc = req.response?.entireResponse.value.find(
+				(r): r is IChatToolInvocation | IChatToolInvocationSerialized =>
+					(r.kind === 'toolInvocation' || r.kind === 'toolInvocationSerialized') && r.toolCallId === toolCallId
+			);
 			if (tc) {
 				return tc;
 			}
@@ -294,12 +319,11 @@ export class ChatResponseResourceFileSystemProvider extends Disposable implement
 }
 
 export class ChatResponseResourceWorkbenchContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chatResponseResourceWorkbenchContribution';
 
 	constructor(
 		@IChatResponseResourceFileSystemProvider chatResponseResourceFsProvider: IChatResponseResourceFileSystemProvider,
-		@IFileService fileService: IFileService,
+		@IFileService fileService: IFileService
 	) {
 		super();
 		this._register(fileService.registerProvider(ChatResponseResource.scheme, chatResponseResourceFsProvider));

@@ -54,9 +54,12 @@ export function resolveChatResourceTemplate(template: string, ids: IChatResource
 		return undefined;
 	}
 	try {
-		return URI.parse(template
-			.replaceAll('${chatSessionId}', encodeURIComponent(ids.chatSessionId))
-			.replaceAll('${agentSessionId}', encodeURIComponent(ids.agentSessionId ?? '')), true);
+		return URI.parse(
+			template
+				.replaceAll('${chatSessionId}', encodeURIComponent(ids.chatSessionId))
+				.replaceAll('${agentSessionId}', encodeURIComponent(ids.agentSessionId ?? '')),
+			true
+		);
 	} catch {
 		return undefined;
 	}
@@ -69,30 +72,36 @@ const chatResourceSchema = {
 	properties: {
 		id: {
 			type: 'string',
-			description: nls.localize('chatResources.id', "Identifier of the chat resource, unique within the extension."),
+			description: nls.localize('chatResources.id', 'Identifier of the chat resource, unique within the extension.')
 		},
 		label: {
 			type: 'string',
-			description: nls.localize('chatResources.label', "Label of the resource in the chat's Artifacts pill."),
+			description: nls.localize('chatResources.label', "Label of the resource in the chat's Artifacts pill.")
 		},
 		icon: {
 			type: 'string',
-			description: nls.localize('chatResources.icon', "Codicon of the resource, such as {0}.", '`$(checklist)`'),
+			description: nls.localize('chatResources.icon', 'Codicon of the resource, such as {0}.', '`$(checklist)`')
 		},
 		mode: {
 			type: 'string',
 			enum: ['pinned', 'aboveInput'],
 			enumDescriptions: [
-				nls.localize('chatResources.mode.pinned', "Pins the resource into a pill of its own."),
-				nls.localize('chatResources.mode.aboveInput', "Pins the resource and shows it above the chat input."),
+				nls.localize('chatResources.mode.pinned', 'Pins the resource into a pill of its own.'),
+				nls.localize('chatResources.mode.aboveInput', 'Pins the resource and shows it above the chat input.')
 			],
-			description: nls.localize('chatResources.mode', "How each chat shows the resource once it exists. Applied once per chat; users can change it afterwards. Without it, the resource is only listed in the Artifacts pill."),
+			description: nls.localize(
+				'chatResources.mode',
+				'How each chat shows the resource once it exists. Applied once per chat; users can change it afterwards. Without it, the resource is only listed in the Artifacts pill.'
+			)
 		},
 		resource: {
 			type: 'string',
-			description: nls.localize('chatResources.resource', "URI of the resource for a chat, such as `chat-todos:/${agentSessionId}.todo.json`. `${chatSessionId}` is the agent host's identifier of the chat, `${agentSessionId}` the agent host's identifier of the session, which agents get from the `get_current_session` tool. The chat lists the resource while it exists."),
-		},
-	},
+			description: nls.localize(
+				'chatResources.resource',
+				"URI of the resource for a chat, such as `chat-todos:/${agentSessionId}.todo.json`. `${chatSessionId}` is the agent host's identifier of the chat, `${agentSessionId}` the agent host's identifier of the session, which agents get from the `get_current_session` tool. The chat lists the resource while it exists."
+			)
+		}
+	}
 } as const satisfies IJSONSchema;
 
 type IRawChatResourceContribution = TypeFromJsonSchema<typeof chatResourceSchema>;
@@ -100,10 +109,13 @@ type IRawChatResourceContribution = TypeFromJsonSchema<typeof chatResourceSchema
 const chatResourcesExtensionPoint = ExtensionsRegistry.registerExtensionPoint<IRawChatResourceContribution[]>({
 	extensionPoint: 'chatResources',
 	jsonSchema: {
-		description: nls.localize('vscode.extension.contributes.chatResources', "Contributes resources that every chat lists while they exist, for example a per-chat todo list rendered by a custom editor."),
+		description: nls.localize(
+			'vscode.extension.contributes.chatResources',
+			'Contributes resources that every chat lists while they exist, for example a per-chat todo list rendered by a custom editor.'
+		),
 		type: 'array',
-		items: chatResourceSchema,
-	},
+		items: chatResourceSchema
+	}
 });
 
 function isRawChatResourceContribution(value: unknown): value is IRawChatResourceContribution {
@@ -111,9 +123,13 @@ function isRawChatResourceContribution(value: unknown): value is IRawChatResourc
 		return false;
 	}
 	const raw = value as { readonly id?: unknown; readonly label?: unknown; readonly resource?: unknown; readonly icon?: unknown; readonly mode?: unknown };
-	return typeof raw.id === 'string' && typeof raw.label === 'string' && typeof raw.resource === 'string'
-		&& (raw.icon === undefined || typeof raw.icon === 'string')
-		&& (raw.mode === undefined || isSessionArtifactMode(raw.mode));
+	return (
+		typeof raw.id === 'string' &&
+		typeof raw.label === 'string' &&
+		typeof raw.resource === 'string' &&
+		(raw.icon === undefined || typeof raw.icon === 'string') &&
+		(raw.mode === undefined || isSessionArtifactMode(raw.mode))
+	);
 }
 
 const contributions = observableValue<readonly IChatResourceContribution[]>('chatResourceContributions', []);
@@ -131,7 +147,9 @@ chatResourcesExtensionPoint.setHandler(extensions => {
 		}
 		for (const raw of extension.value as unknown[]) {
 			if (!isRawChatResourceContribution(raw)) {
-				extension.collector.error(`A chat resource needs an 'id', a 'label', and a 'resource'; its 'icon' must be a string, and its 'mode' 'pinned' or 'aboveInput'.`);
+				extension.collector.error(
+					`A chat resource needs an 'id', a 'label', and a 'resource'; its 'icon' must be a string, and its 'mode' 'pinned' or 'aboveInput'.`
+				);
 				continue;
 			}
 			result.push({
@@ -140,7 +158,7 @@ chatResourcesExtensionPoint.setHandler(extensions => {
 				label: raw.label,
 				icon: raw.icon !== undefined ? ThemeIcon.fromString(raw.icon) : undefined,
 				resource: raw.resource,
-				mode: raw.mode,
+				mode: raw.mode
 			});
 		}
 	}
@@ -157,7 +175,6 @@ export function getContributedChatResourceEntryId(contribution: IChatResourceCon
 
 /** The contributed resources of a chat that exist, as a section of its Artifacts pill. */
 export class ChatResourceContributionEntries extends Disposable {
-
 	readonly sections: IObservable<readonly IChatPillSection[]>;
 	private readonly _existing: IObservable<readonly { readonly contribution: IChatResourceContribution; readonly resource: URI }[]>;
 
@@ -169,21 +186,28 @@ export class ChatResourceContributionEntries extends Disposable {
 		contributionList: IObservable<readonly IChatResourceContribution[]>,
 		ids: IObservable<IChatResourceSessionIds | undefined>,
 		open: (resource: URI) => void,
-		@IFileService fileService: IFileService,
+		@IFileService fileService: IFileService
 	) {
 		super();
 		const candidates = derived(this, reader => {
 			const current = ids.read(reader);
-			return current ? contributionList.read(reader).flatMap(contribution => {
-				const resource = resolveChatResourceTemplate(contribution.resource, current);
-				return resource ? [{ contribution, resource }] : [];
-			}) : [];
+			return current
+				? contributionList.read(reader).flatMap(contribution => {
+						const resource = resolveChatResourceTemplate(contribution.resource, current);
+						return resource ? [{ contribution, resource }] : [];
+					})
+				: [];
 		});
 		// A resource that its extension has not made exist, or whose scheme no file system provides, is not listed.
-		const withExistence = mapObservableArrayCached(this, candidates, (candidate, store) => ({
-			...candidate,
-			exists: observeChatResourceExists(fileService, candidate.resource, store),
-		}), candidate => `${getContributedChatResourceEntryId(candidate.contribution)}\u0000${candidate.resource.toString()}`);
+		const withExistence = mapObservableArrayCached(
+			this,
+			candidates,
+			(candidate, store) => ({
+				...candidate,
+				exists: observeChatResourceExists(fileService, candidate.resource, store)
+			}),
+			candidate => `${getContributedChatResourceEntryId(candidate.contribution)}\u0000${candidate.resource.toString()}`
+		);
 		this._existing = derived(this, reader => withExistence.read(reader).filter(candidate => candidate.exists.read(reader)));
 		this.sections = derived(this, reader => {
 			const entries = this._existing.read(reader).map(({ contribution, resource }): IChatPillEntry => ({
@@ -191,14 +215,18 @@ export class ChatResourceContributionEntries extends Disposable {
 				label: contribution.label,
 				icon: contribution.icon,
 				resource,
-				open: () => open(resource),
+				open: () => open(resource)
 			}));
-			return entries.length ? [{ title: nls.localize('chatResources.contributedSection', "Extensions"), entries }] : [];
+			return entries.length ? [{ title: nls.localize('chatResources.contributedSection', 'Extensions'), entries }] : [];
 		});
 	}
 
 	/** The modes the contributions ask for, by the ID of the pill entry of their existing resources. */
 	getModes(reader: IReader | undefined): ReadonlyMap<string, SessionArtifactMode> {
-		return new Map(this._existing.read(reader).flatMap(({ contribution }) => contribution.mode ? [[getContributedChatResourceEntryId(contribution), contribution.mode] as const] : []));
+		return new Map(
+			this._existing
+				.read(reader)
+				.flatMap(({ contribution }) => (contribution.mode ? [[getContributedChatResourceEntryId(contribution), contribution.mode] as const] : []))
+		);
 	}
 }

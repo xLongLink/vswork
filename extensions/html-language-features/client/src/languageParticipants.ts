@@ -33,7 +33,8 @@ export function getLanguageParticipants(): LanguageParticipants {
 	let autoInsert = new Set<string>();
 
 	function update() {
-		const oldLanguages = languages, oldAutoInsert = autoInsert;
+		const oldLanguages = languages,
+			oldAutoInsert = autoInsert;
 
 		languages = new Set();
 		languages.add('html');
@@ -66,9 +67,15 @@ export function getLanguageParticipants(): LanguageParticipants {
 
 	return {
 		onDidChange: onDidChangeEmmiter.event,
-		get documentSelector() { return Array.from(languages); },
-		hasLanguage(languageId: string) { return languages.has(languageId); },
-		useAutoInsert(languageId: string) { return autoInsert.has(languageId); },
+		get documentSelector() {
+			return Array.from(languages);
+		},
+		hasLanguage(languageId: string) {
+			return languages.has(languageId);
+		},
+		useAutoInsert(languageId: string) {
+			return autoInsert.has(languageId);
+		},
 		dispose: () => changeListener.dispose()
 	};
 }

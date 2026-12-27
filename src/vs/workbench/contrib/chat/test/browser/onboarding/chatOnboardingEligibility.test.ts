@@ -32,33 +32,40 @@ suite('ChatOnboardingEligibility', () => {
 			new EditorChatUsage(storageService).recordSubmission('local', i === 0, false, false, 1_000);
 		}
 		const onDidAcceptRequest = disposables.add(new Emitter<IChatRequestAcceptedEvent>());
-		const chatService = new class extends mock<IChatService>() {
+		const chatService = new (class extends mock<IChatService>() {
 			override readonly onDidAcceptRequest = onDidAcceptRequest.event;
-		}();
+		})();
 
 		const widgets: IChatWidget[] = [];
 		const onDidAddWidget = disposables.add(new Emitter<IChatWidget>());
 		const onDidChangeWidgetVisibility = disposables.add(new Emitter<IChatWidget>());
-		const chatWidgetService = new class extends mock<IChatWidgetService>() {
+		const chatWidgetService = new (class extends mock<IChatWidgetService>() {
 			override readonly onDidAddWidget = onDidAddWidget.event;
 			override readonly onDidRemoveWidget = disposables.add(new Emitter<IChatWidget>()).event;
 			override readonly onDidChangeWidgetVisibility = onDidChangeWidgetVisibility.event;
-			override getAllWidgets() { return widgets; }
-			override getWidgetsByLocations() { return widgets; }
-		}();
+			override getAllWidgets() {
+				return widgets;
+			}
+			override getWidgetsByLocations() {
+				return widgets;
+			}
+		})();
 
 		const addWidget = (widgetOptions: IWidgetOptions = {}) => {
-			const viewModel = (type: string) => new class extends mock<IChatViewModel>() {
-				override readonly sessionResource = URI.from({ scheme: type, path: '/untitled-1' });
-			}();
+			const viewModel = (type: string) =>
+				new (class extends mock<IChatViewModel>() {
+					override readonly sessionResource = URI.from({ scheme: type, path: '/untitled-1' });
+				})();
 			let visible = widgetOptions.visible ?? true;
 			const onDidChangeViewModel = disposables.add(new Emitter<IChatWidgetViewModelChangeEvent>());
-			const widget = new class extends mock<IChatWidget>() {
+			const widget = new (class extends mock<IChatWidget>() {
 				override readonly viewContext = widgetOptions.viewContext ?? { viewId: 'workbench.panel.chat.view.copilot' };
 				override readonly onDidChangeViewModel = onDidChangeViewModel.event;
-				override get visible() { return visible; }
+				override get visible() {
+					return visible;
+				}
 				override viewModel = viewModel(widgetOptions.sessionType ?? SessionType.AgentHostCopilot);
-			}();
+			})();
 			widgets.push(widget);
 			onDidAddWidget.fire(widget);
 			return {
@@ -70,7 +77,7 @@ suite('ChatOnboardingEligibility', () => {
 				switchSession: (value: string) => {
 					widget.viewModel = viewModel(value);
 					onDidChangeViewModel.fire({ previousSessionResource: undefined, currentSessionResource: undefined });
-				},
+				}
 			};
 		};
 
@@ -80,7 +87,7 @@ suite('ChatOnboardingEligibility', () => {
 			eligibility,
 			bypass,
 			addWidget,
-			sendRequest: () => onDidAcceptRequest.fire({ chatSessionResource: URI.parse('vscode-chat-session://local/1'), isNewSession: true }),
+			sendRequest: () => onDidAcceptRequest.fire({ chatSessionResource: URI.parse('vscode-chat-session://local/1'), isNewSession: true })
 		};
 	}
 
@@ -93,15 +100,18 @@ suite('ChatOnboardingEligibility', () => {
 		const beforeVisible = eligibility.eligibleChat.get();
 		hidden.setVisible(true);
 
-		assert.deepStrictEqual({
-			before,
-			beforeVisible,
-			afterVisible: eligibility.eligibleChat.get() === hidden.widget,
-		}, {
-			before: undefined,
-			beforeVisible: undefined,
-			afterVisible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				beforeVisible,
+				afterVisible: eligibility.eligibleChat.get() === hidden.widget
+			},
+			{
+				before: undefined,
+				beforeVisible: undefined,
+				afterVisible: true
+			}
+		);
 	});
 
 	test('follows the chat harness as the Chat view switches sessions', () => {
@@ -112,11 +122,14 @@ suite('ChatOnboardingEligibility', () => {
 		const withCopilotHarness = eligibility.eligibleChat.get() === chat.widget;
 		chat.switchSession(localChatSessionType);
 
-		assert.deepStrictEqual({ withLocalHarness, withCopilotHarness, backToLocal: eligibility.eligibleChat.get() }, {
-			withLocalHarness: undefined,
-			withCopilotHarness: true,
-			backToLocal: undefined,
-		});
+		assert.deepStrictEqual(
+			{ withLocalHarness, withCopilotHarness, backToLocal: eligibility.eligibleChat.get() },
+			{
+				withLocalHarness: undefined,
+				withCopilotHarness: true,
+				backToLocal: undefined
+			}
+		);
 	});
 
 	test('excludes users who have sent a chat message unless the check is bypassed', () => {
@@ -131,16 +144,19 @@ suite('ChatOnboardingEligibility', () => {
 		const beforeSending = sendsNow.eligibility.eligibleChat.get() !== undefined;
 		sendsNow.sendRequest();
 
-		assert.deepStrictEqual({
-			whenSent,
-			whenBypassed,
-			beforeSending,
-			afterSending: sendsNow.eligibility.eligibleChat.get(),
-		}, {
-			whenSent: undefined,
-			whenBypassed: true,
-			beforeSending: true,
-			afterSending: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				whenSent,
+				whenBypassed,
+				beforeSending,
+				afterSending: sendsNow.eligibility.eligibleChat.get()
+			},
+			{
+				whenSent: undefined,
+				whenBypassed: true,
+				beforeSending: true,
+				afterSending: undefined
+			}
+		);
 	});
 });

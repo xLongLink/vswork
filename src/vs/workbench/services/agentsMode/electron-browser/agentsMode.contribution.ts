@@ -19,14 +19,13 @@ import { IAgentsModeService } from '../common/agentsMode.js';
  * workspace, which leaves the mode. The window's main enters the mode already as the window starts so.
  */
 export class AgentsModeSettingContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentsModeSetting';
 
 	constructor(
 		@IAgentsModeService agentsModeService: IAgentsModeService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
-		@IWorkspaceEditingService workspaceEditingService: IWorkspaceEditingService,
+		@IWorkspaceEditingService workspaceEditingService: IWorkspaceEditingService
 	) {
 		super();
 		if (!agentsModeService.isSupported) {
@@ -42,12 +41,14 @@ export class AgentsModeSettingContribution extends Disposable implements IWorkbe
 			const enabled = settingEnabled && !chatEntitlementService.sentiment.hidden;
 			await agentsModeService.setActive(enabled);
 		};
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AGENT_FIRST_ENABLED_SETTING) && e.source !== ConfigurationTarget.DEFAULT) {
-				settingEnabled = configurationService.getValue(AGENT_FIRST_ENABLED_SETTING) === true;
-				update().catch(onUnexpectedError);
-			}
-		}));
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AGENT_FIRST_ENABLED_SETTING) && e.source !== ConfigurationTarget.DEFAULT) {
+					settingEnabled = configurationService.getValue(AGENT_FIRST_ENABLED_SETTING) === true;
+					update().catch(onUnexpectedError);
+				}
+			})
+		);
 		this._register(chatEntitlementService.onDidChangeSentiment(() => update().catch(onUnexpectedError)));
 		// Entering another workspace, such as with Save Workspace As, leaves the mode: decide again with the setting and AI
 		// features as they are once the window entered it, which may have changed during the switch

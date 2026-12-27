@@ -38,13 +38,13 @@ export async function getFigSuggestions(
 	env: Record<string, string>,
 	name: string,
 	executeExternals: IFigExecuteExternals,
-	token?: vscode.CancellationToken,
+	token?: vscode.CancellationToken
 ): Promise<IFigSpecSuggestionsResult> {
 	const result: IFigSpecSuggestionsResult = {
 		showFiles: false,
 		showDirectories: false,
 		hasCurrentArg: false,
-		items: [],
+		items: []
 	};
 	const currentCommand = currentCommandAndArgString.split(' ')[0];
 
@@ -75,26 +75,34 @@ export async function getFigSuggestions(
 			if (tokenType === TokenType.Command) {
 				if (availableCommand.kind !== vscode.TerminalCompletionItemKind.Alias) {
 					const description = getFixSuggestionDescription(spec);
-					result.items.push(createCompletionItem(
-						terminalContext.cursorIndex,
-						currentCommandAndArgString,
-						{
-							label: { label: specLabel, description },
-							kind: vscode.TerminalCompletionItemKind.Method
-						},
-						description,
-						availableCommand.detail
-					));
+					result.items.push(
+						createCompletionItem(
+							terminalContext.cursorIndex,
+							currentCommandAndArgString,
+							{
+								label: { label: specLabel, description },
+								kind: vscode.TerminalCompletionItemKind.Method
+							},
+							description,
+							availableCommand.detail
+						)
+					);
 				}
 				continue;
 			}
 
-			const commandAndAliases = (osIsWindows()
-				? availableCommands.filter(command => specLabel === removeAnyFileExtension(command.definitionCommand ?? (typeof command.label === 'string' ? command.label : command.label.label)))
-				: availableCommands.filter(command => specLabel === (command.definitionCommand ?? (typeof command.label === 'string' ? command.label : command.label.label))));
+			const commandAndAliases = osIsWindows()
+				? availableCommands.filter(
+						command =>
+							specLabel ===
+							removeAnyFileExtension(command.definitionCommand ?? (typeof command.label === 'string' ? command.label : command.label.label))
+					)
+				: availableCommands.filter(
+						command => specLabel === (command.definitionCommand ?? (typeof command.label === 'string' ? command.label : command.label.label))
+					);
 			if (
 				!(osIsWindows()
-					? commandAndAliases.some(e => currentCommand === (removeAnyFileExtension((typeof e.label === 'string' ? e.label : e.label.label))))
+					? commandAndAliases.some(e => currentCommand === removeAnyFileExtension(typeof e.label === 'string' ? e.label : e.label.label))
 					: commandAndAliases.some(e => currentCommand === (typeof e.label === 'string' ? e.label : e.label.label)))
 			) {
 				continue;
@@ -104,7 +112,16 @@ export async function getFigSuggestions(
 			if (!actualSpec) {
 				continue;
 			}
-			const completionItemResult = await getFigSpecSuggestions(actualSpec, terminalContext, currentCommandAndArgString, shellIntegrationCwd, env, name, executeExternals, token);
+			const completionItemResult = await getFigSpecSuggestions(
+				actualSpec,
+				terminalContext,
+				currentCommandAndArgString,
+				shellIntegrationCwd,
+				env,
+				name,
+				executeExternals,
+				token
+			);
 			result.hasCurrentArg ||= !!completionItemResult?.hasCurrentArg;
 			if (completionItemResult) {
 				result.showFiles ||= completionItemResult.showFiles;
@@ -128,7 +145,7 @@ async function getFigSpecSuggestions(
 	env: Record<string, string>,
 	name: string,
 	executeExternals: IFigExecuteExternals,
-	token?: vscode.CancellationToken,
+	token?: vscode.CancellationToken
 ): Promise<IFigSpecSuggestionsResult | undefined> {
 	let showFiles = false;
 	let showDirectories = false;
@@ -143,14 +160,23 @@ async function getFigSpecSuggestions(
 		environmentVariables: env,
 		currentWorkingDirectory: shellIntegrationCwd.fsPath,
 		sshPrefix: '',
-		currentProcess: name,
+		currentProcess: name
 		// TODO: pass in aliases
 	};
 	const parsedArguments: ArgumentParserResult = await parseArguments(command, shellContext, spec, executeExternals);
 
 	const items: vscode.TerminalCompletionItem[] = [];
 	// TODO: Pass in and respect cancellation token
-	const completionItemResult = await collectCompletionItemResult(command, parsedArguments, prefix, terminalContext, shellIntegrationCwd, env, items, executeExternals);
+	const completionItemResult = await collectCompletionItemResult(
+		command,
+		parsedArguments,
+		prefix,
+		terminalContext,
+		shellIntegrationCwd,
+		env,
+		items,
+		executeExternals
+	);
 	if (token?.isCancellationRequested) {
 		return undefined;
 	}
@@ -168,7 +194,7 @@ async function getFigSpecSuggestions(
 		fileExtensions,
 		fileNames,
 		hasCurrentArg: !!parsedArguments.currentArg,
-		items,
+		items
 	};
 }
 
@@ -189,7 +215,11 @@ export async function collectCompletionItemResult(
 	let fileExtensions: string[] | undefined;
 	let fileNames: string[] | undefined;
 
-	const addSuggestions = async (specArgs: SpecArg[] | Record<string, SpecArg> | undefined, kind: vscode.TerminalCompletionItemKind, parsedArguments?: ArgumentParserResult) => {
+	const addSuggestions = async (
+		specArgs: SpecArg[] | Record<string, SpecArg> | undefined,
+		kind: vscode.TerminalCompletionItemKind,
+		parsedArguments?: ArgumentParserResult
+	) => {
 		if (kind === vscode.TerminalCompletionItemKind.Argument && parsedArguments?.currentArg?.generators) {
 			const generators = parsedArguments.currentArg.generators;
 			const initialFigState: FigState = {
@@ -202,8 +232,8 @@ export async function collectCompletionItemResult(
 				environmentVariables: env,
 				shellContext: {
 					currentWorkingDirectory: shellIntegrationCwd?.fsPath,
-					environmentVariables: convertEnvRecordToArray(env),
-				},
+					environmentVariables: convertEnvRecordToArray(env)
+				}
 			};
 			const state: AutocompleteState = {
 				figState: initialFigState,
@@ -221,7 +251,7 @@ export async function collectCompletionItemResult(
 
 				historyModeEnabled: false,
 				fuzzySearchEnabled: false,
-				userFuzzySearchEnabled: false,
+				userFuzzySearchEnabled: false
 			};
 			const s = createGeneratorState(state, executeExternals);
 			const generatorResults = s.triggerGenerators(parsedArguments, executeExternals);
@@ -245,14 +275,16 @@ export async function collectCompletionItemResult(
 						continue;
 					}
 					for (const label of suggestionLabels) {
-						items.push(createCompletionItem(
-							terminalContext.cursorIndex,
-							prefix,
-							{ label },
-							item.displayName,
-							typeof item === 'string' ? item : item.description,
-							convertIconToKind(item.icon) ?? kind
-						));
+						items.push(
+							createCompletionItem(
+								terminalContext.cursorIndex,
+								prefix,
+								{ label },
+								item.displayName,
+								typeof item === 'string' ? item : item.description,
+								convertIconToKind(item.icon) ?? kind
+							)
+						);
 					}
 				}
 			}
@@ -284,11 +316,10 @@ export async function collectCompletionItemResult(
 			let itemKind = kind;
 			const lastArgType: string | undefined = parsedArguments?.annotations.at(-1)?.type;
 			if (lastArgType === 'subcommand_arg') {
-				if (typeof item === 'object' && Object.hasOwn(item, 'args') && (asArray((item as Fig.Option).args ?? [])).length > 0) {
+				if (typeof item === 'object' && Object.hasOwn(item, 'args') && asArray((item as Fig.Option).args ?? []).length > 0) {
 					itemKind = vscode.TerminalCompletionItemKind.Option;
 				}
-			}
-			else if (lastArgType === 'option_arg') {
+			} else if (lastArgType === 'option_arg') {
 				itemKind = vscode.TerminalCompletionItemKind.OptionValue;
 			}
 
@@ -298,13 +329,17 @@ export async function collectCompletionItemResult(
 				const args = asArray((item as Fig.Option).args);
 				if (args.every(e => !!e?.name)) {
 					if (args.length > 0) {
-						detail = ' ' + args.map(e => {
-							let result = `<${e!.name}>`;
-							if (e?.isOptional) {
-								result = `[${result}]`;
-							}
-							return result;
-						}).join(' ');
+						detail =
+							' ' +
+							args
+								.map(e => {
+									let result = `<${e!.name}>`;
+									if (e?.isOptional) {
+										result = `[${result}]`;
+									}
+									return result;
+								})
+								.join(' ');
 					}
 				}
 			}
@@ -318,7 +353,7 @@ export async function collectCompletionItemResult(
 					},
 					undefined,
 					typeof item === 'string' ? item : item.description,
-					itemKind,
+					itemKind
 				)
 			);
 		}
@@ -380,13 +415,21 @@ export function getFigSuggestionLabel(spec: Fig.Spec | Fig.Arg | Fig.Suggestion 
 
 function convertIconToKind(icon: string | undefined): vscode.TerminalCompletionItemKind | undefined {
 	switch (icon) {
-		case 'vscode://icon?type=10': return vscode.TerminalCompletionItemKind.ScmCommit;
-		case 'vscode://icon?type=11': return vscode.TerminalCompletionItemKind.ScmBranch;
-		case 'vscode://icon?type=12': return vscode.TerminalCompletionItemKind.ScmTag;
-		case 'vscode://icon?type=13': return vscode.TerminalCompletionItemKind.ScmStash;
-		case 'vscode://icon?type=14': return vscode.TerminalCompletionItemKind.ScmRemote;
-		case 'vscode://icon?type=15': return vscode.TerminalCompletionItemKind.PullRequest;
-		case 'vscode://icon?type=16': return vscode.TerminalCompletionItemKind.PullRequestDone;
-		default: return undefined;
+		case 'vscode://icon?type=10':
+			return vscode.TerminalCompletionItemKind.ScmCommit;
+		case 'vscode://icon?type=11':
+			return vscode.TerminalCompletionItemKind.ScmBranch;
+		case 'vscode://icon?type=12':
+			return vscode.TerminalCompletionItemKind.ScmTag;
+		case 'vscode://icon?type=13':
+			return vscode.TerminalCompletionItemKind.ScmStash;
+		case 'vscode://icon?type=14':
+			return vscode.TerminalCompletionItemKind.ScmRemote;
+		case 'vscode://icon?type=15':
+			return vscode.TerminalCompletionItemKind.PullRequest;
+		case 'vscode://icon?type=16':
+			return vscode.TerminalCompletionItemKind.PullRequestDone;
+		default:
+			return undefined;
 	}
 }

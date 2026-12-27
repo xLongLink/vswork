@@ -26,18 +26,35 @@ suite('WebviewEditor', () => {
 		disposables.add(toDisposable(() => container.remove()));
 		let anchor: HTMLElement | undefined;
 		let owner: object | undefined;
-		const webview = new class extends mock<IOverlayWebview>() {
+		const webview = new (class extends mock<IOverlayWebview>() {
 			override readonly container = $('.test-webview');
 			override readonly options = {};
 			override readonly onDidFocus = Event.None;
-			override claim(claimant: object) { owner = claimant; }
-			override release(claimant: object) { if (owner === claimant) { owner = undefined; } }
-			override setAnchorElement(element: HTMLElement) { anchor = element; }
-			override dispose() { }
-		};
-		const input = disposables.add(instantiationService.createInstance(WebviewInput, {
-			viewType: 'test', providedId: undefined, name: 'Test', iconPath: undefined,
-		}, webview));
+			override claim(claimant: object) {
+				owner = claimant;
+			}
+			override release(claimant: object) {
+				if (owner === claimant) {
+					owner = undefined;
+				}
+			}
+			override setAnchorElement(element: HTMLElement) {
+				anchor = element;
+			}
+			override dispose() {}
+		})();
+		const input = disposables.add(
+			instantiationService.createInstance(
+				WebviewInput,
+				{
+					viewType: 'test',
+					providedId: undefined,
+					name: 'Test',
+					iconPath: undefined
+				},
+				webview
+			)
+		);
 		const source = disposables.add(instantiationService.createInstance(WebviewEditor, new TestEditorGroupView(1)));
 		source.create(container);
 		await source.setInput(input, undefined, {}, CancellationToken.None);
@@ -55,11 +72,14 @@ suite('WebviewEditor', () => {
 		const expandedOwner = owner;
 		input.updateGroup(1);
 		source.layout(new Dimension(400, 300));
-		assert.deepStrictEqual({
-			inline: inlineAnchor === container,
-			expanded: expandedAnchor === dialogAnchor,
-			ownerUnchanged: expandedOwner === dialogOwner,
-			restored: anchor === container,
-		}, { inline: true, expanded: true, ownerUnchanged: true, restored: true });
+		assert.deepStrictEqual(
+			{
+				inline: inlineAnchor === container,
+				expanded: expandedAnchor === dialogAnchor,
+				ownerUnchanged: expandedOwner === dialogOwner,
+				restored: anchor === container
+			},
+			{ inline: true, expanded: true, ownerUnchanged: true, restored: true }
+		);
 	});
 });

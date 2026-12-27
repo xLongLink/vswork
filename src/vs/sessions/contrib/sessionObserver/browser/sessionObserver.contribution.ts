@@ -15,17 +15,19 @@ export class SessionAttentionOpenerContribution extends Disposable implements IW
 	constructor(
 		@ISessionsManagementService sessions: ISessionsManagementService,
 		@ISessionsService sessionsService: ISessionsService,
-		@IChatSessionAttentionService attention: IChatSessionAttentionService,
+		@IChatSessionAttentionService attention: IChatSessionAttentionService
 	) {
 		super();
-		this._register(attention.registerSessionOpener(async resource => {
-			const target = sessions.getSessionForChatResource(resource);
-			if (target) {
-				await sessionsService.openChat(target.session, target.chat.resource, { source: 'notification' });
-			} else {
-				await sessionsService.openSession(resource, { source: 'notification' });
-			}
-		}));
+		this._register(
+			attention.registerSessionOpener(async resource => {
+				const target = sessions.getSessionForChatResource(resource);
+				if (target) {
+					await sessionsService.openChat(target.session, target.chat.resource, { source: 'notification' });
+				} else {
+					await sessionsService.openSession(resource, { source: 'notification' });
+				}
+			})
+		);
 	}
 }
 

@@ -28,22 +28,41 @@ import { TestSessionWorkspacesService } from './testSessionWorkspacesService.js'
  * section's sessions, or, without sessions, from the workspaces the section lists.
  */
 suite('Sessions list - New Session on a workspace section', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const api = URI.file('/work/api');
-	const product: IRecentSessionWorkspace = { uri: URI.file('/workspaces/product.code-workspace'), name: 'Product', folders: [api, URI.file('/work/web')], owned: true };
+	const product: IRecentSessionWorkspace = {
+		uri: URI.file('/workspaces/product.code-workspace'),
+		name: 'Product',
+		folders: [api, URI.file('/work/web')],
+		owned: true
+	};
 	// Another workspace of the same name
-	const namesake: IRecentSessionWorkspace = { uri: URI.file('/other/product.code-workspace'), name: 'Product', folders: [URI.file('/other/app')], owned: true };
-	const missing: IRecentSessionWorkspace = { uri: URI.file('/workspaces/gone.code-workspace'), name: 'Gone', folders: [URI.file('/work/gone')], owned: true, missing: true };
+	const namesake: IRecentSessionWorkspace = {
+		uri: URI.file('/other/product.code-workspace'),
+		name: 'Product',
+		folders: [URI.file('/other/app')],
+		owned: true
+	};
+	const missing: IRecentSessionWorkspace = {
+		uri: URI.file('/workspaces/gone.code-workspace'),
+		name: 'Gone',
+		folders: [URI.file('/work/gone')],
+		owned: true,
+		missing: true
+	};
 	const noFolders: IRecentSessionWorkspace = { uri: URI.file('/workspaces/hollow.code-workspace'), name: 'Hollow', folders: [], owned: true };
 	const renamedFrom = URI.file('/workspaces/old-product.code-workspace');
 
 	function createSession(id: string, root: URI, workspaceFile?: URI): ISession {
 		const workspace: ISessionWorkspace = {
-			uri: root, label: 'api', icon: undefined!, requiresWorkspaceTrust: false, isVirtualWorkspace: false,
+			uri: root,
+			label: 'api',
+			icon: undefined!,
+			requiresWorkspaceTrust: false,
+			isVirtualWorkspace: false,
 			folders: [{ root, workingDirectory: root, name: id, description: undefined }],
-			workspaceConfig: workspaceFile ? { uri: workspaceFile, name: 'recorded', folders: [root] } : undefined,
+			workspaceConfig: workspaceFile ? { uri: workspaceFile, name: 'recorded', folders: [root] } : undefined
 		};
 		return { ...buildTestSession({ id, title: id }).session, workspace: constObservable(workspace) };
 	}
@@ -58,27 +77,51 @@ suite('Sessions list - New Session on a workspace section', () => {
 			registrations.add(registerSessionsListActions());
 			const results: string[] = [];
 			let opened: string | undefined;
-			const describeWorkspace = (workspace: ISessionWorkspaceConfig) => `${workspace.name} ${workspace.uri.path} [${workspace.folders.map(folder => folder.path).join(', ')}]`;
+			const describeWorkspace = (workspace: ISessionWorkspaceConfig) =>
+				`${workspace.name} ${workspace.uri.path} [${workspace.folders.map(folder => folder.path).join(', ')}]`;
 			const instantiationService = store.add(new TestInstantiationService());
-			const workspacesService = new TestSessionWorkspacesService([{ ...product, previousUris: [renamedFrom] }, namesake, missing, noFolders], options.enabled ?? true);
+			const workspacesService = new TestSessionWorkspacesService(
+				[{ ...product, previousUris: [renamedFrom] }, namesake, missing, noFolders],
+				options.enabled ?? true
+			);
 			instantiationService.stub(ISessionWorkspacesService, workspacesService);
 			instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({}));
 			instantiationService.stub(ILabelService, upcastPartial<ILabelService>({ getUriLabel: uri => uri.path }));
-			instantiationService.stub(INotificationService, upcastPartial<INotificationService>({ warn: message => { opened = `warning: ${message}`; return undefined!; } }));
-			instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({
-				pick: async <T extends IQuickPickItem>(items: QuickPickInput<T>[] | Promise<QuickPickInput<T>[]>) => {
-					const offered = (await items).filter((item): item is T => item.type !== 'separator');
-					results.push(`offered: ${offered.map(item => `${item.label} ${item.description}`).join('; ')}`);
-					return options.pick === undefined ? undefined : offered[options.pick];
-				},
-			}));
-			instantiationService.stub(ISessionsNavigationService, upcastPartial<ISessionsNavigationService>({
-				openNewSessionInWorkspace: async (workspace, like) => { opened = `in workspace ${describeWorkspace(workspace)}, like ${like?.sessionId ?? 'none'}`; },
-				openNewSessionLike: async (like, preferEnvironment) => { opened = `like ${like?.sessionId ?? 'none'}${preferEnvironment ? ', in its environment' : ''}`; },
-			}));
+			instantiationService.stub(
+				INotificationService,
+				upcastPartial<INotificationService>({
+					warn: message => {
+						opened = `warning: ${message}`;
+						return undefined!;
+					}
+				})
+			);
+			instantiationService.stub(
+				IQuickInputService,
+				upcastPartial<IQuickInputService>({
+					pick: async <T extends IQuickPickItem>(items: QuickPickInput<T>[] | Promise<QuickPickInput<T>[]>) => {
+						const offered = (await items).filter((item): item is T => item.type !== 'separator');
+						results.push(`offered: ${offered.map(item => `${item.label} ${item.description}`).join('; ')}`);
+						return options.pick === undefined ? undefined : offered[options.pick];
+					}
+				})
+			);
+			instantiationService.stub(
+				ISessionsNavigationService,
+				upcastPartial<ISessionsNavigationService>({
+					openNewSessionInWorkspace: async (workspace, like) => {
+						opened = `in workspace ${describeWorkspace(workspace)}, like ${like?.sessionId ?? 'none'}`;
+					},
+					openNewSessionLike: async (like, preferEnvironment) => {
+						opened = `like ${like?.sessionId ?? 'none'}${preferEnvironment ? ', in its environment' : ''}`;
+					}
+				})
+			);
 			for (const section of sections) {
 				opened = undefined;
-				await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(NEW_SESSION_FOR_WORKSPACE_ACTION_ID)!.handler(accessor, upcastPartial<ISessionSection>(section)));
+				await instantiationService.invokeFunction(accessor =>
+					CommandsRegistry.getCommand(NEW_SESSION_FOR_WORKSPACE_ACTION_ID)!.handler(accessor, upcastPartial<ISessionSection>(section))
+				);
 				results.push(opened ?? 'nothing');
 			}
 			return results;
@@ -98,29 +141,35 @@ suite('Sessions list - New Session on a workspace section', () => {
 			// Nothing listed
 			{ label: 'Product', sessions: [] },
 			// Not a section of the grouping
-			{},
+			{}
 		];
 
-		assert.deepStrictEqual({ enabled: await run(sections), disabled: await run(sections, { enabled: false }) }, {
-			enabled: [
-				'in workspace Product /workspaces/product.code-workspace [/work/api, /work/web], like none',
-				'in workspace Product /workspaces/product.code-workspace [/work/api, /work/web], like none',
-				'warning: Cannot start a session in the workspace \'Gone\' because it no longer exists or has no folders.',
-				'nothing',
-				'nothing',
-			],
-			disabled: ['nothing', 'nothing', 'nothing', 'nothing', 'nothing'],
-		});
+		assert.deepStrictEqual(
+			{ enabled: await run(sections), disabled: await run(sections, { enabled: false }) },
+			{
+				enabled: [
+					'in workspace Product /workspaces/product.code-workspace [/work/api, /work/web], like none',
+					'in workspace Product /workspaces/product.code-workspace [/work/api, /work/web], like none',
+					`warning: Cannot start a session in the workspace 'Gone' because it no longer exists or has no folders.`,
+					'nothing',
+					'nothing'
+				],
+				disabled: ['nothing', 'nothing', 'nothing', 'nothing', 'nothing']
+			}
+		);
 	});
 
 	test('a workspace section without sessions that lists several available workspaces starts in the one the user picks, and in none when the pick is cancelled', async () => {
 		const section: Partial<ISessionSection> = { label: 'Product', sessions: [], listedWorkspaces: [product.uri, missing.uri, namesake.uri] };
 		const offered = 'offered: Product /workspaces/product.code-workspace; Product /other/product.code-workspace';
 
-		assert.deepStrictEqual({ picked: await run([section], { pick: 1 }), cancelled: await run([section]) }, {
-			picked: [offered, 'in workspace Product /other/product.code-workspace [/other/app], like none'],
-			cancelled: [offered, 'nothing'],
-		});
+		assert.deepStrictEqual(
+			{ picked: await run([section], { pick: 1 }), cancelled: await run([section]) },
+			{
+				picked: [offered, 'in workspace Product /other/product.code-workspace [/other/app], like none'],
+				cancelled: [offered, 'nothing']
+			}
+		);
 	});
 
 	test('a workspace section with sessions starts like its first session, in the workspace it was created in where it is now, else in its folder', async () => {
@@ -133,19 +182,22 @@ suite('Sessions list - New Session on a workspace section', () => {
 			{ label: 'Gone', sessions: [createSession('in-missing', URI.file('/work/gone'), missing.uri)] },
 			{ label: 'Hollow', sessions: [createSession('in-hollow', api, noFolders.uri)] },
 			// Created for a folder alone
-			{ label: 'api', sessions: [createSession('in-folder', api)] },
+			{ label: 'api', sessions: [createSession('in-folder', api)] }
 		];
 
-		assert.deepStrictEqual({ enabled: await run(sections), disabled: await run(sections, { enabled: false }) }, {
-			enabled: [
-				'in workspace Product /workspaces/product.code-workspace [/work/api, /work/web], like in-product',
-				'in workspace Product /workspaces/product.code-workspace [/work/api, /work/web], like before-rename',
-				'like in-unknown',
-				'like in-missing',
-				'like in-hollow',
-				'like in-folder',
-			],
-			disabled: ['like in-product', 'like before-rename', 'like in-unknown', 'like in-missing', 'like in-hollow', 'like in-folder'],
-		});
+		assert.deepStrictEqual(
+			{ enabled: await run(sections), disabled: await run(sections, { enabled: false }) },
+			{
+				enabled: [
+					'in workspace Product /workspaces/product.code-workspace [/work/api, /work/web], like in-product',
+					'in workspace Product /workspaces/product.code-workspace [/work/api, /work/web], like before-rename',
+					'like in-unknown',
+					'like in-missing',
+					'like in-hollow',
+					'like in-folder'
+				],
+				disabled: ['like in-product', 'like before-rename', 'like in-unknown', 'like in-missing', 'like in-hollow', 'like in-folder']
+			}
+		);
 	});
 });

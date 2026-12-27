@@ -30,7 +30,12 @@ import { MENU_INLINE_CHAT_WIDGET_SECONDARY } from '../../../inlineChat/common/in
 import { ITerminalInstance, type IXtermTerminal } from '../../../terminal/browser/terminal.js';
 import { TerminalStickyScrollContribution } from '../../stickyScroll/browser/terminalStickyScrollContribution.js';
 import './media/terminalChatWidget.css';
-import { MENU_TERMINAL_CHAT_WIDGET_INPUT_SIDE_TOOLBAR, MENU_TERMINAL_CHAT_WIDGET_STATUS, TerminalChatCommandId, TerminalChatContextKeys } from './terminalChat.js';
+import {
+	MENU_TERMINAL_CHAT_WIDGET_INPUT_SIDE_TOOLBAR,
+	MENU_TERMINAL_CHAT_WIDGET_STATUS,
+	TerminalChatCommandId,
+	TerminalChatContextKeys
+} from './terminalChat.js';
 import { ITextModel } from '../../../../../editor/common/model.js';
 import { isResponseVM } from '../../../chat/common/model/chatViewModel.js';
 import { IModelService } from '../../../../../editor/common/services/model.js';
@@ -54,7 +59,7 @@ const enum Constants {
 	/** The max allowed height of the widget. */
 	MaxHeight = 480,
 	/** The max allowed height of the widget as a percentage of the terminal viewport. */
-	MaxHeightPercentageOfViewport = 0.75,
+	MaxHeightPercentageOfViewport = 0.75
 }
 
 const enum Message {
@@ -65,18 +70,19 @@ const enum Message {
 	CancelRequest = 1 << 3,
 	CancelInput = 1 << 4,
 	AcceptInput = 1 << 5,
-	ReturnInput = 1 << 6,
+	ReturnInput = 1 << 6
 }
 
 export class TerminalChatWidget extends Disposable {
-
 	private readonly _container: HTMLElement;
 
 	private readonly _onDidHide = this._register(new Emitter<void>());
 	readonly onDidHide = this._onDidHide.event;
 
 	private readonly _inlineChatWidget: TerminalInlineChatWidget;
-	public get inlineChatWidget(): TerminalInlineChatWidget { return this._inlineChatWidget; }
+	public get inlineChatWidget(): TerminalInlineChatWidget {
+		return this._inlineChatWidget;
+	}
 
 	private readonly _focusTracker: IFocusTracker;
 
@@ -122,7 +128,7 @@ export class TerminalChatWidget extends Disposable {
 		@IStorageService private readonly _storageService: IStorageService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IChatAgentService private readonly _chatAgentService: IChatAgentService,
-		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService
 	) {
 		super();
 
@@ -162,20 +168,22 @@ export class TerminalChatWidget extends Disposable {
 					menus: {
 						telemetrySource: 'terminal-inline-chat',
 						executeToolbar: MenuId.ChatExecute,
-						inputSideToolbar: MENU_TERMINAL_CHAT_WIDGET_INPUT_SIDE_TOOLBAR,
+						inputSideToolbar: MENU_TERMINAL_CHAT_WIDGET_INPUT_SIDE_TOOLBAR
 					},
 					defaultMode: ChatMode.Ask
 				}
-			},
+			}
 		);
 		this._register(this._inlineChatWidget.chatWidget.onDidChangeViewModel(() => this._saveInputState()));
-		this._register(Event.any(
-			this._inlineChatWidget.onDidChangeHeight,
-			this._instance.onDimensionsChanged,
-			this._inlineChatWidget.chatWidget.onDidChangeContentHeight,
-			Event.fromObservableLight(this._inlineChatWidget.chatWidget.input.selectedLanguageModel),
-			Event.debounce(this._xterm.raw.onCursorMove, () => void 0, MicrotaskDelay),
-		)(() => this._relayout()));
+		this._register(
+			Event.any(
+				this._inlineChatWidget.onDidChangeHeight,
+				this._instance.onDimensionsChanged,
+				this._inlineChatWidget.chatWidget.onDidChangeContentHeight,
+				Event.fromObservableLight(this._inlineChatWidget.chatWidget.input.selectedLanguageModel),
+				Event.debounce(this._xterm.raw.onCursorMove, () => void 0, MicrotaskDelay)
+			)(() => this._relayout())
+		);
 		this._register(this._instance.onDidChangeShellType(() => this._refreshAgentHostSessionMetadata()));
 
 		const observer = new ResizeObserver(() => this._relayout());
@@ -189,26 +197,27 @@ export class TerminalChatWidget extends Disposable {
 		this._register(this._focusTracker.onDidFocus(() => this._focusedContextKey.set(true)));
 		this._register(this._focusTracker.onDidBlur(() => this._focusedContextKey.set(false)));
 
-		this._register(autorun(r => {
-			const isBusy = this._inlineChatWidget.requestInProgress.read(r);
-			this._container.classList.toggle('busy', isBusy);
+		this._register(
+			autorun(r => {
+				const isBusy = this._inlineChatWidget.requestInProgress.read(r);
+				this._container.classList.toggle('busy', isBusy);
 
-			this._inlineChatWidget.toggleStatus(!!this._inlineChatWidget.responseContent);
+				this._inlineChatWidget.toggleStatus(!!this._inlineChatWidget.responseContent);
 
-			if (isBusy || !this._inlineChatWidget.responseContent) {
-				this._responseContainsCodeBlockContextKey.set(false);
-				this._responseContainsMulitpleCodeBlocksContextKey.set(false);
-			} else {
-				Promise.all([
-					this._inlineChatWidget.getCodeBlockInfo(0),
-					this._inlineChatWidget.getCodeBlockInfo(1)
-				]).then(([firstCodeBlock, secondCodeBlock]) => {
-					this._responseContainsCodeBlockContextKey.set(!!firstCodeBlock);
-					this._responseContainsMulitpleCodeBlocksContextKey.set(!!secondCodeBlock);
-					this._inlineChatWidget.updateToolbar(true);
-				});
-			}
-		}));
+				if (isBusy || !this._inlineChatWidget.responseContent) {
+					this._responseContainsCodeBlockContextKey.set(false);
+					this._responseContainsMulitpleCodeBlocksContextKey.set(false);
+				} else {
+					Promise.all([this._inlineChatWidget.getCodeBlockInfo(0), this._inlineChatWidget.getCodeBlockInfo(1)]).then(
+						([firstCodeBlock, secondCodeBlock]) => {
+							this._responseContainsCodeBlockContextKey.set(!!firstCodeBlock);
+							this._responseContainsMulitpleCodeBlocksContextKey.set(!!secondCodeBlock);
+							this._inlineChatWidget.updateToolbar(true);
+						}
+					);
+				}
+			})
+		);
 
 		this.hide();
 	}
@@ -239,7 +248,10 @@ export class TerminalChatWidget extends Disposable {
 		// Calculate height
 		const terminalViewportHeight = this._getTerminalViewportHeight();
 		const widgetAllowedPercentBasedHeight = (terminalViewportHeight ?? 0) * Constants.MaxHeightPercentageOfViewport;
-		const height = Math.max(Math.min(Constants.MaxHeight, this._inlineChatWidget.contentHeight, widgetAllowedPercentBasedHeight), this._inlineChatWidget.minHeight);
+		const height = Math.max(
+			Math.min(Constants.MaxHeight, this._inlineChatWidget.contentHeight, widgetAllowedPercentBasedHeight),
+			this._inlineChatWidget.minHeight
+		);
 		if (height === 0) {
 			return;
 		}
@@ -273,7 +285,7 @@ export class TerminalChatWidget extends Disposable {
 		}
 		const terminalWrapperHeight = this._getTerminalViewportHeight() ?? 0;
 		const cellHeight = font.charHeight * font.lineHeight;
-		const topPadding = terminalWrapperHeight - (this._instance.rows * cellHeight);
+		const topPadding = terminalWrapperHeight - this._instance.rows * cellHeight;
 		const cursorY = (this._instance.xterm?.raw.buffer.active.cursorY ?? 0) + 1;
 		return topPadding + cursorY * cellHeight;
 	}
@@ -290,7 +302,10 @@ export class TerminalChatWidget extends Disposable {
 		}
 
 		const widgetAllowedPercentBasedHeight = terminalViewportHeight * Constants.MaxHeightPercentageOfViewport;
-		const height = Math.max(Math.min(Constants.MaxHeight, this._inlineChatWidget.contentHeight, widgetAllowedPercentBasedHeight), this._inlineChatWidget.minHeight);
+		const height = Math.max(
+			Math.min(Constants.MaxHeight, this._inlineChatWidget.contentHeight, widgetAllowedPercentBasedHeight),
+			this._inlineChatWidget.minHeight
+		);
 		if (top > terminalViewportHeight - height && terminalViewportHeight - height > 0) {
 			this._setTerminalViewportOffset(top - (terminalViewportHeight - height));
 		} else {
@@ -367,7 +382,12 @@ export class TerminalChatWidget extends Disposable {
 			// must be locked for requests to carry `agentIdSilent` and reach the Agent Host agent.
 			const lockToAgent = resolution.lockToAgent;
 			if (lockToAgent) {
-				this._inlineChatWidget.chatWidget.lockToCodingAgent(lockToAgent.name, lockToAgent.displayName, lockToAgent.type, lockToAgent.agentHostProviderId);
+				this._inlineChatWidget.chatWidget.lockToCodingAgent(
+					lockToAgent.name,
+					lockToAgent.displayName,
+					lockToAgent.type,
+					lockToAgent.agentHostProviderId
+				);
 				this._agentHostSessionResource = model.sessionResource;
 				this._usesAgentHostContextKey.set(true);
 				this._refreshAgentHostSessionMetadata();
@@ -394,7 +414,7 @@ export class TerminalChatWidget extends Disposable {
 		if (this._agentHostSessionResource) {
 			this._chatSessionsService.updateChatSessionMetadata(
 				this._agentHostSessionResource,
-				getTerminalChatSessionMeta(this._instance.shellType ?? this._instance.processName, this._instance.os ?? OS),
+				getTerminalChatSessionMeta(this._instance.shellType ?? this._instance.processName, this._instance.os ?? OS)
 			);
 		}
 	}
@@ -441,7 +461,7 @@ export class TerminalChatWidget extends Disposable {
 		if (!this._model.value) {
 			await this.reveal();
 		}
-		if (!await this._waitForSession()) {
+		if (!(await this._waitForSession())) {
 			return undefined;
 		}
 		this._messages.fire(Message.AcceptInput);
@@ -459,23 +479,25 @@ export class TerminalChatWidget extends Disposable {
 		try {
 			this._requestActiveContextKey.set(true);
 			if (response) {
-				store.add(response.onDidChange(async () => {
-					if (response.isCanceled) {
-						this._requestActiveContextKey.set(false);
-						responsePromise.complete(undefined);
-						return;
-					}
-					if (response.isComplete) {
-						this._requestActiveContextKey.set(false);
-						this._requestActiveContextKey.set(false);
-						const firstCodeBlock = await this._inlineChatWidget.getCodeBlockInfo(0);
-						const secondCodeBlock = await this._inlineChatWidget.getCodeBlockInfo(1);
-						this._responseContainsCodeBlockContextKey.set(!!firstCodeBlock);
-						this._responseContainsMulitpleCodeBlocksContextKey.set(!!secondCodeBlock);
-						this._inlineChatWidget.updateToolbar(true);
-						responsePromise.complete(response);
-					}
-				}));
+				store.add(
+					response.onDidChange(async () => {
+						if (response.isCanceled) {
+							this._requestActiveContextKey.set(false);
+							responsePromise.complete(undefined);
+							return;
+						}
+						if (response.isComplete) {
+							this._requestActiveContextKey.set(false);
+							this._requestActiveContextKey.set(false);
+							const firstCodeBlock = await this._inlineChatWidget.getCodeBlockInfo(0);
+							const secondCodeBlock = await this._inlineChatWidget.getCodeBlockInfo(1);
+							this._responseContainsCodeBlockContextKey.set(!!firstCodeBlock);
+							this._responseContainsMulitpleCodeBlocksContextKey.set(!!secondCodeBlock);
+							this._inlineChatWidget.updateToolbar(true);
+							responsePromise.complete(response);
+						}
+					})
+				);
 			}
 			await responsePromise.p;
 			this._lastResponseContent = response?.response.getMarkdown();
@@ -538,7 +560,8 @@ export class TerminalChatWidget extends Disposable {
 			}
 		}
 
-		this._chatService.addCompleteRequest(widget!.viewModel!.sessionResource,
+		this._chatService.addCompleteRequest(
+			widget!.viewModel!.sessionResource,
 			`@${this._terminalAgentName} ${currentRequest.message.text}`,
 			currentRequest.variableData,
 			currentRequest.attempt,
@@ -546,16 +569,14 @@ export class TerminalChatWidget extends Disposable {
 				message,
 				result: currentRequest.response!.result,
 				followups: currentRequest.response!.followups
-			});
+			}
+		);
 		widget.focusResponseItem();
 		this.hide();
 	}
 }
 
-
 class TerminalInlineChatWidget extends InlineChatWidget {
-
-
 	constructor(
 		location: IChatWidgetLocationOptions,
 		options: IInlineChatWidgetConstructionOptions,
@@ -570,9 +591,23 @@ class TerminalInlineChatWidget extends InlineChatWidget {
 		@IHoverService hoverService: IHoverService,
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
 		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
-		@IModelService private _modelService: IModelService,
+		@IModelService private _modelService: IModelService
 	) {
-		super(location, options, instantiationService, contextKeyService, keybindingService, accessibilityService, configurationService, accessibleViewService, textModelResolverService, chatService, hoverService, chatEntitlementService, markdownRendererService);
+		super(
+			location,
+			options,
+			instantiationService,
+			contextKeyService,
+			keybindingService,
+			accessibilityService,
+			configurationService,
+			accessibleViewService,
+			textModelResolverService,
+			chatService,
+			hoverService,
+			chatEntitlementService,
+			markdownRendererService
+		);
 	}
 
 	get value(): string {

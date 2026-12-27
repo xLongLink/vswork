@@ -18,7 +18,7 @@ suite('GitHub request error predicates', () => {
 			new GitHubRequestError('Request too large', 'unknown', 413),
 			new Error('Response too large'),
 			{ kind: 'responseTooLarge' },
-			undefined,
+			undefined
 		];
 		assert.deepStrictEqual(errors.map(RequestError.isResponseTooLarge), [true, true, false, false, false, false]);
 	});
@@ -32,7 +32,7 @@ suite('GitHub request error predicates', () => {
 			new GitHubRequestError('Forbidden', 'authorization', 403),
 			new Error('Rate limited'),
 			{ kind: 'rateLimit', statusCode: 429 },
-			undefined,
+			undefined
 		];
 		assert.deepStrictEqual(errors.map(RequestError.isRateLimited), [true, true, true, true, false, false, false, false]);
 	});
@@ -42,23 +42,32 @@ suite('GitHub authorization equality', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const authorization: GitHubAuthorizationContext = {
-		providerId: 'github', sessionId: 'session', accountId: 'account',
-		authorizationServer: 'https://github.com', scopes: ['read:user', 'repo'],
+		providerId: 'github',
+		sessionId: 'session',
+		accountId: 'account',
+		authorizationServer: 'https://github.com',
+		scopes: ['read:user', 'repo']
 	};
 
 	test('ignores scope order without mutating either grant', () => {
 		const first = { ...authorization, scopes: Object.freeze(['repo', 'read:user']) };
 		const second = { ...authorization, scopes: Object.freeze(['read:user', 'repo']) };
-		assert.deepStrictEqual({
-			same: isEqualAuthorization(first, first),
-			equal: isEqualAuthorization(first, second),
-			reversed: isEqualAuthorization(second, first),
-			firstScopes: first.scopes,
-			secondScopes: second.scopes,
-		}, {
-			same: true, equal: true, reversed: true,
-			firstScopes: ['repo', 'read:user'], secondScopes: ['read:user', 'repo'],
-		});
+		assert.deepStrictEqual(
+			{
+				same: isEqualAuthorization(first, first),
+				equal: isEqualAuthorization(first, second),
+				reversed: isEqualAuthorization(second, first),
+				firstScopes: first.scopes,
+				secondScopes: second.scopes
+			},
+			{
+				same: true,
+				equal: true,
+				reversed: true,
+				firstScopes: ['repo', 'read:user'],
+				secondScopes: ['read:user', 'repo']
+			}
+		);
 	});
 
 	test('compares every grant identity field and the complete scope list', () => {
@@ -71,12 +80,15 @@ suite('GitHub authorization equality', () => {
 			{ authorizationServer: undefined },
 			{ scopes: ['read:user'] },
 			{ scopes: ['read:user', 'repo', 'user:email'] },
-			{ scopes: ['read:user', 'workflow'] },
+			{ scopes: ['read:user', 'workflow'] }
 		];
-		assert.deepStrictEqual(changes.map(change => {
-			const other = { ...authorization, ...change };
-			return [isEqualAuthorization(authorization, other), isEqualAuthorization(other, authorization)];
-		}), changes.map(() => [false, false]));
+		assert.deepStrictEqual(
+			changes.map(change => {
+				const other = { ...authorization, ...change };
+				return [isEqualAuthorization(authorization, other), isEqualAuthorization(other, authorization)];
+			}),
+			changes.map(() => [false, false])
+		);
 	});
 
 	test('allows both grants to omit account and issuer provenance', () => {

@@ -12,7 +12,6 @@ import { ICustomizationJobScheduler } from '../../common/agentHostSessionCustomi
  * {@link flush} is called, and the clock advances by {@link msPerTick} per read.
  */
 export class TestCustomizationJobScheduler implements ICustomizationJobScheduler {
-
 	private _time = 0;
 	private readonly _pending: ((deadline?: IdleDeadline) => void)[] = [];
 
@@ -22,7 +21,7 @@ export class TestCustomizationJobScheduler implements ICustomizationJobScheduler
 	/** Reported on the deadline, like an idle callback that fired because its timeout expired. */
 	didTimeout = false;
 
-	constructor(private readonly _msPerTick = 0) { }
+	constructor(private readonly _msPerTick = 0) {}
 
 	get pendingCount(): number {
 		return this._pending.length;

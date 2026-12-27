@@ -14,7 +14,7 @@ export const attachedContextCompletionSortText = '\u0000';
 export const attachedContextCompletionAdditionalTriggerCharacters = [':', '-'] as const;
 
 export function getAttachedContextCompletionSortText(score: number): string {
-	return `${attachedContextCompletionSortText}${(0x7FFFFFFF - score).toString(16).padStart(8, '0')}`;
+	return `${attachedContextCompletionSortText}${(0x7fffffff - score).toString(16).padStart(8, '0')}`;
 }
 
 /**
@@ -38,12 +38,11 @@ export function getPromptSlashCommandFilterText(name: string): string | undefine
 	// Keep the command first to favor its prefix, while reserving room for suffixes in the scorer's window.
 	const room = maxPromptSlashCommandFilterTextLength - commands.length;
 	const lastSuffixLength = wordSuffixes.length ? wordSuffixes[wordSuffixes.length - 1].length + 1 : 0;
-	const roomAfter = (commandStartLength: number) => maxPromptSlashCommandFilterTextLength - Math.max(commandStartLength, maxPromptSlashCommandFilterTextLength / 2);
+	const roomAfter = (commandStartLength: number) =>
+		maxPromptSlashCommandFilterTextLength - Math.max(commandStartLength, maxPromptSlashCommandFilterTextLength / 2);
 	const firstWordLength = command.length - (wordSuffixes.length ? wordSuffixes[0].length - 1 : 0);
 	const commandStartLength = skillStart && roomAfter(firstWordLength) < lastSuffixLength ? skillStart + 1 : firstWordLength;
-	const budget = lastSuffixLength <= room
-		? room
-		: Math.max(roomAfter(commandStartLength), minPromptSlashCommandAliasLength + 1);
+	const budget = lastSuffixLength <= room ? room : Math.max(roomAfter(commandStartLength), minPromptSlashCommandAliasLength + 1);
 	const suffixes = fitPromptSlashCommandAliases(wordSuffixes, budget);
 	const suffixText = suffixes.join(' ');
 	const commandsLength = suffixText ? maxPromptSlashCommandFilterTextLength - suffixText.length - 1 : commands.length;
@@ -75,22 +74,23 @@ function fitPromptSlashCommandAliases(aliases: string[], budget: number): string
 	return [...new Set(kept.map(alias => alias.slice(0, maxAliasLength)))];
 }
 
-export function getAttachedContextCompletionMatch(typedWord: string, leader: string, name: string, kind: string, suggestOptions: InternalSuggestOptions): { filterText: string; score: number } | undefined {
+export function getAttachedContextCompletionMatch(
+	typedWord: string,
+	leader: string,
+	name: string,
+	kind: string,
+	suggestOptions: InternalSuggestOptions
+): { filterText: string; score: number } | undefined {
 	if (!typedWord) {
 		return { filterText: typedWord, score: 0 };
 	}
 
 	const searchableText = `${leader}${name} ${leader}attachment:${name} ${name} ${kind}`;
 	const scoreFn = suggestOptions.filterGraceful ? fuzzyScoreGracefulAggressive : fuzzyScore;
-	const score = scoreFn(
-		typedWord,
-		typedWord.toLowerCase(),
-		0,
-		searchableText,
-		searchableText.toLowerCase(),
-		0,
-		{ ...FuzzyScoreOptions.default, firstMatchCanBeWeak: !suggestOptions.matchOnWordStartOnly }
-	);
+	const score = scoreFn(typedWord, typedWord.toLowerCase(), 0, searchableText, searchableText.toLowerCase(), 0, {
+		...FuzzyScoreOptions.default,
+		firstMatchCanBeWeak: !suggestOptions.matchOnWordStartOnly
+	});
 	return score ? { filterText: typedWord, score: score[0] } : undefined;
 }
 

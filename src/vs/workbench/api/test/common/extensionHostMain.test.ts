@@ -24,22 +24,16 @@ import { ProxyIdentifier, Proxied } from '../../../services/extensions/common/pr
 import { IExtHostApiDeprecationService, NullApiDeprecationService } from '../../common/extHostApiDeprecationService.js';
 import { ExtensionDescriptionRegistry, IActivationEventsReader } from '../../../services/extensions/common/extensionDescriptionRegistry.js';
 
-
 suite('ExtensionHostMain#ErrorHandler - Wrapping prepareStackTrace can cause slowdown and eventual stack overflow #184926 ', function () {
-
 	if (isFirefox || isSafari) {
 		return;
 	}
 
 	const extensionsIndex = TernarySearchTree.forUris<IExtensionDescription>();
-	const mainThreadExtensionsService = new class extends mock<MainThreadExtensionServiceShape>() implements MainThreadErrorsShape {
-		override $onExtensionRuntimeError(extensionId: ExtensionIdentifier, data: SerializedError): void {
-
-		}
-		$onUnexpectedError(err: any | SerializedError): void {
-
-		}
-	};
+	const mainThreadExtensionsService = new (class extends mock<MainThreadExtensionServiceShape>() implements MainThreadErrorsShape {
+		override $onExtensionRuntimeError(extensionId: ExtensionIdentifier, data: SerializedError): void {}
+		$onUnexpectedError(err: any | SerializedError): void {}
+	})();
 
 	const basicActivationEventsReader: IActivationEventsReader = {
 		readActivationEvents: (extensionDescription: IExtensionDescription): string[] => {
@@ -49,39 +43,47 @@ suite('ExtensionHostMain#ErrorHandler - Wrapping prepareStackTrace can cause slo
 
 	const collection = new ServiceCollection(
 		[ILogService, new NullLogService()],
-		[IExtHostTelemetry, new class extends mock<IExtHostTelemetry>() {
-			declare readonly _serviceBrand: undefined;
-			override onExtensionError(extension: ExtensionIdentifier, error: Error): boolean {
-				return true;
-			}
-		}],
-		[IExtHostExtensionService, new class extends mock<IExtHostExtensionService & any>() {
-			declare readonly _serviceBrand: undefined;
-			getExtensionPathIndex() {
-				return new class extends ExtensionPaths {
-					override findSubstr(key: URI): IExtensionDescription | undefined {
-						findSubstrCount++;
-						return nullExtensionDescription;
-					}
-
-				}(extensionsIndex);
-			}
-			getExtensionRegistry() {
-				return new class extends ExtensionDescriptionRegistry {
-					override getExtensionDescription(extensionId: ExtensionIdentifier | string): IExtensionDescription | undefined {
-						return nullExtensionDescription;
-					}
-				}(basicActivationEventsReader, []);
-			}
-		}],
-		[IExtHostRpcService, new class extends mock<IExtHostRpcService>() {
-			declare readonly _serviceBrand: undefined;
-			override getProxy<T>(identifier: ProxyIdentifier<T>): Proxied<T> {
-				// eslint-disable-next-line local/code-no-any-casts
-				return <any>mainThreadExtensionsService;
-			}
-		}],
-		[IExtHostApiDeprecationService, NullApiDeprecationService],
+		[
+			IExtHostTelemetry,
+			new (class extends mock<IExtHostTelemetry>() {
+				declare readonly _serviceBrand: undefined;
+				override onExtensionError(extension: ExtensionIdentifier, error: Error): boolean {
+					return true;
+				}
+			})()
+		],
+		[
+			IExtHostExtensionService,
+			new (class extends mock<IExtHostExtensionService & any>() {
+				declare readonly _serviceBrand: undefined;
+				getExtensionPathIndex() {
+					return new (class extends ExtensionPaths {
+						override findSubstr(key: URI): IExtensionDescription | undefined {
+							findSubstrCount++;
+							return nullExtensionDescription;
+						}
+					})(extensionsIndex);
+				}
+				getExtensionRegistry() {
+					return new (class extends ExtensionDescriptionRegistry {
+						override getExtensionDescription(extensionId: ExtensionIdentifier | string): IExtensionDescription | undefined {
+							return nullExtensionDescription;
+						}
+					})(basicActivationEventsReader, []);
+				}
+			})()
+		],
+		[
+			IExtHostRpcService,
+			new (class extends mock<IExtHostRpcService>() {
+				declare readonly _serviceBrand: undefined;
+				override getProxy<T>(identifier: ProxyIdentifier<T>): Proxied<T> {
+					// eslint-disable-next-line local/code-no-any-casts
+					return <any>mainThreadExtensionsService;
+				}
+			})()
+		],
+		[IExtHostApiDeprecationService, NullApiDeprecationService]
 	);
 
 	const originalPrepareStackTrace = Error.prepareStackTrace;
@@ -110,17 +112,14 @@ suite('ExtensionHostMain#ErrorHandler - Wrapping prepareStackTrace can cause slo
 	});
 
 	test('basics', function () {
-
 		const err = new Error('test1');
 
 		onUnexpectedError(err);
 
 		assert.strictEqual(findSubstrCount, 1);
-
 	});
 
 	test('set/reset prepareStackTrace-callback', function () {
-
 		const original = Error.prepareStackTrace;
 		Error.prepareStackTrace = (_error, _stack) => 'stack';
 		const probeErr = new Error();
@@ -141,7 +140,6 @@ suite('ExtensionHostMain#ErrorHandler - Wrapping prepareStackTrace can cause slo
 	});
 
 	test('wrap prepareStackTrace-callback', function () {
-
 		function do_something_else(params: string) {
 			return params;
 		}
@@ -154,13 +152,11 @@ suite('ExtensionHostMain#ErrorHandler - Wrapping prepareStackTrace can cause slo
 		const stack = probeErr.stack;
 		assert.ok(stack);
 
-
 		onUnexpectedError(probeErr);
 		assert.strictEqual(findSubstrCount, 1);
 	});
 
 	test('prevent rewrapping', function () {
-
 		let do_something_count = 0;
 		function do_something(params: any) {
 			do_something_count++;
@@ -188,16 +184,16 @@ suite('ExtensionHostMain#ErrorHandler - Wrapping prepareStackTrace can cause slo
 		assert.strictEqual(do_something_count, 2);
 	});
 
-
 	suite('https://gist.github.com/thecrypticace/f0f2e182082072efdaf0f8e1537d2cce', function () {
-
 		test('Restored, separate operations', () => {
 			// Actual Test
 			let original;
 
 			// Operation 1
 			original = Error.prepareStackTrace;
-			for (let i = 0; i < 12_500; ++i) { Error.prepareStackTrace = Error.prepareStackTrace; }
+			for (let i = 0; i < 12_500; ++i) {
+				Error.prepareStackTrace = Error.prepareStackTrace;
+			}
 			const err1 = new Error();
 			assert.ok(err1.stack);
 			assert.strictEqual(findSubstrCount, 1);
@@ -205,21 +201,27 @@ suite('ExtensionHostMain#ErrorHandler - Wrapping prepareStackTrace can cause slo
 
 			// Operation 2
 			original = Error.prepareStackTrace;
-			for (let i = 0; i < 12_500; ++i) { Error.prepareStackTrace = Error.prepareStackTrace; }
+			for (let i = 0; i < 12_500; ++i) {
+				Error.prepareStackTrace = Error.prepareStackTrace;
+			}
 			assert.ok(new Error().stack);
 			assert.strictEqual(findSubstrCount, 2);
 			Error.prepareStackTrace = original;
 
 			// Operation 3
 			original = Error.prepareStackTrace;
-			for (let i = 0; i < 12_500; ++i) { Error.prepareStackTrace = Error.prepareStackTrace; }
+			for (let i = 0; i < 12_500; ++i) {
+				Error.prepareStackTrace = Error.prepareStackTrace;
+			}
 			assert.ok(new Error().stack);
 			assert.strictEqual(findSubstrCount, 3);
 			Error.prepareStackTrace = original;
 
 			// Operation 4
 			original = Error.prepareStackTrace;
-			for (let i = 0; i < 12_500; ++i) { Error.prepareStackTrace = Error.prepareStackTrace; }
+			for (let i = 0; i < 12_500; ++i) {
+				Error.prepareStackTrace = Error.prepareStackTrace;
+			}
 			assert.ok(new Error().stack);
 			assert.strictEqual(findSubstrCount, 4);
 			Error.prepareStackTrace = original;
@@ -231,19 +233,27 @@ suite('ExtensionHostMain#ErrorHandler - Wrapping prepareStackTrace can cause slo
 
 		test('Never restored, separate operations', () => {
 			// Operation 1
-			for (let i = 0; i < 12_500; ++i) { Error.prepareStackTrace = Error.prepareStackTrace; }
+			for (let i = 0; i < 12_500; ++i) {
+				Error.prepareStackTrace = Error.prepareStackTrace;
+			}
 			assert.ok(new Error().stack);
 
 			// Operation 2
-			for (let i = 0; i < 12_500; ++i) { Error.prepareStackTrace = Error.prepareStackTrace; }
+			for (let i = 0; i < 12_500; ++i) {
+				Error.prepareStackTrace = Error.prepareStackTrace;
+			}
 			assert.ok(new Error().stack);
 
 			// Operation 3
-			for (let i = 0; i < 12_500; ++i) { Error.prepareStackTrace = Error.prepareStackTrace; }
+			for (let i = 0; i < 12_500; ++i) {
+				Error.prepareStackTrace = Error.prepareStackTrace;
+			}
 			assert.ok(new Error().stack);
 
 			// Operation 4
-			for (let i = 0; i < 12_500; ++i) { Error.prepareStackTrace = Error.prepareStackTrace; }
+			for (let i = 0; i < 12_500; ++i) {
+				Error.prepareStackTrace = Error.prepareStackTrace;
+			}
 			assert.ok(new Error().stack);
 		});
 
@@ -252,7 +262,9 @@ suite('ExtensionHostMain#ErrorHandler - Wrapping prepareStackTrace can cause slo
 			Error.prepareStackTrace = (_, stack) => stack;
 
 			// Operation 1 — more uses of `prepareStackTrace`
-			for (let i = 0; i < 10_000; ++i) { Error.prepareStackTrace = Error.prepareStackTrace; }
+			for (let i = 0; i < 10_000; ++i) {
+				Error.prepareStackTrace = Error.prepareStackTrace;
+			}
 			assert.ok(new Error().stack);
 
 			Error.prepareStackTrace = original;

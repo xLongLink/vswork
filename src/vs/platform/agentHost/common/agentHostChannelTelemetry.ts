@@ -26,12 +26,15 @@ export const enum AgentHostChannelErrorCode {
 	/** A `channel/snapshot` was invalid for the channel. */
 	InvalidSnapshot = 'invalidSnapshot',
 	/** The channel was closed deliberately by its owner. Not reported as a failure. */
-	Closed = 'closed',
+	Closed = 'closed'
 }
 
 /** An error from windowed delivery with a {@link AgentHostChannelErrorCode}. */
 export class AgentHostChannelError extends Error {
-	constructor(readonly code: AgentHostChannelErrorCode, message: string) {
+	constructor(
+		readonly code: AgentHostChannelErrorCode,
+		message: string
+	) {
 		super(message);
 	}
 }
@@ -75,10 +78,23 @@ type AgentHostChannelFailureEvent = {
 };
 
 type AgentHostChannelFailureClassification = {
-	role: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the agent host (`host`) or a client (`client`) detected the failure.' };
-	channelKind: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Coarse kind of the failed windowed channel, such as chat, terminal, or tcp; `control` for the shared control lane.' };
+	role: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Whether the agent host (`host`) or a client (`client`) detected the failure.';
+	};
+	channelKind: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Coarse kind of the failed windowed channel, such as chat, terminal, or tcp; `control` for the shared control lane.';
+	};
 	code: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Bounded reason the windowed delivery failed, or `other`.' };
-	closedTransport: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the failure closed the whole connection rather than resetting only the channel.' };
+	closedTransport: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the failure closed the whole connection rather than resetting only the channel.';
+	};
 	owner: 'connor4312';
 	comment: 'Windowed Agent Host Protocol delivery failures that dropped a connection or channel.';
 };
@@ -89,12 +105,26 @@ type AgentHostChannelFailureClassification = {
  *
  * @param channel The failed channel, or `undefined` for the shared control lane.
  */
-export function reportAgentHostChannelFailure(logService: ILogService, telemetryService: ITelemetryService, role: 'host' | 'client', channel: string | undefined, error: Error, closedTransport: boolean): void {
+export function reportAgentHostChannelFailure(
+	logService: ILogService,
+	telemetryService: ITelemetryService,
+	role: 'host' | 'client',
+	channel: string | undefined,
+	error: Error,
+	closedTransport: boolean
+): void {
 	const code = error instanceof AgentHostChannelError ? error.code : 'other';
 	if (code === AgentHostChannelErrorCode.Closed) {
 		return;
 	}
 	const channelKind = getChannelKind(channel);
-	logService.warn(`[AgentHostChannels] ${channel ?? 'Control lane'} failed (${code}); ${closedTransport ? 'closing the connection' : 'resetting the channel'}: ${error.message}`);
-	telemetryService.publicLog2<AgentHostChannelFailureEvent, AgentHostChannelFailureClassification>('agentHost.channelFailure', { role, channelKind, code, closedTransport });
+	logService.warn(
+		`[AgentHostChannels] ${channel ?? 'Control lane'} failed (${code}); ${closedTransport ? 'closing the connection' : 'resetting the channel'}: ${error.message}`
+	);
+	telemetryService.publicLog2<AgentHostChannelFailureEvent, AgentHostChannelFailureClassification>('agentHost.channelFailure', {
+		role,
+		channelKind,
+		code,
+		closedTransport
+	});
 }

@@ -11,7 +11,7 @@ export class Keychain {
 		private readonly context: vscode.ExtensionContext,
 		private readonly serviceId: string,
 		private readonly Logger: Log
-	) { }
+	) {}
 
 	async setToken(token: string): Promise<void> {
 		try {

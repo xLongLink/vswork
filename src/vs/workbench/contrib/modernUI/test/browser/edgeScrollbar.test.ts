@@ -56,13 +56,33 @@ suite('Floating panel edge scrollbar', () => {
 	function pointerDown(x: number, y: number): PointerEvent {
 		const target = mainWindow.document.elementFromPoint(x, y);
 		assert.ok(target);
-		const event = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: y });
+		const event = new PointerEvent('pointerdown', {
+			bubbles: true,
+			cancelable: true,
+			pointerType: 'mouse',
+			pointerId: 1,
+			button: 0,
+			buttons: 1,
+			clientX: x,
+			clientY: y
+		});
 		target.dispatchEvent(event);
 		return event;
 	}
 
 	function pointer(target: EventTarget, type: 'pointermove' | 'pointerup', x: number, y: number): void {
-		target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: type === 'pointermove' ? 1 : 0, clientX: x, clientY: y }));
+		target.dispatchEvent(
+			new PointerEvent(type, {
+				bubbles: true,
+				cancelable: true,
+				pointerType: 'mouse',
+				pointerId: 1,
+				button: 0,
+				buttons: type === 'pointermove' ? 1 : 0,
+				clientX: x,
+				clientY: y
+			})
+		);
 	}
 
 	function hover(x: number, y: number): void {
@@ -110,7 +130,16 @@ suite('Floating panel edge scrollbar', () => {
 			const y = bounds.top + bounds.height / 2;
 			const x = bounds.left + bounds.width / 2;
 			scrollable.setScrollPosition({ scrollTop: 400 });
-			const direct = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: y });
+			const direct = new PointerEvent('pointerdown', {
+				bubbles: true,
+				cancelable: true,
+				pointerType: 'mouse',
+				pointerId: 1,
+				button: 0,
+				buttons: 1,
+				clientX: x,
+				clientY: y
+			});
 			arrow.dispatchEvent(direct);
 			pointer(arrow, 'pointerup', x, y);
 			const directTop = scrollable.getScrollPosition().scrollTop;
@@ -120,10 +149,13 @@ suite('Floating panel edge scrollbar', () => {
 			pointer(edge.target, 'pointerup', edgeX, y);
 			return { direct: directTop, edge: scrollable.getScrollPosition().scrollTop, handled: edge.defaultPrevented };
 		});
-		assert.deepStrictEqual(results.map(result => ({ matches: result.edge === result.direct, moved: result.direct !== 400, handled: result.handled })), [
-			{ matches: true, moved: true, handled: true },
-			{ matches: true, moved: true, handled: true }
-		]);
+		assert.deepStrictEqual(
+			results.map(result => ({ matches: result.edge === result.direct, moved: result.direct !== 400, handled: result.handled })),
+			[
+				{ matches: true, moved: true, handled: true },
+				{ matches: true, moved: true, handled: true }
+			]
+		);
 	});
 
 	test('repeats an edge arrow press until the pointer is released', async () => {
@@ -142,7 +174,10 @@ suite('Floating panel edge scrollbar', () => {
 		pointer(down.target, 'pointerup', x, y);
 		await timeout(120);
 		const stopped = scrollable.getScrollPosition().scrollTop;
-		assert.deepStrictEqual({ activated: initial > 400, repeated: repeated > initial, stopped: stopped === repeated }, { activated: true, repeated: true, stopped: true });
+		assert.deepStrictEqual(
+			{ activated: initial > 400, repeated: repeated > initial, stopped: stopped === repeated },
+			{ activated: true, repeated: true, stopped: true }
+		);
 	});
 
 	test('does not intercept overlays, disabled scrollbars or non-outer cards', () => {
@@ -169,7 +204,10 @@ suite('Floating panel edge scrollbar', () => {
 		const inset = pointerDown(x, y).defaultPrevented;
 		root.classList.remove('modern-ui');
 		const disabled = pointerDown(x, y).defaultPrevented;
-		assert.deepStrictEqual({ covered, coveredTrack, hidden, inner, inset, disabled }, { covered: false, coveredTrack: false, hidden: false, inner: false, inset: false, disabled: false });
+		assert.deepStrictEqual(
+			{ covered, coveredTrack, hidden, inner, inset, disabled },
+			{ covered: false, coveredTrack: false, hidden: false, inner: false, inset: false, disabled: false }
+		);
 	});
 
 	test('uses the scrollbar track behavior outside the thumb', () => {
@@ -204,12 +242,12 @@ suite('Floating panel edge scrollbar', () => {
 		nested.setScrollDimensions({ width: 364, height: 198, scrollWidth: 364, scrollHeight: 1000 });
 		const overview = append(notebook, $('.notebook-overview-ruler-container'));
 		overview.style.cssText = 'position: absolute; top: 0; right: 0;';
-		const notebookEditor = new class extends mock<INotebookTextDiffEditor>() {
+		const notebookEditor = new (class extends mock<INotebookTextDiffEditor>() {
 			override readonly onDidScroll = Event.None;
 			override delegateVerticalScrollbarPointerDown(event: PointerEvent): void {
 				scrollable.delegateVerticalScrollbarPointerDown(event);
 			}
-		};
+		})();
 		store.add(new NotebookDiffOverviewRuler(notebookEditor, 30, overview, new TestThemeService()));
 		const canvas = overview.querySelector('canvas');
 		assert.ok(canvas);
@@ -237,7 +275,10 @@ suite('Floating panel edge scrollbar', () => {
 		overlay.remove();
 		scrollable.updateOptions({ vertical: ScrollbarVisibility.Hidden });
 		const hidden = pointerDown(x, y).defaultPrevented;
-		assert.deepStrictEqual({ handled: down.defaultPrevented, before, moved: after > before, nestedTop, pageTop, covered, hidden }, { handled: true, before: 0, moved: true, nestedTop: 0, pageTop: 198, covered: false, hidden: false });
+		assert.deepStrictEqual(
+			{ handled: down.defaultPrevented, before, moved: after > before, nestedTop, pageTop, covered, hidden },
+			{ handled: true, before: 0, moved: true, nestedTop: 0, pageTop: 198, covered: false, hidden: false }
+		);
 	});
 
 	test('drags from the compact card border with no left border', () => {
@@ -262,7 +303,7 @@ suite('Floating panel edge scrollbar', () => {
 		const overlay = append(root, $('.overlay'));
 		overlay.style.cssText = 'position: absolute; left: 1px; top: 1px; width: 394px; height: 198px;';
 		overlay.appendChild(scrollableNode);
-		store.add(registerOverlayAnchor(part, { element: overlay, setHidden: () => { } }));
+		store.add(registerOverlayAnchor(part, { element: overlay, setHidden: () => {} }));
 		const bounds = root.getBoundingClientRect();
 		const x = bounds.right - 0.5;
 		const y = bounds.top + 20;
@@ -359,7 +400,10 @@ suite('Floating panel edge scrollbar', () => {
 		await timeout(10);
 		root.dispatchEvent(new PointerEvent('pointerleave', { pointerType: 'mouse' }));
 		const afterWindowLeave = track.classList.contains('invisible');
-		assert.deepStrictEqual({ overEdge, overContent, afterLeave, afterWindowLeave }, { overEdge: true, overContent: true, afterLeave: true, afterWindowLeave: true });
+		assert.deepStrictEqual(
+			{ overEdge, overContent, afterLeave, afterWindowLeave },
+			{ overEdge: true, overContent: true, afterLeave: true, afterWindowLeave: true }
+		);
 	});
 
 	test('does not reveal a hidden scrollbar at the edge', async () => {
@@ -379,7 +423,14 @@ suite('Floating panel edge scrollbar', () => {
 		const editorContainer = append(part, $('div'));
 		editorContainer.style.cssText = 'width: 100%; height: 100%;';
 		const services = createCodeEditorServices(store);
-		const editor = store.add(services.createInstance(CodeEditorWidget, editorContainer, { dimension: { width: 394, height: 198 }, minimap: { enabled: true } }, { contributions: [] }));
+		const editor = store.add(
+			services.createInstance(
+				CodeEditorWidget,
+				editorContainer,
+				{ dimension: { width: 394, height: 198 }, minimap: { enabled: true } },
+				{ contributions: [] }
+			)
+		);
 		editor.setModel(store.add(createTextModel(Array.from({ length: 100 }, (_, i) => `Line ${i}`).join('\n'))));
 		editor.layout({ width: 394, height: 198 });
 		editor.render(true);
@@ -401,21 +452,33 @@ suite('Floating panel edge scrollbar', () => {
 			const editorContainer = append(part, $('div'));
 			editorContainer.style.cssText = 'width: 100%; height: 100%;';
 			const services = new ServiceCollection();
-			services.set(IAccessibilitySignalService, new class extends mock<IAccessibilitySignalService>() { }());
-			services.set(IEditorProgressService, new class extends mock<IEditorProgressService>() {
-				override show() { return emptyProgressRunner; }
-			}());
+			services.set(IAccessibilitySignalService, new (class extends mock<IAccessibilitySignalService>() {})());
+			services.set(
+				IEditorProgressService,
+				new (class extends mock<IEditorProgressService>() {
+					override show() {
+						return emptyProgressRunner;
+					}
+				})()
+			);
 			services.set(IDiffProviderFactoryService, new TestDiffProviderFactoryService());
 			const instantiationService = createCodeEditorServices(store, services);
 			const lines = Array.from({ length: 100 }, (_, i) => `Line ${i}`).join('\n');
 			const original = store.add(instantiateTextModel(instantiationService, lines));
 			const modified = store.add(instantiateTextModel(instantiationService, lines));
-			const editor = store.add(instantiationService.createInstance(DiffEditorWidget, editorContainer, {
-				renderSideBySide,
-				renderOverviewRuler: true,
-				renderGutterMenu: false,
-				useInlineViewWhenSpaceIsLimited: false,
-			}, { originalEditor: { contributions: [] }, modifiedEditor: { contributions: [] } }));
+			const editor = store.add(
+				instantiationService.createInstance(
+					DiffEditorWidget,
+					editorContainer,
+					{
+						renderSideBySide,
+						renderOverviewRuler: true,
+						renderGutterMenu: false,
+						useInlineViewWhenSpaceIsLimited: false
+					},
+					{ originalEditor: { contributions: [] }, modifiedEditor: { contributions: [] } }
+				)
+			);
 			const model = store.add(RefCounted.create(editor.createViewModel({ original, modified })));
 			editor.layout(new Dimension(394, 198));
 			editor.setDiffModel(model);
@@ -438,7 +501,10 @@ suite('Floating panel edge scrollbar', () => {
 				overlay.remove();
 				editor.updateOptions({ scrollbar: { vertical: 'hidden' } });
 				const hidden = pointerDown(x, y).defaultPrevented;
-				assert.deepStrictEqual({ handled: down.defaultPrevented, before, moved: after > before, covered, hidden }, { handled: true, before: 0, moved: true, covered: false, hidden: false });
+				assert.deepStrictEqual(
+					{ handled: down.defaultPrevented, before, moved: after > before, covered, hidden },
+					{ handled: true, before: 0, moved: true, covered: false, hidden: false }
+				);
 			} finally {
 				editor.setDiffModel(null);
 			}

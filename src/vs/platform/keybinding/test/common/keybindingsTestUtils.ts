@@ -44,7 +44,7 @@ export class TestKeybindingService extends AbstractKeybindingService {
 		contextKeyService: IContextKeyService,
 		commandService: ICommandService,
 		notificationService: INotificationService,
-		private readonly _os: OperatingSystem = OS,
+		private readonly _os: OperatingSystem = OS
 	) {
 		super(contextKeyService, commandService, NullTelemetryService, notificationService, new NullLogService());
 		this._resolver = resolver;

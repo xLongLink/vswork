@@ -31,7 +31,13 @@ import { TestInstantiationService } from '../../../../../../../platform/instanti
 import { IKeybindingService } from '../../../../../../../platform/keybinding/common/keybinding.js';
 import { MockKeybindingService } from '../../../../../../../platform/keybinding/test/common/mockKeybindingService.js';
 import { IOpenerService } from '../../../../../../../platform/opener/common/opener.js';
-import { COPILOT_SANDBOX_ENABLED_KEY, COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY, COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY, IManagedSettingsService, NullManagedSettingsService } from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_SANDBOX_ENABLED_KEY,
+	COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY,
+	COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY,
+	IManagedSettingsService,
+	NullManagedSettingsService
+} from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { InMemoryStorageService, IStorageService } from '../../../../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../../../../platform/telemetry/common/telemetryUtils.js';
@@ -43,7 +49,12 @@ import { SessionTypeAvailability } from '../../../../browser/agentSessions/sessi
 import { IChatSessionsService, ResolvedChatSessionsExtensionPoint, SessionType } from '../../../../common/chatSessionsService.js';
 import { ILanguageModelsService } from '../../../../common/languageModels.js';
 import { IChatHarnessSwitchFeedbackSurveyService } from '../../../../browser/feedbackSurvey/chatHarnessSwitchFeedbackSurveyService.js';
-import { createSessionTypePickerAction, getConfiguredSessionTypePickerAvailability, ISessionTypeItem, SessionTypePickerActionItem } from '../../../../browser/widget/input/sessionTargetPickerActionItem.js';
+import {
+	createSessionTypePickerAction,
+	getConfiguredSessionTypePickerAvailability,
+	ISessionTypeItem,
+	SessionTypePickerActionItem
+} from '../../../../browser/widget/input/sessionTargetPickerActionItem.js';
 import { ChatConfiguration, CopilotHarnessIntroductionMode } from '../../../../common/constants.js';
 import { ILocalChatAvailabilityService } from '../../../../common/localChatAvailability.js';
 
@@ -53,7 +64,7 @@ const baseAction: IAction = {
 	tooltip: '',
 	class: undefined,
 	enabled: true,
-	run: async () => { },
+	run: async () => {}
 };
 
 function createCodexItem(type: AgentSessionProviders.Codex | AgentSessionProviders.AgentHostCodex): ISessionTypeItem {
@@ -61,13 +72,13 @@ function createCodexItem(type: AgentSessionProviders.Codex | AgentSessionProvide
 		type,
 		label: 'Codex',
 		hoverDescription: getAgentSessionProviderDescription(type),
-		commandId: `open.${type}`,
+		commandId: `open.${type}`
 	};
 }
 
 function getMarkdownValue(value: string | IMarkdownString | HTMLElement | (() => HTMLElement) | undefined): string | undefined {
 	const resolved = typeof value === 'function' ? value() : value;
-	return typeof resolved === 'string' ? resolved : resolved instanceof HTMLElement ? resolved.textContent ?? undefined : resolved?.value;
+	return typeof resolved === 'string' ? resolved : resolved instanceof HTMLElement ? (resolved.textContent ?? undefined) : resolved?.value;
 }
 
 interface IAvailabilityInputs {
@@ -79,11 +90,9 @@ interface IAvailabilityInputs {
 
 /** Availability for a harness that needs its own models and has none. */
 function getAvailability({ type, requiresCopilotSignIn, entitlement = ChatEntitlement.Unknown }: IAvailabilityInputs): SessionTypeAvailability {
-	const chatSessionsService = new class extends mock<IChatSessionsService>() {
+	const chatSessionsService = new (class extends mock<IChatSessionsService>() {
 		override getChatSessionContribution(candidate: string): ResolvedChatSessionsExtensionPoint | undefined {
-			return candidate === type
-				? { type, name: type, displayName: type, description: '', icon: undefined }
-				: undefined;
+			return candidate === type ? { type, name: type, displayName: type, description: '', icon: undefined } : undefined;
 		}
 		override requiresCopilotSignInForSessionType(): boolean {
 			return requiresCopilotSignIn;
@@ -94,8 +103,8 @@ function getAvailability({ type, requiresCopilotSignIn, entitlement = ChatEntitl
 		override requiresCustomModelsForSessionType(): boolean {
 			return true;
 		}
-	}();
-	const entitlementService = new class extends mock<IChatEntitlementService>() {
+	})();
+	const entitlementService = new (class extends mock<IChatEntitlementService>() {
 		override get entitlement(): ChatEntitlement {
 			return entitlement;
 		}
@@ -105,12 +114,12 @@ function getAvailability({ type, requiresCopilotSignIn, entitlement = ChatEntitl
 		override get clientByokEnabled(): boolean {
 			return false;
 		}
-	}();
-	const languageModelsService = new class extends mock<ILanguageModelsService>() {
+	})();
+	const languageModelsService = new (class extends mock<ILanguageModelsService>() {
 		override getLanguageModelIds(): string[] {
 			return [];
 		}
-	}();
+	})();
 
 	return getConfiguredSessionTypePickerAvailability(
 		type,
@@ -118,7 +127,7 @@ function getAvailability({ type, requiresCopilotSignIn, entitlement = ChatEntitl
 		chatSessionsService,
 		entitlementService,
 		languageModelsService,
-		new NullManagedSettingsService(),
+		new NullManagedSettingsService()
 	);
 }
 
@@ -136,25 +145,53 @@ suite('SessionTypePickerActionItem', () => {
 			instantiation.stub(IKeybindingService, new MockKeybindingService());
 			instantiation.stub(IHoverService, NullHoverService);
 			instantiation.stub(IOpenerService, {
-				open: async resource => { opened.push(resource.toString()); return true; },
+				open: async resource => {
+					opened.push(resource.toString());
+					return true;
+				}
 			});
 			let selections = 0;
 			let hides = 0;
 			const action = createSessionTypePickerAction(
 				baseAction,
 				{ type: AgentSessionProviders.Local, label: 'Local', hoverDescription: '', commandId: 'open.local' },
-				AgentSessionProviders.AgentHostCopilot, SessionTypeAvailability.DisabledByPolicy, true,
-				{ label: 'Agent Types', order: 1 }, undefined, Codicon.vm, () => { selections++; },
+				AgentSessionProviders.AgentHostCopilot,
+				SessionTypeAvailability.DisabledByPolicy,
+				true,
+				{ label: 'Agent Types', order: 1 },
+				undefined,
+				Codicon.vm,
+				() => {
+					selections++;
+				}
 			);
-			const widget = store.add(instantiation.createInstance(
-				ActionListWidget<IActionWidgetDropdownAction>, 'policyHelpTest', false,
-				[{
-					kind: ActionListItemKind.Action, item: action, label: action.label,
-					disabled: !action.enabled, description: action.description, ariaDescription: action.ariaDescription,
-				}],
-				{ onHide: () => { hides++; }, onSelect: () => { selections++; } },
-				undefined, undefined,
-			));
+			const widget = store.add(
+				instantiation.createInstance(
+					ActionListWidget<IActionWidgetDropdownAction>,
+					'policyHelpTest',
+					false,
+					[
+						{
+							kind: ActionListItemKind.Action,
+							item: action,
+							label: action.label,
+							disabled: !action.enabled,
+							description: action.description,
+							ariaDescription: action.ariaDescription
+						}
+					],
+					{
+						onHide: () => {
+							hides++;
+						},
+						onSelect: () => {
+							selections++;
+						}
+					},
+					undefined,
+					undefined
+				)
+			);
 			document.body.appendChild(widget.domNode);
 			store.add(toDisposable(() => widget.domNode.remove()));
 			widget.layout(24, 400);
@@ -166,14 +203,26 @@ suite('SessionTypePickerActionItem', () => {
 			} else {
 				link.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', keyCode: 13, bubbles: true, cancelable: true }));
 			}
-			assert.deepStrictEqual({
-				opened, selections, hides, text: link.textContent,
-				tabIndex: link.tabIndex, focused: document.activeElement === link,
-				disabled: widget.domNode.querySelector('.monaco-list-row')?.classList.contains('option-disabled'),
-			}, {
-				opened: ['https://aka.ms/vscode-copilot-harness-policy'], selections: 0, hides: 0,
-				text: 'Learn why', tabIndex: 0, focused: true, disabled: true,
-			});
+			assert.deepStrictEqual(
+				{
+					opened,
+					selections,
+					hides,
+					text: link.textContent,
+					tabIndex: link.tabIndex,
+					focused: document.activeElement === link,
+					disabled: widget.domNode.querySelector('.monaco-list-row')?.classList.contains('option-disabled')
+				},
+				{
+					opened: ['https://aka.ms/vscode-copilot-harness-policy'],
+					selections: 0,
+					hides: 0,
+					text: 'Learn why',
+					tabIndex: 0,
+					focused: true,
+					disabled: true
+				}
+			);
 		});
 	}
 
@@ -181,11 +230,15 @@ suite('SessionTypePickerActionItem', () => {
 		const instantiation = store.add(new TestInstantiationService());
 		const changed = store.add(new Emitter<void>());
 		let settings: ManagedSettingsData = {};
-		const managedSettings = new class extends NullManagedSettingsService {
+		const managedSettings = new (class extends NullManagedSettingsService {
 			override readonly onDidChangeManagedSettings = changed.event;
-			override getManagedSettings() { return settings; }
-			override getManagedSettingValue(key: string) { return settings[key]; }
-		}();
+			override getManagedSettings() {
+				return settings;
+			}
+			override getManagedSettingValue(key: string) {
+				return settings[key];
+			}
+		})();
 		const configuration = new TestConfigurationService({ [ChatConfiguration.EditorLocalAgentEnabled]: localEnabled });
 		store.add(configuration.onDidChangeConfigurationEmitter);
 		instantiation.stub(IConfigurationService, configuration);
@@ -194,54 +247,82 @@ suite('SessionTypePickerActionItem', () => {
 		instantiation.stub(IAgentHostEnablementService, {
 			enabled: constObservable(hostAvailable),
 			managedSandboxEnforced: observableFromEvent(changed.event, () => settings[COPILOT_SANDBOX_ENABLED_KEY] === true),
-			managedSandboxAllowsBypass: constObservable(false),
+			managedSandboxAllowsBypass: constObservable(false)
 		});
 		instantiation.stub(ILocalChatAvailabilityService, upcastPartial<ILocalChatAvailabilityService>({ hidden: constObservable(false) }));
-		const sessions = new class extends mock<IChatSessionsService>() {
+		const sessions = new (class extends mock<IChatSessionsService>() {
 			override readonly onDidChangeAvailability = Event.None;
 			override getAllChatSessionContributions(): ResolvedChatSessionsExtensionPoint[] {
 				return [{ type: SessionType.AgentHostCopilot, name: 'Copilot', displayName: 'Copilot', description: '', icon: Codicon.copilot }];
 			}
-			override getChatSessionContribution(type: string) { return this.getAllChatSessionContributions().find(contribution => contribution.type === type); }
-			override requiresCopilotSignInForSessionType() { return false; }
-			override supportsAutoModelForSessionType() { return true; }
-		}();
+			override getChatSessionContribution(type: string) {
+				return this.getAllChatSessionContributions().find(contribution => contribution.type === type);
+			}
+			override requiresCopilotSignInForSessionType() {
+				return false;
+			}
+			override supportsAutoModelForSessionType() {
+				return true;
+			}
+		})();
 		instantiation.stub(IChatSessionsService, sessions);
 		let local: Pick<IActionListItem<never>, 'label' | 'disabled' | 'description' | 'ariaDescription' | 'hover'> | undefined;
 		let selectLocal: () => void = () => assert.fail('Picker has not opened');
-		instantiation.stub(IActionWidgetService, new class extends mock<IActionWidgetService>() {
-			override show<T>(_user: string, _supportsPreview: boolean, items: readonly IActionListItem<T>[], delegate: IActionListDelegate<T>): void {
-				const item = items.find(item => item.label === 'Local');
-				local = item;
-				selectLocal = () => {
-					assert.ok(item?.item);
-					delegate.onSelect(item.item);
-				};
-			}
-			override hide(): void { }
-		}());
+		instantiation.stub(
+			IActionWidgetService,
+			new (class extends mock<IActionWidgetService>() {
+				override show<T>(_user: string, _supportsPreview: boolean, items: readonly IActionListItem<T>[], delegate: IActionListDelegate<T>): void {
+					const item = items.find(item => item.label === 'Local');
+					local = item;
+					selectLocal = () => {
+						assert.ok(item?.item);
+						delegate.onSelect(item.item);
+					};
+				}
+				override hide(): void {}
+			})()
+		);
 		const commands: string[] = [];
-		instantiation.stub(ICommandService, { executeCommand: async id => { commands.push(id); return undefined; } });
+		instantiation.stub(ICommandService, {
+			executeCommand: async id => {
+				commands.push(id);
+				return undefined;
+			}
+		});
 		instantiation.stub(IKeybindingService, new MockKeybindingService());
-		instantiation.stub(IOpenerService, new class extends mock<IOpenerService>() { }());
+		instantiation.stub(IOpenerService, new (class extends mock<IOpenerService>() {})());
 		instantiation.stub(ITelemetryService, NullTelemetryService);
 		instantiation.stub(IStorageService, store.add(new InMemoryStorageService()));
 		instantiation.stub(IWorkspaceContextService, new TestContextService());
 		instantiation.stub(IChatEntitlementService, new TestChatEntitlementService());
 		instantiation.stub(ILanguageModelsService, { getLanguageModelIds: () => [] });
-		instantiation.stub(IChatHarnessSwitchFeedbackSurveyService, { prompt: () => { } });
+		instantiation.stub(IChatHarnessSwitchFeedbackSurveyService, { prompt: () => {} });
 		const action = instantiation.createInstance(MenuItemAction, { id: 'test.harnessPicker', title: 'Harness' }, undefined, undefined, undefined, undefined);
-		const picker = store.add(instantiation.createInstance(SessionTypePickerActionItem, action, position, {
-			getActiveSessionProvider: () => AgentSessionProviders.AgentHostCopilot,
-		}, { compact: constObservable(false) }, URI.parse('vscode-chat-input://policy-test')));
+		const picker = store.add(
+			instantiation.createInstance(
+				SessionTypePickerActionItem,
+				action,
+				position,
+				{
+					getActiveSessionProvider: () => AgentSessionProviders.AgentHostCopilot
+				},
+				{ compact: constObservable(false) },
+				URI.parse('vscode-chat-input://policy-test')
+			)
+		);
 		const container = dom.append(document.body, dom.$('.action-item'));
 		store.add(toDisposable(() => container.remove()));
 		picker.render(container);
 		return {
-			picker, configuration, commands,
+			picker,
+			configuration,
+			commands,
 			getLocal: () => local,
 			selectLocal: () => selectLocal(),
-			setManagedSettings: (values: ManagedSettingsData) => { settings = values; changed.fire(); },
+			setManagedSettings: (values: ManagedSettingsData) => {
+				settings = values;
+				changed.fire();
+			}
 		};
 	}
 
@@ -256,7 +337,7 @@ suite('SessionTypePickerActionItem', () => {
 					{ 'permissions.deny': 'invalid' },
 					{ [COPILOT_SANDBOX_ENABLED_KEY]: true },
 					{ [COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY]: false },
-					{ [COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY]: false, [COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY]: true },
+					{ [COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY]: false, [COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY]: true }
 				];
 				for (const settings of policies) {
 					fixture.setManagedSettings(settings);
@@ -264,23 +345,31 @@ suite('SessionTypePickerActionItem', () => {
 					const local = fixture.getLocal();
 					fixture.selectLocal();
 					snapshots.push({
-						label: local?.label, disabled: local?.disabled,
+						label: local?.label,
+						disabled: local?.disabled,
 						description: getMarkdownValue(local?.description),
 						hover: getMarkdownValue(local?.hover?.content),
-						ariaDescription: local?.ariaDescription,
+						ariaDescription: local?.ariaDescription
 					});
 				}
 				fixture.setManagedSettings({});
 				fixture.picker.show();
 				fixture.selectLocal();
-				assert.deepStrictEqual({ snapshots, removed: fixture.getLocal()?.disabled, commands: fixture.commands }, {
-					snapshots: Array.from({ length: 6 }, () => ({
-						label: 'Local', disabled: true, description: '$(briefcase) Disabled by your organization · [Learn why](https://aka.ms/vscode-copilot-harness-policy)',
-						hover: 'Your organization requires the Copilot harness. [Learn why Local is disabled](https://aka.ms/vscode-copilot-harness-policy).',
-						ariaDescription: 'Disabled by your organization · Learn why. Your organization requires the Copilot harness. Learn why Local is disabled.',
-					})),
-					removed: false, commands: ['workbench.action.chat.openNewChatSessionInPlace.local'],
-				});
+				assert.deepStrictEqual(
+					{ snapshots, removed: fixture.getLocal()?.disabled, commands: fixture.commands },
+					{
+						snapshots: Array.from({ length: 6 }, () => ({
+							label: 'Local',
+							disabled: true,
+							description: '$(briefcase) Disabled by your organization · [Learn why](https://aka.ms/vscode-copilot-harness-policy)',
+							hover: 'Your organization requires the Copilot harness. [Learn why Local is disabled](https://aka.ms/vscode-copilot-harness-policy).',
+							ariaDescription:
+								'Disabled by your organization · Learn why. Your organization requires the Copilot harness. Learn why Local is disabled.'
+						})),
+						removed: false,
+						commands: ['workbench.action.chat.openNewChatSessionInPlace.local']
+					}
+				);
 			});
 		}
 	}
@@ -306,7 +395,10 @@ suite('SessionTypePickerActionItem', () => {
 		await fixture.configuration.setUserConfiguration(ChatConfiguration.EditorLocalAgentEnabled, true);
 		fixture.setManagedSettings({ 'permissions.deny': '["Shell"]', [COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY]: true });
 		fixture.picker.show();
-		assert.deepStrictEqual({ hidden, disabled, hiddenAgain, escaped: fixture.getLocal()?.disabled }, { hidden: true, disabled: true, hiddenAgain: true, escaped: false });
+		assert.deepStrictEqual(
+			{ hidden, disabled, hiddenAgain, escaped: fixture.getLocal()?.disabled },
+			{ hidden: true, disabled: true, hiddenAgain: true, escaped: false }
+		);
 	});
 
 	test('empty deny and other managed permission or sandbox settings keep Local selectable', () => {
@@ -316,7 +408,7 @@ suite('SessionTypePickerActionItem', () => {
 			{ 'permissions.ask': '["Shell"]' },
 			{ 'permissions.allow': '["Shell"]' },
 			{ 'permissions.defaultMode': 'manual', 'permissions.disableBypassPermissionsMode': 'disable' },
-			{ 'sandbox.enabled': false, 'sandbox.allowBypass': false, 'sandbox.sandboxMcpServers': true },
+			{ 'sandbox.enabled': false, 'sandbox.allowBypass': false, 'sandbox.sandboxMcpServers': true }
 		];
 		const disabled = policies.map(settings => {
 			fixture.setManagedSettings({ 'permissions.deny': '["Shell"]' });
@@ -325,10 +417,13 @@ suite('SessionTypePickerActionItem', () => {
 			fixture.selectLocal();
 			return fixture.getLocal()?.disabled;
 		});
-		assert.deepStrictEqual({ disabled, commands: fixture.commands }, {
-			disabled: policies.map(() => false),
-			commands: policies.map(() => 'workbench.action.chat.openNewChatSessionInPlace.local'),
-		});
+		assert.deepStrictEqual(
+			{ disabled, commands: fixture.commands },
+			{
+				disabled: policies.map(() => false),
+				commands: policies.map(() => 'workbench.action.chat.openNewChatSessionInPlace.local')
+			}
+		);
 	});
 
 	test('selects an offered harness as if the user picked it', () => {
@@ -336,33 +431,57 @@ suite('SessionTypePickerActionItem', () => {
 		const results = {
 			current: fixture.picker.selectSessionType(AgentSessionProviders.AgentHostCopilot),
 			notOffered: fixture.picker.selectSessionType(AgentSessionProviders.AgentHostClaude),
-			local: fixture.picker.selectSessionType(AgentSessionProviders.Local),
+			local: fixture.picker.selectSessionType(AgentSessionProviders.Local)
 		};
 		fixture.setManagedSettings({ 'permissions.deny': '["Shell"]' });
-		assert.deepStrictEqual({ ...results, disabledByPolicy: fixture.picker.selectSessionType(AgentSessionProviders.Local), commands: fixture.commands }, {
-			current: 'selected', notOffered: undefined, local: 'switched', disabledByPolicy: undefined,
-			commands: ['workbench.action.chat.openNewChatSessionInPlace.local'],
-		});
+		assert.deepStrictEqual(
+			{ ...results, disabledByPolicy: fixture.picker.selectSessionType(AgentSessionProviders.Local), commands: fixture.commands },
+			{
+				current: 'selected',
+				notOffered: undefined,
+				local: 'switched',
+				disabledByPolicy: undefined,
+				commands: ['workbench.action.chat.openNewChatSessionInPlace.local']
+			}
+		);
 	});
 
 	test('keeps Cloud as a harness choice without nested creation controls', async () => {
 		let selected = false;
 		const item: ISessionTypeItem = {
-			type: AgentSessionProviders.Cloud, label: 'Cloud', hoverDescription: '', commandId: 'open.cloud',
+			type: AgentSessionProviders.Cloud,
+			label: 'Cloud',
+			hoverDescription: '',
+			commandId: 'open.cloud'
 		};
 		const action = createSessionTypePickerAction(
-			baseAction, item, AgentSessionProviders.Cloud, SessionTypeAvailability.Available, true,
-			{ label: 'Agent Types', order: 1 }, undefined, Codicon.cloud, () => { selected = true; },
+			baseAction,
+			item,
+			AgentSessionProviders.Cloud,
+			SessionTypeAvailability.Available,
+			true,
+			{ label: 'Agent Types', order: 1 },
+			undefined,
+			Codicon.cloud,
+			() => {
+				selected = true;
+			}
 		);
 		await action.run();
-		assert.deepStrictEqual({
-			label: action.label,
-			selected,
-			inlineToggle: action.inlineToggle,
-			standaloneToggle: action.standaloneToggle,
-		}, {
-			label: 'Cloud', selected: true, inlineToggle: undefined, standaloneToggle: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				label: action.label,
+				selected,
+				inlineToggle: action.inlineToggle,
+				standaloneToggle: action.standaloneToggle
+			},
+			{
+				label: 'Cloud',
+				selected: true,
+				inlineToggle: undefined,
+				standaloneToggle: undefined
+			}
+		);
 	});
 
 	test('applies signed-out Agent Host availability in editor chat', () => {
@@ -380,137 +499,160 @@ suite('SessionTypePickerActionItem', () => {
 			{ label: 'Other', order: 2 },
 			undefined,
 			Codicon.openai,
-			() => { },
+			() => {}
 		);
 
-		assert.deepStrictEqual({
-			label: action.label,
-			checked: action.checked,
-			enabled: action.enabled,
-			description: getMarkdownValue(action.description),
-			ariaDescription: action.ariaDescription,
-			hover: getMarkdownValue(action.hover?.content),
-		}, {
-			label: 'Codex',
-			checked: true,
-			enabled: true,
-			description: undefined,
-			ariaDescription: 'Open a new Codex session using the Codex extension from OpenAI. Codex sessions can be managed from the chat sessions view.',
-			hover: 'Open a new Codex session using the Codex extension from OpenAI. Codex sessions can be managed from the chat sessions view.',
-		});
+		assert.deepStrictEqual(
+			{
+				label: action.label,
+				checked: action.checked,
+				enabled: action.enabled,
+				description: getMarkdownValue(action.description),
+				ariaDescription: action.ariaDescription,
+				hover: getMarkdownValue(action.hover?.content)
+			},
+			{
+				label: 'Codex',
+				checked: true,
+				enabled: true,
+				description: undefined,
+				ariaDescription: 'Open a new Codex session using the Codex extension from OpenAI. Codex sessions can be managed from the chat sessions view.',
+				hover: 'Open a new Codex session using the Codex extension from OpenAI. Codex sessions can be managed from the chat sessions view.'
+			}
+		);
 	});
 
 	test('reports categorized switches away from the Copilot harness', () => {
 		const events: { readonly name: string; readonly data: unknown }[] = [];
 		let selected: AgentSessionTarget = AgentSessionProviders.AgentHostCopilot;
-		const run = Reflect.get(SessionTypePickerActionItem.prototype, '_run') as (this: {
-			_getSelectedSessionType(): AgentSessionTarget;
-			_getDefaultSessionType(): AgentSessionTarget;
-			_reportCopilotHarnessTargetChanged(target: AgentSessionTarget): void;
-			_promptForCopilotToLocalSwitch(previousTarget: AgentSessionTarget, target: AgentSessionTarget): void;
-			readonly chatSessionsService: IChatSessionsService;
-			readonly configurationService: IConfigurationService;
-			readonly telemetryService: Pick<ITelemetryService, 'publicLog2'>;
-			readonly chatSessionPosition: 'sidebar' | 'editor';
-			readonly _isSessionsWindow: boolean;
-			readonly delegate: { getSessionResource(): URI; setActiveSessionProvider(provider: AgentSessionTarget): void };
-			readonly element: undefined;
-		}, item: ISessionTypeItem) => void;
+		const run = Reflect.get(SessionTypePickerActionItem.prototype, '_run') as (
+			this: {
+				_getSelectedSessionType(): AgentSessionTarget;
+				_getDefaultSessionType(): AgentSessionTarget;
+				_reportCopilotHarnessTargetChanged(target: AgentSessionTarget): void;
+				_promptForCopilotToLocalSwitch(previousTarget: AgentSessionTarget, target: AgentSessionTarget): void;
+				readonly chatSessionsService: IChatSessionsService;
+				readonly configurationService: IConfigurationService;
+				readonly telemetryService: Pick<ITelemetryService, 'publicLog2'>;
+				readonly chatSessionPosition: 'sidebar' | 'editor';
+				readonly _isSessionsWindow: boolean;
+				readonly delegate: { getSessionResource(): URI; setActiveSessionProvider(provider: AgentSessionTarget): void };
+				readonly element: undefined;
+			},
+			item: ISessionTypeItem
+		) => void;
 		const harness = {
 			_getSelectedSessionType: () => selected,
 			_getDefaultSessionType: () => AgentSessionProviders.AgentHostCopilot,
 			_reportCopilotHarnessTargetChanged: Reflect.get(SessionTypePickerActionItem.prototype, '_reportCopilotHarnessTargetChanged'),
 			_promptForCopilotToLocalSwitch: Reflect.get(SessionTypePickerActionItem.prototype, '_promptForCopilotToLocalSwitch'),
-			chatSessionsService: new class extends mock<IChatSessionsService>() {
+			chatSessionsService: new (class extends mock<IChatSessionsService>() {
 				override getChatSessionContribution(): undefined {
 					return undefined;
 				}
-			}(),
+			})(),
 			configurationService: new TestConfigurationService({
-				'chat.copilotHarnessIntroduction.mode': CopilotHarnessIntroductionMode.AfterRequest,
+				'chat.copilotHarnessIntroduction.mode': CopilotHarnessIntroductionMode.AfterRequest
 			}),
 			telemetryService: {
 				publicLog2: (name?: string, data?: unknown) => {
 					if (name) {
 						events.push({ name, data });
 					}
-				},
+				}
 			},
 			chatSessionPosition: 'sidebar' as const,
 			_isSessionsWindow: true,
 			delegate: {
 				getSessionResource: () => URI.from({ scheme: SessionType.AgentHostCopilot, path: '/untitled-draft' }),
-				setActiveSessionProvider: (provider: AgentSessionTarget) => { selected = provider; },
+				setActiveSessionProvider: (provider: AgentSessionTarget) => {
+					selected = provider;
+				}
 			},
-			element: undefined,
+			element: undefined
 		};
 
 		run.call(harness, {
 			type: AgentSessionProviders.AgentHostClaude,
 			label: 'Claude',
 			hoverDescription: '',
-			commandId: 'open.claude',
+			commandId: 'open.claude'
 		});
 		run.call(harness, createCodexItem(AgentSessionProviders.AgentHostCodex));
 
-		assert.deepStrictEqual({ selected, events }, {
-			selected: AgentSessionProviders.AgentHostCodex,
-			events: [{
-				name: 'copilotHarnessTargetChanged',
-				data: {
-					mode: CopilotHarnessIntroductionMode.AfterRequest,
-					fromHarness: 'copilot',
-					toHarness: 'claude',
-					surface: 'sidebar',
-					chatSessionId: 'agent-host-copilotcli:/untitled-draft',
-					sessionType: SessionType.AgentHostCopilot,
-					harness: undefined,
-				},
-			}],
-		});
+		assert.deepStrictEqual(
+			{ selected, events },
+			{
+				selected: AgentSessionProviders.AgentHostCodex,
+				events: [
+					{
+						name: 'copilotHarnessTargetChanged',
+						data: {
+							mode: CopilotHarnessIntroductionMode.AfterRequest,
+							fromHarness: 'copilot',
+							toHarness: 'claude',
+							surface: 'sidebar',
+							chatSessionId: 'agent-host-copilotcli:/untitled-draft',
+							sessionType: SessionType.AgentHostCopilot,
+							harness: undefined
+						}
+					}
+				]
+			}
+		);
 	});
 
 	test('prompts for feedback when switching from Copilot to Local', () => {
 		const prompts: { readonly inputUri: string; readonly context: unknown }[] = [];
 		const inputUri = URI.parse('vscode-chat-input://input-1');
-		const prompt = Reflect.get(SessionTypePickerActionItem.prototype, '_promptForCopilotToLocalSwitch') as (this: {
-			readonly chatSessionsService: IChatSessionsService;
-			readonly configurationService: IConfigurationService;
-			readonly harnessSwitchFeedbackSurveyService: { prompt(inputUri: URI, context: unknown): void };
-			readonly inputUri: URI;
-			readonly chatSessionPosition: 'sidebar' | 'editor';
-			readonly delegate: { getSessionResource(): URI };
-		}, previousTarget: AgentSessionTarget, target: AgentSessionTarget) => void;
+		const prompt = Reflect.get(SessionTypePickerActionItem.prototype, '_promptForCopilotToLocalSwitch') as (
+			this: {
+				readonly chatSessionsService: IChatSessionsService;
+				readonly configurationService: IConfigurationService;
+				readonly harnessSwitchFeedbackSurveyService: { prompt(inputUri: URI, context: unknown): void };
+				readonly inputUri: URI;
+				readonly chatSessionPosition: 'sidebar' | 'editor';
+				readonly delegate: { getSessionResource(): URI };
+			},
+			previousTarget: AgentSessionTarget,
+			target: AgentSessionTarget
+		) => void;
 
-		prompt.call({
-			chatSessionsService: new class extends mock<IChatSessionsService>() {
-				override getChatSessionContribution(): undefined {
-					return undefined;
+		prompt.call(
+			{
+				chatSessionsService: new (class extends mock<IChatSessionsService>() {
+					override getChatSessionContribution(): undefined {
+						return undefined;
+					}
+				})(),
+				configurationService: new TestConfigurationService({
+					'chat.copilotHarnessIntroduction.mode': CopilotHarnessIntroductionMode.AfterRequest
+				}),
+				harnessSwitchFeedbackSurveyService: {
+					prompt: (surveyInputUri, context) => prompts.push({ inputUri: surveyInputUri.toString(), context })
+				},
+				inputUri,
+				chatSessionPosition: 'editor',
+				delegate: {
+					getSessionResource: () => URI.from({ scheme: SessionType.AgentHostCopilot, path: '/untitled-draft' })
 				}
-			}(),
-			configurationService: new TestConfigurationService({
-				'chat.copilotHarnessIntroduction.mode': CopilotHarnessIntroductionMode.AfterRequest,
-			}),
-			harnessSwitchFeedbackSurveyService: {
-				prompt: (surveyInputUri, context) => prompts.push({ inputUri: surveyInputUri.toString(), context }),
 			},
-			inputUri,
-			chatSessionPosition: 'editor',
-			delegate: {
-				getSessionResource: () => URI.from({ scheme: SessionType.AgentHostCopilot, path: '/untitled-draft' }),
-			},
-		}, AgentSessionProviders.AgentHostCopilot, AgentSessionProviders.Local);
+			AgentSessionProviders.AgentHostCopilot,
+			AgentSessionProviders.Local
+		);
 
-		assert.deepStrictEqual(prompts, [{
-			inputUri: inputUri.toString(),
-			context: {
-				mode: CopilotHarnessIntroductionMode.AfterRequest,
-				surface: 'editor',
-				chatSessionId: 'agent-host-copilotcli:/untitled-draft',
-				sessionType: SessionType.AgentHostCopilot,
-				harness: undefined,
-			},
-		}]);
+		assert.deepStrictEqual(prompts, [
+			{
+				inputUri: inputUri.toString(),
+				context: {
+					mode: CopilotHarnessIntroductionMode.AfterRequest,
+					surface: 'editor',
+					chatSessionId: 'agent-host-copilotcli:/untitled-draft',
+					sessionType: SessionType.AgentHostCopilot,
+					harness: undefined
+				}
+			}
+		]);
 	});
 
 	test('creates plain accessible text for an unavailable Codex action', () => {
@@ -524,23 +666,26 @@ suite('SessionTypePickerActionItem', () => {
 			{ label: 'Other', order: 2 },
 			undefined,
 			Codicon.openai,
-			() => { },
+			() => {}
 		);
 
-		assert.deepStrictEqual({
-			label: action.label,
-			checked: action.checked,
-			enabled: action.enabled,
-			description: getMarkdownValue(action.description),
-			ariaDescription: action.ariaDescription,
-			hover: getMarkdownValue(action.hover?.content),
-		}, {
-			label: 'Codex',
-			checked: false,
-			enabled: false,
-			description: '[Sign in](command:workbench.action.chat.triggerSetup)',
-			ariaDescription: 'Sign in. Sign in to GitHub Copilot to use this agent.',
-			hover: '[Sign in to GitHub Copilot](command:workbench.action.chat.triggerSetup) to use this agent.',
-		});
+		assert.deepStrictEqual(
+			{
+				label: action.label,
+				checked: action.checked,
+				enabled: action.enabled,
+				description: getMarkdownValue(action.description),
+				ariaDescription: action.ariaDescription,
+				hover: getMarkdownValue(action.hover?.content)
+			},
+			{
+				label: 'Codex',
+				checked: false,
+				enabled: false,
+				description: '[Sign in](command:workbench.action.chat.triggerSetup)',
+				ariaDescription: 'Sign in. Sign in to GitHub Copilot to use this agent.',
+				hover: '[Sign in to GitHub Copilot](command:workbench.action.chat.triggerSetup) to use this agent.'
+			}
+		);
 	});
 });

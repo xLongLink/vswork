@@ -17,5 +17,5 @@ export const CHAT_GITHUB_ENVIRONMENT_AUTOMATIONS_ENABLED_SETTING = 'chat.automat
 /** Context key mirroring {@link CHAT_AUTOMATIONS_ENABLED_SETTING}, for `when` clauses on menus/commands. */
 export const ChatAutomationsEnabledContext = new RawContextKey<boolean>('chatAutomationsEnabled', false, {
 	type: 'boolean',
-	description: 'True when the chat Automations feature is enabled via the chat.automations.enabled setting.',
+	description: 'True when the chat Automations feature is enabled via the chat.automations.enabled setting.'
 });

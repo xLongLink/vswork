@@ -43,23 +43,29 @@ suite('Debug - Disassembly View', () => {
 					const offset = instructionOffset + index;
 					return { address: offset === -1 ? previousReference : offset === 0 ? currentReference : '-1', instruction: 'nop' };
 				});
-			},
+			}
 		});
 		const viewModel = upcastPartial<IViewModel>({
 			focusedSession: session,
 			focusedStackFrame: stackFrame,
-			onDidFocusStackFrame: Event.None,
+			onDidFocusStackFrame: Event.None
 		});
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({ debug: { disassemblyView: { showSourceCode: false } }, editor: {} }),
-		}, store);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => new TestConfigurationService({ debug: { disassemblyView: { showSourceCode: false } }, editor: {} })
+			},
+			store
+		);
 		instantiationService.stub(IListService, store.add(new ListService()));
-		instantiationService.stub(IDebugService, upcastPartial<IDebugService>({
-			state: State.Stopped,
-			onDidChangeState: Event.None,
-			getModel: () => model,
-			getViewModel: () => viewModel,
-		}));
+		instantiationService.stub(
+			IDebugService,
+			upcastPartial<IDebugService>({
+				state: State.Stopped,
+				onDidChangeState: Event.None,
+				getModel: () => model,
+				getViewModel: () => viewModel
+			})
+		);
 
 		const container = mainWindow.document.body.appendChild($('div'));
 		container.style.width = '500px';

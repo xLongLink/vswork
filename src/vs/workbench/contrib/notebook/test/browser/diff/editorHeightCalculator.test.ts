@@ -35,9 +35,12 @@ suite('NotebookDiff EditorHeightCalculator', () => {
 			let calculator: DiffEditorHeightCalculatorService;
 			const hideUnchangedRegions = suiteTitle.startsWith('Hide');
 			const configurationService = new TestConfigurationService({
-				notebook: { diff: { ignoreMetadata: true } }, diffEditor: {
+				notebook: { diff: { ignoreMetadata: true } },
+				diffEditor: {
 					hideUnchangedRegions: {
-						enabled: hideUnchangedRegions, minimumLineCount: 3, contextLineCount: 3
+						enabled: hideUnchangedRegions,
+						minimumLineCount: 3,
+						contextLineCount: 3
 					}
 				}
 			});
@@ -46,21 +49,25 @@ suite('NotebookDiff EditorHeightCalculator', () => {
 				return createTextModelWithText(lines.join('\n'));
 			}
 
-
 			setup(() => {
-				textModelResolver = new class extends mock<ITextModelService>() {
+				textModelResolver = new (class extends mock<ITextModelService>() {
 					override async createModelReference(resource: URI): Promise<IReference<IResolvedTextEditorModel>> {
 						return {
-							dispose: () => { },
+							dispose: () => {},
 							object: {
 								textEditorModel: resource === original ? originalModel : modifiedModel,
-								getLanguageId: () => 'javascript',
+								getLanguageId: () => 'javascript'
 							} as IResolvedTextEditorModel
 						};
 					}
-				};
-				editorWorkerService = new class extends mock<IEditorWorkerService>() {
-					override async computeDiff(_original: URI, _modified: URI, options: IDocumentDiffProviderOptions, _algorithm: DiffAlgorithmName): Promise<IDocumentDiff | null> {
+				})();
+				editorWorkerService = new (class extends mock<IEditorWorkerService>() {
+					override async computeDiff(
+						_original: URI,
+						_modified: URI,
+						options: IDocumentDiffProviderOptions,
+						_algorithm: DiffAlgorithmName
+					): Promise<IDocumentDiff | null> {
 						const originalLines = new Array(originalModel.getLineCount()).fill(0).map((_, i) => originalModel.getLineContent(i + 1));
 						const modifiedLines = new Array(modifiedModel.getLineCount()).fill(0).map((_, i) => modifiedModel.getLineContent(i + 1));
 						const result = diffComputer.computeDiff(originalLines, modifiedLines, options);
@@ -70,11 +77,10 @@ suite('NotebookDiff EditorHeightCalculator', () => {
 							identical,
 							quitEarly: result.hitTimeout,
 							changes: result.changes,
-							moves: result.moves,
+							moves: result.moves
 						};
-
 					}
-				};
+				})();
 				calculator = new DiffEditorHeightCalculatorService(fontInfo.lineHeight, textModelResolver, editorWorkerService, configurationService);
 			});
 
@@ -137,7 +143,12 @@ suite('NotebookDiff EditorHeightCalculator', () => {
 			});
 
 			function getExpectedHeight(visibleLineCount: number, unchangeRegionsHeight: number): number {
-				return (visibleLineCount * fontInfo.lineHeight) + getEditorPadding(visibleLineCount).top + getEditorPadding(visibleLineCount).bottom + (unchangeRegionsHeight * HeightOfHiddenLinesRegionInDiffEditor);
+				return (
+					visibleLineCount * fontInfo.lineHeight +
+					getEditorPadding(visibleLineCount).top +
+					getEditorPadding(visibleLineCount).bottom +
+					unchangeRegionsHeight * HeightOfHiddenLinesRegionInDiffEditor
+				);
 			}
 
 			function createLines(count: number, linePrefix = 'Hello World'): string[] {

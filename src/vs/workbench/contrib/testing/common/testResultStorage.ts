@@ -54,37 +54,44 @@ export abstract class BaseTestResultStorage extends Disposable implements ITestR
 	constructor(
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@IStorageService storageService: IStorageService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
-		this.stored = this._register(new StoredValue<ReadonlyArray<{ rev: number; id: string; bytes: number }>>({
-			key: 'storedTestResults',
-			scope: StorageScope.WORKSPACE,
-			target: StorageTarget.MACHINE
-		}, storageService));
+		this.stored = this._register(
+			new StoredValue<ReadonlyArray<{ rev: number; id: string; bytes: number }>>(
+				{
+					key: 'storedTestResults',
+					scope: StorageScope.WORKSPACE,
+					target: StorageTarget.MACHINE
+				},
+				storageService
+			)
+		);
 	}
 
 	/**
 	 * @override
 	 */
 	public async read(): Promise<HydratedTestResult[]> {
-		const results = await Promise.all(this.stored.get([]).map(async (rec) => {
-			if (rec.rev !== currentRevision) {
-				return undefined;
-			}
-
-			try {
-				const contents = await this.readForResultId(rec.id);
-				if (!contents) {
+		const results = await Promise.all(
+			this.stored.get([]).map(async rec => {
+				if (rec.rev !== currentRevision) {
 					return undefined;
 				}
 
-				return { rec, result: new HydratedTestResult(this.uriIdentityService, contents) };
-			} catch (e) {
-				this.logService.warn(`Error deserializing stored test result ${rec.id}`, e);
-				return undefined;
-			}
-		}));
+				try {
+					const contents = await this.readForResultId(rec.id);
+					if (!contents) {
+						return undefined;
+					}
+
+					return { rec, result: new HydratedTestResult(this.uriIdentityService, contents) };
+				} catch (e) {
+					this.logService.warn(`Error deserializing stored test result ${rec.id}`, e);
+					return undefined;
+				}
+			})
+		);
 
 		const defined = results.filter(isDefined);
 		if (defined.length !== results.length) {
@@ -116,11 +123,7 @@ export abstract class BaseTestResultStorage extends Disposable implements ITestR
 		// 1. We store all results
 		// 2. We store the max results
 		// 3. We store the min results, and have no more byte budget
-		for (
-			let i = 0;
-			i < results.length && i < RETAIN_MAX_RESULTS && (budget > 0 || toStore.length < RETAIN_MIN_RESULTS);
-			i++
-		) {
+		for (let i = 0; i < results.length && i < RETAIN_MAX_RESULTS && (budget > 0 || toStore.length < RETAIN_MIN_RESULTS); i++) {
 			const result = results[i];
 			const existingBytes = toDelete.get(result.id);
 			if (existingBytes !== undefined) {
@@ -219,7 +222,7 @@ export class TestResultStorage extends BaseTestResultStorage {
 		@ILogService logService: ILogService,
 		@IWorkspaceContextService workspaceContext: IWorkspaceContextService,
 		@IFileService private readonly fileService: IFileService,
-		@IEnvironmentService environmentService: IEnvironmentService,
+		@IEnvironmentService environmentService: IEnvironmentService
 	) {
 		super(uriIdentityService, storageService, logService);
 		this.directory = URI.joinPath(environmentService.workspaceStorageHome, workspaceContext.getWorkspace().id, 'testResults');
@@ -246,7 +249,6 @@ export class TestResultStorage extends BaseTestResultStorage {
 			return VSBuffer.alloc(0);
 		}
 	}
-
 
 	protected async readOutputForResultId(id: string): Promise<VSBufferReadableStream> {
 		try {
@@ -281,12 +283,15 @@ export class TestResultStorage extends BaseTestResultStorage {
 			return;
 		}
 
-		const stored = new Set(this.stored.get([]).filter(s => s.rev === currentRevision).map(s => s.id));
+		const stored = new Set(
+			this.stored
+				.get([])
+				.filter(s => s.rev === currentRevision)
+				.map(s => s.id)
+		);
 
 		await Promise.all(
-			children
-				.filter(child => !stored.has(child.name.replace(/\.[a-z]+$/, '')))
-				.map(child => this.fileService.del(child.resource).catch(() => undefined))
+			children.filter(child => !stored.has(child.name.replace(/\.[a-z]+$/, ''))).map(child => this.fileService.del(child.resource).catch(() => undefined))
 		);
 	}
 

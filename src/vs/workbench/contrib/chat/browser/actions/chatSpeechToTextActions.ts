@@ -27,7 +27,12 @@ import { CHAT_CATEGORY } from './chatActions.js';
 import { IChatExecuteActionContext } from './chatExecuteActions.js';
 import { IChatWidgetService } from '../chat.js';
 import { ChatSpeechToTextState, DictationSettingId, IChatSpeechToTextService } from '../speechToText/chatSpeechToTextService.js';
-import { buildMicrophoneOptions, IDictationOnboardingService, RESET_DICTATION_ONBOARDING_COMMAND, SHOW_DICTATION_ONBOARDING_COMMAND } from '../speechToText/dictationOnboarding.js';
+import {
+	buildMicrophoneOptions,
+	IDictationOnboardingService,
+	RESET_DICTATION_ONBOARDING_COMMAND,
+	SHOW_DICTATION_ONBOARDING_COMMAND
+} from '../speechToText/dictationOnboarding.js';
 import { cancelDictation, isDictating, startDictation, stopDictation } from '../speechToText/dictationSession.js';
 import { focusChatInputIfElsewhere } from '../voiceClient/voiceInputUtils.js';
 
@@ -63,7 +68,11 @@ export interface IDictationShortcutContext {
 }
 
 /** Resolves a toggle invocation against the current dictation lifecycle. */
-export function getDictationShortcutOperation(dictating: boolean, state: ChatSpeechToTextState, preparingModel: boolean): 'start' | 'stop' | 'cancel' | undefined {
+export function getDictationShortcutOperation(
+	dictating: boolean,
+	state: ChatSpeechToTextState,
+	preparingModel: boolean
+): 'start' | 'stop' | 'cancel' | undefined {
 	if (dictating) {
 		return preparingModel ? 'cancel' : 'stop';
 	}
@@ -84,7 +93,7 @@ export async function runDictationShortcut(
 	context: IDictationShortcutContext,
 	commandId: string,
 	editor: ICodeEditor,
-	startDictationFn: typeof startDictation = startDictation,
+	startDictationFn: typeof startDictation = startDictation
 ): Promise<void> {
 	const { speechService, keybindingService, logService } = context;
 
@@ -110,10 +119,7 @@ export async function runDictationShortcut(
 	const holdMode = keybindingService.enableKeybindingHoldMode(commandId);
 	await startDictationFn(speechService, editor, window, logService);
 	if (speechService.state === ChatSpeechToTextState.Recording) {
-		context.onboardingService?.refreshMicrophones(
-			speechService.analyserNode,
-			deviceId => speechService.switchMicrophone(window, deviceId),
-		);
+		context.onboardingService?.refreshMicrophones(speechService.analyserNode, deviceId => speechService.switchMicrophone(window, deviceId));
 	}
 	if (!holdMode) {
 		return;
@@ -140,7 +146,7 @@ export class ToggleChatSpeechToTextAction extends Action2 {
 	constructor() {
 		super({
 			id: ToggleChatSpeechToTextAction.ID,
-			title: localize2('chat.speechToText.start', "Dictate (Speech to Text)"),
+			title: localize2('chat.speechToText.start', 'Dictate (Speech to Text)'),
 			precondition: ChatContextKeys.transcriptProgressActive.negate(),
 			category: CHAT_CATEGORY,
 			icon: Codicon.micCompact,
@@ -148,14 +154,22 @@ export class ToggleChatSpeechToTextAction extends Action2 {
 			toggled: {
 				condition: ChatContextKeys.speechToTextRecording,
 				icon: Codicon.micFilled,
-				title: localize2('chat.speechToText.stop', "Stop Dictation").value,
+				title: localize2('chat.speechToText.stop', 'Stop Dictation').value
 			},
-			menu: [{
-				id: MenuId.ChatExecute,
-				order: -11,
-				when: ContextKeyExpr.and(ChatSpeechToTextConfigured, ChatSpeechToTextButtonShown, ChatSpeechToTextPreparing.negate(), AGENTS_VOICE_CONNECTED.negate(), SegmentedVoiceInputModePillInactive),
-				group: 'navigation',
-			}],
+			menu: [
+				{
+					id: MenuId.ChatExecute,
+					order: -11,
+					when: ContextKeyExpr.and(
+						ChatSpeechToTextConfigured,
+						ChatSpeechToTextButtonShown,
+						ChatSpeechToTextPreparing.negate(),
+						AGENTS_VOICE_CONNECTED.negate(),
+						SegmentedVoiceInputModePillInactive
+					),
+					group: 'navigation'
+				}
+			],
 			keybinding: {
 				// Outrank the legacy "Start Voice Chat" action, which binds the
 				// same Cmd+I in the chat input at WorkbenchContrib weight. When
@@ -167,10 +181,10 @@ export class ToggleChatSpeechToTextAction extends Action2 {
 					ChatSpeechToTextConfigured,
 					ChatContextKeys.inChatInput,
 					EditorContextKeys.focus.negate(),
-					NOTEBOOK_EDITOR_FOCUSED.negate(),
+					NOTEBOOK_EDITOR_FOCUSED.negate()
 				),
-				primary: KeyMod.CtrlCmd | KeyCode.KeyI,
-			},
+				primary: KeyMod.CtrlCmd | KeyCode.KeyI
+			}
 		});
 	}
 
@@ -186,12 +200,16 @@ export class ToggleChatSpeechToTextAction extends Action2 {
 			focusChatInputIfElsewhere(context.widget);
 		}
 
-		await runDictationShortcut({
-			speechService: accessor.get(IChatSpeechToTextService),
-			keybindingService: accessor.get(IKeybindingService),
-			logService: accessor.get(ILogService),
-			onboardingService: accessor.get(IDictationOnboardingService),
-		}, ToggleChatSpeechToTextAction.ID, widget.inputEditor);
+		await runDictationShortcut(
+			{
+				speechService: accessor.get(IChatSpeechToTextService),
+				keybindingService: accessor.get(IKeybindingService),
+				logService: accessor.get(ILogService),
+				onboardingService: accessor.get(IDictationOnboardingService)
+			},
+			ToggleChatSpeechToTextAction.ID,
+			widget.inputEditor
+		);
 	}
 }
 
@@ -204,17 +222,26 @@ export class ChatSpeechToTextPreparingAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatSpeechToTextPreparingAction.ID,
-			title: localize2('chat.speechToText.preparing', "Preparing Speech to Text Model…"),
+			title: localize2('chat.speechToText.preparing', 'Preparing Speech to Text Model…'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			icon: Codicon.micDownloadCompact,
 			precondition: ChatSpeechToTextPreparing,
-			menu: [{
-				id: MenuId.ChatExecute,
-				order: -11,
-				when: ContextKeyExpr.and(ChatSpeechToTextConfigured, ChatSpeechToTextButtonShown, ChatSpeechToTextPreparing, ChatSpeechToTextMaiBackend.negate(), AGENTS_VOICE_CONNECTED.negate(), SegmentedVoiceInputModePillInactive),
-				group: 'navigation',
-			}],
+			menu: [
+				{
+					id: MenuId.ChatExecute,
+					order: -11,
+					when: ContextKeyExpr.and(
+						ChatSpeechToTextConfigured,
+						ChatSpeechToTextButtonShown,
+						ChatSpeechToTextPreparing,
+						ChatSpeechToTextMaiBackend.negate(),
+						AGENTS_VOICE_CONNECTED.negate(),
+						SegmentedVoiceInputModePillInactive
+					),
+					group: 'navigation'
+				}
+			]
 		});
 	}
 
@@ -232,17 +259,26 @@ export class ChatSpeechToTextConnectingAction extends Action2 {
 	constructor() {
 		super({
 			id: ChatSpeechToTextConnectingAction.ID,
-			title: localize2('chat.speechToText.connecting', "Connecting to Speech to Text…"),
+			title: localize2('chat.speechToText.connecting', 'Connecting to Speech to Text…'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			icon: Codicon.loadingCompact,
 			precondition: ChatSpeechToTextPreparing,
-			menu: [{
-				id: MenuId.ChatExecute,
-				order: -11,
-				when: ContextKeyExpr.and(ChatSpeechToTextConfigured, ChatSpeechToTextButtonShown, ChatSpeechToTextPreparing, ChatSpeechToTextMaiBackend, AGENTS_VOICE_CONNECTED.negate(), SegmentedVoiceInputModePillInactive),
-				group: 'navigation',
-			}],
+			menu: [
+				{
+					id: MenuId.ChatExecute,
+					order: -11,
+					when: ContextKeyExpr.and(
+						ChatSpeechToTextConfigured,
+						ChatSpeechToTextButtonShown,
+						ChatSpeechToTextPreparing,
+						ChatSpeechToTextMaiBackend,
+						AGENTS_VOICE_CONNECTED.negate(),
+						SegmentedVoiceInputModePillInactive
+					),
+					group: 'navigation'
+				}
+			]
 		});
 	}
 
@@ -259,10 +295,10 @@ class HoldToSpeechToTextAction extends Action2 {
 	constructor() {
 		super({
 			id: HoldToSpeechToTextAction.ID,
-			title: localize2('chat.speechToText.hold', "Hold to Dictate (Speech to Text)"),
+			title: localize2('chat.speechToText.hold', 'Hold to Dictate (Speech to Text)'),
 			precondition: ChatContextKeys.transcriptProgressActive.negate(),
 			category: CHAT_CATEGORY,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -305,12 +341,12 @@ class SelectSpeechToTextMicrophoneAction extends Action2 {
 	constructor() {
 		super({
 			id: SelectSpeechToTextMicrophoneAction.ID,
-			title: localize2('chat.speechToText.selectMicrophone', "Select Microphone"),
+			title: localize2('chat.speechToText.selectMicrophone', 'Select Microphone'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			// Shared by dictation and Voice Mode (both persist to the same
 			// device), so stay available whenever either feature is enabled.
-			precondition: ContextKeyExpr.or(ChatSpeechToTextConfigured, AGENTS_VOICE_ENABLED),
+			precondition: ContextKeyExpr.or(ChatSpeechToTextConfigured, AGENTS_VOICE_ENABLED)
 		});
 	}
 
@@ -321,7 +357,7 @@ class SelectSpeechToTextMicrophoneAction extends Action2 {
 		const devices = await navigator.mediaDevices.enumerateDevices();
 
 		if (!devices.some(device => device.kind === 'audioinput')) {
-			quickInputService.pick([{ label: localize('chatStt.noMicrophones', "No microphones found") }]);
+			quickInputService.pick([{ label: localize('chatStt.noMicrophones', 'No microphones found') }]);
 			return;
 		}
 
@@ -331,12 +367,12 @@ class SelectSpeechToTextMicrophoneAction extends Action2 {
 		type DevicePickItem = { label: string; description?: string; deviceId: string };
 		const items: DevicePickItem[] = buildMicrophoneOptions(devices).map(device => ({
 			label: device.label,
-			description: device.deviceId === currentDeviceId ? localize('chatStt.current', "(current)") : undefined,
-			deviceId: device.deviceId,
+			description: device.deviceId === currentDeviceId ? localize('chatStt.current', '(current)') : undefined,
+			deviceId: device.deviceId
 		}));
 
 		const picked = await quickInputService.pick(items, {
-			placeHolder: localize('chatStt.selectMic', "Select a microphone for dictation"),
+			placeHolder: localize('chatStt.selectMic', 'Select a microphone for dictation')
 		});
 
 		if (picked) {
@@ -356,10 +392,10 @@ class ShowChatSpeechToTextIntroductionAction extends Action2 {
 	constructor() {
 		super({
 			id: ShowChatSpeechToTextIntroductionAction.ID,
-			title: localize2('chat.speechToText.showIntroduction', "Dictate: Show Introduction"),
+			title: localize2('chat.speechToText.showIntroduction', 'Dictate: Show Introduction'),
 			category: CHAT_CATEGORY,
 			f1: true,
-			precondition: ChatSpeechToTextConfigured,
+			precondition: ChatSpeechToTextConfigured
 		});
 	}
 
@@ -371,7 +407,7 @@ class ShowChatSpeechToTextIntroductionAction extends Action2 {
 
 		// The card docks to a chat input, so there is nothing to show it in when
 		// no chat is open. Say so rather than appearing to do nothing.
-		accessor.get(INotificationService).info(localize('chatStt.introductionNeedsChat', "Open a chat to see the dictation introduction."));
+		accessor.get(INotificationService).info(localize('chatStt.introductionNeedsChat', 'Open a chat to see the dictation introduction.'));
 	}
 }
 
@@ -379,10 +415,10 @@ class ResetChatSpeechToTextIntroductionAction extends Action2 {
 	constructor() {
 		super({
 			id: RESET_DICTATION_ONBOARDING_COMMAND,
-			title: localize2('chat.speechToText.resetIntroduction', "Dictate: Reset Onboarding"),
+			title: localize2('chat.speechToText.resetIntroduction', 'Dictate: Reset Onboarding'),
 			category: CHAT_CATEGORY,
 			f1: true,
-			precondition: ChatSpeechToTextConfigured,
+			precondition: ChatSpeechToTextConfigured
 		});
 	}
 
@@ -397,7 +433,7 @@ class CancelChatSpeechToTextAction extends Action2 {
 	constructor() {
 		super({
 			id: CancelChatSpeechToTextAction.ID,
-			title: localize2('chat.speechToText.cancel', "Cancel Dictation (Speech to Text)"),
+			title: localize2('chat.speechToText.cancel', 'Cancel Dictation (Speech to Text)'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			keybinding: {
@@ -405,12 +441,9 @@ class CancelChatSpeechToTextAction extends Action2 {
 				// recorded. Scoped to the chat input while recording and ranked
 				// above the input's other Escape handlers so it wins the chord.
 				weight: KeybindingWeight.WorkbenchContrib + 1,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.speechToTextRecording,
-					ChatContextKeys.inChatInput,
-				),
-				primary: KeyCode.Escape,
-			},
+				when: ContextKeyExpr.and(ChatContextKeys.speechToTextRecording, ChatContextKeys.inChatInput),
+				primary: KeyCode.Escape
+			}
 		});
 	}
 

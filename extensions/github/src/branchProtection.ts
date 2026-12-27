@@ -11,7 +11,6 @@ import { DisposableStore, getRepositoryFromUrl } from './util.js';
 import { TelemetryReporter } from '@vscode/extension-telemetry';
 
 export class GitHubBranchProtectionProviderManager {
-
 	private readonly disposables = new DisposableStore();
 
 	/**
@@ -42,22 +41,29 @@ export class GitHubBranchProtectionProviderManager {
 		private readonly globalState: Memento,
 		private readonly githubService: GitHubService,
 		private readonly logger: LogOutputChannel,
-		private readonly telemetryReporter: TelemetryReporter) {
-		this.disposables.add(this.gitAPI.onDidOpenRepository(repository => {
-			if (this._enabled) {
-				this.registerProvider(repository);
-			}
-		}));
+		private readonly telemetryReporter: TelemetryReporter
+	) {
+		this.disposables.add(
+			this.gitAPI.onDidOpenRepository(repository => {
+				if (this._enabled) {
+					this.registerProvider(repository);
+				}
+			})
+		);
 
-		this.disposables.add(this.gitAPI.onDidCloseRepository(repository => {
-			this.disposeProvider(repository.rootUri.toString());
-		}));
+		this.disposables.add(
+			this.gitAPI.onDidCloseRepository(repository => {
+				this.disposeProvider(repository.rootUri.toString());
+			})
+		);
 
-		this.disposables.add(workspace.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('github.branchProtection')) {
-				this.updateEnablement();
-			}
-		}));
+		this.disposables.add(
+			workspace.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('github.branchProtection')) {
+					this.updateEnablement();
+				}
+			})
+		);
 
 		this.updateEnablement();
 	}
@@ -69,10 +75,13 @@ export class GitHubBranchProtectionProviderManager {
 		const provider = new GitHubBranchProtectionProvider(repository, this.globalState, this.githubService, this.logger, this.telemetryReporter);
 		const registration = this.gitAPI.registerBranchProtectionProvider(repository.rootUri, provider);
 
-		this.providers.set(key, new Disposable(() => {
-			registration.dispose();
-			provider.dispose();
-		}));
+		this.providers.set(
+			key,
+			new Disposable(() => {
+				registration.dispose();
+				provider.dispose();
+			})
+		);
 	}
 
 	private disposeProvider(key: string): void {
@@ -97,7 +106,6 @@ export class GitHubBranchProtectionProviderManager {
 		this.enabled = false;
 		this.disposables.dispose();
 	}
-
 }
 
 export class GitHubBranchProtectionProvider implements BranchProtectionProvider {
@@ -124,9 +132,11 @@ export class GitHubBranchProtectionProvider implements BranchProtectionProvider 
 		this.branchProtection = this.globalState.get<BranchProtection[]>(this.globalStateKey, []);
 
 		repository.status().then(() => {
-			this.disposables.add(this.githubService.onDidChangeSessions(() => {
-				this.updateRepositoryBranchProtection();
-			}));
+			this.disposables.add(
+				this.githubService.onDidChangeSessions(() => {
+					this.updateRepositoryBranchProtection();
+				})
+			);
 			this.updateRepositoryBranchProtection();
 		});
 	}
@@ -152,7 +162,10 @@ export class GitHubBranchProtectionProvider implements BranchProtectionProvider 
 		}
 
 		// Active branch ruleset that contains the pull request required rule
-		return (result.nodes ?? []).filter((node): node is GitHubRepositoryRuleset => node !== null && node.target === 'BRANCH' && node.enforcement === 'ACTIVE' && (node.rules?.totalCount ?? 0) > 0);
+		return (result.nodes ?? []).filter(
+			(node): node is GitHubRepositoryRuleset =>
+				node !== null && node.target === 'BRANCH' && node.enforcement === 'ACTIVE' && (node.rules?.totalCount ?? 0) > 0
+		);
 	}
 
 	private async updateRepositoryBranchProtection(): Promise<void> {
@@ -167,12 +180,20 @@ export class GitHubBranchProtectionProvider implements BranchProtectionProvider 
 				}
 
 				// Repository details
-				this.logger.trace(`[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Fetching repository details for "${repository.owner}/${repository.repo}".`);
+				this.logger.trace(
+					`[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Fetching repository details for "${repository.owner}/${repository.repo}".`
+				);
 				const repositoryDetails = await this.getRepositoryDetails(repository.owner, repository.repo);
 
 				// Check repository write permission
-				if (repositoryDetails.viewerPermission !== 'ADMIN' && repositoryDetails.viewerPermission !== 'MAINTAIN' && repositoryDetails.viewerPermission !== 'WRITE') {
-					this.logger.trace(`[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Skipping branch protection for "${repository.owner}/${repository.repo}" due to missing repository write permission.`);
+				if (
+					repositoryDetails.viewerPermission !== 'ADMIN' &&
+					repositoryDetails.viewerPermission !== 'MAINTAIN' &&
+					repositoryDetails.viewerPermission !== 'WRITE'
+				) {
+					this.logger.trace(
+						`[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Skipping branch protection for "${repository.owner}/${repository.repo}" due to missing repository write permission.`
+					);
 					continue;
 				}
 
@@ -195,7 +216,9 @@ export class GitHubBranchProtectionProvider implements BranchProtectionProvider 
 
 			// Save branch protection to global state
 			await this.globalState.update(this.globalStateKey, branchProtection);
-			this.logger.trace(`[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Branch protection for "${this.repository.rootUri.toString()}": ${JSON.stringify(branchProtection)}.`);
+			this.logger.trace(
+				`[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Branch protection for "${this.repository.rootUri.toString()}": ${JSON.stringify(branchProtection)}.`
+			);
 
 			/* __GDPR__
 				"branchProtection" : {
@@ -205,7 +228,9 @@ export class GitHubBranchProtectionProvider implements BranchProtectionProvider 
 			*/
 			this.telemetryReporter.sendTelemetryEvent('branchProtection', undefined, { rulesetCount: this.branchProtection.length });
 		} catch (err) {
-			this.logger.warn(`[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Failed to update repository branch protection: ${err.message}`);
+			this.logger.warn(
+				`[GitHubBranchProtectionProvider][updateRepositoryBranchProtection] Failed to update repository branch protection: ${err.message}`
+			);
 
 			if (err instanceof AuthenticationError) {
 				// A GitHub authentication session could be missing if the user has not yet

@@ -19,7 +19,14 @@ import { basename, join, normalize, posix } from '../../../base/common/path.js';
 import { getMarks, mark } from '../../../base/common/performance.js';
 import { IProcessEnvironment, isMacintosh, isWindows, OS } from '../../../base/common/platform.js';
 import { cwd } from '../../../base/common/process.js';
-import { extUriBiasedIgnorePathCase, isEqual, isEqualAuthority, normalizePath, originalFSPath, removeTrailingPathSeparator } from '../../../base/common/resources.js';
+import {
+	extUriBiasedIgnorePathCase,
+	isEqual,
+	isEqualAuthority,
+	normalizePath,
+	originalFSPath,
+	removeTrailingPathSeparator
+} from '../../../base/common/resources.js';
 import { assertReturnsDefined } from '../../../base/common/types.js';
 import { URI } from '../../../base/common/uri.js';
 import { getNLSLanguage, getNLSMessages, localize } from '../../../nls.js';
@@ -37,14 +44,38 @@ import product from '../../product/common/product.js';
 import { IProtocolMainService } from '../../protocol/electron-main/protocol.js';
 import { getRemoteAuthority } from '../../remote/common/remoteHosts.js';
 import { IStateService } from '../../state/node/state.js';
-import { AgentsWindowOpenSource, IAgentsWindowDraft, IAgentsWindowWorkspace, IAddRemoveFoldersRequest, INativeOpenFileRequest, INativeWindowConfiguration, IOpenEmptyWindowOptions, IPath, IPathsToWaitFor, isFileToOpen, isFolderToOpen, isWorkspaceToOpen, IWindowFolderLocation, IWindowOpenable, IWindowSettings } from '../../window/common/window.js';
+import {
+	AgentsWindowOpenSource,
+	IAgentsWindowDraft,
+	IAgentsWindowWorkspace,
+	IAddRemoveFoldersRequest,
+	INativeOpenFileRequest,
+	INativeWindowConfiguration,
+	IOpenEmptyWindowOptions,
+	IPath,
+	IPathsToWaitFor,
+	isFileToOpen,
+	isFolderToOpen,
+	isWorkspaceToOpen,
+	IWindowFolderLocation,
+	IWindowOpenable,
+	IWindowSettings
+} from '../../window/common/window.js';
 import { CodeWindow } from './windowImpl.js';
 import { IOpenConfiguration, IOpenEmptyConfiguration, IWindowsCountChangedEvent, IWindowsMainService, OpenContext, getLastFocused } from './windows.js';
 import { findWindowOnExtensionDevelopmentPath, findWindowOnFile, findWindowOnRequestedPath, findWindowOnWorkspaceOrFolder } from './windowsFinder.js';
 import { IFolderLocationsMainService, IValidatedFolderLocation } from './folderLocationsMainService.js';
 import { IWindowState, WindowsStateHandler } from './windowsStateHandler.js';
 import { IRecent } from '../../workspaces/common/workspaces.js';
-import { hasWorkspaceFileExtension, IAnyWorkspaceIdentifier, ISingleFolderWorkspaceIdentifier, isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier, IWorkspaceIdentifier, toWorkspaceIdentifier } from '../../workspace/common/workspace.js';
+import {
+	hasWorkspaceFileExtension,
+	IAnyWorkspaceIdentifier,
+	ISingleFolderWorkspaceIdentifier,
+	isSingleFolderWorkspaceIdentifier,
+	isWorkspaceIdentifier,
+	IWorkspaceIdentifier,
+	toWorkspaceIdentifier
+} from '../../workspace/common/workspace.js';
 import { createEmptyWorkspaceIdentifier, getSingleFolderWorkspaceIdentifier, getWorkspaceIdentifier } from '../../workspaces/node/workspaces.js';
 import { IWorkspacesHistoryMainService } from '../../workspaces/electron-main/workspacesHistoryMainService.js';
 import { IWorkspacesManagementMainService } from '../../workspaces/electron-main/workspacesManagementMainService.js';
@@ -91,7 +122,6 @@ interface IOpenBrowserWindowOptions {
 }
 
 interface IPathResolveOptions {
-
 	/**
 	 * By default, resolving a path will check
 	 * if the path exists. This can be disabled
@@ -137,7 +167,6 @@ interface IFilesToOpen {
 }
 
 interface IPathToOpen<T = IEditorOptions> extends IPath<T> {
-
 	/**
 	 * The workspace to open
 	 */
@@ -187,7 +216,6 @@ function isSingleFolderWorkspacePathToOpen(path: IPathToOpen | undefined): path 
 //#endregion
 
 export class WindowsMainService extends Disposable implements IWindowsMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidOpenWindow = this._register(new Emitter<ICodeWindow>());
@@ -248,35 +276,38 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 	) {
 		super();
 
-		this.windowsStateHandler = this._register(new WindowsStateHandler(this, stateService, this.lifecycleMainService, this.logService, this.configurationService));
+		this.windowsStateHandler = this._register(
+			new WindowsStateHandler(this, stateService, this.lifecycleMainService, this.logService, this.configurationService)
+		);
 
 		this.registerListeners();
 	}
 
 	private registerListeners(): void {
-
 		// Signal a window is ready after having entered a workspace
 		this._register(this.workspacesManagementMainService.onDidEnterWorkspace(event => this._onDidSignalReadyWindow.fire(event.window)));
 
 		// Update valid roots in protocol service for extension dev windows
-		this._register(this.onDidSignalReadyWindow(window => {
-			if (window.config?.extensionDevelopmentPath || window.config?.extensionTestsPath) {
-				const disposables = new DisposableStore();
-				disposables.add(Event.any(window.onDidClose, window.onDidDestroy)(() => disposables.dispose()));
+		this._register(
+			this.onDidSignalReadyWindow(window => {
+				if (window.config?.extensionDevelopmentPath || window.config?.extensionTestsPath) {
+					const disposables = new DisposableStore();
+					disposables.add(Event.any(window.onDidClose, window.onDidDestroy)(() => disposables.dispose()));
 
-				// Allow access to extension development path
-				if (window.config.extensionDevelopmentPath) {
-					for (const extensionDevelopmentPath of window.config.extensionDevelopmentPath) {
-						disposables.add(this.protocolMainService.addValidFileRoot(extensionDevelopmentPath));
+					// Allow access to extension development path
+					if (window.config.extensionDevelopmentPath) {
+						for (const extensionDevelopmentPath of window.config.extensionDevelopmentPath) {
+							disposables.add(this.protocolMainService.addValidFileRoot(extensionDevelopmentPath));
+						}
+					}
+
+					// Allow access to extension tests path
+					if (window.config.extensionTestsPath) {
+						disposables.add(this.protocolMainService.addValidFileRoot(window.config.extensionTestsPath));
 					}
 				}
-
-				// Allow access to extension tests path
-				if (window.config.extensionTestsPath) {
-					disposables.add(this.protocolMainService.addValidFileRoot(window.config.extensionTestsPath));
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	openEmptyWindow(openConfig: IOpenEmptyConfiguration, options?: IOpenEmptyWindowOptions): Promise<ICodeWindow[]> {
@@ -286,11 +317,19 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		const forceReuseWindow = options?.forceReuseWindow;
 		const forceNewWindow = !forceReuseWindow;
 
-		return this.open({ ...openConfig, cli, forceEmpty, forceNewWindow, forceReuseWindow, remoteAuthority, forceTempProfile: options?.forceTempProfile, forceProfile: options?.forceProfile });
+		return this.open({
+			...openConfig,
+			cli,
+			forceEmpty,
+			forceNewWindow,
+			forceReuseWindow,
+			remoteAuthority,
+			forceTempProfile: options?.forceTempProfile,
+			forceProfile: options?.forceProfile
+		});
 	}
 
 	openExistingWindow(window: ICodeWindow, openConfig: IOpenConfiguration): void {
-
 		// Bring window to front
 		window.focus();
 
@@ -301,17 +340,38 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		this.handleChatRequest(openConfig, [window]);
 	}
 
-	async openAgentsWindow(openConfig: IOpenConfiguration, folderUri?: URI, reveal?: URI | 'new', source?: AgentsWindowOpenSource, folderUriIsDefault = false, draft?: IAgentsWindowDraft, onboardingSessionResource?: URI, revealRemoteAuthority?: string, workspace?: IAgentsWindowWorkspace): Promise<ICodeWindow[]> {
+	async openAgentsWindow(
+		openConfig: IOpenConfiguration,
+		folderUri?: URI,
+		reveal?: URI | 'new',
+		source?: AgentsWindowOpenSource,
+		folderUriIsDefault = false,
+		draft?: IAgentsWindowDraft,
+		onboardingSessionResource?: URI,
+		revealRemoteAuthority?: string,
+		workspace?: IAgentsWindowWorkspace
+	): Promise<ICodeWindow[]> {
 		this.logService.trace('windowsManager#openAgentsWindow');
 
 		const existingWindows = this.getWindows();
-		folderUri = await resolveAgentsWindowFolder(openConfig, folderUri, reveal === 'new' ? undefined : reveal, source, cli => this.doExtractPathsFromCLI(cli));
+		folderUri = await resolveAgentsWindowFolder(openConfig, folderUri, reveal === 'new' ? undefined : reveal, source, cli =>
+			this.doExtractPathsFromCLI(cli)
+		);
 
 		// Open in a new browser window with the agent sessions workspace
 		const windows = await this.open(await this.ensureAgentsWindow(openConfig));
 
 		if (windows.length > 0) {
-			sendAgentsWindowOpenIntent(windows[0], existingWindows.includes(windows[0]), openConfig, { folderUri, reveal, revealRemoteAuthority, source, folderUriIsDefault, draft, onboardingSessionResource, workspace });
+			sendAgentsWindowOpenIntent(windows[0], existingWindows.includes(windows[0]), openConfig, {
+				folderUri,
+				reveal,
+				revealRemoteAuthority,
+				source,
+				folderUriIsDefault,
+				draft,
+				onboardingSessionResource,
+				workspace
+			});
 		}
 
 		return windows;
@@ -338,7 +398,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 			context: openConfig.context,
 			contextWindowId: openConfig.contextWindowId,
 			initialStartup: openConfig.initialStartup,
-			forceNewWindow: true,
+			forceNewWindow: true
 		};
 	}
 
@@ -409,12 +469,18 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 		// When run with --wait, make sure we keep the paths to wait for
 		if (filesToOpen && openConfig.waitMarkerFileURI) {
-			filesToOpen.filesToWait = { paths: coalesce([...filesToOpen.filesToDiff, filesToOpen.filesToMerge[3] /* [3] is the resulting merge file */, ...filesToOpen.filesToOpenOrCreate]), waitMarkerFileUri: openConfig.waitMarkerFileURI };
+			filesToOpen.filesToWait = {
+				paths: coalesce([
+					...filesToOpen.filesToDiff,
+					filesToOpen.filesToMerge[3] /* [3] is the resulting merge file */,
+					...filesToOpen.filesToOpenOrCreate
+				]),
+				waitMarkerFileUri: openConfig.waitMarkerFileURI
+			};
 		}
 
 		// These are windows to restore because of hot-exit or from previous session (only performed once on startup!)
 		if (openConfig.initialStartup) {
-
 			// Untitled workspaces are always restored
 			untitledWorkspacesToRestore.push(...this.workspacesManagementMainService.getUntitledWorkspaces());
 			workspacesToOpen.push(...untitledWorkspacesToRestore);
@@ -426,13 +492,23 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		}
 
 		// Open based on config
-		const { windows: usedWindows, filesOpenedInWindow } = await this.doOpen(openConfig, workspacesToOpen, foldersToOpen, emptyWindowsWithBackupsToRestore, maybeOpenEmptyWindow, filesToOpen, foldersToAdd, foldersToRemove);
+		const { windows: usedWindows, filesOpenedInWindow } = await this.doOpen(
+			openConfig,
+			workspacesToOpen,
+			foldersToOpen,
+			emptyWindowsWithBackupsToRestore,
+			maybeOpenEmptyWindow,
+			filesToOpen,
+			foldersToAdd,
+			foldersToRemove
+		);
 
-		this.logService.trace(`windowsManager#open used window count ${usedWindows.length} (workspacesToOpen: ${workspacesToOpen.length}, foldersToOpen: ${foldersToOpen.length}, emptyToRestore: ${emptyWindowsWithBackupsToRestore.length}, maybeOpenEmptyWindow: ${maybeOpenEmptyWindow})`);
+		this.logService.trace(
+			`windowsManager#open used window count ${usedWindows.length} (workspacesToOpen: ${workspacesToOpen.length}, foldersToOpen: ${foldersToOpen.length}, emptyToRestore: ${emptyWindowsWithBackupsToRestore.length}, maybeOpenEmptyWindow: ${maybeOpenEmptyWindow})`
+		);
 
 		// Make sure to pass focus to the most relevant of the windows if we open multiple
 		if (usedWindows.length > 1) {
-
 			// 1.) focus window we opened files in always with highest priority
 			if (filesOpenedInWindow) {
 				filesOpenedInWindow.focus();
@@ -440,13 +516,22 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 			// Otherwise, find a good window based on open params
 			else {
-				const focusLastActive = this.windowsStateHandler.state.lastActiveWindow && !openConfig.forceEmpty && !openConfig.cli._.length && !openConfig.cli['file-uri'] && !openConfig.cli['folder-uri'] && !openConfig.urisToOpen?.length;
+				const focusLastActive =
+					this.windowsStateHandler.state.lastActiveWindow &&
+					!openConfig.forceEmpty &&
+					!openConfig.cli._.length &&
+					!openConfig.cli['file-uri'] &&
+					!openConfig.cli['folder-uri'] &&
+					!openConfig.urisToOpen?.length;
 				let focusLastOpened = true;
 				let focusLastWindow = true;
 
 				// 2.) focus last active window if we are not instructed to open any paths
 				if (focusLastActive) {
-					const lastActiveWindow = usedWindows.filter(window => this.windowsStateHandler.state.lastActiveWindow && window.backupPath === this.windowsStateHandler.state.lastActiveWindow.backupPath);
+					const lastActiveWindow = usedWindows.filter(
+						window =>
+							this.windowsStateHandler.state.lastActiveWindow && window.backupPath === this.windowsStateHandler.state.lastActiveWindow.backupPath
+					);
 					if (lastActiveWindow.length) {
 						lastActiveWindow[0].focus();
 						focusLastOpened = false;
@@ -459,8 +544,12 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 					for (let i = usedWindows.length - 1; i >= 0; i--) {
 						const usedWindow = usedWindows[i];
 						if (
-							(usedWindow.openedWorkspace && untitledWorkspacesToRestore.some(workspace => usedWindow.openedWorkspace && workspace.workspace.id === usedWindow.openedWorkspace.id)) ||	// skip over restored workspace
-							(usedWindow.backupPath && emptyWindowsWithBackupsToRestore.some(empty => usedWindow.backupPath && empty.backupFolder === basename(usedWindow.backupPath)))							// skip over restored empty window
+							(usedWindow.openedWorkspace &&
+								untitledWorkspacesToRestore.some(
+									workspace => usedWindow.openedWorkspace && workspace.workspace.id === usedWindow.openedWorkspace.id
+								)) || // skip over restored workspace
+							(usedWindow.backupPath &&
+								emptyWindowsWithBackupsToRestore.some(empty => usedWindow.backupPath && empty.backupFolder === basename(usedWindow.backupPath))) // skip over restored empty window
 						) {
 							continue;
 						}
@@ -514,7 +603,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 	}
 
 	private handleWaitMarkerFile(openConfig: IOpenConfiguration, usedWindows: ICodeWindow[]): void {
-
 		// If we got started with --wait from the CLI, we need to signal to the outside when the window
 		// used for the edit operation is closed or loaded to a different folder so that the waiting
 		// process can continue. We do this by deleting the waitMarkerFilePath.
@@ -553,7 +641,12 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		}
 	}
 
-	private handleChatSessionToOpen(openConfig: IOpenConfiguration, requestedPaths: readonly IPathToOpen[], usedWindows: ICodeWindow[], filesOpenedInWindow: ICodeWindow | undefined): void {
+	private handleChatSessionToOpen(
+		openConfig: IOpenConfiguration,
+		requestedPaths: readonly IPathToOpen[],
+		usedWindows: ICodeWindow[],
+		filesOpenedInWindow: ICodeWindow | undefined
+	): void {
 		const chatSessionToOpen = openConfig.chatSessionToOpen;
 		if (!chatSessionToOpen) {
 			return;
@@ -584,7 +677,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		foldersToAdd: ISingleFolderWorkspacePathToOpen[],
 		foldersToRemove: ISingleFolderWorkspacePathToOpen[]
 	): Promise<{ windows: ICodeWindow[]; filesOpenedInWindow: ICodeWindow | undefined }> {
-
 		// Keep track of used windows and remember
 		// if files have been opened in one of them
 		const usedWindows: ICodeWindow[] = [];
@@ -606,7 +698,13 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 			const authority = foldersToAdd.at(0)?.remoteAuthority ?? foldersToRemove.at(0)?.remoteAuthority;
 			const lastActiveWindow = this.getLastActiveWindowForAuthority(authority);
 			if (lastActiveWindow) {
-				addUsedWindow(this.doAddRemoveFoldersInExistingWindow(lastActiveWindow, foldersToAdd.map(folderToAdd => folderToAdd.workspace.uri), foldersToRemove.map(folderToRemove => folderToRemove.workspace.uri)));
+				addUsedWindow(
+					this.doAddRemoveFoldersInExistingWindow(
+						lastActiveWindow,
+						foldersToAdd.map(folderToAdd => folderToAdd.workspace.uri),
+						foldersToRemove.map(folderToRemove => folderToRemove.workspace.uri)
+					)
+				);
 			}
 		}
 
@@ -614,9 +712,9 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		// folder/untitled from hot-exit by trying to open them in the window that fits best
 		const potentialNewWindowsCount = foldersToOpen.length + workspacesToOpen.length + emptyToRestore.length;
 		if (filesToOpen && potentialNewWindowsCount === 0) {
-
 			// Find suitable window or folder path to open files in
-			const fileToCheck: IPath<IEditorOptions> | undefined = filesToOpen.filesToOpenOrCreate[0] || filesToOpen.filesToDiff[0] || filesToOpen.filesToMerge[3] /* [3] is the resulting merge file */;
+			const fileToCheck: IPath<IEditorOptions> | undefined =
+				filesToOpen.filesToOpenOrCreate[0] || filesToOpen.filesToDiff[0] || filesToOpen.filesToMerge[3]; /* [3] is the resulting merge file */
 
 			// only look at the windows with correct authority
 			const windows = this.getWindows().filter(window => filesToOpen && isEqualAuthority(window.remoteAuthority, filesToOpen.remoteAuthority));
@@ -628,8 +726,17 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 			// this step.
 			let windowToUseForFiles: ICodeWindow | undefined = undefined;
 			if (fileToCheck?.fileUri && !openFilesInNewWindow) {
-				if (openConfig.context === OpenContext.DESKTOP || openConfig.context === OpenContext.CLI || openConfig.context === OpenContext.DOCK || openConfig.context === OpenContext.LINK) {
-					windowToUseForFiles = await findWindowOnFile(windows, fileToCheck.fileUri, async workspace => workspace.configPath.scheme === Schemas.file ? this.workspacesManagementMainService.resolveLocalWorkspace(workspace.configPath) : undefined);
+				if (
+					openConfig.context === OpenContext.DESKTOP ||
+					openConfig.context === OpenContext.CLI ||
+					openConfig.context === OpenContext.DOCK ||
+					openConfig.context === OpenContext.LINK
+				) {
+					windowToUseForFiles = await findWindowOnFile(windows, fileToCheck.fileUri, async workspace =>
+						workspace.configPath.scheme === Schemas.file
+							? this.workspacesManagementMainService.resolveLocalWorkspace(workspace.configPath)
+							: undefined
+					);
 				}
 
 				if (!windowToUseForFiles) {
@@ -639,7 +746,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 			// We found a window to open the files in
 			if (windowToUseForFiles) {
-
 				// Window is workspace
 				if (isWorkspaceIdentifier(windowToUseForFiles.openedWorkspace)) {
 					workspacesToOpen.push({ workspace: windowToUseForFiles.openedWorkspace, remoteAuthority: windowToUseForFiles.remoteAuthority });
@@ -658,26 +764,30 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 			// Finally, if no window or folder is found, just open the files in an empty window
 			else {
-				addUsedWindow(await this.openInBrowserWindow({
-					userEnv: openConfig.userEnv,
-					cli: openConfig.cli,
-					initialStartup: openConfig.initialStartup,
-					filesToOpen,
-					forceNewWindow: true,
-					remoteAuthority: filesToOpen.remoteAuthority,
-					forceNewTabbedWindow: openConfig.forceNewTabbedWindow,
-					forceProfile: openConfig.forceProfile,
-					forceTempProfile: openConfig.forceTempProfile
-				}), true);
+				addUsedWindow(
+					await this.openInBrowserWindow({
+						userEnv: openConfig.userEnv,
+						cli: openConfig.cli,
+						initialStartup: openConfig.initialStartup,
+						filesToOpen,
+						forceNewWindow: true,
+						remoteAuthority: filesToOpen.remoteAuthority,
+						forceNewTabbedWindow: openConfig.forceNewTabbedWindow,
+						forceProfile: openConfig.forceProfile,
+						forceTempProfile: openConfig.forceTempProfile
+					}),
+					true
+				);
 			}
 		}
 
 		// Handle workspaces to open (instructed and to restore)
 		const allWorkspacesToOpen = distinct(workspacesToOpen, workspace => workspace.workspace.id); // prevent duplicates
 		if (allWorkspacesToOpen.length > 0) {
-
 			// Check for existing instances
-			const windowsOnWorkspace = coalesce(allWorkspacesToOpen.map(workspaceToOpen => findWindowOnWorkspaceOrFolder(this.getWindows(), workspaceToOpen.workspace.configPath)));
+			const windowsOnWorkspace = coalesce(
+				allWorkspacesToOpen.map(workspaceToOpen => findWindowOnWorkspaceOrFolder(this.getWindows(), workspaceToOpen.workspace.configPath))
+			);
 			if (windowsOnWorkspace.length > 0) {
 				const windowOnWorkspace = windowsOnWorkspace[0];
 				const filesToOpenInWindow = isEqualAuthority(filesToOpen?.remoteAuthority, windowOnWorkspace.remoteAuthority) ? filesToOpen : undefined;
@@ -698,7 +808,10 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 				const filesToOpenInWindow = isEqualAuthority(filesToOpen?.remoteAuthority, remoteAuthority) ? filesToOpen : undefined;
 
 				// Do open folder
-				addUsedWindow(await this.doOpenFolderOrWorkspace(openConfig, workspaceToOpen, openFolderInNewWindow, filesToOpenInWindow), !!filesToOpenInWindow);
+				addUsedWindow(
+					await this.doOpenFolderOrWorkspace(openConfig, workspaceToOpen, openFolderInNewWindow, filesToOpenInWindow),
+					!!filesToOpenInWindow
+				);
 
 				openFolderInNewWindow = true; // any other folders to open must open in new window then
 			}
@@ -707,9 +820,10 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		// Handle folders to open (instructed and to restore)
 		const allFoldersToOpen = distinct(foldersToOpen, folder => extUriBiasedIgnorePathCase.getComparisonKey(folder.workspace.uri)); // prevent duplicates
 		if (allFoldersToOpen.length > 0) {
-
 			// Check for existing instances
-			const windowsOnFolderPath = coalesce(allFoldersToOpen.map(folderToOpen => findWindowOnWorkspaceOrFolder(this.getWindows(), folderToOpen.workspace.uri)));
+			const windowsOnFolderPath = coalesce(
+				allFoldersToOpen.map(folderToOpen => findWindowOnWorkspaceOrFolder(this.getWindows(), folderToOpen.workspace.uri))
+			);
 			if (windowsOnFolderPath.length > 0) {
 				const windowOnFolderPath = windowsOnFolderPath[0];
 				const filesToOpenInWindow = isEqualAuthority(filesToOpen?.remoteAuthority, windowOnFolderPath.remoteAuthority) ? filesToOpen : undefined;
@@ -722,7 +836,13 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 			// Open remaining ones
 			for (const folderToOpen of allFoldersToOpen) {
-				if (windowsOnFolderPath.some(window => isSingleFolderWorkspaceIdentifier(window.openedWorkspace) && extUriBiasedIgnorePathCase.isEqual(window.openedWorkspace.uri, folderToOpen.workspace.uri))) {
+				if (
+					windowsOnFolderPath.some(
+						window =>
+							isSingleFolderWorkspaceIdentifier(window.openedWorkspace) &&
+							extUriBiasedIgnorePathCase.isEqual(window.openedWorkspace.uri, folderToOpen.workspace.uri)
+					)
+				) {
 					continue; // ignore folders that are already open
 				}
 
@@ -815,7 +935,13 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		return { windowToUse: undefined, forceNewWindow };
 	}
 
-	private doOpenEmpty(openConfig: IOpenConfiguration, forceNewWindow: boolean, remoteAuthority: string | undefined, filesToOpen: IFilesToOpen | undefined, emptyWindowBackupInfo?: IEmptyWindowBackupInfo): Promise<ICodeWindow> {
+	private doOpenEmpty(
+		openConfig: IOpenConfiguration,
+		forceNewWindow: boolean,
+		remoteAuthority: string | undefined,
+		filesToOpen: IFilesToOpen | undefined,
+		emptyWindowBackupInfo?: IEmptyWindowBackupInfo
+	): Promise<ICodeWindow> {
 		this.logService.trace('windowsManager#doOpenEmpty', { restore: !!emptyWindowBackupInfo, remoteAuthority, filesToOpen, forceNewWindow });
 
 		const resolved = this.resolveContextWindow(openConfig, forceNewWindow);
@@ -862,7 +988,13 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		return this.folderLocationsMainService.validateFolderLocation(workspace.uri, candidate);
 	}
 
-	private async doOpenFolderOrWorkspace(openConfig: IOpenConfiguration, folderOrWorkspace: IWorkspacePathToOpen | ISingleFolderWorkspacePathToOpen, forceNewWindow: boolean, filesToOpen: IFilesToOpen | undefined, windowToUse?: ICodeWindow): Promise<ICodeWindow> {
+	private async doOpenFolderOrWorkspace(
+		openConfig: IOpenConfiguration,
+		folderOrWorkspace: IWorkspacePathToOpen | ISingleFolderWorkspacePathToOpen,
+		forceNewWindow: boolean,
+		filesToOpen: IFilesToOpen | undefined,
+		windowToUse?: ICodeWindow
+	): Promise<ICodeWindow> {
 		this.logService.trace('windowsManager#doOpenFolderOrWorkspace', { folderOrWorkspace, filesToOpen });
 
 		const folderLocation = await this.validateFolderLocation(folderOrWorkspace);
@@ -889,7 +1021,9 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		});
 	}
 
-	private async getPathsToOpen(openConfig: IOpenConfiguration): Promise<{ readonly pathsToOpen: IPathToOpen[]; readonly requestedPaths: readonly IPathToOpen[] }> {
+	private async getPathsToOpen(
+		openConfig: IOpenConfiguration
+	): Promise<{ readonly pathsToOpen: IPathToOpen[]; readonly requestedPaths: readonly IPathToOpen[] }> {
 		let pathsToOpen: IPathToOpen[];
 		let isCommandLineOrAPICall = false;
 		let isRestoringPaths = false;
@@ -940,7 +1074,9 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 					if (lastSessionWorkspaceMatchingFolders) {
 						workspace = lastSessionWorkspaceMatchingFolders;
 					} else {
-						workspace = await this.workspacesManagementMainService.createUntitledWorkspace(foldersToOpen.map(folder => ({ uri: folder.workspace.uri })));
+						workspace = await this.workspacesManagementMainService.createUntitledWorkspace(
+							foldersToOpen.map(folder => ({ uri: folder.workspace.uri }))
+						);
 					}
 
 					// Add workspace and remove folders thereby
@@ -958,7 +1094,11 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		// not restored windows already otherwise.
 		// Use `unshift` to ensure any new window to open comes last for proper
 		// focus treatment.
-		if (openConfig.initialStartup && !isRestoringPaths && this.configurationService.getValue<IWindowSettings | undefined>('window')?.restoreWindows === 'preserve') {
+		if (
+			openConfig.initialStartup &&
+			!isRestoringPaths &&
+			this.configurationService.getValue<IWindowSettings | undefined>('window')?.restoreWindows === 'preserve'
+		) {
 			const lastSessionPaths = await this.doGetPathsFromLastSession();
 			pathsToOpen.unshift(...lastSessionPaths.filter(path => isWorkspacePathToOpen(path) || isSingleFolderWorkspacePathToOpen(path) || path.backupPath));
 		}
@@ -972,30 +1112,43 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 			remoteAuthority: openConfig.remoteAuthority
 		};
 
-		const pathsToOpen = await Promise.all(coalesce(openConfig.urisToOpen || []).map(async pathToOpen => {
-			const path = await this.resolveOpenable(pathToOpen, pathResolveOptions);
+		const pathsToOpen = await Promise.all(
+			coalesce(openConfig.urisToOpen || []).map(async pathToOpen => {
+				const path = await this.resolveOpenable(pathToOpen, pathResolveOptions);
 
-			// Path exists
-			if (path) {
-				path.label = pathToOpen.label;
+				// Path exists
+				if (path) {
+					path.label = pathToOpen.label;
 
-				return path;
-			}
+					return path;
+				}
 
-			// Path does not exist: show a warning box
-			const uri = this.resourceFromOpenable(pathToOpen);
+				// Path does not exist: show a warning box
+				const uri = this.resourceFromOpenable(pathToOpen);
 
-			this.dialogMainService.showMessageBox({
-				type: 'info',
-				buttons: [localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, "&&OK")],
-				message: uri.scheme === Schemas.file ? localize('pathNotExistTitle', "Path does not exist") : localize('uriInvalidTitle', "URI can not be opened"),
-				detail: uri.scheme === Schemas.file ?
-					localize('pathNotExistDetail', "The path '{0}' does not exist on this computer.", getPathLabel(uri, { os: OS, tildify: this.environmentMainService })) :
-					localize('uriInvalidDetail', "The URI '{0}' is not valid and can not be opened.", uri.toString(true))
-			}, BrowserWindow.getFocusedWindow() ?? undefined);
+				this.dialogMainService.showMessageBox(
+					{
+						type: 'info',
+						buttons: [localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK')],
+						message:
+							uri.scheme === Schemas.file
+								? localize('pathNotExistTitle', 'Path does not exist')
+								: localize('uriInvalidTitle', 'URI can not be opened'),
+						detail:
+							uri.scheme === Schemas.file
+								? localize(
+										'pathNotExistDetail',
+										"The path '{0}' does not exist on this computer.",
+										getPathLabel(uri, { os: OS, tildify: this.environmentMainService })
+									)
+								: localize('uriInvalidDetail', "The URI '{0}' is not valid and can not be opened.", uri.toString(true))
+					},
+					BrowserWindow.getFocusedWindow() ?? undefined
+				);
 
-			return undefined;
-		}));
+				return undefined;
+			})
+		);
 
 		return coalesce(pathsToOpen);
 	}
@@ -1010,21 +1163,22 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 				// special case diff / merge mode to force open
 				// workspace as file
 				// https://github.com/microsoft/vscode/issues/149731
-				cli.diff && cli._.length === 2 ||
-				cli.merge && cli._.length === 4
+				(cli.diff && cli._.length === 2) || (cli.merge && cli._.length === 4)
 		};
 
 		// folder uris
 		const folderUris = cli['folder-uri'];
 		if (folderUris) {
-			const resolvedFolderUris = await Promise.all(folderUris.map(rawFolderUri => {
-				const folderUri = this.cliArgToUri(rawFolderUri);
-				if (!folderUri) {
-					return undefined;
-				}
+			const resolvedFolderUris = await Promise.all(
+				folderUris.map(rawFolderUri => {
+					const folderUri = this.cliArgToUri(rawFolderUri);
+					if (!folderUri) {
+						return undefined;
+					}
 
-				return this.resolveOpenable({ folderUri }, pathResolveOptions);
-			}));
+					return this.resolveOpenable({ folderUri }, pathResolveOptions);
+				})
+			);
 
 			pathsToOpen.push(...coalesce(resolvedFolderUris));
 		}
@@ -1032,22 +1186,28 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		// file uris
 		const fileUris = cli['file-uri'];
 		if (fileUris) {
-			const resolvedFileUris = await Promise.all(fileUris.map(rawFileUri => {
-				const fileUri = this.cliArgToUri(rawFileUri);
-				if (!fileUri) {
-					return undefined;
-				}
+			const resolvedFileUris = await Promise.all(
+				fileUris.map(rawFileUri => {
+					const fileUri = this.cliArgToUri(rawFileUri);
+					if (!fileUri) {
+						return undefined;
+					}
 
-				return this.resolveOpenable(hasWorkspaceFileExtension(rawFileUri) ? { workspaceUri: fileUri } : { fileUri }, pathResolveOptions);
-			}));
+					return this.resolveOpenable(hasWorkspaceFileExtension(rawFileUri) ? { workspaceUri: fileUri } : { fileUri }, pathResolveOptions);
+				})
+			);
 
 			pathsToOpen.push(...coalesce(resolvedFileUris));
 		}
 
 		// folder or file paths
-		const resolvedCliPaths = await Promise.all(cli._.map(cliPath => {
-			return pathResolveOptions.remoteAuthority ? this.doResolveRemotePath(cliPath, pathResolveOptions) : this.doResolveFilePath(cliPath, pathResolveOptions);
-		}));
+		const resolvedCliPaths = await Promise.all(
+			cli._.map(cliPath => {
+				return pathResolveOptions.remoteAuthority
+					? this.doResolveRemotePath(cliPath, pathResolveOptions)
+					: this.doResolveFilePath(cliPath, pathResolveOptions);
+			})
+		);
 
 		pathsToOpen.push(...coalesce(resolvedCliPaths));
 
@@ -1078,7 +1238,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		const restoreWindowsSetting = this.getRestoreWindowsSetting();
 
 		switch (restoreWindowsSetting) {
-
 			// none: no window to restore
 			case 'none':
 				return [];
@@ -1090,7 +1249,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 			case 'all':
 			case 'preserve':
 			case 'folders': {
-
 				// Collect previously opened windows
 				const lastSessionWindows: IWindowState[] = [];
 				if (restoreWindowsSetting !== 'one') {
@@ -1100,31 +1258,41 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 					lastSessionWindows.push(this.windowsStateHandler.state.lastActiveWindow);
 				}
 
-				const pathsToOpen = await Promise.all(lastSessionWindows.map(async lastSessionWindow => {
-
-					// Workspaces
-					if (lastSessionWindow.workspace) {
-						const pathToOpen = await this.resolveOpenable({ workspaceUri: lastSessionWindow.workspace.configPath }, { remoteAuthority: lastSessionWindow.remoteAuthority, rejectTransientWorkspaces: true /* https://github.com/microsoft/vscode/issues/119695 */ });
-						if (isWorkspacePathToOpen(pathToOpen)) {
-							return pathToOpen;
+				const pathsToOpen = await Promise.all(
+					lastSessionWindows.map(async lastSessionWindow => {
+						// Workspaces
+						if (lastSessionWindow.workspace) {
+							const pathToOpen = await this.resolveOpenable(
+								{ workspaceUri: lastSessionWindow.workspace.configPath },
+								{
+									remoteAuthority: lastSessionWindow.remoteAuthority,
+									rejectTransientWorkspaces: true /* https://github.com/microsoft/vscode/issues/119695 */
+								}
+							);
+							if (isWorkspacePathToOpen(pathToOpen)) {
+								return pathToOpen;
+							}
 						}
-					}
 
-					// Folders
-					else if (lastSessionWindow.folderUri) {
-						const pathToOpen = await this.resolveOpenable({ folderUri: lastSessionWindow.folderUri }, { remoteAuthority: lastSessionWindow.remoteAuthority });
-						if (isSingleFolderWorkspacePathToOpen(pathToOpen)) {
-							return pathToOpen;
+						// Folders
+						else if (lastSessionWindow.folderUri) {
+							const pathToOpen = await this.resolveOpenable(
+								{ folderUri: lastSessionWindow.folderUri },
+								{ remoteAuthority: lastSessionWindow.remoteAuthority }
+							);
+							if (isSingleFolderWorkspacePathToOpen(pathToOpen)) {
+								return pathToOpen;
+							}
 						}
-					}
 
-					// Empty window, potentially editors open to be restored
-					else if (restoreWindowsSetting !== 'folders' && lastSessionWindow.backupPath) {
-						return { backupPath: lastSessionWindow.backupPath, remoteAuthority: lastSessionWindow.remoteAuthority };
-					}
+						// Empty window, potentially editors open to be restored
+						else if (restoreWindowsSetting !== 'folders' && lastSessionWindow.backupPath) {
+							return { backupPath: lastSessionWindow.backupPath, remoteAuthority: lastSessionWindow.remoteAuthority };
+						}
 
-					return undefined;
-				}));
+						return undefined;
+					})
+				);
 
 				return coalesce(pathsToOpen);
 			}
@@ -1147,7 +1315,10 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		return restoreWindows;
 	}
 
-	private async doGetWorkspaceMatchingFoldersFromLastSession(remoteAuthority: string | undefined, folders: ISingleFolderWorkspacePathToOpen[]): Promise<IWorkspaceIdentifier | undefined> {
+	private async doGetWorkspaceMatchingFoldersFromLastSession(
+		remoteAuthority: string | undefined,
+		folders: ISingleFolderWorkspacePathToOpen[]
+	): Promise<IWorkspaceIdentifier | undefined> {
 		const workspaces = (await this.doGetPathsFromLastSession()).filter(path => isWorkspacePathToOpen(path));
 		const folderUris = folders.map(folder => folder.workspace.uri);
 
@@ -1172,7 +1343,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 	}
 
 	private async resolveOpenable(openable: IWindowOpenable, options: IPathResolveOptions = Object.create(null)): Promise<IPathToOpen | undefined> {
-
 		// handle file:// openables with some extra validation
 		const uri = this.resourceFromOpenable(openable);
 		if (uri.scheme === Schemas.file) {
@@ -1234,8 +1404,11 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		return openable.fileUri;
 	}
 
-	private async doResolveFilePath(path: string, options: IPathResolveOptions, skipHandleUNCError?: boolean): Promise<IPathToOpen<ITextEditorOptions> | undefined> {
-
+	private async doResolveFilePath(
+		path: string,
+		options: IPathResolveOptions,
+		skipHandleUNCError?: boolean
+	): Promise<IPathToOpen<ITextEditorOptions> | undefined> {
 		// Extract line/col information from path
 		let lineNumber: number | undefined;
 		let columnNumber: number | undefined;
@@ -1251,12 +1424,10 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 			// File
 			if (pathStat.isFile()) {
-
 				// Workspace (unless disabled via flag)
 				if (!options.forceOpenWorkspaceAsFile) {
 					const workspace = await this.workspacesManagementMainService.resolveLocalWorkspace(URI.file(path));
 					if (workspace) {
-
 						// If the workspace is transient and we are to ignore
 						// transient workspaces, reject it.
 						if (workspace.transient && options.rejectTransientWorkspaces) {
@@ -1304,7 +1475,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 				};
 			}
 		} catch (error) {
-
 			if (error.code === 'ERR_UNC_HOST_NOT_ALLOWED' && !skipHandleUNCError) {
 				return this.onUNCHostNotAllowed(path, options);
 			}
@@ -1335,12 +1505,20 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		const { response, checkboxChecked } = await this.dialogMainService.showMessageBox({
 			type: 'warning',
 			buttons: [
-				localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, "&&Allow"),
-				localize({ key: 'cancel', comment: ['&& denotes a mnemonic'] }, "&&Cancel"),
-				localize({ key: 'learnMore', comment: ['&& denotes a mnemonic'] }, "&&Learn More"),
+				localize({ key: 'allow', comment: ['&& denotes a mnemonic'] }, '&&Allow'),
+				localize({ key: 'cancel', comment: ['&& denotes a mnemonic'] }, '&&Cancel'),
+				localize({ key: 'learnMore', comment: ['&& denotes a mnemonic'] }, '&&Learn More')
 			],
-			message: localize('confirmOpenMessage', "The host '{0}' was not found in the list of allowed hosts. Do you want to allow it anyway?", uri.authority),
-			detail: localize('confirmOpenDetail', "The path '{0}' uses a host that is not allowed. Unless you trust the host, you should press 'Cancel'", getPathLabel(uri, { os: OS, tildify: this.environmentMainService })),
+			message: localize(
+				'confirmOpenMessage',
+				"The host '{0}' was not found in the list of allowed hosts. Do you want to allow it anyway?",
+				uri.authority
+			),
+			detail: localize(
+				'confirmOpenDetail',
+				"The path '{0}' uses a host that is not allowed. Unless you trust the host, you should press 'Cancel'",
+				getPathLabel(uri, { os: OS, tildify: this.environmentMainService })
+			),
 			checkboxLabel: localize('doNotAskAgain', "Permanently allow host '{0}'", uri.authority),
 			cancelId: 1
 		});
@@ -1398,7 +1576,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		// - if in goto line mode or if it has a file extension, it's a file or a workspace
 		// - by defaults it's a folder
 		if (path.charCodeAt(path.length - 1) !== CharCode.Slash) {
-
 			// file name ends with .code-workspace
 			if (hasWorkspaceFileExtension(path)) {
 				if (options.forceOpenWorkspaceAsFile) {
@@ -1430,15 +1607,14 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 	}
 
 	private shouldOpenNewWindow(openConfig: IOpenConfiguration): { openFolderInNewWindow: boolean; openFilesInNewWindow: boolean } {
-
 		// let the user settings override how folders are open in a new window or same window unless we are forced
 		const windowConfig = this.configurationService.getValue<IWindowSettings | undefined>('window');
-		const openFolderInNewWindowConfig = windowConfig?.openFoldersInNewWindow || 'default' /* default */;
-		const openFilesInNewWindowConfig = windowConfig?.openFilesInNewWindow || 'off' /* default */;
+		const openFolderInNewWindowConfig = windowConfig?.openFoldersInNewWindow || 'default'; /* default */
+		const openFilesInNewWindowConfig = windowConfig?.openFilesInNewWindow || 'off'; /* default */
 
 		let openFolderInNewWindow = (openConfig.preferNewWindow || openConfig.forceNewWindow) && !openConfig.forceReuseWindow;
 		if (!openConfig.forceNewWindow && !openConfig.forceReuseWindow && (openFolderInNewWindowConfig === 'on' || openFolderInNewWindowConfig === 'off')) {
-			openFolderInNewWindow = (openFolderInNewWindowConfig === 'on');
+			openFolderInNewWindow = openFolderInNewWindowConfig === 'on';
 		}
 
 		// let the user settings override how files are open in a new window or same window unless we are forced (not for extension development though)
@@ -1446,7 +1622,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		if (openConfig.forceNewWindow || openConfig.forceReuseWindow) {
 			openFilesInNewWindow = !!openConfig.forceNewWindow && !openConfig.forceReuseWindow;
 		} else {
-
 			// macOS: by default we open files in a new window if this is triggered via DOCK context
 			if (isMacintosh) {
 				if (openConfig.context === OpenContext.DOCK) {
@@ -1457,14 +1632,18 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 			// Linux/Windows: by default we open files in the new window unless triggered via DIALOG / MENU context
 			// or from the integrated terminal where we assume the user prefers to open in the current window
 			else {
-				if (openConfig.context !== OpenContext.DIALOG && openConfig.context !== OpenContext.MENU && !(openConfig.userEnv && openConfig.userEnv.TERM_PROGRAM === 'vscode')) {
+				if (
+					openConfig.context !== OpenContext.DIALOG &&
+					openConfig.context !== OpenContext.MENU &&
+					!(openConfig.userEnv && openConfig.userEnv.TERM_PROGRAM === 'vscode')
+				) {
 					openFilesInNewWindow = true;
 				}
 			}
 
 			// finally check for overrides of default
 			if (!openConfig.cli.extensionDevelopmentPath && (openFilesInNewWindowConfig === 'on' || openFilesInNewWindowConfig === 'off')) {
-				openFilesInNewWindow = (openFilesInNewWindowConfig === 'on');
+				openFilesInNewWindow = openFilesInNewWindowConfig === 'on';
 			}
 		}
 
@@ -1472,7 +1651,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 	}
 
 	async openExtensionDevelopmentHostWindow(extensionDevelopmentPaths: string[], openConfig: IOpenConfiguration): Promise<ICodeWindow[]> {
-
 		// Reload an existing extension development host window on the same path
 		// We currently do not allow more than one extension development window
 		// on the same extension path.
@@ -1583,8 +1761,12 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 		const lastActiveWindow = this.getLastActiveWindow();
 		const newWindowProfile = windowConfig?.newWindowProfile
-			? this.userDataProfilesMainService.profiles.find(profile => profile.name === windowConfig.newWindowProfile) : undefined;
-		const defaultProfile = newWindowProfile ?? (lastActiveWindow?.profile?.isAgentsWindowProfile ? undefined : lastActiveWindow?.profile) ?? this.userDataProfilesMainService.defaultProfile;
+			? this.userDataProfilesMainService.profiles.find(profile => profile.name === windowConfig.newWindowProfile)
+			: undefined;
+		const defaultProfile =
+			newWindowProfile ??
+			(lastActiveWindow?.profile?.isAgentsWindowProfile ? undefined : lastActiveWindow?.profile) ??
+			this.userDataProfilesMainService.defaultProfile;
 
 		let window: ICodeWindow | undefined;
 		if (!options.forceNewWindow && !options.forceNewTabbedWindow) {
@@ -1596,7 +1778,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 		// Build up the window configuration from provided options, config and environment
 		const configuration: INativeWindowConfiguration = {
-
 			// Inherit CLI arguments from environment and/or
 			// the specific properties from this launch if provided
 			...this.environmentMainService.args,
@@ -1607,7 +1788,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 			devDeviceId: this.devDeviceId,
 			isPortable: this.environmentMainService.isPortable,
 
-			windowId: -1,	// Will be filled in by the window once loaded later
+			windowId: -1, // Will be filled in by the window once loaded later
 
 			mainPid: process.pid,
 
@@ -1667,7 +1848,8 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 			cssModules: this.cssDevelopmentService.isEnabled ? await this.cssDevelopmentService.getCssModules() : undefined,
 
-			isSessionsWindow: isWorkspaceIdentifier(options.workspace) && isEqual(options.workspace.configPath, this.environmentMainService.agentSessionsWorkspace),
+			isSessionsWindow:
+				isWorkspaceIdentifier(options.workspace) && isEqual(options.workspace.configPath, this.environmentMainService.agentSessionsWorkspace)
 		};
 
 		// New window
@@ -1677,13 +1859,13 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 			// Create the window
 			mark('code/willCreateCodeWindow');
-			const createdWindow = window = this.instantiationService.createInstance(CodeWindow, {
+			const createdWindow = (window = this.instantiationService.createInstance(CodeWindow, {
 				state,
 				extensionDevelopmentPath: configuration.extensionDevelopmentPath,
 				isExtensionTestHost: !!configuration.extensionTestsPath,
 				isSessionsWindow: configuration.isSessionsWindow,
 				minimized
-			});
+			}));
 			mark('code/didCreateCodeWindow');
 
 			// Add as window tab if configured (macOS only)
@@ -1711,7 +1893,9 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 			disposables.add(createdWindow.onDidEnterFullScreen(() => this._onDidChangeFullScreen.fire({ window: createdWindow, fullscreen: true })));
 			disposables.add(createdWindow.onDidLeaveFullScreen(() => this._onDidChangeFullScreen.fire({ window: createdWindow, fullscreen: false })));
 			disposables.add(createdWindow.onDidChangeAlwaysOnTop(alwaysOnTop => this._onDidChangeAlwaysOnTop.fire({ window: createdWindow, alwaysOnTop })));
-			disposables.add(createdWindow.onDidTriggerSystemContextMenu(({ x, y }) => this._onDidTriggerSystemContextMenu.fire({ window: createdWindow, x, y })));
+			disposables.add(
+				createdWindow.onDidTriggerSystemContextMenu(({ x, y }) => this._onDidTriggerSystemContextMenu.fire({ window: createdWindow, x, y }))
+			);
 
 			const webContents = assertReturnsDefined(createdWindow.win?.webContents);
 			webContents.removeAllListeners('devtools-reload-page'); // remove built in listener so we can handle this on our own
@@ -1723,7 +1907,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
 		// Existing window
 		else {
-
 			// Some configuration things get inherited if the window is being reused and we are
 			// in extension development host mode. These options are all development related.
 			const currentWindowConfig = window.config;
@@ -1762,8 +1945,12 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		return window;
 	}
 
-	private async doOpenInBrowserWindow(window: ICodeWindow, configuration: INativeWindowConfiguration, options: IOpenBrowserWindowOptions, defaultProfile: IUserDataProfile): Promise<void> {
-
+	private async doOpenInBrowserWindow(
+		window: ICodeWindow,
+		configuration: INativeWindowConfiguration,
+		options: IOpenBrowserWindowOptions,
+		defaultProfile: IUserDataProfile
+	): Promise<void> {
 		// Register window for backups unless the window
 		// is for extension development, where we do not
 		// keep any backups.
@@ -1780,7 +1967,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 					remoteAuthority: configuration.remoteAuthority
 				});
 			} else {
-
 				// Empty windows are special in that they provide no workspace on
 				// their configuration. To properly register them with the backup
 				// service, we either use the provided associated `backupFolder`
@@ -1798,7 +1984,9 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		const workspace = configuration.workspace ?? toWorkspaceIdentifier(configuration.backupPath, false);
 
 		if (configuration.isSessionsWindow) {
-			configuration.profiles.profile = this.userDataProfilesMainService.profiles.find(p => p.isAgentsWindowProfile) ?? await this.userDataProfilesMainService.createAgentsWindowProfile();
+			configuration.profiles.profile =
+				this.userDataProfilesMainService.profiles.find(p => p.isAgentsWindowProfile) ??
+				(await this.userDataProfilesMainService.createAgentsWindowProfile());
 		} else {
 			const profilePromise = this.resolveProfileForBrowserWindow(options, workspace, defaultProfile);
 			const profile = profilePromise instanceof Promise ? await profilePromise : profilePromise;
@@ -1816,9 +2004,16 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 		window.load(configuration);
 	}
 
-	private resolveProfileForBrowserWindow(options: IOpenBrowserWindowOptions, workspace: IAnyWorkspaceIdentifier, defaultProfile: IUserDataProfile): Promise<IUserDataProfile> | IUserDataProfile {
+	private resolveProfileForBrowserWindow(
+		options: IOpenBrowserWindowOptions,
+		workspace: IAnyWorkspaceIdentifier,
+		defaultProfile: IUserDataProfile
+	): Promise<IUserDataProfile> | IUserDataProfile {
 		if (options.forceProfile) {
-			return this.userDataProfilesMainService.profiles.find(p => p.name === options.forceProfile) ?? this.userDataProfilesMainService.createNamedProfile(options.forceProfile);
+			return (
+				this.userDataProfilesMainService.profiles.find(p => p.name === options.forceProfile) ??
+				this.userDataProfilesMainService.createNamedProfile(options.forceProfile)
+			);
 		}
 
 		if (options.forceTempProfile) {
@@ -1829,7 +2024,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 	}
 
 	private onWindowClosed(window: ICodeWindow, disposables: IDisposable): void {
-
 		// Remove from our list so that Electron can clean it up
 		this.windows.delete(window.id);
 
@@ -1841,7 +2035,6 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 	}
 
 	private onWindowDestroyed(window: ICodeWindow): void {
-
 		// Remove from our list so that Electron can clean it up
 		this.windows.delete(window.id);
 
@@ -1877,9 +2070,11 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 	}
 
 	sendToOpeningWindow(channel: string, ...args: unknown[]): void {
-		this._register(Event.once(this.onDidSignalReadyWindow)(window => {
-			window.sendWhenReady(channel, CancellationToken.None, ...args);
-		}));
+		this._register(
+			Event.once(this.onDidSignalReadyWindow)(window => {
+				window.sendWhenReady(channel, CancellationToken.None, ...args);
+			})
+		);
 	}
 
 	sendToAll(channel: string, payload?: unknown, windowIdsToIgnore?: number[]): void {
@@ -1916,8 +2111,12 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 	}
 
 	restoreExactlyOnNextStartup(restore: boolean): void {
-		this.windowsStateHandler.setNextExactRestore(restore ? {
-			hideApplication: isMacintosh && app.isHidden()
-		} : undefined);
+		this.windowsStateHandler.setNextExactRestore(
+			restore
+				? {
+						hideApplication: isMacintosh && app.isHidden()
+					}
+				: undefined
+		);
 	}
 }

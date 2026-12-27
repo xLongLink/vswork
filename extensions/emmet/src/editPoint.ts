@@ -41,7 +41,6 @@ function prevEditPoint(selection: vscode.Selection, editor: vscode.TextEditor): 
 	return selection;
 }
 
-
 function findEditPoint(lineNum: number, editor: vscode.TextEditor, position: vscode.Position, direction: string): vscode.Selection | undefined {
 	const line = editor.document.lineAt(lineNum);
 	let lineContent = line.text;

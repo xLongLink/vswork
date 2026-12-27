@@ -66,7 +66,7 @@ export class PlaywrightTab {
 		 */
 		private readonly page: playwright.Page,
 		private readonly actionScope: IPlaywrightActionScope,
-		private readonly agentNetworkFilterService: IAgentNetworkFilterService,
+		private readonly agentNetworkFilterService: IAgentNetworkFilterService
 	) {
 		page.on('console', event => this._handleConsoleMessage(event))
 			.on('pageerror', error => this._handlePageError(error))
@@ -79,20 +79,26 @@ export class PlaywrightTab {
 
 	private async _initialize() {
 		const messages = await this.page.consoleMessages().catch(() => []);
-		for (const message of messages) { this._handleConsoleMessage(message); }
+		for (const message of messages) {
+			this._handleConsoleMessage(message);
+		}
 		const errors = await this.page.pageErrors().catch(() => []);
-		for (const error of errors) { this._handlePageError(error); }
+		for (const error of errors) {
+			this._handlePageError(error);
+		}
 	}
 
 	private _handleDialog(dialog: playwright.Dialog) {
 		this._dialog = dialog;
 		// Playwright doesn't give us an event for when a dialog is closed, so we run a no-op script to know when it closes.
-		this.page.waitForFunction(() => true, undefined, { timeout: 0 }).then(() => {
-			if (this._dialog === dialog) {
-				this._dialog = undefined;
-				this._onDialogStateChanged.fire();
-			}
-		});
+		this.page
+			.waitForFunction(() => true, undefined, { timeout: 0 })
+			.then(() => {
+				if (this._dialog === dialog) {
+					this._dialog = undefined;
+					this._onDialogStateChanged.fire();
+				}
+			});
 		this._onDialogStateChanged.fire();
 	}
 
@@ -131,7 +137,11 @@ export class PlaywrightTab {
 
 	private _handleRequestFailed(request: playwright.Request) {
 		const timing = request.timing();
-		this._logs.push({ type: 'requestFailed', time: timing.responseEnd + timing.startTime, description: `${request.method()} request to ${request.url()} failed: "${request.failure()?.errorText}"` });
+		this._logs.push({
+			type: 'requestFailed',
+			time: timing.responseEnd + timing.startTime,
+			description: `${request.method()} request to ${request.url()} failed: "${request.failure()?.errorText}"`
+		});
 	}
 
 	private _handleConsoleMessage(message: playwright.ConsoleMessage) {
@@ -154,7 +164,9 @@ export class PlaywrightTab {
 			return undefined;
 		}
 		let uri: URI | undefined;
-		try { uri = URI.parse(url); } catch { }
+		try {
+			uri = URI.parse(url);
+		} catch {}
 		if (uri && !this.agentNetworkFilterService.isUriAllowed(uri)) {
 			return this.agentNetworkFilterService.formatError(uri);
 		}
@@ -184,8 +196,7 @@ export class PlaywrightTab {
 		let actionDidComplete = false;
 		let result: T | void;
 		const dialogOpened = Event.toPromise(this._onDialogStateChanged.event);
-		const actionCompleted = createCancelablePromise(async (token) => {
-
+		const actionCompleted = createCancelablePromise(async token => {
 			// Whenever the page has a `filechooser` handler, the default file chooser is disabled.
 			// We don't want this during normal user interactions, but we do for agentic interactions.
 			// So we add a handler just during the action, and remove it afterwards.
@@ -195,7 +206,7 @@ export class PlaywrightTab {
 
 			try {
 				this.actionScope.activeCalls++;
-				result = await this.runAndWaitForCompletion((token) => action(this.page, token), token);
+				result = await this.runAndWaitForCompletion(token => action(this.page, token), token);
 				actionDidComplete = true;
 			} finally {
 				this.page.off('filechooser', handleFileChooser);
@@ -227,11 +238,11 @@ export class PlaywrightTab {
 			this._needsFullSnapshot = false;
 		}
 
-		const snapshotFromPage = await this.safeRunAgainstPage((page) => this.getAiSnapshot(page, full)).catch(() => {
+		const snapshotFromPage = await this.safeRunAgainstPage(page => this.getAiSnapshot(page, full)).catch(() => {
 			this._needsFullSnapshot = true;
 			return undefined;
 		});
-		const title = await this.safeRunAgainstPage((page) => page.title()).catch(() => '');
+		const title = await this.safeRunAgainstPage(page => page.title()).catch(() => '');
 
 		const logs = this._logs;
 		this._logs = [];
@@ -243,11 +254,8 @@ export class PlaywrightTab {
 			`URL: ${this.page.url()}`,
 			...(this._dialog ? [`Active ${this._dialog.type()} dialog: "${this._dialog.message()}"`] : []),
 			...(this._fileChooser ? [`Active file chooser dialog`] : []),
-			...(logs.length > 0 ? [
-				`Recent events:`,
-				...logs.map(log => `- [${new Date(log.time).toISOString()}] (${log.type}) ${log.description}`)
-			] : []),
-			`Snapshot: ${snapshotFromPage !== undefined ? snapshot ? `\n${snapshot}` : '<unchanged>' : '<unavailable>'}`,
+			...(logs.length > 0 ? [`Recent events:`, ...logs.map(log => `- [${new Date(log.time).toISOString()}] (${log.type}) ${log.description}`)] : []),
+			`Snapshot: ${snapshotFromPage !== undefined ? (snapshot ? `\n${snapshot}` : '<unchanged>') : '<unavailable>'}`
 		].join('\n');
 	}
 
@@ -303,12 +311,23 @@ export class PlaywrightTab {
 
 		const requestedNavigation = requests.some(request => request.isNavigationRequest());
 		if (requestedNavigation) {
-			await this.page.mainFrame().waitForLoadState('load', { timeout: 10000 }).catch(() => { });
+			await this.page
+				.mainFrame()
+				.waitForLoadState('load', { timeout: 10000 })
+				.catch(() => {});
 		} else {
 			const promises: Promise<unknown>[] = [];
 			for (const request of requests) {
-				if (['document', 'stylesheet', 'script', 'xhr', 'fetch'].includes(request.resourceType())) { promises.push(request.response().then(r => r?.finished()).catch(() => { })); }
-				else { promises.push(request.response().catch(() => { })); }
+				if (['document', 'stylesheet', 'script', 'xhr', 'fetch'].includes(request.resourceType())) {
+					promises.push(
+						request
+							.response()
+							.then(r => r?.finished())
+							.catch(() => {})
+					);
+				} else {
+					promises.push(request.response().catch(() => {}));
+				}
 			}
 			await raceCancellablePromises<unknown>([
 				Promise.all(promises),

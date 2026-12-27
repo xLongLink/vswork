@@ -21,7 +21,7 @@ export const enum TerminalSandboxReadAllowListOperation {
 	NativeBuild = 'nativeBuild',
 	Conan = 'conan',
 	GnuPG = 'gnupg',
-	Ssh = 'ssh',
+	Ssh = 'ssh'
 }
 
 const terminalSandboxReadAllowListKeywordMap: ReadonlyMap<string, TerminalSandboxReadAllowListOperation> = new Map([
@@ -75,7 +75,7 @@ const terminalSandboxReadAllowListKeywordMap: ReadonlyMap<string, TerminalSandbo
 	['ccache', TerminalSandboxReadAllowListOperation.NativeBuild],
 	['sccache', TerminalSandboxReadAllowListOperation.NativeBuild],
 	['cmake', TerminalSandboxReadAllowListOperation.NativeBuild],
-	['conan', TerminalSandboxReadAllowListOperation.Conan],
+	['conan', TerminalSandboxReadAllowListOperation.Conan]
 ]);
 
 /**
@@ -105,7 +105,7 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 						'~/.gitignore',
 						'~/.gitignore_global',
 						'~/.config/git/ignore',
-						'~/.config/git/attributes',
+						'~/.config/git/attributes'
 					];
 			}
 
@@ -136,7 +136,7 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 						'~/.asdf/installs/nodejs',
 						'~/.asdf/shims',
 						'~/.local/share/mise/installs/node',
-						'~/.local/share/mise/shims',
+						'~/.local/share/mise/shims'
 					];
 				case OperatingSystem.Linux:
 				default:
@@ -164,7 +164,7 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 						'~/.asdf/installs/nodejs',
 						'~/.asdf/shims',
 						'~/.local/share/mise/installs/node',
-						'~/.local/share/mise/shims',
+						'~/.local/share/mise/shims'
 					];
 			}
 
@@ -173,29 +173,16 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 				case OperatingSystem.Macintosh:
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/.cargo/bin',
-						'~/.cargo/registry',
-						'~/.cargo/git',
-						'~/.rustup/toolchains',
-					];
+					return ['~/.cargo/bin', '~/.cargo/registry', '~/.cargo/git', '~/.rustup/toolchains'];
 			}
 
 		case TerminalSandboxReadAllowListOperation.Go:
 			switch (os) {
 				case OperatingSystem.Macintosh:
-					return [
-						'~/go/pkg/mod',
-						'~/go/bin',
-						'~/Library/Caches/go-build',
-					];
+					return ['~/go/pkg/mod', '~/go/bin', '~/Library/Caches/go-build'];
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/go/pkg/mod',
-						'~/go/bin',
-						'~/.cache/go-build',
-					];
+					return ['~/go/pkg/mod', '~/go/bin', '~/.cache/go-build'];
 			}
 
 		case TerminalSandboxReadAllowListOperation.Python:
@@ -209,7 +196,7 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 						'~/.local/share/virtualenv',
 						'~/.local/share/pipx',
 						'~/.pyenv/versions',
-						'~/.pyenv/shims',
+						'~/.pyenv/shims'
 					];
 				case OperatingSystem.Linux:
 				default:
@@ -221,7 +208,7 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 						'~/.local/share/virtualenv',
 						'~/.local/share/pipx',
 						'~/.pyenv/versions',
-						'~/.pyenv/shims',
+						'~/.pyenv/shims'
 					];
 			}
 
@@ -230,12 +217,7 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 				case OperatingSystem.Macintosh:
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/.m2/repository',
-						'~/.gradle/caches',
-						'~/.gradle/wrapper/dists',
-						'~/.sdkman/candidates',
-					];
+					return ['~/.m2/repository', '~/.gradle/caches', '~/.gradle/wrapper/dists', '~/.sdkman/candidates'];
 			}
 
 		case TerminalSandboxReadAllowListOperation.Dotnet:
@@ -243,24 +225,16 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 				case OperatingSystem.Macintosh:
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/.dotnet',
-					];
+					return ['~/.dotnet'];
 			}
 
 		case TerminalSandboxReadAllowListOperation.Nuget:
 			switch (os) {
 				case OperatingSystem.Macintosh:
-					return [
-						'~/.nuget/packages',
-						'~/Library/Caches/NuGet/v3-cache',
-					];
+					return ['~/.nuget/packages', '~/Library/Caches/NuGet/v3-cache'];
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/.nuget/packages',
-						'~/.local/share/NuGet/v3-cache',
-					];
+					return ['~/.nuget/packages', '~/.local/share/NuGet/v3-cache'];
 			}
 
 		case TerminalSandboxReadAllowListOperation.Msbuild:
@@ -274,35 +248,19 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 		case TerminalSandboxReadAllowListOperation.Ruby:
 			switch (os) {
 				case OperatingSystem.Macintosh:
-					return [
-						'~/.gem',
-						'~/.rbenv/versions',
-						'~/.rbenv/shims',
-						'~/.rvm/rubies',
-					];
+					return ['~/.gem', '~/.rbenv/versions', '~/.rbenv/shims', '~/.rvm/rubies'];
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/.gem',
-						'~/.rbenv/versions',
-						'~/.rbenv/shims',
-						'~/.rvm/rubies',
-					];
+					return ['~/.gem', '~/.rbenv/versions', '~/.rbenv/shims', '~/.rvm/rubies'];
 			}
 
 		case TerminalSandboxReadAllowListOperation.NativeBuild:
 			switch (os) {
 				case OperatingSystem.Macintosh:
-					return [
-						'~/Library/Caches/ccache',
-						'~/Library/Caches/sccache',
-					];
+					return ['~/Library/Caches/ccache', '~/Library/Caches/sccache'];
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/.cache/ccache',
-						'~/.cache/sccache',
-					];
+					return ['~/.cache/ccache', '~/.cache/sccache'];
 			}
 
 		case TerminalSandboxReadAllowListOperation.Conan:
@@ -310,10 +268,7 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 				case OperatingSystem.Macintosh:
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/.conan2/p',
-						'~/.conan2/b',
-					];
+					return ['~/.conan2/p', '~/.conan2/b'];
 			}
 
 		case TerminalSandboxReadAllowListOperation.GnuPG:
@@ -321,9 +276,7 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 				case OperatingSystem.Macintosh:
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/.gnupg',
-					];
+					return ['~/.gnupg'];
 			}
 
 		case TerminalSandboxReadAllowListOperation.Ssh:
@@ -331,9 +284,7 @@ function getTerminalSandboxReadAllowListForOperation(operation: TerminalSandboxR
 				case OperatingSystem.Macintosh:
 				case OperatingSystem.Linux:
 				default:
-					return [
-						'~/.ssh',
-					];
+					return ['~/.ssh'];
 			}
 	}
 }
@@ -361,19 +312,23 @@ function getTerminalSandboxReadAllowListForCommandDetails(os: OperatingSystem, c
 const terminalSandboxReadAllowListCommandDetailRules: readonly ITerminalSandboxCommandRule<TerminalSandboxReadAllowListOperation>[] = [
 	{
 		keywords: ['gpg', 'gpg2'],
-		value: TerminalSandboxReadAllowListOperation.GnuPG,
+		value: TerminalSandboxReadAllowListOperation.GnuPG
 	},
 	{
 		keywords: ['git'],
-		value: TerminalSandboxReadAllowListOperation.GnuPG,
+		value: TerminalSandboxReadAllowListOperation.GnuPG
 	},
 	{
 		keywords: ['git', 'ssh', 'scp', 'sftp', 'rsync'],
-		value: TerminalSandboxReadAllowListOperation.Ssh,
-	},
+		value: TerminalSandboxReadAllowListOperation.Ssh
+	}
 ];
 
-export function getTerminalSandboxReadAllowListForCommands(os: OperatingSystem, commandKeywords: readonly string[], commandDetails: readonly ITerminalSandboxCommand[] = []): readonly string[] {
+export function getTerminalSandboxReadAllowListForCommands(
+	os: OperatingSystem,
+	commandKeywords: readonly string[],
+	commandDetails: readonly ITerminalSandboxCommand[] = []
+): readonly string[] {
 	if (commandKeywords.length === 0) {
 		return getTerminalSandboxReadAllowListForCommandDetails(os, commandDetails);
 	}

@@ -30,7 +30,6 @@ import { IChatSessionsService, localChatSessionType, ResolvedChatSessionsExtensi
 import { getChatSessionType, getNewChatSessionResource } from '../../chat/common/model/chatUri.js';
 import { ILocalChatAvailabilityService } from '../../chat/common/localChatAvailability.js';
 
-
 export const IInlineChatSessionService = createDecorator<IInlineChatSessionService>('IInlineChatSessionService');
 
 export type InlineChatSessionTerminationState = string | IMarkdownString;
@@ -58,8 +57,13 @@ export interface IInlineChatSessionService {
 	getSessionBySessionUri(uri: URI): IInlineChatSession | undefined;
 }
 
-async function askInPanelChat(accessor: ServicesAccessor, request: IChatRequestModel, state: IChatModelInputState | undefined, token: CancellationToken, fileContext?: { uri: URI; selection: Selection }) {
-
+async function askInPanelChat(
+	accessor: ServicesAccessor,
+	request: IChatRequestModel,
+	state: IChatModelInputState | undefined,
+	token: CancellationToken,
+	fileContext?: { uri: URI; selection: Selection }
+) {
 	const widgetService = accessor.get(IChatWidgetService);
 	const chatService = accessor.get(IChatService);
 	const configurationService = accessor.get(IConfigurationService);
@@ -80,16 +84,35 @@ async function askInPanelChat(accessor: ServicesAccessor, request: IChatRequestM
 		throw new CancellationError();
 	}
 	const currentSessionType = getChatSessionType(request.session.sessionResource);
-	const resolved = getDefaultNewChatSessionTypeAndReasonFromServices(configurationService, chatSessionsService, storageService, workspaceContextService.getWorkspace(), agentHostEnablementService.enabled.get(), { currentSessionType, localChatHidden: localChatAvailabilityService.hidden.get() }, agentHostEnablementService.managedSandboxEnforced.get(), requiresCopilotAgentHost(managedSettingsService, configurationService));
-	const newModelRef = resolved.sessionType === localChatSessionType
-		? chatService.startNewLocalSession(ChatAgentLocation.Chat, { sessionTypeSelectionReason: resolved.selectionReason, debugOwner: 'InlineChat#askInPanelChat' })
-		: await chatService.acquireOrLoadSession(getNewChatSessionResource(resolved.sessionType), ChatAgentLocation.Chat, token, 'InlineChat#askInPanelChat', resolved.selectionReason);
+	const resolved = getDefaultNewChatSessionTypeAndReasonFromServices(
+		configurationService,
+		chatSessionsService,
+		storageService,
+		workspaceContextService.getWorkspace(),
+		agentHostEnablementService.enabled.get(),
+		{ currentSessionType, localChatHidden: localChatAvailabilityService.hidden.get() },
+		agentHostEnablementService.managedSandboxEnforced.get(),
+		requiresCopilotAgentHost(managedSettingsService, configurationService)
+	);
+	const newModelRef =
+		resolved.sessionType === localChatSessionType
+			? chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+					sessionTypeSelectionReason: resolved.selectionReason,
+					debugOwner: 'InlineChat#askInPanelChat'
+				})
+			: await chatService.acquireOrLoadSession(
+					getNewChatSessionResource(resolved.sessionType),
+					ChatAgentLocation.Chat,
+					token,
+					'InlineChat#askInPanelChat',
+					resolved.selectionReason
+				);
 	if (token.isCancellationRequested) {
 		newModelRef?.dispose();
 		throw new CancellationError();
 	}
 	if (!newModelRef) {
-		throw new Error(localize('inlineChat.openChatFailed', "Could not start the selected chat session. Please try again."));
+		throw new Error(localize('inlineChat.openChatFailed', 'Could not start the selected chat session. Please try again.'));
 	}
 	const newModel = newModelRef.object;
 
@@ -111,7 +134,7 @@ async function askInPanelChat(accessor: ServicesAccessor, request: IChatRequestM
 			throw new CancellationError();
 		}
 		if (!widget) {
-			throw new Error(localize('inlineChat.openChatFailed', "Could not start the selected chat session. Please try again."));
+			throw new Error(localize('inlineChat.openChatFailed', 'Could not start the selected chat session. Please try again.'));
 		}
 		if (fileContext && !fileContext.selection.isEmpty()) {
 			await widget.attachmentModel.addFile(fileContext.uri, fileContext.selection);
@@ -134,14 +157,19 @@ export async function continueInPanelChat(accessor: ServicesAccessor, session: I
 	const store = new DisposableStore();
 	const cancellation = store.add(new CancellationTokenSource());
 	const sessionService = accessor.get(IInlineChatSessionService);
-	store.add(sessionService.onDidChangeSessions(() => {
-		if (sessionService.getSessionBySessionUri(session.chatModel.sessionResource) !== session) {
-			cancellation.cancel();
-		}
-	}));
+	store.add(
+		sessionService.onDidChangeSessions(() => {
+			if (sessionService.getSessionBySessionUri(session.chatModel.sessionResource) !== session) {
+				cancellation.cancel();
+			}
+		})
+	);
 	store.add(session.editingSession.onDidDispose(() => cancellation.cancel()));
 	try {
-		await askInPanelChat(accessor, request, session.chatModel.inputModel.state.get(), cancellation.token, { uri: session.uri, selection: session.initialSelection });
+		await askInPanelChat(accessor, request, session.chatModel.inputModel.state.get(), cancellation.token, {
+			uri: session.uri,
+			selection: session.initialSelection
+		});
 		session.dispose();
 	} finally {
 		store.dispose();

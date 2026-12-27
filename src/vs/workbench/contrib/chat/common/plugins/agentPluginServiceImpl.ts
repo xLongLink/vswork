@@ -13,10 +13,21 @@ import { untildify } from '../../../../../base/common/labels.js';
 import { Disposable, DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { equals } from '../../../../../base/common/objects.js';
 import { OperatingSystem } from '../../../../../base/common/platform.js';
-import { autorun, derived, derivedOpts, IObservable, IReader, ISettableObservable, ITransaction, observableFromEvent, ObservablePromise, observableSignal, observableValue, transaction } from '../../../../../base/common/observable.js';
 import {
-	basename, dirname, isEqual, isEqualOrParent, joinPath
-} from '../../../../../base/common/resources.js';
+	autorun,
+	derived,
+	derivedOpts,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	ITransaction,
+	observableFromEvent,
+	ObservablePromise,
+	observableSignal,
+	observableValue,
+	transaction
+} from '../../../../../base/common/observable.js';
+import { basename, dirname, isEqual, isEqualOrParent, joinPath } from '../../../../../base/common/resources.js';
 import { hasKey } from '../../../../../base/common/types.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
@@ -44,24 +55,55 @@ import {
 	detectPluginFormat,
 	type PluginComponent,
 	type IPluginFormatConfig,
-	type IParsedHookGroup,
+	type IParsedHookGroup
 } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
-import { Extensions, IExtensionFeaturesRegistry, IExtensionFeatureTableRenderer, IRenderedData, IRowData, ITableData } from '../../../../services/extensionManagement/common/extensionFeatures.js';
+import {
+	Extensions,
+	IExtensionFeaturesRegistry,
+	IExtensionFeatureTableRenderer,
+	IRenderedData,
+	IRowData,
+	ITableData
+} from '../../../../services/extensionManagement/common/extensionFeatures.js';
 import * as extensionsRegistry from '../../../../services/extensions/common/extensionsRegistry.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
 import { ChatConfiguration } from '../constants.js';
 import { ContributionEnablementState, IEnablementModel } from '../enablement.js';
 import { AUTOMATION_BLUEPRINT_FILE_SUFFIX, parseAutomationBlueprint } from '../automations/automationBlueprint.js';
 import { HookType } from '../promptSyntax/hookTypes.js';
-import { AgentPluginCollisionEnablementModel, getAgentPluginPolicyEnablement, getAgentPluginPolicyId, getCanonicalAgentPluginCollisionGroups, getSortedAgentPlugins, IAgentPluginEnablementService, IDiscoveredAgentPlugins, isAgentPluginBlockedByPolicy, isAgentPluginForceEnabledByPolicy } from './agentPluginEnablement.js';
+import {
+	AgentPluginCollisionEnablementModel,
+	getAgentPluginPolicyEnablement,
+	getAgentPluginPolicyId,
+	getCanonicalAgentPluginCollisionGroups,
+	getSortedAgentPlugins,
+	IAgentPluginEnablementService,
+	IDiscoveredAgentPlugins,
+	isAgentPluginBlockedByPolicy,
+	isAgentPluginForceEnabledByPolicy
+} from './agentPluginEnablement.js';
 import { IAgentPluginRepositoryService } from './agentPluginRepositoryService.js';
-import { AgentPluginDiscoveryKind, AgentPluginDiscoveryPriority, agentPluginDiscoveryRegistry, IAgentPlugin, IAgentPluginAutomation, IAgentPluginDiscovery, IAgentPluginHook, IAgentPluginInstruction, IAgentPluginService } from './agentPluginService.js';
+import {
+	AgentPluginDiscoveryKind,
+	AgentPluginDiscoveryPriority,
+	agentPluginDiscoveryRegistry,
+	IAgentPlugin,
+	IAgentPluginAutomation,
+	IAgentPluginDiscovery,
+	IAgentPluginHook,
+	IAgentPluginInstruction,
+	IAgentPluginService
+} from './agentPluginService.js';
 import { ICopilotCliPluginInstallation } from './copilotCliPluginInstallation.js';
 import { IPluginInstallService } from './pluginInstallService.js';
 import { IMarketplacePlugin, IPluginMarketplaceService } from './pluginMarketplaceService.js';
 
 // Re-export shared helpers so existing consumers (including tests) continue to work.
-export { shellQuotePluginRootInCommand, resolveMcpServersMap, convertBareEnvVarsToVsCodeSyntax } from '../../../../../platform/agentPlugins/common/pluginParsers.js';
+export {
+	shellQuotePluginRootInCommand,
+	resolveMcpServersMap,
+	convertBareEnvVarsToVsCodeSyntax
+} from '../../../../../platform/agentPlugins/common/pluginParsers.js';
 
 /**
  * Converts platform-layer parsed hook groups to the workbench's {@link IAgentPluginHook} type.
@@ -74,7 +116,7 @@ function toAgentPluginHooks(groups: readonly IParsedHookGroup[]): IAgentPluginHo
 			type: g.type as HookType,
 			hooks: g.commands,
 			uri: g.uri,
-			originalId: g.originalId,
+			originalId: g.originalId
 		}));
 }
 
@@ -92,7 +134,6 @@ function resolveWorkspaceRoot(pluginUri: URI, workspaceContextService: IWorkspac
 }
 
 export class AgentPluginService extends Disposable implements IAgentPluginService {
-
 	declare readonly _serviceBrand: undefined;
 
 	public readonly plugins: IObservable<readonly IAgentPlugin[]>;
@@ -102,7 +143,7 @@ export class AgentPluginService extends Disposable implements IAgentPluginServic
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IAgentPluginEnablementService baseEnablementModel: IAgentPluginEnablementService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 
@@ -118,9 +159,10 @@ export class AgentPluginService extends Disposable implements IAgentPluginServic
 		// Policy-driven enforcement, applied after discovery so that enterprise
 		// policy is honored regardless of which discovery source surfaces a
 		// plugin (local paths, marketplace, CLI install dir).
-		const enabledPluginsPolicy = observableFromEvent(this,
+		const enabledPluginsPolicy = observableFromEvent(
+			this,
 			Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.EnabledPlugins)),
-			() => configurationService.inspect<Record<string, boolean>>(ChatConfiguration.EnabledPlugins).policyValue,
+			() => configurationService.inspect<Record<string, boolean>>(ChatConfiguration.EnabledPlugins).policyValue
 		);
 
 		const authoritativeEnablement = derived(reader => {
@@ -130,7 +172,8 @@ export class AgentPluginService extends Disposable implements IAgentPluginServic
 			if (discoveredPlugins) {
 				for (const { plugins } of discoveredPlugins) {
 					for (const plugin of plugins) {
-						const enabled = (plugin as Partial<PluginEntry>).runtimeEnablement?.read(reader).enabled ?? getAgentPluginPolicyEnablement(plugin, policy);
+						const enabled =
+							(plugin as Partial<PluginEntry>).runtimeEnablement?.read(reader).enabled ?? getAgentPluginPolicyEnablement(plugin, policy);
 						if (enabled !== undefined) {
 							result.set(plugin.uri.toString(), enabled);
 						}
@@ -153,9 +196,11 @@ export class AgentPluginService extends Disposable implements IAgentPluginServic
 			const groups = getCanonicalAgentPluginCollisionGroups(
 				discoveredPlugins,
 				plugin => runtimeEnabled(plugin) === false || (runtimeEnabled(plugin) === undefined && isAgentPluginBlockedByPolicy(plugin, policy)),
-				plugin => runtimeEnabled(plugin) === true || (runtimeEnabled(plugin) === undefined && isAgentPluginForceEnabledByPolicy(plugin, policy)),
+				plugin => runtimeEnabled(plugin) === true || (runtimeEnabled(plugin) === undefined && isAgentPluginForceEnabledByPolicy(plugin, policy))
 			);
-			const runtimePluginUris = new Set(discoveredPlugins.flatMap(discovery => discovery.plugins.filter(plugin => runtimeEnabled(plugin) === true).map(plugin => plugin.uri.toString())));
+			const runtimePluginUris = new Set(
+				discoveredPlugins.flatMap(discovery => discovery.plugins.filter(plugin => runtimeEnabled(plugin) === true).map(plugin => plugin.uri.toString()))
+			);
 			const resolvedGroups = new Map<string, readonly string[]>();
 			for (const group of new Set(groups.values())) {
 				// Runtime activation takes precedence over workbench priorities and policy overlays.
@@ -184,18 +229,22 @@ export class AgentPluginService extends Disposable implements IAgentPluginServic
 			return getSortedAgentPlugins(discoveredPlugins);
 		});
 
-		this._register(autorun(reader => {
-			const plugins = this.plugins.read(reader);
-			const policy = enabledPluginsPolicy.read(reader);
-			transaction(tx => {
-				for (const plugin of plugins) {
-					const policyValue = getAgentPluginPolicyEnablement(plugin, policy);
-					if (setPolicyEnablement(plugin, policyValue, tx) && policyValue !== undefined) {
-						logService.debug(`[AgentPluginService] Plugin '${getAgentPluginPolicyId(plugin) ?? plugin.uri.toString()}' ${policyValue ? 'enabled' : 'disabled'} by ChatEnabledPlugins policy`);
+		this._register(
+			autorun(reader => {
+				const plugins = this.plugins.read(reader);
+				const policy = enabledPluginsPolicy.read(reader);
+				transaction(tx => {
+					for (const plugin of plugins) {
+						const policyValue = getAgentPluginPolicyEnablement(plugin, policy);
+						if (setPolicyEnablement(plugin, policyValue, tx) && policyValue !== undefined) {
+							logService.debug(
+								`[AgentPluginService] Plugin '${getAgentPluginPolicyId(plugin) ?? plugin.uri.toString()}' ${policyValue ? 'enabled' : 'disabled'} by ChatEnabledPlugins policy`
+							);
+						}
 					}
-				}
-			});
-		}));
+				});
+			})
+		);
 	}
 }
 
@@ -205,7 +254,10 @@ interface IAgentPluginDiscoveryWithPriority {
 	readonly order: number;
 }
 
-function readDiscoveredAgentPlugins(discoveries: readonly IAgentPluginDiscoveryWithPriority[], reader: IReader): readonly IDiscoveredAgentPlugins[] | undefined {
+function readDiscoveredAgentPlugins(
+	discoveries: readonly IAgentPluginDiscoveryWithPriority[],
+	reader: IReader
+): readonly IDiscoveredAgentPlugins[] | undefined {
 	const result: IDiscoveredAgentPlugins[] = [];
 	for (const { discovery, priority, order } of discoveries) {
 		const plugins = discovery.plugins.read(reader);
@@ -292,8 +344,10 @@ interface IPluginSource {
  * plugins exist, while this class handles the rest.
  */
 export abstract class AbstractAgentPluginDiscovery extends Disposable implements IAgentPluginDiscovery {
-
-	private readonly _pluginEntries = new Map<string, { plugin: PluginEntry; store: DisposableStore; format: IPluginFormatConfig; contentRevision: string | undefined; enablementModel: IEnablementModel }>();
+	private readonly _pluginEntries = new Map<
+		string,
+		{ plugin: PluginEntry; store: DisposableStore; format: IPluginFormatConfig; contentRevision: string | undefined; enablementModel: IEnablementModel }
+	>();
 
 	private readonly _plugins = observableValue<readonly IAgentPlugin[] | undefined>('discoveredAgentPlugins', undefined);
 	public readonly plugins: IObservable<readonly IAgentPlugin[] | undefined> = this._plugins;
@@ -305,7 +359,7 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 		protected readonly _fileService: IFileService,
 		protected readonly _pathService: IPathService,
 		protected readonly _logService: ILogService,
-		protected readonly _workspaceContextService: IWorkspaceContextService,
+		protected readonly _workspaceContextService: IWorkspaceContextService
 	) {
 		super();
 	}
@@ -349,11 +403,25 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 					if (!this._isCurrentRefresh(version)) {
 						return [];
 					}
-					const plugin = await this._toPlugin(source.uri, format, source.fromMarketplace, source.copilotCliInstallation, source.repositoryUri, source.watchPluginContents !== false, source.remove, source.setEnabled, version, source.runtimeEnablement, source.contentRevision);
+					const plugin = await this._toPlugin(
+						source.uri,
+						format,
+						source.fromMarketplace,
+						source.copilotCliInstallation,
+						source.repositoryUri,
+						source.watchPluginContents !== false,
+						source.remove,
+						source.setEnabled,
+						version,
+						source.runtimeEnablement,
+						source.contentRevision
+					);
 					seenPluginUris.add(key);
 					plugins.push(plugin);
 				} catch (error) {
-					this._logService.warn(`[AgentPluginDiscovery] Rejected plugin '${source.uri.toString()}': ${error instanceof Error ? error.message : String(error)}`);
+					this._logService.warn(
+						`[AgentPluginDiscovery] Rejected plugin '${source.uri.toString()}': ${error instanceof Error ? error.message : String(error)}`
+					);
 				}
 			}
 		}
@@ -370,14 +438,31 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 		return version === this._discoverVersion && !this._store.isDisposed;
 	}
 
-	private async _toPlugin(uri: URI, format: IPluginFormatConfig, fromMarketplace: IMarketplacePlugin | undefined, copilotCliInstallation: ICopilotCliPluginInstallation | undefined, repositoryUri: URI | undefined, watchPluginContents: boolean, removeCallback: (() => Promise<boolean>) | undefined, setEnabled: ((enabled: boolean) => Promise<void>) | undefined, version: number, runtimeEnablement?: IPluginSource['runtimeEnablement'], contentRevision?: string): Promise<IAgentPlugin> {
+	private async _toPlugin(
+		uri: URI,
+		format: IPluginFormatConfig,
+		fromMarketplace: IMarketplacePlugin | undefined,
+		copilotCliInstallation: ICopilotCliPluginInstallation | undefined,
+		repositoryUri: URI | undefined,
+		watchPluginContents: boolean,
+		removeCallback: (() => Promise<boolean>) | undefined,
+		setEnabled: ((enabled: boolean) => Promise<void>) | undefined,
+		version: number,
+		runtimeEnablement?: IPluginSource['runtimeEnablement'],
+		contentRevision?: string
+	): Promise<IAgentPlugin> {
 		const key = uri.toString();
 		const existing = this._pluginEntries.get(key);
 		if (existing) {
 			if (!this._isCurrentRefresh(version)) {
 				return existing.plugin;
 			}
-			if ((!watchPluginContents && (contentRevision === undefined || existing.contentRevision !== contentRevision)) || existing.enablementModel !== this._enablementModel || existing.format.format !== format.format || existing.format.manifestPath !== format.manifestPath) {
+			if (
+				(!watchPluginContents && (contentRevision === undefined || existing.contentRevision !== contentRevision)) ||
+				existing.enablementModel !== this._enablementModel ||
+				existing.format.format !== format.format ||
+				existing.format.manifestPath !== format.manifestPath
+			) {
 				existing.store.dispose();
 				this._pluginEntries.delete(key);
 			} else {
@@ -394,9 +479,13 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 		const policyBlocked = derived(reader => policyEnablement.read(reader) === false);
 		const teamProvided = runtimeEnablement ? derived(reader => runtimeEnablement.read(reader).team === true) : undefined;
 		const enablement = runtimeEnablement
-			? derived(reader => this._enablementModel instanceof RuntimeAgentPluginCollisionEnablementModel
-				? this._enablementModel.readRuntimeEnabled(key, reader)
-				: runtimeEnablement.read(reader).enabled ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile)
+			? derived(reader =>
+					this._enablementModel instanceof RuntimeAgentPluginCollisionEnablementModel
+						? this._enablementModel.readRuntimeEnabled(key, reader)
+						: runtimeEnablement.read(reader).enabled
+							? ContributionEnablementState.EnabledProfile
+							: ContributionEnablementState.DisabledProfile
+				)
 			: derived(r => this._enablementModel.readEnabled(key, r));
 
 		// Read the manifest up front so its `name` field can be used in the
@@ -417,7 +506,7 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 			prop: PluginComponent,
 			doRead: (uris: readonly URI[]) => Promise<readonly T[]>,
 			tryReadEmbedded?: (section: unknown) => Promise<T[] | undefined>,
-			defaultPath: string = prop,
+			defaultPath: string = prop
 		): IObservable<readonly T[]> => {
 			const secondObs = derivedOpts({ equalsFn: equals }, reader => getPluginManifestComponent(format, prop, manifest.read(reader)));
 
@@ -427,7 +516,7 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 				}
 				const section = secondObs.read(reader);
 				if (tryReadEmbedded) {
-					if (section && typeof section === 'object' && !Array.isArray(section) && !(hasKey(section, { paths: true }))) {
+					if (section && typeof section === 'object' && !Array.isArray(section) && !hasKey(section, { paths: true })) {
 						return { kind: 'const', data: new ObservablePromise(tryReadEmbedded(section)) } as const;
 					}
 				}
@@ -477,14 +566,14 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 				const workspaceRoot = resolveWorkspaceRoot(uri, this._workspaceContextService);
 				return toAgentPluginHooks(format.parseHooks(manifestUri, section, uri, workspaceRoot, userHome, targetOs));
 			},
-			format.hookConfigPath,
+			format.hookConfigPath
 		);
 
 		const mcpServerDefinitions = observeComponent(
 			'mcpServers',
 			paths => readPluginMcpServers(uri, paths, format, this._fileService, targetOs),
 			async section => parseMcpServerDefinitionMap(manifestUri, { mcpServers: section }, uri, format, targetOs),
-			'.mcp.json',
+			'.mcp.json'
 		);
 
 		// Re-read the manifest whenever it changes on disk. The initial value
@@ -508,7 +597,9 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 					return;
 				}
 				manifest.set(undefined, undefined);
-				this._logService.warn(`[AgentPluginDiscovery] Rejected updated plugin '${uri.toString()}': ${error instanceof Error ? error.message : String(error)}`);
+				this._logService.warn(
+					`[AgentPluginDiscovery] Rejected updated plugin '${uri.toString()}': ${error instanceof Error ? error.message : String(error)}`
+				);
 			}
 		};
 
@@ -516,26 +607,28 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 		if (watchPluginContents) {
 			const rootWatcher = this._fileService.createWatcher(uri, { recursive: false, excludes: [] });
 			store.add(rootWatcher);
-			store.add(rootWatcher.onDidChange(change => {
-				if (change.affects(agentManifestUri)) {
+			store.add(
+				rootWatcher.onDidChange(change => {
+					if (change.affects(agentManifestUri)) {
+						void readManifest();
+					}
+				})
+			);
+		}
+		store.add(
+			this._fileService.onDidRunOperation(event => {
+				if (isEqual(event.resource, agentManifestUri)) {
 					void readManifest();
 				}
-			}));
-		}
-		store.add(this._fileService.onDidRunOperation(event => {
-			if (isEqual(event.resource, agentManifestUri)) {
-				void readManifest();
-			}
-		}));
+			})
+		);
 		if (watchPluginContents && !isEqual(manifestUri, agentManifestUri)) {
 			const manifestWatcher = this._fileService.createWatcher(manifestUri, { recursive: false, excludes: [] });
 			store.add(manifestWatcher);
 			store.add(manifestWatcher.onDidChange(() => readManifest()));
 		}
 
-		const manifestName = typeof initialManifest?.name === 'string' && initialManifest.name.trim()
-			? initialManifest.name.trim()
-			: undefined;
+		const manifestName = typeof initialManifest?.name === 'string' && initialManifest.name.trim() ? initialManifest.name.trim() : undefined;
 
 		const plugin: PluginEntry = {
 			uri,
@@ -558,7 +651,7 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 			mcpServerDefinitions,
 			automations,
 			fromMarketplace,
-			copilotCliInstallation,
+			copilotCliInstallation
 		};
 
 		if (this._isCurrentRefresh(version)) {
@@ -582,13 +675,17 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 				const content = await this._fileService.readFile(resource.uri);
 				const blueprint = parseAutomationBlueprint(content.value.toString());
 				if (ids.has(blueprint.id)) {
-					this._logService.warn(`[AgentPluginDiscovery] Ignored duplicate Automation blueprint id '${blueprint.id}' in '${resource.uri.toString()}'.`);
+					this._logService.warn(
+						`[AgentPluginDiscovery] Ignored duplicate Automation blueprint id '${blueprint.id}' in '${resource.uri.toString()}'.`
+					);
 					continue;
 				}
 				ids.add(blueprint.id);
 				automations.push({ uri: resource.uri, blueprint });
 			} catch (error) {
-				this._logService.warn(`[AgentPluginDiscovery] Failed to read Automation blueprint '${resource.uri.toString()}': ${error instanceof Error ? error.message : String(error)}`);
+				this._logService.warn(
+					`[AgentPluginDiscovery] Failed to read Automation blueprint '${resource.uri.toString()}': ${error instanceof Error ? error.message : String(error)}`
+				);
 			}
 		}
 		automations.sort((a, b) => a.blueprint.name.localeCompare(b.blueprint.name));
@@ -600,7 +697,12 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 	 * Each path is tried in order; the first one that contains valid hook
 	 * JSON is used.
 	 */
-	private async _readHooksFromPaths(pluginUri: URI, paths: readonly URI[], format: IPluginFormatConfig, targetOs: OperatingSystem | undefined): Promise<readonly IAgentPluginHook[]> {
+	private async _readHooksFromPaths(
+		pluginUri: URI,
+		paths: readonly URI[],
+		format: IPluginFormatConfig,
+		targetOs: OperatingSystem | undefined
+	): Promise<readonly IAgentPluginHook[]> {
 		const userHome = await this._pathService.userHome();
 		const workspaceRoot = resolveWorkspaceRoot(pluginUri, this._workspaceContextService);
 		for (const hookPath of paths) {
@@ -697,7 +799,6 @@ export abstract class AbstractAgentPluginDiscovery extends Disposable implements
 }
 
 export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery {
-
 	protected readonly _discoveryKind = 'configured';
 
 	private readonly _pluginLocationsConfig: IObservable<Record<string, boolean>>;
@@ -708,7 +809,7 @@ export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery
 		@IPluginMarketplaceService private readonly _pluginMarketplaceService: IPluginMarketplaceService,
 		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
 		@IPathService pathService: IPathService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super(fileService, pathService, logService, workspaceContextService);
 		this._pluginLocationsConfig = observableConfigValue<Record<string, boolean>>(ChatConfiguration.PluginLocations, {}, _configurationService);
@@ -717,10 +818,12 @@ export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery
 	public override start(enablementModel: IEnablementModel): void {
 		this._enablementModel = enablementModel;
 		const scheduler = this._register(new RunOnceScheduler(() => this._refreshPlugins(), 0));
-		this._register(autorun(reader => {
-			this._pluginLocationsConfig.read(reader);
-			scheduler.schedule();
-		}));
+		this._register(
+			autorun(reader => {
+				this._pluginLocationsConfig.read(reader);
+				scheduler.schedule();
+			})
+		);
 		scheduler.schedule();
 	}
 
@@ -766,7 +869,7 @@ export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery
 		sources.push({
 			uri: stat.resource,
 			fromMarketplace: this._pluginMarketplaceService.getMarketplacePluginMetadata(stat.resource),
-			remove,
+			remove
 		});
 	}
 
@@ -789,9 +892,7 @@ export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery
 		}
 
 		const relativePath = targetPath.sep === '\\' ? path.replace(/\\/g, '/') : path;
-		return this._workspaceContextService.getWorkspace().folders.map(
-			folder => joinPath(folder.uri, relativePath)
-		);
+		return this._workspaceContextService.getWorkspace().folders.map(folder => joinPath(folder.uri, relativePath));
 	}
 
 	private _toTargetResource(uri: URI, userHome: URI): URI {
@@ -815,7 +916,7 @@ export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery
 			ConfigurationTarget.USER_LOCAL,
 			ConfigurationTarget.USER_REMOTE,
 			ConfigurationTarget.USER,
-			ConfigurationTarget.APPLICATION,
+			ConfigurationTarget.APPLICATION
 		];
 
 		for (const target of targets) {
@@ -823,11 +924,7 @@ export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery
 			if (mapping && Object.prototype.hasOwnProperty.call(mapping, configKey)) {
 				const updated = { ...mapping };
 				delete updated[configKey];
-				await this._configurationService.updateValue(
-					ChatConfiguration.PluginLocations,
-					updated,
-					target,
-				);
+				await this._configurationService.updateValue(ChatConfiguration.PluginLocations, updated, target);
 				return true;
 			}
 		}
@@ -836,7 +933,6 @@ export class ConfiguredAgentPluginDiscovery extends AbstractAgentPluginDiscovery
 }
 
 export class MarketplaceAgentPluginDiscovery extends AbstractAgentPluginDiscovery {
-
 	protected readonly _discoveryKind = 'marketplace';
 
 	constructor(
@@ -846,7 +942,7 @@ export class MarketplaceAgentPluginDiscovery extends AbstractAgentPluginDiscover
 		@IFileService fileService: IFileService,
 		@IPathService pathService: IPathService,
 		@ILogService logService: ILogService,
-		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService
 	) {
 		super(fileService, pathService, logService, workspaceContextService);
 	}
@@ -854,24 +950,28 @@ export class MarketplaceAgentPluginDiscovery extends AbstractAgentPluginDiscover
 	public override start(enablementModel: IEnablementModel): void {
 		this._enablementModel = enablementModel;
 		const scheduler = this._register(new RunOnceScheduler(() => this._refreshPlugins(), 0));
-		this._register(autorun(reader => {
-			const installed = this._pluginMarketplaceService.installedPlugins.read(reader);
-			const watchedParents: URI[] = [];
-			for (const entry of installed) {
-				const parent = dirname(entry.pluginUri);
-				if (watchedParents.some(candidate => isEqual(candidate, parent))) {
-					continue;
-				}
-				watchedParents.push(parent);
-				const watcher = reader.store.add(this._fileService.createWatcher(parent, { recursive: false, excludes: [] }));
-				reader.store.add(watcher.onDidChange(change => {
-					if (installed.some(candidate => isEqual(dirname(candidate.pluginUri), parent) && change.affects(candidate.pluginUri))) {
-						scheduler.schedule();
+		this._register(
+			autorun(reader => {
+				const installed = this._pluginMarketplaceService.installedPlugins.read(reader);
+				const watchedParents: URI[] = [];
+				for (const entry of installed) {
+					const parent = dirname(entry.pluginUri);
+					if (watchedParents.some(candidate => isEqual(candidate, parent))) {
+						continue;
 					}
-				}));
-			}
-			scheduler.schedule();
-		}));
+					watchedParents.push(parent);
+					const watcher = reader.store.add(this._fileService.createWatcher(parent, { recursive: false, excludes: [] }));
+					reader.store.add(
+						watcher.onDidChange(change => {
+							if (installed.some(candidate => isEqual(dirname(candidate.pluginUri), parent) && change.affects(candidate.pluginUri))) {
+								scheduler.schedule();
+							}
+						})
+					);
+				}
+				scheduler.schedule();
+			})
+		);
 		scheduler.schedule();
 	}
 
@@ -902,7 +1002,7 @@ export class MarketplaceAgentPluginDiscovery extends AbstractAgentPluginDiscover
 				remove: async () => {
 					this._enablementModel.remove(stat.resource.toString());
 					return this._pluginInstallService.uninstallPlugin(entry.pluginUri);
-				},
+				}
 			});
 		}
 
@@ -927,11 +1027,13 @@ const epPlugins = extensionsRegistry.ExtensionsRegistry.registerExtensionPoint<I
 		items: {
 			additionalProperties: false,
 			type: 'object',
-			defaultSnippets: [{
-				body: {
-					path: './relative/path/to/plugin/',
+			defaultSnippets: [
+				{
+					body: {
+						path: './relative/path/to/plugin/'
+					}
 				}
-			}],
+			],
 			required: ['path'],
 			properties: {
 				path: {
@@ -948,7 +1050,6 @@ const epPlugins = extensionsRegistry.ExtensionsRegistry.registerExtensionPoint<I
 });
 
 export class ExtensionAgentPluginDiscovery extends AbstractAgentPluginDiscovery {
-
 	protected readonly _discoveryKind = 'extension';
 
 	private readonly _extensionPlugins = new Map<string, { uri: URI; when: ContextKeyExpression | undefined; extensionId: string }>();
@@ -961,7 +1062,7 @@ export class ExtensionAgentPluginDiscovery extends AbstractAgentPluginDiscovery 
 		@IFileService fileService: IFileService,
 		@IPathService pathService: IPathService,
 		@ILogService logService: ILogService,
-		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService workspaceContextService: IWorkspaceContextService
 	) {
 		super(fileService, pathService, logService, workspaceContextService);
 	}
@@ -969,32 +1070,59 @@ export class ExtensionAgentPluginDiscovery extends AbstractAgentPluginDiscovery 
 	public override start(enablementModel: IEnablementModel): void {
 		this._enablementModel = enablementModel;
 		const scheduler = this._register(new RunOnceScheduler(() => this._refreshPlugins(), 0));
-		this._register(this._contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(this._whenKeys)) {
-				scheduler.schedule();
-			}
-		}));
+		this._register(
+			this._contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(this._whenKeys)) {
+					scheduler.schedule();
+				}
+			})
+		);
 		epPlugins.setHandler((_extensions, delta) => {
 			for (const ext of delta.added) {
 				for (const raw of ext.value) {
 					if (!raw.path) {
-						ext.collector.error(localize('extension.plugin.missing.path', "Extension '{0}' cannot register a chatPlugins entry without a path.", ext.description.identifier.value));
+						ext.collector.error(
+							localize(
+								'extension.plugin.missing.path',
+								"Extension '{0}' cannot register a chatPlugins entry without a path.",
+								ext.description.identifier.value
+							)
+						);
 						continue;
 					}
 					const pluginUri = joinPath(ext.description.extensionLocation, raw.path);
 					if (!isEqualOrParent(pluginUri, ext.description.extensionLocation)) {
-						ext.collector.error(localize('extension.plugin.invalid.path', "Extension '{0}' chatPlugins entry '{1}' resolves outside the extension.", ext.description.identifier.value, raw.path));
+						ext.collector.error(
+							localize(
+								'extension.plugin.invalid.path',
+								"Extension '{0}' chatPlugins entry '{1}' resolves outside the extension.",
+								ext.description.identifier.value,
+								raw.path
+							)
+						);
 						continue;
 					}
 					let whenExpr: ContextKeyExpression | undefined;
 					if (raw.when) {
 						whenExpr = ContextKeyExpr.deserialize(raw.when);
 						if (!whenExpr) {
-							ext.collector.error(localize('extension.plugin.invalid.when', "Extension '{0}' chatPlugins entry '{1}' has an invalid when clause: '{2}'.", ext.description.identifier.value, raw.path, raw.when));
+							ext.collector.error(
+								localize(
+									'extension.plugin.invalid.when',
+									"Extension '{0}' chatPlugins entry '{1}' has an invalid when clause: '{2}'.",
+									ext.description.identifier.value,
+									raw.path,
+									raw.when
+								)
+							);
 							continue;
 						}
 					}
-					this._extensionPlugins.set(extensionPluginKey(ext.description.identifier, raw.path), { uri: pluginUri, when: whenExpr, extensionId: ext.description.identifier.value });
+					this._extensionPlugins.set(extensionPluginKey(ext.description.identifier, raw.path), {
+						uri: pluginUri,
+						when: whenExpr,
+						extensionId: ext.description.identifier.value
+					});
 				}
 			}
 			for (const ext of delta.removed) {
@@ -1040,7 +1168,7 @@ export class ExtensionAgentPluginDiscovery extends AbstractAgentPluginDiscovery 
 			sources.push({
 				uri: stat.resource,
 				fromMarketplace: undefined,
-				remove: () => this._promptUninstallExtension(entry.extensionId),
+				remove: () => this._promptUninstallExtension(entry.extensionId)
 			});
 		}
 		return sources;
@@ -1048,7 +1176,11 @@ export class ExtensionAgentPluginDiscovery extends AbstractAgentPluginDiscovery 
 
 	private async _promptUninstallExtension(extensionId: string): Promise<boolean> {
 		const { confirmed } = await this._dialogService.confirm({
-			message: localize('uninstallExtensionForPlugin', "This plugin is provided by the extension '{0}'. Do you want to uninstall the extension?", extensionId),
+			message: localize(
+				'uninstallExtensionForPlugin',
+				"This plugin is provided by the extension '{0}'. Do you want to uninstall the extension?",
+				extensionId
+			)
 		});
 		if (confirmed) {
 			await this._commandService.executeCommand('workbench.extensions.uninstallExtension', extensionId);
@@ -1072,31 +1204,25 @@ class ChatPluginsDataRenderer extends Disposable implements IExtensionFeatureTab
 	render(manifest: IExtensionManifest): IRenderedData<ITableData> {
 		const contributions = manifest.contributes?.chatPlugins ?? [];
 		if (!contributions.length) {
-			return { data: { headers: [], rows: [] }, dispose: () => { } };
+			return { data: { headers: [], rows: [] }, dispose: () => {} };
 		}
 
-		const headers = [
-			localize('chatPluginsPath', "Path"),
-			localize('chatPluginsWhen', "When"),
-		];
+		const headers = [localize('chatPluginsPath', 'Path'), localize('chatPluginsWhen', 'When')];
 
-		const rows: IRowData[][] = contributions.map(d => [
-			d.path,
-			d.when ?? '-',
-		]);
+		const rows: IRowData[][] = contributions.map(d => [d.path, d.when ?? '-']);
 
 		return {
 			data: { headers, rows },
-			dispose: () => { }
+			dispose: () => {}
 		};
 	}
 }
 
 Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: 'chatPlugins',
-	label: localize('chatPlugins', "Chat Plugins"),
+	label: localize('chatPlugins', 'Chat Plugins'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(ChatPluginsDataRenderer),
+	renderer: new SyncDescriptor(ChatPluginsDataRenderer)
 });

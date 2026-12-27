@@ -12,12 +12,9 @@ import { IInstantiationService, ServicesAccessor } from '../../../../platform/in
 import { LogsDataCleaner } from '../common/logsDataCleaner.js';
 
 class WebLogOutputChannels extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.webLogOutputChannels';
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {
 		super();
 		this.registerWebContributions();
 	}
@@ -25,22 +22,27 @@ class WebLogOutputChannels extends Disposable implements IWorkbenchContribution 
 	private registerWebContributions(): void {
 		this.instantiationService.createInstance(LogsDataCleaner);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: OpenWindowSessionLogFileAction.ID,
-					title: OpenWindowSessionLogFileAction.TITLE,
-					category: Categories.Developer,
-					f1: true
-				});
-			}
-			run(servicesAccessor: ServicesAccessor): Promise<void> {
-				return servicesAccessor.get(IInstantiationService).createInstance(OpenWindowSessionLogFileAction, OpenWindowSessionLogFileAction.ID, OpenWindowSessionLogFileAction.TITLE.value).run();
-			}
-		}));
-
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: OpenWindowSessionLogFileAction.ID,
+							title: OpenWindowSessionLogFileAction.TITLE,
+							category: Categories.Developer,
+							f1: true
+						});
+					}
+					run(servicesAccessor: ServicesAccessor): Promise<void> {
+						return servicesAccessor
+							.get(IInstantiationService)
+							.createInstance(OpenWindowSessionLogFileAction, OpenWindowSessionLogFileAction.ID, OpenWindowSessionLogFileAction.TITLE.value)
+							.run();
+					}
+				}
+			)
+		);
 	}
-
 }
 
 registerWorkbenchContribution2(WebLogOutputChannels.ID, WebLogOutputChannels, WorkbenchPhase.AfterRestored);

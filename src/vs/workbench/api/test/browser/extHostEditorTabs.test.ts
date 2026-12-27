@@ -7,14 +7,20 @@ import type * as vscode from 'vscode';
 import assert from 'assert';
 import { URI } from '../../../../base/common/uri.js';
 import { mock } from '../../../../base/test/common/mock.js';
-import { IEditorTabDto, IEditorTabGroupDto, MainThreadEditorTabsShape, TabInputKind, TabModelOperationKind, TextInputDto } from '../../common/extHost.protocol.js';
+import {
+	IEditorTabDto,
+	IEditorTabGroupDto,
+	MainThreadEditorTabsShape,
+	TabInputKind,
+	TabModelOperationKind,
+	TextInputDto
+} from '../../common/extHost.protocol.js';
 import { ExtHostEditorTabs } from '../../common/extHostEditorTabs.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 import { TextMergeTabInput, TextTabInput } from '../../common/extHostTypes.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
 suite('ExtHostEditorTabs', function () {
-
 	const defaultTabDto: IEditorTabDto = {
 		id: 'uniquestring',
 		input: { kind: TabInputKind.TextInput, uri: URI.parse('file://abc/def.txt') },
@@ -22,7 +28,7 @@ suite('ExtHostEditorTabs', function () {
 		isDirty: true,
 		isPinned: true,
 		isPreview: false,
-		label: 'label1',
+		label: 'label1'
 	};
 
 	function createTabDto(dto?: Partial<IEditorTabDto>): IEditorTabDto {
@@ -33,9 +39,11 @@ suite('ExtHostEditorTabs', function () {
 
 	test('Ensure empty model throws when accessing active group', function () {
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 0);
@@ -45,11 +53,12 @@ suite('ExtHostEditorTabs', function () {
 	});
 
 	test('single tab', function () {
-
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		const tab: IEditorTabDto = createTabDto({
@@ -57,27 +66,31 @@ suite('ExtHostEditorTabs', function () {
 			isActive: true,
 			isDirty: true,
 			isPinned: true,
-			label: 'label1',
+			label: 'label1'
 		});
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tab]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tab]
+			}
+		]);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		const [first] = extHostEditorTabs.tabGroups.all;
 		assert.ok(first.activeTab);
 		assert.strictEqual(first.tabs.indexOf(first.activeTab), 0);
 
 		{
-			extHostEditorTabs.$acceptEditorTabModel([{
-				isActive: true,
-				viewColumn: 0,
-				groupId: 12,
-				tabs: [tab]
-			}]);
+			extHostEditorTabs.$acceptEditorTabModel([
+				{
+					isActive: true,
+					viewColumn: 0,
+					groupId: 12,
+					tabs: [tab]
+				}
+			]);
 			assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 			const [first] = extHostEditorTabs.tabGroups.all;
 			assert.ok(first.activeTab);
@@ -87,17 +100,21 @@ suite('ExtHostEditorTabs', function () {
 
 	test('Empty tab group', function () {
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: []
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: []
+			}
+		]);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		const [first] = extHostEditorTabs.tabGroups.all;
 		assert.strictEqual(first.activeTab, undefined);
@@ -106,9 +123,11 @@ suite('ExtHostEditorTabs', function () {
 
 	test('Ensure tabGroup change events fires', function () {
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		let count = 0;
@@ -116,12 +135,14 @@ suite('ExtHostEditorTabs', function () {
 
 		assert.strictEqual(count, 0);
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: []
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: []
+			}
+		]);
 		assert.ok(extHostEditorTabs.tabGroups.activeTabGroup);
 		const activeTabGroup: vscode.TabGroup = extHostEditorTabs.tabGroups.activeTabGroup;
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
@@ -131,9 +152,11 @@ suite('ExtHostEditorTabs', function () {
 
 	test('Check TabGroupChangeEvent properties', function () {
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		const group1Data: IEditorTabGroupDto = {
@@ -148,46 +171,56 @@ suite('ExtHostEditorTabs', function () {
 		store.add(extHostEditorTabs.tabGroups.onDidChangeTabGroups(e => events.push(e)));
 		// OPEN
 		extHostEditorTabs.$acceptEditorTabModel([group1Data]);
-		assert.deepStrictEqual(events, [{
-			changed: [],
-			closed: [],
-			opened: [extHostEditorTabs.tabGroups.activeTabGroup]
-		}]);
+		assert.deepStrictEqual(events, [
+			{
+				changed: [],
+				closed: [],
+				opened: [extHostEditorTabs.tabGroups.activeTabGroup]
+			}
+		]);
 
 		// OPEN, CHANGE
 		events.length = 0;
 		extHostEditorTabs.$acceptEditorTabModel([{ ...group1Data, isActive: false }, group2Data]);
-		assert.deepStrictEqual(events, [{
-			changed: [extHostEditorTabs.tabGroups.all[0]],
-			closed: [],
-			opened: [extHostEditorTabs.tabGroups.all[1]]
-		}]);
+		assert.deepStrictEqual(events, [
+			{
+				changed: [extHostEditorTabs.tabGroups.all[0]],
+				closed: [],
+				opened: [extHostEditorTabs.tabGroups.all[1]]
+			}
+		]);
 
 		// CHANGE
 		events.length = 0;
 		extHostEditorTabs.$acceptEditorTabModel([group1Data, { ...group2Data, isActive: false }]);
-		assert.deepStrictEqual(events, [{
-			changed: extHostEditorTabs.tabGroups.all,
-			closed: [],
-			opened: []
-		}]);
+		assert.deepStrictEqual(events, [
+			{
+				changed: extHostEditorTabs.tabGroups.all,
+				closed: [],
+				opened: []
+			}
+		]);
 
 		// CLOSE, CHANGE
 		events.length = 0;
 		const oldActiveGroup = extHostEditorTabs.tabGroups.activeTabGroup;
 		extHostEditorTabs.$acceptEditorTabModel([group2Data]);
-		assert.deepStrictEqual(events, [{
-			changed: extHostEditorTabs.tabGroups.all,
-			closed: [oldActiveGroup],
-			opened: []
-		}]);
+		assert.deepStrictEqual(events, [
+			{
+				changed: extHostEditorTabs.tabGroups.all,
+				closed: [oldActiveGroup],
+				opened: []
+			}
+		]);
 	});
 
 	test('Ensure reference equality for activeTab and activeGroup', function () {
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 		const tab = createTabDto({
 			id: 'uniquestring',
@@ -195,15 +228,17 @@ suite('ExtHostEditorTabs', function () {
 			isDirty: true,
 			isPinned: true,
 			label: 'label1',
-			editorId: 'default',
+			editorId: 'default'
 		});
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tab]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tab]
+			}
+		]);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		const [first] = extHostEditorTabs.tabGroups.all;
 		assert.ok(first.activeTab);
@@ -213,11 +248,12 @@ suite('ExtHostEditorTabs', function () {
 	});
 
 	test('TextMergeTabInput surfaces in the UI', function () {
-
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		const tab: IEditorTabDto = createTabDto({
@@ -226,16 +262,18 @@ suite('ExtHostEditorTabs', function () {
 				base: URI.from({ scheme: 'test', path: 'base' }),
 				input1: URI.from({ scheme: 'test', path: 'input1' }),
 				input2: URI.from({ scheme: 'test', path: 'input2' }),
-				result: URI.from({ scheme: 'test', path: 'result' }),
+				result: URI.from({ scheme: 'test', path: 'result' })
 			}
 		});
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tab]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tab]
+			}
+		]);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		const [first] = extHostEditorTabs.tabGroups.all;
 		assert.ok(first.activeTab);
@@ -244,22 +282,25 @@ suite('ExtHostEditorTabs', function () {
 	});
 
 	test('Ensure reference stability', function () {
-
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 		const tabDto = createTabDto();
 
 		// single dirty tab
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tabDto]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tabDto]
+			}
+		]);
 		let all = extHostEditorTabs.tabGroups.all.map(group => group.tabs).flat();
 		assert.strictEqual(all.length, 1);
 		const apiTab1 = all[0];
@@ -268,7 +309,6 @@ suite('ExtHostEditorTabs', function () {
 		const dtoResource = (tabDto.input as TextInputDto).uri;
 		assert.strictEqual(apiTab1.input.uri.toString(), URI.revive(dtoResource).toString());
 		assert.strictEqual(apiTab1.isDirty, true);
-
 
 		// NOT DIRTY anymore
 
@@ -292,11 +332,12 @@ suite('ExtHostEditorTabs', function () {
 	});
 
 	test('Tab.isActive working', function () {
-
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 		const tabDtoAAA = createTabDto({
 			id: 'AAA',
@@ -320,12 +361,14 @@ suite('ExtHostEditorTabs', function () {
 
 		// single dirty tab
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tabDtoAAA, tabDtoBBB]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tabDtoAAA, tabDtoBBB]
+			}
+		]);
 
 		const all = extHostEditorTabs.tabGroups.all.map(group => group.tabs).flat();
 		assert.strictEqual(all.length, 2);
@@ -354,11 +397,12 @@ suite('ExtHostEditorTabs', function () {
 	});
 
 	test('vscode.window.tagGroups is immutable', function () {
-
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		assert.throws(() => {
@@ -382,13 +426,15 @@ suite('ExtHostEditorTabs', function () {
 	test('Ensure close is called with all tab ids', function () {
 		const closedTabIds: string[][] = [];
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-				override async $closeTab(tabIds: string[], preserveFocus?: boolean) {
-					closedTabIds.push(tabIds);
-					return true;
-				}
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+					override async $closeTab(tabIds: string[], preserveFocus?: boolean) {
+						closedTabIds.push(tabIds);
+						return true;
+					}
+				})()
+			)
 		);
 		const tab: IEditorTabDto = createTabDto({
 			id: 'uniquestring',
@@ -399,12 +445,14 @@ suite('ExtHostEditorTabs', function () {
 			editorId: 'default'
 		});
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tab]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tab]
+			}
+		]);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		const activeTab = extHostEditorTabs.tabGroups.activeTabGroup?.activeTab;
 		assert.ok(activeTab);
@@ -420,13 +468,15 @@ suite('ExtHostEditorTabs', function () {
 	test('Update tab only sends tab change event', async function () {
 		const closedTabIds: string[][] = [];
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-				override async $closeTab(tabIds: string[], preserveFocus?: boolean) {
-					closedTabIds.push(tabIds);
-					return true;
-				}
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+					override async $closeTab(tabIds: string[], preserveFocus?: boolean) {
+						closedTabIds.push(tabIds);
+						return true;
+					}
+				})()
+			)
 		);
 		const tabDto: IEditorTabDto = createTabDto({
 			id: 'uniquestring',
@@ -437,18 +487,19 @@ suite('ExtHostEditorTabs', function () {
 			editorId: 'default'
 		});
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tabDto]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tabDto]
+			}
+		]);
 
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.map(g => g.tabs).flat().length, 1);
 
 		const tab = extHostEditorTabs.tabGroups.all[0].tabs[0];
-
 
 		const p = new Promise<vscode.TabChangeEvent>(resolve => store.add(extHostEditorTabs.tabGroups.onDidChangeTabs(resolve)));
 
@@ -463,15 +514,15 @@ suite('ExtHostEditorTabs', function () {
 
 		assert.ok(tab === changedTab);
 		assert.strictEqual(changedTab.label, 'NEW LABEL');
-
 	});
 
 	test('Active tab', function () {
-
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		const tab1: IEditorTabDto = createTabDto({
@@ -479,25 +530,27 @@ suite('ExtHostEditorTabs', function () {
 			isActive: true,
 			isDirty: true,
 			isPinned: true,
-			label: 'label1',
+			label: 'label1'
 		});
 
 		const tab2: IEditorTabDto = createTabDto({
 			isActive: false,
-			id: 'uniquestring2',
+			id: 'uniquestring2'
 		});
 
 		const tab3: IEditorTabDto = createTabDto({
 			isActive: false,
-			id: 'uniquestring3',
+			id: 'uniquestring3'
 		});
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tab1, tab2, tab3]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tab1, tab2, tab3]
+			}
+		]);
 
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.map(g => g.tabs).flat().length, 3);
@@ -524,23 +577,27 @@ suite('ExtHostEditorTabs', function () {
 
 		//Closing tabs out works
 		tab3.isActive = true;
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tab3]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tab3]
+			}
+		]);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.map(g => g.tabs).flat().length, 1);
 		assert.strictEqual(extHostEditorTabs.tabGroups.activeTabGroup?.activeTab, extHostEditorTabs.tabGroups.activeTabGroup?.tabs[0]);
 
 		// Closing out all tabs returns undefine active tab
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: []
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: []
+			}
+		]);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.map(g => g.tabs).flat().length, 0);
 		assert.strictEqual(extHostEditorTabs.tabGroups.activeTabGroup?.activeTab, undefined);
@@ -548,35 +605,39 @@ suite('ExtHostEditorTabs', function () {
 
 	test('Tab operations patches open and close correctly', function () {
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		const tab1: IEditorTabDto = createTabDto({
 			id: 'uniquestring',
 			isActive: true,
-			label: 'label1',
+			label: 'label1'
 		});
 
 		const tab2: IEditorTabDto = createTabDto({
 			isActive: false,
 			id: 'uniquestring2',
-			label: 'label2',
+			label: 'label2'
 		});
 
 		const tab3: IEditorTabDto = createTabDto({
 			isActive: false,
 			id: 'uniquestring3',
-			label: 'label3',
+			label: 'label3'
 		});
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tab1, tab2, tab3]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tab1, tab2, tab3]
+			}
+		]);
 
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.map(g => g.tabs).flat().length, 3);
@@ -625,35 +686,39 @@ suite('ExtHostEditorTabs', function () {
 
 	test('Tab operations patches move correctly', function () {
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		const tab1: IEditorTabDto = createTabDto({
 			id: 'uniquestring',
 			isActive: true,
-			label: 'label1',
+			label: 'label1'
 		});
 
 		const tab2: IEditorTabDto = createTabDto({
 			isActive: false,
 			id: 'uniquestring2',
-			label: 'label2',
+			label: 'label2'
 		});
 
 		const tab3: IEditorTabDto = createTabDto({
 			isActive: false,
 			id: 'uniquestring3',
-			label: 'label3',
+			label: 'label3'
 		});
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tab1, tab2, tab3]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tab1, tab2, tab3]
+			}
+		]);
 
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.length, 1);
 		assert.strictEqual(extHostEditorTabs.tabGroups.all.map(g => g.tabs).flat().length, 3);
@@ -686,22 +751,30 @@ suite('ExtHostEditorTabs', function () {
 	});
 
 	test('Reference stability across full model resync', function () {
-
 		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() {
-				// override/implement $moveTab or $closeTab
-			})
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadEditorTabsShape>() {
+					// override/implement $moveTab or $closeTab
+				})()
+			)
 		);
 
 		const tabAAA = createTabDto({ id: 'AAA', label: 'AAA', isActive: true, input: { kind: TabInputKind.TextInput, uri: URI.parse('file://abc/AAA.txt') } });
-		const tabBBB = createTabDto({ id: 'BBB', label: 'BBB', isActive: false, input: { kind: TabInputKind.TextInput, uri: URI.parse('file://abc/BBB.txt') } });
+		const tabBBB = createTabDto({
+			id: 'BBB',
+			label: 'BBB',
+			isActive: false,
+			input: { kind: TabInputKind.TextInput, uri: URI.parse('file://abc/BBB.txt') }
+		});
 
-		extHostEditorTabs.$acceptEditorTabModel([{
-			isActive: true,
-			viewColumn: 0,
-			groupId: 12,
-			tabs: [tabAAA, tabBBB]
-		}]);
+		extHostEditorTabs.$acceptEditorTabModel([
+			{
+				isActive: true,
+				viewColumn: 0,
+				groupId: 12,
+				tabs: [tabAAA, tabBBB]
+			}
+		]);
 
 		const groupBefore = extHostEditorTabs.tabGroups.all[0];
 		const tabAAABefore = groupBefore.tabs[0];

@@ -56,9 +56,11 @@ const THUMBNAIL_LANDSCAPE_RATIO = 3 / 2;
 
 function isWaiting(tool: ImageTool): boolean {
 	const state = tool.kind === 'toolInvocation' ? tool.state.get().type : undefined;
-	return state === IChatToolInvocation.StateKind.WaitingForConfirmation
-		|| state === IChatToolInvocation.StateKind.WaitingForPostApproval
-		|| state === IChatToolInvocation.StateKind.WaitingForAuthentication;
+	return (
+		state === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+		state === IChatToolInvocation.StateKind.WaitingForPostApproval ||
+		state === IChatToolInvocation.StateKind.WaitingForAuthentication
+	);
 }
 
 function getStatus(tool: ImageTool): ImageStatus {
@@ -106,10 +108,24 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 	private readonly selectedTool = dom.append(this.domNode, dom.$('.chat-image-generation-batch-tool'));
 	private readonly preview = dom.append(this.domNode, dom.$('.chat-image-generation-batch-preview'));
 	private readonly footer = dom.append(this.domNode, dom.$('.chat-image-generation-batch-footer'));
-	private readonly summary = dom.append(this.footer, dom.$('.chat-image-generation-batch-summary', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }));
-	private readonly downloadAction = this._register(new Action('chat.imageBatch.download', localize('chat.imageBatch.download', "Download All Images as ZIP"), ThemeIcon.asClassName(Codicon.cloudDownload), false, () => this.downloadImages()));
+	private readonly summary = dom.append(
+		this.footer,
+		dom.$('.chat-image-generation-batch-summary', { role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' })
+	);
+	private readonly downloadAction = this._register(
+		new Action(
+			'chat.imageBatch.download',
+			localize('chat.imageBatch.download', 'Download All Images as ZIP'),
+			ThemeIcon.asClassName(Codicon.cloudDownload),
+			false,
+			() => this.downloadImages()
+		)
+	);
 	private downloadInProgress = false;
-	private readonly thumbnails = dom.$('.chat-image-generation-batch-thumbnails', { role: 'group', 'aria-label': localize('chat.imageBatch.thumbnails', "Generated image previews") });
+	private readonly thumbnails = dom.$('.chat-image-generation-batch-thumbnails', {
+		role: 'group',
+		'aria-label': localize('chat.imageBatch.thumbnails', 'Generated image previews')
+	});
 	private readonly thumbnailRows: HTMLElement[] = [];
 	private readonly confirmations = dom.append(this.domNode, dom.$('.chat-image-generation-batch-confirmations'));
 	private readonly loading = this._register(new MutableDisposable<IDisposable>());
@@ -144,58 +160,74 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 		@IFileDialogService private readonly fileDialogService: IFileDialogService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@IProgressService private readonly progressService: IProgressService,
-		@ISharedWebContentExtractorService private readonly webContentExtractorService: ISharedWebContentExtractorService,
+		@ISharedWebContentExtractorService private readonly webContentExtractorService: ISharedWebContentExtractorService
 	) {
 		super();
 		const viewStates = ChatImageGenerationBatchPart.viewStates.get(response) ?? new Map<string, IBatchViewState>();
 		this.viewState = viewStates.get(owner.toolCallId) ?? {
 			selectedByUser: false,
-			imageDimensions: new ResourceMap<dom.IDimension>(getChatImageResourceComparisonKey),
+			imageDimensions: new ResourceMap<dom.IDimension>(getChatImageResourceComparisonKey)
 		};
 		viewStates.set(owner.toolCallId, this.viewState);
 		ChatImageGenerationBatchPart.viewStates.set(response, viewStates);
 		this.footer.before(this.thumbnails);
 		this._register(this.hoverService.setupDelayedHover(this.summary, () => ({ content: this.summary.textContent ?? '' })));
-		const toolbar = this._register(this.instantiationService.createInstance(WorkbenchToolBar, dom.append(this.footer, dom.$('.chat-image-generation-batch-actions')), {
-			ariaLabel: localize('chat.imageBatch.actions', "Image batch actions"),
-		}));
+		const toolbar = this._register(
+			this.instantiationService.createInstance(WorkbenchToolBar, dom.append(this.footer, dom.$('.chat-image-generation-batch-actions')), {
+				ariaLabel: localize('chat.imageBatch.actions', 'Image batch actions')
+			})
+		);
 		toolbar.setActions([this.downloadAction]);
 		this._register(dom.addDisposableListener(this.preview, dom.EventType.DRAG_START, event => event.preventDefault()));
-		this._register(dom.addDisposableListener(this.thumbnails, dom.EventType.KEY_DOWN, event => {
-			const index = this.slots.findIndex(slot => slot.key === this.viewState.selected);
-			const next = event.key === 'ArrowRight' ? Math.min(index + 1, this.slots.length - 1)
-				: event.key === 'ArrowLeft' ? Math.max(index - 1, 0)
-					: event.key === 'ArrowDown' ? this.getVerticalThumbnailIndex(index, 1)
-						: event.key === 'ArrowUp' ? this.getVerticalThumbnailIndex(index, -1)
-							: event.key === 'Home' ? 0
-								: event.key === 'End' ? this.slots.length - 1 : undefined;
-			if (next !== undefined && this.slots[next]) {
-				event.preventDefault();
-				event.stopPropagation();
-				this.select(this.slots[next].key);
-				this.thumbnailItems.get(this.slots[next].key)?.button.focus();
-				this.thumbnailItems.get(this.slots[next].key)?.button.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-			}
-		}));
-		const resizeObserver = this._register(new dom.DisposableResizeObserver('ChatImageGenerationBatch', () => {
-			this.layoutAfterResize.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => {
-				this.layoutThumbnails();
-				this._onDidChangeHeight.fire();
-			});
-		}));
+		this._register(
+			dom.addDisposableListener(this.thumbnails, dom.EventType.KEY_DOWN, event => {
+				const index = this.slots.findIndex(slot => slot.key === this.viewState.selected);
+				const next =
+					event.key === 'ArrowRight'
+						? Math.min(index + 1, this.slots.length - 1)
+						: event.key === 'ArrowLeft'
+							? Math.max(index - 1, 0)
+							: event.key === 'ArrowDown'
+								? this.getVerticalThumbnailIndex(index, 1)
+								: event.key === 'ArrowUp'
+									? this.getVerticalThumbnailIndex(index, -1)
+									: event.key === 'Home'
+										? 0
+										: event.key === 'End'
+											? this.slots.length - 1
+											: undefined;
+				if (next !== undefined && this.slots[next]) {
+					event.preventDefault();
+					event.stopPropagation();
+					this.select(this.slots[next].key);
+					this.thumbnailItems.get(this.slots[next].key)?.button.focus();
+					this.thumbnailItems.get(this.slots[next].key)?.button.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+				}
+			})
+		);
+		const resizeObserver = this._register(
+			new dom.DisposableResizeObserver('ChatImageGenerationBatch', () => {
+				this.layoutAfterResize.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => {
+					this.layoutThumbnails();
+					this._onDidChangeHeight.fire();
+				});
+			})
+		);
 		this._register(resizeObserver.observe(this.domNode));
 		const changed = observableSignalFromEvent(this, response.model.onDidChange);
-		this._register(autorun(reader => {
-			changed.read(reader);
-			this.tools = getImageGenerationBatch(response.response.value, owner.toolCallId);
-			for (const tool of this.tools) {
-				if (tool.kind === 'toolInvocation') {
-					tool.state.read(reader);
-					tool.toolSpecificDataKind.read(reader);
+		this._register(
+			autorun(reader => {
+				changed.read(reader);
+				this.tools = getImageGenerationBatch(response.response.value, owner.toolCallId);
+				for (const tool of this.tools) {
+					if (tool.kind === 'toolInvocation') {
+						tool.state.read(reader);
+						tool.toolSpecificDataKind.read(reader);
+					}
 				}
-			}
-			this.update();
-		}));
+				this.update();
+			})
+		);
 	}
 
 	private update(): void {
@@ -206,13 +238,23 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 		for (const tool of this.tools) {
 			const status = getStatus(tool);
 			const details = IChatToolInvocation.resultDetails(tool);
-			const images = status === 'ready' && isToolResultInputOutputDetails(details)
-				? getToolResultImageResources(details, this.context.element.sessionResource, tool.toolCallId, 'generated-image') : [];
+			const images =
+				status === 'ready' && isToolResultInputOutputDetails(details)
+					? getToolResultImageResources(details, this.context.element.sessionResource, tool.toolCallId, 'generated-image')
+					: [];
 			if (images.length) {
 				for (const [index, image] of images.entries()) {
 					slots.push({
-						key: `${tool.toolCallId}:${index === 0 ? 'first' : image.index}`, tool, status, part: {
-							kind: 'data', uri: image.uri, name: image.name, mimeType: image.mimeType, base64Value: image.base64Value, audience: image.audience,
+						key: `${tool.toolCallId}:${index === 0 ? 'first' : image.index}`,
+						tool,
+						status,
+						part: {
+							kind: 'data',
+							uri: image.uri,
+							name: image.name,
+							mimeType: image.mimeType,
+							base64Value: image.base64Value,
+							audience: image.audience
 						}
 					});
 				}
@@ -220,19 +262,29 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 				const effectiveStatus = status === 'ready' ? 'failed' : status;
 				slots.push({ key: `${tool.toolCallId}:first`, tool, status: effectiveStatus });
 				switch (effectiveStatus) {
-					case 'waiting': waiting++; break;
-					case 'failed': failed++; break;
-					case 'cancelled': cancelled++; break;
+					case 'waiting':
+						waiting++;
+						break;
+					case 'failed':
+						failed++;
+						break;
+					case 'cancelled':
+						cancelled++;
+						break;
 				}
 			}
 		}
 		this.slots = slots;
 		const ready = slots.filter(slot => slot.part);
 		const counts = [
-			localize('chat.imageBatch.readyCount', "Image batch \u00b7 {0} of {1} ready", ready.length, slots.length),
-			waiting === 1 ? localize('chat.imageBatch.oneWaiting', "1 needs attention") : waiting ? localize('chat.imageBatch.waiting', "{0} need attention", waiting) : undefined,
-			failed ? localize('chat.imageBatch.failed', "{0} failed", failed) : undefined,
-			cancelled ? localize('chat.imageBatch.cancelled', "{0} cancelled", cancelled) : undefined,
+			localize('chat.imageBatch.readyCount', 'Image batch \u00b7 {0} of {1} ready', ready.length, slots.length),
+			waiting === 1
+				? localize('chat.imageBatch.oneWaiting', '1 needs attention')
+				: waiting
+					? localize('chat.imageBatch.waiting', '{0} need attention', waiting)
+					: undefined,
+			failed ? localize('chat.imageBatch.failed', '{0} failed', failed) : undefined,
+			cancelled ? localize('chat.imageBatch.cancelled', '{0} cancelled', cancelled) : undefined
 		].filter((value): value is string => !!value);
 		const text = counts.join(' \u00b7 ');
 		if (this.summary.textContent !== text) {
@@ -241,7 +293,7 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 		this.updateDownloadAction();
 		this.updateThumbnails();
 		const selected = slots.find(slot => slot.key === this.viewState.selected);
-		if (!selected || !this.viewState.selectedByUser && !selected.part) {
+		if (!selected || (!this.viewState.selectedByUser && !selected.part)) {
 			this.viewState.selected = ready[0]?.key ?? slots.find(slot => slot.status === 'running')?.key ?? selected?.key ?? slots[0]?.key;
 		}
 		this.updatePreview();
@@ -251,51 +303,57 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 
 	private updateDownloadAction(): void {
 		const ready = this.slots.filter(slot => slot.part).length;
-		this.downloadAction.label = ready > 0 && ready < this.slots.length
-			? ready === 1 ? localize('chat.imageBatch.downloadOneReady', "Download 1 Ready Image as ZIP") : localize('chat.imageBatch.downloadReady', "Download {0} Ready Images as ZIP", ready)
-			: localize('chat.imageBatch.download', "Download All Images as ZIP");
+		this.downloadAction.label =
+			ready > 0 && ready < this.slots.length
+				? ready === 1
+					? localize('chat.imageBatch.downloadOneReady', 'Download 1 Ready Image as ZIP')
+					: localize('chat.imageBatch.downloadReady', 'Download {0} Ready Images as ZIP', ready)
+				: localize('chat.imageBatch.download', 'Download All Images as ZIP');
 		this.downloadAction.tooltip = this.downloadAction.label;
 		this.downloadAction.enabled = ready > 0 && !this.downloadInProgress;
 	}
 
 	private async downloadImages(): Promise<void> {
-		const images = this.slots.flatMap(slot => slot.part ? [slot.part] : []);
+		const images = this.slots.flatMap(slot => (slot.part ? [slot.part] : []));
 		if (!images.length || this.downloadInProgress) {
 			return;
 		}
 		this.downloadInProgress = true;
 		this.updateDownloadAction();
 		try {
-			const archive = await this.progressService.withProgress({
-				location: ProgressLocation.Notification,
-				title: localize('chat.imageBatch.downloadProgress', "Preparing image batch..."),
-				delay: 500,
-			}, async progress => {
-				const files: { path: string; contents: VSBuffer }[] = [];
-				for (const image of images) {
-					let contents: VSBuffer;
-					if (image.base64Value !== undefined) {
-						contents = decodeBase64(image.base64Value);
-					} else if (image.value) {
-						contents = VSBuffer.wrap(image.value);
-					} else if (!isWeb && matchesSomeScheme(image.uri, Schemas.http, Schemas.https)) {
-						const extracted = await this.webContentExtractorService.readImage(image.uri, CancellationToken.None);
-						if (!extracted) {
-							throw new Error(localize('chat.imageBatch.imageUnavailable', "Unable to read image data from the URL."));
+			const archive = await this.progressService.withProgress(
+				{
+					location: ProgressLocation.Notification,
+					title: localize('chat.imageBatch.downloadProgress', 'Preparing image batch...'),
+					delay: 500
+				},
+				async progress => {
+					const files: { path: string; contents: VSBuffer }[] = [];
+					for (const image of images) {
+						let contents: VSBuffer;
+						if (image.base64Value !== undefined) {
+							contents = decodeBase64(image.base64Value);
+						} else if (image.value) {
+							contents = VSBuffer.wrap(image.value);
+						} else if (!isWeb && matchesSomeScheme(image.uri, Schemas.http, Schemas.https)) {
+							const extracted = await this.webContentExtractorService.readImage(image.uri, CancellationToken.None);
+							if (!extracted) {
+								throw new Error(localize('chat.imageBatch.imageUnavailable', 'Unable to read image data from the URL.'));
+							}
+							contents = extracted;
+						} else {
+							contents = (await this.fileService.readFile(image.uri)).value;
 						}
-						contents = extracted;
-					} else {
-						contents = (await this.fileService.readFile(image.uri)).value;
+						files.push({ path: image.name ?? basename(image.uri), contents });
+						progress.report({ increment: 1, total: images.length });
 					}
-					files.push({ path: image.name ?? basename(image.uri), contents });
-					progress.report({ increment: 1, total: images.length });
+					return createZip(files);
 				}
-				return createZip(files);
-			});
+			);
 			await downloadFile(archive, 'generated-images.zip', this.fileService, this.fileDialogService, this.webContentExtractorService);
 		} catch (error) {
 			this.logService.error('[ChatImageGenerationBatch] Could not download images', error);
-			this.notificationService.error(localize('chat.imageBatch.downloadError', "Failed to download image batch: {0}", toErrorMessage(error)));
+			this.notificationService.error(localize('chat.imageBatch.downloadError', 'Failed to download image batch: {0}', toErrorMessage(error)));
 		} finally {
 			this.downloadInProgress = false;
 			if (!this._store.isDisposed) {
@@ -315,7 +373,9 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 			let item = this.thumbnailItems.get(slot.key);
 			if (!item) {
 				const store = new DisposableStore();
-				const button = store.add(new Button(this.thumbnails, { ...defaultButtonStyles, secondary: true, buttonBorder: undefined, buttonSecondaryBorder: undefined }));
+				const button = store.add(
+					new Button(this.thumbnails, { ...defaultButtonStyles, secondary: true, buttonBorder: undefined, buttonSecondaryBorder: undefined })
+				);
 				button.element.classList.add('chat-image-generation-batch-thumbnail');
 				button.element.draggable = false;
 				store.add(toDisposable(() => button.element.remove()));
@@ -327,22 +387,33 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 			}
 			if (slot.part && !item.image && !item.previewUnavailable) {
 				const thumbnail = item;
-				const store = thumbnail.imageStore.value = new DisposableStore();
+				const store = (thumbnail.imageStore.value = new DisposableStore());
 				const image = dom.append(thumbnail.button.element, dom.$<HTMLImageElement>('img', { alt: '', draggable: false }));
 				const part = slot.part;
-				const readData = async () => part.base64Value !== undefined
-					? decodeBase64(part.base64Value).buffer
-					: (await this.fileService.readFile(part.uri)).value.buffer;
-				store.add(this.instantiationService.invokeFunction(accessor => hookUpResourceContextMenu(accessor, thumbnail.button.element, part.uri, MenuId.ChatImageContext, createChatImageCopyActions(accessor, thumbnail.button.element, part.uri, readData, part.mimeType))));
+				const readData = async () =>
+					part.base64Value !== undefined ? decodeBase64(part.base64Value).buffer : (await this.fileService.readFile(part.uri)).value.buffer;
+				store.add(
+					this.instantiationService.invokeFunction(accessor =>
+						hookUpResourceContextMenu(
+							accessor,
+							thumbnail.button.element,
+							part.uri,
+							MenuId.ChatImageContext,
+							createChatImageCopyActions(accessor, thumbnail.button.element, part.uri, readData, part.mimeType)
+						)
+					)
+				);
 				// Browsers can paint a loaded image before dispatching its load event, which shapes the tile,
 				// so show it from that event rather than letterboxed in the square placeholder.
 				image.hidden = true;
 				thumbnail.image = image;
 				thumbnail.icon.hidden = true;
-				store.add(toDisposable(() => {
-					image.removeAttribute('src');
-					image.remove();
-				}));
+				store.add(
+					toDisposable(() => {
+						image.removeAttribute('src');
+						image.remove();
+					})
+				);
 				const showError = () => {
 					if (store.isDisposed) {
 						return;
@@ -351,19 +422,21 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 					thumbnail.previewUnavailable = true;
 					thumbnail.icon.className = ThemeIcon.asClassName(Codicon.warning);
 					thumbnail.icon.hidden = false;
-					thumbnail.button.setAriaLabel(localize('chat.imageBatch.previewUnavailable', "Image {0}, preview unavailable", index + 1));
+					thumbnail.button.setAriaLabel(localize('chat.imageBatch.previewUnavailable', 'Image {0}, preview unavailable', index + 1));
 					this.layoutThumbnails();
 				};
-				store.add(dom.addDisposableListener(image, dom.EventType.LOAD, () => {
-					if (store.isDisposed) {
-						return;
-					}
-					if (image.naturalWidth > 0 && image.naturalHeight > 0) {
-						this.viewState.imageDimensions.set(slot.part!.uri, { width: image.naturalWidth, height: image.naturalHeight });
-						this.layoutThumbnails();
-					}
-					image.hidden = false;
-				}));
+				store.add(
+					dom.addDisposableListener(image, dom.EventType.LOAD, () => {
+						if (store.isDisposed) {
+							return;
+						}
+						if (image.naturalWidth > 0 && image.naturalHeight > 0) {
+							this.viewState.imageDimensions.set(slot.part!.uri, { width: image.naturalWidth, height: image.naturalHeight });
+							this.layoutThumbnails();
+						}
+						image.hidden = false;
+					})
+				);
 				store.add(dom.addDisposableListener(image, dom.EventType.ERROR, showError));
 				void this.loadThumbnail(slot.part, image, store, showError);
 			} else if (!slot.part) {
@@ -371,15 +444,22 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 				item.image = undefined;
 				item.previewUnavailable = false;
 				item.icon.hidden = false;
-				item.icon.className = ThemeIcon.asClassName(slot.status === 'failed' ? Codicon.error : slot.status === 'cancelled' ? Codicon.close : Codicon.clock);
+				item.icon.className = ThemeIcon.asClassName(
+					slot.status === 'failed' ? Codicon.error : slot.status === 'cancelled' ? Codicon.close : Codicon.clock
+				);
 			}
 			item.slot = slot;
-			const label = item.previewUnavailable ? localize('chat.imageBatch.previewUnavailable', "Image {0}, preview unavailable", index + 1)
-				: slot.status === 'ready' ? localize('chat.imageBatch.select', "Show image {0}", index + 1)
-					: slot.status === 'running' ? localize('chat.imageBatch.pending', "Image {0}, generating", index + 1)
-						: slot.status === 'waiting' ? localize('chat.imageBatch.attention', "Image {0}, needs attention", index + 1)
-							: slot.status === 'cancelled' ? localize('chat.imageBatch.cancelledImage', "Image {0}, cancelled", index + 1)
-								: localize('chat.imageBatch.failedImage', "Image {0}, failed", index + 1);
+			const label = item.previewUnavailable
+				? localize('chat.imageBatch.previewUnavailable', 'Image {0}, preview unavailable', index + 1)
+				: slot.status === 'ready'
+					? localize('chat.imageBatch.select', 'Show image {0}', index + 1)
+					: slot.status === 'running'
+						? localize('chat.imageBatch.pending', 'Image {0}, generating', index + 1)
+						: slot.status === 'waiting'
+							? localize('chat.imageBatch.attention', 'Image {0}, needs attention', index + 1)
+							: slot.status === 'cancelled'
+								? localize('chat.imageBatch.cancelledImage', 'Image {0}, cancelled', index + 1)
+								: localize('chat.imageBatch.failedImage', 'Image {0}, failed', index + 1);
 			item.button.setAriaLabel(label);
 			item.button.setTitle(label);
 		});
@@ -481,16 +561,18 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 			}
 			if (selected?.status === 'running') {
 				if (!this.loading.value) {
-					const store = this.loading.value = new DisposableStore();
+					const store = (this.loading.value = new DisposableStore());
 					const placeholder = dom.append(this.preview, dom.$('.chat-image-generation-placeholder', { 'aria-hidden': 'true' }));
-					const line = this.loadingLine = dom.append(placeholder, dom.$('.chat-image-generation-line'));
-					const surface = this.loadingSurface = store.add(new MutableDisposable<GlyphSurface>());
+					const line = (this.loadingLine = dom.append(placeholder, dom.$('.chat-image-generation-line')));
+					const surface = (this.loadingSurface = store.add(new MutableDisposable<GlyphSurface>()));
 					surface.value = this.instantiationService.createInstance(GlyphSurface, line);
-					store.add(toDisposable(() => {
-						placeholder.remove();
-						this.loadingLine = undefined;
-						this.loadingSurface = undefined;
-					}));
+					store.add(
+						toDisposable(() => {
+							placeholder.remove();
+							this.loadingLine = undefined;
+							this.loadingSurface = undefined;
+						})
+					);
 				}
 			} else {
 				this.loading.clear();
@@ -505,12 +587,12 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 		}
 		this.clearPreview();
 		this.previewKey = selected.key;
-		const widget = this.previewWidget.value = this.instantiationService.createInstance(ChatResourceGroupWidget, [selected.part], {
+		const widget = (this.previewWidget.value = this.instantiationService.createInstance(ChatResourceGroupWidget, [selected.part], {
 			imagePresentation: 'inline',
 			showImageInHover: false,
 			imageReveal: reveal ? { container: this.domNode, size: revealSize, takeSurface: () => this.loadingSurface?.clearAndLeak() } : undefined,
-			imageDimensions: this.viewState.imageDimensions,
-		});
+			imageDimensions: this.viewState.imageDimensions
+		}));
 		this.loading.clear();
 		const gallery = dom.append(this.preview, dom.$('.chat-generated-image-result', undefined, widget.domNode));
 		gallery.classList.add('chat-image-generation-batch-selected');
@@ -560,9 +642,12 @@ export class ChatImageGenerationBatchPart extends Disposable implements IChatCon
 
 	hasSameContent(other: IChatRendererContent, _followingContent: IChatRendererContent[], element: ChatTreeItem): boolean {
 		const batch = isResponseVM(element) ? getImageGenerationBatch(element.response.value, this.owner.toolCallId) : [];
-		return (other.kind === 'toolInvocation' || other.kind === 'toolInvocationSerialized')
-			&& other.toolCallId === this.owner.toolCallId && batch.length > 1
-			&& batch[0].toolCallId === this.owner.toolCallId;
+		return (
+			(other.kind === 'toolInvocation' || other.kind === 'toolInvocationSerialized') &&
+			other.toolCallId === this.owner.toolCallId &&
+			batch.length > 1 &&
+			batch[0].toolCallId === this.owner.toolCallId
+		);
 	}
 
 	addDisposable(disposable: IDisposable): void {

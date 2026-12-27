@@ -27,7 +27,17 @@ import { ChatRequestQueueKind, IChatSendRequestOptions, IChatService } from '../
 import { IChatEditingService } from '../../../common/editing/chatEditingService.js';
 import { MockChatEditingSession } from '../mockChatEditingSession.js';
 import { ChatModel, ChatRequestModel, ChatResponseModelChangeReason, IChatRequestDisablement, IChatResponseModel } from '../../../common/model/chatModel.js';
-import { ChatResponseViewModel, ChatViewModel, getStickyScrollTargetItem, IChatViewModel, isSuggestedRequestVM, isPendingDividerVM, isRequestVM, isResponseVM, isScheduledRequestVM } from '../../../common/model/chatViewModel.js';
+import {
+	ChatResponseViewModel,
+	ChatViewModel,
+	getStickyScrollTargetItem,
+	IChatViewModel,
+	isSuggestedRequestVM,
+	isPendingDividerVM,
+	isRequestVM,
+	isResponseVM,
+	isScheduledRequestVM
+} from '../../../common/model/chatViewModel.js';
 
 interface ITestChatViewModelItem {
 	readonly id: string;
@@ -43,23 +53,22 @@ suite('ChatViewModel', () => {
 		const pendingOnly: ITestChatViewModelItem = { id: 'pending-only', pendingKind: ChatRequestQueueKind.Queued };
 		const emptyItems: ITestChatViewModelItem[] = [];
 
-		assert.deepStrictEqual([
-			getStickyScrollTargetItem([
-				{ id: 'request' },
-				response,
-				{ id: 'pending-divider-steering', kind: 'pendingDivider' },
-				{ id: 'pending-steering', pendingKind: ChatRequestQueueKind.Steering },
-				{ id: 'pending-divider-queued', kind: 'pendingDivider' },
-				{ id: 'pending-queued', pendingKind: ChatRequestQueueKind.Queued },
-				{ id: 'scheduled', kind: 'scheduledRequest' },
-			])?.id,
-			getStickyScrollTargetItem([pendingOnly])?.id,
-			getStickyScrollTargetItem(emptyItems)?.id,
-		], [
-			'response',
-			'pending-only',
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			[
+				getStickyScrollTargetItem([
+					{ id: 'request' },
+					response,
+					{ id: 'pending-divider-steering', kind: 'pendingDivider' },
+					{ id: 'pending-steering', pendingKind: ChatRequestQueueKind.Steering },
+					{ id: 'pending-divider-queued', kind: 'pendingDivider' },
+					{ id: 'pending-queued', pendingKind: ChatRequestQueueKind.Queued },
+					{ id: 'scheduled', kind: 'scheduledRequest' }
+				])?.id,
+				getStickyScrollTargetItem([pendingOnly])?.id,
+				getStickyScrollTargetItem(emptyItems)?.id
+			],
+			['response', 'pending-only', undefined]
+		);
 	});
 
 	test('response identity does not scan the transcript for the last item', () => {
@@ -72,12 +81,9 @@ suite('ChatViewModel', () => {
 			}
 		});
 		const model = upcastPartial<IChatResponseModel>({ id: 'response', isComplete: true, onDidChange: onDidChange.event });
-		const response = store.add(new ChatResponseViewModel(
-			model,
-			session,
-			upcastPartial<IInstantiationService>({}),
-			upcastPartial<IChatAgentNameService>({})
-		));
+		const response = store.add(
+			new ChatResponseViewModel(model, session, upcastPartial<IInstantiationService>({}), upcastPartial<IChatAgentNameService>({}))
+		);
 
 		const before = response.dataId;
 		onDidChange.fire({ reason: 'other' });
@@ -101,19 +107,52 @@ suite('ChatViewModel', () => {
 		});
 
 		function add(model: ChatModel, id: string, hidden = false, requestHidden = false) {
-			return model.addRequest({ text: id, parts: [] }, { variables: [] }, 0, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, id, undefined, undefined, undefined, undefined, undefined, hidden, undefined, requestHidden);
+			return model.addRequest(
+				{ text: id, parts: [] },
+				{ variables: [] },
+				0,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				id,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				undefined,
+				hidden,
+				undefined,
+				requestHidden
+			);
 		}
 
 		test('latest request preview includes queued and steering requests without older or hidden turns', () => {
 			const model = store.add(instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
 			const viewModel = store.add(instantiationService.createInstance(ChatViewModel, model, { latestRequestOnly: true }));
-			const snapshot = () => viewModel.getItems().map(item => isRequestVM(item) ? `request:${item.id}` : isResponseVM(item) ? `response:${item.requestId}` : item.id);
+			const snapshot = () =>
+				viewModel.getItems().map(item => (isRequestVM(item) ? `request:${item.id}` : isResponseVM(item) ? `response:${item.requestId}` : item.id));
 			const empty = snapshot();
 			add(model, 'older');
 			add(model, 'latest');
 			add(model, 'hidden', true);
-			const queued = new ChatRequestModel({ session: model, message: { text: 'queued', parts: [] }, variableData: { variables: [] }, restoredId: 'queued' });
-			const steering = new ChatRequestModel({ session: model, message: { text: 'steering', parts: [] }, variableData: { variables: [] }, restoredId: 'steering' });
+			const queued = new ChatRequestModel({
+				session: model,
+				message: { text: 'queued', parts: [] },
+				variableData: { variables: [] },
+				restoredId: 'queued'
+			});
+			const steering = new ChatRequestModel({
+				session: model,
+				message: { text: 'steering', parts: [] },
+				variableData: { variables: [] },
+				restoredId: 'steering'
+			});
 			model.addPendingRequest(queued, ChatRequestQueueKind.Queued, {});
 			model.addPendingRequest(steering, ChatRequestQueueKind.Steering, {});
 			model.setPendingRequestHandoffs([steering]);
@@ -124,13 +163,30 @@ suite('ChatViewModel', () => {
 			const afterNewRequest = snapshot();
 			model.setPendingRequestHandoffs([]);
 			model.removePendingRequest(queued.id);
-			assert.deepStrictEqual({ empty, latest, duringHandoff, afterNewRequest, afterQueue: snapshot() }, {
-				empty: [],
-				latest: ['request:latest', 'response:latest', 'pending-divider-steering', 'request:steering', 'pending-divider-queued', 'request:queued'],
-				duringHandoff: ['request:latest', 'response:latest', 'pending-divider-steering', 'request:steering', 'pending-divider-queued', 'request:queued'],
-				afterNewRequest: ['request:new', 'response:new', 'pending-divider-steering', 'request:steering', 'pending-divider-queued', 'request:queued'],
-				afterQueue: ['request:new', 'response:new'],
-			});
+			assert.deepStrictEqual(
+				{ empty, latest, duringHandoff, afterNewRequest, afterQueue: snapshot() },
+				{
+					empty: [],
+					latest: ['request:latest', 'response:latest', 'pending-divider-steering', 'request:steering', 'pending-divider-queued', 'request:queued'],
+					duringHandoff: [
+						'request:latest',
+						'response:latest',
+						'pending-divider-steering',
+						'request:steering',
+						'pending-divider-queued',
+						'request:queued'
+					],
+					afterNewRequest: [
+						'request:new',
+						'response:new',
+						'pending-divider-steering',
+						'request:steering',
+						'pending-divider-queued',
+						'request:queued'
+					],
+					afterQueue: ['request:new', 'response:new']
+				}
+			);
 		});
 
 		test('latest request preview does not fill a hidden request row with an older response', () => {
@@ -140,16 +196,28 @@ suite('ChatViewModel', () => {
 			const latest = add(model, 'latest', false, true);
 			const viewModel = store.add(instantiationService.createInstance(ChatViewModel, model, { latestRequestOnly: true }));
 			model.acceptResponseProgress(latest, { kind: 'markdownContent', content: new MarkdownString('Current response') });
-			assert.deepStrictEqual(viewModel.getItems().map(item => isResponseVM(item) ? { requestId: item.requestId, response: item.response.toString() } : { requestId: item.id }), [
-				{ requestId: 'latest', response: 'Current response' },
-			]);
+			assert.deepStrictEqual(
+				viewModel
+					.getItems()
+					.map(item => (isResponseVM(item) ? { requestId: item.requestId, response: item.response.toString() } : { requestId: item.id })),
+				[{ requestId: 'latest', response: 'Current response' }]
+			);
 		});
 
 		test('handoff rows remain visible outside the send queue and cannot be edited', () => {
 			const model = store.add(instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
-			const request = new ChatRequestModel({ session: model, message: { text: 'steering', parts: [] }, variableData: { variables: [] }, restoredId: 'steer' });
+			const request = new ChatRequestModel({
+				session: model,
+				message: { text: 'steering', parts: [] },
+				variableData: { variables: [] },
+				restoredId: 'steer'
+			});
 			const viewModel = store.add(instantiationService.createInstance(ChatViewModel, model, undefined));
-			const rows = () => viewModel.getItems().filter(isRequestVM).map(item => ({ id: item.id, handoff: item.isPendingRequestHandoff }));
+			const rows = () =>
+				viewModel
+					.getItems()
+					.filter(isRequestVM)
+					.map(item => ({ id: item.id, handoff: item.isPendingRequestHandoff }));
 			model.addPendingRequest(request, ChatRequestQueueKind.Steering, {});
 			model.setPendingRequestHandoffs([request]);
 			const whilePending = rows();
@@ -161,22 +229,43 @@ suite('ChatViewModel', () => {
 			const editing = viewModel.editing?.id;
 			const persisted = model.toJSON();
 			model.setPendingRequestHandoffs([]);
-			assert.deepStrictEqual({
-				whilePending, duringHandoff, editing, rerenders: pendingDataId !== handoffDataId, afterHandoff: rows(), queue: model.getPendingRequests(),
-				persistedRequests: persisted.requests.length, persistedPending: persisted.pendingRequests?.length ?? 0,
-			}, {
-				whilePending: [{ id: 'steer', handoff: false }], duringHandoff: [{ id: 'steer', handoff: true }],
-				editing: undefined, rerenders: true, afterHandoff: [], queue: [], persistedRequests: 0, persistedPending: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					whilePending,
+					duringHandoff,
+					editing,
+					rerenders: pendingDataId !== handoffDataId,
+					afterHandoff: rows(),
+					queue: model.getPendingRequests(),
+					persistedRequests: persisted.requests.length,
+					persistedPending: persisted.pendingRequests?.length ?? 0
+				},
+				{
+					whilePending: [{ id: 'steer', handoff: false }],
+					duringHandoff: [{ id: 'steer', handoff: true }],
+					editing: undefined,
+					rerenders: true,
+					afterHandoff: [],
+					queue: [],
+					persistedRequests: 0,
+					persistedPending: 0
+				}
+			);
 		});
 
 		test('handoff rows respect transcript visibility and model disposal', () => {
 			const model = store.add(instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
 			const viewModel = store.add(instantiationService.createInstance(ChatViewModel, model, undefined));
-			const requests = [false, true].map(hidden => new ChatRequestModel({
-				session: model, message: { text: 'hidden', parts: [] }, variableData: { variables: [] },
-				isHiddenFromTranscript: !hidden, isRequestHiddenFromTranscript: hidden,
-			}));
+			const requests = [false, true].map(
+				hidden =>
+					new ChatRequestModel({
+						session: model,
+						message: { text: 'hidden', parts: [] },
+						variableData: { variables: [] },
+						isHiddenFromTranscript: !hidden,
+						isRequestHiddenFromTranscript: hidden
+					})
+			);
 			model.setPendingRequestHandoffs(requests);
 			const visible = viewModel.getItems().filter(isRequestVM).length;
 			model.dispose();
@@ -185,7 +274,9 @@ suite('ChatViewModel', () => {
 
 		for (const retained of [false, true]) {
 			test(`disposing the model does not emit a view refresh (handoff=${retained})`, () => {
-				const model = store.add(instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
+				const model = store.add(
+					instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true })
+				);
 				const viewModel = store.add(instantiationService.createInstance(ChatViewModel, model, undefined));
 				if (retained) {
 					const request = new ChatRequestModel({ session: model, message: { text: 'steering', parts: [] }, variableData: { variables: [] } });
@@ -226,23 +317,30 @@ suite('ChatViewModel', () => {
 			model.removeRequest(added.id);
 			const afterRemoveLast = ids();
 
-			assert.deepStrictEqual({ initial: initial.length, scansWhileIdle, afterAdd: afterAdd.length, lastIsResponse, afterRemove: afterRemove.length, afterRemoveLast }, {
-				initial: 2,
-				scansWhileIdle: 1,
-				afterAdd: 4,
-				lastIsResponse: true,
-				afterRemove: 2,
-				afterRemoveLast: [],
-			});
+			assert.deepStrictEqual(
+				{ initial: initial.length, scansWhileIdle, afterAdd: afterAdd.length, lastIsResponse, afterRemove: afterRemove.length, afterRemoveLast },
+				{
+					initial: 2,
+					scansWhileIdle: 1,
+					afterAdd: 4,
+					lastIsResponse: true,
+					afterRemove: 2,
+					afterRemoveLast: []
+				}
+			);
 		});
 
 		test('getItems cache is invalidated by disablement and pending request changes', () => {
 			const requestDisablement = observableValue<IChatRequestDisablement[]>('requestDisablement', []);
-			instantiationService.stub(IChatEditingService, upcastPartial<IChatEditingService>({
-				createEditingSession: () => new class extends MockChatEditingSession {
-					override readonly requestDisablement = requestDisablement;
-				}([]),
-			}));
+			instantiationService.stub(
+				IChatEditingService,
+				upcastPartial<IChatEditingService>({
+					createEditingSession: () =>
+						new (class extends MockChatEditingSession {
+							override readonly requestDisablement = requestDisablement;
+						})([])
+				})
+			);
 			const model = store.add(instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
 			model.startEditingSession();
 			add(model, 'a');
@@ -258,21 +356,28 @@ suite('ChatViewModel', () => {
 
 			const queuedRequest = add(model, 'q');
 			const pending = model.addPendingRequest(queuedRequest, ChatRequestQueueKind.Queued, {} as IChatSendRequestOptions);
-			const dividerKinds = () => viewModel.getItems().filter(isPendingDividerVM).map(item => item.dividerKind);
+			const dividerKinds = () =>
+				viewModel
+					.getItems()
+					.filter(isPendingDividerVM)
+					.map(item => item.dividerKind);
 			const queued = dividerKinds();
 			model.setPendingRequests([{ requestId: pending.request.id, kind: ChatRequestQueueKind.Steering }]);
 			const steering = dividerKinds();
 			model.removePendingRequest(pending.request.id);
 			const none = dividerKinds();
 
-			assert.deepStrictEqual({ before, disabled, reenabled, queued, steering, none }, {
-				before: 4,
-				disabled: 2,
-				reenabled: 4,
-				queued: [ChatRequestQueueKind.Queued],
-				steering: [ChatRequestQueueKind.Steering],
-				none: [],
-			});
+			assert.deepStrictEqual(
+				{ before, disabled, reenabled, queued, steering, none },
+				{
+					before: 4,
+					disabled: 2,
+					reenabled: 4,
+					queued: [ChatRequestQueueKind.Queued],
+					steering: [ChatRequestQueueKind.Steering],
+					none: []
+				}
+			);
 		});
 
 		test('scheduled messages render after the immediate queue without entering it', () => {
@@ -285,19 +390,29 @@ suite('ChatViewModel', () => {
 			const before = {
 				dividers: first.filter(isPendingDividerVM).map(item => item.dividerKind),
 				scheduled: first.filter(isScheduledRequestVM).map(item => item.text),
-				queued: model.getPendingRequests().map(item => item.request.id),
+				queued: model.getPendingRequests().map(item => item.request.id)
 			};
 			viewModel.setScheduledRequests([{ ...request, description: 'Next week' }]);
 			const updated = viewModel.getItems().find(isScheduledRequestVM)!;
 			const changed = updated.dataId !== first.find(isScheduledRequestVM)!.dataId;
 			viewModel.setScheduledRequests([]);
-			assert.deepStrictEqual({
-				before, changed, updatedDescription: updated.description,
-				remaining: viewModel.getItems().filter(isPendingDividerVM).map(item => item.dividerKind),
-			}, {
-				before: { dividers: [ChatRequestQueueKind.Queued, 'scheduled'], scheduled: ['Follow up'], queued: ['queued'] },
-				changed: true, updatedDescription: 'Next week', remaining: [ChatRequestQueueKind.Queued],
-			});
+			assert.deepStrictEqual(
+				{
+					before,
+					changed,
+					updatedDescription: updated.description,
+					remaining: viewModel
+						.getItems()
+						.filter(isPendingDividerVM)
+						.map(item => item.dividerKind)
+				},
+				{
+					before: { dividers: [ChatRequestQueueKind.Queued, 'scheduled'], scheduled: ['Follow up'], queued: ['queued'] },
+					changed: true,
+					updatedDescription: 'Next week',
+					remaining: [ChatRequestQueueKind.Queued]
+				}
+			);
 		});
 
 		test('a suggested request the source no longer offers is dropped from the cache', () => {
@@ -306,7 +421,11 @@ suite('ChatViewModel', () => {
 			const onDidChangeSuggestedRequests = store.add(new Emitter<URI>());
 			let drafts = [{ id: 'd', session: model.sessionResource, text: 'Run the tests', label: 'Suggested', createdAt: 0 }];
 			viewModel.setSuggestedRequestSource({ getSuggestedRequests: () => drafts, onDidChangeSuggestedRequests: onDidChangeSuggestedRequests.event });
-			const draftMessage = () => viewModel.getItems().filter(isSuggestedRequestVM).find(item => item.id === 'd');
+			const draftMessage = () =>
+				viewModel
+					.getItems()
+					.filter(isSuggestedRequestVM)
+					.find(item => item.id === 'd');
 			const offered = draftMessage();
 			drafts = [];
 			onDidChangeSuggestedRequests.fire(model.sessionResource);
@@ -315,27 +434,45 @@ suite('ChatViewModel', () => {
 			onDidChangeSuggestedRequests.fire(model.sessionResource);
 			const reoffered = draftMessage();
 
-			assert.deepStrictEqual({ offered: !!offered, withdrawn, reofferedIsFresh: !!reoffered && reoffered !== offered }, { offered: true, withdrawn: undefined, reofferedIsFresh: true });
+			assert.deepStrictEqual(
+				{ offered: !!offered, withdrawn, reofferedIsFresh: !!reoffered && reoffered !== offered },
+				{ offered: true, withdrawn: undefined, reofferedIsFresh: true }
+			);
 		});
 
 		test('a suggested request is an item of its own after the queue, never a request, a queued one or the response that streams', () => {
 			const model = store.add(instantiationService.createInstance(ChatModel, undefined, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
 			const request = add(model, 'a');
-			model.addPendingRequest(new ChatRequestModel({ session: model, message: { text: 'queued', parts: [] }, variableData: { variables: [] }, restoredId: 'queued' }), ChatRequestQueueKind.Queued, {});
+			model.addPendingRequest(
+				new ChatRequestModel({ session: model, message: { text: 'queued', parts: [] }, variableData: { variables: [] }, restoredId: 'queued' }),
+				ChatRequestQueueKind.Queued,
+				{}
+			);
 			const viewModel = store.add(instantiationService.createInstance(ChatViewModel, model, undefined));
 			const changed = store.add(new Emitter<URI>());
-			viewModel.setSuggestedRequestSource({ getSuggestedRequests: () => [{ id: 'd', session: model.sessionResource, text: 'Run the tests', label: 'Suggested', warning: 'Check it', createdAt: 0 }], onDidChangeSuggestedRequests: changed.event });
+			viewModel.setSuggestedRequestSource({
+				getSuggestedRequests: () => [
+					{ id: 'd', session: model.sessionResource, text: 'Run the tests', label: 'Suggested', warning: 'Check it', createdAt: 0 }
+				],
+				onDidChangeSuggestedRequests: changed.event
+			});
 			const items = viewModel.getItems();
 			const draft = items.at(-1);
-			assert.deepStrictEqual({
-				draft: isSuggestedRequestVM(draft) && { kind: draft.kind, id: draft.id, text: draft.text, label: draft.label, warning: draft.warning },
-				requests: items.filter(isRequestVM).map(item => [item.id, item.pendingKind]),
-				sticky: getStickyScrollTargetItem(items)?.id,
-			}, {
-				draft: { kind: 'suggestedRequest', id: 'd', text: 'Run the tests', label: 'Suggested', warning: 'Check it' },
-				requests: [['a', undefined], ['queued', ChatRequestQueueKind.Queued]],
-				sticky: request.response!.id,
-			});
+			assert.deepStrictEqual(
+				{
+					draft: isSuggestedRequestVM(draft) && { kind: draft.kind, id: draft.id, text: draft.text, label: draft.label, warning: draft.warning },
+					requests: items.filter(isRequestVM).map(item => [item.id, item.pendingKind]),
+					sticky: getStickyScrollTargetItem(items)?.id
+				},
+				{
+					draft: { kind: 'suggestedRequest', id: 'd', text: 'Run the tests', label: 'Suggested', warning: 'Check it' },
+					requests: [
+						['a', undefined],
+						['queued', ChatRequestQueueKind.Queued]
+					],
+					sticky: request.response!.id
+				}
+			);
 		});
 
 		test('changing a suggested request text changes its render identity', () => {
@@ -362,11 +499,14 @@ suite('ChatViewModel', () => {
 			request.response!.updateContent({ kind: 'markdownContent', content: new MarkdownString('streamed') });
 			const streaming = viewModel.getItems();
 
-			assert.deepStrictEqual({ stableWhenIdle: idle === before, rebuiltOnResponseChange: streaming !== before, sameItems: streaming.map(item => item.id) }, {
-				stableWhenIdle: true,
-				rebuiltOnResponseChange: true,
-				sameItems: before.map(item => item.id),
-			});
+			assert.deepStrictEqual(
+				{ stableWhenIdle: idle === before, rebuiltOnResponseChange: streaming !== before, sameItems: streaming.map(item => item.id) },
+				{
+					stableWhenIdle: true,
+					rebuiltOnResponseChange: true,
+					sameItems: before.map(item => item.id)
+				}
+			);
 		});
 
 		test('looking up the last response does not reorder the cached items', () => {
@@ -377,7 +517,10 @@ suite('ChatViewModel', () => {
 
 			const lastResponse = viewModel.getItems().findLast(isResponseVM);
 
-			assert.deepStrictEqual({ lastResponse: lastResponse?.model.requestId, isLast: lastResponse?.isLast, first: viewModel.getItems()[0].id }, { lastResponse: 'b', isLast: true, first: 'a' });
+			assert.deepStrictEqual(
+				{ lastResponse: lastResponse?.model.requestId, isLast: lastResponse?.isLast, first: viewModel.getItems()[0].id },
+				{ lastResponse: 'b', isLast: true, first: 'a' }
+			);
 		});
 	});
 });

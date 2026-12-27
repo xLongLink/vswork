@@ -14,8 +14,8 @@ export class TypeScriptGoToProjectConfigCommand implements Command {
 
 	public constructor(
 		private readonly activeJsTsEditorTracker: ActiveJsTsEditorTracker,
-		private readonly lazyClientHost: Lazy<TypeScriptServiceClientHost>,
-	) { }
+		private readonly lazyClientHost: Lazy<TypeScriptServiceClientHost>
+	) {}
 
 	public execute() {
 		const editor = this.activeJsTsEditorTracker.activeJsTsEditor;
@@ -30,8 +30,8 @@ export class JavaScriptGoToProjectConfigCommand implements Command {
 
 	public constructor(
 		private readonly activeJsTsEditorTracker: ActiveJsTsEditorTracker,
-		private readonly lazyClientHost: Lazy<TypeScriptServiceClientHost>,
-	) { }
+		private readonly lazyClientHost: Lazy<TypeScriptServiceClientHost>
+	) {}
 
 	public execute() {
 		const editor = this.activeJsTsEditorTracker.activeJsTsEditor;

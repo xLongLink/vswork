@@ -19,7 +19,6 @@ export interface IResourcePathProvider {
  * Provides access to path related properties that match the target environment.
  */
 export interface IPathService {
-
 	readonly _serviceBrand: undefined;
 
 	/**

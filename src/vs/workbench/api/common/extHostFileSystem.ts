@@ -20,7 +20,6 @@ import { checkProposedApiEnabled } from '../../services/extensions/common/extens
 import { IMarkdownString, isMarkdownString } from '../../../base/common/htmlContent.js';
 
 class FsLinkProvider {
-
 	private _schemes: string[] = [];
 	private _stateMachine?: StateMachine;
 
@@ -39,7 +38,6 @@ class FsLinkProvider {
 
 	private _initStateMachine(): void {
 		if (!this._stateMachine) {
-
 			// sort and compute common prefix with previous scheme
 			// then build state transitions based on the data
 			const schemes = this._schemes.sort();
@@ -49,7 +47,6 @@ class FsLinkProvider {
 			let lastState = State.LastKnownState;
 			let nextState = State.LastKnownState;
 			for (const scheme of schemes) {
-
 				// skip the common prefix of the prev scheme
 				// and continue with its last state
 				let pos = !prevScheme ? 0 : commonPrefixLength(prevScheme, scheme);
@@ -91,14 +88,17 @@ class FsLinkProvider {
 		this._initStateMachine();
 
 		const result: vscode.DocumentLink[] = [];
-		const links = LinkComputer.computeLinks({
-			getLineContent(lineNumber: number): string {
-				return document.lineAt(lineNumber - 1).text;
+		const links = LinkComputer.computeLinks(
+			{
+				getLineContent(lineNumber: number): string {
+					return document.lineAt(lineNumber - 1).text;
+				},
+				getLineCount(): number {
+					return document.lineCount;
+				}
 			},
-			getLineCount(): number {
-				return document.lineCount;
-			}
-		}, this._stateMachine);
+			this._stateMachine
+		);
 
 		for (const link of links) {
 			const docLink = typeConverter.DocumentLink.to(link);
@@ -111,7 +111,6 @@ class FsLinkProvider {
 }
 
 export class ExtHostFileSystem implements ExtHostFileSystemShape {
-
 	private readonly _proxy: MainThreadFileSystemShape;
 	private readonly _linkProvider = new FsLinkProvider();
 	private readonly _fsProvider = new Map<number, vscode.FileSystemProvider>();
@@ -121,7 +120,10 @@ export class ExtHostFileSystem implements ExtHostFileSystemShape {
 	private _linkProviderRegistration?: IDisposable;
 	private _handlePool: number = 0;
 
-	constructor(mainContext: IMainContext, private _extHostLanguageFeatures: ExtHostLanguageFeatures) {
+	constructor(
+		mainContext: IMainContext,
+		private _extHostLanguageFeatures: ExtHostLanguageFeatures
+	) {
 		this._proxy = mainContext.getProxy(MainContext.MainThreadFileSystem);
 	}
 
@@ -129,8 +131,12 @@ export class ExtHostFileSystem implements ExtHostFileSystemShape {
 		this._linkProviderRegistration?.dispose();
 	}
 
-	registerFileSystemProvider(extension: IExtensionDescription, scheme: string, provider: vscode.FileSystemProvider, options: { isCaseSensitive?: boolean; isReadonly?: boolean | vscode.MarkdownString } = {}) {
-
+	registerFileSystemProvider(
+		extension: IExtensionDescription,
+		scheme: string,
+		provider: vscode.FileSystemProvider,
+		options: { isCaseSensitive?: boolean; isReadonly?: boolean | vscode.MarkdownString } = {}
+	) {
 		// validate the given provider is complete
 		ExtHostFileSystem._validateFileSystemProvider(provider);
 
@@ -158,8 +164,11 @@ export class ExtHostFileSystem implements ExtHostFileSystemShape {
 		if (typeof provider.copy === 'function') {
 			capabilities += files.FileSystemProviderCapabilities.FileFolderCopy;
 		}
-		if (typeof provider.open === 'function' && typeof provider.close === 'function'
-			&& typeof provider.read === 'function' && typeof provider.write === 'function'
+		if (
+			typeof provider.open === 'function' &&
+			typeof provider.close === 'function' &&
+			typeof provider.read === 'function' &&
+			typeof provider.write === 'function'
 		) {
 			checkProposedApiEnabled(extension, 'fsChunks');
 			capabilities += files.FileSystemProviderCapabilities.FileOpenReadWriteClose;

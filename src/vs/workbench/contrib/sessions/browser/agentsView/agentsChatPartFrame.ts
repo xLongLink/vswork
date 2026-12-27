@@ -36,7 +36,6 @@ export interface IAgentsChatPartFrame {
 }
 
 export class AgentsChatPartFrame extends Disposable implements IAgentsChatPartFrame {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _part: ChatHostPart | undefined;

@@ -11,7 +11,15 @@ import { DomEmitter } from '../../../base/browser/event.js';
 import { Color } from '../../../base/common/color.js';
 import { Emitter, Event } from '../../../base/common/event.js';
 import { getErrorMessage } from '../../../base/common/errors.js';
-import { IDisposable, toDisposable, dispose, DisposableStore, setDisposableTracker, DisposableTracker, DisposableInfo } from '../../../base/common/lifecycle.js';
+import {
+	IDisposable,
+	toDisposable,
+	dispose,
+	DisposableStore,
+	setDisposableTracker,
+	DisposableTracker,
+	DisposableInfo
+} from '../../../base/common/lifecycle.js';
 import { Schemas } from '../../../base/common/network.js';
 import { URI } from '../../../base/common/uri.js';
 import { generateUuid } from '../../../base/common/uuid.js';
@@ -53,7 +61,20 @@ import { IAuthenticationAccessService } from '../../services/authentication/brow
 import { IPolicyService, PolicyValueSource } from '../../../platform/policy/common/policy.js';
 import { IWorkspaceContextService } from '../../../platform/workspace/common/workspace.js';
 import { isVirtualWorkspace } from '../../../platform/workspace/common/virtualWorkspace.js';
-import { COPILOT_ENABLED_PLUGINS_KEY, COPILOT_EXTRA_MARKETPLACES_KEY, COPILOT_STRICT_MARKETPLACES_KEY, getManagedSettingsWholeBlock, INativeManagedSettingsService, IFileManagedSettingsService, MANAGED_SETTINGS_WHOLE_BLOCK_KEYS, ManagedSettingsChannel, ManagedSettingsSource, normalizeManagedSettings, projectManagedSettings, pickManagedSettings } from '../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_ENABLED_PLUGINS_KEY,
+	COPILOT_EXTRA_MARKETPLACES_KEY,
+	COPILOT_STRICT_MARKETPLACES_KEY,
+	getManagedSettingsWholeBlock,
+	INativeManagedSettingsService,
+	IFileManagedSettingsService,
+	MANAGED_SETTINGS_WHOLE_BLOCK_KEYS,
+	ManagedSettingsChannel,
+	ManagedSettingsSource,
+	normalizeManagedSettings,
+	projectManagedSettings,
+	pickManagedSettings
+} from '../../../platform/policy/common/copilotManagedSettings.js';
 import { IManagedSettingPolicyDefinition, ManagedSettingsData } from '../../../base/common/policy.js';
 import { APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME, IAccountPolicyGateService } from '../../services/policies/common/accountPolicyService.js';
 import { adaptManagedSettings, appendManagedSettingsClientIdentity, IManagedSettingsResponse } from '../../services/accounts/browser/managedSettings.js';
@@ -63,12 +84,18 @@ import { getParseErrorMessage } from '../../../base/common/jsonErrorMessages.js'
 import { IAgentHostEnablementService } from '../../../platform/agentHost/common/agentHostEnablementService.js';
 import { IProgressService, ProgressLocation } from '../../../platform/progress/common/progress.js';
 import { INotificationService } from '../../../platform/notification/common/notification.js';
-import { agentHostPolicyReadiness, markdownDetails, markdownJsonBlock, markdownTable, markdownText, policyDiagnosticsReport } from './policyDiagnosticsMarkdown.js';
+import {
+	agentHostPolicyReadiness,
+	markdownDetails,
+	markdownJsonBlock,
+	markdownTable,
+	markdownText,
+	policyDiagnosticsReport
+} from './policyDiagnosticsMarkdown.js';
 import { agentHostPolicySupport } from '../../../platform/agentHost/common/agentHostPolicySupport.js';
 import { getAgentHostPolicyGaps } from '../../../platform/agentHost/common/agentHostPolicyReadiness.js';
 
 class InspectContextKeysAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.inspectContextKeys',
@@ -97,29 +124,42 @@ class InspectContextKeysAction extends Action2 {
 		hoverFeedback.style.zIndex = '1000';
 
 		const onMouseMove = disposables.add(new DomEmitter(activeDocument, 'mousemove', true));
-		disposables.add(onMouseMove.event(e => {
-			const target = e.target as HTMLElement;
-			const position = getDomNodePagePosition(target);
+		disposables.add(
+			onMouseMove.event(e => {
+				const target = e.target as HTMLElement;
+				const position = getDomNodePagePosition(target);
 
-			hoverFeedback.style.top = `${position.top}px`;
-			hoverFeedback.style.left = `${position.left}px`;
-			hoverFeedback.style.width = `${position.width}px`;
-			hoverFeedback.style.height = `${position.height}px`;
-		}));
+				hoverFeedback.style.top = `${position.top}px`;
+				hoverFeedback.style.left = `${position.left}px`;
+				hoverFeedback.style.width = `${position.width}px`;
+				hoverFeedback.style.height = `${position.height}px`;
+			})
+		);
 
 		const onMouseDown = disposables.add(new DomEmitter(activeDocument, 'mousedown', true));
-		Event.once(onMouseDown.event)(e => { e.preventDefault(); e.stopPropagation(); }, null, disposables);
+		Event.once(onMouseDown.event)(
+			e => {
+				e.preventDefault();
+				e.stopPropagation();
+			},
+			null,
+			disposables
+		);
 
 		const onMouseUp = disposables.add(new DomEmitter(activeDocument, 'mouseup', true));
-		Event.once(onMouseUp.event)(e => {
-			e.preventDefault();
-			e.stopPropagation();
+		Event.once(onMouseUp.event)(
+			e => {
+				e.preventDefault();
+				e.stopPropagation();
 
-			const context = contextKeyService.getContext(e.target as HTMLElement) as Context;
-			console.log(context.collectAllValues());
+				const context = contextKeyService.getContext(e.target as HTMLElement) as Context;
+				console.log(context.collectAllValues());
 
-			dispose(disposables);
-		}, null, disposables);
+				dispose(disposables);
+			},
+			null,
+			disposables
+		);
 	}
 }
 
@@ -132,7 +172,6 @@ interface IScreencastKeyboardOptions {
 }
 
 class ToggleScreencastModeAction extends Action2 {
-
 	static disposable: IDisposable | undefined;
 
 	constructor() {
@@ -188,10 +227,12 @@ class ToggleScreencastModeAction extends Action2 {
 
 		disposables.add(onDidRegisterWindow(({ window, disposables }) => registerContainerListeners(layoutService.getContainer(window), disposables)));
 
-		disposables.add(layoutService.onDidChangeActiveContainer(() => {
-			layoutService.activeContainer.appendChild(mouseMarker);
-			layoutService.activeContainer.appendChild(keyboardMarker);
-		}));
+		disposables.add(
+			layoutService.onDidChangeActiveContainer(() => {
+				layoutService.activeContainer.appendChild(mouseMarker);
+				layoutService.activeContainer.appendChild(keyboardMarker);
+			})
+		);
 
 		const updateMouseIndicatorColor = () => {
 			mouseMarker.style.borderColor = Color.fromHex(configurationService.getValue<string>('screencastMode.mouseIndicatorColor')).toString();
@@ -208,24 +249,26 @@ class ToggleScreencastModeAction extends Action2 {
 		updateMouseIndicatorColor();
 		updateMouseIndicatorSize();
 
-		disposables.add(onMouseDown.event(e => {
-			mouseMarker.style.top = `${e.clientY - mouseIndicatorSize / 2}px`;
-			mouseMarker.style.left = `${e.clientX - mouseIndicatorSize / 2}px`;
-			mouseMarker.style.display = 'block';
-			mouseMarker.style.transform = `scale(${1})`;
-			mouseMarker.style.transition = 'transform 0.1s';
-
-			const mouseMoveListener = onMouseMove.event(e => {
+		disposables.add(
+			onMouseDown.event(e => {
 				mouseMarker.style.top = `${e.clientY - mouseIndicatorSize / 2}px`;
 				mouseMarker.style.left = `${e.clientX - mouseIndicatorSize / 2}px`;
-				mouseMarker.style.transform = `scale(${.8})`;
-			});
+				mouseMarker.style.display = 'block';
+				mouseMarker.style.transform = `scale(${1})`;
+				mouseMarker.style.transition = 'transform 0.1s';
 
-			Event.once(onMouseUp.event)(() => {
-				mouseMarker.style.display = 'none';
-				mouseMoveListener.dispose();
-			});
-		}));
+				const mouseMoveListener = onMouseMove.event(e => {
+					mouseMarker.style.top = `${e.clientY - mouseIndicatorSize / 2}px`;
+					mouseMarker.style.left = `${e.clientX - mouseIndicatorSize / 2}px`;
+					mouseMarker.style.transform = `scale(${0.8})`;
+				});
+
+				Event.once(onMouseUp.event)(() => {
+					mouseMarker.style.display = 'none';
+					mouseMoveListener.dispose();
+				});
+			})
+		);
 
 		const updateKeyboardFontSize = () => {
 			keyboardMarker.style.fontSize = `${clamp(configurationService.getValue<number>('screencastMode.fontSize') || 56, 20, 100)}px`;
@@ -244,27 +287,29 @@ class ToggleScreencastModeAction extends Action2 {
 		updateKeyboardMarker();
 		updateKeyboardMarkerTimeout();
 
-		disposables.add(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('screencastMode.verticalOffset')) {
-				updateKeyboardMarker();
-			}
+		disposables.add(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('screencastMode.verticalOffset')) {
+					updateKeyboardMarker();
+				}
 
-			if (e.affectsConfiguration('screencastMode.fontSize')) {
-				updateKeyboardFontSize();
-			}
+				if (e.affectsConfiguration('screencastMode.fontSize')) {
+					updateKeyboardFontSize();
+				}
 
-			if (e.affectsConfiguration('screencastMode.keyboardOverlayTimeout')) {
-				updateKeyboardMarkerTimeout();
-			}
+				if (e.affectsConfiguration('screencastMode.keyboardOverlayTimeout')) {
+					updateKeyboardMarkerTimeout();
+				}
 
-			if (e.affectsConfiguration('screencastMode.mouseIndicatorColor')) {
-				updateMouseIndicatorColor();
-			}
+				if (e.affectsConfiguration('screencastMode.mouseIndicatorColor')) {
+					updateMouseIndicatorColor();
+				}
 
-			if (e.affectsConfiguration('screencastMode.mouseIndicatorSize')) {
-				updateMouseIndicatorSize();
-			}
-		}));
+				if (e.affectsConfiguration('screencastMode.mouseIndicatorSize')) {
+					updateMouseIndicatorSize();
+				}
+			})
+		);
 
 		const onKeyDown = disposables.add(new Emitter<KeyboardEvent>());
 		const onCompositionStart = disposables.add(new Emitter<CompositionEvent>());
@@ -295,119 +340,139 @@ class ToggleScreencastModeAction extends Action2 {
 		let composing: Element | undefined = undefined;
 		let imeBackSpace = false;
 
-		const clearKeyboardScheduler = disposables.add(new RunOnceScheduler(() => {
-			keyboardMarker.textContent = '';
-			composing = undefined;
-			length = 0;
-		}, keyboardMarkerTimeout));
+		const clearKeyboardScheduler = disposables.add(
+			new RunOnceScheduler(() => {
+				keyboardMarker.textContent = '';
+				composing = undefined;
+				length = 0;
+			}, keyboardMarkerTimeout)
+		);
 
-		disposables.add(onCompositionStart.event(e => {
-			imeBackSpace = true;
-		}));
+		disposables.add(
+			onCompositionStart.event(e => {
+				imeBackSpace = true;
+			})
+		);
 
-		disposables.add(onCompositionUpdate.event(e => {
-			if (e.data && imeBackSpace) {
-				if (length > 20) {
+		disposables.add(
+			onCompositionUpdate.event(e => {
+				if (e.data && imeBackSpace) {
+					if (length > 20) {
+						keyboardMarker.innerText = '';
+						length = 0;
+					}
+					composing = composing ?? append(keyboardMarker, $('span.key'));
+					composing.textContent = e.data;
+				} else if (imeBackSpace) {
+					keyboardMarker.innerText = '';
+					append(keyboardMarker, $('span.key', {}, `Backspace`));
+				}
+				clearKeyboardScheduler.schedule(keyboardMarkerTimeout);
+			})
+		);
+
+		disposables.add(
+			onCompositionEnd.event(e => {
+				composing = undefined;
+				length++;
+			})
+		);
+
+		disposables.add(
+			onKeyDown.event(e => {
+				if (
+					e.key === 'Process' ||
+					/[\uac00-\ud787\u3131-\u314e\u314f-\u3163\u3041-\u3094\u30a1-\u30f4\u30fc\u3005\u3006\u3024\u4e00-\u9fa5]/u.test(e.key)
+				) {
+					if (e.code === 'Backspace') {
+						imeBackSpace = true;
+					} else if (!e.code.includes('Key')) {
+						composing = undefined;
+						imeBackSpace = false;
+					} else {
+						imeBackSpace = true;
+					}
+					clearKeyboardScheduler.schedule(keyboardMarkerTimeout);
+					return;
+				}
+
+				if (e.isComposing) {
+					return;
+				}
+
+				const options = configurationService.getValue<IScreencastKeyboardOptions>('screencastMode.keyboardOptions');
+				const event = new StandardKeyboardEvent(e);
+				const shortcut = keybindingService.softDispatch(event, event.target);
+
+				// Hide the single arrow key pressed
+				if (
+					shortcut.kind === ResultKind.KbFound &&
+					shortcut.commandId &&
+					!(options.showSingleEditorCursorMoves ?? true) &&
+					['cursorLeft', 'cursorRight', 'cursorUp', 'cursorDown'].includes(shortcut.commandId)
+				) {
+					return;
+				}
+
+				if (
+					event.ctrlKey ||
+					event.altKey ||
+					event.metaKey ||
+					event.shiftKey ||
+					length > 20 ||
+					event.keyCode === KeyCode.Backspace ||
+					event.keyCode === KeyCode.Escape ||
+					event.keyCode === KeyCode.UpArrow ||
+					event.keyCode === KeyCode.DownArrow ||
+					event.keyCode === KeyCode.LeftArrow ||
+					event.keyCode === KeyCode.RightArrow
+				) {
 					keyboardMarker.innerText = '';
 					length = 0;
 				}
-				composing = composing ?? append(keyboardMarker, $('span.key'));
-				composing.textContent = e.data;
-			} else if (imeBackSpace) {
-				keyboardMarker.innerText = '';
-				append(keyboardMarker, $('span.key', {}, `Backspace`));
-			}
-			clearKeyboardScheduler.schedule(keyboardMarkerTimeout);
-		}));
 
-		disposables.add(onCompositionEnd.event(e => {
-			composing = undefined;
-			length++;
-		}));
+				const keybinding = keybindingService.resolveKeyboardEvent(event);
+				const commandDetails = this._isKbFound(shortcut) && shortcut.commandId ? this.getCommandDetails(shortcut.commandId) : undefined;
 
-		disposables.add(onKeyDown.event(e => {
-			if (e.key === 'Process' || /[\uac00-\ud787\u3131-\u314e\u314f-\u3163\u3041-\u3094\u30a1-\u30f4\u30fc\u3005\u3006\u3024\u4e00-\u9fa5]/u.test(e.key)) {
-				if (e.code === 'Backspace') {
-					imeBackSpace = true;
-				} else if (!e.code.includes('Key')) {
-					composing = undefined;
-					imeBackSpace = false;
-				} else {
-					imeBackSpace = true;
-				}
-				clearKeyboardScheduler.schedule(keyboardMarkerTimeout);
-				return;
-			}
+				let commandAndGroupLabel = commandDetails?.title;
+				let keyLabel: string | undefined | null = keybinding.getLabel();
 
-			if (e.isComposing) {
-				return;
-			}
+				if (commandDetails) {
+					if ((options.showCommandGroups ?? false) && commandDetails.category) {
+						commandAndGroupLabel = `${commandDetails.category}: ${commandAndGroupLabel} `;
+					}
 
-			const options = configurationService.getValue<IScreencastKeyboardOptions>('screencastMode.keyboardOptions');
-			const event = new StandardKeyboardEvent(e);
-			const shortcut = keybindingService.softDispatch(event, event.target);
+					if (this._isKbFound(shortcut) && shortcut.commandId) {
+						const keybindings = keybindingService.lookupKeybindings(shortcut.commandId).filter(k => k.getLabel()?.endsWith(keyLabel ?? ''));
 
-			// Hide the single arrow key pressed
-			if (shortcut.kind === ResultKind.KbFound && shortcut.commandId && !(options.showSingleEditorCursorMoves ?? true) && (
-				['cursorLeft', 'cursorRight', 'cursorUp', 'cursorDown'].includes(shortcut.commandId))
-			) {
-				return;
-			}
-
-			if (
-				event.ctrlKey || event.altKey || event.metaKey || event.shiftKey
-				|| length > 20
-				|| event.keyCode === KeyCode.Backspace || event.keyCode === KeyCode.Escape
-				|| event.keyCode === KeyCode.UpArrow || event.keyCode === KeyCode.DownArrow
-				|| event.keyCode === KeyCode.LeftArrow || event.keyCode === KeyCode.RightArrow
-			) {
-				keyboardMarker.innerText = '';
-				length = 0;
-			}
-
-			const keybinding = keybindingService.resolveKeyboardEvent(event);
-			const commandDetails = (this._isKbFound(shortcut) && shortcut.commandId) ? this.getCommandDetails(shortcut.commandId) : undefined;
-
-			let commandAndGroupLabel = commandDetails?.title;
-			let keyLabel: string | undefined | null = keybinding.getLabel();
-
-			if (commandDetails) {
-				if ((options.showCommandGroups ?? false) && commandDetails.category) {
-					commandAndGroupLabel = `${commandDetails.category}: ${commandAndGroupLabel} `;
-				}
-
-				if (this._isKbFound(shortcut) && shortcut.commandId) {
-					const keybindings = keybindingService.lookupKeybindings(shortcut.commandId)
-						.filter(k => k.getLabel()?.endsWith(keyLabel ?? ''));
-
-					if (keybindings.length > 0) {
-						keyLabel = keybindings[keybindings.length - 1].getLabel();
+						if (keybindings.length > 0) {
+							keyLabel = keybindings[keybindings.length - 1].getLabel();
+						}
 					}
 				}
-			}
 
-			if ((options.showCommands ?? true) && commandAndGroupLabel) {
-				append(keyboardMarker, $('span.title', {}, `${commandAndGroupLabel} `));
-			}
+				if ((options.showCommands ?? true) && commandAndGroupLabel) {
+					append(keyboardMarker, $('span.title', {}, `${commandAndGroupLabel} `));
+				}
 
-			if ((options.showKeys ?? true) || ((options.showKeybindings ?? true) && this._isKbFound(shortcut))) {
-				// Fix label for arrow keys
-				keyLabel = keyLabel?.replace('UpArrow', '↑')
-					?.replace('DownArrow', '↓')
-					?.replace('LeftArrow', '←')
-					?.replace('RightArrow', '→');
+				if ((options.showKeys ?? true) || ((options.showKeybindings ?? true) && this._isKbFound(shortcut))) {
+					// Fix label for arrow keys
+					keyLabel = keyLabel?.replace('UpArrow', '↑')?.replace('DownArrow', '↓')?.replace('LeftArrow', '←')?.replace('RightArrow', '→');
 
-				append(keyboardMarker, $('span.key', {}, keyLabel ?? ''));
-			}
+					append(keyboardMarker, $('span.key', {}, keyLabel ?? ''));
+				}
 
-			length++;
-			clearKeyboardScheduler.schedule(keyboardMarkerTimeout);
-		}));
+				length++;
+				clearKeyboardScheduler.schedule(keyboardMarkerTimeout);
+			})
+		);
 
 		ToggleScreencastModeAction.disposable = disposables;
 	}
 
-	private _isKbFound(resolutionResult: ResolutionResult): resolutionResult is { kind: ResultKind.KbFound; commandId: string | null; commandArgs: unknown; isBubble: boolean } {
+	private _isKbFound(
+		resolutionResult: ResolutionResult
+	): resolutionResult is { kind: ResultKind.KbFound; commandId: string | null; commandArgs: unknown; isBubble: boolean } {
 		return resolutionResult.kind === ResultKind.KbFound;
 	}
 
@@ -417,14 +482,23 @@ class ToggleScreencastModeAction extends Action2 {
 		if (fromMenuRegistry) {
 			return {
 				title: typeof fromMenuRegistry.title === 'string' ? fromMenuRegistry.title : fromMenuRegistry.title.value,
-				category: fromMenuRegistry.category ? (typeof fromMenuRegistry.category === 'string' ? fromMenuRegistry.category : fromMenuRegistry.category.value) : undefined
+				category: fromMenuRegistry.category
+					? typeof fromMenuRegistry.category === 'string'
+						? fromMenuRegistry.category
+						: fromMenuRegistry.category.value
+					: undefined
 			};
 		}
 
 		const fromCommandsRegistry = CommandsRegistry.getCommand(commandId);
 
 		if (fromCommandsRegistry?.metadata?.description) {
-			return { title: typeof fromCommandsRegistry.metadata.description === 'string' ? fromCommandsRegistry.metadata.description : fromCommandsRegistry.metadata.description.value };
+			return {
+				title:
+					typeof fromCommandsRegistry.metadata.description === 'string'
+						? fromCommandsRegistry.metadata.description
+						: fromCommandsRegistry.metadata.description.value
+			};
 		}
 
 		return undefined;
@@ -432,11 +506,13 @@ class ToggleScreencastModeAction extends Action2 {
 }
 
 class LogStorageAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.logStorage',
-			title: localize2({ key: 'logStorage', comment: ['A developer only action to log the contents of the storage for the current window.'] }, "Log Storage Database Contents"),
+			title: localize2(
+				{ key: 'logStorage', comment: ['A developer only action to log the contents of the storage for the current window.'] },
+				'Log Storage Database Contents'
+			),
 			category: Categories.Developer,
 			f1: true
 		});
@@ -448,16 +524,18 @@ class LogStorageAction extends Action2 {
 
 		storageService.log();
 
-		dialogService.info(localize('storageLogDialogMessage', "The storage database contents have been logged to the developer tools."), localize('storageLogDialogDetails', "Open developer tools from the menu and select the Console tab."));
+		dialogService.info(
+			localize('storageLogDialogMessage', 'The storage database contents have been logged to the developer tools.'),
+			localize('storageLogDialogDetails', 'Open developer tools from the menu and select the Console tab.')
+		);
 	}
 }
 
 class LogWorkingCopiesAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.logWorkingCopies',
-			title: localize2({ key: 'logWorkingCopies', comment: ['A developer only action to log the working copies that exist.'] }, "Log Working Copies"),
+			title: localize2({ key: 'logWorkingCopies', comment: ['A developer only action to log the working copies that exist.'] }, 'Log Working Copies'),
 			category: Categories.Developer,
 			f1: true
 		});
@@ -474,14 +552,15 @@ class LogWorkingCopiesAction extends Action2 {
 		const msg = [
 			``,
 			`[Working Copies]`,
-			...(workingCopyService.workingCopies.length > 0) ?
-				workingCopyService.workingCopies.map(workingCopy => `${workingCopy.isDirty() ? '● ' : ''}${workingCopy.resource.toString(true)} (typeId: ${workingCopy.typeId || '<no typeId>'})`) :
-				['<none>'],
+			...(workingCopyService.workingCopies.length > 0
+				? workingCopyService.workingCopies.map(
+						workingCopy =>
+							`${workingCopy.isDirty() ? '● ' : ''}${workingCopy.resource.toString(true)} (typeId: ${workingCopy.typeId || '<no typeId>'})`
+					)
+				: ['<none>']),
 			``,
 			`[Backups]`,
-			...(backups.length > 0) ?
-				backups.map(backup => `${backup.resource.toString(true)} (typeId: ${backup.typeId || '<no typeId>'})`) :
-				['<none>'],
+			...(backups.length > 0 ? backups.map(backup => `${backup.resource.toString(true)} (typeId: ${backup.typeId || '<no typeId>'})`) : ['<none>'])
 		];
 
 		logService.info(msg.join('\n'));
@@ -491,7 +570,6 @@ class LogWorkingCopiesAction extends Action2 {
 }
 
 class RemoveLargeStorageEntriesAction extends Action2 {
-
 	private static SIZE_THRESHOLD = 1024 * 16; // 16kb
 
 	constructor() {
@@ -535,7 +613,16 @@ class RemoveLargeStorageEntriesAction extends Action2 {
 							size: value.length,
 							label: key,
 							description: ByteSize.formatSize(value.length),
-							detail: localize('largeStorageItemDetail', "Scope: {0}, Target: {1}", scope === StorageScope.APPLICATION ? localize('global', "Global") : scope === StorageScope.PROFILE ? localize('profile', "Profile") : localize('workspace', "Workspace"), target === StorageTarget.MACHINE ? localize('machine', "Machine") : localize('user', "User")),
+							detail: localize(
+								'largeStorageItemDetail',
+								'Scope: {0}, Target: {1}',
+								scope === StorageScope.APPLICATION
+									? localize('global', 'Global')
+									: scope === StorageScope.PROFILE
+										? localize('profile', 'Profile')
+										: localize('workspace', 'Workspace'),
+								target === StorageTarget.MACHINE ? localize('machine', 'Machine') : localize('user', 'User')
+							)
 						});
 					}
 				}
@@ -553,19 +640,21 @@ class RemoveLargeStorageEntriesAction extends Action2 {
 			picker.ok = false;
 			picker.customButton = true;
 			picker.hideCheckAll = true;
-			picker.customLabel = localize('removeLargeStorageEntriesPickerButton', "Remove");
-			picker.placeholder = localize('removeLargeStorageEntriesPickerPlaceholder', "Select large entries to remove from storage");
+			picker.customLabel = localize('removeLargeStorageEntriesPickerButton', 'Remove');
+			picker.placeholder = localize('removeLargeStorageEntriesPickerPlaceholder', 'Select large entries to remove from storage');
 
 			if (items.length === 0) {
-				picker.description = localize('removeLargeStorageEntriesPickerDescriptionNoEntries', "There are no large storage entries to remove.");
+				picker.description = localize('removeLargeStorageEntriesPickerDescriptionNoEntries', 'There are no large storage entries to remove.');
 			}
 
 			picker.show();
 
-			disposables.add(picker.onDidCustom(() => {
-				resolve(picker.selectedItems);
-				picker.hide();
-			}));
+			disposables.add(
+				picker.onDidCustom(() => {
+					resolve(picker.selectedItems);
+					picker.hide();
+				})
+			);
 
 			disposables.add(picker.onDidHide(() => disposables.dispose()));
 		});
@@ -576,9 +665,13 @@ class RemoveLargeStorageEntriesAction extends Action2 {
 
 		const { confirmed } = await dialogService.confirm({
 			type: 'warning',
-			message: localize('removeLargeStorageEntriesConfirmRemove', "Do you want to remove the selected storage entries from the database?"),
-			detail: localize('removeLargeStorageEntriesConfirmRemoveDetail', "{0}\n\nThis action is irreversible and may result in data loss!", selectedItems.map(item => item.label).join('\n')),
-			primaryButton: localize({ key: 'removeLargeStorageEntriesButtonLabel', comment: ['&& denotes a mnemonic'] }, "&&Remove")
+			message: localize('removeLargeStorageEntriesConfirmRemove', 'Do you want to remove the selected storage entries from the database?'),
+			detail: localize(
+				'removeLargeStorageEntriesConfirmRemoveDetail',
+				'{0}\n\nThis action is irreversible and may result in data loss!',
+				selectedItems.map(item => item.label).join('\n')
+			),
+			primaryButton: localize({ key: 'removeLargeStorageEntriesButtonLabel', comment: ['&& denotes a mnemonic'] }, '&&Remove')
 		});
 
 		if (!confirmed) {
@@ -603,14 +696,16 @@ let trackedDisposables = new Set<IDisposable>();
 const DisposablesSnapshotStateContext = new RawContextKey<'started' | 'pending' | 'stopped'>('dirtyWorkingCopies', 'stopped');
 
 class StartTrackDisposables extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.startTrackDisposables',
 			title: localize2('startTrackDisposables', 'Start Tracking Disposables'),
 			category: Categories.Developer,
 			f1: true,
-			precondition: ContextKeyExpr.and(DisposablesSnapshotStateContext.isEqualTo('pending').negate(), DisposablesSnapshotStateContext.isEqualTo('started').negate())
+			precondition: ContextKeyExpr.and(
+				DisposablesSnapshotStateContext.isEqualTo('pending').negate(),
+				DisposablesSnapshotStateContext.isEqualTo('started').negate()
+			)
 		});
 	}
 
@@ -626,7 +721,6 @@ class StartTrackDisposables extends Action2 {
 }
 
 class SnapshotTrackedDisposables extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.snapshotTrackedDisposables',
@@ -646,7 +740,6 @@ class SnapshotTrackedDisposables extends Action2 {
 }
 
 class StopTrackDisposables extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.stopTrackDisposables',
@@ -687,37 +780,59 @@ class StopTrackDisposables extends Action2 {
 /** Human-readable label for a managed-settings {@link ManagedSettingsSource} in the diagnostics report. */
 function managedSettingsSourceLabel(source: ManagedSettingsSource): string {
 	switch (source) {
-		case 'server': return 'GitHub Server API';
-		case 'nativeMdm': return 'Native MDM';
-		case 'file': return 'File (managed-settings.json)';
-		case 'none': return 'None (no managed settings active)';
+		case 'server':
+			return 'GitHub Server API';
+		case 'nativeMdm':
+			return 'Native MDM';
+		case 'file':
+			return 'File (managed-settings.json)';
+		case 'none':
+			return 'None (no managed settings active)';
 	}
 }
 
 /** Compact label for the "Policy Source" column, where the adjacent "Managed Settings" column already lists the key. */
 function managedSettingsSourceShortLabel(source: ManagedSettingsSource): string {
 	switch (source) {
-		case 'server': return 'Server';
-		case 'nativeMdm': return 'Native MDM';
-		case 'file': return 'File';
-		case 'none': return 'None';
+		case 'server':
+			return 'Server';
+		case 'nativeMdm':
+			return 'Native MDM';
+		case 'file':
+			return 'File';
+		case 'none':
+			return 'None';
 	}
 }
 
 function policyValueSourceLabel(source: PolicyValueSource | undefined): string {
 	switch (source) {
-		case PolicyValueSource.Device: return 'Device';
-		case PolicyValueSource.NativeMdm: return 'Managed Settings: Native MDM';
-		case PolicyValueSource.ServerManagedSettings: return 'Managed Settings: Server';
-		case PolicyValueSource.FileManagedSettings: return 'Managed Settings: File';
-		case PolicyValueSource.MixedManagedSettings: return 'Managed Settings: Mixed';
-		case PolicyValueSource.Account: return 'Account';
-		case PolicyValueSource.AccountGate: return 'Account Policy Gate';
-		case undefined: return 'Unknown';
+		case PolicyValueSource.Device:
+			return 'Device';
+		case PolicyValueSource.NativeMdm:
+			return 'Managed Settings: Native MDM';
+		case PolicyValueSource.ServerManagedSettings:
+			return 'Managed Settings: Server';
+		case PolicyValueSource.FileManagedSettings:
+			return 'Managed Settings: File';
+		case PolicyValueSource.MixedManagedSettings:
+			return 'Managed Settings: Mixed';
+		case PolicyValueSource.Account:
+			return 'Account';
+		case PolicyValueSource.AccountGate:
+			return 'Account Policy Gate';
+		case undefined:
+			return 'Unknown';
 	}
 }
 
-function managedSettingsPipeline(rawLabel: string, raw: unknown | undefined, normalized: ManagedSettingsData, projected: ManagedSettingsData, rawUnavailableMessage?: string): string {
+function managedSettingsPipeline(
+	rawLabel: string,
+	raw: unknown | undefined,
+	normalized: ManagedSettingsData,
+	projected: ManagedSettingsData,
+	rawUnavailableMessage?: string
+): string {
 	let content = `**${markdownText(rawLabel)}**\n\n`;
 	content += raw === undefined ? `*${markdownText(rawUnavailableMessage ?? 'Unavailable')}*\n\n` : markdownJsonBlock(raw);
 	content += '**Normalized bag**\n\n';
@@ -758,7 +873,6 @@ interface IPolicyDiagnosticsServices {
 }
 
 class PolicyDiagnosticsAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.showPolicyDiagnostics',
@@ -800,26 +914,30 @@ class PolicyDiagnosticsAction extends Action2 {
 			// no file channel in this window (e.g. web)
 		}
 
-		return progressService.withProgress({
-			location: ProgressLocation.Notification,
-			title: localize('policyDiagnostics.progress', "Generating policy diagnostics..."),
-			type: 'loading',
-		}, () => this.openPolicyDiagnostics({
-			editorService,
-			commandService,
-			notificationService,
-			configurationService,
-			productService,
-			defaultAccountService,
-			authenticationService,
-			authenticationAccessService,
-			policyService,
-			accountPolicyGateService,
-			agentHostEnablementService,
-			workspaceContextService,
-			nativeManagedSettingsService,
-			fileManagedSettingsService,
-		}));
+		return progressService.withProgress(
+			{
+				location: ProgressLocation.Notification,
+				title: localize('policyDiagnostics.progress', 'Generating policy diagnostics...'),
+				type: 'loading'
+			},
+			() =>
+				this.openPolicyDiagnostics({
+					editorService,
+					commandService,
+					notificationService,
+					configurationService,
+					productService,
+					defaultAccountService,
+					authenticationService,
+					authenticationAccessService,
+					policyService,
+					accountPolicyGateService,
+					agentHostEnablementService,
+					workspaceContextService,
+					nativeManagedSettingsService,
+					fileManagedSettingsService
+				})
+		);
 	}
 
 	private async openPolicyDiagnostics(services: IPolicyDiagnosticsServices): Promise<void> {
@@ -837,7 +955,7 @@ class PolicyDiagnosticsAction extends Action2 {
 			agentHostEnablementService,
 			workspaceContextService,
 			nativeManagedSettingsService,
-			fileManagedSettingsService,
+			fileManagedSettingsService
 		} = services;
 		const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 
@@ -897,18 +1015,13 @@ class PolicyDiagnosticsAction extends Action2 {
 				const accountPropertyRows: string[][] = [];
 				for (const [key, value] of Object.entries(account)) {
 					if (value !== undefined && value !== null) {
-						const displayValue = sensitiveKeys.includes(key)
-							? '***'
-							: typeof value === 'object' ? formatDiagnosticValue(value) : String(value);
+						const displayValue = sensitiveKeys.includes(key) ? '***' : typeof value === 'object' ? formatDiagnosticValue(value) : String(value);
 						accountPropertyRows.push([key, displayValue]);
 					}
 				}
 				const policyData = defaultAccountService.policyData;
 				accountPropertyRows.push(['policyData', policyData ? formatDiagnosticValue(policyData) : 'No Policy Data']);
-				content += markdownDetails(
-					'Detailed account properties',
-					markdownTable(['Property', 'Value'], accountPropertyRows)
-				);
+				content += markdownDetails('Detailed account properties', markdownTable(['Property', 'Value'], accountPropertyRows));
 			} else {
 				content += '*No default account configured*\n\n';
 			}
@@ -952,7 +1065,10 @@ class PolicyDiagnosticsAction extends Action2 {
 			const fileRawManagedSettings = fileManagedSettingsService?.rawManagedSettings;
 
 			const declaredDefinitions: Record<string, IManagedSettingPolicyDefinition> = {};
-			for (const property of [...Object.values(configurationRegistry.getConfigurationProperties()), ...Object.values(configurationRegistry.getExcludedConfigurationProperties())]) {
+			for (const property of [
+				...Object.values(configurationRegistry.getConfigurationProperties()),
+				...Object.values(configurationRegistry.getExcludedConfigurationProperties())
+			]) {
 				const declared = property.policy?.managedSettings;
 				if (declared) {
 					Object.assign(declaredDefinitions, declared);
@@ -961,16 +1077,18 @@ class PolicyDiagnosticsAction extends Action2 {
 
 			const pick = pickManagedSettings(nativeManagedSettings, serverManagedSettings, fileManagedSettings);
 			const parseErrors: { stage: string; message: string }[] = [];
-			const projectChannel = (channel: ManagedSettingsChannel, values: ManagedSettingsData): ManagedSettingsData => projectManagedSettings(
-				values,
-				declaredDefinitions,
-				message => parseErrors.push({ stage: `${channel}: project`, message })
-			);
+			const projectChannel = (channel: ManagedSettingsChannel, values: ManagedSettingsData): ManagedSettingsData =>
+				projectManagedSettings(values, declaredDefinitions, message => parseErrors.push({ stage: `${channel}: project`, message }));
 			const channelContributes = (channel: ManagedSettingsChannel) => pick.activeSources.includes(channel);
 			const nativeProjected = projectChannel('nativeMdm', nativeManagedSettings);
 			const serverProjected = projectChannel('server', serverManagedSettings);
 			const fileProjected = projectChannel('file', fileManagedSettings);
-			const effective = projectManagedSettings(pick.values, declaredDefinitions, message => parseErrors.push({ stage: 'effective: project', message }), pick.resolutions);
+			const effective = projectManagedSettings(
+				pick.values,
+				declaredDefinitions,
+				message => parseErrors.push({ stage: 'effective: project', message }),
+				pick.resolutions
+			);
 
 			const rawResponse = defaultAccountService.managedSettingsRawResponse;
 			if (isObject(rawResponse)) {
@@ -992,9 +1110,8 @@ class PolicyDiagnosticsAction extends Action2 {
 				}
 			}
 
-			const activeSources = pick.activeSources.length > 0
-				? pick.activeSources.map(managedSettingsSourceLabel).join(', ')
-				: managedSettingsSourceLabel('none');
+			const activeSources =
+				pick.activeSources.length > 0 ? pick.activeSources.map(managedSettingsSourceLabel).join(', ') : managedSettingsSourceLabel('none');
 			const effectiveKeyCount = Object.keys(effective).length;
 			summary.managedSettingsSources = activeSources;
 			summary.effectiveManagedSettings = `${effectiveKeyCount} ${effectiveKeyCount === 1 ? 'key' : 'keys'}`;
@@ -1002,54 +1119,54 @@ class PolicyDiagnosticsAction extends Action2 {
 
 			const isBlockMarker = (key: string) => MANAGED_SETTINGS_WHOLE_BLOCK_KEYS.includes(key);
 			const resolutions = [...pick.resolutions.entries()].filter(([key]) => !isBlockMarker(key)).sort(([first], [second]) => first.localeCompare(second));
-			const excludedBlockContributions = [...pick.excludedBlockContributions.entries()].filter(([key]) => !isBlockMarker(key)).sort(([first], [second]) => first.localeCompare(second));
-			const blockSource = (block: string) => [...pick.resolutions.entries()].find(([key]) => getManagedSettingsWholeBlock(key) === block)?.[1].source ?? 'none';
+			const excludedBlockContributions = [...pick.excludedBlockContributions.entries()]
+				.filter(([key]) => !isBlockMarker(key))
+				.sort(([first], [second]) => first.localeCompare(second));
+			const blockSource = (block: string) =>
+				[...pick.resolutions.entries()].find(([key]) => getManagedSettingsWholeBlock(key) === block)?.[1].source ?? 'none';
 			content += markdownTable(
 				['Property', 'Value'],
 				[
 					['Active sources (precedence order)', activeSources],
 					['Supplied keys', String(resolutions.length + excludedBlockContributions.length)],
-					[localize('telemetryBlockSource', "Selected telemetry block"), managedSettingsSourceShortLabel(blockSource('telemetry'))],
-					[localize('communicationBlockSource', "Selected communication block"), managedSettingsSourceShortLabel(blockSource('communication'))],
+					[localize('telemetryBlockSource', 'Selected telemetry block'), managedSettingsSourceShortLabel(blockSource('telemetry'))],
+					[localize('communicationBlockSource', 'Selected communication block'), managedSettingsSourceShortLabel(blockSource('communication'))],
 					['Effective VS Code policy keys', String(effectiveKeyCount)]
 				]
 			);
-			content += `*${localize('managedSettingsPrecedence', "Precedence is native MDM, then server, then file. Most settings resolve per key, filling gaps from lower channels. Telemetry and communication each select one whole block: omitted leaves never inherit from weaker blocks. Empty or unknown-only server/file objects still select a block; native MDM exposes only declared flat keys. The internal block presence markers are not policy settings. For sandbox.enabled, any managed true wins regardless of channel precedence, matching the runtime sandbox floor.")}*\n\n`;
+			content += `*${localize('managedSettingsPrecedence', 'Precedence is native MDM, then server, then file. Most settings resolve per key, filling gaps from lower channels. Telemetry and communication each select one whole block: omitted leaves never inherit from weaker blocks. Empty or unknown-only server/file objects still select a block; native MDM exposes only declared flat keys. The internal block presence markers are not policy settings. For sandbox.enabled, any managed true wins regardless of channel precedence, matching the runtime sandbox floor.')}*\n\n`;
 
 			content += '### Effective Resolution\n\n';
 			if (resolutions.length > 0) {
 				content += markdownTable(
 					['Key', 'Effective Value', 'Winning Source'],
-					resolutions.map(([key, resolution]) => [
-						key,
-						formatDiagnosticValue(resolution.value),
-						managedSettingsSourceShortLabel(resolution.source)
-					])
+					resolutions.map(([key, resolution]) => [key, formatDiagnosticValue(resolution.value), managedSettingsSourceShortLabel(resolution.source)])
 				);
 
-				const contributionRows = resolutions.flatMap(([key, resolution]) => resolution.contributions.map(contribution => [
-					key,
-					managedSettingsSourceShortLabel(contribution.channel),
-					formatDiagnosticValue(contribution.value),
-					contribution.channel === resolution.source ? 'Effective' : 'Overridden'
-				]));
-				content += markdownDetails(
-					'Per-channel contributions',
-					markdownTable(['Key', 'Source', 'Value', 'Status'], contributionRows)
+				const contributionRows = resolutions.flatMap(([key, resolution]) =>
+					resolution.contributions.map(contribution => [
+						key,
+						managedSettingsSourceShortLabel(contribution.channel),
+						formatDiagnosticValue(contribution.value),
+						contribution.channel === resolution.source ? 'Effective' : 'Overridden'
+					])
 				);
+				content += markdownDetails('Per-channel contributions', markdownTable(['Key', 'Source', 'Value', 'Status'], contributionRows));
 			} else {
-				content += `*${localize('noSelectedManagedSettingsKeys', "The selected sources supply no managed-settings leaves.")}*\n\n`;
+				content += `*${localize('noSelectedManagedSettingsKeys', 'The selected sources supply no managed-settings leaves.')}*\n\n`;
 			}
 			if (excludedBlockContributions.length > 0) {
 				content += markdownDetails(
-					localize('excludedBlockContributions', "Contributions excluded by a selected whole block"),
+					localize('excludedBlockContributions', 'Contributions excluded by a selected whole block'),
 					markdownTable(
 						['Key', 'Source', 'Status'],
-						excludedBlockContributions.flatMap(([key, contributions]) => contributions.map(contribution => [
-							key,
-							managedSettingsSourceShortLabel(contribution.channel),
-							localize('excludedBlockStatus', "Excluded by higher-priority {0} block (value omitted)", getManagedSettingsWholeBlock(key)),
-						]))
+						excludedBlockContributions.flatMap(([key, contributions]) =>
+							contributions.map(contribution => [
+								key,
+								managedSettingsSourceShortLabel(contribution.channel),
+								localize('excludedBlockStatus', 'Excluded by higher-priority {0} block (value omitted)', getManagedSettingsWholeBlock(key))
+							])
+						)
 					)
 				);
 			}
@@ -1076,7 +1193,8 @@ class PolicyDiagnosticsAction extends Action2 {
 				]
 			);
 			if (nativeManagedSettingsService) {
-				content += '*The native policy watcher exposes only declared scalar keys, so its source values are already definition-scoped and canonical.*\n\n';
+				content +=
+					'*The native policy watcher exposes only declared scalar keys, so its source values are already definition-scoped and canonical.*\n\n';
 				content += managedSettingsPipeline('Source values (definition-scoped)', nativeManagedSettings, nativeManagedSettings, nativeProjected);
 			}
 
@@ -1086,11 +1204,12 @@ class PolicyDiagnosticsAction extends Action2 {
 			const compatibilityError = defaultAccountService.managedSettingsCompatibilityError;
 			const freshness = defaultAccountService.managedSettingsFreshness;
 			const freshnessScope = freshness.state === 'notRequired' ? undefined : freshness.scope;
-			const freshnessFailure = freshness.state === 'blocked'
-				? freshness.failure === 'httpError'
-					? `${freshness.failure} (${freshness.httpStatus})`
-					: freshness.failure
-				: 'none';
+			const freshnessFailure =
+				freshness.state === 'blocked'
+					? freshness.failure === 'httpError'
+						? `${freshness.failure} (${freshness.httpStatus})`
+						: freshness.failure
+					: 'none';
 			content += '#### GitHub Server API\n\n';
 			content += markdownTable(
 				['Property', 'Value'],
@@ -1099,11 +1218,19 @@ class PolicyDiagnosticsAction extends Action2 {
 					['Last fetch', fetchStatus === null ? 'never' : `${fetchStatus}${fetchedAt ? ` at ${new Date(fetchedAt).toLocaleString()}` : ''}`],
 					['Freshness', freshness.state],
 					['Freshness source', freshness.state === 'notRequired' ? 'none' : freshness.source],
-					['Last freshness attempt', freshness.state !== 'notRequired' && freshness.lastAttemptAt ? new Date(freshness.lastAttemptAt).toLocaleString() : 'never'],
+					[
+						'Last freshness attempt',
+						freshness.state !== 'notRequired' && freshness.lastAttemptAt ? new Date(freshness.lastAttemptAt).toLocaleString() : 'never'
+					],
 					['Freshness failure', freshnessFailure],
 					['Freshness scope', freshnessScope ? `${freshnessScope.authenticationProviderId} at ${freshnessScope.endpointOrigin}` : 'none'],
 					['Client identity', new URL(clientIdentity).search.replace(/^\?/, '')],
-					['Compatibility', compatibilityError ? `update required (${compatibilityError.clientVersion ?? '?'} → ${compatibilityError.minimumClientVersion ?? '?'})` : 'compatible or not evaluated'],
+					[
+						'Compatibility',
+						compatibilityError
+							? `update required (${compatibilityError.clientVersion ?? '?'} → ${compatibilityError.minimumClientVersion ?? '?'})`
+							: 'compatible or not evaluated'
+					],
 					['Contributes winning keys', channelContributes('server') ? 'yes' : 'no']
 				]
 			);
@@ -1129,8 +1256,7 @@ class PolicyDiagnosticsAction extends Action2 {
 
 			content += markdownDetails(
 				'VS Code managed-settings schema',
-				'*Only keys declared here can reach VS Code policy callbacks.*\n\n' +
-				markdownJsonBlock(declaredDefinitions)
+				'*Only keys declared here can reach VS Code policy callbacks.*\n\n' + markdownJsonBlock(declaredDefinitions)
 			);
 		} catch (error) {
 			content += `*Error rendering managed settings diagnostics: ${markdownText(getErrorMessage(error))}*\n\n`;
@@ -1140,7 +1266,7 @@ class PolicyDiagnosticsAction extends Action2 {
 		const policyGaps = new Set(configuredPolicyGaps.map(gap => gap.policyName));
 		const readiness = agentHostPolicyReadiness(
 			configuredPolicyGaps.map(gap => ({ ...gap, source: policyValueSourceLabel(policyService.getPolicyValueSource(gap.policyName)) })),
-			agentHostEnablementService.managedSandboxEnforced.get(),
+			agentHostEnablementService.managedSandboxEnforced.get()
 		);
 		content += '## Policy-Controlled Settings\n\n';
 
@@ -1282,10 +1408,11 @@ class PolicyDiagnosticsAction extends Action2 {
 								const scopes = session.scopes.join(', ') || 'Default';
 								try {
 									const allowedExtensions = authenticationAccessService.readAllowedExtensions(providerId, accountName);
-									const extensionNames = allowedExtensions
-										.filter(ext => ext.allowed !== false)
-										.map(ext => `${ext.name}${ext.trusted ? ' (trusted)' : ''}`)
-										.join(', ') || 'None';
+									const extensionNames =
+										allowedExtensions
+											.filter(ext => ext.allowed !== false)
+											.map(ext => `${ext.name}${ext.trusted ? ' (trusted)' : ''}`)
+											.join(', ') || 'None';
 
 									sessionRows.push([accountName, scopes, extensionNames]);
 								} catch (error) {
@@ -1314,23 +1441,23 @@ class PolicyDiagnosticsAction extends Action2 {
 		const report = policyDiagnosticsReport(
 			readiness,
 			'## Summary\n\n' +
-			markdownTable(
-				['Diagnostic', 'Result'],
-				[
-					['Account policy gate', summary.accountPolicyGate],
-					['Managed-settings sources', summary.managedSettingsSources],
-					['Effective managed settings', summary.effectiveManagedSettings],
-					['Managed-settings issues', summary.managedSettingsIssues],
-					['Chat harness enforcement', summary.chatHarnessEnforcement],
-					['Policy-controlled settings', summary.policyControlledSettings]
-				]
-			) +
-			content
+				markdownTable(
+					['Diagnostic', 'Result'],
+					[
+						['Account policy gate', summary.accountPolicyGate],
+						['Managed-settings sources', summary.managedSettingsSources],
+						['Effective managed settings', summary.effectiveManagedSettings],
+						['Managed-settings issues', summary.managedSettingsIssues],
+						['Chat harness enforcement', summary.chatHarnessEnforcement],
+						['Policy-controlled settings', summary.policyControlledSettings]
+					]
+				) +
+				content
 		);
 
 		const resource = URI.from({
 			scheme: Schemas.untitled,
-			path: localize('policyDiagnostics.editorTitle', "Policy Diagnostics"),
+			path: localize('policyDiagnostics.editorTitle', 'Policy Diagnostics'),
 			query: generateUuid()
 		});
 		const editorPane = await editorService.openEditor({
@@ -1340,27 +1467,30 @@ class PolicyDiagnosticsAction extends Action2 {
 			options: { pinned: true }
 		});
 		if (!editorPane) {
-			notificationService.warn(localize(
-				'policyDiagnostics.previewMissingResource',
-				"Policy diagnostics opened as Markdown source because the rendered preview could not be initialized."
-			));
+			notificationService.warn(
+				localize(
+					'policyDiagnostics.previewMissingResource',
+					'Policy diagnostics opened as Markdown source because the rendered preview could not be initialized.'
+				)
+			);
 			return;
 		}
 
 		try {
 			await commandService.executeCommand('markdown.reopenAsPreview');
 		} catch (error) {
-			notificationService.warn(localize(
-				'policyDiagnostics.previewError',
-				"Policy diagnostics opened as Markdown source because the rendered preview could not be opened: {0}",
-				getErrorMessage(error)
-			));
+			notificationService.warn(
+				localize(
+					'policyDiagnostics.previewError',
+					'Policy diagnostics opened as Markdown source because the rendered preview could not be opened: {0}',
+					getErrorMessage(error)
+				)
+			);
 		}
 	}
 }
 
 class SyncAccountPolicyAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.syncAccountPolicy',
@@ -1380,14 +1510,17 @@ class SyncAccountPolicyAction extends Action2 {
 			await defaultAccountService.refresh({ forceRefresh: true, retryManagedSettings: true });
 			if (isManagedSettingsFreshnessBlocking(defaultAccountService.managedSettingsFreshness)) {
 				logService.warn('[DefaultAccount] Account policy sync completed without satisfying managed settings freshness');
-				await dialogService.error(localize('syncAccountPolicy.blocked', "Failed to sync account policy."), localize('syncAccountPolicy.blocked.detail', "The required managed settings could not be refreshed."));
+				await dialogService.error(
+					localize('syncAccountPolicy.blocked', 'Failed to sync account policy.'),
+					localize('syncAccountPolicy.blocked.detail', 'The required managed settings could not be refreshed.')
+				);
 				return;
 			}
-			await dialogService.info(localize('syncAccountPolicy.success', "Account policy has been synced."));
+			await dialogService.info(localize('syncAccountPolicy.success', 'Account policy has been synced.'));
 		} catch (error) {
 			logService.error('[DefaultAccount] Failed to sync account policy', error);
 			await dialogService.error(
-				localize('syncAccountPolicy.error', "Failed to sync account policy."),
+				localize('syncAccountPolicy.error', 'Failed to sync account policy.'),
 				error instanceof Error ? error.message : String(error)
 			);
 		}
@@ -1415,7 +1548,7 @@ const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationE
 configurationRegistry.registerConfiguration({
 	id: 'screencastMode',
 	order: 9,
-	title: localize('screencastModeConfigurationTitle', "Screencast Mode"),
+	title: localize('screencastModeConfigurationTitle', 'Screencast Mode'),
 	type: 'object',
 	properties: {
 		'screencastMode.verticalOffset': {
@@ -1423,43 +1556,46 @@ configurationRegistry.registerConfiguration({
 			default: 20,
 			minimum: 0,
 			maximum: 90,
-			description: localize('screencastMode.location.verticalPosition', "Controls the vertical offset of the screencast mode overlay from the bottom as a percentage of the workbench height.")
+			description: localize(
+				'screencastMode.location.verticalPosition',
+				'Controls the vertical offset of the screencast mode overlay from the bottom as a percentage of the workbench height.'
+			)
 		},
 		'screencastMode.fontSize': {
 			type: 'number',
 			default: 56,
 			minimum: 20,
 			maximum: 100,
-			description: localize('screencastMode.fontSize', "Controls the font size (in pixels) of the screencast mode keyboard.")
+			description: localize('screencastMode.fontSize', 'Controls the font size (in pixels) of the screencast mode keyboard.')
 		},
 		'screencastMode.keyboardOptions': {
 			type: 'object',
-			description: localize('screencastMode.keyboardOptions.description', "Options for customizing the keyboard overlay in screencast mode."),
+			description: localize('screencastMode.keyboardOptions.description', 'Options for customizing the keyboard overlay in screencast mode.'),
 			properties: {
 				'showKeys': {
 					type: 'boolean',
 					default: true,
-					description: localize('screencastMode.keyboardOptions.showKeys', "Show raw keys.")
+					description: localize('screencastMode.keyboardOptions.showKeys', 'Show raw keys.')
 				},
 				'showKeybindings': {
 					type: 'boolean',
 					default: true,
-					description: localize('screencastMode.keyboardOptions.showKeybindings', "Show keyboard shortcuts.")
+					description: localize('screencastMode.keyboardOptions.showKeybindings', 'Show keyboard shortcuts.')
 				},
 				'showCommands': {
 					type: 'boolean',
 					default: true,
-					description: localize('screencastMode.keyboardOptions.showCommands', "Show command names.")
+					description: localize('screencastMode.keyboardOptions.showCommands', 'Show command names.')
 				},
 				'showCommandGroups': {
 					type: 'boolean',
 					default: false,
-					description: localize('screencastMode.keyboardOptions.showCommandGroups', "Show command group names, when commands are also shown.")
+					description: localize('screencastMode.keyboardOptions.showCommandGroups', 'Show command group names, when commands are also shown.')
 				},
 				'showSingleEditorCursorMoves': {
 					type: 'boolean',
 					default: true,
-					description: localize('screencastMode.keyboardOptions.showSingleEditorCursorMoves', "Show single editor cursor move commands.")
+					description: localize('screencastMode.keyboardOptions.showSingleEditorCursorMoves', 'Show single editor cursor move commands.')
 				}
 			},
 			default: {
@@ -1476,20 +1612,26 @@ configurationRegistry.registerConfiguration({
 			default: 800,
 			minimum: 500,
 			maximum: 5000,
-			description: localize('screencastMode.keyboardOverlayTimeout', "Controls how long (in milliseconds) the keyboard overlay is shown in screencast mode.")
+			description: localize(
+				'screencastMode.keyboardOverlayTimeout',
+				'Controls how long (in milliseconds) the keyboard overlay is shown in screencast mode.'
+			)
 		},
 		'screencastMode.mouseIndicatorColor': {
 			type: 'string',
 			format: 'color-hex',
 			default: '#FF0000',
-			description: localize('screencastMode.mouseIndicatorColor', "Controls the color in hex (#RGB, #RGBA, #RRGGBB or #RRGGBBAA) of the mouse indicator in screencast mode.")
+			description: localize(
+				'screencastMode.mouseIndicatorColor',
+				'Controls the color in hex (#RGB, #RGBA, #RRGGBB or #RRGGBBAA) of the mouse indicator in screencast mode.'
+			)
 		},
 		'screencastMode.mouseIndicatorSize': {
 			type: 'number',
 			default: 20,
 			minimum: 20,
 			maximum: 100,
-			description: localize('screencastMode.mouseIndicatorSize', "Controls the size (in pixels) of the mouse indicator in screencast mode.")
-		},
+			description: localize('screencastMode.mouseIndicatorSize', 'Controls the size (in pixels) of the mouse indicator in screencast mode.')
+		}
 	}
 });

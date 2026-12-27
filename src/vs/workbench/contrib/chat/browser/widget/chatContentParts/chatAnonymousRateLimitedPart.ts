@@ -18,7 +18,6 @@ import { IChatErrorDetailsPart, IChatRendererContent } from '../../../common/mod
 import { IChatContentPart } from './chatContentParts.js';
 
 export class ChatAnonymousRateLimitedPart extends Disposable implements IChatContentPart {
-
 	readonly domNode: HTMLElement;
 
 	constructor(
@@ -37,18 +36,26 @@ export class ChatAnonymousRateLimitedPart extends Disposable implements IChatCon
 		const messageContainer = append(this.domNode, $('.chat-rate-limited-message'));
 
 		const message = append(messageContainer, $('div'));
-		message.textContent = localize('anonymousRateLimited', "Continue the conversation by signing in. Your free account gets 50 premium requests a month plus access to more models and AI features.");
+		message.textContent = localize(
+			'anonymousRateLimited',
+			'Continue the conversation by signing in. Your free account gets 50 premium requests a month plus access to more models and AI features.'
+		);
 
 		const signInButton = this._register(new Button(messageContainer, { ...defaultButtonStyles, supportIcons: true }));
-		signInButton.label = localize('enableMoreAIFeatures', "Enable more AI features");
+		signInButton.label = localize('enableMoreAIFeatures', 'Enable more AI features');
 		signInButton.element.classList.add('chat-rate-limited-button');
 
-		this._register(signInButton.onDidClick(async () => {
-			const commandId = 'workbench.action.chat.triggerSetup';
-			telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: commandId, from: 'chat-response' });
+		this._register(
+			signInButton.onDidClick(async () => {
+				const commandId = 'workbench.action.chat.triggerSetup';
+				telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: commandId,
+					from: 'chat-response'
+				});
 
-			await commandService.executeCommand(commandId);
-		}));
+				await commandService.executeCommand(commandId);
+			})
+		);
 	}
 
 	hasSameContent(other: IChatRendererContent): boolean {

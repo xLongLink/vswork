@@ -32,10 +32,7 @@ export const AGENTS_VOICE_ENTITLED = new RawContextKey<boolean>('agentsVoiceEnti
 export const AGENTS_VOICE_ENABLED = ContextKeyExpr.and(
 	ChatContextKeys.enabled,
 	ContextKeyExpr.equals('config.agents.voice.enabled', true),
-	ContextKeyExpr.or(
-		AGENTS_VOICE_ENTITLED,
-		ContextKeyExpr.regex('config.agents.voice.useBYOKVoiceModel', /\S/),
-	),
+	ContextKeyExpr.or(AGENTS_VOICE_ENTITLED, ContextKeyExpr.regex('config.agents.voice.useBYOKVoiceModel', /\S/))
 )!;
 
 export function getAgentsVoicePolicyValue(policyData: IPolicyData): false | undefined {
@@ -45,7 +42,7 @@ export function getAgentsVoicePolicyValue(policyData: IPolicyData): false | unde
 export const enum AgentsVoiceSettingId {
 	ShowButton = 'agents.voice.showButton',
 	UseBYOKVoiceModel = 'agents.voice.useBYOKVoiceModel',
-	SessionAwareness = 'agents.voice.sessionAwareness',
+	SessionAwareness = 'agents.voice.sessionAwareness'
 }
 
 /**
@@ -56,5 +53,5 @@ export const enum AgentsVoiceStorageKeys {
 	GptLiveNoticeShown = 'agentsVoice.gptLiveNoticeShown',
 	/** First-run introduction shown above the chat input. */
 	IntroBannerShown = 'agentsVoice.introBannerShown',
-	MicrophoneDevice = 'agentsVoice.microphoneDevice',
+	MicrophoneDevice = 'agentsVoice.microphoneDevice'
 }

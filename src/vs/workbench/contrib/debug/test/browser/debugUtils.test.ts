@@ -8,7 +8,14 @@ import { Emitter } from '../../../../../base/common/event.js';
 import { OperatingSystem } from '../../../../../base/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IConfig, IDebugSession } from '../../common/debug.js';
-import { formatPII, getEffectiveConfigForPlatform, getEffectivePresentationForConfig, getExactExpressionStartAndEnd, getVisibleAndSorted, stopSessionsAndWaitForEnd } from '../../common/debugUtils.js';
+import {
+	formatPII,
+	getEffectiveConfigForPlatform,
+	getEffectivePresentationForConfig,
+	getExactExpressionStartAndEnd,
+	getVisibleAndSorted,
+	stopSessionsAndWaitForEnd
+} from '../../common/debugUtils.js';
 
 function platformSection(os: OperatingSystem, value: NonNullable<IConfig['windows']>): Pick<IConfig, 'windows' | 'osx' | 'linux'> {
 	switch (os) {
@@ -33,7 +40,10 @@ suite('Debug - Utils', () => {
 		assert.strictEqual(formatPII('Foo {0} Bar {1}{2}', false, { '0': 'yes', '1': 'undefined' }), 'Foo yes Bar undefined{2}');
 		assert.strictEqual(formatPII('Foo {_key0} Bar {key1}{key2}', true, { '_key0': 'yes', 'key1': '5', 'key2': 'false' }), 'Foo yes Bar {key1}{key2}');
 		assert.strictEqual(formatPII('Foo {_key0} Bar {key1}{key2}', false, { '_key0': 'yes', 'key1': '5', 'key2': 'false' }), 'Foo yes Bar 5false');
-		assert.strictEqual(formatPII('Unable to display threads:"{e}"', false, { 'e': 'detached from process' }), 'Unable to display threads:"detached from process"');
+		assert.strictEqual(
+			formatPII('Unable to display threads:"{e}"', false, { 'e': 'detached from process' }),
+			'Unable to display threads:"detached from process"'
+		);
 	});
 
 	test('getExactExpressionStartAndEnd', () => {
@@ -71,7 +81,9 @@ suite('Debug - Utils', () => {
 
 		// Platform-specific presentation overrides base hidden value
 		const config2: IConfig = {
-			type: 'node', request: 'launch', name: 'b',
+			type: 'node',
+			request: 'launch',
+			name: 'b',
 			presentation: { hidden: false },
 			...platformSection(OperatingSystem.Windows, { presentation: { hidden: true } })
 		};
@@ -79,7 +91,9 @@ suite('Debug - Utils', () => {
 
 		// Non-matching platform override does not affect result
 		const config3: IConfig = {
-			type: 'node', request: 'launch', name: 'c',
+			type: 'node',
+			request: 'launch',
+			name: 'c',
 			presentation: { hidden: false },
 			...platformSection(OperatingSystem.Windows, { presentation: { hidden: true } })
 		};
@@ -87,14 +101,18 @@ suite('Debug - Utils', () => {
 
 		// No base presentation, platform-specific sets hidden
 		const config4: IConfig = {
-			type: 'node', request: 'launch', name: 'd',
+			type: 'node',
+			request: 'launch',
+			name: 'd',
 			...platformSection(OperatingSystem.Macintosh, { presentation: { hidden: true } })
 		};
 		assert.deepStrictEqual(getEffectivePresentationForConfig(config4, OperatingSystem.Macintosh), { hidden: true });
 
 		// Platform-specific merges with base (group and order preserved)
 		const config5: IConfig = {
-			type: 'node', request: 'launch', name: 'e',
+			type: 'node',
+			request: 'launch',
+			name: 'e',
 			presentation: { group: 'myGroup', order: 2 },
 			...platformSection(OperatingSystem.Linux, { presentation: { hidden: true } })
 		};
@@ -102,7 +120,9 @@ suite('Debug - Utils', () => {
 
 		// Platform-specific config overrides other launch attributes while preserving nested sections
 		const config6: IConfig = {
-			type: 'node', request: 'launch', name: 'f',
+			type: 'node',
+			request: 'launch',
+			name: 'f',
 			preLaunchTask: 'base-task',
 			presentation: { group: 'base' },
 			...platformSection(OperatingSystem.Windows, { preLaunchTask: 'windows-task', presentation: { hidden: true } })
@@ -206,7 +226,6 @@ suite('Debug - Utils', () => {
 		assert.strictEqual(sorted[6].name, 'b');
 		assert.strictEqual(sorted[7].name, 'p');
 		assert.strictEqual(sorted[8].name, 'a');
-
 	});
 
 	suite('stopSessionsAndWaitForEnd', () => {
@@ -220,7 +239,14 @@ suite('Debug - Utils', () => {
 
 		test('waits for the session to end after stopping it', async () => {
 			const { session, onDidEndSession, log, hasEnded } = setup();
-			const done = stopSessionsAndWaitForEnd([session], async () => { log.push('stopped'); }, onDidEndSession.event, hasEnded).then(() => log.push('done'));
+			const done = stopSessionsAndWaitForEnd(
+				[session],
+				async () => {
+					log.push('stopped');
+				},
+				onDidEndSession.event,
+				hasEnded
+			).then(() => log.push('done'));
 			await Promise.resolve();
 			await Promise.resolve();
 			onDidEndSession.fire({ session: {} as IDebugSession, restart: false });
@@ -235,17 +261,42 @@ suite('Debug - Utils', () => {
 		test('does not wait for a session that ended already, before or while stopping it', async () => {
 			const before = setup();
 			before.ended.add(before.session);
-			await stopSessionsAndWaitForEnd([before.session], async () => { before.log.push('stopped'); }, before.onDidEndSession.event, before.hasEnded);
+			await stopSessionsAndWaitForEnd(
+				[before.session],
+				async () => {
+					before.log.push('stopped');
+				},
+				before.onDidEndSession.event,
+				before.hasEnded
+			);
 
 			const during = setup();
-			await stopSessionsAndWaitForEnd([during.session], async () => { during.ended.add(during.session); }, during.onDidEndSession.event, during.hasEnded);
+			await stopSessionsAndWaitForEnd(
+				[during.session],
+				async () => {
+					during.ended.add(during.session);
+				},
+				during.onDidEndSession.event,
+				during.hasEnded
+			);
 
 			assert.deepStrictEqual({ before: before.log, during: during.log }, { before: [], during: [] });
 		});
 
 		test('rejects when stopping a session fails', async () => {
 			const { session, onDidEndSession, hasEnded } = setup();
-			await assert.rejects(() => stopSessionsAndWaitForEnd([session], async () => { throw new Error('cannot stop'); }, onDidEndSession.event, hasEnded), /cannot stop/);
+			await assert.rejects(
+				() =>
+					stopSessionsAndWaitForEnd(
+						[session],
+						async () => {
+							throw new Error('cannot stop');
+						},
+						onDidEndSession.event,
+						hasEnded
+					),
+				/cannot stop/
+			);
 		});
 	});
 });

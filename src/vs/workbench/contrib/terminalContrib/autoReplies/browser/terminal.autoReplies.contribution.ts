@@ -33,7 +33,7 @@ export class TerminalAutoRepliesContribution extends Disposable implements IWork
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@ITerminalInstanceService terminalInstanceService: ITerminalInstanceService,
-		@ILifecycleService private readonly _lifecycleService: ILifecycleService,
+		@ILifecycleService private readonly _lifecycleService: ILifecycleService
 	) {
 		super();
 
@@ -59,31 +59,35 @@ export class TerminalAutoRepliesContribution extends Disposable implements IWork
 			}
 		}
 
-		const configListener = this._register(this._configurationService.onDidChangeConfiguration(async e => {
-			if (e.affectsConfiguration(TerminalAutoRepliesSettingId.AutoReplies)) {
-				backend.uninstallAllAutoReplies(this._ownerId);
-				const config = this._configurationService.getValue<ITerminalAutoRepliesConfiguration>(TERMINAL_CONFIG_SECTION);
-				for (const match of Object.keys(config.autoReplies)) {
-					// Ensure the reply is valid
-					const reply = config.autoReplies[match] as string | null;
-					if (reply) {
-						backend.installAutoReply(match, reply, this._ownerId);
-						hasInstalledAutoReplies = true;
+		const configListener = this._register(
+			this._configurationService.onDidChangeConfiguration(async e => {
+				if (e.affectsConfiguration(TerminalAutoRepliesSettingId.AutoReplies)) {
+					backend.uninstallAllAutoReplies(this._ownerId);
+					const config = this._configurationService.getValue<ITerminalAutoRepliesConfiguration>(TERMINAL_CONFIG_SECTION);
+					for (const match of Object.keys(config.autoReplies)) {
+						// Ensure the reply is valid
+						const reply = config.autoReplies[match] as string | null;
+						if (reply) {
+							backend.installAutoReply(match, reply, this._ownerId);
+							hasInstalledAutoReplies = true;
+						}
 					}
 				}
-			}
-		}));
-		this._register(this._lifecycleService.onWillShutdown(e => {
-			configListener.dispose();
-			if (!hasInstalledAutoReplies) {
-				return;
-			}
-			// Finish while remote IPC is still connected, before the final disconnect joiner.
-			e.join(raceTimeout(backend.uninstallAllAutoReplies(this._ownerId), Constants.ShutdownCleanupTimeout), {
-				id: 'join.terminalAutoReplies',
-				label: localize('removeTerminalAutoReplies', "Remove Terminal Auto Replies")
-			});
-		}));
+			})
+		);
+		this._register(
+			this._lifecycleService.onWillShutdown(e => {
+				configListener.dispose();
+				if (!hasInstalledAutoReplies) {
+					return;
+				}
+				// Finish while remote IPC is still connected, before the final disconnect joiner.
+				e.join(raceTimeout(backend.uninstallAllAutoReplies(this._ownerId), Constants.ShutdownCleanupTimeout), {
+					id: 'join.terminalAutoReplies',
+					label: localize('removeTerminalAutoReplies', 'Remove Terminal Auto Replies')
+				});
+			})
+		);
 	}
 }
 

@@ -42,15 +42,19 @@ suite('DefaultSettings', () => {
 		disposables.add(toDisposable(() => configurationRegistry.deregisterConfigurations([config])));
 
 		const defaultSettings = disposables.add(new DefaultSettings([], ConfigurationTarget.USER, configurationService));
-		const setting = defaultSettings.getRegisteredGroups()
+		const setting = defaultSettings
+			.getRegisteredGroups()
 			.flatMap(group => group.sections)
 			.flatMap(section => section.settings)
 			.find(setting => setting.key === 'test.deprecatedSetting');
 
-		assert.deepStrictEqual({
-			severity: setting?.deprecationMessageSeverity,
-			showInSettings: setting?.deprecationMessageShowInSettings,
-		}, { severity: 'info', showInSettings: true });
+		assert.deepStrictEqual(
+			{
+				severity: setting?.deprecationMessageSeverity,
+				showInSettings: setting?.deprecationMessageShowInSettings
+			},
+			{ severity: 'info', showInSettings: true }
+		);
 	});
 
 	test('groups settings by title when they share the same extension id', () => {

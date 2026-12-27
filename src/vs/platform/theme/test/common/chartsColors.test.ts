@@ -32,16 +32,11 @@ suite('Charts Colors', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('charts.orange has opaque defaults', () => {
-		assert.deepStrictEqual([
-			ColorScheme.DARK,
-			ColorScheme.LIGHT,
-			ColorScheme.HIGH_CONTRAST_DARK,
-			ColorScheme.HIGH_CONTRAST_LIGHT,
-		].map(type => colorRegistry.resolveDefaultColor(chartsOrange, getMockTheme(type))?.toString()), [
-			'#d18616',
-			'#d18616',
-			'#ab5a00',
-			'#0f4a85',
-		]);
+		assert.deepStrictEqual(
+			[ColorScheme.DARK, ColorScheme.LIGHT, ColorScheme.HIGH_CONTRAST_DARK, ColorScheme.HIGH_CONTRAST_LIGHT].map(type =>
+				colorRegistry.resolveDefaultColor(chartsOrange, getMockTheme(type))?.toString()
+			),
+			['#d18616', '#d18616', '#ab5a00', '#0f4a85']
+		);
 	});
 });

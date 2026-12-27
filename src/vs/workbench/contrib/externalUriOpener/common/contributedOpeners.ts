@@ -20,7 +20,6 @@ interface OpenersMemento {
 }
 
 export class ContributedExternalUriOpenersStore extends Disposable {
-
 	private static readonly STORAGE_ID = 'externalUriOpeners';
 
 	private readonly _openers = new Map<string, RegisteredExternalOpener>();

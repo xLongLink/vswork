@@ -11,16 +11,15 @@ suite('updateInfoParser', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('parseUpdateInfoInput', () => {
-
 		test('plain markdown returns as-is with no buttons', () => {
 			assert.deepStrictEqual(parseUpdateInfoInput('Hello **world**'), {
-				markdown: 'Hello **world**',
+				markdown: 'Hello **world**'
 			});
 		});
 
 		test('strips BOM prefix', () => {
 			assert.deepStrictEqual(parseUpdateInfoInput('\uFEFFHello'), {
-				markdown: 'Hello',
+				markdown: 'Hello'
 			});
 		});
 
@@ -29,16 +28,16 @@ suite('updateInfoParser', () => {
 				markdown: '$(info) New feature',
 				buttons: [
 					{ label: 'Release Notes', commandId: 'cmd.releaseNotes', style: 'secondary' },
-					{ label: 'Try It', commandId: 'cmd.tryIt', style: 'primary', args: ['arg1'] },
-				],
+					{ label: 'Try It', commandId: 'cmd.tryIt', style: 'primary', args: ['arg1'] }
+				]
 			});
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: '$(info) New feature',
 				buttons: [
 					{ label: 'Release Notes', commandId: 'cmd.releaseNotes', style: 'secondary', args: undefined },
-					{ label: 'Try It', commandId: 'cmd.tryIt', style: 'primary', args: ['arg1'] },
-				],
+					{ label: 'Try It', commandId: 'cmd.tryIt', style: 'primary', args: ['arg1'] }
+				]
 			});
 		});
 
@@ -46,21 +45,21 @@ suite('updateInfoParser', () => {
 			const input = JSON.stringify({ markdown: 'Just text' });
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: 'Just text',
-				buttons: undefined,
+				buttons: undefined
 			});
 		});
 
 		test('JSON envelope with invalid JSON falls back to plain markdown', () => {
 			const input = '{ broken json';
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
-				markdown: '{ broken json',
+				markdown: '{ broken json'
 			});
 		});
 
 		test('JSON envelope without markdown property falls back to plain markdown', () => {
 			const input = JSON.stringify({ buttons: [{ label: 'X', commandId: 'y' }] });
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
-				markdown: input,
+				markdown: input
 			});
 		});
 
@@ -70,7 +69,7 @@ suite('updateInfoParser', () => {
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: 'Body text',
-				buttons: [{ label: 'Open', commandId: 'cmd.open', style: undefined, args: undefined }],
+				buttons: [{ label: 'Open', commandId: 'cmd.open', style: undefined, args: undefined }]
 			});
 		});
 
@@ -80,7 +79,7 @@ suite('updateInfoParser', () => {
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: '',
-				buttons: [{ label: 'Open', commandId: 'cmd.open', style: undefined, args: undefined }],
+				buttons: [{ label: 'Open', commandId: 'cmd.open', style: undefined, args: undefined }]
 			});
 		});
 
@@ -90,69 +89,66 @@ suite('updateInfoParser', () => {
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: '\nMarkdown here',
-				buttons: [{ label: 'Go', commandId: 'cmd.go', style: 'primary', args: undefined }],
+				buttons: [{ label: 'Go', commandId: 'cmd.go', style: 'primary', args: undefined }]
 			});
 		});
 
 		test('inline frontmatter handles nested JSON with braces', () => {
-			const buttons = [{ label: 'Open', commandId: 'cmd.open' }, { label: 'Try', commandId: 'cmd.try' }];
+			const buttons = [
+				{ label: 'Open', commandId: 'cmd.open' },
+				{ label: 'Try', commandId: 'cmd.try' }
+			];
 			const input = `--- ${JSON.stringify({ buttons })} ---\nBody`;
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: '\nBody',
 				buttons: [
 					{ label: 'Open', commandId: 'cmd.open', style: undefined, args: undefined },
-					{ label: 'Try', commandId: 'cmd.try', style: undefined, args: undefined },
-				],
+					{ label: 'Try', commandId: 'cmd.try', style: undefined, args: undefined }
+				]
 			});
 		});
 
 		test('frontmatter with invalid JSON falls back to full text', () => {
 			const input = '---\nnot json\n---\nBody';
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
-				markdown: input,
+				markdown: input
 			});
 		});
 
 		test('skips buttons with missing required properties', () => {
 			const input = JSON.stringify({
 				markdown: 'text',
-				buttons: [
-					{ label: 'Valid', commandId: 'cmd.valid' },
-					{ label: 'MissingCmd' },
-					{ commandId: 'cmd.missingLabel' },
-					'not an object',
-					null,
-				],
+				buttons: [{ label: 'Valid', commandId: 'cmd.valid' }, { label: 'MissingCmd' }, { commandId: 'cmd.missingLabel' }, 'not an object', null]
 			});
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: 'text',
-				buttons: [{ label: 'Valid', commandId: 'cmd.valid', style: undefined, args: undefined }],
+				buttons: [{ label: 'Valid', commandId: 'cmd.valid', style: undefined, args: undefined }]
 			});
 		});
 
 		test('returns undefined buttons when all buttons are invalid', () => {
 			const input = JSON.stringify({
 				markdown: 'text',
-				buttons: [{ noLabel: true }],
+				buttons: [{ noLabel: true }]
 			});
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: 'text',
-				buttons: undefined,
+				buttons: undefined
 			});
 		});
 
 		test('ignores invalid style values', () => {
 			const input = JSON.stringify({
 				markdown: 'text',
-				buttons: [{ label: 'X', commandId: 'cmd', style: 'danger' }],
+				buttons: [{ label: 'X', commandId: 'cmd', style: 'danger' }]
 			});
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: 'text',
-				buttons: [{ label: 'X', commandId: 'cmd', style: undefined, args: undefined }],
+				buttons: [{ label: 'X', commandId: 'cmd', style: undefined, args: undefined }]
 			});
 		});
 
@@ -161,11 +157,11 @@ suite('updateInfoParser', () => {
 				markdown: 'Body',
 				bannerImageUrl: 'https://example.com/banner.png',
 				badge: 'New',
-				title: 'What\'s New',
+				title: `What's New`,
 				features: [
 					{ icon: '$(sparkle)', title: 'Feature A', description: 'Does A' },
-					{ title: 'Feature B', description: 'Does B' },
-				],
+					{ title: 'Feature B', description: 'Does B' }
+				]
 			});
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
@@ -173,11 +169,11 @@ suite('updateInfoParser', () => {
 				buttons: undefined,
 				bannerImageUrl: 'https://example.com/banner.png',
 				badge: 'New',
-				title: 'What\'s New',
+				title: `What's New`,
 				features: [
 					{ icon: '$(sparkle)', title: 'Feature A', description: 'Does A' },
-					{ icon: undefined, title: 'Feature B', description: 'Does B' },
-				],
+					{ icon: undefined, title: 'Feature B', description: 'Does B' }
+				]
 			});
 		});
 
@@ -186,7 +182,7 @@ suite('updateInfoParser', () => {
 				bannerImageUrl: 'https://example.com/banner.png',
 				badge: 'Preview',
 				title: 'Highlights',
-				features: [{ title: 'Feature', description: 'Desc' }],
+				features: [{ title: 'Feature', description: 'Desc' }]
 			};
 			const input = `---\n${JSON.stringify(meta)}\n---\nBody text`;
 
@@ -196,7 +192,7 @@ suite('updateInfoParser', () => {
 				bannerImageUrl: 'https://example.com/banner.png',
 				badge: 'Preview',
 				title: 'Highlights',
-				features: [{ icon: undefined, title: 'Feature', description: 'Desc' }],
+				features: [{ icon: undefined, title: 'Feature', description: 'Desc' }]
 			});
 		});
 
@@ -205,12 +201,12 @@ suite('updateInfoParser', () => {
 				markdown: 'text',
 				bannerImageUrl: 123,
 				badge: { not: 'a string' },
-				title: ['nope'],
+				title: ['nope']
 			});
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: 'text',
-				buttons: undefined,
+				buttons: undefined
 			});
 		});
 
@@ -226,8 +222,8 @@ suite('updateInfoParser', () => {
 					{ title: 'F4', description: 'D4' },
 					{ title: 'F5', description: 'D5' },
 					{ title: 'F6', description: 'D6' },
-					{ title: 'F7', description: 'D7' }, // dropped (over cap)
-				],
+					{ title: 'F7', description: 'D7' } // dropped (over cap)
+				]
 			});
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
@@ -238,33 +234,33 @@ suite('updateInfoParser', () => {
 					{ icon: '$(star)', title: 'F3', description: 'D3' },
 					{ icon: undefined, title: 'F4', description: 'D4' },
 					{ icon: undefined, title: 'F5', description: 'D5' },
-					{ icon: undefined, title: 'F6', description: 'D6' },
-				],
+					{ icon: undefined, title: 'F6', description: 'D6' }
+				]
 			});
 		});
 
 		test('returns undefined features when all features are invalid', () => {
 			const input = JSON.stringify({
 				markdown: 'text',
-				features: [{ title: 'OnlyTitle' }, 'string', null],
+				features: [{ title: 'OnlyTitle' }, 'string', null]
 			});
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: 'text',
-				buttons: undefined,
+				buttons: undefined
 			});
 		});
 
 		test('ignores non-string feature icon', () => {
 			const input = JSON.stringify({
 				markdown: 'text',
-				features: [{ icon: 42, title: 'F', description: 'D' }],
+				features: [{ icon: 42, title: 'F', description: 'D' }]
 			});
 
 			assert.deepStrictEqual(parseUpdateInfoInput(input), {
 				markdown: 'text',
 				buttons: undefined,
-				features: [{ icon: undefined, title: 'F', description: 'D' }],
+				features: [{ icon: undefined, title: 'F', description: 'D' }]
 			});
 		});
 	});

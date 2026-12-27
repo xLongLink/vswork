@@ -16,9 +16,7 @@ export interface SemanticTokenProvider {
 	getSemanticTokens(document: TextDocument, ranges?: Range[]): Promise<number[]>;
 }
 
-
 export function newSemanticTokenProvider(languageModes: LanguageModes): SemanticTokenProvider {
-
 	// combined legend across modes
 	const legend: { types: string[]; modifiers: string[] } = { types: [], modifiers: [] };
 	const legendMappings: { [modeId: string]: LegendMapping } = {};
@@ -26,7 +24,10 @@ export function newSemanticTokenProvider(languageModes: LanguageModes): Semantic
 	for (const mode of languageModes.getAllModes()) {
 		if (mode.getSemanticTokenLegend && mode.getSemanticTokens) {
 			const modeLegend = mode.getSemanticTokenLegend();
-			legendMappings[mode.getId()] = { types: createMapping(modeLegend.types, legend.types), modifiers: createMapping(modeLegend.modifiers, legend.modifiers) };
+			legendMappings[mode.getId()] = {
+				types: createMapping(modeLegend.types, legend.types),
+				modifiers: createMapping(modeLegend.modifiers, legend.modifiers)
+			};
 		}
 	}
 
@@ -61,7 +62,7 @@ function createMapping(origLegend: string[], newLegend: string[]): number[] | un
 			newLegend.push(entry);
 		}
 		mapping.push(newIndex);
-		needsMapping = needsMapping || (newIndex !== origIndex);
+		needsMapping = needsMapping || newIndex !== origIndex;
 	}
 	return needsMapping ? mapping : undefined;
 }
@@ -95,7 +96,6 @@ function applyModifiersMapping(tokens: SemanticTokenData[], modifiersMapping: nu
 }
 
 function encodeTokens(tokens: SemanticTokenData[], ranges: Range[] | undefined, document: TextDocument): number[] {
-
 	const resultTokens = tokens.sort((d1, d2) => d1.start.line - d2.start.line || d1.start.character - d2.start.character);
 	if (ranges) {
 		ranges = ranges.sort((d1, d2) => d1.start.line - d2.start.line || d1.start.character - d2.start.character);

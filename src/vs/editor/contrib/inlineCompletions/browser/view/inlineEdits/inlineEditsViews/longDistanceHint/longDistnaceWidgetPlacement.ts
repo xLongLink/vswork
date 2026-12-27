@@ -47,7 +47,7 @@ export class WidgetPlacementContext {
 	constructor(
 		private readonly _lineRangeInfo: ContinuousLineSizes,
 		editorTrueContentWidth: number,
-		endOfLinePadding: (lineNumber: number) => number,
+		endOfLinePadding: (lineNumber: number) => number
 	) {
 		this.availableSpaceSizes = _lineRangeInfo.sizes.map((s, idx) => {
 			const lineNumber = _lineRangeInfo.lineRange.startLineNumber + idx;
@@ -62,11 +62,7 @@ export class WidgetPlacementContext {
 	/**
 	 * Computes the vertical outline for a widget placed at the given line number.
 	 */
-	public getWidgetVerticalOutline(
-		lineNumber: number,
-		previewEditorHeight: number,
-		layoutConstants: WidgetLayoutConstants
-	): OffsetRange {
+	public getWidgetVerticalOutline(lineNumber: number, previewEditorHeight: number, layoutConstants: WidgetLayoutConstants): OffsetRange {
 		const sizeIdx = lineNumber - this._lineRangeInfo.lineRange.startLineNumber;
 		const top = this._lineRangeInfo.top + this.availableSpaceHeightPrefixSums[sizeIdx];
 		const editorRange = OffsetRange.ofStartAndLength(top, previewEditorHeight);
@@ -87,22 +83,15 @@ export class WidgetPlacementContext {
 		if (this._lineRangeInfo.lineRange.length < 3) {
 			return undefined;
 		}
-		return findFirstMinimzeDistance(
-			this._lineRangeInfo.lineRange.addMargin(-1, -1),
-			targetLineNumber,
-			lineNumber => {
-				const verticalWidgetRange = this.getWidgetVerticalOutline(lineNumber, previewEditorHeight, layoutConstants);
-				const maxWidth = getMaxTowerHeightInAvailableArea(
-					verticalWidgetRange.delta(-this._lineRangeInfo.top),
-					this.availableSpaceSizesTransposed
-				);
-				if (maxWidth < layoutConstants.minWidgetWidth) {
-					return undefined;
-				}
-				const horizontalWidgetRange = OffsetRange.ofStartAndLength(editorTrueContentRight - maxWidth, maxWidth);
-				return { horizontalWidgetRange, verticalWidgetRange };
+		return findFirstMinimzeDistance(this._lineRangeInfo.lineRange.addMargin(-1, -1), targetLineNumber, lineNumber => {
+			const verticalWidgetRange = this.getWidgetVerticalOutline(lineNumber, previewEditorHeight, layoutConstants);
+			const maxWidth = getMaxTowerHeightInAvailableArea(verticalWidgetRange.delta(-this._lineRangeInfo.top), this.availableSpaceSizesTransposed);
+			if (maxWidth < layoutConstants.minWidgetWidth) {
+				return undefined;
 			}
-		);
+			const horizontalWidgetRange = OffsetRange.ofStartAndLength(editorTrueContentRight - maxWidth, maxWidth);
+			return { horizontalWidgetRange, verticalWidgetRange };
+		});
 	}
 }
 /**
@@ -114,7 +103,7 @@ export function splitIntoContinuousLineRanges(
 	sizes: Size2D[],
 	top: number,
 	editorObs: ObservableCodeEditor,
-	reader: IReader,
+	reader: IReader
 ): ContinuousLineSizes[] {
 	const result: ContinuousLineSizes[] = [];
 	let currentRangeStart = lineRange.startLineNumber;
@@ -131,7 +120,7 @@ export function splitIntoContinuousLineRanges(
 			result.push({
 				lineRange: LineRange.ofLength(currentRangeStart, lineNumber - currentRangeStart),
 				top: currentRangeTop,
-				sizes: currentSizes,
+				sizes: currentSizes
 			});
 			currentRangeStart = lineNumber;
 			currentRangeTop = actualTop;
@@ -144,7 +133,7 @@ export function splitIntoContinuousLineRanges(
 	result.push({
 		lineRange: LineRange.ofLength(currentRangeStart, lineRange.endLineNumberExclusive - currentRangeStart),
 		top: currentRangeTop,
-		sizes: currentSizes,
+		sizes: currentSizes
 	});
 
 	// Don't observe each line individually for performance reasons

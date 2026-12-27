@@ -41,7 +41,6 @@ export interface ITipExclusionConfig {
  * signals of interest have been observed.
  */
 export class TipEligibilityTracker extends Disposable {
-
 	private readonly _executedCommands: Set<string>;
 	private readonly _usedModes: Set<string>;
 	private readonly _invokedTools: Set<string>;
@@ -72,7 +71,7 @@ export class TipEligibilityTracker extends Disposable {
 		@IStorageService private readonly _storageService: IStorageService,
 		@IPromptsService private readonly _promptsService: IPromptsService,
 		@ILanguageModelToolsService private readonly _languageModelToolsService: ILanguageModelToolsService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
@@ -153,13 +152,15 @@ export class TipEligibilityTracker extends Disposable {
 		}
 
 		// Re-check agent file exclusions when custom agents change (covers late discovery)
-		this._register(this._promptsService.onDidChangeCustomAgents(() => {
-			for (const tip of this._tipsWithFileExclusions) {
-				if (tip.excludeWhenPromptFilesExist!.promptType === PromptsType.agent) {
-					this._checkForPromptFiles(tip);
+		this._register(
+			this._promptsService.onDidChangeCustomAgents(() => {
+				for (const tip of this._tipsWithFileExclusions) {
+					if (tip.excludeWhenPromptFilesExist!.promptType === PromptsType.agent) {
+						this._checkForPromptFiles(tip);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	recordCommandExecuted(commandId: string): void {
@@ -278,7 +279,7 @@ export class TipEligibilityTracker extends Disposable {
 		try {
 			const [promptFiles, agentInstructions] = await Promise.all([
 				this._promptsService.listPromptFiles(config.promptType, CancellationToken.None),
-				config.agentFileType ? this._promptsService.listAgentInstructions(CancellationToken.None) : Promise.resolve([]),
+				config.agentFileType ? this._promptsService.listAgentInstructions(CancellationToken.None) : Promise.resolve([])
 			]);
 
 			// Discard stale result if a newer check was started while we were awaiting
@@ -287,9 +288,7 @@ export class TipEligibilityTracker extends Disposable {
 			}
 
 			const hasPromptFiles = promptFiles.length > 0;
-			const hasAgentFile = config.agentFileType
-				? agentInstructions.some(f => f.type === config.agentFileType)
-				: false;
+			const hasAgentFile = config.agentFileType ? agentInstructions.some(f => f.type === config.agentFileType) : false;
 			const hasPromptFilesOrAgentFile = hasPromptFiles || hasAgentFile;
 
 			if (hasPromptFilesOrAgentFile) {

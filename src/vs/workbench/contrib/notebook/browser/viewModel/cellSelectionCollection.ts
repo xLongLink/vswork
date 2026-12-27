@@ -9,9 +9,10 @@ import { cellRangesEqual, ICellRange } from '../../common/notebookRange.js';
 
 // Challenge is List View talks about `element`, which needs extra work to convert to ICellRange as we support Folding and Cell Move
 export class NotebookCellSelectionCollection extends Disposable {
-
 	private readonly _onDidChangeSelection = this._register(new Emitter<string>());
-	get onDidChangeSelection(): Event<string> { return this._onDidChangeSelection.event; }
+	get onDidChangeSelection(): Event<string> {
+		return this._onDidChangeSelection.event;
+	}
 
 	private _primary: ICellRange = { start: 0, end: 0 };
 

@@ -16,7 +16,7 @@ export class GettingStartedFocusOutline extends Disposable {
 	constructor(
 		private readonly container: HTMLElement,
 		sizeService: Pick<ISizeService, 'onDidChangeSizes'>,
-		themeService: Pick<IThemeService, 'onDidColorThemeChange'>,
+		themeService: Pick<IThemeService, 'onDidColorThemeChange'>
 	) {
 		super();
 		const update = () => {
@@ -64,7 +64,7 @@ export function updateGettingStartedFocusOutlineRadius(container: HTMLElement): 
 		corner(topLeft, containerBounds.left - contentBounds.left, containerBounds.top - contentBounds.top),
 		corner(topRight, contentBounds.right - containerBounds.right, containerBounds.top - contentBounds.top),
 		corner(bottomRight, contentBounds.right - containerBounds.right, contentBounds.bottom - containerBounds.bottom),
-		corner(bottomLeft, containerBounds.left - contentBounds.left, contentBounds.bottom - containerBounds.bottom),
+		corner(bottomLeft, containerBounds.left - contentBounds.left, contentBounds.bottom - containerBounds.bottom)
 	];
 	const horizontal = corners.map(({ horizontal }) => `${horizontal}px`).join(' ');
 	const vertical = corners.map(({ vertical }) => `${vertical}px`).join(' ');

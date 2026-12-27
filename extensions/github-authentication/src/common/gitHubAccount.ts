@@ -44,7 +44,7 @@ export async function fetchUserInfo(http: IHttpClient, url: string, token: strin
 
 	if (result.ok) {
 		try {
-			const json = await result.json() as { id: number; login: string; avatar_url?: string };
+			const json = (await result.json()) as { id: number; login: string; avatar_url?: string };
 			logger.info('Got account info!');
 			return { id: `${json.id}`, accountName: json.login, avatarUrl: json.avatar_url };
 		} catch (e) {
@@ -56,7 +56,7 @@ export async function fetchUserInfo(http: IHttpClient, url: string, token: strin
 	// either display the response message or the http status text
 	let errorMessage = result.statusText;
 	try {
-		const json = await result.json() as { message?: string };
+		const json = (await result.json()) as { message?: string };
 		if (json.message) {
 			errorMessage = json.message;
 		}

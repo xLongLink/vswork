@@ -15,21 +15,23 @@ import { NewSessionWelcomeGraphic } from '../../../browser/chat/newSessionWelcom
 import { NEW_SESSION_WELCOME_GRAPHIC_SETTING, NEW_SESSION_WELCOME_GRAPHICS } from '../../../common/chatConstants.js';
 
 suite('NewSessionWelcomeGraphic', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function create(graphic: string, sessionCount: number, visible: IObservable<boolean> = constObservable(true)) {
 		const storageService = store.add(new InMemoryStorageService());
-		const setSessionCount = (count: number) => storageService.store(AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY, count, StorageScope.APPLICATION, StorageTarget.MACHINE);
+		const setSessionCount = (count: number) =>
+			storageService.store(AGENTS_WINDOW_TOTAL_SESSIONS_STORAGE_KEY, count, StorageScope.APPLICATION, StorageTarget.MACHINE);
 		setSessionCount(sessionCount);
 		const telemetryService = new TestExperimentTriggerTelemetryService();
 		const content = mainWindow.document.createElement('div');
-		const widget = store.add(new NewSessionWelcomeGraphic(
-			{ content, layoutRoot: content, visible, composing: constObservable(false) },
-			new TestConfigurationService({ [NEW_SESSION_WELCOME_GRAPHIC_SETTING]: graphic }),
-			storageService,
-			telemetryService,
-		));
+		const widget = store.add(
+			new NewSessionWelcomeGraphic(
+				{ content, layoutRoot: content, visible, composing: constObservable(false) },
+				new TestConfigurationService({ [NEW_SESSION_WELCOME_GRAPHIC_SETTING]: graphic }),
+				storageService,
+				telemetryService
+			)
+		);
 		const state = () => ({ shown: !widget.element.hidden, hasLabel: widget.element.hasAttribute('aria-label') });
 		return { state, setSessionCount, telemetryService };
 	}
@@ -42,21 +44,24 @@ suite('NewSessionWelcomeGraphic', () => {
 		overview.setSessionCount(2);
 		bySessionCount.push(overview.state());
 
-		assert.deepStrictEqual({ configured, bySessionCount }, {
-			configured: [
-				{ graphic: 'none', shown: false, hasLabel: false },
-				{ graphic: 'windowOverview', shown: true, hasLabel: true },
-				{ graphic: 'windowOverviewStatic', shown: true, hasLabel: true },
-				{ graphic: 'workingCopies', shown: true, hasLabel: true },
-				{ graphic: 'workingCopiesStatic', shown: true, hasLabel: true },
-				{ graphic: 'windowComparison', shown: true, hasLabel: true },
-				{ graphic: 'unknown', shown: false, hasLabel: false },
-			],
-			bySessionCount: [
-				{ shown: true, hasLabel: true },
-				{ shown: false, hasLabel: false },
-			],
-		});
+		assert.deepStrictEqual(
+			{ configured, bySessionCount },
+			{
+				configured: [
+					{ graphic: 'none', shown: false, hasLabel: false },
+					{ graphic: 'windowOverview', shown: true, hasLabel: true },
+					{ graphic: 'windowOverviewStatic', shown: true, hasLabel: true },
+					{ graphic: 'workingCopies', shown: true, hasLabel: true },
+					{ graphic: 'workingCopiesStatic', shown: true, hasLabel: true },
+					{ graphic: 'windowComparison', shown: true, hasLabel: true },
+					{ graphic: 'unknown', shown: false, hasLabel: false }
+				],
+				bySessionCount: [
+					{ shown: true, hasLabel: true },
+					{ shown: false, hasLabel: false }
+				]
+			}
+		);
 	});
 
 	test('logs the experiment trigger in every arm once a new user sees the new-session view', () => {
@@ -71,7 +76,7 @@ suite('NewSessionWelcomeGraphic', () => {
 
 		assert.deepStrictEqual(results, [
 			{ graphic: 'none', whileHidden: [], newUser: [`config.${NEW_SESSION_WELCOME_GRAPHIC_SETTING}`], returningUser: [] },
-			{ graphic: 'windowComparison', whileHidden: [], newUser: [`config.${NEW_SESSION_WELCOME_GRAPHIC_SETTING}`], returningUser: [] },
+			{ graphic: 'windowComparison', whileHidden: [], newUser: [`config.${NEW_SESSION_WELCOME_GRAPHIC_SETTING}`], returningUser: [] }
 		]);
 	});
 });

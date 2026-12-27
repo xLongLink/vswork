@@ -15,7 +15,17 @@ import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../ba
 import { IPointerHandlerHelper } from './controller/mouseHandler.js';
 import { PointerHandlerLastRenderData } from './controller/mouseTarget.js';
 import { PointerHandler } from './controller/pointerHandler.js';
-import { IContentWidget, IContentWidgetPosition, IEditorAriaOptions, IGlyphMarginWidget, IGlyphMarginWidgetPosition, IMouseTarget, IOverlayWidget, IOverlayWidgetPosition, IViewZoneChangeAccessor } from './editorBrowser.js';
+import {
+	IContentWidget,
+	IContentWidgetPosition,
+	IEditorAriaOptions,
+	IGlyphMarginWidget,
+	IGlyphMarginWidgetPosition,
+	IMouseTarget,
+	IOverlayWidget,
+	IOverlayWidgetPosition,
+	IViewZoneChangeAccessor
+} from './editorBrowser.js';
 import { LineVisibleRanges, RenderingContext, RestrictedRenderingContext } from './view/renderingContext.js';
 import { ICommandDelegate, ViewController } from './view/viewController.js';
 import { DynamicViewOverlay } from './view/dynamicViewOverlay.js';
@@ -73,7 +83,6 @@ import { AccessibilitySupport } from '../../platform/accessibility/common/access
 import { Event, Emitter } from '../../base/common/event.js';
 import { IUserInteractionService } from '../../platform/userInteraction/browser/userInteractionService.js';
 
-
 export interface IContentWidgetData {
 	widget: IContentWidget;
 	position: IContentWidgetPosition | null;
@@ -90,7 +99,6 @@ export interface IGlyphMarginWidgetData {
 }
 
 export class View extends ViewEventHandler {
-
 	private _widgetFocusTracker: CodeEditorWidgetFocusTracker;
 
 	private readonly _scrollbar: EditorScrollbar;
@@ -163,17 +171,17 @@ export class View extends ViewEventHandler {
 		userInputEvents: ViewUserInputEvents,
 		overflowWidgetsDomNode: HTMLElement | undefined,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IUserInteractionService private readonly _userInteractionService: IUserInteractionService,
+		@IUserInteractionService private readonly _userInteractionService: IUserInteractionService
 	) {
 		super();
 		this._ownerID = ownerID;
 
-		this._widgetFocusTracker = this._register(
-			new CodeEditorWidgetFocusTracker(editorContainer, overflowWidgetsDomNode, this._userInteractionService)
+		this._widgetFocusTracker = this._register(new CodeEditorWidgetFocusTracker(editorContainer, overflowWidgetsDomNode, this._userInteractionService));
+		this._register(
+			this._widgetFocusTracker.onChange(() => {
+				this._context.viewModel.setHasWidgetFocus(this._widgetFocusTracker.hasFocus());
+			})
 		);
-		this._register(this._widgetFocusTracker.onChange(() => {
-			this._context.viewModel.setHasWidgetFocus(this._widgetFocusTracker.hasFocus());
-		}));
 
 		this._selections = [new Selection(1, 1, 1, 1)];
 		this._renderAnimationFrame = null;
@@ -260,7 +268,9 @@ export class View extends ViewEventHandler {
 		this._applyLayout();
 
 		// Pointer handler
-		this._pointerHandler = this._register(new PointerHandler(this._context, this._viewController, this._createPointerHandlerHelper(this._margin.getDomNode().domNode)));
+		this._pointerHandler = this._register(
+			new PointerHandler(this._context, this._viewController, this._createPointerHandlerHelper(this._margin.getDomNode().domNode))
+		);
 	}
 
 	/**
@@ -276,16 +286,23 @@ export class View extends ViewEventHandler {
 			this._viewGpuContext = this._renderer.add(this._instantiationService.createInstance(ViewGpuContext, this._context));
 			this._viewLinesGpu = this._renderer.add(this._instantiationService.createInstance(ViewLinesGpu, this._context, this._viewGpuContext));
 		} else if (gpuAcceleration === 'editorView') {
-			this._editorViewGpu = this._instantiationService.createInstance(EditorViewGpu, this._context, this.domNode.domNode, this._viewLines.getDomNode().domNode);
-			this._renderer.add(this._editorViewGpu.onDidChangeReady(() => {
-				this.domNode.setClassName(this._getEditorClassName());
-				// Render every part: the ones that measure text through the renderer
-				// (cursors, content widgets, the edit context) found no positions
-				// before it existed, and nothing else re-renders them, such as a
-				// click in an empty document that leaves the cursor at 1:1. Surface
-				// painters such as the minimap's also start or stop painting.
-				this.render(false, true);
-			}));
+			this._editorViewGpu = this._instantiationService.createInstance(
+				EditorViewGpu,
+				this._context,
+				this.domNode.domNode,
+				this._viewLines.getDomNode().domNode
+			);
+			this._renderer.add(
+				this._editorViewGpu.onDidChangeReady(() => {
+					this.domNode.setClassName(this._getEditorClassName());
+					// Render every part: the ones that measure text through the renderer
+					// (cursors, content widgets, the edit context) found no positions
+					// before it existed, and nothing else re-renders them, such as a
+					// click in an empty document that leaves the cursor at 1:1. Surface
+					// painters such as the minimap's also start or stop painting.
+					this.render(false, true);
+				})
+			);
 		}
 		this._viewLines.setViewGpuContext(this._viewGpuContext);
 		// The editorView renderer paints the text itself: `ViewLines` renders no
@@ -312,15 +329,20 @@ export class View extends ViewEventHandler {
 		}
 
 		const contentOverlays: DynamicViewOverlay[] = [];
-		if (!gpu?.currentLine) { contentOverlays.push(new CurrentLineHighlightOverlay(this._context)); }
-		if (!gpu?.selection) { contentOverlays.push(new SelectionsOverlay(this._context)); }
-		if (!gpu?.guides) { contentOverlays.push(new IndentGuidesOverlay(this._context)); }
+		if (!gpu?.currentLine) {
+			contentOverlays.push(new CurrentLineHighlightOverlay(this._context));
+		}
+		if (!gpu?.selection) {
+			contentOverlays.push(new SelectionsOverlay(this._context));
+		}
+		if (!gpu?.guides) {
+			contentOverlays.push(new IndentGuidesOverlay(this._context));
+		}
 		if (!gpu?.decorations) {
 			const editorViewGpu = gpu?.supportedContentDecorations ? this._editorViewGpu : undefined;
-			contentOverlays.push(new DecorationsOverlay(
-				this._context,
-				editorViewGpu ? decoration => !editorViewGpu.ownsContentDecoration(decoration) : undefined,
-			));
+			contentOverlays.push(
+				new DecorationsOverlay(this._context, editorViewGpu ? decoration => !editorViewGpu.ownsContentDecoration(decoration) : undefined)
+			);
 		}
 		if (!gpu?.whitespace) {
 			contentOverlays.push(new WhitespaceOverlay(this._context));
@@ -340,7 +362,9 @@ export class View extends ViewEventHandler {
 		}
 
 		const marginOverlays: DynamicViewOverlay[] = [];
-		if (!gpu?.currentLine) { marginOverlays.push(new CurrentLineMarginHighlightOverlay(this._context)); }
+		if (!gpu?.currentLine) {
+			marginOverlays.push(new CurrentLineMarginHighlightOverlay(this._context));
+		}
 		if (!gpu?.decorations) {
 			marginOverlays.push(new MarginViewLineDecorationsOverlay(this._context));
 			marginOverlays.push(new LinesDecorationsOverlay(this._context));
@@ -385,7 +409,17 @@ export class View extends ViewEventHandler {
 			minimap = new Minimap(this._context, this._editorViewGpu?.minimapPainter);
 		}
 
-		this._rendererParts = coalesce([this._editorViewGpu, decorationsOverviewRuler, scrollDecoration, contentViewOverlays, marginViewOverlays, this._viewCursors, rulers, blockOutline, minimap]);
+		this._rendererParts = coalesce([
+			this._editorViewGpu,
+			decorationsOverviewRuler,
+			scrollDecoration,
+			contentViewOverlays,
+			marginViewOverlays,
+			this._viewCursors,
+			rulers,
+			blockOutline,
+			minimap
+		]);
 		this._viewParts.push(...this._rendererParts);
 		this._rendererEventHandlers = [...this._rendererParts, ...contentOverlays, ...marginOverlays];
 		if (this._viewLinesGpu) {
@@ -463,8 +497,12 @@ export class View extends ViewEventHandler {
 		// The new parts learn the selections and focus, which the replaced ones learned from events.
 		const cursorStates = this._context.viewModel.getCursorStates();
 		const events: viewEvents.ViewEvent[] = [
-			new viewEvents.ViewCursorStateChangedEvent(cursorStates.map(state => state.viewState.selection), cursorStates.map(state => state.modelState.selection), CursorChangeReason.NotSet),
-			new viewEvents.ViewFocusChangedEvent(this._editContext.isFocused()),
+			new viewEvents.ViewCursorStateChangedEvent(
+				cursorStates.map(state => state.viewState.selection),
+				cursorStates.map(state => state.modelState.selection),
+				CursorChangeReason.NotSet
+			),
+			new viewEvents.ViewFocusChangedEvent(this._editContext.isFocused())
 		];
 		for (const handler of this._rendererEventHandlers) {
 			handler.handleEvents(events);
@@ -475,9 +513,23 @@ export class View extends ViewEventHandler {
 	private _instantiateEditContext(): AbstractEditContext {
 		const usingExperimentalEditContext = this._context.configuration.options.get(EditorOption.effectiveEditContext);
 		if (usingExperimentalEditContext) {
-			return this._instantiationService.createInstance(NativeEditContext, this._ownerID, this._context, this._overflowGuardContainer, this._viewController, this._createTextAreaHandlerHelper());
+			return this._instantiationService.createInstance(
+				NativeEditContext,
+				this._ownerID,
+				this._context,
+				this._overflowGuardContainer,
+				this._viewController,
+				this._createTextAreaHandlerHelper()
+			);
 		} else {
-			return this._instantiationService.createInstance(TextAreaEditContext, this._ownerID, this._context, this._overflowGuardContainer, this._viewController, this._createTextAreaHandlerHelper());
+			return this._instantiationService.createInstance(
+				TextAreaEditContext,
+				this._ownerID,
+				this._context,
+				this._overflowGuardContainer,
+				this._viewController,
+				this._createTextAreaHandlerHelper()
+			);
 		}
 	}
 
@@ -520,18 +572,22 @@ export class View extends ViewEventHandler {
 		let maxLineNumber = 0;
 
 		// Add all margin decorations
-		glyphs = glyphs.concat(model.getAllMarginDecorations().map((decoration) => {
-			const lane = decoration.options.glyphMargin?.position ?? GlyphMarginLane.Center;
-			maxLineNumber = Math.max(maxLineNumber, decoration.range.endLineNumber);
-			return { range: decoration.range, lane, persist: decoration.options.glyphMargin?.persistLane };
-		}));
+		glyphs = glyphs.concat(
+			model.getAllMarginDecorations().map(decoration => {
+				const lane = decoration.options.glyphMargin?.position ?? GlyphMarginLane.Center;
+				maxLineNumber = Math.max(maxLineNumber, decoration.range.endLineNumber);
+				return { range: decoration.range, lane, persist: decoration.options.glyphMargin?.persistLane };
+			})
+		);
 
 		// Add all glyph margin widgets
-		glyphs = glyphs.concat(this._glyphMarginWidgets.getWidgets().map((widget) => {
-			const range = model.validateRange(widget.preference.range);
-			maxLineNumber = Math.max(maxLineNumber, range.endLineNumber);
-			return { range, lane: widget.preference.lane };
-		}));
+		glyphs = glyphs.concat(
+			this._glyphMarginWidgets.getWidgets().map(widget => {
+				const range = model.validateRange(widget.preference.range);
+				maxLineNumber = Math.max(maxLineNumber, range.endLineNumber);
+				return { range, lane: widget.preference.lane };
+			})
+		);
 
 		// Sorted by their start position
 		glyphs.sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range));
@@ -633,7 +689,9 @@ export class View extends ViewEventHandler {
 	private _getEditorClassName() {
 		const focused = this._editContext.isFocused() ? ' focused' : '';
 		const editorView = this._editorViewGpu?.editorClassName ? ' ' + this._editorViewGpu.editorClassName : '';
-		return this._context.configuration.options.get(EditorOption.editorClassName) + ' ' + getThemeTypeSelector(this._context.theme.type) + focused + editorView;
+		return (
+			this._context.configuration.options.get(EditorOption.editorClassName) + ' ' + getThemeTypeSelector(this._context.theme.type) + focused + editorView
+		);
 	}
 
 	// --- begin event handlers
@@ -793,7 +851,11 @@ export class View extends ViewEventHandler {
 				}
 
 				const partialViewportData = this._context.viewLayout.getLinesViewportData();
-				this._context.viewModel.setViewport(partialViewportData.startLineNumber, partialViewportData.endLineNumber, partialViewportData.centeredLineNumber);
+				this._context.viewModel.setViewport(
+					partialViewportData.startLineNumber,
+					partialViewportData.endLineNumber,
+					partialViewportData.centeredLineNumber
+				);
 
 				const viewportData = new ViewportData(
 					this._selections,
@@ -811,7 +873,6 @@ export class View extends ViewEventHandler {
 				return viewportData;
 			},
 			renderText: (viewportData: ViewportData): [ViewPart[], RenderingContext] => {
-
 				if (this._viewLines.shouldRender()) {
 					this._viewLines.renderText(viewportData);
 					this._viewLines.onDidRender();
@@ -852,10 +913,13 @@ export class View extends ViewEventHandler {
 	}
 
 	public restoreState(scrollPosition: { scrollLeft: number; scrollTop: number }): void {
-		this._context.viewModel.viewLayout.setScrollPosition({
-			scrollTop: scrollPosition.scrollTop,
-			scrollLeft: scrollPosition.scrollLeft
-		}, ScrollType.Immediate);
+		this._context.viewModel.viewLayout.setScrollPosition(
+			{
+				scrollTop: scrollPosition.scrollTop,
+				scrollLeft: scrollPosition.scrollLeft
+			},
+			ScrollType.Immediate
+		);
 		this._context.viewModel.visibleLinesStabilized();
 	}
 
@@ -875,7 +939,9 @@ export class View extends ViewEventHandler {
 
 	public getLineWidth(modelLineNumber: number): number {
 		const model = this._context.viewModel.model;
-		const viewLine = this._context.viewModel.coordinatesConverter.convertModelPositionToViewPosition(new Position(modelLineNumber, model.getLineMaxColumn(modelLineNumber))).lineNumber;
+		const viewLine = this._context.viewModel.coordinatesConverter.convertModelPositionToViewPosition(
+			new Position(modelLineNumber, model.getLineMaxColumn(modelLineNumber))
+		).lineNumber;
 		this._flushAccumulatedAndRenderNow();
 		const width = this._viewLines.getLineWidth(viewLine);
 
@@ -1007,7 +1073,6 @@ export class View extends ViewEventHandler {
 	}
 
 	// --- END CodeEditor helpers
-
 }
 
 function safeInvokeNoArg<T>(func: () => T): T | null {
@@ -1028,13 +1093,12 @@ interface ICoordinatedRendering {
 }
 
 class EditorRenderingCoordinator {
-
 	public static INSTANCE = new EditorRenderingCoordinator();
 
 	private _coordinatedRenderings: ICoordinatedRendering[] = [];
 	private _animationFrameRunners = new Map<CodeWindow, IDisposable>();
 
-	private constructor() { }
+	private constructor() {}
 
 	scheduleCoordinatedRendering(rendering: ICoordinatedRendering): IDisposable {
 		this._coordinatedRenderings.push(rendering);
@@ -1112,7 +1176,6 @@ class EditorRenderingCoordinator {
 }
 
 class CodeEditorWidgetFocusTracker extends Disposable {
-
 	private _hasDomElementFocus: boolean;
 	private readonly _domFocusTracker: dom.IFocusTracker;
 	private readonly _overflowWidgetsDomNode: dom.IFocusTracker | undefined;
@@ -1132,25 +1195,33 @@ class CodeEditorWidgetFocusTracker extends Disposable {
 
 		this._overflowWidgetsDomNodeHasFocus = false;
 
-		this._register(this._domFocusTracker.onDidFocus(() => {
-			this._hasDomElementFocus = true;
-			this._update();
-		}));
-		this._register(this._domFocusTracker.onDidBlur(() => {
-			this._hasDomElementFocus = false;
-			this._update();
-		}));
+		this._register(
+			this._domFocusTracker.onDidFocus(() => {
+				this._hasDomElementFocus = true;
+				this._update();
+			})
+		);
+		this._register(
+			this._domFocusTracker.onDidBlur(() => {
+				this._hasDomElementFocus = false;
+				this._update();
+			})
+		);
 
 		if (overflowWidgetsDomNode) {
 			this._overflowWidgetsDomNode = this._register(userInteractionService.createDomFocusTracker(overflowWidgetsDomNode));
-			this._register(this._overflowWidgetsDomNode.onDidFocus(() => {
-				this._overflowWidgetsDomNodeHasFocus = true;
-				this._update();
-			}));
-			this._register(this._overflowWidgetsDomNode.onDidBlur(() => {
-				this._overflowWidgetsDomNodeHasFocus = false;
-				this._update();
-			}));
+			this._register(
+				this._overflowWidgetsDomNode.onDidFocus(() => {
+					this._overflowWidgetsDomNodeHasFocus = true;
+					this._update();
+				})
+			);
+			this._register(
+				this._overflowWidgetsDomNode.onDidBlur(() => {
+					this._overflowWidgetsDomNodeHasFocus = false;
+					this._update();
+				})
+			);
 		}
 	}
 

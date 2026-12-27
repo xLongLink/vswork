@@ -19,7 +19,6 @@ import { ModifiedFileEntryState } from '../../../common/editing/chatEditingServi
 import { IChatEditMetadata, IChatResponseModel } from '../../../common/model/chatModel.js';
 import { ChatEditingTextModelChangeService } from '../chatEditingTextModelChangeService.js';
 
-
 /**
  * This is very closely similar to the ChatEditingModifiedDocumentEntry class.
  * Most of the code has been borrowed from there, as a cell is effectively a document.
@@ -57,19 +56,31 @@ export class ChatEditingNotebookCellEntry extends Disposable {
 		super();
 		this.initialContent = this.originalModel.getValue();
 		this._register(disposables);
-		this._textModelChangeService = this._register(this.instantiationService.createInstance(ChatEditingTextModelChangeService, this.originalModel, this.modifiedModel, this.state, isExternalEditInProgress));
+		this._textModelChangeService = this._register(
+			this.instantiationService.createInstance(
+				ChatEditingTextModelChangeService,
+				this.originalModel,
+				this.modifiedModel,
+				this.state,
+				isExternalEditInProgress
+			)
+		);
 
-		this._register(this._textModelChangeService.onDidAcceptOrRejectAllHunks(action => {
-			this.revertMarkdownPreviewState();
-			this._stateObs.set(action, undefined);
-		}));
+		this._register(
+			this._textModelChangeService.onDidAcceptOrRejectAllHunks(action => {
+				this.revertMarkdownPreviewState();
+				this._stateObs.set(action, undefined);
+			})
+		);
 
-		this._register(this._textModelChangeService.onDidUserEditModel(() => {
-			const didResetToOriginalContent = this.modifiedModel.getValue() === this.initialContent;
-			if (this._stateObs.get() === ModifiedFileEntryState.Modified && didResetToOriginalContent) {
-				this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
-			}
-		}));
+		this._register(
+			this._textModelChangeService.onDidUserEditModel(() => {
+				const didResetToOriginalContent = this.modifiedModel.getValue() === this.initialContent;
+				if (this._stateObs.get() === ModifiedFileEntryState.Modified && didResetToOriginalContent) {
+					this._stateObs.set(ModifiedFileEntryState.Rejected, undefined);
+				}
+			})
+		);
 	}
 
 	public clearCurrentEditLineDecoration() {
@@ -79,7 +90,12 @@ export class ChatEditingNotebookCellEntry extends Disposable {
 		this._textModelChangeService.clearCurrentEditLineDecoration();
 	}
 
-	async acceptAgentEdits(textEdits: TextEdit[], isLastEdits: boolean, responseModel: IChatResponseModel | undefined, metadata: IChatEditMetadata): Promise<void> {
+	async acceptAgentEdits(
+		textEdits: TextEdit[],
+		isLastEdits: boolean,
+		responseModel: IChatResponseModel | undefined,
+		metadata: IChatEditMetadata
+	): Promise<void> {
 		await this._textModelChangeService.acceptAgentEdits(this.modifiedModel.uri, textEdits, isLastEdits, responseModel, metadata);
 
 		if (!isLastEdits) {
@@ -95,8 +111,7 @@ export class ChatEditingNotebookCellEntry extends Disposable {
 		const notebookEditor = this.notebookEditorService.retrieveExistingWidgetFromURI(this.notebookUri)?.value;
 		if (notebookEditor) {
 			const vm = notebookEditor.getCellByHandle(this.cell.handle);
-			if (vm?.getEditState() === CellEditState.Editing &&
-				(vm.editStateSource === 'chatEdit' || vm.editStateSource === 'chatEditNavigation')) {
+			if (vm?.getEditState() === CellEditState.Editing && (vm.editStateSource === 'chatEdit' || vm.editStateSource === 'chatEditNavigation')) {
 				vm?.updateEditState(CellEditState.Preview, 'chatEdit');
 			}
 		}

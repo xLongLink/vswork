@@ -62,7 +62,6 @@ export interface RequestService {
 	readDirectory(uri: string): Promise<[string, FileType][]>;
 }
 
-
 export function getRequestService(handledSchemas: string[], connection: Connection, runtime: RuntimeEnvironment): RequestService {
 	const builtInHandlers: { [protocol: string]: RequestService | undefined } = {};
 	for (const protocol of handledSchemas) {

@@ -8,15 +8,40 @@ import { Button, IButtonStyles } from '../../../../base/browser/ui/button/button
 import { getErrorMessage } from '../../../../base/common/errors.js';
 import { ValueWithChangeEvent } from '../../../../base/common/event.js';
 import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { IObservable, ITransaction, autorun, autorunWithStore, constObservable, derived, observableValue, transaction } from '../../../../base/common/observable.js';
-import { CompressedVirtualizedScrollView, ICompressedVirtualizedScrollViewContext } from '../../../../editor/browser/widget/multiDiffEditor/compressedVirtualizedScrollView.js';
-import { computeCompressedVirtualizedScrollLayout, ICompressedVirtualizedScrollLayout } from '../../../../editor/browser/widget/multiDiffEditor/compressedVirtualizedScrollLayout.js';
+import {
+	IObservable,
+	ITransaction,
+	autorun,
+	autorunWithStore,
+	constObservable,
+	derived,
+	observableValue,
+	transaction
+} from '../../../../base/common/observable.js';
+import {
+	CompressedVirtualizedScrollView,
+	ICompressedVirtualizedScrollViewContext
+} from '../../../../editor/browser/widget/multiDiffEditor/compressedVirtualizedScrollView.js';
+import {
+	computeCompressedVirtualizedScrollLayout,
+	ICompressedVirtualizedScrollLayout
+} from '../../../../editor/browser/widget/multiDiffEditor/compressedVirtualizedScrollLayout.js';
 import { IMultiDiffEditorModel } from '../../../../editor/browser/widget/multiDiffEditor/model.js';
-import { IVirtualizedItemBindingContext, ManagedVirtualizedItem, VirtualizedItemBinding, VirtualizedItemManager, VirtualizedItemTemplate } from '../../../../editor/browser/widget/multiDiffEditor/virtualizedItemManager.js';
+import {
+	IVirtualizedItemBindingContext,
+	ManagedVirtualizedItem,
+	VirtualizedItemBinding,
+	VirtualizedItemManager,
+	VirtualizedItemTemplate
+} from '../../../../editor/browser/widget/multiDiffEditor/virtualizedItemManager.js';
 import { OffsetRange } from '../../../../editor/common/core/ranges/offsetRange.js';
 import { TestDiffProviderFactoryService } from '../../../../editor/test/browser/diff/testDiffProviderFactoryService.js';
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from './fixtureUtils.js';
-import { createMultiDiffEditorFixtureDocuments, createMultiDiffEditorFixtureServices, createMultiDiffEditorFixtureWidget } from './editor/multiDiffEditorFixtureUtils.js';
+import {
+	createMultiDiffEditorFixtureDocuments,
+	createMultiDiffEditorFixtureServices,
+	createMultiDiffEditorFixtureWidget
+} from './editor/multiDiffEditorFixtureUtils.js';
 import './multiDiffEditorScroll.fixture.css';
 
 type BindingPhase = 'unbound' | 'binding' | 'projecting' | 'active';
@@ -78,7 +103,7 @@ function createDefaultGeometryOscillation(): ISerializedGeometryOscillation {
 		topLineCountB: 5,
 		bottomLineCountA: 0,
 		bottomLineCountB: 5,
-		ordering: 'atomic',
+		ordering: 'atomic'
 	};
 }
 
@@ -86,14 +111,14 @@ function createDefaultMountLineCounts(lineCount: number): ISerializedMountLineCo
 	return {
 		initial: lineCount,
 		immediate: lineCount,
-		after200ms: lineCount,
+		after200ms: lineCount
 	};
 }
 
 function createDefaultUnmountLineCountReset(lineCount: number): ISerializedUnmountLineCountReset {
 	return {
 		enabled: false,
-		lineCount,
+		lineCount
 	};
 }
 
@@ -131,7 +156,7 @@ class FixtureItem extends Disposable {
 		topLineCount = 0,
 		bottomLineCount = 0,
 		mountLineCounts = createDefaultMountLineCounts(lineCount),
-		unmountLineCountReset = createDefaultUnmountLineCountReset(lineCount),
+		unmountLineCountReset = createDefaultUnmountLineCountReset(lineCount)
 	) {
 		super();
 		this.lineCount = observableValue(this, lineCount);
@@ -198,7 +223,7 @@ class FixtureBinding extends VirtualizedItemBinding<FixtureItem> {
 
 	constructor(
 		item: FixtureItem,
-		private readonly _template: FixtureTemplate,
+		private readonly _template: FixtureTemplate
 	) {
 		super(item);
 		this.templateId = _template.id;
@@ -247,7 +272,7 @@ class FixtureTemplate extends VirtualizedItemTemplate<FixtureItem, FixtureBindin
 	constructor(
 		readonly id: number,
 		context: ICompressedVirtualizedScrollViewContext,
-		private readonly _onDidRebind: (templateId: number, previousItem: FixtureItem | undefined, item: FixtureItem) => void,
+		private readonly _onDidRebind: (templateId: number, previousItem: FixtureItem | undefined, item: FixtureItem) => void
 	) {
 		super();
 		this._root = dom.append(context.contentDomNode, dom.$('.multi-diff-scroll-fixture-row'));
@@ -337,59 +362,77 @@ class MultiDiffScrollFixtureModel extends Disposable {
 
 	constructor() {
 		super();
-		transaction(tx => this._replaceItems([
-			createSerializedFixtureItem('A', 12),
-			createSerializedFixtureItem('B', 54),
-			createSerializedFixtureItem('C', 18),
-			createSerializedFixtureItem('D', 44),
-		], tx));
-		this.layout = derived(this, reader => this._scrollView.read(reader)?.layout.read(reader) ?? computeCompressedVirtualizedScrollLayout({
-			scrollTop: this.scrollTop.read(reader),
-			viewportHeight: this.viewportHeight.read(reader),
-			itemGap: this.itemGap.read(reader),
-			itemHeights: this.items.read(reader).map(item => item.fullHeight.read(reader)),
-		}));
-		this.serializedState = derived(this, reader => JSON.stringify({
-			viewportHeight: this.viewportHeight.read(reader),
-			scrollTop: this.scrollTop.read(reader),
-			itemGap: this.itemGap.read(reader),
-			items: this.items.read(reader).map(item => ({
-				label: item.label,
-				lineCount: item.lineCount.read(reader),
-				actualScrollOffset: item.actualScrollOffset.read(reader),
-				bindingPhase: item.bindingPhase.read(reader),
-				topLineCount: item.topLineCount.read(reader),
-				bottomLineCount: item.bottomLineCount.read(reader),
-				mountLineCounts: {
-					initial: item.mountInitialLineCount.read(reader),
-					immediate: item.mountImmediateLineCount.read(reader),
-					after200ms: item.mountDelayedLineCount.read(reader),
-				},
-				unmountLineCountReset: {
-					enabled: item.resetLineCountOnUnmount.read(reader),
-					lineCount: item.unmountedLineCount.read(reader),
-				},
-				geometryOscillation: {
-					enabled: item.geometryOscillationEnabled.read(reader),
-					topLineCountA: item.geometryOscillationTopLineCountA.read(reader),
-					topLineCountB: item.geometryOscillationTopLineCountB.read(reader),
-					bottomLineCountA: item.geometryOscillationBottomLineCountA.read(reader),
-					bottomLineCountB: item.geometryOscillationBottomLineCountB.read(reader),
-					ordering: item.geometryChangeOrdering.read(reader),
-				},
-			})),
-		} satisfies ISerializedFixtureState, undefined, '\t'));
-		this._register(autorunWithStore((reader, store) => {
-			const items = this.items.read(reader);
-			for (let index = 0; index < items.length; index++) {
-				if (!items[index].geometryOscillationEnabled.read(reader)) {
-					continue;
+		transaction(tx =>
+			this._replaceItems(
+				[
+					createSerializedFixtureItem('A', 12),
+					createSerializedFixtureItem('B', 54),
+					createSerializedFixtureItem('C', 18),
+					createSerializedFixtureItem('D', 44)
+				],
+				tx
+			)
+		);
+		this.layout = derived(
+			this,
+			reader =>
+				this._scrollView.read(reader)?.layout.read(reader) ??
+				computeCompressedVirtualizedScrollLayout({
+					scrollTop: this.scrollTop.read(reader),
+					viewportHeight: this.viewportHeight.read(reader),
+					itemGap: this.itemGap.read(reader),
+					itemHeights: this.items.read(reader).map(item => item.fullHeight.read(reader))
+				})
+		);
+		this.serializedState = derived(this, reader =>
+			JSON.stringify(
+				{
+					viewportHeight: this.viewportHeight.read(reader),
+					scrollTop: this.scrollTop.read(reader),
+					itemGap: this.itemGap.read(reader),
+					items: this.items.read(reader).map(item => ({
+						label: item.label,
+						lineCount: item.lineCount.read(reader),
+						actualScrollOffset: item.actualScrollOffset.read(reader),
+						bindingPhase: item.bindingPhase.read(reader),
+						topLineCount: item.topLineCount.read(reader),
+						bottomLineCount: item.bottomLineCount.read(reader),
+						mountLineCounts: {
+							initial: item.mountInitialLineCount.read(reader),
+							immediate: item.mountImmediateLineCount.read(reader),
+							after200ms: item.mountDelayedLineCount.read(reader)
+						},
+						unmountLineCountReset: {
+							enabled: item.resetLineCountOnUnmount.read(reader),
+							lineCount: item.unmountedLineCount.read(reader)
+						},
+						geometryOscillation: {
+							enabled: item.geometryOscillationEnabled.read(reader),
+							topLineCountA: item.geometryOscillationTopLineCountA.read(reader),
+							topLineCountB: item.geometryOscillationTopLineCountB.read(reader),
+							bottomLineCountA: item.geometryOscillationBottomLineCountA.read(reader),
+							bottomLineCountB: item.geometryOscillationBottomLineCountB.read(reader),
+							ordering: item.geometryChangeOrdering.read(reader)
+						}
+					}))
+				} satisfies ISerializedFixtureState,
+				undefined,
+				'\t'
+			)
+		);
+		this._register(
+			autorunWithStore((reader, store) => {
+				const items = this.items.read(reader);
+				for (let index = 0; index < items.length; index++) {
+					if (!items[index].geometryOscillationEnabled.read(reader)) {
+						continue;
+					}
+					const targetWindow = items[index].getWindow();
+					const handle = targetWindow.setInterval(() => this.toggleItemGeometry(index), 1000);
+					store.add(toDisposable(() => targetWindow.clearInterval(handle)));
 				}
-				const targetWindow = items[index].getWindow();
-				const handle = targetWindow.setInterval(() => this.toggleItemGeometry(index), 1000);
-				store.add(toDisposable(() => targetWindow.clearInterval(handle)));
-			}
-		}));
+			})
+		);
 	}
 
 	createVirtualizedItems(context: ICompressedVirtualizedScrollViewContext): IObservable<readonly FixtureVirtualizedItem[]> {
@@ -398,16 +441,19 @@ class MultiDiffScrollFixtureModel extends Disposable {
 			getId: item => item,
 			getTemplateId: () => 'fakeEditor',
 			getUnboundSize: item => item.fullHeight,
-			createTemplate: () => new FixtureTemplate(this._nextTemplateId++, context, (id, previousItem, item) => {
-				this._recordTemplateBinding(previousItem
-					? `Template #${id} rebound from Item ${previousItem.label} to Item ${item.label}`
-					: `Template #${id} created for Item ${item.label}`);
-			}),
+			createTemplate: () =>
+				new FixtureTemplate(this._nextTemplateId++, context, (id, previousItem, item) => {
+					this._recordTemplateBinding(
+						previousItem
+							? `Template #${id} rebound from Item ${previousItem.label} to Item ${item.label}`
+							: `Template #${id} created for Item ${item.label}`
+					);
+				}),
 			onDidBind: (binding, tx) => binding.item.templateId.set(binding.templateId, tx),
 			onWillUnbind: (binding, tx) => {
 				binding.item.templateId.set(undefined, tx);
 				binding.item.resetLineCountAfterUnmount(tx);
-			},
+			}
 		});
 		this._itemManager.value = manager;
 		return manager.virtualizedItems;
@@ -416,24 +462,28 @@ class MultiDiffScrollFixtureModel extends Disposable {
 	attachScrollView(scrollView: CompressedVirtualizedScrollView<FixtureVirtualizedItem>): void {
 		scrollView.setScrollPosition({ scrollTop: this.scrollTop.get() });
 		this._scrollView.set(scrollView, undefined);
-		this._register(autorun(reader => {
-			const layout = scrollView.layout.read(reader);
-			this.scrollTop.set(layout.scrollTop, undefined);
-			if (this._lastLayout) {
-				const transition: IFixtureTransition = {
-					action: this._transitionAction,
-					scrollDelta: layout.scrollTop - this._lastLayout.scrollTop,
-					renderedDelta: layout.renderedViewport.start - this._lastLayout.renderedViewport.start,
-					hiddenDelta: layout.hiddenContentHeightAboveViewport - this._lastLayout.hiddenContentHeightAboveViewport,
-					residual: layout.scrollTop - this._lastLayout.scrollTop
-						- (layout.renderedViewport.start - this._lastLayout.renderedViewport.start)
-						- (layout.hiddenContentHeightAboveViewport - this._lastLayout.hiddenContentHeightAboveViewport),
-				};
-				this.transitions.set([...this.transitions.read(undefined).slice(-7), transition], undefined);
-				this._transitionAction = 'Smooth scroll frame';
-			}
-			this._lastLayout = layout;
-		}));
+		this._register(
+			autorun(reader => {
+				const layout = scrollView.layout.read(reader);
+				this.scrollTop.set(layout.scrollTop, undefined);
+				if (this._lastLayout) {
+					const transition: IFixtureTransition = {
+						action: this._transitionAction,
+						scrollDelta: layout.scrollTop - this._lastLayout.scrollTop,
+						renderedDelta: layout.renderedViewport.start - this._lastLayout.renderedViewport.start,
+						hiddenDelta: layout.hiddenContentHeightAboveViewport - this._lastLayout.hiddenContentHeightAboveViewport,
+						residual:
+							layout.scrollTop -
+							this._lastLayout.scrollTop -
+							(layout.renderedViewport.start - this._lastLayout.renderedViewport.start) -
+							(layout.hiddenContentHeightAboveViewport - this._lastLayout.hiddenContentHeightAboveViewport)
+					};
+					this.transitions.set([...this.transitions.read(undefined).slice(-7), transition], undefined);
+					this._transitionAction = 'Smooth scroll frame';
+				}
+				this._lastLayout = layout;
+			})
+		);
 	}
 
 	setScrollTop(value: number, action = 'Set multi-diff scroll position', smooth = true): void {
@@ -487,7 +537,10 @@ class MultiDiffScrollFixtureModel extends Disposable {
 	}
 
 	private _rebind(item: FixtureItem): void {
-		this._itemManager.value?.virtualizedItems.get().find(candidate => candidate.item === item)?.rebind();
+		this._itemManager.value?.virtualizedItems
+			.get()
+			.find(candidate => candidate.item === item)
+			?.rebind();
 	}
 
 	setBindingPhase(index: number, phase: BindingPhase): void {
@@ -517,9 +570,14 @@ class MultiDiffScrollFixtureModel extends Disposable {
 		const item = this.items.get()[index];
 		const lineCount = normalizeLineCount(value);
 		this._commit(`Set item ${item.label} oscillation ${edge} line count ${target}`, tx => {
-			const observable = edge === 'top'
-				? target === 'A' ? item.geometryOscillationTopLineCountA : item.geometryOscillationTopLineCountB
-				: target === 'A' ? item.geometryOscillationBottomLineCountA : item.geometryOscillationBottomLineCountB;
+			const observable =
+				edge === 'top'
+					? target === 'A'
+						? item.geometryOscillationTopLineCountA
+						: item.geometryOscillationTopLineCountB
+					: target === 'A'
+						? item.geometryOscillationBottomLineCountA
+						: item.geometryOscillationBottomLineCountB;
 			observable.set(lineCount, tx);
 		});
 	}
@@ -548,14 +606,12 @@ class MultiDiffScrollFixtureModel extends Disposable {
 		const targetHeight = lineCountToHeight(item.lineCount.get() + targetTopLineCount + targetBottomLineCount);
 		const currentOffset = item.actualScrollOffset.get();
 		const targetMaxOffset = Math.max(0, targetHeight - Math.min(targetHeight, this.viewportHeight.get()));
-		const targetOffset = Math.max(0, Math.min(
-			currentOffset > 0 ? currentOffset + topLineCountDelta * fixtureLineHeight : currentOffset,
-			targetMaxOffset,
-		));
-		const setLines = () => this._commit(`Item ${item.label} changes top and bottom lines`, tx => {
-			item.topLineCount.set(targetTopLineCount, tx);
-			item.bottomLineCount.set(targetBottomLineCount, tx);
-		});
+		const targetOffset = Math.max(0, Math.min(currentOffset > 0 ? currentOffset + topLineCountDelta * fixtureLineHeight : currentOffset, targetMaxOffset));
+		const setLines = () =>
+			this._commit(`Item ${item.label} changes top and bottom lines`, tx => {
+				item.topLineCount.set(targetTopLineCount, tx);
+				item.bottomLineCount.set(targetBottomLineCount, tx);
+			});
 		const setOffset = () => this._commit(`Item ${item.label} viewport moves to ${targetOffset}`, tx => item.setActualScrollOffset(targetOffset, tx));
 
 		switch (item.geometryChangeOrdering.get()) {
@@ -579,15 +635,32 @@ class MultiDiffScrollFixtureModel extends Disposable {
 
 	applyScenario(scenario: 'mixed' | 'tall' | 'pooling' | 'measurement'): void {
 		const scenarios = {
-			mixed: { viewportHeight: 480, scrollTop: 430, items: [createSerializedFixtureItem('A', 12), createSerializedFixtureItem('B', 54), createSerializedFixtureItem('C', 18), createSerializedFixtureItem('D', 44)] },
-			tall: { viewportHeight: 480, scrollTop: 720, items: [createSerializedFixtureItem('A', 5), createSerializedFixtureItem('B', 89), createSerializedFixtureItem('C', 8), createSerializedFixtureItem('D', 12)] },
+			mixed: {
+				viewportHeight: 480,
+				scrollTop: 430,
+				items: [
+					createSerializedFixtureItem('A', 12),
+					createSerializedFixtureItem('B', 54),
+					createSerializedFixtureItem('C', 18),
+					createSerializedFixtureItem('D', 44)
+				]
+			},
+			tall: {
+				viewportHeight: 480,
+				scrollTop: 720,
+				items: [
+					createSerializedFixtureItem('A', 5),
+					createSerializedFixtureItem('B', 89),
+					createSerializedFixtureItem('C', 8),
+					createSerializedFixtureItem('D', 12)
+				]
+			},
 			pooling: {
 				viewportHeight: 420,
 				scrollTop: 0,
-				items: Array.from({ length: 20 }, (_, index) => createSerializedFixtureItem(
-					String.fromCharCode('A'.charCodeAt(0) + index),
-					[8, 37, 11, 48, 15][index % 5],
-				)),
+				items: Array.from({ length: 20 }, (_, index) =>
+					createSerializedFixtureItem(String.fromCharCode('A'.charCodeAt(0) + index), [8, 37, 11, 48, 15][index % 5])
+				)
 			},
 			measurement: {
 				viewportHeight: 500,
@@ -596,9 +669,9 @@ class MultiDiffScrollFixtureModel extends Disposable {
 					createSerializedFixtureItem('Estimate A', 12, 'active', { initial: 12, immediate: 25, after200ms: 44 }),
 					createSerializedFixtureItem('Estimate B', 20, 'active', { initial: 20, immediate: 37, after200ms: 54 }),
 					createSerializedFixtureItem('Measured C', 59),
-					createSerializedFixtureItem('Measured D', 16),
-				],
-			},
+					createSerializedFixtureItem('Measured D', 16)
+				]
+			}
 		};
 		const selected = scenarios[scenario];
 		this._commit(`Apply ${scenario} scenario`, tx => {
@@ -649,25 +722,32 @@ class MultiDiffScrollFixtureModel extends Disposable {
 
 	private _replaceItems(items: readonly ISerializedFixtureItem[], tx: ITransaction): void {
 		this._itemStore.clear();
-		this.items.set(items.map(item => this._itemStore.add(new FixtureItem(
-			item.label,
-			item.lineCount,
-			() => {
-				if (!this._scrollContext) {
-					throw new Error('Scroll context is not attached.');
-				}
-				return this._scrollContext;
-			},
-			action => this._transitionAction = action,
-			item => this._rebind(item),
-			item.actualScrollOffset,
-			item.bindingPhase,
-			item.geometryOscillation ?? createDefaultGeometryOscillation(),
-			item.topLineCount,
-			item.bottomLineCount,
-			item.mountLineCounts ?? createDefaultMountLineCounts(item.lineCount),
-			item.unmountLineCountReset ?? createDefaultUnmountLineCountReset(item.lineCount),
-		))), tx);
+		this.items.set(
+			items.map(item =>
+				this._itemStore.add(
+					new FixtureItem(
+						item.label,
+						item.lineCount,
+						() => {
+							if (!this._scrollContext) {
+								throw new Error('Scroll context is not attached.');
+							}
+							return this._scrollContext;
+						},
+						action => (this._transitionAction = action),
+						item => this._rebind(item),
+						item.actualScrollOffset,
+						item.bindingPhase,
+						item.geometryOscillation ?? createDefaultGeometryOscillation(),
+						item.topLineCount,
+						item.bottomLineCount,
+						item.mountLineCounts ?? createDefaultMountLineCounts(item.lineCount),
+						item.unmountLineCountReset ?? createDefaultUnmountLineCountReset(item.lineCount)
+					)
+				)
+			),
+			tx
+		);
 	}
 
 	override dispose(): void {
@@ -683,14 +763,14 @@ function createSerializedFixtureItem(
 	label: string,
 	lineCount: number,
 	bindingPhase: BindingPhase = 'active',
-	mountLineCounts = createDefaultMountLineCounts(lineCount),
+	mountLineCounts = createDefaultMountLineCounts(lineCount)
 ): ISerializedFixtureItem {
 	return {
 		label,
 		lineCount,
 		actualScrollOffset: 0,
 		bindingPhase,
-		mountLineCounts,
+		mountLineCounts
 	};
 }
 
@@ -712,7 +792,7 @@ function parseSerializedFixtureState(text: string): ISerializedFixtureState {
 		viewportHeight: readNonNegativeNumber(value, 'viewportHeight', false),
 		scrollTop: readNonNegativeNumber(value, 'scrollTop', true),
 		itemGap: readNonNegativeNumber(value, 'itemGap', true),
-		items: items.map((item, index) => parseSerializedFixtureItem(item, index)),
+		items: items.map((item, index) => parseSerializedFixtureItem(item, index))
 	};
 }
 
@@ -725,13 +805,15 @@ function parseSerializedFixtureItem(value: JsonValue, index: number): ISerialize
 		throw new Error(`items[${index}].bindingPhase must be unbound, binding, projecting, or active.`);
 	}
 	const path = `items[${index}]`;
-	const lineCount = value.lineCount === undefined
-		? heightToLineCount(readNonNegativeNumber(value, 'fullHeight', true, path))
-		: readNonNegativeInteger(value, 'lineCount', path);
+	const lineCount =
+		value.lineCount === undefined
+			? heightToLineCount(readNonNegativeNumber(value, 'fullHeight', true, path))
+			: readNonNegativeInteger(value, 'lineCount', path);
 	const geometryOscillationValue = value.geometryOscillation;
-	const geometryOscillation = geometryOscillationValue === undefined
-		? createDefaultGeometryOscillation()
-		: parseSerializedGeometryOscillation(geometryOscillationValue, index, lineCount);
+	const geometryOscillation =
+		geometryOscillationValue === undefined
+			? createDefaultGeometryOscillation()
+			: parseSerializedGeometryOscillation(geometryOscillationValue, index, lineCount);
 	const topLineCountValue = value.topLineCount;
 	const bottomLineCountValue = value.bottomLineCount;
 	const legacyContentTopInset = value.contentTopInset;
@@ -743,19 +825,24 @@ function parseSerializedFixtureItem(value: JsonValue, index: number): ISerialize
 		lineCount,
 		actualScrollOffset: readNonNegativeNumber(value, 'actualScrollOffset', true, path),
 		bindingPhase,
-		topLineCount: topLineCountValue === undefined
-			? legacyContentTopInset === undefined ? 0 : Math.round(readNonNegativeNumber(value, 'contentTopInset', true, path) / fixtureLineHeight)
-			: readNonNegativeInteger(value, 'topLineCount', path),
+		topLineCount:
+			topLineCountValue === undefined
+				? legacyContentTopInset === undefined
+					? 0
+					: Math.round(readNonNegativeNumber(value, 'contentTopInset', true, path) / fixtureLineHeight)
+				: readNonNegativeInteger(value, 'topLineCount', path),
 		bottomLineCount: bottomLineCountValue === undefined ? 0 : readNonNegativeInteger(value, 'bottomLineCount', path),
-		mountLineCounts: mountLineCountsValue !== undefined
-			? parseSerializedMountLineCounts(mountLineCountsValue, index, false)
-			: legacyMountHeightsValue !== undefined
-				? parseSerializedMountLineCounts(legacyMountHeightsValue, index, true)
-				: createDefaultMountLineCounts(lineCount),
-		unmountLineCountReset: unmountLineCountResetValue === undefined
-			? createDefaultUnmountLineCountReset(lineCount)
-			: parseSerializedUnmountLineCountReset(unmountLineCountResetValue, index),
-		geometryOscillation,
+		mountLineCounts:
+			mountLineCountsValue !== undefined
+				? parseSerializedMountLineCounts(mountLineCountsValue, index, false)
+				: legacyMountHeightsValue !== undefined
+					? parseSerializedMountLineCounts(legacyMountHeightsValue, index, true)
+					: createDefaultMountLineCounts(lineCount),
+		unmountLineCountReset:
+			unmountLineCountResetValue === undefined
+				? createDefaultUnmountLineCountReset(lineCount)
+				: parseSerializedUnmountLineCountReset(unmountLineCountResetValue, index),
+		geometryOscillation
 	};
 }
 
@@ -767,7 +854,9 @@ function parseSerializedMountLineCounts(value: JsonValue, index: number, legacyH
 	return {
 		initial: legacyHeights ? heightToLineCount(readNonNegativeNumber(value, 'initial', true, path)) : readNonNegativeInteger(value, 'initial', path),
 		immediate: legacyHeights ? heightToLineCount(readNonNegativeNumber(value, 'immediate', true, path)) : readNonNegativeInteger(value, 'immediate', path),
-		after200ms: legacyHeights ? heightToLineCount(readNonNegativeNumber(value, 'after200ms', true, path)) : readNonNegativeInteger(value, 'after200ms', path),
+		after200ms: legacyHeights
+			? heightToLineCount(readNonNegativeNumber(value, 'after200ms', true, path))
+			: readNonNegativeInteger(value, 'after200ms', path)
 	};
 }
 
@@ -778,7 +867,7 @@ function parseSerializedUnmountLineCountReset(value: JsonValue, index: number): 
 	}
 	return {
 		enabled: readBoolean(value, 'enabled', path),
-		lineCount: readNonNegativeInteger(value, 'lineCount', path),
+		lineCount: readNonNegativeInteger(value, 'lineCount', path)
 	};
 }
 
@@ -799,7 +888,7 @@ function parseSerializedGeometryOscillation(value: JsonValue, index: number, lin
 			topLineCountB: readNonNegativeInteger(value, 'topLineCountB', path),
 			bottomLineCountA: readNonNegativeInteger(value, 'bottomLineCountA', path),
 			bottomLineCountB: readNonNegativeInteger(value, 'bottomLineCountB', path),
-			ordering: normalizedOrdering,
+			ordering: normalizedOrdering
 		};
 	}
 	const location = value.location;
@@ -816,7 +905,7 @@ function parseSerializedGeometryOscillation(value: JsonValue, index: number, lin
 		topLineCountB: location === 'above' ? addedLineCountB : 0,
 		bottomLineCountA: location === 'below' ? addedLineCountA : 0,
 		bottomLineCountB: location === 'below' ? addedLineCountB : 0,
-		ordering: normalizedOrdering,
+		ordering: normalizedOrdering
 	};
 }
 
@@ -886,40 +975,43 @@ const buttonStyles: IButtonStyles = {
 	buttonSecondaryHoverBackground: 'var(--vscode-button-secondaryHoverBackground)',
 	buttonSecondaryForeground: 'var(--vscode-button-secondaryForeground)',
 	buttonBorder: 'var(--vscode-button-border)',
-	buttonSecondaryBorder: 'var(--vscode-button-secondaryBorder)',
+	buttonSecondaryBorder: 'var(--vscode-button-secondaryBorder)'
 };
 
-export default defineThemedFixtureGroup({ path: 'editor/multiDiff/' }, {
-	ScrollModel: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: [
-			'A controllable multi-diff scroll model with form controls, a virtualized fake-editor viewport, coordinate diagrams, and an invariant inspector.',
-			'The conservation equation is shown as multi-diff scroll position equals rendered scroll position plus hidden content height.',
-		],
-		render: renderMultiDiffScrollFixture,
-	}),
-	TemplatePool: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: [
-			'A 20-item mixed-line-count scenario rendered through the production VirtualizedItemManager with only the visible fake editor bound.',
-			'The template pool log shows a template moving from an earlier item to the currently visible item without stale line content.',
-		],
-		render: context => renderMultiDiffScrollFixture(context, 'pooling', 1600),
-	}),
-	RealWidget: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: [
-			'The real MultiDiffEditorWidget next to the same complete-content and compressed-rendering coordinate visualization used by the fake stress fixture.',
-			'The diagnostics show the current layout revision and global leading and trailing scroll slack.',
-		],
-		render: renderRealMultiDiffScrollFixture,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'editor/multiDiff/' },
+	{
+		ScrollModel: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A controllable multi-diff scroll model with form controls, a virtualized fake-editor viewport, coordinate diagrams, and an invariant inspector.',
+				'The conservation equation is shown as multi-diff scroll position equals rendered scroll position plus hidden content height.'
+			],
+			render: renderMultiDiffScrollFixture
+		}),
+		TemplatePool: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A 20-item mixed-line-count scenario rendered through the production VirtualizedItemManager with only the visible fake editor bound.',
+				'The template pool log shows a template moving from an earlier item to the currently visible item without stale line content.'
+			],
+			render: context => renderMultiDiffScrollFixture(context, 'pooling', 1600)
+		}),
+		RealWidget: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'The real MultiDiffEditorWidget next to the same complete-content and compressed-rendering coordinate visualization used by the fake stress fixture.',
+				'The diagnostics show the current layout revision and global leading and trailing scroll slack.'
+			],
+			render: renderRealMultiDiffScrollFixture
+		})
+	}
+);
 
 function renderMultiDiffScrollFixture(
 	{ container, disposableStore }: ComponentFixtureContext,
 	initialScenario?: 'mixed' | 'tall' | 'pooling' | 'measurement',
-	finalScrollTop?: number,
+	finalScrollTop?: number
 ): void {
 	container.classList.add('multi-diff-scroll-fixture');
 	const model = disposableStore.add(new MultiDiffScrollFixtureModel());
@@ -930,7 +1022,8 @@ function renderMultiDiffScrollFixture(
 	const heading = dom.append(container, dom.$('h1.multi-diff-scroll-fixture-title'));
 	heading.textContent = 'Multi-diff scroll model';
 	const description = dom.append(container, dom.$('p.multi-diff-scroll-fixture-description'));
-	description.textContent = 'The production compacted virtualized scroll view and item manager render controllable fake templates, including mount-time line-count changes, the real scrollbar, smooth scrolling, layout projection, strict template rebinding, and delayed measurements.';
+	description.textContent =
+		'The production compacted virtualized scroll view and item manager render controllable fake templates, including mount-time line-count changes, the real scrollbar, smooth scrolling, layout projection, strict template rebinding, and delayed measurements.';
 
 	const columns = dom.append(container, dom.$('.multi-diff-scroll-fixture-columns'));
 	const controls = dom.append(columns, dom.$('section.multi-diff-scroll-fixture-panel.controls'));
@@ -953,7 +1046,8 @@ function renderRealMultiDiffScrollFixture({ container, disposableStore, disposab
 	const heading = dom.append(container, dom.$('h1.multi-diff-scroll-fixture-title'));
 	heading.textContent = 'Real multi-diff virtualized layout';
 	const description = dom.append(container, dom.$('p.multi-diff-scroll-fixture-description'));
-	description.textContent = 'The production MultiDiffEditorWidget renders through the same compacted layout and strict item-binding infrastructure shown by the coordinate visualization.';
+	description.textContent =
+		'The production MultiDiffEditorWidget renders through the same compacted layout and strict item-binding infrastructure shown by the coordinate visualization.';
 
 	const columns = dom.append(container, dom.$('.multi-diff-scroll-fixture-columns'));
 	const visualization = dom.append(columns, dom.$('main.multi-diff-scroll-fixture-visualization'));
@@ -969,7 +1063,7 @@ function renderRealMultiDiffScrollFixture({ container, disposableStore, disposab
 	const { doc1, doc2, doc3 } = createMultiDiffEditorFixtureDocuments(instantiationService, textModels);
 	const widget = disposableStackStore.add(createMultiDiffEditorFixtureWidget(instantiationService, viewport));
 	const model: IMultiDiffEditorModel = {
-		documents: ValueWithChangeEvent.const([doc1, doc2, doc3]),
+		documents: ValueWithChangeEvent.const([doc1, doc2, doc3])
 	};
 	const viewModel = disposableStackStore.add(widget.createViewModel(model));
 	widget.setViewModel(viewModel);
@@ -987,13 +1081,13 @@ function renderRealMultiDiffScrollFixture({ container, disposableStore, disposab
 				items: debugState.items.map(item => ({
 					contentRange: toCoordinateRange(item.layout.contentRange),
 					renderedRange: toCoordinateRange(item.layout.renderedRange),
-					scrollOffset: item.layout.scrollOffset,
-				})),
+					scrollOffset: item.layout.scrollOffset
+				}))
 			},
 			items: debugState.items.map(item => ({
 				label: item.label,
-				templateId: item.hasTemplate ? 'bound' : undefined,
-			})),
+				templateId: item.hasTemplate ? 'bound' : undefined
+			}))
 		};
 	});
 	renderCoordinateVisualization(visualization, constObservable(viewportHeight), coordinateState, disposableStore);
@@ -1001,20 +1095,30 @@ function renderRealMultiDiffScrollFixture({ container, disposableStore, disposab
 	const diagnostics = dom.append(visualization, dom.$('pre.multi-diff-scroll-fixture-real-diagnostics'));
 	diagnostics.tabIndex = 0;
 	diagnostics.setAttribute('aria-label', 'Current multi-diff layout revision and scroll slack');
-	disposableStore.add(autorun(reader => {
-		const state = widget.getLayoutDebugState().read(reader);
-		diagnostics.textContent = JSON.stringify({
-			revision: state.layout.revision,
-			logicalScrollHeight: state.layout.logicalScrollHeight,
-			scrollHeight: state.layout.scrollHeight,
-			leadingScrollSlack: state.layout.leadingScrollSlack,
-			trailingScrollSlack: state.layout.trailingScrollSlack,
-			geometryEdit: state.geometryEdit,
-		}, undefined, '\t');
-	}));
+	disposableStore.add(
+		autorun(reader => {
+			const state = widget.getLayoutDebugState().read(reader);
+			diagnostics.textContent = JSON.stringify(
+				{
+					revision: state.layout.revision,
+					logicalScrollHeight: state.layout.logicalScrollHeight,
+					scrollHeight: state.layout.scrollHeight,
+					leadingScrollSlack: state.layout.leadingScrollSlack,
+					trailingScrollSlack: state.layout.trailingScrollSlack,
+					geometryEdit: state.geometryEdit
+				},
+				undefined,
+				'\t'
+			);
+		})
+	);
 }
 
-function toCoordinateRange(range: { readonly start: number; readonly endExclusive: number }): { readonly start: number; readonly endExclusive: number; readonly length: number } {
+function toCoordinateRange(range: { readonly start: number; readonly endExclusive: number }): {
+	readonly start: number;
+	readonly endExclusive: number;
+	readonly length: number;
+} {
 	return { ...range, length: range.endExclusive - range.start };
 }
 
@@ -1028,15 +1132,17 @@ function renderControls(container: HTMLElement, model: MultiDiffScrollFixtureMod
 	const jsonTab = appendButton(tabList, 'JSON', () => selectedTab.set('json', undefined), store, true);
 	formTab.element.setAttribute('role', 'tab');
 	jsonTab.element.setAttribute('role', 'tab');
-	store.add(dom.addDisposableListener(tabList, dom.EventType.KEY_DOWN, event => {
-		if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
-			return;
-		}
-		event.preventDefault();
-		const tab = selectedTab.get() === 'form' ? 'json' : 'form';
-		selectedTab.set(tab, undefined);
-		(tab === 'form' ? formTab : jsonTab).element.focus();
-	}));
+	store.add(
+		dom.addDisposableListener(tabList, dom.EventType.KEY_DOWN, event => {
+			if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') {
+				return;
+			}
+			event.preventDefault();
+			const tab = selectedTab.get() === 'form' ? 'json' : 'form';
+			selectedTab.set(tab, undefined);
+			(tab === 'form' ? formTab : jsonTab).element.focus();
+		})
+	);
 
 	const formPanel = dom.append(container, dom.$('.multi-diff-scroll-fixture-tab-panel'));
 	formPanel.setAttribute('role', 'tabpanel');
@@ -1044,28 +1150,39 @@ function renderControls(container: HTMLElement, model: MultiDiffScrollFixtureMod
 	const jsonPanel = dom.append(container, dom.$('.multi-diff-scroll-fixture-tab-panel'));
 	jsonPanel.setAttribute('role', 'tabpanel');
 	jsonPanel.setAttribute('aria-label', 'JSON');
-	store.add(autorun(reader => {
-		const tab = selectedTab.read(reader);
-		formPanel.hidden = tab !== 'form';
-		jsonPanel.hidden = tab !== 'json';
-		formTab.element.setAttribute('aria-selected', String(tab === 'form'));
-		jsonTab.element.setAttribute('aria-selected', String(tab === 'json'));
-		formTab.element.tabIndex = tab === 'form' ? 0 : -1;
-		jsonTab.element.tabIndex = tab === 'json' ? 0 : -1;
-	}));
+	store.add(
+		autorun(reader => {
+			const tab = selectedTab.read(reader);
+			formPanel.hidden = tab !== 'form';
+			jsonPanel.hidden = tab !== 'json';
+			formTab.element.setAttribute('aria-selected', String(tab === 'form'));
+			jsonTab.element.setAttribute('aria-selected', String(tab === 'json'));
+			formTab.element.tabIndex = tab === 'form' ? 0 : -1;
+			jsonTab.element.tabIndex = tab === 'json' ? 0 : -1;
+		})
+	);
 
 	const scenarioLabel = dom.append(formPanel, dom.$('label.multi-diff-scroll-fixture-field'));
 	dom.append(scenarioLabel, dom.$('span')).textContent = 'Scenario';
 	const scenario = dom.append(scenarioLabel, dom.$('select')) as HTMLSelectElement;
-	for (const [value, label] of [['mixed', 'Mixed line counts'], ['tall', 'Tall item'], ['pooling', '20-item template pool'], ['measurement', 'Estimated line counts']] as const) {
+	for (const [value, label] of [
+		['mixed', 'Mixed line counts'],
+		['tall', 'Tall item'],
+		['pooling', '20-item template pool'],
+		['measurement', 'Estimated line counts']
+	] as const) {
 		const option = dom.append(scenario, dom.$('option')) as HTMLOptionElement;
 		option.value = value;
 		option.textContent = label;
 	}
-	store.add(dom.addDisposableListener(scenario, dom.EventType.CHANGE, () => model.applyScenario(scenario.value as 'mixed' | 'tall' | 'pooling' | 'measurement')));
-	store.add(autorun(reader => {
-		scenario.value = model.scenario.read(reader);
-	}));
+	store.add(
+		dom.addDisposableListener(scenario, dom.EventType.CHANGE, () => model.applyScenario(scenario.value as 'mixed' | 'tall' | 'pooling' | 'measurement'))
+	);
+	store.add(
+		autorun(reader => {
+			scenario.value = model.scenario.read(reader);
+		})
+	);
 
 	appendNumberField(formPanel, 'Viewport height', model.viewportHeight, value => model.setViewportHeight(value), store);
 	appendNumberField(formPanel, 'Multi-diff scroll top', model.scrollTop, value => model.setScrollTop(value), store);
@@ -1073,7 +1190,13 @@ function renderControls(container: HTMLElement, model: MultiDiffScrollFixtureMod
 
 	const deltaButtons = dom.append(formPanel, dom.$('.multi-diff-scroll-fixture-button-row'));
 	for (const delta of [-100, -10, -1, 1, 10, 100]) {
-		appendButton(deltaButtons, `${delta > 0 ? '+' : ''}${delta}`, () => model.setScrollTop(model.scrollTop.get() + delta, `Scroll multi-diff by ${delta}`), store, true);
+		appendButton(
+			deltaButtons,
+			`${delta > 0 ? '+' : ''}${delta}`,
+			() => model.setScrollTop(model.scrollTop.get() + delta, `Scroll multi-diff by ${delta}`),
+			store,
+			true
+		);
 	}
 
 	const transactionButtons = dom.append(formPanel, dom.$('.multi-diff-scroll-fixture-button-column'));
@@ -1082,15 +1205,18 @@ function renderControls(container: HTMLElement, model: MultiDiffScrollFixtureMod
 
 	appendSectionHeading(formPanel, 'Fake editor items');
 	const itemDescription = dom.append(formPanel, dom.$('p.multi-diff-scroll-fixture-json-description'));
-	itemDescription.textContent = 'Each pooled template mount uses its initial line count, synchronously reports its immediate line count, then reports its delayed line count after 200ms.';
+	itemDescription.textContent =
+		'Each pooled template mount uses its initial line count, synchronously reports its immediate line count, then reports its delayed line count after 200ms.';
 	const itemControls = dom.append(formPanel, dom.$('.multi-diff-scroll-fixture-item-controls-list'));
-	store.add(autorun(reader => {
-		const items = model.items.read(reader);
-		itemControls.replaceChildren();
-		for (let index = 0; index < items.length; index++) {
-			renderItemControls(itemControls, model, items[index], index, reader.store);
-		}
-	}));
+	store.add(
+		autorun(reader => {
+			const items = model.items.read(reader);
+			itemControls.replaceChildren();
+			for (let index = 0; index < items.length; index++) {
+				renderItemControls(itemControls, model, items[index], index, reader.store);
+			}
+		})
+	);
 
 	const jsonDescription = dom.append(jsonPanel, dom.$('p.multi-diff-scroll-fixture-json-description'));
 	jsonDescription.textContent = 'Edit the complete fixture state. Copy this JSON to export a scenario, or paste JSON and apply it to import one.';
@@ -1100,38 +1226,59 @@ function renderControls(container: HTMLElement, model: MultiDiffScrollFixtureMod
 	const jsonError = dom.append(jsonPanel, dom.$('.multi-diff-scroll-fixture-json-error'));
 	jsonError.setAttribute('role', 'alert');
 	const jsonButtons = dom.append(jsonPanel, dom.$('.multi-diff-scroll-fixture-button-column'));
-	appendButton(jsonButtons, 'Apply JSON', () => {
-		try {
-			model.applySerializedState(jsonEditor.value);
+	appendButton(
+		jsonButtons,
+		'Apply JSON',
+		() => {
+			try {
+				model.applySerializedState(jsonEditor.value);
+				jsonEditor.value = model.serializedState.get();
+				jsonError.textContent = '';
+			} catch (error) {
+				jsonError.textContent = getErrorMessage(error);
+			}
+		},
+		store
+	);
+	appendButton(
+		jsonButtons,
+		'Refresh From State',
+		() => {
 			jsonEditor.value = model.serializedState.get();
 			jsonError.textContent = '';
-		} catch (error) {
-			jsonError.textContent = getErrorMessage(error);
-		}
-	}, store);
-	appendButton(jsonButtons, 'Refresh From State', () => {
-		jsonEditor.value = model.serializedState.get();
-		jsonError.textContent = '';
-	}, store, true);
-	appendButton(jsonButtons, 'Select All JSON', () => {
-		jsonEditor.focus();
-		jsonEditor.select();
-	}, store, true);
-	store.add(autorun(reader => {
-		const serializedState = model.serializedState.read(reader);
-		if (dom.getActiveElement() !== jsonEditor) {
-			jsonEditor.value = serializedState;
-		}
-	}));
+		},
+		store,
+		true
+	);
+	appendButton(
+		jsonButtons,
+		'Select All JSON',
+		() => {
+			jsonEditor.focus();
+			jsonEditor.select();
+		},
+		store,
+		true
+	);
+	store.add(
+		autorun(reader => {
+			const serializedState = model.serializedState.read(reader);
+			if (dom.getActiveElement() !== jsonEditor) {
+				jsonEditor.value = serializedState;
+			}
+		})
+	);
 }
 
 function renderItemControls(container: HTMLElement, model: MultiDiffScrollFixtureModel, item: FixtureItem, index: number, store: DisposableStore): void {
 	const card = dom.append(container, dom.$('fieldset.multi-diff-scroll-fixture-item-controls'));
 	const legend = dom.append(card, dom.$('legend'));
-	store.add(autorun(reader => {
-		const templateId = item.templateId.read(reader);
-		legend.textContent = `Item ${item.label} · ${templateId === undefined ? 'pool unbound' : `template #${templateId}`}`;
-	}));
+	store.add(
+		autorun(reader => {
+			const templateId = item.templateId.read(reader);
+			legend.textContent = `Item ${item.label} · ${templateId === undefined ? 'pool unbound' : `template #${templateId}`}`;
+		})
+	);
 
 	appendNumberField(card, 'Line count', item.lineCount, value => model.setItemLineCount(index, value), store);
 	appendNumberField(card, 'Initial mount line count', item.mountInitialLineCount, value => model.setMountLineCount(index, 'initial', value), store);
@@ -1144,9 +1291,11 @@ function renderItemControls(container: HTMLElement, model: MultiDiffScrollFixtur
 	resetCheckbox.type = 'checkbox';
 	dom.append(resetLabel, dom.$('span')).textContent = 'Reset line count after unmount';
 	store.add(dom.addDisposableListener(resetCheckbox, dom.EventType.CHANGE, () => model.setUnmountLineCountResetEnabled(index, resetCheckbox.checked)));
-	store.add(autorun(reader => {
-		resetCheckbox.checked = item.resetLineCountOnUnmount.read(reader);
-	}));
+	store.add(
+		autorun(reader => {
+			resetCheckbox.checked = item.resetLineCountOnUnmount.read(reader);
+		})
+	);
 	appendNumberField(card, 'Unmounted line count', item.unmountedLineCount, value => model.setUnmountedLineCount(index, value), store);
 
 	const phaseLabel = dom.append(card, dom.$('label.multi-diff-scroll-fixture-field'));
@@ -1158,42 +1307,84 @@ function renderItemControls(container: HTMLElement, model: MultiDiffScrollFixtur
 		option.textContent = phase;
 	}
 	store.add(dom.addDisposableListener(phaseSelect, dom.EventType.CHANGE, () => model.setBindingPhase(index, phaseSelect.value as BindingPhase)));
-	store.add(autorun(reader => {
-		phaseSelect.value = item.bindingPhase.read(reader);
-	}));
+	store.add(
+		autorun(reader => {
+			phaseSelect.value = item.bindingPhase.read(reader);
+		})
+	);
 
 	const oscillationLabel = dom.append(card, dom.$('label.multi-diff-scroll-fixture-checkbox-field'));
 	const oscillationCheckbox = dom.append(oscillationLabel, dom.$('input')) as HTMLInputElement;
 	oscillationCheckbox.type = 'checkbox';
 	dom.append(oscillationLabel, dom.$('span')).textContent = 'Oscillate geometry every second';
-	store.add(dom.addDisposableListener(oscillationCheckbox, dom.EventType.CHANGE, () => model.setGeometryOscillationEnabled(index, oscillationCheckbox.checked)));
-	store.add(autorun(reader => {
-		oscillationCheckbox.checked = item.geometryOscillationEnabled.read(reader);
-	}));
+	store.add(
+		dom.addDisposableListener(oscillationCheckbox, dom.EventType.CHANGE, () => model.setGeometryOscillationEnabled(index, oscillationCheckbox.checked))
+	);
+	store.add(
+		autorun(reader => {
+			oscillationCheckbox.checked = item.geometryOscillationEnabled.read(reader);
+		})
+	);
 
-	appendNumberField(card, 'Top lines A', item.geometryOscillationTopLineCountA, value => model.setGeometryOscillationLineCount(index, 'top', 'A', value), store);
-	appendNumberField(card, 'Top lines B', item.geometryOscillationTopLineCountB, value => model.setGeometryOscillationLineCount(index, 'top', 'B', value), store);
-	appendNumberField(card, 'Bottom lines A', item.geometryOscillationBottomLineCountA, value => model.setGeometryOscillationLineCount(index, 'bottom', 'A', value), store);
-	appendNumberField(card, 'Bottom lines B', item.geometryOscillationBottomLineCountB, value => model.setGeometryOscillationLineCount(index, 'bottom', 'B', value), store);
+	appendNumberField(
+		card,
+		'Top lines A',
+		item.geometryOscillationTopLineCountA,
+		value => model.setGeometryOscillationLineCount(index, 'top', 'A', value),
+		store
+	);
+	appendNumberField(
+		card,
+		'Top lines B',
+		item.geometryOscillationTopLineCountB,
+		value => model.setGeometryOscillationLineCount(index, 'top', 'B', value),
+		store
+	);
+	appendNumberField(
+		card,
+		'Bottom lines A',
+		item.geometryOscillationBottomLineCountA,
+		value => model.setGeometryOscillationLineCount(index, 'bottom', 'A', value),
+		store
+	);
+	appendNumberField(
+		card,
+		'Bottom lines B',
+		item.geometryOscillationBottomLineCountB,
+		value => model.setGeometryOscillationLineCount(index, 'bottom', 'B', value),
+		store
+	);
 
 	const orderingLabel = dom.append(card, dom.$('label.multi-diff-scroll-fixture-field'));
 	dom.append(orderingLabel, dom.$('span')).textContent = 'Delivery ordering';
 	const orderingSelect = dom.append(orderingLabel, dom.$('select')) as HTMLSelectElement;
-	for (const [value, label] of [['atomic', 'Atomic'], ['lines-first', 'Lines, then offset'], ['offset-first', 'Offset, then lines']] as const) {
+	for (const [value, label] of [
+		['atomic', 'Atomic'],
+		['lines-first', 'Lines, then offset'],
+		['offset-first', 'Offset, then lines']
+	] as const) {
 		const option = dom.append(orderingSelect, dom.$('option')) as HTMLOptionElement;
 		option.value = value;
 		option.textContent = label;
 	}
-	store.add(dom.addDisposableListener(orderingSelect, dom.EventType.CHANGE, () => model.setGeometryChangeOrdering(index, orderingSelect.value as GeometryChangeOrdering)));
-	store.add(autorun(reader => {
-		orderingSelect.value = item.geometryChangeOrdering.read(reader);
-	}));
+	store.add(
+		dom.addDisposableListener(orderingSelect, dom.EventType.CHANGE, () =>
+			model.setGeometryChangeOrdering(index, orderingSelect.value as GeometryChangeOrdering)
+		)
+	);
+	store.add(
+		autorun(reader => {
+			orderingSelect.value = item.geometryChangeOrdering.read(reader);
+		})
+	);
 
 	const editorButtons = dom.append(card, dom.$('.multi-diff-scroll-fixture-button-row'));
 	const replayMountButton = appendButton(editorButtons, 'Replay Mount', () => model.replayItemMount(index), store, true);
-	store.add(autorun(reader => {
-		replayMountButton.enabled = item.templateId.read(reader) !== undefined;
-	}));
+	store.add(
+		autorun(reader => {
+			replayMountButton.enabled = item.templateId.read(reader) !== undefined;
+		})
+	);
 	appendButton(editorButtons, 'Editor −100', () => model.setEditorScrollOffset(index, item.actualScrollOffset.get() - 100), store, true);
 	appendButton(editorButtons, 'Editor +100', () => model.setEditorScrollOffset(index, item.actualScrollOffset.get() + 100), store, true);
 	appendButton(editorButtons, 'Jump Once', () => model.toggleItemGeometry(index), store, true);
@@ -1206,35 +1397,39 @@ function renderVisualization(container: HTMLElement, model: MultiDiffScrollFixtu
 	viewport.tabIndex = 0;
 	viewport.setAttribute('aria-label', 'Virtualized multi-diff viewport. Use the arrow keys or mouse wheel to scroll.');
 	const dimension = derived(model, reader => new dom.Dimension(500, model.viewportHeight.read(reader)));
-	const scrollView = store.add(new CompressedVirtualizedScrollView(
-		viewport,
-		dimension,
-		model.itemGap,
-		context => model.createVirtualizedItems(context),
-	));
+	const scrollView = store.add(new CompressedVirtualizedScrollView(viewport, dimension, model.itemGap, context => model.createVirtualizedItems(context)));
 	scrollView.domNode.classList.add('multi-diff-scroll-fixture-scroll-view');
 	viewport.appendChild(scrollView.domNode);
 	model.attachScrollView(scrollView);
-	store.add(autorun(reader => {
-		viewport.style.height = `${model.viewportHeight.read(reader)}px`;
-	}));
-	store.add(dom.addDisposableListener(viewport, dom.EventType.KEY_DOWN, event => {
-		const delta = event.key === 'ArrowDown' ? 40
-			: event.key === 'ArrowUp' ? -40
-				: event.key === 'PageDown' ? model.viewportHeight.get()
-					: event.key === 'PageUp' ? -model.viewportHeight.get()
-						: undefined;
-		if (delta !== undefined) {
-			event.preventDefault();
-			model.setScrollTop(model.scrollTop.get() + delta, `Scroll fixture with ${event.key}`);
-		}
-	}));
+	store.add(
+		autorun(reader => {
+			viewport.style.height = `${model.viewportHeight.read(reader)}px`;
+		})
+	);
+	store.add(
+		dom.addDisposableListener(viewport, dom.EventType.KEY_DOWN, event => {
+			const delta =
+				event.key === 'ArrowDown'
+					? 40
+					: event.key === 'ArrowUp'
+						? -40
+						: event.key === 'PageDown'
+							? model.viewportHeight.get()
+							: event.key === 'PageUp'
+								? -model.viewportHeight.get()
+								: undefined;
+			if (delta !== undefined) {
+				event.preventDefault();
+				model.setScrollTop(model.scrollTop.get() + delta, `Scroll fixture with ${event.key}`);
+			}
+		})
+	);
 	const coordinateState = derived(model, reader => ({
 		layout: model.layout.read(reader),
 		items: model.items.read(reader).map(item => ({
 			label: item.label,
-			templateId: item.templateId.read(reader),
-		})),
+			templateId: item.templateId.read(reader)
+		}))
 	}));
 	renderCoordinateVisualization(container, model.viewportHeight, coordinateState, store);
 }
@@ -1261,22 +1456,24 @@ function renderCoordinateVisualization(
 	container: HTMLElement,
 	viewportHeight: IObservable<number>,
 	state: IObservable<ICoordinateVisualizationState>,
-	store: DisposableStore,
+	store: DisposableStore
 ): void {
 	const coordinatePane = dom.append(container, dom.$('.multi-diff-scroll-fixture-coordinate-pane'));
 	appendSectionHeading(coordinatePane, 'Coordinate systems');
 	const coordinateGrid = dom.append(coordinatePane, dom.$('.multi-diff-scroll-fixture-coordinate-grid'));
 	const contentScale = createCoordinateScale(coordinateGrid, 'Complete content');
 	const renderedScale = createCoordinateScale(coordinateGrid, 'Compressed rendering with item-local viewports');
-	store.add(autorun(reader => {
-		const height = viewportHeight.read(reader);
-		const value = state.read(reader);
-		const coordinateHeight = Math.max(height, Math.min(1200, value.items.length * 60));
-		contentScale.track.style.height = `${coordinateHeight}px`;
-		renderedScale.track.style.height = `${coordinateHeight}px`;
-		updateCoordinateScale(contentScale, value.layout, value.items, 'content');
-		updateCoordinateScale(renderedScale, value.layout, value.items, 'rendered');
-	}));
+	store.add(
+		autorun(reader => {
+			const height = viewportHeight.read(reader);
+			const value = state.read(reader);
+			const coordinateHeight = Math.max(height, Math.min(1200, value.items.length * 60));
+			contentScale.track.style.height = `${coordinateHeight}px`;
+			renderedScale.track.style.height = `${coordinateHeight}px`;
+			updateCoordinateScale(contentScale, value.layout, value.items, 'content');
+			updateCoordinateScale(renderedScale, value.layout, value.items, 'rendered');
+		})
+	);
 }
 
 interface ICoordinateSegment {
@@ -1305,7 +1502,7 @@ function updateCoordinateScale(
 	scale: ICoordinateScale,
 	layout: ICoordinateVisualizationState['layout'],
 	items: ICoordinateVisualizationState['items'],
-	kind: 'content' | 'rendered',
+	kind: 'content' | 'rendered'
 ): void {
 	while (scale.segments.length > items.length) {
 		scale.segments.pop()!.root.remove();
@@ -1325,39 +1522,42 @@ function updateCoordinateScale(
 		const range = kind === 'content' ? itemLayout.contentRange : itemLayout.renderedRange;
 		const segment = scale.segments[index];
 		const templateId = items[index].templateId;
-		segment.label.textContent = kind === 'content'
-			? items[index].label
-			: `${items[index].label} · ${templateId === undefined ? 'unbound' : `T${templateId}`} · viewport ${formatRange(itemLayout.scrollOffset, itemLayout.scrollOffset + itemLayout.renderedRange.length)}`;
-		segment.root.style.top = `${range.start / safeHeight * 100}%`;
-		segment.root.style.height = `${range.length / safeHeight * 100}%`;
+		segment.label.textContent =
+			kind === 'content'
+				? items[index].label
+				: `${items[index].label} · ${templateId === undefined ? 'unbound' : `T${templateId}`} · viewport ${formatRange(itemLayout.scrollOffset, itemLayout.scrollOffset + itemLayout.renderedRange.length)}`;
+		segment.root.style.top = `${(range.start / safeHeight) * 100}%`;
+		segment.root.style.height = `${(range.length / safeHeight) * 100}%`;
 		segment.itemRange.hidden = kind !== 'rendered';
 		if (kind === 'rendered') {
 			const itemHeight = Math.max(1, itemLayout.contentRange.length);
-			segment.itemViewport.style.top = `${itemLayout.scrollOffset / itemHeight * 100}%`;
-			segment.itemViewport.style.height = `${Math.min(itemLayout.renderedRange.length, itemHeight) / itemHeight * 100}%`;
+			segment.itemViewport.style.top = `${(itemLayout.scrollOffset / itemHeight) * 100}%`;
+			segment.itemViewport.style.height = `${(Math.min(itemLayout.renderedRange.length, itemHeight) / itemHeight) * 100}%`;
 		}
 	}
 	const viewport = kind === 'content' ? layout.contentViewport : layout.renderedViewport;
-	scale.viewport.style.top = `${viewport.start / safeHeight * 100}%`;
-	scale.viewport.style.height = `${viewport.length / safeHeight * 100}%`;
+	scale.viewport.style.top = `${(viewport.start / safeHeight) * 100}%`;
+	scale.viewport.style.height = `${(viewport.length / safeHeight) * 100}%`;
 }
 
 function renderFakeEditorLines(container: HTMLElement, itemLabel: string, lineCount: number, topLineCount: number, bottomLineCount: number): void {
 	const lineNumbers = [
 		...Array.from({ length: topLineCount }, (_, lineIndex) => lineIndex - topLineCount),
 		...Array.from({ length: lineCount }, (_, lineIndex) => lineIndex + 1),
-		...Array.from({ length: bottomLineCount }, (_, lineIndex) => lineCount + lineIndex + 1),
+		...Array.from({ length: bottomLineCount }, (_, lineIndex) => lineCount + lineIndex + 1)
 	];
-	container.replaceChildren(...lineNumbers.map(lineNumber => {
-		const line = dom.$('.multi-diff-scroll-fixture-editor-line');
-		line.style.height = `${fixtureLineHeight}px`;
-		line.style.lineHeight = `${fixtureLineHeight}px`;
-		const gutter = dom.append(line, dom.$('span.line-number'));
-		gutter.textContent = String(lineNumber);
-		const content = dom.append(line, dom.$('span.line-content'));
-		content.textContent = `Item ${itemLabel} Line ${lineNumber}`;
-		return line;
-	}));
+	container.replaceChildren(
+		...lineNumbers.map(lineNumber => {
+			const line = dom.$('.multi-diff-scroll-fixture-editor-line');
+			line.style.height = `${fixtureLineHeight}px`;
+			line.style.lineHeight = `${fixtureLineHeight}px`;
+			const gutter = dom.append(line, dom.$('span.line-number'));
+			gutter.textContent = String(lineNumber);
+			const content = dom.append(line, dom.$('span.line-content'));
+			content.textContent = `Item ${itemLabel} Line ${lineNumber}`;
+			return line;
+		})
+	);
 }
 
 function renderInspector(container: HTMLElement, model: MultiDiffScrollFixtureModel, store: DisposableStore): void {
@@ -1384,112 +1584,112 @@ function renderInspector(container: HTMLElement, model: MultiDiffScrollFixtureMo
 	appendSectionHeading(container, 'Transition log');
 	const transitionLog = dom.append(container, dom.$('ol.multi-diff-scroll-fixture-log'));
 
-	store.add(autorun(reader => {
-		const layout = model.layout.read(reader);
-		const conservationResidual = layout.scrollTop - layout.renderedViewport.start - layout.hiddenContentHeightAboveViewport;
-		equationValues.textContent = `${formatNumber(layout.scrollTop)} = ${formatNumber(layout.renderedViewport.start)} + ${formatNumber(layout.hiddenContentHeightAboveViewport)}`;
-		equationStatus.textContent = Math.abs(conservationResidual) < 0.0001 ? 'Invariant holds' : `Residual ${formatNumber(conservationResidual)}`;
-		equation.classList.toggle('invalid', Math.abs(conservationResidual) >= 0.0001);
+	store.add(
+		autorun(reader => {
+			const layout = model.layout.read(reader);
+			const conservationResidual = layout.scrollTop - layout.renderedViewport.start - layout.hiddenContentHeightAboveViewport;
+			equationValues.textContent = `${formatNumber(layout.scrollTop)} = ${formatNumber(layout.renderedViewport.start)} + ${formatNumber(layout.hiddenContentHeightAboveViewport)}`;
+			equationStatus.textContent = Math.abs(conservationResidual) < 0.0001 ? 'Invariant holds' : `Residual ${formatNumber(conservationResidual)}`;
+			equation.classList.toggle('invalid', Math.abs(conservationResidual) >= 0.0001);
 
-		templateLog.replaceChildren();
-		for (const binding of model.templateBindings.read(reader)) {
-			dom.append(templateLog, dom.$('li')).textContent = binding;
-		}
-
-		transitionLog.replaceChildren();
-		const transitions = model.transitions.read(reader);
-		for (const transition of transitions.toReversed()) {
-			const entry = dom.append(transitionLog, dom.$('li'));
-			entry.classList.toggle('invalid', Math.abs(transition.residual) >= 0.0001);
-			const action = dom.append(entry, dom.$('span.action'));
-			action.textContent = transition.action;
-			const values = dom.append(entry, dom.$('code'));
-			values.textContent = `Δscroll ${formatSigned(transition.scrollDelta)} = Δrendered ${formatSigned(transition.renderedDelta)} + Δhidden ${formatSigned(transition.hiddenDelta)} · residual ${formatSigned(transition.residual)}`;
-		}
-	}));
-
-	store.add(autorun(reader => {
-		const items = model.items.read(reader);
-		body.replaceChildren();
-		const tableRows = items.map(() => {
-			const row = dom.append(body, dom.$('tr'));
-			return {
-				row,
-				cells: Array.from({ length: 8 }, () => dom.append(row, dom.$('td'))),
-			};
-		});
-
-		reader.store.add(autorun(tableReader => {
-			const layout = model.layout.read(tableReader);
-			if (layout.items.length !== items.length) {
-				return;
+			templateLog.replaceChildren();
+			for (const binding of model.templateBindings.read(reader)) {
+				dom.append(templateLog, dom.$('li')).textContent = binding;
 			}
-			for (let index = 0; index < items.length; index++) {
-				const item = items[index];
-				const itemLayout = layout.items[index];
-				const cells = tableRows[index].cells;
-				const values = [
-					item.label,
-					formatRange(itemLayout.contentRange.start, itemLayout.contentRange.endExclusive),
-					formatRange(itemLayout.renderedRange.start, itemLayout.renderedRange.endExclusive),
-					formatNumber(itemLayout.maxScrollOffset),
-					formatNumber(itemLayout.scrollOffset),
-					formatNumber(item.actualScrollOffset.read(tableReader)),
-					item.templateId.read(tableReader) === undefined ? '—' : `#${item.templateId.read(tableReader)}`,
-					item.bindingPhase.read(tableReader),
-				];
-				for (let cellIndex = 0; cellIndex < cells.length; cellIndex++) {
-					cells[cellIndex].textContent = values[cellIndex];
-				}
-				tableRows[index].row.classList.toggle(
-					'desynchronized',
-					itemLayout.visibility === 'visible' && item.actualScrollOffset.read(tableReader) !== itemLayout.scrollOffset
-				);
+
+			transitionLog.replaceChildren();
+			const transitions = model.transitions.read(reader);
+			for (const transition of transitions.toReversed()) {
+				const entry = dom.append(transitionLog, dom.$('li'));
+				entry.classList.toggle('invalid', Math.abs(transition.residual) >= 0.0001);
+				const action = dom.append(entry, dom.$('span.action'));
+				action.textContent = transition.action;
+				const values = dom.append(entry, dom.$('code'));
+				values.textContent = `Δscroll ${formatSigned(transition.scrollDelta)} = Δrendered ${formatSigned(transition.renderedDelta)} + Δhidden ${formatSigned(transition.hiddenDelta)} · residual ${formatSigned(transition.residual)}`;
 			}
-		}));
-	}));
+		})
+	);
+
+	store.add(
+		autorun(reader => {
+			const items = model.items.read(reader);
+			body.replaceChildren();
+			const tableRows = items.map(() => {
+				const row = dom.append(body, dom.$('tr'));
+				return {
+					row,
+					cells: Array.from({ length: 8 }, () => dom.append(row, dom.$('td')))
+				};
+			});
+
+			reader.store.add(
+				autorun(tableReader => {
+					const layout = model.layout.read(tableReader);
+					if (layout.items.length !== items.length) {
+						return;
+					}
+					for (let index = 0; index < items.length; index++) {
+						const item = items[index];
+						const itemLayout = layout.items[index];
+						const cells = tableRows[index].cells;
+						const values = [
+							item.label,
+							formatRange(itemLayout.contentRange.start, itemLayout.contentRange.endExclusive),
+							formatRange(itemLayout.renderedRange.start, itemLayout.renderedRange.endExclusive),
+							formatNumber(itemLayout.maxScrollOffset),
+							formatNumber(itemLayout.scrollOffset),
+							formatNumber(item.actualScrollOffset.read(tableReader)),
+							item.templateId.read(tableReader) === undefined ? '—' : `#${item.templateId.read(tableReader)}`,
+							item.bindingPhase.read(tableReader)
+						];
+						for (let cellIndex = 0; cellIndex < cells.length; cellIndex++) {
+							cells[cellIndex].textContent = values[cellIndex];
+						}
+						tableRows[index].row.classList.toggle(
+							'desynchronized',
+							itemLayout.visibility === 'visible' && item.actualScrollOffset.read(tableReader) !== itemLayout.scrollOffset
+						);
+					}
+				})
+			);
+		})
+	);
 }
 
 function appendSectionHeading(container: HTMLElement, label: string): void {
 	dom.append(container, dom.$('h2')).textContent = label;
 }
 
-function appendNumberField(
-	container: HTMLElement,
-	label: string,
-	value: IObservable<number>,
-	onChange: (value: number) => void,
-	store: DisposableStore,
-): void {
+function appendNumberField(container: HTMLElement, label: string, value: IObservable<number>, onChange: (value: number) => void, store: DisposableStore): void {
 	const field = dom.append(container, dom.$('label.multi-diff-scroll-fixture-field'));
 	dom.append(field, dom.$('span')).textContent = label;
 	const input = dom.append(field, dom.$('input')) as HTMLInputElement;
 	input.type = 'number';
 	input.step = '1';
-	store.add(dom.addDisposableListener(input, dom.EventType.CHANGE, () => {
-		const newValue = Number(input.value);
-		if (Number.isFinite(newValue)) {
-			onChange(newValue);
-		}
-	}));
-	store.add(autorun(reader => {
-		const formattedValue = formatNumber(value.read(reader));
-		if (dom.getActiveElement() !== input) {
-			input.value = formattedValue;
-		}
-	}));
-	store.add(dom.addDisposableListener(input, dom.EventType.BLUR, () => {
-		input.value = formatNumber(value.get());
-	}));
+	store.add(
+		dom.addDisposableListener(input, dom.EventType.CHANGE, () => {
+			const newValue = Number(input.value);
+			if (Number.isFinite(newValue)) {
+				onChange(newValue);
+			}
+		})
+	);
+	store.add(
+		autorun(reader => {
+			const formattedValue = formatNumber(value.read(reader));
+			if (dom.getActiveElement() !== input) {
+				input.value = formattedValue;
+			}
+		})
+	);
+	store.add(
+		dom.addDisposableListener(input, dom.EventType.BLUR, () => {
+			input.value = formatNumber(value.get());
+		})
+	);
 }
 
-function appendButton(
-	container: HTMLElement,
-	label: string,
-	onClick: () => void,
-	store: DisposableStore,
-	secondary = false,
-): Button {
+function appendButton(container: HTMLElement, label: string, onClick: () => void, store: DisposableStore, secondary = false): Button {
 	const button = store.add(new Button(container, { ...buttonStyles, secondary, title: label }));
 	button.label = label;
 	store.add(button.onDidClick(onClick));

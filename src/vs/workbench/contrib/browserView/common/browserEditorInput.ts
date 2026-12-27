@@ -10,7 +10,15 @@ import { ThemeIcon } from '../../../../base/common/themables.js';
 import { URI } from '../../../../base/common/uri.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
 import { BrowserViewUri } from '../../../../platform/browserView/common/browserViewUri.js';
-import { BrowserViewSharingState, INavigateOptions, IBrowserEditorViewState, IBrowserViewSessionRequest, IBrowserViewWorkbenchService, BrowserViewEditorId, IBrowserViewModel } from './browserView.js';
+import {
+	BrowserViewSharingState,
+	INavigateOptions,
+	IBrowserEditorViewState,
+	IBrowserViewSessionRequest,
+	IBrowserViewWorkbenchService,
+	BrowserViewEditorId,
+	IBrowserViewModel
+} from './browserView.js';
 import { EditorInputCapabilities, GroupIdentifier, IEditorSerializer, IMoveResult, IUntypedEditorInput, Verbosity } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
@@ -23,7 +31,15 @@ import { IntegratedBrowserOpenSource, logBrowserOpen } from '../../../../platfor
 import { LRUCachedFunction } from '../../../../base/common/cache.js';
 import { Disposable, DisposableStore, IDisposable } from '../../../../base/common/lifecycle.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
-import { BrowserViewStorageScope, getBrowserViewPathComparer, IBrowserViewNetwork, isBrowserViewAssociatedResourceNavigation, remoteUrlToFileUrl, splitUrlSuffix, toBrowserViewSessionOptions } from '../../../../platform/browserView/common/browserView.js';
+import {
+	BrowserViewStorageScope,
+	getBrowserViewPathComparer,
+	IBrowserViewNetwork,
+	isBrowserViewAssociatedResourceNavigation,
+	remoteUrlToFileUrl,
+	splitUrlSuffix,
+	toBrowserViewSessionOptions
+} from '../../../../platform/browserView/common/browserView.js';
 
 const LOADING_SPINNER_SVG = (color: string | undefined) => `
 	<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
@@ -56,7 +72,7 @@ export function reviveBrowserEditorViewState(value: object | undefined): IBrowse
 		title: isString(state.title) ? state.title : undefined,
 		favicon: isString(state.favicon) ? state.favicon : undefined,
 		session: reviveBrowserViewSession(state.session),
-		...(state.isDefaultLinkOpen === true ? { isDefaultLinkOpen: true } : {}),
+		...(state.isDefaultLinkOpen === true ? { isDefaultLinkOpen: true } : {})
 	};
 }
 
@@ -102,7 +118,7 @@ function stripUrlQueryAndFragment(url: string): string {
 export class BrowserEditorInput extends EditorInput {
 	static readonly ID = 'workbench.editorinputs.browser';
 	static readonly EDITOR_ID = BrowserViewEditorId;
-	static readonly DEFAULT_LABEL = localize('browser.editorLabel', "Browser");
+	static readonly DEFAULT_LABEL = localize('browser.editorLabel', 'Browser');
 
 	private readonly _id: string;
 	private readonly _associatedResource: URI | undefined;
@@ -123,7 +139,7 @@ export class BrowserEditorInput extends EditorInput {
 		private _resolveModel: () => Promise<IBrowserViewModel>,
 		@IThemeService private readonly themeService: IThemeService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IBrowserViewWorkbenchService private readonly browserViewWorkbenchService: IBrowserViewWorkbenchService,
+		@IBrowserViewWorkbenchService private readonly browserViewWorkbenchService: IBrowserViewWorkbenchService
 	) {
 		super();
 		this._id = options.id;
@@ -144,24 +160,30 @@ export class BrowserEditorInput extends EditorInput {
 		this._model = model;
 
 		// Set up cleanup when the model is disposed
-		this._modelStore.add(this._model.onWillDispose(() => {
-			this._modelStore.clear();
-			this._model = undefined;
-		}));
+		this._modelStore.add(
+			this._model.onWillDispose(() => {
+				this._modelStore.clear();
+				this._model = undefined;
+			})
+		);
 
 		// Auto-close editor when webcontents closes
-		this._modelStore.add(this._model.onDidClose(() => {
-			this.dispose(true);
-		}));
+		this._modelStore.add(
+			this._model.onDidClose(() => {
+				this.dispose(true);
+			})
+		);
 
 		// Listen for label-relevant changes to fire onDidChangeLabel
 		this._modelStore.add(this._model.onDidChangeTitle(() => this._onDidChangeLabel.fire()));
 		this._modelStore.add(this._model.onDidChangeFavicon(() => this._onDidChangeLabel.fire()));
 		this._modelStore.add(this._model.onDidChangeLoadingState(() => this._onDidChangeLabel.fire()));
-		this._modelStore.add(this._model.onDidNavigate(() => {
-			this._initialData = { ...this._initialData, title: undefined, favicon: undefined };
-			this._onDidChangeLabel.fire();
-		}));
+		this._modelStore.add(
+			this._model.onDidNavigate(() => {
+				this._initialData = { ...this._initialData, title: undefined, favicon: undefined };
+				this._onDidChangeLabel.fire();
+			})
+		);
 
 		this._onDidChangeLabel.fire();
 		this._onDidResolveModel.fire(model);
@@ -206,7 +228,12 @@ export class BrowserEditorInput extends EditorInput {
 			return false;
 		}
 		const network = this.activeNetwork;
-		return isBrowserViewAssociatedResourceNavigation(this._associatedResource, target, network, getBrowserViewPathComparer(network && this.browserViewWorkbenchService.getNetworkFileSystem(network).caseSensitive));
+		return isBrowserViewAssociatedResourceNavigation(
+			this._associatedResource,
+			target,
+			network,
+			getBrowserViewPathComparer(network && this.browserViewWorkbenchService.getNetworkFileSystem(network).caseSensitive)
+		);
 	}
 
 	get url(): string | undefined {
@@ -243,7 +270,7 @@ export class BrowserEditorInput extends EditorInput {
 			this._initialData = {
 				id: this._id,
 				url: destination,
-				session: this._initialData.session,
+				session: this._initialData.session
 			};
 			this._onDidChangeLabel.fire();
 		}
@@ -307,7 +334,9 @@ export class BrowserEditorInput extends EditorInput {
 			return truncate(this.title!, MAX_TITLE_LENGTH);
 		}
 
-		const name = this._associatedResource ? basename(this._associatedResource) : this.url && this.getURLTitles.get(this.url)[Verbosity.SHORT] || BrowserEditorInput.DEFAULT_LABEL;
+		const name = this._associatedResource
+			? basename(this._associatedResource)
+			: (this.url && this.getURLTitles.get(this.url)[Verbosity.SHORT]) || BrowserEditorInput.DEFAULT_LABEL;
 		return truncate(name, MAX_TITLE_LENGTH);
 	}
 
@@ -335,7 +364,7 @@ export class BrowserEditorInput extends EditorInput {
 			get [Verbosity.SHORT]() {
 				if (_short === undefined) {
 					const parsed = URL.parse(url);
-					_short = parsed ? parsed.protocol === 'file:' ? parsed.pathname : parsed.host : stripUrlQueryAndFragment(url);
+					_short = parsed ? (parsed.protocol === 'file:' ? parsed.pathname : parsed.host) : stripUrlQueryAndFragment(url);
 				}
 				return _short;
 			},
@@ -357,7 +386,12 @@ export class BrowserEditorInput extends EditorInput {
 	}
 
 	override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {
-		if (this._associatedResource && !(otherInput instanceof EditorInput) && hasKey(otherInput, { resource: true }) && isEqual(this._associatedResource, otherInput.resource)) {
+		if (
+			this._associatedResource &&
+			!(otherInput instanceof EditorInput) &&
+			hasKey(otherInput, { resource: true }) &&
+			isEqual(this._associatedResource, otherInput.resource)
+		) {
 			return otherInput.options?.override === BrowserEditorInput.EDITOR_ID;
 		}
 
@@ -426,7 +460,7 @@ export class BrowserEditorInput extends EditorInput {
 					override: BrowserEditorInput.EDITOR_ID,
 					viewState: {
 						...this.getViewState(),
-						url: renamedUrl,
+						url: renamedUrl
 					}
 				}
 			}
@@ -436,7 +470,11 @@ export class BrowserEditorInput extends EditorInput {
 	override dispose(force?: boolean): void {
 		if (!force) {
 			let vetoed = false;
-			this._onBeforeDispose.fire({ veto: () => { vetoed = true; } });
+			this._onBeforeDispose.fire({
+				veto: () => {
+					vetoed = true;
+				}
+			});
 			if (vetoed) {
 				return;
 			}
@@ -450,7 +488,7 @@ export class BrowserEditorInput extends EditorInput {
 				url: this._model.url,
 				title: this._model.title,
 				favicon: this._model.favicon,
-				session: this._initialData.session,
+				session: this._initialData.session
 			};
 			this._model.dispose();
 			this._model = undefined;
@@ -461,7 +499,7 @@ export class BrowserEditorInput extends EditorInput {
 		return {
 			id: this._id,
 			associatedResource: this._associatedResource,
-			...this.getViewState(),
+			...this.getViewState()
 		};
 	}
 
@@ -470,7 +508,7 @@ export class BrowserEditorInput extends EditorInput {
 			url: this.url,
 			title: this.title,
 			favicon: this.favicon,
-			session: this.session,
+			session: this.session
 		};
 	}
 }
@@ -492,7 +530,7 @@ export class BrowserEditorSerializer implements IEditorSerializer {
 		try {
 			const data: IBrowserEditorInputData = JSON.parse(serializedEditor);
 			const { url, title, favicon, session } = reviveBrowserEditorViewState(data);
-			return instantiationService.invokeFunction((accessor) => {
+			return instantiationService.invokeFunction(accessor => {
 				const browserViewWorkbenchService = accessor.get(IBrowserViewWorkbenchService);
 				return browserViewWorkbenchService.getOrCreateLazy({
 					id: data.id,

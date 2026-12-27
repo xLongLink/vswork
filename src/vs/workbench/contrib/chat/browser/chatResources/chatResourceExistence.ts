@@ -21,7 +21,7 @@ export function observeChatResourceExists(fileService: IFileService, resource: U
 		let result = false;
 		try {
 			await fileService.activateProvider(resource.scheme);
-			result = fileService.hasProvider(resource) && await fileService.exists(resource);
+			result = fileService.hasProvider(resource) && (await fileService.exists(resource));
 		} catch {
 			result = false;
 		}
@@ -30,19 +30,23 @@ export function observeChatResourceExists(fileService: IFileService, resource: U
 		}
 	};
 	const watcher = store.add(new MutableDisposable());
-	const watch = () => watcher.value = fileService.hasProvider(resource) ? fileService.watch(resource) : undefined;
-	store.add(fileService.onDidFilesChange(e => {
-		if (e.affects(resource)) {
-			void refresh();
-		}
-	}));
+	const watch = () => (watcher.value = fileService.hasProvider(resource) ? fileService.watch(resource) : undefined);
+	store.add(
+		fileService.onDidFilesChange(e => {
+			if (e.affects(resource)) {
+				void refresh();
+			}
+		})
+	);
 	// A provider that registers late, such as an extension's, only reports changes to resources watched through it.
-	store.add(fileService.onDidChangeFileSystemProviderRegistrations(e => {
-		if (e.scheme === resource.scheme) {
-			watch();
-			void refresh();
-		}
-	}));
+	store.add(
+		fileService.onDidChangeFileSystemProviderRegistrations(e => {
+			if (e.scheme === resource.scheme) {
+				watch();
+				void refresh();
+			}
+		})
+	);
 	watch();
 	store.add(toDisposable(() => version++));
 	void refresh();

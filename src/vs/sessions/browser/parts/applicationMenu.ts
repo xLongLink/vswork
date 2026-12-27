@@ -32,7 +32,6 @@ export function canShowApplicationMenu(configurationService: IConfigurationServi
  * Agents window has no other menu bar. Its menus open beside the button.
  */
 class CompactMenubarControl extends CustomMenubarControl {
-
 	protected override get currentMenubarVisibility(): MenuBarVisibility {
 		return 'compact';
 	}
@@ -49,14 +48,13 @@ class CompactMenubarControl extends CustomMenubarControl {
  * to measure again what fits in the title bar.
  */
 export class ApplicationMenu extends Disposable {
-
 	constructor(
 		container: HTMLElement,
 		before: HTMLElement,
 		onDidChange: () => void,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -66,14 +64,16 @@ export class ApplicationMenu extends Disposable {
 		}
 
 		const enabled = observableConfigValue(SESSIONS_SHOW_APPLICATION_MENU_SETTING, true, configurationService);
-		this._register(autorun(reader => {
-			// The previous run's menu, if any, has been removed by now.
-			if (enabled.read(reader)) {
-				const element = container.insertBefore($('div.menubar'), before);
-				reader.store.add(toDisposable(() => element.remove()));
-				reader.store.add(instantiationService.createInstance(CompactMenubarControl)).create(element);
-			}
-			onDidChange();
-		}));
+		this._register(
+			autorun(reader => {
+				// The previous run's menu, if any, has been removed by now.
+				if (enabled.read(reader)) {
+					const element = container.insertBefore($('div.menubar'), before);
+					reader.store.add(toDisposable(() => element.remove()));
+					reader.store.add(instantiationService.createInstance(CompactMenubarControl)).create(element);
+				}
+				onDidChange();
+			})
+		);
 	}
 }

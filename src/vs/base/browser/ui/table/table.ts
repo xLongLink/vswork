@@ -24,16 +24,15 @@ export interface ITableVirtualDelegate<TRow> {
 	getHeight(row: TRow): number;
 }
 
-export interface ITableRenderer<TCell, TTemplateData> extends IListRenderer<TCell, TTemplateData> { }
+export interface ITableRenderer<TCell, TTemplateData> extends IListRenderer<TCell, TTemplateData> {}
 
-export interface ITableEvent<TRow> extends IListEvent<TRow> { }
-export interface ITableMouseEvent<TRow> extends IListMouseEvent<TRow> { }
-export interface ITableTouchEvent<TRow> extends IListTouchEvent<TRow> { }
-export interface ITableGestureEvent<TRow> extends IListGestureEvent<TRow> { }
-export interface ITableContextMenuEvent<TRow> extends IListContextMenuEvent<TRow> { }
+export interface ITableEvent<TRow> extends IListEvent<TRow> {}
+export interface ITableMouseEvent<TRow> extends IListMouseEvent<TRow> {}
+export interface ITableTouchEvent<TRow> extends IListTouchEvent<TRow> {}
+export interface ITableGestureEvent<TRow> extends IListGestureEvent<TRow> {}
+export interface ITableContextMenuEvent<TRow> extends IListContextMenuEvent<TRow> {}
 
 export class TableError extends Error {
-
 	constructor(user: string, message: string) {
 		super(`TableError [${user}] ${message}`);
 	}

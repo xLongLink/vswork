@@ -7,10 +7,43 @@ import assert from 'assert';
 import { createSandbox } from 'sinon';
 import { Action } from '../../../../../base/common/actions.js';
 import { DeferredPromise } from '../../../../../base/common/async.js';
-import { workbenchInstantiationService, registerTestEditor, TestFileEditorInput, TestEditorPart, TestServiceAccessor, ITestInstantiationService, workbenchTeardown, createEditorParts, TestEditorParts, TestLayoutService, TestMenuService } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	workbenchInstantiationService,
+	registerTestEditor,
+	TestFileEditorInput,
+	TestEditorPart,
+	TestServiceAccessor,
+	ITestInstantiationService,
+	workbenchTeardown,
+	createEditorParts,
+	TestEditorParts,
+	TestLayoutService,
+	TestMenuService
+} from '../../../../test/browser/workbenchTestServices.js';
 import { IMenu, IMenuService, MenuId } from '../../../../../platform/actions/common/actions.js';
-import { GroupDirection, GroupsOrder, MergeGroupMode, GroupOrientation, GroupLocation, isEditorGroup, IEditorGroupsService, GroupsArrangement, IEditorGroupContextKeyProvider, GroupActivationReason, IEditorGroupActivationEvent } from '../../common/editorGroupsService.js';
-import { CloseDirection, IEditorPartOptions, EditorsOrder, EditorInputCapabilities, GroupModelChangeKind, SideBySideEditor, IEditorFactoryRegistry, EditorExtensions } from '../../../../common/editor.js';
+import {
+	GroupDirection,
+	GroupsOrder,
+	MergeGroupMode,
+	GroupOrientation,
+	GroupLocation,
+	isEditorGroup,
+	IEditorGroupsService,
+	GroupsArrangement,
+	IEditorGroupContextKeyProvider,
+	GroupActivationReason,
+	IEditorGroupActivationEvent
+} from '../../common/editorGroupsService.js';
+import {
+	CloseDirection,
+	IEditorPartOptions,
+	EditorsOrder,
+	EditorInputCapabilities,
+	GroupModelChangeKind,
+	SideBySideEditor,
+	IEditorFactoryRegistry,
+	EditorExtensions
+} from '../../../../common/editor.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { SyncDescriptor } from '../../../../../platform/instantiation/common/descriptors.js';
 import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
@@ -32,7 +65,6 @@ import { ActiveEditorContext } from '../../../../common/contextkeys.js';
 import { errorHandler, setUnexpectedErrorHandler } from '../../../../../base/common/errors.js';
 
 suite('EditorGroupsService', () => {
-
 	const TEST_EDITOR_ID = 'MyFileEditorForEditorGroupService';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForEditorGroupService';
 
@@ -41,7 +73,9 @@ suite('EditorGroupsService', () => {
 	let testLocalInstantiationService: ITestInstantiationService | undefined = undefined;
 
 	setup(() => {
-		disposables.add(registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID));
+		disposables.add(
+			registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID)
+		);
 	});
 
 	teardown(async () => {
@@ -53,7 +87,9 @@ suite('EditorGroupsService', () => {
 		disposables.clear();
 	});
 
-	async function createParts(instantiationService = workbenchInstantiationService(undefined, disposables)): Promise<[TestEditorParts, TestInstantiationService]> {
+	async function createParts(
+		instantiationService = workbenchInstantiationService(undefined, disposables)
+	): Promise<[TestEditorParts, TestInstantiationService]> {
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -112,7 +148,7 @@ suite('EditorGroupsService', () => {
 				return {
 					actions: Array.from(toolbar.querySelectorAll('.action-label'), action => action.getAttribute('aria-label')),
 					layout: Array.from(group.element.querySelectorAll('.editor-layout-actions .action-label'), action => action.getAttribute('aria-label')),
-					inert: toolbar.inert,
+					inert: toolbar.inert
 				};
 			}
 		};
@@ -122,13 +158,15 @@ suite('EditorGroupsService', () => {
 		const started = new DeferredPromise<void>();
 		const resolved = new DeferredPromise<void>();
 		disposables.add(toDisposable(() => resolved.complete()));
-		const input = disposables.add(new class extends TestFileEditorInput {
-			override async resolve() {
-				started.complete();
-				await resolved.p;
-				return null;
-			}
-		}(URI.file(`/toolbar/${name}`), TEST_EDITOR_INPUT_ID));
+		const input = disposables.add(
+			new (class extends TestFileEditorInput {
+				override async resolve() {
+					started.complete();
+					await resolved.p;
+					return null;
+				}
+			})(URI.file(`/toolbar/${name}`), TEST_EDITOR_INPUT_ID)
+		);
 		return { input, started: started.p, resolved };
 	}
 
@@ -139,11 +177,14 @@ suite('EditorGroupsService', () => {
 		const pending = toolbar.snapshot().inert;
 		await opening;
 
-		assert.deepStrictEqual({
-			pending,
-			ready: toolbar.snapshot().inert,
-			retainedAction: toolbar.group.element.querySelector('.editor-actions .action-label') === firstAction
-		}, { pending: false, ready: false, retainedAction: true });
+		assert.deepStrictEqual(
+			{
+				pending,
+				ready: toolbar.snapshot().inert,
+				retainedAction: toolbar.group.element.querySelector('.editor-actions .action-label') === firstAction
+			},
+			{ pending: false, ready: false, retainedAction: true }
+		);
 	});
 
 	test('editor toolbar changes once when the replacement editor is ready', async () => {
@@ -159,11 +200,14 @@ suite('EditorGroupsService', () => {
 		const ready = toolbar.snapshot();
 		toolbar.setActions(false);
 
-		assert.deepStrictEqual({ loading, ready, liveUpdate: toolbar.snapshot() }, {
-			loading: { actions: ['Old One', 'Old Two'], layout: ['Old Layout'], inert: true },
-			ready: { actions: ['New Action'], layout: ['New Layout'], inert: false },
-			liveUpdate: { actions: ['Old One', 'Old Two'], layout: ['Old Layout'], inert: false },
-		});
+		assert.deepStrictEqual(
+			{ loading, ready, liveUpdate: toolbar.snapshot() },
+			{
+				loading: { actions: ['Old One', 'Old Two'], layout: ['Old Layout'], inert: true },
+				ready: { actions: ['New Action'], layout: ['New Layout'], inert: false },
+				liveUpdate: { actions: ['Old One', 'Old Two'], layout: ['Old Layout'], inert: false }
+			}
+		);
 	});
 
 	test('editor toolbar stays unchanged when reusing the current side-by-side editor', async () => {
@@ -177,11 +221,14 @@ suite('EditorGroupsService', () => {
 		const pending = toolbar.snapshot().inert;
 		await opening;
 
-		assert.deepStrictEqual({
-			pending,
-			retainedEditor: toolbar.group.activeEditor === sideBySide,
-			retainedAction: toolbar.group.element.querySelector('.editor-actions .action-label') === firstAction
-		}, { pending: false, retainedEditor: true, retainedAction: true });
+		assert.deepStrictEqual(
+			{
+				pending,
+				retainedEditor: toolbar.group.activeEditor === sideBySide,
+				retainedAction: toolbar.group.element.querySelector('.editor-actions .action-label') === firstAction
+			},
+			{ pending: false, retainedEditor: true, retainedAction: true }
+		);
 	});
 
 	test('editor toolbar ignores superseded editor completion in either order', async () => {
@@ -215,7 +262,7 @@ suite('EditorGroupsService', () => {
 			{ actions: ['Old One', 'Old Two'], layout: ['Old Layout'], inert: true },
 			{ actions: ['New Action'], layout: ['New Layout'], inert: false },
 			{ actions: ['New Action'], layout: ['New Layout'], inert: false },
-			{ actions: ['New Action'], layout: ['New Layout'], inert: false },
+			{ actions: ['New Action'], layout: ['New Layout'], inert: false }
 		]);
 	});
 
@@ -230,10 +277,13 @@ suite('EditorGroupsService', () => {
 		await opening;
 		toolbar.setActions(true);
 
-		assert.deepStrictEqual({ loading, recovered: toolbar.snapshot() }, {
-			loading: { actions: ['Old One', 'Old Two'], layout: ['Old Layout'], inert: true },
-			recovered: { actions: ['New Action'], layout: ['New Layout'], inert: false },
-		});
+		assert.deepStrictEqual(
+			{ loading, recovered: toolbar.snapshot() },
+			{
+				loading: { actions: ['Old One', 'Old Two'], layout: ['Old Layout'], inert: true },
+				recovered: { actions: ['New Action'], layout: ['New Layout'], inert: false }
+			}
+		);
 	});
 
 	test('editor toolbar refreshes a tabs control recreated during opening', async () => {
@@ -247,14 +297,20 @@ suite('EditorGroupsService', () => {
 		await incoming.resolved.complete();
 		await opening;
 
-		assert.deepStrictEqual({ loading, ready: toolbar.snapshot() }, {
-			loading: { actions: [], layout: [], inert: true },
-			ready: { actions: ['New Action'], layout: ['New Layout'], inert: false },
-		});
+		assert.deepStrictEqual(
+			{ loading, ready: toolbar.snapshot() },
+			{
+				loading: { actions: [], layout: [], inert: true },
+				ready: { actions: ['New Action'], layout: ['New Layout'], inert: false }
+			}
+		);
 	});
 
 	test('groups basics', async function () {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		const [part] = await createPart(instantiationService);
 
 		let activeGroupModelChangeCounter = 0;
@@ -336,9 +392,11 @@ suite('EditorGroupsService', () => {
 
 		const downGroup = part.addGroup(rightGroup, GroupDirection.DOWN);
 		let didDispose = false;
-		disposables.add(downGroup.onWillDispose(() => {
-			didDispose = true;
-		}));
+		disposables.add(
+			downGroup.onWillDispose(() => {
+				didDispose = true;
+			})
+		);
 		assert.strictEqual(groupAddedCounter, 2);
 		assert.strictEqual(part.groups.length, 3);
 		assert.ok(part.activeGroup === rightGroup);
@@ -410,7 +468,10 @@ suite('EditorGroupsService', () => {
 	});
 
 	test('sideGroup', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		const [part] = await createPart(instantiationService);
 
 		const rootGroup = part.activeGroup;
@@ -429,14 +490,20 @@ suite('EditorGroupsService', () => {
 	});
 
 	test('main part shows the new tab button of its menu in the tab bar of its groups', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		const requestedMenus: MenuId[] = [];
-		instantiationService.stub(IMenuService, new class extends TestMenuService {
-			override createMenu(id: MenuId, contextKeyService: IContextKeyService): IMenu {
-				requestedMenus.push(id);
-				return super.createMenu(id, contextKeyService);
-			}
-		});
+		instantiationService.stub(
+			IMenuService,
+			new (class extends TestMenuService {
+				override createMenu(id: MenuId, contextKeyService: IContextKeyService): IMenu {
+					requestedMenus.push(id);
+					return super.createMenu(id, contextKeyService);
+				}
+			})()
+		);
 		const [part] = await createPart(instantiationService);
 		part.addGroup(part.activeGroup, GroupDirection.RIGHT);
 		const requested = requestedMenus.filter(id => id === MenuId.EditorTabsBarAddTab).length;
@@ -444,12 +511,15 @@ suite('EditorGroupsService', () => {
 		const shown = part.element.querySelectorAll('.tabs-bar-add-tab').length;
 		disposables.add(part.enforcePartOptions({ showTabs: 'single' }));
 
-		assert.deepStrictEqual({
-			requested,
-			shown,
-			requestedInSingleTabMode: requestedMenus.filter(id => id === MenuId.EditorTabsBarAddTab).length - requested,
-			shownInSingleTabMode: part.element.querySelectorAll('.tabs-bar-add-tab').length,
-		}, { requested: 2, shown: 0, requestedInSingleTabMode: 2, shownInSingleTabMode: 0 });
+		assert.deepStrictEqual(
+			{
+				requested,
+				shown,
+				requestedInSingleTabMode: requestedMenus.filter(id => id === MenuId.EditorTabsBarAddTab).length - requested,
+				shownInSingleTabMode: part.element.querySelectorAll('.tabs-bar-add-tab').length
+			},
+			{ requested: 2, shown: 0, requestedInSingleTabMode: 2, shownInSingleTabMode: 0 }
+		);
 	});
 
 	test('save & restore state', async function () {
@@ -677,10 +747,12 @@ suite('EditorGroupsService', () => {
 
 		let oldOptions!: IEditorPartOptions;
 		let newOptions!: IEditorPartOptions;
-		disposables.add(part.onDidChangeEditorPartOptions(event => {
-			oldOptions = event.oldPartOptions;
-			newOptions = event.newPartOptions;
-		}));
+		disposables.add(
+			part.onDidChangeEditorPartOptions(event => {
+				oldOptions = event.oldPartOptions;
+				newOptions = event.newPartOptions;
+			})
+		);
 
 		const currentOptions = part.partOptions;
 		assert.ok(currentOptions);
@@ -839,10 +911,7 @@ suite('EditorGroupsService', () => {
 		const input = createTestFileEditorInput(URI.file('foo/bar'), TEST_EDITOR_INPUT_ID);
 		const inputInactive = createTestFileEditorInput(URI.file('foo/bar/inactive'), TEST_EDITOR_INPUT_ID);
 
-		await group.openEditors([
-			{ editor: input, options: { pinned: true } },
-			{ editor: inputInactive }
-		]);
+		await group.openEditors([{ editor: input, options: { pinned: true } }, { editor: inputInactive }]);
 
 		assert.strictEqual(group.count, 2);
 		assert.strictEqual(group.getEditorByIndex(0), input);
@@ -967,11 +1036,7 @@ suite('EditorGroupsService', () => {
 		const input2 = createTestFileEditorInput(URI.file('foo/bar2'), TEST_EDITOR_INPUT_ID);
 		const input3 = createTestFileEditorInput(URI.file('foo/bar3'), TEST_EDITOR_INPUT_ID);
 
-		await group.openEditors([
-			{ editor: input1, options: { pinned: true } },
-			{ editor: input2, options: { pinned: true } },
-			{ editor: input3 }
-		]);
+		await group.openEditors([{ editor: input1, options: { pinned: true } }, { editor: input2, options: { pinned: true } }, { editor: input3 }]);
 
 		assert.strictEqual(group.count, 3);
 		assert.strictEqual(group.getEditorByIndex(0), input1);
@@ -1051,11 +1116,7 @@ suite('EditorGroupsService', () => {
 		const input2 = createTestFileEditorInput(URI.file('foo/bar2'), TEST_EDITOR_INPUT_ID);
 		const input3 = createTestFileEditorInput(URI.file('foo/bar3'), TEST_EDITOR_INPUT_ID);
 
-		await group.openEditors([
-			{ editor: input1, options: { pinned: true } },
-			{ editor: input2, options: { pinned: true } },
-			{ editor: input3 }
-		]);
+		await group.openEditors([{ editor: input1, options: { pinned: true } }, { editor: input2, options: { pinned: true } }, { editor: input3 }]);
 
 		assert.strictEqual(group.count, 3);
 		assert.strictEqual(group.getEditorByIndex(0), input1);
@@ -1106,11 +1167,7 @@ suite('EditorGroupsService', () => {
 		const input2 = createTestFileEditorInput(URI.file('foo/bar2'), TEST_EDITOR_INPUT_ID);
 		const input3 = createTestFileEditorInput(URI.file('foo/bar3'), TEST_EDITOR_INPUT_ID);
 
-		await group.openEditors([
-			{ editor: input1, options: { pinned: true } },
-			{ editor: input2, options: { pinned: true } },
-			{ editor: input3 }
-		]);
+		await group.openEditors([{ editor: input1, options: { pinned: true } }, { editor: input2, options: { pinned: true } }, { editor: input3 }]);
 
 		assert.strictEqual(group.count, 3);
 		assert.strictEqual(group.getEditorByIndex(0), input1);
@@ -1165,11 +1222,7 @@ suite('EditorGroupsService', () => {
 		const input2 = createTestFileEditorInput(URI.file('foo/bar2'), TEST_EDITOR_INPUT_ID);
 		const input3 = createTestFileEditorInput(URI.file('foo/bar3'), TEST_EDITOR_INPUT_ID);
 
-		await group.openEditors([
-			{ editor: input1, options: { pinned: true } },
-			{ editor: input2, options: { pinned: true } },
-			{ editor: input3 }
-		]);
+		await group.openEditors([{ editor: input1, options: { pinned: true } }, { editor: input2, options: { pinned: true } }, { editor: input3 }]);
 
 		assert.strictEqual(group.count, 3);
 		assert.strictEqual(group.getEditorByIndex(0), input1);
@@ -1224,10 +1277,7 @@ suite('EditorGroupsService', () => {
 		const input = createTestFileEditorInput(URI.file('foo/bar'), TEST_EDITOR_INPUT_ID);
 		const inputInactive = createTestFileEditorInput(URI.file('foo/bar/inactive'), TEST_EDITOR_INPUT_ID);
 
-		await group.openEditors([
-			{ editor: input, options: { pinned: true } },
-			{ editor: inputInactive }
-		]);
+		await group.openEditors([{ editor: input, options: { pinned: true } }, { editor: inputInactive }]);
 
 		assert.strictEqual(group.count, 2);
 		assert.strictEqual(group.getEditorByIndex(0), input);
@@ -1277,10 +1327,7 @@ suite('EditorGroupsService', () => {
 		const input = createTestFileEditorInput(URI.file('foo/bar'), TEST_EDITOR_INPUT_ID);
 		const inputInactive = createTestFileEditorInput(URI.file('foo/bar/inactive'), TEST_EDITOR_INPUT_ID);
 
-		await group.openEditors([
-			{ editor: input, options: { pinned: true, sticky: true } },
-			{ editor: inputInactive }
-		]);
+		await group.openEditors([{ editor: input, options: { pinned: true, sticky: true } }, { editor: inputInactive }]);
 
 		assert.strictEqual(group.count, 2);
 		assert.strictEqual(group.stickyCount, 1);
@@ -1401,7 +1448,11 @@ suite('EditorGroupsService', () => {
 		const input2 = createTestFileEditorInput(URI.file('foo/bar2'), TEST_EDITOR_INPUT_ID);
 		const input3 = createTestFileEditorInput(URI.file('foo/bar3'), TEST_EDITOR_INPUT_ID);
 
-		await group.openEditors([{ editor: input1, options: { pinned: true } }, { editor: input2, options: { pinned: true } }, { editor: input3, options: { pinned: true } }]);
+		await group.openEditors([
+			{ editor: input1, options: { pinned: true } },
+			{ editor: input2, options: { pinned: true } },
+			{ editor: input3, options: { pinned: true } }
+		]);
 		assert.strictEqual(group.getEditorByIndex(0), input1);
 		assert.strictEqual(group.getEditorByIndex(1), input2);
 		assert.strictEqual(group.getEditorByIndex(2), input3);
@@ -1446,7 +1497,11 @@ suite('EditorGroupsService', () => {
 		const input2 = createTestFileEditorInput(URI.file('foo/bar2'), TEST_EDITOR_INPUT_ID);
 		const input3 = createTestFileEditorInput(URI.file('foo/bar3'), TEST_EDITOR_INPUT_ID);
 
-		await group.openEditors([{ editor: input1, options: { pinned: true } }, { editor: input2, options: { pinned: true } }, { editor: input3, options: { pinned: true } }]);
+		await group.openEditors([
+			{ editor: input1, options: { pinned: true } },
+			{ editor: input2, options: { pinned: true } },
+			{ editor: input3, options: { pinned: true } }
+		]);
 		assert.strictEqual(group.getEditorByIndex(0), input1);
 		assert.strictEqual(group.getEditorByIndex(1), input2);
 		assert.strictEqual(group.getEditorByIndex(2), input3);
@@ -1714,12 +1769,20 @@ suite('EditorGroupsService', () => {
 
 		const merged = part.applyLayout({ groups: [{}], orientation: GroupOrientation.HORIZONTAL });
 
-		assert.deepStrictEqual({ split, merged, groups: part.getGroups(GroupsOrder.GRID_APPEARANCE).map(group => group.editors.map(editor => editor.resource?.path)), gridGroups: part.getLayout().groups.length }, {
-			split: true,
-			merged: false,
-			groups: [[], ['/foo/movable'], ['/foo/unmovable']],
-			gridGroups: 3,
-		});
+		assert.deepStrictEqual(
+			{
+				split,
+				merged,
+				groups: part.getGroups(GroupsOrder.GRID_APPEARANCE).map(group => group.editors.map(editor => editor.resource?.path)),
+				gridGroups: part.getLayout().groups.length
+			},
+			{
+				split: true,
+				merged: false,
+				groups: [[], ['/foo/movable'], ['/foo/unmovable']],
+				gridGroups: 3
+			}
+		);
 	});
 
 	test('getLayout', async function () {
@@ -1749,14 +1812,25 @@ suite('EditorGroupsService', () => {
 		let floating = true;
 		let compact = false;
 		let neighborVisible = true;
-		const layoutService = new class extends TestLayoutService {
-			override isFloatingPanelsEnabled(): boolean { return floating; }
-			override isModernUICompact(): boolean { return compact; }
-			override getPanelPosition(): Position { return Position.LEFT; }
-			override isVisible(part: Parts): boolean {
-				return part === Parts.EDITOR_PART || part === Parts.TITLEBAR_PART || part === Parts.STATUSBAR_PART || (part === Parts.PANEL_PART && neighborVisible);
+		const layoutService = new (class extends TestLayoutService {
+			override isFloatingPanelsEnabled(): boolean {
+				return floating;
 			}
-		};
+			override isModernUICompact(): boolean {
+				return compact;
+			}
+			override getPanelPosition(): Position {
+				return Position.LEFT;
+			}
+			override isVisible(part: Parts): boolean {
+				return (
+					part === Parts.EDITOR_PART ||
+					part === Parts.TITLEBAR_PART ||
+					part === Parts.STATUSBAR_PART ||
+					(part === Parts.PANEL_PART && neighborVisible)
+				);
+			}
+		})();
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IWorkbenchLayoutService, layoutService);
 		const [part] = await createPart(instantiationService);
@@ -1766,7 +1840,7 @@ suite('EditorGroupsService', () => {
 			return {
 				width: part.contentDimension.width,
 				height: part.contentDimension.height,
-				outerLeft: part.element.classList.contains('floating-editor-outer-left'),
+				outerLeft: part.element.classList.contains('floating-editor-outer-left')
 			};
 		};
 		const defaultDensity = measure();
@@ -1783,14 +1857,17 @@ suite('EditorGroupsService', () => {
 		floating = false;
 		const classic = measure();
 
-		assert.deepStrictEqual({ defaultDensity, compactShared, compactOuter, fractionalBorder, restoredDefault, classic }, {
-			defaultDensity: { width: 490, height: 294, outerLeft: false },
-			compactShared: { width: 499, height: 298, outerLeft: false },
-			compactOuter: { width: 498, height: 298, outerLeft: true },
-			fractionalBorder: { width: 499.2, height: 298.4, outerLeft: false },
-			restoredDefault: { width: 490, height: 294, outerLeft: false },
-			classic: { width: 500, height: 300, outerLeft: false },
-		});
+		assert.deepStrictEqual(
+			{ defaultDensity, compactShared, compactOuter, fractionalBorder, restoredDefault, classic },
+			{
+				defaultDensity: { width: 490, height: 294, outerLeft: false },
+				compactShared: { width: 499, height: 298, outerLeft: false },
+				compactOuter: { width: 498, height: 298, outerLeft: true },
+				fractionalBorder: { width: 499.2, height: 298.4, outerLeft: false },
+				restoredDefault: { width: 490, height: 294, outerLeft: false },
+				classic: { width: 500, height: 300, outerLeft: false }
+			}
+		);
 	});
 
 	test('centeredLayout', async function () {
@@ -2279,7 +2356,7 @@ suite('EditorGroupsService', () => {
 		const sizeRightBottomGroup = part.getSize(rightBottomGroup);
 
 		let maximizedValue;
-		const maxiizeGroupEventDisposable = part.onDidChangeGroupMaximized((maximized) => {
+		const maxiizeGroupEventDisposable = part.onDidChangeGroupMaximized(maximized => {
 			maximizedValue = maximized;
 		});
 
@@ -2520,7 +2597,10 @@ suite('EditorGroupsService', () => {
 			sandbox.restore();
 		}
 
-		assert.deepStrictEqual(part.groups.flatMap(group => group.editors), [input]);
+		assert.deepStrictEqual(
+			part.groups.flatMap(group => group.editors),
+			[input]
+		);
 		assert.strictEqual(input.isDisposed(), false);
 	});
 
@@ -2564,7 +2644,10 @@ suite('EditorGroupsService', () => {
 		const disposables = new DisposableStore();
 
 		// Instantiate workbench and setup initial state
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		const rootContextKeyService = instantiationService.get(IContextKeyService);
 
 		const [parts] = await createParts(instantiationService);
@@ -2583,7 +2666,7 @@ suite('EditorGroupsService', () => {
 		const rawContextKey = new RawContextKey<number>('testContextKey', parts.activeGroup.id);
 		const contextKeyProvider: IEditorGroupContextKeyProvider<number> = {
 			contextKey: rawContextKey,
-			getGroupContextKeyValue: (group) => group.id
+			getGroupContextKeyValue: group => group.id
 		};
 		disposables.add(parts.registerContextKeyProvider(contextKeyProvider));
 
@@ -2626,14 +2709,19 @@ suite('EditorGroupsService', () => {
 
 	test('group context keys follow a group restored with the id of the group it replaces', async function () {
 		const disposables = new DisposableStore();
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		const parts = await createEditorParts(instantiationService, disposables);
 
 		const providerContextKey = new RawContextKey<string>('restoredGroupProviderKey', '');
-		disposables.add(parts.registerContextKeyProvider({
-			contextKey: providerContextKey,
-			getGroupContextKeyValue: group => `group-${group.id}`
-		}));
+		disposables.add(
+			parts.registerContextKeyProvider({
+				contextKey: providerContextKey,
+				getGroupContextKeyValue: group => `group-${group.id}`
+			})
+		);
 
 		await parts.activeGroup.openEditor(createTestFileEditorInput(URI.file('foo/bar'), TEST_EDITOR_INPUT_ID), { pinned: true });
 		const groupBefore = parts.activeGroup;
@@ -2642,12 +2730,15 @@ suite('EditorGroupsService', () => {
 		const groupAfter = parts.activeGroup;
 		await groupAfter.openEditor(createTestFileEditorInput(URI.file('foo/bar2'), TEST_EDITOR_INPUT_ID), { pinned: true });
 
-		assert.deepStrictEqual({
-			replaced: groupAfter !== groupBefore,
-			sameId: groupAfter.id === groupBefore.id,
-			activeEditor: groupAfter.scopedContextKeyService.getContextKeyValue(ActiveEditorContext.key),
-			providerKey: groupAfter.scopedContextKeyService.getContextKeyValue(providerContextKey.key),
-		}, { replaced: true, sameId: true, activeEditor: TEST_EDITOR_ID, providerKey: `group-${groupAfter.id}` });
+		assert.deepStrictEqual(
+			{
+				replaced: groupAfter !== groupBefore,
+				sameId: groupAfter.id === groupBefore.id,
+				activeEditor: groupAfter.scopedContextKeyService.getContextKeyValue(ActiveEditorContext.key),
+				providerKey: groupAfter.scopedContextKeyService.getContextKeyValue(providerContextKey.key)
+			},
+			{ replaced: true, sameId: true, activeEditor: TEST_EDITOR_ID, providerKey: `group-${groupAfter.id}` }
+		);
 
 		await groupAfter.closeAllEditors();
 		disposables.dispose();
@@ -2657,7 +2748,10 @@ suite('EditorGroupsService', () => {
 		const disposables = new DisposableStore();
 
 		// Instantiate workbench and setup initial state
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		const rootContextKeyService = instantiationService.get(IContextKeyService);
 
 		const parts = await createEditorParts(instantiationService, disposables);
@@ -2678,7 +2772,7 @@ suite('EditorGroupsService', () => {
 		const rawContextKey = new RawContextKey<number>('testContextKey', parts.activeGroup.id);
 		const contextKeyProvider: IEditorGroupContextKeyProvider<number> = {
 			contextKey: rawContextKey,
-			getGroupContextKeyValue: (group) => group.id + offset,
+			getGroupContextKeyValue: group => group.id + offset,
 			onDidChange: _onDidChange.event
 		};
 		disposables.add(parts.registerContextKeyProvider(contextKeyProvider));
@@ -2711,7 +2805,10 @@ suite('EditorGroupsService', () => {
 		const disposables = new DisposableStore();
 
 		// Instantiate workbench and setup initial state
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		const rootContextKeyService = instantiationService.get(IContextKeyService);
 
 		const parts = await createEditorParts(instantiationService, disposables);
@@ -2728,7 +2825,7 @@ suite('EditorGroupsService', () => {
 		const rawContextKey = new RawContextKey<string>('testContextKey', input1.resource.toString());
 		const contextKeyProvider: IEditorGroupContextKeyProvider<string> = {
 			contextKey: rawContextKey,
-			getGroupContextKeyValue: (group) => group.activeEditor?.resource?.toString() ?? '',
+			getGroupContextKeyValue: group => group.activeEditor?.resource?.toString() ?? ''
 		};
 		disposables.add(parts.registerContextKeyProvider(contextKeyProvider));
 

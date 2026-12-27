@@ -12,20 +12,20 @@ const enum State {
 	Disabled = 'disabled',
 	OnlyWithFlag = 'onlyWithFlag',
 	Smart = 'smart',
-	Always = 'always',
+	Always = 'always'
 }
 const TEXT_STATUSBAR_LABEL = {
 	[State.Disabled]: vscode.l10n.t('Auto Attach: Disabled'),
 	[State.Always]: vscode.l10n.t('Auto Attach: Always'),
 	[State.Smart]: vscode.l10n.t('Auto Attach: Smart'),
-	[State.OnlyWithFlag]: vscode.l10n.t('Auto Attach: With Flag'),
+	[State.OnlyWithFlag]: vscode.l10n.t('Auto Attach: With Flag')
 };
 
 const TEXT_STATE_LABEL = {
 	[State.Disabled]: vscode.l10n.t('Disabled'),
 	[State.Always]: vscode.l10n.t('Always'),
 	[State.Smart]: vscode.l10n.t('Smart'),
-	[State.OnlyWithFlag]: vscode.l10n.t('Only With Flag'),
+	[State.OnlyWithFlag]: vscode.l10n.t('Only With Flag')
 };
 const TEXT_STATE_DESCRIPTION = {
 	[State.Disabled]: vscode.l10n.t('Auto attach is disabled and not shown in status bar'),
@@ -50,10 +50,7 @@ const SETTING_STATE = 'autoAttachFilter';
 /**
  * settings that, when changed, should cause us to refresh the state vars
  */
-const SETTINGS_CAUSE_REFRESH = new Set(
-	['autoAttachSmartPattern', SETTING_STATE].map(s => `${SETTING_SECTION}.${s}`),
-);
-
+const SETTINGS_CAUSE_REFRESH = new Set(['autoAttachSmartPattern', SETTING_STATE].map(s => `${SETTING_SECTION}.${s}`));
 
 let currentState: Promise<{ context: vscode.ExtensionContext; state: State | null }>;
 let statusItem: vscode.StatusBarItem | undefined; // and there is no status bar item
@@ -63,21 +60,16 @@ let isTemporarilyDisabled = false; // whether the auto attach server is disabled
 export function activate(context: vscode.ExtensionContext): void {
 	currentState = Promise.resolve({ context, state: null });
 
-	context.subscriptions.push(
-		vscode.commands.registerCommand(TOGGLE_COMMAND, toggleAutoAttachSetting.bind(null, context)),
-	);
+	context.subscriptions.push(vscode.commands.registerCommand(TOGGLE_COMMAND, toggleAutoAttachSetting.bind(null, context)));
 
 	context.subscriptions.push(
 		vscode.workspace.onDidChangeConfiguration(e => {
 			// Whenever a setting is changed, disable auto attach, and re-enable
 			// it (if necessary) to refresh variables.
-			if (
-				e.affectsConfiguration(`${SETTING_SECTION}.${SETTING_STATE}`) ||
-				[...SETTINGS_CAUSE_REFRESH].some(setting => e.affectsConfiguration(setting))
-			) {
+			if (e.affectsConfiguration(`${SETTING_SECTION}.${SETTING_STATE}`) || [...SETTINGS_CAUSE_REFRESH].some(setting => e.affectsConfiguration(setting))) {
 				refreshAutoAttachVars();
 			}
-		}),
+		})
 	);
 
 	updateAutoAttach(readCurrentState());
@@ -121,28 +113,26 @@ async function toggleAutoAttachSetting(context: vscode.ExtensionContext, scope?:
 		state,
 		label: TEXT_STATE_LABEL[state],
 		description: TEXT_STATE_DESCRIPTION[state],
-		alwaysShow: true,
+		alwaysShow: true
 	}));
 
 	if (current !== State.Disabled) {
 		items.unshift({
 			setTempDisabled: !isTemporarilyDisabled,
 			label: isTemporarilyDisabled ? TEXT_TEMP_ENABLE : TEXT_TEMP_DISABLE,
-			alwaysShow: true,
+			alwaysShow: true
 		});
 	}
 
 	quickPick.items = items;
-	quickPick.activeItems = isTemporarilyDisabled
-		? [items[0]]
-		: quickPick.items.filter(i => 'state' in i && i.state === current);
+	quickPick.activeItems = isTemporarilyDisabled ? [items[0]] : quickPick.items.filter(i => 'state' in i && i.state === current);
 	quickPick.title = TEXT_TOGGLE_TITLE;
 	quickPick.placeholder = isGlobalScope ? TEXT_TOGGLE_GLOBAL : TEXT_TOGGLE_WORKSPACE;
 	quickPick.buttons = [
 		{
 			iconPath: new vscode.ThemeIcon(isGlobalScope ? 'folder' : 'globe'),
-			tooltip: isGlobalScope ? TEXT_TOGGLE_WORKSPACE : TEXT_TOGGLE_GLOBAL,
-		},
+			tooltip: isGlobalScope ? TEXT_TOGGLE_WORKSPACE : TEXT_TOGGLE_GLOBAL
+		}
 	];
 
 	quickPick.show();
@@ -152,9 +142,7 @@ async function toggleAutoAttachSetting(context: vscode.ExtensionContext, scope?:
 		quickPick.onDidHide(() => resolve(undefined));
 		quickPick.onDidTriggerButton(() => {
 			resolve({
-				scope: isGlobalScope
-					? vscode.ConfigurationTarget.Workspace
-					: vscode.ConfigurationTarget.Global,
+				scope: isGlobalScope ? vscode.ConfigurationTarget.Workspace : vscode.ConfigurationTarget.Global
 			});
 		});
 	});
@@ -195,7 +183,7 @@ function readCurrentState(): State {
 }
 
 async function clearJsDebugAttachState(context: vscode.ExtensionContext) {
-	if (server || await context.workspaceState.get(STORAGE_IPC)) {
+	if (server || (await context.workspaceState.get(STORAGE_IPC))) {
 		await context.workspaceState.update(STORAGE_IPC, undefined);
 		await vscode.commands.executeCommand('extension.js-debug.clearAutoAttachVariables');
 		await destroyAttachServer();
@@ -259,10 +247,7 @@ const createServerInstance = (ipcAddress: string) =>
 				data.push(chunk.slice(0, -1));
 
 				try {
-					await vscode.commands.executeCommand(
-						'extension.js-debug.autoAttachToProcess',
-						JSON.parse(Buffer.concat(data).toString()),
-					);
+					await vscode.commands.executeCommand('extension.js-debug.autoAttachToProcess', JSON.parse(Buffer.concat(data).toString()));
 					socket.write(Buffer.from([0]));
 				} catch (err) {
 					socket.write(Buffer.from([1]));
@@ -309,7 +294,7 @@ const transitions: { [S in State]: (context: vscode.ExtensionContext) => Promise
 
 	async [State.Always](context) {
 		await createAttachServer(context);
-	},
+	}
 };
 
 /**
@@ -323,9 +308,9 @@ function updateStatusBar(context: vscode.ExtensionContext, state: State, busy = 
 
 	if (!statusItem) {
 		statusItem = vscode.window.createStatusBarItem('status.debug.autoAttach', vscode.StatusBarAlignment.Left);
-		statusItem.name = vscode.l10n.t("Debug Auto Attach");
+		statusItem.name = vscode.l10n.t('Debug Auto Attach');
 		statusItem.command = TOGGLE_COMMAND;
-		statusItem.tooltip = vscode.l10n.t("Automatically attach to node.js processes in debug mode");
+		statusItem.tooltip = vscode.l10n.t('Automatically attach to node.js processes in debug mode');
 		context.subscriptions.push(statusItem);
 	}
 
@@ -370,18 +355,14 @@ async function getIpcAddress(context: vscode.ExtensionContext) {
 	// environment variables will have been lost.
 	// todo: make a way in the API to read environment data directly without activating js-debug?
 	const jsDebugPath =
-		vscode.extensions.getExtension('ms-vscode.js-debug-nightly')?.extensionPath ||
-		vscode.extensions.getExtension('ms-vscode.js-debug')?.extensionPath;
+		vscode.extensions.getExtension('ms-vscode.js-debug-nightly')?.extensionPath || vscode.extensions.getExtension('ms-vscode.js-debug')?.extensionPath;
 
 	const settingsValue = getJsDebugSettingKey();
 	if (cachedIpc?.jsDebugPath === jsDebugPath && cachedIpc?.settingsValue === settingsValue) {
 		return cachedIpc.ipcAddress;
 	}
 
-	const result = await vscode.commands.executeCommand<{ ipcAddress: string }>(
-		'extension.js-debug.setAutoAttachVariables',
-		cachedIpc?.ipcAddress,
-	);
+	const result = await vscode.commands.executeCommand<{ ipcAddress: string }>('extension.js-debug.setAutoAttachVariables', cachedIpc?.ipcAddress);
 	if (!result) {
 		return;
 	}
@@ -390,7 +371,7 @@ async function getIpcAddress(context: vscode.ExtensionContext) {
 	await context.workspaceState.update(STORAGE_IPC, {
 		ipcAddress,
 		jsDebugPath,
-		settingsValue,
+		settingsValue
 	} satisfies CachedIpcState);
 
 	return ipcAddress;

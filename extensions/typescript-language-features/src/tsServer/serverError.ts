@@ -6,13 +6,8 @@
 import type * as Proto from './protocol/protocol';
 import { TypeScriptVersion } from './versionProvider';
 
-
 export class TypeScriptServerError extends Error {
-	public static create(
-		serverId: string,
-		version: TypeScriptVersion,
-		response: Proto.Response
-	): TypeScriptServerError {
+	public static create(serverId: string, version: TypeScriptVersion, response: Proto.Response): TypeScriptServerError {
 		const parsedResult = TypeScriptServerError.parseErrorText(response);
 		return new TypeScriptServerError(serverId, version, response, parsedResult?.message, parsedResult?.stack, parsedResult?.sanitizedStack);
 	}
@@ -25,16 +20,16 @@ export class TypeScriptServerError extends Error {
 		public readonly serverStack: string | undefined,
 		private readonly sanitizedStack: string | undefined
 	) {
-		super([
-			`<${serverId}> TypeScript Server Error (${version.displayName})`,
-			serverMessage,
-			serverStack
-		].filter(Boolean).join('\n'));
+		super([`<${serverId}> TypeScript Server Error (${version.displayName})`, serverMessage, serverStack].filter(Boolean).join('\n'));
 	}
 
-	public get serverErrorText() { return this.response.message; }
+	public get serverErrorText() {
+		return this.response.message;
+	}
 
-	public get serverCommand() { return this.response.command; }
+	public get serverCommand() {
+		return this.response.command;
+	}
 
 	public get telemetry() {
 		// The "sanitizedstack" has been purged of error messages, paths, and file names (other than tsserver)
@@ -51,7 +46,7 @@ export class TypeScriptServerError extends Error {
 			command: this.serverCommand,
 			serverid: this.serverId,
 			sanitizedstack: this.sanitizedStack || '',
-			badclient: /\bBADCLIENT\b/.test(this.stack || ''),
+			badclient: /\bBADCLIENT\b/.test(this.stack || '')
 		} as const;
 	}
 
@@ -87,7 +82,7 @@ export class TypeScriptServerError extends Error {
 		if (!message) {
 			return '';
 		}
-		const regex = /(\btsserver)?(\.(?:ts|tsx|js|jsx)(?::\d+(?::\d+)?)?)\)?$/igm;
+		const regex = /(\btsserver)?(\.(?:ts|tsx|js|jsx)(?::\d+(?::\d+)?)?)\)?$/gim;
 		let serverStack = '';
 		while (true) {
 			const match = regex.exec(message);

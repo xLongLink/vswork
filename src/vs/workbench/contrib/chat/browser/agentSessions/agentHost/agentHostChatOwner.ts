@@ -57,7 +57,11 @@ export async function findChatOwnerInSessionRecords(connection: AgentHostChatOwn
 	for (const metadata of await connection.listSessions()) {
 		const entry = metadata.chats?.find(candidate => candidate.chat.toString() === chat);
 		if (entry) {
-			return { session: metadata.session.toString(), defaultChat: metadata.chats?.find(candidate => candidate.kind === 'default')?.chat.toString(), isDefaultChat: entry.kind === 'default' };
+			return {
+				session: metadata.session.toString(),
+				defaultChat: metadata.chats?.find(candidate => candidate.kind === 'default')?.chat.toString(),
+				isDefaultChat: entry.kind === 'default'
+			};
 		}
 	}
 	return undefined;
@@ -73,7 +77,13 @@ export async function findChatOwnerInSessionRecords(connection: AgentHostChatOwn
  * advertised default chat and `connectionAuthority` with it. Never derives the
  * owner or the default chat from the chat URI.
  */
-export async function resolveAgentHostChatOwner(chat: URI, connection: AgentHostChatOwnerSource, connectionAuthority: string, logService: ILogService, timeoutMs: number): Promise<IResolvedAgentHostChatOwner | undefined> {
+export async function resolveAgentHostChatOwner(
+	chat: URI,
+	connection: AgentHostChatOwnerSource,
+	connectionAuthority: string,
+	logService: ILogService,
+	timeoutMs: number
+): Promise<IResolvedAgentHostChatOwner | undefined> {
 	const chatString = chat.toString();
 	if (!isAhpChatChannel(chatString)) {
 		return { session: chat, defaultChat: undefined, connectionAuthority };
@@ -88,7 +98,7 @@ export async function resolveAgentHostChatOwner(chat: URI, connection: AgentHost
 			return undefined;
 		}),
 		timeoutMs,
-		() => logService.trace(`[AgentHostChatOwner] ${connectionAuthority} did not list sessions within ${timeoutMs}ms`),
+		() => logService.trace(`[AgentHostChatOwner] ${connectionAuthority} did not list sessions within ${timeoutMs}ms`)
 	);
 	return recorded && { session: URI.parse(recorded.session), defaultChat: recorded.defaultChat, connectionAuthority };
 }

@@ -20,7 +20,6 @@ import { CanvasInput, canPresentCanvasInGroup, ICanvasContextService } from '../
 import { CanvasView } from './canvasView.js';
 
 export class CanvasEditor extends EditorPane {
-
 	static readonly ID = CanvasInput.EDITOR_ID;
 
 	private view!: CanvasView;
@@ -33,23 +32,25 @@ export class CanvasEditor extends EditorPane {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
 		@ICanvasContextService private readonly canvasContextService: ICanvasContextService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
 	) {
 		super(CanvasEditor.ID, group, telemetryService, themeService, storageService);
 	}
 
 	protected override createEditor(parent: HTMLElement): void {
-		this.view = this._register(this.instantiationService.createInstance(CanvasView, parent, this.window, {
-			logPrefix: '[CanvasEditor]',
-			notPresentableMessage: constObservable(localize('canvas.ownerUnavailable', "This canvas is only shown beside its owning conversation.")),
-			getHelpContent: () => this.getHelpContent(),
-		}));
+		this.view = this._register(
+			this.instantiationService.createInstance(CanvasView, parent, this.window, {
+				logPrefix: '[CanvasEditor]',
+				notPresentableMessage: constObservable(localize('canvas.ownerUnavailable', 'This canvas is only shown beside its owning conversation.')),
+				getHelpContent: () => this.getHelpContent()
+			})
+		);
 		this._register(this.view.onDidFocus(() => this._onDidFocus?.fire()));
 	}
 
 	override async setInput(input: CanvasInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
 		if (!canPresentCanvasInGroup(input.reference, this.group, this.editorGroupsService, this.canvasContextService)) {
-			throw new Error(localize('canvas.mainWindowOnly', "Canvases can only be shown in the main window beside their owning conversation."));
+			throw new Error(localize('canvas.mainWindowOnly', 'Canvases can only be shown in the main window beside their owning conversation.'));
 		}
 		this.view.setInput(undefined);
 		await super.setInput(input, options, context, token);
@@ -86,14 +87,26 @@ export class CanvasEditor extends EditorPane {
 
 	private getHelpContent(): string {
 		return [
-			localize('canvas.help.overview', "This canvas is a private page owned by its conversation. Its content is available while that conversation is shown."),
-			localize('canvas.help.navigation', "Tab moves through page controls. Use <keybinding:workbench.action.focusNextPart> to leave the page."),
-			localize('canvas.help.externalLinks', "User-initiated HTTP and HTTPS links that request a new tab or window open outside the canvas."),
+			localize(
+				'canvas.help.overview',
+				'This canvas is a private page owned by its conversation. Its content is available while that conversation is shown.'
+			),
+			localize('canvas.help.navigation', 'Tab moves through page controls. Use <keybinding:workbench.action.focusNextPart> to leave the page.'),
+			localize('canvas.help.externalLinks', 'User-initiated HTTP and HTTPS links that request a new tab or window open outside the canvas.'),
 			// Only the Agents window offers an Add Tab menu.
 			this.environmentService.isSessionsWindow
-				? localize('canvas.help.close', "Closing the tab hides this canvas. Use the Add Tab menu in the editor toolbar, then Canvas, to open any available canvas or reopen a hidden canvas.")
-				: localize('canvas.help.closeEditorWindow', "Closing the tab hides this canvas. Reopen it from its canvas pill or ask the agent to open it again."),
-			localize('canvas.help.closeCanvas', "To close the canvas itself, which also notifies the canvas extension that provides it, use Close Canvas from its canvas pill."),
+				? localize(
+						'canvas.help.close',
+						'Closing the tab hides this canvas. Use the Add Tab menu in the editor toolbar, then Canvas, to open any available canvas or reopen a hidden canvas.'
+					)
+				: localize(
+						'canvas.help.closeEditorWindow',
+						'Closing the tab hides this canvas. Reopen it from its canvas pill or ask the agent to open it again.'
+					),
+			localize(
+				'canvas.help.closeCanvas',
+				'To close the canvas itself, which also notifies the canvas extension that provides it, use Close Canvas from its canvas pill.'
+			)
 		].join('\n\n');
 	}
 }

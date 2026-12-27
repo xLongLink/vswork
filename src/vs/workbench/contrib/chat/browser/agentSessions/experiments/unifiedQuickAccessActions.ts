@@ -30,18 +30,14 @@ export const UNIFIED_QUICK_ACCESS_ACTION_ID = 'workbench.action.unifiedQuickAcce
  * Action to show the unified quick access widget with tabbed providers.
  */
 export class ShowUnifiedQuickAccessAction extends Action2 {
-
 	static readonly ID = UNIFIED_QUICK_ACCESS_ACTION_ID;
 
 	constructor() {
 		super({
 			id: ShowUnifiedQuickAccessAction.ID,
-			title: localize2('showAgentQuickAccess', "Show Agent Quick Access"),
+			title: localize2('showAgentQuickAccess', 'Show Agent Quick Access'),
 			f1: true,
-			precondition: ContextKeyExpr.and(
-				ChatContextKeys.enabled,
-				ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`)
-			),
+			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`))
 		});
 	}
 
@@ -56,18 +52,14 @@ export class ShowUnifiedQuickAccessAction extends Action2 {
  * Action to show the unified quick access widget starting on the Agent Sessions tab.
  */
 export class ShowAgentSessionsQuickAccessAction extends Action2 {
-
 	static readonly ID = 'workbench.action.showAgentSessionsQuickAccess';
 
 	constructor() {
 		super({
 			id: ShowAgentSessionsQuickAccessAction.ID,
-			title: localize2('showAgentSessionsQuickAccess', "Show Agent Sessions"),
+			title: localize2('showAgentSessionsQuickAccess', 'Show Agent Sessions'),
 			f1: true,
-			precondition: ContextKeyExpr.and(
-				ChatContextKeys.enabled,
-				ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`)
-			),
+			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`))
 		});
 	}
 
@@ -82,18 +74,14 @@ export class ShowAgentSessionsQuickAccessAction extends Action2 {
  * Action to show the unified quick access widget starting on the Commands tab.
  */
 export class ShowCommandsQuickAccessAction extends Action2 {
-
 	static readonly ID = 'workbench.action.showCommandsQuickAccess';
 
 	constructor() {
 		super({
 			id: ShowCommandsQuickAccessAction.ID,
-			title: localize2('showCommandsQuickAccess', "Show Commands (Unified)"),
+			title: localize2('showCommandsQuickAccess', 'Show Commands (Unified)'),
 			f1: true,
-			precondition: ContextKeyExpr.and(
-				ChatContextKeys.enabled,
-				ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`)
-			),
+			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`))
 		});
 	}
 
@@ -108,18 +96,14 @@ export class ShowCommandsQuickAccessAction extends Action2 {
  * Action to show the unified quick access widget starting on the Files tab.
  */
 export class ShowFilesQuickAccessAction extends Action2 {
-
 	static readonly ID = 'workbench.action.showFilesQuickAccess';
 
 	constructor() {
 		super({
 			id: ShowFilesQuickAccessAction.ID,
-			title: localize2('showFilesQuickAccess', "Show Files (Unified)"),
+			title: localize2('showFilesQuickAccess', 'Show Files (Unified)'),
 			f1: true,
-			precondition: ContextKeyExpr.and(
-				ChatContextKeys.enabled,
-				ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`)
-			),
+			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`))
 		});
 	}
 

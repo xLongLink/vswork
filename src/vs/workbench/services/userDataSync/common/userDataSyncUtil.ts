@@ -13,15 +13,14 @@ import { ITextModelService } from '../../../../editor/common/services/resolverSe
 import { ITextResourcePropertiesService, ITextResourceConfigurationService } from '../../../../editor/common/services/textResourceConfiguration.js';
 
 class UserDataSyncUtilService implements IUserDataSyncUtilService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
 		@IKeybindingService private readonly keybindingsService: IKeybindingService,
 		@ITextModelService private readonly textModelService: ITextModelService,
 		@ITextResourcePropertiesService private readonly textResourcePropertiesService: ITextResourcePropertiesService,
-		@ITextResourceConfigurationService private readonly textResourceConfigurationService: ITextResourceConfigurationService,
-	) { }
+		@ITextResourceConfigurationService private readonly textResourceConfigurationService: ITextResourceConfigurationService
+	) {}
 
 	async resolveDefaultCoreIgnoredSettings(): Promise<string[]> {
 		return getDefaultIgnoredSettings(true);
@@ -30,7 +29,10 @@ class UserDataSyncUtilService implements IUserDataSyncUtilService {
 	async resolveUserBindings(userBindings: string[]): Promise<IStringDictionary<string>> {
 		const keys: IStringDictionary<string> = {};
 		for (const userbinding of userBindings) {
-			keys[userbinding] = this.keybindingsService.resolveUserBinding(userbinding).map(part => part.getUserSettingsLabel()).join(' ');
+			keys[userbinding] = this.keybindingsService
+				.resolveUserBinding(userbinding)
+				.map(part => part.getUserSettingsLabel())
+				.join(' ');
 		}
 		return keys;
 	}
@@ -42,15 +44,13 @@ class UserDataSyncUtilService implements IUserDataSyncUtilService {
 			const eol = modelReference.object.textEditorModel.getEOL();
 			modelReference.dispose();
 			return { eol, insertSpaces, tabSize };
-		} catch (e) {
-		}
+		} catch (e) {}
 		return {
 			eol: this.textResourcePropertiesService.getEOL(resource),
 			insertSpaces: !!this.textResourceConfigurationService.getValue(resource, 'editor.insertSpaces'),
 			tabSize: this.textResourceConfigurationService.getValue(resource, 'editor.tabSize')
 		};
 	}
-
 }
 
 registerSingleton(IUserDataSyncUtilService, UserDataSyncUtilService, InstantiationType.Delayed);

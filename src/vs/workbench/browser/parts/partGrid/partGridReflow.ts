@@ -126,18 +126,21 @@ export interface IPartGridReflowCellState {
  * Without motion, it reads where the cards are and shows nothing.
  */
 export class PartGridReflow extends Disposable {
-
 	readonly containerRect: IPartGridRect;
 
 	private readonly _states = new Map<string, IPartGridReflowCellState>();
-	get states(): ReadonlyMap<string, IPartGridReflowCellState> { return this._states; }
+	get states(): ReadonlyMap<string, IPartGridReflowCellState> {
+		return this._states;
+	}
 
 	private _shown = new Map<string, IPartGridRect>();
 	/**
 	 * Where the cards of the parts show, as zones: where they go, not where
 	 * they are in a slide.
 	 */
-	get shown(): ReadonlyMap<string, IPartGridRect> { return this._shown; }
+	get shown(): ReadonlyMap<string, IPartGridRect> {
+		return this._shown;
+	}
 
 	private readonly visuals = this._register(new DisposableStore());
 	private readonly settled = this._register(new MutableDisposable());
@@ -168,7 +171,15 @@ export class PartGridReflow extends Disposable {
 		for (const cell of cells) {
 			const start = rectOf(cell.card);
 			const anchors = motion ? findOverlayAnchors(cell.element) : [];
-			this._states.set(cell.id, { cell, start, cellStart: rectOf(cell.element), anchors, look: readLook(cell.card), shown: start, laidOut: { width: start.width, height: start.height } });
+			this._states.set(cell.id, {
+				cell,
+				start,
+				cellStart: rectOf(cell.element),
+				anchors,
+				look: readLook(cell.card),
+				shown: start,
+				laidOut: { width: start.width, height: start.height }
+			});
 			for (const anchor of anchors) {
 				staticAnchors.set(anchor, getWindow(anchor).getComputedStyle(anchor).position === 'static');
 			}
@@ -180,7 +191,12 @@ export class PartGridReflow extends Disposable {
 			return;
 		}
 
-		this.visuals.add(unclipCells(container, Array.from(this._states.values(), state => state.cell.element)));
+		this.visuals.add(
+			unclipCells(
+				container,
+				Array.from(this._states.values(), state => state.cell.element)
+			)
+		);
 		container.classList.add('part-grid-card-dragging');
 
 		// The frames of the cards are under the cells: they show where each card goes
@@ -304,7 +320,7 @@ export class PartGridReflow extends Disposable {
 	 * is hidden meanwhile, and lays out once it shows again.
 	 */
 	private layOut(state: IPartGridReflowCellState, size: { readonly width: number; readonly height: number }): void {
-		if ((Math.round(size.width) === Math.round(state.laidOut.width) && Math.round(size.height) === Math.round(state.laidOut.height))) {
+		if (Math.round(size.width) === Math.round(state.laidOut.width) && Math.round(size.height) === Math.round(state.laidOut.height)) {
 			return;
 		}
 
@@ -404,7 +420,10 @@ export class PartGridReflow extends Disposable {
 		const left = rect.left - bounds.left;
 		frame.style.opacity = '';
 		frame.style.setProperty('--part-grid-frame-clip', `inset(${top}px ${right}px ${bottom}px ${left}px round var(--part-grid-frame-radius, 0px))`);
-		frame.style.setProperty('--part-grid-frame-fill-clip', `inset(${top + 1}px ${right + 1}px ${bottom + 1}px ${left + 1}px round max(0px, calc(var(--part-grid-frame-radius, 0px) - 1px)))`);
+		frame.style.setProperty(
+			'--part-grid-frame-fill-clip',
+			`inset(${top + 1}px ${right + 1}px ${bottom + 1}px ${left + 1}px round max(0px, calc(var(--part-grid-frame-radius, 0px) - 1px)))`
+		);
 	}
 
 	private placeSlot(rect: IPartGridRect | undefined): void {

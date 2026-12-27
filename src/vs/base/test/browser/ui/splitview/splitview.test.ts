@@ -13,26 +13,42 @@ import { toDisposable } from '../../../../common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 class TestView implements IView<number> {
-
 	private readonly _onDidChange = new Emitter<number | undefined>();
 	readonly onDidChange = this._onDidChange.event;
 
-	get minimumSize(): number { return this._minimumSize; }
-	set minimumSize(size: number) { this._minimumSize = size; this._onDidChange.fire(undefined); }
+	get minimumSize(): number {
+		return this._minimumSize;
+	}
+	set minimumSize(size: number) {
+		this._minimumSize = size;
+		this._onDidChange.fire(undefined);
+	}
 
-	get maximumSize(): number { return this._maximumSize; }
-	set maximumSize(size: number) { this._maximumSize = size; this._onDidChange.fire(undefined); }
+	get maximumSize(): number {
+		return this._maximumSize;
+	}
+	set maximumSize(size: number) {
+		this._maximumSize = size;
+		this._onDidChange.fire(undefined);
+	}
 
 	private _element: HTMLElement = document.createElement('div');
-	get element(): HTMLElement { this._onDidGetElement.fire(); return this._element; }
+	get element(): HTMLElement {
+		this._onDidGetElement.fire();
+		return this._element;
+	}
 
 	private readonly _onDidGetElement = new Emitter<void>();
 	readonly onDidGetElement = this._onDidGetElement.event;
 
 	private _size = 0;
-	get size(): number { return this._size; }
+	get size(): number {
+		return this._size;
+	}
 	private _orthogonalSize: number | undefined = 0;
-	get orthogonalSize(): number | undefined { return this._orthogonalSize; }
+	get orthogonalSize(): number | undefined {
+		return this._orthogonalSize;
+	}
 	private readonly _onDidLayout = new Emitter<{ size: number; orthogonalSize: number | undefined }>();
 	readonly onDidLayout = this._onDidLayout.event;
 
@@ -89,7 +105,6 @@ function getSashes(splitview: SplitView): Sash[] {
 }
 
 suite('Splitview', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let container: HTMLElement;
@@ -157,10 +172,11 @@ suite('Splitview', () => {
 				splitview.addView(store.add(new TestView(20, Number.POSITIVE_INFINITY)), 60);
 			}
 
-			const readSeparators = () => Array.from(container.querySelectorAll('.split-view-view'), view => {
-				const style = getWindow(container).getComputedStyle(view, '::before');
-				return style.content === 'none' ? null : orientation === Orientation.HORIZONTAL ? style.width : style.height;
-			});
+			const readSeparators = () =>
+				Array.from(container.querySelectorAll('.split-view-view'), view => {
+					const style = getWindow(container).getComputedStyle(view, '::before');
+					return style.content === 'none' ? null : orientation === Orientation.HORIZONTAL ? style.width : style.height;
+				});
 			const initial = readSeparators();
 			splitview.setViewVisible(0, false);
 			const firstHidden = readSeparators();
@@ -170,13 +186,16 @@ suite('Splitview', () => {
 			const middleHidden = readSeparators();
 			splitview.setViewVisible(1, true);
 
-			assert.deepStrictEqual({ initial, firstHidden, lastMaximized, middleHidden, restored: readSeparators() }, {
-				initial: [null, '1px', '1px'],
-				firstHidden: [null, null, '1px'],
-				lastMaximized: [null, null, null],
-				middleHidden: [null, null, '1px'],
-				restored: [null, '1px', '1px']
-			});
+			assert.deepStrictEqual(
+				{ initial, firstHidden, lastMaximized, middleHidden, restored: readSeparators() },
+				{
+					initial: [null, '1px', '1px'],
+					firstHidden: [null, null, '1px'],
+					lastMaximized: [null, null, null],
+					middleHidden: [null, null, '1px'],
+					restored: [null, '1px', '1px']
+				}
+			);
 		});
 	}
 
@@ -185,7 +204,7 @@ suite('Splitview', () => {
 		const splitview = store.add(new SplitView(container));
 
 		let didLayout = false;
-		store.add(view.onDidLayout(() => didLayout = true));
+		store.add(view.onDidLayout(() => (didLayout = true)));
 		store.add(view.onDidGetElement(() => undefined));
 
 		splitview.addView(view, 20);
@@ -353,10 +372,12 @@ suite('Splitview', () => {
 		splitview.addView(view1, 142, 0);
 		assert.strictEqual(view1.size, 986, 'first view is stretched');
 
-		store.add(view2.onDidGetElement(() => {
-			assert.throws(() => splitview.resizeView(1, 922));
-			assert.throws(() => splitview.resizeView(1, 922));
-		}));
+		store.add(
+			view2.onDidGetElement(() => {
+				assert.throws(() => splitview.resizeView(1, 922));
+				assert.throws(() => splitview.resizeView(1, 922));
+			})
+		);
 
 		splitview.addView(view2, 66, 0);
 		assert.strictEqual(view2.size, 66, 'second view is fixed');
@@ -408,12 +429,15 @@ suite('Splitview', () => {
 				const removedThird = takeLayouts();
 				splitview.layout(600);
 
-				assert.deepStrictEqual({ addedSecond, addedThird, removedThird, resized: takeLayouts() }, {
-					addedSecond: [[600], [600], []],
-					addedThird: [[400], [400], [400]],
-					removedThird: [[600], [600], []],
-					resized: [[300], [300], []],
-				});
+				assert.deepStrictEqual(
+					{ addedSecond, addedThird, removedThird, resized: takeLayouts() },
+					{
+						addedSecond: [[600], [600], []],
+						addedThird: [[400], [400], [400]],
+						removedThird: [[600], [600], []],
+						resized: [[300], [300], []]
+					}
+				);
 			});
 		}
 	}
@@ -429,7 +453,10 @@ suite('Splitview', () => {
 
 		splitview.addView(second, Sizing.Distribute);
 
-		assert.deepStrictEqual(layouts, [[980, 600], [220, 600]]);
+		assert.deepStrictEqual(layouts, [
+			[980, 600],
+			[220, 600]
+		]);
 	});
 
 	test('distributed additions preserve fixed, capped, hidden and prioritized sizes', () => {
@@ -449,19 +476,22 @@ suite('Splitview', () => {
 
 		splitview.addView(added, Sizing.Distribute);
 
-		assert.deepStrictEqual({
-			layouts,
-			sizes: [0, 1, 2, 3, 4].map(index => splitview.getViewSize(index)),
-			hiddenVisible: splitview.isViewVisible(3),
-			hiddenCachedSize: splitview.getViewCachedVisibleSize(3),
-			contentSize: splitview.contentSize,
-		}, {
-			layouts: [[100], [200], [400], [0], [300]],
-			sizes: [100, 200, 400, 0, 300],
-			hiddenVisible: false,
-			hiddenCachedSize: 250,
-			contentSize: 1000,
-		});
+		assert.deepStrictEqual(
+			{
+				layouts,
+				sizes: [0, 1, 2, 3, 4].map(index => splitview.getViewSize(index)),
+				hiddenVisible: splitview.isViewVisible(3),
+				hiddenCachedSize: splitview.getViewCachedVisibleSize(3),
+				contentSize: splitview.contentSize
+			},
+			{
+				layouts: [[100], [200], [400], [0], [300]],
+				sizes: [100, 200, 400, 0, 300],
+				hiddenVisible: false,
+				hiddenCachedSize: 250,
+				contentSize: 1000
+			}
+		);
 	});
 
 	test('skipLayout defers a distributed addition without notifying views', () => {
@@ -478,11 +508,14 @@ suite('Splitview', () => {
 		const deferredCalls = [...calls];
 		splitview.layout(200);
 
-		assert.deepStrictEqual({ deferredCalls, calls, contentSize: splitview.contentSize }, {
-			deferredCalls: [],
-			calls: [180, 20],
-			contentSize: 200,
-		});
+		assert.deepStrictEqual(
+			{ deferredCalls, calls, contentSize: splitview.contentSize },
+			{
+				deferredCalls: [],
+				calls: [180, 20],
+				contentSize: 200
+			}
+		);
 	});
 
 	test('add views before layout', () => {
@@ -554,7 +587,18 @@ suite('Splitview', () => {
 		const fixed = store.add(new FixedView(30, 30));
 		const view1 = store.add(new TestView(20, Number.POSITIVE_INFINITY));
 		const view2 = store.add(new TestView(20, Number.POSITIVE_INFINITY));
-		const splitview = store.add(new SplitView(container, { descriptor: { size: 300, views: [{ view: fixed, size: 100 }, { view: view1, size: 100 }, { view: view2, size: 100 }] } }));
+		const splitview = store.add(
+			new SplitView(container, {
+				descriptor: {
+					size: 300,
+					views: [
+						{ view: fixed, size: 100 },
+						{ view: view1, size: 100 },
+						{ view: view2, size: 100 }
+					]
+				}
+			})
+		);
 
 		splitview.layout(300);
 		const sizes = [fixed.size, view1.size, view2.size];
@@ -628,7 +672,6 @@ suite('Splitview', () => {
 	});
 
 	test('view changing its size constraints while a sibling is toggled does not squeeze that sibling (#334167)', () => {
-
 		// Mirrors the workbench with the side bar on the right: the activity bar reports its new fixed width from within the visibility change of the side bar
 		const editor = store.add(new TestView(20, Number.POSITIVE_INFINITY, LayoutPriority.High));
 		const sideBar = store.add(new TestView(20, Number.POSITIVE_INFINITY, LayoutPriority.Low));

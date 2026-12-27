@@ -11,7 +11,12 @@ import { UILabelProvider } from '../../../base/common/keybindingLabels.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../base/common/lifecycle.js';
 import { isMacintosh, isWeb, isWindows, OperatingSystem } from '../../../base/common/platform.js';
 import { localize } from '../../../nls.js';
-import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType, IAccessibleViewService } from '../../../platform/accessibility/browser/accessibleView.js';
+import {
+	AccessibleContentProvider,
+	AccessibleViewProviderId,
+	AccessibleViewType,
+	IAccessibleViewService
+} from '../../../platform/accessibility/browser/accessibleView.js';
 import { AccessibleViewRegistry } from '../../../platform/accessibility/browser/accessibleViewRegistry.js';
 import { IConfigurationService } from '../../../platform/configuration/common/configuration.js';
 import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
@@ -22,11 +27,32 @@ import { IKeybindingService } from '../../../platform/keybinding/common/keybindi
 import { ResultKind } from '../../../platform/keybinding/common/keybindingResolver.js';
 import { defaultMenuStyles } from '../../../platform/theme/browser/defaultStyles.js';
 import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { AppearanceCustomizationModel, AppearanceCustomizationProperty, AppearanceCustomizationSettings, IAppearanceCustomizationOptions, IAppearanceMenuOptions } from './appearanceCustomizationModel.js';
-import { AppearanceCombinedPanel, getAppearanceAccessibleContent, handleAccessibilityKeys, IAppearanceCustomizationDelegate, IAppearanceEmojiPicker, IAppearancePanelState } from './appearanceCustomizationWidget.js';
+import {
+	AppearanceCustomizationModel,
+	AppearanceCustomizationProperty,
+	AppearanceCustomizationSettings,
+	IAppearanceCustomizationOptions,
+	IAppearanceMenuOptions
+} from './appearanceCustomizationModel.js';
+import {
+	AppearanceCombinedPanel,
+	getAppearanceAccessibleContent,
+	handleAccessibilityKeys,
+	IAppearanceCustomizationDelegate,
+	IAppearanceEmojiPicker,
+	IAppearancePanelState
+} from './appearanceCustomizationWidget.js';
 
 export { mixedAppearanceValue } from './appearanceCustomizationModel.js';
-export type { AppearanceCustomizationControl, AppearanceCustomizationProperty, AppearanceCustomizationValue, IAppearanceCustomizationOptions, IAppearanceCustomizationPatch, IAppearanceCustomizationSummary, IAppearanceMenuOptions } from './appearanceCustomizationModel.js';
+export type {
+	AppearanceCustomizationControl,
+	AppearanceCustomizationProperty,
+	AppearanceCustomizationValue,
+	IAppearanceCustomizationOptions,
+	IAppearanceCustomizationPatch,
+	IAppearanceCustomizationSummary,
+	IAppearanceMenuOptions
+} from './appearanceCustomizationModel.js';
 
 export const appearanceCustomizationVerbositySettingKey = 'accessibility.verbosity.appearanceCustomization';
 const appearanceActionId = 'appearanceCustomization.appearance';
@@ -39,7 +65,7 @@ export class AppearanceCustomization extends Disposable {
 
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 	}
@@ -69,11 +95,17 @@ export class AppearanceCustomization extends Disposable {
 			}
 			return session;
 		};
-		return [new AppearanceMenuAction(getSession, () => {
-			menuHold.clear();
-			session = undefined;
-			this.show(getOptions());
-		}, () => menuHold.dispose())];
+		return [
+			new AppearanceMenuAction(
+				getSession,
+				() => {
+					menuHold.clear();
+					session = undefined;
+					this.show(getOptions());
+				},
+				() => menuHold.dispose()
+			)
+		];
 	}
 
 	/**
@@ -92,8 +124,14 @@ export class AppearanceCustomization extends Disposable {
 	 * The host calls {@link IEmbeddedAppearance.layout} when its size changes; the panel calls {@link onDidChangeHeight}
 	 * when it expands or collapses a section.
 	 */
-	embed(container: HTMLElement, options: Omit<IAppearanceCustomizationOptions, 'anchor' | 'onClose'>, onDidChangeHeight: () => void, onClose?: IAppearanceCustomizationOptions['onClose'], accessibilityScopes: readonly HTMLElement[] = []): IEmbeddedAppearance {
-		const session = this.createSession({ ...options, anchor: container, onClose: onClose ?? (() => { }) });
+	embed(
+		container: HTMLElement,
+		options: Omit<IAppearanceCustomizationOptions, 'anchor' | 'onClose'>,
+		onDidChangeHeight: () => void,
+		onClose?: IAppearanceCustomizationOptions['onClose'],
+		accessibilityScopes: readonly HTMLElement[] = []
+	): IEmbeddedAppearance {
+		const session = this.createSession({ ...options, anchor: container, onClose: onClose ?? (() => {}) });
 		return session.renderEmbedded(container, onDidChangeHeight, accessibilityScopes);
 	}
 
@@ -124,14 +162,18 @@ export interface IEmbeddedAppearance extends IDisposable {
 class AppearanceMenuAction extends MenuContentAction {
 	private disposed = false;
 
-	constructor(getSession: () => AppearanceCustomizationSession, run: () => void, private readonly onDidDispose: () => void) {
+	constructor(
+		getSession: () => AppearanceCustomizationSession,
+		run: () => void,
+		private readonly onDidDispose: () => void
+	) {
 		super(
 			appearanceActionId,
-			localize('appearance', "Appearance"),
+			localize('appearance', 'Appearance'),
 			(container, delegate) => getSession().renderPanel(container, delegate),
 			async () => run(),
 			// A native menu cannot show the panel beside it; its item opens the panel, so it asks for more input
-			localize('appearanceEllipsis', "Appearance..."),
+			localize('appearanceEllipsis', 'Appearance...')
 		);
 	}
 
@@ -152,7 +194,9 @@ function getEmojiPicker(): IAppearanceEmojiPicker | undefined {
 	const chord = isMacintosh
 		? { ctrlKey: true, shiftKey: false, altKey: false, metaKey: true, keyCode: KeyCode.Space }
 		: { ctrlKey: false, shiftKey: false, altKey: false, metaKey: true, keyCode: KeyCode.Period };
-	const shortcut = UILabelProvider.toLabel(isMacintosh ? OperatingSystem.Macintosh : OperatingSystem.Windows, [chord], chord => KeyCodeUtils.toString(chord.keyCode));
+	const shortcut = UILabelProvider.toLabel(isMacintosh ? OperatingSystem.Macintosh : OperatingSystem.Windows, [chord], chord =>
+		KeyCodeUtils.toString(chord.keyCode)
+	);
 	return shortcut ? { shortcut } : undefined;
 }
 
@@ -176,7 +220,7 @@ class AppearanceCustomizationSession extends Disposable {
 		@IHoverService private readonly hoverService: IHoverService,
 		@IThemeService private readonly themeService: IThemeService,
 		@IKeybindingService keybindingService: IKeybindingService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 		this.model = new AppearanceCustomizationModel(options);
@@ -192,18 +236,24 @@ class AppearanceCustomizationSession extends Disposable {
 				const event = new StandardKeyboardEvent(e);
 				const resolved = keybindingService.softDispatch(event, event.target);
 				const commandId = resolved.kind === ResultKind.KbFound ? resolved.commandId : undefined;
-				return commandId === accessibilityHelpCommandId ? AccessibleViewType.Help : commandId === accessibleViewCommandId ? AccessibleViewType.View : undefined;
+				return commandId === accessibilityHelpCommandId
+					? AccessibleViewType.Help
+					: commandId === accessibleViewCommandId
+						? AccessibleViewType.View
+						: undefined;
 			},
 			accessibilityHint: this.accessibleViewService.getOpenAriaHint(appearanceCustomizationVerbositySettingKey) ?? undefined,
-			emojiPicker: getEmojiPicker(),
+			emojiPicker: getEmojiPicker()
 		};
 		for (const type of [AccessibleViewType.Help, AccessibleViewType.View]) {
-			this._register(AccessibleViewRegistry.register({
-				name: 'appearanceCustomization',
-				type,
-				priority: 120,
-				getProvider: () => this.createAccessibleProvider(type),
-			}));
+			this._register(
+				AccessibleViewRegistry.register({
+					name: 'appearanceCustomization',
+					type,
+					priority: 120,
+					getProvider: () => this.createAccessibleProvider(type)
+				})
+			);
 		}
 	}
 
@@ -230,7 +280,7 @@ class AppearanceCustomizationSession extends Disposable {
 			dispose: () => {
 				panel.dispose();
 				release.dispose();
-			},
+			}
 		};
 	}
 
@@ -240,7 +290,7 @@ class AppearanceCustomizationSession extends Disposable {
 			onDidChangeHeight();
 		};
 		// The host's form owns dismissal; Escape and Left do not close an embedded panel
-		const panel = new AppearanceCombinedPanel(container, this.model, this.delegate, { close: () => { }, closeAll: () => { }, layout }, this.services, true);
+		const panel = new AppearanceCombinedPanel(container, this.model, this.delegate, { close: () => {}, closeAll: () => {}, layout }, this.services, true);
 		const release = this.acquire(panel, accessibilityScopes);
 		return {
 			domNode: panel.domNode,
@@ -253,7 +303,7 @@ class AppearanceCustomizationSession extends Disposable {
 			dispose: () => {
 				panel.dispose();
 				release.dispose();
-			},
+			}
 		};
 	}
 
@@ -282,34 +332,49 @@ class AppearanceCustomizationSession extends Disposable {
 				const element = dom.append(container, dom.$('.monaco-menu-content'));
 				content = store.add(this.renderPanel(element, { close, closeAll: close, layout: () => this.contextViewService.layout() }));
 				// Like the flyout, keep keys and pointer events within the panel
-				for (const type of [dom.EventType.KEY_DOWN, dom.EventType.KEY_UP, dom.EventType.KEY_PRESS, dom.EventType.MOUSE_DOWN, dom.EventType.CLICK, dom.EventType.WHEEL]) {
+				for (const type of [
+					dom.EventType.KEY_DOWN,
+					dom.EventType.KEY_UP,
+					dom.EventType.KEY_PRESS,
+					dom.EventType.MOUSE_DOWN,
+					dom.EventType.CLICK,
+					dom.EventType.WHEEL
+				]) {
 					store.add(dom.addDisposableListener(element, type, e => e.stopPropagation()));
 				}
-				store.add(dom.addDisposableListener(element, dom.EventType.KEY_DOWN, e => {
-					if (new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
-						dom.EventHelper.stop(e, true);
-						close();
-					}
-				}));
+				store.add(
+					dom.addDisposableListener(element, dom.EventType.KEY_DOWN, e => {
+						if (new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
+							dom.EventHelper.stop(e, true);
+							close();
+						}
+					})
+				);
 				const targetWindow = dom.getWindow(container);
-				store.add(dom.addDisposableListener(targetWindow, dom.EventType.BLUR, () => {
-					// An operating system emoji picker can take window focus while it inserts into the icon search
-					if (!content?.retainOnWindowBlur?.()) {
-						close();
-					}
-				}));
-				store.add(dom.addDisposableListener(targetWindow, dom.EventType.MOUSE_DOWN, e => {
-					if (!e.defaultPrevented && e.button !== 2 && !dom.isAncestor(e.target as Node | null, container)) {
-						close();
-					}
-				}));
+				store.add(
+					dom.addDisposableListener(targetWindow, dom.EventType.BLUR, () => {
+						// An operating system emoji picker can take window focus while it inserts into the icon search
+						if (!content?.retainOnWindowBlur?.()) {
+							close();
+						}
+					})
+				);
+				store.add(
+					dom.addDisposableListener(targetWindow, dom.EventType.MOUSE_DOWN, e => {
+						if (!e.defaultPrevented && e.button !== 2 && !dom.isAncestor(e.target as Node | null, container)) {
+							close();
+						}
+					})
+				);
 				const focusTracker = store.add(dom.trackFocus(container));
-				store.add(focusTracker.onDidBlur(() => {
-					// Window blur is handled above; here, focus moved elsewhere in the window
-					if (!dom.isAncestor(dom.getActiveElement(container.ownerDocument), container)) {
-						close();
-					}
-				}));
+				store.add(
+					focusTracker.onDidBlur(() => {
+						// Window blur is handled above; here, focus moved elsewhere in the window
+						if (!dom.isAncestor(dom.getActiveElement(container.ownerDocument), container)) {
+							close();
+						}
+					})
+				);
 				content.layout?.();
 				return store;
 			},
@@ -320,7 +385,7 @@ class AppearanceCustomizationSession extends Disposable {
 					this.options.focusTarget.focus();
 				}
 				host = undefined;
-			},
+			}
 		});
 	}
 
@@ -373,7 +438,7 @@ class AppearanceCustomizationSession extends Disposable {
 					}
 				});
 			},
-			appearanceCustomizationVerbositySettingKey,
+			appearanceCustomizationVerbositySettingKey
 		);
 		provider.onDispose = () => {
 			if (!returning && !this.closed) {

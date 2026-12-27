@@ -10,15 +10,15 @@ const isSimpleNameRegex = /^[\w\/\.-]+$/;
 
 export function formatArrayValue(name: string, quotePreference?: QuotePreference) {
 	switch (quotePreference) {
-		case '\'':
-			return `'${name.replace(/'/g, '\'\'')}'`;
+		case `'`:
+			return `'${name.replace(/'/g, `''`)}'`;
 		case '"':
 			return JSON.stringify(name);
 	}
-	return isSimpleNameRegex.test(name) ? name : `'${name.replace(/'/g, '\'\'')}'`;
+	return isSimpleNameRegex.test(name) ? name : `'${name.replace(/'/g, `''`)}'`;
 }
 
-export type QuotePreference = '\'' | '\"' | '';
+export type QuotePreference = `'` | '\"' | '';
 
 export function getQuotePreference(arrayValue: ISequenceValue, model: ITextModel): QuotePreference {
 	const firstStringItem = arrayValue.items.find(item => item.type === 'scalar' && isSimpleNameRegex.test(item.value));

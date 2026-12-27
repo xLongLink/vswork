@@ -8,11 +8,7 @@ import { readUnifiedConfig, unifiedConfigSection } from '../utils/configuration'
 import { Command } from './commandManager';
 
 export const tsNativeExtensionOldId = 'typescriptteam.native-preview';
-export const tsNativeExtensionIds = [
-	'typescriptteam.vscode-typescript',
-	'typescriptteam.vscode-typescript-nightly',
-	tsNativeExtensionOldId
-] as const;
+export const tsNativeExtensionIds = ['typescriptteam.vscode-typescript', 'typescriptteam.vscode-typescript-nightly', tsNativeExtensionOldId] as const;
 
 export function getTsNativeExtension(): vscode.Extension<unknown> | undefined {
 	for (const extensionId of tsNativeExtensionIds) {
@@ -49,13 +45,10 @@ async function updateTsgoSetting(enable: boolean): Promise<void> {
 	const tsgoExtension = getTsNativeExtension();
 	// Error if the TypeScript Go extension is not installed with a button to open the GitHub repo
 	if (!tsgoExtension) {
-		const selection = await vscode.window.showErrorMessage(
-			vscode.l10n.t('The TypeScript Go extension is not installed.'),
-			{
-				title: vscode.l10n.t('Open on GitHub'),
-				isCloseAffordance: true,
-			}
-		);
+		const selection = await vscode.window.showErrorMessage(vscode.l10n.t('The TypeScript Go extension is not installed.'), {
+			title: vscode.l10n.t('Open on GitHub'),
+			isCloseAffordance: true
+		});
 
 		if (selection) {
 			await vscode.env.openExternal(vscode.Uri.parse('https://github.com/microsoft/typescript-go'));

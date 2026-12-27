@@ -69,11 +69,7 @@ export interface LogEntryLike {
  * that parent. Within a single parent task, logs are kept in emission order
  * and inserted directly after the parent event.
  */
-export function buildHistoryFromTasks(
-	tasks: readonly ScheduledTaskLike[],
-	startTime: number,
-	logs: readonly LogEntryLike[] = [],
-): ExecutionHistory {
+export function buildHistoryFromTasks(tasks: readonly ScheduledTaskLike[], startTime: number, logs: readonly LogEntryLike[] = []): ExecutionHistory {
 	const rootByTrace = new Map<unknown, ExecutionRoot>();
 	const roots: ExecutionRoot[] = [];
 	const eventByTrace = new Map<unknown, ExecutionEvent>();
@@ -81,7 +77,9 @@ export function buildHistoryFromTasks(
 
 	for (const task of tasks) {
 		const trace = task.trace;
-		if (!trace) { continue; }
+		if (!trace) {
+			continue;
+		}
 
 		let root = rootByTrace.get(trace.root);
 		if (!root) {
@@ -95,7 +93,10 @@ export function buildHistoryFromTasks(
 		let parentEvent: ExecutionEvent | undefined;
 		for (let p = trace.parent; p; p = p.parent) {
 			const e = eventByTrace.get(p);
-			if (e) { parentEvent = e; break; }
+			if (e) {
+				parentEvent = e;
+				break;
+			}
 		}
 
 		const event: ExecutionEvent = {
@@ -103,7 +104,7 @@ export function buildHistoryFromTasks(
 			label: `${task.source}`,
 			root,
 			parent: parentEvent,
-			detail: extractCallerFrame(task.source.stackTrace),
+			detail: extractCallerFrame(task.source.stackTrace)
 		};
 		eventByTrace.set(trace, event);
 		taskEvents.push(event);
@@ -117,19 +118,27 @@ export function buildHistoryFromTasks(
 		let parentEvent: ExecutionEvent | undefined;
 		for (let p: TraceLike | undefined = entry.trace; p; p = p.parent) {
 			const e = eventByTrace.get(p);
-			if (e) { parentEvent = e; break; }
+			if (e) {
+				parentEvent = e;
+				break;
+			}
 		}
-		if (!parentEvent) { continue; }
+		if (!parentEvent) {
+			continue;
+		}
 
 		const logEvent: ExecutionEvent = {
 			time: parentEvent.time,
 			label: `log: ${entry.message}`,
 			root: parentEvent.root,
-			parent: parentEvent,
+			parent: parentEvent
 		};
 		const bucket = logsByParent.get(parentEvent);
-		if (bucket) { bucket.push(logEvent); }
-		else { logsByParent.set(parentEvent, [logEvent]); }
+		if (bucket) {
+			bucket.push(logEvent);
+		} else {
+			logsByParent.set(parentEvent, [logEvent]);
+		}
 	}
 
 	// Interleave: each task event followed by its logs in emission order.
@@ -137,7 +146,9 @@ export function buildHistoryFromTasks(
 	for (const e of taskEvents) {
 		events.push(e);
 		const ls = logsByParent.get(e);
-		if (ls) { events.push(...ls); }
+		if (ls) {
+			events.push(...ls);
+		}
 	}
 
 	return { roots, events };
@@ -157,20 +168,28 @@ const _skipFramePatterns = [
 	/TimeoutTimer\.cancelAndSet/,
 	/TimeoutTimer\.setIfNotSet/,
 	/timeoutDeferred/,
-	/createTimeout/,
+	/createTimeout/
 ];
 
 const MAX_DETAIL_FRAMES = 5;
 
 function extractCallerFrame(stackTrace: string | undefined): string | undefined {
-	if (!stackTrace) { return undefined; }
+	if (!stackTrace) {
+		return undefined;
+	}
 	const frames: string[] = [];
 	for (const line of stackTrace.split('\n')) {
 		const trimmed = line.trim();
-		if (!trimmed.startsWith('at ')) { continue; }
-		if (_skipFramePatterns.some(p => p.test(trimmed))) { continue; }
+		if (!trimmed.startsWith('at ')) {
+			continue;
+		}
+		if (_skipFramePatterns.some(p => p.test(trimmed))) {
+			continue;
+		}
 		frames.push(trimmed.slice(3));
-		if (frames.length >= MAX_DETAIL_FRAMES) { break; }
+		if (frames.length >= MAX_DETAIL_FRAMES) {
+			break;
+		}
 	}
 	return frames.length === 0 ? undefined : frames.join('\n');
 }
@@ -195,7 +214,9 @@ function extractCallerFrame(stackTrace: string | undefined): string | undefined 
  */
 export function renderSwimlanes(history: ExecutionHistory): string {
 	const { roots, events } = history;
-	if (events.length === 0) { return '(empty history)'; }
+	if (events.length === 0) {
+		return '(empty history)';
+	}
 	if (roots.length === 0) {
 		return events.map(e => `[+${e.time}ms] ${e.label}`).join('\n');
 	}
@@ -206,7 +227,9 @@ export function renderSwimlanes(history: ExecutionHistory): string {
 	const parentOf = new Array<number>(n).fill(-1);
 	const childrenOf: number[][] = Array.from({ length: n }, () => []);
 	const indexOfEvent = new Map<ExecutionEvent, number>();
-	for (let i = 0; i < n; i++) { indexOfEvent.set(events[i], i); }
+	for (let i = 0; i < n; i++) {
+		indexOfEvent.set(events[i], i);
+	}
 	for (let i = 0; i < n; i++) {
 		const p = events[i].parent;
 		if (p) {
@@ -222,7 +245,9 @@ export function renderSwimlanes(history: ExecutionHistory): string {
 	const isLastChild = new Array<boolean>(n).fill(false);
 	for (let i = 0; i < n; i++) {
 		const p = parentOf[i];
-		if (p >= 0 && childrenOf[p][childrenOf[p].length - 1] === i) { isLastChild[i] = true; }
+		if (p >= 0 && childrenOf[p][childrenOf[p].length - 1] === i) {
+			isLastChild[i] = true;
+		}
 	}
 
 	// Slot = visual column index for indentation. By default every child
@@ -259,13 +284,17 @@ export function renderSwimlanes(history: ExecutionHistory): string {
 	// into their parent's slot), so width must be slot-based to avoid
 	// reserving empty space for degenerate last-child chains.
 	const widthOf = new Map<ExecutionRoot, number>();
-	for (const r of roots) { widthOf.set(r, r.label.length); }
+	for (const r of roots) {
+		widthOf.set(r, r.label.length);
+	}
 	for (let i = 0; i < n; i++) {
 		const baseIndent = slotOf[i] * 3 + 3;
 		const maxLen = Math.max(displayLabelOf[i].length, ...detailLinesOf[i].map(l => l.length + 2));
 		const w = baseIndent + maxLen;
 		const cur = widthOf.get(events[i].root) ?? 0;
-		if (w > cur) { widthOf.set(events[i].root, w); }
+		if (w > cur) {
+			widthOf.set(events[i].root, w);
+		}
 	}
 
 	// Compute time column width based on max time (rounded).
@@ -286,13 +315,17 @@ export function renderSwimlanes(history: ExecutionHistory): string {
 	const lastChildOf = new Array<number>(n).fill(-1);
 	for (let i = 0; i < n; i++) {
 		const kids = childrenOf[i];
-		if (kids.length > 0) { lastChildOf[i] = kids[kids.length - 1]; }
+		if (kids.length > 0) {
+			lastChildOf[i] = kids[kids.length - 1];
+		}
 	}
 
 	// Per-root: set of "active ancestor" event indices (events with children
 	// whose last child has not yet been rendered, i.e. lastChildOf[a] > i).
 	const laneStacks = new Map<ExecutionRoot, Set<number>>();
-	for (const r of roots) { laneStacks.set(r, new Set()); }
+	for (const r of roots) {
+		laneStacks.set(r, new Set());
+	}
 
 	for (let i = 0; i < n; i++) {
 		const event = events[i];
@@ -312,7 +345,10 @@ export function renderSwimlanes(history: ExecutionHistory): string {
 				for (let s = 0; s < slot; s++) {
 					let hasActive = false;
 					for (const a of stack) {
-						if (slotOf[a] === s && lastChildOf[a] > i) { hasActive = true; break; }
+						if (slotOf[a] === s && lastChildOf[a] > i) {
+							hasActive = true;
+							break;
+						}
 					}
 					indent.push(hasActive ? '│  ' : '   ');
 				}
@@ -324,28 +360,41 @@ export function renderSwimlanes(history: ExecutionHistory): string {
 				// at the slot of the next upcoming event if it's a non-last child.
 				const activeSlots: number[] = [];
 				for (const a of stack) {
-					if (lastChildOf[a] > i) { activeSlots.push(slotOf[a]); }
+					if (lastChildOf[a] > i) {
+						activeSlots.push(slotOf[a]);
+					}
 				}
 				const maxSlot = Math.max(...activeSlots, -1);
 				const chars: string[] = new Array(Math.max(maxSlot + 1, 0)).fill('   ');
-				for (const s of activeSlots) { chars[s] = '│  '; }
+				for (const s of activeSlots) {
+					chars[s] = '│  ';
+				}
 
 				// Find the next event in root r strictly after i.
 				let nextJ = -1;
 				for (let j = i + 1; j < n; j++) {
-					if (events[j].root === r) { nextJ = j; break; }
+					if (events[j].root === r) {
+						nextJ = j;
+						break;
+					}
 				}
 				if (nextJ >= 0 && parentOf[nextJ] >= 0) {
 					const s = slotOf[nextJ];
 					// Reserve slot if next event will open a new branch (├─).
 					if (!isLastChild[nextJ]) {
-						while (chars.length <= s) { chars.push('   '); }
-						if (chars[s] === '   ') { chars[s] = '|  '; }
+						while (chars.length <= s) {
+							chars.push('   ');
+						}
+						if (chars[s] === '   ') {
+							chars[s] = '|  ';
+						}
 					}
 				}
 
 				// Trim trailing empty cells.
-				while (chars.length > 0 && chars[chars.length - 1] === '   ') { chars.pop(); }
+				while (chars.length > 0 && chars[chars.length - 1] === '   ') {
+					chars.pop();
+				}
 				parts.push(chars.join('').padEnd(w));
 			}
 		}
@@ -367,7 +416,10 @@ export function renderSwimlanes(history: ExecutionHistory): string {
 			for (let s = 0; s < slot; s++) {
 				let hasActive = false;
 				for (const a of stackForExtras) {
-					if (slotOf[a] === s && lastChildOf[a] > i) { hasActive = true; break; }
+					if (slotOf[a] === s && lastChildOf[a] > i) {
+						hasActive = true;
+						break;
+					}
 				}
 				extraIndent.push(hasActive ? '│  ' : '   ');
 			}
@@ -384,12 +436,18 @@ export function renderSwimlanes(history: ExecutionHistory): string {
 						const otherStack = laneStacks.get(r)!;
 						const activeSlots: number[] = [];
 						for (const a of otherStack) {
-							if (lastChildOf[a] > i) { activeSlots.push(slotOf[a]); }
+							if (lastChildOf[a] > i) {
+								activeSlots.push(slotOf[a]);
+							}
 						}
 						const maxSlot = Math.max(...activeSlots, -1);
 						const chars: string[] = new Array(Math.max(maxSlot + 1, 0)).fill('   ');
-						for (const s of activeSlots) { chars[s] = '│  '; }
-						while (chars.length > 0 && chars[chars.length - 1] === '   ') { chars.pop(); }
+						for (const s of activeSlots) {
+							chars[s] = '│  ';
+						}
+						while (chars.length > 0 && chars[chars.length - 1] === '   ') {
+							chars.pop();
+						}
 						extrasParts.push(chars.join('').padEnd(w));
 					}
 				}
@@ -401,11 +459,15 @@ export function renderSwimlanes(history: ExecutionHistory): string {
 		// Stack maintenance: push this event if it has children, then pop
 		// any ancestors whose last child was just rendered (propagating up).
 		const stack = laneStacks.get(event.root)!;
-		if (childrenOf[i].length > 0) { stack.add(i); }
+		if (childrenOf[i].length > 0) {
+			stack.add(i);
+		}
 		let cur = i;
 		while (isLastChild[cur]) {
 			const p = parentOf[cur];
-			if (p < 0) { break; }
+			if (p < 0) {
+				break;
+			}
 			stack.delete(p);
 			cur = p;
 		}
@@ -434,7 +496,9 @@ export function renderSwimlanes(history: ExecutionHistory): string {
  */
 export function renderLaneGraph(history: ExecutionHistory): string {
 	const { events } = history;
-	if (events.length === 0) { return ''; }
+	if (events.length === 0) {
+		return '';
+	}
 
 	interface Node {
 		readonly label: string;
@@ -449,7 +513,11 @@ export function renderLaneGraph(history: ExecutionHistory): string {
 
 	// Which roots have at least one direct child event?
 	const rootsWithChildren = new Set<ExecutionRoot>();
-	for (const e of events) { if (!e.parent) { rootsWithChildren.add(e.root); } }
+	for (const e of events) {
+		if (!e.parent) {
+			rootsWithChildren.add(e.root);
+		}
+	}
 
 	for (const e of events) {
 		if (rootsWithChildren.has(e.root) && !syntheticForRoot.has(e.root)) {
@@ -468,12 +536,17 @@ export function renderLaneGraph(history: ExecutionHistory): string {
 	const parentOf = new Array<number>(n).fill(-1);
 	const childrenOf: number[][] = Array.from({ length: n }, () => []);
 	const indexOfNode = new Map<Node, number>();
-	for (let i = 0; i < n; i++) { indexOfNode.set(nodes[i], i); }
+	for (let i = 0; i < n; i++) {
+		indexOfNode.set(nodes[i], i);
+	}
 	for (let i = 0; i < n; i++) {
 		const p = nodes[i].parent;
 		if (p) {
 			const pi = indexOfNode.get(p);
-			if (pi !== undefined) { parentOf[i] = pi; childrenOf[pi].push(i); }
+			if (pi !== undefined) {
+				parentOf[i] = pi;
+				childrenOf[pi].push(i);
+			}
 		}
 	}
 
@@ -481,7 +554,9 @@ export function renderLaneGraph(history: ExecutionHistory): string {
 	const colOf = new Array<number>(n).fill(-1);
 	let totalCols = 0;
 	for (let i = 0; i < n; i++) {
-		if (childrenOf[i].length > 0) { colOf[i] = totalCols++; }
+		if (childrenOf[i].length > 0) {
+			colOf[i] = totalCols++;
+		}
 	}
 
 	if (totalCols === 0) {
@@ -514,23 +589,33 @@ export function renderLaneGraph(history: ExecutionHistory): string {
 				g = '+';
 				s = node.label.slice(1, 2) || '?';
 			} else if (isOpen && connectCol >= 0) {
-				g = '╷'; s = '─';
+				g = '╷';
+				s = '─';
 			} else if (isOpen) {
-				g = '╷'; s = ' ';
+				g = '╷';
+				s = ' ';
 			} else if (inHoriz && isActive) {
-				g = '┼'; s = '─';
+				g = '┼';
+				s = '─';
 			} else if (inHoriz) {
-				g = '─'; s = '─';
+				g = '─';
+				s = '─';
 			} else if (isActive) {
-				g = '│'; s = ' ';
+				g = '│';
+				s = ' ';
 			} else {
-				g = ' '; s = ' ';
+				g = ' ';
+				s = ' ';
 			}
 			chars.push(g, s);
 		}
 
-		if (last) { active[colOf[pIdx]] = -1; }
-		if (opensCol >= 0) { active[opensCol] = i; }
+		if (last) {
+			active[colOf[pIdx]] = -1;
+		}
+		if (opensCol >= 0) {
+			active[opensCol] = i;
+		}
 
 		if (node.isSynthetic) {
 			lines.push(chars.join('').trimEnd());

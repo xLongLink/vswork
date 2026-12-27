@@ -37,9 +37,7 @@ export class ManagedSettingsPresentationService extends Disposable implements IM
 	private readonly _onDidChange = this._register(new Emitter<ReadonlySet<string>>());
 	readonly onDidChange = this._onDidChange.event;
 
-	constructor(
-		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService,
-	) {
+	constructor(@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService) {
 		super();
 		this.update();
 		this._register(managedSettingsService.onDidChangeManagedSettings(() => this.update()));
@@ -49,7 +47,9 @@ export class ManagedSettingsPresentationService extends Disposable implements IM
 	}
 
 	getValue(setting: string, localValue?: unknown): ManagedSettingsPresentationValue | undefined {
-		return this.registry.getConfigurationProperties()[setting]?.managedSettingsPresentation?.(key => this.managedSettingsService.getManagedSettingValue(key), localValue);
+		return this.registry
+			.getConfigurationProperties()
+			[setting]?.managedSettingsPresentation?.(key => this.managedSettingsService.getManagedSettingValue(key), localValue);
 	}
 
 	getDefaultDescription(setting: string): string | undefined {
@@ -67,7 +67,10 @@ export class ManagedSettingsPresentationService extends Disposable implements IM
 			if (presentation.value !== undefined || presentation.defaultDescription !== undefined) {
 				presentations.set(key, presentation);
 			}
-			if (!equals(presentation.value, this.presentations.get(key)?.value) || presentation.defaultDescription !== this.presentations.get(key)?.defaultDescription) {
+			if (
+				!equals(presentation.value, this.presentations.get(key)?.value) ||
+				presentation.defaultDescription !== this.presentations.get(key)?.defaultDescription
+			) {
 				changed.add(key);
 			}
 		}

@@ -13,14 +13,19 @@ import { InstantiationType, registerSingleton } from '../../../../platform/insta
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { isFolderToOpen, isWorkspaceToOpen } from '../../../../platform/window/common/window.js';
-import { IWorkspaceContextService, isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier, toWorkspaceIdentifier, hasWorkspaceFileExtension } from '../../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspaceContextService,
+	isSingleFolderWorkspaceIdentifier,
+	isWorkspaceIdentifier,
+	toWorkspaceIdentifier,
+	hasWorkspaceFileExtension
+} from '../../../../platform/workspace/common/workspace.js';
 import { IWorkspace, IWorkspaceProvider } from '../../../browser/web.api.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 
 class BrowserExtensionHostDebugService extends ExtensionHostDebugChannelClient implements IExtensionHostDebugService {
-
 	private static readonly LAST_EXTENSION_DEVELOPMENT_WORKSPACE_KEY = 'debug.lastExtensionDevelopmentWorkspace';
 
 	private workspaceProvider: IWorkspaceProvider;
@@ -59,26 +64,37 @@ class BrowserExtensionHostDebugService extends ExtensionHostDebugChannelClient i
 		}
 
 		// Reload window on reload request
-		this._register(this.onReload(event => {
-			if (environmentService.isExtensionDevelopment && environmentService.debugExtensionHost.debugId === event.sessionId) {
-				hostService.reload();
-			}
-		}));
+		this._register(
+			this.onReload(event => {
+				if (environmentService.isExtensionDevelopment && environmentService.debugExtensionHost.debugId === event.sessionId) {
+					hostService.reload();
+				}
+			})
+		);
 
 		// Close window on close request
-		this._register(this.onClose(event => {
-			if (environmentService.isExtensionDevelopment && environmentService.debugExtensionHost.debugId === event.sessionId) {
-				hostService.close();
-			}
-		}));
+		this._register(
+			this.onClose(event => {
+				if (environmentService.isExtensionDevelopment && environmentService.debugExtensionHost.debugId === event.sessionId) {
+					hostService.close();
+				}
+			})
+		);
 
 		// Remember workspace as last used for extension development
 		// (unless this is API tests) to restore for a future session
 		if (environmentService.isExtensionDevelopment && !environmentService.extensionTestsLocationURI) {
 			const workspaceId = toWorkspaceIdentifier(contextService.getWorkspace());
 			if (isSingleFolderWorkspaceIdentifier(workspaceId) || isWorkspaceIdentifier(workspaceId)) {
-				const serializedWorkspace = isSingleFolderWorkspaceIdentifier(workspaceId) ? { folderUri: workspaceId.uri.toJSON() } : { workspaceUri: workspaceId.configPath.toJSON() };
-				storageService.store(BrowserExtensionHostDebugService.LAST_EXTENSION_DEVELOPMENT_WORKSPACE_KEY, JSON.stringify(serializedWorkspace), StorageScope.PROFILE, StorageTarget.MACHINE);
+				const serializedWorkspace = isSingleFolderWorkspaceIdentifier(workspaceId)
+					? { folderUri: workspaceId.uri.toJSON() }
+					: { workspaceUri: workspaceId.configPath.toJSON() };
+				storageService.store(
+					BrowserExtensionHostDebugService.LAST_EXTENSION_DEVELOPMENT_WORKSPACE_KEY,
+					JSON.stringify(serializedWorkspace),
+					StorageScope.PROFILE,
+					StorageTarget.MACHINE
+				);
 			} else {
 				storageService.remove(BrowserExtensionHostDebugService.LAST_EXTENSION_DEVELOPMENT_WORKSPACE_KEY, StorageScope.PROFILE);
 			}
@@ -86,7 +102,6 @@ class BrowserExtensionHostDebugService extends ExtensionHostDebugChannelClient i
 	}
 
 	override async openExtensionDevelopmentHostWindow(args: string[], _debugRenderer: boolean): Promise<IOpenExtensionWindowResult> {
-
 		// Add environment parameters required for debug to work
 		const environment = new Map<string, string>();
 
@@ -95,14 +110,7 @@ class BrowserExtensionHostDebugService extends ExtensionHostDebugChannelClient i
 			environment.set('openFile', fileUriArg);
 		}
 
-		const copyArgs = [
-			'extensionDevelopmentPath',
-			'extensionTestsPath',
-			'extensionEnvironment',
-			'debugId',
-			'inspect-brk-extensions',
-			'inspect-extensions',
-		];
+		const copyArgs = ['extensionDevelopmentPath', 'extensionTestsPath', 'extensionEnvironment', 'debugId', 'inspect-brk-extensions', 'inspect-extensions'];
 
 		for (const argName of copyArgs) {
 			const value = this.findArgument(argName, args);
@@ -125,7 +133,10 @@ class BrowserExtensionHostDebugService extends ExtensionHostDebugChannelClient i
 
 		const extensionTestsPath = this.findArgument('extensionTestsPath', args);
 		if (!debugWorkspace && !extensionTestsPath) {
-			const lastExtensionDevelopmentWorkspace = this.storageService.get(BrowserExtensionHostDebugService.LAST_EXTENSION_DEVELOPMENT_WORKSPACE_KEY, StorageScope.PROFILE);
+			const lastExtensionDevelopmentWorkspace = this.storageService.get(
+				BrowserExtensionHostDebugService.LAST_EXTENSION_DEVELOPMENT_WORKSPACE_KEY,
+				StorageScope.PROFILE
+			);
 			if (lastExtensionDevelopmentWorkspace) {
 				try {
 					const serializedWorkspace: { workspaceUri?: UriComponents; folderUri?: UriComponents } = JSON.parse(lastExtensionDevelopmentWorkspace);
@@ -142,7 +153,11 @@ class BrowserExtensionHostDebugService extends ExtensionHostDebugChannelClient i
 
 		// Validate workspace exists
 		if (debugWorkspace) {
-			const debugWorkspaceResource = isFolderToOpen(debugWorkspace) ? debugWorkspace.folderUri : isWorkspaceToOpen(debugWorkspace) ? debugWorkspace.workspaceUri : undefined;
+			const debugWorkspaceResource = isFolderToOpen(debugWorkspace)
+				? debugWorkspace.folderUri
+				: isWorkspaceToOpen(debugWorkspace)
+					? debugWorkspace.workspaceUri
+					: undefined;
 			if (debugWorkspaceResource) {
 				const workspaceExists = await this.fileService.exists(debugWorkspaceResource);
 				if (!workspaceExists) {
@@ -153,8 +168,8 @@ class BrowserExtensionHostDebugService extends ExtensionHostDebugChannelClient i
 
 		// Open debug window as new window. Pass arguments over.
 		const success = await this.workspaceProvider.open(debugWorkspace, {
-			reuse: false, 								// debugging always requires a new window
-			payload: Array.from(environment.entries())	// mandatory properties to enable debugging
+			reuse: false, // debugging always requires a new window
+			payload: Array.from(environment.entries()) // mandatory properties to enable debugging
 		});
 
 		return { success };

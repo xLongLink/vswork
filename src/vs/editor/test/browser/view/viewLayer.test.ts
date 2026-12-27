@@ -8,10 +8,8 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { ILine, RenderedLinesCollection } from '../../../browser/view/viewLayer.js';
 
 class TestLine implements ILine {
-
 	_pinged = false;
-	constructor(public id: string) {
-	}
+	constructor(public id: string) {}
 
 	onContentChanged(): void {
 		this._pinged = true;
@@ -41,17 +39,16 @@ function assertState(col: RenderedLinesCollection<TestLine>, state: ILinesCollec
 }
 
 suite('RenderedLinesCollection onLinesDeleted', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function testOnModelLinesDeleted(deleteFromLineNumber: number, deleteToLineNumber: number, expectedDeleted: string[], expectedState: ILinesCollectionState): void {
+	function testOnModelLinesDeleted(
+		deleteFromLineNumber: number,
+		deleteToLineNumber: number,
+		expectedDeleted: string[],
+		expectedState: ILinesCollectionState
+	): void {
 		const col = new RenderedLinesCollection<TestLine>({ createLine: () => new TestLine('new') });
-		col._set(6, [
-			new TestLine('old6'),
-			new TestLine('old7'),
-			new TestLine('old8'),
-			new TestLine('old9')
-		]);
+		col._set(6, [new TestLine('old6'), new TestLine('old7'), new TestLine('old8'), new TestLine('old9')]);
 		const actualDeleted1 = col.onLinesDeleted(deleteFromLineNumber, deleteToLineNumber);
 		let actualDeleted: string[] = [];
 		if (actualDeleted1) {
@@ -92,7 +89,7 @@ suite('RenderedLinesCollection onLinesDeleted', () => {
 		['F2', 9, 10, ['old9'], { startLineNumber: 6, lines: ['old6', 'old7', 'old8'], pinged: [false, false, false] }],
 		['G1', 10, 10, [], { startLineNumber: 6, lines: ['old6', 'old7', 'old8', 'old9'], pinged: [false, false, false, false] }],
 		['G2', 10, 11, [], { startLineNumber: 6, lines: ['old6', 'old7', 'old8', 'old9'], pinged: [false, false, false, false] }],
-		['H1', 11, 13, [], { startLineNumber: 6, lines: ['old6', 'old7', 'old8', 'old9'], pinged: [false, false, false, false] }],
+		['H1', 11, 13, [], { startLineNumber: 6, lines: ['old6', 'old7', 'old8', 'old9'], pinged: [false, false, false, false] }]
 	];
 
 	for (const [name, deleteFromLineNumber, deleteToLineNumber, expectedDeleted, expectedState] of cases) {
@@ -103,17 +100,11 @@ suite('RenderedLinesCollection onLinesDeleted', () => {
 });
 
 suite('RenderedLinesCollection onLineChanged', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function testOnModelLineChanged(changedLineNumber: number, expectedPinged: boolean, expectedState: ILinesCollectionState): void {
 		const col = new RenderedLinesCollection<TestLine>({ createLine: () => new TestLine('new') });
-		col._set(6, [
-			new TestLine('old6'),
-			new TestLine('old7'),
-			new TestLine('old8'),
-			new TestLine('old9')
-		]);
+		col._set(6, [new TestLine('old6'), new TestLine('old7'), new TestLine('old8'), new TestLine('old9')]);
 		const actualPinged = col.onLinesChanged(changedLineNumber, 1);
 		assert.deepStrictEqual(actualPinged, expectedPinged);
 		assertState(col, expectedState);
@@ -128,7 +119,7 @@ suite('RenderedLinesCollection onLineChanged', () => {
 		['8', 8, true, [false, false, true, false]],
 		['9', 9, true, [false, false, false, true]],
 		['10', 10, false, [false, false, false, false]],
-		['11', 11, false, [false, false, false, false]],
+		['11', 11, false, [false, false, false, false]]
 	];
 
 	for (const [name, changedLineNumber, expectedPinged, pinged] of cases) {
@@ -140,21 +131,19 @@ suite('RenderedLinesCollection onLineChanged', () => {
 			});
 		});
 	}
-
 });
 
 suite('RenderedLinesCollection onLinesInserted', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function testOnModelLinesInserted(insertFromLineNumber: number, insertToLineNumber: number, expectedDeleted: string[], expectedState: ILinesCollectionState): void {
+	function testOnModelLinesInserted(
+		insertFromLineNumber: number,
+		insertToLineNumber: number,
+		expectedDeleted: string[],
+		expectedState: ILinesCollectionState
+	): void {
 		const col = new RenderedLinesCollection<TestLine>({ createLine: () => new TestLine('new') });
-		col._set(6, [
-			new TestLine('old6'),
-			new TestLine('old7'),
-			new TestLine('old8'),
-			new TestLine('old9')
-		]);
+		col._set(6, [new TestLine('old6'), new TestLine('old7'), new TestLine('old8'), new TestLine('old9')]);
 		const actualDeleted1 = col.onLinesInserted(insertFromLineNumber, insertToLineNumber);
 		let actualDeleted: string[] = [];
 		if (actualDeleted1) {
@@ -195,7 +184,7 @@ suite('RenderedLinesCollection onLinesInserted', () => {
 		['F2', 9, 10, ['old9'], { startLineNumber: 6, lines: ['old6', 'old7', 'old8'], pinged: [false, false, false] }],
 		['G1', 10, 10, [], { startLineNumber: 6, lines: ['old6', 'old7', 'old8', 'old9'], pinged: [false, false, false, false] }],
 		['G2', 10, 11, [], { startLineNumber: 6, lines: ['old6', 'old7', 'old8', 'old9'], pinged: [false, false, false, false] }],
-		['H1', 11, 13, [], { startLineNumber: 6, lines: ['old6', 'old7', 'old8', 'old9'], pinged: [false, false, false, false] }],
+		['H1', 11, 13, [], { startLineNumber: 6, lines: ['old6', 'old7', 'old8', 'old9'], pinged: [false, false, false, false] }]
 	];
 
 	for (const [name, insertFromLineNumber, insertToLineNumber, expectedDeleted, expectedState] of cases) {
@@ -205,19 +194,17 @@ suite('RenderedLinesCollection onLinesInserted', () => {
 	}
 });
 
-
 suite('RenderedLinesCollection onTokensChanged', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function testOnModelTokensChanged(changedFromLineNumber: number, changedToLineNumber: number, expectedPinged: boolean, expectedState: ILinesCollectionState): void {
+	function testOnModelTokensChanged(
+		changedFromLineNumber: number,
+		changedToLineNumber: number,
+		expectedPinged: boolean,
+		expectedState: ILinesCollectionState
+	): void {
 		const col = new RenderedLinesCollection<TestLine>({ createLine: () => new TestLine('new') });
-		col._set(6, [
-			new TestLine('old6'),
-			new TestLine('old7'),
-			new TestLine('old8'),
-			new TestLine('old9')
-		]);
+		col._set(6, [new TestLine('old6'), new TestLine('old7'), new TestLine('old8'), new TestLine('old9')]);
 		const actualPinged = col.onTokensChanged([{ fromLineNumber: changedFromLineNumber, toLineNumber: changedToLineNumber }]);
 		assert.deepStrictEqual(actualPinged, expectedPinged);
 		assertState(col, expectedState);
@@ -232,7 +219,7 @@ suite('RenderedLinesCollection onTokensChanged', () => {
 		['F', 8, 9, true, [false, false, true, true]],
 		['G', 8, 11, true, [false, false, true, true]],
 		['H', 10, 10, false, [false, false, false, false]],
-		['I', 10, 11, false, [false, false, false, false]],
+		['I', 10, 11, false, [false, false, false, false]]
 	];
 
 	for (const [name, changedFromLineNumber, changedToLineNumber, expectedPinged, pinged] of cases) {

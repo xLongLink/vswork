@@ -25,8 +25,8 @@ test('Connected defaults do not surface the theme active-top accent', async ({ p
 				bottom: leftShoulder.bottom,
 				height: leftShoulder.height,
 				radius: leftShoulder.borderBottomRightRadius,
-				color: leftShoulder.borderBottomColor,
-			},
+				color: leftShoulder.borderBottomColor
+			}
 		};
 	});
 	expect(colors).toEqual({
@@ -38,14 +38,14 @@ test('Connected defaults do not surface the theme active-top accent', async ({ p
 			bottom: '0px',
 			height: '7px',
 			radius: '7px',
-			color: 'rgb(36, 37, 38)',
-		},
+			color: 'rgb(36, 37, 38)'
+		}
 	});
 });
 
 for (const [theme, expected] of [
 	['DarkHighContrast', { activeTop: 'rgb(243, 133, 24)', accent: 'rgb(243, 133, 24)', tabBorder: 'rgb(111, 195, 223)' }],
-	['LightHighContrast', { activeTop: 'rgb(0, 107, 189)', accent: 'rgb(0, 107, 189)', tabBorder: 'rgb(15, 74, 133)' }],
+	['LightHighContrast', { activeTop: 'rgb(0, 107, 189)', accent: 'rgb(0, 107, 189)', tabBorder: 'rgb(15, 74, 133)' }]
 ] as const) {
 	test(`pill borders retain high contrast ownership in ${theme}`, async ({ page }) => {
 		await openFixture(page, `editor/tabs/Styles/Pill/${theme}`, '.tabs-container > .tab.active');
@@ -58,20 +58,19 @@ for (const [theme, expected] of [
 			return {
 				active: {
 					top: getComputedStyle(activeFill).borderTopColor,
-					side: getComputedStyle(activeFill).borderRightColor,
+					side: getComputedStyle(activeFill).borderRightColor
 				},
 				inactive: {
 					top: getComputedStyle(inactiveFill).borderTopColor,
-					side: getComputedStyle(inactiveFill).borderRightColor,
+					side: getComputedStyle(inactiveFill).borderRightColor
 				},
-				visibleDividers: [...tabs.querySelectorAll<HTMLElement>('.tab-divider')]
-					.filter(element => getComputedStyle(element).display !== 'none').length,
+				visibleDividers: [...tabs.querySelectorAll<HTMLElement>('.tab-divider')].filter(element => getComputedStyle(element).display !== 'none').length
 			};
 		});
 		expect(ownership).toEqual({
 			active: { top: expected.accent, side: expected.accent },
 			inactive: { top: expected.tabBorder, side: expected.tabBorder },
-			visibleDividers: 0,
+			visibleDividers: 0
 		});
 	});
 
@@ -96,16 +95,16 @@ for (const [theme, expected] of [
 					top: activeStyle.borderTopColor,
 					side: activeStyle.borderRightColor,
 					bottom: getComputedStyle(activeFill).borderBottomColor,
-					edgeBottomWidth: activeStyle.borderBottomWidth,
+					edgeBottomWidth: activeStyle.borderBottomWidth
 				},
 				inactive: {
 					top: inactiveStyle.borderTopColor,
-					side: inactiveStyle.borderRightColor,
+					side: inactiveStyle.borderRightColor
 				},
 				firstLeft: getComputedStyle(firstFill).borderLeftColor,
 				frame: getComputedStyle(group.closest('.part.editor')!).borderTopColor,
 				groupFrame: getComputedStyle(group, '::after').content,
-				visibleDividers,
+				visibleDividers
 			};
 		});
 		expect(ownership).toEqual({
@@ -113,16 +112,16 @@ for (const [theme, expected] of [
 				top: expected.activeTop,
 				side: expected.accent,
 				bottom: 'rgba(0, 0, 0, 0)',
-				edgeBottomWidth: '0px',
+				edgeBottomWidth: '0px'
 			},
 			inactive: {
 				top: 'rgba(0, 0, 0, 0)',
-				side: 'rgba(0, 0, 0, 0)',
+				side: 'rgba(0, 0, 0, 0)'
 			},
 			firstLeft: 'rgba(0, 0, 0, 0)',
 			frame: expected.tabBorder,
 			groupFrame: 'none',
-			visibleDividers: Array(5).fill(expected.tabBorder),
+			visibleDividers: Array(5).fill(expected.tabBorder)
 		});
 	});
 }
@@ -174,10 +173,11 @@ for (const theme of ['DarkHighContrast', 'LightHighContrast']) {
 				const tab = page.locator(`.tabs-container > ${selector}`).first();
 				const overlay = tab.locator('.tab-actions');
 				const action = overlay.locator('.action-label');
-				const readBorders = () => overlay.evaluate((element, location) => {
-					const style = getComputedStyle(element);
-					return [style.borderTopColor, location === 'left' ? style.borderLeftColor : style.borderRightColor, style.borderBottomColor];
-				}, actionLocation);
+				const readBorders = () =>
+					overlay.evaluate((element, location) => {
+						const style = getComputedStyle(element);
+						return [style.borderTopColor, location === 'left' ? style.borderLeftColor : style.borderRightColor, style.borderBottomColor];
+					}, actionLocation);
 				const transparentBorders = Array(3).fill('rgba(0, 0, 0, 0)');
 
 				await tab.hover({ position: { x: 30, y: 12 } });

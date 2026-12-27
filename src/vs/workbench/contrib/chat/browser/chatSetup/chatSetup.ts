@@ -18,7 +18,7 @@ import { IExtensionsWorkbenchService } from '../../../extensions/common/extensio
 const defaultChat = {
 	chatExtensionId: product.defaultChatAgent?.chatExtensionId ?? '',
 	chatRefreshTokenCommand: product.defaultChatAgent?.chatRefreshTokenCommand ?? '',
-	providerExtensionId: product.defaultChatAgent?.providerExtensionId ?? '',
+	providerExtensionId: product.defaultChatAgent?.providerExtensionId ?? ''
 };
 
 export const ChatSetupDialogVisibleContext = new RawContextKey<boolean>('chatSetupDialogVisible', false);
@@ -26,13 +26,27 @@ export const ChatSetupDialogVisibleContext = new RawContextKey<boolean>('chatSet
 export type InstallChatClassification = {
 	owner: 'bpasero';
 	comment: 'Provides insight into chat installation.';
-	installResult: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the extension was installed successfully, cancelled or failed to install.' };
+	installResult: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the extension was installed successfully, cancelled or failed to install.';
+	};
 	installDuration: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The duration it took to install the extension.' };
 	signUpErrorCode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The error code in case of an error signing up.' };
 	provider: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The provider used for the chat installation.' };
 };
 export type InstallChatEvent = {
-	installResult: 'installed' | 'alreadyInstalled' | 'cancelled' | 'failedInstall' | 'failedNotSignedIn' | 'failedSignUp' | 'failedNotTrusted' | 'failedNoSession' | 'failedMaybeLater' | 'failedEnterpriseSetup';
+	installResult:
+		| 'installed'
+		| 'alreadyInstalled'
+		| 'cancelled'
+		| 'failedInstall'
+		| 'failedNotSignedIn'
+		| 'failedSignUp'
+		| 'failedNotTrusted'
+		| 'failedNoSession'
+		| 'failedMaybeLater'
+		| 'failedEnterpriseSetup';
 	installDuration: number;
 	signUpErrorCode: number | undefined;
 	provider: string | undefined;
@@ -60,7 +74,7 @@ export enum ChatSetupStrategy {
 	SetupWithMicrosoftProvider = 6
 }
 
-export type ChatSetupResultValue = boolean /* success */ | undefined /* canceled */;
+export type ChatSetupResultValue = boolean /* success */ | undefined; /* canceled */
 
 export interface IChatSetupResult {
 	readonly success: ChatSetupResultValue;
@@ -72,7 +86,7 @@ export interface IChatSetupResult {
 export class ChatSetupError extends Error {
 	constructor(
 		readonly originalError: Error,
-		readonly userNotified: boolean,
+		readonly userNotified: boolean
 	) {
 		super(originalError.message, { cause: originalError });
 		this.name = originalError.name;
@@ -92,7 +106,7 @@ export enum ChatSetupSource {
 	SessionsSetup = 'sessionsSetup',
 	AgentHost = 'agentHost',
 	Scm = 'scm',
-	CodeReview = 'codeReview',
+	CodeReview = 'codeReview'
 }
 
 export interface IChatSetupRunOptions {
@@ -123,7 +137,9 @@ export interface IChatSetupCommandOptions extends IChatSetupRunOptions {
 
 export function refreshTokens(commandService: ICommandService): void {
 	// ugly, but we need to signal to the extension that entitlements changed
-	commandService.executeCommand(defaultChat.chatRefreshTokenCommand).catch(() => { /* command may not be registered */ });
+	commandService.executeCommand(defaultChat.chatRefreshTokenCommand).catch(() => {
+		/* command may not be registered */
+	});
 }
 
 /**
@@ -152,30 +168,22 @@ export function buildUpgradeUrlWithRedirect(baseUpgradeUrl: string, urlProtocol:
  *
  * @returns `true` if the extension was re-enabled, `false` otherwise.
  */
-export async function maybeEnableAuthExtension(
-	extensionsWorkbenchService: IExtensionsWorkbenchService,
-	logService: ILogService
-): Promise<boolean> {
+export async function maybeEnableAuthExtension(extensionsWorkbenchService: IExtensionsWorkbenchService, logService: ILogService): Promise<boolean> {
 	if (!defaultChat.providerExtensionId) {
 		return false;
 	}
 
-	const providerExtension = extensionsWorkbenchService.local.find(
-		e => ExtensionIdentifier.equals(e.identifier.id, defaultChat.providerExtensionId)
-	);
+	const providerExtension = extensionsWorkbenchService.local.find(e => ExtensionIdentifier.equals(e.identifier.id, defaultChat.providerExtensionId));
 
 	if (!providerExtension) {
 		return false;
 	}
 
-	if (
-		providerExtension.enablementState === EnablementState.DisabledGlobally ||
-		providerExtension.enablementState === EnablementState.DisabledWorkspace
-	) {
+	if (providerExtension.enablementState === EnablementState.DisabledGlobally || providerExtension.enablementState === EnablementState.DisabledWorkspace) {
 		logService.info(`[chat setup] auth provider extension '${defaultChat.providerExtensionId}' is disabled, re-enabling it`);
 		try {
 			await extensionsWorkbenchService.setEnablement([providerExtension], EnablementState.EnabledGlobally);
-			await extensionsWorkbenchService.updateRunningExtensions(localize('enableAuthExtension', "Enabling GitHub Authentication"));
+			await extensionsWorkbenchService.updateRunningExtensions(localize('enableAuthExtension', 'Enabling GitHub Authentication'));
 			return true;
 		} catch (error) {
 			logService.error(`[chat setup] failed to re-enable auth provider extension '${defaultChat.providerExtensionId}'`, error);

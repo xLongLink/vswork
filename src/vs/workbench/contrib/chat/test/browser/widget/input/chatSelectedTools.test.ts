@@ -25,7 +25,6 @@ import { Target } from '../../../../common/promptSyntax/promptTypes.js';
 import { ExtensionIdentifier } from '../../../../../../../platform/extensions/common/extensions.js';
 
 suite('ChatSelectedTools', () => {
-
 	let store: DisposableStore;
 
 	let toolsService: ILanguageModelToolsService;
@@ -33,12 +32,14 @@ suite('ChatSelectedTools', () => {
 	const mode = observableValue<IChatMode>('mode', ChatMode.Agent);
 
 	setup(() => {
-
 		store = new DisposableStore();
 
-		const instaService = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService)),
-		}, store);
+		const instaService = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService()))
+			},
+			store
+		);
 		instaService.stub(IChatService, new MockChatService());
 		instaService.stub(ILanguageModelToolsService, instaService.createInstance(LanguageModelToolsService));
 
@@ -66,69 +67,74 @@ suite('ChatSelectedTools', () => {
 			source,
 			target: Target.Undefined,
 			visibility: { userInvocable: true, agentInvocable: true },
-			enabled: true,
+			enabled: true
 		});
 	}
 
 	for (const tools of [undefined, ['*'], [], ['t1']]) {
-		test(`Custom agent tool selection: ${JSON.stringify(tools) ?? 'omitted'}`, () => runWithFakedTimers({}, async () => {
-			const toolData: IToolData = {
-				id: 'testTool',
-				modelDescription: 'Test Tool',
-				displayName: 'Test Tool',
-				canBeReferencedInPrompt: true,
-				toolReferenceName: 't1',
-				source: ToolDataSource.Internal,
-			};
-			store.add(toolsService.registerToolData(toolData));
-			const secondTool: IToolData = { ...toolData, id: 'secondTool', toolReferenceName: 't2' };
-			store.add(toolsService.registerToolData(secondTool));
-			await timeout(1000);
-			const disabled = ToolAndToolSetEnablementMap.fromEntries([[toolData, false], [secondTool, false]]);
-			selectedTools.set(disabled, false);
-			mode.set(createCustomMode(tools), undefined);
-			const agentTools = selectedTools.userSelectedTools.get();
-			const agentScope = selectedTools.entriesScope;
-			selectedTools.set(disabled, true);
-			const sessionTools = selectedTools.userSelectedTools.get();
-			selectedTools.resetSessionEnablementState();
-			const resetTools = selectedTools.userSelectedTools.get();
-			mode.set(ChatMode.Agent, undefined);
+		test(`Custom agent tool selection: ${JSON.stringify(tools) ?? 'omitted'}`, () =>
+			runWithFakedTimers({}, async () => {
+				const toolData: IToolData = {
+					id: 'testTool',
+					modelDescription: 'Test Tool',
+					displayName: 'Test Tool',
+					canBeReferencedInPrompt: true,
+					toolReferenceName: 't1',
+					source: ToolDataSource.Internal
+				};
+				store.add(toolsService.registerToolData(toolData));
+				const secondTool: IToolData = { ...toolData, id: 'secondTool', toolReferenceName: 't2' };
+				store.add(toolsService.registerToolData(secondTool));
+				await timeout(1000);
+				const disabled = ToolAndToolSetEnablementMap.fromEntries([
+					[toolData, false],
+					[secondTool, false]
+				]);
+				selectedTools.set(disabled, false);
+				mode.set(createCustomMode(tools), undefined);
+				const agentTools = selectedTools.userSelectedTools.get();
+				const agentScope = selectedTools.entriesScope;
+				selectedTools.set(disabled, true);
+				const sessionTools = selectedTools.userSelectedTools.get();
+				selectedTools.resetSessionEnablementState();
+				const resetTools = selectedTools.userSelectedTools.get();
+				mode.set(ChatMode.Agent, undefined);
 
-			assert.deepStrictEqual(
-				{ agentTools, agentScope, sessionTools, resetTools, globalTools: selectedTools.userSelectedTools.get() },
-				{
-					agentTools: { testTool: tools?.length !== 0, secondTool: tools === undefined || tools.includes('*') },
-					agentScope: ToolsScope.Agent,
-					sessionTools: { testTool: false, secondTool: false },
-					resetTools: { testTool: tools?.length !== 0, secondTool: tools === undefined || tools.includes('*') },
-					globalTools: { testTool: false, secondTool: false },
-				},
-			);
-		}));
+				assert.deepStrictEqual(
+					{ agentTools, agentScope, sessionTools, resetTools, globalTools: selectedTools.userSelectedTools.get() },
+					{
+						agentTools: { testTool: tools?.length !== 0, secondTool: tools === undefined || tools.includes('*') },
+						agentScope: ToolsScope.Agent,
+						sessionTools: { testTool: false, secondTool: false },
+						resetTools: { testTool: tools?.length !== 0, secondTool: tools === undefined || tools.includes('*') },
+						globalTools: { testTool: false, secondTool: false }
+					}
+				);
+			}));
 	}
 
 	test('Read-only custom agents with omitted tools store picker changes in the session', () => {
 		mode.set(createCustomMode(undefined, { storage: PromptsStorage.extension, extensionId: new ExtensionIdentifier('test.extension') }), undefined);
 		const agentScope = selectedTools.entriesScope;
 		selectedTools.set(ToolAndToolSetEnablementMap.fromEntries([]), false);
-		assert.deepStrictEqual({ agentScope, updatedScope: selectedTools.entriesScope }, {
-			agentScope: ToolsScope.Agent_ReadOnly,
-			updatedScope: ToolsScope.Session,
-		});
+		assert.deepStrictEqual(
+			{ agentScope, updatedScope: selectedTools.entriesScope },
+			{
+				agentScope: ToolsScope.Agent_ReadOnly,
+				updatedScope: ToolsScope.Session
+			}
+		);
 	});
 
-	test('Can\'t enable/disable MCP tools directly #18161', () => {
-
+	test(`Can't enable/disable MCP tools directly #18161`, () => {
 		return runWithFakedTimers({}, async () => {
-
 			const toolData1: IToolData = {
 				id: 'testTool1',
 				modelDescription: 'Test Tool 1',
 				displayName: 'Test Tool 1',
 				canBeReferencedInPrompt: true,
 				toolReferenceName: 't1',
-				source: mcpSource,
+				source: mcpSource
 			};
 
 			const toolData2: IToolData = {
@@ -137,7 +143,7 @@ suite('ChatSelectedTools', () => {
 				displayName: 'Test Tool 2',
 				source: mcpSource,
 				canBeReferencedInPrompt: true,
-				toolReferenceName: 't2',
+				toolReferenceName: 't2'
 			};
 
 			const toolData3: IToolData = {
@@ -146,13 +152,10 @@ suite('ChatSelectedTools', () => {
 				displayName: 'Test Tool 3',
 				source: mcpSource,
 				canBeReferencedInPrompt: true,
-				toolReferenceName: 't3',
+				toolReferenceName: 't3'
 			};
 
-			const toolset = toolsService.createToolSet(
-				mcpSource,
-				'mcp', 'mcp'
-			);
+			const toolset = toolsService.createToolSet(mcpSource, 'mcp', 'mcp');
 
 			store.add(toolsService.registerToolData(toolData1));
 			store.add(toolsService.registerToolData(toolData2));
@@ -172,7 +175,12 @@ suite('ChatSelectedTools', () => {
 
 			assert.strictEqual(selectedTools.entriesMap.get().size, 8); // 1 toolset (+4 vscode, execute, read, agent toolsets), 3 tools
 
-			const toSet = ToolAndToolSetEnablementMap.fromEntries([[toolData1, true], [toolData2, false], [toolData3, false], [toolset, false]]);
+			const toSet = ToolAndToolSetEnablementMap.fromEntries([
+				[toolData1, true],
+				[toolData2, false],
+				[toolData3, false],
+				[toolset, false]
+			]);
 			selectedTools.set(toSet, false);
 
 			const userSelectedTools = selectedTools.userSelectedTools.get();
@@ -192,7 +200,7 @@ suite('ChatSelectedTools', () => {
 				displayName: 'Test Tool 1',
 				canBeReferencedInPrompt: true,
 				toolReferenceName: 't1',
-				source: ToolDataSource.Internal,
+				source: ToolDataSource.Internal
 			};
 
 			const toolData2: IToolData = {
@@ -201,7 +209,7 @@ suite('ChatSelectedTools', () => {
 				displayName: 'Test Tool 2',
 				source: mcpSource,
 				canBeReferencedInPrompt: true,
-				toolReferenceName: 't2',
+				toolReferenceName: 't2'
 			};
 
 			const toolData3: IToolData = {
@@ -210,12 +218,13 @@ suite('ChatSelectedTools', () => {
 				displayName: 'Test Tool 3',
 				source: ToolDataSource.Internal,
 				canBeReferencedInPrompt: true,
-				toolReferenceName: 't3',
+				toolReferenceName: 't3'
 			};
 
 			const toolset = toolsService.createToolSet(
 				{ type: 'user', label: 'User Toolset', file: URI.file('/userToolset.json') },
-				'userToolset', 'userToolset'
+				'userToolset',
+				'userToolset'
 			);
 
 			store.add(toolsService.registerToolData(toolData1));
@@ -237,7 +246,12 @@ suite('ChatSelectedTools', () => {
 			assert.strictEqual(selectedTools.entriesMap.get().size, 8); // 1 toolset (+4 vscode, execute, read, agent toolsets), 3 tools
 
 			// Toolset is checked, tools 2 and 3 are unchecked
-			const toSet = ToolAndToolSetEnablementMap.fromEntries([[toolData1, true], [toolData2, false], [toolData3, false], [toolset, true]]);
+			const toSet = ToolAndToolSetEnablementMap.fromEntries([
+				[toolData1, true],
+				[toolData2, false],
+				[toolData3, false],
+				[toolset, true]
+			]);
 			selectedTools.set(toSet, false);
 
 			const userSelectedTools = selectedTools.userSelectedTools.get();
@@ -258,7 +272,7 @@ suite('ChatSelectedTools', () => {
 				displayName: 'Test Tool 1',
 				canBeReferencedInPrompt: true,
 				toolReferenceName: 't1',
-				source: ToolDataSource.Internal,
+				source: ToolDataSource.Internal
 			};
 
 			const toolData2: IToolData = {
@@ -267,17 +281,13 @@ suite('ChatSelectedTools', () => {
 				displayName: 'Test Tool 2',
 				source: ToolDataSource.Internal,
 				canBeReferencedInPrompt: true,
-				toolReferenceName: 't2',
+				toolReferenceName: 't2'
 			};
 
 			// A tool set that is hidden from the tools picker (e.g. a built-in client tool set).
 			// The user can not toggle it, so it always resolves to enabled and must not force its
 			// member tools back on when they are individually disabled.
-			const toolset = toolsService.createToolSet(
-				ToolDataSource.Internal,
-				'hiddenToolSet', 'hiddenToolSet',
-				{ hiddenInToolsPicker: true }
-			);
+			const toolset = toolsService.createToolSet(ToolDataSource.Internal, 'hiddenToolSet', 'hiddenToolSet', { hiddenInToolsPicker: true });
 
 			store.add(toolsService.registerToolData(toolData1));
 			store.add(toolsService.registerToolData(toolData2));
@@ -290,7 +300,10 @@ suite('ChatSelectedTools', () => {
 
 			// Disable tool 2 individually. The hidden tool set has no stored state (the picker
 			// never surfaces it), so it defaults to enabled.
-			const toSet = ToolAndToolSetEnablementMap.fromEntries([[toolData1, true], [toolData2, false]]);
+			const toSet = ToolAndToolSetEnablementMap.fromEntries([
+				[toolData1, true],
+				[toolData2, false]
+			]);
 			selectedTools.set(toSet, false);
 
 			const userSelectedTools = selectedTools.userSelectedTools.get();

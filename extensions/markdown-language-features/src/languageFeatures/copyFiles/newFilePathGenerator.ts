@@ -9,9 +9,7 @@ import { Utils } from 'vscode-uri';
 import { getParentDocumentUri } from '../../util/document';
 import { CopyFileConfiguration, getCopyFileConfiguration, GetWorkspaceFolder, isSafeCopyDestination, parseGlob, resolveCopyDestination } from './copyFiles';
 
-
 export class NewFilePathGenerator {
-
 	readonly #usedPaths = new Set<string>();
 
 	async getNewFilePath(
@@ -86,7 +84,12 @@ export class NewFilePathGenerator {
 	}
 }
 
-function getConfiguredNewFilePath(config: CopyFileConfiguration, docUri: vscode.Uri, file: vscode.DataTransferFile, getWorkspaceFolder: GetWorkspaceFolder): vscode.Uri | undefined {
+function getConfiguredNewFilePath(
+	config: CopyFileConfiguration,
+	docUri: vscode.Uri,
+	file: vscode.DataTransferFile,
+	getWorkspaceFolder: GetWorkspaceFolder
+): vscode.Uri | undefined {
 	for (const [rawGlob, rawDest] of Object.entries(config.destination)) {
 		for (const glob of parseGlob(rawGlob)) {
 			if (picomatch.isMatch(docUri.path, glob, { dot: true })) {
@@ -96,4 +99,3 @@ function getConfiguredNewFilePath(config: CopyFileConfiguration, docUri: vscode.
 	}
 	return undefined;
 }
-

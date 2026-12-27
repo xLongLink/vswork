@@ -14,7 +14,11 @@ import { IContextKey, RawContextKey } from '../../../../../platform/contextkey/c
 import { KeybindingsRegistry, KeybindingWeight } from '../../../../../platform/keybinding/common/keybindingsRegistry.js';
 
 export const REPLACE_PROMPT_TEMPLATE_PLACEHOLDER_COMMAND_ID = 'sessions.chat.replacePromptTemplatePlaceholder';
-export const PromptTemplatePlaceholderFocused = new RawContextKey<boolean>('sessionsPromptTemplatePlaceholderFocused', false, localize('sessionsPromptTemplatePlaceholderFocused', "Whether the caret is inside an editable prompt template placeholder."));
+export const PromptTemplatePlaceholderFocused = new RawContextKey<boolean>(
+	'sessionsPromptTemplatePlaceholderFocused',
+	false,
+	localize('sessionsPromptTemplatePlaceholderFocused', 'Whether the caret is inside an editable prompt template placeholder.')
+);
 let activePromptTemplatePlaceholderController: PromptTemplatePlaceholderController | undefined;
 
 /** Replaces the placeholder under the caret of the focused prompt template editor, if any. */
@@ -32,7 +36,7 @@ export function registerReplacePromptTemplatePlaceholderCommand(): IDisposable {
 		weight: KeybindingWeight.WorkbenchContrib + 2,
 		when: PromptTemplatePlaceholderFocused,
 		primary: KeyCode.Enter,
-		handler: () => replaceActivePromptTemplatePlaceholder(),
+		handler: () => replaceActivePromptTemplatePlaceholder()
 	});
 }
 
@@ -47,31 +51,37 @@ export class PromptTemplatePlaceholderController extends Disposable {
 
 	constructor(
 		private readonly _editor: ICodeEditor,
-		private readonly _onWillReplace: () => void,
+		private readonly _onWillReplace: () => void
 	) {
 		super();
 		this._decorations = this._editor.createDecorationsCollection();
 		this._focusedContextKey = PromptTemplatePlaceholderFocused.bindTo(this._editor.contextKeyService);
 		this._register(toDisposable(() => this._decorations.clear()));
-		this._register(toDisposable(() => {
-			this._focusedContextKey.reset();
-			if (activePromptTemplatePlaceholderController === this) {
-				activePromptTemplatePlaceholderController = undefined;
-			}
-		}));
-		this._register(this._editor.onDidChangeModelContent(() => {
-			this._updateDecorations();
-			this._updateActiveState();
-		}));
+		this._register(
+			toDisposable(() => {
+				this._focusedContextKey.reset();
+				if (activePromptTemplatePlaceholderController === this) {
+					activePromptTemplatePlaceholderController = undefined;
+				}
+			})
+		);
+		this._register(
+			this._editor.onDidChangeModelContent(() => {
+				this._updateDecorations();
+				this._updateActiveState();
+			})
+		);
 		this._register(this._editor.onDidChangeCursorPosition(() => this._updateActiveState()));
 		this._register(this._editor.onDidFocusEditorWidget(() => this._updateActiveState()));
 		this._register(this._editor.onDidBlurEditorWidget(() => this._updateActiveState()));
-		this._register(this._editor.onMouseUp(event => {
-			if (!event.event.leftButton || event.target.type !== MouseTargetType.CONTENT_TEXT || !this._editor.getSelection()?.isEmpty()) {
-				return;
-			}
-			this.replaceAt(event.target.position);
-		}));
+		this._register(
+			this._editor.onMouseUp(event => {
+				if (!event.event.leftButton || event.target.type !== MouseTargetType.CONTENT_TEXT || !this._editor.getSelection()?.isEmpty()) {
+					return;
+				}
+				this.replaceAt(event.target.position);
+			})
+		);
 	}
 
 	setPlaceholder(placeholder: string | undefined): void {
@@ -133,9 +143,7 @@ export class PromptTemplatePlaceholderController extends Disposable {
 
 	private _updateDecorations(): void {
 		const model = this._editor.getModel();
-		const match = this._placeholder && model
-			? model.findMatches(this._placeholder, model.getFullModelRange(), false, true, null, false, 1)[0]
-			: undefined;
+		const match = this._placeholder && model ? model.findMatches(this._placeholder, model.getFullModelRange(), false, true, null, false, 1)[0] : undefined;
 		if (!match) {
 			this._decorations.clear();
 			if (this._wasPresent) {
@@ -145,13 +153,17 @@ export class PromptTemplatePlaceholderController extends Disposable {
 		}
 
 		this._wasPresent = true;
-		this._decorations.set([{
-			range: match.range,
-			options: {
-				description: 'sessions-prompt-template-placeholder',
-				inlineClassName: PromptTemplatePlaceholderController._className,
-				hoverMessage: { value: localize('sessions.promptTemplatePlaceholder.hover', "Click or place the caret here and press Enter to describe the coding task") },
-			},
-		}]);
+		this._decorations.set([
+			{
+				range: match.range,
+				options: {
+					description: 'sessions-prompt-template-placeholder',
+					inlineClassName: PromptTemplatePlaceholderController._className,
+					hoverMessage: {
+						value: localize('sessions.promptTemplatePlaceholder.hover', 'Click or place the caret here and press Enter to describe the coding task')
+					}
+				}
+			}
+		]);
 	}
 }

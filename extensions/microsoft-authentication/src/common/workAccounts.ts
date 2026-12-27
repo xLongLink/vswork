@@ -60,7 +60,7 @@ export async function acquireTokensSilently(
 ): Promise<{ readonly results: AuthenticationResult[]; readonly failures: unknown[] }> {
 	const settled = await Promise.allSettled(accounts.map(account => client.acquireTokenSilent({ ...request, account })));
 	return {
-		results: settled.flatMap(outcome => outcome.status === 'fulfilled' ? [outcome.value] : []),
-		failures: settled.flatMap(outcome => outcome.status === 'rejected' ? [outcome.reason] : []),
+		results: settled.flatMap(outcome => (outcome.status === 'fulfilled' ? [outcome.value] : [])),
+		failures: settled.flatMap(outcome => (outcome.status === 'rejected' ? [outcome.reason] : []))
 	};
 }

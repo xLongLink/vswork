@@ -12,7 +12,8 @@ import { TestContext } from './context.js';
 const galleryUrlPattern = /^https:\/\/[^/]*(\.vsassets\.io|marketplace\.visualstudio\.com)\//i;
 
 /** Request headers that are not replayed by the Node-side gallery probe: credentials, HTTP/2 pseudo-headers and connection-level headers. */
-const unreplayedHeaderPattern = /^(:|cookie$|authorization$|proxy-authorization$|host$|connection$|keep-alive$|transfer-encoding$|upgrade$|content-length$|accept-encoding$)/i;
+const unreplayedHeaderPattern =
+	/^(:|cookie$|authorization$|proxy-authorization$|host$|connection$|keep-alive$|transfer-encoding$|upgrade$|content-length$|accept-encoding$)/i;
 
 /** Response headers that are not saved, since they can carry session credentials. */
 const unsavedResponseHeaderPattern = /^set-cookie$/i;
@@ -31,7 +32,8 @@ function savedResponseHeaders(headers: Iterable<[string, string]>): Record<strin
  * Request headers that the browser leaves out of a preflight's `Access-Control-Request-Headers`:
  * forbidden and browser-controlled headers by name, and CORS-safelisted headers by name and value.
  */
-const forbiddenRequestHeaderPattern = /^(:|accept-charset$|accept-encoding$|access-control-request-|connection$|content-length$|cookie2?$|date$|dnt$|expect$|host$|keep-alive$|origin$|referer$|te$|trailer$|transfer-encoding$|upgrade$|via$|proxy-|sec-|user-agent$)/i;
+const forbiddenRequestHeaderPattern =
+	/^(:|accept-charset$|accept-encoding$|access-control-request-|connection$|content-length$|cookie2?$|date$|dnt$|expect$|host$|keep-alive$|origin$|referer$|te$|trailer$|transfer-encoding$|upgrade$|via$|proxy-|sec-|user-agent$)/i;
 const corsSafelistedContentTypes = new Set(['application/x-www-form-urlencoded', 'multipart/form-data', 'text/plain']);
 
 function isCorsSafelistedOrForbiddenHeader(name: string, value: string): boolean {
@@ -55,7 +57,6 @@ const maxGalleryProbes = 10;
 
 /** How much of each replayed preflight response, headers and body, is saved. */
 const maxPreflightResponseChars = 2048;
-
 
 /** A gallery request from the app under test that failed or returned an error status. */
 interface GalleryRequestFailure {
@@ -112,7 +113,7 @@ export class GalleryRequestMonitor {
 	constructor(
 		private readonly context: TestContext,
 		private readonly page: Page,
-		private readonly resolveProxy?: (url: string) => Promise<string>,
+		private readonly resolveProxy?: (url: string) => Promise<string>
 	) {
 		page.on('requestfailed', this.onRequestFailed);
 		page.on('response', this.onResponse);
@@ -149,7 +150,14 @@ export class GalleryRequestMonitor {
 			this.context.log(`Gallery request returned ${response.status()}: ${request.method()} ${response.url()}`);
 			const failure: GalleryRequestFailure = { time: new Date().toISOString(), method: request.method(), url: response.url(), status: response.status() };
 			this.failures.push(failure);
-			this.headerReads.push(response.allHeaders().then(headers => { failure.responseHeaders = savedResponseHeaders(Object.entries(headers)); }, () => { }));
+			this.headerReads.push(
+				response.allHeaders().then(
+					headers => {
+						failure.responseHeaders = savedResponseHeaders(Object.entries(headers));
+					},
+					() => {}
+				)
+			);
 			this.probe(request);
 		}
 	};
@@ -162,14 +170,10 @@ export class GalleryRequestMonitor {
 	}
 
 	private async probeRequest(request: Request): Promise<GalleryProbe> {
-		const [result, preflights] = await Promise.all([
-			this.replayRequest(request),
-			this.replayPreflight(request),
-		]);
+		const [result, preflights] = await Promise.all([this.replayRequest(request), this.replayPreflight(request)]);
 		result.preflights = preflights;
 		return result;
 	}
-
 
 	/**
 	 * Repeats a gallery request from Node and records the response status and headers.
@@ -187,8 +191,8 @@ export class GalleryRequestMonitor {
 			const response = await fetch(request.url(), {
 				method: request.method(),
 				headers: requestHeaders,
-				body: request.method() === 'GET' || request.method() === 'HEAD' ? undefined : request.postDataBuffer() ?? undefined,
-				signal: AbortSignal.timeout(30_000),
+				body: request.method() === 'GET' || request.method() === 'HEAD' ? undefined : (request.postDataBuffer() ?? undefined),
+				signal: AbortSignal.timeout(30_000)
 			});
 			result.status = response.status;
 			result.statusText = response.statusText;
@@ -221,10 +225,18 @@ export class GalleryRequestMonitor {
 		// After a cross-origin redirect (gallery to gallerycdn) Fetch sends `Origin: null`, so prefer the request's own value.
 		const origin = headers.origin ?? `${pageUrl.protocol}//${pageUrl.host}`;
 		const args = [
-			'-sS', '-i', '--max-time', '30', '-X', 'OPTIONS',
-			'-H', `Origin: ${origin}`,
-			'-H', `Access-Control-Request-Method: ${request.method()}`,
-			'-H', `Access-Control-Request-Headers: ${requestHeaderNames.join(',')}`,
+			'-sS',
+			'-i',
+			'--max-time',
+			'30',
+			'-X',
+			'OPTIONS',
+			'-H',
+			`Origin: ${origin}`,
+			'-H',
+			`Access-Control-Request-Method: ${request.method()}`,
+			'-H',
+			`Access-Control-Request-Headers: ${requestHeaderNames.join(',')}`
 		];
 		if (headers['user-agent']) {
 			args.push('-H', `User-Agent: ${headers['user-agent']}`);
@@ -232,7 +244,7 @@ export class GalleryRequestMonitor {
 
 		const routes = [{ via: 'DIRECT', proxyArgs: ['--noproxy', '*'] }];
 		try {
-			const proxy = /^(PROXY|HTTPS)\s+([^\s;]+)/i.exec(await this.resolveProxy?.(request.url()) ?? '');
+			const proxy = /^(PROXY|HTTPS)\s+([^\s;]+)/i.exec((await this.resolveProxy?.(request.url())) ?? '');
 			if (proxy) {
 				const proxyUrl = `${proxy[1].toUpperCase() === 'HTTPS' ? 'https' : 'http'}://${proxy[2]}`;
 				routes.push({ via: proxyUrl, proxyArgs: ['--proxy', proxyUrl, '--noproxy', ''] });
@@ -241,24 +253,30 @@ export class GalleryRequestMonitor {
 			this.context.warn(`Failed to resolve the app's proxy for ${request.url()}: ${error instanceof Error ? error.message : String(error)}`);
 		}
 
-		return Promise.all(routes.map(async ({ via, proxyArgs }) => {
-			const start = Date.now();
-			const result = await new Promise<Omit<GalleryPreflightProbe, 'via' | 'durationMs'>>(resolve => {
-				execFile('curl', [...args, ...proxyArgs, request.url()], { timeout: 40_000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
-					const fullResponse = stdout
-						.split(/\r?\n/)
-						.filter(line => !/^set-cookie:/i.test(line))
-						.join('\n');
-					// Through a proxy, curl prints the CONNECT response first, so use the last status line.
-					const statuses = [...fullResponse.matchAll(/^HTTP\/[\d.]+ (\d{3})/gm)];
-					const status = statuses.length ? Number(statuses[statuses.length - 1][1]) : undefined;
-					const response = fullResponse.slice(0, maxPreflightResponseChars);
-					resolve({ status, response: response || undefined, error: error ? `${error.message}${stderr ? `: ${stderr.trim()}` : ''}` : undefined });
+		return Promise.all(
+			routes.map(async ({ via, proxyArgs }) => {
+				const start = Date.now();
+				const result = await new Promise<Omit<GalleryPreflightProbe, 'via' | 'durationMs'>>(resolve => {
+					execFile('curl', [...args, ...proxyArgs, request.url()], { timeout: 40_000, maxBuffer: 1024 * 1024 }, (error, stdout, stderr) => {
+						const fullResponse = stdout
+							.split(/\r?\n/)
+							.filter(line => !/^set-cookie:/i.test(line))
+							.join('\n');
+						// Through a proxy, curl prints the CONNECT response first, so use the last status line.
+						const statuses = [...fullResponse.matchAll(/^HTTP\/[\d.]+ (\d{3})/gm)];
+						const status = statuses.length ? Number(statuses[statuses.length - 1][1]) : undefined;
+						const response = fullResponse.slice(0, maxPreflightResponseChars);
+						resolve({
+							status,
+							response: response || undefined,
+							error: error ? `${error.message}${stderr ? `: ${stderr.trim()}` : ''}` : undefined
+						});
+					});
 				});
-			});
-			const probe: GalleryPreflightProbe = { via, durationMs: Date.now() - start, ...result };
-			this.context.log(`Gallery preflight replay (${via}): OPTIONS ${request.url()} -> ${probe.status ?? probe.error} in ${probe.durationMs}ms`);
-			return probe;
-		}));
+				const probe: GalleryPreflightProbe = { via, durationMs: Date.now() - start, ...result };
+				this.context.log(`Gallery preflight replay (${via}): OPTIONS ${request.url()} -> ${probe.status ?? probe.error} in ${probe.durationMs}ms`);
+				return probe;
+			})
+		);
 	}
 }

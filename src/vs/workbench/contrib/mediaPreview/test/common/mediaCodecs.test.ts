@@ -39,24 +39,42 @@ suite('Media Preview - readMediaInfo', () => {
 		const aacVideo = [
 			...box('ftyp', text('isom'), zeros(4)),
 			...box('mdat', zeros(100_000)),
-			...box('moov',
-				box('mvhd', zeros(100)),
-				mp4Track('vide', box('avc1', zeros(78))),
-				mp4Track('soun', box('mp4a', zeros(28), mpeg4AudioEsds()))),
+			...box('moov', box('mvhd', zeros(100)), mp4Track('vide', box('avc1', zeros(78))), mp4Track('soun', box('mp4a', zeros(28), mpeg4AudioEsds())))
 		];
 		const files: Record<string, number[]> = {
 			'/aac.mp4': aacVideo,
 			'/ac3.mp4': [...box('ftyp', text('isom'), zeros(4)), ...box('moov', mp4Track('soun', box('ac-3', zeros(28))))],
 			// MPEG-4 Audio that isn't AAC: lossless ALS, whose object type 36 is escaped
-			'/als.mp4': [...box('ftyp', text('isom'), zeros(4)), ...box('moov', mp4Track('soun', box('mp4a', zeros(28), mpeg4AudioEsds([0xF8, 0x80]))))],
+			'/als.mp4': [...box('ftyp', text('isom'), zeros(4)), ...box('moov', mp4Track('soun', box('mp4a', zeros(28), mpeg4AudioEsds([0xf8, 0x80]))))],
 			'/silent.mp4': [...box('ftyp', text('isom'), zeros(4)), ...box('moov', mp4Track('vide', box('avc1', zeros(78))))],
 			// The codec ID of a subtitle track that matches a video codec is ignored
 			'/vp9.webm': webm([1, 'V_VP9'], [2, 'A_OPUS'], [2, 'A_AAC/MPEG4/LC'], [17, 'V_VP8']),
 			'/speex.ogg': [...oggBeginningOfStreamPage([...text('Speex   '), ...zeros(72)]), ...text('OggS'), ...zeros(23)],
-			'/adpcm.wav': wav([...uint16LE(0x0011), ...uint16LE(1), ...uint32LE(8000), ...uint32LE(4055), ...uint16LE(256), ...uint16LE(4), ...uint16LE(2), ...uint16LE(505)]),
+			'/adpcm.wav': wav([
+				...uint16LE(0x0011),
+				...uint16LE(1),
+				...uint32LE(8000),
+				...uint32LE(4055),
+				...uint16LE(256),
+				...uint16LE(4),
+				...uint16LE(2),
+				...uint16LE(505)
+			]),
 			// The extensible format with an IEEE float sub format, which browsers decode
-			'/float.wav': wav([...uint16LE(0xFFFE), ...uint16LE(2), ...uint32LE(48000), ...uint32LE(384000), ...uint16LE(8), ...uint16LE(32), ...uint16LE(22), ...uint16LE(32), ...uint32LE(3), ...uint16LE(0x0003), ...zeros(14)]),
-			'/text.mp4': text('not a media file'),
+			'/float.wav': wav([
+				...uint16LE(0xfffe),
+				...uint16LE(2),
+				...uint32LE(48000),
+				...uint32LE(384000),
+				...uint16LE(8),
+				...uint16LE(32),
+				...uint16LE(22),
+				...uint16LE(32),
+				...uint32LE(3),
+				...uint16LE(0x0003),
+				...zeros(14)
+			]),
+			'/text.mp4': text('not a media file')
 		};
 
 		for (const [path, content] of Object.entries(files)) {
@@ -82,10 +100,11 @@ suite('Media Preview - readMediaInfo', () => {
 			'/als.mp4': { container: 'mp4', tracks: [{ kind: 'audio', codec: 'mp4a.40.36', name: undefined }] },
 			'/silent.mp4': { container: 'mp4', tracks: [] },
 			'/vp9.webm': {
-				container: 'webm', tracks: [
+				container: 'webm',
+				tracks: [
 					{ kind: 'video', codec: 'vp9', name: 'VP9' },
 					{ kind: 'audio', codec: 'opus', name: 'Opus' },
-					{ kind: 'audio', codec: 'mp4a.40.2', name: 'AAC' },
+					{ kind: 'audio', codec: 'mp4a.40.2', name: 'AAC' }
 				]
 			},
 			'/speex.ogg': { container: 'ogg', tracks: [{ kind: 'audio', codec: 'speex', name: 'Speex' }] },
@@ -95,7 +114,7 @@ suite('Media Preview - readMediaInfo', () => {
 			'/missing.mp4': undefined,
 			'whole file': aac,
 			'whole file over limit': undefined,
-			'whole file reads': { rangeProvider: 0, wholeFileProvider: 1 },
+			'whole file reads': { rangeProvider: 0, wholeFileProvider: 1 }
 		});
 	});
 });

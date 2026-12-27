@@ -140,40 +140,40 @@ function getKnownSessionApplicationId(name: string): KnownSessionApplicationId |
 function getKnownSessionApplicationLabel(id: KnownSessionApplicationId): string {
 	switch (id) {
 		case UNKNOWN_SESSION_APPLICATION_ID:
-			return localize('application.unknown', "Unknown");
+			return localize('application.unknown', 'Unknown');
 		case 'vscode':
-			return localize('application.vscode', "VS Code");
+			return localize('application.vscode', 'VS Code');
 		case 'github/cli':
-			return localize('application.copilotCli', "Copilot CLI");
+			return localize('application.copilotCli', 'Copilot CLI');
 		case 'github/autopilot':
-			return localize('application.copilotApp', "Copilot App");
+			return localize('application.copilotApp', 'Copilot App');
 		case 'copilot-web':
-			return localize('application.github', "GitHub");
+			return localize('application.github', 'GitHub');
 		case 'copilot-mobile':
-			return localize('application.githubMobile', "GitHub Mobile");
+			return localize('application.githubMobile', 'GitHub Mobile');
 		case 'slack':
-			return localize('application.slack', "Slack");
+			return localize('application.slack', 'Slack');
 		case 'teams':
-			return localize('application.teams', "Microsoft Teams");
+			return localize('application.teams', 'Microsoft Teams');
 		case 'linear':
-			return localize('application.linear', "Linear");
+			return localize('application.linear', 'Linear');
 		case 'jira':
-			return localize('application.jira', "Jira");
+			return localize('application.jira', 'Jira');
 		case 'azure-boards':
-			return localize('application.azureBoards', "Azure Boards");
+			return localize('application.azureBoards', 'Azure Boards');
 		case 'raycast':
-			return localize('application.raycast', "Raycast");
+			return localize('application.raycast', 'Raycast');
 		case 'jetbrains':
-			return localize('application.jetbrains', "JetBrains");
+			return localize('application.jetbrains', 'JetBrains');
 		case 'visual-studio':
-			return localize('application.visualStudio', "Visual Studio");
+			return localize('application.visualStudio', 'Visual Studio');
 		case 'github-mcp-server':
-			return localize('application.githubMcp', "GitHub MCP");
+			return localize('application.githubMcp', 'GitHub MCP');
 		case 'claude':
-			return localize('application.claude', "Claude");
+			return localize('application.claude', 'Claude');
 		case 'codex':
-			return localize('application.codex', "Codex");
+			return localize('application.codex', 'Codex');
 		case 'automations':
-			return localize('application.automations', "Automations");
+			return localize('application.automations', 'Automations');
 	}
 }

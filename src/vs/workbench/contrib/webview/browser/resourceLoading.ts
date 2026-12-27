@@ -12,14 +12,28 @@ import { isWindows, OperatingSystem } from '../../../../base/common/platform.js'
 import { originalFSPath } from '../../../../base/common/resources.js';
 import { isDefined } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
-import { FileOperationError, FileOperationResult, FileSystemProviderErrorCode, FileType, hasFileRealpathCapability, IFileService, IWriteFileOptions, toFileSystemProviderErrorCode } from '../../../../platform/files/common/files.js';
+import {
+	FileOperationError,
+	FileOperationResult,
+	FileSystemProviderErrorCode,
+	FileType,
+	hasFileRealpathCapability,
+	IFileService,
+	IWriteFileOptions,
+	toFileSystemProviderErrorCode
+} from '../../../../platform/files/common/files.js';
 import { ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 import { getWebviewContentMimeType } from '../../../../platform/webview/common/mimeTypes.js';
 
 export namespace WebviewResourceResponse {
-	export enum Type { Success, Failed, AccessDenied, NotModified }
+	export enum Type {
+		Success,
+		Failed,
+		AccessDenied,
+		NotModified
+	}
 
 	export class StreamSuccess {
 		readonly type = Type.Success;
@@ -29,8 +43,8 @@ export namespace WebviewResourceResponse {
 			public readonly etag: string | undefined,
 			public readonly mtime: number | undefined,
 			public readonly mimeType: string,
-			public readonly size: number,
-		) { }
+			public readonly size: number
+		) {}
 	}
 
 	export const Failed = { type: Type.Failed } as const;
@@ -41,8 +55,8 @@ export namespace WebviewResourceResponse {
 
 		constructor(
 			public readonly mimeType: string,
-			public readonly mtime: number | undefined,
-		) { }
+			public readonly mtime: number | undefined
+		) {}
 	}
 
 	export type StreamResponse = StreamSuccess | typeof Failed | typeof AccessDenied | NotModified;
@@ -57,16 +71,17 @@ export async function loadLocalResource(
 		remoteOS?: OperatingSystem;
 		range?: { readonly start: number; readonly end?: number };
 	},
-	token: CancellationToken,
+	token: CancellationToken
 ): Promise<WebviewResourceResponse.StreamResponse> {
 	const uriIdentityService = accessor.get(IUriIdentityService);
 	const fileService = accessor.get(IFileService);
 	const logService = accessor.get(ILogService);
 
 	const request = toContainmentRequest(requestUri, options.roots, options.remoteOS);
-	const resourceToLoad = request && isContainedInAnyRoot(request.resource, request.roots, uriIdentityService, request.forcePosixSemantics)
-		? normalizeResourcePath(request.requestUri)
-		: undefined;
+	const resourceToLoad =
+		request && isContainedInAnyRoot(request.resource, request.roots, uriIdentityService, request.forcePosixSemantics)
+			? normalizeResourcePath(request.requestUri)
+			: undefined;
 
 	logService.trace(`Webview.loadLocalResource - trying to load resource. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`);
 
@@ -81,7 +96,9 @@ export async function loadLocalResource(
 		return WebviewResourceResponse.Failed;
 	}
 	if (containment === Containment.NotContained) {
-		logService.trace(`Webview.loadLocalResource - access denied, resolved resource is outside of all roots. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`);
+		logService.trace(
+			`Webview.loadLocalResource - access denied, resolved resource is outside of all roots. requestUri=${requestUri}, resourceToLoad=${resourceToLoad}`
+		);
 		return WebviewResourceResponse.AccessDenied;
 	}
 
@@ -124,13 +141,13 @@ export async function getResourceToLoad(
 	roots: ReadonlyArray<URI>,
 	uriIdentityService: IUriIdentityService,
 	fileService: IFileService,
-	remoteOS?: OperatingSystem,
+	remoteOS?: OperatingSystem
 ): Promise<URI | undefined> {
 	const request = toContainmentRequest(requestUri, roots, remoteOS);
 	if (!request || !isContainedInAnyRoot(request.resource, request.roots, uriIdentityService, request.forcePosixSemantics)) {
 		return undefined;
 	}
-	if (await checkResolvedContainment(request, fileService, uriIdentityService, remoteOS) !== Containment.Contained) {
+	if ((await checkResolvedContainment(request, fileService, uriIdentityService, remoteOS)) !== Containment.Contained) {
 		return undefined;
 	}
 	return normalizeResourcePath(request.requestUri);
@@ -151,15 +168,14 @@ function toContainmentRequest(requestUri: URI, roots: ReadonlyArray<URI>, remote
 			return undefined;
 		}
 		requestUri = normalizeRemoteResource(requestUri, remoteOS);
-		roots = roots.map(root => root.scheme === Schemas.vscodeRemote ? normalizeRemoteResource(root, remoteOS) : root);
+		roots = roots.map(root => (root.scheme === Schemas.vscodeRemote ? normalizeRemoteResource(root, remoteOS) : root));
 	}
 	const resource = requestUri.with({ query: '' });
 	if (hasWindowsParentTraversalSegment(resource)) {
 		return undefined;
 	}
 
-	const forcePosixSemantics = requestUri.scheme === Schemas.vscodeRemote
-		&& (remoteOS === OperatingSystem.Linux || remoteOS === OperatingSystem.Macintosh);
+	const forcePosixSemantics = requestUri.scheme === Schemas.vscodeRemote && (remoteOS === OperatingSystem.Linux || remoteOS === OperatingSystem.Macintosh);
 	return { requestUri, resource, roots, forcePosixSemantics };
 }
 
@@ -167,7 +183,11 @@ function isContainedInAnyRoot(resource: URI, roots: ReadonlyArray<URI>, uriIdent
 	return roots.some(root => containsResource(root, resource, uriIdentityService, forcePosixSemantics));
 }
 
-const enum Containment { Contained, NotContained, NotFound }
+const enum Containment {
+	Contained,
+	NotContained,
+	NotFound
+}
 
 /**
  * The lexical check does not see symbolic links or junctions inside a root that point outside of it,
@@ -180,7 +200,7 @@ async function checkResolvedContainment(
 	fileService: IFileService,
 	uriIdentityService: IUriIdentityService,
 	remoteOS: OperatingSystem | undefined,
-	resource: URI = request.resource,
+	resource: URI = request.resource
 ): Promise<Containment> {
 	let resolvedResource: URI | undefined;
 	try {
@@ -208,9 +228,9 @@ async function checkResolvedContainment(
 		return Containment.Contained;
 	}
 
-	const resolvedRoots = await Promise.all(request.roots
-		.filter(root => root.scheme === request.resource.scheme)
-		.map(root => resolveRealpath(root, fileService, remoteOS).catch(() => undefined)));
+	const resolvedRoots = await Promise.all(
+		request.roots.filter(root => root.scheme === request.resource.scheme).map(root => resolveRealpath(root, fileService, remoteOS).catch(() => undefined))
+	);
 	return isContainedInAnyRoot(resolvedResource, resolvedRoots.filter(isDefined), uriIdentityService, request.forcePosixSemantics)
 		? Containment.Contained
 		: Containment.NotContained;
@@ -221,10 +241,18 @@ async function checkResolvedContainment(
  * nor a folder between it and the closest root containing it is a link. Links in the path of a root
  * itself are allowed.
  */
-async function checkUnresolvedContainment(request: IContainmentRequest, resource: URI, fileService: IFileService, uriIdentityService: IUriIdentityService): Promise<Containment> {
+async function checkUnresolvedContainment(
+	request: IContainmentRequest,
+	resource: URI,
+	fileService: IFileService,
+	uriIdentityService: IUriIdentityService
+): Promise<Containment> {
 	const extUri = uriIdentityService.extUri;
 	const containingRoots = request.roots.filter(root => containsResource(root, resource, uriIdentityService, request.forcePosixSemantics));
-	const closestRoot = containingRoots.reduce<URI | undefined>((closest, root) => !closest || extUri.isEqualOrParent(root, closest) ? root : closest, undefined);
+	const closestRoot = containingRoots.reduce<URI | undefined>(
+		(closest, root) => (!closest || extUri.isEqualOrParent(root, closest) ? root : closest),
+		undefined
+	);
 	const provider = fileService.getProvider(resource.scheme);
 	if (!closestRoot || !provider) {
 		return Containment.NotContained;
@@ -263,7 +291,7 @@ async function isMissing(resource: URI, fileService: IFileService): Promise<bool
  * Resolves all links in the path of a resource, or returns `undefined` when its file system cannot.
  */
 async function resolveRealpath(resource: URI, fileService: IFileService, remoteOS: OperatingSystem | undefined): Promise<URI | undefined> {
-	if (!await fileService.canHandleResource(resource)) {
+	if (!(await fileService.canHandleResource(resource))) {
 		return undefined;
 	}
 	const provider = fileService.getProvider(resource.scheme);
@@ -312,9 +340,7 @@ function containsResource(root: URI, resource: URI, uriIdentityService: IUriIden
 const WINDOWS_PARENT_TRAVERSAL_SEGMENT = /(?:^|[\\/])\.\. +(?=$|[\\/])/;
 
 function hasWindowsParentTraversalSegment(resource: URI): boolean {
-	return isWindows
-		&& resource.scheme === Schemas.file
-		&& WINDOWS_PARENT_TRAVERSAL_SEGMENT.test(resource.path);
+	return isWindows && resource.scheme === Schemas.file && WINDOWS_PARENT_TRAVERSAL_SEGMENT.test(resource.path);
 }
 
 function normalizeRemoteResource(resource: URI, remoteOS: OperatingSystem): URI {

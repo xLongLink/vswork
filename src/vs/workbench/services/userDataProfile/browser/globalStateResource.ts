@@ -21,9 +21,7 @@ interface IGlobalState {
 }
 
 export class GlobalStateResourceInitializer implements IProfileResourceInitializer {
-
-	constructor(@IStorageService private readonly storageService: IStorageService) {
-	}
+	constructor(@IStorageService private readonly storageService: IStorageService) {}
 
 	async initialize(content: string): Promise<void> {
 		const globalState: IGlobalState = JSON.parse(content);
@@ -39,13 +37,11 @@ export class GlobalStateResourceInitializer implements IProfileResourceInitializ
 }
 
 export class GlobalStateResource implements IProfileResource {
-
 	constructor(
 		@IStorageService private readonly storageService: IStorageService,
 		@IUserDataProfileStorageService private readonly userDataProfileStorageService: IUserDataProfileStorageService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	async getContent(profile: IUserDataProfile): Promise<string> {
 		const globalState = await this.getGlobalState(profile);
@@ -76,7 +72,7 @@ export class GlobalStateResource implements IProfileResource {
 				// Do not include application scope user target keys because they also include default profile user target keys
 				...this.storageService.keys(StorageScope.APPLICATION, StorageTarget.MACHINE),
 				...this.storageService.keys(StorageScope.WORKSPACE, StorageTarget.USER),
-				...this.storageService.keys(StorageScope.WORKSPACE, StorageTarget.MACHINE),
+				...this.storageService.keys(StorageScope.WORKSPACE, StorageTarget.MACHINE)
 			];
 			for (const key of storageKeys) {
 				if (nonProfileKeys.includes(key)) {
@@ -91,33 +87,34 @@ export class GlobalStateResource implements IProfileResource {
 }
 
 export abstract class GlobalStateResourceTreeItem implements IProfileResourceTreeItem {
-
 	readonly type = ProfileResourceType.GlobalState;
 	readonly handle = ProfileResourceType.GlobalState;
-	readonly label = { label: localize('globalState', "UI State") };
+	readonly label = { label: localize('globalState', 'UI State') };
 	readonly collapsibleState = TreeItemCollapsibleState.Collapsed;
 	checkbox: ITreeItemCheckboxState | undefined;
 
 	constructor(
 		private readonly resource: URI,
 		private readonly uriIdentityService: IUriIdentityService
-	) { }
+	) {}
 
 	async getChildren(): Promise<IProfileResourceChildTreeItem[]> {
-		return [{
-			handle: this.resource.toString(),
-			resourceUri: this.resource,
-			collapsibleState: TreeItemCollapsibleState.None,
-			accessibilityInformation: {
-				label: this.uriIdentityService.extUri.basename(this.resource)
-			},
-			parent: this,
-			command: {
-				id: API_OPEN_EDITOR_COMMAND_ID,
-				title: '',
-				arguments: [this.resource, undefined, undefined]
+		return [
+			{
+				handle: this.resource.toString(),
+				resourceUri: this.resource,
+				collapsibleState: TreeItemCollapsibleState.None,
+				accessibilityInformation: {
+					label: this.uriIdentityService.extUri.basename(this.resource)
+				},
+				parent: this,
+				command: {
+					id: API_OPEN_EDITOR_COMMAND_ID,
+					title: '',
+					arguments: [this.resource, undefined, undefined]
+				}
 			}
-		}];
+		];
 	}
 
 	abstract getContent(): Promise<string>;
@@ -125,7 +122,6 @@ export abstract class GlobalStateResourceTreeItem implements IProfileResourceTre
 }
 
 export class GlobalStateResourceExportTreeItem extends GlobalStateResourceTreeItem {
-
 	constructor(
 		private readonly profile: IUserDataProfile,
 		resource: URI,
@@ -147,15 +143,13 @@ export class GlobalStateResourceExportTreeItem extends GlobalStateResourceTreeIt
 	isFromDefaultProfile(): boolean {
 		return !this.profile.isDefault && !!this.profile.useDefaultFlags?.globalState;
 	}
-
 }
 
 export class GlobalStateResourceImportTreeItem extends GlobalStateResourceTreeItem {
-
 	constructor(
 		private readonly content: string,
 		resource: URI,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
 		super(resource, uriIdentityService);
 	}
@@ -167,5 +161,4 @@ export class GlobalStateResourceImportTreeItem extends GlobalStateResourceTreeIt
 	isFromDefaultProfile(): boolean {
 		return false;
 	}
-
 }

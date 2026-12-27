@@ -17,14 +17,24 @@ import { Range } from '../../../../../editor/common/core/range.js';
 import { SymbolKind } from '../../../../../editor/common/languages.js';
 import { SCMHistoryTreeDataSource, SCMHistoryTreeIdentityProvider, SCMHistoryTreeSorter } from '../../browser/scmHistoryViewPane.js';
 import { isSCMHistoryItemChangeViewModelTreeElement } from '../../browser/util.js';
-import { ISCMHistoryItemChange, ISCMHistoryItemViewModel, ISCMHistoryProvider, SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemLoadMoreTreeElement, SCMHistoryItemViewModelTreeElement } from '../../common/history.js';
+import {
+	ISCMHistoryItemChange,
+	ISCMHistoryItemViewModel,
+	ISCMHistoryProvider,
+	SCMHistoryItemChangeViewModelTreeElement,
+	SCMHistoryItemLoadMoreTreeElement,
+	SCMHistoryItemViewModelTreeElement
+} from '../../common/history.js';
 import { ISCMProvider, ISCMRepository, ViewMode } from '../../common/scm.js';
 import { isSCMStructuralDiffElement, SCMStructuralDiffElement, SCMStructuralDiffNode, StructuralDiffModel } from '../../common/scmStructuralDiff.js';
 
-type TreeElement = SCMHistoryItemViewModelTreeElement | SCMHistoryItemLoadMoreTreeElement | SCMHistoryItemChangeViewModelTreeElement | IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>;
+type TreeElement =
+	| SCMHistoryItemViewModelTreeElement
+	| SCMHistoryItemLoadMoreTreeElement
+	| SCMHistoryItemChangeViewModelTreeElement
+	| IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>;
 
 suite('SCMHistoryTreeSorter', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const rootUri = URI.file('/repo');
@@ -37,16 +47,16 @@ suite('SCMHistoryTreeSorter', () => {
 	} satisfies ISCMHistoryItemViewModel;
 	const historyItemElement: SCMHistoryItemViewModelTreeElement = { repository, historyItemViewModel, type: 'historyItemViewModel' };
 
-	const paths = [
-		'Hausgeist.UnitTests/Tests.cs',
-		'Hausgeist/Program.cs',
-		'Zeta.md',
-		'alpha.md',
-		'docs/readme.md'
-	];
+	const paths = ['Hausgeist.UnitTests/Tests.cs', 'Hausgeist/Program.cs', 'Zeta.md', 'alpha.md', 'docs/readme.md'];
 
 	function toChange(path: string): SCMHistoryItemChangeViewModelTreeElement {
-		return { repository, historyItemViewModel, historyItemChange: { uri: URI.joinPath(rootUri, path) }, graphColumns: [], type: 'historyItemChangeViewModel' };
+		return {
+			repository,
+			historyItemViewModel,
+			historyItemChange: { uri: URI.joinPath(rootUri, path) },
+			graphColumns: [],
+			type: 'historyItemChangeViewModel'
+		};
 	}
 
 	function toLabel(element: TreeElement): string {
@@ -61,13 +71,12 @@ suite('SCMHistoryTreeSorter', () => {
 		const sorter = new SCMHistoryTreeSorter(() => ViewMode.List);
 		const elements: TreeElement[] = paths.map(toChange);
 
-		assert.deepStrictEqual(elements.sort((a, b) => sorter.compare(a, b)).map(e => (e as SCMHistoryItemChangeViewModelTreeElement).historyItemChange.uri.path.substring(rootUri.path.length + 1)), [
-			'alpha.md',
-			'Zeta.md',
-			'docs/readme.md',
-			'Hausgeist/Program.cs',
-			'Hausgeist.UnitTests/Tests.cs'
-		]);
+		assert.deepStrictEqual(
+			elements
+				.sort((a, b) => sorter.compare(a, b))
+				.map(e => (e as SCMHistoryItemChangeViewModelTreeElement).historyItemChange.uri.path.substring(rootUri.path.length + 1)),
+			['alpha.md', 'Zeta.md', 'docs/readme.md', 'Hausgeist/Program.cs', 'Hausgeist.UnitTests/Tests.cs']
+		);
 	});
 
 	test('sorts folders first, then by name in tree mode', () => {
@@ -92,15 +101,11 @@ suite('SCMHistoryTreeSorter', () => {
 		const sorter = new SCMHistoryTreeSorter(() => ViewMode.Tree);
 		const loadMore: SCMHistoryItemLoadMoreTreeElement = { repository, graphColumns: [], type: 'historyItemLoadMore' };
 
-		assert.deepStrictEqual([
-			sorter.compare(historyItemElement, loadMore),
-			sorter.compare(loadMore, historyItemElement)
-		], [0, 0]);
+		assert.deepStrictEqual([sorter.compare(historyItemElement, loadMore), sorter.compare(loadMore, historyItemElement)], [0, 0]);
 	});
 });
 
 suite('SCMHistoryTreeDataSource', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const rootUri = URI.file('/repo');
@@ -109,17 +114,19 @@ suite('SCMHistoryTreeDataSource', () => {
 
 	setup(() => {
 		historyItemChanges = [];
-		const historyProvider = new class extends mock<ISCMHistoryProvider>() {
-			override async provideHistoryItemChanges(): Promise<ISCMHistoryItemChange[]> { return historyItemChanges; }
-		};
-		const provider = new class extends mock<ISCMProvider>() {
+		const historyProvider = new (class extends mock<ISCMHistoryProvider>() {
+			override async provideHistoryItemChanges(): Promise<ISCMHistoryItemChange[]> {
+				return historyItemChanges;
+			}
+		})();
+		const provider = new (class extends mock<ISCMProvider>() {
 			override readonly id = 'git';
 			override readonly rootUri = rootUri;
 			override readonly historyProvider = constObservable(historyProvider);
-		};
-		repository = new class extends mock<ISCMRepository>() {
+		})();
+		repository = new (class extends mock<ISCMRepository>() {
 			override readonly provider = provider;
-		};
+		})();
 	});
 
 	function toHistoryItemElement(color: string): SCMHistoryItemViewModelTreeElement {
@@ -151,9 +158,15 @@ suite('SCMHistoryTreeDataSource', () => {
 		readonly reported: string[] = [];
 		readonly results = new Map<SCMHistoryItemChangeViewModelTreeElement, readonly SCMStructuralDiffElement<SCMHistoryItemChangeViewModelTreeElement>[]>();
 		private readonly expanded = new Set<SCMHistoryItemChangeViewModelTreeElement>();
-		override get enabled(): boolean { return true; }
-		override hasChildren(): boolean { return true; }
-		override async getChildren(change: SCMHistoryItemChangeViewModelTreeElement): Promise<readonly SCMStructuralDiffElement<SCMHistoryItemChangeViewModelTreeElement>[]> {
+		override get enabled(): boolean {
+			return true;
+		}
+		override hasChildren(): boolean {
+			return true;
+		}
+		override async getChildren(
+			change: SCMHistoryItemChangeViewModelTreeElement
+		): Promise<readonly SCMStructuralDiffElement<SCMHistoryItemChangeViewModelTreeElement>[]> {
 			let result = this.results.get(change);
 			if (!result) {
 				const name = basename(change.historyItemChange.uri.path);
@@ -163,10 +176,25 @@ suite('SCMHistoryTreeDataSource', () => {
 					this.reported.push(name);
 				}
 				const range = new Range(1, 1, 3, 1);
-				result = [{
-					type: 'structuralDiff', id: `structuralDiff:${change.historyItemChange.uri.path}`, generation: 1, resource: change, parent: change, order: 0, children: [],
-					node: { id: 'method', originalItem: { name: 'run', kind: SymbolKind.Method, range }, modifiedItem: { name: 'run', kind: SymbolKind.Method, range }, originalChanges: [], modifiedChanges: [], children: [] },
-				}];
+				result = [
+					{
+						type: 'structuralDiff',
+						id: `structuralDiff:${change.historyItemChange.uri.path}`,
+						generation: 1,
+						resource: change,
+						parent: change,
+						order: 0,
+						children: [],
+						node: {
+							id: 'method',
+							originalItem: { name: 'run', kind: SymbolKind.Method, range },
+							modifiedItem: { name: 'run', kind: SymbolKind.Method, range },
+							originalChanges: [],
+							modifiedChanges: [],
+							children: []
+						}
+					}
+				];
 				this.results.set(change, result);
 			}
 			return result;
@@ -180,7 +208,10 @@ suite('SCMHistoryTreeDataSource', () => {
 			this.expanded.delete(change);
 			this.results.delete(change);
 		}
-		override releaseWhere(predicate: (change: SCMHistoryItemChangeViewModelTreeElement) => boolean, reusedChanges: Iterable<SCMHistoryItemChangeViewModelTreeElement> = []): void {
+		override releaseWhere(
+			predicate: (change: SCMHistoryItemChangeViewModelTreeElement) => boolean,
+			reusedChanges: Iterable<SCMHistoryItemChangeViewModelTreeElement> = []
+		): void {
 			for (const change of new Set([...this.results.keys(), ...reusedChanges])) {
 				if (predicate(change)) {
 					this.expanded.delete(change);
@@ -202,21 +233,32 @@ suite('SCMHistoryTreeDataSource', () => {
 		const root = { type: 'graph' } as const;
 		const isRoot = (element: typeof root | Element): element is typeof root => element === root;
 		let historyItemElement = toHistoryItemElement('red');
-		const tree = store.add(new AsyncDataTree<typeof root, Element>('SCM Graph', $('.scm-view'), {
-			getHeight: () => 22,
-			getTemplateId: () => 'element',
-		}, [{
-			templateId: 'element',
-			renderTemplate: container => container,
-			renderElement: () => { },
-			disposeTemplate: () => { },
-		}], {
-			hasChildren: element => isRoot(element) || dataSource.hasChildren(element),
-			getChildren: element => isRoot(element) ? [historyItemElement] : dataSource.getChildren(element),
-		}, {
-			identityProvider: new SCMHistoryTreeIdentityProvider(),
-			collapseByDefault: element => !ResourceTree.isResourceNode(element) && !isSCMStructuralDiffElement(element),
-		}));
+		const tree = store.add(
+			new AsyncDataTree<typeof root, Element>(
+				'SCM Graph',
+				$('.scm-view'),
+				{
+					getHeight: () => 22,
+					getTemplateId: () => 'element'
+				},
+				[
+					{
+						templateId: 'element',
+						renderTemplate: container => container,
+						renderElement: () => {},
+						disposeTemplate: () => {}
+					}
+				],
+				{
+					hasChildren: element => isRoot(element) || dataSource.hasChildren(element),
+					getChildren: element => (isRoot(element) ? [historyItemElement] : dataSource.getChildren(element))
+				},
+				{
+					identityProvider: new SCMHistoryTreeIdentityProvider(),
+					collapseByDefault: element => !ResourceTree.isResourceNode(element) && !isSCMStructuralDiffElement(element)
+				}
+			)
+		);
 		tree.layout(400);
 
 		const update = async () => {
@@ -257,11 +299,16 @@ suite('SCMHistoryTreeDataSource', () => {
 
 	for (const mode of [ViewMode.List, ViewMode.Tree]) {
 		test(`keeps the element of a file while it compares the same documents, so that it keeps its structural changes, in ${mode} mode`, async () => {
-			const dataSource = store.add(new SCMHistoryTreeDataSource(() => mode, new class extends mock<StructuralDiffModel<SCMHistoryItemChangeViewModelTreeElement>>() {
-				override releaseWhere(): void { }
-			}));
+			const dataSource = store.add(
+				new SCMHistoryTreeDataSource(
+					() => mode,
+					new (class extends mock<StructuralDiffModel<SCMHistoryItemChangeViewModelTreeElement>>() {
+						override releaseWhere(): void {}
+					})()
+				)
+			);
 			const getChange = async (historyItemElement: SCMHistoryItemViewModelTreeElement) => {
-				const [change] = [...await dataSource.getChildren(historyItemElement)];
+				const [change] = [...(await dataSource.getChildren(historyItemElement))];
 				return change as SCMHistoryItemChangeViewModelTreeElement;
 			};
 
@@ -280,19 +327,22 @@ suite('SCMHistoryTreeDataSource', () => {
 			dataSource.releaseHiddenChanges({ hasNode: () => false, isCollapsed: () => true });
 			const forgottenChange = await getChange(refreshedHistoryItemElement);
 
-			assert.deepStrictEqual({
-				refreshed: refreshedChange === change,
-				refreshedHistoryItemViewModel: refreshedChange.historyItemViewModel === refreshedHistoryItemElement.historyItemViewModel,
-				refreshedGraphColumns: refreshedChange.graphColumns,
-				other: otherChange === change,
-				forgotten: forgottenChange === otherChange,
-			}, {
-				refreshed: true,
-				refreshedHistoryItemViewModel: true,
-				refreshedGraphColumns: [{ id: 'a', color: 'blue' }],
-				other: false,
-				forgotten: false,
-			});
+			assert.deepStrictEqual(
+				{
+					refreshed: refreshedChange === change,
+					refreshedHistoryItemViewModel: refreshedChange.historyItemViewModel === refreshedHistoryItemElement.historyItemViewModel,
+					refreshedGraphColumns: refreshedChange.graphColumns,
+					other: otherChange === change,
+					forgotten: forgottenChange === otherChange
+				},
+				{
+					refreshed: true,
+					refreshedHistoryItemViewModel: true,
+					refreshedGraphColumns: [{ id: 'a', color: 'blue' }],
+					other: false,
+					forgotten: false
+				}
+			);
 		});
 	}
 
@@ -308,11 +358,14 @@ suite('SCMHistoryTreeDataSource', () => {
 		await graph.tree.expand(change);
 		await graph.refresh();
 
-		assert.deepStrictEqual({ computed: graph.structuralDiff.computed, keptElement: graph.getFile('file.ts') === change }, {
-			// The refresh dropped the file from the collapsed folder, so expanding it again computes its structural changes again
-			computed: ['file.ts', 'file.ts'],
-			keptElement: true,
-		});
+		assert.deepStrictEqual(
+			{ computed: graph.structuralDiff.computed, keptElement: graph.getFile('file.ts') === change },
+			{
+				// The refresh dropped the file from the collapsed folder, so expanding it again computes its structural changes again
+				computed: ['file.ts', 'file.ts'],
+				keptElement: true
+			}
+		);
 	});
 
 	test('ends the expansion of a file that showing the view drops from a collapsed folder, after hiding the view cleared its structural changes', async () => {
@@ -329,14 +382,20 @@ suite('SCMHistoryTreeDataSource', () => {
 		await graph.tree.expand(graph.getFolder('src'));
 		await graph.tree.expand(graph.getFile('file.ts'));
 
-		assert.deepStrictEqual({ computed: graph.structuralDiff.computed, reported: graph.structuralDiff.reported }, {
-			// The file that stayed expanded was analyzed again without being reported, while expanding the other file again was reported
-			computed: ['file.ts', 'other.ts', 'other.ts', 'file.ts'],
-			reported: ['file.ts', 'other.ts', 'file.ts'],
-		});
+		assert.deepStrictEqual(
+			{ computed: graph.structuralDiff.computed, reported: graph.structuralDiff.reported },
+			{
+				// The file that stayed expanded was analyzed again without being reported, while expanding the other file again was reported
+				computed: ['file.ts', 'other.ts', 'other.ts', 'file.ts'],
+				reported: ['file.ts', 'other.ts', 'file.ts']
+			}
+		);
 	});
 
-	for (const [from, to] of [[ViewMode.List, ViewMode.Tree], [ViewMode.Tree, ViewMode.List]]) {
+	for (const [from, to] of [
+		[ViewMode.List, ViewMode.Tree],
+		[ViewMode.Tree, ViewMode.List]
+	]) {
 		test(`releases the structural changes of a file that switching from ${from} to ${to} mode shows collapsed, but keeps its element`, async () => {
 			historyItemChanges = [toHistoryItemChange('b', 'src/file.ts')];
 			let mode = from;
@@ -347,11 +406,14 @@ suite('SCMHistoryTreeDataSource', () => {
 			mode = to;
 			await graph.update();
 
-			assert.deepStrictEqual({
-				collapsed: graph.tree.isCollapsed(change),
-				released: !graph.structuralDiff.results.has(change),
-				keptElement: graph.getFile('file.ts') === change,
-			}, { collapsed: true, released: true, keptElement: true });
+			assert.deepStrictEqual(
+				{
+					collapsed: graph.tree.isCollapsed(change),
+					released: !graph.structuralDiff.results.has(change),
+					keptElement: graph.getFile('file.ts') === change
+				},
+				{ collapsed: true, released: true, keptElement: true }
+			);
 		});
 	}
 
@@ -359,33 +421,55 @@ suite('SCMHistoryTreeDataSource', () => {
 		historyItemChanges = [toHistoryItemChange('b')];
 		let enabled = true;
 		let children: readonly SCMStructuralDiffElement<SCMHistoryItemChangeViewModelTreeElement>[] = [];
-		const structuralDiff = new class extends mock<StructuralDiffModel<SCMHistoryItemChangeViewModelTreeElement>>() {
-			override get enabled(): boolean { return enabled; }
-			override hasChildren(): boolean { return enabled; }
-			override async getChildren(): Promise<readonly SCMStructuralDiffElement<SCMHistoryItemChangeViewModelTreeElement>[]> { return enabled ? children : []; }
-		};
+		const structuralDiff = new (class extends mock<StructuralDiffModel<SCMHistoryItemChangeViewModelTreeElement>>() {
+			override get enabled(): boolean {
+				return enabled;
+			}
+			override hasChildren(): boolean {
+				return enabled;
+			}
+			override async getChildren(): Promise<readonly SCMStructuralDiffElement<SCMHistoryItemChangeViewModelTreeElement>[]> {
+				return enabled ? children : [];
+			}
+		})();
 		const dataSource = store.add(new SCMHistoryTreeDataSource(() => ViewMode.List, structuralDiff));
-		const [change] = [...await dataSource.getChildren(toHistoryItemElement('red'))] as SCMHistoryItemChangeViewModelTreeElement[];
+		const [change] = [...(await dataSource.getChildren(toHistoryItemElement('red')))] as SCMHistoryItemChangeViewModelTreeElement[];
 
 		const range = new Range(1, 1, 3, 1);
 		const method: SCMStructuralDiffNode<SCMHistoryItemChangeViewModelTreeElement> = {
-			type: 'structuralDiff', id: 'method', generation: 1, resource: change, parent: change, order: 0, children: [],
-			node: { id: 'method', originalItem: { name: 'run', kind: SymbolKind.Method, range }, modifiedItem: { name: 'run', kind: SymbolKind.Method, range }, originalChanges: [], modifiedChanges: [], children: [] },
+			type: 'structuralDiff',
+			id: 'method',
+			generation: 1,
+			resource: change,
+			parent: change,
+			order: 0,
+			children: [],
+			node: {
+				id: 'method',
+				originalItem: { name: 'run', kind: SymbolKind.Method, range },
+				modifiedItem: { name: 'run', kind: SymbolKind.Method, range },
+				originalChanges: [],
+				modifiedChanges: [],
+				children: []
+			}
 		};
 		const cls: SCMStructuralDiffNode<SCMHistoryItemChangeViewModelTreeElement> = { ...method, id: 'class', children: [method] };
 		children = [cls];
 
 		const describe = async () => ({
-			file: { hasChildren: dataSource.hasChildren(change), children: [...await dataSource.getChildren(change)] },
-			class: { hasChildren: dataSource.hasChildren(cls), children: [...await dataSource.getChildren(cls)] },
+			file: { hasChildren: dataSource.hasChildren(change), children: [...(await dataSource.getChildren(change))] },
+			class: { hasChildren: dataSource.hasChildren(cls), children: [...(await dataSource.getChildren(cls))] }
 		});
 		const shown = await describe();
 		enabled = false;
 		const hidden = await describe();
 
-		assert.deepStrictEqual({ shown, hidden }, {
-			shown: { file: { hasChildren: true, children: [cls] }, class: { hasChildren: true, children: [method] } },
-			hidden: { file: { hasChildren: false, children: [] }, class: { hasChildren: false, children: [] } },
-		});
+		assert.deepStrictEqual(
+			{ shown, hidden },
+			{
+				shown: { file: { hasChildren: true, children: [cls] }, class: { hasChildren: true, children: [method] } },
+				hidden: { file: { hasChildren: false, children: [] }, class: { hasChildren: false, children: [] } }
+			}
+		);
 	});
 });

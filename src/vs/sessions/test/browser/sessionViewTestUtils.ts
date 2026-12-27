@@ -26,7 +26,15 @@ import { SessionsGridContent } from '../../../workbench/contrib/sessions/browser
 import '../../browser/parts/sessionsPartContent.registration.js';
 import { IAgentWorkbenchLayoutService } from '../../browser/workbench.js';
 import { ISessionsHostLayoutService } from '../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
-import { SessionBranchPickerVisibleContext, SessionEnvironmentPickerVisibleContext, SessionHarnessPickerVisibleContext, SessionIsolationPickerVisibleContext, SessionSyncActionVisibleContext, SessionWorkspacePickerVisibleContext, SessionWorktreePickerVisibleContext } from '../../../workbench/contrib/sessions/common/contextkeys.js';
+import {
+	SessionBranchPickerVisibleContext,
+	SessionEnvironmentPickerVisibleContext,
+	SessionHarnessPickerVisibleContext,
+	SessionIsolationPickerVisibleContext,
+	SessionSyncActionVisibleContext,
+	SessionWorkspacePickerVisibleContext,
+	SessionWorktreePickerVisibleContext
+} from '../../../workbench/contrib/sessions/common/contextkeys.js';
 import { SESSIONS_CHAT_TABS_SETTING, SessionsChatTabsMode } from '../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { ISessionsChatBackground, ISessionsChatBackgroundService } from '../../../workbench/contrib/sessions/browser/chatBackgroundService.js';
 import { SessionsChatSurface } from '../../../workbench/contrib/sessions/browser/sessionsChatSurface.js';
@@ -35,7 +43,14 @@ import { ISessionsListModelService } from '../../../workbench/contrib/sessions/b
 import { ISessionGridSlot, ISessionsPartService, SessionGridRequest } from '../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { ISessionsProvidersService } from '../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionsService } from '../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ChatInteractivity, IChat, ISession, ISessionCapabilities, ISessionPreparationProgress, SessionStatus } from '../../../workbench/services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	IChat,
+	ISession,
+	ISessionCapabilities,
+	ISessionPreparationProgress,
+	SessionStatus
+} from '../../../workbench/services/sessions/common/session.js';
 import { ITestSessionWithChat, LegacyFakePaneState, stubSessionHosts } from '../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { ChatHostOpenerService, IChatHostOpenerService } from '../../../workbench/services/sessions/browser/chatHostOpener.js';
 import { ISessionChangesStatsCache } from '../../../workbench/services/sessions/common/sessionChangesStatsCache.js';
@@ -62,7 +77,7 @@ export class TestChatView extends AbstractChatView {
 
 	constructor(
 		readonly kind: ChatViewKind,
-		@IContextKeyService public readonly contextKeyService: IContextKeyService,
+		@IContextKeyService public readonly contextKeyService: IContextKeyService
 	) {
 		super();
 		this.element.appendChild(this.input);
@@ -85,15 +100,23 @@ export class TestChatView extends AbstractChatView {
 		this._inputOnly.set(false, undefined);
 	}
 
-	override setChat(chat: IChat): void { this.chat = chat; }
-	override setVisible(visible: boolean): void { this.visible = visible; }
+	override setChat(chat: IChat): void {
+		this.chat = chat;
+	}
+	override setVisible(visible: boolean): void {
+		this.visible = visible;
+	}
 	protected override doLayout(width: number, height: number): void {
 		assert(!this.disposed, 'A disposed chat view must not receive layout');
 		this.layouts.push({ width, height });
 		this.onLayout?.();
 	}
-	override toJSON(): object { return {}; }
-	override focus(): void { this.input.focus(); }
+	override toJSON(): object {
+		return {};
+	}
+	override focus(): void {
+		this.input.focus();
+	}
 	override dispose(): void {
 		this.disposed = true;
 		this.disposeCount++;
@@ -107,49 +130,82 @@ export function createSessionViewTestServices(store: Pick<DisposableStore, 'add'
 	const chatViews: TestChatView[] = [];
 	instantiationService.stub(IConfigurationService, configurationService);
 	instantiationService.stub(IContextKeyService, contextKeyService);
-	instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-		override readonly onDidChangeEditorPartOptions = Event.None;
-		override readonly partOptions = DEFAULT_EDITOR_PART_OPTIONS;
-	}());
+	instantiationService.stub(
+		IEditorGroupsService,
+		new (class extends mock<IEditorGroupsService>() {
+			override readonly onDidChangeEditorPartOptions = Event.None;
+			override readonly partOptions = DEFAULT_EDITOR_PART_OPTIONS;
+		})()
+	);
 	const createChatView = (kind: ChatViewKind, scopedInstantiationService?: IInstantiationService) => {
 		assert(scopedInstantiationService !== undefined);
 		const view = scopedInstantiationService.createInstance(TestChatView, kind);
 		chatViews.push(view);
 		return view;
 	};
-	instantiationService.stub(IChatViewFactory, new class extends mock<IChatViewFactory>() {
-		override createChatBackground(container: HTMLElement, scopedInstantiationService: IInstantiationService) {
-			return scopedInstantiationService.createInstance(SessionsChatSurface, container);
-		}
-		override createNewChatView(isNewChatInSession: boolean, _options: IChatViewOptions, scopedInstantiationService?: IInstantiationService): AbstractChatView {
-			return createChatView(isNewChatInSession ? 'newChatInSession' : 'newSession', scopedInstantiationService);
-		}
-		override createChatView(scopedInstantiationService?: IInstantiationService): AbstractChatView {
-			return createChatView('chat', scopedInstantiationService);
-		}
-	}());
-	instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-		readonly activeSession = observableValue<ITestSessionWithChat | undefined>(this, undefined);
-		override async openChat(): Promise<void> { }
-	}());
-	instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-		override readonly onDidChangeSessions = Event.None;
-		override readonly onDidChangeSessionTypes = Event.None;
-	}());
-	instantiationService.stub(ISessionsPartService, new class extends mock<ISessionsPartService>() { }());
-	instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-		override readonly onDidChangeProviders = Event.None;
-		override getProvider() { return undefined; }
-	}());
-	instantiationService.stub(ISessionsListModelService, new class extends mock<ISessionsListModelService>() {
-		override readonly onDidChange = Event.None;
-		override isSessionPinned(): boolean { return false; }
-		override getStatusIcon(): ThemeIcon { return ThemeIcon.fromId('circle'); }
-	}());
-	instantiationService.stub(ISessionChangesStatsCache, new class extends mock<ISessionChangesStatsCache>() {
-		override get() { return undefined; }
-		override set(): void { }
-	}());
+	instantiationService.stub(
+		IChatViewFactory,
+		new (class extends mock<IChatViewFactory>() {
+			override createChatBackground(container: HTMLElement, scopedInstantiationService: IInstantiationService) {
+				return scopedInstantiationService.createInstance(SessionsChatSurface, container);
+			}
+			override createNewChatView(
+				isNewChatInSession: boolean,
+				_options: IChatViewOptions,
+				scopedInstantiationService?: IInstantiationService
+			): AbstractChatView {
+				return createChatView(isNewChatInSession ? 'newChatInSession' : 'newSession', scopedInstantiationService);
+			}
+			override createChatView(scopedInstantiationService?: IInstantiationService): AbstractChatView {
+				return createChatView('chat', scopedInstantiationService);
+			}
+		})()
+	);
+	instantiationService.stub(
+		ISessionsService,
+		new (class extends mock<ISessionsService>() {
+			readonly activeSession = observableValue<ITestSessionWithChat | undefined>(this, undefined);
+			override async openChat(): Promise<void> {}
+		})()
+	);
+	instantiationService.stub(
+		ISessionsManagementService,
+		new (class extends mock<ISessionsManagementService>() {
+			override readonly onDidChangeSessions = Event.None;
+			override readonly onDidChangeSessionTypes = Event.None;
+		})()
+	);
+	instantiationService.stub(ISessionsPartService, new (class extends mock<ISessionsPartService>() {})());
+	instantiationService.stub(
+		ISessionsProvidersService,
+		new (class extends mock<ISessionsProvidersService>() {
+			override readonly onDidChangeProviders = Event.None;
+			override getProvider() {
+				return undefined;
+			}
+		})()
+	);
+	instantiationService.stub(
+		ISessionsListModelService,
+		new (class extends mock<ISessionsListModelService>() {
+			override readonly onDidChange = Event.None;
+			override isSessionPinned(): boolean {
+				return false;
+			}
+			override getStatusIcon(): ThemeIcon {
+				return ThemeIcon.fromId('circle');
+			}
+		})()
+	);
+	instantiationService.stub(
+		ISessionChangesStatsCache,
+		new (class extends mock<ISessionChangesStatsCache>() {
+			override get() {
+				return undefined;
+			}
+			override set(): void {}
+		})()
+	);
 	const { sessionHostService } = stubSessionHosts(instantiationService, store);
 	// No surface outside of the grid shows a chat, such as a chat window
 	instantiationService.stub(IChatHostOpenerService, new ChatHostOpenerService());
@@ -157,25 +213,52 @@ export function createSessionViewTestServices(store: Pick<DisposableStore, 'add'
 	return { instantiationService, configurationService, contextKeyService, chatViews, sessionHostService };
 }
 
-export function createSessionsPartTestHarness(store: Pick<DisposableStore, 'add'>, mobile = false, options?: { container?: HTMLElement; instantiationService?: TestInstantiationService; layoutService?: IAgentWorkbenchLayoutService; compactLayout?: () => boolean; chatBackground?: ISessionsChatBackground }) {
+export function createSessionsPartTestHarness(
+	store: Pick<DisposableStore, 'add'>,
+	mobile = false,
+	options?: {
+		container?: HTMLElement;
+		instantiationService?: TestInstantiationService;
+		layoutService?: IAgentWorkbenchLayoutService;
+		compactLayout?: () => boolean;
+		chatBackground?: ISessionsChatBackground;
+	}
+) {
 	const services = createSessionViewTestServices(store, options?.instantiationService);
 	const container = options?.container ?? document.createElement('div');
 	container.classList.toggle('phone-layout', mobile);
-	const agentLayoutService = options?.layoutService ?? new class extends mock<IAgentWorkbenchLayoutService>() {
-		override registerPart() { return Disposable.None; }
-		override readonly mainContainer = container;
-		override readonly mainContainerDimension = { width: 1200, height: 800 };
-		override isVisible(part: Parts) { return part === Parts.SESSIONS_PART || part === Parts.SIDEBAR_PART; }
-		override isEditorPaneVisible() { return false; }
-		override isModernUICompact() { return options?.compactLayout?.() ?? false; }
-		override getPanelSpacing() { return mobile || this.isModernUICompact() ? 0 : 4; }
-	}();
+	const agentLayoutService =
+		options?.layoutService ??
+		new (class extends mock<IAgentWorkbenchLayoutService>() {
+			override registerPart() {
+				return Disposable.None;
+			}
+			override readonly mainContainer = container;
+			override readonly mainContainerDimension = { width: 1200, height: 800 };
+			override isVisible(part: Parts) {
+				return part === Parts.SESSIONS_PART || part === Parts.SIDEBAR_PART;
+			}
+			override isEditorPaneVisible() {
+				return false;
+			}
+			override isModernUICompact() {
+				return options?.compactLayout?.() ?? false;
+			}
+			override getPanelSpacing() {
+				return mobile || this.isModernUICompact() ? 0 : 4;
+			}
+		})();
 	services.instantiationService.stub(IAgentWorkbenchLayoutService, agentLayoutService);
 	services.instantiationService.stub(ISessionsHostLayoutService, agentLayoutService);
-	services.instantiationService.stub(ISessionsChatBackgroundService, new class extends mock<ISessionsChatBackgroundService>() {
-		override readonly onDidChangeBackground = Event.None;
-		override getBackground() { return options?.chatBackground; }
-	}());
+	services.instantiationService.stub(
+		ISessionsChatBackgroundService,
+		new (class extends mock<ISessionsChatBackgroundService>() {
+			override readonly onDidChangeBackground = Event.None;
+			override getBackground() {
+				return options?.chatBackground;
+			}
+		})()
+	);
 	if (!options?.container) {
 		document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
@@ -185,25 +268,33 @@ export function createSessionsPartTestHarness(store: Pick<DisposableStore, 'add'
 	return { ...services, part, content: assertReturnsDefined(part.getContent(SessionsGridContent)), container };
 }
 
-export function createTestActiveSession(sessionId: string, isCreated = true, lifecycle?: {
-	readonly isNewSessionRequestInProgress?: IObservable<boolean>;
-	readonly preparationProgress?: IObservable<ISessionPreparationProgress | undefined>;
-	readonly chatCount?: number;
-}) {
-	const chats = Array.from({ length: Math.max(1, lifecycle?.chatCount ?? 1) }, (_, index) => new class extends mock<IChat>() {
-		override readonly resource = URI.parse(index === 0 ? `test-chat://${sessionId}` : `test-chat://${sessionId}/${index}`);
-		override readonly workspace = constObservable(undefined);
-		override readonly title = constObservable(index === 0 ? 'Main Chat' : `Chat ${index + 1}`);
-		override readonly status = constObservable(SessionStatus.Completed);
-		override readonly isRead = constObservable(true);
-		override readonly interactivity = constObservable(ChatInteractivity.Full);
-		override readonly capabilities = constObservable({ canRename: true, canArchive: false, canDelete: false });
-		override readonly changes = constObservable([]);
-		override readonly changesets = constObservable([]);
-	}());
+export function createTestActiveSession(
+	sessionId: string,
+	isCreated = true,
+	lifecycle?: {
+		readonly isNewSessionRequestInProgress?: IObservable<boolean>;
+		readonly preparationProgress?: IObservable<ISessionPreparationProgress | undefined>;
+		readonly chatCount?: number;
+	}
+) {
+	const chats = Array.from(
+		{ length: Math.max(1, lifecycle?.chatCount ?? 1) },
+		(_, index) =>
+			new (class extends mock<IChat>() {
+				override readonly resource = URI.parse(index === 0 ? `test-chat://${sessionId}` : `test-chat://${sessionId}/${index}`);
+				override readonly workspace = constObservable(undefined);
+				override readonly title = constObservable(index === 0 ? 'Main Chat' : `Chat ${index + 1}`);
+				override readonly status = constObservable(SessionStatus.Completed);
+				override readonly isRead = constObservable(true);
+				override readonly interactivity = constObservable(ChatInteractivity.Full);
+				override readonly capabilities = constObservable({ canRename: true, canArchive: false, canDelete: false });
+				override readonly changes = constObservable([]);
+				override readonly changesets = constObservable([]);
+			})()
+	);
 	const mainChat = chats[0];
 	// A session fake that carries the pane state the grid gave a session: its pin, its tab strip and the chat it shows.
-	return new class extends mock<ISession>() {
+	return new (class extends mock<ISession>() {
 		override readonly sessionId = sessionId;
 		override readonly resource = URI.parse(`test-session://${sessionId}`);
 		override readonly providerId = 'test';
@@ -211,7 +302,7 @@ export function createTestActiveSession(sessionId: string, isCreated = true, lif
 		override readonly title = constObservable('Session');
 		readonly isCreated = observableValue(this, isCreated);
 		// Created is what the status says: flipping `isCreated` flips it.
-		override readonly status = this.isCreated.map(created => created ? SessionStatus.Completed : SessionStatus.Untitled);
+		override readonly status = this.isCreated.map(created => (created ? SessionStatus.Completed : SessionStatus.Untitled));
 		override readonly isRead = constObservable(true);
 		override readonly isArchived = constObservable(false);
 		readonly sticky = constObservable(false);
@@ -228,13 +319,12 @@ export function createTestActiveSession(sessionId: string, isCreated = true, lif
 		override readonly isNewSessionRequestInProgress = lifecycle?.isNewSessionRequestInProgress ?? constObservable(false);
 		override readonly preparationProgress = lifecycle?.preparationProgress;
 		override readonly loading = constObservable(false);
-	}();
+	})();
 }
 
 export function getSessionPickerVisibility(contextKeyService: IContextKeyService, element?: HTMLElement) {
-	const value = (key: string) => element
-		? contextKeyService.getContext(element).getValue<boolean>(key)
-		: contextKeyService.getContextKeyValue<boolean>(key);
+	const value = (key: string) =>
+		element ? contextKeyService.getContext(element).getValue<boolean>(key) : contextKeyService.getContextKeyValue<boolean>(key);
 	return {
 		workspace: value(SessionWorkspacePickerVisibleContext.key),
 		harness: value(SessionHarnessPickerVisibleContext.key),
@@ -242,11 +332,17 @@ export function getSessionPickerVisibility(contextKeyService: IContextKeyService
 		environment: value(SessionEnvironmentPickerVisibleContext.key),
 		branch: value(SessionBranchPickerVisibleContext.key),
 		worktree: value(SessionWorktreePickerVisibleContext.key),
-		sync: value(SessionSyncActionVisibleContext.key),
+		sync: value(SessionSyncActionVisibleContext.key)
 	};
 }
 
-const noTabs: ISessionPaneTabs = { openChats: constObservable([]), closedChats: constObservable([]), lastClosedChat: undefined, visibleChatTabs: constObservable([]), shouldShowChatTabs: constObservable(false) };
+const noTabs: ISessionPaneTabs = {
+	openChats: constObservable([]),
+	closedChats: constObservable([]),
+	lastClosedChat: undefined,
+	visibleChatTabs: constObservable([]),
+	shouldShowChatTabs: constObservable(false)
+};
 
 /**
  * A pane of the grid with `id` that shows `session`, a session fake, with the pane state it carries: its chat, which it
@@ -259,7 +355,7 @@ function createTestPane(session: LegacyFakePaneState | undefined, id: string): I
 		session: constObservable(session),
 		chat: session?.activeChat ?? constObservable(undefined),
 		sticky: session?.sticky ?? constObservable(false),
-		tabs: session ? upcastPartial<ISessionPaneTabs>(session) : noTabs,
+		tabs: session ? upcastPartial<ISessionPaneTabs>(session) : noTabs
 	};
 }
 
@@ -285,7 +381,20 @@ const testPanes = new WeakMap<object, Map<string, { readonly session: LegacyFake
  * id is its slot's (`slots`), else its session's id, else `'initial'`. Rendering the same session in the same slot again gives
  * the same pane, as the grid keeps its panes.
  */
-export function renderTestPanes(part: { updatePanes(panes: readonly ISessionGridPane[], activePane: ISessionGridPane | undefined, slots?: readonly ISessionGridSlot[], request?: SessionGridRequest): void }, visible: readonly (LegacyFakePaneState | undefined)[], active: LegacyFakePaneState | undefined, slots?: readonly ISessionGridSlot[], request?: SessionGridRequest): readonly ISessionGridPane[] {
+export function renderTestPanes(
+	part: {
+		updatePanes(
+			panes: readonly ISessionGridPane[],
+			activePane: ISessionGridPane | undefined,
+			slots?: readonly ISessionGridSlot[],
+			request?: SessionGridRequest
+		): void;
+	},
+	visible: readonly (LegacyFakePaneState | undefined)[],
+	active: LegacyFakePaneState | undefined,
+	slots?: readonly ISessionGridSlot[],
+	request?: SessionGridRequest
+): readonly ISessionGridPane[] {
 	let known = testPanes.get(part);
 	if (!known) {
 		known = new Map();
@@ -303,6 +412,11 @@ export function renderTestPanes(part: { updatePanes(panes: readonly ISessionGrid
 		return pane;
 	});
 	const activeIndex = sessions.indexOf(active);
-	part.updatePanes(panes, activeIndex >= 0 ? panes[activeIndex] : (active ? panes.find(pane => pane.session.get()?.sessionId === active.sessionId) : undefined), slots, request);
+	part.updatePanes(
+		panes,
+		activeIndex >= 0 ? panes[activeIndex] : active ? panes.find(pane => pane.session.get()?.sessionId === active.sessionId) : undefined,
+		slots,
+		request
+	);
 	return panes;
 }

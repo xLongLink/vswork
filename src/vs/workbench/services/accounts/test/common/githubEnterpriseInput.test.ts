@@ -34,7 +34,10 @@ suite('parseGheInstanceInput', () => {
 
 	test('full URI with https prefix returns FullUri', () => {
 		assert.deepStrictEqual(parseGheInstanceInput('https://octocat.ghe.com'), { kind: GheParseResultKind.FullUri, resolvedUri: 'https://octocat.ghe.com' });
-		assert.deepStrictEqual(parseGheInstanceInput('https://octocat.ghe.com/'), { kind: GheParseResultKind.FullUri, resolvedUri: 'https://octocat.ghe.com/' });
+		assert.deepStrictEqual(parseGheInstanceInput('https://octocat.ghe.com/'), {
+			kind: GheParseResultKind.FullUri,
+			resolvedUri: 'https://octocat.ghe.com/'
+		});
 	});
 
 	test('full URI without https prefix gets it prepended', () => {
@@ -43,7 +46,10 @@ suite('parseGheInstanceInput', () => {
 	});
 
 	test('full URI with subdomain returns FullUri', () => {
-		assert.deepStrictEqual(parseGheInstanceInput('https://sub.domain.ghe.com'), { kind: GheParseResultKind.FullUri, resolvedUri: 'https://sub.domain.ghe.com' });
+		assert.deepStrictEqual(parseGheInstanceInput('https://sub.domain.ghe.com'), {
+			kind: GheParseResultKind.FullUri,
+			resolvedUri: 'https://sub.domain.ghe.com'
+		});
 	});
 
 	test('invalid input returns Invalid', () => {
@@ -57,14 +63,26 @@ suite('parseGheInstanceInput', () => {
 	});
 
 	test('single word with only hyphens returns SingleWord', () => {
-		assert.deepStrictEqual(parseGheInstanceInput('my-long-org-name'), { kind: GheParseResultKind.SingleWord, resolvedUri: 'https://my-long-org-name.ghe.com' });
+		assert.deepStrictEqual(parseGheInstanceInput('my-long-org-name'), {
+			kind: GheParseResultKind.SingleWord,
+			resolvedUri: 'https://my-long-org-name.ghe.com'
+		});
 	});
 
 	test('URI with trailing slash is valid', () => {
-		assert.deepStrictEqual(parseGheInstanceInput('https://octocat.ghe.com/'), { kind: GheParseResultKind.FullUri, resolvedUri: 'https://octocat.ghe.com/' });
+		assert.deepStrictEqual(parseGheInstanceInput('https://octocat.ghe.com/'), {
+			kind: GheParseResultKind.FullUri,
+			resolvedUri: 'https://octocat.ghe.com/'
+		});
 	});
 
-	for (const uri of ['https://github.example.com', 'http://ghe.local:8080/Team', 'https://ghe.local/Team%20One/', 'HTTPS://GHE.LOCAL:443/Team', 'http://octocat.ghe.com']) {
+	for (const uri of [
+		'https://github.example.com',
+		'http://ghe.local:8080/Team',
+		'https://ghe.local/Team%20One/',
+		'HTTPS://GHE.LOCAL:443/Team',
+		'http://octocat.ghe.com'
+	]) {
 		test(`Copilot enrollment rejects a non-GHE.com HTTPS instance (${uri})`, () => {
 			assert.deepStrictEqual(parseGheInstanceInput(uri), { kind: GheParseResultKind.Invalid });
 		});

@@ -8,7 +8,12 @@ import { FileOperation, IFileService, IWatchOptions } from '../../../platform/fi
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtHostContext, ExtHostFileSystemEventServiceShape, MainContext, MainThreadFileSystemEventServiceShape } from '../common/extHost.protocol.js';
 import { localize } from '../../../nls.js';
-import { IWorkingCopyFileOperationParticipant, IWorkingCopyFileService, SourceTargetPair, IFileOperationUndoRedoInfo } from '../../services/workingCopy/common/workingCopyFileService.js';
+import {
+	IWorkingCopyFileOperationParticipant,
+	IWorkingCopyFileService,
+	SourceTargetPair,
+	IFileOperationUndoRedoInfo
+} from '../../services/workingCopy/common/workingCopyFileService.js';
 import { IBulkEditService } from '../../../editor/browser/services/bulkEditService.js';
 import { IProgressService, ProgressLocation } from '../../../platform/progress/common/progress.js';
 import { NotificationTelemetryId } from '../../../platform/notification/common/notificationTelemetry.js';
@@ -27,7 +32,6 @@ import { UriComponents, URI } from '../../../base/common/uri.js';
 
 @extHostNamedCustomer(MainContext.MainThreadFileSystemEventService)
 export class MainThreadFileSystemEventService implements MainThreadFileSystemEventServiceShape {
-
 	static readonly MementoKeyAdditionalEdits = `file.particpants.additionalEdits`;
 
 	private readonly _proxy: ExtHostFileSystemEventServiceShape;
@@ -46,21 +50,29 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 		@ILogService logService: ILogService,
 		@IEnvironmentService envService: IEnvironmentService,
 		@IUriIdentityService uriIdentService: IUriIdentityService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostFileSystemEventService);
 
-		this._listener.add(_fileService.onDidFilesChange(event => {
-			this._proxy.$onFileEvent({
-				created: event.rawAdded,
-				changed: event.rawUpdated,
-				deleted: event.rawDeleted
-			});
-		}));
+		this._listener.add(
+			_fileService.onDidFilesChange(event => {
+				this._proxy.$onFileEvent({
+					created: event.rawAdded,
+					changed: event.rawUpdated,
+					deleted: event.rawDeleted
+				});
+			})
+		);
 
 		const that = this;
-		const fileOperationParticipant = new class implements IWorkingCopyFileOperationParticipant {
-			async participate(files: SourceTargetPair[], operation: FileOperation, undoInfo: IFileOperationUndoRedoInfo | undefined, timeout: number, token: CancellationToken) {
+		const fileOperationParticipant = new (class implements IWorkingCopyFileOperationParticipant {
+			async participate(
+				files: SourceTargetPair[],
+				operation: FileOperation,
+				undoInfo: IFileOperationUndoRedoInfo | undefined,
+				timeout: number,
+				token: CancellationToken
+			) {
 				if (undoInfo?.isUndoing) {
 					return;
 				}
@@ -68,24 +80,29 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 				const cts = new CancellationTokenSource(token);
 				const timer = setTimeout(() => cts.cancel(), timeout);
 
-				const data = await progressService.withProgress({
-					telemetry: NotificationTelemetryId.FileOperationParticipants,
-					location: ProgressLocation.Notification,
-					title: this._progressLabel(operation),
-					cancellable: true,
-					delay: Math.min(timeout / 2, 3000)
-				}, () => {
-					// race extension host event delivery against timeout AND user-cancel
-					const onWillEvent = that._proxy.$onWillRunFileOperation(operation, files, timeout, cts.token);
-					return raceCancellation(onWillEvent, cts.token);
-				}, () => {
-					// user-cancel
-					cts.cancel();
-
-				}).finally(() => {
-					cts.dispose();
-					clearTimeout(timer);
-				});
+				const data = await progressService
+					.withProgress(
+						{
+							telemetry: NotificationTelemetryId.FileOperationParticipants,
+							location: ProgressLocation.Notification,
+							title: this._progressLabel(operation),
+							cancellable: true,
+							delay: Math.min(timeout / 2, 3000)
+						},
+						() => {
+							// race extension host event delivery against timeout AND user-cancel
+							const onWillEvent = that._proxy.$onWillRunFileOperation(operation, files, timeout, cts.token);
+							return raceCancellation(onWillEvent, cts.token);
+						},
+						() => {
+							// user-cancel
+							cts.cancel();
+						}
+					)
+					.finally(() => {
+						cts.dispose();
+						clearTimeout(timer);
+					});
 
 				if (!data || data.edit.edits.length === 0) {
 					// cancelled, no reply, or no edits
@@ -106,23 +123,47 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 					let message: string;
 					if (data.extensionNames.length === 1) {
 						if (operation === FileOperation.CREATE) {
-							message = localize('ask.1.create', "Extension '{0}' wants to make refactoring changes with this file creation", data.extensionNames[0]);
+							message = localize(
+								'ask.1.create',
+								"Extension '{0}' wants to make refactoring changes with this file creation",
+								data.extensionNames[0]
+							);
 						} else if (operation === FileOperation.COPY) {
 							message = localize('ask.1.copy', "Extension '{0}' wants to make refactoring changes with this file copy", data.extensionNames[0]);
 						} else if (operation === FileOperation.MOVE) {
 							message = localize('ask.1.move', "Extension '{0}' wants to make refactoring changes with this file move", data.extensionNames[0]);
 						} else /* if (operation === FileOperation.DELETE) */ {
-							message = localize('ask.1.delete', "Extension '{0}' wants to make refactoring changes with this file deletion", data.extensionNames[0]);
+							message = localize(
+								'ask.1.delete',
+								"Extension '{0}' wants to make refactoring changes with this file deletion",
+								data.extensionNames[0]
+							);
 						}
 					} else {
 						if (operation === FileOperation.CREATE) {
-							message = localize({ key: 'ask.N.create', comment: ['{0} is a number, e.g "3 extensions want..."'] }, "{0} extensions want to make refactoring changes with this file creation", data.extensionNames.length);
+							message = localize(
+								{ key: 'ask.N.create', comment: ['{0} is a number, e.g "3 extensions want..."'] },
+								'{0} extensions want to make refactoring changes with this file creation',
+								data.extensionNames.length
+							);
 						} else if (operation === FileOperation.COPY) {
-							message = localize({ key: 'ask.N.copy', comment: ['{0} is a number, e.g "3 extensions want..."'] }, "{0} extensions want to make refactoring changes with this file copy", data.extensionNames.length);
+							message = localize(
+								{ key: 'ask.N.copy', comment: ['{0} is a number, e.g "3 extensions want..."'] },
+								'{0} extensions want to make refactoring changes with this file copy',
+								data.extensionNames.length
+							);
 						} else if (operation === FileOperation.MOVE) {
-							message = localize({ key: 'ask.N.move', comment: ['{0} is a number, e.g "3 extensions want..."'] }, "{0} extensions want to make refactoring changes with this file move", data.extensionNames.length);
+							message = localize(
+								{ key: 'ask.N.move', comment: ['{0} is a number, e.g "3 extensions want..."'] },
+								'{0} extensions want to make refactoring changes with this file move',
+								data.extensionNames.length
+							);
 						} else /* if (operation === FileOperation.DELETE) */ {
-							message = localize({ key: 'ask.N.delete', comment: ['{0} is a number, e.g "3 extensions want..."'] }, "{0} extensions want to make refactoring changes with this file deletion", data.extensionNames.length);
+							message = localize(
+								{ key: 'ask.N.delete', comment: ['{0} is a number, e.g "3 extensions want..."'] },
+								'{0} extensions want to make refactoring changes with this file deletion',
+								data.extensionNames.length
+							);
 						}
 					}
 
@@ -131,8 +172,8 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 						const { confirmed } = await dialogService.confirm({
 							type: Severity.Info,
 							message,
-							primaryButton: localize('preview', "Show &&Preview"),
-							cancelButton: localize('cancel', "Skip Changes")
+							primaryButton: localize('preview', 'Show &&Preview'),
+							cancelButton: localize('cancel', 'Skip Changes')
 						});
 						showPreview = true;
 						if (!confirmed) {
@@ -151,19 +192,19 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 							message,
 							buttons: [
 								{
-									label: localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, "&&OK"),
+									label: localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK'),
 									run: () => Choice.OK
 								},
 								{
-									label: localize({ key: 'preview', comment: ['&& denotes a mnemonic'] }, "Show &&Preview"),
+									label: localize({ key: 'preview', comment: ['&& denotes a mnemonic'] }, 'Show &&Preview'),
 									run: () => Choice.Preview
 								}
 							],
 							cancelButton: {
-								label: localize('cancel', "Skip Changes"),
+								label: localize('cancel', 'Skip Changes'),
 								run: () => Choice.Cancel
 							},
-							checkbox: { label: localize('again', "Do not ask me again") }
+							checkbox: { label: localize('again', 'Do not ask me again') }
 						});
 						if (result === Choice.Cancel) {
 							// no changes wanted, don't persist cancel option
@@ -171,17 +212,19 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 						}
 						showPreview = result === Choice.Preview;
 						if (checkboxChecked) {
-							storageService.store(MainThreadFileSystemEventService.MementoKeyAdditionalEdits, showPreview, StorageScope.PROFILE, StorageTarget.USER);
+							storageService.store(
+								MainThreadFileSystemEventService.MementoKeyAdditionalEdits,
+								showPreview,
+								StorageScope.PROFILE,
+								StorageTarget.USER
+							);
 						}
 					}
 				}
 
 				logService.info('[onWill-handler] applying additional workspace edit from extensions', data.extensionNames);
 
-				await bulkEditService.apply(
-					reviveWorkspaceEditDto(data.edit, uriIdentService),
-					{ undoRedoGroupId: undoInfo?.undoRedoGroupId, showPreview }
-				);
+				await bulkEditService.apply(reviveWorkspaceEditDto(data.edit, uriIdentService), { undoRedoGroupId: undoInfo?.undoRedoGroupId, showPreview });
 			}
 
 			private _progressLabel(operation: FileOperation): string {
@@ -198,7 +241,7 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 						return localize('msg-write', "Running 'File Write' participants...");
 				}
 			}
-		};
+		})();
 
 		// BEFORE file operation
 		this._listener.add(workingCopyFileService.addFileOperationParticipant(fileOperationParticipant));
@@ -212,7 +255,9 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 
 		const canHandleWatcher = await this._fileService.canHandleResource(uri);
 		if (!canHandleWatcher) {
-			this._logService.warn(`MainThreadFileSystemEventService#$watch(): cannot watch resource as its scheme is not handled by the file service (extension: ${extensionId}, path: ${uri.toString(true)})`);
+			this._logService.warn(
+				`MainThreadFileSystemEventService#$watch(): cannot watch resource as its scheme is not handled by the file service (extension: ${extensionId}, path: ${uri.toString(true)})`
+			);
 		}
 
 		const opts: IWatchOptions = {
@@ -237,25 +282,31 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 		// Correlated file watching: use an exclusive `createWatcher()`
 		// Note: currently not enabled for extensions (but leaving in in case of future usage)
 		if (correlate && !opts.recursive) {
-			this._logService.trace(`MainThreadFileSystemEventService#$watch(): request to start watching correlated (extension: ${extensionId}, path: ${uri.toString(true)}, recursive: ${opts.recursive}, session: ${session}, excludes: ${JSON.stringify(opts.excludes)}, includes: ${JSON.stringify(opts.includes)})`);
+			this._logService.trace(
+				`MainThreadFileSystemEventService#$watch(): request to start watching correlated (extension: ${extensionId}, path: ${uri.toString(true)}, recursive: ${opts.recursive}, session: ${session}, excludes: ${JSON.stringify(opts.excludes)}, includes: ${JSON.stringify(opts.includes)})`
+			);
 
 			const watcherDisposables = new DisposableStore();
 			const subscription = watcherDisposables.add(this._fileService.createWatcher(uri, { ...opts, recursive: false }));
-			watcherDisposables.add(subscription.onDidChange(event => {
-				this._proxy.$onFileEvent({
-					session,
-					created: event.rawAdded,
-					changed: event.rawUpdated,
-					deleted: event.rawDeleted
-				});
-			}));
+			watcherDisposables.add(
+				subscription.onDidChange(event => {
+					this._proxy.$onFileEvent({
+						session,
+						created: event.rawAdded,
+						changed: event.rawUpdated,
+						deleted: event.rawDeleted
+					});
+				})
+			);
 
 			this._watches.set(session, watcherDisposables);
 		}
 
 		// Uncorrelated file watching: via shared `watch()`
 		else {
-			this._logService.trace(`MainThreadFileSystemEventService#$watch(): request to start watching uncorrelated (extension: ${extensionId}, path: ${uri.toString(true)}, recursive: ${opts.recursive}, session: ${session}, excludes: ${JSON.stringify(opts.excludes)}, includes: ${JSON.stringify(opts.includes)})`);
+			this._logService.trace(
+				`MainThreadFileSystemEventService#$watch(): request to start watching uncorrelated (extension: ${extensionId}, path: ${uri.toString(true)}, recursive: ${opts.recursive}, session: ${session}, excludes: ${JSON.stringify(opts.excludes)}, includes: ${JSON.stringify(opts.includes)})`
+			);
 
 			const subscription = this._fileService.watch(uri, opts);
 			this._watches.set(session, subscription);
@@ -275,18 +326,20 @@ export class MainThreadFileSystemEventService implements MainThreadFileSystemEve
 	}
 }
 
-registerAction2(class ResetMemento extends Action2 {
-	constructor() {
-		super({
-			id: 'files.participants.resetChoice',
-			title: {
-				value: localize('label', "Reset choice for 'File operation needs preview'"),
-				original: `Reset choice for 'File operation needs preview'`
-			},
-			f1: true
-		});
+registerAction2(
+	class ResetMemento extends Action2 {
+		constructor() {
+			super({
+				id: 'files.participants.resetChoice',
+				title: {
+					value: localize('label', "Reset choice for 'File operation needs preview'"),
+					original: `Reset choice for 'File operation needs preview'`
+				},
+				f1: true
+			});
+		}
+		run(accessor: ServicesAccessor) {
+			accessor.get(IStorageService).remove(MainThreadFileSystemEventService.MementoKeyAdditionalEdits, StorageScope.PROFILE);
+		}
 	}
-	run(accessor: ServicesAccessor) {
-		accessor.get(IStorageService).remove(MainThreadFileSystemEventService.MementoKeyAdditionalEdits, StorageScope.PROFILE);
-	}
-});
+);

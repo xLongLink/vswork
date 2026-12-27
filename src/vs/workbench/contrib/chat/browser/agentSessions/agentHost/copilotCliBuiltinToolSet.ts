@@ -18,27 +18,27 @@ export const COPILOT_CLI_BUILTIN_TOOL_SET_ID = 'copilot-cli';
 function getCopilotCliTools(): readonly { readonly name: string; readonly description: string }[] {
 	return [
 		// Shell tools
-		{ name: 'bash / powershell', description: localize('copilotCliTool.shell', "Execute commands") },
-		{ name: 'list_bash / list_powershell', description: localize('copilotCliTool.listShell', "List active shell sessions") },
-		{ name: 'read_bash / read_powershell', description: localize('copilotCliTool.readShell', "Read output from a shell session") },
-		{ name: 'stop_bash / stop_powershell', description: localize('copilotCliTool.stopShell', "Terminate a shell session") },
-		{ name: 'write_bash / write_powershell', description: localize('copilotCliTool.writeShell', "Send input to a shell session") },
+		{ name: 'bash / powershell', description: localize('copilotCliTool.shell', 'Execute commands') },
+		{ name: 'list_bash / list_powershell', description: localize('copilotCliTool.listShell', 'List active shell sessions') },
+		{ name: 'read_bash / read_powershell', description: localize('copilotCliTool.readShell', 'Read output from a shell session') },
+		{ name: 'stop_bash / stop_powershell', description: localize('copilotCliTool.stopShell', 'Terminate a shell session') },
+		{ name: 'write_bash / write_powershell', description: localize('copilotCliTool.writeShell', 'Send input to a shell session') },
 		// File operation tools
-		{ name: 'apply_patch', description: localize('copilotCliTool.applyPatch', "Apply patches (used by some models instead of edit/create)") },
-		{ name: 'create', description: localize('copilotCliTool.create', "Create new files") },
-		{ name: 'edit', description: localize('copilotCliTool.edit', "Edit files via string replacement") },
-		{ name: 'view', description: localize('copilotCliTool.view', "Read files or directories") },
+		{ name: 'apply_patch', description: localize('copilotCliTool.applyPatch', 'Apply patches (used by some models instead of edit/create)') },
+		{ name: 'create', description: localize('copilotCliTool.create', 'Create new files') },
+		{ name: 'edit', description: localize('copilotCliTool.edit', 'Edit files via string replacement') },
+		{ name: 'view', description: localize('copilotCliTool.view', 'Read files or directories') },
 		// Agent and task delegation tools
-		{ name: 'list_agents', description: localize('copilotCliTool.listAgents', "List available agents") },
-		{ name: 'read_agent', description: localize('copilotCliTool.readAgent', "Check background agent status") },
-		{ name: 'task', description: localize('copilotCliTool.task', "Run subagents") },
+		{ name: 'list_agents', description: localize('copilotCliTool.listAgents', 'List available agents') },
+		{ name: 'read_agent', description: localize('copilotCliTool.readAgent', 'Check background agent status') },
+		{ name: 'task', description: localize('copilotCliTool.task', 'Run subagents') },
 		// Other tools
-		{ name: 'ask_user', description: localize('copilotCliTool.askUser', "Ask the user a question") },
-		{ name: 'glob', description: localize('copilotCliTool.glob', "Find files matching patterns") },
-		{ name: 'grep (or rg)', description: localize('copilotCliTool.grep', "Search for text in files") },
-		{ name: 'skill', description: localize('copilotCliTool.skill', "Invoke custom skills") },
-		{ name: 'read_resource', description: localize('copilotCliTool.readResource', "Read MCP resources") },
-		{ name: 'web_fetch', description: localize('copilotCliTool.webFetch', "Fetch and parse web content") },
+		{ name: 'ask_user', description: localize('copilotCliTool.askUser', 'Ask the user a question') },
+		{ name: 'glob', description: localize('copilotCliTool.glob', 'Find files matching patterns') },
+		{ name: 'grep (or rg)', description: localize('copilotCliTool.grep', 'Search for text in files') },
+		{ name: 'skill', description: localize('copilotCliTool.skill', 'Invoke custom skills') },
+		{ name: 'read_resource', description: localize('copilotCliTool.readResource', 'Read MCP resources') },
+		{ name: 'web_fetch', description: localize('copilotCliTool.webFetch', 'Fetch and parse web content') }
 	];
 }
 
@@ -52,16 +52,16 @@ export function getCopilotCliBuiltinToolSet(): IToolSet {
 			displayName: t.name,
 			modelDescription: t.description,
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: false,
+			canBeReferencedInPrompt: false
 		}));
 		copilotCliBuiltinToolSet = {
 			id: COPILOT_CLI_BUILTIN_TOOL_SET_ID,
 			referenceName: 'copilotCli',
 			icon: Codicon.copilot,
 			source: ToolDataSource.Internal,
-			description: localize('clientToolSet.copilotCli.description', "Copilot"),
-			detail: localize('clientToolSet.copilotCli.detail', "Built-in tools the Copilot agent runs inside its own runtime."),
-			getTools: () => tools,
+			description: localize('clientToolSet.copilotCli.description', 'Copilot'),
+			detail: localize('clientToolSet.copilotCli.detail', 'Built-in tools the Copilot agent runs inside its own runtime.'),
+			getTools: () => tools
 		};
 	}
 	return copilotCliBuiltinToolSet;

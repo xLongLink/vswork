@@ -11,7 +11,6 @@ import { IChatService } from '../../common/chatService/chatService.js';
 import { AgentSessionsModel, IAgentSession, IAgentSessionsModel } from './agentSessionsModel.js';
 
 export interface IAgentSessionsService {
-
 	readonly _serviceBrand: undefined;
 
 	readonly model: IAgentSessionsModel;
@@ -21,7 +20,6 @@ export interface IAgentSessionsService {
 }
 
 export class AgentSessionsService extends Disposable implements IAgentSessionsService {
-
 	declare readonly _serviceBrand: undefined;
 	private readonly _onDidChangeSessionArchivedState = this._register(new Emitter<IAgentSession>());
 	readonly onDidChangeSessionArchivedState = this._onDidChangeSessionArchivedState.event;
@@ -30,13 +28,15 @@ export class AgentSessionsService extends Disposable implements IAgentSessionsSe
 	get model(): IAgentSessionsModel {
 		if (!this._model) {
 			this._model = this._register(this.instantiationService.createInstance(AgentSessionsModel));
-			this._register(this._model.onDidChangeSessionArchivedState(session => {
-				if (session.isArchived()) {
-					void this.chatService.cancelCurrentRequestForSession(session.resource, 'archive');
-				}
+			this._register(
+				this._model.onDidChangeSessionArchivedState(session => {
+					if (session.isArchived()) {
+						void this.chatService.cancelCurrentRequestForSession(session.resource, 'archive');
+					}
 
-				this._onDidChangeSessionArchivedState.fire(session);
-			}));
+					this._onDidChangeSessionArchivedState.fire(session);
+				})
+			);
 			this._model.resolve(undefined /* all providers */, undefined, 'automatic');
 		}
 
@@ -45,7 +45,7 @@ export class AgentSessionsService extends Disposable implements IAgentSessionsSe
 
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IChatService private readonly chatService: IChatService,
+		@IChatService private readonly chatService: IChatService
 	) {
 		super();
 	}

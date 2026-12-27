@@ -8,12 +8,7 @@ import { URI } from '../../../../base/common/uri.js';
 import { IWorkspace, toWorkspaceFolder, Workspace as BaseWorkspace, WorkspaceFolder } from '../../common/workspace.js';
 
 export class Workspace extends BaseWorkspace {
-	constructor(
-		id: string,
-		folders: WorkspaceFolder[] = [],
-		configuration: URI | null = null,
-		ignorePathCasing: (key: URI) => boolean = () => !isLinux
-	) {
+	constructor(id: string, folders: WorkspaceFolder[] = [], configuration: URI | null = null, ignorePathCasing: (key: URI) => boolean = () => !isLinux) {
 		super(id, folders, false, configuration, ignorePathCasing);
 	}
 }

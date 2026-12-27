@@ -24,13 +24,15 @@ export class DefaultExtensionsInitializer extends Disposable {
 		@IStorageService storageService: IStorageService,
 		@IFileService private readonly fileService: IFileService,
 		@ILogService private readonly logService: ILogService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		super();
 
 		if (isWindows && storageService.getBoolean(defaultExtensionsInitStatusKey, StorageScope.APPLICATION, true)) {
 			storageService.store(defaultExtensionsInitStatusKey, true, StorageScope.APPLICATION, StorageTarget.MACHINE);
-			this.initializeDefaultExtensions().then(() => storageService.store(defaultExtensionsInitStatusKey, false, StorageScope.APPLICATION, StorageTarget.MACHINE));
+			this.initializeDefaultExtensions().then(() =>
+				storageService.store(defaultExtensionsInitStatusKey, false, StorageScope.APPLICATION, StorageTarget.MACHINE)
+			);
 		}
 	}
 
@@ -59,15 +61,17 @@ export class DefaultExtensionsInitializer extends Disposable {
 		}
 
 		this.logService.info('Initializing default extensions', extensionsLocation.toString());
-		await Promise.all(vsixs.map(async vsix => {
-			this.logService.info('Installing default extension', vsix.resource.toString());
-			try {
-				await this.extensionManagementService.install(vsix.resource, { donotIncludePackAndDependencies: true, keepExisting: false });
-				this.logService.info('Default extension installed', vsix.resource.toString());
-			} catch (error) {
-				this.logService.error('Error installing default extension', vsix.resource.toString(), getErrorMessage(error));
-			}
-		}));
+		await Promise.all(
+			vsixs.map(async vsix => {
+				this.logService.info('Installing default extension', vsix.resource.toString());
+				try {
+					await this.extensionManagementService.install(vsix.resource, { donotIncludePackAndDependencies: true, keepExisting: false });
+					this.logService.info('Default extension installed', vsix.resource.toString());
+				} catch (error) {
+					this.logService.error('Error installing default extension', vsix.resource.toString(), getErrorMessage(error));
+				}
+			})
+		);
 		this.logService.info('Default extensions initialized', extensionsLocation.toString());
 	}
 
@@ -82,5 +86,4 @@ export class DefaultExtensionsInitializer extends Disposable {
 			return URI.file(join(dirname(dirname(this.environmentService.appRoot)), 'bootstrap', 'extensions'));
 		}
 	}
-
 }

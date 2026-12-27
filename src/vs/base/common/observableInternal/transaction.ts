@@ -59,10 +59,14 @@ export function subtransaction(tx: ITransaction | undefined, fn: (tx: ITransacti
 	} else {
 		fn(tx);
 	}
-} export class TransactionImpl implements ITransaction {
+}
+export class TransactionImpl implements ITransaction {
 	private _updatingObservers: { observer: IObserver; observable: IObservable<any> }[] | null = [];
 
-	constructor(public readonly _fn: Function, private readonly _getDebugName?: () => string) {
+	constructor(
+		public readonly _fn: Function,
+		private readonly _getDebugName?: () => string
+	) {
 		getLogger()?.handleBeginTransaction(this);
 	}
 
@@ -110,4 +114,3 @@ export function subtransaction(tx: ITransaction | undefined, fn: (tx: ITransacti
 		return this._updatingObservers;
 	}
 }
-

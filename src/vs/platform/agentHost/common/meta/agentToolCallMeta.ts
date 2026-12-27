@@ -8,10 +8,24 @@ import { ToolCallStatus, type StringOrMarkdown, type ToolCallState, type ToolDef
 import type { IAgentMetadataSource } from './metadata.js';
 import { hasVSCodeToolCallMeta, readToolCallMeta as readVSCodeToolCallMeta, type ToolKind } from './vscode/agentToolCallMeta.js';
 import { readCopilotToolOutputDelta, withCopilotToolPreferences } from './copilotd/copilotdMetadataReader.js';
-import { readCopilotTaskCompleteMarkdown, readCopilotToolPresentation, readCopilotUrlPermissionPresentation, readCopilotWritePermissionPresentation } from './copilotd/toolPresentation.js';
+import {
+	readCopilotTaskCompleteMarkdown,
+	readCopilotToolPresentation,
+	readCopilotUrlPermissionPresentation,
+	readCopilotWritePermissionPresentation
+} from './copilotd/toolPresentation.js';
 
 export { copilotCliToolInputContract, isPresentationOnlyToolCall, toToolCallMeta } from './vscode/agentToolCallMeta.js';
-export type { AgentFusionPhaseStatus, IFusionPhaseMeta, IToolCallHookDenialMeta, IToolCallMeta, IToolCallUiMeta, IToolSearchCandidate, ToolKind, ViewedResourceType } from './vscode/agentToolCallMeta.js';
+export type {
+	AgentFusionPhaseStatus,
+	IFusionPhaseMeta,
+	IToolCallHookDenialMeta,
+	IToolCallMeta,
+	IToolCallUiMeta,
+	IToolSearchCandidate,
+	ToolKind,
+	ViewedResourceType
+} from './vscode/agentToolCallMeta.js';
 
 export interface IAgentToolOutputChunk {
 	readonly output: string;
@@ -59,20 +73,25 @@ export function readToolCallPresentation(call: ToolCallState): IToolCallPresenta
 function computeToolCallPresentation(call: ToolCallState): IToolCallPresentation {
 	const metadata = readVSCodeToolCallMeta(call);
 	const fallback = hasVSCodeToolCallMeta(call) ? undefined : readCopilotToolPresentation(call);
-	const permission = hasVSCodeToolCallMeta(call) ? undefined : readCopilotWritePermissionPresentation(call) ?? readCopilotUrlPermissionPresentation(call);
+	const permission = hasVSCodeToolCallMeta(call) ? undefined : (readCopilotWritePermissionPresentation(call) ?? readCopilotUrlPermissionPresentation(call));
 	const invocation = permission?.invocationMessage ?? call.invocationMessage;
 	const pastTense = hasKey(call, { pastTenseMessage: true }) ? call.pastTenseMessage : undefined;
-	const genericInvocation = invocation === undefined || typeof invocation === 'string'
-		&& ['Running tool', `Running ${call.displayName}`, `Running ${call.toolName}`].includes(invocation.trim());
-	const genericCompletion = pastTense === undefined || typeof pastTense === 'string'
-		&& ['Tool finished', `Ran ${call.displayName}`, `Ran ${call.toolName}`].includes(pastTense.trim());
+	const genericInvocation =
+		invocation === undefined ||
+		(typeof invocation === 'string' && ['Running tool', `Running ${call.displayName}`, `Running ${call.toolName}`].includes(invocation.trim()));
+	const genericCompletion =
+		pastTense === undefined ||
+		(typeof pastTense === 'string' && ['Tool finished', `Ran ${call.displayName}`, `Ran ${call.toolName}`].includes(pastTense.trim()));
 	return {
-		toolKind: metadata.toolKind ?? (genericInvocation || call.status === ToolCallStatus.Completed && genericCompletion ? fallback?.toolKind : undefined),
-		invocationMessage: fallback && genericInvocation
-			? call.status === ToolCallStatus.Completed && !call.success ? fallback.pastTenseMessage : fallback.invocationMessage
-			: invocation,
+		toolKind: metadata.toolKind ?? (genericInvocation || (call.status === ToolCallStatus.Completed && genericCompletion) ? fallback?.toolKind : undefined),
+		invocationMessage:
+			fallback && genericInvocation
+				? call.status === ToolCallStatus.Completed && !call.success
+					? fallback.pastTenseMessage
+					: fallback.invocationMessage
+				: invocation,
 		pastTenseMessage: fallback && genericCompletion ? fallback.pastTenseMessage : pastTense,
-		...(permission?.confirmationTitle ? { confirmationTitle: permission.confirmationTitle } : {}),
+		...(permission?.confirmationTitle ? { confirmationTitle: permission.confirmationTitle } : {})
 	};
 }
 
@@ -84,7 +103,11 @@ export function readToolCallResponseMarkdown(call: ToolCallState): string | unde
 	return hasVSCodeToolCallMeta(call) ? undefined : readCopilotTaskCompleteMarkdown(call);
 }
 
-export function readAgentToolOutputDelta(action: IAgentMetadataSource, initial: Pick<ToolCallState, '_meta'>, current: Pick<ToolCallState, '_meta'>): IAgentToolOutputChunk | undefined {
+export function readAgentToolOutputDelta(
+	action: IAgentMetadataSource,
+	initial: Pick<ToolCallState, '_meta'>,
+	current: Pick<ToolCallState, '_meta'>
+): IAgentToolOutputChunk | undefined {
 	return hasVSCodeToolCallMeta(initial) || hasVSCodeToolCallMeta(current) ? undefined : readCopilotToolOutputDelta(action);
 }
 

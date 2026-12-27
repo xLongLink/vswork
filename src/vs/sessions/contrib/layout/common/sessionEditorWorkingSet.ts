@@ -98,10 +98,12 @@ export interface ISessionEditorWorkingSetService {
 }
 
 export class SessionEditorWorkingSetService implements ISessionEditorWorkingSetService {
-
 	declare readonly _serviceBrand: undefined;
 
-	private readonly _restoreState = observableValue<ISessionEditorWorkingSetRestoreState>(this, Object.freeze({ owner: undefined, restoring: false, applying: false }));
+	private readonly _restoreState = observableValue<ISessionEditorWorkingSetRestoreState>(
+		this,
+		Object.freeze({ owner: undefined, restoring: false, applying: false })
+	);
 	readonly restoreState: IObservable<ISessionEditorWorkingSetRestoreState> = this._restoreState;
 
 	private _pendingRestores = 0;

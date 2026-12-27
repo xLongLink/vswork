@@ -23,7 +23,6 @@ export interface MermaidCommandContext {
  * Tracks the active webview and provides methods for interacting with webviews.
  */
 export class MermaidWebviewManager {
-
 	private _activeWebviewId: string | undefined;
 	private readonly _webviews = new Map<string, MermaidWebviewInfo>();
 

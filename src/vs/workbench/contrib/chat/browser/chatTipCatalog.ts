@@ -10,7 +10,14 @@ import { IsWebContext } from '../../../../platform/contextkey/common/contextkeys
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { MenuRegistry } from '../../../../platform/actions/common/actions.js';
 import { AgentsWindowOpenSource } from '../../../../platform/window/common/window.js';
-import { ChatConfiguration, ChatModeKind, OPEN_AGENTS_WINDOW_COMMAND_ID, OPEN_AGENTS_WINDOW_PRECONDITION, OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID, TURN_ON_COMPUTER_USE_COMMAND_ID } from '../common/constants.js';
+import {
+	ChatConfiguration,
+	ChatModeKind,
+	OPEN_AGENTS_WINDOW_COMMAND_ID,
+	OPEN_AGENTS_WINDOW_PRECONDITION,
+	OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID,
+	TURN_ON_COMPUTER_USE_COMMAND_ID
+} from '../common/constants.js';
 import { ChatContextKeys } from '../common/actions/chatContextKeys.js';
 import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { localChatSessionType } from '../common/chatSessionsService.js';
@@ -27,12 +34,12 @@ import {
 	GENERATE_PROMPT_COMMAND_ID,
 	GENERATE_SKILL_COMMAND_ID,
 	INSERT_FORK_CONVERSATION_COMMAND_ID,
-	INSERT_TROUBLESHOOT_COMMAND_ID,
+	INSERT_TROUBLESHOOT_COMMAND_ID
 } from './actions/chatActions.js';
 
 export const enum ChatTipTier {
 	Foundational = 'foundational',
-	Qol = 'qol',
+	Qol = 'qol'
 }
 
 /**
@@ -43,7 +50,7 @@ export const enum ChatTipExperiment {
 	/**
 	 * Selects the copy of `tip.computerUse`: `plain`, and any other value shows the technical copy.
 	 */
-	ComputerUseTipCopy = 'chatComputerUseTipCopy',
+	ComputerUseTipCopy = 'chatComputerUseTipCopy'
 }
 
 /**
@@ -180,11 +187,11 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.switchToAuto',
-					"Using GPT-4.1? Try switching to [Auto](command:workbench.action.chat.openModelPicker \"Open Model Picker\") in the model picker for better coding performance."
+					'Using GPT-4.1? Try switching to [Auto](command:workbench.action.chat.openModelPicker "Open Model Picker") in the model picker for better coding performance.'
 				)
 			);
 		},
-		onlyWhenModelIds: ['gpt-4.1'],
+		onlyWhenModelIds: ['gpt-4.1']
 	},
 	{
 		id: 'tip.init',
@@ -195,7 +202,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.init',
-					"Use [{0}](command:{1} \"Run /init\"){2} to generate or update a workspace instructions file for AI coding agents.",
+					'Use [{0}](command:{1} "Run /init"){2} to generate or update a workspace instructions file for AI coding agents.',
 					'/init',
 					GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID,
 					kb
@@ -203,10 +210,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			);
 		},
 		when: ChatContextKeys.chatSessionType.isEqualTo(localChatSessionType),
-		excludeWhenCommandsExecuted: [
-			GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID,
-			TipTrackingCommands.CreateAgentInstructionsUsed,
-		],
+		excludeWhenCommandsExecuted: [GENERATE_AGENT_INSTRUCTIONS_COMMAND_ID, TipTrackingCommands.CreateAgentInstructionsUsed]
 	},
 	{
 		id: 'tip.createPrompt',
@@ -216,7 +220,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.createPrompt',
-					"Use [{0}](command:{1} \"Run /create-prompt\"){2} to generate a reusable prompt file with the agent.",
+					'Use [{0}](command:{1} "Run /create-prompt"){2} to generate a reusable prompt file with the agent.',
 					'/create-prompt',
 					GENERATE_PROMPT_COMMAND_ID,
 					kb
@@ -224,10 +228,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			);
 		},
 		when: ChatContextKeys.chatSessionType.isEqualTo(localChatSessionType),
-		excludeWhenCommandsExecuted: [
-			GENERATE_PROMPT_COMMAND_ID,
-			TipTrackingCommands.CreatePromptUsed,
-		],
+		excludeWhenCommandsExecuted: [GENERATE_PROMPT_COMMAND_ID, TipTrackingCommands.CreatePromptUsed]
 	},
 	{
 		id: 'tip.createAgent',
@@ -238,7 +239,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.createAgent',
-					"Use [{0}](command:{1} \"Run /create-agent\"){2} to scaffold a custom agent for your workflow.",
+					'Use [{0}](command:{1} "Run /create-agent"){2} to scaffold a custom agent for your workflow.',
 					'/create-agent',
 					GENERATE_AGENT_COMMAND_ID,
 					kb
@@ -246,10 +247,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			);
 		},
 		when: ChatContextKeys.chatSessionType.isEqualTo(localChatSessionType),
-		excludeWhenCommandsExecuted: [
-			GENERATE_AGENT_COMMAND_ID,
-			TipTrackingCommands.CreateAgentUsed,
-		],
+		excludeWhenCommandsExecuted: [GENERATE_AGENT_COMMAND_ID, TipTrackingCommands.CreateAgentUsed]
 	},
 	{
 		id: 'tip.createSkill',
@@ -260,7 +258,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.createSkill',
-					"Use [{0}](command:{1} \"Run /create-skill\"){2} to create a skill the agent can load when relevant.",
+					'Use [{0}](command:{1} "Run /create-skill"){2} to create a skill the agent can load when relevant.',
 					'/create-skill',
 					GENERATE_SKILL_COMMAND_ID,
 					kb
@@ -268,10 +266,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			);
 		},
 		when: ChatContextKeys.chatSessionType.isEqualTo(localChatSessionType),
-		excludeWhenCommandsExecuted: [
-			GENERATE_SKILL_COMMAND_ID,
-			TipTrackingCommands.CreateSkillUsed,
-		],
+		excludeWhenCommandsExecuted: [GENERATE_SKILL_COMMAND_ID, TipTrackingCommands.CreateSkillUsed]
 	},
 	{
 		id: 'tip.planMode',
@@ -282,7 +277,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.planMode',
-					"Try the [{0}](command:workbench.action.chat.open?%5B%7B%22mode%22%3A%22Plan%22%7D%5D \"Start Plan Mode\"){1} to research and plan before implementing changes.",
+					'Try the [{0}](command:workbench.action.chat.open?%5B%7B%22mode%22%3A%22Plan%22%7D%5D "Start Plan Mode"){1} to research and plan before implementing changes.',
 					'Plan agent',
 					kb
 				)
@@ -291,62 +286,58 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 		when: ChatContextKeys.chatModeName.notEqualsTo('Plan'),
 		requiresModeNames: ['Plan'],
 		excludeWhenCommandsExecuted: ['workbench.action.chat.openPlan'],
-		excludeWhenModesUsed: ['Plan'],
+		excludeWhenModesUsed: ['Plan']
 	},
 	{
 		id: 'tip.attachFiles',
 		tier: ChatTipTier.Qol,
 		buildMessage() {
-			return new MarkdownString(
-				localize('tip.attachFiles', "Reference files or folders with # to give the agent more context about the task.")
-			);
+			return new MarkdownString(localize('tip.attachFiles', 'Reference files or folders with # to give the agent more context about the task.'));
 		},
 		excludeWhenCommandsExecuted: [
 			'workbench.action.chat.attachContext',
 			'workbench.action.chat.attachFile',
 			'workbench.action.chat.attachFolder',
 			'workbench.action.chat.attachSelection',
-			TipTrackingCommands.AttachFilesReferenceUsed,
-		],
+			TipTrackingCommands.AttachFilesReferenceUsed
+		]
 	},
 	{
 		id: 'tip.codeActions',
 		tier: ChatTipTier.Qol,
 		buildMessage() {
-			return new MarkdownString(
-				localize('tip.codeActions', "Select a code block in the editor and right-click to access more AI actions.")
-			);
+			return new MarkdownString(localize('tip.codeActions', 'Select a code block in the editor and right-click to access more AI actions.'));
 		},
 		when: IsSessionsWindowContext.negate(),
-		excludeWhenCommandsExecuted: ['inlineChat.start'],
+		excludeWhenCommandsExecuted: ['inlineChat.start']
 	},
 	{
 		id: 'tip.undoChanges',
 		tier: ChatTipTier.Qol,
 		buildMessage() {
 			return new MarkdownString(
-				localize('tip.undoChanges', "Hover a previous request and select \"Restore Checkpoint\" to undo changes after that point in the chat conversation.")
+				localize(
+					'tip.undoChanges',
+					'Hover a previous request and select "Restore Checkpoint" to undo changes after that point in the chat conversation.'
+				)
 			);
 		},
 		when: ContextKeyExpr.and(
 			ChatContextKeys.chatSessionType.isEqualTo(localChatSessionType),
-			ContextKeyExpr.or(
-				ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-				ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Edit),
-			),
+			ContextKeyExpr.or(ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent), ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Edit))
 		),
-		excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint', 'workbench.action.chat.restoreLastCheckpoint'],
+		excludeWhenCommandsExecuted: ['workbench.action.chat.restoreCheckpoint', 'workbench.action.chat.restoreLastCheckpoint']
 	},
 	{
 		id: 'tip.messageQueueing',
 		tier: ChatTipTier.Qol,
 		buildMessage() {
 			return new MarkdownString(
-				localize('tip.messageQueueing', "Steer the agent mid-task by sending follow-up messages. They queue and apply in order.")
+				localize('tip.messageQueueing', 'Steer the agent mid-task by sending follow-up messages. They queue and apply in order.')
 			);
 		},
 		when: ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-		excludeWhenCommandsExecuted: ['workbench.action.chat.queueMessage', 'workbench.action.chat.steerWithMessage'],
+		excludeWhenCommandsExecuted: ['workbench.action.chat.queueMessage', 'workbench.action.chat.steerWithMessage']
 	},
 	{
 		id: 'tip.sendInBackground',
@@ -355,9 +346,9 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.sendInBackground',
-					"Use Send in Background{0} to start a new session without opening it. [Customize the shortcut](command:workbench.action.openGlobalKeybindings?{1} \"Open Keyboard Shortcuts\").",
+					'Use Send in Background{0} to start a new session without opening it. [Customize the shortcut](command:workbench.action.openGlobalKeybindings?{1} "Open Keyboard Shortcuts").',
 					formatKeybinding(ctx, SEND_IN_BACKGROUND_COMMAND_ID),
-					encodeURIComponent(JSON.stringify([SEND_IN_BACKGROUND_COMMAND_ID])),
+					encodeURIComponent(JSON.stringify([SEND_IN_BACKGROUND_COMMAND_ID]))
 				)
 			);
 		},
@@ -365,50 +356,48 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			ContextKeyExpr.equals(`config.${ChatConfiguration.SendInBackgroundTipEnabled}`, true),
 			IsSessionsWindowContext,
 			ChatContextKeys.enabled,
-			SessionIsCreatedContext.negate(),
+			SessionIsCreatedContext.negate()
 		),
 		requiresCommands: [SEND_IN_BACKGROUND_COMMAND_ID],
-		excludeWhenCommandsExecuted: [SEND_IN_BACKGROUND_COMMAND_ID],
+		excludeWhenCommandsExecuted: [SEND_IN_BACKGROUND_COMMAND_ID]
 	},
 	{
 		id: 'tip.btw',
 		tier: ChatTipTier.Qol,
 		buildMessage() {
-			return new MarkdownString(
-				localize('tip.btw', "Use `/btw <question>` to ask a side question without adding it to the current conversation.")
-			);
+			return new MarkdownString(localize('tip.btw', 'Use `/btw <question>` to ask a side question without adding it to the current conversation.'));
 		},
 		when: ContextKeyExpr.and(
 			ContextKeyExpr.equals(`config.${ChatConfiguration.BtwTipEnabled}`, true),
 			IsSessionsWindowContext,
 			ContextKeyExpr.has('sessionIsCreated'),
 			ContextKeyExpr.not('sessionIsArchived'),
-			ContextKeyExpr.has('sessionSupportsSideChat'),
+			ContextKeyExpr.has('sessionSupportsSideChat')
 		),
-		excludeWhenCommandsExecuted: [TipTrackingCommands.BtwUsed],
+		excludeWhenCommandsExecuted: [TipTrackingCommands.BtwUsed]
 	},
 	{
 		id: 'tip.automate',
 		tier: ChatTipTier.Qol,
 		buildMessage() {
 			return new MarkdownString(
-				localize('tip.automate', "Use `/automate` to have the agent walk you through turning a task into a recurring automation.")
+				localize('tip.automate', 'Use `/automate` to have the agent walk you through turning a task into a recurring automation.')
 			);
 		},
 		when: ContextKeyExpr.and(
 			ContextKeyExpr.equals(`config.${ChatConfiguration.AutomateTipEnabled}`, true),
 			IsSessionsWindowContext,
 			ChatContextKeys.enabled,
-			ChatAutomationsEnabledContext,
+			ChatAutomationsEnabledContext
 		),
-		excludeWhenToolsInvoked: ['vscode_configureAutomation'],
+		excludeWhenToolsInvoked: ['vscode_configureAutomation']
 	},
 	{
 		id: 'tip.sendLater',
 		tier: ChatTipTier.Qol,
 		buildMessage() {
 			return new MarkdownString(
-				localize('tip.sendLater', "Ask the agent to send a request later using natural language, like \"check the build in 10 minutes\".")
+				localize('tip.sendLater', 'Ask the agent to send a request later using natural language, like "check the build in 10 minutes".')
 			);
 		},
 		when: ContextKeyExpr.and(
@@ -416,8 +405,8 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			IsSessionsWindowContext,
 			ChatContextKeys.enabled,
 			ChatAutomationsEnabledContext,
-			ChatInputCanScheduleContext,
-		),
+			ChatInputCanScheduleContext
+		)
 	},
 	{
 		id: 'tip.forkConversation',
@@ -427,40 +416,34 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.forkConversation',
-					"Use [{0}](command:{1} \"Run /fork\"){2} to branch the conversation. Explore a different approach without losing the original context.",
+					'Use [{0}](command:{1} "Run /fork"){2} to branch the conversation. Explore a different approach without losing the original context.',
 					'/fork',
 					INSERT_FORK_CONVERSATION_COMMAND_ID,
 					kb
 				)
 			);
 		},
-		excludeWhenCommandsExecuted: [
-			INSERT_FORK_CONVERSATION_COMMAND_ID,
-			'workbench.action.chat.forkConversation',
-			TipTrackingCommands.ForkConversationUsed,
-		],
+		excludeWhenCommandsExecuted: [INSERT_FORK_CONVERSATION_COMMAND_ID, 'workbench.action.chat.forkConversation', TipTrackingCommands.ForkConversationUsed]
 	},
 	{
 		id: 'tip.mermaid',
 		tier: ChatTipTier.Qol,
 		buildMessage() {
 			return new MarkdownString(
-				localize('tip.mermaid', "Ask the agent to draw an architectural diagram or flow chart. It can render Mermaid diagrams directly in chat.")
+				localize('tip.mermaid', 'Ask the agent to draw an architectural diagram or flow chart. It can render Mermaid diagrams directly in chat.')
 			);
 		},
 		when: ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-		excludeWhenToolsInvoked: ['renderMermaidDiagram'],
+		excludeWhenToolsInvoked: ['renderMermaidDiagram']
 	},
 	{
 		id: 'tip.subagents',
 		tier: ChatTipTier.Qol,
 		buildMessage() {
-			return new MarkdownString(
-				localize('tip.subagents', "Have another task to work on? Start a new session to run multiple agents at once.")
-			);
+			return new MarkdownString(localize('tip.subagents', 'Have another task to work on? Start a new session to run multiple agents at once.'));
 		},
 		when: ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-		excludeWhenToolsInvoked: ['runSubagent'],
+		excludeWhenToolsInvoked: ['runSubagent']
 	},
 	{
 		id: 'tip.thinkingPhrases',
@@ -469,7 +452,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.thinkingPhrases',
-					"Customize the loading messages shown while the agent works with [{0}](command:workbench.action.openSettings?%5B%22{1}%22%5D \"Open Settings\").",
+					'Customize the loading messages shown while the agent works with [{0}](command:workbench.action.openSettings?%5B%22{1}%22%5D "Open Settings").',
 					'thinking phrases',
 					ChatConfiguration.ThinkingPhrases
 				)
@@ -477,7 +460,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 		},
 		when: ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
 		excludeWhenSettingsChanged: [ChatConfiguration.ThinkingPhrases],
-		dismissWhenCommandsClicked: ['workbench.action.openSettings'],
+		dismissWhenCommandsClicked: ['workbench.action.openSettings']
 	},
 	{
 		id: 'tip.autoAcceptDelay',
@@ -486,20 +469,17 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.autoAcceptDelay',
-					"Configure [{0}](command:workbench.action.openSettings?%5B%22chat.editing.autoAcceptDelay%22%5D \"Open Settings\") to automatically accept changes from the agent after a short countdown.",
+					'Configure [{0}](command:workbench.action.openSettings?%5B%22chat.editing.autoAcceptDelay%22%5D "Open Settings") to automatically accept changes from the agent after a short countdown.',
 					'auto-accept delay'
 				)
 			);
 		},
 		when: ContextKeyExpr.and(
 			IsSessionsWindowContext.negate(),
-			ContextKeyExpr.or(
-				ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-				ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Edit),
-			),
+			ContextKeyExpr.or(ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent), ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Edit))
 		),
 		excludeWhenSettingsChanged: ['chat.editing.autoAcceptDelay'],
-		dismissWhenCommandsClicked: ['workbench.action.openSettings'],
+		dismissWhenCommandsClicked: ['workbench.action.openSettings']
 	},
 	{
 		id: 'tip.troubleshoot',
@@ -509,7 +489,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.troubleshoot',
-					"Something not working? Type [{0}](command:{1} \"Run /troubleshoot\"){2} <question> to diagnose issues from debug logs.",
+					'Something not working? Type [{0}](command:{1} "Run /troubleshoot"){2} <question> to diagnose issues from debug logs.',
 					'/troubleshoot',
 					INSERT_TROUBLESHOOT_COMMAND_ID,
 					kb
@@ -517,7 +497,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			);
 		},
 		when: ChatContextKeys.chatSessionType.isEqualTo(localChatSessionType),
-		excludeWhenToolsInvoked: ['listDebugEvents'],
+		excludeWhenToolsInvoked: ['listDebugEvents']
 	},
 	{
 		id: 'tip.computerUse',
@@ -530,7 +510,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 					return new MarkdownString(
 						localize(
 							'tip.computerUse.plain',
-							"[Turn on Computer Use](command:{0} \"Turn On Computer Use\") so Copilot can use other apps like you do: take screenshots, click, and type.",
+							'[Turn on Computer Use](command:{0} "Turn On Computer Use") so Copilot can use other apps like you do: take screenshots, click, and type.',
 							TURN_ON_COMPUTER_USE_COMMAND_ID
 						)
 					);
@@ -538,7 +518,7 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 					return new MarkdownString(
 						localize(
 							'tip.computerUse',
-							"Working with an app that has no CLI or API? [Turn on Computer Use](command:{0} \"Turn On Computer Use\") so Copilot can click and type in it.",
+							'Working with an app that has no CLI or API? [Turn on Computer Use](command:{0} "Turn On Computer Use") so Copilot can click and type in it.',
 							TURN_ON_COMPUTER_USE_COMMAND_ID
 						)
 					);
@@ -548,8 +528,8 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 		when: ContextKeyExpr.and(
 			ChatContextKeys.enabled,
 			ChatContextKeys.chatSessionType.isEqualTo(COPILOT_CLI_LOCAL_AH_SCHEME),
-			ChatContextKeys.computerUseAvailability.isEqualTo('off'),
-		),
+			ChatContextKeys.computerUseAvailability.isEqualTo('off')
+		)
 	},
 	{
 		id: 'tip.agentsWindow',
@@ -558,20 +538,15 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			const commandTarget = `${OPEN_AGENTS_WINDOW_COMMAND_ID}?${encodeURIComponent(JSON.stringify([{ source: AgentsWindowOpenSource.ChatTip }]))}`;
 			const defaultMessage = localize(
 				'tip.agentsWindow',
-				"Work across multiple projects at once in the [Agents window](command:{0} \"Open Agents Window\").",
+				'Work across multiple projects at once in the [Agents window](command:{0} "Open Agents Window").',
 				commandTarget
 			);
 			const experimentalTemplate = ctx.experimentalTipMessages.get(ChatTipExperiment.OpenAgentsWindowTip);
-			const message = experimentalTemplate
-				? experimentalTemplate.replace(/\{0\}/g, commandTarget)
-				: defaultMessage;
+			const message = experimentalTemplate ? experimentalTemplate.replace(/\{0\}/g, commandTarget) : defaultMessage;
 			return new MarkdownString(message);
 		},
 		when: ContextKeyExpr.and(IsWebContext.negate(), OPEN_AGENTS_WINDOW_PRECONDITION),
-		excludeWhenCommandsExecuted: [
-			OPEN_AGENTS_WINDOW_COMMAND_ID,
-			OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID,
-		],
+		excludeWhenCommandsExecuted: [OPEN_AGENTS_WINDOW_COMMAND_ID, OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID]
 	},
 	{
 		id: 'tip.defaultPermissions',
@@ -580,17 +555,14 @@ export const TIP_CATALOG: readonly ITipDefinition[] = [
 			return new MarkdownString(
 				localize(
 					'tip.defaultPermissions',
-					"Configure [{0}](command:workbench.action.openSettings?%5B%22{1}%22%5D \"Open Settings\") to start new sessions in Bypass Approvals or Autopilot mode.",
+					'Configure [{0}](command:workbench.action.openSettings?%5B%22{1}%22%5D "Open Settings") to start new sessions in Bypass Approvals or Autopilot mode.',
 					'default permissions',
 					ChatConfiguration.DefaultPermissionLevel
 				)
 			);
 		},
-		when: ContextKeyExpr.or(
-			ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-			ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Edit),
-		),
+		when: ContextKeyExpr.or(ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent), ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Edit)),
 		excludeWhenSettingsChanged: [ChatConfiguration.DefaultPermissionLevel],
-		dismissWhenCommandsClicked: ['workbench.action.openSettings'],
-	},
+		dismissWhenCommandsClicked: ['workbench.action.openSettings']
+	}
 ];

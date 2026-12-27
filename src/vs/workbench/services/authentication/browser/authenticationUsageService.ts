@@ -36,7 +36,7 @@ export interface IAuthenticationUsageService {
 	 * @param providerId The id of the authentication provider to get usages for
 	 * @param accountName The name of the account to get usages for
 	 */
-	readAccountUsages(providerId: string, accountName: string,): IAccountUsage[];
+	readAccountUsages(providerId: string, accountName: string): IAccountUsage[];
 	/**
 	 *
 	 * @param providerId The id of the authentication provider to get usages for
@@ -65,10 +65,10 @@ export class AuthenticationUsageService extends Disposable implements IAuthentic
 		@IStorageService private readonly _storageService: IStorageService,
 		@IAuthenticationService private readonly _authenticationService: IAuthenticationService,
 		@ILogService private readonly _logService: ILogService,
-		@IProductService productService: IProductService,
+		@IProductService productService: IProductService
 	) {
 		super();
-		this._register(toDisposable(() => this._disposed = true));
+		this._register(toDisposable(() => (this._disposed = true)));
 		// If an extension is listed in `trustedExtensionAuthAccess` we should consider it as using auth
 		const trustedExtensionAuthAccess = productService.trustedExtensionAuthAccess;
 		if (Array.isArray(trustedExtensionAuthAccess)) {
@@ -83,11 +83,9 @@ export class AuthenticationUsageService extends Disposable implements IAuthentic
 			}
 		}
 
-		this._register(this._authenticationService.onDidRegisterAuthenticationProvider(
-			provider => this._queue.queue(
-				() => this._addExtensionsToCache(provider.id)
-			)
-		));
+		this._register(
+			this._authenticationService.onDidRegisterAuthenticationProvider(provider => this._queue.queue(() => this._addExtensionsToCache(provider.id)))
+		);
 	}
 
 	async initializeExtensionUsageCache(): Promise<void> {

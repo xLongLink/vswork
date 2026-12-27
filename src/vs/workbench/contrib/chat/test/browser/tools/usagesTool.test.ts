@@ -27,7 +27,6 @@ function getTextContent(result: IToolResult): string {
 }
 
 suite('UsagesTool', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let langFeatures: LanguageFeaturesService;
 	const uriIdentityService = { extUri: new ExtUri(() => false) } as Partial<IUriIdentityService> as IUriIdentityService;
@@ -39,20 +38,20 @@ suite('UsagesTool', () => {
 		'function doSomething() {',
 		'\tconst instance = new MyClass();',
 		'\tinstance.run();',
-		'}',
+		'}'
 	].join('\n');
 
 	function createMockModelService(models?: ITextModel[]): IModelService {
 		return {
 			_serviceBrand: undefined,
-			getModel: (uri: URI) => models?.find(m => m.uri.toString() === uri.toString()) ?? null,
+			getModel: (uri: URI) => models?.find(m => m.uri.toString() === uri.toString()) ?? null
 		} as unknown as IModelService;
 	}
 
 	function createMockSearchService(searchImpl?: (query: ITextQuery) => ISearchComplete): ISearchService {
 		return {
 			_serviceBrand: undefined,
-			textSearch: async (query: ITextQuery) => searchImpl?.(query) ?? { results: [], messages: [] },
+			textSearch: async (query: ITextQuery) => searchImpl?.(query) ?? { results: [], messages: [] }
 		} as unknown as ISearchService;
 	}
 
@@ -61,10 +60,10 @@ suite('UsagesTool', () => {
 			_serviceBrand: undefined,
 			createModelReference: async () => ({
 				object: { textEditorModel: model },
-				dispose: () => { },
+				dispose: () => {}
 			}),
-			registerTextModelContentProvider: () => ({ dispose: () => { } }),
-			canHandleResource: () => false,
+			registerTextModelContentProvider: () => ({ dispose: () => {} }),
+			canHandleResource: () => false
 		} as unknown as ITextModelService;
 	}
 
@@ -72,12 +71,12 @@ suite('UsagesTool', () => {
 		const folderUri = URI.parse('file:///test');
 		const folder = {
 			uri: folderUri,
-			toResource: (relativePath: string) => URI.parse(`file:///test/${relativePath}`),
+			toResource: (relativePath: string) => URI.parse(`file:///test/${relativePath}`)
 		} as unknown as IWorkspaceFolder;
 		return {
 			_serviceBrand: undefined,
 			getWorkspace: () => ({ folders: [folder] }),
-			getWorkspaceFolder: (uri: URI) => extUriBiasedIgnorePathCase.isEqualOrParent(uri, folderUri) ? folder : null,
+			getWorkspaceFolder: (uri: URI) => (extUriBiasedIgnorePathCase.isEqualOrParent(uri, folderUri) ? folder : null)
 		} as unknown as IWorkspaceContextService;
 	}
 
@@ -86,10 +85,21 @@ suite('UsagesTool', () => {
 	}
 
 	const noopCountTokens = async () => 0;
-	const noopProgress: ToolProgress = { report() { } };
+	const noopProgress: ToolProgress = { report() {} };
 
-	function createTool(textModelService: ITextModelService, workspaceService: IWorkspaceContextService, options?: { modelService?: IModelService; searchService?: ISearchService }): UsagesTool {
-		return new UsagesTool(langFeatures, options?.modelService ?? createMockModelService(), options?.searchService ?? createMockSearchService(), textModelService, workspaceService, uriIdentityService);
+	function createTool(
+		textModelService: ITextModelService,
+		workspaceService: IWorkspaceContextService,
+		options?: { modelService?: IModelService; searchService?: ISearchService }
+	): UsagesTool {
+		return new UsagesTool(
+			langFeatures,
+			options?.modelService ?? createMockModelService(),
+			options?.searchService ?? createMockSearchService(),
+			textModelService,
+			workspaceService,
+			uriIdentityService
+		);
 	}
 
 	setup(() => {
@@ -97,7 +107,6 @@ suite('UsagesTool', () => {
 	});
 
 	suite('getToolData', () => {
-
 		test('returns tool data when no providers are registered', () => {
 			const tool = disposables.add(createTool(createMockTextModelService(null!), createMockWorkspaceService()));
 			assert.ok(tool.getToolData());
@@ -108,12 +117,12 @@ suite('UsagesTool', () => {
 			const tool = disposables.add(createTool(createMockTextModelService(model), createMockWorkspaceService()));
 			disposables.add(langFeatures.referenceProvider.register('typescript', { provideReferences: () => [] }));
 			const data = tool.getToolData();
-			assert.ok(!data.modelDescription.includes('Currently supported for'),
-				`expected modelDescription to not list languages, got: ${data.modelDescription}`);
-			assert.ok(!data.modelDescription.includes('typescript'),
-				'expected modelDescription to not include any specific language id');
-			assert.ok(!data.modelDescription.includes('all languages'),
-				'expected modelDescription to not mention "all languages"');
+			assert.ok(
+				!data.modelDescription.includes('Currently supported for'),
+				`expected modelDescription to not list languages, got: ${data.modelDescription}`
+			);
+			assert.ok(!data.modelDescription.includes('typescript'), 'expected modelDescription to not include any specific language id');
+			assert.ok(!data.modelDescription.includes('all languages'), 'expected modelDescription to not mention "all languages"');
 		});
 
 		test('description is identical regardless of which providers are registered', () => {
@@ -126,18 +135,18 @@ suite('UsagesTool', () => {
 			disposables.add(langFeatures.referenceProvider.register('python', { provideReferences: () => [] }));
 			const data2 = tool2.getToolData();
 
-			assert.strictEqual(data1.modelDescription, data2.modelDescription,
-				'expected modelDescription to be byte-stable across provider registrations');
+			assert.strictEqual(data1.modelDescription, data2.modelDescription, 'expected modelDescription to be byte-stable across provider registrations');
 		});
 	});
 
 	suite('invoke', () => {
-
 		test('returns error when no uri or filePath provided', async () => {
 			const tool = disposables.add(createTool(createMockTextModelService(null!), createMockWorkspaceService()));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', lineContent: 'MyClass' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 			assert.ok(getTextContent(result).includes('Provide either'));
 		});
@@ -148,7 +157,9 @@ suite('UsagesTool', () => {
 			const tool = disposables.add(createTool(createMockTextModelService(model), createMockWorkspaceService()));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', uri: testUri.toString(), lineContent: 'nonexistent line' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 			assert.ok(getTextContent(result).includes('Could not find line content'));
 		});
@@ -159,7 +170,9 @@ suite('UsagesTool', () => {
 			const tool = disposables.add(createTool(createMockTextModelService(model), createMockWorkspaceService()));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'NotHere', uri: testUri.toString(), lineContent: 'function doSomething' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 			assert.ok(getTextContent(result).includes('Could not find symbol'));
 		});
@@ -172,7 +185,7 @@ suite('UsagesTool', () => {
 				provideReferences: (_model: ITextModel): Location[] => [
 					{ uri: testUri, range: new Range(1, 10, 1, 17) },
 					{ uri: testUri, range: new Range(4, 23, 4, 30) },
-					{ uri: otherUri, range: new Range(5, 1, 5, 8) },
+					{ uri: otherUri, range: new Range(5, 1, 5, 8) }
 				]
 			};
 			const defProvider: DefinitionProvider = {
@@ -191,10 +204,12 @@ suite('UsagesTool', () => {
 			const searchService = createMockSearchService(query => {
 				searchCalled.push(query);
 				const fileMatch = new FileMatch(otherUri);
-				fileMatch.results = [new TextSearchMatch(
-					'export class MyClass implements IMyClass {',
-					new OneLineRange(4, 0, 7) // 0-based line 4 = 1-based line 5
-				)];
+				fileMatch.results = [
+					new TextSearchMatch(
+						'export class MyClass implements IMyClass {',
+						new OneLineRange(4, 0, 7) // 0-based line 4 = 1-based line 5
+					)
+				];
 				return { results: [fileMatch], messages: [] };
 			});
 			const modelService = createMockModelService([model]);
@@ -202,7 +217,9 @@ suite('UsagesTool', () => {
 			const tool = disposables.add(createTool(createMockTextModelService(model), createMockWorkspaceService(), { modelService, searchService }));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			const text = getTextContent(result);
@@ -235,11 +252,11 @@ suite('UsagesTool', () => {
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, testUri));
 			const otherUri = URI.parse('file:///test/other.ts');
 
-			disposables.add(langFeatures.referenceProvider.register('typescript', {
-				provideReferences: (): Location[] => [
-					{ uri: otherUri, range: new Range(10, 5, 10, 12) },
-				]
-			}));
+			disposables.add(
+				langFeatures.referenceProvider.register('typescript', {
+					provideReferences: (): Location[] => [{ uri: otherUri, range: new Range(10, 5, 10, 12) }]
+				})
+			);
 
 			// Search returns no results for this file (symbol renamed/aliased)
 			const searchService = createMockSearchService(() => ({ results: [], messages: [] }));
@@ -247,7 +264,9 @@ suite('UsagesTool', () => {
 			const tool = disposables.add(createTool(createMockTextModelService(model), createMockWorkspaceService(), { searchService }));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			const text = getTextContent(result);
@@ -257,11 +276,11 @@ suite('UsagesTool', () => {
 		test('does not call search service for files already open in model service', async () => {
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, testUri));
 
-			disposables.add(langFeatures.referenceProvider.register('typescript', {
-				provideReferences: (): Location[] => [
-					{ uri: testUri, range: new Range(1, 10, 1, 17) },
-				]
-			}));
+			disposables.add(
+				langFeatures.referenceProvider.register('typescript', {
+					provideReferences: (): Location[] => [{ uri: testUri, range: new Range(1, 10, 1, 17) }]
+				})
+			);
 
 			let searchCalled = false;
 			const searchService = createMockSearchService(() => {
@@ -273,7 +292,9 @@ suite('UsagesTool', () => {
 			const tool = disposables.add(createTool(createMockTextModelService(model), createMockWorkspaceService(), { modelService, searchService }));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			assert.ok(getTextContent(result).includes('1 usages'));
@@ -284,16 +305,18 @@ suite('UsagesTool', () => {
 			const content = 'function   doSomething(x:  number) {}';
 			const model = disposables.add(createTextModel(content, 'typescript', undefined, testUri));
 
-			disposables.add(langFeatures.referenceProvider.register('typescript', {
-				provideReferences: (): Location[] => [
-					{ uri: testUri, range: new Range(1, 12, 1, 23) },
-				]
-			}));
+			disposables.add(
+				langFeatures.referenceProvider.register('typescript', {
+					provideReferences: (): Location[] => [{ uri: testUri, range: new Range(1, 12, 1, 23) }]
+				})
+			);
 
 			const tool = disposables.add(createTool(createMockTextModelService(model), createMockWorkspaceService()));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'doSomething', uri: testUri.toString(), lineContent: 'function doSomething(x: number)' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			assert.ok(getTextContent(result).includes('1 usages'));
@@ -303,16 +326,18 @@ suite('UsagesTool', () => {
 			const fileUri = URI.parse('file:///test/src/file.ts');
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, fileUri));
 
-			disposables.add(langFeatures.referenceProvider.register('typescript', {
-				provideReferences: (): Location[] => [
-					{ uri: fileUri, range: new Range(1, 10, 1, 17) },
-				]
-			}));
+			disposables.add(
+				langFeatures.referenceProvider.register('typescript', {
+					provideReferences: (): Location[] => [{ uri: fileUri, range: new Range(1, 10, 1, 17) }]
+				})
+			);
 
 			const tool = disposables.add(createTool(createMockTextModelService(model), createMockWorkspaceService()));
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', filePath: 'src/file.ts', lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			assert.ok(getTextContent(result).includes('1 usages'));
@@ -327,24 +352,26 @@ suite('UsagesTool', () => {
 				_serviceBrand: undefined,
 				createModelReference: async (uri: URI) => {
 					requestedUris.push(uri);
-					return { object: { textEditorModel: outsideModel }, dispose: () => { } };
+					return { object: { textEditorModel: outsideModel }, dispose: () => {} };
 				},
-				registerTextModelContentProvider: () => ({ dispose: () => { } }),
-				canHandleResource: () => false,
+				registerTextModelContentProvider: () => ({ dispose: () => {} }),
+				canHandleResource: () => false
 			} as unknown as ITextModelService;
-			disposables.add(langFeatures.referenceProvider.register('typescript', {
-				provideReferences: (): Location[] => [
-					{ uri: outsideUri, range: new Range(1, 14, 1, 33) },
-				]
-			}));
+			disposables.add(
+				langFeatures.referenceProvider.register('typescript', {
+					provideReferences: (): Location[] => [{ uri: outsideUri, range: new Range(1, 14, 1, 33) }]
+				})
+			);
 
 			const tool = disposables.add(createTool(textModelService, createMockWorkspaceService(), { modelService: createMockModelService([outsideModel]) }));
 			const result = await tool.invoke(
 				{
 					parameters: { symbol: 'OutsideSecretMarker', filePath: '../outside.ts', lineContent: outsideContent },
-					context: { workingDirectory: URI.parse('file:///session-dir') },
+					context: { workingDirectory: URI.parse('file:///session-dir') }
 				} as unknown as IToolInvocation,
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
 			const text = getTextContent(result);
@@ -362,25 +389,30 @@ suite('UsagesTool', () => {
 				_serviceBrand: undefined,
 				createModelReference: async (uri: URI) => {
 					requestedUris.push(uri);
-					return { object: { textEditorModel: outsideModel }, dispose: () => { } };
+					return { object: { textEditorModel: outsideModel }, dispose: () => {} };
 				},
-				registerTextModelContentProvider: () => ({ dispose: () => { } }),
-				canHandleResource: () => false,
+				registerTextModelContentProvider: () => ({ dispose: () => {} }),
+				canHandleResource: () => false
 			} as unknown as ITextModelService;
 			const tool = disposables.add(createTool(textModelService, createMockWorkspaceService(), { modelService: createMockModelService([outsideModel]) }));
 
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'OutsideSymbol', uri: outsideUri.toString(), lineContent: outsideContent }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
-			assert.deepStrictEqual({
-				result: getTextContent(result),
-				requestedUris: requestedUris.map(uri => uri.toString()),
-			}, {
-				result: 'Provide either "uri" (a full URI) or "filePath" (a workspace-relative path) to identify a file within the current workspace or working directory.',
-				requestedUris: [],
-			});
+			assert.deepStrictEqual(
+				{
+					result: getTextContent(result),
+					requestedUris: requestedUris.map(uri => uri.toString())
+				},
+				{
+					result: 'Provide either "uri" (a full URI) or "filePath" (a workspace-relative path) to identify a file within the current workspace or working directory.',
+					requestedUris: []
+				}
+			);
 		});
 
 		test('omits usages outside the workspace', async () => {
@@ -388,62 +420,64 @@ suite('UsagesTool', () => {
 			const outsideUri = URI.parse('file:///outside.ts');
 			const outsideContent = 'export const outsideReference = new MyClass();';
 			const outsideModel = disposables.add(createTextModel(outsideContent, 'typescript', undefined, outsideUri));
-			disposables.add(langFeatures.referenceProvider.register('typescript', {
-				provideReferences: (): Location[] => [
-					{ uri: outsideUri, range: new Range(1, 34, 1, 41) },
-				]
-			}));
-			const tool = disposables.add(createTool(
-				createMockTextModelService(model),
-				createMockWorkspaceService(),
-				{ modelService: createMockModelService([model, outsideModel]) }
-			));
+			disposables.add(
+				langFeatures.referenceProvider.register('typescript', {
+					provideReferences: (): Location[] => [{ uri: outsideUri, range: new Range(1, 34, 1, 41) }]
+				})
+			);
+			const tool = disposables.add(
+				createTool(createMockTextModelService(model), createMockWorkspaceService(), { modelService: createMockModelService([model, outsideModel]) })
+			);
 
 			const result = await tool.invoke(
 				createInvocation({ symbol: 'MyClass', uri: testUri.toString(), lineContent: 'import { MyClass }' }),
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
-			assert.deepStrictEqual({
-				result: getTextContent(result),
-				details: result.toolResultDetails,
-			}, {
-				result: 'No usages found for `MyClass`.',
-				details: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					result: getTextContent(result),
+					details: result.toolResultDetails
+				},
+				{
+					result: 'No usages found for `MyClass`.',
+					details: undefined
+				}
+			);
 		});
 
 		test('searches only the explicit working directory for previews', async () => {
 			const workingDirectory = URI.parse('file:///session-dir');
 			const sessionUri = URI.parse('file:///session-dir/file.ts');
 			const model = disposables.add(createTextModel(testContent, 'typescript', undefined, sessionUri));
-			disposables.add(langFeatures.referenceProvider.register('typescript', {
-				provideReferences: (): Location[] => [
-					{ uri: sessionUri, range: new Range(1, 10, 1, 17) },
-				]
-			}));
+			disposables.add(
+				langFeatures.referenceProvider.register('typescript', {
+					provideReferences: (): Location[] => [{ uri: sessionUri, range: new Range(1, 10, 1, 17) }]
+				})
+			);
 			const queries: ITextQuery[] = [];
 			const searchService = createMockSearchService(query => {
 				queries.push(query);
 				return { results: [], messages: [] };
 			});
-			const tool = disposables.add(createTool(
-				createMockTextModelService(model),
-				createMockWorkspaceService(),
-				{ searchService }
-			));
+			const tool = disposables.add(createTool(createMockTextModelService(model), createMockWorkspaceService(), { searchService }));
 
 			await tool.invoke(
 				{
 					parameters: { symbol: 'MyClass', uri: sessionUri.toString(), lineContent: 'import { MyClass }' },
-					context: { workingDirectory },
+					context: { workingDirectory }
 				} as unknown as IToolInvocation,
-				noopCountTokens, noopProgress, CancellationToken.None
+				noopCountTokens,
+				noopProgress,
+				CancellationToken.None
 			);
 
-			assert.deepStrictEqual(queries.map(query => query.folderQueries.map(folder => folder.folder.toString())), [
-				[workingDirectory.toString()],
-			]);
+			assert.deepStrictEqual(
+				queries.map(query => query.folderQueries.map(folder => folder.folder.toString())),
+				[[workingDirectory.toString()]]
+			);
 		});
 	});
 });

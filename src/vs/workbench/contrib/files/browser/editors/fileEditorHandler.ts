@@ -26,7 +26,6 @@ interface ISerializedFileEditorInput {
 }
 
 export class FileEditorInputSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): boolean {
 		return true;
 	}
@@ -57,7 +56,9 @@ export class FileEditorInputSerializer implements IEditorSerializer {
 			const encoding = serializedFileEditorInput.encoding;
 			const languageId = serializedFileEditorInput.modeId;
 
-			const fileEditorInput = accessor.get(ITextEditorService).createTextEditor({ resource, label: name, description, encoding, languageId, forceFile: true }) as FileEditorInput;
+			const fileEditorInput = accessor
+				.get(ITextEditorService)
+				.createTextEditor({ resource, label: name, description, encoding, languageId, forceFile: true }) as FileEditorInput;
 			if (preferredResource) {
 				fileEditorInput.setPreferredResource(preferredResource);
 			}
@@ -68,7 +69,6 @@ export class FileEditorInputSerializer implements IEditorSerializer {
 }
 
 export class FileEditorWorkingCopyEditorHandler extends Disposable implements IWorkbenchContribution, IWorkingCopyEditorHandler {
-
 	static readonly ID = 'workbench.contrib.fileEditorWorkingCopyEditorHandler';
 
 	constructor(

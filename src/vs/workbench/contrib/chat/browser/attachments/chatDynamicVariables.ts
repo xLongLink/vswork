@@ -24,8 +24,6 @@ import { IChatWidgetContrib } from '../widget/chatWidget.js';
 
 export const dynamicVariableDecorationType = 'chat-dynamic-variable';
 
-
-
 export class ChatDynamicVariableModel extends Disposable implements IChatWidgetContrib {
 	public static readonly ID = 'chatDynamicVariableModel';
 
@@ -57,94 +55,97 @@ export class ChatDynamicVariableModel extends Disposable implements IChatWidgetC
 
 	constructor(
 		private readonly widget: IChatWidget,
-		@ILabelService private readonly labelService: ILabelService,
+		@ILabelService private readonly labelService: ILabelService
 	) {
 		super();
 
 		this._subscribeToEditor();
-		this._register(widget.onDidChangeActiveInputEditor(() => {
-			this._subscribeToEditor();
-			this.updateDecorations();
-		}));
-		this._register(widget.input.attachmentModel.onDidChange(() => {
-			// Parsing can update attachments before the editor listener has tracked the edit.
-			if (this.widget.inputEditor.getModel()?.getVersionId() === this.decorationModelVersionId) {
+		this._register(
+			widget.onDidChangeActiveInputEditor(() => {
+				this._subscribeToEditor();
 				this.updateDecorations();
-			}
-		}));
+			})
+		);
+		this._register(
+			widget.input.attachmentModel.onDidChange(() => {
+				// Parsing can update attachments before the editor listener has tracked the edit.
+				if (this.widget.inputEditor.getModel()?.getVersionId() === this.decorationModelVersionId) {
+					this.updateDecorations();
+				}
+			})
+		);
 	}
 
 	private _subscribeToEditor(): void {
 		this._editorListener.value = this.widget.inputEditor.onDidChangeModelContent(e => {
-
 			const removed: IDynamicVariable[] = [];
 			const cleanupEdits: IIdentifiedSingleEditOperation[] = [];
 			let didChange = false;
 
 			// Don't mutate entries in _variables, since they will be returned from the getter
-			this._variables = coalesce(this._variables.map((ref, idx): IDynamicVariable | null => {
-				const model = this.widget.inputEditor.getModel();
+			this._variables = coalesce(
+				this._variables.map((ref, idx): IDynamicVariable | null => {
+					const model = this.widget.inputEditor.getModel();
 
-				if (!model) {
-					removed.push(ref);
-					return null;
-				}
-
-				const data = this.decorationData[idx];
-				if (!data) {
-					removed.push(ref);
-					return null;
-				}
-				const newRange = model.getDecorationRange(data.id);
-
-				if (!newRange) {
-					// gone
-					removed.push(ref);
-					return null;
-				}
-
-				const newText = model.getValueInRange(newRange);
-				if (newText !== data.text) {
-					const replacement = e.changes.find(change =>
-						change.rangeOffset <= data.rangeOffset
-						&& change.rangeOffset + change.rangeLength >= data.rangeOffset + data.text.length
-					);
-
-					const touchesReference = e.changes.some(change =>
-						change.rangeOffset < data.rangeOffset + data.text.length
-						&& change.rangeOffset + change.rangeLength > data.rangeOffset
-					);
-
-					const preservedRange = replacement
-						? this.findReferenceRangeInReplacement(model, e.changes, replacement, data)
-						: !touchesReference
-							? this.findReferenceRangeForNonOverlappingEdit(model, e.changes, data)
-							: undefined;
-					if (preservedRange) {
-						didChange = true;
-						return { ...ref, range: preservedRange };
+					if (!model) {
+						removed.push(ref);
+						return null;
 					}
 
-					if (!replacement && touchesReference) {
-						cleanupEdits.push({
-							range: newRange,
-							text: '',
-						});
+					const data = this.decorationData[idx];
+					if (!data) {
+						removed.push(ref);
+						return null;
+					}
+					const newRange = model.getDecorationRange(data.id);
+
+					if (!newRange) {
+						// gone
+						removed.push(ref);
+						return null;
 					}
 
-					removed.push(ref);
-					return null;
-				}
+					const newText = model.getValueInRange(newRange);
+					if (newText !== data.text) {
+						const replacement = e.changes.find(
+							change => change.rangeOffset <= data.rangeOffset && change.rangeOffset + change.rangeLength >= data.rangeOffset + data.text.length
+						);
 
-				if (newRange.equalsRange(ref.range)) {
-					// all good
-					return ref;
-				}
+						const touchesReference = e.changes.some(
+							change => change.rangeOffset < data.rangeOffset + data.text.length && change.rangeOffset + change.rangeLength > data.rangeOffset
+						);
 
-				didChange = true;
+						const preservedRange = replacement
+							? this.findReferenceRangeInReplacement(model, e.changes, replacement, data)
+							: !touchesReference
+								? this.findReferenceRangeForNonOverlappingEdit(model, e.changes, data)
+								: undefined;
+						if (preservedRange) {
+							didChange = true;
+							return { ...ref, range: preservedRange };
+						}
 
-				return { ...ref, range: newRange };
-			}));
+						if (!replacement && touchesReference) {
+							cleanupEdits.push({
+								range: newRange,
+								text: ''
+							});
+						}
+
+						removed.push(ref);
+						return null;
+					}
+
+					if (newRange.equalsRange(ref.range)) {
+						// all good
+						return ref;
+					}
+
+					didChange = true;
+
+					return { ...ref, range: newRange };
+				})
+			);
 
 			// cleanup disposable variables
 			dispose(removed.filter(isDisposable));
@@ -188,13 +189,12 @@ export class ChatDynamicVariableModel extends Disposable implements IChatWidgetC
 			return undefined;
 		}
 
-		const precedingChangesDelta = changes.reduce((delta, change) =>
-			change.rangeOffset < replacement.rangeOffset ? delta + change.text.length - change.rangeLength : delta, 0);
-		const startOffset = replacement.rangeOffset + precedingChangesDelta + closestMatchOffset;
-		const range = Range.fromPositions(
-			model.getPositionAt(startOffset),
-			model.getPositionAt(startOffset + data.text.length)
+		const precedingChangesDelta = changes.reduce(
+			(delta, change) => (change.rangeOffset < replacement.rangeOffset ? delta + change.text.length - change.rangeLength : delta),
+			0
 		);
+		const startOffset = replacement.rangeOffset + precedingChangesDelta + closestMatchOffset;
+		const range = Range.fromPositions(model.getPositionAt(startOffset), model.getPositionAt(startOffset + data.text.length));
 		return model.getValueInRange(range) === data.text ? range : undefined;
 	}
 
@@ -207,13 +207,12 @@ export class ChatDynamicVariableModel extends Disposable implements IChatWidgetC
 			return undefined;
 		}
 
-		const precedingChangesDelta = changes.reduce((delta, change) =>
-			change.rangeOffset < data.rangeOffset ? delta + change.text.length - change.rangeLength : delta, 0);
-		const startOffset = data.rangeOffset + precedingChangesDelta;
-		const range = Range.fromPositions(
-			model.getPositionAt(startOffset),
-			model.getPositionAt(startOffset + data.text.length)
+		const precedingChangesDelta = changes.reduce(
+			(delta, change) => (change.rangeOffset < data.rangeOffset ? delta + change.text.length - change.rangeLength : delta),
+			0
 		);
+		const startOffset = data.rangeOffset + precedingChangesDelta;
+		const range = Range.fromPositions(model.getPositionAt(startOffset), model.getPositionAt(startOffset + data.text.length));
 		return model.getValueInRange(range) === data.text ? range : undefined;
 	}
 
@@ -276,10 +275,14 @@ export class ChatDynamicVariableModel extends Disposable implements IChatWidgetC
 		}
 
 		const validVariables = this._variables.filter(v => isValidEditorRange(v.range));
-		const decorationIds = this.widget.inputEditor.setDecorationsByType('chat', dynamicVariableDecorationType, validVariables.map((r): IDecorationOptions => ({
-			range: r.range,
-			hoverMessage: this.getHoverForReference(r)
-		})));
+		const decorationIds = this.widget.inputEditor.setDecorationsByType(
+			'chat',
+			dynamicVariableDecorationType,
+			validVariables.map((r): IDecorationOptions => ({
+				range: r.range,
+				hoverMessage: this.getHoverForReference(r)
+			}))
+		);
 
 		this._variables = validVariables.slice(0, decorationIds.length);
 		this.decorationData = [];
@@ -315,7 +318,7 @@ export class ChatDynamicVariableModel extends Disposable implements IChatWidgetC
 		const resource = IChatRequestVariableEntry.toUri(attachment) ?? attachment.references?.find(reference => URI.isUri(reference.reference))?.reference;
 		const label = URI.isUri(resource)
 			? this.labelService.getUriLabel(resource, { relative: true })
-			: attachment.modelDescription ?? attachment.fullName ?? attachment.name;
+			: (attachment.modelDescription ?? attachment.fullName ?? attachment.name);
 		return new MarkdownString().appendText(label);
 	}
 
@@ -341,11 +344,7 @@ export class ChatDynamicVariableModel extends Disposable implements IChatWidgetC
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isDynamicVariable(obj: any): obj is IDynamicVariable {
-	return obj &&
-		typeof obj.id === 'string' &&
-		Range.isIRange(obj.range) &&
-		isValidEditorRange(obj.range) &&
-		'data' in obj;
+	return obj && typeof obj.id === 'string' && Range.isIRange(obj.range) && isValidEditorRange(obj.range) && 'data' in obj;
 }
 
 function isValidEditorRange(range: IRange): boolean {
@@ -364,8 +363,6 @@ function isValidEditorRange(range: IRange): boolean {
 	return true;
 }
 
-
-
 export interface IAddDynamicVariableContext {
 	id: string;
 	widget: IChatWidget;
@@ -376,9 +373,7 @@ export interface IAddDynamicVariableContext {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function isAddDynamicVariableContext(context: any): context is IAddDynamicVariableContext {
-	return 'widget' in context &&
-		'range' in context &&
-		'variableData' in context;
+	return 'widget' in context && 'range' in context && 'variableData' in context;
 }
 
 export class AddDynamicVariableAction extends Action2 {

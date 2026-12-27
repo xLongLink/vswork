@@ -24,7 +24,13 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { ArtifactIntegrationsSettingId } from '../../../../../platform/artifactIntegrations/common/artifactIntegration.js';
 import { ContextKeyService } from '../../../../../platform/contextkey/browser/contextKeyService.js';
 import { ContextKeyValue, IContext } from '../../../../../platform/contextkey/common/contextkey.js';
-import { ActiveEditorContext, IsAuxiliaryWindowContext, IsSessionsWindowContext, IsTopRightEditorGroupContext, MainEditorAreaVisibleContext } from '../../../../../workbench/common/contextkeys.js';
+import {
+	ActiveEditorContext,
+	IsAuxiliaryWindowContext,
+	IsSessionsWindowContext,
+	IsTopRightEditorGroupContext,
+	MainEditorAreaVisibleContext
+} from '../../../../../workbench/common/contextkeys.js';
 import { StorageScope } from '../../../../../platform/storage/common/storage.js';
 import { ViewContainerLocation } from '../../../../../workbench/common/views.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
@@ -35,7 +41,13 @@ import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import { ISession, ISessionFileChange, ISessionWorkspace, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
 import { SESSIONS_FLOATING_DETAILS_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { DesktopChangesEditorTransitionContext, DesktopLayoutContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { DesktopChangesTabAvailableContext, DesktopChangesTabMissingContext, HasDockedDetailsContext, DesktopFilesTabAvailableContext, DesktopFilesTabMissingContext } from '../../../../common/agentsWindowContextKeys.js';
+import {
+	DesktopChangesTabAvailableContext,
+	DesktopChangesTabMissingContext,
+	HasDockedDetailsContext,
+	DesktopFilesTabAvailableContext,
+	DesktopFilesTabMissingContext
+} from '../../../../common/agentsWindowContextKeys.js';
 import { SessionChangesEditorInput } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
 import { BrowserEditorInput } from '../../../../../workbench/contrib/browserView/common/browserEditorInput.js';
 import { CanvasInput } from '../../../../../workbench/contrib/canvases/common/canvas.js';
@@ -44,7 +56,10 @@ import { CustomEditorInput } from '../../../../../workbench/contrib/customEditor
 import { FileEditorInput } from '../../../../../workbench/contrib/files/browser/editors/fileEditorInput.js';
 import { WebviewInput } from '../../../../../workbench/contrib/webviewPanel/browser/webviewEditorInput.js';
 import { MultiDiffEditor } from '../../../../../workbench/contrib/multiDiffEditor/browser/multiDiffEditor.js';
-import { MultiDiffEditorFileListAvailableContext, observableMultiDiffEditorFileListVisible } from '../../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
+import {
+	MultiDiffEditorFileListAvailableContext,
+	observableMultiDiffEditorFileListVisible
+} from '../../../../../workbench/contrib/multiDiffEditor/common/multiDiffEditor.js';
 import { EmptyFileEditorInput } from '../../../../../workbench/contrib/sessions/browser/emptyFileEditorInput.js';
 import { Menus } from '../../../../../workbench/contrib/sessions/browser/menus.js';
 import { EditorInput } from '../../../../../workbench/common/editor/editorInput.js';
@@ -61,15 +76,29 @@ import { SESSIONS_FILES_CONTAINER_ID, TEXT_FILE_EDITOR_ID } from '../../../../..
 import { NewChangesTabAction, NewFileTabAction } from '../../../editor/browser/addTabActions.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { IFocusedSessionHostService, ISessionHostService } from '../../../../../workbench/services/sessions/browser/sessionHost.js';
-import { focusedSessionHostServiceOf, ITestSessionWithChat, sessionHostServiceOf, testGridPanes } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
-import { addPeerChat, createTestHarness, ICreateOptions, ITestLayoutHarness, makeChange, makeQuickChatWithWorkspaceChild, makeSession, setActiveChat, TestStubEditorInput } from './layoutControllerTestUtils.js';
+import {
+	focusedSessionHostServiceOf,
+	ITestSessionWithChat,
+	sessionHostServiceOf,
+	testGridPanes
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	addPeerChat,
+	createTestHarness,
+	ICreateOptions,
+	ITestLayoutHarness,
+	makeChange,
+	makeQuickChatWithWorkspaceChild,
+	makeSession,
+	setActiveChat,
+	TestStubEditorInput
+} from './layoutControllerTestUtils.js';
 import '../../../editor/browser/editor.contribution.js';
 
 /** The editor parts of a Files tab of the main window: no part other than the main part. */
 const noOtherEditorParts = upcastPartial<IEditorGroupsService>({ parts: [] });
 
 suite('DesktopLayoutController', () => {
-
 	const store = new DisposableStore();
 	let harness: ITestLayoutHarness;
 
@@ -110,7 +139,7 @@ suite('DesktopLayoutController', () => {
 			original: { value: original },
 			modified: { value: modified },
 			secondary: { value: original },
-			primary: { value: modified },
+			primary: { value: modified }
 		});
 		return editor;
 	}
@@ -125,13 +154,23 @@ suite('DesktopLayoutController', () => {
 		const sessionB = makeSession(URI.parse('session:chat-window'));
 		// The chat window that shows B has focus: a window-dependent read of the focused host or of the
 		// sessions service's active session would see B.
-		harness.instaService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(sessionB);
-			readonly gridShown = harness.visibleSessionsObs;
-			override readonly slotPanes = testGridPanes(harness.visibleSessionsObs);
-			readonly windowSessions = constObservable([]);
-		});
-		harness.instaService.stub(ISessionHostService, sessionHostServiceOf(store, { mainWindowActiveSession: harness.activeSessionObs, gridShown: constObservable([]), windowSessions: constObservable([sessionB]) }));
+		harness.instaService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(sessionB);
+				readonly gridShown = harness.visibleSessionsObs;
+				override readonly slotPanes = testGridPanes(harness.visibleSessionsObs);
+				readonly windowSessions = constObservable([]);
+			})()
+		);
+		harness.instaService.stub(
+			ISessionHostService,
+			sessionHostServiceOf(store, {
+				mainWindowActiveSession: harness.activeSessionObs,
+				gridShown: constObservable([]),
+				windowSessions: constObservable([sessionB])
+			})
+		);
 		harness.instaService.stub(IFocusedSessionHostService, focusedSessionHostServiceOf(constObservable(sessionB)));
 		const controller = store.add(harness.instaService.createInstance(TestDesktopController));
 		harness.activeSessionObs.set(sessionA, undefined);
@@ -175,19 +214,30 @@ suite('DesktopLayoutController', () => {
 				harness.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
 				await settle();
 				const initiallyHidden = !harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART);
-				harness.ciChecksObs.set([{
-					id: 1, name: 'CI', status,
-					conclusion: status === GitHubCheckStatus.Completed ? GitHubCheckConclusion.Failure : undefined,
-					startedAt: undefined, completedAt: undefined, detailsUrl: undefined,
-				}], undefined);
+				harness.ciChecksObs.set(
+					[
+						{
+							id: 1,
+							name: 'CI',
+							status,
+							conclusion: status === GitHubCheckStatus.Completed ? GitHubCheckConclusion.Failure : undefined,
+							startedAt: undefined,
+							completedAt: undefined,
+							detailsUrl: undefined
+						}
+					],
+					undefined
+				);
 				await settle();
 				const visibleWithChecks = harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART);
 				harness.layoutService.setPartHidden(true, Parts.AUXILIARYBAR_PART);
 				const opened: string[] = [];
 				let revealed = false;
-				const view = new class extends mock<ChangesViewPane>() {
-					override revealChecks(): void { revealed = true; }
-				}();
+				const view = new (class extends mock<ChangesViewPane>() {
+					override revealChecks(): void {
+						revealed = true;
+					}
+				})();
 				harness.instaService.stub(IViewsService, 'openView', async (id: string) => {
 					opened.push(id);
 					harness.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
@@ -200,13 +250,24 @@ suite('DesktopLayoutController', () => {
 				const visibleAfterReveal = harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART);
 				harness.ciChecksObs.set([], undefined);
 				await settle();
-				assert.deepStrictEqual({
-					initiallyHidden, visibleWithChecks, opened, revealed,
-					visibleAfterReveal, hiddenAfterChecksDisappear: !harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-				}, {
-					initiallyHidden: true, visibleWithChecks: true, opened: [CHANGES_VIEW_ID], revealed: true,
-					visibleAfterReveal: true, hiddenAfterChecksDisappear: true,
-				});
+				assert.deepStrictEqual(
+					{
+						initiallyHidden,
+						visibleWithChecks,
+						opened,
+						revealed,
+						visibleAfterReveal,
+						hiddenAfterChecksDisappear: !harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART)
+					},
+					{
+						initiallyHidden: true,
+						visibleWithChecks: true,
+						opened: [CHANGES_VIEW_ID],
+						revealed: true,
+						visibleAfterReveal: true,
+						hiddenAfterChecksDisappear: true
+					}
+				);
 			});
 		}
 	}
@@ -226,23 +287,43 @@ suite('DesktopLayoutController', () => {
 		harness.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
 		await settle();
 		const initiallyHidden = !harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART);
-		harness.ciChecksObs.set([{
-			id: 1, name: 'CI', status: GitHubCheckStatus.Completed, conclusion: GitHubCheckConclusion.Failure,
-			startedAt: undefined, completedAt: undefined, detailsUrl: undefined,
-		}], undefined);
+		harness.ciChecksObs.set(
+			[
+				{
+					id: 1,
+					name: 'CI',
+					status: GitHubCheckStatus.Completed,
+					conclusion: GitHubCheckConclusion.Failure,
+					startedAt: undefined,
+					completedAt: undefined,
+					detailsUrl: undefined
+				}
+			],
+			undefined
+		);
 		await settle();
-		assert.deepStrictEqual({
-			initiallyHidden, hiddenWithChecks: !harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-		}, {
-			initiallyHidden: true, hiddenWithChecks: true,
-		});
+		assert.deepStrictEqual(
+			{
+				initiallyHidden,
+				hiddenWithChecks: !harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART)
+			},
+			{
+				initiallyHidden: true,
+				hiddenWithChecks: true
+			}
+		);
 	});
 
 	for (const mode of ['session-shared', 'chat-shared', 'chat'] as const) {
 		for (const replaceResource of [false, true]) {
 			for (const detailsVisible of [false, true]) {
 				test(`[review] submits empty Changes without losing Details intent (mode=${mode}, replace=${replaceResource}, visible=${detailsVisible})`, async () => {
-					const controller = createDesktopController({ activateAux: true, desktopLayout: true, chatLayoutMode: mode, workspaceFolders: [{ uri: URI.file('/repo') }] });
+					const controller = createDesktopController({
+						activateAux: true,
+						desktopLayout: true,
+						chatLayoutMode: mode,
+						workspaceFolders: [{ uri: URI.file('/repo') }]
+					});
 					if (mode === 'chat-shared') {
 						const existing = makeSession(URI.parse('session:shared-details'), { changes: [makeChange('/repo/shared.ts')] });
 						harness.activeSessionObs.set(existing, undefined);
@@ -277,25 +358,39 @@ suite('DesktopLayoutController', () => {
 					harness.onDidActiveEditorChange.fire();
 					await settle();
 					const hiddenAfterSubmit = !harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART);
-					const savedDetails = mode === 'session-shared'
-						? JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE)!).existingSession.auxiliaryBarVisible
-						: controller.getComposition(committed)?.auxiliaryBar;
+					const savedDetails =
+						mode === 'session-shared'
+							? JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE)!).existingSession
+									.auxiliaryBarVisible
+							: controller.getComposition(committed)?.auxiliaryBar;
 					harness.selectedChangesObs.set([makeChange('/repo/first.ts')], undefined);
 					await settle();
-					assert.deepStrictEqual({
-						hiddenBeforeSubmit, hiddenAfterSubmit, savedDetails,
-						detailsAfterChanges: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-					}, {
-						hiddenBeforeSubmit: true, hiddenAfterSubmit: true, savedDetails: detailsVisible,
-						detailsAfterChanges: detailsVisible,
-					});
+					assert.deepStrictEqual(
+						{
+							hiddenBeforeSubmit,
+							hiddenAfterSubmit,
+							savedDetails,
+							detailsAfterChanges: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART)
+						},
+						{
+							hiddenBeforeSubmit: true,
+							hiddenAfterSubmit: true,
+							savedDetails: detailsVisible,
+							detailsAfterChanges: detailsVisible
+						}
+					);
 				});
 			}
 		}
 	}
 
 	test('[review] incoming chat keeps its saved hidden Details after another chat automatically hides them', async () => {
-		const controller = createDesktopController({ activateAux: true, desktopLayout: true, chatLayoutMode: 'chat', workspaceFolders: [{ uri: URI.file('/repo') }] });
+		const controller = createDesktopController({
+			activateAux: true,
+			desktopLayout: true,
+			chatLayoutMode: 'chat',
+			workspaceFolders: [{ uri: URI.file('/repo') }]
+		});
 		const session = makeSession(URI.parse('session:owner-details'), { changes: [makeChange('/repo/main.ts')] });
 		const main = session.mainChat.get();
 		const peer = addPeerChat(session, URI.parse('chat:owner-details-peer'));
@@ -325,14 +420,20 @@ suite('DesktopLayoutController', () => {
 		harness.activeEditorInput = makeChangesEditor(session.resource);
 		harness.onDidActiveEditorChange.fire();
 		await settle();
-		assert.deepStrictEqual({
-			savedPeer, mainHiddenAutomatically,
-			incomingDetails: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-			incomingComposition: controller.getComposition(session),
-		}, {
-			savedPeer: { editor: true, auxiliaryBar: false }, mainHiddenAutomatically: true,
-			incomingDetails: false, incomingComposition: { editor: true, auxiliaryBar: false },
-		});
+		assert.deepStrictEqual(
+			{
+				savedPeer,
+				mainHiddenAutomatically,
+				incomingDetails: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
+				incomingComposition: controller.getComposition(session)
+			},
+			{
+				savedPeer: { editor: true, auxiliaryBar: false },
+				mainHiddenAutomatically: true,
+				incomingDetails: false,
+				incomingComposition: { editor: true, auxiliaryBar: false }
+			}
+		);
 	});
 
 	for (const isCreated of [false, true]) {
@@ -351,7 +452,7 @@ suite('DesktopLayoutController', () => {
 				const state = () => ({
 					editor: harness.partVisibility.get(Parts.EDITOR_PART),
 					details: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-					hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
+					hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key)
 				});
 				const withChanges = state();
 				const savedProfile = harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE);
@@ -394,23 +495,36 @@ suite('DesktopLayoutController', () => {
 				harness.selectedChangesObs.set([makeChange('/repo/next.ts')], undefined);
 				await settle();
 
-				assert.deepStrictEqual({
-					withChanges, loadingFromChanges, empty, emptyToggle, explicitRevealWhileEmpty,
-					loadingFromEmpty, changesReturned, profilePreserved, afterRestore, manualHidePreserved, detailsOnly, closedPane: state(),
-				}, {
-					withChanges: { editor: true, details: true, hasDockedDetails: true },
-					loadingFromChanges: { editor: true, details: true, hasDockedDetails: true },
-					empty: { editor: true, details: false, hasDockedDetails: false },
-					emptyToggle: false,
-					explicitRevealWhileEmpty: { editor: true, details: false, hasDockedDetails: false },
-					loadingFromEmpty: { editor: true, details: false, hasDockedDetails: false },
-					changesReturned: { editor: true, details: true, hasDockedDetails: true },
-					profilePreserved: true,
-					afterRestore: { editor: true, details: false, hasDockedDetails: false },
-					manualHidePreserved: { editor: true, details: false, hasDockedDetails: true },
-					detailsOnly: { editor: false, details: true, hasDockedDetails: true },
-					closedPane: { editor: false, details: false, hasDockedDetails: true },
-				});
+				assert.deepStrictEqual(
+					{
+						withChanges,
+						loadingFromChanges,
+						empty,
+						emptyToggle,
+						explicitRevealWhileEmpty,
+						loadingFromEmpty,
+						changesReturned,
+						profilePreserved,
+						afterRestore,
+						manualHidePreserved,
+						detailsOnly,
+						closedPane: state()
+					},
+					{
+						withChanges: { editor: true, details: true, hasDockedDetails: true },
+						loadingFromChanges: { editor: true, details: true, hasDockedDetails: true },
+						empty: { editor: true, details: false, hasDockedDetails: false },
+						emptyToggle: false,
+						explicitRevealWhileEmpty: { editor: true, details: false, hasDockedDetails: false },
+						loadingFromEmpty: { editor: true, details: false, hasDockedDetails: false },
+						changesReturned: { editor: true, details: true, hasDockedDetails: true },
+						profilePreserved: true,
+						afterRestore: { editor: true, details: false, hasDockedDetails: false },
+						manualHidePreserved: { editor: true, details: false, hasDockedDetails: true },
+						detailsOnly: { editor: false, details: true, hasDockedDetails: true },
+						closedPane: { editor: false, details: false, hasDockedDetails: true }
+					}
+				);
 			});
 		}
 	}
@@ -440,7 +554,7 @@ suite('DesktopLayoutController', () => {
 			store.add(toDisposable(() => focusPart.restore()));
 			const state = () => ({
 				editor: harness.layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
-				details: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
+				details: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART)
 			});
 			const canvasSelected = state();
 			detailsFocused = true;
@@ -469,15 +583,18 @@ suite('DesktopLayoutController', () => {
 			await settle();
 			const fileSelectedDuringReveal = state();
 
-			assert.deepStrictEqual({ canvasSelected, detailsRevealed, focusRestored, fileSelected, detailsOnly, editorRestored, fileSelectedDuringReveal }, {
-				canvasSelected: { editor: true, details: false },
-				detailsRevealed: { editor: true, details: false },
-				focusRestored: true,
-				fileSelected: { editor: true, details: true },
-				detailsOnly: { editor: false, details: true },
-				editorRestored: { editor: true, details: false },
-				fileSelectedDuringReveal: { editor: true, details: true },
-			});
+			assert.deepStrictEqual(
+				{ canvasSelected, detailsRevealed, focusRestored, fileSelected, detailsOnly, editorRestored, fileSelectedDuringReveal },
+				{
+					canvasSelected: { editor: true, details: false },
+					detailsRevealed: { editor: true, details: false },
+					focusRestored: true,
+					fileSelected: { editor: true, details: true },
+					detailsOnly: { editor: false, details: true },
+					editorRestored: { editor: true, details: false },
+					fileSelectedDuringReveal: { editor: true, details: true }
+				}
+			);
 		});
 	}
 
@@ -497,16 +614,18 @@ suite('DesktopLayoutController', () => {
 		harness.visibleSessionsObs.set([sessionB], undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			visibilityRestores: harness.setPartHiddenCalls.filter(call =>
-				call.part === Parts.EDITOR_PART || call.part === Parts.AUXILIARYBAR_PART),
-		}, {
-			editorVisible: true,
-			detailVisible: false,
-			visibilityRestores: [],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				visibilityRestores: harness.setPartHiddenCalls.filter(call => call.part === Parts.EDITOR_PART || call.part === Parts.AUXILIARYBAR_PART)
+			},
+			{
+				editorVisible: true,
+				detailVisible: false,
+				visibilityRestores: []
+			}
+		);
 	});
 
 	test('[desktop] hides details for self-contained editors and restores them for files', async () => {
@@ -557,18 +676,14 @@ suite('DesktopLayoutController', () => {
 		assert.strictEqual(hasDockedDetails(), true, 'files target should enable the editor chevron context');
 		await timeout(0);
 
-		assert.strictEqual(harness.partVisibility.get(Parts.AUXILIARYBAR_PART), true,
-			'file tabs should leave the restored detail panel visible');
-		assert.ok(
-			harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID),
-			'file tabs should reopen the Files container after browser hides it'
-		);
+		assert.strictEqual(harness.partVisibility.get(Parts.AUXILIARYBAR_PART), true, 'file tabs should leave the restored detail panel visible');
+		assert.ok(harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID), 'file tabs should reopen the Files container after browser hides it');
 
 		harness.setPartHiddenCalls = [];
 		const pullRequestEditor = Object.create(WebviewInput.prototype) as WebviewInput;
 		Object.defineProperties(pullRequestEditor, {
 			viewType: { value: 'mainThreadWebview-PullRequestOverview' },
-			providerId: { value: 'PullRequestOverview' },
+			providerId: { value: 'PullRequestOverview' }
 		});
 		harness.activeEditorInput = pullRequestEditor;
 		harness.onDidActiveEditorChange.fire();
@@ -585,7 +700,7 @@ suite('DesktopLayoutController', () => {
 		const issueEditor = Object.create(WebviewInput.prototype) as WebviewInput;
 		Object.defineProperties(issueEditor, {
 			viewType: { value: 'mainThreadWebview-IssueOverview' },
-			providerId: { value: 'IssueOverview' },
+			providerId: { value: 'IssueOverview' }
 		});
 		harness.activeEditorInput = issueEditor;
 		harness.onDidActiveEditorChange.fire();
@@ -665,7 +780,11 @@ suite('DesktopLayoutController', () => {
 		harness.activeEditorInput = browserEditor;
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
-		assert.strictEqual(harness.partVisibility.get(Parts.AUXILIARYBAR_PART), false, 'browser tab should hide the detail panel while the editor area is visible');
+		assert.strictEqual(
+			harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+			false,
+			'browser tab should hide the detail panel while the editor area is visible'
+		);
 
 		// Mirror HideMainEditorPartAction.run(): reveal the auxiliary bar, then hide the editor part.
 		harness.setPartHiddenCalls = [];
@@ -674,7 +793,11 @@ suite('DesktopLayoutController', () => {
 		harness.layoutService.setPartHidden(true, Parts.EDITOR_PART);
 		await timeout(0);
 
-		assert.strictEqual(harness.partVisibility.get(Parts.AUXILIARYBAR_PART), true, 'the detail panel must stay revealed once the editor area is hidden, not be forced shut again');
+		assert.strictEqual(
+			harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+			true,
+			'the detail panel must stay revealed once the editor area is hidden, not be forced shut again'
+		);
 		assert.strictEqual(hasDockedDetails(), true, 'the Changes/Files fallback should enable the editor chevron context');
 		assert.ok(harness.openedViewContainers.includes(CHANGES_VIEW_CONTAINER_ID), 'a created session should fall back to the Changes container');
 
@@ -682,7 +805,11 @@ suite('DesktopLayoutController', () => {
 		harness.setPartHiddenCalls = [];
 		harness.layoutService.setPartHidden(false, Parts.EDITOR_PART);
 		await timeout(0);
-		assert.strictEqual(harness.partVisibility.get(Parts.AUXILIARYBAR_PART), false, 'the detail panel should hide again once Browser is active with the editor area visible');
+		assert.strictEqual(
+			harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+			false,
+			'the detail panel should hide again once Browser is active with the editor area visible'
+		);
 	});
 
 	test('[desktop] hides the detail panel when the main editor part is empty and keeps it closed on tab open', async () => {
@@ -703,13 +830,16 @@ suite('DesktopLayoutController', () => {
 		harness.onDidEditorsChange.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			hasDockedDetails: hasDockedDetails(),
-			hiddenCalls: harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === true).length,
-		}, {
-			hasDockedDetails: false,
-			hiddenCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				hasDockedDetails: hasDockedDetails(),
+				hiddenCalls: harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === true).length
+			},
+			{
+				hasDockedDetails: false,
+				hiddenCalls: 1
+			}
+		);
 
 		// A real file tab re-opens: the context key flips back on and Details is restored.
 		harness.setPartHiddenCalls = [];
@@ -720,15 +850,18 @@ suite('DesktopLayoutController', () => {
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			hasDockedDetails: hasDockedDetails(),
-			reveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
-			openedFiles: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID),
-		}, {
-			hasDockedDetails: true,
-			reveals: 1,
-			openedFiles: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hasDockedDetails: hasDockedDetails(),
+				reveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
+				openedFiles: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID)
+			},
+			{
+				hasDockedDetails: true,
+				reveals: 1,
+				openedFiles: true
+			}
+		);
 	});
 
 	test('[cmd+n] keeps the detail panel visible for a new-session view with a transiently empty editor group', async () => {
@@ -751,9 +884,7 @@ suite('DesktopLayoutController', () => {
 
 		// The detail must NOT be hidden for the new-session view (unlike a created
 		// session, where an empty group means the whole side pane was closed).
-		assert.strictEqual(
-			harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === true).length,
-			0);
+		assert.strictEqual(harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === true).length, 0);
 	});
 
 	test('[cmd+n] hides details for saved and untitled custom editors', async () => {
@@ -773,28 +904,34 @@ suite('DesktopLayoutController', () => {
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-		}, {
-			hasDockedDetails: false,
-			detailVisible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+			},
+			{
+				hasDockedDetails: false,
+				detailVisible: false
+			}
+		);
 
 		harness.openedViewContainers = [];
 		harness.activeEditorInput = makeCustomEditor(URI.from({ scheme: Schemas.untitled, path: 'Untitled-1' }));
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			filesDetailsOpened: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID),
-		}, {
-			hasDockedDetails: false,
-			detailVisible: false,
-			filesDetailsOpened: false,
-		});
+		assert.deepStrictEqual(
+			{
+				hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				filesDetailsOpened: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID)
+			},
+			{
+				hasDockedDetails: false,
+				detailVisible: false,
+				filesDetailsOpened: false
+			}
+		);
 	});
 
 	test('[desktop] keeps the detail panel closed by default when a file/changes editor is active', async () => {
@@ -816,13 +953,16 @@ suite('DesktopLayoutController', () => {
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			reveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
-			openedFiles: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID),
-		}, {
-			reveals: 0,
-			openedFiles: false,
-		});
+		assert.deepStrictEqual(
+			{
+				reveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
+				openedFiles: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID)
+			},
+			{
+				reveals: 0,
+				openedFiles: false
+			}
+		);
 	});
 
 	test('[desktop] maps managed Changes editors to Changes and workspace file and diff editors to Files', async () => {
@@ -844,11 +984,7 @@ suite('DesktopLayoutController', () => {
 			openedContainers.push(harness.openedViewContainers[harness.openedViewContainers.length - 1]);
 		}
 
-		assert.deepStrictEqual(openedContainers, [
-			CHANGES_VIEW_CONTAINER_ID,
-			SESSIONS_FILES_CONTAINER_ID,
-			SESSIONS_FILES_CONTAINER_ID,
-		]);
+		assert.deepStrictEqual(openedContainers, [CHANGES_VIEW_CONTAINER_ID, SESSIONS_FILES_CONTAINER_ID, SESSIONS_FILES_CONTAINER_ID]);
 	});
 
 	test('[desktop] hides Details for external files and utility editors', async () => {
@@ -865,7 +1001,7 @@ suite('DesktopLayoutController', () => {
 		await timeout(0);
 		const externalFile = {
 			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
+			hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key)
 		};
 
 		harness.openedViewContainers = [];
@@ -873,7 +1009,7 @@ suite('DesktopLayoutController', () => {
 		await timeout(0);
 		const externalFileAfterToggle = {
 			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			filesDetailsOpened: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID),
+			filesDetailsOpened: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID)
 		};
 
 		harness.activeEditorInput = store.add(new TestStubEditorInput(URI.parse('runtime-extensions:/default')));
@@ -881,23 +1017,26 @@ suite('DesktopLayoutController', () => {
 		await timeout(0);
 		const utilityEditor = {
 			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
+			hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key)
 		};
 
-		assert.deepStrictEqual({ externalFile, externalFileAfterToggle, utilityEditor }, {
-			externalFile: {
-				detailVisible: false,
-				hasDockedDetails: true,
-			},
-			externalFileAfterToggle: {
-				detailVisible: true,
-				filesDetailsOpened: true,
-			},
-			utilityEditor: {
-				detailVisible: false,
-				hasDockedDetails: false,
-			},
-		});
+		assert.deepStrictEqual(
+			{ externalFile, externalFileAfterToggle, utilityEditor },
+			{
+				externalFile: {
+					detailVisible: false,
+					hasDockedDetails: true
+				},
+				externalFileAfterToggle: {
+					detailVisible: true,
+					filesDetailsOpened: true
+				},
+				utilityEditor: {
+					detailVisible: false,
+					hasDockedDetails: false
+				}
+			}
+		);
 	});
 
 	test('[desktop] applies the active editor detail when the hidden detail panel is reopened', async () => {
@@ -922,13 +1061,16 @@ suite('DesktopLayoutController', () => {
 		harness.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			openedWhileHidden,
-			openedAfterReveal: harness.openedViewContainers,
-		}, {
-			openedWhileHidden: [],
-			openedAfterReveal: [CHANGES_VIEW_CONTAINER_ID],
-		});
+		assert.deepStrictEqual(
+			{
+				openedWhileHidden,
+				openedAfterReveal: harness.openedViewContainers
+			},
+			{
+				openedWhileHidden: [],
+				openedAfterReveal: [CHANGES_VIEW_CONTAINER_ID]
+			}
+		);
 	});
 
 	test('[desktop] does not map resource-less Markdown preview editors to Files', async () => {
@@ -944,7 +1086,7 @@ suite('DesktopLayoutController', () => {
 		for (const [viewType, providerId] of [
 			['mainThreadWebview-markdown.preview', 'markdown.preview'],
 			['vscode.markdown.editor', undefined],
-			['vscode.markdown.preview.editor', undefined],
+			['vscode.markdown.preview.editor', undefined]
 		] as const) {
 			harness.partVisibility.set(Parts.AUXILIARYBAR_PART, true);
 			harness.onDidChangePartVisibility.fire({ partId: Parts.AUXILIARYBAR_PART, visible: true });
@@ -974,16 +1116,17 @@ suite('DesktopLayoutController', () => {
 
 				harness.setPartHiddenCalls = [];
 				harness.openedViewContainers = [];
-				harness.activeEditorInput = viewType === 'mainThreadWebview-markdown.preview'
-					? makeWebviewEditor(viewType, 'markdown.preview')
-					: makeCustomEditor(URI.file('/repo/README.md'), viewType);
+				harness.activeEditorInput =
+					viewType === 'mainThreadWebview-markdown.preview'
+						? makeWebviewEditor(viewType, 'markdown.preview')
+						: makeCustomEditor(URI.file('/repo/README.md'), viewType);
 				harness.onDidActiveEditorChange.fire();
 				await timeout(0);
 				const floating = {
 					visible: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
 					available: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
 					files: harness.openedViewContainers.includes(SESSIONS_FILES_CONTAINER_ID),
-					hidden: harness.setPartHiddenCalls.some(call => call.part === Parts.AUXILIARYBAR_PART && call.hidden),
+					hidden: harness.setPartHiddenCalls.some(call => call.part === Parts.AUXILIARYBAR_PART && call.hidden)
 				};
 				harness.layoutService.setAuxiliaryBarFloating(false);
 				await timeout(0);
@@ -997,12 +1140,20 @@ suite('DesktopLayoutController', () => {
 				harness.activeEditorInput = makeWebviewEditor(viewType, viewType === 'mainThreadWebview-markdown.preview' ? 'markdown.preview' : undefined);
 				harness.onDidActiveEditorChange.fire();
 				await timeout(0);
-				assert.deepStrictEqual({
-					floating, docked, restored, explicitlyHidden: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-				}, {
-					floating: { visible: true, available: true, files: true, hidden: false },
-					docked: false, restored: true, explicitlyHidden: false,
-				});
+				assert.deepStrictEqual(
+					{
+						floating,
+						docked,
+						restored,
+						explicitlyHidden: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART)
+					},
+					{
+						floating: { visible: true, available: true, files: true, hidden: false },
+						docked: false,
+						restored: true,
+						explicitlyHidden: false
+					}
+				);
 			});
 		}
 
@@ -1017,7 +1168,7 @@ suite('DesktopLayoutController', () => {
 			for (const editor of [
 				makeCustomEditor(URI.file('/repo/custom.editor'), 'example.custom'),
 				makeCustomEditor(URI.file('/outside/README.md'), 'vscode.markdown.editor'),
-				makeWebviewEditor('example.preview'),
+				makeWebviewEditor('example.preview')
 			]) {
 				harness.layoutService.setPartHidden(false, Parts.EDITOR_PART);
 				harness.layoutService.setPartHidden(false, Parts.AUXILIARYBAR_PART);
@@ -1046,7 +1197,9 @@ suite('DesktopLayoutController', () => {
 		// Hold a session-switch restore open. The restore makes a file editor
 		// active; that editor change must NOT reveal the detail.
 		let releaseRestore!: () => void;
-		const restoreGate = new Promise<void>(resolve => { releaseRestore = resolve; });
+		const restoreGate = new Promise<void>(resolve => {
+			releaseRestore = resolve;
+		});
 		controller.runWithRestore(() => restoreGate);
 
 		harness.setPartHiddenCalls = [];
@@ -1058,7 +1211,8 @@ suite('DesktopLayoutController', () => {
 		assert.strictEqual(
 			harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
 			0,
-			'the detail must stay closed during a session-switch restore');
+			'the detail must stay closed during a session-switch restore'
+		);
 
 		// After the restore ends, a plain editor activation still does not reveal
 		// the globally hidden detail.
@@ -1074,7 +1228,8 @@ suite('DesktopLayoutController', () => {
 		assert.strictEqual(
 			harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
 			0,
-			'the detail stays closed by default after the restore');
+			'the detail stays closed by default after the restore'
+		);
 	});
 
 	test('[Scenario C] does not re-reveal the detail on reload when the whole side pane was closed', async () => {
@@ -1101,9 +1256,7 @@ suite('DesktopLayoutController', () => {
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
-		assert.strictEqual(
-			harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length,
-			0);
+		assert.strictEqual(harness.setPartHiddenCalls.filter(c => c.part === Parts.AUXILIARYBAR_PART && c.hidden === false).length, 0);
 	});
 
 	test('[desktop] carries an open side pane to the next session instead of restoring stale session state', async () => {
@@ -1126,13 +1279,16 @@ suite('DesktopLayoutController', () => {
 		harness.visibleSessionsObs.set([sessionB], undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			aux: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			editor: harness.partVisibility.get(Parts.EDITOR_PART),
-		}, {
-			aux: true,
-			editor: true,
-		});
+		assert.deepStrictEqual(
+			{
+				aux: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				editor: harness.partVisibility.get(Parts.EDITOR_PART)
+			},
+			{
+				aux: true,
+				editor: true
+			}
+		);
 	});
 
 	test('[desktop] retains the shared Existing profile through transient editor restoration on Existing-to-Existing navigation', async () => {
@@ -1141,8 +1297,8 @@ suite('DesktopLayoutController', () => {
 			workspaceFolders: [{ uri: URI.file('/repo') }],
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: true, auxiliaryBarVisible: true },
-			},
+				existingSession: { editorVisible: true, auxiliaryBarVisible: true }
+			}
 		});
 		await timeout(0);
 		const sessionA = makeSession(URI.parse('session:a'));
@@ -1169,17 +1325,20 @@ suite('DesktopLayoutController', () => {
 		harness.onDidEditorsChange.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			auxiliaryBarReveals: harness.setPartHiddenCalls.filter(call => call.part === Parts.AUXILIARYBAR_PART && !call.hidden).length,
-			perSessionViewState: controller.getViewState(sessionB.resource),
-		}, {
-			editorVisible: true,
-			auxiliaryBarVisible: false,
-			auxiliaryBarReveals: 0,
-			perSessionViewState: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				auxiliaryBarReveals: harness.setPartHiddenCalls.filter(call => call.part === Parts.AUXILIARYBAR_PART && !call.hidden).length,
+				perSessionViewState: controller.getViewState(sessionB.resource)
+			},
+			{
+				editorVisible: true,
+				auxiliaryBarVisible: false,
+				auxiliaryBarReveals: 0,
+				perSessionViewState: undefined
+			}
+		);
 	});
 
 	test('[desktop] switches Existing detail content only after the incoming editor restore settles', async () => {
@@ -1195,7 +1354,7 @@ suite('DesktopLayoutController', () => {
 		await settle();
 
 		let releaseRestore!: () => void;
-		const restoreGate = new Promise<void>(resolve => releaseRestore = resolve);
+		const restoreGate = new Promise<void>(resolve => (releaseRestore = resolve));
 		controller.runWithRestore(() => restoreGate);
 		harness.openedViewContainers = [];
 		harness.activeSessionObs.set(sessionB, undefined);
@@ -1203,8 +1362,11 @@ suite('DesktopLayoutController', () => {
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.openedViewContainers, [CHANGES_VIEW_CONTAINER_ID],
-			'a concrete incoming editor may select its content before restore-end without opening outgoing Files');
+		assert.deepStrictEqual(
+			harness.openedViewContainers,
+			[CHANGES_VIEW_CONTAINER_ID],
+			'a concrete incoming editor may select its content before restore-end without opening outgoing Files'
+		);
 
 		releaseRestore();
 		await restoreGate;
@@ -1223,13 +1385,10 @@ suite('DesktopLayoutController', () => {
 		harness.partVisibility.set(Parts.AUXILIARYBAR_PART, false);
 		harness.onDidChangePartVisibility.fire({ partId: Parts.AUXILIARYBAR_PART, visible: false, source: 'resize' });
 
-		assert.deepStrictEqual(
-			JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE) ?? ''),
-			{
-				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: true, auxiliaryBarVisible: false },
-			}
-		);
+		assert.deepStrictEqual(JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE) ?? ''), {
+			newSession: { editorVisible: false, auxiliaryBarVisible: true },
+			existingSession: { editorVisible: true, auxiliaryBarVisible: false }
+		});
 	});
 
 	test('[D9] closing a maximized desktop exits maximize and hides both parts', () => {
@@ -1240,15 +1399,18 @@ suite('DesktopLayoutController', () => {
 
 		harness.layoutService.toggleSidePane();
 
-		assert.deepStrictEqual({
-			setEditorMaximizedCalls: harness.setEditorMaximizedCalls,
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-		}, {
-			setEditorMaximizedCalls: [false],
-			editorVisible: false,
-			auxiliaryBarVisible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				setEditorMaximizedCalls: harness.setEditorMaximizedCalls,
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+			},
+			{
+				setEditorMaximizedCalls: [false],
+				editorVisible: false,
+				auxiliaryBarVisible: false
+			}
+		);
 	});
 
 	test('[reopen default desktop] a created session opens the side pane to the editor with the detail closed', () => {
@@ -1263,10 +1425,13 @@ suite('DesktopLayoutController', () => {
 
 		harness.layoutService.toggleSidePane();
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-		}, { editorVisible: true, detailVisible: false });
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+			},
+			{ editorVisible: true, detailVisible: false }
+		);
 	});
 
 	test('[reopen default desktop] a new-session view restores the Files detail from remembered parts', () => {
@@ -1284,10 +1449,13 @@ suite('DesktopLayoutController', () => {
 		// ... so reopening restores exactly the Files detail (not the layout default).
 		harness.layoutService.toggleSidePane();
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-		}, { editorVisible: false, detailVisible: true });
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+			},
+			{ editorVisible: false, detailVisible: true }
+		);
 	});
 
 	test('[desktop] entering a new-session view shows Files Details and hides Editor when Empty Files is the only input', async () => {
@@ -1306,19 +1474,21 @@ suite('DesktopLayoutController', () => {
 		harness.activeSessionObs.set(untitled, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			visibilityRestores: harness.setPartHiddenCalls.filter(call =>
-				call.part === Parts.EDITOR_PART || call.part === Parts.AUXILIARYBAR_PART),
-		}, {
-			editorVisible: false,
-			detailVisible: true,
-			visibilityRestores: [
-				{ part: Parts.AUXILIARYBAR_PART, hidden: false },
-				{ part: Parts.EDITOR_PART, hidden: true },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				visibilityRestores: harness.setPartHiddenCalls.filter(call => call.part === Parts.EDITOR_PART || call.part === Parts.AUXILIARYBAR_PART)
+			},
+			{
+				editorVisible: false,
+				detailVisible: true,
+				visibilityRestores: [
+					{ part: Parts.AUXILIARYBAR_PART, hidden: false },
+					{ part: Parts.EDITOR_PART, hidden: true }
+				]
+			}
+		);
 	});
 
 	for (const userChoseComposition of [false, true]) {
@@ -1328,8 +1498,8 @@ suite('DesktopLayoutController', () => {
 				workspaceFolders: [{ uri: URI.file('/repo') }],
 				sidePaneVisibilityState: {
 					newSession: { editorVisible: false, auxiliaryBarVisible: true },
-					existingSession: { editorVisible: true, auxiliaryBarVisible: true },
-				},
+					existingSession: { editorVisible: true, auxiliaryBarVisible: true }
+				}
 			});
 			await settle();
 			const existing = makeSession(URI.parse('session:existing'));
@@ -1343,7 +1513,10 @@ suite('DesktopLayoutController', () => {
 			harness.activeEditorInput = harness.activeGroupEditors.find(editor => editor instanceof EmptyFileEditorInput);
 			harness.onDidActiveEditorChange.fire();
 			await settle();
-			const inComposer = { editorVisible: harness.partVisibility.get(Parts.EDITOR_PART), detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART) };
+			const inComposer = {
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+			};
 			if (userChoseComposition) {
 				harness.partVisibility.set(Parts.AUXILIARYBAR_PART, false);
 				harness.onDidChangePartVisibility.fire({ partId: Parts.AUXILIARYBAR_PART, visible: false });
@@ -1354,15 +1527,24 @@ suite('DesktopLayoutController', () => {
 			harness.activeSessionObs.set(existing, undefined);
 			await settle();
 
-			assert.deepStrictEqual({
-				inComposer,
-				existingProfile: JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE) ?? '').existingSession,
-				afterSwitchBack: { editorVisible: harness.partVisibility.get(Parts.EDITOR_PART), detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART) },
-			}, {
-				inComposer: { editorVisible: false, detailVisible: true },
-				existingProfile: userChoseComposition ? { editorVisible: false, auxiliaryBarVisible: false } : { editorVisible: true, auxiliaryBarVisible: true },
-				afterSwitchBack: userChoseComposition ? { editorVisible: false, detailVisible: false } : { editorVisible: true, detailVisible: true },
-			});
+			assert.deepStrictEqual(
+				{
+					inComposer,
+					existingProfile: JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE) ?? '')
+						.existingSession,
+					afterSwitchBack: {
+						editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+						detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+					}
+				},
+				{
+					inComposer: { editorVisible: false, detailVisible: true },
+					existingProfile: userChoseComposition
+						? { editorVisible: false, auxiliaryBarVisible: false }
+						: { editorVisible: true, auxiliaryBarVisible: true },
+					afterSwitchBack: userChoseComposition ? { editorVisible: false, detailVisible: false } : { editorVisible: true, detailVisible: true }
+				}
+			);
 		});
 	}
 
@@ -1404,15 +1586,18 @@ suite('DesktopLayoutController', () => {
 		harness.layoutService.toggleSidePane();
 		await settle();
 
-		assert.deepStrictEqual({
-			hasFilesTab: hasFilesTab(),
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-		}, {
-			hasFilesTab: true,
-			editorVisible: false,
-			auxiliaryBarVisible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				hasFilesTab: hasFilesTab(),
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+			},
+			{
+				hasFilesTab: true,
+				editorVisible: false,
+				auxiliaryBarVisible: true
+			}
+		);
 	});
 
 	test('[desktop] closing the last non-Empty editor while Editor is hidden closes the side pane', async () => {
@@ -1433,15 +1618,18 @@ suite('DesktopLayoutController', () => {
 		harness.onDidEditorsChange.fire();
 		await settle();
 
-		assert.deepStrictEqual({
-			hasFilesTab: hasFilesTab(),
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-		}, {
-			hasFilesTab: false,
-			editorVisible: false,
-			auxiliaryBarVisible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				hasFilesTab: hasFilesTab(),
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+			},
+			{
+				hasFilesTab: false,
+				editorVisible: false,
+				auxiliaryBarVisible: false
+			}
+		);
 	});
 
 	test('[desktop] closing the last visible file editor closes the side pane without opening Empty Files', async () => {
@@ -1462,15 +1650,18 @@ suite('DesktopLayoutController', () => {
 		harness.onDidEditorsChange.fire();
 		await settle();
 
-		assert.deepStrictEqual({
-			hasFilesTab: hasFilesTab(),
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-		}, {
-			hasFilesTab: false,
-			editorVisible: false,
-			auxiliaryBarVisible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				hasFilesTab: hasFilesTab(),
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+			},
+			{
+				hasFilesTab: false,
+				editorVisible: false,
+				auxiliaryBarVisible: false
+			}
+		);
 	});
 
 	test('[desktop] working-set restore does not change global editor visibility', async () => {
@@ -1488,13 +1679,16 @@ suite('DesktopLayoutController', () => {
 		harness.activeSessionObs.set(existing, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			editorVisibilityChanges: harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART),
-		}, {
-			editorVisible: false,
-			editorVisibilityChanges: [],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				editorVisibilityChanges: harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART)
+			},
+			{
+				editorVisible: false,
+				editorVisibilityChanges: []
+			}
+		);
 	});
 
 	test('[desktop] preserves current visibility when a draft is replaced on submit', async () => {
@@ -1520,17 +1714,20 @@ suite('DesktopLayoutController', () => {
 		harness.visibleSessionsObs.set([created], undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorReveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART && c.hidden === false).length,
-			editorHides: harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART && c.hidden === true).length,
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-		}, {
-			editorReveals: 0,
-			editorHides: 0,
-			detailVisible: true,
-			editorVisible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				editorReveals: harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART && c.hidden === false).length,
+				editorHides: harness.setPartHiddenCalls.filter(c => c.part === Parts.EDITOR_PART && c.hidden === true).length,
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART)
+			},
+			{
+				editorReveals: 0,
+				editorHides: 0,
+				detailVisible: true,
+				editorVisible: false
+			}
+		);
 	});
 
 	test('[desktop] does not reveal the editor part for a created editorless quick chat on switch', async () => {
@@ -1572,11 +1769,14 @@ suite('DesktopLayoutController', () => {
 			return harness.partVisibility.get(Parts.AUXILIARYBAR_PART);
 		};
 
-		assert.deepStrictEqual({
-			browser: await detailsVisibleWith(browserEditor),
-			sideChat: await detailsVisibleWith(sideChat),
-			browserAfterSideChat: await detailsVisibleWith(browserEditor),
-		}, { browser: true, sideChat: false, browserAfterSideChat: true });
+		assert.deepStrictEqual(
+			{
+				browser: await detailsVisibleWith(browserEditor),
+				sideChat: await detailsVisibleWith(sideChat),
+				browserAfterSideChat: await detailsVisibleWith(browserEditor)
+			},
+			{ browser: true, sideChat: false, browserAfterSideChat: true }
+		);
 	});
 
 	test('[desktop] keeps the side pane visible when a quick chat is active among multiple sessions', async () => {
@@ -1596,15 +1796,18 @@ suite('DesktopLayoutController', () => {
 		});
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			hideCalls: harness.setPartHiddenCalls.filter(call => call.hidden),
-		}, {
-			editorVisible: true,
-			auxiliaryBarVisible: true,
-			hideCalls: [],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				hideCalls: harness.setPartHiddenCalls.filter(call => call.hidden)
+			},
+			{
+				editorVisible: true,
+				auxiliaryBarVisible: true,
+				hideCalls: []
+			}
+		);
 	});
 
 	test('[desktop] does not reveal saved side-pane parts when an existing session is opened to the side', async () => {
@@ -1613,8 +1816,8 @@ suite('DesktopLayoutController', () => {
 			activateAux: true,
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: true, auxiliaryBarVisible: true },
-			},
+				existingSession: { editorVisible: true, auxiliaryBarVisible: true }
+			}
 		});
 		const quickChat = makeSession(URI.parse('session:quick'), { isQuickChat: true });
 		const existingSession = makeSession(URI.parse('session:existing'));
@@ -1634,17 +1837,20 @@ suite('DesktopLayoutController', () => {
 		harness.onDidActiveEditorChange.fire();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
-			revealCalls: harness.setPartHiddenCalls.filter(call => !call.hidden),
-		}, {
-			editorVisible: false,
-			auxiliaryBarVisible: false,
-			hasDockedDetails: true,
-			revealCalls: [],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				hasDockedDetails: harness.contextKeyService.getContextKeyValue(HasDockedDetailsContext.key),
+				revealCalls: harness.setPartHiddenCalls.filter(call => !call.hidden)
+			},
+			{
+				editorVisible: false,
+				auxiliaryBarVisible: false,
+				hasDockedDetails: true,
+				revealCalls: []
+			}
+		);
 	});
 
 	for (const mode of ['session-shared', 'chat-shared', 'chat'] as const) {
@@ -1655,36 +1861,41 @@ suite('DesktopLayoutController', () => {
 				chatLayoutMode: mode,
 				initialPartVisibility: new Map([
 					[Parts.EDITOR_PART, false],
-					[Parts.AUXILIARYBAR_PART, false],
+					[Parts.AUXILIARYBAR_PART, false]
 				]),
 				sidePaneVisibilityState: {
 					newSession: { editorVisible: false, auxiliaryBarVisible: true },
-					existingSession: { editorVisible: true, auxiliaryBarVisible: true },
-				},
+					existingSession: { editorVisible: true, auxiliaryBarVisible: true }
+				}
 			});
 			const first = makeSession(URI.parse('session:first'));
 			const second = makeSession(URI.parse('session:second'));
 			harness.activeSessionObs.set(first, undefined);
 			await settle();
 
-			assert.deepStrictEqual({
-				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			}, {
-				editorVisible: false,
-				auxiliaryBarVisible: false,
-			});
+			assert.deepStrictEqual(
+				{
+					editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+					auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+				},
+				{
+					editorVisible: false,
+					auxiliaryBarVisible: false
+				}
+			);
 
 			harness.layoutService.toggleSidePane();
 			await settle();
 
-			const expectedComposition = mode === 'chat-shared'
-				? { editorVisible: true, auxiliaryBarVisible: false }
-				: { editorVisible: true, auxiliaryBarVisible: true };
-			assert.deepStrictEqual({
-				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			}, expectedComposition);
+			const expectedComposition =
+				mode === 'chat-shared' ? { editorVisible: true, auxiliaryBarVisible: false } : { editorVisible: true, auxiliaryBarVisible: true };
+			assert.deepStrictEqual(
+				{
+					editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+					auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+				},
+				expectedComposition
+			);
 
 			harness.partVisibility.set(Parts.EDITOR_PART, false);
 			harness.partVisibility.set(Parts.AUXILIARYBAR_PART, false);
@@ -1693,23 +1904,29 @@ suite('DesktopLayoutController', () => {
 			harness.activeSessionObs.set(second, undefined);
 			await settle();
 
-			assert.deepStrictEqual({
-				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-				revealCalls: harness.setPartHiddenCalls.filter(call => !call.hidden),
-			}, {
-				editorVisible: false,
-				auxiliaryBarVisible: false,
-				revealCalls: [],
-			});
+			assert.deepStrictEqual(
+				{
+					editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+					auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+					revealCalls: harness.setPartHiddenCalls.filter(call => !call.hidden)
+				},
+				{
+					editorVisible: false,
+					auxiliaryBarVisible: false,
+					revealCalls: []
+				}
+			);
 
 			harness.layoutService.toggleSidePane();
 			await settle();
 
-			assert.deepStrictEqual({
-				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			}, expectedComposition);
+			assert.deepStrictEqual(
+				{
+					editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+					auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+				},
+				expectedComposition
+			);
 		});
 	}
 
@@ -1717,7 +1934,7 @@ suite('DesktopLayoutController', () => {
 		createDesktopController({
 			desktopLayout: true,
 			activateAux: true,
-			workspaceFolders: [{ uri: URI.file('/repo') }],
+			workspaceFolders: [{ uri: URI.file('/repo') }]
 		});
 		await timeout(0);
 		harness.activeSessionObs.set(makeSession(URI.parse('session:workspace')), undefined);
@@ -1740,26 +1957,28 @@ suite('DesktopLayoutController', () => {
 		harness.activeSessionObs.set(makeSession(URI.parse('session:qc'), { isQuickChat: true }), undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			hideOrder: harness.setPartHiddenCalls.filter(call =>
-				call.hidden && (call.part === Parts.EDITOR_PART || call.part === Parts.AUXILIARYBAR_PART)),
-		}, {
-			editorVisible: false,
-			auxiliaryBarVisible: false,
-			hideOrder: [
-				{ hidden: true, part: Parts.EDITOR_PART },
-				{ hidden: true, part: Parts.AUXILIARYBAR_PART },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				hideOrder: harness.setPartHiddenCalls.filter(call => call.hidden && (call.part === Parts.EDITOR_PART || call.part === Parts.AUXILIARYBAR_PART))
+			},
+			{
+				editorVisible: false,
+				auxiliaryBarVisible: false,
+				hideOrder: [
+					{ hidden: true, part: Parts.EDITOR_PART },
+					{ hidden: true, part: Parts.AUXILIARYBAR_PART }
+				]
+			}
+		);
 	});
 
 	for (const { composition, noWorkspace } of [
 		{ composition: { editor: false, auxiliaryBar: true }, noWorkspace: { editor: true, auxiliaryBar: false } },
 		{ composition: { editor: true, auxiliaryBar: true }, noWorkspace: { editor: true, auxiliaryBar: false } },
 		{ composition: { editor: true, auxiliaryBar: false }, noWorkspace: { editor: true, auxiliaryBar: false } },
-		{ composition: { editor: false, auxiliaryBar: false }, noWorkspace: { editor: false, auxiliaryBar: false } },
+		{ composition: { editor: false, auxiliaryBar: false }, noWorkspace: { editor: false, auxiliaryBar: false } }
 	]) {
 		test(`[desktop] draft replacement shows ${JSON.stringify(composition)} as Editor only in No workspace and restores it after managed tabs settle`, async () => {
 			createDesktopController({ desktopLayout: true, activateAux: true });
@@ -1772,7 +1991,7 @@ suite('DesktopLayoutController', () => {
 			harness.partVisibility.set(Parts.AUXILIARYBAR_PART, composition.auxiliaryBar);
 			const visibility = () => ({
 				editor: harness.partVisibility.get(Parts.EDITOR_PART),
-				auxiliaryBar: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				auxiliaryBar: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
 			});
 
 			harness.activeSessionObs.set(quickChat, undefined);
@@ -1781,13 +2000,16 @@ suite('DesktopLayoutController', () => {
 			harness.activeSessionObs.set(replacement, undefined);
 			await timeout(0);
 
-			assert.deepStrictEqual({
-				noWorkspace: noWorkspaceVisibility,
-				restored: visibility(),
-			}, {
-				noWorkspace,
-				restored: composition,
-			});
+			assert.deepStrictEqual(
+				{
+					noWorkspace: noWorkspaceVisibility,
+					restored: visibility()
+				},
+				{
+					noWorkspace,
+					restored: composition
+				}
+			);
 		});
 	}
 
@@ -1812,14 +2034,18 @@ suite('DesktopLayoutController', () => {
 		await timeout(0);
 		return {
 			editor: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBar: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+			auxiliaryBar: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
 		};
 	}
 
 	for (const mode of ['session-shared', 'chat-shared', 'chat'] as const) {
 		test(`[desktop] ${mode}: changing the agent in No workspace still restores a Details-only draft when a workspace is chosen`, async () => {
 			const quickChat = await enterNoWorkspaceFromDetailsOnlyDraft(mode);
-			const otherAgentQuickChat = makeSession(URI.parse('session:quick-other-agent'), { isQuickChat: true, isCreated: false, status: SessionStatus.Untitled });
+			const otherAgentQuickChat = makeSession(URI.parse('session:quick-other-agent'), {
+				isQuickChat: true,
+				isCreated: false,
+				status: SessionStatus.Untitled
+			});
 			harness.onDidReplaceSession.fire({ from: quickChat, to: otherAgentQuickChat });
 			harness.activeSessionObs.set(otherAgentQuickChat, undefined);
 			await timeout(0);
@@ -1869,13 +2095,16 @@ suite('DesktopLayoutController', () => {
 		harness.activeSessionObs.set(workspaceSession, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-		}, {
-			editorVisible: false,
-			detailVisible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+			},
+			{
+				editorVisible: false,
+				detailVisible: false
+			}
+		);
 	});
 
 	for (const scenario of [
@@ -1883,7 +2112,7 @@ suite('DesktopLayoutController', () => {
 		{ name: 'hidden browser', editor: 'browser', visible: false, multiple: false },
 		{ name: 'visible browser', editor: 'browser', visible: true, multiple: false },
 		{ name: 'visible file', editor: 'file', visible: true, multiple: false },
-		{ name: 'closed pane with multiple sessions', editor: undefined, visible: false, multiple: true },
+		{ name: 'closed pane with multiple sessions', editor: undefined, visible: false, multiple: true }
 	]) {
 		test(`[desktop] Quick Chat conversion preserves ${scenario.name}`, async () => {
 			createDesktopController({
@@ -1891,8 +2120,8 @@ suite('DesktopLayoutController', () => {
 				activateAux: true,
 				sidePaneVisibilityState: {
 					newSession: { editorVisible: false, auxiliaryBarVisible: true },
-					existingSession: { editorVisible: true, auxiliaryBarVisible: true },
-				},
+					existingSession: { editorVisible: true, auxiliaryBarVisible: true }
+				}
 			});
 			const existing = makeSession(URI.parse('session:existing'));
 			const isQuickChat = observableValue('isQuickChat', true);
@@ -1931,23 +2160,27 @@ suite('DesktopLayoutController', () => {
 			(session.mainChat.get().changes as ISettableObservable<readonly ISessionFileChange[]>).set([makeChange('/repo/changed.ts')], undefined);
 			await timeout(0);
 
-			assert.deepStrictEqual({
-				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-				visibilityChanges: harness.setPartHiddenCalls,
-				detailChanges: harness.openedViewContainers,
-				workingSetChanges: harness.applyWorkingSetCalls,
-				editorPreserved: !editor || harness.activeEditorInput === editor,
-				sharedVisibility: JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE) ?? '').existingSession,
-			}, {
-				editorVisible: scenario.visible,
-				detailVisible: false,
-				visibilityChanges: [],
-				detailChanges: [],
-				workingSetChanges: [],
-				editorPreserved: true,
-				sharedVisibility: { editorVisible: scenario.visible, auxiliaryBarVisible: false },
-			});
+			assert.deepStrictEqual(
+				{
+					editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+					detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+					visibilityChanges: harness.setPartHiddenCalls,
+					detailChanges: harness.openedViewContainers,
+					workingSetChanges: harness.applyWorkingSetCalls,
+					editorPreserved: !editor || harness.activeEditorInput === editor,
+					sharedVisibility: JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE) ?? '')
+						.existingSession
+				},
+				{
+					editorVisible: scenario.visible,
+					detailVisible: false,
+					visibilityChanges: [],
+					detailChanges: [],
+					workingSetChanges: [],
+					editorPreserved: true,
+					sharedVisibility: { editorVisible: scenario.visible, auxiliaryBarVisible: false }
+				}
+			);
 		});
 	}
 
@@ -1979,20 +2212,23 @@ suite('DesktopLayoutController', () => {
 		const conversionState = {
 			visibilityChanges: [...harness.setPartHiddenCalls],
 			detailChanges: [...harness.openedViewContainers],
-			editorPreserved: harness.activeEditorInput === fileEditor,
+			editorPreserved: harness.activeEditorInput === fileEditor
 		};
 		controller.toggleDetails();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			conversionState,
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			detailChanges: harness.openedViewContainers,
-		}, {
-			conversionState: { visibilityChanges: [], detailChanges: [], editorPreserved: true },
-			detailVisible: true,
-			detailChanges: [SESSIONS_FILES_CONTAINER_ID],
-		});
+		assert.deepStrictEqual(
+			{
+				conversionState,
+				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				detailChanges: harness.openedViewContainers
+			},
+			{
+				conversionState: { visibilityChanges: [], detailChanges: [], editorPreserved: true },
+				detailVisible: true,
+				detailChanges: [SESSIONS_FILES_CONTAINER_ID]
+			}
+		);
 	});
 
 	test('[desktop] New Sessions ignore the stored New visibility profile', async () => {
@@ -2000,8 +2236,8 @@ suite('DesktopLayoutController', () => {
 			desktopLayout: true,
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: true, auxiliaryBarVisible: false },
-			},
+				existingSession: { editorVisible: true, auxiliaryBarVisible: false }
+			}
 		});
 		const existing = makeSession(URI.parse('session:existing'));
 		const draft = makeSession(URI.parse('session:draft'), { status: SessionStatus.Untitled, isCreated: false });
@@ -2010,39 +2246,42 @@ suite('DesktopLayoutController', () => {
 		await timeout(0);
 		const existingState = {
 			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
 		};
 
 		harness.activeSessionObs.set(draft, undefined);
 		await timeout(0);
 		const newState = {
 			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+			detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
 		};
 
 		harness.activeSessionObs.set(existing, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			existingState,
-			newState,
-			restoredExistingState: {
-				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-				detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+		assert.deepStrictEqual(
+			{
+				existingState,
+				newState,
+				restoredExistingState: {
+					editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+					detailVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
+				}
 			},
-		}, {
-			existingState: { editorVisible: true, detailVisible: false },
-			newState: { editorVisible: true, detailVisible: false },
-			restoredExistingState: { editorVisible: true, detailVisible: false },
-		});
+			{
+				existingState: { editorVisible: true, detailVisible: false },
+				newState: { editorVisible: true, detailVisible: false },
+				restoredExistingState: { editorVisible: true, detailVisible: false }
+			}
+		);
 	});
 
 	test('[desktop] background submit during Quick Chat does not overwrite visibility profiles', async () => {
 		createDesktopController({
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: true, auxiliaryBarVisible: true },
-			},
+				existingSession: { editorVisible: true, auxiliaryBarVisible: true }
+			}
 		});
 		const draft = makeSession(URI.parse('session:draft'), { status: SessionStatus.Untitled, isCreated: false });
 		const quickChat = makeSession(URI.parse('session:quick'), { isQuickChat: true });
@@ -2056,18 +2295,21 @@ suite('DesktopLayoutController', () => {
 		harness.activeSessionObs.set(committed, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			profiles: JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE) ?? ''),
-		}, {
-			editorVisible: true,
-			auxiliaryBarVisible: true,
-			profiles: {
-				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: true, auxiliaryBarVisible: true },
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				profiles: JSON.parse(harness.storageService.get('sessions.singlePane.sidePaneVisibility', StorageScope.WORKSPACE) ?? '')
 			},
-		});
+			{
+				editorVisible: true,
+				auxiliaryBarVisible: true,
+				profiles: {
+					newSession: { editorVisible: false, auxiliaryBarVisible: true },
+					existingSession: { editorVisible: true, auxiliaryBarVisible: true }
+				}
+			}
+		);
 	});
 
 	function sidebarHiddenCalls(): boolean[] {
@@ -2084,13 +2326,16 @@ suite('DesktopLayoutController', () => {
 
 		controller.toggleDetails();
 
-		assert.deepStrictEqual({
-			detailsVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			sidebarHiddenCalls: sidebarHiddenCalls(),
-		}, {
-			detailsVisible: true,
-			sidebarHiddenCalls: [],
-		});
+		assert.deepStrictEqual(
+			{
+				detailsVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				sidebarHiddenCalls: sidebarHiddenCalls()
+			},
+			{
+				detailsVisible: true,
+				sidebarHiddenCalls: []
+			}
+		);
 	});
 
 	test('[desktop] closing details does not show a manually hidden sessions list', () => {
@@ -2101,13 +2346,16 @@ suite('DesktopLayoutController', () => {
 
 		controller.toggleDetails();
 
-		assert.deepStrictEqual({
-			detailsVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			sidebarHiddenCalls: sidebarHiddenCalls(),
-		}, {
-			detailsVisible: false,
-			sidebarHiddenCalls: [],
-		});
+		assert.deepStrictEqual(
+			{
+				detailsVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				sidebarHiddenCalls: sidebarHiddenCalls()
+			},
+			{
+				detailsVisible: false,
+				sidebarHiddenCalls: []
+			}
+		);
 	});
 
 	test('[desktop] Toggle Details targets the multi diff file list, also while the details float, and the details elsewhere', () => {
@@ -2120,15 +2368,15 @@ suite('DesktopLayoutController', () => {
 			ActiveEditorContext.bindTo(scopedContextKeyService).set(activeEditorId);
 			// A group can keep the key of an editor pane that is no longer active.
 			MultiDiffEditorFileListAvailableContext.bindTo(scopedContextKeyService).set(true);
-			return new class extends mock<IEditorGroup>() {
+			return new (class extends mock<IEditorGroup>() {
 				override readonly scopedContextKeyService = scopedContextKeyService;
-			};
+			})();
 		};
 		const multiDiffEditorGroup = createGroup(MultiDiffEditor.ID);
 		const textEditorGroup = createGroup('workbench.editors.files.textFileEditor');
 		const activeEditorPane = { group: multiDiffEditorGroup };
 		harness.instaService.stub(IEditorService, 'activeEditorPane', activeEditorPane);
-		harness.instaService.stub(IEditorGroupsService, 'getGroup', (groupId: number) => groupId === 2 ? multiDiffEditorGroup : undefined);
+		harness.instaService.stub(IEditorGroupsService, 'getGroup', (groupId: number) => (groupId === 2 ? multiDiffEditorGroup : undefined));
 		const fileListVisible = observableMultiDiffEditorFileListVisible({}, constObservable(true), harness.storageService, store);
 		const handler = CommandsRegistry.getCommand(TOGGLE_DETAILS_COMMAND_ID)?.handler;
 		assert.ok(handler, 'Toggle Details command should be registered');
@@ -2138,24 +2386,30 @@ suite('DesktopLayoutController', () => {
 			return { fileListVisible: fileListVisible.get(), detailsVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART) };
 		};
 
-		assert.deepStrictEqual({
-			multiDiffEditorActive: toggle(multiDiffEditorGroup),
-			textEditorActive: toggle(textEditorGroup),
-			multiDiffEditorGroupToolbar: toggle(textEditorGroup, URI.file('/repo/changes'), { groupId: 2 }),
-		}, {
-			multiDiffEditorActive: { fileListVisible: false, detailsVisible: false },
-			textEditorActive: { fileListVisible: false, detailsVisible: true },
-			multiDiffEditorGroupToolbar: { fileListVisible: true, detailsVisible: true },
-		});
+		assert.deepStrictEqual(
+			{
+				multiDiffEditorActive: toggle(multiDiffEditorGroup),
+				textEditorActive: toggle(textEditorGroup),
+				multiDiffEditorGroupToolbar: toggle(textEditorGroup, URI.file('/repo/changes'), { groupId: 2 })
+			},
+			{
+				multiDiffEditorActive: { fileListVisible: false, detailsVisible: false },
+				textEditorActive: { fileListVisible: false, detailsVisible: true },
+				multiDiffEditorGroupToolbar: { fileListVisible: true, detailsVisible: true }
+			}
+		);
 		// The details are hidden while a multi diff editor is active, docked or floating, so it toggles its file list either way.
 		harness.layoutService.setAuxiliaryBarFloating(true);
-		assert.deepStrictEqual({
-			multiDiffEditorActive: toggle(multiDiffEditorGroup),
-			textEditorActive: toggle(textEditorGroup),
-		}, {
-			multiDiffEditorActive: { fileListVisible: false, detailsVisible: true },
-			textEditorActive: { fileListVisible: false, detailsVisible: false },
-		});
+		assert.deepStrictEqual(
+			{
+				multiDiffEditorActive: toggle(multiDiffEditorGroup),
+				textEditorActive: toggle(textEditorGroup)
+			},
+			{
+				multiDiffEditorActive: { fileListVisible: false, detailsVisible: true },
+				textEditorActive: { fileListVisible: false, detailsVisible: false }
+			}
+		);
 	});
 
 	test('[D7 desktop] contributes two Toggle Details split buttons after Maximize with the editor title layout actions', () => {
@@ -2166,51 +2420,75 @@ suite('DesktopLayoutController', () => {
 			.find(item => item.command.id === 'workbench.action.agentSessions.maximizeMainEditorPart');
 		assert.ok(maximizeItem, 'Maximize item should be registered');
 		const describe = (submenu: MenuId, includeDropdown: boolean) => {
-			const entries = MenuRegistry.getMenuItems(submenu).filter(isIMenuItem).sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '') || (a.order ?? 0) - (b.order ?? 0));
-			return MenuRegistry.getMenuItems(MenuId.EditorTitleLayout).filter(isISubmenuItem).filter(item => item.submenu === submenu).map(item => ({
-				group: item.group,
-				icon: ThemeIcon.isThemeIcon(item.icon) ? item.icon.id : undefined,
-				afterMaximize: (item.order ?? 0) > (maximizeItem.order ?? 0),
-				isSplitButton: item.isSplitButton,
-				primary: entries.filter(entry => entry.group === 'navigation').map(entry => ({ id: entry.command.id, hasToggled: !!entry.command.toggled })),
-				...(includeDropdown ? {
-					dropdown: entries.filter(entry => entry.group !== 'navigation').map(entry => ({
-						id: entry.command.id,
-						title: typeof entry.command.title === 'string' ? entry.command.title : entry.command.title.value,
-						group: entry.group,
-						hasToggled: !!entry.command.toggled,
-					})),
-				} : {}),
-			}));
+			const entries = MenuRegistry.getMenuItems(submenu)
+				.filter(isIMenuItem)
+				.sort((a, b) => (a.group ?? '').localeCompare(b.group ?? '') || (a.order ?? 0) - (b.order ?? 0));
+			return MenuRegistry.getMenuItems(MenuId.EditorTitleLayout)
+				.filter(isISubmenuItem)
+				.filter(item => item.submenu === submenu)
+				.map(item => ({
+					group: item.group,
+					icon: ThemeIcon.isThemeIcon(item.icon) ? item.icon.id : undefined,
+					afterMaximize: (item.order ?? 0) > (maximizeItem.order ?? 0),
+					isSplitButton: item.isSplitButton,
+					primary: entries
+						.filter(entry => entry.group === 'navigation')
+						.map(entry => ({ id: entry.command.id, hasToggled: !!entry.command.toggled })),
+					...(includeDropdown
+						? {
+								dropdown: entries
+									.filter(entry => entry.group !== 'navigation')
+									.map(entry => ({
+										id: entry.command.id,
+										title: typeof entry.command.title === 'string' ? entry.command.title : entry.command.title.value,
+										group: entry.group,
+										hasToggled: !!entry.command.toggled
+									}))
+							}
+						: {})
+				}));
 		};
-		const splitButton = { group: 'navigation', icon: Codicon.listSelection.id, afterMaximize: true, isSplitButton: { excludePrimaryActionFromDropdown: true }, primary: [{ id: TOGGLE_DETAILS_COMMAND_ID, hasToggled: true }] };
+		const splitButton = {
+			group: 'navigation',
+			icon: Codicon.listSelection.id,
+			afterMaximize: true,
+			isSplitButton: { excludePrimaryActionFromDropdown: true },
+			primary: [{ id: TOGGLE_DETAILS_COMMAND_ID, hasToggled: true }]
+		};
 
 		// The details positions of the first split button are contributed and tested with the Details Position submenu.
-		assert.deepStrictEqual({
-			details: describe(Menus.DetailsToggle, false),
-			fileList: describe(Menus.MultiDiffFileListToggle, true),
-			commandAvailable: !!CommandsRegistry.getCommand(TOGGLE_DETAILS_COMMAND_ID),
-		}, {
-			details: [splitButton],
-			fileList: [{
-				...splitButton,
-				dropdown: [
-					{ id: 'multiDiffEditor.viewFileListAsList', title: 'View as List', group: '1_view', hasToggled: true },
-					{ id: 'multiDiffEditor.viewFileListAsTree', title: 'View as Tree', group: '1_view', hasToggled: true },
-					{ id: 'multiDiffEditor.positionFileListLeft', title: 'Left', group: '2_organize', hasToggled: true },
-					{ id: 'multiDiffEditor.positionFileListRight', title: 'Right', group: '2_organize', hasToggled: true },
+		assert.deepStrictEqual(
+			{
+				details: describe(Menus.DetailsToggle, false),
+				fileList: describe(Menus.MultiDiffFileListToggle, true),
+				commandAvailable: !!CommandsRegistry.getCommand(TOGGLE_DETAILS_COMMAND_ID)
+			},
+			{
+				details: [splitButton],
+				fileList: [
+					{
+						...splitButton,
+						dropdown: [
+							{ id: 'multiDiffEditor.viewFileListAsList', title: 'View as List', group: '1_view', hasToggled: true },
+							{ id: 'multiDiffEditor.viewFileListAsTree', title: 'View as Tree', group: '1_view', hasToggled: true },
+							{ id: 'multiDiffEditor.positionFileListLeft', title: 'Left', group: '2_organize', hasToggled: true },
+							{ id: 'multiDiffEditor.positionFileListRight', title: 'Right', group: '2_organize', hasToggled: true }
+						]
+					}
 				],
-			}],
-			commandAvailable: true,
-		});
+				commandAvailable: true
+			}
+		);
 	});
 
 	test('[D7 desktop] shows the details split button wherever the details can be toggled, including while floating, and the file list split button for multi diff editors', () => {
 		createDesktopController();
 
-		const [details, fileList] = [Menus.DetailsToggle, Menus.MultiDiffFileListToggle].map(submenu => MenuRegistry.getMenuItems(MenuId.EditorTitleLayout)
-			.filter(isISubmenuItem)
-			.find(item => item.submenu === submenu)!);
+		const [details, fileList] = [Menus.DetailsToggle, Menus.MultiDiffFileListToggle].map(submenu =>
+			MenuRegistry.getMenuItems(MenuId.EditorTitleLayout)
+				.filter(isISubmenuItem)
+				.find(item => item.submenu === submenu)!
+		);
 		const shown = (activeEditor: string, options: { hasDockedDetails?: boolean; transition?: boolean; fileList?: boolean; floating?: boolean } = {}) => {
 			const values: Record<string, ContextKeyValue> = {
 				[IsSessionsWindowContext.key]: true,
@@ -2222,38 +2500,41 @@ suite('DesktopLayoutController', () => {
 				[ActiveEditorContext.key]: activeEditor,
 				[DesktopChangesEditorTransitionContext.key]: options.transition ?? false,
 				[MultiDiffEditorFileListAvailableContext.key]: options.fileList ?? false,
-				[`config.${SESSIONS_FLOATING_DETAILS_SETTING}`]: options.floating ?? false,
+				[`config.${SESSIONS_FLOATING_DETAILS_SETTING}`]: options.floating ?? false
 			};
 			const context: IContext = { getValue: <T extends ContextKeyValue>(key: string) => values[key] as T | undefined };
-			return [details, fileList].filter(item => item.when?.evaluate(context)).map(item => item === details ? 'details' : 'fileList');
+			return [details, fileList].filter(item => item.when?.evaluate(context)).map(item => (item === details ? 'details' : 'fileList'));
 		};
 		// The Changes tab keeps the toggle even before the detail target is published.
-		assert.deepStrictEqual({
-			changes: shown(SessionChangesEditorInput.EDITOR_ID),
-			changesTransition: shown('', { transition: true }),
-			files: shown(EmptyFileEditorInput.EDITOR_ID, { hasDockedDetails: true }),
-			textFile: shown(TEXT_FILE_EDITOR_ID, { hasDockedDetails: true }),
-			multiDiffWithFileList: shown(MultiDiffEditor.ID, { hasDockedDetails: true, fileList: true }),
-			multiDiffWithoutFileList: shown(MultiDiffEditor.ID, { hasDockedDetails: true }),
-			withoutDockedDetails: shown('test.browserEditor'),
-			// Toggle Details shows and hides the floating details, but keeps toggling the file list of a multi diff editor,
-			// which has no docked details to float.
-			floating: {
-				textFile: shown(TEXT_FILE_EDITOR_ID, { hasDockedDetails: true, floating: true }),
-				changes: shown(SessionChangesEditorInput.EDITOR_ID, { floating: true }),
-				multiDiffWithFileList: shown(MultiDiffEditor.ID, { fileList: true, floating: true }),
-				withoutDockedDetails: shown('test.browserEditor', { floating: true }),
+		assert.deepStrictEqual(
+			{
+				changes: shown(SessionChangesEditorInput.EDITOR_ID),
+				changesTransition: shown('', { transition: true }),
+				files: shown(EmptyFileEditorInput.EDITOR_ID, { hasDockedDetails: true }),
+				textFile: shown(TEXT_FILE_EDITOR_ID, { hasDockedDetails: true }),
+				multiDiffWithFileList: shown(MultiDiffEditor.ID, { hasDockedDetails: true, fileList: true }),
+				multiDiffWithoutFileList: shown(MultiDiffEditor.ID, { hasDockedDetails: true }),
+				withoutDockedDetails: shown('test.browserEditor'),
+				// Toggle Details shows and hides the floating details, but keeps toggling the file list of a multi diff editor,
+				// which has no docked details to float.
+				floating: {
+					textFile: shown(TEXT_FILE_EDITOR_ID, { hasDockedDetails: true, floating: true }),
+					changes: shown(SessionChangesEditorInput.EDITOR_ID, { floating: true }),
+					multiDiffWithFileList: shown(MultiDiffEditor.ID, { fileList: true, floating: true }),
+					withoutDockedDetails: shown('test.browserEditor', { floating: true })
+				}
 			},
-		}, {
-			changes: ['details'],
-			changesTransition: ['details'],
-			files: ['details'],
-			textFile: ['details'],
-			multiDiffWithFileList: ['fileList'],
-			multiDiffWithoutFileList: ['details'],
-			withoutDockedDetails: [],
-			floating: { textFile: ['details'], changes: ['details'], multiDiffWithFileList: ['fileList'], withoutDockedDetails: [] },
-		});
+			{
+				changes: ['details'],
+				changesTransition: ['details'],
+				files: ['details'],
+				textFile: ['details'],
+				multiDiffWithFileList: ['fileList'],
+				multiDiffWithoutFileList: ['details'],
+				withoutDockedDetails: [],
+				floating: { textFile: ['details'], changes: ['details'], multiDiffWithFileList: ['fileList'], withoutDockedDetails: [] }
+			}
+		);
 	});
 
 	test('[desktop reload] preserves Aux-only layout while the active session is still restoring', async () => {
@@ -2261,31 +2542,36 @@ suite('DesktopLayoutController', () => {
 			activateAux: true,
 			initialPartVisibility: new Map([
 				[Parts.EDITOR_PART, false],
-				[Parts.AUXILIARYBAR_PART, true],
-			]),
+				[Parts.AUXILIARYBAR_PART, true]
+			])
 		});
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-			auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
-			editorReveals: harness.setPartHiddenCalls.filter(call => call.part === Parts.EDITOR_PART && !call.hidden).length,
-			auxiliaryBarHides: harness.setPartHiddenCalls.filter(call => call.part === Parts.AUXILIARYBAR_PART && call.hidden).length,
-		}, {
-			editorVisible: false,
-			auxiliaryBarVisible: true,
-			editorReveals: 0,
-			auxiliaryBarHides: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				editorReveals: harness.setPartHiddenCalls.filter(call => call.part === Parts.EDITOR_PART && !call.hidden).length,
+				auxiliaryBarHides: harness.setPartHiddenCalls.filter(call => call.part === Parts.AUXILIARYBAR_PART && call.hidden).length
+			},
+			{
+				editorVisible: false,
+				auxiliaryBarVisible: true,
+				editorReveals: 0,
+				auxiliaryBarHides: 0
+			}
+		);
 	});
 
-	test('[desktop reload] a fresh controller restores a session\'s composition, editor working set and panel view together', async () => {
+	test(`[desktop reload] a fresh controller restores a session's composition, editor working set and panel view together`, async () => {
 		const sessionResource = URI.parse('session:a');
-		const layoutState = [{
-			sessionResource: 'session:a',
-			editorWorkingSet: { id: 'ws-a', name: 'ws-a' },
-			panelViewContainerId: 'view.a',
-		}];
+		const layoutState = [
+			{
+				sessionResource: 'session:a',
+				editorWorkingSet: { id: 'ws-a', name: 'ws-a' },
+				panelViewContainerId: 'view.a'
+			}
+		];
 		harness = createTestHarness(store, {
 			useModal: 'some',
 			chatLayoutMode: 'chat',
@@ -2295,8 +2581,8 @@ suite('DesktopLayoutController', () => {
 			initialPartVisibility: new Map([
 				[Parts.EDITOR_PART, true],
 				[Parts.AUXILIARYBAR_PART, true],
-				[Parts.PANEL_PART, false],
-			]),
+				[Parts.PANEL_PART, false]
+			])
 		});
 		harness.storageService.store(
 			'sessions.chatLayout.sidePaneComposition',
@@ -2315,7 +2601,7 @@ suite('DesktopLayoutController', () => {
 		assert.deepStrictEqual(
 			{
 				editorVisible: harness.partVisibility.get(Parts.EDITOR_PART),
-				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART),
+				auxiliaryBarVisible: harness.partVisibility.get(Parts.AUXILIARYBAR_PART)
 			},
 			{ editorVisible: false, auxiliaryBarVisible: false },
 			'the persisted docked-only composition must not reveal the pane after a fresh restart'
@@ -2338,7 +2624,6 @@ suite('DesktopLayoutController', () => {
 	});
 
 	// --- [D10] Toggle Side Panel with an empty aux bar ---
-
 
 	// --- Desktop managed docked tabs (Changes + Files placeholder) ---
 
@@ -2391,11 +2676,14 @@ suite('DesktopLayoutController', () => {
 		await settle();
 		const after = harness.contextKeyService.getContextKeyValue(DesktopChangesEditorTransitionContext.key);
 
-		assert.deepStrictEqual({ before, during, after }, {
-			before: false,
-			during: [true],
-			after: false,
-		});
+		assert.deepStrictEqual(
+			{ before, during, after },
+			{
+				before: false,
+				during: [true],
+				after: false
+			}
+		);
 	});
 
 	test('[managed tabs / session switch] keeps the Changes header while workspace folders delay the restore', async () => {
@@ -2417,7 +2705,7 @@ suite('DesktopLayoutController', () => {
 		harness.onDidActiveEditorChange.fire();
 		const whileWaitingForWorkspace = {
 			workingSetsApplied: harness.applyWorkingSetCalls.length,
-			keepChangesHeader: harness.contextKeyService.getContextKeyValue(DesktopChangesEditorTransitionContext.key),
+			keepChangesHeader: harness.contextKeyService.getContextKeyValue(DesktopChangesEditorTransitionContext.key)
 		};
 		harness.activeEditorInput = store.add(new TestStubEditorInput(URI.file('/repo/file.ts')));
 		harness.onDidActiveEditorChange.fire();
@@ -2425,11 +2713,14 @@ suite('DesktopLayoutController', () => {
 		harness.activeSessionObs.set(undefined, undefined);
 		const afterLeaving = harness.contextKeyService.getContextKeyValue(DesktopChangesEditorTransitionContext.key);
 
-		assert.deepStrictEqual({ whileWaitingForWorkspace, whileFileIsActive, afterLeaving }, {
-			whileWaitingForWorkspace: { workingSetsApplied: 0, keepChangesHeader: true },
-			whileFileIsActive: false,
-			afterLeaving: false,
-		});
+		assert.deepStrictEqual(
+			{ whileWaitingForWorkspace, whileFileIsActive, afterLeaving },
+			{
+				whileWaitingForWorkspace: { workingSetsApplied: 0, keepChangesHeader: true },
+				whileFileIsActive: false,
+				afterLeaving: false
+			}
+		);
 	});
 
 	for (const editorVisible of [false, true]) {
@@ -2457,7 +2748,7 @@ suite('DesktopLayoutController', () => {
 				mainChat: constObservable(chat),
 				chats: observableValue('chats', [chat]),
 				openChats: observableValue('openChats', [chat]),
-				visibleChatTabs: constObservable([chat]),
+				visibleChatTabs: constObservable([chat])
 			};
 			harness.activeSessionObs.set(pending, undefined);
 			await settle();
@@ -2471,16 +2762,20 @@ suite('DesktopLayoutController', () => {
 				keepChangesHeader: harness.contextKeyService.getContextKeyValue(DesktopChangesEditorTransitionContext.key),
 				editorVisible: harness.layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
 				detailsVisible: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-				hasIncomingChangesTab: harness.activeGroupEditors.some(editor =>
-					!!editor.resource && isEqual(harness.sessionChangesService.getSessionResource(editor.resource), pending.resource)),
+				hasIncomingChangesTab: harness.activeGroupEditors.some(
+					editor => !!editor.resource && isEqual(harness.sessionChangesService.getSessionResource(editor.resource), pending.resource)
+				)
 			};
 
 			// A created session leaves an empty group to the Add Tab actions while the
 			// Editor is visible; Details only still ensures the managed tabs.
-			assert.deepStrictEqual({ beforeHydration, afterHydration }, {
-				beforeHydration: true,
-				afterHydration: { keepChangesHeader: false, editorVisible, detailsVisible: true, hasIncomingChangesTab: !editorVisible },
-			});
+			assert.deepStrictEqual(
+				{ beforeHydration, afterHydration },
+				{
+					beforeHydration: true,
+					afterHydration: { keepChangesHeader: false, editorVisible, detailsVisible: true, hasIncomingChangesTab: !editorVisible }
+				}
+			);
 		});
 	}
 
@@ -2496,12 +2791,15 @@ suite('DesktopLayoutController', () => {
 		harness.onDidActiveEditorChange.fire();
 		await settle();
 
-		assert.deepStrictEqual({
-			changesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopChangesTabAvailableContext.key),
-			filesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopFilesTabAvailableContext.key),
-			changesTab: hasChangesTab(),
-			filesTab: hasFilesTab(),
-		}, { changesTabAvailable: true, filesTabAvailable: true, changesTab: true, filesTab: true });
+		assert.deepStrictEqual(
+			{
+				changesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopChangesTabAvailableContext.key),
+				filesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopFilesTabAvailableContext.key),
+				changesTab: hasChangesTab(),
+				filesTab: hasFilesTab()
+			},
+			{ changesTabAvailable: true, filesTabAvailable: true, changesTab: true, filesTab: true }
+		);
 	});
 
 	test('[managed tabs] switching from a workspace child of a quick chat to the quick chat leaves only the chat, and switching back offers its tabs again', async () => {
@@ -2520,7 +2818,7 @@ suite('DesktopLayoutController', () => {
 			changesTab: hasChangesTab(),
 			filesTab: hasFilesTab(),
 			editor: harness.layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
-			details: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART),
+			details: harness.layoutService.isVisible(Parts.AUXILIARYBAR_PART)
 		});
 
 		setActiveChat(session, parent);
@@ -2532,11 +2830,14 @@ suite('DesktopLayoutController', () => {
 		await openManagedTabs();
 		const childChangesOpened = { changesTabAvailable: describe().changesTabAvailable, changesTab: hasChangesTab(), filesTab: hasFilesTab() };
 
-		assert.deepStrictEqual({ parentShown, childShownAgain, childChangesOpened }, {
-			parentShown: { changesTabAvailable: false, changesTab: false, filesTab: false, editor: false, details: false },
-			childShownAgain: { changesTabAvailable: true, changesTab: false, filesTab: false, editor: false, details: false },
-			childChangesOpened: { changesTabAvailable: true, changesTab: true, filesTab: true },
-		});
+		assert.deepStrictEqual(
+			{ parentShown, childShownAgain, childChangesOpened },
+			{
+				parentShown: { changesTabAvailable: false, changesTab: false, filesTab: false, editor: false, details: false },
+				childShownAgain: { changesTabAvailable: true, changesTab: false, filesTab: false, editor: false, details: false },
+				childChangesOpened: { changesTabAvailable: true, changesTab: true, filesTab: true }
+			}
+		);
 	});
 
 	test('[managed tabs] a plain quick chat still offers no Changes or Files tabs', async () => {
@@ -2547,11 +2848,14 @@ suite('DesktopLayoutController', () => {
 		await settle();
 		await openManagedTabs();
 
-		assert.deepStrictEqual({
-			changesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopChangesTabAvailableContext.key),
-			filesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopFilesTabAvailableContext.key),
-			changesTab: hasChangesTab(),
-		}, { changesTabAvailable: false, filesTabAvailable: false, changesTab: false });
+		assert.deepStrictEqual(
+			{
+				changesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopChangesTabAvailableContext.key),
+				filesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopFilesTabAvailableContext.key),
+				changesTab: hasChangesTab()
+			},
+			{ changesTabAvailable: false, filesTabAvailable: false, changesTab: false }
+		);
 	});
 
 	test('[managed tabs / session switch] does not retain the Changes header for a quick chat', async () => {
@@ -2579,27 +2883,33 @@ suite('DesktopLayoutController', () => {
 		harness.activeSessionObs.set(makeSession(URI.parse('session:1')), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			editorCount: harness.activeGroupEditors.length,
-			changesOpenRequests: harness.openChangesEditorCalls.length,
-			changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key),
-			filesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopFilesTabMissingContext.key),
-		}, {
-			editorCount: 0,
-			changesOpenRequests: 0,
-			changesTabMissing: true,
-			filesTabMissing: true,
-		});
+		assert.deepStrictEqual(
+			{
+				editorCount: harness.activeGroupEditors.length,
+				changesOpenRequests: harness.openChangesEditorCalls.length,
+				changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key),
+				filesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopFilesTabMissingContext.key)
+			},
+			{
+				editorCount: 0,
+				changesOpenRequests: 0,
+				changesTabMissing: true,
+				filesTabMissing: true
+			}
+		);
 	});
 
 	test('[managed tabs / details-only] ensures the Changes and Files tabs for a created session', async () => {
 		createDesktopController({
 			activateAux: true,
-			initialPartVisibility: new Map([[Parts.EDITOR_PART, false], [Parts.AUXILIARYBAR_PART, true]]),
+			initialPartVisibility: new Map([
+				[Parts.EDITOR_PART, false],
+				[Parts.AUXILIARYBAR_PART, true]
+			]),
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: false, auxiliaryBarVisible: true },
-			},
+				existingSession: { editorVisible: false, auxiliaryBarVisible: true }
+			}
 		});
 		await settle();
 
@@ -2607,25 +2917,31 @@ suite('DesktopLayoutController', () => {
 		await settle();
 
 		const filesTab = harness.activeGroupEditors.find(e => e instanceof EmptyFileEditorInput);
-		assert.deepStrictEqual({
-			hasChangesTab: hasChangesTab(),
-			filesResource: filesTab?.resource,
-			filesWorkingDirectory: filesTab?.workspace?.folders[0]?.workingDirectory.toString()
-		}, {
-			hasChangesTab: true,
-			filesResource: undefined,
-			filesWorkingDirectory: URI.file('/repo').toString()
-		});
+		assert.deepStrictEqual(
+			{
+				hasChangesTab: hasChangesTab(),
+				filesResource: filesTab?.resource,
+				filesWorkingDirectory: filesTab?.workspace?.folders[0]?.workingDirectory.toString()
+			},
+			{
+				hasChangesTab: true,
+				filesResource: undefined,
+				filesWorkingDirectory: URI.file('/repo').toString()
+			}
+		);
 	});
 
 	test('[managed tabs] keeps a closed side pane empty so opening a file opens only that file', async () => {
 		createDesktopController({
 			activateAux: true,
-			initialPartVisibility: new Map([[Parts.EDITOR_PART, false], [Parts.AUXILIARYBAR_PART, false]]),
+			initialPartVisibility: new Map([
+				[Parts.EDITOR_PART, false],
+				[Parts.AUXILIARYBAR_PART, false]
+			]),
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: false },
-				existingSession: { editorVisible: false, auxiliaryBarVisible: false },
-			},
+				existingSession: { editorVisible: false, auxiliaryBarVisible: false }
+			}
 		});
 		await settle();
 
@@ -2643,19 +2959,23 @@ suite('DesktopLayoutController', () => {
 		harness.onDidEditorsChange.fire();
 		await settle();
 
-		assert.deepStrictEqual(harness.activeGroupEditors.map(editor => editor.resource?.toString()), [
-			URI.file('/repo/opened.ts').toString(),
-		]);
+		assert.deepStrictEqual(
+			harness.activeGroupEditors.map(editor => editor.resource?.toString()),
+			[URI.file('/repo/opened.ts').toString()]
+		);
 	});
 
 	test('[managed tabs / submit] keeps a closed side pane empty when changes arrive before a plan file opens', async () => {
 		createDesktopController({
 			activateAux: true,
-			initialPartVisibility: new Map([[Parts.EDITOR_PART, false], [Parts.AUXILIARYBAR_PART, false]]),
+			initialPartVisibility: new Map([
+				[Parts.EDITOR_PART, false],
+				[Parts.AUXILIARYBAR_PART, false]
+			]),
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: false },
-				existingSession: { editorVisible: false, auxiliaryBarVisible: false },
-			},
+				existingSession: { editorVisible: false, auxiliaryBarVisible: false }
+			}
 		});
 		await settle();
 
@@ -2677,9 +2997,10 @@ suite('DesktopLayoutController', () => {
 		harness.onDidEditorsChange.fire();
 		await settle();
 
-		assert.deepStrictEqual(harness.activeGroupEditors.map(editor => editor.resource?.toString()), [
-			URI.file('/repo/plan.md').toString(),
-		]);
+		assert.deepStrictEqual(
+			harness.activeGroupEditors.map(editor => editor.resource?.toString()),
+			[URI.file('/repo/plan.md').toString()]
+		);
 	});
 
 	test('[managed tabs] updates the Files root when the active session changes', async () => {
@@ -2714,23 +3035,31 @@ suite('DesktopLayoutController', () => {
 		await settle();
 
 		const filesTabs = harness.activeGroupEditors.filter(e => e instanceof EmptyFileEditorInput);
-		assert.deepStrictEqual(filesTabs.map(editor => ({
-			resource: editor.resource,
-			workingDirectory: editor.workspace?.folders[0]?.workingDirectory.toString()
-		})), [{
-			resource: undefined,
-			workingDirectory: URI.file('/repo/second').toString()
-		}]);
+		assert.deepStrictEqual(
+			filesTabs.map(editor => ({
+				resource: editor.resource,
+				workingDirectory: editor.workspace?.folders[0]?.workingDirectory.toString()
+			})),
+			[
+				{
+					resource: undefined,
+					workingDirectory: URI.file('/repo/second').toString()
+				}
+			]
+		);
 	});
 
 	test('[managed tabs / Changes pill] opens only Changes when the session defaults are still pending', async () => {
 		createDesktopController({
 			activateAux: true,
-			initialPartVisibility: new Map([[Parts.EDITOR_PART, false], [Parts.AUXILIARYBAR_PART, false]]),
+			initialPartVisibility: new Map([
+				[Parts.EDITOR_PART, false],
+				[Parts.AUXILIARYBAR_PART, false]
+			]),
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: false },
-				existingSession: { editorVisible: false, auxiliaryBarVisible: false },
-			},
+				existingSession: { editorVisible: false, auxiliaryBarVisible: false }
+			}
 		});
 		await settle();
 
@@ -2746,17 +3075,20 @@ suite('DesktopLayoutController', () => {
 		await handler(harness.instaService, session);
 		await settle();
 
-		assert.deepStrictEqual({
-			editorRevealed: harness.setPartHiddenCalls.some(c => c.part === Parts.EDITOR_PART && c.hidden === false),
-			hasChangesTab: hasChangesTab(),
-			hasFilesTab: hasFilesTab(),
-			editorCount: harness.activeGroupEditors.length,
-		}, {
-			editorRevealed: true,
-			hasChangesTab: true,
-			hasFilesTab: false,
-			editorCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				editorRevealed: harness.setPartHiddenCalls.some(c => c.part === Parts.EDITOR_PART && c.hidden === false),
+				hasChangesTab: hasChangesTab(),
+				hasFilesTab: hasFilesTab(),
+				editorCount: harness.activeGroupEditors.length
+			},
+			{
+				editorRevealed: true,
+				hasChangesTab: true,
+				hasFilesTab: false,
+				editorCount: 1
+			}
+		);
 	});
 
 	test('[managed tabs / Scenario 9] shows Changes and Files for a new-session view', async () => {
@@ -2766,15 +3098,18 @@ suite('DesktopLayoutController', () => {
 		harness.activeSessionObs.set(makeSession(URI.parse('session:new'), { status: SessionStatus.Untitled, isCreated: false }), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			hasChangesTab: hasChangesTab(),
-			hasFilesTab: hasFilesTab(),
-			changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key),
-		}, {
-			hasChangesTab: true,
-			hasFilesTab: true,
-			changesTabMissing: false,
-		});
+		assert.deepStrictEqual(
+			{
+				hasChangesTab: hasChangesTab(),
+				hasFilesTab: hasFilesTab(),
+				changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key)
+			},
+			{
+				hasChangesTab: true,
+				hasFilesTab: true,
+				changesTabMissing: false
+			}
+		);
 	});
 
 	test('[managed tabs / new session] restores Changes after a delayed different-folder restore', async () => {
@@ -2827,17 +3162,20 @@ suite('DesktopLayoutController', () => {
 			(session.mainChat.get().changes as ISettableObservable<readonly ISessionFileChange[]>).set([makeChange('/file.ts')], undefined);
 			await settle();
 
-			assert.deepStrictEqual({
-				chatOwnershipActive: harness.chatLayoutPresentation.state.get().active,
-				hasChangesTab: hasChangesTab(),
-				hasFilesTab: hasFilesTab(),
-				changesActiveBeforeChanges,
-				changesActive: !!harness.activeEditorInput?.resource && isEqual(harness.activeEditorInput.resource, changesResource),
-			}, { chatOwnershipActive: mode === 'chat', hasChangesTab: true, hasFilesTab: true, changesActiveBeforeChanges: false, changesActive: true });
+			assert.deepStrictEqual(
+				{
+					chatOwnershipActive: harness.chatLayoutPresentation.state.get().active,
+					hasChangesTab: hasChangesTab(),
+					hasFilesTab: hasFilesTab(),
+					changesActiveBeforeChanges,
+					changesActive: !!harness.activeEditorInput?.resource && isEqual(harness.activeEditorInput.resource, changesResource)
+				},
+				{ chatOwnershipActive: mode === 'chat', hasChangesTab: true, hasFilesTab: true, changesActiveBeforeChanges: false, changesActive: true }
+			);
 		});
 	}
 
-	test('[managed tabs / chat switch] a peer does not inherit the main chat\'s pending submit activation', async () => {
+	test(`[managed tabs / chat switch] a peer does not inherit the main chat's pending submit activation`, async () => {
 		createDesktopController({ desktopLayout: true, activateAux: true, chatLayoutMode: 'chat' });
 		const session = makeSession(URI.parse('session:pending-submit'), { status: SessionStatus.Untitled, isCreated: false });
 		harness.activeSessionObs.set(session, undefined);
@@ -2851,11 +3189,14 @@ suite('DesktopLayoutController', () => {
 		harness.openChangesEditorCalls = [];
 		(peer.changes as ISettableObservable<readonly ISessionFileChange[]>).set([makeChange('/peer.ts')], undefined);
 		await settle();
-		assert.deepStrictEqual({
-			chatOwnershipActive: harness.chatLayoutPresentation.state.get().active,
-			activeChangesRequests: harness.openChangesEditorCalls.filter(call => call.active),
-			filesActive: harness.activeEditorInput instanceof EmptyFileEditorInput,
-		}, { chatOwnershipActive: true, activeChangesRequests: [], filesActive: true });
+		assert.deepStrictEqual(
+			{
+				chatOwnershipActive: harness.chatLayoutPresentation.state.get().active,
+				activeChangesRequests: harness.openChangesEditorCalls.filter(call => call.active),
+				filesActive: harness.activeEditorInput instanceof EmptyFileEditorInput
+			},
+			{ chatOwnershipActive: true, activeChangesRequests: [], filesActive: true }
+		);
 	});
 
 	test('[managed tabs / submit] activates Changes after changes arrive on a resource-replace submit', async () => {
@@ -2882,12 +3223,15 @@ suite('DesktopLayoutController', () => {
 		(committed.mainChat.get().changes as ISettableObservable<readonly ISessionFileChange[]>).set([makeChange('/file.ts')], undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			hasChangesTab: hasChangesTab(),
-			hasFilesTab: hasFilesTab(),
-			changesActiveBeforeChanges,
-			changesActive: !!harness.activeEditorInput?.resource && isEqual(harness.activeEditorInput.resource, changesResource),
-		}, { hasChangesTab: true, hasFilesTab: true, changesActiveBeforeChanges: false, changesActive: true });
+		assert.deepStrictEqual(
+			{
+				hasChangesTab: hasChangesTab(),
+				hasFilesTab: hasFilesTab(),
+				changesActiveBeforeChanges,
+				changesActive: !!harness.activeEditorInput?.resource && isEqual(harness.activeEditorInput.resource, changesResource)
+			},
+			{ hasChangesTab: true, hasFilesTab: true, changesActiveBeforeChanges: false, changesActive: true }
+		);
 	});
 
 	for (const editorVisible of [false, true]) {
@@ -2900,7 +3244,7 @@ suite('DesktopLayoutController', () => {
 					editorVisible: layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
 					detailVisible: layoutService.isVisible(Parts.AUXILIARYBAR_PART),
 					hasChangesTab: hasChangesTab(),
-					hasFilesTab: hasFilesTab(),
+					hasFilesTab: hasFilesTab()
 				});
 
 				const draft = makeSession(URI.parse('session:draft'), { status: SessionStatus.Untitled, isCreated: false });
@@ -2930,11 +3274,18 @@ suite('DesktopLayoutController', () => {
 				}
 				await settle();
 
-				assert.deepStrictEqual({ beforeSubmit, afterSubmit: state(), emptyWorkingSetApplies: harness.applyWorkingSetCalls.filter(workingSet => workingSet === 'empty').length }, {
-					beforeSubmit: { editorVisible, detailVisible: true, hasChangesTab: true, hasFilesTab: true },
-					afterSubmit: { editorVisible, detailVisible: true, hasChangesTab: true, hasFilesTab: true },
-					emptyWorkingSetApplies: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						beforeSubmit,
+						afterSubmit: state(),
+						emptyWorkingSetApplies: harness.applyWorkingSetCalls.filter(workingSet => workingSet === 'empty').length
+					},
+					{
+						beforeSubmit: { editorVisible, detailVisible: true, hasChangesTab: true, hasFilesTab: true },
+						afterSubmit: { editorVisible, detailVisible: true, hasChangesTab: true, hasFilesTab: true },
+						emptyWorkingSetApplies: 0
+					}
+				);
 			});
 		}
 	}
@@ -2951,7 +3302,9 @@ suite('DesktopLayoutController', () => {
 
 		// Pause the very next Changes open so A's submit reconcile stalls mid-open.
 		let releaseChangesOpen!: () => void;
-		const changesOpenGate = new Promise<void>(resolve => { releaseChangesOpen = resolve; });
+		const changesOpenGate = new Promise<void>(resolve => {
+			releaseChangesOpen = resolve;
+		});
 		let gateArmed = true;
 		harness.onOpenChangesEditor = () => {
 			if (gateArmed) {
@@ -2967,7 +3320,7 @@ suite('DesktopLayoutController', () => {
 		(sessionA.mainChat.get().changes as ISettableObservable<readonly ISessionFileChange[]>).set([makeChange('/file.ts')], undefined);
 		await settle();
 		const aActiveCalls = harness.openChangesEditorCalls.filter(c => isEqual(c.sessionResource, sessionA.resource) && c.active);
-		assert.strictEqual(aActiveCalls.length, 1, 'A\'s submit should open its Changes tab active (and stall on the gate)');
+		assert.strictEqual(aActiveCalls.length, 1, `A's submit should open its Changes tab active (and stall on the gate)`);
 
 		// While A\'s submit reconcile is stalled, switch to a different created
 		// session B (a plain switch — never a submit).
@@ -2996,7 +3349,7 @@ suite('DesktopLayoutController', () => {
 				icon: Codicon.repo,
 				folders: [{ root: URI.file('/repo/a'), workingDirectory: URI.file('/repo/a'), name: 'a', description: undefined }],
 				requiresWorkspaceTrust: false,
-				isVirtualWorkspace: false,
+				isVirtualWorkspace: false
 			}
 		});
 		harness.activeSessionObs.set(sessionA, undefined);
@@ -3005,15 +3358,19 @@ suite('DesktopLayoutController', () => {
 
 		const filesTab = harness.activeGroupEditors.find(editor => editor instanceof EmptyFileEditorInput)!;
 		const publishedWorkspaces: string[] = [];
-		store.add(filesTab.onDidChangeLabel(() => {
-			const label = filesTab.workspace?.label;
-			if (label) {
-				publishedWorkspaces.push(label);
-			}
-		}));
+		store.add(
+			filesTab.onDidChangeLabel(() => {
+				const label = filesTab.workspace?.label;
+				if (label) {
+					publishedWorkspaces.push(label);
+				}
+			})
+		);
 
 		let releaseClose!: () => void;
-		const closeGate = new Promise<void>(resolve => { releaseClose = resolve; });
+		const closeGate = new Promise<void>(resolve => {
+			releaseClose = resolve;
+		});
 		let gateArmed = true;
 		harness.onReplaceEditors = () => {
 			if (gateArmed) {
@@ -3030,7 +3387,7 @@ suite('DesktopLayoutController', () => {
 				icon: Codicon.repo,
 				folders: [{ root: URI.file('/repo/b'), workingDirectory: URI.file('/repo/b'), name: 'b', description: undefined }],
 				requiresWorkspaceTrust: false,
-				isVirtualWorkspace: false,
+				isVirtualWorkspace: false
 			}
 		});
 		harness.activeSessionObs.set(sessionB, undefined);
@@ -3043,7 +3400,7 @@ suite('DesktopLayoutController', () => {
 				icon: Codicon.repo,
 				folders: [{ root: URI.file('/repo/c'), workingDirectory: URI.file('/repo/c'), name: 'c', description: undefined }],
 				requiresWorkspaceTrust: false,
-				isVirtualWorkspace: false,
+				isVirtualWorkspace: false
 			}
 		});
 		harness.activeSessionObs.set(sessionC, undefined);
@@ -3057,17 +3414,22 @@ suite('DesktopLayoutController', () => {
 		// Details only, so the created session's reconcile ensures both managed tabs.
 		const controller = createDesktopController({
 			activateAux: true,
-			initialPartVisibility: new Map([[Parts.EDITOR_PART, false], [Parts.AUXILIARYBAR_PART, true]]),
+			initialPartVisibility: new Map([
+				[Parts.EDITOR_PART, false],
+				[Parts.AUXILIARYBAR_PART, true]
+			]),
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: false, auxiliaryBarVisible: true },
-			},
+				existingSession: { editorVisible: false, auxiliaryBarVisible: true }
+			}
 		});
 		await settle();
 
 		// Pause the reconcile at the first Changes open so it stalls before the Files tab opens.
 		let releaseChangesOpen!: () => void;
-		const changesOpenGate = new Promise<void>(resolve => { releaseChangesOpen = resolve; });
+		const changesOpenGate = new Promise<void>(resolve => {
+			releaseChangesOpen = resolve;
+		});
 		let gateArmed = true;
 		harness.onOpenChangesEditor = () => {
 			if (gateArmed) {
@@ -3080,7 +3442,11 @@ suite('DesktopLayoutController', () => {
 		// The created session's reconcile stalls awaiting the gated Changes open before the Files tab.
 		harness.activeSessionObs.set(makeSession(URI.parse('session:1'), { isCreated: true, changes: [makeChange('/file.ts')] }), undefined);
 		await settle();
-		assert.deepStrictEqual({ changesOpenRequests: harness.openChangesEditorCalls.length, hasFilesTab: hasFilesTab() }, { changesOpenRequests: 1, hasFilesTab: false }, 'reconcile should be stalled before opening the Files tab');
+		assert.deepStrictEqual(
+			{ changesOpenRequests: harness.openChangesEditorCalls.length, hasFilesTab: hasFilesTab() },
+			{ changesOpenRequests: 1, hasFilesTab: false },
+			'reconcile should be stalled before opening the Files tab'
+		);
 
 		// Dispose while stalled: the generation bump on dispose must make the resumed reconcile bail before any later editor open.
 		controller.dispose();
@@ -3103,7 +3469,9 @@ suite('DesktopLayoutController', () => {
 
 			let replaceStarted = false;
 			let rejectReplace!: (error: Error) => void;
-			const replaceGate = new Promise<void>((_, reject) => { rejectReplace = reject; });
+			const replaceGate = new Promise<void>((_, reject) => {
+				rejectReplace = reject;
+			});
 			harness.onReplaceEditors = replacements => {
 				replaceStarted = true;
 				store.add(replacements[0].replacement);
@@ -3137,7 +3505,9 @@ suite('DesktopLayoutController', () => {
 
 			let replaceStarted = false;
 			let rejectReplace!: (error: Error) => void;
-			const replaceGate = new Promise<void>((_, reject) => { rejectReplace = reject; });
+			const replaceGate = new Promise<void>((_, reject) => {
+				rejectReplace = reject;
+			});
 			harness.onReplaceEditors = replacements => {
 				replaceStarted = true;
 				store.add(replacements[0].replacement);
@@ -3187,11 +3557,14 @@ suite('DesktopLayoutController', () => {
 	test('[managed tabs / details-only] always restores both docked inputs while only details are visible', async () => {
 		createDesktopController({
 			activateAux: true,
-			initialPartVisibility: new Map([[Parts.EDITOR_PART, false], [Parts.AUXILIARYBAR_PART, true]]),
+			initialPartVisibility: new Map([
+				[Parts.EDITOR_PART, false],
+				[Parts.AUXILIARYBAR_PART, true]
+			]),
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: false, auxiliaryBarVisible: true },
-			},
+				existingSession: { editorVisible: false, auxiliaryBarVisible: true }
+			}
 		});
 		await settle();
 
@@ -3341,13 +3714,16 @@ suite('DesktopLayoutController', () => {
 		harness.onDidEditorsChange.fire();
 		await settle();
 
-		assert.deepStrictEqual({
-			filesRemoved,
-			filesReadded: hasFilesTab(),
-		}, {
-			filesRemoved: true,
-			filesReadded: false,
-		});
+		assert.deepStrictEqual(
+			{
+				filesRemoved,
+				filesReadded: hasFilesTab()
+			},
+			{
+				filesRemoved: true,
+				filesReadded: false
+			}
+		);
 	});
 
 	test('[managed tabs / Scenario 9] keeps a Files tab the user adds via `+` while a real file is open', async () => {
@@ -3440,29 +3816,35 @@ suite('DesktopLayoutController', () => {
 		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
 		await settle();
 
-		assert.deepStrictEqual({
-			closedFile,
-			filesTabKept,
-			fileTabGone,
-			reopenedFile: harness.openedEditors.some(e => isResourceEditorInput(e) && isEqual(e.resource, fileResource)),
-			restoredAtOriginalIndex: harness.activeGroupEditors.findIndex(e => e.resource && isEqual(e.resource, fileResource)) === originalIndex,
-		}, {
-			closedFile: true,
-			filesTabKept: true,
-			fileTabGone: true,
-			reopenedFile: true,
-			restoredAtOriginalIndex: true,
-		});
+		assert.deepStrictEqual(
+			{
+				closedFile,
+				filesTabKept,
+				fileTabGone,
+				reopenedFile: harness.openedEditors.some(e => isResourceEditorInput(e) && isEqual(e.resource, fileResource)),
+				restoredAtOriginalIndex: harness.activeGroupEditors.findIndex(e => e.resource && isEqual(e.resource, fileResource)) === originalIndex
+			},
+			{
+				closedFile: true,
+				filesTabKept: true,
+				fileTabGone: true,
+				reopenedFile: true,
+				restoredAtOriginalIndex: true
+			}
+		);
 	});
 
 	test('[desktop] closes non-managed tabs restored while only details are visible', async () => {
 		const controller = createDesktopController({
 			activateAux: true,
-			initialPartVisibility: new Map([[Parts.EDITOR_PART, false], [Parts.AUXILIARYBAR_PART, true]]),
+			initialPartVisibility: new Map([
+				[Parts.EDITOR_PART, false],
+				[Parts.AUXILIARYBAR_PART, true]
+			]),
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: false, auxiliaryBarVisible: true },
-			},
+				existingSession: { editorVisible: false, auxiliaryBarVisible: true }
+			}
 		});
 		await settle();
 
@@ -3476,25 +3858,31 @@ suite('DesktopLayoutController', () => {
 		});
 		await settle();
 
-		assert.deepStrictEqual({
-			closedFile: harness.closedEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource)),
-			fileTabVisible: harness.activeGroupEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource)),
-			filesTabVisible: hasFilesTab(),
-		}, {
-			closedFile: true,
-			fileTabVisible: false,
-			filesTabVisible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				closedFile: harness.closedEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource)),
+				fileTabVisible: harness.activeGroupEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource)),
+				filesTabVisible: hasFilesTab()
+			},
+			{
+				closedFile: true,
+				fileTabVisible: false,
+				filesTabVisible: true
+			}
+		);
 	});
 
 	test('[desktop] closes and reopens non-managed tabs added while only details are visible', async () => {
 		createDesktopController({
 			activateAux: true,
-			initialPartVisibility: new Map([[Parts.EDITOR_PART, false], [Parts.AUXILIARYBAR_PART, true]]),
+			initialPartVisibility: new Map([
+				[Parts.EDITOR_PART, false],
+				[Parts.AUXILIARYBAR_PART, true]
+			]),
 			sidePaneVisibilityState: {
 				newSession: { editorVisible: false, auxiliaryBarVisible: true },
-				existingSession: { editorVisible: false, auxiliaryBarVisible: true },
-			},
+				existingSession: { editorVisible: false, auxiliaryBarVisible: true }
+			}
 		});
 		await settle();
 
@@ -3512,15 +3900,18 @@ suite('DesktopLayoutController', () => {
 		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
 		await settle();
 
-		assert.deepStrictEqual({
-			closedFile: harness.closedEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource)),
-			fileTabVisibleWhileDetailsOnly,
-			reopenedFile: harness.openedEditors.some(editor => isResourceEditorInput(editor) && isEqual(editor.resource, fileResource)),
-		}, {
-			closedFile: true,
-			fileTabVisibleWhileDetailsOnly: false,
-			reopenedFile: true,
-		});
+		assert.deepStrictEqual(
+			{
+				closedFile: harness.closedEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource)),
+				fileTabVisibleWhileDetailsOnly,
+				reopenedFile: harness.openedEditors.some(editor => isResourceEditorInput(editor) && isEqual(editor.resource, fileResource))
+			},
+			{
+				closedFile: true,
+				fileTabVisibleWhileDetailsOnly: false,
+				reopenedFile: true
+			}
+		);
 	});
 
 	test('[desktop] closes a non-restorable non-docked tab (e.g. untitled Search) when the editor area hides, without restoring it', async () => {
@@ -3555,17 +3946,20 @@ suite('DesktopLayoutController', () => {
 		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
 		await settle();
 
-		assert.deepStrictEqual({
-			closedSearch,
-			searchTabGone,
-			filesTabKept: hasFilesTab(),
-			reopenedSearch: harness.openedEditors.some(e => isResourceEditorInput(e) && isEqual(e.resource, searchResource)),
-		}, {
-			closedSearch: true,
-			searchTabGone: true,
-			filesTabKept: true,
-			reopenedSearch: false,
-		});
+		assert.deepStrictEqual(
+			{
+				closedSearch,
+				searchTabGone,
+				filesTabKept: hasFilesTab(),
+				reopenedSearch: harness.openedEditors.some(e => isResourceEditorInput(e) && isEqual(e.resource, searchResource))
+			},
+			{
+				closedSearch: true,
+				searchTabGone: true,
+				filesTabKept: true,
+				reopenedSearch: false
+			}
+		);
 	});
 
 	test('[desktop] retains a registered live editor when a Details-only collapse hides the editor area', async () => {
@@ -3594,19 +3988,22 @@ suite('DesktopLayoutController', () => {
 		harness.onDidChangePartVisibility.fire({ partId: Parts.EDITOR_PART, visible: true });
 		await settle();
 
-		assert.deepStrictEqual({
-			retainedWhileHidden,
-			closedWhileHidden,
-			retainedAfterReveal: harness.activeGroupEditors.includes(liveEditor),
-			reopened: harness.openedEditors.some(editor => isResourceEditorInput(editor) && isEqual(editor.resource, liveResource)),
-			filesTabKept: hasFilesTab(),
-		}, {
-			retainedWhileHidden: true,
-			closedWhileHidden: false,
-			retainedAfterReveal: true,
-			reopened: false,
-			filesTabKept: true,
-		});
+		assert.deepStrictEqual(
+			{
+				retainedWhileHidden,
+				closedWhileHidden,
+				retainedAfterReveal: harness.activeGroupEditors.includes(liveEditor),
+				reopened: harness.openedEditors.some(editor => isResourceEditorInput(editor) && isEqual(editor.resource, liveResource)),
+				filesTabKept: hasFilesTab()
+			},
+			{
+				retainedWhileHidden: true,
+				closedWhileHidden: false,
+				retainedAfterReveal: true,
+				reopened: false,
+				filesTabKept: true
+			}
+		);
 	});
 
 	test('[desktop] does NOT close editors when the whole side pane is closed (editor + aux hidden)', async () => {
@@ -3629,13 +4026,16 @@ suite('DesktopLayoutController', () => {
 		harness.layoutService.hideSidePane();
 		await settle();
 
-		assert.deepStrictEqual({
-			anyEditorClosed: harness.closedEditors.length > 0,
-			fileStillPresent: harness.activeGroupEditors.some(e => e.resource && isEqual(e.resource, fileResource)),
-		}, {
-			anyEditorClosed: false,
-			fileStillPresent: true,
-		});
+		assert.deepStrictEqual(
+			{
+				anyEditorClosed: harness.closedEditors.length > 0,
+				fileStillPresent: harness.activeGroupEditors.some(e => e.resource && isEqual(e.resource, fileResource))
+			},
+			{
+				anyEditorClosed: false,
+				fileStillPresent: true
+			}
+		);
 	});
 
 	for (const mode of ['session-shared', 'chat-shared', 'chat'] as const) {
@@ -3656,13 +4056,16 @@ suite('DesktopLayoutController', () => {
 			harness.layoutService.setPartHidden(true, Parts.AUXILIARYBAR_PART);
 			await settle();
 
-			assert.deepStrictEqual({
-				fileClosed: harness.closedEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource)),
-				fileRetained: harness.activeGroupEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource)),
-			}, {
-				fileClosed: false,
-				fileRetained: true,
-			});
+			assert.deepStrictEqual(
+				{
+					fileClosed: harness.closedEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource)),
+					fileRetained: harness.activeGroupEditors.some(editor => editor.resource && isEqual(editor.resource, fileResource))
+				},
+				{
+					fileClosed: false,
+					fileRetained: true
+				}
+			);
 		});
 	}
 
@@ -3712,11 +4115,14 @@ suite('DesktopLayoutController', () => {
 		await settle();
 
 		// A created session does not get the default tabs; the empty group offers the Add Tab actions.
-		assert.deepStrictEqual({
-			editorCount: harness.activeGroupEditors.length,
-			changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key),
-			filesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopFilesTabMissingContext.key),
-		}, { editorCount: 0, changesTabMissing: true, filesTabMissing: true });
+		assert.deepStrictEqual(
+			{
+				editorCount: harness.activeGroupEditors.length,
+				changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key),
+				filesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopFilesTabMissingContext.key)
+			},
+			{ editorCount: 0, changesTabMissing: true, filesTabMissing: true }
+		);
 	});
 
 	test('[managed tabs / session switch] preserves a dismissed Files tab while replacing Changes in place', async () => {
@@ -3739,15 +4145,18 @@ suite('DesktopLayoutController', () => {
 		await settle();
 
 		const incomingChangesResource = harness.sessionChangesService.getChangesEditorResource(session2.resource);
-		assert.deepStrictEqual({
-			hasIncomingChangesTab: harness.activeGroupEditors.some(editor => editor.resource && isEqual(editor.resource, incomingChangesResource)),
-			hasFilesTab: hasFilesTab(),
-			editorCount: harness.activeGroupEditors.length,
-		}, {
-			hasIncomingChangesTab: true,
-			hasFilesTab: false,
-			editorCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				hasIncomingChangesTab: harness.activeGroupEditors.some(editor => editor.resource && isEqual(editor.resource, incomingChangesResource)),
+				hasFilesTab: hasFilesTab(),
+				editorCount: harness.activeGroupEditors.length
+			},
+			{
+				hasIncomingChangesTab: true,
+				hasFilesTab: false,
+				editorCount: 1
+			}
+		);
 	});
 
 	test('[managed tabs / session switch] removes a dismissed Files tab restored by a previously visited session', async () => {
@@ -3783,15 +4192,20 @@ suite('DesktopLayoutController', () => {
 		await settle();
 
 		const incomingChangesResource = harness.sessionChangesService.getChangesEditorResource(sessionA.resource);
-		assert.deepStrictEqual({
-			restoredWorkingSetA: harness.applyWorkingSetCalls.some(workingSet => workingSet !== 'empty' && workingSet.name === `session-working-set:${sessionA.resource.toString()}`),
-			hasIncomingChangesTab: harness.activeGroupEditors.some(editor => editor.resource && isEqual(editor.resource, incomingChangesResource)),
-			hasFilesTab: hasFilesTab(),
-		}, {
-			restoredWorkingSetA: true,
-			hasIncomingChangesTab: true,
-			hasFilesTab: false,
-		});
+		assert.deepStrictEqual(
+			{
+				restoredWorkingSetA: harness.applyWorkingSetCalls.some(
+					workingSet => workingSet !== 'empty' && workingSet.name === `session-working-set:${sessionA.resource.toString()}`
+				),
+				hasIncomingChangesTab: harness.activeGroupEditors.some(editor => editor.resource && isEqual(editor.resource, incomingChangesResource)),
+				hasFilesTab: hasFilesTab()
+			},
+			{
+				restoredWorkingSetA: true,
+				hasIncomingChangesTab: true,
+				hasFilesTab: false
+			}
+		);
 	});
 
 	test('[managed tabs / session switch] keeps restored Files after a transiently empty group', async () => {
@@ -3820,13 +4234,18 @@ suite('DesktopLayoutController', () => {
 		harness.activeSessionObs.set(sessionA, undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			restoredWorkingSetA: harness.applyWorkingSetCalls.some(workingSet => workingSet !== 'empty' && workingSet.name === `session-working-set:${sessionA.resource.toString()}`),
-			hasFilesTab: hasFilesTab(),
-		}, {
-			restoredWorkingSetA: true,
-			hasFilesTab: true,
-		});
+		assert.deepStrictEqual(
+			{
+				restoredWorkingSetA: harness.applyWorkingSetCalls.some(
+					workingSet => workingSet !== 'empty' && workingSet.name === `session-working-set:${sessionA.resource.toString()}`
+				),
+				hasFilesTab: hasFilesTab()
+			},
+			{
+				restoredWorkingSetA: true,
+				hasFilesTab: true
+			}
+		);
 	});
 
 	test('[managed tabs / add-tab] a missing Changes tab flips DesktopChangesTabMissingContext', async () => {
@@ -3845,11 +4264,14 @@ suite('DesktopLayoutController', () => {
 		harness.onDidEditorsChange.fire();
 		await settle();
 
-		assert.deepStrictEqual({
-			hasChangesTab: hasChangesTab(),
-			changesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopChangesTabAvailableContext.key),
-			changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key)
-		}, { hasChangesTab: false, changesTabAvailable: true, changesTabMissing: true });
+		assert.deepStrictEqual(
+			{
+				hasChangesTab: hasChangesTab(),
+				changesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopChangesTabAvailableContext.key),
+				changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key)
+			},
+			{ hasChangesTab: false, changesTabAvailable: true, changesTabMissing: true }
+		);
 	});
 
 	test('[managed tabs / add-tab] a missing Files tab flips DesktopFilesTabMissingContext', async () => {
@@ -3868,11 +4290,14 @@ suite('DesktopLayoutController', () => {
 		harness.onDidEditorsChange.fire();
 		await settle();
 
-		assert.deepStrictEqual({
-			hasFilesTab: hasFilesTab(),
-			filesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopFilesTabAvailableContext.key),
-			filesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopFilesTabMissingContext.key)
-		}, { hasFilesTab: false, filesTabAvailable: true, filesTabMissing: true });
+		assert.deepStrictEqual(
+			{
+				hasFilesTab: hasFilesTab(),
+				filesTabAvailable: harness.contextKeyService.getContextKeyValue(DesktopFilesTabAvailableContext.key),
+				filesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopFilesTabMissingContext.key)
+			},
+			{ hasFilesTab: false, filesTabAvailable: true, filesTabMissing: true }
+		);
 	});
 
 	test('[managed tabs / add-tab] reopening the Changes tab clears the missing context and is retained', async () => {
@@ -3902,10 +4327,13 @@ suite('DesktopLayoutController', () => {
 		// retains it and the missing context stays false.
 		harness.onDidEditorsChange.fire();
 		await settle();
-		assert.deepStrictEqual({
-			hasChangesTab: hasChangesTab(),
-			changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key)
-		}, { hasChangesTab: true, changesTabMissing: false });
+		assert.deepStrictEqual(
+			{
+				hasChangesTab: hasChangesTab(),
+				changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key)
+			},
+			{ hasChangesTab: true, changesTabMissing: false }
+		);
 	});
 
 	test('[managed tabs / add-tab] reopening managed tabs from the plus menu adds them at the end', async () => {
@@ -3932,18 +4360,21 @@ suite('DesktopLayoutController', () => {
 		await new NewChangesTabAction().run(harness.instaService);
 		await new NewFileTabAction().run(harness.instaService);
 
-		assert.deepStrictEqual(harness.activeGroupEditors.map(editor => {
-			if (editor === extraEditor) {
-				return 'extra';
-			}
-			if (editor instanceof EmptyFileEditorInput) {
-				return 'files';
-			}
-			if (editor.resource && isEqual(editor.resource, harness.sessionChangesService.getChangesEditorResource(session))) {
-				return 'changes';
-			}
-			return 'other';
-		}), ['extra', 'changes', 'files']);
+		assert.deepStrictEqual(
+			harness.activeGroupEditors.map(editor => {
+				if (editor === extraEditor) {
+					return 'extra';
+				}
+				if (editor instanceof EmptyFileEditorInput) {
+					return 'files';
+				}
+				if (editor.resource && isEqual(editor.resource, harness.sessionChangesService.getChangesEditorResource(session))) {
+					return 'changes';
+				}
+				return 'other';
+			}),
+			['extra', 'changes', 'files']
+		);
 	});
 
 	test('[managed tabs / session switch] replaces a stale Changes tab in place', async () => {
@@ -3961,15 +4392,24 @@ suite('DesktopLayoutController', () => {
 		const staleClosed = harness.closedEditors.some(e => e.resource && isEqual(e.resource, staleChangesResource));
 		const incomingChangesResource = harness.sessionChangesService.getChangesEditorResource(session.resource);
 		const incomingPresent = harness.activeGroupEditors.some(editor => editor.resource && isEqual(editor.resource, incomingChangesResource));
-		assert.deepStrictEqual({ staleClosed, incomingPresent, editorCount: harness.activeGroupEditors.length }, {
-			staleClosed: false,
-			incomingPresent: true,
-			editorCount: 1,
-		});
+		assert.deepStrictEqual(
+			{ staleClosed, incomingPresent, editorCount: harness.activeGroupEditors.length },
+			{
+				staleClosed: false,
+				incomingPresent: true,
+				editorCount: 1
+			}
+		);
 	});
 
 	test('[managed tabs / Issue 1] re-ensures the Files tab when the side pane is reopened via the aux bar alone', async () => {
-		createDesktopController({ activateAux: true, initialPartVisibility: new Map([[Parts.EDITOR_PART, false], [Parts.AUXILIARYBAR_PART, true]]) });
+		createDesktopController({
+			activateAux: true,
+			initialPartVisibility: new Map([
+				[Parts.EDITOR_PART, false],
+				[Parts.AUXILIARYBAR_PART, true]
+			])
+		});
 		await settle();
 
 		harness.activeSessionObs.set(makeSession(URI.parse('session:new'), { status: SessionStatus.Untitled, isCreated: false }), undefined);
@@ -4048,7 +4488,7 @@ suite('DesktopLayoutController', () => {
 		const state = () => ({
 			editorVisible: layoutService.isVisible(Parts.EDITOR_PART, mainWindow),
 			detailVisible: layoutService.isVisible(Parts.AUXILIARYBAR_PART),
-			editors: harness.activeGroupEditors.length,
+			editors: harness.activeGroupEditors.length
 		});
 		const beforeClose = state();
 
@@ -4064,19 +4504,24 @@ suite('DesktopLayoutController', () => {
 		// Empty Changes stays editor-only until a file change arrives.
 		await openManagedTabs();
 		harness.editorGroupsHaveContent = true;
-		harness.activeEditorInput = harness.activeGroupEditors.find(editor => editor.resource && isEqual(editor.resource, harness.sessionChangesService.getChangesEditorResource(session.resource)));
+		harness.activeEditorInput = harness.activeGroupEditors.find(
+			editor => editor.resource && isEqual(editor.resource, harness.sessionChangesService.getChangesEditorResource(session.resource))
+		);
 		harness.onDidActiveEditorChange.fire();
 		await settle();
 		const afterOpeningChanges = state();
 		(session.mainChat.get().changes as ISettableObservable<readonly ISessionFileChange[]>).set([makeChange('/repo/file.ts')], undefined);
 		await settle();
 
-		assert.deepStrictEqual({ beforeClose, afterReopen, afterOpeningChanges, afterChangesArrive: state() }, {
-			beforeClose: { editorVisible: true, detailVisible: false, editors: 0 },
-			afterReopen: { editorVisible: true, detailVisible: false, editors: 0 },
-			afterOpeningChanges: { editorVisible: true, detailVisible: false, editors: 2 },
-			afterChangesArrive: { editorVisible: true, detailVisible: true, editors: 2 },
-		});
+		assert.deepStrictEqual(
+			{ beforeClose, afterReopen, afterOpeningChanges, afterChangesArrive: state() },
+			{
+				beforeClose: { editorVisible: true, detailVisible: false, editors: 0 },
+				afterReopen: { editorVisible: true, detailVisible: false, editors: 0 },
+				afterOpeningChanges: { editorVisible: true, detailVisible: false, editors: 2 },
+				afterChangesArrive: { editorVisible: true, detailVisible: true, editors: 2 }
+			}
+		);
 	});
 
 	test('[managed tabs / Issue 2] toggling the empty side pane open leaves the group empty for a created session', async () => {
@@ -4108,10 +4553,13 @@ suite('DesktopLayoutController', () => {
 		harness.onDidRevealSidePane.fire();
 		await settle();
 
-		assert.deepStrictEqual({
-			editorCount: harness.activeGroupEditors.length,
-			changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key),
-			filesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopFilesTabMissingContext.key),
-		}, { editorCount: 0, changesTabMissing: true, filesTabMissing: true });
+		assert.deepStrictEqual(
+			{
+				editorCount: harness.activeGroupEditors.length,
+				changesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopChangesTabMissingContext.key),
+				filesTabMissing: harness.contextKeyService.getContextKeyValue(DesktopFilesTabMissingContext.key)
+			},
+			{ editorCount: 0, changesTabMissing: true, filesTabMissing: true }
+		);
 	});
 });

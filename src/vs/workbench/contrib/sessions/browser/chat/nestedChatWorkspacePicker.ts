@@ -37,9 +37,7 @@ import { WORKSPACE_PICKER_LIST_OPTIONS } from './sessionWorkspacePicker.js';
 // #region --- Model ---
 
 /** The folder chosen for a new nested chat: a folder, or "No workspace" (the chat's own scratch folder). */
-export type NestedChatFolderChoice =
-	| { readonly kind: 'folder'; readonly folder: URI }
-	| { readonly kind: 'scratch' };
+export type NestedChatFolderChoice = { readonly kind: 'folder'; readonly folder: URI } | { readonly kind: 'scratch' };
 
 /** What the folder picker offers for a session. */
 export interface INestedChatFolderOptions {
@@ -71,13 +69,20 @@ export function getDefaultNestedChatFolder(support: INestedChatWorkspaceSupport)
  * "No workspace" in a session without one: any other choice would be refused. A session folder that no
  * longer exists is not offered to an agent that can give the chat another folder.
  */
-export function getNestedChatFolderOptions(support: INestedChatWorkspaceSupport, sources: INestedChatFolderSources, sessionFolderMissing = false): INestedChatFolderOptions {
+export function getNestedChatFolderOptions(
+	support: INestedChatWorkspaceSupport,
+	sources: INestedChatFolderSources,
+	sessionFolderMissing = false
+): INestedChatFolderOptions {
 	if (!support.multipleFolders) {
 		return { choices: [getDefaultNestedChatFolder(support)], browseActions: [], openFolder: false };
 	}
 	const sessionFolder = support.sessionFolder;
 	const recent = sources.recentFolders.filter(folder => !sessionFolder || !isEqual(folder, sessionFolder)).slice(0, MAX_RECENT_FOLDERS);
-	const choices: NestedChatFolderChoice[] = [...(sessionFolder && !sessionFolderMissing ? [sessionFolder] : []), ...recent].map(folder => ({ kind: 'folder', folder }));
+	const choices: NestedChatFolderChoice[] = [...(sessionFolder && !sessionFolderMissing ? [sessionFolder] : []), ...recent].map(folder => ({
+		kind: 'folder',
+		folder
+	}));
 	choices.push({ kind: 'scratch' });
 	return { choices, browseActions: support.browseActions, openFolder: sources.canOpenLocalFolder };
 }
@@ -95,8 +100,9 @@ export function isSameNestedChatWorkspace(a: INestedChatWorkspace, b: INestedCha
 	if (a.kind === 'scratch' || b.kind === 'scratch') {
 		return a.kind === b.kind;
 	}
-	return isEqual(a.folder, b.folder) && a.isolation === b.isolation
-		&& (a.isolation === 'folder' || b.isolation === 'folder' || a.baseBranch === b.baseBranch);
+	return (
+		isEqual(a.folder, b.folder) && a.isolation === b.isolation && (a.isolation === 'folder' || b.isolation === 'folder' || a.baseBranch === b.baseBranch)
+	);
 }
 
 /**
@@ -104,7 +110,13 @@ export function isSameNestedChatWorkspace(a: INestedChatWorkspace, b: INestedCha
  * then the chat created when the composer opened already works there and is used as is.
  * A worktree is only requested for a folder the host offers worktrees for.
  */
-export function toNestedChatWorkspace(support: INestedChatWorkspaceSupport, choice: NestedChatFolderChoice, worktree: boolean, folderInfo: INestedChatFolderInfo | undefined, branch: string | undefined): INestedChatWorkspace | undefined {
+export function toNestedChatWorkspace(
+	support: INestedChatWorkspaceSupport,
+	choice: NestedChatFolderChoice,
+	worktree: boolean,
+	folderInfo: INestedChatFolderInfo | undefined,
+	branch: string | undefined
+): INestedChatWorkspace | undefined {
 	if (choice.kind === 'scratch') {
 		return support.sessionFolder ? { kind: 'scratch' } : undefined;
 	}
@@ -118,7 +130,11 @@ export function toNestedChatWorkspace(support: INestedChatWorkspaceSupport, choi
  * How a folder choice is marked in the picker: the folder's icon, and the note naming it the session's own worktree.
  * Only the session folder of a session that runs in a git worktree is marked.
  */
-export function getNestedChatFolderMark(support: INestedChatWorkspaceSupport, choice: NestedChatFolderChoice, noWorkspaceIcon: ThemeIcon): { readonly icon: ThemeIcon; readonly worktreeNote: string | undefined } {
+export function getNestedChatFolderMark(
+	support: INestedChatWorkspaceSupport,
+	choice: NestedChatFolderChoice,
+	noWorkspaceIcon: ThemeIcon
+): { readonly icon: ThemeIcon; readonly worktreeNote: string | undefined } {
 	if (choice.kind === 'scratch') {
 		return { icon: noWorkspaceIcon, worktreeNote: undefined };
 	}
@@ -129,8 +145,8 @@ export function getNestedChatFolderMark(support: INestedChatWorkspaceSupport, ch
 	return {
 		icon: Codicon.worktreeCompact,
 		worktreeNote: worktree.branch
-			? localize('nestedChat.folder.sessionWorktreeBranch', "Session worktree · {0}", worktree.branch)
-			: localize('nestedChat.folder.sessionWorktree', "Session worktree"),
+			? localize('nestedChat.folder.sessionWorktreeBranch', 'Session worktree · {0}', worktree.branch)
+			: localize('nestedChat.folder.sessionWorktree', 'Session worktree')
 	};
 }
 
@@ -145,7 +161,11 @@ export interface INestedChatSessionWorkspace extends INestedChatFolderLabel {
  * the session's current folders, not only in the first. Those folders describe it, not the workspace's saved ones, which
  * can have changed since the session started.
  */
-export function getNestedChatSessionWorkspace(workspace: ISessionWorkspace | undefined, workspaces: Pick<ISessionWorkspacesService, 'enabled' | 'workspaces' | 'getWorkspace'>, reader: IReader | undefined): INestedChatSessionWorkspace | undefined {
+export function getNestedChatSessionWorkspace(
+	workspace: ISessionWorkspace | undefined,
+	workspaces: Pick<ISessionWorkspacesService, 'enabled' | 'workspaces' | 'getWorkspace'>,
+	reader: IReader | undefined
+): INestedChatSessionWorkspace | undefined {
 	const config = workspace?.workspaceConfig;
 	if (!config || !workspaces.enabled.read(reader)) {
 		return undefined;
@@ -156,7 +176,7 @@ export function getNestedChatSessionWorkspace(workspace: ISessionWorkspace | und
 	return {
 		label: getSessionWorkspaceFileName(workspace, workspaces) ?? config.name,
 		description: folderNames.join(', '),
-		icon: getSessionWorkspaceIcon(workspaces.getWorkspace(config.uri)?.icon),
+		icon: getSessionWorkspaceIcon(workspaces.getWorkspace(config.uri)?.icon)
 	};
 }
 
@@ -205,7 +225,6 @@ type FolderPickerItem =
  * the parent session, so there is no harness or environment picker.
  */
 export class NestedChatWorkspaceControls extends Disposable {
-
 	private readonly _folder = observableValue<NestedChatFolderChoice | undefined>(this, undefined);
 	private readonly _worktree = observableValue<boolean>(this, false);
 	private readonly _branch = observableValue<string | undefined>(this, undefined);
@@ -231,22 +250,26 @@ export class NestedChatWorkspaceControls extends Disposable {
 		private readonly _host: INestedChatWorkspaceHost,
 		@IActionWidgetService private readonly _actionWidgetService: IActionWidgetService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ILabelService private readonly _labelService: ILabelService,
+		@ILabelService private readonly _labelService: ILabelService
 	) {
 		super();
-		this._register(toDisposable(() => {
-			if (this._isOpen) {
-				this._actionWidgetService.hide(true);
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				if (this._isOpen) {
+					this._actionWidgetService.hide(true);
+				}
+			})
+		);
 		// The default is selected once support is known, and cleared when it goes away; a session
 		// switch resets through `reset()`. Folder or capability updates keep the user's choice.
-		this._register(autorun(reader => {
-			const supported = !!this._host.support.read(reader);
-			if (supported !== !!this._folder.read(undefined)) {
-				this.reset();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const supported = !!this._host.support.read(reader);
+				if (supported !== !!this._folder.read(undefined)) {
+					this.reset();
+				}
+			})
+		);
 	}
 
 	/** The workspace to request for the new chat, `undefined` to keep the composer's chat as is. */
@@ -319,36 +342,43 @@ export class NestedChatWorkspaceControls extends Disposable {
 				}
 			}, onUnexpectedError);
 			this._folderCheck = check;
-			store.add(toDisposable(() => {
-				if (this._folderCheck === check) {
-					this._folderCheck = undefined;
-				}
-			}));
+			store.add(
+				toDisposable(() => {
+					if (this._folderCheck === check) {
+						this._folderCheck = undefined;
+					}
+				})
+			);
 		}
-		const resolution = this._host.resolveFolder(choice.folder, cts.token).then(info => {
-			if (cts.token.isCancellationRequested) {
-				return;
+		const resolution = this._host.resolveFolder(choice.folder, cts.token).then(
+			info => {
+				if (cts.token.isCancellationRequested) {
+					return;
+				}
+				transaction(tx => {
+					this._folderInfo.set(info, tx);
+					this._worktree.set(keepSelection && this._worktree.get() && info.supportsWorktree, tx);
+					this._branch.set(this._worktree.get() ? (this._branch.get() ?? info.defaultBranch) : info.defaultBranch, tx);
+				});
+			},
+			error => {
+				if (!cts.token.isCancellationRequested) {
+					this._folderInfo.set(undefined, undefined);
+					onUnexpectedError(error);
+				}
 			}
-			transaction(tx => {
-				this._folderInfo.set(info, tx);
-				this._worktree.set(keepSelection && this._worktree.get() && info.supportsWorktree, tx);
-				this._branch.set(this._worktree.get() ? this._branch.get() ?? info.defaultBranch : info.defaultBranch, tx);
-			});
-		}, error => {
-			if (!cts.token.isCancellationRequested) {
-				this._folderInfo.set(undefined, undefined);
-				onUnexpectedError(error);
-			}
-		});
+		);
 		if (keepSelection) {
 			// Settle when superseded too, as a cancelled resolution may never answer.
 			const refreshResolution = raceCancellation(resolution, cts.token).then(() => undefined);
 			this._refreshResolution = refreshResolution;
-			store.add(toDisposable(() => {
-				if (this._refreshResolution === refreshResolution) {
-					this._refreshResolution = undefined;
-				}
-			}));
+			store.add(
+				toDisposable(() => {
+					if (this._refreshResolution === refreshResolution) {
+						this._refreshResolution = undefined;
+					}
+				})
+			);
 		}
 	}
 
@@ -361,20 +391,25 @@ export class NestedChatWorkspaceControls extends Disposable {
 		const cts = store.add(new CancellationTokenSource());
 		store.add(toDisposable(() => cts.dispose(true)));
 		this._branches.set('loading', undefined);
-		status(localize('nestedChat.branches.loading', "Loading branches…"));
-		this._host.getBranches(folder.folder, cts.token).then(branches => {
-			if (!cts.token.isCancellationRequested) {
-				this._branches.set(branches, undefined);
-				status(branches.length
-					? localize('nestedChat.branches.loaded', "{0} branches available", branches.length)
-					: localize('nestedChat.branches.none', "No branches available"));
+		status(localize('nestedChat.branches.loading', 'Loading branches…'));
+		this._host.getBranches(folder.folder, cts.token).then(
+			branches => {
+				if (!cts.token.isCancellationRequested) {
+					this._branches.set(branches, undefined);
+					status(
+						branches.length
+							? localize('nestedChat.branches.loaded', '{0} branches available', branches.length)
+							: localize('nestedChat.branches.none', 'No branches available')
+					);
+				}
+			},
+			() => {
+				if (!cts.token.isCancellationRequested) {
+					this._branches.set('error', undefined);
+					status(localize('nestedChat.branches.error', "Couldn't load branches. Open the branch picker to retry."));
+				}
 			}
-		}, () => {
-			if (!cts.token.isCancellationRequested) {
-				this._branches.set('error', undefined);
-				status(localize('nestedChat.branches.error', "Couldn't load branches. Open the branch picker to retry."));
-			}
-		});
+		);
 	}
 
 	/**
@@ -383,75 +418,96 @@ export class NestedChatWorkspaceControls extends Disposable {
 	 */
 	renderFolderPicker(row: HTMLElement, hoverDelegate?: IHoverDelegate): void {
 		this._folderRenderStore.clear();
-		const slot = dom.append(row, dom.$('.sessions-chat-picker-slot.sessions-workspace-category-picker-slot.sessions-workspace-picker-trigger.nested-chat-folder-picker'));
+		const slot = dom.append(
+			row,
+			dom.$('.sessions-chat-picker-slot.sessions-workspace-category-picker-slot.sessions-workspace-picker-trigger.nested-chat-folder-picker')
+		);
 		this._folderRenderStore.add(toDisposable(() => slot.remove()));
 		let tooltip = '';
 		// Hosted like New Session's pickers: in a toolbar that provides the activation, keyboard and hover.
-		const { trigger } = createSessionPickerToolbar(this._folderRenderStore, slot, this._instantiationService,
-			'sessions.nestedChatFolderPicker', localize('nestedChat.folder.pickerAction', "Pick Folder for the Nested Session"),
-			() => this._showFolderPicker(this._folderTrigger!), hoverDelegate ?? this._folderRenderStore.add(createInstantHoverDelegate()), () => tooltip);
+		const { trigger } = createSessionPickerToolbar(
+			this._folderRenderStore,
+			slot,
+			this._instantiationService,
+			'sessions.nestedChatFolderPicker',
+			localize('nestedChat.folder.pickerAction', 'Pick Folder for the Nested Session'),
+			() => this._showFolderPicker(this._folderTrigger!),
+			hoverDelegate ?? this._folderRenderStore.add(createInstantHoverDelegate()),
+			() => tooltip
+		);
 		this._folderTrigger = trigger;
 		trigger.classList.add('selected');
 		this._folderSlot = slot;
-		this._folderRenderStore.add(toDisposable(() => {
-			this._folderTrigger = undefined;
-			this._folderSlot = undefined;
-		}));
-		const platformObserver = this._folderRenderStore.add(new dom.DisposableResizeObserver(
-			'NestedChatWorkspaceControls.chatPetPlatform',
-			() => this._onDidChangeChatPetPlatform.fire(),
-			dom.getWindow(trigger),
-		));
+		this._folderRenderStore.add(
+			toDisposable(() => {
+				this._folderTrigger = undefined;
+				this._folderSlot = undefined;
+			})
+		);
+		const platformObserver = this._folderRenderStore.add(
+			new dom.DisposableResizeObserver(
+				'NestedChatWorkspaceControls.chatPetPlatform',
+				() => this._onDidChangeChatPetPlatform.fire(),
+				dom.getWindow(trigger)
+			)
+		);
 		this._folderRenderStore.add(platformObserver.observe(trigger));
 
-		this._folderRenderStore.add(autorun(reader => {
-			const support = this._host.support.read(reader);
-			const folder = this._folder.read(reader);
-			slot.hidden = !support || !folder;
-			if (!support || !folder) {
-				return;
-			}
-			// More than one folder can be picked exactly when the agent gives a chat a folder of its own.
-			const canOpen = support.multipleFolders;
-			dom.clearNode(trigger);
-			const mark = getNestedChatFolderMark(support, folder, this._host.describeNoWorkspace().icon);
-			const workspace = this._getChoiceWorkspace(support, folder, reader);
-			dom.append(trigger, renderIcon(workspace?.icon ?? mark.icon)).setAttribute('aria-hidden', 'true');
-			const folderLabel = workspace?.label ?? this._getFolderLabel(folder);
-			dom.append(trigger, dom.$('span.sessions-chat-dropdown-label')).textContent = folderLabel;
-			const label = mark.worktreeNote ? localize('nestedChat.folder.labelWithWorktree', "{0}, {1}", folderLabel, mark.worktreeNote) : folderLabel;
-			if (canOpen) {
-				const chevron = dom.append(trigger, renderIcon(Codicon.chevronDownCompact));
-				chevron.classList.add('sessions-chat-dropdown-chevron');
-				chevron.setAttribute('aria-hidden', 'true');
-			}
-			trigger.tabIndex = canOpen ? 0 : -1;
-			// Says why "No workspace" is preselected when the session's folder is gone.
-			const missingNote = canOpen && folder.kind === 'scratch' && support.sessionFolder && this._sessionFolderMissing.read(reader)
-				? localize('nestedChat.folder.sessionFolderMissing', "The session's folder {0} no longer exists.", this._labelService.getUriBasenameLabel(support.sessionFolder))
-				: undefined;
-			if (canOpen) {
-				tooltip = missingNote ? localize('nestedChat.folder.titleWithNote', "{0}. {1}", label, missingNote) : label;
-				trigger.setAttribute('role', 'button');
-				trigger.setAttribute('aria-haspopup', 'listbox');
-				trigger.setAttribute('aria-expanded', String(this._isOpen));
-				trigger.setAttribute('aria-label', localize('nestedChat.folder.ariaLabel', "Pick Folder for the Nested Session, {0}", label));
-			} else {
-				// The only choice: plain text rather than a control, read with its visible label.
-				const staticLabel = localize('nestedChat.folder.staticAriaLabel', "Folder for the Nested Session, {0}", label);
-				tooltip = staticLabel;
-				trigger.setAttribute('role', 'note');
-				trigger.setAttribute('aria-label', staticLabel);
-				trigger.removeAttribute('aria-haspopup');
-				trigger.removeAttribute('aria-expanded');
-			}
-			if (missingNote) {
-				trigger.setAttribute('aria-description', missingNote);
-			} else {
-				trigger.removeAttribute('aria-description');
-			}
-			slot.classList.toggle('disabled', !canOpen);
-		}));
+		this._folderRenderStore.add(
+			autorun(reader => {
+				const support = this._host.support.read(reader);
+				const folder = this._folder.read(reader);
+				slot.hidden = !support || !folder;
+				if (!support || !folder) {
+					return;
+				}
+				// More than one folder can be picked exactly when the agent gives a chat a folder of its own.
+				const canOpen = support.multipleFolders;
+				dom.clearNode(trigger);
+				const mark = getNestedChatFolderMark(support, folder, this._host.describeNoWorkspace().icon);
+				const workspace = this._getChoiceWorkspace(support, folder, reader);
+				dom.append(trigger, renderIcon(workspace?.icon ?? mark.icon)).setAttribute('aria-hidden', 'true');
+				const folderLabel = workspace?.label ?? this._getFolderLabel(folder);
+				dom.append(trigger, dom.$('span.sessions-chat-dropdown-label')).textContent = folderLabel;
+				const label = mark.worktreeNote ? localize('nestedChat.folder.labelWithWorktree', '{0}, {1}', folderLabel, mark.worktreeNote) : folderLabel;
+				if (canOpen) {
+					const chevron = dom.append(trigger, renderIcon(Codicon.chevronDownCompact));
+					chevron.classList.add('sessions-chat-dropdown-chevron');
+					chevron.setAttribute('aria-hidden', 'true');
+				}
+				trigger.tabIndex = canOpen ? 0 : -1;
+				// Says why "No workspace" is preselected when the session's folder is gone.
+				const missingNote =
+					canOpen && folder.kind === 'scratch' && support.sessionFolder && this._sessionFolderMissing.read(reader)
+						? localize(
+								'nestedChat.folder.sessionFolderMissing',
+								"The session's folder {0} no longer exists.",
+								this._labelService.getUriBasenameLabel(support.sessionFolder)
+							)
+						: undefined;
+				if (canOpen) {
+					tooltip = missingNote ? localize('nestedChat.folder.titleWithNote', '{0}. {1}', label, missingNote) : label;
+					trigger.setAttribute('role', 'button');
+					trigger.setAttribute('aria-haspopup', 'listbox');
+					trigger.setAttribute('aria-expanded', String(this._isOpen));
+					trigger.setAttribute('aria-label', localize('nestedChat.folder.ariaLabel', 'Pick Folder for the Nested Session, {0}', label));
+				} else {
+					// The only choice: plain text rather than a control, read with its visible label.
+					const staticLabel = localize('nestedChat.folder.staticAriaLabel', 'Folder for the Nested Session, {0}', label);
+					tooltip = staticLabel;
+					trigger.setAttribute('role', 'note');
+					trigger.setAttribute('aria-label', staticLabel);
+					trigger.removeAttribute('aria-haspopup');
+					trigger.removeAttribute('aria-expanded');
+				}
+				if (missingNote) {
+					trigger.setAttribute('aria-description', missingNote);
+				} else {
+					trigger.removeAttribute('aria-description');
+				}
+				slot.classList.toggle('disabled', !canOpen);
+			})
+		);
 	}
 
 	/** Elements the chat pet can stand on, like the New Session workspace picker. */
@@ -470,43 +526,49 @@ export class NestedChatWorkspaceControls extends Disposable {
 		store.add(toDisposable(() => element.remove()));
 		hoverDelegate ??= store.add(createInstantHoverDelegate());
 
-		const isolationPicker = store.add(this._instantiationService.createInstance(IsolationPicker, {
-			user: 'NestedChatIsolationPicker',
-			hoverDelegate,
-			onSelect: isolation => this._setWorktree(isolation === 'worktree'),
-		}));
+		const isolationPicker = store.add(
+			this._instantiationService.createInstance(IsolationPicker, {
+				user: 'NestedChatIsolationPicker',
+				hoverDelegate,
+				onSelect: isolation => this._setWorktree(isolation === 'worktree')
+			})
+		);
 		isolationPicker.render(element);
 
 		const separator = dom.append(element, dom.$('span.nested-chat-repository-separator'));
 		separator.setAttribute('aria-hidden', 'true');
 		const branchSlot = dom.append(element, dom.$('.nested-chat-branch-picker'));
-		const branchPicker = store.add(this._instantiationService.createInstance(BranchPicker, {
-			user: 'NestedChatBranchPicker',
-			hoverDelegate,
-			onSelectBranch: branch => this._branch.set(branch, undefined),
-			onRetry: () => this._loadBranches(),
-		}));
+		const branchPicker = store.add(
+			this._instantiationService.createInstance(BranchPicker, {
+				user: 'NestedChatBranchPicker',
+				hoverDelegate,
+				onSelectBranch: branch => this._branch.set(branch, undefined),
+				onRetry: () => this._loadBranches()
+			})
+		);
 		branchPicker.render(branchSlot);
 
-		store.add(autorun(reader => {
-			const offersWorktree = this.offersWorktree.read(reader);
-			const worktree = offersWorktree && this._worktree.read(reader);
-			const branch = this._branch.read(reader);
-			const branches = this._branches.read(reader);
-			element.hidden = !offersWorktree;
-			isolationPicker.update(worktree ? 'worktree' : 'folder');
-			separator.hidden = !worktree;
-			branchSlot.hidden = !worktree;
-			const state: IBranchPickerState = {
-				label: branch ?? localize('nestedChat.branch.default', "Default Branch"),
-				branches: Array.isArray(branches) ? branches.map(name => ({ name, selected: name === branch })) : [],
-				status: branches === 'loading' ? 'loading' : branches === 'error' ? 'error' : branches.length ? 'ready' : 'empty',
-				canOpen: worktree,
-				// Like the New Session branch picker, which shows no chevron.
-				showChevron: false,
-			};
-			branchPicker.update(state);
-		}));
+		store.add(
+			autorun(reader => {
+				const offersWorktree = this.offersWorktree.read(reader);
+				const worktree = offersWorktree && this._worktree.read(reader);
+				const branch = this._branch.read(reader);
+				const branches = this._branches.read(reader);
+				element.hidden = !offersWorktree;
+				isolationPicker.update(worktree ? 'worktree' : 'folder');
+				separator.hidden = !worktree;
+				branchSlot.hidden = !worktree;
+				const state: IBranchPickerState = {
+					label: branch ?? localize('nestedChat.branch.default', 'Default Branch'),
+					branches: Array.isArray(branches) ? branches.map(name => ({ name, selected: name === branch })) : [],
+					status: branches === 'loading' ? 'loading' : branches === 'error' ? 'error' : branches.length ? 'ready' : 'empty',
+					canOpen: worktree,
+					// Like the New Session branch picker, which shows no chevron.
+					showChevron: false
+				};
+				branchPicker.update(state);
+			})
+		);
 		return { visible: this.offersWorktree, dispose: () => store.dispose() };
 	}
 
@@ -518,9 +580,7 @@ export class NestedChatWorkspaceControls extends Disposable {
 	}
 
 	private _getFolderLabel(choice: NestedChatFolderChoice): string {
-		return choice.kind === 'scratch'
-			? this._host.describeNoWorkspace().label
-			: this._labelService.getUriBasenameLabel(choice.folder);
+		return choice.kind === 'scratch' ? this._host.describeNoWorkspace().label : this._labelService.getUriBasenameLabel(choice.folder);
 	}
 
 	private _showFolderPicker(anchor: HTMLElement): void {
@@ -536,8 +596,13 @@ export class NestedChatWorkspaceControls extends Disposable {
 		const items: IActionListItem<FolderPickerItem>[] = options.choices.map(choice => ({
 			kind: ActionListItemKind.Action,
 			...this._describeChoice(support, choice),
-			group: { title: '', icon: this._getChoiceWorkspace(support, choice, undefined)?.icon ?? getNestedChatFolderMark(support, choice, this._host.describeNoWorkspace().icon).icon },
-			item: { kind: 'choice', choice, checked: isSameNestedChatFolder(choice, current) },
+			group: {
+				title: '',
+				icon:
+					this._getChoiceWorkspace(support, choice, undefined)?.icon ??
+					getNestedChatFolderMark(support, choice, this._host.describeNoWorkspace().icon).icon
+			},
+			item: { kind: 'choice', choice, checked: isSameNestedChatFolder(choice, current) }
 		}));
 		if (options.browseActions.length || options.openFolder) {
 			items.push({ kind: ActionListItemKind.Separator, label: '' });
@@ -548,15 +613,15 @@ export class NestedChatWorkspaceControls extends Disposable {
 				label: action.label,
 				description: action.description,
 				group: { title: '', icon: action.icon },
-				item: { kind: 'browse', action },
+				item: { kind: 'browse', action }
 			});
 		}
 		if (options.openFolder) {
 			items.push({
 				kind: ActionListItemKind.Action,
-				label: localize('nestedChat.openFolder', "Open Folder..."),
+				label: localize('nestedChat.openFolder', 'Open Folder...'),
 				group: { title: '', icon: Codicon.folderOpened },
-				item: { kind: 'openFolder' },
+				item: { kind: 'openFolder' }
 			});
 		}
 		const delegate: IActionListDelegate<FolderPickerItem> = {
@@ -566,9 +631,8 @@ export class NestedChatWorkspaceControls extends Disposable {
 					this._select(item.choice);
 					return;
 				}
-				const picked = item.kind === 'openFolder'
-					? this._host.openLocalFolder()
-					: item.action.run().then(workspace => workspace?.folders[0]?.workingDirectory);
+				const picked =
+					item.kind === 'openFolder' ? this._host.openLocalFolder() : item.action.run().then(workspace => workspace?.folders[0]?.workingDirectory);
 				picked.then(folder => {
 					if (folder && !this._store.isDisposed) {
 						this._select({ kind: 'folder', folder });
@@ -581,13 +645,23 @@ export class NestedChatWorkspaceControls extends Disposable {
 				if (anchor.isConnected) {
 					anchor.focus();
 				}
-			},
+			}
 		};
 		this._isOpen = true;
 		anchor.setAttribute('aria-expanded', 'true');
-		this._actionWidgetService.show('NestedChatFolderPicker', false, items, delegate, anchor, undefined, [], {
-			getWidgetAriaLabel: () => localize('nestedChat.folderPicker.ariaLabel', "Nested Session Folder Picker"),
-		}, WORKSPACE_PICKER_LIST_OPTIONS);
+		this._actionWidgetService.show(
+			'NestedChatFolderPicker',
+			false,
+			items,
+			delegate,
+			anchor,
+			undefined,
+			[],
+			{
+				getWidgetAriaLabel: () => localize('nestedChat.folderPicker.ariaLabel', 'Nested Session Folder Picker')
+			},
+			WORKSPACE_PICKER_LIST_OPTIONS
+		);
 	}
 
 	private _describeChoice(support: INestedChatWorkspaceSupport, choice: NestedChatFolderChoice): INestedChatFolderLabel {
@@ -595,16 +669,23 @@ export class NestedChatWorkspaceControls extends Disposable {
 			return { label: this._getFolderLabel(choice), description: this._host.describeNoWorkspace().description };
 		}
 		const worktreeNote = getNestedChatFolderMark(support, choice, this._host.describeNoWorkspace().icon).worktreeNote;
-		const described = this._getChoiceWorkspace(support, choice, undefined) ?? this._host.describeFolder(choice.folder) ?? {
-			label: this._getFolderLabel(choice),
-			description: this._labelService.getUriLabel(dirname(choice.folder), { relative: false }),
-		};
+		const described = this._getChoiceWorkspace(support, choice, undefined) ??
+			this._host.describeFolder(choice.folder) ?? {
+				label: this._getFolderLabel(choice),
+				description: this._labelService.getUriLabel(dirname(choice.folder), { relative: false })
+			};
 		return worktreeNote ? { label: described.label, description: worktreeNote } : { label: described.label, description: described.description };
 	}
 
 	/** The workspace that `choice` stands for: the session's, for the session folder of a session created in a workspace. */
-	private _getChoiceWorkspace(support: INestedChatWorkspaceSupport, choice: NestedChatFolderChoice, reader: IReader | undefined): INestedChatSessionWorkspace | undefined {
-		return choice.kind === 'folder' && support.sessionFolder && isEqual(choice.folder, support.sessionFolder) ? this._host.sessionWorkspace?.read(reader) : undefined;
+	private _getChoiceWorkspace(
+		support: INestedChatWorkspaceSupport,
+		choice: NestedChatFolderChoice,
+		reader: IReader | undefined
+	): INestedChatSessionWorkspace | undefined {
+		return choice.kind === 'folder' && support.sessionFolder && isEqual(choice.folder, support.sessionFolder)
+			? this._host.sessionWorkspace?.read(reader)
+			: undefined;
 	}
 }
 

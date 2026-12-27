@@ -42,7 +42,19 @@ suite('CommentReply', () => {
 	 * Creates a reply whose comment editor has an Upload File action, which runs `runEditorAction`.
 	 * `beforeInitialized` is called with the reply before it is initialized.
 	 */
-	async function createReply(hasExistingComments = true, options?: { focus?: boolean; commentController?: ICommentController; floating?: boolean; fontSize?: number; rendered?: boolean; runEditorAction?: () => Promise<void>; pendingComment?: PendingComment; beforeInitialized?: (reply: CommentReply<IRange>) => void }) {
+	async function createReply(
+		hasExistingComments = true,
+		options?: {
+			focus?: boolean;
+			commentController?: ICommentController;
+			floating?: boolean;
+			fontSize?: number;
+			rendered?: boolean;
+			runEditorAction?: () => Promise<void>;
+			pendingComment?: PendingComment;
+			beforeInitialized?: (reply: CommentReply<IRange>) => void;
+		}
+	) {
 		const instantiationService = createCodeEditorServices(store);
 		const model = store.add(createTextModel(''));
 		let editor: ICodeEditor;
@@ -50,14 +62,26 @@ suite('CommentReply', () => {
 		if (options?.rendered) {
 			const container = dom.append(mainWindow.document.body, dom.$('.monaco-workbench'));
 			store.add(toDisposable(() => container.remove()));
-			editor = store.add(instantiationService.createInstance(CodeEditorWidget, container, {
-				dimension: { width: 200, height: 200 }, fontSize: options.fontSize, wordWrap: 'on', scrollBeyondLastLine: false,
-			}, { contributions: [] }));
+			editor = store.add(
+				instantiationService.createInstance(
+					CodeEditorWidget,
+					container,
+					{
+						dimension: { width: 200, height: 200 },
+						fontSize: options.fontSize,
+						wordWrap: 'on',
+						scrollBeyondLastLine: false
+					},
+					{ contributions: [] }
+				)
+			);
 			editor.setModel(model);
 			editorDomNode = editor.getDomNode()!;
 		} else {
 			// Like the real comment editor, the editor of a reply that is checked before it is initialized has no model until then.
-			editor = store.add(instantiateTestCodeEditor(instantiationService, options?.beforeInitialized ? null : model, { fontSize: options?.fontSize ?? 14 }));
+			editor = store.add(
+				instantiateTestCodeEditor(instantiationService, options?.beforeInitialized ? null : model, { fontSize: options?.fontSize ?? 14 })
+			);
 			// Like a real editor, the editor reports losing focus when focus leaves its DOM node.
 			editorDomNode = dom.$('div');
 			sinon.stub(editor, 'getDomNode').returns(editorDomNode);
@@ -69,41 +93,68 @@ suite('CommentReply', () => {
 		instantiationService.stubInstance<ICodeEditor>(SimpleCommentEditor, editor);
 		instantiationService.stub(ITextModelService, {
 			createModelReference: async () => ({
-				object: new class extends mock<IResolvedTextEditorModel>() {
+				object: new (class extends mock<IResolvedTextEditorModel>() {
 					override readonly textEditorModel = model;
-				},
-				dispose: () => { }
+				})(),
+				dispose: () => {}
 			})
 		});
 		const actions: string[] = [];
 		instantiationService.stub(ICommentService, {
 			getCommentController: () => options?.commentController,
-			setActiveEditingCommentThread: () => { },
-			setActiveCommentAndThread: async () => { },
-			logCommentAction: (uniqueOwner, action, commentCount) => { actions.push(`${uniqueOwner}:${action}:${commentCount}`); },
-		});
-		instantiationService.stub(ICommandService, { executeCommand: async () => { await options?.runEditorAction?.(); } });
-		const uploadAction = instantiationService.createInstance(MenuItemAction, { id: 'test.uploadFile', title: 'Upload File' }, undefined, undefined, undefined, undefined);
-		instantiationService.stub(IMenuService, new class extends TestMenuService {
-			override createMenu(id: MenuId, contextKeyService: IContextKeyService): IMenu {
-				const menu = super.createMenu(id, contextKeyService);
-				return id === MenuId.CommentEditorActions ? { ...menu, getActions: () => [['inline', [uploadAction]]] } : menu;
+			setActiveEditingCommentThread: () => {},
+			setActiveCommentAndThread: async () => {},
+			logCommentAction: (uniqueOwner, action, commentCount) => {
+				actions.push(`${uniqueOwner}:${action}:${commentCount}`);
 			}
 		});
+		instantiationService.stub(ICommandService, {
+			executeCommand: async () => {
+				await options?.runEditorAction?.();
+			}
+		});
+		const uploadAction = instantiationService.createInstance(
+			MenuItemAction,
+			{ id: 'test.uploadFile', title: 'Upload File' },
+			undefined,
+			undefined,
+			undefined,
+			undefined
+		);
+		instantiationService.stub(
+			IMenuService,
+			new (class extends TestMenuService {
+				override createMenu(id: MenuId, contextKeyService: IContextKeyService): IMenu {
+					const menu = super.createMenu(id, contextKeyService);
+					return id === MenuId.CommentEditorActions ? { ...menu, getActions: () => [['inline', [uploadAction]]] } : menu;
+				}
+			})()
+		);
 		instantiationService.stub(IContextMenuService, {});
-		const thread = new class extends mock<CommentThread<IRange>>() {
+		const thread = new (class extends mock<CommentThread<IRange>>() {
 			override comments: ReadonlyArray<Comment> | undefined = hasExistingComments ? [existingComment] : [];
 			override readonly canReply = true;
 			override readonly onDidChangeInput = onDidChangeInput.event;
-		};
+		})();
 		const container = dom.$('div');
 		container.classList.toggle('comment-thread-floating-widget', !!options?.floating);
-		const reply = store.add(instantiationService.createInstance(
-			CommentReply<IRange>, 'test', container, { getLayoutInfo: () => ({ height: 500 }) },
-			thread, instantiationService, instantiationService.get(IContextKeyService),
-			store.add(instantiationService.createInstance(CommentMenus)), undefined, options?.pendingComment,
-			{ submitComment: async () => { }, collapse: () => { } }, !!options?.focus, null
-		));
+		const reply = store.add(
+			instantiationService.createInstance(
+				CommentReply<IRange>,
+				'test',
+				container,
+				{ getLayoutInfo: () => ({ height: 500 }) },
+				thread,
+				instantiationService,
+				instantiationService.get(IContextKeyService),
+				store.add(instantiationService.createInstance(CommentMenus)),
+				undefined,
+				options?.pendingComment,
+				{ submitComment: async () => {}, collapse: () => {} },
+				!!options?.focus,
+				null
+			)
+		);
 		options?.beforeInitialized?.(reply);
 		await reply.whenInitialized;
 		if (!options?.rendered) {
@@ -131,27 +182,30 @@ suite('CommentReply', () => {
 		const editor = reply.commentEditor;
 		const options = editor.getRawOptions();
 
-		assert.deepStrictEqual({
-			fontFamily: options.fontFamily,
-			fontSize: editor.getOption(EditorOption.fontSize),
-			lineHeightFitsText: editor.getOption(EditorOption.lineHeight) >= editor.getOption(EditorOption.fontSize),
-			wrappingStrategy: options.wrappingStrategy,
-			padding: editor.getOption(EditorOption.padding),
-			scrollbar: editor.getRawOptions().scrollbar?.vertical,
-			overviewLanes: editor.getOption(EditorOption.overviewRulerLanes),
-			hideCursor: editor.getOption(EditorOption.hideCursorInOverviewRuler),
-			text: editor.getValue(),
-		}, {
-			fontFamily: DEFAULT_FONT_FAMILY,
-			fontSize: 24,
-			lineHeightFitsText: true,
-			wrappingStrategy: 'advanced',
-			padding: { top: 4, bottom: 4 },
-			scrollbar: 'auto',
-			overviewLanes: 0,
-			hideCursor: true,
-			text: 'A reply\nwith multiple lines',
-		});
+		assert.deepStrictEqual(
+			{
+				fontFamily: options.fontFamily,
+				fontSize: editor.getOption(EditorOption.fontSize),
+				lineHeightFitsText: editor.getOption(EditorOption.lineHeight) >= editor.getOption(EditorOption.fontSize),
+				wrappingStrategy: options.wrappingStrategy,
+				padding: editor.getOption(EditorOption.padding),
+				scrollbar: editor.getRawOptions().scrollbar?.vertical,
+				overviewLanes: editor.getOption(EditorOption.overviewRulerLanes),
+				hideCursor: editor.getOption(EditorOption.hideCursorInOverviewRuler),
+				text: editor.getValue()
+			},
+			{
+				fontFamily: DEFAULT_FONT_FAMILY,
+				fontSize: 24,
+				lineHeightFitsText: true,
+				wrappingStrategy: 'advanced',
+				padding: { top: 4, bottom: 4 },
+				scrollbar: 'auto',
+				overviewLanes: 0,
+				hideCursor: true,
+				text: 'A reply\nwith multiple lines'
+			}
+		);
 	});
 
 	test('wraps wide proportional text within the reply editor', async () => {
@@ -167,10 +221,13 @@ suite('CommentReply', () => {
 			return range.getBoundingClientRect().width;
 		});
 
-		assert.deepStrictEqual({
-			wrapped: widths.length > 1,
-			fits: widths.every(width => width <= editor.getLayoutInfo().contentWidth + 1),
-		}, { wrapped: true, fits: true });
+		assert.deepStrictEqual(
+			{
+				wrapped: widths.length > 1,
+				fits: widths.every(width => width <= editor.getLayoutInfo().contentWidth + 1)
+			},
+			{ wrapped: true, fits: true }
+		);
 	});
 
 	test('sizes floating replies to include padding while growing and shrinking', async () => {
@@ -188,10 +245,13 @@ suite('CommentReply', () => {
 		const padding = editor.getOption(EditorOption.padding);
 		const height = (lines: number) => Math.min(410, Math.max(90, lines * lineHeight + padding.top + padding.bottom));
 
-		assert.deepStrictEqual({ heights, overflows }, {
-			heights: [height(1), height(5), height(6), height(40), height(5), height(1)],
-			overflows: [false, false, false, true, false, false],
-		});
+		assert.deepStrictEqual(
+			{ heights, overflows },
+			{
+				heights: [height(1), height(5), height(6), height(40), height(5), height(1)],
+				overflows: [false, false, false, true, false, false]
+			}
+		);
 	});
 
 	test('grows a floating reply no taller than its thread has room for, and then scrolls it to its cursor', async () => {
@@ -205,18 +265,28 @@ suite('CommentReply', () => {
 		const limited = { height: editor.getLayoutInfo().height, revealsCursor: editor.getScrollTop() > 0 };
 		reply.limitEditorHeight(20);
 
-		assert.deepStrictEqual({ unlimited, limited, belowMinimum: editor.getLayoutInfo().height }, {
-			unlimited: { height: 410, revealsCursor: false },
-			limited: { height: 200, revealsCursor: true },
-			belowMinimum: 90,
-		});
+		assert.deepStrictEqual(
+			{ unlimited, limited, belowMinimum: editor.getLayoutInfo().height },
+			{
+				unlimited: { height: 410, revealsCursor: false },
+				limited: { height: 200, revealsCursor: true },
+				belowMinimum: 90
+			}
+		);
 	});
 
 	test('keeps the editor height before its model is initialized', () => {
 		const instantiationService = createCodeEditorServices(store);
-		const editor = store.add(instantiationService.createInstance(CodeEditorWidget, dom.$('div'), {
-			padding: { top: 4, bottom: 4 },
-		}, { contributions: [] }));
+		const editor = store.add(
+			instantiationService.createInstance(
+				CodeEditorWidget,
+				dom.$('div'),
+				{
+					padding: { top: 4, bottom: 4 }
+				},
+				{ contributions: [] }
+			)
+		);
 
 		assert.strictEqual(calculateEditorHeight({ getLayoutInfo: () => ({ height: 500 }) }, editor, 90), 90);
 	});
@@ -245,18 +315,24 @@ suite('CommentReply', () => {
 		model.setValue('Draft reply');
 		await moveFocus(editorDomNode, undefined);
 
-		assert.deepStrictEqual({
-			expanded: container.querySelector('.comment-form-container')!.classList.contains('expand'),
-			value: model.getValue()
-		}, { expanded: true, value: 'Draft reply' });
+		assert.deepStrictEqual(
+			{
+				expanded: container.querySelector('.comment-form-container')!.classList.contains('expand'),
+				value: model.getValue()
+			},
+			{ expanded: true, value: 'Draft reply' }
+		);
 	});
 
 	test('reports the comment it is restored with as being written before it is initialized', async () => {
 		const pendingComment: PendingComment = { body: 'A draft\n\nwith more paragraphs', cursor: new Position(3, 21) };
 		let beforeInitialized: PendingComment | undefined;
-		const { reply } = await createReply(false, { pendingComment, beforeInitialized: reply => beforeInitialized = reply.getPendingComment() });
+		const { reply } = await createReply(false, { pendingComment, beforeInitialized: reply => (beforeInitialized = reply.getPendingComment()) });
 
-		assert.deepStrictEqual({ beforeInitialized, afterInitialized: reply.getPendingComment() }, { beforeInitialized: pendingComment, afterInitialized: pendingComment });
+		assert.deepStrictEqual(
+			{ beforeInitialized, afterInitialized: reply.getPendingComment() },
+			{ beforeInitialized: pendingComment, afterInitialized: pendingComment }
+		);
 	});
 
 	test('reports no comment as being written once it is disposed, even the one it was restored with', async () => {
@@ -305,10 +381,13 @@ suite('CommentReply', () => {
 		model.setValue('Draft reply');
 		onDidChangeInput.fire({ uri: model.uri, value: '' });
 
-		assert.deepStrictEqual({
-			expanded: container.querySelector('.comment-form-container')!.classList.contains('expand'),
-			value: model.getValue()
-		}, { expanded: false, value: '' });
+		assert.deepStrictEqual(
+			{
+				expanded: container.querySelector('.comment-form-container')!.classList.contains('expand'),
+				value: model.getValue()
+			},
+			{ expanded: false, value: '' }
+		);
 	});
 
 	test('keeps an empty new thread expanded on blur and when the input is cleared', async () => {
@@ -324,11 +403,14 @@ suite('CommentReply', () => {
 		onDidChangeInput.fire({ uri: model.uri, value: '' });
 		expanded.push(formContainer.classList.contains('expand'));
 
-		assert.deepStrictEqual({
-			expanded,
-			hasReplyButton: !!container.querySelector('.review-thread-reply-button'),
-			value: model.getValue()
-		}, { expanded: [true, true, true], hasReplyButton: true, value: '' });
+		assert.deepStrictEqual(
+			{
+				expanded,
+				hasReplyButton: !!container.querySelector('.review-thread-reply-button'),
+				value: model.getValue()
+			},
+			{ expanded: [true, true, true], hasReplyButton: true, value: '' }
+		);
 	});
 
 	test('collapses an untouched reply area when a new thread receives its first comments', async () => {
@@ -339,11 +421,14 @@ suite('CommentReply', () => {
 		reply.updateCommentThread(thread);
 		expanded.push(formContainer.classList.contains('expand'));
 
-		assert.deepStrictEqual({
-			expanded,
-			hasReplyButton: !!container.querySelector('.review-thread-reply-button'),
-			value: model.getValue()
-		}, { expanded: [true, false], hasReplyButton: true, value: '' });
+		assert.deepStrictEqual(
+			{
+				expanded,
+				hasReplyButton: !!container.querySelector('.review-thread-reply-button'),
+				value: model.getValue()
+			},
+			{ expanded: [true, false], hasReplyButton: true, value: '' }
+		);
 	});
 
 	test('keeps a draft expanded when a new thread receives its first comments', async () => {
@@ -352,16 +437,19 @@ suite('CommentReply', () => {
 		thread.comments = [existingComment];
 		reply.updateCommentThread(thread);
 
-		assert.deepStrictEqual({
-			expanded: container.querySelector('.comment-form-container')!.classList.contains('expand'),
-			value: model.getValue()
-		}, { expanded: true, value: 'Draft comment' });
+		assert.deepStrictEqual(
+			{
+				expanded: container.querySelector('.comment-form-container')!.classList.contains('expand'),
+				value: model.getValue()
+			},
+			{ expanded: true, value: 'Draft comment' }
+		);
 	});
 
 	test('takes no other input while an action of its form runs', async () => {
 		const submission = new DeferredPromise<void>();
 		const submissions: string[] = [];
-		const commentController = new class extends mock<ICommentController>() {
+		const commentController = new (class extends mock<ICommentController>() {
 			override readonly id = 'test';
 			override getSubmitCommentThreadLabel() {
 				return 'Submit';
@@ -370,14 +458,14 @@ suite('CommentReply', () => {
 				submissions.push(body);
 				return submission.p;
 			}
-		};
+		})();
 		const { reply, container, model, editor } = await createReply(false, { commentController });
 		const button = container.querySelector<HTMLElement>('.other-actions .monaco-button')!;
 		const getState = () => ({
 			submissions: [...submissions],
 			isButtonDisabled: button.getAttribute('aria-disabled') === 'true',
 			isReadOnly: editor.getOption(EditorOption.readOnly),
-			value: model.getValue(),
+			value: model.getValue()
 		});
 		model.setValue('Draft comment');
 		button.click();
@@ -390,16 +478,19 @@ suite('CommentReply', () => {
 		const afterwards = getState();
 		model.setValue('Next comment');
 
-		assert.deepStrictEqual({ whileRunning, afterwards, withNextComment: getState() }, {
-			whileRunning: { submissions: ['Draft comment'], isButtonDisabled: true, isReadOnly: true, value: 'Draft comment' },
-			afterwards: { submissions: ['Draft comment'], isButtonDisabled: true, isReadOnly: false, value: '' },
-			withNextComment: { submissions: ['Draft comment'], isButtonDisabled: false, isReadOnly: false, value: 'Next comment' },
-		});
+		assert.deepStrictEqual(
+			{ whileRunning, afterwards, withNextComment: getState() },
+			{
+				whileRunning: { submissions: ['Draft comment'], isButtonDisabled: true, isReadOnly: true, value: 'Draft comment' },
+				afterwards: { submissions: ['Draft comment'], isButtonDisabled: true, isReadOnly: false, value: '' },
+				withNextComment: { submissions: ['Draft comment'], isButtonDisabled: false, isReadOnly: false, value: 'Next comment' }
+			}
+		);
 	});
 
 	test('logs a comment once it is submitted, with the number of comments it replies to, and not one that fails', async () => {
 		let submission = new DeferredPromise<void>();
-		const commentController = new class extends mock<ICommentController>() {
+		const commentController = new (class extends mock<ICommentController>() {
 			override readonly id = 'test';
 			override getSubmitCommentThreadLabel() {
 				return 'Submit';
@@ -407,7 +498,7 @@ suite('CommentReply', () => {
 			override submitCommentThread() {
 				return submission.p;
 			}
-		};
+		})();
 		const { reply, model, actions } = await createReply(true, { commentController });
 		model.setValue('A reply');
 		const submitted = reply.submitComment();
@@ -423,14 +514,17 @@ suite('CommentReply', () => {
 		submission.error(new Error('Failed'));
 		await assert.rejects(failed);
 
-		assert.deepStrictEqual({ whileSubmitting, afterSubmitting, afterFailing: actions }, {
-			whileSubmitting: [],
-			afterSubmitting: ['test:submit:1'],
-			afterFailing: ['test:submit:1'],
-		});
+		assert.deepStrictEqual(
+			{ whileSubmitting, afterSubmitting, afterFailing: actions },
+			{
+				whileSubmitting: [],
+				afterSubmitting: ['test:submit:1'],
+				afterFailing: ['test:submit:1']
+			}
+		);
 	});
 
-	test('sizes the editor to its form, or by the thread\'s width when the form is not rendered', async () => {
+	test(`sizes the editor to its form, or by the thread's width when the form is not rendered`, async () => {
 		const { reply, container, layout } = await createReply();
 		reply.layout(500);
 		const widths = [layout.lastCall.args[0]?.width];

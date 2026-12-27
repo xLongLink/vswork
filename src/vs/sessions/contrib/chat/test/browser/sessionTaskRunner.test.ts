@@ -13,12 +13,13 @@ function makeRunner(id: string, priority: number, canRun: (session: ISession) =>
 		id,
 		priority,
 		canRun,
-		runTask: async () => { /* no-op */ },
+		runTask: async () => {
+			/* no-op */
+		}
 	};
 }
 
 suite('SessionTaskRunnerRegistry', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const fakeSession = {} as ISession;

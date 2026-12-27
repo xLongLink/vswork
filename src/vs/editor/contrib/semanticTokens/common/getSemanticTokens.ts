@@ -7,7 +7,13 @@ import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { onUnexpectedExternalError } from '../../../../base/common/errors.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ITextModel } from '../../../common/model.js';
-import { DocumentSemanticTokensProvider, SemanticTokens, SemanticTokensEdits, SemanticTokensLegend, DocumentRangeSemanticTokensProvider } from '../../../common/languages.js';
+import {
+	DocumentSemanticTokensProvider,
+	SemanticTokens,
+	SemanticTokensEdits,
+	SemanticTokensLegend,
+	DocumentRangeSemanticTokensProvider
+} from '../../../common/languages.js';
 import { IModelService } from '../../../common/services/model.js';
 import { CommandsRegistry, ICommandService } from '../../../../platform/commands/common/commands.js';
 import { assertType } from '../../../../base/common/types.js';
@@ -18,7 +24,7 @@ import { LanguageFeatureRegistry } from '../../../common/languageFeatureRegistry
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 
 export function isSemanticTokens(v: SemanticTokens | SemanticTokensEdits): v is SemanticTokens {
-	return v && !!((<SemanticTokens>v).data);
+	return v && !!(<SemanticTokens>v).data;
 }
 
 export function isSemanticTokensEdits(v: SemanticTokens | SemanticTokensEdits): v is SemanticTokensEdits {
@@ -30,38 +36,49 @@ export class DocumentSemanticTokensResult {
 		public readonly provider: DocumentSemanticTokensProvider,
 		public readonly tokens: SemanticTokens | SemanticTokensEdits | null,
 		public readonly error: unknown
-	) { }
+	) {}
 }
 
 export function hasDocumentSemanticTokensProvider(registry: LanguageFeatureRegistry<DocumentSemanticTokensProvider>, model: ITextModel): boolean {
 	return registry.has(model);
 }
 
-function getDocumentSemanticTokensProviders(registry: LanguageFeatureRegistry<DocumentSemanticTokensProvider>, model: ITextModel): DocumentSemanticTokensProvider[] {
+function getDocumentSemanticTokensProviders(
+	registry: LanguageFeatureRegistry<DocumentSemanticTokensProvider>,
+	model: ITextModel
+): DocumentSemanticTokensProvider[] {
 	const groups = registry.orderedGroups(model);
-	return (groups.length > 0 ? groups[0] : []);
+	return groups.length > 0 ? groups[0] : [];
 }
 
-export async function getDocumentSemanticTokens(registry: LanguageFeatureRegistry<DocumentSemanticTokensProvider>, model: ITextModel, lastProvider: DocumentSemanticTokensProvider | null, lastResultId: string | null, token: CancellationToken): Promise<DocumentSemanticTokensResult | null> {
+export async function getDocumentSemanticTokens(
+	registry: LanguageFeatureRegistry<DocumentSemanticTokensProvider>,
+	model: ITextModel,
+	lastProvider: DocumentSemanticTokensProvider | null,
+	lastResultId: string | null,
+	token: CancellationToken
+): Promise<DocumentSemanticTokensResult | null> {
 	const providers = getDocumentSemanticTokensProviders(registry, model);
 
 	// Get tokens from all providers at the same time.
-	const results = await Promise.all(providers.map(async (provider) => {
-		let result: SemanticTokens | SemanticTokensEdits | null | undefined;
-		let error: unknown = null;
-		try {
-			result = await provider.provideDocumentSemanticTokens(model, (provider === lastProvider ? lastResultId : null), token);
-		} catch (err) {
-			error = err;
-			result = null;
-		}
+	const results = await Promise.all(
+		providers.map(async provider => {
+			let result: SemanticTokens | SemanticTokensEdits | null | undefined;
+			let error: unknown = null;
+			try {
+				result = await provider.provideDocumentSemanticTokens(model, provider === lastProvider ? lastResultId : null, token);
+			} catch (err) {
+				error = err;
+				result = null;
+			}
 
-		if (!result || (!isSemanticTokens(result) && !isSemanticTokensEdits(result))) {
-			result = null;
-		}
+			if (!result || (!isSemanticTokens(result) && !isSemanticTokensEdits(result))) {
+				result = null;
+			}
 
-		return new DocumentSemanticTokensResult(provider, result, error);
-	}));
+			return new DocumentSemanticTokensResult(provider, result, error);
+		})
+	);
 
 	// Try to return the first result with actual tokens or
 	// the first result which threw an error (!!)
@@ -82,46 +99,59 @@ export async function getDocumentSemanticTokens(registry: LanguageFeatureRegistr
 	return null;
 }
 
-function _getDocumentSemanticTokensProviderHighestGroup(registry: LanguageFeatureRegistry<DocumentSemanticTokensProvider>, model: ITextModel): DocumentSemanticTokensProvider[] | null {
+function _getDocumentSemanticTokensProviderHighestGroup(
+	registry: LanguageFeatureRegistry<DocumentSemanticTokensProvider>,
+	model: ITextModel
+): DocumentSemanticTokensProvider[] | null {
 	const result = registry.orderedGroups(model);
-	return (result.length > 0 ? result[0] : null);
+	return result.length > 0 ? result[0] : null;
 }
 
 class DocumentRangeSemanticTokensResult {
 	constructor(
 		public readonly provider: DocumentRangeSemanticTokensProvider,
-		public readonly tokens: SemanticTokens | null,
-	) { }
+		public readonly tokens: SemanticTokens | null
+	) {}
 }
 
 export function hasDocumentRangeSemanticTokensProvider(providers: LanguageFeatureRegistry<DocumentRangeSemanticTokensProvider>, model: ITextModel): boolean {
 	return providers.has(model);
 }
 
-function getDocumentRangeSemanticTokensProviders(providers: LanguageFeatureRegistry<DocumentRangeSemanticTokensProvider>, model: ITextModel): DocumentRangeSemanticTokensProvider[] {
+function getDocumentRangeSemanticTokensProviders(
+	providers: LanguageFeatureRegistry<DocumentRangeSemanticTokensProvider>,
+	model: ITextModel
+): DocumentRangeSemanticTokensProvider[] {
 	const groups = providers.orderedGroups(model);
-	return (groups.length > 0 ? groups[0] : []);
+	return groups.length > 0 ? groups[0] : [];
 }
 
-export async function getDocumentRangeSemanticTokens(registry: LanguageFeatureRegistry<DocumentRangeSemanticTokensProvider>, model: ITextModel, range: Range, token: CancellationToken): Promise<DocumentRangeSemanticTokensResult | null> {
+export async function getDocumentRangeSemanticTokens(
+	registry: LanguageFeatureRegistry<DocumentRangeSemanticTokensProvider>,
+	model: ITextModel,
+	range: Range,
+	token: CancellationToken
+): Promise<DocumentRangeSemanticTokensResult | null> {
 	const providers = getDocumentRangeSemanticTokensProviders(registry, model);
 
 	// Get tokens from all providers at the same time.
-	const results = await Promise.all(providers.map(async (provider) => {
-		let result: SemanticTokens | null | undefined;
-		try {
-			result = await provider.provideDocumentRangeSemanticTokens(model, range, token);
-		} catch (err) {
-			onUnexpectedExternalError(err);
-			result = null;
-		}
+	const results = await Promise.all(
+		providers.map(async provider => {
+			let result: SemanticTokens | null | undefined;
+			try {
+				result = await provider.provideDocumentRangeSemanticTokens(model, range, token);
+			} catch (err) {
+				onUnexpectedExternalError(err);
+				result = null;
+			}
 
-		if (!result || !isSemanticTokens(result)) {
-			result = null;
-		}
+			if (!result || !isSemanticTokens(result)) {
+				result = null;
+			}
 
-		return new DocumentRangeSemanticTokensResult(provider, result);
-	}));
+			return new DocumentRangeSemanticTokensResult(provider, result);
+		})
+	);
 
 	// Try to return the first result with actual tokens
 	for (const result of results) {
@@ -217,7 +247,9 @@ CommandsRegistry.registerCommand('_provideDocumentRangeSemanticTokensLegend', as
 		// if no range is provided, we cannot support multiple providers
 		// as we cannot fall back to the one which would give results
 		// => return the first legend for backwards compatibility and print a warning
-		console.warn(`provideDocumentRangeSemanticTokensLegend might be out-of-sync with provideDocumentRangeSemanticTokens unless a range argument is passed in`);
+		console.warn(
+			`provideDocumentRangeSemanticTokensLegend might be out-of-sync with provideDocumentRangeSemanticTokens unless a range argument is passed in`
+		);
 		return providers[0].getLegend();
 	}
 

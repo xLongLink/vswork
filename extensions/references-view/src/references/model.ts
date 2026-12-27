@@ -8,7 +8,6 @@ import { SymbolItemDragAndDrop, SymbolItemEditorHighlights, SymbolItemNavigation
 import { asResourceUrl, del, getPreviewChunks, tail } from '../utils';
 
 export class ReferencesTreeInput implements SymbolTreeInput<FileItem | ReferenceItem> {
-
 	readonly contextValue: string;
 
 	constructor(
@@ -21,12 +20,13 @@ export class ReferencesTreeInput implements SymbolTreeInput<FileItem | Reference
 	}
 
 	async resolve(): Promise<SymbolTreeModel<FileItem | ReferenceItem> | undefined> {
-
 		let model: ReferencesModel;
 		if (this._result) {
 			model = new ReferencesModel(this._result);
 		} else {
-			const resut = await Promise.resolve(vscode.commands.executeCommand<vscode.Location[] | vscode.LocationLink[]>(this._command, this.location.uri, this.location.range.start));
+			const resut = await Promise.resolve(
+				vscode.commands.executeCommand<vscode.Location[] | vscode.LocationLink[]>(this._command, this.location.uri, this.location.range.start)
+			);
 			model = new ReferencesModel(resut ?? []);
 		}
 
@@ -37,7 +37,9 @@ export class ReferencesTreeInput implements SymbolTreeInput<FileItem | Reference
 		const provider = new ReferencesTreeDataProvider(model);
 		return {
 			provider,
-			get message() { return model.message; },
+			get message() {
+				return model.message;
+			},
 			navigation: model,
 			highlights: model,
 			dnd: model,
@@ -52,8 +54,12 @@ export class ReferencesTreeInput implements SymbolTreeInput<FileItem | Reference
 	}
 }
 
-export class ReferencesModel implements SymbolItemNavigation<FileItem | ReferenceItem>, SymbolItemEditorHighlights<FileItem | ReferenceItem>, SymbolItemDragAndDrop<FileItem | ReferenceItem> {
-
+export class ReferencesModel
+	implements
+		SymbolItemNavigation<FileItem | ReferenceItem>,
+		SymbolItemEditorHighlights<FileItem | ReferenceItem>,
+		SymbolItemDragAndDrop<FileItem | ReferenceItem>
+{
 	private _onDidChange = new vscode.EventEmitter<FileItem | ReferenceItem | undefined>();
 	readonly onDidChangeTreeData = this._onDidChange.event;
 
@@ -62,9 +68,7 @@ export class ReferencesModel implements SymbolItemNavigation<FileItem | Referenc
 	constructor(locations: vscode.Location[] | vscode.LocationLink[]) {
 		let last: FileItem | undefined;
 		for (const item of locations.sort(ReferencesModel._compareLocations)) {
-			const loc = item instanceof vscode.Location
-				? item
-				: new vscode.Location(item.targetUri, item.targetRange);
+			const loc = item instanceof vscode.Location ? item : new vscode.Location(item.targetUri, item.targetRange);
 
 			if (!last || ReferencesModel._compareUriIgnoreFragment(last.uri, loc.uri) !== 0) {
 				last = new FileItem(loc.uri.with({ fragment: '' }), [], this);
@@ -125,13 +129,10 @@ export class ReferencesModel implements SymbolItemNavigation<FileItem | Referenc
 	}
 
 	location(item: FileItem | ReferenceItem) {
-		return item instanceof ReferenceItem
-			? item.location
-			: new vscode.Location(item.uri, item.references[0]?.location.range ?? new vscode.Position(0, 0));
+		return item instanceof ReferenceItem ? item.location : new vscode.Location(item.uri, item.references[0]?.location.range ?? new vscode.Position(0, 0));
 	}
 
 	nearest(uri: vscode.Uri, position: vscode.Position): FileItem | ReferenceItem | undefined {
-
 		if (this.items.length === 0) {
 			return;
 		}
@@ -191,7 +192,6 @@ export class ReferencesModel implements SymbolItemNavigation<FileItem | Referenc
 	}
 
 	private _move(item: FileItem | ReferenceItem, fwd: boolean): ReferenceItem | void {
-
 		const delta = fwd ? +1 : -1;
 
 		const _move = (item: FileItem): FileItem => {
@@ -257,7 +257,6 @@ export class ReferencesModel implements SymbolItemNavigation<FileItem | Referenc
 }
 
 class ReferencesTreeDataProvider implements vscode.TreeDataProvider<FileItem | ReferenceItem> {
-
 	private readonly _listener: vscode.Disposable;
 	private readonly _onDidChange = new vscode.EventEmitter<FileItem | ReferenceItem | undefined>();
 
@@ -281,7 +280,6 @@ class ReferencesTreeDataProvider implements vscode.TreeDataProvider<FileItem | R
 			result.iconPath = vscode.ThemeIcon.File;
 			result.collapsibleState = vscode.TreeItemCollapsibleState.Collapsed;
 			return result;
-
 		} else {
 			// references
 			const { range } = element.location;
@@ -299,10 +297,7 @@ class ReferencesTreeDataProvider implements vscode.TreeDataProvider<FileItem | R
 			result.command = {
 				command: 'vscode.open',
 				title: vscode.l10n.t('Open Reference'),
-				arguments: [
-					element.location.uri,
-					{ selection: range.with({ end: range.start }) } satisfies vscode.TextDocumentShowOptions
-				]
+				arguments: [element.location.uri, { selection: range.with({ end: range.start }) } satisfies vscode.TextDocumentShowOptions]
 			};
 			return result;
 		}
@@ -324,12 +319,11 @@ class ReferencesTreeDataProvider implements vscode.TreeDataProvider<FileItem | R
 }
 
 export class FileItem {
-
 	constructor(
 		readonly uri: vscode.Uri,
 		readonly references: Array<ReferenceItem>,
 		readonly model: ReferencesModel
-	) { }
+	) {}
 
 	// --- adapter
 
@@ -347,13 +341,12 @@ export class FileItem {
 }
 
 export class ReferenceItem {
-
 	private _document: Thenable<vscode.TextDocument> | undefined;
 
 	constructor(
 		readonly location: vscode.Location,
-		readonly file: FileItem,
-	) { }
+		readonly file: FileItem
+	) {}
 
 	async getDocument(warmUpNext?: boolean) {
 		if (!this._document) {

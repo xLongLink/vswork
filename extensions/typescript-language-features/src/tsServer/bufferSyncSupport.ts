@@ -22,10 +22,14 @@ type ScriptKind = 'TS' | 'TSX' | 'JS' | 'JSX';
 
 function mode2ScriptKind(mode: string): ScriptKind | undefined {
 	switch (mode) {
-		case languageModeIds.typescript: return 'TS';
-		case languageModeIds.typescriptreact: return 'TSX';
-		case languageModeIds.javascript: return 'JS';
-		case languageModeIds.javascriptreact: return 'JSX';
+		case languageModeIds.typescript:
+			return 'TS';
+		case languageModeIds.typescriptreact:
+			return 'TSX';
+		case languageModeIds.javascript:
+			return 'JS';
+		case languageModeIds.javascriptreact:
+			return 'JSX';
 	}
 	return undefined;
 }
@@ -33,40 +37,41 @@ function mode2ScriptKind(mode: string): ScriptKind | undefined {
 /**
  * In agent-managed workspaces only visible documents are synced, plus already synced documents with unsaved changes.
  */
-export function shouldSyncDocument<T>(
-	resource: vscode.Uri,
-	isAgentManaged: boolean,
-	visibleDocuments: ResourceMap<T>,
-	isSyncedAndDirty: boolean
-): boolean {
+export function shouldSyncDocument<T>(resource: vscode.Uri, isAgentManaged: boolean, visibleDocuments: ResourceMap<T>, isSyncedAndDirty: boolean): boolean {
 	return !isAgentManaged || isSyncedAndDirty || visibleDocuments.has(resource);
 }
 
-const enum BufferState { Initial, Open, Closed }
+const enum BufferState {
+	Initial,
+	Open,
+	Closed
+}
 
-const enum BufferOperationType { Close, Open, Change }
+const enum BufferOperationType {
+	Close,
+	Open,
+	Change
+}
 
 class CloseOperation {
 	readonly type = BufferOperationType.Close;
 	constructor(
 		public readonly args: string,
-		public readonly scriptKind: ScriptKind | undefined,
-	) { }
+		public readonly scriptKind: ScriptKind | undefined
+	) {}
 }
 
 class OpenOperation {
 	readonly type = BufferOperationType.Open;
 	constructor(
 		public readonly args: Proto.OpenRequestArgs,
-		public readonly scriptKind: ScriptKind | undefined,
-	) { }
+		public readonly scriptKind: ScriptKind | undefined
+	) {}
 }
 
 class ChangeOperation {
 	readonly type = BufferOperationType.Change;
-	constructor(
-		public readonly args: Proto.FileCodeEdits
-	) { }
+	constructor(public readonly args: Proto.FileCodeEdits) {}
 }
 
 type BufferOperation = CloseOperation | OpenOperation | ChangeOperation;
@@ -77,7 +82,6 @@ type BufferOperation = CloseOperation | OpenOperation | ChangeOperation;
  * If supported, batches together file changes. This allows the TS server to more efficiently process changes.
  */
 class BufferSynchronizer {
-
 	private readonly _pending: ResourceMap<BufferOperation>;
 
 	constructor(
@@ -106,14 +110,19 @@ class BufferSynchronizer {
 			return;
 		}
 
-		this.updatePending(resource, new ChangeOperation({
-			fileName: filepath,
-			textChanges: events.map((change): Proto.CodeEdit => ({
-				newText: change.text,
-				start: typeConverters.Position.toLocation(change.range.start),
-				end: typeConverters.Position.toLocation(change.range.end),
-			})).reverse(), // Send the edits end-of-document to start-of-document order
-		}));
+		this.updatePending(
+			resource,
+			new ChangeOperation({
+				fileName: filepath,
+				textChanges: events
+					.map((change): Proto.CodeEdit => ({
+						newText: change.text,
+						start: typeConverters.Position.toLocation(change.range.start),
+						end: typeConverters.Position.toLocation(change.range.end)
+					}))
+					.reverse() // Send the edits end-of-document to start-of-document order
+			})
+		);
 	}
 
 	public reset(): void {
@@ -135,9 +144,15 @@ class BufferSynchronizer {
 			const changedFiles: Proto.FileCodeEdits[] = [];
 			for (const change of this._pending.values()) {
 				switch (change.type) {
-					case BufferOperationType.Change: changedFiles.push(change.args); break;
-					case BufferOperationType.Open: openFiles.push(change.args); break;
-					case BufferOperationType.Close: closedFiles.push(change.args); break;
+					case BufferOperationType.Change:
+						changedFiles.push(change.args);
+						break;
+					case BufferOperationType.Open:
+						openFiles.push(change.args);
+						break;
+					case BufferOperationType.Close:
+						closedFiles.push(change.args);
+						break;
 				}
 			}
 			this.client.execute('updateOpen', { changedFiles, closedFiles, openFiles }, nulToken, { nonRecoverable: true });
@@ -170,21 +185,20 @@ class BufferSynchronizer {
 }
 
 class SyncedBuffer {
-
 	private state = BufferState.Initial;
 
 	constructor(
 		public readonly document: vscode.TextDocument,
 		public readonly filepath: string,
 		private readonly client: ITypeScriptServiceClient,
-		private readonly synchronizer: BufferSynchronizer,
-	) { }
+		private readonly synchronizer: BufferSynchronizer
+	) {}
 
 	public open(): void {
 		const args: Proto.OpenRequestArgs & { plugins?: string[] } = {
 			file: this.filepath,
 			fileContent: this.document.getText(),
-			projectRootPath: this.getProjectRootPath(this.document.uri),
+			projectRootPath: this.getProjectRootPath(this.document.uri)
 		};
 
 		const scriptKind = mode2ScriptKind(this.document.languageId);
@@ -192,8 +206,7 @@ class SyncedBuffer {
 			args.scriptKindName = scriptKind;
 		}
 
-		const tsPluginsForDocument = this.client.pluginManager.plugins
-			.filter(x => x.languages.indexOf(this.document.languageId) >= 0);
+		const tsPluginsForDocument = this.client.pluginManager.plugins.filter(x => x.languages.indexOf(this.document.languageId) >= 0);
 
 		if (tsPluginsForDocument.length) {
 			args.plugins = tsPluginsForDocument.map(plugin => plugin.name);
@@ -260,7 +273,6 @@ class SyncedBuffer {
 }
 
 class SyncedBufferMap extends ResourceMap<SyncedBuffer> {
-
 	public getForPath(filePath: string): SyncedBuffer | undefined {
 		return this.get(vscode.Uri.file(filePath));
 	}
@@ -285,12 +297,7 @@ class PendingDiagnostics extends ResourceMap<number> {
 }
 
 class GetErrRequest {
-
-	public static executeGetErrRequest(
-		client: ITypeScriptServiceClient,
-		files: ResourceMap<void | vscode.Range[]>,
-		onDone: () => void
-	) {
+	public static executeGetErrRequest(client: ITypeScriptServiceClient, files: ResourceMap<void | vscode.Range[]>, onDone: () => void) {
 		return new GetErrRequest(client, files, onDone);
 	}
 
@@ -309,9 +316,10 @@ class GetErrRequest {
 		}
 
 		const supportsSyntaxGetErr = this.client.apiVersion.gte(API.v440);
-		const fileEntries = Array.from(files.entries()).filter(entry => supportsSyntaxGetErr || client.hasCapabilityForResource(entry.resource, ClientCapability.Semantic));
-		const allFiles = coalesce(fileEntries
-			.map(entry => client.toTsFilePath(entry.resource)));
+		const fileEntries = Array.from(files.entries()).filter(
+			entry => supportsSyntaxGetErr || client.hasCapabilityForResource(entry.resource, ClientCapability.Semantic)
+		);
+		const allFiles = coalesce(fileEntries.map(entry => client.toTsFilePath(entry.resource)));
 
 		if (!allFiles.length) {
 			this._done = true;
@@ -322,12 +330,11 @@ class GetErrRequest {
 				// Note that geterrForProject is almost certainly not the api we want here as it ends up computing far
 				// too many diagnostics
 				request = client.executeAsync('geterrForProject', { delay: 0, file: allFiles[0] }, this._token.token);
-			}
-			else {
+			} else {
 				let requestFiles;
 				if (this.areRegionDiagnosticsEnabled()) {
-					requestFiles = coalesce(fileEntries
-						.map(entry => {
+					requestFiles = coalesce(
+						fileEntries.map(entry => {
 							const file = client.toTsFilePath(entry.resource);
 							const ranges = entry.value;
 							if (file && ranges) {
@@ -335,9 +342,9 @@ class GetErrRequest {
 							}
 
 							return file;
-						}));
-				}
-				else {
+						})
+					);
+				} else {
 					requestFiles = allFiles;
 				}
 				request = client.executeAsync('geterr', { delay: 0, files: requestFiles }, this._token.token);
@@ -380,11 +387,12 @@ class GetErrRequest {
 }
 
 class TabResourceTracker extends Disposable {
-
-	private readonly _onDidChange = this._register(new vscode.EventEmitter<{
-		readonly closed: Iterable<vscode.Uri>;
-		readonly opened: Iterable<vscode.Uri>;
-	}>());
+	private readonly _onDidChange = this._register(
+		new vscode.EventEmitter<{
+			readonly closed: Iterable<vscode.Uri>;
+			readonly opened: Iterable<vscode.Uri>;
+		}>()
+	);
 	public readonly onDidChange = this._onDidChange.event;
 
 	private readonly _tabResources: ResourceMap<{ readonly tabs: Set<vscode.Tab> }>;
@@ -393,7 +401,7 @@ class TabResourceTracker extends Disposable {
 		normalizePath: (resource: vscode.Uri) => string | undefined,
 		config: {
 			readonly onCaseInsensitiveFileSystem: boolean;
-		},
+		}
 	) {
 		super();
 
@@ -405,19 +413,20 @@ class TabResourceTracker extends Disposable {
 			}
 		}
 
-		this._register(vscode.window.tabGroups.onDidChangeTabs(e => {
-			const closed = e.closed.flatMap(tab => this.delete(tab));
-			const opened = e.opened.flatMap(tab => this.add(tab));
-			if (closed.length || opened.length) {
-				this._onDidChange.fire({ closed, opened });
-			}
-		}));
+		this._register(
+			vscode.window.tabGroups.onDidChangeTabs(e => {
+				const closed = e.closed.flatMap(tab => this.delete(tab));
+				const opened = e.opened.flatMap(tab => this.add(tab));
+				if (closed.length || opened.length) {
+					this._onDidChange.fire({ closed, opened });
+				}
+			})
+		);
 	}
 
 	public has(resource: vscode.Uri): boolean {
 		if (resource.scheme === fileSchemes.vscodeNotebookCell) {
-			const notebook = vscode.workspace.notebookDocuments.find(doc =>
-				doc.getCells().some(cell => cell.document.uri.toString() === resource.toString()));
+			const notebook = vscode.workspace.notebookDocuments.find(doc => doc.getCells().some(cell => cell.document.uri.toString() === resource.toString()));
 
 			return !!notebook && this.has(notebook.uri);
 		}
@@ -470,9 +479,7 @@ class TabResourceTracker extends Disposable {
 	}
 }
 
-
 export default class BufferSyncSupport extends Disposable {
-
 	private readonly client: ITypeScriptServiceClient;
 
 	private readonly modeIds: Set<string>;
@@ -488,16 +495,14 @@ export default class BufferSyncSupport extends Disposable {
 
 	private readonly _tabResources: TabResourceTracker;
 
-	constructor(
-		client: ITypeScriptServiceClient,
-		modeIds: readonly string[],
-		onCaseInsensitiveFileSystem: boolean
-	) {
+	constructor(client: ITypeScriptServiceClient, modeIds: readonly string[], onCaseInsensitiveFileSystem: boolean) {
 		super();
 		this.client = client;
 		this.modeIds = new Set<string>(modeIds);
 
-		this._validate = this._register(new ResourceUnifiedConfigValue<boolean>('validate.enabled', true, { fallbackSubSectionNameOverride: 'validate.enable' }));
+		this._validate = this._register(
+			new ResourceUnifiedConfigValue<boolean>('validate.enabled', true, { fallbackSubSectionNameOverride: 'validate.enable' })
+		);
 
 		this.diagnosticDelayer = new Delayer<any>(300);
 
@@ -508,26 +513,28 @@ export default class BufferSyncSupport extends Disposable {
 		this.synchronizer = new BufferSynchronizer(client, pathNormalizer, onCaseInsensitiveFileSystem);
 
 		this._tabResources = this._register(new TabResourceTracker(pathNormalizer, { onCaseInsensitiveFileSystem }));
-		this._register(this._tabResources.onDidChange(e => {
-			if (this.client.configuration.enableProjectDiagnostics) {
-				return;
-			}
-
-			for (const closed of e.closed) {
-				const syncedBuffer = this.syncedBuffers.get(closed);
-				if (syncedBuffer) {
-					this.pendingDiagnostics.delete(closed);
-					this.pendingGetErr?.files.delete(closed);
+		this._register(
+			this._tabResources.onDidChange(e => {
+				if (this.client.configuration.enableProjectDiagnostics) {
+					return;
 				}
-			}
 
-			for (const opened of e.opened) {
-				const syncedBuffer = this.syncedBuffers.get(opened);
-				if (syncedBuffer) {
-					this.requestDiagnostic(syncedBuffer);
+				for (const closed of e.closed) {
+					const syncedBuffer = this.syncedBuffers.get(closed);
+					if (syncedBuffer) {
+						this.pendingDiagnostics.delete(closed);
+						this.pendingGetErr?.files.delete(closed);
+					}
 				}
-			}
-		}));
+
+				for (const opened of e.opened) {
+					const syncedBuffer = this.syncedBuffers.get(opened);
+					if (syncedBuffer) {
+						this.requestDiagnostic(syncedBuffer);
+					}
+				}
+			})
+		);
 
 		this._register(this._validate.onDidChange(() => this.requestAllDiagnostics()));
 	}
@@ -546,32 +553,36 @@ export default class BufferSyncSupport extends Disposable {
 		vscode.workspace.onDidOpenTextDocument(this.openTextDocument, this, this._disposables);
 		vscode.workspace.onDidCloseTextDocument(this.onDidCloseTextDocument, this, this._disposables);
 		vscode.workspace.onDidChangeTextDocument(this.onDidChangeTextDocument, this, this._disposables);
-		vscode.window.onDidChangeVisibleTextEditors(e => {
-			if (vscode.workspace.isAgentManaged) {
-				this.updateVisibleDocuments(e);
-				let didClose = false;
-				for (const buffer of this.syncedBuffers.allBuffers) {
-					if (!this.shouldSyncResource(buffer.resource)) {
-						this.closeResource(buffer.resource);
-						didClose = true;
+		vscode.window.onDidChangeVisibleTextEditors(
+			e => {
+				if (vscode.workspace.isAgentManaged) {
+					this.updateVisibleDocuments(e);
+					let didClose = false;
+					for (const buffer of this.syncedBuffers.allBuffers) {
+						if (!this.shouldSyncResource(buffer.resource)) {
+							this.closeResource(buffer.resource);
+							didClose = true;
+						}
+					}
+					for (const { document } of e) {
+						this.openTextDocument(document);
+					}
+					if (didClose) {
+						// Send the closes with the new opens in one request, so tsserver keeps a shared project loaded.
+						this.synchronizer.flush();
 					}
 				}
-				for (const { document } of e) {
-					this.openTextDocument(document);
-				}
-				if (didClose) {
-					// Send the closes with the new opens in one request, so tsserver keeps a shared project loaded.
-					this.synchronizer.flush();
-				}
-			}
 
-			for (const { document } of e) {
-				const syncedBuffer = this.syncedBuffers.get(document.uri);
-				if (syncedBuffer) {
-					this.requestDiagnostic(syncedBuffer);
+				for (const { document } of e) {
+					const syncedBuffer = this.syncedBuffers.get(document.uri);
+					if (syncedBuffer) {
+						this.requestDiagnostic(syncedBuffer);
+					}
 				}
-			}
-		}, this, this._disposables);
+			},
+			this,
+			this._disposables
+		);
 		if (vscode.workspace.isAgentManaged) {
 			this.updateVisibleDocuments(vscode.window.visibleTextEditors);
 			vscode.window.visibleTextEditors.forEach(editor => this.openTextDocument(editor.document));
@@ -695,8 +706,9 @@ export default class BufferSyncSupport extends Disposable {
 	}
 
 	public interruptGetErr<R>(f: () => R): R {
-		if (!this.pendingGetErr
-			|| this.client.configuration.enableProjectDiagnostics // `geterr` happens on separate server so no need to cancel it.
+		if (
+			!this.pendingGetErr ||
+			this.client.configuration.enableProjectDiagnostics // `geterr` happens on separate server so no need to cancel it.
 		) {
 			return f();
 		}
@@ -820,11 +832,11 @@ export default class BufferSyncSupport extends Disposable {
 		}
 
 		if (orderedFileSet.size) {
-			const getErr = this.pendingGetErr = GetErrRequest.executeGetErrRequest(this.client, orderedFileSet, () => {
+			const getErr = (this.pendingGetErr = GetErrRequest.executeGetErrRequest(this.client, orderedFileSet, () => {
 				if (this.pendingGetErr === getErr) {
 					this.pendingGetErr = undefined;
 				}
-			});
+			}));
 		}
 
 		this.pendingDiagnostics.clear();
@@ -835,7 +847,8 @@ export default class BufferSyncSupport extends Disposable {
 			return false;
 		}
 
-		if (!this.client.configuration.enableProjectDiagnostics && !this._tabResources.has(buffer.resource)) { // Only validate resources that are showing to the user
+		if (!this.client.configuration.enableProjectDiagnostics && !this._tabResources.has(buffer.resource)) {
+			// Only validate resources that are showing to the user
 			return false;
 		}
 

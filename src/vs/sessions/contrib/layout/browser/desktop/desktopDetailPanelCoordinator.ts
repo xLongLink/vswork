@@ -39,7 +39,6 @@ export const enum DetailPanelTarget {
  * Shared mechanics for selecting the desktop detail content.
  */
 export class DesktopDetailPanelCoordinator extends Disposable {
-
 	private readonly _hasDockedDetailsContext: IContextKey<boolean>;
 	private readonly _sequencer = new Sequencer();
 	private _generation = 0;
@@ -56,17 +55,23 @@ export class DesktopDetailPanelCoordinator extends Disposable {
 
 	private readonly _checks: IObservable<GitHubPullRequestCIModel | undefined>;
 
-	readonly hasChangesDetails = derived(this, reader => this._hasChanges.read(reader)
-		|| (this._checks.read(reader)?.checks.read(reader).length ?? 0) > 0);
+	readonly hasChangesDetails = derived(this, reader => this._hasChanges.read(reader) || (this._checks.read(reader)?.checks.read(reader).length ?? 0) > 0);
 	readonly detailsRevealed: IObservable<void>;
 
-	get hiddenTransiently(): boolean { return this._transientHide !== undefined; }
-	get hiddenByEditor(): boolean { return this._transientHide === 'editor'; }
-	get changingVisibility(): boolean { return this._changingVisibility; }
+	get hiddenTransiently(): boolean {
+		return this._transientHide !== undefined;
+	}
+	get hiddenByEditor(): boolean {
+		return this._transientHide === 'editor';
+	}
+	get changingVisibility(): boolean {
+		return this._changingVisibility;
+	}
 
 	get intendedVisible(): boolean {
-		return this._layoutService.isVisible(Parts.AUXILIARYBAR_PART)
-			|| (this.hiddenTransiently && this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
+		return (
+			this._layoutService.isVisible(Parts.AUXILIARYBAR_PART) || (this.hiddenTransiently && this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow))
+		);
 	}
 
 	constructor(
@@ -76,34 +81,44 @@ export class DesktopDetailPanelCoordinator extends Disposable {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IChangesViewService private readonly _changesViewService: IChangesViewService,
 		@IGitHubService gitHubService: IGitHubService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 		// A reveal can precede hiding Editor in the same synchronous layout transition.
-		this.detailsRevealed = observableSignalFromEvent(this, Event.debounce(
-			Event.filter(this._layoutService.onDidChangePartVisibility, event => event.partId === Parts.AUXILIARYBAR_PART && event.visible),
-			(_, event) => event,
-			MicrotaskDelay,
-			false, false, undefined, this._store,
-		));
+		this.detailsRevealed = observableSignalFromEvent(
+			this,
+			Event.debounce(
+				Event.filter(this._layoutService.onDidChangePartVisibility, event => event.partId === Parts.AUXILIARYBAR_PART && event.visible),
+				(_, event) => event,
+				MicrotaskDelay,
+				false,
+				false,
+				undefined,
+				this._store
+			)
+		);
 		const mainWindowHost = getMainWindowHost(sessionHostService);
 		this._checks = getChangesViewChecksObs(gitHubService, configurationService, mainWindowHost.session, _changesViewService.activeSessionRepositoryObs);
 		this._hasDockedDetailsContext = HasDockedDetailsContext.bindTo(contextKeyService);
-		this._register(this._layoutService.onDidChangePartVisibility(event => {
-			if (event.partId === Parts.AUXILIARYBAR_PART && event.source !== 'resize') {
-				this.resetTransientVisibility();
-			}
-			if (event.partId === Parts.AUXILIARYBAR_PART && event.visible) {
-				this._queueTarget(this._target);
-			}
-		}));
-		this._register(autorun(reader => {
-			const activeSession = mainWindowHost.session.read(reader);
-			const activeChat = mainWindowHost.chat.read(reader);
-			if (!activeSession || (!(activeSession.isQuickChat?.read(reader) ?? false) && !activeChat?.workspace.read(reader))) {
-				this.sync(DetailPanelTarget.Preserve);
-			}
-		}));
+		this._register(
+			this._layoutService.onDidChangePartVisibility(event => {
+				if (event.partId === Parts.AUXILIARYBAR_PART && event.source !== 'resize') {
+					this.resetTransientVisibility();
+				}
+				if (event.partId === Parts.AUXILIARYBAR_PART && event.visible) {
+					this._queueTarget(this._target);
+				}
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const activeSession = mainWindowHost.session.read(reader);
+				const activeChat = mainWindowHost.chat.read(reader);
+				if (!activeSession || (!(activeSession.isQuickChat?.read(reader) ?? false) && !activeChat?.workspace.read(reader))) {
+					this.sync(DetailPanelTarget.Preserve);
+				}
+			})
+		);
 	}
 
 	resetTransientVisibility(): void {
@@ -111,8 +126,8 @@ export class DesktopDetailPanelCoordinator extends Disposable {
 	}
 
 	setHiddenTransiently(hidden: boolean, byEditor = false): void {
-		const returnFocusToEditor = hidden && byEditor && this._layoutService.hasFocus(Parts.AUXILIARYBAR_PART)
-			&& this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow);
+		const returnFocusToEditor =
+			hidden && byEditor && this._layoutService.hasFocus(Parts.AUXILIARYBAR_PART) && this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow);
 		this._transientHide = hidden ? (byEditor ? 'editor' : 'layout') : undefined;
 		this._changingVisibility = true;
 		try {
@@ -130,8 +145,13 @@ export class DesktopDetailPanelCoordinator extends Disposable {
 	 */
 	sync(target: DetailPanelTarget): void {
 		this._target = target;
-		this._hasDockedDetailsContext.set(target === DetailPanelTarget.Changes || target === DetailPanelTarget.ChangesForced
-			|| target === DetailPanelTarget.Files || target === DetailPanelTarget.FilesHidden || target === DetailPanelTarget.FilesForced);
+		this._hasDockedDetailsContext.set(
+			target === DetailPanelTarget.Changes ||
+				target === DetailPanelTarget.ChangesForced ||
+				target === DetailPanelTarget.Files ||
+				target === DetailPanelTarget.FilesHidden ||
+				target === DetailPanelTarget.FilesForced
+		);
 		this._queueTarget(target);
 	}
 

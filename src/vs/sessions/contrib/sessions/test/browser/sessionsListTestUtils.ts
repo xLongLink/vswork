@@ -30,10 +30,24 @@ import { workbenchInstantiationService } from '../../../../../workbench/test/bro
 import { IAgentHostFilterService } from '../../../../../workbench/contrib/sessions/common/agentHostFilter.js';
 import { ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
 import { ISessionAttentionService } from '../../../../../workbench/contrib/sessions/common/sessionAttentionService.js';
-import { IDeletedSessionGroups, ISessionGroup, ISessionGroupAppearance, ISessionGroupPlacement, ISessionGroupsChangeEvent, ISessionGroupsService, SessionGroupTree } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
+import {
+	IDeletedSessionGroups,
+	ISessionGroup,
+	ISessionGroupAppearance,
+	ISessionGroupPlacement,
+	ISessionGroupsChangeEvent,
+	ISessionGroupsService,
+	SessionGroupTree
+} from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
 import { IRecentSessionWorkspace, ISessionWorkspacesService } from '../../../../../workbench/services/sessions/common/sessionWorkspaces.js';
 import { TestSessionWorkspacesService } from '../../../../../workbench/contrib/sessions/test/browser/testSessionWorkspacesService.js';
-import { ISessionListModelChangeEvent, ISessionsListModelService, SessionListModelChangeKind, SessionSortEntry, SessionSortMode } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
+import {
+	ISessionListModelChangeEvent,
+	ISessionsListModelService,
+	SessionListModelChangeKind,
+	SessionSortEntry,
+	SessionSortMode
+} from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsListUndoService, SessionsListUndoService } from '../../../../../workbench/contrib/sessions/browser/sessionsListUndoService.js';
 import { ISessionsListPresentation } from '../../../../../workbench/contrib/sessions/browser/sessionsListPresentation.js';
 import { ISideChatPlacementService } from '../../../../../workbench/contrib/sessions/browser/sideChatPlacement.js';
@@ -48,7 +62,12 @@ import { IChat, ISession, ISessionCapabilities, ISessionChangesSummary, SessionS
 import { ISessionComparison, ISessionComparisonService } from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
 import { IDeleteChatOptions } from '../../../../../workbench/contrib/sessions/common/sessionsProvider.js';
 import { getSessionApplication } from '../../../../../workbench/services/sessions/common/sessionApplication.js';
-import { ITestSessionWithChat, stubSessionHostsFromSessionsService, testGridPanes, stubSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	ITestSessionWithChat,
+	stubSessionHostsFromSessionsService,
+	testGridPanes,
+	stubSessionsService
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
 const ITestAgentSessionsService = createDecorator<object>('agentSessions');
 
@@ -71,8 +90,12 @@ export class TestSessionsManagementService extends mock<ISessionsManagementServi
 	override readonly onDidChangeSessions = Event.None;
 	override readonly onDidDeleteSession = Event.None;
 	override readonly onDidReplaceSession = Event.None;
-	override canMoveChat(_session: ISession, _chat: IChat): boolean { return false; }
-	override canMoveSessionUnder(_session: ISession): boolean { return false; }
+	override canMoveChat(_session: ISession, _chat: IChat): boolean {
+		return false;
+	}
+	override canMoveSessionUnder(_session: ISession): boolean {
+		return false;
+	}
 	sessions: ISession[];
 	readonly readSessions: ISession[] = [];
 	readonly renamed: { readonly session: ISession; readonly title: string }[] = [];
@@ -215,7 +238,7 @@ export function createTestSession(title: string, options: ITestSessionOptions = 
 	const capabilities = observableValue<ISessionCapabilities>(`capabilities-${resourceId}`, { supportsMultipleChats: false, supportsRename: true });
 	const status = observableValue(`status-${resourceId}`, options.status ?? SessionStatus.Completed);
 	const isRead = observableValue(`read-${resourceId}`, options.isRead ?? true);
-	const mainChat = new class extends mock<IChat>() {
+	const mainChat = new (class extends mock<IChat>() {
 		override readonly resource = resource.with({ fragment: 'main' });
 		override readonly updatedAt = constObservable(now);
 		override readonly status = status;
@@ -225,7 +248,7 @@ export function createTestSession(title: string, options: ITestSessionOptions = 
 		override readonly changesets = constObservable([]);
 		// The main chat works in the session's folders
 		override readonly workspace = constObservable(undefined);
-	}();
+	})();
 	const isArchived = observableValue(`archived-${resourceId}`, options.isArchived ?? false);
 	const isExternal = observableValue(`external-${resourceId}`, options.isExternal ?? false);
 	const workspaceLabel = options.workspaceLabel ?? 'Workspace';
@@ -242,27 +265,37 @@ export function createTestSession(title: string, options: ITestSessionOptions = 
 		application: constObservable(getSessionApplication(options.application ?? 'vscode')),
 		icon: Codicon.account,
 		createdAt: now,
-		workspace: constObservable(isQuickChat ? undefined : {
-			uri: workspaceUri,
-			label: workspaceLabel,
-			icon: Codicon.folder,
-			folders: options.repository ? [{
-				root: workspaceUri,
-				workingDirectory: workspaceUri,
-				name: workspaceLabel,
-				description: undefined,
-				gitRepository: {
-					uri: workspaceUri,
-					workTreeUri: undefined,
-					baseBranchName: undefined,
-					gitHubInfo: constObservable({ owner: repositoryOwner, repo: repositoryName }),
-				},
-			}] : options.folders?.map(root => ({ root, workingDirectory: root, name: basename(root), description: undefined })) ?? [],
-			// The name and folders a session records are as the workspace file had them when it was created
-			workspaceConfig: options.workspaceFile ? { uri: options.workspaceFile, name: options.recordedWorkspaceName ?? workspaceLabel, folders: options.folders ?? [workspaceUri] } : undefined,
-			requiresWorkspaceTrust: false,
-			isVirtualWorkspace: false,
-		}),
+		workspace: constObservable(
+			isQuickChat
+				? undefined
+				: {
+						uri: workspaceUri,
+						label: workspaceLabel,
+						icon: Codicon.folder,
+						folders: options.repository
+							? [
+									{
+										root: workspaceUri,
+										workingDirectory: workspaceUri,
+										name: workspaceLabel,
+										description: undefined,
+										gitRepository: {
+											uri: workspaceUri,
+											workTreeUri: undefined,
+											baseBranchName: undefined,
+											gitHubInfo: constObservable({ owner: repositoryOwner, repo: repositoryName })
+										}
+									}
+								]
+							: (options.folders?.map(root => ({ root, workingDirectory: root, name: basename(root), description: undefined })) ?? []),
+						// The name and folders a session records are as the workspace file had them when it was created
+						workspaceConfig: options.workspaceFile
+							? { uri: options.workspaceFile, name: options.recordedWorkspaceName ?? workspaceLabel, folders: options.folders ?? [workspaceUri] }
+							: undefined,
+						requiresWorkspaceTrust: false,
+						isVirtualWorkspace: false
+					}
+		),
 		isQuickChat: constObservable(isQuickChat),
 		title: constObservable(title),
 		updatedAt: constObservable(options.updatedAt ?? now),
@@ -278,7 +311,7 @@ export function createTestSession(title: string, options: ITestSessionOptions = 
 		lastTurnEnd: constObservable(undefined),
 		chats: constObservable<readonly IChat[]>([]),
 		mainChat: constObservable(mainChat),
-		capabilities,
+		capabilities
 	};
 	return { session, capabilities, status, isArchived, isRead, isExternal };
 }
@@ -303,12 +336,22 @@ export interface IListHarness {
 	readonly createdGroups: Array<{ readonly name: string; readonly sessionIds: readonly string[]; readonly parentId: string | undefined }>;
 	/** Groups nested in another group, or made top-level (`parentId: undefined`), with where they land among the new parent's subgroups, in call order. */
 	readonly movedGroups: Array<{ readonly groupId: string; readonly parentId: string | undefined; readonly placement: ISessionGroupPlacement | undefined }>;
-	readonly movedSections: Array<{ readonly sectionId: string; readonly parentId: string | undefined; readonly placement: ISessionGroupPlacement | undefined }>;
+	readonly movedSections: Array<{
+		readonly sectionId: string;
+		readonly parentId: string | undefined;
+		readonly placement: ISessionGroupPlacement | undefined;
+	}>;
 	/** Pin state changes applied through the sessions list model service. */
 	readonly pinChanges: Array<{ readonly sessionId: string; readonly pinned: boolean }>;
 	/** Manual sort-key changes applied through the sessions list model service. */
 	readonly sortChanges: ISortChangeRecord[];
-	readonly sectionReorders: Array<{ readonly visibleOrder: readonly string[]; readonly draggedId: string; readonly targetId: string; readonly position: 'before' | 'after'; readonly promoteId: string | undefined }>;
+	readonly sectionReorders: Array<{
+		readonly visibleOrder: readonly string[];
+		readonly draggedId: string;
+		readonly targetId: string;
+		readonly position: 'before' | 'after';
+		readonly promoteId: string | undefined;
+	}>;
 	createContainer(width?: number, height?: number): HTMLElement;
 }
 
@@ -346,7 +389,11 @@ export interface IListHarnessOptions {
 
 type ConfigureListHarness = (instantiationService: TestInstantiationService) => void;
 
-export function createListHarness(disposables: Pick<DisposableStore, 'add'>, sessions: ISession[], optionsOrConfigure: IListHarnessOptions | ConfigureListHarness = {}): IListHarness {
+export function createListHarness(
+	disposables: Pick<DisposableStore, 'add'>,
+	sessions: ISession[],
+	optionsOrConfigure: IListHarnessOptions | ConfigureListHarness = {}
+): IListHarness {
 	const store = disposables.add(new DisposableStore());
 	const instantiationService = workbenchInstantiationService(undefined, store);
 	// The list offers the Appearance flyout by default; tests of the separate icon and color items turn it off
@@ -357,7 +404,7 @@ export function createListHarness(disposables: Pick<DisposableStore, 'add'>, ses
 	const commandService = new TestCommandService();
 	const configure = typeof optionsOrConfigure === 'function' ? optionsOrConfigure : undefined;
 	const options: IListHarnessOptions = typeof optionsOrConfigure === 'function' ? {} : optionsOrConfigure;
-	const groups = [...options.groups ?? []];
+	const groups = [...(options.groups ?? [])];
 	const memberships = options.memberships ?? new Map();
 	const sectionMemberships = options.sectionMemberships ?? new Map();
 	const pinnedSessionIds = options.pinnedSessionIds ?? new Set();
@@ -379,266 +426,369 @@ export function createListHarness(disposables: Pick<DisposableStore, 'add'>, ses
 	const pinChanges: IListHarness['pinChanges'] = [];
 	const sortChanges: ISortChangeRecord[] = [];
 	const sortOverrides = new Map<SessionSortMode, Map<string, number>>();
-	const getNaturalSortKey = (session: SessionSortEntry, mode: SessionSortMode) => mode === 'created' ? session.createdAt.getTime() : session.updatedAt.get().getTime();
+	const getNaturalSortKey = (session: SessionSortEntry, mode: SessionSortMode) =>
+		mode === 'created' ? session.createdAt.getTime() : session.updatedAt.get().getTime();
 	const onDidChangeListModel = store.add(new Emitter<ISessionListModelChangeEvent>());
 	const sectionReorders: IListHarness['sectionReorders'] = [];
 
 	instantiationService.stub(ISessionsManagementService, managementService);
-	instantiationService.stub(ISessionsListPresentation, new DefaultSessionsListPresentation(new class extends mock<IPinnedCanvasService>() { }()));
+	instantiationService.stub(ISessionsListPresentation, new DefaultSessionsListPresentation(new (class extends mock<IPinnedCanvasService>() {})()));
 	instantiationService.stub(ISideChatPlacementService, { _serviceBrand: undefined, inSidePane: constObservable(false) });
 	// No Sessions view presents its notice, so changes complete right away, as in a window without one.
 	instantiationService.stub(ISessionsListUndoService, store.add(instantiationService.createInstance(SessionsListUndoService)));
 	instantiationService.stub(ICommandService, commandService);
-	stubSessionsService(instantiationService, new class extends mock<ISessionsService>() {
-		readonly gridShown = constObservable<readonly (ITestSessionWithChat | undefined)[]>([]);
-		override readonly slotPanes = testGridPanes(this.gridShown);
-		readonly activeSession = options.activeSession ?? constObservable<ITestSessionWithChat | undefined>(undefined);
-	});
-	instantiationService.stub(ISessionsListModelService, new class extends mock<ISessionsListModelService>() {
-		override readonly onDidChange = onDidChangeListModel.event;
-		override readonly highPrioritySessionIds = constObservable(new Set<string>());
-		override readonly pinnedSectionIds = pinnedSectionIds;
-		override pinSection(sectionId: string): void {
-			if (!pinnedSectionIds.get().includes(sectionId)) {
-				pinnedSectionIds.set([...pinnedSectionIds.get(), sectionId], undefined);
-			}
-		}
-		override unpinSection(sectionId: string): void {
-			pinnedSectionIds.set(pinnedSectionIds.get().filter(id => id !== sectionId), undefined);
-		}
-		override isSessionPinned(session: ISession): boolean {
-			return !liveUnpinnedSessionIds.has(session.sessionId) && (pinnedSessionIds.has(session.sessionId) || livePinnedSessionIds.has(session.sessionId));
-		}
-		override pinSession(session: ISession): void {
-			pinChanges.push({ sessionId: session.sessionId, pinned: true });
-			if (options.livePins) {
-				livePinnedSessionIds.add(session.sessionId);
-				liveUnpinnedSessionIds.delete(session.sessionId);
-				onDidChangeListModel.fire({ changes: [{ sessionId: session.sessionId, kind: SessionListModelChangeKind.Pinned }] });
-			}
-		}
-		override unpinSession(session: ISession): void {
-			this.unpinSessions([session]);
-		}
-		override unpinSessions(sessions: ISession[]): void {
-			const unpinned = sessions.filter(session => this.isSessionPinned(session));
-			for (const session of unpinned) {
-				pinChanges.push({ sessionId: session.sessionId, pinned: false });
-			}
-			if (options.livePins && unpinned.length > 0) {
-				for (const session of unpinned) {
-					livePinnedSessionIds.delete(session.sessionId);
-					liveUnpinnedSessionIds.add(session.sessionId);
+	stubSessionsService(
+		instantiationService,
+		new (class extends mock<ISessionsService>() {
+			readonly gridShown = constObservable<readonly (ITestSessionWithChat | undefined)[]>([]);
+			override readonly slotPanes = testGridPanes(this.gridShown);
+			readonly activeSession = options.activeSession ?? constObservable<ITestSessionWithChat | undefined>(undefined);
+		})()
+	);
+	instantiationService.stub(
+		ISessionsListModelService,
+		new (class extends mock<ISessionsListModelService>() {
+			override readonly onDidChange = onDidChangeListModel.event;
+			override readonly highPrioritySessionIds = constObservable(new Set<string>());
+			override readonly pinnedSectionIds = pinnedSectionIds;
+			override pinSection(sectionId: string): void {
+				if (!pinnedSectionIds.get().includes(sectionId)) {
+					pinnedSectionIds.set([...pinnedSectionIds.get(), sectionId], undefined);
 				}
-				onDidChangeListModel.fire({ changes: unpinned.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.Pinned })) });
 			}
-		}
-		override migrateLegacyReadState(): void { }
-		override isSessionListed(session: ISession, reader?: IReader): boolean {
-			return !provisionallyHiddenSessionIds.has(session.sessionId) && (session.isAutomation?.read(reader) ? shownAutomationSessionIds.has(session.sessionId) : !hiddenCanvasSessionIds.has(session.sessionId));
-		}
-		override hideSessionsProvisionally(sessions: readonly ISession[]): IDisposable {
-			const update = (delta: number) => {
-				for (const { sessionId } of sessions) {
-					const holds = (provisionallyHiddenSessionIds.get(sessionId) ?? 0) + delta;
-					if (holds > 0) {
-						provisionallyHiddenSessionIds.set(sessionId, holds);
+			override unpinSection(sectionId: string): void {
+				pinnedSectionIds.set(
+					pinnedSectionIds.get().filter(id => id !== sectionId),
+					undefined
+				);
+			}
+			override isSessionPinned(session: ISession): boolean {
+				return (
+					!liveUnpinnedSessionIds.has(session.sessionId) && (pinnedSessionIds.has(session.sessionId) || livePinnedSessionIds.has(session.sessionId))
+				);
+			}
+			override pinSession(session: ISession): void {
+				pinChanges.push({ sessionId: session.sessionId, pinned: true });
+				if (options.livePins) {
+					livePinnedSessionIds.add(session.sessionId);
+					liveUnpinnedSessionIds.delete(session.sessionId);
+					onDidChangeListModel.fire({ changes: [{ sessionId: session.sessionId, kind: SessionListModelChangeKind.Pinned }] });
+				}
+			}
+			override unpinSession(session: ISession): void {
+				this.unpinSessions([session]);
+			}
+			override unpinSessions(sessions: ISession[]): void {
+				const unpinned = sessions.filter(session => this.isSessionPinned(session));
+				for (const session of unpinned) {
+					pinChanges.push({ sessionId: session.sessionId, pinned: false });
+				}
+				if (options.livePins && unpinned.length > 0) {
+					for (const session of unpinned) {
+						livePinnedSessionIds.delete(session.sessionId);
+						liveUnpinnedSessionIds.add(session.sessionId);
+					}
+					onDidChangeListModel.fire({
+						changes: unpinned.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.Pinned }))
+					});
+				}
+			}
+			override migrateLegacyReadState(): void {}
+			override isSessionListed(session: ISession, reader?: IReader): boolean {
+				return (
+					!provisionallyHiddenSessionIds.has(session.sessionId) &&
+					(session.isAutomation?.read(reader) ? shownAutomationSessionIds.has(session.sessionId) : !hiddenCanvasSessionIds.has(session.sessionId))
+				);
+			}
+			override hideSessionsProvisionally(sessions: readonly ISession[]): IDisposable {
+				const update = (delta: number) => {
+					for (const { sessionId } of sessions) {
+						const holds = (provisionallyHiddenSessionIds.get(sessionId) ?? 0) + delta;
+						if (holds > 0) {
+							provisionallyHiddenSessionIds.set(sessionId, holds);
+						} else {
+							provisionallyHiddenSessionIds.delete(sessionId);
+						}
+					}
+					onDidChangeListModel.fire({
+						changes: sessions.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.ProvisionallyHidden }))
+					});
+				};
+				update(1);
+				return toDisposable(() => update(-1));
+			}
+			override showAutomationSessions(sessions: readonly ISession[]): void {
+				this.setAutomationSessionsShown(sessions, true);
+			}
+			override hideAutomationSessions(sessions: readonly ISession[]): () => void {
+				this.setAutomationSessionsShown(sessions, false);
+				return () => this.setAutomationSessionsShown(sessions, true);
+			}
+			private setAutomationSessionsShown(sessions: readonly ISession[], shown: boolean): void {
+				for (const session of sessions) {
+					if (shown) {
+						shownAutomationSessionIds.add(session.sessionId);
 					} else {
-						provisionallyHiddenSessionIds.delete(sessionId);
+						shownAutomationSessionIds.delete(session.sessionId);
 					}
 				}
-				onDidChangeListModel.fire({ changes: sessions.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.ProvisionallyHidden })) });
-			};
-			update(1);
-			return toDisposable(() => update(-1));
-		}
-		override showAutomationSessions(sessions: readonly ISession[]): void {
-			this.setAutomationSessionsShown(sessions, true);
-		}
-		override hideAutomationSessions(sessions: readonly ISession[]): () => void {
-			this.setAutomationSessionsShown(sessions, false);
-			return () => this.setAutomationSessionsShown(sessions, true);
-		}
-		private setAutomationSessionsShown(sessions: readonly ISession[], shown: boolean): void {
-			for (const session of sessions) {
-				if (shown) {
-					shownAutomationSessionIds.add(session.sessionId);
-				} else {
-					shownAutomationSessionIds.delete(session.sessionId);
+				onDidChangeListModel.fire({
+					changes: sessions.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.AutomationListing }))
+				});
+			}
+			override getSortKey(session: SessionSortEntry, mode: SessionSortMode): number {
+				return sortOverrides.get(mode)?.get(session.sessionId) ?? getNaturalSortKey(session, mode);
+			}
+			override getNaturalSortKey(session: SessionSortEntry, mode: SessionSortMode): number {
+				return getNaturalSortKey(session, mode);
+			}
+			override applySortChanges(mode: SessionSortMode, set: ReadonlyMap<string, number>, clear: Iterable<string>): void {
+				const cleared = [...clear];
+				sortChanges.push({ set: new Map(set), clear: cleared });
+				if (!options.liveListModel) {
+					return;
 				}
+				const overrides = sortOverrides.get(mode) ?? new Map<string, number>();
+				sortOverrides.set(mode, overrides);
+				for (const sessionId of cleared) {
+					overrides.delete(sessionId);
+				}
+				for (const [sessionId, key] of set) {
+					overrides.set(sessionId, key);
+				}
+				onDidChangeListModel.fire({ changes: [...set.keys(), ...cleared].map(sessionId => ({ sessionId, kind: SessionListModelChangeKind.Sort })) });
 			}
-			onDidChangeListModel.fire({ changes: sessions.map(session => ({ sessionId: session.sessionId, kind: SessionListModelChangeKind.AutomationListing })) });
-		}
-		override getSortKey(session: SessionSortEntry, mode: SessionSortMode): number {
-			return sortOverrides.get(mode)?.get(session.sessionId) ?? getNaturalSortKey(session, mode);
-		}
-		override getNaturalSortKey(session: SessionSortEntry, mode: SessionSortMode): number {
-			return getNaturalSortKey(session, mode);
-		}
-		override applySortChanges(mode: SessionSortMode, set: ReadonlyMap<string, number>, clear: Iterable<string>): void {
-			const cleared = [...clear];
-			sortChanges.push({ set: new Map(set), clear: cleared });
-			if (!options.liveListModel) {
-				return;
+			override getStatusIcon(status: SessionStatus, _isRead: boolean, isArchived: boolean, completedStateIcon?: ThemeIcon) {
+				return status === SessionStatus.Error ? Codicon.error : isArchived ? Codicon.passFilled : (completedStateIcon ?? Codicon.circleSmallFilled);
 			}
-			const overrides = sortOverrides.get(mode) ?? new Map<string, number>();
-			sortOverrides.set(mode, overrides);
-			for (const sessionId of cleared) {
-				overrides.delete(sessionId);
-			}
-			for (const [sessionId, key] of set) {
-				overrides.set(sessionId, key);
-			}
-			onDidChangeListModel.fire({ changes: [...set.keys(), ...cleared].map(sessionId => ({ sessionId, kind: SessionListModelChangeKind.Sort })) });
-		}
-		override getStatusIcon(status: SessionStatus, _isRead: boolean, isArchived: boolean, completedStateIcon?: ThemeIcon) {
-			return status === SessionStatus.Error ? Codicon.error : isArchived ? Codicon.passFilled : completedStateIcon ?? Codicon.circleSmallFilled;
-		}
-	});
+		})()
+	);
 	const workspacesService = new TestSessionWorkspacesService(options.workspaces);
 	instantiationService.stub(ISessionWorkspacesService, workspacesService);
 	const appearanceChanges = store.add(new Emitter<ISessionGroupsChangeEvent>());
 	const sectionAppearances = new Map(options.sectionAppearances);
-	instantiationService.stub(ISessionGroupsService, new class extends mock<ISessionGroupsService>() {
-		override readonly onDidChange = appearanceChanges.event;
-		override getSectionAppearance(sectionId: string) { return sectionAppearances.get(sectionId); }
-		override setSectionIcon(sectionId: string, icon: string | undefined) {
-			this.setSectionAppearance(sectionId, { icon });
-		}
-		override setSectionColor(sectionId: string, color: string | undefined) {
-			this.setSectionAppearance(sectionId, { color });
-		}
-		override setSectionAppearance(sectionId: string, patch: ISessionGroupAppearance): void {
-			const previous = sectionAppearances.get(sectionId);
-			const appearance = { ...previous, ...patch };
-			if (previous?.icon === appearance.icon && previous?.color === appearance.color) {
-				return;
+	instantiationService.stub(
+		ISessionGroupsService,
+		new (class extends mock<ISessionGroupsService>() {
+			override readonly onDidChange = appearanceChanges.event;
+			override getSectionAppearance(sectionId: string) {
+				return sectionAppearances.get(sectionId);
 			}
-			if (appearance.icon === undefined && appearance.color === undefined) {
-				sectionAppearances.delete(sectionId);
-			} else {
-				sectionAppearances.set(sectionId, appearance);
+			override setSectionIcon(sectionId: string, icon: string | undefined) {
+				this.setSectionAppearance(sectionId, { icon });
 			}
-			appearanceChanges.fire({ groupsChanged: false, membershipChanged: new Set() });
-		}
-		override getGroups() { return [...groups]; }
-		override setGroupColor(groupId: string, color: string | undefined): void {
-			this.setGroupAppearance(groupId, { color });
-		}
-		override setGroupAppearance(groupId: string, patch: ISessionGroupAppearance): void {
-			const index = groups.findIndex(group => group.id === groupId);
-			if (index < 0) {
-				throw new Error(`Unknown test group: ${groupId}`);
+			override setSectionColor(sectionId: string, color: string | undefined) {
+				this.setSectionAppearance(sectionId, { color });
 			}
-			groups[index] = { ...groups[index], ...patch };
-			appearanceChanges.fire({ groupsChanged: true, membershipChanged: new Set() });
-		}
-		override getTree() { return new SessionGroupTree(groups); }
-		override getGroup(groupId: string) { return groups.find(group => group.id === groupId); }
-		override getGroupOfSession(sessionId: string) { return memberships.get(sessionId); }
-		override getGroupOfSection(sectionId: string) { return sectionMemberships.get(sectionId); }
-		override getSectionIdsInGroup(groupId: string) { return [...sectionMemberships].filter(([, parentId]) => parentId === groupId).map(([sectionId]) => sectionId); }
-		override getChildIds(groupId: string) { return [...this.getTree().getSubgroups(groupId).map(group => group.id), ...this.getSectionIdsInGroup(groupId)]; }
-		override getSessionIdsInGroup(groupId: string) {
-			return [...memberships].filter(([, memberGroupId]) => memberGroupId === groupId).map(([sessionId]) => sessionId);
-		}
-		override deleteGroup(groupId: string): IDeletedSessionGroups | undefined {
-			deletedGroupIds.push(groupId);
-			return undefined;
-		}
-		override createGroup(name: string, memberSessionIds: Iterable<string> = [], parentId?: string): ISessionGroup {
-			createdGroups.push({ name, sessionIds: [...memberSessionIds], parentId });
-			return { id: `created-${createdGroups.length}`, name, createdAt: Date.now() };
-		}
-		override moveGroup(groupId: string, parentId: string | undefined, placement?: ISessionGroupPlacement): void {
-			movedGroups.push({ groupId, parentId, placement });
-			if (options.liveGroups) {
+			override setSectionAppearance(sectionId: string, patch: ISessionGroupAppearance): void {
+				const previous = sectionAppearances.get(sectionId);
+				const appearance = { ...previous, ...patch };
+				if (previous?.icon === appearance.icon && previous?.color === appearance.color) {
+					return;
+				}
+				if (appearance.icon === undefined && appearance.color === undefined) {
+					sectionAppearances.delete(sectionId);
+				} else {
+					sectionAppearances.set(sectionId, appearance);
+				}
+				appearanceChanges.fire({ groupsChanged: false, membershipChanged: new Set() });
+			}
+			override getGroups() {
+				return [...groups];
+			}
+			override setGroupColor(groupId: string, color: string | undefined): void {
+				this.setGroupAppearance(groupId, { color });
+			}
+			override setGroupAppearance(groupId: string, patch: ISessionGroupAppearance): void {
 				const index = groups.findIndex(group => group.id === groupId);
-				groups[index] = { ...groups[index], parentId };
+				if (index < 0) {
+					throw new Error(`Unknown test group: ${groupId}`);
+				}
+				groups[index] = { ...groups[index], ...patch };
 				appearanceChanges.fire({ groupsChanged: true, membershipChanged: new Set() });
 			}
-		}
-		override moveSection(sectionId: string, parentId: string | undefined, placement?: ISessionGroupPlacement): void {
-			movedSections.push({ sectionId, parentId, placement });
-		}
-		override addToGroup(sessionId: string, groupId: string): void;
-		override addToGroup(sessionIds: Iterable<string>, groupId: string): void;
-		override addToGroup(sessionIds: string | Iterable<string>, groupId: string): void {
-			addedToGroups.push({ groupId, sessionIds: typeof sessionIds === 'string' ? [sessionIds] : [...sessionIds] });
-		}
-		override removeFromGroup(sessionId: string): void {
-			removedFromGroups.push(sessionId);
-		}
-	});
-	instantiationService.stub(ISessionComparisonService, new class extends mock<ISessionComparisonService>() {
-		override readonly comparisons = constObservable(comparisons);
-		override getComparison(comparisonId: string) { return comparisons.find(comparison => comparison.id === comparisonId); }
-		override getComparisonForSession(resource: URI) {
-			return comparisons.find(comparison => comparison.participants.some(participant => participant.sessionResource?.toString() === resource.toString()));
-		}
-		override cancelComparison(comparisonId: string): void {
-			cancelledComparisonIds.push(comparisonId);
-		}
-		override canRetryJudge(): boolean {
-			return false;
-		}
-		override archiveComparison(comparisonId: string): void {
-			archivedComparisonIds.push(comparisonId);
-		}
-	});
-	instantiationService.stub(ISessionSectionOrderService, new class extends mock<ISessionSectionOrderService>() {
-		override readonly onDidChange = Event.None;
-		override resolveOrder(ids: readonly string[]) { return [...ids]; }
-		override isPromoted() { return false; }
-		override retain(): void { }
-		override reorder(visibleOrder: readonly string[], draggedId: string, targetId: string, position: 'before' | 'after', promoteId?: string): void {
-			sectionReorders.push({ visibleOrder: [...visibleOrder], draggedId, targetId, position, promoteId });
-		}
-	});
-	instantiationService.stub(IAgentHostFilterService, new class extends mock<IAgentHostFilterService>() {
-		override readonly onDidChange = Event.None;
-		override readonly selectedHostId = undefined;
-		override readonly selectedHost = undefined;
-	});
-	instantiationService.stub(ICustomViewService, new class extends mock<ICustomViewService>() {
-		override readonly activeCustomView = constObservable(undefined);
-		override hideCustomView(): void { }
-	});
-	instantiationService.stub(IWorkbenchAssignmentService, new class extends mock<IWorkbenchAssignmentService>() {
-		override readonly onDidRefetchAssignments = Event.None;
-		override async getTreatment<T extends string | number | boolean>(): Promise<T | undefined> { return undefined; }
-	});
-	instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-		override readonly onDidChangeProviders = Event.None;
-		override getProviders() { return []; }
-		override getProvider() { return undefined; }
-	});
-	instantiationService.stub(ISessionAttentionService, new class extends mock<ISessionAttentionService>() {
-		override readonly sessionAttention = constObservable(new Map());
-		override acquireSessionAttention() { return toDisposable(() => { }); }
-	});
-	instantiationService.stub(ISessionsWindowUsageService, new class extends mock<ISessionsWindowUsageService>() {
-		override readonly hadPriorWindowOpen = true;
-		override readonly windowOpenCount = 2;
-	});
-	instantiationService.stub(IChatSessionAttentionService, new class extends mock<IChatSessionAttentionService>() { override readonly onDidChangeAttention = Event.None; override getAttention() { return undefined; } }());
-	instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-		override readonly pendingResponseVersion = constObservable(0);
-		override hasPendingResponse() { return false; }
-	});
+			override getTree() {
+				return new SessionGroupTree(groups);
+			}
+			override getGroup(groupId: string) {
+				return groups.find(group => group.id === groupId);
+			}
+			override getGroupOfSession(sessionId: string) {
+				return memberships.get(sessionId);
+			}
+			override getGroupOfSection(sectionId: string) {
+				return sectionMemberships.get(sectionId);
+			}
+			override getSectionIdsInGroup(groupId: string) {
+				return [...sectionMemberships].filter(([, parentId]) => parentId === groupId).map(([sectionId]) => sectionId);
+			}
+			override getChildIds(groupId: string) {
+				return [
+					...this.getTree()
+						.getSubgroups(groupId)
+						.map(group => group.id),
+					...this.getSectionIdsInGroup(groupId)
+				];
+			}
+			override getSessionIdsInGroup(groupId: string) {
+				return [...memberships].filter(([, memberGroupId]) => memberGroupId === groupId).map(([sessionId]) => sessionId);
+			}
+			override deleteGroup(groupId: string): IDeletedSessionGroups | undefined {
+				deletedGroupIds.push(groupId);
+				return undefined;
+			}
+			override createGroup(name: string, memberSessionIds: Iterable<string> = [], parentId?: string): ISessionGroup {
+				createdGroups.push({ name, sessionIds: [...memberSessionIds], parentId });
+				return { id: `created-${createdGroups.length}`, name, createdAt: Date.now() };
+			}
+			override moveGroup(groupId: string, parentId: string | undefined, placement?: ISessionGroupPlacement): void {
+				movedGroups.push({ groupId, parentId, placement });
+				if (options.liveGroups) {
+					const index = groups.findIndex(group => group.id === groupId);
+					groups[index] = { ...groups[index], parentId };
+					appearanceChanges.fire({ groupsChanged: true, membershipChanged: new Set() });
+				}
+			}
+			override moveSection(sectionId: string, parentId: string | undefined, placement?: ISessionGroupPlacement): void {
+				movedSections.push({ sectionId, parentId, placement });
+			}
+			override addToGroup(sessionId: string, groupId: string): void;
+			override addToGroup(sessionIds: Iterable<string>, groupId: string): void;
+			override addToGroup(sessionIds: string | Iterable<string>, groupId: string): void {
+				addedToGroups.push({ groupId, sessionIds: typeof sessionIds === 'string' ? [sessionIds] : [...sessionIds] });
+			}
+			override removeFromGroup(sessionId: string): void {
+				removedFromGroups.push(sessionId);
+			}
+		})()
+	);
+	instantiationService.stub(
+		ISessionComparisonService,
+		new (class extends mock<ISessionComparisonService>() {
+			override readonly comparisons = constObservable(comparisons);
+			override getComparison(comparisonId: string) {
+				return comparisons.find(comparison => comparison.id === comparisonId);
+			}
+			override getComparisonForSession(resource: URI) {
+				return comparisons.find(comparison =>
+					comparison.participants.some(participant => participant.sessionResource?.toString() === resource.toString())
+				);
+			}
+			override cancelComparison(comparisonId: string): void {
+				cancelledComparisonIds.push(comparisonId);
+			}
+			override canRetryJudge(): boolean {
+				return false;
+			}
+			override archiveComparison(comparisonId: string): void {
+				archivedComparisonIds.push(comparisonId);
+			}
+		})()
+	);
+	instantiationService.stub(
+		ISessionSectionOrderService,
+		new (class extends mock<ISessionSectionOrderService>() {
+			override readonly onDidChange = Event.None;
+			override resolveOrder(ids: readonly string[]) {
+				return [...ids];
+			}
+			override isPromoted() {
+				return false;
+			}
+			override retain(): void {}
+			override reorder(visibleOrder: readonly string[], draggedId: string, targetId: string, position: 'before' | 'after', promoteId?: string): void {
+				sectionReorders.push({ visibleOrder: [...visibleOrder], draggedId, targetId, position, promoteId });
+			}
+		})()
+	);
+	instantiationService.stub(
+		IAgentHostFilterService,
+		new (class extends mock<IAgentHostFilterService>() {
+			override readonly onDidChange = Event.None;
+			override readonly selectedHostId = undefined;
+			override readonly selectedHost = undefined;
+		})()
+	);
+	instantiationService.stub(
+		ICustomViewService,
+		new (class extends mock<ICustomViewService>() {
+			override readonly activeCustomView = constObservable(undefined);
+			override hideCustomView(): void {}
+		})()
+	);
+	instantiationService.stub(
+		IWorkbenchAssignmentService,
+		new (class extends mock<IWorkbenchAssignmentService>() {
+			override readonly onDidRefetchAssignments = Event.None;
+			override async getTreatment<T extends string | number | boolean>(): Promise<T | undefined> {
+				return undefined;
+			}
+		})()
+	);
+	instantiationService.stub(
+		ISessionsProvidersService,
+		new (class extends mock<ISessionsProvidersService>() {
+			override readonly onDidChangeProviders = Event.None;
+			override getProviders() {
+				return [];
+			}
+			override getProvider() {
+				return undefined;
+			}
+		})()
+	);
+	instantiationService.stub(
+		ISessionAttentionService,
+		new (class extends mock<ISessionAttentionService>() {
+			override readonly sessionAttention = constObservable(new Map());
+			override acquireSessionAttention() {
+				return toDisposable(() => {});
+			}
+		})()
+	);
+	instantiationService.stub(
+		ISessionsWindowUsageService,
+		new (class extends mock<ISessionsWindowUsageService>() {
+			override readonly hadPriorWindowOpen = true;
+			override readonly windowOpenCount = 2;
+		})()
+	);
+	instantiationService.stub(
+		IChatSessionAttentionService,
+		new (class extends mock<IChatSessionAttentionService>() {
+			override readonly onDidChangeAttention = Event.None;
+			override getAttention() {
+				return undefined;
+			}
+		})()
+	);
+	instantiationService.stub(
+		IVoicePlaybackService,
+		new (class extends mock<IVoicePlaybackService>() {
+			override readonly pendingResponseVersion = constObservable(0);
+			override hasPendingResponse() {
+				return false;
+			}
+		})()
+	);
 	instantiationService.stub(ITestAgentSessionsService, {
 		model: {
-			observeSession: () => constObservable(undefined),
-		},
+			observeSession: () => constObservable(undefined)
+		}
 	});
-	instantiationService.stub(IChatService, new class extends mock<IChatService>() {
-		override readonly chatModels = constObservable([]);
-		override readonly onDidAcceptRequest = Event.None;
-		override readonly onDidPerformUserAction = Event.None;
-	});
+	instantiationService.stub(
+		IChatService,
+		new (class extends mock<IChatService>() {
+			override readonly chatModels = constObservable([]);
+			override readonly onDidAcceptRequest = Event.None;
+			override readonly onDidPerformUserAction = Event.None;
+		})()
+	);
 	if (options.cappedGroupIds?.length) {
 		const state = Object.fromEntries(options.cappedGroupIds.map(groupId => [`group:${groupId}`, false]));
-		instantiationService.get(IStorageService).store('sessionsListControl.sessionGroupExpansionState', JSON.stringify(state), StorageScope.PROFILE, StorageTarget.USER);
+		instantiationService
+			.get(IStorageService)
+			.store('sessionsListControl.sessionGroupExpansionState', JSON.stringify(state), StorageScope.PROFILE, StorageTarget.USER);
 	}
 	configure?.(instantiationService);
 	stubSessionHostsFromSessionsService(instantiationService);
@@ -652,5 +802,23 @@ export function createListHarness(disposables: Pick<DisposableStore, 'add'>, ses
 		return container;
 	};
 
-	return { store, instantiationService, managementService, commandService, workspacesService, deletedGroupIds, cancelledComparisonIds, archivedComparisonIds, addedToGroups, removedFromGroups, createdGroups, movedGroups, movedSections, pinChanges, sortChanges, sectionReorders, createContainer };
+	return {
+		store,
+		instantiationService,
+		managementService,
+		commandService,
+		workspacesService,
+		deletedGroupIds,
+		cancelledComparisonIds,
+		archivedComparisonIds,
+		addedToGroups,
+		removedFromGroups,
+		createdGroups,
+		movedGroups,
+		movedSections,
+		pinChanges,
+		sortChanges,
+		sectionReorders,
+		createContainer
+	};
 }

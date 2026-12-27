@@ -14,47 +14,51 @@ import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
 import { IChatRequestViewModel, isRequestVM, isResponseVM } from '../../common/model/chatViewModel.js';
 
 export function registerChatPromptNavigationActions() {
-	registerAction2(class NextUserPromptAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.nextUserPrompt',
-				title: localize2('interactive.nextUserPrompt.label', "Next User Prompt"),
-				keybinding: {
-					primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.DownArrow,
-					weight: KeybindingWeight.WorkbenchContrib,
-					when: ChatContextKeys.inChatSession,
-				},
-				precondition: ChatContextKeys.enabled,
-				f1: true,
-				category: CHAT_CATEGORY,
-			});
-		}
+	registerAction2(
+		class NextUserPromptAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.nextUserPrompt',
+					title: localize2('interactive.nextUserPrompt.label', 'Next User Prompt'),
+					keybinding: {
+						primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.DownArrow,
+						weight: KeybindingWeight.WorkbenchContrib,
+						when: ChatContextKeys.inChatSession
+					},
+					precondition: ChatContextKeys.enabled,
+					f1: true,
+					category: CHAT_CATEGORY
+				});
+			}
 
-		run(accessor: ServicesAccessor, ...args: unknown[]) {
-			navigateUserPrompts(accessor, false);
+			run(accessor: ServicesAccessor, ...args: unknown[]) {
+				navigateUserPrompts(accessor, false);
+			}
 		}
-	});
+	);
 
-	registerAction2(class PreviousUserPromptAction extends Action2 {
-		constructor() {
-			super({
-				id: 'workbench.action.chat.previousUserPrompt',
-				title: localize2('interactive.previousUserPrompt.label', "Previous User Prompt"),
-				keybinding: {
-					primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.UpArrow,
-					weight: KeybindingWeight.WorkbenchContrib,
-					when: ChatContextKeys.inChatSession,
-				},
-				precondition: ChatContextKeys.enabled,
-				f1: true,
-				category: CHAT_CATEGORY,
-			});
-		}
+	registerAction2(
+		class PreviousUserPromptAction extends Action2 {
+			constructor() {
+				super({
+					id: 'workbench.action.chat.previousUserPrompt',
+					title: localize2('interactive.previousUserPrompt.label', 'Previous User Prompt'),
+					keybinding: {
+						primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.UpArrow,
+						weight: KeybindingWeight.WorkbenchContrib,
+						when: ChatContextKeys.inChatSession
+					},
+					precondition: ChatContextKeys.enabled,
+					f1: true,
+					category: CHAT_CATEGORY
+				});
+			}
 
-		run(accessor: ServicesAccessor, ...args: unknown[]) {
-			navigateUserPrompts(accessor, true);
+			run(accessor: ServicesAccessor, ...args: unknown[]) {
+				navigateUserPrompts(accessor, true);
+			}
 		}
-	});
+	);
 }
 
 function navigateUserPrompts(accessor: ServicesAccessor, reverse: boolean) {

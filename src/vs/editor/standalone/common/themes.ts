@@ -65,7 +65,7 @@ export const vs: IStandaloneThemeData = {
 		{ token: 'operator.scss', foreground: '666666' },
 		{ token: 'operator.sql', foreground: '778899' },
 		{ token: 'operator.swift', foreground: '666666' },
-		{ token: 'predefined.sql', foreground: 'C700C7' },
+		{ token: 'predefined.sql', foreground: 'C700C7' }
 	],
 	colors: {
 		[editorBackground]: '#FFFFFE',
@@ -77,7 +77,6 @@ export const vs: IStandaloneThemeData = {
 	}
 };
 /* -------------------------------- End vs theme -------------------------------- */
-
 
 /* -------------------------------- Begin vs-dark theme -------------------------------- */
 export const vs_dark: IStandaloneThemeData = {
@@ -136,7 +135,7 @@ export const vs_dark: IStandaloneThemeData = {
 		{ token: 'operator.scss', foreground: '909090' },
 		{ token: 'operator.sql', foreground: '778899' },
 		{ token: 'operator.swift', foreground: '909090' },
-		{ token: 'predefined.sql', foreground: 'FF00FF' },
+		{ token: 'predefined.sql', foreground: 'FF00FF' }
 	],
 	colors: {
 		[editorBackground]: '#1E1E1E',
@@ -148,8 +147,6 @@ export const vs_dark: IStandaloneThemeData = {
 	}
 };
 /* -------------------------------- End vs-dark theme -------------------------------- */
-
-
 
 /* -------------------------------- Begin hc-black theme -------------------------------- */
 export const hc_black: IStandaloneThemeData = {
@@ -199,13 +196,13 @@ export const hc_black: IStandaloneThemeData = {
 
 		{ token: 'operator.sql', foreground: '778899' },
 		{ token: 'operator.swift', foreground: '909090' },
-		{ token: 'predefined.sql', foreground: 'FF00FF' },
+		{ token: 'predefined.sql', foreground: 'FF00FF' }
 	],
 	colors: {
 		[editorBackground]: '#000000',
 		[editorForeground]: '#FFFFFF',
 		[editorIndentGuide1]: '#FFFFFF',
-		[editorActiveIndentGuide1]: '#FFFFFF',
+		[editorActiveIndentGuide1]: '#FFFFFF'
 	}
 };
 /* -------------------------------- End hc-black theme -------------------------------- */
@@ -258,14 +255,13 @@ export const hc_light: IStandaloneThemeData = {
 
 		{ token: 'operator.sql', foreground: '778899' },
 		{ token: 'operator.swift', foreground: '666666' },
-		{ token: 'predefined.sql', foreground: 'C700C7' },
+		{ token: 'predefined.sql', foreground: 'C700C7' }
 	],
 	colors: {
 		[editorBackground]: '#FFFFFF',
 		[editorForeground]: '#292929',
 		[editorIndentGuide1]: '#292929',
-		[editorActiveIndentGuide1]: '#292929',
+		[editorActiveIndentGuide1]: '#292929'
 	}
 };
 /* -------------------------------- End hc-light theme -------------------------------- */
-

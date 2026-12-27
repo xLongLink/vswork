@@ -77,8 +77,8 @@ const CAPTURE_TIMEOUT = 5000;
 /** Lists the windows of macOS and the applications that the user used, or returns `undefined` when it can't. */
 export async function getMacScreenWindows(logService: ILogService): Promise<IScreenWindows | undefined> {
 	const [windows, recentPids] = await Promise.all([
-		run('/usr/bin/osascript', ['-l', 'JavaScript', '-e', SCRIPT]).then(output => output === undefined ? undefined : parseScreenWindows(output)),
-		getRecentPids(),
+		run('/usr/bin/osascript', ['-l', 'JavaScript', '-e', SCRIPT]).then(output => (output === undefined ? undefined : parseScreenWindows(output))),
+		getRecentPids()
 	]);
 	if (!windows) {
 		logService.warn('[AppWindows] Listing the windows on screen failed, so captures do not show where the window is.');
@@ -90,11 +90,16 @@ export async function getMacScreenWindows(logService: ILogService): Promise<IScr
 /** The processes of the visible applications, from the one in front to the one used longest ago, as Launch Services orders them. */
 async function getRecentPids(): Promise<number[]> {
 	const list = await run('/usr/bin/lsappinfo', ['visibleProcessList']);
-	const applications = Array.from(list?.matchAll(/(?<asn>ASN:0x[0-9a-f]+-0x[0-9a-f]+)/gi) ?? [], match => match.groups?.asn).slice(0, MAX_RECENT_APPLICATIONS);
-	const pids = await Promise.all(applications.map(async asn => {
-		const info = asn ? await run('/usr/bin/lsappinfo', ['info', '-only', 'pid', asn]) : undefined;
-		return Number(/"pid"=(?<pid>\d+)/.exec(info ?? '')?.groups?.pid);
-	}));
+	const applications = Array.from(list?.matchAll(/(?<asn>ASN:0x[0-9a-f]+-0x[0-9a-f]+)/gi) ?? [], match => match.groups?.asn).slice(
+		0,
+		MAX_RECENT_APPLICATIONS
+	);
+	const pids = await Promise.all(
+		applications.map(async asn => {
+			const info = asn ? await run('/usr/bin/lsappinfo', ['info', '-only', 'pid', asn]) : undefined;
+			return Number(/"pid"=(?<pid>\d+)/.exec(info ?? '')?.groups?.pid);
+		})
+	);
 	return pids.filter(pid => Number.isInteger(pid) && pid > 0);
 }
 
@@ -107,7 +112,9 @@ export async function captureMacWindow(windowId: number, logService: ILogService
 	const file = join(tmpdir(), `vscode-window-${generateUuid()}.png`);
 	try {
 		await new Promise<void>((resolve, reject) => {
-			execFile('/usr/sbin/screencapture', [`-l${windowId}`, '-o', '-x', '-tpng', file], { timeout: CAPTURE_TIMEOUT }, error => error ? reject(error) : resolve());
+			execFile('/usr/sbin/screencapture', [`-l${windowId}`, '-o', '-x', '-tpng', file], { timeout: CAPTURE_TIMEOUT }, error =>
+				error ? reject(error) : resolve()
+			);
 		});
 		return await fs.promises.readFile(file);
 	} catch (error) {
@@ -131,7 +138,7 @@ function parseScreenWindows(output: string): Omit<IScreenWindows, 'recentPids'> 
 	} catch {
 		return undefined;
 	}
-	const list = typeof value === 'object' && value !== null ? value as { readonly frontmostPid?: unknown; readonly windows?: unknown } : undefined;
+	const list = typeof value === 'object' && value !== null ? (value as { readonly frontmostPid?: unknown; readonly windows?: unknown }) : undefined;
 	if (!list || !Array.isArray(list.windows)) {
 		return undefined;
 	}
@@ -144,9 +151,20 @@ function isScreenWindow(value: unknown): value is IScreenWindow {
 	}
 	const window = value as Partial<Record<keyof IScreenWindow, unknown>>;
 	const bounds = window.bounds as Partial<Record<keyof IScreenWindow['bounds'], unknown>> | undefined;
-	return typeof window.id === 'number' && typeof window.pid === 'number' && typeof window.layer === 'number' && typeof window.alpha === 'number'
-		&& typeof window.onScreen === 'boolean' && (window.onSpace === undefined || typeof window.onSpace === 'boolean')
-		&& (window.title === undefined || typeof window.title === 'string') && (window.appPath === undefined || typeof window.appPath === 'string')
-		&& typeof bounds === 'object' && bounds !== null
-		&& typeof bounds.x === 'number' && typeof bounds.y === 'number' && typeof bounds.width === 'number' && typeof bounds.height === 'number';
+	return (
+		typeof window.id === 'number' &&
+		typeof window.pid === 'number' &&
+		typeof window.layer === 'number' &&
+		typeof window.alpha === 'number' &&
+		typeof window.onScreen === 'boolean' &&
+		(window.onSpace === undefined || typeof window.onSpace === 'boolean') &&
+		(window.title === undefined || typeof window.title === 'string') &&
+		(window.appPath === undefined || typeof window.appPath === 'string') &&
+		typeof bounds === 'object' &&
+		bounds !== null &&
+		typeof bounds.x === 'number' &&
+		typeof bounds.y === 'number' &&
+		typeof bounds.width === 'number' &&
+		typeof bounds.height === 'number'
+	);
 }

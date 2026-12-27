@@ -15,7 +15,11 @@ import { IDialogService, IPromptButton } from '../../../../platform/dialogs/comm
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
-import { IManagedSettingsFreshness, ManagedSettingsFreshnessFailure, ManagedSettingsFreshnessState } from '../../../../platform/policy/common/managedSettingsFreshness.js';
+import {
+	IManagedSettingsFreshness,
+	ManagedSettingsFreshnessFailure,
+	ManagedSettingsFreshnessState
+} from '../../../../platform/policy/common/managedSettingsFreshness.js';
 import { getManagedSupportUrl, IManagedSettingsService } from '../../../../platform/policy/common/copilotManagedSettings.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
@@ -23,7 +27,13 @@ import { ITelemetryService } from '../../../../platform/telemetry/common/telemet
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { DEFAULT_ACCOUNT_SIGN_IN_COMMAND } from '../../accounts/browser/defaultAccount.js';
 import { IChatEntitlementService } from '../../chat/common/chatEntitlementService.js';
-import { AccountPolicyGateState, AccountPolicyGateUnsatisfiedReason, ChatAccountPolicyGateActiveContext, IAccountPolicyGateInfo, IAccountPolicyGateService } from '../common/accountPolicyService.js';
+import {
+	AccountPolicyGateState,
+	AccountPolicyGateUnsatisfiedReason,
+	ChatAccountPolicyGateActiveContext,
+	IAccountPolicyGateInfo,
+	IAccountPolicyGateService
+} from '../common/accountPolicyService.js';
 import { getOrganizationSupportActionLabel, openOrganizationSupport } from '../common/organizationSupport.js';
 
 const NOTIFICATION_DISMISSED_KEY = 'accountPolicy.gateNotificationDismissed';
@@ -37,9 +47,23 @@ type AccountPolicyGateStateEvent = {
 type AccountPolicyGateStateClassification = {
 	owner: 'joshspicer';
 	comment: 'Tracks the Account Policy gate state for diagnosing account-driven restriction issues.';
-	gateActive: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'True if an enterprise account or managed-settings gate is active.' };
-	gateSatisfied: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'True if the active enterprise gate is satisfied.' };
-	reasonNotSatisfied: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bucketed reason the gate is unsatisfied: noAccount, wrongProvider, orgNotApproved, policyNotResolved, or managedSettingsRefresh.' };
+	gateActive: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'True if an enterprise account or managed-settings gate is active.';
+	};
+	gateSatisfied: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'True if the active enterprise gate is satisfied.';
+	};
+	reasonNotSatisfied: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bucketed reason the gate is unsatisfied: noAccount, wrongProvider, orgNotApproved, policyNotResolved, or managedSettingsRefresh.';
+	};
 };
 
 type ManagedSettingsBlockedFreshness = Extract<IManagedSettingsFreshness, { state: ManagedSettingsFreshnessState.Blocked }>;
@@ -57,7 +81,6 @@ function isManagedSettingsBlockedDialogFreshness(freshness: ManagedSettingsBlock
  * Does NOT re-evaluate the gate — `AccountPolicyService` owns that.
  */
 export class AccountPolicyGateContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.accountPolicyGate';
 
 	private readonly contextKey: IContextKey<boolean>;
@@ -86,7 +109,7 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
 		@IProductService private readonly productService: IProductService,
 		@IStorageService private readonly storageService: IStorageService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService,
+		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService
 	) {
 		super();
 		this.contextKey = ChatAccountPolicyGateActiveContext.bindTo(contextKeyService);
@@ -98,19 +121,23 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
 		// without this, a startup race shows "sign in" before the default account loads.
 		this.apply(this.lastInfo, /*forceTelemetry*/ true, /*showNotification*/ false);
 
-		this._register(this.gateService.onDidChangeGateInfo(info => {
-			this.initialised = true;
-			this.apply(info, /*forceTelemetry*/ false, /*showNotification*/ true);
-		}));
+		this._register(
+			this.gateService.onDidChangeGateInfo(info => {
+				this.initialised = true;
+				this.apply(info, /*forceTelemetry*/ false, /*showNotification*/ true);
+			})
+		);
 		this._register(this.defaultAccountService.onDidChangeManagedSettingsCompatibilityError(() => this.updateManagedSettingsCompatibilityState()));
 		this._register(this.managedSettingsService.onDidChangeManagedSettings(() => this.refreshNotificationSupportUrl()));
 
-		this._register(disposableTimeout(() => {
-			if (!this.initialised) {
-				this.initialised = true;
-				this.apply(this.lastInfo, /*forceTelemetry*/ false, /*showNotification*/ true);
-			}
-		}, 5000));
+		this._register(
+			disposableTimeout(() => {
+				if (!this.initialised) {
+					this.initialised = true;
+					this.apply(this.lastInfo, /*forceTelemetry*/ false, /*showNotification*/ true);
+				}
+			}, 5000)
+		);
 	}
 
 	private apply(info: IAccountPolicyGateInfo, forceTelemetry: boolean, showNotification: boolean): void {
@@ -127,7 +154,7 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
 			this.telemetryService.publicLog2<AccountPolicyGateStateEvent, AccountPolicyGateStateClassification>('accountPolicy.gateState', {
 				gateActive: info.state !== AccountPolicyGateState.Inactive,
 				gateSatisfied: info.state === AccountPolicyGateState.Satisfied,
-				reasonNotSatisfied: info.reason,
+				reasonNotSatisfied: info.reason
 			});
 		}
 
@@ -192,27 +219,24 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
 		if (accountName && hasConcreteOrgs) {
 			message = localize(
 				'accountPolicy.notification.orgWithAccount',
-				"Your administrator restricts AI features to GitHub accounts in the following organizations: {0}. The account \"{1}\" is not a member of any of these.",
+				'Your administrator restricts AI features to GitHub accounts in the following organizations: {0}. The account "{1}" is not a member of any of these.',
 				orgList,
 				accountName
 			);
 		} else if (accountName) {
 			message = localize(
 				'accountPolicy.notification.orgWithAccountNoList',
-				"Your administrator restricts AI features to specific GitHub accounts. The account \"{0}\" does not qualify.",
+				'Your administrator restricts AI features to specific GitHub accounts. The account "{0}" does not qualify.',
 				accountName
 			);
 		} else if (hasConcreteOrgs) {
 			message = localize(
 				'accountPolicy.notification.signinWithOrgs',
-				"Your administrator restricts AI features to GitHub accounts in the following organizations: {0}.",
+				'Your administrator restricts AI features to GitHub accounts in the following organizations: {0}.',
 				orgList
 			);
 		} else {
-			message = localize(
-				'accountPolicy.notification.signin',
-				"Your administrator restricts AI features to specific GitHub accounts."
-			);
+			message = localize('accountPolicy.notification.signin', 'Your administrator restricts AI features to specific GitHub accounts.');
 		}
 
 		const handleDisposables = new DisposableStore();
@@ -222,25 +246,31 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
 			message,
 			[
 				{
-					label: localize('accountPolicy.notification.signin.action', "Sign In"),
-					run: () => this.commandService.executeCommand(DEFAULT_ACCOUNT_SIGN_IN_COMMAND),
+					label: localize('accountPolicy.notification.signin.action', 'Sign In'),
+					run: () => this.commandService.executeCommand(DEFAULT_ACCOUNT_SIGN_IN_COMMAND)
 				},
-				...(supportUrl ? [{
-					label: getOrganizationSupportActionLabel(),
-					run: () => openOrganizationSupport(this.openerService, supportUrl),
-				}] : []),
+				...(supportUrl
+					? [
+							{
+								label: getOrganizationSupportActionLabel(),
+								run: () => openOrganizationSupport(this.openerService, supportUrl)
+							}
+						]
+					: []),
 				{
-					label: localize('accountPolicy.notification.learnMore', "Learn More"),
-					run: () => this.openerService.open(URI.parse('https://code.visualstudio.com/docs/enterprise/overview')),
-				},
+					label: localize('accountPolicy.notification.learnMore', 'Learn More'),
+					run: () => this.openerService.open(URI.parse('https://code.visualstudio.com/docs/enterprise/overview'))
+				}
 			],
 			{ sticky: true }
 		);
 
-		handleDisposables.add(handle.onDidClose(() => {
-			this.dismissedKey = notificationKey;
-			this.notificationHandle.clear();
-		}));
+		handleDisposables.add(
+			handle.onDidClose(() => {
+				this.dismissedKey = notificationKey;
+				this.notificationHandle.clear();
+			})
+		);
 		handleDisposables.add({ dispose: () => handle.close() });
 		this.notificationHandle.value = handleDisposables;
 		this.shownNotification = { key: notificationKey, supportUrl };
@@ -258,8 +288,7 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
 	}
 
 	private isGateRestricted(info: IAccountPolicyGateInfo): boolean {
-		return info.state === AccountPolicyGateState.Restricted
-			&& info.reason !== AccountPolicyGateUnsatisfiedReason.PolicyNotResolved;
+		return info.state === AccountPolicyGateState.Restricted && info.reason !== AccountPolicyGateUnsatisfiedReason.PolicyNotResolved;
 	}
 
 	private updatePolicyGateState(): void {
@@ -283,23 +312,28 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
 
 		const store = new DisposableStore();
 		this.managedSettingsPendingNotificationHandle.value = store;
-		store.add(disposableTimeout(() => {
-			const handle = this.notificationService.prompt(
-				Severity.Info,
-				localize('managedSettingsRefresh.notification.pending', "{0} is resolving your organization's policy. AI features will remain unavailable until this completes.", this.productService.nameShort),
-				[],
-				{ sticky: true }
-			);
-			store.add(toDisposable(() => handle.close()));
-		}, 5000));
+		store.add(
+			disposableTimeout(() => {
+				const handle = this.notificationService.prompt(
+					Severity.Info,
+					localize(
+						'managedSettingsRefresh.notification.pending',
+						"{0} is resolving your organization's policy. AI features will remain unavailable until this completes.",
+						this.productService.nameShort
+					),
+					[],
+					{ sticky: true }
+				);
+				store.add(toDisposable(() => handle.close()));
+			}, 5000)
+		);
 	}
 
 	private maybeShowManagedSettingsDialog(): void {
 		const key = this.getManagedSettingsDialogKey();
 		if (!key) {
-			const freshness = this.lastInfo.reason === AccountPolicyGateUnsatisfiedReason.ManagedSettingsRefresh
-				? this.lastInfo.managedSettingsFreshness
-				: undefined;
+			const freshness =
+				this.lastInfo.reason === AccountPolicyGateUnsatisfiedReason.ManagedSettingsRefresh ? this.lastInfo.managedSettingsFreshness : undefined;
 			if (!this.managedSettingsDialogVisibleKey && freshness?.state !== ManagedSettingsFreshnessState.Pending) {
 				this.managedSettingsDialogDismissedKey = undefined;
 			}
@@ -326,33 +360,54 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
 	}
 
 	private getBlockedManagedSettingsFreshness(): ManagedSettingsBlockedFreshness | undefined {
-		const freshness = this.lastInfo.reason === AccountPolicyGateUnsatisfiedReason.ManagedSettingsRefresh
-			? this.lastInfo.managedSettingsFreshness
-			: undefined;
+		const freshness =
+			this.lastInfo.reason === AccountPolicyGateUnsatisfiedReason.ManagedSettingsRefresh ? this.lastInfo.managedSettingsFreshness : undefined;
 		return freshness?.state === ManagedSettingsFreshnessState.Blocked ? freshness : undefined;
 	}
 
 	private showManagedSettingsDialog(): Promise<unknown> {
 		const freshness = this.getBlockedManagedSettingsFreshness();
-		return freshness && isManagedSettingsBlockedDialogFreshness(freshness)
-			? this.showManagedSettingsBlockedDialog(freshness)
-			: Promise.resolve();
+		return freshness && isManagedSettingsBlockedDialogFreshness(freshness) ? this.showManagedSettingsBlockedDialog(freshness) : Promise.resolve();
 	}
 
 	private getManagedSettingsBlockedMessage(freshness: ManagedSettingsBlockedDialogFreshness): string {
 		switch (freshness.failure) {
 			case ManagedSettingsFreshnessFailure.NoToken:
-				return localize('managedSettingsRefresh.dialog.noToken', "AI features are unavailable because {0} must refresh your organization's managed settings. Sign in to continue.", this.productService.nameShort);
+				return localize(
+					'managedSettingsRefresh.dialog.noToken',
+					"AI features are unavailable because {0} must refresh your organization's managed settings. Sign in to continue.",
+					this.productService.nameShort
+				);
 			case ManagedSettingsFreshnessFailure.NoUrl:
-				return localize('managedSettingsRefresh.dialog.noUrl', "AI features are unavailable because {0} cannot locate your organization's managed settings service. Contact your administrator.", this.productService.nameShort);
+				return localize(
+					'managedSettingsRefresh.dialog.noUrl',
+					"AI features are unavailable because {0} cannot locate your organization's managed settings service. Contact your administrator.",
+					this.productService.nameShort
+				);
 			case ManagedSettingsFreshnessFailure.RateLimited:
-				return localize('managedSettingsRefresh.dialog.rateLimited', "AI features are temporarily unavailable because your organization's managed settings service is rate limiting requests. Try again later.");
+				return localize(
+					'managedSettingsRefresh.dialog.rateLimited',
+					"AI features are temporarily unavailable because your organization's managed settings service is rate limiting requests. Try again later."
+				);
 			case ManagedSettingsFreshnessFailure.HttpError:
-				return localize('managedSettingsRefresh.dialog.httpError', "AI features are unavailable because {0} could not refresh your organization's managed settings (HTTP {1}). Retry after checking your connection.", this.productService.nameShort, freshness.httpStatus);
+				return localize(
+					'managedSettingsRefresh.dialog.httpError',
+					"AI features are unavailable because {0} could not refresh your organization's managed settings (HTTP {1}). Retry after checking your connection.",
+					this.productService.nameShort,
+					freshness.httpStatus
+				);
 			case ManagedSettingsFreshnessFailure.Malformed:
-				return localize('managedSettingsRefresh.dialog.malformed', "AI features are unavailable because {0} received an invalid managed settings response. Retry or contact your administrator.", this.productService.nameShort);
+				return localize(
+					'managedSettingsRefresh.dialog.malformed',
+					'AI features are unavailable because {0} received an invalid managed settings response. Retry or contact your administrator.',
+					this.productService.nameShort
+				);
 			case ManagedSettingsFreshnessFailure.Network:
-				return localize('managedSettingsRefresh.dialog.network', "Your organization requires {0} to refresh managed settings whenever it starts or reloads.\n\nAn error prevented the required policy from being retrieved, so AI features are unavailable. Retry, or contact your organization's administrator if the issue persists.", this.productService.nameShort);
+				return localize(
+					'managedSettingsRefresh.dialog.network',
+					"Your organization requires {0} to refresh managed settings whenever it starts or reloads.\n\nAn error prevented the required policy from being retrieved, so AI features are unavailable. Retry, or contact your organization's administrator if the issue persists.",
+					this.productService.nameShort
+				);
 		}
 	}
 
@@ -360,28 +415,29 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
 		const buttons: IPromptButton<unknown>[] = [];
 		if (freshness.failure === ManagedSettingsFreshnessFailure.NoToken) {
 			buttons.push({
-				label: localize('managedSettingsRefresh.dialog.signIn', "Sign In"),
-				run: () => this.commandService.executeCommand(DEFAULT_ACCOUNT_SIGN_IN_COMMAND),
+				label: localize('managedSettingsRefresh.dialog.signIn', 'Sign In'),
+				run: () => this.commandService.executeCommand(DEFAULT_ACCOUNT_SIGN_IN_COMMAND)
 			});
 		} else if (freshness.failure !== ManagedSettingsFreshnessFailure.NoUrl) {
 			buttons.push({
-				label: localize('managedSettingsRefresh.dialog.retry', "Retry"),
+				label: localize('managedSettingsRefresh.dialog.retry', 'Retry'),
 				run: () => {
 					void this.defaultAccountService.refresh({ forceRefresh: true, retryManagedSettings: true });
-				},
+				}
 			});
 		}
 
-		const title = freshness.failure === ManagedSettingsFreshnessFailure.Malformed
-			? localize('managedSettingsRefresh.dialog.invalidTitle', "Invalid Managed Settings")
-			: localize('managedSettingsRefresh.dialog.title', "Managed Settings Unavailable");
+		const title =
+			freshness.failure === ManagedSettingsFreshnessFailure.Malformed
+				? localize('managedSettingsRefresh.dialog.invalidTitle', 'Invalid Managed Settings')
+				: localize('managedSettingsRefresh.dialog.title', 'Managed Settings Unavailable');
 		return this.dialogService.prompt({
 			type: Severity.Warning,
 			title,
 			message: this.getManagedSettingsBlockedMessage(freshness),
 			custom: true,
 			buttons,
-			cancelButton: localize('managedSettingsRefresh.dialog.close', "Close"),
+			cancelButton: localize('managedSettingsRefresh.dialog.close', 'Close')
 		});
 	}
 }

@@ -12,7 +12,6 @@ import { ISession } from '../../../../workbench/services/sessions/common/session
 const CHAT_LAYOUT_OWNER_KEY_SCHEME = 'vscode-chat-layout-owner';
 
 export class ChatLayoutOwnerKeyRegistry {
-
 	private readonly _keysBySession = new ResourceMap<ResourceMap<URI>>();
 
 	resolveKey(owner: IChatLayoutOwner, mainChatResource: URI): URI {
@@ -26,7 +25,7 @@ export class ChatLayoutOwnerKeyRegistry {
 		}
 		const key = URI.from({
 			scheme: CHAT_LAYOUT_OWNER_KEY_SCHEME,
-			path: `/${encodeURIComponent(owner.sessionResource.toString())}/${encodeURIComponent(owner.chatResource.toString())}`,
+			path: `/${encodeURIComponent(owner.sessionResource.toString())}/${encodeURIComponent(owner.chatResource.toString())}`
 		});
 		this._registerKey(owner, key);
 		return key;
@@ -40,10 +39,13 @@ export class ChatLayoutOwnerKeyRegistry {
 		if (segments.length !== 3 || !segments[1] || !segments[2]) {
 			throw new Error(`Malformed chat layout owner key: ${key.toString()}`);
 		}
-		this._registerKey({
-			sessionResource: URI.parse(decodeURIComponent(segments[1])),
-			chatResource: URI.parse(decodeURIComponent(segments[2])),
-		}, key);
+		this._registerKey(
+			{
+				sessionResource: URI.parse(decodeURIComponent(segments[1])),
+				chatResource: URI.parse(decodeURIComponent(segments[2]))
+			},
+			key
+		);
 	}
 
 	private _registerKey(owner: IChatLayoutOwner, key: URI): void {
@@ -90,10 +92,7 @@ export class ChatLayoutOwnerKeyRegistry {
 
 		const result: { oldKey: URI; newKey: URI }[] = [];
 		for (const [chatResource, oldKey] of entries) {
-			const newOwner = getChatLayoutOwnerAfterReplacement(
-				{ sessionResource: replacement.from.resource, chatResource },
-				replacement
-			);
+			const newOwner = getChatLayoutOwnerAfterReplacement({ sessionResource: replacement.from.resource, chatResource }, replacement);
 			const newKey = this.resolveKey(newOwner, replacement.to.mainChat.get().resource);
 			result.push({ oldKey, newKey });
 		}

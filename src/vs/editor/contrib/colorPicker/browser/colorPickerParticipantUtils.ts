@@ -61,15 +61,26 @@ export function updateEditorModel(editor: IActiveCodeEditor, range: Range, model
 	return editor.getModel()._getTrackedRange(trackedRange) ?? replaceRange;
 }
 
-export async function updateColorPresentations(editorModel: ITextModel, colorPickerModel: ColorPickerModel, color: Color, range: Range, colorHover: BaseColor): Promise<void> {
-	const colorPresentations = await getColorPresentations(editorModel, {
-		range: range,
-		color: {
-			red: color.rgba.r / 255,
-			green: color.rgba.g / 255,
-			blue: color.rgba.b / 255,
-			alpha: color.rgba.a
-		}
-	}, colorHover.provider, CancellationToken.None);
+export async function updateColorPresentations(
+	editorModel: ITextModel,
+	colorPickerModel: ColorPickerModel,
+	color: Color,
+	range: Range,
+	colorHover: BaseColor
+): Promise<void> {
+	const colorPresentations = await getColorPresentations(
+		editorModel,
+		{
+			range: range,
+			color: {
+				red: color.rgba.r / 255,
+				green: color.rgba.g / 255,
+				blue: color.rgba.b / 255,
+				alpha: color.rgba.a
+			}
+		},
+		colorHover.provider,
+		CancellationToken.None
+	);
 	colorPickerModel.colorPresentations = colorPresentations || [];
 }

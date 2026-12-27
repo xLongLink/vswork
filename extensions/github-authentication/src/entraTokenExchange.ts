@@ -48,7 +48,10 @@ export const enum EntraTokenExchangeFailure {
 }
 
 export class EntraTokenExchangeError extends Error {
-	constructor(readonly failure: EntraTokenExchangeFailure, message: string) {
+	constructor(
+		readonly failure: EntraTokenExchangeFailure,
+		message: string
+	) {
 		super(message);
 	}
 }
@@ -136,7 +139,6 @@ export interface IConfirmationDialog {
 }
 
 export class ModalConfirmationDialog implements IConfirmationDialog {
-
 	async show(message: string, ...actions: string[]): Promise<string | undefined> {
 		return await vscode.window.showInformationMessage(message, { modal: true }, ...actions);
 	}
@@ -163,7 +165,6 @@ interface IExchangedToken {
  * level, which has to be turned on deliberately.
  */
 export class EntraTokenExchange {
-
 	constructor(
 		private readonly _logger: Log,
 		private readonly _endpoints: IGitHubHostEndpoints,
@@ -171,7 +172,7 @@ export class EntraTokenExchange {
 		private readonly _accountLinks: AccountLinks,
 		private readonly _http: IHttpClient,
 		private readonly _confirmation: IConfirmationDialog
-	) { }
+	) {}
 
 	/**
 	 * Signs the user in with Microsoft and returns a GitHub token for exactly `scopes`.
@@ -186,7 +187,7 @@ export class EntraTokenExchange {
 		let preferredAccount = options?.microsoftAccount;
 		let forceNewSession = false;
 		// Loops only when the user explicitly asks to pick a different Microsoft account.
-		for (; ;) {
+		for (;;) {
 			const microsoft = await this.getMicrosoftToken(forceNewSession, preferredAccount);
 
 			// Least privilege: this token exists purely to answer "who is this on GitHub?". It is
@@ -241,9 +242,7 @@ export class EntraTokenExchange {
 		const microsoft = await this._microsoft.getToken({ silent: true, account: microsoftAccount });
 		if (!microsoft) {
 			this._logger.info('No Microsoft token was available without asking the user, so the session cannot renew itself.');
-			throw new EntraTokenExchangeError(
-				EntraTokenExchangeFailure.MicrosoftSignIn,
-				vscode.l10n.t('Signing in to Microsoft again is required.'));
+			throw new EntraTokenExchangeError(EntraTokenExchangeFailure.MicrosoftSignIn, vscode.l10n.t('Signing in to Microsoft again is required.'));
 		}
 		const renewed = await this.exchange(endpoint, microsoft.token, scopes);
 		const account = await this.verifyAccount(renewed.token, gitHubAccountId);
@@ -276,7 +275,7 @@ export class EntraTokenExchange {
 			discoveryToken = (await this.exchange(endpoint, subjectToken, DISCOVERY_SCOPES)).token;
 			return await this.discoverAccount(discoveryToken);
 		} catch (e) {
-			const reason = e instanceof EntraTokenExchangeError ? e.failure : e?.message ?? e;
+			const reason = e instanceof EntraTokenExchangeError ? e.failure : (e?.message ?? e);
 			this._logger.info(`No GitHub account is linked to the probed Microsoft identity: ${reason}`);
 			return undefined;
 		} finally {
@@ -338,7 +337,8 @@ export class EntraTokenExchange {
 			this._logger.error('The GitHub token is for a different account than the one that was asked for. Discarding it.');
 			throw new EntraTokenExchangeError(
 				EntraTokenExchangeFailure.AccountMismatch,
-				vscode.l10n.t('Your Microsoft account is now linked to a different GitHub account.'));
+				vscode.l10n.t('Your Microsoft account is now linked to a different GitHub account.')
+			);
 		}
 		return account;
 	}
@@ -354,15 +354,13 @@ export class EntraTokenExchange {
 			this._logger.error('This GitHub host does not accept a Microsoft token exchange.');
 			throw new EntraTokenExchangeError(
 				EntraTokenExchangeFailure.Configuration,
-				vscode.l10n.t('This GitHub host does not support signing in with Microsoft.'));
+				vscode.l10n.t('This GitHub host does not support signing in with Microsoft.')
+			);
 		}
 		return url;
 	}
 
-	private async getMicrosoftToken(
-		forceNewSession: boolean,
-		account: vscode.AuthenticationSessionAccountInformation | undefined
-	): Promise<IMicrosoftToken> {
+	private async getMicrosoftToken(forceNewSession: boolean, account: vscode.AuthenticationSessionAccountInformation | undefined): Promise<IMicrosoftToken> {
 		let acquired: IMicrosoftToken | undefined;
 		try {
 			acquired = await this._microsoft.getToken({ forceNewSession, account });
@@ -373,7 +371,8 @@ export class EntraTokenExchange {
 			this._logger.error(`Could not acquire a Microsoft access token: ${e?.message ?? e}`);
 			throw new EntraTokenExchangeError(
 				EntraTokenExchangeFailure.MicrosoftSignIn,
-				vscode.l10n.t('Could not sign in to Microsoft. Try again or choose a different way to sign in.'));
+				vscode.l10n.t('Could not sign in to Microsoft. Try again or choose a different way to sign in.')
+			);
 		}
 		if (!acquired) {
 			throw new Error(CANCELLATION_ERROR);
@@ -397,7 +396,8 @@ export class EntraTokenExchange {
 			this._logger.error(`Could not resolve the GitHub account for the Microsoft sign in: ${e?.message ?? e}`);
 			throw new EntraTokenExchangeError(
 				EntraTokenExchangeFailure.Identity,
-				vscode.l10n.t('Could not read the GitHub account linked to your Microsoft account.'));
+				vscode.l10n.t('Could not read the GitHub account linked to your Microsoft account.')
+			);
 		}
 	}
 
@@ -410,11 +410,15 @@ export class EntraTokenExchange {
 		const choice = await this._confirmation.show(
 			vscode.l10n.t("Your organization's Microsoft sign-in is linked to this GitHub account:\n\n{0}\n\nSign in to GitHub with this account?", identity),
 			signIn,
-			...(keepMicrosoftAccount ? [] : [useDifferent]));
+			...(keepMicrosoftAccount ? [] : [useDifferent])
+		);
 		switch (choice) {
-			case signIn: return Confirmation.SignIn;
-			case useDifferent: return Confirmation.UseDifferentAccount;
-			default: return Confirmation.Cancel;
+			case signIn:
+				return Confirmation.SignIn;
+			case useDifferent:
+				return Confirmation.UseDifferentAccount;
+			default:
+				return Confirmation.Cancel;
 		}
 	}
 
@@ -435,7 +439,7 @@ export class EntraTokenExchange {
 			grant_type: TOKEN_EXCHANGE_GRANT_TYPE,
 			subject_token: subjectToken,
 			subject_token_type: ACCESS_TOKEN_TYPE,
-			...requestedScopes && { scope: requestedScopes.join(' ') }
+			...(requestedScopes && { scope: requestedScopes.join(' ') })
 		}).toString();
 
 		this._logger.debug(`Exchanging a Microsoft token for the GitHub scopes: ${requestedScopes ? requestedScopes.join(' ') : 'whichever GitHub grants'}`);
@@ -460,7 +464,8 @@ export class EntraTokenExchange {
 			this._logger.error(`Could not reach GitHub to exchange the Microsoft token: ${e?.message ?? e}`);
 			throw new EntraTokenExchangeError(
 				EntraTokenExchangeFailure.Network,
-				vscode.l10n.t('Could not reach GitHub to finish signing in with Microsoft. Check your connection and try again.'));
+				vscode.l10n.t('Could not reach GitHub to finish signing in with Microsoft. Check your connection and try again.')
+			);
 		}
 
 		let payload: unknown;
@@ -540,18 +545,18 @@ export class EntraTokenExchange {
 				// configuration on GitHub's side.
 				return new EntraTokenExchangeError(
 					EntraTokenExchangeFailure.Configuration,
-					vscode.l10n.t('GitHub is not configured to accept Microsoft sign in from this application ({0}).', code));
+					vscode.l10n.t('GitHub is not configured to accept Microsoft sign in from this application ({0}).', code)
+				);
 			case 'invalid_grant':
 				// Ambiguous by design: the Microsoft identity may be unmapped, or the token may not
 				// be acceptable. We must not guess at a cause, and in particular must not infer that
 				// the user belongs on GHE.com.
 				return new EntraTokenExchangeError(
 					EntraTokenExchangeFailure.Identity,
-					vscode.l10n.t('GitHub did not accept your Microsoft account for sign in.'));
+					vscode.l10n.t('GitHub did not accept your Microsoft account for sign in.')
+				);
 			default:
-				return new EntraTokenExchangeError(
-					EntraTokenExchangeFailure.Protocol,
-					vscode.l10n.t('GitHub rejected the Microsoft sign in ({0}).', code));
+				return new EntraTokenExchangeError(EntraTokenExchangeFailure.Protocol, vscode.l10n.t('GitHub rejected the Microsoft sign in ({0}).', code));
 		}
 	}
 
@@ -559,7 +564,8 @@ export class EntraTokenExchange {
 		this._logger.error(`The GitHub token exchange returned an unexpected response: ${reason}.`);
 		return new EntraTokenExchangeError(
 			EntraTokenExchangeFailure.Protocol,
-			vscode.l10n.t('GitHub returned an unexpected response while signing in with Microsoft.'));
+			vscode.l10n.t('GitHub returned an unexpected response while signing in with Microsoft.')
+		);
 	}
 
 	/**
@@ -569,9 +575,7 @@ export class EntraTokenExchange {
 	 * reports people attach to issues; trace has to be turned on deliberately.
 	 */
 	private traceFailure(status: number, record: Record<string, unknown>): void {
-		const explanation = ['error_description', 'error_uri']
-			.filter(field => typeof record[field] === 'string')
-			.map(field => `${field}=${record[field]}`);
+		const explanation = ['error_description', 'error_uri'].filter(field => typeof record[field] === 'string').map(field => `${field}=${record[field]}`);
 		this._logger.trace(`The GitHub token exchange answered HTTP ${status} ${explanation.length ? explanation.join(' ') : 'with no further explanation'}.`);
 	}
 }
@@ -597,7 +601,7 @@ function describeSubjectToken(token: string): string {
 	let claims: unknown;
 	try {
 		const payload = segments[1].replace(/-/g, '+').replace(/_/g, '/');
-		claims = JSON.parse(atob(payload + '='.repeat((4 - payload.length % 4) % 4)));
+		claims = JSON.parse(atob(payload + '='.repeat((4 - (payload.length % 4)) % 4)));
 	} catch {
 		return 'a JWT whose claims could not be read';
 	}
@@ -605,9 +609,7 @@ function describeSubjectToken(token: string): string {
 		return 'a JWT whose claims are not an object';
 	}
 	const record = claims as Record<string, unknown>;
-	const described = LOGGABLE_SUBJECT_CLAIMS
-		.filter(claim => record[claim] !== undefined)
-		.map(claim => `${claim}=${String(record[claim])}`);
+	const described = LOGGABLE_SUBJECT_CLAIMS.filter(claim => record[claim] !== undefined).map(claim => `${claim}=${String(record[claim])}`);
 	return described.length ? described.join(' ') : 'a JWT carrying none of the expected claims';
 }
 

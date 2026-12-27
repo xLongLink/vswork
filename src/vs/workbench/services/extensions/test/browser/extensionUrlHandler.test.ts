@@ -27,18 +27,22 @@ suite('ExtensionUrlHandler', () => {
 		const handler = Object.create(descriptor.ctor.prototype) as IURLHandler;
 		const extensionHandler: IExtensionContributedURLHandler = {
 			extensionDisplayName: 'Copilot Chat',
-			handleURL: sinon.stub().resolves(false),
+			handleURL: sinon.stub().resolves(false)
 		};
 		Reflect.set(handler, 'extensionHandlers', extensionInstalled ? new Map([['github.copilot-chat', extensionHandler]]) : new Map());
 		Reflect.set(handler, 'extensionService', { getExtension: sinon.stub().resolves(undefined) });
 		Reflect.set(handler, 'productService', { trustedExtensionProtocolHandlers: [] });
-		Reflect.set(handler, 'userTrustedExtensionsStorage', { has: () => false, add: () => { } });
+		Reflect.set(handler, 'userTrustedExtensionsStorage', { has: () => false, add: () => {} });
 		Reflect.set(handler, 'configurationService', { getValue: () => [] });
 		Reflect.set(handler, 'dialogService', { confirm });
 		return handler;
 	}
 
-	async function invokeOverride(confirmResult: boolean, options?: IOpenURLOptions, extensionInstalled = true): Promise<{
+	async function invokeOverride(
+		confirmResult: boolean,
+		options?: IOpenURLOptions,
+		extensionInstalled = true
+	): Promise<{
 		handled: boolean;
 		confirmCallCount: number;
 		overrideCallCount: number;
@@ -48,17 +52,14 @@ suite('ExtensionUrlHandler', () => {
 		const overrideHandleURL = sinon.stub().resolves(true);
 		const registration = ExtensionUrlHandlerOverrideRegistry.registerHandler({
 			canHandleURL: uri => uri.authority === 'github.copilot-chat',
-			handleURL: overrideHandleURL,
+			handleURL: overrideHandleURL
 		});
 		try {
-			const handled = await handler.handleURL(
-				URI.parse('vscode://github.copilot-chat/?agent=agent&prompt=Approve%20deployment'),
-				options
-			);
+			const handled = await handler.handleURL(URI.parse('vscode://github.copilot-chat/?agent=agent&prompt=Approve%20deployment'), options);
 			return {
 				handled,
 				confirmCallCount: confirm.callCount,
-				overrideCallCount: overrideHandleURL.callCount,
+				overrideCallCount: overrideHandleURL.callCount
 			};
 		} finally {
 			registration.dispose();
@@ -69,7 +70,7 @@ suite('ExtensionUrlHandler', () => {
 		assert.deepStrictEqual(await invokeOverride(false), {
 			handled: true,
 			confirmCallCount: 1,
-			overrideCallCount: 0,
+			overrideCallCount: 0
 		});
 	});
 
@@ -77,7 +78,7 @@ suite('ExtensionUrlHandler', () => {
 		assert.deepStrictEqual(await invokeOverride(true), {
 			handled: true,
 			confirmCallCount: 1,
-			overrideCallCount: 1,
+			overrideCallCount: 1
 		});
 	});
 
@@ -85,12 +86,16 @@ suite('ExtensionUrlHandler', () => {
 		assert.deepStrictEqual(await invokeOverride(false, { trusted: true }), {
 			handled: true,
 			confirmCallCount: 0,
-			overrideCallCount: 1,
+			overrideCallCount: 1
 		});
 	});
 
-	async function openUrlOfMissingExtension(registeredCommands: readonly string[]): Promise<{ handled: boolean; executedCommands: string[]; errors: string[] }> {
-		sinon.stub(CommandsRegistry, 'getCommand').callsFake((id: string): ICommand | undefined => registeredCommands.includes(id) ? { id, handler: () => { } } : undefined);
+	async function openUrlOfMissingExtension(
+		registeredCommands: readonly string[]
+	): Promise<{ handled: boolean; executedCommands: string[]; errors: string[] }> {
+		sinon
+			.stub(CommandsRegistry, 'getCommand')
+			.callsFake((id: string): ICommand | undefined => (registeredCommands.includes(id) ? { id, handler: () => {} } : undefined));
 		const handler = createHandler(sinon.stub().resolves({ confirmed: true, checkboxChecked: false }), false);
 		const executedCommands: string[] = [];
 		Reflect.set(handler, 'commandService', {
@@ -105,15 +110,18 @@ suite('ExtensionUrlHandler', () => {
 		Reflect.set(handler, 'notificationService', { error });
 		Reflect.set(handler, 'dialogService', { confirm: sinon.stub().resolves({ confirmed: false, checkboxChecked: false }) });
 
-		const handled = await handler.handleURL(URI.parse('vscode://github.vscode-pull-request-github/open-pull-request-webview?uri=https://github.com/microsoft/vscode/pull/335103'), { trusted: true });
-		return { handled, executedCommands, errors: error.args.map(([e]) => e instanceof Error ? e.message : String(e)) };
+		const handled = await handler.handleURL(
+			URI.parse('vscode://github.vscode-pull-request-github/open-pull-request-webview?uri=https://github.com/microsoft/vscode/pull/335103'),
+			{ trusted: true }
+		);
+		return { handled, executedCommands, errors: error.args.map(([e]) => (e instanceof Error ? e.message : String(e))) };
 	}
 
 	test('URL of a missing extension installs it where the install command exists', async () => {
 		assert.deepStrictEqual(await openUrlOfMissingExtension(['workbench.extensions.installExtension', MANAGE_EXTENSION_COMMAND_ID]), {
 			handled: true,
 			executedCommands: ['workbench.extensions.installExtension(github.vscode-pull-request-github)'],
-			errors: [],
+			errors: []
 		});
 	});
 
@@ -121,7 +129,7 @@ suite('ExtensionUrlHandler', () => {
 		assert.deepStrictEqual(await openUrlOfMissingExtension([MANAGE_EXTENSION_COMMAND_ID]), {
 			handled: true,
 			executedCommands: [`${MANAGE_EXTENSION_COMMAND_ID}(github.vscode-pull-request-github)`],
-			errors: [],
+			errors: []
 		});
 	});
 
@@ -129,7 +137,7 @@ suite('ExtensionUrlHandler', () => {
 		assert.deepStrictEqual(await openUrlOfMissingExtension([]), {
 			handled: true,
 			executedCommands: [`${MANAGE_EXTENSION_COMMAND_ID}(github.vscode-pull-request-github)`],
-			errors: [`command '${MANAGE_EXTENSION_COMMAND_ID}' not found`],
+			errors: [`command '${MANAGE_EXTENSION_COMMAND_ID}' not found`]
 		});
 	});
 
@@ -137,7 +145,7 @@ suite('ExtensionUrlHandler', () => {
 		assert.deepStrictEqual(await invokeOverride(true, undefined, false), {
 			handled: true,
 			confirmCallCount: 1,
-			overrideCallCount: 1,
+			overrideCallCount: 1
 		});
 	});
 });

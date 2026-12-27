@@ -18,31 +18,35 @@ import { ISessionsManagementService } from '../../../../workbench/contrib/sessio
  * accepted request that is neither system-initiated nor hidden is the user's.
  */
 export class AutomationSessionsListingContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.automationSessionsListing';
 
 	constructor(
 		@IChatService chatService: IChatService,
 		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
 		@ISessionsListModelService sessionsListModelService: ISessionsListModelService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
-		this._register(chatService.onDidAcceptRequest(({ chatSessionResource }) => {
-			const session = sessionsManagementService.getSessionForChatResource(chatSessionResource)?.session;
-			if (!session) {
-				return;
-			}
-			if (!session.isAutomation?.get()) {
-				sessionsListModelService.showRepliedCanvasSession(session);
-				return;
-			}
-			if (session.isScheduledChat?.get()) {
-				return;
-			}
-			if (configurationService.getValue<AutomationSessionsListMode>(SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING) === AutomationSessionsListMode.AfterReply) {
-				sessionsListModelService.showRepliedAutomationSession(session);
-			}
-		}));
+		this._register(
+			chatService.onDidAcceptRequest(({ chatSessionResource }) => {
+				const session = sessionsManagementService.getSessionForChatResource(chatSessionResource)?.session;
+				if (!session) {
+					return;
+				}
+				if (!session.isAutomation?.get()) {
+					sessionsListModelService.showRepliedCanvasSession(session);
+					return;
+				}
+				if (session.isScheduledChat?.get()) {
+					return;
+				}
+				if (
+					configurationService.getValue<AutomationSessionsListMode>(SESSIONS_LIST_SHOW_AUTOMATION_SESSIONS_SETTING) ===
+					AutomationSessionsListMode.AfterReply
+				) {
+					sessionsListModelService.showRepliedAutomationSession(session);
+				}
+			})
+		);
 	}
 }

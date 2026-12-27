@@ -22,8 +22,24 @@ import { ILogService } from '../../log/common/log.js';
 import { IUserDataProfilesMainService } from '../../userDataProfile/electron-main/userDataProfile.js';
 import { ICodeWindow } from '../../window/electron-main/window.js';
 import { findWindowOnWorkspaceOrFolder } from '../../windows/electron-main/windowsFinder.js';
-import { isWorkspaceIdentifier, IWorkspaceIdentifier, IResolvedWorkspace, hasWorkspaceFileExtension, UNTITLED_WORKSPACE_NAME, isUntitledWorkspace } from '../../workspace/common/workspace.js';
-import { getStoredWorkspaceFolder, IEnterWorkspaceResult, isStoredWorkspaceFolder, IStoredWorkspace, IStoredWorkspaceFolder, IUntitledWorkspaceInfo, IWorkspaceFolderCreationData, toWorkspaceFolders } from '../common/workspaces.js';
+import {
+	isWorkspaceIdentifier,
+	IWorkspaceIdentifier,
+	IResolvedWorkspace,
+	hasWorkspaceFileExtension,
+	UNTITLED_WORKSPACE_NAME,
+	isUntitledWorkspace
+} from '../../workspace/common/workspace.js';
+import {
+	getStoredWorkspaceFolder,
+	IEnterWorkspaceResult,
+	isStoredWorkspaceFolder,
+	IStoredWorkspace,
+	IStoredWorkspaceFolder,
+	IUntitledWorkspaceInfo,
+	IWorkspaceFolderCreationData,
+	toWorkspaceFolders
+} from '../common/workspaces.js';
 import { getWorkspaceIdentifier } from '../node/workspaces.js';
 
 export const IWorkspacesManagementMainService = createDecorator<IWorkspacesManagementMainService>('workspacesManagementMainService');
@@ -34,7 +50,6 @@ export interface IWorkspaceEnteredEvent {
 }
 
 export interface IWorkspacesManagementMainService {
-
 	readonly _serviceBrand: undefined;
 
 	readonly onDidDeleteUntitledWorkspace: Event<IWorkspaceIdentifier>;
@@ -55,7 +70,6 @@ export interface IWorkspacesManagementMainService {
 }
 
 export class WorkspacesManagementMainService extends Disposable implements IWorkspacesManagementMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidDeleteUntitledWorkspace = this._register(new Emitter<IWorkspaceIdentifier>());
@@ -81,13 +95,14 @@ export class WorkspacesManagementMainService extends Disposable implements IWork
 	}
 
 	async initialize(): Promise<void> {
-
 		// Reset
 		this.untitledWorkspaces = [];
 
 		// Resolve untitled workspaces
 		try {
-			const untitledWorkspacePaths = (await Promises.readdir(this.untitledWorkspacesHome.with({ scheme: Schemas.file }).fsPath)).map(folder => joinPath(this.untitledWorkspacesHome, folder, UNTITLED_WORKSPACE_NAME));
+			const untitledWorkspacePaths = (await Promises.readdir(this.untitledWorkspacesHome.with({ scheme: Schemas.file }).fsPath)).map(folder =>
+				joinPath(this.untitledWorkspacesHome, folder, UNTITLED_WORKSPACE_NAME)
+			);
 			for (const untitledWorkspacePath of untitledWorkspacePaths) {
 				const workspace = getWorkspaceIdentifier(untitledWorkspacePath);
 				const resolvedWorkspace = await this.resolveLocalWorkspace(untitledWorkspacePath);
@@ -110,7 +125,10 @@ export class WorkspacesManagementMainService extends Disposable implements IWork
 
 	private doResolveLocalWorkspace(uri: URI, contentsFn: (path: string) => string): IResolvedWorkspace | undefined;
 	private doResolveLocalWorkspace(uri: URI, contentsFn: (path: string) => Promise<string>): Promise<IResolvedWorkspace | undefined>;
-	private doResolveLocalWorkspace(uri: URI, contentsFn: (path: string) => string | Promise<string>): IResolvedWorkspace | undefined | Promise<IResolvedWorkspace | undefined> {
+	private doResolveLocalWorkspace(
+		uri: URI,
+		contentsFn: (path: string) => string | Promise<string>
+	): IResolvedWorkspace | undefined | Promise<IResolvedWorkspace | undefined> {
 		if (!this.isWorkspacePath(uri)) {
 			return undefined; // does not look like a valid workspace config file
 		}
@@ -122,7 +140,10 @@ export class WorkspacesManagementMainService extends Disposable implements IWork
 		try {
 			const contents = contentsFn(uri.fsPath);
 			if (contents instanceof Promise) {
-				return contents.then(value => this.doResolveWorkspace(uri, value), error => undefined /* invalid workspace */);
+				return contents.then(
+					value => this.doResolveWorkspace(uri, value),
+					error => undefined /* invalid workspace */
+				);
 			} else {
 				return this.doResolveWorkspace(uri, contents);
 			}
@@ -154,7 +175,6 @@ export class WorkspacesManagementMainService extends Disposable implements IWork
 	}
 
 	private doParseStoredWorkspace(path: URI, contents: string): IStoredWorkspace {
-
 		// Parse workspace file
 		const storedWorkspace: IStoredWorkspace = parse(contents); // use fault tolerant parser
 
@@ -180,7 +200,10 @@ export class WorkspacesManagementMainService extends Disposable implements IWork
 		return workspace;
 	}
 
-	private newUntitledWorkspace(folders: IWorkspaceFolderCreationData[] = [], remoteAuthority?: string): { workspace: IWorkspaceIdentifier; storedWorkspace: IStoredWorkspace } {
+	private newUntitledWorkspace(
+		folders: IWorkspaceFolderCreationData[] = [],
+		remoteAuthority?: string
+	): { workspace: IWorkspaceIdentifier; storedWorkspace: IStoredWorkspace } {
 		const randomId = (Date.now() + Math.round(Math.random() * 1000)).toString();
 		const untitledWorkspaceConfigFolder = joinPath(this.untitledWorkspacesHome, randomId);
 		const untitledWorkspaceConfigPath = joinPath(untitledWorkspaceConfigFolder, UNTITLED_WORKSPACE_NAME);
@@ -223,7 +246,6 @@ export class WorkspacesManagementMainService extends Disposable implements IWork
 	private async doDeleteUntitledWorkspace(workspace: IWorkspaceIdentifier): Promise<void> {
 		const configPath = originalFSPath(workspace.configPath);
 		try {
-
 			// Delete Workspace
 			await Promises.rm(dirname(configPath));
 
@@ -276,12 +298,18 @@ export class WorkspacesManagementMainService extends Disposable implements IWork
 
 		// Prevent overwriting a workspace that is currently opened in another window
 		if (findWindowOnWorkspaceOrFolder(windows, workspacePath)) {
-			await this.dialogMainService.showMessageBox({
-				type: 'info',
-				buttons: [localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, "&&OK")],
-				message: localize('workspaceOpenedMessage', "Unable to save workspace '{0}'", basename(workspacePath)),
-				detail: localize('workspaceOpenedDetail', "The workspace is already opened in another window. Please close that window first and then try again.")
-			}, electron.BrowserWindow.getFocusedWindow() ?? undefined);
+			await this.dialogMainService.showMessageBox(
+				{
+					type: 'info',
+					buttons: [localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK')],
+					message: localize('workspaceOpenedMessage', "Unable to save workspace '{0}'", basename(workspacePath)),
+					detail: localize(
+						'workspaceOpenedDetail',
+						'The workspace is already opened in another window. Please close that window first and then try again.'
+					)
+				},
+				electron.BrowserWindow.getFocusedWindow() ?? undefined
+			);
 
 			return false;
 		}
@@ -300,7 +328,10 @@ export class WorkspacesManagementMainService extends Disposable implements IWork
 		let backupPath: string | undefined;
 		if (!window.config.extensionDevelopmentPath) {
 			if (window.config.backupPath) {
-				backupPath = await this.backupMainService.registerWorkspaceBackup({ workspace, remoteAuthority: window.remoteAuthority }, window.config.backupPath);
+				backupPath = await this.backupMainService.registerWorkspaceBackup(
+					{ workspace, remoteAuthority: window.remoteAuthority },
+					window.config.backupPath
+				);
 			} else {
 				backupPath = this.backupMainService.registerWorkspaceBackup({ workspace, remoteAuthority: window.remoteAuthority });
 			}

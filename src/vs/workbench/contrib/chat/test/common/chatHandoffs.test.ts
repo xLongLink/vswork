@@ -19,7 +19,7 @@ function createMockMode(overrides: Partial<IChatMode> & { id: string; kind: Chat
 		description: constObservable(undefined),
 		isBuiltin: overrides.isBuiltin ?? false,
 		target: constObservable(Target.Undefined),
-		...overrides,
+		...overrides
 	} as IChatMode;
 }
 
@@ -49,42 +49,53 @@ suite('buildCustomAgentHandoffsInfo', () => {
 		const mode = createMockMode({
 			id: 'ask',
 			kind: ChatModeKind.Ask,
-			isBuiltin: true,
+			isBuiltin: true
 		});
 
 		const result = buildCustomAgentHandoffsInfo([mode]);
-		assert.deepStrictEqual(result, [{
-			id: 'ask',
-			name: 'ask',
-			isBuiltin: true,
-			visibility: { userInvocable: true, agentInvocable: true },
-			handoffs: [],
-		}]);
+		assert.deepStrictEqual(result, [
+			{
+				id: 'ask',
+				name: 'ask',
+				isBuiltin: true,
+				visibility: { userInvocable: true, agentInvocable: true },
+				handoffs: []
+			}
+		]);
 	});
 
 	test('should map handoffs with all fields', () => {
 		const handoffs: IHandOff[] = [
 			{ agent: 'agent', label: 'Start Implementation', prompt: 'Start implementation', send: true, model: 'gpt-4o' },
-			{ agent: 'agent', label: 'Open in Editor', prompt: 'Open the plan', showContinueOn: false },
+			{ agent: 'agent', label: 'Open in Editor', prompt: 'Open the plan', showContinueOn: false }
 		];
 		const mode = createMockMode({
 			id: 'plan-mode',
 			kind: ChatModeKind.Agent,
 			handOffs: observableValue('handOffs', handoffs),
-			visibility: observableValue('visibility', { userInvocable: true, agentInvocable: false }),
+			visibility: observableValue('visibility', { userInvocable: true, agentInvocable: false })
 		});
 
 		const result = buildCustomAgentHandoffsInfo([mode]);
-		assert.deepStrictEqual(result, [{
-			id: 'plan-mode',
-			name: 'plan-mode',
-			isBuiltin: false,
-			visibility: { userInvocable: true, agentInvocable: false },
-			handoffs: [
-				{ id: 'agent:start-implementation', label: 'Start Implementation', agent: 'agent', prompt: 'Start implementation', send: true, model: 'gpt-4o' },
-				{ id: 'agent:open-in-editor', label: 'Open in Editor', agent: 'agent', prompt: 'Open the plan', showContinueOn: false },
-			],
-		}]);
+		assert.deepStrictEqual(result, [
+			{
+				id: 'plan-mode',
+				name: 'plan-mode',
+				isBuiltin: false,
+				visibility: { userInvocable: true, agentInvocable: false },
+				handoffs: [
+					{
+						id: 'agent:start-implementation',
+						label: 'Start Implementation',
+						agent: 'agent',
+						prompt: 'Start implementation',
+						send: true,
+						model: 'gpt-4o'
+					},
+					{ id: 'agent:open-in-editor', label: 'Open in Editor', agent: 'agent', prompt: 'Open the plan', showContinueOn: false }
+				]
+			}
+		]);
 	});
 
 	test('should handle multiple modes', () => {
@@ -98,26 +109,24 @@ suite('buildCustomAgentHandoffsInfo', () => {
 				name: 'ask',
 				isBuiltin: true,
 				visibility: { userInvocable: true, agentInvocable: true },
-				handoffs: [],
+				handoffs: []
 			},
 			{
 				id: 'agent',
 				name: 'agent',
 				isBuiltin: true,
 				visibility: { userInvocable: true, agentInvocable: true },
-				handoffs: [],
-			},
+				handoffs: []
+			}
 		]);
 	});
 
 	test('should omit optional handoff fields when undefined', () => {
-		const handoffs: IHandOff[] = [
-			{ agent: 'agent', label: 'Go', prompt: 'do it' },
-		];
+		const handoffs: IHandOff[] = [{ agent: 'agent', label: 'Go', prompt: 'do it' }];
 		const mode = createMockMode({
 			id: 'test',
 			kind: ChatModeKind.Agent,
-			handOffs: observableValue('handOffs', handoffs),
+			handOffs: observableValue('handOffs', handoffs)
 		});
 
 		const result = buildCustomAgentHandoffsInfo([mode]);

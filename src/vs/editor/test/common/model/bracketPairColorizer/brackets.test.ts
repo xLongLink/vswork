@@ -19,7 +19,7 @@ suite('Bracket Pair Colorizer - Brackets', () => {
 		const denseKeyProvider = new DenseKeyProvider<string>();
 		const getImmutableSet = (elements: string[]) => {
 			let newSet = SmallImmutableSet.getEmpty();
-			elements.forEach(x => newSet = newSet.add(`${languageId}:::${x}`, denseKeyProvider));
+			elements.forEach(x => (newSet = newSet.add(`${languageId}:::${x}`, denseKeyProvider)));
 			return newSet;
 		};
 		const getKey = (value: string) => {
@@ -28,14 +28,24 @@ suite('Bracket Pair Colorizer - Brackets', () => {
 
 		const disposableStore = new DisposableStore();
 		const languageConfigService = disposableStore.add(new TestLanguageConfigurationService());
-		disposableStore.add(languageConfigService.register(languageId, {
-			brackets: [
-				['{', '}'], ['[', ']'], ['(', ')'],
-				['begin', 'end'], ['case', 'endcase'], ['casez', 'endcase'],					// Verilog
-				['\\left(', '\\right)'], ['\\left(', '\\right.'], ['\\left.', '\\right)'],		// LaTeX Parentheses
-				['\\left[', '\\right]'], ['\\left[', '\\right.'], ['\\left.', '\\right]']		// LaTeX Brackets
-			]
-		}));
+		disposableStore.add(
+			languageConfigService.register(languageId, {
+				brackets: [
+					['{', '}'],
+					['[', ']'],
+					['(', ')'],
+					['begin', 'end'],
+					['case', 'endcase'],
+					['casez', 'endcase'], // Verilog
+					['\\left(', '\\right)'],
+					['\\left(', '\\right.'],
+					['\\left.', '\\right)'], // LaTeX Parentheses
+					['\\left[', '\\right]'],
+					['\\left[', '\\right.'],
+					['\\left.', '\\right]'] // LaTeX Brackets
+				]
+			})
+		);
 
 		const brackets = new LanguageAgnosticBracketTokens(denseKeyProvider, l => languageConfigService.getLanguageConfiguration(l));
 		const bracketsExpected = [
@@ -78,7 +88,7 @@ function tokenToObject(token: Token | undefined, text: string): any {
 		kind: {
 			[TokenKind.ClosingBracket]: 'ClosingBracket',
 			[TokenKind.OpeningBracket]: 'OpeningBracket',
-			[TokenKind.Text]: 'Text',
-		}[token.kind],
+			[TokenKind.Text]: 'Text'
+		}[token.kind]
 	};
 }

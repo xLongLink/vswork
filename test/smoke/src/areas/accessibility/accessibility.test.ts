@@ -8,7 +8,6 @@ import { installAllHandlers } from '../../utils';
 
 export function setup(logger: Logger, opts: { web?: boolean }, quality: Quality) {
 	describe('Accessibility', function () {
-
 		// Increase timeout for accessibility scans
 		this.timeout(2 * 60 * 1000);
 
@@ -25,7 +24,6 @@ export function setup(logger: Logger, opts: { web?: boolean }, quality: Quality)
 		});
 
 		describe('Workbench', function () {
-
 			(opts.web ? it.skip : it)('workbench has no accessibility violations', async function () {
 				// Wait for workbench to be fully loaded
 				await app.code.waitForElement('.monaco-workbench');
@@ -73,7 +71,6 @@ export function setup(logger: Logger, opts: { web?: boolean }, quality: Quality)
 		// Chat is not available in web mode
 		if (!opts.web) {
 			describe('Chat', function () {
-
 				it('chat panel has no accessibility violations', async function () {
 					// Open chat panel
 					await app.workbench.quickaccess.runCommand('workbench.action.chat.open');
@@ -88,7 +85,7 @@ export function setup(logger: Logger, opts: { web?: boolean }, quality: Quality)
 							'link-in-text-block': ['command:workbench.action.chat.generateAgentInstructions'],
 							// Monaco lists use aria-multiselectable on role="list" and aria-selected on role="listitem"
 							// These are used intentionally for selection semantics even though technically not spec-compliant
-							'aria-allowed-attr': ['monaco-list', 'monaco-list-row'],
+							'aria-allowed-attr': ['monaco-list', 'monaco-list-row']
 						}
 					});
 				});
@@ -111,7 +108,9 @@ export function setup(logger: Logger, opts: { web?: boolean }, quality: Quality)
 					await app.workbench.chat.waitForChatView();
 
 					// Send a simple message that does not require tools to avoid external path confirmations
-					await app.workbench.chat.sendMessage('Explain what "Hello World" means in programming. Include a short fenced code block that shows "Hello World".');
+					await app.workbench.chat.sendMessage(
+						'Explain what "Hello World" means in programming. Include a short fenced code block that shows "Hello World".'
+					);
 
 					// Wait for the response to complete - skip test if AI service is unavailable
 					try {

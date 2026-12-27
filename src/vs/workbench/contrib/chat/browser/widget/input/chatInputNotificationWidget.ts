@@ -29,7 +29,21 @@ import { ILanguageModelChatMetadataAndIdentifier } from '../../../common/languag
 import { filterConfigurationToSchema } from './chatModelConfigurationLogic.js';
 import { ChatInputNoticeVariant, ChatInputNoticeWidget } from './chatInputNoticeWidget.js';
 import { ChatInputStackSlot, setChatInputStackSlot } from './chatInputStack.js';
-import { ChatInputNotificationActionKind, ChatInputNotificationSeverity, getChatInputNotificationAnnouncementSignature, IChatInputNotification, IChatInputNotificationAction, IChatInputNotificationBody, IChatInputNotificationCommandAction, IChatInputNotificationContext, IChatInputNotificationModelState, IChatInputNotificationProgress, IChatInputNotificationService, IChatInputNotificationSwitchToModelAction, resolveChatInputNotificationBody } from './chatInputNotificationService.js';
+import {
+	ChatInputNotificationActionKind,
+	ChatInputNotificationSeverity,
+	getChatInputNotificationAnnouncementSignature,
+	IChatInputNotification,
+	IChatInputNotificationAction,
+	IChatInputNotificationBody,
+	IChatInputNotificationCommandAction,
+	IChatInputNotificationContext,
+	IChatInputNotificationModelState,
+	IChatInputNotificationProgress,
+	IChatInputNotificationService,
+	IChatInputNotificationSwitchToModelAction,
+	resolveChatInputNotificationBody
+} from './chatInputNotificationService.js';
 import './media/chatInputNotificationWidget.css';
 
 const $ = dom.$;
@@ -41,7 +55,11 @@ type ChatInputNotificationTelemetryEvent = {
 
 type ChatInputNotificationTelemetryClassification = {
 	id: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The identifier of the chat input notification.' };
-	telemetryId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The feature-provided identifier for the notification message that was shown or dismissed.' };
+	telemetryId?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The feature-provided identifier for the notification message that was shown or dismissed.';
+	};
 	owner: 'rfeltis';
 	comment: 'Tracks chat input notification visibility and user dismissals.';
 };
@@ -55,7 +73,11 @@ type ChatInputNotificationActionTelemetryClassification = {
 	id: ChatInputNotificationTelemetryClassification['id'];
 	telemetryId?: ChatInputNotificationTelemetryClassification['telemetryId'];
 	actionKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The kind of notification action selected by the user.' };
-	actionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The feature-provided identifier of the notification action selected by the user.' };
+	actionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The feature-provided identifier of the notification action selected by the user.';
+	};
 	owner: 'rfeltis';
 	comment: 'Tracks actions selected from chat input notifications.';
 };
@@ -63,13 +85,13 @@ type ChatInputNotificationActionTelemetryClassification = {
 const severityToClass: Record<ChatInputNotificationSeverity, string> = {
 	[ChatInputNotificationSeverity.Info]: 'severity-info',
 	[ChatInputNotificationSeverity.Warning]: 'severity-warning',
-	[ChatInputNotificationSeverity.Error]: 'severity-error',
+	[ChatInputNotificationSeverity.Error]: 'severity-error'
 };
 
 const severityToIcon: Record<ChatInputNotificationSeverity, ThemeIcon> = {
 	[ChatInputNotificationSeverity.Info]: Codicon.info,
 	[ChatInputNotificationSeverity.Warning]: Codicon.warning,
-	[ChatInputNotificationSeverity.Error]: Codicon.error,
+	[ChatInputNotificationSeverity.Error]: Codicon.error
 };
 
 const emptyModelState: IChatInputNotificationModelState = { currentModel: undefined, models: [] };
@@ -131,7 +153,6 @@ export interface IChatInputNotificationDelegate {
  * active notification with severity-colored borders, action buttons, and a dismiss button.
  */
 export class ChatInputNotificationWidget extends Disposable implements IChatInputNoticeFocusTarget {
-
 	private readonly _notice: ChatInputNoticeWidget;
 
 	get domNode(): HTMLElement {
@@ -161,59 +182,67 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService,
 		@IHoverService private readonly _hoverService: IHoverService,
 		@ILogService private readonly _logService: ILogService,
-		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService
 	) {
 		super();
 
 		// Built detached: the input part parents this widget itself, into the lane
 		// it lays out above the input.
-		this._notice = this._register(new ChatInputNoticeWidget({
-			variant: ChatInputNoticeVariant.Notification,
-			className: 'chat-input-notification-widget',
-			ariaRoleDescription: localize('chatInputNotificationRoleDescription', "notification"),
-		}));
+		this._notice = this._register(
+			new ChatInputNoticeWidget({
+				variant: ChatInputNoticeVariant.Notification,
+				className: 'chat-input-notification-widget',
+				ariaRoleDescription: localize('chatInputNotificationRoleDescription', 'notification')
+			})
+		);
 		this._notice.setVisible(false);
 
-		this._register(autorun(reader => {
-			this._hostVisible = this._delegate?.hostVisible?.read(reader) ?? true;
-			if (this._currentNotification) {
-				this._handleShown(this._currentNotification);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				this._hostVisible = this._delegate?.hostVisible?.read(reader) ?? true;
+				if (this._currentNotification) {
+					this._handleShown(this._currentNotification);
+				}
+			})
+		);
 		this._register(this._notificationService.onDidChange(() => this._render()));
-		this._register(autorun(reader => {
-			this._modelTargetChatSessionType = this._delegate?.modelTargetChatSessionType?.read(reader);
-			this._sessionResource = this._delegate?.sessionResource?.read(reader);
-			this._deferredNotificationsEnabled = this._delegate?.deferredNotificationsEnabled?.read(reader) ?? true;
-			this._sessionStarted = this._delegate?.sessionStarted?.read(reader) ?? false;
-			this._modelState = this._delegate?.modelSelection?.state.read(reader) ?? emptyModelState;
-			this._isTransientChat = this._delegate?.isTransientChat?.read(reader) ?? false;
-			this._render();
-		}));
+		this._register(
+			autorun(reader => {
+				this._modelTargetChatSessionType = this._delegate?.modelTargetChatSessionType?.read(reader);
+				this._sessionResource = this._delegate?.sessionResource?.read(reader);
+				this._deferredNotificationsEnabled = this._delegate?.deferredNotificationsEnabled?.read(reader) ?? true;
+				this._sessionStarted = this._delegate?.sessionStarted?.read(reader) ?? false;
+				this._modelState = this._delegate?.modelSelection?.state.read(reader) ?? emptyModelState;
+				this._isTransientChat = this._delegate?.isTransientChat?.read(reader) ?? false;
+				this._render();
+			})
+		);
 	}
 
 	private _render(): void {
 		const bodies = new Map<string, IChatInputNotificationBody>();
 		const policyError = this._modelState.agentModelPolicyError;
-		const notification: IChatInputNotification | undefined = policyError ? {
-			id: 'agentRequiredModel',
-			severity: ChatInputNotificationSeverity.Warning,
-			message: policyError,
-			description: undefined,
-			actions: [],
-			dismissible: false,
-			autoDismissOnMessage: false,
-		} : this._notificationService.getActiveNotification(candidate => {
-			if (candidate.placement !== this._delegate?.placement) {
-				return false;
-			}
-			const body = this._resolveBody(candidate);
-			if (body) {
-				bodies.set(candidate.id, body);
-				return true;
-			}
-			return false;
-		});
+		const notification: IChatInputNotification | undefined = policyError
+			? {
+					id: 'agentRequiredModel',
+					severity: ChatInputNotificationSeverity.Warning,
+					message: policyError,
+					description: undefined,
+					actions: [],
+					dismissible: false,
+					autoDismissOnMessage: false
+				}
+			: this._notificationService.getActiveNotification(candidate => {
+					if (candidate.placement !== this._delegate?.placement) {
+						return false;
+					}
+					const body = this._resolveBody(candidate);
+					if (body) {
+						bodies.set(candidate.id, body);
+						return true;
+					}
+					return false;
+				});
 		const body = policyError ? notification : notification ? bodies.get(notification.id) : undefined;
 		if (notification && body && this._updateInPlace(notification, body)) {
 			this._currentNotification = notification;
@@ -300,7 +329,7 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 			notification.mute ? [notification.mute.commandId, notification.mute.tooltip] : undefined,
 			typeof notification.message === 'string',
 			typeof body.description === 'string' ? body.description : body.description?.value,
-			actions.map(action => [action.kind, action.tooltip, action.primary, action.iconOnly, action.leading, action.filled, action.outlined]),
+			actions.map(action => [action.kind, action.tooltip, action.primary, action.iconOnly, action.leading, action.filled, action.outlined])
 		]);
 	}
 
@@ -407,7 +436,7 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 			deferredNotificationsEnabled: this._deferredNotificationsEnabled,
 			isTransientChat: this._isTransientChat,
 			sessionStarted: this._sessionStarted,
-			modelState: this._modelState,
+			modelState: this._modelState
 		};
 	}
 
@@ -449,7 +478,7 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 			title: titleElement,
 			buttons: [],
 			progressBar: undefined,
-			indeterminate: undefined,
+			indeterminate: undefined
 		};
 		this._rendered = rendered;
 
@@ -462,17 +491,18 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 				icon: Codicon.bellSlash,
 				parent: headerRow,
 				store: this._contentDisposables,
-				onActivate: () => queueMicrotask(() => {
-					const mute = rendered.notification.mute;
-					if (!mute) {
-						return;
-					}
-					this._telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
-						id: mute.commandId,
-						from: 'chatInputNotification',
-					});
-					this._commandService.executeCommand(mute.commandId, ...(mute.commandArgs ?? []));
-				}),
+				onActivate: () =>
+					queueMicrotask(() => {
+						const mute = rendered.notification.mute;
+						if (!mute) {
+							return;
+						}
+						this._telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+							id: mute.commandId,
+							from: 'chatInputNotification'
+						});
+						this._commandService.executeCommand(mute.commandId, ...(mute.commandArgs ?? []));
+					})
 			});
 			this._contentDisposables.add(this._hoverService.setupManagedHover(getDefaultHoverDelegate('element'), muteButton, notification.mute.tooltip));
 		}
@@ -486,14 +516,18 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 			// move/remove nodes that `clearNode` then trips over.
 			this._notice.addDismissAction({
 				className: 'chat-input-notification-dismiss',
-				ariaLabel: localize('dismissNotification', "Dismiss notification"),
+				ariaLabel: localize('dismissNotification', 'Dismiss notification'),
 				parent: headerRow,
 				store: this._contentDisposables,
-				onActivate: () => queueMicrotask(() => {
-					const current = rendered.notification;
-					this._telemetryService.publicLog2<ChatInputNotificationTelemetryEvent, ChatInputNotificationTelemetryClassification>('chatInputNotificationDismissed', this._getTelemetryData(current));
-					this._notificationService.dismissNotification(current.id, current);
-				}),
+				onActivate: () =>
+					queueMicrotask(() => {
+						const current = rendered.notification;
+						this._telemetryService.publicLog2<ChatInputNotificationTelemetryEvent, ChatInputNotificationTelemetryClassification>(
+							'chatInputNotificationDismissed',
+							this._getTelemetryData(current)
+						);
+						this._notificationService.dismissNotification(current.id, current);
+					})
 			});
 		}
 
@@ -522,27 +556,37 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 
 			if (actions.length > 0) {
 				const actionsContainer = dom.append(bodyRow, $('.chat-input-notification-actions'));
-				actionsContainer.classList.toggle('compact', actions.some(action => action.iconOnly));
-				actionsContainer.classList.toggle('split', actions.some(action => action.leading));
+				actionsContainer.classList.toggle(
+					'compact',
+					actions.some(action => action.iconOnly)
+				);
+				actionsContainer.classList.toggle(
+					'split',
+					actions.some(action => action.leading)
+				);
 
 				for (let i = 0; i < actions.length; i++) {
 					const action = actions[i];
 					const isPrimary = action.primary ?? i === actions.length - 1;
 
-					const button = this._contentDisposables.add(new Button(actionsContainer, {
-						...defaultButtonStyles,
-						...(!isPrimary && !action.filled ? {
-							buttonBackground: undefined,
-							buttonHoverBackground: undefined,
-							buttonForeground: undefined,
-							buttonSecondaryBackground: undefined,
-							buttonSecondaryHoverBackground: undefined,
-							buttonSecondaryForeground: undefined,
-							buttonSecondaryBorder: undefined,
-						} : {}),
-						supportIcons: true,
-						secondary: !isPrimary,
-					}));
+					const button = this._contentDisposables.add(
+						new Button(actionsContainer, {
+							...defaultButtonStyles,
+							...(!isPrimary && !action.filled
+								? {
+										buttonBackground: undefined,
+										buttonHoverBackground: undefined,
+										buttonForeground: undefined,
+										buttonSecondaryBackground: undefined,
+										buttonSecondaryHoverBackground: undefined,
+										buttonSecondaryForeground: undefined,
+										buttonSecondaryBorder: undefined
+									}
+								: {}),
+							supportIcons: true,
+							secondary: !isPrimary
+						})
+					);
 					button.element.classList.add('chat-input-notification-action-button');
 					button.element.classList.toggle('icon-only', action.iconOnly === true);
 					button.element.classList.toggle('leading', action.leading === true);
@@ -553,9 +597,11 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 						this._contentDisposables.add(this._hoverService.setupManagedHover(getDefaultHoverDelegate('element'), button.element, action.tooltip));
 					}
 
-					this._contentDisposables.add(button.onDidClick(() => {
-						void this._executeAction(rendered.notification, rendered.actions[i] ?? action);
-					}));
+					this._contentDisposables.add(
+						button.onDidClick(() => {
+							void this._executeAction(rendered.notification, rendered.actions[i] ?? action);
+						})
+					);
 					rendered.buttons.push(button);
 				}
 			}
@@ -574,11 +620,14 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 	}
 
 	private async _executeAction(notification: IChatInputNotification, action: IChatInputNotificationAction): Promise<void> {
-		this._telemetryService.publicLog2<ChatInputNotificationActionTelemetryEvent, ChatInputNotificationActionTelemetryClassification>('chatInputNotificationAction', {
-			...this._getTelemetryData(notification),
-			actionKind: action.kind,
-			actionId: action.telemetryActionId ?? '',
-		});
+		this._telemetryService.publicLog2<ChatInputNotificationActionTelemetryEvent, ChatInputNotificationActionTelemetryClassification>(
+			'chatInputNotificationAction',
+			{
+				...this._getTelemetryData(notification),
+				actionKind: action.kind,
+				actionId: action.telemetryActionId ?? ''
+			}
+		);
 		switch (action.kind) {
 			case ChatInputNotificationActionKind.Command:
 				try {
@@ -599,13 +648,18 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 		}
 	}
 
-	private _resolveModel(action: Extract<IChatInputNotificationAction, { kind: ChatInputNotificationActionKind.SwitchToModel }>): ILanguageModelChatMetadataAndIdentifier | undefined {
+	private _resolveModel(
+		action: Extract<IChatInputNotificationAction, { kind: ChatInputNotificationActionKind.SwitchToModel }>
+	): ILanguageModelChatMetadataAndIdentifier | undefined {
 		const matches = this._modelState.models.filter(model => this._matchesModel(action, model));
 		// A broad selector could otherwise switch the user to a model the notification did not mean.
 		return action.requireUniqueModel && matches.length !== 1 ? undefined : matches[0];
 	}
 
-	private _matchesModel(action: Extract<IChatInputNotificationAction, { kind: ChatInputNotificationActionKind.SwitchToModel }>, model: ILanguageModelChatMetadataAndIdentifier): boolean {
+	private _matchesModel(
+		action: Extract<IChatInputNotificationAction, { kind: ChatInputNotificationActionKind.SwitchToModel }>,
+		model: ILanguageModelChatMetadataAndIdentifier
+	): boolean {
 		try {
 			return action.matchesModel(model);
 		} catch (error) {
@@ -644,7 +698,9 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 		const values = filterConfigurationToSchema(config, schema);
 		const dropped = Object.keys(config).filter(key => !Object.hasOwn(values, key));
 		if (dropped.length) {
-			this._logService.warn(`[ChatInputNotificationWidget] ${model.identifier} does not accept ${dropped.join(', ')}; supported: ${Object.keys(schema?.properties ?? {}).join(', ') || 'none'}`);
+			this._logService.warn(
+				`[ChatInputNotificationWidget] ${model.identifier} does not accept ${dropped.join(', ')}; supported: ${Object.keys(schema?.properties ?? {}).join(', ') || 'none'}`
+			);
 		}
 		if (Object.keys(values).length) {
 			await modelSelection.applyModelConfiguration(model.identifier, values);
@@ -666,7 +722,7 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 	private async _executeCommandAction(action: IChatInputNotificationCommandAction): Promise<void> {
 		this._telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
 			id: action.commandId,
-			from: 'chatInputNotification',
+			from: 'chatInputNotification'
 		});
 		await this._commandService.executeCommand(action.commandId, ...(action.commandArgs ?? []));
 	}
@@ -680,7 +736,10 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 			return;
 		}
 		this._lastShownTelemetryData = data;
-		this._telemetryService.publicLog2<ChatInputNotificationTelemetryEvent, ChatInputNotificationTelemetryClassification>('chatInputNotificationShown', data);
+		this._telemetryService.publicLog2<ChatInputNotificationTelemetryEvent, ChatInputNotificationTelemetryClassification>(
+			'chatInputNotificationShown',
+			data
+		);
 		try {
 			notification.onDidShow?.(this._getContext());
 		} catch (error) {
@@ -691,7 +750,7 @@ export class ChatInputNotificationWidget extends Disposable implements IChatInpu
 	private _getTelemetryData(notification: IChatInputNotification): ChatInputNotificationTelemetryEvent {
 		return {
 			id: notification.id,
-			telemetryId: notification.telemetryId,
+			telemetryId: notification.telemetryId
 		};
 	}
 }

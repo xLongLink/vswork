@@ -23,14 +23,20 @@ suite('ScreenshotBrowserTool', () => {
 		const restrictions = { sandboxEnabled: true, allowNetwork: true, allowedDomains: [], deniedDomains: ['blocked.example'] };
 		const models = [
 			upcastPartial<IBrowserViewModel>({ owner: { type: 'user' }, url: 'https://allowed.example' }),
-			upcastPartial<IBrowserViewModel>({ owner: { type: 'agent', sessionId: 'chat:session' }, sandboxSessionId: 'chat:session', url: 'https://blocked.example' }),
+			upcastPartial<IBrowserViewModel>({
+				owner: { type: 'agent', sessionId: 'chat:session' },
+				sandboxSessionId: 'chat:session',
+				url: 'https://blocked.example'
+			})
 		];
 		const errors: (string | boolean | undefined)[] = [];
 		for (const model of models) {
 			const sharedModel = upcastPartial<IBrowserViewModel>({
 				...model,
 				sharingState: BrowserViewSharingState.Shared,
-				captureScreenshot: async () => { throw new Error('Must not capture a disallowed page'); },
+				captureScreenshot: async () => {
+					throw new Error('Must not capture a disallowed page');
+				}
 			});
 			const input = upcastPartial<BrowserEditorInput>({ resolve: async () => sharedModel });
 			const tool = new ScreenshotBrowserTool(
@@ -38,17 +44,21 @@ suite('ScreenshotBrowserTool', () => {
 				upcastPartial<IPlaywrightService>({}),
 				upcastPartial<ITelemetryService>({}),
 				upcastPartial<IEditorGroupsService>({}),
-				upcastPartial<IAgentNetworkFilterService>({ isUriAllowed: () => false, formatError: () => 'Blocked by session network policy' }),
+				upcastPartial<IAgentNetworkFilterService>({ isUriAllowed: () => false, formatError: () => 'Blocked by session network policy' })
 			);
-			const result = await tool.invoke({
-				callId: 'test', toolId: 'screenshot_page', parameters: { pageId: 'page' },
-				context: { sessionResource: URI.parse('chat:session'), sandboxNetworkRestrictions: restrictions },
-			}, async () => 0, { report: () => { } }, CancellationToken.None);
+			const result = await tool.invoke(
+				{
+					callId: 'test',
+					toolId: 'screenshot_page',
+					parameters: { pageId: 'page' },
+					context: { sessionResource: URI.parse('chat:session'), sandboxNetworkRestrictions: restrictions }
+				},
+				async () => 0,
+				{ report: () => {} },
+				CancellationToken.None
+			);
 			errors.push(result.toolResultError);
 		}
-		assert.deepStrictEqual(errors, [
-			'No browser page found with ID page in this sandboxed session.',
-			'Blocked by session network policy',
-		]);
+		assert.deepStrictEqual(errors, ['No browser page found with ID page in this sandboxed session.', 'Blocked by session network policy']);
 	});
 });

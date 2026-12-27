@@ -11,20 +11,20 @@ import { NativeLogMarkers } from '../../services/extensions/common/extensionHost
 const MAX_STREAM_BUFFER_LENGTH = 1024 * 1024;
 
 export class ExtHostConsoleForwarder extends AbstractExtHostConsoleForwarder {
-
 	private _isMakingConsoleCall: boolean = false;
 
-	constructor(
-		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-		@IExtHostInitDataService initData: IExtHostInitDataService,
-	) {
+	constructor(@IExtHostRpcService extHostRpc: IExtHostRpcService, @IExtHostInitDataService initData: IExtHostInitDataService) {
 		super(extHostRpc, initData);
 
 		this._wrapStream('stderr', 'error');
 		this._wrapStream('stdout', 'log');
 	}
 
-	protected override _nativeConsoleLogMessage(method: 'log' | 'info' | 'warn' | 'error' | 'debug', original: (...args: unknown[]) => void, args: unknown[]): void {
+	protected override _nativeConsoleLogMessage(
+		method: 'log' | 'info' | 'warn' | 'error' | 'debug',
+		original: (...args: unknown[]) => void,
+		args: unknown[]
+	): void {
 		const stream = method === 'error' || method === 'warn' ? process.stderr : process.stdout;
 		this._isMakingConsoleCall = true;
 		stream.write(`\n${NativeLogMarkers.Start}\n`);
@@ -46,7 +46,7 @@ export class ExtHostConsoleForwarder extends AbstractExtHostConsoleForwarder {
 		let buf = '';
 
 		Object.defineProperty(stream, 'write', {
-			set: () => { },
+			set: () => {},
 			get: () => (chunk: Uint8Array | string, encoding?: BufferEncoding, callback?: (err?: Error | null) => void) => {
 				if (!this._isMakingConsoleCall) {
 					// eslint-disable-next-line local/code-no-any-casts
@@ -59,7 +59,7 @@ export class ExtHostConsoleForwarder extends AbstractExtHostConsoleForwarder {
 				}
 
 				original.call(stream, chunk, encoding, callback);
-			},
+			}
 		});
 	}
 }

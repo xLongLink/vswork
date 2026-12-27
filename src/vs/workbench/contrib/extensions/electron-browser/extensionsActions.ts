@@ -15,7 +15,6 @@ import { IExtensionManagementService } from '../../../../platform/extensionManag
 import { Categories } from '../../../../platform/action/common/actionCommonCategories.js';
 
 export class OpenExtensionsFolderAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.extensions.action.openExtensionsFolder',
@@ -47,7 +46,6 @@ export class OpenExtensionsFolderAction extends Action2 {
 }
 
 export class CleanUpExtensionsFolderAction extends Action2 {
-
 	constructor() {
 		super({
 			id: '_workbench.extensions.action.cleanUpExtensionsFolder',
@@ -62,4 +60,3 @@ export class CleanUpExtensionsFolderAction extends Action2 {
 		return extensionManagementService.cleanUp();
 	}
 }
-

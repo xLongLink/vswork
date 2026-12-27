@@ -21,20 +21,26 @@ const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationE
 configurationRegistry.registerConfiguration({
 	id: 'task',
 	order: 100,
-	title: localize('editTelemetry', "Edit Telemetry"),
+	title: localize('editTelemetry', 'Edit Telemetry'),
 	type: 'object',
 	properties: {
 		[EDIT_TELEMETRY_SETTING_ID]: {
-			markdownDescription: localize('telemetry.editStats.enabled', "Controls whether to enable telemetry for edit statistics (only sends statistics if general telemetry is enabled)."),
+			markdownDescription: localize(
+				'telemetry.editStats.enabled',
+				'Controls whether to enable telemetry for edit statistics (only sends statistics if general telemetry is enabled).'
+			),
 			type: 'boolean',
 			default: true,
 			tags: ['experimental'],
 			experiment: {
 				mode: 'auto'
-			},
+			}
 		},
 		[EDIT_TELEMETRY_DETAILS_SETTING_ID]: {
-			markdownDescription: localize('telemetry.editStats.detailed.enabled', "Controls whether to enable telemetry for detailed edit statistics (only sends statistics if general telemetry is enabled)."),
+			markdownDescription: localize(
+				'telemetry.editStats.detailed.enabled',
+				'Controls whether to enable telemetry for detailed edit statistics (only sends statistics if general telemetry is enabled).'
+			),
 			type: 'boolean',
 			default: false,
 			tags: ['experimental'],
@@ -43,17 +49,17 @@ configurationRegistry.registerConfiguration({
 			}
 		},
 		[EDIT_TELEMETRY_SHOW_STATUS_BAR]: {
-			markdownDescription: localize('telemetry.editStats.showStatusBar', "Controls whether to show the status bar for edit telemetry."),
+			markdownDescription: localize('telemetry.editStats.showStatusBar', 'Controls whether to show the status bar for edit telemetry.'),
 			type: 'boolean',
 			default: false,
-			tags: ['experimental'],
+			tags: ['experimental']
 		},
 		[EDIT_TELEMETRY_SHOW_DECORATIONS]: {
-			markdownDescription: localize('telemetry.editStats.showDecorations', "Controls whether to show decorations for edit telemetry."),
+			markdownDescription: localize('telemetry.editStats.showDecorations', 'Controls whether to show decorations for edit telemetry.'),
 			type: 'boolean',
 			default: false,
-			tags: ['experimental'],
-		},
+			tags: ['experimental']
+		}
 	}
 });
 

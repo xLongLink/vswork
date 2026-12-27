@@ -32,8 +32,26 @@ import { EditSuggestionId } from '../../../editor/common/textModelEditSource.js'
 import { ISerializedModelContentChangedEvent } from '../../../editor/common/textModelEvents.js';
 import { IAccessibilityInformation } from '../../../platform/accessibility/common/accessibility.js';
 import { ILocalizedString } from '../../../platform/action/common/action.js';
-import { ArtifactActionDescriptor, ArtifactAutomationConfiguration, ArtifactAutomationOption, ArtifactAutomationRequest, ArtifactCodeResult, ArtifactContributionView, ArtifactDetails, ArtifactMainPresentation, ArtifactPreparation, ArtifactPrompt, ArtifactReconciliation, ArtifactRun } from '../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { ConfigurationTarget, IConfigurationChange, IConfigurationData, IConfigurationOverrides } from '../../../platform/configuration/common/configuration.js';
+import {
+	ArtifactActionDescriptor,
+	ArtifactAutomationConfiguration,
+	ArtifactAutomationOption,
+	ArtifactAutomationRequest,
+	ArtifactCodeResult,
+	ArtifactContributionView,
+	ArtifactDetails,
+	ArtifactMainPresentation,
+	ArtifactPreparation,
+	ArtifactPrompt,
+	ArtifactReconciliation,
+	ArtifactRun
+} from '../../../platform/artifactIntegrations/common/artifactIntegration.js';
+import {
+	ConfigurationTarget,
+	IConfigurationChange,
+	IConfigurationData,
+	IConfigurationOverrides
+} from '../../../platform/configuration/common/configuration.js';
 import { LinkPresentationKind } from '../../../platform/dataChannel/common/dataChannel.js';
 import { ConfigurationScope } from '../../../platform/configuration/common/configurationRegistry.js';
 import { IEditorOptions, ViewColumn } from '../../../platform/editor/common/editor.js';
@@ -43,7 +61,16 @@ import * as files from '../../../platform/files/common/files.js';
 import { PageOptions, RepositoryRef } from '../../../platform/github/common/client/types.js';
 import { Connection } from '../../../platform/github/common/core/core.js';
 import { CreatePullRequestRequest, ListPullRequestsOptions, PullRequestSummary } from '../../../platform/github/common/core/pullRequests.js';
-import { Branch, CreateRepositoryRequest, ListRepositoriesOptions, Repository, RepositoryAssignableUser, RepositoryCommitAuthor, RepositoryRulesetNode, RepositoryViewerInfo } from '../../../platform/github/common/core/repositories.js';
+import {
+	Branch,
+	CreateRepositoryRequest,
+	ListRepositoriesOptions,
+	Repository,
+	RepositoryAssignableUser,
+	RepositoryCommitAuthor,
+	RepositoryRulesetNode,
+	RepositoryViewerInfo
+} from '../../../platform/github/common/core/repositories.js';
 import { RepositorySearchItem } from '../../../platform/github/common/core/search.js';
 import { User } from '../../../platform/github/common/core/users.js';
 import { ResourceLabelFormatter } from '../../../platform/label/common/label.js';
@@ -58,8 +85,25 @@ import { AuthInfo, Credentials } from '../../../platform/request/common/request.
 import { ClassifiedEvent, IGDPRProperty, OmitMetadata, StrictPropertyCheck } from '../../../platform/telemetry/common/gdprTypings.js';
 import { TelemetryLevel } from '../../../platform/telemetry/common/telemetry.js';
 import { ISerializableEnvironmentDescriptionMap, ISerializableEnvironmentVariableCollection } from '../../../platform/terminal/common/environmentVariable.js';
-import { ICreateContributedTerminalProfileOptions, IProcessProperty, IProcessReadyWindowsPty, IShellLaunchConfigDto, ITerminalEnvironment, ITerminalLaunchError, ITerminalProfile, TerminalExitReason, TerminalLocation, TerminalShellType } from '../../../platform/terminal/common/terminal.js';
-import { ProvidedPortAttributes, TunnelCreationOptions, TunnelOptions, TunnelPrivacyId, TunnelProviderFeatures } from '../../../platform/tunnel/common/tunnel.js';
+import {
+	ICreateContributedTerminalProfileOptions,
+	IProcessProperty,
+	IProcessReadyWindowsPty,
+	IShellLaunchConfigDto,
+	ITerminalEnvironment,
+	ITerminalLaunchError,
+	ITerminalProfile,
+	TerminalExitReason,
+	TerminalLocation,
+	TerminalShellType
+} from '../../../platform/terminal/common/terminal.js';
+import {
+	ProvidedPortAttributes,
+	TunnelCreationOptions,
+	TunnelOptions,
+	TunnelPrivacyId,
+	TunnelProviderFeatures
+} from '../../../platform/tunnel/common/tunnel.js';
 import { ITunnelProxyInfo } from '../../../platform/tunnel/common/tunnelProxy.js';
 import { EditSessionIdentityMatch } from '../../../platform/workspace/common/editSessions.js';
 import { WorkspaceTrustRequestOptions } from '../../../platform/workspace/common/workspaceTrust.js';
@@ -72,15 +116,60 @@ import { IChatAgentMetadata, IChatAgentRequest, IChatAgentResult, UserSelectedTo
 import { ICodeMapperRequest, ICodeMapperResult } from '../../contrib/chat/common/editing/chatCodeMapperService.js';
 import { IChatContextItem } from '../../contrib/chat/common/contextContrib/chatContext.js';
 import { IChatProgressHistoryResponseContent, IChatRequestModeInstructions, IChatRequestVariableData } from '../../contrib/chat/common/model/chatModel.js';
-import { ChatResponseClearToPreviousToolInvocationReason, IChatContentInlineReference, IChatExternalEditsDto, IChatFollowup, IChatMultiDiffData, IChatMultiDiffDataSerialized, IChatNotebookEdit, IChatProgress, IChatTask, IChatTaskDto, IChatUserActionEvent, IChatVoteAction } from '../../contrib/chat/common/chatService/chatService.js';
+import {
+	ChatResponseClearToPreviousToolInvocationReason,
+	IChatContentInlineReference,
+	IChatExternalEditsDto,
+	IChatFollowup,
+	IChatMultiDiffData,
+	IChatMultiDiffDataSerialized,
+	IChatNotebookEdit,
+	IChatProgress,
+	IChatTask,
+	IChatTaskDto,
+	IChatUserActionEvent,
+	IChatVoteAction
+} from '../../contrib/chat/common/chatService/chatService.js';
 import { IChatSessionItem, IChatSessionProviderOptionGroup, IChatSessionProviderOptionItem } from '../../contrib/chat/common/chatSessionsService.js';
 import { IChatRequestVariableValue } from '../../contrib/chat/common/attachments/chatVariables.js';
 import { ChatAgentLocation } from '../../contrib/chat/common/constants.js';
-import { IChatMessage, IChatResponsePart, ILanguageModelChatInfoOptions, ILanguageModelChatMetadataAndIdentifier, ILanguageModelChatRequestOptions, ILanguageModelChatSelector } from '../../contrib/chat/common/languageModels.js';
-import { IPreparedToolInvocation, IStreamedToolInvocation, IToolInvocation, IToolInvocationPreparationContext, IToolInvocationStreamContext, IToolProgressStep, IToolResult, ToolDataSource } from '../../contrib/chat/common/tools/languageModelToolsService.js';
+import {
+	IChatMessage,
+	IChatResponsePart,
+	ILanguageModelChatInfoOptions,
+	ILanguageModelChatMetadataAndIdentifier,
+	ILanguageModelChatRequestOptions,
+	ILanguageModelChatSelector
+} from '../../contrib/chat/common/languageModels.js';
+import {
+	IPreparedToolInvocation,
+	IStreamedToolInvocation,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolInvocationStreamContext,
+	IToolProgressStep,
+	IToolResult,
+	ToolDataSource
+} from '../../contrib/chat/common/tools/languageModelToolsService.js';
 import { IPromptFileContext, IPromptFileResource } from '../../contrib/chat/common/promptSyntax/service/promptsService.js';
-import { DebugConfigurationProviderTriggerKind, IAdapterDescriptor, IConfig, IDebugSessionReplMode, IDebugTestRunReference, IDebugVisualization, IDebugVisualizationContext, IDebugVisualizationTreeItem, MainThreadDebugVisualization } from '../../contrib/debug/common/debug.js';
-import { McpCollectionDefinition, McpConnectionState, McpServerDefinition, McpServerEnvironmentVariableExpansion, McpServerLaunch } from '../../contrib/mcp/common/mcpTypes.js';
+import {
+	DebugConfigurationProviderTriggerKind,
+	IAdapterDescriptor,
+	IConfig,
+	IDebugSessionReplMode,
+	IDebugTestRunReference,
+	IDebugVisualization,
+	IDebugVisualizationContext,
+	IDebugVisualizationTreeItem,
+	MainThreadDebugVisualization
+} from '../../contrib/debug/common/debug.js';
+import {
+	McpCollectionDefinition,
+	McpConnectionState,
+	McpServerDefinition,
+	McpServerEnvironmentVariableExpansion,
+	McpServerLaunch
+} from '../../contrib/mcp/common/mcpTypes.js';
 import * as notebookCommon from '../../contrib/notebook/common/notebookCommon.js';
 import { CellExecutionUpdateType } from '../../contrib/notebook/common/notebookExecutionService.js';
 import { ICellExecutionComplete, ICellExecutionStateUpdate } from '../../contrib/notebook/common/notebookExecutionStateService.js';
@@ -89,13 +178,45 @@ import { ISCMHistoryOptions } from '../../contrib/scm/common/history.js';
 import { InputValidationType } from '../../contrib/scm/common/scm.js';
 import { IWorkspaceSymbol, NotebookPriorityInfo } from '../../contrib/search/common/search.js';
 import { IRawClosedNotebookFileMatch } from '../../contrib/search/common/searchNotebookHelpers.js';
-import { IKeywordRecognitionEvent, ISpeechProviderMetadata, ISpeechToTextEvent, ITextToSpeechEvent, IVoiceLiveSessionResult } from '../../contrib/speech/common/speechService.js';
-import { CoverageDetails, ExtensionRunTestsRequest, ICallProfileRunHandler, IFileCoverage, ISerializedTestResults, IStartControllerTests, ITestItem, ITestMessage, ITestRunProfile, ITestRunTask, ResolvedTestRunRequest, TestControllerCapability, TestMessageFollowupRequest, TestMessageFollowupResponse, TestResultState, TestsDiffOp } from '../../contrib/testing/common/testTypes.js';
+import {
+	IKeywordRecognitionEvent,
+	ISpeechProviderMetadata,
+	ISpeechToTextEvent,
+	ITextToSpeechEvent,
+	IVoiceLiveSessionResult
+} from '../../contrib/speech/common/speechService.js';
+import {
+	CoverageDetails,
+	ExtensionRunTestsRequest,
+	ICallProfileRunHandler,
+	IFileCoverage,
+	ISerializedTestResults,
+	IStartControllerTests,
+	ITestItem,
+	ITestMessage,
+	ITestRunProfile,
+	ITestRunTask,
+	ResolvedTestRunRequest,
+	TestControllerCapability,
+	TestMessageFollowupRequest,
+	TestMessageFollowupResponse,
+	TestResultState,
+	TestsDiffOp
+} from '../../contrib/testing/common/testTypes.js';
 import { Timeline, TimelineOptions, TimelineProviderDescriptor, WorkspaceTimelineProviderDescriptor } from '../../contrib/timeline/common/timeline.js';
 import { TypeHierarchyItem } from '../../contrib/typeHierarchy/common/typeHierarchy.js';
 import { RelatedInformationResult, RelatedInformationType } from '../../services/aiRelatedInformation/common/aiRelatedInformation.js';
 import { AiSettingsSearchProviderOptions, AiSettingsSearchResult } from '../../services/aiSettingsSearch/common/aiSettingsSearch.js';
-import { AuthenticationSession, AuthenticationSessionAccount, AuthenticationSessionsChangeEvent, IAuthenticationConstraint, IAuthenticationCreateSessionOptions, IAuthenticationGetSessionsOptions, IAuthenticationProviderSessionOptions, IAuthenticationWwwAuthenticateRequest } from '../../services/authentication/common/authentication.js';
+import {
+	AuthenticationSession,
+	AuthenticationSessionAccount,
+	AuthenticationSessionsChangeEvent,
+	IAuthenticationConstraint,
+	IAuthenticationCreateSessionOptions,
+	IAuthenticationGetSessionsOptions,
+	IAuthenticationProviderSessionOptions,
+	IAuthenticationWwwAuthenticateRequest
+} from '../../services/authentication/common/authentication.js';
 import { EditorGroupColumn } from '../../services/editor/common/editorGroupColumn.js';
 import { IExtensionDescriptionDelta, IStaticWorkspaceData } from '../../services/extensions/common/extensionHostProtocol.js';
 import { IResolveAuthorityResult } from '../../services/extensions/common/extensionHostProxy.js';
@@ -115,10 +236,7 @@ import * as tasks from './shared/tasks.js';
 import { PromptsType } from '../../contrib/chat/common/promptSyntax/promptTypes.js';
 import { CDPEvent, CDPRequest, CDPResponse } from '../../../platform/browserView/common/cdp/types.js';
 
-export type IconPathDto =
-	| UriComponents
-	| { light: UriComponents; dark: UriComponents }
-	| ThemeIcon;
+export type IconPathDto = UriComponents | { light: UriComponents; dark: UriComponents } | ThemeIcon;
 
 export interface IWorkspaceFolderLocationDto {
 	uri: UriComponents;
@@ -138,8 +256,7 @@ export interface IConfigurationInitData extends IConfigurationData {
 	configurationScopes: [string, ConfigurationScope | undefined][];
 }
 
-export interface IMainContext extends IRPCProtocol {
-}
+export interface IMainContext extends IRPCProtocol {}
 
 // --- main thread
 
@@ -195,11 +312,26 @@ export interface MainThreadCommentsShape extends IDisposable {
 	$registerCommentController(handle: number, id: string, label: string, extensionId: string): void;
 	$unregisterCommentController(handle: number): void;
 	$updateCommentControllerFeatures(handle: number, features: CommentProviderFeatures): void;
-	$createCommentThread(handle: number, commentThreadHandle: number, threadId: string, resource: UriComponents, range: IRange | ICellRange | undefined, comments: languages.Comment[], extensionId: ExtensionIdentifier, isTemplate: boolean, editorId?: string): languages.CommentThread<IRange | ICellRange> | undefined;
+	$createCommentThread(
+		handle: number,
+		commentThreadHandle: number,
+		threadId: string,
+		resource: UriComponents,
+		range: IRange | ICellRange | undefined,
+		comments: languages.Comment[],
+		extensionId: ExtensionIdentifier,
+		isTemplate: boolean,
+		editorId?: string
+	): languages.CommentThread<IRange | ICellRange> | undefined;
 	$updateCommentThread(handle: number, commentThreadHandle: number, threadId: string, resource: UriComponents, changes: CommentThreadChanges): void;
 	$deleteCommentThread(handle: number, commentThreadHandle: number): void;
 	$updateCommentingRanges(handle: number, resourceHints?: languages.CommentingRangeResourceHint): void;
-	$revealCommentThread(handle: number, commentThreadHandle: number, commentUniqueIdInThread: number, options: languages.CommentThreadRevealOptions): Promise<void>;
+	$revealCommentThread(
+		handle: number,
+		commentThreadHandle: number,
+		commentUniqueIdInThread: number,
+		options: languages.CommentThreadRevealOptions
+	): Promise<void>;
 	$hideCommentThread(handle: number, commentThreadHandle: number): void;
 }
 
@@ -245,7 +377,13 @@ export interface MainThreadAuthenticationShape extends IDisposable {
 	$unregisterAuthenticationProvider(id: string): Promise<void>;
 	$ensureProvider(id: string): Promise<void>;
 	$sendDidChangeSessions(providerId: string, event: Dto<AuthenticationSessionsChangeEvent>): Promise<void>;
-	$getSession(providerId: string, scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, extensionId: string, extensionName: string, options: AuthenticationGetSessionOptions): Promise<Dto<AuthenticationSession> | undefined>;
+	$getSession(
+		providerId: string,
+		scopeListOrRequest: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+		extensionId: string,
+		extensionName: string,
+		options: AuthenticationGetSessionOptions
+	): Promise<Dto<AuthenticationSession> | undefined>;
 	$getAccounts(providerId: string): Promise<ReadonlyArray<Dto<AuthenticationSessionAccount>>>;
 	$removeSession(providerId: string, sessionId: string): Promise<void>;
 	$waitForUriHandler(expectedUri: UriComponents): Promise<UriComponents>;
@@ -254,8 +392,24 @@ export interface MainThreadAuthenticationShape extends IDisposable {
 	$promptForClientRegistration(authorizationServerUrl: string): Promise<{ clientId: string; clientSecret?: string } | undefined>;
 	$promptForResourceClientSecret(resourceClientId: string, resource: string): Promise<string | undefined>;
 	$registerDynamicAuthenticationProvider(details: IRegisterDynamicAuthenticationProviderDetails): Promise<void>;
-	$setSessionsForDynamicAuthProvider(authProviderId: string, clientId: string, sessions: (IAuthorizationTokenResponse & { created_at: number })[]): Promise<void>;
-	$sendDidChangeDynamicProviderInfo({ providerId, clientId, authorizationServer, label, clientSecret }: { providerId: string; clientId?: string; authorizationServer?: UriComponents; label?: string; clientSecret?: string }): Promise<void>;
+	$setSessionsForDynamicAuthProvider(
+		authProviderId: string,
+		clientId: string,
+		sessions: (IAuthorizationTokenResponse & { created_at: number })[]
+	): Promise<void>;
+	$sendDidChangeDynamicProviderInfo({
+		providerId,
+		clientId,
+		authorizationServer,
+		label,
+		clientSecret
+	}: {
+		providerId: string;
+		clientId?: string;
+		authorizationServer?: UriComponents;
+		label?: string;
+		clientSecret?: string;
+	}): Promise<void>;
 }
 
 export interface MainThreadSecretStateShape extends IDisposable {
@@ -266,8 +420,19 @@ export interface MainThreadSecretStateShape extends IDisposable {
 }
 
 export interface MainThreadConfigurationShape extends IDisposable {
-	$updateConfigurationOption(target: ConfigurationTarget | null, key: string, value: unknown, overrides: IConfigurationOverrides | undefined, scopeToLanguage: boolean | undefined): Promise<void>;
-	$removeConfigurationOption(target: ConfigurationTarget | null, key: string, overrides: IConfigurationOverrides | undefined, scopeToLanguage: boolean | undefined): Promise<void>;
+	$updateConfigurationOption(
+		target: ConfigurationTarget | null,
+		key: string,
+		value: unknown,
+		overrides: IConfigurationOverrides | undefined,
+		scopeToLanguage: boolean | undefined
+	): Promise<void>;
+	$removeConfigurationOption(
+		target: ConfigurationTarget | null,
+		key: string,
+		overrides: IConfigurationOverrides | undefined,
+		scopeToLanguage: boolean | undefined
+	): Promise<void>;
 }
 
 export type IMarkerChange = [uri: UriComponents, markers: IMarkerData[] | undefined, isTruncated?: boolean];
@@ -368,7 +533,13 @@ export interface IWorkspaceEditStepDto {
 }
 
 export interface MainThreadBulkEditsShape extends IDisposable {
-	$tryApplyWorkspaceEdit(workspaceEditDto: SerializableObjectWithBuffers<IWorkspaceEditDto>, undoRedoGroupId?: number, isRefactoring?: boolean, undoStopBefore?: boolean, undoStopAfter?: boolean): Promise<boolean>;
+	$tryApplyWorkspaceEdit(
+		workspaceEditDto: SerializableObjectWithBuffers<IWorkspaceEditDto>,
+		undoRedoGroupId?: number,
+		isRefactoring?: boolean,
+		undoStopBefore?: boolean,
+		undoStopAfter?: boolean
+	): Promise<boolean>;
 	$tryApplyWorkspaceEditSequence(stepsDto: SerializableObjectWithBuffers<IWorkspaceEditStepDto[]>): Promise<boolean>;
 }
 
@@ -389,7 +560,18 @@ export interface MainThreadTextEditorsShape extends IDisposable {
 }
 
 export interface MainThreadTreeViewsShape extends IDisposable {
-	$registerTreeViewDataProvider(treeViewId: string, options: { showCollapseAll: boolean; canSelectMany: boolean; dropMimeTypes: readonly string[]; dragMimeTypes: readonly string[]; hasHandleDrag: boolean; hasHandleDrop: boolean; manuallyManageCheckboxes: boolean }): Promise<void>;
+	$registerTreeViewDataProvider(
+		treeViewId: string,
+		options: {
+			showCollapseAll: boolean;
+			canSelectMany: boolean;
+			dropMimeTypes: readonly string[];
+			dragMimeTypes: readonly string[];
+			hasHandleDrag: boolean;
+			hasHandleDrop: boolean;
+			manuallyManageCheckboxes: boolean;
+		}
+	): Promise<void>;
 	$refresh(treeViewId: string, itemsToRefresh?: { [treeItemHandle: string]: ITreeItem }): Promise<void>;
 	$reveal(treeViewId: string, itemInfo: { item: ITreeItem; parentChain: ITreeItem[] } | undefined, options: IRevealOptions): Promise<void>;
 	$setMessage(treeViewId: string, message: string | IMarkdownString): void;
@@ -573,19 +755,53 @@ export interface MainThreadLanguageFeaturesShape extends IDisposable {
 	$registerMultiDocumentHighlightProvider(handle: number, selector: IDocumentFilterDto[]): void;
 	$registerLinkedEditingRangeProvider(handle: number, selector: IDocumentFilterDto[]): void;
 	$registerReferenceSupport(handle: number, selector: IDocumentFilterDto[]): void;
-	$registerCodeActionSupport(handle: number, selector: IDocumentFilterDto[], metadata: ICodeActionProviderMetadataDto, displayName: string, extensionID: string, supportsResolve: boolean): void;
+	$registerCodeActionSupport(
+		handle: number,
+		selector: IDocumentFilterDto[],
+		metadata: ICodeActionProviderMetadataDto,
+		displayName: string,
+		extensionID: string,
+		supportsResolve: boolean
+	): void;
 	$registerPasteEditProvider(handle: number, selector: IDocumentFilterDto[], metadata: IPasteEditProviderMetadataDto): void;
 	$registerDocumentFormattingSupport(handle: number, selector: IDocumentFilterDto[], extensionId: ExtensionIdentifier, displayName: string): void;
-	$registerRangeFormattingSupport(handle: number, selector: IDocumentFilterDto[], extensionId: ExtensionIdentifier, displayName: string, supportRanges: boolean): void;
-	$registerOnTypeFormattingSupport(handle: number, selector: IDocumentFilterDto[], autoFormatTriggerCharacters: string[], extensionId: ExtensionIdentifier): void;
+	$registerRangeFormattingSupport(
+		handle: number,
+		selector: IDocumentFilterDto[],
+		extensionId: ExtensionIdentifier,
+		displayName: string,
+		supportRanges: boolean
+	): void;
+	$registerOnTypeFormattingSupport(
+		handle: number,
+		selector: IDocumentFilterDto[],
+		autoFormatTriggerCharacters: string[],
+		extensionId: ExtensionIdentifier
+	): void;
 	$registerNavigateTypeSupport(handle: number, supportsResolve: boolean): void;
 	$registerRenameSupport(handle: number, selector: IDocumentFilterDto[], supportsResolveInitialValues: boolean): void;
 	$registerNewSymbolNamesProvider(handle: number, selector: IDocumentFilterDto[]): void;
-	$registerDocumentSemanticTokensProvider(handle: number, selector: IDocumentFilterDto[], legend: languages.SemanticTokensLegend, eventHandle: number | undefined): void;
+	$registerDocumentSemanticTokensProvider(
+		handle: number,
+		selector: IDocumentFilterDto[],
+		legend: languages.SemanticTokensLegend,
+		eventHandle: number | undefined
+	): void;
 	$emitDocumentSemanticTokensEvent(eventHandle: number): void;
-	$registerDocumentRangeSemanticTokensProvider(handle: number, selector: IDocumentFilterDto[], legend: languages.SemanticTokensLegend, eventHandle: number | undefined): void;
+	$registerDocumentRangeSemanticTokensProvider(
+		handle: number,
+		selector: IDocumentFilterDto[],
+		legend: languages.SemanticTokensLegend,
+		eventHandle: number | undefined
+	): void;
 	$emitDocumentRangeSemanticTokensEvent(eventHandle: number): void;
-	$registerCompletionsProvider(handle: number, selector: IDocumentFilterDto[], triggerCharacters: string[], supportsResolveDetails: boolean, extensionId: ExtensionIdentifier): void;
+	$registerCompletionsProvider(
+		handle: number,
+		selector: IDocumentFilterDto[],
+		triggerCharacters: string[],
+		supportsResolveDetails: boolean,
+		extensionId: ExtensionIdentifier
+	): void;
 	$registerInlineCompletionsSupport(
 		handle: number,
 		selector: IDocumentFilterDto[],
@@ -603,13 +819,19 @@ export interface MainThreadLanguageFeaturesShape extends IDisposable {
 		supportsOnDidChangeModelInfo: boolean,
 		supportsSetProviderOption: boolean,
 		initialProviderOptions: readonly IInlineCompletionProviderOptionDto[] | undefined,
-		supportsOnDidChangeProviderOptions: boolean,
+		supportsOnDidChangeProviderOptions: boolean
 	): void;
 	$emitInlineCompletionsChange(handle: number, changeHint: IInlineCompletionChangeHintDto | undefined): void;
 	$emitInlineCompletionModelInfoChange(handle: number, data: IInlineCompletionModelInfoDto | undefined): void;
 	$emitInlineCompletionProviderOptionsChange(handle: number, data: readonly IInlineCompletionProviderOptionDto[] | undefined): void;
 	$registerSignatureHelpProvider(handle: number, selector: IDocumentFilterDto[], metadata: ISignatureHelpProviderMetadataDto): void;
-	$registerInlayHintsProvider(handle: number, selector: IDocumentFilterDto[], supportsResolve: boolean, eventHandle: number | undefined, displayName: string | undefined): void;
+	$registerInlayHintsProvider(
+		handle: number,
+		selector: IDocumentFilterDto[],
+		supportsResolve: boolean,
+		eventHandle: number | undefined,
+		displayName: string | undefined
+	): void;
 	$emitInlayHintsEvent(eventHandle: number): void;
 	$registerDocumentLinkProvider(handle: number, selector: IDocumentFilterDto[], supportsResolve: boolean): void;
 	$registerDocumentColorProvider(handle: number, selector: IDocumentFilterDto[]): void;
@@ -656,7 +878,12 @@ export interface MainThreadMessageOptions {
 }
 
 export interface MainThreadMessageServiceShape extends IDisposable {
-	$showMessage(severity: Severity, message: string, options: MainThreadMessageOptions, commands: { title: string; isCloseAffordance: boolean; handle: number }[]): Promise<number | undefined>;
+	$showMessage(
+		severity: Severity,
+		message: string,
+		options: MainThreadMessageOptions,
+		commands: { title: string; isCloseAffordance: boolean; handle: number }[]
+	): Promise<number | undefined>;
 }
 
 export interface MainThreadOutputServiceShape extends IDisposable {
@@ -678,7 +905,6 @@ export interface IProgressStepDto extends Omit<IProgressStep, 'message'> {
 }
 
 export interface MainThreadProgressShape extends IDisposable {
-
 	$startProgress(handle: number, options: IProgressOptionsDto, extensionId?: string): Promise<void>;
 	$progressReport(handle: number, message: IProgressStepDto): void;
 	$progressEnd(handle: number): void;
@@ -712,7 +938,8 @@ export interface TerminalLaunchConfig {
 	isRemoteResolverTerminal?: boolean;
 	isExtensionOwnedTerminal?: boolean;
 	useShellEnvironment?: boolean;
-	location?: TerminalLocation | { viewColumn: number; preserveFocus?: boolean } | { parentTerminal: ExtHostTerminalIdentifier } | { splitActiveTerminal: boolean };
+	location?:
+		TerminalLocation | { viewColumn: number; preserveFocus?: boolean } | { parentTerminal: ExtHostTerminalIdentifier } | { splitActiveTerminal: boolean };
 	isTransient?: boolean;
 	shellIntegrationNonce?: string;
 	titleTemplate?: string;
@@ -731,7 +958,12 @@ export interface MainThreadTerminalServiceShape extends IDisposable {
 	$unregisterCompletionProvider(id: string): void;
 	$registerQuickFixProvider(id: string, extensionIdentifier: string): void;
 	$unregisterQuickFixProvider(id: string): void;
-	$setEnvironmentVariableCollection(extensionIdentifier: string, persistent: boolean, collection: ISerializableEnvironmentVariableCollection | undefined, descriptionMap: ISerializableEnvironmentDescriptionMap): void;
+	$setEnvironmentVariableCollection(
+		extensionIdentifier: string,
+		persistent: boolean,
+		collection: ISerializableEnvironmentVariableCollection | undefined,
+		descriptionMap: ISerializableEnvironmentDescriptionMap
+	): void;
 
 	// Optional event toggles
 	$startSendingDataEvents(): void;
@@ -787,7 +1019,6 @@ export interface TransferQuickInputButton extends quickInput.IQuickInputButton {
 export type TransferQuickInput = TransferQuickPick | TransferInputBox;
 
 export interface BaseTransferQuickInput {
-
 	[key: string]: any;
 
 	id: number;
@@ -804,7 +1035,6 @@ export interface BaseTransferQuickInput {
 }
 
 export interface TransferQuickPick extends BaseTransferQuickInput {
-
 	type?: 'quickPick';
 
 	value?: string;
@@ -833,7 +1063,6 @@ export interface TransferQuickPick extends BaseTransferQuickInput {
 }
 
 export interface TransferInputBox extends BaseTransferQuickInput {
-
 	type?: 'inputBox';
 
 	value?: string;
@@ -871,7 +1100,21 @@ export interface MainThreadQuickOpenShape extends IDisposable {
 }
 
 export interface MainThreadStatusBarShape extends IDisposable {
-	$setEntry(id: string, statusId: string, extensionId: string | undefined, statusName: string, text: string, tooltip: IMarkdownString | string | undefined, hasTooltipProvider: boolean, command: ICommandDto | undefined, color: string | ThemeColor | undefined, backgroundColor: string | ThemeColor | undefined, alignLeft: boolean, priority: number | undefined, accessibilityInformation: IAccessibilityInformation | undefined): void;
+	$setEntry(
+		id: string,
+		statusId: string,
+		extensionId: string | undefined,
+		statusName: string,
+		text: string,
+		tooltip: IMarkdownString | string | undefined,
+		hasTooltipProvider: boolean,
+		command: ICommandDto | undefined,
+		color: string | ThemeColor | undefined,
+		backgroundColor: string | ThemeColor | undefined,
+		alignLeft: boolean,
+		priority: number | undefined,
+		accessibilityInformation: IAccessibilityInformation | undefined
+	): void;
 	$disposeEntry(id: string): void;
 }
 
@@ -903,7 +1146,16 @@ export interface MainThreadTelemetryShape extends IDisposable {
 }
 
 export interface MainThreadEditorInsetsShape extends IDisposable {
-	$createEditorInset(handle: number, id: string, uri: UriComponents, line: number, height: number, options: IWebviewContentOptions, extensionId: ExtensionIdentifier, extensionLocation: UriComponents): Promise<void>;
+	$createEditorInset(
+		handle: number,
+		id: string,
+		uri: UriComponents,
+		line: number,
+		height: number,
+		options: IWebviewContentOptions,
+		extensionId: ExtensionIdentifier,
+		extensionLocation: UriComponents
+	): Promise<void>;
 	$disposeEditorInset(handle: number): void;
 
 	$setHtml(handle: number, value: string): void;
@@ -1006,7 +1258,19 @@ export interface TabInputDto {
 	kind: TabInputKind.TerminalEditorInput;
 }
 
-export type AnyInputDto = UnknownInputDto | TextInputDto | TextDiffInputDto | MultiDiffEditorInputDto | TextMergeInputDto | NotebookInputDto | NotebookDiffInputDto | CustomInputDto | WebviewInputDto | InteractiveEditorInputDto | ChatEditorInputDto | TabInputDto;
+export type AnyInputDto =
+	| UnknownInputDto
+	| TextInputDto
+	| TextDiffInputDto
+	| MultiDiffEditorInputDto
+	| TextMergeInputDto
+	| NotebookInputDto
+	| NotebookDiffInputDto
+	| CustomInputDto
+	| WebviewInputDto
+	| InteractiveEditorInputDto
+	| ChatEditorInputDto
+	| TabInputDto;
 
 export interface MainThreadEditorTabsShape extends IDisposable {
 	// manage tabs: move, close, rearrange etc
@@ -1069,7 +1333,7 @@ export interface WebviewExtensionDescription {
 
 export enum WebviewEditorCapabilities {
 	Editable,
-	SupportsHotExit,
+	SupportsHotExit
 }
 
 export interface IWebviewPortMapping {
@@ -1126,7 +1390,7 @@ export const enum WebviewMessageArrayBufferViewType {
 	Float32Array = 8,
 	Float64Array = 9,
 	BigInt64Array = 10,
-	BigUint64Array = 11,
+	BigUint64Array = 11
 }
 
 export interface WebviewMessageArrayBufferReference {
@@ -1150,10 +1414,12 @@ export interface MainThreadWebviewsShape extends IDisposable {
 	$postMessage(handle: WebviewHandle, value: string, ...buffers: VSBuffer[]): Promise<boolean>;
 }
 
-export type IWebviewIconPath = ThemeIcon | {
-	readonly light: UriComponents;
-	readonly dark: UriComponents;
-};
+export type IWebviewIconPath =
+	| ThemeIcon
+	| {
+			readonly light: UriComponents;
+			readonly dark: UriComponents;
+	  };
 
 export interface IWebviewInitData {
 	readonly title: string;
@@ -1168,7 +1434,7 @@ export interface MainThreadWebviewPanelsShape extends IDisposable {
 		handle: WebviewHandle,
 		viewType: string,
 		initData: IWebviewInitData,
-		showOptions: WebviewPanelShowOptions,
+		showOptions: WebviewPanelShowOptions
 	): void;
 	$disposeWebview(handle: WebviewHandle): void;
 	$reveal(handle: WebviewHandle, showOptions: WebviewPanelShowOptions): void;
@@ -1182,8 +1448,21 @@ export interface MainThreadWebviewPanelsShape extends IDisposable {
 export interface MainThreadCustomEditorsShape extends IDisposable {
 	$onDidChangeCustomTextEditorSelection(handle: WebviewHandle, selection: ISelection | undefined): void;
 	$onDidChangeCustomEditorOutline(handle: WebviewHandle, version: number, symbols: ICustomEditorOutlineSymbol[] | undefined, activeSymbol: number): void;
-	$registerTextEditorProvider(extension: WebviewExtensionDescription, viewType: string, options: IWebviewPanelOptions, capabilities: CustomEditorProviderCapabilities, serializeBuffersForPostMessage: boolean): void;
-	$registerCustomEditorProvider(extension: WebviewExtensionDescription, viewType: string, options: IWebviewPanelOptions, capabilities: CustomEditorProviderCapabilities, supportsMultipleEditorsPerDocument: boolean, serializeBuffersForPostMessage: boolean): void;
+	$registerTextEditorProvider(
+		extension: WebviewExtensionDescription,
+		viewType: string,
+		options: IWebviewPanelOptions,
+		capabilities: CustomEditorProviderCapabilities,
+		serializeBuffersForPostMessage: boolean
+	): void;
+	$registerCustomEditorProvider(
+		extension: WebviewExtensionDescription,
+		viewType: string,
+		options: IWebviewPanelOptions,
+		capabilities: CustomEditorProviderCapabilities,
+		supportsMultipleEditorsPerDocument: boolean,
+		serializeBuffersForPostMessage: boolean
+	): void;
 	$unregisterEditorProvider(viewType: string): void;
 
 	$onDidEdit(resource: UriComponents, viewType: string, editId: number, label: string | undefined): void;
@@ -1191,7 +1470,11 @@ export interface MainThreadCustomEditorsShape extends IDisposable {
 }
 
 export interface MainThreadWebviewViewsShape extends IDisposable {
-	$registerWebviewViewProvider(extension: WebviewExtensionDescription, viewType: string, options: { retainContextWhenHidden?: boolean; serializeBuffersForPostMessage: boolean }): void;
+	$registerWebviewViewProvider(
+		extension: WebviewExtensionDescription,
+		viewType: string,
+		options: { retainContextWhenHidden?: boolean; serializeBuffersForPostMessage: boolean }
+	): void;
 	$unregisterWebviewViewProvider(viewType: string): void;
 
 	$setWebviewViewTitle(handle: WebviewHandle, value: string | undefined): void;
@@ -1227,14 +1510,25 @@ export interface ExtHostWebviewPanelsShape {
 			panelOptions: IWebviewPanelOptions;
 			active: boolean;
 		},
-		position: EditorGroupColumn,
+		position: EditorGroupColumn
 	): Promise<void>;
 }
 
 export interface ExtHostCustomEditorsShape {
-	$resolveCustomTextEditorNavigation(handle: WebviewHandle, viewType: string, resource: UriComponents, token: CancellationToken): Promise<{ selection: ISelection | undefined } | undefined>;
+	$resolveCustomTextEditorNavigation(
+		handle: WebviewHandle,
+		viewType: string,
+		resource: UriComponents,
+		token: CancellationToken
+	): Promise<{ selection: ISelection | undefined } | undefined>;
 	$disposeCustomTextEditorNavigation(handle: WebviewHandle): void;
-	$revealCustomTextEditorRange(handle: WebviewHandle, range: IRange, selection: ISelection | undefined, preserveFocus: boolean, token: CancellationToken): Promise<void>;
+	$revealCustomTextEditorRange(
+		handle: WebviewHandle,
+		range: IRange,
+		selection: ISelection | undefined,
+		preserveFocus: boolean,
+		token: CancellationToken
+	): Promise<void>;
 	$captureCustomTextEditorViewState(handle: WebviewHandle, stateId: number): Promise<void>;
 	$restoreCustomTextEditorViewState(handle: WebviewHandle, stateId: number, token: CancellationToken): Promise<void>;
 	$releaseCustomTextEditorViewState(handle: WebviewHandle, stateId: number): void;
@@ -1271,7 +1565,13 @@ export interface ExtHostCustomEditorsShape {
 		position: EditorGroupColumn,
 		cancellation: CancellationToken
 	): Promise<void>;
-	$createCustomDocument(resource: UriComponents, viewType: string, backupId: string | undefined, untitledDocumentData: VSBuffer | undefined, cancellation: CancellationToken): Promise<{ editable: boolean }>;
+	$createCustomDocument(
+		resource: UriComponents,
+		viewType: string,
+		backupId: string | undefined,
+		untitledDocumentData: VSBuffer | undefined,
+		cancellation: CancellationToken
+	): Promise<{ editable: boolean }>;
 	$disposeCustomDocument(resource: UriComponents, viewType: string): Promise<void>;
 
 	$undo(resource: UriComponents, viewType: string, editId: number, isDirty: boolean): Promise<void>;
@@ -1310,8 +1610,7 @@ export interface ExtHostManagedSocketsShape {
 	$remoteSocketDrain(socketId: number): Promise<void>;
 }
 
-export interface MainThreadBrowserTunnelProxyShape extends IDisposable {
-}
+export interface MainThreadBrowserTunnelProxyShape extends IDisposable {}
 
 export interface ExtHostBrowserTunnelProxyShape {
 	/** Starts (or returns the running) proxy whose connections use the network with this authority: the window's remote or an agent host. */
@@ -1348,7 +1647,13 @@ export interface INotebookCellStatusBarListDto {
 }
 
 export interface MainThreadNotebookShape extends IDisposable {
-	$registerNotebookSerializer(handle: number, extension: notebookCommon.NotebookExtensionDescription, viewType: string, options: notebookCommon.TransientOptions, registration: notebookCommon.INotebookContributionData | undefined): void;
+	$registerNotebookSerializer(
+		handle: number,
+		extension: notebookCommon.NotebookExtensionDescription,
+		viewType: string,
+		options: notebookCommon.TransientOptions,
+		registration: notebookCommon.INotebookContributionData | undefined
+	): void;
 	$unregisterNotebookSerializer(handle: number): void;
 
 	$registerNotebookCellStatusBarItemProvider(handle: number, eventHandle: number | undefined, viewType: string): Promise<void>;
@@ -1408,11 +1713,9 @@ export interface ICellExecuteOutputItemEditDto {
 	items: NotebookOutputItemDto[];
 }
 
-export interface ICellExecutionStateUpdateDto extends ICellExecutionStateUpdate {
-}
+export interface ICellExecutionStateUpdateDto extends ICellExecutionStateUpdate {}
 
-export interface ICellExecutionCompleteDto extends ICellExecutionComplete {
-}
+export interface ICellExecutionCompleteDto extends ICellExecutionComplete {}
 
 export type ICellExecuteUpdateDto = ICellExecuteOutputEditDto | ICellExecuteOutputItemEditDto | ICellExecutionStateUpdateDto;
 
@@ -1440,7 +1743,7 @@ export interface MainThreadNotebookKernelsShape extends IDisposable {
 	$completeExecution(handle: number, data: SerializableObjectWithBuffers<ICellExecutionCompleteDto>): void;
 
 	$createNotebookExecution(handle: number, controllerId: string, uri: UriComponents): void;
-	$beginNotebookExecution(handle: number,): void;
+	$beginNotebookExecution(handle: number): void;
 	$completeNotebookExecution(handle: number): void;
 
 	$addKernelDetectionTask(handle: number, notebookType: string): Promise<void>;
@@ -1457,8 +1760,7 @@ export interface MainThreadNotebookRenderersShape extends IDisposable {
 	$postMessage(editorId: string | undefined, rendererId: string, message: unknown): Promise<boolean>;
 }
 
-export interface MainThreadInteractiveShape extends IDisposable {
-}
+export interface MainThreadInteractiveShape extends IDisposable {}
 
 export interface MainThreadSpeechShape extends IDisposable {
 	$registerProvider(handle: number, identifier: string, metadata: ISpeechProviderMetadata): void;
@@ -1511,7 +1813,14 @@ export interface MainThreadLanguageModelsShape extends IDisposable {
 	$registerLanguageModelProvider(vendor: string): void;
 	$onLMProviderChange(vendor: string): void;
 	$unregisterProvider(vendor: string): void;
-	$tryStartChatRequest(extension: ExtensionIdentifier, modelIdentifier: string, requestId: number, messages: SerializableObjectWithBuffers<IChatMessage[]>, options: {}, token: CancellationToken): Promise<void>;
+	$tryStartChatRequest(
+		extension: ExtensionIdentifier,
+		modelIdentifier: string,
+		requestId: number,
+		messages: SerializableObjectWithBuffers<IChatMessage[]>,
+		options: {},
+		token: CancellationToken
+	): Promise<void>;
 	$reportResponsePart(requestId: number, chunk: SerializableObjectWithBuffers<IChatResponsePart | IChatResponsePart[]>): Promise<void>;
 	$reportResponseDone(requestId: number, error: SerializedError | undefined): Promise<void>;
 	$selectChatModels(selector: ILanguageModelChatSelector): Promise<string[]>;
@@ -1523,10 +1832,21 @@ export interface MainThreadLanguageModelsShape extends IDisposable {
 }
 
 export interface ExtHostLanguageModelsShape {
-	$provideLanguageModelChatInfo(vendor: string, options: ILanguageModelChatInfoOptions, token: CancellationToken): Promise<ILanguageModelChatMetadataAndIdentifier[]>;
+	$provideLanguageModelChatInfo(
+		vendor: string,
+		options: ILanguageModelChatInfoOptions,
+		token: CancellationToken
+	): Promise<ILanguageModelChatMetadataAndIdentifier[]>;
 	$updateModelAccesslist(data: { from: ExtensionIdentifier; to: ExtensionIdentifier; enabled: boolean }[]): void;
 	$onChatModelsChange(): void;
-	$startChatRequest(modelId: string, requestId: number, from: ExtensionIdentifier | undefined, messages: SerializableObjectWithBuffers<IChatMessage[]>, options: ILanguageModelChatRequestOptions, token: CancellationToken): Promise<void>;
+	$startChatRequest(
+		modelId: string,
+		requestId: number,
+		from: ExtensionIdentifier | undefined,
+		messages: SerializableObjectWithBuffers<IChatMessage[]>,
+		options: ILanguageModelChatRequestOptions,
+		token: CancellationToken
+	): Promise<void>;
 	$acceptResponsePart(requestId: number, chunk: SerializableObjectWithBuffers<IChatResponsePart | IChatResponsePart[]>): Promise<void>;
 	$acceptResponseDone(requestId: number, error: SerializedError | undefined): Promise<void>;
 	$cancelLanguageModelChatRequest(requestId: number): void;
@@ -1540,7 +1860,11 @@ export interface ExtHostChatContextShape {
 	$provideWorkspaceChatContext(handle: number, token: CancellationToken): Promise<IChatContextItem[]>;
 	$provideExplicitChatContext(handle: number, token: CancellationToken): Promise<IChatContextItem[]>;
 	$resolveExplicitChatContext(handle: number, context: IChatContextItem, token: CancellationToken): Promise<IChatContextItem>;
-	$provideResourceChatContext(handle: number, options: { resource: UriComponents; withValue: boolean; viewType?: string }, token: CancellationToken): Promise<IChatContextItem | undefined>;
+	$provideResourceChatContext(
+		handle: number,
+		options: { resource: UriComponents; withValue: boolean; viewType?: string },
+		token: CancellationToken
+	): Promise<IChatContextItem | undefined>;
 	$resolveResourceChatContext(handle: number, context: IChatContextItem, token: CancellationToken): Promise<IChatContextItem>;
 	$executeChatContextItemCommand(itemHandle: number): Promise<void>;
 }
@@ -1618,7 +1942,13 @@ export interface IChatDebugAgentResponseEventDto extends IChatDebugEventCommonDt
 	readonly sections: readonly IChatDebugMessageSectionDto[];
 }
 
-export type IChatDebugEventDto = IChatDebugToolCallEventDto | IChatDebugModelTurnEventDto | IChatDebugGenericEventDto | IChatDebugSubagentInvocationEventDto | IChatDebugUserMessageEventDto | IChatDebugAgentResponseEventDto;
+export type IChatDebugEventDto =
+	| IChatDebugToolCallEventDto
+	| IChatDebugModelTurnEventDto
+	| IChatDebugGenericEventDto
+	| IChatDebugSubagentInvocationEventDto
+	| IChatDebugUserMessageEventDto
+	| IChatDebugAgentResponseEventDto;
 
 export interface IChatDebugEventTextContentDto {
 	readonly kind: 'text';
@@ -1672,12 +2002,23 @@ export interface IChatDebugEventHookContentDto {
 	readonly errorMessage?: string;
 }
 
-export type IChatDebugResolvedEventContentDto = IChatDebugEventTextContentDto | IChatDebugEventMessageContentDto | IChatDebugEventToolCallContentDto | IChatDebugEventModelTurnContentDto | IChatDebugEventHookContentDto;
+export type IChatDebugResolvedEventContentDto =
+	| IChatDebugEventTextContentDto
+	| IChatDebugEventMessageContentDto
+	| IChatDebugEventToolCallContentDto
+	| IChatDebugEventModelTurnContentDto
+	| IChatDebugEventHookContentDto;
 
 export interface ExtHostChatDebugShape {
 	$provideChatDebugLog(handle: number, sessionResource: UriComponents, token: CancellationToken): Promise<IChatDebugEventDto[] | undefined>;
 	$resolveChatDebugLogEvent(handle: number, eventId: string, token: CancellationToken): Promise<IChatDebugResolvedEventContentDto | undefined>;
-	$exportChatDebugLog(handle: number, sessionResource: UriComponents, coreEvents: IChatDebugEventDto[], sessionTitle: string | undefined, token: CancellationToken): Promise<VSBuffer | undefined>;
+	$exportChatDebugLog(
+		handle: number,
+		sessionResource: UriComponents,
+		coreEvents: IChatDebugEventDto[],
+		sessionTitle: string | undefined,
+		token: CancellationToken
+	): Promise<VSBuffer | undefined>;
 	$importChatDebugLog(handle: number, data: VSBuffer, token: CancellationToken): Promise<{ uri: UriComponents; sessionTitle?: string } | undefined>;
 	$getAvailableDebugSessionResources(handle: number, token: CancellationToken): Promise<{ uri: UriComponents; title?: string }[]>;
 	$onCoreDebugEvent(event: IChatDebugEventDto): void;
@@ -1694,7 +2035,7 @@ export interface MainThreadChatDebugShape extends IDisposable {
 export interface MainThreadEmbeddingsShape extends IDisposable {
 	$registerEmbeddingProvider(handle: number, identifier: string): void;
 	$unregisterEmbeddingProvider(handle: number): void;
-	$computeEmbeddings(embeddingsModel: string, input: string[], token: CancellationToken): Promise<({ values: number[] }[])>;
+	$computeEmbeddings(embeddingsModel: string, input: string[], token: CancellationToken): Promise<{ values: number[] }[]>;
 }
 
 export interface ExtHostEmbeddingsShape {
@@ -1719,13 +2060,24 @@ export interface IChatAgentProgressShape {
 }
 
 export interface MainThreadChatAgentsShape2 extends IChatAgentProgressShape, IDisposable {
-	$registerAgent(handle: number, extension: ExtensionIdentifier, id: string, metadata: IExtensionChatAgentMetadata, dynamicProps: IDynamicChatAgentProps | undefined): void;
+	$registerAgent(
+		handle: number,
+		extension: ExtensionIdentifier,
+		id: string,
+		metadata: IExtensionChatAgentMetadata,
+		dynamicProps: IDynamicChatAgentProps | undefined
+	): void;
 	$registerChatParticipantDetectionProvider(handle: number): void;
 	$unregisterChatParticipantDetectionProvider(handle: number): void;
 	$registerPromptFileProvider(handle: number, type: string, extension: ExtensionIdentifier): void;
 	$unregisterPromptFileProvider(handle: number): void;
 	$onDidChangePromptFiles(handle: number): void;
-	$registerChatSessionCustomizationProvider(handle: number, chatSessionType: string, metadata: IChatSessionCustomizationProviderMetadataDto, extension: ExtensionIdentifier): void;
+	$registerChatSessionCustomizationProvider(
+		handle: number,
+		chatSessionType: string,
+		metadata: IChatSessionCustomizationProviderMetadataDto,
+		extension: ExtensionIdentifier
+	): void;
 	$unregisterChatSessionCustomizationProvider(handle: number): void;
 	$onDidChangeCustomizations(handle: number): void;
 	$registerAgentCompletionsProvider(handle: number, id: string, triggerCharacters: string[]): void;
@@ -1773,9 +2125,7 @@ export interface IChatAgentCompletionItem {
 }
 
 export type IChatContentProgressDto =
-	| Dto<Exclude<IChatProgressHistoryResponseContent, IChatTask | IChatMultiDiffData>>
-	| IChatMultiDiffDataSerialized
-	| IChatTaskDto;
+	Dto<Exclude<IChatProgressHistoryResponseContent, IChatTask | IChatMultiDiffData>> | IChatMultiDiffDataSerialized | IChatTaskDto;
 
 export type IChatAgentHistoryEntryDto = {
 	request: IChatAgentRequest;
@@ -1797,8 +2147,19 @@ export interface IChatAgentInvokeResult extends IChatAgentResult {
 }
 
 export interface ExtHostChatAgentsShape2 {
-	$invokeAgent(handle: number, request: Dto<IChatAgentRequest>, context: { history: IChatAgentHistoryEntryDto[]; chatSessionContext?: IChatSessionContextDto }, token: CancellationToken): Promise<IChatAgentInvokeResult | undefined>;
-	$provideFollowups(request: Dto<IChatAgentRequest>, handle: number, result: IChatAgentResult, context: { history: IChatAgentHistoryEntryDto[] }, token: CancellationToken): Promise<IChatFollowup[]>;
+	$invokeAgent(
+		handle: number,
+		request: Dto<IChatAgentRequest>,
+		context: { history: IChatAgentHistoryEntryDto[]; chatSessionContext?: IChatSessionContextDto },
+		token: CancellationToken
+	): Promise<IChatAgentInvokeResult | undefined>;
+	$provideFollowups(
+		request: Dto<IChatAgentRequest>,
+		handle: number,
+		result: IChatAgentResult,
+		context: { history: IChatAgentHistoryEntryDto[] },
+		token: CancellationToken
+	): Promise<IChatFollowup[]>;
 	$acceptFeedback(handle: number, result: IChatAgentResult, voteAction: IChatVoteAction): void;
 	$handleQuestionCarouselAnswer(requestId: string, resolveId: string, answers: Record<string, unknown> | undefined): void;
 	$acceptAction(handle: number, result: IChatAgentResult, action: IChatUserActionEvent): void;
@@ -1806,10 +2167,30 @@ export interface ExtHostChatAgentsShape2 {
 	$provideChatTitle(handle: number, context: IChatAgentHistoryEntryDto[], token: CancellationToken): Promise<string | undefined>;
 	$provideChatSummary(handle: number, context: IChatAgentHistoryEntryDto[], token: CancellationToken): Promise<string | undefined>;
 	$releaseSession(sessionResource: UriComponents): void;
-	$detectChatParticipant(handle: number, request: Dto<IChatAgentRequest>, context: { history: IChatAgentHistoryEntryDto[] }, options: { participants: IChatParticipantMetadata[]; location: ChatAgentLocation }, token: CancellationToken): Promise<IChatParticipantDetectionResult | null | undefined>;
-	$providePromptFiles(handle: number, type: PromptsType, context: IPromptFileContext, token: CancellationToken): Promise<Dto<IPromptFileResource>[] | undefined>;
-	$provideChatSessionCustomizations(handle: number, sessionResource: UriComponents, token: CancellationToken): Promise<IChatSessionCustomizationItemDto[] | undefined>;
-	$provideSourceFolders(handle: number, sessionResource: UriComponents, type: string, token: CancellationToken): Promise<IChatSessionCustomizationSourceFolderDto[] | undefined>;
+	$detectChatParticipant(
+		handle: number,
+		request: Dto<IChatAgentRequest>,
+		context: { history: IChatAgentHistoryEntryDto[] },
+		options: { participants: IChatParticipantMetadata[]; location: ChatAgentLocation },
+		token: CancellationToken
+	): Promise<IChatParticipantDetectionResult | null | undefined>;
+	$providePromptFiles(
+		handle: number,
+		type: PromptsType,
+		context: IPromptFileContext,
+		token: CancellationToken
+	): Promise<Dto<IPromptFileResource>[] | undefined>;
+	$provideChatSessionCustomizations(
+		handle: number,
+		sessionResource: UriComponents,
+		token: CancellationToken
+	): Promise<IChatSessionCustomizationItemDto[] | undefined>;
+	$provideSourceFolders(
+		handle: number,
+		sessionResource: UriComponents,
+		type: string,
+		token: CancellationToken
+	): Promise<IChatSessionCustomizationSourceFolderDto[] | undefined>;
 	$setRequestTools(requestId: string, tools: UserSelectedTools): void;
 	$setYieldRequested(requestId: string, value: boolean): void;
 	$acceptActiveChatSession(sessionResource: UriComponents | undefined): void;
@@ -2012,7 +2393,14 @@ export interface IChatOutputRenderContextDto {
 }
 
 export interface ExtHostChatOutputRendererShape {
-	$renderChatOutput(viewType: string, mime: string, valueData: VSBuffer, webviewHandle: string, context: IChatOutputRenderContextDto, token: CancellationToken): Promise<void>;
+	$renderChatOutput(
+		viewType: string,
+		mime: string,
+		valueData: VSBuffer,
+		webviewHandle: string,
+		context: IChatOutputRenderContextDto,
+		token: CancellationToken
+	): Promise<void>;
 }
 
 export interface MainThreadProfileContentHandlersShape {
@@ -2039,11 +2427,22 @@ export interface MainThreadWorkspaceShape extends IDisposable {
 	/** Starts resolving, and keeping current, the locations of the workspace folders. */
 	$getWorkspaceFolderLocations(): void;
 	$startFileSearch(includeFolder: UriComponents | null, options: IFileQueryBuilderOptions, token: CancellationToken): Promise<UriComponents[] | null>;
-	$startTextSearch(query: search.IPatternInfo, folder: UriComponents | null, options: ITextQueryBuilderOptions, requestId: number, token: CancellationToken): Promise<ITextSearchComplete | null>;
+	$startTextSearch(
+		query: search.IPatternInfo,
+		folder: UriComponents | null,
+		options: ITextQueryBuilderOptions,
+		requestId: number,
+		token: CancellationToken
+	): Promise<ITextSearchComplete | null>;
 	$checkExists(folders: readonly UriComponents[], includes: string[], token: CancellationToken): Promise<boolean>;
 	$save(uri: UriComponents, options: { saveAs: boolean }): Promise<UriComponents | undefined>;
 	$saveAll(includeUntitled?: boolean): Promise<boolean>;
-	$updateWorkspaceFolders(extensionName: string, index: number, deleteCount: number, workspaceFoldersToAdd: { uri: UriComponents; name?: string }[]): Promise<void>;
+	$updateWorkspaceFolders(
+		extensionName: string,
+		index: number,
+		deleteCount: number,
+		workspaceFoldersToAdd: { uri: UriComponents; name?: string }[]
+	): Promise<void>;
 	$resolveProxy(url: string): Promise<string | undefined>;
 	$lookupAuthorization(authInfo: AuthInfo): Promise<Credentials | undefined>;
 	$lookupKerberosAuthorization(url: string): Promise<string | undefined>;
@@ -2055,7 +2454,10 @@ export interface MainThreadWorkspaceShape extends IDisposable {
 	$unregisterEditSessionIdentityProvider(handle: number): void;
 	$registerCanonicalUriProvider(handle: number, scheme: string): void;
 	$unregisterCanonicalUriProvider(handle: number): void;
-	$resolveDecoding(resource: UriComponents | undefined, options?: { encoding?: string }): Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }>;
+	$resolveDecoding(
+		resource: UriComponents | undefined,
+		options?: { encoding?: string }
+	): Promise<{ preferredEncoding: string; guessEncoding: boolean; candidateGuessEncodings: string[] }>;
 	$validateDetectedEncoding(resource: UriComponents | undefined, detectedEncoding: string, options?: { encoding?: string }): Promise<string>;
 	$resolveEncoding(resource: UriComponents | undefined, options?: { encoding?: string }): Promise<{ encoding: string; addBOM: boolean }>;
 }
@@ -2066,7 +2468,12 @@ export interface IFileChangeDto {
 }
 
 export interface MainThreadFileSystemShape extends IDisposable {
-	$registerFileSystemProvider(handle: number, scheme: string, capabilities: files.FileSystemProviderCapabilities, readonlyMessage?: IMarkdownString): Promise<void>;
+	$registerFileSystemProvider(
+		handle: number,
+		scheme: string,
+		capabilities: files.FileSystemProviderCapabilities,
+		readonlyMessage?: IMarkdownString
+	): Promise<void>;
 	$unregisterProvider(handle: number): void;
 	$onFileSystemChange(handle: number, resource: IFileChangeDto[]): void;
 
@@ -2125,8 +2532,18 @@ export interface MainThreadExtensionServiceShape extends IDisposable {
 	$getExtension(extensionId: string): Promise<Dto<IExtensionDescription> | undefined>;
 	$activateExtension(extensionId: ExtensionIdentifier, reason: ExtensionActivationReason): Promise<void>;
 	$onWillActivateExtension(extensionId: ExtensionIdentifier): Promise<void>;
-	$onDidActivateExtension(extensionId: ExtensionIdentifier, codeLoadingTime: number, activateCallTime: number, activateResolvedTime: number, activationReason: ExtensionActivationReason): void;
-	$onExtensionActivationError(extensionId: ExtensionIdentifier, error: SerializedError, missingExtensionDependency: MissingExtensionDependency | null): Promise<void>;
+	$onDidActivateExtension(
+		extensionId: ExtensionIdentifier,
+		codeLoadingTime: number,
+		activateCallTime: number,
+		activateResolvedTime: number,
+		activationReason: ExtensionActivationReason
+	): void;
+	$onExtensionActivationError(
+		extensionId: ExtensionIdentifier,
+		error: SerializedError,
+		missingExtensionDependency: MissingExtensionDependency | null
+	): Promise<void>;
 	$onExtensionRuntimeError(extensionId: ExtensionIdentifier, error: SerializedError): void;
 	$setPerformanceMarks(marks: performance.PerformanceMark[]): Promise<void>;
 	$asBrowserUri(uri: UriComponents): Promise<UriComponents>;
@@ -2177,19 +2594,12 @@ export type SCMRawResource = [
 	string /*context value*/,
 	ICommandDto | undefined /*command*/,
 	UriComponents | undefined /* multiFileDiffEditorOriginalUri */,
-	UriComponents | undefined /* multiFileDiffEditorModifiedUri */,
+	UriComponents | undefined /* multiFileDiffEditorModifiedUri */
 ];
 
-export type SCMRawResourceSplice = [
-	number /* start */,
-	number /* delete count */,
-	SCMRawResource[]
-];
+export type SCMRawResourceSplice = [number /* start */, number /* delete count */, SCMRawResource[]];
 
-export type SCMRawResourceSplices = [
-	number, /*handle*/
-	SCMRawResourceSplice[]
-];
+export type SCMRawResourceSplices = [number /*handle*/, SCMRawResourceSplice[]];
 
 export interface SCMHistoryItemRefDto {
 	readonly id: string;
@@ -2249,11 +2659,23 @@ export interface SCMArtifactDto {
 }
 
 export interface MainThreadSCMShape extends IDisposable {
-	$registerSourceControl(handle: number, parentHandle: number | undefined, id: string, label: string, rootUri: UriComponents | undefined, iconPath: IconPathDto | undefined, inputBoxDocumentUri: UriComponents): Promise<void>;
+	$registerSourceControl(
+		handle: number,
+		parentHandle: number | undefined,
+		id: string,
+		label: string,
+		rootUri: UriComponents | undefined,
+		iconPath: IconPathDto | undefined,
+		inputBoxDocumentUri: UriComponents
+	): Promise<void>;
 	$updateSourceControl(handle: number, features: SCMProviderFeatures): Promise<void>;
 	$unregisterSourceControl(handle: number): Promise<void>;
 
-	$registerGroups(sourceControlHandle: number, groups: [number /*handle*/, string /*id*/, string /*label*/, SCMGroupFeatures, /* multiDiffEditorEnableViewChanges */ boolean][], splices: SCMRawResourceSplices[]): Promise<void>;
+	$registerGroups(
+		sourceControlHandle: number,
+		groups: [number /*handle*/, string /*id*/, string /*label*/, SCMGroupFeatures, /* multiDiffEditorEnableViewChanges */ boolean][],
+		splices: SCMRawResourceSplices[]
+	): Promise<void>;
 	$updateGroup(sourceControlHandle: number, handle: number, features: SCMGroupFeatures): Promise<void>;
 	$updateGroupLabel(sourceControlHandle: number, handle: number, label: string): Promise<void>;
 	$unregisterGroup(sourceControlHandle: number, handle: number): Promise<void>;
@@ -2267,7 +2689,12 @@ export interface MainThreadSCMShape extends IDisposable {
 	$showValidationMessage(sourceControlHandle: number, message: string | IMarkdownString, type: InputValidationType): Promise<void>;
 	$setValidationProviderIsEnabled(sourceControlHandle: number, enabled: boolean): Promise<void>;
 
-	$onDidChangeHistoryProviderCurrentHistoryItemRefs(sourceControlHandle: number, historyItemRef?: SCMHistoryItemRefDto, historyItemRemoteRef?: SCMHistoryItemRefDto, historyItemBaseRef?: SCMHistoryItemRefDto): Promise<void>;
+	$onDidChangeHistoryProviderCurrentHistoryItemRefs(
+		sourceControlHandle: number,
+		historyItemRef?: SCMHistoryItemRefDto,
+		historyItemRemoteRef?: SCMHistoryItemRefDto,
+		historyItemBaseRef?: SCMHistoryItemRefDto
+	): Promise<void>;
 	$onDidChangeHistoryProviderHistoryItemRefs(sourceControlHandle: number, historyItemRefs: SCMHistoryItemRefsChangeEventDto): Promise<void>;
 
 	$onDidChangeArtifacts(sourceControlHandle: number, groups: string[]): Promise<void>;
@@ -2319,7 +2746,13 @@ export interface IDocumentDiffResultDto {
 }
 
 export interface MainThreadDocumentDiffShape extends IDisposable {
-	$computeDocumentDiff(originalUri: UriComponents, modifiedUri: UriComponents, ignoreTrimWhitespace: boolean, maxComputationTimeMs: number, computeMoves: boolean): Promise<IDocumentDiffResultDto | null>;
+	$computeDocumentDiff(
+		originalUri: UriComponents,
+		modifiedUri: UriComponents,
+		ignoreTrimWhitespace: boolean,
+		maxComputationTimeMs: number,
+		computeMoves: boolean
+	): Promise<IDocumentDiffResultDto | null>;
 }
 
 export type DebugSessionUUID = string;
@@ -2350,7 +2783,14 @@ export interface MainThreadDebugServiceShape extends IDisposable {
 	$acceptDAMessage(handle: number, message: DebugProtocol.ProtocolMessage): void;
 	$acceptDAError(handle: number, name: string, message: string, stack: string | undefined): void;
 	$acceptDAExit(handle: number, code: number | undefined, signal: string | undefined): void;
-	$registerDebugConfigurationProvider(type: string, triggerKind: DebugConfigurationProviderTriggerKind, hasProvideMethod: boolean, hasResolveMethod: boolean, hasResolve2Method: boolean, handle: number): Promise<void>;
+	$registerDebugConfigurationProvider(
+		type: string,
+		triggerKind: DebugConfigurationProviderTriggerKind,
+		hasProvideMethod: boolean,
+		hasResolveMethod: boolean,
+		hasResolve2Method: boolean,
+		handle: number
+	): Promise<void>;
 	$registerDebugAdapterDescriptorFactory(type: string, handle: number): Promise<void>;
 	$unregisterDebugConfigurationProvider(handle: number): void;
 	$unregisterDebugAdapterDescriptorFactory(handle: number): void;
@@ -2444,18 +2884,22 @@ export interface ChatArtifactActionContextDto {
 
 export type ChatArtifactAutomationRequestDto = Omit<ArtifactAutomationRequest, 'input'> & { readonly input?: string };
 
-export type ChatArtifactRunDto = Pick<ArtifactRun, 'id' | 'actionId' | 'source' | 'state' | 'reason' | 'createdAt' | 'updatedAt' | 'optionId' | 'generation' | 'occurrenceKey' | 'dispatched' | 'indeterminate'>;
+export type ChatArtifactRunDto = Pick<
+	ArtifactRun,
+	'id' | 'actionId' | 'source' | 'state' | 'reason' | 'createdAt' | 'updatedAt' | 'optionId' | 'generation' | 'occurrenceKey' | 'dispatched' | 'indeterminate'
+>;
 
 export interface ChatArtifactAutomationSnapshotDto {
 	readonly revision: number;
-	readonly configuration: Omit<ArtifactAutomationConfiguration, 'enabledAt' | 'grants' | 'disabledBy'> & { readonly enabledAt: Readonly<Record<string, number>> };
+	readonly configuration: Omit<ArtifactAutomationConfiguration, 'enabledAt' | 'grants' | 'disabledBy'> & {
+		readonly enabledAt: Readonly<Record<string, number>>;
+	};
 	readonly state: { readonly revision: number; readonly value?: string };
 	readonly runs: readonly ChatArtifactRunDto[];
 }
 
 export type ChatArtifactActionResultDto =
-	| Omit<Extract<ArtifactCodeResult, { readonly kind: 'completed' }>, 'result'>
-	| Extract<ArtifactCodeResult, { readonly kind: 'skipped' }>;
+	Omit<Extract<ArtifactCodeResult, { readonly kind: 'completed' }>, 'result'> | Extract<ArtifactCodeResult, { readonly kind: 'skipped' }>;
 
 export interface ChatArtifactIntegrationProviderMetadataDto {
 	readonly label: string;
@@ -2493,15 +2937,43 @@ export interface MainThreadChatArtifactIntegrationsShape extends IDisposable {
 export interface ExtHostChatArtifactIntegrationsShape {
 	$match(handle: number, resource: UriComponents, token: CancellationToken): Promise<ChatArtifactResourceMatchDto | undefined>;
 	$signIn(handle: number, resource: UriComponents, token: CancellationToken): Promise<void>;
-	$createIntegration(providerHandle: number, handle: number, resource: UriComponents, token: CancellationToken): Promise<{ readonly state: ChatArtifactIntegrationStateDto; readonly actions: readonly ChatArtifactActionDto[]; readonly initialDetails: Readonly<Record<string, { readonly details: ArtifactDetails; readonly canLoadMore: boolean }>> }>;
+	$createIntegration(
+		providerHandle: number,
+		handle: number,
+		resource: UriComponents,
+		token: CancellationToken
+	): Promise<{
+		readonly state: ChatArtifactIntegrationStateDto;
+		readonly actions: readonly ChatArtifactActionDto[];
+		readonly initialDetails: Readonly<Record<string, { readonly details: ArtifactDetails; readonly canLoadMore: boolean }>>;
+	}>;
 	$disposeIntegration(handle: number): void;
-	$acquireDetails(resourceHandle: number, detailsHandle: number, detailsId: string): Promise<{ readonly details: ArtifactDetails; readonly canLoadMore: boolean }>;
+	$acquireDetails(
+		resourceHandle: number,
+		detailsHandle: number,
+		detailsId: string
+	): Promise<{ readonly details: ArtifactDetails; readonly canLoadMore: boolean }>;
 	$loadMoreDetails(detailsHandle: number, token: CancellationToken): Promise<void>;
 	$runItemAction(detailsHandle: number, itemId: string, actionId: string, token: CancellationToken): Promise<void>;
 	$disposeDetails(detailsHandle: number): void;
-	$prepareAction(handle: number, actionId: string, context: ChatArtifactActionContextDto, token: CancellationToken): Promise<{ readonly kind: 'ready' } | { readonly kind: 'skip'; readonly reason: string }>;
-	$runAction(handle: number, actionId: string, context: ChatArtifactActionContextDto, token: CancellationToken): Promise<ChatArtifactActionResultDto | undefined>;
-	$providePrompt(handle: number, actionId: string, context: ChatArtifactActionContextDto, token: CancellationToken): Promise<ArtifactPreparation<ArtifactPrompt>>;
+	$prepareAction(
+		handle: number,
+		actionId: string,
+		context: ChatArtifactActionContextDto,
+		token: CancellationToken
+	): Promise<{ readonly kind: 'ready' } | { readonly kind: 'skip'; readonly reason: string }>;
+	$runAction(
+		handle: number,
+		actionId: string,
+		context: ChatArtifactActionContextDto,
+		token: CancellationToken
+	): Promise<ChatArtifactActionResultDto | undefined>;
+	$providePrompt(
+		handle: number,
+		actionId: string,
+		context: ChatArtifactActionContextDto,
+		token: CancellationToken
+	): Promise<ArtifactPreparation<ArtifactPrompt>>;
 	$reconcileAction(handle: number, actionId: string, runId: string, token: CancellationToken): Promise<ArtifactReconciliation>;
 	$activateAutomation(resourceHandle: number, handle: number, snapshot: ChatArtifactAutomationSnapshotDto, token: CancellationToken): Promise<void>;
 	$onDidChangeAutomation(handle: number, snapshot: ChatArtifactAutomationSnapshotDto): void;
@@ -2651,7 +3123,7 @@ export interface DataTransferItemDTO {
 }
 
 export interface DataTransferDTO {
-	items: Array<readonly [/* type */string, DataTransferItemDTO]>;
+	items: Array<readonly [/* type */ string, DataTransferItemDTO]>;
 }
 
 export interface CheckboxUpdate {
@@ -2688,7 +3160,16 @@ export interface ExtHostTreeViewsShape {
 	 * failure does not affect the other tree items of the request.
 	 */
 	$getChildren(treeViewId: string, treeItemHandles?: string[]): Promise<TreeChildrenGroupDto[] | undefined>;
-	$handleDrop(destinationViewId: string, requestId: number, treeDataTransfer: DataTransferDTO, targetHandle: string | undefined, token: CancellationToken, operationUuid?: string, sourceViewId?: string, sourceTreeItemHandles?: string[]): Promise<void>;
+	$handleDrop(
+		destinationViewId: string,
+		requestId: number,
+		treeDataTransfer: DataTransferDTO,
+		targetHandle: string | undefined,
+		token: CancellationToken,
+		operationUuid?: string,
+		sourceViewId?: string,
+		sourceTreeItemHandles?: string[]
+	): Promise<void>;
 	$handleDrag(sourceViewId: string, sourceTreeItemHandles: string[], operationUuid: string, token: CancellationToken): Promise<DataTransferDTO | undefined>;
 	$releaseDragOperation(operationUuid: string): void;
 	$setExpanded(treeViewId: string, treeItemHandle: string, expanded: boolean): void;
@@ -2710,7 +3191,12 @@ export interface ExtHostWorkspaceShape {
 	$onDidGrantWorkspaceTrust(): void;
 	$onDidChangeWorkspaceTrustedFolders(): void;
 	$getEditSessionIdentifier(folder: UriComponents, token: CancellationToken): Promise<string | undefined>;
-	$provideEditSessionIdentityMatch(folder: UriComponents, identity1: string, identity2: string, token: CancellationToken): Promise<EditSessionIdentityMatch | undefined>;
+	$provideEditSessionIdentityMatch(
+		folder: UriComponents,
+		identity1: string,
+		identity2: string,
+		token: CancellationToken
+	): Promise<EditSessionIdentityMatch | undefined>;
 	$onWillCreateEditSessionIdentity(folder: UriComponents, token: CancellationToken, timeout: number): Promise<void>;
 	$provideCanonicalUri(uri: UriComponents, targetScheme: string, token: CancellationToken): Promise<UriComponents | undefined>;
 }
@@ -2743,14 +3229,40 @@ export interface ExtHostLabelServiceShape {
 export interface ExtHostAuthenticationShape {
 	$getSessions(id: string, scopes: string[] | undefined, options: IAuthenticationGetSessionsOptions): Promise<ReadonlyArray<AuthenticationSession>>;
 	$createSession(id: string, scopes: string[], options: IAuthenticationCreateSessionOptions): Promise<AuthenticationSession>;
-	$getSessionsFromChallenges(id: string, constraint: IAuthenticationConstraint, options: IAuthenticationGetSessionsOptions): Promise<ReadonlyArray<AuthenticationSession>>;
-	$createSessionFromChallenges(id: string, constraint: IAuthenticationConstraint, options: IAuthenticationCreateSessionOptions): Promise<AuthenticationSession>;
+	$getSessionsFromChallenges(
+		id: string,
+		constraint: IAuthenticationConstraint,
+		options: IAuthenticationGetSessionsOptions
+	): Promise<ReadonlyArray<AuthenticationSession>>;
+	$createSessionFromChallenges(
+		id: string,
+		constraint: IAuthenticationConstraint,
+		options: IAuthenticationCreateSessionOptions
+	): Promise<AuthenticationSession>;
 	$removeSession(id: string, sessionId: string): Promise<void>;
 	$onDidChangeAuthenticationSessions(id: string, label: string, extensionIdFilter?: string[]): Promise<void>;
 	$onDidUnregisterAuthenticationProvider(id: string): Promise<void>;
-	$registerDynamicAuthProvider(authorizationServer: UriComponents, serverMetadata: IAuthorizationServerMetadata, resource?: IAuthorizationProtectedResourceMetadata, clientId?: string, clientSecret?: string, initialTokens?: (IAuthorizationTokenResponse & { created_at: number })[], providerId?: string): Promise<string>;
-	$registerXaaAuthProvider(issuer: UriComponents, serverMetadata: IAuthorizationServerMetadata, clientId?: string, clientSecret?: string, initialTokens?: (IAuthorizationTokenResponse & { created_at: number })[]): Promise<string>;
-	$onDidChangeDynamicAuthProviderTokens(authProviderId: string, clientId: string, tokens?: (IAuthorizationTokenResponse & { created_at: number })[]): Promise<void>;
+	$registerDynamicAuthProvider(
+		authorizationServer: UriComponents,
+		serverMetadata: IAuthorizationServerMetadata,
+		resource?: IAuthorizationProtectedResourceMetadata,
+		clientId?: string,
+		clientSecret?: string,
+		initialTokens?: (IAuthorizationTokenResponse & { created_at: number })[],
+		providerId?: string
+	): Promise<string>;
+	$registerXaaAuthProvider(
+		issuer: UriComponents,
+		serverMetadata: IAuthorizationServerMetadata,
+		clientId?: string,
+		clientSecret?: string,
+		initialTokens?: (IAuthorizationTokenResponse & { created_at: number })[]
+	): Promise<string>;
+	$onDidChangeDynamicAuthProviderTokens(
+		authProviderId: string,
+		clientId: string,
+		tokens?: (IAuthorizationTokenResponse & { created_at: number })[]
+	): Promise<void>;
 }
 
 export interface ExtHostAiRelatedInformationShape {
@@ -2840,7 +3352,12 @@ export interface IWillRunFileOperationParticipation {
 
 export interface ExtHostFileSystemEventServiceShape {
 	$onFileEvent(events: FileSystemEvents): void;
-	$onWillRunFileOperation(operation: files.FileOperation, files: readonly SourceTargetPair[], timeout: number, token: CancellationToken): Promise<IWillRunFileOperationParticipation | undefined>;
+	$onWillRunFileOperation(
+		operation: files.FileOperation,
+		files: readonly SourceTargetPair[],
+		timeout: number,
+		token: CancellationToken
+	): Promise<IWillRunFileOperationParticipation | undefined>;
 	$onDidRunFileOperation(operation: files.FileOperation, files: readonly SourceTargetPair[]): void;
 }
 
@@ -2884,7 +3401,7 @@ export const enum ISuggestDataDtoField {
 	kindModifier = 'm',
 	commandIdent = 'n',
 	commandId = 'o',
-	commandArguments = 'p',
+	commandArguments = 'p'
 }
 
 export interface ISuggestDataDto {
@@ -2913,7 +3430,7 @@ export const enum ISuggestResultDtoField {
 	defaultRanges = 'a',
 	completions = 'b',
 	isIncomplete = 'c',
-	duration = 'd',
+	duration = 'd'
 }
 
 export interface ISuggestResultDto {
@@ -3026,21 +3543,24 @@ export interface IQuotaSnapshotsDto {
 }
 
 export type ICellEditOperationDto =
-	notebookCommon.ICellMetadataEdit
+	| notebookCommon.ICellMetadataEdit
 	| notebookCommon.IDocumentMetadataEdit
 	| {
-		editType: notebookCommon.CellEditType.Replace;
-		index: number;
-		count: number;
-		cells: NotebookCellDataDto[];
-	};
+			editType: notebookCommon.CellEditType.Replace;
+			index: number;
+			count: number;
+			cells: NotebookCellDataDto[];
+	  };
 
 export type IWorkspaceCellEditDto = Dto<Omit<notebookCommon.IWorkspaceNotebookCellEdit, 'cellEdit'>> & { cellEdit: ICellEditOperationDto };
 
 export type IWorkspaceFileEditDto = Dto<
 	Omit<languages.IWorkspaceFileEdit, 'options'> & {
-		options?: Omit<languages.WorkspaceFileEditOptions, 'contents'> & { contents?: { type: 'base64'; value: string } | { type: 'dataTransferItem'; id: string } };
-	}>;
+		options?: Omit<languages.WorkspaceFileEditOptions, 'contents'> & {
+			contents?: { type: 'base64'; value: string } | { type: 'dataTransferItem'; id: string };
+		};
+	}
+>;
 
 export type IWorkspaceTextEditDto = Dto<languages.IWorkspaceTextEdit>;
 
@@ -3157,7 +3677,15 @@ export interface IDocumentDropEditDto {
 
 export interface ExtHostLanguageFeaturesShape {
 	$provideDocumentSymbols(handle: number, resource: UriComponents, token: CancellationToken): Promise<languages.DocumentSymbol[] | undefined>;
-	$provideStructuralDiff(handle: number, originalResource: UriComponents, originalVersion: number, modifiedResource: UriComponents, modifiedVersion: number, context: languages.StructuralDiffContext, token: CancellationToken): Promise<languages.StructuralDiff | undefined>;
+	$provideStructuralDiff(
+		handle: number,
+		originalResource: UriComponents,
+		originalVersion: number,
+		modifiedResource: UriComponents,
+		modifiedVersion: number,
+		context: languages.StructuralDiffContext,
+		token: CancellationToken
+	): Promise<languages.StructuralDiff | undefined>;
 	$provideCodeLenses(handle: number, resource: UriComponents, token: CancellationToken): Promise<ICodeLensListDto | undefined>;
 	$resolveCodeLens(handle: number, symbol: ICodeLensDto, token: CancellationToken): Promise<ICodeLensDto | undefined>;
 	$releaseCodeLenses(handle: number, id: number): void;
@@ -3165,48 +3693,171 @@ export interface ExtHostLanguageFeaturesShape {
 	$provideDeclaration(handle: number, resource: UriComponents, position: IPosition, token: CancellationToken): Promise<ILocationLinkDto[]>;
 	$provideImplementation(handle: number, resource: UriComponents, position: IPosition, token: CancellationToken): Promise<ILocationLinkDto[]>;
 	$provideTypeDefinition(handle: number, resource: UriComponents, position: IPosition, token: CancellationToken): Promise<ILocationLinkDto[]>;
-	$provideHover(handle: number, resource: UriComponents, position: IPosition, context: languages.HoverContext<{ id: number }> | undefined, token: CancellationToken): Promise<HoverWithId | undefined>;
+	$provideHover(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		context: languages.HoverContext<{ id: number }> | undefined,
+		token: CancellationToken
+	): Promise<HoverWithId | undefined>;
 	$releaseHover(handle: number, id: number): void;
-	$provideEvaluatableExpression(handle: number, resource: UriComponents, position: IPosition, token: CancellationToken): Promise<languages.EvaluatableExpression | undefined>;
-	$provideInlineValues(handle: number, resource: UriComponents, range: IRange, context: languages.InlineValueContext, token: CancellationToken): Promise<languages.InlineValue[] | undefined>;
-	$provideDocumentHighlights(handle: number, resource: UriComponents, position: IPosition, token: CancellationToken): Promise<languages.DocumentHighlight[] | undefined>;
-	$provideMultiDocumentHighlights(handle: number, resource: UriComponents, position: IPosition, otherModels: UriComponents[], token: CancellationToken): Promise<Dto<languages.MultiDocumentHighlight[]> | undefined>;
-	$provideLinkedEditingRanges(handle: number, resource: UriComponents, position: IPosition, token: CancellationToken): Promise<ILinkedEditingRangesDto | undefined>;
-	$provideReferences(handle: number, resource: UriComponents, position: IPosition, context: languages.ReferenceContext, token: CancellationToken): Promise<ILocationDto[] | undefined>;
-	$provideCodeActions(handle: number, resource: UriComponents, rangeOrSelection: IRange | ISelection, context: languages.CodeActionContext, token: CancellationToken): Promise<ICodeActionListDto | undefined>;
+	$provideEvaluatableExpression(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		token: CancellationToken
+	): Promise<languages.EvaluatableExpression | undefined>;
+	$provideInlineValues(
+		handle: number,
+		resource: UriComponents,
+		range: IRange,
+		context: languages.InlineValueContext,
+		token: CancellationToken
+	): Promise<languages.InlineValue[] | undefined>;
+	$provideDocumentHighlights(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		token: CancellationToken
+	): Promise<languages.DocumentHighlight[] | undefined>;
+	$provideMultiDocumentHighlights(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		otherModels: UriComponents[],
+		token: CancellationToken
+	): Promise<Dto<languages.MultiDocumentHighlight[]> | undefined>;
+	$provideLinkedEditingRanges(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		token: CancellationToken
+	): Promise<ILinkedEditingRangesDto | undefined>;
+	$provideReferences(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		context: languages.ReferenceContext,
+		token: CancellationToken
+	): Promise<ILocationDto[] | undefined>;
+	$provideCodeActions(
+		handle: number,
+		resource: UriComponents,
+		rangeOrSelection: IRange | ISelection,
+		context: languages.CodeActionContext,
+		token: CancellationToken
+	): Promise<ICodeActionListDto | undefined>;
 	$resolveCodeAction(handle: number, id: ChainedCacheId, token: CancellationToken): Promise<{ edit?: IWorkspaceEditDto; command?: ICommandDto }>;
 	$releaseCodeActions(handle: number, cacheId: number): void;
-	$prepareDocumentPaste(handle: number, uri: UriComponents, ranges: readonly IRange[], dataTransfer: DataTransferDTO, token: CancellationToken): Promise<DataTransferDTO | undefined>;
-	$providePasteEdits(handle: number, requestId: number, uri: UriComponents, ranges: IRange[], dataTransfer: DataTransferDTO, context: IDocumentPasteContextDto, token: CancellationToken): Promise<IPasteEditDto[] | undefined>;
+	$prepareDocumentPaste(
+		handle: number,
+		uri: UriComponents,
+		ranges: readonly IRange[],
+		dataTransfer: DataTransferDTO,
+		token: CancellationToken
+	): Promise<DataTransferDTO | undefined>;
+	$providePasteEdits(
+		handle: number,
+		requestId: number,
+		uri: UriComponents,
+		ranges: IRange[],
+		dataTransfer: DataTransferDTO,
+		context: IDocumentPasteContextDto,
+		token: CancellationToken
+	): Promise<IPasteEditDto[] | undefined>;
 	$resolvePasteEdit(handle: number, id: ChainedCacheId, token: CancellationToken): Promise<{ insertText?: string; additionalEdit?: IWorkspaceEditDto }>;
 	$releasePasteEdits(handle: number, cacheId: number): void;
-	$provideDocumentFormattingEdits(handle: number, resource: UriComponents, options: languages.FormattingOptions, token: CancellationToken): Promise<languages.TextEdit[] | undefined>;
-	$provideDocumentRangeFormattingEdits(handle: number, resource: UriComponents, range: IRange, options: languages.FormattingOptions, token: CancellationToken): Promise<languages.TextEdit[] | undefined>;
-	$provideDocumentRangesFormattingEdits(handle: number, resource: UriComponents, range: IRange[], options: languages.FormattingOptions, token: CancellationToken): Promise<languages.TextEdit[] | undefined>;
-	$provideOnTypeFormattingEdits(handle: number, resource: UriComponents, position: IPosition, ch: string, options: languages.FormattingOptions, token: CancellationToken): Promise<languages.TextEdit[] | undefined>;
+	$provideDocumentFormattingEdits(
+		handle: number,
+		resource: UriComponents,
+		options: languages.FormattingOptions,
+		token: CancellationToken
+	): Promise<languages.TextEdit[] | undefined>;
+	$provideDocumentRangeFormattingEdits(
+		handle: number,
+		resource: UriComponents,
+		range: IRange,
+		options: languages.FormattingOptions,
+		token: CancellationToken
+	): Promise<languages.TextEdit[] | undefined>;
+	$provideDocumentRangesFormattingEdits(
+		handle: number,
+		resource: UriComponents,
+		range: IRange[],
+		options: languages.FormattingOptions,
+		token: CancellationToken
+	): Promise<languages.TextEdit[] | undefined>;
+	$provideOnTypeFormattingEdits(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		ch: string,
+		options: languages.FormattingOptions,
+		token: CancellationToken
+	): Promise<languages.TextEdit[] | undefined>;
 	$provideWorkspaceSymbols(handle: number, search: string, token: CancellationToken): Promise<IWorkspaceSymbolsDto>;
 	$resolveWorkspaceSymbol(handle: number, symbol: IWorkspaceSymbolDto, token: CancellationToken): Promise<IWorkspaceSymbolDto | undefined>;
 	$releaseWorkspaceSymbols(handle: number, id: number): void;
-	$provideRenameEdits(handle: number, resource: UriComponents, position: IPosition, newName: string, token: CancellationToken): Promise<IWorkspaceEditDto & { rejectReason?: string } | undefined>;
-	$resolveRenameLocation(handle: number, resource: UriComponents, position: IPosition, token: CancellationToken): Promise<languages.RenameLocation | undefined>;
+	$provideRenameEdits(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		newName: string,
+		token: CancellationToken
+	): Promise<(IWorkspaceEditDto & { rejectReason?: string }) | undefined>;
+	$resolveRenameLocation(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		token: CancellationToken
+	): Promise<languages.RenameLocation | undefined>;
 	$supportsAutomaticNewSymbolNamesTriggerKind(handle: number): Promise<boolean | undefined>;
-	$provideNewSymbolNames(handle: number, resource: UriComponents, range: IRange, triggerKind: languages.NewSymbolNameTriggerKind, token: CancellationToken): Promise<languages.NewSymbolName[] | undefined>;
+	$provideNewSymbolNames(
+		handle: number,
+		resource: UriComponents,
+		range: IRange,
+		triggerKind: languages.NewSymbolNameTriggerKind,
+		token: CancellationToken
+	): Promise<languages.NewSymbolName[] | undefined>;
 	$provideDocumentSemanticTokens(handle: number, resource: UriComponents, previousResultId: number, token: CancellationToken): Promise<VSBuffer | null>;
 	$releaseDocumentSemanticTokens(handle: number, semanticColoringResultId: number): void;
 	$provideDocumentRangeSemanticTokens(handle: number, resource: UriComponents, range: IRange, token: CancellationToken): Promise<VSBuffer | null>;
-	$provideCompletionItems(handle: number, resource: UriComponents, position: IPosition, context: languages.CompletionContext, token: CancellationToken): Promise<ISuggestResultDto | undefined>;
+	$provideCompletionItems(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		context: languages.CompletionContext,
+		token: CancellationToken
+	): Promise<ISuggestResultDto | undefined>;
 	$resolveCompletionItem(handle: number, id: ChainedCacheId, token: CancellationToken): Promise<ISuggestDataDto | undefined>;
 	$releaseCompletionItems(handle: number, id: number): void;
-	$provideInlineCompletions(handle: number, resource: UriComponents, position: IPosition, context: languages.InlineCompletionContext, token: CancellationToken): Promise<IdentifiableInlineCompletions | undefined>;
+	$provideInlineCompletions(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		context: languages.InlineCompletionContext,
+		token: CancellationToken
+	): Promise<IdentifiableInlineCompletions | undefined>;
 	$handleInlineCompletionDidShow(handle: number, pid: number, idx: number, updatedInsertText: string): void;
 	$handleInlineCompletionPartialAccept(handle: number, pid: number, idx: number, acceptedCharacters: number, info: languages.PartialAcceptInfo): void;
-	$handleInlineCompletionEndOfLifetime(handle: number, pid: number, idx: number, reason: languages.InlineCompletionEndOfLifeReason<{ pid: number; idx: number }>): void;
+	$handleInlineCompletionEndOfLifetime(
+		handle: number,
+		pid: number,
+		idx: number,
+		reason: languages.InlineCompletionEndOfLifeReason<{ pid: number; idx: number }>
+	): void;
 	$handleInlineCompletionRejection(handle: number, pid: number, idx: number): void;
 	$freeInlineCompletionsList(handle: number, pid: number, reason: languages.InlineCompletionsDisposeReason): void;
 	$acceptInlineCompletionsUnificationState(state: IInlineCompletionsUnificationState): void;
 	$handleInlineCompletionSetCurrentModelId(handle: number, modelId: string): void;
 	$handleInlineCompletionSetProviderOption(handle: number, optionId: string, valueId: string): void;
-	$provideSignatureHelp(handle: number, resource: UriComponents, position: IPosition, context: languages.SignatureHelpContext, token: CancellationToken): Promise<ISignatureHelpDto | undefined>;
+	$provideSignatureHelp(
+		handle: number,
+		resource: UriComponents,
+		position: IPosition,
+		context: languages.SignatureHelpContext,
+		token: CancellationToken
+	): Promise<ISignatureHelpDto | undefined>;
 	$releaseSignatureHelp(handle: number, id: number): void;
 	$provideInlayHints(handle: number, resource: UriComponents, range: IRange, token: CancellationToken): Promise<IInlayHintsDto | undefined>;
 	$resolveInlayHint(handle: number, id: ChainedCacheId, token: CancellationToken): Promise<IInlayHintDto | undefined>;
@@ -3215,8 +3866,18 @@ export interface ExtHostLanguageFeaturesShape {
 	$resolveDocumentLink(handle: number, id: ChainedCacheId, token: CancellationToken): Promise<ILinkDto | undefined>;
 	$releaseDocumentLinks(handle: number, id: number): void;
 	$provideDocumentColors(handle: number, resource: UriComponents, token: CancellationToken): Promise<IRawColorInfo[]>;
-	$provideColorPresentations(handle: number, resource: UriComponents, colorInfo: IRawColorInfo, token: CancellationToken): Promise<languages.IColorPresentation[] | undefined>;
-	$provideFoldingRanges(handle: number, resource: UriComponents, context: languages.FoldingContext, token: CancellationToken): Promise<languages.FoldingRange[] | undefined>;
+	$provideColorPresentations(
+		handle: number,
+		resource: UriComponents,
+		colorInfo: IRawColorInfo,
+		token: CancellationToken
+	): Promise<languages.IColorPresentation[] | undefined>;
+	$provideFoldingRanges(
+		handle: number,
+		resource: UriComponents,
+		context: languages.FoldingContext,
+		token: CancellationToken
+	): Promise<languages.FoldingRange[] | undefined>;
 	$provideSelectionRanges(handle: number, resource: UriComponents, positions: IPosition[], token: CancellationToken): Promise<languages.SelectionRange[][]>;
 	$prepareCallHierarchy(handle: number, resource: UriComponents, position: IPosition, token: CancellationToken): Promise<ICallHierarchyItemDto[] | undefined>;
 	$provideCallHierarchyIncomingCalls(handle: number, sessionId: string, itemId: string, token: CancellationToken): Promise<IIncomingCallDto[] | undefined>;
@@ -3227,7 +3888,14 @@ export interface ExtHostLanguageFeaturesShape {
 	$provideTypeHierarchySupertypes(handle: number, sessionId: string, itemId: string, token: CancellationToken): Promise<ITypeHierarchyItemDto[] | undefined>;
 	$provideTypeHierarchySubtypes(handle: number, sessionId: string, itemId: string, token: CancellationToken): Promise<ITypeHierarchyItemDto[] | undefined>;
 	$releaseTypeHierarchy(handle: number, sessionId: string): void;
-	$provideDocumentOnDropEdits(handle: number, requestId: number, resource: UriComponents, position: IPosition, dataTransferDto: DataTransferDTO, token: CancellationToken): Promise<IDocumentDropEditDto[] | undefined>;
+	$provideDocumentOnDropEdits(
+		handle: number,
+		requestId: number,
+		resource: UriComponents,
+		position: IPosition,
+		dataTransferDto: DataTransferDTO,
+		token: CancellationToken
+	): Promise<IDocumentDropEditDto[] | undefined>;
 	$releaseDocumentOnDropEdits(handle: number, cacheId: number): void;
 }
 
@@ -3248,8 +3916,7 @@ export interface ExtHostTelemetryShape {
 	$onDidChangeTelemetryLevel(level: TelemetryLevel): void;
 }
 
-export interface MainThreadMeteredConnectionShape extends IDisposable {
-}
+export interface MainThreadMeteredConnectionShape extends IDisposable {}
 
 export interface ExtHostMeteredConnectionShape {
 	$initializeIsConnectionMetered(isMetered: boolean): void;
@@ -3321,7 +3988,11 @@ export interface ITerminalCompletionItemDto {
 export interface ITerminalCompletionProvider {
 	id: string;
 	shellTypes?: TerminalShellType[];
-	provideCompletions(value: string, cursorPosition: number, token: CancellationToken): Promise<TerminalCompletionListDto<ITerminalCompletionItemDto> | undefined>;
+	provideCompletions(
+		value: string,
+		cursorPosition: number,
+		token: CancellationToken
+	): Promise<TerminalCompletionListDto<ITerminalCompletionItemDto> | undefined>;
 	triggerCharacters?: string[];
 	isBuiltin?: boolean;
 }
@@ -3330,7 +4001,6 @@ export interface ITerminalCompletionProvider {
  * in the editor.
  */
 export class TerminalCompletionListDto<T extends ITerminalCompletionItemDto = ITerminalCompletionItemDto> {
-
 	/**
 	 * Resources should be shown in the completions list
 	 */
@@ -3387,14 +4057,31 @@ export interface ExtHostTerminalServiceShape {
 	$initEnvironmentVariableCollections(collections: [string, ISerializableEnvironmentVariableCollection][]): void;
 	$acceptDefaultProfile(profile: ITerminalProfile, automationProfile: ITerminalProfile): void;
 	$createContributedProfileTerminal(id: string, options: ICreateContributedTerminalProfileOptions): Promise<void>;
-	$provideTerminalQuickFixes(id: string, matchResult: TerminalCommandMatchResultDto, token: CancellationToken): Promise<SingleOrMany<TerminalQuickFix> | undefined>;
+	$provideTerminalQuickFixes(
+		id: string,
+		matchResult: TerminalCommandMatchResultDto,
+		token: CancellationToken
+	): Promise<SingleOrMany<TerminalQuickFix> | undefined>;
 	$provideTerminalCompletions(id: string, options: ITerminalCompletionContextDto, token: CancellationToken): Promise<TerminalCompletionListDto | undefined>;
 }
 
 export interface ExtHostTerminalShellIntegrationShape {
 	$shellIntegrationChange(instanceId: number, supportsExecuteCommandApi: boolean): void;
-	$shellExecutionStart(instanceId: number, supportsExecuteCommandApi: boolean, commandLineValue: string, commandLineConfidence: TerminalShellExecutionCommandLineConfidence, isTrusted: boolean, cwd: string | undefined): void;
-	$shellExecutionEnd(instanceId: number, commandLineValue: string, commandLineConfidence: TerminalShellExecutionCommandLineConfidence, isTrusted: boolean, exitCode: number | undefined): void;
+	$shellExecutionStart(
+		instanceId: number,
+		supportsExecuteCommandApi: boolean,
+		commandLineValue: string,
+		commandLineConfidence: TerminalShellExecutionCommandLineConfidence,
+		isTrusted: boolean,
+		cwd: string | undefined
+	): void;
+	$shellExecutionEnd(
+		instanceId: number,
+		commandLineValue: string,
+		commandLineConfidence: TerminalShellExecutionCommandLineConfidence,
+		isTrusted: boolean,
+		exitCode: number | undefined
+	): void;
 	$shellExecutionData(instanceId: number, data: string): void;
 	$shellEnvChange(instanceId: number, shellEnvKeys: string[], shellEnvValues: string[], isTrusted: boolean): void;
 	$cwdChange(instanceId: number, cwd: string | undefined): void;
@@ -3408,12 +4095,27 @@ export interface ExtHostSCMShape {
 	$executeResourceCommand(sourceControlHandle: number, groupHandle: number, handle: number, preserveFocus: boolean): Promise<void>;
 	$validateInput(sourceControlHandle: number, value: string, cursorPosition: number): Promise<[string | IMarkdownString, number] | undefined>;
 	$setSelectedSourceControl(selectedSourceControlHandle: number | undefined): Promise<void>;
-	$provideHistoryItemRefs(sourceControlHandle: number, historyItemRefs: string[] | undefined, token: CancellationToken): Promise<SCMHistoryItemRefDto[] | undefined>;
+	$provideHistoryItemRefs(
+		sourceControlHandle: number,
+		historyItemRefs: string[] | undefined,
+		token: CancellationToken
+	): Promise<SCMHistoryItemRefDto[] | undefined>;
 	$provideHistoryItems(sourceControlHandle: number, options: ISCMHistoryOptions, token: CancellationToken): Promise<SCMHistoryItemDto[] | undefined>;
-	$provideHistoryItemChanges(sourceControlHandle: number, historyItemId: string, historyItemParentId: string | undefined, token: CancellationToken): Promise<SCMHistoryItemChangeDto[] | undefined>;
+	$provideHistoryItemChanges(
+		sourceControlHandle: number,
+		historyItemId: string,
+		historyItemParentId: string | undefined,
+		token: CancellationToken
+	): Promise<SCMHistoryItemChangeDto[] | undefined>;
 	$resolveHistoryItem(sourceControlHandle: number, historyItemId: string, token: CancellationToken): Promise<SCMHistoryItemDto | undefined>;
 	$resolveHistoryItemChatContext(sourceControlHandle: number, historyItemId: string, token: CancellationToken): Promise<string | undefined>;
-	$resolveHistoryItemChangeRangeChatContext(sourceControlHandle: number, historyItemId: string, historyItemParentId: string, path: string, token: CancellationToken): Promise<string | undefined>;
+	$resolveHistoryItemChangeRangeChatContext(
+		sourceControlHandle: number,
+		historyItemId: string,
+		historyItemParentId: string,
+		path: string,
+		token: CancellationToken
+	): Promise<string | undefined>;
 	$resolveHistoryItemRefsCommonAncestor(sourceControlHandle: number, historyItemRefs: string[], token: CancellationToken): Promise<string | undefined>;
 
 	$provideArtifactGroups(sourceControlHandle: number, token: CancellationToken): Promise<SCMArtifactGroupDto[] | undefined>;
@@ -3439,7 +4141,10 @@ export interface ExtHostTaskShape {
 	$OnDidEndTask(execution: tasks.ITaskExecutionDTO, startId?: string): void;
 	$onDidStartTaskProblemMatchers(status: tasks.ITaskProblemMatcherStartedDto): void;
 	$onDidEndTaskProblemMatchers(status: tasks.ITaskProblemMatcherEndedDto): void;
-	$resolveVariables(workspaceFolder: UriComponents, toResolve: { process?: { name: string; cwd?: string }; variables: string[] }): Promise<{ process?: string; variables: { [key: string]: string } }>;
+	$resolveVariables(
+		workspaceFolder: UriComponents,
+		toResolve: { process?: { name: string; cwd?: string }; variables: string[] }
+	): Promise<{ process?: string; variables: { [key: string]: string } }>;
 	$jsonTasksSupported(): Promise<boolean>;
 	$findExecutable(command: string, cwd?: string, paths?: string[]): Promise<string | undefined>;
 }
@@ -3528,8 +4233,18 @@ export interface ExtHostDebugServiceShape {
 	$startDASession(handle: number, session: IDebugSessionDto): Promise<void>;
 	$stopDASession(handle: number): Promise<void>;
 	$sendDAMessage(handle: number, message: DebugProtocol.ProtocolMessage): void;
-	$resolveDebugConfiguration(handle: number, folder: UriComponents | undefined, debugConfiguration: IConfig, token: CancellationToken): Promise<IConfig | null | undefined>;
-	$resolveDebugConfigurationWithSubstitutedVariables(handle: number, folder: UriComponents | undefined, debugConfiguration: IConfig, token: CancellationToken): Promise<IConfig | null | undefined>;
+	$resolveDebugConfiguration(
+		handle: number,
+		folder: UriComponents | undefined,
+		debugConfiguration: IConfig,
+		token: CancellationToken
+	): Promise<IConfig | null | undefined>;
+	$resolveDebugConfigurationWithSubstitutedVariables(
+		handle: number,
+		folder: UriComponents | undefined,
+		debugConfiguration: IConfig,
+		token: CancellationToken
+	): Promise<IConfig | null | undefined>;
 	$provideDebugConfigurations(handle: number, folder: UriComponents | undefined, token: CancellationToken): Promise<IConfig[]>;
 	$provideDebugAdapter(handle: number, session: IDebugSessionDto): Promise<Dto<IAdapterDescriptor>>;
 	$acceptDebugSessionStarted(session: IDebugSessionDto): void;
@@ -3539,7 +4254,12 @@ export interface ExtHostDebugServiceShape {
 	$acceptBreakpointsDelta(delta: IBreakpointsDeltaDto): void;
 	$acceptDebugSessionNameChanged(session: IDebugSessionDto, name: string): void;
 	$acceptStackFrameFocus(focus: IThreadFocusDto | IStackFrameFocusDto | undefined): void;
-	$provideDebugVisualizers(extensionId: string, id: string, context: IDebugVisualizationContext, token: CancellationToken): Promise<IDebugVisualization.Serialized[]>;
+	$provideDebugVisualizers(
+		extensionId: string,
+		id: string,
+		context: IDebugVisualizationContext,
+		token: CancellationToken
+	): Promise<IDebugVisualization.Serialized[]>;
 	$resolveDebugVisualizer(id: number, token: CancellationToken): Promise<MainThreadDebugVisualization>;
 	$executeDebugVisualizerCommand(id: number): Promise<void>;
 	$disposeDebugVisualizers(ids: number[]): void;
@@ -3568,7 +4288,18 @@ export interface ExtHostWindowShape {
 }
 
 /** Internal GitHub module error category; cancellation is reported separately. */
-export type GitHubErrorCodeDto = 'authentication' | 'authorization' | 'notFound' | 'validation' | 'rateLimit' | 'network' | 'timeout' | 'server' | 'invalidResponse' | 'disposed' | 'unknown';
+export type GitHubErrorCodeDto =
+	| 'authentication'
+	| 'authorization'
+	| 'notFound'
+	| 'validation'
+	| 'rateLimit'
+	| 'network'
+	| 'timeout'
+	| 'server'
+	| 'invalidResponse'
+	| 'disposed'
+	| 'unknown';
 
 export interface IGitHubErrorDto {
 	readonly code: GitHubErrorCodeDto;
@@ -3578,9 +4309,7 @@ export interface IGitHubErrorDto {
 
 /** Operation result; failures are values so their code and status survive RPC without response bodies. */
 export type GitHubResultDto<T> =
-	| { readonly kind: 'ok'; readonly value: T }
-	| { readonly kind: 'error'; readonly error: IGitHubErrorDto }
-	| { readonly kind: 'canceled' };
+	{ readonly kind: 'ok'; readonly value: T } | { readonly kind: 'error'; readonly error: IGitHubErrorDto } | { readonly kind: 'canceled' };
 
 export interface IGitHubGistFileDto {
 	readonly content: string;
@@ -3614,15 +4343,45 @@ export interface MainThreadGitHubShape extends IDisposable {
 	$getGitHubRepository(handle: number, repository: RepositoryRef, token: CancellationToken): Promise<GitHubResultDto<Repository>>;
 	$listGitHubRepositories(handle: number, query: ListRepositoriesOptions['query'], token: CancellationToken): Promise<GitHubResultDto<readonly Repository[]>>;
 	$searchGitHubRepositories(handle: number, query: string, token: CancellationToken): Promise<GitHubResultDto<readonly RepositorySearchItem[]>>;
-	$listGitHubBranches(handle: number, repository: RepositoryRef, query: PageOptions | undefined, token: CancellationToken): Promise<GitHubResultDto<readonly Branch[]>>;
+	$listGitHubBranches(
+		handle: number,
+		repository: RepositoryRef,
+		query: PageOptions | undefined,
+		token: CancellationToken
+	): Promise<GitHubResultDto<readonly Branch[]>>;
 	$createGitHubRepository(handle: number, request: CreateRepositoryRequest, token: CancellationToken): Promise<GitHubResultDto<Repository>>;
 	$forkGitHubRepository(handle: number, repository: RepositoryRef, token: CancellationToken): Promise<GitHubResultDto<Repository>>;
-	$listGitHubPullRequests(handle: number, repository: RepositoryRef, query: ListPullRequestsOptions['query'], token: CancellationToken): Promise<GitHubResultDto<readonly PullRequestSummary[]>>;
-	$createGitHubPullRequest(handle: number, repository: RepositoryRef, request: CreatePullRequestRequest, token: CancellationToken): Promise<GitHubResultDto<PullRequestSummary>>;
+	$listGitHubPullRequests(
+		handle: number,
+		repository: RepositoryRef,
+		query: ListPullRequestsOptions['query'],
+		token: CancellationToken
+	): Promise<GitHubResultDto<readonly PullRequestSummary[]>>;
+	$createGitHubPullRequest(
+		handle: number,
+		repository: RepositoryRef,
+		request: CreatePullRequestRequest,
+		token: CancellationToken
+	): Promise<GitHubResultDto<PullRequestSummary>>;
 	$getGitHubRepositoryViewerInfo(handle: number, repository: RepositoryRef, token: CancellationToken): Promise<GitHubResultDto<RepositoryViewerInfo | null>>;
-	$listGitHubRulesetConnection(handle: number, repository: RepositoryRef, after: string | undefined, maxPages: number | undefined, token: CancellationToken): Promise<GitHubResultDto<Connection<RepositoryRulesetNode> | null>>;
-	$listGitHubAssignableUsers(handle: number, repository: RepositoryRef, token: CancellationToken): Promise<GitHubResultDto<Connection<RepositoryAssignableUser> | null>>;
-	$getGitHubCommitAuthor(handle: number, repository: RepositoryRef, ref: string, token: CancellationToken): Promise<GitHubResultDto<RepositoryCommitAuthor | null>>;
+	$listGitHubRulesetConnection(
+		handle: number,
+		repository: RepositoryRef,
+		after: string | undefined,
+		maxPages: number | undefined,
+		token: CancellationToken
+	): Promise<GitHubResultDto<Connection<RepositoryRulesetNode> | null>>;
+	$listGitHubAssignableUsers(
+		handle: number,
+		repository: RepositoryRef,
+		token: CancellationToken
+	): Promise<GitHubResultDto<Connection<RepositoryAssignableUser> | null>>;
+	$getGitHubCommitAuthor(
+		handle: number,
+		repository: RepositoryRef,
+		ref: string,
+		token: CancellationToken
+	): Promise<GitHubResultDto<RepositoryCommitAuthor | null>>;
 }
 
 export type PowerSystemIdleState = 'active' | 'idle' | 'locked' | 'unknown';
@@ -3676,8 +4435,18 @@ export interface ExtHostCommentsShape {
 	$updateCommentThreadTemplate(commentControllerHandle: number, threadHandle: number, range: IRange): Promise<void>;
 	$updateCommentThread(commentControllerHandle: number, threadHandle: number, changes: CommentThreadChanges): Promise<void>;
 	$deleteCommentThread(commentControllerHandle: number, commentThreadHandle: number): void;
-	$provideCommentingRanges(commentControllerHandle: number, uriComponents: UriComponents, token: CancellationToken): Promise<{ ranges: IRange[]; fileComments: boolean } | undefined>;
-	$toggleReaction(commentControllerHandle: number, threadHandle: number, uri: UriComponents, comment: languages.Comment, reaction: languages.CommentReaction): Promise<void>;
+	$provideCommentingRanges(
+		commentControllerHandle: number,
+		uriComponents: UriComponents,
+		token: CancellationToken
+	): Promise<{ ranges: IRange[]; fileComments: boolean } | undefined>;
+	$toggleReaction(
+		commentControllerHandle: number,
+		threadHandle: number,
+		uri: UriComponents,
+		comment: languages.Comment,
+		reaction: languages.CommentReaction
+	): Promise<void>;
 	$setActiveComment(controllerHandle: number, commentInfo: { commentThreadHandle: number; uniqueIdInThread?: number } | undefined): Promise<void>;
 }
 
@@ -3766,14 +4535,31 @@ export interface NotebookCellDto {
 export type INotebookPartialFileStatsWithMetadata = Omit<files.IFileStatWithMetadata, 'resource' | 'children'>;
 
 export interface ExtHostNotebookShape extends ExtHostNotebookDocumentsAndEditorsShape {
-	$provideNotebookCellStatusBarItems(handle: number, uri: UriComponents, index: number, token: CancellationToken): Promise<INotebookCellStatusBarListDto | undefined>;
+	$provideNotebookCellStatusBarItems(
+		handle: number,
+		uri: UriComponents,
+		index: number,
+		token: CancellationToken
+	): Promise<INotebookCellStatusBarListDto | undefined>;
 	$releaseNotebookCellStatusBarItems(id: number): void;
 
 	$dataToNotebook(handle: number, data: VSBuffer, token: CancellationToken): Promise<SerializableObjectWithBuffers<NotebookDataDto>>;
 	$notebookToData(handle: number, data: SerializableObjectWithBuffers<NotebookDataDto>, token: CancellationToken): Promise<VSBuffer>;
-	$saveNotebook(handle: number, uri: UriComponents, versionId: number, options: files.IWriteFileOptions, token: CancellationToken): Promise<INotebookPartialFileStatsWithMetadata | files.FileOperationError>;
+	$saveNotebook(
+		handle: number,
+		uri: UriComponents,
+		versionId: number,
+		options: files.IWriteFileOptions,
+		token: CancellationToken
+	): Promise<INotebookPartialFileStatsWithMetadata | files.FileOperationError>;
 
-	$searchInNotebooks(handle: number, textQuery: search.ITextQuery, viewTypeFileTargets: NotebookPriorityInfo[], otherViewTypeFileTargets: NotebookPriorityInfo[], token: CancellationToken): Promise<{ results: IRawClosedNotebookFileMatch[]; limitHit: boolean }>;
+	$searchInNotebooks(
+		handle: number,
+		textQuery: search.ITextQuery,
+		viewTypeFileTargets: NotebookPriorityInfo[],
+		otherViewTypeFileTargets: NotebookPriorityInfo[],
+		token: CancellationToken
+	): Promise<{ results: IRawClosedNotebookFileMatch[]; limitHit: boolean }>;
 }
 
 export interface ExtHostNotebookDocumentSaveParticipantShape {
@@ -3791,44 +4577,47 @@ export interface ExtHostNotebookDocumentsAndEditorsShape {
 export type NotebookRawContentEventDto =
 	// notebookCommon.NotebookCellsInitializeEvent<NotebookCellDto>
 	| {
-
-		readonly kind: notebookCommon.NotebookCellsChangeType.ModelChange;
-		readonly changes: notebookCommon.NotebookCellTextModelSplice<NotebookCellDto>[];
-	}
+			readonly kind: notebookCommon.NotebookCellsChangeType.ModelChange;
+			readonly changes: notebookCommon.NotebookCellTextModelSplice<NotebookCellDto>[];
+	  }
 	| {
-		readonly kind: notebookCommon.NotebookCellsChangeType.Move;
-		readonly index: number;
-		readonly length: number;
-		readonly newIdx: number;
-	}
+			readonly kind: notebookCommon.NotebookCellsChangeType.Move;
+			readonly index: number;
+			readonly length: number;
+			readonly newIdx: number;
+	  }
 	| {
-		readonly kind: notebookCommon.NotebookCellsChangeType.Output;
-		readonly index: number;
-		readonly outputs: NotebookOutputDto[];
-	}
+			readonly kind: notebookCommon.NotebookCellsChangeType.Output;
+			readonly index: number;
+			readonly outputs: NotebookOutputDto[];
+	  }
 	| {
-		readonly kind: notebookCommon.NotebookCellsChangeType.OutputItem;
-		readonly index: number;
-		readonly outputId: string;
-		readonly outputItems: NotebookOutputItemDto[];
-		readonly append: boolean;
-	}
+			readonly kind: notebookCommon.NotebookCellsChangeType.OutputItem;
+			readonly index: number;
+			readonly outputId: string;
+			readonly outputItems: NotebookOutputItemDto[];
+			readonly append: boolean;
+	  }
 	| notebookCommon.NotebookCellsChangeLanguageEvent
 	| notebookCommon.NotebookCellsChangeMimeEvent
 	| notebookCommon.NotebookCellsChangeMetadataEvent
 	| notebookCommon.NotebookCellsChangeInternalMetadataEvent
 	// | notebookCommon.NotebookDocumentChangeMetadataEvent
-	| notebookCommon.NotebookCellContentChangeEvent
-	// | notebookCommon.NotebookDocumentUnknownChangeEvent
-	;
+	| notebookCommon.NotebookCellContentChangeEvent;
 
+// | notebookCommon.NotebookDocumentUnknownChangeEvent
 export type NotebookCellsChangedEventDto = {
 	readonly rawEvents: NotebookRawContentEventDto[];
 	readonly versionId: number;
 };
 
 export interface ExtHostNotebookDocumentsShape {
-	$acceptModelChanged(uriComponents: UriComponents, event: SerializableObjectWithBuffers<NotebookCellsChangedEventDto>, isDirty: boolean, newMetadata?: notebookCommon.NotebookDocumentMetadata): void;
+	$acceptModelChanged(
+		uriComponents: UriComponents,
+		event: SerializableObjectWithBuffers<NotebookCellsChangedEventDto>,
+		isDirty: boolean,
+		newMetadata?: notebookCommon.NotebookDocumentMetadata
+	): void;
 	$acceptDirtyStateChanged(uriComponents: UriComponents, isDirty: boolean): void;
 	$acceptModelSaved(uriComponents: UriComponents): void;
 }
@@ -3846,7 +4635,15 @@ export interface ExtHostNotebookKernelsShape {
 	$cancelCells(handle: number, uri: UriComponents, handles: number[]): Promise<void>;
 	$acceptKernelMessageFromRenderer(handle: number, editorId: string, message: any): void;
 	$provideKernelSourceActions(handle: number, token: CancellationToken): Promise<notebookCommon.INotebookKernelSourceAction[]>;
-	$provideVariables(handle: number, requestId: string, notebookUri: UriComponents, parentId: number | undefined, kind: 'named' | 'indexed', start: number, token: CancellationToken): Promise<void>;
+	$provideVariables(
+		handle: number,
+		requestId: string,
+		notebookUri: UriComponents,
+		parentId: number | undefined,
+		kind: 'named' | 'indexed',
+		start: number,
+		token: CancellationToken
+	): Promise<void>;
 }
 
 export interface ExtHostInteractiveShape {
@@ -3862,8 +4659,7 @@ export interface ExtHostThemingShape {
 	$onColorThemeChange(themeType: string): void;
 }
 
-export interface MainThreadThemingShape extends IDisposable {
-}
+export interface MainThreadThemingShape extends IDisposable {}
 
 export interface MainThreadLocalizationShape extends IDisposable {
 	$fetchBuiltInBundleUri(id: string, language: string): Promise<UriComponents | undefined>;
@@ -3884,7 +4680,13 @@ export interface ExtHostTunnelServiceShape {
 	$onDidTunnelsChange(): Promise<void>;
 	$registerCandidateFinder(enable: boolean): Promise<void>;
 	$applyCandidateFilter(candidates: CandidatePort[]): Promise<CandidatePort[]>;
-	$providePortAttributes(handles: number[], ports: number[], pid: number | undefined, commandline: string | undefined, cancellationToken: CancellationToken): Promise<ProvidedPortAttributes[]>;
+	$providePortAttributes(
+		handles: number[],
+		ports: number[],
+		pid: number | undefined,
+		commandline: string | undefined,
+		cancellationToken: CancellationToken
+	): Promise<ProvidedPortAttributes[]>;
 }
 
 export interface ExtHostTimelineShape {
@@ -3918,7 +4720,7 @@ export interface ExtHostTestingShape {
 	/** Ensures any pending test diffs are flushed */
 	$syncTests(): Promise<void>;
 	/** Sets the active test run profiles */
-	$setDefaultRunProfiles(profiles: Record</* controller id */string, /* profile id */ number[]>): void;
+	$setDefaultRunProfiles(profiles: Record</* controller id */ string, /* profile id */ number[]>): void;
 	$getTestsRelatedToCode(uri: UriComponents, position: IPosition, token: CancellationToken): Promise<string[]>;
 	$getCodeRelatedToTest(testId: string, token: CancellationToken): Promise<ILocationDto[]>;
 
@@ -3977,13 +4779,13 @@ export interface IMcpAuthenticationOptions {
 export const enum IAuthResourceMetadataSource {
 	Header = 'header',
 	WellKnown = 'wellKnown',
-	None = 'none',
+	None = 'none'
 }
 
 export const enum IAuthServerMetadataSource {
 	ResourceMetadata = 'resourceMetadata',
 	WellKnown = 'wellKnown',
-	Default = 'default',
+	Default = 'default'
 }
 
 export interface IAuthMetadataSource {
@@ -4120,13 +4922,12 @@ export interface MainThreadChatQuotaShape extends IDisposable {
 	$updateQuotas(quotas: IQuotaSnapshotsDto): void;
 }
 
-export interface ExtHostChatQuotaShape {
-}
+export interface ExtHostChatQuotaShape {}
 
 export const enum ChatInputNotificationSeverityDto {
 	Info = 0,
 	Warning = 1,
-	Error = 2,
+	Error = 2
 }
 
 export type ChatInputNotificationActionDto = {
@@ -4151,22 +4952,24 @@ export interface MainThreadChatInputNotificationShape {
 	$disposeNotification(id: string): void;
 }
 
-export type IChatSessionHistoryItemDto = {
-	id?: string;
-	type: 'request';
-	prompt: string;
-	isRequestHidden?: boolean;
-	participant: string;
-	command?: string;
-	variableData?: Dto<IChatRequestVariableData>;
-	modelId?: string;
-	modeInstructions?: Dto<IChatRequestModeInstructions>;
-} | {
-	type: 'response';
-	parts: IChatProgressDto[];
-	participant: string;
-	details?: string;
-};
+export type IChatSessionHistoryItemDto =
+	| {
+			id?: string;
+			type: 'request';
+			prompt: string;
+			isRequestHidden?: boolean;
+			participant: string;
+			command?: string;
+			variableData?: Dto<IChatRequestVariableData>;
+			modelId?: string;
+			modeInstructions?: Dto<IChatRequestModeInstructions>;
+	  }
+	| {
+			type: 'response';
+			parts: IChatProgressDto[];
+			participant: string;
+			details?: string;
+	  };
 
 export type IChatSessionRequestHistoryItemDto = Extract<IChatSessionHistoryItemDto, { type: 'request' }>;
 
@@ -4216,8 +5019,19 @@ export interface MainThreadChatSessionsShape extends IDisposable {
 
 	$updateChatSessionInputState(controllerHandle: number, sessionResource: UriComponents, optionGroups: readonly IChatSessionProviderOptionGroup[]): void;
 
-	$handleProgressChunk(handle: number, sessionResource: UriComponents, requestId: string, chunks: (IChatProgressDto | [IChatProgressDto, number])[]): Promise<void>;
-	$handleAnchorResolve(handle: number, sessionResource: UriComponents, requestId: string, requestHandle: string, anchor: Dto<IChatContentInlineReference>): void;
+	$handleProgressChunk(
+		handle: number,
+		sessionResource: UriComponents,
+		requestId: string,
+		chunks: (IChatProgressDto | [IChatProgressDto, number])[]
+	): Promise<void>;
+	$handleAnchorResolve(
+		handle: number,
+		sessionResource: UriComponents,
+		requestId: string,
+		requestHandle: string,
+		anchor: Dto<IChatContentInlineReference>
+	): void;
 	$handleProgressComplete(handle: number, sessionResource: UriComponents, requestId: string): void;
 }
 
@@ -4226,15 +5040,40 @@ export interface ExtHostChatSessionsShape {
 	$onDidChangeChatSessionItemState(providerHandle: number, sessionResource: UriComponents, archived: boolean): void;
 	$newChatSessionItem(controllerHandle: number, request: IChatNewSessionRequestDto, token: CancellationToken): Promise<Dto<IChatSessionItem> | undefined>;
 
-	$provideChatSessionContent(providerHandle: number, sessionResource: UriComponents, context: ChatSessionContentContextDto, token: CancellationToken): Promise<IChatSessionDto>;
+	$provideChatSessionContent(
+		providerHandle: number,
+		sessionResource: UriComponents,
+		context: ChatSessionContentContextDto,
+		token: CancellationToken
+	): Promise<IChatSessionDto>;
 	$interruptChatSessionActiveResponse(providerHandle: number, sessionResource: UriComponents, requestId: string): Promise<void>;
 	$disposeChatSessionContent(providerHandle: number, sessionResource: UriComponents): Promise<void>;
-	$invokeChatSessionRequestHandler(providerHandle: number, sessionResource: UriComponents, request: IChatAgentRequest, history: any[], token: CancellationToken): Promise<IChatAgentResult>;
+	$invokeChatSessionRequestHandler(
+		providerHandle: number,
+		sessionResource: UriComponents,
+		request: IChatAgentRequest,
+		history: any[],
+		token: CancellationToken
+	): Promise<IChatAgentResult>;
 	$provideChatSessionProviderOptions(providerHandle: number, token: CancellationToken): Promise<IChatSessionProviderOptions | undefined>;
-	$provideHandleOptionsChange(providerHandle: number, sessionResource: UriComponents, updates: Record<string, string | IChatSessionProviderOptionItem | undefined>, token: CancellationToken): Promise<void>;
-	$forkChatSession(providerHandle: number, sessionResource: UriComponents, request: IChatSessionRequestHistoryItemDto | undefined, token: CancellationToken): Promise<Dto<IChatSessionItem>>;
+	$provideHandleOptionsChange(
+		providerHandle: number,
+		sessionResource: UriComponents,
+		updates: Record<string, string | IChatSessionProviderOptionItem | undefined>,
+		token: CancellationToken
+	): Promise<void>;
+	$forkChatSession(
+		providerHandle: number,
+		sessionResource: UriComponents,
+		request: IChatSessionRequestHistoryItemDto | undefined,
+		token: CancellationToken
+	): Promise<Dto<IChatSessionItem>>;
 	$resolveChatSessionItem(providerHandle: number, sessionResource: UriComponents, token: CancellationToken): Promise<Dto<IChatSessionItem> | undefined>;
-	$provideChatSessionInputState(controllerHandle: number, sessionResource: UriComponents | undefined, token: CancellationToken): Promise<IChatSessionProviderOptionGroup[] | undefined>;
+	$provideChatSessionInputState(
+		controllerHandle: number,
+		sessionResource: UriComponents | undefined,
+		token: CancellationToken
+	): Promise<IChatSessionProviderOptionGroup[] | undefined>;
 }
 
 export interface GitRefQueryDto {
@@ -4405,7 +5244,7 @@ export const MainContext = {
 	MainThreadChatContext: createProxyIdentifier<MainThreadChatContextShape>('MainThreadChatContext'),
 	MainThreadChatDebug: createProxyIdentifier<MainThreadChatDebugShape>('MainThreadChatDebug'),
 	MainThreadBrowsers: createProxyIdentifier<MainThreadBrowsersShape>('MainThreadBrowsers'),
-	MainThreadRemoteAgentHosts: createProxyIdentifier<MainThreadRemoteAgentHostsShape>('MainThreadRemoteAgentHosts'),
+	MainThreadRemoteAgentHosts: createProxyIdentifier<MainThreadRemoteAgentHostsShape>('MainThreadRemoteAgentHosts')
 };
 
 export const ExtHostContext = {
@@ -4490,5 +5329,5 @@ export const ExtHostContext = {
 	ExtHostChatSessions: createProxyIdentifier<ExtHostChatSessionsShape>('ExtHostChatSessions'),
 	ExtHostChatQuota: createProxyIdentifier<ExtHostChatQuotaShape>('ExtHostChatQuota'),
 	ExtHostGitExtension: createProxyIdentifier<ExtHostGitExtensionShape>('ExtHostGitExtension'),
-	ExtHostBrowsers: createProxyIdentifier<ExtHostBrowsersShape>('ExtHostBrowsers'),
+	ExtHostBrowsers: createProxyIdentifier<ExtHostBrowsersShape>('ExtHostBrowsers')
 };

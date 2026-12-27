@@ -21,9 +21,11 @@ export class PromptCodingAgentActionContribution extends Disposable {
 	) {
 		super();
 
-		this._register(this._editor.onDidChangeModel(() => {
-			this._updateOverlayWidget();
-		}));
+		this._register(
+			this._editor.onDidChangeModel(() => {
+				this._updateOverlayWidget();
+			})
+		);
 
 		this._updateOverlayWidget();
 	}

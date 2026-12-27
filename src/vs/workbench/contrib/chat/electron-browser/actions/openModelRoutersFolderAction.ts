@@ -26,15 +26,15 @@ export class OpenModelRoutersFolderAction extends Action2 {
 	constructor() {
 		super({
 			id: OpenModelRoutersFolderAction.ID,
-			title: localize2('openModelRoutersFolder', "Open Model Routers Folder"),
+			title: localize2('openModelRoutersFolder', 'Open Model Routers Folder'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			// The routers of a remote agent host are on its machine, where there is no folder to show.
 			precondition: ContextKeyExpr.and(
 				ChatContextKeys.enabled,
 				ContextKeyExpr.equals(`config.${ModelRouterEnabledSettingId}`, true),
-				RemoteNameContext.isEqualTo(''),
-			),
+				RemoteNameContext.isEqualTo('')
+			)
 		});
 	}
 

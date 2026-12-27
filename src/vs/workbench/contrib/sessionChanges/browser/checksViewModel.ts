@@ -18,12 +18,15 @@ import { GitHubPullRequestCIModel } from '../../sessions/browser/github/models/g
  * their actions are, unless artifact integrations are enabled, in which case the pull request artifact shows the checks
  * instead.
  */
-export function getChangesViewChecksObs(gitHubService: IGitHubService, configurationService: IConfigurationService, sessionObs: IObservable<ISession | undefined>, repositoryObs: IObservable<IChangesRepository | undefined>): IObservable<GitHubPullRequestCIModel | undefined> {
+export function getChangesViewChecksObs(
+	gitHubService: IGitHubService,
+	configurationService: IConfigurationService,
+	sessionObs: IObservable<ISession | undefined>,
+	repositoryObs: IObservable<IChangesRepository | undefined>
+): IObservable<GitHubPullRequestCIModel | undefined> {
 	const artifactIntegrationsEnabled = observableConfigValue(ArtifactIntegrationsSettingId, false, configurationService);
 	const pullRequestCIObs = gitHubService.getSessionPullRequest(sessionObs, repositoryObs).pullRequestCIObs;
-	return derived(reader => artifactIntegrationsEnabled.read(reader) === true
-		? undefined
-		: pullRequestCIObs.read(reader));
+	return derived(reader => (artifactIntegrationsEnabled.read(reader) === true ? undefined : pullRequestCIObs.read(reader)));
 }
 
 export class ChecksViewModel extends Disposable {
@@ -33,7 +36,7 @@ export class ChecksViewModel extends Disposable {
 		sessionObs: IObservable<ISession | undefined>,
 		repositoryObs: IObservable<IChangesRepository | undefined>,
 		@IGitHubService gitHubService: IGitHubService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 

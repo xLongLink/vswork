@@ -5,7 +5,15 @@
 
 import { renderAsPlaintext } from '../../../../../base/browser/markdownRenderer.js';
 import { Disposable, DisposableResourceMap, IDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, autorunIterableDelta, IObservable, ISettableObservable, observableFromEvent, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	autorunIterableDelta,
+	IObservable,
+	ISettableObservable,
+	observableFromEvent,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { migrateLegacyTerminalToolSpecificData } from '../../common/chat.js';
 import { IChatModel, IChatResponseModel } from '../../common/model/chatModel.js';
@@ -23,7 +31,7 @@ export const enum AgentSessionApprovalKind {
 	/** The agent is asking the user a question / needs a free-form response. */
 	Question = 'question',
 	/** Some other tool invocation is waiting for confirmation. */
-	Other = 'other',
+	Other = 'other'
 }
 
 export interface IAgentSessionApprovalInfo {
@@ -51,7 +59,6 @@ export function agentSessionApprovalId(info: IAgentSessionApprovalInfo): string 
  * when no approval is needed.
  */
 export class AgentSessionApprovalModel extends Disposable {
-
 	/** Live models and consumers own approval observables, not this lookup cache. */
 	private readonly _approvals = new Map<string, WeakRef<ISettableObservable<IAgentSessionApprovalInfo | undefined>>>();
 	private readonly _approvalsFinalizer = new FinalizationRegistry<string>(key => {
@@ -63,22 +70,24 @@ export class AgentSessionApprovalModel extends Disposable {
 
 	constructor(
 		@IChatService private readonly _chatService: IChatService,
-		@ILanguageService private readonly _languageService: ILanguageService,
+		@ILanguageService private readonly _languageService: ILanguageService
 	) {
 		super();
 
-		this._register(autorunIterableDelta(
-			reader => this._chatService.chatModels.read(reader),
-			({ addedValues, removedValues }) => {
-				for (const model of addedValues) {
-					this._modelTrackers.set(model.sessionResource, this._trackModel(model));
+		this._register(
+			autorunIterableDelta(
+				reader => this._chatService.chatModels.read(reader),
+				({ addedValues, removedValues }) => {
+					for (const model of addedValues) {
+						this._modelTrackers.set(model.sessionResource, this._trackModel(model));
+					}
+					for (const model of removedValues) {
+						this._modelTrackers.deleteAndDispose(model.sessionResource);
+						this._approvals.get(model.sessionResource.toString())?.deref()?.set(undefined, undefined);
+					}
 				}
-				for (const model of removedValues) {
-					this._modelTrackers.deleteAndDispose(model.sessionResource);
-					this._approvals.get(model.sessionResource.toString())?.deref()?.set(undefined, undefined);
-				}
-			}
-		));
+			)
+		);
 	}
 
 	getApproval(sessionResource: URI): IObservable<IAgentSessionApprovalInfo | undefined> {
@@ -99,7 +108,8 @@ export class AgentSessionApprovalModel extends Disposable {
 		const settable = this._getOrCreateApproval(model.sessionResource.toString());
 		// Request removal is announced before the model removes it from getRequests().
 		const requests = observableFromEvent(this, model.onDidChange, event =>
-			model.getRequests().filter(request => event?.kind !== 'removeRequest' || request.id !== event.requestId));
+			model.getRequests().filter(request => event?.kind !== 'removeRequest' || request.id !== event.requestId)
+		);
 		const responseChanges = new WeakMap<IChatResponseModel, IObservable<void>>();
 
 		const setIfChanged = (value: IAgentSessionApprovalInfo | undefined) => {
@@ -107,8 +117,16 @@ export class AgentSessionApprovalModel extends Disposable {
 			if (current === value) {
 				return;
 			}
-			if (current !== undefined && value !== undefined && current.approvalId === value.approvalId && current.kind === value.kind && current.label === value.label && current.languageId === value.languageId
-				&& current.executionTarget?.workingDirectory === value.executionTarget?.workingDirectory && current.executionTarget?.environment === value.executionTarget?.environment) {
+			if (
+				current !== undefined &&
+				value !== undefined &&
+				current.approvalId === value.approvalId &&
+				current.kind === value.kind &&
+				current.label === value.label &&
+				current.languageId === value.languageId &&
+				current.executionTarget?.workingDirectory === value.executionTarget?.workingDirectory &&
+				current.executionTarget?.environment === value.executionTarget?.environment
+			) {
 				return;
 			}
 			settable.set(value, undefined);
@@ -118,7 +136,12 @@ export class AgentSessionApprovalModel extends Disposable {
 			// Prefer the current request, then approvals from retained agents in older responses.
 			for (const request of requests.read(reader).toReversed()) {
 				const response = request.response;
-				if (!response || response.isCanceled || request.isHiddenFromTranscript || (request.shouldBeRemovedOnSend && !request.shouldBeRemovedOnSend.afterUndoStop)) {
+				if (
+					!response ||
+					response.isCanceled ||
+					request.isHiddenFromTranscript ||
+					(request.shouldBeRemovedOnSend && !request.shouldBeRemovedOnSend.afterUndoStop)
+				) {
 					continue;
 				}
 
@@ -134,21 +157,34 @@ export class AgentSessionApprovalModel extends Disposable {
 				}
 
 				for (const part of response.pendingToolInvocations.read(reader)) {
-					if (part.presentation === 'hidden' || (part.toolSpecificData?.kind === 'modifiedFilesConfirmation' && part.toolSpecificData.options.length !== 1)) {
+					if (
+						part.presentation === 'hidden' ||
+						(part.toolSpecificData?.kind === 'modifiedFilesConfirmation' && part.toolSpecificData.options.length !== 1)
+					) {
 						continue;
 					}
 					const state = part.state.read(reader);
-					if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation || state.type === IChatToolInvocation.StateKind.WaitingForPostApproval) {
+					if (
+						state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+						state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
+					) {
 						const title = IChatToolInvocation.getConfirmationMessages(part)?.title;
-						const detail = title ? typeof title === 'string' ? title : renderAsPlaintext(title) : needsInput.detail;
+						const detail = title ? (typeof title === 'string' ? title : renderAsPlaintext(title)) : needsInput.detail;
 						let label: string;
 						let languageId: string | undefined;
 						let executionTarget: IChatTerminalToolInvocationData['executionTarget'];
 						let kind: AgentSessionApprovalKind;
 						if (part.toolSpecificData?.kind === 'terminal') {
 							const terminalData = migrateLegacyTerminalToolSpecificData(part.toolSpecificData);
-							label = terminalData.presentationOverrides?.commandLine ?? terminalData.commandLine.forDisplay ?? terminalData.commandLine.userEdited ?? terminalData.commandLine.toolEdited ?? terminalData.commandLine.original;
-							languageId = this._languageService.getLanguageIdByLanguageName(terminalData.presentationOverrides?.language ?? terminalData.language) ?? undefined;
+							label =
+								terminalData.presentationOverrides?.commandLine ??
+								terminalData.commandLine.forDisplay ??
+								terminalData.commandLine.userEdited ??
+								terminalData.commandLine.toolEdited ??
+								terminalData.commandLine.original;
+							languageId =
+								this._languageService.getLanguageIdByLanguageName(terminalData.presentationOverrides?.language ?? terminalData.language) ??
+								undefined;
 							executionTarget = terminalData.executionTarget;
 							kind = AgentSessionApprovalKind.Terminal;
 						} else if (detail) {
@@ -162,9 +198,12 @@ export class AgentSessionApprovalModel extends Disposable {
 
 						const selectedButton = part.toolSpecificData?.kind === 'modifiedFilesConfirmation' ? part.toolSpecificData.options[0] : undefined;
 						// A connector suggestion only connects when its Connect option is chosen, which Allow stands for here.
-						const approveOption = part.toolSpecificData?.kind === 'connectorSuggestion'
-							? IChatToolInvocation.getConfirmationMessages(part)?.customOptions?.find(option => option.kind === ConfirmationOptionKind.Approve)
-							: undefined;
+						const approveOption =
+							part.toolSpecificData?.kind === 'connectorSuggestion'
+								? IChatToolInvocation.getConfirmationMessages(part)?.customOptions?.find(
+										option => option.kind === ConfirmationOptionKind.Approve
+									)
+								: undefined;
 						const reason: ConfirmedReason = approveOption
 							? { type: ToolConfirmKind.UserAction, selectedButton: approveOption.id, selectedButtonKind: approveOption.kind }
 							: { type: ToolConfirmKind.UserAction, ...(selectedButton ? { selectedButton } : {}) };
@@ -175,7 +214,7 @@ export class AgentSessionApprovalModel extends Disposable {
 							languageId,
 							executionTarget,
 							since: new Date(),
-							confirm: () => IChatToolInvocation.confirmWith(part, reason),
+							confirm: () => IChatToolInvocation.confirmWith(part, reason)
 						});
 						return;
 					}

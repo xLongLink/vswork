@@ -20,17 +20,18 @@ import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser
  * shows them is visible.
  */
 export abstract class DockedEditorInput extends EditorInput {
-
 	protected constructor(
 		private readonly dockedEditorGroupsService: IEditorGroupsService,
-		private readonly dockedLayoutService: IWorkbenchLayoutService,
+		private readonly dockedLayoutService: IWorkbenchLayoutService
 	) {
 		super();
-		this._register(dockedLayoutService.onDidChangePartVisibility(event => {
-			if (event.partId === Parts.EDITOR_PART) {
-				this._onDidChangeCapabilities.fire();
-			}
-		}));
+		this._register(
+			dockedLayoutService.onDidChangePartVisibility(event => {
+				if (event.partId === Parts.EDITOR_PART) {
+					this._onDidChangeCapabilities.fire();
+				}
+			})
+		);
 	}
 
 	override get capabilities(): EditorInputCapabilities {

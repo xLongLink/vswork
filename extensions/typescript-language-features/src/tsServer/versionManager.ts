@@ -11,7 +11,6 @@ import { setImmediate } from '../utils/async';
 import { Disposable } from '../utils/dispose';
 import { ITypeScriptVersionProvider, TypeScriptVersion } from './versionProvider';
 
-
 const useWorkspaceTsdkStorageKey = 'typescript.useWorkspaceTsdk';
 const suppressPromptWorkspaceTsdkStorageKey = 'typescript.suppressPromptWorkspaceTsdk';
 
@@ -20,7 +19,6 @@ interface QuickPickItem extends vscode.QuickPickItem {
 }
 
 export class TypeScriptVersionManager extends Disposable {
-
 	private _currentVersion: TypeScriptVersion;
 
 	public constructor(
@@ -39,11 +37,13 @@ export class TypeScriptVersionManager extends Disposable {
 					this._currentVersion = localVersion;
 				}
 			} else {
-				this._disposables.push(vscode.workspace.onDidGrantWorkspaceTrust(() => {
-					if (this.versionProvider.localVersion) {
-						this.updateActiveVersion(this.versionProvider.localVersion);
-					}
-				}));
+				this._disposables.push(
+					vscode.workspace.onDidGrantWorkspaceTrust(() => {
+						if (this.versionProvider.localVersion) {
+							this.updateActiveVersion(this.versionProvider.localVersion);
+						}
+					})
+				);
 			}
 		}
 
@@ -52,7 +52,6 @@ export class TypeScriptVersionManager extends Disposable {
 				this.promptUseWorkspaceTsdk();
 			});
 		}
-
 	}
 
 	private readonly _onDidPickNewVersion = this._register(new vscode.EventEmitter<void>());
@@ -62,10 +61,7 @@ export class TypeScriptVersionManager extends Disposable {
 		const lastConfiguration = this.configuration;
 		this.configuration = nextConfiguration;
 
-		if (
-			!this.isInPromptWorkspaceTsdkState(lastConfiguration)
-			&& this.isInPromptWorkspaceTsdkState(nextConfiguration)
-		) {
+		if (!this.isInPromptWorkspaceTsdkState(lastConfiguration) && this.isInPromptWorkspaceTsdkState(nextConfiguration)) {
 			this.promptUseWorkspaceTsdk();
 		}
 	}
@@ -80,10 +76,7 @@ export class TypeScriptVersionManager extends Disposable {
 
 	public async promptUserForVersion(): Promise<void> {
 		const nativePreviewItem = this.getNativePreviewPickItem();
-		const items: QuickPickItem[] = [
-			this.getBundledPickItem(),
-			...this.getLocalPickItems(),
-		];
+		const items: QuickPickItem[] = [this.getBundledPickItem(), ...this.getLocalPickItems()];
 
 		if (nativePreviewItem) {
 			items.push(nativePreviewItem);
@@ -93,13 +86,15 @@ export class TypeScriptVersionManager extends Disposable {
 			{
 				kind: vscode.QuickPickItemKind.Separator,
 				label: '',
-				run: () => { /* noop */ },
+				run: () => {
+					/* noop */
+				}
 			},
-			LearnMorePickItem,
+			LearnMorePickItem
 		);
 
 		const selected = await vscode.window.showQuickPick<QuickPickItem>(items, {
-			placeHolder: vscode.l10n.t("Select the TypeScript version used for JavaScript and TypeScript language features"),
+			placeHolder: vscode.l10n.t('Select the TypeScript version used for JavaScript and TypeScript language features')
 		});
 
 		return selected?.run();
@@ -108,24 +103,22 @@ export class TypeScriptVersionManager extends Disposable {
 	private getBundledPickItem(): QuickPickItem {
 		const bundledVersion = this.versionProvider.defaultVersion;
 		return {
-			label: (!this.useWorkspaceTsdkSetting || !vscode.workspace.isTrusted
-				? '• '
-				: '') + vscode.l10n.t("Use VS Code's Version"),
+			label: (!this.useWorkspaceTsdkSetting || !vscode.workspace.isTrusted ? '• ' : '') + vscode.l10n.t("Use VS Code's Version"),
 			description: bundledVersion.displayName,
 			detail: bundledVersion.pathLabel,
 			run: async () => {
 				await this.workspaceState.update(useWorkspaceTsdkStorageKey, false);
 				this.updateActiveVersion(bundledVersion);
-			},
+			}
 		};
 	}
 
 	private getLocalPickItems(): QuickPickItem[] {
 		return this.versionProvider.localVersions.map(version => {
 			return {
-				label: (this.useWorkspaceTsdkSetting && vscode.workspace.isTrusted && this.currentVersion.eq(version)
-					? '• '
-					: '') + vscode.l10n.t("Use Workspace Version"),
+				label:
+					(this.useWorkspaceTsdkSetting && vscode.workspace.isTrusted && this.currentVersion.eq(version) ? '• ' : '') +
+					vscode.l10n.t('Use Workspace Version'),
 				description: version.displayName,
 				detail: version.pathLabel,
 				run: async () => {
@@ -135,7 +128,7 @@ export class TypeScriptVersionManager extends Disposable {
 						await vscode.workspace.getConfiguration(unifiedConfigSection).update('tsdk.path', version.pathLabel, false);
 						this.updateActiveVersion(version);
 					}
-				},
+				}
 			};
 		});
 	}
@@ -149,11 +142,11 @@ export class TypeScriptVersionManager extends Disposable {
 		const isUsingTsgo = readUnifiedConfig<boolean>('experimental.useTsgo', false, { fallbackSection: 'typescript' });
 
 		return {
-			label: (isUsingTsgo ? '• ' : '') + vscode.l10n.t("Use TypeScript 7"),
+			label: (isUsingTsgo ? '• ' : '') + vscode.l10n.t('Use TypeScript 7'),
 			description: nativePreviewExtension.packageJSON.version,
 			run: async () => {
 				await vscode.commands.executeCommand('typescript.native-preview.enable');
-			},
+			}
 		};
 	}
 
@@ -164,11 +157,14 @@ export class TypeScriptVersionManager extends Disposable {
 			throw new Error('Could not prompt to use workspace TypeScript version because no workspace version is specified');
 		}
 
-		const allowIt = vscode.l10n.t("Allow");
-		const dismissPrompt = vscode.l10n.t("Dismiss");
-		const suppressPrompt = vscode.l10n.t("Never in this Workspace");
+		const allowIt = vscode.l10n.t('Allow');
+		const dismissPrompt = vscode.l10n.t('Dismiss');
+		const suppressPrompt = vscode.l10n.t('Never in this Workspace');
 
-		const result = await vscode.window.showInformationMessage(vscode.l10n.t("This workspace contains a TypeScript version. Would you like to use the workspace TypeScript version for TypeScript and JavaScript language features?"),
+		const result = await vscode.window.showInformationMessage(
+			vscode.l10n.t(
+				'This workspace contains a TypeScript version. Would you like to use the workspace TypeScript version for TypeScript and JavaScript language features?'
+			),
 			{ notificationId: 'typescript.workspaceVersion' },
 			allowIt,
 			dismissPrompt,
@@ -201,16 +197,16 @@ export class TypeScriptVersionManager extends Disposable {
 
 	private isInPromptWorkspaceTsdkState(configuration: TypeScriptServiceConfiguration) {
 		return (
-			configuration.localTsdk !== null
-			&& configuration.enablePromptUseWorkspaceTsdk === true
-			&& this.suppressPromptWorkspaceTsdkSetting === false
-			&& this.useWorkspaceTsdkSetting === false
+			configuration.localTsdk !== null &&
+			configuration.enablePromptUseWorkspaceTsdk === true &&
+			this.suppressPromptWorkspaceTsdkSetting === false &&
+			this.useWorkspaceTsdkSetting === false
 		);
 	}
 }
 
 const LearnMorePickItem: QuickPickItem = {
-	label: vscode.l10n.t("Learn more about managing TypeScript versions"),
+	label: vscode.l10n.t('Learn more about managing TypeScript versions'),
 	description: '',
 	run: () => {
 		vscode.env.openExternal(vscode.Uri.parse('https://go.microsoft.com/fwlink/?linkid=839919'));

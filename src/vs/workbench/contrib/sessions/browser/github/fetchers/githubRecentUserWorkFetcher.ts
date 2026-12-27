@@ -39,14 +39,14 @@ export interface IGitHubRecentUserWork {
 }
 
 export class GitHubRecentUserWorkFetcher {
-	constructor(private readonly _client: GitHubApiClient) { }
+	constructor(private readonly _client: GitHubApiClient) {}
 
 	getRecentAssignedIssues(owner: string, repo: string, token: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubRecentIssue[]> {
 		return this._client.withClient(async (client, cancellationToken) => {
 			const page = await client.search.issues(`repo:${owner}/${repo} is:open assignee:@me`, cancellationToken, {
 				...options,
 				caller: options?.caller ?? 'githubRecentUserWorkFetcher',
-				query: { per_page: 5, sort: 'updated', order: 'desc' },
+				query: { per_page: 5, sort: 'updated', order: 'desc' }
 			});
 			return page.items.map(issue => ({
 				number: issue.number,
@@ -57,9 +57,18 @@ export class GitHubRecentUserWorkFetcher {
 		}, token);
 	}
 
-	getRecentAuthoredPullRequests(owner: string, repo: string, token: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubRecentPullRequest[]> {
+	getRecentAuthoredPullRequests(
+		owner: string,
+		repo: string,
+		token: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly IGitHubRecentPullRequest[]> {
 		return this._client.withClient(async (client, cancellationToken) => {
-			const page = await client.search.pullRequests(`repo:${owner}/${repo} is:open author:@me sort:updated-desc`, cancellationToken, { ...options, caller: options?.caller ?? 'githubRecentUserWorkFetcher', query: { first: 5 } });
+			const page = await client.search.pullRequests(`repo:${owner}/${repo} is:open author:@me sort:updated-desc`, cancellationToken, {
+				...options,
+				caller: options?.caller ?? 'githubRecentUserWorkFetcher',
+				query: { first: 5 }
+			});
 			return (page.nodes ?? []).filter(isDefined).map(pullRequest => {
 				const latestCommit = pullRequest.commits.nodes?.find(isDefined)?.commit;
 				return {
@@ -69,32 +78,44 @@ export class GitHubRecentUserWorkFetcher {
 					updatedAt: pullRequest.updatedAt,
 					hasMergeConflicts: pullRequest.mergeable === 'CONFLICTING',
 					statusCheckRollupState: latestCommit?.statusCheckRollup?.state,
-					latestCommitAt: latestCommit?.committedDate,
+					latestCommitAt: latestCommit?.committedDate
 				};
 			});
 		}, token);
 	}
 
-	getPullRequestReviewThreads(owner: string, repo: string, pullRequestNumber: number, token: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubRecentPullRequestReviewThread[]> {
+	getPullRequestReviewThreads(
+		owner: string,
+		repo: string,
+		pullRequestNumber: number,
+		token: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly IGitHubRecentPullRequestReviewThread[]> {
 		return this._client.withClient(async (client, cancellationToken) => {
 			const requestOptions = { ...options, caller: options?.caller ?? 'githubRecentUserWorkFetcher' };
 			const pullRequest = await client.pullRequests.get({ owner, repo }, pullRequestNumber, cancellationToken, requestOptions);
 			const threads = await client.reviews.listThreadSummaries(pullRequest.node_id, cancellationToken, {
 				...requestOptions,
 				query: { first: 100 },
-				maxPages: 100,
+				maxPages: 100
 			});
 			if (!threads) {
 				throw new GitHubRequestError('GitHub resource was not returned', 'notFound');
 			}
 			return (threads.nodes ?? []).filter(isDefined).map(thread => ({
 				isResolved: thread.isResolved,
-				latestCommentAt: thread.comments.nodes?.find(isDefined)?.createdAt,
+				latestCommentAt: thread.comments.nodes?.find(isDefined)?.createdAt
 			}));
 		}, token);
 	}
 
-	getIssuesWithLinkedPullRequests(owner: string, repo: string, issueNumbers: readonly number[], token: CancellationToken, options?: ApiRequestOptions): Promise<ReadonlySet<number>> {
+	getIssuesWithLinkedPullRequests(
+		owner: string,
+		repo: string,
+		issueNumbers: readonly number[],
+		token: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<ReadonlySet<number>> {
 		if (issueNumbers.length === 0) {
 			if (token.isCancellationRequested) {
 				return Promise.reject(new CancellationError());
@@ -102,7 +123,10 @@ export class GitHubRecentUserWorkFetcher {
 			return Promise.resolve(new Set());
 		}
 		return this._client.withClient(async (client, cancellationToken) => {
-			const counts = await client.issues.getClosingPullRequestCounts({ owner, repo }, issueNumbers, cancellationToken, { ...options, caller: options?.caller ?? 'githubRecentUserWorkFetcher' });
+			const counts = await client.issues.getClosingPullRequestCounts({ owner, repo }, issueNumbers, cancellationToken, {
+				...options,
+				caller: options?.caller ?? 'githubRecentUserWorkFetcher'
+			});
 			if (counts === null) {
 				throw new GitHubRequestError(`GitHub repository not found: ${owner}/${repo}`, 'notFound');
 			}

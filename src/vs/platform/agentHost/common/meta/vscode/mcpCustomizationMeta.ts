@@ -93,7 +93,10 @@ export function readMcpServerSourcePlugin(customization: McpServerCustomization 
  * Records the runtime-reported source plugin in an open metadata bag. An absent plugin removes a
  * previously recorded one, because it describes the current configuration; every other entry is preserved.
  */
-export function withMcpServerSourcePluginMeta(meta: Record<string, unknown> | undefined, sourcePlugin: string | undefined): Record<string, unknown> | undefined {
+export function withMcpServerSourcePluginMeta(
+	meta: Record<string, unknown> | undefined,
+	sourcePlugin: string | undefined
+): Record<string, unknown> | undefined {
 	return withMetaEntry(meta, sourcePluginKey, sourcePlugin);
 }
 
@@ -110,7 +113,10 @@ export function readMcpServerControllingSetting(customization: McpServerCustomiz
  * Records the VS Code setting that controls whether the host includes a server. An absent setting removes a
  * previously recorded one; every other entry is preserved.
  */
-export function withMcpServerControllingSettingMeta(meta: Record<string, unknown> | undefined, settingId: string | undefined): Record<string, unknown> | undefined {
+export function withMcpServerControllingSettingMeta(
+	meta: Record<string, unknown> | undefined,
+	settingId: string | undefined
+): Record<string, unknown> | undefined {
 	return withMetaEntry(meta, controllingSettingKey, settingId);
 }
 
@@ -127,7 +133,10 @@ export function readMcpServerConnectorName(customization: McpServerCustomization
  * Records the canonical Copilot Connector name that owns a server. An absent name removes a previously
  * recorded one; every other entry is preserved.
  */
-export function withMcpServerConnectorNameMeta(meta: Record<string, unknown> | undefined, connectorName: string | undefined): Record<string, unknown> | undefined {
+export function withMcpServerConnectorNameMeta(
+	meta: Record<string, unknown> | undefined,
+	connectorName: string | undefined
+): Record<string, unknown> | undefined {
 	return withMetaEntry(meta, connectorNameKey, connectorName);
 }
 

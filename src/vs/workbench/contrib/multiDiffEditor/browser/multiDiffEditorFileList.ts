@@ -38,7 +38,15 @@ import { AccessibilityCommandId } from '../../accessibility/common/accessibility
 import { createFileIconThemableTreeContainerScope } from '../../files/browser/views/explorerView.js';
 import { SCMStructuralDiffRenderer } from '../../scm/browser/scmStructuralDiffRenderer.js';
 import { ISCMViewService } from '../../scm/common/scm.js';
-import { getSCMStructuralDiffAriaLabel, getSCMStructuralDiffLabel, getSCMStructuralDiffTarget, isSCMStructuralDiffElement, IStructuralDiffResourceAdapter, SCMStructuralDiffElement, StructuralDiffModel } from '../../scm/common/scmStructuralDiff.js';
+import {
+	getSCMStructuralDiffAriaLabel,
+	getSCMStructuralDiffLabel,
+	getSCMStructuralDiffTarget,
+	isSCMStructuralDiffElement,
+	IStructuralDiffResourceAdapter,
+	SCMStructuralDiffElement,
+	StructuralDiffModel
+} from '../../scm/common/scmStructuralDiff.js';
 import { MultiDiffEditorFileListFocusedContext, MultiDiffEditorFileListViewMode, sortMultiDiffEditorFileListItems } from '../common/multiDiffEditor.js';
 
 type FolderNode = IResourceNode<DocumentDiffItemViewModel, null>;
@@ -57,7 +65,7 @@ function isStructuralChange(element: FileListElement): element is StructuralChan
 const structuralDiffAdapter: IStructuralDiffResourceAdapter<DocumentDiffItemViewModel> = {
 	location: 'multiDiffEditor',
 	getDocuments: item => ({ original: item.originalUri, modified: item.modifiedUri }),
-	getIdentity: item => ['multiDiffEditor', item.getKey()],
+	getIdentity: item => ['multiDiffEditor', item.getKey()]
 };
 
 /** How long a file loads its structural changes before its twistie shows that it loads, like in an async tree. */
@@ -71,7 +79,7 @@ function toStructuralChangeElement(element: StructuralChange): ICompressedTreeEl
 		incompressible: true,
 		collapsible: children.length > 0,
 		collapsed: ObjectTreeElementCollapseState.PreserveOrExpanded,
-		children: children.map(toStructuralChangeElement),
+		children: children.map(toStructuralChangeElement)
 	};
 }
 
@@ -83,7 +91,7 @@ const enum MultiDiffFileStatus {
 	Added = 'added',
 	Deleted = 'deleted',
 	Modified = 'modified',
-	Renamed = 'renamed',
+	Renamed = 'renamed'
 }
 
 function getFileStatus(item: DocumentDiffItemViewModel): MultiDiffFileStatus {
@@ -99,19 +107,27 @@ function getFileStatus(item: DocumentDiffItemViewModel): MultiDiffFileStatus {
 
 function getFileStatusLetter(status: MultiDiffFileStatus): string {
 	switch (status) {
-		case MultiDiffFileStatus.Added: return 'A';
-		case MultiDiffFileStatus.Deleted: return 'D';
-		case MultiDiffFileStatus.Modified: return 'M';
-		case MultiDiffFileStatus.Renamed: return 'R';
+		case MultiDiffFileStatus.Added:
+			return 'A';
+		case MultiDiffFileStatus.Deleted:
+			return 'D';
+		case MultiDiffFileStatus.Modified:
+			return 'M';
+		case MultiDiffFileStatus.Renamed:
+			return 'R';
 	}
 }
 
 function getFileStatusLabel(status: MultiDiffFileStatus): string {
 	switch (status) {
-		case MultiDiffFileStatus.Added: return localize('multiDiffEditorFileList.added', "Added");
-		case MultiDiffFileStatus.Deleted: return localize('multiDiffEditorFileList.deleted', "Deleted");
-		case MultiDiffFileStatus.Modified: return localize('multiDiffEditorFileList.modified', "Modified");
-		case MultiDiffFileStatus.Renamed: return localize('multiDiffEditorFileList.renamed', "Renamed");
+		case MultiDiffFileStatus.Added:
+			return localize('multiDiffEditorFileList.added', 'Added');
+		case MultiDiffFileStatus.Deleted:
+			return localize('multiDiffEditorFileList.deleted', 'Deleted');
+		case MultiDiffFileStatus.Modified:
+			return localize('multiDiffEditorFileList.modified', 'Modified');
+		case MultiDiffFileStatus.Renamed:
+			return localize('multiDiffEditorFileList.renamed', 'Renamed');
 	}
 }
 
@@ -128,7 +144,12 @@ function getCommonFolderPath(paths: readonly string[]): string {
 	return common.join('/') || '/';
 }
 
-function getFileListElements(unsortedItems: readonly DocumentDiffItemViewModel[], viewMode: MultiDiffEditorFileListViewMode, workspaceContextService: IWorkspaceContextService, toFileElement: (item: DocumentDiffItemViewModel) => ICompressedTreeElement<FileListElement>): ICompressedTreeElement<FileListElement>[] {
+function getFileListElements(
+	unsortedItems: readonly DocumentDiffItemViewModel[],
+	viewMode: MultiDiffEditorFileListViewMode,
+	workspaceContextService: IWorkspaceContextService,
+	toFileElement: (item: DocumentDiffItemViewModel) => ICompressedTreeElement<FileListElement>
+): ICompressedTreeElement<FileListElement>[] {
 	// `MultiDiffEditor` orders the diffs the same way, so that they appear in the order of the list.
 	const items = sortMultiDiffEditorFileListItems(unsortedItems, getItemUri, viewMode);
 	if (viewMode === 'list' || items.length === 0) {
@@ -169,10 +190,11 @@ function getFileListElements(unsortedItems: readonly DocumentDiffItemViewModel[]
 		}
 	});
 
-	const toElements = (folder: FolderNode): ICompressedTreeElement<FileListElement>[] => [...folder.children].flatMap(child => {
-		const files = (filesByNode.get(child) ?? []).map(toFileElement);
-		return child.childrenCount > 0 ? [...files, { element: child, children: toElements(child) }] : files;
-	});
+	const toElements = (folder: FolderNode): ICompressedTreeElement<FileListElement>[] =>
+		[...folder.children].flatMap(child => {
+			const files = (filesByNode.get(child) ?? []).map(toFileElement);
+			return child.childrenCount > 0 ? [...files, { element: child, children: toElements(child) }] : files;
+		});
 	return toElements(resourceTree.root);
 }
 
@@ -205,86 +227,110 @@ export class MultiDiffEditorFileList extends Disposable {
 		@ILabelService labelService: ILabelService,
 		@ISCMViewService scmViewService: ISCMViewService,
 		@IThemeService themeService: IThemeService,
-		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService
 	) {
 		super();
 
 		const helpHintEnabled = observableConfigValue<boolean>(AccessibilityVerbositySettingId.MultiDiffEditorFileList, true, configurationService);
-		const screenReaderOptimized = observableFromEvent(this, accessibilityService.onDidChangeScreenReaderOptimized, () => accessibilityService.isScreenReaderOptimized());
-		const helpKeybinding = observableFromEvent(this, keybindingService.onDidUpdateKeybindings, () => keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getAriaLabel());
+		const screenReaderOptimized = observableFromEvent(this, accessibilityService.onDidChangeScreenReaderOptimized, () =>
+			accessibilityService.isScreenReaderOptimized()
+		);
+		const helpKeybinding = observableFromEvent(this, keybindingService.onDidUpdateKeybindings, () =>
+			keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getAriaLabel()
+		);
 		const widgetAriaLabel = derived(this, reader => {
-			const label = localize('multiDiffEditorFileList', "Changed Files");
+			const label = localize('multiDiffEditorFileList', 'Changed Files');
 			if (!helpHintEnabled.read(reader) || !screenReaderOptimized.read(reader)) {
 				return label;
 			}
 			const keybinding = helpKeybinding.read(reader);
 			return keybinding
-				? localize('multiDiffEditorFileList.accessibilityHelp', "{0}, use {1} for accessibility help", label, keybinding)
-				: localize('multiDiffEditorFileList.accessibilityHelpNoKb', "{0}, run the Open Accessibility Help command for more information", label);
+				? localize('multiDiffEditorFileList.accessibilityHelp', '{0}, use {1} for accessibility help', label, keybinding)
+				: localize('multiDiffEditorFileList.accessibilityHelpNoKb', '{0}, run the Open Accessibility Help command for more information', label);
 		});
 
 		this._structuralDiff = this._register(instantiationService.createInstance(StructuralDiffModel<DocumentDiffItemViewModel>, structuralDiffAdapter));
 		this._register(createFileIconThemableTreeContainerScope(container, themeService));
 		const labels = this._register(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
-		this._tree = this._register(instantiationService.createInstance(
-			WorkbenchCompressibleObjectTree<FileListElement>,
-			'MultiDiffEditorFileList',
-			container,
-			new MultiDiffEditorFileListDelegate(),
-			[
-				new MultiDiffEditorFileRenderer(labels, labelService, () => this._viewMode.get(), item => this._slowItems.has(item)),
-				new MultiDiffEditorFolderRenderer(labels, labelService),
-				instantiationService.createInstance(SCMStructuralDiffRenderer),
-			],
-			{
-				identityProvider: { getId: element => isFolder(element) ? `folder:${element.uri.toString()}` : isStructuralChange(element) ? element.id : element.getKey() },
-				keyboardNavigationLabelProvider: {
-					getKeyboardNavigationLabel,
-					getCompressedNodeKeyboardNavigationLabel: elements => elements.map(getKeyboardNavigationLabel).join('/'),
-				},
-				accessibilityProvider: {
-					getWidgetAriaLabel: () => widgetAriaLabel,
-					getAriaLabel: element => {
-						if (isFolder(element)) {
-							return element.relativePath.substring(1);
-						}
-						if (isStructuralChange(element)) {
-							return getSCMStructuralDiffAriaLabel(element);
-						}
-						const uri = getItemUri(element);
-						return localize('multiDiffEditorFileList.item', "{0}, {1}, {2}", basename(uri), getFileStatusLabel(getFileStatus(element)), labelService.getUriLabel(dirname(uri), { relative: true }));
+		this._tree = this._register(
+			instantiationService.createInstance(
+				WorkbenchCompressibleObjectTree<FileListElement>,
+				'MultiDiffEditorFileList',
+				container,
+				new MultiDiffEditorFileListDelegate(),
+				[
+					new MultiDiffEditorFileRenderer(
+						labels,
+						labelService,
+						() => this._viewMode.get(),
+						item => this._slowItems.has(item)
+					),
+					new MultiDiffEditorFolderRenderer(labels, labelService),
+					instantiationService.createInstance(SCMStructuralDiffRenderer)
+				],
+				{
+					identityProvider: {
+						getId: element => (isFolder(element) ? `folder:${element.uri.toString()}` : isStructuralChange(element) ? element.id : element.getKey())
 					},
-				},
-				multipleSelectionSupport: false,
-				horizontalScrolling: false,
-				// A file that can expand shows its twistie before its structural changes are loaded.
-				hideTwistiesOfChildlessElements: false,
-				// Files and their structural changes open when clicked, so they only expand through their twistie. Like in the
-				// Source Control view, folders follow `workbench.tree.expandMode`.
-				expandOnlyOnTwistieClick: element => !isFolder(element) || configurationService.getValue<string>('workbench.tree.expandMode') === 'doubleClick',
-				twistieAdditionalCssClass: element => this._getTwistieCssClass(element),
-			}
-		));
+					keyboardNavigationLabelProvider: {
+						getKeyboardNavigationLabel,
+						getCompressedNodeKeyboardNavigationLabel: elements => elements.map(getKeyboardNavigationLabel).join('/')
+					},
+					accessibilityProvider: {
+						getWidgetAriaLabel: () => widgetAriaLabel,
+						getAriaLabel: element => {
+							if (isFolder(element)) {
+								return element.relativePath.substring(1);
+							}
+							if (isStructuralChange(element)) {
+								return getSCMStructuralDiffAriaLabel(element);
+							}
+							const uri = getItemUri(element);
+							return localize(
+								'multiDiffEditorFileList.item',
+								'{0}, {1}, {2}',
+								basename(uri),
+								getFileStatusLabel(getFileStatus(element)),
+								labelService.getUriLabel(dirname(uri), { relative: true })
+							);
+						}
+					},
+					multipleSelectionSupport: false,
+					horizontalScrolling: false,
+					// A file that can expand shows its twistie before its structural changes are loaded.
+					hideTwistiesOfChildlessElements: false,
+					// Files and their structural changes open when clicked, so they only expand through their twistie. Like in the
+					// Source Control view, folders follow `workbench.tree.expandMode`.
+					expandOnlyOnTwistieClick: element =>
+						!isFolder(element) || configurationService.getValue<string>('workbench.tree.expandMode') === 'doubleClick',
+					twistieAdditionalCssClass: element => this._getTwistieCssClass(element)
+				}
+			)
+		);
 		MultiDiffEditorFileListFocusedContext.bindTo(this._tree.contextKeyService);
 
 		// A change of all files, such as turning structural changes on or off, renders the files again, which also updates
 		// whether they keep their twistie space, see `_getTwistieCssClass`.
-		this._register(this._structuralDiff.onDidChange(item => item ? this._updateStructuralChanges(item) : this._updatePreservingSelection(() => this._renderFiles())));
-		this._register(this._tree.onDidChangeCollapseState(e => {
-			const element = e.node.element;
-			// A file whose structural changes turn out to be empty stops being collapsible, which needs no update.
-			if (!element || isFolder(element) || isStructuralChange(element) || !e.node.collapsible) {
-				return;
-			}
-			if (e.node.collapsed) {
-				// Like in the Source Control view, a collapsed file keeps no structural changes and loads them again when it is expanded.
-				this._structuralChanges.delete(element);
-				this._updatePreservingSelection(() => this._tree.setChildren(element, []));
-				this._structuralDiff.release(element);
-			} else {
-				this._loadStructuralChanges(element);
-			}
-		}));
+		this._register(
+			this._structuralDiff.onDidChange(item => (item ? this._updateStructuralChanges(item) : this._updatePreservingSelection(() => this._renderFiles())))
+		);
+		this._register(
+			this._tree.onDidChangeCollapseState(e => {
+				const element = e.node.element;
+				// A file whose structural changes turn out to be empty stops being collapsible, which needs no update.
+				if (!element || isFolder(element) || isStructuralChange(element) || !e.node.collapsible) {
+					return;
+				}
+				if (e.node.collapsed) {
+					// Like in the Source Control view, a collapsed file keeps no structural changes and loads them again when it is expanded.
+					this._structuralChanges.delete(element);
+					this._updatePreservingSelection(() => this._tree.setChildren(element, []));
+					this._structuralDiff.release(element);
+				} else {
+					this._loadStructuralChanges(element);
+				}
+			})
+		);
 		this._register(autorun(reader => this._structuralDiff.setEnabled(scmViewService.showStructuralDiff.read(reader))));
 
 		const items = derived(this, reader => this._multiDiffEditorWidget.viewModel.read(reader)?.items.read(reader) ?? []);
@@ -301,48 +347,52 @@ export class MultiDiffEditorFileList extends Disposable {
 		});
 
 		// A single autorun keeps the tree contents and selection consistent with each other.
-		this._register(autorun(reader => {
-			const currentItems = items.read(reader);
-			const currentViewMode = this._viewMode.read(reader);
-			const didRebuild = currentItems !== this._renderedItems || currentViewMode !== this._renderedViewMode;
-			if (didRebuild) {
-				const remaining = new Set(currentItems);
-				this._structuralDiff.releaseWhere(item => !remaining.has(item));
-				for (const item of this._structuralChanges.keys()) {
-					if (!remaining.has(item)) {
-						this._structuralChanges.delete(item);
+		this._register(
+			autorun(reader => {
+				const currentItems = items.read(reader);
+				const currentViewMode = this._viewMode.read(reader);
+				const didRebuild = currentItems !== this._renderedItems || currentViewMode !== this._renderedViewMode;
+				if (didRebuild) {
+					const remaining = new Set(currentItems);
+					this._structuralDiff.releaseWhere(item => !remaining.has(item));
+					for (const item of this._structuralChanges.keys()) {
+						if (!remaining.has(item)) {
+							this._structuralChanges.delete(item);
+						}
 					}
+					this._renderedItems = currentItems;
+					this._renderedViewMode = currentViewMode;
+					this._renderFiles();
 				}
-				this._renderedItems = currentItems;
-				this._renderedViewMode = currentViewMode;
-				this._renderFiles();
-			}
 
-			const current = currentItem.read(reader);
-			if (!current || !currentItems.includes(current)) {
-				this._tree.setSelection([]);
-				return;
-			}
-			// A selected structural change of the current file stays selected.
-			const selected = this._tree.getSelection()[0];
-			const selection = selected && isStructuralChange(selected) && selected.resource === current ? selected : current;
-			if (didRebuild || selected !== selection) {
-				this._tree.setSelection([selection]);
-				this._tree.setFocus([selection]);
-				this._tree.reveal(selection);
-			}
-		}));
+				const current = currentItem.read(reader);
+				if (!current || !currentItems.includes(current)) {
+					this._tree.setSelection([]);
+					return;
+				}
+				// A selected structural change of the current file stays selected.
+				const selected = this._tree.getSelection()[0];
+				const selection = selected && isStructuralChange(selected) && selected.resource === current ? selected : current;
+				if (didRebuild || selected !== selection) {
+					this._tree.setSelection([selection]);
+					this._tree.setFocus([selection]);
+					this._tree.reveal(selection);
+				}
+			})
+		);
 
-		this._register(this._tree.onDidOpen(e => {
-			if (!e.element || isFolder(e.element)) {
-				return;
-			}
-			if (isStructuralChange(e.element)) {
-				this._openStructuralChange(e.element, !!e.editorOptions.preserveFocus);
-			} else {
-				this._open(e.element, !!e.editorOptions.preserveFocus);
-			}
-		}));
+		this._register(
+			this._tree.onDidOpen(e => {
+				if (!e.element || isFolder(e.element)) {
+					return;
+				}
+				if (isStructuralChange(e.element)) {
+					this._openStructuralChange(e.element, !!e.editorOptions.preserveFocus);
+				} else {
+					this._open(e.element, !!e.editorOptions.preserveFocus);
+				}
+			})
+		);
 	}
 
 	/**
@@ -431,20 +481,23 @@ export class MultiDiffEditorFileList extends Disposable {
 		if (this._renderedViewMode === undefined) {
 			return;
 		}
-		this._tree.setChildren(null, getFileListElements(this._renderedItems, this._renderedViewMode, this._workspaceContextService, item => {
-			const collapsible = this._structuralDiff.hasChildren(item);
-			if (!collapsible) {
-				this._structuralChanges.delete(item);
-			}
-			return {
-				element: item,
-				incompressible: true,
-				collapsible,
-				// Files are collapsed until the user expands them.
-				collapsed: ObjectTreeElementCollapseState.PreserveOrCollapsed,
-				children: this._structuralChanges.get(item)?.map(toStructuralChangeElement),
-			};
-		}));
+		this._tree.setChildren(
+			null,
+			getFileListElements(this._renderedItems, this._renderedViewMode, this._workspaceContextService, item => {
+				const collapsible = this._structuralDiff.hasChildren(item);
+				if (!collapsible) {
+					this._structuralChanges.delete(item);
+				}
+				return {
+					element: item,
+					incompressible: true,
+					collapsible,
+					// Files are collapsed until the user expands them.
+					collapsed: ObjectTreeElementCollapseState.PreserveOrCollapsed,
+					children: this._structuralChanges.get(item)?.map(toStructuralChangeElement)
+				};
+			})
+		);
 		this._loadExpandedFiles();
 	}
 
@@ -545,7 +598,11 @@ class MultiDiffEditorFileListDelegate implements IListVirtualDelegate<FileListEl
 	}
 
 	getTemplateId(element: FileListElement): string {
-		return isFolder(element) ? MultiDiffEditorFolderRenderer.TEMPLATE_ID : isStructuralChange(element) ? SCMStructuralDiffRenderer.TEMPLATE_ID : MultiDiffEditorFileRenderer.TEMPLATE_ID;
+		return isFolder(element)
+			? MultiDiffEditorFolderRenderer.TEMPLATE_ID
+			: isStructuralChange(element)
+				? SCMStructuralDiffRenderer.TEMPLATE_ID
+				: MultiDiffEditorFileRenderer.TEMPLATE_ID;
 	}
 }
 
@@ -563,8 +620,8 @@ class MultiDiffEditorFileRenderer implements ICompressibleTreeRenderer<FileListE
 		private readonly _labels: ResourceLabels,
 		private readonly _labelService: ILabelService,
 		private readonly _getViewMode: () => MultiDiffEditorFileListViewMode,
-		private readonly _isSlow: (item: DocumentDiffItemViewModel) => boolean,
-	) { }
+		private readonly _isSlow: (item: DocumentDiffItemViewModel) => boolean
+	) {}
 
 	renderTwistie(element: FileListElement, twistie: HTMLElement): boolean {
 		const loading = ThemeIcon.asClassNameArray(Codicon.treeItemLoading);
@@ -591,9 +648,15 @@ class MultiDiffEditorFileRenderer implements ICompressibleTreeRenderer<FileListE
 			fileKind: FileKind.FILE,
 			hidePath: this._getViewMode() === 'tree',
 			strikethrough: status === MultiDiffFileStatus.Deleted,
-			title: status === MultiDiffFileStatus.Renamed && item.originalUri
-				? localize('multiDiffEditorFileList.renamedTitle', "{0} (renamed from {1})", this._labelService.getUriLabel(uri, { relative: true }), this._labelService.getUriLabel(item.originalUri, { relative: true }))
-				: undefined,
+			title:
+				status === MultiDiffFileStatus.Renamed && item.originalUri
+					? localize(
+							'multiDiffEditorFileList.renamedTitle',
+							'{0} (renamed from {1})',
+							this._labelService.getUriLabel(uri, { relative: true }),
+							this._labelService.getUriLabel(item.originalUri, { relative: true })
+						)
+					: undefined
 		});
 		template.status.textContent = getFileStatusLetter(status);
 		template.status.dataset.status = status;
@@ -615,8 +678,8 @@ class MultiDiffEditorFolderRenderer implements ICompressibleTreeRenderer<FileLis
 
 	constructor(
 		private readonly _labels: ResourceLabels,
-		private readonly _labelService: ILabelService,
-	) { }
+		private readonly _labelService: ILabelService
+	) {}
 
 	renderTemplate(container: HTMLElement): IResourceLabel {
 		return this._labels.create(container);
@@ -630,10 +693,13 @@ class MultiDiffEditorFolderRenderer implements ICompressibleTreeRenderer<FileLis
 	renderCompressedElements(node: ITreeNode<ICompressedTreeNode<FileListElement>, void>, _index: number, label: IResourceLabel): void {
 		const folders = node.element.elements as FolderNode[];
 		const folder = folders[folders.length - 1];
-		label.setResource({ resource: folder.uri, name: folders.map(f => f.name) }, {
-			fileKind: FileKind.FOLDER,
-			separator: this._labelService.getSeparator(folder.uri.scheme),
-		});
+		label.setResource(
+			{ resource: folder.uri, name: folders.map(f => f.name) },
+			{
+				fileKind: FileKind.FOLDER,
+				separator: this._labelService.getSeparator(folder.uri.scheme)
+			}
+		);
 	}
 
 	disposeTemplate(label: IResourceLabel): void {

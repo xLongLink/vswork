@@ -31,7 +31,7 @@ function toCatalogEntry(canvas: ISessionCanvasDefinition): ISessionCanvasDefinit
 		displayName: canvas.displayName,
 		description: canvas.description,
 		...(canvas.icon && canvas.icon.length <= MAX_STORED_ICON_LENGTH ? { icon: canvas.icon } : {}),
-		requiresInput: canvas.requiresInput,
+		requiresInput: canvas.requiresInput
 	};
 }
 
@@ -40,14 +40,16 @@ function isStoredCanvas(value: unknown): value is ISessionCanvasDefinition {
 		return false;
 	}
 	const canvas = value as Partial<Record<keyof ISessionCanvasDefinition, unknown>>;
-	return typeof canvas.canvasId === 'string'
-		&& typeof canvas.extensionId === 'string'
-		&& extensionSources.includes(canvas.extensionSource as SessionCanvasExtensionSource)
-		&& (canvas.extensionName === undefined || typeof canvas.extensionName === 'string')
-		&& typeof canvas.displayName === 'string'
-		&& typeof canvas.description === 'string'
-		&& (canvas.icon === undefined || typeof canvas.icon === 'string')
-		&& typeof canvas.requiresInput === 'boolean';
+	return (
+		typeof canvas.canvasId === 'string' &&
+		typeof canvas.extensionId === 'string' &&
+		extensionSources.includes(canvas.extensionSource as SessionCanvasExtensionSource) &&
+		(canvas.extensionName === undefined || typeof canvas.extensionName === 'string') &&
+		typeof canvas.displayName === 'string' &&
+		typeof canvas.description === 'string' &&
+		(canvas.icon === undefined || typeof canvas.icon === 'string') &&
+		typeof canvas.requiresInput === 'boolean'
+	);
 }
 
 function readCatalog(storageService: IStorageService): ISessionCanvasDefinition[] {
@@ -59,18 +61,17 @@ function readCatalog(storageService: IStorageService): ISessionCanvasDefinition[
 }
 
 function sortCatalog(canvases: Iterable<ISessionCanvasDefinition>): ISessionCanvasDefinition[] {
-	return [...canvases].sort((a, b) => a.displayName.localeCompare(b.displayName) || a.extensionId.localeCompare(b.extensionId) || a.canvasId.localeCompare(b.canvasId));
+	return [...canvases].sort(
+		(a, b) => a.displayName.localeCompare(b.displayName) || a.extensionId.localeCompare(b.extensionId) || a.canvasId.localeCompare(b.canvasId)
+	);
 }
 
 export class SessionCanvasCatalogService extends Disposable implements ISessionCanvasCatalogService {
-
 	declare readonly _serviceBrand: undefined;
 	private readonly catalog = observableValue<readonly ISessionCanvasDefinition[]>(this, []);
 	readonly entries: IObservable<readonly ISessionCanvasDefinition[]> = this.catalog;
 
-	constructor(
-		@IStorageService private readonly storageService: IStorageService,
-	) {
+	constructor(@IStorageService private readonly storageService: IStorageService) {
 		super();
 		this.catalog.set(sortCatalog(readCatalog(storageService)), undefined);
 	}

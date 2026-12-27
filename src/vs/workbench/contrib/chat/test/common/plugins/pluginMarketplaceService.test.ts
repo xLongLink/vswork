@@ -31,7 +31,12 @@ import { TestInstantiationService } from '../../../../../../platform/instantiati
 import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
 import { IMeteredConnectionService } from '../../../../../../platform/meteredConnection/common/meteredConnection.js';
 import { TestMeteredConnectionService } from '../../../../../../platform/meteredConnection/test/common/testMeteredConnectionService.js';
-import { COPILOT_STRICT_MARKETPLACES_KEY, IManagedSettingsService, ManagedSettingsData, NullManagedSettingsService } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_STRICT_MARKETPLACES_KEY,
+	IManagedSettingsService,
+	ManagedSettingsData,
+	NullManagedSettingsService
+} from '../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { IStorageService, InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
 import { NullTelemetryService } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IWorkspaceTrustManagementService } from '../../../../../../platform/workspace/common/workspaceTrust.js';
@@ -47,7 +52,22 @@ import { IAgentPluginEnablementService } from '../../../common/plugins/agentPlug
 import { MarketplaceAgentPluginDiscovery } from '../../../common/plugins/agentPluginServiceImpl.js';
 import { getPluginCacheUri, parseMarketplaceObjectEntry, validatePluginCacheUri } from '../../../common/plugins/marketplaceReference.js';
 import { IPluginInstallService } from '../../../common/plugins/pluginInstallService.js';
-import { IMarketplacePlugin, IMarketplaceReference, IPluginSourceDescriptor, MarketplaceReferenceKind, MarketplaceType, PluginMarketplaceService, PluginSourceKind, extraKnownMarketplacesToConfigDict, getGitHubRepositoryUri, getMarketplacePluginRepositoryUri, parseMarketplaceReference, parseMarketplaceReferences, parsePluginSource, readConfiguredMarketplaces } from '../../../common/plugins/pluginMarketplaceService.js';
+import {
+	IMarketplacePlugin,
+	IMarketplaceReference,
+	IPluginSourceDescriptor,
+	MarketplaceReferenceKind,
+	MarketplaceType,
+	PluginMarketplaceService,
+	PluginSourceKind,
+	extraKnownMarketplacesToConfigDict,
+	getGitHubRepositoryUri,
+	getMarketplacePluginRepositoryUri,
+	parseMarketplaceReference,
+	parseMarketplaceReferences,
+	parsePluginSource,
+	readConfiguredMarketplaces
+} from '../../../common/plugins/pluginMarketplaceService.js';
 import { StrictKnownMarketplaces } from '../../../common/plugins/strictKnownMarketplaces.js';
 import { IWorkspacePluginSettingsService } from '../../../common/plugins/workspacePluginSettingsService.js';
 
@@ -77,12 +97,12 @@ class TestManagedSettingsService extends Disposable implements IManagedSettingsS
 const unmeteredConnectionService: IMeteredConnectionService = {
 	_serviceBrand: undefined,
 	isConnectionMetered: false,
-	onDidChangeIsConnectionMetered: Event.None,
+	onDidChangeIsConnectionMetered: Event.None
 };
 
 function stubMarketplaceServices(instantiationService: TestInstantiationService, service: IMeteredConnectionService = unmeteredConnectionService): void {
 	instantiationService.stub(IMeteredConnectionService, service);
-	instantiationService.stub(IAgentPluginEnablementService, { copyEnablement: () => { } });
+	instantiationService.stub(IAgentPluginEnablementService, { copyEnablement: () => {} });
 	instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
 }
 
@@ -92,7 +112,7 @@ function stubGitHubService(instantiationService: TestInstantiationService, store
 		acquireAnonymousApiClient: async cancellationToken => {
 			CancellationToken.throwIfCanceled(cancellationToken);
 			return service.acquireAnonymousClient();
-		},
+		}
 	});
 	return service;
 }
@@ -119,16 +139,19 @@ suite('PluginMarketplaceService', () => {
 		['shorthand owner', '../repo'],
 		['shorthand repository', 'owner/..'],
 		['shorthand current owner', './repo'],
-		['shorthand current repository', 'owner/.'],
+		['shorthand current repository', 'owner/.']
 	]) {
 		test(`rejects marketplace traversal: ${name}`, () => {
-			assert.deepStrictEqual({
-				invalid: parseMarketplaceReference(value),
-				allowed: parseMarketplaceReference('https://github.com/microsoft/vscode.git#marketplace')?.cloneUrl,
-			}, {
-				invalid: undefined,
-				allowed: 'https://github.com/microsoft/vscode.git',
-			});
+			assert.deepStrictEqual(
+				{
+					invalid: parseMarketplaceReference(value),
+					allowed: parseMarketplaceReference('https://github.com/microsoft/vscode.git#marketplace')?.cloneUrl
+				},
+				{
+					invalid: undefined,
+					allowed: 'https://github.com/microsoft/vscode.git'
+				}
+			);
 		});
 	}
 
@@ -162,17 +185,15 @@ suite('PluginMarketplaceService', () => {
 		});
 	}
 
-	for (const value of [
-		'https://example.com/a/%2e%2e%20/repo.git',
-		'https://example.com/a/repo..git',
-		'owner/NUL',
-		'git@example.com:a/repo..git',
-	]) {
+	for (const value of ['https://example.com/a/%2e%2e%20/repo.git', 'https://example.com/a/repo..git', 'owner/NUL', 'git@example.com:a/repo..git']) {
 		(isWindows && !isWeb ? test : test.skip)(`rejects Windows-invalid marketplace cache path ${value}`, () => {
-			assert.deepStrictEqual({
-				invalid: parseMarketplaceReference(value),
-				allowed: parseMarketplaceReference('owner/repo')?.cloneUrl,
-			}, { invalid: undefined, allowed: 'https://github.com/owner/repo.git' });
+			assert.deepStrictEqual(
+				{
+					invalid: parseMarketplaceReference(value),
+					allowed: parseMarketplaceReference('owner/repo')?.cloneUrl
+				},
+				{ invalid: undefined, allowed: 'https://github.com/owner/repo.git' }
+			);
 		});
 	}
 
@@ -181,62 +202,84 @@ suite('PluginMarketplaceService', () => {
 		['host-only URL', 'https://example.com'],
 		['GitHub URL', 'https://github.com/owner/repo.git'],
 		['Git URL', 'https://example.com/owner/repo.git'],
-		['SSH URL', 'ssh://git@example.com/owner/repo.git'],
+		['SSH URL', 'ssh://git@example.com/owner/repo.git']
 	]) {
 		(isWindows && !isWeb ? test : test.skip)(`validates Windows marketplace ref cache segments for ${kind}`, () => {
 			const invalidRefs = ['branch.', 'r'.repeat(252), 'r'.repeat(256), `${'r'.repeat(249)}/`];
 			const allowedRefs = ['release/v1', 'r'.repeat(251), `${'r'.repeat(248)}/`];
-			assert.deepStrictEqual({
-				invalid: invalidRefs.map(ref => parseMarketplaceReference(`${source}#${ref}`)?.ref),
-				allowed: allowedRefs.map(ref => {
-					const parsed = parseMarketplaceReference(`${source}#${ref}`);
-					return parsed && basename(getPluginCacheUri(URI.file('/cache/agentPlugins'), parsed.cacheSegments));
-				}),
-			}, {
-				invalid: invalidRefs.map(() => undefined),
-				allowed: allowedRefs.map(ref => `ref_${encodeURIComponent(ref)}`),
-			});
+			assert.deepStrictEqual(
+				{
+					invalid: invalidRefs.map(ref => parseMarketplaceReference(`${source}#${ref}`)?.ref),
+					allowed: allowedRefs.map(ref => {
+						const parsed = parseMarketplaceReference(`${source}#${ref}`);
+						return parsed && basename(getPluginCacheUri(URI.file('/cache/agentPlugins'), parsed.cacheSegments));
+					})
+				},
+				{
+					invalid: invalidRefs.map(() => undefined),
+					allowed: allowedRefs.map(ref => `ref_${encodeURIComponent(ref)}`)
+				}
+			);
 		});
 	}
 
 	async function assertWorkspaceMarketplaceCannotReplaceAllowed(allowed: string, workspaceUrl: string): Promise<void> {
 		const workspaceReference = parseMarketplaceObjectEntry({
 			name: 'workspace-tools',
-			source: { source: 'git', url: workspaceUrl },
+			source: { source: 'git', url: workspaceUrl }
 		});
 		const clones: string[] = [];
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.PluginMarketplaces]: [allowed],
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.PluginMarketplaces]: [allowed],
+				[ChatConfiguration.PluginsEnabled]: true
+			})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') });
 		instantiationService.stub(IFileService, {
 			readFile: async (resource: URI) => {
 				const value = VSBuffer.fromString('{"plugins":[]}');
-				return { resource, name: basename(resource), value, size: value.byteLength, mtime: 0, ctime: 0, etag: '', readonly: false, locked: false, executable: false };
+				return {
+					resource,
+					name: basename(resource),
+					value,
+					size: value.byteLength,
+					mtime: 0,
+					ctime: 0,
+					etag: '',
+					readonly: false,
+					locked: false,
+					executable: false
+				};
 			},
-			createWatcher: () => ({ onDidChange: Event.None, dispose: () => { } }),
+			createWatcher: () => ({ onDidChange: Event.None, dispose: () => {} })
 		});
 		instantiationService.stub(IAgentPluginRepositoryService, {
 			agentPluginsHome: URI.file('/agent-plugins'),
 			ensureRepository: async (reference: IMarketplaceReference) => {
 				clones.push(reference.cloneUrl);
 				return URI.file('/cache/marketplace');
-			},
+			}
 		});
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.stub(IWorkbenchGitHubService, {
-			acquireAnonymousApiClient: async () => { throw new Error('Unexpected GitHub request'); },
+			acquireAnonymousApiClient: async () => {
+				throw new Error('Unexpected GitHub request');
+			}
 		});
 		instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 		instantiationService.stub(IWorkspacePluginSettingsService, {
-			extraMarketplaces: observableValue('test.extraMarketplaces', workspaceReference ? [{ name: 'workspace-tools', reference: workspaceReference }] : []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			extraMarketplaces: observableValue(
+				'test.extraMarketplaces',
+				workspaceReference ? [{ name: 'workspace-tools', reference: workspaceReference }] : []
+			),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		});
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		});
 		instantiationService.stub(IExtensionsWorkbenchService, { getAutoUpdateValue: () => 'off' });
 		stubMarketplaceServices(instantiationService);
@@ -244,16 +287,19 @@ suite('PluginMarketplaceService', () => {
 
 		const service = store.add(instantiationService.createInstance(PluginMarketplaceService));
 		await service.fetchMarketplacePlugins(CancellationToken.None);
-		assert.deepStrictEqual({
-			clones,
-			workspaceTrusted: workspaceReference ? service.isMarketplaceTrusted(workspaceReference) : false,
-		}, { clones: [allowed], workspaceTrusted: false });
+		assert.deepStrictEqual(
+			{
+				clones,
+				workspaceTrusted: workspaceReference ? service.isMarketplaceTrusted(workspaceReference) : false
+			},
+			{ clones: [allowed], workspaceTrusted: false }
+		);
 	}
 
 	test('workspace marketplace traversal cannot replace an allowed clone target', async () => {
 		await assertWorkspaceMarketplaceCannotReplaceAllowed(
 			'https://github.com/microsoft/vscode.git',
-			'https://github.com/microsoft/vscode/../../example/unapproved.git',
+			'https://github.com/microsoft/vscode/../../example/unapproved.git'
 		);
 	});
 
@@ -415,16 +461,22 @@ suite('PluginMarketplaceService', () => {
 				'acme-internal': '{"source":"https://plugins.internal.acme.com","autoUpdate":true}',
 				'acme-public': '{"source":"https://copilot-plugins.acme.io","autoUpdate":false}',
 				'vscode-team-kit': 'microsoft/vscode-team-kit',
-				'invalid': null,
-			},
+				'invalid': null
+			}
 		});
 		const { extraValues, effectiveValues } = readConfiguredMarketplaces(configService as unknown as IConfigurationService);
 		const refs = parseMarketplaceReferences(extraValues);
 		assert.strictEqual(refs.length, 3);
-		assert.deepStrictEqual(refs.map(r => r.displayLabel), ['acme-internal', 'acme-public', 'vscode-team-kit']);
+		assert.deepStrictEqual(
+			refs.map(r => r.displayLabel),
+			['acme-internal', 'acme-public', 'vscode-team-kit']
+		);
 		assert.strictEqual(refs[0].kind, MarketplaceReferenceKind.GitUri);
 		assert.strictEqual(refs[2].kind, MarketplaceReferenceKind.GitHubShorthand);
-		assert.deepStrictEqual(refs.map(r => r.autoUpdate), [true, false, undefined]);
+		assert.deepStrictEqual(
+			refs.map(r => r.autoUpdate),
+			[true, false, undefined]
+		);
 		// Effective values union user + extra
 		assert.strictEqual(effectiveValues.length, extraValues.length);
 	});
@@ -435,9 +487,7 @@ suite('PluginMarketplaceService', () => {
 	});
 
 	test('extraKnownMarketplacesToConfigDict: github source becomes owner/repo shorthand', () => {
-		const dict = extraKnownMarketplacesToConfigDict([
-			{ name: 'vscode-team-kit', source: { source: 'github', repo: 'microsoft/vscode-team-kit' } },
-		]);
+		const dict = extraKnownMarketplacesToConfigDict([{ name: 'vscode-team-kit', source: { source: 'github', repo: 'microsoft/vscode-team-kit' } }]);
 		assert.deepStrictEqual(dict, { 'vscode-team-kit': 'microsoft/vscode-team-kit' });
 	});
 
@@ -445,12 +495,12 @@ suite('PluginMarketplaceService', () => {
 		const dict = extraKnownMarketplacesToConfigDict([
 			{ name: 'always', autoUpdate: true, source: { source: 'github', repo: 'microsoft/always' } },
 			{ name: 'never', autoUpdate: false, source: { source: 'github', repo: 'microsoft/never' } },
-			{ name: 'default', source: { source: 'github', repo: 'microsoft/default' } },
+			{ name: 'default', source: { source: 'github', repo: 'microsoft/default' } }
 		]);
 		assert.deepStrictEqual(dict, {
 			always: '{"source":"microsoft/always","autoUpdate":true}',
 			never: '{"source":"microsoft/never","autoUpdate":false}',
-			default: 'microsoft/default',
+			default: 'microsoft/default'
 		});
 	});
 
@@ -458,8 +508,8 @@ suite('PluginMarketplaceService', () => {
 		const configService = new TestConfigurationService({
 			[ChatConfiguration.PluginMarketplaces]: ['microsoft/plugins'],
 			[ChatConfiguration.ExtraMarketplaces]: {
-				managed: '{"source":"microsoft/plugins","autoUpdate":true}',
-			},
+				managed: '{"source":"microsoft/plugins","autoUpdate":true}'
+			}
 		});
 		const refs = parseMarketplaceReferences(readConfiguredMarketplaces(configService as unknown as IConfigurationService).effectiveValues);
 		assert.strictEqual(refs.length, 1);
@@ -470,22 +520,25 @@ suite('PluginMarketplaceService', () => {
 		const configService = new TestConfigurationService({
 			[ChatConfiguration.PluginMarketplaces]: ['https://example.com/team/catalog.git'],
 			[ChatConfiguration.ExtraMarketplaces]: {
-				managed: '{"source":"https://example.com/Team/Catalog.git","autoUpdate":true}',
-			},
+				managed: '{"source":"https://example.com/Team/Catalog.git","autoUpdate":true}'
+			}
 		});
 		const refs = parseMarketplaceReferences(readConfiguredMarketplaces(configService).effectiveValues);
-		assert.deepStrictEqual(refs.map(reference => ({
-			url: reference.cloneUrl,
-			autoUpdate: reference.autoUpdate,
-		})), [
-			{ url: 'https://example.com/team/catalog.git', autoUpdate: undefined },
-			{ url: 'https://example.com/Team/Catalog.git', autoUpdate: true },
-		]);
+		assert.deepStrictEqual(
+			refs.map(reference => ({
+				url: reference.cloneUrl,
+				autoUpdate: reference.autoUpdate
+			})),
+			[
+				{ url: 'https://example.com/team/catalog.git', autoUpdate: undefined },
+				{ url: 'https://example.com/Team/Catalog.git', autoUpdate: true }
+			]
+		);
 	});
 
 	test('extraKnownMarketplacesToConfigDict: github source with ref appends #ref', () => {
 		const dict = extraKnownMarketplacesToConfigDict([
-			{ name: 'team-kit-beta', source: { source: 'github', repo: 'microsoft/vscode-team-kit', ref: 'beta' } },
+			{ name: 'team-kit-beta', source: { source: 'github', repo: 'microsoft/vscode-team-kit', ref: 'beta' } }
 		]);
 		assert.deepStrictEqual(dict, { 'team-kit-beta': 'microsoft/vscode-team-kit#beta' });
 	});
@@ -493,11 +546,11 @@ suite('PluginMarketplaceService', () => {
 	test('extraKnownMarketplacesToConfigDict: git source becomes raw URL (with optional #ref)', () => {
 		const dict = extraKnownMarketplacesToConfigDict([
 			{ name: 'acme-internal', source: { source: 'git', url: 'https://plugins.internal.acme.com' } },
-			{ name: 'acme-tagged', source: { source: 'git', url: 'https://git.acme.com/plugins.git', ref: 'v1' } },
+			{ name: 'acme-tagged', source: { source: 'git', url: 'https://git.acme.com/plugins.git', ref: 'v1' } }
 		]);
 		assert.deepStrictEqual(dict, {
 			'acme-internal': 'https://plugins.internal.acme.com',
-			'acme-tagged': 'https://git.acme.com/plugins.git#v1',
+			'acme-tagged': 'https://git.acme.com/plugins.git#v1'
 		});
 	});
 
@@ -513,7 +566,7 @@ suite('PluginMarketplaceService', () => {
 		const policyEntries = [
 			{ name: 'acme-internal', source: { source: 'git' as const, url: 'https://plugins.internal.acme.com' } },
 			{ name: 'acme-public', source: { source: 'git' as const, url: 'https://copilot-plugins.acme.io' } },
-			{ name: 'vscode-team-kit', source: { source: 'github' as const, repo: 'microsoft/vscode-team-kit' } },
+			{ name: 'vscode-team-kit', source: { source: 'github' as const, repo: 'microsoft/vscode-team-kit' } }
 		];
 
 		const dict = extraKnownMarketplacesToConfigDict(policyEntries);
@@ -523,7 +576,7 @@ suite('PluginMarketplaceService', () => {
 		const roundTripped = JSON.parse(JSON.stringify(dict));
 
 		const configService = new TestConfigurationService({
-			[ChatConfiguration.ExtraMarketplaces]: roundTripped,
+			[ChatConfiguration.ExtraMarketplaces]: roundTripped
 		});
 		const { extraValues } = readConfiguredMarketplaces(configService as unknown as IConfigurationService);
 		const refs = parseMarketplaceReferences(extraValues);
@@ -532,7 +585,7 @@ suite('PluginMarketplaceService', () => {
 		assert.deepStrictEqual(
 			refs.map(r => r.displayLabel),
 			['acme-internal', 'acme-public', 'vscode-team-kit'],
-			'displayLabel must equal the policy `name` so enabledPlugins["plugin@<name>"] keys resolve',
+			'displayLabel must equal the policy `name` so enabledPlugins["plugin@<name>"] keys resolve'
 		);
 		assert.strictEqual(refs[0].kind, MarketplaceReferenceKind.GitUri);
 		assert.strictEqual(refs[1].kind, MarketplaceReferenceKind.GitUri);
@@ -549,10 +602,7 @@ suite('PluginMarketplaceService', () => {
 	});
 
 	test('deduplicates Azure DevOps URLs with and without .git suffix', () => {
-		const parsed = parseMarketplaceReferences([
-			'https://dev.azure.com/org/project/_git/repo',
-			'https://dev.azure.com/org/project/_git/repo.git',
-		]);
+		const parsed = parseMarketplaceReferences(['https://dev.azure.com/org/project/_git/repo', 'https://dev.azure.com/org/project/_git/repo.git']);
 		assert.strictEqual(parsed.length, 1);
 		assert.strictEqual(parsed[0].canonicalId, 'git:dev.azure.com/org/project/_git/repo.git');
 	});
@@ -580,7 +630,7 @@ suite('PluginMarketplaceService', () => {
 			'microsoft/vscode-team-kit',
 			'https://github.com/microsoft/vscode-team-kit.git',
 			'https://github.com/microsoft/vscode-team-kit',
-			'git@github.com:microsoft/vscode-team-kit.git',
+			'git@github.com:microsoft/vscode-team-kit.git'
 		]);
 		assert.strictEqual(deduped.length, 1);
 	});
@@ -599,11 +649,7 @@ suite('PluginMarketplaceService', () => {
 	test('deduplicates github.com URI, SSH, and shorthand to the same canonical id', () => {
 		// All three forms refer to the same marketplace, so policy trust
 		// comparisons (which match by canonicalId) must collapse them.
-		const parsed = parseMarketplaceReferences([
-			'microsoft/vscode',
-			'https://github.com/microsoft/vscode.git',
-			'git@github.com:microsoft/vscode.git',
-		]);
+		const parsed = parseMarketplaceReferences(['microsoft/vscode', 'https://github.com/microsoft/vscode.git', 'git@github.com:microsoft/vscode.git']);
 
 		assert.strictEqual(parsed.length, 1);
 		assert.strictEqual(parsed[0].canonicalId, 'github:microsoft/vscode');
@@ -618,7 +664,7 @@ suite('PluginMarketplaceService', () => {
 	test('parseMarketplaceReferences accepts policy-shape objects and uses name as displayLabel', () => {
 		const parsed = parseMarketplaceReferences([
 			{ name: 'vscode-team-kit', source: { source: 'github', repo: 'microsoft/vscode-team-kit' } },
-			{ name: 'acme-public', source: { source: 'git', url: 'https://copilot-plugins.acme.io', ref: 'main' } },
+			{ name: 'acme-public', source: { source: 'git', url: 'https://copilot-plugins.acme.io', ref: 'main' } }
 		]);
 		assert.strictEqual(parsed.length, 2);
 		assert.strictEqual(parsed[0].displayLabel, 'vscode-team-kit');
@@ -631,15 +677,15 @@ suite('PluginMarketplaceService', () => {
 		const parsed = parseMarketplaceReferences([
 			'microsoft/vscode#main',
 			'microsoft/vscode#marketplace',
-			'https://github.com/microsoft/vscode.git#marketplace',
+			'https://github.com/microsoft/vscode.git#marketplace'
 		]);
 
 		// `https://github.com/...#marketplace` collapses with the shorthand
 		// (same canonical id), so we expect 2 distinct refs not 3.
-		assert.deepStrictEqual(parsed.map(r => r.canonicalId), [
-			'github:microsoft/vscode#main',
-			'github:microsoft/vscode#marketplace',
-		]);
+		assert.deepStrictEqual(
+			parsed.map(r => r.canonicalId),
+			['github:microsoft/vscode#main', 'github:microsoft/vscode#marketplace']
+		);
 	});
 });
 
@@ -650,7 +696,7 @@ suite('PluginMarketplaceService - GitHub marketplace refs', () => {
 		{ path: 'marketplace.json', type: MarketplaceType.OpenPlugin },
 		{ path: '.plugin/marketplace.json', type: MarketplaceType.OpenPlugin },
 		{ path: '.github/plugin/marketplace.json', type: MarketplaceType.Copilot },
-		{ path: '.claude-plugin/marketplace.json', type: MarketplaceType.Claude },
+		{ path: '.claude-plugin/marketplace.json', type: MarketplaceType.Claude }
 	];
 
 	teardown(() => sinon.restore());
@@ -660,10 +706,13 @@ suite('PluginMarketplaceService - GitHub marketplace refs', () => {
 		const files = new Map<string, string>();
 		const ensureRepository = sinon.stub().resolves(repoDir);
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.PluginMarketplaces]: marketplaces,
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.PluginMarketplaces]: marketplaces,
+				[ChatConfiguration.PluginsEnabled]: true
+			})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') });
 		const fileService = {
 			readFile: async (resource: URI) => {
@@ -672,25 +721,36 @@ suite('PluginMarketplaceService - GitHub marketplace refs', () => {
 					throw new FileOperationError('File not found', FileOperationResult.FILE_NOT_FOUND);
 				}
 				const value = VSBuffer.fromString(text);
-				return { resource, name: basename(resource), value, size: value.byteLength, mtime: 0, ctime: 0, etag: '', readonly: false, locked: false, executable: false };
+				return {
+					resource,
+					name: basename(resource),
+					value,
+					size: value.byteLength,
+					mtime: 0,
+					ctime: 0,
+					etag: '',
+					readonly: false,
+					locked: false,
+					executable: false
+				};
 			},
-			createWatcher: () => ({ onDidChange: Event.None, dispose: () => { } }),
+			createWatcher: () => ({ onDidChange: Event.None, dispose: () => {} })
 		};
 		instantiationService.stub(IFileService, fileService);
 		instantiationService.stub(IAgentPluginRepositoryService, {
 			agentPluginsHome: URI.file('/agent-plugins'),
-			ensureRepository,
+			ensureRepository
 		});
 		instantiationService.stub(ILogService, new NullLogService());
 		const gitHubService = stubGitHubService(instantiationService, store, fetch);
 		instantiationService.stub(IStorageService, storageService);
 		instantiationService.stub(IWorkspacePluginSettingsService, {
 			extraMarketplaces: observableValue('test.extraMarketplaces', []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		});
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		});
 		instantiationService.stub(IExtensionsWorkbenchService, { getAutoUpdateValue: () => 'off' });
 		stubMarketplaceServices(instantiationService);
@@ -702,42 +762,50 @@ suite('PluginMarketplaceService - GitHub marketplace refs', () => {
 		const catalogs = definitions.map((definition, index) => ({
 			...definition,
 			repo: `owner/catalog${index}`,
-			ref: index % 2 ? 'release/marketplace' : undefined,
+			ref: index % 2 ? 'release/marketplace' : undefined
 		}));
 		const requests: Request[] = [];
-		const { service, ensureRepository } = createService(async (input, init) => {
-			const request = new Request(input, init);
-			requests.push(request);
-			const catalog = catalogs.find(catalog => request.url.includes(`/${catalog.repo}/`))!;
-			if (request.url.includes('/commits/')) {
-				return new Response(commit);
-			}
-			const definitionIndex = definitions.findIndex(definition => request.url.endsWith(`/${commit}/${definition.path}`));
-			if (definitionIndex < catalogs.indexOf(catalog)) {
-				return new Response('', { status: 404 });
-			}
-			return new Response(JSON.stringify({ plugins: [{ name: catalog.repo, source: './plugin' }] }));
-		}, catalogs.map(catalog => `${catalog.repo}${catalog.ref ? `#${catalog.ref}` : ''}`));
+		const { service, ensureRepository } = createService(
+			async (input, init) => {
+				const request = new Request(input, init);
+				requests.push(request);
+				const catalog = catalogs.find(catalog => request.url.includes(`/${catalog.repo}/`))!;
+				if (request.url.includes('/commits/')) {
+					return new Response(commit);
+				}
+				const definitionIndex = definitions.findIndex(definition => request.url.endsWith(`/${commit}/${definition.path}`));
+				if (definitionIndex < catalogs.indexOf(catalog)) {
+					return new Response('', { status: 404 });
+				}
+				return new Response(JSON.stringify({ plugins: [{ name: catalog.repo, source: './plugin' }] }));
+			},
+			catalogs.map(catalog => `${catalog.repo}${catalog.ref ? `#${catalog.ref}` : ''}`)
+		);
 		const errors: string[] = [];
 		const plugins = await service.fetchMarketplacePlugins(CancellationToken.None, undefined, {
-			onMarketplaceError: (_reference, error) => errors.push(String(error)),
+			onMarketplaceError: (_reference, error) => errors.push(String(error))
 		});
-		assert.deepStrictEqual({
-			plugins: plugins.map(plugin => [plugin.name, plugin.marketplaceType]),
-			requests: catalogs.map(catalog => requests.filter(request => request.url.includes(`/${catalog.repo}/`)).map(request => request.url)),
-			anonymous: requests.every(request => request.headers.get('authorization') === null && request.credentials === 'omit' && request.referrerPolicy === 'no-referrer'),
-			clones: ensureRepository.callCount,
-			errors,
-		}, {
-			plugins: catalogs.map(catalog => [catalog.repo, catalog.type]),
-			requests: catalogs.map((catalog, index) => [
-				`https://api.github.com/repos/${catalog.repo}/commits/${encodeURIComponent(catalog.ref ?? 'main')}`,
-				...definitions.slice(0, index + 1).map(definition => `https://raw.githubusercontent.com/${catalog.repo}/${commit}/${definition.path}`),
-			]),
-			anonymous: true,
-			clones: 0,
-			errors: [],
-		});
+		assert.deepStrictEqual(
+			{
+				plugins: plugins.map(plugin => [plugin.name, plugin.marketplaceType]),
+				requests: catalogs.map(catalog => requests.filter(request => request.url.includes(`/${catalog.repo}/`)).map(request => request.url)),
+				anonymous: requests.every(
+					request => request.headers.get('authorization') === null && request.credentials === 'omit' && request.referrerPolicy === 'no-referrer'
+				),
+				clones: ensureRepository.callCount,
+				errors
+			},
+			{
+				plugins: catalogs.map(catalog => [catalog.repo, catalog.type]),
+				requests: catalogs.map((catalog, index) => [
+					`https://api.github.com/repos/${catalog.repo}/commits/${encodeURIComponent(catalog.ref ?? 'main')}`,
+					...definitions.slice(0, index + 1).map(definition => `https://raw.githubusercontent.com/${catalog.repo}/${commit}/${definition.path}`)
+				]),
+				anonymous: true,
+				clones: 0,
+				errors: []
+			}
+		);
 	});
 
 	test('reuses persisted catalogs but resolves again after refresh and cache expiry', async () => {
@@ -760,23 +828,27 @@ suite('PluginMarketplaceService - GitHub marketplace refs', () => {
 		results.push(await first.service.fetchMarketplacePlugins(CancellationToken.None, undefined, { refresh: true }));
 		clock.tick(8 * 60 * 60 * 1000);
 		results.push(await first.service.fetchMarketplacePlugins(CancellationToken.None));
-		assert.deepStrictEqual({
-			plugins: results.map(plugins => plugins.map(plugin => plugin.name)),
-			revisions: revision,
-			rawPaths: requests.filter(request => request.url.startsWith('https://raw.')).map(request => new URL(request.url).pathname),
-			refValidators: requests.filter(request => request.url.includes('/commits/')).map(request => request.headers.get('if-none-match')),
-		}, {
-			plugins: [['plugin1'], ['plugin1'], ['plugin1'], ['plugin2'], ['plugin3']],
-			revisions: 3,
-			rawPaths: [1, 2, 3].map(revision => `/microsoft/vscode/${String(revision).repeat(40)}/marketplace.json`),
-			refValidators: [null, null, '"ref1"'],
-		});
+		assert.deepStrictEqual(
+			{
+				plugins: results.map(plugins => plugins.map(plugin => plugin.name)),
+				revisions: revision,
+				rawPaths: requests.filter(request => request.url.startsWith('https://raw.')).map(request => new URL(request.url).pathname),
+				refValidators: requests.filter(request => request.url.includes('/commits/')).map(request => request.headers.get('if-none-match'))
+			},
+			{
+				plugins: [['plugin1'], ['plugin1'], ['plugin1'], ['plugin2'], ['plugin3']],
+				revisions: 3,
+				rawPaths: [1, 2, 3].map(revision => `/microsoft/vscode/${String(revision).repeat(40)}/marketplace.json`),
+				refValidators: [null, null, '"ref1"']
+			}
+		);
 	});
 
 	for (const priority of [undefined, 'background'] as const) {
 		test(`forwards ${priority ?? 'default'} priority for both ref resolution and definitions on refresh`, async () => {
-			const { service, gitHubService } = createService(async input =>
-				new Response(String(input).includes('/commits/') ? commit : '{"plugins":[{"name":"plugin"}]}'));
+			const { service, gitHubService } = createService(
+				async input => new Response(String(input).includes('/commits/') ? commit : '{"plugins":[{"name":"plugin"}]}')
+			);
 			const client = store.add(gitHubService.acquireAnonymousClient());
 			sinon.stub(gitHubService, 'acquireAnonymousClient').returns(client);
 			const resolveRef = sinon.spy(client.content, 'resolveRef');
@@ -784,34 +856,40 @@ suite('PluginMarketplaceService - GitHub marketplace refs', () => {
 
 			const plugins = await service.fetchMarketplacePlugins(CancellationToken.None, undefined, { refresh: true, priority });
 
-			assert.deepStrictEqual({
-				plugins: plugins.map(plugin => plugin.name),
-				ref: resolveRef.args.map(([, , , options]) => ({ priority: options?.priority, noCache: options?.noCache })),
-				definitions: getRawFile.args.map(([, , path, , options]) => ({ path, priority: options?.priority })),
-			}, {
-				plugins: ['plugin'],
-				ref: [{ priority, noCache: true }],
-				definitions: [{ path: 'marketplace.json', priority }],
-			});
+			assert.deepStrictEqual(
+				{
+					plugins: plugins.map(plugin => plugin.name),
+					ref: resolveRef.args.map(([, , , options]) => ({ priority: options?.priority, noCache: options?.noCache })),
+					definitions: getRawFile.args.map(([, , path, , options]) => ({ path, priority: options?.priority }))
+				},
+				{
+					plugins: ['plugin'],
+					ref: [{ priority, noCache: true }],
+					definitions: [{ path: 'marketplace.json', priority }]
+				}
+			);
 		});
 	}
 
 	for (const phase of ['ref', 'definition']) {
-		test(`reports ${phase} HTTP failures without cloning`, () => runWithFakedTimers({}, async () => {
-			const { service, ensureRepository } = createService(async input =>
-				phase === 'definition' && String(input).includes('/commits/')
-					? new Response(commit)
-					: new Response('', { status: 500 }));
-			const errors: string[] = [];
-			const plugins = await service.fetchMarketplacePlugins(CancellationToken.None, undefined, {
-				onMarketplaceError: (_reference, error) => errors.push(error instanceof Error ? error.message : String(error)),
-			});
-			assert.deepStrictEqual({ plugins, clones: ensureRepository.callCount, errors }, {
-				plugins: [],
-				clones: 0,
-				errors: ['Unable to read marketplace \'microsoft/vscode\' (HTTP 500).'],
-			});
-		}));
+		test(`reports ${phase} HTTP failures without cloning`, () =>
+			runWithFakedTimers({}, async () => {
+				const { service, ensureRepository } = createService(async input =>
+					phase === 'definition' && String(input).includes('/commits/') ? new Response(commit) : new Response('', { status: 500 })
+				);
+				const errors: string[] = [];
+				const plugins = await service.fetchMarketplacePlugins(CancellationToken.None, undefined, {
+					onMarketplaceError: (_reference, error) => errors.push(error instanceof Error ? error.message : String(error))
+				});
+				assert.deepStrictEqual(
+					{ plugins, clones: ensureRepository.callCount, errors },
+					{
+						plugins: [],
+						clones: 0,
+						errors: [`Unable to read marketplace 'microsoft/vscode' (HTTP 500).`]
+					}
+				);
+			}));
 
 		test(`cancels ${phase} reads and releases the client without cloning`, async () => {
 			const started = new DeferredPromise<CancellationToken>();
@@ -829,27 +907,30 @@ suite('PluginMarketplaceService - GitHub marketplace refs', () => {
 			const cts = store.add(new CancellationTokenSource());
 			const errors: unknown[] = [];
 			const pending = service.fetchMarketplacePlugins(cts.token, undefined, {
-				onMarketplaceError: (_reference, error) => errors.push(error),
+				onMarketplaceError: (_reference, error) => errors.push(error)
 			});
 			const cancellationToken = await started.p;
 			const dispose = sinon.spy(acquisitions.firstCall.returnValue, 'dispose');
 			cts.cancel();
 			await response.complete(new Response(phase === 'ref' ? commit : '{"plugins":[]}'));
-			assert.deepStrictEqual({
-				plugins: await pending,
-				aborted: cancellationToken.isCancellationRequested,
-				disposals: dispose.callCount,
-				clones: ensureRepository.callCount,
-				errors,
-			}, { plugins: [], aborted: true, disposals: 1, clones: 0, errors: [] });
+			assert.deepStrictEqual(
+				{
+					plugins: await pending,
+					aborted: cancellationToken.isCancellationRequested,
+					disposals: dispose.callCount,
+					clones: ensureRepository.callCount,
+					errors
+				},
+				{ plugins: [], aborted: true, disposals: 1, clones: 0, errors: [] }
+			);
 		});
 	}
 
 	test('falls back to cloning a private repository and invalidates its public catalog on refresh', async () => {
 		let privateRepo = false;
-		const { service, ensureRepository, files, repoDir } = createService(async input => privateRepo
-			? new Response('', { status: 404 })
-			: new Response(String(input).includes('/commits/') ? commit : '{"plugins":[{"name":"public"}]}'));
+		const { service, ensureRepository, files, repoDir } = createService(async input =>
+			privateRepo ? new Response('', { status: 404 }) : new Response(String(input).includes('/commits/') ? commit : '{"plugins":[{"name":"public"}]}')
+		);
 		files.set(joinPath(repoDir, 'marketplace.json').path, '{"plugins":[{"name":"private"}]}');
 		const errors: unknown[] = [];
 		const options = { onMarketplaceError: (_reference: IMarketplaceReference, error: unknown) => errors.push(error) };
@@ -857,43 +938,53 @@ suite('PluginMarketplaceService - GitHub marketplace refs', () => {
 		privateRepo = true;
 		results.push(await service.fetchMarketplacePlugins(CancellationToken.None, undefined, { ...options, refresh: true }));
 		results.push(await service.fetchMarketplacePlugins(CancellationToken.None, undefined, options));
-		assert.deepStrictEqual({
-			plugins: results.map(plugins => plugins.map(plugin => plugin.name)),
-			cloneRefresh: ensureRepository.args.map(([, options]) => options.refreshIfOlderThanMs),
-			errors,
-		}, {
-			plugins: [['public'], ['private'], ['private']],
-			cloneRefresh: [0, 8 * 60 * 60 * 1000],
-			errors: [],
-		});
+		assert.deepStrictEqual(
+			{
+				plugins: results.map(plugins => plugins.map(plugin => plugin.name)),
+				cloneRefresh: ensureRepository.args.map(([, options]) => options.refreshIfOlderThanMs),
+				errors
+			},
+			{
+				plugins: [['public'], ['private'], ['private']],
+				cloneRefresh: [0, 8 * 60 * 60 * 1000],
+				errors: []
+			}
+		);
 	});
 
 	test('reports an unreadable cloned marketplace rather than a successful empty catalog', async () => {
-		const { service, fileService } = createService(async input => new Response(String(input).includes('/commits/') ? commit : '', {
-			status: String(input).includes('/commits/') ? 200 : 404,
-		}));
+		const { service, fileService } = createService(
+			async input =>
+				new Response(String(input).includes('/commits/') ? commit : '', {
+					status: String(input).includes('/commits/') ? 200 : 404
+				})
+		);
 		sinon.stub(fileService, 'readFile').rejects(new Error('Permission denied'));
 		const errors: string[] = [];
 		const plugins = await service.fetchMarketplacePlugins(CancellationToken.None, undefined, {
-			onMarketplaceError: (_reference, error) => errors.push(error instanceof Error ? error.message : String(error)),
+			onMarketplaceError: (_reference, error) => errors.push(error instanceof Error ? error.message : String(error))
 		});
 		assert.deepStrictEqual({ plugins, errors }, { plugins: [], errors: ['Permission denied'] });
 	});
 
 	test('a cancelled fetch does not clear the last fetched plugins', async () => {
-		const { service, gitHubService, ensureRepository } = createService(async input =>
-			new Response(String(input).includes('/commits/') ? commit : '{"plugins":[{"name":"cached"}]}'));
+		const { service, gitHubService, ensureRepository } = createService(
+			async input => new Response(String(input).includes('/commits/') ? commit : '{"plugins":[{"name":"cached"}]}')
+		);
 		await service.fetchMarketplacePlugins(CancellationToken.None);
 		const seeded = service.lastFetchedPlugins.get();
 		const acquisitions = sinon.spy(gitHubService, 'acquireAnonymousClient');
 		const cts = store.add(new CancellationTokenSource());
 		cts.cancel();
 		await service.fetchMarketplacePlugins(cts.token, undefined, { refresh: true });
-		assert.deepStrictEqual({
-			plugins: service.lastFetchedPlugins.get(),
-			acquisitions: acquisitions.callCount,
-			clones: ensureRepository.callCount,
-		}, { plugins: seeded, acquisitions: 0, clones: 0 });
+		assert.deepStrictEqual(
+			{
+				plugins: service.lastFetchedPlugins.get(),
+				acquisitions: acquisitions.callCount,
+				clones: ensureRepository.callCount
+			},
+			{ plugins: seeded, acquisitions: 0, clones: 0 }
+		);
 	});
 
 	for (const size of [1024 * 1024, 1024 * 1024 + 1]) {
@@ -910,14 +1001,17 @@ suite('PluginMarketplaceService - GitHub marketplace refs', () => {
 			});
 			const errors: string[] = [];
 			const plugins = await service.fetchMarketplacePlugins(CancellationToken.None, undefined, {
-				onMarketplaceError: (_reference, error) => errors.push(error instanceof Error ? error.message : String(error)),
+				onMarketplaceError: (_reference, error) => errors.push(error instanceof Error ? error.message : String(error))
 			});
-			assert.deepStrictEqual({ plugins: plugins.map(plugin => plugin.name), paths, clones: ensureRepository.callCount, errors }, {
-				plugins: size === 1024 * 1024 ? ['large'] : [],
-				paths: [`/microsoft/vscode/${commit}/marketplace.json`],
-				clones: 0,
-				errors: size === 1024 * 1024 ? [] : ['Unable to read marketplace \'microsoft/vscode\': the GitHub response exceeds the size limit.'],
-			});
+			assert.deepStrictEqual(
+				{ plugins: plugins.map(plugin => plugin.name), paths, clones: ensureRepository.callCount, errors },
+				{
+					plugins: size === 1024 * 1024 ? ['large'] : [],
+					paths: [`/microsoft/vscode/${commit}/marketplace.json`],
+					clones: 0,
+					errors: size === 1024 * 1024 ? [] : [`Unable to read marketplace 'microsoft/vscode': the GitHub response exceeds the size limit.`]
+				}
+			);
 		});
 	}
 });
@@ -941,16 +1035,19 @@ suite('PluginMarketplaceService - Agent Plugin direct install probes', () => {
 		}
 
 		createWatcher(): IFileSystemWatcher {
-			return { onDidChange: Event.None, dispose: () => { } };
+			return { onDidChange: Event.None, dispose: () => {} };
 		}
 	}
 
 	function createService(fileService: ProbeFileService): PluginMarketplaceService {
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.PluginMarketplaces]: [],
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.PluginMarketplaces]: [],
+				[ChatConfiguration.PluginsEnabled]: true
+			})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') } as Partial<IEnvironmentService> as IEnvironmentService);
 		instantiationService.stub(IFileService, fileService as unknown as IFileService);
 		instantiationService.stub(IAgentPluginRepositoryService, { agentPluginsHome: URI.file('/agent-plugins') } as unknown as IAgentPluginRepositoryService);
@@ -959,66 +1056,83 @@ suite('PluginMarketplaceService - Agent Plugin direct install probes', () => {
 		instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 		instantiationService.stub(IWorkspacePluginSettingsService, {
 			extraMarketplaces: observableValue('test.extraMarketplaces', []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		} as Partial<IWorkspacePluginSettingsService> as IWorkspacePluginSettingsService);
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		} as Partial<IWorkspaceTrustManagementService> as IWorkspaceTrustManagementService);
 		instantiationService.stub(IExtensionsWorkbenchService, {
-			getAutoUpdateValue: () => 'off',
+			getAutoUpdateValue: () => 'off'
 		} as Partial<IExtensionsWorkbenchService> as IExtensionsWorkbenchService);
 		stubMarketplaceServices(instantiationService);
 		return store.add(instantiationService.createInstance(PluginMarketplaceService));
 	}
 
 	function seedCompatibleManifest(fileService: ProbeFileService, repoDir: URI): void {
-		fileService.files.set(joinPath(repoDir, 'plugin.json').toString(), JSON.stringify({
-			$schema: AGENT_PLUGIN_SCHEMA.replace('/1.0.0/', '/1.0.1/'),
-			name: 'compatible-plugin',
-		}));
+		fileService.files.set(
+			joinPath(repoDir, 'plugin.json').toString(),
+			JSON.stringify({
+				$schema: AGENT_PLUGIN_SCHEMA.replace('/1.0.0/', '/1.0.1/'),
+				name: 'compatible-plugin'
+			})
+		);
 	}
 
 	test('skips invalid Git entries without hiding valid marketplace plugins', async () => {
 		const fileService = new ProbeFileService();
 		const repoDir = URI.file('/repos/catalog');
-		fileService.files.set(joinPath(repoDir, 'marketplace.json').toString(), JSON.stringify({
-			name: 'catalog-sdk-name',
-			plugins: [
-				{ name: 'invalid-github', source: { source: 'github', repo: 'owner/..' } },
-				{ name: 'invalid-url', source: { source: 'url', url: 'https://example.com/a/../b.git' } },
-				{ name: 'valid', source: { source: 'github', repo: 'owner/plugin' } },
-			],
-		}));
+		fileService.files.set(
+			joinPath(repoDir, 'marketplace.json').toString(),
+			JSON.stringify({
+				name: 'catalog-sdk-name',
+				plugins: [
+					{ name: 'invalid-github', source: { source: 'github', repo: 'owner/..' } },
+					{ name: 'invalid-url', source: { source: 'url', url: 'https://example.com/a/../b.git' } },
+					{ name: 'valid', source: { source: 'github', repo: 'owner/plugin' } }
+				]
+			})
+		);
 		const service = createService(fileService);
 		const plugins = await service.readPluginsFromDirectory(repoDir, parseMarketplaceReference('owner/catalog')!);
-		assert.deepStrictEqual(plugins.map(plugin => ({ name: plugin.name, marketplaceName: plugin.marketplaceName })), [
-			{ name: 'valid', marketplaceName: 'catalog-sdk-name' },
-		]);
+		assert.deepStrictEqual(
+			plugins.map(plugin => ({ name: plugin.name, marketplaceName: plugin.marketplaceName })),
+			[{ name: 'valid', marketplaceName: 'catalog-sdk-name' }]
+		);
 	});
 
 	test('retains archive entries so installation can report the unsupported source', async () => {
 		const fileService = new ProbeFileService();
 		const repoDir = URI.file('/repos/catalog');
-		fileService.files.set(joinPath(repoDir, 'marketplace.json').toString(), JSON.stringify({
-			name: 'catalog',
-			plugins: [
-				{ name: 'archive-plugin', source: { source: 'archive', url: 'https://example.com/plugin.zip', sha256: 'a'.repeat(64) } },
-				{ name: 'git-plugin', source: { source: 'github', repo: 'owner/plugin' } },
-			],
-		}));
+		fileService.files.set(
+			joinPath(repoDir, 'marketplace.json').toString(),
+			JSON.stringify({
+				name: 'catalog',
+				plugins: [
+					{ name: 'archive-plugin', source: { source: 'archive', url: 'https://example.com/plugin.zip', sha256: 'a'.repeat(64) } },
+					{ name: 'git-plugin', source: { source: 'github', repo: 'owner/plugin' } }
+				]
+			})
+		);
 		const service = createService(fileService);
 
 		const plugins = await service.readPluginsFromDirectory(repoDir, parseMarketplaceReference('owner/catalog')!);
 
-		assert.deepStrictEqual(plugins.map(plugin => ({
-			name: plugin.name,
-			sourceDescriptor: plugin.sourceDescriptor,
-			readmeUri: plugin.readmeUri?.toString(),
-		})), [
-			{ name: 'archive-plugin', sourceDescriptor: { kind: PluginSourceKind.Archive }, readmeUri: undefined },
-			{ name: 'git-plugin', sourceDescriptor: { kind: PluginSourceKind.GitHub, repo: 'owner/plugin', ref: undefined, sha: undefined, path: undefined }, readmeUri: 'https://github.com/owner/plugin/blob/main/README.md' },
-		]);
+		assert.deepStrictEqual(
+			plugins.map(plugin => ({
+				name: plugin.name,
+				sourceDescriptor: plugin.sourceDescriptor,
+				readmeUri: plugin.readmeUri?.toString()
+			})),
+			[
+				{ name: 'archive-plugin', sourceDescriptor: { kind: PluginSourceKind.Archive }, readmeUri: undefined },
+				{
+					name: 'git-plugin',
+					sourceDescriptor: { kind: PluginSourceKind.GitHub, repo: 'owner/plugin', ref: undefined, sha: undefined, path: undefined },
+					readmeUri: 'https://github.com/owner/plugin/blob/main/README.md'
+				}
+			]
+		);
 	});
 
 	test('reads a Git direct-source manifest with a compatible schema revision', async () => {
@@ -1034,7 +1148,7 @@ suite('PluginMarketplaceService - Agent Plugin direct install probes', () => {
 
 	for (const [source, descriptor] of [
 		['owner/compatible#feature/beta', { kind: PluginSourceKind.GitHub, repo: 'owner/compatible', ref: 'feature/beta' }],
-		['https://example.com/compatible.git#release/v1', { kind: PluginSourceKind.GitUrl, url: 'https://example.com/compatible.git', ref: 'release/v1' }],
+		['https://example.com/compatible.git#release/v1', { kind: PluginSourceKind.GitUrl, url: 'https://example.com/compatible.git', ref: 'release/v1' }]
 	] as const) {
 		test(`retains the revision in a standalone plugin descriptor: ${source}`, async () => {
 			const fileService = new ProbeFileService();
@@ -1066,11 +1180,14 @@ suite('PluginMarketplaceService - getMarketplacePluginMetadata', () => {
 	function createService(autoUpdate: AutoUpdateConfigurationValue = 'on', extraMarketplaces: Record<string, unknown> = {}): PluginMarketplaceService {
 		const instantiationService = store.add(new TestInstantiationService());
 
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.PluginMarketplaces]: ['microsoft/plugins'],
-			[ChatConfiguration.ExtraMarketplaces]: extraMarketplaces,
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.PluginMarketplaces]: ['microsoft/plugins'],
+				[ChatConfiguration.ExtraMarketplaces]: extraMarketplaces,
+				[ChatConfiguration.PluginsEnabled]: true
+			})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') } as Partial<IEnvironmentService> as IEnvironmentService);
 		instantiationService.stub(IFileService, {} as unknown as IFileService);
 		instantiationService.stub(IAgentPluginRepositoryService, { agentPluginsHome: URI.file('/agent-plugins') } as unknown as IAgentPluginRepositoryService);
@@ -1079,14 +1196,14 @@ suite('PluginMarketplaceService - getMarketplacePluginMetadata', () => {
 		instantiationService.stub(IStorageService, store.add(new InMemoryStorageService()));
 		instantiationService.stub(IWorkspacePluginSettingsService, {
 			extraMarketplaces: observableValue('test.extraMarketplaces', []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		} as Partial<IWorkspacePluginSettingsService> as IWorkspacePluginSettingsService);
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		} as Partial<IWorkspaceTrustManagementService> as IWorkspaceTrustManagementService);
 		instantiationService.stub(IExtensionsWorkbenchService, {
-			getAutoUpdateValue: () => autoUpdate,
+			getAutoUpdateValue: () => autoUpdate
 		} as Partial<IExtensionsWorkbenchService> as IExtensionsWorkbenchService);
 		stubMarketplaceServices(instantiationService);
 
@@ -1104,7 +1221,7 @@ suite('PluginMarketplaceService - getMarketplacePluginMetadata', () => {
 			sourceDescriptor: { kind: PluginSourceKind.RelativePath, path: 'plugins/my-plugin' } as const,
 			marketplace: marketplaceRef.displayLabel,
 			marketplaceReference: marketplaceRef,
-			marketplaceType: MarketplaceType.Copilot,
+			marketplaceType: MarketplaceType.Copilot
 		};
 
 		service.addInstalledPlugin(pluginUri, plugin);
@@ -1129,20 +1246,23 @@ suite('PluginMarketplaceService - getMarketplacePluginMetadata', () => {
 		const service = createService('off', {
 			always: '{"source":"microsoft/always","autoUpdate":true}',
 			never: '{"source":"microsoft/never","autoUpdate":false}',
-			inherited: 'microsoft/inherited',
+			inherited: 'microsoft/inherited'
 		});
 
-		assert.deepStrictEqual({
-			always: service.isMarketplaceAutoUpdateEnabled(parseMarketplaceReference('https://github.com/microsoft/always.git')!),
-			never: service.isMarketplaceAutoUpdateEnabled(parseMarketplaceReference('microsoft/never')!),
-			inherited: service.isMarketplaceAutoUpdateEnabled(parseMarketplaceReference('microsoft/inherited')!),
-			unmanaged: service.isMarketplaceAutoUpdateEnabled(parseMarketplaceReference('microsoft/unmanaged')!),
-		}, {
-			always: true,
-			never: false,
-			inherited: false,
-			unmanaged: false,
-		});
+		assert.deepStrictEqual(
+			{
+				always: service.isMarketplaceAutoUpdateEnabled(parseMarketplaceReference('https://github.com/microsoft/always.git')!),
+				never: service.isMarketplaceAutoUpdateEnabled(parseMarketplaceReference('microsoft/never')!),
+				inherited: service.isMarketplaceAutoUpdateEnabled(parseMarketplaceReference('microsoft/inherited')!),
+				unmanaged: service.isMarketplaceAutoUpdateEnabled(parseMarketplaceReference('microsoft/unmanaged')!)
+			},
+			{
+				always: true,
+				never: false,
+				inherited: false,
+				unmanaged: false
+			}
+		);
 	});
 });
 
@@ -1160,7 +1280,7 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 			sourceDescriptor: { kind: PluginSourceKind.RelativePath, path: source } as const,
 			marketplace: reference.displayLabel,
 			marketplaceReference: reference,
-			marketplaceType: MarketplaceType.Copilot,
+			marketplaceType: MarketplaceType.Copilot
 		};
 	}
 
@@ -1173,29 +1293,33 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 	}): PluginMarketplaceService {
 		const instantiationService = store.add(new TestInstantiationService());
 
-		instantiationService.stub(IConfigurationService, options?.configurationService ?? new TestConfigurationService({
-			[ChatConfiguration.PluginMarketplaces]: ['microsoft/plugins'],
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			options?.configurationService ??
+				new TestConfigurationService({
+					[ChatConfiguration.PluginMarketplaces]: ['microsoft/plugins'],
+					[ChatConfiguration.PluginsEnabled]: true
+				})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') } as Partial<IEnvironmentService> as IEnvironmentService);
 		instantiationService.stub(IFileService, {} as unknown as IFileService);
 		instantiationService.stub(IAgentPluginRepositoryService, {
 			agentPluginsHome: URI.file('/agent-plugins'),
-			...options?.pluginRepositoryService,
+			...options?.pluginRepositoryService
 		} as IAgentPluginRepositoryService);
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.stub(IWorkbenchGitHubService, {});
 		instantiationService.stub(IStorageService, options?.storageService ?? store.add(new InMemoryStorageService()));
 		instantiationService.stub(IWorkspacePluginSettingsService, {
 			extraMarketplaces: observableValue('test.extraMarketplaces', []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		} as Partial<IWorkspacePluginSettingsService> as IWorkspacePluginSettingsService);
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		} as Partial<IWorkspaceTrustManagementService> as IWorkspaceTrustManagementService);
 		instantiationService.stub(IExtensionsWorkbenchService, {
-			getAutoUpdateValue: () => 'on',
+			getAutoUpdateValue: () => 'on'
 		} as Partial<IExtensionsWorkbenchService> as IExtensionsWorkbenchService);
 		stubMarketplaceServices(instantiationService, options?.meteredConnectionService);
 		if (options?.managedSettingsService) {
@@ -1215,15 +1339,23 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 		const upper = parseMarketplaceReference('https://example.com/Team/Catalog.git')!;
 		const lower = parseMarketplaceReference('https://example.com/team/catalog.git')!;
 		const github = parseMarketplaceReference('Microsoft/VSCode')!;
-		storageService.store('chat.plugins.trustedMarketplaces.v1', JSON.stringify([lower.canonicalId, github.canonicalId]), StorageScope.APPLICATION, StorageTarget.MACHINE);
+		storageService.store(
+			'chat.plugins.trustedMarketplaces.v1',
+			JSON.stringify([lower.canonicalId, github.canonicalId]),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 		const service = createService({ storageService });
 		const before = [upper, lower, github].map(reference => service.isMarketplaceTrusted(reference));
 		service.trustMarketplace(upper);
 		const restarted = createService({ storageService });
-		assert.deepStrictEqual({
-			before,
-			after: [upper, lower, github].map(reference => restarted.isMarketplaceTrusted(reference)),
-		}, { before: [false, false, true], after: [true, false, true] });
+		assert.deepStrictEqual(
+			{
+				before,
+				after: [upper, lower, github].map(reference => restarted.isMarketplaceTrusted(reference))
+			},
+			{ before: [false, false, true], after: [true, false, true] }
+		);
 	});
 
 	for (const staleValue of [[], [{ source: 'github', repo: 'other/catalog' }]]) {
@@ -1232,7 +1364,7 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 				[ChatConfiguration.PluginsEnabled]: true,
 				[ChatConfiguration.PluginMarketplaces]: ['user/catalog'],
 				[ChatConfiguration.ExtraMarketplaces]: { managed: 'enterprise/catalog' },
-				'chat.plugins.strictMarketplaces': staleValue,
+				'chat.plugins.strictMarketplaces': staleValue
 			});
 			const managedSettingsService = store.add(new TestManagedSettingsService());
 			const service = createService({ configurationService, managedSettingsService });
@@ -1241,7 +1373,7 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 			const snapshot = () => ({
 				active: service.isStrictMarketplacePolicyActive(),
 				references: service.getMarketplaceReferences().map(reference => reference.canonicalId),
-				managedTrusted: service.isMarketplaceTrusted(managed),
+				managedTrusted: service.isMarketplaceTrusted(managed)
 			});
 			const unrestricted = snapshot();
 			managedSettingsService.setAllowlist([{ source: 'github', repo: 'user/catalog' }]);
@@ -1251,13 +1383,16 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 			managedSettingsService.setAllowlist([]);
 			const lockdown = snapshot();
 			managedSettingsService.setAllowlist(undefined);
-			assert.deepStrictEqual({ unrestricted, restricted, managedOnly, lockdown, restored: snapshot() }, {
-				unrestricted: { active: false, references: ['github:user/catalog', 'github:enterprise/catalog'], managedTrusted: true },
-				restricted: { active: true, references: ['github:user/catalog'], managedTrusted: false },
-				managedOnly: { active: true, references: ['github:enterprise/catalog'], managedTrusted: true },
-				lockdown: { active: true, references: [], managedTrusted: false },
-				restored: unrestricted,
-			});
+			assert.deepStrictEqual(
+				{ unrestricted, restricted, managedOnly, lockdown, restored: snapshot() },
+				{
+					unrestricted: { active: false, references: ['github:user/catalog', 'github:enterprise/catalog'], managedTrusted: true },
+					restricted: { active: true, references: ['github:user/catalog'], managedTrusted: false },
+					managedOnly: { active: true, references: ['github:enterprise/catalog'], managedTrusted: true },
+					lockdown: { active: true, references: [], managedTrusted: false },
+					restored: unrestricted
+				}
+			);
 		});
 	}
 
@@ -1275,49 +1410,52 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 			text: 'description',
 			pageSize: 1,
 			marketplaceIds: new Set([marketplaceRef.canonicalId]),
-			marketplaceTypes: new Set([MarketplaceType.Copilot, MarketplaceType.Claude]),
+			marketplaceTypes: new Set([MarketplaceType.Copilot, MarketplaceType.Claude])
 		};
 		const firstPage = await service.queryMarketplacePlugins(query, CancellationToken.None);
 		const secondPage = await service.queryMarketplacePlugins({ ...query, cursor: firstPage.nextCursor }, CancellationToken.None);
-		assert.deepStrictEqual({
-			pages: [firstPage, secondPage].map(page => ({
-				items: page.items.map(plugin => plugin.name),
-				total: page.total,
-				hasMore: !!page.nextCursor,
-				errors: page.errors,
-			})),
-			calls,
-			opaqueCursor: firstPage.nextCursor !== undefined && !Number.isSafeInteger(Number(firstPage.nextCursor)),
-			requestedIds: [...fetch.firstCall.args[1]!],
-		}, {
-			pages: [
-				{ items: ['first'], total: undefined, hasMore: true, errors: [{ marketplace: 'microsoft/plugins', message: 'Unavailable' }] },
-				{ items: ['second'], total: undefined, hasMore: false, errors: [{ marketplace: 'microsoft/plugins', message: 'Unavailable' }] },
-			],
-			calls: 1,
-			opaqueCursor: true,
-			requestedIds: [marketplaceRef.canonicalId],
-		});
+		assert.deepStrictEqual(
+			{
+				pages: [firstPage, secondPage].map(page => ({
+					items: page.items.map(plugin => plugin.name),
+					total: page.total,
+					hasMore: !!page.nextCursor,
+					errors: page.errors
+				})),
+				calls,
+				opaqueCursor: firstPage.nextCursor !== undefined && !Number.isSafeInteger(Number(firstPage.nextCursor)),
+				requestedIds: [...fetch.firstCall.args[1]!]
+			},
+			{
+				pages: [
+					{ items: ['first'], total: undefined, hasMore: true, errors: [{ marketplace: 'microsoft/plugins', message: 'Unavailable' }] },
+					{ items: ['second'], total: undefined, hasMore: false, errors: [{ marketplace: 'microsoft/plugins', message: 'Unavailable' }] }
+				],
+				calls: 1,
+				opaqueCursor: true,
+				requestedIds: [marketplaceRef.canonicalId]
+			}
+		);
 	});
 
 	test('invalidates query continuations when configured marketplaces change', async () => {
 		const configurationService = new TestConfigurationService({
 			[ChatConfiguration.PluginMarketplaces]: ['microsoft/plugins'],
-			[ChatConfiguration.PluginsEnabled]: true,
+			[ChatConfiguration.PluginsEnabled]: true
 		});
 		const service = createService({ configurationService });
 		sinon.stub(service, 'fetchMarketplacePlugins').resolves([makePlugin('first', 'first'), makePlugin('second', 'second')]);
 		const query = {
 			pageSize: 1,
 			marketplaceIds: new Set([marketplaceRef.canonicalId]),
-			marketplaceTypes: new Set([MarketplaceType.Copilot]),
+			marketplaceTypes: new Set([MarketplaceType.Copilot])
 		};
 		const page = await service.queryMarketplacePlugins(query, CancellationToken.None);
 		configurationService.onDidChangeConfigurationEmitter.fire({
 			source: ConfigurationTarget.USER,
 			affectedKeys: new Set([ChatConfiguration.PluginMarketplaces]),
 			change: { keys: [ChatConfiguration.PluginMarketplaces], overrides: [] },
-			affectsConfiguration: key => key === ChatConfiguration.PluginMarketplaces,
+			affectsConfiguration: key => key === ChatConfiguration.PluginMarketplaces
 		} satisfies IConfigurationChangeEvent);
 		await assert.rejects(service.queryMarketplacePlugins({ ...query, cursor: page.nextCursor }, CancellationToken.None), /invalid/);
 	});
@@ -1327,42 +1465,50 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 		sinon.stub(service, 'fetchMarketplacePlugins').resolves([makePlugin('handy-commands', 'handy-commands'), makePlugin('other', 'other')]);
 		const results: Record<string, string[]> = {};
 		for (const text of ['handy commands', 'handy-commands', 'HANDY_commands', 'commands handy']) {
-			const page = await service.queryMarketplacePlugins({
-				text,
-				pageSize: 10,
-				marketplaceIds: new Set([marketplaceRef.canonicalId]),
-				marketplaceTypes: new Set([MarketplaceType.Copilot]),
-			}, CancellationToken.None);
+			const page = await service.queryMarketplacePlugins(
+				{
+					text,
+					pageSize: 10,
+					marketplaceIds: new Set([marketplaceRef.canonicalId]),
+					marketplaceTypes: new Set([MarketplaceType.Copilot])
+				},
+				CancellationToken.None
+			);
 			results[text] = page.items.map(plugin => plugin.name);
 		}
 		assert.deepStrictEqual(results, {
 			'handy commands': ['handy-commands'],
 			'handy-commands': ['handy-commands'],
 			'HANDY_commands': ['handy-commands'],
-			'commands handy': [],
+			'commands handy': []
 		});
 	});
 
 	test('filters unsupported marketplace types before paging and totals', async () => {
 		const service = createService();
-		sinon.stub(service, 'fetchMarketplacePlugins').resolves([
-			{ ...makePlugin('unsupported', 'unsupported'), marketplaceType: 'cursor' as MarketplaceType },
-			makePlugin('supported', 'supported'),
-		]);
-		const page = await service.queryMarketplacePlugins({
-			pageSize: 1,
-			marketplaceIds: new Set([marketplaceRef.canonicalId]),
-			marketplaceTypes: new Set([MarketplaceType.Copilot, MarketplaceType.OpenPlugin]),
-		}, CancellationToken.None);
-		assert.deepStrictEqual({
-			items: page.items.map(plugin => plugin.name),
-			total: page.total,
-			nextCursor: page.nextCursor,
-		}, {
-			items: ['supported'],
-			total: 1,
-			nextCursor: undefined,
-		});
+		sinon
+			.stub(service, 'fetchMarketplacePlugins')
+			.resolves([{ ...makePlugin('unsupported', 'unsupported'), marketplaceType: 'cursor' as MarketplaceType }, makePlugin('supported', 'supported')]);
+		const page = await service.queryMarketplacePlugins(
+			{
+				pageSize: 1,
+				marketplaceIds: new Set([marketplaceRef.canonicalId]),
+				marketplaceTypes: new Set([MarketplaceType.Copilot, MarketplaceType.OpenPlugin])
+			},
+			CancellationToken.None
+		);
+		assert.deepStrictEqual(
+			{
+				items: page.items.map(plugin => plugin.name),
+				total: page.total,
+				nextCursor: page.nextCursor
+			},
+			{
+				items: ['supported'],
+				total: 1,
+				nextCursor: undefined
+			}
+		);
 	});
 
 	test('addInstalledPlugin makes plugin appear in installedPlugins', () => {
@@ -1379,10 +1525,12 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 
 	test('periodic update checking pauses while metered and resumes when unmetered', async () => {
 		let runIdle: ((idle: IdleDeadline) => void) | undefined;
-		store.add(installFakeRunWhenIdle((_target, runner) => {
-			runIdle = runner;
-			return Disposable.None;
-		}));
+		store.add(
+			installFakeRunWhenIdle((_target, runner) => {
+				runIdle = runner;
+				return Disposable.None;
+			})
+		);
 		const meteredConnectionService = store.add(new TestMeteredConnectionService(true));
 		let fetchCount = 0;
 		const service = createService({
@@ -1391,13 +1539,10 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 				fetchRepository: async () => {
 					fetchCount++;
 					return false;
-				},
-			},
+				}
+			}
 		});
-		service.addInstalledPlugin(
-			URI.file('/agent-plugins/github.com/microsoft/plugins/my-plugin'),
-			makePlugin('my-plugin', 'my-plugin'),
-		);
+		service.addInstalledPlugin(URI.file('/agent-plugins/github.com/microsoft/plugins/my-plugin'), makePlugin('my-plugin', 'my-plugin'));
 
 		assert.ok(runIdle);
 		runIdle({ didTimeout: false, timeRemaining: () => 50 });
@@ -1415,33 +1560,35 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 		const clock = sinon.useFakeTimers({ now: updateCheckInterval + 1 });
 		store.add(toDisposable(() => clock.restore()));
 		let runIdle: ((idle: IdleDeadline) => void) | undefined;
-		store.add(installFakeRunWhenIdle((_target, runner) => {
-			runIdle = runner;
-			return Disposable.None;
-		}));
+		store.add(
+			installFakeRunWhenIdle((_target, runner) => {
+				runIdle = runner;
+				return Disposable.None;
+			})
+		);
 		const meteredConnectionService = store.add(new TestMeteredConnectionService(false));
 		let fetchCount = 0;
 		const service = createService({
 			meteredConnectionService,
 			pluginRepositoryService: {
-				fetchRepository: async () => ++fetchCount === 1,
-			},
+				fetchRepository: async () => ++fetchCount === 1
+			}
 		});
-		service.addInstalledPlugin(
-			URI.file('/agent-plugins/github.com/microsoft/plugins/my-plugin'),
-			makePlugin('my-plugin', 'my-plugin'),
-		);
+		service.addInstalledPlugin(URI.file('/agent-plugins/github.com/microsoft/plugins/my-plugin'), makePlugin('my-plugin', 'my-plugin'));
 
 		assert.ok(runIdle);
 		runIdle({ didTimeout: false, timeRemaining: () => 50 });
 		await clock.tickAsync(0);
-		assert.deepStrictEqual({
-			fetchCount,
-			marketplacesWithUpdates: [...service.marketplacesWithUpdates.get()],
-		}, {
-			fetchCount: 1,
-			marketplacesWithUpdates: [marketplaceRef.canonicalId],
-		});
+		assert.deepStrictEqual(
+			{
+				fetchCount,
+				marketplacesWithUpdates: [...service.marketplacesWithUpdates.get()]
+			},
+			{
+				fetchCount: 1,
+				marketplacesWithUpdates: [marketplaceRef.canonicalId]
+			}
+		);
 
 		meteredConnectionService.setIsConnectionMetered(true);
 		await clock.tickAsync(updateCheckInterval);
@@ -1456,10 +1603,12 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 
 	test('unmetering before startup idle does not start an update check', async () => {
 		let runIdle: ((idle: IdleDeadline) => void) | undefined;
-		store.add(installFakeRunWhenIdle((_target, runner) => {
-			runIdle = runner;
-			return Disposable.None;
-		}));
+		store.add(
+			installFakeRunWhenIdle((_target, runner) => {
+				runIdle = runner;
+				return Disposable.None;
+			})
+		);
 		const meteredConnectionService = store.add(new TestMeteredConnectionService(true));
 		let fetchCount = 0;
 		const service = createService({
@@ -1468,13 +1617,10 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 				fetchRepository: async () => {
 					fetchCount++;
 					return false;
-				},
-			},
+				}
+			}
 		});
-		service.addInstalledPlugin(
-			URI.file('/agent-plugins/github.com/microsoft/plugins/my-plugin'),
-			makePlugin('my-plugin', 'my-plugin'),
-		);
+		service.addInstalledPlugin(URI.file('/agent-plugins/github.com/microsoft/plugins/my-plugin'), makePlugin('my-plugin', 'my-plugin'));
 
 		meteredConnectionService.setIsConnectionMetered(false);
 		await timeout(0);
@@ -1490,10 +1636,12 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 
 	test('cancelling a scheduled update check does not cause an unhandled rejection', async () => {
 		let runIdle: ((idle: IdleDeadline) => void) | undefined;
-		store.add(installFakeRunWhenIdle((_target, runner) => {
-			runIdle = runner;
-			return Disposable.None;
-		}));
+		store.add(
+			installFakeRunWhenIdle((_target, runner) => {
+				runIdle = runner;
+				return Disposable.None;
+			})
+		);
 		const meteredConnectionService = store.add(new TestMeteredConnectionService(false));
 		createService({ meteredConnectionService });
 		const unhandledRejections: unknown[] = [];
@@ -1523,10 +1671,12 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 
 	test('unmetering while a check is in flight does not start a concurrent check', async () => {
 		let runIdle: ((idle: IdleDeadline) => void) | undefined;
-		store.add(installFakeRunWhenIdle((_target, runner) => {
-			runIdle = runner;
-			return Disposable.None;
-		}));
+		store.add(
+			installFakeRunWhenIdle((_target, runner) => {
+				runIdle = runner;
+				return Disposable.None;
+			})
+		);
 		const meteredConnectionService = store.add(new TestMeteredConnectionService(false));
 		const firstFetch = new DeferredPromise<boolean>();
 		let activeFetches = 0;
@@ -1544,13 +1694,10 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 					} finally {
 						activeFetches--;
 					}
-				},
-			},
+				}
+			}
 		});
-		service.addInstalledPlugin(
-			URI.file('/agent-plugins/github.com/microsoft/plugins/my-plugin'),
-			makePlugin('my-plugin', 'my-plugin'),
-		);
+		service.addInstalledPlugin(URI.file('/agent-plugins/github.com/microsoft/plugins/my-plugin'), makePlugin('my-plugin', 'my-plugin'));
 
 		assert.ok(runIdle);
 		runIdle({ didTimeout: false, timeRemaining: () => 50 });
@@ -1570,15 +1717,17 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 
 	test('managed allowlist changes during a check queue one rerun without overlapping fetches', async () => {
 		let runIdle: ((idle: IdleDeadline) => void) | undefined;
-		store.add(installFakeRunWhenIdle((_target, runner) => {
-			runIdle = runner;
-			return Disposable.None;
-		}));
+		store.add(
+			installFakeRunWhenIdle((_target, runner) => {
+				runIdle = runner;
+				return Disposable.None;
+			})
+		);
 		const skippedRef = parseMarketplaceReference('microsoft/skipped')!;
 		const deferredRef = parseMarketplaceReference('microsoft/deferred')!;
 		const configurationService = new TestConfigurationService({
 			[ChatConfiguration.PluginMarketplaces]: [skippedRef.canonicalId, deferredRef.canonicalId],
-			[ChatConfiguration.PluginsEnabled]: true,
+			[ChatConfiguration.PluginsEnabled]: true
 		});
 		const managedSettingsService = store.add(new TestManagedSettingsService([{ source: 'github', repo: 'microsoft/deferred' }]));
 		const firstFetch = new DeferredPromise<boolean>();
@@ -1602,17 +1751,11 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 					} finally {
 						activeFetches--;
 					}
-				},
-			},
+				}
+			}
 		});
-		service.addInstalledPlugin(
-			URI.file('/agent-plugins/github.com/microsoft/skipped/plugin'),
-			makePlugin('skipped', 'plugin', skippedRef),
-		);
-		service.addInstalledPlugin(
-			URI.file('/agent-plugins/github.com/microsoft/deferred/plugin'),
-			makePlugin('deferred', 'plugin', deferredRef),
-		);
+		service.addInstalledPlugin(URI.file('/agent-plugins/github.com/microsoft/skipped/plugin'), makePlugin('skipped', 'plugin', skippedRef));
+		service.addInstalledPlugin(URI.file('/agent-plugins/github.com/microsoft/deferred/plugin'), makePlugin('deferred', 'plugin', deferredRef));
 
 		assert.ok(runIdle);
 		runIdle({ didTimeout: false, timeRemaining: () => 50 });
@@ -1621,7 +1764,7 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 
 		managedSettingsService.setAllowlist([
 			{ source: 'github', repo: 'microsoft/skipped' },
-			{ source: 'github', repo: 'microsoft/deferred' },
+			{ source: 'github', repo: 'microsoft/deferred' }
 		]);
 		await timeout(0);
 		assert.deepStrictEqual({ fetched, maxActiveFetches }, { fetched: [deferredRef.canonicalId], maxActiveFetches: 1 });
@@ -1630,13 +1773,16 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 		// The queued rerun fetches the newly allowed marketplace, then the deferred one again.
 		await thirdFetch.p;
 
-		assert.deepStrictEqual({
-			fetched,
-			maxActiveFetches,
-		}, {
-			fetched: [deferredRef.canonicalId, skippedRef.canonicalId, deferredRef.canonicalId],
-			maxActiveFetches: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				fetched,
+				maxActiveFetches
+			},
+			{
+				fetched: [deferredRef.canonicalId, skippedRef.canonicalId, deferredRef.canonicalId],
+				maxActiveFetches: 1
+			}
+		);
 	});
 
 	test('removeInstalledPlugin removes plugin from installedPlugins and metadata', () => {
@@ -1649,17 +1795,20 @@ suite('PluginMarketplaceService - installed plugins lifecycle', () => {
 
 		const removed = service.removeInstalledPlugin(uri);
 		const missing = service.removeInstalledPlugin(uri);
-		assert.deepStrictEqual({
-			removed,
-			missing,
-			installed: service.installedPlugins.get().length,
-			metadata: service.getMarketplacePluginMetadata(uri),
-		}, {
-			removed: true,
-			missing: false,
-			installed: 0,
-			metadata: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				removed,
+				missing,
+				installed: service.installedPlugins.get().length,
+				metadata: service.getMarketplacePluginMetadata(uri)
+			},
+			{
+				removed: true,
+				missing: false,
+				installed: 0,
+				metadata: undefined
+			}
+		);
 	});
 
 	test('addInstalledPlugin updates metadata for existing entry', () => {
@@ -1744,7 +1893,7 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 		}
 
 		createWatcher(): IFileSystemWatcher {
-			return { onDidChange: Event.None, dispose: () => { } };
+			return { onDidChange: Event.None, dispose: () => {} };
 		}
 
 		setFile(resource: URI, content: string): void {
@@ -1784,7 +1933,7 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 				const repoDir = getRepositoryUri(plugin.marketplaceReference);
 				return plugin.source ? URI.joinPath(repoDir, plugin.source) : repoDir;
 			},
-			getPluginSourceInstallUri,
+			getPluginSourceInstallUri
 		} as unknown as IAgentPluginRepositoryService;
 	}
 
@@ -1797,26 +1946,43 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 			sourceDescriptor: { kind: PluginSourceKind.GitHub, repo: 'microsoft/azure-skills', path: '.github/plugins/azure-skills' },
 			marketplace: marketplaceReference.displayLabel,
 			marketplaceReference,
-			marketplaceType: MarketplaceType.Copilot,
+			marketplaceType: MarketplaceType.Copilot
 		};
 	}
 
-	function storeMarketplaceCache(storageService: InMemoryStorageService, marketplaceReference: IMarketplaceReference, plugin: IMarketplacePlugin, key = 'chat.plugins.marketplaces.githubCache.v2'): void {
-		storageService.store(key, JSON.stringify({
-			[marketplaceReference.canonicalId]: {
-				plugins: [plugin],
-				expiresAt: Date.now() + 60_000,
-				referenceRawValue: marketplaceReference.rawValue,
-			},
-		}), StorageScope.APPLICATION, StorageTarget.MACHINE);
+	function storeMarketplaceCache(
+		storageService: InMemoryStorageService,
+		marketplaceReference: IMarketplaceReference,
+		plugin: IMarketplacePlugin,
+		key = 'chat.plugins.marketplaces.githubCache.v2'
+	): void {
+		storageService.store(
+			key,
+			JSON.stringify({
+				[marketplaceReference.canonicalId]: {
+					plugins: [plugin],
+					expiresAt: Date.now() + 60_000,
+					referenceRawValue: marketplaceReference.rawValue
+				}
+			}),
+			StorageScope.APPLICATION,
+			StorageTarget.MACHINE
+		);
 	}
 
-	function createPersistedService(fileService: TestFileService | IFileService, storageService: IStorageService, cacheRoot: URI = CACHE_ROOT): PluginMarketplaceService {
+	function createPersistedService(
+		fileService: TestFileService | IFileService,
+		storageService: IStorageService,
+		cacheRoot: URI = CACHE_ROOT
+	): PluginMarketplaceService {
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.PluginMarketplaces]: ['github/awesome-copilot#marketplace'],
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.PluginMarketplaces]: ['github/awesome-copilot#marketplace'],
+				[ChatConfiguration.PluginsEnabled]: true
+			})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') });
 		instantiationService.stub(IFileService, fileService as unknown as IFileService);
 		instantiationService.stub(IAgentPluginRepositoryService, createPluginRepositoryStub(cacheRoot));
@@ -1825,11 +1991,11 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 		instantiationService.stub(IStorageService, storageService);
 		instantiationService.stub(IWorkspacePluginSettingsService, {
 			extraMarketplaces: observableValue('test.extraMarketplaces', []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		});
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		});
 		instantiationService.stub(IExtensionsWorkbenchService, { getAutoUpdateValue: () => 'on' });
 		stubMarketplaceServices(instantiationService);
@@ -1840,17 +2006,25 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 	test('refreshes marketplace catalogs cached before source validation', async () => {
 		const storageService = store.add(new InMemoryStorageService());
 		const reference = parseMarketplaceReference('owner/catalog')!;
-		storeMarketplaceCache(storageService, reference, {
-			...makeAzurePlugin(reference),
-			name: 'unsafe',
-			sourceDescriptor: { kind: PluginSourceKind.GitHub, repo: 'owner/..' },
-		}, 'chat.plugins.marketplaces.githubCache.v1');
+		storeMarketplaceCache(
+			storageService,
+			reference,
+			{
+				...makeAzurePlugin(reference),
+				name: 'unsafe',
+				sourceDescriptor: { kind: PluginSourceKind.GitHub, repo: 'owner/..' }
+			},
+			'chat.plugins.marketplaces.githubCache.v1'
+		);
 		let requests = 0;
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.PluginMarketplaces]: [reference.rawValue],
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.PluginMarketplaces]: [reference.rawValue],
+				[ChatConfiguration.PluginsEnabled]: true
+			})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') });
 		instantiationService.stub(IFileService, new TestFileService() as unknown as IFileService);
 		instantiationService.stub(IAgentPluginRepositoryService, createPluginRepositoryStub());
@@ -1860,21 +2034,23 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 				return new Response('a'.repeat(40));
 			}
 			requests++;
-			return new Response(JSON.stringify({
-				plugins: [
-					{ name: 'unsafe', source: { source: 'github', repo: 'owner/..' } },
-					{ name: 'safe', source: { source: 'github', repo: 'owner/plugin' } },
-				],
-			}));
+			return new Response(
+				JSON.stringify({
+					plugins: [
+						{ name: 'unsafe', source: { source: 'github', repo: 'owner/..' } },
+						{ name: 'safe', source: { source: 'github', repo: 'owner/plugin' } }
+					]
+				})
+			);
 		});
 		instantiationService.stub(IStorageService, storageService);
 		instantiationService.stub(IWorkspacePluginSettingsService, {
 			extraMarketplaces: observableValue('test.extraMarketplaces', []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		});
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		});
 		instantiationService.stub(IExtensionsWorkbenchService, { getAutoUpdateValue: () => 'off' });
 		stubMarketplaceServices(instantiationService);
@@ -1899,20 +2075,28 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 		const azurePluginUri = URI.joinPath(CACHE_ROOT, 'github.com', 'microsoft', 'azure-skills', '.github', 'plugins', 'azure-skills');
 
 		const installedJson = URI.joinPath(CACHE_ROOT, 'installed.json');
-		fileService.setFile(installedJson, JSON.stringify({
-			version: 1,
-			installed: [{
-				pluginUri: azurePluginUri.toString(),
-				marketplace: awesomeCopilot.rawValue,
-				name: 'azure',
-			}],
-		}));
+		fileService.setFile(
+			installedJson,
+			JSON.stringify({
+				version: 1,
+				installed: [
+					{
+						pluginUri: azurePluginUri.toString(),
+						marketplace: awesomeCopilot.rawValue,
+						name: 'azure'
+					}
+				]
+			})
+		);
 
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.PluginMarketplaces]: ['github/awesome-copilot#marketplace'],
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.PluginMarketplaces]: ['github/awesome-copilot#marketplace'],
+				[ChatConfiguration.PluginsEnabled]: true
+			})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') } as Partial<IEnvironmentService> as IEnvironmentService);
 		instantiationService.stub(IFileService, fileService as unknown as IFileService);
 		instantiationService.stub(IAgentPluginRepositoryService, createPluginRepositoryStub());
@@ -1921,14 +2105,14 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 		instantiationService.stub(IStorageService, storageService);
 		instantiationService.stub(IWorkspacePluginSettingsService, {
 			extraMarketplaces: observableValue('test.extraMarketplaces', []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		} as Partial<IWorkspacePluginSettingsService> as IWorkspacePluginSettingsService);
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		} as Partial<IWorkspaceTrustManagementService> as IWorkspaceTrustManagementService);
 		instantiationService.stub(IExtensionsWorkbenchService, {
-			getAutoUpdateValue: () => 'on',
+			getAutoUpdateValue: () => 'on'
 		} as Partial<IExtensionsWorkbenchService> as IExtensionsWorkbenchService);
 		stubMarketplaceServices(instantiationService);
 
@@ -1963,45 +2147,56 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 		const pluginUri = URI.joinPath(CACHE_ROOT, 'github.com', 'microsoft', 'vscode-corpus');
 		const marketplaceUri = URI.joinPath(CACHE_ROOT, ...corpus.cacheSegments);
 		assert.notStrictEqual(marketplaceUri.toString(), pluginUri.toString(), 'test requires the two directories to differ');
-		fileService.setFile(URI.joinPath(pluginUri, '.plugin', 'plugin.json'), JSON.stringify({
-			$schema: AGENT_PLUGIN_SCHEMA,
-			name: 'vscode-corpus',
-			version: '1.0.0',
-		}));
+		fileService.setFile(
+			URI.joinPath(pluginUri, '.plugin', 'plugin.json'),
+			JSON.stringify({
+				$schema: AGENT_PLUGIN_SCHEMA,
+				name: 'vscode-corpus',
+				version: '1.0.0'
+			})
+		);
 
 		const installedJson = URI.joinPath(CACHE_ROOT, 'installed.json');
-		fileService.setFile(installedJson, JSON.stringify({
-			version: 1,
-			installed: [{
-				pluginUri: pluginUri.toString(),
-				marketplace: corpus.rawValue,
-				name: 'vscode-corpus',
-			}],
-		}));
+		fileService.setFile(
+			installedJson,
+			JSON.stringify({
+				version: 1,
+				installed: [
+					{
+						pluginUri: pluginUri.toString(),
+						marketplace: corpus.rawValue,
+						name: 'vscode-corpus'
+					}
+				]
+			})
+		);
 
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.PluginsEnabled]: true
+			})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') } as Partial<IEnvironmentService> as IEnvironmentService);
 		instantiationService.stub(IFileService, fileService as unknown as IFileService);
 		instantiationService.stub(IAgentPluginRepositoryService, {
 			...createPluginRepositoryStub(),
-			ensureRepository: async () => marketplaceUri,
+			ensureRepository: async () => marketplaceUri
 		} as unknown as IAgentPluginRepositoryService);
 		instantiationService.stub(ILogService, new NullLogService());
 		stubGitHubService(instantiationService, store, async () => new Response('', { status: 404 }));
 		instantiationService.stub(IStorageService, storageService);
 		instantiationService.stub(IWorkspacePluginSettingsService, {
 			extraMarketplaces: observableValue('test.extraMarketplaces', []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		} as Partial<IWorkspacePluginSettingsService> as IWorkspacePluginSettingsService);
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		} as Partial<IWorkspaceTrustManagementService> as IWorkspaceTrustManagementService);
 		instantiationService.stub(IExtensionsWorkbenchService, {
-			getAutoUpdateValue: () => 'on',
+			getAutoUpdateValue: () => 'on'
 		} as Partial<IExtensionsWorkbenchService> as IExtensionsWorkbenchService);
 		stubMarketplaceServices(instantiationService);
 
@@ -2018,14 +2213,19 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 		const reference = parseMarketplaceReference('github/awesome-copilot#marketplace')!;
 		const plugin = makeAzurePlugin(reference);
 		storeMarketplaceCache(storageService, reference, { ...plugin, sourceDescriptor: { kind: PluginSourceKind.Archive } });
-		fileService.setFile(URI.joinPath(CACHE_ROOT, 'installed.json'), JSON.stringify({
-			version: 1,
-			installed: [{
-				pluginUri: URI.joinPath(CACHE_ROOT, 'github.com', 'microsoft', 'azure-skills', '.github', 'plugins', 'azure-skills').toString(),
-				marketplace: reference.rawValue,
-				name: plugin.name,
-			}],
-		}));
+		fileService.setFile(
+			URI.joinPath(CACHE_ROOT, 'installed.json'),
+			JSON.stringify({
+				version: 1,
+				installed: [
+					{
+						pluginUri: URI.joinPath(CACHE_ROOT, 'github.com', 'microsoft', 'azure-skills', '.github', 'plugins', 'azure-skills').toString(),
+						marketplace: reference.rawValue,
+						name: plugin.name
+					}
+				]
+			})
+		);
 
 		const service = createPersistedService(fileService, storageService);
 		await timeout(100);
@@ -2040,61 +2240,81 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 		store.add(fileService.registerProvider(Schemas.file, store.add(new InMemoryFileSystemProvider())));
 		const reference = parseMarketplaceReference('github/awesome-copilot#marketplace')!;
 		const pluginUri = URI.joinPath(CACHE_ROOT, 'github.com', 'github', 'awesome-copilot');
-		await fileService.writeFile(URI.joinPath(pluginUri, 'plugin.json'), VSBuffer.fromString(JSON.stringify({
-			$schema: AGENT_PLUGIN_SCHEMA,
-			name: 'demo',
-			version: '1.0.0',
-		})));
-		await fileService.writeFile(URI.joinPath(pluginUri, 'skills', 'demo-skill', 'SKILL.md'), VSBuffer.fromString('---\nname: demo-skill\ndescription: Demo skill\n---\nDemo instructions.'));
-		await fileService.writeFile(URI.joinPath(CACHE_ROOT, 'installed.json'), VSBuffer.fromString(JSON.stringify({
-			version: 1,
-			installed: [{ pluginUri: pluginUri.toString(), marketplace: reference.rawValue, name: 'demo' }],
-		})));
+		await fileService.writeFile(
+			URI.joinPath(pluginUri, 'plugin.json'),
+			VSBuffer.fromString(
+				JSON.stringify({
+					$schema: AGENT_PLUGIN_SCHEMA,
+					name: 'demo',
+					version: '1.0.0'
+				})
+			)
+		);
+		await fileService.writeFile(
+			URI.joinPath(pluginUri, 'skills', 'demo-skill', 'SKILL.md'),
+			VSBuffer.fromString('---\nname: demo-skill\ndescription: Demo skill\n---\nDemo instructions.')
+		);
+		await fileService.writeFile(
+			URI.joinPath(CACHE_ROOT, 'installed.json'),
+			VSBuffer.fromString(
+				JSON.stringify({
+					version: 1,
+					installed: [{ pluginUri: pluginUri.toString(), marketplace: reference.rawValue, name: 'demo' }]
+				})
+			)
+		);
 		storeMarketplaceCache(storageService, reference, {
 			...makeAzurePlugin(reference),
 			name: 'demo',
 			version: '2.0.0',
-			sourceDescriptor: { kind: PluginSourceKind.Archive },
+			sourceDescriptor: { kind: PluginSourceKind.Archive }
 		});
 
 		const marketplace = createPersistedService(fileService, storageService);
-		const discovery = store.add(new MarketplaceAgentPluginDiscovery(
-			marketplace,
-			new class extends mock<IPluginInstallService>() { }(),
-			createPluginRepositoryStub(),
-			fileService,
-			new class extends mock<IPathService>() {
-				override userHome(options: { preferLocal: true }): URI;
-				override userHome(options?: { preferLocal: boolean }): Promise<URI>;
-				override userHome(options?: { preferLocal: boolean }): URI | Promise<URI> {
-					const home = URI.file('/home');
-					return options?.preferLocal ? home : Promise.resolve(home);
-				}
-				override async getOperatingSystem(): Promise<undefined> { return undefined; }
-			}(),
-			logService,
-			new TestContextService(),
-		));
+		const discovery = store.add(
+			new MarketplaceAgentPluginDiscovery(
+				marketplace,
+				new (class extends mock<IPluginInstallService>() {})(),
+				createPluginRepositoryStub(),
+				fileService,
+				new (class extends mock<IPathService>() {
+					override userHome(options: { preferLocal: true }): URI;
+					override userHome(options?: { preferLocal: boolean }): Promise<URI>;
+					override userHome(options?: { preferLocal: boolean }): URI | Promise<URI> {
+						const home = URI.file('/home');
+						return options?.preferLocal ? home : Promise.resolve(home);
+					}
+					override async getOperatingSystem(): Promise<undefined> {
+						return undefined;
+					}
+				})(),
+				logService,
+				new TestContextService()
+			)
+		);
 		discovery.start({
 			readEnabled: () => ContributionEnablementState.EnabledProfile,
 			readProfileEnabled: () => true,
-			setEnabled: () => { },
-			remove: () => { },
+			setEnabled: () => {},
+			remove: () => {}
 		});
 		const [plugin] = (await waitForState(discovery.plugins, plugins => plugins?.length === 1))!;
 		const skills = await waitForState(plugin.skills, skills => skills.length === 1);
 
-		assert.deepStrictEqual({
-			uri: plugin.uri.toString(),
-			source: plugin.fromMarketplace?.sourceDescriptor,
-			version: plugin.fromMarketplace?.version,
-			skills: skills.map(skill => skill.name),
-		}, {
-			uri: pluginUri.toString(),
-			source: { kind: PluginSourceKind.GitHub, repo: 'github/awesome-copilot', ref: 'marketplace' },
-			version: '1.0.0',
-			skills: ['demo-skill'],
-		});
+		assert.deepStrictEqual(
+			{
+				uri: plugin.uri.toString(),
+				source: plugin.fromMarketplace?.sourceDescriptor,
+				version: plugin.fromMarketplace?.version,
+				skills: skills.map(skill => skill.name)
+			},
+			{
+				uri: pluginUri.toString(),
+				source: { kind: PluginSourceKind.GitHub, repo: 'github/awesome-copilot', ref: 'marketplace' },
+				version: '1.0.0',
+				skills: ['demo-skill']
+			}
+		);
 	});
 
 	test('does not reclassify a marketplace plugin that the marketplace no longer lists', async () => {
@@ -2110,27 +2330,38 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 		storeMarketplaceCache(storageService, awesomeCopilot, makeAzurePlugin(awesomeCopilot));
 
 		const azurePluginUri = URI.joinPath(CACHE_ROOT, 'github.com', 'microsoft', 'azure-skills', '.github', 'plugins', 'azure-skills');
-		fileService.setFile(URI.joinPath(azurePluginUri, '.plugin', 'plugin.json'), JSON.stringify({
-			$schema: AGENT_PLUGIN_SCHEMA,
-			name: 'azure-renamed',
-			version: '1.0.0',
-		}));
+		fileService.setFile(
+			URI.joinPath(azurePluginUri, '.plugin', 'plugin.json'),
+			JSON.stringify({
+				$schema: AGENT_PLUGIN_SCHEMA,
+				name: 'azure-renamed',
+				version: '1.0.0'
+			})
+		);
 
 		const installedJson = URI.joinPath(CACHE_ROOT, 'installed.json');
-		fileService.setFile(installedJson, JSON.stringify({
-			version: 1,
-			installed: [{
-				pluginUri: azurePluginUri.toString(),
-				marketplace: awesomeCopilot.rawValue,
-				name: 'azure-renamed',
-			}],
-		}));
+		fileService.setFile(
+			installedJson,
+			JSON.stringify({
+				version: 1,
+				installed: [
+					{
+						pluginUri: azurePluginUri.toString(),
+						marketplace: awesomeCopilot.rawValue,
+						name: 'azure-renamed'
+					}
+				]
+			})
+		);
 
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.PluginMarketplaces]: ['github/awesome-copilot#marketplace'],
-			[ChatConfiguration.PluginsEnabled]: true,
-		}));
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.PluginMarketplaces]: ['github/awesome-copilot#marketplace'],
+				[ChatConfiguration.PluginsEnabled]: true
+			})
+		);
 		instantiationService.stub(IEnvironmentService, { cacheHome: URI.file('/cache') } as Partial<IEnvironmentService> as IEnvironmentService);
 		instantiationService.stub(IFileService, fileService as unknown as IFileService);
 		instantiationService.stub(IAgentPluginRepositoryService, createPluginRepositoryStub());
@@ -2139,14 +2370,14 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 		instantiationService.stub(IStorageService, storageService);
 		instantiationService.stub(IWorkspacePluginSettingsService, {
 			extraMarketplaces: observableValue('test.extraMarketplaces', []),
-			enabledPlugins: observableValue('test.enabledPlugins', new Map()),
+			enabledPlugins: observableValue('test.enabledPlugins', new Map())
 		} as Partial<IWorkspacePluginSettingsService> as IWorkspacePluginSettingsService);
 		instantiationService.stub(IWorkspaceTrustManagementService, {
 			isWorkspaceTrusted: () => true,
-			onDidChangeTrust: Event.None,
+			onDidChangeTrust: Event.None
 		} as Partial<IWorkspaceTrustManagementService> as IWorkspaceTrustManagementService);
 		instantiationService.stub(IExtensionsWorkbenchService, {
-			getAutoUpdateValue: () => 'on',
+			getAutoUpdateValue: () => 'on'
 		} as Partial<IExtensionsWorkbenchService> as IExtensionsWorkbenchService);
 		stubMarketplaceServices(instantiationService);
 
@@ -2184,7 +2415,7 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 			pluginUri: azurePluginUri.toString(),
 			relativePath: 'github.com/microsoft/azure-skills/.github/plugins/azure-skills',
 			marketplace: awesomeCopilot.rawValue,
-			name: 'azure',
+			name: 'azure'
 		});
 
 		const relocatedHome = URI.file('/relocated/data/agent-plugins');
@@ -2217,16 +2448,21 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 						enablement.copyEnablement(identity, targetUri);
 					}
 				}
-				fileService.setFile(installedJson, JSON.stringify({
-					version: 1,
-					installed: [{
-						pluginUri: hasStableIdentity ? previousUri.toString() : targetUri.toString(),
-						relativePath: hasStableIdentity ? 'previous-revision' : 'target-revision',
-						...(hasStableIdentity ? { enablementUri: identity.toString() } : {}),
-						marketplace: marketplace.rawValue,
-						name: plugin.name,
-					}],
-				}));
+				fileService.setFile(
+					installedJson,
+					JSON.stringify({
+						version: 1,
+						installed: [
+							{
+								pluginUri: hasStableIdentity ? previousUri.toString() : targetUri.toString(),
+								relativePath: hasStableIdentity ? 'previous-revision' : 'target-revision',
+								...(hasStableIdentity ? { enablementUri: identity.toString() } : {}),
+								marketplace: marketplace.rawValue,
+								name: plugin.name
+							}
+						]
+					})
+				);
 				const first = createPersistedService(fileService, profiles[0]);
 				await waitForState(first.installedPlugins, plugins => plugins.length === 1);
 				if (hasStableIdentity) {
@@ -2241,22 +2477,27 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 				const second = createPersistedService(fileService, profiles[1]);
 				await waitForState(second.installedPlugins, plugins => plugins.length === 1);
 				const enablement = store.add(new AgentPluginEnablementService(profiles[1], new TestUserDataProfileService()));
-				assert.deepStrictEqual({
-					file: JSON.parse(fileService.files.get(installedJson.toString())!),
-					state: enablement.readEnabled(targetUri.toString()),
-				}, {
-					file: {
-						version: 1,
-						installed: [{
-							pluginUri: targetUri.toString(),
-							relativePath: 'target-revision',
-							enablementUri: identity.toString(),
-							marketplace: marketplace.rawValue,
-							name: plugin.name,
-						}],
+				assert.deepStrictEqual(
+					{
+						file: JSON.parse(fileService.files.get(installedJson.toString())!),
+						state: enablement.readEnabled(targetUri.toString())
 					},
-					state,
-				});
+					{
+						file: {
+							version: 1,
+							installed: [
+								{
+									pluginUri: targetUri.toString(),
+									relativePath: 'target-revision',
+									enablementUri: identity.toString(),
+									marketplace: marketplace.rawValue,
+									name: plugin.name
+								}
+							]
+						},
+						state
+					}
+				);
 			});
 		}
 
@@ -2275,16 +2516,21 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 					storeMarketplaceCache(profile, marketplace, plugin);
 					store.add(new AgentPluginEnablementService(profile, new TestUserDataProfileService())).setEnabled(identity.toString(), state);
 				}
-				fileService.setFile(installedJson, JSON.stringify({
-					version: 1,
-					installed: [{
-						pluginUri: previousUri.toString(),
-						relativePath: 'old-revision',
-						...(previouslyRelocated ? { enablementUri: identity.toString() } : {}),
-						marketplace: marketplace.rawValue,
-						name: plugin.name,
-					}],
-				}));
+				fileService.setFile(
+					installedJson,
+					JSON.stringify({
+						version: 1,
+						installed: [
+							{
+								pluginUri: previousUri.toString(),
+								relativePath: 'old-revision',
+								...(previouslyRelocated ? { enablementUri: identity.toString() } : {}),
+								marketplace: marketplace.rawValue,
+								name: plugin.name
+							}
+						]
+					})
+				);
 				const first = createPersistedService(fileService, profiles[0]);
 				await waitForState(first.installedPlugins, plugins => plugins.length === 1);
 				first.addInstalledPlugin(intermediateUri, plugin, previousUri);
@@ -2298,24 +2544,29 @@ suite('PluginMarketplaceService - hydration after restart', () => {
 				const second = createPersistedService(fileService, profiles[1]);
 				await waitForState(second.installedPlugins, plugins => plugins.length === 1);
 				const enablement = store.add(new AgentPluginEnablementService(profiles[1], new TestUserDataProfileService()));
-				assert.deepStrictEqual({
-					file: JSON.parse(fileService.files.get(installedJson.toString())!),
-					installed: second.installedPlugins.get().map(entry => entry.pluginUri.toString()),
-					state: enablement.readEnabled(pluginUri.toString()),
-				}, {
-					file: {
-						version: 1,
-						installed: [{
-							pluginUri: pluginUri.toString(),
-							relativePath: 'new-revision',
-							enablementUri: identity.toString(),
-							marketplace: marketplace.rawValue,
-							name: plugin.name,
-						}],
+				assert.deepStrictEqual(
+					{
+						file: JSON.parse(fileService.files.get(installedJson.toString())!),
+						installed: second.installedPlugins.get().map(entry => entry.pluginUri.toString()),
+						state: enablement.readEnabled(pluginUri.toString())
 					},
-					installed: [pluginUri.toString()],
-					state,
-				});
+					{
+						file: {
+							version: 1,
+							installed: [
+								{
+									pluginUri: pluginUri.toString(),
+									relativePath: 'new-revision',
+									enablementUri: identity.toString(),
+									marketplace: marketplace.rawValue,
+									name: plugin.name
+								}
+							]
+						},
+						installed: [pluginUri.toString()],
+						state
+					}
+				);
 			});
 		}
 	}
@@ -2325,47 +2576,54 @@ suite('plugin repository provenance', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('normalizes only canonical HTTPS GitHub repositories', () => {
-		assert.deepStrictEqual({
-			shorthand: getGitHubRepositoryUri('octocat/plugin')?.toString(),
-			https: getGitHubRepositoryUri('https://github.com/octocat/plugin.git')?.toString(),
-			scpGitHub: getGitHubRepositoryUri('git@github.com:octocat/plugin.git')?.toString(),
-			scpGitLab: getGitHubRepositoryUri('git@gitlab.com:octocat/plugin.git')?.toString(),
-			malformed: getGitHubRepositoryUri('https ://github.com/octocat/plugin.git')?.toString(),
-			query: getGitHubRepositoryUri('https://github.com/octocat/plugin?ref=main')?.toString(),
-			extraPath: getGitHubRepositoryUri('https://github.com/octocat/plugin/tree/main')?.toString(),
-		}, {
-			shorthand: 'https://github.com/octocat/plugin',
-			https: 'https://github.com/octocat/plugin',
-			scpGitHub: undefined,
-			scpGitLab: undefined,
-			malformed: undefined,
-			query: undefined,
-			extraPath: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				shorthand: getGitHubRepositoryUri('octocat/plugin')?.toString(),
+				https: getGitHubRepositoryUri('https://github.com/octocat/plugin.git')?.toString(),
+				scpGitHub: getGitHubRepositoryUri('git@github.com:octocat/plugin.git')?.toString(),
+				scpGitLab: getGitHubRepositoryUri('git@gitlab.com:octocat/plugin.git')?.toString(),
+				malformed: getGitHubRepositoryUri('https ://github.com/octocat/plugin.git')?.toString(),
+				query: getGitHubRepositoryUri('https://github.com/octocat/plugin?ref=main')?.toString(),
+				extraPath: getGitHubRepositoryUri('https://github.com/octocat/plugin/tree/main')?.toString()
+			},
+			{
+				shorthand: 'https://github.com/octocat/plugin',
+				https: 'https://github.com/octocat/plugin',
+				scpGitHub: undefined,
+				scpGitLab: undefined,
+				malformed: undefined,
+				query: undefined,
+				extraPath: undefined
+			}
+		);
 	});
 
 	test('uses the marketplace repository only for relative-path sources', () => {
 		const marketplaceReference = parseMarketplaceReference('octocat/marketplace')!;
-		const repositoryFor = (sourceDescriptor: IPluginSourceDescriptor) => getMarketplacePluginRepositoryUri({
-			sourceDescriptor,
-			marketplaceReference,
-		})?.toString();
+		const repositoryFor = (sourceDescriptor: IPluginSourceDescriptor) =>
+			getMarketplacePluginRepositoryUri({
+				sourceDescriptor,
+				marketplaceReference
+			})?.toString();
 
-		assert.deepStrictEqual({
-			relativePath: repositoryFor({ kind: PluginSourceKind.RelativePath, path: 'plugins/example' }),
-			gitHub: repositoryFor({ kind: PluginSourceKind.GitHub, repo: 'octocat/plugin' }),
-			gitUrl: repositoryFor({ kind: PluginSourceKind.GitUrl, url: 'https://github.com/octocat/monorepo.git' }),
-			scpGitUrl: repositoryFor({ kind: PluginSourceKind.GitUrl, url: 'git@github.com:octocat/monorepo.git' }),
-			npm: repositoryFor({ kind: PluginSourceKind.Npm, package: '@octocat/plugin' }),
-			pip: repositoryFor({ kind: PluginSourceKind.Pip, package: 'octocat-plugin' }),
-		}, {
-			relativePath: 'https://github.com/octocat/marketplace',
-			gitHub: 'https://github.com/octocat/plugin',
-			gitUrl: 'https://github.com/octocat/monorepo',
-			scpGitUrl: undefined,
-			npm: undefined,
-			pip: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				relativePath: repositoryFor({ kind: PluginSourceKind.RelativePath, path: 'plugins/example' }),
+				gitHub: repositoryFor({ kind: PluginSourceKind.GitHub, repo: 'octocat/plugin' }),
+				gitUrl: repositoryFor({ kind: PluginSourceKind.GitUrl, url: 'https://github.com/octocat/monorepo.git' }),
+				scpGitUrl: repositoryFor({ kind: PluginSourceKind.GitUrl, url: 'git@github.com:octocat/monorepo.git' }),
+				npm: repositoryFor({ kind: PluginSourceKind.Npm, package: '@octocat/plugin' }),
+				pip: repositoryFor({ kind: PluginSourceKind.Pip, package: 'octocat-plugin' })
+			},
+			{
+				relativePath: 'https://github.com/octocat/marketplace',
+				gitHub: 'https://github.com/octocat/plugin',
+				gitUrl: 'https://github.com/octocat/monorepo',
+				scpGitUrl: undefined,
+				npm: undefined,
+				pip: undefined
+			}
+		);
 	});
 });
 
@@ -2375,7 +2633,7 @@ suite('parsePluginSource', () => {
 	const logContext = {
 		pluginName: 'test',
 		logService: new NullLogService(),
-		logPrefix: '[test]',
+		logPrefix: '[test]'
 	};
 
 	for (const [name, source] of [
@@ -2389,13 +2647,17 @@ suite('parsePluginSource', () => {
 		['backslash parent', { source: 'url', url: String.raw`https://example.com/a\..\b.git` }],
 		['encoded backslash parent', { source: 'url', url: 'https://example.com/a%5c..%5cb.git' }],
 		['encoded backslash and dots', { source: 'url', url: 'https://example.com/a%5c%2e%2e%5cb.git' }],
-		['git-subdir backslash parent', { source: 'git-subdir', url: String.raw`https://example.com/a\..\b`, path: 'plugins/tool' }],
+		['git-subdir backslash parent', { source: 'git-subdir', url: String.raw`https://example.com/a\..\b`, path: 'plugins/tool' }]
 	] as const) {
 		test(`skips unsafe Git source with a warning: ${name}`, () => {
 			const warnings: (string | Error)[] = [];
-			const logService = store.add(new class extends NullLogService {
-				override warn(message: string | Error): void { warnings.push(message); }
-			}());
+			const logService = store.add(
+				new (class extends NullLogService {
+					override warn(message: string | Error): void {
+						warnings.push(message);
+					}
+				})()
+			);
 			const result = parsePluginSource(source, undefined, { ...logContext, logService });
 			assert.deepStrictEqual({ result, warnings: warnings.length }, { result: undefined, warnings: 1 });
 		});
@@ -2405,13 +2667,17 @@ suite('parsePluginSource', () => {
 		['GitHub reserved name', { source: 'github', repo: 'owner/NUL' }],
 		['Git URL trailing dot', { source: 'url', url: 'https://example.com/a/repo..git' }],
 		['GitHub revision', { source: 'github', repo: 'owner/repo', ref: 'branch.' }],
-		['Git URL revision', { source: 'url', url: 'https://example.com/a/repo.git', ref: 'branch ' }],
+		['Git URL revision', { source: 'url', url: 'https://example.com/a/repo.git', ref: 'branch ' }]
 	] as const) {
 		(isWindows && !isWeb ? test : test.skip)(`skips Windows-invalid Git source with a warning: ${name}`, () => {
 			const warnings: (string | Error)[] = [];
-			const logService = store.add(new class extends NullLogService {
-				override warn(message: string | Error): void { warnings.push(message); }
-			}());
+			const logService = store.add(
+				new (class extends NullLogService {
+					override warn(message: string | Error): void {
+						warnings.push(message);
+					}
+				})()
+			);
 			const result = parsePluginSource(source, undefined, { ...logContext, logService });
 			assert.deepStrictEqual({ result, warnings: warnings.length }, { result: undefined, warnings: 1 });
 		});
@@ -2451,8 +2717,18 @@ suite('parsePluginSource', () => {
 	});
 
 	test('parses github object source with ref and sha', () => {
-		const result = parsePluginSource({ source: 'github', repo: 'owner/repo', ref: 'v2.0.0', sha: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0' }, undefined, logContext);
-		assert.deepStrictEqual(result, { kind: PluginSourceKind.GitHub, repo: 'owner/repo', ref: 'v2.0.0', sha: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0', path: undefined });
+		const result = parsePluginSource(
+			{ source: 'github', repo: 'owner/repo', ref: 'v2.0.0', sha: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0' },
+			undefined,
+			logContext
+		);
+		assert.deepStrictEqual(result, {
+			kind: PluginSourceKind.GitHub,
+			repo: 'owner/repo',
+			ref: 'v2.0.0',
+			sha: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0',
+			path: undefined
+		});
 	});
 
 	test('parses github object source with a SHA-256 sha', () => {
@@ -2484,7 +2760,13 @@ suite('parsePluginSource', () => {
 
 	test('parses url object source', () => {
 		const result = parsePluginSource({ source: 'url', url: 'https://gitlab.com/team/plugin.git' }, undefined, logContext);
-		assert.deepStrictEqual(result, { kind: PluginSourceKind.GitUrl, url: 'https://gitlab.com/team/plugin.git', ref: undefined, sha: undefined, path: undefined });
+		assert.deepStrictEqual(result, {
+			kind: PluginSourceKind.GitUrl,
+			url: 'https://gitlab.com/team/plugin.git',
+			ref: undefined,
+			sha: undefined,
+			path: undefined
+		});
 	});
 
 	test('returns undefined for url source missing url field', () => {
@@ -2496,19 +2778,49 @@ suite('parsePluginSource', () => {
 	});
 
 	test('parses git-subdir object source', () => {
-		const result = parsePluginSource({ source: 'git-subdir', url: 'https://github.com/acme/monorepo.git', path: 'tools/claude-plugin' }, undefined, logContext);
-		assert.deepStrictEqual(result, { kind: PluginSourceKind.GitUrl, url: 'https://github.com/acme/monorepo.git', ref: undefined, sha: undefined, path: 'tools/claude-plugin' });
+		const result = parsePluginSource(
+			{ source: 'git-subdir', url: 'https://github.com/acme/monorepo.git', path: 'tools/claude-plugin' },
+			undefined,
+			logContext
+		);
+		assert.deepStrictEqual(result, {
+			kind: PluginSourceKind.GitUrl,
+			url: 'https://github.com/acme/monorepo.git',
+			ref: undefined,
+			sha: undefined,
+			path: 'tools/claude-plugin'
+		});
 	});
 
 	test('parses git-subdir object source with ref and sha', () => {
-		const result = parsePluginSource({ source: 'git-subdir', url: 'https://example.com/repo.git', path: 'plugins/foo', ref: 'v2.0.0', sha: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0' }, undefined, logContext);
-		assert.deepStrictEqual(result, { kind: PluginSourceKind.GitUrl, url: 'https://example.com/repo.git', ref: 'v2.0.0', sha: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0', path: 'plugins/foo' });
+		const result = parsePluginSource(
+			{ source: 'git-subdir', url: 'https://example.com/repo.git', path: 'plugins/foo', ref: 'v2.0.0', sha: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0' },
+			undefined,
+			logContext
+		);
+		assert.deepStrictEqual(result, {
+			kind: PluginSourceKind.GitUrl,
+			url: 'https://example.com/repo.git',
+			ref: 'v2.0.0',
+			sha: 'a1b2c3d4e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0',
+			path: 'plugins/foo'
+		});
 	});
 
 	test('parses git-subdir source without .git suffix', () => {
 		// git-subdir does not require .git suffix (Azure DevOps / AWS CodeCommit compatibility)
-		const result = parsePluginSource({ source: 'git-subdir', url: 'https://dev.azure.com/org/project/_git/repo', path: 'plugins/foo' }, undefined, logContext);
-		assert.deepStrictEqual(result, { kind: PluginSourceKind.GitUrl, url: 'https://dev.azure.com/org/project/_git/repo', ref: undefined, sha: undefined, path: 'plugins/foo' });
+		const result = parsePluginSource(
+			{ source: 'git-subdir', url: 'https://dev.azure.com/org/project/_git/repo', path: 'plugins/foo' },
+			undefined,
+			logContext
+		);
+		assert.deepStrictEqual(result, {
+			kind: PluginSourceKind.GitUrl,
+			url: 'https://dev.azure.com/org/project/_git/repo',
+			ref: undefined,
+			sha: undefined,
+			path: 'plugins/foo'
+		});
 	});
 
 	test('returns undefined for git-subdir source missing url field', () => {
@@ -2525,7 +2837,11 @@ suite('parsePluginSource', () => {
 	});
 
 	test('parses npm object source with version and registry', () => {
-		const result = parsePluginSource({ source: 'npm', package: '@acme/claude-plugin', version: '2.1.0', registry: 'https://npm.example.com' }, undefined, logContext);
+		const result = parsePluginSource(
+			{ source: 'npm', package: '@acme/claude-plugin', version: '2.1.0', registry: 'https://npm.example.com' },
+			undefined,
+			logContext
+		);
 		assert.deepStrictEqual(result, { kind: PluginSourceKind.Npm, package: '@acme/claude-plugin', version: '2.1.0', registry: 'https://npm.example.com' });
 	});
 
@@ -2543,7 +2859,11 @@ suite('parsePluginSource', () => {
 	});
 
 	test('parses pip object source with version and registry', () => {
-		const result = parsePluginSource({ source: 'pip', package: 'my-plugin', version: '1.0.0', registry: 'https://pypi.example.com' }, undefined, logContext);
+		const result = parsePluginSource(
+			{ source: 'pip', package: 'my-plugin', version: '1.0.0', registry: 'https://pypi.example.com' },
+			undefined,
+			logContext
+		);
 		assert.deepStrictEqual(result, { kind: PluginSourceKind.Pip, package: 'my-plugin', version: '1.0.0', registry: 'https://pypi.example.com' });
 	});
 

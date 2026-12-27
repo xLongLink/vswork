@@ -29,7 +29,6 @@ export interface IStartArguments {
 }
 
 export interface ILaunchMainService {
-
 	readonly _serviceBrand: undefined;
 
 	start(args: NativeParsedArgs, userEnv: IProcessEnvironment): Promise<void>;
@@ -38,7 +37,6 @@ export interface ILaunchMainService {
 }
 
 export class LaunchMainService implements ILaunchMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
@@ -46,8 +44,8 @@ export class LaunchMainService implements ILaunchMainService {
 		@IWindowsMainService private readonly windowsMainService: IWindowsMainService,
 		@IURLService private readonly urlService: IURLService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IEnvironmentMainService private readonly environmentMainService: IEnvironmentMainService,
-	) { }
+		@IEnvironmentMainService private readonly environmentMainService: IEnvironmentMainService
+	) {}
 
 	async start(args: NativeParsedArgs, userEnv: IProcessEnvironment): Promise<void> {
 		this.logService.trace('Received data from other instance: ', args, userEnv);
@@ -95,18 +93,18 @@ export class LaunchMainService implements ILaunchMainService {
 
 	private parseOpenUrl(args: NativeParsedArgs): IProtocolUrl[] {
 		if (args['open-url'] && args._urls && args._urls.length > 0) {
-
 			// --open-url must contain -- followed by the url(s)
 			// process.argv is used over args._ as args._ are resolved to file paths at this point
 
-			return coalesce(args._urls
-				.map(url => {
+			return coalesce(
+				args._urls.map(url => {
 					try {
 						return { uri: URI.parse(url), originalUrl: url };
 					} catch (err) {
 						return null;
 					}
-				}));
+				})
+			);
 		}
 
 		return [];
@@ -134,7 +132,7 @@ export class LaunchMainService implements ILaunchMainService {
 			 *
 			 * https://github.com/microsoft/vscode/issues/194736
 			 */
-			userEnv: (args['preserve-env'] || context === OpenContext.CLI) ? userEnv : undefined,
+			userEnv: args['preserve-env'] || context === OpenContext.CLI ? userEnv : undefined,
 			waitMarkerFileURI,
 			remoteAuthority,
 			forceProfile: args.profile,
@@ -168,7 +166,7 @@ export class LaunchMainService implements ILaunchMainService {
 			// Otherwise check for settings
 			else {
 				const windowConfig = this.configurationService.getValue<IWindowSettings | undefined>('window');
-				const openWithoutArgumentsInNewWindowConfig = windowConfig?.openWithoutArgumentsInNewWindow || 'default' /* default */;
+				const openWithoutArgumentsInNewWindowConfig = windowConfig?.openWithoutArgumentsInNewWindow || 'default'; /* default */
 				switch (openWithoutArgumentsInNewWindowConfig) {
 					case 'on':
 						openNewWindow = true;
@@ -226,10 +224,10 @@ export class LaunchMainService implements ILaunchMainService {
 		// is being used and only then resolve the startup promise which will kill this second instance.
 		// In addition, we poll for the wait marker file to be deleted to return.
 		if (waitMarkerFileURI && usedWindows.length === 1 && usedWindows[0]) {
-			return Promise.race([
-				usedWindows[0].whenClosedOrLoaded,
-				whenDeleted(waitMarkerFileURI.fsPath)
-			]).then(() => undefined, () => undefined);
+			return Promise.race([usedWindows[0].whenClosedOrLoaded, whenDeleted(waitMarkerFileURI.fsPath)]).then(
+				() => undefined,
+				() => undefined
+			);
 		}
 	}
 

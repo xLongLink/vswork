@@ -13,15 +13,13 @@ import { TextResourceConfigurationService } from '../../../common/services/textR
 import { URI } from '../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 
-
 suite('TextResourceConfigurationService - Update', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let instantiationService: TestInstantiationService;
 	let configurationValue: IConfigurationValue<any> = {};
 	let updateArgs: any[];
-	const configurationService = new class extends TestConfigurationService {
+	const configurationService = new (class extends TestConfigurationService {
 		override inspect() {
 			return configurationValue;
 		}
@@ -29,14 +27,22 @@ suite('TextResourceConfigurationService - Update', () => {
 			updateArgs = [...arguments];
 			return Promise.resolve();
 		}
-	}();
+	})();
 	let language: string | null = null;
 	let testObject: TextResourceConfigurationService;
 
 	setup(() => {
 		instantiationService = disposables.add(new TestInstantiationService());
-		instantiationService.stub(IModelService, { getModel() { return null; } });
-		instantiationService.stub(ILanguageService, { guessLanguageIdByFilepathOrFirstLine() { return language; } });
+		instantiationService.stub(IModelService, {
+			getModel() {
+				return null;
+			}
+		});
+		instantiationService.stub(ILanguageService, {
+			guessLanguageIdByFilepathOrFirstLine() {
+				return language;
+			}
+		});
 		instantiationService.stub(IConfigurationService, configurationService);
 		testObject = disposables.add(instantiationService.createInstance(TextResourceConfigurationService));
 	});
@@ -58,7 +64,7 @@ suite('TextResourceConfigurationService - Update', () => {
 		configurationValue = {
 			default: { value: '1' },
 			userLocal: { value: '2' },
-			workspaceFolder: { value: '1' },
+			workspaceFolder: { value: '1' }
 		};
 		const resource = URI.file('someFile');
 
@@ -71,7 +77,7 @@ suite('TextResourceConfigurationService - Update', () => {
 		configurationValue = {
 			default: { value: '1' },
 			userLocal: { value: '2' },
-			workspaceFolder: { value: '2' },
+			workspaceFolder: { value: '2' }
 		};
 		const resource = URI.file('someFile');
 
@@ -84,7 +90,7 @@ suite('TextResourceConfigurationService - Update', () => {
 		configurationValue = {
 			default: { value: '1' },
 			userLocal: { value: '2' },
-			workspaceFolder: { value: '2' },
+			workspaceFolder: { value: '2' }
 		};
 		const resource = URI.file('someFile');
 
@@ -111,7 +117,7 @@ suite('TextResourceConfigurationService - Update', () => {
 		configurationValue = {
 			default: { value: '1' },
 			userLocal: { value: '2' },
-			workspaceFolder: { value: '2' },
+			workspaceFolder: { value: '2' }
 		};
 		const resource = URI.file('someFile');
 
@@ -139,7 +145,7 @@ suite('TextResourceConfigurationService - Update', () => {
 		configurationValue = {
 			default: { value: '1' },
 			userLocal: { value: '2' },
-			workspace: { value: '2' },
+			workspace: { value: '2' }
 		};
 		const resource = URI.file('someFile');
 
@@ -181,7 +187,7 @@ suite('TextResourceConfigurationService - Update', () => {
 		configurationValue = {
 			default: { value: '1' },
 			userLocal: { value: '2' },
-			userRemote: { value: '2' },
+			userRemote: { value: '2' }
 		};
 		const resource = URI.file('someFile');
 
@@ -238,7 +244,7 @@ suite('TextResourceConfigurationService - Update', () => {
 		language = 'a';
 		configurationValue = {
 			default: { value: '1' },
-			userLocal: { value: '2' },
+			userLocal: { value: '2' }
 		};
 		const resource = URI.file('someFile');
 
@@ -318,12 +324,11 @@ suite('TextResourceConfigurationService - Update', () => {
 	test('updateValue when not changed', async () => {
 		language = 'a';
 		configurationValue = {
-			default: { value: '1' },
+			default: { value: '1' }
 		};
 		const resource = URI.file('someFile');
 
 		await testObject.updateValue(resource, 'a', 'b');
 		assert.deepStrictEqual(updateArgs, ['a', 'b', { resource, overrideIdentifier: undefined }, ConfigurationTarget.USER_LOCAL]);
 	});
-
 });

@@ -54,22 +54,26 @@ export interface Repository extends RepositoryIdentity {
 }
 
 /** Authenticated repository listing filters. */
-export type ListRepositoriesOptions = ApiPaginationOptions<PageOptions & {
-	/** Repository visibility filter. */
-	readonly visibility?: 'all' | 'public' | 'private';
-	/** Comma-separated owner, collaborator, and organization_member affiliations. */
-	readonly affiliation?: string;
-	/** Server ordering field. */
-	readonly sort?: 'created' | 'updated' | 'pushed' | 'full_name';
-	/** Server ordering direction. */
-	readonly direction?: 'asc' | 'desc';
-}>;
+export type ListRepositoriesOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Repository visibility filter. */
+		readonly visibility?: 'all' | 'public' | 'private';
+		/** Comma-separated owner, collaborator, and organization_member affiliations. */
+		readonly affiliation?: string;
+		/** Server ordering field. */
+		readonly sort?: 'created' | 'updated' | 'pushed' | 'full_name';
+		/** Server ordering direction. */
+		readonly direction?: 'asc' | 'desc';
+	}
+>;
 
 /** Ruleset listing options. */
-export type ListRulesetsOptions = ApiPaginationOptions<PageOptions & {
-	/** Include parent-organization rulesets. */
-	readonly includes_parents?: boolean;
-}>;
+export type ListRulesetsOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Include parent-organization rulesets. */
+		readonly includes_parents?: boolean;
+	}
+>;
 
 /** Options for creating a repository owned by the authenticated user. */
 export interface CreateRepositoryRequest {
@@ -308,7 +312,6 @@ export interface RepositoryCommitAuthor {
 
 /** Operations for repositories, branches, protection rules, commits, and comparisons. */
 export interface IRepositoriesClient {
-
 	/** GET /repos/{owner}/{repo}: read repository metadata. */
 	get(respository: RepositoryRef, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Repository>;
 
@@ -319,13 +322,26 @@ export interface IRepositoriesClient {
 	getViewerInfo(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<RepositoryViewerInfo | null>;
 
 	/** GraphQL: list rulesets with inherited conditions and pull-request rule counts. */
-	listRulesetConnection(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<RepositoryRulesetNode> | null>;
+	listRulesetConnection(
+		repository: RepositoryRef,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<RepositoryRulesetNode> | null>;
 
 	/** GraphQL: list users assignable to the repository, including their public email and avatar. */
-	listAssignableUsers(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ApiPaginationOptions<CursorOptions>): Promise<Connection<RepositoryAssignableUser> | null>;
+	listAssignableUsers(
+		repository: RepositoryRef,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<CursorOptions>
+	): Promise<Connection<RepositoryAssignableUser> | null>;
 
 	/** GraphQL: read the Git author and linked GitHub user for a commit expression. */
-	getCommitAuthor(repository: RepositoryRef, ref: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<RepositoryCommitAuthor | null>;
+	getCommitAuthor(
+		repository: RepositoryRef,
+		ref: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<RepositoryCommitAuthor | null>;
 
 	/** GET /user/repos: list one page of repositories accessible to the authenticated user. */
 	listForAuthenticatedUser(cancellationToken: CancellationToken, options?: ListRepositoriesOptions): Promise<readonly Repository[]>;
@@ -349,7 +365,12 @@ export interface IRepositoriesClient {
 	getBranch(repository: RepositoryRef, branch: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<Branch>;
 
 	/** GET /repos/{owner}/{repo}/branches/{branch}/protection: read legacy protection settings. */
-	getBranchProtection(repository: RepositoryRef, branch: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<BranchProtection>;
+	getBranchProtection(
+		repository: RepositoryRef,
+		branch: string,
+		cancellationToken: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<BranchProtection>;
 
 	/** GET /repos/{owner}/{repo}/rulesets: list one page, including inherited rulesets when requested. */
 	listRulesets(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ListRulesetsOptions): Promise<readonly RepositoryRuleset[]>;
@@ -361,5 +382,11 @@ export interface IRepositoriesClient {
 	getCommit(repository: RepositoryRef, ref: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<Commit>;
 
 	/** GET /repos/{owner}/{repo}/compare/{base}...{head}: compare two refs and return one page of commits. */
-	compare(repository: RepositoryRef, base: string, head: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<Comparison>;
+	compare(
+		repository: RepositoryRef,
+		base: string,
+		head: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<Comparison>;
 }

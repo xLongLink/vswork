@@ -29,11 +29,13 @@ export async function collectPages<T>(
 	nextPage: (page: T) => string | undefined,
 	merge: (pages: readonly T[]) => T,
 	cancellationToken: CancellationToken,
-	options: PaginationOptions = {},
+	options: PaginationOptions = {}
 ): Promise<T> {
 	const { maxPages, pageLimitBehavior = 'throw' } = options;
-	if (maxPages !== undefined && (!Number.isSafeInteger(maxPages) || maxPages < 1)
-		|| pageLimitBehavior !== 'throw' && pageLimitBehavior !== 'returnPartial') {
+	if (
+		(maxPages !== undefined && (!Number.isSafeInteger(maxPages) || maxPages < 1)) ||
+		(pageLimitBehavior !== 'throw' && pageLimitBehavior !== 'returnPartial')
+	) {
 		throw new GitHubRequestError('Invalid GitHub pagination options', 'validation');
 	}
 	const pages: T[] = [];
@@ -72,7 +74,7 @@ export function mergeArrayPages<T>(pages: readonly (readonly T[])[]): T[] {
 
 /** Reads an execution-provider continuation, rejecting invalid advertised links. */
 export function nextPagePath(metadata: ApiResponseMetadata | undefined): string | undefined {
-	if (metadata?.nextPath === null || metadata?.nextLink !== undefined && metadata.nextPath === undefined) {
+	if (metadata?.nextPath === null || (metadata?.nextLink !== undefined && metadata.nextPath === undefined)) {
 		throw new GitHubRequestError('GitHub returned an invalid pagination link', 'malformedResponse');
 	}
 	return metadata?.nextPath;
@@ -92,9 +94,7 @@ export function getNextPagePath(apiBaseUri: string, responseUrl: string, link: s
 	}
 	const base = new URL(apiBaseUri);
 	const prefix = `${base.pathname.replace(/\/+$/, '')}/`;
-	if (target.origin !== base.origin || target.username || target.password || target.hash
-		|| !target.pathname.startsWith(prefix)
-		|| /[\\\r\n\t]/.test(next)) {
+	if (target.origin !== base.origin || target.username || target.password || target.hash || !target.pathname.startsWith(prefix) || /[\\\r\n\t]/.test(next)) {
 		return null;
 	}
 	return `/${target.pathname.slice(prefix.length)}${target.search}`;

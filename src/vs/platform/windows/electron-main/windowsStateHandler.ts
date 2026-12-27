@@ -56,7 +56,6 @@ interface ISerializedWindowState {
  * minimized, after the application restarted while the user was away.
  */
 export interface IExactRestoreState {
-
 	/**
 	 * macOS: hide the application again after showing its windows.
 	 */
@@ -69,11 +68,12 @@ function isExactRestoreState(value: unknown): value is IExactRestoreState {
 }
 
 export class WindowsStateHandler extends Disposable {
-
 	private static readonly windowsStateStorageKey = 'windowsState';
 	private static readonly exactRestoreStorageKey = 'windowsExactRestore';
 
-	get state() { return this._state; }
+	get state() {
+		return this._state;
+	}
 	private readonly _state: IWindowsState;
 
 	/**
@@ -128,32 +128,41 @@ export class WindowsStateHandler extends Disposable {
 	}
 
 	private registerListeners(): void {
-
 		// When a window looses focus, save all windows state. This allows to
 		// prevent loss of window-state data when OS is restarted without properly
 		// shutting down the application (https://github.com/microsoft/vscode/issues/87171)
-		this._register(Event.fromNodeEventEmitter<void>(this.app, 'browser-window-blur', () => undefined)(() => {
-			if (!this.shuttingDown) {
-				this.saveWindowsState();
-			}
-		}));
+		this._register(
+			Event.fromNodeEventEmitter<void>(
+				this.app,
+				'browser-window-blur',
+				() => undefined
+			)(() => {
+				if (!this.shuttingDown) {
+					this.saveWindowsState();
+				}
+			})
+		);
 
 		// Handle various lifecycle events around windows
 		this._register(this.lifecycleMainService.onBeforeCloseWindow(window => this.onBeforeCloseWindow(window)));
 		this._register(this.lifecycleMainService.onBeforeShutdown(() => this.onBeforeShutdown()));
-		this._register(this.lifecycleMainService.onWillShutdown(() => {
-			if (this.nextExactRestore) {
-				this.stateService.setItem(WindowsStateHandler.exactRestoreStorageKey, this.nextExactRestore); // fires only when no window vetoed the shutdown
-			}
-		}));
-		this._register(this.windowsMainService.onDidChangeWindowsCount(e => {
-			if (e.newCount - e.oldCount > 0) {
-				// clear last closed window state when a new window opens. this helps on macOS where
-				// otherwise closing the last window, opening a new window and then quitting would
-				// use the state of the previously closed window when restarting.
-				this.lastClosedState = undefined;
-			}
-		}));
+		this._register(
+			this.lifecycleMainService.onWillShutdown(() => {
+				if (this.nextExactRestore) {
+					this.stateService.setItem(WindowsStateHandler.exactRestoreStorageKey, this.nextExactRestore); // fires only when no window vetoed the shutdown
+				}
+			})
+		);
+		this._register(
+			this.windowsMainService.onDidChangeWindowsCount(e => {
+				if (e.newCount - e.oldCount > 0) {
+					// clear last closed window state when a new window opens. this helps on macOS where
+					// otherwise closing the last window, opening a new window and then quitting would
+					// use the state of the previously closed window when restarting.
+					this.lastClosedState = undefined;
+				}
+			})
+		);
 
 		// try to save state before destroy because close will not fire
 		this._register(this.windowsMainService.onDidDestroyWindow(window => this.onBeforeCloseWindow(window)));
@@ -203,7 +212,6 @@ export class WindowsStateHandler extends Disposable {
 	}
 
 	private saveWindowsState(): void {
-
 		// TODO@electron workaround for Electron not being able to restore
 		// multiple (native) fullscreen windows on the same display at once
 		// on macOS.
@@ -255,21 +263,24 @@ export class WindowsStateHandler extends Disposable {
 		// so if we ever want to persist the UI state of the last closed window (window count === 1), it has
 		// to come from the stored lastClosedWindowState on Win/Linux at least
 		if (this.windowsMainService.getWindowCount() > 1) {
-			currentWindowsState.openedWindows = this.windowsMainService.getWindows().filter(window => !window.isExtensionDevelopmentHost).map(window => {
-				const windowState = this.toWindowState(window, exact);
+			currentWindowsState.openedWindows = this.windowsMainService
+				.getWindows()
+				.filter(window => !window.isExtensionDevelopmentHost)
+				.map(window => {
+					const windowState = this.toWindowState(window, exact);
 
-				if (windowState.uiState.mode === WindowMode.Fullscreen) {
-					if (displaysWithFullScreenWindow.has(windowState.uiState.display)) {
-						if (isMacintosh && windowState.windowId !== currentWindowsState.lastActiveWindow?.windowId && !window.win?.isSimpleFullScreen()) {
-							windowState.uiState.mode = WindowMode.Normal;
+					if (windowState.uiState.mode === WindowMode.Fullscreen) {
+						if (displaysWithFullScreenWindow.has(windowState.uiState.display)) {
+							if (isMacintosh && windowState.windowId !== currentWindowsState.lastActiveWindow?.windowId && !window.win?.isSimpleFullScreen()) {
+								windowState.uiState.mode = WindowMode.Normal;
+							}
+						} else {
+							displaysWithFullScreenWindow.add(windowState.uiState.display);
 						}
-					} else {
-						displaysWithFullScreenWindow.add(windowState.uiState.display);
 					}
-				}
 
-				return windowState;
-			});
+					return windowState;
+				});
 		}
 
 		// Persist
@@ -297,7 +308,10 @@ export class WindowsStateHandler extends Disposable {
 		else if (!window.isExtensionDevelopmentHost && window.openedWorkspace) {
 			this._state.openedWindows.forEach(openedWindow => {
 				const sameWorkspace = isWorkspaceIdentifier(window.openedWorkspace) && openedWindow.workspace?.id === window.openedWorkspace.id;
-				const sameFolder = isSingleFolderWorkspaceIdentifier(window.openedWorkspace) && openedWindow.folderUri && extUriBiasedIgnorePathCase.isEqual(openedWindow.folderUri, window.openedWorkspace.uri);
+				const sameFolder =
+					isSingleFolderWorkspaceIdentifier(window.openedWorkspace) &&
+					openedWindow.folderUri &&
+					extUriBiasedIgnorePathCase.isEqual(openedWindow.folderUri, window.openedWorkspace.uri);
 
 				if (sameWorkspace || sameFolder) {
 					openedWindow.uiState = state.uiState;
@@ -331,7 +345,6 @@ export class WindowsStateHandler extends Disposable {
 
 		// Fullscreen state gets special treatment
 		if (state.mode === WindowMode.Fullscreen) {
-
 			// Window state is not from a previous session: only allow fullscreen if we inherit it or user wants fullscreen
 			let allowFullscreen: boolean;
 			if (state.hasDefaultState) {
@@ -356,7 +369,6 @@ export class WindowsStateHandler extends Disposable {
 
 		// Restore state unless we are running extension tests
 		if (!configuration.extensionTestsPath) {
-
 			// extension development host Window - load from stored settings if any
 			if (!!configuration.extensionDevelopmentPath && this.state.lastPluginDevelopmentHostWindow) {
 				return this.state.lastPluginDevelopmentHostWindow.uiState;
@@ -365,7 +377,9 @@ export class WindowsStateHandler extends Disposable {
 			// Known Workspace - load from stored settings
 			const workspace = configuration.workspace;
 			if (isWorkspaceIdentifier(workspace)) {
-				const stateForWorkspace = this.state.openedWindows.filter(openedWindow => openedWindow.workspace && openedWindow.workspace.id === workspace.id).map(openedWindow => openedWindow.uiState);
+				const stateForWorkspace = this.state.openedWindows
+					.filter(openedWindow => openedWindow.workspace && openedWindow.workspace.id === workspace.id)
+					.map(openedWindow => openedWindow.uiState);
 				if (stateForWorkspace.length) {
 					return stateForWorkspace[0];
 				}
@@ -373,7 +387,9 @@ export class WindowsStateHandler extends Disposable {
 
 			// Known Folder - load from stored settings
 			if (isSingleFolderWorkspaceIdentifier(workspace)) {
-				const stateForFolder = this.state.openedWindows.filter(openedWindow => openedWindow.folderUri && extUriBiasedIgnorePathCase.isEqual(openedWindow.folderUri, workspace.uri)).map(openedWindow => openedWindow.uiState);
+				const stateForFolder = this.state.openedWindows
+					.filter(openedWindow => openedWindow.folderUri && extUriBiasedIgnorePathCase.isEqual(openedWindow.folderUri, workspace.uri))
+					.map(openedWindow => openedWindow.uiState);
 				if (stateForFolder.length) {
 					return stateForFolder[0];
 				}
@@ -381,7 +397,9 @@ export class WindowsStateHandler extends Disposable {
 
 			// Empty windows with backups
 			else if (configuration.backupPath) {
-				const stateForEmptyWindow = this.state.openedWindows.filter(openedWindow => openedWindow.backupPath === configuration.backupPath).map(openedWindow => openedWindow.uiState);
+				const stateForEmptyWindow = this.state.openedWindows
+					.filter(openedWindow => openedWindow.backupPath === configuration.backupPath)
+					.map(openedWindow => openedWindow.uiState);
 				if (stateForEmptyWindow.length) {
 					return stateForEmptyWindow[0];
 				}
@@ -409,7 +427,6 @@ export class WindowsStateHandler extends Disposable {
 
 		// Multi Display
 		else {
-
 			// on mac there is 1 menu per window so we need to use the monitor where the cursor currently is
 			if (isMacintosh) {
 				const cursorPoint = electron.screen.getCursorScreenPoint();
@@ -431,8 +448,8 @@ export class WindowsStateHandler extends Disposable {
 		// Note: important to use Math.round() because Electron does not seem to be too happy about
 		// display coordinates that are not absolute numbers.
 		let state = defaultWindowState(undefined, isWorkspaceIdentifier(configuration.workspace) || isSingleFolderWorkspaceIdentifier(configuration.workspace));
-		state.x = Math.round(displayToUse.bounds.x + (displayToUse.bounds.width / 2) - (state.width! / 2));
-		state.y = Math.round(displayToUse.bounds.y + (displayToUse.bounds.height / 2) - (state.height! / 2));
+		state.x = Math.round(displayToUse.bounds.x + displayToUse.bounds.width / 2 - state.width! / 2);
+		state.y = Math.round(displayToUse.bounds.y + displayToUse.bounds.height / 2 - state.height! / 2);
 
 		// Check for newWindowDimensions setting and adjust accordingly
 		const windowConfig = this.configurationService.getValue<IWindowSettings | undefined>('window');

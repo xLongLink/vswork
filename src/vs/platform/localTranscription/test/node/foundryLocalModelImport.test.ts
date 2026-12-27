@@ -42,18 +42,21 @@ suite('FoundryLocalModelImport', () => {
 		const target = modelVersionDirectory(cacheDirectory, 4);
 		const metadata = JSON.parse(await fs.promises.readFile(join(target, 'inference_model.json'), 'utf8'));
 
-		assert.deepStrictEqual({
-			result,
-			files: (await fs.promises.readdir(target)).sort(),
-			metadata,
-		}, {
-			result: { model: DEFAULT_LOCAL_TRANSCRIPTION_MODEL, version: 4 },
-			files: ['encoder.onnx', 'genai_config.json', 'inference_model.json'],
-			metadata: {
-				Name: `${DEFAULT_LOCAL_TRANSCRIPTION_MODEL}-generic-cpu:4`,
-				PromptTemplate: null,
+		assert.deepStrictEqual(
+			{
+				result,
+				files: (await fs.promises.readdir(target)).sort(),
+				metadata
 			},
-		});
+			{
+				result: { model: DEFAULT_LOCAL_TRANSCRIPTION_MODEL, version: 4 },
+				files: ['encoder.onnx', 'genai_config.json', 'inference_model.json'],
+				metadata: {
+					Name: `${DEFAULT_LOCAL_TRANSCRIPTION_MODEL}-generic-cpu:4`,
+					PromptTemplate: null
+				}
+			}
+		);
 	});
 
 	test('imports the official nested expansion-pack OCI layout', async () => {
@@ -66,8 +69,8 @@ suite('FoundryLocalModelImport', () => {
 		const manifest = {
 			layers: [
 				{ digest: configDigest, annotations: { 'org.opencontainers.image.title': 'v3/genai_config.json' } },
-				{ digest: modelDigest, annotations: { 'org.opencontainers.image.title': 'v3/encoder.onnx' } },
-			],
+				{ digest: modelDigest, annotations: { 'org.opencontainers.image.title': 'v3/encoder.onnx' } }
+			]
 		};
 		const manifestContents = JSON.stringify(manifest);
 		const manifestDigest = digest(manifestContents);
@@ -76,25 +79,28 @@ suite('FoundryLocalModelImport', () => {
 			{ path: `${ociPrefix}/index.json`, contents: JSON.stringify({ manifests: [{ digest: manifestDigest }] }) },
 			{ path: `${ociPrefix}/blobs/sha256/${manifestDigest.slice('sha256:'.length)}`, contents: manifestContents },
 			{ path: `${ociPrefix}/blobs/sha256/${configDigest.slice('sha256:'.length)}`, contents: configContents },
-			{ path: `${ociPrefix}/blobs/sha256/${modelDigest.slice('sha256:'.length)}`, contents: modelContents },
+			{ path: `${ociPrefix}/blobs/sha256/${modelDigest.slice('sha256:'.length)}`, contents: modelContents }
 		]);
 
 		const expansionPack = join(testDirectory, 'model.zip');
 		await zip(expansionPack, [
 			{ path: 'Manifest.xml', contents: '<Package />' },
-			{ path: 'Package.zip', localPath: packageZip },
+			{ path: 'Package.zip', localPath: packageZip }
 		]);
 
 		const result = await importFoundryLocalModel(expansionPack, cacheDirectory);
 		const target = modelVersionDirectory(cacheDirectory, 3);
 
-		assert.deepStrictEqual({
-			result,
-			files: (await fs.promises.readdir(target)).sort(),
-		}, {
-			result: { model: DEFAULT_LOCAL_TRANSCRIPTION_MODEL, version: 3 },
-			files: ['encoder.onnx', 'genai_config.json', 'inference_model.json'],
-		});
+		assert.deepStrictEqual(
+			{
+				result,
+				files: (await fs.promises.readdir(target)).sort()
+			},
+			{
+				result: { model: DEFAULT_LOCAL_TRANSCRIPTION_MODEL, version: 3 },
+				files: ['encoder.onnx', 'genai_config.json', 'inference_model.json']
+			}
+		);
 	});
 
 	test('rejects OCI layer paths that escape the model version directory', async () => {
@@ -102,10 +108,12 @@ suite('FoundryLocalModelImport', () => {
 		const modelContents = 'model';
 		const modelDigest = digest(modelContents);
 		const manifestContents = JSON.stringify({
-			layers: [{
-				digest: modelDigest,
-				annotations: { 'org.opencontainers.image.title': 'v3/../outside.onnx' },
-			}],
+			layers: [
+				{
+					digest: modelDigest,
+					annotations: { 'org.opencontainers.image.title': 'v3/../outside.onnx' }
+				}
+			]
 		});
 		const manifestDigest = digest(manifestContents);
 		await fs.promises.mkdir(join(source, 'blobs', 'sha256'), { recursive: true });
@@ -114,10 +122,7 @@ suite('FoundryLocalModelImport', () => {
 		await fs.promises.writeFile(join(source, 'blobs', 'sha256', manifestDigest.slice('sha256:'.length)), manifestContents);
 		await fs.promises.writeFile(join(source, 'blobs', 'sha256', modelDigest.slice('sha256:'.length)), modelContents);
 
-		await assert.rejects(
-			importFoundryLocalModel(source, cacheDirectory),
-			/Invalid model file path/,
-		);
+		await assert.rejects(importFoundryLocalModel(source, cacheDirectory), /Invalid model file path/);
 		assert.strictEqual(fs.existsSync(join(cacheDirectory, 'Microsoft')), false);
 	});
 
@@ -130,8 +135,8 @@ suite('FoundryLocalModelImport', () => {
 		const manifestContents = JSON.stringify({
 			layers: [
 				{ digest: configDigest, annotations: { 'org.opencontainers.image.title': 'v3/genai_config.json' } },
-				{ digest: inferenceDigest, annotations: { 'org.opencontainers.image.title': 'v3/inference_model.json' } },
-			],
+				{ digest: inferenceDigest, annotations: { 'org.opencontainers.image.title': 'v3/inference_model.json' } }
+			]
 		});
 		const manifestDigest = digest(manifestContents);
 		await fs.promises.mkdir(join(source, 'blobs', 'sha256'), { recursive: true });
@@ -141,10 +146,7 @@ suite('FoundryLocalModelImport', () => {
 		await fs.promises.writeFile(join(source, 'blobs', 'sha256', configDigest.slice('sha256:'.length)), configContents);
 		await fs.promises.writeFile(join(source, 'blobs', 'sha256', inferenceDigest.slice('sha256:'.length)), inferenceContents);
 
-		await assert.rejects(
-			importFoundryLocalModel(source, cacheDirectory),
-			new RegExp(`not the ${DEFAULT_LOCAL_TRANSCRIPTION_MODEL}`),
-		);
+		await assert.rejects(importFoundryLocalModel(source, cacheDirectory), new RegExp(`not the ${DEFAULT_LOCAL_TRANSCRIPTION_MODEL}`));
 		assert.strictEqual(fs.existsSync(join(cacheDirectory, 'Microsoft')), false);
 	});
 
@@ -157,8 +159,8 @@ suite('FoundryLocalModelImport', () => {
 		const manifestContents = JSON.stringify({
 			layers: [
 				{ digest: configDigest, annotations: { 'org.opencontainers.image.title': 'v3/genai_config.json' } },
-				{ digest: modelDigest, annotations: { 'org.opencontainers.image.title': 'v3/encoder.onnx' } },
-			],
+				{ digest: modelDigest, annotations: { 'org.opencontainers.image.title': 'v3/encoder.onnx' } }
+			]
 		});
 		const manifestDigest = digest(manifestContents);
 		await fs.promises.mkdir(join(source, 'blobs', 'sha256'), { recursive: true });
@@ -169,10 +171,7 @@ suite('FoundryLocalModelImport', () => {
 		// Content that does not hash to the digest used as its blob filename.
 		await fs.promises.writeFile(join(source, 'blobs', 'sha256', modelDigest.slice('sha256:'.length)), 'tampered');
 
-		await assert.rejects(
-			importFoundryLocalModel(source, cacheDirectory),
-			/corrupt/,
-		);
+		await assert.rejects(importFoundryLocalModel(source, cacheDirectory), /corrupt/);
 		assert.strictEqual(fs.existsSync(join(cacheDirectory, 'Microsoft')), false);
 	});
 
@@ -183,20 +182,12 @@ suite('FoundryLocalModelImport', () => {
 		await fs.promises.writeFile(join(source, 'encoder.onnx'), 'model');
 		await fs.promises.writeFile(join(source, 'inference_model.json'), JSON.stringify({ Name: 'other-model:3' }));
 
-		await assert.rejects(
-			importFoundryLocalModel(source, cacheDirectory),
-			new RegExp(`not the ${DEFAULT_LOCAL_TRANSCRIPTION_MODEL}`),
-		);
+		await assert.rejects(importFoundryLocalModel(source, cacheDirectory), new RegExp(`not the ${DEFAULT_LOCAL_TRANSCRIPTION_MODEL}`));
 	});
 });
 
 function modelVersionDirectory(cacheDirectory: string, version: number): string {
-	return join(
-		cacheDirectory,
-		'Microsoft',
-		`${DEFAULT_LOCAL_TRANSCRIPTION_MODEL}-generic-cpu-${version}`,
-		`v${version}`,
-	);
+	return join(cacheDirectory, 'Microsoft', `${DEFAULT_LOCAL_TRANSCRIPTION_MODEL}-generic-cpu-${version}`, `v${version}`);
 }
 
 function digest(contents: string): string {

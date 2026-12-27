@@ -35,7 +35,7 @@ const GITHUB_DOT_COM_ENDPOINTS: IGitHubEndpoints = {
 	rawBaseUri: 'https://raw.githubusercontent.com',
 	graphQlUri: `${GITHUB_DOT_COM_API_BASE_URI}/graphql`,
 	oauthServer: 'https://github.com/login/oauth',
-	enterpriseHost: undefined,
+	enterpriseHost: undefined
 };
 
 /**
@@ -70,7 +70,7 @@ export function deriveGitHubEndpoints(enterpriseUri: string | undefined): IGitHu
 		apiBaseUri: isCloud ? `${scheme}://api.${authority}` : `${scheme}://${authority}/api/v3`,
 		graphQlUri: isCloud ? `${scheme}://api.${authority}/graphql` : `${scheme}://${authority}/api/graphql`,
 		oauthServer: `${scheme}://${authority}/login/oauth`,
-		enterpriseHost: authority,
+		enterpriseHost: authority
 	};
 }
 
@@ -127,9 +127,12 @@ export function resolveRawContentUrl(rawBaseUri: string, path: string): { url: U
 	} catch {
 		throw new GitHubRequestError('Invalid GitHub raw content path encoding', 'validation');
 	}
-	if (segments.length < 4 || path.includes('?')
-		|| !/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(segments[2])
-		|| decoded.some(segment => !segment || segment === '.' || segment === '..' || /[\\/\r\n\0]/.test(segment))) {
+	if (
+		segments.length < 4 ||
+		path.includes('?') ||
+		!/^[a-f0-9]{40}(?:[a-f0-9]{24})?$/.test(segments[2]) ||
+		decoded.some(segment => !segment || segment === '.' || segment === '..' || /[\\/\r\n\0]/.test(segment))
+	) {
 		throw new GitHubRequestError('Expected a GitHub file path pinned to a repository commit', 'validation');
 	}
 	const { url, apiBasePath } = resolveReadApiUrl(rawBaseUri, path);

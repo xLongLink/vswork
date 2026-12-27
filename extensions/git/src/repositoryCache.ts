@@ -19,12 +19,14 @@ function isRepositoryCacheInfo(obj: unknown): obj is RepositoryCacheInfo {
 		return false;
 	}
 	const rec = obj as Record<string, unknown>;
-	return typeof rec.workspacePath === 'string' && typeof rec.repositoryPath === 'string' &&
-		(rec.lastTouchedTime === undefined || typeof rec.lastTouchedTime === 'number');
+	return (
+		typeof rec.workspacePath === 'string' &&
+		typeof rec.repositoryPath === 'string' &&
+		(rec.lastTouchedTime === undefined || typeof rec.lastTouchedTime === 'number')
+	);
 }
 
 export class RepositoryCache {
-
 	private static readonly STORAGE_KEY = 'git.repositoryCache';
 	private static readonly MAX_REPO_ENTRIES = 30; // Max repositories tracked
 	private static readonly MAX_FOLDER_ENTRIES = 10; // Max folders per repository
@@ -64,11 +66,15 @@ export class RepositoryCache {
 			}
 		}
 
-		return Array.from(this._recentRepositories.entries()).map(([rootPath, lastAccessTime]) =>
-		({ rootUri: Uri.file(rootPath), lastAccessTime } satisfies RepositoryAccessDetails));
+		return Array.from(this._recentRepositories.entries()).map(
+			([rootPath, lastAccessTime]) => ({ rootUri: Uri.file(rootPath), lastAccessTime }) satisfies RepositoryAccessDetails
+		);
 	}
 
-	constructor(public readonly _globalState: Memento, private readonly _logger: LogOutputChannel) {
+	constructor(
+		public readonly _globalState: Memento,
+		private readonly _logger: LogOutputChannel
+	) {
 		this.load();
 	}
 

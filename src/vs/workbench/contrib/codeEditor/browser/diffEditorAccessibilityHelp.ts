@@ -36,19 +36,34 @@ export class DiffEditorAccessibilityHelp implements IAccessibleViewImplementatio
 			return;
 		}
 
-		const switchSides = localize('msg3', "Run the command Diff Editor: Switch Side{0} to toggle between the original and modified editors.", '<keybinding:diffEditor.switchSide>');
+		const switchSides = localize(
+			'msg3',
+			'Run the command Diff Editor: Switch Side{0} to toggle between the original and modified editors.',
+			'<keybinding:diffEditor.switchSide>'
+		);
 		const diffView = localize('msg6', "Use Diff View in the editor title area's More Actions menu to select inline, side-by-side, or automatic layout.");
-		const diffEditorActiveAnnouncement = localize('msg5', "The setting, accessibility.verbosity.diffEditorActive, controls if a diff editor announcement is made when it becomes the active editor.");
+		const diffEditorActiveAnnouncement = localize(
+			'msg5',
+			'The setting, accessibility.verbosity.diffEditorActive, controls if a diff editor announcement is made when it becomes the active editor.'
+		);
 
 		const keys = ['accessibility.signals.diffLineDeleted', 'accessibility.signals.diffLineInserted', 'accessibility.signals.diffLineModified'];
 		const content = [
-			localize('msg1', "You are in a diff editor."),
-			localize('msg2', "View the next{0} or previous{1} diff in diff review mode, which is optimized for screen readers.", '<keybinding:' + AccessibleDiffViewerNext.id + '>', '<keybinding:' + AccessibleDiffViewerPrev.id + '>'),
+			localize('msg1', 'You are in a diff editor.'),
+			localize(
+				'msg2',
+				'View the next{0} or previous{1} diff in diff review mode, which is optimized for screen readers.',
+				'<keybinding:' + AccessibleDiffViewerNext.id + '>',
+				'<keybinding:' + AccessibleDiffViewerPrev.id + '>'
+			),
 			switchSides,
 			diffView,
-			localize('compactHiddenLines', "In compact diff presentations, use Tab to focus a hidden-lines disclosure, then Enter or Space to expand or collapse unchanged lines. Breadcrumbs are separate buttons that reveal their symbol."),
+			localize(
+				'compactHiddenLines',
+				'In compact diff presentations, use Tab to focus a hidden-lines disclosure, then Enter or Space to expand or collapse unchanged lines. Breadcrumbs are separate buttons that reveal their symbol.'
+			),
 			diffEditorActiveAnnouncement,
-			localize('msg4', "To control which accessibility signals should be played, the following settings can be configured: {0}.", keys.join(', ')),
+			localize('msg4', 'To control which accessibility signals should be played, the following settings can be configured: {0}.', keys.join(', '))
 		];
 		const commentCommandInfo = getCommentCommandInfo(keybindingService, contextKeyService, codeEditor);
 		if (commentCommandInfo) {
@@ -59,7 +74,7 @@ export class DiffEditorAccessibilityHelp implements IAccessibleViewImplementatio
 			{ type: AccessibleViewType.Help },
 			() => content.join('\n'),
 			() => codeEditor.focus(),
-			AccessibilityVerbositySettingId.DiffEditor,
+			AccessibilityVerbositySettingId.DiffEditor
 		);
 	}
 }

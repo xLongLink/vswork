@@ -27,7 +27,10 @@ import { IHighlight } from '../../../../base/browser/ui/highlightedlabel/highlig
 import { Iterable } from '../../../../base/common/iterator.js';
 
 const CONTROL_CODES = '\\u0000-\\u0020\\u007f-\\u009f';
-const WEB_LINK_REGEX = new RegExp('(?:[a-zA-Z][a-zA-Z0-9+.-]{2,}:\\/\\/|data:|www\\.)[^\\s' + CONTROL_CODES + '"]{2,}[^\\s' + CONTROL_CODES + '"\')}\\],:;.!?]', 'ug');
+const WEB_LINK_REGEX = new RegExp(
+	'(?:[a-zA-Z][a-zA-Z0-9+.-]{2,}:\\/\\/|data:|www\\.)[^\\s' + CONTROL_CODES + '"]{2,}[^\\s' + CONTROL_CODES + '"\')}\\],:;.!?]',
+	'ug'
+);
 
 const WIN_ABSOLUTE_PATH = /(?:[a-zA-Z]:(?:(?:\\|\/)[\w\s\.@\-\(\)\[\]{}!#$%^&'`~+=]+)+)/;
 const WIN_RELATIVE_PATH = /(?:(?:\~|\.+)(?:(?:\\|\/)[\w\s\.@\-\(\)\[\]{}!#$%^&'`~+=]+)+)/;
@@ -53,9 +56,7 @@ const MAX_LENGTH = 2000;
  */
 export function fileLinkToUri(uri: URI, pathSeparator: string): URI {
 	const fsPath = uri.fsPath;
-	return URI.file(osPath.normalize(
-		((pathSeparator === osPath.posix.sep) && platform.isWindows) ? fsPath.replace(/\\/g, osPath.posix.sep) : fsPath
-	));
+	return URI.file(osPath.normalize(pathSeparator === osPath.posix.sep && platform.isWindows ? fsPath.replace(/\\/g, osPath.posix.sep) : fsPath));
 }
 
 type LinkKind = 'web' | 'path' | 'text';
@@ -84,10 +85,15 @@ export type DebugLinkHoverBehaviorTypeData =
 	| { type: DebugLinkHoverBehavior.Basic; store: DisposableStore }
 	| { type: DebugLinkHoverBehavior.Rich; store: DisposableStore };
 
-
-
 export interface ILinkDetector {
-	linkify(text: string, hoverBehavior: DebugLinkHoverBehaviorTypeData, splitLines?: boolean, workspaceFolder?: IWorkspaceFolder, includeFulltext?: boolean, highlights?: IHighlight[]): HTMLElement;
+	linkify(
+		text: string,
+		hoverBehavior: DebugLinkHoverBehaviorTypeData,
+		splitLines?: boolean,
+		workspaceFolder?: IWorkspaceFolder,
+		includeFulltext?: boolean,
+		highlights?: IHighlight[]
+	): HTMLElement;
 	linkifyLocation(text: string, locationReference: number, session: IDebugSession, hoverBehavior: DebugLinkHoverBehaviorTypeData): HTMLElement;
 }
 
@@ -100,7 +106,7 @@ export class LinkDetector implements ILinkDetector {
 		@ITunnelService private readonly tunnelService: ITunnelService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		// noop
 	}
@@ -113,11 +119,26 @@ export class LinkDetector implements ILinkDetector {
 	 * and added as a child of the returned <span>.
 	 * The `hoverBehavior` is required and manages the lifecycle of event listeners.
 	 */
-	linkify(text: string, hoverBehavior: DebugLinkHoverBehaviorTypeData, splitLines?: boolean, workspaceFolder?: IWorkspaceFolder, includeFulltext?: boolean, highlights?: IHighlight[]): HTMLElement {
+	linkify(
+		text: string,
+		hoverBehavior: DebugLinkHoverBehaviorTypeData,
+		splitLines?: boolean,
+		workspaceFolder?: IWorkspaceFolder,
+		includeFulltext?: boolean,
+		highlights?: IHighlight[]
+	): HTMLElement {
 		return this._linkify(text, hoverBehavior, splitLines, workspaceFolder, includeFulltext, highlights);
 	}
 
-	private _linkify(text: string, hoverBehavior: DebugLinkHoverBehaviorTypeData, splitLines?: boolean, workspaceFolder?: IWorkspaceFolder, includeFulltext?: boolean, highlights?: IHighlight[], defaultRef?: { locationReference: number; session: IDebugSession }): HTMLElement {
+	private _linkify(
+		text: string,
+		hoverBehavior: DebugLinkHoverBehaviorTypeData,
+		splitLines?: boolean,
+		workspaceFolder?: IWorkspaceFolder,
+		includeFulltext?: boolean,
+		highlights?: IHighlight[],
+		defaultRef?: { locationReference: number; session: IDebugSession }
+	): HTMLElement {
 		if (splitLines) {
 			const lines = text.split('\n');
 			for (let i = 0; i < lines.length - 1; i++) {
@@ -143,7 +164,9 @@ export class LinkDetector implements ILinkDetector {
 				let node: Node;
 				switch (part.kind) {
 					case 'text':
-						node = defaultRef ? this.linkifyLocation(part.value, defaultRef.locationReference, defaultRef.session, hoverBehavior) : document.createTextNode(part.value);
+						node = defaultRef
+							? this.linkifyLocation(part.value, defaultRef.locationReference, defaultRef.session, hoverBehavior)
+							: document.createTextNode(part.value);
 						break;
 					case 'web':
 						node = this.createWebLink(includeFulltext ? text : undefined, part.value, hoverBehavior);
@@ -152,7 +175,15 @@ export class LinkDetector implements ILinkDetector {
 						const path = part.captures[0];
 						const lineNumber = part.captures[1] ? Number(part.captures[1]) : 0;
 						const columnNumber = part.captures[2] ? Number(part.captures[2]) : 0;
-						node = this.createPathLink(includeFulltext ? text : undefined, part.value, path, lineNumber, columnNumber, workspaceFolder, hoverBehavior);
+						node = this.createPathLink(
+							includeFulltext ? text : undefined,
+							part.value,
+							path,
+							lineNumber,
+							columnNumber,
+							workspaceFolder,
+							hoverBehavior
+						);
 						break;
 					}
 					default:
@@ -218,12 +249,16 @@ export class LinkDetector implements ILinkDetector {
 		const link = this.createLink(text);
 		this.decorateLink(link, undefined, text, hoverBehavior, async (preserveFocus: boolean) => {
 			const location = await session.resolveLocationReference(locationReference);
-			await location.source.openInEditor(this.editorService, {
-				startLineNumber: location.line,
-				startColumn: location.column,
-				endLineNumber: location.endLine ?? location.line,
-				endColumn: location.endColumn ?? location.column,
-			}, preserveFocus);
+			await location.source.openInEditor(
+				this.editorService,
+				{
+					startLineNumber: location.line,
+					startColumn: location.column,
+					endLineNumber: location.endLine ?? location.line,
+					endColumn: location.endColumn ?? location.column
+				},
+				preserveFocus
+			);
 		});
 
 		return link;
@@ -237,7 +272,7 @@ export class LinkDetector implements ILinkDetector {
 		return {
 			linkify: (text, hoverBehavior, splitLines, workspaceFolder, includeFulltext, highlights) =>
 				this._linkify(text, hoverBehavior, splitLines, workspaceFolder, includeFulltext, highlights, { locationReference, session }),
-			linkifyLocation: this.linkifyLocation.bind(this),
+			linkifyLocation: this.linkifyLocation.bind(this)
 		};
 	}
 
@@ -257,7 +292,6 @@ export class LinkDetector implements ILinkDetector {
 		}
 
 		this.decorateLink(link, uri, fulltext, hoverBehavior, async () => {
-
 			if (uri.scheme === Schemas.file) {
 				const path = await this.pathService.path;
 				const fileUri = fileLinkToUri(uri, path.sep);
@@ -270,28 +304,36 @@ export class LinkDetector implements ILinkDetector {
 					resource: fileUri,
 					options: {
 						pinned: true,
-						selection: lineCol ? { startLineNumber: +lineCol[1], startColumn: lineCol[2] ? +lineCol[2] : 1 } : undefined,
-					},
+						selection: lineCol ? { startLineNumber: +lineCol[1], startColumn: lineCol[2] ? +lineCol[2] : 1 } : undefined
+					}
 				});
 				return;
 			}
 
-			this.openerService.open(url, { allowTunneling: (!!this.environmentService.remoteAuthority && this.configurationService.getValue('remote.forwardOnOpen')) });
+			this.openerService.open(url, {
+				allowTunneling: !!this.environmentService.remoteAuthority && this.configurationService.getValue('remote.forwardOnOpen')
+			});
 		});
 
 		return link;
 	}
 
-	private createPathLink(fulltext: string | undefined, text: string, path: string, lineNumber: number, columnNumber: number, workspaceFolder: IWorkspaceFolder | undefined, hoverBehavior: DebugLinkHoverBehaviorTypeData): Node {
+	private createPathLink(
+		fulltext: string | undefined,
+		text: string,
+		path: string,
+		lineNumber: number,
+		columnNumber: number,
+		workspaceFolder: IWorkspaceFolder | undefined,
+		hoverBehavior: DebugLinkHoverBehaviorTypeData
+	): Node {
 		if (path[0] === '/' && path[1] === '/') {
 			// Most likely a url part which did not match, for example ftp://path.
 			return document.createTextNode(text);
 		}
 
 		// Only set selection if we have a valid line number (greater than 0)
-		const options = lineNumber > 0
-			? { selection: { startLineNumber: lineNumber, startColumn: columnNumber > 0 ? columnNumber : 1 } }
-			: {};
+		const options = lineNumber > 0 ? { selection: { startLineNumber: lineNumber, startColumn: columnNumber > 0 ? columnNumber : 1 } } : {};
 
 		if (path[0] === '.') {
 			if (!workspaceFolder) {
@@ -299,7 +341,9 @@ export class LinkDetector implements ILinkDetector {
 			}
 			const uri = workspaceFolder.toResource(path);
 			const link = this.createLink(text);
-			this.decorateLink(link, uri, fulltext, hoverBehavior, (preserveFocus: boolean) => this.editorService.openEditor({ resource: uri, options: { ...options, preserveFocus } }));
+			this.decorateLink(link, uri, fulltext, hoverBehavior, (preserveFocus: boolean) =>
+				this.editorService.openEditor({ resource: uri, options: { ...options, preserveFocus } })
+			);
 			return link;
 		}
 
@@ -313,14 +357,19 @@ export class LinkDetector implements ILinkDetector {
 		const link = this.createLink(text);
 		link.tabIndex = 0;
 		const uri = URI.file(osPath.normalize(path));
-		this.fileService.stat(uri).then(stat => {
-			if (stat.isDirectory) {
-				return;
-			}
-			this.decorateLink(link, uri, fulltext, hoverBehavior, (preserveFocus: boolean) => this.editorService.openEditor({ resource: uri, options: { ...options, preserveFocus } }));
-		}).catch(() => {
-			// If the uri can not be resolved we should not spam the console with error, remain quite #86587
-		});
+		this.fileService
+			.stat(uri)
+			.then(stat => {
+				if (stat.isDirectory) {
+					return;
+				}
+				this.decorateLink(link, uri, fulltext, hoverBehavior, (preserveFocus: boolean) =>
+					this.editorService.openEditor({ resource: uri, options: { ...options, preserveFocus } })
+				);
+			})
+			.catch(() => {
+				// If the uri can not be resolved we should not spam the console with error, remain quite #86587
+			});
 		return link;
 	}
 
@@ -330,15 +379,28 @@ export class LinkDetector implements ILinkDetector {
 		return link;
 	}
 
-	private decorateLink(link: HTMLElement, uri: URI | undefined, fulltext: string | undefined, hoverBehavior: DebugLinkHoverBehaviorTypeData, onClick: (preserveFocus: boolean) => void) {
+	private decorateLink(
+		link: HTMLElement,
+		uri: URI | undefined,
+		fulltext: string | undefined,
+		hoverBehavior: DebugLinkHoverBehaviorTypeData,
+		onClick: (preserveFocus: boolean) => void
+	) {
 		if (hoverBehavior.store.isDisposed) {
 			return;
 		}
 		link.classList.add('link');
-		const followLink = uri && this.tunnelService.canTunnel(uri) ? localize('followForwardedLink', "follow link using forwarded port") : localize('followLink', "follow link");
-		const title = link.ariaLabel = fulltext
-			? (platform.isMacintosh ? localize('fileLinkWithPathMac', "Cmd + click to {0}\n{1}", followLink, fulltext) : localize('fileLinkWithPath', "Ctrl + click to {0}\n{1}", followLink, fulltext))
-			: (platform.isMacintosh ? localize('fileLinkMac', "Cmd + click to {0}", followLink) : localize('fileLink', "Ctrl + click to {0}", followLink));
+		const followLink =
+			uri && this.tunnelService.canTunnel(uri)
+				? localize('followForwardedLink', 'follow link using forwarded port')
+				: localize('followLink', 'follow link');
+		const title = (link.ariaLabel = fulltext
+			? platform.isMacintosh
+				? localize('fileLinkWithPathMac', 'Cmd + click to {0}\n{1}', followLink, fulltext)
+				: localize('fileLinkWithPath', 'Ctrl + click to {0}\n{1}', followLink, fulltext)
+			: platform.isMacintosh
+				? localize('fileLinkMac', 'Cmd + click to {0}', followLink)
+				: localize('fileLink', 'Ctrl + click to {0}', followLink));
 
 		if (hoverBehavior.type === DebugLinkHoverBehavior.Rich) {
 			hoverBehavior.store.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('element'), link, title));
@@ -346,36 +408,44 @@ export class LinkDetector implements ILinkDetector {
 			link.title = title;
 		}
 
-		hoverBehavior.store.add(addDisposableListener(link, 'mousemove', (event: MouseEvent) => {
-			link.classList.toggle('pointer', platform.isMacintosh ? event.metaKey : event.ctrlKey);
-		}));
+		hoverBehavior.store.add(
+			addDisposableListener(link, 'mousemove', (event: MouseEvent) => {
+				link.classList.toggle('pointer', platform.isMacintosh ? event.metaKey : event.ctrlKey);
+			})
+		);
 
-		hoverBehavior.store.add(addDisposableListener(link, 'mouseleave', () => {
-			link.classList.remove('pointer');
-		}));
+		hoverBehavior.store.add(
+			addDisposableListener(link, 'mouseleave', () => {
+				link.classList.remove('pointer');
+			})
+		);
 
-		hoverBehavior.store.add(addDisposableListener(link, 'click', (event: MouseEvent) => {
-			const selection = getWindow(link).getSelection();
-			if (!selection || selection.type === 'Range') {
-				return; // do not navigate when user is selecting
-			}
-			if (!(platform.isMacintosh ? event.metaKey : event.ctrlKey)) {
-				return;
-			}
+		hoverBehavior.store.add(
+			addDisposableListener(link, 'click', (event: MouseEvent) => {
+				const selection = getWindow(link).getSelection();
+				if (!selection || selection.type === 'Range') {
+					return; // do not navigate when user is selecting
+				}
+				if (!(platform.isMacintosh ? event.metaKey : event.ctrlKey)) {
+					return;
+				}
 
-			event.preventDefault();
-			event.stopImmediatePropagation();
-			onClick(false);
-		}));
-
-		hoverBehavior.store.add(addDisposableListener(link, 'keydown', (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) {
 				event.preventDefault();
-				event.stopPropagation();
-				onClick(event.keyCode === KeyCode.Space);
-			}
-		}));
+				event.stopImmediatePropagation();
+				onClick(false);
+			})
+		);
+
+		hoverBehavior.store.add(
+			addDisposableListener(link, 'keydown', (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) {
+					event.preventDefault();
+					event.stopPropagation();
+					onClick(event.keyCode === KeyCode.Space);
+				}
+			})
+		);
 	}
 
 	private detectLinks(text: string): LinkPart[] {

@@ -15,7 +15,16 @@ import { CompletionItem, CompletionItemKind, CompletionList } from '../../../../
 import { ITextModel } from '../../../../../editor/common/model.js';
 import { ILanguageFeaturesService } from '../../../../../editor/common/services/languageFeatures.js';
 import { IModelService } from '../../../../../editor/common/services/model.js';
-import { findUnreadModelRouterLine, IModelRouterKey, MODEL_ROUTER_FILE_SUFFIXES, MODEL_ROUTER_MAX_FILE_BYTES, ModelRouterDiagnosticSeverity, modelRouterKeys, modelRouterRouteKeys, parseModelRouter } from '../../../../../platform/agentHost/common/modelRouter.js';
+import {
+	findUnreadModelRouterLine,
+	IModelRouterKey,
+	MODEL_ROUTER_FILE_SUFFIXES,
+	MODEL_ROUTER_MAX_FILE_BYTES,
+	ModelRouterDiagnosticSeverity,
+	modelRouterKeys,
+	modelRouterRouteKeys,
+	parseModelRouter
+} from '../../../../../platform/agentHost/common/modelRouter.js';
 import { IMarkerData, IMarkerService, MarkerSeverity } from '../../../../../platform/markers/common/markers.js';
 
 const MARKERS_OWNER = 'modelRouter';
@@ -29,21 +38,22 @@ const PROBLEMS_DELAY = 200;
  * that take one of a fixed set, and what {@link parseModelRouter} finds wrong with a file.
  */
 export class ModelRouterLanguageFeatures extends Disposable {
-
 	private readonly problems = this._register(new DisposableMap<ITextModel>());
 
 	constructor(
 		@ILanguageFeaturesService languageFeaturesService: ILanguageFeaturesService,
 		@IModelService modelService: IModelService,
-		@IMarkerService private readonly markerService: IMarkerService,
+		@IMarkerService private readonly markerService: IMarkerService
 	) {
 		super();
-		this._register(languageFeaturesService.completionProvider.register(modelRouterFiles, {
-			_debugDisplayName: 'modelRouterCompletions',
-			// Typing the `:` after a key offers its values.
-			triggerCharacters: [':'],
-			provideCompletionItems: (model, position) => provideCompletions(model, position),
-		}));
+		this._register(
+			languageFeaturesService.completionProvider.register(modelRouterFiles, {
+				_debugDisplayName: 'modelRouterCompletions',
+				// Typing the `:` after a key offers its values.
+				triggerCharacters: [':'],
+				provideCompletionItems: (model, position) => provideCompletions(model, position)
+			})
+		);
 		this._register(modelService.onModelAdded(model => this.showProblems(model)));
 		this._register(modelService.onModelRemoved(model => this.problems.deleteAndDispose(model)));
 		modelService.getModels().forEach(model => this.showProblems(model));
@@ -66,16 +76,17 @@ export class ModelRouterLanguageFeatures extends Disposable {
 function readProblems(model: ITextModel): IMarkerData[] {
 	return parseModelRouter(model.getValue(), basename(model.uri)).diagnostics.map(({ severity, message, startOffset, endOffset }) => {
 		// What has no place in the file, such as a key that is missing, is said on its first line.
-		const range = startOffset !== undefined && endOffset !== undefined
-			? Range.fromPositions(model.getPositionAt(startOffset), model.getPositionAt(endOffset))
-			: new Range(1, 1, 1, model.getLineMaxColumn(1));
+		const range =
+			startOffset !== undefined && endOffset !== undefined
+				? Range.fromPositions(model.getPositionAt(startOffset), model.getPositionAt(endOffset))
+				: new Range(1, 1, 1, model.getLineMaxColumn(1));
 		return {
 			severity: severity === ModelRouterDiagnosticSeverity.Error ? MarkerSeverity.Error : MarkerSeverity.Warning,
 			message,
 			startLineNumber: range.startLineNumber,
 			startColumn: range.startColumn,
 			endLineNumber: range.endLineNumber,
-			endColumn: range.endColumn,
+			endColumn: range.endColumn
 		};
 	});
 }
@@ -102,17 +113,25 @@ function provideCompletions(model: ITextModel, position: Position): CompletionLi
 		// The value of a key that has one is kept: what follows the line can be part of it, as the text of a `|` block is.
 		const map = keysAt(model, position.lineNumber, prefix, hasColon ? after : undefined);
 		const range = new Range(position.lineNumber, prefix.length + 1, position.lineNumber, endColumn);
-		return map && {
-			suggestions: map.keys.flatMap((key, index): CompletionItem[] => map.used.has(key.name) ? [] : [{
-				label: key.name,
-				kind: CompletionItemKind.Property,
-				insertText: hasColon ? key.name : key.isList ? `${key.name}:${separatorBefore(after)}` : `${key.name}: `,
-				range,
-				sortText: sortText(index),
-				// The values of a key are offered once it is written.
-				...(key.values && !hasColon ? { command: { id: 'editor.action.triggerSuggest', title: '' } } : {}),
-			}]),
-		};
+		return (
+			map && {
+				suggestions: map.keys.flatMap((key, index): CompletionItem[] =>
+					map.used.has(key.name)
+						? []
+						: [
+								{
+									label: key.name,
+									kind: CompletionItemKind.Property,
+									insertText: hasColon ? key.name : key.isList ? `${key.name}:${separatorBefore(after)}` : `${key.name}: `,
+									range,
+									sortText: sortText(index),
+									// The values of a key are offered once it is written.
+									...(key.values && !hasColon ? { command: { id: 'editor.action.triggerSuggest', title: '' } } : {})
+								}
+							]
+				)
+			}
+		);
 	}
 
 	const atValue = /^(?<indent> *)(?<item>- +)?(?<key>[\w-]+):(?<space> *)(?<quote>["']?)(?<typed>[\w-]*)$/.exec(before)?.groups;
@@ -121,19 +140,28 @@ function provideCompletions(model: ITextModel, position: Position): CompletionLi
 		const { quote } = atValue;
 		const isClosed = !!quote && after.startsWith(quote);
 		const afterValue = isClosed ? after.slice(1) : after;
-		const values = isEndOfLine(afterValue) ? keysAt(model, position.lineNumber, `${atValue.indent}${atValue.item ?? ''}`)?.keys.find(key => key.name === atValue.key)?.values : undefined;
-		const range = new Range(position.lineNumber, position.column - atValue.typed.length - quote.length, position.lineNumber, endColumn + (isClosed ? 1 : 0));
-		return values && {
-			suggestions: values.map((value, index): CompletionItem => ({
-				label: value,
-				kind: CompletionItemKind.Value,
-				insertText: `${atValue.space ? '' : ' '}${quote}${value}${quote}${separatorBefore(afterValue)}`,
-				// What is written of a quoted value starts with its quote, so the value is found by it.
-				...(quote ? { filterText: `${quote}${value}` } : {}),
-				range,
-				sortText: sortText(index),
-			})),
-		};
+		const values = isEndOfLine(afterValue)
+			? keysAt(model, position.lineNumber, `${atValue.indent}${atValue.item ?? ''}`)?.keys.find(key => key.name === atValue.key)?.values
+			: undefined;
+		const range = new Range(
+			position.lineNumber,
+			position.column - atValue.typed.length - quote.length,
+			position.lineNumber,
+			endColumn + (isClosed ? 1 : 0)
+		);
+		return (
+			values && {
+				suggestions: values.map((value, index): CompletionItem => ({
+					label: value,
+					kind: CompletionItemKind.Value,
+					insertText: `${atValue.space ? '' : ' '}${quote}${value}${quote}${separatorBefore(afterValue)}`,
+					// What is written of a quoted value starts with its quote, so the value is found by it.
+					...(quote ? { filterText: `${quote}${value}` } : {}),
+					range,
+					sortText: sortText(index)
+				}))
+			}
+		);
 	}
 	return undefined;
 }
@@ -167,7 +195,12 @@ const MAX_REPAIRS = 10;
  * the cursor is read as a key of its own with `value` after it, since what is written of it is often not something
  * the parser reads. A file the parser reads is otherwise read as it is.
  */
-function keysAt(model: ITextModel, lineNumber: number, prefix: string, value = ': x'): { readonly keys: readonly IModelRouterKey[]; readonly used: ReadonlySet<string> } | undefined {
+function keysAt(
+	model: ITextModel,
+	lineNumber: number,
+	prefix: string,
+	value = ': x'
+): { readonly keys: readonly IModelRouterKey[]; readonly used: ReadonlySet<string> } | undefined {
 	const lines = [...model.getLinesContent()];
 	lines[lineNumber - 1] = `${prefix}${CURSOR_KEY}${value}`;
 	for (let repairs = 0; ; repairs++) {
@@ -188,7 +221,9 @@ function keysAt(model: ITextModel, lineNumber: number, prefix: string, value = '
 		// router, so such a line is repaired and the file is read again.
 		if (repairs < MAX_REPAIRS) {
 			// A route that is a word is the first key of a route: it is read as that key, so that the route's other keys stay with it.
-			const unfinished = items.find(item => item.type === 'scalar' && lineOf(item) !== lineNumber && /^ *- +[A-Za-z][\w-]*\s*$/.test(lines[lineOf(item) - 1]));
+			const unfinished = items.find(
+				item => item.type === 'scalar' && lineOf(item) !== lineNumber && /^ *- +[A-Za-z][\w-]*\s*$/.test(lines[lineOf(item) - 1])
+			);
 			if (unfinished) {
 				lines[lineOf(unfinished) - 1] = `${lines[lineOf(unfinished) - 1].trimEnd()}:`;
 				continue;
@@ -211,9 +246,11 @@ function keysAt(model: ITextModel, lineNumber: number, prefix: string, value = '
 			return !other || positions.getPosition(other.key.startOffset).column === prefix.length + 1;
 		};
 		const map = hasCursor(root) ? root : items.find(hasCursor);
-		return map && {
-			keys: map === root ? modelRouterKeys : modelRouterRouteKeys,
-			used: new Set(map.properties.filter(property => property.key.startOffset !== cursor).map(property => property.key.value)),
-		};
+		return (
+			map && {
+				keys: map === root ? modelRouterKeys : modelRouterRouteKeys,
+				used: new Set(map.properties.filter(property => property.key.startOffset !== cursor).map(property => property.key.value))
+			}
+		);
 	}
 }

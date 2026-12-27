@@ -28,7 +28,6 @@ export interface ITask<T> {
  * 		}
  */
 export class Throttler<T> {
-
 	private activePromise: Promise<T> | null;
 	private queuedPromise: Promise<T> | null;
 	private queuedPromiseFactory: ITask<Promise<T>> | null;
@@ -53,7 +52,7 @@ export class Throttler<T> {
 					return result;
 				};
 
-				this.queuedPromise = new Promise<T>((resolve) => {
+				this.queuedPromise = new Promise<T>(resolve => {
 					this.activePromise!.then(onComplete, onComplete).then(resolve);
 				});
 			}
@@ -66,13 +65,16 @@ export class Throttler<T> {
 		this.activePromise = promiseFactory();
 
 		return new Promise<T>((resolve, reject) => {
-			this.activePromise!.then((result: T) => {
-				this.activePromise = null;
-				resolve(result);
-			}, (err: any) => {
-				this.activePromise = null;
-				reject(err);
-			});
+			this.activePromise!.then(
+				(result: T) => {
+					this.activePromise = null;
+					resolve(result);
+				},
+				(err: any) => {
+					this.activePromise = null;
+					reject(err);
+				}
+			);
 		});
 	}
 }
@@ -101,7 +103,6 @@ export class Throttler<T> {
  * 		}
  */
 export class Delayer<T> {
-
 	public defaultDelay: number;
 	private timeout: NodeJS.Timer | null;
 	private completionPromise: Promise<T> | null;
@@ -121,7 +122,7 @@ export class Delayer<T> {
 		this.cancelTimeout();
 
 		if (!this.completionPromise) {
-			this.completionPromise = new Promise<T | undefined>((resolve) => {
+			this.completionPromise = new Promise<T | undefined>(resolve => {
 				this.onResolve = resolve;
 			}).then(() => {
 				this.completionPromise = null;
@@ -170,7 +171,6 @@ export class Delayer<T> {
  * helpers, for an analogy.
  */
 export class ThrottledDelayer<T> extends Delayer<Promise<T>> {
-
 	private throttler: Throttler<T>;
 
 	constructor(defaultDelay: number) {

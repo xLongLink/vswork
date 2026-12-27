@@ -40,7 +40,7 @@ suite('PermissionPickerActionItem', () => {
 		let visibleToggle: IActionListItemInlineToggle | undefined;
 		let onHide: (() => void) | undefined;
 		let hides = 0;
-		const widgetService = new class extends mock<IActionWidgetService>() {
+		const widgetService = new (class extends mock<IActionWidgetService>() {
 			override show<T>(_user: string, _supportsPreview: boolean, items: readonly IActionListItem<T>[], delegate: IActionListDelegate<T>): void {
 				visibleToggle = items.find(item => item.standaloneToggle)?.standaloneToggle;
 				onHide = delegate.onHide;
@@ -52,55 +52,76 @@ suite('PermissionPickerActionItem', () => {
 				onHide = undefined;
 				callback?.();
 			}
-		}();
+		})();
 		const configuration = new TestConfigurationService();
 		store.add(configuration.onDidChangeConfigurationEmitter);
-		const action = new MenuItemAction({ id: 'test.permissions', title: 'Permissions' }, undefined, undefined, undefined, undefined,
-			new MockContextKeyService(), new class extends mock<ICommandService>() { }());
-		const picker = store.add(new PermissionPickerActionItem(
-			action,
-			{
-				currentPermissionLevel: constObservable(ChatPermissionLevel.Default),
-				setPermissionLevel: () => { },
-				isResolving,
-				isSandboxToggleApplicable: () => true,
-				getSandboxToggleSettingId: () => 'test.sandbox.enabled',
-				sandboxEnabled,
-				sandboxDevContainerSupported,
-				managedSandboxEnforced,
-				getSandboxToggle: () => createAgentHostSandboxToggle(() => ({
-					provider: 'copilotcli',
-					sessionEnabled: sandboxEnabled.get(),
-					globalEnabled: false,
-					managedEnabled: managedSandboxEnforced.get(),
-					allowsBypass: false,
-					devContainer: true,
-					devContainerSandboxSupported: sandboxDevContainerSupported.get(),
-				}), value => {
-					writes.push(value);
-					onWrite(value);
-				}),
-			},
-			{ compact: constObservable(false) },
-			widgetService,
-			new MockKeybindingService(),
+		const action = new MenuItemAction(
+			{ id: 'test.permissions', title: 'Permissions' },
+			undefined,
+			undefined,
+			undefined,
+			undefined,
 			new MockContextKeyService(),
-			NullTelemetryService,
-			configuration,
-			new class extends mock<IDialogService>() { }(),
-			new class extends mock<IOpenerService>() { }(),
-			store.add(new InMemoryStorageService()),
-			{ ...NullHoverService },
-		));
+			new (class extends mock<ICommandService>() {})()
+		);
+		const picker = store.add(
+			new PermissionPickerActionItem(
+				action,
+				{
+					currentPermissionLevel: constObservable(ChatPermissionLevel.Default),
+					setPermissionLevel: () => {},
+					isResolving,
+					isSandboxToggleApplicable: () => true,
+					getSandboxToggleSettingId: () => 'test.sandbox.enabled',
+					sandboxEnabled,
+					sandboxDevContainerSupported,
+					managedSandboxEnforced,
+					getSandboxToggle: () =>
+						createAgentHostSandboxToggle(
+							() => ({
+								provider: 'copilotcli',
+								sessionEnabled: sandboxEnabled.get(),
+								globalEnabled: false,
+								managedEnabled: managedSandboxEnforced.get(),
+								allowsBypass: false,
+								devContainer: true,
+								devContainerSandboxSupported: sandboxDevContainerSupported.get()
+							}),
+							value => {
+								writes.push(value);
+								onWrite(value);
+							}
+						)
+				},
+				{ compact: constObservable(false) },
+				widgetService,
+				new MockKeybindingService(),
+				new MockContextKeyService(),
+				NullTelemetryService,
+				configuration,
+				new (class extends mock<IDialogService>() {})(),
+				new (class extends mock<IOpenerService>() {})(),
+				store.add(new InMemoryStorageService()),
+				{ ...NullHoverService }
+			)
+		);
 		const container = document.createElement('div');
 		picker.render(container);
 		const trigger = container.querySelector<HTMLElement>('a.action-label')!;
 		return {
-			picker, sandboxEnabled, sandboxDevContainerSupported, managedSandboxEnforced, isResolving, writes, widgetService,
-			setWrite: (callback: (value: boolean) => void) => { onWrite = callback; },
+			picker,
+			sandboxEnabled,
+			sandboxDevContainerSupported,
+			managedSandboxEnforced,
+			isResolving,
+			writes,
+			widgetService,
+			setWrite: (callback: (value: boolean) => void) => {
+				onWrite = callback;
+			},
 			toggle: () => visibleToggle,
 			hides: () => hides,
-			isOpen: () => trigger.ariaExpanded === 'true',
+			isOpen: () => trigger.ariaExpanded === 'true'
 		};
 	}
 
@@ -109,13 +130,25 @@ suite('PermissionPickerActionItem', () => {
 		picker.show();
 		assert.deepStrictEqual({ open: isOpen(), checked: toggle()?.checked, disabled: toggle()?.disabled }, { open: true, checked: true, disabled: false });
 		toggle()!.onChange(false);
-		assert.deepStrictEqual({ open: isOpen(), visibleToggle: toggle(), hides: hides(), requested: sandboxEnabled.get(), writes }, {
-			open: false, visibleToggle: undefined, hides: 1, requested: false, writes: [false],
-		});
+		assert.deepStrictEqual(
+			{ open: isOpen(), visibleToggle: toggle(), hides: hides(), requested: sandboxEnabled.get(), writes },
+			{
+				open: false,
+				visibleToggle: undefined,
+				hides: 1,
+				requested: false,
+				writes: [false]
+			}
+		);
 		picker.show();
-		assert.deepStrictEqual({ checked: toggle()?.checked, disabled: toggle()?.disabled, explainsDocker: toggle()?.title?.includes('Docker options') }, {
-			checked: false, disabled: true, explainsDocker: true,
-		});
+		assert.deepStrictEqual(
+			{ checked: toggle()?.checked, disabled: toggle()?.disabled, explainsDocker: toggle()?.title?.includes('Docker options') },
+			{
+				checked: false,
+				disabled: true,
+				explainsDocker: true
+			}
+		);
 		toggle()!.onChange(true);
 		assert.deepStrictEqual({ checked: toggle()?.checked, requested: sandboxEnabled.get(), writes }, { checked: false, requested: false, writes: [false] });
 	});
@@ -127,13 +160,16 @@ suite('PermissionPickerActionItem', () => {
 		sandboxDevContainerSupported.set(true, undefined);
 		assert.deepStrictEqual({ open: isOpen(), hides: hides() }, { open: false, hides: 1 });
 		picker.show();
-		assert.deepStrictEqual({ disabled: toggle()?.disabled, explainsIsolation: toggle()?.title?.includes('outer container') }, { disabled: false, explainsIsolation: true });
+		assert.deepStrictEqual(
+			{ disabled: toggle()?.disabled, explainsIsolation: toggle()?.title?.includes('outer container') },
+			{ disabled: false, explainsIsolation: true }
+		);
 		sandboxDevContainerSupported.set(false, undefined);
 		assert.strictEqual(isOpen(), false);
 		picker.show();
 		assert.strictEqual(toggle()?.disabled, true);
 		picker.hide();
-		widgetService.show('unrelated', false, [], { onSelect: () => { }, onHide: () => { } });
+		widgetService.show('unrelated', false, [], { onSelect: () => {}, onHide: () => {} });
 		const before = hides();
 		sandboxDevContainerSupported.set(true, undefined);
 		assert.strictEqual(hides(), before, 'Only this picker owns the dropdown it may close');
@@ -153,9 +189,15 @@ suite('PermissionPickerActionItem', () => {
 		fixture.picker.show();
 		const toggle = fixture.toggle()!;
 		toggle.onChange(true);
-		assert.deepStrictEqual({ checked: toggle.checked, open: fixture.isOpen(), requested: fixture.sandboxEnabled.get(), hides: fixture.hides() }, {
-			checked: true, open: true, requested: false, hides: 0,
-		});
+		assert.deepStrictEqual(
+			{ checked: toggle.checked, open: fixture.isOpen(), requested: fixture.sandboxEnabled.get(), hides: fixture.hides() },
+			{
+				checked: true,
+				open: true,
+				requested: false,
+				hides: 0
+			}
+		);
 		await pending.complete();
 		await acknowledgement;
 		assert.deepStrictEqual({ open: fixture.isOpen(), writes: fixture.writes, hides: fixture.hides() }, { open: false, writes: [true], hides: 1 });
@@ -163,53 +205,77 @@ suite('PermissionPickerActionItem', () => {
 		assert.strictEqual(fixture.toggle()?.checked, true);
 	});
 
-	function setupPolicy(options: { readonly availableLevels?: readonly ChatPermissionLevel[]; readonly unavailableLevels?: readonly IUnavailablePermissionLevel[]; readonly legacyRestricted?: boolean }) {
+	function setupPolicy(options: {
+		readonly availableLevels?: readonly ChatPermissionLevel[];
+		readonly unavailableLevels?: readonly IUnavailablePermissionLevel[];
+		readonly legacyRestricted?: boolean;
+	}) {
 		const unavailableLevels = observableValue<readonly IUnavailablePermissionLevel[]>('unavailableLevels', options.unavailableLevels ?? []);
 		const writes: ChatPermissionLevel[] = [];
 		let items: readonly IActionListItem<IActionWidgetDropdownAction>[] = [];
 		let hides = 0;
-		const widgetService = new class extends mock<IActionWidgetService>() {
+		const widgetService = new (class extends mock<IActionWidgetService>() {
 			override show<T>(_user: string, _supportsPreview: boolean, shown: readonly IActionListItem<T>[]): void {
 				items = shown as readonly IActionListItem<IActionWidgetDropdownAction>[];
 			}
-			override hide(): void { hides++; }
-		}();
-		const configuration = new class extends TestConfigurationService {
+			override hide(): void {
+				hides++;
+			}
+		})();
+		const configuration = new (class extends TestConfigurationService {
 			override inspect<T>(key: string): IConfigurationValue<T> {
 				const result = super.inspect<T>(key);
 				return { ...result, policyValue: options.legacyRestricted && key === ChatConfiguration.GlobalAutoApprove ? result.value : undefined };
 			}
-		}({ [ChatConfiguration.GlobalAutoApprove]: false });
+		})({ [ChatConfiguration.GlobalAutoApprove]: false });
 		store.add(configuration.onDidChangeConfigurationEmitter);
-		const action = new MenuItemAction({ id: 'test.permissions', title: 'Permissions' }, undefined, undefined, undefined, undefined,
-			new MockContextKeyService(), new class extends mock<ICommandService>() { }());
-		const picker = store.add(new PermissionPickerActionItem(
-			action,
-			{
-				currentPermissionLevel: constObservable(ChatPermissionLevel.Default),
-				setPermissionLevel: level => { writes.push(level); },
-				get availableLevels() { return options.availableLevels?.filter(level => !unavailableLevels.get().some(entry => entry.level === level)); },
-				unavailableLevels: options.availableLevels ? unavailableLevels : undefined,
-			},
-			{ compact: constObservable(false) },
-			widgetService,
-			new MockKeybindingService(),
+		const action = new MenuItemAction(
+			{ id: 'test.permissions', title: 'Permissions' },
+			undefined,
+			undefined,
+			undefined,
+			undefined,
 			new MockContextKeyService(),
-			NullTelemetryService,
-			configuration,
-			new class extends mock<IDialogService>() { }(),
-			new class extends mock<IOpenerService>() { }(),
-			store.add(new InMemoryStorageService()),
-			{ ...NullHoverService },
-		));
+			new (class extends mock<ICommandService>() {})()
+		);
+		const picker = store.add(
+			new PermissionPickerActionItem(
+				action,
+				{
+					currentPermissionLevel: constObservable(ChatPermissionLevel.Default),
+					setPermissionLevel: level => {
+						writes.push(level);
+					},
+					get availableLevels() {
+						return options.availableLevels?.filter(level => !unavailableLevels.get().some(entry => entry.level === level));
+					},
+					unavailableLevels: options.availableLevels ? unavailableLevels : undefined
+				},
+				{ compact: constObservable(false) },
+				widgetService,
+				new MockKeybindingService(),
+				new MockContextKeyService(),
+				NullTelemetryService,
+				configuration,
+				new (class extends mock<IDialogService>() {})(),
+				new (class extends mock<IOpenerService>() {})(),
+				store.add(new InMemoryStorageService()),
+				{ ...NullHoverService }
+			)
+		);
 		picker.render(document.createElement('div'));
-		const read = () => items.filter(item => item.item?.id.startsWith('chat.permissions.') && !['chat.permissions.sandbox', 'chat.permissions.learnMore'].includes(item.item.id)).map(item => ({
-			label: item.label,
-			badge: item.badge,
-			disabled: !!item.disabled,
-			description: typeof item.description === 'object' ? item.description.value : item.description,
-			ariaDescription: item.ariaDescription,
-		}));
+		const read = () =>
+			items
+				.filter(
+					item => item.item?.id.startsWith('chat.permissions.') && !['chat.permissions.sandbox', 'chat.permissions.learnMore'].includes(item.item.id)
+				)
+				.map(item => ({
+					label: item.label,
+					badge: item.badge,
+					disabled: !!item.disabled,
+					description: typeof item.description === 'object' ? item.description.value : item.description,
+					ariaDescription: item.ariaDescription
+				}));
 		return { picker, unavailableLevels, writes, read, items: () => items, hides: () => hides };
 	}
 
@@ -217,51 +283,66 @@ suite('PermissionPickerActionItem', () => {
 		badge: undefined,
 		disabled: true,
 		description: '$(briefcase) Disabled by your organization',
-		ariaDescription: 'Disabled by your organization. Contact your administrator.',
+		ariaDescription: 'Disabled by your organization. Contact your administrator.'
 	};
 	const enabled = { badge: undefined, disabled: false, description: undefined, ariaDescription: undefined };
 	const unattributed = {
 		badge: undefined,
 		disabled: true,
 		description: 'Unavailable',
-		ariaDescription: 'Unavailable. The agent host doesn\'t allow this permission level for this session.',
+		ariaDescription: `Unavailable. The agent host doesn't allow this permission level for this session.`
 	};
 
 	test('shows host policy-disabled agent host levels disabled, rejects stale activation and closes on refresh', async () => {
-		const fixture = setupPolicy({ availableLevels: [ChatPermissionLevel.Default, ChatPermissionLevel.Assisted, ChatPermissionLevel.AutoApprove], unavailableLevels: [{ level: ChatPermissionLevel.AutoApprove, byPolicy: true }] });
+		const fixture = setupPolicy({
+			availableLevels: [ChatPermissionLevel.Default, ChatPermissionLevel.Assisted, ChatPermissionLevel.AutoApprove],
+			unavailableLevels: [{ level: ChatPermissionLevel.AutoApprove, byPolicy: true }]
+		});
 		fixture.picker.show();
 		const restricted = fixture.read();
 		const hover = fixture.items().find(item => item.label === 'Allow all')?.hover?.content;
 		const staleAssisted = fixture.items().find(item => item.label === 'Assisted permissions')!.item!;
-		fixture.unavailableLevels.set([{ level: ChatPermissionLevel.Assisted, byPolicy: false }, { level: ChatPermissionLevel.AutoApprove, byPolicy: true }], undefined);
+		fixture.unavailableLevels.set(
+			[
+				{ level: ChatPermissionLevel.Assisted, byPolicy: false },
+				{ level: ChatPermissionLevel.AutoApprove, byPolicy: true }
+			],
+			undefined
+		);
 		const hidesAfterRefresh = fixture.hides();
 		await staleAssisted.run();
 		fixture.picker.show();
 		const withheld = fixture.read();
-		await fixture.items().find(item => item.label === 'Allow all')!.item!.run();
+		await fixture
+			.items()
+			.find(item => item.label === 'Allow all')!
+			.item!.run();
 		fixture.unavailableLevels.set([], undefined);
 		fixture.picker.show();
 		const removed = fixture.read();
-		assert.deepStrictEqual({ restricted, hover: isMarkdownString(hover) ? hover.value : hover, hidesAfterRefresh, withheld, removed, writes: fixture.writes }, {
-			restricted: [
-				{ label: 'Default permissions', ...enabled },
-				{ label: 'Assisted permissions', ...enabled, badge: 'Recommended' },
-				{ label: 'Allow all', ...policy },
-			],
-			hover: 'Your organization doesn\'t allow this permission level. Contact your administrator.',
-			hidesAfterRefresh: 1,
-			withheld: [
-				{ label: 'Default permissions', ...enabled },
-				{ label: 'Assisted permissions', ...unattributed },
-				{ label: 'Allow all', ...policy },
-			],
-			removed: [
-				{ label: 'Default permissions', ...enabled },
-				{ label: 'Assisted permissions', ...enabled, badge: 'Recommended' },
-				{ label: 'Allow all', ...enabled },
-			],
-			writes: [],
-		});
+		assert.deepStrictEqual(
+			{ restricted, hover: isMarkdownString(hover) ? hover.value : hover, hidesAfterRefresh, withheld, removed, writes: fixture.writes },
+			{
+				restricted: [
+					{ label: 'Default permissions', ...enabled },
+					{ label: 'Assisted permissions', ...enabled, badge: 'Recommended' },
+					{ label: 'Allow all', ...policy }
+				],
+				hover: `Your organization doesn't allow this permission level. Contact your administrator.`,
+				hidesAfterRefresh: 1,
+				withheld: [
+					{ label: 'Default permissions', ...enabled },
+					{ label: 'Assisted permissions', ...unattributed },
+					{ label: 'Allow all', ...policy }
+				],
+				removed: [
+					{ label: 'Default permissions', ...enabled },
+					{ label: 'Assisted permissions', ...enabled, badge: 'Recommended' },
+					{ label: 'Allow all', ...enabled }
+				],
+				writes: []
+			}
+		);
 	});
 
 	test('keeps unsupported levels hidden while explaining Local levels disabled by legacy policy', () => {
@@ -269,14 +350,17 @@ suite('PermissionPickerActionItem', () => {
 		unsupported.picker.show();
 		const local = setupPolicy({ legacyRestricted: true });
 		local.picker.show();
-		assert.deepStrictEqual({ unsupported: unsupported.read(), local: local.read() }, {
-			unsupported: [{ label: 'Default permissions', ...enabled }],
-			local: [
-				{ label: 'Default permissions', ...enabled },
-				{ label: 'Allow all', ...policy },
-				{ label: 'Autopilot (Preview)', ...policy },
-			],
-		});
+		assert.deepStrictEqual(
+			{ unsupported: unsupported.read(), local: local.read() },
+			{
+				unsupported: [{ label: 'Default permissions', ...enabled }],
+				local: [
+					{ label: 'Default permissions', ...enabled },
+					{ label: 'Allow all', ...policy },
+					{ label: 'Autopilot (Preview)', ...policy }
+				]
+			}
+		);
 	});
 
 	test('closes on managed policy changes and keeps required sandboxing checked and disabled', () => {

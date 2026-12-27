@@ -5,7 +5,13 @@
 import { alert, status } from '../../../../../../../base/browser/ui/aria/aria.js';
 import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../../../../base/common/codicons.js';
-import { createStringDataTransferItem, IDataTransferFile, IDataTransferItem, IReadonlyVSDataTransfer, VSDataTransfer } from '../../../../../../../base/common/dataTransfer.js';
+import {
+	createStringDataTransferItem,
+	IDataTransferFile,
+	IDataTransferItem,
+	IReadonlyVSDataTransfer,
+	VSDataTransfer
+} from '../../../../../../../base/common/dataTransfer.js';
 import { convertHtmlToMarkdown } from '../../../../../../../base/browser/htmlToMarkdown.js';
 import { HierarchicalKind } from '../../../../../../../base/common/hierarchicalKind.js';
 import { Disposable } from '../../../../../../../base/common/lifecycle.js';
@@ -17,7 +23,14 @@ import { basename, joinPath } from '../../../../../../../base/common/resources.j
 import { URI, UriComponents } from '../../../../../../../base/common/uri.js';
 import { Position } from '../../../../../../../editor/common/core/position.js';
 import { IRange, Range } from '../../../../../../../editor/common/core/range.js';
-import { DocumentPasteContext, DocumentPasteEdit, DocumentPasteEditProvider, DocumentPasteEditsSession, DocumentPasteTriggerKind, SymbolKinds } from '../../../../../../../editor/common/languages.js';
+import {
+	DocumentPasteContext,
+	DocumentPasteEdit,
+	DocumentPasteEditProvider,
+	DocumentPasteEditsSession,
+	DocumentPasteTriggerKind,
+	SymbolKinds
+} from '../../../../../../../editor/common/languages.js';
 import { ITextModel } from '../../../../../../../editor/common/model.js';
 import { ILanguageFeaturesService } from '../../../../../../../editor/common/services/languageFeatures.js';
 import { IModelService } from '../../../../../../../editor/common/services/model.js';
@@ -30,7 +43,13 @@ import { IInstantiationService } from '../../../../../../../platform/instantiati
 import { IConfigurationService } from '../../../../../../../platform/configuration/common/configuration.js';
 import { ILogService } from '../../../../../../../platform/log/common/log.js';
 import { IExtensionService, isProposedApiEnabled } from '../../../../../../services/extensions/common/extensions.js';
-import { IChatRequestPasteVariableEntry, IChatRequestVariableEntry, isImageVariableEntry, toPasteVariableEntry, ChatPasteAttachmentMetadata } from '../../../../common/attachments/chatVariableEntries.js';
+import {
+	IChatRequestPasteVariableEntry,
+	IChatRequestVariableEntry,
+	isImageVariableEntry,
+	toPasteVariableEntry,
+	ChatPasteAttachmentMetadata
+} from '../../../../common/attachments/chatVariableEntries.js';
 import { chatVariableLeader } from '../../../../common/requestParser/chatParserTypes.js';
 import { IDynamicVariable } from '../../../../common/attachments/chatVariables.js';
 import { fromRelativeRange } from '../../../../common/attachments/chatInlineAttachments.js';
@@ -42,7 +61,8 @@ import { cleanupOldImages, createFileForMedia, resizeImage } from '../../../chat
 const COPY_MIME_TYPES = 'application/vnd.code.additional-editor-data';
 export const pastedTextArtifactDefaultMinLength = 10000;
 export const CHAT_ATTACHMENT_MIME_TYPE = 'application/vnd.chat.attachment+json';
-const GITHUB_ISSUE_OR_PULL_REQUEST_URL_PATTERN = /\bhttps?:\/\/(?:www\.)?github\.com\/(?<owner>[\w.-]+)\/(?<repo>[\w.-]+)\/(?<kind>issues|pull)\/(?<number>\d+)(?![\w-])/gi;
+const GITHUB_ISSUE_OR_PULL_REQUEST_URL_PATTERN =
+	/\bhttps?:\/\/(?:www\.)?github\.com\/(?<owner>[\w.-]+)\/(?<repo>[\w.-]+)\/(?<kind>issues|pull)\/(?<number>\d+)(?![\w-])/gi;
 interface SerializedCopyData {
 	readonly uri: UriComponents;
 	readonly range: IRange;
@@ -73,25 +93,24 @@ export class PasteImageProvider implements DocumentPasteEditProvider {
 		private readonly userImageAttachmentService: IChatUserImageAttachmentService,
 		@IFileService private readonly fileService: IFileService,
 		@IEnvironmentService private readonly environmentService: IEnvironmentService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		this.imagesFolder = joinPath(this.environmentService.workspaceStorageHome, 'vscode-chat-images');
-		cleanupOldImages(this.fileService, this.logService, this.imagesFolder,);
+		cleanupOldImages(this.fileService, this.logService, this.imagesFolder);
 	}
 
-	async provideDocumentPasteEdits(model: ITextModel, ranges: readonly IRange[], dataTransfer: IReadonlyVSDataTransfer, context: DocumentPasteContext, token: CancellationToken): Promise<DocumentPasteEditsSession | undefined> {
+	async provideDocumentPasteEdits(
+		model: ITextModel,
+		ranges: readonly IRange[],
+		dataTransfer: IReadonlyVSDataTransfer,
+		context: DocumentPasteContext,
+		token: CancellationToken
+	): Promise<DocumentPasteEditsSession | undefined> {
 		if (!this.extensionService.extensions.some(ext => isProposedApiEnabled(ext, 'chatReferenceBinaryData'))) {
 			return;
 		}
 
-		const supportedMimeTypes = [
-			'image/png',
-			'image/jpeg',
-			'image/jpg',
-			'image/bmp',
-			'image/gif',
-			'image/tiff'
-		];
+		const supportedMimeTypes = ['image/png', 'image/jpeg', 'image/jpg', 'image/bmp', 'image/gif', 'image/tiff'];
 
 		let mimeType: string | undefined;
 		let imageItem: IDataTransferItem | undefined;
@@ -119,7 +138,10 @@ export class PasteImageProvider implements DocumentPasteEditProvider {
 			return;
 		}
 
-		const tempDisplayName = getPastedImageName(imageFile, target.attachments.map(attachment => attachment.name));
+		const tempDisplayName = getPastedImageName(
+			imageFile,
+			target.attachments.map(attachment => attachment.name)
+		);
 
 		const fileReference = await createFileForMedia(this.fileService, this.imagesFolder, currClipboard, mimeType);
 		if (token.isCancellationRequested || !fileReference) {
@@ -142,9 +164,17 @@ export class PasteImageProvider implements DocumentPasteEditProvider {
 			return;
 		}
 
-		const edit = createCustomPasteEdit(model, [scaledImageContext], mimeType, this.kind, localize('pastedImageAttachment', 'Pasted Image Attachment'), this.pasteTargetService, {
-			onDidAttachImages: attachmentIds => this.userImageAttachmentService.didAttachImages({ inputUri: model.uri, attachmentIds, gesture: 'paste' }),
-		});
+		const edit = createCustomPasteEdit(
+			model,
+			[scaledImageContext],
+			mimeType,
+			this.kind,
+			localize('pastedImageAttachment', 'Pasted Image Attachment'),
+			this.pasteTargetService,
+			{
+				onDidAttachImages: attachmentIds => this.userImageAttachmentService.didAttachImages({ inputUri: model.uri, attachmentIds, gesture: 'paste' })
+			}
+		);
 		return createEditSession(edit);
 	}
 }
@@ -169,7 +199,13 @@ export function getPastedImageName(file: IDataTransferFile | undefined, existing
 	return candidate;
 }
 
-async function getImageAttachContext(data: Uint8Array, mimeType: string, token: CancellationToken, displayName: string, resource: URI): Promise<IChatRequestVariableEntry | undefined> {
+async function getImageAttachContext(
+	data: Uint8Array,
+	mimeType: string,
+	token: CancellationToken,
+	displayName: string,
+	resource: URI
+): Promise<IChatRequestVariableEntry | undefined> {
 	const imageHash = await imageToHash(data);
 	if (token.isCancellationRequested) {
 		return undefined;
@@ -200,16 +236,14 @@ export function isImage(array: Uint8Array): boolean {
 
 	// Magic numbers (identification bytes) for various image formats
 	const identifier: { [key: string]: number[] } = {
-		png: [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A],
-		jpeg: [0xFF, 0xD8, 0xFF],
-		bmp: [0x42, 0x4D],
+		png: [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+		jpeg: [0xff, 0xd8, 0xff],
+		bmp: [0x42, 0x4d],
 		gif: [0x47, 0x49, 0x46, 0x38],
-		tiff: [0x49, 0x49, 0x2A, 0x00]
+		tiff: [0x49, 0x49, 0x2a, 0x00]
 	};
 
-	return Object.values(identifier).some((signature) =>
-		signature.every((byte, index) => array[index] === byte)
-	);
+	return Object.values(identifier).some(signature => signature.every((byte, index) => array[index] === byte));
 }
 
 export class CopyTextProvider implements DocumentPasteEditProvider {
@@ -220,10 +254,15 @@ export class CopyTextProvider implements DocumentPasteEditProvider {
 	constructor(
 		@IModelService private readonly modelService: IModelService,
 		@ILanguageFeaturesService private readonly languageFeaturesService: ILanguageFeaturesService,
-		@IOutlineModelService private readonly outlineModelService: IOutlineModelService,
-	) { }
+		@IOutlineModelService private readonly outlineModelService: IOutlineModelService
+	) {}
 
-	async prepareDocumentPaste(model: ITextModel, ranges: readonly IRange[], dataTransfer: IReadonlyVSDataTransfer, token: CancellationToken): Promise<undefined | IReadonlyVSDataTransfer> {
+	async prepareDocumentPaste(
+		model: ITextModel,
+		ranges: readonly IRange[],
+		dataTransfer: IReadonlyVSDataTransfer,
+		token: CancellationToken
+	): Promise<undefined | IReadonlyVSDataTransfer> {
 		if (isChatInputModel(model.uri)) {
 			return;
 		}
@@ -250,32 +289,30 @@ export class CopyTextProvider implements DocumentPasteEditProvider {
 			return;
 		}
 
-		cacheSymbolReference(model.uri, range, copiedText, resolveSymbolReference(
-			this.modelService,
-			this.languageFeaturesService,
-			this.outlineModelService,
+		cacheSymbolReference(
 			model.uri,
 			range,
 			copiedText,
-			token,
-		));
+			resolveSymbolReference(this.modelService, this.languageFeaturesService, this.outlineModelService, model.uri, range, copiedText, token)
+		);
 	}
 }
 
 class CopyAttachmentsProvider implements DocumentPasteEditProvider {
-
 	public readonly kind = new HierarchicalKind('chat.attach.attachments');
 	public readonly providedPasteEditKinds = [this.kind];
 
 	public readonly copyMimeTypes = [CHAT_ATTACHMENT_MIME_TYPE];
 	public readonly pasteMimeTypes = [CHAT_ATTACHMENT_MIME_TYPE];
 
-	constructor(
-		@IChatPasteTargetService private readonly pasteTargetService: IChatPasteTargetService,
-	) { }
+	constructor(@IChatPasteTargetService private readonly pasteTargetService: IChatPasteTargetService) {}
 
-	async prepareDocumentPaste(model: ITextModel, _ranges: readonly IRange[], _dataTransfer: IReadonlyVSDataTransfer, _token: CancellationToken): Promise<undefined | IReadonlyVSDataTransfer> {
-
+	async prepareDocumentPaste(
+		model: ITextModel,
+		_ranges: readonly IRange[],
+		_dataTransfer: IReadonlyVSDataTransfer,
+		_token: CancellationToken
+	): Promise<undefined | IReadonlyVSDataTransfer> {
 		const target = this.pasteTargetService.getTarget(model.uri);
 		if (!target) {
 			return undefined;
@@ -291,19 +328,29 @@ class CopyAttachmentsProvider implements DocumentPasteEditProvider {
 		// Attachments shown inline only go along with their pills.
 		const attachments = target.attachments
 			.filter(attachment => !copiedInlinePrompt?.excludedAttachmentIds.has(attachment.id))
-			.map(attachment => attachment.range && !referencedIds.has(attachment.id) ? { ...attachment, range: undefined } : attachment);
+			.map(attachment => (attachment.range && !referencedIds.has(attachment.id) ? { ...attachment, range: undefined } : attachment));
 
 		if (attachments.length === 0 && dynamicVariables.length === 0) {
 			return undefined;
 		}
 
 		const result = new VSDataTransfer();
-		result.append(CHAT_ATTACHMENT_MIME_TYPE, createStringDataTransferItem(JSON.stringify(copiedInlinePrompt ? { attachments, dynamicVariables, relativeReferences: true } : { attachments, dynamicVariables })));
+		result.append(
+			CHAT_ATTACHMENT_MIME_TYPE,
+			createStringDataTransferItem(
+				JSON.stringify(copiedInlinePrompt ? { attachments, dynamicVariables, relativeReferences: true } : { attachments, dynamicVariables })
+			)
+		);
 		return result;
 	}
 
-	async provideDocumentPasteEdits(model: ITextModel, _ranges: readonly IRange[], dataTransfer: IReadonlyVSDataTransfer, _context: DocumentPasteContext, token: CancellationToken): Promise<DocumentPasteEditsSession | undefined> {
-
+	async provideDocumentPasteEdits(
+		model: ITextModel,
+		_ranges: readonly IRange[],
+		dataTransfer: IReadonlyVSDataTransfer,
+		_context: DocumentPasteContext,
+		token: CancellationToken
+	): Promise<DocumentPasteEditsSession | undefined> {
 		const target = this.pasteTargetService.getTarget(model.uri);
 		if (!target) {
 			return undefined;
@@ -394,14 +441,13 @@ export function getGitHubIssueOrPullRequestAttachments(input: string, metadata?:
 			icon: kind === 'issues' ? Codicon.issues : Codicon.gitPullRequest,
 			name: `${owner}/${repo}#${number}`,
 			value: `GitHub context: ${uri}`,
-			_meta: metadata,
+			_meta: metadata
 		});
 	}
 	return attachments;
 }
 
 export class PasteTextProvider implements DocumentPasteEditProvider {
-
 	public readonly kind = new HierarchicalKind('chat.attach.text');
 	public readonly providedPasteEditKinds = [this.kind];
 
@@ -412,10 +458,16 @@ export class PasteTextProvider implements DocumentPasteEditProvider {
 		private readonly pasteTargetService: IChatPasteTargetService,
 		private readonly modelService: IModelService,
 		private readonly logService: ILogService,
-		private readonly configurationService: IConfigurationService,
-	) { }
+		private readonly configurationService: IConfigurationService
+	) {}
 
-	async provideDocumentPasteEdits(model: ITextModel, ranges: readonly IRange[], dataTransfer: IReadonlyVSDataTransfer, _context: DocumentPasteContext, token: CancellationToken): Promise<DocumentPasteEditsSession | undefined> {
+	async provideDocumentPasteEdits(
+		model: ITextModel,
+		ranges: readonly IRange[],
+		dataTransfer: IReadonlyVSDataTransfer,
+		_context: DocumentPasteContext,
+		token: CancellationToken
+	): Promise<DocumentPasteEditsSession | undefined> {
 		if (!isChatInputModel(model.uri)) {
 			return;
 		}
@@ -440,17 +492,18 @@ export class PasteTextProvider implements DocumentPasteEditProvider {
 				if (ranges.length !== 1) {
 					return;
 				}
-				const announcement = githubAttachments.length === 1
-					? localize('chat.pastedGitHubContextAttached', "Attached {0} as context", githubAttachments[0].name)
-					: localize('chat.pastedGitHubContextsAttached', "Attached {0} GitHub links as context", githubAttachments.length);
+				const announcement =
+					githubAttachments.length === 1
+						? localize('chat.pastedGitHubContextAttached', 'Attached {0} as context', githubAttachments[0].name)
+						: localize('chat.pastedGitHubContextsAttached', 'Attached {0} GitHub links as context', githubAttachments.length);
 				const edit = createCustomPasteEdit(
 					model,
 					githubAttachments,
 					Mimes.text,
 					this.kind,
-					localize('chat.pasteGitHubContext', "Paste GitHub Context"),
+					localize('chat.pasteGitHubContext', 'Paste GitHub Context'),
 					this.pasteTargetService,
-					{ insertText: textdata, statusAnnouncement: announcement },
+					{ insertText: textdata, statusAnnouncement: announcement }
 				);
 				return createEditSession(edit);
 			}
@@ -484,17 +537,17 @@ export class PasteTextProvider implements DocumentPasteEditProvider {
 		// Clipboard flavors that own the paste outright. Meaningful HTML is not one
 		// of them: converting a long paste to Markdown and inserting it inline is
 		// exactly what the artifact exists to avoid, so length decides that case.
-		const hasRicherPaste = !!copiedContext
-			|| dataTransfer.has(CHAT_ATTACHMENT_MIME_TYPE)
-			|| dataTransfer.matches('image/*');
+		const hasRicherPaste = !!copiedContext || dataTransfer.has(CHAT_ATTACHMENT_MIME_TYPE) || dataTransfer.matches('image/*');
 		const markdown = hasRicherPaste ? undefined : await getMeaningfulMarkdown(dataTransfer);
 		if (token.isCancellationRequested) {
 			return;
 		}
-		const artifact = hasRicherPaste ? undefined : createPastedTextArtifact(textdata, target.attachments, {
-			content: markdown,
-			minLength: this.configurationService.getValue<number>(ChatConfiguration.PasteAsAttachmentThreshold, { resource: model.uri }),
-		});
+		const artifact = hasRicherPaste
+			? undefined
+			: createPastedTextArtifact(textdata, target.attachments, {
+					content: markdown,
+					minLength: this.configurationService.getValue<number>(ChatConfiguration.PasteAsAttachmentThreshold, { resource: model.uri })
+				});
 		if (artifact) {
 			if (ranges.length !== 1 || target.isTerminalCommandPaste(textdata, ranges[0])) {
 				return;
@@ -509,17 +562,19 @@ export class PasteTextProvider implements DocumentPasteEditProvider {
 			const referenceOffset = model.getOffsetAt(referenceRange.getStartPosition());
 			const edit = createCustomPasteEdit(
 				model,
-				[{
-					...artifact.attachment,
-					range: { start: referenceOffset, endExclusive: referenceOffset + artifact.referenceText.length },
-				}],
+				[
+					{
+						...artifact.attachment,
+						range: { start: referenceOffset, endExclusive: referenceOffset + artifact.referenceText.length }
+					}
+				],
 				Mimes.text,
 				this.kind,
-				localize('pastedTextArtifact', "Pasted Text Attachment"),
+				localize('pastedTextArtifact', 'Pasted Text Attachment'),
 				this.pasteTargetService,
 				{
 					inlineReference: { text: artifact.referenceText, range: referenceRange },
-					announcement: localize('chat.pastedTextAttached', "Attached pasted text as {0}", artifact.attachment.name),
+					announcement: localize('chat.pastedTextAttached', 'Attached pasted text as {0}', artifact.attachment.name)
 				}
 			);
 			return createEditSession(edit);
@@ -533,7 +588,14 @@ export class PasteTextProvider implements DocumentPasteEditProvider {
 			return;
 		}
 
-		const edit = createCustomPasteEdit(model, [copiedContext], Mimes.text, this.kind, localize('pastedCodeAttachment', 'Pasted Code Attachment'), this.pasteTargetService);
+		const edit = createCustomPasteEdit(
+			model,
+			[copiedContext],
+			Mimes.text,
+			this.kind,
+			localize('pastedCodeAttachment', 'Pasted Code Attachment'),
+			this.pasteTargetService
+		);
 		edit.yieldTo = [{ kind: HierarchicalKind.Empty.append('text', 'plain') }];
 		return createEditSession(edit);
 	}
@@ -547,7 +609,7 @@ export function createPastedTextArtifact(
 		readonly content?: string;
 		/** Character count the paste must exceed to become an attachment. */
 		readonly minLength?: number;
-	},
+	}
 ): { readonly attachment: IChatRequestPasteVariableEntry; readonly referenceText: string } | undefined {
 	const trimmed = text.trim();
 	const minLength = options?.minLength ?? pastedTextArtifactDefaultMinLength;
@@ -558,25 +620,24 @@ export function createPastedTextArtifact(
 	let index = 1;
 	let name: string;
 	do {
-		name = localize('pastedTextArtifact.name', "Pasted text #{0}", index++);
+		name = localize('pastedTextArtifact.name', 'Pasted text #{0}', index++);
 	} while (existingAttachments.some(attachment => attachment.name === name));
 
 	const content = options?.content;
 	const value = content ?? text;
 	const lineCount = countLines(value);
-	const pastedLines = lineCount === 1
-		? localize('pastedTextArtifact.oneLine', "1 line")
-		: localize('pastedTextArtifact.multipleLines', "{0} lines", lineCount);
+	const pastedLines =
+		lineCount === 1 ? localize('pastedTextArtifact.oneLine', '1 line') : localize('pastedTextArtifact.multipleLines', '{0} lines', lineCount);
 	const attachment = toPasteVariableEntry(name, value, {
 		language: content ? 'markdown' : 'plaintext',
 		fileName: name,
 		pastedLines,
-		_meta: { [ChatPasteAttachmentMetadata.TextArtifact]: true },
+		_meta: { [ChatPasteAttachmentMetadata.TextArtifact]: true }
 	});
 
 	return {
 		attachment,
-		referenceText: `${chatVariableLeader}attachment:${name}`,
+		referenceText: `${chatVariableLeader}attachment:${name}`
 	};
 }
 
@@ -589,7 +650,8 @@ function getCopiedContext(code: string, file: URI, language: string, range: IRan
 	const start = range.startLineNumber;
 	const end = range.endLineNumber;
 	const resultText = `Copied Selection of Code: \n\n\n From the file: ${fileName} From lines ${start} to ${end} \n \`\`\`${code}\`\`\``;
-	const pastedLines = start === end ? localize('pastedAttachment.oneLine', '1 line') : localize('pastedAttachment.multipleLines', '{0} lines', end + 1 - start);
+	const pastedLines =
+		start === end ? localize('pastedAttachment.oneLine', '1 line') : localize('pastedAttachment.multipleLines', '{0} lines', end + 1 - start);
 	return {
 		kind: 'paste',
 		value: resultText,
@@ -604,10 +666,12 @@ function getCopiedContext(code: string, file: URI, language: string, range: IRan
 			range
 		},
 		code,
-		references: [{
-			reference: file,
-			kind: 'reference'
-		}]
+		references: [
+			{
+				reference: file,
+				kind: 'reference'
+			}
+		]
 	};
 }
 
@@ -625,12 +689,9 @@ function createCustomPasteEdit(
 		readonly statusAnnouncement?: string;
 		/** Called once, when the paste first applies, with the ids of the images that it attached and that weren't attached before. */
 		readonly onDidAttachImages?: (attachmentIds: readonly string[]) => void;
-	},
+	}
 ): DocumentPasteEdit {
-
-	const label = context.length === 1
-		? context[0].name
-		: localize('pastedAttachment.multiple', '{0} and {1} more', context[0].name, context.length - 1);
+	const label = context.length === 1 ? context[0].name : localize('pastedAttachment.multiple', '{0} and {1} more', context[0].name, context.length - 1);
 	const announceImageAttachment = context.length === 1 && isImageVariableEntry(context[0]);
 	const inlineReference = context.length === 1 ? options?.inlineReference : undefined;
 	// A redo after an undo puts the attachments back, which is not the user attaching them.
@@ -679,12 +740,12 @@ function createCustomPasteEdit(
 	};
 
 	return {
-		insertText: options?.inlineReference ? `${options.inlineReference.text} ` : options?.insertText ?? '',
+		insertText: options?.inlineReference ? `${options.inlineReference.text} ` : (options?.insertText ?? ''),
 		title,
 		kind,
 		handledMimeType,
 		additionalEdit: {
-			edits: [customEdit],
+			edits: [customEdit]
 		}
 	};
 }
@@ -692,7 +753,7 @@ function createCustomPasteEdit(
 function createEditSession(edit: DocumentPasteEdit): DocumentPasteEditsSession {
 	return {
 		edits: [edit],
-		dispose: () => { },
+		dispose: () => {}
 	};
 }
 
@@ -717,7 +778,7 @@ async function getCachedSymbolReference(uri: URI, range: IRange, text: string): 
 function cacheSymbolReference(uri: URI, range: IRange, text: string, valuePromise: Promise<ResolvedSymbolReference | undefined>): void {
 	const entry: SymbolReferenceCacheEntry = {
 		key: getSymbolReferenceCacheKey(uri, range, text),
-		promise: valuePromise,
+		promise: valuePromise
 	};
 	symbolReferenceCache.unshift(entry);
 	while (symbolReferenceCache.length > symbolCacheMaxSize) {
@@ -739,7 +800,7 @@ async function resolveSymbolReference(
 	sourceUri: URI,
 	sourceRange: IRange,
 	pastedText: string,
-	token: CancellationToken,
+	token: CancellationToken
 ): Promise<ResolvedSymbolReference | undefined> {
 	const sourceModel = modelService.getModel(sourceUri);
 	if (!sourceModel) {
@@ -785,7 +846,6 @@ async function resolveSymbolReference(
 }
 
 class PasteSymbolProvider implements DocumentPasteEditProvider {
-
 	public readonly kind = new HierarchicalKind('chat.attach.symbol');
 	public readonly providedPasteEditKinds = [this.kind];
 
@@ -796,10 +856,16 @@ class PasteSymbolProvider implements DocumentPasteEditProvider {
 		@IChatPasteTargetService private readonly pasteTargetService: IChatPasteTargetService,
 		@IModelService private readonly modelService: IModelService,
 		@ILanguageFeaturesService private readonly languageFeaturesService: ILanguageFeaturesService,
-		@IOutlineModelService private readonly outlineModelService: IOutlineModelService,
-	) { }
+		@IOutlineModelService private readonly outlineModelService: IOutlineModelService
+	) {}
 
-	async provideDocumentPasteEdits(model: ITextModel, ranges: readonly IRange[], dataTransfer: IReadonlyVSDataTransfer, _context: DocumentPasteContext, token: CancellationToken): Promise<DocumentPasteEditsSession | undefined> {
+	async provideDocumentPasteEdits(
+		model: ITextModel,
+		ranges: readonly IRange[],
+		dataTransfer: IReadonlyVSDataTransfer,
+		_context: DocumentPasteContext,
+		token: CancellationToken
+	): Promise<DocumentPasteEditsSession | undefined> {
 		if (!isChatInputModel(model.uri)) {
 			return;
 		}
@@ -839,7 +905,7 @@ class PasteSymbolProvider implements DocumentPasteEditProvider {
 				sourceUri,
 				sourceRange,
 				pastedText,
-				token,
+				token
 			);
 		}
 		if (!resolved) {
@@ -875,16 +941,18 @@ class PasteSymbolProvider implements DocumentPasteEditProvider {
 			kind: this.kind,
 			handledMimeType: COPY_MIME_TYPES,
 			additionalEdit: {
-				edits: [{
-					resource: model.uri,
-					redo: () => {
-						this.pasteTargetService.getTarget(model.uri)?.addInlineReference(dynamicRef);
-					},
-					undo: () => {
-						// The text removal by undo is sufficient; the dynamic variable
-						// model auto-cleans when the decoration text changes.
+				edits: [
+					{
+						resource: model.uri,
+						redo: () => {
+							this.pasteTargetService.getTarget(model.uri)?.addInlineReference(dynamicRef);
+						},
+						undo: () => {
+							// The text removal by undo is sufficient; the dynamic variable
+							// model auto-cleans when the decoration text changes.
+						}
 					}
-				}]
+				]
 			}
 		};
 
@@ -894,14 +962,19 @@ class PasteSymbolProvider implements DocumentPasteEditProvider {
 }
 
 class PasteHtmlProvider implements DocumentPasteEditProvider {
-
 	public readonly kind = new HierarchicalKind('chat.paste.html');
 	public readonly providedPasteEditKinds = [this.kind];
 
 	public readonly copyMimeTypes = [];
 	public readonly pasteMimeTypes = [Mimes.html];
 
-	async provideDocumentPasteEdits(model: ITextModel, _ranges: readonly IRange[], dataTransfer: IReadonlyVSDataTransfer, context: DocumentPasteContext, token: CancellationToken): Promise<DocumentPasteEditsSession | undefined> {
+	async provideDocumentPasteEdits(
+		model: ITextModel,
+		_ranges: readonly IRange[],
+		dataTransfer: IReadonlyVSDataTransfer,
+		context: DocumentPasteContext,
+		token: CancellationToken
+	): Promise<DocumentPasteEditsSession | undefined> {
 		if (!isChatInputModel(model.uri)) {
 			return;
 		}
@@ -935,10 +1008,7 @@ class PasteHtmlProvider implements DocumentPasteEditProvider {
 			title: localize('pasteHtmlAsMarkdown', 'Paste as Markdown'),
 			kind: this.kind,
 			handledMimeType: Mimes.html,
-			yieldTo: [
-				{ kind: new HierarchicalKind('chat.attach.text') },
-				{ kind: new HierarchicalKind('chat.attach.image') },
-			],
+			yieldTo: [{ kind: new HierarchicalKind('chat.attach.text') }, { kind: new HierarchicalKind('chat.attach.image') }]
 		});
 	}
 }
@@ -967,14 +1037,14 @@ export class ChatPasteProvidersFeature extends Disposable {
 		@IEnvironmentService environmentService: IEnvironmentService,
 		@ILogService logService: ILogService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IChatUserImageAttachmentService userImageAttachmentService: IChatUserImageAttachmentService,
+		@IChatUserImageAttachmentService userImageAttachmentService: IChatUserImageAttachmentService
 	) {
 		super();
 		const chatInputProviders: DocumentPasteEditProvider[] = [
 			instaService.createInstance(CopyAttachmentsProvider),
 			new PasteImageProvider(pasteTargetService, extensionService, userImageAttachmentService, fileService, environmentService, logService),
 			new PasteTextProvider(pasteTargetService, modelService, logService, configurationService),
-			new PasteHtmlProvider(),
+			new PasteHtmlProvider()
 		];
 		for (const scheme of chatInputSchemes) {
 			for (const provider of chatInputProviders) {
@@ -983,7 +1053,12 @@ export class ChatPasteProvidersFeature extends Disposable {
 		}
 		// Symbol paste inserts a `#sym:` token that is only meaningful alongside a
 		// standalone inline reference, which the widget-backed inputs provide.
-		this._register(languageFeaturesService.documentPasteEditProvider.register({ scheme: Schemas.vscodeChatInput, pattern: '*', hasAccessToAllModels: true }, instaService.createInstance(PasteSymbolProvider)));
+		this._register(
+			languageFeaturesService.documentPasteEditProvider.register(
+				{ scheme: Schemas.vscodeChatInput, pattern: '*', hasAccessToAllModels: true },
+				instaService.createInstance(PasteSymbolProvider)
+			)
+		);
 		this._register(languageFeaturesService.documentPasteEditProvider.register('*', instaService.createInstance(CopyTextProvider)));
 	}
 }

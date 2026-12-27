@@ -22,7 +22,8 @@ if (process.env.BUILD_ARTIFACTSTAGINGDIRECTORY) {
 			testsuitesTitle: `${suite} ${process.platform}`,
 			mochaFile: path.join(
 				process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || process.env.GITHUB_WORKSPACE || __dirname,
-				`test-results/${process.platform}-${process.arch}-${suite.toLowerCase().replace(/[^\w]/g, '-')}-results.xml`)
+				`test-results/${process.platform}-${process.arch}-${suite.toLowerCase().replace(/[^\w]/g, '-')}-results.xml`
+			)
 		}
 	};
 }

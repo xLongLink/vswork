@@ -38,7 +38,13 @@ import { WorkbenchObjectTree } from '../../../../../platform/list/browser/listSe
 import { ILogService } from '../../../../../platform/log/common/log.js';
 import { extractSelection } from '../../../../../platform/opener/common/opener.js';
 import { defaultButtonStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { asCssVariable, asCssVariableWithDefault, editorWidgetBackground, editorWidgetBorder, iconForeground } from '../../../../../platform/theme/common/colorRegistry.js';
+import {
+	asCssVariable,
+	asCssVariableWithDefault,
+	editorWidgetBackground,
+	editorWidgetBorder,
+	iconForeground
+} from '../../../../../platform/theme/common/colorRegistry.js';
 import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.js';
 import { IEditorResolverService } from '../../../../services/editor/common/editorResolverService.js';
 import { ResourceContextKey } from '../../../../common/contextkeys.js';
@@ -49,10 +55,28 @@ import { IChatFollowup, IChatSendRequestOptions, IChatService } from '../../comm
 import { ChatAgentLocation, ChatConfiguration, ChatModeKind } from '../../common/constants.js';
 import { WorkPresentationSettingId } from '../../../../../platform/agentHost/common/workPresentationConfiguration.js';
 import { IChatRequestModeInfo } from '../../common/model/chatModel.js';
-import { IChatRequestViewModel, IChatResponseViewModel, IChatViewModel, IChatViewModelChangeEvent, isSuggestedRequestVM, isRequestVM, isResponseVM, isScheduledRequestVM } from '../../common/model/chatViewModel.js';
+import {
+	IChatRequestViewModel,
+	IChatResponseViewModel,
+	IChatViewModel,
+	IChatViewModelChangeEvent,
+	isSuggestedRequestVM,
+	isRequestVM,
+	isResponseVM,
+	isScheduledRequestVM
+} from '../../common/model/chatViewModel.js';
 import { PROMPT_TIMELINE_STICKY_SCROLL_SETTING } from '../../common/promptTimeline.js';
 import { ChatAccessibilityProvider } from '../accessibility/chatAccessibilityProvider.js';
-import { ChatTreeItem, IChatAccessibilityService, IChatCodeBlockInfo, IChatContextMenuActionContext, IChatFileTreeInfo, IChatListItemRendererOptions, IChatScrollAnchor, IChatWidget } from '../chat.js';
+import {
+	ChatTreeItem,
+	IChatAccessibilityService,
+	IChatCodeBlockInfo,
+	IChatContextMenuActionContext,
+	IChatFileTreeInfo,
+	IChatListItemRendererOptions,
+	IChatScrollAnchor,
+	IChatWidget
+} from '../chat.js';
 import { resolveResponseSelection } from '../responseSelectionResolver.js';
 import { CodeBlockPart } from './chatContentParts/codeBlockPart.js';
 import { ChatCollapsibleContentPart } from './chatContentParts/chatCollapsibleContentPart.js';
@@ -63,7 +87,11 @@ import { ChatPendingDragController } from './chatPendingDragAndDrop.js';
 
 const CHAT_STICKY_SCROLL_TOP_PADDING = 8;
 const CHAT_COLLAPSE_ANCHOR_PADDING = 16;
-const chatScrollToLatestIcon = registerIcon('chat-scroll-to-bottom', Codicon.arrowDown, localize('chat.scrollToBottomIcon', "Icon for scrolling to the latest chat content."));
+const chatScrollToLatestIcon = registerIcon(
+	'chat-scroll-to-bottom',
+	Codicon.arrowDown,
+	localize('chat.scrollToBottomIcon', 'Icon for scrolling to the latest chat content.')
+);
 
 export interface IChatListWidgetStyles {
 	listForeground?: string;
@@ -78,7 +106,6 @@ export interface IChatListWidgetStyles {
  * last hold is released.
  */
 export class AutoScrollHolds {
-
 	private _count = 0;
 
 	get isHeld(): boolean {
@@ -103,11 +130,10 @@ export class AutoScrollHolds {
  * Tracks when a user-triggered resize has remained stable across animation frames.
  */
 export class UserToggleResizeState {
-
 	private framesUntilSettled = 0;
 	private transitionInProgress = false;
 
-	constructor(private readonly requiredStableFrames: number) { }
+	constructor(private readonly requiredStableFrames: number) {}
 
 	get isActive(): boolean {
 		return this.transitionInProgress || this.framesUntilSettled > 0;
@@ -165,7 +191,7 @@ export function getAnchoredScrollTop(scrollTop: number, currentTargetTop: number
 export function computeScrollDownState(isScrolledToBottom: boolean, scrollLock: boolean): { showButton: boolean; atBottom: boolean } {
 	return {
 		showButton: !isScrolledToBottom,
-		atBottom: isScrolledToBottom || scrollLock,
+		atBottom: isScrolledToBottom || scrollLock
 	};
 }
 
@@ -193,41 +219,50 @@ export function getChatContextMenuTargetContext(target: EventTarget | null): { i
 	return {
 		isKatexElement: !!element?.closest(`.${katexContainerClassName}`),
 		isBackground: isChatBackgroundContextMenuTarget(element),
-		...(linkTarget ? { linkTarget } : {}),
+		...(linkTarget ? { linkTarget } : {})
 	};
 }
 
 export function shouldShowChatLinkOpenWith(resource: URI, fileService: IFileService, editorResolverService: IEditorResolverService): boolean {
-	return resource.scheme !== Schemas.http
-		&& resource.scheme !== Schemas.https
-		&& fileService.hasProvider(resource)
-		&& editorResolverService.getEditors(resource).length > 0;
+	return (
+		resource.scheme !== Schemas.http &&
+		resource.scheme !== Schemas.https &&
+		fileService.hasProvider(resource) &&
+		editorResolverService.getEditors(resource).length > 0
+	);
 }
 
 class UserToggleResizeTracker extends Disposable {
-
 	private readonly state = new UserToggleResizeState(2);
 	private readonly pendingFrame = this._register(new MutableDisposable<IDisposable>());
 
 	constructor(
 		target: HTMLElement,
 		private restoreScrollPosition: (() => void) | undefined,
-		private readonly onDidSettle: () => void,
+		private readonly onDidSettle: () => void
 	) {
 		super();
 
 		const targetWindow = dom.getWindow(target);
-		const resizeObserver = this._register(new dom.DisposableResizeObserver('ChatListWidget.userToggleResize', () => {
-			this.state.markResized();
-			this.scheduleFrame(targetWindow);
-		}, targetWindow));
+		const resizeObserver = this._register(
+			new dom.DisposableResizeObserver(
+				'ChatListWidget.userToggleResize',
+				() => {
+					this.state.markResized();
+					this.scheduleFrame(targetWindow);
+				},
+				targetWindow
+			)
+		);
 		this._register(resizeObserver.observe(target));
-		this._register(dom.addDisposableListener(target, 'transitionrun', e => {
-			if (e.propertyName === 'grid-template-rows') {
-				this.state.startTransition();
-				this.scheduleFrame(targetWindow);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(target, 'transitionrun', e => {
+				if (e.propertyName === 'grid-template-rows') {
+					this.state.startTransition();
+					this.scheduleFrame(targetWindow);
+				}
+			})
+		);
 		const finishTransition = (e: TransitionEvent) => {
 			if (e.propertyName === 'grid-template-rows') {
 				this.state.endTransition();
@@ -377,7 +412,6 @@ interface IChatListRenderedState {
  * hover previews, etc.
  */
 export class ChatListWidget extends Disposable {
-
 	//#region Events
 
 	private readonly _onDidScroll = this._register(new Emitter<ScrollEvent>());
@@ -459,7 +493,8 @@ export class ChatListWidget extends Disposable {
 	private _lastCompleteResponseId: string | undefined;
 
 	private readonly _location: ChatAgentLocation | undefined;
-	private readonly _getSelectedModelRequestOptions: (() => Pick<IChatSendRequestOptions, 'userSelectedModelId' | 'userSelectedModelConfiguration'>) | undefined;
+	private readonly _getSelectedModelRequestOptions:
+		(() => Pick<IChatSendRequestOptions, 'userSelectedModelId' | 'userSelectedModelConfiguration'>) | undefined;
 	private readonly _getCurrentModeInfo: (() => IChatRequestModeInfo | undefined) | undefined;
 	private readonly _useTreeHierarchy: boolean;
 	/** Scrollable space kept below the last item, see {@link IChatListWidgetOptions.paddingBottom}. */
@@ -549,8 +584,6 @@ export class ChatListWidget extends Disposable {
 		return items[0];
 	}
 
-
-
 	//#endregion
 
 	constructor(
@@ -565,7 +598,7 @@ export class ChatListWidget extends Disposable {
 		@IChatAccessibilityService private readonly chatAccessibilityService: IChatAccessibilityService,
 		@IFileService private readonly fileService: IFileService,
 		@IEditorResolverService private readonly editorResolverService: IEditorResolverService,
-		@IMenuService private readonly menuService: IMenuService,
+		@IMenuService private readonly menuService: IMenuService
 	) {
 		super();
 
@@ -587,15 +620,17 @@ export class ChatListWidget extends Disposable {
 			this._container.classList.toggle('chat-inline-references-link-style', style === 'link');
 		};
 		updateInlineReferencesStyle();
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ChatConfiguration.InlineReferencesStyle)) {
-				updateInlineReferencesStyle();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ChatConfiguration.InlineReferencesStyle)) {
+					updateInlineReferencesStyle();
+				}
+			})
+		);
 
-		const scopedInstantiationService = this._register(this.instantiationService.createChild(
-			new ServiceCollection([IContextKeyService, this.contextKeyService])
-		));
+		const scopedInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.contextKeyService]))
+		);
 
 		// Create overflow widgets container
 		const overflowWidgetsContainer = options.overflowWidgetsDomNode ?? document.createElement('div');
@@ -606,19 +641,20 @@ export class ChatListWidget extends Disposable {
 		}
 
 		// Create editor options (use provided or create new)
-		const editorOptions = options.editorOptions ?? this._register(scopedInstantiationService.createInstance(
-			ChatEditorOptions,
-			options.viewId,
-			'foreground',
-			options.inputEditorBackground ?? 'chat.requestEditor.background',
-			options.resultEditorBackground ?? 'chat.responseEditor.background'
-		));
+		const editorOptions =
+			options.editorOptions ??
+			this._register(
+				scopedInstantiationService.createInstance(
+					ChatEditorOptions,
+					options.viewId,
+					'foreground',
+					options.inputEditorBackground ?? 'chat.requestEditor.background',
+					options.resultEditorBackground ?? 'chat.responseEditor.background'
+				)
+			);
 
 		// Create delegate
-		this._delegate = scopedInstantiationService.createInstance(
-			ChatListDelegate,
-			options.defaultElementHeight ?? 200
-		);
+		this._delegate = scopedInstantiationService.createInstance(ChatListDelegate, options.defaultElementHeight ?? 200);
 
 		// Create renderer delegate
 		const rendererDelegate: IChatRendererDelegate = {
@@ -635,44 +671,55 @@ export class ChatListWidget extends Disposable {
 			getEditingValue: options.getEditingValue,
 			getWidget: options.getWidget,
 			preserveScrollPosition: target => this.preserveScrollPosition(target),
-			onDidFinishProgressCollapse: () => this.updateBottomPadding(),
+			onDidFinishProgressCollapse: () => this.updateBottomPadding()
 		};
 
 		// Create renderer
-		this._renderer = this._register(scopedInstantiationService.createInstance(
-			ChatListItemRenderer,
-			editorOptions,
-			options.rendererOptions ?? {},
-			rendererDelegate,
-			overflowWidgetsContainer,
-			this._viewModel,
-		));
+		this._renderer = this._register(
+			scopedInstantiationService.createInstance(
+				ChatListItemRenderer,
+				editorOptions,
+				options.rendererOptions ?? {},
+				rendererDelegate,
+				overflowWidgetsContainer,
+				this._viewModel
+			)
+		);
 
 		// Wire up renderer events
-		this._register(this._renderer.onDidClickFollowup(item => {
-			this._onDidClickFollowup.fire(item);
-		}));
+		this._register(
+			this._renderer.onDidClickFollowup(item => {
+				this._onDidClickFollowup.fire(item);
+			})
+		);
 
-		this._register(this._renderer.onDidChangeItemHeight(e => {
-			this._updateElementHeight(e.element, e.height);
-			this._onDidChangeItemHeight.fire(e);
-		}));
+		this._register(
+			this._renderer.onDidChangeItemHeight(e => {
+				this._updateElementHeight(e.element, e.height);
+				this._onDidChangeItemHeight.fire(e);
+			})
+		);
 
 		// Handle rerun with agent or command detection internally
-		this._register(this._renderer.onDidClickRerunWithAgentOrCommandDetection(e => {
-			const request = this.chatService.getSession(e.sessionResource)?.getRequests().find(candidate => candidate.id === e.requestId);
-			if (request) {
-				const sendOptions: IChatSendRequestOptions = {
-					noCommandDetection: true,
-					attempt: request.attempt + 1,
-					location: this._location,
-					...this._getSelectedModelRequestOptions?.(),
-					modeInfo: this._getCurrentModeInfo?.(),
-				};
-				this.chatAccessibilityService.acceptRequest(e.sessionResource);
-				this.chatService.resendRequest(request, sendOptions).catch(e => this.logService.error('FAILED to rerun request', e));
-			}
-		}));
+		this._register(
+			this._renderer.onDidClickRerunWithAgentOrCommandDetection(e => {
+				const request = this.chatService
+					.getSession(e.sessionResource)
+					?.getRequests()
+					.find(candidate => candidate.id === e.requestId);
+				if (request) {
+					const sendOptions: IChatSendRequestOptions = {
+						noCommandDetection: true,
+						attempt: request.attempt + 1,
+						location: this._location,
+						...this._getSelectedModelRequestOptions?.(),
+						modeInfo: this._getCurrentModeInfo?.()
+					};
+					this.chatAccessibilityService.acceptRequest(e.sessionResource);
+					this.chatService.resendRequest(request, sendOptions).catch(e => this.logService.error('FAILED to rerun request', e));
+				}
+			})
+		);
 
 		// Create drag-and-drop controller for reordering pending requests
 		this._renderer.pendingDragController = this._register(
@@ -681,61 +728,65 @@ export class ChatListWidget extends Disposable {
 
 		// Create tree
 		const styles = options.styles ?? {};
-		this._tree = this._register(scopedInstantiationService.createInstance(
-			WorkbenchObjectTree<ChatTreeItem, FuzzyScore>,
-			'ChatList',
-			this._container,
-			this._delegate,
-			[this._renderer],
-			{
-				identityProvider: { getId: (e: ChatTreeItem) => e.id },
-				horizontalScrolling: false,
-				alwaysConsumeMouseWheel: false,
-				supportDynamicHeights: true,
-				paddingBottom: this._paddingBottom,
-				hideTwistiesOfChildlessElements: true,
-				enableStickyScroll: this.isTreeStickyScrollEnabled(),
-				stickyScrollMaxItemCount: 1,
-				stickyScrollMaxNodeHeight: 150,
-				stickyScrollNodeSourceRangeProvider: (element, defaultRange) => this._renderer.getStickyScrollSourceRange(element, defaultRange),
-				indent: 0,
-				expandOnDoubleClick: false,
-				expandOnlyOnTwistieClick: true,
-				allowNonCollapsibleParents: true,
-				renderIndentGuides: RenderIndentGuides.None,
-				findWidgetEnabled: false,
-				accessibilityProvider: this.instantiationService.createInstance(ChatAccessibilityProvider, () => this._renderer.responseIdentity),
-				keyboardNavigationLabelProvider: {
-					getKeyboardNavigationLabel: (e: ChatTreeItem) =>
-						isRequestVM(e) ? e.message : isResponseVM(e) ? e.response.value : ''
-				},
-				setRowLineHeight: false,
-				scrollToActiveElement: true,
-				filter: options.filter,
-				overrideStyles: {
-					listFocusBackground: styles.listBackground,
-					listInactiveFocusBackground: styles.listBackground,
-					listActiveSelectionBackground: styles.listBackground,
-					listFocusAndSelectionBackground: styles.listBackground,
-					listInactiveSelectionBackground: styles.listBackground,
-					listHoverBackground: styles.listBackground,
-					listBackground: styles.listBackground,
-					listFocusForeground: styles.listForeground,
-					listHoverForeground: styles.listForeground,
-					listInactiveFocusForeground: styles.listForeground,
-					listInactiveSelectionForeground: styles.listForeground,
-					listActiveSelectionForeground: styles.listForeground,
-					listFocusAndSelectionForeground: styles.listForeground,
-					listActiveSelectionIconForeground: undefined,
-					listInactiveSelectionIconForeground: undefined,
-					treeStickyScrollBackground: styles.listBackground,
-					treeStickyScrollBorder: undefined,
-					treeStickyScrollShadow: styles.listShadow,
+		this._tree = this._register(
+			scopedInstantiationService.createInstance(
+				WorkbenchObjectTree<ChatTreeItem, FuzzyScore>,
+				'ChatList',
+				this._container,
+				this._delegate,
+				[this._renderer],
+				{
+					identityProvider: { getId: (e: ChatTreeItem) => e.id },
+					horizontalScrolling: false,
+					alwaysConsumeMouseWheel: false,
+					supportDynamicHeights: true,
+					paddingBottom: this._paddingBottom,
+					hideTwistiesOfChildlessElements: true,
+					enableStickyScroll: this.isTreeStickyScrollEnabled(),
+					stickyScrollMaxItemCount: 1,
+					stickyScrollMaxNodeHeight: 150,
+					stickyScrollNodeSourceRangeProvider: (element, defaultRange) => this._renderer.getStickyScrollSourceRange(element, defaultRange),
+					indent: 0,
+					expandOnDoubleClick: false,
+					expandOnlyOnTwistieClick: true,
+					allowNonCollapsibleParents: true,
+					renderIndentGuides: RenderIndentGuides.None,
+					findWidgetEnabled: false,
+					accessibilityProvider: this.instantiationService.createInstance(ChatAccessibilityProvider, () => this._renderer.responseIdentity),
+					keyboardNavigationLabelProvider: {
+						getKeyboardNavigationLabel: (e: ChatTreeItem) => (isRequestVM(e) ? e.message : isResponseVM(e) ? e.response.value : '')
+					},
+					setRowLineHeight: false,
+					scrollToActiveElement: true,
+					filter: options.filter,
+					overrideStyles: {
+						listFocusBackground: styles.listBackground,
+						listInactiveFocusBackground: styles.listBackground,
+						listActiveSelectionBackground: styles.listBackground,
+						listFocusAndSelectionBackground: styles.listBackground,
+						listInactiveSelectionBackground: styles.listBackground,
+						listHoverBackground: styles.listBackground,
+						listBackground: styles.listBackground,
+						listFocusForeground: styles.listForeground,
+						listHoverForeground: styles.listForeground,
+						listInactiveFocusForeground: styles.listForeground,
+						listInactiveSelectionForeground: styles.listForeground,
+						listActiveSelectionForeground: styles.listForeground,
+						listFocusAndSelectionForeground: styles.listForeground,
+						listActiveSelectionIconForeground: undefined,
+						listInactiveSelectionIconForeground: undefined,
+						treeStickyScrollBackground: styles.listBackground,
+						treeStickyScrollBorder: undefined,
+						treeStickyScrollShadow: styles.listShadow
+					}
 				}
-			}
-		));
+			)
+		);
 		if (options.stickyProgress) {
-			const progress = this._workingProgressContainer = dom.append(this._container, dom.$('.chat-sticky-progress.interactive-item-container.chat-persistent-progress.hidden'));
+			const progress = (this._workingProgressContainer = dom.append(
+				this._container,
+				dom.$('.chat-sticky-progress.interactive-item-container.chat-persistent-progress.hidden')
+			));
 			this._register(toDisposable(() => progress.remove()));
 			this._renderer.setWorkingProgressContainer(progress, (response, anchor) => {
 				if (!this._visible || this._tree.renderHeight <= 0 || !progress.isConnected || !this._tree.hasElement(response)) {
@@ -756,7 +807,8 @@ export class ChatListWidget extends Disposable {
 				if (responseTop === undefined) {
 					return false;
 				}
-				const responseBottom = responseTop + (response.currentRenderedHeight ?? this._delegate.getHeight(response)) - this._tree.scrollTop + viewport.top;
+				const responseBottom =
+					responseTop + (response.currentRenderedHeight ?? this._delegate.getHeight(response)) - this._tree.scrollTop + viewport.top;
 				return responseBottom > bottom || responseBottom <= top;
 			});
 		}
@@ -765,18 +817,20 @@ export class ChatListWidget extends Disposable {
 		}
 
 		// Create scroll-down button
-		const scrollToBottomLabel = localize('chat.scrollToLatest', "Scroll to Latest");
+		const scrollToBottomLabel = localize('chat.scrollToLatest', 'Scroll to Latest');
 		const scrollToBottomBackground = asCssVariable(editorWidgetBackground);
-		this._scrollDownButton = this._register(new Button(this._container, {
-			...defaultButtonStyles,
-			title: scrollToBottomLabel,
-			ariaLabel: scrollToBottomLabel,
-			buttonBackground: scrollToBottomBackground,
-			buttonForeground: asCssVariable(iconForeground),
-			buttonHoverBackground: scrollToBottomBackground,
-			buttonBorder: asCssVariableWithDefault(editorWidgetBorder, 'transparent'),
-			supportIcons: true,
-		}));
+		this._scrollDownButton = this._register(
+			new Button(this._container, {
+				...defaultButtonStyles,
+				title: scrollToBottomLabel,
+				ariaLabel: scrollToBottomLabel,
+				buttonBackground: scrollToBottomBackground,
+				buttonForeground: asCssVariable(iconForeground),
+				buttonHoverBackground: scrollToBottomBackground,
+				buttonBorder: asCssVariableWithDefault(editorWidgetBorder, 'transparent'),
+				supportIcons: true
+			})
+		);
 		this._scrollDownButton.element.classList.add('chat-scroll-down');
 		this._scrollDownButton.label = `$(${chatScrollToLatestIcon.id})`;
 		for (const child of this._scrollDownButton.element.children) {
@@ -786,11 +840,13 @@ export class ChatListWidget extends Disposable {
 		}
 		this._scrollDownButton.element.style.display = 'none'; // Hidden by default
 
-		this._register(this._scrollDownButton.onDidClick(() => {
-			this.cancelUserToggleScrollRestoration();
-			this.setScrollLock(true);
-			this.scrollToEnd();
-		}));
+		this._register(
+			this._scrollDownButton.onDidClick(() => {
+				this.cancelUserToggleScrollRestoration();
+				this.setScrollLock(true);
+				this.scrollToEnd();
+			})
+		);
 
 		// Wire up tree events
 
@@ -798,111 +854,167 @@ export class ChatListWidget extends Disposable {
 		this._register(this._pixelRatio.onDidChange(() => this.updateScrollAlignment()));
 
 		// Handle content height changes (fires high-level event, internal scroll handling)
-		this._register(this._tree.onDidChangeContentHeight(() => {
-			this.updateStickyProgress();
-			this._onDidChangeContentHeight.fire();
-		}));
+		this._register(
+			this._tree.onDidChangeContentHeight(() => {
+				this.updateStickyProgress();
+				this._onDidChangeContentHeight.fire();
+			})
+		);
 
-		this._register(this._tree.onDidFocus(() => {
-			this._onDidFocus.fire();
-		}));
+		this._register(
+			this._tree.onDidFocus(() => {
+				this._onDidFocus.fire();
+			})
+		);
 
 		// Handle focus changes internally (update mostRecentlyFocusedItemIndex)
-		this._register(this._tree.onDidChangeFocus(() => {
-			const focused = this.getFocus();
-			if (focused && focused.length > 0) {
-				const focusedItem = focused[0];
-				const items = this.getItems();
-				const idx = items.findIndex(i => i === focusedItem);
-				if (idx !== -1) {
-					this._mostRecentlyFocusedItemIndex = idx;
+		this._register(
+			this._tree.onDidChangeFocus(() => {
+				const focused = this.getFocus();
+				if (focused && focused.length > 0) {
+					const focusedItem = focused[0];
+					const items = this.getItems();
+					const idx = items.findIndex(i => i === focusedItem);
+					if (idx !== -1) {
+						this._mostRecentlyFocusedItemIndex = idx;
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// Handle scroll events (fire public event and manage scroll-down button)
-		this._register(this._tree.onDidScroll((e) => {
-			this._renderer.scheduleStickyProgressUpdate();
-			this._onDidScroll.fire(e);
-			this.updateScrollDownButtonVisibility();
-		}));
+		this._register(
+			this._tree.onDidScroll(e => {
+				this._renderer.scheduleStickyProgressUpdate();
+				this._onDidScroll.fire(e);
+				this.updateScrollDownButtonVisibility();
+			})
+		);
 
 		// Set initial at-bottom state (scrollLock defaults to true)
 		this.updateScrollDownButtonVisibility();
 
-		this._register(dom.addDisposableListener(this._container, ChatCollapsibleContentPart.userToggleEvent, e => {
-			if (!dom.isHTMLElement(e.target)) {
-				return;
-			}
+		this._register(
+			dom.addDisposableListener(this._container, ChatCollapsibleContentPart.userToggleEvent, e => {
+				if (!dom.isHTMLElement(e.target)) {
+					return;
+				}
 
-			const element = this._renderer.getElementFromNode(e.target);
-			if (element) {
-				this.trackUserToggleResize(element, e.target);
-			}
-		}));
-		this._register(dom.addDisposableListener(this._tree.getHTMLElement(), dom.EventType.WHEEL, e => {
-			this.cancelUserToggleScrollRestoration();
-			if (e.deltaY < 0 && !e.ctrlKey && !e.shiftKey) {
-				this.scheduleOlderHistory();
-			}
-		}, { capture: true, passive: true }));
-		this._register(dom.addDisposableListener(this._tree.getHTMLElement(), TouchEventType.Change, e => {
-			if ((e as GestureEvent).translationY > 0) {
-				this.scheduleOlderHistory();
-			}
-		}, true));
-		this._register(dom.addDisposableListener(this._container, dom.EventType.POINTER_DOWN, e => {
-			this.cancelUserToggleScrollRestoration();
-			if (dom.isHTMLElement(e.target) && e.target.closest('.scrollbar.vertical')) {
-				this.scheduleOlderHistory(this.scrollTop);
-			}
-		}, true));
-		this._register(dom.addDisposableListener(this._container, dom.EventType.POINTER_MOVE, e => {
-			if (e.buttons === 1 && e.movementY < 0 && dom.isHTMLElement(e.target) && e.target.closest('.scrollbar.vertical')) {
-				this.scheduleOlderHistory();
-			}
-		}, true));
-		this._register(dom.addDisposableListener(this._container, dom.EventType.KEY_DOWN, e => {
-			const keyCode = new StandardKeyboardEvent(e).keyCode;
-			if (e.target === this._tree.getHTMLElement() && (keyCode === KeyCode.UpArrow || keyCode === KeyCode.PageUp || keyCode === KeyCode.Home)) {
-				this.scheduleOlderHistory();
-			}
-			if (keyCode === KeyCode.UpArrow
-				|| keyCode === KeyCode.DownArrow
-				|| keyCode === KeyCode.PageUp
-				|| keyCode === KeyCode.PageDown
-				|| keyCode === KeyCode.Home
-				|| keyCode === KeyCode.End) {
-				this.cancelUserToggleScrollRestoration();
-			}
-		}, true));
+				const element = this._renderer.getElementFromNode(e.target);
+				if (element) {
+					this.trackUserToggleResize(element, e.target);
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(
+				this._tree.getHTMLElement(),
+				dom.EventType.WHEEL,
+				e => {
+					this.cancelUserToggleScrollRestoration();
+					if (e.deltaY < 0 && !e.ctrlKey && !e.shiftKey) {
+						this.scheduleOlderHistory();
+					}
+				},
+				{ capture: true, passive: true }
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				this._tree.getHTMLElement(),
+				TouchEventType.Change,
+				e => {
+					if ((e as GestureEvent).translationY > 0) {
+						this.scheduleOlderHistory();
+					}
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				this._container,
+				dom.EventType.POINTER_DOWN,
+				e => {
+					this.cancelUserToggleScrollRestoration();
+					if (dom.isHTMLElement(e.target) && e.target.closest('.scrollbar.vertical')) {
+						this.scheduleOlderHistory(this.scrollTop);
+					}
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				this._container,
+				dom.EventType.POINTER_MOVE,
+				e => {
+					if (e.buttons === 1 && e.movementY < 0 && dom.isHTMLElement(e.target) && e.target.closest('.scrollbar.vertical')) {
+						this.scheduleOlderHistory();
+					}
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				this._container,
+				dom.EventType.KEY_DOWN,
+				e => {
+					const keyCode = new StandardKeyboardEvent(e).keyCode;
+					if (e.target === this._tree.getHTMLElement() && (keyCode === KeyCode.UpArrow || keyCode === KeyCode.PageUp || keyCode === KeyCode.Home)) {
+						this.scheduleOlderHistory();
+					}
+					if (
+						keyCode === KeyCode.UpArrow ||
+						keyCode === KeyCode.DownArrow ||
+						keyCode === KeyCode.PageUp ||
+						keyCode === KeyCode.PageDown ||
+						keyCode === KeyCode.Home ||
+						keyCode === KeyCode.End
+					) {
+						this.cancelUserToggleScrollRestoration();
+					}
+				},
+				true
+			)
+		);
 
 		// Handle context menu internally
-		this._register(this._tree.onContextMenu(e => {
-			this.handleContextMenu(e);
-		}));
+		this._register(
+			this._tree.onContextMenu(e => {
+				this.handleContextMenu(e);
+			})
+		);
 
 		this._register(dom.addDisposableListener(this._container, 'copy', e => this.handleCopy(e)));
 
-		this._register(this.configurationService.onDidChangeConfiguration((e) => {
-			if (e.affectsConfiguration(ChatConfiguration.ExperimentalStickyScrollEnabled) || e.affectsConfiguration(PROMPT_TIMELINE_STICKY_SCROLL_SETTING)) {
-				this._renderer.refreshStickyScrollSourceRanges(true);
-				this._tree.updateOptions({ enableStickyScroll: this.isTreeStickyScrollEnabled() });
-			}
-			if (e.affectsConfiguration(ChatConfiguration.EditRequests)
-				|| e.affectsConfiguration(ChatConfiguration.CheckpointsEnabled)
-				|| e.affectsConfiguration(ChatConfiguration.RichLinks)
-				|| e.affectsConfiguration(ChatConfiguration.HtmlPreviewEnabled)
-				|| e.affectsConfiguration(ChatConfiguration.NativeComponentsEnabled)
-				|| e.affectsConfiguration(WorkPresentationSettingId)
-				|| e.affectsConfiguration(ChatAIDisabledSettingId)
-				|| e.affectsConfiguration(ChatConfiguration.ProgressBorder)
-				|| e.affectsConfiguration(ChatConfiguration.PersistentProgress)
-				|| e.affectsConfiguration(ChatConfiguration.PersistentProgressVerbosity)) {
-				this._settingChangeCounter++;
-				this.refresh();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(ChatConfiguration.ExperimentalStickyScrollEnabled) ||
+					e.affectsConfiguration(PROMPT_TIMELINE_STICKY_SCROLL_SETTING)
+				) {
+					this._renderer.refreshStickyScrollSourceRanges(true);
+					this._tree.updateOptions({ enableStickyScroll: this.isTreeStickyScrollEnabled() });
+				}
+				if (
+					e.affectsConfiguration(ChatConfiguration.EditRequests) ||
+					e.affectsConfiguration(ChatConfiguration.CheckpointsEnabled) ||
+					e.affectsConfiguration(ChatConfiguration.RichLinks) ||
+					e.affectsConfiguration(ChatConfiguration.HtmlPreviewEnabled) ||
+					e.affectsConfiguration(ChatConfiguration.NativeComponentsEnabled) ||
+					e.affectsConfiguration(WorkPresentationSettingId) ||
+					e.affectsConfiguration(ChatAIDisabledSettingId) ||
+					e.affectsConfiguration(ChatConfiguration.ProgressBorder) ||
+					e.affectsConfiguration(ChatConfiguration.PersistentProgress) ||
+					e.affectsConfiguration(ChatConfiguration.PersistentProgressVerbosity)
+				) {
+					this._settingChangeCounter++;
+					this.refresh();
+				}
+			})
+		);
 	}
 
 	//#region Internal event handlers
@@ -910,11 +1022,13 @@ export class ChatListWidget extends Disposable {
 	protected getOverlayClippingContainer(): HTMLElement {
 		if (!this._overlayClippingContainer) {
 			// Even an empty positioned anchor changes text compositing, so only attach it for overlays.
-			const container = this._overlayClippingContainer = dom.append(this._tree.getHTMLElement(), dom.$('.chat-list-overlay-clip'));
+			const container = (this._overlayClippingContainer = dom.append(this._tree.getHTMLElement(), dom.$('.chat-list-overlay-clip')));
 			const updateOverlayClip = () => {
 				container.style.top = `${this._tree.stickyScrollDomNode?.offsetHeight ?? 0}px`;
 			};
-			const overlayClipObserver = this._register(new dom.DisposableResizeObserver('ChatListWidget.overlayClip', updateOverlayClip, dom.getWindow(this._container)));
+			const overlayClipObserver = this._register(
+				new dom.DisposableResizeObserver('ChatListWidget.overlayClip', updateOverlayClip, dom.getWindow(this._container))
+			);
 			const stickyScrollObservation = this._register(new MutableDisposable<IDisposable>());
 			const observeStickyScroll = (node: HTMLElement | undefined) => {
 				stickyScrollObservation.value = node ? overlayClipObserver.observe(node) : undefined;
@@ -941,8 +1055,7 @@ export class ChatListWidget extends Disposable {
 		// touches: otherwise a selection inside a link looks clean while the browser still
 		// copies the enclosing anchor.
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
-		const touched = Array.from(this._container.querySelectorAll('a, img'))
-			.filter(element => selection.containsNode(element, true));
+		const touched = Array.from(this._container.querySelectorAll('a, img')).filter(element => selection.containsNode(element, true));
 		if (!touched.length) {
 			return;
 		}
@@ -1059,7 +1172,7 @@ export class ChatListWidget extends Disposable {
 			this.contextMenuService.showContextMenu({
 				getAnchor: () => e.anchor,
 				getActions: () => [...selected.actions],
-				getActionsContext: () => this._renderer.getTemplateDataForRequestId(selected.id)?.scheduledRequestAnchor,
+				getActionsContext: () => this._renderer.getTemplateDataForRequestId(selected.id)?.scheduledRequestAnchor
 			});
 			return;
 		}
@@ -1075,9 +1188,10 @@ export class ChatListWidget extends Disposable {
 			}
 		}
 		const hasAvailableEditors = !!linkUri && shouldShowChatLinkOpenWith(linkUri, this.fileService, this.editorResolverService);
-		let fileResource = linkUri
-			&& linkUri.scheme !== Schemas.http && linkUri.scheme !== Schemas.https
-			&& this.fileService.hasProvider(linkUri) ? extractSelection(linkUri).uri : undefined;
+		let fileResource =
+			linkUri && linkUri.scheme !== Schemas.http && linkUri.scheme !== Schemas.https && this.fileService.hasProvider(linkUri)
+				? extractSelection(linkUri).uri
+				: undefined;
 		if (fileResource?.query) {
 			const params = new URLSearchParams(fileResource.query);
 			if (params.has('vscodeLinkType')) {
@@ -1099,13 +1213,13 @@ export class ChatListWidget extends Disposable {
 			[ResourceContextKey.Scheme.key, fileResource?.scheme],
 			[ResourceContextKey.HasResource.key, !!fileResource],
 			[ResourceContextKey.IsFileSystemResource.key, !!fileResource],
-			[ExplorerFolderContext.key, !!fileResource?.path.endsWith('/')],
+			[ExplorerFolderContext.key, !!fileResource?.path.endsWith('/')]
 		]);
 		const actionContext: IChatContextMenuActionContext = {
 			$chatContextMenu: true,
 			item: selected,
 			linkTarget,
-			responseSelection,
+			responseSelection
 		};
 		this.contextMenuService.showContextMenu({
 			contextKeyService: scopedContextKeyService,
@@ -1114,13 +1228,15 @@ export class ChatListWidget extends Disposable {
 			getActions: () => {
 				const groups = new Map(this.menuService.getMenuActions(MenuId.ChatContext, scopedContextKeyService, { shouldForwardArgs: true }));
 				if (fileResource) {
-					for (const [group, actions] of this.menuService.getMenuActions(MenuId.ChatInlineResourceAnchorContext, scopedContextKeyService, { arg: fileResource })) {
+					for (const [group, actions] of this.menuService.getMenuActions(MenuId.ChatInlineResourceAnchorContext, scopedContextKeyService, {
+						arg: fileResource
+					})) {
 						groups.set(group, [...(groups.get(group) ?? []), ...actions]);
 					}
 				}
-				const sortedGroups = [...groups].sort(([a], [b]) => a === b ? 0 : a === 'navigation' ? -1 : b === 'navigation' ? 1 : compare(a, b));
+				const sortedGroups = [...groups].sort(([a], [b]) => (a === b ? 0 : a === 'navigation' ? -1 : b === 'navigation' ? 1 : compare(a, b)));
 				return getFlatContextMenuActions(sortedGroups);
-			},
+			}
 		});
 	}
 
@@ -1172,7 +1288,7 @@ export class ChatListWidget extends Disposable {
 			return;
 		}
 
-		const consecutiveRequestIds = new Set(items.flatMap((item, index) => isRequestVM(item) && isRequestVM(items[index - 1]) ? [item.id] : []));
+		const consecutiveRequestIds = new Set(items.flatMap((item, index) => (isRequestVM(item) && isRequestVM(items[index - 1]) ? [item.id] : [])));
 		this._lastItem = items.at(-1);
 		this._lastItemIdContextKey.set(this._lastItem ? [this._lastItem.id] : []);
 
@@ -1196,7 +1312,7 @@ export class ChatListWidget extends Disposable {
 							diffIds.set(element, id);
 						}
 						return id;
-					},
+					}
 				}
 			});
 		};
@@ -1214,7 +1330,7 @@ export class ChatListWidget extends Disposable {
 			consecutiveRequestIds,
 			editing,
 			visibleChangeCount: this._visibleChangeCount,
-			settingChangeCounter: this._settingChangeCounter,
+			settingChangeCounter: this._settingChangeCounter
 		};
 	}
 
@@ -1225,11 +1341,15 @@ export class ChatListWidget extends Disposable {
 	 */
 	private refreshChangedResponses(viewModel: IChatViewModel, items: readonly ChatTreeItem[], changes: readonly IChatViewModelChangeEvent[]): boolean {
 		const rendered = this._renderedState;
-		if (!this._useTreeHierarchy || !rendered || rendered.viewModel !== viewModel
-			|| rendered.editing !== viewModel.editing
-			|| rendered.visibleChangeCount !== this._visibleChangeCount
-			|| rendered.settingChangeCounter !== this._settingChangeCounter
-			|| !equals(rendered.items, items)) {
+		if (
+			!this._useTreeHierarchy ||
+			!rendered ||
+			rendered.viewModel !== viewModel ||
+			rendered.editing !== viewModel.editing ||
+			rendered.visibleChangeCount !== this._visibleChangeCount ||
+			rendered.settingChangeCounter !== this._settingChangeCounter ||
+			!equals(rendered.items, items)
+		) {
 			return false;
 		}
 
@@ -1268,13 +1388,15 @@ export class ChatListWidget extends Disposable {
 
 	/** The diff identity of an element; when it changes, a refresh replaces and re-renders its row. */
 	private getDiffIdentity(element: ChatTreeItem, editing: IChatRequestViewModel | undefined, consecutiveRequestIds: ReadonlySet<string>): string {
-		const baseId = (isRequestVM(element) || isResponseVM(element) || isScheduledRequestVM(element) || isSuggestedRequestVM(element)) ? element.dataId : element.id;
-		const disablement = (isRequestVM(element) || isResponseVM(element)) ? element.shouldBeRemovedOnSend : undefined;
+		const baseId =
+			isRequestVM(element) || isResponseVM(element) || isScheduledRequestVM(element) || isSuggestedRequestVM(element) ? element.dataId : element.id;
+		const disablement = isRequestVM(element) || isResponseVM(element) ? element.shouldBeRemovedOnSend : undefined;
 		const isLastItem = element.id === this._lastItem?.id;
 		// Per-element editing state: only re-render items whose editing role changed
 		const isEditTarget = isRequestVM(element) && editing?.id === element.id;
-		const isBlocked = (isRequestVM(element) || isResponseVM(element)) ? element.shouldBeBlocked.get() : false;
-		return baseId +
+		const isBlocked = isRequestVM(element) || isResponseVM(element) ? element.shouldBeBlocked.get() : false;
+		return (
+			baseId +
 			// If a response is in the process of progressive rendering, we need to ensure that it will
 			// be re-rendered so progressive rendering is restarted, even if the model wasn't updated.
 			`${isResponseVM(element) && element.renderData ? `_${this._visibleChangeCount}` : ''}` +
@@ -1296,7 +1418,8 @@ export class ChatListWidget extends Disposable {
 			`_setting${this._settingChangeCounter}` +
 			// Rerender request if we got new content references in the response
 			// since this may change how we render the corresponding attachments in the request
-			(isRequestVM(element) && element.contentReferences ? `_${element.contentReferences?.length}` : '');
+			(isRequestVM(element) && element.contentReferences ? `_${element.contentReferences?.length}` : '')
+		);
 	}
 
 	/**
@@ -1381,7 +1504,7 @@ export class ChatListWidget extends Disposable {
 					element: item,
 					collapsed: false,
 					collapsible: false,
-					children,
+					children
 				});
 			} else {
 				treeItems.push({ element: item, collapsed: false, collapsible: false });
@@ -1391,11 +1514,12 @@ export class ChatListWidget extends Disposable {
 	}
 
 	private isTreeStickyScrollEnabled(): boolean {
-		return this._useTreeHierarchy
-			&& this.configurationService.getValue<boolean>(PROMPT_TIMELINE_STICKY_SCROLL_SETTING) === true
-			&& this.configurationService.getValue<boolean>(ChatConfiguration.ExperimentalStickyScrollEnabled) === true;
+		return (
+			this._useTreeHierarchy &&
+			this.configurationService.getValue<boolean>(PROMPT_TIMELINE_STICKY_SCROLL_SETTING) === true &&
+			this.configurationService.getValue<boolean>(ChatConfiguration.ExperimentalStickyScrollEnabled) === true
+		);
 	}
-
 
 	/**
 	 * Delegate scroll events from a mouse wheel event to the tree.
@@ -1416,8 +1540,12 @@ export class ChatListWidget extends Disposable {
 		// Check after native list navigation, including gestures at the edge that emit no scroll event.
 		this._historyNavigationFrame.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(this._container), async () => {
 			this._historyNavigationFrame.clear();
-			if (!this._visible || this._viewModel !== viewModel || this.scrollTop > this.renderHeight / 2
-				|| (beforeScrollbarClick !== undefined && this.scrollTop >= beforeScrollbarClick)) {
+			if (
+				!this._visible ||
+				this._viewModel !== viewModel ||
+				this.scrollTop > this.renderHeight / 2 ||
+				(beforeScrollbarClick !== undefined && this.scrollTop >= beforeScrollbarClick)
+			) {
 				return;
 			}
 			this._loadingHistoryFor = viewModel;
@@ -1426,7 +1554,7 @@ export class ChatListWidget extends Disposable {
 			} catch (error) {
 				if (this._viewModel === viewModel && !this._store.isDisposed) {
 					this.logService.warn('Failed to load older chat history', error);
-					status(localize('chat.olderHistoryFailed', "Could not load earlier messages. Navigate up to retry."));
+					status(localize('chat.olderHistoryFailed', 'Could not load earlier messages. Navigate up to retry.'));
 				}
 			} finally {
 				if (this._loadingHistoryFor === viewModel) {
@@ -1502,11 +1630,13 @@ export class ChatListWidget extends Disposable {
 		const reservation = this._scrollHeightReservation;
 		if (reservation && !this._tree.hasElement(reservation.response)) {
 			this._scrollHeightReservation = undefined;
-		} else if (reservation
-			&& (reservation.response.isComplete || reservation.response.isCanceled)
-			&& !this._renderer.hasPendingProgressContent(reservation.response)
-			&& !this._userToggleResizeTrackers.has(reservation.response)
-			&& !this._pendingScrollHeightRelease.value) {
+		} else if (
+			reservation &&
+			(reservation.response.isComplete || reservation.response.isCanceled) &&
+			!this._renderer.hasPendingProgressContent(reservation.response) &&
+			!this._userToggleResizeTrackers.has(reservation.response) &&
+			!this._pendingScrollHeightRelease.value
+		) {
 			// Measure the flushed content before releasing space; pending collapse content remains off-DOM.
 			this._pendingScrollHeightRelease.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(this._container), () => {
 				this._pendingScrollHeightRelease.clear();
@@ -1535,11 +1665,14 @@ export class ChatListWidget extends Disposable {
 			this._pendingScrollHeightRelease.clear();
 		}
 		const anchorTargetTop = this.isScrolledToBottom ? this.getScrolledTop(target) : undefined;
-		const restoreScrollPosition = anchorTargetTop === undefined ? undefined : () => {
-			if (target.isConnected) {
-				this._tree.scrollTop = getAnchoredScrollTop(this._tree.scrollTop, this.getScrolledTop(target), anchorTargetTop);
-			}
-		};
+		const restoreScrollPosition =
+			anchorTargetTop === undefined
+				? undefined
+				: () => {
+						if (target.isConnected) {
+							this._tree.scrollTop = getAnchoredScrollTop(this._tree.scrollTop, this.getScrolledTop(target), anchorTargetTop);
+						}
+					};
 		const tracker: UserToggleResizeTracker = new UserToggleResizeTracker(target, restoreScrollPosition, () => {
 			if (this._userToggleResizeTrackers.get(element) === tracker) {
 				this._userToggleResizeTrackers.deleteAndDispose(element);
@@ -1613,9 +1746,9 @@ export class ChatListWidget extends Disposable {
 	 * the anchor's offset. Returns `false` when the row is no longer in the list.
 	 */
 	revealScrollAnchor(anchor: IChatScrollAnchor): boolean {
-		const item = this.getItems().find(item => anchor.kind === 'response'
-			? isResponseVM(item) && item.requestId === anchor.requestId
-			: isRequestVM(item) && item.id === anchor.requestId);
+		const item = this.getItems().find(item =>
+			anchor.kind === 'response' ? isResponseVM(item) && item.requestId === anchor.requestId : isRequestVM(item) && item.id === anchor.requestId
+		);
 		const top = item && this.getElementTop(item);
 		if (!item || top === undefined) {
 			return false;
@@ -1774,8 +1907,6 @@ export class ChatListWidget extends Disposable {
 		return this._renderer.editorsInUse();
 	}
 
-
-
 	/**
 	 * Get template data for a request ID.
 	 */
@@ -1819,7 +1950,9 @@ export class ChatListWidget extends Disposable {
 		}
 		const store = new DisposableStore();
 		this._stickyProgressLayout.value = store;
-		const observer = store.add(new dom.DisposableResizeObserver('ChatListWidget.stickyProgress', () => this.updateStickyProgress(), dom.getWindow(container)));
+		const observer = store.add(
+			new dom.DisposableResizeObserver('ChatListWidget.stickyProgress', () => this.updateStickyProgress(), dom.getWindow(container))
+		);
 		store.add(observer.observe(container));
 		store.add(observer.observe(progress));
 		this.updateStickyProgress();
@@ -1862,7 +1995,7 @@ export class ChatListWidget extends Disposable {
 				listInactiveSelectionIconForeground: undefined,
 				treeStickyScrollBackground: styles.listBackground,
 				treeStickyScrollBorder: undefined,
-				treeStickyScrollShadow: styles.listShadow,
+				treeStickyScrollShadow: styles.listShadow
 			}
 		});
 	}
@@ -1888,5 +2021,4 @@ export class ChatListWidget extends Disposable {
 	}
 
 	//#endregion
-
 }

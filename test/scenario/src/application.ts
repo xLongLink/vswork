@@ -3,7 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getDevElectronPath, Quality, ConsoleLogger, FileLogger, Logger, MultiLogger, getBuildElectronPath, getBuildVersion, Application } from '../../automation';
+import {
+	getDevElectronPath,
+	Quality,
+	ConsoleLogger,
+	FileLogger,
+	Logger,
+	MultiLogger,
+	getBuildElectronPath,
+	getBuildVersion,
+	Application
+} from '../../automation';
 import * as path from 'path';
 import * as fs from 'fs';
 import * as os from 'os';
@@ -14,7 +24,13 @@ import { opts } from './options';
 
 export type JSONValue = string | number | boolean | null | JSONValue[] | { [key: string]: JSONValue };
 
-type ApplicationLaunchOptions = { recordVideo?: boolean; workspacePath?: string; userSettings?: Record<string, JSONValue>; extraArgs?: string[]; extraEnv?: Readonly<Record<string, string | undefined>> };
+type ApplicationLaunchOptions = {
+	recordVideo?: boolean;
+	workspacePath?: string;
+	userSettings?: Record<string, JSONValue>;
+	extraArgs?: string[];
+	extraEnv?: Readonly<Record<string, string | undefined>>;
+};
 
 const rootPath = path.join(__dirname, '..', '..', '..');
 const logsRootPath = path.join(rootPath, '.build', 'vscode-playwright-mcp', 'logs');
@@ -213,7 +229,9 @@ if (!opts.web) {
 	// the failure reads as a crash. Insiders updates daily, so say what is
 	// actually wrong instead of leaving a 60s timeout to be misread.
 	if (electronPath && fs.existsSync(path.join(path.dirname(electronPath), `new_${path.basename(electronPath)}`))) {
-		fail(`${electronPath} has a downloaded update waiting to be applied, and it exits during startup to install it instead of opening a window. Start and quit VS Code once to apply the update, then run this again.`);
+		fail(
+			`${electronPath} has a downloaded update waiting to be applied, and it exits during startup to install it instead of opening a window. Start and quit VS Code once to apply the update, then run this again.`
+		);
 	}
 
 	quality = parseQuality(testCodePath ? readBuildQuality(testCodePath) : undefined);
@@ -297,7 +315,7 @@ export async function getApplication({ recordVideo, workspacePath, userSettings,
 		logger,
 		logsPath: logsRootPath,
 		crashesPath: crashesRootPath,
-		videosPath: (recordVideo || opts.video) ? videoRootPath : undefined,
+		videosPath: recordVideo || opts.video ? videoRootPath : undefined,
 		verbose: opts.verbose,
 		remote: opts.remote,
 		web: opts.web,
@@ -305,15 +323,22 @@ export async function getApplication({ recordVideo, workspacePath, userSettings,
 		headless: opts.headless,
 		browser: opts.browser,
 		extraArgs: [
-			...(opts.electronArgs || '').split(' ').map(arg => arg.trim()).filter(arg => !!arg),
+			...(opts.electronArgs || '')
+				.split(' ')
+				.map(arg => arg.trim())
+				.filter(arg => !!arg),
 			...(extraArgs ?? [])
 		],
 		extensionDevelopmentPath: opts.extensionDevelopmentPath,
-		extraEnv,
+		extraEnv
 	});
 	try {
-		await preseedUserData(application.userDataPath, userSettings, !!opts.web,
-			[...(extraArgs ?? []), ...(opts.electronArgs ?? '').split(' ')].includes('--agents'));
+		await preseedUserData(
+			application.userDataPath,
+			userSettings,
+			!!opts.web,
+			[...(extraArgs ?? []), ...(opts.electronArgs ?? '').split(' ')].includes('--agents')
+		);
 		await application.start();
 		return application;
 	} catch (error) {
@@ -340,7 +365,12 @@ async function removeProfileData(userDataPath: string | undefined): Promise<void
 	}
 }
 
-async function preseedUserData(userDataDir: string | undefined, userSettings: Record<string, JSONValue> | undefined, web: boolean, agents: boolean): Promise<void> {
+async function preseedUserData(
+	userDataDir: string | undefined,
+	userSettings: Record<string, JSONValue> | undefined,
+	web: boolean,
+	agents: boolean
+): Promise<void> {
 	if (!userDataDir) {
 		throw new Error('Cannot pre-seed the isolated test profile without a user data directory.');
 	}
@@ -359,24 +389,31 @@ async function preseedUserData(userDataDir: string | undefined, userSettings: Re
 	const globalStorageDir = path.join(userDir, 'globalStorage');
 	fs.mkdirSync(globalStorageDir, { recursive: true });
 	const database = await new Promise<sqlite3.Database>((resolve, reject) => {
-		const instance = new sqlite3.Database(path.join(globalStorageDir, 'state.vscdb'), error => error ? reject(error) : resolve(instance));
+		const instance = new sqlite3.Database(path.join(globalStorageDir, 'state.vscdb'), error => (error ? reject(error) : resolve(instance)));
 	});
 	try {
-		await new Promise<void>((resolve, reject) => database.exec([
-			'CREATE TABLE IF NOT EXISTS ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB);',
-			'INSERT INTO ItemTable (key, value) VALUES (\'builtinChatExtensionEnablementMigration\', \'true\');',
-		].join(' '), error => error ? reject(error) : resolve()));
+		await new Promise<void>((resolve, reject) =>
+			database.exec(
+				[
+					'CREATE TABLE IF NOT EXISTS ItemTable (key TEXT UNIQUE ON CONFLICT REPLACE, value BLOB);',
+					`INSERT INTO ItemTable (key, value) VALUES ('builtinChatExtensionEnablementMigration', 'true');`
+				].join(' '),
+				error => (error ? reject(error) : resolve())
+			)
+		);
 	} finally {
-		await new Promise<void>((resolve, reject) => database.close(error => error ? reject(error) : resolve()));
+		await new Promise<void>((resolve, reject) => database.close(error => (error ? reject(error) : resolve())));
 	}
 }
 
 function launchOptionsEqual(first: ApplicationLaunchOptions, second: ApplicationLaunchOptions): boolean {
-	return !!first.recordVideo === !!second.recordVideo
-		&& first.workspacePath === second.workspacePath
-		&& jsonValueEqual(first.userSettings, second.userSettings)
-		&& jsonValueEqual(first.extraArgs, second.extraArgs)
-		&& launchEnvironmentEqual(first.extraEnv, second.extraEnv);
+	return (
+		!!first.recordVideo === !!second.recordVideo &&
+		first.workspacePath === second.workspacePath &&
+		jsonValueEqual(first.userSettings, second.userSettings) &&
+		jsonValueEqual(first.extraArgs, second.extraArgs) &&
+		launchEnvironmentEqual(first.extraEnv, second.extraEnv)
+	);
 }
 
 function launchEnvironmentEqual(first: ApplicationLaunchOptions['extraEnv'], second: ApplicationLaunchOptions['extraEnv']): boolean {
@@ -387,8 +424,7 @@ function launchEnvironmentEqual(first: ApplicationLaunchOptions['extraEnv'], sec
 		return false;
 	}
 	const keys = Object.keys(first);
-	return keys.length === Object.keys(second).length
-		&& keys.every(key => Object.hasOwn(second, key) && first[key] === second[key]);
+	return keys.length === Object.keys(second).length && keys.every(key => Object.hasOwn(second, key) && first[key] === second[key]);
 }
 
 function jsonValueEqual(first: JSONValue | Record<string, JSONValue> | undefined, second: JSONValue | Record<string, JSONValue> | undefined): boolean {
@@ -399,11 +435,19 @@ function jsonValueEqual(first: JSONValue | Record<string, JSONValue> | undefined
 		return false;
 	}
 	if (Array.isArray(first) || Array.isArray(second)) {
-		return Array.isArray(first) && Array.isArray(second) && first.length === second.length && first.every((value, index) => jsonValueEqual(value, second[index]));
+		return (
+			Array.isArray(first) &&
+			Array.isArray(second) &&
+			first.length === second.length &&
+			first.every((value, index) => jsonValueEqual(value, second[index]))
+		);
 	}
 	const firstKeys = Object.keys(first);
 	const secondKeys = Object.keys(second);
-	return firstKeys.length === secondKeys.length && firstKeys.every(key => Object.prototype.hasOwnProperty.call(second, key) && jsonValueEqual(first[key], second[key]));
+	return (
+		firstKeys.length === secondKeys.length &&
+		firstKeys.every(key => Object.prototype.hasOwnProperty.call(second, key) && jsonValueEqual(first[key], second[key]))
+	);
 }
 
 export class ApplicationService {

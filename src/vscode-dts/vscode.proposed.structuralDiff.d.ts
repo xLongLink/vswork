@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * A textual change between the original and modified documents.
 	 *
@@ -118,7 +117,7 @@ declare module 'vscode' {
 		 * Changed text not covered by another classification. This does not
 		 * indicate an analysis failure.
 		 */
-		Other = 5,
+		Other = 5
 	}
 
 	/**
@@ -129,7 +128,7 @@ declare module 'vscode' {
 		 * The classified text belongs to test code. The absence of this tag
 		 * does not guarantee that the text is not test code.
 		 */
-		Test = 1,
+		Test = 1
 	}
 
 	/**
@@ -290,11 +289,15 @@ declare module 'vscode' {
 		 * requirements described on {@link StructuralDiff} and its members is
 		 * treated as a failure.
 		 */
-		provideStructuralDiff(originalDocument: TextDocument, modifiedDocument: TextDocument, context: StructuralDiffContext, token: CancellationToken): ProviderResult<StructuralDiff>;
+		provideStructuralDiff(
+			originalDocument: TextDocument,
+			modifiedDocument: TextDocument,
+			context: StructuralDiffContext,
+			token: CancellationToken
+		): ProviderResult<StructuralDiff>;
 	}
 
 	export namespace languages {
-
 		/**
 		 * Registers a structural diff provider.
 		 *

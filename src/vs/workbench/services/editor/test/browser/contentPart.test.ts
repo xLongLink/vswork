@@ -31,14 +31,15 @@ import { ILifecycleService } from '../../../lifecycle/common/lifecycle.js';
 import { GroupDirection, GroupsOrder, IContentPart, IEditorGroupsService, IEditorPart } from '../../common/editorGroupsService.js';
 
 suite('Content Part', () => {
-
 	const TEST_EDITOR_ID = 'MyFileEditorForContentPart';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForContentPart';
 
 	const disposables = new DisposableStore();
 
 	setup(() => {
-		disposables.add(registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID));
+		disposables.add(
+			registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID)
+		);
 	});
 
 	teardown(() => {
@@ -52,14 +53,25 @@ suite('Content Part', () => {
 	}
 
 	async function createServices(options?: { configure?: (instantiationService: TestInstantiationService) => void; realContextKeys?: boolean }) {
-		const instantiationService = workbenchInstantiationService({
-			contextKeyService: instantiationService => options?.realContextKeys
-				? disposables.add(new ContextKeyService(new TestConfigurationService()))
-				: instantiationService.createInstance(MockScopableContextKeyService)
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				contextKeyService: instantiationService =>
+					options?.realContextKeys
+						? disposables.add(new ContextKeyService(new TestConfigurationService()))
+						: instantiationService.createInstance(MockScopableContextKeyService)
+			},
+			disposables
+		);
 		options?.configure?.(instantiationService);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
-		instantiationService.stub(IAuxiliaryWindowService, new class extends mock<IAuxiliaryWindowService>() { override getWindow() { return undefined; } }());
+		instantiationService.stub(
+			IAuxiliaryWindowService,
+			new (class extends mock<IAuxiliaryWindowService>() {
+				override getWindow() {
+					return undefined;
+				}
+			})()
+		);
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
 
@@ -87,26 +99,45 @@ suite('Content Part', () => {
 
 		const first = parts.createEditorPart({ container: createContainer() });
 		const second = parts.createEditorPart({ container: createContainer() });
-		disposables.add({ dispose: () => { first.close(); second.close(); } });
+		disposables.add({
+			dispose: () => {
+				first.close();
+				second.close();
+			}
+		});
 
-		assert.deepStrictEqual({
-			distinct: first !== second,
-			firstByElement: sameAs(parts.getPart(elementOf(first).appendChild(mainWindow.document.createElement('span'))), first),
-			secondByElement: sameAs(parts.getPart(elementOf(second).appendChild(mainWindow.document.createElement('span'))), second),
-			scopedDiffer: parts.getScopedInstantiationService(first) !== parts.getScopedInstantiationService(second),
-			listed: parts.parts.includes(first as never) && parts.parts.includes(second as never)
-		}, { distinct: true, firstByElement: true, secondByElement: true, scopedDiffer: true, listed: true });
+		assert.deepStrictEqual(
+			{
+				distinct: first !== second,
+				firstByElement: sameAs(parts.getPart(elementOf(first).appendChild(mainWindow.document.createElement('span'))), first),
+				secondByElement: sameAs(parts.getPart(elementOf(second).appendChild(mainWindow.document.createElement('span'))), second),
+				scopedDiffer: parts.getScopedInstantiationService(first) !== parts.getScopedInstantiationService(second),
+				listed: parts.parts.includes(first as never) && parts.parts.includes(second as never)
+			},
+			{ distinct: true, firstByElement: true, secondByElement: true, scopedDiffer: true, listed: true }
+		);
 	});
 
-	test('services given to a part reach what it creates, in place of the workbench\'s, and only its own', async () => {
+	test(`services given to a part reach what it creates, in place of the workbench's, and only its own`, async () => {
 		const ITestScope = createDecorator<{ readonly _serviceBrand: undefined; readonly name: string }>('contentPartTestScope');
-		const parts = await createServices({ configure: instantiationService => instantiationService.stub(ITestScope, { _serviceBrand: undefined, name: 'workbench' }) });
-		const owned = parts.createEditorPart({ container: createContainer(), services: new ServiceCollection([ITestScope, { _serviceBrand: undefined, name: 'owner' }]) });
+		const parts = await createServices({
+			configure: instantiationService => instantiationService.stub(ITestScope, { _serviceBrand: undefined, name: 'workbench' })
+		});
+		const owned = parts.createEditorPart({
+			container: createContainer(),
+			services: new ServiceCollection([ITestScope, { _serviceBrand: undefined, name: 'owner' }])
+		});
 		const plain = parts.createEditorPart({ container: createContainer() });
-		disposables.add({ dispose: () => { owned.close(); plain.close(); } });
+		disposables.add({
+			dispose: () => {
+				owned.close();
+				plain.close();
+			}
+		});
 
 		// Its groups, and their editors, are created by the part's scoped instantiation service
-		const scopeOf = (part: IContentPart) => (part as unknown as EditorPart).scopedInstantiationService.invokeFunction(accessor => accessor.get(ITestScope).name);
+		const scopeOf = (part: IContentPart) =>
+			(part as unknown as EditorPart).scopedInstantiationService.invokeFunction(accessor => accessor.get(ITestScope).name);
 
 		assert.deepStrictEqual({ owned: scopeOf(owned), plain: scopeOf(plain) }, { owned: 'owner', plain: 'workbench' });
 	});
@@ -122,9 +153,17 @@ suite('Content Part', () => {
 
 		const inAuxiliaryWindow = parts.createEditorPart({ container: auxiliaryContainer });
 		const inMainWindow = parts.createEditorPart({ container: createContainer() });
-		disposables.add({ dispose: () => { inAuxiliaryWindow.close(); inMainWindow.close(); } });
+		disposables.add({
+			dispose: () => {
+				inAuxiliaryWindow.close();
+				inMainWindow.close();
+			}
+		});
 
-		assert.deepStrictEqual({ auxiliary: inAuxiliaryWindow.windowId, main: inMainWindow.windowId, mainPart: parts.mainPart.windowId }, { auxiliary: 4242, main: mainWindow.vscodeWindowId, mainPart: mainWindow.vscodeWindowId });
+		assert.deepStrictEqual(
+			{ auxiliary: inAuxiliaryWindow.windowId, main: inMainWindow.windowId, mainPart: parts.mainPart.windowId },
+			{ auxiliary: 4242, main: mainWindow.vscodeWindowId, mainPart: mainWindow.vscodeWindowId }
+		);
 	});
 
 	test('region role, label and editor classes are applied; its root is found as its own part', async () => {
@@ -132,12 +171,15 @@ suite('Content Part', () => {
 		const part = parts.createEditorPart({ container: createContainer(), label: 'Side' });
 		disposables.add({ dispose: () => part.close() });
 
-		assert.deepStrictEqual({
-			role: elementOf(part).getAttribute('role'),
-			label: elementOf(part).getAttribute('aria-label'),
-			classes: elementOf(part).classList.contains('part') && elementOf(part).classList.contains('editor'),
-			root: sameAs(parts.getPart(elementOf(part)), part)
-		}, { role: 'region', label: 'Side', classes: true, root: true });
+		assert.deepStrictEqual(
+			{
+				role: elementOf(part).getAttribute('role'),
+				label: elementOf(part).getAttribute('aria-label'),
+				classes: elementOf(part).classList.contains('part') && elementOf(part).classList.contains('editor'),
+				root: sameAs(parts.getPart(elementOf(part)), part)
+			},
+			{ role: 'region', label: 'Side', classes: true, root: true }
+		);
 	});
 
 	test('does not announce an auxiliary part and does not shift labels', async () => {
@@ -163,12 +205,15 @@ suite('Content Part', () => {
 		await parts.applyWorkingSet(workingSet);
 		await parts.applyWorkingSet('empty');
 
-		assert.deepStrictEqual({
-			auxiliary: state.auxiliary.length,
-			mru: state.mru,
-			stillListed: parts.parts.includes(part as never),
-			editors: part.activeGroup.editors.length
-		}, { auxiliary: 0, mru: [0], stillListed: true, editors: 1 });
+		assert.deepStrictEqual(
+			{
+				auxiliary: state.auxiliary.length,
+				mru: state.mru,
+				stillListed: parts.parts.includes(part as never),
+				editors: part.activeGroup.editors.length
+			},
+			{ auxiliary: 0, mru: [0], stillListed: true, editors: 1 }
+		);
 
 		parts.deleteWorkingSet(workingSet);
 		part.close();
@@ -185,12 +230,18 @@ suite('Content Part', () => {
 
 		const first = parts.createEditorPart({ container: containerIn(otherWindow) });
 		const second = parts.createEditorPart({ container: containerIn(otherWindow) });
-		disposables.add({ dispose: () => { second.close(); first.close(); } });
+		disposables.add({
+			dispose: () => {
+				second.close();
+				first.close();
+			}
+		});
 
-		assert.deepStrictEqual({ otherWindow: sameAs(parts.getWindowMainPart(4343), first), mainWindow: parts.getWindowMainPart(mainWindow.vscodeWindowId) === parts.mainPart }, { otherWindow: true, mainWindow: true });
+		assert.deepStrictEqual(
+			{ otherWindow: sameAs(parts.getWindowMainPart(4343), first), mainWindow: parts.getWindowMainPart(mainWindow.vscodeWindowId) === parts.mainPart },
+			{ otherWindow: true, mainWindow: true }
+		);
 	});
-
-
 
 	test('close merges editors into the main part and releases the part, after notifying its owner', async () => {
 		const parts = await createServices();
@@ -200,16 +251,19 @@ suite('Content Part', () => {
 		input.setDirty();
 		await part.activeGroup.openEditor(input);
 		let listedWhenNotified = false;
-		disposables.add(part.onWillClose(() => listedWhenNotified = parts.parts.includes(part as never)));
+		disposables.add(part.onWillClose(() => (listedWhenNotified = parts.parts.includes(part as never))));
 
 		const closed = part.close();
 
-		assert.deepStrictEqual({
-			closed,
-			listedWhenNotified,
-			merged: parts.mainPart.groups.some(group => group.contains(input)),
-			listed: parts.parts.includes(part as never)
-		}, { closed: true, listedWhenNotified: true, merged: true, listed: false });
+		assert.deepStrictEqual(
+			{
+				closed,
+				listedWhenNotified,
+				merged: parts.mainPart.groups.some(group => group.contains(input)),
+				listed: parts.parts.includes(part as never)
+			},
+			{ closed: true, listedWhenNotified: true, merged: true, listed: false }
+		);
 	});
 
 	test('close closes the editors that need no confirming, as closing an editor window does, and merges only the others into the main part, whose own editors stay', async () => {
@@ -227,10 +281,13 @@ suite('Content Part', () => {
 		const closed = part.close();
 		const inMain = (input: TestFileEditorInput) => parts.mainPart.groups.some(group => group.contains(input));
 
-		assert.deepStrictEqual({ closed, clean: inMain(clean), dirty: inMain(dirty), ownOfMain: inMain(ownOfMain) }, { closed: true, clean: false, dirty: true, ownOfMain: true });
+		assert.deepStrictEqual(
+			{ closed, clean: inMain(clean), dirty: inMain(dirty), ownOfMain: inMain(ownOfMain) },
+			{ closed: true, clean: false, dirty: true, ownOfMain: true }
+		);
 	});
 
-	test('close merges editors that must stay into the main part of its window; the window\'s main part into the main part', async () => {
+	test(`close merges editors that must stay into the main part of its window; the window's main part into the main part`, async () => {
 		const parts = await createServices();
 		const iframe = mainWindow.document.body.appendChild(mainWindow.document.createElement('iframe'));
 		disposables.add({ dispose: () => iframe.remove() });
@@ -249,9 +306,14 @@ suite('Content Part', () => {
 		await windowMain.activeGroup.openEditor(fromWindowMain);
 
 		other.close();
-		const afterOther = { inWindowMain: windowMain.groups.some(group => group.contains(fromOther)), inMain: parts.mainPart.groups.some(group => group.contains(fromOther)) };
+		const afterOther = {
+			inWindowMain: windowMain.groups.some(group => group.contains(fromOther)),
+			inMain: parts.mainPart.groups.some(group => group.contains(fromOther))
+		};
 		windowMain.close();
-		const afterWindowMain = { inMain: parts.mainPart.groups.some(group => group.contains(fromWindowMain)) && parts.mainPart.groups.some(group => group.contains(fromOther)) };
+		const afterWindowMain = {
+			inMain: parts.mainPart.groups.some(group => group.contains(fromWindowMain)) && parts.mainPart.groups.some(group => group.contains(fromOther))
+		};
 
 		assert.deepStrictEqual({ afterOther, afterWindowMain }, { afterOther: { inWindowMain: true, inMain: false }, afterWindowMain: { inMain: true } });
 	});
@@ -266,10 +328,13 @@ suite('Content Part', () => {
 
 		part.close();
 
-		assert.deepStrictEqual({ notified, listed: parts.parts.includes(part) }, {
-			notified: ['will close', 'did close 1, listed: true', 'did close 2, listed: true'],
-			listed: false
-		});
+		assert.deepStrictEqual(
+			{ notified, listed: parts.parts.includes(part) },
+			{
+				notified: ['will close', 'did close 1, listed: true', 'did close 2, listed: true'],
+				listed: false
+			}
+		);
 	});
 
 	test('closing a focused empty part in the main window announces the next active group', async () => {
@@ -285,12 +350,23 @@ suite('Content Part', () => {
 		disposables.add(parts.onDidChangeActiveGroup(group => announced.push(group === parts.mainPart.activeGroup)));
 		part.close();
 
-		assert.deepStrictEqual({ announced: announced.length > 0 && announced.every(isMain => isMain), active: parts.activeGroup === parts.mainPart.activeGroup }, { announced: true, active: true });
+		assert.deepStrictEqual(
+			{ announced: announced.length > 0 && announced.every(isMain => isMain), active: parts.activeGroup === parts.mainPart.activeGroup },
+			{ announced: true, active: true }
+		);
 	});
 
 	test('a part its owner never closed is released when the workbench shuts down', async () => {
 		const onDidShutdown = disposables.add(new Emitter<void>());
-		const parts = await createServices({ configure: instantiationService => instantiationService.stub(ILifecycleService, new class extends mock<ILifecycleService>() { override readonly onDidShutdown = onDidShutdown.event; }()) });
+		const parts = await createServices({
+			configure: instantiationService =>
+				instantiationService.stub(
+					ILifecycleService,
+					new (class extends mock<ILifecycleService>() {
+						override readonly onDidShutdown = onDidShutdown.event;
+					})()
+				)
+		});
 		const part = parts.createEditorPart({ container: createContainer() });
 
 		onDidShutdown.fire();
@@ -308,10 +384,13 @@ suite('Content Part', () => {
 		const afterRemove = { listed: parts.parts.includes(part as never), groups: part.groups.length };
 		await part.activeGroup.closeAllEditors();
 
-		assert.deepStrictEqual({ afterRemove, afterCloseAll: { listed: parts.parts.includes(part as never), groups: part.groups.length } }, {
-			afterRemove: { listed: true, groups: 1 },
-			afterCloseAll: { listed: true, groups: 1 },
-		});
+		assert.deepStrictEqual(
+			{ afterRemove, afterCloseAll: { listed: parts.parts.includes(part as never), groups: part.groups.length } },
+			{
+				afterRemove: { listed: true, groups: 1 },
+				afterCloseAll: { listed: true, groups: 1 }
+			}
+		);
 	});
 
 	test('a group moving to another part is announced while it still has its editors, which the move then closes; a move within the part is not', async () => {
@@ -319,7 +398,12 @@ suite('Content Part', () => {
 
 		const part = parts.createEditorPart({ container: createContainer() });
 		const other = parts.createEditorPart({ container: createContainer() });
-		disposables.add({ dispose: () => { part.close(); other.close(); } });
+		disposables.add({
+			dispose: () => {
+				part.close();
+				other.close();
+			}
+		});
 		const moved = part.activeGroup;
 		await moved.openEditor(createInput('/content/moved1.txt'), { pinned: true });
 		await moved.openEditor(createInput('/content/moved2.txt'), { pinned: true });
@@ -330,7 +414,10 @@ suite('Content Part', () => {
 		parts.moveGroup(split.id, moved.id, GroupDirection.LEFT);
 		parts.moveGroup(moved.id, other.activeGroup.id, GroupDirection.RIGHT);
 
-		assert.deepStrictEqual({ announced, left: moved.count, arrived: other.groups.reduce((count, group) => count + group.count, 0) }, { announced: [2], left: 0, arrived: 2 });
+		assert.deepStrictEqual(
+			{ announced, left: moved.count, arrived: other.groups.reduce((count, group) => count + group.count, 0) },
+			{ announced: [2], left: 0, arrived: 2 }
+		);
 	});
 
 	test('every group of a part created with state is announced, and the state is applied', async () => {
@@ -345,34 +432,59 @@ suite('Content Part', () => {
 		const second = parts.createEditorPart({ container: createContainer(), state });
 		disposables.add({ dispose: () => second.close() });
 
-		assert.deepStrictEqual({ groups: second.groups.length, added }, { groups: 2, added: second.getGroups(GroupsOrder.CREATION_TIME).map(group => group.id) });
+		assert.deepStrictEqual(
+			{ groups: second.groups.length, added },
+			{ groups: 2, added: second.getGroups(GroupsOrder.CREATION_TIME).map(group => group.id) }
+		);
 	});
 
 	test('part options override settings in that part only; otherwise it behaves like the main part', async () => {
 		const parts = await createServices();
 		const custom = parts.createEditorPart({ container: createContainer(), partOptions: { showTabs: 'single' } });
 		const plain = parts.createEditorPart({ container: createContainer() });
-		disposables.add({ dispose: () => { custom.close(); plain.close(); } });
-
-		assert.deepStrictEqual({
-			custom: custom.partOptions.showTabs,
-			plain: plain.partOptions.showTabs,
-			main: parts.mainPart.partOptions.showTabs,
-			autoLockGroups: [...plain.partOptions.autoLockGroups ?? []].sort()
-		}, {
-			custom: 'single',
-			plain: parts.mainPart.partOptions.showTabs,
-			main: parts.mainPart.partOptions.showTabs,
-			autoLockGroups: [...parts.mainPart.partOptions.autoLockGroups ?? []].sort()
+		disposables.add({
+			dispose: () => {
+				custom.close();
+				plain.close();
+			}
 		});
+
+		assert.deepStrictEqual(
+			{
+				custom: custom.partOptions.showTabs,
+				plain: plain.partOptions.showTabs,
+				main: parts.mainPart.partOptions.showTabs,
+				autoLockGroups: [...(plain.partOptions.autoLockGroups ?? [])].sort()
+			},
+			{
+				custom: 'single',
+				plain: parts.mainPart.partOptions.showTabs,
+				main: parts.mainPart.partOptions.showTabs,
+				autoLockGroups: [...(parts.mainPart.partOptions.autoLockGroups ?? [])].sort()
+			}
+		);
 	});
 
 	test('group view options given at creation apply to the groups of that part only', async () => {
 		const parts = await createServices();
 		const asked: string[] = [];
-		const withOptions = parts.createEditorPart({ container: createContainer(), groupViewOptions: { showHeader: true, reserveHeaderSpace: () => { asked.push('withOptions'); return true; } } });
+		const withOptions = parts.createEditorPart({
+			container: createContainer(),
+			groupViewOptions: {
+				showHeader: true,
+				reserveHeaderSpace: () => {
+					asked.push('withOptions');
+					return true;
+				}
+			}
+		});
 		const plain = parts.createEditorPart({ container: createContainer() });
-		disposables.add({ dispose: () => { withOptions.close(); plain.close(); } });
+		disposables.add({
+			dispose: () => {
+				withOptions.close();
+				plain.close();
+			}
+		});
 
 		await withOptions.activeGroup.openEditor(createInput('/content/with-options.txt'));
 		await plain.activeGroup.openEditor(createInput('/content/plain.txt'));
@@ -382,7 +494,10 @@ suite('Content Part', () => {
 
 	test('its groups have the context keys of groups of the main part, so the same menus show', async () => {
 		let contextKeyService!: IContextKeyService;
-		const parts = await createServices({ realContextKeys: true, configure: instantiationService => contextKeyService = instantiationService.invokeFunction(accessor => accessor.get(IContextKeyService)) });
+		const parts = await createServices({
+			realContextKeys: true,
+			configure: instantiationService => (contextKeyService = instantiationService.invokeFunction(accessor => accessor.get(IContextKeyService)))
+		});
 		const mainContainer = parts.testMainPart.getContainer()!;
 		mainWindow.document.body.appendChild(mainContainer);
 		disposables.add({ dispose: () => mainContainer.remove() });
@@ -392,13 +507,13 @@ suite('Content Part', () => {
 		await part.activeGroup.openEditor(createInput('/content/keys.txt'));
 		await parts.mainPart.activeGroup.openEditor(createInput('/main/keys.txt'));
 
-		const keysOf = (part: IEditorPart) => Object.keys((contextKeyService.getContext(parts.getGroup(part.activeGroup.id)!.element) as Context).collectAllValues()).sort();
+		const keysOf = (part: IEditorPart) =>
+			Object.keys((contextKeyService.getContext(parts.getGroup(part.activeGroup.id)!.element) as Context).collectAllValues()).sort();
 
 		assert.deepStrictEqual(keysOf(part), keysOf(parts.mainPart));
 	});
 
 	suite('bindEditorPartsToWindow', () => {
-
 		function createWindow() {
 			const onBeforeUnload = disposables.add(new Emitter<BeforeAuxiliaryWindowUnloadEvent>());
 			const onUnload = disposables.add(new Emitter<void>());
@@ -421,7 +536,13 @@ suite('Content Part', () => {
 
 			const veto = () => {
 				const vetoes: string[] = [];
-				onBeforeUnload.fire({ veto: (reason: string | true) => { if (typeof reason === 'string') { vetoes.push(reason); } } } as never);
+				onBeforeUnload.fire({
+					veto: (reason: string | true) => {
+						if (typeof reason === 'string') {
+							vetoes.push(reason);
+						}
+					}
+				} as never);
 				return vetoes;
 			};
 
@@ -430,12 +551,15 @@ suite('Content Part', () => {
 			const allowed = veto();
 			onUnload.fire();
 
-			assert.deepStrictEqual({
-				vetoed,
-				allowed,
-				movableListed: parts.parts.includes(movable as never),
-				pinnedListed: parts.parts.includes(pinned as never)
-			}, { vetoed: ['cannot move'], allowed: [], movableListed: false, pinnedListed: false });
+			assert.deepStrictEqual(
+				{
+					vetoed,
+					allowed,
+					movableListed: parts.parts.includes(movable as never),
+					pinnedListed: parts.parts.includes(pinned as never)
+				},
+				{ vetoed: ['cannot move'], allowed: [], movableListed: false, pinnedListed: false }
+			);
 		});
 
 		test('does not veto unload for editors that close with the window, such as the chats of a chat window', async () => {
@@ -453,7 +577,14 @@ suite('Content Part', () => {
 			disposables.add(bindEditorPartsToWindow(window, [part], parts, editor => editor === chat));
 
 			const vetoes: string[] = [];
-			const fire = () => onBeforeUnload.fire({ veto: (reason: string | true) => { if (typeof reason === 'string') { vetoes.push(reason); } } } as never);
+			const fire = () =>
+				onBeforeUnload.fire({
+					veto: (reason: string | true) => {
+						if (typeof reason === 'string') {
+							vetoes.push(reason);
+						}
+					}
+				} as never);
 			fire();
 			pinned.canMove = () => true;
 			fire();
@@ -477,7 +608,10 @@ suite('Content Part', () => {
 			disposables.add(bindEditorPartsToWindow(window, [part], parts));
 			onUnload.fire();
 
-			assert.deepStrictEqual({ refused, listed: parts.parts.includes(part as never), groupsLeft: parts.groups.filter(group => groupIds.includes(group.id)).length }, { refused: false, listed: false, groupsLeft: 0 });
+			assert.deepStrictEqual(
+				{ refused, listed: parts.parts.includes(part as never), groupsLeft: parts.groups.filter(group => groupIds.includes(group.id)).length },
+				{ refused: false, listed: false, groupsLeft: 0 }
+			);
 		});
 	});
 });

@@ -10,15 +10,11 @@ export function formatQuestionPromptTitle(question: IVoicePendingQuestion, conte
 	const title = question.title.trim();
 	if (questionCount > 1) {
 		// A form-level message can ask for several fields, but each reply fills only the current field.
-		const prompt = localize('voice.questionNumber', "Question {0} of {1}: {2}", questionIndex + 1, questionCount, title);
-		return questionIndex === 0
-			? localize('voice.oneQuestionAtATime', "Please answer one question at a time. {0}", prompt)
-			: prompt;
+		const prompt = localize('voice.questionNumber', 'Question {0} of {1}: {2}', questionIndex + 1, questionCount, title);
+		return questionIndex === 0 ? localize('voice.oneQuestionAtATime', 'Please answer one question at a time. {0}', prompt) : prompt;
 	}
 	const formContext = context?.trim();
-	return formContext && formContext !== title
-		? localize('voice.questionWithContext', "{0} {1}", formContext, title).trim()
-		: title;
+	return formContext && formContext !== title ? localize('voice.questionWithContext', '{0} {1}', formContext, title).trim() : title;
 }
 
 /** Render the spoken question and choices, optionally preceded by form-level context. Choice ordinals follow the displayed order in the wire payload. */

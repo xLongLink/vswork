@@ -59,17 +59,11 @@ export function createAsyncLinkPresentation(
 	resolve: () => Promise<LinkPresentation>,
 	getFailurePresentation: (error: unknown) => LinkPresentation,
 	onDidRequestRefresh: readonly vscode.Event<void>[] = [context.onDidRequestRefresh],
-	resetOnRefresh?: { readonly event: vscode.Event<void>; readonly presentation: LinkPresentation },
+	resetOnRefresh?: { readonly event: vscode.Event<void>; readonly presentation: LinkPresentation }
 ): IObservable<LinkPresentation> {
-	return derived(reader => reader.store.add(new AsyncLinkPresentation(
-		href,
-		initialPresentation,
-		context,
-		resolve,
-		getFailurePresentation,
-		onDidRequestRefresh,
-		resetOnRefresh,
-	))).map((value, reader) => value.presentation.read(reader));
+	return derived(reader =>
+		reader.store.add(new AsyncLinkPresentation(href, initialPresentation, context, resolve, getFailurePresentation, onDidRequestRefresh, resetOnRefresh))
+	).map((value, reader) => value.presentation.read(reader));
 }
 
 class AsyncLinkPresentation implements vscode.Disposable {
@@ -88,7 +82,7 @@ class AsyncLinkPresentation implements vscode.Disposable {
 		resolve: () => Promise<LinkPresentation>,
 		getFailurePresentation: (error: unknown) => LinkPresentation,
 		onDidRequestRefresh: readonly vscode.Event<void>[],
-		resetOnRefresh: { readonly event: vscode.Event<void>; readonly presentation: LinkPresentation } | undefined,
+		resetOnRefresh: { readonly event: vscode.Event<void>; readonly presentation: LinkPresentation } | undefined
 	) {
 		this.#href = href;
 		this.#context = context;
@@ -97,10 +91,14 @@ class AsyncLinkPresentation implements vscode.Disposable {
 		this.presentation = observableValue(`linkPresentation:${href}`, initialPresentation);
 		this.#subscriptions = vscode.Disposable.from(
 			...onDidRequestRefresh.map(event => event(() => this.#refresh())),
-			...(resetOnRefresh ? [resetOnRefresh.event(() => {
-				this.presentation.set(resetOnRefresh.presentation, undefined);
-				this.#refresh();
-			})] : []),
+			...(resetOnRefresh
+				? [
+						resetOnRefresh.event(() => {
+							this.presentation.set(resetOnRefresh.presentation, undefined);
+							this.#refresh();
+						})
+					]
+				: [])
 		);
 		this.#refresh();
 	}
@@ -112,17 +110,20 @@ class AsyncLinkPresentation implements vscode.Disposable {
 
 	#refresh(): void {
 		const currentGeneration = ++this.#generation;
-		void this.#resolve().then(value => {
-			if (currentGeneration === this.#generation) {
-				this.presentation.set({ ...value, isLoading: undefined }, undefined);
-			}
-		}, error => {
-			if (currentGeneration === this.#generation) {
-				this.#context.logger.trace('Markdown rich link', `Failed to resolve ${this.#href}`, error);
-				if (this.presentation.get().status?.kind === 'pending') {
-					this.presentation.set(this.#getFailurePresentation(error), undefined);
+		void this.#resolve().then(
+			value => {
+				if (currentGeneration === this.#generation) {
+					this.presentation.set({ ...value, isLoading: undefined }, undefined);
+				}
+			},
+			error => {
+				if (currentGeneration === this.#generation) {
+					this.#context.logger.trace('Markdown rich link', `Failed to resolve ${this.#href}`, error);
+					if (this.presentation.get().status?.kind === 'pending') {
+						this.presentation.set(this.#getFailurePresentation(error), undefined);
+					}
 				}
 			}
-		});
+		);
 	}
 }

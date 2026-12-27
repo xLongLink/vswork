@@ -27,9 +27,14 @@ suite('Search View - keyword suggestions', () => {
 		await view.getKeywordSuggestions();
 		await view.getKeywordSuggestions();
 
-		assert.deepStrictEqual({ resets: setAIQuery.callCount, requests: aiSearch.callCount, cache: view._cachedResults }, {
-			resets: 0, requests: 0, cache: cachedResults
-		});
+		assert.deepStrictEqual(
+			{ resets: setAIQuery.callCount, requests: aiSearch.callCount, cache: view._cachedResults },
+			{
+				resets: 0,
+				requests: 0,
+				cache: cachedResults
+			}
+		);
 	});
 
 	test('reuses an AI request before and after its first streamed match', async () => {
@@ -48,7 +53,9 @@ suite('Search View - keyword suggestions', () => {
 			_cachedResults: ISearchComplete | undefined;
 		} = Object.assign(Object.create(SearchView.prototype), {
 			viewModel: {
-				get hasAIResults() { return hasAIResults; },
+				get hasAIResults() {
+					return hasAIResults;
+				},
 				searchResult: { setAIQueryUsingTextQuery: setAIQuery },
 				aiSearch
 			}
@@ -63,9 +70,15 @@ suite('Search View - keyword suggestions', () => {
 		await pending.complete(complete);
 		await Promise.all([first, second]);
 
-		assert.deepStrictEqual({ resets: setAIQuery.callCount, requests: aiSearch.callCount, pendingAfterMatch, cache: view._cachedResults }, {
-			resets: 1, requests: 1, pendingAfterMatch: undefined, cache: complete
-		});
+		assert.deepStrictEqual(
+			{ resets: setAIQuery.callCount, requests: aiSearch.callCount, pendingAfterMatch, cache: view._cachedResults },
+			{
+				resets: 1,
+				requests: 1,
+				pendingAfterMatch: undefined,
+				cache: complete
+			}
+		);
 	});
 });
 
@@ -77,11 +90,18 @@ suite('Search View - folder location change', () => {
 	const folder = URI.file('/repo');
 	const worktree = URI.file('/repo.worktrees/feature');
 
-	function createView(options: { query?: string; visible?: boolean; searchedFolders?: URI[]; neverSearched?: boolean; currentFolder?: URI; validation?: Promise<void> }) {
+	function createView(options: {
+		query?: string;
+		visible?: boolean;
+		searchedFolders?: URI[];
+		neverSearched?: boolean;
+		currentFolder?: URI;
+		validation?: Promise<void>;
+	}) {
 		const { query = 'needle', visible = true } = options;
-		const searchedFolders = options.neverSearched ? undefined : options.searchedFolders ?? [worktree];
-		const triggerQueryChange = sinon.spy((_options?: TriggerQueryChangeOptions) => { });
-		const refreshAndUpdateCount = sinon.spy(async () => { });
+		const searchedFolders = options.neverSearched ? undefined : (options.searchedFolders ?? [worktree]);
+		const triggerQueryChange = sinon.spy((_options?: TriggerQueryChangeOptions) => {});
+		const refreshAndUpdateCount = sinon.spy(async () => {});
 		const cancelSearch = sinon.spy();
 		const onQueryTriggered = sinon.spy();
 		const state = { visible, currentFolder: options.currentFolder ?? folder };
@@ -93,27 +113,33 @@ suite('Search View - folder location change', () => {
 			replaceSearchModel(searchModel: object, asyncResults: Promise<ISearchComplete>): Promise<void>;
 		} = Object.assign(Object.create(SearchView.prototype), {
 			searchWidget: {
-				searchInput: { getValue: () => query, inputBox: { isInputValid: () => true }, getRegex: () => false, getWholeWords: () => false, getCaseSensitive: () => false },
+				searchInput: {
+					getValue: () => query,
+					inputBox: { isInputValid: () => true },
+					getRegex: () => false,
+					getWholeWords: () => false,
+					getCaseSensitive: () => false
+				},
 				getNotebookFilters: () => ({ markupInput: true, markupPreview: true, codeInput: true, codeOutput: true }),
-				getReplaceValue: () => '',
+				getReplaceValue: () => ''
 			},
 			inputPatternExcludes: { getValue: () => '', useExcludesAndIgnoreFiles: () => true },
 			inputPatternIncludes: { getValue: () => '', onlySearchInOpenEditors: () => false, onlySearchInChangedFiles: () => false },
 			instantiationService: { invokeFunction: () => [] },
 			queryBuilder: { text: () => ({ folderQueries: [] }), ignoreGlobCaseForResources: () => false },
 			validateQuery: () => options.validation ?? Promise.resolve(),
-			viewletVisible: { set: () => { } },
-			viewModel: { searchResult: { toggleHighlights: () => { } }, cancelSearch, cancelAISearch: () => { }, isReplaceActive: () => false },
+			viewletVisible: { set: () => {} },
+			viewModel: { searchResult: { toggleHighlights: () => {} }, cancelSearch, cancelAISearch: () => {}, isReplaceActive: () => false },
 			contextService: { getWorkspace: () => ({ folders: [{ uri: state.currentFolder }] }) },
 			uriIdentityService: { extUri },
 			isVisible: () => state.visible,
 			configurationService: { getValue: () => ({ searchView: { semanticSearchBehavior: SemanticSearchBehavior.Auto } }) },
-			logService: { info: () => { } },
+			logService: { info: () => {} },
 			triggerQueryChange,
 			refreshAndUpdateCount,
 			onQueryTriggered,
 			changedWhileHidden: false,
-			searchedFolders,
+			searchedFolders
 		});
 		const setVisible = (value: boolean) => {
 			state.visible = value;
@@ -133,17 +159,20 @@ suite('Search View - folder location change', () => {
 			return triggerQueryChange.args;
 		};
 
-		assert.deepStrictEqual({
-			moved: reruns({}),
-			sameFolder: reruns({ searchedFolders: [folder] }),
-			neverSearched: reruns({ neverSearched: true }),
-			emptyQuery: reruns({ query: '' }),
-		}, {
-			moved: [[{ shouldKeepAIResults: false, shouldUpdateAISearch: false, skipAISearch: true }]],
-			sameFolder: [],
-			neverSearched: [],
-			emptyQuery: [],
-		});
+		assert.deepStrictEqual(
+			{
+				moved: reruns({}),
+				sameFolder: reruns({ searchedFolders: [folder] }),
+				neverSearched: reruns({ neverSearched: true }),
+				emptyQuery: reruns({ query: '' })
+			},
+			{
+				moved: [[{ shouldKeepAIResults: false, shouldUpdateAISearch: false, skipAISearch: true }]],
+				sameFolder: [],
+				neverSearched: [],
+				emptyQuery: []
+			}
+		);
 	});
 
 	test('reruns the query once when a hidden view becomes visible', async () => {
@@ -156,18 +185,25 @@ suite('Search View - folder location change', () => {
 		await setVisible(false);
 		await setVisible(true);
 
-		assert.deepStrictEqual({ cancelled: cancelSearch.args, rerunsWhileHidden, reruns: triggerQueryChange.args, redraws: refreshAndUpdateCount.callCount }, {
-			cancelled: [[true]],
-			rerunsWhileHidden: 0,
-			reruns: [[{ shouldKeepAIResults: false, shouldUpdateAISearch: false, skipAISearch: true }]],
-			redraws: 0
-		});
+		assert.deepStrictEqual(
+			{ cancelled: cancelSearch.args, rerunsWhileHidden, reruns: triggerQueryChange.args, redraws: refreshAndUpdateCount.callCount },
+			{
+				cancelled: [[true]],
+				rerunsWhileHidden: 0,
+				reruns: [[{ shouldKeepAIResults: false, shouldUpdateAISearch: false, skipAISearch: true }]],
+				redraws: 0
+			}
+		);
 	});
 
 	test('drops a query of the previous location that is still validating, and reruns', async () => {
 		async function run(move: boolean) {
 			const validation = new DeferredPromise<void>();
-			const { view, triggerQueryChange, onQueryTriggered, moveTo } = createView({ neverSearched: true, currentFolder: worktree, validation: validation.p });
+			const { view, triggerQueryChange, onQueryTriggered, moveTo } = createView({
+				neverSearched: true,
+				currentFolder: worktree,
+				validation: validation.p
+			});
 			view._onQueryChanged(true);
 			if (move) {
 				moveTo(folder);
@@ -177,27 +213,30 @@ suite('Search View - folder location change', () => {
 			return { reruns: triggerQueryChange.args, searches: onQueryTriggered.callCount };
 		}
 
-		assert.deepStrictEqual({ moved: await run(true), notMoved: await run(false) }, {
-			moved: { reruns: [[{ shouldKeepAIResults: false, shouldUpdateAISearch: false, skipAISearch: true }]], searches: 0 },
-			notMoved: { reruns: [], searches: 1 }
-		});
+		assert.deepStrictEqual(
+			{ moved: await run(true), notMoved: await run(false) },
+			{
+				moved: { reruns: [[{ shouldKeepAIResults: false, shouldUpdateAISearch: false, skipAISearch: true }]], searches: 0 },
+				notMoved: { reruns: [], searches: 1 }
+			}
+		);
 	});
 
 	test('reruns results opened from Quick Search after the location changes', async () => {
 		const { view, triggerQueryChange, moveTo } = createView({ neverSearched: true, currentFolder: worktree });
 		Object.assign(view, {
-			progressService: { withProgress: () => { } },
+			progressService: { withProgress: () => {} },
 			getProgressLocation: () => 'workbench.view.search',
-			_refreshResultsScheduler: { schedule: () => { } },
+			_refreshResultsScheduler: { schedule: () => {} },
 			_register: <T>(disposable: T) => disposable,
 			searchViewModelWorkbenchService: {},
-			tree: { setInput: () => { } },
-			onSearchResultsChanged: async () => { },
-			refreshInputs: () => { },
-			onSearchComplete: async () => { },
-			expandIfSingularResult: async () => { },
+			tree: { setInput: () => {} },
+			onSearchResultsChanged: async () => {},
+			refreshInputs: () => {},
+			onSearchComplete: async () => {},
+			expandIfSingularResult: async () => {}
 		});
-		const quickSearchModel = { searchResult: { query: { folderQueries: [{ folder: worktree }] } }, onSearchResultChanged: () => ({ dispose: () => { } }) };
+		const quickSearchModel = { searchResult: { query: { folderQueries: [{ folder: worktree }] } }, onSearchResultChanged: () => ({ dispose: () => {} }) };
 
 		await view.replaceSearchModel(quickSearchModel, Promise.resolve({ results: [], messages: [] }));
 		moveTo(folder);
@@ -210,32 +249,49 @@ suite('Search View - folder location change', () => {
 			const aiTextSearchResult = { hidden: true };
 			const getKeywordSuggestions = sinon.spy();
 			const view: {
-				doSearch(query: ITextQuery, excludePatternText: string, includePatternText: string, triggeredOnType: boolean, shouldKeepAIResults: boolean, shouldUpdateAISearch: boolean, skipAISearch: boolean): Thenable<void>;
+				doSearch(
+					query: ITextQuery,
+					excludePatternText: string,
+					includePatternText: string,
+					triggeredOnType: boolean,
+					shouldKeepAIResults: boolean,
+					shouldUpdateAISearch: boolean,
+					skipAISearch: boolean
+				): Thenable<void>;
 			} = Object.assign(Object.create(SearchView.prototype), {
-				progressService: { withProgress: (_options: object, task: () => Promise<void>) => { task(); } },
+				progressService: {
+					withProgress: (_options: object, task: () => Promise<void>) => {
+						task();
+					}
+				},
 				getProgressLocation: () => 'workbench.view.search',
-				searchWidget: { searchInput: { clearMessage: () => { } }, setReplaceAllActionState: () => { }, getReplaceValue: () => '' },
-				searchStateKey: { set: () => { } },
-				showEmptyStage: () => { },
-				_refreshResultsScheduler: { schedule: () => { } },
-				tree: { setSelection: () => { }, setFocus: () => { } },
+				searchWidget: { searchInput: { clearMessage: () => {} }, setReplaceAllActionState: () => {}, getReplaceValue: () => '' },
+				searchStateKey: { set: () => {} },
+				showEmptyStage: () => {},
+				_refreshResultsScheduler: { schedule: () => {} },
+				tree: { setSelection: () => {}, setFocus: () => {} },
 				viewModel: {
-					searchResult: { aiTextSearchResult, setAIQueryUsingTextQuery: () => { } },
+					searchResult: { aiTextSearchResult, setAIQueryUsingTextQuery: () => {} },
 					search: () => ({ asyncResults: Promise.resolve<ISearchComplete>({ results: [], messages: [] }) })
 				},
-				configurationService: { getValue: () => ({ searchView: { semanticSearchBehavior: SemanticSearchBehavior.RunOnEmpty, keywordSuggestions: true } }) },
-				logService: { info: () => { } },
+				configurationService: {
+					getValue: () => ({ searchView: { semanticSearchBehavior: SemanticSearchBehavior.RunOnEmpty, keywordSuggestions: true } })
+				},
+				logService: { info: () => {} },
 				getKeywordSuggestions,
-				onSearchComplete: async () => { },
+				onSearchComplete: async () => {}
 			});
 
 			await view.doSearch({} as ITextQuery, '', '', false, false, false, skipAISearch);
 			return { aiResultsShown: !aiTextSearchResult.hidden, keywordRequests: getKeywordSuggestions.callCount };
 		}
 
-		assert.deepStrictEqual({ rerun: await runSearch(true), search: await runSearch(false) }, {
-			rerun: { aiResultsShown: false, keywordRequests: 0 },
-			search: { aiResultsShown: true, keywordRequests: 1 }
-		});
+		assert.deepStrictEqual(
+			{ rerun: await runSearch(true), search: await runSearch(false) },
+			{
+				rerun: { aiResultsShown: false, keywordRequests: 0 },
+				search: { aiResultsShown: true, keywordRequests: 1 }
+			}
+		);
 	});
 });

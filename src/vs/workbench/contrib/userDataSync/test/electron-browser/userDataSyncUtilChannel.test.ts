@@ -13,7 +13,6 @@ import { IUserDataSyncUtilService } from '../../../../../platform/userDataSync/c
 import { UserDataSyncUtilChannelContribution } from '../../electron-browser/userDataSyncUtilChannel.contribution.js';
 
 class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
-
 	declare readonly _serviceBrand: undefined;
 
 	async resolveUserBindings(): Promise<IStringDictionary<string>> {
@@ -30,7 +29,6 @@ class TestUserDataSyncUtilService implements IUserDataSyncUtilService {
 }
 
 class RecordingSharedProcessService implements ISharedProcessService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private channelRegistration: { channelName: string; channel: IServerChannel<string> } | undefined;
@@ -55,7 +53,7 @@ class RecordingSharedProcessService implements ISharedProcessService {
 		throw new Error('Not implemented');
 	}
 
-	notifyRestored(): void { }
+	notifyRestored(): void {}
 }
 
 suite('UserDataSyncUtilChannelContribution', () => {
@@ -68,9 +66,12 @@ suite('UserDataSyncUtilChannelContribution', () => {
 		const registration = sharedProcessService.registration;
 		const value = await registration.channel.call<string[]>('window:1', 'resolveDefaultCoreIgnoredSettings');
 
-		assert.deepStrictEqual({ channelName: registration.channelName, value }, {
-			channelName: 'userDataSyncUtil',
-			value: ['editor.fontSize']
-		});
+		assert.deepStrictEqual(
+			{ channelName: registration.channelName, value },
+			{
+				channelName: 'userDataSyncUtil',
+				value: ['editor.fontSize']
+			}
+		);
 	});
 });

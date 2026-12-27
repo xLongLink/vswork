@@ -9,7 +9,15 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { assertSnapshot } from '../../../../../../base/test/common/snapshot.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { IChatMarkdownContent, IChatResponseCodeblockUriPart, IChatToolInvocationSerialized } from '../../../common/chatService/chatService.js';
-import { annotateSpecialMarkdownContent, extractCodeblockUrisFromText, extractEditCodeblockUrisFromText, extractSubAgentInvocationIdFromText, extractVulnerabilitiesFromText, hasEditCodeblockUriTag, isInsideCodeContext } from '../../../common/widget/annotations.js';
+import {
+	annotateSpecialMarkdownContent,
+	extractCodeblockUrisFromText,
+	extractEditCodeblockUrisFromText,
+	extractSubAgentInvocationIdFromText,
+	extractVulnerabilitiesFromText,
+	hasEditCodeblockUriTag,
+	isInsideCodeContext
+} from '../../../common/widget/annotations.js';
 
 function content(str: string): IChatMarkdownContent {
 	return { kind: 'markdownContent', content: new MarkdownString(str) };
@@ -19,121 +27,191 @@ suite('Annotations', function () {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('standalone subagent metadata does not interrupt parent code or introduce marker text', () => {
-		const reference: IChatResponseCodeblockUriPart = { kind: 'codeblockUri', uri: URI.file('/workspace/child.ts'), isEdit: true, isStandalone: true, subAgentInvocationId: 'agent/" & %' };
-		const result = annotateSpecialMarkdownContent([
-			content('```ts\nconst value = '),
-			reference,
-			content('1;\n```'),
-		]);
-		assert.deepStrictEqual(result.map(part => part.kind === 'markdownContent' ? { text: part.content.value, metadata: part.codeblockUri } : undefined), [
-			{ text: '```ts\nconst value = 1;\n```', metadata: undefined },
-			{ text: '```\n\n```', metadata: reference },
-		]);
+		const reference: IChatResponseCodeblockUriPart = {
+			kind: 'codeblockUri',
+			uri: URI.file('/workspace/child.ts'),
+			isEdit: true,
+			isStandalone: true,
+			subAgentInvocationId: 'agent/" & %'
+		};
+		const result = annotateSpecialMarkdownContent([content('```ts\nconst value = '), reference, content('1;\n```')]);
+		assert.deepStrictEqual(
+			result.map(part => (part.kind === 'markdownContent' ? { text: part.content.value, metadata: part.codeblockUri } : undefined)),
+			[
+				{ text: '```ts\nconst value = 1;\n```', metadata: undefined },
+				{ text: '```\n\n```', metadata: reference }
+			]
+		);
 	});
 
 	test('restored merged empty fences become independently attributed file blocks', () => {
 		const references: IChatResponseCodeblockUriPart[] = ['agent/one', 'agent-two', 'agent/one'].map((subAgentInvocationId, index) => ({
-			kind: 'codeblockUri', uri: URI.file(`/workspace/${index}.ts`), isEdit: true, subAgentInvocationId,
+			kind: 'codeblockUri',
+			uri: URI.file(`/workspace/${index}.ts`),
+			isEdit: true,
+			subAgentInvocationId
 		}));
 		const result = annotateSpecialMarkdownContent([content('```\n```\n\n```\n\n```\n'), ...references]);
-		assert.deepStrictEqual(result, references.map(codeblockUri => ({ ...content('```\n\n```'), codeblockUri })));
+		assert.deepStrictEqual(
+			result,
+			references.map(codeblockUri => ({ ...content('```\n\n```'), codeblockUri }))
+		);
 	});
 
 	test('legacy scaffolding starts a new Markdown block after non-Markdown content', () => {
 		const references: IChatResponseCodeblockUriPart[] = [1, 2].map(index => ({
-			kind: 'codeblockUri', uri: URI.file(`/workspace/${index}.ts`), isEdit: true, subAgentInvocationId: 'agent',
+			kind: 'codeblockUri',
+			uri: URI.file(`/workspace/${index}.ts`),
+			isEdit: true,
+			subAgentInvocationId: 'agent'
 		}));
 		const result = annotateSpecialMarkdownContent([
 			content('I will delegate.'),
 			{ kind: 'progressMessage', content: new MarkdownString('Delegating') },
 			content('```\n'),
 			...references,
-			content('\n```\n\n'),
+			content('\n```\n\n')
 		]);
-		assert.deepStrictEqual(result.filter(part => part.kind === 'markdownContent').map(part => ({ text: part.content.value, uri: part.codeblockUri?.uri.toString() })), [
-			{ text: 'I will delegate.', uri: undefined },
-			{ text: '```\n\n```', uri: 'file:///workspace/1.ts' },
-			{ text: '```\n\n```', uri: 'file:///workspace/2.ts' },
-		]);
+		assert.deepStrictEqual(
+			result.filter(part => part.kind === 'markdownContent').map(part => ({ text: part.content.value, uri: part.codeblockUri?.uri.toString() })),
+			[
+				{ text: 'I will delegate.', uri: undefined },
+				{ text: '```\n\n```', uri: 'file:///workspace/1.ts' },
+				{ text: '```\n\n```', uri: 'file:///workspace/2.ts' }
+			]
+		);
 	});
 
 	test('legacy scaffolding spans nested tool calls without consuming trailing parent prose', () => {
 		const parentTool: IChatToolInvocationSerialized = {
-			kind: 'toolInvocationSerialized', toolId: 'task', toolCallId: 'agent', invocationMessage: 'Delegating',
-			presentation: undefined, originMessage: undefined, pastTenseMessage: undefined, source: undefined, isConfirmed: true, isComplete: true,
+			kind: 'toolInvocationSerialized',
+			toolId: 'task',
+			toolCallId: 'agent',
+			invocationMessage: 'Delegating',
+			presentation: undefined,
+			originMessage: undefined,
+			pastTenseMessage: undefined,
+			source: undefined,
+			isConfirmed: true,
+			isComplete: true
 		};
 		const references: IChatResponseCodeblockUriPart[] = [1, 2].map(index => ({
-			kind: 'codeblockUri', uri: URI.file(`/workspace/${index}.ts`), isEdit: true, subAgentInvocationId: 'agent',
+			kind: 'codeblockUri',
+			uri: URI.file(`/workspace/${index}.ts`),
+			isEdit: true,
+			subAgentInvocationId: 'agent'
 		}));
 		const result = annotateSpecialMarkdownContent([
-			content('Go.'), parentTool,
+			content('Go.'),
+			parentTool,
 			{ ...parentTool, toolId: 'edit', toolCallId: 'edit1', subAgentInvocationId: 'agent' },
 			content('```\n'),
-			{ kind: 'undoStop', id: 'edit1' }, references[0],
+			{ kind: 'undoStop', id: 'edit1' },
+			references[0],
 			{ kind: 'textEditGroup', uri: references[0].uri, edits: [], state: undefined, done: true },
 			{ ...parentTool, toolId: 'edit', toolCallId: 'edit2', subAgentInvocationId: 'agent' },
-			{ kind: 'undoStop', id: 'edit2' }, references[1],
+			{ kind: 'undoStop', id: 'edit2' },
+			references[1],
 			{ kind: 'notebookEditGroup', uri: references[1].uri, edits: [], state: undefined, done: true },
-			content('\n```\n\nDone.'),
+			content('\n```\n\nDone.')
 		]);
-		assert.deepStrictEqual(result.filter(part => part.kind === 'markdownContent').map(part => ({ text: part.content.value, uri: part.codeblockUri?.uri.toString() })), [
-			{ text: 'Go.', uri: undefined },
-			{ text: '```\n\n```', uri: 'file:///workspace/1.ts' },
-			{ text: '```\n\n```', uri: 'file:///workspace/2.ts' },
-			{ text: '\n\nDone.', uri: undefined },
-		]);
+		assert.deepStrictEqual(
+			result.filter(part => part.kind === 'markdownContent').map(part => ({ text: part.content.value, uri: part.codeblockUri?.uri.toString() })),
+			[
+				{ text: 'Go.', uri: undefined },
+				{ text: '```\n\n```', uri: 'file:///workspace/1.ts' },
+				{ text: '```\n\n```', uri: 'file:///workspace/2.ts' },
+				{ text: '\n\nDone.', uri: undefined }
+			]
+		);
 	});
 
 	for (const realContent of [
-		{ kind: 'markdownVuln' as const, content: new MarkdownString('const actual = 42;'), vulnerabilities: [{ title: 'Test', description: 'Test vulnerability' }] },
-		{ kind: 'inlineReference' as const, inlineReference: URI.file('/workspace/actual.ts') },
+		{
+			kind: 'markdownVuln' as const,
+			content: new MarkdownString('const actual = 42;'),
+			vulnerabilities: [{ title: 'Test', description: 'Test vulnerability' }]
+		},
+		{ kind: 'inlineReference' as const, inlineReference: URI.file('/workspace/actual.ts') }
 	]) {
 		test(`legacy scaffolding preserves structured ${realContent.kind} inside real code`, () => {
-			const child: IChatResponseCodeblockUriPart = { kind: 'codeblockUri', uri: URI.file('/workspace/child.ts'), isEdit: true, subAgentInvocationId: 'agent' };
+			const child: IChatResponseCodeblockUriPart = {
+				kind: 'codeblockUri',
+				uri: URI.file('/workspace/child.ts'),
+				isEdit: true,
+				subAgentInvocationId: 'agent'
+			};
 			const result = annotateSpecialMarkdownContent([content('```\n'), realContent, content('\n```\n\n```\n'), child]);
 			const code = result.find(part => part.kind === 'markdownContent' && !part.codeblockUri);
 			assert.ok(code?.kind === 'markdownContent');
-			assert.deepStrictEqual({
-				code: extractVulnerabilitiesFromText(code.content.value).newText.trim(),
-				child: result.filter(part => part.kind === 'markdownContent' && part.codeblockUri).map(part => part.kind === 'markdownContent' ? part.codeblockUri : undefined),
-			}, { code: `\`\`\`\n${realContent.kind === 'markdownVuln' ? 'const actual = 42;' : 'actual.ts'}\n\`\`\``, child: [child] });
+			assert.deepStrictEqual(
+				{
+					code: extractVulnerabilitiesFromText(code.content.value).newText.trim(),
+					child: result
+						.filter(part => part.kind === 'markdownContent' && part.codeblockUri)
+						.map(part => (part.kind === 'markdownContent' ? part.codeblockUri : undefined))
+				},
+				{ code: `\`\`\`\n${realContent.kind === 'markdownVuln' ? 'const actual = 42;' : 'actual.ts'}\n\`\`\``, child: [child] }
+			);
 		});
 	}
 
 	test('legacy annotations preserve nonempty code and literal marker examples', () => {
-		const reference: IChatResponseCodeblockUriPart = { kind: 'codeblockUri', uri: URI.file('/workspace/child.ts'), isEdit: true, subAgentInvocationId: 'agent' };
+		const reference: IChatResponseCodeblockUriPart = {
+			kind: 'codeblockUri',
+			uri: URI.file('/workspace/child.ts'),
+			isEdit: true,
+			subAgentInvocationId: 'agent'
+		};
 		const literal = '```html\n<vscode_codeblock_uri isEdit subAgentInvocationId="example">file:///example.ts</vscode_codeblock_uri>\n```';
 		const result = annotateSpecialMarkdownContent([content('```\n'), reference, content('\nconst value = 1;\n```')]);
-		assert.deepStrictEqual({
-			code: result.map(part => part.kind === 'markdownContent' ? part.content.value : ''),
-			literal: annotateSpecialMarkdownContent([content(literal)]),
-		}, {
-			code: ['```\n<vscode_codeblock_uri isEdit subAgentInvocationId="agent">file:///workspace/child.ts</vscode_codeblock_uri>\nconst value = 1;\n```'],
-			literal: [content(literal)],
-		});
+		assert.deepStrictEqual(
+			{
+				code: result.map(part => (part.kind === 'markdownContent' ? part.content.value : '')),
+				literal: annotateSpecialMarkdownContent([content(literal)])
+			},
+			{
+				code: [
+					'```\n<vscode_codeblock_uri isEdit subAgentInvocationId="agent">file:///workspace/child.ts</vscode_codeblock_uri>\nconst value = 1;\n```'
+				],
+				literal: [content(literal)]
+			}
+		);
 	});
 
 	for (const parentFirst of [true, false]) {
 		for (const newline of ['\n', '\r\n']) {
 			test(`legacy scaffolding preserves adjacent real code fences (parentFirst=${parentFirst}, newline=${JSON.stringify(newline)})`, () => {
 				const parent: IChatResponseCodeblockUriPart = { kind: 'codeblockUri', uri: URI.file('/workspace/parent.ts') };
-				const child: IChatResponseCodeblockUriPart = { kind: 'codeblockUri', uri: URI.file('/workspace/child.ts'), isEdit: true, subAgentInvocationId: 'agent' };
+				const child: IChatResponseCodeblockUriPart = {
+					kind: 'codeblockUri',
+					uri: URI.file('/workspace/child.ts'),
+					isEdit: true,
+					subAgentInvocationId: 'agent'
+				};
 				const markdown = (value: string) => content(value.replace(/\n/g, newline));
-				const result = annotateSpecialMarkdownContent(parentFirst
-					? [markdown('```ts\nconst real = 1;\n'), parent, markdown('\n```\n\n```\n'), child]
-					: [markdown('```\n'), child, markdown('\n```\n\n```\n'), parent, markdown('\nconst real = 1;\n```')]);
+				const result = annotateSpecialMarkdownContent(
+					parentFirst
+						? [markdown('```ts\nconst real = 1;\n'), parent, markdown('\n```\n\n```\n'), child]
+						: [markdown('```\n'), child, markdown('\n```\n\n```\n'), parent, markdown('\nconst real = 1;\n```')]
+				);
 				const code = result.find(part => part.kind === 'markdownContent' && !part.codeblockUri);
 				assert.ok(code?.kind === 'markdownContent');
 				const extracted = extractCodeblockUrisFromText(code.content.value);
-				assert.deepStrictEqual({
-					resource: extracted?.uri.toString(),
-					code: extracted?.textWithoutResult.replace(/\r\n/g, '\n').trim(),
-					child: result.filter(part => part.kind === 'markdownContent' && part.codeblockUri).map(part => part.kind === 'markdownContent' ? part.codeblockUri : undefined),
-				}, {
-					resource: parent.uri.toString(),
-					code: parentFirst ? '```ts\nconst real = 1;\n\n```' : '```\n\nconst real = 1;\n```',
-					child: [child],
-				});
+				assert.deepStrictEqual(
+					{
+						resource: extracted?.uri.toString(),
+						code: extracted?.textWithoutResult.replace(/\r\n/g, '\n').trim(),
+						child: result
+							.filter(part => part.kind === 'markdownContent' && part.codeblockUri)
+							.map(part => (part.kind === 'markdownContent' ? part.codeblockUri : undefined))
+					},
+					{
+						resource: parent.uri.toString(),
+						code: parentFirst ? '```ts\nconst real = 1;\n\n```' : '```\n\nconst real = 1;\n```',
+						child: [child]
+					}
+				);
 			});
 		}
 	}
@@ -142,14 +220,17 @@ suite('Annotations', function () {
 		const first = URI.file('/workspace/First.ts');
 		const second = URI.file('/workspace/Second.ts');
 		const text = `<vscode_codeblock_uri isEdit>${first}</vscode_codeblock_uri>\n\`\`\`ts\nfirst\n\`\`\`\n<vscode_codeblock_uri>${URI.file('/workspace/Example.ts')}</vscode_codeblock_uri>\n<vscode_codeblock_uri isEdit>${second}</vscode_codeblock_uri>`;
-		assert.deepStrictEqual(extractEditCodeblockUrisFromText(text).map(uri => uri.toString()), [first, second].map(uri => uri.toString()));
+		assert.deepStrictEqual(
+			extractEditCodeblockUrisFromText(text).map(uri => uri.toString()),
+			[first, second].map(uri => uri.toString())
+		);
 	});
 
 	test('voice progress is not renderable', () => {
 		assert.deepStrictEqual(
 			annotateSpecialMarkdownContent([
 				{ kind: 'voiceProgress', id: 'investigating', value: 'Investigating the relevant code.' },
-				content('Visible response'),
+				content('Visible response')
 			]),
 			[content('Visible response')]
 		);
@@ -159,27 +240,38 @@ suite('Annotations', function () {
 		const annotate = (nestedCount: number) => {
 			let nestedChecks = 0;
 			const nestedTools = Array.from({ length: nestedCount }, (_, index): IChatToolInvocationSerialized => ({
-				kind: 'toolInvocationSerialized', toolId: 'read', toolCallId: `read${index}`, invocationMessage: 'Reading',
-				presentation: undefined, originMessage: undefined, pastTenseMessage: undefined, source: undefined, isConfirmed: true, isComplete: true,
+				kind: 'toolInvocationSerialized',
+				toolId: 'read',
+				toolCallId: `read${index}`,
+				invocationMessage: 'Reading',
+				presentation: undefined,
+				originMessage: undefined,
+				pastTenseMessage: undefined,
+				source: undefined,
+				isConfirmed: true,
+				isComplete: true,
 				get subAgentInvocationId() {
 					nestedChecks++;
 					return 'agent';
-				},
+				}
 			}));
 			const result = annotateSpecialMarkdownContent([content('Delegating.'), ...nestedTools, content(' Done.')]);
-			return { nestedChecks, parts: result.length, markdown: result.flatMap(part => part.kind === 'markdownContent' ? [part.content.value] : []) };
+			return { nestedChecks, parts: result.length, markdown: result.flatMap(part => (part.kind === 'markdownContent' ? [part.content.value] : [])) };
 		};
 		const small = annotate(50);
 		const large = annotate(200);
-		assert.deepStrictEqual({
-			small: { parts: small.parts, markdown: small.markdown },
-			large: { parts: large.parts, markdown: large.markdown },
-			checksGrowth: large.nestedChecks / small.nestedChecks,
-		}, {
-			small: { parts: 51, markdown: ['Delegating. Done.'] },
-			large: { parts: 201, markdown: ['Delegating. Done.'] },
-			checksGrowth: 4,
-		});
+		assert.deepStrictEqual(
+			{
+				small: { parts: small.parts, markdown: small.markdown },
+				large: { parts: large.parts, markdown: large.markdown },
+				checksGrowth: large.nestedChecks / small.nestedChecks
+			},
+			{
+				small: { parts: 51, markdown: ['Delegating. Done.'] },
+				large: { parts: 201, markdown: ['Delegating. Done.'] },
+				checksGrowth: 4
+			}
+		);
 	});
 
 	suite('extractVulnerabilitiesFromText', () => {
@@ -187,7 +279,11 @@ suite('Annotations', function () {
 			const before = 'some code ';
 			const vulnContent = 'content with vuln';
 			const after = ' after';
-			const annotatedResult = annotateSpecialMarkdownContent([content(before), { kind: 'markdownVuln', content: new MarkdownString(vulnContent), vulnerabilities: [{ title: 'title', description: 'vuln' }] }, content(after)]);
+			const annotatedResult = annotateSpecialMarkdownContent([
+				content(before),
+				{ kind: 'markdownVuln', content: new MarkdownString(vulnContent), vulnerabilities: [{ title: 'title', description: 'vuln' }] },
+				content(after)
+			]);
 			await assertSnapshot(annotatedResult);
 
 			const markdown = annotatedResult[0] as IChatMarkdownContent;
@@ -199,7 +295,11 @@ suite('Annotations', function () {
 			const before = 'some code\nover\nmultiple lines ';
 			const vulnContent = 'content with vuln\nand\nnewlines';
 			const after = 'more code\nwith newline';
-			const annotatedResult = annotateSpecialMarkdownContent([content(before), { kind: 'markdownVuln', content: new MarkdownString(vulnContent), vulnerabilities: [{ title: 'title', description: 'vuln' }] }, content(after)]);
+			const annotatedResult = annotateSpecialMarkdownContent([
+				content(before),
+				{ kind: 'markdownVuln', content: new MarkdownString(vulnContent), vulnerabilities: [{ title: 'title', description: 'vuln' }] },
+				content(after)
+			]);
 			await assertSnapshot(annotatedResult);
 
 			const markdown = annotatedResult[0] as IChatMarkdownContent;
@@ -215,7 +315,7 @@ suite('Annotations', function () {
 				content(before),
 				{ kind: 'markdownVuln', content: new MarkdownString(vulnContent), vulnerabilities: [{ title: 'title', description: 'vuln' }] },
 				content(after),
-				{ kind: 'markdownVuln', content: new MarkdownString(vulnContent), vulnerabilities: [{ title: 'title', description: 'vuln' }] },
+				{ kind: 'markdownVuln', content: new MarkdownString(vulnContent), vulnerabilities: [{ title: 'title', description: 'vuln' }] }
 			]);
 			await assertSnapshot(annotatedResult);
 
@@ -378,7 +478,7 @@ suite('Annotations', function () {
 				{ kind: 'inlineReference', inlineReference: URI.parse('file:///index.ts'), name: 'index.ts' },
 				content(' eval '),
 				{ kind: 'inlineReference', inlineReference: URI.parse('file:///primer.eval.json'), name: 'primer.eval.json' },
-				content(' --repo .`'),
+				content(' --repo .`')
 			]);
 
 			assert.strictEqual(result.length, 1);
@@ -391,7 +491,7 @@ suite('Annotations', function () {
 			const result = annotateSpecialMarkdownContent([
 				content('See '),
 				{ kind: 'inlineReference', inlineReference: URI.parse('file:///index.ts'), name: 'index.ts' },
-				content(' for details'),
+				content(' for details')
 			]);
 
 			assert.strictEqual(result.length, 1);
@@ -404,7 +504,7 @@ suite('Annotations', function () {
 		test('inline reference inside fenced code block uses plain text', () => {
 			const result = annotateSpecialMarkdownContent([
 				content('Example:\n```bash\nnpx tsx '),
-				{ kind: 'inlineReference', inlineReference: URI.parse('file:///index.ts'), name: 'index.ts' },
+				{ kind: 'inlineReference', inlineReference: URI.parse('file:///index.ts'), name: 'index.ts' }
 			]);
 
 			assert.strictEqual(result.length, 1);
@@ -416,7 +516,7 @@ suite('Annotations', function () {
 		test('inline reference at start of block merges with following markdown', () => {
 			const result = annotateSpecialMarkdownContent([
 				{ kind: 'inlineReference', inlineReference: URI.parse('file:///index.ts'), name: 'index.ts' },
-				{ kind: 'markdownContent', content: new MarkdownString(' is the entry point', { isTrusted: true, supportThemeIcons: true }) },
+				{ kind: 'markdownContent', content: new MarkdownString(' is the entry point', { isTrusted: true, supportThemeIcons: true }) }
 			]);
 
 			assert.strictEqual(result.length, 1);
@@ -433,7 +533,7 @@ suite('Annotations', function () {
 			const result = annotateSpecialMarkdownContent([
 				content('See '),
 				{ kind: 'inlineReference', inlineReference: URI.parse('file:///index.ts'), name: 'index.ts' },
-				{ kind: 'markdownContent', content: new MarkdownString(' more info', { isTrusted: true, supportThemeIcons: true }) },
+				{ kind: 'markdownContent', content: new MarkdownString(' more info', { isTrusted: true, supportThemeIcons: true }) }
 			]);
 
 			// The first item has "See [index.ts](...)" with default markdown properties,
@@ -478,14 +578,15 @@ suite('Annotations', function () {
 		});
 
 		test('returns true for text containing multiple edit codeblock URI tags', () => {
-			const multipleEditTags = 'some text <vscode_codeblock_uri isEdit>file:///test.ts</vscode_codeblock_uri> more <vscode_codeblock_uri isEdit>file:///other.ts</vscode_codeblock_uri>';
+			const multipleEditTags =
+				'some text <vscode_codeblock_uri isEdit>file:///test.ts</vscode_codeblock_uri> more <vscode_codeblock_uri isEdit>file:///other.ts</vscode_codeblock_uri>';
 			assert.strictEqual(hasEditCodeblockUriTag(multipleEditTags), true);
 		});
 
 		test('returns false for text containing only non-edit codeblock URI tags', () => {
-			const multipleNonEditTags = 'some text <vscode_codeblock_uri>file:///test.ts</vscode_codeblock_uri> more <vscode_codeblock_uri>file:///other.ts</vscode_codeblock_uri>';
+			const multipleNonEditTags =
+				'some text <vscode_codeblock_uri>file:///test.ts</vscode_codeblock_uri> more <vscode_codeblock_uri>file:///other.ts</vscode_codeblock_uri>';
 			assert.strictEqual(hasEditCodeblockUriTag(multipleNonEditTags), false);
 		});
-
 	});
 });

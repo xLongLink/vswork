@@ -28,20 +28,35 @@ import { AUX_WINDOW_GROUP, IEditorService, SIDE_GROUP } from '../../../services/
 import { ActiveEditorContext, IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { createMultiDiffEditorLayoutDebugModel, isMultiDiffEditorLayoutDebugStateProvider } from './multiDiffEditorLayoutDebug.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { ActiveMultiDiffEditorHasFileListContext, isMultiDiffEditorFileListHost, MultiDiffEditorFileListAvailableContext, TOGGLE_MULTI_DIFF_EDITOR_FILE_LIST_COMMAND_ID, MultiDiffEditorFileListEnabledContext, MultiDiffEditorFileListPosition, MultiDiffEditorFileListPositionContext, MultiDiffEditorFileListViewMode, MultiDiffEditorFileListViewModeContext, MultiDiffEditorFilesViewAndPositionMenu, MultiDiffEditorFileListToggleMenu, setMultiDiffEditorFileListPosition, setMultiDiffEditorFileListViewMode, toggleMultiDiffEditorFileList } from '../common/multiDiffEditor.js';
+import {
+	ActiveMultiDiffEditorHasFileListContext,
+	isMultiDiffEditorFileListHost,
+	MultiDiffEditorFileListAvailableContext,
+	TOGGLE_MULTI_DIFF_EDITOR_FILE_LIST_COMMAND_ID,
+	MultiDiffEditorFileListEnabledContext,
+	MultiDiffEditorFileListPosition,
+	MultiDiffEditorFileListPositionContext,
+	MultiDiffEditorFileListViewMode,
+	MultiDiffEditorFileListViewModeContext,
+	MultiDiffEditorFilesViewAndPositionMenu,
+	MultiDiffEditorFileListToggleMenu,
+	setMultiDiffEditorFileListPosition,
+	setMultiDiffEditorFileListViewMode,
+	toggleMultiDiffEditorFileList
+} from '../common/multiDiffEditor.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	submenu: MenuId.DiffEditorViewSubmenu,
-	title: localize('diffView', "Diff View"),
+	title: localize('diffView', 'Diff View'),
 	group: '1_diff',
 	order: 10,
-	when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(MultiDiffEditor.ID), IsSessionsWindowContext.toNegated()),
+	when: ContextKeyExpr.and(ActiveEditorContext.isEqualTo(MultiDiffEditor.ID), IsSessionsWindowContext.toNegated())
 });
 
 export class ToggleSyncSplitViewAction extends Action2 {
 	static readonly ID = 'multiDiffEditor.toggleSyncSplitView';
-	static readonly TITLE = localize2('resizeAllDiffsTogether', "Resize All Diffs Together");
+	static readonly TITLE = localize2('resizeAllDiffsTogether', 'Resize All Diffs Together');
 	static readonly TOGGLED = ContextKeyExpr.equals(`config.${MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING}`, true);
 
 	constructor() {
@@ -56,15 +71,18 @@ export class ToggleSyncSplitViewAction extends Action2 {
 				when: ContextKeyExpr.and(
 					ActiveEditorContext.isEqualTo(MultiDiffEditor.ID),
 					IsSessionsWindowContext.toNegated(),
-					ContextKeyExpr.notEquals('config.diffEditor.renderSideBySide', false),
-				),
-			},
+					ContextKeyExpr.notEquals('config.diffEditor.renderSideBySide', false)
+				)
+			}
 		});
 	}
 
 	async run(accessor: ServicesAccessor): Promise<void> {
 		const configurationService = accessor.get(IConfigurationService);
-		await configurationService.updateValue(MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING, !configurationService.getValue<boolean>(MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING));
+		await configurationService.updateValue(
+			MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING,
+			!configurationService.getValue<boolean>(MULTI_DIFF_EDITOR_SYNC_SPLIT_VIEW_SETTING)
+		);
 	}
 }
 
@@ -75,13 +93,13 @@ const filesViewWhen = ContextKeyExpr.and(ActiveMultiDiffEditorHasFileListContext
 // Toggle Files, with a dropdown that switches the list between a list and a tree, and puts it on either side of the diffs.
 MenuRegistry.appendMenuItem(MenuId.EditorTitle, {
 	submenu: MultiDiffEditorFileListToggleMenu,
-	title: localize('filesViewAndPosition', "Files View & Position"),
+	title: localize('filesViewAndPosition', 'Files View & Position'),
 	icon: Codicon.listFlat,
 	isSplitButton: { excludePrimaryActionFromDropdown: true },
 	isAlwaysShown: true,
 	group: 'navigation',
 	order: 100001,
-	when: filesViewWhen,
+	when: filesViewWhen
 });
 
 export class GoToFileAction extends Action2 {
@@ -95,8 +113,8 @@ export class GoToFileAction extends Action2 {
 				when: ActiveEditorContext.isEqualTo(MultiDiffEditor.ID),
 				id: MenuId.MultiDiffEditorFileToolbar,
 				order: 22,
-				group: 'navigation',
-			},
+				group: 'navigation'
+			}
 		});
 	}
 
@@ -125,14 +143,13 @@ export class GoToFileAction extends Action2 {
 			resource: targetUri,
 			options: {
 				selection: selections?.[0],
-				selectionRevealType: TextEditorSelectionRevealType.CenterIfOutsideViewport,
-			} satisfies ITextEditorOptions,
+				selectionRevealType: TextEditorSelectionRevealType.CenterIfOutsideViewport
+			} satisfies ITextEditorOptions
 		});
 	}
 }
 
 export class OpenMultiDiffEditorLayoutDebugAction extends Action2 {
-
 	static readonly ID = 'multiDiffEditor.openLayoutDebug';
 	static readonly TITLE = localize2('openMultiDiffEditorLayoutDebug', 'Open Multi Diff Editor Layout Debug State');
 
@@ -142,7 +159,7 @@ export class OpenMultiDiffEditorLayoutDebugAction extends Action2 {
 			title: OpenMultiDiffEditorLayoutDebugAction.TITLE,
 			category: Categories.Developer,
 			precondition: ContextKeyExpr.or(ActiveEditorContext.isEqualTo(MultiDiffEditor.ID), EditorContextKeys.inMultiDiffEditor),
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -157,12 +174,12 @@ export class OpenMultiDiffEditorLayoutDebugAction extends Action2 {
 		const model = createMultiDiffEditorLayoutDebugModel(
 			activeEditorPane.getLayoutDebugState(),
 			accessor.get(IModelService),
-			accessor.get(ILanguageService),
+			accessor.get(ILanguageService)
 		);
 		try {
 			const editor = await editorService.openEditor(
 				{ resource: model.uri, options: { pinned: true } },
-				environmentService.isSessionsWindow ? AUX_WINDOW_GROUP : SIDE_GROUP,
+				environmentService.isSessionsWindow ? AUX_WINDOW_GROUP : SIDE_GROUP
 			);
 			if (!editor) {
 				model.dispose();
@@ -190,9 +207,9 @@ export class GoToNextChangeAction extends Action2 {
 			keybinding: {
 				primary: KeyMod.Alt | KeyCode.F5,
 				weight: KeybindingWeight.EditorContrib,
-				when: ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID),
+				when: ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID)
 			},
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -224,9 +241,9 @@ export class GoToPreviousChangeAction extends Action2 {
 			keybinding: {
 				primary: KeyMod.Alt | KeyMod.Shift | KeyCode.F5,
 				weight: KeybindingWeight.EditorContrib,
-				when: ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID),
+				when: ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID)
 			},
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -249,7 +266,7 @@ export class FocusFileListAction extends Action2 {
 			title: localize2('focusFileList', 'Focus File List'),
 			// In any editor that supports the changed files list, also while the user has hidden it, as focusing the list shows it.
 			precondition: MultiDiffEditorFileListAvailableContext,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -273,9 +290,9 @@ export class ToggleFileListAction extends Action2 {
 			menu: {
 				id: MultiDiffEditorFileListToggleMenu,
 				group: 'navigation',
-				order: 1,
+				order: 1
 			},
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -285,22 +302,29 @@ export class ToggleFileListAction extends Action2 {
 }
 
 abstract class SetFileListViewModeAction extends Action2 {
-	constructor(id: string, title: ILocalizedString, private readonly _viewMode: MultiDiffEditorFileListViewMode) {
+	constructor(
+		id: string,
+		title: ILocalizedString,
+		private readonly _viewMode: MultiDiffEditorFileListViewMode
+	) {
 		super({
 			id,
 			title,
 			toggled: MultiDiffEditorFileListViewModeContext.isEqualTo(_viewMode),
 			precondition: ActiveMultiDiffEditorHasFileListContext,
-			menu: [{
-				id: MultiDiffEditorFilesViewAndPositionMenu,
-				group: '1_view',
-				order: _viewMode === 'list' ? 1 : 2,
-				when: ActiveMultiDiffEditorHasFileListContext,
-			}, {
-				id: MultiDiffEditorFileListToggleMenu,
-				group: '1_view',
-				order: _viewMode === 'list' ? 1 : 2,
-			}],
+			menu: [
+				{
+					id: MultiDiffEditorFilesViewAndPositionMenu,
+					group: '1_view',
+					order: _viewMode === 'list' ? 1 : 2,
+					when: ActiveMultiDiffEditorHasFileListContext
+				},
+				{
+					id: MultiDiffEditorFileListToggleMenu,
+					group: '1_view',
+					order: _viewMode === 'list' ? 1 : 2
+				}
+			]
 		});
 	}
 
@@ -322,22 +346,29 @@ export class ViewFileListAsListAction extends SetFileListViewModeAction {
 }
 
 abstract class SetFileListPositionAction extends Action2 {
-	constructor(id: string, title: ILocalizedString, private readonly _position: MultiDiffEditorFileListPosition) {
+	constructor(
+		id: string,
+		title: ILocalizedString,
+		private readonly _position: MultiDiffEditorFileListPosition
+	) {
 		super({
 			id,
 			title,
 			toggled: MultiDiffEditorFileListPositionContext.isEqualTo(_position),
 			precondition: ActiveMultiDiffEditorHasFileListContext,
-			menu: [{
-				id: MultiDiffEditorFilesViewAndPositionMenu,
-				group: '2_position',
-				order: _position === 'left' ? 1 : 2,
-				when: ActiveMultiDiffEditorHasFileListContext,
-			}, {
-				id: MultiDiffEditorFileListToggleMenu,
-				group: '2_position',
-				order: _position === 'left' ? 1 : 2,
-			}],
+			menu: [
+				{
+					id: MultiDiffEditorFilesViewAndPositionMenu,
+					group: '2_position',
+					order: _position === 'left' ? 1 : 2,
+					when: ActiveMultiDiffEditorHasFileListContext
+				},
+				{
+					id: MultiDiffEditorFileListToggleMenu,
+					group: '2_position',
+					order: _position === 'left' ? 1 : 2
+				}
+			]
 		});
 	}
 
@@ -369,7 +400,11 @@ export class CollapseAllAction extends Action2 {
 				// In the agents window this action lives in the editor header overflow (...) menu instead of as a primary toolbar icon.
 				{
 					id: MenuId.EditorTitle,
-					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.not('multiDiffEditorAllCollapsed'), IsSessionsWindowContext.toNegated()),
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID),
+						ContextKeyExpr.not('multiDiffEditorAllCollapsed'),
+						IsSessionsWindowContext.toNegated()
+					),
 					group: 'navigation',
 					order: 100
 				},
@@ -382,12 +417,16 @@ export class CollapseAllAction extends Action2 {
 				},
 				{
 					id: MenuId.EditorTitle,
-					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.not('multiDiffEditorAllCollapsed'), IsSessionsWindowContext),
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID),
+						ContextKeyExpr.not('multiDiffEditorAllCollapsed'),
+						IsSessionsWindowContext
+					),
 					group: '4_collapse',
 					order: 10
 				}
 			],
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -418,7 +457,11 @@ export class ExpandAllAction extends Action2 {
 				// In the agents window this action lives in the editor header overflow (...) menu instead of as a primary toolbar icon.
 				{
 					id: MenuId.EditorTitle,
-					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.has('multiDiffEditorAllCollapsed'), IsSessionsWindowContext.toNegated()),
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID),
+						ContextKeyExpr.has('multiDiffEditorAllCollapsed'),
+						IsSessionsWindowContext.toNegated()
+					),
 					group: 'navigation',
 					order: 100
 				},
@@ -431,12 +474,16 @@ export class ExpandAllAction extends Action2 {
 				},
 				{
 					id: MenuId.EditorTitle,
-					when: ContextKeyExpr.and(ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID), ContextKeyExpr.has('multiDiffEditorAllCollapsed'), IsSessionsWindowContext),
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('activeEditor', MultiDiffEditor.ID),
+						ContextKeyExpr.has('multiDiffEditorAllCollapsed'),
+						IsSessionsWindowContext
+					),
 					group: '4_collapse',
 					order: 10
 				}
 			],
-			f1: true,
+			f1: true
 		});
 	}
 

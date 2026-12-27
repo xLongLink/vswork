@@ -20,18 +20,40 @@ import { TestInstantiationService } from '../../../../platform/instantiation/tes
 import { NullLogService } from '../../../../platform/log/common/log.js';
 import { IMcpServerMatcher } from '../../../../platform/mcp/common/allowedMcpServers.js';
 import { AllowedMcpServersService } from '../../../../platform/mcp/common/allowedMcpServersService.js';
-import { IAllowedMcpServersService, mcpAccessConfig, mcpAllowedServersConfig, mcpDeniedServersConfig, McpAccessValue } from '../../../../platform/mcp/common/mcpManagement.js';
+import {
+	IAllowedMcpServersService,
+	mcpAccessConfig,
+	mcpAllowedServersConfig,
+	mcpDeniedServersConfig,
+	McpAccessValue
+} from '../../../../platform/mcp/common/mcpManagement.js';
 import { ISecretStorageService } from '../../../../platform/secrets/common/secrets.js';
 import { StorageScope } from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IMcpHostDelegate, IMcpRegistry } from '../../../contrib/mcp/common/mcpRegistryTypes.js';
-import { McpCollectionDefinition, McpCollectionSortOrder, McpConnectionState, McpServerDefinition, McpServerLaunch, McpServerTransportType, McpServerTrust, mcpOAuthClientSecretStorageKey } from '../../../contrib/mcp/common/mcpTypes.js';
+import {
+	McpCollectionDefinition,
+	McpCollectionSortOrder,
+	McpConnectionState,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpServerTransportType,
+	McpServerTrust,
+	mcpOAuthClientSecretStorageKey
+} from '../../../contrib/mcp/common/mcpTypes.js';
 import { mcpEnterpriseManagedAuthIdpSection } from '../../../contrib/mcp/common/mcpConfiguration.js';
 import { MCP } from '../../../contrib/mcp/common/modelContextProtocol.js';
 import { IAuthenticationMcpAccessService } from '../../../services/authentication/browser/authenticationMcpAccessService.js';
 import { IAuthenticationMcpService } from '../../../services/authentication/browser/authenticationMcpService.js';
 import { IAuthenticationMcpUsageService } from '../../../services/authentication/browser/authenticationMcpUsageService.js';
-import { AuthenticationSession, AuthenticationSessionsChangeEvent, IAuthenticationGetSessionsOptions, IAuthenticationProvider, IAuthenticationService, IAuthenticationWwwAuthenticateRequest } from '../../../services/authentication/common/authentication.js';
+import {
+	AuthenticationSession,
+	AuthenticationSessionsChangeEvent,
+	IAuthenticationGetSessionsOptions,
+	IAuthenticationProvider,
+	IAuthenticationService,
+	IAuthenticationWwwAuthenticateRequest
+} from '../../../services/authentication/common/authentication.js';
 import { IDynamicAuthenticationProviderStorageService } from '../../../services/authentication/common/dynamicAuthenticationProviderStorage.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { TestExtensionService } from '../../../test/common/workbenchTestServices.js';
@@ -41,7 +63,12 @@ import { CommonRequestInit, CommonResponse, McpHTTPHandle } from '../../common/e
 import { createEnvVarResolver } from '../../../../platform/mcp/common/envVarResolution.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
-function createMainThreadMcp(disposables: Pick<DisposableStore, 'add'>, proxy: Partial<ExtHostMcpShape>, registry: IMcpRegistry, configure?: (services: TestInstantiationService) => void): MainThreadMcp {
+function createMainThreadMcp(
+	disposables: Pick<DisposableStore, 'add'>,
+	proxy: Partial<ExtHostMcpShape>,
+	registry: IMcpRegistry,
+	configure?: (services: TestInstantiationService) => void
+): MainThreadMcp {
 	const services = disposables.add(new TestInstantiationService());
 	services.stub(IMcpRegistry, registry);
 	services.stub(IDialogService, {});
@@ -58,14 +85,13 @@ function createMainThreadMcp(disposables: Pick<DisposableStore, 'add'>, proxy: P
 	services.stub(IAllowedMcpServersService, {
 		onDidChangeAllowedMcpServers: Event.None,
 		isServerAllowed: () => true,
-		getServerPolicyVariableValues: () => [],
+		getServerPolicyVariableValues: () => []
 	});
 	configure?.(services);
 	return disposables.add(services.createInstance(MainThreadMcp, SingleProxyRPCProtocol(proxy)));
 }
 
 suite('MainThreadMcp - McpServerAuthTracker', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	/**
@@ -79,7 +105,7 @@ suite('MainThreadMcp - McpServerAuthTracker', () => {
 			clientId: 'client-a',
 			resource: 'api://33333333-3333-3333-3333-333333333333',
 			audience: undefined,
-			...overrides,
+			...overrides
 		};
 	}
 
@@ -88,7 +114,7 @@ suite('MainThreadMcp - McpServerAuthTracker', () => {
 		const first = ctx();
 		const second = ctx({
 			clientId: 'client-b',
-			authorizationServer: URI.parse('https://login.microsoftonline.com/22222222-2222-2222-2222-222222222222'),
+			authorizationServer: URI.parse('https://login.microsoftonline.com/22222222-2222-2222-2222-222222222222')
 		});
 
 		tracker.track('microsoft', 1, ['scope.a'], first);
@@ -96,7 +122,7 @@ suite('MainThreadMcp - McpServerAuthTracker', () => {
 
 		assert.deepStrictEqual(tracker.get('microsoft'), [
 			{ serverId: 1, scopes: ['scope.a'], context: first },
-			{ serverId: 2, scopes: ['scope.b'], context: second },
+			{ serverId: 2, scopes: ['scope.b'], context: second }
 		]);
 	});
 
@@ -106,9 +132,7 @@ suite('MainThreadMcp - McpServerAuthTracker', () => {
 		const updated = ctx({ authorizationServer: URI.parse('https://login.microsoftonline.com/44444444-4444-4444-4444-444444444444') });
 		tracker.track('microsoft', 1, ['scope.a'], updated);
 
-		assert.deepStrictEqual(tracker.get('microsoft'), [
-			{ serverId: 1, scopes: ['scope.a'], context: updated },
-		]);
+		assert.deepStrictEqual(tracker.get('microsoft'), [{ serverId: 1, scopes: ['scope.a'], context: updated }]);
 	});
 
 	test('untrack removes a server across every provider and drops empty provider buckets', () => {
@@ -120,9 +144,7 @@ suite('MainThreadMcp - McpServerAuthTracker', () => {
 		tracker.untrack(1);
 
 		assert.strictEqual(tracker.get('github'), undefined, 'empty provider bucket is removed');
-		assert.deepStrictEqual(tracker.get('microsoft'), [
-			{ serverId: 2, scopes: ['scope.b'], context: ctx() },
-		]);
+		assert.deepStrictEqual(tracker.get('microsoft'), [{ serverId: 2, scopes: ['scope.b'], context: ctx() }]);
 	});
 
 	test('clear removes all tracking', () => {
@@ -135,22 +157,25 @@ suite('MainThreadMcp - McpServerAuthTracker', () => {
 });
 
 suite('MainThreadMcp - launch', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createLaunchFixture(proxy: Partial<ExtHostMcpShape>) {
 		let capturedDelegate: IMcpHostDelegate | undefined;
-		const registry = new class extends mock<IMcpRegistry>() {
+		const registry = new (class extends mock<IMcpRegistry>() {
 			override readonly collections = observableValue<readonly McpCollectionDefinition[]>('collections', []);
 			override registerDelegate(delegate: IMcpHostDelegate) {
 				capturedDelegate = delegate;
-				return { dispose() { } };
+				return { dispose() {} };
 			}
-		};
-		const mainThread = createMainThreadMcp(disposables, {
-			$onDidChangeMcpServerDefinitions() { },
-			...proxy,
-		}, registry);
+		})();
+		const mainThread = createMainThreadMcp(
+			disposables,
+			{
+				$onDidChangeMcpServerDefinitions() {},
+				...proxy
+			},
+			registry
+		);
 		const launch: McpServerLaunch = { type: McpServerTransportType.HTTP, uri: URI.parse('https://server.example/mcp'), headers: [] };
 		const definition: McpServerDefinition = { id: 'server', label: 'Server', launch, cacheNonce: 'nonce' };
 		const collection: McpCollectionDefinition = {
@@ -161,7 +186,7 @@ suite('MainThreadMcp - launch', () => {
 			trustBehavior: McpServerTrust.Kind.Trusted,
 			scope: StorageScope.WORKSPACE,
 			configTarget: ConfigurationTarget.USER,
-			order: McpCollectionSortOrder.WorkspaceFolder,
+			order: McpCollectionSortOrder.WorkspaceFolder
 		};
 		assert.ok(capturedDelegate);
 		const delegate = capturedDelegate;
@@ -179,7 +204,7 @@ suite('MainThreadMcp - launch', () => {
 			},
 			$stopMcp(id) {
 				calls.push({ method: 'stop', id });
-			},
+			}
 		});
 		const first = fixture.start();
 		const second = fixture.start();
@@ -197,7 +222,7 @@ suite('MainThreadMcp - launch', () => {
 			{ method: 'send', id: 1, message: '{"jsonrpc":"2.0","id":7,"method":"ping"}' },
 			{ method: 'send', id: 2, message: '{"jsonrpc":"2.0","method":"notifications/initialized"}' },
 			{ method: 'stop', id: 2 },
-			{ method: 'stop', id: 1 },
+			{ method: 'stop', id: 1 }
 		]);
 	});
 
@@ -206,15 +231,15 @@ suite('MainThreadMcp - launch', () => {
 			{ state: McpConnectionState.Kind.Starting },
 			{ state: McpConnectionState.Kind.Running },
 			{ state: McpConnectionState.Kind.Stopped },
-			{ state: McpConnectionState.Kind.Error, message: 'Connection failed' },
+			{ state: McpConnectionState.Kind.Error, message: 'Connection failed' }
 		];
 		const results = states.map(state => {
 			const stopped: number[] = [];
 			const fixture = createLaunchFixture({
-				$startMcp() { },
+				$startMcp() {},
 				$stopMcp(id) {
 					stopped.push(id);
-				},
+				}
 			});
 			const transport = fixture.start();
 			fixture.mainThread.$onDidChangeState(1, state);
@@ -227,27 +252,30 @@ suite('MainThreadMcp - launch', () => {
 			{ state: McpConnectionState.Kind.Starting, stopped: [1] },
 			{ state: McpConnectionState.Kind.Running, stopped: [1] },
 			{ state: McpConnectionState.Kind.Stopped, stopped: [] },
-			{ state: McpConnectionState.Kind.Error, stopped: [] },
+			{ state: McpConnectionState.Kind.Error, stopped: [] }
 		]);
 	});
 
 	test('extension-host shutdown stops local state without sending another stop command', () => {
 		const stopped: number[] = [];
 		const fixture = createLaunchFixture({
-			$startMcp() { },
+			$startMcp() {},
 			$stopMcp(id) {
 				stopped.push(id);
-			},
+			}
 		});
 		const transport = fixture.start();
 		fixture.mainThread.$onDidChangeState(1, { state: McpConnectionState.Kind.Running });
 
 		fixture.mainThread.dispose();
 
-		assert.deepStrictEqual({ stopped, state: transport.state.get() }, {
-			stopped: [],
-			state: { state: McpConnectionState.Kind.Stopped },
-		});
+		assert.deepStrictEqual(
+			{ stopped, state: transport.state.get() },
+			{
+				stopped: [],
+				state: { state: McpConnectionState.Kind.Stopped }
+			}
+		);
 	});
 
 	test('forwards the definition default cwd to the extension host', () => {
@@ -256,26 +284,26 @@ suite('MainThreadMcp - launch', () => {
 			$startMcp(_id, options) {
 				startOptions = options;
 			},
-			$stopMcp() { },
-			$sendMessage() { },
-			$onDidChangeMcpServerDefinitions() { },
+			$stopMcp() {},
+			$sendMessage() {},
+			$onDidChangeMcpServerDefinitions() {}
 		};
 
 		let capturedDelegate: IMcpHostDelegate | undefined;
-		const mcpRegistry = new class extends mock<IMcpRegistry>() {
+		const mcpRegistry = new (class extends mock<IMcpRegistry>() {
 			override readonly collections = observableValue<readonly McpCollectionDefinition[]>('collections', []);
 			override registerDelegate(delegate: IMcpHostDelegate) {
 				capturedDelegate = delegate;
-				return { dispose() { } };
+				return { dispose() {} };
 			}
-		};
+		})();
 
 		createMainThreadMcp(disposables, proxy, mcpRegistry);
 
 		const launch: McpServerLaunch = {
 			type: McpServerTransportType.HTTP,
 			uri: URI.parse('https://myserver.example/mcp'),
-			headers: [],
+			headers: []
 		};
 		const defaultCwd = URI.parse('vscode-remote://ssh-remote+linux/home/test/workspace');
 		const serverDefinition: McpServerDefinition = {
@@ -286,8 +314,8 @@ suite('MainThreadMcp - launch', () => {
 			cacheNonce: 'nonce-1',
 			variableReplacement: {
 				folder: { uri: URI.file('/fallback'), name: 'fallback', index: 0 },
-				target: ConfigurationTarget.WORKSPACE_FOLDER,
-			},
+				target: ConfigurationTarget.WORKSPACE_FOLDER
+			}
 		};
 		const collection: McpCollectionDefinition = {
 			remoteAuthority: 'ssh-remote+linux',
@@ -297,7 +325,7 @@ suite('MainThreadMcp - launch', () => {
 			trustBehavior: McpServerTrust.Kind.Trusted,
 			scope: StorageScope.WORKSPACE,
 			configTarget: ConfigurationTarget.WORKSPACE_FOLDER,
-			order: McpCollectionSortOrder.WorkspaceFolder,
+			order: McpCollectionSortOrder.WorkspaceFolder
 		};
 
 		assert.ok(capturedDelegate);
@@ -311,19 +339,23 @@ suite('MainThreadMcp - launch', () => {
 		const proxy: Partial<ExtHostMcpShape> = {
 			async $expandEnvironmentVariables(launch, expansion) {
 				requests.push([launch, expansion]);
-				return { ...launch, uri: URI.parse('https://expanded.example/mcp').toJSON(), headers: [['Authorization', 'Bearer expanded']] } as McpServerLaunch.Serialized;
+				return {
+					...launch,
+					uri: URI.parse('https://expanded.example/mcp').toJSON(),
+					headers: [['Authorization', 'Bearer expanded']]
+				} as McpServerLaunch.Serialized;
 			},
-			$onDidChangeMcpServerDefinitions() { },
+			$onDidChangeMcpServerDefinitions() {}
 		};
 
 		let capturedDelegate: IMcpHostDelegate | undefined;
-		const mcpRegistry = new class extends mock<IMcpRegistry>() {
+		const mcpRegistry = new (class extends mock<IMcpRegistry>() {
 			override readonly collections = observableValue<readonly McpCollectionDefinition[]>('collections', []);
 			override registerDelegate(delegate: IMcpHostDelegate) {
 				capturedDelegate = delegate;
-				return { dispose() { } };
+				return { dispose() {} };
 			}
-		};
+		})();
 		createMainThreadMcp(disposables, proxy, mcpRegistry);
 		assert.ok(capturedDelegate);
 
@@ -333,20 +365,25 @@ suite('MainThreadMcp - launch', () => {
 		const unflagged = await capturedDelegate.expandEnvironmentVariables(definition, launch);
 		const expanded = await capturedDelegate.expandEnvironmentVariables({ ...definition, environmentVariableExpansion: { url } }, launch);
 
-		assert.deepStrictEqual({
-			unflaggedIsSame: unflagged === launch,
-			requests: requests.map(([, expansion]) => expansion),
-			expanded: expanded.type === McpServerTransportType.HTTP ? { isUri: URI.isUri(expanded.uri), url: expanded.uri.toString(true), headers: expanded.headers } : undefined,
-		}, {
-			unflaggedIsSame: true,
-			requests: [{ url }],
-			expanded: { isUri: true, url: 'https://expanded.example/mcp', headers: [['Authorization', 'Bearer expanded']] },
-		});
+		assert.deepStrictEqual(
+			{
+				unflaggedIsSame: unflagged === launch,
+				requests: requests.map(([, expansion]) => expansion),
+				expanded:
+					expanded.type === McpServerTransportType.HTTP
+						? { isUri: URI.isUri(expanded.uri), url: expanded.uri.toString(true), headers: expanded.headers }
+						: undefined
+			},
+			{
+				unflaggedIsSame: true,
+				requests: [{ url }],
+				expanded: { isUri: true, url: 'https://expanded.example/mcp', headers: [['Authorization', 'Bearer expanded']] }
+			}
+		);
 	});
 });
 
 suite('MainThreadMcp - re-validation', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	async function assertRevalidationContext(enterpriseManaged: boolean, clientId: string | undefined): Promise<void> {
@@ -365,7 +402,7 @@ suite('MainThreadMcp - re-validation', () => {
 			id: 'session-1',
 			accessToken: 'access-token',
 			account: { id: 'account-1', label: 'user@contoso.com' },
-			scopes: ['scope.read'],
+			scopes: ['scope.read']
 		};
 
 		const getSessionsOptions: Array<IAuthenticationGetSessionsOptions | undefined> = [];
@@ -373,7 +410,7 @@ suite('MainThreadMcp - re-validation', () => {
 
 		const onDidChangeSessions = disposables.add(new Emitter<{ providerId: string; label: string; event: AuthenticationSessionsChangeEvent }>());
 
-		const authenticationService = new class extends mock<IAuthenticationService>() {
+		const authenticationService = new (class extends mock<IAuthenticationService>() {
 			override readonly onDidChangeSessions = onDidChangeSessions.event;
 			override async getOrActivateProviderIdForServer(): Promise<string | undefined> {
 				return 'test-provider';
@@ -385,36 +422,40 @@ suite('MainThreadMcp - re-validation', () => {
 				return false;
 			}
 			override getProvider(id: string): IAuthenticationProvider {
-				return new class extends mock<IAuthenticationProvider>() {
+				return new (class extends mock<IAuthenticationProvider>() {
 					override readonly id = id;
 					override readonly label = 'Test Provider';
 					override readonly supportsMultipleAccounts = false;
-				};
+				})();
 			}
-			override async getSessions(_id: string, _scopes?: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest, options?: IAuthenticationGetSessionsOptions): Promise<ReadonlyArray<AuthenticationSession>> {
+			override async getSessions(
+				_id: string,
+				_scopes?: ReadonlyArray<string> | IAuthenticationWwwAuthenticateRequest,
+				options?: IAuthenticationGetSessionsOptions
+			): Promise<ReadonlyArray<AuthenticationSession>> {
 				getSessionsOptions.push(options);
 				if (getSessionsOptions.length > 1) {
 					revalidated.complete();
 				}
 				return [session];
 			}
-		};
+		})();
 
 		const proxy: Partial<ExtHostMcpShape> = {
-			$startMcp() { },
-			$stopMcp() { },
-			$sendMessage() { },
-			$onDidChangeMcpServerDefinitions() { },
+			$startMcp() {},
+			$stopMcp() {},
+			$sendMessage() {},
+			$onDidChangeMcpServerDefinitions() {}
 		};
 
 		let capturedDelegate: IMcpHostDelegate | undefined;
-		const mcpRegistry = new class extends mock<IMcpRegistry>() {
+		const mcpRegistry = new (class extends mock<IMcpRegistry>() {
 			override readonly collections = observableValue<readonly McpCollectionDefinition[]>('collections', []);
 			override registerDelegate(delegate: IMcpHostDelegate) {
 				capturedDelegate = delegate;
-				return { dispose() { } };
+				return { dispose() {} };
 			}
-		};
+		})();
 		const configurationService = new TestConfigurationService({
 			[mcpEnterpriseManagedAuthIdpSection]: { issuer: configuredIssuer.toString(true) }
 		});
@@ -424,7 +465,7 @@ suite('MainThreadMcp - re-validation', () => {
 			services.stub(IAuthenticationService, authenticationService);
 			services.stub(IAuthenticationMcpService, { getAccountPreference: () => undefined });
 			services.stub(IAuthenticationMcpAccessService, { isAccessAllowedForUrl: () => true });
-			services.stub(IAuthenticationMcpUsageService, { addAccountUsage() { } });
+			services.stub(IAuthenticationMcpUsageService, { addAccountUsage() {} });
 			services.stub(IConfigurationService, configurationService);
 			services.stub(ISecretStorageService, {
 				async get(key: string) {
@@ -445,7 +486,7 @@ suite('MainThreadMcp - re-validation', () => {
 			trustBehavior: McpServerTrust.Kind.Trusted,
 			scope: StorageScope.WORKSPACE,
 			configTarget: ConfigurationTarget.USER,
-			order: McpCollectionSortOrder.Extension,
+			order: McpCollectionSortOrder.Extension
 		};
 		assert.ok(capturedDelegate, 'the MCP host delegate is registered');
 		capturedDelegate.start(collection, serverDefinition, launch, {});
@@ -457,7 +498,7 @@ suite('MainThreadMcp - re-validation', () => {
 			resourceMetadata: { resource, scopes_supported: ['scope.read'], authorization_servers: ['https://resource-as.example'] },
 			scopes: ['scope.read'],
 			clientId,
-			enterpriseManaged,
+			enterpriseManaged
 		};
 		await mainThreadMcp.$getTokenFromServerMetadata(1, authDetails, {});
 
@@ -470,22 +511,29 @@ suite('MainThreadMcp - re-validation', () => {
 				}
 			}
 			revalidated = new DeferredPromise<void>();
-			onDidChangeSessions.fire({ providerId: 'test-provider', label: 'Test Provider', event: { added: undefined, removed: undefined, changed: undefined } });
+			onDidChangeSessions.fire({
+				providerId: 'test-provider',
+				label: 'Test Provider',
+				event: { added: undefined, removed: undefined, changed: undefined }
+			});
 			await revalidated.p;
 		}
 
 		const expectedSecrets = clientId ? ['original-secret', 'rotated-secret', undefined] : [undefined, undefined, undefined];
-		assert.deepStrictEqual({ getSessionsOptions, secretStorageReads }, {
-			getSessionsOptions: expectedSecrets.map((clientSecret, index) => ({
-				authorizationServer: enterpriseManaged ? configuredIssuer : authorizationServer,
-				clientId,
-				clientSecret,
-				resource,
-				audience,
-				silent: index > 0,
-			})),
-			secretStorageReads: secretStorageKey ? [secretStorageKey, secretStorageKey, secretStorageKey] : [],
-		});
+		assert.deepStrictEqual(
+			{ getSessionsOptions, secretStorageReads },
+			{
+				getSessionsOptions: expectedSecrets.map((clientSecret, index) => ({
+					authorizationServer: enterpriseManaged ? configuredIssuer : authorizationServer,
+					clientId,
+					clientSecret,
+					resource,
+					audience,
+					silent: index > 0
+				})),
+				secretStorageReads: secretStorageKey ? [secretStorageKey, secretStorageKey, secretStorageKey] : []
+			}
+		);
 	}
 
 	test('replays the tracked auth context with a rotated or removed client secret (#324925)', async () => {
@@ -507,46 +555,53 @@ suite('MainThreadMcp - request policy', () => {
 	const redirectedUrl = 'https://redirected.example/mcp';
 	const name = 'Configured MCP Server';
 
-	function createConnection(options: {
-		allowed?: readonly IMcpServerMatcher[];
-		denied?: readonly IMcpServerMatcher[];
-		access?: McpAccessValue;
-		destination?: string;
-		env?: Record<string, string>;
-	} = {}) {
+	function createConnection(
+		options: {
+			allowed?: readonly IMcpServerMatcher[];
+			denied?: readonly IMcpServerMatcher[];
+			access?: McpAccessValue;
+			destination?: string;
+			env?: Record<string, string>;
+		} = {}
+	) {
 		const configuration = new TestConfigurationService({
 			[mcpAllowedServersConfig]: options.allowed,
 			[mcpDeniedServersConfig]: options.denied,
-			[mcpAccessConfig]: options.access,
+			[mcpAccessConfig]: options.access
 		});
 		disposables.add(configuration.onDidChangeConfigurationEmitter);
 		const policy = disposables.add(new AllowedMcpServersService(configuration));
 		const stopped: number[] = [];
 		const requests: string[] = [];
 		let delegate: IMcpHostDelegate | undefined;
-		const registry = new class extends mock<IMcpRegistry>() {
+		const registry = new (class extends mock<IMcpRegistry>() {
 			override readonly collections = observableValue<readonly McpCollectionDefinition[]>('collections', []);
 			override registerDelegate(value: IMcpHostDelegate) {
 				delegate = value;
-				return { dispose() { } };
+				return { dispose() {} };
 			}
-		};
-		const mainThread = createMainThreadMcp(disposables, {
-			$startMcp() { },
-			$stopMcp(id) {
-				stopped.push(id);
-				httpHandle.dispose();
+		})();
+		const mainThread = createMainThreadMcp(
+			disposables,
+			{
+				$startMcp() {},
+				$stopMcp(id) {
+					stopped.push(id);
+					httpHandle.dispose();
+				},
+				$sendMessage() {},
+				$onDidChangeMcpServerDefinitions() {},
+				async $resolveMcpPolicyVariables(values) {
+					const resolve = createEnvVarResolver(options.env, false);
+					return Object.fromEntries(values.map(value => [value, resolve(value)]));
+				}
 			},
-			$sendMessage() { },
-			$onDidChangeMcpServerDefinitions() { },
-			async $resolveMcpPolicyVariables(values) {
-				const resolve = createEnvVarResolver(options.env, false);
-				return Object.fromEntries(values.map(value => [value, resolve(value)]));
-			},
-		}, registry, services => {
-			services.stub(IConfigurationService, configuration);
-			services.stub(IAllowedMcpServersService, policy);
-		});
+			registry,
+			services => {
+				services.stub(IConfigurationService, configuration);
+				services.stub(IAllowedMcpServersService, policy);
+			}
+		);
 		const launch = { type: McpServerTransportType.HTTP, uri: URI.parse(initialUrl), headers: [] } satisfies McpServerLaunch;
 		const definition: McpServerDefinition = { id: 'server', label: name, cacheNonce: 'nonce', launch };
 		const collection: McpCollectionDefinition = {
@@ -557,21 +612,25 @@ suite('MainThreadMcp - request policy', () => {
 			trustBehavior: McpServerTrust.Kind.Trusted,
 			scope: StorageScope.WORKSPACE,
 			configTarget: ConfigurationTarget.USER,
-			order: McpCollectionSortOrder.WorkspaceFolder,
+			order: McpCollectionSortOrder.WorkspaceFolder
 		};
 		assert.ok(delegate);
 		const transport = delegate.start(collection, definition, launch);
 		const destination = options.destination ?? redirectedUrl;
-		const httpHandle = disposables.add(new class extends McpHTTPHandle {
-			protected override async _fetchInternal(url: string, _init?: CommonRequestInit): Promise<CommonResponse> {
-				requests.push(url);
-				return url === initialUrl
-					? new Response(null, { status: 307, headers: { location: destination } })
-					: new Response(null, { status: 202 });
-			}
-		}(1, launch, mainThread, new NullLogService()));
+		const httpHandle = disposables.add(
+			new (class extends McpHTTPHandle {
+				protected override async _fetchInternal(url: string, _init?: CommonRequestInit): Promise<CommonResponse> {
+					requests.push(url);
+					return url === initialUrl ? new Response(null, { status: 307, headers: { location: destination } }) : new Response(null, { status: 202 });
+				}
+			})(1, launch, mainThread, new NullLogService())
+		);
 		return {
-			mainThread, policy, transport, stopped, requests,
+			mainThread,
+			policy,
+			transport,
+			stopped,
+			requests,
 			// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Exercise the private request boundary without widening the transport API.
 			fetch: () => httpHandle['_fetch'](initialUrl, { method: 'POST', headers: {} }),
 			async denyDestination() {
@@ -580,9 +639,9 @@ suite('MainThreadMcp - request policy', () => {
 					source: ConfigurationTarget.USER,
 					affectedKeys: new Set([mcpDeniedServersConfig]),
 					change: { keys: [mcpDeniedServersConfig], overrides: [] },
-					affectsConfiguration: section => section === mcpDeniedServersConfig,
+					affectsConfiguration: section => section === mcpDeniedServersConfig
 				});
-			},
+			}
 		};
 	}
 
@@ -594,10 +653,13 @@ suite('MainThreadMcp - request policy', () => {
 			assert.notStrictEqual(denial, true);
 			assert.ok(denial !== true);
 			await assert.rejects(fetch(), { message: denial.value });
-			assert.deepStrictEqual({ requests, state: transport.state.get() }, {
-				requests: [initialUrl],
-				state: { state: McpConnectionState.Kind.Error, message: denial.value },
-			});
+			assert.deepStrictEqual(
+				{ requests, state: transport.state.get() },
+				{
+					requests: [initialUrl],
+					state: { state: McpConnectionState.Kind.Error, message: denial.value }
+				}
+			);
 		});
 	}
 
@@ -616,7 +678,7 @@ suite('MainThreadMcp - request policy', () => {
 	test('expands URL policies on the connecting host for initial and redirected requests', async () => {
 		const { fetch, requests } = createConnection({
 			allowed: [{ serverUrl: 'https://${INITIAL}/mcp' }, { serverUrl: 'https://${REDIRECTED}/mcp' }],
-			env: { INITIAL: 'allowed.example', REDIRECTED: 'redirected.example' },
+			env: { INITIAL: 'allowed.example', REDIRECTED: 'redirected.example' }
 		});
 		await fetch();
 		assert.deepStrictEqual(requests, [initialUrl, redirectedUrl]);
@@ -626,7 +688,7 @@ suite('MainThreadMcp - request policy', () => {
 		const { fetch, requests } = createConnection({
 			allowed: [{ serverUrl: 'https://${INITIAL}/mcp' }, { serverUrl: 'https://${REDIRECTED}/mcp' }],
 			denied: [{ serverUrl: 'https://${REDIRECTED}/mcp' }],
-			env: { INITIAL: 'allowed.example', REDIRECTED: 'redirected.example' },
+			env: { INITIAL: 'allowed.example', REDIRECTED: 'redirected.example' }
 		});
 		await assert.rejects(fetch(), /blocked by your organization\./);
 		assert.deepStrictEqual(requests, [initialUrl]);
@@ -666,11 +728,14 @@ suite('MainThreadMcp - request policy', () => {
 		const { fetch, denyDestination, stopped, requests, transport } = createConnection();
 		await fetch();
 		await denyDestination();
-		assert.deepStrictEqual({ stopped, state: transport.state.get().state, requests }, {
-			stopped: [1],
-			state: McpConnectionState.Kind.Error,
-			requests: [initialUrl, redirectedUrl],
-		});
+		assert.deepStrictEqual(
+			{ stopped, state: transport.state.get().state, requests },
+			{
+				stopped: [1],
+				state: McpConnectionState.Kind.Error,
+				requests: [initialUrl, redirectedUrl]
+			}
+		);
 	});
 
 	test('does not dispatch using a removed connection', async () => {

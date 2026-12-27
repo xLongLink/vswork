@@ -3,7 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { constObservable, derived, IObservable, observableFromEventOpts, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
+import {
+	constObservable,
+	derived,
+	IObservable,
+	observableFromEventOpts,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../../base/common/observable.js';
 import { basename, isEqual } from '../../../../../base/common/resources.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { CancellationToken } from '../../../../../base/common/cancellation.js';
@@ -21,7 +28,7 @@ import {
 	GENERATE_HOOK_COMMAND_ID,
 	GENERATE_ON_DEMAND_INSTRUCTIONS_COMMAND_ID,
 	GENERATE_PROMPT_COMMAND_ID,
-	GENERATE_SKILL_COMMAND_ID,
+	GENERATE_SKILL_COMMAND_ID
 } from '../actions/chatActions.js';
 
 export class AICustomizationWorkspaceService implements IAICustomizationWorkspaceService {
@@ -37,7 +44,7 @@ export class AICustomizationWorkspaceService implements IAICustomizationWorkspac
 		@ICommandService private readonly commandService: ICommandService,
 		@IPromptsService private readonly promptsService: IPromptsService,
 		@IAgentHostCustomizationService private readonly agentHostCustomizationService: IAgentHostCustomizationService,
-		@IActiveChatSessionService activeChatSessionService: IActiveChatSessionService,
+		@IActiveChatSessionService activeChatSessionService: IActiveChatSessionService
 	) {
 		const workspaceFolders = observableFromEventOpts(
 			{ owner: this },
@@ -56,7 +63,7 @@ export class AICustomizationWorkspaceService implements IAICustomizationWorkspac
 		this.activeProjectLabel = derived(this, reader => {
 			const root = this.activeProjectRoot.read(reader);
 			const folders = workspaceFolders.read(reader);
-			return root ? folders.find(folder => isEqual(folder.uri, root))?.name ?? basename(root) : undefined;
+			return root ? (folders.find(folder => isEqual(folder.uri, root))?.name ?? basename(root)) : undefined;
 		});
 	}
 
@@ -78,18 +85,18 @@ export class AICustomizationWorkspaceService implements IAICustomizationWorkspac
 		AICustomizationManagementSection.Hooks,
 		AICustomizationManagementSection.Tools,
 		AICustomizationManagementSection.Prompts,
-		AICustomizationManagementSection.HarnessSettings,
+		AICustomizationManagementSection.HarnessSettings
 	];
 
 	readonly isSessionsWindow = false;
 
 	readonly welcomePageFeatures = {
-		showGettingStartedBanner: true,
+		showGettingStartedBanner: true
 	};
 
 	readonly hasOverrideProjectRoot = constObservable(false);
-	setOverrideProjectRoot(_root: URI): void { }
-	clearOverrideProjectRoot(): void { }
+	setOverrideProjectRoot(_root: URI): void {}
+	clearOverrideProjectRoot(): void {}
 
 	async commitFiles(_projectRoot: URI, _fileUris: URI[]): Promise<boolean> {
 		// No-op in core VS Code.
@@ -107,7 +114,7 @@ export class AICustomizationWorkspaceService implements IAICustomizationWorkspac
 			[PromptsType.skill]: GENERATE_SKILL_COMMAND_ID,
 			[PromptsType.instructions]: GENERATE_ON_DEMAND_INSTRUCTIONS_COMMAND_ID,
 			[PromptsType.prompt]: GENERATE_PROMPT_COMMAND_ID,
-			[PromptsType.hook]: GENERATE_HOOK_COMMAND_ID,
+			[PromptsType.hook]: GENERATE_HOOK_COMMAND_ID
 		};
 		const commandId = commandIds[type];
 		if (commandId) {

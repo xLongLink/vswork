@@ -13,7 +13,6 @@ import { ILifecycleService, ShutdownReason } from '../../../services/lifecycle/c
 import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
 
 export class DebugLifecycle implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.debugLifecycle';
 
 	private disposable: IDisposable;
@@ -22,13 +21,16 @@ export class DebugLifecycle implements IWorkbenchContribution {
 		@ILifecycleService lifecycleService: ILifecycleService,
 		@IDebugService private readonly debugService: IDebugService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IDialogService private readonly dialogService: IDialogService,
+		@IDialogService private readonly dialogService: IDialogService
 	) {
 		this.disposable = lifecycleService.onBeforeShutdown(async e => e.veto(this.shouldVetoShutdown(e.reason), 'veto.debug'));
 	}
 
 	private shouldVetoShutdown(_reason: ShutdownReason): boolean | Promise<boolean> {
-		const rootSessions = this.debugService.getModel().getSessions().filter(s => s.parentSession === undefined);
+		const rootSessions = this.debugService
+			.getModel()
+			.getSessions()
+			.filter(s => s.parentSession === undefined);
 		if (rootSessions.length === 0) {
 			return false;
 		}
@@ -48,14 +50,14 @@ export class DebugLifecycle implements IWorkbenchContribution {
 	private async showWindowCloseConfirmation(numSessions: number): Promise<boolean> {
 		let message: string;
 		if (numSessions === 1) {
-			message = nls.localize('debug.debugSessionCloseConfirmationSingular', "There is an active debug session, are you sure you want to stop it?");
+			message = nls.localize('debug.debugSessionCloseConfirmationSingular', 'There is an active debug session, are you sure you want to stop it?');
 		} else {
-			message = nls.localize('debug.debugSessionCloseConfirmationPlural', "There are active debug sessions, are you sure you want to stop them?");
+			message = nls.localize('debug.debugSessionCloseConfirmationPlural', 'There are active debug sessions, are you sure you want to stop them?');
 		}
 		const res = await this.dialogService.confirm({
 			message,
 			type: 'warning',
-			primaryButton: nls.localize({ key: 'debug.stop', comment: ['&& denotes a mnemonic'] }, "&&Stop Debugging")
+			primaryButton: nls.localize({ key: 'debug.stop', comment: ['&& denotes a mnemonic'] }, '&&Stop Debugging')
 		});
 		return !res.confirmed;
 	}
@@ -66,17 +68,15 @@ export class DebugLifecycle implements IWorkbenchContribution {
  * after restore, before windows report that they finished starting.
  */
 export class DebugUnattendedRestartParticipant extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.debugUnattendedRestartParticipant';
 
-	constructor(
-		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
-		@IDebugService debugService: IDebugService,
-	) {
+	constructor(@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService, @IDebugService debugService: IDebugService) {
 		super();
 
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => debugService.getModel().getSessions().length > 0 ? 'debug.sessionActive' : undefined
-		}));
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => (debugService.getModel().getSessions().length > 0 ? 'debug.sessionActive' : undefined)
+			})
+		);
 	}
 }

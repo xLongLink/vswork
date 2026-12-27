@@ -23,11 +23,9 @@ import { ICommonModel } from '../../../common/services/textModelSync/textModelSy
 import { createTextModel } from '../testTextModel.js';
 
 suite('EditorWebWorker', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class WorkerWithModels extends EditorWorker {
-
 		getModel(uri: string) {
 			return this._getModel(uri);
 		}
@@ -52,15 +50,20 @@ suite('EditorWebWorker', () => {
 	for (const hitTimeout of [false, true]) {
 		test(`string diff metadata preserves timeout status (${hitTimeout})`, async () => {
 			const diff = new DefaultLinesDiffComputer().computeDiff(['aaa', 'zzz'], ['AAA', 'zzz'], {
-				ignoreTrimWhitespace: false, maxComputationTimeMs: 500, computeMoves: false,
+				ignoreTrimWhitespace: false,
+				maxComputationTimeMs: 500,
+				computeMoves: false
 			});
 			const stub = sinon.stub(DefaultLinesDiffComputer.prototype, 'computeDiff').returns({ ...diff, hitTimeout });
 			store.add(toDisposable(() => stub.restore()));
 			const result = await worker.$computeStringDiff('aaa\nzzz', 'AAA\nzzz', { maxComputationTimeMs: 500 }, 'advanced');
-			assert.deepStrictEqual({
-				isCoarse: result.isCoarse,
-				after: StringEdit.fromJson(result.edit).apply('aaa\nzzz'),
-			}, { isCoarse: hitTimeout, after: 'AAA\nzzz' });
+			assert.deepStrictEqual(
+				{
+					isCoarse: result.isCoarse,
+					after: StringEdit.fromJson(result.edit).apply('aaa\nzzz')
+				},
+				{ isCoarse: hitTimeout, after: 'AAA\nzzz' }
+			);
 		});
 	}
 
@@ -75,11 +78,17 @@ suite('EditorWebWorker', () => {
 
 			const result = await worker.$computeStringDiff(original, modified, { maxComputationTimeMs: 500, computeRawChanges: true }, 'advanced');
 
-			assert.deepStrictEqual({ ...result, after: StringEdit.fromJson(result.edit).apply(original) }, {
-				edit: [{ pos: 0, len: 6, txt: 'BEFORE' }, { pos: 7, len: 5, txt: 'AFTER' }],
-				isCoarse: hitTimeout,
-				after: modified,
-			});
+			assert.deepStrictEqual(
+				{ ...result, after: StringEdit.fromJson(result.edit).apply(original) },
+				{
+					edit: [
+						{ pos: 0, len: 6, txt: 'BEFORE' },
+						{ pos: 7, len: 5, txt: 'AFTER' }
+					],
+					isCoarse: hitTimeout,
+					after: modified
+				}
+			);
 		});
 	}
 
@@ -101,11 +110,20 @@ suite('EditorWebWorker', () => {
 			const previousHandler = errorHandler.getUnexpectedErrorHandler();
 			setUnexpectedErrorHandler(e => errors.push(e));
 			try {
-				const result = await run('advanced-wasm', fakeComputer(() => { throw new Error('wasm failed'); }), false);
-				assert.deepStrictEqual({ result, errors: errors.map(e => (e as Error).message) }, {
-					result: { usesBuiltin: true, validity: undefined, fallback: 'compute' },
-					errors: ['wasm failed'],
-				});
+				const result = await run(
+					'advanced-wasm',
+					fakeComputer(() => {
+						throw new Error('wasm failed');
+					}),
+					false
+				);
+				assert.deepStrictEqual(
+					{ result, errors: errors.map(e => (e as Error).message) },
+					{
+						result: { usesBuiltin: true, validity: undefined, fallback: 'compute' },
+						errors: ['wasm failed']
+					}
+				);
 			} finally {
 				setUnexpectedErrorHandler(previousHandler);
 			}
@@ -113,22 +131,25 @@ suite('EditorWebWorker', () => {
 
 		test('falls back when a verified package diff is invalid, but only checks when verifying', async () => {
 			const computer = fakeComputer(() => invalidDiff);
-			assert.deepStrictEqual([
-				await run('advanced-external', computer, true),
-				await run('advanced-external', computer, false),
-			], [
-				{ usesBuiltin: true, validity: 'valid', fallback: 'invalid' },
-				{ usesBuiltin: false, validity: undefined, fallback: undefined },
-			]);
+			assert.deepStrictEqual(
+				[await run('advanced-external', computer, true), await run('advanced-external', computer, false)],
+				[
+					{ usesBuiltin: true, validity: 'valid', fallback: 'invalid' },
+					{ usesBuiltin: false, validity: undefined, fallback: undefined }
+				]
+			);
 		});
 
 		test('falls back when the package fails to load', async () => {
 			const previousHandler = errorHandler.getUnexpectedErrorHandler();
-			setUnexpectedErrorHandler(() => { });
+			setUnexpectedErrorHandler(() => {});
 			try {
 				const computeDiff = await resolveLinesDiffComputerWithFallback('advanced-wasm', () => Promise.reject(new Error('wasm load failed')));
 				const { result, fallback } = computeDiff(original, modified, options, false);
-				assert.deepStrictEqual({ usesBuiltin: JSON.stringify(result) === JSON.stringify(builtinDiff), fallback }, { usesBuiltin: true, fallback: 'load' });
+				assert.deepStrictEqual(
+					{ usesBuiltin: JSON.stringify(result) === JSON.stringify(builtinDiff), fallback },
+					{ usesBuiltin: true, fallback: 'load' }
+				);
 			} finally {
 				setUnexpectedErrorHandler(previousHandler);
 			}
@@ -136,7 +157,7 @@ suite('EditorWebWorker', () => {
 
 		test('diffs the model state after the backend has loaded', async () => {
 			let finishLoading!: () => void;
-			const loaded = new Promise<void>(resolve => finishLoading = resolve);
+			const loaded = new Promise<void>(resolve => (finishLoading = resolve));
 			class SlowBackendWorker extends WorkerWithModels {
 				protected override async _resolveLinesDiffComputer() {
 					await loaded;
@@ -151,7 +172,10 @@ suite('EditorWebWorker', () => {
 			// An edit arrives while the backend is still loading.
 			slowWorker.$acceptModelChanged(modifiedModel.uri.toString(), {
 				changes: [{ range: new Range(1, 1, 1, 5), rangeOffset: 0, rangeLength: 4, text: 'edited' }],
-				eol: '\n', versionId: 2, isUndoing: false, isRedoing: false,
+				eol: '\n',
+				versionId: 2,
+				isUndoing: false,
+				isRedoing: false
 			});
 			finishLoading();
 
@@ -160,9 +184,28 @@ suite('EditorWebWorker', () => {
 		});
 
 		test('never falls back for the built-in algorithms', async () => {
-			await assert.rejects(run('advanced', fakeComputer(() => { throw new Error('built-in failed'); }), true), /built-in failed/);
-			await assert.rejects(resolveLinesDiffComputerWithFallback('advanced', () => Promise.reject(new Error('built-in load failed'))), /built-in load failed/);
-			assert.deepStrictEqual(await run('advanced', fakeComputer(() => invalidDiff), true), { usesBuiltin: false, validity: 'invalid', fallback: undefined });
+			await assert.rejects(
+				run(
+					'advanced',
+					fakeComputer(() => {
+						throw new Error('built-in failed');
+					}),
+					true
+				),
+				/built-in failed/
+			);
+			await assert.rejects(
+				resolveLinesDiffComputerWithFallback('advanced', () => Promise.reject(new Error('built-in load failed'))),
+				/built-in load failed/
+			);
+			assert.deepStrictEqual(
+				await run(
+					'advanced',
+					fakeComputer(() => invalidDiff),
+					true
+				),
+				{ usesBuiltin: false, validity: 'invalid', fallback: undefined }
+			);
 		});
 	});
 
@@ -172,12 +215,11 @@ suite('EditorWebWorker', () => {
 			'This is line one', //16
 			'and this is line number two', //27
 			'it is followed by #3', //20
-			'and finished with the fourth.', //29
+			'and finished with the fourth.' //29
 		]);
 	});
 
 	suite('diff algorithm rollout', () => {
-
 		/** Replaces the text between the common prefix and suffix, like a coarse diff of `@vscode/diff`. */
 		const fakePackage: IPackageDiffComputer = {
 			wasm: true,
@@ -188,17 +230,26 @@ suite('EditorWebWorker', () => {
 						prefix++;
 					}
 					let suffix = 0;
-					while (suffix < original.length - prefix && suffix < modified.length - prefix && original[original.length - 1 - suffix] === modified[modified.length - 1 - suffix]) {
+					while (
+						suffix < original.length - prefix &&
+						suffix < modified.length - prefix &&
+						original[original.length - 1 - suffix] === modified[modified.length - 1 - suffix]
+					) {
 						suffix++;
 					}
-					const replacements = original === modified ? [] : [{
-						range: { start: prefix, endExclusive: original.length - suffix },
-						newText: modified.substring(prefix, modified.length - suffix),
-						data: { isTrimWhitespaceChange: false },
-					}];
+					const replacements =
+						original === modified
+							? []
+							: [
+									{
+										range: { start: prefix, endExclusive: original.length - suffix },
+										newText: modified.substring(prefix, modified.length - suffix),
+										data: { isTrimWhitespaceChange: false }
+									}
+								];
 					return { edits: { replacements }, moves: [], hitTimeout: false } as unknown as ReturnType<IPackageDiffComputer['computer']['computeDiff']>;
-				},
-			},
+				}
+			}
 		};
 
 		class RolloutWorker extends WorkerWithModels {
@@ -216,9 +267,18 @@ suite('EditorWebWorker', () => {
 		test('dirty diff: the package finds the same lines as the legacy algorithm', async () => {
 			const worker = new RolloutWorker();
 			const cases = [
-				[['a', 'b', 'c'], ['a', 'B', 'c']],
-				[['a', 'c'], ['a', 'b', 'c']],
-				[['a', 'b', 'c'], ['a', 'c']],
+				[
+					['a', 'b', 'c'],
+					['a', 'B', 'c']
+				],
+				[
+					['a', 'c'],
+					['a', 'b', 'c']
+				],
+				[
+					['a', 'b', 'c'],
+					['a', 'c']
+				]
 			];
 			const results = [];
 			for (const [originalLines, modifiedLines] of cases) {
@@ -226,9 +286,15 @@ suite('EditorWebWorker', () => {
 				const modified = worker.addModel(modifiedLines).uri.toString();
 				const legacy = await worker.$computeDirtyDiff(original, modified, false);
 				const fromPackage = await worker.$computeDirtyDiff(original, modified, false, { usePackage: true });
-				results.push({ legacy: legacy?.map(c => ({ ...c, charChanges: undefined })), fromPackage: fromPackage?.map(c => ({ ...c, charChanges: undefined })) });
+				results.push({
+					legacy: legacy?.map(c => ({ ...c, charChanges: undefined })),
+					fromPackage: fromPackage?.map(c => ({ ...c, charChanges: undefined }))
+				});
 			}
-			assert.deepStrictEqual(results.map(r => r.fromPackage), results.map(r => r.legacy));
+			assert.deepStrictEqual(
+				results.map(r => r.fromPackage),
+				results.map(r => r.legacy)
+			);
 		});
 
 		test('dirty diff: records the timing of a measured call', async () => {
@@ -239,12 +305,22 @@ suite('EditorWebWorker', () => {
 			await worker.$computeDirtyDiff(original, modified, false, { usePackage: false, measureId: 2 });
 			await worker.$computeDirtyDiff(original, modified, false, { usePackage: true });
 
-			const common = { caller: 'dirtyDiff', computeMs: true, loadMs: true, originalLength: 6, modifiedLength: 6, diffCount: 1, changes: 1, changedChars: 4, timedOut: false, packageFailed: false };
-			assert.deepStrictEqual([withoutTimes(worker.$takeDiffTiming(1)), withoutTimes(worker.$takeDiffTiming(2)), worker.$takeDiffTiming(1)], [
-				{ ...common, algorithm: 'package', wasm: true },
-				{ ...common, algorithm: 'legacy', wasm: false },
-				undefined,
-			]);
+			const common = {
+				caller: 'dirtyDiff',
+				computeMs: true,
+				loadMs: true,
+				originalLength: 6,
+				modifiedLength: 6,
+				diffCount: 1,
+				changes: 1,
+				changedChars: 4,
+				timedOut: false,
+				packageFailed: false
+			};
+			assert.deepStrictEqual(
+				[withoutTimes(worker.$takeDiffTiming(1)), withoutTimes(worker.$takeDiffTiming(2)), worker.$takeDiffTiming(1)],
+				[{ ...common, algorithm: 'package', wasm: true }, { ...common, algorithm: 'legacy', wasm: false }, undefined]
+			);
 		});
 
 		test('dirty diff: uses the legacy algorithm if the package fails to load', async () => {
@@ -254,7 +330,10 @@ suite('EditorWebWorker', () => {
 			const modified = worker.addModel(['a', 'B', 'c']).uri.toString();
 			const changes = await worker.$computeDirtyDiff(original, modified, false, { usePackage: true, measureId: 1 });
 			const timing = worker.$takeDiffTiming(1);
-			assert.deepStrictEqual({ changes: changes?.length, algorithm: timing?.algorithm, packageFailed: timing?.packageFailed }, { changes: 1, algorithm: 'legacy', packageFailed: true });
+			assert.deepStrictEqual(
+				{ changes: changes?.length, algorithm: timing?.algorithm, packageFailed: timing?.packageFailed },
+				{ changes: 1, algorithm: 'legacy', packageFailed: true }
+			);
 		});
 
 		test('minimal edits: uses the legacy algorithm until the package has loaded, then the package', async () => {
@@ -266,12 +345,29 @@ suite('EditorWebWorker', () => {
 			const loaded = await worker.$computeMoreMinimalEdits(uri, edit(), false, { usePackage: true, measureId: 2 });
 
 			const expectedEdits = [{ text: 'O', range: { startLineNumber: 1, startColumn: 14, endLineNumber: 1, endColumn: 15 } }];
-			const common = { caller: 'minimalEdits', computeMs: true, loadMs: true, originalLength: 16, modifiedLength: 16, diffCount: 1, changes: 1, changedChars: 2, timedOut: false, packageFailed: false };
-			assert.deepStrictEqual({ whileLoading, loaded, timings: [withoutTimes(worker.$takeDiffTiming(1)), withoutTimes(worker.$takeDiffTiming(2))] }, {
-				whileLoading: expectedEdits,
-				loaded: expectedEdits,
-				timings: [{ ...common, algorithm: 'legacy', wasm: false }, { ...common, algorithm: 'package', wasm: true }],
-			});
+			const common = {
+				caller: 'minimalEdits',
+				computeMs: true,
+				loadMs: true,
+				originalLength: 16,
+				modifiedLength: 16,
+				diffCount: 1,
+				changes: 1,
+				changedChars: 2,
+				timedOut: false,
+				packageFailed: false
+			};
+			assert.deepStrictEqual(
+				{ whileLoading, loaded, timings: [withoutTimes(worker.$takeDiffTiming(1)), withoutTimes(worker.$takeDiffTiming(2))] },
+				{
+					whileLoading: expectedEdits,
+					loaded: expectedEdits,
+					timings: [
+						{ ...common, algorithm: 'legacy', wasm: false },
+						{ ...common, algorithm: 'package', wasm: true }
+					]
+				}
+			);
 		});
 	});
 
@@ -316,12 +412,13 @@ suite('EditorWebWorker', () => {
 	});
 
 	test('ICommonModel#validatePosition, issue #15882', function () {
-		const model = worker.addModel(['{"id": "0001","type": "donut","name": "Cake","image":{"url": "images/0001.jpg","width": 200,"height": 200},"thumbnail":{"url": "images/thumbnails/0001.jpg","width": 32,"height": 32}}']);
+		const model = worker.addModel([
+			'{"id": "0001","type": "donut","name": "Cake","image":{"url": "images/0001.jpg","width": 200,"height": 200},"thumbnail":{"url": "images/thumbnails/0001.jpg","width": 32,"height": 32}}'
+		]);
 		assert.strictEqual(model.offsetAt({ lineNumber: 1, column: 2 }), 1);
 	});
 
 	test('MoreMinimal', () => {
-
 		return worker.$computeMoreMinimalEdits(model.uri.toString(), [{ text: 'This is line One', range: new Range(1, 1, 1, 17) }], false).then(edits => {
 			assert.strictEqual(edits.length, 1);
 			const [first] = edits;
@@ -331,34 +428,34 @@ suite('EditorWebWorker', () => {
 	});
 
 	test('MoreMinimal, merge adjacent edits', async function () {
+		const model = worker.addModel(['one', 'two', 'three', 'four', 'five'], '\n');
 
-		const model = worker.addModel([
-			'one',
-			'two',
-			'three',
-			'four',
-			'five'
-		], '\n');
-
-
-		const newEdits = await worker.$computeMoreMinimalEdits(model.uri.toString(), [
-			{
-				range: new Range(1, 1, 2, 1),
-				text: 'one\ntwo\nthree\n',
-			}, {
-				range: new Range(2, 1, 3, 1),
-				text: '',
-			}, {
-				range: new Range(3, 1, 4, 1),
-				text: '',
-			}, {
-				range: new Range(4, 2, 4, 3),
-				text: '4',
-			}, {
-				range: new Range(5, 3, 5, 5),
-				text: '5',
-			}
-		], false);
+		const newEdits = await worker.$computeMoreMinimalEdits(
+			model.uri.toString(),
+			[
+				{
+					range: new Range(1, 1, 2, 1),
+					text: 'one\ntwo\nthree\n'
+				},
+				{
+					range: new Range(2, 1, 3, 1),
+					text: ''
+				},
+				{
+					range: new Range(3, 1, 4, 1),
+					text: ''
+				},
+				{
+					range: new Range(4, 2, 4, 3),
+					text: '4'
+				},
+				{
+					range: new Range(5, 3, 5, 5),
+					text: '5'
+				}
+			],
+			false
+		);
 
 		assert.strictEqual(newEdits.length, 2);
 		assert.strictEqual(newEdits[0].text, '4');
@@ -366,12 +463,7 @@ suite('EditorWebWorker', () => {
 	});
 
 	test('MoreMinimal, issue #15385 newline changes only', function () {
-
-		const model = worker.addModel([
-			'{',
-			'\t"a":1',
-			'}'
-		], '\n');
+		const model = worker.addModel(['{', '\t"a":1', '}'], '\n');
 
 		return worker.$computeMoreMinimalEdits(model.uri.toString(), [{ text: '{\r\n\t"a":1\r\n}', range: new Range(1, 1, 3, 2) }], false).then(edits => {
 			assert.strictEqual(edits.length, 0);
@@ -379,12 +471,7 @@ suite('EditorWebWorker', () => {
 	});
 
 	test('MoreMinimal, issue #15385 newline changes and other', function () {
-
-		const model = worker.addModel([
-			'{',
-			'\t"a":1',
-			'}'
-		], '\n');
+		const model = worker.addModel(['{', '\t"a":1', '}'], '\n');
 
 		return worker.$computeMoreMinimalEdits(model.uri.toString(), [{ text: '{\r\n\t"b":1\r\n}', range: new Range(1, 1, 3, 2) }], false).then(edits => {
 			assert.strictEqual(edits.length, 1);
@@ -395,11 +482,10 @@ suite('EditorWebWorker', () => {
 	});
 
 	test('MoreMinimal, issue #15385 newline changes and other 2/2', function () {
-
 		const model = worker.addModel([
-			'package main',	// 1
-			'func foo() {',	// 2
-			'}'				// 3
+			'package main', // 1
+			'func foo() {', // 2
+			'}' // 3
 		]);
 
 		return worker.$computeMoreMinimalEdits(model.uri.toString(), [{ text: '\n', range: new Range(3, 2, 4, 1000) }], false).then(edits => {
@@ -414,10 +500,16 @@ suite('EditorWebWorker', () => {
 		const original = '𫚭齅5龯蝌䶱aＺr灋㊣珸琱璳AbD龪龫藏㒱㓥㓹3UxヅЁЖa偓兘㎜𫟹';
 		const modified = '㈢鿃2磷𬸚﹢㘥怐ND䶮ёㄆホ鿃龬鿍a6纷冬督㊣㈱㔾㖏㕽內冚7畫皗Э𫔍';
 		const workerModel = worker.addModel([original]);
-		const edits = await worker.$computeMoreMinimalEdits(workerModel.uri.toString(), [{
-			text: modified,
-			range: new Range(1, 1, 1, original.length + 1)
-		}], false);
+		const edits = await worker.$computeMoreMinimalEdits(
+			workerModel.uri.toString(),
+			[
+				{
+					text: modified,
+					range: new Range(1, 1, 1, original.length + 1)
+				}
+			],
+			false
+		);
 		const textModel = store.add(createTextModel(original));
 
 		textModel.applyEdits(edits);
@@ -429,82 +521,115 @@ suite('EditorWebWorker', () => {
 		const original = 'aX\uD83Dy';
 		const modified = 'bX😀y';
 		const workerModel = worker.addModel([original]);
-		const edits = await worker.$computeMoreMinimalEdits(workerModel.uri.toString(), [{
-			text: modified,
-			range: new Range(1, 1, 1, original.length + 1)
-		}], false);
+		const edits = await worker.$computeMoreMinimalEdits(
+			workerModel.uri.toString(),
+			[
+				{
+					text: modified,
+					range: new Range(1, 1, 1, original.length + 1)
+				}
+			],
+			false
+		);
 		const textModel = store.add(createTextModel(original));
 
 		textModel.applyEdits(edits);
 
-		assert.deepStrictEqual({
-			edits,
-			value: textModel.getValue(),
-		}, {
-			edits: [{
-				text: modified,
-				range: new Range(1, 1, 1, original.length + 1),
-			}],
-			value: modified,
-		});
+		assert.deepStrictEqual(
+			{
+				edits,
+				value: textModel.getValue()
+			},
+			{
+				edits: [
+					{
+						text: modified,
+						range: new Range(1, 1, 1, original.length + 1)
+					}
+				],
+				value: modified
+			}
+		);
 	});
 
 	test('MoreMinimal can delete an unpaired high surrogate at the end of a line', async () => {
 		const original = 'AB\uD83D';
 		const modified = 'AB';
 		const workerModel = worker.addModel([original]);
-		const edits = await worker.$computeMoreMinimalEdits(workerModel.uri.toString(), [{
-			text: modified,
-			range: new Range(1, 1, 1, original.length + 1)
-		}], false);
+		const edits = await worker.$computeMoreMinimalEdits(
+			workerModel.uri.toString(),
+			[
+				{
+					text: modified,
+					range: new Range(1, 1, 1, original.length + 1)
+				}
+			],
+			false
+		);
 		const textModel = store.add(createTextModel(original));
 
 		textModel.applyEdits(edits);
 
-		assert.deepStrictEqual({
-			edits,
-			value: textModel.getValue(),
-		}, {
-			edits: [{
-				text: '',
-				range: { startLineNumber: 1, startColumn: 3, endLineNumber: 1, endColumn: 4 },
-			}],
-			value: modified,
-		});
+		assert.deepStrictEqual(
+			{
+				edits,
+				value: textModel.getValue()
+			},
+			{
+				edits: [
+					{
+						text: '',
+						range: { startLineNumber: 1, startColumn: 3, endLineNumber: 1, endColumn: 4 }
+					}
+				],
+				value: modified
+			}
+		);
 	});
 
 	test('MoreMinimal falls back when inserting after an unpaired high surrogate at the end of a line', async () => {
 		const original = 'AB\uD83D';
 		const modified = 'AB\uD83DX';
 		const workerModel = worker.addModel([original]);
-		const edits = await worker.$computeMoreMinimalEdits(workerModel.uri.toString(), [{
-			text: modified,
-			range: new Range(1, 1, 1, original.length + 1)
-		}], false);
+		const edits = await worker.$computeMoreMinimalEdits(
+			workerModel.uri.toString(),
+			[
+				{
+					text: modified,
+					range: new Range(1, 1, 1, original.length + 1)
+				}
+			],
+			false
+		);
 		const textModel = store.add(createTextModel(original));
 
 		textModel.applyEdits(edits);
 
-		assert.deepStrictEqual({
-			edits,
-			value: textModel.getValue(),
-		}, {
-			edits: [{
-				text: modified,
-				range: new Range(1, 1, 1, original.length + 1),
-			}],
-			value: modified,
-		});
+		assert.deepStrictEqual(
+			{
+				edits,
+				value: textModel.getValue()
+			},
+			{
+				edits: [
+					{
+						text: modified,
+						range: new Range(1, 1, 1, original.length + 1)
+					}
+				],
+				value: modified
+			}
+		);
 	});
 
 	async function testEdits(lines: string[], edits: TextEdit[]): Promise<unknown> {
 		const model = worker.addModel(lines);
 
-		const smallerEdits = await worker.$computeHumanReadableDiff(
-			model.uri.toString(),
-			edits,
-			{ ignoreTrimWhitespace: false, maxComputationTimeMs: 0, computeMoves: false }
-		);
+		const smallerEdits = await worker.$computeHumanReadableDiff(model.uri.toString(), edits, {
+			ignoreTrimWhitespace: false,
+			maxComputationTimeMs: 0,
+			computeMoves: false
+		});
 
 		const t1 = applyEdits(model.getValue(), edits);
 		const t2 = applyEdits(model.getValue(), smallerEdits);
@@ -513,96 +638,101 @@ suite('EditorWebWorker', () => {
 		return smallerEdits.map(e => ({ range: Range.lift(e.range).toString(), text: e.text }));
 	}
 
-
 	test('computeHumanReadableDiff 1', async () => {
 		assert.deepStrictEqual(
 			await testEdits(
+				['function test() {}'],
 				[
-					'function test() {}'
-				],
-				[{
-					text: '\n/** Some Comment */\n',
-					range: new Range(1, 1, 1, 1)
-				}]),
-			([{ range: '[1,1 -> 1,1]', text: '\n/** Some Comment */\n' }])
+					{
+						text: '\n/** Some Comment */\n',
+						range: new Range(1, 1, 1, 1)
+					}
+				]
+			),
+			[{ range: '[1,1 -> 1,1]', text: '\n/** Some Comment */\n' }]
 		);
 	});
 
 	test('computeHumanReadableDiff 2', async () => {
 		assert.deepStrictEqual(
 			await testEdits(
+				['function test() {}'],
 				[
-					'function test() {}'
-				],
-				[{
-					text: 'function test(myParam: number) { console.log(myParam); }',
-					range: new Range(1, 1, 1, Number.MAX_SAFE_INTEGER)
-				}]),
-			([{ range: '[1,15 -> 1,15]', text: 'myParam: number' }, { range: '[1,18 -> 1,18]', text: ' console.log(myParam); ' }])
+					{
+						text: 'function test(myParam: number) { console.log(myParam); }',
+						range: new Range(1, 1, 1, Number.MAX_SAFE_INTEGER)
+					}
+				]
+			),
+			[
+				{ range: '[1,15 -> 1,15]', text: 'myParam: number' },
+				{ range: '[1,18 -> 1,18]', text: ' console.log(myParam); ' }
+			]
 		);
 	});
 
 	test('computeHumanReadableDiff 3', async () => {
 		assert.deepStrictEqual(
 			await testEdits(
+				['', '', '', ''],
 				[
-					'',
-					'',
-					'',
-					''
-				],
-				[{
-					text: 'function test(myParam: number) { console.log(myParam); }\n\n',
-					range: new Range(2, 1, 3, 20)
-				}]),
-			([{ range: '[2,1 -> 2,1]', text: 'function test(myParam: number) { console.log(myParam); }\n' }])
+					{
+						text: 'function test(myParam: number) { console.log(myParam); }\n\n',
+						range: new Range(2, 1, 3, 20)
+					}
+				]
+			),
+			[{ range: '[2,1 -> 2,1]', text: 'function test(myParam: number) { console.log(myParam); }\n' }]
 		);
 	});
 
 	test('computeHumanReadableDiff 4', async () => {
 		assert.deepStrictEqual(
 			await testEdits(
+				['function algorithm() {}'],
 				[
-					'function algorithm() {}',
-				],
-				[{
-					text: 'function alm() {}',
-					range: new Range(1, 1, 1, Number.MAX_SAFE_INTEGER)
-				}]),
-			([{ range: '[1,10 -> 1,19]', text: 'alm' }])
+					{
+						text: 'function alm() {}',
+						range: new Range(1, 1, 1, Number.MAX_SAFE_INTEGER)
+					}
+				]
+			),
+			[{ range: '[1,10 -> 1,19]', text: 'alm' }]
 		);
 	});
 
 	test('[Bug] Getting Message "Overlapping ranges are not allowed" and nothing happens with Inline-Chat ', async function () {
-		await testEdits(('const API = require(\'../src/api\');\n\ndescribe(\'API\', () => {\n  let api;\n  let database;\n\n  beforeAll(() => {\n    database = {\n      getAllBooks: jest.fn(),\n      getBooksByAuthor: jest.fn(),\n      getBooksByTitle: jest.fn(),\n    };\n    api = new API(database);\n  });\n\n  describe(\'GET /books\', () => {\n    it(\'should return all books\', async () => {\n      const mockBooks = [{ title: \'Book 1\' }, { title: \'Book 2\' }];\n      database.getAllBooks.mockResolvedValue(mockBooks);\n\n      const req = {};\n      const res = {\n        json: jest.fn(),\n      };\n\n      await api.register({\n        get: (path, handler) => {\n          if (path === \'/books\') {\n            handler(req, res);\n          }\n        },\n      });\n\n      expect(database.getAllBooks).toHaveBeenCalled();\n      expect(res.json).toHaveBeenCalledWith(mockBooks);\n    });\n  });\n\n  describe(\'GET /books/author/:author\', () => {\n    it(\'should return books by author\', async () => {\n      const mockAuthor = \'John Doe\';\n      const mockBooks = [{ title: \'Book 1\', author: mockAuthor }, { title: \'Book 2\', author: mockAuthor }];\n      database.getBooksByAuthor.mockResolvedValue(mockBooks);\n\n      const req = {\n        params: {\n          author: mockAuthor,\n        },\n      };\n      const res = {\n        json: jest.fn(),\n      };\n\n      await api.register({\n        get: (path, handler) => {\n          if (path === `/books/author/${mockAuthor}`) {\n            handler(req, res);\n          }\n        },\n      });\n\n      expect(database.getBooksByAuthor).toHaveBeenCalledWith(mockAuthor);\n      expect(res.json).toHaveBeenCalledWith(mockBooks);\n    });\n  });\n\n  describe(\'GET /books/title/:title\', () => {\n    it(\'should return books by title\', async () => {\n      const mockTitle = \'Book 1\';\n      const mockBooks = [{ title: mockTitle, author: \'John Doe\' }];\n      database.getBooksByTitle.mockResolvedValue(mockBooks);\n\n      const req = {\n        params: {\n          title: mockTitle,\n        },\n      };\n      const res = {\n        json: jest.fn(),\n      };\n\n      await api.register({\n        get: (path, handler) => {\n          if (path === `/books/title/${mockTitle}`) {\n            handler(req, res);\n          }\n        },\n      });\n\n      expect(database.getBooksByTitle).toHaveBeenCalledWith(mockTitle);\n      expect(res.json).toHaveBeenCalledWith(mockBooks);\n    });\n  });\n});\n').split('\n'),
-			[{
-				range: { startLineNumber: 1, startColumn: 1, endLineNumber: 96, endColumn: 1 },
-				text: `const request = require('supertest');\nconst API = require('../src/api');\n\ndescribe('API', () => {\n  let api;\n  let database;\n\n  beforeAll(() => {\n    database = {\n      getAllBooks: jest.fn(),\n      getBooksByAuthor: jest.fn(),\n      getBooksByTitle: jest.fn(),\n    };\n    api = new API(database);\n  });\n\n  describe('GET /books', () => {\n    it('should return all books', async () => {\n      const mockBooks = [{ title: 'Book 1' }, { title: 'Book 2' }];\n      database.getAllBooks.mockResolvedValue(mockBooks);\n\n      const response = await request(api.app).get('/books');\n\n      expect(database.getAllBooks).toHaveBeenCalled();\n      expect(response.status).toBe(200);\n      expect(response.body).toEqual(mockBooks);\n    });\n  });\n\n  describe('GET /books/author/:author', () => {\n    it('should return books by author', async () => {\n      const mockAuthor = 'John Doe';\n      const mockBooks = [{ title: 'Book 1', author: mockAuthor }, { title: 'Book 2', author: mockAuthor }];\n      database.getBooksByAuthor.mockResolvedValue(mockBooks);\n\n      const response = await request(api.app).get(\`/books/author/\${mockAuthor}\`);\n\n      expect(database.getBooksByAuthor).toHaveBeenCalledWith(mockAuthor);\n      expect(response.status).toBe(200);\n      expect(response.body).toEqual(mockBooks);\n    });\n  });\n\n  describe('GET /books/title/:title', () => {\n    it('should return books by title', async () => {\n      const mockTitle = 'Book 1';\n      const mockBooks = [{ title: mockTitle, author: 'John Doe' }];\n      database.getBooksByTitle.mockResolvedValue(mockBooks);\n\n      const response = await request(api.app).get(\`/books/title/\${mockTitle}\`);\n\n      expect(database.getBooksByTitle).toHaveBeenCalledWith(mockTitle);\n      expect(response.status).toBe(200);\n      expect(response.body).toEqual(mockBooks);\n    });\n  });\n});\n`,
-			}]
+		await testEdits(
+			`const API = require('../src/api');\n\ndescribe('API', () => {\n  let api;\n  let database;\n\n  beforeAll(() => {\n    database = {\n      getAllBooks: jest.fn(),\n      getBooksByAuthor: jest.fn(),\n      getBooksByTitle: jest.fn(),\n    };\n    api = new API(database);\n  });\n\n  describe('GET /books', () => {\n    it('should return all books', async () => {\n      const mockBooks = [{ title: 'Book 1' }, { title: 'Book 2' }];\n      database.getAllBooks.mockResolvedValue(mockBooks);\n\n      const req = {};\n      const res = {\n        json: jest.fn(),\n      };\n\n      await api.register({\n        get: (path, handler) => {\n          if (path === '/books') {\n            handler(req, res);\n          }\n        },\n      });\n\n      expect(database.getAllBooks).toHaveBeenCalled();\n      expect(res.json).toHaveBeenCalledWith(mockBooks);\n    });\n  });\n\n  describe('GET /books/author/:author', () => {\n    it('should return books by author', async () => {\n      const mockAuthor = 'John Doe';\n      const mockBooks = [{ title: 'Book 1', author: mockAuthor }, { title: 'Book 2', author: mockAuthor }];\n      database.getBooksByAuthor.mockResolvedValue(mockBooks);\n\n      const req = {\n        params: {\n          author: mockAuthor,\n        },\n      };\n      const res = {\n        json: jest.fn(),\n      };\n\n      await api.register({\n        get: (path, handler) => {\n          if (path === \`/books/author/\${mockAuthor}\`) {\n            handler(req, res);\n          }\n        },\n      });\n\n      expect(database.getBooksByAuthor).toHaveBeenCalledWith(mockAuthor);\n      expect(res.json).toHaveBeenCalledWith(mockBooks);\n    });\n  });\n\n  describe('GET /books/title/:title', () => {\n    it('should return books by title', async () => {\n      const mockTitle = 'Book 1';\n      const mockBooks = [{ title: mockTitle, author: 'John Doe' }];\n      database.getBooksByTitle.mockResolvedValue(mockBooks);\n\n      const req = {\n        params: {\n          title: mockTitle,\n        },\n      };\n      const res = {\n        json: jest.fn(),\n      };\n\n      await api.register({\n        get: (path, handler) => {\n          if (path === \`/books/title/\${mockTitle}\`) {\n            handler(req, res);\n          }\n        },\n      });\n\n      expect(database.getBooksByTitle).toHaveBeenCalledWith(mockTitle);\n      expect(res.json).toHaveBeenCalledWith(mockBooks);\n    });\n  });\n});\n`.split(
+				'\n'
+			),
+			[
+				{
+					range: { startLineNumber: 1, startColumn: 1, endLineNumber: 96, endColumn: 1 },
+					text: `const request = require('supertest');\nconst API = require('../src/api');\n\ndescribe('API', () => {\n  let api;\n  let database;\n\n  beforeAll(() => {\n    database = {\n      getAllBooks: jest.fn(),\n      getBooksByAuthor: jest.fn(),\n      getBooksByTitle: jest.fn(),\n    };\n    api = new API(database);\n  });\n\n  describe('GET /books', () => {\n    it('should return all books', async () => {\n      const mockBooks = [{ title: 'Book 1' }, { title: 'Book 2' }];\n      database.getAllBooks.mockResolvedValue(mockBooks);\n\n      const response = await request(api.app).get('/books');\n\n      expect(database.getAllBooks).toHaveBeenCalled();\n      expect(response.status).toBe(200);\n      expect(response.body).toEqual(mockBooks);\n    });\n  });\n\n  describe('GET /books/author/:author', () => {\n    it('should return books by author', async () => {\n      const mockAuthor = 'John Doe';\n      const mockBooks = [{ title: 'Book 1', author: mockAuthor }, { title: 'Book 2', author: mockAuthor }];\n      database.getBooksByAuthor.mockResolvedValue(mockBooks);\n\n      const response = await request(api.app).get(\`/books/author/\${mockAuthor}\`);\n\n      expect(database.getBooksByAuthor).toHaveBeenCalledWith(mockAuthor);\n      expect(response.status).toBe(200);\n      expect(response.body).toEqual(mockBooks);\n    });\n  });\n\n  describe('GET /books/title/:title', () => {\n    it('should return books by title', async () => {\n      const mockTitle = 'Book 1';\n      const mockBooks = [{ title: mockTitle, author: 'John Doe' }];\n      database.getBooksByTitle.mockResolvedValue(mockBooks);\n\n      const response = await request(api.app).get(\`/books/title/\${mockTitle}\`);\n\n      expect(database.getBooksByTitle).toHaveBeenCalledWith(mockTitle);\n      expect(response.status).toBe(200);\n      expect(response.body).toEqual(mockBooks);\n    });\n  });\n});\n`
+				}
+			]
 		);
 	});
 
 	test('ICommonModel#getValueInRange, issue #17424', function () {
-
 		const model = worker.addModel([
-			'package main',	// 1
-			'func foo() {',	// 2
-			'}'				// 3
+			'package main', // 1
+			'func foo() {', // 2
+			'}' // 3
 		]);
 
 		const value = model.getValueInRange({ startLineNumber: 3, startColumn: 1, endLineNumber: 4, endColumn: 1 });
 		assert.strictEqual(value, '}');
 	});
 
-
 	test('textualSuggest, issue #17785', function () {
-
 		const model = worker.addModel([
-			'foobar',	// 1
-			'f f'	// 2
+			'foobar', // 1
+			'f f' // 2
 		]);
 
-		return worker.$textualSuggest([model.uri.toString()], 'f', '[a-z]+', 'img').then((result) => {
+		return worker.$textualSuggest([model.uri.toString()], 'f', '[a-z]+', 'img').then(result => {
 			if (!result) {
 				assert.ok(false);
 			}
@@ -613,10 +743,9 @@ suite('EditorWebWorker', () => {
 	});
 
 	test('get words via iterator, issue #46930', function () {
-
 		const model = worker.addModel([
-			'one line',	// 1
-			'two line',	// 2
+			'one line', // 1
+			'two line', // 2
 			'',
 			'past empty',
 			'single',
@@ -624,7 +753,7 @@ suite('EditorWebWorker', () => {
 			'and now we are done'
 		]);
 
-		const words: string[] = [...model.words(/[a-z]+/img)];
+		const words: string[] = [...model.words(/[a-z]+/gim)];
 
 		assert.deepStrictEqual(words, ['one', 'line', 'two', 'line', 'past', 'empty', 'single', 'and', 'now', 'we', 'are', 'done']);
 	});
@@ -634,11 +763,11 @@ function applyEdits(text: string, edits: { range: IRange; text: string }[]): str
 	const transformer = new PositionOffsetTransformer(text);
 	const offsetEdits = edits.map(e => {
 		const range = Range.lift(e.range);
-		return ({
+		return {
 			startOffset: transformer.getOffset(range.getStartPosition()),
 			endOffset: transformer.getOffset(range.getEndPosition()),
 			text: e.text
-		});
+		};
 	});
 
 	offsetEdits.sort((a, b) => b.startOffset - a.startOffset);
@@ -665,7 +794,8 @@ class PositionOffsetTransformer {
 	}
 
 	getOffset(position: Position): number {
-		const maxLineOffset = position.lineNumber >= this.lineStartOffsetByLineIdx.length ? this.text.length : (this.lineStartOffsetByLineIdx[position.lineNumber] - 1);
+		const maxLineOffset =
+			position.lineNumber >= this.lineStartOffsetByLineIdx.length ? this.text.length : this.lineStartOffsetByLineIdx[position.lineNumber] - 1;
 		return Math.min(this.lineStartOffsetByLineIdx[position.lineNumber - 1] + position.column - 1, maxLineOffset);
 	}
 }

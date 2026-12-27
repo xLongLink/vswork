@@ -19,7 +19,6 @@ export function getVerticalScrollbar(element: HTMLElement): VerticalScrollbar | 
 }
 
 export class VerticalScrollbar extends AbstractScrollbar {
-
 	private visibility: ScrollbarVisibility;
 	private readonly topArrow: ScrollbarArrow | undefined;
 	private readonly bottomArrow: ScrollbarArrow | undefined;
@@ -31,8 +30,8 @@ export class VerticalScrollbar extends AbstractScrollbar {
 			lazyRender: options.lazyRender,
 			host: host,
 			scrollbarState: new ScrollbarState(
-				(options.verticalHasArrows ? options.arrowSize : 0),
-				(options.vertical === ScrollbarVisibility.Hidden ? 0 : options.verticalScrollbarSize),
+				options.verticalHasArrows ? options.arrowSize : 0,
+				options.vertical === ScrollbarVisibility.Hidden ? 0 : options.verticalScrollbarSize,
 				// give priority to vertical scroll bar over horizontal and let it scroll all the way to the bottom
 				0,
 				scrollDimensions.height,
@@ -62,7 +61,7 @@ export class VerticalScrollbar extends AbstractScrollbar {
 				right: undefined,
 				bgWidth: options.verticalScrollbarSize,
 				bgHeight: options.arrowSize,
-				onActivate: () => this._host.onMouseWheel(new StandardWheelEvent(null, 0, 1)),
+				onActivate: () => this._host.onMouseWheel(new StandardWheelEvent(null, 0, 1))
 			});
 
 			this.bottomArrow = this._createArrow({
@@ -74,7 +73,7 @@ export class VerticalScrollbar extends AbstractScrollbar {
 				right: undefined,
 				bgWidth: options.verticalScrollbarSize,
 				bgHeight: options.arrowSize,
-				onActivate: () => this._host.onMouseWheel(new StandardWheelEvent(null, 0, -1)),
+				onActivate: () => this._host.onMouseWheel(new StandardWheelEvent(null, 0, -1))
 			});
 		}
 

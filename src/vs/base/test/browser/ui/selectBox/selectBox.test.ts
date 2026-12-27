@@ -11,7 +11,6 @@ import { Disposable, IDisposable, MutableDisposable, toDisposable } from '../../
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 class TestContextViewProvider extends Disposable implements IContextViewProvider {
-
 	readonly container = document.createElement('div');
 
 	private readonly view = this._register(new MutableDisposable<IDisposable>());
@@ -60,17 +59,19 @@ suite('SelectBoxList', () => {
 		{ name: 'flips above when space below is limited', anchorPosition: undefined, top: 'calc(100% - 100px)', count: 10, expected: AnchorPosition.ABOVE },
 		{ name: 'flips below when space above is limited', anchorPosition: AnchorPosition.ABOVE, top: '30px', count: 10, expected: AnchorPosition.BELOW },
 		{ name: 'stays above when a short list fits', anchorPosition: AnchorPosition.ABOVE, top: '30px', count: 1, expected: AnchorPosition.ABOVE },
-		{ name: 'stays below when a short list fits', anchorPosition: undefined, top: 'calc(100% - 100px)', count: 1, expected: AnchorPosition.BELOW },
+		{ name: 'stays below when a short list fits', anchorPosition: undefined, top: 'calc(100% - 100px)', count: 1, expected: AnchorPosition.BELOW }
 	]) {
 		test(name, () => {
 			const contextViewProvider = disposables.add(new TestContextViewProvider());
-			const selectBox = disposables.add(new SelectBoxList(
-				Array.from({ length: count }, (_, index) => ({ text: `Option ${index}` })),
-				0,
-				contextViewProvider,
-				unthemedSelectBoxStyles,
-				{ anchorPosition },
-			));
+			const selectBox = disposables.add(
+				new SelectBoxList(
+					Array.from({ length: count }, (_, index) => ({ text: `Option ${index}` })),
+					0,
+					contextViewProvider,
+					unthemedSelectBoxStyles,
+					{ anchorPosition }
+				)
+			);
 			const container = document.createElement('div');
 			container.style.position = 'fixed';
 			container.style.top = top;
@@ -85,19 +86,24 @@ suite('SelectBoxList', () => {
 			const closed = {
 				expanded: select.getAttribute('aria-expanded'),
 				focused: document.activeElement === select,
-				selected: select.selectedIndex,
+				selected: select.selectedIndex
 			};
 			container.style.top = '50%';
 			select.click();
-			assert.deepStrictEqual({
-				initialPosition, expanded, closed,
-				reopenedPosition: contextViewProvider.anchorPosition,
-			}, {
-				initialPosition: expected,
-				expanded: 'true',
-				closed: { expanded: 'false', focused: true, selected: 0 },
-				reopenedPosition: anchorPosition ?? AnchorPosition.BELOW,
-			});
+			assert.deepStrictEqual(
+				{
+					initialPosition,
+					expanded,
+					closed,
+					reopenedPosition: contextViewProvider.anchorPosition
+				},
+				{
+					initialPosition: expected,
+					expanded: 'true',
+					closed: { expanded: 'false', focused: true, selected: 0 },
+					reopenedPosition: anchorPosition ?? AnchorPosition.BELOW
+				}
+			);
 		});
 	}
 
@@ -105,16 +111,12 @@ suite('SelectBoxList', () => {
 		const options: ISelectOptionItem[] = [
 			{ text: 'Pick an option', isDisabled: true },
 			{ text: 'None', description: 'Do not show external sessions.' },
-			{ text: 'All', description: 'Show all external sessions.' },
+			{ text: 'All', description: 'Show all external sessions.' }
 		];
 		const contextViewProvider = disposables.add(new TestContextViewProvider());
-		const selectBox = disposables.add(new SelectBoxList(
-			options,
-			0,
-			contextViewProvider,
-			unthemedSelectBoxStyles,
-			{ hideDisabledOptions: true, showOptionDescriptionHovers: true }
-		));
+		const selectBox = disposables.add(
+			new SelectBoxList(options, 0, contextViewProvider, unthemedSelectBoxStyles, { hideDisabledOptions: true, showOptionDescriptionHovers: true })
+		);
 		const container = document.createElement('div');
 		container.style.position = 'absolute';
 		container.style.top = '100px';
@@ -128,26 +130,57 @@ suite('SelectBoxList', () => {
 		const detailsDisplay = contextViewProvider.container.querySelector<HTMLElement>('.select-box-details-pane')?.style.display;
 		container.querySelector('select')?.click();
 
-		assert.deepStrictEqual({
-			closedText,
-			openText,
-			optionTexts,
-			detailsDisplay,
-			cancelledText: container.querySelector('select')?.selectedOptions[0]?.text,
-		}, {
-			closedText: 'Pick an option',
-			openText: 'None',
-			optionTexts: ['None', 'All'],
-			detailsDisplay: 'none',
-			cancelledText: 'Pick an option',
-		});
+		assert.deepStrictEqual(
+			{
+				closedText,
+				openText,
+				optionTexts,
+				detailsDisplay,
+				cancelledText: container.querySelector('select')?.selectedOptions[0]?.text
+			},
+			{
+				closedText: 'Pick an option',
+				openText: 'None',
+				optionTexts: ['None', 'All'],
+				detailsDisplay: 'none',
+				cancelledText: 'Pick an option'
+			}
+		);
 	});
 
 	for (const { name, top, anchorPosition, count, expectedHeight, expectedPosition } of [
-		{ name: 'caps upward lists at six options', top: '50%', anchorPosition: AnchorPosition.ABOVE, count: 96, expectedHeight: 132, expectedPosition: AnchorPosition.ABOVE },
-		{ name: 'caps downward lists at six options', top: '50%', anchorPosition: AnchorPosition.BELOW, count: 96, expectedHeight: 132, expectedPosition: AnchorPosition.BELOW },
-		{ name: 'keeps the cap when falling back within the viewport', top: '30px', anchorPosition: AnchorPosition.ABOVE, count: 96, expectedHeight: 132, expectedPosition: AnchorPosition.BELOW },
-		{ name: 'does not pad short lists to the cap', top: '50%', anchorPosition: AnchorPosition.ABOVE, count: 4, expectedHeight: 88, expectedPosition: AnchorPosition.ABOVE },
+		{
+			name: 'caps upward lists at six options',
+			top: '50%',
+			anchorPosition: AnchorPosition.ABOVE,
+			count: 96,
+			expectedHeight: 132,
+			expectedPosition: AnchorPosition.ABOVE
+		},
+		{
+			name: 'caps downward lists at six options',
+			top: '50%',
+			anchorPosition: AnchorPosition.BELOW,
+			count: 96,
+			expectedHeight: 132,
+			expectedPosition: AnchorPosition.BELOW
+		},
+		{
+			name: 'keeps the cap when falling back within the viewport',
+			top: '30px',
+			anchorPosition: AnchorPosition.ABOVE,
+			count: 96,
+			expectedHeight: 132,
+			expectedPosition: AnchorPosition.BELOW
+		},
+		{
+			name: 'does not pad short lists to the cap',
+			top: '50%',
+			anchorPosition: AnchorPosition.ABOVE,
+			count: 4,
+			expectedHeight: 88,
+			expectedPosition: AnchorPosition.ABOVE
+		}
 	]) {
 		test(name, () => {
 			const contextViewProvider = disposables.add(new TestContextViewProvider());
@@ -155,13 +188,15 @@ suite('SelectBoxList', () => {
 			container.style.cssText = `position: fixed; top: ${top}; width: 150px;`;
 			document.body.appendChild(container);
 			disposables.add(toDisposable(() => container.remove()));
-			const selectBox = disposables.add(new SelectBoxList(
-				Array.from({ length: count }, (_, index) => ({ text: `Option ${index}` })),
-				0,
-				contextViewProvider,
-				unthemedSelectBoxStyles,
-				{ anchorPosition, maxVisibleOptions: 6 },
-			));
+			const selectBox = disposables.add(
+				new SelectBoxList(
+					Array.from({ length: count }, (_, index) => ({ text: `Option ${index}` })),
+					0,
+					contextViewProvider,
+					unthemedSelectBoxStyles,
+					{ anchorPosition, maxVisibleOptions: 6 }
+				)
+			);
 			selectBox.render(container);
 			const select = container.querySelector('select')!;
 			select.click();
@@ -175,31 +210,32 @@ suite('SelectBoxList', () => {
 			const listBounds = list.getBoundingClientRect();
 			const lastOptionVisible = rowBounds.top >= listBounds.top && rowBounds.bottom <= listBounds.bottom;
 			list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
-			assert.deepStrictEqual({
-				position, sizes, lastOptionVisible,
-				selected: select.selectedIndex,
-				expanded: select.getAttribute('aria-expanded'),
-				focused: document.activeElement === select,
-			}, {
-				position: expectedPosition,
-				sizes: { list: expectedHeight, popup: expectedHeight },
-				lastOptionVisible: true,
-				selected: count - 1,
-				expanded: 'false',
-				focused: true,
-			});
+			assert.deepStrictEqual(
+				{
+					position,
+					sizes,
+					lastOptionVisible,
+					selected: select.selectedIndex,
+					expanded: select.getAttribute('aria-expanded'),
+					focused: document.activeElement === select
+				},
+				{
+					position: expectedPosition,
+					sizes: { list: expectedHeight, popup: expectedHeight },
+					lastOptionVisible: true,
+					selected: count - 1,
+					expanded: 'false',
+					focused: true
+				}
+			);
 		});
 	}
 
 	test('passes the requested context view layer to the dropdown', () => {
 		const contextViewProvider = disposables.add(new TestContextViewProvider());
-		const selectBox = disposables.add(new SelectBoxList(
-			[{ text: 'One' }, { text: 'Two' }],
-			0,
-			contextViewProvider,
-			unthemedSelectBoxStyles,
-			{ contextViewLayer: 1 }
-		));
+		const selectBox = disposables.add(
+			new SelectBoxList([{ text: 'One' }, { text: 'Two' }], 0, contextViewProvider, unthemedSelectBoxStyles, { contextViewLayer: 1 })
+		);
 		const container = document.createElement('div');
 		document.body.appendChild(container);
 		disposables.add(toDisposable(() => container.remove()));

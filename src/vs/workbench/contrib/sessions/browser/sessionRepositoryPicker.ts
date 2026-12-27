@@ -11,5 +11,8 @@ export const ISessionRepositoryPicker = createDecorator<ISessionRepositoryPicker
 /** Entry-selected UI for starting a session; callers own authentication and repository validation. */
 export interface ISessionRepositoryPicker {
 	readonly _serviceBrand: undefined;
-	pickRepository(getRepositories: (query: string, token: CancellationToken) => Promise<readonly string[]>, token: CancellationToken): Promise<string | undefined>;
+	pickRepository(
+		getRepositories: (query: string, token: CancellationToken) => Promise<readonly string[]>,
+		token: CancellationToken
+	): Promise<string | undefined>;
 }

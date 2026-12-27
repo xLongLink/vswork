@@ -48,7 +48,13 @@ import { IAgentSource, PromptsStorage } from '../../../../common/promptSyntax/se
 
 suite('ModePickerActionItem Add Context', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
-	const custom: IChatMode = { ...ChatMode.Agent, id: 'custom-host:/agent', isBuiltin: false, name: constObservable('Custom'), label: constObservable('Custom') };
+	const custom: IChatMode = {
+		...ChatMode.Agent,
+		id: 'custom-host:/agent',
+		isBuiltin: false,
+		name: constObservable('Custom'),
+		label: constObservable('Custom')
+	};
 
 	function createPicker(enabled: boolean, supportsAttachContext = true, customModes: readonly IChatMode[] = [custom]) {
 		const configuration = new TestConfigurationService({ [ChatConfiguration.AgentsPickerInAttachContextMenu]: enabled });
@@ -68,7 +74,10 @@ suite('ModePickerActionItem Add Context', () => {
 		instantiation.stub(IChatAgentService, upcastPartial<IChatAgentService>({ getDefaultAgent: () => undefined }));
 		instantiation.stub(IProductService, { ...TestProductService });
 		instantiation.stub(IOpenerService, { ...NullOpenerService });
-		instantiation.stub(IWorkbenchAssignmentService, upcastPartial<IWorkbenchAssignmentService>({ getTreatment: async () => undefined, onDidRefetchAssignments: Event.None }));
+		instantiation.stub(
+			IWorkbenchAssignmentService,
+			upcastPartial<IWorkbenchAssignmentService>({ getTreatment: async () => undefined, onDidRefetchAssignments: Event.None })
+		);
 		const root = append(document.body, $('.agent-picker-toolbar-test'));
 		root.style.width = '500px';
 		store.add(toDisposable(() => root.remove()));
@@ -77,24 +86,34 @@ suite('ModePickerActionItem Add Context', () => {
 		let openedAtAnchor = false;
 		let select: ((label: string, source?: string) => void) | undefined;
 		let shownItems: Pick<IActionListItem<unknown>, 'label' | 'description' | 'ariaDescription'>[] = [];
-		instantiation.stub(IActionWidgetService, upcastPartial<IActionWidgetService>({
-			hide: () => { },
-			show: (_id, _preview, items, delegate, element) => {
-				openedAtAnchor = element === anchor;
-				shownItems = items.map(({ label, description, ariaDescription }) => ({ label, description, ariaDescription }));
-				select = (label, source) => {
-					const selected = items.find(item => item.label === label && (source === undefined || item.description === source));
-					assert.ok(selected?.item);
-					delegate.onSelect(selected.item);
-				};
-			},
-		}));
-		const placement = createAgentPickerInAttachContext({ currentMode: mode, currentChatModes: modes, sessionResource: () => undefined, supportsAttachContext }, configuration, telemetry);
+		instantiation.stub(
+			IActionWidgetService,
+			upcastPartial<IActionWidgetService>({
+				hide: () => {},
+				show: (_id, _preview, items, delegate, element) => {
+					openedAtAnchor = element === anchor;
+					shownItems = items.map(({ label, description, ariaDescription }) => ({ label, description, ariaDescription }));
+					select = (label, source) => {
+						const selected = items.find(item => item.label === label && (source === undefined || item.description === source));
+						assert.ok(selected?.item);
+						delegate.onSelect(selected.item);
+					};
+				}
+			})
+		);
+		const placement = createAgentPickerInAttachContext(
+			{ currentMode: mode, currentChatModes: modes, sessionResource: () => undefined, supportsAttachContext },
+			configuration,
+			telemetry
+		);
 		const menuId = MenuId.for('chatInputPart.agentPicker.test');
 		const descriptor = new OpenModePickerAction().desc;
 		assert.ok(Array.isArray(descriptor.menu));
 		store.add(MenuRegistry.appendMenuItem(menuId, { command: descriptor, when: descriptor.menu[0].when, group: 'navigation', order: 1 }));
-		for (const [id, order] of [['before', 0], ['after', 2]] as const) {
+		for (const [id, order] of [
+			['before', 0],
+			['after', 2]
+		] as const) {
 			store.add(MenuRegistry.appendMenuItem(menuId, { command: { id, title: id }, group: 'navigation', order }));
 		}
 		ChatContextKeys.enabled.bindTo(context).set(true);
@@ -119,46 +138,84 @@ suite('ModePickerActionItem Add Context', () => {
 			overflowPickerWidget: store.add(new MutableDisposable()),
 			attachContextActionViewItem: { element: anchor },
 			focus: () => input.focus(),
-			setChatMode2: (value: IChatMode) => mode.set(value, undefined),
+			setChatMode2: (value: IChatMode) => mode.set(value, undefined)
 		}) as ChatInputPart;
 		store.add(Reflect.get(ChatInputPart.prototype, 'bindAgentPickerPlacement').call(inputPart));
 		const compactStates = new Map([
 			[OpenModePickerAction.ID, observableValue('modeCompact', false)],
 			['before', observableValue('beforeCompact', false)],
-			['after', observableValue('afterCompact', false)],
+			['after', observableValue('afterCompact', false)]
 		]);
 		const responsiveLayout = store.add(new MutableDisposable<ChatInputPickerResponsiveLayout>());
 		let picker: ModePickerActionItem | undefined;
-		const toolbar = store.add(instantiation.createInstance(MenuWorkbenchToolBar, root, menuId, {
-			eventDebounceDelay: 0,
-			responsiveBehavior: { enabled: true, kind: 'last', minItems: 1, actionMinWidth: 22, reserveMinWidth: false, allowOverflow: () => responsiveLayout.value?.areAllItemsCompact() === true },
-			actionViewItemProvider: action => {
-				if (action.id !== OpenModePickerAction.ID || !(action instanceof MenuItemAction)) {
-					return undefined;
+		const toolbar = store.add(
+			instantiation.createInstance(MenuWorkbenchToolBar, root, menuId, {
+				eventDebounceDelay: 0,
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 1,
+					actionMinWidth: 22,
+					reserveMinWidth: false,
+					allowOverflow: () => responsiveLayout.value?.areAllItemsCompact() === true
+				},
+				actionViewItemProvider: action => {
+					if (action.id !== OpenModePickerAction.ID || !(action instanceof MenuItemAction)) {
+						return undefined;
+					}
+					picker = instantiation.createInstance(
+						ModePickerActionItem,
+						action,
+						{ currentMode: mode, currentChatModes: modes, sessionResource: () => undefined, setMode: value => mode.set(value, undefined) },
+						{ compact: compactStates.get(action.id)!, actionContext: { widget } }
+					);
+					Object.assign(inputPart, { modeWidget: picker });
+					return picker;
 				}
-				picker = instantiation.createInstance(ModePickerActionItem, action, { currentMode: mode, currentChatModes: modes, sessionResource: () => undefined, setMode: value => mode.set(value, undefined) }, { compact: compactStates.get(action.id)!, actionContext: { widget } });
-				Object.assign(inputPart, { modeWidget: picker });
-				return picker;
-			},
-		}));
+			})
+		);
 		Object.assign(inputPart, { inputActionsToolbar: toolbar });
 		toolbar.getElement().style.width = '100%';
 		const style = append(root, $('style'));
-		style.textContent = '.agent-picker-toolbar-test .monaco-action-bar .action-item { width:80px; flex:0 0 auto; } .agent-picker-toolbar-test .monaco-action-bar .action-item.compact-picker { width:22px; }';
-		const layout = responsiveLayout.value = new ChatInputPickerResponsiveLayout('test.agentPickerPlacement', toolbar.getElement(), {
+		style.textContent =
+			'.agent-picker-toolbar-test .monaco-action-bar .action-item { width:80px; flex:0 0 auto; } .agent-picker-toolbar-test .monaco-action-bar .action-item.compact-picker { width:22px; }';
+		const layout = (responsiveLayout.value = new ChatInputPickerResponsiveLayout('test.agentPickerPlacement', toolbar.getElement(), {
 			getItems: () => getToolbarPickerResponsiveItems(toolbar, compactStates, undefined, placement.get() ? OpenModePickerAction.ID : undefined),
 			hasOverflow: () => toolbar.hasOverflow(),
-			relayout: () => toolbar.relayout(),
-		});
+			relayout: () => toolbar.relayout()
+		}));
 		const actionIds = () => Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id);
 		const settle = () => retry(async () => assert.strictEqual(actionIds().includes(OpenModePickerAction.ID), !placement.get()), 1, 100);
 		return {
-			inputPart, input, anchor, mode, configuration, telemetry, placement, toolbar, layout, actionIds, settle,
-			get picker() { return picker; },
-			get items() { return shownItems; },
-			open: () => { inputPart.openModePicker(); return openedAtAnchor; },
-			select: (label: string, source?: string) => { assert.ok(select); select(label, source); },
-			narrow: () => { root.style.width = '35px'; layout.layout(); },
+			inputPart,
+			input,
+			anchor,
+			mode,
+			configuration,
+			telemetry,
+			placement,
+			toolbar,
+			layout,
+			actionIds,
+			settle,
+			get picker() {
+				return picker;
+			},
+			get items() {
+				return shownItems;
+			},
+			open: () => {
+				inputPart.openModePicker();
+				return openedAtAnchor;
+			},
+			select: (label: string, source?: string) => {
+				assert.ok(select);
+				select(label, source);
+			},
+			narrow: () => {
+				root.style.width = '35px';
+				layout.layout();
+			}
 		};
 	}
 
@@ -169,27 +226,33 @@ suite('ModePickerActionItem Add Context', () => {
 			name: constObservable(index === 2 ? 'Other' : 'Reviewer'),
 			label: constObservable(index === 2 ? 'Other' : 'Reviewer'),
 			description: constObservable('Reviews changes'),
-			source: { storage: PromptsStorage.local, label: source },
+			source: { storage: PromptsStorage.local, label: source }
 		}));
 		const fixture = createPicker(false, true, modes);
 		fixture.open();
 		const rows = fixture.items.filter(item => item.label === 'Reviewer' || item.label === 'Other');
 		fixture.select('Reviewer', 'Plugin: review-tools');
-		assert.deepStrictEqual({ rows, selected: fixture.mode.get().id }, {
-			rows: [
-				{ label: 'Other', description: undefined, ariaDescription: undefined },
-				{ label: 'Reviewer', description: 'VS Code', ariaDescription: 'VS Code, Reviews changes' },
-				{ label: 'Reviewer', description: 'Plugin: review-tools', ariaDescription: 'Plugin: review-tools, Reviews changes' },
-			],
-			selected: modes[1].id,
-		});
+		assert.deepStrictEqual(
+			{ rows, selected: fixture.mode.get().id },
+			{
+				rows: [
+					{ label: 'Other', description: undefined, ariaDescription: undefined },
+					{ label: 'Reviewer', description: 'VS Code', ariaDescription: 'VS Code, Reviews changes' },
+					{ label: 'Reviewer', description: 'Plugin: review-tools', ariaDescription: 'Plugin: review-tools, Reviews changes' }
+				],
+				selected: modes[1].id
+			}
+		);
 	});
 
 	for (const enabled of [false, true]) {
 		for (const supported of [false, true]) {
 			test(`keeps non-default selections visible with setting ${enabled} and supported host ${supported}`, async () => {
 				const { inputPart, mode, telemetry, actionIds, settle } = createPicker(enabled, supported);
-				const snapshot = () => ({ inToolbar: actionIds().includes(OpenModePickerAction.ID), inAttachContext: inputPart.isAgentPickerInAttachContextMenu });
+				const snapshot = () => ({
+					inToolbar: actionIds().includes(OpenModePickerAction.ID),
+					inAttachContext: inputPart.isAgentPickerInAttachContextMenu
+				});
 				const initial = snapshot();
 				mode.set(custom, undefined);
 				await settle();
@@ -200,13 +263,22 @@ suite('ModePickerActionItem Add Context', () => {
 				await settle();
 				const defaultSelection = snapshot();
 				const hidden = enabled && supported;
-				assert.deepStrictEqual({ initial, customSelection, ask, defaultSelection, triggered: telemetry.triggers.includes(`config.${ChatConfiguration.AgentsPickerInAttachContextMenu}`) }, {
-					initial: { inToolbar: !hidden, inAttachContext: hidden },
-					customSelection: { inToolbar: true, inAttachContext: false },
-					ask: { inToolbar: true, inAttachContext: false },
-					defaultSelection: { inToolbar: !hidden, inAttachContext: hidden },
-					triggered: supported,
-				});
+				assert.deepStrictEqual(
+					{
+						initial,
+						customSelection,
+						ask,
+						defaultSelection,
+						triggered: telemetry.triggers.includes(`config.${ChatConfiguration.AgentsPickerInAttachContextMenu}`)
+					},
+					{
+						initial: { inToolbar: !hidden, inAttachContext: hidden },
+						customSelection: { inToolbar: true, inAttachContext: false },
+						ask: { inToolbar: true, inAttachContext: false },
+						defaultSelection: { inToolbar: !hidden, inAttachContext: hidden },
+						triggered: supported
+					}
+				);
 			});
 		}
 	}
@@ -217,32 +289,46 @@ suite('ModePickerActionItem Add Context', () => {
 		mode.set(custom, undefined);
 		await settle();
 		toolbar.focus(1);
-		assert.deepStrictEqual({
-			action: toolbar.getItemAction(1)?.id,
-			focused: toolbar.getItemElement(1)?.contains(document.activeElement),
-		}, { action: OpenModePickerAction.ID, focused: true });
+		assert.deepStrictEqual(
+			{
+				action: toolbar.getItemAction(1)?.id,
+				focused: toolbar.getItemElement(1)?.contains(document.activeElement)
+			},
+			{ action: OpenModePickerAction.ID, focused: true }
+		);
 		mode.set(ChatMode.Agent, undefined);
 		await settle();
-		assert.deepStrictEqual({ anchored, inAttachContext: inputPart.isAgentPickerInAttachContextMenu, focused: document.activeElement === input }, { anchored: true, inAttachContext: true, focused: true });
+		assert.deepStrictEqual(
+			{ anchored, inAttachContext: inputPart.isAgentPickerInAttachContextMenu, focused: document.activeElement === input },
+			{ anchored: true, inAttachContext: true, focused: true }
+		);
 	});
 
 	test('returns focus to the input when enabling relocation for the focused picker', async () => {
 		const { inputPart, input, configuration, toolbar, settle } = createPicker(false);
 		toolbar.focus(1);
-		assert.deepStrictEqual({
-			action: toolbar.getItemAction(1)?.id,
-			focused: toolbar.getItemElement(1)?.contains(document.activeElement),
-		}, { action: OpenModePickerAction.ID, focused: true });
+		assert.deepStrictEqual(
+			{
+				action: toolbar.getItemAction(1)?.id,
+				focused: toolbar.getItemElement(1)?.contains(document.activeElement)
+			},
+			{ action: OpenModePickerAction.ID, focused: true }
+		);
 		await configuration.setUserConfiguration(ChatConfiguration.AgentsPickerInAttachContextMenu, true);
-		configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-			affectedKeys: new Set([ChatConfiguration.AgentsPickerInAttachContextMenu]),
-			affectsConfiguration: key => key === ChatConfiguration.AgentsPickerInAttachContextMenu,
-		}));
+		configuration.onDidChangeConfigurationEmitter.fire(
+			upcastPartial<IConfigurationChangeEvent>({
+				affectedKeys: new Set([ChatConfiguration.AgentsPickerInAttachContextMenu]),
+				affectsConfiguration: key => key === ChatConfiguration.AgentsPickerInAttachContextMenu
+			})
+		);
 		await settle();
-		assert.deepStrictEqual({
-			inAttachContext: inputPart.isAgentPickerInAttachContextMenu,
-			focused: document.activeElement === input,
-		}, { inAttachContext: true, focused: true });
+		assert.deepStrictEqual(
+			{
+				inAttachContext: inputPart.isAgentPickerInAttachContextMenu,
+				focused: document.activeElement === input
+			},
+			{ inAttachContext: true, focused: true }
+		);
 	});
 
 	test('does not steal focus when relocating an unfocused picker', async () => {
@@ -260,10 +346,13 @@ suite('ModePickerActionItem Add Context', () => {
 		mode.set(custom, undefined);
 		await settle();
 		toolbar.focus(1);
-		assert.deepStrictEqual({
-			action: toolbar.getItemAction(1)?.id,
-			focused: toolbar.getItemElement(1)?.contains(document.activeElement),
-		}, { action: OpenModePickerAction.ID, focused: true });
+		assert.deepStrictEqual(
+			{
+				action: toolbar.getItemAction(1)?.id,
+				focused: toolbar.getItemElement(1)?.contains(document.activeElement)
+			},
+			{ action: OpenModePickerAction.ID, focused: true }
+		);
 		mode.set(ChatMode.Agent, undefined);
 		anchor.focus();
 		await settle();
@@ -275,10 +364,12 @@ suite('ModePickerActionItem Add Context', () => {
 		const visibility = [placement.get()];
 		for (const enabled of [true, false]) {
 			await configuration.setUserConfiguration(ChatConfiguration.AgentsPickerInAttachContextMenu, enabled);
-			configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-				affectedKeys: new Set([ChatConfiguration.AgentsPickerInAttachContextMenu]),
-				affectsConfiguration: key => key === ChatConfiguration.AgentsPickerInAttachContextMenu,
-			}));
+			configuration.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({
+					affectedKeys: new Set([ChatConfiguration.AgentsPickerInAttachContextMenu]),
+					affectsConfiguration: key => key === ChatConfiguration.AgentsPickerInAttachContextMenu
+				})
+			);
 			await settle();
 			visibility.push(placement.get());
 		}
@@ -328,7 +419,7 @@ suite('ModePickerActionItem host Ask', () => {
 		target: Target.Undefined,
 		agentInstructions: { content: '', toolReferences: [] },
 		visibility: { userInvocable: true, agentInvocable: false },
-		enabled: true,
+		enabled: true
 	});
 
 	for (const target of [Target.Undefined, Target.GitHubCopilot]) {
@@ -345,50 +436,70 @@ suite('ModePickerActionItem host Ask', () => {
 				const modes = upcastPartial<IChatModes>({ builtin: [ChatMode.Ask], custom: [ask] });
 				const contextKeyService = store.add(new MockContextKeyService());
 				const commandService = upcastPartial<ICommandService>({});
-				const action = new MenuItemAction({ id: 'test.modePicker', title: 'Mode' }, undefined, undefined, undefined, undefined, contextKeyService, commandService);
+				const action = new MenuItemAction(
+					{ id: 'test.modePicker', title: 'Mode' },
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					contextKeyService,
+					commandService
+				);
 				let shown = false;
 				let selected: IChatMode | undefined;
-				const picker = store.add(new ModePickerActionItem(
-					action,
-					{
-						currentMode: constObservable(ask),
-						currentChatModes: constObservable(modes),
-						sessionResource: () => undefined,
-						customAgentTarget: () => target,
-						setMode: mode => { selected = mode; },
-					},
-					{ compact: constObservable(false) },
-					upcastPartial<IActionWidgetService>({
-						hide: () => { },
-						show: (_id, _preview, items, delegate, _anchor, _container, _actions, accessibilityProvider) => {
-							shown = true;
-							const askItems = items.filter(item => item.label === 'Ask');
-							assert.strictEqual(askItems.length, 1);
-							delegate.onSelect(askItems[0].item!);
-							assert.deepStrictEqual({
-								ask: askItems.map(item => ({ disabled: item.disabled, icon: item.group?.icon, checked: accessibilityProvider?.isChecked?.(item), toolbar: item.toolbarActions?.length })),
-								selected: selected?.id,
-								label: container.querySelector('.action-label')?.ariaLabel,
-								agent: items.find(item => item.label === 'Agent')?.disabled,
-							}, {
-								ask: [{ disabled: false, icon: ChatMode.Ask.icon.get(), checked: true, toolbar: 0 }],
-								selected: ask.id,
-								label: 'Ask',
-								agent: target !== Target.Undefined && policyDisabled ? true : undefined,
-							});
+				const picker = store.add(
+					new ModePickerActionItem(
+						action,
+						{
+							currentMode: constObservable(ask),
+							currentChatModes: constObservable(modes),
+							sessionResource: () => undefined,
+							customAgentTarget: () => target,
+							setMode: mode => {
+								selected = mode;
+							}
 						},
-					}),
-					upcastPartial<IChatAgentService>({ getDefaultAgent: () => undefined }),
-					new MockKeybindingService(),
-					configurationService,
-					contextKeyService,
-					upcastPartial<IMenuService>({ createMenu: () => upcastPartial<IMenu>({ getActions: () => [], dispose: () => { } }) }),
-					commandService,
-					TestProductService,
-					NullTelemetryService,
-					NullOpenerService,
-					upcastPartial<IWorkbenchAssignmentService>({ getTreatment: async () => undefined, onDidRefetchAssignments: Event.None }),
-				));
+						{ compact: constObservable(false) },
+						upcastPartial<IActionWidgetService>({
+							hide: () => {},
+							show: (_id, _preview, items, delegate, _anchor, _container, _actions, accessibilityProvider) => {
+								shown = true;
+								const askItems = items.filter(item => item.label === 'Ask');
+								assert.strictEqual(askItems.length, 1);
+								delegate.onSelect(askItems[0].item!);
+								assert.deepStrictEqual(
+									{
+										ask: askItems.map(item => ({
+											disabled: item.disabled,
+											icon: item.group?.icon,
+											checked: accessibilityProvider?.isChecked?.(item),
+											toolbar: item.toolbarActions?.length
+										})),
+										selected: selected?.id,
+										label: container.querySelector('.action-label')?.ariaLabel,
+										agent: items.find(item => item.label === 'Agent')?.disabled
+									},
+									{
+										ask: [{ disabled: false, icon: ChatMode.Ask.icon.get(), checked: true, toolbar: 0 }],
+										selected: ask.id,
+										label: 'Ask',
+										agent: target !== Target.Undefined && policyDisabled ? true : undefined
+									}
+								);
+							}
+						}),
+						upcastPartial<IChatAgentService>({ getDefaultAgent: () => undefined }),
+						new MockKeybindingService(),
+						configurationService,
+						contextKeyService,
+						upcastPartial<IMenuService>({ createMenu: () => upcastPartial<IMenu>({ getActions: () => [], dispose: () => {} }) }),
+						commandService,
+						TestProductService,
+						NullTelemetryService,
+						NullOpenerService,
+						upcastPartial<IWorkbenchAssignmentService>({ getTreatment: async () => undefined, onDidRefetchAssignments: Event.None })
+					)
+				);
 				const container = append(document.body, $('div'));
 				store.add(toDisposable(() => container.remove()));
 				picker.render(container);
@@ -403,30 +514,28 @@ suite('getModeConfigurationActionId', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('names a built-in agent and only the source of any other', () => {
-		const agent = (name: string, source: IAgentSource) => new CustomChatMode({
-			id: `file:///home/alice/.github/agents/${name}.agent.md`,
-			uri: URI.file(`/home/alice/.github/agents/${name}.agent.md`),
-			name,
-			source,
-			target: Target.Undefined,
-			agentInstructions: { content: '', toolReferences: [] },
-			visibility: { userInvocable: true, agentInvocable: false },
-			enabled: true,
-		});
+		const agent = (name: string, source: IAgentSource) =>
+			new CustomChatMode({
+				id: `file:///home/alice/.github/agents/${name}.agent.md`,
+				uri: URI.file(`/home/alice/.github/agents/${name}.agent.md`),
+				name,
+				source,
+				target: Target.Undefined,
+				agentInstructions: { content: '', toolReferences: [] },
+				visibility: { userInvocable: true, agentInvocable: false },
+				enabled: true
+			});
 		const agents = [
 			agent('Plan', { storage: PromptsStorage.builtIn }),
 			agent('Reviewer', { storage: PromptsStorage.local }),
 			agent('Mine', { storage: PromptsStorage.user }),
 			agent('Acme', { storage: PromptsStorage.extension, extensionId: new ExtensionIdentifier('acme.agents') }),
-			agent('Packaged', { storage: PromptsStorage.plugin, pluginUri: URI.file('/home/alice/plugins/tools') }),
+			agent('Packaged', { storage: PromptsStorage.plugin, pluginUri: URI.file('/home/alice/plugins/tools') })
 		];
 
-		assert.deepStrictEqual(agents.map(mode => getModeConfigurationActionId(mode, TestProductService)), [
-			'editAgent:Plan',
-			'editAgent:local',
-			'editAgent:user',
-			'viewAgent:extension',
-			'editAgent:plugin',
-		]);
+		assert.deepStrictEqual(
+			agents.map(mode => getModeConfigurationActionId(mode, TestProductService)),
+			['editAgent:Plan', 'editAgent:local', 'editAgent:user', 'viewAgent:extension', 'editAgent:plugin']
+		);
 	});
 });

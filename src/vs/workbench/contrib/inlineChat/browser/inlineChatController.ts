@@ -12,7 +12,15 @@ import { Event } from '../../../../base/common/event.js';
 import { Lazy } from '../../../../base/common/lazy.js';
 import { DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../base/common/network.js';
-import { autorun, derived, IObservable, observableFromEvent, observableSignalFromEvent, observableValue, waitForState } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	IObservable,
+	observableFromEvent,
+	observableSignalFromEvent,
+	observableValue,
+	waitForState
+} from '../../../../base/common/observable.js';
 import { isEqual } from '../../../../base/common/resources.js';
 import { assertType } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -41,11 +49,22 @@ import { IChatService, IChatToolInvocation, ToolConfirmKind } from '../../chat/c
 import { IChatRequestVariableEntry, IDiagnosticVariableEntryFilterData } from '../../chat/common/attachments/chatVariableEntries.js';
 import { isResponseVM } from '../../chat/common/model/chatViewModel.js';
 import { ChatAgentLocation, ChatConfiguration } from '../../chat/common/constants.js';
-import { ILanguageModelChatMetadata, ILanguageModelChatSelector, ILanguageModelsService, isILanguageModelChatSelector } from '../../chat/common/languageModels.js';
+import {
+	ILanguageModelChatMetadata,
+	ILanguageModelChatSelector,
+	ILanguageModelsService,
+	isILanguageModelChatSelector
+} from '../../chat/common/languageModels.js';
 import { isNotebookContainingCellEditor as isNotebookWithCellEditor } from '../../notebook/browser/notebookEditor.js';
 import { INotebookEditorService } from '../../notebook/browser/services/notebookEditorService.js';
 import { CellUri } from '../../notebook/common/notebookCommon.js';
-import { CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT, CTX_INLINE_CHAT_TERMINATED, CTX_INLINE_CHAT_VISIBLE, INLINE_CHAT_ID, InlineChatConfigKeys } from '../common/inlineChat.js';
+import {
+	CTX_INLINE_CHAT_FILE_BELONGS_TO_CHAT,
+	CTX_INLINE_CHAT_TERMINATED,
+	CTX_INLINE_CHAT_VISIBLE,
+	INLINE_CHAT_ID,
+	InlineChatConfigKeys
+} from '../common/inlineChat.js';
 import { InlineChatAffordance } from './inlineChatAffordance.js';
 import { continueInPanelChat, IInlineChatSession, IInlineChatSessionService, rephraseInlineChat } from './inlineChatSessionService.js';
 import { EditorBasedInlineChatWidget } from './inlineChatWidget.js';
@@ -53,7 +72,6 @@ import { InlineChatZoneWidget } from './inlineChatZoneWidget.js';
 import { IMarkdownString } from '../../../../base/common/htmlContent.js';
 
 export abstract class InlineChatRunOptions {
-
 	initialSelection?: ISelection;
 	initialRange?: IRange;
 	message?: string;
@@ -65,22 +83,23 @@ export abstract class InlineChatRunOptions {
 	attachDiagnostics?: boolean;
 
 	static isInlineChatRunOptions(options: unknown): options is InlineChatRunOptions {
-
 		if (typeof options !== 'object' || options === null) {
 			return false;
 		}
 
-		const { initialSelection, initialRange, message, autoSend, position, attachments, modelSelector, resolveOnResponse, attachDiagnostics } = <InlineChatRunOptions>options;
+		const { initialSelection, initialRange, message, autoSend, position, attachments, modelSelector, resolveOnResponse, attachDiagnostics } = <
+			InlineChatRunOptions
+		>options;
 		if (
-			typeof message !== 'undefined' && typeof message !== 'string'
-			|| typeof autoSend !== 'undefined' && typeof autoSend !== 'boolean'
-			|| typeof initialRange !== 'undefined' && !Range.isIRange(initialRange)
-			|| typeof initialSelection !== 'undefined' && !Selection.isISelection(initialSelection)
-			|| typeof position !== 'undefined' && !Position.isIPosition(position)
-			|| typeof attachments !== 'undefined' && (!Array.isArray(attachments) || !attachments.every(item => item instanceof URI))
-			|| typeof modelSelector !== 'undefined' && !isILanguageModelChatSelector(modelSelector)
-			|| typeof resolveOnResponse !== 'undefined' && typeof resolveOnResponse !== 'boolean'
-			|| typeof attachDiagnostics !== 'undefined' && typeof attachDiagnostics !== 'boolean'
+			(typeof message !== 'undefined' && typeof message !== 'string') ||
+			(typeof autoSend !== 'undefined' && typeof autoSend !== 'boolean') ||
+			(typeof initialRange !== 'undefined' && !Range.isIRange(initialRange)) ||
+			(typeof initialSelection !== 'undefined' && !Selection.isISelection(initialSelection)) ||
+			(typeof position !== 'undefined' && !Position.isIPosition(position)) ||
+			(typeof attachments !== 'undefined' && (!Array.isArray(attachments) || !attachments.every(item => item instanceof URI))) ||
+			(typeof modelSelector !== 'undefined' && !isILanguageModelChatSelector(modelSelector)) ||
+			(typeof resolveOnResponse !== 'undefined' && typeof resolveOnResponse !== 'boolean') ||
+			(typeof attachDiagnostics !== 'undefined' && typeof attachDiagnostics !== 'boolean')
 		) {
 			return false;
 		}
@@ -109,13 +128,12 @@ export function getAgentHostAttachmentRange(model: ITextModel, selection: Select
 
 /** Handles the required save before an Agent Host request can target an untitled editor. */
 export class InlineChatUntitledSaveHandler {
-
 	constructor(
 		private readonly _isEligible: (resource: URI) => boolean,
 		private readonly _editorService: IEditorService,
 		private readonly _onSaved: (source: URI, target: URI, message: string) => Promise<void>,
-		private readonly _logService: ILogService,
-	) { }
+		private readonly _logService: ILogService
+	) {}
 
 	async handle(resource: URI, message: string): Promise<boolean> {
 		if (!this._isEligible(resource)) {
@@ -144,7 +162,6 @@ export class InlineChatUntitledSaveHandler {
 }
 
 export class InlineChatController implements IEditorContribution {
-
 	static readonly ID = INLINE_CHAT_ID;
 
 	static get(editor: ICodeEditor): InlineChatController | undefined {
@@ -201,7 +218,7 @@ export class InlineChatController implements IEditorContribution {
 		@ILanguageModelsService languageModelService: ILanguageModelsService,
 		@ILogService logService: ILogService,
 		@IChatEditingService chatEditingService: IChatEditingService,
-		@IChatService chatService: IChatService,
+		@IChatService chatService: IChatService
 	) {
 		this.#editor = editor;
 		this.#instaService = instaService;
@@ -216,15 +233,16 @@ export class InlineChatController implements IEditorContribution {
 		this.#chatEditingService = chatEditingService;
 		this.#chatService = chatService;
 		this.#untitledSaveHandler = new InlineChatUntitledSaveHandler(
-			resource => this.#configurationService.getValue<boolean>(ChatConfiguration.InlineChatAgentHostEnabled) === true
-				&& !this.#notebookEditorService.getNotebookForPossibleCell(this.#editor)
-				&& resource.scheme === Schemas.untitled,
+			resource =>
+				this.#configurationService.getValue<boolean>(ChatConfiguration.InlineChatAgentHostEnabled) === true &&
+				!this.#notebookEditorService.getNotebookForPossibleCell(this.#editor) &&
+				resource.scheme === Schemas.untitled,
 			editorService,
 			async (source, target, message) => {
 				this.#inlineChatSessionService.getSessionByTextModel(source)?.dispose();
 				await this.#replaySavedUntitledInput(target, message);
 			},
-			logService,
+			logService
 		);
 
 		const editorObs = observableCodeEditor(editor);
@@ -239,33 +257,34 @@ export class InlineChatController implements IEditorContribution {
 
 		// Track whether the current editor's file is being edited by any chat editing session
 		let initializedZone = false;
-		this.#store.add(autorun(r => {
-			const model = editorObs.model.read(r);
-			if (!model) {
-				ctxFileBelongsToChat.set(false);
-				return;
-			}
-			const sessions = this.#chatEditingService.editingSessionsObs.read(r);
-			let hasEdits = false;
-			for (const session of sessions) {
-				const entries = session.entries.read(r);
-				for (const entry of entries) {
-					if (isEqual(entry.modifiedURI, model.uri)) {
-						hasEdits = true;
+		this.#store.add(
+			autorun(r => {
+				const model = editorObs.model.read(r);
+				if (!model) {
+					ctxFileBelongsToChat.set(false);
+					return;
+				}
+				const sessions = this.#chatEditingService.editingSessionsObs.read(r);
+				let hasEdits = false;
+				for (const session of sessions) {
+					const entries = session.entries.read(r);
+					for (const entry of entries) {
+						if (isEqual(entry.modifiedURI, model.uri)) {
+							hasEdits = true;
+							break;
+						}
+					}
+					if (hasEdits) {
 						break;
 					}
 				}
-				if (hasEdits) {
-					break;
-				}
-			}
-			ctxFileBelongsToChat.set(hasEdits);
-		}));
+				ctxFileBelongsToChat.set(hasEdits);
+			})
+		);
 
 		this.inputOverlayWidget = this.#store.add(this.#instaService.createInstance(InlineChatAffordance, this.#editor));
 
 		this.#zone = new Lazy<InlineChatZoneWidget>(() => {
-
 			assertType(this.#editor.hasModel(), '[Illegal State] widget should only be created when the editor has a model');
 
 			const location: IChatWidgetLocationOptions = {
@@ -297,13 +316,14 @@ export class InlineChatController implements IEditorContribution {
 
 						return {
 							type: ChatAgentLocation.Notebook,
-							sessionInputUri: this.#editor.getModel().uri,
+							sessionInputUri: this.#editor.getModel().uri
 						};
 					};
 				}
 			}
 
-			const result = this.#instaService.createInstance(InlineChatZoneWidget,
+			const result = this.#instaService.createInstance(
+				InlineChatZoneWidget,
 				location,
 				{
 					enableWorkingSet: 'implicit',
@@ -328,7 +348,7 @@ export class InlineChatController implements IEditorContribution {
 					}
 				},
 				{ editor: this.#editor, notebookEditor },
-				() => Promise.resolve(),
+				() => Promise.resolve()
 			);
 
 			this.#store.add(result);
@@ -348,160 +368,175 @@ export class InlineChatController implements IEditorContribution {
 			return session ?? undefined;
 		});
 
-
 		let lastSession: IInlineChatSession | undefined = undefined;
 
-		this.#store.add(autorun(r => {
-			const session = this.#currentSession.read(r);
-			if (!session) {
-				this.#cancelPendingSession();
-				this.#isActiveController.set(false, undefined);
+		this.#store.add(
+			autorun(r => {
+				const session = this.#currentSession.read(r);
+				if (!session) {
+					this.#cancelPendingSession();
+					this.#isActiveController.set(false, undefined);
 
-				if (lastSession && !lastSession.chatModel.hasRequests) {
-					const state = lastSession.chatModel.inputModel.state.read(undefined);
-					if (!state || (!state.inputText && state.attachments.length === 0)) {
-						lastSession.dispose();
-						lastSession = undefined;
+					if (lastSession && !lastSession.chatModel.hasRequests) {
+						const state = lastSession.chatModel.inputModel.state.read(undefined);
+						if (!state || (!state.inputText && state.attachments.length === 0)) {
+							lastSession.dispose();
+							lastSession = undefined;
+						}
+					}
+					return;
+				}
+
+				lastSession = session;
+
+				let foundOne = false;
+				for (const editor of codeEditorService.listCodeEditors()) {
+					const ctrl = InlineChatController.get(editor);
+					if (ctrl && ctrl.#isActiveController.read(undefined)) {
+						foundOne = true;
+						break;
 					}
 				}
-				return;
-			}
-
-			lastSession = session;
-
-			let foundOne = false;
-			for (const editor of codeEditorService.listCodeEditors()) {
-				const ctrl = InlineChatController.get(editor);
-				if (ctrl && ctrl.#isActiveController.read(undefined)) {
-					foundOne = true;
-					break;
+				if (!foundOne && editorObs.isFocused.read(r)) {
+					this.#isActiveController.set(true, undefined);
 				}
-			}
-			if (!foundOne && editorObs.isFocused.read(r)) {
-				this.#isActiveController.set(true, undefined);
-			}
-		}));
+			})
+		);
 
 		const visibleSessionObs = observableValue<IInlineChatSession | undefined>(this, undefined);
 
-		this.#store.add(autorun(r => {
+		this.#store.add(
+			autorun(r => {
+				const model = editorObs.model.read(r);
+				const session = this.#currentSession.read(r);
+				const isActive = this.#isActiveController.read(r);
 
-			const model = editorObs.model.read(r);
-			const session = this.#currentSession.read(r);
-			const isActive = this.#isActiveController.read(r);
-
-			if (!session || !isActive || !model) {
-				visibleSessionObs.set(undefined, undefined);
-			} else {
-				visibleSessionObs.set(session, undefined);
-			}
-		}));
+				if (!session || !isActive || !model) {
+					visibleSessionObs.set(undefined, undefined);
+				} else {
+					visibleSessionObs.set(session, undefined);
+				}
+			})
+		);
 
 		const defaultPlaceholderObs = visibleSessionObs.map((session, r) => {
 			return session?.initialSelection.isEmpty()
-				? localize('placeholder', "Generate code")
-				: localize('placeholderWithSelection', "Modify selected code");
+				? localize('placeholder', 'Generate code')
+				: localize('placeholderWithSelection', 'Modify selected code');
 		});
 
-		this.#store.add(autorun(r => {
-			const session = visibleSessionObs.read(r);
-			ctxTerminated.set(!!session?.terminationState.read(r));
-		}));
+		this.#store.add(
+			autorun(r => {
+				const session = visibleSessionObs.read(r);
+				ctxTerminated.set(!!session?.terminationState.read(r));
+			})
+		);
 
-
-		this.#store.add(autorun(r => {
-
-			// HIDE/SHOW
-			const session = visibleSessionObs.read(r);
-			if (!session) {
-				initializedZone = false;
-				this.#zone.rawValue?.hide();
-				this.#zone.rawValue?.widget.chatWidget.setModel(undefined);
-				editor.focus();
-				this.#ctxInlineChatVisible.reset();
-			} else {
-				this.#ctxInlineChatVisible.set(true);
-				this.#zone.value.widget.chatWidget.setModel(session.chatModel);
-				const lockToAgent = session.lockToAgent;
-				if (lockToAgent) {
-					this.#zone.value.widget.chatWidget.lockToCodingAgent(lockToAgent.name, lockToAgent.displayName, lockToAgent.type, lockToAgent.agentHostProviderId);
+		this.#store.add(
+			autorun(r => {
+				// HIDE/SHOW
+				const session = visibleSessionObs.read(r);
+				if (!session) {
+					initializedZone = false;
+					this.#zone.rawValue?.hide();
+					this.#zone.rawValue?.widget.chatWidget.setModel(undefined);
+					editor.focus();
+					this.#ctxInlineChatVisible.reset();
 				} else {
-					this.#zone.value.widget.chatWidget.unlockFromCodingAgent();
+					this.#ctxInlineChatVisible.set(true);
+					this.#zone.value.widget.chatWidget.setModel(session.chatModel);
+					const lockToAgent = session.lockToAgent;
+					if (lockToAgent) {
+						this.#zone.value.widget.chatWidget.lockToCodingAgent(
+							lockToAgent.name,
+							lockToAgent.displayName,
+							lockToAgent.type,
+							lockToAgent.agentHostProviderId
+						);
+					} else {
+						this.#zone.value.widget.chatWidget.unlockFromCodingAgent();
+					}
+					if (!initializedZone) {
+						this.#zone.value.widget.chatWidget.setInputPlaceholder(defaultPlaceholderObs.read(r));
+						this.#zone.value.widget.chatWidget.input.renderAttachedContext(); // TODO - fights layout bug
+						initializedZone = true;
+					}
+					if (!this.#zone.value.position) {
+						this.#zone.value.show(session.initialPosition);
+					}
+					this.#zone.value.reveal(this.#zone.value.position!);
+					this.#zone.value.widget.focus();
 				}
-				if (!initializedZone) {
-					this.#zone.value.widget.chatWidget.setInputPlaceholder(defaultPlaceholderObs.read(r));
-					this.#zone.value.widget.chatWidget.input.renderAttachedContext(); // TODO - fights layout bug
-					initializedZone = true;
-				}
-				if (!this.#zone.value.position) {
-					this.#zone.value.show(session.initialPosition);
-				}
-				this.#zone.value.reveal(this.#zone.value.position!);
-				this.#zone.value.widget.focus();
-			}
-		}));
+			})
+		);
 
-		this.#store.add(autorun(r => {
-			const session = visibleSessionObs.read(r);
-			const model = editorObs.model.read(r);
-			if (!session?.lockToAgent || !model) {
-				if (agentHostAttachmentId) {
-					this.#zone.rawValue?.widget.chatWidget.attachmentModel.updateContext([agentHostAttachmentId], []);
-					agentHostAttachmentId = undefined;
+		this.#store.add(
+			autorun(r => {
+				const session = visibleSessionObs.read(r);
+				const model = editorObs.model.read(r);
+				if (!session?.lockToAgent || !model) {
+					if (agentHostAttachmentId) {
+						this.#zone.rawValue?.widget.chatWidget.attachmentModel.updateContext([agentHostAttachmentId], []);
+						agentHostAttachmentId = undefined;
+					}
+					return;
 				}
-				return;
-			}
 
-			const attachmentModel = this.#zone.value.widget.chatWidget.attachmentModel;
-			agentHostAttachmentChanges?.read(r);
-			const selection = editorObs.cursorSelection.read(r);
-			const entry = attachmentModel.asFileVariableEntry(model.uri, getAgentHostAttachmentRange(model, selection));
-			attachmentModel.updateContext(agentHostAttachmentId && agentHostAttachmentId !== entry.id ? [agentHostAttachmentId] : [], [entry]);
-			agentHostAttachmentId = entry.id;
-		}));
+				const attachmentModel = this.#zone.value.widget.chatWidget.attachmentModel;
+				agentHostAttachmentChanges?.read(r);
+				const selection = editorObs.cursorSelection.read(r);
+				const entry = attachmentModel.asFileVariableEntry(model.uri, getAgentHostAttachmentRange(model, selection));
+				attachmentModel.updateContext(agentHostAttachmentId && agentHostAttachmentId !== entry.id ? [agentHostAttachmentId] : [], [entry]);
+				agentHostAttachmentId = entry.id;
+			})
+		);
 
 		// The legacy inline-chat path cannot use arbitrary tools, so it retains
 		// its focused-file approval. Agent Host sessions enforce that scope host-side.
-		this.#store.add(autorun(r => {
-			const session = this.#currentSession.read(r);
-			if (!session || session.lockToAgent) {
-				return;
-			}
-			const lastRequest = session.chatModel.lastRequestObs.read(r);
-			const response = lastRequest?.response;
-			const pending = response?.isPendingConfirmation.read(r);
-			if (pending) {
-				this.#logService.info(`[InlineChat] auto-approving: ${pending.detail ?? 'unknown'}`);
-				for (const part of response!.response.value) {
-					if (part.kind === 'toolInvocation') {
-						IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.ConfirmationNotNeeded, reason: 'inlineChat' });
+		this.#store.add(
+			autorun(r => {
+				const session = this.#currentSession.read(r);
+				if (!session || session.lockToAgent) {
+					return;
+				}
+				const lastRequest = session.chatModel.lastRequestObs.read(r);
+				const response = lastRequest?.response;
+				const pending = response?.isPendingConfirmation.read(r);
+				if (pending) {
+					this.#logService.info(`[InlineChat] auto-approving: ${pending.detail ?? 'unknown'}`);
+					for (const part of response!.response.value) {
+						if (part.kind === 'toolInvocation') {
+							IChatToolInvocation.confirmWith(part as IChatToolInvocation, { type: ToolConfirmKind.ConfirmationNotNeeded, reason: 'inlineChat' });
+						}
 					}
 				}
-			}
-		}));
+			})
+		);
 
-		this.#store.add(autorun(r => {
-			const session = visibleSessionObs.read(r);
-			if (session) {
-				const entries = session.editingSession.entries.read(r);
-				const sessionCellUri = CellUri.parse(session.uri);
-				const otherEntries = entries.filter(entry => {
-					if (isEqual(entry.modifiedURI, session.uri)) {
-						return false;
+		this.#store.add(
+			autorun(r => {
+				const session = visibleSessionObs.read(r);
+				if (session) {
+					const entries = session.editingSession.entries.read(r);
+					const sessionCellUri = CellUri.parse(session.uri);
+					const otherEntries = entries.filter(entry => {
+						if (isEqual(entry.modifiedURI, session.uri)) {
+							return false;
+						}
+						// Don't count notebooks that include the session's cell
+						if (!!sessionCellUri && isEqual(sessionCellUri.notebook, entry.modifiedURI)) {
+							return false;
+						}
+						return true;
+					});
+					for (const entry of otherEntries) {
+						// OPEN other modified files in side group. This is a workaround, temp-solution until we have no more backend
+						// that modifies other files
+						this.#editorService.openEditor({ resource: entry.modifiedURI }, SIDE_GROUP).catch(onUnexpectedError);
 					}
-					// Don't count notebooks that include the session's cell
-					if (!!sessionCellUri && isEqual(sessionCellUri.notebook, entry.modifiedURI)) {
-						return false;
-					}
-					return true;
-				});
-				for (const entry of otherEntries) {
-					// OPEN other modified files in side group. This is a workaround, temp-solution until we have no more backend
-					// that modifies other files
-					this.#editorService.openEditor({ resource: entry.modifiedURI }, SIDE_GROUP).catch(onUnexpectedError);
 				}
-			}
-		}));
+			})
+		);
 
 		const lastResponseObs = visibleSessionObs.map((session, r) => {
 			if (!session) {
@@ -515,122 +550,136 @@ export class InlineChatController implements IEditorContribution {
 			if (!response) {
 				return;
 			}
-			return observableFromEvent(this, response.onDidChange, () => response.response.value.findLast(part =>
-				part.kind === 'progressMessage' || part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized'
-			)).read(r);
+			return observableFromEvent(this, response.onDidChange, () =>
+				response.response.value.findLast(
+					part => part.kind === 'progressMessage' || part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized'
+				)
+			).read(r);
 		});
 
+		this.#store.add(
+			autorun(r => {
+				const session = visibleSessionObs.read(r);
+				const response = lastResponseObs.read(r);
+				const terminationState = session?.terminationState.read(r);
 
-		this.#store.add(autorun(r => {
-			const session = visibleSessionObs.read(r);
-			const response = lastResponseObs.read(r);
-			const terminationState = session?.terminationState.read(r);
+				this.#zone.rawValue?.widget.updateInfo('');
 
-			this.#zone.rawValue?.widget.updateInfo('');
+				if (!response?.isInProgress.read(r)) {
+					this.#zone.rawValue?.status.set(response?.result?.details ?? '', undefined);
 
-			if (!response?.isInProgress.read(r)) {
-
-				this.#zone.rawValue?.status.set(response?.result?.details ?? '', undefined);
-
-				if (response?.result?.errorDetails) {
-					// ERROR case
-					this.#zone.rawValue?.widget.updateInfo(`$(error) ${response.result.errorDetails.message}`);
-					alert(response.result.errorDetails.message);
-				} else if (terminationState) {
-					this.#zone.rawValue?.showTerminationCard(terminationState, this.#instaService);
-				}
-
-				if (!terminationState) {
-					this.#zone.rawValue?.hideTerminationCard();
-				}
-
-				// no response or not in progress
-				this.#zone.rawValue?.widget.domNode.classList.toggle('request-in-progress', false);
-				this.#zone.rawValue?.widget.chatWidget.setInputPlaceholder(defaultPlaceholderObs.read(r));
-
-			} else {
-				this.#zone.rawValue?.widget.domNode.classList.toggle('request-in-progress', true);
-				this.#zone.rawValue?.status.set('', undefined);
-				r.store.add(autorun(r => {
-					let placeholder: string | IMarkdownString | undefined = response.request?.message.text;
-					const lastProgress = lastResponseProgressObs.read(r);
-					if (lastProgress?.kind === 'progressMessage') {
-						placeholder = lastProgress.content;
-					} else if (lastProgress?.kind === 'toolInvocationSerialized') {
-						placeholder = lastProgress.invocationMessage ?? lastProgress.pastTenseMessage;
-					} else if (lastProgress?.kind === 'toolInvocation') {
-						const state = lastProgress.state.read(r);
-						if (state.type === IChatToolInvocation.StateKind.Executing) {
-							placeholder = state.progress.read(r).message;
-						} else if (state.type === IChatToolInvocation.StateKind.Streaming) {
-							placeholder = state.streamingMessage.read(r);
-						} else if (state.type === IChatToolInvocation.StateKind.Completed || state.type === IChatToolInvocation.StateKind.Cancelled) {
-							placeholder = lastProgress.pastTenseMessage;
-						} else {
-							placeholder = lastProgress.invocationMessage;
-						}
+					if (response?.result?.errorDetails) {
+						// ERROR case
+						this.#zone.rawValue?.widget.updateInfo(`$(error) ${response.result.errorDetails.message}`);
+						alert(response.result.errorDetails.message);
+					} else if (terminationState) {
+						this.#zone.rawValue?.showTerminationCard(terminationState, this.#instaService);
 					}
 
-					// Tool progress messages reference files as empty-text markdown links
-					// (`[](file:///…)`) for historical reasons; the link formatter substitutes
-					// the file's basename so the placeholder reads naturally.
-					const value = typeof placeholder === 'string' ? placeholder : (placeholder ? renderAsPlaintext(placeholder, { useLinkFormatter: true }) : localize('loading', "Working..."));
-					this.#zone.rawValue?.widget.chatWidget.setInputPlaceholder(value);
-				}));
-			}
+					if (!terminationState) {
+						this.#zone.rawValue?.hideTerminationCard();
+					}
 
-		}));
+					// no response or not in progress
+					this.#zone.rawValue?.widget.domNode.classList.toggle('request-in-progress', false);
+					this.#zone.rawValue?.widget.chatWidget.setInputPlaceholder(defaultPlaceholderObs.read(r));
+				} else {
+					this.#zone.rawValue?.widget.domNode.classList.toggle('request-in-progress', true);
+					this.#zone.rawValue?.status.set('', undefined);
+					r.store.add(
+						autorun(r => {
+							let placeholder: string | IMarkdownString | undefined = response.request?.message.text;
+							const lastProgress = lastResponseProgressObs.read(r);
+							if (lastProgress?.kind === 'progressMessage') {
+								placeholder = lastProgress.content;
+							} else if (lastProgress?.kind === 'toolInvocationSerialized') {
+								placeholder = lastProgress.invocationMessage ?? lastProgress.pastTenseMessage;
+							} else if (lastProgress?.kind === 'toolInvocation') {
+								const state = lastProgress.state.read(r);
+								if (state.type === IChatToolInvocation.StateKind.Executing) {
+									placeholder = state.progress.read(r).message;
+								} else if (state.type === IChatToolInvocation.StateKind.Streaming) {
+									placeholder = state.streamingMessage.read(r);
+								} else if (state.type === IChatToolInvocation.StateKind.Completed || state.type === IChatToolInvocation.StateKind.Cancelled) {
+									placeholder = lastProgress.pastTenseMessage;
+								} else {
+									placeholder = lastProgress.invocationMessage;
+								}
+							}
 
-		this.#store.add(autorun(r => {
-			const session = visibleSessionObs.read(r);
-			if (!session) {
-				return;
-			}
-
-			const entry = session.editingSession.readEntry(session.uri, r);
-			if (entry?.state.read(r) === ModifiedFileEntryState.Modified) {
-				entry?.enableReviewModeUntilSettled();
-			}
-		}));
-
-
-		this.#store.add(autorun(r => {
-			const model = editorObs.model.read(r);
-			const pane = this.#editorService.visibleEditorPanes.find(candidate => candidate.getControl() === this.#editor || isNotebookWithCellEditor(candidate, this.#editor));
-			if (!model || !pane) {
-				return;
-			}
-
-			for (const session of this.#chatEditingService.editingSessionsObs.read(r)) {
-				if (session.isGlobalEditingSession.read(r)) {
-					continue;
+							// Tool progress messages reference files as empty-text markdown links
+							// (`[](file:///…)`) for historical reasons; the link formatter substitutes
+							// the file's basename so the placeholder reads naturally.
+							const value =
+								typeof placeholder === 'string'
+									? placeholder
+									: placeholder
+										? renderAsPlaintext(placeholder, { useLinkFormatter: true })
+										: localize('loading', 'Working...');
+							this.#zone.rawValue?.widget.chatWidget.setInputPlaceholder(value);
+						})
+					);
 				}
+			})
+		);
 
-				const entry = session.readEntry(model.uri, r);
-				if (entry) {
-					entry.getEditorIntegration(pane);
+		this.#store.add(
+			autorun(r => {
+				const session = visibleSessionObs.read(r);
+				if (!session) {
 					return;
 				}
-			}
-		}));
 
-		this.#store.add(autorun(r => {
-			const session = visibleSessionObs.read(r);
-			const entry = session?.editingSession.readEntry(session.uri, r);
+				const entry = session.editingSession.readEntry(session.uri, r);
+				if (entry?.state.read(r) === ModifiedFileEntryState.Modified) {
+					entry?.enableReviewModeUntilSettled();
+				}
+			})
+		);
 
-			// make sure the ZONE isn't inbetween a diff and move above if so
-			if (entry?.diffInfo && this.#zone.rawValue?.position) {
-				const { position } = this.#zone.rawValue;
-				const diff = entry.diffInfo.read(r);
+		this.#store.add(
+			autorun(r => {
+				const model = editorObs.model.read(r);
+				const pane = this.#editorService.visibleEditorPanes.find(
+					candidate => candidate.getControl() === this.#editor || isNotebookWithCellEditor(candidate, this.#editor)
+				);
+				if (!model || !pane) {
+					return;
+				}
 
-				for (const change of diff.changes) {
-					if (change.modified.contains(position.lineNumber)) {
-						this.#zone.rawValue?.updatePositionAndHeight(new Position(change.modified.startLineNumber - 1, 1));
-						break;
+				for (const session of this.#chatEditingService.editingSessionsObs.read(r)) {
+					if (session.isGlobalEditingSession.read(r)) {
+						continue;
+					}
+
+					const entry = session.readEntry(model.uri, r);
+					if (entry) {
+						entry.getEditorIntegration(pane);
+						return;
 					}
 				}
-			}
-		}));
+			})
+		);
+
+		this.#store.add(
+			autorun(r => {
+				const session = visibleSessionObs.read(r);
+				const entry = session?.editingSession.readEntry(session.uri, r);
+
+				// make sure the ZONE isn't inbetween a diff and move above if so
+				if (entry?.diffInfo && this.#zone.rawValue?.position) {
+					const { position } = this.#zone.rawValue;
+					const diff = entry.diffInfo.read(r);
+
+					for (const change of diff.changes) {
+						if (change.modified.contains(position.lineNumber)) {
+							this.#zone.rawValue?.updatePositionAndHeight(new Position(change.modified.startLineNumber - 1, 1));
+							break;
+						}
+					}
+				}
+			})
+		);
 	}
 
 	async #replaySavedUntitledInput(resource: URI, message: string): Promise<void> {
@@ -670,12 +719,17 @@ export class InlineChatController implements IEditorContribution {
 				store.dispose();
 				resolve(controller);
 			};
-			store.add(Event.any(this.#editorService.onDidActiveEditorChange, this.#editorService.onDidVisibleEditorsChange)(() => {
-				const controller = findController();
-				if (controller) {
-					complete(controller);
-				}
-			}));
+			store.add(
+				Event.any(
+					this.#editorService.onDidActiveEditorChange,
+					this.#editorService.onDidVisibleEditorsChange
+				)(() => {
+					const controller = findController();
+					if (controller) {
+						complete(controller);
+					}
+				})
+			);
 			store.add(disposableTimeout(() => complete(undefined), 5_000));
 
 			const controller = findController();
@@ -718,7 +772,11 @@ export class InlineChatController implements IEditorContribution {
 		const sessionCts = new CancellationTokenSource();
 		this.#pendingSessionCts.value = sessionCts;
 		try {
-			const session = await this.#inlineChatSessionService.createSession(this.#editor, !!this.#notebookEditorService.getNotebookForPossibleCell(this.#editor), sessionCts.token);
+			const session = await this.#inlineChatSessionService.createSession(
+				this.#editor,
+				!!this.#notebookEditorService.getNotebookForPossibleCell(this.#editor),
+				sessionCts.token
+			);
 			if (sessionCts.token.isCancellationRequested) {
 				session.dispose();
 				throw new CancellationError();
@@ -787,9 +845,7 @@ export class InlineChatController implements IEditorContribution {
 				}
 				if (entries.length > 0) {
 					this.#zone.value.widget.chatWidget.attachmentModel.addContext(...entries);
-					const msg = entries.length > 1
-						? localize('fixN', "Fix the attached problems")
-						: localize('fix1', "Fix the attached problem");
+					const msg = entries.length > 1 ? localize('fixN', 'Fix the attached problems') : localize('fix1', 'Fix the attached problem');
 					this.#zone.value.widget.chatWidget.input.setValue(msg, true);
 					arg.message = msg;
 					this.#zone.value.widget.chatWidget.inputEditor.setSelection(new Selection(1, 1, Number.MAX_SAFE_INTEGER, 1));
@@ -805,9 +861,11 @@ export class InlineChatController implements IEditorContribution {
 					this.#editor.setSelection(arg.initialSelection);
 				}
 				if (arg.attachments) {
-					await Promise.all(arg.attachments.map(async attachment => {
-						await this.#zone.value.widget.chatWidget.attachmentModel.addFile(attachment);
-					}));
+					await Promise.all(
+						arg.attachments.map(async attachment => {
+							await this.#zone.value.widget.chatWidget.attachmentModel.addFile(attachment);
+						})
+					);
 					delete arg.attachments;
 				}
 				if (arg.modelSelector) {
@@ -834,7 +892,6 @@ export class InlineChatController implements IEditorContribution {
 				await Event.toPromise(session.editingSession.onDidDispose);
 				const rejected = session.editingSession.getEntry(uri)?.state.get() === ModifiedFileEntryState.Rejected;
 				return !rejected;
-
 			} else {
 				// resolveOnResponse: ONLY wait for the file to be modified
 				const modifiedObs = derived(r => {
@@ -930,7 +987,9 @@ export class InlineChatController implements IEditorContribution {
 		if (!modelApplied && defaultModelSetting) {
 			modelApplied = this.#zone.value.widget.chatWidget.input.switchModelByQualifiedName([defaultModelSetting]);
 			if (!modelApplied) {
-				this.#logService.warn(`inlineChat.defaultModel setting value '${defaultModelSetting}' did not match any available model. Falling back to vendor default.`);
+				this.#logService.warn(
+					`inlineChat.defaultModel setting value '${defaultModelSetting}' did not match any available model. Falling back to vendor default.`
+				);
 			}
 		}
 
@@ -942,20 +1001,22 @@ export class InlineChatController implements IEditorContribution {
 		// Track model changes - store user's explicit choice in the given sessions.
 		// NOTE: This currently detects any model change, not just user-initiated ones.
 		let initialModelId: string | undefined;
-		sessionStore.add(autorun(r => {
-			const newModel = this.#zone.value.widget.chatWidget.input.selectedLanguageModel.read(r);
-			if (!newModel) {
-				return;
-			}
-			if (!initialModelId) {
-				initialModelId = newModel.identifier;
-				return;
-			}
-			if (initialModelId !== newModel.identifier) {
-				// User explicitly changed model, store their choice as qualified name
-				InlineChatController.#userSelectedModel = ILanguageModelChatMetadata.asQualifiedName(newModel.metadata);
-				initialModelId = newModel.identifier;
-			}
-		}));
+		sessionStore.add(
+			autorun(r => {
+				const newModel = this.#zone.value.widget.chatWidget.input.selectedLanguageModel.read(r);
+				if (!newModel) {
+					return;
+				}
+				if (!initialModelId) {
+					initialModelId = newModel.identifier;
+					return;
+				}
+				if (initialModelId !== newModel.identifier) {
+					// User explicitly changed model, store their choice as qualified name
+					InlineChatController.#userSelectedModel = ILanguageModelChatMetadata.asQualifiedName(newModel.metadata);
+					initialModelId = newModel.identifier;
+				}
+			})
+		);
 	}
 }

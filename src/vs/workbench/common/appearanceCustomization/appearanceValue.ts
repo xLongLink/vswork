@@ -17,14 +17,14 @@ export interface IAppearanceColor {
 
 /** The preset colors of session groups, workspaces and terminals, in order: the bright ANSI colors. */
 export const APPEARANCE_PRESET_COLORS: readonly IAppearanceColor[] = [
-	{ id: 'terminal.ansiBrightRed', label: localize('appearanceColor.red', "Red") },
-	{ id: 'terminal.ansiBrightYellow', label: localize('appearanceColor.yellow', "Yellow") },
-	{ id: 'terminal.ansiBrightGreen', label: localize('appearanceColor.green', "Green") },
-	{ id: 'terminal.ansiBrightCyan', label: localize('appearanceColor.cyan', "Cyan") },
-	{ id: 'terminal.ansiBrightBlue', label: localize('appearanceColor.blue', "Blue") },
-	{ id: 'terminal.ansiBrightMagenta', label: localize('appearanceColor.magenta', "Magenta") },
-	{ id: 'terminal.ansiBrightBlack', label: localize('appearanceColor.gray', "Gray") },
-	{ id: 'terminal.ansiBrightWhite', label: localize('appearanceColor.white', "White") },
+	{ id: 'terminal.ansiBrightRed', label: localize('appearanceColor.red', 'Red') },
+	{ id: 'terminal.ansiBrightYellow', label: localize('appearanceColor.yellow', 'Yellow') },
+	{ id: 'terminal.ansiBrightGreen', label: localize('appearanceColor.green', 'Green') },
+	{ id: 'terminal.ansiBrightCyan', label: localize('appearanceColor.cyan', 'Cyan') },
+	{ id: 'terminal.ansiBrightBlue', label: localize('appearanceColor.blue', 'Blue') },
+	{ id: 'terminal.ansiBrightMagenta', label: localize('appearanceColor.magenta', 'Magenta') },
+	{ id: 'terminal.ansiBrightBlack', label: localize('appearanceColor.gray', 'Gray') },
+	{ id: 'terminal.ansiBrightWhite', label: localize('appearanceColor.white', 'White') }
 ];
 
 /**
@@ -32,14 +32,14 @@ export const APPEARANCE_PRESET_COLORS: readonly IAppearanceColor[] = [
  * presets. They only name the current color, for example in the accessible view.
  */
 export const APPEARANCE_OTHER_COLORS: readonly IAppearanceColor[] = [
-	{ id: 'terminal.ansiBlack', label: localize('appearanceColor.black', "Black") },
-	{ id: 'terminal.ansiRed', label: localize('appearanceColor.darkRed', "Dark Red") },
-	{ id: 'terminal.ansiGreen', label: localize('appearanceColor.darkGreen', "Dark Green") },
-	{ id: 'terminal.ansiYellow', label: localize('appearanceColor.darkYellow', "Dark Yellow") },
-	{ id: 'terminal.ansiBlue', label: localize('appearanceColor.darkBlue', "Dark Blue") },
-	{ id: 'terminal.ansiMagenta', label: localize('appearanceColor.darkMagenta', "Dark Magenta") },
-	{ id: 'terminal.ansiCyan', label: localize('appearanceColor.darkCyan', "Dark Cyan") },
-	{ id: 'terminal.ansiWhite', label: localize('appearanceColor.lightGray', "Light Gray") },
+	{ id: 'terminal.ansiBlack', label: localize('appearanceColor.black', 'Black') },
+	{ id: 'terminal.ansiRed', label: localize('appearanceColor.darkRed', 'Dark Red') },
+	{ id: 'terminal.ansiGreen', label: localize('appearanceColor.darkGreen', 'Dark Green') },
+	{ id: 'terminal.ansiYellow', label: localize('appearanceColor.darkYellow', 'Dark Yellow') },
+	{ id: 'terminal.ansiBlue', label: localize('appearanceColor.darkBlue', 'Dark Blue') },
+	{ id: 'terminal.ansiMagenta', label: localize('appearanceColor.darkMagenta', 'Dark Magenta') },
+	{ id: 'terminal.ansiCyan', label: localize('appearanceColor.darkCyan', 'Dark Cyan') },
+	{ id: 'terminal.ansiWhite', label: localize('appearanceColor.lightGray', 'Light Gray') }
 ];
 
 export function isSingleEmoji(text: string): boolean {

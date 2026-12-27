@@ -14,14 +14,11 @@ interface IScheduledPullRequestTask {
 }
 
 export class PullRequestScheduler extends Disposable {
-
 	private readonly _tasks = new Map<string, IScheduledPullRequestTask>();
 	private readonly _timer = this._register(new MutableDisposable());
 	private _sequence = 0;
 
-	constructor(
-		private readonly _scheduler: IRequestScheduler,
-	) {
+	constructor(private readonly _scheduler: IRequestScheduler) {
 		super();
 	}
 
@@ -63,26 +60,29 @@ export class PullRequestScheduler extends Disposable {
 		this._timer.clear();
 		let next: IScheduledPullRequestTask | undefined;
 		for (const task of this._tasks.values()) {
-			if (!next || task.dueAt < next.dueAt || task.dueAt === next.dueAt && task.sequence < next.sequence) {
+			if (!next || task.dueAt < next.dueAt || (task.dueAt === next.dueAt && task.sequence < next.sequence)) {
 				next = task;
 			}
 		}
 		if (!next) {
 			return;
 		}
-		this._timer.value = this._scheduler.schedule(() => {
-			this._timer.clear();
-			const due = [...this._tasks.values()]
-				.filter(task => task.dueAt <= this._scheduler.now())
-				.sort((left, right) => left.dueAt - right.dueAt || left.sequence - right.sequence);
-			for (const task of due) {
-				if (this._tasks.get(task.key) !== task) {
-					continue;
+		this._timer.value = this._scheduler.schedule(
+			() => {
+				this._timer.clear();
+				const due = [...this._tasks.values()]
+					.filter(task => task.dueAt <= this._scheduler.now())
+					.sort((left, right) => left.dueAt - right.dueAt || left.sequence - right.sequence);
+				for (const task of due) {
+					if (this._tasks.get(task.key) !== task) {
+						continue;
+					}
+					this._tasks.delete(task.key);
+					task.run();
 				}
-				this._tasks.delete(task.key);
-				task.run();
-			}
-			this._updateTimer();
-		}, Math.max(0, next.dueAt - this._scheduler.now()));
+				this._updateTimer();
+			},
+			Math.max(0, next.dueAt - this._scheduler.now())
+		);
 	}
 }

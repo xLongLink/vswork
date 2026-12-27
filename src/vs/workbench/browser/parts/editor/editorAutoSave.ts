@@ -20,7 +20,6 @@ import { ResourceMap } from '../../../../base/common/map.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 
 export class EditorAutoSave extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.editorAutoSave';
 
 	// Auto save: after delay
@@ -32,8 +31,16 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 	private readonly lastActiveEditorControlDisposable = this._register(new DisposableStore());
 
 	// Auto save: waiting on specific condition
-	private readonly waitingOnConditionAutoSaveWorkingCopies = new ResourceMap<{ readonly workingCopy: IWorkingCopy; readonly reason: SaveReason; condition: AutoSaveDisabledReason }>(resource => this.uriIdentityService.extUri.getComparisonKey(resource));
-	private readonly waitingOnConditionAutoSaveEditors = new ResourceMap<{ readonly editor: IEditorIdentifier; readonly reason: SaveReason; condition: AutoSaveDisabledReason }>(resource => this.uriIdentityService.extUri.getComparisonKey(resource));
+	private readonly waitingOnConditionAutoSaveWorkingCopies = new ResourceMap<{
+		readonly workingCopy: IWorkingCopy;
+		readonly reason: SaveReason;
+		condition: AutoSaveDisabledReason;
+	}>(resource => this.uriIdentityService.extUri.getComparisonKey(resource));
+	private readonly waitingOnConditionAutoSaveEditors = new ResourceMap<{
+		readonly editor: IEditorIdentifier;
+		readonly reason: SaveReason;
+		condition: AutoSaveDisabledReason;
+	}>(resource => this.uriIdentityService.extUri.getComparisonKey(resource));
 
 	constructor(
 		@IFilesConfigurationService private readonly filesConfigurationService: IFilesConfigurationService,
@@ -69,12 +76,13 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 
 		// Condition changes
 		this._register(this.markerService.onMarkerChanged(e => this.onConditionChanged(e, AutoSaveDisabledReason.ERRORS)));
-		this._register(this.filesConfigurationService.onDidChangeAutoSaveDisabled(resource => this.onConditionChanged([resource], AutoSaveDisabledReason.DISABLED)));
+		this._register(
+			this.filesConfigurationService.onDidChangeAutoSaveDisabled(resource => this.onConditionChanged([resource], AutoSaveDisabledReason.DISABLED))
+		);
 	}
 
 	private onConditionChanged(resources: readonly URI[], condition: AutoSaveDisabledReason.ERRORS | AutoSaveDisabledReason.DISABLED): void {
 		for (const resource of resources) {
-
 			// Waiting working copies
 			const workingCopyResult = this.waitingOnConditionAutoSaveWorkingCopies.get(resource);
 			if (workingCopyResult?.condition === condition) {
@@ -84,7 +92,11 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 				) {
 					this.discardAutoSave(workingCopyResult.workingCopy);
 
-					this.logService.trace(`[editor auto save] running auto save from condition change event`, workingCopyResult.workingCopy.resource.toString(), workingCopyResult.workingCopy.typeId);
+					this.logService.trace(
+						`[editor auto save] running auto save from condition change event`,
+						workingCopyResult.workingCopy.resource.toString(),
+						workingCopyResult.workingCopy.typeId
+					);
 					workingCopyResult.workingCopy.save({ reason: workingCopyResult.reason });
 				}
 			}
@@ -118,7 +130,6 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 	}
 
 	private onDidActiveEditorChange(): void {
-
 		// Treat editor change like a focus change for our last active editor if any
 		if (this.lastActiveEditor && typeof this.lastActiveGroupId === 'number') {
 			this.maybeTriggerAutoSave(SaveReason.FOCUS_CHANGE, { groupId: this.lastActiveGroupId, editor: this.lastActiveEditor });
@@ -126,7 +137,7 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 
 		// Remember as last active
 		const activeGroup = this.editorGroupService.activeGroup;
-		const activeEditor = this.lastActiveEditor = activeGroup.activeEditor ?? undefined;
+		const activeEditor = (this.lastActiveEditor = activeGroup.activeEditor ?? undefined);
 		this.lastActiveGroupId = activeGroup.id;
 
 		// Dispose previous active control listeners
@@ -135,9 +146,11 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 		// Listen to focus changes on control for auto save
 		const activeEditorPane = this.editorService.activeEditorPane;
 		if (activeEditor && activeEditorPane) {
-			this.lastActiveEditorControlDisposable.add(activeEditorPane.onDidBlur(() => {
-				this.maybeTriggerAutoSave(SaveReason.FOCUS_CHANGE, { groupId: activeGroup.id, editor: activeEditor });
-			}));
+			this.lastActiveEditorControlDisposable.add(
+				activeEditorPane.onDidBlur(() => {
+					this.maybeTriggerAutoSave(SaveReason.FOCUS_CHANGE, { groupId: activeGroup.id, editor: activeEditor });
+				})
+			);
 		}
 	}
 
@@ -156,14 +169,22 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 				// Determine if we need to save all. In case of a window focus change we also save if
 				// auto save mode is configured to be ON_FOCUS_CHANGE (editor focus change)
 				if (
-					(reason === SaveReason.WINDOW_CHANGE && (autoSaveMode.mode === AutoSaveMode.ON_FOCUS_CHANGE || autoSaveMode.mode === AutoSaveMode.ON_WINDOW_CHANGE)) ||
+					(reason === SaveReason.WINDOW_CHANGE &&
+						(autoSaveMode.mode === AutoSaveMode.ON_FOCUS_CHANGE || autoSaveMode.mode === AutoSaveMode.ON_WINDOW_CHANGE)) ||
 					(reason === SaveReason.FOCUS_CHANGE && autoSaveMode.mode === AutoSaveMode.ON_FOCUS_CHANGE)
 				) {
 					this.logService.trace(`[editor auto save] triggering auto save with reason ${reason}`);
 					this.editorService.save(editorIdentifier, { reason });
 				}
-			} else if (editorIdentifier.editor.resource && (autoSaveMode.reason === AutoSaveDisabledReason.ERRORS || autoSaveMode.reason === AutoSaveDisabledReason.DISABLED)) {
-				this.waitingOnConditionAutoSaveEditors.set(editorIdentifier.editor.resource, { editor: editorIdentifier, reason, condition: autoSaveMode.reason });
+			} else if (
+				editorIdentifier.editor.resource &&
+				(autoSaveMode.reason === AutoSaveDisabledReason.ERRORS || autoSaveMode.reason === AutoSaveDisabledReason.DISABLED)
+			) {
+				this.waitingOnConditionAutoSaveEditors.set(editorIdentifier.editor.resource, {
+					editor: editorIdentifier,
+					reason,
+					condition: autoSaveMode.reason
+				});
 			}
 		} else {
 			this.saveAllDirtyAutoSaveables(reason);
@@ -171,7 +192,6 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 	}
 
 	private onDidChangeAutoSaveConfiguration(): void {
-
 		// Trigger a save-all when auto save is enabled
 		let reason: SaveReason | undefined = undefined;
 		switch (this.filesConfigurationService.getAutoSaveMode(undefined).mode) {
@@ -251,7 +271,6 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 
 		// Schedule new auto save
 		const handle = setTimeout(() => {
-
 			// Clear pending
 			this.discardAutoSave(workingCopy);
 
@@ -269,11 +288,14 @@ export class EditorAutoSave extends Disposable implements IWorkbenchContribution
 		}, autoSaveAfterDelay);
 
 		// Keep in map for disposal as needed
-		this.scheduledAutoSavesAfterDelay.set(workingCopy, toDisposable(() => {
-			this.logService.trace(`[editor auto save] clearing pending auto save`, workingCopy.resource.toString(), workingCopy.typeId);
+		this.scheduledAutoSavesAfterDelay.set(
+			workingCopy,
+			toDisposable(() => {
+				this.logService.trace(`[editor auto save] clearing pending auto save`, workingCopy.resource.toString(), workingCopy.typeId);
 
-			clearTimeout(handle);
-		}));
+				clearTimeout(handle);
+			})
+		);
 	}
 
 	private discardAutoSave(workingCopy: IWorkingCopy): void {

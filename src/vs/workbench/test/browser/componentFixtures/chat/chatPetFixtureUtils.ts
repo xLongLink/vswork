@@ -8,7 +8,14 @@ import { Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { IObservable, ISettableObservable, observableValue, transaction } from '../../../../../base/common/observable.js';
 import { ChatPetAccessoryId, ChatPetAchievementId } from '../../../../contrib/chat/browser/chatPetAchievements.js';
-import { ChatPetAppearanceTarget, ChatPetHorizontalPosition, ChatPetVariant, ChatPetWindowKind, getChatPetAppearanceTargetWindows, IChatPetService } from '../../../../contrib/chat/browser/chatPetService.js';
+import {
+	ChatPetAppearanceTarget,
+	ChatPetHorizontalPosition,
+	ChatPetVariant,
+	ChatPetWindowKind,
+	getChatPetAppearanceTargetWindows,
+	IChatPetService
+} from '../../../../contrib/chat/browser/chatPetService.js';
 import { ChatPetColor } from '../../../../contrib/chat/browser/chatPetColors.js';
 import { waitForFixtureCondition } from '../fixtureUtils.js';
 
@@ -28,7 +35,6 @@ export interface IChatPetFixtureOptions {
 
 /** A pet service for an editor window. */
 export class FixtureChatPetService extends Disposable implements IChatPetService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly enabledValue: ISettableObservable<boolean>;
@@ -56,7 +62,7 @@ export class FixtureChatPetService extends Disposable implements IChatPetService
 		const color = options.color ?? options.variant ?? 'stable';
 		this.windowColors = {
 			editor: observableValue<ChatPetColor>(this, color),
-			agents: observableValue<ChatPetColor>(this, options.agentsColor ?? color),
+			agents: observableValue<ChatPetColor>(this, options.agentsColor ?? color)
 		};
 		this.color = this.windowColors.editor;
 		this.unlockedAchievementsValue = observableValue<readonly ChatPetAchievementId[]>(this, options.unlockedAchievements ?? []);
@@ -65,7 +71,7 @@ export class FixtureChatPetService extends Disposable implements IChatPetService
 		this.unseenAchievements = this.unseenAchievementsValue;
 		this.windowAccessories = {
 			editor: observableValue<ChatPetAccessoryId | undefined>(this, options.selectedAccessory),
-			agents: observableValue<ChatPetAccessoryId | undefined>(this, options.agentsAccessory ?? options.selectedAccessory),
+			agents: observableValue<ChatPetAccessoryId | undefined>(this, options.agentsAccessory ?? options.selectedAccessory)
 		};
 		this.selectedAccessory = this.windowAccessories.editor;
 	}
@@ -117,7 +123,10 @@ export class FixtureChatPetService extends Disposable implements IChatPetService
 		if (!this.unseenAchievementsValue.get().includes(id)) {
 			return false;
 		}
-		this.unseenAchievementsValue.set(this.unseenAchievementsValue.get().filter(candidate => candidate !== id), undefined);
+		this.unseenAchievementsValue.set(
+			this.unseenAchievementsValue.get().filter(candidate => candidate !== id),
+			undefined
+		);
 		return true;
 	}
 
@@ -142,7 +151,7 @@ export class FixtureChatPetService extends Disposable implements IChatPetService
 export function configureChatPetFixtureFileRoot(disposableStore: DisposableStore): void {
 	const previousFileRoot = globalThis._VSCODE_FILE_ROOT;
 	globalThis._VSCODE_FILE_ROOT = `${mainWindow.location.origin}/src/`;
-	disposableStore.add(toDisposable(() => globalThis._VSCODE_FILE_ROOT = previousFileRoot));
+	disposableStore.add(toDisposable(() => (globalThis._VSCODE_FILE_ROOT = previousFileRoot)));
 }
 
 /**

@@ -19,7 +19,6 @@ import { ILanguageService } from '../../../../editor/common/languages/language.j
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { gettingStartedContentRegistry } from '../common/gettingStartedContent.js';
 
-
 export class GettingStartedDetailsRenderer {
 	private mdCache = new ResourceMap<TrustedHTML>();
 	private svgCache = new ResourceMap<string>();
@@ -28,8 +27,8 @@ export class GettingStartedDetailsRenderer {
 		@IFileService private readonly fileService: IFileService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@IExtensionService private readonly extensionService: IExtensionService,
-		@ILanguageService private readonly languageService: ILanguageService,
-	) { }
+		@ILanguageService private readonly languageService: ILanguageService
+	) {}
 
 	async renderMarkdown(path: URI, base: URI): Promise<string> {
 		const content = await this.readAndCacheStepMarkdown(path, base);
@@ -242,21 +241,11 @@ export class GettingStartedDetailsRenderer {
 						override: '*'
 					},
 					allowedTags: {
-						augment: [
-							'select',
-							'checkbox',
-							'checklist',
-						]
+						augment: ['select', 'checkbox', 'checklist']
 					},
 					allowedAttributes: {
-						augment: [
-							'x-dispatch',
-							'data-command',
-							'when-checked',
-							'checked-on',
-							'checked',
-						]
-					},
+						augment: ['x-dispatch', 'data-command', 'when-checked', 'checked-on', 'checked']
+					}
 				}
 			});
 			this.mdCache.set(path, markdownContents);
@@ -278,7 +267,7 @@ export class GettingStartedDetailsRenderer {
 				});
 				return contents;
 			}
-		} catch { }
+		} catch {}
 
 		try {
 			const localizedPath = path.with({ path: path.path.replace(/\.md$/, `.nls.${language}.md`) });
@@ -286,22 +275,17 @@ export class GettingStartedDetailsRenderer {
 			const generalizedLocale = language?.replace(/-.*$/, '');
 			const generalizedLocalizedPath = path.with({ path: path.path.replace(/\.md$/, `.nls.${generalizedLocale}.md`) });
 
-			const fileExists = (file: URI) => this.fileService
-				.stat(file)
-				.then((stat) => !!stat.size) // Double check the file actually has content for fileSystemProviders that fake `stat`. #131809
-				.catch(() => false);
+			const fileExists = (file: URI) =>
+				this.fileService
+					.stat(file)
+					.then(stat => !!stat.size) // Double check the file actually has content for fileSystemProviders that fake `stat`. #131809
+					.catch(() => false);
 
-			const [localizedFileExists, generalizedLocalizedFileExists] = await Promise.all([
-				fileExists(localizedPath),
-				fileExists(generalizedLocalizedPath),
-			]);
+			const [localizedFileExists, generalizedLocalizedFileExists] = await Promise.all([fileExists(localizedPath), fileExists(generalizedLocalizedPath)]);
 
 			const bytes = await this.fileService.readFile(
-				localizedFileExists
-					? localizedPath
-					: generalizedLocalizedFileExists
-						? generalizedLocalizedPath
-						: path);
+				localizedFileExists ? localizedPath : generalizedLocalizedFileExists ? generalizedLocalizedPath : path
+			);
 
 			return bytes.value.toString();
 		} catch (e) {
@@ -316,12 +300,17 @@ const transformUri = (src: string, base: URI) => {
 	return asWebviewUri(path).toString(true);
 };
 
-const transformUris = (content: string, base: URI): string => content
-	.replace(/src="([^"]*)"/g, (_, src: string) => {
-		if (src.startsWith('https://')) { return `src="${src}"`; }
-		return `src="${transformUri(src, base)}"`;
-	})
-	.replace(/!\[([^\]]*)\]\(([^)]*)\)/g, (_, title: string, src: string) => {
-		if (src.startsWith('https://')) { return `![${title}](${src})`; }
-		return `![${title}](${transformUri(src, base)})`;
-	});
+const transformUris = (content: string, base: URI): string =>
+	content
+		.replace(/src="([^"]*)"/g, (_, src: string) => {
+			if (src.startsWith('https://')) {
+				return `src="${src}"`;
+			}
+			return `src="${transformUri(src, base)}"`;
+		})
+		.replace(/!\[([^\]]*)\]\(([^)]*)\)/g, (_, title: string, src: string) => {
+			if (src.startsWith('https://')) {
+				return `![${title}](${src})`;
+			}
+			return `![${title}](${transformUri(src, base)})`;
+		});

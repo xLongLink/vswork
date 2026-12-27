@@ -9,7 +9,10 @@ import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { localize } from '../../../../../nls.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { CustomizationMarketplaceConfiguration, CustomizationMarketplaceSources } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import {
+	CustomizationMarketplaceConfiguration,
+	CustomizationMarketplaceSources
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
@@ -28,7 +31,6 @@ interface IConnectorRecommendation {
 }
 
 export class NewChatConnectorRecommendations extends Disposable implements IChatTipProvider {
-
 	private static readonly _tipIdPrefix = 'connectorRecommendation.';
 
 	private readonly _onDidChange = this._register(new Emitter<void>());
@@ -54,7 +56,7 @@ export class NewChatConnectorRecommendations extends Disposable implements IChat
 		@IProductService productService: IProductService,
 		@IChatTipService chatTipService: IChatTipService,
 		@ITelemetryService telemetryService: ITelemetryService,
-		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
+		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService
 	) {
 		super();
 		if (isConfigurationValueFromDefault(this.configurationService, NEW_SESSION_CONNECTOR_RECOMMENDATIONS_SETTING)) {
@@ -69,13 +71,17 @@ export class NewChatConnectorRecommendations extends Disposable implements IChat
 		this._register(chatTipService.registerTipProvider(this));
 		this._register(this.options.onDidChangeInputValue(() => this.update()));
 		this._register(this.layoutService.onDidLayoutMainContainer(() => this.update()));
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(CustomizationMarketplaceConfiguration.MarketplaceEnabled)
-				|| event.affectsConfiguration(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled)
-				|| event.affectsConfiguration(NEW_SESSION_CONNECTOR_RECOMMENDATIONS_SETTING)) {
-				this.update();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (
+					event.affectsConfiguration(CustomizationMarketplaceConfiguration.MarketplaceEnabled) ||
+					event.affectsConfiguration(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) ||
+					event.affectsConfiguration(NEW_SESSION_CONNECTOR_RECOMMENDATIONS_SETTING)
+				) {
+					this.update();
+				}
+			})
+		);
 		this.update();
 	}
 
@@ -113,14 +119,13 @@ export class NewChatConnectorRecommendations extends Disposable implements IChat
 	}
 
 	private update(): void {
-		const enabled = !isPhoneLayout(this.layoutService)
-			&& this._recommendations.size > 0
-			&& this.configurationService.getValue<boolean>(NEW_SESSION_CONNECTOR_RECOMMENDATIONS_SETTING) === true
-			&& this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.MarketplaceEnabled) === true
-			&& this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true;
-		const matching = enabled
-			? findMatchingConnectorRecommendationIds(this.options.getInputValue(), this._recommendationUrls)
-			: new Set<string>();
+		const enabled =
+			!isPhoneLayout(this.layoutService) &&
+			this._recommendations.size > 0 &&
+			this.configurationService.getValue<boolean>(NEW_SESSION_CONNECTOR_RECOMMENDATIONS_SETTING) === true &&
+			this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.MarketplaceEnabled) === true &&
+			this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true;
+		const matching = enabled ? findMatchingConnectorRecommendationIds(this.options.getInputValue(), this._recommendationUrls) : new Set<string>();
 		const recommendationId = this.getRecommendationId(matching);
 		const tip = recommendationId ? this.createTip(this._recommendations.get(recommendationId)!) : undefined;
 		const tipStateKey = `${tip?.id ?? ''}\0${this._availableRecommendationIds.join('\0')}`;
@@ -151,34 +156,40 @@ export class NewChatConnectorRecommendations extends Disposable implements IChat
 	}
 
 	private createTip(recommendation: IConnectorRecommendation): IChatTip {
-		const commandArgs = encodeURIComponent(JSON.stringify([{
-			section: AICustomizationManagementSection.McpServers,
-			sourceId: CustomizationMarketplaceSources.CopilotConnectors.id,
-			connectorName: recommendation.id,
-			connectorDisplayName: recommendation.name,
-		}]));
+		const commandArgs = encodeURIComponent(
+			JSON.stringify([
+				{
+					section: AICustomizationManagementSection.McpServers,
+					sourceId: CustomizationMarketplaceSources.CopilotConnectors.id,
+					connectorName: recommendation.id,
+					connectorDisplayName: recommendation.name
+				}
+			])
+		);
 		const content = new MarkdownString('', {
-			isTrusted: { enabledCommands: [AICustomizationManagementCommands.OpenMarketplace] },
+			isTrusted: { enabledCommands: [AICustomizationManagementCommands.OpenMarketplace] }
 		});
-		content.appendMarkdown(localize('newSession.connectorRecommendations.tipPrefix', "**Tip:** "));
+		content.appendMarkdown(localize('newSession.connectorRecommendations.tipPrefix', '**Tip:** '));
 		content.appendLink(`command:${AICustomizationManagementCommands.OpenMarketplace}?${commandArgs}`, recommendation.description);
 		return {
 			id: `${NewChatConnectorRecommendations._tipIdPrefix}${recommendation.id}`,
 			content,
 			enabledCommands: [AICustomizationManagementCommands.OpenMarketplace],
-			icon: recommendation.icon,
+			icon: recommendation.icon
 		};
 	}
 }
 
 function isConfigurationValueFromDefault(configurationService: IConfigurationService, setting: string): boolean {
 	const inspected = configurationService.inspect<boolean>(setting);
-	return inspected.applicationValue === undefined
-		&& inspected.userValue === undefined
-		&& inspected.userLocalValue === undefined
-		&& inspected.userRemoteValue === undefined
-		&& inspected.workspaceValue === undefined
-		&& inspected.workspaceFolderValue === undefined
-		&& inspected.memoryValue === undefined
-		&& inspected.policyValue === undefined;
+	return (
+		inspected.applicationValue === undefined &&
+		inspected.userValue === undefined &&
+		inspected.userLocalValue === undefined &&
+		inspected.userRemoteValue === undefined &&
+		inspected.workspaceValue === undefined &&
+		inspected.workspaceFolderValue === undefined &&
+		inspected.memoryValue === undefined &&
+		inspected.policyValue === undefined
+	);
 }

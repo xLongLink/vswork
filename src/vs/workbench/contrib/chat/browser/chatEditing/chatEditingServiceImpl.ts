@@ -34,10 +34,28 @@ import { IDecorationData, IDecorationsProvider, IDecorationsService } from '../.
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
-import { IMultiDiffSourceResolver, IMultiDiffSourceResolverService, IResolvedMultiDiffSource, MultiDiffEditorItem } from '../../../multiDiffEditor/browser/multiDiffSourceResolverService.js';
+import {
+	IMultiDiffSourceResolver,
+	IMultiDiffSourceResolverService,
+	IResolvedMultiDiffSource,
+	MultiDiffEditorItem
+} from '../../../multiDiffEditor/browser/multiDiffSourceResolverService.js';
 import { CellUri, ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { INotebookService } from '../../../notebook/common/notebookService.js';
-import { CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME, chatEditingAgentSupportsReadonlyReferencesContextKey, chatEditingResourceContextKey, IChatEditReviewSession, IChatEditingService, IChatEditingSession, IChatEditingSessionProvider, IModifiedFileEntry, inChatEditingSessionContextKey, IStreamingEdits, ModifiedFileEntryState, parseChatMultiDiffUri } from '../../common/editing/chatEditingService.js';
+import {
+	CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME,
+	chatEditingAgentSupportsReadonlyReferencesContextKey,
+	chatEditingResourceContextKey,
+	IChatEditReviewSession,
+	IChatEditingService,
+	IChatEditingSession,
+	IChatEditingSessionProvider,
+	IModifiedFileEntry,
+	inChatEditingSessionContextKey,
+	IStreamingEdits,
+	ModifiedFileEntryState,
+	parseChatMultiDiffUri
+} from '../../common/editing/chatEditingService.js';
 import { ChatModel, ICellTextEditOperation, IChatResponseModel, isCellTextEditOperationArray } from '../../common/model/chatModel.js';
 import { IChatService } from '../../common/chatService/chatService.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
@@ -47,7 +65,6 @@ import { ChatEditingSession } from './chatEditingSession.js';
 import { ChatEditingSnapshotTextModelContentProvider, ChatEditingTextModelContentProvider } from './chatEditingTextModelContentProviders.js';
 
 export class ChatEditingService extends Disposable implements IChatEditingService {
-
 	_serviceBrand: undefined;
 
 	private readonly _providers = new Map<string, IChatEditingSessionProvider>();
@@ -75,65 +92,85 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 		@IExtensionService extensionService: IExtensionService,
 		@IProductService productService: IProductService,
 		@INotebookService private readonly notebookService: INotebookService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 		this._register(decorationsService.registerDecorationsProvider(_instantiationService.createInstance(ChatDecorationsProvider, this.editingSessionsObs)));
-		this._register(multiDiffSourceResolverService.registerResolver(_instantiationService.createInstance(ChatEditingMultiDiffSourceResolver, this.editingSessionsObs, resource => this.getEditingSession(resource))));
+		this._register(
+			multiDiffSourceResolverService.registerResolver(
+				_instantiationService.createInstance(ChatEditingMultiDiffSourceResolver, this.editingSessionsObs, resource => this.getEditingSession(resource))
+			)
+		);
 
 		// TODO@jrieken
 		// some ugly casting so that this service can pass itself as argument instad as service dependeny
-		// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
-		this._register(textModelService.registerTextModelContentProvider(ChatEditingTextModelContentProvider.scheme, _instantiationService.createInstance(ChatEditingTextModelContentProvider as any, this)));
-		// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
-		this._register(textModelService.registerTextModelContentProvider(Schemas.chatEditingSnapshotScheme, _instantiationService.createInstance(ChatEditingSnapshotTextModelContentProvider as any, this)));
+		this._register(
+			textModelService.registerTextModelContentProvider(
+				ChatEditingTextModelContentProvider.scheme,
+				// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+				_instantiationService.createInstance(ChatEditingTextModelContentProvider as any, this)
+			)
+		);
+		this._register(
+			textModelService.registerTextModelContentProvider(
+				Schemas.chatEditingSnapshotScheme,
+				// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+				_instantiationService.createInstance(ChatEditingSnapshotTextModelContentProvider as any, this)
+			)
+		);
 
-		this._register(this._chatService.onDidDisposeSession((e) => {
-			for (const resource of e.sessionResources) {
-				this.getEditingSession(resource)?.stop();
-			}
-		}));
+		this._register(
+			this._chatService.onDidDisposeSession(e => {
+				for (const resource of e.sessionResources) {
+					this.getEditingSession(resource)?.stop();
+				}
+			})
+		);
 
 		// todo@connor4312: temporary until chatReadonlyPromptReference proposal is finalized
 		const readonlyEnabledContextKey = chatEditingAgentSupportsReadonlyReferencesContextKey.bindTo(contextKeyService);
 		const setReadonlyFilesEnabled = () => {
-			const enabled = productService.quality !== 'stable' && extensionService.extensions.some(e => e.enabledApiProposals?.includes('chatReadonlyPromptReference'));
+			const enabled =
+				productService.quality !== 'stable' && extensionService.extensions.some(e => e.enabledApiProposals?.includes('chatReadonlyPromptReference'));
 			readonlyEnabledContextKey.set(enabled);
 		};
 		setReadonlyFilesEnabled();
 		this._register(extensionService.onDidRegisterExtensions(setReadonlyFilesEnabled));
 		this._register(extensionService.onDidChangeExtensions(setReadonlyFilesEnabled));
 
-
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		let storageTask: Promise<any> | undefined;
 
-		this._register(storageService.onWillSaveState(() => {
-			// eslint-disable-next-line @typescript-eslint/no-explicit-any
-			const tasks: Promise<any>[] = [];
+		this._register(
+			storageService.onWillSaveState(() => {
+				// eslint-disable-next-line @typescript-eslint/no-explicit-any
+				const tasks: Promise<any>[] = [];
 
-			for (const session of this._editingSessions.values()) {
-				// Provider sessions (e.g. agent host review) can be global but own their persistence.
-				if (!session.isGlobalEditingSession.get() || !(session instanceof ChatEditingSession)) {
-					continue;
+				for (const session of this._editingSessions.values()) {
+					// Provider sessions (e.g. agent host review) can be global but own their persistence.
+					if (!session.isGlobalEditingSession.get() || !(session instanceof ChatEditingSession)) {
+						continue;
+					}
+					tasks.push(session.storeState());
 				}
-				tasks.push(session.storeState());
-			}
 
-			storageTask = Promise.resolve(storageTask)
-				.then(() => Promise.all(tasks))
-				.finally(() => storageTask = undefined);
-		}));
+				storageTask = Promise.resolve(storageTask)
+					.then(() => Promise.all(tasks))
+					.finally(() => (storageTask = undefined));
+			})
+		);
 
-		this._register(this.lifecycleService.onWillShutdown(e => {
-			if (!storageTask) {
-				return;
-			}
-			e.join(storageTask, {
-				id: 'join.chatEditingSession',
-				label: localize('join.chatEditingSession', "Saving chat edits history")
-			});
-		}));
+		this._register(
+			this.lifecycleService.onWillShutdown(e => {
+				if (!storageTask) {
+					return;
+				}
+				e.join(storageTask, {
+					id: 'join.chatEditingSession',
+					label: localize('join.chatEditingSession', 'Saving chat edits history')
+				});
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -146,7 +183,6 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 	}
 
 	private _lookupEntry(uri: URI): AbstractChatEditingModifiedFileEntry | undefined {
-
 		for (const item of Iterable.concat(this.editingSessionsObs.get())) {
 			// Entries of provider sessions, like the agent host's review, follow their provider's rules.
 			if (!(item instanceof ChatEditingSession)) {
@@ -174,7 +210,6 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 	}
 
 	private _createEditingSession(chatModel: ChatModel, global: boolean, initFrom: IChatEditingSession | undefined): IChatEditingSession {
-
 		assertType(this.getEditingSession(chatModel.sessionResource) === undefined, 'CANNOT have more than one editing session per chat session');
 
 		const provider = this._providers.get(getChatSessionType(chatModel.sessionResource));
@@ -193,14 +228,16 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 			store.add(this.installAutoApplyObserver(session, chatModel));
 		}
 
-		store.add(session.onDidDispose(e => {
-			removeSession();
-			if (this._editingSessions.get(session.chatSessionResource) === session) {
-				this._editingSessions.delete(session.chatSessionResource);
-			}
-			this._sessionsObs.set(list, undefined);
-			this._store.delete(store);
-		}));
+		store.add(
+			session.onDidDispose(e => {
+				removeSession();
+				if (this._editingSessions.get(session.chatSessionResource) === session) {
+					this._editingSessions.delete(session.chatSessionResource);
+				}
+				this._sessionsObs.set(list, undefined);
+				this._store.delete(store);
+			})
+		);
 
 		this._sessionsObs.set(list, undefined);
 
@@ -234,16 +271,18 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 
 		const observerDisposables = new DisposableStore();
 
-		observerDisposables.add(chatModel.onDidChange(async e => {
-			if (e.kind !== 'addRequest') {
-				return;
-			}
-			session.createSnapshot(e.request.id, undefined);
-			const responseModel = e.request.response;
-			if (responseModel) {
-				this.observerEditsInResponse(e.request.id, responseModel, session, observerDisposables);
-			}
-		}));
+		observerDisposables.add(
+			chatModel.onDidChange(async e => {
+				if (e.kind !== 'addRequest') {
+					return;
+				}
+				session.createSnapshot(e.request.id, undefined);
+				const responseModel = e.request.response;
+				if (responseModel) {
+					this.observerEditsInResponse(e.request.id, responseModel, session, observerDisposables);
+				}
+			})
+		);
 		observerDisposables.add(chatModel.onDidDispose(() => observerDisposables.dispose()));
 		return observerDisposables;
 	}
@@ -253,7 +292,10 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 		// that are edit groups, and then this tracks the edit application for
 		// each of them. Note that text edit groups can be updated
 		// multiple times during the process of response streaming.
-		const enum K { Stream, Workspace }
+		const enum K {
+			Stream,
+			Workspace
+		}
 		const editsSeen: ({ kind: K.Stream; seen: number; stream: IStreamingEdits } | { kind: K.Workspace })[] = [];
 
 		const initialActiveEditor = this._editorService.activeEditorPane?.input;
@@ -265,18 +307,30 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 			if (editorOpenPromises.has(uri)) {
 				return;
 			}
-			editorOpenPromises.set(uri, (async () => {
-				if (this.notebookService.getNotebookTextModel(uri) || uri.scheme === Schemas.untitled || await this._fileService.exists(uri).catch(() => false)) {
-					const activeUri = this._editorService.activeEditorPane?.input.resource;
-					const currentActiveEditor = this._editorService.activeEditorPane?.input;
-					const editorDidChange = initialActiveEditor && currentActiveEditor ? !initialActiveEditor.matches(currentActiveEditor) : initialActiveEditor !== currentActiveEditor;
-					const inactive = editorDidChange
-						|| this._editorService.activeEditorPane?.input instanceof ChatEditorInput && isEqual(this._editorService.activeEditorPane.input.sessionResource, session.chatSessionResource)
-						|| Boolean(activeUri && session.entries.get().find(entry => isEqual(activeUri, entry.modifiedURI)));
+			editorOpenPromises.set(
+				uri,
+				(async () => {
+					if (
+						this.notebookService.getNotebookTextModel(uri) ||
+						uri.scheme === Schemas.untitled ||
+						(await this._fileService.exists(uri).catch(() => false))
+					) {
+						const activeUri = this._editorService.activeEditorPane?.input.resource;
+						const currentActiveEditor = this._editorService.activeEditorPane?.input;
+						const editorDidChange =
+							initialActiveEditor && currentActiveEditor
+								? !initialActiveEditor.matches(currentActiveEditor)
+								: initialActiveEditor !== currentActiveEditor;
+						const inactive =
+							editorDidChange ||
+							(this._editorService.activeEditorPane?.input instanceof ChatEditorInput &&
+								isEqual(this._editorService.activeEditorPane.input.sessionResource, session.chatSessionResource)) ||
+							Boolean(activeUri && session.entries.get().find(entry => isEqual(activeUri, entry.modifiedURI)));
 
-					this._editorService.openEditor({ resource: uri, options: { inactive, preserveFocus: true, pinned: true, isExplicit: false } });
-				}
-			})());
+						this._editorService.openEditor({ resource: uri, options: { inactive, preserveFocus: true, pinned: true, isExplicit: false } });
+					}
+				})()
+			);
 		};
 
 		const onResponseComplete = () => {
@@ -329,7 +383,11 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 				// get new edits and start editing session
 				let entry = editsSeen[i];
 				if (!entry) {
-					entry = { kind: K.Stream, seen: 0, stream: session.startStreamingEdits(CellUri.parse(part.uri)?.notebook ?? part.uri, responseModel, undoStop) };
+					entry = {
+						kind: K.Stream,
+						seen: 0,
+						stream: session.startStreamingEdits(CellUri.parse(part.uri)?.notebook ?? part.uri, responseModel, undoStop)
+					};
 					editsSeen[i] = entry;
 				}
 
@@ -353,7 +411,12 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 						} else if (isCellTextEditOperationArray(edit)) {
 							for (const edits of Object.values(groupBy(edit, e => e.uri.toString()))) {
 								if (edits) {
-									entry.stream.pushNotebookCellText(edits[0].uri, edits.map(e => e.edit), done, metadata);
+									entry.stream.pushNotebookCellText(
+										edits[0].uri,
+										edits.map(e => e.edit),
+										done,
+										metadata
+									);
 								}
 							}
 						} else {
@@ -373,18 +436,20 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
 				onResponseComplete();
 			});
 		} else {
-			const disposable = observerDisposables.add(responseModel.onDidChange(e2 => {
-				if (e2.reason === 'undoStop') {
-					session.createSnapshot(requestId, e2.id);
-				} else {
-					handleResponseParts().then(() => {
-						if (responseModel.isComplete) {
-							onResponseComplete();
-							observerDisposables.delete(disposable);
-						}
-					});
-				}
-			}));
+			const disposable = observerDisposables.add(
+				responseModel.onDidChange(e2 => {
+					if (e2.reason === 'undoStop') {
+						session.createSnapshot(requestId, e2.id);
+					} else {
+						handleResponseParts().then(() => {
+							if (responseModel.isComplete) {
+								onResponseComplete();
+								observerDisposables.delete(disposable);
+							}
+						});
+					}
+				})
+			);
 		}
 	}
 }
@@ -394,19 +459,20 @@ export class ChatEditingService extends Disposable implements IChatEditingServic
  */
 function observeArrayChanges<T>(obs: IObservable<T[]>, compare: (a: T, b: T) => number, store: DisposableStore): Event<T[]> {
 	const emitter = store.add(new Emitter<T[]>());
-	store.add(runOnChange(obs, (newArr, oldArr) => {
-		const change = delta(oldArr || [], newArr, compare);
-		const changedElements = ([] as T[]).concat(change.added).concat(change.removed);
-		emitter.fire(changedElements);
-	}));
+	store.add(
+		runOnChange(obs, (newArr, oldArr) => {
+			const change = delta(oldArr || [], newArr, compare);
+			const changedElements = ([] as T[]).concat(change.added).concat(change.removed);
+			emitter.fire(changedElements);
+		})
+	);
 	return emitter.event;
 }
 
 class ChatDecorationsProvider extends Disposable implements IDecorationsProvider {
+	readonly label: string = localize('chat', 'Chat Editing');
 
-	readonly label: string = localize('chat', "Chat Editing");
-
-	private readonly _currentEntries = derived<readonly IModifiedFileEntry[]>(this, (r) => {
+	private readonly _currentEntries = derived<readonly IModifiedFileEntry[]>(this, r => {
 		const sessions = this._sessions.read(r);
 		if (!sessions) {
 			return [];
@@ -419,25 +485,33 @@ class ChatDecorationsProvider extends Disposable implements IDecorationsProvider
 		return result;
 	});
 
-	private readonly _currentlyEditingUris = derived<URI[]>(this, (r) => {
+	private readonly _currentlyEditingUris = derived<URI[]>(this, r => {
 		const uri = this._currentEntries.read(r);
 		return uri.filter(entry => entry.isCurrentlyBeingModifiedBy.read(r)).map(entry => entry.modifiedURI);
 	});
 
-	private readonly _modifiedUris = derived<URI[]>(this, (r) => {
+	private readonly _modifiedUris = derived<URI[]>(this, r => {
 		const uri = this._currentEntries.read(r);
-		return uri.filter(entry => !entry.isCurrentlyBeingModifiedBy.read(r) && entry.state.read(r) === ModifiedFileEntryState.Modified).map(entry => entry.modifiedURI);
+		return uri
+			.filter(entry => !entry.isCurrentlyBeingModifiedBy.read(r) && entry.state.read(r) === ModifiedFileEntryState.Modified)
+			.map(entry => entry.modifiedURI);
 	});
 
 	readonly onDidChange: Event<URI[]>;
 
-	constructor(
-		private readonly _sessions: IObservable<readonly IChatEditReviewSession[]>
-	) {
+	constructor(private readonly _sessions: IObservable<readonly IChatEditReviewSession[]>) {
 		super();
 		this.onDidChange = Event.any(
-			observeArrayChanges(this._currentlyEditingUris, compareBy(uri => uri.toString(), compare), this._store),
-			observeArrayChanges(this._modifiedUris, compareBy(uri => uri.toString(), compare), this._store),
+			observeArrayChanges(
+				this._currentlyEditingUris,
+				compareBy(uri => uri.toString(), compare),
+				this._store
+			),
+			observeArrayChanges(
+				this._modifiedUris,
+				compareBy(uri => uri.toString(), compare),
+				this._store
+			)
 		);
 	}
 
@@ -455,7 +529,7 @@ class ChatDecorationsProvider extends Disposable implements IDecorationsProvider
 			return {
 				weight: 1000,
 				letter: Codicon.diffModified,
-				tooltip: localize('chatEditing.modified2', "Pending changes from chat"),
+				tooltip: localize('chatEditing.modified2', 'Pending changes from chat'),
 				bubble: true
 			};
 		}
@@ -464,19 +538,17 @@ class ChatDecorationsProvider extends Disposable implements IDecorationsProvider
 }
 
 export class ChatEditingMultiDiffSourceResolver implements IMultiDiffSourceResolver {
-
 	constructor(
 		private readonly _editingSessionsObs: IObservable<readonly IChatEditReviewSession[]>,
 		private readonly _getEditingSession: (chatSessionResource: URI) => IChatEditingSession | undefined,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
+	) {}
 
 	canHandleUri(uri: URI): boolean {
 		return uri.scheme === CHAT_EDITING_MULTI_DIFF_SOURCE_RESOLVER_SCHEME;
 	}
 
 	async resolveDiffSource(uri: URI): Promise<IResolvedMultiDiffSource> {
-
 		const parsed = parseChatMultiDiffUri(uri);
 		const thisSession = derived(this, r => {
 			this._editingSessionsObs.read(r);
@@ -488,47 +560,37 @@ export class ChatEditingMultiDiffSourceResolver implements IMultiDiffSourceResol
 }
 
 class ChatEditingMultiDiffSource implements IResolvedMultiDiffSource {
-	private readonly _resources = derived<readonly MultiDiffEditorItem[]>(this, (reader) => {
+	private readonly _resources = derived<readonly MultiDiffEditorItem[]>(this, reader => {
 		const currentSession = this._currentSession.read(reader);
 		if (!currentSession) {
 			return [];
 		}
 		const entries = currentSession.entries.read(reader);
-		const resources = entries.map((entry) => {
+		const resources = entries.map(entry => {
 			if (this._showPreviousChanges) {
 				const entryDiffObs = currentSession.getEntryDiffBetweenStops(entry.modifiedURI, undefined, undefined);
 				const entryDiff = entryDiffObs?.read(reader);
 				if (entryDiff) {
-					return new MultiDiffEditorItem(
-						entryDiff.originalURI,
-						entryDiff.modifiedURI,
-						undefined,
-						undefined,
-						{
-							[chatEditingResourceContextKey.key]: entry.entryId,
-						},
-					);
+					return new MultiDiffEditorItem(entryDiff.originalURI, entryDiff.modifiedURI, undefined, undefined, {
+						[chatEditingResourceContextKey.key]: entry.entryId
+					});
 				}
 			}
 
-			return new MultiDiffEditorItem(
-				entry.originalURI,
-				entry.modifiedURI,
-				undefined,
-				undefined,
-				{
-					[chatEditingResourceContextKey.key]: entry.entryId,
-					// [inChatEditingSessionContextKey.key]: true
-				},
-			);
+			return new MultiDiffEditorItem(entry.originalURI, entry.modifiedURI, undefined, undefined, {
+				[chatEditingResourceContextKey.key]: entry.entryId
+				// [inChatEditingSessionContextKey.key]: true
+			});
 		});
 		for (const diff of currentSession.additionalReviewFiles?.read(reader) ?? []) {
 			if (!entries.some(entry => isEqual(entry.modifiedURI, diff.modifiedURI))) {
-				resources.push(new MultiDiffEditorItem(
-					diff.isCreated ? undefined : diff.originalURI,
-					diff.isDeleted ? undefined : diff.modifiedSnapshotURI ?? diff.modifiedURI,
-					diff.modifiedURI,
-				));
+				resources.push(
+					new MultiDiffEditorItem(
+						diff.isCreated ? undefined : diff.originalURI,
+						diff.isDeleted ? undefined : (diff.modifiedSnapshotURI ?? diff.modifiedURI),
+						diff.modifiedURI
+					)
+				);
 			}
 		}
 		return resources;
@@ -542,7 +604,7 @@ class ChatEditingMultiDiffSource implements IResolvedMultiDiffSource {
 	constructor(
 		private readonly _currentSession: IObservable<IChatEditingSession | undefined>,
 		private readonly _showPreviousChanges: boolean
-	) { }
+	) {}
 }
 
 function isTextEditOperationArray(value: TextEdit[] | ICellTextEditOperation[] | ICellEditOperation[]): value is TextEdit[] {

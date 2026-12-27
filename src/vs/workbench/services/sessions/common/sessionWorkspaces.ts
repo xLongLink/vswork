@@ -41,8 +41,11 @@ export function isSessionWorkspaceFileTrustRequired(workspaceFile: URI, environm
 /** What a dialog that asks to trust the folders of an agent session says, for one folder and for several. */
 export function getSessionFoldersTrustMessages(): { readonly message: string; readonly pluralMessage: string } {
 	return {
-		message: localize('sessionsService.trustFolderMessage', "An agent session will be able to read files, run commands, and make changes in this folder."),
-		pluralMessage: localize('sessionsService.trustFoldersMessage', "An agent session will be able to read files, run commands, and make changes in these folders."),
+		message: localize('sessionsService.trustFolderMessage', 'An agent session will be able to read files, run commands, and make changes in this folder.'),
+		pluralMessage: localize(
+			'sessionsService.trustFoldersMessage',
+			'An agent session will be able to read files, run commands, and make changes in these folders.'
+		)
 	};
 }
 
@@ -51,7 +54,10 @@ export function getSessionFoldersTrustMessages(): { readonly message: string; re
  * after a rename, else the name the session recorded. `undefined` for a workspace created for folders alone, which is
  * named after its default folder. A session keeps the name after its folders change, as it keeps the workspace.
  */
-export function getSessionWorkspaceFileName(workspace: ISessionWorkspace | undefined, workspaces?: Pick<ISessionWorkspacesService, 'getWorkspace'>): string | undefined {
+export function getSessionWorkspaceFileName(
+	workspace: ISessionWorkspace | undefined,
+	workspaces?: Pick<ISessionWorkspacesService, 'getWorkspace'>
+): string | undefined {
 	const workspaceConfig = workspace?.workspaceConfig;
 	return workspaceConfig && (workspaces?.getWorkspace(workspaceConfig.uri)?.name || workspaceConfig.name || undefined);
 }
@@ -64,7 +70,10 @@ export function getSessionWorkspaceFileName(workspace: ISessionWorkspace | undef
  * - `readOnly`: a workspace file cannot be written, as it or its file system is read-only.
  */
 export class SessionWorkspaceError extends ErrorNoTelemetry {
-	constructor(message: string, readonly code: 'foldersUnknown' | 'noTrash' | 'folderNotWorkspaceFile' | 'readOnly') {
+	constructor(
+		message: string,
+		readonly code: 'foldersUnknown' | 'noTrash' | 'folderNotWorkspaceFile' | 'readOnly'
+	) {
 		super(message);
 	}
 }
@@ -112,7 +121,7 @@ export function compareWorkspaceRecency(a: IWorkspaceRecency, b: IWorkspaceRecen
 
 /** The workspace's file and the files it had before a rename, which existing sessions may still reference. */
 export function getSessionWorkspaceUris(workspace: IRecentSessionWorkspace): readonly URI[] {
-	return [workspace.uri, ...workspace.previousUris ?? []];
+	return [workspace.uri, ...(workspace.previousUris ?? [])];
 }
 
 /** Whether `uri` is the workspace's file, now or before a rename. */

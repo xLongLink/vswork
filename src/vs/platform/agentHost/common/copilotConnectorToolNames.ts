@@ -10,5 +10,5 @@
  */
 export const enum CopilotConnectorToolName {
 	List = 'listConnectors',
-	Suggest = 'suggestConnector',
+	Suggest = 'suggestConnector'
 }

@@ -26,10 +26,16 @@ suite('ManagedSettingsPresentationService', () => {
 
 	function setup(values: Record<string, ManagedSettingValue | undefined> = {}) {
 		const changed = store.add(new Emitter<void>());
-		const service = store.add(new ManagedSettingsPresentationService(new class extends mock<IManagedSettingsService>() {
-			override readonly onDidChangeManagedSettings = changed.event;
-			override getManagedSettingValue(key: string) { return values[key]; }
-		}()));
+		const service = store.add(
+			new ManagedSettingsPresentationService(
+				new (class extends mock<IManagedSettingsService>() {
+					override readonly onDidChangeManagedSettings = changed.event;
+					override getManagedSettingValue(key: string) {
+						return values[key];
+					}
+				})()
+			)
+		);
 		const events: string[][] = [];
 		store.add(service.onDidChange(keys => events.push([...keys].sort())));
 		return { service, values, changed, events };
@@ -40,19 +46,26 @@ suite('ManagedSettingsPresentationService', () => {
 			'test.managedBoolean': { type: 'boolean', default: true, managedSettingsPresentation: read => read('boolean') },
 			'test.managedNumber': { type: 'number', default: 1, managedSettingsPresentation: read => read('number') },
 			'test.managedString': { type: 'string', default: 'default', managedSettingsPresentation: read => read('string') },
-			'test.unmanaged': { type: 'boolean', default: true },
+			'test.unmanaged': { type: 'boolean', default: true }
 		});
 		const { service } = setup({ boolean: false, number: 0, string: '', 'test.unmanaged': false });
-		assert.deepStrictEqual({
-			values: ['test.managedBoolean', 'test.managedNumber', 'test.managedString', 'test.unmanaged', 'test.missing'].map(key => service.getValue(key)),
-			default: registry.getConfigurationProperties()['test.managedBoolean'].default,
-		}, { values: [false, 0, '', undefined, undefined], default: true });
+		assert.deepStrictEqual(
+			{
+				values: ['test.managedBoolean', 'test.managedNumber', 'test.managedString', 'test.unmanaged', 'test.missing'].map(key => service.getValue(key)),
+				default: registry.getConfigurationProperties()['test.managedBoolean'].default
+			},
+			{ values: [false, 0, '', undefined, undefined], default: true }
+		);
 	});
 
 	test('notifies only affected settings and clears restrictions without changing defaults', () => {
 		register({
-			'test.managedFirst': { type: 'boolean', default: true, managedSettingsPresentation: read => read('deny') === true ? false : undefined },
-			'test.managedSecond': { type: 'boolean', default: true, managedSettingsPresentation: read => read('deny') === true && read('exception') !== true ? false : undefined },
+			'test.managedFirst': { type: 'boolean', default: true, managedSettingsPresentation: read => (read('deny') === true ? false : undefined) },
+			'test.managedSecond': {
+				type: 'boolean',
+				default: true,
+				managedSettingsPresentation: read => (read('deny') === true && read('exception') !== true ? false : undefined)
+			}
 		});
 		const { service, values, changed, events } = setup();
 		values.unrelated = true;
@@ -66,38 +79,46 @@ suite('ManagedSettingsPresentationService', () => {
 		changed.fire();
 		values.deny = false;
 		changed.fire();
-		assert.deepStrictEqual({
-			events,
-			values: ['test.managedFirst', 'test.managedSecond'].map(key => service.getValue(key)),
-		}, {
-			events: [['test.managedFirst', 'test.managedSecond'], ['test.managedSecond'], ['test.managedFirst']],
-			values: [undefined, undefined],
-		});
+		assert.deepStrictEqual(
+			{
+				events,
+				values: ['test.managedFirst', 'test.managedSecond'].map(key => service.getValue(key))
+			},
+			{
+				events: [['test.managedFirst', 'test.managedSecond'], ['test.managedSecond'], ['test.managedFirst']],
+				values: [undefined, undefined]
+			}
+		);
 	});
 
 	test('observes configuration registration and removal', () => {
 		const { service, events } = setup({ enforced: true });
 		const registration = register({
-			'test.managedDynamic': { type: 'boolean', managedSettingsPresentation: read => read('enforced') },
+			'test.managedDynamic': { type: 'boolean', managedSettingsPresentation: read => read('enforced') }
 		});
 		const registered = service.getValue('test.managedDynamic');
 		registration.dispose();
-		assert.deepStrictEqual({ registered, removed: service.getValue('test.managedDynamic'), events }, {
-			registered: true,
-			removed: undefined,
-			events: [['test.managedDynamic'], ['test.managedDynamic']],
-		});
+		assert.deepStrictEqual(
+			{ registered, removed: service.getValue('test.managedDynamic'), events },
+			{
+				registered: true,
+				removed: undefined,
+				events: [['test.managedDynamic'], ['test.managedDynamic']]
+			}
+		);
 	});
 
 	test('compares array values structurally and notifies on changes, empty lists and removal', () => {
 		register({
 			'test.managedArray': {
-				type: 'array', items: { type: 'string' }, default: [],
+				type: 'array',
+				items: { type: 'string' },
+				default: [],
 				managedSettingsPresentation: read => {
 					const hosts = read('hosts');
 					return typeof hosts === 'string' ? (hosts ? hosts.split(',') : []) : undefined;
-				},
-			},
+				}
+			}
 		});
 		const { service, values, changed, events } = setup();
 		values.hosts = 'managed.example';
@@ -113,10 +134,15 @@ suite('ManagedSettingsPresentationService', () => {
 		const empty = service.getValue('test.managedArray');
 		delete values.hosts;
 		changed.fire();
-		assert.deepStrictEqual({ updated, empty, removed: service.getValue('test.managedArray'), events }, {
-			updated: ['updated.example'], empty: [], removed: undefined,
-			events: Array.from({ length: 4 }, () => ['test.managedArray']),
-		});
+		assert.deepStrictEqual(
+			{ updated, empty, removed: service.getValue('test.managedArray'), events },
+			{
+				updated: ['updated.example'],
+				empty: [],
+				removed: undefined,
+				events: Array.from({ length: 4 }, () => ['test.managedArray'])
+			}
+		);
 	});
 
 	test('stops notifications when disposed', () => {
@@ -131,16 +157,20 @@ suite('ManagedSettingsPresentationService', () => {
 	test('passes the inspected local value to presentation callbacks without persisting it', () => {
 		register({
 			'test.managedLocal': {
-				type: 'string', default: 'default',
-				managedSettingsPresentation: (read, localValue) => read('restrict') === true && typeof localValue === 'string' ? localValue : undefined,
-			},
+				type: 'string',
+				default: 'default',
+				managedSettingsPresentation: (read, localValue) => (read('restrict') === true && typeof localValue === 'string' ? localValue : undefined)
+			}
 		});
 		const { service } = setup({ restrict: true });
-		assert.deepStrictEqual({
-			first: service.getValue('test.managedLocal', 'first'),
-			second: service.getValue('test.managedLocal', 'second'),
-			withoutLocal: service.getValue('test.managedLocal'),
-			default: registry.getConfigurationProperties()['test.managedLocal'].default,
-		}, { first: 'first', second: 'second', withoutLocal: undefined, default: 'default' });
+		assert.deepStrictEqual(
+			{
+				first: service.getValue('test.managedLocal', 'first'),
+				second: service.getValue('test.managedLocal', 'second'),
+				withoutLocal: service.getValue('test.managedLocal'),
+				default: registry.getConfigurationProperties()['test.managedLocal'].default
+			},
+			{ first: 'first', second: 'second', withoutLocal: undefined, default: 'default' }
+		);
 	});
 });

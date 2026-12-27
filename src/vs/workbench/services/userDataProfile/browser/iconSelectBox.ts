@@ -70,50 +70,62 @@ export class WorkbenchIconSelectBox extends IconSelectBox {
 	private readonly onDidCancelEmitter = this._register(new Emitter<void>());
 	readonly onDidCancel = this.onDidCancelEmitter.event;
 
-	constructor(
-		options: IWorkbenchIconSelectBoxOptions,
-		@IContextKeyService contextKeyService: IContextKeyService
-	) {
+	constructor(options: IWorkbenchIconSelectBoxOptions, @IContextKeyService contextKeyService: IContextKeyService) {
 		super({
 			...options,
-			getIconSearchTerms: options.getIconSearchTerms ?? getCodiconSearchTerms,
+			getIconSearchTerms: options.getIconSearchTerms ?? getCodiconSearchTerms
 		});
 		if (options.showResetAction && this.inputContainer) {
 			this.inputContainer.classList.add('has-actions');
 			const actionsContainer = dom.append(this.inputContainer, dom.$('.icon-select-actions'));
-			const actionBar = this.resetActionBar = this._register(new ActionBar(actionsContainer));
-			actionBar.push(toAction({
-				id: 'iconSelectBox.reset',
-				label: localize('resetIcon', "Reset to Default"),
-				class: ThemeIcon.asClassName(Codicon.discard),
-				run: () => this.onDidResetEmitter.fire(),
-			}), { icon: true, label: false });
+			const actionBar = (this.resetActionBar = this._register(new ActionBar(actionsContainer)));
+			actionBar.push(
+				toAction({
+					id: 'iconSelectBox.reset',
+					label: localize('resetIcon', 'Reset to Default'),
+					class: ThemeIcon.asClassName(Codicon.discard),
+					run: () => this.onDidResetEmitter.fire()
+				}),
+				{ icon: true, label: false }
+			);
 			this._register(actionBar.onDidCancel(() => this.onDidCancelEmitter.fire()));
-			this._register(dom.addDisposableListener(actionsContainer, dom.EventType.KEY_DOWN, event => {
-				const key = new StandardKeyboardEvent(event);
-				if ([KeyCode.UpArrow, KeyCode.DownArrow, KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Home, KeyCode.End].some(keyCode => key.equals(keyCode))) {
-					event.stopPropagation();
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(actionsContainer, dom.EventType.KEY_DOWN, event => {
+					const key = new StandardKeyboardEvent(event);
+					if (
+						[KeyCode.UpArrow, KeyCode.DownArrow, KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.Home, KeyCode.End].some(keyCode =>
+							key.equals(keyCode)
+						)
+					) {
+						event.stopPropagation();
+					}
+				})
+			);
 		}
 		this.contextKeyService = this._register(contextKeyService.createScoped(this.domNode));
 		const widgetFocusContextKey = WorkbenchIconSelectBoxFocusContextKey.bindTo(this.contextKeyService);
 		const widgetFocus = this._register(dom.trackFocus(this.domNode));
-		this._register(widgetFocus.onDidFocus(() => {
-			widgetFocusContextKey.set(true);
-			WorkbenchIconSelectBox.focusedWidget = this;
-		}));
-		this._register(widgetFocus.onDidBlur(() => {
-			widgetFocusContextKey.set(false);
-			if (WorkbenchIconSelectBox.focusedWidget === this) {
-				WorkbenchIconSelectBox.focusedWidget = undefined;
-			}
-		}));
-		this._register(toDisposable(() => {
-			if (WorkbenchIconSelectBox.focusedWidget === this) {
-				WorkbenchIconSelectBox.focusedWidget = undefined;
-			}
-		}));
+		this._register(
+			widgetFocus.onDidFocus(() => {
+				widgetFocusContextKey.set(true);
+				WorkbenchIconSelectBox.focusedWidget = this;
+			})
+		);
+		this._register(
+			widgetFocus.onDidBlur(() => {
+				widgetFocusContextKey.set(false);
+				if (WorkbenchIconSelectBox.focusedWidget === this) {
+					WorkbenchIconSelectBox.focusedWidget = undefined;
+				}
+			})
+		);
+		this._register(
+			toDisposable(() => {
+				if (WorkbenchIconSelectBox.focusedWidget === this) {
+					WorkbenchIconSelectBox.focusedWidget = undefined;
+				}
+			})
+		);
 		this.inputFocusContextKey = WorkbenchIconSelectBoxInputFocusContextKey.bindTo(this.contextKeyService);
 		this.inputEmptyContextKey = WorkbenchIconSelectBoxInputEmptyContextKey.bindTo(this.contextKeyService);
 		if (this.inputBox) {
@@ -145,12 +157,15 @@ for (const [id, handler] of [
 	['iconSelectBox.focusPrevious', (box: WorkbenchIconSelectBox) => box.focusPrevious()],
 	['iconSelectBox.focusFirst', (box: WorkbenchIconSelectBox) => box.focusFirst()],
 	['iconSelectBox.focusLast', (box: WorkbenchIconSelectBox) => box.focusLast()],
-	['iconSelectBox.selectFocused', (box: WorkbenchIconSelectBox) => {
-		const index = box.getFocus()[0];
-		if (index !== undefined) {
-			box.setSelection(index);
+	[
+		'iconSelectBox.selectFocused',
+		(box: WorkbenchIconSelectBox) => {
+			const index = box.getFocus()[0];
+			if (index !== undefined) {
+				box.setSelection(index);
+			}
 		}
-	}],
+	]
 ] as const) {
 	CommandsRegistry.registerCommand(id, () => {
 		const box = WorkbenchIconSelectBox.getFocusedWidget();

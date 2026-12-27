@@ -11,7 +11,6 @@ import { OffsetRange } from '../../../common/core/ranges/offsetRange.js';
 import { Random } from './random.js';
 
 suite('Edit', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('StringEdit', () => {
@@ -93,31 +92,19 @@ suite('Edit', () => {
 		});
 
 		test('getNewRanges', () => {
-			const edit = StringEdit.create([
-				new StringReplacement(new OffsetRange(4, 6), 'abcde'),
-				new StringReplacement(new OffsetRange(7, 9), 'a'),
-			]);
+			const edit = StringEdit.create([new StringReplacement(new OffsetRange(4, 6), 'abcde'), new StringReplacement(new OffsetRange(7, 9), 'a')]);
 			const ranges = edit.getNewRanges();
-			assert.deepStrictEqual(ranges, [
-				new OffsetRange(4, 9),
-				new OffsetRange(10, 11),
-			]);
+			assert.deepStrictEqual(ranges, [new OffsetRange(4, 9), new OffsetRange(10, 11)]);
 		});
 
 		test('getJoinedReplaceRange', () => {
-			const edit = StringEdit.create([
-				new StringReplacement(new OffsetRange(4, 6), 'abcde'),
-				new StringReplacement(new OffsetRange(7, 9), 'a'),
-			]);
+			const edit = StringEdit.create([new StringReplacement(new OffsetRange(4, 6), 'abcde'), new StringReplacement(new OffsetRange(7, 9), 'a')]);
 			const range = edit.getJoinedReplaceRange();
 			assert.deepStrictEqual(range, new OffsetRange(4, 9));
 		});
 
 		test('getLengthDelta', () => {
-			const edit = StringEdit.create([
-				new StringReplacement(new OffsetRange(4, 6), 'abcde'),
-				new StringReplacement(new OffsetRange(7, 9), 'a'),
-			]);
+			const edit = StringEdit.create([new StringReplacement(new OffsetRange(4, 6), 'abcde'), new StringReplacement(new OffsetRange(7, 9), 'a')]);
 			const delta = edit.getLengthDelta();
 			assert.strictEqual(delta, 2);
 			assert.strictEqual(edit.replacements[0].getLengthDelta(), 3);
@@ -126,11 +113,9 @@ suite('Edit', () => {
 
 		test('adjacent edit and insert should rebase successfully', () => {
 			// A replacement ending at X followed by an insert at X should not conflict
-			const firstEdit = StringEdit.create([
-				StringReplacement.replace(new OffsetRange(1826, 1838), 'function fib(n: number): number {'),
-			]);
+			const firstEdit = StringEdit.create([StringReplacement.replace(new OffsetRange(1826, 1838), 'function fib(n: number): number {')]);
 			const followupEdit = StringEdit.create([
-				StringReplacement.replace(new OffsetRange(1838, 1838), '\n\tif (n <= 1) {\n\t\treturn n;\n\t}\n\treturn fib(n - 1) + fib(n - 2);\n}'),
+				StringReplacement.replace(new OffsetRange(1838, 1838), '\n\tif (n <= 1) {\n\t\treturn n;\n\t}\n\treturn fib(n - 1) + fib(n - 2);\n}')
 			]);
 			const rebasedEdit = followupEdit.tryRebase(firstEdit);
 
@@ -143,12 +128,8 @@ suite('Edit', () => {
 
 		test('concurrent inserts at same position should conflict', () => {
 			// Two inserts at the exact same position conflict because order matters
-			const firstEdit = StringEdit.create([
-				StringReplacement.replace(new OffsetRange(1838, 1838), '1'),
-			]);
-			const followupEdit = StringEdit.create([
-				StringReplacement.replace(new OffsetRange(1838, 1838), '2'),
-			]);
+			const firstEdit = StringEdit.create([StringReplacement.replace(new OffsetRange(1838, 1838), '1')]);
+			const followupEdit = StringEdit.create([StringReplacement.replace(new OffsetRange(1838, 1838), '2')]);
 			const rebasedEdit = followupEdit.tryRebase(firstEdit);
 
 			// This should return undefined because both are inserts at the same position
@@ -161,14 +142,9 @@ suite('Edit', () => {
 			// baseEdit: [110, 125) -> "" (delete 15 chars, offset = -15)
 			// After transformation, ourEdit2 at [105, 105) < ourEdit1 end (110)
 
-			const ourEdit = StringEdit.create([
-				new StringReplacement(new OffsetRange(100, 110), 'A'),
-				new StringReplacement(OffsetRange.emptyAt(120), 'B'),
-			]);
+			const ourEdit = StringEdit.create([new StringReplacement(new OffsetRange(100, 110), 'A'), new StringReplacement(OffsetRange.emptyAt(120), 'B')]);
 
-			const baseEdit = StringEdit.create([
-				new StringReplacement(new OffsetRange(110, 125), ''),
-			]);
+			const baseEdit = StringEdit.create([new StringReplacement(new OffsetRange(110, 125), '')]);
 
 			const result = ourEdit.tryRebase(baseEdit);
 			assert.strictEqual(result, undefined);
@@ -180,14 +156,9 @@ suite('Edit', () => {
 			// baseEdit: [50, 60) -> "" (delete 10 chars, offset = -10)
 			// After: ourEdit1 at [90, 100), ourEdit2 at [190, 200) - still disjoint
 
-			const ourEdit = StringEdit.create([
-				new StringReplacement(new OffsetRange(100, 110), 'A'),
-				new StringReplacement(new OffsetRange(200, 210), 'B'),
-			]);
+			const ourEdit = StringEdit.create([new StringReplacement(new OffsetRange(100, 110), 'A'), new StringReplacement(new OffsetRange(200, 210), 'B')]);
 
-			const baseEdit = StringEdit.create([
-				new StringReplacement(new OffsetRange(50, 60), ''),
-			]);
+			const baseEdit = StringEdit.create([new StringReplacement(new OffsetRange(50, 60), '')]);
 
 			const result = ourEdit.tryRebase(baseEdit);
 			assert.ok(result);
@@ -196,14 +167,9 @@ suite('Edit', () => {
 		});
 
 		test('rebaseSkipConflicting should skip edits that would produce non-disjoint results', () => {
-			const ourEdit = StringEdit.create([
-				new StringReplacement(new OffsetRange(100, 110), 'A'),
-				new StringReplacement(OffsetRange.emptyAt(120), 'B'),
-			]);
+			const ourEdit = StringEdit.create([new StringReplacement(new OffsetRange(100, 110), 'A'), new StringReplacement(OffsetRange.emptyAt(120), 'B')]);
 
-			const baseEdit = StringEdit.create([
-				new StringReplacement(new OffsetRange(110, 125), ''),
-			]);
+			const baseEdit = StringEdit.create([new StringReplacement(new OffsetRange(110, 125), '')]);
 
 			// Should not throw, and should skip the conflicting edit
 			const result = ourEdit.rebaseSkipConflicting(baseEdit);
@@ -250,7 +216,6 @@ suite('Edit', () => {
 		});
 	});
 
-
 	function getRandomEdit(str: string, count: number, rng: Random): StringEdit {
 		const edits: StringReplacement[] = [];
 		let i = 0;
@@ -271,10 +236,7 @@ suite('Edit', () => {
 		const textStart = rng.nextIntRange(0, str.length);
 		const textLen = rng.nextIntRange(0, Math.min(7, str.length - textStart));
 
-		return new StringReplacement(
-			new OffsetRange(offsetStart, offsetEnd),
-			str.substring(textStart, textStart + textLen)
-		);
+		return new StringReplacement(new OffsetRange(offsetStart, offsetEnd), str.substring(textStart, textStart + textLen));
 	}
 
 	suite('tryRebase invariants', () => {

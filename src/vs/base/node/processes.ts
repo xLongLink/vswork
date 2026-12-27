@@ -20,7 +20,6 @@ export type ValueCallback<T> = (value: T | Promise<T>) => void;
 export type ErrorCallback = (error?: any) => void;
 export type ProgressCallback<T> = (progress: T) => void;
 
-
 export function getWindowsShell(env = processCommon.env): string {
 	return env.comspec || 'cmd.exe';
 }
@@ -83,10 +82,16 @@ async function fileExistsDefault(path: string): Promise<boolean> {
 	return false;
 }
 
-export async function findExecutable(command: string, cwd?: string, paths?: string[], env: Platform.IProcessEnvironment = processCommon.env, fileExists: (path: string) => Promise<boolean> = fileExistsDefault): Promise<string | undefined> {
+export async function findExecutable(
+	command: string,
+	cwd?: string,
+	paths?: string[],
+	env: Platform.IProcessEnvironment = processCommon.env,
+	fileExists: (path: string) => Promise<boolean> = fileExistsDefault
+): Promise<string | undefined> {
 	// If we have an absolute path then we take it.
 	if (path.isAbsolute(command)) {
-		return await fileExists(command) ? command : undefined;
+		return (await fileExists(command)) ? command : undefined;
 	}
 	if (cwd === undefined) {
 		cwd = processCommon.cwd();
@@ -96,7 +101,7 @@ export async function findExecutable(command: string, cwd?: string, paths?: stri
 		// We have a directory and the directory is relative (see above). Make the path absolute
 		// to the current working directory.
 		const fullPath = path.join(cwd, command);
-		return await fileExists(fullPath) ? fullPath : undefined;
+		return (await fileExists(fullPath)) ? fullPath : undefined;
 	}
 	const envPath = getCaseInsensitive(env, 'PATH');
 	if (paths === undefined && Types.isString(envPath)) {
@@ -105,7 +110,7 @@ export async function findExecutable(command: string, cwd?: string, paths?: stri
 	// No PATH environment. Make path absolute to the cwd.
 	if (paths === undefined || paths.length === 0) {
 		const fullPath = path.join(cwd, command);
-		return await fileExists(fullPath) ? fullPath : undefined;
+		return (await fileExists(fullPath)) ? fullPath : undefined;
 	}
 
 	// We have a simple file name. We get the path variable from the env
@@ -119,10 +124,10 @@ export async function findExecutable(command: string, cwd?: string, paths?: stri
 			fullPath = path.join(cwd, pathEntry, command);
 		}
 		if (Platform.isWindows) {
-			const pathExt = getCaseInsensitive(env, 'PATHEXT') as string || '.COM;.EXE;.BAT;.CMD';
+			const pathExt = (getCaseInsensitive(env, 'PATHEXT') as string) || '.COM;.EXE;.BAT;.CMD';
 			const pathExtsFound = pathExt.split(';').map(async ext => {
 				const withExtension = fullPath + ext;
-				return await fileExists(withExtension) ? withExtension : undefined;
+				return (await fileExists(withExtension)) ? withExtension : undefined;
 			});
 			for (const foundPromise of pathExtsFound) {
 				const found = await foundPromise;
@@ -137,7 +142,7 @@ export async function findExecutable(command: string, cwd?: string, paths?: stri
 		}
 	}
 	const fullPath = path.join(cwd, command);
-	return await fileExists(fullPath) ? fullPath : undefined;
+	return (await fileExists(fullPath)) ? fullPath : undefined;
 }
 
 /**
@@ -155,8 +160,8 @@ export async function killTree(pid: number, forceful = false, log: (message: str
 	const child = spawnTerminator(pid, forceful);
 	return new Promise<void>((resolve, reject) => {
 		const stdout: Buffer[] = [];
-		child.stdout.on('data', (data) => stdout.push(data));
-		child.stderr.on('data', (data) => stdout.push(data));
+		child.stdout.on('data', data => stdout.push(data));
+		child.stderr.on('data', data => stdout.push(data));
 		child.on('error', reject);
 		child.on('exit', (code, signal) => {
 			if (code === 0) {
@@ -164,7 +169,9 @@ export async function killTree(pid: number, forceful = false, log: (message: str
 			} else if (!isProcessRunning(pid)) {
 				// Killing the children can make the root exit before the termination command reaches it.
 				try {
-					log(`killTree: ignoring termination command failure for root PID ${pid}, which is no longer running (exit code: ${code}, signal: ${signal}): ${Buffer.concat(stdout).toString()}`);
+					log(
+						`killTree: ignoring termination command failure for root PID ${pid}, which is no longer running (exit code: ${code}, signal: ${signal}): ${Buffer.concat(stdout).toString()}`
+					);
 				} catch (error) {
 					reject(error);
 					return;

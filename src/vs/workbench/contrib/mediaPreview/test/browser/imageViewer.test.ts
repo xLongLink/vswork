@@ -18,7 +18,14 @@ import { IWebWorkerClient, Proxied } from '../../../../../base/common/worker/web
 import { mock } from '../../../../../base/test/common/mock.js';
 import { IWebWorkerService } from '../../../../../platform/webWorker/browser/webWorkerService.js';
 import { ImageEncoderWorker } from '../../browser/imageEncoderWorker.js';
-import { getNextZoomLevel, getPreviousZoomLevel, IImageViewerOptions, ImageViewer, ImageViewerContextMenuId, ImageViewerScale } from '../../browser/imageViewer.js';
+import {
+	getNextZoomLevel,
+	getPreviousZoomLevel,
+	IImageViewerOptions,
+	ImageViewer,
+	ImageViewerContextMenuId,
+	ImageViewerScale
+} from '../../browser/imageViewer.js';
 
 function createImageDataUrl(width: number, height: number, type = 'image/png'): string {
 	const canvas = $<HTMLCanvasElement>('canvas');
@@ -53,9 +60,9 @@ class TestWebWorkerService extends mock<IWebWorkerService>() {
 		const fail = this.fail;
 		const client: Pick<IWebWorkerClient<ImageEncoderWorker>, 'dispose'> & { proxy: Pick<Proxied<ImageEncoderWorker>, '$encodePng'> } = {
 			proxy: {
-				$encodePng: bitmap => fail ? Promise.reject(new Error('Worker unavailable')) : encoder.$encodePng(bitmap),
+				$encodePng: bitmap => (fail ? Promise.reject(new Error('Worker unavailable')) : encoder.$encodePng(bitmap))
 			},
-			dispose: () => { },
+			dispose: () => {}
 		};
 		return client as unknown as IWebWorkerClient<T>;
 	}
@@ -100,7 +107,7 @@ suite('ImageViewer', () => {
 		instantiationService.stub(IContextMenuService, {
 			showContextMenu: (delegate: IContextMenuMenuDelegate) => {
 				contextMenuDelegates.push(delegate);
-			},
+			}
 		});
 
 		const viewer = store.add(instantiationService.createInstance(ImageViewer, options));
@@ -109,13 +116,16 @@ suite('ImageViewer', () => {
 	}
 
 	test('steps through the predefined zoom levels', () => {
-		assert.deepStrictEqual({
-			next: [0.05, 0.1, 0.95, 1, 2.5, 20, 25].map(getNextZoomLevel),
-			previous: [0.05, 0.1, 0.95, 1, 2.5, 20, 25].map(getPreviousZoomLevel),
-		}, {
-			next: [0.1, 0.2, 1, 1.5, 3, 20, 20],
-			previous: [0.1, 0.1, 0.9, 0.9, 2, 15, 20],
-		});
+		assert.deepStrictEqual(
+			{
+				next: [0.05, 0.1, 0.95, 1, 2.5, 20, 25].map(getNextZoomLevel),
+				previous: [0.05, 0.1, 0.95, 1, 2.5, 20, 25].map(getPreviousZoomLevel)
+			},
+			{
+				next: [0.1, 0.2, 1, 1.5, 3, 20, 20],
+				previous: [0.1, 0.1, 0.9, 0.9, 2, 15, 20]
+			}
+		);
 	});
 
 	test('zooms from fit, pixelates large zoom levels, and resets to fit', async () => {
@@ -128,7 +138,7 @@ suite('ImageViewer', () => {
 		const snapshot = () => ({
 			scale: viewer.scale,
 			zoomed: viewer.element.classList.contains('zoomed'),
-			pixelated: image.classList.contains('pixelated'),
+			pixelated: image.classList.contains('pixelated')
 		});
 
 		const states = [snapshot()];
@@ -141,19 +151,22 @@ suite('ImageViewer', () => {
 		viewer.zoomOut();
 		states.push(snapshot());
 
-		assert.deepStrictEqual({ loaded, naturalSize: viewer.naturalSize, alt: image.alt, states, scales }, {
-			loaded: true,
-			naturalSize: { width: 40, height: 20 },
-			alt: 'red',
-			states: [
-				{ scale: 'fit', zoomed: false, pixelated: false },
-				{ scale: 1.5, zoomed: true, pixelated: false },
-				{ scale: 5, zoomed: true, pixelated: true },
-				{ scale: 'fit', zoomed: false, pixelated: false },
-				{ scale: 0.9, zoomed: true, pixelated: false },
-			],
-			scales: [1.5, 5, 'fit', 0.9],
-		});
+		assert.deepStrictEqual(
+			{ loaded, naturalSize: viewer.naturalSize, alt: image.alt, states, scales },
+			{
+				loaded: true,
+				naturalSize: { width: 40, height: 20 },
+				alt: 'red',
+				states: [
+					{ scale: 'fit', zoomed: false, pixelated: false },
+					{ scale: 1.5, zoomed: true, pixelated: false },
+					{ scale: 5, zoomed: true, pixelated: true },
+					{ scale: 'fit', zoomed: false, pixelated: false },
+					{ scale: 0.9, zoomed: true, pixelated: false }
+				],
+				scales: [1.5, 5, 'fit', 0.9]
+			}
+		);
 	});
 
 	test('restores the zoom from a view state', async () => {
@@ -175,12 +188,15 @@ suite('ImageViewer', () => {
 		viewer.zoomIn();
 		viewer.element.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
 
-		assert.deepStrictEqual({ loaded, hasImage: viewer.hasImage, scale: viewer.scale, contextMenus: contextMenuDelegates.length }, {
-			loaded: false,
-			hasImage: false,
-			scale: 'fit',
-			contextMenus: 0,
-		});
+		assert.deepStrictEqual(
+			{ loaded, hasImage: viewer.hasImage, scale: viewer.scale, contextMenus: contextMenuDelegates.length },
+			{
+				loaded: false,
+				hasImage: false,
+				scale: 'fit',
+				contextMenus: 0
+			}
+		);
 	});
 
 	test('shows the image context menu with the viewer as argument', async () => {
@@ -190,11 +206,14 @@ suite('ImageViewer', () => {
 		const event = new MouseEvent('contextmenu', { bubbles: true, cancelable: true });
 		viewer.element.dispatchEvent(event);
 
-		assert.deepStrictEqual(contextMenuDelegates.map(delegate => ({
-			menuId: delegate.menuId,
-			arg: delegate.menuActionOptions?.arg,
-			shouldForwardArgs: delegate.menuActionOptions?.shouldForwardArgs,
-		})), [{ menuId: ImageViewerContextMenuId, arg: viewer, shouldForwardArgs: true }]);
+		assert.deepStrictEqual(
+			contextMenuDelegates.map(delegate => ({
+				menuId: delegate.menuId,
+				arg: delegate.menuActionOptions?.arg,
+				shouldForwardArgs: delegate.menuActionOptions?.shouldForwardArgs
+			})),
+			[{ menuId: ImageViewerContextMenuId, arg: viewer, shouldForwardArgs: true }]
+		);
 		assert.strictEqual(event.defaultPrevented, true);
 	});
 
@@ -216,20 +235,24 @@ suite('ImageViewer', () => {
 			const viewerRect = viewer.element.getBoundingClientRect();
 			const menus = contextMenuDelegates.map(delegate => {
 				const anchor = delegate.getAnchor() as IAnchor;
-				const anchoredInViewer = anchor.x >= viewerRect.left && anchor.x <= viewerRect.right && anchor.y >= viewerRect.top && anchor.y <= viewerRect.bottom;
+				const anchoredInViewer =
+					anchor.x >= viewerRect.left && anchor.x <= viewerRect.right && anchor.y >= viewerRect.top && anchor.y <= viewerRect.bottom;
 				return { arg: delegate.menuActionOptions?.arg, anchoredInViewer };
 			});
 			contextMenuDelegates.length = 0;
 			return { menus, defaultPrevented: keyDown.defaultPrevented };
 		};
 
-		assert.deepStrictEqual({
-			focusTarget: pressShiftF10(focusTarget),
-			otherControl: pressShiftF10(button),
-		}, {
-			focusTarget: { menus: [{ arg: viewer, anchoredInViewer: true }], defaultPrevented: true },
-			otherControl: { menus: [], defaultPrevented: false },
-		});
+		assert.deepStrictEqual(
+			{
+				focusTarget: pressShiftF10(focusTarget),
+				otherControl: pressShiftF10(button)
+			},
+			{
+				focusTarget: { menus: [{ arg: viewer, anchoredInViewer: true }], defaultPrevented: true },
+				otherControl: { menus: [], defaultPrevented: false }
+			}
+		);
 	});
 
 	test('copies the image as a PNG', async () => {
@@ -242,7 +265,10 @@ suite('ImageViewer', () => {
 		clipboardService.events.push('returned');
 		await copy;
 
-		assert.deepStrictEqual({ events: clipboardService.events, signature: getSignature(clipboardService.writtenImage) }, { events: ['writeImage', 'returned'], signature: pngSignature });
+		assert.deepStrictEqual(
+			{ events: clipboardService.events, signature: getSignature(clipboardService.writtenImage) },
+			{ events: ['writeImage', 'returned'], signature: pngSignature }
+		);
 	});
 
 	test('copies PNG sources as is and encodes other images in a worker', async () => {
@@ -251,7 +277,11 @@ suite('ImageViewer', () => {
 			await viewer.setSource(src, { alt: 'image', data: { mimeType, read } });
 			const workersBefore = webWorkerService.created;
 			await viewer.copyImage();
-			return { workers: webWorkerService.created - workersBefore, signature: getSignature(clipboardService.writtenImage), written: clipboardService.writtenImage };
+			return {
+				workers: webWorkerService.created - workersBefore,
+				signature: getSignature(clipboardService.writtenImage),
+				written: clipboardService.writtenImage
+			};
 		};
 
 		const pngUrl = createImageDataUrl(40, 20);
@@ -265,17 +295,20 @@ suite('ImageViewer', () => {
 		webWorkerService.fail = true;
 		const fallbackCopy = await copy(jpegUrl, 'image/jpeg', async () => jpeg);
 
-		assert.deepStrictEqual({
-			png: { workers: pngCopy.workers, sameBytes: pngCopy.written === png },
-			jpeg: { workers: jpegCopy.workers, signature: jpegCopy.signature },
-			mislabeled: { workers: mislabeledCopy.workers, signature: mislabeledCopy.signature },
-			fallback: { workers: fallbackCopy.workers, signature: fallbackCopy.signature },
-		}, {
-			png: { workers: 0, sameBytes: true },
-			jpeg: { workers: 1, signature: pngSignature },
-			mislabeled: { workers: 1, signature: pngSignature },
-			fallback: { workers: 1, signature: pngSignature },
-		});
+		assert.deepStrictEqual(
+			{
+				png: { workers: pngCopy.workers, sameBytes: pngCopy.written === png },
+				jpeg: { workers: jpegCopy.workers, signature: jpegCopy.signature },
+				mislabeled: { workers: mislabeledCopy.workers, signature: mislabeledCopy.signature },
+				fallback: { workers: fallbackCopy.workers, signature: fallbackCopy.signature }
+			},
+			{
+				png: { workers: 0, sameBytes: true },
+				jpeg: { workers: 1, signature: pngSignature },
+				mislabeled: { workers: 1, signature: pngSignature },
+				fallback: { workers: 1, signature: pngSignature }
+			}
+		);
 	});
 
 	test('copies the image on the native copy event when focused', async () => {
@@ -304,15 +337,18 @@ suite('ImageViewer', () => {
 		parent.appendChild(carouselViewer.element);
 		const carousel = await copyOnNativeEvent(carouselViewer, parent);
 
-		assert.deepStrictEqual({
-			preview,
-			unfocused: { copied: clipboardService.events.length > 0, defaultPrevented: unfocusedEvent.defaultPrevented },
-			carousel,
-		}, {
-			preview: { copied: true, defaultPrevented: true },
-			unfocused: { copied: false, defaultPrevented: false },
-			carousel: { copied: true, defaultPrevented: true },
-		});
+		assert.deepStrictEqual(
+			{
+				preview,
+				unfocused: { copied: clipboardService.events.length > 0, defaultPrevented: unfocusedEvent.defaultPrevented },
+				carousel
+			},
+			{
+				preview: { copied: true, defaultPrevented: true },
+				unfocused: { copied: false, defaultPrevented: false },
+				carousel: { copied: true, defaultPrevented: true }
+			}
+		);
 	});
 
 	test('a cancelled pending source does not replace the current image', async () => {
@@ -321,10 +357,13 @@ suite('ImageViewer', () => {
 		const pending = viewer.setSource(createImageDataUrl(10, 10), { alt: 'stale' });
 		viewer.cancelPendingSource();
 
-		assert.deepStrictEqual({ loaded: await pending, naturalSize: viewer.naturalSize }, {
-			loaded: false,
-			naturalSize: { width: 40, height: 20 },
-		});
+		assert.deepStrictEqual(
+			{ loaded: await pending, naturalSize: viewer.naturalSize },
+			{
+				loaded: false,
+				naturalSize: { width: 40, height: 20 }
+			}
+		);
 	});
 
 	test('a newer source supersedes a pending one', async () => {
@@ -332,10 +371,13 @@ suite('ImageViewer', () => {
 		const first = viewer.setSource(createImageDataUrl(40, 20), { alt: 'first' });
 		const second = viewer.setSource(createImageDataUrl(10, 10), { alt: 'second' });
 
-		assert.deepStrictEqual({ first: await first, second: await second, naturalSize: viewer.naturalSize }, {
-			first: false,
-			second: true,
-			naturalSize: { width: 10, height: 10 },
-		});
+		assert.deepStrictEqual(
+			{ first: await first, second: await second, naturalSize: viewer.naturalSize },
+			{
+				first: false,
+				second: true,
+				naturalSize: { width: 10, height: 10 }
+			}
+		);
 	});
 });

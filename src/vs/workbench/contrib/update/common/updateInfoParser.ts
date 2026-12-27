@@ -99,7 +99,14 @@ function tryParseUpdateInfoEnvelope(text: string): IParsedUpdateInfoInput | unde
 	}
 
 	try {
-		const value = JSON.parse(trimmed) as { markdown?: string; buttons?: unknown; bannerImageUrl?: unknown; badge?: unknown; title?: unknown; features?: unknown };
+		const value = JSON.parse(trimmed) as {
+			markdown?: string;
+			buttons?: unknown;
+			bannerImageUrl?: unknown;
+			badge?: unknown;
+			title?: unknown;
+			features?: unknown;
+		};
 		if (typeof value.markdown !== 'string') {
 			return undefined;
 		}
@@ -110,16 +117,27 @@ function tryParseUpdateInfoEnvelope(text: string): IParsedUpdateInfoInput | unde
 	}
 }
 
-function buildParsedInput(markdown: string, meta: { buttons?: unknown; bannerImageUrl?: unknown; badge?: unknown; title?: unknown; features?: unknown }): IParsedUpdateInfoInput {
+function buildParsedInput(
+	markdown: string,
+	meta: { buttons?: unknown; bannerImageUrl?: unknown; badge?: unknown; title?: unknown; features?: unknown }
+): IParsedUpdateInfoInput {
 	const result: Mutable<IParsedUpdateInfoInput> = {
 		markdown,
-		buttons: parseUpdateInfoButtons(meta.buttons),
+		buttons: parseUpdateInfoButtons(meta.buttons)
 	};
-	if (typeof meta.bannerImageUrl === 'string') { result.bannerImageUrl = meta.bannerImageUrl; }
-	if (typeof meta.badge === 'string') { result.badge = meta.badge; }
-	if (typeof meta.title === 'string') { result.title = meta.title; }
+	if (typeof meta.bannerImageUrl === 'string') {
+		result.bannerImageUrl = meta.bannerImageUrl;
+	}
+	if (typeof meta.badge === 'string') {
+		result.badge = meta.badge;
+	}
+	if (typeof meta.title === 'string') {
+		result.title = meta.title;
+	}
 	const features = parseUpdateInfoFeatures(meta.features);
-	if (features) { result.features = features; }
+	if (features) {
+		result.features = features;
+	}
 	return result;
 }
 
@@ -167,7 +185,7 @@ function parseUpdateInfoButtons(buttons: unknown): IUpdateInfoButton[] | undefin
 			label: button.label,
 			commandId: button.commandId,
 			args,
-			style,
+			style
 		});
 	}
 

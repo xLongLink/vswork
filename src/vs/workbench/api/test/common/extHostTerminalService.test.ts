@@ -21,19 +21,22 @@ suite('ExtHostTerminalService', () => {
 
 	test('$acceptTerminalClosed cancels in-flight link providers and clears the link cache', async () => {
 		const rpcProtocol = new TestRPCProtocol();
-		rpcProtocol.set(MainContext.MainThreadTerminalService, new class extends mock<MainThreadTerminalServiceShape>() {
-			override async $registerProcessSupport(): Promise<void> { }
-			override async $sendProcessExit(): Promise<void> { }
-			override $startLinkProvider(): void { }
-			override $stopLinkProvider(): void { }
-		});
+		rpcProtocol.set(
+			MainContext.MainThreadTerminalService,
+			new (class extends mock<MainThreadTerminalServiceShape>() {
+				override async $registerProcessSupport(): Promise<void> {}
+				override async $sendProcessExit(): Promise<void> {}
+				override $startLinkProvider(): void {}
+				override $stopLinkProvider(): void {}
+			})()
+		);
 
-		const commands = new class extends mock<ExtHostCommands>() {
-			override registerArgumentProcessor(_processor: ArgumentProcessor): void { }
-		};
-		const initData = new class extends mock<IExtHostInitDataService>() {
+		const commands = new (class extends mock<ExtHostCommands>() {
+			override registerArgumentProcessor(_processor: ArgumentProcessor): void {}
+		})();
+		const initData = new (class extends mock<IExtHostInitDataService>() {
 			override readonly remote = { authority: 'test+remote', isRemote: true, connectionData: null };
-		};
+		})();
 
 		const service = store.add(new WorkerExtHostTerminalService(commands, rpcProtocol, initData));
 
@@ -51,10 +54,12 @@ suite('ExtHostTerminalService', () => {
 		const provider: vscode.TerminalLinkProvider = {
 			provideTerminalLinks(_ctx, token) {
 				return new Promise(resolve => {
-					store.add(token.onCancellationRequested(() => {
-						providerTokenCancelled = true;
-						resolve([{ startIndex: 0, length: 5, tooltip: 'x' }]);
-					}));
+					store.add(
+						token.onCancellationRequested(() => {
+							providerTokenCancelled = true;
+							resolve([{ startIndex: 0, length: 5, tooltip: 'x' }]);
+						})
+					);
 				});
 			},
 			handleTerminalLink() {
@@ -83,18 +88,23 @@ suite('ExtHostTerminalService', () => {
 	test('extension terminal processes are released when terminals close', async () => {
 		const rpcProtocol = new TestRPCProtocol();
 		let processExitCalls = 0;
-		rpcProtocol.set(MainContext.MainThreadTerminalService, new class extends mock<MainThreadTerminalServiceShape>() {
-			override async $registerProcessSupport(): Promise<void> { }
-			override async $sendProcessExit(): Promise<void> { processExitCalls++; }
-			override async $sendProcessReady(): Promise<void> { }
-		});
+		rpcProtocol.set(
+			MainContext.MainThreadTerminalService,
+			new (class extends mock<MainThreadTerminalServiceShape>() {
+				override async $registerProcessSupport(): Promise<void> {}
+				override async $sendProcessExit(): Promise<void> {
+					processExitCalls++;
+				}
+				override async $sendProcessReady(): Promise<void> {}
+			})()
+		);
 
-		const commands = new class extends mock<ExtHostCommands>() {
-			override registerArgumentProcessor(_processor: ArgumentProcessor): void { }
-		};
-		const initData = new class extends mock<IExtHostInitDataService>() {
+		const commands = new (class extends mock<ExtHostCommands>() {
+			override registerArgumentProcessor(_processor: ArgumentProcessor): void {}
+		})();
+		const initData = new (class extends mock<IExtHostInitDataService>() {
 			override readonly remote = { authority: 'test+remote', isRemote: true, connectionData: null };
-		};
+		})();
 		const service = store.add(new WorkerExtHostTerminalService(commands, rpcProtocol, initData));
 
 		const terminalId = 42;
@@ -109,9 +119,15 @@ suite('ExtHostTerminalService', () => {
 		const pty: vscode.Pseudoterminal = {
 			onDidWrite: writeEmitter.event,
 			onDidClose: closeEmitter.event,
-			open(): void { if (closeOnOpen) { closeEmitter.fire(); } },
-			close(): void { },
-			handleInput(data: string): void { inputs.push(data); }
+			open(): void {
+				if (closeOnOpen) {
+					closeEmitter.fire();
+				}
+			},
+			close(): void {},
+			handleInput(data: string): void {
+				inputs.push(data);
+			}
 		};
 		service.attachPtyToTerminal(terminalId, pty);
 		await service.$startExtensionTerminal(terminalId, undefined);

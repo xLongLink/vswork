@@ -3,9 +3,49 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { BrowserViewChangeEvent, BrowserViewEventData, BrowserViewCommandId, BrowserViewPresentation, BrowserViewSessionSelector, BrowserViewStorageScope, getBrowserViewRemoteFile, getBrowserViewSessionAffinity, getBrowserViewSessionNetwork, IBrowserViewEditorOpenOptions, IBrowserViewInfo, IBrowserViewNetwork, IBrowserViewOwner, IBrowserViewNetworkFileSystem, IBrowserViewRemoteNetwork, IBrowserViewService, IBrowserViewTheme, ipcBrowserViewChannelName, reviveBrowserViewInfo, IBrowserViewSessionOptions, toBrowserViewSessionOptions } from '../../../../platform/browserView/common/browserView.js';
+import {
+	BrowserViewChangeEvent,
+	BrowserViewEventData,
+	BrowserViewCommandId,
+	BrowserViewPresentation,
+	BrowserViewSessionSelector,
+	BrowserViewStorageScope,
+	getBrowserViewRemoteFile,
+	getBrowserViewSessionAffinity,
+	getBrowserViewSessionNetwork,
+	IBrowserViewEditorOpenOptions,
+	IBrowserViewInfo,
+	IBrowserViewNetwork,
+	IBrowserViewOwner,
+	IBrowserViewNetworkFileSystem,
+	IBrowserViewRemoteNetwork,
+	IBrowserViewService,
+	IBrowserViewTheme,
+	ipcBrowserViewChannelName,
+	reviveBrowserViewInfo,
+	IBrowserViewSessionOptions,
+	toBrowserViewSessionOptions
+} from '../../../../platform/browserView/common/browserView.js';
 import { matchesBrowserViewSandboxSession } from '../../../../platform/browserView/common/browserViewGroup.js';
-import { BrowserRemoteProxyEnabledSettingId, BrowserViewEventEmitters, createBrowserViewEventEmitters, BrowserViewSharingState, getLocalFileBrowserViewSession, IBrowserViewWorkbenchService, IBrowserViewModel, BrowserViewModel, IBrowserViewContextualFilter, IBrowserViewFilterContext, IBrowserViewOpenHandler, IBrowserViewWorkbenchCreateOptions, IBrowserViewNetworkProxyProvider, IBrowserViewNetworkResolver, IBrowserViewNetworkStatus, IBrowserViewSessionRequest, normalizeBrowserViewUrl } from '../common/browserView.js';
+import {
+	BrowserRemoteProxyEnabledSettingId,
+	BrowserViewEventEmitters,
+	createBrowserViewEventEmitters,
+	BrowserViewSharingState,
+	getLocalFileBrowserViewSession,
+	IBrowserViewWorkbenchService,
+	IBrowserViewModel,
+	BrowserViewModel,
+	IBrowserViewContextualFilter,
+	IBrowserViewFilterContext,
+	IBrowserViewOpenHandler,
+	IBrowserViewWorkbenchCreateOptions,
+	IBrowserViewNetworkProxyProvider,
+	IBrowserViewNetworkResolver,
+	IBrowserViewNetworkStatus,
+	IBrowserViewSessionRequest,
+	normalizeBrowserViewUrl
+} from '../common/browserView.js';
 import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
 import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -14,14 +54,28 @@ import { Emitter, Event } from '../../../../base/common/event.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, IReference, toDisposable } from '../../../../base/common/lifecycle.js';
 import { CancellationError } from '../../../../base/common/errors.js';
-import { ACTIVE_GROUP, AUX_WINDOW_GROUP, IEditorService, PreferredGroup, SIDE_GROUP, USE_MODAL_EDITOR_SETTING, UseModalEditorMode } from '../../../services/editor/common/editorService.js';
+import {
+	ACTIVE_GROUP,
+	AUX_WINDOW_GROUP,
+	IEditorService,
+	PreferredGroup,
+	SIDE_GROUP,
+	USE_MODAL_EDITOR_SETTING,
+	UseModalEditorMode
+} from '../../../services/editor/common/editorService.js';
 import { getWindow, getWindowById } from '../../../../base/browser/dom.js';
 import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
 import { mainWindow } from '../../../../base/browser/window.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IWorkspaceTrustEnablementService, IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
 import { BrowserEditorInput, IBrowserEditorInputData } from '../common/browserEditorInput.js';
-import { getWindowMainPart, GroupsOrder, IEditorGroup, IEditorGroupsService, preferredSideBySideGroupDirection } from '../../../services/editor/common/editorGroupsService.js';
+import {
+	getWindowMainPart,
+	GroupsOrder,
+	IEditorGroup,
+	IEditorGroupsService,
+	preferredSideBySideGroupDirection
+} from '../../../services/editor/common/editorGroupsService.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { ContextKeyExpr, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
@@ -30,7 +84,13 @@ import { ChatConfiguration } from '../../chat/common/constants.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { contrastBorder, descriptionForeground, focusBorder } from '../../../../platform/theme/common/colors/baseColors.js';
 import { buttonForeground, buttonBackground, inputPlaceholderForeground } from '../../../../platform/theme/common/colors/inputColors.js';
-import { editorWidgetBackground, editorWidgetBorder, editorWidgetForeground, toolbarHoverBackground, widgetShadow } from '../../../../platform/theme/common/colors/editorColors.js';
+import {
+	editorWidgetBackground,
+	editorWidgetBorder,
+	editorWidgetForeground,
+	toolbarHoverBackground,
+	widgetShadow
+} from '../../../../platform/theme/common/colors/editorColors.js';
 import { DEFAULT_FONT_FAMILY } from '../../../../base/browser/fonts.js';
 import { findGroup, handOffFromSelfTitledEditor } from '../../../services/editor/common/editorGroupFinder.js';
 import { ChatEditorInput } from '../../chat/browser/widgetHosts/editor/chatEditorInput.js';
@@ -92,11 +152,7 @@ export type BrowserNewTabPlacement = 'activeGroup' | 'sideGroup' | 'window';
 type DedicatedGroupPlacement = Exclude<BrowserNewTabPlacement, 'activeGroup'>;
 
 /** Command IDs whose accelerators are shown in browser view context menus. */
-const browserViewContextMenuCommands = [
-	BrowserViewCommandId.GoBack,
-	BrowserViewCommandId.GoForward,
-	BrowserViewCommandId.Reload,
-];
+const browserViewContextMenuCommands = [BrowserViewCommandId.GoBack, BrowserViewCommandId.GoForward, BrowserViewCommandId.Reload];
 
 export class BrowserViewWorkbenchService extends Disposable implements IBrowserViewWorkbenchService {
 	declare readonly _serviceBrand: undefined;
@@ -136,11 +192,8 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 		// If we're in Sessions Window, we require some additional conditions.
 		ContextKeyExpr.or(
 			IsSessionsWindowContext.negate(),
-			ContextKeyExpr.or(
-				ContextKeyExpr.equals('sessionType', localChatSessionType),
-				ContextKeyExpr.equals('sessions.isAgentHostSession', true),
-			),
-		),
+			ContextKeyExpr.or(ContextKeyExpr.equals('sessionType', localChatSessionType), ContextKeyExpr.equals('sessions.isAgentHostSession', true))
+		)
 	)!;
 
 	private _isSharingAvailable: boolean = false;
@@ -172,7 +225,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 		@INotificationService private readonly notificationService: INotificationService,
 		@ILabelService private readonly labelService: ILabelService,
 		@IFileService private readonly fileService: IFileService,
-		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
+		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService
 	) {
 		super();
 		const channel = mainProcessService.getChannel(ipcBrowserViewChannelName);
@@ -180,9 +233,11 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 		this._mainWindowId = mainWindow.vscodeWindowId;
 
 		// A restart reloads every live page, which loses its state (e.g. form input or an ephemeral login)
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => this._remoteEvents.size > 0 ? 'browser.livePage' : undefined
-		}));
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => (this._remoteEvents.size > 0 ? 'browser.livePage' : undefined)
+			})
+		);
 
 		// Send the full per-window configuration as a single unit, and resend it
 		// whenever any of its inputs change.
@@ -194,72 +249,91 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 		this._register(this.workspaceTrustManagementService.onDidChangeTrustedFolders(() => void this._updateWindowConfiguration()));
 		this._register(this.workspaceTrustManagementService.onDidChangeTrust(() => void this._updateWindowConfiguration()));
 		this._register(this.workspaceContextService.onDidChangeWorkspaceFolders(() => void this._updateWindowConfiguration()));
-		this._register(Event.any<{ readonly scheme: string }>(this.fileService.onDidChangeFileSystemProviderRegistrations, this.fileService.onDidChangeFileSystemProviderCapabilities)(e => {
-			if (e.scheme === Schemas.vscodeRemote) {
-				void this._updateWindowConfiguration();
-			}
-		}));
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(chatEnabledKeys)) {
-				void this._updateWindowConfiguration();
-			}
-		}));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (
-				e.affectsConfiguration(AgentNetworkDomainSettingId.NetworkFilter)
-				&& this.configurationService.getValue<boolean>(AgentNetworkDomainSettingId.NetworkFilter)
-				&& [...this._known.values()].some(input => input.model?.sharingState === BrowserViewSharingState.Shared && !input.model.isDirectlyShareable)
-			) {
-				this.notificationService.info(localize('browser.networkFilteringEnabled', "Agent access to browser tabs was revoked because network filtering was enabled."));
-			}
-			if (e.affectsConfiguration(BrowserMaxHistoryEntriesSettingId) || e.affectsConfiguration(BrowserUserAgentSettingId) || e.affectsConfiguration(BrowserRemoteProxyEnabledSettingId)) {
-				void this._updateWindowConfiguration();
-			}
-		}));
+		this._register(
+			Event.any<{ readonly scheme: string }>(
+				this.fileService.onDidChangeFileSystemProviderRegistrations,
+				this.fileService.onDidChangeFileSystemProviderCapabilities
+			)(e => {
+				if (e.scheme === Schemas.vscodeRemote) {
+					void this._updateWindowConfiguration();
+				}
+			})
+		);
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(chatEnabledKeys)) {
+					void this._updateWindowConfiguration();
+				}
+			})
+		);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(AgentNetworkDomainSettingId.NetworkFilter) &&
+					this.configurationService.getValue<boolean>(AgentNetworkDomainSettingId.NetworkFilter) &&
+					[...this._known.values()].some(input => input.model?.sharingState === BrowserViewSharingState.Shared && !input.model.isDirectlyShareable)
+				) {
+					this.notificationService.info(
+						localize('browser.networkFilteringEnabled', 'Agent access to browser tabs was revoked because network filtering was enabled.')
+					);
+				}
+				if (
+					e.affectsConfiguration(BrowserMaxHistoryEntriesSettingId) ||
+					e.affectsConfiguration(BrowserUserAgentSettingId) ||
+					e.affectsConfiguration(BrowserRemoteProxyEnabledSettingId)
+				) {
+					void this._updateWindowConfiguration();
+				}
+			})
+		);
 
 		// Track sharing availability from context keys
 		this._isSharingAvailable = this.contextKeyService.contextMatchesRules(BrowserViewWorkbenchService._sharingAvailableContext);
 		const sharingKeys = new Set(BrowserViewWorkbenchService._sharingAvailableContext.keys());
-		this._register(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(sharingKeys)) {
-				const was = this._isSharingAvailable;
-				this._isSharingAvailable = this.contextKeyService.contextMatchesRules(BrowserViewWorkbenchService._sharingAvailableContext);
-				if (was !== this._isSharingAvailable) {
-					this._onDidChangeSharingAvailable.fire(this._isSharingAvailable);
-				}
-			}
-		}));
-
-		this._register(this._browserViewService.onDynamicBrowserViewEvent(this._mainWindowId)(([event, screenshots]) => {
-			if (event.type === 'snapshot') {
-				try {
-					for (const [index, info] of event.views.entries()) {
-						if (info.presentation === BrowserViewPresentation.Listed) {
-							this._createModel(reviveBrowserViewInfo(info, screenshots[index]));
-						}
+		this._register(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(sharingKeys)) {
+					const was = this._isSharingAvailable;
+					this._isSharingAvailable = this.contextKeyService.contextMatchesRules(BrowserViewWorkbenchService._sharingAvailableContext);
+					if (was !== this._isSharingAvailable) {
+						this._onDidChangeSharingAvailable.fire(this._isSharingAvailable);
 					}
-					void this._browserViewsReady.complete();
-				} catch (error) {
-					void this._browserViewsReady.error(error);
 				}
-				return;
-			}
-			if (event.type === 'created') {
-				const e = event.data;
-				if (e.info.presentation === BrowserViewPresentation.Unlisted) {
+			})
+		);
+
+		this._register(
+			this._browserViewService.onDynamicBrowserViewEvent(this._mainWindowId)(([event, screenshots]) => {
+				if (event.type === 'snapshot') {
+					try {
+						for (const [index, info] of event.views.entries()) {
+							if (info.presentation === BrowserViewPresentation.Listed) {
+								this._createModel(reviveBrowserViewInfo(info, screenshots[index]));
+							}
+						}
+						void this._browserViewsReady.complete();
+					} catch (error) {
+						void this._browserViewsReady.error(error);
+					}
 					return;
 				}
-				this._createModel(reviveBrowserViewInfo(e.info, screenshots[0]), e.initialUrl ?? this._known.get(e.info.id)?.url);
-				const editor = this._known.get(e.info.id);
-				if (editor && e.editorOpenRequest) {
-					void this._openEditorForCreatedView(editor, e.info.owner, e.editorOpenRequest).catch(error => {
-						this.logService.error('[BrowserViewWorkbenchService] Failed to open editor for created browser view.', error);
-					});
+				if (event.type === 'created') {
+					const e = event.data;
+					if (e.info.presentation === BrowserViewPresentation.Unlisted) {
+						return;
+					}
+					this._createModel(reviveBrowserViewInfo(e.info, screenshots[0]), e.initialUrl ?? this._known.get(e.info.id)?.url);
+					const editor = this._known.get(e.info.id);
+					if (editor && e.editorOpenRequest) {
+						void this._openEditorForCreatedView(editor, e.info.owner, e.editorOpenRequest).catch(error => {
+							this.logService.error('[BrowserViewWorkbenchService] Failed to open editor for created browser view.', error);
+						});
+					}
+				} else {
+					this._dispatchEvent(event);
 				}
-			} else {
-				this._dispatchEvent(event);
-			}
-		}));
+			})
+		);
 		void this._browserViewsReady.p.catch(error => {
 			this.logService.error('[BrowserViewWorkbenchService] Failed to initialize browser view event stream.', error);
 		});
@@ -282,8 +356,8 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 	}
 
 	async acquireNetwork(network: IBrowserViewNetwork): Promise<IReference<IBrowserViewNetwork | undefined>> {
-		if (!await this._isNetworkSupported(network)) {
-			return { object: undefined, dispose: () => { } };
+		if (!(await this._isNetworkSupported(network))) {
+			return { object: undefined, dispose: () => {} };
 		}
 		const reference = this._acquireNetworkReference(network.authority);
 		try {
@@ -297,7 +371,11 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 	getNetworkStatus(network: IBrowserViewNetwork): IBrowserViewNetworkStatus {
 		if (network.authority === this.environmentService.remoteAuthority) {
 			// The window's remote connection always supports proxying.
-			return { label: this.labelService.getHostLabel(Schemas.vscodeRemote, network.authority) || network.authority, connected: true, proxySupported: true };
+			return {
+				label: this.labelService.getHostLabel(Schemas.vscodeRemote, network.authority) || network.authority,
+				connected: true,
+				proxySupported: true
+			};
 		}
 		return this._networkResolver?.getNetworkStatus(network) ?? { label: network.authority, connected: false, proxySupported: undefined };
 	}
@@ -408,7 +486,9 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 	 */
 	private _getActiveGroupOfWindow(windowId: number | undefined): IEditorGroup | undefined {
 		const window = windowId === undefined ? undefined : getWindowById(windowId)?.window;
-		return window ? this._avoidLockedGroup(handOffFromSelfTitledEditor(this.editorGroupsService.getPart(window.document.body).activeGroup, this.editorGroupsService)) : undefined;
+		return window
+			? this._avoidLockedGroup(handOffFromSelfTitledEditor(this.editorGroupsService.getPart(window.document.body).activeGroup, this.editorGroupsService))
+			: undefined;
 	}
 
 	/**
@@ -427,7 +507,9 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 		// A part of locked groups other than the main part of its window, such as one that holds terminals, is not split
 		// for it: the main part of the window takes it.
 		const windowMainPart = getWindowMainPart(this.editorGroupsService, group.windowId);
-		return windowMainPart !== part ? this._avoidLockedGroup(windowMainPart.activeGroup) : part.addGroup(group, preferredSideBySideGroupDirection(this.configurationService));
+		return windowMainPart !== part
+			? this._avoidLockedGroup(windowMainPart.activeGroup)
+			: part.addGroup(group, preferredSideBySideGroupDirection(this.configurationService));
 	}
 
 	/**
@@ -445,7 +527,10 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 		if (placement === 'sideGroup') {
 			// Beside the active group, or beside the group it hands editors off to, such as while a chat is active.
 			const direction = preferredSideBySideGroupDirection(this.configurationService);
-			const group = this.editorGroupsService.addGroup(handOffFromSelfTitledEditor(this.editorGroupsService.activeGroup, this.editorGroupsService), direction);
+			const group = this.editorGroupsService.addGroup(
+				handOffFromSelfTitledEditor(this.editorGroupsService.activeGroup, this.editorGroupsService),
+				direction
+			);
 			// Lock the group so that other (non-browser) editors are not opened
 			// into it. Browser tabs still open here because we target it directly.
 			group.lock(true);
@@ -454,12 +539,13 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 
 		// Auxiliary-window creation is async; coalesce concurrent requests so we don't spawn multiple windows.
 		if (!this._dedicatedWindowGroupPromise) {
-			this._dedicatedWindowGroupPromise = this.editorGroupsService.createAuxiliaryEditorPart()
+			this._dedicatedWindowGroupPromise = this.editorGroupsService
+				.createAuxiliaryEditorPart()
 				.then(part => {
 					part.activeGroup.lock(true);
 					return part.activeGroup;
 				})
-				.finally(() => this._dedicatedWindowGroupPromise = undefined);
+				.finally(() => (this._dedicatedWindowGroupPromise = undefined));
 		}
 		return this._dedicatedWindowGroupPromise;
 	}
@@ -497,11 +583,15 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 	}
 
 	async createBrowserView(options: IBrowserViewWorkbenchCreateOptions, editorOpenOptions?: IBrowserViewEditorOpenOptions): Promise<BrowserEditorInput> {
-		const input = this._getOrCreateLazy({
-			id: generateUuid(),
-			associatedResource: options.associatedResource,
-			url: options.initialUrl
-		}, undefined, { ...options, initialUrl: undefined });
+		const input = this._getOrCreateLazy(
+			{
+				id: generateUuid(),
+				associatedResource: options.associatedResource,
+				url: options.initialUrl
+			},
+			undefined,
+			{ ...options, initialUrl: undefined }
+		);
 		let model: IBrowserViewModel;
 		try {
 			model = await input.resolve();
@@ -517,23 +607,33 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 		}
 		const initialUrl = options.initialUrl;
 		if (initialUrl) {
-			const didNavigate = await raceTimeout((async () => {
-				await model.loadURL(initialUrl);
-				return true;
-			})(), OPEN_BROWSER_NAVIGATION_TIMEOUT_MS);
+			const didNavigate = await raceTimeout(
+				(async () => {
+					await model.loadURL(initialUrl);
+					return true;
+				})(),
+				OPEN_BROWSER_NAVIGATION_TIMEOUT_MS
+			);
 			if (!didNavigate) {
-				throw new Error(`Navigation to ${initialUrl} timed out after ${OPEN_BROWSER_NAVIGATION_TIMEOUT_MS} ms. The page (ID: ${input.id}) is open and can be reused.`);
+				throw new Error(
+					`Navigation to ${initialUrl} timed out after ${OPEN_BROWSER_NAVIGATION_TIMEOUT_MS} ms. The page (ID: ${input.id}) is open and can be reused.`
+				);
 			}
 		}
 		return input;
 	}
 
-	async createExternalBrowserView(initialUrl: string, openSource?: IBrowserViewWorkbenchCreateOptions['openSource'], networkOwner?: IBrowserViewOwner, onCreated?: (model: IBrowserViewModel) => void): Promise<IBrowserViewModel> {
+	async createExternalBrowserView(
+		initialUrl: string,
+		openSource?: IBrowserViewWorkbenchCreateOptions['openSource'],
+		networkOwner?: IBrowserViewOwner,
+		onCreated?: (model: IBrowserViewModel) => void
+	): Promise<IBrowserViewModel> {
 		// Embedded pages have no network indicator, so they require their owner's network, resolved even while
 		// proxying is disabled, rather than silently load from the local network. It is resolved before any
 		// asynchronous work, so an owner that goes away meanwhile cannot leave the view on the local network.
 		const requestedNetwork = networkOwner && this._resolveNetwork(networkOwner);
-		const unavailable = () => new Error(localize('browser.requiredNetworkUnavailable', "The required remote network is unavailable."));
+		const unavailable = () => new Error(localize('browser.requiredNetworkUnavailable', 'The required remote network is unavailable.'));
 		if (requestedNetwork === null) {
 			throw unavailable();
 		}
@@ -546,7 +646,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 		if (requestedNetwork && !network) {
 			throw unavailable();
 		}
-		const hold = network && await this._holdNetworkProxy(network, this._disposeToken);
+		const hold = network && (await this._holdNetworkProxy(network, this._disposeToken));
 		let model: IBrowserViewModel;
 		try {
 			const info = await this._browserViewService.getOrCreateBrowserView(generateUuid(), {
@@ -555,7 +655,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 				presentation: BrowserViewPresentation.Unlisted,
 				session,
 				initialAudiences: [],
-				openSource,
+				openSource
 			});
 			if (this._store.isDisposed) {
 				await this._browserViewService.destroyBrowserView(info.id);
@@ -593,7 +693,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 				if (cancellation.token.isCancellationRequested) {
 					throw new CancellationError();
 				}
-				const hold = network && await this._holdNetworkProxy(network, cancellation.token);
+				const hold = network && (await this._holdNetworkProxy(network, cancellation.token));
 				try {
 					await this._browserViewService.getOrCreateBrowserView(id, {
 						host: {
@@ -654,18 +754,24 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 			request = { network, affinity: network && this._networkResolver?.resolveStorageAffinity?.(owner) };
 		}
 		const configured = this.configurationService.getValue<BrowserViewStorageScope | 'default'>('workbench.browser.dataStorage') ?? 'default';
-		const scope = configured !== 'default' ? configured
-			: this.environmentService.remoteAuthority || request.network ? BrowserViewStorageScope.Workspace : BrowserViewStorageScope.Global;
+		const scope =
+			configured !== 'default'
+				? configured
+				: this.environmentService.remoteAuthority || request.network
+					? BrowserViewStorageScope.Workspace
+					: BrowserViewStorageScope.Global;
 		return toBrowserViewSessionOptions(scope, request.affinity, request.network);
 	}
 
 	/** Apply workspace trust, proxy availability (including hosts that cannot proxy browsers), and workspace storage isolation to a requested session. */
-	private async _resolveViewSession(requested: BrowserViewSessionSelector): Promise<{ session: BrowserViewSessionSelector; network: IBrowserViewNetwork | undefined }> {
+	private async _resolveViewSession(
+		requested: BrowserViewSessionSelector
+	): Promise<{ session: BrowserViewSessionSelector; network: IBrowserViewNetwork | undefined }> {
 		if (typeof requested === 'string') {
 			return { session: requested, network: undefined };
 		}
 		const requestedNetwork = getBrowserViewSessionNetwork(requested);
-		const network = requestedNetwork && this._isNetworkProxyEnabled() && await this._isNetworkSupported(requestedNetwork) ? requestedNetwork : undefined;
+		const network = requestedNetwork && this._isNetworkProxyEnabled() && (await this._isNetworkSupported(requestedNetwork)) ? requestedNetwork : undefined;
 		let affinity = getBrowserViewSessionAffinity(requested);
 		let scope = requested.scope;
 		if (scope === BrowserViewStorageScope.Global || scope === BrowserViewStorageScope.Workspace) {
@@ -693,7 +799,13 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 	private async _isNetworkSupported(network: IBrowserViewNetwork): Promise<boolean> {
 		if (!this._networkResolver && network.authority !== this.environmentService.remoteAuthority) {
 			// Without a resolver, the window's remote is the only network it can reach, and nothing would report on others.
-			throw new Error(localize('browser.unknownNetwork', "This page was opened for another remote ({0}). Open it again from a window connected to that remote.", network.authority));
+			throw new Error(
+				localize(
+					'browser.unknownNetwork',
+					'This page was opened for another remote ({0}). Open it again from a window connected to that remote.',
+					network.authority
+				)
+			);
 		}
 		if (this.getNetworkStatus(network).proxySupported === undefined) {
 			const reported = Event.toPromise(Event.filter(this.onDidChangeNetworkStatus, () => this.getNetworkStatus(network).proxySupported !== undefined));
@@ -820,7 +932,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 			}
 		}
 		if (!this._networkProxyProvider) {
-			throw new Error(localize('browser.networkProxyUnavailable', "The browser network proxy did not start. Reload the window and try again."));
+			throw new Error(localize('browser.networkProxyUnavailable', 'The browser network proxy did not start. Reload the window and try again.'));
 		}
 		return this._networkProxyProvider;
 	}
@@ -846,11 +958,23 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 		};
 		const store = new DisposableStore();
 		const emitters = createBrowserViewEventEmitters(store);
-		const eventLifetime = Object.assign(toDisposable(() => store.dispose()), { emitters });
+		const eventLifetime = Object.assign(
+			toDisposable(() => store.dispose()),
+			{ emitters }
+		);
 		this._remoteEvents.set(info.id, eventLifetime);
 		let model: BrowserViewModel;
 		try {
-			model = this.instantiationService.createInstance(BrowserViewModel, info.id, info.host, info.owner, associatedResource, state, this._browserViewService, emitters);
+			model = this.instantiationService.createInstance(
+				BrowserViewModel,
+				info.id,
+				info.host,
+				info.owner,
+				associatedResource,
+				state,
+				this._browserViewService,
+				emitters
+			);
 		} catch (error) {
 			this._remoteEvents.deleteAndDispose(info.id);
 			throw error;
@@ -865,14 +989,16 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 				this.logService.error(`[BrowserViewWorkbenchService] Failed to start proxy for network ${networkReference.object.authority}.`, error);
 			});
 		}
-		store.add(Event.once(model.onWillDispose)(() => {
-			networkReference?.dispose();
-			if (this._remoteEvents.get(info.id)?.emitters === emitters) {
-				this._remoteEvents.deleteAndLeak(info.id);
-			}
-			// Let an in-flight close event reach the remaining model consumers.
-			queueMicrotask(() => eventLifetime.dispose());
-		}));
+		store.add(
+			Event.once(model.onWillDispose)(() => {
+				networkReference?.dispose();
+				if (this._remoteEvents.get(info.id)?.emitters === emitters) {
+					this._remoteEvents.deleteAndLeak(info.id);
+				}
+				// Let an in-flight close event reach the remaining model consumers.
+				queueMicrotask(() => eventLifetime.dispose());
+			})
+		);
 
 		if (registerInput) {
 			this._getOrCreateLazy({ id: info.id, associatedResource, url: initialUrl, session: state.session }, model).model = model;
@@ -911,9 +1037,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 			inactive: options.background,
 			preserveFocus: options.preserveFocus,
 			pinned: options.pinned,
-			auxiliary: options.auxiliaryWindow
-				? { bounds: options.auxiliaryWindow, compact: true }
-				: undefined,
+			auxiliary: options.auxiliaryWindow ? { bounds: options.auxiliaryWindow, compact: true } : undefined
 		};
 
 		// If the browser is opened by a chat session,
@@ -924,8 +1048,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 			const sessionResource = URI.parse(owner.sessionId);
 			const widget = this.chatWidgetService.getWidgetBySessionResource(sessionResource);
 			const isWidgetVisible = !!widget && widget.domNode.offsetParent !== null;
-			const activeIsSameSession = group.activeEditor instanceof ChatEditorInput
-				&& isEqual(group.activeEditor.sessionResource, sessionResource);
+			const activeIsSameSession = group.activeEditor instanceof ChatEditorInput && isEqual(group.activeEditor.sessionResource, sessionResource);
 			if (!isWidgetVisible || activeIsSameSession) {
 				editorOptions.inactive = true;
 			}
@@ -974,7 +1097,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 			maxHistoryEntries: this.configurationService.getValue<number>(BrowserMaxHistoryEntriesSettingId),
 			remoteNetworks: this._getRemoteNetworks(trustedRoots, trustAllFiles),
 			trustedLocalFileRoots: trustedRoots.filter(root => root.scheme === Schemas.file).map(root => root.fsPath),
-			trustAllLocalFiles: trustAllFiles,
+			trustAllLocalFiles: trustAllFiles
 		});
 	}
 
@@ -997,8 +1120,10 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 			remoteNetworks[authority] = {
 				proxy: entry.info,
 				...fileSystem,
-				trustedRoots: remoteRoots.filter(root => root.scheme === scheme && extUri.isEqualAuthority(root.authority, authority)).map(root => root.fileUri.path),
-				trustAllFiles: scheme === Schemas.vscodeRemote && trustAllFiles,
+				trustedRoots: remoteRoots
+					.filter(root => root.scheme === scheme && extUri.isEqualAuthority(root.authority, authority))
+					.map(root => root.fileUri.path),
+				trustAllFiles: scheme === Schemas.vscodeRemote && trustAllFiles
 			};
 		}
 		return remoteNetworks;
@@ -1043,7 +1168,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 			inputPlaceholderForeground: theme.getColor(inputPlaceholderForeground)?.toString(),
 			toolbarHoverBackground: theme.getColor(toolbarHoverBackground)?.toString(),
 			font: DEFAULT_FONT_FAMILY,
-			reducedMotion: this.accessibilityService.isMotionReduced(),
+			reducedMotion: this.accessibilityService.isMotionReduced()
 		};
 	}
 
@@ -1057,7 +1182,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 			}
 		}
 		// The resolver applies workspace trust to each session folder itself.
-		roots.push(...this._networkResolver?.getTrustedFileRoots?.() ?? []);
+		roots.push(...(this._networkResolver?.getTrustedFileRoots?.() ?? []));
 		roots.push(...this.workspaceTrustManagementService.getTrustedUris());
 		return roots;
 	}

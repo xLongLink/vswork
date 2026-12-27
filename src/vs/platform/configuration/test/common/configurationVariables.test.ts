@@ -21,22 +21,22 @@ suite('hasConfigurationVariable', () => {
 			'before ${name} after',
 			'${one}${two}',
 			'$${name}',
-			'\\${name}',
+			'\\${name}'
 		];
 
-		assert.deepStrictEqual(values.map(hasConfigurationVariable), values.map(() => true));
+		assert.deepStrictEqual(
+			values.map(hasConfigurationVariable),
+			values.map(() => true)
+		);
 	});
 
 	test('recognizes nested ordinary braces and variables', () => {
-		const values = [
-			'${{}}',
-			'${{{name}}}',
-			'${command:name{argument}tail}',
-			'${outer:${inner}}',
-			'${outer:{${inner:{argument}}}}',
-		];
+		const values = ['${{}}', '${{{name}}}', '${command:name{argument}tail}', '${outer:${inner}}', '${outer:{${inner:{argument}}}}'];
 
-		assert.deepStrictEqual(values.map(hasConfigurationVariable), values.map(() => true));
+		assert.deepStrictEqual(
+			values.map(hasConfigurationVariable),
+			values.map(() => true)
+		);
 	});
 
 	test('leaves incomplete markers and ordinary braces literal', () => {
@@ -53,34 +53,31 @@ suite('hasConfigurationVariable', () => {
 			'${{{}}',
 			'${outer:{inner}{tail}',
 			'}${',
-			'}${{name}',
+			'}${{name}'
 		];
 
-		assert.deepStrictEqual(values.map(hasConfigurationVariable), values.map(() => false));
+		assert.deepStrictEqual(
+			values.map(hasConfigurationVariable),
+			values.map(() => false)
+		);
 	});
 
 	test('finds complete inner variables after incomplete outer expressions', () => {
-		const values = [
-			'${outer ${inner}',
-			'${outer:{${inner}',
-			'${${}',
-			'${${name{}}',
-			'${outer ${incomplete ${env:PATH} trailing ${',
-		];
+		const values = ['${outer ${inner}', '${outer:{${inner}', '${${}', '${${name{}}', '${outer ${incomplete ${env:PATH} trailing ${'];
 
-		assert.deepStrictEqual(values.map(hasConfigurationVariable), values.map(() => true));
+		assert.deepStrictEqual(
+			values.map(hasConfigurationVariable),
+			values.map(() => true)
+		);
 	});
 
 	test('ignores unmatched braces outside complete variables', () => {
-		const values = [
-			'}${name}',
-			'${name}{',
-			'${name}}',
-			'{${name}{',
-			'${name} trailing ${',
-		];
+		const values = ['}${name}', '${name}{', '${name}}', '{${name}{', '${name} trailing ${'];
 
-		assert.deepStrictEqual(values.map(hasConfigurationVariable), values.map(() => true));
+		assert.deepStrictEqual(
+			values.map(hasConfigurationVariable),
+			values.map(() => true)
+		);
 	});
 
 	test('agrees with the parser on all short brace expressions', () => {
@@ -128,14 +125,17 @@ suite('parseConfigurationVariable', () => {
 	test('splits the name and argument at the first colon, except for the `${:}` shorthand', () => {
 		const values = ['${pathListSeparator}', '${:}', '${/}', '${env:PATH}', '${command:name:argument}', '${input:}', '${::}'];
 
-		assert.deepStrictEqual(values.map(value => parseConfigurationVariable(value, 0)?.replacement), [
-			{ id: '${pathListSeparator}', inner: 'pathListSeparator', name: 'pathListSeparator' },
-			{ id: '${:}', inner: ':', name: ':' },
-			{ id: '${/}', inner: '/', name: '/' },
-			{ id: '${env:PATH}', inner: 'env:PATH', name: 'env', arg: 'PATH' },
-			{ id: '${command:name:argument}', inner: 'command:name:argument', name: 'command', arg: 'name:argument' },
-			{ id: '${input:}', inner: 'input:', name: 'input', arg: '' },
-			{ id: '${::}', inner: '::', name: '', arg: ':' },
-		]);
+		assert.deepStrictEqual(
+			values.map(value => parseConfigurationVariable(value, 0)?.replacement),
+			[
+				{ id: '${pathListSeparator}', inner: 'pathListSeparator', name: 'pathListSeparator' },
+				{ id: '${:}', inner: ':', name: ':' },
+				{ id: '${/}', inner: '/', name: '/' },
+				{ id: '${env:PATH}', inner: 'env:PATH', name: 'env', arg: 'PATH' },
+				{ id: '${command:name:argument}', inner: 'command:name:argument', name: 'command', arg: 'name:argument' },
+				{ id: '${input:}', inner: 'input:', name: 'input', arg: '' },
+				{ id: '${::}', inner: '::', name: '', arg: ':' }
+			]
+		);
 	});
 });

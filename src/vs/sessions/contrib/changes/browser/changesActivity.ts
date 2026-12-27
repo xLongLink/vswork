@@ -10,7 +10,16 @@ import { Codicon } from '../../../../base/common/codicons.js';
 import { Event } from '../../../../base/common/event.js';
 import { RunOnceScheduler } from '../../../../base/common/async.js';
 import { Disposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, derivedOpts, IObservable, IReader, ISettableObservable, observableFromEvent, observableValue } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	derivedOpts,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	observableFromEvent,
+	observableValue
+} from '../../../../base/common/observable.js';
 import { isEqual } from '../../../../base/common/resources.js';
 import { localize } from '../../../../nls.js';
 import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
@@ -62,14 +71,11 @@ interface IStoredSeenChanges {
  * was closed, are still reported as new.
  */
 export class SeenChangesStore extends Disposable {
-
 	/** Insertion ordered, least recently seen first. */
 	private readonly entries: ISettableObservable<ReadonlyMap<string, IDiffStats>>;
 	private readonly persistScheduler: RunOnceScheduler;
 
-	constructor(
-		@IStorageService private readonly storageService: IStorageService,
-	) {
+	constructor(@IStorageService private readonly storageService: IStorageService) {
 		super();
 
 		this.entries = observableValue<ReadonlyMap<string, IDiffStats>>(this, this.load());
@@ -80,11 +86,17 @@ export class SeenChangesStore extends Disposable {
 		this.persistScheduler = this._register(new RunOnceScheduler(() => this.persist(), SEEN_CHANGES_PERSIST_DELAY));
 		this._register(this.storageService.onWillSaveState(() => this.flush()));
 
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION, SEEN_CHANGES_STORAGE_KEY, this._store)(e => {
-			if (e.external) {
-				this.entries.set(this.load(), undefined);
-			}
-		}));
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION,
+				SEEN_CHANGES_STORAGE_KEY,
+				this._store
+			)(e => {
+				if (e.external) {
+					this.entries.set(this.load(), undefined);
+				}
+			})
+		);
 	}
 
 	get(chat: string, reader: IReader | undefined): IDiffStats | undefined {
@@ -122,7 +134,7 @@ export class SeenChangesStore extends Disposable {
 	}
 
 	private persist(): void {
-		const stored = [...this.entries.get()].map(([chat, stats]) => ({ chat, ...stats } satisfies IStoredSeenChanges));
+		const stored = [...this.entries.get()].map(([chat, stats]) => ({ chat, ...stats }) satisfies IStoredSeenChanges);
 		this.storageService.store(SEEN_CHANGES_STORAGE_KEY, JSON.stringify(stored), StorageScope.APPLICATION, StorageTarget.MACHINE);
 	}
 
@@ -138,7 +150,12 @@ export class SeenChangesStore extends Disposable {
 				return entries;
 			}
 			for (const entry of stored.slice(-MAX_SEEN_CHANGES_CHATS)) {
-				if (typeof entry?.chat === 'string' && typeof entry.files === 'number' && typeof entry.insertions === 'number' && typeof entry.deletions === 'number') {
+				if (
+					typeof entry?.chat === 'string' &&
+					typeof entry.files === 'number' &&
+					typeof entry.insertions === 'number' &&
+					typeof entry.deletions === 'number'
+				) {
 					entries.set(entry.chat, { files: entry.files, insertions: entry.insertions, deletions: entry.deletions });
 				}
 			}
@@ -170,7 +187,6 @@ export function hasNewChanges(stats: IDiffStats, seen: IDiffStats | undefined): 
  * badge the entry.
  */
 export class ChangesActivityContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.changesActivity';
 
 	constructor(
@@ -182,7 +198,7 @@ export class ChangesActivityContribution extends Disposable implements IWorkbenc
 		@IEditorGroupsService editorGroupsService: IEditorGroupsService,
 		@IStorageService storageService: IStorageService,
 		@ISessionActivityBarActivityService activityService: ISessionActivityBarActivityService,
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
+		@IActionViewItemService actionViewItemService: IActionViewItemService
 	) {
 		super();
 
@@ -193,7 +209,11 @@ export class ChangesActivityContribution extends Disposable implements IWorkbenc
 
 		const seenChanges = this._register(new SeenChangesStore(storageService));
 		const visibleEditorPanes = observableFromEvent(this, editorService.onDidVisibleEditorsChange, () => editorService.visibleEditorPanes);
-		const mainSidePaneVisible = observableFromEvent(this, Event.any<unknown>(layoutService.onDidChangePartVisibility, layoutService.onDidToggleSidePane), () => layoutService.isSidePaneVisible());
+		const mainSidePaneVisible = observableFromEvent(
+			this,
+			Event.any<unknown>(layoutService.onDidChangePartVisibility, layoutService.onDidToggleSidePane),
+			() => layoutService.isSidePaneVisible()
+		);
 
 		const active = derived(this, reader => {
 			const session = focusedSessionHostService.focusedHost.read(reader).session.read(reader);
@@ -216,18 +236,23 @@ export class ChangesActivityContribution extends Disposable implements IWorkbenc
 			// A pane's input is briefly undefined while its editor input is being swapped.
 			const isViewing = visibleEditorPanes.read(reader).some(pane => {
 				const resource = pane.input?.resource;
-				return !!resource && isEqual(sessionChangesService.getSessionResource(resource), value.session.resource)
-					&& (!editorGroupsService.mainPart.getGroup(pane.group.id) || mainSidePaneVisible.read(reader));
+				return (
+					!!resource &&
+					isEqual(sessionChangesService.getSessionResource(resource), value.session.resource) &&
+					(!editorGroupsService.mainPart.getGroup(pane.group.id) || mainSidePaneVisible.read(reader))
+				);
 			});
 			return { chat: value.chat.resource.toString(), stats, isViewing };
 		});
 
-		this._register(autorun(reader => {
-			const value = activeChanges.read(reader);
-			if (value && (value.isViewing || seenChanges.get(value.chat, undefined) === undefined)) {
-				seenChanges.set(value.chat, value.stats);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const value = activeChanges.read(reader);
+				if (value && (value.isViewing || seenChanges.get(value.chat, undefined) === undefined)) {
+					seenChanges.set(value.chat, value.stats);
+				}
+			})
+		);
 
 		const showBadge = derived(this, reader => {
 			const value = activeChanges.read(reader);
@@ -235,20 +260,26 @@ export class ChangesActivityContribution extends Disposable implements IWorkbenc
 		});
 
 		const badge = this._register(new MutableDisposable());
-		this._register(autorun(reader => {
-			badge.value = showBadge.read(reader)
-				? activityService.showActivity(NEW_CHANGES_TAB_COMMAND_ID, { badge: new IconBadge(Codicon.circleFilled, () => localize('changesActivity.newChanges', "New changes")) })
-				: undefined;
-		}));
+		this._register(
+			autorun(reader => {
+				badge.value = showBadge.read(reader)
+					? activityService.showActivity(NEW_CHANGES_TAB_COMMAND_ID, {
+							badge: new IconBadge(Codicon.circleFilled, () => localize('changesActivity.newChanges', 'New changes'))
+						})
+					: undefined;
+			})
+		);
 
-		this._register(actionViewItemService.register(Menus.SessionActivityBar, NEW_CHANGES_TAB_COMMAND_ID, (action, options, instantiationService) =>
-			action instanceof MenuItemAction ? instantiationService.createInstance(ChangesActivityBarActionViewItem, action, options, pillStats) : undefined));
+		this._register(
+			actionViewItemService.register(Menus.SessionActivityBar, NEW_CHANGES_TAB_COMMAND_ID, (action, options, instantiationService) =>
+				action instanceof MenuItemAction ? instantiationService.createInstance(ChangesActivityBarActionViewItem, action, options, pillStats) : undefined
+			)
+		);
 	}
 }
 
 /** The Session Activity Bar's Changes entry, whose hover also shows the Changes pill stats. */
 class ChangesActivityBarActionViewItem extends SessionActivityBarActionViewItem {
-
 	constructor(
 		action: MenuItemAction,
 		options: IMenuEntryActionViewItemOptions | undefined,
@@ -260,21 +291,41 @@ class ChangesActivityBarActionViewItem extends SessionActivityBarActionViewItem 
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IAccessibilityService accessibilityService: IAccessibilityService,
 		@ISessionActivityBarActivityService activityService: ISessionActivityBarActivityService,
-		@ICommandService commandService: ICommandService,
+		@ICommandService commandService: ICommandService
 	) {
-		super(action, options, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService, activityService, commandService);
+		super(
+			action,
+			options,
+			keybindingService,
+			notificationService,
+			contextKeyService,
+			themeService,
+			contextMenuService,
+			accessibilityService,
+			activityService,
+			commandService
+		);
 
-		this._register(autorun(reader => {
-			this.stats.read(reader);
-			this.updateTooltip();
-		}));
+		this._register(
+			autorun(reader => {
+				this.stats.read(reader);
+				this.updateTooltip();
+			})
+		);
 	}
 
 	protected override getTooltip(): string {
 		const title = super.getTooltip();
 		const stats = this.stats.get();
 		return stats.files > 0
-			? localize('changesActivity.titleWithStats', "{0}\n{1}, +{2}, -{3}", title, getChangesStatsFilesLabel(stats.files), stats.insertions, stats.deletions)
+			? localize(
+					'changesActivity.titleWithStats',
+					'{0}\n{1}, +{2}, -{3}',
+					title,
+					getChangesStatsFilesLabel(stats.files),
+					stats.insertions,
+					stats.deletions
+				)
 			: title;
 	}
 
@@ -293,7 +344,7 @@ class ChangesActivityBarActionViewItem extends SessionActivityBarActionViewItem 
 				append(statsElement, $('span.changes-stats-added')).textContent = `+${stats.insertions}`;
 				append(statsElement, $('span.changes-stats-removed')).textContent = `-${stats.deletions}`;
 				return element;
-			},
+			}
 		};
 	}
 }

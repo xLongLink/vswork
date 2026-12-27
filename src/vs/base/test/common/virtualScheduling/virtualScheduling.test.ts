@@ -23,18 +23,22 @@ import {
 	untilTime,
 	untilToken,
 	VirtualClock,
-	VirtualTimeProcessor,
+	VirtualTimeProcessor
 } from './index.js';
 
 function traceInfo(t: Trace): { labels: string[]; rootLabel: string; depth: number } {
 	const labels: string[] = [];
-	for (let c: Trace | undefined = t; c; c = c.parent) { labels.push(c.label); }
+	for (let c: Trace | undefined = t; c; c = c.parent) {
+		labels.push(c.label);
+	}
 	return { labels, rootLabel: t.root.label, depth: t.depth };
 }
 
 function deferred<T>(): { promise: Promise<T>; resolve: (v: T) => void } {
 	let resolve!: (v: T) => void;
-	const promise = new Promise<T>(res => { resolve = res; });
+	const promise = new Promise<T>(res => {
+		resolve = res;
+	});
 	return { promise, resolve };
 }
 
@@ -51,7 +55,7 @@ suite('virtualScheduling - Trace + TraceContext', () => {
 		assert.deepStrictEqual(traceInfo(t2), {
 			labels: ['await continuation', 'setTimeout(100ms)', 'fixture'],
 			rootLabel: 'fixture',
-			depth: 2,
+			depth: 2
 		});
 	});
 
@@ -62,26 +66,29 @@ suite('virtualScheduling - Trace + TraceContext', () => {
 			get: () => {
 				stackReads++;
 				return 'captured stack';
-			},
+			}
 		});
 		const root = createTraceRoot('root', 'root stack');
 		const trace = root.child('timer', error);
 		trace.describe();
 		const readsBeforeAccess = stackReads;
 
-		assert.deepStrictEqual({
-			readsBeforeAccess,
-			rootStack: root.stack,
-			stack: trace.stack,
-			stackReads,
-			childStack: trace.child('tick').stack,
-		}, {
-			readsBeforeAccess: 0,
-			rootStack: 'root stack',
-			stack: 'captured stack',
-			stackReads: 1,
-			childStack: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				readsBeforeAccess,
+				rootStack: root.stack,
+				stack: trace.stack,
+				stackReads,
+				childStack: trace.child('tick').stack
+			},
+			{
+				readsBeforeAccess: 0,
+				rootStack: 'root stack',
+				stack: 'captured stack',
+				stackReads: 1,
+				childStack: undefined
+			}
+		);
 	});
 
 	test('recorded timers retain their scheduling stack after running', async () => {
@@ -94,13 +101,14 @@ suite('virtualScheduling - Trace + TraceContext', () => {
 			scheduleRecordedTimer();
 		});
 
-		assert.deepStrictEqual(history.map(event => ({
-			source: event.source.toString(),
-			hasSchedulingSite: event.source.stackTrace?.includes('scheduleRecordedTimer'),
-			sameTraceStack: event.source.stackTrace === event.trace?.stack,
-		})), [
-			{ source: 'setTimeout', hasSchedulingSite: true, sameTraceStack: true },
-		]);
+		assert.deepStrictEqual(
+			history.map(event => ({
+				source: event.source.toString(),
+				hasSchedulingSite: event.source.stackTrace?.includes('scheduleRecordedTimer'),
+				sameTraceStack: event.source.stackTrace === event.trace?.stack
+			})),
+			[{ source: 'setTimeout', hasSchedulingSite: true, sameTraceStack: true }]
+		);
 	});
 
 	test('runWithTrace installs and restores synchronously; supports nesting', () => {
@@ -122,25 +130,24 @@ suite('virtualScheduling - Trace + TraceContext', () => {
 	test('runAsHandler throws on sync re-entry', () => {
 		const a = createTraceRoot('a');
 		const b = createTraceRoot('b');
-		assert.throws(
-			() => TraceContext.instance.runAsHandler(a,
-				() => TraceContext.instance.runAsHandler(b, () => { }, realSink),
-				realSink),
-			/re-entrant/,
-		);
+		assert.throws(() => TraceContext.instance.runAsHandler(a, () => TraceContext.instance.runAsHandler(b, () => {}, realSink), realSink), /re-entrant/);
 	});
 
 	test('runAsHandler leaks trace across awaited microtasks', async () => {
 		const root = createTraceRoot('fixture');
 		const observed: string[] = [];
 
-		await TraceContext.instance.runAsHandler(root, async () => {
-			observed.push(TraceContext.instance.currentTrace().label);
-			await Promise.resolve();
-			observed.push(TraceContext.instance.currentTrace().label);
-			await Promise.resolve().then(() => Promise.resolve());
-			observed.push(TraceContext.instance.currentTrace().label);
-		}, realSink);
+		await TraceContext.instance.runAsHandler(
+			root,
+			async () => {
+				observed.push(TraceContext.instance.currentTrace().label);
+				await Promise.resolve();
+				observed.push(TraceContext.instance.currentTrace().label);
+				await Promise.resolve().then(() => Promise.resolve());
+				observed.push(TraceContext.instance.currentTrace().label);
+			},
+			realSink
+		);
 
 		assert.deepStrictEqual(observed, ['fixture', 'fixture', 'fixture']);
 	});
@@ -154,35 +161,42 @@ suite('virtualScheduling - createVirtualTimeApi trace propagation', () => {
 		const clock = new VirtualClock();
 		const api = createVirtualTimeApi(clock, { fakeRequestAnimationFrame: true });
 		function scheduleTimers(): void {
-			api.setTimeout(() => { }, 5);
-			api.setInterval(() => { }, 10);
-			api.requestAnimationFrame!(() => { });
+			api.setTimeout(() => {}, 5);
+			api.setInterval(() => {}, 10);
+			api.requestAnimationFrame!(() => {});
 		}
 		scheduleTimers();
 
-		assert.deepStrictEqual(clock.getEvents().map(event => ({
-			source: event.source.toString(),
-			hasSchedulingSite: event.source.stackTrace?.includes('scheduleTimers'),
-			sameTraceStack: event.source.stackTrace === (event.trace?.stack ?? event.trace?.parent?.stack),
-		})), [
-			{ source: 'setTimeout', hasSchedulingSite: true, sameTraceStack: true },
-			{ source: 'setInterval (iteration 1)', hasSchedulingSite: true, sameTraceStack: true },
-			{ source: 'requestAnimationFrame', hasSchedulingSite: true, sameTraceStack: true },
-		]);
+		assert.deepStrictEqual(
+			clock.getEvents().map(event => ({
+				source: event.source.toString(),
+				hasSchedulingSite: event.source.stackTrace?.includes('scheduleTimers'),
+				sameTraceStack: event.source.stackTrace === (event.trace?.stack ?? event.trace?.parent?.stack)
+			})),
+			[
+				{ source: 'setTimeout', hasSchedulingSite: true, sameTraceStack: true },
+				{ source: 'setInterval (iteration 1)', hasSchedulingSite: true, sameTraceStack: true },
+				{ source: 'requestAnimationFrame', hasSchedulingSite: true, sameTraceStack: true }
+			]
+		);
 	});
 
 	test('virtual setTimeout: callback fires under trace child of schedule-time trace', async () => {
 		await runWithFakedTimers({}, async () => {
 			const root = createTraceRoot('root');
 			const { promise, resolve } = deferred<Trace>();
-			TraceContext.instance.runAsHandler(root, () => {
-				setTimeout(() => resolve(TraceContext.instance.currentTrace()), 0);
-			}, realSink);
+			TraceContext.instance.runAsHandler(
+				root,
+				() => {
+					setTimeout(() => resolve(TraceContext.instance.currentTrace()), 0);
+				},
+				realSink
+			);
 			const observed = await promise;
 			assert.deepStrictEqual(traceInfo(observed), {
 				labels: ['setTimeout(0ms)', 'root'],
 				rootLabel: 'root',
-				depth: 1,
+				depth: 1
 			});
 		});
 	});
@@ -191,16 +205,20 @@ suite('virtualScheduling - createVirtualTimeApi trace propagation', () => {
 		await runWithFakedTimers({}, async () => {
 			const root = createTraceRoot('root');
 			const { promise, resolve } = deferred<Trace>();
-			TraceContext.instance.runAsHandler(root, () => {
-				setTimeout(() => {
-					setTimeout(() => resolve(TraceContext.instance.currentTrace()), 0);
-				}, 0);
-			}, realSink);
+			TraceContext.instance.runAsHandler(
+				root,
+				() => {
+					setTimeout(() => {
+						setTimeout(() => resolve(TraceContext.instance.currentTrace()), 0);
+					}, 0);
+				},
+				realSink
+			);
 			const observed = await promise;
 			assert.deepStrictEqual(traceInfo(observed), {
 				labels: ['setTimeout(0ms)', 'setTimeout(0ms)', 'root'],
 				rootLabel: 'root',
-				depth: 2,
+				depth: 2
 			});
 		});
 	});
@@ -210,17 +228,24 @@ suite('virtualScheduling - createVirtualTimeApi trace propagation', () => {
 			const root = createTraceRoot('root');
 			const observed: Trace[] = [];
 			const { promise, resolve } = deferred<void>();
-			TraceContext.instance.runAsHandler(root, () => {
-				const id = setInterval(() => {
-					observed.push(TraceContext.instance.currentTrace());
-					if (observed.length === 3) { clearInterval(id); resolve(); }
-				}, 5);
-			}, realSink);
+			TraceContext.instance.runAsHandler(
+				root,
+				() => {
+					const id = setInterval(() => {
+						observed.push(TraceContext.instance.currentTrace());
+						if (observed.length === 3) {
+							clearInterval(id);
+							resolve();
+						}
+					}, 5);
+				},
+				realSink
+			);
 			await promise;
 			assert.deepStrictEqual(observed.map(traceInfo), [
 				{ labels: ['tick #1', 'setInterval(5ms)', 'root'], rootLabel: 'root', depth: 2 },
 				{ labels: ['tick #2', 'setInterval(5ms)', 'root'], rootLabel: 'root', depth: 2 },
-				{ labels: ['tick #3', 'setInterval(5ms)', 'root'], rootLabel: 'root', depth: 2 },
+				{ labels: ['tick #3', 'setInterval(5ms)', 'root'], rootLabel: 'root', depth: 2 }
 			]);
 		});
 	});
@@ -231,24 +256,35 @@ suite('virtualScheduling - createVirtualTimeApi trace propagation', () => {
 			const b = createTraceRoot('b');
 			const { promise: doneA, resolve: resA } = deferred<Trace>();
 			const { promise: doneB, resolve: resB } = deferred<Trace>();
-			TraceContext.instance.runAsHandler(a, () => {
-				setTimeout(() => resA(TraceContext.instance.currentTrace()), 0);
-			}, realSink);
-			TraceContext.instance.runAsHandler(b, () => {
-				setTimeout(() => resB(TraceContext.instance.currentTrace()), 0);
-			}, realSink);
+			TraceContext.instance.runAsHandler(
+				a,
+				() => {
+					setTimeout(() => resA(TraceContext.instance.currentTrace()), 0);
+				},
+				realSink
+			);
+			TraceContext.instance.runAsHandler(
+				b,
+				() => {
+					setTimeout(() => resB(TraceContext.instance.currentTrace()), 0);
+				},
+				realSink
+			);
 			const [tA, tB] = await Promise.all([doneA, doneB]);
-			assert.deepStrictEqual({
-				aRoot: tA.root.label,
-				aLabels: traceInfo(tA).labels,
-				bRoot: tB.root.label,
-				bLabels: traceInfo(tB).labels,
-			}, {
-				aRoot: 'a',
-				aLabels: ['setTimeout(0ms)', 'a'],
-				bRoot: 'b',
-				bLabels: ['setTimeout(0ms)', 'b'],
-			});
+			assert.deepStrictEqual(
+				{
+					aRoot: tA.root.label,
+					aLabels: traceInfo(tA).labels,
+					bRoot: tB.root.label,
+					bLabels: traceInfo(tB).labels
+				},
+				{
+					aRoot: 'a',
+					aLabels: ['setTimeout(0ms)', 'a'],
+					bRoot: 'b',
+					bLabels: ['setTimeout(0ms)', 'b']
+				}
+			);
 		});
 	});
 });
@@ -258,12 +294,7 @@ suite('virtualScheduling - VirtualTimeProcessor termination policies', () => {
 	teardown(() => TraceContext.instance._resetForTesting());
 
 	function makeProcessor(store: DisposableStore, clock: VirtualClock): VirtualTimeProcessor {
-		return store.add(new VirtualTimeProcessor(
-			clock,
-			drainMicrotasksEmbedding(realTimeApi),
-			realTimeApi,
-			{ defaultMaxEvents: 50 },
-		));
+		return store.add(new VirtualTimeProcessor(clock, drainMicrotasksEmbedding(realTimeApi), realTimeApi, { defaultMaxEvents: 50 }));
 	}
 
 	test('untilIdle: resolves when queue drains', async () => {
@@ -350,15 +381,12 @@ suite('virtualScheduling - VirtualTimeProcessor termination policies', () => {
 			clock.schedule({
 				time: clock.now + 1,
 				source: { toString: () => `t${n}` },
-				run: () => tick(n + 1),
+				run: () => tick(n + 1)
 			});
 		};
 		tick(0);
 
-		await assert.rejects(
-			p.run({ until: untilIdle, maxEvents: 5 }),
-			/exceeded maxEvents/,
-		);
+		await assert.rejects(p.run({ until: untilIdle, maxEvents: 5 }), /exceeded maxEvents/);
 		store.dispose();
 	});
 
@@ -407,7 +435,10 @@ suite('virtualScheduling - runWithFakedTimers', () => {
 					log.push('1');
 					await Promise.resolve();
 					log.push('2');
-					setTimeout(() => { log.push('3'); resolve(); }, 10);
+					setTimeout(() => {
+						log.push('3');
+						resolve();
+					}, 10);
 				}, 5);
 			});
 		});
@@ -423,7 +454,10 @@ suite('virtualScheduling - createVirtualTimeApi without processor', () => {
 		const names = ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'requestAnimationFrame', 'cancelAnimationFrame'] as const;
 		const before = names.map(name => globalThis[name]);
 		pushGlobalTimeApi(api).dispose();
-		assert.deepStrictEqual(names.filter((name, index) => globalThis[name] !== before[index]), []);
+		assert.deepStrictEqual(
+			names.filter((name, index) => globalThis[name] !== before[index]),
+			[]
+		);
 	});
 	test('virtual wall and monotonic clocks stay consistent', () => {
 		const clock = new VirtualClock(12345);
@@ -435,30 +469,33 @@ suite('virtualScheduling - createVirtualTimeApi without processor', () => {
 		let animationFrameTime: number | undefined;
 		let actual: object;
 		try {
-			requestAnimationFrame(time => animationFrameTime = time);
+			requestAnimationFrame(time => (animationFrameTime = time));
 			clock.runNext();
 			actual = {
 				dateNow: Date.now(),
 				performanceNow: performance.now(),
 				performanceTimeOrigin: performance.timeOrigin,
-				animationFrameTime,
+				animationFrameTime
 			};
 		} finally {
 			restore.dispose();
 		}
-		assert.deepStrictEqual({
-			actual,
-			restoredPerformanceNow: performance.now === originalPerformanceNow,
-			restoredPerformanceTimeOriginDescriptor: Object.getOwnPropertyDescriptor(performance, 'timeOrigin'),
-		}, {
-			actual: {
-				dateNow: 12361,
-				performanceNow: 16,
-				performanceTimeOrigin: 12345,
-				animationFrameTime: 16,
+		assert.deepStrictEqual(
+			{
+				actual,
+				restoredPerformanceNow: performance.now === originalPerformanceNow,
+				restoredPerformanceTimeOriginDescriptor: Object.getOwnPropertyDescriptor(performance, 'timeOrigin')
 			},
-			restoredPerformanceNow: true,
-			restoredPerformanceTimeOriginDescriptor: originalPerformanceTimeOriginDescriptor,
-		});
+			{
+				actual: {
+					dateNow: 12361,
+					performanceNow: 16,
+					performanceTimeOrigin: 12345,
+					animationFrameTime: 16
+				},
+				restoredPerformanceNow: true,
+				restoredPerformanceTimeOriginDescriptor: originalPerformanceTimeOriginDescriptor
+			}
+		);
 	});
 });

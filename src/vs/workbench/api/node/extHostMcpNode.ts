@@ -20,7 +20,13 @@ import { LogLevel } from '../../../platform/log/common/log.js';
 import { McpServerPolicyValues } from '../../../platform/mcp/common/allowedMcpServers.js';
 import { createEnvVarResolver } from '../../../platform/mcp/common/envVarResolution.js';
 import { expandEnvironmentVariablesInLaunch } from '../../contrib/mcp/common/mcpEnvironmentVariableExpansion.js';
-import { McpConnectionState, McpServerEnvironmentVariableExpansion, McpServerLaunch, McpServerTransportStdio, McpServerTransportType } from '../../contrib/mcp/common/mcpTypes.js';
+import {
+	McpConnectionState,
+	McpServerEnvironmentVariableExpansion,
+	McpServerLaunch,
+	McpServerTransportStdio,
+	McpServerTransportType
+} from '../../contrib/mcp/common/mcpTypes.js';
 import { McpStdioStateHandler } from '../../contrib/mcp/node/mcpStdioStateHandler.js';
 import { CommonRequestInit, CommonResponse, ExtHostMcpService, McpHTTPHandle } from '../common/extHostMcp.js';
 
@@ -37,11 +43,16 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
 		}
 	}
 
-	override async $expandEnvironmentVariables(launch: McpServerLaunch.Serialized, expansion: McpServerEnvironmentVariableExpansion): Promise<McpServerLaunch.Serialized> {
-		return McpServerLaunch.toSerialized(expandEnvironmentVariablesInLaunch(McpServerLaunch.fromSerialized(launch), expansion, {
-			env: process.env,
-			caseInsensitive: isWindows,
-		}));
+	override async $expandEnvironmentVariables(
+		launch: McpServerLaunch.Serialized,
+		expansion: McpServerEnvironmentVariableExpansion
+	): Promise<McpServerLaunch.Serialized> {
+		return McpServerLaunch.toSerialized(
+			expandEnvironmentVariablesInLaunch(McpServerLaunch.fromSerialized(launch), expansion, {
+				env: process.env,
+				caseInsensitive: isWindows
+			})
+		);
 	}
 
 	override $stopMcp(id: number): void {
@@ -51,7 +62,6 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
 		} else {
 			super.$stopMcp(id);
 		}
-
 	}
 
 	override async $resolveMcpPolicyVariables(values: readonly string[]): Promise<McpServerPolicyValues> {
@@ -69,12 +79,13 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
 	}
 
 	private async startNodeMpc(id: number, launch: McpServerTransportStdio, defaultCwd?: URI): Promise<void> {
-		const onError = (err: Error | string) => this._proxy.$onDidChangeState(id, {
-			state: McpConnectionState.Kind.Error,
-			// eslint-disable-next-line local/code-no-any-casts
-			code: err.hasOwnProperty('code') ? String((err as any).code) : undefined,
-			message: typeof err === 'string' ? err : err.message,
-		});
+		const onError = (err: Error | string) =>
+			this._proxy.$onDidChangeState(id, {
+				state: McpConnectionState.Kind.Error,
+				// eslint-disable-next-line local/code-no-any-casts
+				code: err.hasOwnProperty('code') ? String((err as any).code) : undefined,
+				message: typeof err === 'string' ? err : err.message
+			});
 
 		// MCP servers are run on the same authority where they are defined, so
 		// reading the envfile based on its path off the filesystem here is fine.
@@ -101,7 +112,7 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
 		let child: ChildProcessWithoutNullStreams;
 		try {
 			const home = homedir();
-			let cwd = launch.cwd ? untildify(launch.cwd, home) : (defaultCwd?.fsPath || home);
+			let cwd = launch.cwd ? untildify(launch.cwd, home) : defaultCwd?.fsPath || home;
 			if (!path.isAbsolute(cwd)) {
 				cwd = defaultCwd ? path.join(defaultCwd.fsPath, cwd) : path.join(home, cwd);
 			}
@@ -118,7 +129,7 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
 				stdio: 'pipe',
 				cwd,
 				env,
-				shell,
+				shell
 			});
 		} catch (e) {
 			onError(e);
@@ -137,7 +148,9 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
 
 		// Stderr handling is not currently specified https://github.com/modelcontextprotocol/specification/issues/177
 		// Just treat it as generic log data for now
-		child.stderr.pipe(new StreamSplitter('\n')).on('data', line => this._proxy.$onDidPublishLog(id, LogLevel.Warning, `[server stderr] ${line.toString().trimEnd()}`));
+		child.stderr
+			.pipe(new StreamSplitter('\n'))
+			.on('data', line => this._proxy.$onDidPublishLog(id, LogLevel.Warning, `[server stderr] ${line.toString().trimEnd()}`));
 
 		child.on('spawn', () => this._proxy.$onDidChangeState(id, { state: McpConnectionState.Kind.Running }));
 
@@ -152,7 +165,7 @@ export class NodeExtHostMpcService extends ExtHostMcpService {
 			} else {
 				this._proxy.$onDidChangeState(id, {
 					state: McpConnectionState.Kind.Error,
-					message: `Process exited with code ${code}`,
+					message: `Process exited with code ${code}`
 				});
 			}
 		});
@@ -177,15 +190,17 @@ class McpHTTPHandleNode extends McpHTTPHandle {
 			// By convention, we put the *socket path* as the URI path, and the *request path* in the fragment
 			// So, set the dispatcher with the socket path
 			undiciInit.dispatcher = new Agent({
-				socketPath: uri.path,
+				socketPath: uri.path
 			});
 
 			// And then rewrite the URL to be http://localhost/<fragment>
-			httpUrl = uri.with({
-				scheme: 'http',
-				authority: 'localhost', // HTTP always wants a host (not that we're using it), but if we're using a socket or pipe then localhost is sorta right anyway
-				path: uri.fragment,
-			}).toString(true);
+			httpUrl = uri
+				.with({
+					scheme: 'http',
+					authority: 'localhost', // HTTP always wants a host (not that we're using it), but if we're using a socket or pipe then localhost is sorta right anyway
+					path: uri.fragment
+				})
+				.toString(true);
 		} else {
 			return super._fetchInternal(url, init);
 		}
@@ -199,7 +214,7 @@ class McpHTTPHandleNode extends McpHTTPHandle {
 			body: undiciResponse.body as ReadableStream, // Way down in `ReadableStreamReadDoneResult<T>`, `value` is optional in the undici type but required (yet can be `undefined`) in the standard type
 			url: undiciResponse.url,
 			json: () => undiciResponse.json(),
-			text: () => undiciResponse.text(),
+			text: () => undiciResponse.text()
 		};
 	}
 }
@@ -215,7 +230,7 @@ export const formatSubprocessArguments = async (
 	executable: string,
 	args: ReadonlyArray<string>,
 	cwd: string | undefined,
-	env: Record<string, string | undefined>,
+	env: Record<string, string | undefined>
 ) => {
 	if (process.platform !== 'win32') {
 		return { executable, args, shell: false };
@@ -226,7 +241,7 @@ export const formatSubprocessArguments = async (
 		return {
 			executable: escapeCmdArg(found),
 			args: args.map(escapeCmdArg),
-			shell: true,
+			shell: true
 		};
 	}
 

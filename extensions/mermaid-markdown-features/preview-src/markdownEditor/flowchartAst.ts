@@ -107,21 +107,11 @@ const EDGE_OPERATORS: readonly string[] = [
 	'--x',
 	'o--o',
 	'x--x',
-	'~~~',
+	'~~~'
 ];
 
 /** Hyphen-led operators that terminate a preceding node ID even without whitespace (e.g. `A-->B`). */
-const HYPHEN_EDGE_PREFIXES: readonly string[] = [
-	'-.->',
-	'-.-',
-	'--->',
-	'-->',
-	'---',
-	'--o',
-	'--x',
-	'-. ',
-	'-- ',
-];
+const HYPHEN_EDGE_PREFIXES: readonly string[] = ['-.->', '-.-', '--->', '-->', '---', '--o', '--x', '-. ', '-- '];
 
 /** Shape delimiter pairs ordered longest-first so `([` matches before `(`. */
 const SHAPE_DELIMITERS: readonly (readonly [string, string])[] = [
@@ -138,7 +128,7 @@ const SHAPE_DELIMITERS: readonly (readonly [string, string])[] = [
 	['[', ']'],
 	['(', ')'],
 	['{', '}'],
-	['>', ']'],
+	['>', ']']
 ];
 
 /**
@@ -234,7 +224,7 @@ export function parseFlowchart(source: string): FlowchartDocument | undefined {
 		nodes.set(id, {
 			id,
 			label: withLabel ? withLabel.label : id,
-			declarations,
+			declarations
 		});
 	}
 
@@ -261,7 +251,7 @@ export function parseFlowchart(source: string): FlowchartDocument | undefined {
 		reservedIds,
 		directiveNodeIds,
 		defaultIndent,
-		appendOffset,
+		appendOffset
 	};
 }
 
@@ -299,7 +289,7 @@ function parseStatement(
 	end: number,
 	lineSpan: SourceSpan,
 	recordNode: (decl: FlowchartNodeDecl) => void,
-	edges: FlowchartEdgeAst[],
+	edges: FlowchartEdgeAst[]
 ): boolean {
 	let pos = skipSpaces(source, start, end);
 	if (pos >= end) {
@@ -361,7 +351,7 @@ function parseStatement(
 			labelContainerSpan: edgeOp.labelContainerSpan,
 			label: edgeOp.label,
 			lineSpan,
-			isChained: false,
+			isChained: false
 		});
 
 		currentFrom = targetNode.decl;
@@ -427,9 +417,9 @@ function readNodeDecl(source: string, start: number, end: number): { decl: Flowc
 				labelSpan,
 				rawLabelSpan,
 				label,
-				fullDeclSpan: { offset: start, length: fullEnd - start },
+				fullDeclSpan: { offset: start, length: fullEnd - start }
 			},
-			nextPos: fullEnd,
+			nextPos: fullEnd
 		};
 	}
 
@@ -439,9 +429,9 @@ function readNodeDecl(source: string, start: number, end: number): { decl: Flowc
 			id,
 			idSpan,
 			label: id,
-			fullDeclSpan: { offset: start, length: fullEnd - start },
+			fullDeclSpan: { offset: start, length: fullEnd - start }
 		},
-		nextPos: fullEnd,
+		nextPos: fullEnd
 	};
 }
 
@@ -463,7 +453,7 @@ function readEdgeOperator(source: string, start: number, end: number): ParsedEdg
 		{ open: '-- ', close: ' -->', canonicalOp: '-->' },
 		{ open: '-- ', close: ' ---', canonicalOp: '---' },
 		{ open: '-. ', close: ' .->', canonicalOp: '-.->' },
-		{ open: '== ', close: ' ==>', canonicalOp: '==>' },
+		{ open: '== ', close: ' ==>', canonicalOp: '==>' }
 	];
 	for (const { open, close, canonicalOp } of inlineForms) {
 		if (!slice.startsWith(open)) {
@@ -483,7 +473,7 @@ function readEdgeOperator(source: string, start: number, end: number): ParsedEdg
 					labelSpan: { offset: start + open.length + leadWs, length: trimmed.length },
 					labelContainerSpan: { offset: start, length: fullLen },
 					label: decodeLabelEntities(unquote(trimmed)),
-					nextPos: start + fullLen,
+					nextPos: start + fullLen
 				};
 			}
 		}
@@ -510,7 +500,7 @@ function readEdgeOperator(source: string, start: number, end: number): ParsedEdg
 				labelSpan: { offset: afterOpSpaces + 1, length: rawLabel.length },
 				labelContainerSpan: { offset: afterOpSpaces, length: pipeClose + 1 - afterOpSpaces },
 				label: decodeLabelEntities(unquote(rawLabel.trim())),
-				nextPos: pipeClose + 1,
+				nextPos: pipeClose + 1
 			};
 		}
 	}
@@ -518,7 +508,7 @@ function readEdgeOperator(source: string, start: number, end: number): ParsedEdg
 	return {
 		operator: opText,
 		operatorSpan,
-		nextPos: pos,
+		nextPos: pos
 	};
 }
 
@@ -537,19 +527,23 @@ export function editNodeLabel(doc: FlowchartDocument, nodeId: string, newLabel: 
 	const formatted = formatNodeLabel(newLabel);
 	const withShape = findLast(node.declarations, d => d.rawLabelSpan !== undefined);
 	if (withShape?.rawLabelSpan) {
-		return [{
-			offset: withShape.rawLabelSpan.offset,
-			length: withShape.rawLabelSpan.length,
-			newText: formatted,
-		}];
+		return [
+			{
+				offset: withShape.rawLabelSpan.offset,
+				length: withShape.rawLabelSpan.length,
+				newText: formatted
+			}
+		];
 	}
 
 	const first = node.declarations[0];
-	return [{
-		offset: first.idSpan.offset + first.idSpan.length,
-		length: 0,
-		newText: `[${formatted}]`,
-	}];
+	return [
+		{
+			offset: first.idSpan.offset + first.idSpan.length,
+			length: 0,
+			newText: `[${formatted}]`
+		}
+	];
 }
 
 /**
@@ -566,43 +560,53 @@ export function editEdgeLabel(doc: FlowchartDocument, edgeIndex: number, newLabe
 
 	if (edge.labelStyle === 'pipe' && edge.labelContainerSpan && edge.labelSpan) {
 		if (!trimmed) {
-			return [{
-				offset: edge.labelContainerSpan.offset,
-				length: edge.labelContainerSpan.length,
-				newText: '',
-			}];
+			return [
+				{
+					offset: edge.labelContainerSpan.offset,
+					length: edge.labelContainerSpan.length,
+					newText: ''
+				}
+			];
 		}
-		return [{
-			offset: edge.labelSpan.offset,
-			length: edge.labelSpan.length,
-			newText: formatted,
-		}];
+		return [
+			{
+				offset: edge.labelSpan.offset,
+				length: edge.labelSpan.length,
+				newText: formatted
+			}
+		];
 	}
 
 	if (edge.labelStyle === 'inline' && edge.labelContainerSpan && edge.labelSpan) {
 		if (!trimmed) {
-			return [{
-				offset: edge.labelContainerSpan.offset,
-				length: edge.labelContainerSpan.length,
-				newText: edge.operator,
-			}];
+			return [
+				{
+					offset: edge.labelContainerSpan.offset,
+					length: edge.labelContainerSpan.length,
+					newText: edge.operator
+				}
+			];
 		}
-		return [{
-			offset: edge.labelSpan.offset,
-			length: edge.labelSpan.length,
-			newText: formatted,
-		}];
+		return [
+			{
+				offset: edge.labelSpan.offset,
+				length: edge.labelSpan.length,
+				newText: formatted
+			}
+		];
 	}
 
 	if (!trimmed) {
 		return [];
 	}
 
-	return [{
-		offset: edge.operatorSpan.offset + edge.operatorSpan.length,
-		length: 0,
-		newText: `|${formatted}|`,
-	}];
+	return [
+		{
+			offset: edge.operatorSpan.offset + edge.operatorSpan.length,
+			length: 0,
+			newText: `|${formatted}|`
+		}
+	];
 }
 
 /**
@@ -642,15 +646,17 @@ function retargetEdgeEndpoint(
 	_idSpan: SourceSpan,
 	fullDeclSpan: SourceSpan,
 	_carriesShape: boolean,
-	newNodeId: string,
+	newNodeId: string
 ): readonly StringEdit[] {
 	// Always replace the full endpoint declaration (including any shape/label or `:::className` suffix)
 	// so the old node's styling/label is never transferred to the new node.
-	const edits: StringEdit[] = [{
-		offset: fullDeclSpan.offset,
-		length: fullDeclSpan.length,
-		newText: newNodeId,
-	}];
+	const edits: StringEdit[] = [
+		{
+			offset: fullDeclSpan.offset,
+			length: fullDeclSpan.length,
+			newText: newNodeId
+		}
+	];
 
 	const preserved = getPreservedNodeDeclaration(doc, oldNodeId, [fullDeclSpan]);
 	if (preserved !== undefined) {
@@ -658,7 +664,7 @@ function retargetEdgeEndpoint(
 		edits.push({
 			offset: edge.lineSpan.offset,
 			length: 0,
-			newText: `${indent}${preserved}\n`,
+			newText: `${indent}${preserved}\n`
 		});
 	}
 	return edits;
@@ -675,18 +681,22 @@ export function changeEdgeOperator(doc: FlowchartDocument, edgeIndex: number, ne
 
 	if (edge.labelStyle === 'inline' && edge.labelContainerSpan && edge.label !== undefined) {
 		const formatted = formatEdgeLabel(edge.label);
-		return [{
-			offset: edge.labelContainerSpan.offset,
-			length: edge.labelContainerSpan.length,
-			newText: `${newOperator}|${formatted}|`,
-		}];
+		return [
+			{
+				offset: edge.labelContainerSpan.offset,
+				length: edge.labelContainerSpan.length,
+				newText: `${newOperator}|${formatted}|`
+			}
+		];
 	}
 
-	return [{
-		offset: edge.operatorSpan.offset,
-		length: edge.operatorSpan.length,
-		newText: newOperator,
-	}];
+	return [
+		{
+			offset: edge.operatorSpan.offset,
+			length: edge.operatorSpan.length,
+			newText: newOperator
+		}
+	];
 }
 
 /**
@@ -721,11 +731,13 @@ export function removeEdge(doc: FlowchartDocument, edgeIndex: number): readonly 
 		}
 	}
 
-	return [{
-		offset: edge.lineSpan.offset,
-		length: edge.lineSpan.length,
-		newText: preservedLines.join(''),
-	}];
+	return [
+		{
+			offset: edge.lineSpan.offset,
+			length: edge.lineSpan.length,
+			newText: preservedLines.join('')
+		}
+	];
 }
 
 /**
@@ -733,11 +745,7 @@ export function removeEdge(doc: FlowchartDocument, edgeIndex: number): readonly 
  * effective last labeled declaration (Mermaid uses the last labeled declaration), or lose a
  * `:::className` suffix. Returns the declaration text to preserve, or `undefined` if unnecessary.
  */
-function getPreservedNodeDeclaration(
-	doc: FlowchartDocument,
-	nodeId: string,
-	removedSpans: readonly SourceSpan[],
-): string | undefined {
+function getPreservedNodeDeclaration(doc: FlowchartDocument, nodeId: string, removedSpans: readonly SourceSpan[]): string | undefined {
 	const node = doc.nodes.get(nodeId);
 	if (!node || removedSpans.length === 0) {
 		return undefined;
@@ -751,7 +759,9 @@ function getPreservedNodeDeclaration(
 		return doc.source.slice(effectiveLabeled.fullDeclSpan.offset, effectiveLabeled.fullDeclSpan.offset + effectiveLabeled.fullDeclSpan.length);
 	}
 
-	const hasClassSuffix = (d: FlowchartNodeDecl) => d.fullDeclSpan.length > (d.shapeClose ? d.rawLabelSpan!.offset + d.rawLabelSpan!.length + d.shapeClose.length - d.fullDeclSpan.offset : d.idSpan.length);
+	const hasClassSuffix = (d: FlowchartNodeDecl) =>
+		d.fullDeclSpan.length >
+		(d.shapeClose ? d.rawLabelSpan!.offset + d.rawLabelSpan!.length + d.shapeClose.length - d.fullDeclSpan.offset : d.idSpan.length);
 	const removedWithClass = findLast(removedDecls, hasClassSuffix);
 	if (removedWithClass && !survivingDecls.some(hasClassSuffix)) {
 		return doc.source.slice(removedWithClass.fullDeclSpan.offset, removedWithClass.fullDeclSpan.offset + removedWithClass.fullDeclSpan.length);
@@ -798,7 +808,9 @@ export function removeNode(doc: FlowchartDocument, nodeId: string): readonly Str
 	// Collect all removed spans per neighbor node across all incident edges.
 	const removedNeighborSpans = new Map<string, SourceSpan[]>();
 	const recordRemovedNeighbor = (id: string, span: SourceSpan) => {
-		if (id === nodeId) { return; }
+		if (id === nodeId) {
+			return;
+		}
 		let list = removedNeighborSpans.get(id);
 		if (!list) {
 			list = [];
@@ -824,16 +836,18 @@ export function removeNode(doc: FlowchartDocument, nodeId: string): readonly Str
 		const neighborNode = doc.nodes.get(neighborId)!;
 		const spanOffsetSet = new Set(spans.map(s => s.offset));
 		const effectiveLabeled = findLast(neighborNode.declarations, d => d.shapeOpen !== undefined);
-		const chosenOffset = effectiveLabeled && spanOffsetSet.has(effectiveLabeled.fullDeclSpan.offset)
-			? effectiveLabeled.fullDeclSpan.offset
-			: spans[spans.length - 1].offset;
+		const chosenOffset =
+			effectiveLabeled && spanOffsetSet.has(effectiveLabeled.fullDeclSpan.offset) ? effectiveLabeled.fullDeclSpan.offset : spans[spans.length - 1].offset;
 		spanToPreserveForNeighbor.set(neighborId, { spanOffset: chosenOffset, text: preservedText });
 	}
 
 	for (const edge of incidentEdges) {
 		const indent = getLineIndent(doc.source, edge.lineSpan.offset) || doc.defaultIndent;
 		const replacementLines: string[] = [];
-		for (const [id, span] of [[edge.fromId, edge.fromFullDeclSpan], [edge.toId, edge.toFullDeclSpan]] as const) {
+		for (const [id, span] of [
+			[edge.fromId, edge.fromFullDeclSpan],
+			[edge.toId, edge.toFullDeclSpan]
+		] as const) {
 			const plan = spanToPreserveForNeighbor.get(id);
 			if (plan && plan.spanOffset === span.offset) {
 				replacementLines.push(`${indent}${plan.text}\n`);
@@ -844,7 +858,7 @@ export function removeNode(doc: FlowchartDocument, nodeId: string): readonly Str
 		lineEdits.set(edge.lineSpan.offset, {
 			offset: edge.lineSpan.offset,
 			length: edge.lineSpan.length,
-			newText: replacementLines.join(''),
+			newText: replacementLines.join('')
 		});
 	}
 
@@ -862,7 +876,12 @@ export function removeNode(doc: FlowchartDocument, nodeId: string): readonly Str
 			lineEnd++;
 		}
 		const before = doc.source.slice(lineStart, decl.fullDeclSpan.offset).trim();
-		const after = doc.source.slice(decl.fullDeclSpan.offset + decl.fullDeclSpan.length, lineEnd).replace(/%%.*$/, '').trim().replace(/;$/, '').trim();
+		const after = doc.source
+			.slice(decl.fullDeclSpan.offset + decl.fullDeclSpan.length, lineEnd)
+			.replace(/%%.*$/, '')
+			.trim()
+			.replace(/;$/, '')
+			.trim();
 		if (before === '' && after === '') {
 			const nextOffset = advancePastNewline(doc.source, lineEnd);
 			lineEdits.set(lineStart, { offset: lineStart, length: nextOffset - lineStart, newText: '' });
@@ -879,31 +898,31 @@ export function removeNode(doc: FlowchartDocument, nodeId: string): readonly Str
 export function addEdge(doc: FlowchartDocument, fromId: string, toId: string, label?: string): readonly StringEdit[] {
 	const prefix = doc.appendOffset > 0 && doc.source[doc.appendOffset - 1] !== '\n' ? '\n' : '';
 	const labelPart = label?.trim() ? `|${formatEdgeLabel(label.trim())}|` : '';
-	return [{
-		offset: doc.appendOffset,
-		length: 0,
-		newText: `${prefix}${doc.defaultIndent}${fromId} -->${labelPart} ${toId}\n`,
-	}];
+	return [
+		{
+			offset: doc.appendOffset,
+			length: 0,
+			newText: `${prefix}${doc.defaultIndent}${fromId} -->${labelPart} ${toId}\n`
+		}
+	];
 }
 
 /**
  * Appends a new node connected from an existing node and returns the edits + generated node ID.
  */
-export function addNodeAndEdge(
-	doc: FlowchartDocument,
-	fromId: string,
-	label: string,
-): { readonly nodeId: string; readonly edits: readonly StringEdit[] } {
+export function addNodeAndEdge(doc: FlowchartDocument, fromId: string, label: string): { readonly nodeId: string; readonly edits: readonly StringEdit[] } {
 	const nodeId = allocateNodeId(doc);
 	const prefix = doc.appendOffset > 0 && doc.source[doc.appendOffset - 1] !== '\n' ? '\n' : '';
 	const formatted = formatNodeLabel(label);
 	return {
 		nodeId,
-		edits: [{
-			offset: doc.appendOffset,
-			length: 0,
-			newText: `${prefix}${doc.defaultIndent}${fromId} --> ${nodeId}[${formatted}]\n`,
-		}],
+		edits: [
+			{
+				offset: doc.appendOffset,
+				length: 0,
+				newText: `${prefix}${doc.defaultIndent}${fromId} --> ${nodeId}[${formatted}]\n`
+			}
+		]
 	};
 }
 

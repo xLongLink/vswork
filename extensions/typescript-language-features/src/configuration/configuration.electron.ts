@@ -13,7 +13,6 @@ import { RelativeWorkspacePathResolver } from '../utils/relativePathResolver';
 import { getSafeNotificationMessage } from '../utils/notification';
 
 export class ElectronServiceConfigurationProvider extends BaseServiceConfigurationProvider {
-
 	private fixPathPrefixes(inspectValue: string): string {
 		const pathPrefixes = ['~' + path.sep];
 		for (const pathPrefix of pathPrefixes) {
@@ -54,9 +53,10 @@ export class ElectronServiceConfigurationProvider extends BaseServiceConfigurati
 
 	private readLocalNodePathWorker(configuration: vscode.WorkspaceConfiguration): string | null {
 		const unifiedInspect = configuration.inspect('js/ts.tsserver.node.path');
-		const inspect = (unifiedInspect?.workspaceValue && typeof unifiedInspect.workspaceValue === 'string')
-			? unifiedInspect
-			: configuration.inspect('typescript.tsserver.nodePath');
+		const inspect =
+			unifiedInspect?.workspaceValue && typeof unifiedInspect.workspaceValue === 'string'
+				? unifiedInspect
+				: configuration.inspect('typescript.tsserver.nodePath');
 		if (inspect?.workspaceValue && typeof inspect.workspaceValue === 'string') {
 			if (inspect.workspaceValue === 'node') {
 				return this.findNodePath();
@@ -77,9 +77,10 @@ export class ElectronServiceConfigurationProvider extends BaseServiceConfigurati
 
 	private readGlobalNodePathWorker(configuration: vscode.WorkspaceConfiguration): string | null {
 		const unifiedInspect = configuration.inspect('js/ts.tsserver.node.path');
-		const inspect = (unifiedInspect?.globalValue && typeof unifiedInspect.globalValue === 'string')
-			? unifiedInspect
-			: configuration.inspect('typescript.tsserver.nodePath');
+		const inspect =
+			unifiedInspect?.globalValue && typeof unifiedInspect.globalValue === 'string'
+				? unifiedInspect
+				: configuration.inspect('typescript.tsserver.nodePath');
 		if (inspect?.globalValue && typeof inspect.globalValue === 'string') {
 			if (inspect.globalValue === 'node') {
 				return this.findNodePath();
@@ -98,11 +99,11 @@ export class ElectronServiceConfigurationProvider extends BaseServiceConfigurati
 				windowsHide: true,
 				timeout: 2000,
 				cwd: vscode.workspace.workspaceFolders?.[0].uri.fsPath,
-				encoding: 'utf-8',
+				encoding: 'utf-8'
 			});
 			return out.trim();
 		} catch (error) {
-			vscode.window.showWarningMessage(vscode.l10n.t("Could not detect a Node installation to run TS Server."));
+			vscode.window.showWarningMessage(vscode.l10n.t('Could not detect a Node installation to run TS Server.'));
 			return null;
 		}
 	}
@@ -110,10 +111,12 @@ export class ElectronServiceConfigurationProvider extends BaseServiceConfigurati
 	private validatePath(nodePath: string | null): string | null {
 		// eslint-disable-next-line local/code-no-sync-fs -- TODO: await executable validation before publishing configuration; synchronous consumers otherwise could launch the configured Node path before it is validated.
 		if (nodePath && (!fs.existsSync(nodePath) || fs.lstatSync(nodePath).isDirectory())) {
-			vscode.window.showWarningMessage(getSafeNotificationMessage(
-				vscode.l10n.t("The path {0} doesn\'t point to a valid Node installation to run TS Server. Falling back to bundled Node.", nodePath),
-				vscode.l10n.t("The configured path doesn't point to a valid Node installation to run TS Server. Falling back to bundled Node."),
-			));
+			vscode.window.showWarningMessage(
+				getSafeNotificationMessage(
+					vscode.l10n.t("The path {0} doesn\'t point to a valid Node installation to run TS Server. Falling back to bundled Node.", nodePath),
+					vscode.l10n.t("The configured path doesn't point to a valid Node installation to run TS Server. Falling back to bundled Node.")
+				)
+			);
 			return null;
 		}
 		return nodePath;

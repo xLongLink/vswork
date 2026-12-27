@@ -31,8 +31,7 @@ export function getStrictKnownMarketplaces(value: unknown): StrictKnownMarketpla
 	if (!Array.isArray(value)) {
 		return undefined;
 	}
-	return value.filter((entry): entry is IStrictMarketplaceSource =>
-		typeof entry === 'object' && entry !== null && typeof entry.source === 'string');
+	return value.filter((entry): entry is IStrictMarketplaceSource => typeof entry === 'object' && entry !== null && typeof entry.source === 'string');
 }
 
 /**

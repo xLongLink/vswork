@@ -16,7 +16,7 @@ export const enum VoiceCloseCode {
 	SessionReplaced = 4008,
 	ServerBusy = 4029,
 	InternalError = 4500,
-	AuthUnavailable = 4503,
+	AuthUnavailable = 4503
 }
 
 export type VoiceCloseKind = 'fatal' | 'expected' | 'transient';
@@ -43,7 +43,7 @@ const INFO = new Map<number, IVoiceCloseCodeInfo>([
 	[1001, { kind: 'expected' }],
 	// Emitted by backends that predate this registry.
 	[1011, { kind: 'transient' }],
-	[1013, { kind: 'transient' }],
+	[1013, { kind: 'transient' }]
 ]);
 
 /** Return the registry entry for `code`, or `undefined` if it is unknown. */

@@ -8,7 +8,16 @@ import { Event } from '../../../base/common/event.js';
 import { IDisposable, IReference } from '../../../base/common/lifecycle.js';
 import { IObservable, IReader } from '../../../base/common/observable.js';
 import { localize } from '../../../nls.js';
-import { ArtifactAuthority, ArtifactAvailability, ArtifactPrompt, ArtifactPromptReceipt, ArtifactRecord, ArtifactRequestPresentation, ArtifactRunInitiator, IArtifactActionContext } from './artifactIntegration.js';
+import {
+	ArtifactAuthority,
+	ArtifactAvailability,
+	ArtifactPrompt,
+	ArtifactPromptReceipt,
+	ArtifactRecord,
+	ArtifactRequestPresentation,
+	ArtifactRunInitiator,
+	IArtifactActionContext
+} from './artifactIntegration.js';
 
 export interface ArtifactSessionState {
 	readonly availability: ArtifactAvailability;
@@ -157,7 +166,13 @@ export function isArtifactRuntimeAvailable(runtime: IArtifactRuntime, reader?: I
 /** A write replaced the ledger, but confirming its durability failed. */
 export class ArtifactStorageCommitError extends Error {
 	constructor(cause: unknown) {
-		super(localize('artifactStorageCommitUncertain', "The artifact changes were saved, but their durability could not be confirmed. Further changes are blocked until the artifact runtime restarts."), { cause });
+		super(
+			localize(
+				'artifactStorageCommitUncertain',
+				'The artifact changes were saved, but their durability could not be confirmed. Further changes are blocked until the artifact runtime restarts.'
+			),
+			{ cause }
+		);
 	}
 }
 
@@ -172,7 +187,12 @@ export type ArtifactCoordinatorSelection =
 	| { readonly kind: 'client' }
 	| { readonly kind: 'unavailable'; readonly reason: 'pending' | 'disconnected' | 'denied' | 'authorityChanged' };
 
-export function selectArtifactCoordinator(capability: 'pending' | 'supported' | 'unsupported', connected: boolean, permitted: boolean, previous?: 'host' | 'client'): ArtifactCoordinatorSelection {
+export function selectArtifactCoordinator(
+	capability: 'pending' | 'supported' | 'unsupported',
+	connected: boolean,
+	permitted: boolean,
+	previous?: 'host' | 'client'
+): ArtifactCoordinatorSelection {
 	if (!permitted) {
 		return { kind: 'unavailable', reason: 'denied' };
 	}

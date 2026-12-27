@@ -3,10 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-export type KeyValueSuggestions =
-	| string[]
-	| Fig.Suggestion[]
-	| NonNullable<Fig.Generator['custom']>;
+export type KeyValueSuggestions = string[] | Fig.Suggestion[] | NonNullable<Fig.Generator['custom']>;
 
 export type CacheValue = boolean | 'keys' | 'values';
 
@@ -34,9 +31,7 @@ function appendToInsertValue(append: string, suggestions: Fig.Suggestion[]): Fig
 	if (append.length === 0) {
 		return suggestions;
 	}
-	return suggestions.map((item) =>
-		item.insertValue ? item : { ...item, insertValue: item.name + append }
-	);
+	return suggestions.map(item => (item.insertValue ? item : { ...item, insertValue: item.name + append }));
 }
 
 async function kvSuggestionsToFigSuggestions(
@@ -49,7 +44,7 @@ async function kvSuggestionsToFigSuggestions(
 		return appendToInsertValue(append, out?.filter(e => !!e) ?? []);
 	}
 	if (typeof suggestions[0] === 'string') {
-		const out = (suggestions as string[]).map((name) => ({ name }));
+		const out = (suggestions as string[]).map(name => ({ name }));
 		return appendToInsertValue(append, out);
 	}
 	return appendToInsertValue(append, suggestions as Fig.Suggestion[]);
@@ -124,16 +119,10 @@ function shouldUseCache(isKey: boolean, cache: CacheValue) {
  * }),
  * ```
  */
-export function keyValue({
-	separator = '=',
-	keys = [],
-	values = [],
-	cache = false,
-	insertSeparator = true,
-}: KeyValueInit): Fig.Generator {
+export function keyValue({ separator = '=', keys = [], values = [], cache = false, insertSeparator = true }: KeyValueInit): Fig.Generator {
 	return {
 		trigger: (newToken, oldToken) => newToken.indexOf(separator) !== oldToken.indexOf(separator),
-		getQueryTerm: (token) => token.slice(token.indexOf(separator) + 1),
+		getQueryTerm: token => token.slice(token.indexOf(separator) + 1),
 		custom: async (...init) => {
 			const [tokens] = init;
 			const finalToken = tokens[tokens.length - 1];
@@ -142,6 +131,6 @@ export function keyValue({
 			const useCache = shouldUseCache(isKey, cache);
 			const append = isKey ? (insertSeparator ? separator : '') : '';
 			return getSuggestions(suggestions, append, useCache, init);
-		},
+		}
 	};
 }

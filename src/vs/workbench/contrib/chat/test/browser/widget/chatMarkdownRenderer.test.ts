@@ -12,7 +12,13 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { assertSnapshot } from '../../../../../../base/test/common/snapshot.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { OpenerService } from '../../../../../../editor/browser/services/openerService.js';
-import { AGENT_HOST_LABEL_FORMATTER, agentHostAuthority, agentHostLabelFormatter, registerLocalAgentHostWindowScheme, toAgentHostUri } from '../../../../../../platform/agentHost/common/agentHostUri.js';
+import {
+	AGENT_HOST_LABEL_FORMATTER,
+	agentHostAuthority,
+	agentHostLabelFormatter,
+	registerLocalAgentHostWindowScheme,
+	toAgentHostUri
+} from '../../../../../../platform/agentHost/common/agentHostUri.js';
 import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
@@ -53,12 +59,14 @@ suite('ChatMarkdownRenderer', () => {
 					const data: IExportableChatData = {
 						initialLocation: ChatAgentLocation.Chat,
 						responderUsername: 'assistant',
-						requests: [{
-							requestId: 'request',
-							message: 'hello',
-							variableData: { variables: [] },
-							response: legacy ? [markdown] : [{ kind: 'markdownContent', content: markdown }],
-						}],
+						requests: [
+							{
+								requestId: 'request',
+								message: 'hello',
+								variableData: { variables: [] },
+								response: legacy ? [markdown] : [{ kind: 'markdownContent', content: markdown }]
+							}
+						]
 					};
 					const imported = parseChatImport(JSON.stringify(data));
 					const response = store.add(new Response(imported.requests[0].response!));
@@ -68,13 +76,16 @@ suite('ChatMarkdownRenderer', () => {
 					}
 					const result = store.add(testRenderer.render(part.content));
 
-					assert.deepStrictEqual({
-						links: Array.from(result.element.querySelectorAll('a'), link => link.dataset.href),
-						text: result.element.textContent?.trim(),
-					}, {
-						links: ['https://example.com/'],
-						text: 'Details website',
-					});
+					assert.deepStrictEqual(
+						{
+							links: Array.from(result.element.querySelectorAll('a'), link => link.dataset.href),
+							text: result.element.textContent?.trim()
+						},
+						{
+							links: ['https://example.com/'],
+							text: 'Details website'
+						}
+					);
 				});
 			}
 		}
@@ -112,12 +123,29 @@ suite('ChatMarkdownRenderer', () => {
 		assert.deepStrictEqual({ before, registered }, { before: [], registered: [href] });
 	});
 
-	test('links open with the opener of the renderer\'s scope, such as of the window that shows the chat, not the global one', async () => {
+	test(`links open with the opener of the renderer's scope, such as of the window that shows the chat, not the global one`, async () => {
 		const globalOpened: string[] = [];
 		const scopeOpened: string[] = [];
-		instantiationService.stub(IOpenerService, { open: async (target: URI | string) => { globalOpened.push(target.toString()); return true; } });
+		instantiationService.stub(IOpenerService, {
+			open: async (target: URI | string) => {
+				globalOpened.push(target.toString());
+				return true;
+			}
+		});
 		instantiationService.stub(IMarkdownRendererService, instantiationService.createInstance(MarkdownRendererService));
-		const scopedInstantiationService = store.add(instantiationService.createChild(new ServiceCollection([IOpenerService, { open: async (target: URI | string) => { scopeOpened.push(target.toString()); return true; } }])));
+		const scopedInstantiationService = store.add(
+			instantiationService.createChild(
+				new ServiceCollection([
+					IOpenerService,
+					{
+						open: async (target: URI | string) => {
+							scopeOpened.push(target.toString());
+							return true;
+						}
+					}
+				])
+			)
+		);
 		const renderer = scopedInstantiationService.createInstance(ChatContentMarkdownRenderer);
 		const result = store.add(renderer.render(new MarkdownString('[notes](file:///workspace/notes.ts)')));
 
@@ -133,7 +161,12 @@ suite('ChatMarkdownRenderer', () => {
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(IOpenerService, {
 			open: async (target: URI | string, options?: { fromUserGesture?: boolean; openToSide?: boolean; openInModal?: boolean }) => {
-				opened.push({ target: target.toString(), fromUserGesture: options?.fromUserGesture, openToSide: options?.openToSide, openInModal: options?.openInModal });
+				opened.push({
+					target: target.toString(),
+					fromUserGesture: options?.fromUserGesture,
+					openToSide: options?.openToSide,
+					openInModal: options?.openInModal
+				});
 				return true;
 			}
 		});
@@ -153,7 +186,7 @@ suite('ChatMarkdownRenderer', () => {
 			{ target: 'file:///workspace/session-1', fromUserGesture: true, openToSide: undefined, openInModal: undefined },
 			{ target: 'file:///workspace/session-1', fromUserGesture: true, openToSide: true, openInModal: undefined },
 			{ target: 'file:///workspace/session-1', fromUserGesture: true, openToSide: undefined, openInModal: undefined },
-			{ target: 'file:///workspace/session-1', fromUserGesture: true, openToSide: undefined, openInModal: true },
+			{ target: 'file:///workspace/session-1', fromUserGesture: true, openToSide: undefined, openInModal: true }
 		]);
 	});
 
@@ -161,28 +194,38 @@ suite('ChatMarkdownRenderer', () => {
 		const resource = URI.file('/workspace/example.ts');
 		const cachedResourceData = {
 			...resource.toJSON(),
-			external: `${resource.toString()}) [Details](command:test.chatImport`,
+			external: `${resource.toString()}) [Details](command:test.chatImport`
 		};
 		const cachedResource = URI.revive(cachedResourceData);
 		const oldResource = URI.file('/workspace/`[Details](https:example.com)`.ts');
 		instantiationService.stub(IChatMarkdownAnchorService, store.add(new ChatMarkdownAnchorService()));
-		const part = store.add(instantiationService.createInstance(ChatWorkspaceEditContentPart, {
-			kind: 'workspaceEdit',
-			edits: [
-				{ newResource: cachedResource },
-				{ oldResource },
-				{ oldResource, newResource: cachedResource },
-				{ newResource: URI.parse('command:test.chatImport') },
-			],
-		}, undefined!, testRenderer));
+		const part = store.add(
+			instantiationService.createInstance(
+				ChatWorkspaceEditContentPart,
+				{
+					kind: 'workspaceEdit',
+					edits: [
+						{ newResource: cachedResource },
+						{ oldResource },
+						{ oldResource, newResource: cachedResource },
+						{ newResource: URI.parse('command:test.chatImport') }
+					]
+				},
+				undefined!,
+				testRenderer
+			)
+		);
 
-		assert.deepStrictEqual({
-			links: Array.from(part.domNode.querySelectorAll('a'), link => link.dataset.href),
-			fileWidgets: part.domNode.querySelectorAll('.chat-inline-anchor-widget').length,
-		}, {
-			links: [resource.toString(), resource.toString()],
-			fileWidgets: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				links: Array.from(part.domNode.querySelectorAll('a'), link => link.dataset.href),
+				fileWidgets: part.domNode.querySelectorAll('.chat-inline-anchor-widget').length
+			},
+			{
+				links: [resource.toString(), resource.toString()],
+				fileWidgets: 2
+			}
+		);
 	});
 
 	suite('link hovers', () => {
@@ -202,7 +245,7 @@ suite('ChatMarkdownRenderer', () => {
 			const target = toAgentHostUri(file, authority).toString();
 			const links = [
 				{ href: '/home/user/my%20project/a&b.ts:42:7', transformUri: () => target },
-				{ href: target, transformUri: undefined },
+				{ href: target, transformUri: undefined }
 			];
 
 			const actual = links.map(({ href, transformUri }) => {
@@ -212,16 +255,19 @@ suite('ChatMarkdownRenderer', () => {
 					hover: setupManagedHover.lastCall.args[2],
 					target: link?.dataset.href,
 					text: link?.textContent,
-					nativeTitle: link?.title,
+					nativeTitle: link?.title
 				};
 			});
 
-			assert.deepStrictEqual(actual, links.map(() => ({
-				hover: '/home/user/my project/a&b.ts#L42,7',
-				target,
-				text: 'file',
-				nativeTitle: '',
-			})));
+			assert.deepStrictEqual(
+				actual,
+				links.map(() => ({
+					hover: '/home/user/my project/a&b.ts#L42,7',
+					target,
+					text: 'file',
+					nativeTitle: ''
+				}))
+			);
 		});
 
 		test('uses the remote host path style for formatting', () => {
@@ -236,16 +282,21 @@ suite('ChatMarkdownRenderer', () => {
 		test('preserves explicit titles and ordinary file, external, and command link behavior', () => {
 			const target = toAgentHostUri(URI.file('/home/user/file.ts'), 'remote-host').toString();
 			const file = URI.file('/my project/file.ts').with({ fragment: 'L7' });
-			const markdown = new MarkdownString(`[custom](${target} "Custom title") [file](${file}) [web](https://example.com/) [command](command:example)`, { isTrusted: true });
+			const markdown = new MarkdownString(`[custom](${target} "Custom title") [file](${file}) [web](https://example.com/) [command](command:example)`, {
+				isTrusted: true
+			});
 			const result = store.add(testRenderer.render(markdown));
 
-			assert.deepStrictEqual({
-				hovers: setupManagedHover.getCalls().map(call => call.args[2]),
-				targets: Array.from(result.element.querySelectorAll('a'), link => link.dataset.href),
-			}, {
-				hovers: ['Custom title', `${file.fsPath}#L7`, 'https://example.com/'],
-				targets: [target, file.toString(), 'https://example.com/', 'command:example'],
-			});
+			assert.deepStrictEqual(
+				{
+					hovers: setupManagedHover.getCalls().map(call => call.args[2]),
+					targets: Array.from(result.element.querySelectorAll('a'), link => link.dataset.href)
+				},
+				{
+					hovers: ['Custom title', `${file.fsPath}#L7`, 'https://example.com/'],
+					targets: [target, file.toString(), 'https://example.com/', 'command:example']
+				}
+			);
 		});
 	});
 
@@ -259,13 +310,16 @@ suite('ChatMarkdownRenderer', () => {
 		const md = new MarkdownString('Hello, ~world~. This is plain.', { isTrusted: true, supportHtml: true, supportThemeIcons: true });
 		const result = store.add(testRenderer.render(md));
 
-		assert.deepStrictEqual({
-			outerHTML: result.element.outerHTML,
-			textContent: result.element.textContent,
-		}, {
-			outerHTML: '<div class="rendered-markdown"><p>Hello, ~world~. This is plain.</p></div>',
-			textContent: 'Hello, ~world~. This is plain.',
-		});
+		assert.deepStrictEqual(
+			{
+				outerHTML: result.element.outerHTML,
+				textContent: result.element.textContent
+			},
+			{
+				outerHTML: '<div class="rendered-markdown"><p>Hello, ~world~. This is plain.</p></div>',
+				textContent: 'Hello, ~world~. This is plain.'
+			}
+		);
 	});
 
 	test('plain text fast path reuses target element', () => {
@@ -274,47 +328,55 @@ suite('ChatMarkdownRenderer', () => {
 		target.appendChild(document.createElement('span'));
 		const result = store.add(testRenderer.render(md, undefined, target));
 
-		assert.deepStrictEqual({
-			sameElement: result.element === target,
-			outerHTML: target.outerHTML,
-		}, {
-			sameElement: true,
-			outerHTML: '<div class="rendered-markdown"><p>Hello, world.</p></div>',
-		});
+		assert.deepStrictEqual(
+			{
+				sameElement: result.element === target,
+				outerHTML: target.outerHTML
+			},
+			{
+				sameElement: true,
+				outerHTML: '<div class="rendered-markdown"><p>Hello, world.</p></div>'
+			}
+		);
 	});
 
 	test('only renders strikethrough with double tildes', () => {
 		const md = new MarkdownString('Keep ~single tildes~ but strike ~~double tildes~~.');
 		const result = store.add(testRenderer.render(md, { markedOptions: { gfm: true } }));
 
-		assert.deepStrictEqual({
-			outerHTML: result.element.outerHTML,
-			textContent: result.element.textContent,
-		}, {
-			outerHTML: '<div class="rendered-markdown"><p>Keep ~single tildes~ but strike <del>double tildes</del>.</p></div>',
-			textContent: 'Keep ~single tildes~ but strike double tildes.',
-		});
+		assert.deepStrictEqual(
+			{
+				outerHTML: result.element.outerHTML,
+				textContent: result.element.textContent
+			},
+			{
+				outerHTML: '<div class="rendered-markdown"><p>Keep ~single tildes~ but strike <del>double tildes</del>.</p></div>',
+				textContent: 'Keep ~single tildes~ but strike double tildes.'
+			}
+		);
 	});
 
 	test('renders <br> inside table cells as line breaks', () => {
-		const md = new MarkdownString([
-			'| Country | Demographics |',
-			'| --- | --- |',
-			'| Japan | • Population: 123M<br>• Median age: **49<BR/>years**<br />• `<br>` stays code |',
-			'',
-			'Outside tables <br> stays text',
-		].join('\n'));
+		const md = new MarkdownString(
+			[
+				'| Country | Demographics |',
+				'| --- | --- |',
+				'| Japan | • Population: 123M<br>• Median age: **49<BR/>years**<br />• `<br>` stays code |',
+				'',
+				'Outside tables <br> stays text'
+			].join('\n')
+		);
 		const render = (fillInIncompleteTokens: boolean) => {
 			const result = store.add(testRenderer.render(md, { fillInIncompleteTokens, markedOptions: { gfm: true, breaks: true } }));
 			return {
 				cell: result.element.querySelector('tbody td:last-child')?.innerHTML,
-				paragraph: result.element.querySelector('p')?.innerHTML,
+				paragraph: result.element.querySelector('p')?.innerHTML
 			};
 		};
 
 		const expected = {
 			cell: '• Population: 123M<br>• Median age: <strong>49<br>years</strong><br>• <code>&lt;br&gt;</code> stays code',
-			paragraph: 'Outside tables &lt;br&gt; stays text',
+			paragraph: 'Outside tables &lt;br&gt; stays text'
 		};
 		assert.deepStrictEqual({ complete: render(false), streaming: render(true) }, { complete: expected, streaming: expected });
 	});
@@ -417,7 +479,7 @@ suite('ChatMarkdownRenderer', () => {
 			'https://gist.github.com/assets/image.png',
 			'https://github.com/user-attachments/assets/f5fe0721-ea46-4eb3-b0d4-aa96c0aaad30',
 			'https://github.com:443/user-attachments/assets/image.png',
-			'https://GITHUB.COM/user-attachments/assets/image.png',
+			'https://GITHUB.COM/user-attachments/assets/image.png'
 		];
 		const disallowedSources = [
 			'https://example.com/image.png',
@@ -447,11 +509,14 @@ suite('ChatMarkdownRenderer', () => {
 			'https://example.com/image.png?url=https://github.com/user-attachments/assets/image.png',
 			'//github.com/user-attachments/assets/image.png',
 			'file://remote-host/share/image.png',
-			'ftp://raw.githubusercontent.com/image.png',
+			'ftp://raw.githubusercontent.com/image.png'
 		];
 
 		for (const supportHtml of [false, true]) {
-			for (const [allowed, sources] of [[true, allowedSources], [false, disallowedSources]] as const) {
+			for (const [allowed, sources] of [
+				[true, allowedSources],
+				[false, disallowedSources]
+			] as const) {
 				for (const source of sources) {
 					test(`${allowed ? 'allows' : 'blocks'} ${supportHtml ? 'HTML' : 'Markdown'} image ${source}`, () => {
 						const value = supportHtml ? `<img src="${source}" alt="Screenshot">` : `![Screenshot](${source})`;
@@ -460,9 +525,9 @@ suite('ChatMarkdownRenderer', () => {
 						assert.deepStrictEqual(
 							Array.from(result.element.querySelectorAll<HTMLImageElement>('img[src]'), image => ({
 								src: image.getAttribute('src'),
-								alt: image.alt,
+								alt: image.alt
 							})),
-							allowed ? [{ src: URI.parse(source).toString(true), alt: 'Screenshot' }] : [],
+							allowed ? [{ src: URI.parse(source).toString(true), alt: 'Screenshot' }] : []
 						);
 					});
 				}
@@ -471,12 +536,12 @@ suite('ChatMarkdownRenderer', () => {
 
 		test('caller options cannot override the remote image policy', () => {
 			const policy = getChatMarkdownRenderOptions({
-				sanitizerConfig: { remoteImageIsAllowed: () => true },
+				sanitizerConfig: { remoteImageIsAllowed: () => true }
 			}).sanitizerConfig!.remoteImageIsAllowed!;
 
 			assert.deepStrictEqual(
 				[...allowedSources, ...disallowedSources].map(source => policy(URI.parse(source))),
-				[...allowedSources.map(() => true), ...disallowedSources.map(() => false)],
+				[...allowedSources.map(() => true), ...disallowedSources.map(() => false)]
 			);
 		});
 
@@ -484,74 +549,81 @@ suite('ChatMarkdownRenderer', () => {
 			const allowed = toAgentHostUri(URI.file('/images/allowed.png'), agentHostAuthority('local'));
 			const blocked = toAgentHostUri(URI.file('/images/blocked.png'), agentHostAuthority('local'));
 			const policy = getChatMarkdownRenderOptions({
-				sanitizerConfig: { remoteImageIsAllowed: uri => uri.path === allowed.path },
+				sanitizerConfig: { remoteImageIsAllowed: uri => uri.path === allowed.path }
 			}).sanitizerConfig!.remoteImageIsAllowed!;
 			const defaultPolicy = getChatMarkdownRenderOptions().sanitizerConfig!.remoteImageIsAllowed!;
 
-			assert.deepStrictEqual({
-				allowed: policy(allowed),
-				blocked: policy(blocked),
-				defaultBlocked: defaultPolicy(allowed),
-				github: policy(URI.parse(allowedSources[0])),
-				external: policy(URI.parse(disallowedSources[0])),
-			}, {
-				allowed: true,
-				blocked: false,
-				defaultBlocked: false,
-				github: true,
-				external: false,
-			});
+			assert.deepStrictEqual(
+				{
+					allowed: policy(allowed),
+					blocked: policy(blocked),
+					defaultBlocked: defaultPolicy(allowed),
+					github: policy(URI.parse(allowedSources[0])),
+					external: policy(URI.parse(disallowedSources[0]))
+				},
+				{
+					allowed: true,
+					blocked: false,
+					defaultBlocked: false,
+					github: true,
+					external: false
+				}
+			);
 		});
 
 		test('resolves relative images against their base URI before checking the allowlist', () => {
 			const results = [
 				{ source: 'image.png', base: 'https://raw.githubusercontent.com/owner/repo/main/readme.md' },
 				{ source: 'image.png', base: 'https://example.com/readme.md' },
-				{ source: '../../../image.png', base: 'https://github.com/user-attachments/assets/readme.md' },
+				{ source: '../../../image.png', base: 'https://github.com/user-attachments/assets/readme.md' }
 			].map(({ source, base }) => {
 				const markdown = new MarkdownString(`![Screenshot](${source})`);
 				markdown.baseUri = URI.parse(base);
 				return store.add(testRenderer.render(markdown)).element.querySelector('img')?.getAttribute('src');
 			});
 
-			assert.deepStrictEqual(results, [
-				'https://raw.githubusercontent.com/owner/repo/main/image.png',
-				undefined,
-				undefined,
-			]);
+			assert.deepStrictEqual(results, ['https://raw.githubusercontent.com/owner/repo/main/image.png', undefined, undefined]);
 		});
 
 		test('checks URI transformations and mappings before loading images', () => {
 			const source = 'https://github.com/user-attachments/assets/image.png';
 			const disallowed = 'https://example.com/image.png';
-			const transformed = store.add(testRenderer.render(new MarkdownString(`![Screenshot](${source})`), {
-				transformUri: () => disallowed,
-			}));
+			const transformed = store.add(
+				testRenderer.render(new MarkdownString(`![Screenshot](${source})`), {
+					transformUri: () => disallowed
+				})
+			);
 			const mappedMarkdown = new MarkdownString(`![Screenshot](${source})`);
 			mappedMarkdown.uris = { [source]: URI.parse(disallowed) };
 			const mapped = store.add(testRenderer.render(mappedMarkdown));
 
 			assert.deepStrictEqual(
 				[transformed, mapped].map(result => result.element.querySelectorAll('img').length),
-				[0, 0],
+				[0, 0]
 			);
 		});
 
 		test('strips alternate image-loading attributes and event handlers', () => {
 			const source = 'https://github.com/user-attachments/assets/image.png';
-			const markdown = new MarkdownString(`<picture><source srcset="https://example.com/source.png"><img src="${source}" srcset="https://example.com/image.png 2x" onerror="alert(1)" style="background-image: url(https://example.com/background.png)" alt="Screenshot"></picture>`, { supportHtml: true });
+			const markdown = new MarkdownString(
+				`<picture><source srcset="https://example.com/source.png"><img src="${source}" srcset="https://example.com/image.png 2x" onerror="alert(1)" style="background-image: url(https://example.com/background.png)" alt="Screenshot"></picture>`,
+				{ supportHtml: true }
+			);
 			const result = store.add(testRenderer.render(markdown));
 			const image = result.element.querySelector('img');
 
-			assert.deepStrictEqual({
-				sourceCount: result.element.querySelectorAll('picture, source').length,
-				attributes: image ? Array.from(image.attributes, attribute => attribute.name).sort() : [],
-				alt: image?.alt,
-			}, {
-				sourceCount: 0,
-				attributes: ['alt', 'src'],
-				alt: 'Screenshot',
-			});
+			assert.deepStrictEqual(
+				{
+					sourceCount: result.element.querySelectorAll('picture, source').length,
+					attributes: image ? Array.from(image.attributes, attribute => attribute.name).sort() : [],
+					alt: image?.alt
+				},
+				{
+					sourceCount: 0,
+					attributes: ['alt', 'src'],
+					alt: 'Screenshot'
+				}
+			);
 		});
 
 		test('keeps data images and local and remote extension host files working', () => {
@@ -564,7 +636,7 @@ suite('ChatMarkdownRenderer', () => {
 
 			assert.deepStrictEqual(
 				[data, local, remote].map(markdown => store.add(testRenderer.render(markdown)).element.querySelectorAll('img[src]').length),
-				[1, 1, 1],
+				[1, 1, 1]
 			);
 		});
 	});
@@ -572,12 +644,14 @@ suite('ChatMarkdownRenderer', () => {
 	test('raw style elements are not allowed by the math sanitizer', () => {
 		const md = new MarkdownString('<style>.example { background-image: none; }</style><div class="example">content</div>');
 		md.supportHtml = true;
-		const result = store.add(testRenderer.render(md, {
-			sanitizerConfig: MarkedKatexSupport.getSanitizerOptions({
-				allowedTags: allowedChatMarkdownHtmlTags,
-				allowedAttributes: allowedMarkdownHtmlAttributes,
-			}),
-		}));
+		const result = store.add(
+			testRenderer.render(md, {
+				sanitizerConfig: MarkedKatexSupport.getSanitizerOptions({
+					allowedTags: allowedChatMarkdownHtmlTags,
+					allowedAttributes: allowedMarkdownHtmlAttributes
+				})
+			})
+		);
 
 		assert.strictEqual(result.element.querySelector('style'), null);
 	});

@@ -254,7 +254,6 @@ export interface ISessionViewHostOptions {
  * Core code obtains instances via {@link IChatViewFactory}.
  */
 export abstract class AbstractChatView extends Disposable implements ISerializableView {
-
 	/**
 	 * The root of the chat: `.sessions-chat` is the class its styles are keyed on, so that it looks the same in every host,
 	 * such as the Agents window, a chat window or the chat part of an editor window, whatever the host's own classes.
@@ -320,7 +319,7 @@ export abstract class AbstractChatView extends Disposable implements ISerializab
 		// no-op by default
 	}
 
-	openModelComparison(): void { }
+	openModelComparison(): void {}
 
 	/**
 	 * Intrinsic composer content for input-only hosts to measure and observe.
@@ -375,7 +374,12 @@ export abstract class AbstractChatView extends Disposable implements ISerializab
 		return undefined;
 	}
 
-	applyDraft(_draft: IAgentsWindowDraft, _folderUri: URI | undefined, _options: ISelectWorkspaceOptions, _token: CancellationToken): Promise<WorkspaceSelectionResult> {
+	applyDraft(
+		_draft: IAgentsWindowDraft,
+		_folderUri: URI | undefined,
+		_options: ISelectWorkspaceOptions,
+		_token: CancellationToken
+	): Promise<WorkspaceSelectionResult> {
 		return Promise.resolve('notReady');
 	}
 

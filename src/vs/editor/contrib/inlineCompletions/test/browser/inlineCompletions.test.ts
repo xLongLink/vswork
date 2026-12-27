@@ -33,7 +33,7 @@ suite('Inline Completions', () => {
 				providerStarted.complete();
 				return providerResponse.p;
 			},
-			disposeInlineCompletions: () => { },
+			disposeInlineCompletions: () => {}
 		};
 		const sentChannelIds: string[] = [];
 		const dataChannelService: IDataChannelService = {
@@ -45,29 +45,40 @@ suite('Inline Completions', () => {
 		};
 		const serviceCollection = new ServiceCollection(
 			[IDataChannelService, dataChannelService],
-			[IConfigurationService, new TestConfigurationService({
-				'github.copilot.enable': { '*': true },
-			})],
+			[
+				IConfigurationService,
+				new TestConfigurationService({
+					'github.copilot.enable': { '*': true }
+				})
+			]
 		);
 
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { provider, serviceCollection },
-			async ({ editor, model, store, instantiationService }) => {
-				const source = store.add(instantiationService.createInstance(
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { provider, serviceCollection }, async ({ editor, model, store, instantiationService }) => {
+			const source = store.add(
+				instantiationService.createInstance(
 					InlineCompletionsSource,
 					model.textModel,
 					model._textModelVersionId,
 					{ get: () => 0, update: () => 0, default: () => 0 },
 					observableValue('testCursorPosition', editor.getPosition()!),
-					'github.copilot.enable',
-				));
-				const request = source.fetch([provider], undefined, {
+					'github.copilot.enable'
+				)
+			);
+			const request = source.fetch(
+				[provider],
+				undefined,
+				{
 					triggerKind: InlineCompletionTriggerKind.Explicit,
 					selectedSuggestionInfo: undefined,
 					earliestShownDateTime: 0,
 					includeInlineCompletions: true,
 					includeInlineEdits: false,
-					requestIssuedDateTime: Date.now(),
-				}, undefined, false, observableValue('userJumpedToActiveCompletion', false), {
+					requestIssuedDateTime: Date.now()
+				},
+				undefined,
+				false,
+				observableValue('userJumpedToActiveCompletion', false),
+				{
 					startTime: Date.now(),
 					sku: undefined,
 					editorType: InlineCompletionEditorType.TextEditor,
@@ -75,21 +86,22 @@ suite('Inline Completions', () => {
 					availableProviders: [provider.providerId!],
 					reason: '',
 					typingInterval: 0,
-					typingIntervalCharacterCount: 0,
-				});
-				await providerStarted.p;
-				instantiationService.dispose();
-				await providerResponse.complete({ items: [] });
-				await request;
-			}
-		);
+					typingIntervalCharacterCount: 0
+				}
+			);
+			await providerStarted.p;
+			instantiationService.dispose();
+			await providerResponse.complete({ items: [] });
+			await request;
+		});
 
 		assert.deepStrictEqual(sentChannelIds, ['editTelemetry']);
 	});
 
 	test('Does not trigger automatically if disabled', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
+		await withAsyncTestCodeEditorAndInlineCompletionsModel(
+			'',
 			{ fakeClock: true, provider, inlineSuggest: { enabled: false } },
 			async ({ editor, editorViewModel, model, context }) => {
 				context.keyboardType('foo');
@@ -104,25 +116,21 @@ suite('Inline Completions', () => {
 
 	test('Ghost text is shown after trigger', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('foo');
-				provider.setReturnValue({ insertText: 'foobar', range: new Range(1, 1, 1, 4) });
-				model.triggerExplicitly();
-				await timeout(1000);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('foo');
+			provider.setReturnValue({ insertText: 'foobar', range: new Range(1, 1, 1, 4) });
+			model.triggerExplicitly();
+			await timeout(1000);
 
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-					{ position: '(1,4)', text: 'foo', triggerKind: 1, }
-				]);
-				assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'foo[bar]']);
-			}
-		);
+			assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,4)', text: 'foo', triggerKind: 1 }]);
+			assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'foo[bar]']);
+		});
 	});
 
 	test('Ghost text is shown automatically when configured', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
+		await withAsyncTestCodeEditorAndInlineCompletionsModel(
+			'',
 			{ fakeClock: true, provider, inlineSuggest: { enabled: true } },
 			async ({ editor, editorViewModel, model, context }) => {
 				context.keyboardType('foo');
@@ -130,9 +138,7 @@ suite('Inline Completions', () => {
 				provider.setReturnValue({ insertText: 'foobar', range: new Range(1, 1, 1, 4) });
 				await timeout(1000);
 
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-					{ position: '(1,4)', text: 'foo', triggerKind: 0, }
-				]);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,4)', text: 'foo', triggerKind: 0 }]);
 				assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'foo[bar]']);
 			}
 		);
@@ -140,103 +146,83 @@ suite('Inline Completions', () => {
 
 	test('Ghost text is updated automatically', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				provider.setReturnValue({ insertText: 'foobar', range: new Range(1, 1, 1, 4) });
-				context.keyboardType('foo');
-				model.triggerExplicitly();
-				await timeout(1000);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			provider.setReturnValue({ insertText: 'foobar', range: new Range(1, 1, 1, 4) });
+			context.keyboardType('foo');
+			model.triggerExplicitly();
+			await timeout(1000);
 
-				provider.setReturnValue({ insertText: 'foobizz', range: new Range(1, 1, 1, 6) });
-				context.keyboardType('b');
-				context.keyboardType('i');
-				await timeout(1000);
+			provider.setReturnValue({ insertText: 'foobizz', range: new Range(1, 1, 1, 6) });
+			context.keyboardType('b');
+			context.keyboardType('i');
+			await timeout(1000);
 
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-					{ position: '(1,4)', text: 'foo', triggerKind: 1, },
-					{ position: '(1,6)', text: 'foobi', triggerKind: 0, }
-				]);
-				assert.deepStrictEqual(
-					context.getAndClearViewStates(),
-					['', 'foo[bar]', 'foob[ar]', 'foobi', 'foobi[zz]']
-				);
-			}
-		);
+			assert.deepStrictEqual(provider.getAndClearCallHistory(), [
+				{ position: '(1,4)', text: 'foo', triggerKind: 1 },
+				{ position: '(1,6)', text: 'foobi', triggerKind: 0 }
+			]);
+			assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'foo[bar]', 'foob[ar]', 'foobi', 'foobi[zz]']);
+		});
 	});
 
 	test('Unindent whitespace', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('  ');
-				provider.setReturnValue({ insertText: 'foo', range: new Range(1, 2, 1, 3) });
-				model.triggerExplicitly();
-				await timeout(1000);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('  ');
+			provider.setReturnValue({ insertText: 'foo', range: new Range(1, 2, 1, 3) });
+			model.triggerExplicitly();
+			await timeout(1000);
 
-				assert.deepStrictEqual(context.getAndClearViewStates(), ['', '  [foo]']);
+			assert.deepStrictEqual(context.getAndClearViewStates(), ['', '  [foo]']);
 
-				model.accept(editor);
+			model.accept(editor);
 
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-					{ position: '(1,3)', text: '  ', triggerKind: 1, },
-				]);
+			assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,3)', text: '  ', triggerKind: 1 }]);
 
-				assert.deepStrictEqual(context.getAndClearViewStates(), [' foo']);
-			}
-		);
+			assert.deepStrictEqual(context.getAndClearViewStates(), [' foo']);
+		});
 	});
 
 	test('Unindent tab', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('\t\t');
-				provider.setReturnValue({ insertText: 'foo', range: new Range(1, 2, 1, 3) });
-				model.triggerExplicitly();
-				await timeout(1000);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('\t\t');
+			provider.setReturnValue({ insertText: 'foo', range: new Range(1, 2, 1, 3) });
+			model.triggerExplicitly();
+			await timeout(1000);
 
-				assert.deepStrictEqual(context.getAndClearViewStates(), ['', '\t\t[foo]']);
+			assert.deepStrictEqual(context.getAndClearViewStates(), ['', '\t\t[foo]']);
 
-				model.accept(editor);
+			model.accept(editor);
 
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-					{ position: '(1,3)', text: '\t\t', triggerKind: 1, },
-				]);
+			assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,3)', text: '\t\t', triggerKind: 1 }]);
 
-				assert.deepStrictEqual(context.getAndClearViewStates(), ['\tfoo']);
-			}
-		);
+			assert.deepStrictEqual(context.getAndClearViewStates(), ['\tfoo']);
+		});
 	});
 
 	test('No unindent after indentation', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('buzz  ');
-				provider.setReturnValue({ insertText: 'foo', range: new Range(1, 6, 1, 7) });
-				model.triggerExplicitly();
-				await timeout(1000);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('buzz  ');
+			provider.setReturnValue({ insertText: 'foo', range: new Range(1, 6, 1, 7) });
+			model.triggerExplicitly();
+			await timeout(1000);
 
-				assert.deepStrictEqual(context.getAndClearViewStates(), ['']);
+			assert.deepStrictEqual(context.getAndClearViewStates(), ['']);
 
-				model.accept(editor);
+			model.accept(editor);
 
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-					{ position: '(1,7)', text: 'buzz  ', triggerKind: 1, },
-				]);
+			assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,7)', text: 'buzz  ', triggerKind: 1 }]);
 
-				assert.deepStrictEqual(context.getAndClearViewStates(), []);
-			}
-		);
+			assert.deepStrictEqual(context.getAndClearViewStates(), []);
+		});
 	});
 
 	test('Next/previous', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
+		await withAsyncTestCodeEditorAndInlineCompletionsModel(
+			'',
 			{ fakeClock: true, provider },
 			async ({ editor, editorViewModel, model, context, logger }) => {
 				context.keyboardType('foo');
@@ -244,10 +230,7 @@ suite('Inline Completions', () => {
 				logger.logRun(() => model.trigger());
 				await timeout(1000);
 
-				assert.deepStrictEqual(
-					context.getAndClearViewStates(),
-					['', 'foo[bar1]']
-				);
+				assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'foo[bar1]']);
 
 				provider.setReturnValues([
 					{ insertText: 'foobar1', range: new Range(1, 1, 1, 4) },
@@ -280,8 +263,8 @@ suite('Inline Completions', () => {
 				assert.deepStrictEqual(context.getAndClearViewStates(), ['foo[bar1]']);
 
 				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-					{ position: '(1,4)', text: 'foo', triggerKind: 0, },
-					{ position: '(1,4)', text: 'foo', triggerKind: 1, },
+					{ position: '(1,4)', text: 'foo', triggerKind: 0 },
+					{ position: '(1,4)', text: 'foo', triggerKind: 1 }
 				]);
 			}
 		);
@@ -289,34 +272,30 @@ suite('Inline Completions', () => {
 
 	test('Calling the provider is debounced', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				model.trigger();
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			model.trigger();
 
-				context.keyboardType('f');
-				await timeout(40);
-				context.keyboardType('o');
-				await timeout(40);
-				context.keyboardType('o');
-				await timeout(40);
+			context.keyboardType('f');
+			await timeout(40);
+			context.keyboardType('o');
+			await timeout(40);
+			context.keyboardType('o');
+			await timeout(40);
 
-				// The provider is not called
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), []);
+			// The provider is not called
+			assert.deepStrictEqual(provider.getAndClearCallHistory(), []);
 
-				await timeout(400);
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-					{ position: '(1,4)', text: 'foo', triggerKind: 0, }
-				]);
+			await timeout(400);
+			assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,4)', text: 'foo', triggerKind: 0 }]);
 
-				provider.assertNotCalledTwiceWithin50ms();
-			}
-		);
+			provider.assertNotCalledTwiceWithin50ms();
+		});
 	});
 
 	test('Backspace is debounced', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
+		await withAsyncTestCodeEditorAndInlineCompletionsModel(
+			'',
 			{ fakeClock: true, provider, inlineSuggest: { enabled: true } },
 			async ({ editor, editorViewModel, model, context }) => {
 				context.keyboardType('foo');
@@ -340,50 +319,43 @@ suite('Inline Completions', () => {
 		);
 	});
 
-
 	suite('Forward Stability', () => {
 		test('Typing agrees', async function () {
 			// The user types the text as suggested and the provider is forward-stable
 			const provider = new MockInlineCompletionsProvider();
-			await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-				{ fakeClock: true, provider },
-				async ({ editor, editorViewModel, model, context }) => {
-					provider.setReturnValue({ insertText: 'foobar', });
-					context.keyboardType('foo');
-					model.trigger();
-					await timeout(1000);
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-						{ position: '(1,4)', text: 'foo', triggerKind: 0, }
-					]);
-					assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'foo[bar]']);
+			await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+				provider.setReturnValue({ insertText: 'foobar' });
+				context.keyboardType('foo');
+				model.trigger();
+				await timeout(1000);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,4)', text: 'foo', triggerKind: 0 }]);
+				assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'foo[bar]']);
 
-					context.keyboardType('b');
-					assert.deepStrictEqual(context.getAndClearViewStates(), (['foob[ar]']));
-					await timeout(1000);
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-						{ position: '(1,5)', text: 'foob', triggerKind: 0, }
-					]);
-					assert.deepStrictEqual(context.getAndClearViewStates(), []);
+				context.keyboardType('b');
+				assert.deepStrictEqual(context.getAndClearViewStates(), ['foob[ar]']);
+				await timeout(1000);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,5)', text: 'foob', triggerKind: 0 }]);
+				assert.deepStrictEqual(context.getAndClearViewStates(), []);
 
-					context.keyboardType('a');
-					assert.deepStrictEqual(context.getAndClearViewStates(), (['fooba[r]']));
-					await timeout(1000);
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-						{ position: '(1,6)', text: 'fooba', triggerKind: 0, }
-					]);
-					assert.deepStrictEqual(context.getAndClearViewStates(), []);
-				}
-			);
+				context.keyboardType('a');
+				assert.deepStrictEqual(context.getAndClearViewStates(), ['fooba[r]']);
+				await timeout(1000);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,6)', text: 'fooba', triggerKind: 0 }]);
+				assert.deepStrictEqual(context.getAndClearViewStates(), []);
+			});
 		});
 
-		async function setupScenario({ editor, editorViewModel, model, context, store }: IWithAsyncTestCodeEditorAndInlineCompletionsModel, provider: MockInlineCompletionsProvider): Promise<void> {
+		async function setupScenario(
+			{ editor, editorViewModel, model, context, store }: IWithAsyncTestCodeEditorAndInlineCompletionsModel,
+			provider: MockInlineCompletionsProvider
+		): Promise<void> {
 			assert.deepStrictEqual(context.getAndClearViewStates(), ['']);
 			provider.setReturnValue({ insertText: 'foo bar' });
 			context.keyboardType('f');
 			model.triggerExplicitly();
 			await timeout(10000);
-			assert.deepStrictEqual(provider.getAndClearCallHistory(), ([{ position: '(1,2)', triggerKind: 1, text: 'f' }]));
-			assert.deepStrictEqual(context.getAndClearViewStates(), (['f[oo bar]']));
+			assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,2)', triggerKind: 1, text: 'f' }]);
+			assert.deepStrictEqual(context.getAndClearViewStates(), ['f[oo bar]']);
 
 			provider.setReturnValue({ insertText: 'foo baz' });
 			await timeout(10000);
@@ -392,179 +364,146 @@ suite('Inline Completions', () => {
 		test('Support forward instability', async function () {
 			// The user types the text as suggested and the provider reports a different suggestion.
 			const provider = new MockInlineCompletionsProvider();
-			await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-				{ fakeClock: true, provider },
-				async (ctx) => {
-					await setupScenario(ctx, provider);
+			await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ctx => {
+				await setupScenario(ctx, provider);
 
-					ctx.context.keyboardType('o');
-					assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ['fo[o bar]']);
-					await timeout(10000);
+				ctx.context.keyboardType('o');
+				assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ['fo[o bar]']);
+				await timeout(10000);
 
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-						{ position: '(1,3)', text: 'fo', triggerKind: 0, }
-					]);
-					assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ['fo[o baz]']);
-				}
-			);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,3)', text: 'fo', triggerKind: 0 }]);
+				assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ['fo[o baz]']);
+			});
 		});
-
 
 		test('when accepting word by word', async function () {
 			// The user types the text as suggested and the provider reports a different suggestion.
 			// Even when triggering explicitly, we want to keep the suggestion.
 
 			const provider = new MockInlineCompletionsProvider();
-			await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-				{ fakeClock: true, provider },
-				async (ctx) => {
-					await setupScenario(ctx, provider);
+			await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ctx => {
+				await setupScenario(ctx, provider);
 
-					await ctx.model.acceptNextWord();
-					assert.deepStrictEqual(ctx.context.getAndClearViewStates(), (['foo[ bar]']));
+				await ctx.model.acceptNextWord();
+				assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ['foo[ bar]']);
 
-					await timeout(10000);
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), ([{ position: '(1,4)', triggerKind: 0, text: 'foo' }]));
-					assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ([]));
+				await timeout(10000);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,4)', triggerKind: 0, text: 'foo' }]);
+				assert.deepStrictEqual(ctx.context.getAndClearViewStates(), []);
 
-					await ctx.model.triggerExplicitly(); // reset to provider truth
-					await timeout(10000);
-					assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ([]));
-				}
-			);
+				await ctx.model.triggerExplicitly(); // reset to provider truth
+				await timeout(10000);
+				assert.deepStrictEqual(ctx.context.getAndClearViewStates(), []);
+			});
 		});
 
 		test('when accepting undo', async function () {
 			// The user types the text as suggested and the provider reports a different suggestion.
 
 			const provider = new MockInlineCompletionsProvider();
-			await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-				{ fakeClock: true, provider },
-				async (ctx) => {
-					await setupScenario(ctx, provider);
+			await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ctx => {
+				await setupScenario(ctx, provider);
 
-					await ctx.model.acceptNextWord();
-					assert.deepStrictEqual(ctx.context.getAndClearViewStates(), (['foo[ bar]']));
+				await ctx.model.acceptNextWord();
+				assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ['foo[ bar]']);
 
-					await timeout(10000);
-					assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ([]));
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), ([{ position: '(1,4)', triggerKind: 0, text: 'foo' }]));
+				await timeout(10000);
+				assert.deepStrictEqual(ctx.context.getAndClearViewStates(), []);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,4)', triggerKind: 0, text: 'foo' }]);
 
-					await ctx.editor.getModel().undo();
-					await timeout(10000);
-					assert.deepStrictEqual(ctx.context.getAndClearViewStates(), (['f[oo bar]']));
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), ([{ position: '(1,2)', triggerKind: 0, text: 'f' }]));
+				await ctx.editor.getModel().undo();
+				await timeout(10000);
+				assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ['f[oo bar]']);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,2)', triggerKind: 0, text: 'f' }]);
 
-					await ctx.editor.getModel().redo();
-					await timeout(10000);
-					assert.deepStrictEqual(ctx.context.getAndClearViewStates(), (['foo[ bar]']));
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), ([{ position: '(1,4)', triggerKind: 0, text: 'foo' }]));
-				}
-			);
+				await ctx.editor.getModel().redo();
+				await timeout(10000);
+				assert.deepStrictEqual(ctx.context.getAndClearViewStates(), ['foo[ bar]']);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,4)', triggerKind: 0, text: 'foo' }]);
+			});
 		});
 
 		test('Support backward instability', async function () {
 			// The user deletes text and the suggestion changes
 			const provider = new MockInlineCompletionsProvider();
-			await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-				{ fakeClock: true, provider },
-				async ({ editor, editorViewModel, model, context }) => {
-					context.keyboardType('fooba');
+			await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+				context.keyboardType('fooba');
 
-					provider.setReturnValue({ insertText: 'foobar', range: new Range(1, 1, 1, 6) });
+				provider.setReturnValue({ insertText: 'foobar', range: new Range(1, 1, 1, 6) });
 
-					model.triggerExplicitly();
-					await timeout(1000);
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-						{ position: '(1,6)', text: 'fooba', triggerKind: 1, }
-					]);
-					assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'fooba[r]']);
+				model.triggerExplicitly();
+				await timeout(1000);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,6)', text: 'fooba', triggerKind: 1 }]);
+				assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'fooba[r]']);
 
-					provider.setReturnValue({ insertText: 'foobaz', range: new Range(1, 1, 1, 5) });
-					context.leftDelete();
-					await timeout(1000);
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-						{ position: '(1,5)', text: 'foob', triggerKind: 0, }
-					]);
-					assert.deepStrictEqual(context.getAndClearViewStates(), [
-						'foob[ar]',
-						'foob[az]'
-					]);
-				}
-			);
+				provider.setReturnValue({ insertText: 'foobaz', range: new Range(1, 1, 1, 5) });
+				context.leftDelete();
+				await timeout(1000);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(1,5)', text: 'foob', triggerKind: 0 }]);
+				assert.deepStrictEqual(context.getAndClearViewStates(), ['foob[ar]', 'foob[az]']);
+			});
 		});
 
 		test('Push item to preserve to front', async function () {
 			const provider = new MockInlineCompletionsProvider(true);
-			await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-				{ fakeClock: true, provider },
-				async ({ editor, editorViewModel, model, context }) => {
-					provider.setReturnValue({ insertText: 'foobar', range: new Range(1, 1, 1, 4) });
-					context.keyboardType('foo');
-					await timeout(1000);
+			await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+				provider.setReturnValue({ insertText: 'foobar', range: new Range(1, 1, 1, 4) });
+				context.keyboardType('foo');
+				await timeout(1000);
 
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), ([
-						{
-							position: '(1,4)',
-							triggerKind: 0,
-							text: 'foo'
-						}
-					]));
-					assert.deepStrictEqual(context.getAndClearViewStates(),
-						([
-							'',
-							'foo[bar]'
-						])
-					);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
+					{
+						position: '(1,4)',
+						triggerKind: 0,
+						text: 'foo'
+					}
+				]);
+				assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'foo[bar]']);
 
-					provider.setReturnValues([{ insertText: 'foobar1', range: new Range(1, 1, 1, 4) }, { insertText: 'foobar', range: new Range(1, 1, 1, 4) }]);
+				provider.setReturnValues([
+					{ insertText: 'foobar1', range: new Range(1, 1, 1, 4) },
+					{ insertText: 'foobar', range: new Range(1, 1, 1, 4) }
+				]);
 
-					await model.triggerExplicitly();
-					await timeout(1000);
+				await model.triggerExplicitly();
+				await timeout(1000);
 
-					assert.deepStrictEqual(provider.getAndClearCallHistory(), ([
-						{
-							position: '(1,4)',
-							triggerKind: 1,
-							text: 'foo'
-						}
-					]));
-					assert.deepStrictEqual(context.getAndClearViewStates(),
-						([])
-					);
-				}
-			);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
+					{
+						position: '(1,4)',
+						triggerKind: 1,
+						text: 'foo'
+					}
+				]);
+				assert.deepStrictEqual(context.getAndClearViewStates(), []);
+			});
 		});
 	});
 
 	test('No race conditions', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider, },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('h');
-				provider.setReturnValue({ insertText: 'helloworld', range: new Range(1, 1, 1, 2) }, 1000);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('h');
+			provider.setReturnValue({ insertText: 'helloworld', range: new Range(1, 1, 1, 2) }, 1000);
 
-				model.triggerExplicitly();
+			model.triggerExplicitly();
 
-				await timeout(1030);
-				context.keyboardType('ello');
-				provider.setReturnValue({ insertText: 'helloworld', range: new Range(1, 1, 1, 6) }, 1000);
+			await timeout(1030);
+			context.keyboardType('ello');
+			provider.setReturnValue({ insertText: 'helloworld', range: new Range(1, 1, 1, 6) }, 1000);
 
-				// after 20ms: Inline completion provider answers back
-				// after 50ms: Debounce is triggered
-				await timeout(2000);
+			// after 20ms: Inline completion provider answers back
+			// after 50ms: Debounce is triggered
+			await timeout(2000);
 
-				assert.deepStrictEqual(context.getAndClearViewStates(), [
-					'',
-					'hello[world]',
-				]);
-			});
+			assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'hello[world]']);
+		});
 	});
 
 	test('Do not reuse cache from previous session (#132516)', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
+		await withAsyncTestCodeEditorAndInlineCompletionsModel(
+			'',
 			{ fakeClock: true, provider, inlineSuggest: { enabled: true } },
 			async ({ editor, editorViewModel, model, context }) => {
 				context.keyboardType('hello\n');
@@ -578,7 +517,7 @@ suite('Inline Completions', () => {
 					{
 						position: '(1,6)',
 						text: 'hello\n',
-						triggerKind: 0,
+						triggerKind: 0
 					}
 				]);
 
@@ -596,47 +535,36 @@ suite('Inline Completions', () => {
 
 				await timeout(2000);
 
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), [
-					{ position: '(2,6)', triggerKind: 0, text: 'hello\nhello' },
-				]);
+				assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(2,6)', triggerKind: 0, text: 'hello\nhello' }]);
 
-				assert.deepStrictEqual(context.getAndClearViewStates(), [
-					'',
-					'hello[world]\n',
-					'hello\n',
-					'hello\nhello[world]',
-				]);
-			});
+				assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'hello[world]\n', 'hello\n', 'hello\nhello[world]']);
+			}
+		);
 	});
 
 	test('Additional Text Edits', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('buzz\nbaz');
-				provider.setReturnValue({
-					insertText: 'bazz',
-					range: new Range(2, 1, 2, 4),
-					additionalTextEdits: [{
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('buzz\nbaz');
+			provider.setReturnValue({
+				insertText: 'bazz',
+				range: new Range(2, 1, 2, 4),
+				additionalTextEdits: [
+					{
 						range: new Range(1, 1, 1, 5),
 						text: 'bla'
-					}],
-				});
-				model.triggerExplicitly();
-				await timeout(1000);
+					}
+				]
+			});
+			model.triggerExplicitly();
+			await timeout(1000);
 
-				model.accept(editor);
+			model.accept(editor);
 
-				assert.deepStrictEqual(provider.getAndClearCallHistory(), ([{ position: '(2,4)', triggerKind: 1, text: 'buzz\nbaz' }]));
+			assert.deepStrictEqual(provider.getAndClearCallHistory(), [{ position: '(2,4)', triggerKind: 1, text: 'buzz\nbaz' }]);
 
-				assert.deepStrictEqual(context.getAndClearViewStates(), [
-					'',
-					'buzz\nbaz[z]',
-					'bla\nbazz',
-				]);
-			}
-		);
+			assert.deepStrictEqual(context.getAndClearViewStates(), ['', 'buzz\nbaz[z]', 'bla\nbazz']);
+		});
 	});
 });
 
@@ -645,89 +573,50 @@ suite('Multi Cursor Support', () => {
 
 	test('Basic', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('console\nconsole\n');
-				editor.setSelections([
-					new Selection(1, 1000, 1, 1000),
-					new Selection(2, 1000, 2, 1000),
-				]);
-				provider.setReturnValue({
-					insertText: 'console.log("hello");',
-					range: new Range(1, 1, 1, 1000),
-				});
-				model.triggerExplicitly();
-				await timeout(1000);
-				model.accept(editor);
-				assert.deepStrictEqual(
-					editor.getValue(),
-					[
-						`console.log("hello");`,
-						`console.log("hello");`,
-						``
-					].join('\n')
-				);
-			}
-		);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('console\nconsole\n');
+			editor.setSelections([new Selection(1, 1000, 1, 1000), new Selection(2, 1000, 2, 1000)]);
+			provider.setReturnValue({
+				insertText: 'console.log("hello");',
+				range: new Range(1, 1, 1, 1000)
+			});
+			model.triggerExplicitly();
+			await timeout(1000);
+			model.accept(editor);
+			assert.deepStrictEqual(editor.getValue(), [`console.log("hello");`, `console.log("hello");`, ``].join('\n'));
+		});
 	});
 
 	test('Multi Part', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('console.log()\nconsole.log\n');
-				editor.setSelections([
-					new Selection(1, 12, 1, 12),
-					new Selection(2, 1000, 2, 1000),
-				]);
-				provider.setReturnValue({
-					insertText: 'console.log("hello");',
-					range: new Range(1, 1, 1, 1000),
-				});
-				model.triggerExplicitly();
-				await timeout(1000);
-				model.accept(editor);
-				assert.deepStrictEqual(
-					editor.getValue(),
-					[
-						`console.log("hello");`,
-						`console.log`,
-						``
-					].join('\n')
-				);
-			}
-		);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('console.log()\nconsole.log\n');
+			editor.setSelections([new Selection(1, 12, 1, 12), new Selection(2, 1000, 2, 1000)]);
+			provider.setReturnValue({
+				insertText: 'console.log("hello");',
+				range: new Range(1, 1, 1, 1000)
+			});
+			model.triggerExplicitly();
+			await timeout(1000);
+			model.accept(editor);
+			assert.deepStrictEqual(editor.getValue(), [`console.log("hello");`, `console.log`, ``].join('\n'));
+		});
 	});
 
 	test('Multi Part and Different Cursor Columns', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('console.log()\nconsole.warn\n');
-				editor.setSelections([
-					new Selection(1, 12, 1, 12),
-					new Selection(2, 14, 2, 14),
-				]);
-				provider.setReturnValue({
-					insertText: 'console.log("hello");',
-					range: new Range(1, 1, 1, 1000),
-				});
-				model.triggerExplicitly();
-				await timeout(1000);
-				model.accept(editor);
-				assert.deepStrictEqual(
-					editor.getValue(),
-					[
-						`console.log("hello");`,
-						`console.warn`,
-						``
-					].join('\n')
-				);
-			}
-		);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('console.log()\nconsole.warn\n');
+			editor.setSelections([new Selection(1, 12, 1, 12), new Selection(2, 14, 2, 14)]);
+			provider.setReturnValue({
+				insertText: 'console.log("hello");',
+				range: new Range(1, 1, 1, 1000)
+			});
+			model.triggerExplicitly();
+			await timeout(1000);
+			model.accept(editor);
+			assert.deepStrictEqual(editor.getValue(), [`console.log("hello");`, `console.warn`, ``].join('\n'));
+		});
 	});
 
 	async function acceptNextWord(model: InlineCompletionsModel, editor: ITestCodeEditor, timesToAccept: number = 1): Promise<void> {
@@ -740,103 +629,65 @@ suite('Multi Cursor Support', () => {
 
 	test('Basic Partial Completion', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('let\nlet\n');
-				editor.setSelections([
-					new Selection(1, 1000, 1, 1000),
-					new Selection(2, 1000, 2, 1000),
-				]);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('let\nlet\n');
+			editor.setSelections([new Selection(1, 1000, 1, 1000), new Selection(2, 1000, 2, 1000)]);
 
-				provider.setReturnValue({
-					insertText: `let a = 'some word'; `,
-					range: new Range(1, 1, 1, 1000),
-				});
+			provider.setReturnValue({
+				insertText: `let a = 'some word'; `,
+				range: new Range(1, 1, 1, 1000)
+			});
 
-				await acceptNextWord(model, editor, 2);
+			await acceptNextWord(model, editor, 2);
 
-				assert.deepStrictEqual(
-					editor.getValue(),
-					[
-						`let a`,
-						`let a`,
-						``
-					].join('\n')
-				);
-			}
-		);
+			assert.deepStrictEqual(editor.getValue(), [`let a`, `let a`, ``].join('\n'));
+		});
 	});
 
 	test('Partial Multi-Part Completion', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType('for ()\nfor \n');
-				editor.setSelections([
-					new Selection(1, 5, 1, 5),
-					new Selection(2, 1000, 2, 1000),
-				]);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType('for ()\nfor \n');
+			editor.setSelections([new Selection(1, 5, 1, 5), new Selection(2, 1000, 2, 1000)]);
 
-				provider.setReturnValue({
-					insertText: `for (let i = 0; i < 10; i++) {`,
-					range: new Range(1, 1, 1, 1000),
-				});
+			provider.setReturnValue({
+				insertText: `for (let i = 0; i < 10; i++) {`,
+				range: new Range(1, 1, 1, 1000)
+			});
 
-				model.triggerExplicitly();
-				await timeout(1000);
+			model.triggerExplicitly();
+			await timeout(1000);
 
-				await acceptNextWord(model, editor, 3);
+			await acceptNextWord(model, editor, 3);
 
-				assert.deepStrictEqual(
-					editor.getValue(),
-					[
-						`for (let i)`,
-						`for `,
-						``
-					].join('\n')
-				);
-			}
-		);
+			assert.deepStrictEqual(editor.getValue(), [`for (let i)`, `for `, ``].join('\n'));
+		});
 	});
 
 	test('Partial Mutli-Part and Different Cursor Columns Completion', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
-			{ fakeClock: true, provider },
-			async ({ editor, editorViewModel, model, context }) => {
-				context.keyboardType(`console.log()\nconsole.warnnnn\n`);
-				editor.setSelections([
-					new Selection(1, 12, 1, 12),
-					new Selection(2, 16, 2, 16),
-				]);
+		await withAsyncTestCodeEditorAndInlineCompletionsModel('', { fakeClock: true, provider }, async ({ editor, editorViewModel, model, context }) => {
+			context.keyboardType(`console.log()\nconsole.warnnnn\n`);
+			editor.setSelections([new Selection(1, 12, 1, 12), new Selection(2, 16, 2, 16)]);
 
-				provider.setReturnValue({
-					insertText: `console.log("hello" + " " + "world");`,
-					range: new Range(1, 1, 1, 1000),
-				});
+			provider.setReturnValue({
+				insertText: `console.log("hello" + " " + "world");`,
+				range: new Range(1, 1, 1, 1000)
+			});
 
-				model.triggerExplicitly();
-				await timeout(1000);
+			model.triggerExplicitly();
+			await timeout(1000);
 
-				await acceptNextWord(model, editor, 4);
+			await acceptNextWord(model, editor, 4);
 
-				assert.deepStrictEqual(
-					editor.getValue(),
-					[
-						`console.log("hello" + )`,
-						`console.warnnnn`,
-						``
-					].join('\n')
-				);
-			}
-		);
+			assert.deepStrictEqual(editor.getValue(), [`console.log("hello" + )`, `console.warnnnn`, ``].join('\n'));
+		});
 	});
 
 	test('Change hint is passed from onDidChange to provideInlineCompletions', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
+		await withAsyncTestCodeEditorAndInlineCompletionsModel(
+			'',
 			{ fakeClock: true, provider, inlineSuggest: { enabled: true } },
 			async ({ editor, editorViewModel, model, context }) => {
 				context.keyboardType('foo');
@@ -851,7 +702,6 @@ suite('Multi Cursor Support', () => {
 				// Change cursor position to avoid cache hit
 				editor.setPosition({ lineNumber: 1, column: 3 });
 
-
 				const changeHintData = { reason: 'modelUpdated', version: 42 };
 				provider.setReturnValue({ insertText: 'foobaz', range: new Range(1, 1, 1, 4) });
 				provider.fireOnDidChange({ data: changeHintData });
@@ -859,27 +709,27 @@ suite('Multi Cursor Support', () => {
 
 				const secondCallHistory = provider.getAndClearCallHistory();
 
-				assert.deepStrictEqual(
-					secondCallHistory,
-					[{
+				assert.deepStrictEqual(secondCallHistory, [
+					{
 						changeHint: {
 							data: {
 								reason: 'modelUpdated',
-								version: 42,
+								version: 42
 							}
 						},
 						position: '(1,3)',
 						text: 'foo',
 						triggerKind: 0
-					}]
-				);
+					}
+				]);
 			}
 		);
 	});
 
 	test('Change hint is undefined when onDidChange fires without hint', async function () {
 		const provider = new MockInlineCompletionsProvider();
-		await withAsyncTestCodeEditorAndInlineCompletionsModel('',
+		await withAsyncTestCodeEditorAndInlineCompletionsModel(
+			'',
 			{ fakeClock: true, provider, inlineSuggest: { enabled: true } },
 			async ({ editor, editorViewModel, model, context }) => {
 				context.keyboardType('foo');
@@ -898,14 +748,13 @@ suite('Multi Cursor Support', () => {
 
 				const callHistory = provider.getAndClearCallHistory();
 
-				assert.deepStrictEqual(
-					callHistory,
-					[{
+				assert.deepStrictEqual(callHistory, [
+					{
 						position: '(1,3)',
 						text: 'foo',
 						triggerKind: 0
-					}]
-				);
+					}
+				]);
 			}
 		);
 	});

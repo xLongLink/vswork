@@ -25,7 +25,12 @@ import { IUpdateService, State } from '../../../../../platform/update/common/upd
 import { InEditorZenModeContext } from '../../../../common/contextkeys.js';
 import { getAdditionalUpdateTitleBarMenuWhen, UpdateTitleBarEntry } from '../../browser/updateTitleBarEntry.js';
 import { UpdateTooltip } from '../../browser/updateTooltip.js';
-import { UpdateGlobalActivityBadgeVisibleContext, UpdateTitleBarChatInProgressContext, UpdateTitleBarContext, UpdateTitleBarEditorVisibleContext } from '../../common/update.js';
+import {
+	UpdateGlobalActivityBadgeVisibleContext,
+	UpdateTitleBarChatInProgressContext,
+	UpdateTitleBarContext,
+	UpdateTitleBarEditorVisibleContext
+} from '../../common/update.js';
 
 class TestCommandService extends mock<ICommandService>() {
 	private readonly _onDidExecuteCommand = new Emitter<ICommandEvent>();
@@ -74,23 +79,25 @@ suite('UpdateTitleBarEntry', () => {
 		const commandService = store.add(new TestCommandService());
 		const hoverService = new TestHoverService();
 		const action = store.add(new Action('workbench.actions.updateIndicator', 'Update'));
-		const entry = store.add(new UpdateTitleBarEntry(
-			action,
-			{},
-			AnchorAlignment.LEFT,
-			new class extends mock<UpdateTooltip>() {
-				override readonly domNode = mainWindow.document.createElement('div');
-			},
-			() => { },
-			() => { },
-			commandService,
-			hoverService,
-			new class extends mock<ITelemetryService>() { },
-			new class extends mock<IUpdateService>() {
-				override readonly onStateChange = Event.None;
-				override readonly state = State.Uninitialized;
-			},
-		));
+		const entry = store.add(
+			new UpdateTitleBarEntry(
+				action,
+				{},
+				AnchorAlignment.LEFT,
+				new (class extends mock<UpdateTooltip>() {
+					override readonly domNode = mainWindow.document.createElement('div');
+				})(),
+				() => {},
+				() => {},
+				commandService,
+				hoverService,
+				new (class extends mock<ITelemetryService>() {})(),
+				new (class extends mock<IUpdateService>() {
+					override readonly onStateChange = Event.None;
+					override readonly state = State.Uninitialized;
+				})()
+			)
+		);
 		entry.render(container);
 		entry.focus();
 
@@ -98,18 +105,20 @@ suite('UpdateTitleBarEntry', () => {
 		container.dispatchEvent(tabEvent);
 		commandService.fireDidExecuteCommand('workbench.action.showHover');
 
-		assert.deepStrictEqual({
-			tabDefaultPrevented: tabEvent.defaultPrevented,
-			hoverShowRequests: hoverService.showRequests,
-		}, {
-			tabDefaultPrevented: false,
-			hoverShowRequests: [{ focus: true, trapFocus: true, anchorAlignment: AnchorAlignment.LEFT }],
-		});
+		assert.deepStrictEqual(
+			{
+				tabDefaultPrevented: tabEvent.defaultPrevented,
+				hoverShowRequests: hoverService.showRequests
+			},
+			{
+				tabDefaultPrevented: false,
+				hoverShowRequests: [{ focus: true, trapFocus: true, anchorAlignment: AnchorAlignment.LEFT }]
+			}
+		);
 	});
 });
 
 suite('UpdateGlobalActivityBadgeVisibleContext', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('hides the badge when the Update and Manage actions are adjacent', () => {
@@ -122,7 +131,7 @@ suite('UpdateGlobalActivityBadgeVisibleContext', () => {
 			{ name: 'toggle menu', updateVisible: true, menuBarVisibility: 'toggle', activityBarLocation: 'top', expected: customMenuBarCanBeHidden },
 			{ name: 'compact menu', updateVisible: true, menuBarVisibility: 'compact', activityBarLocation: 'top', expected: customMenuBarCanBeHidden },
 			{ name: 'bottom activity bar', updateVisible: true, menuBarVisibility: 'visible', activityBarLocation: 'bottom', expected: true },
-			{ name: 'chat in progress', updateVisible: true, menuBarVisibility: 'visible', activityBarLocation: 'top', chatInProgress: true, expected: true },
+			{ name: 'chat in progress', updateVisible: true, menuBarVisibility: 'visible', activityBarLocation: 'top', chatInProgress: true, expected: true }
 		];
 
 		const actual = scenarios.map(scenario => {
@@ -135,16 +144,18 @@ suite('UpdateGlobalActivityBadgeVisibleContext', () => {
 
 			return {
 				name: scenario.name,
-				visible: contextKeyService.contextMatchesRules(UpdateGlobalActivityBadgeVisibleContext),
+				visible: contextKeyService.contextMatchesRules(UpdateGlobalActivityBadgeVisibleContext)
 			};
 		});
 
-		assert.deepStrictEqual(actual, scenarios.map(({ name, expected }) => ({ name, visible: expected })));
+		assert.deepStrictEqual(
+			actual,
+			scenarios.map(({ name, expected }) => ({ name, visible: expected }))
+		);
 	});
 });
 
 suite('UpdateTitleBarVisibleContexts', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('shows an additional placement during an active chat while the editor hides it', () => {
@@ -154,13 +165,16 @@ suite('UpdateTitleBarVisibleContexts', () => {
 		InEditorZenModeContext.bindTo(contextKeyService).set(false);
 		contextKeyService.createKey('inDebugMode', false);
 
-		assert.deepStrictEqual({
-			additional: contextKeyService.contextMatchesRules(getAdditionalUpdateTitleBarMenuWhen()),
-			editor: contextKeyService.contextMatchesRules(UpdateTitleBarEditorVisibleContext),
-		}, {
-			additional: true,
-			editor: false,
-		});
+		assert.deepStrictEqual(
+			{
+				additional: contextKeyService.contextMatchesRules(getAdditionalUpdateTitleBarMenuWhen()),
+				editor: contextKeyService.contextMatchesRules(UpdateTitleBarEditorVisibleContext)
+			},
+			{
+				additional: true,
+				editor: false
+			}
+		);
 	});
 });
 
@@ -170,17 +184,19 @@ suite('UpdateTooltip', () => {
 	function createTooltip(): UpdateTooltip {
 		const configurationService = new TestConfigurationService({ 'update.mode': 'default' });
 		store.add(configurationService.onDidChangeConfigurationEmitter);
-		return store.add(new UpdateTooltip(
-			new class extends mock<IClipboardService>() { },
-			store.add(new TestCommandService()),
-			configurationService,
-			new TestHoverService(),
-			new class extends mock<IProductService>() {
-				override readonly nameLong = 'Code - OSS Dev';
-				override readonly version = '1.134.0';
-				override readonly commit = 'current';
-			},
-		));
+		return store.add(
+			new UpdateTooltip(
+				new (class extends mock<IClipboardService>() {})(),
+				store.add(new TestCommandService()),
+				configurationService,
+				new TestHoverService(),
+				new (class extends mock<IProductService>() {
+					override readonly nameLong = 'Code - OSS Dev';
+					override readonly version = '1.134.0';
+					override readonly commit = 'current';
+				})()
+			)
+		);
 	}
 
 	test('removes hidden actions from the tab order', () => {
@@ -192,14 +208,14 @@ suite('UpdateTooltip', () => {
 			Array.from(tooltip.domNode.querySelectorAll<HTMLElement>('button, [tabindex]')).map(element => ({
 				className: element.className,
 				display: element.style.display,
-				tabIndex: element.tabIndex,
+				tabIndex: element.tabIndex
 			})),
 			[
 				{ className: 'copy-version-button', display: '', tabIndex: 0 },
 				{ className: 'copy-version-button', display: '', tabIndex: 0 },
 				{ className: 'release-notes-button', display: '', tabIndex: 0 },
-				{ className: 'action-button', display: 'none', tabIndex: -1 },
-			],
+				{ className: 'action-button', display: 'none', tabIndex: -1 }
+			]
 		);
 	});
 });

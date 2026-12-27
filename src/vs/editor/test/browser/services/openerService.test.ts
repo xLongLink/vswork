@@ -87,19 +87,18 @@ suite('OpenerService', function () {
 		const openerService = new OpenerService(editorService, commandService);
 
 		const id = `aCommand${Math.random()}`;
-		store.add(CommandsRegistry.registerCommand(id, function () { }));
+		store.add(CommandsRegistry.registerCommand(id, function () {}));
 
 		assert.strictEqual(lastCommand, undefined);
 		await openerService.open(URI.parse('command:' + id));
 		assert.strictEqual(lastCommand, undefined);
 	});
 
-
 	test('delegate to commandsService, command:someid, 2', async function () {
 		const openerService = new OpenerService(editorService, commandService);
 
 		const id = `aCommand${Math.random()}`;
-		store.add(CommandsRegistry.registerCommand(id, function () { }));
+		store.add(CommandsRegistry.registerCommand(id, function () {}));
 
 		await openerService.open(URI.parse('command:' + id).with({ query: '\"123\"' }), { allowCommands: true });
 		assert.strictEqual(lastCommand!.id, id);
@@ -139,12 +138,14 @@ suite('OpenerService', function () {
 		store.add(openerService.registerValidator({ shouldOpen: () => Promise.resolve(true) }));
 
 		let openCount = 0;
-		store.add(openerService.registerOpener({
-			open: (resource: URI) => {
-				openCount++;
-				return Promise.resolve(true);
-			}
-		}));
+		store.add(
+			openerService.registerOpener({
+				open: (resource: URI) => {
+					openCount++;
+					return Promise.resolve(true);
+				}
+			})
+		);
 
 		await openerService.open(URI.parse('http://microsoft.com'));
 		assert.strictEqual(openCount, 1);
@@ -158,62 +159,67 @@ suite('OpenerService', function () {
 		const resolvedUri = URI.parse('https://resolved.example.com');
 		const calls: string[] = [];
 
-		store.add(openerService.registerExternalUriResolver({
-			async resolveExternalUri() {
-				calls.push('resolve');
-				return { resolved: resolvedUri, dispose() { } };
-			}
-		}));
-		store.add(openerService.registerOpener({
-			async open() {
-				calls.push('opener');
-				return false;
-			}
-		}));
-		store.add(openerService.registerValidator({
-			shouldOpen() {
-				calls.push('validate');
-				return Promise.resolve(false);
-			}
-		}));
-		store.add(openerService.registerExternalOpener({
-			async openExternal(href, context) {
-				calls.push(`contributed:${href}:${context.sourceUri.toString()}`);
-				return true;
-			}
-		}));
+		store.add(
+			openerService.registerExternalUriResolver({
+				async resolveExternalUri() {
+					calls.push('resolve');
+					return { resolved: resolvedUri, dispose() {} };
+				}
+			})
+		);
+		store.add(
+			openerService.registerOpener({
+				async open() {
+					calls.push('opener');
+					return false;
+				}
+			})
+		);
+		store.add(
+			openerService.registerValidator({
+				shouldOpen() {
+					calls.push('validate');
+					return Promise.resolve(false);
+				}
+			})
+		);
+		store.add(
+			openerService.registerExternalOpener({
+				async openExternal(href, context) {
+					calls.push(`contributed:${href}:${context.sourceUri.toString()}`);
+					return true;
+				}
+			})
+		);
 
 		const didOpen = await openerService.open(sourceUri, { openExternal: true, allowContributedOpeners: true });
 
-		assert.deepStrictEqual({
-			didOpen,
-			calls,
-		}, {
-			didOpen: true,
-			calls: [
-				'resolve',
-				`contributed:${resolvedUri.toString()}:${sourceUri.toString()}`,
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				didOpen,
+				calls
+			},
+			{
+				didOpen: true,
+				calls: ['resolve', `contributed:${resolvedUri.toString()}:${sourceUri.toString()}`]
+			}
+		);
 	});
 
 	test('external URI opener contexts normalize placement without forwarding openToSide, and carry the window the link was activated in', async () => {
 		const openerService = new OpenerService(editorService, commandService);
 		const sourceUri = URI.parse('https://source.example.com');
 		const contexts: Parameters<IExternalOpener['openExternal']>[1][] = [];
-		store.add(openerService.registerExternalOpener({
-			async openExternal(_href, context) {
-				contexts.push(context);
-				return true;
-			}
-		}));
+		store.add(
+			openerService.registerExternalOpener({
+				async openExternal(_href, context) {
+					contexts.push(context);
+					return true;
+				}
+			})
+		);
 
-		for (const options of [
-			{ openToSide: true },
-			{ openToSide: false },
-			{},
-			{ sourceWindowId: 7 },
-		]) {
+		for (const options of [{ openToSide: true }, { openToSide: false }, {}, { sourceWindowId: 7 }]) {
 			await openerService.open(sourceUri, { ...options, allowContributedOpeners: true });
 		}
 
@@ -221,7 +227,7 @@ suite('OpenerService', function () {
 			{ sourceUri, sourceHref: sourceUri.toString(), preferredOpenerId: undefined, viewColumn: ViewColumn.Beside, sourceWindowId: undefined },
 			{ sourceUri, sourceHref: sourceUri.toString(), preferredOpenerId: undefined, viewColumn: undefined, sourceWindowId: undefined },
 			{ sourceUri, sourceHref: sourceUri.toString(), preferredOpenerId: undefined, viewColumn: undefined, sourceWindowId: undefined },
-			{ sourceUri, sourceHref: sourceUri.toString(), preferredOpenerId: undefined, viewColumn: undefined, sourceWindowId: 7 },
+			{ sourceUri, sourceHref: sourceUri.toString(), preferredOpenerId: undefined, viewColumn: undefined, sourceWindowId: 7 }
 		]);
 	});
 
@@ -230,11 +236,13 @@ suite('OpenerService', function () {
 		const sourceHref = 'http://localhost:3000/a%2Fb?q=hi&value=a%26b%3Dc&space=a%20b#part%23one';
 		const forwardedUri = URI.parse('http://127.0.0.1:4000/forwarded');
 		const opened: { href: string; sourceHref: string }[] = [];
-		store.add(openerService.registerExternalUriResolver({
-			async resolveExternalUri() {
-				return { resolved: forwardedUri, dispose() { } };
-			}
-		}));
+		store.add(
+			openerService.registerExternalUriResolver({
+				async resolveExternalUri() {
+					return { resolved: forwardedUri, dispose() {} };
+				}
+			})
+		);
 		const opener: IExternalOpener = {
 			async openExternal(href, context) {
 				opened.push({ href, sourceHref: context.sourceHref });
@@ -253,7 +261,7 @@ suite('OpenerService', function () {
 			{ href: forwardedUri.toString(), sourceHref },
 			{ href: forwardedUri.toString(), sourceHref },
 			{ href: forwardedUri.toString(), sourceHref: 'http://localhost:3000/?q=hi' },
-			{ href: forwardedUri.toString(), sourceHref: 'http://localhost:3000/a%23b%3Fc?q=hi' },
+			{ href: forwardedUri.toString(), sourceHref: 'http://localhost:3000/a%23b%3Fc?q=hi' }
 		]);
 	});
 
@@ -263,30 +271,38 @@ suite('OpenerService', function () {
 		const resolvedUri = URI.parse('https://resolved.example.com');
 		const calls: string[] = [];
 
-		store.add(openerService.registerExternalUriResolver({
-			async resolveExternalUri() {
-				calls.push('resolve');
-				return { resolved: resolvedUri, dispose() { } };
-			}
-		}));
-		store.add(openerService.registerExternalOpener({
-			async openExternal(href, context) {
-				calls.push(`contributed:${href}:${context.sourceUri.toString()}`);
-				return false;
-			}
-		}));
-		store.add(openerService.registerValidator({
-			shouldOpen(resource) {
-				calls.push(`validate:${resource.toString()}`);
-				return Promise.resolve(false);
-			}
-		}));
-		store.add(openerService.registerOpener({
-			async open() {
-				calls.push('opener');
-				return true;
-			}
-		}));
+		store.add(
+			openerService.registerExternalUriResolver({
+				async resolveExternalUri() {
+					calls.push('resolve');
+					return { resolved: resolvedUri, dispose() {} };
+				}
+			})
+		);
+		store.add(
+			openerService.registerExternalOpener({
+				async openExternal(href, context) {
+					calls.push(`contributed:${href}:${context.sourceUri.toString()}`);
+					return false;
+				}
+			})
+		);
+		store.add(
+			openerService.registerValidator({
+				shouldOpen(resource) {
+					calls.push(`validate:${resource.toString()}`);
+					return Promise.resolve(false);
+				}
+			})
+		);
+		store.add(
+			openerService.registerOpener({
+				async open() {
+					calls.push('opener');
+					return true;
+				}
+			})
+		);
 		openerService.setDefaultExternalOpener({
 			async openExternal(href) {
 				calls.push(`default:${href}`);
@@ -296,17 +312,16 @@ suite('OpenerService', function () {
 
 		const didOpen = await openerService.open(sourceUri, { openExternal: true, allowContributedOpeners: true });
 
-		assert.deepStrictEqual({
-			didOpen,
-			calls,
-		}, {
-			didOpen: false,
-			calls: [
-				'resolve',
-				`contributed:${resolvedUri.toString()}:${sourceUri.toString()}`,
-				`validate:${resolvedUri.toString()}`,
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				didOpen,
+				calls
+			},
+			{
+				didOpen: false,
+				calls: ['resolve', `contributed:${resolvedUri.toString()}:${sourceUri.toString()}`, `validate:${resolvedUri.toString()}`]
+			}
+		);
 	});
 
 	test('default external URI opener validates before regular openers', async function () {
@@ -314,34 +329,43 @@ suite('OpenerService', function () {
 		const sourceUri = URI.parse('https://source.example.com');
 		const calls: string[] = [];
 
-		store.add(openerService.registerExternalOpener({
-			async openExternal() {
-				calls.push('contributed');
-				return true;
-			}
-		}));
-		store.add(openerService.registerValidator({
-			shouldOpen(resource) {
-				calls.push(`validate:${resource.toString()}`);
-				return Promise.resolve(false);
-			}
-		}));
-		store.add(openerService.registerOpener({
-			async open() {
-				calls.push('opener');
-				return true;
-			}
-		}));
+		store.add(
+			openerService.registerExternalOpener({
+				async openExternal() {
+					calls.push('contributed');
+					return true;
+				}
+			})
+		);
+		store.add(
+			openerService.registerValidator({
+				shouldOpen(resource) {
+					calls.push(`validate:${resource.toString()}`);
+					return Promise.resolve(false);
+				}
+			})
+		);
+		store.add(
+			openerService.registerOpener({
+				async open() {
+					calls.push('opener');
+					return true;
+				}
+			})
+		);
 
 		const didOpen = await openerService.open(sourceUri, { openExternal: true, allowContributedOpeners: defaultExternalUriOpenerId });
 
-		assert.deepStrictEqual({
-			didOpen,
-			calls,
-		}, {
-			didOpen: false,
-			calls: [`validate:${sourceUri.toString()}`],
-		});
+		assert.deepStrictEqual(
+			{
+				didOpen,
+				calls
+			},
+			{
+				didOpen: false,
+				calls: [`validate:${sourceUri.toString()}`]
+			}
+		);
 	});
 
 	test('default external URI opener skips contributed openers', async function () {
@@ -349,24 +373,30 @@ suite('OpenerService', function () {
 		const sourceUri = URI.parse('https://source.example.com');
 		const calls: string[] = [];
 
-		store.add(openerService.registerExternalOpener({
-			async openExternal() {
-				calls.push('contributed');
-				return true;
-			}
-		}));
-		store.add(openerService.registerValidator({
-			shouldOpen(resource) {
-				calls.push(`validate:${resource.toString()}`);
-				return Promise.resolve(true);
-			}
-		}));
-		store.add(openerService.registerOpener({
-			async open() {
-				calls.push('opener');
-				return false;
-			}
-		}));
+		store.add(
+			openerService.registerExternalOpener({
+				async openExternal() {
+					calls.push('contributed');
+					return true;
+				}
+			})
+		);
+		store.add(
+			openerService.registerValidator({
+				shouldOpen(resource) {
+					calls.push(`validate:${resource.toString()}`);
+					return Promise.resolve(true);
+				}
+			})
+		);
+		store.add(
+			openerService.registerOpener({
+				async open() {
+					calls.push('opener');
+					return false;
+				}
+			})
+		);
 		openerService.setDefaultExternalOpener({
 			async openExternal(href) {
 				calls.push(`default:${href}`);
@@ -376,17 +406,16 @@ suite('OpenerService', function () {
 
 		const didOpen = await openerService.open(sourceUri, { openExternal: true, allowContributedOpeners: defaultExternalUriOpenerId });
 
-		assert.deepStrictEqual({
-			didOpen,
-			calls,
-		}, {
-			didOpen: true,
-			calls: [
-				`validate:${sourceUri.toString()}`,
-				'opener',
-				`default:${sourceUri.toString()}`,
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				didOpen,
+				calls
+			},
+			{
+				didOpen: true,
+				calls: [`validate:${sourceUri.toString()}`, 'opener', `default:${sourceUri.toString()}`]
+			}
+		);
 	});
 
 	test('external URI fallback preserves strings for validation and opening', async function () {
@@ -394,18 +423,22 @@ suite('OpenerService', function () {
 		const source = 'https://source.example.com/path?value=%2B';
 		const calls: string[] = [];
 
-		store.add(openerService.registerExternalOpener({
-			async openExternal() {
-				calls.push('contributed');
-				return false;
-			}
-		}));
-		store.add(openerService.registerValidator({
-			shouldOpen(resource) {
-				calls.push(`validate:${resource.toString()}`);
-				return Promise.resolve(true);
-			}
-		}));
+		store.add(
+			openerService.registerExternalOpener({
+				async openExternal() {
+					calls.push('contributed');
+					return false;
+				}
+			})
+		);
+		store.add(
+			openerService.registerValidator({
+				shouldOpen(resource) {
+					calls.push(`validate:${resource.toString()}`);
+					return Promise.resolve(true);
+				}
+			})
+		);
 		openerService.setDefaultExternalOpener({
 			async openExternal(href) {
 				calls.push(`default:${href}`);
@@ -415,29 +448,30 @@ suite('OpenerService', function () {
 
 		const didOpen = await openerService.open(source, { openExternal: true, allowContributedOpeners: true });
 
-		assert.deepStrictEqual({
-			didOpen,
-			calls,
-		}, {
-			didOpen: true,
-			calls: [
-				'contributed',
-				`validate:${source}`,
-				`default:${source}`,
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				didOpen,
+				calls
+			},
+			{
+				didOpen: true,
+				calls: ['contributed', `validate:${source}`, `default:${source}`]
+			}
+		);
 	});
 
-	test('links aren\'t manipulated before being passed to validator: PR #118226', async function () {
+	test(`links aren't manipulated before being passed to validator: PR #118226`, async function () {
 		const openerService = new OpenerService(editorService, commandService);
 
-		store.add(openerService.registerValidator({
-			shouldOpen: (resource) => {
-				// We don't want it to convert strings into URIs
-				assert.strictEqual(resource instanceof URI, false);
-				return Promise.resolve(false);
-			}
-		}));
+		store.add(
+			openerService.registerValidator({
+				shouldOpen: resource => {
+					// We don't want it to convert strings into URIs
+					assert.strictEqual(resource instanceof URI, false);
+					return Promise.resolve(false);
+				}
+			})
+		);
 		await openerService.open('https://wwww.microsoft.com');
 		await openerService.open('https://www.microsoft.com??params=CountryCode%3DUSA%26Name%3Dvscode"');
 	});
@@ -548,7 +582,7 @@ suite('OpenerService', function () {
 
 		const disposable = openerService.registerExternalUriResolver({
 			async resolveExternalUri(uri) {
-				return { resolved: uri, dispose() { } };
+				return { resolved: uri, dispose() {} };
 			}
 		});
 
@@ -557,7 +591,7 @@ suite('OpenerService', function () {
 		disposable.dispose();
 	});
 
-	test('vscode.open command can\'t open HTTP URL with hash (#) in it [extension development] #140907', async function () {
+	test(`vscode.open command can't open HTTP URL with hash (#) in it [extension development] #140907`, async function () {
 		const openerService = new OpenerService(editorService, NullCommandService);
 
 		const actual: string[] = [];

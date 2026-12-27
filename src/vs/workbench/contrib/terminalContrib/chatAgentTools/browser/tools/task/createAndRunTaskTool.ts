@@ -7,7 +7,17 @@ import { timeout } from '../../../../../../../base/common/async.js';
 import { CancellationToken } from '../../../../../../../base/common/cancellation.js';
 import { localize } from '../../../../../../../nls.js';
 import { ITelemetryService } from '../../../../../../../platform/telemetry/common/telemetry.js';
-import { CountTokensCallback, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress } from '../../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../../../../../chat/common/tools/languageModelToolsService.js';
 import { ITaskService, ITaskSummary, Task } from '../../../../../tasks/common/taskService.js';
 import { TaskRunSource } from '../../../../../tasks/common/tasks.js';
 import { ITerminalInstance, ITerminalService } from '../../../../../terminal/browser/terminal.js';
@@ -40,7 +50,6 @@ interface ICreateAndRunTaskToolInput {
 }
 
 export class CreateAndRunTaskTool implements IToolImpl {
-
 	constructor(
 		@ITaskService private readonly _tasksService: ITaskService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
@@ -50,7 +59,7 @@ export class CreateAndRunTaskTool implements IToolImpl {
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@IUriIdentityService private readonly _uriIdentityService: IUriIdentityService
-	) { }
+	) {}
 
 	async invoke(invocation: IToolInvocation, _countTokens: CountTokensCallback, _progress: ToolProgress, token: CancellationToken): Promise<IToolResult> {
 		const args = invocation.parameters as ICreateAndRunTaskToolInput;
@@ -88,10 +97,14 @@ export class CreateAndRunTaskTool implements IToolImpl {
 			group: args.task.group
 		};
 
-		const tasksJsonContent = JSON.stringify({
-			version: '2.0.0',
-			tasks: [newTask]
-		}, null, '\t');
+		const tasksJsonContent = JSON.stringify(
+			{
+				version: '2.0.0',
+				tasks: [newTask]
+			},
+			null,
+			'\t'
+		);
 		if (!exists) {
 			await this._fileService.createFile(tasksJsonUri, VSBuffer.fromString(tasksJsonContent), { overwrite: true });
 			_progress.report({ message: 'Created tasks.json file' });
@@ -108,10 +121,11 @@ export class CreateAndRunTaskTool implements IToolImpl {
 		let task: Task | undefined;
 		const start = Date.now();
 		while (Date.now() - start < 5000 && !token.isCancellationRequested) {
-			task = (await this._tasksService.tasks())?.find(task =>
-				task._label === args.task.label
-				&& !!task.getWorkspaceFolder()
-				&& this._uriIdentityService.extUri.isEqual(task.getWorkspaceFolder()!.uri, workspaceFolder)
+			task = (await this._tasksService.tasks())?.find(
+				task =>
+					task._label === args.task.label &&
+					!!task.getWorkspaceFolder() &&
+					this._uriIdentityService.extUri.isEqual(task.getWorkspaceFolder()!.uri, workspaceFolder)
 			);
 			if (task) {
 				break;
@@ -119,7 +133,10 @@ export class CreateAndRunTaskTool implements IToolImpl {
 			await timeout(100);
 		}
 		if (!task) {
-			return { content: [{ kind: 'text', value: `Task not found: ${args.task.label}` }], toolResultMessage: new MarkdownString(localize('copilotChat.taskNotFound', 'Task not found: `{0}`', args.task.label)) };
+			return {
+				content: [{ kind: 'text', value: `Task not found: ${args.task.label}` }],
+				toolResultMessage: new MarkdownString(localize('copilotChat.taskNotFound', 'Task not found: `{0}`', args.task.label))
+			};
 		}
 
 		const preRunMarkersStore = new DisposableStore();
@@ -138,12 +155,19 @@ export class CreateAndRunTaskTool implements IToolImpl {
 
 			_progress.report({ message: new MarkdownString(localize('copilotChat.runningTask', 'Running task `{0}`', args.task.label)) });
 			const raceResult = await Promise.race([this._tasksService.run(task, undefined, TaskRunSource.ChatAgent), timeout(3000)]);
-			result = raceResult && typeof raceResult === 'object' ? raceResult as ITaskSummary : undefined;
+			result = raceResult && typeof raceResult === 'object' ? (raceResult as ITaskSummary) : undefined;
 
 			const resources = this._tasksService.getTerminalsForTasks(dependencyTasks ?? task);
-			const terminals = resources?.map(resource => this._terminalService.instances.find(t => t.resource.path === resource?.path && t.resource.scheme === resource.scheme)).filter(Boolean) as ITerminalInstance[];
+			const terminals = resources
+				?.map(resource => this._terminalService.instances.find(t => t.resource.path === resource?.path && t.resource.scheme === resource.scheme))
+				.filter(Boolean) as ITerminalInstance[];
 			if (!terminals || terminals.length === 0) {
-				return { content: [{ kind: 'text', value: `Task started but no terminal was found for: ${args.task.label}` }], toolResultMessage: new MarkdownString(localize('copilotChat.noTerminal', 'Task started but no terminal was found for: `{0}`', args.task.label)) };
+				return {
+					content: [{ kind: 'text', value: `Task started but no terminal was found for: ${args.task.label}` }],
+					toolResultMessage: new MarkdownString(
+						localize('copilotChat.noTerminal', 'Task started but no terminal was found for: `{0}`', args.task.label)
+					)
+				};
 			}
 			const store = new DisposableStore();
 			try {
@@ -155,7 +179,7 @@ export class CreateAndRunTaskTool implements IToolImpl {
 					_progress,
 					token,
 					store,
-					(terminalTask) => this._isTaskActive(terminalTask),
+					terminalTask => this._isTaskActive(terminalTask),
 					dependencyTasks,
 					this._tasksService,
 					startMarkersByTerminalInstanceId
@@ -183,7 +207,14 @@ export class CreateAndRunTaskTool implements IToolImpl {
 		const details = terminalResults.map(r => `Terminal: ${r.name}\nOutput:\n${r.output}`);
 		const uniqueDetails = Array.from(new Set(details)).join('\n\n');
 		const toolResultDetails = toolResultDetailsFromResponse(terminalResults);
-		const toolResultMessage = toolResultMessageFromResponse(result, args.task.label, toolResultDetails, terminalResults, undefined, task.configurationProperties.isBackground);
+		const toolResultMessage = toolResultMessageFromResponse(
+			result,
+			args.task.label,
+			toolResultDetails,
+			terminalResults,
+			undefined,
+			task.configurationProperties.isBackground
+		);
 		return {
 			content: [{ kind: 'text', value: uniqueDetails }],
 			toolResultMessage,
@@ -198,17 +229,15 @@ export class CreateAndRunTaskTool implements IToolImpl {
 
 	private _resolveWorkspaceFolder(requestedWorkspaceFolder: string, workingDirectory: URI | undefined): URI | undefined {
 		const requestedFileUri = URI.file(requestedWorkspaceFolder);
-		const candidates = workingDirectory
-			? [workingDirectory]
-			: this._workspaceContextService.getWorkspace().folders.map(folder => folder.uri);
+		const candidates = workingDirectory ? [workingDirectory] : this._workspaceContextService.getWorkspace().folders.map(folder => folder.uri);
 
-		return candidates.find(candidate => candidate.scheme === Schemas.file
-			? this._uriIdentityService.extUri.isEqual(candidate, requestedFileUri)
-			: candidate.path === requestedFileUri.path);
+		return candidates.find(candidate =>
+			candidate.scheme === Schemas.file ? this._uriIdentityService.extUri.isEqual(candidate, requestedFileUri) : candidate.path === requestedFileUri.path
+		);
 	}
 
 	private _invalidWorkspaceFolderResult(workspaceFolder: string): IToolResult {
-		const message = localize('invalidWorkspaceFolder', "Cannot create a task outside the current workspace folder: {0}", workspaceFolder);
+		const message = localize('invalidWorkspaceFolder', 'Cannot create a task outside the current workspace folder: {0}', workspaceFolder);
 		return { content: [{ kind: 'text', value: message }], toolResultMessage: message };
 	}
 
@@ -228,7 +257,7 @@ export class CreateAndRunTaskTool implements IToolImpl {
 
 		const workspaceFolder = this._resolveWorkspaceFolder(args.workspaceFolder, context.workingDirectory);
 		if (!workspaceFolder) {
-			const message = localize('invalidWorkspaceFolder', "Cannot create a task outside the current workspace folder: {0}", args.workspaceFolder);
+			const message = localize('invalidWorkspaceFolder', 'Cannot create a task outside the current workspace folder: {0}', args.workspaceFolder);
 			return {
 				invocationMessage: message,
 				pastTenseMessage: message
@@ -256,8 +285,9 @@ export const CreateAndRunTaskToolData: IToolData = {
 	toolReferenceName: 'createAndRunTask',
 	legacyToolReferenceFullNames: ['runTasks/createAndRunTask'],
 	displayName: localize('createAndRunTask.displayName', 'Create and run Task'),
-	modelDescription: 'Creates and runs a build, run, or custom task for the workspace by generating or adding to a tasks.json file based on the project structure (such as package.json or README.md). If the user asks to build, run, launch and they have no tasks.json file, use this tool. If they ask to create or add a task, use this tool.',
-	userDescription: localize('createAndRunTask.userDescription', "Create and run a task in the workspace"),
+	modelDescription:
+		'Creates and runs a build, run, or custom task for the workspace by generating or adding to a tasks.json file based on the project structure (such as package.json or README.md). If the user asks to build, run, launch and they have no tasks.json file, use this tool. If they ask to create or add a task, use this tool.',
+	userDescription: localize('createAndRunTask.userDescription', 'Create and run a task in the workspace'),
 	source: ToolDataSource.Internal,
 	requiresChatContext: true,
 	inputSchema: {
@@ -278,9 +308,7 @@ export const CreateAndRunTaskToolData: IToolData = {
 					'type': {
 						'type': 'string',
 						'description': `The type of the task. The only supported value is 'shell'.`,
-						'enum': [
-							'shell'
-						]
+						'enum': ['shell']
 					},
 					'command': {
 						'type': 'string',
@@ -295,7 +323,8 @@ export const CreateAndRunTaskToolData: IToolData = {
 					},
 					'isBackground': {
 						'type': 'boolean',
-						'description': 'Whether the task runs in the background without blocking the UI or other tasks. Set to true for long-running processes like watch tasks or servers that should continue executing without requiring user attention. When false, the task will block the terminal until completion.'
+						'description':
+							'Whether the task runs in the background without blocking the UI or other tasks. Set to true for long-running processes like watch tasks or servers that should continue executing without requiring user attention. When false, the task will block the terminal until completion.'
 					},
 					'problemMatcher': {
 						'type': 'array',
@@ -309,16 +338,9 @@ export const CreateAndRunTaskToolData: IToolData = {
 						'description': 'The group to which the task belongs.'
 					}
 				},
-				'required': [
-					'label',
-					'type',
-					'command'
-				]
+				'required': ['label', 'type', 'command']
 			}
 		},
-		'required': [
-			'task',
-			'workspaceFolder'
-		]
-	},
+		'required': ['task', 'workspaceFolder']
+	}
 };

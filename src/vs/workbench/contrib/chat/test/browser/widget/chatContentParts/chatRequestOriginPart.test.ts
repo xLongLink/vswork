@@ -29,42 +29,45 @@ suite('ChatRequestOriginPart', () => {
 		const opened = new DeferredPromise<URI>();
 		const originService = disposables.add(new ChatRequestOriginService());
 		const sideChatService = disposables.add(new ChatSideChatService());
-		disposables.add(originService.registerOpener({
-			open: async origin => {
-				opened.complete(origin.sourceSessionResource);
-				return true;
-			},
-		}));
+		disposables.add(
+			originService.registerOpener({
+				open: async origin => {
+					opened.complete(origin.sourceSessionResource);
+					return true;
+				}
+			})
+		);
 		instantiationService.stub(IChatRequestOriginService, originService);
 		instantiationService.stub(IChatSideChatService, sideChatService);
-		instantiationService.stub(IChatService, new class extends mock<IChatService>() { });
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() { });
+		instantiationService.stub(IChatService, new (class extends mock<IChatService>() {})());
+		instantiationService.stub(IChatWidgetService, new (class extends mock<IChatWidgetService>() {})());
 
-		const part = disposables.add(instantiationService.createInstance(
-			ChatRequestOriginPart,
-			URI.parse('agent-host-codex:/child-thread'),
-			{
+		const part = disposables.add(
+			instantiationService.createInstance(ChatRequestOriginPart, URI.parse('agent-host-codex:/child-thread'), {
 				kind: ChatRequestOriginKind.Delegation,
-				sourceSessionResource,
-			},
-		));
+				sourceSessionResource
+			})
+		);
 		part.domNode.click();
 
-		assert.deepStrictEqual({
-			text: part.domNode.textContent,
-			role: part.domNode.getAttribute('role'),
-			tabIndex: part.domNode.tabIndex,
-			ariaLabel: part.domNode.getAttribute('aria-label'),
-			delegationClass: part.domNode.classList.contains('delegation'),
-			opened: await opened.p,
-		}, {
-			text: 'Sent by Codex from another chat',
-			role: 'button',
-			tabIndex: 0,
-			ariaLabel: 'Sent by Codex from another chat. Select to open the source chat.',
-			delegationClass: true,
-			opened: sourceSessionResource,
-		});
+		assert.deepStrictEqual(
+			{
+				text: part.domNode.textContent,
+				role: part.domNode.getAttribute('role'),
+				tabIndex: part.domNode.tabIndex,
+				ariaLabel: part.domNode.getAttribute('aria-label'),
+				delegationClass: part.domNode.classList.contains('delegation'),
+				opened: await opened.p
+			},
+			{
+				text: 'Sent by Codex from another chat',
+				role: 'button',
+				tabIndex: 0,
+				ariaLabel: 'Sent by Codex from another chat. Select to open the source chat.',
+				delegationClass: true,
+				opened: sourceSessionResource
+			}
+		);
 	});
 
 	test('distinguishes delegation from another chat or session', () => {
@@ -72,63 +75,65 @@ suite('ChatRequestOriginPart', () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
 		instantiationService.stub(IChatRequestOriginService, disposables.add(new ChatRequestOriginService()));
 		instantiationService.stub(IChatSideChatService, disposables.add(new ChatSideChatService()));
-		instantiationService.stub(IChatService, new class extends mock<IChatService>() { });
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() { });
+		instantiationService.stub(IChatService, new (class extends mock<IChatService>() {})());
+		instantiationService.stub(IChatWidgetService, new (class extends mock<IChatWidgetService>() {})());
 		const hoverContents: IManagedHoverContentOrFactory[] = [];
-		instantiationService.stub(IHoverService, new class extends mock<IHoverService>() {
-			override setupManagedHover(...args: Parameters<IHoverService['setupManagedHover']>): IManagedHover {
-				hoverContents.push(args[2]);
-				return {
-					show: () => { },
-					hide: () => { },
-					update: () => { },
-					dispose: () => { },
-				};
-			}
-		});
+		instantiationService.stub(
+			IHoverService,
+			new (class extends mock<IHoverService>() {
+				override setupManagedHover(...args: Parameters<IHoverService['setupManagedHover']>): IManagedHover {
+					hoverContents.push(args[2]);
+					return {
+						show: () => {},
+						hide: () => {},
+						update: () => {},
+						dispose: () => {}
+					};
+				}
+			})()
+		);
 
-		const chatPart = disposables.add(instantiationService.createInstance(
-			ChatRequestOriginPart,
-			URI.parse('agent-host-copilot:/session#target'),
-			{
+		const chatPart = disposables.add(
+			instantiationService.createInstance(ChatRequestOriginPart, URI.parse('agent-host-copilot:/session#target'), {
 				kind: ChatRequestOriginKind.Delegation,
 				sourceSessionResource: URI.parse('agent-host-session://copilot/session?chat=source&turn=turn-1'),
-				delegationScope: 'chat',
-			},
-		));
-		const sessionPart = disposables.add(instantiationService.createInstance(
-			ChatRequestOriginPart,
-			URI.parse('agent-host-copilot:/target-session'),
-			{
+				delegationScope: 'chat'
+			})
+		);
+		const sessionPart = disposables.add(
+			instantiationService.createInstance(ChatRequestOriginPart, URI.parse('agent-host-copilot:/target-session'), {
 				kind: ChatRequestOriginKind.Delegation,
 				sourceSessionResource: URI.parse('agent-host-session://copilot/source-session?turn=turn-1'),
-				delegationScope: 'session',
-			},
-		));
+				delegationScope: 'session'
+			})
+		);
 
-		assert.deepStrictEqual({
-			chat: {
-				text: chatPart.domNode.textContent,
-				ariaLabel: chatPart.domNode.getAttribute('aria-label'),
-				hover: hoverContents[0],
+		assert.deepStrictEqual(
+			{
+				chat: {
+					text: chatPart.domNode.textContent,
+					ariaLabel: chatPart.domNode.getAttribute('aria-label'),
+					hover: hoverContents[0]
+				},
+				session: {
+					text: sessionPart.domNode.textContent,
+					ariaLabel: sessionPart.domNode.getAttribute('aria-label'),
+					hover: hoverContents[1]
+				}
 			},
-			session: {
-				text: sessionPart.domNode.textContent,
-				ariaLabel: sessionPart.domNode.getAttribute('aria-label'),
-				hover: hoverContents[1],
-			},
-		}, {
-			chat: {
-				text: 'Sent from another chat',
-				ariaLabel: 'Sent from another chat. Select to open the source.',
-				hover: 'Open source chat',
-			},
-			session: {
-				text: 'Sent by another session',
-				ariaLabel: 'Sent by another session. Select to open the source.',
-				hover: 'Open source session',
-			},
-		});
+			{
+				chat: {
+					text: 'Sent from another chat',
+					ariaLabel: 'Sent from another chat. Select to open the source.',
+					hover: 'Open source chat'
+				},
+				session: {
+					text: 'Sent by another session',
+					ariaLabel: 'Sent by another session. Select to open the source.',
+					hover: 'Open source session'
+				}
+			}
+		);
 	});
 
 	test('preserves side chat source presentation and navigation', async () => {
@@ -138,35 +143,41 @@ suite('ChatRequestOriginPart', () => {
 		const sourceSessionResource = URI.parse('agent-host-codex:/session');
 		const revealed = new DeferredPromise<URI>();
 		const sideChatService = disposables.add(new ChatSideChatService());
-		disposables.add(sideChatService.registerProvider({
-			canAskInSideChat: () => false,
-			askInSideChat: async () => { },
-			observeSideChatOrigin: () => constObservable({
-				sourceSessionResource,
-				sourceTurnId: 'turn-1',
-				sourceTitle: 'Source chat',
-				selection: { text: 'Selected code' },
-			}),
-			revealSideChatSource: async resource => revealed.complete(resource),
-		}));
+		disposables.add(
+			sideChatService.registerProvider({
+				canAskInSideChat: () => false,
+				askInSideChat: async () => {},
+				observeSideChatOrigin: () =>
+					constObservable({
+						sourceSessionResource,
+						sourceTurnId: 'turn-1',
+						sourceTitle: 'Source chat',
+						selection: { text: 'Selected code' }
+					}),
+				revealSideChatSource: async resource => revealed.complete(resource)
+			})
+		);
 		instantiationService.stub(IChatRequestOriginService, disposables.add(new ChatRequestOriginService()));
 		instantiationService.stub(IChatSideChatService, sideChatService);
-		instantiationService.stub(IChatService, new class extends mock<IChatService>() { });
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() { });
+		instantiationService.stub(IChatService, new (class extends mock<IChatService>() {})());
+		instantiationService.stub(IChatWidgetService, new (class extends mock<IChatWidgetService>() {})());
 
 		const part = disposables.add(instantiationService.createInstance(ChatRequestOriginPart, sideChatResource, undefined));
 		part.domNode.click();
 
-		assert.deepStrictEqual({
-			text: part.domNode.textContent,
-			ariaLabel: part.domNode.getAttribute('aria-label'),
-			delegationClass: part.domNode.classList.contains('delegation'),
-			revealed: await revealed.p,
-		}, {
-			text: 'Source chatSelected code',
-			ariaLabel: 'Side chat about Source chat: Selected code. Select to show the original message.',
-			delegationClass: false,
-			revealed: sideChatResource,
-		});
+		assert.deepStrictEqual(
+			{
+				text: part.domNode.textContent,
+				ariaLabel: part.domNode.getAttribute('aria-label'),
+				delegationClass: part.domNode.classList.contains('delegation'),
+				revealed: await revealed.p
+			},
+			{
+				text: 'Source chatSelected code',
+				ariaLabel: 'Side chat about Source chat: Selected code. Select to show the original message.',
+				delegationClass: false,
+				revealed: sideChatResource
+			}
+		);
 	});
 });

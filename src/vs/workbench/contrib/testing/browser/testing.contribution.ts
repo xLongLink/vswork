@@ -47,7 +47,17 @@ import { allTestActions, discoverAndRunTests } from './testExplorerActions.js';
 import './testingConfigurationUi.js';
 import { TestingDecorations, TestingDecorationService } from './testingDecorations.js';
 import { TestingExplorerView } from './testingExplorerView.js';
-import { CloseTestPeek, CollapsePeekStack, GoToNextMessageAction, GoToPreviousMessageAction, OpenMessageInEditorAction, TestingOutputPeekController, TestingPeekOpener, TestResultsView, ToggleTestingPeekHistory } from './testingOutputPeek.js';
+import {
+	CloseTestPeek,
+	CollapsePeekStack,
+	GoToNextMessageAction,
+	GoToPreviousMessageAction,
+	OpenMessageInEditorAction,
+	TestingOutputPeekController,
+	TestingPeekOpener,
+	TestResultsView,
+	ToggleTestingPeekHistory
+} from './testingOutputPeek.js';
 import { TestingProgressTrigger } from './testingProgressUiService.js';
 import { TestingUnattendedRestartParticipant } from './testingUnattendedRestart.js';
 import { TestingViewPaneContainer } from './testingViewPaneContainer.js';
@@ -62,76 +72,93 @@ registerSingleton(ITestExplorerFilterState, TestExplorerFilterState, Instantiati
 registerSingleton(ITestingPeekOpener, TestingPeekOpener, InstantiationType.Delayed);
 registerSingleton(ITestingDecorationsService, TestingDecorationService, InstantiationType.Delayed);
 
-const viewContainer = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry).registerViewContainer({
-	id: Testing.ViewletId,
-	title: localize2('test', 'Testing'),
-	ctorDescriptor: new SyncDescriptor(TestingViewPaneContainer),
-	icon: testingViewIcon,
-	alwaysUseContainerInfo: true,
-	order: 6,
-	openCommandActionDescriptor: {
+const viewContainer = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry).registerViewContainer(
+	{
 		id: Testing.ViewletId,
-		mnemonicTitle: localize({ key: 'miViewTesting', comment: ['&& denotes a mnemonic'] }, "T&&esting"),
-		// todo: coordinate with joh whether this is available
-		// keybindings: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.US_SEMICOLON },
-		order: 4,
+		title: localize2('test', 'Testing'),
+		ctorDescriptor: new SyncDescriptor(TestingViewPaneContainer),
+		icon: testingViewIcon,
+		alwaysUseContainerInfo: true,
+		order: 6,
+		openCommandActionDescriptor: {
+			id: Testing.ViewletId,
+			mnemonicTitle: localize({ key: 'miViewTesting', comment: ['&& denotes a mnemonic'] }, 'T&&esting'),
+			// todo: coordinate with joh whether this is available
+			// keybindings: { primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.US_SEMICOLON },
+			order: 4
+		},
+		hideIfEmpty: true
 	},
-	hideIfEmpty: true,
-}, ViewContainerLocation.Sidebar);
+	ViewContainerLocation.Sidebar
+);
 
-
-const testResultsViewContainer = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry).registerViewContainer({
-	id: Testing.ResultsPanelId,
-	title: localize2('testResultsPanelName', "Test Results"),
-	icon: testingResultsIcon,
-	ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [Testing.ResultsPanelId, { mergeViewWithContainerWhenSingleView: true }]),
-	hideIfEmpty: true,
-	order: 3,
-}, ViewContainerLocation.Panel, { doNotRegisterOpenCommand: true });
+const testResultsViewContainer = Registry.as<IViewContainersRegistry>(ViewContainerExtensions.ViewContainersRegistry).registerViewContainer(
+	{
+		id: Testing.ResultsPanelId,
+		title: localize2('testResultsPanelName', 'Test Results'),
+		icon: testingResultsIcon,
+		ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [Testing.ResultsPanelId, { mergeViewWithContainerWhenSingleView: true }]),
+		hideIfEmpty: true,
+		order: 3
+	},
+	ViewContainerLocation.Panel,
+	{ doNotRegisterOpenCommand: true }
+);
 
 const viewsRegistry = Registry.as<IViewsRegistry>(ViewContainerExtensions.ViewsRegistry);
 
-
-viewsRegistry.registerViews([{
-	id: Testing.ResultsViewId,
-	name: localize2('testResultsPanelName', "Test Results"),
-	containerIcon: testingResultsIcon,
-	canToggleVisibility: false,
-	canMoveView: true,
-	when: TestingContextKeys.hasAnyResults.isEqualTo(true),
-	ctorDescriptor: new SyncDescriptor(TestResultsView),
-}], testResultsViewContainer);
+viewsRegistry.registerViews(
+	[
+		{
+			id: Testing.ResultsViewId,
+			name: localize2('testResultsPanelName', 'Test Results'),
+			containerIcon: testingResultsIcon,
+			canToggleVisibility: false,
+			canMoveView: true,
+			when: TestingContextKeys.hasAnyResults.isEqualTo(true),
+			ctorDescriptor: new SyncDescriptor(TestResultsView)
+		}
+	],
+	testResultsViewContainer
+);
 
 viewsRegistry.registerViewWelcomeContent(Testing.ExplorerViewId, {
-	content: localize('noTestProvidersRegistered', "No tests have been found in this workspace yet."),
+	content: localize('noTestProvidersRegistered', 'No tests have been found in this workspace yet.')
 });
 
 viewsRegistry.registerViewWelcomeContent(Testing.ExplorerViewId, {
-	content: '[' + localize('searchForAdditionalTestExtensions', "Install Additional Test Extensions...") + `](command:${TestCommandId.SearchForTestExtension})`,
+	content:
+		'[' + localize('searchForAdditionalTestExtensions', 'Install Additional Test Extensions...') + `](command:${TestCommandId.SearchForTestExtension})`,
 	order: 10
 });
 
-viewsRegistry.registerViews([{
-	id: Testing.ExplorerViewId,
-	name: localize2('testExplorer', "Test Explorer"),
-	ctorDescriptor: new SyncDescriptor(TestingExplorerView),
-	canToggleVisibility: true,
-	canMoveView: true,
-	weight: 80,
-	order: -999,
-	containerIcon: testingViewIcon,
-	when: ContextKeyExpr.greater(TestingContextKeys.providerCount.key, 0),
-}, {
-	id: Testing.CoverageViewId,
-	name: localize2('testCoverage', "Test Coverage"),
-	ctorDescriptor: new SyncDescriptor(TestCoverageView),
-	canToggleVisibility: true,
-	canMoveView: true,
-	weight: 80,
-	order: -998,
-	containerIcon: testingViewIcon,
-	when: TestingContextKeys.isTestCoverageOpen,
-}], viewContainer);
+viewsRegistry.registerViews(
+	[
+		{
+			id: Testing.ExplorerViewId,
+			name: localize2('testExplorer', 'Test Explorer'),
+			ctorDescriptor: new SyncDescriptor(TestingExplorerView),
+			canToggleVisibility: true,
+			canMoveView: true,
+			weight: 80,
+			order: -999,
+			containerIcon: testingViewIcon,
+			when: ContextKeyExpr.greater(TestingContextKeys.providerCount.key, 0)
+		},
+		{
+			id: Testing.CoverageViewId,
+			name: localize2('testCoverage', 'Test Coverage'),
+			ctorDescriptor: new SyncDescriptor(TestCoverageView),
+			canToggleVisibility: true,
+			canMoveView: true,
+			weight: 80,
+			order: -998,
+			containerIcon: testingViewIcon,
+			when: TestingContextKeys.isTestCoverageOpen
+		}
+	],
+	viewContainer
+);
 
 allTestActions.forEach(registerAction2);
 registerAction2(OpenMessageInEditorAction);
@@ -198,7 +225,8 @@ CommandsRegistry.registerCommand({
 
 		const [result, ownState] = lookup;
 		const opener = accessor.get(ITestingPeekOpener);
-		if (opener.tryPeekFirstError(result, ownState)) { // fast path
+		if (opener.tryPeekFirstError(result, ownState)) {
+			// fast path
 			return true;
 		}
 
@@ -249,16 +277,12 @@ CommandsRegistry.registerCommand({
 			return;
 		}
 
-		await openerService.open(position
-			? uri.with({ fragment: `L${position.lineNumber}:${position.column}` })
-			: uri,
-			{
-				openToSide: opts?.openToSide,
-				editorOptions: {
-					preserveFocus: opts?.preserveFocus,
-				}
+		await openerService.open(position ? uri.with({ fragment: `L${position.lineNumber}:${position.column}` }) : uri, {
+			openToSide: opts?.openToSide,
+			editorOptions: {
+				preserveFocus: opts?.preserveFocus
 			}
-		);
+		});
 	}
 });
 
@@ -266,11 +290,8 @@ CommandsRegistry.registerCommand({
 	id: 'vscode.runTestsById',
 	handler: async (accessor: ServicesAccessor, group: TestRunProfileBitset, ...testIds: string[]) => {
 		const testService = accessor.get(ITestService);
-		await discoverAndRunTests(
-			accessor.get(ITestService).collection,
-			accessor.get(IProgressService),
-			testIds,
-			tests => testService.runTests({ group, tests }),
+		await discoverAndRunTests(accessor.get(ITestService).collection, accessor.get(IProgressService), testIds, tests =>
+			testService.runTests({ group, tests })
 		);
 	}
 });
@@ -279,9 +300,7 @@ CommandsRegistry.registerCommand({
 	id: 'vscode.testing.getControllersWithTests',
 	handler: async (accessor: ServicesAccessor) => {
 		const testService = accessor.get(ITestService);
-		return [...testService.collection.rootItems]
-			.filter(r => r.children.size > 0)
-			.map(r => r.controllerId);
+		return [...testService.collection.rootItems].filter(r => r.children.size > 0).map(r => r.controllerId);
 	}
 });
 
@@ -294,4 +313,3 @@ CommandsRegistry.registerCommand({
 });
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration(testingConfiguration);
-

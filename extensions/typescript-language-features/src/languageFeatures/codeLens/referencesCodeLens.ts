@@ -18,17 +18,16 @@ import { ReferencesCodeLens, TypeScriptBaseCodeLensProvider, getSymbolRange } fr
 
 const Config = Object.freeze({
 	enabled: 'referencesCodeLens.enabled',
-	showOnAllFunctions: 'referencesCodeLens.showOnAllFunctions',
+	showOnAllFunctions: 'referencesCodeLens.showOnAllFunctions'
 });
 
 export class TypeScriptReferencesCodeLensProvider extends TypeScriptBaseCodeLensProvider {
-
 	private readonly _enabled: ResourceUnifiedConfigValue<boolean>;
 	private readonly _showOnAllFunctions: ResourceUnifiedConfigValue<boolean>;
 
 	public constructor(
 		client: ITypeScriptServiceClient,
-		protected _cachedResponse: CachedResponse<Proto.NavTreeResponse>,
+		protected _cachedResponse: CachedResponse<Proto.NavTreeResponse>
 	) {
 		super(client, _cachedResponse);
 
@@ -53,19 +52,16 @@ export class TypeScriptReferencesCodeLensProvider extends TypeScriptBaseCodeLens
 		const response = await this.client.execute('references', args, token, {
 			lowPriority: true,
 			executionTarget: ExecutionTarget.Semantic,
-			cancelOnResourceChange: codeLens.document,
+			cancelOnResourceChange: codeLens.document
 		});
 		if (response.type !== 'response' || !response.body) {
-			codeLens.command = response.type === 'cancelled'
-				? TypeScriptBaseCodeLensProvider.cancelledCommand
-				: TypeScriptBaseCodeLensProvider.errorCommand;
+			codeLens.command = response.type === 'cancelled' ? TypeScriptBaseCodeLensProvider.cancelledCommand : TypeScriptBaseCodeLensProvider.errorCommand;
 			return codeLens;
 		}
 
 		const locations = response.body.refs
 			.filter(reference => !reference.isDefinition)
-			.map(reference =>
-				typeConverters.Location.fromTextSpan(this.client.toResource(reference.file), reference));
+			.map(reference => typeConverters.Location.fromTextSpan(this.client.toResource(reference.file), reference));
 
 		codeLens.command = {
 			title: this.getCodeLensLabel(locations),
@@ -76,16 +72,10 @@ export class TypeScriptReferencesCodeLensProvider extends TypeScriptBaseCodeLens
 	}
 
 	private getCodeLensLabel(locations: ReadonlyArray<vscode.Location>): string {
-		return locations.length === 1
-			? vscode.l10n.t("1 reference")
-			: vscode.l10n.t("{0} references", locations.length);
+		return locations.length === 1 ? vscode.l10n.t('1 reference') : vscode.l10n.t('{0} references', locations.length);
 	}
 
-	protected extractSymbol(
-		document: vscode.TextDocument,
-		item: Proto.NavigationTree,
-		parent: Proto.NavigationTree | undefined
-	): vscode.Range | undefined {
+	protected extractSymbol(document: vscode.TextDocument, item: Proto.NavigationTree, parent: Proto.NavigationTree | undefined): vscode.Range | undefined {
 		if (parent?.kind === PConst.Kind.enum) {
 			return getSymbolRange(document, item);
 		}
@@ -126,9 +116,7 @@ export class TypeScriptReferencesCodeLensProvider extends TypeScriptBaseCodeLens
 			case PConst.Kind.memberVariable:
 				// Don't show if child and parent have same start
 				// For https://github.com/microsoft/vscode/issues/90396
-				if (parent &&
-					typeConverters.Position.fromLocation(parent.spans[0].start).isEqual(typeConverters.Position.fromLocation(item.spans[0].start))
-				) {
+				if (parent && typeConverters.Position.fromLocation(parent.spans[0].start).isEqual(typeConverters.Position.fromLocation(item.spans[0].start))) {
 					return undefined;
 				}
 
@@ -150,13 +138,12 @@ export function register(
 	selector: DocumentSelector,
 	language: LanguageDescription,
 	client: ITypeScriptServiceClient,
-	cachedResponse: CachedResponse<Proto.NavTreeResponse>,
+	cachedResponse: CachedResponse<Proto.NavTreeResponse>
 ) {
-	return conditionalRegistration([
-		requireHasModifiedUnifiedConfig(Config.enabled, language.id),
-		requireSomeCapability(client, ClientCapability.Semantic),
-	], () => {
-		return vscode.languages.registerCodeLensProvider(selector.semantic,
-			new TypeScriptReferencesCodeLensProvider(client, cachedResponse));
-	});
+	return conditionalRegistration(
+		[requireHasModifiedUnifiedConfig(Config.enabled, language.id), requireSomeCapability(client, ClientCapability.Semantic)],
+		() => {
+			return vscode.languages.registerCodeLensProvider(selector.semantic, new TypeScriptReferencesCodeLensProvider(client, cachedResponse));
+		}
+	);
 }

@@ -22,15 +22,32 @@ import { ChatElicitationRequestPart } from '../../chat/common/model/chatProgress
 import { ChatQuestionCarouselData } from '../../chat/common/model/chatProgressTypes/chatQuestionCarouselData.js';
 import { ChatModel } from '../../chat/common/model/chatModel.js';
 import { ElicitationState, IChatQuestion, IChatQuestionAnswers, IChatQuestionValidation, IChatService } from '../../chat/common/chatService/chatService.js';
-import { ElicitationKind, ElicitResult, IFormModeElicitResult, IMcpElicitationService, IMcpServer, IMcpToolCallContext, IUrlModeElicitResult, McpConnectionState, MpcResponseError } from '../common/mcpTypes.js';
+import {
+	ElicitationKind,
+	ElicitResult,
+	IFormModeElicitResult,
+	IMcpElicitationService,
+	IMcpServer,
+	IMcpToolCallContext,
+	IUrlModeElicitResult,
+	McpConnectionState,
+	MpcResponseError
+} from '../common/mcpTypes.js';
 import { mcpServerToSourceData } from '../common/mcpTypesUtils.js';
 import { MCP } from '../common/modelContextProtocol.js';
 
-const noneItem: IQuickPickItem = { id: undefined, label: localize('mcp.elicit.enum.none', 'None'), description: localize('mcp.elicit.enum.none.description', 'No selection'), alwaysShow: true };
+const noneItem: IQuickPickItem = {
+	id: undefined,
+	label: localize('mcp.elicit.enum.none', 'None'),
+	description: localize('mcp.elicit.enum.none.description', 'No selection'),
+	alwaysShow: true
+};
 
 type Pre20251125ElicitationParams = Omit<MCP.ElicitRequestFormParams, 'mode'> & { mode?: undefined };
 
-function isFormElicitation(params: MCP.ElicitRequest['params'] | Pre20251125ElicitationParams): params is (MCP.ElicitRequestFormParams | Pre20251125ElicitationParams) {
+function isFormElicitation(
+	params: MCP.ElicitRequest['params'] | Pre20251125ElicitationParams
+): params is MCP.ElicitRequestFormParams | Pre20251125ElicitationParams {
 	return params.mode === 'form' || (params.mode === undefined && !!(params as Pre20251125ElicitationParams).requestedSchema);
 }
 
@@ -70,10 +87,15 @@ export class McpElicitationService implements IMcpElicitationService {
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
 		@IChatService private readonly _chatService: IChatService,
-		@IOpenerService private readonly _openerService: IOpenerService,
-	) { }
+		@IOpenerService private readonly _openerService: IOpenerService
+	) {}
 
-	public elicit(server: IMcpServer, context: IMcpToolCallContext | undefined, elicitation: MCP.ElicitRequest['params'], token: CancellationToken): Promise<ElicitResult> {
+	public elicit(
+		server: IMcpServer,
+		context: IMcpToolCallContext | undefined,
+		elicitation: MCP.ElicitRequest['params'],
+		token: CancellationToken
+	): Promise<ElicitResult> {
 		if (typeof elicitation?.message !== 'string') {
 			return Promise.reject(new MpcResponseError('Elicitation message must be a string', MCP.INVALID_PARAMS, undefined));
 		}
@@ -88,12 +110,17 @@ export class McpElicitationService implements IMcpElicitationService {
 		}
 	}
 
-	private async _elicitForm(server: IMcpServer, context: IMcpToolCallContext | undefined, elicitation: MCP.ElicitRequestFormParams | Pre20251125ElicitationParams, token: CancellationToken): Promise<IFormModeElicitResult> {
+	private async _elicitForm(
+		server: IMcpServer,
+		context: IMcpToolCallContext | undefined,
+		elicitation: MCP.ElicitRequestFormParams | Pre20251125ElicitationParams,
+		token: CancellationToken
+	): Promise<IFormModeElicitResult> {
 		if (token.isCancellationRequested) {
 			return {
 				kind: ElicitationKind.Form,
 				value: { action: 'cancel' },
-				dispose: () => { },
+				dispose: () => {}
 			};
 		}
 
@@ -106,11 +133,11 @@ export class McpElicitationService implements IMcpElicitationService {
 					const { questions, idToPropertyMap } = this._convertSchemaToQuestions(elicitation);
 					if (questions.length === 0) {
 						const part = new ChatElicitationRequestPart(
-							localize('mcp.elicit.form.title', "Confirmation Required"),
+							localize('mcp.elicit.form.title', 'Confirmation Required'),
 							new MarkdownString(elicitation.message),
-							localize('msg.subtitle', "{0} (MCP Server)", server.definition.label),
-							localize('mcp.elicit.accept', "Accept"),
-							localize('mcp.elicit.decline', "Decline"),
+							localize('msg.subtitle', '{0} (MCP Server)', server.definition.label),
+							localize('mcp.elicit.accept', 'Accept'),
+							localize('mcp.elicit.decline', 'Decline'),
 							async () => {
 								if (token.isCancellationRequested) {
 									return ElicitationState.Rejected;
@@ -122,12 +149,14 @@ export class McpElicitationService implements IMcpElicitationService {
 								resolve({ action: 'decline' });
 								return ElicitationState.Rejected;
 							},
-							mcpServerToSourceData(server),
+							mcpServerToSourceData(server)
 						);
-						store.add(token.onCancellationRequested(() => {
-							part.hide();
-							resolve({ action: 'cancel' });
-						}));
+						store.add(
+							token.onCancellationRequested(() => {
+								part.hide();
+								resolve({ action: 'cancel' });
+							})
+						);
 						chatModel.acceptResponseProgress(request, part);
 						return;
 					}
@@ -139,24 +168,22 @@ export class McpElicitationService implements IMcpElicitationService {
 						/* data */ undefined,
 						/* isUsed */ undefined,
 						/* message */ new MarkdownString(elicitation.message),
-						/* source */ mcpServerToSourceData(server),
+						/* source */ mcpServerToSourceData(server)
 					);
 
 					chatModel.acceptResponseProgress(request, carousel);
 
-					store.add(token.onCancellationRequested(() => {
-						carousel.completion.complete({ answers: undefined });
-					}));
+					store.add(
+						token.onCancellationRequested(() => {
+							carousel.completion.complete({ answers: undefined });
+						})
+					);
 
 					carousel.completion.p.then(result => {
 						if (!result.answers) {
 							resolve({ action: 'cancel' });
 						} else {
-							const content = this._convertCarouselAnswersToElicitResult(
-								result.answers,
-								idToPropertyMap,
-								elicitation.requestedSchema.properties,
-							);
+							const content = this._convertCarouselAnswersToElicitResult(result.answers, idToPropertyMap, elicitation.requestedSchema.properties);
 							resolve({ action: 'accept', content });
 						}
 					});
@@ -170,37 +197,55 @@ export class McpElicitationService implements IMcpElicitationService {
 				source: localize('mcp.elicit.source', 'MCP Server ({0})', server.definition.label),
 				severity: Severity.Info,
 				actions: {
-					primary: [store.add(new Action('mcp.elicit.give', localize('mcp.elicit.give', 'Respond'), undefined, true, () => resolve(this._doElicitForm(elicitation, token))))],
-					secondary: [store.add(new Action('mcp.elicit.cancel', localize('mcp.elicit.cancel', 'Cancel'), undefined, true, () => resolve({ action: 'decline' })))],
+					primary: [
+						store.add(
+							new Action('mcp.elicit.give', localize('mcp.elicit.give', 'Respond'), undefined, true, () =>
+								resolve(this._doElicitForm(elicitation, token))
+							)
+						)
+					],
+					secondary: [
+						store.add(
+							new Action('mcp.elicit.cancel', localize('mcp.elicit.cancel', 'Cancel'), undefined, true, () => resolve({ action: 'decline' }))
+						)
+					]
 				}
 			});
 			store.add(handle.onDidClose(() => resolve({ action: 'cancel' })));
 			store.add(token.onCancellationRequested(() => resolve({ action: 'cancel' })));
-
 		}).finally(() => store.dispose());
 
-		return { kind: ElicitationKind.Form, value, dispose: () => { } };
+		return { kind: ElicitationKind.Form, value, dispose: () => {} };
 	}
 
-	private async _elicitUrl(server: IMcpServer, context: IMcpToolCallContext | undefined, elicitation: MCP.ElicitRequestURLParams, token: CancellationToken): Promise<IUrlModeElicitResult> {
+	private async _elicitUrl(
+		server: IMcpServer,
+		context: IMcpToolCallContext | undefined,
+		elicitation: MCP.ElicitRequestURLParams,
+		token: CancellationToken
+	): Promise<IUrlModeElicitResult> {
 		const promiseStore = new DisposableStore();
 
 		// We create this ahead of time in case e.g. a user manually opens the URL beforehand
 		const completePromise = new Promise<void>((resolve, reject) => {
 			promiseStore.add(token.onCancellationRequested(() => reject(new CancellationError())));
-			promiseStore.add(autorun(reader => {
-				const cnx = server.connection.read(reader);
-				const handler = cnx?.handler.read(reader);
-				if (handler) {
-					reader.store.add(handler.onDidReceiveElicitationCompleteNotification(e => {
-						if (e.params.elicitationId === elicitation.elicitationId) {
-							resolve();
-						}
-					}));
-				} else if (!McpConnectionState.isRunning(server.connectionState.read(reader))) {
-					reject(new CancellationError());
-				}
-			}));
+			promiseStore.add(
+				autorun(reader => {
+					const cnx = server.connection.read(reader);
+					const handler = cnx?.handler.read(reader);
+					if (handler) {
+						reader.store.add(
+							handler.onDidReceiveElicitationCompleteNotification(e => {
+								if (e.params.elicitationId === elicitation.elicitationId) {
+									resolve();
+								}
+							})
+						);
+					} else if (!McpConnectionState.isRunning(server.connectionState.read(reader))) {
+						reject(new CancellationError());
+					}
+				})
+			);
 		}).finally(() => promiseStore.dispose());
 
 		const store = new DisposableStore();
@@ -211,10 +256,11 @@ export class McpElicitationService implements IMcpElicitationService {
 				if (request) {
 					const part = new ChatElicitationRequestPart(
 						localize('mcp.elicit.url.title', 'Authorization Required'),
-						new MarkdownString().appendText(elicitation.message)
+						new MarkdownString()
+							.appendText(elicitation.message)
 							.appendMarkdown('\n\n' + localize('mcp.elicit.url.instruction', 'Open this URL?'))
 							.appendCodeblock('', elicitation.url),
-						localize('msg.subtitle', "{0} (MCP Server)", server.definition.label),
+						localize('msg.subtitle', '{0} (MCP Server)', server.definition.label),
 						localize('mcp.elicit.url.open', 'Open {0}', URI.parse(elicitation.url).authority),
 						localize('mcp.elicit.reject', 'Cancel'),
 						async () => {
@@ -227,7 +273,7 @@ export class McpElicitationService implements IMcpElicitationService {
 							resolve({ action: 'decline' });
 							return Promise.resolve(ElicitationState.Rejected);
 						},
-						mcpServerToSourceData(server),
+						mcpServerToSourceData(server)
 					);
 					chatModel.acceptResponseProgress(request, part);
 				}
@@ -237,8 +283,18 @@ export class McpElicitationService implements IMcpElicitationService {
 					source: localize('mcp.elicit.source', 'MCP Server ({0})', server.definition.label),
 					severity: Severity.Info,
 					actions: {
-						primary: [store.add(new Action('mcp.elicit.url.open2', localize('mcp.elicit.url.open2', 'Open URL'), undefined, true, () => resolve(this._doElicitUrl(elicitation, token))))],
-						secondary: [store.add(new Action('mcp.elicit.cancel', localize('mcp.elicit.cancel', 'Cancel'), undefined, true, () => resolve({ action: 'decline' })))],
+						primary: [
+							store.add(
+								new Action('mcp.elicit.url.open2', localize('mcp.elicit.url.open2', 'Open URL'), undefined, true, () =>
+									resolve(this._doElicitUrl(elicitation, token))
+								)
+							)
+						],
+						secondary: [
+							store.add(
+								new Action('mcp.elicit.cancel', localize('mcp.elicit.cancel', 'Cancel'), undefined, true, () => resolve({ action: 'decline' }))
+							)
+						]
 					}
 				});
 				store.add(handle.onDidClose(() => resolve({ action: 'cancel' })));
@@ -250,7 +306,7 @@ export class McpElicitationService implements IMcpElicitationService {
 			kind: ElicitationKind.URL,
 			value,
 			wait: completePromise,
-			dispose: () => promiseStore.dispose(),
+			dispose: () => promiseStore.dispose()
 		};
 	}
 
@@ -299,18 +355,44 @@ export class McpElicitationService implements IMcpElicitationService {
 
 				let result: { type: 'value'; value: string | number | boolean | undefined | string[] } | { type: 'back' } | { type: 'cancel' };
 				if (schema.type === 'boolean') {
-					result = await this._handleEnumField(quickPick, { enum: [{ const: 'true' }, { const: 'false' }], default: schema.default ? String(schema.default) : undefined }, isRequired, store, token);
-					if (result.type === 'value') { result.value = result.value === 'true' ? true : false; }
+					result = await this._handleEnumField(
+						quickPick,
+						{ enum: [{ const: 'true' }, { const: 'false' }], default: schema.default ? String(schema.default) : undefined },
+						isRequired,
+						store,
+						token
+					);
+					if (result.type === 'value') {
+						result.value = result.value === 'true' ? true : false;
+					}
 				} else if (isLegacyTitledEnumSchema(schema)) {
-					result = await this._handleEnumField(quickPick, { enum: schema.enum.map((v, i) => ({ const: v, title: schema.enumNames[i] })), default: schema.default }, isRequired, store, token);
+					result = await this._handleEnumField(
+						quickPick,
+						{ enum: schema.enum.map((v, i) => ({ const: v, title: schema.enumNames[i] })), default: schema.default },
+						isRequired,
+						store,
+						token
+					);
 				} else if (isUntitledEnumSchema(schema)) {
-					result = await this._handleEnumField(quickPick, { enum: schema.enum.map(v => ({ const: v })), default: schema.default }, isRequired, store, token);
+					result = await this._handleEnumField(
+						quickPick,
+						{ enum: schema.enum.map(v => ({ const: v })), default: schema.default },
+						isRequired,
+						store,
+						token
+					);
 				} else if (isTitledSingleEnumSchema(schema)) {
 					result = await this._handleEnumField(quickPick, { enum: schema.oneOf, default: schema.default }, isRequired, store, token);
 				} else if (isTitledMultiEnumSchema(schema)) {
 					result = await this._handleMultiEnumField(quickPick, { enum: schema.items.anyOf, default: schema.default }, isRequired, store, token);
 				} else if (isUntitledMultiEnumSchema(schema)) {
-					result = await this._handleMultiEnumField(quickPick, { enum: schema.items.enum.map(v => ({ const: v })), default: schema.default }, isRequired, store, token);
+					result = await this._handleMultiEnumField(
+						quickPick,
+						{ enum: schema.items.enum.map(v => ({ const: v })), default: schema.default },
+						isRequired,
+						store,
+						token
+					);
 				} else {
 					result = await this._handleInputField(quickPick, schema, isRequired, store, token);
 					if (result.type === 'value' && (schema.type === 'number' || schema.type === 'integer')) {
@@ -337,7 +419,7 @@ export class McpElicitationService implements IMcpElicitationService {
 
 			return {
 				action: 'accept',
-				content: results,
+				content: results
 			};
 		} finally {
 			store.dispose();
@@ -363,7 +445,7 @@ export class McpElicitationService implements IMcpElicitationService {
 		const items: IQuickPickItem[] = schema.enum.map(({ const: value, title }) => ({
 			id: value,
 			label: value,
-			description: title,
+			description: title
 		}));
 
 		if (!required) {
@@ -378,12 +460,14 @@ export class McpElicitationService implements IMcpElicitationService {
 
 		return new Promise<{ type: 'value'; value: string | undefined } | { type: 'back' } | { type: 'cancel' }>(resolve => {
 			store.add(token.onCancellationRequested(() => resolve({ type: 'cancel' })));
-			store.add(quickPick.onDidAccept(() => {
-				const selected = quickPick.selectedItems[0];
-				if (selected) {
-					resolve({ type: 'value', value: selected.id });
-				}
-			}));
+			store.add(
+				quickPick.onDidAccept(() => {
+					const selected = quickPick.selectedItems[0];
+					if (selected) {
+						resolve({ type: 'value', value: selected.id });
+					}
+				})
+			);
 			store.add(quickPick.onDidTriggerButton(() => resolve({ type: 'back' })));
 			store.add(quickPick.onDidHide(() => resolve({ type: 'cancel' })));
 
@@ -403,7 +487,7 @@ export class McpElicitationService implements IMcpElicitationService {
 			label: value,
 			description: title,
 			picked: !!schema.default?.includes(value),
-			pickable: true,
+			pickable: true
 		}));
 
 		if (!required) {
@@ -415,14 +499,16 @@ export class McpElicitationService implements IMcpElicitationService {
 
 		return new Promise<{ type: 'value'; value: string[] | undefined } | { type: 'back' } | { type: 'cancel' }>(resolve => {
 			store.add(token.onCancellationRequested(() => resolve({ type: 'cancel' })));
-			store.add(quickPick.onDidAccept(() => {
-				const selected = quickPick.selectedItems[0];
-				if (selected.id === undefined) {
-					resolve({ type: 'value', value: undefined });
-				} else {
-					resolve({ type: 'value', value: quickPick.selectedItems.map(i => i.id).filter(isDefined) });
-				}
-			}));
+			store.add(
+				quickPick.onDidAccept(() => {
+					const selected = quickPick.selectedItems[0];
+					if (selected.id === undefined) {
+						resolve({ type: 'value', value: undefined });
+					} else {
+						resolve({ type: 'value', value: quickPick.selectedItems.map(i => i.id).filter(isDefined) });
+					}
+				})
+			);
 			store.add(quickPick.onDidTriggerButton(() => resolve({ type: 'back' })));
 			store.add(quickPick.onDidHide(() => resolve({ type: 'cancel' })));
 
@@ -455,7 +541,6 @@ export class McpElicitationService implements IMcpElicitationService {
 				}
 			}
 
-
 			if (quickPick.validationMessage) {
 				quickPick.severity = Severity.Warning;
 			} else {
@@ -478,16 +563,18 @@ export class McpElicitationService implements IMcpElicitationService {
 
 			store.add(token.onCancellationRequested(() => resolve({ type: 'cancel' })));
 			store.add(quickPick.onDidChangeValue(updateItems));
-			store.add(quickPick.onDidAccept(() => {
-				const id = quickPick.selectedItems[0].id;
-				if (!id) {
-					resolve({ type: 'value', value: undefined });
-				} else if (id === '$default') {
-					resolve({ type: 'value', value: String(schema.default) });
-				} else if (!quickPick.validationMessage) {
-					resolve({ type: 'value', value: quickPick.value });
-				}
-			}));
+			store.add(
+				quickPick.onDidAccept(() => {
+					const id = quickPick.selectedItems[0].id;
+					if (!id) {
+						resolve({ type: 'value', value: undefined });
+					} else if (id === '$default') {
+						resolve({ type: 'value', value: String(schema.default) });
+					} else if (!quickPick.validationMessage) {
+						resolve({ type: 'value', value: quickPick.value });
+					}
+				})
+			);
 			store.add(quickPick.onDidTriggerButton(() => resolve({ type: 'back' })));
 			store.add(quickPick.onDidHide(() => resolve({ type: 'cancel' })));
 
@@ -577,7 +664,10 @@ export class McpElicitationService implements IMcpElicitationService {
 	 * Converts an MCP elicitation schema into IChatQuestion[] for the carousel UI.
 	 * Returns the questions and a map from question ID to schema property name.
 	 */
-	private _convertSchemaToQuestions(elicitation: MCP.ElicitRequestFormParams | Pre20251125ElicitationParams): { questions: IChatQuestion[]; idToPropertyMap: Map<string, string> } {
+	private _convertSchemaToQuestions(elicitation: MCP.ElicitRequestFormParams | Pre20251125ElicitationParams): {
+		questions: IChatQuestion[];
+		idToPropertyMap: Map<string, string>;
+	} {
 		const properties = Object.entries(elicitation.requestedSchema.properties);
 		const requiredFields = new Set(elicitation.requestedSchema.required || []);
 		const questions: IChatQuestion[] = [];
@@ -601,9 +691,9 @@ export class McpElicitationService implements IMcpElicitationService {
 					allowFreeformInput: false,
 					options: [
 						{ id: 'true', label: localize('mcp.elicit.true', 'True'), value: 'true' },
-						{ id: 'false', label: localize('mcp.elicit.false', 'False'), value: 'false' },
+						{ id: 'false', label: localize('mcp.elicit.false', 'False'), value: 'false' }
 					],
-					defaultValue: schema.default !== undefined ? String(schema.default) : undefined,
+					defaultValue: schema.default !== undefined ? String(schema.default) : undefined
 				});
 			} else if (isLegacyTitledEnumSchema(schema)) {
 				questions.push({
@@ -616,9 +706,9 @@ export class McpElicitationService implements IMcpElicitationService {
 					options: schema.enum.map((v, i) => ({
 						id: v,
 						label: schema.enumNames[i] ? `${v} - ${schema.enumNames[i]}` : v,
-						value: v,
+						value: v
 					})),
-					defaultValue: schema.default,
+					defaultValue: schema.default
 				});
 			} else if (isTitledSingleEnumSchema(schema)) {
 				questions.push({
@@ -631,9 +721,9 @@ export class McpElicitationService implements IMcpElicitationService {
 					options: schema.oneOf.map(({ const: value, title: optTitle }) => ({
 						id: value,
 						label: optTitle ? `${value} - ${optTitle}` : value,
-						value,
+						value
 					})),
-					defaultValue: schema.default,
+					defaultValue: schema.default
 				});
 			} else if (isUntitledEnumSchema(schema)) {
 				questions.push({
@@ -644,7 +734,7 @@ export class McpElicitationService implements IMcpElicitationService {
 					required: isRequired,
 					allowFreeformInput: false,
 					options: schema.enum.map(v => ({ id: v, label: v, value: v })),
-					defaultValue: schema.default,
+					defaultValue: schema.default
 				});
 			} else if (isTitledMultiEnumSchema(schema)) {
 				questions.push({
@@ -657,9 +747,9 @@ export class McpElicitationService implements IMcpElicitationService {
 					options: schema.items.anyOf.map(({ const: value, title: optTitle }) => ({
 						id: value,
 						label: optTitle ? `${value} - ${optTitle}` : value,
-						value,
+						value
 					})),
-					defaultValue: schema.default,
+					defaultValue: schema.default
 				});
 			} else if (isUntitledMultiEnumSchema(schema)) {
 				questions.push({
@@ -670,19 +760,31 @@ export class McpElicitationService implements IMcpElicitationService {
 					required: isRequired,
 					allowFreeformInput: false,
 					options: schema.items.enum.map(v => ({ id: v, label: v, value: v })),
-					defaultValue: schema.default,
+					defaultValue: schema.default
 				});
 			} else {
 				// String, number, integer → text input with validation
 				const validation: IChatQuestionValidation = {};
 				if (schema.type === 'string') {
-					if (schema.minLength !== undefined) { validation.minLength = schema.minLength; }
-					if (schema.maxLength !== undefined) { validation.maxLength = schema.maxLength; }
-					if (schema.format) { validation.format = schema.format; }
+					if (schema.minLength !== undefined) {
+						validation.minLength = schema.minLength;
+					}
+					if (schema.maxLength !== undefined) {
+						validation.maxLength = schema.maxLength;
+					}
+					if (schema.format) {
+						validation.format = schema.format;
+					}
 				} else if (schema.type === 'number' || schema.type === 'integer') {
-					if (schema.minimum !== undefined) { validation.minimum = schema.minimum; }
-					if (schema.maximum !== undefined) { validation.maximum = schema.maximum; }
-					if (schema.type === 'integer') { validation.isInteger = true; }
+					if (schema.minimum !== undefined) {
+						validation.minimum = schema.minimum;
+					}
+					if (schema.maximum !== undefined) {
+						validation.maximum = schema.maximum;
+					}
+					if (schema.type === 'integer') {
+						validation.isInteger = true;
+					}
 				}
 
 				questions.push({
@@ -692,7 +794,7 @@ export class McpElicitationService implements IMcpElicitationService {
 					description,
 					required: isRequired,
 					defaultValue: schema.default !== undefined ? String(schema.default) : undefined,
-					validation: Object.keys(validation).length > 0 ? validation : undefined,
+					validation: Object.keys(validation).length > 0 ? validation : undefined
 				});
 			}
 		}
@@ -708,7 +810,7 @@ export class McpElicitationService implements IMcpElicitationService {
 	private _convertCarouselAnswersToElicitResult(
 		answers: IChatQuestionAnswers,
 		idToPropertyMap: Map<string, string>,
-		schemaProperties: Record<string, MCP.PrimitiveSchemaDefinition>,
+		schemaProperties: Record<string, MCP.PrimitiveSchemaDefinition>
 	): Record<string, string | number | boolean | string[]> {
 		const content: Record<string, string | number | boolean | string[]> = {};
 

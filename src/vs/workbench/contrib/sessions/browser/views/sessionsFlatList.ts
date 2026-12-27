@@ -3,9 +3,27 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SessionItemStatusContext, SessionItemIsAutomationContext, SessionItemIsInSessionsListContext, SessionsGrouping, SessionListItem, isSessionItem } from './sessionsListCommon.js';
+import {
+	SessionItemStatusContext,
+	SessionItemIsAutomationContext,
+	SessionItemIsInSessionsListContext,
+	SessionsGrouping,
+	SessionListItem,
+	isSessionItem
+} from './sessionsListCommon.js';
 import { isAutomationSession } from './sessionsListHelpers.js';
-import { SessionContextKeyProvider, DEFAULT_APPROVAL_ROW_MAX_LINES, ISessionRowConfig, SessionsTreeDelegate, SessionItemActionRunner, IApprovedSession, ISessionCIFixModel, SessionItemRenderer, logDefaultSettingExperimentTrigger, SessionsAccessibilityProvider } from './sessionsListRenderers.js';
+import {
+	SessionContextKeyProvider,
+	DEFAULT_APPROVAL_ROW_MAX_LINES,
+	ISessionRowConfig,
+	SessionsTreeDelegate,
+	SessionItemActionRunner,
+	IApprovedSession,
+	ISessionCIFixModel,
+	SessionItemRenderer,
+	logDefaultSettingExperimentTrigger,
+	SessionsAccessibilityProvider
+} from './sessionsListRenderers.js';
 import * as DOM from '../../../../../base/browser/dom.js';
 import { $ } from '../../../../../base/browser/dom.js';
 import { IListStyles } from '../../../../../base/browser/ui/list/listWidget.js';
@@ -18,8 +36,21 @@ import { IObservable, IReader, autorun } from '../../../../../base/common/observ
 import { URI } from '../../../../../base/common/uri.js';
 import { MenuId, IMenuService } from '../../../../../platform/actions/common/actions.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { SessionProviderIdContext, SessionSupportsDeleteContext, SessionSupportsMultipleChatsContext, SessionSupportsRenameContext, SessionTypeContext, IsQuickChatSessionContext, SessionIsArchivedContext, SessionIsReadContext } from '../../common/contextkeys.js';
-import { ExternalSessionApplicationBadgeMode, SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING, SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING } from '../../common/sessionConfig.js';
+import {
+	SessionProviderIdContext,
+	SessionSupportsDeleteContext,
+	SessionSupportsMultipleChatsContext,
+	SessionSupportsRenameContext,
+	SessionTypeContext,
+	IsQuickChatSessionContext,
+	SessionIsArchivedContext,
+	SessionIsReadContext
+} from '../../common/contextkeys.js';
+import {
+	ExternalSessionApplicationBadgeMode,
+	SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING,
+	SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING
+} from '../../common/sessionConfig.js';
 import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
@@ -112,7 +143,6 @@ export interface ISessionsFlatListOptions {
  * (e.g. the titlebar "N blocked" hover).
  */
 export class SessionsFlatList extends Disposable {
-
 	private static readonly ROW_HEIGHT = 54;
 
 	private readonly _onDidChangeContentHeight = this._register(new Emitter<void>());
@@ -138,7 +168,7 @@ export class SessionsFlatList extends Disposable {
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -159,12 +189,18 @@ export class SessionsFlatList extends Disposable {
 			// only place an approval on any of its chats can surface.
 			aggregateChatApprovals: true,
 			ciFixModel: this.options.ciFixModel,
-			externalApplicationBadgeMode: observableConfigValue(SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING, ExternalSessionApplicationBadgeMode.Off, configurationService),
+			externalApplicationBadgeMode: observableConfigValue(
+				SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING,
+				ExternalSessionApplicationBadgeMode.Off,
+				configurationService
+			),
 			externalApplicationBadgeShowFrom: observableConfigValue(SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING, false, configurationService),
-			reportExternalApplicationBadgeModeExperimentTrigger: () => logDefaultSettingExperimentTrigger(configurationService, telemetryService, SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING),
-			reportExternalApplicationBadgeShowFromExperimentTrigger: () => logDefaultSettingExperimentTrigger(configurationService, telemetryService, SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING),
+			reportExternalApplicationBadgeModeExperimentTrigger: () =>
+				logDefaultSettingExperimentTrigger(configurationService, telemetryService, SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SETTING),
+			reportExternalApplicationBadgeShowFromExperimentTrigger: () =>
+				logDefaultSettingExperimentTrigger(configurationService, telemetryService, SESSIONS_LIST_EXTERNAL_APPLICATION_BADGE_SHOW_FROM_SETTING),
 			showMetadataWhileActive: this.options.showMetadataWhileActive,
-			getCompletedStatusMessage: this.options.getCompletedStatusMessage,
+			getCompletedStatusMessage: this.options.getCompletedStatusMessage
 		};
 
 		const sessionRenderer = instantiationService.createInstance(SessionItemRenderer, rowConfig, {
@@ -181,61 +217,72 @@ export class SessionsFlatList extends Disposable {
 			onDidRenderElement: (session, element, disposables) => {
 				this.renderedSessions.set(session, element);
 				disposables.add(toDisposable(() => this.renderedSessions.delete(session)));
-			},
+			}
 		});
 
 		this._delegate = new SessionsTreeDelegate(rowConfig);
 
-		this.tree = this._register(instantiationService.createInstance(
-			WorkbenchObjectTree<SessionListItem, FuzzyScore>,
-			'SessionsFlatList',
-			listRoot,
-			this._delegate,
-			[sessionRenderer],
-			{
-				accessibilityProvider: instantiationService.createInstance(SessionsAccessibilityProvider, rowConfig, undefined, undefined),
-				identityProvider: {
-					getId: (element: SessionListItem) => (element as ISession).resource.toString(),
-				},
-				horizontalScrolling: false,
-				alwaysConsumeMouseWheel: this.options.alwaysConsumeMouseWheel ?? true,
-				multipleSelectionSupport: false,
-				indent: 0,
-				overrideStyles: this.options.overrideStyles,
-				renderIndentGuides: RenderIndentGuides.None,
-				twistieAdditionalCssClass: () => 'force-no-twistie',
-			}
-		));
+		this.tree = this._register(
+			instantiationService.createInstance(
+				WorkbenchObjectTree<SessionListItem, FuzzyScore>,
+				'SessionsFlatList',
+				listRoot,
+				this._delegate,
+				[sessionRenderer],
+				{
+					accessibilityProvider: instantiationService.createInstance(SessionsAccessibilityProvider, rowConfig, undefined, undefined),
+					identityProvider: {
+						getId: (element: SessionListItem) => (element as ISession).resource.toString()
+					},
+					horizontalScrolling: false,
+					alwaysConsumeMouseWheel: this.options.alwaysConsumeMouseWheel ?? true,
+					multipleSelectionSupport: false,
+					indent: 0,
+					overrideStyles: this.options.overrideStyles,
+					renderIndentGuides: RenderIndentGuides.None,
+					twistieAdditionalCssClass: () => 'force-no-twistie'
+				}
+			)
+		);
 		if (this.options.activeSession) {
 			const activeSession = this.options.activeSession;
-			this._register(autorun(reader => {
-				activeSession.read(reader);
-				this._syncActiveSessionSelection();
-			}));
+			this._register(
+				autorun(reader => {
+					activeSession.read(reader);
+					this._syncActiveSessionSelection();
+				})
+			);
 		}
 
-		this._register(this.tree.onDidOpen(e => {
-			const element = e.element;
-			if (!element || !isSessionItem(element)) {
-				return;
-			}
-			if (this.options.markSessionReadOnOpen !== false && getMainWindowHost(this._sessionHostService).session.get()?.sessionId !== element.sessionId) {
-				this._sessionsManagementService.markRead(element);
-			}
-			const isLeftClick = DOM.isMouseEvent(e.browserEvent) && e.browserEvent.button === 0;
-			const preserveFocus = isLeftClick ? false : (e.editorOptions.preserveFocus ?? false);
-			this.options.onSessionOpen(element.resource, preserveFocus, e.sideBySide);
-		}));
+		this._register(
+			this.tree.onDidOpen(e => {
+				const element = e.element;
+				if (!element || !isSessionItem(element)) {
+					return;
+				}
+				if (
+					this.options.markSessionReadOnOpen !== false &&
+					getMainWindowHost(this._sessionHostService).session.get()?.sessionId !== element.sessionId
+				) {
+					this._sessionsManagementService.markRead(element);
+				}
+				const isLeftClick = DOM.isMouseEvent(e.browserEvent) && e.browserEvent.button === 0;
+				const preserveFocus = isLeftClick ? false : (e.editorOptions.preserveFocus ?? false);
+				this.options.onSessionOpen(element.resource, preserveFocus, e.sideBySide);
+			})
+		);
 		if (this.options.contextMenuId) {
 			this._register(this.tree.onContextMenu(e => this.onContextMenu(e)));
 		}
 
-		this._register(sessionRenderer.onDidChangeItemHeight(session => {
-			if (this.tree.hasElement(session)) {
-				this.tree.updateElementHeight(session, this._delegate.getHeight(session));
-				this._onDidChangeContentHeight.fire();
-			}
-		}));
+		this._register(
+			sessionRenderer.onDidChangeItemHeight(session => {
+				if (this.tree.hasElement(session)) {
+					this.tree.updateElementHeight(session, this._delegate.getHeight(session));
+					this._onDidChangeContentHeight.fire();
+				}
+			})
+		);
 
 		this._register(sessionRenderer.onDidApproveSession(approved => this._onDidApproveSession.fire(approved)));
 	}
@@ -259,7 +306,7 @@ export class SessionsFlatList extends Disposable {
 			[SessionItemStatusContext.key, session.status.get()],
 			[SessionItemIsAutomationContext.key, isAutomationSession(session)],
 			[SessionItemIsInSessionsListContext.key, this._sessionsListModelService.isSessionListed(session)],
-			...(this.options.getAdditionalContextKeys?.(session, undefined) ?? []),
+			...(this.options.getAdditionalContextKeys?.(session, undefined) ?? [])
 		]);
 		const menu = disposables.add(this.menuService.createMenu(this.options.contextMenuId, contextKeyService));
 		const actions = Separator.join(...menu.getActions({ shouldForwardArgs: true }).map(([, groupActions]) => groupActions));
@@ -275,13 +322,16 @@ export class SessionsFlatList extends Disposable {
 			getAnchor: () => e.anchor,
 			getKeyBinding: action => this.keybindingService.lookupKeybinding(action.id, contextKeyService, true) ?? undefined,
 			actionRunner,
-			onHide: () => disposables.dispose(),
+			onHide: () => disposables.dispose()
 		});
 	}
 
 	setSessions(sessions: readonly ISession[]): void {
 		this._sessions = sessions;
-		this.tree.setChildren(null, sessions.map(session => ({ element: session })));
+		this.tree.setChildren(
+			null,
+			sessions.map(session => ({ element: session }))
+		);
 		this._syncActiveSessionSelection();
 	}
 

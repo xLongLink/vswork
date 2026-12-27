@@ -29,7 +29,18 @@ import { defaultButtonStyles } from '../../../../../../../platform/theme/browser
 import { IChatService } from '../../../../common/chatService/chatService.js';
 import { IChatModel } from '../../../../common/model/chatModel.js';
 import { isResponseVM } from '../../../../common/model/chatViewModel.js';
-import { IWorkPresentation, IWorkPresentationAction, IWorkPresentationMedia, IWorkPresentationVariant, parseWorkPresentation, parseWorkPresentationDecisionsMessage, toWorkPresentationDecisionsMessage, WORK_PRESENTATION_LANGUAGE_ID, WorkPresentationKind, WorkPresentationMediaType } from '../../../../../../../platform/agentHost/common/workPresentation.js';
+import {
+	IWorkPresentation,
+	IWorkPresentationAction,
+	IWorkPresentationMedia,
+	IWorkPresentationVariant,
+	parseWorkPresentation,
+	parseWorkPresentationDecisionsMessage,
+	toWorkPresentationDecisionsMessage,
+	WORK_PRESENTATION_LANGUAGE_ID,
+	WorkPresentationKind,
+	WorkPresentationMediaType
+} from '../../../../../../../platform/agentHost/common/workPresentation.js';
 import { IChatWidgetService } from '../../../chat.js';
 import { IDisposableReference } from '../chatCollections.js';
 import { EditorPool } from '../chatContentCodePools.js';
@@ -38,7 +49,15 @@ import { IChatOutputPartStateCache } from '../chatOutputPartStateCache.js';
 import { IChatWorkPresentationPart, IChatWorkPresentationRenderer } from '../chatWorkPresentation.js';
 import { CodeBlockPart, ICodeBlockData } from '../codeBlockPart.js';
 import { WorkPresentationAnnotator } from './chatWorkPresentationAnnotator.js';
-import { formatWorkPresentationTime, getWorkPresentationMediaLabel, IWorkPresentationAnnotationSource, IWorkPresentationFrame, IWorkPresentationTimelineComment, WorkPresentationMediaLoader, WorkPresentationMediaView } from './chatWorkPresentationMedia.js';
+import {
+	formatWorkPresentationTime,
+	getWorkPresentationMediaLabel,
+	IWorkPresentationAnnotationSource,
+	IWorkPresentationFrame,
+	IWorkPresentationTimelineComment,
+	WorkPresentationMediaLoader,
+	WorkPresentationMediaView
+} from './chatWorkPresentationMedia.js';
 import './media/chatWorkPresentation.css';
 
 type WorkPresentationLayout = 'card' | 'compare';
@@ -64,21 +83,30 @@ const pendingOpenItemChoices = new LRUCache<string, readonly (number | undefined
 
 function getKindPresentation(kind: WorkPresentationKind): { readonly icon: ThemeIcon; readonly label: string } {
 	switch (kind) {
-		case 'fix': return { icon: Codicon.bug, label: localize('chat.workPresentation.kind.fix', "Bug Fix") };
-		case 'feature': return { icon: Codicon.sparkle, label: localize('chat.workPresentation.kind.feature', "Feature") };
-		case 'performance': return { icon: Codicon.dashboard, label: localize('chat.workPresentation.kind.performance', "Performance") };
-		case 'refactor': return { icon: Codicon.tools, label: localize('chat.workPresentation.kind.refactor', "Refactor") };
-		case 'investigation': return { icon: Codicon.search, label: localize('chat.workPresentation.kind.investigation', "Investigation") };
-		case 'variants': return { icon: Codicon.versions, label: localize('chat.workPresentation.kind.variants', "Options") };
-		default: return { icon: Codicon.info, label: localize('chat.workPresentation.kind.other', "Result") };
+		case 'fix':
+			return { icon: Codicon.bug, label: localize('chat.workPresentation.kind.fix', 'Bug Fix') };
+		case 'feature':
+			return { icon: Codicon.sparkle, label: localize('chat.workPresentation.kind.feature', 'Feature') };
+		case 'performance':
+			return { icon: Codicon.dashboard, label: localize('chat.workPresentation.kind.performance', 'Performance') };
+		case 'refactor':
+			return { icon: Codicon.tools, label: localize('chat.workPresentation.kind.refactor', 'Refactor') };
+		case 'investigation':
+			return { icon: Codicon.search, label: localize('chat.workPresentation.kind.investigation', 'Investigation') };
+		case 'variants':
+			return { icon: Codicon.versions, label: localize('chat.workPresentation.kind.variants', 'Options') };
+		default:
+			return { icon: Codicon.info, label: localize('chat.workPresentation.kind.other', 'Result') };
 	}
 }
 
 function getVariantAction(variant: IWorkPresentationVariant): IWorkPresentationAction {
-	return variant.action ?? {
-		label: localize('chat.workPresentation.useVariant', "Use {0}", variant.id),
-		prompt: `Go with variant ${variant.id} (${variant.title}).`,
-	};
+	return (
+		variant.action ?? {
+			label: localize('chat.workPresentation.useVariant', 'Use {0}', variant.id),
+			prompt: `Go with variant ${variant.id} (${variant.title}).`
+		}
+	);
 }
 
 /** The actions a user can choose: one per variant, then the presentation's own. */
@@ -88,10 +116,14 @@ function getActions(presentation: IWorkPresentation): readonly IWorkPresentation
 
 function getMediaTypeName(type: WorkPresentationMediaType): string {
 	switch (type) {
-		case 'image': return localize('chat.workPresentation.type.image', "image");
-		case 'video': return localize('chat.workPresentation.type.video', "video");
-		case 'mermaid': return localize('chat.workPresentation.type.mermaid', "diagram");
-		case 'html': return localize('chat.workPresentation.type.html', "report");
+		case 'image':
+			return localize('chat.workPresentation.type.image', 'image');
+		case 'video':
+			return localize('chat.workPresentation.type.video', 'video');
+		case 'mermaid':
+			return localize('chat.workPresentation.type.mermaid', 'diagram');
+		case 'html':
+			return localize('chat.workPresentation.type.html', 'report');
 	}
 }
 
@@ -103,44 +135,66 @@ function describeWorkPresentation(presentation: IWorkPresentation): string {
 			lines.push(heading, ...items.map(item => `- ${item}`));
 		}
 	};
-	const describeMedia = (media: IWorkPresentationMedia) => media.caption
-		? localize('chat.workPresentation.describe.mediaWithCaption', "{0} ({1}): {2}", getWorkPresentationMediaLabel(media), getMediaTypeName(media.type), media.caption)
-		: localize('chat.workPresentation.describe.media', "{0} ({1})", getWorkPresentationMediaLabel(media), getMediaTypeName(media.type));
+	const describeMedia = (media: IWorkPresentationMedia) =>
+		media.caption
+			? localize(
+					'chat.workPresentation.describe.mediaWithCaption',
+					'{0} ({1}): {2}',
+					getWorkPresentationMediaLabel(media),
+					getMediaTypeName(media.type),
+					media.caption
+				)
+			: localize('chat.workPresentation.describe.media', '{0} ({1})', getWorkPresentationMediaLabel(media), getMediaTypeName(media.type));
 	if (presentation.issue) {
-		lines.push(presentation.issue.url
-			? localize('chat.workPresentation.describe.issueWithUrl', "Issue: {0} ({1})", presentation.issue.label, presentation.issue.url)
-			: localize('chat.workPresentation.describe.issue', "Issue: {0}", presentation.issue.label));
+		lines.push(
+			presentation.issue.url
+				? localize('chat.workPresentation.describe.issueWithUrl', 'Issue: {0} ({1})', presentation.issue.label, presentation.issue.url)
+				: localize('chat.workPresentation.describe.issue', 'Issue: {0}', presentation.issue.label)
+		);
 	}
 	if (presentation.problem) {
-		lines.push(localize('chat.workPresentation.describe.problem', "Problem: {0}", presentation.problem));
+		lines.push(localize('chat.workPresentation.describe.problem', 'Problem: {0}', presentation.problem));
 	}
-	lines.push(presentation.kind === 'investigation'
-		? localize('chat.workPresentation.describe.finding', "Finding: {0}", presentation.solution)
-		: localize('chat.workPresentation.describe.change', "Change: {0}", presentation.solution));
-	list(localize('chat.workPresentation.describe.changes', "What changed:"), presentation.changes);
-	list(localize('chat.workPresentation.describe.visuals', "Visuals:"), presentation.media.map(describeMedia));
-	list(localize('chat.workPresentation.describe.metrics', "Metrics:"), presentation.metrics.map(metric => {
-		const value = metric.before
-			? localize('chat.workPresentation.describe.metricChange', "{0}: {1} to {2}", metric.label, metric.before, metric.after)
-			: localize('chat.workPresentation.describe.metric', "{0}: {1}", metric.label, metric.after);
-		return metric.tone === 'positive' ? localize('chat.workPresentation.describe.metricBetter', "{0} (better)", value)
-			: metric.tone === 'negative' ? localize('chat.workPresentation.describe.metricWorse', "{0} (worse)", value)
-				: value;
-	}));
+	lines.push(
+		presentation.kind === 'investigation'
+			? localize('chat.workPresentation.describe.finding', 'Finding: {0}', presentation.solution)
+			: localize('chat.workPresentation.describe.change', 'Change: {0}', presentation.solution)
+	);
+	list(localize('chat.workPresentation.describe.changes', 'What changed:'), presentation.changes);
+	list(localize('chat.workPresentation.describe.visuals', 'Visuals:'), presentation.media.map(describeMedia));
+	list(
+		localize('chat.workPresentation.describe.metrics', 'Metrics:'),
+		presentation.metrics.map(metric => {
+			const value = metric.before
+				? localize('chat.workPresentation.describe.metricChange', '{0}: {1} to {2}', metric.label, metric.before, metric.after)
+				: localize('chat.workPresentation.describe.metric', '{0}: {1}', metric.label, metric.after);
+			return metric.tone === 'positive'
+				? localize('chat.workPresentation.describe.metricBetter', '{0} (better)', value)
+				: metric.tone === 'negative'
+					? localize('chat.workPresentation.describe.metricWorse', '{0} (worse)', value)
+					: value;
+		})
+	);
 	for (const variant of presentation.variants) {
-		const heading = localize('chat.workPresentation.variantLabel', "Option {0}: {1}", variant.id, variant.title);
-		lines.push(variant.summary ? localize('chat.workPresentation.describe.variantSummary', "{0}. {1}", heading, variant.summary) : heading, ...variant.media.map(media => `- ${describeMedia(media)}`));
+		const heading = localize('chat.workPresentation.variantLabel', 'Option {0}: {1}', variant.id, variant.title);
+		lines.push(
+			variant.summary ? localize('chat.workPresentation.describe.variantSummary', '{0}. {1}', heading, variant.summary) : heading,
+			...variant.media.map(media => `- ${describeMedia(media)}`)
+		);
 	}
-	list(localize('chat.workPresentation.describe.openItems', "Needs your call:"), presentation.openItems.map(item => {
-		const options = item.options.map(option => option.label).join(', ');
-		return item.detail
-			? localize('chat.workPresentation.describe.openItemWithDetail', "{0}: {1} Options: {2}", item.title, item.detail, options)
-			: localize('chat.workPresentation.describe.openItem', "{0}. Options: {1}", item.title, options);
-	}));
-	list(localize('chat.workPresentation.describe.notes', "Worth knowing:"), presentation.notes);
+	list(
+		localize('chat.workPresentation.describe.openItems', 'Needs your call:'),
+		presentation.openItems.map(item => {
+			const options = item.options.map(option => option.label).join(', ');
+			return item.detail
+				? localize('chat.workPresentation.describe.openItemWithDetail', '{0}: {1} Options: {2}', item.title, item.detail, options)
+				: localize('chat.workPresentation.describe.openItem', '{0}. Options: {1}', item.title, options);
+		})
+	);
+	list(localize('chat.workPresentation.describe.notes', 'Worth knowing:'), presentation.notes);
 	const actions = getActions(presentation);
 	if (actions.length) {
-		lines.push(localize('chat.workPresentation.describe.actions', "Actions: {0}", actions.map(action => action.label).join(', ')));
+		lines.push(localize('chat.workPresentation.describe.actions', 'Actions: {0}', actions.map(action => action.label).join(', ')));
 	}
 	return lines.join('\n');
 }
@@ -163,15 +217,23 @@ export type WorkPresentationDecision =
 
 function isSameDecision(a: WorkPresentationDecision | undefined, b: WorkPresentationDecision | undefined): boolean {
 	switch (a?.kind) {
-		case 'action': return b?.kind === 'action' && a.actionIndex === b.actionIndex && a.label === b.label;
-		case 'openItems': return b?.kind === 'openItems' && equals(a.choices, b.choices);
-		case 'reply': return b?.kind === 'reply' && a.text === b.text;
-		default: return !b;
+		case 'action':
+			return b?.kind === 'action' && a.actionIndex === b.actionIndex && a.label === b.label;
+		case 'openItems':
+			return b?.kind === 'openItems' && equals(a.choices, b.choices);
+		case 'reply':
+			return b?.kind === 'reply' && a.text === b.text;
+		default:
+			return !b;
 	}
 }
 
 /** How the user continued after the response of {@link requestId}, which shows {@link presentation}; `undefined` while they have not. */
-export function getWorkPresentationDecision(model: Pick<IChatModel, 'getRequests'>, requestId: string, presentation: IWorkPresentation): WorkPresentationDecision | undefined {
+export function getWorkPresentationDecision(
+	model: Pick<IChatModel, 'getRequests'>,
+	requestId: string,
+	presentation: IWorkPresentation
+): WorkPresentationDecision | undefined {
 	const requests = model.getRequests();
 	const index = requests.findIndex(request => request.id === requestId);
 	// The user's continuation: a system notification can start a turn without the user deciding anything.
@@ -194,7 +256,6 @@ export function getWorkPresentationDecision(model: Pick<IChatModel, 'getRequests
  * to decide how to continue. A block that does not validate shows its source and the reason instead.
  */
 export class ChatWorkPresentationPart extends Disposable implements IChatWorkPresentationPart {
-
 	readonly element = dom.$('.chat-work-presentation');
 
 	/** The editor that shows the source, created only when the source is shown, as most presentations never are. */
@@ -222,7 +283,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		@IChatService chatService: IChatService,
 		@IOpenerService private readonly openerService: IOpenerService,
 		@ILayoutService private readonly layoutService: ILayoutService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 		this.element.setAttribute('data-chat-find-ignore', '');
@@ -231,10 +292,12 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		const stableElementId = isResponseVM(data.element) ? data.element.requestId : data.element.id;
 		this.stateKey = `workPresentation/${data.chatSessionResource.toString()}/${stableElementId}/${data.codeBlockIndex}`;
 		this.width = context.currentWidth.get();
-		this.sourceAction = this._register(new Action('chat.workPresentation.source', localize('chat.workPresentation.source', "Show Source"), undefined, true, async () => {
-			this.showSource(!this.sourceAction.checked);
-			this.focus();
-		}));
+		this.sourceAction = this._register(
+			new Action('chat.workPresentation.source', localize('chat.workPresentation.source', 'Show Source'), undefined, true, async () => {
+				this.showSource(!this.sourceAction.checked);
+				this.focus();
+			})
+		);
 		this.loader = this._register(instantiationService.createInstance(WorkPresentationMediaLoader));
 
 		const result = parseWorkPresentation(data.text);
@@ -244,16 +307,25 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 			this.decision = constObservable(undefined);
 			this.sourceAction.enabled = false;
 			const notice = dom.append(this.element, dom.$('.chat-wp-notice'));
-			notice.textContent = localize('chat.workPresentation.invalid', "This presentation could not be shown, so its source is shown instead. {0}", result.error);
+			notice.textContent = localize(
+				'chat.workPresentation.invalid',
+				'This presentation could not be shown, so its source is shown instead. {0}',
+				result.error
+			);
 		} else {
 			const model = chatService.getSession(data.chatSessionResource);
 			const requestId = isResponseVM(data.element) ? data.element.requestId : undefined;
-			this.decision = model && requestId
-				? observableFromEventOpts<WorkPresentationDecision | undefined>({
-					owner: this,
-					equalsFn: isSameDecision,
-				}, model.onDidChange, () => getWorkPresentationDecision(model, requestId, presentation))
-				: constObservable(undefined);
+			this.decision =
+				model && requestId
+					? observableFromEventOpts<WorkPresentationDecision | undefined>(
+							{
+								owner: this,
+								equalsFn: isSameDecision
+							},
+							model.onDidChange,
+							() => getWorkPresentationDecision(model, requestId, presentation)
+						)
+					: constObservable(undefined);
 			this.registerVisualListeners(presentation);
 			this.renderPresentation(presentation, this._register(new DisposableStore()));
 		}
@@ -335,25 +407,32 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 				link.tabIndex = 0;
 				icon(link, Codicon.issues);
 				dom.append(link, dom.$('span')).textContent = issue.label;
-				store.add(dom.addDisposableListener(link, dom.EventType.CLICK, event => {
-					dom.EventHelper.stop(event, true);
-					this.openerService.open(URI.parse(issue.url!), { fromUserGesture: true });
-				}));
+				store.add(
+					dom.addDisposableListener(link, dom.EventType.CLICK, event => {
+						dom.EventHelper.stop(event, true);
+						this.openerService.open(URI.parse(issue.url!), { fromUserGesture: true });
+					})
+				);
 			} else {
 				const chip = dom.append(heading, dom.$('.chat-wp-issue'));
 				icon(chip, Codicon.issues);
 				dom.append(chip, dom.$('span')).textContent = issue.label;
 			}
 		}
-
 	}
 
 	private renderSummary(parent: HTMLElement, presentation: IWorkPresentation): void {
 		const summary = dom.append(parent, dom.$('.chat-wp-summary'));
 		if (presentation.problem) {
-			this.renderSummaryRow(summary, 'problem', Codicon.bug, localize('chat.workPresentation.problem', "Problem"), presentation.problem);
+			this.renderSummaryRow(summary, 'problem', Codicon.bug, localize('chat.workPresentation.problem', 'Problem'), presentation.problem);
 		}
-		this.renderSummaryRow(summary, 'solution', Codicon.lightbulb, presentation.kind === 'investigation' ? localize('chat.workPresentation.finding', "Finding") : localize('chat.workPresentation.change', "Change"), presentation.solution);
+		this.renderSummaryRow(
+			summary,
+			'solution',
+			Codicon.lightbulb,
+			presentation.kind === 'investigation' ? localize('chat.workPresentation.finding', 'Finding') : localize('chat.workPresentation.change', 'Change'),
+			presentation.solution
+		);
 	}
 
 	private renderSummaryRow(parent: HTMLElement, className: string, themeIcon: ThemeIcon, label: string, text: string): void {
@@ -364,25 +443,31 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		dom.append(row, dom.$('.chat-wp-summary-text')).textContent = text;
 	}
 
-	private createMediaView(media: IWorkPresentationMedia, store: DisposableStore, options?: { readonly showLabel?: boolean; readonly showCaption?: boolean }): WorkPresentationMediaView {
+	private createMediaView(
+		media: IWorkPresentationMedia,
+		store: DisposableStore,
+		options?: { readonly showLabel?: boolean; readonly showCaption?: boolean }
+	): WorkPresentationMediaView {
 		let comments: IWorkPresentationTimelineComment[] | undefined;
 		if (media.type === 'video' && media.path) {
 			const key = `${this.stateKey}/${media.path}`;
 			comments = timelineComments.get(key);
 			if (!comments) {
-				timelineComments.set(key, comments = []);
+				timelineComments.set(key, (comments = []));
 			}
 		}
-		return store.add(this.instantiationService.createInstance(WorkPresentationMediaView, media, {
-			loader: this.loader,
-			chatSessionResource: this.chatSessionResource,
-			onDidChangeHeight: () => this.onDidChangeHeight(),
-			onAnnotate: source => this.annotate(source),
-			timelineComments: comments,
-			onTimelineComment: (comment, frame) => this.addTimelineComment(media, comment, frame),
-			showLabel: options?.showLabel,
-			showCaption: options?.showCaption,
-		}));
+		return store.add(
+			this.instantiationService.createInstance(WorkPresentationMediaView, media, {
+				loader: this.loader,
+				chatSessionResource: this.chatSessionResource,
+				onDidChangeHeight: () => this.onDidChangeHeight(),
+				onAnnotate: source => this.annotate(source),
+				timelineComments: comments,
+				onTimelineComment: (comment, frame) => this.addTimelineComment(media, comment, frame),
+				showLabel: options?.showLabel,
+				showCaption: options?.showCaption
+			})
+		);
 	}
 
 	/** Shows one visual at a time with a tab for each. */
@@ -409,25 +494,27 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 				store.add(dom.addDisposableListener(tab, dom.EventType.CLICK, () => select(index)));
 				tabs.push(tab);
 			});
-			store.add(dom.addDisposableListener(tablist, dom.EventType.KEY_DOWN, event => {
-				const keyboardEvent = new StandardKeyboardEvent(event);
-				const current = tabs.indexOf(event.target as HTMLButtonElement);
-				let next: number | undefined;
-				if (keyboardEvent.equals(KeyCode.RightArrow)) {
-					next = (current + 1) % tabs.length;
-				} else if (keyboardEvent.equals(KeyCode.LeftArrow)) {
-					next = (current - 1 + tabs.length) % tabs.length;
-				} else if (keyboardEvent.equals(KeyCode.Home)) {
-					next = 0;
-				} else if (keyboardEvent.equals(KeyCode.End)) {
-					next = tabs.length - 1;
-				}
-				if (next !== undefined) {
-					dom.EventHelper.stop(event, true);
-					select(next);
-					tabs[next].focus();
-				}
-			}));
+			store.add(
+				dom.addDisposableListener(tablist, dom.EventType.KEY_DOWN, event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					const current = tabs.indexOf(event.target as HTMLButtonElement);
+					let next: number | undefined;
+					if (keyboardEvent.equals(KeyCode.RightArrow)) {
+						next = (current + 1) % tabs.length;
+					} else if (keyboardEvent.equals(KeyCode.LeftArrow)) {
+						next = (current - 1 + tabs.length) % tabs.length;
+					} else if (keyboardEvent.equals(KeyCode.Home)) {
+						next = 0;
+					} else if (keyboardEvent.equals(KeyCode.End)) {
+						next = tabs.length - 1;
+					}
+					if (next !== undefined) {
+						dom.EventHelper.stop(event, true);
+						select(next);
+						tabs[next].focus();
+					}
+				})
+			);
 		}
 		const panel = dom.append(gallery, dom.$('.chat-wp-gallery-panel'));
 		panel.id = panelId;
@@ -468,7 +555,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 			if (metric.before) {
 				const before = dom.append(value, dom.$('span.chat-wp-metric-before'));
 				before.textContent = metric.before;
-				before.setAttribute('aria-label', localize('chat.workPresentation.metricBefore', "before: {0}", metric.before));
+				before.setAttribute('aria-label', localize('chat.workPresentation.metricBefore', 'before: {0}', metric.before));
 				icon(value, Codicon.arrowRight, 'chat-wp-metric-arrow');
 			}
 			const after = dom.append(value, dom.$('span.chat-wp-metric-after'));
@@ -477,7 +564,10 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 				const toneIcon = icon(value, metric.tone === 'positive' ? Codicon.pass : Codicon.error, `chat-wp-tone.${metric.tone}`);
 				toneIcon.removeAttribute('aria-hidden');
 				toneIcon.setAttribute('role', 'img');
-				toneIcon.setAttribute('aria-label', metric.tone === 'positive' ? localize('chat.workPresentation.better', "better") : localize('chat.workPresentation.worse', "worse"));
+				toneIcon.setAttribute(
+					'aria-label',
+					metric.tone === 'positive' ? localize('chat.workPresentation.better', 'better') : localize('chat.workPresentation.worse', 'worse')
+				);
 			}
 		}
 	}
@@ -500,18 +590,26 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		this.renderList(details, items, className);
 		store.add(dom.addDisposableListener(details, 'toggle', () => this.onDidChangeHeight()));
 		// Chat binds Enter to Edit Request wherever no text input has focus, so the summary handles it itself.
-		store.add(dom.addDisposableListener(summaryElement, dom.EventType.KEY_DOWN, event => {
-			if (new StandardKeyboardEvent(event).equals(KeyCode.Enter)) {
-				dom.EventHelper.stop(event, true);
-				details.open = !details.open;
-			}
-		}));
+		store.add(
+			dom.addDisposableListener(summaryElement, dom.EventType.KEY_DOWN, event => {
+				if (new StandardKeyboardEvent(event).equals(KeyCode.Enter)) {
+					dom.EventHelper.stop(event, true);
+					details.open = !details.open;
+				}
+			})
+		);
 	}
 
-	private renderVariantColumn(parent: HTMLElement, variant: IWorkPresentationVariant, variantIndex: number, store: DisposableStore, options: { readonly withAction: boolean }): WorkPresentationMediaView[] {
+	private renderVariantColumn(
+		parent: HTMLElement,
+		variant: IWorkPresentationVariant,
+		variantIndex: number,
+		store: DisposableStore,
+		options: { readonly withAction: boolean }
+	): WorkPresentationMediaView[] {
 		const column = dom.append(parent, dom.$('.chat-wp-variant'));
 		column.setAttribute('role', 'group');
-		column.setAttribute('aria-label', localize('chat.workPresentation.variantLabel', "Option {0}: {1}", variant.id, variant.title));
+		column.setAttribute('aria-label', localize('chat.workPresentation.variantLabel', 'Option {0}: {1}', variant.id, variant.title));
 		const header = dom.append(column, dom.$('.chat-wp-variant-header'));
 		dom.append(header, dom.$('span.chat-wp-variant-id')).textContent = variant.id;
 		dom.append(header, dom.$('span.chat-wp-variant-title')).textContent = variant.title;
@@ -544,14 +642,14 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 	 * from the start. The buttons follow the recordings, so pausing one with its own controls updates them too.
 	 */
 	private renderPlayTogether(parent: HTMLElement, views: readonly WorkPresentationMediaView[], store: DisposableStore): void {
-		const videos = views.flatMap(view => view.video ? [view.video] : []);
+		const videos = views.flatMap(view => (view.video ? [view.video] : []));
 		if (videos.length < 2) {
 			return;
 		}
 		const row = dom.append(parent, dom.$('.chat-wp-play-together'));
 		const toggle = store.add(new Button(row, { ...defaultButtonStyles, secondary: true, supportIcons: true }));
 		const restart = store.add(new Button(row, { ...defaultButtonStyles, secondary: true, supportIcons: true }));
-		restart.label = `$(${Codicon.debugRestart.id}) ${localize('chat.workPresentation.restartTogether', "Restart")}`;
+		restart.label = `$(${Codicon.debugRestart.id}) ${localize('chat.workPresentation.restartTogether', 'Restart')}`;
 
 		const isPlaying = () => videos.some(video => !video.paused);
 		const play = (fromStart: boolean) => {
@@ -559,14 +657,16 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 				if (fromStart) {
 					video.currentTime = 0;
 				}
-				video.play().catch(() => { /* not loaded yet */ });
+				video.play().catch(() => {
+					/* not loaded yet */
+				});
 			}
 		};
 		const update = () => {
 			const playing = isPlaying();
 			toggle.label = playing
-				? `$(${Codicon.debugPause.id}) ${localize('chat.workPresentation.pauseTogether', "Pause Side by Side")}`
-				: `$(${Codicon.play.id}) ${localize('chat.workPresentation.playTogether', "Play Side by Side")}`;
+				? `$(${Codicon.debugPause.id}) ${localize('chat.workPresentation.pauseTogether', 'Pause Side by Side')}`
+				: `$(${Codicon.play.id}) ${localize('chat.workPresentation.playTogether', 'Play Side by Side')}`;
 			dom.setVisibility(!playing && videos.some(video => video.currentTime > 0), restart.element);
 		};
 		for (const video of videos) {
@@ -574,20 +674,24 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 				store.add(dom.addDisposableListener(video, type, update));
 			}
 		}
-		store.add(toggle.onDidClick(() => {
-			if (isPlaying()) {
-				for (const video of videos) {
-					video.pause();
+		store.add(
+			toggle.onDidClick(() => {
+				if (isPlaying()) {
+					for (const video of videos) {
+						video.pause();
+					}
+				} else {
+					play(!videos.some(video => video.currentTime > 0));
 				}
-			} else {
-				play(!videos.some(video => video.currentTime > 0));
-			}
-		}));
-		store.add(restart.onDidClick(() => {
-			play(true);
-			// Restart hides once the recordings play, so keep focus on the row.
-			toggle.focus();
-		}));
+			})
+		);
+		store.add(
+			restart.onDidClick(() => {
+				play(true);
+				// Restart hides once the recordings play, so keep focus on the row.
+				toggle.focus();
+			})
+		);
 		update();
 	}
 
@@ -611,7 +715,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		const heading = dom.append(section, dom.$('.chat-wp-open-items-heading'));
 		heading.id = headingId;
 		icon(heading, Codicon.question);
-		dom.append(heading, dom.$('span')).textContent = localize('chat.workPresentation.openItems', "Needs your call");
+		dom.append(heading, dom.$('span')).textContent = localize('chat.workPresentation.openItems', 'Needs your call');
 
 		const list = dom.append(section, dom.$('ol.chat-wp-open-item-list'));
 		const rows = items.map((item, itemIndex) => {
@@ -632,19 +736,21 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 				icon(button, Codicon.check);
 				dom.append(button, dom.$('span')).textContent = option.label;
 				store.add(this.hoverService.setupDelayedHover(button, { content: option.prompt }));
-				store.add(dom.addDisposableListener(button, dom.EventType.CLICK, () => {
-					if (this.decision.get()) {
-						return;
-					}
-					const next = [...choices.get()];
-					next[itemIndex] = next[itemIndex] === optionIndex ? undefined : optionIndex;
-					pendingOpenItemChoices.set(key, next);
-					choices.set(next, undefined);
-				}));
+				store.add(
+					dom.addDisposableListener(button, dom.EventType.CLICK, () => {
+						if (this.decision.get()) {
+							return;
+						}
+						const next = [...choices.get()];
+						next[itemIndex] = next[itemIndex] === optionIndex ? undefined : optionIndex;
+						pendingOpenItemChoices.set(key, next);
+						choices.set(next, undefined);
+					})
+				);
 				return button;
 			});
 			const undecided = dom.append(group, dom.$('span.chat-wp-open-item-undecided'));
-			undecided.textContent = localize('chat.workPresentation.undecided', "No decision");
+			undecided.textContent = localize('chat.workPresentation.undecided', 'No decision');
 			return { buttons, undecided };
 		});
 
@@ -653,32 +759,36 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		const progress = dom.append(footer, dom.$('span.chat-wp-open-items-status'));
 		store.add(send.onDidClick(() => this.sendDecisions(presentation, choices.get())));
 
-		store.add(autorun(reader => {
-			const decision = this.decision.read(reader);
-			// Once the user continued, show what they sent; nothing is chosen when they continued another way.
-			const shown = decision?.kind === 'openItems' ? decision.choices : decision ? [] : choices.read(reader);
-			rows.forEach(({ buttons, undecided }, itemIndex) => {
-				buttons.forEach((button, optionIndex) => {
-					button.setAttribute('aria-pressed', String(shown[itemIndex] === optionIndex));
-					button.disabled = !!decision;
+		store.add(
+			autorun(reader => {
+				const decision = this.decision.read(reader);
+				// Once the user continued, show what they sent; nothing is chosen when they continued another way.
+				const shown = decision?.kind === 'openItems' ? decision.choices : decision ? [] : choices.read(reader);
+				rows.forEach(({ buttons, undecided }, itemIndex) => {
+					buttons.forEach((button, optionIndex) => {
+						button.setAttribute('aria-pressed', String(shown[itemIndex] === optionIndex));
+						button.disabled = !!decision;
+					});
+					dom.setVisibility(decision?.kind === 'openItems' && shown[itemIndex] === undefined, undecided);
 				});
-				dom.setVisibility(decision?.kind === 'openItems' && shown[itemIndex] === undefined, undecided);
-			});
-			dom.setVisibility(!decision, footer);
-			const count = shown.filter(choice => choice !== undefined).length;
-			send.enabled = count > 0;
-			send.label = count === 0
-				? localize('chat.workPresentation.sendDecisionsNone', "Send Decisions")
-				: count === 1
-					? localize('chat.workPresentation.sendDecision', "Send 1 Decision")
-					: localize('chat.workPresentation.sendDecisions', "Send {0} Decisions", count);
-			progress.textContent = count === 0
-				? localize('chat.workPresentation.openItemsHint', "Pick an option for each item you want to decide.")
-				: count < items.length
-					? localize('chat.workPresentation.openItemsPartial', "{0} of {1} decided. The rest are sent as undecided.", count, items.length)
-					: '';
-			this.onDidChangeHeight();
-		}));
+				dom.setVisibility(!decision, footer);
+				const count = shown.filter(choice => choice !== undefined).length;
+				send.enabled = count > 0;
+				send.label =
+					count === 0
+						? localize('chat.workPresentation.sendDecisionsNone', 'Send Decisions')
+						: count === 1
+							? localize('chat.workPresentation.sendDecision', 'Send 1 Decision')
+							: localize('chat.workPresentation.sendDecisions', 'Send {0} Decisions', count);
+				progress.textContent =
+					count === 0
+						? localize('chat.workPresentation.openItemsHint', 'Pick an option for each item you want to decide.')
+						: count < items.length
+							? localize('chat.workPresentation.openItemsPartial', '{0} of {1} decided. The rest are sent as undecided.', count, items.length)
+							: '';
+				this.onDidChangeHeight();
+			})
+		);
 	}
 
 	/**
@@ -687,53 +797,74 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 	 */
 	private renderActionButton(parent: HTMLElement, action: IWorkPresentationAction, actionIndex: number, primary: boolean, store: DisposableStore): Button {
 		const button = store.add(new Button(parent, { ...defaultButtonStyles, secondary: !primary, title: action.prompt, supportIcons: true }));
-		store.add(autorun(reader => {
-			const decision = this.decision.read(reader);
-			const chosen = decision?.kind === 'action' && decision.actionIndex === actionIndex;
-			const label = escapeIcons(action.label);
-			button.label = chosen ? `$(${Codicon.check.id}) ${label}` : label;
-			if (chosen) {
-				button.element.setAttribute('aria-description', localize('chat.workPresentation.chosenDescription', "You chose this action"));
-			} else {
-				button.element.removeAttribute('aria-description');
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				const decision = this.decision.read(reader);
+				const chosen = decision?.kind === 'action' && decision.actionIndex === actionIndex;
+				const label = escapeIcons(action.label);
+				button.label = chosen ? `$(${Codicon.check.id}) ${label}` : label;
+				if (chosen) {
+					button.element.setAttribute('aria-description', localize('chat.workPresentation.chosenDescription', 'You chose this action'));
+				} else {
+					button.element.removeAttribute('aria-description');
+				}
+			})
+		);
 		store.add(button.onDidClick(() => this.runAction(action)));
 		return button;
 	}
 
-	private renderFooter(parent: HTMLElement, presentation: IWorkPresentation, store: DisposableStore, options: { readonly includeVariantActions: boolean }): void {
+	private renderFooter(
+		parent: HTMLElement,
+		presentation: IWorkPresentation,
+		store: DisposableStore,
+		options: { readonly includeVariantActions: boolean }
+	): void {
 		const footer = dom.append(parent, dom.$('.chat-wp-footer'));
 		// The compare layout shows the variants' actions in their columns instead.
 		const firstIndex = options.includeVariantActions ? 0 : presentation.variants.length;
 		const actions = getActions(presentation).slice(firstIndex);
 		if (actions.length) {
 			const buttons = dom.append(footer, dom.$('.chat-wp-actions'));
-			const primaryIndex = Math.max(0, actions.findIndex(action => action.primary));
+			const primaryIndex = Math.max(
+				0,
+				actions.findIndex(action => action.primary)
+			);
 			actions.forEach((action, index) => this.renderActionButton(buttons, action, firstIndex + index, index === primaryIndex, store));
 		}
 		let line: HTMLElement | undefined;
-		store.add(autorun(reader => {
-			const decision = this.decision.read(reader);
-			footer.classList.toggle('decided', !!decision);
-			line?.remove();
-			if (decision) {
-				line = dom.append(footer, dom.$('.chat-wp-decision'));
-				icon(line, decision.kind === 'reply' ? Codicon.comment : Codicon.check);
-				dom.append(line, dom.$('span')).textContent = decision.kind === 'action'
-					? localize('chat.workPresentation.chose', "You chose \"{0}\"", decision.label)
-					: decision.kind === 'openItems'
-						? localize('chat.workPresentation.decided', "You decided {0} of {1} open items", decision.choices.filter(choice => choice !== undefined).length, presentation.openItems.length)
-						: localize('chat.workPresentation.replied', "You replied in chat");
-			} else {
-				line = dom.append(footer, dom.$('.chat-wp-hint'));
-				icon(line, Codicon.comment);
-				dom.append(line, dom.$('span')).textContent = actions.length
-					? localize('chat.workPresentation.hint', "Or reply in chat. Annotate a screenshot or video frame to point at what should change.")
-					: localize('chat.workPresentation.hintNoActions', "Reply in chat to continue. Annotate a screenshot or video frame to point at what should change.");
-			}
-			this.onDidChangeHeight();
-		}));
+		store.add(
+			autorun(reader => {
+				const decision = this.decision.read(reader);
+				footer.classList.toggle('decided', !!decision);
+				line?.remove();
+				if (decision) {
+					line = dom.append(footer, dom.$('.chat-wp-decision'));
+					icon(line, decision.kind === 'reply' ? Codicon.comment : Codicon.check);
+					dom.append(line, dom.$('span')).textContent =
+						decision.kind === 'action'
+							? localize('chat.workPresentation.chose', 'You chose "{0}"', decision.label)
+							: decision.kind === 'openItems'
+								? localize(
+										'chat.workPresentation.decided',
+										'You decided {0} of {1} open items',
+										decision.choices.filter(choice => choice !== undefined).length,
+										presentation.openItems.length
+									)
+								: localize('chat.workPresentation.replied', 'You replied in chat');
+				} else {
+					line = dom.append(footer, dom.$('.chat-wp-hint'));
+					icon(line, Codicon.comment);
+					dom.append(line, dom.$('span')).textContent = actions.length
+						? localize('chat.workPresentation.hint', 'Or reply in chat. Annotate a screenshot or video frame to point at what should change.')
+						: localize(
+								'chat.workPresentation.hintNoActions',
+								'Reply in chat to continue. Annotate a screenshot or video frame to point at what should change.'
+							);
+				}
+				this.onDidChangeHeight();
+			})
+		);
 	}
 
 	//#endregion
@@ -746,12 +877,24 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		if (presentation.variants.length) {
 			this.renderVariantTabs(root, presentation, store);
 		}
-		this.renderGallery(root, presentation.media, store, localize('chat.workPresentation.visuals', "Visuals"));
+		this.renderGallery(root, presentation.media, store, localize('chat.workPresentation.visuals', 'Visuals'));
 		this.renderMetrics(root, presentation);
 		this.renderOpenItems(root, presentation, store);
 		const disclosures = dom.append(root, dom.$('.chat-wp-disclosures'));
-		this.renderDisclosure(disclosures, localize('chat.workPresentation.whatChanged', "What changed ({0})", presentation.changes.length), presentation.changes, 'changes', store);
-		this.renderDisclosure(disclosures, localize('chat.workPresentation.notes', "Worth knowing ({0})", presentation.notes.length), presentation.notes, 'notes', store);
+		this.renderDisclosure(
+			disclosures,
+			localize('chat.workPresentation.whatChanged', 'What changed ({0})', presentation.changes.length),
+			presentation.changes,
+			'changes',
+			store
+		);
+		this.renderDisclosure(
+			disclosures,
+			localize('chat.workPresentation.notes', 'Worth knowing ({0})', presentation.notes.length),
+			presentation.notes,
+			'notes',
+			store
+		);
 		this.renderFooter(root, presentation, store, { includeVariantActions: true });
 	}
 
@@ -760,7 +903,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		const container = dom.append(root, dom.$('.chat-wp-variant-tabs'));
 		const tablist = dom.append(container, dom.$('.chat-wp-tabs'));
 		tablist.setAttribute('role', 'tablist');
-		tablist.setAttribute('aria-label', localize('chat.workPresentation.options', "Options"));
+		tablist.setAttribute('aria-label', localize('chat.workPresentation.options', 'Options'));
 		const panel = dom.append(container, dom.$('.chat-wp-variant-panel'));
 		panel.id = `chat-wp-variant-panel-${generateUuid()}`;
 		panel.setAttribute('role', 'tabpanel');
@@ -775,17 +918,19 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 			store.add(dom.addDisposableListener(tab, dom.EventType.CLICK, () => select(index)));
 			return tab;
 		});
-		store.add(dom.addDisposableListener(tablist, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			const current = tabs.indexOf(event.target as HTMLButtonElement);
-			const delta = keyboardEvent.equals(KeyCode.RightArrow) ? 1 : keyboardEvent.equals(KeyCode.LeftArrow) ? -1 : 0;
-			if (delta && current >= 0) {
-				dom.EventHelper.stop(event, true);
-				const next = (current + delta + tabs.length) % tabs.length;
-				select(next);
-				tabs[next].focus();
-			}
-		}));
+		store.add(
+			dom.addDisposableListener(tablist, dom.EventType.KEY_DOWN, event => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				const current = tabs.indexOf(event.target as HTMLButtonElement);
+				const delta = keyboardEvent.equals(KeyCode.RightArrow) ? 1 : keyboardEvent.equals(KeyCode.LeftArrow) ? -1 : 0;
+				if (delta && current >= 0) {
+					dom.EventHelper.stop(event, true);
+					const next = (current + delta + tabs.length) % tabs.length;
+					select(next);
+					tabs[next].focus();
+				}
+			})
+		);
 		const select = (index: number) => {
 			tabs.forEach((tab, tabIndex) => {
 				tab.setAttribute('aria-selected', String(tabIndex === index));
@@ -794,7 +939,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 			panelStore.clear();
 			dom.clearNode(panel);
 			const variant = presentation.variants[index];
-			panel.setAttribute('aria-label', localize('chat.workPresentation.variantLabel', "Option {0}: {1}", variant.id, variant.title));
+			panel.setAttribute('aria-label', localize('chat.workPresentation.variantLabel', 'Option {0}: {1}', variant.id, variant.title));
 			if (variant.summary) {
 				dom.append(panel, dom.$('.chat-wp-variant-summary')).textContent = variant.summary;
 			}
@@ -810,7 +955,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		if (presentation.variants.length) {
 			this.renderVariantGrid(root, presentation, store, true);
 			// Visuals that apply to every option, such as the state before any of them.
-			this.renderGallery(root, presentation.media, store, localize('chat.workPresentation.sharedVisuals', "Visuals for all options"));
+			this.renderGallery(root, presentation.media, store, localize('chat.workPresentation.sharedVisuals', 'Visuals for all options'));
 		} else {
 			const before = presentation.media.filter(media => media.role === 'before');
 			const after = presentation.media.filter(media => media.role === 'after');
@@ -818,7 +963,10 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 			if (before.length && after.length) {
 				const grid = dom.append(root, dom.$('.chat-wp-columns'));
 				const views: WorkPresentationMediaView[] = [];
-				for (const [label, items, role] of [[localize('chat.workPresentation.before', "Before"), before, 'before'], [localize('chat.workPresentation.after', "After"), after, 'after']] as const) {
+				for (const [label, items, role] of [
+					[localize('chat.workPresentation.before', 'Before'), before, 'before'],
+					[localize('chat.workPresentation.after', 'After'), after, 'after']
+				] as const) {
 					const column = dom.append(grid, dom.$(`.chat-wp-compare-column.${role}`));
 					column.setAttribute('role', 'group');
 					column.setAttribute('aria-label', label);
@@ -845,8 +993,20 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		this.renderMetrics(root, presentation);
 		this.renderOpenItems(root, presentation, store);
 		const disclosures = dom.append(root, dom.$('.chat-wp-disclosures'));
-		this.renderDisclosure(disclosures, localize('chat.workPresentation.whatChanged', "What changed ({0})", presentation.changes.length), presentation.changes, 'changes', store);
-		this.renderDisclosure(disclosures, localize('chat.workPresentation.notes', "Worth knowing ({0})", presentation.notes.length), presentation.notes, 'notes', store);
+		this.renderDisclosure(
+			disclosures,
+			localize('chat.workPresentation.whatChanged', 'What changed ({0})', presentation.changes.length),
+			presentation.changes,
+			'changes',
+			store
+		);
+		this.renderDisclosure(
+			disclosures,
+			localize('chat.workPresentation.notes', 'Worth knowing ({0})', presentation.notes.length),
+			presentation.notes,
+			'notes',
+			store
+		);
 		this.renderFooter(root, presentation, store, { includeVariantActions: false });
 	}
 
@@ -859,7 +1019,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		if (!widget) {
 			return;
 		}
-		status(localize('chat.workPresentation.sent', "Sent: {0}", action.label));
+		status(localize('chat.workPresentation.sent', 'Sent: {0}', action.label));
 		widget.acceptInput(action.prompt);
 	}
 
@@ -870,7 +1030,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 		if (!widget || this.decision.get() || !count) {
 			return;
 		}
-		status(localize('chat.workPresentation.decisionsSent', "Sent decisions on {0} of {1} open items", count, presentation.openItems.length));
+		status(localize('chat.workPresentation.decisionsSent', 'Sent decisions on {0} of {1} open items', count, presentation.openItems.length));
 		widget.acceptInput(toWorkPresentationDecisionsMessage(presentation, choices));
 	}
 
@@ -888,19 +1048,24 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 				name: frame.label,
 				value: frame.png,
 				mimeType: 'image/png',
-				isPasted: true,
+				isPasted: true
 			});
 		}
-		const line = localize('chat.workPresentation.timelineCommentLine', "At {0} in \"{1}\": {2}", time, getWorkPresentationMediaLabel(media), comment.text);
+		const line = localize('chat.workPresentation.timelineCommentLine', 'At {0} in "{1}": {2}', time, getWorkPresentationMediaLabel(media), comment.text);
 		const current = widget.getInput().trim();
 		widget.setInput(current ? `${current}\n${line}` : line);
-		status(localize('chat.workPresentation.timelineCommentAdded', "Comment at {0} added to the chat input", time));
+		status(localize('chat.workPresentation.timelineCommentAdded', 'Comment at {0} added to the chat input', time));
 	}
 
 	private annotate(source: IWorkPresentationAnnotationSource): void {
 		const container = this.layoutService.getContainer(dom.getWindow(this.element));
 		const active = dom.getWindow(this.element).document.activeElement;
-		const annotator = this.instantiationService.createInstance(WorkPresentationAnnotator, source, container, dom.isHTMLElement(active) ? active : undefined);
+		const annotator = this.instantiationService.createInstance(
+			WorkPresentationAnnotator,
+			source,
+			container,
+			dom.isHTMLElement(active) ? active : undefined
+		);
 		this.annotator.value = annotator;
 		// A closed annotator disposes itself; drop it so its canvas is not kept until the next annotation.
 		annotator.onDidClose(() => {
@@ -913,22 +1078,22 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 			if (!widget) {
 				return;
 			}
-			const name = localize('chat.workPresentation.annotationName', "{0} (annotated)", annotation.label);
+			const name = localize('chat.workPresentation.annotationName', '{0} (annotated)', annotation.label);
 			widget.attachmentModel.addContext({
 				kind: 'image',
 				id: generateUuid(),
 				name,
 				value: annotation.png,
 				mimeType: 'image/png',
-				isPasted: true,
+				isPasted: true
 			});
 			if (annotation.note) {
 				const current = widget.getInput().trim();
-				const line = localize('chat.workPresentation.annotationNote', "About \"{0}\": {1}", annotation.label, annotation.note);
+				const line = localize('chat.workPresentation.annotationNote', 'About "{0}": {1}', annotation.label, annotation.note);
 				widget.setInput(current ? `${current}\n${line}` : line);
 			}
 			widget.focusInput();
-			status(localize('chat.workPresentation.annotationAdded', "Added {0} to the chat input", name));
+			status(localize('chat.workPresentation.annotationAdded', 'Added {0} to the chat input', name));
 		});
 	}
 
@@ -939,32 +1104,48 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 	private registerVisualListeners(presentation: IWorkPresentation): void {
 		this.element.tabIndex = 0;
 		this.element.setAttribute('role', 'group');
-		this.element.setAttribute('aria-label', localize('chat.workPresentation.label', "Presentation: {0}", presentation.title));
-		this._register(dom.addDisposableListener(this.element, dom.EventType.CONTEXT_MENU, event => {
-			if ((event.target as HTMLElement).closest('video')) {
-				return;
-			}
-			event.preventDefault();
-			event.stopPropagation();
-			this.showContextMenu(new StandardMouseEvent(dom.getWindow(this.element), event));
-		}, true));
-		this._register(dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.equals(KeyMod.Shift | KeyCode.F10) || keyboardEvent.equals(KeyCode.ContextMenu)) {
-				keyboardEvent.preventDefault();
-				keyboardEvent.stopPropagation();
-				this.showContextMenu();
-			}
-		}, true));
+		this.element.setAttribute('aria-label', localize('chat.workPresentation.label', 'Presentation: {0}', presentation.title));
+		this._register(
+			dom.addDisposableListener(
+				this.element,
+				dom.EventType.CONTEXT_MENU,
+				event => {
+					if ((event.target as HTMLElement).closest('video')) {
+						return;
+					}
+					event.preventDefault();
+					event.stopPropagation();
+					this.showContextMenu(new StandardMouseEvent(dom.getWindow(this.element), event));
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				this.element,
+				dom.EventType.KEY_DOWN,
+				event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyMod.Shift | KeyCode.F10) || keyboardEvent.equals(KeyCode.ContextMenu)) {
+						keyboardEvent.preventDefault();
+						keyboardEvent.stopPropagation();
+						this.showContextMenu();
+					}
+				},
+				true
+			)
+		);
 		// Chat binds Enter to Edit Request wherever no text input has focus, which takes the key before the browser
 		// activates a native button or link. They therefore handle Enter here, like Button does for itself.
-		this._register(dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, event => {
-			const target = event.target;
-			if ((dom.isHTMLButtonElement(target) || dom.isHTMLAnchorElement(target)) && new StandardKeyboardEvent(event).equals(KeyCode.Enter)) {
-				dom.EventHelper.stop(event, true);
-				target.click();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, event => {
+				const target = event.target;
+				if ((dom.isHTMLButtonElement(target) || dom.isHTMLAnchorElement(target)) && new StandardKeyboardEvent(event).equals(KeyCode.Enter)) {
+					dom.EventHelper.stop(event, true);
+					target.click();
+				}
+			})
+		);
 	}
 
 	private showContextMenu(anchor?: StandardMouseEvent): void {
@@ -979,7 +1160,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 				if (cancelled) {
 					this.focus();
 				}
-			},
+			}
 		});
 	}
 
@@ -1008,7 +1189,7 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 
 	private getSource(): CodeBlockPart {
 		if (!this.source.value) {
-			const source = this.source.value = this.editorPool.get(CodeBlockPart.poolKey(this.data.element.id, this.data.codeBlockIndex));
+			const source = (this.source.value = this.editorPool.get(CodeBlockPart.poolKey(this.data.element.id, this.data.codeBlockIndex)));
 			source.object.render({ ...this.data, languageId: 'json' }, this.width);
 			this.sourceContainer.appendChild(source.object.element);
 		}
@@ -1020,9 +1201,10 @@ export class ChatWorkPresentationPart extends Disposable implements IChatWorkPre
 
 /** Renders work presentation blocks. Contributed by the entries whose chat surfaces show them. */
 export const chatWorkPresentationRenderer: IChatWorkPresentationRenderer = {
-	createPart: (instantiationService, data, context, editorPool, onDidChangeHeight) => instantiationService.createInstance(ChatWorkPresentationPart, data, context, editorPool, onDidChangeHeight),
+	createPart: (instantiationService, data, context, editorPool, onDidChangeHeight) =>
+		instantiationService.createInstance(ChatWorkPresentationPart, data, context, editorPool, onDidChangeHeight),
 	describe: source => {
 		const { presentation } = parseWorkPresentation(source);
 		return presentation && describeWorkPresentation(presentation);
-	},
+	}
 };

@@ -17,7 +17,6 @@ export const Extensions = {
 };
 
 export class EditorModesRegistry extends Disposable {
-
 	private readonly _languages: ILanguageExtensionPoint[];
 
 	private readonly _onDidChangeLanguages = this._register(new Emitter<void>());
@@ -57,12 +56,12 @@ export const PLAINTEXT_EXTENSION = '.txt';
 ModesRegistry.registerLanguage({
 	id: PLAINTEXT_LANGUAGE_ID,
 	extensions: [PLAINTEXT_EXTENSION],
-	aliases: [nls.localize('plainText.alias', "Plain Text"), 'text'],
+	aliases: [nls.localize('plainText.alias', 'Plain Text'), 'text'],
 	mimetypes: [Mimes.text]
 });
 
-Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration)
-	.registerDefaultConfigurations([{
+Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerDefaultConfigurations([
+	{
 		overrides: {
 			'[plaintext]': {
 				'editor.unicodeHighlight.ambiguousCharacters': false,
@@ -73,7 +72,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration)
 				'editor.insertSpaces': false
 			},
 			'[makefile]': {
-				'editor.insertSpaces': false,
+				'editor.insertSpaces': false
 			},
 			'[shellscript]': {
 				'files.eol': '\n'
@@ -83,4 +82,5 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration)
 				'editor.tabSize': 2
 			}
 		}
-	}]);
+	}
+]);

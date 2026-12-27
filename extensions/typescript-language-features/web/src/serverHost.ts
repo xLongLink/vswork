@@ -48,7 +48,7 @@ function createServerHost(
 	watchManager: FileWatcherManager,
 	pathMapper: PathMapper,
 	enabledExperimentalTypeAcquisition: boolean,
-	exit: () => void,
+	exit: () => void
 ): ServerHostWithImport {
 	const currentDirectory = '/';
 	const fs = apiClient?.vscode.workspace.fileSystem;
@@ -66,7 +66,7 @@ function createServerHost(
 	const directorySeparator = (ts as TsInternals).directorySeparator;
 	const executingFilePath = findArgument(args, '--executingFilePath') || location + '';
 	const getExecutingDirectoryPath = memoize(() => memoize(() => ensureTrailingDirectorySeparator(getDirectoryPath(executingFilePath))));
-	const getWebPath = (path: string) => path.startsWith(directorySeparator) ? path.replace(directorySeparator, getExecutingDirectoryPath()) : undefined;
+	const getWebPath = (path: string) => (path.startsWith(directorySeparator) ? path.replace(directorySeparator, getExecutingDirectoryPath()) : undefined);
 
 	const textDecoder = new TextDecoder();
 	const textEncoder = new TextEncoder();
@@ -174,8 +174,7 @@ function createServerHost(
 				if (enabledExperimentalTypeAcquisition) {
 					try {
 						ret = fs.stat(mapUri(uri, 'vscode-node-modules')).size;
-					} catch (_error) {
-					}
+					} catch (_error) {}
 				}
 			}
 			return ret;
@@ -239,8 +238,7 @@ function createServerHost(
 				if (enabledExperimentalTypeAcquisition) {
 					try {
 						ret = fs.stat(mapUri(uri, 'vscode-node-modules')).type === FileType.File;
-					} catch (_error) {
-					}
+					} catch (_error) {}
 				}
 			}
 			return ret;
@@ -266,8 +264,7 @@ function createServerHost(
 				if (enabledExperimentalTypeAcquisition) {
 					try {
 						stat = fs.stat(mapUri(uri, 'vscode-node-modules'));
-					} catch (_error) {
-					}
+					} catch (_error) {}
 				}
 			}
 			if (stat) {
@@ -307,7 +304,17 @@ function createServerHost(
 		readDirectory(path: string, extensions?: readonly string[], excludes?: readonly string[], includes?: readonly string[], depth?: number): string[] {
 			logger.logVerbose('fs.readDirectory', { path });
 
-			return matchFiles(path, extensions, excludes, includes, /*useCaseSensitiveFileNames*/ true, currentDirectory, depth, getAccessibleFileSystemEntries, realpath);
+			return matchFiles(
+				path,
+				extensions,
+				excludes,
+				includes,
+				/*useCaseSensitiveFileNames*/ true,
+				currentDirectory,
+				depth,
+				getAccessibleFileSystemEntries,
+				realpath
+			);
 		},
 		getModifiedTime(path: string): Date | undefined {
 			logger.logVerbose('fs.getModifiedTime', { path });
@@ -324,8 +331,7 @@ function createServerHost(
 				if (enabledExperimentalTypeAcquisition) {
 					try {
 						s = fs.stat(mapUri(uri, 'vscode-node-modules'));
-					} catch (_e) {
-					}
+					} catch (_e) {}
 				}
 			}
 			return s && new Date(s.mtime);
@@ -350,7 +356,7 @@ function createServerHost(
 		exit: exit,
 		realpath,
 		base64decode: input => Buffer.from(input, 'base64').toString('utf8'),
-		base64encode: input => Buffer.from(input).toString('base64'),
+		base64encode: input => Buffer.from(input).toString('base64')
 	};
 
 	// For module resolution only. `node_modules` is also automatically mapped
@@ -361,11 +367,12 @@ function createServerHost(
 			return path;
 		}
 
-		const isNm = looksLikeNodeModules(path)
-			&& !path.startsWith('/vscode-global-typings/')
+		const isNm =
+			looksLikeNodeModules(path) &&
+			!path.startsWith('/vscode-global-typings/') &&
 			// Handle the case where a local folder has been opened in VS Code
 			// In these cases we do not want to use the mapped node_module
-			&& !path.startsWith('/file/');
+			!path.startsWith('/file/');
 
 		// skip paths without .. or ./ or /
 		if (!isNm && !path.match(/\.\.|\/\.|\.\//)) {
@@ -383,7 +390,9 @@ function createServerHost(
 			uri = mapUri(uri, 'vscode-node-modules');
 		}
 		const out = [uri.scheme];
-		if (uri.authority) { out.push(uri.authority); }
+		if (uri.authority) {
+			out.push(uri.authority);
+		}
 		for (const part of uri.path.split('/')) {
 			switch (part) {
 				case '':
@@ -414,8 +423,7 @@ function createServerHost(
 		} catch (_e) {
 			try {
 				entries = fs.readDirectory(mapUri(uri, 'vscode-node-modules'));
-			} catch (_e) {
-			}
+			} catch (_e) {}
 		}
 		for (const [entry, type] of entries) {
 			// This is necessary because on some file system node fails to exclude
@@ -426,8 +434,7 @@ function createServerHost(
 
 			if (type === FileType.File) {
 				files.push(entry);
-			}
-			else if (type === FileType.Directory) {
+			} else if (type === FileType.Directory) {
 				directories.push(entry);
 			}
 		}
@@ -444,7 +451,7 @@ export async function createSys(
 	logger: Logger,
 	watchManager: FileWatcherManager,
 	pathMapper: PathMapper,
-	onExit: () => void,
+	onExit: () => void
 ) {
 	if (hasArgument(args, '--enableProjectWideIntelliSenseOnWeb')) {
 		const enabledExperimentalTypeAcquisition = hasArgument(args, '--experimentalTypeAcquisition');
@@ -459,4 +466,3 @@ export async function createSys(
 		return { sys: createServerHost(ts, logger, undefined, args, watchManager, pathMapper, false, onExit) };
 	}
 }
-

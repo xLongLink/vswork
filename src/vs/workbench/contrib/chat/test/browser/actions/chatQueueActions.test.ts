@@ -25,7 +25,17 @@ import { ILogService, NullLogService } from '../../../../../../platform/log/comm
 import { INotificationService } from '../../../../../../platform/notification/common/notification.js';
 import { TestNotificationService } from '../../../../../../platform/notification/test/common/testNotificationService.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
-import { ChatAskInSideChatAction, ChatDiscardSuggestedRequestAction, ChatDismissSuggestedRequestAction, ChatEditSuggestedRequestAction, ChatQueueSuggestedRequestAction, ChatQueueMessageAction, ChatSteerWithMessageAction, ChatTakeSuggestedRequestIntoInputAction, registerChatQueueActions } from '../../../browser/actions/chatQueueActions.js';
+import {
+	ChatAskInSideChatAction,
+	ChatDiscardSuggestedRequestAction,
+	ChatDismissSuggestedRequestAction,
+	ChatEditSuggestedRequestAction,
+	ChatQueueSuggestedRequestAction,
+	ChatQueueMessageAction,
+	ChatSteerWithMessageAction,
+	ChatTakeSuggestedRequestIntoInputAction,
+	registerChatQueueActions
+} from '../../../browser/actions/chatQueueActions.js';
 import { ChatSuggestedRequestService } from '../../../browser/sessionObserver/chatSuggestedRequestService.js';
 import { ChatContextKeys } from '../../../common/actions/chatContextKeys.js';
 import { IChatSideChatService } from '../../../common/chatSideChatService.js';
@@ -39,7 +49,6 @@ import { IChatSuggestedRequestService } from '../../../common/sessionObserver/ch
 registerChatQueueActions();
 
 suite('Queue/Steer keybinding resolution', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function buildResolverForCommands(commandIds: string[]): KeybindingResolver {
@@ -51,7 +60,7 @@ suite('Queue/Steer keybinding resolution', () => {
 			const resolved = USLayoutResolvedKeybinding.resolveKeybinding(item.keybinding, OS)[0];
 			items.push(new ResolvedKeybindingItem(resolved, item.command, item.commandArgs, item.when ?? undefined, true, null, false));
 		}
-		return new KeybindingResolver(items, [], () => { });
+		return new KeybindingResolver(items, [], () => {});
 	}
 
 	function lookupForConfig(defaultAction: 'steer' | 'queue', preparing = false) {
@@ -62,15 +71,15 @@ suite('Queue/Steer keybinding resolution', () => {
 			[ChatContextKeys.inputHasText.key, true],
 			[ChatContextKeys.inChatInput.key, true],
 			[ChatContextKeys.requestInProgress.key, true],
-			[ChatContextKeys.transcriptProgressActive.key, preparing],
+			[ChatContextKeys.transcriptProgressActive.key, preparing]
 		]);
 		const resolver = buildResolverForCommands([ChatQueueMessageAction.ID, ChatSteerWithMessageAction.ID]);
 		return {
 			result: {
 				queue: resolver.lookupPrimaryKeybinding(ChatQueueMessageAction.ID, overlay, true)?.resolvedKeybinding?.getDispatchChords()[0] ?? null,
-				steer: resolver.lookupPrimaryKeybinding(ChatSteerWithMessageAction.ID, overlay, true)?.resolvedKeybinding?.getDispatchChords()[0] ?? null,
+				steer: resolver.lookupPrimaryKeybinding(ChatSteerWithMessageAction.ID, overlay, true)?.resolvedKeybinding?.getDispatchChords()[0] ?? null
 			},
-			dispose: () => ctxService.dispose(),
+			dispose: () => ctxService.dispose()
 		};
 	}
 
@@ -101,13 +110,20 @@ suite('Queue/Steer keybinding resolution', () => {
 		const context = disposables.add(new ContextKeyService(new TestConfigurationService()));
 		const ids = [ChatTakeSuggestedRequestIntoInputAction.ID, ChatDismissSuggestedRequestAction.ID];
 		const resolver = buildResolverForCommands(ids);
-		assert.deepStrictEqual([false, true].map(tabMovesFocus => {
-			const overlay = context.createOverlay([
-				[ChatContextKeys.hasSuggestedRequest.key, true], [ChatContextKeys.inChatInput.key, true],
-				[EditorContextKeys.tabMovesFocus.key, tabMovesFocus],
-			]);
-			return ids.map(id => resolver.lookupPrimaryKeybinding(id, overlay, true)?.resolvedKeybinding?.getDispatchChords()[0]);
-		}), [['Tab', 'Escape'], [undefined, 'Escape']]);
+		assert.deepStrictEqual(
+			[false, true].map(tabMovesFocus => {
+				const overlay = context.createOverlay([
+					[ChatContextKeys.hasSuggestedRequest.key, true],
+					[ChatContextKeys.inChatInput.key, true],
+					[EditorContextKeys.tabMovesFocus.key, tabMovesFocus]
+				]);
+				return ids.map(id => resolver.lookupPrimaryKeybinding(id, overlay, true)?.resolvedKeybinding?.getDispatchChords()[0]);
+			}),
+			[
+				['Tab', 'Escape'],
+				[undefined, 'Escape']
+			]
+		);
 	});
 
 	test('attachment-only busy inputs expose contributed send options without changing the default menu', () => {
@@ -120,7 +136,7 @@ suite('Queue/Steer keybinding resolution', () => {
 				[ChatContextKeys.inputHasSendableContent.key, true],
 				[ChatContextKeys.requestInProgress.key, true],
 				[ChatContextKeys.transcriptProgressActive.key, false],
-				[ChatContextKeys.hasSecondaryExecuteActions.key, hasSecondaryActions],
+				[ChatContextKeys.hasSecondaryExecuteActions.key, hasSecondaryActions]
 			]);
 			return overlay.contextMatchesRules(submenu.when);
 		});
@@ -135,42 +151,51 @@ suite('ChatSteerWithMessageAction', () => {
 		const store = disposables.add(new DisposableStore());
 		const instantiationService = store.add(new TestInstantiationService());
 		let queue: ChatRequestQueueKind | undefined;
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			lastFocusedWidget: upcastPartial<IChatWidget>({
-				isTranscriptProgressActive: preparing,
-				getInput: () => 'follow up',
-				acceptInput: async (_query, options) => {
-					queue = options?.queue;
-					return undefined;
-				},
-				viewModel: upcastPartial<IChatViewModel>({
-					model: upcastPartial<IChatModel>({
-						requestInProgress: constObservable(true),
-						lastRequest: upcastPartial<IChatRequestModel>({ isHiddenFromTranscript }),
-					}),
-				}),
-			}),
-		}));
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				lastFocusedWidget: upcastPartial<IChatWidget>({
+					isTranscriptProgressActive: preparing,
+					getInput: () => 'follow up',
+					acceptInput: async (_query, options) => {
+						queue = options?.queue;
+						return undefined;
+					},
+					viewModel: upcastPartial<IChatViewModel>({
+						model: upcastPartial<IChatModel>({
+							requestInProgress: constObservable(true),
+							lastRequest: upcastPartial<IChatRequestModel>({ isHiddenFromTranscript })
+						})
+					})
+				})
+			})
+		);
 
 		instantiationService.invokeFunction(accessor => action.run(accessor));
 		return queue;
 	}
 
 	test('queues behind a hidden active request instead of steering it', () => {
-		assert.deepStrictEqual({
-			hidden: run(true),
-			visible: run(false),
-		}, {
-			hidden: ChatRequestQueueKind.Queued,
-			visible: ChatRequestQueueKind.Steering,
-		});
+		assert.deepStrictEqual(
+			{
+				hidden: run(true),
+				visible: run(false)
+			},
+			{
+				hidden: ChatRequestQueueKind.Queued,
+				visible: ChatRequestQueueKind.Steering
+			}
+		);
 	});
 
 	test('direct queue and steer commands cannot dispatch during preparation', () => {
-		assert.deepStrictEqual({
-			steer: run(false, true),
-			queue: run(false, true, new ChatQueueMessageAction()),
-		}, { steer: undefined, queue: undefined });
+		assert.deepStrictEqual(
+			{
+				steer: run(false, true),
+				queue: run(false, true, new ChatQueueMessageAction())
+			},
+			{ steer: undefined, queue: undefined }
+		);
 	});
 });
 
@@ -183,28 +208,36 @@ suite('ChatAskInSideChatAction', () => {
 		const sessionResource = URI.parse('test:///chat/source');
 
 		let input = 'what about this?';
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			lastFocusedWidget: upcastPartial<IChatWidget>({
-				isTranscriptProgressActive: options.preparing,
-				domNode: getActiveDocument().createElement('div'),
-				inputEditor: { getDomNode: () => null } as ICodeEditor,
-				getInput: () => input,
-				setInput: (value?: string) => { input = value ?? ''; },
-				viewModel: upcastPartial<IChatViewModel>({ model: upcastPartial<IChatModel>({ sessionResource }) }),
-			}),
-		}));
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				lastFocusedWidget: upcastPartial<IChatWidget>({
+					isTranscriptProgressActive: options.preparing,
+					domNode: getActiveDocument().createElement('div'),
+					inputEditor: { getDomNode: () => null } as ICodeEditor,
+					getInput: () => input,
+					setInput: (value?: string) => {
+						input = value ?? '';
+					},
+					viewModel: upcastPartial<IChatViewModel>({ model: upcastPartial<IChatModel>({ sessionResource }) })
+				})
+			})
+		);
 
 		const asked: string[] = [];
-		instantiationService.stub(IChatSideChatService, upcastPartial<IChatSideChatService>({
-			canAskInSideChat: () => options.canAsk ?? true,
-			askInSideChat: async (resource, query) => {
-				if (options.askFails) {
-					asked.push('failed');
-					throw new Error('nope');
+		instantiationService.stub(
+			IChatSideChatService,
+			upcastPartial<IChatSideChatService>({
+				canAskInSideChat: () => options.canAsk ?? true,
+				askInSideChat: async (resource, query) => {
+					if (options.askFails) {
+						asked.push('failed');
+						throw new Error('nope');
+					}
+					asked.push(`${resource.toString()}:${query}`);
 				}
-				asked.push(`${resource.toString()}:${query}`);
-			},
-		}));
+			})
+		);
 		instantiationService.stub(INotificationService, new TestNotificationService());
 		instantiationService.stub(ILogService, new NullLogService());
 
@@ -213,7 +246,7 @@ suite('ChatAskInSideChatAction', () => {
 			run: () => instantiationService.invokeFunction(accessor => action.run(accessor)),
 			asked,
 			sessionResource,
-			getInput: () => input,
+			getInput: () => input
 		};
 	}
 
@@ -222,10 +255,13 @@ suite('ChatAskInSideChatAction', () => {
 
 		await run();
 
-		assert.deepStrictEqual({ asked, input: getInput() }, {
-			asked: [`${sessionResource.toString()}:what about this?`],
-			input: '',
-		});
+		assert.deepStrictEqual(
+			{ asked, input: getInput() },
+			{
+				asked: [`${sessionResource.toString()}:what about this?`],
+				input: ''
+			}
+		);
 	});
 
 	test('preparation preserves the draft without starting a side chat', async () => {
@@ -239,10 +275,13 @@ suite('ChatAskInSideChatAction', () => {
 
 		await run();
 
-		assert.deepStrictEqual({ asked, input: getInput() }, {
-			asked: ['failed'],
-			input: 'what about this?',
-		});
+		assert.deepStrictEqual(
+			{ asked, input: getInput() },
+			{
+				asked: ['failed'],
+				input: 'what about this?'
+			}
+		);
 	});
 
 	test('does nothing but warn when no provider supports the conversation', async () => {
@@ -250,15 +289,17 @@ suite('ChatAskInSideChatAction', () => {
 
 		await run();
 
-		assert.deepStrictEqual({ asked, input: getInput() }, {
-			asked: [],
-			input: 'what about this?',
-		});
+		assert.deepStrictEqual(
+			{ asked, input: getInput() },
+			{
+				asked: [],
+				input: 'what about this?'
+			}
+		);
 	});
 });
 
 suite('Suggested request actions', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('queue targets only its row and leaves the draft available on blocked and rejected submissions', async () => {
@@ -279,47 +320,66 @@ suite('Suggested request actions', () => {
 					throw new Error('Rejected');
 				}
 				return undefined;
-			},
+			}
 		});
 		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({ getAllWidgets: () => [], getWidgetBySessionResource: () => widget }));
 		const run = () => instantiationService.invokeFunction(accessor => new ChatQueueSuggestedRequestAction().run(accessor, row));
 		await run();
 		await assert.rejects(run(), /Rejected/);
 		const expected = [draft.text, draft.id, ChatRequestQueueKind.Queued, true];
-		assert.deepStrictEqual({ sends, pending: drafts.getSuggestedRequests(session), editing: drafts.editingSuggestedRequest(session) }, { sends: [expected, expected], pending: [draft], editing: undefined });
+		assert.deepStrictEqual(
+			{ sends, pending: drafts.getSuggestedRequests(session), editing: drafts.editingSuggestedRequest(session) },
+			{ sends: [expected, expected], pending: [draft], editing: undefined }
+		);
 	});
 
-	test('a row\'s actions target the widget that shows the row when two widgets show its chat', () => {
+	test(`a row's actions target the widget that shows the row when two widgets show its chat`, () => {
 		const session = URI.parse('test:///chat');
 		const drafts = store.add(new ChatSuggestedRequestService());
 		drafts.setSuggestedRequest({ id: 'd1', session, text: 'Run tests', label: 'Suggested', createdAt: 0 });
 		const row = upcastPartial<IChatSuggestedRequestViewModel>({ kind: 'suggestedRequest', id: 'd1', text: 'Run tests', sessionResource: session });
 		const taken: string[] = [];
-		const widget = (name: string, items: ChatViewModelItem[]) => upcastPartial<IChatWidget>({
-			viewModel: upcastPartial<IChatViewModel>({ sessionResource: session, getItems: () => items }),
-			takeSuggestedRequestIntoInput: id => { taken.push(`${name}:${id}`); },
-		});
+		const widget = (name: string, items: ChatViewModelItem[]) =>
+			upcastPartial<IChatWidget>({
+				viewModel: upcastPartial<IChatViewModel>({ sessionResource: session, getItems: () => items }),
+				takeSuggestedRequestIntoInput: id => {
+					taken.push(`${name}:${id}`);
+				}
+			});
 		// Each widget renders its own row for the same draft.
 		const first = widget('first', [{ ...row }]);
 		const second = widget('second', [row]);
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IChatSuggestedRequestService, drafts);
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({ getAllWidgets: () => [first, second], getWidgetBySessionResource: () => first }));
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({ getAllWidgets: () => [first, second], getWidgetBySessionResource: () => first })
+		);
 		instantiationService.invokeFunction(accessor => new ChatEditSuggestedRequestAction().run(accessor, row));
 		assert.deepStrictEqual(taken, ['second:d1']);
 	});
 
-	test('Discard on the draft\'s row reports it dismissed as Escape does', () => {
+	test(`Discard on the draft's row reports it dismissed as Escape does`, () => {
 		const resolved: unknown[] = [];
 		const instantiationService = new TestInstantiationService();
-		instantiationService.stub(IChatSuggestedRequestService, upcastPartial<IChatSuggestedRequestService>({
-			getSuggestedRequest: id => ({ id, session: URI.parse('test://session'), text: 'Run the tests', label: 'Suggested', createdAt: 0 }),
-			resolveSuggestedRequest: (...args: unknown[]) => { resolved.push(args); },
-		}));
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({ getAllWidgets: () => [], getWidgetBySessionResource: () => undefined }));
+		instantiationService.stub(
+			IChatSuggestedRequestService,
+			upcastPartial<IChatSuggestedRequestService>({
+				getSuggestedRequest: id => ({ id, session: URI.parse('test://session'), text: 'Run the tests', label: 'Suggested', createdAt: 0 }),
+				resolveSuggestedRequest: (...args: unknown[]) => {
+					resolved.push(args);
+				}
+			})
+		);
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({ getAllWidgets: () => [], getWidgetBySessionResource: () => undefined })
+		);
 		const row = upcastPartial<IChatSuggestedRequestViewModel>({ kind: 'suggestedRequest', id: 'd1', text: 'Run the tests' });
 		// A queued request is no draft, even with a draft's id.
-		instantiationService.invokeFunction(accessor => new ChatDiscardSuggestedRequestAction().run(accessor, { id: 'd1', message: 'Run the tests', pendingKind: ChatRequestQueueKind.Queued }));
+		instantiationService.invokeFunction(accessor =>
+			new ChatDiscardSuggestedRequestAction().run(accessor, { id: 'd1', message: 'Run the tests', pendingKind: ChatRequestQueueKind.Queued })
+		);
 		instantiationService.invokeFunction(accessor => new ChatDiscardSuggestedRequestAction().run(accessor, row));
 		assert.deepStrictEqual(resolved, [['d1', 'discarded', { reason: 'escape' }]]);
 	});

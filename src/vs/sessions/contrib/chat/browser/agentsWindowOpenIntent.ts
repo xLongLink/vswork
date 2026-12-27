@@ -46,12 +46,18 @@ export function getAgentsWindowWorkspaceArgumentKind(workspaceUri: URI | undefin
 
 function getRemoteKind(remoteAuthority: string): WorkspaceArgumentRemoteKind {
 	switch (getRemoteName(remoteAuthority)) {
-		case 'ssh-remote': return 'ssh';
-		case 'wsl': return 'wsl';
-		case 'tunnel': return 'tunnel';
-		case 'codespaces': return 'codespaces';
-		case 'attached-container': return 'attachedContainer';
-		default: return 'other';
+		case 'ssh-remote':
+			return 'ssh';
+		case 'wsl':
+			return 'wsl';
+		case 'tunnel':
+			return 'tunnel';
+		case 'codespaces':
+			return 'codespaces';
+		case 'attached-container':
+			return 'attachedContainer';
+		default:
+			return 'other';
 	}
 }
 
@@ -86,7 +92,7 @@ function toRemoteWorkspace(remoteAuthority: string, path: string | undefined): I
 	const reachable = kind === 'ssh' || kind === 'tunnel' || (kind === 'wsl' && !/@|%40/i.test(remoteAuthority));
 	return {
 		kind,
-		folder: path && reachable ? { remoteAuthority, path } : undefined,
+		folder: path && reachable ? { remoteAuthority, path } : undefined
 	};
 }
 
@@ -201,7 +207,10 @@ function isDefaultDockerHostSettings(settings: unknown): boolean {
 
 /** Which of its folder's default configuration files the configuration file of a Dev Containers authority, a URI as JSON, is. */
 function getDefaultConfigFile(hostPath: string, parentAuthority: string | undefined, configFile: unknown): DefaultDevContainerConfigFile | undefined {
-	const { path, authority } = typeof configFile === 'object' && configFile !== null ? configFile as { readonly path?: unknown; readonly authority?: unknown } : { path: undefined, authority: undefined };
+	const { path, authority } =
+		typeof configFile === 'object' && configFile !== null
+			? (configFile as { readonly path?: unknown; readonly authority?: unknown })
+			: { path: undefined, authority: undefined };
 	if (typeof path !== 'string' || (authority !== undefined && typeof authority !== 'string')) {
 		return undefined;
 	}
@@ -214,11 +223,10 @@ function getDefaultConfigFile(hostPath: string, parentAuthority: string | undefi
 	}
 	const folder = wslSource?.path ?? source.path;
 	const ignoreCase = /^\/[a-zA-Z]:\//.test(folder);
-	return (['.devcontainer/devcontainer.json', '.devcontainer.json'] as const)
-		.find(defaultConfigFile => {
-			const defaultPath = posix.join(folder, defaultConfigFile);
-			return ignoreCase ? equalsIgnoreCase(defaultPath, path) : defaultPath === path;
-		});
+	return (['.devcontainer/devcontainer.json', '.devcontainer.json'] as const).find(defaultConfigFile => {
+		const defaultPath = posix.join(folder, defaultConfigFile);
+		return ignoreCase ? equalsIgnoreCase(defaultPath, path) : defaultPath === path;
+	});
 }
 
 export function resolveAgentsWindowFolderIntent(workspaceUri: URI | undefined, configurationService: IConfigurationService): IAgentsWindowFolderIntent {

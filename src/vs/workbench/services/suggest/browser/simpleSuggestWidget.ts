@@ -21,7 +21,12 @@ import { SuggestWidgetStatus } from '../../../../editor/contrib/suggest/browser/
 import { MenuId } from '../../../../platform/actions/common/actions.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { canExpandCompletionItem, SimpleSuggestDetailsOverlay, SimpleSuggestDetailsWidget, type SimpleSuggestDetailsPlacement } from './simpleSuggestWidgetDetails.js';
+import {
+	canExpandCompletionItem,
+	SimpleSuggestDetailsOverlay,
+	SimpleSuggestDetailsWidget,
+	type SimpleSuggestDetailsPlacement
+} from './simpleSuggestWidgetDetails.js';
 import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import * as strings from '../../../../base/common/strings.js';
 import { status } from '../../../../base/browser/ui/aria/aria.js';
@@ -59,10 +64,26 @@ const enum WidgetPositionPreference {
 }
 
 export const SimpleSuggestContext = {
-	HasFocusedSuggestion: new RawContextKey<boolean>('simpleSuggestWidgetHasFocusedSuggestion', false, localize('simpleSuggestWidgetHasFocusedSuggestion', "Whether any simple suggestion is focused")),
-	HasNavigated: new RawContextKey<boolean>('simpleSuggestWidgetHasNavigated', false, localize('simpleSuggestWidgetHasNavigated', "Whether the simple suggestion widget has been navigated downwards")),
-	FirstSuggestionFocused: new RawContextKey<boolean>('simpleSuggestWidgetFirstSuggestionFocused', false, localize('simpleSuggestWidgetFirstSuggestionFocused', "Whether the first simple suggestion is focused")),
-	ExplicitlyInvoked: new RawContextKey<boolean>('simpleSuggestWidgetExplicitlyInvoked', false, localize('simpleSuggestWidgetExplicitlyInvoked', "Whether the simple suggestion widget was explicitly invoked")),
+	HasFocusedSuggestion: new RawContextKey<boolean>(
+		'simpleSuggestWidgetHasFocusedSuggestion',
+		false,
+		localize('simpleSuggestWidgetHasFocusedSuggestion', 'Whether any simple suggestion is focused')
+	),
+	HasNavigated: new RawContextKey<boolean>(
+		'simpleSuggestWidgetHasNavigated',
+		false,
+		localize('simpleSuggestWidgetHasNavigated', 'Whether the simple suggestion widget has been navigated downwards')
+	),
+	FirstSuggestionFocused: new RawContextKey<boolean>(
+		'simpleSuggestWidgetFirstSuggestionFocused',
+		false,
+		localize('simpleSuggestWidgetFirstSuggestionFocused', 'Whether the first simple suggestion is focused')
+	),
+	ExplicitlyInvoked: new RawContextKey<boolean>(
+		'simpleSuggestWidgetExplicitlyInvoked',
+		false,
+		localize('simpleSuggestWidgetExplicitlyInvoked', 'Whether the simple suggestion widget was explicitly invoked')
+	)
 };
 
 export interface IWorkbenchSuggestWidgetOptions {
@@ -90,7 +111,7 @@ export interface IWorkbenchSuggestWidgetOptions {
 
 /**
  * Controls how suggest selection works
-*/
+ */
 export const enum SuggestSelectionMode {
 	/**
 	 * Default. Will show a border and only accept via Tab until navigation has occurred. After that, it will show selection and accept via Enter or Tab.
@@ -107,13 +128,12 @@ export const enum SuggestSelectionMode {
 }
 
 const enum Classes {
-	PartialSelection = 'partial-selection',
+	PartialSelection = 'partial-selection'
 }
 
 export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TItem extends SimpleCompletionItem> extends Disposable {
-
-	private static LOADING_MESSAGE: string = localize('suggestWidget.loading', "Loading...");
-	private static NO_SUGGESTIONS_MESSAGE: string = localize('suggestWidget.noSuggestions', "No suggestions.");
+	private static LOADING_MESSAGE: string = localize('suggestWidget.loading', 'Loading...');
+	private static NO_SUGGESTIONS_MESSAGE: string = localize('suggestWidget.noSuggestions', 'No suggestions.');
 
 	private _state: State = State.Hidden;
 	private _loadingTimeout?: IDisposable;
@@ -148,7 +168,9 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 	private readonly _onDidBlurDetails = this._register(new Emitter<FocusEvent>());
 	readonly onDidBlurDetails = this._onDidBlurDetails.event;
 
-	get list(): List<TItem> { return this._list; }
+	get list(): List<TItem> {
+		return this._list;
+	}
 
 	private readonly _ctxSuggestWidgetHasFocusedSuggestion: IContextKey<boolean>;
 	private readonly _ctxSuggestWidgetHasBeenNavigated: IContextKey<boolean>;
@@ -182,105 +204,132 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 				readonly persistedSize: dom.Dimension | undefined,
 				readonly currentSize: dom.Dimension,
 				public persistHeight = false,
-				public persistWidth = false,
-			) { }
+				public persistWidth = false
+			) {}
 		}
 
 		let state: ResizeState | undefined;
-		this._register(this.element.onDidWillResize(() => {
-			// this._preferenceLocked = true;
-			state = new ResizeState(this._persistedSize.restore(), this.element.size);
-		}));
-		this._register(this.element.onDidResize(e => {
+		this._register(
+			this.element.onDidWillResize(() => {
+				// this._preferenceLocked = true;
+				state = new ResizeState(this._persistedSize.restore(), this.element.size);
+			})
+		);
+		this._register(
+			this.element.onDidResize(e => {
+				this._resize(e.dimension.width, e.dimension.height);
 
-			this._resize(e.dimension.width, e.dimension.height);
-
-			if (state) {
-				state.persistHeight = state.persistHeight || !!e.north || !!e.south;
-				state.persistWidth = state.persistWidth || !!e.east || !!e.west;
-			}
-
-			if (!e.done) {
-				return;
-			}
-
-			if (state) {
-				// only store width or height value that have changed and also
-				// only store changes that are above a certain threshold
-				const { itemHeight, defaultSize } = this._getLayoutInfo();
-				const threshold = Math.round(itemHeight / 2);
-				let { width, height } = this.element.size;
-				if (!state.persistHeight || Math.abs(state.currentSize.height - height) <= threshold) {
-					height = state.persistedSize?.height ?? defaultSize.height;
+				if (state) {
+					state.persistHeight = state.persistHeight || !!e.north || !!e.south;
+					state.persistWidth = state.persistWidth || !!e.east || !!e.west;
 				}
-				if (!state.persistWidth || Math.abs(state.currentSize.width - width) <= threshold) {
-					width = state.persistedSize?.width ?? defaultSize.width;
-				}
-				this._persistedSize.store(new dom.Dimension(width, height));
-			}
 
-			// reset working state
-			// this._preferenceLocked = false;
-			state = undefined;
-		}));
+				if (!e.done) {
+					return;
+				}
+
+				if (state) {
+					// only store width or height value that have changed and also
+					// only store changes that are above a certain threshold
+					const { itemHeight, defaultSize } = this._getLayoutInfo();
+					const threshold = Math.round(itemHeight / 2);
+					let { width, height } = this.element.size;
+					if (!state.persistHeight || Math.abs(state.currentSize.height - height) <= threshold) {
+						height = state.persistedSize?.height ?? defaultSize.height;
+					}
+					if (!state.persistWidth || Math.abs(state.currentSize.width - width) <= threshold) {
+						width = state.persistedSize?.width ?? defaultSize.width;
+					}
+					this._persistedSize.store(new dom.Dimension(width, height));
+				}
+
+				// reset working state
+				// this._preferenceLocked = false;
+				state = undefined;
+			})
+		);
 
 		const applyIconStyle = () => this.element.domNode.classList.toggle('no-icons', !_configurationService.getValue('editor.suggest.showIcons'));
 		applyIconStyle();
 
-		const renderer = this._instantiationService.createInstance(SimpleSuggestWidgetItemRenderer, this._getFontInfo.bind(this), this._onDidFontConfigurationChange.bind(this));
+		const renderer = this._instantiationService.createInstance(
+			SimpleSuggestWidgetItemRenderer,
+			this._getFontInfo.bind(this),
+			this._onDidFontConfigurationChange.bind(this)
+		);
 		this._register(renderer);
 		this._listElement = dom.append(this.element.domNode, $('.tree'));
-		this._list = this._register(new List<TItem>('SuggestWidget', this._listElement, {
-			getHeight: (): number => this._getLayoutInfo().itemHeight,
-			getTemplateId: (): string => 'suggestion'
-		}, [renderer], {
-			alwaysConsumeMouseWheel: true,
-			useShadows: false,
-			mouseSupport: false,
-			multipleSelectionSupport: false,
-			accessibilityProvider: {
-				getRole: () => isWindows ? 'listitem' : 'option',
-				getWidgetAriaLabel: () => localize('suggest', "Suggest"),
-				getWidgetRole: () => 'listbox',
-				getAriaLabel: (item: SimpleCompletionItem) => {
-					let label = item.textLabel;
-					const kindLabel = item.completion.kindLabel ?? '';
-					if (typeof item.completion.label !== 'string') {
-						const { detail, description } = item.completion.label;
-						if (detail && description) {
-							label = localize('label.full', '{0}{1}, {2} {3}', label, detail, description, kindLabel);
-						} else if (detail) {
-							label = localize('label.detail', '{0}{1} {2}', label, detail, kindLabel);
-						} else if (description) {
-							label = localize('label.desc', '{0}, {1} {2}', label, description, kindLabel);
-						}
-					} else {
-						label = localize('label', '{0}, {1}', label, kindLabel);
-					}
-					const { documentation, detail } = item.completion;
-					const docs = strings.format(
-						'{0}{1}',
-						detail || '',
-						documentation ? (typeof documentation === 'string' ? documentation : documentation.value) : '');
-
-					return localize('ariaCurrenttSuggestionReadDetails', "{0}, docs: {1}", label, docs);
+		this._list = this._register(
+			new List<TItem>(
+				'SuggestWidget',
+				this._listElement,
+				{
+					getHeight: (): number => this._getLayoutInfo().itemHeight,
+					getTemplateId: (): string => 'suggestion'
 				},
-			}
-		}));
-		this._register(this._list.onDidChangeFocus(e => {
-			if (e.indexes.length && e.indexes[0] !== 0) {
-				this._ctxSuggestWidgetHasBeenNavigated.set(true);
-			}
-		}));
+				[renderer],
+				{
+					alwaysConsumeMouseWheel: true,
+					useShadows: false,
+					mouseSupport: false,
+					multipleSelectionSupport: false,
+					accessibilityProvider: {
+						getRole: () => (isWindows ? 'listitem' : 'option'),
+						getWidgetAriaLabel: () => localize('suggest', 'Suggest'),
+						getWidgetRole: () => 'listbox',
+						getAriaLabel: (item: SimpleCompletionItem) => {
+							let label = item.textLabel;
+							const kindLabel = item.completion.kindLabel ?? '';
+							if (typeof item.completion.label !== 'string') {
+								const { detail, description } = item.completion.label;
+								if (detail && description) {
+									label = localize('label.full', '{0}{1}, {2} {3}', label, detail, description, kindLabel);
+								} else if (detail) {
+									label = localize('label.detail', '{0}{1} {2}', label, detail, kindLabel);
+								} else if (description) {
+									label = localize('label.desc', '{0}, {1} {2}', label, description, kindLabel);
+								}
+							} else {
+								label = localize('label', '{0}, {1}', label, kindLabel);
+							}
+							const { documentation, detail } = item.completion;
+							const docs = strings.format(
+								'{0}{1}',
+								detail || '',
+								documentation ? (typeof documentation === 'string' ? documentation : documentation.value) : ''
+							);
+
+							return localize('ariaCurrenttSuggestionReadDetails', '{0}, docs: {1}', label, docs);
+						}
+					}
+				}
+			)
+		);
+		this._register(
+			this._list.onDidChangeFocus(e => {
+				if (e.indexes.length && e.indexes[0] !== 0) {
+					this._ctxSuggestWidgetHasBeenNavigated.set(true);
+				}
+			})
+		);
 		this._messageElement = dom.append(this.element.domNode, dom.$('.message'));
 
-		const details: SimpleSuggestDetailsWidget = this._register(_instantiationService.createInstance(SimpleSuggestDetailsWidget, this._getFontInfo.bind(this), this._onDidFontConfigurationChange.bind(this), this._getAdvancedExplainModeDetails.bind(this)));
+		const details: SimpleSuggestDetailsWidget = this._register(
+			_instantiationService.createInstance(
+				SimpleSuggestDetailsWidget,
+				this._getFontInfo.bind(this),
+				this._onDidFontConfigurationChange.bind(this),
+				this._getAdvancedExplainModeDetails.bind(this)
+			)
+		);
 		this._register(details.onDidClose(() => this.toggleDetails()));
 		this._details = this._register(new SimpleSuggestDetailsOverlay(details, this._listElement, this._options.preventDetailsPlacements));
-		this._register(dom.addDisposableListener(this._details.widget.domNode, 'blur', (e) => this._onDidBlurDetails.fire(e)));
+		this._register(dom.addDisposableListener(this._details.widget.domNode, 'blur', e => this._onDidBlurDetails.fire(e)));
 
 		if (_options.statusBarMenuId && _options.showStatusBarSettingId && _configurationService.getValue(_options.showStatusBarSettingId)) {
-			this._status = this._register(_instantiationService.createInstance(SuggestWidgetStatus, this.element.domNode, _options.statusBarMenuId, { showIconsNoKeybindings: true }));
+			this._status = this._register(
+				_instantiationService.createInstance(SuggestWidgetStatus, this.element.domNode, _options.statusBarMenuId, { showIconsNoKeybindings: true })
+			);
 			this.element.domNode.classList.toggle('with-status-bar', true);
 		}
 
@@ -288,31 +337,39 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 		this._register(this._list.onTap(e => this._onListMouseDownOrTap(e)));
 		this._register(this._list.onDidChangeFocus(e => this._onListFocus(e)));
 		this._register(this._list.onDidChangeSelection(e => this._onListSelection(e)));
-		this._register(this._onDidFontConfigurationChange(() => {
-			if (this._completionModel) {
-				this._list.splice(0, this._completionModel.items.length, this._completionModel!.items);
-			}
-		}));
-		this._register(_configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('editor.suggest.showIcons')) {
-				applyIconStyle();
-			}
-			if (_options.statusBarMenuId && _options.showStatusBarSettingId && e.affectsConfiguration(_options.showStatusBarSettingId)) {
-				const showStatusBar: boolean = _configurationService.getValue(_options.showStatusBarSettingId);
-				if (showStatusBar && !this._status) {
-					this._status = this._register(_instantiationService.createInstance(SuggestWidgetStatus, this.element.domNode, _options.statusBarMenuId, { showIconsNoKeybindings: true }));
-					this._status.show();
-				} else if (showStatusBar && this._status) {
-					this._status.show();
-				} else if (this._status) {
-					this._status.element.remove();
-					this._status.dispose();
-					this._status = undefined;
-					this._layout(undefined);
+		this._register(
+			this._onDidFontConfigurationChange(() => {
+				if (this._completionModel) {
+					this._list.splice(0, this._completionModel.items.length, this._completionModel!.items);
 				}
-				this.element.domNode.classList.toggle('with-status-bar', showStatusBar);
-			}
-		}));
+			})
+		);
+		this._register(
+			_configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('editor.suggest.showIcons')) {
+					applyIconStyle();
+				}
+				if (_options.statusBarMenuId && _options.showStatusBarSettingId && e.affectsConfiguration(_options.showStatusBarSettingId)) {
+					const showStatusBar: boolean = _configurationService.getValue(_options.showStatusBarSettingId);
+					if (showStatusBar && !this._status) {
+						this._status = this._register(
+							_instantiationService.createInstance(SuggestWidgetStatus, this.element.domNode, _options.statusBarMenuId, {
+								showIconsNoKeybindings: true
+							})
+						);
+						this._status.show();
+					} else if (showStatusBar && this._status) {
+						this._status.show();
+					} else if (this._status) {
+						this._status.element.remove();
+						this._status.dispose();
+						this._status = undefined;
+						this._layout(undefined);
+					}
+					this.element.domNode.classList.toggle('with-status-bar', showStatusBar);
+				}
+			})
+		);
 	}
 
 	private _onListFocus(e: IListEvent<TItem>): void {
@@ -346,7 +403,6 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 		const index = e.indexes[0];
 
 		if (item !== this._focusedItem) {
-
 			this._currentSuggestionDetails?.cancel();
 			this._currentSuggestionDetails = undefined;
 
@@ -379,24 +435,25 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 				}
 			});
 
-			this._currentSuggestionDetails.then(() => {
-				if (index >= this._list.length || item !== this._list.element(index)) {
-					return;
-				}
+			this._currentSuggestionDetails
+				.then(() => {
+					if (index >= this._list.length || item !== this._list.element(index)) {
+						return;
+					}
 
-				// item can have extra information, so re-render
-				this._ignoreFocusEvents = true;
-				this._list.splice(index, 1, [item]);
-				this._list.setFocus([index]);
-				this._ignoreFocusEvents = false;
+					// item can have extra information, so re-render
+					this._ignoreFocusEvents = true;
+					this._list.splice(index, 1, [item]);
+					this._list.setFocus([index]);
+					this._ignoreFocusEvents = false;
 
-				if (this._isDetailsVisible()) {
-					this._showDetails(false, false);
-				} else {
-					this.element.domNode.classList.remove('docs-side');
-				}
-
-			}).catch();
+					if (this._isDetailsVisible()) {
+						this._showDetails(false, false);
+					} else {
+						this.element.domNode.classList.remove('docs-side');
+					}
+				})
+				.catch();
 		}
 
 		this._ctxFirstSuggestionFocused.set(index === 0);
@@ -454,7 +511,9 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 
 		this._loadingTimeout?.dispose();
 
-		const selectionMode = this._options?.selectionModeSettingId ? this._configurationService.getValue<SuggestSelectionMode>(this._options.selectionModeSettingId) : undefined;
+		const selectionMode = this._options?.selectionModeSettingId
+			? this._configurationService.getValue<SuggestSelectionMode>(this._options.selectionModeSettingId)
+			: undefined;
 		// When explicitly invoked (not auto), always select the first item regardless of selectionMode
 		const noFocus = !this._ctxSuggestWidgetExplicitlyInvoked.get() && selectionMode === SuggestSelectionMode.Never;
 
@@ -608,7 +667,6 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 		// dom.show(this.element.domNode);
 		// this._onDidShow.fire();
 
-
 		this._status?.show();
 		// this._contentWidget.show();
 		dom.show(this.element.domNode);
@@ -620,7 +678,6 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 			this.element.domNode.classList.add('visible');
 		}, 100);
 	}
-
 
 	toggleDetailsFocus(): void {
 		if (this._state === State.Details) {
@@ -646,8 +703,10 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 			this._setDetailsVisible(false);
 			this._details.hide();
 			this.element.domNode.classList.remove('shows-details');
-
-		} else if ((canExpandCompletionItem(this._list.getFocusedElements()[0]) || this._explainMode) && (this._state === State.Open || this._state === State.Details || this._state === State.Frozen)) {
+		} else if (
+			(canExpandCompletionItem(this._list.getFocusedElements()[0]) || this._explainMode) &&
+			(this._state === State.Open || this._state === State.Details || this._state === State.Frozen)
+		) {
 			// show details widget (iff possible)
 			// this._ctxSuggestWidgetDetailsVisible.set(true);
 
@@ -792,7 +851,10 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 		}
 
 		const forceRenderingAboveRequiredSpace = 150;
-		if ((height > maxHeightBelow && maxHeightAbove > maxHeightBelow) || (this._forceRenderingAbove && availableSpaceAbove > forceRenderingAboveRequiredSpace)) {
+		if (
+			(height > maxHeightBelow && maxHeightAbove > maxHeightBelow) ||
+			(this._forceRenderingAbove && availableSpaceAbove > forceRenderingAboveRequiredSpace)
+		) {
 			this._preference = WidgetPositionPreference.Above;
 			this.element.enableSashes(true, true, false, false);
 			maxHeight = maxHeightAbove;
@@ -808,9 +870,7 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 		// Know when the height was capped to fit and remember
 		// the wanted height for later. This is required when going
 		// left to widen suggestions.
-		this._cappedHeight = height === fullHeight
-			? { wanted: this._cappedHeight?.wanted ?? size.height, capped: height }
-			: undefined;
+		this._cappedHeight = height === fullHeight ? { wanted: this._cappedHeight?.wanted ?? size.height, capped: height } : undefined;
 		// }
 		// Horizontal positioning: Position widget at cursor, flip to left if would overflow right
 		let anchorLeft = this._cursorPosition.left;
@@ -876,7 +936,14 @@ export class SimpleSuggestWidget<TModel extends SimpleCompletionModel<TItem>, TI
 	private _getLayoutInfo() {
 		const fontInfo = this._getFontInfo();
 		const itemHeight = clamp(fontInfo.lineHeight, 8, 1000);
-		const statusBarHeight = !this._options.statusBarMenuId || !this._options.showStatusBarSettingId || !this._configurationService.getValue(this._options.showStatusBarSettingId) || this._state === State.Empty || this._state === State.Loading ? 0 : itemHeight;
+		const statusBarHeight =
+			!this._options.statusBarMenuId ||
+			!this._options.showStatusBarSettingId ||
+			!this._configurationService.getValue(this._options.showStatusBarSettingId) ||
+			this._state === State.Empty ||
+			this._state === State.Loading
+				? 0
+				: itemHeight;
 		const borderWidth = this._details.widget.borderWidth;
 		const borderHeight = 2 * borderWidth;
 
@@ -999,7 +1066,7 @@ function getListStylesWithMode(partial?: boolean): IListStyles {
 	if (partial) {
 		return getListStyles({
 			listInactiveFocusOutline: focusBorder,
-			listInactiveFocusForeground: editorSuggestWidgetForeground,
+			listInactiveFocusForeground: editorSuggestWidgetForeground
 		});
 	} else {
 		return getListStyles({

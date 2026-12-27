@@ -14,7 +14,6 @@ import { ExtHostContext, ExtHostWorkspaceShape } from '../common/extHost.protoco
 import { WorkspaceFolder } from '../../../platform/workspace/common/workspace.js';
 
 class ExtHostEditSessionIdentityCreateParticipant implements IEditSessionIdentityCreateParticipant {
-
 	private readonly _proxy: ExtHostWorkspaceShape;
 	private readonly timeout = 20000;
 
@@ -24,9 +23,8 @@ class ExtHostEditSessionIdentityCreateParticipant implements IEditSessionIdentit
 
 	async participate(workspaceFolder: WorkspaceFolder, token: CancellationToken): Promise<void> {
 		const p = new Promise<void>((resolve, reject) => {
-
 			setTimeout(
-				() => reject(new Error(localize('timeout.onWillCreateEditSessionIdentity', "Aborted onWillCreateEditSessionIdentity-event after 10000ms"))),
+				() => reject(new Error(localize('timeout.onWillCreateEditSessionIdentity', 'Aborted onWillCreateEditSessionIdentity-event after 10000ms'))),
 				this.timeout
 			);
 			this._proxy.$onWillCreateEditSessionIdentity(workspaceFolder.uri, token, this.timeout).then(resolve, reject);
@@ -38,7 +36,6 @@ class ExtHostEditSessionIdentityCreateParticipant implements IEditSessionIdentit
 
 @extHostCustomer
 export class EditSessionIdentityCreateParticipant {
-
 	private _saveParticipantDisposable: IDisposable;
 
 	constructor(
@@ -46,7 +43,9 @@ export class EditSessionIdentityCreateParticipant {
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IEditSessionIdentityService private readonly _editSessionIdentityService: IEditSessionIdentityService
 	) {
-		this._saveParticipantDisposable = this._editSessionIdentityService.addEditSessionIdentityCreateParticipant(instantiationService.createInstance(ExtHostEditSessionIdentityCreateParticipant, extHostContext));
+		this._saveParticipantDisposable = this._editSessionIdentityService.addEditSessionIdentityCreateParticipant(
+			instantiationService.createInstance(ExtHostEditSessionIdentityCreateParticipant, extHostContext)
+		);
 	}
 
 	dispose(): void {

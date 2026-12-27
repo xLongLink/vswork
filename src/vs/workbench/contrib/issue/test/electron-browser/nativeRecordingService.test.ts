@@ -21,7 +21,9 @@ import { NativeRecordingService } from '../../electron-browser/nativeRecordingSe
 const mp4RecordingMimeType = 'video/mp4;codecs=avc1.42001E';
 
 class TestTrack extends mock<MediaStreamTrack>() {
-	constructor(override readonly kind = 'video') { super(); }
+	constructor(override readonly kind = 'video') {
+		super();
+	}
 	override readyState: MediaStreamTrackState = 'live';
 	override onended: MediaStreamTrack['onended'] = null;
 	stopCount = 0;
@@ -38,9 +40,15 @@ class TestTrack extends mock<MediaStreamTrack>() {
 }
 
 class TestStream extends mock<MediaStream>() {
-	constructor(private readonly tracks: TestTrack[]) { super(); }
-	override getTracks(): MediaStreamTrack[] { return this.tracks; }
-	override getVideoTracks(): MediaStreamTrack[] { return this.tracks.filter(track => track.kind === 'video'); }
+	constructor(private readonly tracks: TestTrack[]) {
+		super();
+	}
+	override getTracks(): MediaStreamTrack[] {
+		return this.tracks;
+	}
+	override getVideoTracks(): MediaStreamTrack[] {
+		return this.tracks.filter(track => track.kind === 'video');
+	}
 }
 
 class TestNativeRecordingService extends NativeRecordingService {
@@ -48,7 +56,7 @@ class TestNativeRecordingService extends NativeRecordingService {
 		private readonly devices: MediaDevices,
 		private readonly recorderConstructor: typeof MediaRecorder,
 		nativeHostService: INativeHostService,
-		private readonly playableFormats?: readonly string[],
+		private readonly playableFormats?: readonly string[]
 	) {
 		super(new NullLogService(), nativeHostService);
 	}
@@ -69,22 +77,26 @@ class TestNativeRecordingService extends NativeRecordingService {
 suite('NativeRecordingService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createService(options: {
-		tracks?: TestTrack[];
-		failure?: 'media' | 'constructor' | 'start' | 'requestData' | 'stop';
-		captureGate?: DeferredPromise<void>;
-		deferStart?: boolean;
-		deferStop?: boolean;
-		empty?: boolean;
-		formats?: string[];
-		playableFormats?: string[];
-	} = {}) {
+	function createService(
+		options: {
+			tracks?: TestTrack[];
+			failure?: 'media' | 'constructor' | 'start' | 'requestData' | 'stop';
+			captureGate?: DeferredPromise<void>;
+			deferStart?: boolean;
+			deferStop?: boolean;
+			empty?: boolean;
+			formats?: string[];
+			playableFormats?: string[];
+		} = {}
+	) {
 		const tracks = options.tracks ?? [new TestTrack()];
 		const stream = new TestStream(tracks);
 		const recorders: TestRecorder[] = [];
 		const recorderCreated = new DeferredPromise<void>();
 		class TestRecorder extends mock<MediaRecorder>() {
-			static isTypeSupported(mimeType: string): boolean { return (options.formats ?? [mp4RecordingMimeType]).includes(mimeType); }
+			static isTypeSupported(mimeType: string): boolean {
+				return (options.formats ?? [mp4RecordingMimeType]).includes(mimeType);
+			}
 			override state: 'inactive' | 'recording' | 'paused' = 'inactive';
 			override readonly mimeType: string;
 			override ondataavailable: MediaRecorder['ondataavailable'] = null;
@@ -150,7 +162,7 @@ suite('NativeRecordingService', () => {
 				this.onerror?.(new ErrorEvent('error', { message: 'recorder failure' }));
 			}
 		}
-		const devices = new class extends mock<MediaDevices>() {
+		const devices = new (class extends mock<MediaDevices>() {
 			override async getDisplayMedia(): Promise<MediaStream> {
 				await options.captureGate?.p;
 				if (options.failure === 'media') {
@@ -158,14 +170,24 @@ suite('NativeRecordingService', () => {
 				}
 				return stream;
 			}
-		}();
+		})();
 		const nativeCalls: string[] = [];
-		const nativeHost = new class extends mock<INativeHostService>() {
-			override async getMediaAccessStatus(): Promise<'granted'> { return 'granted'; }
-			override async requestScreenCaptureAccess(): Promise<boolean> { nativeCalls.push('request'); return true; }
-			override async openExternal(url: string): Promise<boolean> { nativeCalls.push(url); return true; }
-		}();
-		const service = store.add(new TestNativeRecordingService(devices, TestRecorder, nativeHost, options.playableFormats ?? options.formats ?? [mp4RecordingMimeType]));
+		const nativeHost = new (class extends mock<INativeHostService>() {
+			override async getMediaAccessStatus(): Promise<'granted'> {
+				return 'granted';
+			}
+			override async requestScreenCaptureAccess(): Promise<boolean> {
+				nativeCalls.push('request');
+				return true;
+			}
+			override async openExternal(url: string): Promise<boolean> {
+				nativeCalls.push(url);
+				return true;
+			}
+		})();
+		const service = store.add(
+			new TestNativeRecordingService(devices, TestRecorder, nativeHost, options.playableFormats ?? options.formats ?? [mp4RecordingMimeType])
+		);
 		return { service, tracks, recorders, devices, nativeCalls, recorderCreated };
 	}
 
@@ -174,7 +196,7 @@ suite('NativeRecordingService', () => {
 			state: service.state,
 			stoppedTracks: tracks.map(track => track.stopCount),
 			pendingHandlers: recorders.some(recorder => recorder.onstart || recorder.ondataavailable || recorder.onstop || recorder.onerror),
-			pendingTrackHandlers: tracks.some(track => track.onended),
+			pendingTrackHandlers: tracks.some(track => track.onended)
 		};
 	}
 
@@ -196,9 +218,14 @@ suite('NativeRecordingService', () => {
 			}
 			const { service, recorders } = createService({ tracks });
 			await assert.rejects(service.startRecording(), /recording|capture/i);
-			assert.deepStrictEqual({
-				state: service.state, stoppedTracks: tracks.map(track => track.stopCount), recorders: recorders.length,
-			}, { state: RecordingState.Idle, stoppedTracks: ended ? [1] : [], recorders: 0 });
+			assert.deepStrictEqual(
+				{
+					state: service.state,
+					stoppedTracks: tracks.map(track => track.stopCount),
+					recorders: recorders.length
+				},
+				{ state: RecordingState.Idle, stoppedTracks: ended ? [1] : [], recorders: 0 }
+			);
 		});
 	}
 
@@ -214,9 +241,16 @@ suite('NativeRecordingService', () => {
 		store.add(service.onDidChangeState(state => states.push(state)));
 		await service.startRecording();
 		const data = await service.stopRecording();
-		assert.deepStrictEqual({
-			...snapshot(service, tracks, recorders), states, mimeType: data?.mimeType, size: data?.sizeBytes, content: await data?.blob.text(),
-		}, { ...idleSnapshot, states: [RecordingState.Recording, RecordingState.Idle], mimeType: mp4RecordingMimeType, size: 10, content: 'videovideo' });
+		assert.deepStrictEqual(
+			{
+				...snapshot(service, tracks, recorders),
+				states,
+				mimeType: data?.mimeType,
+				size: data?.sizeBytes,
+				content: await data?.blob.text()
+			},
+			{ ...idleSnapshot, states: [RecordingState.Recording, RecordingState.Idle], mimeType: mp4RecordingMimeType, size: 10, content: 'videovideo' }
+		);
 	});
 
 	test('honors a supported format preference', async () => {
@@ -233,13 +267,20 @@ suite('NativeRecordingService', () => {
 
 	test('does not advertise an unspecified MP4 codec when H.264 recording is unavailable', () => {
 		const { service } = createService({ formats: ['video/mp4'] });
-		assert.deepStrictEqual({ supported: service.isSupported, formats: service.getSupportedFormats() }, {
-			supported: false, formats: [],
-		});
+		assert.deepStrictEqual(
+			{ supported: service.isSupported, formats: service.getSupportedFormats() },
+			{
+				supported: false,
+				formats: []
+			}
+		);
 	});
 
 	test('does not select codecs outside the approved candidates', async () => {
-		const { service } = createService({ formats: [mp4RecordingMimeType, 'video/mp4;codecs=vp9', 'video/webm;codecs=vp9'], playableFormats: [mp4RecordingMimeType] });
+		const { service } = createService({
+			formats: [mp4RecordingMimeType, 'video/mp4;codecs=vp9', 'video/webm;codecs=vp9'],
+			playableFormats: [mp4RecordingMimeType]
+		});
 		await service.startRecording('video/mp4;codecs=vp9');
 		assert.strictEqual((await service.stopRecording())?.mimeType, mp4RecordingMimeType);
 	});
@@ -248,13 +289,16 @@ suite('NativeRecordingService', () => {
 		const vp8 = 'video/webm;codecs=vp8';
 		const { service: recordableOnly } = createService({ formats: [mp4RecordingMimeType, vp8], playableFormats: [mp4RecordingMimeType] });
 		const { service: playableOnly } = createService({ formats: [mp4RecordingMimeType], playableFormats: [mp4RecordingMimeType, vp8] });
-		assert.deepStrictEqual({
-			recordableOnly: recordableOnly.getSupportedFormats(),
-			playableOnly: playableOnly.getSupportedFormats(),
-		}, {
-			recordableOnly: [{ mimeType: mp4RecordingMimeType, label: 'MP4', extension: 'mp4' }],
-			playableOnly: [{ mimeType: mp4RecordingMimeType, label: 'MP4', extension: 'mp4' }],
-		});
+		assert.deepStrictEqual(
+			{
+				recordableOnly: recordableOnly.getSupportedFormats(),
+				playableOnly: playableOnly.getSupportedFormats()
+			},
+			{
+				recordableOnly: [{ mimeType: mp4RecordingMimeType, label: 'MP4', extension: 'mp4' }],
+				playableOnly: [{ mimeType: mp4RecordingMimeType, label: 'MP4', extension: 'mp4' }]
+			}
+		);
 	});
 
 	test('only uses formats that can also be decoded', async () => {
@@ -263,17 +307,20 @@ suite('NativeRecordingService', () => {
 		const data = await service.stopRecording();
 		const { service: unsupported } = createService({ playableFormats: [] });
 		await assert.rejects(unsupported.startRecording(), /not supported/);
-		assert.deepStrictEqual({
-			supported: service.isSupported,
-			formats: service.getSupportedFormats(),
-			fallback: data?.mimeType,
-			unsupported: { isSupported: unsupported.isSupported, formats: unsupported.getSupportedFormats() },
-		}, {
-			supported: true,
-			formats: [{ mimeType: mp4RecordingMimeType, label: 'MP4', extension: 'mp4' }],
-			fallback: mp4RecordingMimeType,
-			unsupported: { isSupported: false, formats: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				supported: service.isSupported,
+				formats: service.getSupportedFormats(),
+				fallback: data?.mimeType,
+				unsupported: { isSupported: unsupported.isSupported, formats: unsupported.getSupportedFormats() }
+			},
+			{
+				supported: true,
+				formats: [{ mimeType: mp4RecordingMimeType, label: 'MP4', extension: 'mp4' }],
+				fallback: mp4RecordingMimeType,
+				unsupported: { isSupported: false, formats: [] }
+			}
+		);
 	});
 
 	test('external track stop preserves the final recording data', async () => {
@@ -283,9 +330,14 @@ suite('NativeRecordingService', () => {
 		await service.startRecording();
 		tracks[0].end();
 		const data = await service.stopRecording();
-		assert.deepStrictEqual({
-			...snapshot(service, tracks, recorders), states, content: await data?.blob.text(),
-		}, { ...idleSnapshot, states: [RecordingState.Recording, RecordingState.Stopped, RecordingState.Idle], content: 'video' });
+		assert.deepStrictEqual(
+			{
+				...snapshot(service, tracks, recorders),
+				states,
+				content: await data?.blob.text()
+			},
+			{ ...idleSnapshot, states: [RecordingState.Recording, RecordingState.Stopped, RecordingState.Idle], content: 'video' }
+		);
 	});
 
 	test('size-limited stop keeps final muxer data', async () => {
@@ -295,9 +347,14 @@ suite('NativeRecordingService', () => {
 		service['bytesRecorded'] = 90 * 1024 * 1024 - 5;
 		recorders[0].emitData();
 		const data = await service.stopRecording();
-		assert.deepStrictEqual({ content: await data?.blob.text(), stoppedBySize: data?.stoppedBySize, stops: recorders[0].stopCount }, {
-			content: 'videovideo', stoppedBySize: true, stops: 1,
-		});
+		assert.deepStrictEqual(
+			{ content: await data?.blob.text(), stoppedBySize: data?.stoppedBySize, stops: recorders[0].stopCount },
+			{
+				content: 'videovideo',
+				stoppedBySize: true,
+				stops: 1
+			}
+		);
 	});
 
 	for (const action of ['discard', 'dispose', 'stop'] as const) {
@@ -328,9 +385,14 @@ suite('NativeRecordingService', () => {
 		await service.startRecording();
 		await captureGate.complete();
 		await oldStart;
-		assert.deepStrictEqual({ state: service.state, oldStops: tracks[0].stopCount, nextStops: nextTrack.stopCount }, {
-			state: RecordingState.Recording, oldStops: 1, nextStops: 0,
-		});
+		assert.deepStrictEqual(
+			{ state: service.state, oldStops: tracks[0].stopCount, nextStops: nextTrack.stopCount },
+			{
+				state: RecordingState.Recording,
+				oldStops: 1,
+				nextStops: 0
+			}
+		);
 		await service.stopRecording();
 	});
 
@@ -341,9 +403,14 @@ suite('NativeRecordingService', () => {
 		await assert.rejects(service.startRecording(), /already in progress/);
 		await captureGate.complete();
 		await firstStart;
-		assert.deepStrictEqual({ state: service.state, stops: tracks[0].stopCount, recorders: recorders.length }, {
-			state: RecordingState.Recording, stops: 0, recorders: 1,
-		});
+		assert.deepStrictEqual(
+			{ state: service.state, stops: tracks[0].stopCount, recorders: recorders.length },
+			{
+				state: RecordingState.Recording,
+				stops: 0,
+				recorders: 1
+			}
+		);
 	});
 
 	for (const failure of ['ended', 'error', 'dispose'] as const) {
@@ -388,18 +455,25 @@ suite('NativeRecordingService', () => {
 		const stopped = service.stopRecording();
 		recorders[0].finishStop();
 		const data = await stopped;
-		assert.deepStrictEqual({
-			...snapshot(service, tracks, recorders), content: await data?.blob.text(), stops: recorders[0].stopCount,
-		}, { ...idleSnapshot, content: 'video', stops: 1 });
+		assert.deepStrictEqual(
+			{
+				...snapshot(service, tracks, recorders),
+				content: await data?.blob.text(),
+				stops: recorders[0].stopCount
+			},
+			{ ...idleSnapshot, content: 'video', stops: 1 }
+		);
 	});
 
 	test('an active recorder error releases resources before notifying callers', async () => {
 		const { service, tracks, recorders } = createService();
 		const errors: string[] = [];
-		store.add(service.onDidFailRecording(error => {
-			errors.push(error.message);
-			assert.deepStrictEqual(snapshot(service, tracks, recorders), idleSnapshot);
-		}));
+		store.add(
+			service.onDidFailRecording(error => {
+				errors.push(error.message);
+				assert.deepStrictEqual(snapshot(service, tracks, recorders), idleSnapshot);
+			})
+		);
 		await service.startRecording();
 		recorders[0].fail();
 		assert.strictEqual(errors.length, 1);
@@ -449,25 +523,27 @@ suite('NativeRecordingService', () => {
 	});
 
 	for (const operation of ['start', 'stop'] as const) {
-		test(`times out a missing ${operation} callback and releases resources`, () => runWithFakedTimers({}, async () => {
-			const { service, tracks, recorders } = createService({ deferStart: operation === 'start', deferStop: operation === 'stop' });
-			if (operation === 'start') {
-				await assert.rejects(service.startRecording(), /Unable to start/);
-			} else {
-				await service.startRecording();
-				await assert.rejects(service.stopRecording(), /did not finish/);
-			}
-			assert.deepStrictEqual(snapshot(service, tracks, recorders), idleSnapshot);
-		}));
+		test(`times out a missing ${operation} callback and releases resources`, () =>
+			runWithFakedTimers({}, async () => {
+				const { service, tracks, recorders } = createService({ deferStart: operation === 'start', deferStop: operation === 'stop' });
+				if (operation === 'start') {
+					await assert.rejects(service.startRecording(), /Unable to start/);
+				} else {
+					await service.startRecording();
+					await assert.rejects(service.stopRecording(), /did not finish/);
+				}
+				assert.deepStrictEqual(snapshot(service, tracks, recorders), idleSnapshot);
+			}));
 	}
 
 	test('settings navigation does not request permission again', async () => {
 		const { service, nativeCalls } = createService();
 		await service.requestScreenCapturePermission();
 		await service.openScreenCapturePermissionSettings();
-		assert.deepStrictEqual(nativeCalls, isMacintosh
-			? ['request', 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture']
-			: ['request']);
+		assert.deepStrictEqual(
+			nativeCalls,
+			isMacintosh ? ['request', 'x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture'] : ['request']
+		);
 	});
 
 	for (const mimeType of ['video/mp4', 'video/webm;codecs=vp8']) {
@@ -490,26 +566,36 @@ suite('NativeRecordingService', () => {
 			class ObservedMediaRecorder extends MediaRecorder {
 				constructor(capturedStream: MediaStream, options?: MediaRecorderOptions) {
 					super(capturedStream, options);
-					store.add(VSCodeEvent.fromDOMEventEmitter<BlobEvent>(this, 'dataavailable')(event => {
-						if (event.data.size) {
-							void firstChunk.complete();
-						}
-					}));
+					store.add(
+						VSCodeEvent.fromDOMEventEmitter<BlobEvent>(
+							this,
+							'dataavailable'
+						)(event => {
+							if (event.data.size) {
+								void firstChunk.complete();
+							}
+						})
+					);
 				}
 			}
-			const devices = new class extends mock<MediaDevices>() {
-				override async getDisplayMedia(): Promise<MediaStream> { return stream; }
-			}();
-			const service = store.add(new TestNativeRecordingService(devices, ObservedMediaRecorder, new class extends mock<INativeHostService>() { }()));
+			const devices = new (class extends mock<MediaDevices>() {
+				override async getDisplayMedia(): Promise<MediaStream> {
+					return stream;
+				}
+			})();
+			const service = store.add(new TestNativeRecordingService(devices, ObservedMediaRecorder, new (class extends mock<INativeHostService>() {})()));
 			const candidates = [mimeType === 'video/mp4' ? mp4RecordingMimeType : mimeType];
 			const capabilities = candidates.map(candidate => ({
 				mimeType: candidate,
 				recordable: typeof MediaRecorder !== 'undefined' && MediaRecorder.isTypeSupported(candidate),
-				playable: !!video.canPlayType(candidate),
+				playable: !!video.canPlayType(candidate)
 			}));
 			const format = service.getSupportedFormats().find(format => candidates.includes(format.mimeType));
 			if (!format) {
-				assert.ok(capabilities.every(capability => !capability.recordable || !capability.playable), JSON.stringify(capabilities));
+				assert.ok(
+					capabilities.every(capability => !capability.recordable || !capability.playable),
+					JSON.stringify(capabilities)
+				);
 				return;
 			}
 			assert.ok(capabilities.some(capability => capability.mimeType === format.mimeType && capability.recordable && capability.playable));
@@ -521,24 +607,36 @@ suite('NativeRecordingService', () => {
 			}
 
 			const url = URL.createObjectURL(data.blob);
-			store.add(toDisposable(() => {
-				video.pause();
-				video.removeAttribute('src');
-				video.load();
-				URL.revokeObjectURL(url);
-			}));
+			store.add(
+				toDisposable(() => {
+					video.pause();
+					video.removeAttribute('src');
+					video.load();
+					URL.revokeObjectURL(url);
+				})
+			);
 			const decoded = new Promise<void>((resolve, reject) => {
 				store.add(VSCodeEvent.once(VSCodeEvent.fromDOMEventEmitter(video, 'loadeddata'))(() => resolve()));
-				store.add(VSCodeEvent.once(VSCodeEvent.fromDOMEventEmitter(video, 'error'))(() => reject(new Error(`Recorded video could not be decoded: ${video.error?.code ?? 'unknown'} ${video.error?.message ?? ''}`.trim()))));
+				store.add(
+					VSCodeEvent.once(VSCodeEvent.fromDOMEventEmitter(video, 'error'))(() =>
+						reject(new Error(`Recorded video could not be decoded: ${video.error?.code ?? 'unknown'} ${video.error?.message ?? ''}`.trim()))
+					)
+				);
 			});
 			video.muted = true;
 			video.src = url;
 			video.load();
 			await decoded;
 			await video.play();
-			assert.deepStrictEqual({
-				state: service.state, width: video.videoWidth, height: video.videoHeight, mimeType: data.mimeType.split(';')[0],
-			}, { state: RecordingState.Idle, width: 32, height: 24, mimeType: mimeType.split(';')[0] });
+			assert.deepStrictEqual(
+				{
+					state: service.state,
+					width: video.videoWidth,
+					height: video.videoHeight,
+					mimeType: data.mimeType.split(';')[0]
+				},
+				{ state: RecordingState.Idle, width: 32, height: 24, mimeType: mimeType.split(';')[0] }
+			);
 		})?.timeout(10000); // `test.skip` returns nothing in this runner
 	}
 });

@@ -15,8 +15,7 @@ export class MarkdownEditorLanguageFeatures {
 	readonly #isActive: () => boolean;
 	readonly #api: MarkdownCompletionApi;
 
-	constructor(document: vscode.TextDocument, text: MarkdownEditorText,
-		isActive: () => boolean, api: MarkdownCompletionApi = completionApi) {
+	constructor(document: vscode.TextDocument, text: MarkdownEditorText, isActive: () => boolean, api: MarkdownCompletionApi = completionApi) {
 		this.#document = document;
 		this.#text = text;
 		this.#isActive = isActive;
@@ -25,7 +24,10 @@ export class MarkdownEditorLanguageFeatures {
 
 	async diagnostics(): ReturnType<MarkdownEditorHost['getDiagnostics']> {
 		await this.#text.drain();
-		return { version: this.#text.version, items: mapMarkdownDiagnostics(this.#document, this.#text.text, vscode.languages.getDiagnostics(this.#document.uri)) };
+		return {
+			version: this.#text.version,
+			items: mapMarkdownDiagnostics(this.#document, this.#text.text, vscode.languages.getDiagnostics(this.#document.uri))
+		};
 	}
 
 	async completions(request: Parameters<MarkdownEditorHost['completions']>[0]): ReturnType<MarkdownEditorHost['completions']> {
@@ -43,7 +45,7 @@ export class MarkdownEditorLanguageFeatures {
 					return { items: [], incomplete: false };
 				}
 				const quick = vscode.workspace.getConfiguration('editor', this.#document).get<boolean | { other?: boolean | string }>('quickSuggestions');
-				if (quick === false || typeof quick === 'object' && (quick.other === false || quick.other === 'off' || quick.other === 'inline')) {
+				if (quick === false || (typeof quick === 'object' && (quick.other === false || quick.other === 'off' || quick.other === 'inline'))) {
 					return { items: [], incomplete: false };
 				}
 			}
@@ -63,11 +65,13 @@ export class MarkdownEditorLanguageFeatures {
 					continue;
 				}
 				items.push({
-					id: String(index), label,
+					id: String(index),
+					label,
 					highlightLength: label.toLowerCase().startsWith(normalizedPrefix) ? prefix.length : 0,
 					detail: item.detail ?? (typeof item.label === 'string' ? undefined : item.label.description),
 					type: item.kind === undefined ? undefined : vscode.CompletionItemKind[item.kind],
-					unsupported: item.insertText instanceof vscode.SnippetString ? vscode.l10n.t('Snippet editing is not supported in the rich editor yet.') : undefined,
+					unsupported:
+						item.insertText instanceof vscode.SnippetString ? vscode.l10n.t('Snippet editing is not supported in the rich editor yet.') : undefined
 				});
 			}
 			return { items, incomplete: !!list.isIncomplete };
@@ -118,7 +122,7 @@ export class MarkdownEditorLanguageFeatures {
 			}
 			const workspaceEdit = new vscode.WorkspaceEdit();
 			workspaceEdit.set(this.#document.uri, edits);
-			if (!await this.#api.apply(workspaceEdit)) {
+			if (!(await this.#api.apply(workspaceEdit))) {
 				throw new Error(vscode.l10n.t('The workspace rejected the completion.'));
 			}
 			const appliedVersion = this.#document.version;
@@ -131,23 +135,32 @@ export class MarkdownEditorLanguageFeatures {
 					try {
 						await this.#api.execute(item.command);
 					} catch (error) {
-						warning = vscode.l10n.t('The completion was inserted, but its follow-up command failed: {0}', error instanceof Error ? error.message : String(error));
+						warning = vscode.l10n.t(
+							'The completion was inserted, but its follow-up command failed: {0}',
+							error instanceof Error ? error.message : String(error)
+						);
 					}
 				}
 			}
 			const caret = this.#document.version === appliedVersion && this.#isActive() ? offset : undefined;
 			return { offset: caret, version: this.#text.version, retrigger, ...(warning ? { warning } : {}) };
 		} finally {
-			if (this.#session === session) { this.#session = undefined; }
+			if (this.#session === session) {
+				this.#session = undefined;
+			}
 		}
 	}
 
 	cancel(requestId?: number): void {
-		if (requestId === undefined || this.#session?.requestId === requestId) { this.#session = undefined; }
+		if (requestId === undefined || this.#session?.requestId === requestId) {
+			this.#session = undefined;
+		}
 	}
 
 	#checkCurrent(session: CompletionSession, version?: number, revision?: number): void {
-		if (this.#session !== session || !this.#isActive() || this.#document.isClosed) { throw new vscode.CancellationError(); }
+		if (this.#session !== session || !this.#isActive() || this.#document.isClosed) {
+			throw new vscode.CancellationError();
+		}
 		if (version !== undefined && (this.#document.version !== version || this.#text.revision !== revision)) {
 			throw new Error(vscode.l10n.t('The document changed. Request suggestions again.'));
 		}
@@ -167,21 +180,32 @@ export interface MarkdownCompletionApi {
 }
 
 export const completionApi: MarkdownCompletionApi = {
-	provide: async (uri, position, resolveCount) => vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, position, undefined, resolveCount),
+	provide: async (uri, position, resolveCount) =>
+		vscode.commands.executeCommand('vscode.executeCompletionItemProvider', uri, position, undefined, resolveCount),
 	apply: edit => vscode.workspace.applyEdit(edit),
-	execute: command => vscode.commands.executeCommand(command.command, ...(command.arguments ?? [])),
+	execute: command => vscode.commands.executeCommand(command.command, ...(command.arguments ?? []))
 };
 
 function completionRange(document: vscode.TextDocument, position: vscode.Position, item: vscode.CompletionItem): vscode.Range {
-	if (item.textEdit) { return item.textEdit.range; }
-	if (item.range) { return item.range instanceof vscode.Range ? item.range : item.range.replacing; }
+	if (item.textEdit) {
+		return item.textEdit.range;
+	}
+	if (item.range) {
+		return item.range instanceof vscode.Range ? item.range : item.range.replacing;
+	}
 	return document.getWordRangeAtPosition(position) ?? new vscode.Range(position, position);
 }
 
 function completionIdentity(document: vscode.TextDocument, position: vscode.Position, item: vscode.CompletionItem): string {
 	const label = typeof item.label === 'string' ? item.label : item.label.label;
-	return JSON.stringify([label, item.kind, item.sortText ?? label, item.filterText ?? label,
-		completionRange(document, position, item), item.textEdit?.newText ?? item.insertText ?? label]);
+	return JSON.stringify([
+		label,
+		item.kind,
+		item.sortText ?? label,
+		item.filterText ?? label,
+		completionRange(document, position, item),
+		item.textEdit?.newText ?? item.insertText ?? label
+	]);
 }
 
 function validateCompletionEdits(document: vscode.TextDocument, edits: readonly vscode.TextEdit[]): void {
@@ -204,11 +228,13 @@ export function mapMarkdownDiagnostics(document: vscode.TextDocument, text: stri
 	return diagnostics.map(diagnostic => {
 		const range = document.validateRange(diagnostic.range);
 		return {
-			start: mirror.offsetAt(range.start), endExclusive: mirror.offsetAt(range.end),
-			message: diagnostic.message, severity: severities[diagnostic.severity],
+			start: mirror.offsetAt(range.start),
+			endExclusive: mirror.offsetAt(range.end),
+			message: diagnostic.message,
+			severity: severities[diagnostic.severity],
 			source: diagnostic.source,
 			code: diagnostic.code === undefined ? undefined : String(typeof diagnostic.code === 'object' ? diagnostic.code.value : diagnostic.code),
-			codeTarget: typeof diagnostic.code === 'object' ? diagnostic.code.target.toString() : undefined,
+			codeTarget: typeof diagnostic.code === 'object' ? diagnostic.code.target.toString() : undefined
 		};
 	});
 }

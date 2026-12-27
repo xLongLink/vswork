@@ -19,8 +19,8 @@ export class ManageAccountsAction extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.action.manageAccounts',
-			title: localize2('manageAccounts', "Manage Accounts"),
-			category: localize2('accounts', "Accounts"),
+			title: localize2('manageAccounts', 'Manage Accounts'),
+			category: localize2('accounts', 'Accounts'),
 			f1: true
 		});
 	}
@@ -47,15 +47,15 @@ class ManageAccountsActionImpl {
 		@IAuthenticationService private readonly authenticationService: IAuthenticationService,
 		@ICommandService private readonly commandService: ICommandService,
 		@ISecretStorageService private readonly secretStorageService: ISecretStorageService,
-		@IProductService private readonly productService: IProductService,
-	) { }
+		@IProductService private readonly productService: IProductService
+	) {}
 
 	public async run() {
-		const placeHolder = localize('pickAccount', "Select an account to manage");
+		const placeHolder = localize('pickAccount', 'Select an account to manage');
 
 		const accounts = await this.listAccounts();
 		if (!accounts.length) {
-			await this.quickInputService.pick([{ label: localize('noActiveAccounts', "There are no active accounts.") }], { placeHolder });
+			await this.quickInputService.pick([{ label: localize('noActiveAccounts', 'There are no active accounts.') }], { placeHolder });
 			return;
 		}
 
@@ -100,43 +100,49 @@ class ManageAccountsActionImpl {
 		const quickPick = store.add(this.quickInputService.createQuickPick<AccountActionQuickPickItem>());
 
 		quickPick.title = localize('manageAccount', "Manage '{0}'", accountLabel);
-		quickPick.placeholder = localize('selectAction', "Select an action");
+		quickPick.placeholder = localize('selectAction', 'Select an action');
 		quickPick.buttons = [this.quickInputService.backButton];
 
-		const items: AccountActionQuickPickItem[] = [{
-			label: localize('manageTrustedExtensions', "Manage Trusted Extensions"),
-			action: () => this.commandService.executeCommand('_manageTrustedExtensionsForAccount', { providerId, accountLabel })
-		}];
+		const items: AccountActionQuickPickItem[] = [
+			{
+				label: localize('manageTrustedExtensions', 'Manage Trusted Extensions'),
+				action: () => this.commandService.executeCommand('_manageTrustedExtensionsForAccount', { providerId, accountLabel })
+			}
+		];
 
 		if (canUseMcp) {
 			items.push({
-				label: localize('manageTrustedMCPServers', "Manage Trusted MCP Servers"),
+				label: localize('manageTrustedMCPServers', 'Manage Trusted MCP Servers'),
 				action: () => this.commandService.executeCommand('_manageTrustedMCPServersForAccount', { providerId, accountLabel })
 			});
 		}
 
 		if (await canSignOut()) {
 			items.push({
-				label: localize('signOut', "Sign Out"),
+				label: localize('signOut', 'Sign Out'),
 				action: () => this.commandService.executeCommand('_signOutOfAccount', { providerId, accountLabel })
 			});
 		}
 
 		quickPick.items = items;
 
-		store.add(quickPick.onDidAccept(() => {
-			const selected = quickPick.selectedItems[0];
-			if (selected) {
-				quickPick.hide();
-				selected.action();
-			}
-		}));
+		store.add(
+			quickPick.onDidAccept(() => {
+				const selected = quickPick.selectedItems[0];
+				if (selected) {
+					quickPick.hide();
+					selected.action();
+				}
+			})
+		);
 
-		store.add(quickPick.onDidTriggerButton((button) => {
-			if (button === this.quickInputService.backButton) {
-				void this.run();
-			}
-		}));
+		store.add(
+			quickPick.onDidTriggerButton(button => {
+				if (button === this.quickInputService.backButton) {
+					void this.run();
+				}
+			})
+		);
 
 		store.add(quickPick.onDidHide(() => store.dispose()));
 

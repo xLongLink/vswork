@@ -16,10 +16,8 @@ import FileConfigurationManager from './fileConfigurationManager';
 import { conditionalRegistration, requireGlobalUnifiedConfig, requireMinVersion, requireSomeCapability } from './util/dependentRegistration';
 
 class CopyMetadata {
-
 	static parse(data: string): CopyMetadata | undefined {
 		try {
-
 			const parsedData = JSON.parse(data);
 			const resource = vscode.Uri.parse(parsedData.resource);
 			const ranges = parsedData.ranges.map((range: any) => new vscode.Range(range.start, range.end));
@@ -34,15 +32,11 @@ class CopyMetadata {
 		public readonly resource: vscode.Uri,
 		public readonly ranges: readonly vscode.Range[],
 		public readonly copyOperation: Promise<ServerResponse.Response<protocol.PreparePasteEditsResponse>> | undefined
-	) { }
+	) {}
 }
 
 class TsPasteEdit extends vscode.DocumentPasteEdit {
-
-	static tryCreateFromResponse(
-		client: ITypeScriptServiceClient,
-		response: ServerResponse.Response<protocol.GetPasteEditsResponse>
-	): TsPasteEdit | undefined {
+	static tryCreateFromResponse(client: ITypeScriptServiceClient, response: ServerResponse.Response<protocol.GetPasteEditsResponse>): TsPasteEdit | undefined {
 		if (response.type !== 'response' || !response.body?.edits.length) {
 			return undefined;
 		}
@@ -59,10 +53,8 @@ class TsPasteEdit extends vscode.DocumentPasteEdit {
 	}
 
 	constructor() {
-		super('', vscode.l10n.t("Paste with imports"), DocumentPasteProvider.kind);
-		this.yieldTo = [
-			vscode.DocumentDropOrPasteEditKind.Text.append('plain')
-		];
+		super('', vscode.l10n.t('Paste with imports'), DocumentPasteProvider.kind);
+		this.yieldTo = [vscode.DocumentDropOrPasteEditKind.Text.append('plain')];
 	}
 }
 
@@ -79,17 +71,21 @@ class TsPendingPasteEdit extends TsPasteEdit {
 const enabledSettingId = 'updateImportsOnPaste.enabled' as const;
 
 class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteEdit> {
-
 	static readonly kind = vscode.DocumentDropOrPasteEditKind.TextUpdateImports.append('jsts');
 	static readonly metadataMimeType = 'application/vnd.code.jsts.metadata';
 
 	constructor(
 		private readonly _modeId: string,
 		private readonly _client: ITypeScriptServiceClient,
-		private readonly fileConfigurationManager: FileConfigurationManager,
-	) { }
+		private readonly fileConfigurationManager: FileConfigurationManager
+	) {}
 
-	async prepareDocumentPaste(document: vscode.TextDocument, ranges: readonly vscode.Range[], dataTransfer: vscode.DataTransfer, token: vscode.CancellationToken) {
+	async prepareDocumentPaste(
+		document: vscode.TextDocument,
+		ranges: readonly vscode.Range[],
+		dataTransfer: vscode.DataTransfer,
+		token: vscode.CancellationToken
+	) {
 		if (!this.isEnabled(document)) {
 			return;
 		}
@@ -99,10 +95,16 @@ class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteE
 			return;
 		}
 
-		const copyRequest = this._client.interruptGetErr(() => this._client.execute('preparePasteEdits', {
-			file,
-			copiedTextSpan: ranges.map(typeConverters.Range.toTextSpan),
-		}, token));
+		const copyRequest = this._client.interruptGetErr(() =>
+			this._client.execute(
+				'preparePasteEdits',
+				{
+					file,
+					copiedTextSpan: ranges.map(typeConverters.Range.toTextSpan)
+				},
+				token
+			)
+		);
 
 		const copyTimeout = 200;
 		const response = await raceTimeout(copyRequest, copyTimeout);
@@ -117,13 +119,11 @@ class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteE
 				return;
 			}
 
-			dataTransfer.set(DocumentPasteProvider.metadataMimeType,
-				new vscode.DataTransferItem(new CopyMetadata(document.uri, ranges, undefined)));
+			dataTransfer.set(DocumentPasteProvider.metadataMimeType, new vscode.DataTransferItem(new CopyMetadata(document.uri, ranges, undefined)));
 		} else {
 			// We are still waiting on the response. Store the pending request so that we can try checking it on paste
 			// when it has hopefully resolved
-			dataTransfer.set(DocumentPasteProvider.metadataMimeType,
-				new vscode.DataTransferItem(new CopyMetadata(document.uri, ranges, copyRequest)));
+			dataTransfer.set(DocumentPasteProvider.metadataMimeType, new vscode.DataTransferItem(new CopyMetadata(document.uri, ranges, copyRequest)));
 		}
 	}
 
@@ -132,7 +132,7 @@ class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteE
 		ranges: readonly vscode.Range[],
 		dataTransfer: vscode.DataTransfer,
 		_context: vscode.DocumentPasteEditContext,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<TsPasteEdit[] | undefined> {
 		if (!this.isEnabled(document)) {
 			return;
@@ -154,10 +154,12 @@ class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteE
 			return;
 		}
 
-		let copiedFrom: {
-			file: string;
-			spans: protocol.TextSpan[];
-		} | undefined;
+		let copiedFrom:
+			| {
+					file: string;
+					spans: protocol.TextSpan[];
+			  }
+			| undefined;
 		if (metadata) {
 			const spans = metadata.ranges.map(typeConverters.Range.toTextSpan);
 			const copyFile = this._client.toTsFilePath(metadata.resource);
@@ -175,25 +177,32 @@ class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteE
 		token.onCancellationRequested(() => pasteCts.cancel());
 
 		// If we have a copy operation, use that to potentially eagerly cancel the paste if it resolves to false
-		metadata?.copyOperation?.then(copyResponse => {
-			if (copyResponse.type !== 'response' || !copyResponse.body) {
-				pasteCts.cancel();
+		metadata?.copyOperation?.then(
+			copyResponse => {
+				if (copyResponse.type !== 'response' || !copyResponse.body) {
+					pasteCts.cancel();
+				}
+			},
+			_err => {
+				// Expected. May have been cancelled.
 			}
-		}, (_err) => {
-			// Expected. May have been cancelled.
-		});
+		);
 
 		try {
 			const pasteOperation = this._client.interruptGetErr(() => {
 				this.fileConfigurationManager.ensureConfigurationForDocument(document, token);
 
-				return this._client.execute('getPasteEdits', {
-					file,
-					// TODO: only supports a single paste for now
-					pastedText: [text],
-					pasteLocations: ranges.map(typeConverters.Range.toTextSpan),
-					copiedFrom
-				}, pasteCts.token);
+				return this._client.execute(
+					'getPasteEdits',
+					{
+						file,
+						// TODO: only supports a single paste for now
+						pastedText: [text],
+						pasteLocations: ranges.map(typeConverters.Range.toTextSpan),
+						copiedFrom
+					},
+					pasteCts.token
+				);
 			});
 
 			const pasteTimeout = 200;
@@ -244,16 +253,28 @@ class DocumentPasteProvider implements vscode.DocumentPasteEditProvider<TsPasteE
 	}
 }
 
-export function register(selector: DocumentSelector, language: LanguageDescription, client: ITypeScriptServiceClient, fileConfigurationManager: FileConfigurationManager) {
-	return conditionalRegistration([
-		requireSomeCapability(client, ClientCapability.Semantic),
-		requireMinVersion(client, API.v570),
-		requireGlobalUnifiedConfig(enabledSettingId, { fallbackSection: language.id }),
-	], () => {
-		return vscode.languages.registerDocumentPasteEditProvider(selector.semantic, new DocumentPasteProvider(language.id, client, fileConfigurationManager), {
-			providedPasteEditKinds: [DocumentPasteProvider.kind],
-			copyMimeTypes: [DocumentPasteProvider.metadataMimeType],
-			pasteMimeTypes: [DocumentPasteProvider.metadataMimeType],
-		});
-	});
+export function register(
+	selector: DocumentSelector,
+	language: LanguageDescription,
+	client: ITypeScriptServiceClient,
+	fileConfigurationManager: FileConfigurationManager
+) {
+	return conditionalRegistration(
+		[
+			requireSomeCapability(client, ClientCapability.Semantic),
+			requireMinVersion(client, API.v570),
+			requireGlobalUnifiedConfig(enabledSettingId, { fallbackSection: language.id })
+		],
+		() => {
+			return vscode.languages.registerDocumentPasteEditProvider(
+				selector.semantic,
+				new DocumentPasteProvider(language.id, client, fileConfigurationManager),
+				{
+					providedPasteEditKinds: [DocumentPasteProvider.kind],
+					copyMimeTypes: [DocumentPasteProvider.metadataMimeType],
+					pasteMimeTypes: [DocumentPasteProvider.metadataMimeType]
+				}
+			);
+		}
+	);
 }

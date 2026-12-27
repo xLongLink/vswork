@@ -3,8 +3,22 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { ISCMHistoryItem, SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemLoadMoreTreeElement, SCMHistoryItemViewModelTreeElement } from '../common/history.js';
-import { ISCMResource, ISCMRepository, ISCMResourceGroup, ISCMInput, ISCMActionButton, ISCMViewService, ISCMProvider, ISCMRepositoryNoticeElement } from '../common/scm.js';
+import {
+	ISCMHistoryItem,
+	SCMHistoryItemChangeViewModelTreeElement,
+	SCMHistoryItemLoadMoreTreeElement,
+	SCMHistoryItemViewModelTreeElement
+} from '../common/history.js';
+import {
+	ISCMResource,
+	ISCMRepository,
+	ISCMResourceGroup,
+	ISCMInput,
+	ISCMActionButton,
+	ISCMViewService,
+	ISCMProvider,
+	ISCMRepositoryNoticeElement
+} from '../common/scm.js';
 import { IMenu, MenuItemAction } from '../../../../platform/actions/common/actions.js';
 import { IActionViewItemProvider } from '../../../../base/browser/ui/actionbar/actionbar.js';
 import { IDisposable } from '../../../../base/common/lifecycle.js';
@@ -90,7 +104,12 @@ const compareActions = (a: IAction, b: IAction) => {
 	return a.id === b.id && a.enabled === b.enabled;
 };
 
-export function connectPrimaryMenu(menu: IMenu, callback: (primary: IAction[], secondary: IAction[]) => void, primaryGroup?: string, arg?: unknown): IDisposable {
+export function connectPrimaryMenu(
+	menu: IMenu,
+	callback: (primary: IAction[], secondary: IAction[]) => void,
+	primaryGroup?: string,
+	arg?: unknown
+): IDisposable {
 	// Start without a cache so that the first update always reaches the callback, even
 	// when the menu has no actions: a recycled template must clear its previous actions
 	let cachedPrimary: IAction[] | undefined;
@@ -153,15 +172,14 @@ class StatusBarActionViewItem extends ActionViewItem {
 		if (this.options.label && this.label) {
 			// Convert text nodes to span elements to enable
 			// text overflow on the left hand side of the label
-			const elements = renderLabelWithIcons(this._commandTitle ?? this.action.label)
-				.map(element => {
-					if (typeof element === 'string') {
-						const span = document.createElement('span');
-						span.textContent = element;
-						return span;
-					}
-					return element;
-				});
+			const elements = renderLabelWithIcons(this._commandTitle ?? this.action.label).map(element => {
+				if (typeof element === 'string') {
+					const span = document.createElement('span');
+					span.textContent = element;
+					return span;
+				}
+				return element;
+			});
 
 			reset(this.label, ...elements);
 		}
@@ -190,19 +208,12 @@ export function getHistoryItemEditorTitle(historyItem: ISCMHistoryItem): string 
 	return `${historyItem.displayId ?? historyItem.id} - ${historyItem.subject}`;
 }
 
-export function getSCMRepositoryIcon(
-	activeRepository: { repository: ISCMRepository; pinned: boolean } | undefined,
-	repository: ISCMRepository
-): ThemeIcon {
+export function getSCMRepositoryIcon(activeRepository: { repository: ISCMRepository; pinned: boolean } | undefined, repository: ISCMRepository): ThemeIcon {
 	if (!ThemeIcon.isThemeIcon(repository.provider.iconPath)) {
 		return Codicon.repo;
 	}
 
-	if (
-		activeRepository?.pinned === true &&
-		activeRepository?.repository.id === repository.id &&
-		repository.provider.iconPath.id === Codicon.repo.id
-	) {
+	if (activeRepository?.pinned === true && activeRepository?.repository.id === repository.id && repository.provider.iconPath.id === Codicon.repo.id) {
 		return Codicon.repoPinned;
 	}
 
@@ -217,13 +228,9 @@ export function getStatusBarCommandGenericName(command: Command): string | undef
 	if (typeof command.arguments?.[0] === 'string') {
 		const lastIndex = command.arguments[0].lastIndexOf('/');
 
-		genericName = lastIndex !== -1
-			? command.arguments[0].substring(0, lastIndex)
-			: command.arguments[0];
+		genericName = lastIndex !== -1 ? command.arguments[0].substring(0, lastIndex) : command.arguments[0];
 
-		genericName = genericName
-			.replace(/^(?:git\.|remoteHub\.)/, '')
-			.trim();
+		genericName = genericName.replace(/^(?:git\.|remoteHub\.)/, '').trim();
 
 		if (genericName.length === 0) {
 			return undefined;

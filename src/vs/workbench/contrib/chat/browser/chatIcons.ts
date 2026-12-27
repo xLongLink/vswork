@@ -13,7 +13,7 @@ export { getCompactCodicon };
 export function getChatWorkingProgressIcon(quality: string | undefined): ThemeIcon {
 	return {
 		id: Codicon.vscode.id,
-		color: { id: quality === 'insider' ? chatWorkingProgressInsidersIconForeground : chatWorkingProgressStableIconForeground },
+		color: { id: quality === 'insider' ? chatWorkingProgressInsidersIconForeground : chatWorkingProgressStableIconForeground }
 	};
 }
 

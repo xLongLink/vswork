@@ -16,7 +16,7 @@ function cmdLine(value: string): TerminalShellExecutionCommandLine {
 	return Object.freeze({
 		confidence: TerminalShellExecutionCommandLineConfidence.High,
 		value,
-		isTrusted: true,
+		isTrusted: true
 	});
 }
 function asCmdLine(value: string | TerminalShellExecutionCommandLine): TerminalShellExecutionCommandLine {
@@ -49,9 +49,11 @@ suite('InternalTerminalShellIntegration', () => {
 
 	async function startExecutionAwaitObject(commandLine: string | TerminalShellExecutionCommandLine, cwd?: URI): Promise<TerminalShellExecution> {
 		return await new Promise<TerminalShellExecution>(r => {
-			store.add(onDidStartTerminalShellExecution.event(e => {
-				r(e.execution);
-			}));
+			store.add(
+				onDidStartTerminalShellExecution.event(e => {
+					r(e.execution);
+				})
+			);
 			si.startShellExecution(asCmdLine(commandLine), cwd);
 		});
 	}
@@ -75,11 +77,17 @@ suite('InternalTerminalShellIntegration', () => {
 	}
 
 	function assertNonDataTrackedEvents(expected: ITrackedEvent[]) {
-		deepStrictEqual(trackedEvents.filter(e => e.type !== 'data'), expected);
+		deepStrictEqual(
+			trackedEvents.filter(e => e.type !== 'data'),
+			expected
+		);
 	}
 
 	function assertDataTrackedEvents(expected: ITrackedEvent[]) {
-		deepStrictEqual(trackedEvents.filter(e => e.type === 'data'), expected);
+		deepStrictEqual(
+			trackedEvents.filter(e => e.type === 'data'),
+			expected
+		);
 	}
 
 	setup(() => {
@@ -90,27 +98,33 @@ suite('InternalTerminalShellIntegration', () => {
 
 		trackedEvents = [];
 		readIteratorsFlushed = [];
-		store.add(onDidStartTerminalShellExecution.event(async e => {
-			trackedEvents.push({
-				type: 'start',
-				commandLine: e.execution.commandLine.value,
-			});
-			const stream = e.execution.read();
-			const readIteratorsFlushedDeferred = new DeferredPromise<void>();
-			readIteratorsFlushed.push(readIteratorsFlushedDeferred.p);
-			for await (const data of stream) {
+		store.add(
+			onDidStartTerminalShellExecution.event(async e => {
 				trackedEvents.push({
-					type: 'data',
-					commandLine: e.execution.commandLine.value,
-					data,
+					type: 'start',
+					commandLine: e.execution.commandLine.value
 				});
-			}
-			readIteratorsFlushedDeferred.complete();
-		}));
-		store.add(si.onDidRequestEndExecution(e => trackedEvents.push({
-			type: 'end',
-			commandLine: e.execution.commandLine.value,
-		})));
+				const stream = e.execution.read();
+				const readIteratorsFlushedDeferred = new DeferredPromise<void>();
+				readIteratorsFlushed.push(readIteratorsFlushedDeferred.p);
+				for await (const data of stream) {
+					trackedEvents.push({
+						type: 'data',
+						commandLine: e.execution.commandLine.value,
+						data
+					});
+				}
+				readIteratorsFlushedDeferred.complete();
+			})
+		);
+		store.add(
+			si.onDidRequestEndExecution(e =>
+				trackedEvents.push({
+					type: 'end',
+					commandLine: e.execution.commandLine.value
+				})
+			)
+		);
 	});
 
 	test('simple execution', async () => {
@@ -121,7 +135,7 @@ suite('InternalTerminalShellIntegration', () => {
 
 		assertTrackedEvents([
 			{ commandLine: testCommandLine, type: 'start' },
-			{ commandLine: testCommandLine, type: 'end' },
+			{ commandLine: testCommandLine, type: 'end' }
 		]);
 	});
 
@@ -134,7 +148,7 @@ suite('InternalTerminalShellIntegration', () => {
 			{ commandLine: testCommandLine, type: 'start' },
 			// This looks weird, but it's the same execution behind the scenes, just the command
 			// line was updated
-			{ commandLine: testCommandLine2, type: 'end' },
+			{ commandLine: testCommandLine2, type: 'end' }
 		]);
 	});
 
@@ -154,7 +168,7 @@ suite('InternalTerminalShellIntegration', () => {
 			{ commandLine: testCommandLine, type: 'start' },
 			{ commandLine: testCommandLine, type: 'end' },
 			{ commandLine: testCommandLine2, type: 'start' },
-			{ commandLine: testCommandLine2, type: 'end' },
+			{ commandLine: testCommandLine2, type: 'end' }
 		]);
 	});
 
@@ -178,11 +192,11 @@ suite('InternalTerminalShellIntegration', () => {
 				{ commandLine: '^C', type: 'start' },
 				{ commandLine: '^C', type: 'end' },
 				{ commandLine, type: 'start' },
-				{ commandLine, type: 'end' },
+				{ commandLine, type: 'end' }
 			]);
 			assertDataTrackedEvents([
 				{ commandLine: '^C', type: 'data', data: 'SIGINT' },
-				{ commandLine, type: 'data', data: '1' },
+				{ commandLine, type: 'data', data: '1' }
 			]);
 		});
 
@@ -207,7 +221,7 @@ suite('InternalTerminalShellIntegration', () => {
 				{ commandLine, type: 'data', data: '2' },
 				{ commandLine, type: 'data', data: '3' },
 				{ commandLine, type: 'data', data: '4' },
-				{ commandLine, type: 'end' },
+				{ commandLine, type: 'end' }
 			]);
 		});
 
@@ -235,7 +249,7 @@ suite('InternalTerminalShellIntegration', () => {
 				{ commandLine, type: 'data', data: `${vsc('C')}line1` },
 				{ commandLine, type: 'data', data: 'line2' },
 				{ commandLine, type: 'data', data: 'line3' },
-				{ commandLine, type: 'end' },
+				{ commandLine, type: 'end' }
 			]);
 		});
 
@@ -263,7 +277,7 @@ suite('InternalTerminalShellIntegration', () => {
 				{ commandLine, type: 'data', data: `${vsc('C')}line1` },
 				{ commandLine, type: 'data', data: 'line2' },
 				{ commandLine, type: 'data', data: 'line3' },
-				{ commandLine, type: 'end' },
+				{ commandLine, type: 'end' }
 			]);
 		});
 
@@ -301,7 +315,7 @@ suite('InternalTerminalShellIntegration', () => {
 				{ commandLine, type: 'data', data: 'line2' },
 				{ commandLine, type: 'data', data: 'line3' },
 				{ commandLine, type: 'data', data: `${vsc('C')}foo` },
-				{ commandLine, type: 'end' },
+				{ commandLine, type: 'end' }
 			]);
 		});
 	});

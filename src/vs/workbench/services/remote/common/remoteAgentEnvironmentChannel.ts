@@ -52,7 +52,6 @@ export interface IRemoteAgentEnvironmentDTO {
 }
 
 export class RemoteExtensionEnvironmentChannelClient {
-
 	static async getEnvironmentData(channel: IChannel, remoteAuthority: string, profile: string | undefined): Promise<IRemoteAgentEnvironment> {
 		const args: IGetEnvironmentDataArguments = {
 			remoteAuthority,
@@ -60,9 +59,10 @@ export class RemoteExtensionEnvironmentChannelClient {
 		};
 
 		const data = await channel.call<IRemoteAgentEnvironmentDTO>('getEnvironmentData', args);
-		const reconnectionGraceTime = (typeof data.reconnectionGraceTime === 'number' && data.reconnectionGraceTime >= 0)
-			? data.reconnectionGraceTime
-			: ProtocolConstants.ReconnectionGraceTime;
+		const reconnectionGraceTime =
+			typeof data.reconnectionGraceTime === 'number' && data.reconnectionGraceTime >= 0
+				? data.reconnectionGraceTime
+				: ProtocolConstants.ReconnectionGraceTime;
 
 		return {
 			pid: data.pid,

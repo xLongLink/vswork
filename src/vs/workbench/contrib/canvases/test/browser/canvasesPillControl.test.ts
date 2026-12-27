@@ -29,7 +29,7 @@ suite('CanvasesPillControl', () => {
 		resource: URI.parse(`agent-host-canvas:/${title.toLowerCase()}`),
 		instanceId,
 		title,
-		source: URI.parse(`https://example.test/${title.toLowerCase()}`),
+		source: URI.parse(`https://example.test/${title.toLowerCase()}`)
 	});
 
 	function createControl(context: ICanvasContext) {
@@ -37,7 +37,14 @@ suite('CanvasesPillControl', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IConfigurationService, new TestConfigurationService({ [CanvasesEnabledSettingId]: true }));
 		instantiationService.stub(ICommandService, upcastPartial<ICommandService>({ executeCommand: async () => undefined }));
-		instantiationService.stub(INotificationService, upcastPartial<INotificationService>({ error: error => { errors.push(String(error)); } }));
+		instantiationService.stub(
+			INotificationService,
+			upcastPartial<INotificationService>({
+				error: error => {
+					errors.push(String(error));
+				}
+			})
+		);
 		const control = store.add(instantiationService.createInstance(CanvasesPillControl, observableValue<ICanvasContext | undefined>('context', context)));
 		const closeActions = () => getChatPillEntries(control.sections.get()).map(entry => entry.promotedAction);
 		return { errors, closeActions };
@@ -53,7 +60,7 @@ suite('CanvasesPillControl', () => {
 			closeCanvas: async closing => {
 				closed.push(closing.resource.toString());
 				await gate.p;
-			},
+			}
 		});
 		const [close] = closeActions();
 		assert.ok(close);
@@ -64,28 +71,39 @@ suite('CanvasesPillControl', () => {
 		await Promise.all([first, repeated]);
 		await close.run();
 
-		assert.deepStrictEqual({
-			action: { label: close.label, hoverLabel: close.hoverLabel, icon: close.class },
-			closed,
-			errors,
-		}, {
-			action: { label: 'Close Canvas Preview', hoverLabel: 'Close Canvas', icon: ThemeIcon.asClassName(Codicon.close) },
-			closed: [preview.resource.toString(), preview.resource.toString()],
-			errors: [],
-		});
+		assert.deepStrictEqual(
+			{
+				action: { label: close.label, hoverLabel: close.hoverLabel, icon: close.class },
+				closed,
+				errors
+			},
+			{
+				action: { label: 'Close Canvas Preview', hoverLabel: 'Close Canvas', icon: ThemeIcon.asClassName(Codicon.close) },
+				closed: [preview.resource.toString(), preview.resource.toString()],
+				errors: []
+			}
+		);
 	});
 
 	test('reports a failed close and omits the action when the host cannot close canvases', async () => {
 		const canvases = observableValue<readonly ICanvas[] | undefined>('canvases', [canvas('preview', 'Preview')]);
-		const failing = createControl({ owner, canvases, closeCanvas: async () => { throw new Error('provider unavailable'); } });
+		const failing = createControl({
+			owner,
+			canvases,
+			closeCanvas: async () => {
+				throw new Error('provider unavailable');
+			}
+		});
 		const unsupported = createControl({ owner, canvases });
 
 		await failing.closeActions()[0]?.run();
 
-		assert.deepStrictEqual({ errors: failing.errors, unsupported: unsupported.closeActions() }, {
-			errors: ['Could not close canvas Preview: provider unavailable'],
-			unsupported: [undefined],
-		});
+		assert.deepStrictEqual(
+			{ errors: failing.errors, unsupported: unsupported.closeActions() },
+			{
+				errors: ['Could not close canvas Preview: provider unavailable'],
+				unsupported: [undefined]
+			}
+		);
 	});
-
 });

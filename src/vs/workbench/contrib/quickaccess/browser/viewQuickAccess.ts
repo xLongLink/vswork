@@ -28,7 +28,6 @@ interface IViewQuickPickItem extends IPickerQuickAccessItem {
 }
 
 export class ViewQuickAccessProvider extends PickerQuickAccessProvider<IViewQuickPickItem> {
-
 	static PREFIX = 'view ';
 
 	constructor(
@@ -43,7 +42,7 @@ export class ViewQuickAccessProvider extends PickerQuickAccessProvider<IViewQuic
 	) {
 		super(ViewQuickAccessProvider.PREFIX, {
 			noResultsPick: {
-				label: localize('noViewResults', "No matching views"),
+				label: localize('noViewResults', 'No matching views'),
 				containerLabel: ''
 			}
 		});
@@ -87,7 +86,6 @@ export class ViewQuickAccessProvider extends PickerQuickAccessProvider<IViewQuic
 				}
 
 				filteredViewEntriesWithSeparators.push({ type: 'separator', label: separatorLabel });
-
 			}
 
 			filteredViewEntriesWithSeparators.push(entry);
@@ -149,9 +147,9 @@ export class ViewQuickAccessProvider extends PickerQuickAccessProvider<IViewQuic
 		};
 
 		// Viewlets / Panels
-		addPaneComposites(ViewContainerLocation.Sidebar, localize('views', "Side Bar"));
-		addPaneComposites(ViewContainerLocation.Panel, localize('panels', "Panel"));
-		addPaneComposites(ViewContainerLocation.AuxiliaryBar, localize('secondary side bar', "Secondary Side Bar"));
+		addPaneComposites(ViewContainerLocation.Sidebar, localize('views', 'Side Bar'));
+		addPaneComposites(ViewContainerLocation.Panel, localize('panels', 'Panel'));
+		addPaneComposites(ViewContainerLocation.AuxiliaryBar, localize('secondary side bar', 'Secondary Side Bar'));
 
 		const addPaneCompositeViews = (location: ViewContainerLocation) => {
 			const paneComposites = this.paneCompositeService.getPaneComposites(location);
@@ -171,10 +169,10 @@ export class ViewQuickAccessProvider extends PickerQuickAccessProvider<IViewQuic
 		// Terminals
 		this.terminalGroupService.groups.forEach((group, groupIndex) => {
 			group.terminalInstances.forEach((terminal, terminalIndex) => {
-				const label = localize('terminalTitle', "{0}: {1}", `${groupIndex + 1}.${terminalIndex + 1}`, terminal.title);
+				const label = localize('terminalTitle', '{0}: {1}', `${groupIndex + 1}.${terminalIndex + 1}`, terminal.title);
 				viewEntries.push({
 					label,
-					containerLabel: localize('terminals', "Terminal"),
+					containerLabel: localize('terminals', 'Terminal'),
 					accept: async () => {
 						await this.terminalGroupService.showPanel(true);
 						this.terminalService.setActiveInstance(terminal);
@@ -184,28 +182,31 @@ export class ViewQuickAccessProvider extends PickerQuickAccessProvider<IViewQuic
 		});
 
 		// Debug Consoles
-		this.debugService.getModel().getSessions(true).filter(s => s.hasSeparateRepl()).forEach((session, _) => {
-			const label = session.name;
-			viewEntries.push({
-				label,
-				containerLabel: localize('debugConsoles', "Debug Console"),
-				accept: async () => {
-					await this.debugService.focusStackFrame(undefined, undefined, session, { explicit: true });
+		this.debugService
+			.getModel()
+			.getSessions(true)
+			.filter(s => s.hasSeparateRepl())
+			.forEach((session, _) => {
+				const label = session.name;
+				viewEntries.push({
+					label,
+					containerLabel: localize('debugConsoles', 'Debug Console'),
+					accept: async () => {
+						await this.debugService.focusStackFrame(undefined, undefined, session, { explicit: true });
 
-					if (!this.viewsService.isViewVisible(REPL_VIEW_ID)) {
-						await this.viewsService.openView(REPL_VIEW_ID, true);
+						if (!this.viewsService.isViewVisible(REPL_VIEW_ID)) {
+							await this.viewsService.openView(REPL_VIEW_ID, true);
+						}
 					}
-				}
+				});
 			});
-
-		});
 
 		// Output Channels
 		const channels = this.outputService.getChannelDescriptors();
 		for (const channel of channels) {
 			viewEntries.push({
 				label: channel.label,
-				containerLabel: localize('channels', "Output"),
+				containerLabel: localize('channels', 'Output'),
 				accept: () => this.outputService.showChannel(channel.id)
 			});
 		}
@@ -223,11 +224,9 @@ export class ViewQuickAccessProvider extends PickerQuickAccessProvider<IViewQuic
 	}
 }
 
-
 //#region Actions
 
 export class OpenViewPickerAction extends Action2 {
-
 	static readonly ID = 'workbench.action.openView';
 
 	constructor() {
@@ -245,7 +244,6 @@ export class OpenViewPickerAction extends Action2 {
 }
 
 export class QuickAccessViewPickerAction extends Action2 {
-
 	static readonly ID = 'workbench.action.quickOpenView';
 	static readonly KEYBINDING = {
 		primary: KeyMod.CtrlCmd | KeyCode.KeyQ,
@@ -273,7 +271,10 @@ export class QuickAccessViewPickerAction extends Action2 {
 
 		const keys = keybindingService.lookupKeybindings(QuickAccessViewPickerAction.ID);
 
-		quickInputService.quickAccess.show(ViewQuickAccessProvider.PREFIX, { quickNavigateConfiguration: { keybindings: keys }, itemActivation: ItemActivation.FIRST });
+		quickInputService.quickAccess.show(ViewQuickAccessProvider.PREFIX, {
+			quickNavigateConfiguration: { keybindings: keys },
+			itemActivation: ItemActivation.FIRST
+		});
 	}
 }
 

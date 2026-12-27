@@ -50,14 +50,11 @@ interface IStoredEntry extends ICachedPullRequestEntry {
 }
 
 export class PullRequestIconCache implements IPullRequestIconCache {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _icons = new Map<string, IStoredEntry>();
 
-	constructor(
-		@IStorageService private readonly _storageService: IStorageService,
-	) {
+	constructor(@IStorageService private readonly _storageService: IStorageService) {
 		this._load();
 	}
 
@@ -86,9 +83,11 @@ export class PullRequestIconCache implements IPullRequestIconCache {
 		this._store({
 			...existing,
 			link: key,
-			icon: existing?.pullRequest?.state === pullRequest.state && existing.pullRequest.isDraft === pullRequest.isDraft
-				? existing.icon : computePullRequestIcon(getPullRequestDisplayState(pullRequest.state, pullRequest.isDraft)),
-			pullRequest: { state: pullRequest.state, isDraft: pullRequest.isDraft, lastChecked: Date.now() },
+			icon:
+				existing?.pullRequest?.state === pullRequest.state && existing.pullRequest.isDraft === pullRequest.isDraft
+					? existing.icon
+					: computePullRequestIcon(getPullRequestDisplayState(pullRequest.state, pullRequest.isDraft)),
+			pullRequest: { state: pullRequest.state, isDraft: pullRequest.isDraft, lastChecked: Date.now() }
 		});
 	}
 
@@ -143,11 +142,17 @@ export class PullRequestIconCache implements IPullRequestIconCache {
 			if (entry && typeof entry.link === 'string') {
 				const icon = ThemeIcon.isThemeIcon(entry.icon) ? entry.icon : undefined;
 				const candidate = entry.pullRequest;
-				const pullRequest = candidate
-					&& (candidate.state === GitHubPullRequestState.Open || candidate.state === GitHubPullRequestState.Closed || candidate.state === GitHubPullRequestState.Merged)
-					&& typeof candidate.isDraft === 'boolean'
-					&& typeof candidate.lastChecked === 'number' && Number.isFinite(candidate.lastChecked) && candidate.lastChecked >= 0
-					? { state: candidate.state, isDraft: candidate.isDraft, lastChecked: candidate.lastChecked } : undefined;
+				const pullRequest =
+					candidate &&
+					(candidate.state === GitHubPullRequestState.Open ||
+						candidate.state === GitHubPullRequestState.Closed ||
+						candidate.state === GitHubPullRequestState.Merged) &&
+					typeof candidate.isDraft === 'boolean' &&
+					typeof candidate.lastChecked === 'number' &&
+					Number.isFinite(candidate.lastChecked) &&
+					candidate.lastChecked >= 0
+						? { state: candidate.state, isDraft: candidate.isDraft, lastChecked: candidate.lastChecked }
+						: undefined;
 				if (icon || pullRequest) {
 					const link = getPullRequestUrlKey(entry.link);
 					this._icons.delete(link);

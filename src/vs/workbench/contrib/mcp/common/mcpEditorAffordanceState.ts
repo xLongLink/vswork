@@ -21,9 +21,7 @@ export interface IMcpEditorAgentHostSessionServers {
 }
 
 export function getActiveAgentHostMcpSessionResource(sessionResource: URI | undefined): URI | undefined {
-	return sessionResource && isAgentHostTarget(getChatSessionType(sessionResource))
-		? sessionResource
-		: undefined;
+	return sessionResource && isAgentHostTarget(getChatSessionType(sessionResource)) ? sessionResource : undefined;
 }
 
 export function countRunningMcpServersInOtherSessions(currentSession: URI, sessions: readonly IMcpEditorAgentHostSessionServers[]): Map<string, number> {

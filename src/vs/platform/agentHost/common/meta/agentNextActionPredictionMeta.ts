@@ -14,7 +14,10 @@ export function readNextActionSuggestion(meta: Readonly<Record<string, unknown>>
 	return typeof id === 'string' && id ? { id } : undefined;
 }
 
-export function withNextActionSuggestion(meta: Readonly<Record<string, unknown>> | undefined, take: INextActionSuggestionTake | undefined): Record<string, unknown> | undefined {
+export function withNextActionSuggestion(
+	meta: Readonly<Record<string, unknown>> | undefined,
+	take: INextActionSuggestionTake | undefined
+): Record<string, unknown> | undefined {
 	const { [NextActionSuggestionIdMetaKey]: id, ...rest } = meta ?? {};
 	if (!take) {
 		if (id === undefined) {

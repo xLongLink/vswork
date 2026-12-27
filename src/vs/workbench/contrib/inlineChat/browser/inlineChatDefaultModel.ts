@@ -20,25 +20,29 @@ export class InlineChatDefaultModel extends DefaultModelContribution {
 	static readonly modelLabels = arrays.modelLabels;
 	static readonly modelDescriptions = arrays.modelDescriptions;
 
-	constructor(
-		@ILanguageModelsService languageModelsService: ILanguageModelsService,
-		@ILogService logService: ILogService,
-	) {
-		super(arrays, {
-			configKey: InlineChatConfigKeys.DefaultModel,
-			configSectionId: 'inlineChat',
-			logPrefix: '[InlineChatDefaultModel]',
-			filter: metadata => !!metadata.capabilities?.toolCalling,
-		}, languageModelsService, logService);
+	constructor(@ILanguageModelsService languageModelsService: ILanguageModelsService, @ILogService logService: ILogService) {
+		super(
+			arrays,
+			{
+				configKey: InlineChatConfigKeys.DefaultModel,
+				configSectionId: 'inlineChat',
+				logPrefix: '[InlineChatDefaultModel]',
+				filter: metadata => !!metadata.capabilities?.toolCalling
+			},
+			languageModelsService,
+			logService
+		);
 	}
 }
-
 
 Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
 	...{ id: 'inlineChat', title: localize('inlineChatConfigurationTitle', 'Inline Chat'), order: 30, type: 'object' },
 	properties: {
 		[InlineChatConfigKeys.DefaultModel]: {
-			description: localize('inlineChatDefaultModelDescription', "Select the default language model to use for inline chat from the available providers. Model names may include the provider in parentheses, for example 'Claude Haiku 4.5 (copilot)'."),
+			description: localize(
+				'inlineChatDefaultModelDescription',
+				"Select the default language model to use for inline chat from the available providers. Model names may include the provider in parentheses, for example 'Claude Haiku 4.5 (copilot)'."
+			),
 			type: 'string',
 			default: '',
 			order: 1,

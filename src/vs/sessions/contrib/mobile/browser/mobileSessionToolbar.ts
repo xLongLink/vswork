@@ -9,15 +9,23 @@ import { HiddenItemStrategy, MenuWorkbenchToolBar } from '../../../../platform/a
 import { MenuId } from '../../../../platform/actions/common/actions.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 
-export function renderMobileSessionToolbar(instantiationService: IInstantiationService, container: HTMLElement, className: string, menu: MenuId, before?: HTMLElement): IDisposable {
+export function renderMobileSessionToolbar(
+	instantiationService: IInstantiationService,
+	container: HTMLElement,
+	className: string,
+	menu: MenuId,
+	before?: HTMLElement
+): IDisposable {
 	const store = new DisposableStore();
 	const row = dom.$(`div.${className}`);
 	store.add(toDisposable(() => row.remove()));
 	container.insertBefore(row, before ?? null);
-	const toolbar = store.add(instantiationService.createInstance(MenuWorkbenchToolBar, row, menu, {
-		hiddenItemStrategy: HiddenItemStrategy.NoHide,
-		toolbarOptions: { primaryGroup: () => true },
-	}));
+	const toolbar = store.add(
+		instantiationService.createInstance(MenuWorkbenchToolBar, row, menu, {
+			hiddenItemStrategy: HiddenItemStrategy.NoHide,
+			toolbarOptions: { primaryGroup: () => true }
+		})
+	);
 	const update = () => row.toggleAttribute('hidden', toolbar.getItemsLength() === 0);
 	store.add(toolbar.onDidChangeMenuItems(update));
 	update();

@@ -29,10 +29,12 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 			title: localize2('manageLanguageModelAuthentication', 'Manage Language Model Access...'),
 			category: CHAT_CATEGORY,
 			precondition: ChatContextKeys.enabled,
-			menu: [{
-				id: MenuId.AccountsContext,
-				order: 100,
-			}],
+			menu: [
+				{
+					id: MenuId.AccountsContext,
+					order: 100
+				}
+			],
 			f1: true
 		});
 	}
@@ -70,10 +72,7 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 				const providerId = INTERNAL_AUTH_PROVIDER_PREFIX + ownerId;
 				const accountLabel = model.auth.accountLabel || 'Language Models';
 				ownerToAccountLabel.set(ownerId, accountLabel);
-				const allowedExtensions = authenticationAccessService.readAllowedExtensions(
-					providerId,
-					accountLabel
-				).filter(ext => !ext.trusted); // Filter out trusted extensions because those should not be modified
+				const allowedExtensions = authenticationAccessService.readAllowedExtensions(providerId, accountLabel).filter(ext => !ext.trusted); // Filter out trusted extensions because those should not be modified
 
 				if (productService.trustedExtensionAuthAccess && !Array.isArray(productService.trustedExtensionAuthAccess)) {
 					const trustedExtensions = productService.trustedExtensionAuthAccess[providerId];
@@ -136,10 +135,12 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 				type: 'separator',
 				id: ownerId,
 				label: localize('extensionOwner', '{0}', extension.displayName || extension.name),
-				buttons: [{
-					iconClass: ThemeIcon.asClassName(Codicon.info),
-					tooltip: localize('openExtension', 'Open Extension'),
-				}]
+				buttons: [
+					{
+						iconClass: ThemeIcon.asClassName(Codicon.info),
+						tooltip: localize('openExtension', 'Open Extension')
+					}
+				]
 			});
 
 			// Add allowed extensions as checkboxes (visual representation)
@@ -149,7 +150,7 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 					if (allowedExt.trusted && !addedTrustedSeparator) {
 						items.push({
 							type: 'separator',
-							label: localize('trustedExtension', 'Trusted by Microsoft'),
+							label: localize('trustedExtension', 'Trusted by Microsoft')
 						});
 						addedTrustedSeparator = true;
 					}
@@ -160,10 +161,12 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 						picked: allowedExt.allowed ?? false,
 						extension: allowedExt,
 						disabled: allowedExt.trusted, // Don't allow toggling trusted extensions
-						buttons: [{
-							iconClass: ThemeIcon.asClassName(Codicon.info),
-							tooltip: localize('openExtension', 'Open Extension'),
-						}]
+						buttons: [
+							{
+								iconClass: ThemeIcon.asClassName(Codicon.info),
+								tooltip: localize('openExtension', 'Open Extension')
+							}
+						]
 					});
 				}
 			} else {
@@ -176,31 +179,28 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 		}
 
 		// Show the QuickPick
-		const result = await quickInputService.pick(
-			items,
-			{
-				canPickMany: true,
-				sortByLabel: true,
-				onDidTriggerSeparatorButton(context) {
-					// Handle separator button clicks
-					const extId = context.separator.id;
-					if (extId) {
-						// Open the extension in the editor
-						void extensionsWorkbenchService.open(extId);
-					}
-				},
-				onDidTriggerItemButton(context) {
-					// Handle item button clicks
-					const extId = context.item.id;
-					if (extId) {
-						// Open the extension in the editor
-						void extensionsWorkbenchService.open(extId);
-					}
-				},
-				title: localize('languageModelAuthTitle', 'Manage Language Model Access'),
-				placeHolder: localize('languageModelAuthPlaceholder', 'Choose which extensions can access language models'),
-			}
-		);
+		const result = await quickInputService.pick(items, {
+			canPickMany: true,
+			sortByLabel: true,
+			onDidTriggerSeparatorButton(context) {
+				// Handle separator button clicks
+				const extId = context.separator.id;
+				if (extId) {
+					// Open the extension in the editor
+					void extensionsWorkbenchService.open(extId);
+				}
+			},
+			onDidTriggerItemButton(context) {
+				// Handle item button clicks
+				const extId = context.item.id;
+				if (extId) {
+					// Open the extension in the editor
+					void extensionsWorkbenchService.open(extId);
+				}
+			},
+			title: localize('languageModelAuthTitle', 'Manage Language Model Access'),
+			placeHolder: localize('languageModelAuthPlaceholder', 'Choose which extensions can access language models')
+		});
 		if (!result) {
 			return;
 		}
@@ -208,11 +208,13 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 		for (const [ownerId, allowedExtensions] of extensionAuth) {
 			// diff with result to find out which extensions are allowed or not
 			// but we need to only look at the result items that have the ownerId
-			const allowedSet = new Set(result
-				.filter(item => item.ownerId === ownerId)
-				// only save items that are not trusted automatically
-				.filter(item => !item.extension?.trusted)
-				.map(item => item.id!));
+			const allowedSet = new Set(
+				result
+					.filter(item => item.ownerId === ownerId)
+					// only save items that are not trusted automatically
+					.filter(item => !item.extension?.trusted)
+					.map(item => item.id!)
+			);
 
 			for (const allowedExt of allowedExtensions) {
 				allowedExt.allowed = allowedSet.has(allowedExt.id);
@@ -224,7 +226,6 @@ class ManageLanguageModelAuthenticationAction extends Action2 {
 				allowedExtensions
 			);
 		}
-
 	}
 }
 
@@ -232,7 +233,7 @@ class ConfigureLanguageModelsGroupAction extends Action2 {
 	constructor() {
 		super({
 			id: 'lm.addLanguageModelsProviderGroup',
-			title: localize('lm.configureGroup', 'Add Language Models Group'),
+			title: localize('lm.configureGroup', 'Add Language Models Group')
 		});
 	}
 
@@ -252,7 +253,7 @@ class MigrateLanguageModelsGroupAction extends Action2 {
 	constructor() {
 		super({
 			id: 'lm.migrateLanguageModelsProviderGroup',
-			title: localize('lm.migrateGroup', 'Migrate Language Models Group'),
+			title: localize('lm.migrateGroup', 'Migrate Language Models Group')
 		});
 	}
 

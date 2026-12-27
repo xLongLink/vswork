@@ -14,7 +14,6 @@ import { INotificationService } from '../../../../platform/notification/common/n
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 
 export class WorkbenchReferencesController extends ReferencesController {
-
 	public constructor(
 		editor: ICodeEditor,
 		@IContextKeyService contextKeyService: IContextKeyService,
@@ -22,18 +21,9 @@ export class WorkbenchReferencesController extends ReferencesController {
 		@INotificationService notificationService: INotificationService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IStorageService storageService: IStorageService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
-		super(
-			false,
-			editor,
-			contextKeyService,
-			editorService,
-			notificationService,
-			instantiationService,
-			storageService,
-			configurationService
-		);
+		super(false, editor, contextKeyService, editorService, notificationService, instantiationService, storageService, configurationService);
 	}
 }
 

@@ -39,11 +39,15 @@ async function main(): Promise<void> {
 		reportSize();
 	});
 	client.hostTransport?.sendMessage({ type: 'ready' });
-	window.addEventListener('pagehide', () => {
-		subscription?.dispose();
-		observer.disconnect();
-		client.dispose();
-	}, { once: true });
+	window.addEventListener(
+		'pagehide',
+		() => {
+			subscription?.dispose();
+			observer.disconnect();
+			client.dispose();
+		},
+		{ once: true }
+	);
 }
 
 void main();

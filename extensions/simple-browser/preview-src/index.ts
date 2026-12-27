@@ -19,9 +19,7 @@ interface OpenExternalMessage {
 	readonly url: string;
 }
 
-type ExtensionToWebviewMessage =
-	| { readonly type: 'focus' }
-	| { readonly type: 'didChangeFocusLockIndicatorEnabled'; readonly focusLockEnabled: boolean };
+type ExtensionToWebviewMessage = { readonly type: 'focus' } | { readonly type: 'didChangeFocusLockIndicatorEnabled'; readonly focusLockEnabled: boolean };
 
 interface VsCodeApi<State, Message> {
 	setState(state: State): void;
@@ -33,22 +31,24 @@ declare function acquireVsCodeApi(): VsCodeApi<SimpleBrowserState, OpenExternalM
 const vscode = acquireVsCodeApi();
 
 function isSimpleBrowserSettings(value: unknown): value is SimpleBrowserSettings {
-	return typeof value === 'object'
-		&& value !== null
-		&& 'url' in value
-		&& typeof value.url === 'string'
-		&& 'focusLockEnabled' in value
-		&& typeof value.focusLockEnabled === 'boolean';
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'url' in value &&
+		typeof value.url === 'string' &&
+		'focusLockEnabled' in value &&
+		typeof value.focusLockEnabled === 'boolean'
+	);
 }
 
 function isExtensionToWebviewMessage(value: unknown): value is ExtensionToWebviewMessage {
-	return typeof value === 'object'
-		&& value !== null
-		&& 'type' in value
-		&& (value.type === 'focus'
-			|| (value.type === 'didChangeFocusLockIndicatorEnabled'
-				&& 'focusLockEnabled' in value
-				&& typeof value.focusLockEnabled === 'boolean'));
+	return (
+		typeof value === 'object' &&
+		value !== null &&
+		'type' in value &&
+		(value.type === 'focus' ||
+			(value.type === 'didChangeFocusLockIndicatorEnabled' && 'focusLockEnabled' in value && typeof value.focusLockEnabled === 'boolean'))
+	);
 }
 
 function getSettings(): SimpleBrowserSettings {
@@ -83,16 +83,14 @@ window.addEventListener('message', e => {
 	}
 
 	switch (message.type) {
-		case 'focus':
-			{
-				iframe.focus();
-				break;
-			}
-		case 'didChangeFocusLockIndicatorEnabled':
-			{
-				toggleFocusLockIndicatorEnabled(message.focusLockEnabled);
-				break;
-			}
+		case 'focus': {
+			iframe.focus();
+			break;
+		}
+		case 'didChangeFocusLockIndicatorEnabled': {
+			toggleFocusLockIndicatorEnabled(message.focusLockEnabled);
+			break;
+		}
 	}
 });
 
@@ -163,4 +161,3 @@ onceDocumentLoaded(() => {
 function toggleFocusLockIndicatorEnabled(enabled: boolean) {
 	document.body.classList.toggle('enable-focus-lock-indicator', enabled);
 }
-

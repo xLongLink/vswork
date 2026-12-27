@@ -36,21 +36,27 @@ export interface IPullRequestChecksSource {
 }
 
 export class PullRequestChecksSource implements IPullRequestChecksSource {
+	constructor(@IWorkbenchGitHubService private readonly _gitHubService: IWorkbenchGitHubService) {}
 
-	constructor(
-		@IWorkbenchGitHubService private readonly _gitHubService: IWorkbenchGitHubService,
-	) { }
-
-	async subscribe(owner: string, repo: string, prNumber: number, headSha: string, cancellationToken: CancellationToken): Promise<IPullRequestChecksSubscription> {
+	async subscribe(
+		owner: string,
+		repo: string,
+		prNumber: number,
+		headSha: string,
+		cancellationToken: CancellationToken
+	): Promise<IPullRequestChecksSubscription> {
 		const reference = await this._gitHubService.acquireDefaultAccountClient(cancellationToken);
 		try {
 			const client = reference.object;
 			const { account } = await client.credentials.getCredential(cancellationToken);
 			CancellationToken.throwIfCanceled(cancellationToken);
-			const subscription = client.pullRequests.subscribePullRequest({ ...account, owner, repo, number: prNumber }, {
-				priority: 'background',
-				checks: { required: true, includeOptional: true },
-			});
+			const subscription = client.pullRequests.subscribePullRequest(
+				{ ...account, owner, repo, number: prNumber },
+				{
+					priority: 'background',
+					checks: { required: true, includeOptional: true }
+				}
+			);
 			return {
 				checks: derived(reader => subscription.resource.snapshot.read(reader).checks.value),
 				refresh: async (authoritative, token) => {
@@ -62,7 +68,7 @@ export class PullRequestChecksSource implements IPullRequestChecksSource {
 				dispose: () => {
 					subscription.dispose();
 					reference.dispose();
-				},
+				}
 			};
 		} catch (error) {
 			reference.dispose();

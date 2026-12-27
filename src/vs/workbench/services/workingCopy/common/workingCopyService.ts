@@ -15,7 +15,6 @@ import { onUnexpectedError } from '../../../../base/common/errors.js';
 export const IWorkingCopyService = createDecorator<IWorkingCopyService>('workingCopyService');
 
 export interface IWorkingCopySaveEvent extends IBaseWorkingCopySaveEvent {
-
 	/**
 	 * The working copy that was saved.
 	 */
@@ -23,9 +22,7 @@ export interface IWorkingCopySaveEvent extends IBaseWorkingCopySaveEvent {
 }
 
 export interface IWorkingCopyService {
-
 	readonly _serviceBrand: undefined;
-
 
 	//#region Events
 
@@ -55,7 +52,6 @@ export interface IWorkingCopyService {
 	readonly onDidSave: Event<IWorkingCopySaveEvent>;
 
 	//#endregion
-
 
 	//#region Dirty Tracking
 
@@ -98,7 +94,6 @@ export interface IWorkingCopyService {
 
 	//#endregion
 
-
 	//#region Registry
 
 	/**
@@ -139,7 +134,6 @@ export interface IWorkingCopyService {
 }
 
 class WorkingCopyLeakError extends Error {
-
 	constructor(message: string, stack: string) {
 		super(message);
 
@@ -149,7 +143,6 @@ class WorkingCopyLeakError extends Error {
 }
 
 export class WorkingCopyService extends Disposable implements IWorkingCopyService {
-
 	declare readonly _serviceBrand: undefined;
 
 	//#region Events
@@ -171,10 +164,11 @@ export class WorkingCopyService extends Disposable implements IWorkingCopyServic
 
 	//#endregion
 
-
 	//#region Registry
 
-	get workingCopies(): IWorkingCopy[] { return Array.from(this._workingCopies.values()); }
+	get workingCopies(): IWorkingCopy[] {
+		return Array.from(this._workingCopies.values());
+	}
 	private _workingCopies = new Set<IWorkingCopy>();
 
 	private readonly mapResourceToWorkingCopies = new ResourceMap<Map<string, IWorkingCopy>>();
@@ -183,7 +177,9 @@ export class WorkingCopyService extends Disposable implements IWorkingCopyServic
 	registerWorkingCopy(workingCopy: IWorkingCopy): IDisposable {
 		let workingCopiesForResource = this.mapResourceToWorkingCopies.get(workingCopy.resource);
 		if (workingCopiesForResource?.has(workingCopy.typeId)) {
-			throw new Error(`Cannot register more than one working copy with the same resource ${workingCopy.resource.toString()} and type ${workingCopy.typeId}.`);
+			throw new Error(
+				`Cannot register more than one working copy with the same resource ${workingCopy.resource.toString()} and type ${workingCopy.typeId}.`
+			);
 		}
 
 		// Registry (all)
@@ -213,7 +209,6 @@ export class WorkingCopyService extends Disposable implements IWorkingCopyServic
 		const leakId = this.trackLeaks(workingCopy);
 
 		return toDisposable(() => {
-
 			// Untrack Leaks
 			if (leakId) {
 				this.untrackLeaks(leakId);
@@ -228,7 +223,6 @@ export class WorkingCopyService extends Disposable implements IWorkingCopyServic
 	}
 
 	protected unregisterWorkingCopy(workingCopy: IWorkingCopy): void {
-
 		// Registry (all)
 		this._workingCopies.delete(workingCopy);
 
@@ -293,8 +287,8 @@ export class WorkingCopyService extends Disposable implements IWorkingCopyServic
 		if (this._workingCopies.size > WorkingCopyService.LEAK_REPORTING_THRESHOLD) {
 			WorkingCopyService.LEAK_REPORTED = true;
 
-			const [topLeak, topCount] = Array.from(this.mapLeakToCounter.entries()).reduce(
-				([topLeak, topCount], [key, val]) => val > topCount ? [key, val] : [topLeak, topCount]
+			const [topLeak, topCount] = Array.from(this.mapLeakToCounter.entries()).reduce(([topLeak, topCount], [key, val]) =>
+				val > topCount ? [key, val] : [topLeak, topCount]
 			);
 
 			const message = `Potential working copy LEAK detected, having ${this._workingCopies.size} working copies already. Most frequent owner (${topCount})`;
@@ -362,7 +356,6 @@ export class WorkingCopyService extends Disposable implements IWorkingCopyServic
 	isDirty(resource: URI, typeId?: string): boolean {
 		const workingCopies = this.mapResourceToWorkingCopies.get(resource);
 		if (workingCopies) {
-
 			// For a specific type
 			if (typeof typeId === 'string') {
 				return workingCopies.get(typeId)?.isDirty() ?? false;

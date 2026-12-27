@@ -38,13 +38,13 @@ suite('ParallelTasksTour', () => {
 		const isCreated = observableValue('isCreated', true);
 		const isArchived = observableValue('isArchived', false);
 		const isAutomation = observableValue('isAutomation', false);
-		const session = new class extends mock<ITestSessionWithChat>() {
+		const session = new (class extends mock<ITestSessionWithChat>() {
 			override readonly sessionId = id;
 			override readonly status = status;
 			override readonly isCreated = isCreated;
 			override readonly isArchived = isArchived;
 			override readonly isAutomation = isAutomation;
-		}();
+		})();
 		return { session, status, isCreated, isArchived, isAutomation };
 	}
 
@@ -57,20 +57,24 @@ suite('ParallelTasksTour', () => {
 		const started = disposables.add(new Emitter<ISession>());
 		const activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', undefined);
 		const initialRestoreComplete = observableValue('initialRestoreComplete', true);
-		const contribution = disposables.add(new ParallelTasksTourContribution(
-			new class extends mock<ISessionsManagementService>() {
-				override readonly onDidStartSession = started.event;
-			}(),
-			new class extends mock<ISessionsService>() {
-				readonly activeSession = activeSession;
-				override readonly initialRestoreComplete = initialRestoreComplete;
-			}(),
-			hostKind === SessionHostKind.MainWindow
-				? focusedSessionHostServiceOf(activeSession)
-				: upcastPartial<IFocusedSessionHostService>({ focusedHost: constObservable(upcastPartial<ISessionHost>({ kind: hostKind, session: activeSession })) }),
-			storage,
-			new class extends mock<IViewsService>() { }(),
-		));
+		const contribution = disposables.add(
+			new ParallelTasksTourContribution(
+				new (class extends mock<ISessionsManagementService>() {
+					override readonly onDidStartSession = started.event;
+				})(),
+				new (class extends mock<ISessionsService>() {
+					readonly activeSession = activeSession;
+					override readonly initialRestoreComplete = initialRestoreComplete;
+				})(),
+				hostKind === SessionHostKind.MainWindow
+					? focusedSessionHostServiceOf(activeSession)
+					: upcastPartial<IFocusedSessionHostService>({
+							focusedHost: constObservable(upcastPartial<ISessionHost>({ kind: hostKind, session: activeSession }))
+						}),
+				storage,
+				new (class extends mock<IViewsService>() {})()
+			)
+		);
 		const scenario = onboardingScenarioRegistry.getScenario(PARALLEL_TASKS_TOUR_ID)!;
 		const triggered = () => scenario.trigger.kind === 'observable' && scenario.trigger.signal.get();
 		const start = (session: ITestSessionWithChat) => {
@@ -82,42 +86,47 @@ suite('ParallelTasksTour', () => {
 
 	test('highlights New Session independently of the removed first-task and new-session tours', async () => {
 		let revealed = 0;
-		const scenario = createParallelTasksTour(observableValue('trigger', false), async () => { revealed++; });
+		const scenario = createParallelTasksTour(observableValue('trigger', false), async () => {
+			revealed++;
+		});
 		const [step] = scenario.presentation.payload.steps;
 		await step.onBeforeShow!();
 
-		assert.deepStrictEqual({
-			id: scenario.id,
-			seenKey: scenario.seenKey,
-			independentSeenKey: scenario.seenKey !== NEW_SESSION_ONBOARDING_SEEN_KEY && !scenario.seenKey?.includes('firstTask'),
-			experiment: scenario.experiment,
-			presentation: scenario.presentation.kind,
-			step: { ...step, onBeforeShow: undefined },
-			revealed,
-		}, {
-			id: 'sessions.onboarding.parallelTasks',
-			seenKey: PARALLEL_TASKS_ONBOARDING_SEEN_KEY,
-			independentSeenKey: true,
-			experiment: {
-				behaviorFlag: 'onb.parallelTasks.show',
-				assignmentContextIdFlag: 'onb.parallelTasks.id',
+		assert.deepStrictEqual(
+			{
+				id: scenario.id,
+				seenKey: scenario.seenKey,
+				independentSeenKey: scenario.seenKey !== NEW_SESSION_ONBOARDING_SEEN_KEY && !scenario.seenKey?.includes('firstTask'),
+				experiment: scenario.experiment,
+				presentation: scenario.presentation.kind,
+				step: { ...step, onBeforeShow: undefined },
+				revealed
 			},
-			presentation: 'spotlight',
-			step: {
-				id: 'newSession',
-				targetId: 'sessions.newSession.button',
-				title: 'Start another task while this runs',
-				description: 'Sessions run side by side, so you don\'t have to wait for this one to finish.',
-				nextButtonLabel: 'Got It',
-				placement: 'right',
-				allowTargetInteraction: true,
-				advanceOnTargetClick: true,
-				hideNext: false,
-				missingTarget: { kind: 'wait', timeoutMs: 5_000, onTimeout: 'skip' },
-				onBeforeShow: undefined,
-			},
-			revealed: 1,
-		});
+			{
+				id: 'sessions.onboarding.parallelTasks',
+				seenKey: PARALLEL_TASKS_ONBOARDING_SEEN_KEY,
+				independentSeenKey: true,
+				experiment: {
+					behaviorFlag: 'onb.parallelTasks.show',
+					assignmentContextIdFlag: 'onb.parallelTasks.id'
+				},
+				presentation: 'spotlight',
+				step: {
+					id: 'newSession',
+					targetId: 'sessions.newSession.button',
+					title: 'Start another task while this runs',
+					description: `Sessions run side by side, so you don't have to wait for this one to finish.`,
+					nextButtonLabel: 'Got It',
+					placement: 'right',
+					allowTargetInteraction: true,
+					advanceOnTargetClick: true,
+					hideNext: false,
+					missingTarget: { kind: 'wait', timeoutMs: 5_000, onTimeout: 'skip' },
+					onBeforeShow: undefined
+				},
+				revealed: 1
+			}
+		);
 	});
 
 	test('hides the tour when AI is disabled, signed out, or a blocking surface is open', () => {
@@ -130,9 +139,9 @@ suite('ParallelTasksTour', () => {
 			ChatEntitlementContextKeys.Entitlement.signedOut.bindTo(context),
 			EditorPartModalVisibleContext.bindTo(context),
 			NewSessionOnboardingHandoffContext.bindTo(context),
-			SessionsWelcomeVisibleContext.bindTo(context),
+			SessionsWelcomeVisibleContext.bindTo(context)
 		];
-		const scenario = createParallelTasksTour(observableValue('trigger', false), async () => { });
+		const scenario = createParallelTasksTour(observableValue('trigger', false), async () => {});
 		const eligible = () => context.contextMatchesRules(scenario.when);
 		const initial = eligible();
 		enabled.set(false);
@@ -145,94 +154,122 @@ suite('ParallelTasksTour', () => {
 			return result;
 		});
 
-		assert.deepStrictEqual({ initial, aiDisabled, blocked, unblocked: eligible() }, {
-			initial: true, aiDisabled: false, blocked: [false, false, false, false], unblocked: true,
-		});
+		assert.deepStrictEqual(
+			{ initial, aiDisabled, blocked, unblocked: eligible() },
+			{
+				initial: true,
+				aiDisabled: false,
+				blocked: [false, false, false, false],
+				unblocked: true
+			}
+		);
 	});
 
 	for (const sessionCount of [1, 2, 3, 4]) {
-		test(`only triggers below three lifetime sessions (${sessionCount} created) after navigation settles`, () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { start, triggered } = createHarness(sessionCount);
-			start(createSession().session);
-			await timeout(1_499);
-			const beforeDelay = triggered();
-			await timeout(1);
+		test(`only triggers below three lifetime sessions (${sessionCount} created) after navigation settles`, () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				const { start, triggered } = createHarness(sessionCount);
+				start(createSession().session);
+				await timeout(1_499);
+				const beforeDelay = triggered();
+				await timeout(1);
 
-			assert.deepStrictEqual({ beforeDelay, afterDelay: triggered() }, { beforeDelay: false, afterDelay: sessionCount < 3 });
-		}));
+				assert.deepStrictEqual({ beforeDelay, afterDelay: triggered() }, { beforeDelay: false, afterDelay: sessionCount < 3 });
+			}));
 	}
 
-	test('does not trigger for a session started in a chat window, whose sessions list is the main window\'s', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { start, triggered } = createHarness(0, SessionHostKind.ChatWindow);
-		start(createSession().session);
-		await timeout(1_500);
-
-		assert.strictEqual(triggered(), false);
-	}));
-
-	test('does not trigger before a user starts a session or for restored sessions', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { activeSession, triggered } = createHarness(0);
-		await timeout(1_500);
-		const beforeSession = triggered();
-		activeSession.set(createSession().session, undefined);
-		await timeout(1_500);
-
-		assert.deepStrictEqual({ beforeSession, restoredSession: triggered() }, { beforeSession: false, restoredSession: false });
-	}));
-
-	test('rechecks the lifetime count when a third session is recorded after it starts', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { start, usage, triggered } = createHarness(2);
-		start(createSession().session);
-		await timeout(1_000);
-		usage.recordSessionCreated();
-		await timeout(1_500);
-
-		assert.strictEqual(triggered(), false);
-	}));
-
-	test('withdraws eligibility when another window records the third session', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { start, usage, triggered } = createHarness(2);
-		start(createSession().session);
-		await timeout(1_500);
-		const beforeThirdSession = triggered();
-		usage.recordSessionCreated();
-
-		assert.deepStrictEqual({ beforeThirdSession, afterThirdSession: triggered() }, { beforeThirdSession: true, afterThirdSession: false });
-	}));
-
-	for (const change of ['completed', 'archived', 'automation', 'draft', 'navigatedAway', 'disposed'] as const) {
-		test(`cancels the pending spotlight when the session is ${change}`, () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { start, activeSession, contribution, triggered } = createHarness();
-			const session = createSession();
-			start(session.session);
-			await timeout(1_000);
-			switch (change) {
-				case 'completed': session.status.set(SessionStatus.Completed, undefined); break;
-				case 'archived': session.isArchived.set(true, undefined); break;
-				case 'automation': session.isAutomation.set(true, undefined); break;
-				case 'draft': session.status.set(SessionStatus.Untitled, undefined); break;
-				case 'navigatedAway': activeSession.set(createSession('other').session, undefined); break;
-				case 'disposed': contribution.dispose(); break;
-			}
+	test(`does not trigger for a session started in a chat window, whose sessions list is the main window's`, () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { start, triggered } = createHarness(0, SessionHostKind.ChatWindow);
+			start(createSession().session);
 			await timeout(1_500);
 
 			assert.strictEqual(triggered(), false);
 		}));
+
+	test('does not trigger before a user starts a session or for restored sessions', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { activeSession, triggered } = createHarness(0);
+			await timeout(1_500);
+			const beforeSession = triggered();
+			activeSession.set(createSession().session, undefined);
+			await timeout(1_500);
+
+			assert.deepStrictEqual({ beforeSession, restoredSession: triggered() }, { beforeSession: false, restoredSession: false });
+		}));
+
+	test('rechecks the lifetime count when a third session is recorded after it starts', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { start, usage, triggered } = createHarness(2);
+			start(createSession().session);
+			await timeout(1_000);
+			usage.recordSessionCreated();
+			await timeout(1_500);
+
+			assert.strictEqual(triggered(), false);
+		}));
+
+	test('withdraws eligibility when another window records the third session', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { start, usage, triggered } = createHarness(2);
+			start(createSession().session);
+			await timeout(1_500);
+			const beforeThirdSession = triggered();
+			usage.recordSessionCreated();
+
+			assert.deepStrictEqual({ beforeThirdSession, afterThirdSession: triggered() }, { beforeThirdSession: true, afterThirdSession: false });
+		}));
+
+	for (const change of ['completed', 'archived', 'automation', 'draft', 'navigatedAway', 'disposed'] as const) {
+		test(`cancels the pending spotlight when the session is ${change}`, () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				const { start, activeSession, contribution, triggered } = createHarness();
+				const session = createSession();
+				start(session.session);
+				await timeout(1_000);
+				switch (change) {
+					case 'completed':
+						session.status.set(SessionStatus.Completed, undefined);
+						break;
+					case 'archived':
+						session.isArchived.set(true, undefined);
+						break;
+					case 'automation':
+						session.isAutomation.set(true, undefined);
+						break;
+					case 'draft':
+						session.status.set(SessionStatus.Untitled, undefined);
+						break;
+					case 'navigatedAway':
+						activeSession.set(createSession('other').session, undefined);
+						break;
+					case 'disposed':
+						contribution.dispose();
+						break;
+				}
+				await timeout(1_500);
+
+				assert.strictEqual(triggered(), false);
+			}));
 	}
 
-	test('waits for restore and the newly started session to become active', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { started, activeSession, initialRestoreComplete, triggered } = createHarness();
-		const { session } = createSession();
-		initialRestoreComplete.set(false, undefined);
-		started.fire(session);
-		await timeout(1_500);
-		const beforeActive = triggered();
-		activeSession.set(session, undefined);
-		await timeout(1_500);
-		const beforeRestore = triggered();
-		initialRestoreComplete.set(true, undefined);
-		await timeout(1_500);
+	test('waits for restore and the newly started session to become active', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { started, activeSession, initialRestoreComplete, triggered } = createHarness();
+			const { session } = createSession();
+			initialRestoreComplete.set(false, undefined);
+			started.fire(session);
+			await timeout(1_500);
+			const beforeActive = triggered();
+			activeSession.set(session, undefined);
+			await timeout(1_500);
+			const beforeRestore = triggered();
+			initialRestoreComplete.set(true, undefined);
+			await timeout(1_500);
 
-		assert.deepStrictEqual({ beforeActive, beforeRestore, afterRestore: triggered() }, { beforeActive: false, beforeRestore: false, afterRestore: true });
-	}));
+			assert.deepStrictEqual(
+				{ beforeActive, beforeRestore, afterRestore: triggered() },
+				{ beforeActive: false, beforeRestore: false, afterRestore: true }
+			);
+		}));
 });

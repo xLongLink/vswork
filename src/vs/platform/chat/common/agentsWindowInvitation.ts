@@ -59,8 +59,10 @@ export interface IAgentHostEditorState {
 
 /** The harness introduction participates in session spacing, but not the invitation's time-based cooldown. */
 export function hasAgentsWindowInvitationSessionCooldownElapsed(state: IAgentHostEditorState): boolean {
-	return (state.lastShown === undefined || state.editorSessionCount - state.lastShown.editorSessionCount >= 5)
-		&& (state.lastCopilotHarnessIntroductionSessionCount === undefined || state.editorSessionCount - state.lastCopilotHarnessIntroductionSessionCount >= 5);
+	return (
+		(state.lastShown === undefined || state.editorSessionCount - state.lastShown.editorSessionCount >= 5) &&
+		(state.lastCopilotHarnessIntroductionSessionCount === undefined || state.editorSessionCount - state.lastCopilotHarnessIntroductionSessionCount >= 5)
+	);
 }
 
 export type AgentHostEditorUpdate =
@@ -81,7 +83,7 @@ export class AgentsWindowInvitationState extends Disposable {
 
 	constructor(
 		private readonly now: () => number,
-		private readonly storageService: IStorageService,
+		private readonly storageService: IStorageService
 	) {
 		super();
 	}
@@ -98,9 +100,15 @@ export class AgentsWindowInvitationState extends Disposable {
 			revision: this.revision,
 			sessions: [...this.sessions.values()],
 			editorSessionCount: this.storageService.getNumber(EDITOR_AGENT_HOST_SESSIONS_STORAGE_KEY, StorageScope.APPLICATION, 0),
-			lastShown: this.storageService.getObject<IAgentsWindowInvitationImpression>(AGENTS_WINDOW_INVITATION_IMPRESSION_STORAGE_KEY, StorageScope.APPLICATION),
-			lastCopilotHarnessIntroductionSessionCount: this.storageService.getNumber(COPILOT_HARNESS_INTRODUCTION_LAST_SHOWN_SESSION_COUNT_STORAGE_KEY, StorageScope.APPLICATION),
-			invitation: this.invitation,
+			lastShown: this.storageService.getObject<IAgentsWindowInvitationImpression>(
+				AGENTS_WINDOW_INVITATION_IMPRESSION_STORAGE_KEY,
+				StorageScope.APPLICATION
+			),
+			lastCopilotHarnessIntroductionSessionCount: this.storageService.getNumber(
+				COPILOT_HARNESS_INTRODUCTION_LAST_SHOWN_SESSION_COUNT_STORAGE_KEY,
+				StorageScope.APPLICATION
+			),
+			invitation: this.invitation
 		};
 	}
 
@@ -118,7 +126,12 @@ export class AgentsWindowInvitationState extends Disposable {
 					break;
 				}
 				if (update.isNewSession && !this.sessions.has(resource)) {
-					this.storageService.store(EDITOR_AGENT_HOST_SESSIONS_STORAGE_KEY, this.getState().editorSessionCount + 1, StorageScope.APPLICATION, StorageTarget.MACHINE);
+					this.storageService.store(
+						EDITOR_AGENT_HOST_SESSIONS_STORAGE_KEY,
+						this.getState().editorSessionCount + 1,
+						StorageScope.APPLICATION,
+						StorageTarget.MACHINE
+					);
 				}
 				this.sessions.set(resource, { resource: update.resource, windowId, inProgress: false, needsInput: false });
 				this.fireChange();
@@ -129,7 +142,12 @@ export class AgentsWindowInvitationState extends Disposable {
 				for (const session of update.sessions) {
 					const resource = URI.revive(session.resource);
 					const previous = this.sessions.get(resource);
-					if (previous && windowId !== undefined && previous.windowId === windowId && (previous.inProgress !== session.inProgress || previous.needsInput !== session.needsInput)) {
+					if (
+						previous &&
+						windowId !== undefined &&
+						previous.windowId === windowId &&
+						(previous.inProgress !== session.inProgress || previous.needsInput !== session.needsInput)
+					) {
 						this.sessions.set(resource, { ...session, windowId });
 						changed = true;
 					}
@@ -166,7 +184,12 @@ export class AgentsWindowInvitationState extends Disposable {
 				break;
 			}
 			case 'copilotHarnessIntroductionShown': {
-				this.storageService.store(COPILOT_HARNESS_INTRODUCTION_LAST_SHOWN_SESSION_COUNT_STORAGE_KEY, this.getState().editorSessionCount, StorageScope.APPLICATION, StorageTarget.MACHINE);
+				this.storageService.store(
+					COPILOT_HARNESS_INTRODUCTION_LAST_SHOWN_SESSION_COUNT_STORAGE_KEY,
+					this.getState().editorSessionCount,
+					StorageScope.APPLICATION,
+					StorageTarget.MACHINE
+				);
 				if (this.invitation && !this.invitation.developerMode) {
 					this.invitation = undefined;
 				}
@@ -187,9 +210,11 @@ export class AgentsWindowInvitationState extends Disposable {
 			}
 		} else {
 			const state = this.getState();
-			if (isActiveAgentsWindowUser(this.storageService, this.now())
-				|| !hasAgentsWindowInvitationSessionCooldownElapsed(state)
-				|| state.lastShown && this.now() - state.lastShown.timestamp < 24 * 60 * 60 * 1000) {
+			if (
+				isActiveAgentsWindowUser(this.storageService, this.now()) ||
+				!hasAgentsWindowInvitationSessionCooldownElapsed(state) ||
+				(state.lastShown && this.now() - state.lastShown.timestamp < 24 * 60 * 60 * 1000)
+			) {
 				return undefined;
 			}
 		}
@@ -240,13 +265,17 @@ export class AgentsWindowInvitationState extends Disposable {
 	}
 }
 
-export function getAgentHostEditorActivity(state: IAgentHostEditorState, windowId: number, resource: URI): { readonly sameWindow: number; readonly acrossWindows: boolean } | undefined {
+export function getAgentHostEditorActivity(
+	state: IAgentHostEditorState,
+	windowId: number,
+	resource: URI
+): { readonly sameWindow: number; readonly acrossWindows: boolean } | undefined {
 	const running = state.sessions.filter(session => session.inProgress && !session.needsInput);
 	if (!running.some(session => session.windowId === windowId && isEqual(URI.revive(session.resource), resource))) {
 		return undefined;
 	}
 	return {
 		sameWindow: running.filter(session => session.windowId === windowId).length,
-		acrossWindows: running.some(session => session.windowId !== windowId),
+		acrossWindows: running.some(session => session.windowId !== windowId)
 	};
 }

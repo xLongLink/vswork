@@ -20,10 +20,22 @@ import { ChatConfiguration } from '../../../chat/common/constants.js';
 import { registerSessionsListConfiguration } from '../sessionsConfiguration.js';
 import { SessionsGrouping } from '../views/sessionsListCommon.js';
 import { registerSessionsListActions, registerSessionsListReadStateMenus, SessionsArchiveActionsContribution } from '../views/sessionsListActions.js';
-import { EditorWindowSessionsContext, EditorWindowSessionsViewOffersInboxContext, ISessionsViewGroupings, ISessionsViewGroupingStorageKeys, ISessionsViewLocator, ISessionsViewOptions, SessionsView, SessionsViewGroupingState } from '../views/sessionsView.js';
+import {
+	EditorWindowSessionsContext,
+	EditorWindowSessionsViewOffersInboxContext,
+	ISessionsViewGroupings,
+	ISessionsViewGroupingStorageKeys,
+	ISessionsViewLocator,
+	ISessionsViewOptions,
+	SessionsView,
+	SessionsViewGroupingState
+} from '../views/sessionsView.js';
 
 /** The editor window's Sessions view groups by time or environment, by time until one is chosen. */
-export const EDITOR_WINDOW_SESSIONS_GROUPINGS: ISessionsViewGroupings = { offered: [SessionsGrouping.Date, SessionsGrouping.Environment], default: SessionsGrouping.Date };
+export const EDITOR_WINDOW_SESSIONS_GROUPINGS: ISessionsViewGroupings = {
+	offered: [SessionsGrouping.Date, SessionsGrouping.Environment],
+	default: SessionsGrouping.Date
+};
 
 /**
  * While the editor window is in Agents mode ({@link WorkbenchMode.Agents}), its Sessions view also groups by workspace, as its
@@ -32,11 +44,14 @@ export const EDITOR_WINDOW_SESSIONS_GROUPINGS: ISessionsViewGroupings = { offere
  */
 export const AGENTS_MODE_SESSIONS_GROUPINGS: ISessionsViewGroupings = {
 	offered: [SessionsGrouping.Date, SessionsGrouping.Environment, SessionsGrouping.Workspace],
-	default: SessionsGrouping.Workspace,
+	default: SessionsGrouping.Workspace
 };
 
 /** The Chat view's sessions list also offers Inbox, while the Inbox setting is on, by time until a grouping is chosen. */
-export const CHAT_VIEW_SESSIONS_GROUPINGS: ISessionsViewGroupings = { offered: [...EDITOR_WINDOW_SESSIONS_GROUPINGS.offered, SessionsGrouping.Inbox], default: SessionsGrouping.Date };
+export const CHAT_VIEW_SESSIONS_GROUPINGS: ISessionsViewGroupings = {
+	offered: [...EDITOR_WINDOW_SESSIONS_GROUPINGS.offered, SessionsGrouping.Inbox],
+	default: SessionsGrouping.Date
+};
 
 /**
  * While the Chat view's sessions list shows every session outside the Agents mode, with workspaces and Chat enabled, it also
@@ -44,11 +59,14 @@ export const CHAT_VIEW_SESSIONS_GROUPINGS: ISessionsViewGroupings = { offered: [
  */
 export const CHAT_VIEW_ALL_SESSIONS_GROUPINGS: ISessionsViewGroupings = {
 	offered: [SessionsGrouping.Date, SessionsGrouping.Environment, SessionsGrouping.Workspace, SessionsGrouping.Inbox],
-	default: SessionsGrouping.Date,
+	default: SessionsGrouping.Date
 };
 
 /** In Agents mode, the Chat view's sessions list offers Inbox besides {@link AGENTS_MODE_SESSIONS_GROUPINGS}. */
-export const CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS: ISessionsViewGroupings = { offered: [...AGENTS_MODE_SESSIONS_GROUPINGS.offered, SessionsGrouping.Inbox], default: AGENTS_MODE_SESSIONS_GROUPINGS.default };
+export const CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS: ISessionsViewGroupings = {
+	offered: [...AGENTS_MODE_SESSIONS_GROUPINGS.offered, SessionsGrouping.Inbox],
+	default: AGENTS_MODE_SESSIONS_GROUPINGS.default
+};
 
 /**
  * Where the Chat view's sessions list remembers its grouping and the grouping Inbox returns to: apart from
@@ -62,7 +80,7 @@ const CHAT_VIEW_SESSIONS_GROUPING_STORAGE_KEYS: ISessionsViewGroupingStorageKeys
 	// The grouping the list stored before it had its own keys, which it shared with the Agents window
 	fallbackGrouping: 'sessionsViewPane.grouping',
 	// The user turning the list off, where it then goes, leaves Inbox in the windows whose workspaces do not keep it on
-	inboxLeft: { key: 'chatViewSessionsList.inboxLeft', keptBy: ChatConfiguration.ChatViewSessionsListEnabled },
+	inboxLeft: { key: 'chatViewSessionsList.inboxLeft', keptBy: ChatConfiguration.ChatViewSessionsListEnabled }
 };
 
 /**
@@ -70,10 +88,7 @@ const CHAT_VIEW_SESSIONS_GROUPING_STORAGE_KEYS: ISessionsViewGroupingStorageKeys
  * the list reads and writes it through, and which leaves Inbox for the list while it is not there.
  */
 export class ChatViewSessionsGroupingState extends SessionsViewGroupingState {
-	constructor(
-		@IStorageService storageService: IStorageService,
-		@IConfigurationService configurationService: IConfigurationService,
-	) {
+	constructor(@IStorageService storageService: IStorageService, @IConfigurationService configurationService: IConfigurationService) {
 		super(CHAT_VIEW_SESSIONS_GROUPING_STORAGE_KEYS, storageService, configurationService);
 	}
 }
@@ -94,13 +109,31 @@ export type EditorWindowSessionsHeader = 'title' | 'section';
  * as the Chat view's sessions list, whose `groupings` then offer Inbox too, it remembers its grouping apart from the Agents window
  * ({@link ChatViewSessionsGroupingState}) and keeps replies and approvals in the current chat.
  */
-export function createEditorWindowSessionsViewOptions(options: IViewletViewOptions, scoped: IObservable<boolean>, groupings: IObservable<ISessionsViewGroupings>, header: EditorWindowSessionsHeader = 'title', inbox = false): IViewletViewOptions & ISessionsViewOptions {
-	const view: IViewletViewOptions & ISessionsViewOptions = { ...options, headerInTitle: header === 'title', showCustomizations: false, scoped, groupings, quickChatsInTimeGrouping: true };
+export function createEditorWindowSessionsViewOptions(
+	options: IViewletViewOptions,
+	scoped: IObservable<boolean>,
+	groupings: IObservable<ISessionsViewGroupings>,
+	header: EditorWindowSessionsHeader = 'title',
+	inbox = false
+): IViewletViewOptions & ISessionsViewOptions {
+	const view: IViewletViewOptions & ISessionsViewOptions = {
+		...options,
+		headerInTitle: header === 'title',
+		showCustomizations: false,
+		scoped,
+		groupings,
+		quickChatsInTimeGrouping: true
+	};
 	return inbox ? { ...view, groupingState: new SyncDescriptor(ChatViewSessionsGroupingState), inboxAutoAdvance: false, leaveInboxWithoutChat: true } : view;
 }
 
 /** The Sessions view of an editor window, with {@link createEditorWindowSessionsViewOptions}. */
-export function createEditorWindowSessionsView(scoped: IObservable<boolean>, groupings: IObservable<ISessionsViewGroupings>, header: EditorWindowSessionsHeader = 'title', inbox = false): typeof SessionsView {
+export function createEditorWindowSessionsView(
+	scoped: IObservable<boolean>,
+	groupings: IObservable<ISessionsViewGroupings>,
+	header: EditorWindowSessionsHeader = 'title',
+	inbox = false
+): typeof SessionsView {
 	return class EditorWindowSessionsView extends SessionsView {
 		constructor(options: IViewletViewOptions, ...services: SessionsViewServices) {
 			super(createEditorWindowSessionsViewOptions(options, scoped, groupings, header, inbox), ...services);
@@ -114,9 +147,16 @@ export function createEditorWindowSessionsView(scoped: IObservable<boolean>, gro
  * whose folders follow the focused session), which lists every session.
  */
 export function createEditorWindowSessionsScope(owner: object, workspaceContextService: IWorkspaceContextService): IObservable<boolean> {
-	const hasFolders = observableFromEvent(owner, workspaceContextService.onDidChangeWorkspaceFolders, () => workspaceContextService.getWorkspace().folders.length > 0);
-	const allSessions = observableFromEvent(owner, Event.any<unknown>(workspaceContextService.onDidChangeWorkbenchScope, workspaceContextService.onDidChangeWorkbenchMode),
-		() => !workspaceContextService.getWorkbenchScope() || workspaceContextService.getWorkbenchMode() === WorkbenchMode.Agents);
+	const hasFolders = observableFromEvent(
+		owner,
+		workspaceContextService.onDidChangeWorkspaceFolders,
+		() => workspaceContextService.getWorkspace().folders.length > 0
+	);
+	const allSessions = observableFromEvent(
+		owner,
+		Event.any<unknown>(workspaceContextService.onDidChangeWorkbenchScope, workspaceContextService.onDidChangeWorkbenchMode),
+		() => !workspaceContextService.getWorkbenchScope() || workspaceContextService.getWorkbenchMode() === WorkbenchMode.Agents
+	);
 	return derived(owner, reader => hasFolders.read(reader) && !allSessions.read(reader));
 }
 
@@ -128,7 +168,6 @@ export function createEditorWindowSessionsScope(owner: object, workspaceContextS
  * it, such as the Chat view. All is undone with this.
  */
 export class EditorWindowSessionsList extends Disposable {
-
 	constructor(
 		registerMore: () => IDisposable,
 		viewId: string,
@@ -137,7 +176,7 @@ export class EditorWindowSessionsList extends Disposable {
 		@IViewsService private readonly viewsService: IViewsService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
 		@ILifecycleService private readonly lifecycleService: ILifecycleService,
-		@ISessionsViewLocator sessionsViewLocator: ISessionsViewLocator,
+		@ISessionsViewLocator sessionsViewLocator: ISessionsViewLocator
 	) {
 		super();
 		EditorWindowSessionsContext.bindTo(this.contextKeyService).set(true);
@@ -148,12 +187,14 @@ export class EditorWindowSessionsList extends Disposable {
 		this._register(sessionsViewLocator.onDidChange(updateOffersInbox));
 		this._register(toDisposable(() => offersInbox.reset()));
 		this._register(registerSessionsListConfiguration());
-		this._register(this.registerOnFirstShown(viewId, () => {
-			this._register(registerSessionsListActions());
-			this._register(registerSessionsListReadStateMenus());
-			this._register(this.instantiationService.createInstance(SessionsArchiveActionsContribution));
-			this._register(registerMore());
-		}));
+		this._register(
+			this.registerOnFirstShown(viewId, () => {
+				this._register(registerSessionsListActions());
+				this._register(registerSessionsListReadStateMenus());
+				this._register(this.instantiationService.createInstance(SessionsArchiveActionsContribution));
+				this._register(registerMore());
+			})
+		);
 	}
 
 	/** Runs `register` once, as the view of `viewId` or the chat part, which shows sessions too, first shows. */
@@ -165,16 +206,20 @@ export class EditorWindowSessionsList extends Disposable {
 				register();
 			}
 		};
-		firstShown.add(this.viewsService.onDidChangeViewVisibility(e => {
-			if (e.id === viewId && e.visible) {
-				shown();
-			}
-		}));
-		firstShown.add(this.layoutService.onDidChangePartVisibility(e => {
-			if (e.partId === Parts.CHAT_PART && e.visible) {
-				shown();
-			}
-		}));
+		firstShown.add(
+			this.viewsService.onDidChangeViewVisibility(e => {
+				if (e.id === viewId && e.visible) {
+					shown();
+				}
+			})
+		);
+		firstShown.add(
+			this.layoutService.onDidChangePartVisibility(e => {
+				if (e.partId === Parts.CHAT_PART && e.visible) {
+					shown();
+				}
+			})
+		);
 		// Either restores shown with the window, without a change of its visibility
 		void this.lifecycleService.when(LifecyclePhase.Restored).then(() => {
 			if (this.viewsService.isViewVisible(viewId) || this.layoutService.isVisible(Parts.CHAT_PART)) {

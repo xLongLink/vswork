@@ -23,37 +23,52 @@ export class ChatTaskContentPart extends Disposable implements IChatContentPart 
 		contentReferencesListPool: CollapsibleListPool,
 		chatContentMarkdownRenderer: IMarkdownRenderer,
 		context: IChatContentPartRenderContext,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 
 		if (task.progress.length) {
 			this.isSettled = true;
-			const refsPart = this._register(instantiationService.createInstance(ChatCollapsibleListContentPart, task.progress, task.content.value, context, contentReferencesListPool, undefined));
+			const refsPart = this._register(
+				instantiationService.createInstance(
+					ChatCollapsibleListContentPart,
+					task.progress,
+					task.content.value,
+					context,
+					contentReferencesListPool,
+					undefined
+				)
+			);
 			this.domNode = dom.$('.chat-progress-task');
 			this.domNode.appendChild(refsPart.domNode);
 		} else {
-			const isSettled = task.kind === 'progressTask' ?
-				task.isSettled() :
-				true;
+			const isSettled = task.kind === 'progressTask' ? task.isSettled() : true;
 			this.isSettled = isSettled;
 			const showSpinner = !isSettled && !context.element.isComplete;
-			const progressPart = this._register(instantiationService.createInstance(ChatProgressContentPart, task, chatContentMarkdownRenderer, context, showSpinner, true, undefined, undefined, undefined, undefined));
+			const progressPart = this._register(
+				instantiationService.createInstance(
+					ChatProgressContentPart,
+					task,
+					chatContentMarkdownRenderer,
+					context,
+					showSpinner,
+					true,
+					undefined,
+					undefined,
+					undefined,
+					undefined
+				)
+			);
 			this.domNode = progressPart.domNode;
 		}
 	}
 
 	hasSameContent(other: IChatProgressRenderableResponseContent): boolean {
-		if (
-			other.kind === 'progressTask' &&
-			this.task.kind === 'progressTask' &&
-			other.isSettled() !== this.isSettled
-		) {
+		if (other.kind === 'progressTask' && this.task.kind === 'progressTask' && other.isSettled() !== this.isSettled) {
 			return false;
 		}
 
-		return other.kind === this.task.kind &&
-			other.progress.length === this.task.progress.length;
+		return other.kind === this.task.kind && other.progress.length === this.task.progress.length;
 	}
 
 	addDisposable(disposable: IDisposable): void {

@@ -41,17 +41,27 @@ function hasCompletedSince(model: IChatModel, watchingSince: number): boolean {
  * Shows a chat session's OS notification: calls for attention when its window isn't focused, and on a click focuses
  * the window and opens the session with `open`.
  */
-export async function showChatSessionToast(hostService: IHostService, targetWindow: Window, isFocused: boolean, toast: { readonly title: string | undefined; readonly body: string; readonly action: string; readonly dedupeKey: string }, open: () => Promise<void>, token: CancellationToken): Promise<void> {
+export async function showChatSessionToast(
+	hostService: IHostService,
+	targetWindow: Window,
+	isFocused: boolean,
+	toast: { readonly title: string | undefined; readonly body: string; readonly action: string; readonly dedupeKey: string },
+	open: () => Promise<void>,
+	token: CancellationToken
+): Promise<void> {
 	if (!isFocused) {
 		await hostService.focus(targetWindow, { mode: FocusMode.Notify });
 	}
-	const title = toast.title ? localize('chatTitle', "Session: {0}", toast.title) : localize('chat.untitledChat', "Untitled Session");
-	const result = await hostService.showToast({
-		title: sanitizeOSToastText(title),
-		body: sanitizeOSToastText(toast.body),
-		actions: [toast.action],
-		dedupeKey: toast.dedupeKey,
-	}, token);
+	const title = toast.title ? localize('chatTitle', 'Session: {0}', toast.title) : localize('chat.untitledChat', 'Untitled Session');
+	const result = await hostService.showToast(
+		{
+			title: sanitizeOSToastText(title),
+			body: sanitizeOSToastText(toast.body),
+			actions: [toast.action],
+			dedupeKey: toast.dedupeKey
+		},
+		token
+	);
 	if (result.clicked || typeof result.actionIndex === 'number') {
 		await hostService.focus(targetWindow, { mode: FocusMode.Force });
 		await open();
@@ -60,7 +70,7 @@ export async function showChatSessionToast(hostService: IHostService, targetWind
 
 /** Backticks read badly in OS toasts. */
 function sanitizeOSToastText(text: string): string {
-	return text.replace(/`/g, '\'');
+	return text.replace(/`/g, `'`);
 }
 
 /**
@@ -68,7 +78,6 @@ function sanitizeOSToastText(text: string): string {
  * transitions to needing input or becomes idle.
  */
 export class ChatWindowNotifier extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatWindowNotifier';
 
 	private readonly _activeNotifications = this._register(new DisposableResourceMap());
@@ -77,23 +86,25 @@ export class ChatWindowNotifier extends Disposable implements IWorkbenchContribu
 		@IChatService private readonly _chatService: IChatService,
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
 		@IHostService private readonly _hostService: IHostService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 
 		const modelTrackers = this._register(new DisposableResourceMap());
 
-		this._register(autorunIterableDelta(
-			reader => this._chatService.chatModels.read(reader),
-			({ addedValues, removedValues }) => {
-				for (const model of addedValues) {
-					modelTrackers.set(model.sessionResource, this._trackModel(model));
+		this._register(
+			autorunIterableDelta(
+				reader => this._chatService.chatModels.read(reader),
+				({ addedValues, removedValues }) => {
+					for (const model of addedValues) {
+						modelTrackers.set(model.sessionResource, this._trackModel(model));
+					}
+					for (const model of removedValues) {
+						modelTrackers.deleteAndDispose(model.sessionResource);
+					}
 				}
-				for (const model of removedValues) {
-					modelTrackers.deleteAndDispose(model.sessionResource);
-				}
-			}
-		));
+			)
+		);
 	}
 
 	/**
@@ -118,28 +129,34 @@ export class ChatWindowNotifier extends Disposable implements IWorkbenchContribu
 		const store = new DisposableStore();
 		const isIdle = observeChatModelIsIdle(model);
 		const watchingSince = Date.now();
-		const idleScheduler = store.add(new RunOnceScheduler(() => void this._notifyIdleIfNeeded(model, isIdle, watchingSince), this._getIdleNotificationDelay()));
-		store.add(autorunDelta(model.requestNeedsInput, ({ lastValue, newValue }) => {
-			const currentNeedsInput = !!newValue;
-			const previousNeedsInput = !!lastValue;
+		const idleScheduler = store.add(
+			new RunOnceScheduler(() => void this._notifyIdleIfNeeded(model, isIdle, watchingSince), this._getIdleNotificationDelay())
+		);
+		store.add(
+			autorunDelta(model.requestNeedsInput, ({ lastValue, newValue }) => {
+				const currentNeedsInput = !!newValue;
+				const previousNeedsInput = !!lastValue;
 
-			// Only notify on transition from false -> true
-			if (!previousNeedsInput && currentNeedsInput && newValue) {
-				this._notifyIfNeeded(model, newValue);
-			} else if (previousNeedsInput && !currentNeedsInput) {
-				// Clear any active notification for this session when input is no longer needed
-				this._clearNotification(model.sessionResource);
-			}
-		}));
-		store.add(autorunDelta(isIdle, ({ lastValue, newValue }) => {
-			// Only notify on a genuine busy -> idle transition of a response that finished
-			// here, never for a model that was created idle or one replaying its history.
-			if (lastValue === false && newValue === true && hasCompletedSince(model, watchingSince)) {
-				idleScheduler.schedule();
-			} else if (!newValue) {
-				idleScheduler.cancel();
-			}
-		}));
+				// Only notify on transition from false -> true
+				if (!previousNeedsInput && currentNeedsInput && newValue) {
+					this._notifyIfNeeded(model, newValue);
+				} else if (previousNeedsInput && !currentNeedsInput) {
+					// Clear any active notification for this session when input is no longer needed
+					this._clearNotification(model.sessionResource);
+				}
+			})
+		);
+		store.add(
+			autorunDelta(isIdle, ({ lastValue, newValue }) => {
+				// Only notify on a genuine busy -> idle transition of a response that finished
+				// here, never for a model that was created idle or one replaying its history.
+				if (lastValue === false && newValue === true && hasCompletedSince(model, watchingSince)) {
+					idleScheduler.schedule();
+				} else if (!newValue) {
+					idleScheduler.cancel();
+				}
+			})
+		);
 		return store;
 	}
 
@@ -173,25 +190,29 @@ export class ChatWindowNotifier extends Disposable implements IWorkbenchContribu
 		}
 
 		// Create OS notification
-		const notificationTitle = info.title ? localize('chatTitle', "Session: {0}", info.title) : localize('chat.untitledChat', "Untitled Session");
+		const notificationTitle = info.title ? localize('chatTitle', 'Session: {0}', info.title) : localize('chat.untitledChat', 'Untitled Session');
 
 		const cts = new CancellationTokenSource();
-		this._activeNotifications.set(sessionResource, toDisposable(() => cts.dispose(true)));
+		this._activeNotifications.set(
+			sessionResource,
+			toDisposable(() => cts.dispose(true))
+		);
 
 		// Determine if the pending input is for a question carousel
 		const isQuestionCarousel = this._isQuestionCarouselPending(sessionResource);
 
 		try {
-			const actionLabel = isQuestionCarousel
-				? localize('openChatAction', "Open Session")
-				: localize('allowAction', "Allow");
+			const actionLabel = isQuestionCarousel ? localize('openChatAction', 'Open Session') : localize('allowAction', 'Allow');
 
-			const result = await this._hostService.showToast({
-				title: sanitizeOSToastText(notificationTitle),
-				body: this._getNotificationBody(sessionResource, info, isQuestionCarousel),
-				actions: [actionLabel],
-				dedupeKey: getChatNotificationDedupeKey(getChatNotificationResource(model), ChatNotificationKind.NeedsInput),
-			}, cts.token);
+			const result = await this._hostService.showToast(
+				{
+					title: sanitizeOSToastText(notificationTitle),
+					body: this._getNotificationBody(sessionResource, info, isQuestionCarousel),
+					actions: [actionLabel],
+					dedupeKey: getChatNotificationDedupeKey(getChatNotificationResource(model), ChatNotificationKind.NeedsInput)
+				},
+				cts.token
+			);
 
 			if (result.actionIndex === 0 && !isQuestionCarousel && this._confirmAllow(sessionResource)) {
 				return; // skip focusing/opening chat if we successfully confirmed the tool invocation from the toast action
@@ -228,24 +249,34 @@ export class ChatWindowNotifier extends Disposable implements IWorkbenchContribu
 		}
 		this._clearNotification(model.sessionResource);
 		const cts = new CancellationTokenSource();
-		this._activeNotifications.set(model.sessionResource, toDisposable(() => cts.dispose(true)));
+		this._activeNotifications.set(
+			model.sessionResource,
+			toDisposable(() => cts.dispose(true))
+		);
 		try {
-			await showChatSessionToast(this._hostService, targetWindow, isFocused, {
-				title: model.title,
-				body: localize('chat.idleNotificationDetail', "Session finished."),
-				action: localize('openChatAction', "Open Session"),
-				dedupeKey: getChatNotificationDedupeKey(getChatNotificationResource(model), ChatNotificationKind.Idle),
-			}, async () => {
-				const openedWidget = await this._chatWidgetService.openSession(getChatNotificationResource(model));
-				openedWidget?.focusInput();
-			}, cts.token);
+			await showChatSessionToast(
+				this._hostService,
+				targetWindow,
+				isFocused,
+				{
+					title: model.title,
+					body: localize('chat.idleNotificationDetail', 'Session finished.'),
+					action: localize('openChatAction', 'Open Session'),
+					dedupeKey: getChatNotificationDedupeKey(getChatNotificationResource(model), ChatNotificationKind.Idle)
+				},
+				async () => {
+					const openedWidget = await this._chatWidgetService.openSession(getChatNotificationResource(model));
+					openedWidget?.focusInput();
+				},
+				cts.token
+			);
 		} finally {
 			this._clearNotification(model.sessionResource);
 		}
 	}
 
 	private async _delayForBackgroundWindow(isWidgetVisible: boolean): Promise<void> {
-		if (isWidgetVisible && await this._hostService.hadLastFocus()) {
+		if (isWidgetVisible && (await this._hostService.hadLastFocus())) {
 			return;
 		}
 		await timeout(this._getBackgroundNotificationDelay());
@@ -269,7 +300,7 @@ export class ChatWindowNotifier extends Disposable implements IWorkbenchContribu
 
 	private _getNotificationBody(sessionResource: URI, info: IChatRequestNeedsInputInfo, isQuestionCarousel: boolean): string {
 		if (isQuestionCarousel) {
-			return localize('questionCarouselDetail', "Questions need your input.");
+			return localize('questionCarouselDetail', 'Questions need your input.');
 		}
 		const terminalCommand = this._getPendingTerminalCommand(sessionResource);
 		if (terminalCommand) {
@@ -278,7 +309,7 @@ export class ChatWindowNotifier extends Disposable implements IWorkbenchContribu
 		if (info.detail) {
 			return sanitizeOSToastText(info.detail);
 		}
-		return localize('notificationDetail', "Approval needed to continue.");
+		return localize('notificationDetail', 'Approval needed to continue.');
 	}
 
 	private _getPendingTerminalCommand(sessionResource: URI): string | undefined {
@@ -290,11 +321,19 @@ export class ChatWindowNotifier extends Disposable implements IWorkbenchContribu
 		for (const part of lastResponse.response.value) {
 			if (part.kind === 'toolInvocation' && part.toolSpecificData?.kind === 'terminal') {
 				const state = part.state.get();
-				if (state?.type !== IChatToolInvocation.StateKind.WaitingForConfirmation && state?.type !== IChatToolInvocation.StateKind.WaitingForPostApproval) {
+				if (
+					state?.type !== IChatToolInvocation.StateKind.WaitingForConfirmation &&
+					state?.type !== IChatToolInvocation.StateKind.WaitingForPostApproval
+				) {
 					continue;
 				}
 				const terminalData = migrateLegacyTerminalToolSpecificData(part.toolSpecificData);
-				return terminalData.commandLine.forDisplay ?? terminalData.commandLine.userEdited ?? terminalData.commandLine.toolEdited ?? terminalData.commandLine.original;
+				return (
+					terminalData.commandLine.forDisplay ??
+					terminalData.commandLine.userEdited ??
+					terminalData.commandLine.toolEdited ??
+					terminalData.commandLine.original
+				);
 			}
 		}
 		return undefined;
@@ -306,9 +345,7 @@ export class ChatWindowNotifier extends Disposable implements IWorkbenchContribu
 		if (!lastResponse) {
 			return false;
 		}
-		return lastResponse.response.value.some(
-			part => part.kind === 'questionCarousel' && !part.isUsed
-		);
+		return lastResponse.response.value.some(part => part.kind === 'questionCarousel' && !part.isUsed);
 	}
 
 	private _clearNotification(sessionResource: URI): void {

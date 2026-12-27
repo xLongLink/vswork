@@ -28,32 +28,49 @@ suite('ExtHostWebview', () => {
 	let rpcProtocol: (IExtHostRpcService & IExtHostContext) | undefined;
 
 	setup(() => {
-
 		const shape = createNoopMainThreadWebviews();
 		rpcProtocol = SingleProxyRPCProtocol(shape);
 	});
 
 	function createWebview(rpcProtocol: (IExtHostRpcService & IExtHostContext) | undefined, remoteAuthority: string | undefined) {
-		const extHostWebviews = disposables.add(new ExtHostWebviews(rpcProtocol!, {
-			authority: remoteAuthority,
-			isRemote: !!remoteAuthority,
-		}, undefined, new NullLogService(), NullApiDeprecationService));
+		const extHostWebviews = disposables.add(
+			new ExtHostWebviews(
+				rpcProtocol!,
+				{
+					authority: remoteAuthority,
+					isRemote: !!remoteAuthority
+				},
+				undefined,
+				new NullLogService(),
+				NullApiDeprecationService
+			)
+		);
 
 		const extHostWebviewPanels = disposables.add(new ExtHostWebviewPanels(rpcProtocol!, extHostWebviews, undefined));
 
-		return disposables.add(extHostWebviewPanels.createWebviewPanel({
-			extensionLocation: URI.from({
-				scheme: remoteAuthority ? Schemas.vscodeRemote : Schemas.file,
-				authority: remoteAuthority,
-				path: '/ext/path',
-			})
-		} as IExtensionDescription, 'type', 'title', 1, {}));
+		return disposables.add(
+			extHostWebviewPanels.createWebviewPanel(
+				{
+					extensionLocation: URI.from({
+						scheme: remoteAuthority ? Schemas.vscodeRemote : Schemas.file,
+						authority: remoteAuthority,
+						path: '/ext/path'
+					})
+				} as IExtensionDescription,
+				'type',
+				'title',
+				1,
+				{}
+			)
+		);
 	}
 
 	test('Cannot register multiple serializers for the same view type', async () => {
 		const viewType = 'view.type';
 
-		const extHostWebviews = disposables.add(new ExtHostWebviews(rpcProtocol!, { authority: undefined, isRemote: false }, undefined, new NullLogService(), NullApiDeprecationService));
+		const extHostWebviews = disposables.add(
+			new ExtHostWebviews(rpcProtocol!, { authority: undefined, isRemote: false }, undefined, new NullLogService(), NullApiDeprecationService)
+		);
 
 		const extHostWebviewPanels = disposables.add(new ExtHostWebviewPanels(rpcProtocol!, extHostWebviews, undefined));
 
@@ -73,62 +90,73 @@ suite('ExtHostWebview', () => {
 
 		const serializerARegistration = extHostWebviewPanels.registerWebviewPanelSerializer(extension, viewType, serializerA);
 
-		await extHostWebviewPanels.$deserializeWebviewPanel('x', viewType, {
-			title: 'title',
-			state: {},
-			panelOptions: {},
-			webviewOptions: {},
-			active: true,
-		}, 0 as EditorGroupColumn);
+		await extHostWebviewPanels.$deserializeWebviewPanel(
+			'x',
+			viewType,
+			{
+				title: 'title',
+				state: {},
+				panelOptions: {},
+				webviewOptions: {},
+				active: true
+			},
+			0 as EditorGroupColumn
+		);
 		assert.strictEqual(lastInvokedDeserializer, serializerA);
 
 		assert.throws(
 			() => disposables.add(extHostWebviewPanels.registerWebviewPanelSerializer(extension, viewType, serializerB)),
-			'Should throw when registering two serializers for the same view');
+			'Should throw when registering two serializers for the same view'
+		);
 
 		serializerARegistration.dispose();
 
 		disposables.add(extHostWebviewPanels.registerWebviewPanelSerializer(extension, viewType, serializerB));
 
-		await extHostWebviewPanels.$deserializeWebviewPanel('x', viewType, {
-			title: 'title',
-			state: {},
-			panelOptions: {},
-			webviewOptions: {},
-			active: true,
-		}, 0 as EditorGroupColumn);
+		await extHostWebviewPanels.$deserializeWebviewPanel(
+			'x',
+			viewType,
+			{
+				title: 'title',
+				state: {},
+				panelOptions: {},
+				webviewOptions: {},
+				active: true
+			},
+			0 as EditorGroupColumn
+		);
 		assert.strictEqual(lastInvokedDeserializer, serializerB);
 	});
 
 	test('asWebviewUri for local file paths', () => {
-		const webview = createWebview(rpcProtocol, /* remoteAuthority */undefined);
+		const webview = createWebview(rpcProtocol, /* remoteAuthority */ undefined);
 
 		assert.strictEqual(
-			(webview.webview.asWebviewUri(URI.parse('file:///Users/codey/file.html')).toString()),
+			webview.webview.asWebviewUri(URI.parse('file:///Users/codey/file.html')).toString(),
 			`https://file%2B.vscode-resource.${webviewResourceBaseHost}/Users/codey/file.html`,
 			'Unix basic'
 		);
 
 		assert.strictEqual(
-			(webview.webview.asWebviewUri(URI.parse('file:///Users/codey/file.html#frag')).toString()),
+			webview.webview.asWebviewUri(URI.parse('file:///Users/codey/file.html#frag')).toString(),
 			`https://file%2B.vscode-resource.${webviewResourceBaseHost}/Users/codey/file.html#frag`,
 			'Unix should preserve fragment'
 		);
 
 		assert.strictEqual(
-			(webview.webview.asWebviewUri(URI.parse('file:///Users/codey/f%20ile.html')).toString()),
+			webview.webview.asWebviewUri(URI.parse('file:///Users/codey/f%20ile.html')).toString(),
 			`https://file%2B.vscode-resource.${webviewResourceBaseHost}/Users/codey/f%20ile.html`,
 			'Unix with encoding'
 		);
 
 		assert.strictEqual(
-			(webview.webview.asWebviewUri(URI.parse('file://localhost/Users/codey/file.html')).toString()),
+			webview.webview.asWebviewUri(URI.parse('file://localhost/Users/codey/file.html')).toString(),
 			`https://file%2Blocalhost.vscode-resource.${webviewResourceBaseHost}/Users/codey/file.html`,
 			'Unix should preserve authority'
 		);
 
 		assert.strictEqual(
-			(webview.webview.asWebviewUri(URI.parse('file:///c:/codey/file.txt')).toString()),
+			webview.webview.asWebviewUri(URI.parse('file:///c:/codey/file.txt')).toString(),
 			`https://file%2B.vscode-resource.${webviewResourceBaseHost}/c%3A/codey/file.txt`,
 			'Windows C drive'
 		);
@@ -138,7 +166,7 @@ suite('ExtHostWebview', () => {
 		const webview = createWebview(rpcProtocol, /* remoteAuthority */ 'remote');
 
 		assert.strictEqual(
-			(webview.webview.asWebviewUri(URI.parse('file:///Users/codey/file.html')).toString()),
+			webview.webview.asWebviewUri(URI.parse('file:///Users/codey/file.html')).toString(),
 			`https://vscode-remote%2Bremote.vscode-resource.${webviewResourceBaseHost}/Users/codey/file.html`,
 			'Unix basic'
 		);
@@ -158,13 +186,10 @@ suite('ExtHostWebview', () => {
 		assert.strictEqual(
 			webviewUri.toString(),
 			`https://vscode-remote%2Bssh-002dremote-002blocalhost-003dfoo-002fbar.vscode-resource.vscode-cdn.net/Users/cody/x.png`,
-			'Check transform');
-
-		assert.strictEqual(
-			decodeAuthority(webviewUri.authority),
-			`vscode-remote+${authority}.vscode-resource.vscode-cdn.net`,
-			'Check decoded authority'
+			'Check transform'
 		);
+
+		assert.strictEqual(decodeAuthority(webviewUri.authority), `vscode-remote+${authority}.vscode-resource.vscode-cdn.net`, 'Check decoded authority');
 	});
 
 	test('asWebviewUri for remote with port in name', () => {
@@ -181,47 +206,41 @@ suite('ExtHostWebview', () => {
 		assert.strictEqual(
 			webviewUri.toString(),
 			`https://vscode-remote%2Blocalhost-003a8080.vscode-resource.vscode-cdn.net/Users/cody/x.png`,
-			'Check transform');
-
-		assert.strictEqual(
-			decodeAuthority(webviewUri.authority),
-			`vscode-remote+${authority}.vscode-resource.vscode-cdn.net`,
-			'Check decoded authority'
+			'Check transform'
 		);
+
+		assert.strictEqual(decodeAuthority(webviewUri.authority), `vscode-remote+${authority}.vscode-resource.vscode-cdn.net`, 'Check decoded authority');
 	});
 
 	suite('ensureDefaultContentOptions', () => {
 		function createExtHostWebviewsWithCapture(workspaceFolders: URI[] | undefined) {
 			const setOptionsCalls: { handle: string; options: IWebviewContentOptions }[] = [];
 
-			const shape = new class extends mock<MainThreadWebviewManager>() {
+			const shape = new (class extends mock<MainThreadWebviewManager>() {
 				$setOptions(handle: string, options: IWebviewContentOptions) {
 					setOptionsCalls.push({ handle, options });
 				}
-			};
+			})();
 
 			const captureRpc = SingleProxyRPCProtocol(shape);
 
 			const workspace: IExtHostWorkspace | undefined = workspaceFolders
-				? new class extends mock<IExtHostWorkspace>() {
-					override getWorkspaceFolders() {
-						return workspaceFolders.map((uri, index) => ({ uri, name: `f${index}`, index })) as unknown as vscode.WorkspaceFolder[];
-					}
-				}
+				? new (class extends mock<IExtHostWorkspace>() {
+						override getWorkspaceFolders() {
+							return workspaceFolders.map((uri, index) => ({ uri, name: `f${index}`, index })) as unknown as vscode.WorkspaceFolder[];
+						}
+					})()
 				: undefined;
 
-			const extHostWebviews = disposables.add(new ExtHostWebviews(
-				captureRpc,
-				{ authority: undefined, isRemote: false },
-				workspace,
-				new NullLogService(),
-				NullApiDeprecationService));
+			const extHostWebviews = disposables.add(
+				new ExtHostWebviews(captureRpc, { authority: undefined, isRemote: false }, workspace, new NullLogService(), NullApiDeprecationService)
+			);
 
 			return { extHostWebviews, setOptionsCalls };
 		}
 
 		const extension = {
-			extensionLocation: URI.file('/ext/install/path'),
+			extensionLocation: URI.file('/ext/install/path')
 		} as IExtensionDescription;
 
 		test('fills default localResourceRoots from workspace folders and extension location when caller did not supply them', () => {
@@ -239,11 +258,7 @@ suite('ExtHostWebview', () => {
 			const roots = call.options.localResourceRoots;
 			assert.ok(roots, 'expected localResourceRoots to be set');
 			const rootStrings = roots!.map(r => URI.from(r).toString());
-			assert.deepStrictEqual(rootStrings, [
-				folderA.toString(),
-				folderB.toString(),
-				extension.extensionLocation.toString(),
-			]);
+			assert.deepStrictEqual(rootStrings, [folderA.toString(), folderB.toString(), extension.extensionLocation.toString()]);
 		});
 
 		test('does nothing when caller already supplied localResourceRoots', () => {
@@ -270,12 +285,19 @@ suite('ExtHostWebview', () => {
 	});
 });
 
-
 function createNoopMainThreadWebviews() {
-	return new class extends mock<MainThreadWebviewManager>() {
-		$disposeWebview() { /* noop */ }
-		$createWebviewPanel() { /* noop */ }
-		$registerSerializer() { /* noop */ }
-		$unregisterSerializer() { /* noop */ }
-	};
+	return new (class extends mock<MainThreadWebviewManager>() {
+		$disposeWebview() {
+			/* noop */
+		}
+		$createWebviewPanel() {
+			/* noop */
+		}
+		$registerSerializer() {
+			/* noop */
+		}
+		$unregisterSerializer() {
+			/* noop */
+		}
+	})();
 }

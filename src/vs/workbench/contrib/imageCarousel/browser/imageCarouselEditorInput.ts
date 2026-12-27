@@ -14,7 +14,11 @@ import { ConfirmResult } from '../../../../platform/dialogs/common/dialogs.js';
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 import { IImageCarouselCollection } from './imageCarouselTypes.js';
 
-const imageCarouselEditorIcon = registerIcon('image-carousel-editor-label-icon', Codicon.fileMedia, localize('imageCarouselEditorLabelIcon', 'Icon of the image carousel editor label.'));
+const imageCarouselEditorIcon = registerIcon(
+	'image-carousel-editor-label-icon',
+	Codicon.fileMedia,
+	localize('imageCarouselEditorLabelIcon', 'Icon of the image carousel editor label.')
+);
 
 export class ImageCarouselEditorInput extends EditorInput {
 	static readonly ID = 'workbench.input.imageCarousel';
@@ -27,7 +31,7 @@ export class ImageCarouselEditorInput extends EditorInput {
 
 	override readonly closeHandler: IEditorCloseHandler = {
 		showConfirm: () => !!this.markUpCloseHandler?.showConfirm(),
-		confirm: async editors => this.markUpCloseHandler?.confirm(editors) ?? ConfirmResult.DONT_SAVE,
+		confirm: async editors => this.markUpCloseHandler?.confirm(editors) ?? ConfirmResult.DONT_SAVE
 	};
 
 	override get capabilities(): EditorInputCapabilities {
@@ -41,12 +45,12 @@ export class ImageCarouselEditorInput extends EditorInput {
 	constructor(
 		public readonly collection: IImageCarouselCollection,
 		public readonly startIndex: number = 0,
-		public readonly markUpOnly = false,
+		public readonly markUpOnly = false
 	) {
 		super();
 		this._resource = URI.from({
 			scheme: Schemas.vscodeImageCarousel,
-			path: `/${encodeURIComponent(collection.id)}`,
+			path: `/${encodeURIComponent(collection.id)}`
 		});
 		this._name = collection.title;
 	}

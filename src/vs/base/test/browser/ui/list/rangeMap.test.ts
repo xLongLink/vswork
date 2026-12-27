@@ -9,7 +9,6 @@ import { Range } from '../../../../common/range.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 suite('RangeMap', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('intersection', () => {
@@ -30,70 +29,57 @@ suite('RangeMap', () => {
 	});
 
 	test('multiIntersect', () => {
-		assert.deepStrictEqual(
-			groupIntersect(
-				{ start: 0, end: 0 },
-				[{ range: { start: 0, end: 10 }, size: 1 }]
-			),
-			[]
-		);
+		assert.deepStrictEqual(groupIntersect({ start: 0, end: 0 }, [{ range: { start: 0, end: 10 }, size: 1 }]), []);
+
+		assert.deepStrictEqual(groupIntersect({ start: 10, end: 20 }, [{ range: { start: 0, end: 10 }, size: 1 }]), []);
+
+		assert.deepStrictEqual(groupIntersect({ start: 2, end: 8 }, [{ range: { start: 0, end: 10 }, size: 1 }]), [{ range: { start: 2, end: 8 }, size: 1 }]);
 
 		assert.deepStrictEqual(
-			groupIntersect(
-				{ start: 10, end: 20 },
-				[{ range: { start: 0, end: 10 }, size: 1 }]
-			),
-			[]
-		);
-
-		assert.deepStrictEqual(
-			groupIntersect(
-				{ start: 2, end: 8 },
-				[{ range: { start: 0, end: 10 }, size: 1 }]
-			),
+			groupIntersect({ start: 2, end: 8 }, [
+				{ range: { start: 0, end: 10 }, size: 1 },
+				{ range: { start: 10, end: 20 }, size: 5 }
+			]),
 			[{ range: { start: 2, end: 8 }, size: 1 }]
 		);
 
 		assert.deepStrictEqual(
-			groupIntersect(
-				{ start: 2, end: 8 },
-				[{ range: { start: 0, end: 10 }, size: 1 }, { range: { start: 10, end: 20 }, size: 5 }]
-			),
-			[{ range: { start: 2, end: 8 }, size: 1 }]
-		);
-
-		assert.deepStrictEqual(
-			groupIntersect(
-				{ start: 12, end: 18 },
-				[{ range: { start: 0, end: 10 }, size: 1 }, { range: { start: 10, end: 20 }, size: 5 }]
-			),
+			groupIntersect({ start: 12, end: 18 }, [
+				{ range: { start: 0, end: 10 }, size: 1 },
+				{ range: { start: 10, end: 20 }, size: 5 }
+			]),
 			[{ range: { start: 12, end: 18 }, size: 5 }]
 		);
 
 		assert.deepStrictEqual(
-			groupIntersect(
-				{ start: 2, end: 18 },
-				[{ range: { start: 0, end: 10 }, size: 1 }, { range: { start: 10, end: 20 }, size: 5 }]
-			),
-			[{ range: { start: 2, end: 10 }, size: 1 }, { range: { start: 10, end: 18 }, size: 5 }]
+			groupIntersect({ start: 2, end: 18 }, [
+				{ range: { start: 0, end: 10 }, size: 1 },
+				{ range: { start: 10, end: 20 }, size: 5 }
+			]),
+			[
+				{ range: { start: 2, end: 10 }, size: 1 },
+				{ range: { start: 10, end: 18 }, size: 5 }
+			]
 		);
 
 		assert.deepStrictEqual(
-			groupIntersect(
-				{ start: 2, end: 28 },
-				[{ range: { start: 0, end: 10 }, size: 1 }, { range: { start: 10, end: 20 }, size: 5 }, { range: { start: 20, end: 30 }, size: 10 }]
-			),
-			[{ range: { start: 2, end: 10 }, size: 1 }, { range: { start: 10, end: 20 }, size: 5 }, { range: { start: 20, end: 28 }, size: 10 }]
+			groupIntersect({ start: 2, end: 28 }, [
+				{ range: { start: 0, end: 10 }, size: 1 },
+				{ range: { start: 10, end: 20 }, size: 5 },
+				{ range: { start: 20, end: 30 }, size: 10 }
+			]),
+			[
+				{ range: { start: 2, end: 10 }, size: 1 },
+				{ range: { start: 10, end: 20 }, size: 5 },
+				{ range: { start: 20, end: 28 }, size: 10 }
+			]
 		);
 	});
 
 	test('consolidate', () => {
 		assert.deepStrictEqual(consolidate([]), []);
 
-		assert.deepStrictEqual(
-			consolidate([{ range: { start: 0, end: 10 }, size: 1 }]),
-			[{ range: { start: 0, end: 10 }, size: 1 }]
-		);
+		assert.deepStrictEqual(consolidate([{ range: { start: 0, end: 10 }, size: 1 }]), [{ range: { start: 0, end: 10 }, size: 1 }]);
 
 		assert.deepStrictEqual(
 			consolidate([
@@ -199,10 +185,7 @@ suite('RangeMap', () => {
 
 	test('delete', () => {
 		const rangeMap = new RangeMap();
-		rangeMap.splice(0, 0, [five, five, five, five, five,
-			five, five, five, five, five,
-			five, five, five, five, five,
-			five, five, five, five, five]);
+		rangeMap.splice(0, 0, [five, five, five, five, five, five, five, five, five, five, five, five, five, five, five, five, five, five, five, five]);
 		assert.strictEqual(rangeMap.size, 100);
 		assert.strictEqual(rangeMap.count, 20);
 
@@ -239,8 +222,7 @@ suite('RangeMap', () => {
 
 	test('insert & delete #2', () => {
 		const rangeMap = new RangeMap();
-		rangeMap.splice(0, 0, [one, one, one, one, one,
-			one, one, one, one, one]);
+		rangeMap.splice(0, 0, [one, one, one, one, one, one, one, one, one, one]);
 		rangeMap.splice(2, 6);
 		assert.strictEqual(rangeMap.count, 4);
 		assert.strictEqual(rangeMap.size, 4);
@@ -248,10 +230,7 @@ suite('RangeMap', () => {
 
 	test('insert & delete #3', () => {
 		const rangeMap = new RangeMap();
-		rangeMap.splice(0, 0, [one, one, one, one, one,
-			one, one, one, one, one,
-			two, two, two, two, two,
-			two, two, two, two, two]);
+		rangeMap.splice(0, 0, [one, one, one, one, one, one, one, one, one, one, two, two, two, two, two, two, two, two, two, two]);
 		rangeMap.splice(8, 4);
 		assert.strictEqual(rangeMap.count, 16);
 		assert.strictEqual(rangeMap.size, 24);
@@ -259,10 +238,7 @@ suite('RangeMap', () => {
 
 	test('insert & delete #4', () => {
 		const rangeMap = new RangeMap();
-		rangeMap.splice(0, 0, [one, one, one, one, one,
-			one, one, one, one, one,
-			two, two, two, two, two,
-			two, two, two, two, two]);
+		rangeMap.splice(0, 0, [one, one, one, one, one, one, one, one, one, one, two, two, two, two, two, two, two, two, two, two]);
 		rangeMap.splice(5, 0, [three, three, three, three, three]);
 		assert.strictEqual(rangeMap.count, 25);
 		assert.strictEqual(rangeMap.size, 45);
@@ -360,7 +336,6 @@ suite('RangeMap', () => {
 });
 
 suite('RangeMap with top padding', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('empty', () => {

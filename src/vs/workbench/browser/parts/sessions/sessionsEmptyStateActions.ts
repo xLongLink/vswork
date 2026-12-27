@@ -23,19 +23,26 @@ export class SessionsEmptyStateActions extends Disposable {
 		options: IMenuWorkbenchToolBarOptions,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IKeybindingService keybindingService: IKeybindingService,
+		@IKeybindingService keybindingService: IKeybindingService
 	) {
 		super();
 		container.classList.add('sessions-watermark-actions');
 		const scopedContextKeyService = this._register(contextKeyService.createScoped(container));
-		const scopedInstantiationService = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService])));
-		this.toolbar = this._register(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, container, menuId, {
-			...options,
-			orientation: ActionsOrientation.VERTICAL,
-			hiddenItemStrategy: HiddenItemStrategy.NoHide,
-			toolbarOptions: { primaryGroup: group => group === 'navigation' },
-			actionViewItemProvider: action => scopedInstantiationService.createInstance(SessionsWatermarkActionViewItem, action, commandId => keybindingService.lookupKeybinding(commandId, scopedContextKeyService)),
-		}));
+		const scopedInstantiationService = this._register(
+			instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		);
+		this.toolbar = this._register(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, container, menuId, {
+				...options,
+				orientation: ActionsOrientation.VERTICAL,
+				hiddenItemStrategy: HiddenItemStrategy.NoHide,
+				toolbarOptions: { primaryGroup: group => group === 'navigation' },
+				actionViewItemProvider: action =>
+					scopedInstantiationService.createInstance(SessionsWatermarkActionViewItem, action, commandId =>
+						keybindingService.lookupKeybinding(commandId, scopedContextKeyService)
+					)
+			})
+		);
 	}
 
 	focus(): void {

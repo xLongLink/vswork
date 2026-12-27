@@ -15,16 +15,13 @@ import { registerAgentsViewComposerControls } from './agentsViewComposerControls
 export const AGENTS_VIEW_PROVIDERS_RELEASE_DELAY = 60_000;
 
 export class AgentsViewProvidersService extends Disposable implements IAgentsViewProvidersService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _holds = 0;
 	private readonly _registration = this._register(new MutableDisposable());
 	private readonly _release = this._register(new MutableDisposable());
 
-	constructor(
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService private readonly _instantiationService: IInstantiationService) {
 		super();
 	}
 

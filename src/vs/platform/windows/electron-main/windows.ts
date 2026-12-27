@@ -17,13 +17,26 @@ import { ServicesAccessor, createDecorator } from '../../instantiation/common/in
 import { ILogService } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
 import { IThemeMainService } from '../../theme/electron-main/themeMainService.js';
-import { AgentsWindowOpenSource, ChatSessionToOpen, IAgentsWindowDraft, IAgentsWindowWorkspace, IOpenEmptyWindowOptions, IWindowOpenable, IWindowSettings, TitlebarStyle, WindowMinimumSize, hasNativeTitlebar, useNativeFullScreen, useWindowControlsOverlay, zoomLevelToZoomFactor } from '../../window/common/window.js';
+import {
+	AgentsWindowOpenSource,
+	ChatSessionToOpen,
+	IAgentsWindowDraft,
+	IAgentsWindowWorkspace,
+	IOpenEmptyWindowOptions,
+	IWindowOpenable,
+	IWindowSettings,
+	TitlebarStyle,
+	WindowMinimumSize,
+	hasNativeTitlebar,
+	useNativeFullScreen,
+	useWindowControlsOverlay,
+	zoomLevelToZoomFactor
+} from '../../window/common/window.js';
 import { ICodeWindow, IWindowState, WindowMode, defaultWindowState } from '../../window/electron-main/window.js';
 
 export const IWindowsMainService = createDecorator<IWindowsMainService>('windowsMainService');
 
 export interface IWindowsMainService {
-
 	readonly _serviceBrand: undefined;
 
 	readonly onDidChangeWindowsCount: Event<IWindowsCountChangedEvent>;
@@ -42,7 +55,17 @@ export interface IWindowsMainService {
 	openExtensionDevelopmentHostWindow(extensionDevelopmentPath: string[], openConfig: IOpenConfiguration): Promise<ICodeWindow[]>;
 	openExistingWindow(window: ICodeWindow, openConfig: IOpenConfiguration): void;
 
-	openAgentsWindow(openConfig: IOpenConfiguration, folderUri?: URI, reveal?: URI | 'new', source?: AgentsWindowOpenSource, folderUriIsDefault?: boolean, draft?: IAgentsWindowDraft, onboardingSessionResource?: URI, revealRemoteAuthority?: string, workspace?: IAgentsWindowWorkspace): Promise<ICodeWindow[]>;
+	openAgentsWindow(
+		openConfig: IOpenConfiguration,
+		folderUri?: URI,
+		reveal?: URI | 'new',
+		source?: AgentsWindowOpenSource,
+		folderUriIsDefault?: boolean,
+		draft?: IAgentsWindowDraft,
+		onboardingSessionResource?: URI,
+		revealRemoteAuthority?: string,
+		workspace?: IAgentsWindowWorkspace
+	): Promise<ICodeWindow[]>;
 
 	sendToFocused(channel: string, ...args: unknown[]): void;
 	sendToOpeningWindow(channel: string, ...args: unknown[]): void;
@@ -71,7 +94,6 @@ export interface IWindowsCountChangedEvent {
 }
 
 export const enum OpenContext {
-
 	// opening when running from the command line
 	CLI,
 
@@ -132,7 +154,7 @@ export interface IOpenConfiguration extends IBaseOpenConfiguration {
 	readonly chatSessionToOpen?: ChatSessionToOpen;
 }
 
-export interface IOpenEmptyConfiguration extends IBaseOpenConfiguration { }
+export interface IOpenEmptyConfiguration extends IBaseOpenConfiguration {}
 
 export interface IDefaultBrowserWindowOptionsOverrides {
 	forceNativeTitlebar?: boolean;
@@ -182,7 +204,12 @@ export function getClaimedAuxiliaryWindowMode(requestedMode: WindowMode | undefi
 	return requestedMode ?? (options.show === false ? WindowMode.Maximized : WindowMode.Normal);
 }
 
-export function defaultBrowserWindowOptions(accessor: ServicesAccessor, windowState: IWindowState, overrides?: IDefaultBrowserWindowOptionsOverrides, webPreferences?: electron.WebPreferences): electron.BrowserWindowConstructorOptions & { experimentalDarkMode: boolean } {
+export function defaultBrowserWindowOptions(
+	accessor: ServicesAccessor,
+	windowState: IWindowState,
+	overrides?: IDefaultBrowserWindowOptionsOverrides,
+	webPreferences?: electron.WebPreferences
+): electron.BrowserWindowConstructorOptions & { experimentalDarkMode: boolean } {
 	const themeMainService = accessor.get(IThemeMainService);
 	const productService = accessor.get(IProductService);
 	const configurationService = accessor.get(IConfigurationService);
@@ -211,7 +238,7 @@ export function defaultBrowserWindowOptions(accessor: ServicesAccessor, windowSt
 			sandbox: true,
 			// TODO(deepak1556): Should be removed once migration is complete
 			// https://github.com/microsoft/vscode/issues/239228
-			enableDeprecatedPaste: true,
+			enableDeprecatedPaste: true
 		},
 		experimentalDarkMode: true
 	};
@@ -268,7 +295,6 @@ export function defaultBrowserWindowOptions(accessor: ServicesAccessor, windowSt
 			if (isMacintosh) {
 				options.titleBarOverlay = true;
 			} else {
-
 				// This logic will not perfectly guess the right colors
 				// to use on initialization, but prefer to keep things
 				// simple as it is temporary and not noticeable
@@ -330,7 +356,7 @@ export function defaultBrowserWindowOptions(accessor: ServicesAccessor, windowSt
 	if (overrides?.noBackgroundThrottling) {
 		options.webPreferences = {
 			...options.webPreferences,
-			backgroundThrottling: false,
+			backgroundThrottling: false
 		};
 	}
 
@@ -338,7 +364,7 @@ export function defaultBrowserWindowOptions(accessor: ServicesAccessor, windowSt
 		options.show = false;
 		options.webPreferences = {
 			...options.webPreferences,
-			backgroundThrottling: false, // a never shown window must keep timers, animation frames and page visibility like a visible one
+			backgroundThrottling: false // a never shown window must keep timers, animation frames and page visibility like a visible one
 		};
 	}
 
@@ -362,16 +388,10 @@ export function getLastFocused(windows: ICodeWindow[] | IAuxiliaryWindow[]): ICo
 }
 
 export namespace WindowStateValidator {
-
 	export function validateWindowState(logService: ILogService, state: IWindowState, displays = electron.screen.getAllDisplays()): IWindowState | undefined {
 		logService.trace(`window#validateWindowState: validating window state on ${displays.length} display(s)`, state);
 
-		if (
-			typeof state.x !== 'number' ||
-			typeof state.y !== 'number' ||
-			typeof state.width !== 'number' ||
-			typeof state.height !== 'number'
-		) {
+		if (typeof state.x !== 'number' || typeof state.y !== 'number' || typeof state.width !== 'number' || typeof state.height !== 'number') {
 			logService.trace('window#validateWindowState: unexpected type of state values');
 
 			return undefined;
@@ -394,7 +414,6 @@ export namespace WindowStateValidator {
 			logService.trace('window#validateWindowState: single monitor working area', displayWorkingArea);
 
 			if (displayWorkingArea) {
-
 				function ensureStateInDisplayWorkingArea(): void {
 					if (!state || typeof state.x !== 'number' || typeof state.y !== 'number' || !displayWorkingArea) {
 						return;
@@ -424,14 +443,14 @@ export namespace WindowStateValidator {
 					state.height = displayWorkingArea.height;
 				}
 
-				if (state.x > (displayWorkingArea.x + displayWorkingArea.width - 128)) {
+				if (state.x > displayWorkingArea.x + displayWorkingArea.width - 128) {
 					// prevent window from falling out of the screen to the right with
 					// 128px margin by positioning the window to the far right edge of
 					// the screen
 					state.x = displayWorkingArea.x + displayWorkingArea.width - state.width;
 				}
 
-				if (state.y > (displayWorkingArea.y + displayWorkingArea.height - 128)) {
+				if (state.y > displayWorkingArea.y + displayWorkingArea.height - 128) {
 					// prevent window from falling out of the screen to the bottom with
 					// 128px margin by positioning the window to the far bottom edge of
 					// the screen
@@ -490,23 +509,23 @@ export namespace WindowStateValidator {
 			typeof state.y !== 'number' ||
 			typeof state.width !== 'number' ||
 			typeof state.height !== 'number' ||
-			state.width <= 0 || state.height <= 0
+			state.width <= 0 ||
+			state.height <= 0
 		) {
 			return false;
 		}
 
 		const displayWorkingArea = getWorkingArea(display);
 		return Boolean(
-			displayWorkingArea &&											// we have valid working area bounds
-			state.x + state.width > displayWorkingArea.x &&					// prevent window from falling out of the screen to the left
-			state.y + state.height > displayWorkingArea.y &&				// prevent window from falling out of the screen to the top
-			state.x < displayWorkingArea.x + displayWorkingArea.width &&	// prevent window from falling out of the screen to the right
-			state.y < displayWorkingArea.y + displayWorkingArea.height		// prevent window from falling out of the screen to the bottom
+			displayWorkingArea && // we have valid working area bounds
+			state.x + state.width > displayWorkingArea.x && // prevent window from falling out of the screen to the left
+			state.y + state.height > displayWorkingArea.y && // prevent window from falling out of the screen to the top
+			state.x < displayWorkingArea.x + displayWorkingArea.width && // prevent window from falling out of the screen to the right
+			state.y < displayWorkingArea.y + displayWorkingArea.height // prevent window from falling out of the screen to the bottom
 		);
 	}
 
 	function getWorkingArea(display: electron.Display): electron.Rectangle | undefined {
-
 		// Prefer the working area of the display to account for taskbars on the
 		// desktop being positioned somewhere (https://github.com/microsoft/vscode/issues/50830).
 		//

@@ -27,7 +27,7 @@ function createProvider(overrides: Partial<IAuthenticationProvider> = {}): IAuth
 		label: 'Test',
 		getSessions: async () => [],
 		createSession: async () => createSession(),
-		removeSession: async () => { },
+		removeSession: async () => {},
 		...overrides
 	};
 }
@@ -40,7 +40,9 @@ suite('AuthenticationService', () => {
 	setup(() => {
 		const storageService = disposables.add(new TestStorageService());
 		const authenticationAccessService = disposables.add(new AuthenticationAccessService(storageService, TestProductService));
-		authenticationService = disposables.add(new AuthenticationService(new TestExtensionService(), authenticationAccessService, TestEnvironmentService, new NullLogService()));
+		authenticationService = disposables.add(
+			new AuthenticationService(new TestExtensionService(), authenticationAccessService, TestEnvironmentService, new NullLogService())
+		);
 	});
 
 	teardown(() => {
@@ -351,7 +353,7 @@ suite('AuthenticationService', () => {
 				getSessions: async () => {
 					isCalled = true;
 					return [createSession()];
-				},
+				}
 			});
 			authenticationService.registerAuthenticationProvider(provider.id, provider);
 			const sessions = await authenticationService.getSessions(provider.id);
@@ -366,7 +368,7 @@ suite('AuthenticationService', () => {
 				getSessions: async () => {
 					isCalled = true;
 					return [createSession()];
-				},
+				}
 			});
 			authenticationService.registerAuthenticationProvider(provider.id, provider);
 			await assert.rejects(
@@ -384,7 +386,7 @@ suite('AuthenticationService', () => {
 					const session = createSession();
 					emitter.fire({ added: [session], removed: [], changed: [] });
 					return session;
-				},
+				}
 			});
 			const changed = Event.toPromise(authenticationService.onDidChangeSessions);
 			authenticationService.registerAuthenticationProvider(provider.id, provider);
@@ -406,7 +408,7 @@ suite('AuthenticationService', () => {
 				getSessions: async (_scopes, options) => {
 					receivedResource = options.resource;
 					return [createSession()];
-				},
+				}
 			});
 			authenticationService.registerAuthenticationProvider(provider.id, provider);
 			await authenticationService.getSessions(provider.id, ['scope'], { resource: 'https://api.example.com/' });
@@ -420,7 +422,7 @@ suite('AuthenticationService', () => {
 				createSession: async (_scopes, options) => {
 					receivedResource = options.resource;
 					return createSession();
-				},
+				}
 			});
 			authenticationService.registerAuthenticationProvider(provider.id, provider);
 			await authenticationService.createSession(provider.id, ['scope'], { resource: 'https://api.example.com/' });
@@ -467,7 +469,6 @@ suite('AuthenticationService', () => {
 			});
 		});
 	});
-
 });
 
 suite('AuthenticationService - tryActivateProvider', () => {
@@ -478,7 +479,9 @@ suite('AuthenticationService - tryActivateProvider', () => {
 	setup(() => {
 		const storageService = disposables.add(new TestStorageService());
 		const authenticationAccessService = disposables.add(new AuthenticationAccessService(storageService, TestProductService));
-		authenticationService = disposables.add(new AuthenticationService(new TestExtensionService(), authenticationAccessService, TestEnvironmentService, new NullLogService()));
+		authenticationService = disposables.add(
+			new AuthenticationService(new TestExtensionService(), authenticationAccessService, TestEnvironmentService, new NullLogService())
+		);
 	});
 
 	teardown(() => {
@@ -493,11 +496,13 @@ suite('AuthenticationService - tryActivateProvider', () => {
 		const storageService = disposables.add(new TestStorageService());
 		const authAccessService = disposables.add(new AuthenticationAccessService(storageService, TestProductService));
 		// Simulate a deadlocked extension host: activateByEvent never resolves.
-		const hangingExtService = new class extends TestExtensionService {
+		const hangingExtService = new (class extends TestExtensionService {
 			override activateByEvent(_activationEvent: string, _activationKind?: ActivationKind): Promise<void> {
-				return new Promise<void>(() => { /* never resolves */ });
+				return new Promise<void>(() => {
+					/* never resolves */
+				});
 			}
-		};
+		})();
 		authenticationService = disposables.add(new AuthenticationService(hangingExtService, authAccessService, TestEnvironmentService, new NullLogService()));
 
 		const provider = createProvider({ getSessions: async () => [createSession()] });

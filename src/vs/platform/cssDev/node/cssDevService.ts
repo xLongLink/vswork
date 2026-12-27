@@ -21,7 +21,6 @@ export interface ICSSDevelopmentService {
 }
 
 export class CSSDevelopmentService implements ICSSDevelopmentService {
-
 	declare _serviceBrand: undefined;
 
 	private _cssModules?: Promise<string[]>;
@@ -29,7 +28,7 @@ export class CSSDevelopmentService implements ICSSDevelopmentService {
 	constructor(
 		@IEnvironmentService private readonly envService: IEnvironmentService,
 		@ILogService private readonly logService: ILogService
-	) { }
+	) {}
 
 	get isEnabled(): boolean {
 		return !this.envService.isBuilt;
@@ -46,8 +45,7 @@ export class CSSDevelopmentService implements ICSSDevelopmentService {
 		}
 
 		const rgBinPath = await rgDiskPath();
-		return await new Promise<string[]>((resolve) => {
-
+		return await new Promise<string[]>(resolve => {
 			const sw = StopWatch.create();
 
 			const chunks: Buffer[] = [];
@@ -63,7 +61,12 @@ export class CSSDevelopmentService implements ICSSDevelopmentService {
 			});
 			process.on('close', () => {
 				const data = Buffer.concat(chunks).toString('utf8');
-				const result = data.split('\n').filter(Boolean).map(path => relative(basePath, path).replace(/\\/g, '/')).filter(Boolean).sort();
+				const result = data
+					.split('\n')
+					.filter(Boolean)
+					.map(path => relative(basePath, path).replace(/\\/g, '/'))
+					.filter(Boolean)
+					.sort();
 				if (result.some(path => path.indexOf('vs/') !== 0)) {
 					this.logService.error(`[CSS_DEV] Detected invalid paths in css modules, raw output: ${data}`);
 				}

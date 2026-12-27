@@ -3,7 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { SessionsGrouping, SessionsSorting, ISessionSection, ISessionSectionWorkspace, ISessionRepository, ISessionShowMore, SessionListItem, isSessionGroupItem, isSessionSection } from './sessionsListCommon.js';
+import {
+	SessionsGrouping,
+	SessionsSorting,
+	ISessionSection,
+	ISessionSectionWorkspace,
+	ISessionRepository,
+	ISessionShowMore,
+	SessionListItem,
+	isSessionGroupItem,
+	isSessionSection
+} from './sessionsListCommon.js';
 import { IDelayedHoverOptions } from '../../../../../base/browser/ui/hover/hover.js';
 import { IDisposable } from '../../../../../base/common/lifecycle.js';
 import { IObservable, IReader } from '../../../../../base/common/observable.js';
@@ -15,10 +25,29 @@ import { isSideChat } from '../sideChatPlacement.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { RawContextKey } from '../../../../../platform/contextkey/common/contextkey.js';
 import { ChatSessionArchiveActionWording, getChatSessionArchivedSectionLabel } from '../../../../../platform/chat/common/sessionArchiveActions.js';
-import { ChatInteractivity, ChatOriginKind, getGitHubRepositoryOfUrl, getSessionFolderGitHubRepository, getSessionPresentationWorkspace, getUntitledSessionTitle, GITHUB_REMOTE_FILE_SCHEME, IChat, ISession, ISessionEnvironment, ISessionWorkspace, SessionStatus } from '../../../../services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	ChatOriginKind,
+	getGitHubRepositoryOfUrl,
+	getSessionFolderGitHubRepository,
+	getSessionPresentationWorkspace,
+	getUntitledSessionTitle,
+	GITHUB_REMOTE_FILE_SCHEME,
+	IChat,
+	ISession,
+	ISessionEnvironment,
+	ISessionWorkspace,
+	SessionStatus
+} from '../../../../services/sessions/common/session.js';
 import { AgentSessionApprovalModel, IAgentSessionApprovalInfo } from '../../../chat/browser/agentSessions/agentSessionApprovalModel.js';
 import { inheritableSessionTarget, ISessionsManagementService } from '../../common/sessionsManagement.js';
-import { getSessionComparisonChat, getSessionComparisonHarnessDisplayLabel, getSessionComparisonParticipantsInDisplayOrder, ISessionComparison, SessionComparisonParticipantRole } from '../../common/sessionComparison.js';
+import {
+	getSessionComparisonChat,
+	getSessionComparisonHarnessDisplayLabel,
+	getSessionComparisonParticipantsInDisplayOrder,
+	ISessionComparison,
+	SessionComparisonParticipantRole
+} from '../../common/sessionComparison.js';
 import { compareSessionEnvironments, getSessionEnvironments } from './sessionsListFilters.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import { InboxNotificationPriority } from '../../common/sessionAttentionService.js';
@@ -47,7 +76,7 @@ export function getChatTitle(chat: IChat, reader?: IReader): string {
 	if (chat.status.read(reader) === SessionStatus.Untitled) {
 		return getUntitledSessionTitle(false);
 	}
-	return chat.title.read(reader).trim() || localize('untitledChat', "Untitled Chat");
+	return chat.title.read(reader).trim() || localize('untitledChat', 'Untitled Chat');
 }
 
 /**
@@ -57,13 +86,16 @@ export function getChatTitle(chat: IChat, reader?: IReader): string {
  */
 export function getSessionListChats(session: ISession, reader?: IReader, showArchived = false, hideSideChats = false): readonly IChat[] {
 	const mainChat = session.mainChat.read(reader);
-	return session.chats.read(reader).filter(chat =>
-		!isEqual(chat.resource, mainChat.resource) &&
-		chat.origin?.kind !== ChatOriginKind.Tool &&
-		!(hideSideChats && isSideChat(chat)) &&
-		(!chat.isArchived.read(reader) || showArchived) &&
-		chat.interactivity.read(reader) !== ChatInteractivity.Hidden
-	);
+	return session.chats
+		.read(reader)
+		.filter(
+			chat =>
+				!isEqual(chat.resource, mainChat.resource) &&
+				chat.origin?.kind !== ChatOriginKind.Tool &&
+				!(hideSideChats && isSideChat(chat)) &&
+				(!chat.isArchived.read(reader) || showArchived) &&
+				chat.interactivity.read(reader) !== ChatInteractivity.Hidden
+		);
 }
 
 /** Status categories in descending order of attention. */
@@ -73,7 +105,7 @@ export const enum NestedStatusCategory {
 	PullRequestAttention = 2,
 	Unread = 3,
 	Working = 4,
-	Idle = 5,
+	Idle = 5
 }
 
 export interface INestedStatusSummary {
@@ -106,11 +138,21 @@ export interface ISessionNestedStatusConfig {
 export function getChatStatusCategory(chat: IChat, reader: IReader | undefined, failingCIChatResources?: ReadonlySet<string>): NestedStatusCategory {
 	let category: NestedStatusCategory;
 	switch (chat.status.read(reader)) {
-		case SessionStatus.NeedsInput: category = NestedStatusCategory.NeedsInput; break;
-		case SessionStatus.Error: category = NestedStatusCategory.Failed; break;
-		case SessionStatus.InProgress: category = NestedStatusCategory.Working; break;
-		case SessionStatus.Untitled: category = NestedStatusCategory.Idle; break;
-		default: category = chat.isRead.read(reader) ? NestedStatusCategory.Idle : NestedStatusCategory.Unread; break;
+		case SessionStatus.NeedsInput:
+			category = NestedStatusCategory.NeedsInput;
+			break;
+		case SessionStatus.Error:
+			category = NestedStatusCategory.Failed;
+			break;
+		case SessionStatus.InProgress:
+			category = NestedStatusCategory.Working;
+			break;
+		case SessionStatus.Untitled:
+			category = NestedStatusCategory.Idle;
+			break;
+		default:
+			category = chat.isRead.read(reader) ? NestedStatusCategory.Idle : NestedStatusCategory.Unread;
+			break;
 	}
 	return category > NestedStatusCategory.PullRequestAttention && failingCIChatResources?.has(chat.resource.toString())
 		? NestedStatusCategory.PullRequestAttention
@@ -119,74 +161,111 @@ export function getChatStatusCategory(chat: IChat, reader: IReader | undefined, 
 
 export function getSessionOwnStatusCategory(session: ISession, reader: IReader | undefined, failingCI: ReadonlySet<string> | undefined): NestedStatusCategory {
 	const category = getChatStatusCategory(session.mainChat.read(reader), reader);
-	return category > NestedStatusCategory.PullRequestAttention && failingCI?.has(session.sessionId)
-		? NestedStatusCategory.PullRequestAttention
-		: category;
+	return category > NestedStatusCategory.PullRequestAttention && failingCI?.has(session.sessionId) ? NestedStatusCategory.PullRequestAttention : category;
 }
 
-export function getEligibleNestedChats(session: ISession, reader: IReader | undefined, hideSideChats: boolean, isPendingMove?: (chat: IChat) => boolean): readonly IChat[] {
+export function getEligibleNestedChats(
+	session: ISession,
+	reader: IReader | undefined,
+	hideSideChats: boolean,
+	isPendingMove?: (chat: IChat) => boolean
+): readonly IChat[] {
 	const chats = getSessionListChats(session, reader, false, hideSideChats);
 	return isPendingMove ? chats.filter(chat => !isPendingMove(chat)) : chats;
 }
 
 export function isSummarizedNestedStatus(category: NestedStatusCategory): boolean {
-	return category === NestedStatusCategory.NeedsInput || category === NestedStatusCategory.Failed || category === NestedStatusCategory.PullRequestAttention || category === NestedStatusCategory.Unread;
+	return (
+		category === NestedStatusCategory.NeedsInput ||
+		category === NestedStatusCategory.Failed ||
+		category === NestedStatusCategory.PullRequestAttention ||
+		category === NestedStatusCategory.Unread
+	);
 }
 
-export function getNestedStatusSummary(chats: readonly IChat[], reader: IReader | undefined, isAcknowledged: (chat: IChat, category: NestedStatusCategory) => boolean, failingCIChatResources?: ReadonlySet<string>): INestedStatusSummary {
+export function getNestedStatusSummary(
+	chats: readonly IChat[],
+	reader: IReader | undefined,
+	isAcknowledged: (chat: IChat, category: NestedStatusCategory) => boolean,
+	failingCIChatResources?: ReadonlySet<string>
+): INestedStatusSummary {
 	const counts = new Map<NestedStatusCategory, number>();
 	const unacknowledgedCounts = new Map<NestedStatusCategory, number>();
-	const ranked = chats.map(chat => {
-		const category = getChatStatusCategory(chat, reader, failingCIChatResources);
-		if (category !== NestedStatusCategory.Idle) {
-			counts.set(category, (counts.get(category) ?? 0) + 1);
-		}
-		if (isSummarizedNestedStatus(category) && !isAcknowledged(chat, category)) {
-			unacknowledgedCounts.set(category, (unacknowledgedCounts.get(category) ?? 0) + 1);
-		}
-		return { chat, category };
-	}).sort((a, b) => a.category - b.category);
-	const unacknowledged = [...unacknowledgedCounts]
-		.sort(([a], [b]) => a - b)
-		.map(([category, count]) => ({ category, count }));
+	const ranked = chats
+		.map(chat => {
+			const category = getChatStatusCategory(chat, reader, failingCIChatResources);
+			if (category !== NestedStatusCategory.Idle) {
+				counts.set(category, (counts.get(category) ?? 0) + 1);
+			}
+			if (isSummarizedNestedStatus(category) && !isAcknowledged(chat, category)) {
+				unacknowledgedCounts.set(category, (unacknowledgedCounts.get(category) ?? 0) + 1);
+			}
+			return { chat, category };
+		})
+		.sort((a, b) => a.category - b.category);
+	const unacknowledged = [...unacknowledgedCounts].sort(([a], [b]) => a - b).map(([category, count]) => ({ category, count }));
 	return { total: chats.length, counts, ranked, unacknowledged, top: unacknowledged[0] };
 }
 
 export function getNestedStatusLabel(category: NestedStatusCategory, count: number): string {
 	switch (category) {
-		case NestedStatusCategory.NeedsInput: return localize('nestedStatusNeedsInput', "{0} inputs needed", count);
-		case NestedStatusCategory.Failed: return localize('nestedStatusFailed', "{0} failed", count);
-		case NestedStatusCategory.PullRequestAttention: return localize('nestedStatusPullRequestAttention', "{0} PRs need attention", count);
-		case NestedStatusCategory.Unread: return localize('nestedStatusUnread', "{0} ready to review", count);
-		case NestedStatusCategory.Working: return localize('nestedStatusWorking', "{0} working", count);
-		case NestedStatusCategory.Idle: return localize('nestedStatusIdle', "{0} idle", count);
+		case NestedStatusCategory.NeedsInput:
+			return localize('nestedStatusNeedsInput', '{0} inputs needed', count);
+		case NestedStatusCategory.Failed:
+			return localize('nestedStatusFailed', '{0} failed', count);
+		case NestedStatusCategory.PullRequestAttention:
+			return localize('nestedStatusPullRequestAttention', '{0} PRs need attention', count);
+		case NestedStatusCategory.Unread:
+			return localize('nestedStatusUnread', '{0} ready to review', count);
+		case NestedStatusCategory.Working:
+			return localize('nestedStatusWorking', '{0} working', count);
+		case NestedStatusCategory.Idle:
+			return localize('nestedStatusIdle', '{0} idle', count);
 	}
 }
 
 /** Names the nested sessions in a category, so a collapsed parent's summary can't be mistaken for the parent's own status. */
 export function getNestedStatusSummaryLabel(category: NestedStatusCategory, count: number): string {
 	switch (category) {
-		case NestedStatusCategory.NeedsInput: return localize('nestedStatusSummaryNeedsInput', "{0} nested sessions need input", count);
-		case NestedStatusCategory.Failed: return localize('nestedStatusSummaryFailed', "{0} nested sessions failed", count);
-		case NestedStatusCategory.PullRequestAttention: return localize('nestedStatusSummaryPullRequestAttention', "{0} nested sessions have PRs that need attention", count);
-		case NestedStatusCategory.Unread: return localize('nestedStatusSummaryUnread', "{0} nested sessions ready to review", count);
-		case NestedStatusCategory.Working: return localize('nestedStatusSummaryWorking', "{0} nested sessions working", count);
-		case NestedStatusCategory.Idle: return localize('nestedStatusSummaryIdle', "{0} nested sessions idle", count);
+		case NestedStatusCategory.NeedsInput:
+			return localize('nestedStatusSummaryNeedsInput', '{0} nested sessions need input', count);
+		case NestedStatusCategory.Failed:
+			return localize('nestedStatusSummaryFailed', '{0} nested sessions failed', count);
+		case NestedStatusCategory.PullRequestAttention:
+			return localize('nestedStatusSummaryPullRequestAttention', '{0} nested sessions have PRs that need attention', count);
+		case NestedStatusCategory.Unread:
+			return localize('nestedStatusSummaryUnread', '{0} nested sessions ready to review', count);
+		case NestedStatusCategory.Working:
+			return localize('nestedStatusSummaryWorking', '{0} nested sessions working', count);
+		case NestedStatusCategory.Idle:
+			return localize('nestedStatusSummaryIdle', '{0} nested sessions idle', count);
 	}
 }
 
 export function getNestedStatusCategoryName(category: NestedStatusCategory): string {
 	switch (category) {
-		case NestedStatusCategory.NeedsInput: return localize('nestedStatusCategoryNeedsInput', "Needs input");
-		case NestedStatusCategory.Failed: return localize('nestedStatusCategoryFailed', "Failed");
-		case NestedStatusCategory.PullRequestAttention: return localize('nestedStatusCategoryPullRequestAttention', "PR needs attention");
-		case NestedStatusCategory.Unread: return localize('nestedStatusCategoryUnread', "Unread");
-		case NestedStatusCategory.Working: return localize('nestedStatusCategoryWorking', "Working");
-		case NestedStatusCategory.Idle: return localize('nestedStatusCategoryIdle', "Idle");
+		case NestedStatusCategory.NeedsInput:
+			return localize('nestedStatusCategoryNeedsInput', 'Needs input');
+		case NestedStatusCategory.Failed:
+			return localize('nestedStatusCategoryFailed', 'Failed');
+		case NestedStatusCategory.PullRequestAttention:
+			return localize('nestedStatusCategoryPullRequestAttention', 'PR needs attention');
+		case NestedStatusCategory.Unread:
+			return localize('nestedStatusCategoryUnread', 'Unread');
+		case NestedStatusCategory.Working:
+			return localize('nestedStatusCategoryWorking', 'Working');
+		case NestedStatusCategory.Idle:
+			return localize('nestedStatusCategoryIdle', 'Idle');
 	}
 }
 
-export function getSessionsAggregateStatus(sessions: readonly ISession[], reader: IReader | undefined, failingCI: ReadonlySet<string> | undefined, hideSideChats: boolean, eligibleChats?: (session: ISession, reader: IReader | undefined) => readonly IChat[]): NestedStatusCategory | undefined {
+export function getSessionsAggregateStatus(
+	sessions: readonly ISession[],
+	reader: IReader | undefined,
+	failingCI: ReadonlySet<string> | undefined,
+	hideSideChats: boolean,
+	eligibleChats?: (session: ISession, reader: IReader | undefined) => readonly IChat[]
+): NestedStatusCategory | undefined {
 	let highest: NestedStatusCategory | undefined;
 	for (const session of sessions) {
 		if (session.isArchived.read(reader)) {
@@ -211,13 +290,24 @@ export function getSessionsAggregateStatus(sessions: readonly ISession[], reader
 }
 
 /** `potentialPullRequests` comes from existing PR discovery, which remains independent of the experiment arm. */
-export function couldShowSessionHeaderStatus(sessions: readonly ISession[], reader: IReader | undefined, hideSideChats: boolean, potentialPullRequests?: ReadonlySet<string>, eligibleChats?: (session: ISession, reader: IReader | undefined) => readonly IChat[]): boolean {
+export function couldShowSessionHeaderStatus(
+	sessions: readonly ISession[],
+	reader: IReader | undefined,
+	hideSideChats: boolean,
+	potentialPullRequests?: ReadonlySet<string>,
+	eligibleChats?: (session: ISession, reader: IReader | undefined) => readonly IChat[]
+): boolean {
 	const category = getSessionsAggregateStatus(sessions, reader, potentialPullRequests, hideSideChats, eligibleChats);
 	return category !== undefined && category !== NestedStatusCategory.Idle;
 }
 
 export function isShortcutSection(sectionId: string): boolean {
-	return sectionId === NEW_SESSION_SECTION_ID || sectionId === AUTOMATIONS_SECTION_ID || sectionId === CUSTOMIZATIONS_SECTION_ID || isPinnedCanvasSection(sectionId);
+	return (
+		sectionId === NEW_SESSION_SECTION_ID ||
+		sectionId === AUTOMATIONS_SECTION_ID ||
+		sectionId === CUSTOMIZATIONS_SECTION_ID ||
+		isPinnedCanvasSection(sectionId)
+	);
 }
 
 function isPinnedCanvasSection(sectionId: string): boolean {
@@ -240,14 +330,22 @@ export function getSessionListHeaderGuideColor(element: SessionListItem, groupsS
 	} else if (isSessionSection(element)) {
 		color = element.workspace
 			? element.workspace.color
-			: element.id.startsWith('workspace:') || element.id.startsWith(ENVIRONMENT_SECTION_PREFIX) ? groupsService.getSectionAppearance(element.id)?.color : undefined;
+			: element.id.startsWith('workspace:') || element.id.startsWith(ENVIRONMENT_SECTION_PREFIX)
+				? groupsService.getSectionAppearance(element.id)?.color
+				: undefined;
 	}
 	return getSessionWorkspaceCssColor(color, theme, undefined, 'none');
 }
 
 /** The {@link SessionSectionTypeContext} value of a section: its grouping kind, or its id for the fixed sections. */
 export function getSessionSectionType(sectionId: string): string {
-	return sectionId.startsWith('workspace:') ? 'workspace' : sectionId.startsWith(REPOSITORY_SECTION_PREFIX) ? 'repository' : sectionId.startsWith(ENVIRONMENT_SECTION_PREFIX) ? 'environment' : sectionId;
+	return sectionId.startsWith('workspace:')
+		? 'workspace'
+		: sectionId.startsWith(REPOSITORY_SECTION_PREFIX)
+			? 'repository'
+			: sectionId.startsWith(ENVIRONMENT_SECTION_PREFIX)
+				? 'environment'
+				: sectionId;
 }
 
 /**
@@ -277,7 +375,7 @@ function getSessionsRoot(sessions: readonly ISession[]): { readonly rootFolder: 
 			const workspaceFile = (workspace.workspaceConfig ?? session.workspace.get()?.workspaceConfig)?.uri;
 			return {
 				rootFolder: root.scheme === GITHUB_REMOTE_FILE_SCHEME ? undefined : root,
-				workspaceFile: workspaceFile?.scheme === Schemas.file ? workspaceFile : undefined,
+				workspaceFile: workspaceFile?.scheme === Schemas.file ? workspaceFile : undefined
 			};
 		}
 	}
@@ -292,7 +390,11 @@ function getSessionsRoot(sessions: readonly ISession[]): { readonly rootFolder: 
  * (e.g. the flat blocked-sessions dropdown), so the session row is the only
  * place an approval from any of its chats can surface.
  */
-export function getFirstApprovalAcrossChats(approvalModel: AgentSessionApprovalModel, session: ISession, reader: IReader | undefined,): IAgentSessionApprovalInfo | undefined {
+export function getFirstApprovalAcrossChats(
+	approvalModel: AgentSessionApprovalModel,
+	session: ISession,
+	reader: IReader | undefined
+): IAgentSessionApprovalInfo | undefined {
 	let oldest: IAgentSessionApprovalInfo | undefined;
 	for (const chat of session.chats.read(reader)) {
 		const approval = approvalModel.getApproval(chat.resource).read(reader);
@@ -322,7 +424,12 @@ function getMainChatApproval(approvalModel: AgentSessionApprovalModel, session: 
  * with no chat rows) it is the oldest approval across all chats; otherwise (the
  * main tree, which renders chats as their own rows) it is only the main chat's.
  */
-export function getSessionRowApproval(approvalModel: AgentSessionApprovalModel, session: ISession, reader: IReader | undefined, aggregate: boolean): IAgentSessionApprovalInfo | undefined {
+export function getSessionRowApproval(
+	approvalModel: AgentSessionApprovalModel,
+	session: ISession,
+	reader: IReader | undefined,
+	aggregate: boolean
+): IAgentSessionApprovalInfo | undefined {
 	return aggregate ? getFirstApprovalAcrossChats(approvalModel, session, reader) : getMainChatApproval(approvalModel, session, reader);
 }
 
@@ -357,15 +464,18 @@ export function sortSessionListChats(chats: readonly IChat[], sorting: SessionsS
 	if (sorting === SessionsSorting.Created) {
 		return chats;
 	}
-	return [...chats].sort((a, b) =>
-		(b.updatedAt.get()?.getTime() ?? b.createdAt.getTime()) -
-		(a.updatedAt.get()?.getTime() ?? a.createdAt.getTime())
-	);
+	return [...chats].sort((a, b) => (b.updatedAt.get()?.getTime() ?? b.createdAt.getTime()) - (a.updatedAt.get()?.getTime() ?? a.createdAt.getTime()));
 }
 
-export function sortComparisonGroupMembers(comparison: ISessionComparison, sessions: ISession[], sorting: SessionsSorting, getSortKey: (session: ISession, sorting: SessionsSorting) => number): ISession[] {
+export function sortComparisonGroupMembers(
+	comparison: ISessionComparison,
+	sessions: ISession[],
+	sorting: SessionsSorting,
+	getSortKey: (session: ISession, sorting: SessionsSorting) => number
+): ISession[] {
 	const participants = getSessionComparisonParticipantsInDisplayOrder(comparison.participants);
-	const participantOrder = (session: ISession) => participants.findIndex(participant => participant.sessionResource && isEqual(participant.sessionResource, session.resource));
+	const participantOrder = (session: ISession) =>
+		participants.findIndex(participant => participant.sessionResource && isEqual(participant.sessionResource, session.resource));
 	return sortSessions(sessions, sorting, getSortKey).sort((a, b) => {
 		const aIndex = participantOrder(a);
 		const bIndex = participantOrder(b);
@@ -384,43 +494,48 @@ export function isComparisonLaunchPending(comparison: ISessionComparison): boole
 }
 
 export function getComparisonGroupConfiguration(comparison: ISessionComparison, labelService: ILabelService): string {
-	const lines = [localize('comparisonGroup.originalConfiguration', "Original comparison settings")];
+	const lines = [localize('comparisonGroup.originalConfiguration', 'Original comparison settings')];
 	if (comparison.workspace) {
-		lines.push(localize('comparisonGroup.repository', "Repository: {0}", labelService.getUriLabel(comparison.workspace)));
-		lines.push(localize('comparisonGroup.isolation', "Isolation: Separate worktrees"));
+		lines.push(localize('comparisonGroup.repository', 'Repository: {0}', labelService.getUriLabel(comparison.workspace)));
+		lines.push(localize('comparisonGroup.isolation', 'Isolation: Separate worktrees'));
 		if (comparison.branch) {
-			lines.push(localize('comparisonGroup.branch', "Base branch: {0}", comparison.branch));
+			lines.push(localize('comparisonGroup.branch', 'Base branch: {0}', comparison.branch));
 		}
 	} else {
-		lines.push(localize('comparisonGroup.noWorkspace', "Workspace: None"));
+		lines.push(localize('comparisonGroup.noWorkspace', 'Workspace: None'));
 	}
 	const attempts = comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt);
 	for (const [index, attempt] of attempts.entries()) {
-		lines.push(localize('comparisonGroup.attemptConfiguration', "Attempt {0}: {1}", index + 1, getSessionComparisonHarnessDisplayLabel(attempt.harness)));
+		lines.push(localize('comparisonGroup.attemptConfiguration', 'Attempt {0}: {1}', index + 1, getSessionComparisonHarnessDisplayLabel(attempt.harness)));
 	}
 	const judge = comparison.judgeHarness ?? comparison.participants.find(participant => participant.role === SessionComparisonParticipantRole.Judge)?.harness;
-	const synthesizer = comparison.synthesisHarness ?? comparison.participants.find(participant => participant.role === SessionComparisonParticipantRole.Synthesis)?.harness;
-	lines.push(judge
-		? localize('comparisonGroup.judgeConfiguration', "Judge: {0}", getSessionComparisonHarnessDisplayLabel(judge))
-		: localize('comparisonGroup.noJudge', "Judge: None"));
-	lines.push(synthesizer
-		? localize('comparisonGroup.synthesizerConfiguration', "Synthesizer: {0}", getSessionComparisonHarnessDisplayLabel(synthesizer))
-		: localize('comparisonGroup.noSynthesizer', "Synthesizer: None"));
+	const synthesizer =
+		comparison.synthesisHarness ?? comparison.participants.find(participant => participant.role === SessionComparisonParticipantRole.Synthesis)?.harness;
+	lines.push(
+		judge
+			? localize('comparisonGroup.judgeConfiguration', 'Judge: {0}', getSessionComparisonHarnessDisplayLabel(judge))
+			: localize('comparisonGroup.noJudge', 'Judge: None')
+	);
+	lines.push(
+		synthesizer
+			? localize('comparisonGroup.synthesizerConfiguration', 'Synthesizer: {0}', getSessionComparisonHarnessDisplayLabel(synthesizer))
+			: localize('comparisonGroup.noSynthesizer', 'Synthesizer: None')
+	);
 	return lines.join('\n');
 }
 
 export function getComparisonGroupSummary(comparison: ISessionComparison, sessions: readonly ISession[], reader?: IReader): string {
 	if (comparison.launching) {
 		const attempts = comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt);
-		const readyAttemptCount = attempts.filter(participant =>
-			participant.sessionResource
-			&& sessions.some(session => isEqual(session.resource, participant.sessionResource))).length;
+		const readyAttemptCount = attempts.filter(
+			participant => participant.sessionResource && sessions.some(session => isEqual(session.resource, participant.sessionResource))
+		).length;
 		return readyAttemptCount === 0
-			? localize('comparisonGroup.startingAttempts', "Comparison · Starting {0} attempts", attempts.length)
-			: localize('comparisonGroup.startingAttemptsProgress', "Comparison · Starting attempts · {0} of {1} ready", readyAttemptCount, attempts.length);
+			? localize('comparisonGroup.startingAttempts', 'Comparison · Starting {0} attempts', attempts.length)
+			: localize('comparisonGroup.startingAttemptsProgress', 'Comparison · Starting attempts · {0} of {1} ready', readyAttemptCount, attempts.length);
 	}
 	if (comparison.verdict) {
-		return localize('comparisonGroup.reviewReady', "Comparison · Review ready");
+		return localize('comparisonGroup.reviewReady', 'Comparison · Review ready');
 	}
 	const judge = comparison.participants.find(participant => participant.role === SessionComparisonParticipantRole.Judge);
 	const attempts = comparison.participants.filter(participant => participant.role === SessionComparisonParticipantRole.Attempt);
@@ -436,37 +551,37 @@ export function getComparisonGroupSummary(comparison: ISessionComparison, sessio
 	const finished = statuses.filter(status => status === SessionStatus.Completed || status === SessionStatus.Error).length;
 	if (needsInput > 0) {
 		return needsInput === 1
-			? localize('comparisonGroup.oneAttemptNeedsInput', "Comparison · 1 attempt needs attention")
-			: localize('comparisonGroup.attemptsNeedInput', "Comparison · {0} attempts need attention", needsInput);
+			? localize('comparisonGroup.oneAttemptNeedsInput', 'Comparison · 1 attempt needs attention')
+			: localize('comparisonGroup.attemptsNeedInput', 'Comparison · {0} attempts need attention', needsInput);
 	}
 	if (working > 0) {
 		return working === 1
-			? localize('comparisonGroup.oneAttemptWorking', "Comparison · 1 attempt working")
-			: localize('comparisonGroup.attemptsWorking', "Comparison · {0} attempts working", working);
+			? localize('comparisonGroup.oneAttemptWorking', 'Comparison · 1 attempt working')
+			: localize('comparisonGroup.attemptsWorking', 'Comparison · {0} attempts working', working);
 	}
 	if (judge?.launchError) {
-		return localize('comparisonGroup.reviewFailed', "Comparison · Review failed");
+		return localize('comparisonGroup.reviewFailed', 'Comparison · Review failed');
 	}
 	if (judge?.sessionResource) {
 		const session = sessions.find(session => isEqual(session.resource, judge.sessionResource));
 		const judgeStatus = judge.chatResource ? getSessionComparisonChat(judge, session, reader)?.status.read(reader) : session?.status.read(reader);
 		if (judgeStatus === SessionStatus.NeedsInput) {
-			return localize('comparisonGroup.judgeNeedsInput', "Comparison · Judge needs attention");
+			return localize('comparisonGroup.judgeNeedsInput', 'Comparison · Judge needs attention');
 		}
 		if (judgeStatus === SessionStatus.Untitled || judgeStatus === SessionStatus.InProgress) {
-			return localize('comparisonGroup.reviewing', "Comparison · Reviewing attempts");
+			return localize('comparisonGroup.reviewing', 'Comparison · Reviewing attempts');
 		}
 		if (judgeStatus === SessionStatus.Error) {
-			return localize('comparisonGroup.reviewFailed', "Comparison · Review failed");
+			return localize('comparisonGroup.reviewFailed', 'Comparison · Review failed');
 		}
 		if (judgeStatus === SessionStatus.Completed) {
-			return localize('comparisonGroup.reviewIncomplete', "Comparison · Review incomplete");
+			return localize('comparisonGroup.reviewIncomplete', 'Comparison · Review incomplete');
 		}
 	}
 	if (finished === attempts.length) {
-		return localize('comparisonGroup.attemptsFinished', "Comparison · {0} attempts finished", attempts.length);
+		return localize('comparisonGroup.attemptsFinished', 'Comparison · {0} attempts finished', attempts.length);
 	}
-	return localize('comparisonGroup.attempts', "Comparison · {0} attempts", attempts.length);
+	return localize('comparisonGroup.attempts', 'Comparison · {0} attempts', attempts.length);
 }
 
 export interface ISessionLimitResult {
@@ -486,7 +601,7 @@ export function limitSessionsForList(
 		readonly sectionLabel: string;
 		/** Sessions listed even when the cap hides them, after the sessions the cap keeps. */
 		readonly revealSessionIds?: readonly string[];
-	},
+	}
 ): ISessionLimitResult {
 	if (!options.enabled || sessions.length <= limit) {
 		return { sessions, showMore: undefined };
@@ -503,8 +618,8 @@ export function limitSessionsForList(
 				sectionId: options.sectionId,
 				stateId,
 				sectionLabel: options.sectionLabel,
-				remainingCount: 0,
-			},
+				remainingCount: 0
+			}
 		};
 	}
 
@@ -517,15 +632,18 @@ export function limitSessionsForList(
 
 	return {
 		sessions: visibleSessions,
-		showMore: remainingCount > 0 ? {
-			showMore: true,
-			kind: 'sessions',
-			mode: 'more',
-			sectionId: options.sectionId,
-			stateId,
-			sectionLabel: options.sectionLabel,
-			remainingCount,
-		} : undefined,
+		showMore:
+			remainingCount > 0
+				? {
+						showMore: true,
+						kind: 'sessions',
+						mode: 'more',
+						sectionId: options.sectionId,
+						stateId,
+						sectionLabel: options.sectionLabel,
+						remainingCount
+					}
+				: undefined
 	};
 }
 
@@ -589,7 +707,7 @@ export function computeReorderSortChanges(input: IReorderSortInput): { set: Map<
 		// open top boundary uses the current time so the block sorts to the very
 		// top; an open bottom boundary steps below the last key.
 		const upper = aboveKey ?? now;
-		const lower = belowKey ?? (upper - (count + 1) * fallbackStep);
+		const lower = belowKey ?? upper - (count + 1) * fallbackStep;
 		const step = (upper - lower) / (count + 1);
 		for (let i = 0; i < count; i++) {
 			set.set(draggedIds[i], upper - (i + 1) * step);
@@ -616,8 +734,12 @@ export function isQuickChatSession(session: ISession): boolean {
  * false), such as a scoped list, has it under no grouping.
  */
 export function groupingHasQuickChatsSection(grouping: SessionsGrouping, quickChatsInTimeGrouping = false, quickChatsSection = true): boolean {
-	return quickChatsSection && (grouping === SessionsGrouping.Workspace || grouping === SessionsGrouping.Repository
-		|| (quickChatsInTimeGrouping && grouping === SessionsGrouping.Date));
+	return (
+		quickChatsSection &&
+		(grouping === SessionsGrouping.Workspace ||
+			grouping === SessionsGrouping.Repository ||
+			(quickChatsInTimeGrouping && grouping === SessionsGrouping.Date))
+	);
 }
 
 /** Whether a session is associated with an automation run. */
@@ -643,7 +765,7 @@ export function groupSessionsForList(
 	inboxPriorityOrder = InboxPriorityOrder.HeadStart,
 	listedWorkspaces: readonly IListedSessionWorkspace[] = [],
 	nowMs?: number,
-	labelWorkspaces?: Pick<ISessionListWorkspaces, 'getWorkspace'>,
+	labelWorkspaces?: Pick<ISessionListWorkspaces, 'getWorkspace'>
 ): ISessionSection[] {
 	const sorted = sortSessions(sessions, sorting, getSortKey);
 
@@ -670,13 +792,13 @@ export function groupSessionsForList(
 
 	const sections: ISessionSection[] = [];
 	if (pinned.length > 0) {
-		sections.push({ id: 'pinned', label: localize('pinned', "Pinned"), sessions: pinned });
+		sections.push({ id: 'pinned', label: localize('pinned', 'Pinned'), sessions: pinned });
 	}
 
 	// Quick chats render as a single "Chats" entry directly below Pinned (above
 	// the workspace/repository groups).
 	if (quickChats.length > 0) {
-		sections.push({ id: QUICK_CHATS_SECTION_ID, label: localize('chatsSection', "Chats"), sessions: quickChats });
+		sections.push({ id: QUICK_CHATS_SECTION_ID, label: localize('chatsSection', 'Chats'), sessions: quickChats });
 	}
 
 	const groupRegular = (): ISessionSection[] => {
@@ -696,7 +818,7 @@ export function groupSessionsForList(
 	sections.push(...groupRegular());
 
 	if (external.length > 0) {
-		sections.push({ id: EXTERNAL_SESSIONS_SECTION_ID, label: localize('externalSessionsSection', "External"), sessions: external });
+		sections.push({ id: EXTERNAL_SESSIONS_SECTION_ID, label: localize('externalSessionsSection', 'External'), sessions: external });
 	}
 
 	if (archived.length > 0) {
@@ -712,7 +834,7 @@ export function groupSessionsForList(
 const INBOX_PRIORITY_HEAD_START_MS: Record<InboxNotificationPriority, number> = {
 	[InboxNotificationPriority.Now]: 24 * 60 * 60 * 1000,
 	[InboxNotificationPriority.Next]: 2 * 60 * 60 * 1000,
-	[InboxNotificationPriority.Later]: 0,
+	[InboxNotificationPriority.Later]: 0
 };
 
 /** The inputs that order an Inbox row: whether it waits for input, its attention priority and its created or updated time, per the sorting. */
@@ -729,27 +851,39 @@ export interface IInboxRowOrder {
  */
 export function compareInboxRows(a: IInboxRowOrder, b: IInboxRowOrder, sorting: SessionsSorting, priorityOrder: InboxPriorityOrder): number {
 	if (sorting === SessionsSorting.Updated && priorityOrder === InboxPriorityOrder.HeadStart) {
-		return Number(b.needsInput) - Number(a.needsInput)
-			|| (b.time + INBOX_PRIORITY_HEAD_START_MS[b.priority]) - (a.time + INBOX_PRIORITY_HEAD_START_MS[a.priority]);
+		return (
+			Number(b.needsInput) - Number(a.needsInput) ||
+			b.time + INBOX_PRIORITY_HEAD_START_MS[b.priority] - (a.time + INBOX_PRIORITY_HEAD_START_MS[a.priority])
+		);
 	}
 	return a.priority - b.priority || b.time - a.time;
 }
 
 /** Buckets sessions into the Inbox sections the list renders, classifying each session once. */
-function groupByInboxSection(sessions: ISession[], sorting: SessionsSorting, getInboxSection: (session: ISession) => SessionInboxSection, getInboxPriority: (session: ISession) => InboxNotificationPriority, priorityOrder: InboxPriorityOrder): ISessionSection[] {
+function groupByInboxSection(
+	sessions: ISession[],
+	sorting: SessionsSorting,
+	getInboxSection: (session: ISession) => SessionInboxSection,
+	getInboxPriority: (session: ISession) => InboxNotificationPriority,
+	priorityOrder: InboxPriorityOrder
+): ISessionSection[] {
 	const buckets = new Map<SessionInboxSection, ISession[]>(sessionInboxSections.map(id => [id, []]));
 	const rows = new Map<ISession, IInboxRowOrder>();
 	for (const session of sessions) {
 		const bucket = buckets.get(getInboxSection(session));
 		if (bucket) {
 			bucket.push(session);
-			rows.set(session, { needsInput: session.status.get() === SessionStatus.NeedsInput, priority: getInboxPriority(session), time: defaultSortKey(session, sorting) });
+			rows.set(session, {
+				needsInput: session.status.get() === SessionStatus.NeedsInput,
+				priority: getInboxPriority(session),
+				time: defaultSortKey(session, sorting)
+			});
 		}
 	}
 	return sessionInboxSections.map(id => ({
 		id,
 		label: getSessionInboxSectionLabel(id),
-		sessions: buckets.get(id)!.sort((a, b) => compareInboxRows(rows.get(a)!, rows.get(b)!, sorting, priorityOrder)),
+		sessions: buckets.get(id)!.sort((a, b) => compareInboxRows(rows.get(a)!, rows.get(b)!, sorting, priorityOrder))
 	}));
 }
 
@@ -773,12 +907,16 @@ export function inboxPlacementsEqual(a: ReadonlyMap<string, IInboxPlacement>, b:
 	return true;
 }
 
-export function getSessionInboxSectionLabel(section: typeof sessionInboxSections[number]): string {
+export function getSessionInboxSectionLabel(section: (typeof sessionInboxSections)[number]): string {
 	switch (section) {
-		case SessionInboxSection.ReadyForYou: return localize('inboxSection', "Inbox");
-		case SessionInboxSection.Working: return localize('inboxWorking', "Working");
-		case SessionInboxSection.OnHold: return localize('inboxOnHold', "On hold");
-		case SessionInboxSection.Acknowledged: return localize('inboxAcknowledged', "Acknowledged");
+		case SessionInboxSection.ReadyForYou:
+			return localize('inboxSection', 'Inbox');
+		case SessionInboxSection.Working:
+			return localize('inboxWorking', 'Working');
+		case SessionInboxSection.OnHold:
+			return localize('inboxOnHold', 'On hold');
+		case SessionInboxSection.Acknowledged:
+			return localize('inboxAcknowledged', 'Acknowledged');
 	}
 }
 
@@ -803,7 +941,7 @@ export function getListedSessionWorkspaceLabel(workspace: IRecentSessionWorkspac
  * The workspace group label of a session's workspace (see {@link sessionWorkspaceLabel}).
  */
 export function sessionWorkspaceGroupLabel(workspace: ISessionWorkspace | undefined, workspaces?: Pick<ISessionListWorkspaces, 'getWorkspace'>): string {
-	return getSessionWorkspaceFileName(workspace, workspaces) || workspace?.label || localize('unknown', "Unknown");
+	return getSessionWorkspaceFileName(workspace, workspaces) || workspace?.label || localize('unknown', 'Unknown');
 }
 
 /** A workspace that lists under its label even without sessions, as the user's own workspaces do. */
@@ -817,7 +955,11 @@ export interface IListedSessionWorkspace {
  * @param listed The workspaces that list even without sessions, as the user's own workspaces do.
  * @param workspaces The workspaces whose sessions list under the name they have now (see {@link sessionWorkspaceLabel}).
  */
-export function groupByWorkspace(sessions: ISession[], listed: readonly IListedSessionWorkspace[] = [], workspaces?: Pick<ISessionListWorkspaces, 'getWorkspace'>): ISessionSection[] {
+export function groupByWorkspace(
+	sessions: ISession[],
+	listed: readonly IListedSessionWorkspace[] = [],
+	workspaces?: Pick<ISessionListWorkspaces, 'getWorkspace'>
+): ISessionSection[] {
 	const groups = new Map<string, ISession[]>(listed.map(workspace => [workspace.label, []]));
 	for (const session of sessions) {
 		const label = sessionWorkspaceLabel(session, workspaces);
@@ -829,14 +971,12 @@ export function groupByWorkspace(sessions: ISession[], listed: readonly IListedS
 		group.push(session);
 	}
 
-	const unknownWorkspaceLabel = localize('unknown', "Unknown");
-	const order = [...groups.keys()]
-		.filter(k => k !== unknownWorkspaceLabel)
-		.sort((a, b) => a.localeCompare(b));
+	const unknownWorkspaceLabel = localize('unknown', 'Unknown');
+	const order = [...groups.keys()].filter(k => k !== unknownWorkspaceLabel).sort((a, b) => a.localeCompare(b));
 
 	const listedUris = new Map<string, URI[]>();
 	for (const workspace of listed) {
-		listedUris.set(workspace.label, [...listedUris.get(workspace.label) ?? [], workspace.uri]);
+		listedUris.set(workspace.label, [...(listedUris.get(workspace.label) ?? []), workspace.uri]);
 	}
 	const listedWorkspacesOf = (label: string, sessions: readonly ISession[]) => {
 		const listedWorkspaces = sessions.length === 0 ? listedUris.get(label) : undefined;
@@ -850,14 +990,19 @@ export function groupByWorkspace(sessions: ISession[], listed: readonly IListedS
 			label,
 			sessions,
 			...getSessionsWorkspaceRoot(sessions),
-			...listedWorkspacesOf(label, sessions),
+			...listedWorkspacesOf(label, sessions)
 		};
 	});
 
 	// "Unknown Workspace" always at the bottom
 	const unknownWorkspace = groups.get(unknownWorkspaceLabel);
 	if (unknownWorkspace) {
-		result.push({ id: `workspace:${unknownWorkspaceLabel}`, label: unknownWorkspaceLabel, sessions: unknownWorkspace, ...listedWorkspacesOf(unknownWorkspaceLabel, unknownWorkspace) });
+		result.push({
+			id: `workspace:${unknownWorkspaceLabel}`,
+			label: unknownWorkspaceLabel,
+			sessions: unknownWorkspace,
+			...listedWorkspacesOf(unknownWorkspaceLabel, unknownWorkspace)
+		});
 	}
 
 	return result;
@@ -886,12 +1031,19 @@ export interface ISessionLabelWorkspaces extends Pick<ISessionListWorkspaces, 'g
  * The workspace of a section that lists by label: the one its label's sessions and workspaces are, as long as the workspaces
  * of the comparisons it holds are that one too, also those whose sessions are not available.
  */
-export function getLabelSectionWorkspace(sectionId: string, comparisonWorkspaceUris: readonly URI[], workspaces: ISessionLabelWorkspaces): ISessionSectionWorkspace | undefined {
+export function getLabelSectionWorkspace(
+	sectionId: string,
+	comparisonWorkspaceUris: readonly URI[],
+	workspaces: ISessionLabelWorkspaces
+): ISessionSectionWorkspace | undefined {
 	const workspace = workspaces.getSectionWorkspace(sectionId);
-	if (!workspace || comparisonWorkspaceUris.some(uri => {
-		const comparisonWorkspace = workspaces.getWorkspace(uri);
-		return !comparisonWorkspace || workspaces.getKey(comparisonWorkspace.uri) !== workspaces.getKey(workspace.uri);
-	})) {
+	if (
+		!workspace ||
+		comparisonWorkspaceUris.some(uri => {
+			const comparisonWorkspace = workspaces.getWorkspace(uri);
+			return !comparisonWorkspace || workspaces.getKey(comparisonWorkspace.uri) !== workspaces.getKey(workspace.uri);
+		})
+	) {
 		return undefined;
 	}
 	return { uri: workspace.uri, icon: workspace.icon, color: workspace.color, known: true };
@@ -927,7 +1079,7 @@ export function groupByWorkspaces(sessions: readonly ISession[], workspaces: ISe
 	}
 	const result: ISessionSection[] = [...rows.values()];
 	if (unknown.length > 0) {
-		const label = localize('unknown', "Unknown");
+		const label = localize('unknown', 'Unknown');
 		result.push({ id: `workspace:${label}`, label, sessions: unknown });
 	}
 	return result.sort(compareWorkspaceRows);
@@ -946,7 +1098,7 @@ export function createWorkspaceRow(uri: URI, workspaces: ISessionListWorkspaces,
 		collapseStateId: id,
 		label: workspace?.name ?? basename(uri),
 		sessions: [],
-		workspace: { uri: workspace?.uri ?? uri, icon: workspace?.icon, color: workspace?.color, known: !!workspace, ...(folder ? { folder: true } : {}) },
+		workspace: { uri: workspace?.uri ?? uri, icon: workspace?.icon, color: workspace?.color, known: !!workspace, ...(folder ? { folder: true } : {}) }
 	};
 }
 
@@ -984,9 +1136,7 @@ function workspaceCollapseStateId(sessions: readonly ISession[]): string | undef
 		return undefined;
 	}
 	const resource = sessions[0]?.workspace.get()?.uri.toString();
-	return resource && sessions.every(session => session.workspace.get()?.uri.toString() === resource)
-		? `workspace:${resource}`
-		: undefined;
+	return resource && sessions.every(session => session.workspace.get()?.uri.toString() === resource) ? `workspace:${resource}` : undefined;
 }
 
 /** The GitHub repository of a session's primary folder, as {@link getSessionFolderGitHubRepository} describes. */
@@ -1004,20 +1154,30 @@ export function getRepositorySectionId(repository: ISessionRepository): string {
  * The grouping section a session renders in when nothing with higher precedence places it.
  * @param labelWorkspaces While Group by Workspace lists by label, the workspaces whose sessions list under their name now.
  */
-export function getSessionGroupingSectionId(session: ISession, grouping: SessionsGrouping, workspaces?: ISessionListWorkspaces, labelWorkspaces?: Pick<ISessionListWorkspaces, 'getWorkspace'>): string {
+export function getSessionGroupingSectionId(
+	session: ISession,
+	grouping: SessionsGrouping,
+	workspaces?: ISessionListWorkspaces,
+	labelWorkspaces?: Pick<ISessionListWorkspaces, 'getWorkspace'>
+): string {
 	if (grouping === SessionsGrouping.Workspace && workspaces) {
 		// The row of groupByWorkspaces that the session lists under
 		const uri = getSessionWorkspaceUri(session);
-		return uri ? getWorkspaceRowId(uri, workspaces) : `workspace:${localize('unknown', "Unknown")}`;
+		return uri ? getWorkspaceRowId(uri, workspaces) : `workspace:${localize('unknown', 'Unknown')}`;
 	}
 	if (grouping === SessionsGrouping.Environment) {
 		return `${ENVIRONMENT_SECTION_PREFIX}${session.environment}`;
 	}
 	const repository = grouping === SessionsGrouping.Repository ? getSessionRepository(session) : undefined;
-	return repository ? getRepositorySectionId(repository) : `workspace:${sessionWorkspaceLabel(session, grouping === SessionsGrouping.Workspace ? labelWorkspaces : undefined)}`;
+	return repository
+		? getRepositorySectionId(repository)
+		: `workspace:${sessionWorkspaceLabel(session, grouping === SessionsGrouping.Workspace ? labelWorkspaces : undefined)}`;
 }
 
-export function groupByEnvironment(sessions: ISession[], normalizedEnvironments: readonly ISessionEnvironment[] = getSessionEnvironments([])): ISessionSection[] {
+export function groupByEnvironment(
+	sessions: ISession[],
+	normalizedEnvironments: readonly ISessionEnvironment[] = getSessionEnvironments([])
+): ISessionSection[] {
 	const byId = new Map(normalizedEnvironments.map(environment => [environment.id, environment]));
 	const sections = new Map<string, ISessionSection & { readonly environment: ISessionEnvironment }>();
 	for (const session of sessions) {
@@ -1053,14 +1213,14 @@ export function groupByRepository(sessions: ISession[]): ISessionSection[] {
 		}
 		section.sessions.push(session);
 	}
-	const unknownWorkspaceId = `workspace:${localize('unknown', "Unknown")}`;
+	const unknownWorkspaceId = `workspace:${localize('unknown', 'Unknown')}`;
 	const workspaceSections = groupByWorkspace(withoutRepository);
 	const sections = [
 		...[...repositorySections.values()].map(section => {
 			const rootFolder = getSessionsRootFolder(section.sessions);
 			return rootFolder ? { ...section, rootFolder } : section;
 		}),
-		...workspaceSections.filter(section => section.id !== unknownWorkspaceId),
+		...workspaceSections.filter(section => section.id !== unknownWorkspaceId)
 	];
 	labelRepositorySections(sections);
 	sections.sort((a, b) => a.label.localeCompare(b.label));
@@ -1102,7 +1262,11 @@ export function canStartNewSessionLike(session: ISession, sessionsManagementServ
  * The most recently created session of each available environment among `sessions`, in
  * Environment filter order. New sessions in a repository section start in their workspaces.
  */
-export function getNewSessionSources(sessions: readonly ISession[], sessionsProvidersService: ISessionsProvidersService, sessionsManagementService: ISessionsManagementService): INewSessionSource[] {
+export function getNewSessionSources(
+	sessions: readonly ISession[],
+	sessionsProvidersService: ISessionsProvidersService,
+	sessionsManagementService: ISessionsManagementService
+): INewSessionSource[] {
 	const sources = new Map<string, INewSessionSource>();
 	for (const session of sessions) {
 		if (!canStartNewSessionLike(session, sessionsManagementService)) {
@@ -1125,20 +1289,37 @@ const RECENT_SESSIONS_LIMIT = 10;
 const RECENT_SESSIONS_LIMIT_WITH_UPDATES = 15;
 export const RECENTLY_UPDATED_SESSION_THRESHOLD_MS = 24 * 60 * 60 * 1000;
 
-export function groupByDate(sessions: ISession[], sorting: SessionsSorting, getSortKey?: (session: ISession, sorting: SessionsSorting) => number, nowMs?: number): ISessionSection[] {
+export function groupByDate(
+	sessions: ISession[],
+	sorting: SessionsSorting,
+	getSortKey?: (session: ISession, sorting: SessionsSorting) => number,
+	nowMs?: number
+): ISessionSection[] {
 	const key = getSortKey ?? defaultSortKey;
-	const [recent, older] = partitionByDate(sessions, sorting, session => key(session, sorting), session => session.updatedAt.get().getTime(), nowMs);
+	const [recent, older] = partitionByDate(
+		sessions,
+		sorting,
+		session => key(session, sorting),
+		session => session.updatedAt.get().getTime(),
+		nowMs
+	);
 	const sections: ISessionSection[] = [];
 	if (recent.length > 0) {
-		sections.push({ id: 'recent', label: localize('recent', "Recent"), sessions: recent });
+		sections.push({ id: 'recent', label: localize('recent', 'Recent'), sessions: recent });
 	}
 	if (older.length > 0) {
-		sections.push({ id: 'older', label: localize('older', "Older"), sessions: older });
+		sections.push({ id: 'older', label: localize('older', 'Older'), sessions: older });
 	}
 	return sections;
 }
 
-export function partitionByDate<T>(entries: readonly T[], sorting: SessionsSorting, getSortKey: (entry: T) => number, getUpdatedTime: (entry: T) => number, nowMs: number = Date.now()): [T[], T[]] {
+export function partitionByDate<T>(
+	entries: readonly T[],
+	sorting: SessionsSorting,
+	getSortKey: (entry: T) => number,
+	getUpdatedTime: (entry: T) => number,
+	nowMs: number = Date.now()
+): [T[], T[]] {
 	const now = new Date(nowMs);
 	const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
 	const startOfWeek = startOfToday - 7 * 86_400_000;
@@ -1171,7 +1352,7 @@ export function partitionByDate<T>(entries: readonly T[], sorting: SessionsSorti
 export function keepDateSectionOrder(order: readonly string[]): string[] {
 	const dateSectionIds = DATE_SECTION_IDS.filter(id => order.includes(id));
 	let next = 0;
-	return order.map(id => DATE_SECTION_IDS.includes(id) ? dateSectionIds[next++] : id);
+	return order.map(id => (DATE_SECTION_IDS.includes(id) ? dateSectionIds[next++] : id));
 }
 
 //#endregion

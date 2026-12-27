@@ -5,11 +5,22 @@
 
 import { Event } from '../../../../../base/common/event.js';
 import { localize, localize2 } from '../../../../../nls.js';
-import { IKeyMods, IQuickPickSeparator, IQuickInputService, IQuickPick, IQuickPickItem, ItemActivation } from '../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IKeyMods,
+	IQuickPickSeparator,
+	IQuickInputService,
+	IQuickPick,
+	IQuickPickItem,
+	ItemActivation
+} from '../../../../../platform/quickinput/common/quickInput.js';
 import { IEditorService, SIDE_GROUP } from '../../../../services/editor/common/editorService.js';
 import { IRange } from '../../../../../editor/common/core/range.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
-import { IQuickAccessRegistry, Extensions as QuickaccessExtensions, IQuickAccessProviderRunOptions } from '../../../../../platform/quickinput/common/quickAccess.js';
+import {
+	IQuickAccessRegistry,
+	Extensions as QuickaccessExtensions,
+	IQuickAccessProviderRunOptions
+} from '../../../../../platform/quickinput/common/quickAccess.js';
 import { AbstractGotoSymbolQuickAccessProvider, IGotoSymbolQuickPickItem } from '../../../../../editor/contrib/quickAccess/browser/gotoSymbolQuickAccess.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { IWorkbenchEditorConfiguration } from '../../../../common/editor.js';
@@ -55,7 +66,6 @@ interface INavigablePickEntry {
 }
 
 export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccessProvider {
-
 	protected readonly onDidActiveTextEditorControlChange: Event<void>;
 
 	constructor(
@@ -65,10 +75,10 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 		@IOutlineService private readonly outlineService: IOutlineService,
 		@IOutlineModelService outlineModelService: IOutlineModelService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@IEditorGroupsService private readonly editorGroupService: IEditorGroupsService,
+		@IEditorGroupsService private readonly editorGroupService: IEditorGroupsService
 	) {
 		super(languageFeaturesService, outlineModelService, {
-			openSideBySideDirection: () => this.editorGroupService.supportsSplitting ? this.configuration.openSideBySideDirection : undefined
+			openSideBySideDirection: () => (this.editorGroupService.supportsSplitting ? this.configuration.openSideBySideDirection : undefined)
 		});
 		this.onDidActiveTextEditorControlChange = this.editorService.onDidActiveEditorChange;
 	}
@@ -85,7 +95,6 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 	}
 
 	protected get activeTextEditorControl() {
-
 		// TODO: this distinction should go away by adopting `IOutlineService`
 		// for all editors (either text based ones or not). Currently text based
 		// editors are not yet using the new outline service infrastructure but the
@@ -97,10 +106,16 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 		return this.editorService.activeTextEditorControl;
 	}
 
-	protected override gotoLocation(context: IQuickAccessTextEditorContext, options: { range: IRange; keyMods: IKeyMods; forceSideBySide?: boolean; preserveFocus?: boolean }): void {
-
+	protected override gotoLocation(
+		context: IQuickAccessTextEditorContext,
+		options: { range: IRange; keyMods: IKeyMods; forceSideBySide?: boolean; preserveFocus?: boolean }
+	): void {
 		// Check for sideBySide use
-		if (this.editorGroupService.supportsSplitting && (options.keyMods.alt || (this.configuration.openEditorPinned && options.keyMods.ctrlCmd) || options.forceSideBySide) && this.editorService.activeEditor) {
+		if (
+			this.editorGroupService.supportsSplitting &&
+			(options.keyMods.alt || (this.configuration.openEditorPinned && options.keyMods.ctrlCmd) || options.forceSideBySide) &&
+			this.editorService.activeEditor
+		) {
 			context.restoreViewState?.(); // since we open to the side, restore view state in this editor
 
 			const editorOptions: ITextEditorOptions = {
@@ -124,8 +139,13 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 
 	private static readonly SYMBOL_PICKS_TIMEOUT = 8000;
 
-	async getSymbolPicks(model: ITextModel, filter: string, options: { extraContainerLabel?: string }, disposables: DisposableStore, token: CancellationToken): Promise<Array<IGotoSymbolQuickPickItem | IQuickPickSeparator>> {
-
+	async getSymbolPicks(
+		model: ITextModel,
+		filter: string,
+		options: { extraContainerLabel?: string },
+		disposables: DisposableStore,
+		token: CancellationToken
+	): Promise<Array<IGotoSymbolQuickPickItem | IQuickPickSeparator>> {
 		// If the registry does not know the model, we wait for as long as
 		// the registry knows it. This helps in cases where a language
 		// registry was not activated yet for providing any symbols.
@@ -142,7 +162,13 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 		return this.doGetSymbolPicks(this.getDocumentSymbols(model, token), prepareQuery(filter), options, token, model);
 	}
 
-	protected override async doGetSymbolPicks(symbolsPromise: Promise<DocumentSymbol[]>, query: IPreparedQuery, options: { extraContainerLabel?: string } | undefined, token: CancellationToken, model: ITextModel): Promise<Array<IGotoSymbolQuickPickItem | IQuickPickSeparator>> {
+	protected override async doGetSymbolPicks(
+		symbolsPromise: Promise<DocumentSymbol[]>,
+		query: IPreparedQuery,
+		options: { extraContainerLabel?: string } | undefined,
+		token: CancellationToken,
+		model: ITextModel
+	): Promise<Array<IGotoSymbolQuickPickItem | IQuickPickSeparator>> {
 		const picks = await super.doGetSymbolPicks(symbolsPromise, query, options, token, model);
 		const modelUri = model.uri;
 		for (const pick of picks) {
@@ -158,7 +184,7 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 						id: JSON.stringify({ uri: modelUri.toString(), range: symbolPick.range!.decoration }),
 						name: symbolPick.symbolName ?? symbolPick.label,
 						value: { uri: modelUri, range: symbolPick.range!.decoration },
-						symbolKind: symbolPick.kind,
+						symbolKind: symbolPick.kind
 					};
 					widget.attachmentModel.addContext(entry);
 				};
@@ -169,7 +195,11 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 
 	//#endregion
 
-	override provide(picker: IQuickPick<IQuickPickItem, { useSeparators: true }>, token: CancellationToken, runOptions?: IQuickAccessProviderRunOptions): IDisposable {
+	override provide(
+		picker: IQuickPick<IQuickPickItem, { useSeparators: true }>,
+		token: CancellationToken,
+		runOptions?: IQuickAccessProviderRunOptions
+	): IDisposable {
 		// A focused chat is the navigable resource, even when a regular file
 		// editor is also open side by side. The base `provide()` would otherwise
 		// route to the active text editor's symbols whenever one exists, so the
@@ -228,42 +258,51 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 
 		picker.busy = true;
 
-		this.outlineService.createOutline(pane, OutlineTarget.QuickPick, cts.token).then(outline => {
-
-			if (!outline) {
-				return;
-			}
-			if (cts.token.isCancellationRequested) {
-				outline.dispose();
-				return;
-			}
-
-			disposables.add(outline);
-
-			const viewState = outline.captureViewState();
-			disposables.add(toDisposable(() => {
-				if (picker.selectedItems.length === 0) {
-					viewState.dispose();
+		this.outlineService
+			.createOutline(pane, OutlineTarget.QuickPick, cts.token)
+			.then(outline => {
+				if (!outline) {
+					return;
 				}
-			}));
+				if (cts.token.isCancellationRequested) {
+					outline.dispose();
+					return;
+				}
 
-			const picks = disposables.add(new DisposableStore());
-			const entries = this.outlineToNavigableEntries(outline);
-			this.installNavigablePicks(picker, picks, entries);
-			// Opened before the editor has symbols, e.g. while it loads: show them once it has some
-			if (!entries.length) {
-				disposables.add(Event.onceIf(outline.onDidChange, () => outline.config.quickPickDataSource.getQuickPickElements().length > 0)(() => {
-					picks.clear();
-					this.installNavigablePicks(picker, picks, this.outlineToNavigableEntries(outline));
-				}));
-			}
+				disposables.add(outline);
 
-		}).catch(err => {
-			onUnexpectedError(err);
-			picker.hide();
-		}).finally(() => {
-			picker.busy = false;
-		});
+				const viewState = outline.captureViewState();
+				disposables.add(
+					toDisposable(() => {
+						if (picker.selectedItems.length === 0) {
+							viewState.dispose();
+						}
+					})
+				);
+
+				const picks = disposables.add(new DisposableStore());
+				const entries = this.outlineToNavigableEntries(outline);
+				this.installNavigablePicks(picker, picks, entries);
+				// Opened before the editor has symbols, e.g. while it loads: show them once it has some
+				if (!entries.length) {
+					disposables.add(
+						Event.onceIf(
+							outline.onDidChange,
+							() => outline.config.quickPickDataSource.getQuickPickElements().length > 0
+						)(() => {
+							picks.clear();
+							this.installNavigablePicks(picker, picks, this.outlineToNavigableEntries(outline));
+						})
+					);
+				}
+			})
+			.catch(err => {
+				onUnexpectedError(err);
+				picker.hide();
+			})
+			.finally(() => {
+				picker.busy = false;
+			});
 
 		return disposables;
 	}
@@ -279,7 +318,11 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 		}));
 	}
 
-	private installNavigablePicks(picker: IQuickPick<IGotoSymbolQuickPickItem, { useSeparators: true }>, disposables: DisposableStore, entries: readonly INavigablePickEntry[]): void {
+	private installNavigablePicks(
+		picker: IQuickPick<IGotoSymbolQuickPickItem, { useSeparators: true }>,
+		disposables: DisposableStore,
+		entries: readonly INavigablePickEntry[]
+	): void {
 		const items: IGotoSymbolQuickPickItem[] = entries.map((entry, index) => {
 			return {
 				kind: SymbolKind.File,
@@ -292,13 +335,15 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 			};
 		});
 
-		disposables.add(picker.onDidAccept(() => {
-			picker.hide();
-			const [item] = picker.selectedItems;
-			if (item) {
-				entries[item.index]?.reveal();
-			}
-		}));
+		disposables.add(
+			picker.onDidAccept(() => {
+				picker.hide();
+				const [item] = picker.selectedItems;
+				if (item) {
+					entries[item.index]?.reveal();
+				}
+			})
+		);
 
 		const updatePickerItems = () => {
 			const filteredItems = items.filter(item => {
@@ -311,9 +356,10 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 
 				const trimmedQuery = picker.value.substring(AbstractGotoSymbolQuickAccessProvider.PREFIX.length).trim();
 				const parsedLabel = parseLabelWithIcons(item.label);
-				const score = fuzzyScore(trimmedQuery, trimmedQuery.toLowerCase(), 0,
-					parsedLabel.text, parsedLabel.text.toLowerCase(), 0,
-					{ firstMatchCanBeWeak: true, boostFullMatch: true });
+				const score = fuzzyScore(trimmedQuery, trimmedQuery.toLowerCase(), 0, parsedLabel.text, parsedLabel.text.toLowerCase(), 0, {
+					firstMatchCanBeWeak: true,
+					boostFullMatch: true
+				});
 
 				if (!score) {
 					return false;
@@ -339,27 +385,28 @@ export class GotoSymbolQuickAccessProvider extends AbstractGotoSymbolQuickAccess
 		const previewDisposable = new MutableDisposable();
 		disposables.add(previewDisposable);
 
-		disposables.add(picker.onDidChangeActive(() => {
-			const [item] = picker.activeItems;
-			if (item) {
-				previewDisposable.value = entries[item.index]?.preview();
-			} else {
-				previewDisposable.clear();
-			}
-		}));
+		disposables.add(
+			picker.onDidChangeActive(() => {
+				const [item] = picker.activeItems;
+				if (item) {
+					previewDisposable.value = entries[item.index]?.preview();
+				} else {
+					previewDisposable.clear();
+				}
+			})
+		);
 	}
 }
 
 class GotoSymbolAction extends Action2 {
-
 	static readonly ID = 'workbench.action.gotoSymbol';
 
 	constructor() {
 		super({
 			id: GotoSymbolAction.ID,
 			title: {
-				...localize2('gotoSymbol', "Go to Symbol in Editor..."),
-				mnemonicTitle: localize({ key: 'miGotoSymbolInEditor', comment: ['&& denotes a mnemonic'] }, "Go to &&Symbol in Editor..."),
+				...localize2('gotoSymbol', 'Go to Symbol in Editor...'),
+				mnemonicTitle: localize({ key: 'miGotoSymbolInEditor', comment: ['&& denotes a mnemonic'] }, 'Go to &&Symbol in Editor...')
 			},
 			f1: true,
 			keybinding: {
@@ -367,11 +414,13 @@ class GotoSymbolAction extends Action2 {
 				weight: KeybindingWeight.WorkbenchContrib,
 				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyO
 			},
-			menu: [{
-				id: MenuId.MenubarGoMenu,
-				group: '4_symbol_nav',
-				order: 1
-			}]
+			menu: [
+				{
+					id: MenuId.MenubarGoMenu,
+					group: '4_symbol_nav',
+					order: 1
+				}
+			]
 		});
 	}
 
@@ -386,16 +435,16 @@ Registry.as<IQuickAccessRegistry>(QuickaccessExtensions.Quickaccess).registerQui
 	ctor: GotoSymbolQuickAccessProvider,
 	prefix: AbstractGotoSymbolQuickAccessProvider.PREFIX,
 	contextKey: 'inFileSymbolsPicker',
-	placeholder: localize('gotoSymbolQuickAccessPlaceholder', "Type the name of a symbol to go to."),
+	placeholder: localize('gotoSymbolQuickAccessPlaceholder', 'Type the name of a symbol to go to.'),
 	helpEntries: [
 		{
-			description: localize('gotoSymbolQuickAccess', "Go to Symbol in Editor"),
+			description: localize('gotoSymbolQuickAccess', 'Go to Symbol in Editor'),
 			prefix: AbstractGotoSymbolQuickAccessProvider.PREFIX,
 			commandId: GotoSymbolAction.ID,
 			commandCenterOrder: 40
 		},
 		{
-			description: localize('gotoSymbolByCategoryQuickAccess', "Go to Symbol in Editor by Category"),
+			description: localize('gotoSymbolByCategoryQuickAccess', 'Go to Symbol in Editor by Category'),
 			prefix: AbstractGotoSymbolQuickAccessProvider.PREFIX_BY_CATEGORY
 		}
 	]

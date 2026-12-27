@@ -56,7 +56,10 @@ export function readText(raw: unknown, maxLength: number, pattern?: RegExp): str
 }
 
 export function normalizeSelector(value: string): string {
-	return value.trim().toLowerCase().replace(/[\s_]+/g, '-');
+	return value
+		.trim()
+		.toLowerCase()
+		.replace(/[\s_]+/g, '-');
 }
 
 /** Reads a list of match selectors, normalizing each so authoring casing does not matter. */

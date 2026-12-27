@@ -20,13 +20,28 @@ import { INotificationService } from '../../../../../platform/notification/commo
 import { InMemoryStorageService, IStorageService } from '../../../../../platform/storage/common/storage.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder, IWorkspaceFoldersChangeEvent, WorkbenchMode, WorkspaceFolder } from '../../../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspace,
+	IWorkspaceContextService,
+	IWorkspaceFolder,
+	IWorkspaceFoldersChangeEvent,
+	WorkbenchMode,
+	WorkspaceFolder
+} from '../../../../../platform/workspace/common/workspace.js';
 import { IWorkspaceFolderCreationData } from '../../../../../platform/workspaces/common/workspaces.js';
 import { IWorkspaceTrustManagementService, IWorkspaceTrustUriInfo } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { IHistoryService } from '../../../../services/history/common/history.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IFocusedSessionHostService, ISessionHost, ISessionHostService, SessionHostContent } from '../../../../services/sessions/browser/sessionHost.js';
-import { ChatInteractivity, IChat, ISession, ISessionFolder, ISessionGitRepository, ISessionType, ISessionWorkspace } from '../../../../services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	IChat,
+	ISession,
+	ISessionFolder,
+	ISessionGitRepository,
+	ISessionType,
+	ISessionWorkspace
+} from '../../../../services/sessions/common/session.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { ISessionsProvider } from '../../common/sessionsProvider.js';
@@ -67,7 +82,7 @@ const stubChat = {
 	isRead: constObservable(true),
 	interactivity: constObservable(ChatInteractivity.Full),
 	description: constObservable(undefined),
-	lastTurnEnd: constObservable(undefined),
+	lastTurnEnd: constObservable(undefined)
 } satisfies IChat;
 
 /** A plain in-place folder (not a worktree): `gitRepository.workTreeUri` is undefined. */
@@ -87,7 +102,7 @@ function worktreeFolder(repoPath: string, worktreePath: string): ISessionFolder 
 		uri: root,
 		workTreeUri: workingDirectory,
 		baseBranchName: undefined,
-		gitHubInfo: constObservable(undefined),
+		gitHubInfo: constObservable(undefined)
 	};
 	return { root, workingDirectory, name: worktreePath, description: undefined, gitRepository };
 }
@@ -101,7 +116,7 @@ function makeWorkspace(folderOrFolders: ISessionFolder | readonly ISessionFolder
 		icon: Codicon.folder,
 		folders,
 		requiresWorkspaceTrust,
-		isVirtualWorkspace: false,
+		isVirtualWorkspace: false
 	};
 }
 
@@ -138,7 +153,7 @@ function makeActiveSession(sessionId: string, workspace: ISessionWorkspace | und
 		closedChats: constObservable([]),
 		lastClosedChat: undefined,
 		visibleChatTabs: constObservable([]),
-		shouldShowChatTabs: constObservable(false),
+		shouldShowChatTabs: constObservable(false)
 	};
 }
 
@@ -216,8 +231,15 @@ class TestWorkspaceEditing extends mock<IWorkspaceEditingService>() {
 			return false;
 		}
 		const folders = workspace.folders.map(folder => ({ uri: folder.uri, name: folder.name }));
-		const sameFolders = folders.length === this.folders.length && folders.every((folder, index) => extUri.isEqual(folder.uri, this.folders[index].uri) && (folders.length === 1 || folder.name === this.folders[index].name));
-		if (sameFolders && (folders.length < 2 || (extUri.isEqual(workspace.workspaceFile, this.lastShown?.workspaceFile) && workspace.name === this.lastShown?.name))) {
+		const sameFolders =
+			folders.length === this.folders.length &&
+			folders.every(
+				(folder, index) => extUri.isEqual(folder.uri, this.folders[index].uri) && (folders.length === 1 || folder.name === this.folders[index].name)
+			);
+		if (
+			sameFolders &&
+			(folders.length < 2 || (extUri.isEqual(workspace.workspaceFile, this.lastShown?.workspaceFile) && workspace.name === this.lastShown?.name))
+		) {
 			return true;
 		}
 		this.shown.push(workspace);
@@ -256,7 +278,9 @@ class TestWorkspaceTrust extends mock<IWorkspaceTrustManagementService>() {
 		super();
 	}
 
-	override get onDidChangeTrustedFolders() { return this.trustedFoldersChanged.event; }
+	override get onDidChangeTrustedFolders() {
+		return this.trustedFoldersChanged.event;
+	}
 
 	/** The user trusts `uri`, e.g. from the trust editor. */
 	trust(uri: URI): void {
@@ -285,25 +309,29 @@ class TestWorkspaceTrust extends mock<IWorkspaceTrustManagementService>() {
 }
 
 suite('WorkspaceFolderManagementContribution', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createContribution(options: {
-		mode?: WorkbenchMode;
-		isSessionsWindow?: boolean;
-		createFocusedSessionHostService?: () => IFocusedSessionHostService;
-		canHandleResource?: IFileService['canHandleResource'];
-		sessionsManagementService?: (workspaceTrust: TestWorkspaceTrust) => ISessionsManagementService;
-		/** A real Agents workspace, whose folder edits wait on their participants, as the window's workspace, and how folder edits apply to it. */
-		windowWorkspace?: { readonly context: IWorkspaceContextService & { setWorkbenchScope(scope: URI | undefined): void }; readonly editing: IWorkspaceEditingService };
-		createWorkspaceTrust?: (trustedFoldersChanged: Emitter<void>) => TestWorkspaceTrust;
-		/** Mounts the folders in a real Agents workspace, labelled by the real session folder labels, as in Agents mode. */
-		agentsWorkspace?: boolean;
-		/** Labels the folders by the real session folder labels. */
-		sessionLabels?: boolean;
-		/** The window's own workspace in Agents mode: a `.code-workspace` file and its folders. */
-		ownWorkspace?: { readonly file: URI; readonly folders: readonly URI[] };
-	} = {}) {
+	function createContribution(
+		options: {
+			mode?: WorkbenchMode;
+			isSessionsWindow?: boolean;
+			createFocusedSessionHostService?: () => IFocusedSessionHostService;
+			canHandleResource?: IFileService['canHandleResource'];
+			sessionsManagementService?: (workspaceTrust: TestWorkspaceTrust) => ISessionsManagementService;
+			/** A real Agents workspace, whose folder edits wait on their participants, as the window's workspace, and how folder edits apply to it. */
+			windowWorkspace?: {
+				readonly context: IWorkspaceContextService & { setWorkbenchScope(scope: URI | undefined): void };
+				readonly editing: IWorkspaceEditingService;
+			};
+			createWorkspaceTrust?: (trustedFoldersChanged: Emitter<void>) => TestWorkspaceTrust;
+			/** Mounts the folders in a real Agents workspace, labelled by the real session folder labels, as in Agents mode. */
+			agentsWorkspace?: boolean;
+			/** Labels the folders by the real session folder labels. */
+			sessionLabels?: boolean;
+			/** The window's own workspace in Agents mode: a `.code-workspace` file and its folders. */
+			ownWorkspace?: { readonly file: URI; readonly folders: readonly URI[] };
+		} = {}
+	) {
 		const activeSession = observableValue<ITestSessionWithChat | undefined>('activeSession', undefined);
 		const newSession = observableValue<ISession | undefined>('newSession', undefined);
 		const scopeChanged = disposables.add(new Emitter<URI | undefined>());
@@ -324,47 +352,66 @@ suite('WorkspaceFolderManagementContribution', () => {
 		workspaceTrust.trust(URI.file('/filter'));
 		workspaceTrust.trust(URI.file('/other-filter'));
 		const workspaceFoldersChanged = disposables.add(new Emitter<IWorkspaceFoldersChangeEvent>());
-		const toWorkspaceFolders = (folders: IWorkspaceFolderCreationData[]) => folders.map((folder, index) => new WorkspaceFolder({ uri: folder.uri, name: folder.name ?? folder.uri.path, index }));
-		workspaceEditing.onDidUpdateFolders = (added, removed) => workspaceFoldersChanged.fire({ added: toWorkspaceFolders(added), removed: toWorkspaceFolders(removed), changed: [] });
+		const toWorkspaceFolders = (folders: IWorkspaceFolderCreationData[]) =>
+			folders.map((folder, index) => new WorkspaceFolder({ uri: folder.uri, name: folder.name ?? folder.uri.path, index }));
+		workspaceEditing.onDidUpdateFolders = (added, removed) =>
+			workspaceFoldersChanged.fire({ added: toWorkspaceFolders(added), removed: toWorkspaceFolders(removed), changed: [] });
 		const modeChanged = disposables.add(new Emitter<WorkbenchMode>());
 		let mode = options.mode ?? WorkbenchMode.Agents;
-		const historyService = new class extends mock<IHistoryService>() {
+		const historyService = new (class extends mock<IHistoryService>() {
 			clearRecentlyOpenedCalls = 0;
 			// Counts the clears that keep the history from before the mode
-			override clearRecentlyOpened(options?: { readonly keepSaved?: boolean }): void { if (options?.keepSaved) { this.clearRecentlyOpenedCalls++; } }
-		};
+			override clearRecentlyOpened(options?: { readonly keepSaved?: boolean }): void {
+				if (options?.keepSaved) {
+					this.clearRecentlyOpenedCalls++;
+				}
+			}
+		})();
 
 		const getWorkspace = (): IWorkspace => ({
 			id: 'test',
 			uri: undefined,
-			folders: workspaceEditing.folders.map((folder, index) =>
-				new WorkspaceFolder({ uri: folder.uri, name: folder.name ?? folder.uri.path, index }))
+			folders: workspaceEditing.folders.map((folder, index) => new WorkspaceFolder({ uri: folder.uri, name: folder.name ?? folder.uri.path, index }))
 		});
 		// The workspace of an editor window, which shows the workspaces of sessions in Agents mode
-		const workspaceContextService = new class extends mock<IWorkspaceContextService>() {
+		const workspaceContextService = new (class extends mock<IWorkspaceContextService>() {
 			override readonly onDidChangeWorkspaceFolders = workspaceFoldersChanged.event;
 			override readonly onDidChangeWorkbenchMode = modeChanged.event;
 			override readonly onDidChangeWorkbenchScope = scopeChanged.event;
-			override getWorkbenchMode(): WorkbenchMode { return mode; }
-			override getWorkbenchScope(): URI | undefined { return scope; }
-			override getWorkspace(): IWorkspace { return getWorkspace(); }
-		};
-		const agentsModeService = new class extends mock<IAgentsModeService>() {
-			override showWorkspace(workspace: IAgentsModeWorkspace, isCurrent: () => boolean) { return workspaceEditing.showWorkspace(workspace, isCurrent); }
-			override getShownWorkspace() { return workspaceEditing.getShownWorkspace(); }
-			override getWindowWorkspace() { return options.ownWorkspace ? { id: 'own', configPath: options.ownWorkspace.file } : undefined; }
-			override get windowFolders() { return options.ownWorkspace?.folders ?? []; }
-		};
-		const uriIdentityService = new class extends mock<IUriIdentityService>() {
+			override getWorkbenchMode(): WorkbenchMode {
+				return mode;
+			}
+			override getWorkbenchScope(): URI | undefined {
+				return scope;
+			}
+			override getWorkspace(): IWorkspace {
+				return getWorkspace();
+			}
+		})();
+		const agentsModeService = new (class extends mock<IAgentsModeService>() {
+			override showWorkspace(workspace: IAgentsModeWorkspace, isCurrent: () => boolean) {
+				return workspaceEditing.showWorkspace(workspace, isCurrent);
+			}
+			override getShownWorkspace() {
+				return workspaceEditing.getShownWorkspace();
+			}
+			override getWindowWorkspace() {
+				return options.ownWorkspace ? { id: 'own', configPath: options.ownWorkspace.file } : undefined;
+			}
+			override get windowFolders() {
+				return options.ownWorkspace?.folders ?? [];
+			}
+		})();
+		const uriIdentityService = new (class extends mock<IUriIdentityService>() {
 			override readonly extUri = extUri;
-		};
-		const folderLabel = new class extends mock<IWorkspaceFolderLabelService>() {
+		})();
+		const folderLabel = new (class extends mock<IWorkspaceFolderLabelService>() {
 			label = 'label';
 			// Mirrors the real service: the verbose label appends the branch name.
 			override getWorkspaceFolderLabel(_folder: IWorkspaceFolder, verbose?: boolean): string {
 				return verbose ? `${this.label} (branch)` : this.label;
 			}
-		};
+		})();
 
 		const instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(IFocusedSessionHostService, options.createFocusedSessionHostService?.() ?? focusedSessionHostServiceOf(activeSession));
@@ -377,7 +424,8 @@ suite('WorkspaceFolderManagementContribution', () => {
 			instantiationService.stub(IWorkspaceContextService, options.windowWorkspace?.context ?? workspaceContextService);
 		}
 		// No session is listed: the folders are labelled from the focused chat's workspace alone
-		const sessionsManagementService = options.sessionsManagementService?.(workspaceTrust) ?? upcastPartial<ISessionsManagementService>({ newSession, getSessions: () => [] });
+		const sessionsManagementService =
+			options.sessionsManagementService?.(workspaceTrust) ?? upcastPartial<ISessionsManagementService>({ newSession, getSessions: () => [] });
 		instantiationService.stub(ISessionsManagementService, sessionsManagementService);
 		if (agentsWorkspace || options.sessionLabels) {
 			instantiationService.stub(ILabelService, upcastPartial<ILabelService>({ getUriBasenameLabel: uri => extUri.basename(uri) }));
@@ -390,10 +438,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		instantiationService.stub(IAgentsModeService, agentsModeService);
 		instantiationService.stub(IHistoryService, historyService);
 		// A real Agents workspace is the Agents window's
-		instantiationService.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: options.isSessionsWindow ?? !!options.agentsWorkspace }));
-		instantiationService.stub(IFileService, upcastPartial<IFileService>({
-			canHandleResource: options.canHandleResource ?? (async resource => resource.scheme === Schemas.file),
-		}));
+		instantiationService.stub(
+			IWorkbenchEnvironmentService,
+			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: options.isSessionsWindow ?? !!options.agentsWorkspace })
+		);
+		instantiationService.stub(
+			IFileService,
+			upcastPartial<IFileService>({
+				canHandleResource: options.canHandleResource ?? (async resource => resource.scheme === Schemas.file)
+			})
+		);
 		const contribution = disposables.add(instantiationService.createInstance(WorkspaceFolderManagementContribution));
 
 		// Mirrors the Agents mode service: the mode changes, then the mode change is announced
@@ -402,7 +456,22 @@ suite('WorkspaceFolderManagementContribution', () => {
 			switchWorkspace?.();
 			modeChanged.fire(newMode);
 		};
-		return { contribution, activeSession, newSession, sessionsManagementService, setScope, workspaceEditing, workspaceTrust, folderLabel, historyService, workspaceFoldersChanged, setMode, workspaceContextService, agentsWorkspace, instantiationService };
+		return {
+			contribution,
+			activeSession,
+			newSession,
+			sessionsManagementService,
+			setScope,
+			workspaceEditing,
+			workspaceTrust,
+			folderLabel,
+			historyService,
+			workspaceFoldersChanged,
+			setMode,
+			workspaceContextService,
+			agentsWorkspace,
+			instantiationService
+		};
 	}
 
 	// Lets the reactive autorun's queued folder-management work run to completion.
@@ -412,7 +481,7 @@ suite('WorkspaceFolderManagementContribution', () => {
 		}
 	}
 
-	test('clears recently opened editors only when the focused session replaces the window\'s folders, not when entering Agents mode from a folder window', async () => {
+	test(`clears recently opened editors only when the focused session replaces the window's folders, not when entering Agents mode from a folder window`, async () => {
 		const { activeSession, historyService, workspaceEditing, workspaceFoldersChanged, setMode } = createContribution({ mode: WorkbenchMode.Editor });
 		const windowFolder = new WorkspaceFolder({ uri: URI.file('/window'), name: 'window', index: 0 });
 
@@ -426,12 +495,15 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('second', makeWorkspace(localFolder('/second'), false)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			onEntry,
-			onFirstMount,
-			onSwitch: historyService.clearRecentlyOpenedCalls,
-			mounted: workspaceEditing.folders.map(folder => folder.uri.path),
-		}, { onEntry: 0, onFirstMount: 0, onSwitch: 1, mounted: ['/second'] });
+		assert.deepStrictEqual(
+			{
+				onEntry,
+				onFirstMount,
+				onSwitch: historyService.clearRecentlyOpenedCalls,
+				mounted: workspaceEditing.folders.map(folder => folder.uri.path)
+			},
+			{ onEntry: 0, onFirstMount: 0, onSwitch: 1, mounted: ['/second'] }
+		);
 	});
 
 	test('mounts the focused chat only in the Agents mode and drops an update that outlives the mode', async () => {
@@ -446,7 +518,7 @@ suite('WorkspaceFolderManagementContribution', () => {
 					return probeResult.p;
 				}
 				return true;
-			},
+			}
 		});
 		const first = localFolder('/first');
 		activeSession.set(makeActiveSession('first', makeWorkspace(first, false)), undefined);
@@ -465,12 +537,15 @@ suite('WorkspaceFolderManagementContribution', () => {
 		await probeResult.complete(true);
 		await settle();
 
-		assert.deepStrictEqual({
-			beforeEntry,
-			inMode,
-			afterExit: workspaceEditing.folders.map(folder => folder.uri.path),
-			clearedHistory: historyService.clearRecentlyOpenedCalls,
-		}, { beforeEntry: [], inMode: ['/first'], afterExit: [], clearedHistory: 0 });
+		assert.deepStrictEqual(
+			{
+				beforeEntry,
+				inMode,
+				afterExit: workspaceEditing.folders.map(folder => folder.uri.path),
+				clearedHistory: historyService.clearRecentlyOpenedCalls
+			},
+			{ beforeEntry: [], inMode: ['/first'], afterExit: [], clearedHistory: 0 }
+		);
 	});
 
 	test('does not mount a previous focus while its folders are still being checked', async () => {
@@ -485,7 +560,7 @@ suite('WorkspaceFolderManagementContribution', () => {
 					return probeResult.p;
 				}
 				return true;
-			},
+			}
 		});
 
 		activeSession.set(makeActiveSession('previous', makeWorkspace(previous, false)), undefined);
@@ -494,10 +569,13 @@ suite('WorkspaceFolderManagementContribution', () => {
 		await probeResult.complete(true);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls.map(folders => folders.map(folder => folder.uri.path)),
-			updated: workspaceEditing.updateFoldersCalls,
-		}, { added: [['/current']], updated: [] });
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls.map(folders => folders.map(folder => folder.uri.path)),
+				updated: workspaceEditing.updateFoldersCalls
+			},
+			{ added: [['/current']], updated: [] }
+		);
 	});
 
 	test('mounts a session that does not require workspace trust without granting trust', async () => {
@@ -507,13 +585,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', makeWorkspace(folder, false)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-			granted: workspaceTrust.setUrisTrustCalls,
-		}, {
-			added: [[folder.workingDirectory.toString()]],
-			granted: [],
-		});
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
+				granted: workspaceTrust.setUrisTrustCalls
+			},
+			{
+				added: [[folder.workingDirectory.toString()]],
+				granted: []
+			}
+		);
 	});
 
 	test('mounts every folder from a multi-folder session workspace', async () => {
@@ -526,7 +607,7 @@ suite('WorkspaceFolderManagementContribution', () => {
 
 		assert.deepStrictEqual(
 			workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-			[[primary.workingDirectory.toString(), secondary.workingDirectory.toString()]],
+			[[primary.workingDirectory.toString(), secondary.workingDirectory.toString()]]
 		);
 	});
 
@@ -535,16 +616,12 @@ suite('WorkspaceFolderManagementContribution', () => {
 		const primary = localFolder('/repo-primary');
 		const secondary = localFolder('/repo-secondary');
 
-		activeSession.set(makeActiveSession(
-			'a',
-			makeWorkspace([primary, secondary], false),
-			makeWorkspace(secondary, false),
-		), undefined);
+		activeSession.set(makeActiveSession('a', makeWorkspace([primary, secondary], false), makeWorkspace(secondary, false)), undefined);
 		await settle();
 
 		assert.deepStrictEqual(
 			workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-			[[secondary.workingDirectory.toString()]],
+			[[secondary.workingDirectory.toString()]]
 		);
 	});
 
@@ -561,13 +638,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeChat.set(secondChat, undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-			updated: workspaceEditing.updateFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-		}, {
-			added: [[primary.workingDirectory.toString()]],
-			updated: [[secondary.workingDirectory.toString()]],
-		});
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
+				updated: workspaceEditing.updateFoldersCalls.map(call => call.map(entry => entry.uri.toString()))
+			},
+			{
+				added: [[primary.workingDirectory.toString()]],
+				updated: [[secondary.workingDirectory.toString()]]
+			}
+		);
 	});
 
 	test('keeps showing a single folder when its label changes, as a folder window is named by its folder', async () => {
@@ -582,13 +662,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', makeWorkspace(folder, false)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls,
-			updated: workspaceEditing.updateFoldersCalls,
-		}, {
-			added: [[{ uri: folder.workingDirectory, name: 'session' }]],
-			updated: [],
-		});
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls,
+				updated: workspaceEditing.updateFoldersCalls
+			},
+			{
+				added: [[{ uri: folder.workingDirectory, name: 'session' }]],
+				updated: []
+			}
+		);
 	});
 
 	test('trusts and mounts an added worktree when the active chat changes', async () => {
@@ -606,15 +689,18 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeChat.set(secondChat, undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			granted: workspaceTrust.setUrisTrustCalls,
-			added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-			updated: workspaceEditing.updateFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-		}, {
-			granted: [[secondary.workingDirectory.toString()]],
-			added: [[primary.workingDirectory.toString()]],
-			updated: [[secondary.workingDirectory.toString()]],
-		});
+		assert.deepStrictEqual(
+			{
+				granted: workspaceTrust.setUrisTrustCalls,
+				added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
+				updated: workspaceEditing.updateFoldersCalls.map(call => call.map(entry => entry.uri.toString()))
+			},
+			{
+				granted: [[secondary.workingDirectory.toString()]],
+				added: [[primary.workingDirectory.toString()]],
+				updated: [[secondary.workingDirectory.toString()]]
+			}
+		);
 	});
 
 	test('replaces the complete workspace folder set when switching sessions', async () => {
@@ -629,13 +715,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('b', makeWorkspace([secondPrimary, secondSecondary], false)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-			updated: workspaceEditing.updateFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-		}, {
-			added: [[firstPrimary.workingDirectory.toString(), firstSecondary.workingDirectory.toString()]],
-			updated: [[secondPrimary.workingDirectory.toString(), secondSecondary.workingDirectory.toString()]],
-		});
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
+				updated: workspaceEditing.updateFoldersCalls.map(call => call.map(entry => entry.uri.toString()))
+			},
+			{
+				added: [[firstPrimary.workingDirectory.toString(), firstSecondary.workingDirectory.toString()]],
+				updated: [[secondPrimary.workingDirectory.toString(), secondSecondary.workingDirectory.toString()]]
+			}
+		);
 	});
 
 	test('mounts an already-trusted folder without granting trust', async () => {
@@ -646,13 +735,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', makeWorkspace(folder, true)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-			granted: workspaceTrust.setUrisTrustCalls,
-		}, {
-			added: [[folder.workingDirectory.toString()]],
-			granted: [],
-		});
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
+				granted: workspaceTrust.setUrisTrustCalls
+			},
+			{
+				added: [[folder.workingDirectory.toString()]],
+				granted: []
+			}
+		);
 	});
 
 	test('does not partially mount a multi-folder session when one folder is untrusted', async () => {
@@ -664,15 +756,18 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', makeWorkspace([primary, secondary], true)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls.length,
-			updated: workspaceEditing.updateFoldersCalls.length,
-			granted: workspaceTrust.setUrisTrustCalls,
-		}, {
-			added: 0,
-			updated: 0,
-			granted: [],
-		});
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls.length,
+				updated: workspaceEditing.updateFoldersCalls.length,
+				granted: workspaceTrust.setUrisTrustCalls
+			},
+			{
+				added: 0,
+				updated: 0,
+				granted: []
+			}
+		);
 	});
 
 	test('does not mount an untrusted folder and never silently grants trust', async () => {
@@ -682,15 +777,18 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', makeWorkspace(folder, true)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls.length,
-			updated: workspaceEditing.updateFoldersCalls.length,
-			granted: workspaceTrust.setUrisTrustCalls,
-		}, {
-			added: 0,
-			updated: 0,
-			granted: [],
-		});
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls.length,
+				updated: workspaceEditing.updateFoldersCalls.length,
+				granted: workspaceTrust.setUrisTrustCalls
+			},
+			{
+				added: 0,
+				updated: 0,
+				granted: []
+			}
+		);
 	});
 
 	test('auto-trusts and mounts a worktree cut from a trusted repository', async () => {
@@ -702,13 +800,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', makeWorkspace(folder, true)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			granted: workspaceTrust.setUrisTrustCalls,
-			added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-		}, {
-			granted: [[folder.workingDirectory.toString()]],
-			added: [[folder.workingDirectory.toString()]],
-		});
+		assert.deepStrictEqual(
+			{
+				granted: workspaceTrust.setUrisTrustCalls,
+				added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString()))
+			},
+			{
+				granted: [[folder.workingDirectory.toString()]],
+				added: [[folder.workingDirectory.toString()]]
+			}
+		);
 	});
 
 	test('does not auto-trust or mount a worktree cut from an untrusted repository', async () => {
@@ -718,13 +819,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', makeWorkspace(folder, true)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			granted: workspaceTrust.setUrisTrustCalls,
-			added: workspaceEditing.addFoldersCalls.length,
-		}, {
-			granted: [],
-			added: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				granted: workspaceTrust.setUrisTrustCalls,
+				added: workspaceEditing.addFoldersCalls.length
+			},
+			{
+				granted: [],
+				added: 0
+			}
+		);
 	});
 
 	test('does not auto-trust a workTree folder outside the repository .worktrees sibling', async () => {
@@ -738,13 +842,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', makeWorkspace(folder, true)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			granted: workspaceTrust.setUrisTrustCalls,
-			added: workspaceEditing.addFoldersCalls.length,
-		}, {
-			granted: [],
-			added: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				granted: workspaceTrust.setUrisTrustCalls,
+				added: workspaceEditing.addFoldersCalls.length
+			},
+			{
+				granted: [],
+				added: 0
+			}
+		);
 	});
 
 	test('does not auto-trust the shared .worktrees container itself', async () => {
@@ -759,13 +866,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', makeWorkspace(folder, true)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			granted: workspaceTrust.setUrisTrustCalls,
-			added: workspaceEditing.addFoldersCalls.length,
-		}, {
-			granted: [],
-			added: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				granted: workspaceTrust.setUrisTrustCalls,
+				added: workspaceEditing.addFoldersCalls.length
+			},
+			{
+				granted: [],
+				added: 0
+			}
+		);
 	});
 
 	test('does not mount a session that has no workspace folder', async () => {
@@ -774,16 +884,19 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('a', undefined), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls.length,
-			updated: workspaceEditing.updateFoldersCalls.length,
-		}, {
-			added: 0,
-			updated: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls.length,
+				updated: workspaceEditing.updateFoldersCalls.length
+			},
+			{
+				added: 0,
+				updated: 0
+			}
+		);
 	});
 
-	test('mounts only the folders the window can read, not a repository\'s web address', async () => {
+	test(`mounts only the folders the window can read, not a repository's web address`, async () => {
 		const { activeSession, workspaceEditing } = createContribution();
 		const repository = URI.parse('https://github.com/microsoft/vscode');
 		const webAddress: ISessionFolder = { root: repository, workingDirectory: repository, name: 'microsoft/vscode', description: undefined };
@@ -795,10 +908,13 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('b', makeWorkspace([webAddress, checkout], false)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({ projectOnly, withCheckout: workspaceEditing.folders.map(folder => folder.uri.toString()) }, {
-			projectOnly: [],
-			withCheckout: [checkout.workingDirectory.toString()],
-		});
+		assert.deepStrictEqual(
+			{ projectOnly, withCheckout: workspaceEditing.folders.map(folder => folder.uri.toString()) },
+			{
+				projectOnly: [],
+				withCheckout: [checkout.workingDirectory.toString()]
+			}
+		);
 	});
 
 	test('unmounts the current folder when switching to an untrusted session', async () => {
@@ -812,13 +928,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		activeSession.set(makeActiveSession('b', makeWorkspace(untrustedFolder, true)), undefined);
 		await settle();
 
-		assert.deepStrictEqual({
-			added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
-			removed: workspaceEditing.removeFoldersCalls.map(call => call.map(uri => uri.toString())),
-		}, {
-			added: [[trustedFolder.workingDirectory.toString()]],
-			removed: [[trustedFolder.workingDirectory.toString()]],
-		});
+		assert.deepStrictEqual(
+			{
+				added: workspaceEditing.addFoldersCalls.map(call => call.map(entry => entry.uri.toString())),
+				removed: workspaceEditing.removeFoldersCalls.map(call => call.map(uri => uri.toString()))
+			},
+			{
+				added: [[trustedFolder.workingDirectory.toString()]],
+				removed: [[trustedFolder.workingDirectory.toString()]]
+			}
+		);
 	});
 
 	test('follows the focused host to the main window when focus returns from a chat window', async () => {
@@ -827,20 +946,23 @@ suite('WorkspaceFolderManagementContribution', () => {
 		const onDidChangeActiveWindow = disposables.add(new Emitter<number>());
 		const mainChat = observableValue<IChat | undefined>('mainChat', undefined);
 		const windowChat = observableValue<IChat | undefined>('windowChat', undefined);
-		const makeHost = (windowId: number, chat: IObservable<IChat | undefined>) => upcastPartial<ISessionHost>({
-			windowId: constObservable(windowId),
-			parent: undefined,
-			content: constObservable({ kind: 'chat' } as SessionHostContent),
-			chat,
-		});
+		const makeHost = (windowId: number, chat: IObservable<IChat | undefined>) =>
+			upcastPartial<ISessionHost>({
+				windowId: constObservable(windowId),
+				parent: undefined,
+				content: constObservable({ kind: 'chat' } as SessionHostContent),
+				chat
+			});
 		const mainHost = makeHost(mainWindowId, mainChat);
 		const chatWindowHost = makeHost(chatWindowId, windowChat);
 		const sessionHostService = upcastPartial<ISessionHostService>({
 			hosts: constObservable([mainHost, chatWindowHost]),
-			getHostOfWindow: (windowId: number) => windowId === chatWindowId ? chatWindowHost : mainHost,
+			getHostOfWindow: (windowId: number) => (windowId === chatWindowId ? chatWindowHost : mainHost)
 		});
 		const hostService = upcastPartial<IHostService>({ onDidChangeActiveWindow: onDidChangeActiveWindow.event });
-		const { workspaceEditing } = createContribution({ createFocusedSessionHostService: () => disposables.add(new FocusedSessionHostService(sessionHostService, hostService)) });
+		const { workspaceEditing } = createContribution({
+			createFocusedSessionHostService: () => disposables.add(new FocusedSessionHostService(sessionHostService, hostService))
+		});
 		const chatOf = (path: string): IChat => ({ ...stubChat, workspace: constObservable(makeWorkspace(localFolder(path), false)) });
 
 		windowChat.set(chatOf('/alpha'), undefined);
@@ -853,15 +975,18 @@ suite('WorkspaceFolderManagementContribution', () => {
 		onDidChangeActiveWindow.fire(mainWindowId);
 		await settle();
 
-		assert.deepStrictEqual({
-			whileChatWindowFocused,
-			afterMainChatChanged,
-			afterMainFocused: workspaceEditing.folders.map(folder => folder.uri.path),
-		}, {
-			whileChatWindowFocused: ['/alpha'],
-			afterMainChatChanged: ['/alpha'],
-			afterMainFocused: ['/beta'],
-		});
+		assert.deepStrictEqual(
+			{
+				whileChatWindowFocused,
+				afterMainChatChanged,
+				afterMainFocused: workspaceEditing.folders.map(folder => folder.uri.path)
+			},
+			{
+				whileChatWindowFocused: ['/alpha'],
+				afterMainChatChanged: ['/alpha'],
+				afterMainFocused: ['/beta']
+			}
+		);
 	});
 
 	function makeDraft(workspace: ISessionWorkspace | undefined): ISession {
@@ -888,13 +1013,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 
 		// An untrusted folder never enters the window's workspace, so its settings never load and no trust prompt or
 		// Restricted Mode transition can start
-		assert.deepStrictEqual({ nothingShownYet, chatGone, grantedWhileUntrusted, trusted: mountedPaths(workspaceEditing), granted: workspaceTrust.setUrisTrustCalls }, {
-			nothingShownYet: [],
-			chatGone: ['/chat'],
-			grantedWhileUntrusted: [],
-			trusted: ['/untrusted-filter'],
-			granted: [],
-		});
+		assert.deepStrictEqual(
+			{ nothingShownYet, chatGone, grantedWhileUntrusted, trusted: mountedPaths(workspaceEditing), granted: workspaceTrust.setUrisTrustCalls },
+			{
+				nothingShownYet: [],
+				chatGone: ['/chat'],
+				grantedWhileUntrusted: [],
+				trusted: ['/untrusted-filter'],
+				granted: []
+			}
+		);
 	});
 
 	test('prefers the shown chat, then the untitled new session, then the Sessions filter folder, live', async () => {
@@ -916,13 +1044,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		setScope(URI.file('/other-filter'));
 		await settle();
 
-		assert.deepStrictEqual({ filterOnly, withDraft, withChat, chatAndDraftGone, filterChanged: mountedPaths(workspaceEditing) }, {
-			filterOnly: ['/filter'],
-			withDraft: ['/draft'],
-			withChat: ['/chat'],
-			chatAndDraftGone: ['/filter'],
-			filterChanged: ['/other-filter'],
-		});
+		assert.deepStrictEqual(
+			{ filterOnly, withDraft, withChat, chatAndDraftGone, filterChanged: mountedPaths(workspaceEditing) },
+			{
+				filterOnly: ['/filter'],
+				withDraft: ['/draft'],
+				withChat: ['/chat'],
+				chatAndDraftGone: ['/filter'],
+				filterChanged: ['/other-filter']
+			}
+		);
 	});
 
 	test('keeps the last shown workspace when no session is shown and the Sessions filter has no folder', async () => {
@@ -943,13 +1074,16 @@ suite('WorkspaceFolderManagementContribution', () => {
 		setScope(URI.parse('https://example.com/repo'));
 		await settle();
 
-		assert.deepStrictEqual({ nothingShownYet, chatGone, filterCleared, unreadableFilter: mountedPaths(workspaceEditing), removed: workspaceEditing.removeFoldersCalls.length }, {
-			nothingShownYet: [],
-			chatGone: ['/chat'],
-			filterCleared: ['/filter'],
-			unreadableFilter: ['/filter'],
-			removed: 0,
-		});
+		assert.deepStrictEqual(
+			{ nothingShownYet, chatGone, filterCleared, unreadableFilter: mountedPaths(workspaceEditing), removed: workspaceEditing.removeFoldersCalls.length },
+			{
+				nothingShownYet: [],
+				chatGone: ['/chat'],
+				filterCleared: ['/filter'],
+				unreadableFilter: ['/filter'],
+				removed: 0
+			}
+		);
 	});
 
 	test('leaves an editor window on its Sessions filter folder for a shown chat without a workspace, such as a quick chat, not the untitled new session, while the Agents window shows it empty', async () => {
@@ -968,21 +1102,27 @@ suite('WorkspaceFolderManagementContribution', () => {
 		assert.deepStrictEqual({ editorWindow: await run(false), agentsWindow: await run(true) }, { editorWindow: ['/filter'], agentsWindow: [] });
 	});
 
-	test('shows the window\'s own workspace file with all its folders for a Sessions filter scope of that file, never the file as a folder', async () => {
+	test(`shows the window's own workspace file with all its folders for a Sessions filter scope of that file, never the file as a folder`, async () => {
 		const own = { file: URI.file('/work/Personal.code-workspace'), folders: [URI.file('/filter'), URI.file('/other-filter')] };
 		const { setScope, workspaceEditing } = createContribution({ mode: WorkbenchMode.Agents, ownWorkspace: own });
 		setScope(own.file);
 		await settle();
 
-		assert.deepStrictEqual({ folders: mountedPaths(workspaceEditing), workspaceFile: workspaceEditing.getShownWorkspace()?.workspaceFile?.path }, {
-			folders: ['/filter', '/other-filter'],
-			workspaceFile: '/work/Personal.code-workspace',
-		});
+		assert.deepStrictEqual(
+			{ folders: mountedPaths(workspaceEditing), workspaceFile: workspaceEditing.getShownWorkspace()?.workspaceFile?.path },
+			{
+				folders: ['/filter', '/other-filter'],
+				workspaceFile: '/work/Personal.code-workspace'
+			}
+		);
 	});
 
 	test('keeps showing the whole workspace file of a new session or session working in place in only some of its folders, as a provider without chat folders creates them, but a worktree session in its own folder', async () => {
 		const own = { file: URI.file('/work/Personal.code-workspace'), folders: [URI.file('/filter'), URI.file('/other-filter')] };
-		const inOwnWorkspace = (workspace: ISessionWorkspace): ISessionWorkspace => ({ ...workspace, workspaceConfig: { uri: own.file, name: 'Personal', folders: own.folders } });
+		const inOwnWorkspace = (workspace: ISessionWorkspace): ISessionWorkspace => ({
+			...workspace,
+			workspaceConfig: { uri: own.file, name: 'Personal', folders: own.folders }
+		});
 		const { activeSession, newSession, setScope, workspaceEditing } = createContribution({ mode: WorkbenchMode.Agents, ownWorkspace: own });
 		const shown = () => ({ folders: mountedPaths(workspaceEditing), workspaceFile: workspaceEditing.getShownWorkspace()?.workspaceFile?.path });
 		setScope(own.file);
@@ -1002,36 +1142,51 @@ suite('WorkspaceFolderManagementContribution', () => {
 		const worktreeSession = shown();
 
 		const workspace = { folders: ['/filter', '/other-filter'], workspaceFile: '/work/Personal.code-workspace' };
-		assert.deepStrictEqual({ scope, draft, session, worktreeSession }, {
-			scope: workspace,
-			draft: workspace,
-			session: workspace,
-			worktreeSession: { folders: ['/filter.worktrees/b1'], workspaceFile: undefined },
-		});
+		assert.deepStrictEqual(
+			{ scope, draft, session, worktreeSession },
+			{
+				scope: workspace,
+				draft: workspace,
+				session: workspace,
+				worktreeSession: { folders: ['/filter.worktrees/b1'], workspaceFile: undefined }
+			}
+		);
 	});
 
-	test('shows a new session\'s workspace file with all its folders in an empty window, and only the session\'s folder while another folder of the workspace is untrusted', async () => {
+	test(`shows a new session's workspace file with all its folders in an empty window, and only the session's folder while another folder of the workspace is untrusted`, async () => {
 		const file = URI.file('/work/Personal.code-workspace');
 		const showDraftOf = async (folders: readonly URI[]) => {
 			const { newSession, workspaceEditing } = createContribution({ mode: WorkbenchMode.Agents });
-			newSession.set(makeDraft({ ...makeWorkspace(localFolder('/filter'), false), workspaceConfig: { uri: file, name: 'Personal', folders } }), undefined);
+			newSession.set(
+				makeDraft({ ...makeWorkspace(localFolder('/filter'), false), workspaceConfig: { uri: file, name: 'Personal', folders } }),
+				undefined
+			);
 			await settle();
 			return { folders: mountedPaths(workspaceEditing), workspaceFile: workspaceEditing.getShownWorkspace()?.workspaceFile?.path };
 		};
 
-		assert.deepStrictEqual({
-			trusted: await showDraftOf([URI.file('/filter'), URI.file('/other-filter')]),
-			untrusted: await showDraftOf([URI.file('/filter'), URI.file('/untrusted')]),
-		}, {
-			trusted: { folders: ['/filter', '/other-filter'], workspaceFile: '/work/Personal.code-workspace' },
-			untrusted: { folders: ['/filter'], workspaceFile: undefined },
-		});
+		assert.deepStrictEqual(
+			{
+				trusted: await showDraftOf([URI.file('/filter'), URI.file('/other-filter')]),
+				untrusted: await showDraftOf([URI.file('/filter'), URI.file('/untrusted')])
+			},
+			{
+				trusted: { folders: ['/filter', '/other-filter'], workspaceFile: '/work/Personal.code-workspace' },
+				untrusted: { folders: ['/filter'], workspaceFile: undefined }
+			}
+		);
 	});
 
-	test('shows a session\'s whole workspace file once the user trusts its other folder, and only the session\'s folder again once they no longer do', async () => {
+	test(`shows a session's whole workspace file once the user trusts its other folder, and only the session's folder again once they no longer do`, async () => {
 		const { newSession, workspaceEditing, workspaceTrust } = createContribution({ mode: WorkbenchMode.Agents });
 		const untrusted = URI.file('/untrusted');
-		newSession.set(makeDraft({ ...makeWorkspace(localFolder('/filter'), false), workspaceConfig: { uri: URI.file('/work/Personal.code-workspace'), name: 'Personal', folders: [URI.file('/filter'), untrusted] } }), undefined);
+		newSession.set(
+			makeDraft({
+				...makeWorkspace(localFolder('/filter'), false),
+				workspaceConfig: { uri: URI.file('/work/Personal.code-workspace'), name: 'Personal', folders: [URI.file('/filter'), untrusted] }
+			}),
+			undefined
+		);
 		await settle();
 		const shown = () => ({ folders: mountedPaths(workspaceEditing), workspaceFile: workspaceEditing.getShownWorkspace()?.workspaceFile?.path });
 		const before = shown();
@@ -1041,11 +1196,14 @@ suite('WorkspaceFolderManagementContribution', () => {
 		workspaceTrust.distrust(untrusted);
 		await settle();
 
-		assert.deepStrictEqual({ before, trusted, distrusted: shown() }, {
-			before: { folders: ['/filter'], workspaceFile: undefined },
-			trusted: { folders: ['/filter', '/untrusted'], workspaceFile: '/work/Personal.code-workspace' },
-			distrusted: { folders: ['/filter'], workspaceFile: undefined },
-		});
+		assert.deepStrictEqual(
+			{ before, trusted, distrusted: shown() },
+			{
+				before: { folders: ['/filter'], workspaceFile: undefined },
+				trusted: { folders: ['/filter', '/untrusted'], workspaceFile: '/work/Personal.code-workspace' },
+				distrusted: { folders: ['/filter'], workspaceFile: undefined }
+			}
+		);
 	});
 
 	test('does not fall back to the untitled new session or the Sessions filter folder in the Agents window', async () => {
@@ -1063,7 +1221,7 @@ suite('WorkspaceFolderManagementContribution', () => {
 		assert.deepStrictEqual({ noChat, chatGone: mountedPaths(workspaceEditing) }, { noChat: [], chatGone: [] });
 	});
 
-	test('completes showing the Sessions filter folder when the filter is cleared meanwhile, as a show that started can\'t be cancelled, and keeps it as the last shown workspace', async () => {
+	test(`completes showing the Sessions filter folder when the filter is cleared meanwhile, as a show that started can't be cancelled, and keeps it as the last shown workspace`, async () => {
 		const { activeSession, setScope, workspaceEditing } = createContribution();
 		activeSession.set(makeActiveSession('a', makeWorkspace(localFolder('/chat'), false)), undefined);
 		await settle();
@@ -1114,7 +1272,10 @@ suite('WorkspaceFolderManagementContribution', () => {
 
 	test('in the Agents window, mounts a session whose change is in flight while trust changes, as it does outside Agents mode', async () => {
 		const agentsWorkspace = disposables.add(new AgentsWorkspaceContextService({ id: 'agents-window' }, upcastPartial<IUriIdentityService>({ extUri })));
-		const { activeSession, workspaceTrust } = createContribution({ isSessionsWindow: true, windowWorkspace: { context: agentsWorkspace, editing: agentsWorkspace as unknown as IWorkspaceEditingService } });
+		const { activeSession, workspaceTrust } = createContribution({
+			isSessionsWindow: true,
+			windowWorkspace: { context: agentsWorkspace, editing: agentsWorkspace as unknown as IWorkspaceEditingService }
+		});
 		const changes: string[] = [];
 		disposables.add(agentsWorkspace.onWillChangeWorkspaceFolders(e => changes.push(`will:${e.changes.added.map(folder => folder.uri.path)}`)));
 		disposables.add(agentsWorkspace.onDidChangeWorkspaceFolders(e => changes.push(`did:${e.added.map(folder => folder.uri.path)}`)));
@@ -1133,10 +1294,13 @@ suite('WorkspaceFolderManagementContribution', () => {
 		await hold.release.complete();
 		await settle();
 
-		assert.deepStrictEqual({ changes, mounted: agentsWorkspace.getWorkspace().folders.map(folder => folder.uri.path) }, {
-			changes: ['will:/a', 'did:/a', 'will:/b', 'did:/b'],
-			mounted: ['/b'],
-		});
+		assert.deepStrictEqual(
+			{ changes, mounted: agentsWorkspace.getWorkspace().folders.map(folder => folder.uri.path) },
+			{
+				changes: ['will:/a', 'did:/a', 'will:/b', 'did:/b'],
+				mounted: ['/b']
+			}
+		);
 	});
 
 	/**
@@ -1154,16 +1318,27 @@ suite('WorkspaceFolderManagementContribution', () => {
 				sessionTypes: [],
 				getSessionTypes: () => [upcastPartial<ISessionType>({ id: 'test-type' })],
 				resolveWorkspace: uri => workspaces.find(workspace => extUri.isEqual(workspace.folders[0].workingDirectory, uri)),
-				createNewSession: uri => upcastPartial<ISession>({ sessionId: `draft-${++draftCount}`, workspace: constObservable(workspaces.find(workspace => extUri.isEqual(workspace.folders[0].workingDirectory, uri))) }),
-				deleteNewSession: () => { },
+				createNewSession: uri =>
+					upcastPartial<ISession>({
+						sessionId: `draft-${++draftCount}`,
+						workspace: constObservable(workspaces.find(workspace => extUri.isEqual(workspace.folders[0].workingDirectory, uri)))
+					}),
+				deleteNewSession: () => {}
 			});
 			const instantiationService = disposables.add(new TestInstantiationService());
 			instantiationService.stub(ILogService, new NullLogService());
-			instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-				override readonly onDidChangeProviders = Event.None;
-				override getProviders(): ISessionsProvider[] { return [provider]; }
-				override getProvider<T extends ISessionsProvider>(providerId: string): T | undefined { return providerId === provider.id ? provider as T : undefined; }
-			});
+			instantiationService.stub(
+				ISessionsProvidersService,
+				new (class extends mock<ISessionsProvidersService>() {
+					override readonly onDidChangeProviders = Event.None;
+					override getProviders(): ISessionsProvider[] {
+						return [provider];
+					}
+					override getProvider<T extends ISessionsProvider>(providerId: string): T | undefined {
+						return providerId === provider.id ? (provider as T) : undefined;
+					}
+				})()
+			);
 			instantiationService.stub(IUriIdentityService, upcastPartial<IUriIdentityService>({ extUri }));
 			instantiationService.stub(IChatService, upcastPartial<IChatService>({ onDidSubmitRequest: Event.None }));
 			instantiationService.stub(IChatWidgetHistoryService, upcastPartial<IChatWidgetHistoryService>({}));
@@ -1177,7 +1352,9 @@ suite('WorkspaceFolderManagementContribution', () => {
 
 	test('does not fall back to the untitled new session of a composer in another editor group', async () => {
 		const otherGroupFolder = localFolder('/other-group');
-		const { sessionsManagementService, setScope, workspaceEditing } = createContribution({ sessionsManagementService: createSessionsManagementService([makeWorkspace(otherGroupFolder, false)]) });
+		const { sessionsManagementService, setScope, workspaceEditing } = createContribution({
+			sessionsManagementService: createSessionsManagementService([makeWorkspace(otherGroupFolder, false)])
+		});
 		setScope(URI.file('/filter'));
 		await settle();
 
@@ -1190,7 +1367,9 @@ suite('WorkspaceFolderManagementContribution', () => {
 
 	test('leaves the window empty for an untrusted untitled new session instead of mounting the Sessions filter folder', async () => {
 		const draftFolder = localFolder('/untrusted-draft');
-		const { sessionsManagementService, setScope, workspaceEditing } = createContribution({ sessionsManagementService: createSessionsManagementService([makeWorkspace(draftFolder, true)]) });
+		const { sessionsManagementService, setScope, workspaceEditing } = createContribution({
+			sessionsManagementService: createSessionsManagementService([makeWorkspace(draftFolder, true)])
+		});
 		setScope(URI.file('/filter'));
 		await settle();
 		const filterOnly = mountedPaths(workspaceEditing);
@@ -1201,9 +1380,12 @@ suite('WorkspaceFolderManagementContribution', () => {
 		assert.deepStrictEqual({ filterOnly, withUntrustedDraft: mountedPaths(workspaceEditing) }, { filterOnly: ['/filter'], withUntrustedDraft: [] });
 	});
 
-	test('keeps showing an editor window\'s own untrusted workspace, as it showed it in Restricted Mode, for a new session or session in its folders, but not another untrusted session\'s folder', async () => {
+	test(`keeps showing an editor window's own untrusted workspace, as it showed it in Restricted Mode, for a new session or session in its folders, but not another untrusted session's folder`, async () => {
 		const own = { file: URI.file('/work/product.code-workspace'), folders: [URI.file('/alpha'), URI.file('/beta')] };
-		const inOwnWorkspace = (workspace: ISessionWorkspace): ISessionWorkspace => ({ ...workspace, workspaceConfig: { uri: own.file, name: 'product', folders: own.folders } });
+		const inOwnWorkspace = (workspace: ISessionWorkspace): ISessionWorkspace => ({
+			...workspace,
+			workspaceConfig: { uri: own.file, name: 'product', folders: own.folders }
+		});
 		const { activeSession, newSession, setScope, workspaceEditing, workspaceTrust } = createContribution({ ownWorkspace: own });
 		const shown = () => ({ folders: mountedPaths(workspaceEditing), workspaceFile: workspaceEditing.getShownWorkspace()?.workspaceFile?.path });
 		// The window entered the mode on its own workspace, whose folders the user doesn't trust
@@ -1223,16 +1405,18 @@ suite('WorkspaceFolderManagementContribution', () => {
 		await settle();
 
 		const ownWorkspace = { folders: ['/alpha', '/beta'], workspaceFile: '/work/product.code-workspace' };
-		assert.deepStrictEqual({ draft, session, otherSession: shown(), granted: workspaceTrust.setUrisTrustCalls }, {
-			draft: ownWorkspace,
-			session: ownWorkspace,
-			otherSession: { folders: [], workspaceFile: undefined },
-			granted: [],
-		});
+		assert.deepStrictEqual(
+			{ draft, session, otherSession: shown(), granted: workspaceTrust.setUrisTrustCalls },
+			{
+				draft: ownWorkspace,
+				session: ownWorkspace,
+				otherSession: { folders: [], workspaceFile: undefined },
+				granted: []
+			}
+		);
 	});
 
 	suite('in an Agents workspace', () => {
-
 		/** Shows a chat whose workspace the test replaces, as providers do when a session's details arrive. */
 		function showChatWorkspace(activeSession: ReturnType<typeof createContribution>['activeSession'], initial: ISessionWorkspace) {
 			const workspace = observableValue<ISessionWorkspace | undefined>('workspace', initial);
@@ -1244,8 +1428,19 @@ suite('WorkspaceFolderManagementContribution', () => {
 		test('renames a mounted worktree to its repository when that arrives later in a new workspace, and stops there', async () => {
 			const { activeSession, workspaceEditing, agentsWorkspace } = createContribution({ agentsWorkspace: true });
 			const changes: { added: string[]; changed: string[]; name: string }[] = [];
-			disposables.add(agentsWorkspace!.onDidChangeWorkspaceFolders(e => changes.push({ added: e.added.map(folder => folder.uri.path), changed: e.changed.map(folder => folder.uri.path), name: agentsWorkspace!.getWorkspace().folders[0].name })));
-			const worktree = (name: string): ISessionFolder => ({ ...worktreeFolder('/work/agent-host-protocol', '/work/agent-host-protocol.worktrees/isolate-the-workspace'), name });
+			disposables.add(
+				agentsWorkspace!.onDidChangeWorkspaceFolders(e =>
+					changes.push({
+						added: e.added.map(folder => folder.uri.path),
+						changed: e.changed.map(folder => folder.uri.path),
+						name: agentsWorkspace!.getWorkspace().folders[0].name
+					})
+				)
+			);
+			const worktree = (name: string): ISessionFolder => ({
+				...worktreeFolder('/work/agent-host-protocol', '/work/agent-host-protocol.worktrees/isolate-the-workspace'),
+				name
+			});
 
 			const workspace = showChatWorkspace(activeSession, makeWorkspace(worktree('isolate-the-workspace'), false));
 			await settle();
@@ -1257,15 +1452,18 @@ suite('WorkspaceFolderManagementContribution', () => {
 			workspace.set(makeWorkspace(worktree('agent-host-protocol'), false), undefined);
 			await settle();
 
-			assert.deepStrictEqual({ mounted, renamed, changes, updates: workspaceEditing.updateFoldersCalls.map(folders => folders.map(folder => folder.name)) }, {
-				mounted: ['isolate-the-workspace'],
-				renamed: ['agent-host-protocol'],
-				changes: [
-					{ added: ['/work/agent-host-protocol.worktrees/isolate-the-workspace'], changed: [], name: 'isolate-the-workspace' },
-					{ added: [], changed: ['/work/agent-host-protocol.worktrees/isolate-the-workspace'], name: 'agent-host-protocol' },
-				],
-				updates: [['agent-host-protocol']],
-			});
+			assert.deepStrictEqual(
+				{ mounted, renamed, changes, updates: workspaceEditing.updateFoldersCalls.map(folders => folders.map(folder => folder.name)) },
+				{
+					mounted: ['isolate-the-workspace'],
+					renamed: ['agent-host-protocol'],
+					changes: [
+						{ added: ['/work/agent-host-protocol.worktrees/isolate-the-workspace'], changed: [], name: 'isolate-the-workspace' },
+						{ added: [], changed: ['/work/agent-host-protocol.worktrees/isolate-the-workspace'], name: 'agent-host-protocol' }
+					],
+					updates: [['agent-host-protocol']]
+				}
+			);
 		});
 
 		test('mounts a plain folder by its directory and a worktree by its repository, in the Agents window and in an editor window in Agents mode, with one and more folders', async () => {
@@ -1273,8 +1471,14 @@ suite('WorkspaceFolderManagementContribution', () => {
 			const plain: ISessionFolder = { ...localFolder('/work/vscode2'), name: 'vscode' };
 			const worktree: ISessionFolder = { ...worktreeFolder('/work/vscode', '/work/vscode.worktrees/fix-the-bug'), name: 'vscode' };
 			const mountIn = async (window: 'agentsWindow' | 'editorWindow') => {
-				const { activeSession, setMode, instantiationService } = createContribution(window === 'agentsWindow' ? { agentsWorkspace: true } : { mode: WorkbenchMode.Editor, sessionLabels: true });
-				const names = () => instantiationService.get(IWorkspaceContextService).getWorkspace().folders.map(folder => folder.name);
+				const { activeSession, setMode, instantiationService } = createContribution(
+					window === 'agentsWindow' ? { agentsWorkspace: true } : { mode: WorkbenchMode.Editor, sessionLabels: true }
+				);
+				const names = () =>
+					instantiationService
+						.get(IWorkspaceContextService)
+						.getWorkspace()
+						.folders.map(folder => folder.name);
 				activeSession.set(makeActiveSession('one', makeWorkspace(plain, false)), undefined);
 				await settle();
 				if (window === 'editorWindow') {
@@ -1287,10 +1491,13 @@ suite('WorkspaceFolderManagementContribution', () => {
 				return { one, more: names() };
 			};
 
-			assert.deepStrictEqual({ agentsWindow: await mountIn('agentsWindow'), editorWindow: await mountIn('editorWindow') }, {
-				agentsWindow: { one: ['vscode2'], more: ['vscode', 'vscode2'] },
-				editorWindow: { one: ['vscode2'], more: ['vscode', 'vscode2'] },
-			});
+			assert.deepStrictEqual(
+				{ agentsWindow: await mountIn('agentsWindow'), editorWindow: await mountIn('editorWindow') },
+				{
+					agentsWindow: { one: ['vscode2'], more: ['vscode', 'vscode2'] },
+					editorWindow: { one: ['vscode2'], more: ['vscode', 'vscode2'] }
+				}
+			);
 		});
 
 		test('the window title, Explorer, breadcrumbs and Changes view name a mounted folder alike', async () => {
@@ -1304,32 +1511,46 @@ suite('WorkspaceFolderManagementContribution', () => {
 			const folderLabels = instantiationService.get(IWorkspaceFolderLabelService);
 			const configuration = new TestConfigurationService({ breadcrumbs: { filePath: 'on', symbolPath: 'on' } });
 			const surfaces = agentsWorkspace!.getWorkspace().folders.map(folder => {
-				const breadcrumbs = new BreadcrumbsModel(joinPath(folder.uri, 'file.ts'), undefined, configuration, agentsWorkspace!, folderLabels, new class extends mock<IOutlineService>() { }, new MockLabelService(extUri), instantiationService.get(IUriIdentityService));
+				const breadcrumbs = new BreadcrumbsModel(
+					joinPath(folder.uri, 'file.ts'),
+					undefined,
+					configuration,
+					agentsWorkspace!,
+					folderLabels,
+					new (class extends mock<IOutlineService>() {})(),
+					new MockLabelService(extUri),
+					instantiationService.get(IUriIdentityService)
+				);
 				const root = (breadcrumbs.getElements()[0] as FileElement).label;
 				breadcrumbs.dispose();
 				return {
 					// The window title and the Explorer show the name the folder was mounted with
 					titleAndExplorer: folder.name,
 					breadcrumbs: root,
-					changesView: folderLabels.getWorkspaceFolderLabel(folder, true),
+					changesView: folderLabels.getWorkspaceFolderLabel(folder, true)
 				};
 			});
 
 			assert.deepStrictEqual(surfaces, [
 				{ titleAndExplorer: 'vscode', breadcrumbs: 'vscode', changesView: 'vscode (fix-the-bug)' },
-				{ titleAndExplorer: 'vscode2', breadcrumbs: 'vscode2', changesView: 'vscode2' },
+				{ titleAndExplorer: 'vscode2', breadcrumbs: 'vscode2', changesView: 'vscode2' }
 			]);
 		});
 
 		test('names the workspace by the workspace file a multi-root session was created in in the Agents window, and shows that workspace file in an editor window in Agents mode, also when it arrives later', async () => {
 			const folders = [localFolder('/work/vscode'), localFolder('/work/agent-host-protocol')];
-			const inWorkspaceFile = (workspace: ISessionWorkspace, name: string): ISessionWorkspace => ({ ...workspace, workspaceConfig: { uri: URI.file('/work/agent-host.code-workspace'), name, folders: folders.map(folder => folder.root) } });
+			const inWorkspaceFile = (workspace: ISessionWorkspace, name: string): ISessionWorkspace => ({
+				...workspace,
+				workspaceConfig: { uri: URI.file('/work/agent-host.code-workspace'), name, folders: folders.map(folder => folder.root) }
+			});
 			const nameIn = async (window: 'agentsWindow' | 'editorWindow') => {
-				const { activeSession, setMode, workspaceEditing, agentsWorkspace } = createContribution(window === 'agentsWindow' ? { agentsWorkspace: true } : { mode: WorkbenchMode.Editor, sessionLabels: true });
+				const { activeSession, setMode, workspaceEditing, agentsWorkspace } = createContribution(
+					window === 'agentsWindow' ? { agentsWorkspace: true } : { mode: WorkbenchMode.Editor, sessionLabels: true }
+				);
 				// An editor window shows the workspace file, or a temporary workspace named after the folders
 				const name = () => {
 					const shown = workspaceEditing.shown.at(-1);
-					return agentsWorkspace ? agentsWorkspace.getWorkspace().name : shown?.workspaceFile?.path ?? shown?.name;
+					return agentsWorkspace ? agentsWorkspace.getWorkspace().name : (shown?.workspaceFile?.path ?? shown?.name);
 				};
 				const workspace = showChatWorkspace(activeSession, { ...makeWorkspace(folders, false), label: 'vscode' });
 				await settle();
@@ -1350,18 +1571,26 @@ suite('WorkspaceFolderManagementContribution', () => {
 				return { beforeSessionLoads, multiRoot, folder, noSession: name() };
 			};
 
-			assert.deepStrictEqual({ agentsWindow: await nameIn('agentsWindow'), editorWindow: await nameIn('editorWindow') }, {
-				// Before the workspace file arrives, the folders are named as ad-hoc folders are
-				agentsWindow: { beforeSessionLoads: 'vscode', multiRoot: 'VS Code Agent Host', folder: 'Agents Window', noSession: 'Agents Window' },
-				editorWindow: { beforeSessionLoads: 'vscode', multiRoot: '/work/agent-host.code-workspace', folder: undefined, noSession: undefined },
-			});
+			assert.deepStrictEqual(
+				{ agentsWindow: await nameIn('agentsWindow'), editorWindow: await nameIn('editorWindow') },
+				{
+					// Before the workspace file arrives, the folders are named as ad-hoc folders are
+					agentsWindow: { beforeSessionLoads: 'vscode', multiRoot: 'VS Code Agent Host', folder: 'Agents Window', noSession: 'Agents Window' },
+					editorWindow: { beforeSessionLoads: 'vscode', multiRoot: '/work/agent-host.code-workspace', folder: undefined, noSession: undefined }
+				}
+			);
 		});
 
-		test('names the workspace of two or more folders without a workspace file by the session\'s group in the sessions list, in the Agents window and in an editor window in Agents mode', async () => {
+		test(`names the workspace of two or more folders without a workspace file by the session's group in the sessions list, in the Agents window and in an editor window in Agents mode`, async () => {
 			// A provider labels a workspace of ad-hoc folders by its default folder
-			const adHoc: ISessionWorkspace = { ...makeWorkspace([localFolder('/work/vscode'), localFolder('/work/agent-host-protocol')], false), label: 'vscode' };
+			const adHoc: ISessionWorkspace = {
+				...makeWorkspace([localFolder('/work/vscode'), localFolder('/work/agent-host-protocol')], false),
+				label: 'vscode'
+			};
 			const nameIn = async (window: 'agentsWindow' | 'editorWindow') => {
-				const { activeSession, setMode, workspaceEditing, agentsWorkspace } = createContribution(window === 'agentsWindow' ? { agentsWorkspace: true } : { mode: WorkbenchMode.Editor, sessionLabels: true });
+				const { activeSession, setMode, workspaceEditing, agentsWorkspace } = createContribution(
+					window === 'agentsWindow' ? { agentsWorkspace: true } : { mode: WorkbenchMode.Editor, sessionLabels: true }
+				);
 				const session = makeActiveSession('session', adHoc);
 				activeSession.set(session, undefined);
 				await settle();
@@ -1369,20 +1598,29 @@ suite('WorkspaceFolderManagementContribution', () => {
 					setMode(WorkbenchMode.Agents);
 					await settle();
 				}
-				return { name: agentsWorkspace ? agentsWorkspace.getWorkspace().name : workspaceEditing.workspaceNames.at(-1), group: sessionWorkspaceLabel(session) };
+				return {
+					name: agentsWorkspace ? agentsWorkspace.getWorkspace().name : workspaceEditing.workspaceNames.at(-1),
+					group: sessionWorkspaceLabel(session)
+				};
 			};
 
-			assert.deepStrictEqual({ agentsWindow: await nameIn('agentsWindow'), editorWindow: await nameIn('editorWindow') }, {
-				agentsWindow: { name: 'vscode', group: 'vscode' },
-				editorWindow: { name: 'vscode', group: 'vscode' },
-			});
+			assert.deepStrictEqual(
+				{ agentsWindow: await nameIn('agentsWindow'), editorWindow: await nameIn('editorWindow') },
+				{
+					agentsWindow: { name: 'vscode', group: 'vscode' },
+					editorWindow: { name: 'vscode', group: 'vscode' }
+				}
+			);
 		});
 
 		test('clears the name in the Agents window when no folder of a session in a workspace file can be read', async () => {
 			const { activeSession, agentsWorkspace } = createContribution({ agentsWorkspace: true });
 			const repository = URI.parse('https://github.com/microsoft/vscode');
 			const webAddress: ISessionFolder = { root: repository, workingDirectory: repository, name: 'microsoft/vscode', description: undefined };
-			const inWorkspaceFile = (folder: ISessionFolder, name: string): ISessionWorkspace => ({ ...makeWorkspace(folder, false), workspaceConfig: { uri: URI.file(`/work/${name}.code-workspace`), name, folders: [folder.root] } });
+			const inWorkspaceFile = (folder: ISessionFolder, name: string): ISessionWorkspace => ({
+				...makeWorkspace(folder, false),
+				workspaceConfig: { uri: URI.file(`/work/${name}.code-workspace`), name, folders: [folder.root] }
+			});
 
 			showChatWorkspace(activeSession, inWorkspaceFile(localFolder('/work/vscode'), 'Readable'));
 			await settle();
@@ -1390,11 +1628,14 @@ suite('WorkspaceFolderManagementContribution', () => {
 			showChatWorkspace(activeSession, inWorkspaceFile(webAddress, 'Unreadable'));
 			await settle();
 
-			assert.deepStrictEqual({ readable, unreadable: agentsWorkspace!.getWorkspace().name, folders: agentsWorkspace!.getWorkspace().folders.length }, {
-				readable: 'Readable',
-				unreadable: 'Agents Window',
-				folders: 0,
-			});
+			assert.deepStrictEqual(
+				{ readable, unreadable: agentsWorkspace!.getWorkspace().name, folders: agentsWorkspace!.getWorkspace().folders.length },
+				{
+					readable: 'Readable',
+					unreadable: 'Agents Window',
+					folders: 0
+				}
+			);
 		});
 
 		test('names a plain folder by its directory and a worktree by its repository', async () => {
@@ -1409,10 +1650,13 @@ suite('WorkspaceFolderManagementContribution', () => {
 			workspace.set(makeWorkspace(worktree, false), undefined);
 			await settle();
 
-			assert.deepStrictEqual({ plain: plainNames, worktree: agentsWorkspace!.getWorkspace().folders.map(folder => folder.name) }, {
-				plain: ['vscode2'],
-				worktree: ['vscode'],
-			});
+			assert.deepStrictEqual(
+				{ plain: plainNames, worktree: agentsWorkspace!.getWorkspace().folders.map(folder => folder.name) },
+				{
+					plain: ['vscode2'],
+					worktree: ['vscode']
+				}
+			);
 		});
 
 		test('names a folder in its root by its directory, whatever the root looks like', async () => {
@@ -1421,7 +1665,7 @@ suite('WorkspaceFolderManagementContribution', () => {
 				// A session in a subfolder of its repository, as the host reports it: the folder is not a worktree
 				subfolder: { ...worktreeFolder('/work/vscode', '/work/vscode/packages/foo'), name: 'vscode' },
 				trailingSlash: { root: URI.file('/work/vscode2/'), workingDirectory: URI.file('/work/vscode2'), name: 'vscode', description: undefined },
-				fileSystemRoot: { ...localFolder('/'), name: 'vscode' },
+				fileSystemRoot: { ...localFolder('/'), name: 'vscode' }
 			};
 
 			const workspace = showChatWorkspace(activeSession, makeWorkspace(localFolder('/start'), false));
@@ -1436,7 +1680,7 @@ suite('WorkspaceFolderManagementContribution', () => {
 			assert.deepStrictEqual(names, {
 				subfolder: ['foo'],
 				trailingSlash: ['vscode2'],
-				fileSystemRoot: ['/'],
+				fileSystemRoot: ['/']
 			});
 		});
 	});

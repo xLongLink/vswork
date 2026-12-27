@@ -7,77 +7,105 @@ import assert from 'assert';
 import { isLinux, isWeb } from '../../../../base/common/platform.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { extractChatSessionToOpen, getMacOSWindowControlsPosition, getWindowControlsStyle, isValidCopilotCliSessionId, parseExternalAgentsWindowNewSessionLinkUri, WindowControlsStyle } from '../../common/window.js';
+import {
+	extractChatSessionToOpen,
+	getMacOSWindowControlsPosition,
+	getWindowControlsStyle,
+	isValidCopilotCliSessionId,
+	parseExternalAgentsWindowNewSessionLinkUri,
+	WindowControlsStyle
+} from '../../common/window.js';
 import { TestConfigurationService } from '../../../configuration/test/common/testConfigurationService.js';
 
 suite('window', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	(isLinux && !isWeb ? test : test.skip)('defaults to native window controls on Linux and honors the configured style', () => {
-		assert.deepStrictEqual([
-			{},
-			{ controlsStyle: 'native' },
-			{ controlsStyle: 'custom' },
-			{ controlsStyle: 'hidden' },
-			{ titleBarStyle: 'native', controlsStyle: 'hidden' },
-		].map(window => getWindowControlsStyle(new TestConfigurationService({ window }))), [
-			WindowControlsStyle.NATIVE,
-			WindowControlsStyle.NATIVE,
-			WindowControlsStyle.CUSTOM,
-			WindowControlsStyle.HIDDEN,
-			WindowControlsStyle.NATIVE,
-		]);
+		assert.deepStrictEqual(
+			[
+				{},
+				{ controlsStyle: 'native' },
+				{ controlsStyle: 'custom' },
+				{ controlsStyle: 'hidden' },
+				{ titleBarStyle: 'native', controlsStyle: 'hidden' }
+			].map(window => getWindowControlsStyle(new TestConfigurationService({ window }))),
+			[WindowControlsStyle.NATIVE, WindowControlsStyle.NATIVE, WindowControlsStyle.CUSTOM, WindowControlsStyle.HIDDEN, WindowControlsStyle.NATIVE]
+		);
 	});
 
 	test('preserves legacy macOS traffic-light positioning without a fixed inset', () => {
-		assert.deepStrictEqual({
-			beforeTahoe: [35, 44, 16].map(height => getMacOSWindowControlsPosition(height, '24.0.0')),
-			tahoe: [35, 44, 14].map(height => getMacOSWindowControlsPosition(height, '25.0.0')),
-		}, {
-			beforeTahoe: [{ x: 10, y: 9 }, { x: 15, y: 14 }, null],
-			tahoe: [{ x: 11, y: 10 }, { x: 16, y: 15 }, null],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeTahoe: [35, 44, 16].map(height => getMacOSWindowControlsPosition(height, '24.0.0')),
+				tahoe: [35, 44, 14].map(height => getMacOSWindowControlsPosition(height, '25.0.0'))
+			},
+			{
+				beforeTahoe: [{ x: 10, y: 9 }, { x: 15, y: 14 }, null],
+				tahoe: [{ x: 11, y: 10 }, { x: 16, y: 15 }, null]
+			}
+		);
 	});
 
 	test('keeps macOS traffic lights horizontally fixed while centering different heights', () => {
-		assert.deepStrictEqual({
-			beforeTahoe: [35, 44, 35].map(height => getMacOSWindowControlsPosition(height, '24.0.0', 10)),
-			tahoe: [35, 44, 35].map(height => getMacOSWindowControlsPosition(height, '25.0.0', 11)),
-			zoomedBeforeTahoe: [44, 55, 44].map(height => getMacOSWindowControlsPosition(height, '24.0.0', 15)),
-			zoomedTahoe: [44, 55, 44].map(height => getMacOSWindowControlsPosition(height, '25.0.0', 16)),
-		}, {
-			beforeTahoe: [{ x: 10, y: 9 }, { x: 10, y: 14 }, { x: 10, y: 9 }],
-			tahoe: [{ x: 11, y: 10 }, { x: 11, y: 15 }, { x: 11, y: 10 }],
-			zoomedBeforeTahoe: [{ x: 15, y: 14 }, { x: 15, y: 19 }, { x: 15, y: 14 }],
-			zoomedTahoe: [{ x: 16, y: 15 }, { x: 16, y: 20 }, { x: 16, y: 15 }],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeTahoe: [35, 44, 35].map(height => getMacOSWindowControlsPosition(height, '24.0.0', 10)),
+				tahoe: [35, 44, 35].map(height => getMacOSWindowControlsPosition(height, '25.0.0', 11)),
+				zoomedBeforeTahoe: [44, 55, 44].map(height => getMacOSWindowControlsPosition(height, '24.0.0', 15)),
+				zoomedTahoe: [44, 55, 44].map(height => getMacOSWindowControlsPosition(height, '25.0.0', 16))
+			},
+			{
+				beforeTahoe: [
+					{ x: 10, y: 9 },
+					{ x: 10, y: 14 },
+					{ x: 10, y: 9 }
+				],
+				tahoe: [
+					{ x: 11, y: 10 },
+					{ x: 11, y: 15 },
+					{ x: 11, y: 10 }
+				],
+				zoomedBeforeTahoe: [
+					{ x: 15, y: 14 },
+					{ x: 15, y: 19 },
+					{ x: 15, y: 14 }
+				],
+				zoomedTahoe: [
+					{ x: 16, y: 15 },
+					{ x: 16, y: 20 },
+					{ x: 16, y: 15 }
+				]
+			}
+		);
 	});
 
 	test('parses an external Agents Window new-session link', () => {
 		const query = new URLSearchParams({
 			workspace: 'file:///Users/example/project',
-			prompt: 'Fix the tests & explain why',
+			prompt: 'Fix the tests & explain why'
 		});
 		const link = URI.from({
 			scheme: 'vscode-insiders',
 			authority: 'agents',
 			path: '/new',
-			query: query.toString(),
+			query: query.toString()
 		});
 
 		const parsed = parseExternalAgentsWindowNewSessionLinkUri(link, 'vscode-insiders');
 
-		assert.deepStrictEqual(parsed && {
-			workspace: parsed.workspaceUri?.toString(),
-			draft: parsed.draft,
-		}, {
-			workspace: 'file:///Users/example/project',
-			draft: {
-				inputText: 'Fix the tests & explain why',
-				attachments: '[]',
+		assert.deepStrictEqual(
+			parsed && {
+				workspace: parsed.workspaceUri?.toString(),
+				draft: parsed.draft
 			},
-		});
+			{
+				workspace: 'file:///Users/example/project',
+				draft: {
+					inputText: 'Fix the tests & explain why',
+					attachments: '[]'
+				}
+			}
+		);
 	});
 
 	test('parses an external Agents Window new-session link without a workspace', () => {
@@ -87,20 +115,23 @@ suite('window', () => {
 			workspaceUri: undefined,
 			draft: {
 				inputText: 'Draft without a workspace',
-				attachments: '[]',
-			},
+				attachments: '[]'
+			}
 		});
 	});
 
 	test('rejects invalid external Agents Window new-session links', () => {
-		assert.deepStrictEqual([
-			parseExternalAgentsWindowNewSessionLinkUri('vscode://agents/new?workspace=file%3A%2F%2F%2Fproject&prompt=Fix', 'vscode-insiders'),
-			parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://extensions/new?workspace=file%3A%2F%2F%2Fproject&prompt=Fix', 'vscode-insiders'),
-			parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://agents/session?workspace=file%3A%2F%2F%2Fproject&prompt=Fix', 'vscode-insiders'),
-			parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://agents/new?workspace=file%3A%2F%2F%2Fproject', 'vscode-insiders'),
-			parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://agents/new?workspace=&prompt=Fix', 'vscode-insiders'),
-			parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://agents/new?workspace=project&prompt=Fix', 'vscode-insiders'),
-		], [undefined, undefined, undefined, undefined, undefined, undefined]);
+		assert.deepStrictEqual(
+			[
+				parseExternalAgentsWindowNewSessionLinkUri('vscode://agents/new?workspace=file%3A%2F%2F%2Fproject&prompt=Fix', 'vscode-insiders'),
+				parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://extensions/new?workspace=file%3A%2F%2F%2Fproject&prompt=Fix', 'vscode-insiders'),
+				parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://agents/session?workspace=file%3A%2F%2F%2Fproject&prompt=Fix', 'vscode-insiders'),
+				parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://agents/new?workspace=file%3A%2F%2F%2Fproject', 'vscode-insiders'),
+				parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://agents/new?workspace=&prompt=Fix', 'vscode-insiders'),
+				parseExternalAgentsWindowNewSessionLinkUri('vscode-insiders://agents/new?workspace=project&prompt=Fix', 'vscode-insiders')
+			],
+			[undefined, undefined, undefined, undefined, undefined, undefined]
+		);
 	});
 
 	test('extracts the chat session to open from a protocol link', () => {
@@ -109,19 +140,25 @@ suite('window', () => {
 			return { uri: uri.toString(true), chatSessionToOpen };
 		};
 
-		assert.deepStrictEqual([
-			extract('vscode://file/c:/project?windowId=_blank&copilotCliSession=0b6f9a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b'),
-			extract('vscode-insiders://file/home/me/project?copilotCliSession=my_session-1'),
-			extract('vscode://vscode-remote/wsl+ubuntu/home/me/project?copilotCliSession=abc&gitRef=main'),
-			extract('vscode://file/home/me/project?session=copilotcli%3A%2Fabc'),
-			extract('vscode://file/home/me/project?session=copilotcli%3A%2Fabc&copilotCliSession=def'),
-		], [
-			{ uri: 'vscode://file/c:/project?windowId=_blank', chatSessionToOpen: { kind: 'copilotCli', sessionId: '0b6f9a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b' } },
-			{ uri: 'vscode-insiders://file/home/me/project', chatSessionToOpen: { kind: 'copilotCli', sessionId: 'my_session-1' } },
-			{ uri: 'vscode://vscode-remote/wsl+ubuntu/home/me/project?gitRef=main', chatSessionToOpen: { kind: 'copilotCli', sessionId: 'abc' } },
-			{ uri: 'vscode://file/home/me/project', chatSessionToOpen: { kind: 'resource', resource: 'copilotcli:/abc' } },
-			{ uri: 'vscode://file/home/me/project', chatSessionToOpen: { kind: 'resource', resource: 'copilotcli:/abc' } },
-		]);
+		assert.deepStrictEqual(
+			[
+				extract('vscode://file/c:/project?windowId=_blank&copilotCliSession=0b6f9a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b'),
+				extract('vscode-insiders://file/home/me/project?copilotCliSession=my_session-1'),
+				extract('vscode://vscode-remote/wsl+ubuntu/home/me/project?copilotCliSession=abc&gitRef=main'),
+				extract('vscode://file/home/me/project?session=copilotcli%3A%2Fabc'),
+				extract('vscode://file/home/me/project?session=copilotcli%3A%2Fabc&copilotCliSession=def')
+			],
+			[
+				{
+					uri: 'vscode://file/c:/project?windowId=_blank',
+					chatSessionToOpen: { kind: 'copilotCli', sessionId: '0b6f9a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b' }
+				},
+				{ uri: 'vscode-insiders://file/home/me/project', chatSessionToOpen: { kind: 'copilotCli', sessionId: 'my_session-1' } },
+				{ uri: 'vscode://vscode-remote/wsl+ubuntu/home/me/project?gitRef=main', chatSessionToOpen: { kind: 'copilotCli', sessionId: 'abc' } },
+				{ uri: 'vscode://file/home/me/project', chatSessionToOpen: { kind: 'resource', resource: 'copilotcli:/abc' } },
+				{ uri: 'vscode://file/home/me/project', chatSessionToOpen: { kind: 'resource', resource: 'copilotcli:/abc' } }
+			]
+		);
 	});
 
 	test('removes invalid chat session parameters from a protocol link', () => {
@@ -130,17 +167,20 @@ suite('window', () => {
 			return { uri: uri.toString(true), chatSessionToOpen };
 		};
 
-		assert.deepStrictEqual([
-			extract('vscode://file/home/me/project?copilotCliSession=../../etc'),
-			extract('vscode://file/home/me/project?copilotCliSession=a%2Fb'),
-			extract('vscode://file/home/me/project?copilotCliSession='),
-			extract('vscode://file/home/me/project?session='),
-		], [
-			{ uri: 'vscode://file/home/me/project', chatSessionToOpen: undefined },
-			{ uri: 'vscode://file/home/me/project', chatSessionToOpen: undefined },
-			{ uri: 'vscode://file/home/me/project', chatSessionToOpen: undefined },
-			{ uri: 'vscode://file/home/me/project', chatSessionToOpen: undefined },
-		]);
+		assert.deepStrictEqual(
+			[
+				extract('vscode://file/home/me/project?copilotCliSession=../../etc'),
+				extract('vscode://file/home/me/project?copilotCliSession=a%2Fb'),
+				extract('vscode://file/home/me/project?copilotCliSession='),
+				extract('vscode://file/home/me/project?session=')
+			],
+			[
+				{ uri: 'vscode://file/home/me/project', chatSessionToOpen: undefined },
+				{ uri: 'vscode://file/home/me/project', chatSessionToOpen: undefined },
+				{ uri: 'vscode://file/home/me/project', chatSessionToOpen: undefined },
+				{ uri: 'vscode://file/home/me/project', chatSessionToOpen: undefined }
+			]
+		);
 	});
 
 	test('leaves a protocol link without chat session parameters unchanged', () => {
@@ -151,8 +191,10 @@ suite('window', () => {
 
 	test('validates Copilot CLI session ids', () => {
 		assert.deepStrictEqual(
-			['0b6f9a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b', 'my_session-1', '', 'a/b', 'a.b', 'a b', 'é', 'a'.repeat(256), 'a'.repeat(257)].map(isValidCopilotCliSessionId),
-			[true, true, false, false, false, false, false, true, false],
+			['0b6f9a4e-1c2d-4e5f-8a9b-0c1d2e3f4a5b', 'my_session-1', '', 'a/b', 'a.b', 'a b', 'é', 'a'.repeat(256), 'a'.repeat(257)].map(
+				isValidCopilotCliSessionId
+			),
+			[true, true, false, false, false, false, false, true, false]
 		);
 	});
 });

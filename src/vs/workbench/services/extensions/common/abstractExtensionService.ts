@@ -20,7 +20,14 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { InstallOperation } from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { ImplicitActivationEvents } from '../../../../platform/extensionManagement/common/implicitActivationEvents.js';
-import { ExtensionIdentifier, ExtensionIdentifierMap, IExtension, IExtensionContributions, IExtensionDescription, IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
+import {
+	ExtensionIdentifier,
+	ExtensionIdentifierMap,
+	IExtension,
+	IExtensionContributions,
+	IExtensionDescription,
+	IExtensionManifest
+} from '../../../../platform/extensions/common/extensions.js';
 import { IFileService } from '../../../../platform/files/common/files.js';
 import { SyncDescriptor } from '../../../../platform/instantiation/common/descriptors.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -30,14 +37,30 @@ import { INotificationService, Severity } from '../../../../platform/notificatio
 import { NotificationTelemetryId, NotificationActionTelemetryId } from '../../../../platform/notification/common/notificationTelemetry.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IRemoteAuthorityResolverService, RemoteAuthorityResolverError, RemoteAuthorityResolverErrorCode, ResolverResult, getRemoteAuthorityPrefix } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
+import {
+	IRemoteAuthorityResolverService,
+	RemoteAuthorityResolverError,
+	RemoteAuthorityResolverErrorCode,
+	ResolverResult,
+	getRemoteAuthorityPrefix
+} from '../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { IRemoteExtensionsScannerService } from '../../../../platform/remote/common/remoteExtensionsScanner.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IExtensionFeaturesRegistry, Extensions as ExtensionFeaturesExtensions, IExtensionFeatureMarkdownRenderer, IRenderedData, } from '../../extensionManagement/common/extensionFeatures.js';
+import {
+	IExtensionFeaturesRegistry,
+	Extensions as ExtensionFeaturesExtensions,
+	IExtensionFeatureMarkdownRenderer,
+	IRenderedData
+} from '../../extensionManagement/common/extensionFeatures.js';
 import { IWorkbenchExtensionEnablementService, IWorkbenchExtensionManagementService } from '../../extensionManagement/common/extensionManagement.js';
-import { ExtensionDescriptionRegistryLock, ExtensionDescriptionRegistrySnapshot, IActivationEventsReader, LockableExtensionDescriptionRegistry } from './extensionDescriptionRegistry.js';
+import {
+	ExtensionDescriptionRegistryLock,
+	ExtensionDescriptionRegistrySnapshot,
+	IActivationEventsReader,
+	LockableExtensionDescriptionRegistry
+} from './extensionDescriptionRegistry.js';
 import { parseExtensionDevOptions } from './extensionDevOptions.js';
 import { ExtensionHostKind, ExtensionRunningPreference, IExtensionHostKindPicker } from './extensionHostKind.js';
 import { ExtensionHostManager } from './extensionHostManager.js';
@@ -46,12 +69,33 @@ import { IResolveAuthorityErrorResult } from './extensionHostProxy.js';
 import { IExtensionManifestPropertiesService } from './extensionManifestPropertiesService.js';
 import { ExtensionRunningLocation, LocalProcessRunningLocation, LocalWebWorkerRunningLocation, RemoteRunningLocation } from './extensionRunningLocation.js';
 import { ExtensionRunningLocationTracker, filterExtensionIdentifiers } from './extensionRunningLocationTracker.js';
-import { ActivationKind, ActivationTimes, ExtensionActivationReason, ExtensionHostStartup, ExtensionPointContribution, IExtensionHost, IExtensionInspectInfo, IExtensionService, IExtensionsStatus, IInternalExtensionService, IMessage, IResponsiveStateChangeEvent, IWillActivateEvent, WillStopExtensionHostsEvent, toExtension, toExtensionDescription } from './extensions.js';
+import {
+	ActivationKind,
+	ActivationTimes,
+	ExtensionActivationReason,
+	ExtensionHostStartup,
+	ExtensionPointContribution,
+	IExtensionHost,
+	IExtensionInspectInfo,
+	IExtensionService,
+	IExtensionsStatus,
+	IInternalExtensionService,
+	IMessage,
+	IResponsiveStateChangeEvent,
+	IWillActivateEvent,
+	WillStopExtensionHostsEvent,
+	toExtension,
+	toExtensionDescription
+} from './extensions.js';
 import { ExtensionsProposedApi } from './extensionsProposedApi.js';
 import { ExtensionMessageCollector, ExtensionPoint, ExtensionsRegistry, IExtensionPoint, IExtensionPointUser } from './extensionsRegistry.js';
 import { LazyCreateExtensionHostManager } from './lazyCreateExtensionHostManager.js';
 import { ResponsiveState } from './rpcProtocol.js';
-import { IExtensionActivationHost as IWorkspaceContainsActivationHost, checkActivateWorkspaceContainsExtension, checkGlobFileExists } from './workspaceContains.js';
+import {
+	IExtensionActivationHost as IWorkspaceContainsActivationHost,
+	checkActivateWorkspaceContainsExtension,
+	checkGlobFileExists
+} from './workspaceContains.js';
 import { ILifecycleService, WillShutdownJoinerOrder } from '../../lifecycle/common/lifecycle.js';
 import { IExtensionHostExitInfo, IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 
@@ -59,7 +103,6 @@ const hasOwnProperty = Object.hasOwnProperty;
 const NO_OP_VOID_PROMISE = Promise.resolve<void>(undefined);
 
 export abstract class AbstractExtensionService extends Disposable implements IExtensionService {
-
 	public _serviceBrand: undefined;
 
 	private readonly _hasLocalProcess: boolean;
@@ -71,7 +114,12 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 	private readonly _onDidChangeExtensionsStatus = this._register(new Emitter<ExtensionIdentifier[]>());
 	public readonly onDidChangeExtensionsStatus = this._onDidChangeExtensionsStatus.event;
 
-	private readonly _onDidChangeExtensions = this._register(new Emitter<{ readonly added: ReadonlyArray<IExtensionDescription>; readonly removed: ReadonlyArray<IExtensionDescription> }>({ leakWarningThreshold: 400, leakWarningName: 'ExtensionService._onDidChangeExtensions' }));
+	private readonly _onDidChangeExtensions = this._register(
+		new Emitter<{ readonly added: ReadonlyArray<IExtensionDescription>; readonly removed: ReadonlyArray<IExtensionDescription> }>({
+			leakWarningThreshold: 400,
+			leakWarningName: 'ExtensionService._onDidChangeExtensions'
+		})
+	);
 	public readonly onDidChangeExtensions = this._onDidChangeExtensions.event;
 
 	private readonly _onWillActivateByEvent = this._register(new Emitter<IWillActivateEvent>());
@@ -120,7 +168,7 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		@IRemoteExtensionsScannerService protected readonly _remoteExtensionsScannerService: IRemoteExtensionsScannerService,
 		@ILifecycleService private readonly _lifecycleService: ILifecycleService,
 		@IRemoteAuthorityResolverService protected readonly _remoteAuthorityResolverService: IRemoteAuthorityResolverService,
-		@IDialogService protected readonly _dialogService: IDialogService,
+		@IDialogService protected readonly _dialogService: IDialogService
 	) {
 		super();
 
@@ -128,11 +176,13 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		this._allowRemoteExtensionsInLocalWebWorker = options.allowRemoteExtensionsInLocalWebWorker;
 
 		// help the file service to activate providers by activating extensions by file system event
-		this._register(this._fileService.onWillActivateFileSystemProvider(e => {
-			if (e.scheme !== Schemas.vscodeRemote) {
-				e.join(this.activateByEvent(`onFileSystem:${e.scheme}`));
-			}
-		}));
+		this._register(
+			this._fileService.onWillActivateFileSystemProvider(e => {
+				if (e.scheme !== Schemas.vscodeRemote) {
+					e.join(this.activateByEvent(`onFileSystem:${e.scheme}`));
+				}
+			})
+		);
 
 		this._runningLocations = new ExtensionRunningLocationTracker(
 			this._registry,
@@ -143,104 +193,119 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 			this._extensionManifestPropertiesService
 		);
 
-		this._register(this._extensionEnablementService.onEnablementChanged((extensions) => {
-			const toAdd: IExtension[] = [];
-			const toRemove: IExtension[] = [];
-			for (const extension of extensions) {
-				if (this._safeInvokeIsEnabled(extension)) {
-					// an extension has been enabled
-					toAdd.push(extension);
+		this._register(
+			this._extensionEnablementService.onEnablementChanged(extensions => {
+				const toAdd: IExtension[] = [];
+				const toRemove: IExtension[] = [];
+				for (const extension of extensions) {
+					if (this._safeInvokeIsEnabled(extension)) {
+						// an extension has been enabled
+						toAdd.push(extension);
+					} else {
+						// an extension has been disabled
+						toRemove.push(extension);
+					}
+				}
+				if (isCI) {
+					this._logService.info(`AbstractExtensionService.onEnablementChanged fired for ${extensions.map(e => e.identifier.id).join(', ')}`);
+				}
+				this._handleDeltaExtensions(new DeltaExtensionsQueueItem(toAdd, toRemove));
+			})
+		);
+
+		this._register(
+			this._extensionManagementService.onDidChangeProfile(({ added, removed }) => {
+				if (added.length || removed.length) {
+					if (isCI) {
+						this._logService.info(`AbstractExtensionService.onDidChangeProfile fired`);
+					}
+					this._handleDeltaExtensions(new DeltaExtensionsQueueItem(added, removed));
+				}
+			})
+		);
+
+		this._register(
+			this._extensionManagementService.onDidEnableExtensions(extensions => {
+				if (extensions.length) {
+					if (isCI) {
+						this._logService.info(`AbstractExtensionService.onDidEnableExtensions fired`);
+					}
+					this._handleDeltaExtensions(new DeltaExtensionsQueueItem(extensions, []));
+				}
+			})
+		);
+
+		this._register(
+			this._extensionManagementService.onDidInstallExtensions(result => {
+				const extensions: IExtension[] = [];
+				const toRemove: string[] = [];
+				for (const { local, operation } of result) {
+					if (local && local.isValid && operation !== InstallOperation.Migrate && this._safeInvokeIsEnabled(local)) {
+						extensions.push(local);
+						if (operation === InstallOperation.Update) {
+							toRemove.push(local.identifier.id);
+						}
+					}
+				}
+				if (extensions.length) {
+					if (isCI) {
+						this._logService.info(`AbstractExtensionService.onDidInstallExtensions fired for ${extensions.map(e => e.identifier.id).join(', ')}`);
+					}
+					this._handleDeltaExtensions(new DeltaExtensionsQueueItem(extensions, toRemove));
+				}
+			})
+		);
+
+		this._register(
+			this._extensionManagementService.onDidUninstallExtension(event => {
+				if (!event.error) {
+					// an extension has been uninstalled
+					if (isCI) {
+						this._logService.info(`AbstractExtensionService.onDidUninstallExtension fired for ${event.identifier.id}`);
+					}
+					this._handleDeltaExtensions(new DeltaExtensionsQueueItem([], [event.identifier.id]));
+				}
+			})
+		);
+
+		this._register(
+			this._lifecycleService.onWillShutdown(event => {
+				// Tasks that hold an extension lock get to finish before their extension host is stopped.
+				// This is a joiner of its own so that a window that takes long to close says what it is
+				// waiting for. Known gap: the storage of the window closes as soon as the shutdown starts,
+				// so what such a task stores after that, a secret for example, is not saved.
+				event.join(this._extensionHostManagers.drainExtensionLocks(), {
+					id: 'join.drainExtensionLocks',
+					label: nls.localize('drainExtensionLocks', 'Waiting for extensions to finish their work')
+				});
+				if (this._remoteAgentService.getConnection()) {
+					event.join(
+						async () => {
+							// We need to disconnect the management connection before killing the local extension host.
+							// Otherwise, the local extension host might terminate the underlying tunnel before the
+							// management connection has a chance to send its disconnection message.
+							try {
+								await this._remoteAgentService.endConnection();
+								await this._doStopExtensionHosts();
+								this._remoteAgentService.getConnection()?.dispose();
+							} catch {
+								this._logService.warn('Error while disconnecting remote agent');
+							}
+						},
+						{
+							id: 'join.disconnectRemote',
+							label: nls.localize('disconnectRemote', 'Disconnect Remote Agent'),
+							order: WillShutdownJoinerOrder.Last // after others have joined that might depend on a remote connection
+						}
+					);
 				} else {
-					// an extension has been disabled
-					toRemove.push(extension);
+					event.join(this._doStopExtensionHosts(), {
+						id: 'join.stopExtensionHosts',
+						label: nls.localize('stopExtensionHosts', 'Stopping Extension Hosts')
+					});
 				}
-			}
-			if (isCI) {
-				this._logService.info(`AbstractExtensionService.onEnablementChanged fired for ${extensions.map(e => e.identifier.id).join(', ')}`);
-			}
-			this._handleDeltaExtensions(new DeltaExtensionsQueueItem(toAdd, toRemove));
-		}));
-
-		this._register(this._extensionManagementService.onDidChangeProfile(({ added, removed }) => {
-			if (added.length || removed.length) {
-				if (isCI) {
-					this._logService.info(`AbstractExtensionService.onDidChangeProfile fired`);
-				}
-				this._handleDeltaExtensions(new DeltaExtensionsQueueItem(added, removed));
-			}
-		}));
-
-		this._register(this._extensionManagementService.onDidEnableExtensions(extensions => {
-			if (extensions.length) {
-				if (isCI) {
-					this._logService.info(`AbstractExtensionService.onDidEnableExtensions fired`);
-				}
-				this._handleDeltaExtensions(new DeltaExtensionsQueueItem(extensions, []));
-			}
-		}));
-
-		this._register(this._extensionManagementService.onDidInstallExtensions((result) => {
-			const extensions: IExtension[] = [];
-			const toRemove: string[] = [];
-			for (const { local, operation } of result) {
-				if (local && local.isValid && operation !== InstallOperation.Migrate && this._safeInvokeIsEnabled(local)) {
-					extensions.push(local);
-					if (operation === InstallOperation.Update) {
-						toRemove.push(local.identifier.id);
-					}
-				}
-			}
-			if (extensions.length) {
-				if (isCI) {
-					this._logService.info(`AbstractExtensionService.onDidInstallExtensions fired for ${extensions.map(e => e.identifier.id).join(', ')}`);
-				}
-				this._handleDeltaExtensions(new DeltaExtensionsQueueItem(extensions, toRemove));
-			}
-		}));
-
-		this._register(this._extensionManagementService.onDidUninstallExtension((event) => {
-			if (!event.error) {
-				// an extension has been uninstalled
-				if (isCI) {
-					this._logService.info(`AbstractExtensionService.onDidUninstallExtension fired for ${event.identifier.id}`);
-				}
-				this._handleDeltaExtensions(new DeltaExtensionsQueueItem([], [event.identifier.id]));
-			}
-		}));
-
-		this._register(this._lifecycleService.onWillShutdown(event => {
-			// Tasks that hold an extension lock get to finish before their extension host is stopped.
-			// This is a joiner of its own so that a window that takes long to close says what it is
-			// waiting for. Known gap: the storage of the window closes as soon as the shutdown starts,
-			// so what such a task stores after that, a secret for example, is not saved.
-			event.join(this._extensionHostManagers.drainExtensionLocks(), {
-				id: 'join.drainExtensionLocks',
-				label: nls.localize('drainExtensionLocks', "Waiting for extensions to finish their work"),
-			});
-			if (this._remoteAgentService.getConnection()) {
-				event.join(async () => {
-					// We need to disconnect the management connection before killing the local extension host.
-					// Otherwise, the local extension host might terminate the underlying tunnel before the
-					// management connection has a chance to send its disconnection message.
-					try {
-						await this._remoteAgentService.endConnection();
-						await this._doStopExtensionHosts();
-						this._remoteAgentService.getConnection()?.dispose();
-					} catch {
-						this._logService.warn('Error while disconnecting remote agent');
-					}
-				}, {
-					id: 'join.disconnectRemote',
-					label: nls.localize('disconnectRemote', "Disconnect Remote Agent"),
-					order: WillShutdownJoinerOrder.Last // after others have joined that might depend on a remote connection
-				});
-			} else {
-				event.join(this._doStopExtensionHosts(), {
-					id: 'join.stopExtensionHosts',
-					label: nls.localize('stopExtensionHosts', "Stopping Extension Hosts"),
-				});
-			}
-		}));
+			})
+		);
 	}
 
 	protected _getExtensionHostManagers(kind: ExtensionHostKind): IExtensionHostManager[] {
@@ -276,13 +341,15 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 	private async _deltaExtensions(lock: ExtensionDescriptionRegistryLock, _toAdd: IExtension[], _toRemove: string[] | IExtension[]): Promise<void> {
 		if (isCI) {
-			this._logService.info(`AbstractExtensionService._deltaExtensions: toAdd: [${_toAdd.map(e => e.identifier.id).join(',')}] toRemove: [${_toRemove.map(e => typeof e === 'string' ? e : e.identifier.id).join(',')}]`);
+			this._logService.info(
+				`AbstractExtensionService._deltaExtensions: toAdd: [${_toAdd.map(e => e.identifier.id).join(',')}] toRemove: [${_toRemove.map(e => (typeof e === 'string' ? e : e.identifier.id)).join(',')}]`
+			);
 		}
 		let toRemove: IExtensionDescription[] = [];
 		for (let i = 0, len = _toRemove.length; i < len; i++) {
 			const extensionOrId = _toRemove[i];
-			const extensionId = (typeof extensionOrId === 'string' ? extensionOrId : extensionOrId.identifier.id);
-			const extension = (typeof extensionOrId === 'string' ? null : extensionOrId);
+			const extensionId = typeof extensionOrId === 'string' ? extensionOrId : extensionOrId.identifier.id;
+			const extension = typeof extensionOrId === 'string' ? null : extensionOrId;
 			const extensionDescription = this._registry.getExtensionDescription(extensionId);
 			if (!extensionDescription) {
 				// ignore disabling/uninstalling an extension which is not running
@@ -324,7 +391,11 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		}
 
 		// Update the local registry
-		const result = this._registry.deltaExtensions(lock, toAdd, toRemove.map(e => e.identifier));
+		const result = this._registry.deltaExtensions(
+			lock,
+			toAdd,
+			toRemove.map(e => e.identifier)
+		);
 		this._onDidChangeExtensions.fire({ added: toAdd, removed: toRemove });
 
 		toRemove = toRemove.concat(result.removedDueToLooping);
@@ -332,7 +403,11 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 			this._notificationService.notify({
 				telemetry: NotificationTelemetryId.ExtensionDependencyLoop,
 				severity: Severity.Error,
-				message: nls.localize('looping', "The following extensions contain dependency loops and have been disabled: {0}", result.removedDueToLooping.map(e => `'${e.identifier.value}'`).join(', '))
+				message: nls.localize(
+					'looping',
+					'The following extensions contain dependency loops and have been disabled: {0}',
+					result.removedDueToLooping.map(e => `'${e.identifier.value}'`).join(', ')
+				)
 			});
 		}
 
@@ -343,7 +418,11 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		this._doHandleExtensionPoints((<IExtensionDescription[]>[]).concat(toAdd).concat(toRemove), false);
 
 		// Update the extension host
-		await this._updateExtensionsOnExtHosts(result.versionId, toAdd, toRemove.map(e => e.identifier));
+		await this._updateExtensionsOnExtHosts(
+			result.versionId,
+			toAdd,
+			toRemove.map(e => e.identifier)
+		);
 
 		for (let i = 0; i < toAdd.length; i++) {
 			this._activateAddedExtensionIfNeeded(toAdd[i]);
@@ -352,22 +431,39 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 	private async _updateExtensionsOnExtHosts(versionId: number, toAdd: IExtensionDescription[], toRemove: ExtensionIdentifier[]): Promise<void> {
 		const removedRunningLocation = this._runningLocations.deltaExtensions(toAdd, toRemove);
-		const promises = this._extensionHostManagers.map(
-			extHostManager => this._updateExtensionsOnExtHost(extHostManager, versionId, toAdd, toRemove, removedRunningLocation)
+		const promises = this._extensionHostManagers.map(extHostManager =>
+			this._updateExtensionsOnExtHost(extHostManager, versionId, toAdd, toRemove, removedRunningLocation)
 		);
 		await Promise.all(promises);
 	}
 
-	private async _updateExtensionsOnExtHost(extensionHostManager: IExtensionHostManager, versionId: number, toAdd: IExtensionDescription[], toRemove: ExtensionIdentifier[], removedRunningLocation: ExtensionIdentifierMap<ExtensionRunningLocation | null>): Promise<void> {
+	private async _updateExtensionsOnExtHost(
+		extensionHostManager: IExtensionHostManager,
+		versionId: number,
+		toAdd: IExtensionDescription[],
+		toRemove: ExtensionIdentifier[],
+		removedRunningLocation: ExtensionIdentifierMap<ExtensionRunningLocation | null>
+	): Promise<void> {
 		const myToAdd = this._runningLocations.filterByExtensionHostManager(toAdd, extensionHostManager);
-		const myToRemove = filterExtensionIdentifiers(toRemove, removedRunningLocation, extRunningLocation => extensionHostManager.representsRunningLocation(extRunningLocation));
+		const myToRemove = filterExtensionIdentifiers(toRemove, removedRunningLocation, extRunningLocation =>
+			extensionHostManager.representsRunningLocation(extRunningLocation)
+		);
 		const addActivationEvents = ImplicitActivationEvents.createActivationEventsMap(toAdd);
 		if (isCI) {
 			const printExtIds = (extensions: IExtensionDescription[]) => extensions.map(e => e.identifier.value).join(',');
 			const printIds = (extensions: ExtensionIdentifier[]) => extensions.map(e => e.value).join(',');
-			this._logService.info(`AbstractExtensionService: Calling deltaExtensions: toRemove: [${printIds(toRemove)}], toAdd: [${printExtIds(toAdd)}], myToRemove: [${printIds(myToRemove)}], myToAdd: [${printExtIds(myToAdd)}],`);
+			this._logService.info(
+				`AbstractExtensionService: Calling deltaExtensions: toRemove: [${printIds(toRemove)}], toAdd: [${printExtIds(toAdd)}], myToRemove: [${printIds(myToRemove)}], myToAdd: [${printExtIds(myToAdd)}],`
+			);
 		}
-		await extensionHostManager.deltaExtensions({ versionId, toRemove, toAdd, addActivationEvents, myToRemove, myToAdd: myToAdd.map(extension => extension.identifier) });
+		await extensionHostManager.deltaExtensions({
+			versionId,
+			toRemove,
+			toAdd,
+			addActivationEvents,
+			myToRemove,
+			myToAdd: myToAdd.map(extension => extension.identifier)
+		});
 	}
 
 	public canAddExtension(extension: IExtensionDescription): boolean {
@@ -380,7 +476,9 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		if (existing) {
 			// This extension is already known (most likely at a different version)
 			// so it cannot be added again unless it is removed first
-			const isBeingRemoved = extensionsBeingRemoved.some((extensionDescription) => ExtensionIdentifier.equals(extension.identifier, extensionDescription.identifier));
+			const isBeingRemoved = extensionsBeingRemoved.some(extensionDescription =>
+				ExtensionIdentifier.equals(extension.identifier, extensionDescription.identifier)
+			);
 			if (!isBeingRemoved) {
 				return false;
 			}
@@ -388,7 +486,13 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 		const extensionKinds = this._runningLocations.readExtensionKinds(extension);
 		const isRemote = extension.extensionLocation.scheme === Schemas.vscodeRemote;
-		const extensionHostKind = this._extensionHostKindPicker.pickExtensionHostKind(extension.identifier, extensionKinds, !isRemote, isRemote, ExtensionRunningPreference.None);
+		const extensionHostKind = this._extensionHostKindPicker.pickExtensionHostKind(
+			extension.identifier,
+			extensionKinds,
+			!isRemote,
+			isRemote,
+			ExtensionRunningPreference.None
+		);
 		if (extensionHostKind === null) {
 			return false;
 		}
@@ -444,8 +548,9 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 				logService: this._logService,
 				folders: workspace.folders.map(folder => folder.uri),
 				forceUsingSearch: forceUsingSearch,
-				exists: (uri) => this._fileService.exists(uri),
-				checkExists: (folders, includes, token) => this._instantiationService.invokeFunction((accessor) => checkGlobFileExists(accessor, folders, includes, token))
+				exists: uri => this._fileService.exists(uri),
+				checkExists: (folders, includes, token) =>
+					this._instantiationService.invokeFunction(accessor => checkGlobFileExists(accessor, folders, includes, token))
 			};
 
 			const result = await checkActivateWorkspaceContainsExtension(host, extensionDescription);
@@ -456,7 +561,13 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 		if (shouldActivateReason) {
 			await Promise.all(
-				this._extensionHostManagers.map(extHostManager => extHostManager.activate(extensionDescription.identifier, { startup: false, extensionId: extensionDescription.identifier, activationEvent: shouldActivateReason }))
+				this._extensionHostManagers.map(extHostManager =>
+					extHostManager.activate(extensionDescription.identifier, {
+						startup: false,
+						extensionId: extensionDescription.identifier,
+						activationEvent: shouldActivateReason
+					})
+				)
 			);
 		}
 	}
@@ -510,9 +621,9 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 		// Replay deferred activation events on remote hosts
 		for (const activationEvent of this._pendingRemoteActivationEvents) {
-			const result = Promise.all(
-				remoteExtensionHosts.map(extHostManager => extHostManager.activateByEvent(activationEvent, ActivationKind.Normal))
-			).then(() => { });
+			const result = Promise.all(remoteExtensionHosts.map(extHostManager => extHostManager.activateByEvent(activationEvent, ActivationKind.Normal))).then(
+				() => {}
+			);
 			this._onWillActivateByEvent.fire({
 				event: activationEvent,
 				activation: result,
@@ -523,22 +634,40 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		this._pendingRemoteActivationEvents.clear();
 	}
 
-	private async _resolveAndProcessExtensions(lock: ExtensionDescriptionRegistryLock,): Promise<void> {
+	private async _resolveAndProcessExtensions(lock: ExtensionDescriptionRegistryLock): Promise<void> {
 		let resolverExtensions: IExtensionDescription[] = [];
 		let localExtensions: IExtensionDescription[] = [];
 		let remoteExtensions: IExtensionDescription[] = [];
 
 		for await (const extensions of this._resolveExtensions()) {
 			if (extensions instanceof ResolverExtensions) {
-				resolverExtensions = checkEnabledAndProposedAPI(this._logService, this._extensionEnablementService, this._extensionsProposedApi, extensions.extensions, false);
+				resolverExtensions = checkEnabledAndProposedAPI(
+					this._logService,
+					this._extensionEnablementService,
+					this._extensionsProposedApi,
+					extensions.extensions,
+					false
+				);
 				this._registry.deltaExtensions(lock, resolverExtensions, []);
 				this._doHandleExtensionPoints(resolverExtensions, true);
 			}
 			if (extensions instanceof LocalExtensions) {
-				localExtensions = checkEnabledAndProposedAPI(this._logService, this._extensionEnablementService, this._extensionsProposedApi, extensions.extensions, false);
+				localExtensions = checkEnabledAndProposedAPI(
+					this._logService,
+					this._extensionEnablementService,
+					this._extensionsProposedApi,
+					extensions.extensions,
+					false
+				);
 			}
 			if (extensions instanceof RemoteExtensions) {
-				remoteExtensions = checkEnabledAndProposedAPI(this._logService, this._extensionEnablementService, this._extensionsProposedApi, extensions.extensions, false);
+				remoteExtensions = checkEnabledAndProposedAPI(
+					this._logService,
+					this._extensionEnablementService,
+					this._extensionsProposedApi,
+					extensions.extensions,
+					false
+				);
 			}
 		}
 
@@ -549,8 +678,12 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		this._startExtensionHostsIfNecessary(true, []);
 
 		// Some remote extensions could run locally in the web worker, so store them
-		const remoteExtensionsThatNeedToRunLocally = (this._allowRemoteExtensionsInLocalWebWorker ? this._runningLocations.filterByExtensionHostKind(remoteExtensions, ExtensionHostKind.LocalWebWorker) : []);
-		const localProcessExtensions = (this._hasLocalProcess ? this._runningLocations.filterByExtensionHostKind(localExtensions, ExtensionHostKind.LocalProcess) : []);
+		const remoteExtensionsThatNeedToRunLocally = this._allowRemoteExtensionsInLocalWebWorker
+			? this._runningLocations.filterByExtensionHostKind(remoteExtensions, ExtensionHostKind.LocalWebWorker)
+			: [];
+		const localProcessExtensions = this._hasLocalProcess
+			? this._runningLocations.filterByExtensionHostKind(localExtensions, ExtensionHostKind.LocalProcess)
+			: [];
 		const localWebWorkerExtensions = this._runningLocations.filterByExtensionHostKind(localExtensions, ExtensionHostKind.LocalWebWorker);
 		remoteExtensions = this._runningLocations.filterByExtensionHostKind(remoteExtensions, ExtensionHostKind.Remote);
 
@@ -566,12 +699,30 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 		if (resolverExtensions.length) {
 			// Add extensions that are not registered as resolvers but are in the final resolved set
-			toAdd = allExtensions.filter(extension => !resolverExtensions.some(e => ExtensionIdentifier.equals(e.identifier, extension.identifier) && e.extensionLocation.toString() === extension.extensionLocation.toString()));
+			toAdd = allExtensions.filter(
+				extension =>
+					!resolverExtensions.some(
+						e =>
+							ExtensionIdentifier.equals(e.identifier, extension.identifier) &&
+							e.extensionLocation.toString() === extension.extensionLocation.toString()
+					)
+			);
 			// Remove extensions that are registered as resolvers but are not in the final resolved set
 			if (allExtensions.length < toAdd.length + resolverExtensions.length) {
-				const toRemove = resolverExtensions.filter(registered => !allExtensions.some(e => ExtensionIdentifier.equals(e.identifier, registered.identifier) && e.extensionLocation.toString() === registered.extensionLocation.toString()));
+				const toRemove = resolverExtensions.filter(
+					registered =>
+						!allExtensions.some(
+							e =>
+								ExtensionIdentifier.equals(e.identifier, registered.identifier) &&
+								e.extensionLocation.toString() === registered.extensionLocation.toString()
+						)
+				);
 				if (toRemove.length) {
-					this._registry.deltaExtensions(lock, [], toRemove.map(e => e.identifier));
+					this._registry.deltaExtensions(
+						lock,
+						[],
+						toRemove.map(e => e.identifier)
+					);
 					this._doHandleExtensionPoints(toRemove, true);
 				}
 			}
@@ -582,7 +733,11 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 			this._notificationService.notify({
 				telemetry: NotificationTelemetryId.ExtensionDependencyLoop,
 				severity: Severity.Error,
-				message: nls.localize('looping', "The following extensions contain dependency loops and have been disabled: {0}", result.removedDueToLooping.map(e => `'${e.identifier.value}'`).join(', '))
+				message: nls.localize(
+					'looping',
+					'The following extensions contain dependency loops and have been disabled: {0}',
+					result.removedDueToLooping.map(e => `'${e.identifier.value}'`).join(', ')
+				)
 			});
 		}
 
@@ -596,12 +751,15 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 		const extensionHostManager = this.findTestExtensionHost(this._environmentService.extensionTestsLocationURI);
 		if (!extensionHostManager) {
-			const msg = nls.localize('extensionTestError', "No extension host found that can launch the test runner at {0}.", this._environmentService.extensionTestsLocationURI.toString());
+			const msg = nls.localize(
+				'extensionTestError',
+				'No extension host found that can launch the test runner at {0}.',
+				this._environmentService.extensionTestsLocationURI.toString()
+			);
 			console.error(msg);
 			this._notificationService.error(msg);
 			return;
 		}
-
 
 		let exitCode: number;
 		try {
@@ -614,7 +772,7 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 				this._logService.error(`Extension host test runner error`, err);
 			}
 			console.error(err);
-			exitCode = 1 /* ERROR */;
+			exitCode = 1; /* ERROR */
 		}
 
 		this._onExtensionHostExit(exitCode);
@@ -713,7 +871,6 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 	}
 
 	protected async _resolveAuthorityOnExtensionHosts(kind: ExtensionHostKind, remoteAuthority: string): Promise<ResolverResult> {
-
 		const extensionHosts = this._getExtensionHostManagers(kind);
 		if (extensionHosts.length === 0) {
 			// no local process extension hosts
@@ -732,8 +889,8 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 				bestErrorResult = result;
 				continue;
 			}
-			const bestErrorIsUnknown = (bestErrorResult.error.code === RemoteAuthorityResolverErrorCode.Unknown);
-			const errorIsUnknown = (result.error.code === RemoteAuthorityResolverErrorCode.Unknown);
+			const bestErrorIsUnknown = bestErrorResult.error.code === RemoteAuthorityResolverErrorCode.Unknown;
+			const errorIsUnknown = result.error.code === RemoteAuthorityResolverErrorCode.Unknown;
 			if (bestErrorIsUnknown && !errorIsUnknown) {
 				bestErrorResult = result;
 			}
@@ -789,13 +946,15 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 						vetoReasons.add(reason);
 					}
 				} else {
-					value.then(value => {
-						if (value) {
-							vetoReasons.add(reason);
-						}
-					}).catch(error => {
-						vetoReasons.add(nls.localize('extensionStopVetoError', "{0} (Error: {1})", reason, toErrorMessage(error)));
-					});
+					value
+						.then(value => {
+							if (value) {
+								vetoReasons.add(reason);
+							}
+						})
+						.catch(error => {
+							vetoReasons.add(nls.localize('extensionStopVetoError', '{0} (Error: {1})', reason, toErrorMessage(error)));
+						});
 				}
 			}
 		});
@@ -811,18 +970,15 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 				const { confirmed } = await this._dialogService.confirm({
 					type: Severity.Warning,
-					message: nls.localize('extensionStopVetoMessage', "Please confirm restart of extensions."),
-					detail: vetoReasonsArray.length === 1 ?
-						vetoReasonsArray[0] :
-						vetoReasonsArray.join('\n -'),
-					primaryButton: nls.localize('proceedAnyways', "Restart Anyway")
+					message: nls.localize('extensionStopVetoMessage', 'Please confirm restart of extensions.'),
+					detail: vetoReasonsArray.length === 1 ? vetoReasonsArray[0] : vetoReasonsArray.join('\n -'),
+					primaryButton: nls.localize('proceedAnyways', 'Restart Anyway')
 				});
 
 				if (confirmed) {
 					return true;
 				}
 			}
-
 		}
 
 		return !veto;
@@ -850,7 +1006,11 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		}
 	}
 
-	private _createExtensionHostManager(runningLocation: ExtensionRunningLocation, isInitialStart: boolean, initialActivationEvents: string[]): null | [IExtensionHostManager, DisposableStore] {
+	private _createExtensionHostManager(
+		runningLocation: ExtensionRunningLocation,
+		isInitialStart: boolean,
+		initialActivationEvents: string[]
+	): null | [IExtensionHostManager, DisposableStore] {
 		const extensionHost = this._extensionHostFactory.createExtensionHost(this._runningLocations, runningLocation, isInitialStart);
 		if (!extensionHost) {
 			return null;
@@ -859,16 +1019,20 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		const processManager: IExtensionHostManager = this._doCreateExtensionHostManager(extensionHost, initialActivationEvents);
 		const disposableStore = new DisposableStore();
 		disposableStore.add(processManager.onDidExit(([code, signal]) => this._onExtensionHostCrashOrExit(processManager, code, signal)));
-		disposableStore.add(processManager.onDidChangeResponsiveState((responsiveState) => {
-			this._logService.info(`Extension host (${processManager.friendyName}) is ${responsiveState === ResponsiveState.Responsive ? 'responsive' : 'unresponsive'}.`);
-			this._onDidChangeResponsiveChange.fire({
-				extensionHostKind: processManager.kind,
-				isResponsive: responsiveState === ResponsiveState.Responsive,
-				getInspectListener: (tryEnableInspector: boolean) => {
-					return processManager.getInspectPort(tryEnableInspector);
-				}
-			});
-		}));
+		disposableStore.add(
+			processManager.onDidChangeResponsiveState(responsiveState => {
+				this._logService.info(
+					`Extension host (${processManager.friendyName}) is ${responsiveState === ResponsiveState.Responsive ? 'responsive' : 'unresponsive'}.`
+				);
+				this._onDidChangeResponsiveChange.fire({
+					extensionHostKind: processManager.kind,
+					isResponsive: responsiveState === ResponsiveState.Responsive,
+					getInspectListener: (tryEnableInspector: boolean) => {
+						return processManager.getInspectPort(tryEnableInspector);
+					}
+				});
+			})
+		);
 		return [processManager, disposableStore];
 	}
 
@@ -881,7 +1045,6 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 	}
 
 	private _onExtensionHostCrashOrExit(extensionHost: IExtensionHostManager, code: number, signal: string | null): void {
-
 		// Unexpected termination
 		const isExtensionDevHost = parseExtensionDevOptions(this._environmentService).isExtensionDevHost;
 		if (!isExtensionDevHost) {
@@ -909,13 +1072,10 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 			const timeoutHandle = setTimeout(() => {
 				reject(new Error('getExtensionHostExitInfo timed out'));
 			}, 2000);
-			this._remoteAgentService.getExtensionHostExitInfo(reconnectionToken).then(
-				(r) => {
-					clearTimeout(timeoutHandle);
-					resolve(r);
-				},
-				reject
-			);
+			this._remoteAgentService.getExtensionHostExitInfo(reconnectionToken).then(r => {
+				clearTimeout(timeoutHandle);
+				resolve(r);
+			}, reject);
 		});
 	}
 
@@ -931,17 +1091,25 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 
 			if (this._remoteCrashTracker.shouldAutomaticallyRestart()) {
 				this._logService.info(`Automatically restarting the remote extension host.`);
-				this._notificationService.status(nls.localize('extensionService.autoRestart', "The remote extension host terminated unexpectedly. Restarting..."), { hideAfter: 5000 });
+				this._notificationService.status(
+					nls.localize('extensionService.autoRestart', 'The remote extension host terminated unexpectedly. Restarting...'),
+					{ hideAfter: 5000 }
+				);
 				this._startExtensionHostsIfNecessary(false, Array.from(this._allRequestedActivateEvents.keys()));
 			} else {
-				this._notificationService.prompt(Severity.Error, nls.localize('extensionService.crash', "Remote Extension host terminated unexpectedly 3 times within the last 5 minutes."),
-					[{
-						telemetryId: NotificationActionTelemetryId.RestartExtensionHost,
-						label: nls.localize('restart', "Restart Remote Extension Host"),
-						run: () => {
-							this._startExtensionHostsIfNecessary(false, Array.from(this._allRequestedActivateEvents.keys()));
+				this._notificationService.prompt(
+					Severity.Error,
+					nls.localize('extensionService.crash', 'Remote Extension host terminated unexpectedly 3 times within the last 5 minutes.'),
+					[
+						{
+							telemetryId: NotificationActionTelemetryId.RestartExtensionHost,
+							label: nls.localize('restart', 'Restart Remote Extension Host'),
+							run: () => {
+								this._startExtensionHostsIfNecessary(false, Array.from(this._allRequestedActivateEvents.keys()));
+							}
 						}
-					}], { telemetry: NotificationTelemetryId.RemoteExtensionHostCrashRepeated }
+					],
+					{ telemetry: NotificationTelemetryId.RemoteExtensionHostCrashRepeated }
 				);
 			}
 		} catch (err) {
@@ -950,7 +1118,6 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 	}
 
 	protected _logExtensionHostCrash(extensionHost: IExtensionHostManager): void {
-
 		const activatedExtensions: ExtensionIdentifier[] = [];
 		for (const extensionStatus of this._extensionStatus.values()) {
 			if (extensionStatus.activationStarted && extensionHost.containsExtension(extensionStatus.id)) {
@@ -959,7 +1126,9 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		}
 
 		if (activatedExtensions.length > 0) {
-			this._logService.error(`Extension host (${extensionHost.friendyName}) terminated unexpectedly. The following extensions were running: ${activatedExtensions.map(id => id.value).join(', ')}`);
+			this._logService.error(
+				`Extension host (${extensionHost.friendyName}) terminated unexpectedly. The following extensions were running: ${activatedExtensions.map(id => id.value).join(', ')}`
+			);
 		} else {
 			this._logService.error(`Extension host (${extensionHost.friendyName}) terminated unexpectedly. No extensions were activated.`);
 		}
@@ -989,7 +1158,11 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		for (const extHostManager of this._extensionHostManagers) {
 			if (extHostManager.startup !== ExtensionHostStartup.EagerAutoStart) {
 				const extensions = this._runningLocations.filterByExtensionHostManager(snapshot.extensions, extHostManager);
-				extHostManager.start(snapshot.versionId, snapshot.extensions, extensions.map(extension => extension.identifier));
+				extHostManager.start(
+					snapshot.versionId,
+					snapshot.extensions,
+					extensions.map(extension => extension.identifier)
+				);
 			}
 		}
 	}
@@ -1040,18 +1213,15 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 			// Defer activation for remote hosts that are not yet ready to avoid
 			// blocking (e.g. during remote authority resolution).
 			managers = this._extensionHostManagers.filter(
-				extHostManager => extHostManager.kind === ExtensionHostKind.LocalProcess
-					|| extHostManager.kind === ExtensionHostKind.LocalWebWorker
-					|| extHostManager.isReady
+				extHostManager =>
+					extHostManager.kind === ExtensionHostKind.LocalProcess || extHostManager.kind === ExtensionHostKind.LocalWebWorker || extHostManager.isReady
 			);
 			this._pendingRemoteActivationEvents.add(activationEvent);
 		} else {
 			managers = [...this._extensionHostManagers];
 		}
 
-		const result = Promise.all(
-			managers.map(extHostManager => extHostManager.activateByEvent(activationEvent, activationKind))
-		).then(() => { });
+		const result = Promise.all(managers.map(extHostManager => extHostManager.activateByEvent(activationEvent, activationKind))).then(() => {});
 		this._onWillActivateByEvent.fire({
 			event: activationEvent,
 			activation: result,
@@ -1093,7 +1263,9 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		});
 	}
 
-	public readExtensionPointContributions<T extends IExtensionContributions[keyof IExtensionContributions]>(extPoint: IExtensionPoint<T>): Promise<ExtensionPointContribution<T>[]> {
+	public readExtensionPointContributions<T extends IExtensionContributions[keyof IExtensionContributions]>(
+		extPoint: IExtensionPoint<T>
+	): Promise<ExtensionPointContribution<T>[]> {
 		return this._installedExtensionsReady.wait().then(() => {
 			const availableExtensions = this._registry.getAllExtensionDescriptions();
 
@@ -1120,7 +1292,7 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 					activationStarted: extensionStatus?.activationStarted ?? false,
 					activationTimes: extensionStatus?.activationTimes ?? undefined,
 					runtimeErrors: extensionStatus?.runtimeErrors ?? [],
-					runningLocation: this._runningLocations.getRunningLocation(extension.identifier),
+					runningLocation: this._runningLocations.getRunningLocation(extension.identifier)
 				};
 			}
 		}
@@ -1142,8 +1314,7 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 	}
 
 	public async setRemoteEnvironment(env: { [key: string]: string | null }): Promise<void> {
-		await this._extensionHostManagers
-			.map(manager => manager.setRemoteEnvironment(env));
+		await this._extensionHostManagers.map(manager => manager.setRemoteEnvironment(env));
 	}
 
 	//#endregion
@@ -1220,7 +1391,11 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 				owner: 'alexdima';
 				comment: 'A validation message for an extension';
 				type: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Severity of problem.' };
-				extensionId: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The identifier of the extension that has a problem.' };
+				extensionId: {
+					classification: 'SystemMetaData';
+					purpose: 'PerformanceAndHealth';
+					comment: 'The identifier of the extension that has a problem.';
+				};
 				extensionPointId: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The extension point that has a problem.' };
 				message: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The message of the problem.' };
 			};
@@ -1231,12 +1406,19 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 				message: string;
 			};
 			this._telemetryService.publicLog2<ExtensionsMessageEvent, ExtensionsMessageClassification>('extensionsMessage', {
-				type, extensionId: extensionId.value, extensionPointId, message
+				type,
+				extensionId: extensionId.value,
+				extensionPointId,
+				message
 			});
 		}
 	}
 
-	private static _handleExtensionPoint<T extends IExtensionContributions[keyof IExtensionContributions]>(extensionPoint: ExtensionPoint<T>, availableExtensions: IExtensionDescription[], messageHandler: (msg: IMessage) => void): void {
+	private static _handleExtensionPoint<T extends IExtensionContributions[keyof IExtensionContributions]>(
+		extensionPoint: ExtensionPoint<T>,
+		availableExtensions: IExtensionDescription[],
+		messageHandler: (msg: IMessage) => void
+	): void {
 		const users: IExtensionPointUser<T>[] = [];
 		for (const desc of availableExtensions) {
 			if (desc.contributes && hasOwnProperty.call(desc.contributes, extensionPoint.name)) {
@@ -1260,7 +1442,13 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 			_onWillActivateExtension: (extensionId: ExtensionIdentifier): void => {
 				return this._onWillActivateExtension(extensionId, extensionHost.runningLocation);
 			},
-			_onDidActivateExtension: (extensionId: ExtensionIdentifier, codeLoadingTime: number, activateCallTime: number, activateResolvedTime: number, activationReason: ExtensionActivationReason): void => {
+			_onDidActivateExtension: (
+				extensionId: ExtensionIdentifier,
+				codeLoadingTime: number,
+				activateCallTime: number,
+				activateResolvedTime: number,
+				activationReason: ExtensionActivationReason
+			): void => {
 				return this._onDidActivateExtension(extensionId, codeLoadingTime, activateCallTime, activateResolvedTime, activationReason);
 			},
 			_onDidActivateExtensionError: (extensionId: ExtensionIdentifier, error: Error): void => {
@@ -1273,9 +1461,7 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 	}
 
 	public async _activateById(extensionId: ExtensionIdentifier, reason: ExtensionActivationReason): Promise<void> {
-		const results = await Promise.all(
-			this._extensionHostManagers.map(manager => manager.activate(extensionId, reason))
-		);
+		const results = await Promise.all(this._extensionHostManagers.map(manager => manager.activate(extensionId, reason)));
 		const activated = results.some(e => e);
 		if (!activated) {
 			throw new Error(`Unknown extension ${extensionId.value}`);
@@ -1288,7 +1474,13 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 		extensionStatus.onWillActivate();
 	}
 
-	private _onDidActivateExtension(extensionId: ExtensionIdentifier, codeLoadingTime: number, activateCallTime: number, activateResolvedTime: number, activationReason: ExtensionActivationReason): void {
+	private _onDidActivateExtension(
+		extensionId: ExtensionIdentifier,
+		codeLoadingTime: number,
+		activateCallTime: number,
+		activateResolvedTime: number,
+		activationReason: ExtensionActivationReason
+	): void {
 		const extensionStatus = this._getOrCreateExtensionStatus(extensionId);
 		extensionStatus.setActivationTimes(new ActivationTimes(codeLoadingTime, activateCallTime, activateResolvedTime, activationReason));
 		this._onDidChangeExtensionsStatus.fire([extensionId]);
@@ -1325,7 +1517,6 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
 }
 
 class ExtensionHostCollection extends Disposable {
-
 	private _extensionHostManagers: ExtensionHostManagerData[] = [];
 
 	public override dispose() {
@@ -1411,7 +1602,7 @@ class ExtensionHostManagerData {
 	constructor(
 		public readonly extensionHost: IExtensionHostManager,
 		public readonly disposableStore: DisposableStore
-	) { }
+	) {}
 
 	public dispose(): void {
 		this.disposableStore.dispose();
@@ -1420,34 +1611,32 @@ class ExtensionHostManagerData {
 }
 
 export class ResolverExtensions {
-	constructor(
-		public readonly extensions: IExtensionDescription[],
-	) { }
+	constructor(public readonly extensions: IExtensionDescription[]) {}
 }
 
 export class LocalExtensions {
-	constructor(
-		public readonly extensions: IExtensionDescription[],
-	) { }
+	constructor(public readonly extensions: IExtensionDescription[]) {}
 }
 
 export class RemoteExtensions {
-	constructor(
-		public readonly extensions: IExtensionDescription[],
-	) { }
+	constructor(public readonly extensions: IExtensionDescription[]) {}
 }
 
 export type ResolvedExtensions = ResolverExtensions | LocalExtensions | RemoteExtensions;
 
 export interface IExtensionHostFactory {
-	createExtensionHost(runningLocations: ExtensionRunningLocationTracker, runningLocation: ExtensionRunningLocation, isInitialStart: boolean): IExtensionHost | null;
+	createExtensionHost(
+		runningLocations: ExtensionRunningLocationTracker,
+		runningLocation: ExtensionRunningLocation,
+		isInitialStart: boolean
+	): IExtensionHost | null;
 }
 
 class DeltaExtensionsQueueItem {
 	constructor(
 		public readonly toAdd: IExtension[],
 		public readonly toRemove: string[] | IExtension[]
-	) { }
+	) {}
 }
 
 export function isResolverExtension(extension: IExtensionDescription): boolean {
@@ -1458,7 +1647,13 @@ export function isResolverExtension(extension: IExtensionDescription): boolean {
  * @argument extensions The extensions to be checked.
  * @argument ignoreWorkspaceTrust Do not take workspace trust into account.
  */
-export function checkEnabledAndProposedAPI(logService: ILogService, extensionEnablementService: IWorkbenchExtensionEnablementService, extensionsProposedApi: ExtensionsProposedApi, extensions: IExtensionDescription[], ignoreWorkspaceTrust: boolean): IExtensionDescription[] {
+export function checkEnabledAndProposedAPI(
+	logService: ILogService,
+	extensionEnablementService: IWorkbenchExtensionEnablementService,
+	extensionsProposedApi: ExtensionsProposedApi,
+	extensions: IExtensionDescription[],
+	ignoreWorkspaceTrust: boolean
+): IExtensionDescription[] {
 	// enable or disable proposed API per extension
 	extensionsProposedApi.updateEnabledApiProposals(extensions);
 
@@ -1470,8 +1665,15 @@ export function checkEnabledAndProposedAPI(logService: ILogService, extensionEna
  * Return the subset of extensions that are enabled.
  * @argument ignoreWorkspaceTrust Do not take workspace trust into account.
  */
-export function filterEnabledExtensions(logService: ILogService, extensionEnablementService: IWorkbenchExtensionEnablementService, extensions: IExtensionDescription[], ignoreWorkspaceTrust: boolean): IExtensionDescription[] {
-	const enabledExtensions: IExtensionDescription[] = [], extensionsToCheck: IExtensionDescription[] = [], mappedExtensions: IExtension[] = [];
+export function filterEnabledExtensions(
+	logService: ILogService,
+	extensionEnablementService: IWorkbenchExtensionEnablementService,
+	extensions: IExtensionDescription[],
+	ignoreWorkspaceTrust: boolean
+): IExtensionDescription[] {
+	const enabledExtensions: IExtensionDescription[] = [],
+		extensionsToCheck: IExtensionDescription[] = [],
+		mappedExtensions: IExtension[] = [];
 	for (const extension of extensions) {
 		if (extension.isUnderDevelopment) {
 			// Never disable extensions under development
@@ -1500,7 +1702,12 @@ export function filterEnabledExtensions(logService: ILogService, extensionEnable
  * @argument extension The extension to be checked.
  * @argument ignoreWorkspaceTrust Do not take workspace trust into account.
  */
-export function extensionIsEnabled(logService: ILogService, extensionEnablementService: IWorkbenchExtensionEnablementService, extension: IExtensionDescription, ignoreWorkspaceTrust: boolean): boolean {
+export function extensionIsEnabled(
+	logService: ILogService,
+	extensionEnablementService: IWorkbenchExtensionEnablementService,
+	extension: IExtensionDescription,
+	ignoreWorkspaceTrust: boolean
+): boolean {
 	return filterEnabledExtensions(logService, extensionEnablementService, [extension], ignoreWorkspaceTrust).includes(extension);
 }
 
@@ -1514,7 +1721,6 @@ function includes(extensions: IExtensionDescription[], identifier: ExtensionIden
 }
 
 export class ExtensionStatus {
-
 	private readonly _messages: IMessage[] = [];
 	public get messages(): IMessage[] {
 		return this._messages;
@@ -1535,9 +1741,7 @@ export class ExtensionStatus {
 		return this._activationStarted;
 	}
 
-	constructor(
-		public readonly id: ExtensionIdentifier,
-	) { }
+	constructor(public readonly id: ExtensionIdentifier) {}
 
 	public clearRuntimeStatus(): void {
 		this._activationStarted = false;
@@ -1567,7 +1771,6 @@ interface IExtensionHostCrashInfo {
 }
 
 export class ExtensionHostCrashTracker {
-
 	private static _TIME_LIMIT = 5 * 60 * 1000; // 5 minutes
 	private static _CRASH_LIMIT = 3;
 
@@ -1587,7 +1790,7 @@ export class ExtensionHostCrashTracker {
 
 	public shouldAutomaticallyRestart(): boolean {
 		this._removeOldCrashes();
-		return (this._recentCrashes.length < ExtensionHostCrashTracker._CRASH_LIMIT);
+		return this._recentCrashes.length < ExtensionHostCrashTracker._CRASH_LIMIT;
 	}
 }
 
@@ -1602,7 +1805,6 @@ export class ImplicitActivationAwareReader implements IActivationEventsReader {
 }
 
 class ActivationFeatureMarkdowneRenderer extends Disposable implements IExtensionFeatureMarkdownRenderer {
-
 	readonly type = 'markdown';
 
 	shouldRender(manifest: IExtensionManifest): boolean {
@@ -1619,16 +1821,16 @@ class ActivationFeatureMarkdowneRenderer extends Disposable implements IExtensio
 		}
 		return {
 			data,
-			dispose: () => { }
+			dispose: () => {}
 		};
 	}
 }
 
 Registry.as<IExtensionFeaturesRegistry>(ExtensionFeaturesExtensions.ExtensionFeaturesRegistry).registerExtensionFeature({
 	id: 'activationEvents',
-	label: nls.localize('activation', "Activation Events"),
+	label: nls.localize('activation', 'Activation Events'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(ActivationFeatureMarkdowneRenderer),
+	renderer: new SyncDescriptor(ActivationFeatureMarkdowneRenderer)
 });

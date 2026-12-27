@@ -24,7 +24,7 @@ function createLocalPromptPath(path: string, name: string): ILocalPromptPath {
 		uri: URI.file(path),
 		name,
 		storage: PromptsStorage.local,
-		type: PromptsType.instructions,
+		type: PromptsType.instructions
 	};
 }
 
@@ -56,7 +56,7 @@ suite('PromptsDebugContribution', () => {
 		instaService.stub(IChatAgentService, { onWillInvokeAgent: willInvokeAgentEmitter.event } as Partial<IChatAgentService>);
 		instaService.stub(IChatService, { onDidDisposeSession: disposables.add(new Emitter()).event } as Partial<IChatService>);
 		promptsService = {
-			getDiscoveryInfo: async type => emptyDiscoveryInfo(type),
+			getDiscoveryInfo: async type => emptyDiscoveryInfo(type)
 		};
 		instaService.stub(IPromptsService, promptsService);
 	});
@@ -70,13 +70,21 @@ suite('PromptsDebugContribution', () => {
 		promptsService.getDiscoveryInfo = async type => ({
 			type,
 			durationInMillis: 7,
-			files: type === PromptsType.instructions ? [{
-				status: 'loaded' as const,
-				promptPath: createLocalPromptPath('/workspace/.github/instructions/test.instructions.md', 'test.instructions.md'),
-			}] : [],
+			files:
+				type === PromptsType.instructions
+					? [
+							{
+								status: 'loaded' as const,
+								promptPath: createLocalPromptPath('/workspace/.github/instructions/test.instructions.md', 'test.instructions.md')
+							}
+						]
+					: []
 		});
 
-		willInvokeAgentEmitter.fire({ agentId: 'test-agent', request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request'] });
+		willInvokeAgentEmitter.fire({
+			agentId: 'test-agent',
+			request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request']
+		});
 		await flushAsyncLogging();
 
 		assert.strictEqual(firedEvents.length, 5);
@@ -98,18 +106,25 @@ suite('PromptsDebugContribution', () => {
 		const discoveryInfo: IPromptDiscoveryInfo = {
 			type: PromptsType.instructions,
 			durationInMillis: 11,
-			files: [{
-				status: 'loaded' as const,
-				promptPath: createLocalPromptPath('/workspace/.github/instructions/test.instructions.md', 'test.instructions.md'),
-			}],
-			sourceFolders: [{
-				uri: URI.file('/workspace/.github/instructions'),
-				storage: PromptsStorage.local,
-			}],
+			files: [
+				{
+					status: 'loaded' as const,
+					promptPath: createLocalPromptPath('/workspace/.github/instructions/test.instructions.md', 'test.instructions.md')
+				}
+			],
+			sourceFolders: [
+				{
+					uri: URI.file('/workspace/.github/instructions'),
+					storage: PromptsStorage.local
+				}
+			]
 		};
 
-		promptsService.getDiscoveryInfo = async type => type === PromptsType.instructions ? discoveryInfo : emptyDiscoveryInfo(type);
-		willInvokeAgentEmitter.fire({ agentId: 'test-agent', request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request'] });
+		promptsService.getDiscoveryInfo = async type => (type === PromptsType.instructions ? discoveryInfo : emptyDiscoveryInfo(type));
+		willInvokeAgentEmitter.fire({
+			agentId: 'test-agent',
+			request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request']
+		});
 		await flushAsyncLogging();
 
 		const instructionsEvent = firedEvents.find((e): e is IChatDebugGenericEvent => isGenericEvent(e) && e.name === 'Instructions Discovery');
@@ -144,11 +159,17 @@ suite('PromptsDebugContribution', () => {
 		disposables.add(chatDebugService.onDidAddEvent(e => firedEvents.push(e)));
 
 		promptsService.getDiscoveryInfo = async type => emptyDiscoveryInfo(type);
-		willInvokeAgentEmitter.fire({ agentId: 'test-agent', request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request'] });
+		willInvokeAgentEmitter.fire({
+			agentId: 'test-agent',
+			request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request']
+		});
 		await flushAsyncLogging();
 
 		assert.strictEqual(firedEvents.length, 5);
-		assert.ok(firedEvents.every(e => e.id !== undefined), 'Events with discovery info should have an id');
+		assert.ok(
+			firedEvents.every(e => e.id !== undefined),
+			'Events with discovery info should have an id'
+		);
 	});
 
 	test('should handle discoveryInfo with skipped files', async () => {
@@ -163,18 +184,21 @@ suite('PromptsDebugContribution', () => {
 			files: [
 				{
 					status: 'loaded' as const,
-					promptPath: createLocalPromptPath('/workspace/.github/instructions/loaded.instructions.md', 'loaded.instructions.md'),
+					promptPath: createLocalPromptPath('/workspace/.github/instructions/loaded.instructions.md', 'loaded.instructions.md')
 				},
 				{
 					status: 'skipped' as const,
 					promptPath: createLocalPromptPath('/workspace/.github/instructions/skipped.instructions.md', 'skipped.instructions.md'),
-					skipReason: 'disabled',
-				},
-			],
+					skipReason: 'disabled'
+				}
+			]
 		};
 
-		promptsService.getDiscoveryInfo = async type => type === PromptsType.instructions ? discoveryInfo : emptyDiscoveryInfo(type);
-		willInvokeAgentEmitter.fire({ agentId: 'test-agent', request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request'] });
+		promptsService.getDiscoveryInfo = async type => (type === PromptsType.instructions ? discoveryInfo : emptyDiscoveryInfo(type));
+		willInvokeAgentEmitter.fire({
+			agentId: 'test-agent',
+			request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request']
+		});
 		await flushAsyncLogging();
 
 		const eventId = firedEvents.find((e): e is IChatDebugGenericEvent => isGenericEvent(e) && e.name === 'Instructions Discovery')!.id!;
@@ -195,7 +219,10 @@ suite('PromptsDebugContribution', () => {
 		disposables.add(chatDebugService.onDidAddEvent(e => firedEvents.push(e)));
 
 		promptsService.getDiscoveryInfo = async type => emptyDiscoveryInfo(type);
-		willInvokeAgentEmitter.fire({ agentId: 'test-agent', request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request'] });
+		willInvokeAgentEmitter.fire({
+			agentId: 'test-agent',
+			request: { sessionResource: LocalChatSessionUri.forSession('session-1') } as IChatAgentInvocationEvent['request']
+		});
 		await flushAsyncLogging();
 
 		const event = firedEvents[0] as IChatDebugGenericEvent;

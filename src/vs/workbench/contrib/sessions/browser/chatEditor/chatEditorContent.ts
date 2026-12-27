@@ -10,7 +10,13 @@ import { autorun, constObservable, derived, IObservable, observableValue, transa
 import { localize } from '../../../../../nls.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { createSessionHostServices, ISessionHost, ISessionHostService, SessionHost, SessionHostKind } from '../../../../services/sessions/browser/sessionHost.js';
+import {
+	createSessionHostServices,
+	ISessionHost,
+	ISessionHostService,
+	SessionHost,
+	SessionHostKind
+} from '../../../../services/sessions/browser/sessionHost.js';
 import { IChat, ISession, isSessionCreated } from '../../../../services/sessions/common/session.js';
 import { ISessionChangesStatsCache } from '../../../../services/sessions/common/sessionChangesStatsCache.js';
 import { setHostSessionContextKeys } from '../../common/sessionContextKeys.js';
@@ -41,7 +47,6 @@ export interface IChatEditorComposer {
  * other chats show beside it, as each shows in an editor of its own.
  */
 export class ChatEditorContent extends Disposable {
-
 	readonly element: HTMLElement = $('.session-view.chat-editor-content.modern-ui-editor-tab-group');
 
 	private readonly _header: SessionHeader;
@@ -81,7 +86,9 @@ export class ChatEditorContent extends Disposable {
 	/** The top of {@link primaryChatView} while it shows only its input: below the bar of its group, as the session header hides then. */
 	readonly inputOnlyChatViewTop: IObservable<number>;
 	/** The session header. */
-	get headerElement(): HTMLElement { return this._header.element; }
+	get headerElement(): HTMLElement {
+		return this._header.element;
+	}
 	/** The menu of the actions of the session header, with the context and the arguments they show and run with there. */
 	readonly titleMenu: IEditorPaneTitleMenu;
 
@@ -98,27 +105,51 @@ export class ChatEditorContent extends Disposable {
 		@ISessionHostService sessionHostService: ISessionHostService,
 		@ISessionChangesStatsCache changesStatsCache: ISessionChangesStatsCache,
 		@IChatViewFactory private readonly _chatViewFactory: IChatViewFactory,
-		@IChatService private readonly _chatService: IChatService,
+		@IChatService private readonly _chatService: IChatService
 	) {
 		super();
 		this.element.setAttribute('role', 'region');
-		this._register(autorun(reader => {
-			const chat = this._chat.read(reader);
-			this.element.setAttribute('aria-label', chat
-				? localize('chatEditorContent', "Chat: {0}", chat.title.read(reader))
-				: this._composer.read(reader) ? localize('chatEditorContentNewSession', "Chat: New Session") : localize('chatEditorContentEmpty', "Chat"));
-		}));
+		this._register(
+			autorun(reader => {
+				const chat = this._chat.read(reader);
+				this.element.setAttribute(
+					'aria-label',
+					chat
+						? localize('chatEditorContent', 'Chat: {0}', chat.title.read(reader))
+						: this._composer.read(reader)
+							? localize('chatEditorContentNewSession', 'Chat: New Session')
+							: localize('chatEditorContentEmpty', 'Chat')
+				);
+			})
+		);
 
 		const scopedContextKeyService = this._scopedServices.add(contextKeyService.createScoped(this.element));
 		// What acts on the main window's grid, such as pinning the session there, does not show in it.
 		SessionInChatEditorContext.bindTo(scopedContextKeyService).set(true);
-		this.host = new SessionHost({ kind: SessionHostKind.Pane, parent: parentHost, session: this._session, chat: this._chat, contextKeyService: scopedContextKeyService });
+		this.host = new SessionHost({
+			kind: SessionHostKind.Pane,
+			parent: parentHost,
+			session: this._session,
+			chat: this._chat,
+			contextKeyService: scopedContextKeyService
+		});
 		this._register(sessionHostService.registerHost(this.host));
-		const scopedInstantiationService = this._scopedServices.add(instantiationService.createChild(createSessionHostServices(scopedContextKeyService, this.host)));
-		this._register(autorun(reader => {
-			const content = this._content.read(reader);
-			setHostSessionContextKeys(content?.session ?? this._session.read(reader), content?.chat.read(reader), content?.state, scopedContextKeyService, reader, changesStatsCache);
-		}));
+		const scopedInstantiationService = this._scopedServices.add(
+			instantiationService.createChild(createSessionHostServices(scopedContextKeyService, this.host))
+		);
+		this._register(
+			autorun(reader => {
+				const content = this._content.read(reader);
+				setHostSessionContextKeys(
+					content?.session ?? this._session.read(reader),
+					content?.chat.read(reader),
+					content?.state,
+					scopedContextKeyService,
+					reader,
+					changesStatsCache
+				);
+			})
+		);
 
 		this._headerContainer = $('.session-view-centered-content');
 		this.element.appendChild(this._headerContainer);
@@ -134,7 +165,7 @@ export class ChatEditorContent extends Disposable {
 		this._register(this._header.onDidChangeVisibility(() => this._layoutChildren()));
 		this._register(this._header.onDidChangeHeight(() => this._layoutChildren()));
 
-		const content = this._contentContainer = $('.session-view-content.standalone-chat');
+		const content = (this._contentContainer = $('.session-view-content.standalone-chat'));
 		this.element.appendChild(content);
 		// Before the group: the group lets go of the chat before it goes.
 		this._register(toDisposable(() => this._group.setContext(undefined)));
@@ -147,14 +178,16 @@ export class ChatEditorContent extends Disposable {
 		this.inputOnlyChatViewTop = this._group.chatViewTop;
 
 		const showsComposer = derived(this, reader => !this._content.read(reader) && this._composer.read(reader));
-		this._register(autorun(reader => {
-			const composer = showsComposer.read(reader);
-			if (composer) {
-				this._showComposer(composer, reader.store, scopedInstantiationService);
-			} else {
-				this._showGroup();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const composer = showsComposer.read(reader);
+				if (composer) {
+					this._showComposer(composer, reader.store, scopedInstantiationService);
+				} else {
+					this._showGroup();
+				}
+			})
+		);
 	}
 
 	/**
@@ -165,27 +198,39 @@ export class ChatEditorContent extends Disposable {
 	private _showComposer(composer: IChatEditorComposer, store: DisposableStore, instantiationService: IInstantiationService): void {
 		// Its session header shows the composer's session, titled as new, where its host shows it for a composer too
 		if (this._hostOptions?.showComposerHeader) {
-			store.add(autorun(reader => {
-				if (!this._content.read(reader)) {
-					this._header.setDraftSession(composer.session.read(reader), composer.close);
-				}
-			}));
-			store.add(toDisposable(() => {
-				if (!this._content.get()) {
-					this._header.setDraftSession(undefined);
-				}
-			}));
+			store.add(
+				autorun(reader => {
+					if (!this._content.read(reader)) {
+						this._header.setDraftSession(composer.session.read(reader), composer.close);
+					}
+				})
+			);
+			store.add(
+				toDisposable(() => {
+					if (!this._content.get()) {
+						this._header.setDraftSession(undefined);
+					}
+				})
+			);
 		}
 		// Before its views go, as its session's chat shows: the chat model its input was bound to stays loaded while the chat
 		// shows, so the chat's view takes that model instead of loading the chat again from its provider, which can still have
 		// the composer's input as the chat's draft, such as an agent host that syncs drafts after a delay.
-		store.add(toDisposable(() => {
-			const chat = this._content.get() ? composer.session.get()?.mainChat.get() : undefined;
-			this._holdShownChatModel(chat?.resource);
-		}));
+		store.add(
+			toDisposable(() => {
+				const chat = this._content.get() ? composer.session.get()?.mainChat.get() : undefined;
+				this._holdShownChatModel(chat?.resource);
+			})
+		);
 		// Before its views go: where focus is then, such as once its session is created, moves to the chat.
-		store.add(toDisposable(() => this._moveFocusToGroup = isAncestorOfActiveElement(this._contentContainer)));
-		const view = store.add(this._chatViewFactory.createNewChatView(false, { hostVisible: this._visible, input: this._hostOptions?.input, session: composer.session, newSessionDraft: composer.draftHost }, instantiationService));
+		store.add(toDisposable(() => (this._moveFocusToGroup = isAncestorOfActiveElement(this._contentContainer))));
+		const view = store.add(
+			this._chatViewFactory.createNewChatView(
+				false,
+				{ hostVisible: this._visible, input: this._hostOptions?.input, session: composer.session, newSessionDraft: composer.draftHost },
+				instantiationService
+			)
+		);
 		store.add(toDisposable(() => this._composerView.set(undefined, undefined)));
 		const moveFocus = isAncestorOfActiveElement(this._group.element);
 		let restoreComposerFocus = false;
@@ -193,30 +238,37 @@ export class ChatEditorContent extends Disposable {
 		// the send ends, and stays the same view as more messages come.
 		const preparing = derived(reader => {
 			const session = composer.session.read(reader);
-			return session && !isSessionCreated(session, reader) && session.isNewSessionRequestInProgress?.read(reader) && !!session.preparationProgress?.read(reader) ? session : undefined;
+			return session &&
+				!isSessionCreated(session, reader) &&
+				session.isNewSessionRequestInProgress?.read(reader) &&
+				!!session.preparationProgress?.read(reader)
+				? session
+				: undefined;
 		});
-		store.add(autorun(reader => {
-			const session = preparing.read(reader);
-			if (session) {
-				const moveToPreparation = isAncestorOfActiveElement(view.element);
-				view.setVisible(false);
-				const preparationView = this._chatViewFactory.createChatView(instantiationService, { input: this._hostOptions?.input });
-				// Before it goes: where focus is then moves back to the composer.
-				reader.store.add(toDisposable(() => restoreComposerFocus = isAncestorOfActiveElement(preparationView.element)));
-				reader.store.add(preparationView);
-				preparationView.setChat(session.mainChat.read(undefined), session.sessionId, session);
-				this._showComposerView(preparationView);
-				if (moveToPreparation) {
-					preparationView.focus();
+		store.add(
+			autorun(reader => {
+				const session = preparing.read(reader);
+				if (session) {
+					const moveToPreparation = isAncestorOfActiveElement(view.element);
+					view.setVisible(false);
+					const preparationView = this._chatViewFactory.createChatView(instantiationService, { input: this._hostOptions?.input });
+					// Before it goes: where focus is then moves back to the composer.
+					reader.store.add(toDisposable(() => (restoreComposerFocus = isAncestorOfActiveElement(preparationView.element))));
+					reader.store.add(preparationView);
+					preparationView.setChat(session.mainChat.read(undefined), session.sessionId, session);
+					this._showComposerView(preparationView);
+					if (moveToPreparation) {
+						preparationView.focus();
+					}
+					return;
 				}
-				return;
-			}
-			this._showComposerView(view);
-			if (restoreComposerFocus) {
-				restoreComposerFocus = false;
-				view.focus();
-			}
-		}));
+				this._showComposerView(view);
+				if (restoreComposerFocus) {
+					restoreComposerFocus = false;
+					view.focus();
+				}
+			})
+		);
 		if (moveFocus) {
 			view.focus();
 		}
@@ -229,13 +281,15 @@ export class ChatEditorContent extends Disposable {
 	private _holdShownChatModel(resource: URI | undefined): void {
 		let loading = false;
 		let bound = false;
-		this._shownChatBinding.value = resource ? autorun(reader => {
-			if (this._group.chatView.read(reader)?.isLoadingTranscript.read(reader)) {
-				loading = true;
-			} else if (loading) {
-				bound = true;
-			}
-		}) : undefined;
+		this._shownChatBinding.value = resource
+			? autorun(reader => {
+					if (this._group.chatView.read(reader)?.isLoadingTranscript.read(reader)) {
+						loading = true;
+					} else if (loading) {
+						bound = true;
+					}
+				})
+			: undefined;
 		this._shownChatModel.hold(resource, () => bound);
 	}
 
@@ -307,10 +361,10 @@ export class ChatEditorContent extends Disposable {
 			activeChatIsPinned: constObservable(false),
 			showSessionActions: constObservable(false),
 			showParentContext: constObservable(false),
-			activate: () => { },
-			openChat: () => { },
-			onTabDragStart: () => { },
-			onTabDragEnd: () => { },
+			activate: () => {},
+			openChat: () => {},
+			onTabDragStart: () => {},
+			onTabDragEnd: () => {}
 		};
 	}
 

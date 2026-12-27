@@ -16,15 +16,19 @@ import { ExtHostCodeMapper } from '../../common/extHostCodeMapper.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('ExtHostCodeMapper provider lifetime', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	function createMapper(unregistration?: Promise<void>) {
 		const handles: number[] = [];
 		const unregistered: number[] = [];
-		const proxy = new class extends mock<MainThreadCodeMapperShape>() {
-			override $registerCodeMapperProvider(handle: number): void { handles.push(handle); }
-			override async $unregisterCodeMapperProvider(handle: number): Promise<void> { unregistered.push(handle); await unregistration; }
-		};
+		const proxy = new (class extends mock<MainThreadCodeMapperShape>() {
+			override $registerCodeMapperProvider(handle: number): void {
+				handles.push(handle);
+			}
+			override async $unregisterCodeMapperProvider(handle: number): Promise<void> {
+				unregistered.push(handle);
+				await unregistration;
+			}
+		})();
 		const mapper = new ExtHostCodeMapper(SingleProxyRPCProtocol(proxy));
 		return {
 			mapper,
@@ -38,23 +42,37 @@ suite('ExtHostCodeMapper provider lifetime', () => {
 
 	const request: ICodeMapperRequestDto = {
 		requestId: 'request',
-		codeBlocks: [{ code: 'const value = 1;', resource: URI.file('/file.ts') }],
+		codeBlocks: [{ code: 'const value = 1;', resource: URI.file('/file.ts') }]
 	};
 
 	test('maps with a registered provider and preserves its result', async () => {
 		const { mapper, register } = createMapper();
 		let received: vscode.MappedEditsRequest | undefined;
 		const result = { errorMessage: 'Provider result' };
-		const { handle } = register({ provideMappedEdits(value) { received = value; return result; } });
-		assert.deepStrictEqual({ result: await mapper.$mapCode(handle, request, CancellationToken.None), code: received?.codeBlocks[0].code }, {
-			result, code: 'const value = 1;'
+		const { handle } = register({
+			provideMappedEdits(value) {
+				received = value;
+				return result;
+			}
 		});
+		assert.deepStrictEqual(
+			{ result: await mapper.$mapCode(handle, request, CancellationToken.None), code: received?.codeBlocks[0].code },
+			{
+				result,
+				code: 'const value = 1;'
+			}
+		);
 	});
 
 	test('removes a disposed provider and stops invoking it', async () => {
 		const { mapper, register, unregistered } = createMapper();
 		let calls = 0;
-		const { registration, handle } = register({ provideMappedEdits() { calls++; return {}; } });
+		const { registration, handle } = register({
+			provideMappedEdits() {
+				calls++;
+				return {};
+			}
+		});
 		await mapper.$mapCode(handle, request, CancellationToken.None);
 		await registration.dispose();
 		await assert.rejects(mapper.$mapCode(handle, request, CancellationToken.None), /unknown provider handle/);

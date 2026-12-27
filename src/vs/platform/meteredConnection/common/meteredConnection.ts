@@ -94,15 +94,17 @@ export abstract class AbstractMeteredConnectionService extends Disposable implem
 		this._meteredConnectionSetting = configurationService.getValue<MeteredConnectionSettingValue>(METERED_CONNECTION_SETTING_KEY);
 		this._isConnectionMetered = this._meteredConnectionSetting === 'on' || (this._meteredConnectionSetting !== 'off' && this._isBrowserConnectionMetered);
 
-		this._register(configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(METERED_CONNECTION_SETTING_KEY)) {
-				const value = configurationService.getValue<MeteredConnectionSettingValue>(METERED_CONNECTION_SETTING_KEY);
-				if (value !== this._meteredConnectionSetting) {
-					this._meteredConnectionSetting = value;
-					this.onUpdated();
+		this._register(
+			configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(METERED_CONNECTION_SETTING_KEY)) {
+					const value = configurationService.getValue<MeteredConnectionSettingValue>(METERED_CONNECTION_SETTING_KEY);
+					if (value !== this._meteredConnectionSetting) {
+						this._meteredConnectionSetting = value;
+						this.onUpdated();
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	public get isConnectionMetered(): boolean {

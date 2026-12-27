@@ -25,7 +25,6 @@ export type ResolutionResult =
 	| { kind: ResultKind.MoreChordsNeeded; item?: ResolvedKeybindingItem }
 	| { kind: ResultKind.KbFound; commandId: string | null; commandArgs: any; isBubble: boolean; item?: ResolvedKeybindingItem };
 
-
 // util definitions to make working with the above types easier within this module:
 
 export const NoMatchingKb: ResolutionResult = { kind: ResultKind.NoMatchingKb };
@@ -115,7 +114,6 @@ export class KeybindingResolver {
 			}
 		}
 		return true;
-
 	}
 
 	/**
@@ -180,7 +178,11 @@ export class KeybindingResolver {
 	 * Removing a keybinding of the source removes the default keybindings of the alias's command at that key, but not
 	 * those inherited from the user's keybindings of the source, which may rebind that key.
 	 */
-	public static applyAliases(defaults: ResolvedKeybindingItem[], overrides: ResolvedKeybindingItem[], aliases: readonly IKeybindingAlias[]): { defaults: ResolvedKeybindingItem[]; overrides: ResolvedKeybindingItem[] } {
+	public static applyAliases(
+		defaults: ResolvedKeybindingItem[],
+		overrides: ResolvedKeybindingItem[],
+		aliases: readonly IKeybindingAlias[]
+	): { defaults: ResolvedKeybindingItem[]; overrides: ResolvedKeybindingItem[] } {
 		if (aliases.length === 0) {
 			return { defaults, overrides };
 		}
@@ -191,7 +193,20 @@ export class KeybindingResolver {
 				result.push(rule);
 				for (const alias of aliases) {
 					if (rule.command === alias.source) {
-						result.push(new ResolvedKeybindingItem(rule.resolvedKeybinding, alias.command, undefined, alias.when, true, rule.extensionId, rule.isBuiltinExtension, false, undefined, rule.isUserDefined));
+						result.push(
+							new ResolvedKeybindingItem(
+								rule.resolvedKeybinding,
+								alias.command,
+								undefined,
+								alias.when,
+								true,
+								rule.extensionId,
+								rule.isBuiltinExtension,
+								false,
+								undefined,
+								rule.isUserDefined
+							)
+						);
 					}
 				}
 			}
@@ -200,17 +215,22 @@ export class KeybindingResolver {
 
 		// A removal's when clause describes where the source applies, so it removes the alias's keybindings wherever the alias applies.
 		const sourceRemovals = defaults.concat(overrides).filter(rule => aliases.some(alias => rule.command === `-${alias.source}`));
-		const isRemovedWithSource = (rule: ResolvedKeybindingItem) => aliases.some(alias => rule.command === alias.command
-			&& sourceRemovals.some(removal => removal.command === `-${alias.source}` && KeybindingResolver._isTargetedForRemoval(rule, removal.chords, undefined)));
+		const isRemovedWithSource = (rule: ResolvedKeybindingItem) =>
+			aliases.some(
+				alias =>
+					rule.command === alias.command &&
+					sourceRemovals.some(
+						removal => removal.command === `-${alias.source}` && KeybindingResolver._isTargetedForRemoval(rule, removal.chords, undefined)
+					)
+			);
 
 		return {
 			defaults: inherit(defaults).filter(rule => !isRemovedWithSource(rule)),
-			overrides: inherit(overrides),
+			overrides: inherit(overrides)
 		};
 	}
 
 	private _addKeyPress(keypress: string, item: ResolvedKeybindingItem): void {
-
 		const conflicts = this._map.get(keypress);
 
 		if (typeof conflicts === 'undefined') {
@@ -353,7 +373,6 @@ export class KeybindingResolver {
 	 * 	`currentChords = [ 'cmd+k' , 'cmd+p' ]` and `keypress = `cmd+i` - last pressed chord
 	 */
 	public resolve(context: IContext, currentChords: string[], keypress: string): ResolutionResult {
-
 		const pressedChords = [...currentChords, keypress];
 
 		this._log(`| Resolving ${pressedChords}`);
@@ -373,10 +392,10 @@ export class KeybindingResolver {
 			// Fetch all chord bindings for `currentChords`
 			lookupMap = [];
 			for (let i = 0, len = kbCandidates.length; i < len; i++) {
-
 				const candidate = kbCandidates[i];
 
-				if (pressedChords.length > candidate.chords.length) { // # of pressed chords can't be less than # of chords in a keybinding to invoke
+				if (pressedChords.length > candidate.chords.length) {
+					// # of pressed chords can't be less than # of chords in a keybinding to invoke
 					continue;
 				}
 
@@ -403,11 +422,15 @@ export class KeybindingResolver {
 		// check we got all chords necessary to be sure a particular keybinding needs to be invoked
 		if (pressedChords.length < result.chords.length) {
 			// The chord sequence is not complete
-			this._log(`\\ From ${lookupMap.length} keybinding entries, awaiting ${result.chords.length - pressedChords.length} more chord(s), when: ${printWhenExplanation(result.when)}, source: ${printSourceExplanation(result)}.`);
+			this._log(
+				`\\ From ${lookupMap.length} keybinding entries, awaiting ${result.chords.length - pressedChords.length} more chord(s), when: ${printWhenExplanation(result.when)}, source: ${printSourceExplanation(result)}.`
+			);
 			return { kind: ResultKind.MoreChordsNeeded, item: result };
 		}
 
-		this._log(`\\ From ${lookupMap.length} keybinding entries, matched ${result.command}, when: ${printWhenExplanation(result.when)}, source: ${printSourceExplanation(result)}.`);
+		this._log(
+			`\\ From ${lookupMap.length} keybinding entries, matched ${result.command}, when: ${printWhenExplanation(result.when)}, source: ${printSourceExplanation(result)}.`
+		);
 
 		return KbFound(result.command, result.commandArgs, result.bubble, result);
 	}
@@ -442,9 +465,11 @@ function printWhenExplanation(when: ContextKeyExpression | undefined): string {
 }
 
 function printSourceExplanation(kb: ResolvedKeybindingItem): string {
-	return (
-		kb.extensionId
-			? (kb.isBuiltinExtension ? `built-in extension ${kb.extensionId}` : `user extension ${kb.extensionId}`)
-			: (kb.isDefault ? `built-in` : `user`)
-	);
+	return kb.extensionId
+		? kb.isBuiltinExtension
+			? `built-in extension ${kb.extensionId}`
+			: `user extension ${kb.extensionId}`
+		: kb.isDefault
+			? `built-in`
+			: `user`;
 }

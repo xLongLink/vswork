@@ -21,7 +21,7 @@ export function registerExperimentTreatments<T extends string | number | boolean
 	assignmentService: IWorkbenchAssignmentService,
 	logService: ILogService,
 	isValid: (value: T, name: string) => boolean = value => typeof value === 'string' && value.trim().length > 0,
-	onPendingChange?: (pending: boolean) => void,
+	onPendingChange?: (pending: boolean) => void
 ): IDisposable {
 	const store = new DisposableStore();
 	let treatmentRequest = 0;

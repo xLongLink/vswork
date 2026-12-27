@@ -12,7 +12,19 @@ import { IFileDialogService } from '../../../../platform/dialogs/common/dialogs.
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { IUndoRedoService } from '../../../../platform/undoRedo/common/undoRedo.js';
-import { EditorInputCapabilities, GroupIdentifier, IEditorInputWithDiffResources, IResourceDiffEditorInput, IRevertOptions, ISaveOptions, IUntypedEditorInput, isEditorInput, isResourceEditorInput, isResourceDiffEditorInput, Verbosity } from '../../../common/editor.js';
+import {
+	EditorInputCapabilities,
+	GroupIdentifier,
+	IEditorInputWithDiffResources,
+	IResourceDiffEditorInput,
+	IRevertOptions,
+	ISaveOptions,
+	IUntypedEditorInput,
+	isEditorInput,
+	isResourceEditorInput,
+	isResourceDiffEditorInput,
+	Verbosity
+} from '../../../common/editor.js';
 import { EditorInput, IUntypedEditorOptions } from '../../../common/editor/editorInput.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
 import { IFilesConfigurationService } from '../../../services/filesConfiguration/common/filesConfigurationService.js';
@@ -42,21 +54,16 @@ function getCustomEditorSideBySideDiffInputResource(init: CustomEditorSideBySide
 }
 
 export class CustomEditorDiffInput extends LazilyResolvedWebviewEditorInput implements IEditorInputWithDiffResources {
-
 	private readonly _modelRef = this._register(new MutableDisposable<IReference<ICustomEditorModel>>());
 
-	static create(
-		instantiationService: IInstantiationService,
-		init: CustomEditorDiffInputInitInfo,
-		group: IEditorGroup | undefined,
-	): CustomEditorDiffInput {
+	static create(instantiationService: IInstantiationService, init: CustomEditorDiffInputInitInfo, group: IEditorGroup | undefined): CustomEditorDiffInput {
 		return instantiationService.invokeFunction(accessor => {
 			const webview = accessor.get(IWebviewService).createWebviewOverlay({
 				providedViewType: init.viewType,
 				title: init.label,
 				options: {},
 				contentOptions: {},
-				extension: undefined,
+				extension: undefined
 			});
 
 			const input = instantiationService.createInstance(CustomEditorDiffInput, init, webview);
@@ -79,9 +86,14 @@ export class CustomEditorDiffInput extends LazilyResolvedWebviewEditorInput impl
 		@ICustomEditorService private readonly customEditorService: ICustomEditorService,
 		@IFilesConfigurationService private readonly filesConfigurationService: IFilesConfigurationService,
 		@IFileDialogService private readonly fileDialogService: IFileDialogService,
-		@IUndoRedoService private readonly undoRedoService: IUndoRedoService,
+		@IUndoRedoService private readonly undoRedoService: IUndoRedoService
 	) {
-		super({ providedId: init.viewType, viewType: init.viewType, name: init.label ?? '', iconPath: init.iconPath }, webview, themeService, webviewWorkbenchService);
+		super(
+			{ providedId: init.viewType, viewType: init.viewType, name: init.label ?? '', iconPath: init.iconPath },
+			webview,
+			themeService,
+			webviewWorkbenchService
+		);
 		this._register(this.filesConfigurationService.onDidChangeReadonly(() => this._onDidChangeCapabilities.fire()));
 	}
 
@@ -119,12 +131,12 @@ export class CustomEditorDiffInput extends LazilyResolvedWebviewEditorInput impl
 	get diffResources(): IEditorInputWithDiffResources['diffResources'] {
 		return {
 			original: this.originalResource,
-			modified: this.modifiedResource,
+			modified: this.modifiedResource
 		};
 	}
 
 	override getName(): string {
-		return this.init.label ?? localize('customEditorDiffLabel', "{0} - {1}", basename(this.originalResource), basename(this.modifiedResource));
+		return this.init.label ?? localize('customEditorDiffLabel', '{0} - {1}', basename(this.originalResource), basename(this.modifiedResource));
 	}
 
 	override getDescription(_verbosity?: Verbosity): string | undefined {
@@ -134,7 +146,7 @@ export class CustomEditorDiffInput extends LazilyResolvedWebviewEditorInput impl
 	override getTitle(verbosity?: Verbosity): string {
 		const description = this.getDescription(verbosity);
 		if (description) {
-			return localize('customEditorDiffTitle', "{0} ({1})", this.getName(), description);
+			return localize('customEditorDiffTitle', '{0} ({1})', this.getName(), description);
 		}
 
 		return this.getName();
@@ -158,9 +170,11 @@ export class CustomEditorDiffInput extends LazilyResolvedWebviewEditorInput impl
 		}
 
 		if (otherInput instanceof CustomEditorDiffInput) {
-			return this.viewType === otherInput.viewType
-				&& isEqual(this.originalResource, otherInput.originalResource)
-				&& isEqual(this.modifiedResource, otherInput.modifiedResource);
+			return (
+				this.viewType === otherInput.viewType &&
+				isEqual(this.originalResource, otherInput.originalResource) &&
+				isEqual(this.modifiedResource, otherInput.modifiedResource)
+			);
 		}
 
 		if (isEditorInput(otherInput)) {
@@ -169,9 +183,11 @@ export class CustomEditorDiffInput extends LazilyResolvedWebviewEditorInput impl
 
 		if (isResourceDiffEditorInput(otherInput)) {
 			const override = otherInput.options?.override;
-			return override === this.viewType
-				&& isEqual(this.originalResource, otherInput.original.resource)
-				&& isEqual(this.modifiedResource, otherInput.modified.resource);
+			return (
+				override === this.viewType &&
+				isEqual(this.originalResource, otherInput.original.resource) &&
+				isEqual(this.modifiedResource, otherInput.modified.resource)
+			);
 		}
 
 		return false;
@@ -210,7 +226,7 @@ export class CustomEditorDiffInput extends LazilyResolvedWebviewEditorInput impl
 			return undefined;
 		}
 
-		if (!await modelRef.object.saveCustomEditorAs(this.modifiedResource, target, options)) {
+		if (!(await modelRef.object.saveCustomEditorAs(this.modifiedResource, target, options))) {
 			return undefined;
 		}
 
@@ -271,20 +287,19 @@ export class CustomEditorDiffInput extends LazilyResolvedWebviewEditorInput impl
 			label: this.init.label,
 			description: this.init.description,
 			options: {
-				override: this.viewType,
+				override: this.viewType
 			}
 		};
 	}
 }
 
 export class CustomEditorSideBySideDiffInput extends LazilyResolvedWebviewEditorInput {
-
 	private readonly _modelRef = this._register(new MutableDisposable<IReference<ICustomEditorModel>>());
 
 	static create(
 		instantiationService: IInstantiationService,
 		init: CustomEditorSideBySideDiffInputInitInfo,
-		group: IEditorGroup | undefined,
+		group: IEditorGroup | undefined
 	): CustomEditorSideBySideDiffInput {
 		return instantiationService.invokeFunction(accessor => {
 			const webview = accessor.get(IWebviewService).createWebviewOverlay({
@@ -292,7 +307,7 @@ export class CustomEditorSideBySideDiffInput extends LazilyResolvedWebviewEditor
 				title: basename(getCustomEditorSideBySideDiffInputResource(init)),
 				options: {},
 				contentOptions: {},
-				extension: undefined,
+				extension: undefined
 			});
 
 			const input = instantiationService.createInstance(CustomEditorSideBySideDiffInput, init, webview);
@@ -315,9 +330,14 @@ export class CustomEditorSideBySideDiffInput extends LazilyResolvedWebviewEditor
 		@ICustomEditorService private readonly customEditorService: ICustomEditorService,
 		@IFilesConfigurationService private readonly filesConfigurationService: IFilesConfigurationService,
 		@IFileDialogService private readonly fileDialogService: IFileDialogService,
-		@IUndoRedoService private readonly undoRedoService: IUndoRedoService,
+		@IUndoRedoService private readonly undoRedoService: IUndoRedoService
 	) {
-		super({ providedId: init.viewType, viewType: init.viewType, name: basename(getCustomEditorSideBySideDiffInputResource(init)), iconPath: init.iconPath }, webview, themeService, webviewWorkbenchService);
+		super(
+			{ providedId: init.viewType, viewType: init.viewType, name: basename(getCustomEditorSideBySideDiffInputResource(init)), iconPath: init.iconPath },
+			webview,
+			themeService,
+			webviewWorkbenchService
+		);
 		this._register(this.filesConfigurationService.onDidChangeReadonly(() => this._onDidChangeCapabilities.fire()));
 	}
 
@@ -371,7 +391,7 @@ export class CustomEditorSideBySideDiffInput extends LazilyResolvedWebviewEditor
 	override getTitle(verbosity?: Verbosity): string {
 		const description = this.getDescription(verbosity);
 		if (description) {
-			return localize('customEditorSideBySideDiffTitle', "{0} ({1})", this.getName(), description);
+			return localize('customEditorSideBySideDiffTitle', '{0} ({1})', this.getName(), description);
 		}
 
 		return this.getName();
@@ -389,7 +409,7 @@ export class CustomEditorSideBySideDiffInput extends LazilyResolvedWebviewEditor
 	}
 
 	override isDirty(): boolean {
-		return this.side === 'modified' ? this._modelRef.value?.object.isDirty() ?? false : false;
+		return this.side === 'modified' ? (this._modelRef.value?.object.isDirty() ?? false) : false;
 	}
 
 	override matches(otherInput: EditorInput | IUntypedEditorInput): boolean {
@@ -398,10 +418,12 @@ export class CustomEditorSideBySideDiffInput extends LazilyResolvedWebviewEditor
 		}
 
 		if (otherInput instanceof CustomEditorSideBySideDiffInput) {
-			return this.editorId === otherInput.editorId
-				&& this.side === otherInput.side
-				&& isEqual(this.originalResource, otherInput.originalResource)
-				&& isEqual(this.modifiedResource, otherInput.modifiedResource);
+			return (
+				this.editorId === otherInput.editorId &&
+				this.side === otherInput.side &&
+				isEqual(this.originalResource, otherInput.originalResource) &&
+				isEqual(this.modifiedResource, otherInput.modifiedResource)
+			);
 		}
 
 		if (isEditorInput(otherInput)) {
@@ -448,7 +470,7 @@ export class CustomEditorSideBySideDiffInput extends LazilyResolvedWebviewEditor
 			return undefined;
 		}
 
-		if (!await modelRef.object.saveCustomEditorAs(this.modifiedResource, target, options)) {
+		if (!(await modelRef.object.saveCustomEditorAs(this.modifiedResource, target, options))) {
 			return undefined;
 		}
 

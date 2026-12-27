@@ -4,7 +4,20 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { compareItemsByFuzzyScore, createItemsByFuzzyScoreComparator, FuzzyScore, FuzzyScore2, FuzzyScorerCache, IItemAccessor, IItemScore, pieceToQuery, prepareQuery, scoreFuzzy, scoreFuzzy2, scoreItemFuzzy } from '../../common/fuzzyScorer.js';
+import {
+	compareItemsByFuzzyScore,
+	createItemsByFuzzyScoreComparator,
+	FuzzyScore,
+	FuzzyScore2,
+	FuzzyScorerCache,
+	IItemAccessor,
+	IItemScore,
+	pieceToQuery,
+	prepareQuery,
+	scoreFuzzy,
+	scoreFuzzy2,
+	scoreItemFuzzy
+} from '../../common/fuzzyScorer.js';
 import { hash } from '../../common/hash.js';
 import { Schemas } from '../../common/network.js';
 import { basename, dirname, posix, sep, win32 } from '../../common/path.js';
@@ -13,7 +26,6 @@ import { URI } from '../../common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 class ResourceAccessorClass implements IItemAccessor<URI> {
-
 	getItemLabel(resource: URI): string {
 		return basename(resource.fsPath);
 	}
@@ -30,7 +42,6 @@ class ResourceAccessorClass implements IItemAccessor<URI> {
 const ResourceAccessor = new ResourceAccessorClass();
 
 class ResourceWithSlashAccessorClass implements IItemAccessor<URI> {
-
 	getItemLabel(resource: URI): string {
 		return basename(resource.fsPath);
 	}
@@ -47,7 +58,6 @@ class ResourceWithSlashAccessorClass implements IItemAccessor<URI> {
 const ResourceWithSlashAccessor = new ResourceWithSlashAccessorClass();
 
 class ResourceWithBackslashAccessorClass implements IItemAccessor<URI> {
-
 	getItemLabel(resource: URI): string {
 		return basename(resource.fsPath);
 	}
@@ -64,7 +74,6 @@ class ResourceWithBackslashAccessorClass implements IItemAccessor<URI> {
 const ResourceWithBackslashAccessor = new ResourceWithBackslashAccessorClass();
 
 class NullAccessorClass implements IItemAccessor<URI> {
-
 	getItemLabel(resource: URI): string {
 		return undefined!;
 	}
@@ -98,7 +107,13 @@ function _doScore2(target: string, query: string, matchOffset: number = 0): Fuzz
 	return scoreFuzzy2(target, preparedQuery, 0, matchOffset);
 }
 
-function scoreItem<T>(item: T, query: string, allowNonContiguousMatches: boolean, accessor: IItemAccessor<T>, cache: FuzzyScorerCache = Object.create(null)): IItemScore {
+function scoreItem<T>(
+	item: T,
+	query: string,
+	allowNonContiguousMatches: boolean,
+	accessor: IItemAccessor<T>,
+	cache: FuzzyScorerCache = Object.create(null)
+): IItemScore {
 	return scoreItemFuzzy(item, prepareQuery(query), allowNonContiguousMatches, accessor, cache);
 }
 
@@ -109,7 +124,6 @@ function compareItemsByScore<T>(itemA: T, itemB: T, query: string, allowNonConti
 const NullAccessor = new NullAccessorClass();
 
 suite('Fuzzy Scorer', () => {
-
 	test('score (fuzzy)', function () {
 		const target = 'HelLo-World';
 
@@ -147,14 +161,17 @@ suite('Fuzzy Scorer', () => {
 			['a\\b', 'a/b'],
 			['a/b', 'a\\b'],
 			['i', 'İ'],
-			['abc', 'ac'],
+			['abc', 'ac']
 		];
-		assert.deepStrictEqual(cases.map(([target, query]) => scoreFuzzy(target, query, query.toLowerCase(), true)), [
-			[36, [0, 1, 2]],
-			[36, [0, 1, 2]],
-			[9, [0]],
-			[12, [0, 2]],
-		]);
+		assert.deepStrictEqual(
+			cases.map(([target, query]) => scoreFuzzy(target, query, query.toLowerCase(), true)),
+			[
+				[36, [0, 1, 2]],
+				[36, [0, 1, 2]],
+				[9, [0]],
+				[12, [0, 2]]
+			]
+		);
 	});
 
 	test('score (non fuzzy)', function () {
@@ -323,17 +340,35 @@ suite('Fuzzy Scorer', () => {
 			const query = prepareQuery(queryValue);
 			const values = query.values ? query.values : [query];
 
-			return String(hash({
-				[query.normalized]: {
-					values: values.map(value => ({ value: value.normalized, expectContiguousMatch: value.expectContiguousMatch })),
-					label: ResourceAccessor.getItemLabel(resource),
-					description,
-					allowNonContiguousMatches
-				}
-			}));
+			return String(
+				hash({
+					[query.normalized]: {
+						values: values.map(value => ({ value: value.normalized, expectContiguousMatch: value.expectContiguousMatch })),
+						label: ResourceAccessor.getItemLabel(resource),
+						description,
+						allowNonContiguousMatches
+					}
+				})
+			);
 		}
 
-		for (const queryValue of ['some', 'xyz sm', 'xyz "sm"', '', 'ünïcödé', 'null\u0000char', 'tab\there', '0', '01', '4294967295', '__proto__', 'constructor', '\uD83D\uDE80', '\uD800', '\uDFFF']) {
+		for (const queryValue of [
+			'some',
+			'xyz sm',
+			'xyz "sm"',
+			'',
+			'ünïcödé',
+			'null\u0000char',
+			'tab\there',
+			'0',
+			'01',
+			'4294967295',
+			'__proto__',
+			'constructor',
+			'\uD83D\uDE80',
+			'\uD800',
+			'\uDFFF'
+		]) {
 			for (const description of [undefined, '', ResourceAccessor.getItemDescription(resource), '\u0000:[]', '\uD83D\uDE80\uD800']) {
 				for (const allowNonContiguousMatches of [true, false]) {
 					const cache: FuzzyScorerCache = Object.create(null);
@@ -403,7 +438,6 @@ suite('Fuzzy Scorer', () => {
 	});
 
 	test('scoreItem - invalid input', function () {
-
 		let res = scoreItem(null, null!, true, ResourceAccessor);
 		assert.strictEqual(res.score, 0);
 
@@ -1261,9 +1295,24 @@ suite('Fuzzy Scorer', () => {
 
 		// one cache shared by all queries, like a quick open session
 		const cache: FuzzyScorerCache = Object.create(null);
-		const sortedByComparator = queries.map(query => resources.slice().sort(createItemsByFuzzyScoreComparator(query, true, ResourceAccessor, cache)).map(resource => resource.path));
-		const sortedWithoutSharedCache = queries.map(query => resources.slice().sort(createItemsByFuzzyScoreComparator(query, true, ResourceAccessor)).map(resource => resource.path));
-		const sortedByCompare = queries.map(query => resources.slice().sort((r1, r2) => compareItemsByFuzzyScore(r1, r2, query, true, ResourceAccessor, Object.create(null))).map(resource => resource.path));
+		const sortedByComparator = queries.map(query =>
+			resources
+				.slice()
+				.sort(createItemsByFuzzyScoreComparator(query, true, ResourceAccessor, cache))
+				.map(resource => resource.path)
+		);
+		const sortedWithoutSharedCache = queries.map(query =>
+			resources
+				.slice()
+				.sort(createItemsByFuzzyScoreComparator(query, true, ResourceAccessor))
+				.map(resource => resource.path)
+		);
+		const sortedByCompare = queries.map(query =>
+			resources
+				.slice()
+				.sort((r1, r2) => compareItemsByFuzzyScore(r1, r2, query, true, ResourceAccessor, Object.create(null)))
+				.map(resource => resource.path)
+		);
 
 		let accessorReads = 0;
 		const countingAccessor: IItemAccessor<URI> = {
@@ -1388,12 +1437,12 @@ suite('Fuzzy Scorer', () => {
 
 		const [firstSingleScore, firstSingleMatches] = _doScore2(target, 'HelLo');
 		const [secondSingleScore, secondSingleMatches] = _doScore2(target, 'World');
-		const firstAndSecondSingleMatches = [...firstSingleMatches || [], ...secondSingleMatches || []];
+		const firstAndSecondSingleMatches = [...(firstSingleMatches || []), ...(secondSingleMatches || [])];
 
 		let [multiScore, multiMatches] = _doScore2(target, 'HelLo World');
 
 		function assertScore() {
-			assert.ok((multiScore ?? 0) >= ((firstSingleScore ?? 0) + (secondSingleScore ?? 0)));
+			assert.ok((multiScore ?? 0) >= (firstSingleScore ?? 0) + (secondSingleScore ?? 0));
 			for (let i = 0; multiMatches && i < multiMatches.length; i++) {
 				const multiMatch = multiMatches[i];
 				const firstAndSecondSingleMatch = firstAndSecondSingleMatches[i];

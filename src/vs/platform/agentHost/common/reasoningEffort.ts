@@ -31,7 +31,7 @@ export const ReasoningEffortConfigKey = 'thinkingLevel';
  * the localized picker strings so every provider renders the same value
  * consistently.
  */
-export type ReasoningEffortLevel = typeof reasoningEffortLevels[number];
+export type ReasoningEffortLevel = (typeof reasoningEffortLevels)[number];
 
 /**
  * Narrows an arbitrary string to a recognized {@link ReasoningEffortLevel}.
@@ -49,15 +49,24 @@ export function isReasoningEffortLevel(value: string | undefined): value is Reas
  */
 export function getReasoningEffortLabel(level: string): string {
 	switch (level) {
-		case 'none': return localize('reasoningEffort.none', "None");
-		case 'minimal': return localize('reasoningEffort.minimal', "Minimal");
-		case 'low': return localize('reasoningEffort.low', "Low");
-		case 'medium': return localize('reasoningEffort.medium', "Medium");
-		case 'high': return localize('reasoningEffort.high', "High");
-		case 'xhigh': return localize('reasoningEffort.xhigh', "Extra High");
-		case 'max': return localize('reasoningEffort.max', "Max");
-		case 'ultra': return localize('reasoningEffort.ultra', "Ultra");
-		default: return level.charAt(0).toUpperCase() + level.slice(1);
+		case 'none':
+			return localize('reasoningEffort.none', 'None');
+		case 'minimal':
+			return localize('reasoningEffort.minimal', 'Minimal');
+		case 'low':
+			return localize('reasoningEffort.low', 'Low');
+		case 'medium':
+			return localize('reasoningEffort.medium', 'Medium');
+		case 'high':
+			return localize('reasoningEffort.high', 'High');
+		case 'xhigh':
+			return localize('reasoningEffort.xhigh', 'Extra High');
+		case 'max':
+			return localize('reasoningEffort.max', 'Max');
+		case 'ultra':
+			return localize('reasoningEffort.ultra', 'Ultra');
+		default:
+			return level.charAt(0).toUpperCase() + level.slice(1);
 	}
 }
 
@@ -72,15 +81,24 @@ export function getReasoningEffortLabel(level: string): string {
  */
 export function getReasoningEffortDescription(level: string): string | undefined {
 	switch (level) {
-		case 'none': return localize('reasoningEffort.noneDescription', "No reasoning applied");
-		case 'minimal': return localize('reasoningEffort.minimalDescription', "Minimal reasoning for fastest responses");
-		case 'low': return localize('reasoningEffort.lowDescription', "Faster responses with less reasoning");
-		case 'medium': return localize('reasoningEffort.mediumDescription', "Balanced reasoning and speed");
-		case 'high': return localize('reasoningEffort.highDescription', "Greater reasoning depth but slower");
-		case 'xhigh': return localize('reasoningEffort.xhighDescription', "Highest reasoning depth but slowest");
-		case 'max': return localize('reasoningEffort.maxDescription', "Absolute maximum capability with no constraints");
-		case 'ultra': return localize('reasoningEffort.ultraDescription', "Maximum reasoning with automatic task delegation");
-		default: return undefined;
+		case 'none':
+			return localize('reasoningEffort.noneDescription', 'No reasoning applied');
+		case 'minimal':
+			return localize('reasoningEffort.minimalDescription', 'Minimal reasoning for fastest responses');
+		case 'low':
+			return localize('reasoningEffort.lowDescription', 'Faster responses with less reasoning');
+		case 'medium':
+			return localize('reasoningEffort.mediumDescription', 'Balanced reasoning and speed');
+		case 'high':
+			return localize('reasoningEffort.highDescription', 'Greater reasoning depth but slower');
+		case 'xhigh':
+			return localize('reasoningEffort.xhighDescription', 'Highest reasoning depth but slowest');
+		case 'max':
+			return localize('reasoningEffort.maxDescription', 'Absolute maximum capability with no constraints');
+		case 'ultra':
+			return localize('reasoningEffort.ultraDescription', 'Maximum reasoning with automatic task delegation');
+		default:
+			return undefined;
 	}
 }
 
@@ -96,9 +114,7 @@ function isMediumEffortDefaultClaudeModel(modelId: string | undefined): boolean 
 /**
  * SHA-1 hashes of the model ids hashed by `HIDDEN_MODEL_L_HASHES` in the Copilot extension.
  */
-const HIDDEN_MODEL_L_HASHES = [
-	'899b460deeee12dd4cd90bbaebe5a4171345132a',
-];
+const HIDDEN_MODEL_L_HASHES = ['899b460deeee12dd4cd90bbaebe5a4171345132a'];
 
 /**
  * Whether a model id names Kimi K3 or newer. Hashed model ids share K3 behavior.
@@ -112,8 +128,9 @@ function isKimiK3PlusModel(modelId: string): boolean {
 		return true;
 	}
 	// As in the extension, a `kimi-k<n>` name alone decides, and only a model id without one is read as a `k3` path segment.
-	const major = /(?:^|[^a-z\d])kimi-k(?<major>\d+)(?:[.p]\d+)?(?=$|[^a-z\d])/.exec(lowerId)?.groups?.major
-		?? (/(?:^|\/)k3(?:\.\d+)?(?=$|[-:])/.test(lowerId) ? '3' : undefined);
+	const major =
+		/(?:^|[^a-z\d])kimi-k(?<major>\d+)(?:[.p]\d+)?(?=$|[^a-z\d])/.exec(lowerId)?.groups?.major ??
+		(/(?:^|\/)k3(?:\.\d+)?(?=$|[-:])/.test(lowerId) ? '3' : undefined);
 	return major !== undefined && Number(major) >= 3;
 }
 

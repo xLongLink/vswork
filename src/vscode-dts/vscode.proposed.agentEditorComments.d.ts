@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * A comment anchored to a range of a resource, sourced from the workbench's
 	 * agent/session comment store (the same store the built-in code editor renders
@@ -93,5 +92,4 @@ declare module 'vscode' {
 		 */
 		export function createAgentEditorComments(uri: Uri): AgentEditorCommentsProvider;
 	}
-
 }

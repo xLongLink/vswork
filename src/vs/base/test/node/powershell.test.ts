@@ -19,9 +19,7 @@ function checkPath(exePath: string) {
 		// also use lstat to try and see if the file exists.
 		try {
 			pathCheckResult = fs.statSync(fs.readlinkSync(exePath)).isFile();
-		} catch {
-
-		}
+		} catch {}
 	}
 
 	assert.strictEqual(pathCheckResult, true);

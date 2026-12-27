@@ -21,7 +21,14 @@ import { Progress } from '../../../../../platform/progress/common/progress.js';
 import { IUndoRedoElement, IUndoRedoService, UndoRedoGroup } from '../../../../../platform/undoRedo/common/undoRedo.js';
 import { mock } from '../../../../test/common/workbenchTestServices.js';
 import { ITextFileService } from '../../../../services/textfile/common/textfiles.js';
-import { ICopyOperation, ICreateFileOperation, ICreateOperation, IDeleteOperation, IWorkingCopyFileService, WorkingCopyFileOperationCancellationError } from '../../../../services/workingCopy/common/workingCopyFileService.js';
+import {
+	ICopyOperation,
+	ICreateFileOperation,
+	ICreateOperation,
+	IDeleteOperation,
+	IWorkingCopyFileService,
+	WorkingCopyFileOperationCancellationError
+} from '../../../../services/workingCopy/common/workingCopyFileService.js';
 import { BulkFileEdits } from '../../browser/bulkFileEdits.js';
 
 suite('BulkFileEdits', function () {
@@ -46,27 +53,37 @@ suite('BulkFileEdits', function () {
 		};
 	}
 
-	async function applyAndUndo(edits: ResourceFileEdit[], fileService: IFileService, workingCopyFileService: IWorkingCopyFileService, token = CancellationToken.None): Promise<void> {
+	async function applyAndUndo(
+		edits: ResourceFileEdit[],
+		fileService: IFileService,
+		workingCopyFileService: IWorkingCopyFileService,
+		token = CancellationToken.None
+	): Promise<void> {
 		let undoElement: IUndoRedoElement | undefined;
-		const undoRedoService = new class extends mock<IUndoRedoService>() {
+		const undoRedoService = new (class extends mock<IUndoRedoService>() {
 			override pushElement(element: IUndoRedoElement): void {
 				undoElement = element;
 			}
-		};
-		const textFileService = new class extends mock<ITextFileService>() {
+		})();
+		const textFileService = new (class extends mock<ITextFileService>() {
 			override async getEncodedReadable(): Promise<never> {
 				assert.fail('Undo must restore the original contents, not create an empty file');
 			}
-		};
+		})();
 
-		const instantiationService = store.add(new InstantiationService(new ServiceCollection(
-			[IConfigurationService, new TestConfigurationService()],
-			[IFileService, fileService],
-			[ILogService, new NullLogService()],
-			[ITextFileService, textFileService],
-			[IUndoRedoService, undoRedoService],
-			[IWorkingCopyFileService, workingCopyFileService],
-		), true));
+		const instantiationService = store.add(
+			new InstantiationService(
+				new ServiceCollection(
+					[IConfigurationService, new TestConfigurationService()],
+					[IFileService, fileService],
+					[ILogService, new NullLogService()],
+					[ITextFileService, textFileService],
+					[IUndoRedoService, undoRedoService],
+					[IWorkingCopyFileService, workingCopyFileService]
+				),
+				true
+			)
+		);
 		const bulkFileEdits = instantiationService.createInstance(
 			BulkFileEdits,
 			'Edit',
@@ -94,7 +111,7 @@ suite('BulkFileEdits', function () {
 		}
 
 		const operations: { kind: 'read' | 'delete' | 'create' | 'createFolder'; resource: string; contents?: number[] }[] = [];
-		const fileService = new class extends mock<IFileService>() {
+		const fileService = new (class extends mock<IFileService>() {
 			override async resolve(resource: URI): Promise<IFileStatWithMetadata> {
 				return getFile(resource);
 			}
@@ -107,9 +124,9 @@ suite('BulkFileEdits', function () {
 				operations.push({ kind: 'read', resource: resource.path });
 				return getFile(resource);
 			}
-		};
+		})();
 
-		const workingCopyFileService = new class extends mock<IWorkingCopyFileService>() {
+		const workingCopyFileService = new (class extends mock<IWorkingCopyFileService>() {
 			override async delete(deletes: IDeleteOperation[]): Promise<void> {
 				for (const { resource } of deletes) {
 					operations.push({ kind: 'delete', resource: resource.path });
@@ -130,7 +147,7 @@ suite('BulkFileEdits', function () {
 				}
 				return [];
 			}
-		};
+		})();
 
 		const edits = files.map(file => new ResourceFileEdit(file.resource, undefined, { recursive: true, folder: file.isDirectory, ...options }));
 		await applyAndUndo(edits, fileService, workingCopyFileService);
@@ -139,9 +156,7 @@ suite('BulkFileEdits', function () {
 	}
 
 	test('delete skips undo contents for non-regular files', async () => {
-		assert.deepStrictEqual(await applyDelete([FileType.Unknown]), [
-			{ kind: 'delete', resource: '/workspace/entry-0' }
-		]);
+		assert.deepStrictEqual(await applyDelete([FileType.Unknown]), [{ kind: 'delete', resource: '/workspace/entry-0' }]);
 	});
 
 	test('delete preserves undo contents for regular files', async () => {
@@ -165,9 +180,7 @@ suite('BulkFileEdits', function () {
 	});
 
 	test('delete does not restore non-regular files when the folder option is set', async () => {
-		assert.deepStrictEqual(await applyDelete([FileType.Unknown], { folder: true }), [
-			{ kind: 'delete', resource: '/workspace/entry-0' }
-		]);
+		assert.deepStrictEqual(await applyDelete([FileType.Unknown], { folder: true }), [{ kind: 'delete', resource: '/workspace/entry-0' }]);
 	});
 
 	test('delete preserves undo for empty folders', async () => {
@@ -178,15 +191,13 @@ suite('BulkFileEdits', function () {
 	});
 
 	test('delete skips undo contents exceeding the size limit', async () => {
-		assert.deepStrictEqual(await applyDelete([FileType.File], { maxSize: 2 }), [
-			{ kind: 'delete', resource: '/workspace/entry-0' }
-		]);
+		assert.deepStrictEqual(await applyDelete([FileType.File], { maxSize: 2 }), [{ kind: 'delete', resource: '/workspace/entry-0' }]);
 	});
 
 	test('cancelled copy only undoes the copies that completed', async () => {
 		const cts = store.add(new CancellationTokenSource());
 		const operations: string[] = [];
-		const fileService = new class extends mock<IFileService>() {
+		const fileService = new (class extends mock<IFileService>() {
 			override async resolve(resource: URI): Promise<IFileStatWithMetadata> {
 				return fileContent(resource, FileType.File, VSBuffer.fromString('abc'));
 			}
@@ -198,9 +209,9 @@ suite('BulkFileEdits', function () {
 			override async readFile(resource: URI): Promise<IFileContent> {
 				return fileContent(resource, FileType.File, VSBuffer.fromString('abc'));
 			}
-		};
+		})();
 
-		const workingCopyFileService = new class extends mock<IWorkingCopyFileService>() {
+		const workingCopyFileService = new (class extends mock<IWorkingCopyFileService>() {
 			override async copy(copies: ICopyOperation[]): Promise<readonly IFileStatWithMetadata[]> {
 				const [completed] = copies;
 				operations.push(`copy ${completed.file.target.path}`);
@@ -211,14 +222,11 @@ suite('BulkFileEdits', function () {
 			override async delete(deletes: IDeleteOperation[]): Promise<void> {
 				operations.push(...deletes.map(({ resource }) => `delete ${resource.path}`));
 			}
-		};
+		})();
 
 		const edits = [0, 1].map(index => new ResourceFileEdit(URI.file(`/workspace/source-${index}`), URI.file(`/workspace/target-${index}`), { copy: true }));
 		await applyAndUndo(edits, fileService, workingCopyFileService, cts.token);
 
-		assert.deepStrictEqual(operations, [
-			'copy /workspace/target-0',
-			'delete /workspace/target-0'
-		]);
+		assert.deepStrictEqual(operations, ['copy /workspace/target-0', 'delete /workspace/target-0']);
 	});
 });

@@ -12,7 +12,12 @@ const SEARCH_BOX_NATIVE_EDIT_CONTEXT = '.settings-editor .suggest-input-containe
 const SEARCH_BOX_TEXTAREA = '.settings-editor .suggest-input-container .monaco-editor textarea';
 
 export class SettingsEditor {
-	constructor(private code: Code, private editors: Editors, private editor: Editor, private quickaccess: QuickAccess) { }
+	constructor(
+		private code: Code,
+		private editors: Editors,
+		private editor: Editor,
+		private quickaccess: QuickAccess
+	) {}
 
 	/**
 	 * Write a single setting key value pair.
@@ -25,7 +30,8 @@ export class SettingsEditor {
 
 		await this.editors.selectTab('settings.json');
 		await this.code.dispatchKeybinding('right', () =>
-			this.editor.waitForEditorSelection('settings.json', (s) => this._acceptEditorSelection(this.code.editContextEnabled, s)));
+			this.editor.waitForEditorSelection('settings.json', s => this._acceptEditorSelection(this.code.editContextEnabled, s))
+		);
 		await this.editor.waitForTypeInEditor('settings.json', `"${setting}": ${value},`);
 		await this.editors.saveOpenedFile();
 	}
@@ -41,7 +47,8 @@ export class SettingsEditor {
 
 		await this.editors.selectTab('settings.json');
 		await this.code.dispatchKeybinding('right', () =>
-			this.editor.waitForEditorSelection('settings.json', (s) => this._acceptEditorSelection(this.code.editContextEnabled, s)));
+			this.editor.waitForEditorSelection('settings.json', s => this._acceptEditorSelection(this.code.editContextEnabled, s))
+		);
 		await this.editor.waitForTypeInEditor('settings.json', settings.map(v => `"${v[0]}": ${v[1]},`).join(''));
 		await this.editors.saveOpenedFile();
 	}
@@ -74,12 +81,20 @@ export class SettingsEditor {
 		await this.openUserSettingsUI();
 
 		await this.code.waitAndClick(this._editContextSelector());
-		await this.code.dispatchKeybinding(process.platform === 'darwin' ? 'cmd+a' : 'ctrl+a', async () => { });
+		await this.code.dispatchKeybinding(process.platform === 'darwin' ? 'cmd+a' : 'ctrl+a', async () => {});
 		await this.code.dispatchKeybinding('Delete', async () => {
-			await this.code.waitForElements('.settings-editor .settings-count-widget', false, results => !results || (results?.length === 1 && !results[0].textContent));
+			await this.code.waitForElements(
+				'.settings-editor .settings-count-widget',
+				false,
+				results => !results || (results?.length === 1 && !results[0].textContent)
+			);
 		});
 		await this.code.waitForTypeInEditor(this._editContextSelector(), query);
-		await this.code.waitForElements('.settings-editor .settings-count-widget', false, results => results?.length === 1 && results[0].textContent.includes('Found'));
+		await this.code.waitForElements(
+			'.settings-editor .settings-count-widget',
+			false,
+			results => results?.length === 1 && results[0].textContent.includes('Found')
+		);
 	}
 
 	private _editContextSelector() {

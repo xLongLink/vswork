@@ -23,13 +23,12 @@ import { getTerminalOutputDirectory } from '../common/terminalOutput.js';
  * - Files are cleaned up when sessions end or this writer is disposed
  */
 export class LargeOutputFileWriter extends Disposable {
-
 	private readonly _tempFiles = new Set<URI>();
 
 	constructor(
 		@IFileService private readonly _fileService: IFileService,
 		@ITerminalLogService private readonly _logService: ITerminalLogService,
-		@IEnvironmentService private readonly _environmentService: IEnvironmentService,
+		@IEnvironmentService private readonly _environmentService: IEnvironmentService
 	) {
 		super();
 	}
@@ -89,7 +88,9 @@ export class LargeOutputFileWriter extends Disposable {
 	 */
 	cleanup(): void {
 		for (const fileUri of this._tempFiles) {
-			this._fileService.del(fileUri).catch(() => { /* ignore cleanup errors */ });
+			this._fileService.del(fileUri).catch(() => {
+				/* ignore cleanup errors */
+			});
 		}
 		this._tempFiles.clear();
 	}

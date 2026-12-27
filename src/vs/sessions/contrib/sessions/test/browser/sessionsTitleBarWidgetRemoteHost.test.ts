@@ -39,11 +39,11 @@ suite('SessionsTitleBarWidget - Remote Host', () => {
 	const remoteProvider = upcastPartial<IAgentHostSessionsProvider>({
 		id: 'agenthost-remote',
 		label: 'Remote machine',
-		remoteAddress: 'remote.example:1234',
+		remoteAddress: 'remote.example:1234'
 	});
 	const localProvider = upcastPartial<IAgentHostSessionsProvider>({
 		id: LOCAL_AGENT_HOST_PROVIDER_ID,
-		label: 'Local',
+		label: 'Local'
 	});
 
 	function createSession(providerId: string, workspace?: ISessionWorkspace): ITestSessionWithChat {
@@ -51,7 +51,7 @@ suite('SessionsTitleBarWidget - Remote Host', () => {
 			providerId,
 			workspace: constObservable(workspace),
 			activeChat: constObservable(upcastPartial<IChat>({ workspace: constObservable(workspace) })),
-			isQuickChat: constObservable(!workspace),
+			isQuickChat: constObservable(!workspace)
 		});
 	}
 
@@ -62,55 +62,61 @@ suite('SessionsTitleBarWidget - Remote Host', () => {
 		const onDidChangeSessionTypes = store.add(new Emitter<void>());
 		const providersService = mockObject<ISessionsProvidersService>()({
 			_serviceBrand: undefined,
-			onDidChangeProviders: onDidChangeProviders.event,
+			onDidChangeProviders: onDidChangeProviders.event
 		});
 		providersService.getProvider.callsFake((id: string) => providers.get(id));
 		const hoverService = mockObject<IHoverService>()({ _serviceBrand: undefined });
 		hoverService.setupDelayedHover.returns(Disposable.None);
-		hoverService.setupManagedHover.returns({ ...Disposable.None, show: () => { }, hide: () => { }, update: () => { } });
+		hoverService.setupManagedHover.returns({ ...Disposable.None, show: () => {}, hide: () => {}, update: () => {} });
 		const feedback = store.add(new SessionActionFeedback());
-		const action = new SubmenuItemAction({
-			submenu: AgentsWindowMenus.TitleBarSessionTitle,
-			title: 'Show Sessions',
-		}, undefined, []);
-		const widget = store.add(new SessionsTitleBarWidget(
-			action,
+		const action = new SubmenuItemAction(
+			{
+				submenu: AgentsWindowMenus.TitleBarSessionTitle,
+				title: 'Show Sessions'
+			},
 			undefined,
-			feedback,
-			upcastPartial<BlockedSessionsIndicatorModel>({
-				onDidRequestBlink: Event.None,
-				blockedSessions: constObservable([]),
-				unacknowledgedBlockedSessions: constObservable([]),
-				reminderSessions: constObservable([]),
-				attentionSessionCount: constObservable(0),
-				requiresInputKind: constObservable(undefined),
-			}),
-			upcastPartial<ISessionsManagementService>({
-				onDidChangeSessions: Event.None,
-				onDidChangeSessionTypes: onDidChangeSessionTypes.event,
-			}),
-			upcastPartial<ITestSessionsService>({
-				activeSession,
-				getRecentlyOpenedSessions: () => ({ recent: [], other: [] }),
-			}),
-			upcastPartial<ISessionHost>({ session: activeSession, chat: derived(reader => activeSession.read(reader)?.activeChat.read(reader)) }),
-			providersService,
-			upcastPartial<ICommandService>({}),
-			upcastPartial<IContextViewService>({}),
-			upcastPartial<IWorkbenchLayoutService>({}),
-			upcastPartial<IInstantiationService>({}),
-			new MockContextKeyService(),
-			upcastPartial<IQuickInputService>({ onShow: Event.None }),
-			hoverService,
-			upcastPartial<IBrowserWorkbenchEnvironmentService>({ sessionTitle }),
-			upcastPartial<IChatWindowService>({}),
-			upcastPartial<IAccessibilityService>({ isMotionReduced: () => false }),
-			upcastPartial<IContextMenuService>({
-				onDidShowContextMenu: Event.None,
-				onDidHideContextMenu: Event.None,
-			}),
-			new TestSessionWorkspacesService([], false),
-		));
+			[]
+		);
+		const widget = store.add(
+			new SessionsTitleBarWidget(
+				action,
+				undefined,
+				feedback,
+				upcastPartial<BlockedSessionsIndicatorModel>({
+					onDidRequestBlink: Event.None,
+					blockedSessions: constObservable([]),
+					unacknowledgedBlockedSessions: constObservable([]),
+					reminderSessions: constObservable([]),
+					attentionSessionCount: constObservable(0),
+					requiresInputKind: constObservable(undefined)
+				}),
+				upcastPartial<ISessionsManagementService>({
+					onDidChangeSessions: Event.None,
+					onDidChangeSessionTypes: onDidChangeSessionTypes.event
+				}),
+				upcastPartial<ITestSessionsService>({
+					activeSession,
+					getRecentlyOpenedSessions: () => ({ recent: [], other: [] })
+				}),
+				upcastPartial<ISessionHost>({ session: activeSession, chat: derived(reader => activeSession.read(reader)?.activeChat.read(reader)) }),
+				providersService,
+				upcastPartial<ICommandService>({}),
+				upcastPartial<IContextViewService>({}),
+				upcastPartial<IWorkbenchLayoutService>({}),
+				upcastPartial<IInstantiationService>({}),
+				new MockContextKeyService(),
+				upcastPartial<IQuickInputService>({ onShow: Event.None }),
+				hoverService,
+				upcastPartial<IBrowserWorkbenchEnvironmentService>({ sessionTitle }),
+				upcastPartial<IChatWindowService>({}),
+				upcastPartial<IAccessibilityService>({ isMotionReduced: () => false }),
+				upcastPartial<IContextMenuService>({
+					onDidShowContextMenu: Event.None,
+					onDidHideContextMenu: Event.None
+				}),
+				new TestSessionWorkspacesService([], false)
+			)
+		);
 		const container = $('div');
 		widget.render(container);
 		return {
@@ -125,33 +131,36 @@ suite('SessionsTitleBarWidget - Remote Host', () => {
 				if (target && container.contains(target)) {
 					Object.defineProperties(target, {
 						clientWidth: { configurable: true, value: 100 },
-						scrollWidth: { configurable: true, value: truncated ? 150 : 100 },
+						scrollWidth: { configurable: true, value: truncated ? 150 : 100 }
 					});
 				}
 				const hoverContent = target && container.contains(target) ? hover.args[2] : undefined;
 				return {
 					text: container.textContent,
 					ariaLabel: container.getAttribute('aria-label'),
-					hover: typeof hoverContent === 'function' ? hoverContent() : hoverContent,
+					hover: typeof hoverContent === 'function' ? hoverContent() : hoverContent
 				};
-			},
+			}
 		};
 	}
 
 	test('shows the remote host name for a workspace-less chat', () => {
 		const harness = createHarness(createSession(remoteProvider.id));
-		assert.deepStrictEqual({ truncated: harness.presentation(), visible: harness.presentation(false) }, {
-			truncated: {
-				text: 'No workspace [Remote machine]',
-				ariaLabel: 'Show Sessions: No workspace [Remote machine]',
-				hover: 'No workspace [Remote machine]',
-			},
-			visible: {
-				text: 'No workspace [Remote machine]',
-				ariaLabel: 'Show Sessions: No workspace [Remote machine]',
-				hover: undefined,
-			},
-		});
+		assert.deepStrictEqual(
+			{ truncated: harness.presentation(), visible: harness.presentation(false) },
+			{
+				truncated: {
+					text: 'No workspace [Remote machine]',
+					ariaLabel: 'Show Sessions: No workspace [Remote machine]',
+					hover: 'No workspace [Remote machine]'
+				},
+				visible: {
+					text: 'No workspace [Remote machine]',
+					ariaLabel: 'Show Sessions: No workspace [Remote machine]',
+					hover: undefined
+				}
+			}
+		);
 	});
 
 	test('updates the host name when switching between remote and local chats', () => {
@@ -159,7 +168,7 @@ suite('SessionsTitleBarWidget - Remote Host', () => {
 		const otherProvider = upcastPartial<IAgentHostSessionsProvider>({
 			id: 'agenthost-other',
 			label: 'Other machine',
-			remoteAddress: 'other.example:1234',
+			remoteAddress: 'other.example:1234'
 		});
 		harness.providers.set(otherProvider.id, otherProvider);
 		harness.activeSession.set(createSession(otherProvider.id), undefined);
@@ -168,23 +177,26 @@ suite('SessionsTitleBarWidget - Remote Host', () => {
 		const local = harness.presentation();
 		harness.activeSession.set(undefined, undefined);
 
-		assert.deepStrictEqual({ remote, local, empty: harness.presentation() }, {
-			remote: {
-				text: 'No workspace [Other machine]',
-				ariaLabel: 'Show Sessions: No workspace [Other machine]',
-				hover: 'No workspace [Other machine]',
-			},
-			local: {
-				text: 'No workspace',
-				ariaLabel: 'Show Sessions: No workspace',
-				hover: 'No workspace',
-			},
-			empty: {
-				text: '',
-				ariaLabel: 'Show Sessions',
-				hover: undefined,
-			},
-		});
+		assert.deepStrictEqual(
+			{ remote, local, empty: harness.presentation() },
+			{
+				remote: {
+					text: 'No workspace [Other machine]',
+					ariaLabel: 'Show Sessions: No workspace [Other machine]',
+					hover: 'No workspace [Other machine]'
+				},
+				local: {
+					text: 'No workspace',
+					ariaLabel: 'Show Sessions: No workspace',
+					hover: 'No workspace'
+				},
+				empty: {
+					text: '',
+					ariaLabel: 'Show Sessions',
+					hover: undefined
+				}
+			}
+		);
 	});
 
 	test('updates the host name when a provider is replaced', () => {
@@ -196,7 +208,7 @@ suite('SessionsTitleBarWidget - Remote Host', () => {
 		assert.deepStrictEqual(harness.presentation(), {
 			text: 'No workspace [Renamed machine]',
 			ariaLabel: 'Show Sessions: No workspace [Renamed machine]',
-			hover: 'No workspace [Renamed machine]',
+			hover: 'No workspace [Renamed machine]'
 		});
 	});
 
@@ -204,49 +216,64 @@ suite('SessionsTitleBarWidget - Remote Host', () => {
 		let label = 'Remote machine';
 		const provider = upcastPartial<IAgentHostSessionsProvider>({
 			...remoteProvider,
-			get label() { return label; },
+			get label() {
+				return label;
+			}
 		});
 		const harness = createHarness(createSession(provider.id), undefined, provider);
 		const before = harness.presentation();
 		label = 'Renamed machine';
 		harness.onDidChangeSessionTypes.fire();
 
-		assert.deepStrictEqual({
-			before,
-			after: harness.presentation(),
-			sameProvider: harness.providers.get(provider.id) === provider,
-		}, {
-			before: {
-				text: 'No workspace [Remote machine]',
-				ariaLabel: 'Show Sessions: No workspace [Remote machine]',
-				hover: 'No workspace [Remote machine]',
+		assert.deepStrictEqual(
+			{
+				before,
+				after: harness.presentation(),
+				sameProvider: harness.providers.get(provider.id) === provider
 			},
-			after: {
-				text: 'No workspace [Renamed machine]',
-				ariaLabel: 'Show Sessions: No workspace [Renamed machine]',
-				hover: 'No workspace [Renamed machine]',
-			},
-			sameProvider: true,
-		});
+			{
+				before: {
+					text: 'No workspace [Remote machine]',
+					ariaLabel: 'Show Sessions: No workspace [Remote machine]',
+					hover: 'No workspace [Remote machine]'
+				},
+				after: {
+					text: 'No workspace [Renamed machine]',
+					ariaLabel: 'Show Sessions: No workspace [Renamed machine]',
+					hover: 'No workspace [Renamed machine]'
+				},
+				sameProvider: true
+			}
+		);
 	});
 
 	test('preserves workspace and branch context for remote workspace sessions', () => {
-		const harness = createHarness(createSession(remoteProvider.id, upcastDeepPartial<ISessionWorkspace>({
-			label: 'Project [Remote machine]',
-			folders: [{
-				workingDirectory: URI.file('Q:\\project'),
-				gitRepository: { branchName: 'main', workTreeUri: URI.file('Q:\\project') },
-			}],
-		})));
-		assert.deepStrictEqual({
-			workspace: harness.container.querySelector('.agent-sessions-titlebar-workspace')?.textContent,
-			branch: harness.container.querySelector('.agent-sessions-titlebar-branch')?.textContent,
-			ariaLabel: harness.container.getAttribute('aria-label'),
-		}, {
-			workspace: 'Project [Remote machine]',
-			branch: 'main',
-			ariaLabel: 'Show Sessions: Project [Remote machine], branch main',
-		});
+		const harness = createHarness(
+			createSession(
+				remoteProvider.id,
+				upcastDeepPartial<ISessionWorkspace>({
+					label: 'Project [Remote machine]',
+					folders: [
+						{
+							workingDirectory: URI.file('Q:\\project'),
+							gitRepository: { branchName: 'main', workTreeUri: URI.file('Q:\\project') }
+						}
+					]
+				})
+			)
+		);
+		assert.deepStrictEqual(
+			{
+				workspace: harness.container.querySelector('.agent-sessions-titlebar-workspace')?.textContent,
+				branch: harness.container.querySelector('.agent-sessions-titlebar-branch')?.textContent,
+				ariaLabel: harness.container.getAttribute('aria-label')
+			},
+			{
+				workspace: 'Project [Remote machine]',
+				branch: 'main',
+				ariaLabel: 'Show Sessions: Project [Remote machine], branch main'
+			}
+		);
 	});
 
 	test('preserves an explicit window title for remote workspace-less chats', () => {
@@ -254,7 +281,7 @@ suite('SessionsTitleBarWidget - Remote Host', () => {
 		assert.deepStrictEqual(harness.presentation(), {
 			text: 'Custom title',
 			ariaLabel: 'Show Sessions: Custom title',
-			hover: 'Custom title',
+			hover: 'Custom title'
 		});
 	});
 });

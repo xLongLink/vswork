@@ -63,7 +63,7 @@ export const COMPUTER_USE_ACTIVATION_QUESTION_ID = 'computerUse';
 
 /** The choices of {@link COMPUTER_USE_ACTIVATION_QUESTION_ID}; only `turnOn`, submitted with an accepted request, turns it on. */
 export const computerUseActivationChoices = ['turnOn', 'notNow'] as const;
-export type ComputerUseActivationChoice = typeof computerUseActivationChoices[number];
+export type ComputerUseActivationChoice = (typeof computerUseActivationChoices)[number];
 
 /** What a request to turn on Computer Use shows besides its fixed text. */
 export interface IComputerUseActivationCard {
@@ -80,11 +80,11 @@ export const COMPUTER_USE_ACTIVATION_REASON_MAX_LENGTH = 300;
 
 /** The macOS permissions Copilot Computer Use requires before any of its tools run. */
 export const computerUsePermissions = ['accessibility', 'screenRecording'] as const;
-export type ComputerUsePermission = typeof computerUsePermissions[number];
+export type ComputerUsePermission = (typeof computerUsePermissions)[number];
 
 /** `unknown` until the helper reported the permission in this Agent Host process. */
 export const computerUsePermissionStates = ['granted', 'notGranted', 'unknown'] as const;
-export type ComputerUsePermissionState = typeof computerUsePermissionStates[number];
+export type ComputerUsePermissionState = (typeof computerUsePermissionStates)[number];
 
 /**
  * - `needsPermissions`: the plugin waits for the user to choose an action.
@@ -93,7 +93,7 @@ export type ComputerUsePermissionState = typeof computerUsePermissionStates[numb
  * - `ended`: the setup closed without readiness, e.g. because the user declined or the waiting tool call or turn stopped.
  */
 export const computerUseSetupStates = ['needsPermissions', 'working', 'ready', 'ended'] as const;
-export type ComputerUseSetupState = typeof computerUseSetupStates[number];
+export type ComputerUseSetupState = (typeof computerUseSetupStates)[number];
 
 /**
  * - `allow`: get a permission turned on. The first time the host asks for the permission in this Agent Host process, it
@@ -103,7 +103,7 @@ export type ComputerUseSetupState = typeof computerUseSetupStates[number];
  * - `recheck`: restart Copilot Computer Use's helper, which some grants need to take effect, and verify again.
  */
 export const computerUseActions = ['allow', 'recheck'] as const;
-export type ComputerUseAction = typeof computerUseActions[number];
+export type ComputerUseAction = (typeof computerUseActions)[number];
 
 /** Actions that must carry {@link IComputerUseRequest.permission}. */
 export const computerUsePermissionActions: readonly ComputerUseAction[] = ['allow'];
@@ -186,7 +186,7 @@ export interface IComputerUseHelperAppV1 {
  * - `notInstalled`: the runtime has no built-in plugin, e.g. while it downloads, or on a platform without a build.
  */
 export const computerUseAvailabilityStates = ['off', 'on', 'blocked', 'notInstalled'] as const;
-export type ComputerUseAvailabilityState = typeof computerUseAvailabilityStates[number];
+export type ComputerUseAvailabilityState = (typeof computerUseAvailabilityStates)[number];
 
 export interface IComputerUseAvailabilityV1 {
 	readonly schemaVersion: 1;

@@ -8,7 +8,17 @@ import { localize, localize2 } from '../../../../nls.js';
 import { IMenuService, MenuId, IMenu, SubmenuItemAction, registerAction2, Action2, MenuItemAction } from '../../../../platform/actions/common/actions.js';
 import { MenuBarVisibility, IWindowOpenable, getMenuBarVisibility, MenuSettings, hasNativeMenu } from '../../../../platform/window/common/window.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
-import { IAction, Action, SubmenuAction, Separator, IActionRunner, ActionRunner, WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification, toAction } from '../../../../base/common/actions.js';
+import {
+	IAction,
+	Action,
+	SubmenuAction,
+	Separator,
+	IActionRunner,
+	ActionRunner,
+	WorkbenchActionExecutedEvent,
+	WorkbenchActionExecutedClassification,
+	toAction
+} from '../../../../base/common/actions.js';
 import { addDisposableListener, Dimension, EventType } from '../../../../base/browser/dom.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { isMacintosh, isWeb, isIOS, isNative } from '../../../../base/common/platform.js';
@@ -47,7 +57,6 @@ import { truncateMiddle } from '../../../../base/common/strings.js';
 export type IOpenRecentAction = IAction & { uri: URI; remoteAuthority?: string };
 
 export abstract class MenubarControl extends Disposable {
-
 	protected keys = [
 		MenuSettings.MenuBarVisibility,
 		'window.enableMenuBarMnemonics',
@@ -89,7 +98,6 @@ export abstract class MenubarControl extends Disposable {
 		protected readonly hostService: IHostService,
 		protected readonly commandService: ICommandService
 	) {
-
 		super();
 
 		this.mainMenu = this._register(this.menuService.createMenu(MenuId.MenubarMainMenu, this.contextKeyService));
@@ -115,16 +123,29 @@ export abstract class MenubarControl extends Disposable {
 		this._register(this.updateService.onStateChange(() => this.onUpdateStateChange()));
 
 		// Listen for changes in recently opened menu
-		this._register(this.workspacesService.onDidChangeRecentlyOpened(() => { this.onDidChangeRecentlyOpened(); }));
+		this._register(
+			this.workspacesService.onDidChangeRecentlyOpened(() => {
+				this.onDidChangeRecentlyOpened();
+			})
+		);
 
 		// Listen to keybindings change
 		this._register(this.keybindingService.onDidUpdateKeybindings(() => this.updateMenubar()));
 
 		// Update recent menu items on formatter registration
-		this._register(this.labelService.onDidChangeFormatters(() => { this.onDidChangeRecentlyOpened(); }));
+		this._register(
+			this.labelService.onDidChangeFormatters(() => {
+				this.onDidChangeRecentlyOpened();
+			})
+		);
 
 		// Listen for changes on the main menu
-		this._register(this.mainMenu.onDidChange(() => { this.setupMainMenu(); this.doUpdateMenubar(true); }));
+		this._register(
+			this.mainMenu.onDidChange(() => {
+				this.setupMainMenu();
+				this.doUpdateMenubar(true);
+			})
+		);
 	}
 
 	protected setupMainMenu(): void {
@@ -135,7 +156,9 @@ export abstract class MenubarControl extends Disposable {
 		const [, mainMenuActions] = this.mainMenu.getActions()[0];
 		for (const mainMenuAction of mainMenuActions) {
 			if (mainMenuAction instanceof SubmenuItemAction && typeof mainMenuAction.item.title !== 'string') {
-				this.menus[mainMenuAction.item.title.original] = this.mainMenuDisposables.add(this.menuService.createMenu(mainMenuAction.item.submenu, this.contextKeyService, { emitEventsForSubmenuChanges: true }));
+				this.menus[mainMenuAction.item.title.original] = this.mainMenuDisposables.add(
+					this.menuService.createMenu(mainMenuAction.item.submenu, this.contextKeyService, { emitEventsForSubmenuChanges: true })
+				);
 				this.topLevelTitles[mainMenuAction.item.title.original] = mainMenuAction.item.title.mnemonicTitle ?? mainMenuAction.item.title.value;
 			}
 		}
@@ -219,7 +242,6 @@ export abstract class MenubarControl extends Disposable {
 	}
 
 	protected onDidChangeRecentlyOpened(): void {
-
 		// Do not update recently opened when the menubar is hidden #108712
 		if (!this.menubarHidden) {
 			this.workspacesService.getRecentlyOpened().then(recentlyOpened => {
@@ -230,7 +252,6 @@ export abstract class MenubarControl extends Disposable {
 	}
 
 	private createOpenRecentMenuAction(recent: IRecent): IOpenRecentAction {
-
 		let label: string;
 		let uri: URI;
 		let commandId: string;
@@ -255,8 +276,12 @@ export abstract class MenubarControl extends Disposable {
 		}
 
 		const ret = toAction({
-			id: commandId, label: unmnemonicLabel(truncateMiddle(label, MenubarControl.MAX_MENU_RECENT_LABEL_LENGTH)), run: (browserEvent: KeyboardEvent) => {
-				const openInNewWindow = browserEvent && ((!isMacintosh && (browserEvent.ctrlKey || browserEvent.shiftKey)) || (isMacintosh && (browserEvent.metaKey || browserEvent.altKey)));
+			id: commandId,
+			label: unmnemonicLabel(truncateMiddle(label, MenubarControl.MAX_MENU_RECENT_LABEL_LENGTH)),
+			run: (browserEvent: KeyboardEvent) => {
+				const openInNewWindow =
+					browserEvent &&
+					((!isMacintosh && (browserEvent.ctrlKey || browserEvent.shiftKey)) || (isMacintosh && (browserEvent.metaKey || browserEvent.altKey)));
 
 				return this.hostService.openWindow([openable], {
 					forceNewWindow: !!openInNewWindow,
@@ -280,10 +305,13 @@ export abstract class MenubarControl extends Disposable {
 			return;
 		}
 
-		const message = localize('menubar.customTitlebarAccessibilityNotification', "Accessibility support is enabled for you. For the most accessible experience, we recommend the custom menu style.");
+		const message = localize(
+			'menubar.customTitlebarAccessibilityNotification',
+			'Accessibility support is enabled for you. For the most accessible experience, we recommend the custom menu style.'
+		);
 		this.notificationService.prompt(Severity.Info, message, [
 			{
-				label: localize('goToSetting', "Open Settings"),
+				label: localize('goToSetting', 'Open Settings'),
 				run: () => {
 					return this.preferencesService.openUserSettings({ query: MenuSettings.MenuStyle });
 				}
@@ -300,24 +328,26 @@ function enableFocusMenuBarAction(): Emitter<void> {
 	if (!focusMenuBarEmitter) {
 		focusMenuBarEmitter = new Emitter<void>();
 
-		registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: `workbench.actions.menubar.focus`,
-					title: localize2('focusMenu', 'Focus Application Menu'),
-					keybinding: {
-						primary: KeyMod.Alt | KeyCode.F10,
-						weight: KeybindingWeight.WorkbenchContrib,
-						when: IsWebContext
-					},
-					f1: true
-				});
-			}
+		registerAction2(
+			class extends Action2 {
+				constructor() {
+					super({
+						id: `workbench.actions.menubar.focus`,
+						title: localize2('focusMenu', 'Focus Application Menu'),
+						keybinding: {
+							primary: KeyMod.Alt | KeyCode.F10,
+							weight: KeybindingWeight.WorkbenchContrib,
+							when: IsWebContext
+						},
+						f1: true
+					});
+				}
 
-			async run(): Promise<void> {
-				focusMenuBarEmitter?.fire();
+				async run(): Promise<void> {
+					focusMenuBarEmitter?.fire();
+				}
 			}
-		});
+		);
 	}
 
 	return focusMenuBarEmitter;
@@ -353,17 +383,37 @@ export class CustomMenubarControl extends MenubarControl {
 		@IHostService hostService: IHostService,
 		@ICommandService commandService: ICommandService
 	) {
-		super(menuService, workspacesService, contextKeyService, keybindingService, configurationService, labelService, updateService, storageService, notificationService, preferencesService, environmentService, accessibilityService, hostService, commandService);
+		super(
+			menuService,
+			workspacesService,
+			contextKeyService,
+			keybindingService,
+			configurationService,
+			labelService,
+			updateService,
+			storageService,
+			notificationService,
+			preferencesService,
+			environmentService,
+			accessibilityService,
+			hostService,
+			commandService
+		);
 
 		this._onVisibilityChange = this._register(new Emitter<boolean>());
 		this._onFocusStateChange = this._register(new Emitter<boolean>());
 
 		this.actionRunner = this._register(new ActionRunner());
-		this._register(this.actionRunner.onDidRun(e => {
-			this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: e.action.id, from: 'menu' });
-		}));
+		this._register(
+			this.actionRunner.onDidRun(e => {
+				this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: e.action.id,
+					from: 'menu'
+				});
+			})
+		);
 
-		this.workspacesService.getRecentlyOpened().then((recentlyOpened) => {
+		this.workspacesService.getRecentlyOpened().then(recentlyOpened => {
 			this.recentlyOpened = recentlyOpened;
 		});
 
@@ -386,39 +436,49 @@ export class CustomMenubarControl extends MenubarControl {
 		switch (state.type) {
 			case StateType.Idle:
 				return toAction({
-					id: 'update.check', label: localize({ key: 'checkForUpdates', comment: ['&& denotes a mnemonic'] }, "Check for &&Updates..."), enabled: true, run: () =>
-						this.updateService.checkForUpdates(true)
+					id: 'update.check',
+					label: localize({ key: 'checkForUpdates', comment: ['&& denotes a mnemonic'] }, 'Check for &&Updates...'),
+					enabled: true,
+					run: () => this.updateService.checkForUpdates(true)
 				});
 
 			case StateType.CheckingForUpdates:
-				return toAction({ id: 'update.checking', label: localize('checkingForUpdates', "Checking for Updates..."), enabled: false, run: () => { } });
+				return toAction({ id: 'update.checking', label: localize('checkingForUpdates', 'Checking for Updates...'), enabled: false, run: () => {} });
 
 			case StateType.AvailableForDownload:
 				return toAction({
-					id: 'update.downloadNow', label: localize({ key: 'download now', comment: ['&& denotes a mnemonic'] }, "D&&ownload Update"), enabled: true, run: () =>
-						this.updateService.downloadUpdate(true)
+					id: 'update.downloadNow',
+					label: localize({ key: 'download now', comment: ['&& denotes a mnemonic'] }, 'D&&ownload Update'),
+					enabled: true,
+					run: () => this.updateService.downloadUpdate(true)
 				});
 
 			case StateType.Downloading:
 			case StateType.Overwriting:
-				return toAction({ id: 'update.downloading', label: localize('DownloadingUpdate', "Downloading Update..."), enabled: false, run: () => { } });
+				return toAction({ id: 'update.downloading', label: localize('DownloadingUpdate', 'Downloading Update...'), enabled: false, run: () => {} });
 
 			case StateType.Downloaded:
-				return isMacintosh ? null : toAction({
-					id: 'update.install', label: localize({ key: 'installUpdate...', comment: ['&& denotes a mnemonic'] }, "Install &&Update..."), enabled: true, run: () =>
-						this.updateService.applyUpdate()
-				});
+				return isMacintosh
+					? null
+					: toAction({
+							id: 'update.install',
+							label: localize({ key: 'installUpdate...', comment: ['&& denotes a mnemonic'] }, 'Install &&Update...'),
+							enabled: true,
+							run: () => this.updateService.applyUpdate()
+						});
 
 			case StateType.Updating:
-				return toAction({ id: 'update.updating', label: localize('installingUpdate', "Installing Update..."), enabled: false, run: () => { } });
+				return toAction({ id: 'update.updating', label: localize('installingUpdate', 'Installing Update...'), enabled: false, run: () => {} });
 
 			case StateType.Cancelling:
-				return toAction({ id: 'update.cancelling', label: localize('cancellingUpdate', "Cancelling Update..."), enabled: false, run: () => { } });
+				return toAction({ id: 'update.cancelling', label: localize('cancellingUpdate', 'Cancelling Update...'), enabled: false, run: () => {} });
 
 			case StateType.Ready:
 				return toAction({
-					id: 'update.restart', label: localize({ key: 'restartToUpdate', comment: ['&& denotes a mnemonic'] }, "Restart to &&Update"), enabled: true, run: () =>
-						this.updateService.quitAndInstall()
+					id: 'update.restart',
+					label: localize({ key: 'restartToUpdate', comment: ['&& denotes a mnemonic'] }, 'Restart to &&Update'),
+					enabled: true,
+					run: () => this.updateService.quitAndInstall()
 				});
 
 			default:
@@ -529,32 +589,38 @@ export class CustomMenubarControl extends MenubarControl {
 				this.menubar?.update(this.getMenuBarOptions());
 			});
 
-			this.reinstallDisposables.add(this.menubar.onFocusStateChange(focused => {
-				this._onFocusStateChange.fire(focused);
+			this.reinstallDisposables.add(
+				this.menubar.onFocusStateChange(focused => {
+					this._onFocusStateChange.fire(focused);
 
-				// When the menubar loses focus, update it to clear any pending updates
-				if (!focused) {
-					if (this.pendingFirstTimeUpdate) {
-						this.setupCustomMenubar(true);
-						this.pendingFirstTimeUpdate = false;
-					} else {
-						this.updateMenubar();
+					// When the menubar loses focus, update it to clear any pending updates
+					if (!focused) {
+						if (this.pendingFirstTimeUpdate) {
+							this.setupCustomMenubar(true);
+							this.pendingFirstTimeUpdate = false;
+						} else {
+							this.updateMenubar();
+						}
+
+						this.focusInsideMenubar = false;
 					}
-
-					this.focusInsideMenubar = false;
-				}
-			}));
+				})
+			);
 
 			this.reinstallDisposables.add(this.menubar.onVisibilityChange(e => this.onDidVisibilityChange(e)));
 
 			// Before we focus the menubar, stop updates to it so that focus-related context keys will work
-			this.reinstallDisposables.add(addDisposableListener(this.container, EventType.FOCUS_IN, () => {
-				this.focusInsideMenubar = true;
-			}));
+			this.reinstallDisposables.add(
+				addDisposableListener(this.container, EventType.FOCUS_IN, () => {
+					this.focusInsideMenubar = true;
+				})
+			);
 
-			this.reinstallDisposables.add(addDisposableListener(this.container, EventType.FOCUS_OUT, () => {
-				this.focusInsideMenubar = false;
-			}));
+			this.reinstallDisposables.add(
+				addDisposableListener(this.container, EventType.FOCUS_OUT, () => {
+					this.focusInsideMenubar = false;
+				})
+			);
 
 			// Fire visibility change for the first install if menu is shown
 			if (this.menubar.isVisible) {
@@ -575,9 +641,8 @@ export class CustomMenubarControl extends MenubarControl {
 					target.push(menuItem);
 				} else if (menuItem instanceof SubmenuItemAction || menuItem instanceof MenuItemAction) {
 					// use mnemonicTitle whenever possible
-					let title = typeof menuItem.item.title === 'string'
-						? menuItem.item.title
-						: menuItem.item.title.mnemonicTitle ?? menuItem.item.title.value;
+					let title =
+						typeof menuItem.item.title === 'string' ? menuItem.item.title : (menuItem.item.title.mnemonicTitle ?? menuItem.item.title.value);
 
 					if (menuItem instanceof SubmenuItemAction) {
 						const submenuActions: SubmenuAction[] = [];
@@ -591,13 +656,16 @@ export class CustomMenubarControl extends MenubarControl {
 							title = menuItem.item.toggled.mnemonicTitle ?? menuItem.item.toggled.title ?? title;
 						}
 
-						const newAction = store.add(new Action(menuItem.id, mnemonicMenuLabel(title), menuItem.class, menuItem.enabled, () => this.commandService.executeCommand(menuItem.id)));
+						const newAction = store.add(
+							new Action(menuItem.id, mnemonicMenuLabel(title), menuItem.class, menuItem.enabled, () =>
+								this.commandService.executeCommand(menuItem.id)
+							)
+						);
 						newAction.tooltip = menuItem.tooltip;
 						newAction.checked = menuItem.checked;
 						target.push(newAction);
 					}
 				}
-
 			}
 
 			// Append web navigation menu items to the file menu when not compact
@@ -613,26 +681,30 @@ export class CustomMenubarControl extends MenubarControl {
 			const menu = this.menus[title];
 			if (firstTime && menu) {
 				const menuChangedDisposable = this.reinstallDisposables.add(new DisposableStore());
-				this.reinstallDisposables.add(menu.onDidChange(() => {
-					if (!this.focusInsideMenubar) {
-						const actions: IAction[] = [];
-						menuChangedDisposable.clear();
-						updateActions(this.toActionsArray(menu), actions, title, menuChangedDisposable);
-						this.menubar?.updateMenu({ actions, label: mnemonicMenuLabel(this.topLevelTitles[title]) });
-					}
-				}));
+				this.reinstallDisposables.add(
+					menu.onDidChange(() => {
+						if (!this.focusInsideMenubar) {
+							const actions: IAction[] = [];
+							menuChangedDisposable.clear();
+							updateActions(this.toActionsArray(menu), actions, title, menuChangedDisposable);
+							this.menubar?.updateMenu({ actions, label: mnemonicMenuLabel(this.topLevelTitles[title]) });
+						}
+					})
+				);
 
 				// For the file menu, we need to update if the web nav menu updates as well
 				if (menu === this.menus.File) {
 					const webMenuChangedDisposable = this.reinstallDisposables.add(new DisposableStore());
-					this.reinstallDisposables.add(this.webNavigationMenu.onDidChange(() => {
-						if (!this.focusInsideMenubar) {
-							const actions: IAction[] = [];
-							webMenuChangedDisposable.clear();
-							updateActions(this.toActionsArray(menu), actions, title, webMenuChangedDisposable);
-							this.menubar?.updateMenu({ actions, label: mnemonicMenuLabel(this.topLevelTitles[title]) });
-						}
-					}));
+					this.reinstallDisposables.add(
+						this.webNavigationMenu.onDidChange(() => {
+							if (!this.focusInsideMenubar) {
+								const actions: IAction[] = [];
+								webMenuChangedDisposable.clear();
+								updateActions(this.toActionsArray(menu), actions, title, webMenuChangedDisposable);
+								this.menubar?.updateMenu({ actions, label: mnemonicMenuLabel(this.topLevelTitles[title]) });
+							}
+						})
+					);
 				}
 			}
 
@@ -662,14 +734,18 @@ export class CustomMenubarControl extends MenubarControl {
 			const [, actions] = groups;
 			for (const action of actions) {
 				if (action instanceof MenuItemAction) {
-					const title = typeof action.item.title === 'string'
-						? action.item.title
-						: action.item.title.mnemonicTitle ?? action.item.title.value;
-					webNavigationActions.push(toAction({
-						id: action.id, label: mnemonicMenuLabel(title), class: action.class, enabled: action.enabled, run: async (event?: unknown) => {
-							this.commandService.executeCommand(action.id, event);
-						}
-					}));
+					const title = typeof action.item.title === 'string' ? action.item.title : (action.item.title.mnemonicTitle ?? action.item.title.value);
+					webNavigationActions.push(
+						toAction({
+							id: action.id,
+							label: mnemonicMenuLabel(title),
+							class: action.class,
+							enabled: action.enabled,
+							run: async (event?: unknown) => {
+								this.commandService.executeCommand(action.id, event);
+							}
+						})
+					);
 				}
 			}
 
@@ -689,7 +765,7 @@ export class CustomMenubarControl extends MenubarControl {
 			disableAltFocus: this.currentDisableMenuBarAltFocus,
 			visibility: this.currentMenubarVisibility,
 			actionRunner: this.actionRunner,
-			getKeybinding: (action) => this.keybindingService.lookupKeybinding(action.id),
+			getKeybinding: action => this.keybindingService.lookupKeybinding(action.id),
 			alwaysOnMnemonics: this.alwaysOnMnemonics,
 			compactMode: this.currentCompactMenuMode,
 			getCompactMenuActions: () => {
@@ -746,19 +822,23 @@ export class CustomMenubarControl extends MenubarControl {
 	protected override registerListeners(): void {
 		super.registerListeners();
 
-		this._register(addDisposableListener(mainWindow, EventType.RESIZE, () => {
-			if (this.menubar && !(isIOS && BrowserFeatures.pointerEvents)) {
-				this.menubar.blur();
-			}
-		}));
+		this._register(
+			addDisposableListener(mainWindow, EventType.RESIZE, () => {
+				if (this.menubar && !(isIOS && BrowserFeatures.pointerEvents)) {
+					this.menubar.blur();
+				}
+			})
+		);
 
 		// Mnemonics require fullscreen in web
 		if (isWeb) {
-			this._register(onDidChangeFullscreen(windowId => {
-				if (windowId === mainWindow.vscodeWindowId) {
-					this.updateMenubar();
-				}
-			}));
+			this._register(
+				onDidChangeFullscreen(windowId => {
+					if (windowId === mainWindow.vscodeWindowId) {
+						this.updateMenubar();
+					}
+				})
+			);
 			this._register(this.webNavigationMenu.onDidChange(() => this.updateMenubar()));
 			this._register(enableFocusMenuBarAction().event(() => this.menubar?.toggleFocus()));
 		}

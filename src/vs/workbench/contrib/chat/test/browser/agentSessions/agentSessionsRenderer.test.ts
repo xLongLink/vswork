@@ -33,7 +33,6 @@ import { TestConfigurationService } from '../../../../../../platform/configurati
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 
 suite('AgentSessionsRenderer', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	for (const chat of [false, true]) {
@@ -48,28 +47,33 @@ suite('AgentSessionsRenderer', () => {
 			const title = append(item, $(chat ? '.agent-session-chat-title' : '.agent-session-title', undefined, 'Waiting'));
 			const titleStyle = mainWindow.getComputedStyle(title);
 
-			assert.deepStrictEqual({
-				animations: [row, item, icon, glyph, title].map(element => mainWindow.getComputedStyle(element).animationName),
-				iconOpacity: mainWindow.getComputedStyle(icon).opacity,
-				solidTitle: titleStyle.webkitTextFillColor === titleStyle.color,
-			}, {
-				animations: ['none', 'none', 'none', 'none', 'none'],
-				iconOpacity: '1',
-				solidTitle: true,
-			});
+			assert.deepStrictEqual(
+				{
+					animations: [row, item, icon, glyph, title].map(element => mainWindow.getComputedStyle(element).animationName),
+					iconOpacity: mainWindow.getComputedStyle(icon).opacity,
+					solidTitle: titleStyle.webkitTextFillColor === titleStyle.color
+				},
+				{
+					animations: ['none', 'none', 'none', 'none', 'none'],
+					iconOpacity: '1',
+					solidTitle: true
+				}
+			);
 		});
 	}
 
 	test('adds item classes to a normal tree row', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IChatSessionsService, new class extends mock<IChatSessionsService>() { });
-		instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() { });
-		const renderer = store.add(instantiationService.createInstance(
-			AgentSessionRenderer,
-			{ disableHover: true, getHoverPosition: () => HoverPosition.BELOW },
-			undefined,
-			observableValue<URI | undefined>('activeSessionResource', undefined),
-		));
+		instantiationService.stub(IChatSessionsService, new (class extends mock<IChatSessionsService>() {})());
+		instantiationService.stub(IVoicePlaybackService, new (class extends mock<IVoicePlaybackService>() {})());
+		const renderer = store.add(
+			instantiationService.createInstance(
+				AgentSessionRenderer,
+				{ disableHover: true, getHoverPosition: () => HoverPosition.BELOW },
+				undefined,
+				observableValue<URI | undefined>('activeSessionResource', undefined)
+			)
+		);
 		const row = document.createElement('div');
 		row.classList.add('monaco-list-row');
 		const treeRow = document.createElement('div');
@@ -80,15 +84,18 @@ suite('AgentSessionsRenderer', () => {
 		store.add({ dispose: () => renderer.disposeTemplate(template) });
 
 		const marker = contents.querySelector('.agent-session-attention-indicator');
-		assert.deepStrictEqual({
-			rowClasses: [...row.classList],
-			markerTag: marker?.tagName,
-			markerAriaHidden: marker?.getAttribute('aria-hidden'),
-		}, {
-			rowClasses: ['monaco-list-row', 'agent-session-list-row', 'agent-session-item-row'],
-			markerTag: 'SPAN',
-			markerAriaHidden: 'true',
-		});
+		assert.deepStrictEqual(
+			{
+				rowClasses: [...row.classList],
+				markerTag: marker?.tagName,
+				markerAriaHidden: marker?.getAttribute('aria-hidden')
+			},
+			{
+				rowClasses: ['monaco-list-row', 'agent-session-list-row', 'agent-session-item-row'],
+				markerTag: 'SPAN',
+				markerAriaHidden: 'true'
+			}
+		);
 	});
 
 	test('adds section classes when the container is a sticky row', () => {
@@ -100,30 +107,35 @@ suite('AgentSessionsRenderer', () => {
 		const template = renderer.renderTemplate(stickyRow);
 		store.add({ dispose: () => renderer.disposeTemplate(template) });
 
-		assert.deepStrictEqual([...stickyRow.classList], [
-			'monaco-list-row',
-			'agent-session-list-row',
-			'agent-session-section-row',
-		]);
+		assert.deepStrictEqual([...stickyRow.classList], ['monaco-list-row', 'agent-session-list-row', 'agent-session-section-row']);
 	});
 
 	test('renders session chats as compact hierarchy rows with independently scoped completion actions', async () => {
 		const listeners = store.add(new DisposableStore());
-		const instantiationService = workbenchInstantiationService({ contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService())) }, store);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService())) },
+			store
+		);
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 		store.add(registerAction2(MarkAgentSessionDoneAction));
 		store.add(registerAction2(RestoreAgentSessionAction));
-		instantiationService.stub(IChatSessionsService, new class extends mock<IChatSessionsService>() { });
-		instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() { });
+		instantiationService.stub(IChatSessionsService, new (class extends mock<IChatSessionsService>() {})());
+		instantiationService.stub(IVoicePlaybackService, new (class extends mock<IVoicePlaybackService>() {})());
 		const attention = store.add(instantiationService.createInstance(ChatSessionAttentionService));
 		instantiationService.stub(IChatSessionAttentionService, attention);
-		const sessionRenderer = store.add(instantiationService.createInstance(
-			AgentSessionRenderer,
-			{ disableHover: true, getHoverPosition: () => HoverPosition.BELOW },
-			undefined,
-			observableValue<URI | undefined>('activeSessionResource', undefined),
-		));
-		const renderer = instantiationService.createInstance(AgentSessionChatRenderer, sessionRenderer, (node: ITreeNode<IAgentSession, FuzzyScore>) => node.visibleChildIndex === 0);
+		const sessionRenderer = store.add(
+			instantiationService.createInstance(
+				AgentSessionRenderer,
+				{ disableHover: true, getHoverPosition: () => HoverPosition.BELOW },
+				undefined,
+				observableValue<URI | undefined>('activeSessionResource', undefined)
+			)
+		);
+		const renderer = instantiationService.createInstance(
+			AgentSessionChatRenderer,
+			sessionRenderer,
+			(node: ITreeNode<IAgentSession, FuzzyScore>) => node.visibleChildIndex === 0
+		);
 		const row = document.createElement('div');
 		row.classList.add('monaco-list-row');
 		const contents = document.createElement('div');
@@ -144,20 +156,20 @@ suite('AgentSessionsRenderer', () => {
 			timing: {
 				created: Date.now(),
 				lastRequestStarted: undefined,
-				lastRequestEnded: undefined,
+				lastRequestEnded: undefined
 			},
 			parentSession: {
 				resource: parentResource,
-				label: 'Parent session',
+				label: 'Parent session'
 			},
 			canArchive: true,
 			isArchived: () => false,
-			setArchived: () => { },
+			setArchived: () => {},
 			isPinned: () => false,
-			setPinned: () => { },
+			setPinned: () => {},
 			isRead: () => true,
 			isMarkedUnread: () => false,
-			setRead: () => { },
+			setRead: () => {}
 		};
 		const node: ITreeNode<IAgentSession, FuzzyScore> = {
 			element: chat,
@@ -168,7 +180,7 @@ suite('AgentSessionsRenderer', () => {
 			collapsible: false,
 			collapsed: false,
 			visible: true,
-			filterData: undefined,
+			filterData: undefined
 		};
 		const changed = Event.toPromise(template.titleToolbar.onDidChangeMenuItems, listeners);
 		renderer.renderElement(node, 0, template);
@@ -178,7 +190,8 @@ suite('AgentSessionsRenderer', () => {
 		assert.strictEqual(template.attentionIndicator.title, 'Review the steer');
 		attention.setAttention(chat.resource, undefined);
 		assert.strictEqual(template.attentionIndicator.classList.contains('visible'), false);
-		const actionLabels = () => [...template.element.querySelectorAll('.agent-session-title-toolbar .action-label')].map(action => action.getAttribute('aria-label'));
+		const actionLabels = () =>
+			[...template.element.querySelectorAll('.agent-session-title-toolbar .action-label')].map(action => action.getAttribute('aria-label'));
 		const completion = actionLabels();
 		const restoreChanged = Event.toPromise(template.titleToolbar.onDidChangeMenuItems, listeners);
 		const completedChat = { ...chat, isArchived: () => true };
@@ -189,54 +202,75 @@ suite('AgentSessionsRenderer', () => {
 		renderer.renderElement({ ...node, element: { ...chat, canArchive: false } }, 0, template);
 		await unsupportedChanged;
 
-		assert.deepStrictEqual({
-			rowClasses: [...row.classList],
-			itemClasses: [...template.element.classList],
-			title: template.element.querySelector('.label-name')?.textContent,
-			hasChatIcon: !!template.element.querySelector('.agent-session-chat-icon'),
-			hasNeutralChatIcon: !!template.element.querySelector('.codicon-circle-small-filled'),
-			hasDetails: !!template.element.querySelector('.agent-session-details-row'),
-			markerTag: template.element.querySelector('.agent-session-attention-indicator')?.tagName,
-			markerAriaHidden: template.element.querySelector('.agent-session-attention-indicator')?.getAttribute('aria-hidden'),
-			completion,
-			restore,
-			unsupported: actionLabels(),
-		}, {
-			rowClasses: ['monaco-list-row', 'agent-session-list-row', 'agent-session-chat-row'],
-			itemClasses: ['agent-session-chat-item', 'last-chat'],
-			title: 'Peer chat',
-			hasChatIcon: true,
-			hasNeutralChatIcon: true,
-			hasDetails: false,
-			markerTag: 'SPAN',
-			markerAriaHidden: 'true',
-			completion: ['Mark as Done'],
-			restore: ['Restore'],
-			unsupported: [],
-		});
+		assert.deepStrictEqual(
+			{
+				rowClasses: [...row.classList],
+				itemClasses: [...template.element.classList],
+				title: template.element.querySelector('.label-name')?.textContent,
+				hasChatIcon: !!template.element.querySelector('.agent-session-chat-icon'),
+				hasNeutralChatIcon: !!template.element.querySelector('.codicon-circle-small-filled'),
+				hasDetails: !!template.element.querySelector('.agent-session-details-row'),
+				markerTag: template.element.querySelector('.agent-session-attention-indicator')?.tagName,
+				markerAriaHidden: template.element.querySelector('.agent-session-attention-indicator')?.getAttribute('aria-hidden'),
+				completion,
+				restore,
+				unsupported: actionLabels()
+			},
+			{
+				rowClasses: ['monaco-list-row', 'agent-session-list-row', 'agent-session-chat-row'],
+				itemClasses: ['agent-session-chat-item', 'last-chat'],
+				title: 'Peer chat',
+				hasChatIcon: true,
+				hasNeutralChatIcon: true,
+				hasDetails: false,
+				markerTag: 'SPAN',
+				markerAriaHidden: 'true',
+				completion: ['Mark as Done'],
+				restore: ['Restore'],
+				unsupported: []
+			}
+		);
 	});
 
 	test('renders a muted harness icon leading the details row', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IChatSessionsService, new class extends mock<IChatSessionsService>() {
-			override async resolveChatSessionItem() { return undefined; }
-		});
-		instantiationService.stub(IVoicePlaybackService, new class extends mock<IVoicePlaybackService>() {
-			override readonly pendingResponseVersion = observableValue<number>('pendingResponseVersion', 0);
-			override hasPendingResponse() { return false; }
-		});
-		const renderer = store.add(instantiationService.createInstance(
-			AgentSessionRenderer,
-			{ disableHover: true, getHoverPosition: () => HoverPosition.BELOW },
-			undefined,
-			observableValue<URI | undefined>('activeSessionResource', undefined),
-		));
+		instantiationService.stub(
+			IChatSessionsService,
+			new (class extends mock<IChatSessionsService>() {
+				override async resolveChatSessionItem() {
+					return undefined;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IVoicePlaybackService,
+			new (class extends mock<IVoicePlaybackService>() {
+				override readonly pendingResponseVersion = observableValue<number>('pendingResponseVersion', 0);
+				override hasPendingResponse() {
+					return false;
+				}
+			})()
+		);
+		const renderer = store.add(
+			instantiationService.createInstance(
+				AgentSessionRenderer,
+				{ disableHover: true, getHoverPosition: () => HoverPosition.BELOW },
+				undefined,
+				observableValue<URI | undefined>('activeSessionResource', undefined)
+			)
+		);
 		const contents = document.createElement('div');
 		document.createElement('div').appendChild(contents);
 		const template = renderer.renderTemplate(contents);
 		store.add({ dispose: () => renderer.disposeTemplate(template) });
 
-		const createSession = (providerType: string, providerLabel: string, icon: ThemeIcon, status: AgentSessionStatus, description?: string): IAgentSession => ({
+		const createSession = (
+			providerType: string,
+			providerLabel: string,
+			icon: ThemeIcon,
+			status: AgentSessionStatus,
+			description?: string
+		): IAgentSession => ({
 			providerType,
 			providerLabel,
 			resource: URI.parse(`${providerType}://session/1`),
@@ -247,15 +281,15 @@ suite('AgentSessionsRenderer', () => {
 			timing: {
 				created: Date.now(),
 				lastRequestStarted: undefined,
-				lastRequestEnded: undefined,
+				lastRequestEnded: undefined
 			},
 			isArchived: () => false,
-			setArchived: () => { },
+			setArchived: () => {},
 			isPinned: () => false,
-			setPinned: () => { },
+			setPinned: () => {},
 			isRead: () => true,
 			isMarkedUnread: () => false,
-			setRead: () => { },
+			setRead: () => {}
 		});
 
 		const render = (session: IAgentSession) => {
@@ -268,37 +302,40 @@ suite('AgentSessionsRenderer', () => {
 				collapsible: false,
 				collapsed: false,
 				visible: true,
-				filterData: undefined,
+				filterData: undefined
 			};
 			renderer.renderElement(node, 0, template);
 			const harnessIcon = template.element.querySelector('.agent-session-details-row > .agent-session-harness-icon');
 			const result = {
-				icon: [...harnessIcon?.classList ?? []].filter(className => className.startsWith('codicon-')),
+				icon: [...(harnessIcon?.classList ?? [])].filter(className => className.startsWith('codicon-')),
 				isFirstInDetails: harnessIcon?.parentElement?.firstElementChild === harnessIcon,
 				ariaHidden: harnessIcon?.getAttribute('aria-hidden'),
-				hasSeparator: harnessIcon?.nextElementSibling?.classList.contains('has-separator'),
+				hasSeparator: harnessIcon?.nextElementSibling?.classList.contains('has-separator')
 			};
 			renderer.disposeElement(node, 0, template);
 			return result;
 		};
 
-		assert.deepStrictEqual([
-			render(createSession(AgentSessionProviders.Local, 'Local', Codicon.vm, AgentSessionStatus.Completed)),
-			// Provider supplied icon override (e.g. worktree) does not replace the harness icon
-			render(createSession(AgentSessionProviders.Background, 'Copilot CLI', Codicon.worktree, AgentSessionStatus.Completed)),
-			// Harness icon stays visible when the details row only shows the in-progress description
-			render(createSession(AgentSessionProviders.AgentHostClaude, 'Claude', Codicon.claude, AgentSessionStatus.InProgress, 'Thinking')),
-			render(createSession(AgentSessionProviders.Codex, 'Codex', Codicon.openai, AgentSessionStatus.Completed)),
-			render(createSession(AgentSessionProviders.Cloud, 'Cloud', Codicon.cloud, AgentSessionStatus.Failed)),
-			// Unknown providers fall back to their contributed icon
-			render(createSession('my-extension-agent', 'My Agent', Codicon.terminal, AgentSessionStatus.Completed)),
-		], [
-			{ icon: ['codicon-vm'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
-			{ icon: ['codicon-copilot'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
-			{ icon: ['codicon-claude'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
-			{ icon: ['codicon-openai'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
-			{ icon: ['codicon-cloud'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
-			{ icon: ['codicon-terminal'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
-		]);
+		assert.deepStrictEqual(
+			[
+				render(createSession(AgentSessionProviders.Local, 'Local', Codicon.vm, AgentSessionStatus.Completed)),
+				// Provider supplied icon override (e.g. worktree) does not replace the harness icon
+				render(createSession(AgentSessionProviders.Background, 'Copilot CLI', Codicon.worktree, AgentSessionStatus.Completed)),
+				// Harness icon stays visible when the details row only shows the in-progress description
+				render(createSession(AgentSessionProviders.AgentHostClaude, 'Claude', Codicon.claude, AgentSessionStatus.InProgress, 'Thinking')),
+				render(createSession(AgentSessionProviders.Codex, 'Codex', Codicon.openai, AgentSessionStatus.Completed)),
+				render(createSession(AgentSessionProviders.Cloud, 'Cloud', Codicon.cloud, AgentSessionStatus.Failed)),
+				// Unknown providers fall back to their contributed icon
+				render(createSession('my-extension-agent', 'My Agent', Codicon.terminal, AgentSessionStatus.Completed))
+			],
+			[
+				{ icon: ['codicon-vm'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
+				{ icon: ['codicon-copilot'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
+				{ icon: ['codicon-claude'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
+				{ icon: ['codicon-openai'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
+				{ icon: ['codicon-cloud'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true },
+				{ icon: ['codicon-terminal'], isFirstInDetails: true, ariaHidden: 'true', hasSeparator: true }
+			]
+		);
 	});
 });

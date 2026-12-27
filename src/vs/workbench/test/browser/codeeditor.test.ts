@@ -28,7 +28,6 @@ import { DisposableStore } from '../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
 
 suite('Editor - Range decorations', () => {
-
 	let disposables: DisposableStore;
 	let instantiationService: TestInstantiationService;
 	let codeEditor: ICodeEditor;
@@ -47,7 +46,11 @@ suite('Editor - Range decorations', () => {
 		model = disposables.add(aModel(URI.file('some_file')));
 		codeEditor = disposables.add(createTestCodeEditor(model));
 
-		instantiationService.stub(IEditorService, 'activeEditor', { get resource() { return codeEditor.getModel()!.uri; } });
+		instantiationService.stub(IEditorService, 'activeEditor', {
+			get resource() {
+				return codeEditor.getModel()!.uri;
+			}
+		});
 		instantiationService.stub(IEditorService, 'activeTextEditorControl', codeEditor);
 
 		testObject = disposables.add(instantiationService.createInstance(RangeHighlightDecorations));

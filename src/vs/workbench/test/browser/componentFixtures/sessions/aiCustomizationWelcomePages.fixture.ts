@@ -29,15 +29,15 @@ const visibleSections = new Set<AICustomizationManagementSection>([
 	AICustomizationManagementSection.Prompts,
 	AICustomizationManagementSection.Hooks,
 	AICustomizationManagementSection.McpServers,
-	AICustomizationManagementSection.Plugins,
+	AICustomizationManagementSection.Plugins
 ]);
 
 function createMockWorkspaceService(): IAICustomizationWorkspaceService {
-	return new class extends mock<IAICustomizationWorkspaceService>() {
+	return new (class extends mock<IAICustomizationWorkspaceService>() {
 		override readonly isSessionsWindow = false;
 		override readonly managementSections = Array.from(visibleSections);
 		override readonly welcomePageFeatures = {
-			showGettingStartedBanner: true,
+			showGettingStartedBanner: true
 		};
 		override readonly activeProjectRoot = constObservable(URI.file('/workspace'));
 		override readonly activeProjectLabel = constObservable('workspace');
@@ -45,18 +45,22 @@ function createMockWorkspaceService(): IAICustomizationWorkspaceService {
 		override getActiveProjectRoot(): URI {
 			return URI.file('/workspace');
 		}
-		override async commitFiles(): Promise<boolean> { return true; }
-		override async deleteFiles(): Promise<boolean> { return true; }
-		override async generateCustomization(): Promise<void> { }
-		override setOverrideProjectRoot(): void { }
-		override clearOverrideProjectRoot(): void { }
+		override async commitFiles(): Promise<boolean> {
+			return true;
+		}
+		override async deleteFiles(): Promise<boolean> {
+			return true;
+		}
+		override async generateCustomization(): Promise<void> {}
+		override setOverrideProjectRoot(): void {}
+		override clearOverrideProjectRoot(): void {}
 		override async getFilteredPromptSlashCommands(_token: CancellationToken): Promise<readonly IChatPromptSlashCommand[]> {
 			return [];
 		}
 		override getSkillUIIntegrations(): ReadonlyMap<string, string> {
 			return new Map();
 		}
-	}();
+	})();
 }
 
 function createHost(container: HTMLElement): HTMLElement {
@@ -78,34 +82,43 @@ function renderWelcomePage(ctx: ComponentFixtureContext): void {
 		additionalServices: reg => {
 			reg.defineInstance(IAICustomizationWorkspaceService, workspaceService);
 			reg.defineInstance(IConfigurationService, configuration);
-			reg.defineInstance(ICustomizationMarketplaceService, new class extends mock<ICustomizationMarketplaceService>() {
-				override readonly sources = Object.values(CustomizationMarketplaceSources);
-			}());
-		},
+			reg.defineInstance(
+				ICustomizationMarketplaceService,
+				new (class extends mock<ICustomizationMarketplaceService>() {
+					override readonly sources = Object.values(CustomizationMarketplaceSources);
+				})()
+			);
+		}
 	});
-	const page = ctx.disposableStore.add(instantiationService.createInstance(AICustomizationWelcomePage,
-		host,
-		workspaceService.welcomePageFeatures,
-		{
-			selectSection: () => { },
-			selectSectionWithMarketplace: () => { },
-			openMarketplaceItem: () => { },
-			closeEditor: () => { },
-			createCustomization: async () => { },
-			reviewMigrations: () => { },
-			prefillChat: () => { },
-		},
-		'Local',
-	));
+	const page = ctx.disposableStore.add(
+		instantiationService.createInstance(
+			AICustomizationWelcomePage,
+			host,
+			workspaceService.welcomePageFeatures,
+			{
+				selectSection: () => {},
+				selectSectionWithMarketplace: () => {},
+				openMarketplaceItem: () => {},
+				closeEditor: () => {},
+				createCustomization: async () => {},
+				reviewMigrations: () => {},
+				prefillChat: () => {}
+			},
+			'Local'
+		)
+	);
 	page.rebuildCards(visibleSections);
 	if (page.isDiscover || !host.querySelector('.welcome-prompts-content-container')) {
 		throw new Error('The disabled marketplace must show the original Overview.');
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/aiCustomizations/' }, {
-	WelcomePage: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: renderWelcomePage,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/aiCustomizations/' },
+	{
+		WelcomePage: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: renderWelcomePage
+		})
+	}
+);

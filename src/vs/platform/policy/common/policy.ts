@@ -20,7 +20,7 @@ export const enum PolicyValueSource {
 	FileManagedSettings = 'fileManagedSettings',
 	MixedManagedSettings = 'mixedManagedSettings',
 	Account = 'account',
-	AccountGate = 'accountGate',
+	AccountGate = 'accountGate'
 }
 export type PolicyDefinition = {
 	type: 'string' | 'number' | 'boolean';
@@ -45,9 +45,12 @@ export function getRestrictedPolicyValue(definition: PolicyDefinition): PolicyVa
 		return definition.restrictedValue;
 	}
 	switch (definition.type) {
-		case 'boolean': return false;
-		case 'number': return 0;
-		case 'string': return '';
+		case 'boolean':
+			return false;
+		case 'number':
+			return 0;
+		case 'string':
+			return '';
 	}
 }
 
@@ -108,7 +111,11 @@ export abstract class AbstractPolicyService extends Disposable implements IPolic
 	}
 
 	serialize(): IStringDictionary<{ definition: PolicyDefinition; value: PolicyValue }> {
-		return Iterable.reduce<[PolicyName, PolicyDefinition], IStringDictionary<{ definition: PolicyDefinition; value: PolicyValue }>>(Object.entries(this.policyDefinitions), (r, [name, definition]) => ({ ...r, [name]: { definition: toSerializablePolicyDefinition(definition), value: this.policies.get(name)! } }), {});
+		return Iterable.reduce<[PolicyName, PolicyDefinition], IStringDictionary<{ definition: PolicyDefinition; value: PolicyValue }>>(
+			Object.entries(this.policyDefinitions),
+			(r, [name, definition]) => ({ ...r, [name]: { definition: toSerializablePolicyDefinition(definition), value: this.policies.get(name)! } }),
+			{}
+		);
 	}
 
 	protected getPolicyValues(): IStringDictionary<PolicyValue> {
@@ -144,9 +151,17 @@ export abstract class AbstractPolicyService extends Disposable implements IPolic
 export class NullPolicyService implements IPolicyService {
 	readonly _serviceBrand: undefined;
 	readonly onDidChange = Event.None;
-	async updatePolicyDefinitions() { return {}; }
-	getPolicyValue() { return undefined; }
-	getPolicyValueSource() { return undefined; }
-	serialize() { return undefined; }
+	async updatePolicyDefinitions() {
+		return {};
+	}
+	getPolicyValue() {
+		return undefined;
+	}
+	getPolicyValueSource() {
+		return undefined;
+	}
+	serialize() {
+		return undefined;
+	}
 	policyDefinitions: IStringDictionary<PolicyDefinition> = {};
 }

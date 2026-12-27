@@ -19,7 +19,7 @@ suite('Terminal Suggest Dynamic Configuration', () => {
 			['terminal-suggest', { id: 'terminal-suggest', description: 'Provides intelligent completions for terminal commands' }],
 			['builtinPwsh', { id: 'builtinPwsh', description: 'PowerShell completion provider' }],
 			['lsp', { id: 'lsp' }],
-			['custom-provider', { id: 'custom-provider' }],
+			['custom-provider', { id: 'custom-provider' }]
 		]);
 		registerTerminalSuggestProvidersConfiguration(providers);
 

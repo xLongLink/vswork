@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 import assert from 'assert';
 import { TreeVisibility } from '../../../../../base/browser/ui/tree/tree.js';
 import { timeout } from '../../../../../base/common/async.js';
@@ -13,7 +12,15 @@ import { TestConfigurationService } from '../../../../../platform/configuration/
 import { RawDebugSession } from '../../browser/rawDebugSession.js';
 import { ReplFilter } from '../../browser/replFilter.js';
 import { DebugModel, StackFrame, Thread } from '../../common/debugModel.js';
-import { RawObjectReplElement, ReplEvaluationInput, ReplEvaluationResult, ReplGroup, ReplModel, ReplOutputElement, ReplVariableElement } from '../../common/replModel.js';
+import {
+	RawObjectReplElement,
+	ReplEvaluationInput,
+	ReplEvaluationResult,
+	ReplGroup,
+	ReplModel,
+	ReplOutputElement,
+	ReplVariableElement
+} from '../../common/replModel.js';
 import { createTestSession } from './callStack.test.js';
 import { createMockDebugModel } from './mockDebugModel.js';
 import { MockDebugAdapter, MockRawSession } from '../common/mockDebug.js';
@@ -65,7 +72,10 @@ suite('Debug - REPL', () => {
 		repl.appendToRepl(session, { output: '5\n', sev: severity.Info });
 		repl.appendToRepl(session, { output: '6', sev: severity.Info });
 		elements = <ReplOutputElement[]>repl.getReplElements();
-		assert.deepStrictEqual(elements.map(e => e.toString()), ['1\n', '23\n', '45\n', '6']);
+		assert.deepStrictEqual(
+			elements.map(e => e.toString()),
+			['1\n', '23\n', '45\n', '6']
+		);
 
 		repl.removeReplExpressions();
 	});
@@ -80,11 +90,14 @@ suite('Debug - REPL', () => {
 		repl.appendToRepl(session, { output: 'second line\n', sev: severity.Info });
 		repl.appendToRepl(session, { output: 'third line\n', sev: severity.Info });
 		const elements = <ReplOutputElement[]>repl.getReplElements();
-		assert.deepStrictEqual(elements.map(e => ({ value: e.value, count: e.count })), [
-			{ value: 'first line\n', count: 3 },
-			{ value: 'second line\n', count: 2 },
-			{ value: 'third line\n', count: 1 }
-		]);
+		assert.deepStrictEqual(
+			elements.map(e => ({ value: e.value, count: e.count })),
+			[
+				{ value: 'first line\n', count: 3 },
+				{ value: 'second line\n', count: 2 },
+				{ value: 'third line\n', count: 1 }
+			]
+		);
 	});
 
 	test('repl merging', () => {
@@ -139,8 +152,17 @@ suite('Debug - REPL', () => {
 		// eslint-disable-next-line local/code-no-any-casts
 		session.raw = <any>rawSession;
 		const thread = new Thread(session, 'mockthread', 1);
-		// eslint-disable-next-line local/code-no-any-casts
-		const stackFrame = new StackFrame(thread, 1, <any>undefined, 'app.js', 'normal', { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 10 }, 1, true);
+		const stackFrame = new StackFrame(
+			thread,
+			1,
+			// eslint-disable-next-line local/code-no-any-casts
+			<any>undefined,
+			'app.js',
+			'normal',
+			{ startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 10 },
+			1,
+			true
+		);
 		const replModel = new ReplModel(configurationService);
 		replModel.addReplExpression(session, stackFrame, 'myVariable').then();
 		replModel.addReplExpression(session, stackFrame, 'myVariable').then();
@@ -160,7 +182,7 @@ suite('Debug - REPL', () => {
 		model.addSession(session);
 
 		const adapter = new MockDebugAdapter();
-		const raw = disposables.add(new RawDebugSession(adapter, undefined!, '', '', undefined!, undefined!, undefined!, undefined!,));
+		const raw = disposables.add(new RawDebugSession(adapter, undefined!, '', '', undefined!, undefined!, undefined!, undefined!));
 		session.initializeForTest(raw);
 
 		await session.addReplExpression(undefined, 'before.1');

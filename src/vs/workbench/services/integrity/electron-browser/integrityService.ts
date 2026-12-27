@@ -23,7 +23,6 @@ interface IStorageData {
 }
 
 class IntegrityStorage {
-
 	private static readonly KEY = 'integrityService';
 
 	private value: IStorageData | null;
@@ -56,13 +55,14 @@ class IntegrityStorage {
 }
 
 export class IntegrityService implements IIntegrityService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly storage: IntegrityStorage;
 
 	private readonly isPurePromise: Promise<IntegrityTestResult>;
-	isPure(): Promise<IntegrityTestResult> { return this.isPurePromise; }
+	isPure(): Promise<IntegrityTestResult> {
+		return this.isPurePromise;
+	}
 
 	constructor(
 		@INotificationService private readonly notificationService: INotificationService,
@@ -106,7 +106,9 @@ export class IntegrityService implements IIntegrityService {
 
 		await this.lifecycleService.when(LifecyclePhase.Eventually);
 
-		const allResults = await Promise.all(Object.keys(expectedChecksums).map(filename => this._resolve(<AppResourcePath>filename, expectedChecksums[filename])));
+		const allResults = await Promise.all(
+			Object.keys(expectedChecksums).map(filename => this._resolve(<AppResourcePath>filename, expectedChecksums[filename]))
+		);
 
 		let isPure = true;
 		for (let i = 0, len = allResults.length; i < len; i++) {
@@ -139,20 +141,20 @@ export class IntegrityService implements IIntegrityService {
 			uri: uri,
 			actual: actual,
 			expected: expected,
-			isPure: (actual === expected)
+			isPure: actual === expected
 		};
 	}
 
 	private _showNotification(): void {
 		const checksumFailMoreInfoUrl = this.productService.checksumFailMoreInfoUrl;
-		const message = localize('integrity.prompt', "Your {0} installation appears to be corrupt. Please reinstall.", this.productService.nameShort);
+		const message = localize('integrity.prompt', 'Your {0} installation appears to be corrupt. Please reinstall.', this.productService.nameShort);
 		if (checksumFailMoreInfoUrl) {
 			this.notificationService.prompt(
 				Severity.Warning,
 				message,
 				[
 					{
-						label: localize('integrity.moreInformation', "More Information"),
+						label: localize('integrity.moreInformation', 'More Information'),
 						run: () => this.openerService.open(URI.parse(checksumFailMoreInfoUrl))
 					},
 					{

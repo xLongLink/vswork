@@ -26,7 +26,13 @@ suite('BannerPart', () => {
 
 	test('updates same-id content and actions without accumulating old DOM or losing banner focus', () => {
 		const { banner, container } = createBanner();
-		const item: IBannerItem = { id: 'update', icon: undefined, message: 'Update required', actions: [{ label: 'Check for Updates', href: 'command:update.checkForUpdate' }], neutral: true };
+		const item: IBannerItem = {
+			id: 'update',
+			icon: undefined,
+			message: 'Update required',
+			actions: [{ label: 'Check for Updates', href: 'command:update.checkForUpdate' }],
+			neutral: true
+		};
 		banner.show(item);
 		banner.focusNextAction();
 		banner.show({ ...item, message: 'New minimum version', actions: [{ label: 'Restart to Update', href: 'command:update.restartToUpdate' }] });
@@ -35,14 +41,17 @@ suite('BannerPart', () => {
 			actions: [...container.querySelectorAll('.message-actions-container a')].map(link => link.textContent),
 			focused: mainWindow.document.activeElement === container,
 			neutral: container.classList.contains('neutral'),
-			height: banner.minimumHeight,
+			height: banner.minimumHeight
 		};
 		banner.hide('update');
-		assert.deepStrictEqual({ updated, remaining: container.childElementCount, height: banner.minimumHeight }, {
-			updated: { message: 'New minimum version', actions: ['Restart to Update'], focused: true, neutral: true, height: 26 },
-			remaining: 0,
-			height: 0,
-		});
+		assert.deepStrictEqual(
+			{ updated, remaining: container.childElementCount, height: banner.minimumHeight },
+			{
+				updated: { message: 'New minimum version', actions: ['Restart to Update'], focused: true, neutral: true, height: 26 },
+				remaining: 0,
+				height: 0
+			}
+		);
 	});
 
 	test('preserves higher-priority notices and restores the latest pending banner after hide or close', () => {
@@ -66,10 +75,13 @@ suite('BannerPart', () => {
 		banner.show(update);
 		container.querySelector<HTMLElement>('.action-label')?.click();
 		capture();
-		assert.deepStrictEqual({ messages, closed, height: banner.minimumHeight }, {
-			messages: ['Restricted Mode', 'Restricted Mode', 'Updated requirement', 'Restricted Mode', undefined],
-			closed: 1,
-			height: 0,
-		});
+		assert.deepStrictEqual(
+			{ messages, closed, height: banner.minimumHeight },
+			{
+				messages: ['Restricted Mode', 'Restricted Mode', 'Updated requirement', 'Restricted Mode', undefined],
+				closed: 1,
+				height: 0
+			}
+		);
 	});
 });

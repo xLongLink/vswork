@@ -34,11 +34,46 @@ import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { toAssignmentContextTelemetry } from '../../telemetry/common/assignmentContext.js';
 import { ThemeIcon } from '../../../base/common/themables.js';
 import { IThemeMainService } from '../../theme/electron-main/themeMainService.js';
-import { getMenuBarVisibility, IFolderToOpen, INativeWindowConfiguration, IWindowSettings, IWorkspaceToOpen, MenuBarVisibility, hasNativeTitlebar, useNativeFullScreen, DEFAULT_CUSTOM_TITLEBAR_HEIGHT, TitlebarStyle, MenuSettings, getMacOSWindowControlsPosition } from '../../window/common/window.js';
-import { defaultBrowserWindowOptions, getAllWindowsExcludingOffscreen, isHiddenWindowMode, IWindowsMainService, OpenContext, WindowStateValidator } from './windows.js';
-import { ISingleFolderWorkspaceIdentifier, IWorkspaceIdentifier, isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier, toWorkspaceIdentifier } from '../../workspace/common/workspace.js';
+import {
+	getMenuBarVisibility,
+	IFolderToOpen,
+	INativeWindowConfiguration,
+	IWindowSettings,
+	IWorkspaceToOpen,
+	MenuBarVisibility,
+	hasNativeTitlebar,
+	useNativeFullScreen,
+	DEFAULT_CUSTOM_TITLEBAR_HEIGHT,
+	TitlebarStyle,
+	MenuSettings,
+	getMacOSWindowControlsPosition
+} from '../../window/common/window.js';
+import {
+	defaultBrowserWindowOptions,
+	getAllWindowsExcludingOffscreen,
+	isHiddenWindowMode,
+	IWindowsMainService,
+	OpenContext,
+	WindowStateValidator
+} from './windows.js';
+import {
+	ISingleFolderWorkspaceIdentifier,
+	IWorkspaceIdentifier,
+	isSingleFolderWorkspaceIdentifier,
+	isWorkspaceIdentifier,
+	toWorkspaceIdentifier
+} from '../../workspace/common/workspace.js';
 import { IWorkspacesManagementMainService } from '../../workspaces/electron-main/workspacesManagementMainService.js';
-import { IWindowState, ICodeWindow, ILoadEvent, WindowMode, WindowError, LoadReason, defaultWindowState, IBaseWindow } from '../../window/electron-main/window.js';
+import {
+	IWindowState,
+	ICodeWindow,
+	ILoadEvent,
+	WindowMode,
+	WindowError,
+	LoadReason,
+	defaultWindowState,
+	IBaseWindow
+} from '../../window/electron-main/window.js';
 import { IPolicyService } from '../../policy/common/policy.js';
 import { IUserDataProfile } from '../../userDataProfile/common/userDataProfile.js';
 import { IFolderLocationsMainService } from './folderLocationsMainService.js';
@@ -73,7 +108,6 @@ interface ILoadOptions {
 }
 
 const enum ReadyState {
-
 	/**
 	 * This window has not loaded anything yet
 	 * and this is the initial state of every
@@ -102,7 +136,6 @@ const enum ReadyState {
  * more information, and counts from multiple windows add up.
  */
 class DockBadgeManager {
-
 	static readonly INSTANCE = new DockBadgeManager();
 
 	private readonly attention = new Set<number>();
@@ -150,7 +183,6 @@ class DockBadgeManager {
 }
 
 export abstract class BaseWindow extends Disposable implements IBaseWindow {
-
 	private applicationBadgeWindowId: number | undefined;
 
 	//#region Events
@@ -181,7 +213,9 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 	abstract readonly id: number;
 
 	protected _lastFocusTime = Date.now(); // window is shown on creation so take current time
-	get lastFocusTime(): number { return this._lastFocusTime; }
+	get lastFocusTime(): number {
+		return this._lastFocusTime;
+	}
 
 	private maximizedWindowState: IWindowState | undefined;
 
@@ -193,60 +227,91 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 	private hasWindowControlOverlay = false;
 
 	protected _win: electron.BrowserWindow | null = null;
-	get win() { return this._win; }
+	get win() {
+		return this._win;
+	}
 	protected setWin(win: electron.BrowserWindow, options?: BrowserWindowConstructorOptions): void {
 		this._win = win;
 		// Electron requires the overlay to have been enabled when the window was created.
 		this.hasWindowControlOverlay = !!options?.titleBarOverlay;
 
 		// Window Events
-		this._register(Event.fromNodeEventEmitter(win, 'maximize')(() => {
-			this.maximized = true;
+		this._register(
+			Event.fromNodeEventEmitter(
+				win,
+				'maximize'
+			)(() => {
+				this.maximized = true;
 
-			if (isWindows && this.environmentMainService.enableRDPDisplayTracking && this._win) {
-				const [x, y] = this._win.getPosition();
-				const [width, height] = this._win.getSize();
+				if (isWindows && this.environmentMainService.enableRDPDisplayTracking && this._win) {
+					const [x, y] = this._win.getPosition();
+					const [width, height] = this._win.getSize();
 
-				this.maximizedWindowState = { mode: WindowMode.Maximized, width, height, x, y };
-				this.logService.debug(`Saved maximized window ${this.id} display state:`, this.maximizedWindowState);
-			}
+					this.maximizedWindowState = { mode: WindowMode.Maximized, width, height, x, y };
+					this.logService.debug(`Saved maximized window ${this.id} display state:`, this.maximizedWindowState);
+				}
 
-			this._onDidMaximize.fire();
-		}));
-		this._register(Event.fromNodeEventEmitter(win, 'unmaximize')(() => {
-			this.maximized = false;
+				this._onDidMaximize.fire();
+			})
+		);
+		this._register(
+			Event.fromNodeEventEmitter(
+				win,
+				'unmaximize'
+			)(() => {
+				this.maximized = false;
 
-			if (isWindows && this.environmentMainService.enableRDPDisplayTracking && this.maximizedWindowState) {
-				this.maximizedWindowState = undefined;
+				if (isWindows && this.environmentMainService.enableRDPDisplayTracking && this.maximizedWindowState) {
+					this.maximizedWindowState = undefined;
 
-				this.logService.debug(`Cleared maximized window ${this.id} state`);
-			}
+					this.logService.debug(`Cleared maximized window ${this.id} state`);
+				}
 
-			this._onDidUnmaximize.fire();
-		}));
-		this._register(Event.fromNodeEventEmitter(win, 'closed')(() => {
-			this._onDidClose.fire();
+				this._onDidUnmaximize.fire();
+			})
+		);
+		this._register(
+			Event.fromNodeEventEmitter(
+				win,
+				'closed'
+			)(() => {
+				this._onDidClose.fire();
 
-			this.dispose();
-		}));
-		this._register(Event.fromNodeEventEmitter(win, 'focus')(() => {
-			this.clearNotifyFocus();
+				this.dispose();
+			})
+		);
+		this._register(
+			Event.fromNodeEventEmitter(
+				win,
+				'focus'
+			)(() => {
+				this.clearNotifyFocus();
 
-			this._lastFocusTime = Date.now();
-		}));
+				this._lastFocusTime = Date.now();
+			})
+		);
 		this._register(Event.fromNodeEventEmitter(this._win, 'enter-full-screen')(() => this._onDidEnterFullScreen.fire()));
 		this._register(Event.fromNodeEventEmitter(this._win, 'leave-full-screen')(() => this._onDidLeaveFullScreen.fire()));
-		this._register(Event.fromNodeEventEmitter(this._win, 'always-on-top-changed', (_, alwaysOnTop) => alwaysOnTop)(alwaysOnTop => this._onDidChangeAlwaysOnTop.fire(alwaysOnTop)));
+		this._register(
+			Event.fromNodeEventEmitter(
+				this._win,
+				'always-on-top-changed',
+				(_, alwaysOnTop) => alwaysOnTop
+			)(alwaysOnTop => this._onDidChangeAlwaysOnTop.fire(alwaysOnTop))
+		);
 
 		// Sheet Offsets
-		const useCustomTitleStyle = !hasNativeTitlebar(this.configurationService, options?.titleBarStyle === 'hidden' ? TitlebarStyle.CUSTOM : undefined /* unknown */);
+		const useCustomTitleStyle = !hasNativeTitlebar(
+			this.configurationService,
+			options?.titleBarStyle === 'hidden' ? TitlebarStyle.CUSTOM : undefined /* unknown */
+		);
 		if (isMacintosh && useCustomTitleStyle) {
 			win.setSheetOffset(isTahoeOrNewer(release()) ? 32 : 28); // offset dialogs by the height of the custom title bar if we have any
 		}
 
 		// Update the window controls immediately based on cached or default values
 		if (this.hasWindowControlOverlay) {
-			const cachedWindowControlHeight = this.stateService.getItem<number>((BaseWindow.windowControlHeightStateStorageKey));
+			const cachedWindowControlHeight = this.stateService.getItem<number>(BaseWindow.windowControlHeightStateStorageKey);
 			if (cachedWindowControlHeight) {
 				this.updateWindowControls({ height: cachedWindowControlHeight });
 			} else {
@@ -256,22 +321,24 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
 		// Setup windows/linux system context menu so it only is allowed over the app icon
 		if ((isWindows || isLinux) && useCustomTitleStyle) {
-			this._register(Event.fromNodeEventEmitter(win, 'system-context-menu', (event: Electron.Event, point: Electron.Point) => ({ event, point }))(e => {
-				const [x, y] = win.getPosition();
-				const cursorPos = electron.screen.screenToDipPoint(e.point);
-				const cx = Math.floor(cursorPos.x) - x;
-				const cy = Math.floor(cursorPos.y) - y;
+			this._register(
+				Event.fromNodeEventEmitter(win, 'system-context-menu', (event: Electron.Event, point: Electron.Point) => ({ event, point }))(e => {
+					const [x, y] = win.getPosition();
+					const cursorPos = electron.screen.screenToDipPoint(e.point);
+					const cx = Math.floor(cursorPos.x) - x;
+					const cy = Math.floor(cursorPos.y) - y;
 
-				// TODO@deepak1556 workaround for https://github.com/microsoft/vscode/issues/250632
-				// where showing the custom menu seems broken on Windows
-				if (isLinux) {
-					if (cx > 35 /* Cursor is beyond app icon in title bar */) {
-						e.event.preventDefault();
+					// TODO@deepak1556 workaround for https://github.com/microsoft/vscode/issues/250632
+					// where showing the custom menu seems broken on Windows
+					if (isLinux) {
+						if (cx > 35 /* Cursor is beyond app icon in title bar */) {
+							e.event.preventDefault();
 
-						this._onDidTriggerSystemContextMenu.fire({ x: cx, y: cy });
+							this._onDidTriggerSystemContextMenu.fire({ x: cx, y: cy });
+						}
 					}
-				}
-			}));
+				})
+			);
 		}
 
 		// Open devtools if instructed from command line args
@@ -282,22 +349,28 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
 		// macOS: Window Fullscreen Transitions
 		if (isMacintosh) {
-			this._register(this.onDidEnterFullScreen(() => {
-				this.joinNativeFullScreenTransition?.complete(true);
-			}));
+			this._register(
+				this.onDidEnterFullScreen(() => {
+					this.joinNativeFullScreenTransition?.complete(true);
+				})
+			);
 
-			this._register(this.onDidLeaveFullScreen(() => {
-				this.joinNativeFullScreenTransition?.complete(true);
-			}));
+			this._register(
+				this.onDidLeaveFullScreen(() => {
+					this.joinNativeFullScreenTransition?.complete(true);
+				})
+			);
 		}
 
 		if (isWindows && this.environmentMainService.enableRDPDisplayTracking) {
 			// Handles the display-added event on Windows RDP multi-monitor scenarios.
 			// This helps restore maximized windows to their correct monitor after RDP reconnection.
 			// Refs https://github.com/electron/electron/issues/47016
-			this._register(Event.fromNodeEventEmitter(electron.screen, 'display-added', (event: Electron.Event, display: Display) => ({ event, display }))((e) => {
-				this.onDisplayAdded(e.display);
-			}));
+			this._register(
+				Event.fromNodeEventEmitter(electron.screen, 'display-added', (event: Electron.Event, display: Display) => ({ event, display }))(e => {
+					this.onDisplayAdded(e.display);
+				})
+			);
 		}
 	}
 
@@ -320,15 +393,16 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
 		// Release this window's share of the application wide badge, so that a
 		// closed or crashed window cannot leave a phantom count behind.
-		this._register(toDisposable(() => {
-			if (this.applicationBadgeWindowId !== undefined) {
-				DockBadgeManager.INSTANCE.setCount(this.applicationBadgeWindowId, 0);
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				if (this.applicationBadgeWindowId !== undefined) {
+					DockBadgeManager.INSTANCE.setCount(this.applicationBadgeWindowId, 0);
+				}
+			})
+		);
 	}
 
 	protected applyState(state: IWindowState, hasMultipleDisplays = electron.screen.getAllDisplays().length > 0, minimized = false): void {
-
 		// TODO@electron (Electron 4 regression): when running on multiple displays where the target display
 		// to open the window has a larger resolution than the primary display, the window will not size
 		// correctly unless we set the bounds again (https://github.com/microsoft/vscode/issues/74872)
@@ -353,7 +427,6 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 		}
 
 		if (state.mode === WindowMode.Maximized || state.mode === WindowMode.Fullscreen) {
-
 			// maximize() and setFullScreen() would reveal a window that was never shown,
 			// so only give it the size it would have
 			if (isHiddenWindowMode(this.environmentMainService)) {
@@ -489,12 +562,14 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 		// Flash/Bounce
 		if (isWindows || isLinux) {
 			this.win?.flashFrame(true);
-			disposables.add(toDisposable(() => {
-				const win = this.win;
-				if (win && !win.isDestroyed()) {
-					win.flashFrame(false);
-				}
-			}));
+			disposables.add(
+				toDisposable(() => {
+					const win = this.win;
+					if (win && !win.isDestroyed()) {
+						win.flashFrame(false);
+					}
+				})
+			);
 		} else if (isMacintosh) {
 			electron.app.dock?.bounce('informational');
 		}
@@ -538,12 +613,11 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
 		// Cache the height for speeds lookups on startup
 		if (options.height) {
-			this.stateService.setItem((CodeWindow.windowControlHeightStateStorageKey), options.height);
+			this.stateService.setItem(CodeWindow.windowControlHeightStateStorageKey, options.height);
 		}
 
 		// Windows/Linux: update window controls via setTitleBarOverlay()
 		if (!isMacintosh && this.hasWindowControlOverlay) {
-
 			// Update dimmed state if explicitly provided
 			if (options.dimmed !== undefined) {
 				this.windowControlsDimmed = options.dimmed;
@@ -573,7 +647,6 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 	}
 
 	private dimColor(color: string): string {
-
 		// Blend a CSS color with black at 50% opacity to match the
 		// dimming overlay of `rgba(0, 0, 0, 0.5)` used by modals.
 
@@ -629,7 +702,6 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 	}
 
 	protected setFullScreen(fullscreen: boolean, fromRestore: boolean): void {
-
 		// Set fullscreen state
 		if (useNativeFullScreen(this.configurationService)) {
 			this.setNativeFullScreen(fullscreen, fromRestore);
@@ -661,7 +733,6 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
 	private doSetNativeFullScreen(fullscreen: boolean, fromRestore: boolean): void {
 		if (isMacintosh) {
-
 			// macOS: Electron windows report `false` for `isFullScreen()` for as long
 			// as the fullscreen transition animation takes place. As such, we need to
 			// listen to the transition events and carry around an intermediate state
@@ -670,12 +741,9 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
 			this.transientIsNativeFullScreen = fullscreen;
 
-			const joinNativeFullScreenTransition = this.joinNativeFullScreenTransition = new DeferredPromise<boolean>();
+			const joinNativeFullScreenTransition = (this.joinNativeFullScreenTransition = new DeferredPromise<boolean>());
 			(async () => {
-				const transitioned = await Promise.race([
-					joinNativeFullScreenTransition.p,
-					timeout(10000).then(() => false)
-				]);
+				const transitioned = await Promise.race([joinNativeFullScreenTransition.p, timeout(10000).then(() => false)]);
 
 				if (this.joinNativeFullScreenTransition !== joinNativeFullScreenTransition) {
 					return; // another transition was requested later
@@ -692,7 +760,6 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 				// signal to leave fullscreen if the window reports as not being in fullscreen.
 
 				if (!transitioned && fullscreen && fromRestore && this.win && !this.win.isFullScreen()) {
-
 					// We have seen requests for fullscreen failing eventually after some
 					// time, for example when an OS update was performed and windows restore.
 					// In those cases a user would find a window that is not in fullscreen
@@ -735,7 +802,6 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 }
 
 export class CodeWindow extends BaseWindow implements ICodeWindow {
-
 	//#region Events
 
 	private readonly _onWillLoad = this._register(new Emitter<ILoadEvent>());
@@ -749,17 +815,22 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
 	//#endregion
 
-
 	//#region Properties
 
 	private _id: number;
-	get id(): number { return this._id; }
+	get id(): number {
+		return this._id;
+	}
 
 	protected override _win: electron.BrowserWindow;
 
-	get backupPath(): string | undefined { return this._config?.backupPath; }
+	get backupPath(): string | undefined {
+		return this._config?.backupPath;
+	}
 
-	get openedWorkspace(): IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | undefined { return this._config?.workspace; }
+	get openedWorkspace(): IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | undefined {
+		return this._config?.workspace;
+	}
 
 	get profile(): IUserDataProfile | undefined {
 		if (!this.config) {
@@ -771,22 +842,38 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 			return profile;
 		}
 
-		return this.userDataProfilesService.getProfileForWorkspace(this.config.workspace ?? toWorkspaceIdentifier(this.backupPath, this.isExtensionDevelopmentHost)) ?? this.userDataProfilesService.defaultProfile;
+		return (
+			this.userDataProfilesService.getProfileForWorkspace(
+				this.config.workspace ?? toWorkspaceIdentifier(this.backupPath, this.isExtensionDevelopmentHost)
+			) ?? this.userDataProfilesService.defaultProfile
+		);
 	}
 
-	get remoteAuthority(): string | undefined { return this._config?.remoteAuthority; }
+	get remoteAuthority(): string | undefined {
+		return this._config?.remoteAuthority;
+	}
 
 	private readonly _iconPath: URI | undefined;
-	get iconPath(): URI | undefined { return this._iconPath; }
+	get iconPath(): URI | undefined {
+		return this._iconPath;
+	}
 
 	private _config: INativeWindowConfiguration | undefined;
-	get config(): INativeWindowConfiguration | undefined { return this._config; }
+	get config(): INativeWindowConfiguration | undefined {
+		return this._config;
+	}
 
-	get isExtensionDevelopmentHost(): boolean { return !!(this._config?.extensionDevelopmentPath); }
+	get isExtensionDevelopmentHost(): boolean {
+		return !!this._config?.extensionDevelopmentPath;
+	}
 
-	get isExtensionTestHost(): boolean { return !!(this._config?.extensionTestsPath); }
+	get isExtensionTestHost(): boolean {
+		return !!this._config?.extensionTestsPath;
+	}
 
-	get isExtensionDevelopmentTestFromCli(): boolean { return this.isExtensionDevelopmentHost && this.isExtensionTestHost && !this._config?.debugId; }
+	get isExtensionDevelopmentTestFromCli(): boolean {
+		return this.isExtensionDevelopmentHost && this.isExtensionTestHost && !this._config?.debugId;
+	}
 
 	//#endregion
 
@@ -903,16 +990,22 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		this.jsCallStackMap = new Map<string, number>();
 		this.jsCallStackEffectiveSampleCount = Math.round(samplePeriod / sampleInterval);
 		this.jsCallStackCollector = this._register(new Delayer<void>(sampleInterval));
-		this.jsCallStackCollectorStopScheduler = this._register(new RunOnceScheduler(() => {
-			this.stopCollectingJScallStacks(); // Stop collecting after 15s max
-		}, samplePeriod));
+		this.jsCallStackCollectorStopScheduler = this._register(
+			new RunOnceScheduler(() => {
+				this.stopCollectingJScallStacks(); // Stop collecting after 15s max
+			}, samplePeriod)
+		);
 
 		//#endregion
 
-		this.extensionTestUnresponsiveScheduler = this._register(new RunOnceScheduler(() => {
-			this.logService.error(`CodeWindow: extension test window did not recover from unresponsive within ${CodeWindow.EXTENSION_TEST_UNRESPONSIVE_GRACE_PERIOD / 1000}s, exiting with code 1`);
-			this.lifecycleMainService.kill(1);
-		}, CodeWindow.EXTENSION_TEST_UNRESPONSIVE_GRACE_PERIOD));
+		this.extensionTestUnresponsiveScheduler = this._register(
+			new RunOnceScheduler(() => {
+				this.logService.error(
+					`CodeWindow: extension test window did not recover from unresponsive within ${CodeWindow.EXTENSION_TEST_UNRESPONSIVE_GRACE_PERIOD / 1000}s, exiting with code 1`
+				);
+				this.lifecycleMainService.kill(1);
+			}, CodeWindow.EXTENSION_TEST_UNRESPONSIVE_GRACE_PERIOD)
+		);
 
 		// respect configured menu bar visibility
 		this.onConfigurationUpdated();
@@ -956,7 +1049,9 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 	}
 
 	private _assignmentContext: string | undefined;
-	get assignmentContext(): string | undefined { return this._assignmentContext; }
+	get assignmentContext(): string | undefined {
+		return this._assignmentContext;
+	}
 
 	setAssignmentContext(assignmentContext: string | undefined): void {
 		this._assignmentContext = assignmentContext;
@@ -964,7 +1059,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
 	get whenClosedOrLoaded(): Promise<void> {
 		return new Promise<void>(resolve => {
-
 			function handle() {
 				closeListener.dispose();
 				loadListener.dispose();
@@ -978,12 +1072,21 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 	}
 
 	private registerListeners(): void {
-
 		// Window error conditions to handle
 		this._register(Event.fromNodeEventEmitter(this._win, 'unresponsive')(() => this.onWindowError(WindowError.UNRESPONSIVE)));
 		this._register(Event.fromNodeEventEmitter(this._win, 'responsive')(() => this.onWindowError(WindowError.RESPONSIVE)));
-		this._register(Event.fromNodeEventEmitter(this._win.webContents, 'render-process-gone', (event, details) => details)(details => this.onWindowError(WindowError.PROCESS_GONE, { ...details })));
-		this._register(Event.fromNodeEventEmitter(this._win.webContents, 'did-fail-load', (event, exitCode, reason) => ({ exitCode, reason }))(({ exitCode, reason }) => this.onWindowError(WindowError.LOAD, { reason, exitCode })));
+		this._register(
+			Event.fromNodeEventEmitter(
+				this._win.webContents,
+				'render-process-gone',
+				(event, details) => details
+			)(details => this.onWindowError(WindowError.PROCESS_GONE, { ...details }))
+		);
+		this._register(
+			Event.fromNodeEventEmitter(this._win.webContents, 'did-fail-load', (event, exitCode, reason) => ({ exitCode, reason }))(({ exitCode, reason }) =>
+				this.onWindowError(WindowError.LOAD, { reason, exitCode })
+			)
+		);
 
 		// Prevent windows/iframes from blocking the unload
 		// through DOM events. We have our own logic for
@@ -993,37 +1096,49 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		this._register(Event.fromNodeEventEmitter<electron.Event>(this._win.webContents, 'will-prevent-unload')(event => event.preventDefault()));
 
 		// Remember that we loaded
-		this._register(Event.fromNodeEventEmitter(this._win.webContents, 'did-finish-load')(() => {
+		this._register(
+			Event.fromNodeEventEmitter(
+				this._win.webContents,
+				'did-finish-load'
+			)(() => {
+				// Associate properties from the load request if provided
+				if (this.pendingLoadConfig) {
+					this._config = this.pendingLoadConfig;
 
-			// Associate properties from the load request if provided
-			if (this.pendingLoadConfig) {
-				this._config = this.pendingLoadConfig;
-
-				this.pendingLoadConfig = undefined;
-			}
-		}));
+					this.pendingLoadConfig = undefined;
+				}
+			})
+		);
 
 		// Window (Un)Maximize
-		this._register(this.onDidMaximize(() => {
-			if (this._config) {
-				this._config.maximized = true;
-			}
-		}));
+		this._register(
+			this.onDidMaximize(() => {
+				if (this._config) {
+					this._config.maximized = true;
+				}
+			})
+		);
 
-		this._register(this.onDidUnmaximize(() => {
-			if (this._config) {
-				this._config.maximized = false;
-			}
-		}));
+		this._register(
+			this.onDidUnmaximize(() => {
+				if (this._config) {
+					this._config.maximized = false;
+				}
+			})
+		);
 
 		// Window Fullscreen
-		this._register(this.onDidEnterFullScreen(() => {
-			this.sendWhenReady('vscode:enterFullScreen', CancellationToken.None);
-		}));
+		this._register(
+			this.onDidEnterFullScreen(() => {
+				this.sendWhenReady('vscode:enterFullScreen', CancellationToken.None);
+			})
+		);
 
-		this._register(this.onDidLeaveFullScreen(() => {
-			this.sendWhenReady('vscode:leaveFullScreen', CancellationToken.None);
-		}));
+		this._register(
+			this.onDidLeaveFullScreen(() => {
+				this.sendWhenReady('vscode:leaveFullScreen', CancellationToken.None);
+			})
+		);
 
 		// Handle configuration changes
 		this._register(this.configurationService.onDidChangeConfiguration(e => this.onConfigurationUpdated(e)));
@@ -1054,7 +1169,8 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 				this.configurationService,
 				this.fileService,
 				this.applicationStorageMainService,
-				this.telemetryService);
+				this.telemetryService
+			);
 		}
 
 		return this.marketplaceHeadersPromise;
@@ -1065,10 +1181,11 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 	private async onWindowError(error: WindowError.PROCESS_GONE, details: { reason: string; exitCode: number }): Promise<void>;
 	private async onWindowError(error: WindowError.LOAD, details: { reason: string; exitCode: number }): Promise<void>;
 	private async onWindowError(type: WindowError, details?: { reason?: string; exitCode?: number }): Promise<void> {
-
 		switch (type) {
 			case WindowError.PROCESS_GONE:
-				this.logService.error(`CodeWindow: renderer process gone (reason: ${details?.reason || '<unknown>'}, code: ${details?.exitCode || '<unknown>'})`);
+				this.logService.error(
+					`CodeWindow: renderer process gone (reason: ${details?.reason || '<unknown>'}, code: ${details?.exitCode || '<unknown>'})`
+				);
 				break;
 			case WindowError.UNRESPONSIVE:
 				this.logService.error('CodeWindow: detected unresponsive');
@@ -1083,10 +1200,29 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
 		// Telemetry
 		type WindowErrorClassification = {
-			type: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'The type of window error to understand the nature of the error better.' };
-			reason: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The reason of the window error to understand the nature of the error better.' };
-			code: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'The exit code of the window process to understand the nature of the error better' };
-			isAgentsWindow: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the window was an Agents window, to attribute window errors to it.' };
+			type: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'The type of window error to understand the nature of the error better.';
+			};
+			reason: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				comment: 'The reason of the window error to understand the nature of the error better.';
+			};
+			code: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'The exit code of the window process to understand the nature of the error better';
+			};
+			isAgentsWindow: {
+				classification: 'SystemMetaData';
+				purpose: 'PerformanceAndHealth';
+				isMeasurement: true;
+				comment: 'Whether the window was an Agents window, to attribute window errors to it.';
+			};
 			owner: 'bpasero';
 			comment: 'Provides insight into reasons the vscode window had an error.';
 		};
@@ -1108,7 +1244,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		switch (type) {
 			case WindowError.UNRESPONSIVE:
 			case WindowError.PROCESS_GONE:
-
 				// If we run extension tests from CLI, we want to signal
 				// back this state to the test runner by exiting with a
 				// non-zero exit code. An unresponsive window may still
@@ -1116,7 +1251,9 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 				if (this.isExtensionDevelopmentTestFromCli) {
 					if (type === WindowError.UNRESPONSIVE) {
 						if (!this.extensionTestUnresponsiveScheduler.isScheduled()) {
-							this.logService.error(`CodeWindow: extension test window is unresponsive, exiting with code 1 unless it recovers within ${CodeWindow.EXTENSION_TEST_UNRESPONSIVE_GRACE_PERIOD / 1000}s`);
+							this.logService.error(
+								`CodeWindow: extension test window is unresponsive, exiting with code 1 unless it recovers within ${CodeWindow.EXTENSION_TEST_UNRESPONSIVE_GRACE_PERIOD / 1000}s`
+							);
 							this.extensionTestUnresponsiveScheduler.schedule();
 						}
 					} else {
@@ -1156,17 +1293,20 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 					this.jsCallStackCollectorStopScheduler.schedule();
 
 					// Show Dialog
-					const { response, checkboxChecked } = await this.dialogMainService.showMessageBox({
-						type: 'warning',
-						buttons: [
-							localize({ key: 'reopen', comment: ['&& denotes a mnemonic'] }, "&&Reopen"),
-							localize({ key: 'close', comment: ['&& denotes a mnemonic'] }, "&&Close"),
-							localize({ key: 'wait', comment: ['&& denotes a mnemonic'] }, "&&Keep Waiting")
-						],
-						message: localize('appStalled', "The window is not responding"),
-						detail: localize('appStalledDetail', "You can reopen or close the window or keep waiting."),
-						checkboxLabel: this._config?.workspace ? localize('doNotRestoreEditors', "Don't restore editors") : undefined
-					}, this._win);
+					const { response, checkboxChecked } = await this.dialogMainService.showMessageBox(
+						{
+							type: 'warning',
+							buttons: [
+								localize({ key: 'reopen', comment: ['&& denotes a mnemonic'] }, '&&Reopen'),
+								localize({ key: 'close', comment: ['&& denotes a mnemonic'] }, '&&Close'),
+								localize({ key: 'wait', comment: ['&& denotes a mnemonic'] }, '&&Keep Waiting')
+							],
+							message: localize('appStalled', 'The window is not responding'),
+							detail: localize('appStalledDetail', 'You can reopen or close the window or keep waiting.'),
+							checkboxLabel: this._config?.workspace ? localize('doNotRestoreEditors', "Don't restore editors") : undefined
+						},
+						this._win
+					);
 
 					// Handle choice
 					if (response !== 2 /* keep waiting */) {
@@ -1180,24 +1320,37 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 				else if (type === WindowError.PROCESS_GONE) {
 					let message: string;
 					if (!details) {
-						message = localize('appGone', "The window terminated unexpectedly");
+						message = localize('appGone', 'The window terminated unexpectedly');
 					} else {
-						message = localize('appGoneDetails', "The window terminated unexpectedly (reason: '{0}', code: '{1}')", details.reason, details.exitCode ?? '<unknown>');
+						message = localize(
+							'appGoneDetails',
+							"The window terminated unexpectedly (reason: '{0}', code: '{1}')",
+							details.reason,
+							details.exitCode ?? '<unknown>'
+						);
 					}
 
 					// Show Dialog
-					const { response, checkboxChecked } = await this.dialogMainService.showMessageBox({
-						type: 'warning',
-						buttons: [
-							this._config?.workspace ? localize({ key: 'reopen', comment: ['&& denotes a mnemonic'] }, "&&Reopen") : localize({ key: 'newWindow', comment: ['&& denotes a mnemonic'] }, "&&New Window"),
-							localize({ key: 'close', comment: ['&& denotes a mnemonic'] }, "&&Close")
-						],
-						message,
-						detail: this._config?.workspace ?
-							localize('appGoneDetailWorkspace', "We are sorry for the inconvenience. You can reopen the window to continue where you left off.") :
-							localize('appGoneDetailEmptyWindow', "We are sorry for the inconvenience. You can open a new empty window to start again."),
-						checkboxLabel: this._config?.workspace ? localize('doNotRestoreEditors', "Don't restore editors") : undefined
-					}, this._win);
+					const { response, checkboxChecked } = await this.dialogMainService.showMessageBox(
+						{
+							type: 'warning',
+							buttons: [
+								this._config?.workspace
+									? localize({ key: 'reopen', comment: ['&& denotes a mnemonic'] }, '&&Reopen')
+									: localize({ key: 'newWindow', comment: ['&& denotes a mnemonic'] }, '&&New Window'),
+								localize({ key: 'close', comment: ['&& denotes a mnemonic'] }, '&&Close')
+							],
+							message,
+							detail: this._config?.workspace
+								? localize(
+										'appGoneDetailWorkspace',
+										'We are sorry for the inconvenience. You can reopen the window to continue where you left off.'
+									)
+								: localize('appGoneDetailEmptyWindow', 'We are sorry for the inconvenience. You can open a new empty window to start again.'),
+							checkboxLabel: this._config?.workspace ? localize('doNotRestoreEditors', "Don't restore editors") : undefined
+						},
+						this._win
+					);
 
 					// Handle choice
 					const reopen = response === 0;
@@ -1232,7 +1385,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		try {
 			// ask the windows service to open a new fresh window if specified
 			if (reopen && this._config) {
-
 				// We have to reconstruct a openable from the current workspace
 				let uriToOpen: IWorkspaceToOpen | IFolderToOpen | undefined = undefined;
 				let forceEmpty = undefined;
@@ -1245,18 +1397,20 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 				}
 
 				// Delegate to windows service
-				const window = (await this.windowsMainService.open({
-					context: OpenContext.API,
-					userEnv: this._config.userEnv,
-					cli: {
-						...this.environmentMainService.args,
-						_: [] // we pass in the workspace to open explicitly via `urisToOpen`
-					},
-					urisToOpen: uriToOpen ? [uriToOpen] : undefined,
-					forceEmpty,
-					forceNewWindow: true,
-					remoteAuthority: this.remoteAuthority
-				})).at(0);
+				const window = (
+					await this.windowsMainService.open({
+						context: OpenContext.API,
+						userEnv: this._config.userEnv,
+						cli: {
+							...this.environmentMainService.args,
+							_: [] // we pass in the workspace to open explicitly via `urisToOpen`
+						},
+						urisToOpen: uriToOpen ? [uriToOpen] : undefined,
+						forceEmpty,
+						forceNewWindow: true,
+						remoteAuthority: this.remoteAuthority
+					})
+				).at(0);
 				window?.focus();
 			}
 		} finally {
@@ -1268,7 +1422,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 	}
 
 	private onDidDeleteUntitledWorkspace(workspace: IWorkspaceIdentifier): void {
-
 		// Make sure to update our workspace config if we detect that it
 		// was deleted
 		if (this._config?.workspace?.id === workspace.id) {
@@ -1277,7 +1430,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 	}
 
 	private onConfigurationUpdated(e?: IConfigurationChangeEvent): void {
-
 		// Swipe command support (macOS)
 		if (isMacintosh && (!e || e.affectsConfiguration('workbench.editor.swipeToNavigate'))) {
 			const swipeToNavigate = this.configurationService.getValue<boolean>('workbench.editor.swipeToNavigate');
@@ -1300,24 +1452,26 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		// Proxy
 		if (!e || e.affectsConfiguration('http.proxy') || e.affectsConfiguration('http.noProxy')) {
 			const inspect = this.configurationService.inspect<string>('http.proxy');
-			let newHttpProxy = (inspect.userLocalValue || '').trim()
-				|| (process.env['https_proxy'] || process.env['HTTPS_PROXY'] || process.env['http_proxy'] || process.env['HTTP_PROXY'] || '').trim() // Not standardized.
-				|| undefined;
+			let newHttpProxy =
+				(inspect.userLocalValue || '').trim() ||
+				(process.env['https_proxy'] || process.env['HTTPS_PROXY'] || process.env['http_proxy'] || process.env['HTTP_PROXY'] || '').trim() || // Not standardized.
+				undefined;
 
 			if (newHttpProxy?.indexOf('@') !== -1) {
 				const uri = URI.parse(newHttpProxy!);
 				const i = uri.authority.indexOf('@');
 				if (i !== -1) {
-					newHttpProxy = uri.with({ authority: uri.authority.substring(i + 1) })
-						.toString();
+					newHttpProxy = uri.with({ authority: uri.authority.substring(i + 1) }).toString();
 				}
 			}
 			if (newHttpProxy?.endsWith('/')) {
 				newHttpProxy = newHttpProxy.substr(0, newHttpProxy.length - 1);
 			}
 
-			const newNoProxy = (this.configurationService.getValue<string[]>('http.noProxy') || []).map((item) => item.trim()).join(',')
-				|| (process.env['no_proxy'] || process.env['NO_PROXY'] || '').trim() || undefined; // Not standardized.
+			const newNoProxy =
+				(this.configurationService.getValue<string[]>('http.noProxy') || []).map(item => item.trim()).join(',') ||
+				(process.env['no_proxy'] || process.env['NO_PROXY'] || '').trim() ||
+				undefined; // Not standardized.
 			if ((newHttpProxy || '').indexOf('@') === -1 && (newHttpProxy !== this.currentHttpProxy || newNoProxy !== this.currentNoProxy)) {
 				this.currentHttpProxy = newHttpProxy;
 				this.currentNoProxy = newNoProxy;
@@ -1334,7 +1488,11 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 	private readonly swipeListenerDisposable = this._register(new MutableDisposable());
 
 	private registerSwipeListener(): void {
-		this.swipeListenerDisposable.value = Event.fromNodeEventEmitter<string>(this._win, 'swipe', (event: Electron.Event, cmd: string) => cmd)(cmd => {
+		this.swipeListenerDisposable.value = Event.fromNodeEventEmitter<string>(
+			this._win,
+			'swipe',
+			(event: Electron.Event, cmd: string) => cmd
+		)(cmd => {
 			if (!this.isReady) {
 				return; // window must be ready
 			}
@@ -1398,9 +1556,13 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		if (process.env.VSCODE_DEV && process.env.VSCODE_DEV_SERVER_URL) {
 			windowUrl = process.env.VSCODE_DEV_SERVER_URL; // support URL override for development
 		} else if (configuration.isSessionsWindow) {
-			windowUrl = FileAccess.asBrowserUri(`vs/sessions/electron-browser/sessions${this.environmentMainService.isBuilt ? '' : '-dev'}.html`).toString(true);
+			windowUrl = FileAccess.asBrowserUri(`vs/sessions/electron-browser/sessions${this.environmentMainService.isBuilt ? '' : '-dev'}.html`).toString(
+				true
+			);
 		} else {
-			windowUrl = FileAccess.asBrowserUri(`vs/code/electron-browser/workbench/workbench${this.environmentMainService.isBuilt ? '' : '-dev'}.html`).toString(true);
+			windowUrl = FileAccess.asBrowserUri(
+				`vs/code/electron-browser/workbench/workbench${this.environmentMainService.isBuilt ? '' : '-dev'}.html`
+			).toString(true);
 		}
 		this._win.loadURL(windowUrl);
 
@@ -1411,17 +1573,22 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		// Make window visible if it did not open in N seconds because this indicates an error
 		// Only do this when running out of sources and not when running tests
 		if (!this.environmentMainService.isBuilt && !this.environmentMainService.extensionTestsLocationURI) {
-			this._register(new RunOnceScheduler(() => {
-				if (this._win && !this._win.isVisible() && !this._win.isMinimized()) {
-					this._win.show();
-					this.focus({ mode: FocusMode.Force });
-					this._win.webContents.openDevTools();
-				}
-			}, 10000)).schedule();
+			this._register(
+				new RunOnceScheduler(() => {
+					if (this._win && !this._win.isVisible() && !this._win.isMinimized()) {
+						this._win.show();
+						this.focus({ mode: FocusMode.Force });
+						this._win.webContents.openDevTools();
+					}
+				}, 10000)
+			).schedule();
 		}
 
 		// Event
-		this._onWillLoad.fire({ workspace: configuration.workspace, reason: options.isReload ? LoadReason.RELOAD : wasLoaded ? LoadReason.LOAD : LoadReason.INITIAL });
+		this._onWillLoad.fire({
+			workspace: configuration.workspace,
+			reason: options.isReload ? LoadReason.RELOAD : wasLoaded ? LoadReason.LOAD : LoadReason.INITIAL
+		});
 
 		// The new workbench sends its own assignment context. Clear it only now,
 		// so listeners of the event still see the one of the outgoing workbench.
@@ -1429,7 +1596,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 	}
 
 	private updateConfiguration(configuration: INativeWindowConfiguration, options: ILoadOptions): void {
-
 		// If this window was loaded before from the command line
 		// (as indicated by VSCODE_CLI environment), make sure to
 		// preserve that user environment in subsequent loads,
@@ -1486,7 +1652,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 	}
 
 	async reload(cli?: NativeParsedArgs): Promise<void> {
-
 		// Copy our current config for reuse
 		const configuration = Object.assign({}, this._config);
 
@@ -1496,8 +1661,15 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		// An alternate location that is gone is not reloaded, and a notice is only shown once
 		delete configuration.folderLocationMissing;
 		delete configuration.folderLocation;
-		if (isSingleFolderWorkspaceIdentifier(configuration.workspace) && !configuration.remoteAuthority && configuration.workspace.uri.scheme === Schemas.file) {
-			const validated = await this.folderLocationsMainService.validateFolderLocation(configuration.workspace.uri, this.folderLocationsMainService.getFolderLocation(configuration.workspace.uri));
+		if (
+			isSingleFolderWorkspaceIdentifier(configuration.workspace) &&
+			!configuration.remoteAuthority &&
+			configuration.workspace.uri.scheme === Schemas.file
+		) {
+			const validated = await this.folderLocationsMainService.validateFolderLocation(
+				configuration.workspace.uri,
+				this.folderLocationsMainService.getFolderLocation(configuration.workspace.uri)
+			);
 			configuration.folderLocation = validated.folderLocation;
 			configuration.folderLocationMissing = validated.folderLocationMissing;
 		}
@@ -1535,8 +1707,9 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		this.load(configuration, { isReload: true, disableExtensions: cli?.['disable-extensions'] });
 	}
 
-	private async validateWorkspaceBeforeReload(configuration: INativeWindowConfiguration): Promise<IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | undefined> {
-
+	private async validateWorkspaceBeforeReload(
+		configuration: INativeWindowConfiguration
+	): Promise<IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | undefined> {
 		// Multi folder
 		if (isWorkspaceIdentifier(configuration.workspace)) {
 			const configPath = configuration.workspace.configPath;
@@ -1651,7 +1824,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		const alwaysOnTop = state?.alwaysOnTop;
 		let hasMultipleDisplays = false;
 		if (state) {
-
 			// Window zoom
 			this.customZoomLevel = state.zoomLevel;
 
@@ -1706,7 +1878,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 
 		if (visibility === 'toggle') {
 			if (notify) {
-				this.send('vscode:showInfoMessage', localize('hiddenMenuBar', "You can still access the menu bar by pressing the Alt-key."));
+				this.send('vscode:showInfoMessage', localize('hiddenMenuBar', 'You can still access the menu bar by pressing the Alt-key.'));
 			}
 		}
 
@@ -1728,22 +1900,22 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 		const isFullscreen = this.isFullScreen;
 
 		switch (visibility) {
-			case ('classic'):
+			case 'classic':
 				this._win.setMenuBarVisibility(!isFullscreen);
 				this._win.autoHideMenuBar = isFullscreen;
 				break;
 
-			case ('visible'):
+			case 'visible':
 				this._win.setMenuBarVisibility(true);
 				this._win.autoHideMenuBar = false;
 				break;
 
-			case ('toggle'):
+			case 'toggle':
 				this._win.setMenuBarVisibility(false);
 				this._win.autoHideMenuBar = true;
 				break;
 
-			case ('hidden'):
+			case 'hidden':
 				this._win.setMenuBarVisibility(false);
 				this._win.autoHideMenuBar = false;
 				break;
@@ -1824,7 +1996,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 	}
 
 	private createTouchBarGroup(items: ISerializableCommandAction[] = []): electron.TouchBarSegmentedControl {
-
 		// Group Segments
 		const segments = this.createTouchBarGroupSegments(items);
 
@@ -1833,8 +2004,11 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 			segments,
 			mode: 'buttons',
 			segmentStyle: 'automatic',
-			change: (selectedIndex) => {
-				this.sendWhenReady('vscode:runAction', CancellationToken.None, { id: (control.segments[selectedIndex] as ITouchBarSegment).id, from: 'touchbar' });
+			change: selectedIndex => {
+				this.sendWhenReady('vscode:runAction', CancellationToken.None, {
+					id: (control.segments[selectedIndex] as ITouchBarSegment).id,
+					from: 'touchbar'
+				});
 			}
 		});
 
@@ -1890,8 +2064,7 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 			let logMessage = `CodeWindow unresponsive samples:\n`;
 			let samples = 0;
 
-			const sortedEntries = Array.from(this.jsCallStackMap.entries())
-				.sort((a, b) => b[1] - a[1]);
+			const sortedEntries = Array.from(this.jsCallStackMap.entries()).sort((a, b) => b[1] - a[1]);
 
 			for (const [stack, count] of sortedEntries) {
 				samples += count;
@@ -1925,7 +2098,6 @@ export class CodeWindow extends BaseWindow implements ICodeWindow {
 }
 
 class UnresponsiveError extends Error {
-
 	constructor(sample: string, windowId: number, pid = 0) {
 		// Since the stacks are available via the sample
 		// we can avoid collecting them when constructing the error.

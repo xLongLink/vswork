@@ -36,7 +36,7 @@ export interface IAuthenticationMcpUsageService {
 	 * @param providerId The id of the authentication provider to get usages for
 	 * @param accountName The name of the account to get usages for
 	 */
-	readAccountUsages(providerId: string, accountName: string,): IAuthenticationMcpUsage[];
+	readAccountUsages(providerId: string, accountName: string): IAuthenticationMcpUsage[];
 	/**
 	 *
 	 * @param providerId The id of the authentication provider to get usages for
@@ -63,7 +63,7 @@ export class AuthenticationMcpUsageService extends Disposable implements IAuthen
 		@IStorageService private readonly _storageService: IStorageService,
 		@IAuthenticationService private readonly _authenticationService: IAuthenticationService,
 		@ILogService private readonly _logService: ILogService,
-		@IProductService productService: IProductService,
+		@IProductService productService: IProductService
 	) {
 		super();
 
@@ -81,11 +81,7 @@ export class AuthenticationMcpUsageService extends Disposable implements IAuthen
 			}
 		}
 
-		this._register(this._authenticationService.onDidRegisterAuthenticationProvider(
-			provider => this._queue.queue(
-				() => this._addToCache(provider.id)
-			)
-		));
+		this._register(this._authenticationService.onDidRegisterAuthenticationProvider(provider => this._queue.queue(() => this._addToCache(provider.id))));
 	}
 
 	async initializeUsageCache(): Promise<void> {

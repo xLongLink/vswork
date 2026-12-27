@@ -8,7 +8,18 @@ import { MarkdownString } from '../../../../../../base/common/htmlContent.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { ConfirmationOptionKind } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { IChatModifiedFilesConfirmationData, IChatTerminalToolInvocationData } from '../../chatService/chatService.js';
-import { CountTokensCallback, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolInvocationPresentation, ToolProgress } from '../languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolInvocationPresentation,
+	ToolProgress
+} from '../languageModelToolsService.js';
 
 export const ConfirmationToolId = 'vscode_get_confirmation';
 export const ConfirmationToolWithOptionsId = 'vscode_get_confirmation_with_options';
@@ -92,7 +103,8 @@ export const ModifiedFilesConfirmationToolData: IToolData = {
 				type: 'array',
 				items: { type: 'string' },
 				minItems: 1,
-				description: 'Selectable option labels. The first option is used for the primary split button and the remaining options are placed in the dropdown menu.'
+				description:
+					'Selectable option labels. The first option is used for the primary split button and the remaining options are placed in the dropdown menu.'
 			},
 			modifiedFiles: {
 				type: 'array',
@@ -191,8 +203,8 @@ export class ConfirmationTool implements IToolImpl {
 				customOptions: parameters.buttons?.map((label, index) => ({
 					id: label,
 					label,
-					kind: index === 0 ? ConfirmationOptionKind.Approve : ConfirmationOptionKind.Deny,
-				})),
+					kind: index === 0 ? ConfirmationOptionKind.Approve : ConfirmationOptionKind.Deny
+				}))
 			},
 			toolSpecificData,
 			presentation: ToolInvocationPresentation.HiddenAfterComplete
@@ -203,19 +215,23 @@ export class ConfirmationTool implements IToolImpl {
 		// If a custom button was selected, return the button label
 		if (invocation.selectedCustomButton) {
 			return {
-				content: [{
-					kind: 'text',
-					value: invocation.selectedCustomButton
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: invocation.selectedCustomButton
+					}
+				]
 			};
 		}
 
 		// Default: return 'yes' for standard Allow confirmation
 		return {
-			content: [{
-				kind: 'text',
-				value: 'yes' // Consumers should check for this label to know whether the tool was confirmed or skipped
-			}]
+			content: [
+				{
+					kind: 'text',
+					value: 'yes' // Consumers should check for this label to know whether the tool was confirmed or skipped
+				}
+			]
 		};
 	}
 }
@@ -240,15 +256,15 @@ export class ModifiedFilesConfirmationTool implements IToolImpl {
 				insertions: file.insertions,
 				deletions: file.deletions,
 				title: file.title,
-				description: file.description,
-			})),
+				description: file.description
+			}))
 		};
 
 		return {
 			confirmationMessages: {
 				title: parameters.title,
 				message: new MarkdownString(parameters.message),
-				allowAutoConfirm: false,
+				allowAutoConfirm: false
 			},
 			toolSpecificData,
 			presentation: ToolInvocationPresentation.HiddenAfterComplete
@@ -259,19 +275,23 @@ export class ModifiedFilesConfirmationTool implements IToolImpl {
 		// If a custom button was selected, return the button label
 		if (invocation.selectedCustomButton) {
 			return {
-				content: [{
-					kind: 'text',
-					value: invocation.selectedCustomButton
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: invocation.selectedCustomButton
+					}
+				]
 			};
 		}
 
 		// Default: return 'yes' for standard Allow confirmation
 		return {
-			content: [{
-				kind: 'text',
-				value: 'yes' // Consumers should check for this label to know whether the tool was confirmed or skipped
-			}]
+			content: [
+				{
+					kind: 'text',
+					value: 'yes' // Consumers should check for this label to know whether the tool was confirmed or skipped
+				}
+			]
 		};
 	}
 }

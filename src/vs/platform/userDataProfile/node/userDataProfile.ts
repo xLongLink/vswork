@@ -9,20 +9,24 @@ import { IFileService } from '../../files/common/files.js';
 import { ILogService } from '../../log/common/log.js';
 import { IStateReadService, IStateService } from '../../state/node/state.js';
 import { IUriIdentityService } from '../../uriIdentity/common/uriIdentity.js';
-import { IUserDataProfilesService, UserDataProfilesService as BaseUserDataProfilesService, StoredUserDataProfile, StoredProfileAssociations } from '../common/userDataProfile.js';
+import {
+	IUserDataProfilesService,
+	UserDataProfilesService as BaseUserDataProfilesService,
+	StoredUserDataProfile,
+	StoredProfileAssociations
+} from '../common/userDataProfile.js';
 import { isString } from '../../../base/common/types.js';
 import { SaveStrategy, StateService } from '../../state/node/stateService.js';
 
 type StoredUserDataProfileState = StoredUserDataProfile & { location: URI | string };
 
 export class UserDataProfilesReadonlyService extends BaseUserDataProfilesService implements IUserDataProfilesService {
-
 	constructor(
 		@IStateReadService private readonly stateReadonlyService: IStateReadService,
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@INativeEnvironmentService protected readonly nativeEnvironmentService: INativeEnvironmentService,
 		@IFileService fileService: IFileService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super(nativeEnvironmentService, fileService, uriIdentityService, logService);
 	}
@@ -31,7 +35,7 @@ export class UserDataProfilesReadonlyService extends BaseUserDataProfilesService
 		const storedProfilesState = this.stateReadonlyService.getItem<UriDto<StoredUserDataProfileState>[]>(UserDataProfilesReadonlyService.PROFILES_KEY, []);
 		return storedProfilesState.map(p => ({
 			...p,
-			location: isString(p.location) ? this.uriIdentityService.extUri.joinPath(this.profilesHome, p.location) : URI.revive(p.location),
+			location: isString(p.location) ? this.uriIdentityService.extUri.joinPath(this.profilesHome, p.location) : URI.revive(p.location)
 		}));
 	}
 
@@ -40,26 +44,30 @@ export class UserDataProfilesReadonlyService extends BaseUserDataProfilesService
 	}
 
 	protected override getDefaultProfileExtensionsLocation(): URI {
-		return this.uriIdentityService.extUri.joinPath(URI.file(this.nativeEnvironmentService.extensionsPath).with({ scheme: this.profilesHome.scheme }), 'extensions.json');
+		return this.uriIdentityService.extUri.joinPath(
+			URI.file(this.nativeEnvironmentService.extensionsPath).with({ scheme: this.profilesHome.scheme }),
+			'extensions.json'
+		);
 	}
-
 }
 
 export class UserDataProfilesService extends UserDataProfilesReadonlyService implements IUserDataProfilesService {
-
 	constructor(
 		@IStateService protected readonly stateService: IStateService,
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@INativeEnvironmentService environmentService: INativeEnvironmentService,
 		@IFileService fileService: IFileService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super(stateService, uriIdentityService, environmentService, fileService, logService);
 	}
 
 	protected override saveStoredProfiles(storedProfiles: StoredUserDataProfile[]): void {
 		if (storedProfiles.length) {
-			this.stateService.setItem(UserDataProfilesService.PROFILES_KEY, storedProfiles.map(profile => ({ ...profile, location: this.uriIdentityService.extUri.relativePath(this.profilesHome, profile.location) })));
+			this.stateService.setItem(
+				UserDataProfilesService.PROFILES_KEY,
+				storedProfiles.map(profile => ({ ...profile, location: this.uriIdentityService.extUri.relativePath(this.profilesHome, profile.location) }))
+			);
 		} else {
 			this.stateService.removeItem(UserDataProfilesService.PROFILES_KEY);
 		}
@@ -75,19 +83,23 @@ export class UserDataProfilesService extends UserDataProfilesReadonlyService imp
 }
 
 export class ServerUserDataProfilesService extends UserDataProfilesService implements IUserDataProfilesService {
-
 	constructor(
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
 		@INativeEnvironmentService environmentService: INativeEnvironmentService,
 		@IFileService fileService: IFileService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
-		super(new StateService(SaveStrategy.IMMEDIATE, environmentService, logService, fileService), uriIdentityService, environmentService, fileService, logService);
+		super(
+			new StateService(SaveStrategy.IMMEDIATE, environmentService, logService, fileService),
+			uriIdentityService,
+			environmentService,
+			fileService,
+			logService
+		);
 	}
 
 	override async init(): Promise<void> {
 		await (this.stateService as StateService).init();
 		return super.init();
 	}
-
 }

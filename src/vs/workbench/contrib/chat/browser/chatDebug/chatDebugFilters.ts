@@ -13,9 +13,14 @@ import { viewFilterSubmenu } from '../../../../browser/parts/views/viewFilter.js
 import { parseTimeToken, stripTimestampTokens } from '../../common/chatDebugEvents.js';
 import {
 	CHAT_DEBUG_FILTER_ACTIVE,
-	CHAT_DEBUG_KIND_TOOL_CALL, CHAT_DEBUG_KIND_MODEL_TURN, CHAT_DEBUG_KIND_PROMPT_DISCOVERY, CHAT_DEBUG_KIND_SUBAGENT,
-	CHAT_DEBUG_CMD_TOGGLE_TOOL_CALL, CHAT_DEBUG_CMD_TOGGLE_MODEL_TURN, CHAT_DEBUG_CMD_TOGGLE_PROMPT_DISCOVERY,
-	CHAT_DEBUG_CMD_TOGGLE_SUBAGENT,
+	CHAT_DEBUG_KIND_TOOL_CALL,
+	CHAT_DEBUG_KIND_MODEL_TURN,
+	CHAT_DEBUG_KIND_PROMPT_DISCOVERY,
+	CHAT_DEBUG_KIND_SUBAGENT,
+	CHAT_DEBUG_CMD_TOGGLE_TOOL_CALL,
+	CHAT_DEBUG_CMD_TOGGLE_MODEL_TURN,
+	CHAT_DEBUG_CMD_TOGGLE_PROMPT_DISCOVERY,
+	CHAT_DEBUG_CMD_TOGGLE_SUBAGENT
 } from './chatDebugTypes.js';
 
 /**
@@ -26,7 +31,6 @@ import {
  * consumer can re-render.
  */
 export class ChatDebugFilterState extends Disposable {
-
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange: Event<void> = this._onDidChange.event;
 
@@ -45,8 +49,10 @@ export class ChatDebugFilterState extends Disposable {
 
 	isKindVisible(kind: string, category?: string): boolean {
 		switch (kind) {
-			case 'toolCall': return this.filterKindToolCall;
-			case 'modelTurn': return this.filterKindModelTurn;
+			case 'toolCall':
+				return this.filterKindToolCall;
+			case 'modelTurn':
+				return this.filterKindModelTurn;
 			case 'generic':
 				// The "Chat Customization" toggle hides events produced by
 				// the prompt discovery pipeline (category === 'discovery')
@@ -57,15 +63,16 @@ export class ChatDebugFilterState extends Disposable {
 					return true;
 				}
 				return this.filterKindPromptDiscovery;
-			case 'subagentInvocation': return this.filterKindSubagent;
+			case 'subagentInvocation':
+				return this.filterKindSubagent;
 
-			default: return true;
+			default:
+				return true;
 		}
 	}
 
 	isAllKindsVisible(): boolean {
-		return this.filterKindToolCall && this.filterKindModelTurn &&
-			this.filterKindPromptDiscovery && this.filterKindSubagent;
+		return this.filterKindToolCall && this.filterKindModelTurn && this.filterKindPromptDiscovery && this.filterKindSubagent;
 	}
 
 	isAllFiltersDefault(): boolean {
@@ -107,10 +114,7 @@ export class ChatDebugFilterState extends Disposable {
  * Registers the toggle-filter commands and menu items once, wired to a shared
  * {@link ChatDebugFilterState}. Returns a disposable that unregisters them.
  */
-export function registerFilterMenuItems(
-	state: ChatDebugFilterState,
-	scopedContextKeyService: IContextKeyService,
-): DisposableStore {
+export function registerFilterMenuItems(state: ChatDebugFilterState, scopedContextKeyService: IContextKeyService): DisposableStore {
 	const store = new DisposableStore();
 
 	// Bind context keys so the "More Filters" submenu shows toggle checkboxes
@@ -125,26 +129,75 @@ export function registerFilterMenuItems(
 	const kindSubagentKey = CHAT_DEBUG_KIND_SUBAGENT.bindTo(scopedContextKeyService);
 	kindSubagentKey.set(true);
 	const registerToggle = (
-		id: string, title: string, key: RawContextKey<boolean>, group: string,
-		getter: () => boolean, setter: (v: boolean) => void, ctxKey: IContextKey<boolean>,
+		id: string,
+		title: string,
+		key: RawContextKey<boolean>,
+		group: string,
+		getter: () => boolean,
+		setter: (v: boolean) => void,
+		ctxKey: IContextKey<boolean>
 	) => {
-		store.add(CommandsRegistry.registerCommand(id, () => {
-			const newVal = !getter();
-			setter(newVal);
-			ctxKey.set(newVal);
-			state.fire();
-		}));
-		store.add(MenuRegistry.appendMenuItem(viewFilterSubmenu, {
-			command: { id, title, toggled: key },
-			group,
-			when: CHAT_DEBUG_FILTER_ACTIVE,
-		}));
+		store.add(
+			CommandsRegistry.registerCommand(id, () => {
+				const newVal = !getter();
+				setter(newVal);
+				ctxKey.set(newVal);
+				state.fire();
+			})
+		);
+		store.add(
+			MenuRegistry.appendMenuItem(viewFilterSubmenu, {
+				command: { id, title, toggled: key },
+				group,
+				when: CHAT_DEBUG_FILTER_ACTIVE
+			})
+		);
 	};
 
-	registerToggle(CHAT_DEBUG_CMD_TOGGLE_TOOL_CALL, localize('chatDebug.filter.toolCall', "Tool Calls"), CHAT_DEBUG_KIND_TOOL_CALL, '1_kind', () => state.filterKindToolCall, v => { state.filterKindToolCall = v; }, kindToolCallKey);
-	registerToggle(CHAT_DEBUG_CMD_TOGGLE_MODEL_TURN, localize('chatDebug.filter.modelTurn', "Model Turns"), CHAT_DEBUG_KIND_MODEL_TURN, '1_kind', () => state.filterKindModelTurn, v => { state.filterKindModelTurn = v; }, kindModelTurnKey);
-	registerToggle(CHAT_DEBUG_CMD_TOGGLE_PROMPT_DISCOVERY, localize('chatDebug.filter.promptDiscovery', "Chat Customization"), CHAT_DEBUG_KIND_PROMPT_DISCOVERY, '1_kind', () => state.filterKindPromptDiscovery, v => { state.filterKindPromptDiscovery = v; }, kindPromptDiscoveryKey);
-	registerToggle(CHAT_DEBUG_CMD_TOGGLE_SUBAGENT, localize('chatDebug.filter.subagent', "Subagent Invocations"), CHAT_DEBUG_KIND_SUBAGENT, '1_kind', () => state.filterKindSubagent, v => { state.filterKindSubagent = v; }, kindSubagentKey);
+	registerToggle(
+		CHAT_DEBUG_CMD_TOGGLE_TOOL_CALL,
+		localize('chatDebug.filter.toolCall', 'Tool Calls'),
+		CHAT_DEBUG_KIND_TOOL_CALL,
+		'1_kind',
+		() => state.filterKindToolCall,
+		v => {
+			state.filterKindToolCall = v;
+		},
+		kindToolCallKey
+	);
+	registerToggle(
+		CHAT_DEBUG_CMD_TOGGLE_MODEL_TURN,
+		localize('chatDebug.filter.modelTurn', 'Model Turns'),
+		CHAT_DEBUG_KIND_MODEL_TURN,
+		'1_kind',
+		() => state.filterKindModelTurn,
+		v => {
+			state.filterKindModelTurn = v;
+		},
+		kindModelTurnKey
+	);
+	registerToggle(
+		CHAT_DEBUG_CMD_TOGGLE_PROMPT_DISCOVERY,
+		localize('chatDebug.filter.promptDiscovery', 'Chat Customization'),
+		CHAT_DEBUG_KIND_PROMPT_DISCOVERY,
+		'1_kind',
+		() => state.filterKindPromptDiscovery,
+		v => {
+			state.filterKindPromptDiscovery = v;
+		},
+		kindPromptDiscoveryKey
+	);
+	registerToggle(
+		CHAT_DEBUG_CMD_TOGGLE_SUBAGENT,
+		localize('chatDebug.filter.subagent', 'Subagent Invocations'),
+		CHAT_DEBUG_KIND_SUBAGENT,
+		'1_kind',
+		() => state.filterKindSubagent,
+		v => {
+			state.filterKindSubagent = v;
+		},
+		kindSubagentKey
+	);
 
 	return store;
 }
@@ -153,10 +206,7 @@ export function registerFilterMenuItems(
  * Binds context keys for filter state into a scoped context key service.
  * Returns a function to sync all keys from the current state.
  */
-export function bindFilterContextKeys(
-	state: ChatDebugFilterState,
-	scopedContextKeyService: IContextKeyService,
-): () => void {
+export function bindFilterContextKeys(state: ChatDebugFilterState, scopedContextKeyService: IContextKeyService): () => void {
 	CHAT_DEBUG_FILTER_ACTIVE.bindTo(scopedContextKeyService).set(true);
 	const kindToolCallKey = CHAT_DEBUG_KIND_TOOL_CALL.bindTo(scopedContextKeyService);
 	const kindModelTurnKey = CHAT_DEBUG_KIND_MODEL_TURN.bindTo(scopedContextKeyService);

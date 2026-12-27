@@ -18,7 +18,7 @@ export function getMarkdownLocalResourceRoots(
 	options: {
 		readonly includeWorkspaceResources?: boolean;
 		readonly workspaceContext?: Pick<typeof vscode.workspace, 'getWorkspaceFolder' | 'workspaceFolders'>;
-	} = {},
+	} = {}
 ): vscode.Uri[] {
 	const roots = [...baseRoots];
 	if (options.includeWorkspaceResources === false) {
@@ -27,7 +27,7 @@ export function getMarkdownLocalResourceRoots(
 
 	const workspaceContext = options.workspaceContext ?? vscode.workspace;
 	if (workspaceContext.getWorkspaceFolder(resource)) {
-		roots.push(...workspaceContext.workspaceFolders?.map(folder => folder.uri) ?? []);
+		roots.push(...(workspaceContext.workspaceFolders?.map(folder => folder.uri) ?? []));
 	} else {
 		roots.push(Utils.dirname(resource));
 	}

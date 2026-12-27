@@ -20,5 +20,5 @@ export const sortAutoApproveRules: Readonly<Record<string, boolean>> = {
 
 	// `--o` is the shortest unique abbreviation for `--output`, which writes to a file like `-o`.
 	// The `s` flag lets `.*` match across a line continuation.
-	'/^sort\\b.*\\s(?:\\$?[\'"]|\\\\)*-(?:\\$?[\'"]|\\\\)*-(?:\\$?[\'"]|\\\\)*o/s': false,
+	'/^sort\\b.*\\s(?:\\$?[\'"]|\\\\)*-(?:\\$?[\'"]|\\\\)*-(?:\\$?[\'"]|\\\\)*o/s': false
 };

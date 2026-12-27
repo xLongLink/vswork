@@ -23,7 +23,6 @@ const $ = dom.$;
  * {@link onDismiss}.
  */
 export class ChatGoalBannerWidget extends Disposable {
-
 	readonly domNode: HTMLElement;
 
 	private readonly _bannerEl: HTMLElement;
@@ -51,24 +50,26 @@ export class ChatGoalBannerWidget extends Disposable {
 		iconEl.appendChild($(ThemeIcon.asCSSSelector(Codicon.target)));
 
 		const labelEl = dom.append(this._bannerEl, $('.chat-goal-banner-label'));
-		labelEl.textContent = localize('chat.goalBanner.label', "Goal");
+		labelEl.textContent = localize('chat.goalBanner.label', 'Goal');
 
 		this._textEl = dom.append(this._bannerEl, $('.chat-goal-banner-text'));
 
 		const dismissBtn = dom.append(this._bannerEl, $('button.chat-goal-banner-dismiss'));
-		dismissBtn.title = localize('chat.goalBanner.dismiss', "Dismiss");
-		dismissBtn.setAttribute('aria-label', localize('chat.goalBanner.dismiss', "Dismiss"));
+		dismissBtn.title = localize('chat.goalBanner.dismiss', 'Dismiss');
+		dismissBtn.setAttribute('aria-label', localize('chat.goalBanner.dismiss', 'Dismiss'));
 		dismissBtn.appendChild($(ThemeIcon.asCSSSelector(Codicon.closeSmall)));
-		this._register(dom.addDisposableListener(dismissBtn, dom.EventType.CLICK, () => {
-			this.clear();
-			this._onDismissEmitter.fire();
-		}));
+		this._register(
+			dom.addDisposableListener(dismissBtn, dom.EventType.CLICK, () => {
+				this.clear();
+				this._onDismissEmitter.fire();
+			})
+		);
 
 		this.clear();
 	}
 
 	setLoading(): void {
-		this._textEl.textContent = localize('chat.goalBanner.loading', "Determining goal…");
+		this._textEl.textContent = localize('chat.goalBanner.loading', 'Determining goal…');
 		this._textEl.classList.add('loading');
 		this._show();
 	}

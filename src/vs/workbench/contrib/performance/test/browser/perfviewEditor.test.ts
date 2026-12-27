@@ -20,7 +20,6 @@ import { ITerminalService } from '../../../terminal/browser/terminal.js';
 import { PerfModelContentProvider } from '../../browser/perfviewEditor.js';
 
 suite('PerfModelContentProvider', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('discards listeners for a disposed model', async () => {
@@ -36,7 +35,7 @@ suite('PerfModelContentProvider', () => {
 				modelStates.push(state);
 				return {
 					isDisposed: () => state.disposed,
-					setLanguage: () => { }
+					setLanguage: () => {}
 				} as unknown as ITextModel;
 			}
 		} as unknown as IModelService;
@@ -53,17 +52,17 @@ suite('PerfModelContentProvider', () => {
 			onDidChangeExtensionsStatus: track(extensionStatusEmitter),
 			whenInstalledExtensionsRegistered: () => Promise.resolve(true)
 		} as unknown as IExtensionService;
-		const neverReady = new Promise<boolean>(() => { });
+		const neverReady = new Promise<boolean>(() => {});
 		const provider = new PerfModelContentProvider(
 			modelService,
 			languageService,
-			{ setTransientModelProperty: () => { } } as unknown as ICodeEditorService,
+			{ setTransientModelProperty: () => {} } as unknown as ICodeEditorService,
 			{ when: () => Promise.resolve() } as unknown as ILifecycleService,
 			{ whenReady: () => neverReady } as unknown as ITimerService,
 			extensionService,
 			{} as IProductService,
 			{ getConnection: () => undefined } as unknown as IRemoteAgentService,
-			{ whenConnected: Promise.resolve() } as unknown as ITerminalService,
+			{ whenConnected: Promise.resolve() } as unknown as ITerminalService
 		);
 
 		await provider.provideTextContent(URI.parse('perf:Startup Performance'));

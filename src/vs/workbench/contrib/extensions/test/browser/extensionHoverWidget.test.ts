@@ -22,23 +22,30 @@ import { ExtensionStatusAction } from '../../browser/extensionsActions.js';
 import { ExtensionHoverWidget } from '../../browser/extensionsWidgets.js';
 
 suite('ExtensionHoverWidget', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function getHoverMarkdown(extension: Partial<IExtension>): IMarkdownString {
-		const widget = disposables.add(new ExtensionHoverWidget(
-			{ position: () => 0, target: mainWindow.document.createElement('div') },
-			{ status: [] } as unknown as ExtensionStatusAction,
-			{ getExtensionRuntimeStatus: () => undefined } as unknown as IExtensionsWorkbenchService,
-			{ getAllAccessDataForExtension: () => new Map() } as unknown as IExtensionFeaturesManagementService,
-			{ setupManagedHover: () => ({ dispose: () => { } }) } as unknown as IHoverService,
-			{ getValue: () => 0 } as unknown as IConfigurationService,
-			{ getAllRecommendationsWithReason: () => ({}) } as unknown as IExtensionRecommendationsService,
-			{ getColorTheme: () => ({ getColor: () => undefined }) } as unknown as IThemeService,
-			{ isInsideWorkspace: () => false } as unknown as IWorkspaceContextService,
-			new class extends mock<IMarkdownRendererService>() { }
-		));
-		widget.extension = { identifier: { id: 'publisher.name' }, displayName: 'Extension', version: '1.0.0', state: ExtensionState.Installed, ...extension } as IExtension;
+		const widget = disposables.add(
+			new ExtensionHoverWidget(
+				{ position: () => 0, target: mainWindow.document.createElement('div') },
+				{ status: [] } as unknown as ExtensionStatusAction,
+				{ getExtensionRuntimeStatus: () => undefined } as unknown as IExtensionsWorkbenchService,
+				{ getAllAccessDataForExtension: () => new Map() } as unknown as IExtensionFeaturesManagementService,
+				{ setupManagedHover: () => ({ dispose: () => {} }) } as unknown as IHoverService,
+				{ getValue: () => 0 } as unknown as IConfigurationService,
+				{ getAllRecommendationsWithReason: () => ({}) } as unknown as IExtensionRecommendationsService,
+				{ getColorTheme: () => ({ getColor: () => undefined }) } as unknown as IThemeService,
+				{ isInsideWorkspace: () => false } as unknown as IWorkspaceContextService,
+				new (class extends mock<IMarkdownRendererService>() {})()
+			)
+		);
+		widget.extension = {
+			identifier: { id: 'publisher.name' },
+			displayName: 'Extension',
+			version: '1.0.0',
+			state: ExtensionState.Installed,
+			...extension
+		} as IExtension;
 		return (widget as unknown as { getHoverMarkdown(): IMarkdownString }).getHoverMarkdown();
 	}
 
@@ -62,20 +69,18 @@ suite('ExtensionHoverWidget', () => {
 	test('only links to web pages for extension sponsorship', () => {
 		const links = (target: string) => getLinks(getHoverMarkdown({ publisherSponsorLink: URI.parse(target) }));
 
-		assert.deepStrictEqual([
-			links('command:test.unregistered'),
-			links('file:///sponsor'),
-			links('https://sponsor.example/fund'),
-		], [[], [], ['https://sponsor.example/fund']]);
+		assert.deepStrictEqual(
+			[links('command:test.unregistered'), links('file:///sponsor'), links('https://sponsor.example/fund')],
+			[[], [], ['https://sponsor.example/fund']]
+		);
 	});
 
 	test('only links to web pages for verified publisher domains', () => {
 		const links = (link: string) => getLinks(getHoverMarkdown({ publisherDomain: { verified: true, link } }));
 
-		assert.deepStrictEqual([
-			links('command:test.unregistered'),
-			links('https://'),
-			links('http://publisher.example/about)us'),
-		], [[], [], ['http://publisher.example/about)us']]);
+		assert.deepStrictEqual(
+			[links('command:test.unregistered'), links('https://'), links('http://publisher.example/about)us')],
+			[[], [], ['http://publisher.example/about)us']]
+		);
 	});
 });

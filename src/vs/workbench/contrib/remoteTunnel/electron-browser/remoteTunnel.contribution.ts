@@ -16,7 +16,11 @@ import { Action2, MenuId, registerAction2 } from '../../../../platform/actions/c
 import { IClipboardService } from '../../../../platform/clipboard/common/clipboardService.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { Extensions as ConfigurationExtensions, ConfigurationScope, IConfigurationRegistry } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	Extensions as ConfigurationExtensions,
+	ConfigurationScope,
+	IConfigurationRegistry
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { ContextKeyExpr, IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { IDialogService } from '../../../../platform/dialogs/common/dialogs.js';
 import { INativeEnvironmentService } from '../../../../platform/environment/common/environment.js';
@@ -28,7 +32,19 @@ import { IProductService } from '../../../../platform/product/common/productServ
 import { IProgress, IProgressService, IProgressStep, ProgressLocation } from '../../../../platform/progress/common/progress.js';
 import { IQuickInputService, IQuickPickItem, IQuickPickSeparator, QuickPickItem } from '../../../../platform/quickinput/common/quickInput.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { CONFIGURATION_KEY_HOST_NAME, CONFIGURATION_KEY_PREFIX, CONFIGURATION_KEY_PREVENT_SLEEP, ConnectionInfo, INACTIVE_TUNNEL_MODE, IRemoteTunnelService, IRemoteTunnelSession, LOGGER_NAME, LOG_ID, MAX_TUNNEL_NAME_LENGTH, TunnelStatus } from '../../../../platform/remoteTunnel/common/remoteTunnel.js';
+import {
+	CONFIGURATION_KEY_HOST_NAME,
+	CONFIGURATION_KEY_PREFIX,
+	CONFIGURATION_KEY_PREVENT_SLEEP,
+	ConnectionInfo,
+	INACTIVE_TUNNEL_MODE,
+	IRemoteTunnelService,
+	IRemoteTunnelSession,
+	LOGGER_NAME,
+	LOG_ID,
+	MAX_TUNNEL_NAME_LENGTH,
+	TunnelStatus
+} from '../../../../platform/remoteTunnel/common/remoteTunnel.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { IWorkspaceContextService, isUntitledWorkspace } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
@@ -53,7 +69,10 @@ const REMOTE_TUNNEL_EXTENSION_TIMEOUT = 4 * 60 * 1000; // show the recommendatio
 
 const INVALID_TOKEN_RETRIES = 2;
 
-interface UsedOnHostMessage { hostName: string; timeStamp: number }
+interface UsedOnHostMessage {
+	hostName: string;
+	timeStamp: number;
+}
 
 type ExistingSessionItem = { session: AuthenticationSession; providerId: string; label: string; description: string };
 type IAuthenticationProvider = { id: string; scopes: string[] };
@@ -77,7 +96,7 @@ export const RemoteTunnelCommandIds = {
 	configure: 'workbench.remoteTunnel.actions.configure',
 	rename: 'workbench.remoteTunnel.actions.rename',
 	copyToClipboard: 'workbench.remoteTunnel.actions.copyToClipboard',
-	learnMore: 'workbench.remoteTunnel.actions.learnMore',
+	learnMore: 'workbench.remoteTunnel.actions.learnMore'
 } as const;
 
 export type RemoteTunnelStartResult = 'completed' | 'canceled';
@@ -97,10 +116,10 @@ export function validateRemoteTunnelName(input: string): string | undefined {
 		return undefined;
 	}
 	if (input.length > MAX_TUNNEL_NAME_LENGTH) {
-		return localize('renameTunnel.maxLength', "The name must not be longer than {0} characters.", MAX_TUNNEL_NAME_LENGTH);
+		return localize('renameTunnel.maxLength', 'The name must not be longer than {0} characters.', MAX_TUNNEL_NAME_LENGTH);
 	}
 	if (!TUNNEL_NAME_REGEX.test(input) || input.startsWith('-')) {
-		return localize('renameTunnel.invalidName', "The name must only consist of letters, numbers, underscore and dash. It must not start with a dash.");
+		return localize('renameTunnel.invalidName', 'The name must only consist of letters, numbers, underscore and dash. It must not start with a dash.');
 	}
 	return undefined;
 }
@@ -110,14 +129,14 @@ export async function promptToRenameRemoteTunnel(
 	configurationService: IConfigurationService,
 	currentName: string | undefined,
 	/** Whether to still apply the entered name, which can change while the prompt is open. */
-	shouldApply: () => boolean = () => true,
+	shouldApply: () => boolean = () => true
 ): Promise<void> {
 	const name = await quickInputService.input({
-		title: localize('renameTunnel.title', "Rename Tunnel"),
-		prompt: localize('renameTunnel.prompt', "Enter a name for this tunnel."),
+		title: localize('renameTunnel.title', 'Rename Tunnel'),
+		prompt: localize('renameTunnel.prompt', 'Enter a name for this tunnel.'),
 		value: currentName,
 		placeHolder: localize('renameTunnel.placeholder', "Leave blank to use this machine's host name."),
-		validateInput: async input => validateRemoteTunnelName(input),
+		validateInput: async input => validateRemoteTunnelName(input)
 	});
 
 	if (name !== undefined && shouldApply()) {
@@ -125,9 +144,7 @@ export async function promptToRenameRemoteTunnel(
 	}
 }
 
-
 export class RemoteTunnelWorkbenchContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.remoteTunnel.workbench';
 
 	private readonly connectionStateContext: IContextKey<CONTEXT_KEY_STATES>;
@@ -155,7 +172,7 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 		@ICommandService private commandService: ICommandService,
 		@IWorkspaceContextService private workspaceContextService: IWorkspaceContextService,
 		@IProgressService private progressService: IProgressService,
-		@INotificationService private notificationService: INotificationService,
+		@INotificationService private notificationService: INotificationService
 	) {
 		super();
 
@@ -166,7 +183,7 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 
 		const serverConfiguration = productService.tunnelApplicationConfig;
 		if (!serverConfiguration || !productService.tunnelApplicationName) {
-			this.logger.error('Missing \'tunnelApplicationConfig\' or \'tunnelApplicationName\' in product.json. Remote tunneling is not available.');
+			this.logger.error(`Missing 'tunnelApplicationConfig' or 'tunnelApplicationName' in product.json. Remote tunneling is not available.`);
 			this.serverConfiguration = { authenticationProviders: {}, editorWebUrl: '', extension: { extensionId: '', friendlyName: '' } };
 			return;
 		}
@@ -242,27 +259,33 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 			this.notificationService.notify({
 				severity: Severity.Info,
 				priority: NotificationPriority.OPTIONAL,
-				message:
-					localize(
-						{
-							key: 'recommend.remoteExtension',
-							comment: ['{0} will be a tunnel name, {1} will the link address to the web UI, {6} an extension name. [label](command:commandId) is a markdown link. Only translate the label, do not modify the format']
-						},
-						"Tunnel '{0}' is available for remote access. The {1} extension can be used to connect to it.",
-						usedOnHost, remoteExtension.friendlyName
-					),
+				message: localize(
+					{
+						key: 'recommend.remoteExtension',
+						comment: [
+							'{0} will be a tunnel name, {1} will the link address to the web UI, {6} an extension name. [label](command:commandId) is a markdown link. Only translate the label, do not modify the format'
+						]
+					},
+					"Tunnel '{0}' is available for remote access. The {1} extension can be used to connect to it.",
+					usedOnHost,
+					remoteExtension.friendlyName
+				),
 				actions: {
 					primary: [
 						toAction({
-							id: 'showExtension', label: localize('action.showExtension', "Show Extension"), run: () => {
+							id: 'showExtension',
+							label: localize('action.showExtension', 'Show Extension'),
+							run: () => {
 								return this.commandService.executeCommand('workbench.extensions.action.showExtensionsWithIds', [remoteExtension.extensionId]);
 							}
 						}),
 						toAction({
-							id: 'doNotShowAgain', label: localize('action.doNotShowAgain', "Do not show again"), run: () => {
+							id: 'doNotShowAgain',
+							label: localize('action.doNotShowAgain', 'Do not show again'),
+							run: () => {
 								this.storageService.store(REMOTE_TUNNEL_EXTENSION_RECOMMENDED_KEY, true, StorageScope.APPLICATION, StorageTarget.USER);
 							}
-						}),
+						})
 					]
 				}
 			});
@@ -270,20 +293,23 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 		};
 		if (await shouldRecommend()) {
 			const disposables = this._register(new DisposableStore());
-			disposables.add(this.storageService.onDidChangeValue(StorageScope.APPLICATION, REMOTE_TUNNEL_USED_STORAGE_KEY, disposables)(async () => {
-				const success = await recommed();
-				if (success) {
-					disposables.dispose();
-				}
-			}));
+			disposables.add(
+				this.storageService.onDidChangeValue(
+					StorageScope.APPLICATION,
+					REMOTE_TUNNEL_USED_STORAGE_KEY,
+					disposables
+				)(async () => {
+					const success = await recommed();
+					if (success) {
+						disposables.dispose();
+					}
+				})
+			);
 		}
 	}
 
 	private async initialize(): Promise<void> {
-		const [mode, status] = await Promise.all([
-			this.remoteTunnelService.getMode(),
-			this.remoteTunnelService.getTunnelStatus(),
-		]);
+		const [mode, status] = await Promise.all([this.remoteTunnelService.getMode(), this.remoteTunnelService.getTunnelStatus()]);
 
 		this.handleTunnelStatusUpdate(status);
 
@@ -292,15 +318,17 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 		}
 
 		const doInitialStateDiscovery = async (progress?: IProgress<IProgressStep>) => {
-			const listener = progress && this.remoteTunnelService.onDidChangeTunnelStatus(status => {
-				switch (status.type) {
-					case 'connecting':
-						if (status.progress) {
-							progress.report({ message: status.progress });
-						}
-						break;
-				}
-			});
+			const listener =
+				progress &&
+				this.remoteTunnelService.onDidChangeTunnelStatus(status => {
+					switch (status.type) {
+						case 'connecting':
+							if (status.progress) {
+								progress.report({ message: status.progress });
+							}
+							break;
+					}
+				});
 			let newSession: IRemoteTunnelSession | undefined;
 			if (mode.active) {
 				const token = await this.getSessionToken(mode.session);
@@ -318,14 +346,16 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 			}
 		};
 
-
 		const hasUsed = this.storageService.getBoolean(REMOTE_TUNNEL_HAS_USED_BEFORE, StorageScope.APPLICATION, false);
 
 		if (hasUsed) {
 			await this.progressService.withProgress(
 				{
 					location: ProgressLocation.Window,
-					title: NotificationText.link(localize('initialize.progress.titleLabel', "Looking for remote tunnel"), `command:${RemoteTunnelCommandIds.showLog}`),
+					title: NotificationText.link(
+						localize('initialize.progress.titleLabel', 'Looking for remote tunnel'),
+						`command:${RemoteTunnelCommandIds.showLog}`
+					)
 				},
 				doInitialStateDiscovery
 			);
@@ -361,7 +391,10 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 			const result = await this.progressService.withProgress(
 				{
 					location: ProgressLocation.Notification,
-					title: NotificationText.link(localize('startTunnel.progress.titleLabel', "Starting remote tunnel"), `command:${RemoteTunnelCommandIds.showLog}`),
+					title: NotificationText.link(
+						localize('startTunnel.progress.titleLabel', 'Starting remote tunnel'),
+						`command:${RemoteTunnelCommandIds.showLog}`
+					)
 				},
 				(progress: IProgress<IProgressStep>) => {
 					return new Promise<ConnectionInfo | undefined>((s, e) => {
@@ -381,9 +414,15 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 										this.notificationService.notify({
 											severity: Severity.Warning,
 											message: NotificationText.format(
-												localize('remoteTunnel.serviceInstallFailedLinked', "Installation as a service failed, and we fell back to running the tunnel for this session. See the {0} for details."),
-												NotificationText.link(localize('remoteTunnel.errorLogLink', "error log"), `command:${RemoteTunnelCommandIds.showLog}`),
-											),
+												localize(
+													'remoteTunnel.serviceInstallFailedLinked',
+													'Installation as a service failed, and we fell back to running the tunnel for this session. See the {0} for details.'
+												),
+												NotificationText.link(
+													localize('remoteTunnel.errorLogLink', 'error log'),
+													`command:${RemoteTunnelCommandIds.showLog}`
+												)
+											)
 										});
 									}
 									break;
@@ -396,7 +435,12 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 							}
 						});
 						const token = this.getPreferredTokenFromSession(authenticationSession);
-						const account: IRemoteTunnelSession = { sessionId: authenticationSession.session.id, token, providerId: authenticationSession.providerId, accountLabel: authenticationSession.session.account.label };
+						const account: IRemoteTunnelSession = {
+							sessionId: authenticationSession.session.id,
+							token,
+							providerId: authenticationSession.providerId,
+							accountLabel: authenticationSession.session.account.label
+						};
 						const started = this.remoteTunnelService.startTunnel({ active: true, asService, session: account });
 						started.then(status => {
 							if (!completed && (status.type === 'connected' || status.type === 'disconnected')) {
@@ -428,31 +472,37 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 		const authenticationProviders = await this.getAuthenticationProviders();
 		const sessions = await this.getAllSessions(authenticationProviders);
 		const disposables = new DisposableStore();
-		const quickpick = disposables.add(this.quickInputService.createQuickPick<ExistingSessionItem | AuthenticationProviderOption | IQuickPickItem>({ useSeparators: true }));
+		const quickpick = disposables.add(
+			this.quickInputService.createQuickPick<ExistingSessionItem | AuthenticationProviderOption | IQuickPickItem>({ useSeparators: true })
+		);
 		quickpick.ok = false;
-		quickpick.placeholder = localize('accountPreference.placeholder', "Sign in to an account to enable remote access");
+		quickpick.placeholder = localize('accountPreference.placeholder', 'Sign in to an account to enable remote access');
 		quickpick.ignoreFocusOut = true;
 		quickpick.items = await this.createQuickpickItems(sessions, authenticationProviders);
 
 		return new Promise((resolve, reject) => {
-			disposables.add(quickpick.onDidHide((e) => {
-				// Accepting an item resolves first, so this only takes effect when the picker was dismissed.
-				resolve('canceled');
-				disposables.dispose();
-			}));
+			disposables.add(
+				quickpick.onDidHide(e => {
+					// Accepting an item resolves first, so this only takes effect when the picker was dismissed.
+					resolve('canceled');
+					disposables.dispose();
+				})
+			);
 
-			disposables.add(quickpick.onDidAccept(async (e) => {
-				const selection = quickpick.selectedItems[0];
-				if ('provider' in selection) {
-					const session = await this.authenticationService.createSession(selection.provider.id, selection.provider.scopes);
-					resolve(this.createExistingSessionItem(session, selection.provider.id));
-				} else if ('session' in selection) {
-					resolve(selection);
-				} else {
-					resolve(undefined);
-				}
-				quickpick.hide();
-			}));
+			disposables.add(
+				quickpick.onDidAccept(async e => {
+					const selection = quickpick.selectedItems[0];
+					if ('provider' in selection) {
+						const session = await this.authenticationService.createSession(selection.provider.id, selection.provider.scopes);
+						resolve(this.createExistingSessionItem(session, selection.provider.id));
+					} else if ('session' in selection) {
+						resolve(selection);
+					} else {
+						resolve(undefined);
+					}
+					quickpick.hide();
+				})
+			);
 
 			quickpick.show();
 		});
@@ -472,14 +522,21 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 			return session;
 		}
 
-		if (!await this.confirmGitHubSignIn(provider, accountId)) {
+		if (!(await this.confirmGitHubSignIn(provider, accountId))) {
 			return 'canceled';
 		}
 
-		const account = accountId !== undefined ? (await this.authenticationService.getAccounts(provider.id)).find(account => account.id === accountId) : undefined;
+		const account =
+			accountId !== undefined ? (await this.authenticationService.getAccounts(provider.id)).find(account => account.id === accountId) : undefined;
 		const created = await this.authenticationService.createSession(provider.id, provider.scopes, account ? { account } : undefined);
 		if (accountId !== undefined && created.account.id !== accountId) {
-			this.notificationService.error(localize('signIn.github.otherAccount', "Remote Tunnel Access wasn't turned on because you signed in with {0}. Sign in with the GitHub account that this computer is shared with as a GitHub environment.", created.account.label));
+			this.notificationService.error(
+				localize(
+					'signIn.github.otherAccount',
+					"Remote Tunnel Access wasn't turned on because you signed in with {0}. Sign in with the GitHub account that this computer is shared with as a GitHub environment.",
+					created.account.label
+				)
+			);
 			return 'canceled';
 		}
 		return this.createExistingSessionItem(created, provider.id);
@@ -496,13 +553,22 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 		const isSignedIn = !hasRejectedSession && (await this.authenticationService.getAccounts(provider.id)).some(account => isAccount(account.id));
 		const { confirmed } = await this.dialogService.confirm({
 			type: 'info',
-			message: localize('signIn.github.message', "Sign in with GitHub to share this computer?"),
+			message: localize('signIn.github.message', 'Sign in with GitHub to share this computer?'),
 			detail: hasRejectedSession
-				? localize('signIn.github.rejected', "Dev tunnels use your GitHub account so that only you can connect to this computer. Your current sign-in no longer works for dev tunnels, so your browser will open for you to sign in again.")
+				? localize(
+						'signIn.github.rejected',
+						'Dev tunnels use your GitHub account so that only you can connect to this computer. Your current sign-in no longer works for dev tunnels, so your browser will open for you to sign in again.'
+					)
 				: isSignedIn
-					? localize('signIn.github.permissions', "Dev tunnels use your GitHub account so that only you can connect to this computer. You're signed in, but dev tunnels also need permission to read your email address and organizations. Your browser will open for you to allow this.")
-					: localize('signIn.github.signIn', "Dev tunnels use your GitHub account so that only you can connect to this computer. Your browser will open for you to sign in."),
-			primaryButton: localize({ key: 'signIn.github.button', comment: ['&& denotes a mnemonic'] }, "&&Sign In"),
+					? localize(
+							'signIn.github.permissions',
+							"Dev tunnels use your GitHub account so that only you can connect to this computer. You're signed in, but dev tunnels also need permission to read your email address and organizations. Your browser will open for you to allow this."
+						)
+					: localize(
+							'signIn.github.signIn',
+							'Dev tunnels use your GitHub account so that only you can connect to this computer. Your browser will open for you to sign in.'
+						),
+			primaryButton: localize({ key: 'signIn.github.button', comment: ['&& denotes a mnemonic'] }, '&&Sign In')
 		});
 		return confirmed;
 	}
@@ -516,20 +582,31 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 		};
 	}
 
-	private async createQuickpickItems(sessions: ExistingSessionItem[], authenticationProviders: readonly IAuthenticationProvider[]): Promise<(ExistingSessionItem | AuthenticationProviderOption | IQuickPickSeparator | IQuickPickItem & { canceledAuthentication: boolean })[]> {
-		const options: (ExistingSessionItem | AuthenticationProviderOption | IQuickPickSeparator | IQuickPickItem & { canceledAuthentication: boolean })[] = [];
+	private async createQuickpickItems(
+		sessions: ExistingSessionItem[],
+		authenticationProviders: readonly IAuthenticationProvider[]
+	): Promise<(ExistingSessionItem | AuthenticationProviderOption | IQuickPickSeparator | (IQuickPickItem & { canceledAuthentication: boolean }))[]> {
+		const options: (ExistingSessionItem | AuthenticationProviderOption | IQuickPickSeparator | (IQuickPickItem & { canceledAuthentication: boolean }))[] =
+			[];
 
 		if (sessions.length) {
-			options.push({ type: 'separator', label: localize('signed in', "Signed In") });
+			options.push({ type: 'separator', label: localize('signed in', 'Signed In') });
 			options.push(...sessions);
-			options.push({ type: 'separator', label: localize('others', "Others") });
+			options.push({ type: 'separator', label: localize('others', 'Others') });
 		}
 
 		for (const authenticationProvider of authenticationProviders) {
 			const signedInForProvider = sessions.some(account => account.providerId === authenticationProvider.id);
 			const provider = this.authenticationService.getProvider(authenticationProvider.id);
 			if (!signedInForProvider || provider.supportsMultipleAccounts) {
-				options.push({ label: localize({ key: 'sign in using account', comment: ['{0} will be a auth provider (e.g. Github)'] }, "Sign in with {0}", provider.label), provider: authenticationProvider });
+				options.push({
+					label: localize(
+						{ key: 'sign in using account', comment: ['{0} will be a auth provider (e.g. Github)'] },
+						'Sign in with {0}',
+						provider.label
+					),
+					provider: authenticationProvider
+				});
 			}
 		}
 
@@ -544,7 +621,7 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 		const currentAccount = await this.remoteTunnelService.getMode();
 		let currentSession: ExistingSessionItem | undefined;
 
-		for (const provider of authenticationProviders ?? await this.getAuthenticationProviders()) {
+		for (const provider of authenticationProviders ?? (await this.getAuthenticationProviders())) {
 			const sessions = await this.authenticationService.getSessions(provider.id, provider.scopes);
 
 			for (const session of sessions) {
@@ -597,306 +674,398 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 	private registerCommands() {
 		const that = this;
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteTunnelCommandIds.turnOn,
-					title: RemoteTunnelCommandLabels.turnOn,
-					category: REMOTE_TUNNEL_CATEGORY,
-					precondition: ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'disconnected'),
-					menu: [{
-						id: MenuId.CommandPalette,
-					},
-					{
-						id: MenuId.AccountsContext,
-						group: '2_remoteTunnel',
-						when: ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'disconnected'),
-					}]
-				});
-			}
-
-			async run(accessor: ServicesAccessor, options?: IRemoteTunnelStartOptions): Promise<RemoteTunnelStartResult> {
-				const notificationService = accessor.get(INotificationService);
-				const clipboardService = accessor.get(IClipboardService);
-				const commandService = accessor.get(ICommandService);
-				const storageService = accessor.get(IStorageService);
-				const dialogService = accessor.get(IDialogService);
-				const quickInputService = accessor.get(IQuickInputService);
-				const productService = accessor.get(IProductService);
-
-				const didNotifyPreview = storageService.getBoolean(REMOTE_TUNNEL_PROMPTED_PREVIEW_STORAGE_KEY, StorageScope.APPLICATION, false);
-				if (!didNotifyPreview) {
-					const { confirmed } = await dialogService.confirm({
-						message: localize('tunnel.preview', 'Remote Tunnels is currently in preview. Please report any problems using the "Help: Report Issue" command.'),
-						primaryButton: localize({ key: 'enable', comment: ['&& denotes a mnemonic'] }, '&&Enable')
-					});
-					if (!confirmed) {
-						return 'canceled';
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteTunnelCommandIds.turnOn,
+							title: RemoteTunnelCommandLabels.turnOn,
+							category: REMOTE_TUNNEL_CATEGORY,
+							precondition: ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'disconnected'),
+							menu: [
+								{
+									id: MenuId.CommandPalette
+								},
+								{
+									id: MenuId.AccountsContext,
+									group: '2_remoteTunnel',
+									when: ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'disconnected')
+								}
+							]
+						});
 					}
 
-					storageService.store(REMOTE_TUNNEL_PROMPTED_PREVIEW_STORAGE_KEY, true, StorageScope.APPLICATION, StorageTarget.USER);
-				}
+					async run(accessor: ServicesAccessor, options?: IRemoteTunnelStartOptions): Promise<RemoteTunnelStartResult> {
+						const notificationService = accessor.get(INotificationService);
+						const clipboardService = accessor.get(IClipboardService);
+						const commandService = accessor.get(ICommandService);
+						const storageService = accessor.get(IStorageService);
+						const dialogService = accessor.get(IDialogService);
+						const quickInputService = accessor.get(IQuickInputService);
+						const productService = accessor.get(IProductService);
 
-				const asService = options?.showServiceOption === false
-					? false
-					: await new Promise<boolean | undefined>(resolve => {
-						const disposables = new DisposableStore();
-						const quickPick = disposables.add(quickInputService.createQuickPick<IQuickPickItem & { service: boolean }>());
-						quickPick.placeholder = localize('tunnel.enable.placeholder', 'Select how you want to enable access');
-						quickPick.items = [
-							{ service: false, label: localize('tunnel.enable.session', 'Turn on for this session'), description: localize('tunnel.enable.session.description', 'Run whenever {0} is open', productService.nameShort) },
-							{ service: true, label: localize('tunnel.enable.service', 'Install as a service'), description: localize('tunnel.enable.service.description', 'Run whenever you\'re logged in') }
-						];
-						disposables.add(quickPick.onDidAccept(() => {
-							resolve(quickPick.selectedItems[0]?.service);
-							quickPick.hide();
-						}));
-						disposables.add(quickPick.onDidHide(() => {
-							disposables.dispose();
-							resolve(undefined);
-						}));
-						quickPick.show();
-					});
-
-				if (asService === undefined) {
-					return 'canceled';
-				}
-
-				const connectionInfo = await that.startTunnel(/* installAsService= */ asService, options?.authenticationProviderId);
-				if (connectionInfo === 'canceled') {
-					return 'canceled';
-				}
-
-				if (connectionInfo) {
-					if (options?.showSuccessNotification !== false) {
-						const remoteExtension = that.serverConfiguration.extension;
-						const configureLabel = localize('progress.turnOn.configureLink', "configure");
-						const turnOffLink = NotificationText.link(localize('progress.turnOn.turnOffLink', "turn off"), `command:${RemoteTunnelCommandIds.turnOff}`);
-						if (connectionInfo.link && connectionInfo.domain) {
-							const linkToOpen = that.getLinkToOpen(connectionInfo.link);
-							notificationService.notify({
-								severity: Severity.Info,
-								message: NotificationText.format(
-									localize(
-										{
-											key: 'progress.turnOn.finalLinked',
-											comment: ['{0} is a link with the tunnel name, {1} a link to the web UI, {2} a link with an extension name, {3} a configure link, and {4} a turn off link.']
-										},
-										"You can now access this machine anywhere via the secure tunnel {0}. To connect via a different machine, use the generated {1} link or use the {2} extension in the desktop or web. You can {3} or {4} this access via the VS Code Accounts menu."
-									),
-									NotificationText.link(connectionInfo.tunnelName, `command:${RemoteTunnelCommandIds.configure}`),
-									NotificationText.link(connectionInfo.domain, linkToOpen.toString(false)),
-									NotificationText.link(remoteExtension.friendlyName, 'https://code.visualstudio.com/docs/remote/tunnels'),
-									NotificationText.link(configureLabel, `command:${RemoteTunnelCommandIds.manage}`),
-									turnOffLink,
+						const didNotifyPreview = storageService.getBoolean(REMOTE_TUNNEL_PROMPTED_PREVIEW_STORAGE_KEY, StorageScope.APPLICATION, false);
+						if (!didNotifyPreview) {
+							const { confirmed } = await dialogService.confirm({
+								message: localize(
+									'tunnel.preview',
+									'Remote Tunnels is currently in preview. Please report any problems using the "Help: Report Issue" command.'
 								),
-								actions: {
-									primary: [
-										toAction({ id: 'copyToClipboard', label: localize('action.copyToClipboard', "Copy Browser Link to Clipboard"), run: () => clipboardService.writeText(linkToOpen.toString(true)) }),
-										toAction({
-											id: 'showExtension', label: localize('action.showExtension', "Show Extension"), run: () => {
-												return commandService.executeCommand('workbench.extensions.action.showExtensionsWithIds', [remoteExtension.extensionId]);
-											}
-										})
-									]
-								}
+								primaryButton: localize({ key: 'enable', comment: ['&& denotes a mnemonic'] }, '&&Enable')
 							});
+							if (!confirmed) {
+								return 'canceled';
+							}
+
+							storageService.store(REMOTE_TUNNEL_PROMPTED_PREVIEW_STORAGE_KEY, true, StorageScope.APPLICATION, StorageTarget.USER);
+						}
+
+						const asService =
+							options?.showServiceOption === false
+								? false
+								: await new Promise<boolean | undefined>(resolve => {
+										const disposables = new DisposableStore();
+										const quickPick = disposables.add(quickInputService.createQuickPick<IQuickPickItem & { service: boolean }>());
+										quickPick.placeholder = localize('tunnel.enable.placeholder', 'Select how you want to enable access');
+										quickPick.items = [
+											{
+												service: false,
+												label: localize('tunnel.enable.session', 'Turn on for this session'),
+												description: localize('tunnel.enable.session.description', 'Run whenever {0} is open', productService.nameShort)
+											},
+											{
+												service: true,
+												label: localize('tunnel.enable.service', 'Install as a service'),
+												description: localize('tunnel.enable.service.description', "Run whenever you're logged in")
+											}
+										];
+										disposables.add(
+											quickPick.onDidAccept(() => {
+												resolve(quickPick.selectedItems[0]?.service);
+												quickPick.hide();
+											})
+										);
+										disposables.add(
+											quickPick.onDidHide(() => {
+												disposables.dispose();
+												resolve(undefined);
+											})
+										);
+										quickPick.show();
+									});
+
+						if (asService === undefined) {
+							return 'canceled';
+						}
+
+						const connectionInfo = await that.startTunnel(/* installAsService= */ asService, options?.authenticationProviderId);
+						if (connectionInfo === 'canceled') {
+							return 'canceled';
+						}
+
+						if (connectionInfo) {
+							if (options?.showSuccessNotification !== false) {
+								const remoteExtension = that.serverConfiguration.extension;
+								const configureLabel = localize('progress.turnOn.configureLink', 'configure');
+								const turnOffLink = NotificationText.link(
+									localize('progress.turnOn.turnOffLink', 'turn off'),
+									`command:${RemoteTunnelCommandIds.turnOff}`
+								);
+								if (connectionInfo.link && connectionInfo.domain) {
+									const linkToOpen = that.getLinkToOpen(connectionInfo.link);
+									notificationService.notify({
+										severity: Severity.Info,
+										message: NotificationText.format(
+											localize(
+												{
+													key: 'progress.turnOn.finalLinked',
+													comment: [
+														'{0} is a link with the tunnel name, {1} a link to the web UI, {2} a link with an extension name, {3} a configure link, and {4} a turn off link.'
+													]
+												},
+												'You can now access this machine anywhere via the secure tunnel {0}. To connect via a different machine, use the generated {1} link or use the {2} extension in the desktop or web. You can {3} or {4} this access via the VS Code Accounts menu.'
+											),
+											NotificationText.link(connectionInfo.tunnelName, `command:${RemoteTunnelCommandIds.configure}`),
+											NotificationText.link(connectionInfo.domain, linkToOpen.toString(false)),
+											NotificationText.link(remoteExtension.friendlyName, 'https://code.visualstudio.com/docs/remote/tunnels'),
+											NotificationText.link(configureLabel, `command:${RemoteTunnelCommandIds.manage}`),
+											turnOffLink
+										),
+										actions: {
+											primary: [
+												toAction({
+													id: 'copyToClipboard',
+													label: localize('action.copyToClipboard', 'Copy Browser Link to Clipboard'),
+													run: () => clipboardService.writeText(linkToOpen.toString(true))
+												}),
+												toAction({
+													id: 'showExtension',
+													label: localize('action.showExtension', 'Show Extension'),
+													run: () => {
+														return commandService.executeCommand('workbench.extensions.action.showExtensionsWithIds', [
+															remoteExtension.extensionId
+														]);
+													}
+												})
+											]
+										}
+									});
+								} else {
+									notificationService.notify({
+										severity: Severity.Info,
+										message: NotificationText.format(
+											localize(
+												'progress.turnOn.final.noLinkLinked',
+												'Remote Tunnel Access is enabled for {0}. You can {1} or {2} this access via the VS Code Accounts menu.'
+											),
+											connectionInfo.tunnelName,
+											NotificationText.link(configureLabel, `command:${RemoteTunnelCommandIds.configure}`),
+											turnOffLink
+										)
+									});
+								}
+							}
+							const usedOnHostMessage: UsedOnHostMessage = { hostName: connectionInfo.tunnelName, timeStamp: new Date().getTime() };
+							storageService.store(
+								REMOTE_TUNNEL_USED_STORAGE_KEY,
+								JSON.stringify(usedOnHostMessage),
+								StorageScope.APPLICATION,
+								StorageTarget.USER
+							);
 						} else {
 							notificationService.notify({
 								severity: Severity.Info,
-								message: NotificationText.format(
-									localize('progress.turnOn.final.noLinkLinked', "Remote Tunnel Access is enabled for {0}. You can {1} or {2} this access via the VS Code Accounts menu."),
-									connectionInfo.tunnelName, NotificationText.link(configureLabel, `command:${RemoteTunnelCommandIds.configure}`), turnOffLink
-								),
+								message: localize(
+									'progress.turnOn.failed',
+									'Unable to turn on the remote tunnel access. Check the Remote Tunnel Service log for details.'
+								)
 							});
+							await commandService.executeCommand(RemoteTunnelCommandIds.showLog);
+						}
+						return 'completed';
+					}
+				}
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteTunnelCommandIds.manage,
+							title: localize('remoteTunnel.actions.manage.on.v2', 'Remote Tunnel Access is On'),
+							category: REMOTE_TUNNEL_CATEGORY,
+							menu: [
+								{
+									id: MenuId.AccountsContext,
+									group: '2_remoteTunnel',
+									when: ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'connected')
+								}
+							]
+						});
+					}
+
+					async run() {
+						that.showManageOptions();
+					}
+				}
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteTunnelCommandIds.rename,
+							title: localize2('remoteTunnel.actions.rename', 'Rename Tunnel'),
+							category: REMOTE_TUNNEL_CATEGORY,
+							menu: [
+								{
+									id: MenuId.CommandPalette,
+									when: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, '')
+								}
+							]
+						});
+					}
+
+					async run(accessor: ServicesAccessor) {
+						await promptToRenameRemoteTunnel(
+							accessor.get(IQuickInputService),
+							accessor.get(IConfigurationService),
+							that.connectionInfo?.tunnelName ?? (await that.remoteTunnelService.getTunnelName())
+						);
+					}
+				}
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteTunnelCommandIds.connecting,
+							title: localize('remoteTunnel.actions.manage.connecting', 'Remote Tunnel Access is Connecting'),
+							category: REMOTE_TUNNEL_CATEGORY,
+							menu: [
+								{
+									id: MenuId.AccountsContext,
+									group: '2_remoteTunnel',
+									when: ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'connecting')
+								}
+							]
+						});
+					}
+
+					async run() {
+						that.showManageOptions();
+					}
+				}
+			)
+		);
+
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteTunnelCommandIds.turnOff,
+							title: RemoteTunnelCommandLabels.turnOff,
+							category: REMOTE_TUNNEL_CATEGORY,
+							precondition: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'disconnected'),
+							menu: [
+								{
+									id: MenuId.CommandPalette,
+									when: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, '')
+								}
+							]
+						});
+					}
+
+					async run() {
+						const message = that.connectionInfo?.isAttached
+							? localize(
+									'remoteTunnel.turnOffAttached.confirm',
+									'Do you want to turn off Remote Tunnel Access? This will also stop the service that was started externally.'
+								)
+							: localize('remoteTunnel.turnOff.confirm', 'Do you want to turn off Remote Tunnel Access?');
+
+						const { confirmed } = await that.dialogService.confirm({ message });
+						if (confirmed) {
+							await that.remoteTunnelService.stopTunnel();
 						}
 					}
-					const usedOnHostMessage: UsedOnHostMessage = { hostName: connectionInfo.tunnelName, timeStamp: new Date().getTime() };
-					storageService.store(REMOTE_TUNNEL_USED_STORAGE_KEY, JSON.stringify(usedOnHostMessage), StorageScope.APPLICATION, StorageTarget.USER);
-				} else {
-					notificationService.notify({
-						severity: Severity.Info,
-						message: localize('progress.turnOn.failed',
-							"Unable to turn on the remote tunnel access. Check the Remote Tunnel Service log for details."),
-					});
-					await commandService.executeCommand(RemoteTunnelCommandIds.showLog);
 				}
-				return 'completed';
-			}
+			)
+		);
 
-		}));
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteTunnelCommandIds.showLog,
+							title: RemoteTunnelCommandLabels.showLog,
+							category: REMOTE_TUNNEL_CATEGORY,
+							menu: [
+								{
+									id: MenuId.CommandPalette,
+									when: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, '')
+								}
+							]
+						});
+					}
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteTunnelCommandIds.manage,
-					title: localize('remoteTunnel.actions.manage.on.v2', 'Remote Tunnel Access is On'),
-					category: REMOTE_TUNNEL_CATEGORY,
-					menu: [{
-						id: MenuId.AccountsContext,
-						group: '2_remoteTunnel',
-						when: ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'connected'),
-					}]
-				});
-			}
-
-			async run() {
-				that.showManageOptions();
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteTunnelCommandIds.rename,
-					title: localize2('remoteTunnel.actions.rename', 'Rename Tunnel'),
-					category: REMOTE_TUNNEL_CATEGORY,
-					menu: [{
-						id: MenuId.CommandPalette,
-						when: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, ''),
-					}]
-				});
-			}
-
-			async run(accessor: ServicesAccessor) {
-				await promptToRenameRemoteTunnel(
-					accessor.get(IQuickInputService),
-					accessor.get(IConfigurationService),
-					that.connectionInfo?.tunnelName ?? await that.remoteTunnelService.getTunnelName(),
-				);
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteTunnelCommandIds.connecting,
-					title: localize('remoteTunnel.actions.manage.connecting', 'Remote Tunnel Access is Connecting'),
-					category: REMOTE_TUNNEL_CATEGORY,
-					menu: [{
-						id: MenuId.AccountsContext,
-						group: '2_remoteTunnel',
-						when: ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'connecting'),
-					}]
-				});
-			}
-
-			async run() {
-				that.showManageOptions();
-			}
-		}));
-
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteTunnelCommandIds.turnOff,
-					title: RemoteTunnelCommandLabels.turnOff,
-					category: REMOTE_TUNNEL_CATEGORY,
-					precondition: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'disconnected'),
-					menu: [{
-						id: MenuId.CommandPalette,
-						when: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, ''),
-					}]
-				});
-			}
-
-			async run() {
-				const message =
-					that.connectionInfo?.isAttached ?
-						localize('remoteTunnel.turnOffAttached.confirm', 'Do you want to turn off Remote Tunnel Access? This will also stop the service that was started externally.') :
-						localize('remoteTunnel.turnOff.confirm', 'Do you want to turn off Remote Tunnel Access?');
-
-				const { confirmed } = await that.dialogService.confirm({ message });
-				if (confirmed) {
-					await that.remoteTunnelService.stopTunnel();
+					async run(accessor: ServicesAccessor) {
+						const outputService = accessor.get(IOutputService);
+						outputService.showChannel(LOG_ID);
+					}
 				}
-			}
-		}));
+			)
+		);
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteTunnelCommandIds.showLog,
-					title: RemoteTunnelCommandLabels.showLog,
-					category: REMOTE_TUNNEL_CATEGORY,
-					menu: [{
-						id: MenuId.CommandPalette,
-						when: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, ''),
-					}]
-				});
-			}
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteTunnelCommandIds.configure,
+							title: RemoteTunnelCommandLabels.configure,
+							category: REMOTE_TUNNEL_CATEGORY,
+							menu: [
+								{
+									id: MenuId.CommandPalette,
+									when: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, '')
+								}
+							]
+						});
+					}
 
-			async run(accessor: ServicesAccessor) {
-				const outputService = accessor.get(IOutputService);
-				outputService.showChannel(LOG_ID);
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteTunnelCommandIds.configure,
-					title: RemoteTunnelCommandLabels.configure,
-					category: REMOTE_TUNNEL_CATEGORY,
-					menu: [{
-						id: MenuId.CommandPalette,
-						when: ContextKeyExpr.notEquals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, ''),
-					}]
-				});
-			}
-
-			async run(accessor: ServicesAccessor) {
-				const preferencesService = accessor.get(IPreferencesService);
-				preferencesService.openSettings({ query: CONFIGURATION_KEY_PREFIX });
-			}
-		}));
-
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteTunnelCommandIds.copyToClipboard,
-					title: RemoteTunnelCommandLabels.copyToClipboard,
-					category: REMOTE_TUNNEL_CATEGORY,
-					precondition: ContextKeyExpr.and(
-						ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'connected'),
-						REMOTE_TUNNEL_HAS_LINK.isEqualTo(true),
-					),
-					menu: [{
-						id: MenuId.CommandPalette,
-						when: ContextKeyExpr.and(
-							ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'connected'),
-							REMOTE_TUNNEL_HAS_LINK.isEqualTo(true),
-						),
-					}]
-				});
-			}
-
-			async run(accessor: ServicesAccessor) {
-				const clipboardService = accessor.get(IClipboardService);
-				if (that.connectionInfo?.link) {
-					const linkToOpen = that.getLinkToOpen(that.connectionInfo.link);
-					clipboardService.writeText(linkToOpen.toString(true));
+					async run(accessor: ServicesAccessor) {
+						const preferencesService = accessor.get(IPreferencesService);
+						preferencesService.openSettings({ query: CONFIGURATION_KEY_PREFIX });
+					}
 				}
+			)
+		);
 
-			}
-		}));
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteTunnelCommandIds.copyToClipboard,
+							title: RemoteTunnelCommandLabels.copyToClipboard,
+							category: REMOTE_TUNNEL_CATEGORY,
+							precondition: ContextKeyExpr.and(
+								ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'connected'),
+								REMOTE_TUNNEL_HAS_LINK.isEqualTo(true)
+							),
+							menu: [
+								{
+									id: MenuId.CommandPalette,
+									when: ContextKeyExpr.and(
+										ContextKeyExpr.equals(REMOTE_TUNNEL_CONNECTION_STATE_KEY, 'connected'),
+										REMOTE_TUNNEL_HAS_LINK.isEqualTo(true)
+									)
+								}
+							]
+						});
+					}
 
-		this._register(registerAction2(class extends Action2 {
-			constructor() {
-				super({
-					id: RemoteTunnelCommandIds.learnMore,
-					title: RemoteTunnelCommandLabels.learnMore,
-					category: REMOTE_TUNNEL_CATEGORY,
-					menu: []
-				});
-			}
+					async run(accessor: ServicesAccessor) {
+						const clipboardService = accessor.get(IClipboardService);
+						if (that.connectionInfo?.link) {
+							const linkToOpen = that.getLinkToOpen(that.connectionInfo.link);
+							clipboardService.writeText(linkToOpen.toString(true));
+						}
+					}
+				}
+			)
+		);
 
-			async run(accessor: ServicesAccessor) {
-				const openerService = accessor.get(IOpenerService);
-				await openerService.open('https://aka.ms/vscode-server-doc');
-			}
-		}));
+		this._register(
+			registerAction2(
+				class extends Action2 {
+					constructor() {
+						super({
+							id: RemoteTunnelCommandIds.learnMore,
+							title: RemoteTunnelCommandLabels.learnMore,
+							category: REMOTE_TUNNEL_CATEGORY,
+							menu: []
+						});
+					}
+
+					async run(accessor: ServicesAccessor) {
+						const openerService = accessor.get(IOpenerService);
+						await openerService.open('https://aka.ms/vscode-server-doc');
+					}
+				}
+			)
+		);
 	}
 
 	private getLinkToOpen(link: string): URI {
@@ -915,7 +1084,6 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 		return joinPath(tunnelLink, this.environmentService.userHome.path);
 	}
 
-
 	private async showManageOptions() {
 		const account = await this.remoteTunnelService.getMode();
 
@@ -927,38 +1095,60 @@ export class RemoteTunnelWorkbenchContribution extends Disposable implements IWo
 			const items: Array<QuickPickItem> = [];
 			items.push({ id: RemoteTunnelCommandIds.learnMore, label: RemoteTunnelCommandLabels.learnMore });
 			if (this.connectionInfo) {
-				quickPick.title =
-					this.connectionInfo.isAttached ?
-						localize({ key: 'manage.title.attached', comment: ['{0} is the tunnel name'] }, 'Remote Tunnel Access enabled for {0} (launched externally)', this.connectionInfo.tunnelName) :
-						localize({ key: 'manage.title.orunning', comment: ['{0} is the tunnel name'] }, 'Remote Tunnel Access enabled for {0}', this.connectionInfo.tunnelName);
+				quickPick.title = this.connectionInfo.isAttached
+					? localize(
+							{ key: 'manage.title.attached', comment: ['{0} is the tunnel name'] },
+							'Remote Tunnel Access enabled for {0} (launched externally)',
+							this.connectionInfo.tunnelName
+						)
+					: localize(
+							{ key: 'manage.title.orunning', comment: ['{0} is the tunnel name'] },
+							'Remote Tunnel Access enabled for {0}',
+							this.connectionInfo.tunnelName
+						);
 
 				if (this.connectionInfo.link && this.connectionInfo.domain) {
-					items.push({ id: RemoteTunnelCommandIds.copyToClipboard, label: RemoteTunnelCommandLabels.copyToClipboard, description: this.connectionInfo.domain });
+					items.push({
+						id: RemoteTunnelCommandIds.copyToClipboard,
+						label: RemoteTunnelCommandLabels.copyToClipboard,
+						description: this.connectionInfo.domain
+					});
 				}
 			} else {
 				quickPick.title = localize('manage.title.off', 'Remote Tunnel Access not enabled');
 			}
 			items.push({ id: RemoteTunnelCommandIds.showLog, label: localize('manage.showLog', 'Show Log') });
 			items.push({ type: 'separator' });
-			items.push({ id: RemoteTunnelCommandIds.configure, label: localize('manage.tunnelName', 'Change Tunnel Name'), description: this.connectionInfo?.tunnelName });
-			items.push({ id: RemoteTunnelCommandIds.turnOff, label: RemoteTunnelCommandLabels.turnOff, description: account.active ? `${account.session.accountLabel} (${account.session.providerId})` : undefined });
+			items.push({
+				id: RemoteTunnelCommandIds.configure,
+				label: localize('manage.tunnelName', 'Change Tunnel Name'),
+				description: this.connectionInfo?.tunnelName
+			});
+			items.push({
+				id: RemoteTunnelCommandIds.turnOff,
+				label: RemoteTunnelCommandLabels.turnOff,
+				description: account.active ? `${account.session.accountLabel} (${account.session.providerId})` : undefined
+			});
 
 			quickPick.items = items;
-			disposables.add(quickPick.onDidAccept(() => {
-				if (quickPick.selectedItems[0] && quickPick.selectedItems[0].id) {
-					this.commandService.executeCommand(quickPick.selectedItems[0].id);
-				}
-				quickPick.hide();
-			}));
-			disposables.add(quickPick.onDidHide(() => {
-				disposables.dispose();
-				c();
-			}));
+			disposables.add(
+				quickPick.onDidAccept(() => {
+					if (quickPick.selectedItems[0] && quickPick.selectedItems[0].id) {
+						this.commandService.executeCommand(quickPick.selectedItems[0].id);
+					}
+					quickPick.hide();
+				})
+			);
+			disposables.add(
+				quickPick.onDidHide(() => {
+					disposables.dispose();
+					c();
+				})
+			);
 			quickPick.show();
 		});
 	}
 }
-
 
 registerWorkbenchContribution2(RemoteTunnelWorkbenchContribution.ID, RemoteTunnelWorkbenchContribution, WorkbenchPhase.AfterRestored);
 
@@ -966,20 +1156,26 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 	type: 'object',
 	properties: {
 		[CONFIGURATION_KEY_HOST_NAME]: {
-			description: localize('remoteTunnelAccess.machineName', "The name under which the remote tunnel access is registered. If not set, the host name is used."),
+			description: localize(
+				'remoteTunnelAccess.machineName',
+				'The name under which the remote tunnel access is registered. If not set, the host name is used.'
+			),
 			type: 'string',
 			scope: ConfigurationScope.APPLICATION,
 			ignoreSync: true,
 			pattern: '^(\\w[\\w-]*)?$',
-			patternErrorMessage: localize('remoteTunnelAccess.machineNameRegex', "The name must only consist of letters, numbers, underscore and dash. It must not start with a dash."),
+			patternErrorMessage: localize(
+				'remoteTunnelAccess.machineNameRegex',
+				'The name must only consist of letters, numbers, underscore and dash. It must not start with a dash.'
+			),
 			maxLength: 20,
 			default: ''
 		},
 		[CONFIGURATION_KEY_PREVENT_SLEEP]: {
-			description: localize('remoteTunnelAccess.preventSleep', "Prevent this computer from sleeping when remote tunnel access is turned on."),
+			description: localize('remoteTunnelAccess.preventSleep', 'Prevent this computer from sleeping when remote tunnel access is turned on.'),
 			type: 'boolean',
 			scope: ConfigurationScope.APPLICATION,
-			default: false,
+			default: false
 		}
 	}
 });

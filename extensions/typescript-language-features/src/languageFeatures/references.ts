@@ -10,8 +10,7 @@ import { ClientCapability, ITypeScriptServiceClient } from '../typescriptService
 import { conditionalRegistration, requireSomeCapability } from './util/dependentRegistration';
 
 class TypeScriptReferenceSupport implements vscode.ReferenceProvider {
-	public constructor(
-		private readonly client: ITypeScriptServiceClient) { }
+	public constructor(private readonly client: ITypeScriptServiceClient) {}
 
 	public async provideReferences(
 		document: vscode.TextDocument,
@@ -43,14 +42,8 @@ class TypeScriptReferenceSupport implements vscode.ReferenceProvider {
 	}
 }
 
-export function register(
-	selector: DocumentSelector,
-	client: ITypeScriptServiceClient
-) {
-	return conditionalRegistration([
-		requireSomeCapability(client, ClientCapability.EnhancedSyntax, ClientCapability.Semantic),
-	], () => {
-		return vscode.languages.registerReferenceProvider(selector.syntax,
-			new TypeScriptReferenceSupport(client));
+export function register(selector: DocumentSelector, client: ITypeScriptServiceClient) {
+	return conditionalRegistration([requireSomeCapability(client, ClientCapability.EnhancedSyntax, ClientCapability.Semantic)], () => {
+		return vscode.languages.registerReferenceProvider(selector.syntax, new TypeScriptReferenceSupport(client));
 	});
 }

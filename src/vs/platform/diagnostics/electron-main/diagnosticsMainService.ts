@@ -7,7 +7,16 @@ import { app, BrowserWindow, Event as IpcEvent } from 'electron';
 import { validatedIpcMain } from '../../../base/parts/ipc/electron-main/ipcMain.js';
 import { CancellationToken } from '../../../base/common/cancellation.js';
 import { URI } from '../../../base/common/uri.js';
-import { IDiagnosticInfo, IDiagnosticInfoOptions, IGPULogMessage, IMainProcessDiagnostics, IProcessDiagnostics, IRemoteDiagnosticError, IRemoteDiagnosticInfo, IWindowDiagnostics } from '../common/diagnostics.js';
+import {
+	IDiagnosticInfo,
+	IDiagnosticInfoOptions,
+	IGPULogMessage,
+	IMainProcessDiagnostics,
+	IProcessDiagnostics,
+	IRemoteDiagnosticError,
+	IRemoteDiagnosticInfo,
+	IWindowDiagnostics
+} from '../common/diagnostics.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
 import { ICodeWindow } from '../../window/electron-main/window.js';
 import { getAllWindowsExcludingOffscreen, IWindowsMainService } from '../../windows/electron-main/windows.js';
@@ -32,46 +41,47 @@ export interface IDiagnosticsMainService {
 }
 
 export class DiagnosticsMainService implements IDiagnosticsMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
 		@IWindowsMainService private readonly windowsMainService: IWindowsMainService,
 		@IWorkspacesManagementMainService private readonly workspacesManagementMainService: IWorkspacesManagementMainService,
 		@ILogService private readonly logService: ILogService
-	) { }
+	) {}
 
 	async getRemoteDiagnostics(options: IRemoteDiagnosticOptions): Promise<(IRemoteDiagnosticInfo | IRemoteDiagnosticError)[]> {
 		const windows = this.windowsMainService.getWindows();
-		const diagnostics: Array<IDiagnosticInfo | IRemoteDiagnosticError | undefined> = await Promise.all(windows.map(async window => {
-			const remoteAuthority = window.remoteAuthority;
-			if (!remoteAuthority) {
-				return undefined;
-			}
+		const diagnostics: Array<IDiagnosticInfo | IRemoteDiagnosticError | undefined> = await Promise.all(
+			windows.map(async window => {
+				const remoteAuthority = window.remoteAuthority;
+				if (!remoteAuthority) {
+					return undefined;
+				}
 
-			const replyChannel = `vscode:getDiagnosticInfoResponse${window.id}`;
-			const args: IDiagnosticInfoOptions = {
-				includeProcesses: options.includeProcesses,
-				folders: options.includeWorkspaceMetadata ? await this.getFolderURIs(window) : undefined
-			};
+				const replyChannel = `vscode:getDiagnosticInfoResponse${window.id}`;
+				const args: IDiagnosticInfoOptions = {
+					includeProcesses: options.includeProcesses,
+					folders: options.includeWorkspaceMetadata ? await this.getFolderURIs(window) : undefined
+				};
 
-			return new Promise<IDiagnosticInfo | IRemoteDiagnosticError>(resolve => {
-				window.sendWhenReady('vscode:getDiagnosticInfo', CancellationToken.None, { replyChannel, args });
+				return new Promise<IDiagnosticInfo | IRemoteDiagnosticError>(resolve => {
+					window.sendWhenReady('vscode:getDiagnosticInfo', CancellationToken.None, { replyChannel, args });
 
-				validatedIpcMain.once(replyChannel, (_: IpcEvent, data: IRemoteDiagnosticInfo) => {
-					// No data is returned if getting the connection fails.
-					if (!data) {
-						resolve({ hostName: remoteAuthority, errorMessage: `Unable to resolve connection to '${remoteAuthority}'.` });
-					}
+					validatedIpcMain.once(replyChannel, (_: IpcEvent, data: IRemoteDiagnosticInfo) => {
+						// No data is returned if getting the connection fails.
+						if (!data) {
+							resolve({ hostName: remoteAuthority, errorMessage: `Unable to resolve connection to '${remoteAuthority}'.` });
+						}
 
-					resolve(data);
+						resolve(data);
+					});
+
+					setTimeout(() => {
+						resolve({ hostName: remoteAuthority, errorMessage: `Connection to '${remoteAuthority}' could not be established` });
+					}, 5000);
 				});
-
-				setTimeout(() => {
-					resolve({ hostName: remoteAuthority, errorMessage: `Connection to '${remoteAuthority}' could not be established` });
-				}, 5000);
-			});
-		}));
+			})
+		);
 
 		return diagnostics.filter((x): x is IRemoteDiagnosticInfo | IRemoteDiagnosticError => !!x);
 	}

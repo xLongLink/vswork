@@ -120,7 +120,10 @@ export function intersection<T>(setA: Set<T>, setB: Iterable<T>): Set<T> {
 export class SetWithKey<T> implements Set<T> {
 	private _map = new Map<unknown, T>();
 
-	constructor(values: T[], private toKey: (t: T) => unknown) {
+	constructor(
+		values: T[],
+		private toKey: (t: T) => unknown
+	) {
 		for (const value of values) {
 			this.add(value);
 		}

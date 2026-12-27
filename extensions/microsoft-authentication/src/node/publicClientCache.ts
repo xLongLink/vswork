@@ -37,11 +37,7 @@ export class CachedPublicClientApplicationManager implements ICachedPublicClient
 		private readonly _telemetryReporter: MicrosoftAuthenticationTelemetryReporter,
 		disposables: Disposable[]
 	) {
-		this._disposable = Disposable.from(
-			...disposables,
-			this._registerSecretStorageHandler(),
-			this._onDidAccountsChangeEmitter
-		);
+		this._disposable = Disposable.from(...disposables, this._registerSecretStorageHandler(), this._onDidAccountsChangeEmitter);
 	}
 
 	static async create(
@@ -54,7 +50,10 @@ export class CachedPublicClientApplicationManager implements ICachedPublicClient
 		// TODO: Remove the migrations in a version
 		const migrations = await pcasSecretStorage.getOldValue();
 		const accountAccess = await ScopedAccountAccess.create(secretStorage, env.name, logger, migrations);
-		const manager = new CachedPublicClientApplicationManager(env, pcasSecretStorage, accountAccess, secretStorage, logger, telemetryReporter, [pcasSecretStorage, accountAccess]);
+		const manager = new CachedPublicClientApplicationManager(env, pcasSecretStorage, accountAccess, secretStorage, logger, telemetryReporter, [
+			pcasSecretStorage,
+			accountAccess
+		]);
 		await manager.initialize();
 		return manager;
 	}
@@ -243,7 +242,7 @@ interface IPublicClientApplicationSecretStorage {
 class PublicClientApplicationsSecretStorage implements IPublicClientApplicationSecretStorage, Disposable {
 	private _disposable: Disposable;
 
-	private readonly _onDidChangeEmitter = new EventEmitter<void>;
+	private readonly _onDidChangeEmitter = new EventEmitter<void>();
 	readonly onDidChange: Event<void> = this._onDidChangeEmitter.event;
 
 	private readonly _oldKey: string;
@@ -281,7 +280,7 @@ class PublicClientApplicationsSecretStorage implements IPublicClientApplicationS
 		if (!oldValue) {
 			return;
 		}
-		const newValue = await this.get() ?? [];
+		const newValue = (await this.get()) ?? [];
 		for (const { clientId } of oldValue) {
 			if (!newValue.includes(clientId)) {
 				newValue.push(clientId);

@@ -51,14 +51,10 @@ export function pushGlobalTimeApi(api: TimeApi): IDisposable {
 		setInterval: globalThis.setInterval,
 		clearInterval: globalThis.clearInterval,
 		requestAnimationFrame: globalThis.requestAnimationFrame,
-		cancelAnimationFrame: globalThis.cancelAnimationFrame,
+		cancelAnimationFrame: globalThis.cancelAnimationFrame
 	};
-	const previousPerformanceNowDescriptor = globalThis.performance
-		? Object.getOwnPropertyDescriptor(globalThis.performance, 'now')
-		: undefined;
-	const previousPerformanceTimeOriginDescriptor = globalThis.performance
-		? Object.getOwnPropertyDescriptor(globalThis.performance, 'timeOrigin')
-		: undefined;
+	const previousPerformanceNowDescriptor = globalThis.performance ? Object.getOwnPropertyDescriptor(globalThis.performance, 'now') : undefined;
+	const previousPerformanceTimeOriginDescriptor = globalThis.performance ? Object.getOwnPropertyDescriptor(globalThis.performance, 'timeOrigin') : undefined;
 
 	globalThis.setTimeout = ensureSetTimeoutOriginalFn(api.setTimeout, previous.setTimeout) as unknown as AsGlobal<'setTimeout'>;
 	globalThis.clearTimeout = api.clearTimeout as unknown as AsGlobal<'clearTimeout'>;
@@ -68,11 +64,11 @@ export function pushGlobalTimeApi(api: TimeApi): IDisposable {
 	if (globalThis.performance) {
 		Object.defineProperty(globalThis.performance, 'now', {
 			configurable: true,
-			value: api.performanceNow,
+			value: api.performanceNow
 		});
 		Object.defineProperty(globalThis.performance, 'timeOrigin', {
 			configurable: true,
-			value: api.performanceTimeOrigin,
+			value: api.performanceTimeOrigin
 		});
 	}
 
@@ -85,7 +81,10 @@ export function pushGlobalTimeApi(api: TimeApi): IDisposable {
 
 	return {
 		dispose: () => {
-			globalThis.setTimeout = ensureSetTimeoutOriginalFn(previousGlobals.setTimeout as unknown as TimeApi['setTimeout'], previous.setTimeout) as unknown as AsGlobal<'setTimeout'>;
+			globalThis.setTimeout = ensureSetTimeoutOriginalFn(
+				previousGlobals.setTimeout as unknown as TimeApi['setTimeout'],
+				previous.setTimeout
+			) as unknown as AsGlobal<'setTimeout'>;
 			globalThis.clearTimeout = previousGlobals.clearTimeout;
 			globalThis.setInterval = previousGlobals.setInterval;
 			globalThis.clearInterval = previousGlobals.clearInterval;
@@ -113,7 +112,7 @@ export function pushGlobalTimeApi(api: TimeApi): IDisposable {
 			} else {
 				Reflect.deleteProperty(globalThis, 'cancelAnimationFrame');
 			}
-		},
+		}
 	};
 }
 

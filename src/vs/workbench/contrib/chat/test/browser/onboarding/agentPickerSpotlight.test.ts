@@ -68,16 +68,23 @@ suite('AgentPickerSpotlight', () => {
 		store.add(toDisposable(() => root.remove()));
 		let button: HTMLElement;
 		let activations = 0;
-		const action = store.add(new Action(CHAT_ATTACH_CONTEXT_ACTION_ID, 'Add Context', undefined, true, async () => { activations++; }));
-		const toolbar = store.add(new ToolBar(root, upcastPartial<IContextMenuProvider>({}), {
-			actionViewItemProvider: action => new class extends ActionViewItem {
-				override render(container: HTMLElement) {
-					super.render(container);
-					button = container;
-					button.style.cssText = 'width: 28px; height: 28px;';
-				}
-			}(undefined, action, { label: true }),
-		}));
+		const action = store.add(
+			new Action(CHAT_ATTACH_CONTEXT_ACTION_ID, 'Add Context', undefined, true, async () => {
+				activations++;
+			})
+		);
+		const toolbar = store.add(
+			new ToolBar(root, upcastPartial<IContextMenuProvider>({}), {
+				actionViewItemProvider: action =>
+					new (class extends ActionViewItem {
+						override render(container: HTMLElement) {
+							super.render(container);
+							button = container;
+							button.style.cssText = 'width: 28px; height: 28px;';
+						}
+					})(undefined, action, { label: true })
+			})
+		);
 		const executeToolbar = store.add(new ToolBar(root, upcastPartial<IContextMenuProvider>({})));
 		toolbar.setActions([action]);
 		const mode = observableValue('mode', ChatMode.Agent);
@@ -87,32 +94,41 @@ suite('AgentPickerSpotlight', () => {
 		const buttonChanged = store.add(new Emitter<void>());
 		const modesChanged = store.add(new Emitter<void>());
 		let customModes = initialCustomModes;
-		const modes = observableValue('modes', upcastPartial<IChatModes>({
-			onDidChange: modesChanged.event,
-			get custom() { return customModes; },
-		}));
+		const modes = observableValue(
+			'modes',
+			upcastPartial<IChatModes>({
+				onDidChange: modesChanged.event,
+				get custom() {
+					return customModes;
+				}
+			})
+		);
 		const inputPart: ChatInputPart = Object.create(ChatInputPart.prototype, {
 			inputActionsToolbar: { value: toolbar },
 			executeToolbar: { value: executeToolbar },
 			currentModeObs: { get: () => mode },
 			currentChatModesObs: { get: () => modes },
 			isAgentPickerInAttachContextMenu: { get: () => supported && mode.get() === ChatMode.Agent },
-			attachContextButtonElement: { get: () => button.isConnected ? button : undefined },
-			onDidChangeAttachContextButton: { value: buttonChanged.event },
+			attachContextButtonElement: { get: () => (button.isConnected ? button : undefined) },
+			onDidChangeAttachContextButton: { value: buttonChanged.event }
 		});
-		const widget = new class extends mock<IChatWidget>() {
+		const widget = new (class extends mock<IChatWidget>() {
 			override readonly domNode = root;
-			override get visible() { return visible; }
+			override get visible() {
+				return visible;
+			}
 			override readonly inputPart = inputPart;
-		}();
+		})();
 		const widgets = [widget];
-		const widgetService = new class extends mock<IChatWidgetService>() {
+		const widgetService = new (class extends mock<IChatWidgetService>() {
 			override readonly onDidAddWidget = changed.event;
 			override readonly onDidRemoveWidget = changed.event;
 			override readonly onDidChangeWidgetVisibility = changed.event;
 			override readonly onDidChangeFocusedWidget = Event.None;
-			override getWidgetsByLocations() { return widgets; }
-		}();
+			override getWidgetsByLocations() {
+				return widgets;
+			}
+		})();
 		const spotlight = store.add(new AgentPickerSpotlight(configuration, widgetService, TestProductService, storage));
 		const scenario = onboardingScenarioRegistry.getScenario(AGENT_PICKER_SPOTLIGHT_ID) as IOnboardingScenario<ISpotlightPayload>;
 		const signal = scenario.trigger.kind === 'observable' ? scenario.trigger.signal : undefined;
@@ -123,22 +139,44 @@ suite('AgentPickerSpotlight', () => {
 				source: ConfigurationTarget.USER,
 				change: { keys: [ChatConfiguration.AgentsPickerInAttachContextMenu], overrides: [] },
 				affectedKeys: new Set([ChatConfiguration.AgentsPickerInAttachContextMenu]),
-				affectsConfiguration: key => key === ChatConfiguration.AgentsPickerInAttachContextMenu,
+				affectsConfiguration: key => key === ChatConfiguration.AgentsPickerInAttachContextMenu
 			});
 		};
 		return {
-			configuration, button: button!, mode, scenario, signal, frame, setEnabled, spotlight, root, toolbar,
-			modes, usage,
-			setCustomModes: (value: readonly IChatMode[]) => { customModes = value; modesChanged.fire(); },
+			configuration,
+			button: button!,
+			mode,
+			scenario,
+			signal,
+			frame,
+			setEnabled,
+			spotlight,
+			root,
+			toolbar,
+			modes,
+			usage,
+			setCustomModes: (value: readonly IChatMode[]) => {
+				customModes = value;
+				modesChanged.fire();
+			},
 			activations: () => activations,
-			setVisible: (value: boolean) => { visible = value; changed.fire(widget); },
-			setSupported: (value: boolean) => { supported = value; buttonChanged.fire(); },
-			removeWidget: () => { widgets.length = 0; changed.fire(widget); },
+			setVisible: (value: boolean) => {
+				visible = value;
+				changed.fire(widget);
+			},
+			setSupported: (value: boolean) => {
+				supported = value;
+				buttonChanged.fire();
+			},
+			removeWidget: () => {
+				widgets.length = 0;
+				changed.fire(widget);
+			},
 			replaceButton: () => {
 				toolbar.setActions([action]);
 				buttonChanged.fire();
 				return button;
-			},
+			}
 		};
 	}
 
@@ -147,7 +185,7 @@ suite('AgentPickerSpotlight', () => {
 		{ name: 'older than seven days', age: 7 * 24 * 60 * 60 * 1000 + 1, expected: false },
 		{ name: 'exactly seven days ago', age: 7 * 24 * 60 * 60 * 1000, expected: false },
 		{ name: 'within seven days', age: 7 * 24 * 60 * 60 * 1000 - 1, expected: true },
-		{ name: 'future timestamp', age: -1, expected: false },
+		{ name: 'future timestamp', age: -1, expected: false }
 	]) {
 		test(`gates on persisted custom agent use: ${name}`, async () => {
 			const now = Date.UTC(2026, 10, 16);
@@ -182,9 +220,17 @@ suite('AgentPickerSpotlight', () => {
 			const afterExpiry = signal?.get();
 			usage.recordUse();
 			await frame();
-			assert.deepStrictEqual({ expired, recent, beforeExpiry, renewed, afterExpiry, usedAgain: signal?.get() }, {
-				expired: false, recent: true, beforeExpiry: true, renewed: true, afterExpiry: false, usedAgain: true,
-			});
+			assert.deepStrictEqual(
+				{ expired, recent, beforeExpiry, renewed, afterExpiry, usedAgain: signal?.get() },
+				{
+					expired: false,
+					recent: true,
+					beforeExpiry: true,
+					renewed: true,
+					afterExpiry: false,
+					usedAgain: true
+				}
+			);
 		} finally {
 			clock.restore();
 		}
@@ -208,9 +254,17 @@ suite('AgentPickerSpotlight', () => {
 		const newSession = signal?.get();
 		modes.set(upcastPartial<IChatModes>({ custom: [], onDidChange: Event.None }), undefined);
 		await frame();
-		assert.deepStrictEqual({ empty, builtInOnly, discovered, removed, newSession, emptySession: signal?.get() }, {
-			empty: false, builtInOnly: false, discovered: true, removed: false, newSession: true, emptySession: false,
-		});
+		assert.deepStrictEqual(
+			{ empty, builtInOnly, discovered, removed, newSession, emptySession: signal?.get() },
+			{
+				empty: false,
+				builtInOnly: false,
+				discovered: true,
+				removed: false,
+				newSession: true,
+				emptySession: false
+			}
+		);
 	});
 
 	test('waits for layout and follows setting, mode, visibility, and placement support', async () => {
@@ -252,10 +306,13 @@ suite('AgentPickerSpotlight', () => {
 		await frame();
 		const replacement = replaceButton();
 		await frame();
-		assert.deepStrictEqual({
-			ready: signal?.get(),
-			currentTarget: resolveOnboardingTarget(mainWindow, AGENT_PICKER_SPOTLIGHT_ID)?.element === replacement,
-		}, { ready: true, currentTarget: true });
+		assert.deepStrictEqual(
+			{
+				ready: signal?.get(),
+				currentTarget: resolveOnboardingTarget(mainWindow, AGENT_PICKER_SPOTLIGHT_ID)?.element === replacement
+			},
+			{ ready: true, currentTarget: true }
+		);
 	});
 
 	test('waits for a hidden composer to become visibly resolvable', async () => {
@@ -265,9 +322,13 @@ suite('AgentPickerSpotlight', () => {
 		const hidden = { ready: signal?.get(), resolved: !!resolveOnboardingTarget(mainWindow, AGENT_PICKER_SPOTLIGHT_ID) };
 		root.style.display = '';
 		await retry(async () => assert.strictEqual(signal?.get(), true), 20, 10);
-		assert.deepStrictEqual({ hidden, visible: !!resolveOnboardingTarget(mainWindow, AGENT_PICKER_SPOTLIGHT_ID) }, {
-			hidden: { ready: false, resolved: false }, visible: true,
-		});
+		assert.deepStrictEqual(
+			{ hidden, visible: !!resolveOnboardingTarget(mainWindow, AGENT_PICKER_SPOTLIGHT_ID) },
+			{
+				hidden: { ready: false, resolved: false },
+				visible: true
+			}
+		);
 	});
 
 	test('does not consume readiness for a composer in another document', async () => {
@@ -292,23 +353,42 @@ suite('AgentPickerSpotlight', () => {
 		const storage = store.add(new InMemoryStorageService());
 		const runs: string[] = [];
 		let resolvedTarget: HTMLElement | undefined;
-		store.add(onboardingPresentationRegistry.register({
-			kind: SPOTLIGHT_PRESENTATION_KIND,
-			run: async (scenario, runContext) => {
-				runs.push(scenario.id);
-				resolvedTarget = resolveOnboardingTarget(mainWindow, AGENT_PICKER_SPOTLIGHT_ID)?.element;
-				runContext.onDidShow?.();
-				return { outcome: OnboardingOutcome.Completed, shown: true, dismissReason: OnboardingDismissReason.Completed, lastStepIndex: 0, stepCount: 1 };
-			},
-		}));
-		const createEngine = () => store.add(new OnboardingScenarioService(
-			storage, context, configuration, store.add(new TestLifecycleService()),
-			new NullWorkbenchAssignmentService(), NullTelemetryService,
-			store.add(new DialogService(new class extends mock<IWorkbenchEnvironmentService>() { }(), new NullLogService())),
-			new TestQuickInputService(),
-		));
+		store.add(
+			onboardingPresentationRegistry.register({
+				kind: SPOTLIGHT_PRESENTATION_KIND,
+				run: async (scenario, runContext) => {
+					runs.push(scenario.id);
+					resolvedTarget = resolveOnboardingTarget(mainWindow, AGENT_PICKER_SPOTLIGHT_ID)?.element;
+					runContext.onDidShow?.();
+					return {
+						outcome: OnboardingOutcome.Completed,
+						shown: true,
+						dismissReason: OnboardingDismissReason.Completed,
+						lastStepIndex: 0,
+						stepCount: 1
+					};
+				}
+			})
+		);
+		const createEngine = () =>
+			store.add(
+				new OnboardingScenarioService(
+					storage,
+					context,
+					configuration,
+					store.add(new TestLifecycleService()),
+					new NullWorkbenchAssignmentService(),
+					NullTelemetryService,
+					store.add(new DialogService(new (class extends mock<IWorkbenchEnvironmentService>() {})(), new NullLogService())),
+					new TestQuickInputService()
+				)
+			);
 		const finish = new DeferredPromise<void>();
-		store.add(toDisposable(() => { void finish.complete(); }));
+		store.add(
+			toDisposable(() => {
+				void finish.complete();
+			})
+		);
 		const occupant = runWithOnboardingPresentation(mainWindow, CancellationToken.None, () => finish.p);
 		const first = createEngine();
 		first.start();
@@ -324,7 +404,7 @@ suite('AgentPickerSpotlight', () => {
 			source: ConfigurationTarget.USER,
 			change: { keys: [ONBOARDING_ENABLED_CONFIG], overrides: [] },
 			affectedKeys: new Set([ONBOARDING_ENABLED_CONFIG]),
-			affectsConfiguration: key => key === ONBOARDING_ENABLED_CONFIG,
+			affectsConfiguration: key => key === ONBOARDING_ENABLED_CONFIG
 		});
 		await timeout(0);
 		const queued = { runs: runs.length, shown: first.hasBeenShown(AGENT_PICKER_SPOTLIGHT_ID) };
@@ -341,9 +421,24 @@ suite('AgentPickerSpotlight', () => {
 		await setEnabled(true);
 		await frame();
 		await timeout(0);
-		assert.deepStrictEqual({ whileAIHidden, whileOnboardingDisabled, queued, runs, replacedWhileQueued: resolvedTarget === replacement, persisted: second.hasBeenShown(AGENT_PICKER_SPOTLIGHT_ID) }, {
-			whileAIHidden: 0, whileOnboardingDisabled: 0, queued: { runs: 0, shown: false }, runs: [AGENT_PICKER_SPOTLIGHT_ID], replacedWhileQueued: true, persisted: true,
-		});
+		assert.deepStrictEqual(
+			{
+				whileAIHidden,
+				whileOnboardingDisabled,
+				queued,
+				runs,
+				replacedWhileQueued: resolvedTarget === replacement,
+				persisted: second.hasBeenShown(AGENT_PICKER_SPOTLIGHT_ID)
+			},
+			{
+				whileAIHidden: 0,
+				whileOnboardingDisabled: 0,
+				queued: { runs: 0, shown: false },
+				runs: [AGENT_PICKER_SPOTLIGHT_ID],
+				replacedWhileQueued: true,
+				persisted: true
+			}
+		);
 	});
 
 	for (const dismiss of ['understood', 'escape', 'target', 'enter', 'space', 'rerender'] as const) {
@@ -354,12 +449,30 @@ suite('AgentPickerSpotlight', () => {
 			await frame();
 			toolbar.focus();
 			const context = store.add(new ContextKeyService(new TestConfigurationService()));
-			const layout = new class extends TestLayoutService {
-				override getContainer() { return mainWindow.document.body; }
-			}();
-			const presentation = store.add(new SpotlightPresentation(layout, new TestHostService(), context, new TestConfigurationService(), NullTelemetryService, new TestDialogService(), new TestQuickInputService()));
+			const layout = new (class extends TestLayoutService {
+				override getContainer() {
+					return mainWindow.document.body;
+				}
+			})();
+			const presentation = store.add(
+				new SpotlightPresentation(
+					layout,
+					new TestHostService(),
+					context,
+					new TestConfigurationService(),
+					NullTelemetryService,
+					new TestDialogService(),
+					new TestQuickInputService()
+				)
+			);
 			const shown = new DeferredPromise<void>();
-			const result = presentation.run(scenario, { targetWindow: mainWindow, onAbort: Event.None, onDidShow: () => { void shown.complete(); } });
+			const result = presentation.run(scenario, {
+				targetWindow: mainWindow,
+				onAbort: Event.None,
+				onDidShow: () => {
+					void shown.complete();
+				}
+			});
 			await shown.p;
 			if (dismiss === 'rerender') {
 				button = replaceButton();
@@ -384,12 +497,15 @@ suite('AgentPickerSpotlight', () => {
 				next.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
 			}
 			const outcome = (await result).outcome;
-			assert.deepStrictEqual({ before, outcome, restored: button.contains(mainWindow.document.activeElement), activations: activations() }, {
-				before: { role: 'dialog', description: 'We default to Agent, find your custom agents in the + menu', focused: true },
-				outcome: dismiss === 'escape' ? OnboardingOutcome.Skipped : OnboardingOutcome.Completed,
-				restored: dismiss !== 'target',
-				activations: dismiss === 'understood' || dismiss === 'escape' ? 0 : 1,
-			});
+			assert.deepStrictEqual(
+				{ before, outcome, restored: button.contains(mainWindow.document.activeElement), activations: activations() },
+				{
+					before: { role: 'dialog', description: 'We default to Agent, find your custom agents in the + menu', focused: true },
+					outcome: dismiss === 'escape' ? OnboardingOutcome.Skipped : OnboardingOutcome.Completed,
+					restored: dismiss !== 'target',
+					activations: dismiss === 'understood' || dismiss === 'escape' ? 0 : 1
+				}
+			);
 		});
 	}
 });

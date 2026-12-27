@@ -26,7 +26,6 @@ import { ConfirmResult, IDialogService } from '../../../../platform/dialogs/comm
 import { Emitter } from '../../../../base/common/event.js';
 
 export class TerminalEditorInput extends EditorInput implements IEditorCloseHandler {
-
 	static readonly ID = 'workbench.editors.terminal';
 
 	override readonly closeHandler = this;
@@ -61,7 +60,12 @@ export class TerminalEditorInput extends EditorInput implements IEditorCloseHand
 	}
 
 	override get capabilities(): EditorInputCapabilities {
-		return EditorInputCapabilities.Readonly | EditorInputCapabilities.ForceReveal | EditorInputCapabilities.CanDropIntoEditor | EditorInputCapabilities.ForceDescription;
+		return (
+			EditorInputCapabilities.Readonly |
+			EditorInputCapabilities.ForceReveal |
+			EditorInputCapabilities.CanDropIntoEditor |
+			EditorInputCapabilities.ForceDescription
+		);
 	}
 
 	setTerminalInstance(instance: ITerminalInstance): void {
@@ -108,11 +112,14 @@ export class TerminalEditorInput extends EditorInput implements IEditorCloseHand
 	async confirm(terminals: ReadonlyArray<IEditorIdentifier>): Promise<ConfirmResult> {
 		const { confirmed } = await this._dialogService.confirm({
 			type: Severity.Warning,
-			message: localize('confirmDirtyTerminal.message', "Do you want to terminate running processes?"),
-			primaryButton: localize({ key: 'confirmDirtyTerminal.button', comment: ['&& denotes a mnemonic'] }, "&&Terminate"),
-			detail: terminals.length > 1 ?
-				terminals.map(terminal => terminal.editor.getName()).join('\n') + '\n\n' + localize('confirmDirtyTerminals.detail', "Closing will terminate the running processes in the terminals.") :
-				localize('confirmDirtyTerminal.detail', "Closing will terminate the running processes in this terminal.")
+			message: localize('confirmDirtyTerminal.message', 'Do you want to terminate running processes?'),
+			primaryButton: localize({ key: 'confirmDirtyTerminal.button', comment: ['&& denotes a mnemonic'] }, '&&Terminate'),
+			detail:
+				terminals.length > 1
+					? terminals.map(terminal => terminal.editor.getName()).join('\n') +
+						'\n\n' +
+						localize('confirmDirtyTerminals.detail', 'Closing will terminate the running processes in the terminals.')
+					: localize('confirmDirtyTerminal.detail', 'Closing will terminate the running processes in this terminal.')
 		});
 
 		return confirmed ? ConfirmResult.DONT_SAVE : ConfirmResult.CANCEL;
@@ -153,7 +160,7 @@ export class TerminalEditorInput extends EditorInput implements IEditorCloseHand
 		const instanceOnDidBlurListener = instance.onDidBlur(() => this._terminalEditorFocusContextKey.reset());
 
 		const disposeListeners = [
-			instance.onExit((e) => {
+			instance.onExit(e => {
 				if (!instance.waitOnExit) {
 					this.dispose();
 				}
@@ -166,32 +173,37 @@ export class TerminalEditorInput extends EditorInput implements IEditorCloseHand
 			instance.statusList.onDidChangePrimaryStatus(() => this._onDidChangeLabel.fire())
 		];
 
-		this._register(toDisposable(() => {
-			if (!this._isDetached && !this._isShuttingDown) {
-				// Will be ignored if triggered by onExit or onDisposed terminal events
-				// as disposed was already called
-				instance.dispose(TerminalExitReason.User);
-			}
-			dispose(disposeListeners);
-			dispose([instanceOnDidFocusListener, instanceOnDidBlurListener]);
-		}));
+		this._register(
+			toDisposable(() => {
+				if (!this._isDetached && !this._isShuttingDown) {
+					// Will be ignored if triggered by onExit or onDisposed terminal events
+					// as disposed was already called
+					instance.dispose(TerminalExitReason.User);
+				}
+				dispose(disposeListeners);
+				dispose([instanceOnDidFocusListener, instanceOnDidBlurListener]);
+			})
+		);
 
 		// Don't dispose editor when instance is torn down on shutdown to avoid extra work and so
 		// the editor/tabs don't disappear
-		this._register(this._lifecycleService.onWillShutdown((e: WillShutdownEvent) => {
-			this._isShuttingDown = true;
-			dispose(disposeListeners);
+		this._register(
+			this._lifecycleService.onWillShutdown((e: WillShutdownEvent) => {
+				this._isShuttingDown = true;
+				dispose(disposeListeners);
 
-			// Don't touch processes if the shutdown was a result of reload as they will be reattached. As in the panel, only
-			// those that persist: a detached process nothing reattaches to, such as of an agent host terminal, would outlive
-			// the window.
-			const shouldPersistTerminals = this._configurationService.getValue<boolean>(TerminalSettingId.EnablePersistentSessions) && e.reason === ShutdownReason.RELOAD;
-			if (shouldPersistTerminals && instance.shouldPersist) {
-				instance.detachProcessAndDispose(TerminalExitReason.Shutdown);
-			} else {
-				instance.dispose(TerminalExitReason.Shutdown);
-			}
-		}));
+				// Don't touch processes if the shutdown was a result of reload as they will be reattached. As in the panel, only
+				// those that persist: a detached process nothing reattaches to, such as of an agent host terminal, would outlive
+				// the window.
+				const shouldPersistTerminals =
+					this._configurationService.getValue<boolean>(TerminalSettingId.EnablePersistentSessions) && e.reason === ShutdownReason.RELOAD;
+				if (shouldPersistTerminals && instance.shouldPersist) {
+					instance.detachProcessAndDispose(TerminalExitReason.Shutdown);
+				} else {
+					instance.dispose(TerminalExitReason.Shutdown);
+				}
+			})
+		);
 	}
 
 	override getName() {

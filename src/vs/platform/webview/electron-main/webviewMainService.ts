@@ -24,7 +24,6 @@ import { ILogService } from '../../log/common/log.js';
  * the workbench don't run commands twice.
  */
 class WebviewMenuShortcuts implements IDisposable {
-
 	private _ignore = false;
 
 	private readonly _onBeforeInput = (_event: Electron.Event, input: Electron.Input) => {
@@ -66,7 +65,6 @@ function isEditMenuShortcut(input: Electron.Input): boolean {
 }
 
 export class WebviewMainService extends Disposable implements IWebviewManagerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onFoundInFrame = this._register(new Emitter<FoundInFrameResult>());
@@ -77,7 +75,7 @@ export class WebviewMainService extends Disposable implements IWebviewManagerSer
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IWindowsMainService private readonly windowsMainService: IWindowsMainService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this._register(instantiationService.createInstance(WebviewProtocolProvider));
@@ -116,7 +114,12 @@ export class WebviewMainService extends Disposable implements IWebviewManagerSer
 		return electron.webContents.fromId(id.webContentsId);
 	}
 
-	public async findInFrame(id: WebviewWebContentsId | WebviewWindowId, frameName: string, text: string, options: { findNext?: boolean; forward?: boolean }): Promise<void> {
+	public async findInFrame(
+		id: WebviewWebContentsId | WebviewWindowId,
+		frameName: string,
+		text: string,
+		options: { findNext?: boolean; forward?: boolean }
+	): Promise<void> {
 		const initialFrame = this.getFrameByName(id, frameName);
 		if (!initialFrame) {
 			return;
@@ -131,7 +134,7 @@ export class WebviewMainService extends Disposable implements IWebviewManagerSer
 		if (typeof frame.findInFrame === 'function') {
 			frame.findInFrame(text, {
 				findNext: options.findNext,
-				forward: options.forward,
+				forward: options.forward
 			});
 			const foundInFrameHandler = (_: unknown, result: FoundInFrameResult) => {
 				if (result.finalUpdate) {

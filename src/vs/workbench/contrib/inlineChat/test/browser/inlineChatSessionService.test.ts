@@ -88,7 +88,7 @@ const agentHostContribution: ResolvedChatSessionsExtensionPoint = {
 	displayName: 'Agent Host Copilot',
 	description: 'Test contribution',
 	icon: undefined,
-	locations: [ChatAgentLocation.EditorInline],
+	locations: [ChatAgentLocation.EditorInline]
 };
 
 class TestInlineChatSessionResolver extends mock<IInlineChatSessionResolver>() {
@@ -100,7 +100,7 @@ class TestInlineChatSessionResolver extends mock<IInlineChatSessionResolver>() {
 		this.resolveCalls++;
 		return {
 			modelRef: this.chatService.startNewLocalSession(ChatAgentLocation.EditorInline, { canUseTools: false }),
-			lockToAgent: this.lockToAgent,
+			lockToAgent: this.lockToAgent
 		};
 	}
 }
@@ -121,7 +121,7 @@ class TestFilesConfigurationService extends mock<IFilesConfigurationService>() {
 	}
 
 	async waitForUpdates(count: number): Promise<readonly ReadonlyUpdate[]> {
-		return waitForState(this.updates.map(updates => updates.length >= count ? updates : undefined));
+		return waitForState(this.updates.map(updates => (updates.length >= count ? updates : undefined)));
 	}
 }
 
@@ -141,7 +141,7 @@ class TestTextModelService extends mock<ITextModelService>() {
 	override async createModelReference(resource: URI): Promise<IReference<IResolvedTextEditorModel>> {
 		let model = this._models.get(resource.toString());
 		if (!model) {
-			model = await this._providers.get(resource.scheme)?.provideTextContent(resource) ?? undefined;
+			model = (await this._providers.get(resource.scheme)?.provideTextContent(resource)) ?? undefined;
 			if (model) {
 				this.add(model);
 			}
@@ -149,7 +149,7 @@ class TestTextModelService extends mock<ITextModelService>() {
 		assert.ok(model, `Expected a text model for ${resource}`);
 		return {
 			object: { textEditorModel: model } as IResolvedTextEditorModel,
-			dispose: () => { },
+			dispose: () => {}
 		};
 	}
 }
@@ -167,7 +167,7 @@ function getAgentData(): IChatAgentData {
 		modes: [ChatModeKind.Ask],
 		metadata: {},
 		slashCommands: [],
-		disambiguation: [],
+		disambiguation: []
 	};
 }
 
@@ -186,7 +186,7 @@ suite('InlineChatSessionService', () => {
 		collection.set(IWorkbenchAssignmentService, new NullWorkbenchAssignmentService());
 		collection.set(IChatAgentService, new SyncDescriptor(ChatAgentService));
 		collection.set(IChatVariablesService, new MockChatVariablesService());
-		collection.set(IChatSlashCommandService, new class extends mock<IChatSlashCommandService>() { });
+		collection.set(IChatSlashCommandService, new (class extends mock<IChatSlashCommandService>() {})());
 		collection.set(IChatTransferService, new SyncDescriptor(ChatTransferService));
 		collection.set(IChatSessionsService, new SyncDescriptor(ChatSessionsService));
 		collection.set(IChatEditingService, new SyncDescriptor(ChatEditingService));
@@ -194,28 +194,37 @@ suite('InlineChatSessionService', () => {
 		collection.set(IChatService, new SyncDescriptor(ChatService));
 		collection.set(IChatOpenDiagnosticsService, new SyncDescriptor(ChatOpenDiagnosticsService));
 		collection.set(IMcpService, new TestMcpService());
-		collection.set(ICustomizationMigrationService, new class extends mock<ICustomizationMigrationService>() { });
-		collection.set(ICustomizationMigrationTelemetryService, new class extends mock<ICustomizationMigrationTelemetryService>() { });
+		collection.set(ICustomizationMigrationService, new (class extends mock<ICustomizationMigrationService>() {})());
+		collection.set(ICustomizationMigrationTelemetryService, new (class extends mock<ICustomizationMigrationTelemetryService>() {})());
 		collection.set(IPromptsService, new MockPromptsService());
 		collection.set(ILanguageModelsService, new SyncDescriptor(NullLanguageModelsService));
 		collection.set(IChatDebugService, store.add(new ChatDebugServiceImpl(new TestConfigurationService(), store.add(new MockContextKeyService()))));
-		collection.set(IMultiDiffSourceResolverService, new class extends mock<IMultiDiffSourceResolverService>() {
-			override registerResolver(_resolver: IMultiDiffSourceResolver) {
-				return Disposable.None;
-			}
-		});
-		collection.set(IWorkspaceEditingService, new class extends mock<IWorkspaceEditingService>() {
-			override readonly onDidEnterWorkspace = Event.None;
-		});
-		collection.set(INotebookService, new class extends mock<INotebookService>() {
-			override getNotebookTextModel(_uri: URI): NotebookTextModel | undefined {
-				return undefined;
-			}
+		collection.set(
+			IMultiDiffSourceResolverService,
+			new (class extends mock<IMultiDiffSourceResolverService>() {
+				override registerResolver(_resolver: IMultiDiffSourceResolver) {
+					return Disposable.None;
+				}
+			})()
+		);
+		collection.set(
+			IWorkspaceEditingService,
+			new (class extends mock<IWorkspaceEditingService>() {
+				override readonly onDidEnterWorkspace = Event.None;
+			})()
+		);
+		collection.set(
+			INotebookService,
+			new (class extends mock<INotebookService>() {
+				override getNotebookTextModel(_uri: URI): NotebookTextModel | undefined {
+					return undefined;
+				}
 
-			override hasSupportedNotebooks(_resource: URI): boolean {
-				return false;
-			}
-		});
+				override hasSupportedNotebooks(_resource: URI): boolean {
+					return false;
+				}
+			})()
+		);
 
 		resolver = new TestInlineChatSessionResolver();
 		filesConfigurationService = new TestFilesConfigurationService();
@@ -237,7 +246,7 @@ suite('InlineChatSessionService', () => {
 		const agent: IChatAgentImplementation = {
 			async invoke() {
 				return {};
-			},
+			}
 		};
 		store.add(chatAgentService.registerAgent('inlineChatTestAgent', { ...getAgentData(), isDefault: true }));
 		store.add(chatAgentService.registerAgentImplementation('inlineChatTestAgent', agent));
@@ -254,35 +263,49 @@ suite('InlineChatSessionService', () => {
 	test('uses an edit review session and locks to the Agent Host contribution', async () => {
 		resolver.lockToAgent = agentHostContribution;
 
-		const session = await service.createSession(createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/agent-host.ts' }))), false, CancellationToken.None);
+		const session = await service.createSession(
+			createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/agent-host.ts' }))),
+			false,
+			CancellationToken.None
+		);
 
-		assert.deepStrictEqual({
-			usesEditReviewSession: session.editingSession instanceof InlineChatEditReviewSession,
-			usesChatModelEditingSession: session.editingSession === session.chatModel.editingSession,
-			locksToContribution: session.lockToAgent === agentHostContribution,
-			chatModelEditingSession: session.chatModel.editingSession,
-		}, {
-			usesEditReviewSession: true,
-			usesChatModelEditingSession: false,
-			locksToContribution: true,
-			chatModelEditingSession: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				usesEditReviewSession: session.editingSession instanceof InlineChatEditReviewSession,
+				usesChatModelEditingSession: session.editingSession === session.chatModel.editingSession,
+				locksToContribution: session.lockToAgent === agentHostContribution,
+				chatModelEditingSession: session.chatModel.editingSession
+			},
+			{
+				usesEditReviewSession: true,
+				usesChatModelEditingSession: false,
+				locksToContribution: true,
+				chatModelEditingSession: undefined
+			}
+		);
 
 		await disposeSession(session);
 	});
 
 	test('uses the legacy editing session without Agent Host locking', async () => {
-		const session = await service.createSession(createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/legacy.ts' }))), false, CancellationToken.None);
+		const session = await service.createSession(
+			createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/legacy.ts' }))),
+			false,
+			CancellationToken.None
+		);
 
-		assert.deepStrictEqual({
-			usesChatModelEditingSession: session.editingSession === session.chatModel.editingSession,
-			lockToAgent: session.lockToAgent,
-			readonlyUpdates: filesConfigurationService.updates.get(),
-		}, {
-			usesChatModelEditingSession: true,
-			lockToAgent: undefined,
-			readonlyUpdates: [],
-		});
+		assert.deepStrictEqual(
+			{
+				usesChatModelEditingSession: session.editingSession === session.chatModel.editingSession,
+				lockToAgent: session.lockToAgent,
+				readonlyUpdates: filesConfigurationService.updates.get()
+			},
+			{
+				usesChatModelEditingSession: true,
+				lockToAgent: undefined,
+				readonlyUpdates: []
+			}
+		);
 
 		await disposeSession(session);
 	});
@@ -298,20 +321,27 @@ suite('InlineChatSessionService', () => {
 		request.response.complete();
 		const updates = await filesConfigurationService.waitForUpdates(2);
 
-		assert.deepStrictEqual(updates.map(update => ({
-			resource: update.resource.toString(),
-			value: update.value === 'reset' ? 'reset' : typeof update.value === 'object' ? 'markdown' : update.value,
-		})), [
-			{ resource: uri.toString(), value: 'markdown' },
-			{ resource: uri.toString(), value: 'reset' },
-		]);
+		assert.deepStrictEqual(
+			updates.map(update => ({
+				resource: update.resource.toString(),
+				value: update.value === 'reset' ? 'reset' : typeof update.value === 'object' ? 'markdown' : update.value
+			})),
+			[
+				{ resource: uri.toString(), value: 'markdown' },
+				{ resource: uri.toString(), value: 'reset' }
+			]
+		);
 
 		session.dispose();
 	});
 
 	test('releases the read-only lock when an Agent Host turn is cancelled', async () => {
 		resolver.lockToAgent = agentHostContribution;
-		const session = await service.createSession(createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/cancelled.ts' }))), false, CancellationToken.None);
+		const session = await service.createSession(
+			createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/cancelled.ts' }))),
+			false,
+			CancellationToken.None
+		);
 		const request = (session.chatModel as ChatModel).addRequest({ text: '', parts: [] }, { variables: [] }, 0);
 		assert.ok(request.response);
 
@@ -319,15 +349,22 @@ suite('InlineChatSessionService', () => {
 		request.response.cancel();
 		const updates = await filesConfigurationService.waitForUpdates(2);
 
-		assert.deepStrictEqual(updates.map(update => update.value === 'reset' ? 'reset' : typeof update.value === 'object' ? 'markdown' : update.value), ['markdown', 'reset']);
+		assert.deepStrictEqual(
+			updates.map(update => (update.value === 'reset' ? 'reset' : typeof update.value === 'object' ? 'markdown' : update.value)),
+			['markdown', 'reset']
+		);
 
-		await waitForState(session.editingSession.entries.map(entries => entries.length > 0 ? entries : undefined));
+		await waitForState(session.editingSession.entries.map(entries => (entries.length > 0 ? entries : undefined)));
 		await disposeSession(session);
 	});
 
 	test('releases the read-only lock when the inline chat session is disposed mid-turn', async () => {
 		resolver.lockToAgent = agentHostContribution;
-		const session = await service.createSession(createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/disposed.ts' }))), false, CancellationToken.None);
+		const session = await service.createSession(
+			createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/disposed.ts' }))),
+			false,
+			CancellationToken.None
+		);
 		const request = (session.chatModel as ChatModel).addRequest({ text: '', parts: [] }, { variables: [] }, 0);
 		assert.ok(request.response);
 
@@ -335,23 +372,33 @@ suite('InlineChatSessionService', () => {
 		session.dispose();
 		const updates = await filesConfigurationService.waitForUpdates(2);
 
-		assert.deepStrictEqual(updates.map(update => update.value === 'reset' ? 'reset' : typeof update.value === 'object' ? 'markdown' : update.value), ['markdown', 'reset']);
+		assert.deepStrictEqual(
+			updates.map(update => (update.value === 'reset' ? 'reset' : typeof update.value === 'object' ? 'markdown' : update.value)),
+			['markdown', 'reset']
+		);
 	});
 
 	test('uses the legacy path without resolving Agent Host for untitled documents', async () => {
 		resolver.lockToAgent = agentHostContribution;
 
-		const session = await service.createSession(createEditor(createModel(URI.from({ scheme: Schemas.untitled, path: '/test/untitled.ts' }))), false, CancellationToken.None);
+		const session = await service.createSession(
+			createEditor(createModel(URI.from({ scheme: Schemas.untitled, path: '/test/untitled.ts' }))),
+			false,
+			CancellationToken.None
+		);
 
-		assert.deepStrictEqual({
-			resolveCalls: resolver.resolveCalls,
-			usesChatModelEditingSession: session.editingSession === session.chatModel.editingSession,
-			readonlyUpdates: filesConfigurationService.updates.get(),
-		}, {
-			resolveCalls: 0,
-			usesChatModelEditingSession: true,
-			readonlyUpdates: [],
-		});
+		assert.deepStrictEqual(
+			{
+				resolveCalls: resolver.resolveCalls,
+				usesChatModelEditingSession: session.editingSession === session.chatModel.editingSession,
+				readonlyUpdates: filesConfigurationService.updates.get()
+			},
+			{
+				resolveCalls: 0,
+				usesChatModelEditingSession: true,
+				readonlyUpdates: []
+			}
+		);
 
 		await disposeSession(session);
 	});
@@ -359,17 +406,24 @@ suite('InlineChatSessionService', () => {
 	test('uses the legacy path without resolving Agent Host for notebooks', async () => {
 		resolver.lockToAgent = agentHostContribution;
 
-		const session = await service.createSession(createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/notebook.ts' }))), true, CancellationToken.None);
+		const session = await service.createSession(
+			createEditor(createModel(URI.from({ scheme: Schemas.file, path: '/test/notebook.ts' }))),
+			true,
+			CancellationToken.None
+		);
 
-		assert.deepStrictEqual({
-			resolveCalls: resolver.resolveCalls,
-			usesChatModelEditingSession: session.editingSession === session.chatModel.editingSession,
-			readonlyUpdates: filesConfigurationService.updates.get(),
-		}, {
-			resolveCalls: 0,
-			usesChatModelEditingSession: true,
-			readonlyUpdates: [],
-		});
+		assert.deepStrictEqual(
+			{
+				resolveCalls: resolver.resolveCalls,
+				usesChatModelEditingSession: session.editingSession === session.chatModel.editingSession,
+				readonlyUpdates: filesConfigurationService.updates.get()
+			},
+			{
+				resolveCalls: 0,
+				usesChatModelEditingSession: true,
+				readonlyUpdates: []
+			}
+		);
 
 		await disposeSession(session);
 	});
@@ -381,7 +435,7 @@ suite('InlineChatSessionService', () => {
 	}
 
 	function createEditor(model: ITextModel): IActiveCodeEditor {
-		return new class extends mock<IActiveCodeEditor>() {
+		return new (class extends mock<IActiveCodeEditor>() {
 			override getModel(): ITextModel {
 				return model;
 			}
@@ -389,7 +443,7 @@ suite('InlineChatSessionService', () => {
 			override getSelection(): Selection {
 				return new Selection(1, 1, 1, 1);
 			}
-		}();
+		})();
 	}
 
 	async function disposeSession(session: IInlineChatSession): Promise<void> {
@@ -423,31 +477,38 @@ suite('Inline Chat panel handoff', () => {
 			attachments: [{ kind: 'file', id: 'context', name: 'context.ts', value: URI.file('/workspace/context.ts') }],
 			inputText: 'unsent draft',
 			selections: [new Selection(1, 1, 1, 6)],
-			selectedModel: { identifier: 'source-model', metadata: upcastPartial<ILanguageModelChatMetadata>({ id: 'source-model', targetChatSessionType: options.modelTarget }) },
+			selectedModel: {
+				identifier: 'source-model',
+				metadata: upcastPartial<ILanguageModelChatMetadata>({ id: 'source-model', targetChatSessionType: options.modelTarget })
+			},
 			modelConfiguration: { reasoningEffort: 'low' },
 			modelConfigurationIsTransient: true,
 			selectedModelReason: ModelSelectionReason.UserSelection,
 			mode: { id: 'ask', kind: ChatModeKind.Ask },
-			contrib: { inlineChat: { context: 'preserved' } },
+			contrib: { inlineChat: { context: 'preserved' } }
 		};
-		const sourceModel: IChatModel = new class extends mock<IChatModel>() {
+		const sourceModel: IChatModel = new (class extends mock<IChatModel>() {
 			override readonly sessionResource = getNewChatSessionResource(options.sourceType ?? SessionType.Local);
-			override readonly inputModel = new class extends mock<IInputModel>() {
+			override readonly inputModel = new (class extends mock<IInputModel>() {
 				override readonly state = constObservable(state);
-			}();
-			override getRequests(): IChatRequestModel[] { return [request]; }
-		}();
-		const request: IChatRequestModel = new class extends mock<IChatRequestModel>() {
+			})();
+			override getRequests(): IChatRequestModel[] {
+				return [request];
+			}
+		})();
+		const request: IChatRequestModel = new (class extends mock<IChatRequestModel>() {
 			override readonly session = sourceModel;
 			override readonly message = { text: 'fix the selection', parts: [] };
-		}();
-		const target = new class extends mock<IChatModel>() {
+		})();
+		const target = new (class extends mock<IChatModel>() {
 			override readonly sessionResource = getNewChatSessionResource(SessionType.AgentHostCopilot);
-			override readonly inputModel = new class extends mock<IInputModel>() {
-				override setState(value: Partial<IChatModelInputState>) { stateUpdates.push(value); }
-			}();
-		}();
-		const reference = Object.assign(store.add(toDisposable(() => targetDisposed = true)), { object: target });
+			override readonly inputModel = new (class extends mock<IInputModel>() {
+				override setState(value: Partial<IChatModelInputState>) {
+					stateUpdates.push(value);
+				}
+			})();
+		})();
+		const reference = Object.assign(store.add(toDisposable(() => (targetDisposed = true))), { object: target });
 		let acquire: () => Promise<IChatModelReference | undefined> = async () => reference;
 		services.stub(IChatService, {
 			startNewLocalSession: (_location, startOptions) => {
@@ -457,76 +518,110 @@ suite('Inline Chat panel handoff', () => {
 			acquireOrLoadSession: async (resource, _location, _token, _owner, reason) => {
 				acquired.push({ type: getChatSessionType(resource), reason });
 				return acquire();
-			},
+			}
 		});
-		const widget = new class extends mock<IChatWidget>() {
-			override readonly attachmentModel = new class extends mock<ChatAttachmentModel>() {
-				override async addFile(resource: URI, range?: IRange) { files.push({ uri: resource, range }); }
-			}();
-			override async acceptInput(query?: string) { sent.push(query); return undefined; }
-		}();
-		services.stub(IChatWidgetService, { openSession: async resource => { opened.push(resource); return widget; } });
-		services.stub(IConfigurationService, new TestConfigurationService({
-			[ChatConfiguration.DefaultToCopilotHarness]: true,
-			[ChatConfiguration.EditorPreferCopilotHarness]: true,
-			...options.settings,
-		}));
+		const widget = new (class extends mock<IChatWidget>() {
+			override readonly attachmentModel = new (class extends mock<ChatAttachmentModel>() {
+				override async addFile(resource: URI, range?: IRange) {
+					files.push({ uri: resource, range });
+				}
+			})();
+			override async acceptInput(query?: string) {
+				sent.push(query);
+				return undefined;
+			}
+		})();
+		services.stub(IChatWidgetService, {
+			openSession: async resource => {
+				opened.push(resource);
+				return widget;
+			}
+		});
+		services.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				[ChatConfiguration.DefaultToCopilotHarness]: true,
+				[ChatConfiguration.EditorPreferCopilotHarness]: true,
+				...options.settings
+			})
+		);
 		services.stub(IChatSessionsService, { getChatSessionContribution: () => undefined, getAllChatSessionContributions: () => [] });
 		services.stub(IStorageService, storage);
 		services.stub(IWorkspaceContextService, new TestContextService());
 		services.stub(IAgentHostEnablementService, { enabled: constObservable(true), managedSandboxEnforced: constObservable(false) });
 		services.stub(ILocalChatAvailabilityService, upcastPartial<ILocalChatAvailabilityService>({ hidden: constObservable(options.localHidden ?? false) }));
 		services.stub(IManagedSettingsService, new NullManagedSettingsService());
-		services.stub(IAccountPolicyGateService, { gateInfo: { state: AccountPolicyGateState.Inactive }, onDidChangeGateInfo: Event.None, whenInitialized: async () => { } });
-		const session: IInlineChatSession = new class extends mock<IInlineChatSession>() {
+		services.stub(IAccountPolicyGateService, {
+			gateInfo: { state: AccountPolicyGateState.Inactive },
+			onDidChangeGateInfo: Event.None,
+			whenInitialized: async () => {}
+		});
+		const session: IInlineChatSession = new (class extends mock<IInlineChatSession>() {
 			override readonly chatModel = sourceModel;
 			override readonly uri = uri;
 			override readonly initialSelection = selection;
-			override readonly editingSession = new class extends mock<IChatEditReviewSession>() {
+			override readonly editingSession = new (class extends mock<IChatEditReviewSession>() {
 				override readonly onDidDispose = disposedEditing.event;
-			}();
+			})();
 			override dispose() {
 				sourceDisposed = true;
 				sessionsChanged.fire(inlineSessionService);
 				disposedEditing.fire();
 			}
-		}();
+		})();
 		const inlineSessionService: IInlineChatSessionService = services.stub(IInlineChatSessionService, {
 			onDidChangeSessions: sessionsChanged.event,
-			getSessionBySessionUri: () => sourceDisposed ? undefined : session,
+			getSessionBySessionUri: () => (sourceDisposed ? undefined : session)
 		});
 		return {
-			services, storage, session, state, uri, selection, acquired, localReasons, stateUpdates, files, sent, opened, reference,
-			setAcquisition: (value: typeof acquire) => acquire = value,
+			services,
+			storage,
+			session,
+			state,
+			uri,
+			selection,
+			acquired,
+			localReasons,
+			stateUpdates,
+			files,
+			sent,
+			opened,
+			reference,
+			setAcquisition: (value: typeof acquire) => (acquire = value),
 			cancel: () => session.dispose(),
-			disposed: () => ({ source: sourceDisposed, target: targetDisposed }),
+			disposed: () => ({ source: sourceDisposed, target: targetDisposed })
 		};
 	}
 
 	test('uses Copilot and preserves the prompt, draft context and selected code', async () => {
 		const fixture = createHandoff();
 		await continueInPanelChat(fixture.services, fixture.session);
-		assert.deepStrictEqual({
-			acquired: fixture.acquired,
-			local: fixture.localReasons,
-			state: fixture.stateUpdates,
-			files: fixture.files,
-			sent: fixture.sent,
-			disposed: fixture.disposed(),
-		}, {
-			acquired: [{ type: SessionType.AgentHostCopilot, reason: 'copilotPreference' }],
-			local: [],
-			state: [{
-				inputText: fixture.state.inputText,
-				selections: fixture.state.selections,
-				attachments: fixture.state.attachments,
-				contrib: fixture.state.contrib,
-				mode: { id: 'agent', kind: ChatModeKind.Agent },
-			}],
-			files: [{ uri: fixture.uri, range: fixture.selection }],
-			sent: ['fix the selection'],
-			disposed: { source: true, target: true },
-		});
+		assert.deepStrictEqual(
+			{
+				acquired: fixture.acquired,
+				local: fixture.localReasons,
+				state: fixture.stateUpdates,
+				files: fixture.files,
+				sent: fixture.sent,
+				disposed: fixture.disposed()
+			},
+			{
+				acquired: [{ type: SessionType.AgentHostCopilot, reason: 'copilotPreference' }],
+				local: [],
+				state: [
+					{
+						inputText: fixture.state.inputText,
+						selections: fixture.state.selections,
+						attachments: fixture.state.attachments,
+						contrib: fixture.state.contrib,
+						mode: { id: 'agent', kind: ChatModeKind.Agent }
+					}
+				],
+				files: [{ uri: fixture.uri, range: fixture.selection }],
+				sent: ['fix the selection'],
+				disposed: { source: true, target: true }
+			}
+		);
 	});
 
 	test('preserves model configuration only for the same harness or a model targeting the destination', async () => {
@@ -549,36 +644,49 @@ suite('Inline Chat panel handoff', () => {
 			await continueInPanelChat(fixture.services, fixture.session);
 			results.push(fixture.acquired);
 		}
-		assert.deepStrictEqual(results, [SessionType.AgentHostClaude, SessionType.AgentHostCodex].map(type => [{ type, reason: 'rememberedSelection' }]));
+		assert.deepStrictEqual(
+			results,
+			[SessionType.AgentHostClaude, SessionType.AgentHostCodex].map(type => [{ type, reason: 'rememberedSelection' }])
+		);
 	});
 
 	test('failed acquisition preserves inline chat and never falls back to Local', async () => {
 		const fixture = createHandoff();
 		fixture.setAcquisition(async () => undefined);
 		await assert.rejects(continueInPanelChat(fixture.services, fixture.session), /Could not start the selected chat session/);
-		assert.deepStrictEqual({
-			local: fixture.localReasons,
-			opened: fixture.opened,
-			sent: fixture.sent,
-			disposed: fixture.disposed(),
-		}, { local: [], opened: [], sent: [], disposed: { source: false, target: false } });
+		assert.deepStrictEqual(
+			{
+				local: fixture.localReasons,
+				opened: fixture.opened,
+				sent: fixture.sent,
+				disposed: fixture.disposed()
+			},
+			{ local: [], opened: [], sent: [], disposed: { source: false, target: false } }
+		);
 	});
 
 	test('while Local chats are hidden, no other agent available reports failure instead of falling back to Local; otherwise Local is the fallback', async () => {
-		const settings = { [ChatConfiguration.DefaultToCopilotHarness]: false, [ChatConfiguration.EditorPreferCopilotHarness]: false, [ChatConfiguration.EditorLocalAgentEnabled]: false };
+		const settings = {
+			[ChatConfiguration.DefaultToCopilotHarness]: false,
+			[ChatConfiguration.EditorPreferCopilotHarness]: false,
+			[ChatConfiguration.EditorLocalAgentEnabled]: false
+		};
 		const hidden = createHandoff({ settings, localHidden: true });
 		hidden.setAcquisition(async () => undefined);
 		await assert.rejects(continueInPanelChat(hidden.services, hidden.session), /Could not start the selected chat session/);
 		const shown = createHandoff({ settings });
 		await continueInPanelChat(shown.services, shown.session);
 
-		assert.deepStrictEqual({
-			hidden: { acquired: hidden.acquired.map(({ type }) => type), local: hidden.localReasons.length, opened: hidden.opened.length },
-			shown: { acquired: shown.acquired.map(({ type }) => type), local: shown.localReasons.length },
-		}, {
-			hidden: { acquired: [SessionType.AgentHostCopilot], local: 0, opened: 0 },
-			shown: { acquired: [], local: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				hidden: { acquired: hidden.acquired.map(({ type }) => type), local: hidden.localReasons.length, opened: hidden.opened.length },
+				shown: { acquired: shown.acquired.map(({ type }) => type), local: shown.localReasons.length }
+			},
+			{
+				hidden: { acquired: [SessionType.AgentHostCopilot], local: 0, opened: 0 },
+				shown: { acquired: [], local: 1 }
+			}
+		);
 	});
 
 	test('disposing inline chat during acquisition releases the target without sending', async () => {
@@ -594,10 +702,13 @@ suite('Inline Chat panel handoff', () => {
 		fixture.cancel();
 		await acquisition.complete(fixture.reference);
 		await assert.rejects(handoff, isCancellationError);
-		assert.deepStrictEqual({
-			opened: fixture.opened,
-			sent: fixture.sent,
-			disposed: fixture.disposed(),
-		}, { opened: [], sent: [], disposed: { source: true, target: true } });
+		assert.deepStrictEqual(
+			{
+				opened: fixture.opened,
+				sent: fixture.sent,
+				disposed: fixture.disposed()
+			},
+			{ opened: [], sent: [], disposed: { source: true, target: true } }
+		);
 	});
 });

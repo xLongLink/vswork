@@ -19,7 +19,6 @@ import { ICDPConnection } from '../common/cdp/types.js';
  * user-agent overrides that have no native Electron equivalent.
  */
 export class BrowserViewEmulator extends Disposable {
-
 	private _device: IBrowserDeviceProfile | undefined;
 	private _elementSelectionActive = false;
 	private readonly _defaultUserAgent: string;
@@ -32,7 +31,7 @@ export class BrowserViewEmulator extends Disposable {
 
 	constructor(
 		private readonly browser: BrowserView,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this._defaultUserAgent = this.browser.webContents.getUserAgent();
@@ -130,9 +129,14 @@ export class BrowserViewEmulator extends Disposable {
 		const h = Math.max(1, Math.round(this._device.height || containerHeight / s));
 		const mobile = !!this._device.mobile;
 		const last = this._lastApplied;
-		if (last && last.viewportWidth === w && last.viewportHeight === h
-			&& Math.abs(last.scale - s) < 0.0001 && Math.abs(last.hostZoom - z) < 0.0001
-			&& last.mobile === mobile) {
+		if (
+			last &&
+			last.viewportWidth === w &&
+			last.viewportHeight === h &&
+			Math.abs(last.scale - s) < 0.0001 &&
+			Math.abs(last.hostZoom - z) < 0.0001 &&
+			last.mobile === mobile
+		) {
 			return;
 		}
 		this._lastApplied = { viewportWidth: w, viewportHeight: h, scale: s, hostZoom: z, mobile };
@@ -142,7 +146,7 @@ export class BrowserViewEmulator extends Disposable {
 			viewSize: { width: w, height: h },
 			deviceScaleFactor: this._device.deviceScaleFactor ?? 0,
 			viewPosition: { x: 0, y: 0 },
-			scale: s * z,
+			scale: s * z
 		};
 
 		// There's a bug where `screenPosition: 'mobile'` doesn't apply scaling correctly on the first call of enabling emulation,
@@ -150,7 +154,7 @@ export class BrowserViewEmulator extends Disposable {
 		if (mobile && !last) {
 			this.browser.webContents.enableDeviceEmulation({
 				...params,
-				screenPosition: 'desktop',
+				screenPosition: 'desktop'
 			});
 		}
 
@@ -174,10 +178,16 @@ export class BrowserViewEmulator extends Disposable {
 		const emitTouchEventsForMouse = this._shouldEmitTouchEventsForMouse;
 		try {
 			await this.browser.debugger.sendCommandRaw('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: mobile ? 5 : 1 });
-			if (this.device !== device || emitTouchEventsForMouse !== this._shouldEmitTouchEventsForMouse) { return; } // Bail if emulation changed while we were awaiting
+			if (this.device !== device || emitTouchEventsForMouse !== this._shouldEmitTouchEventsForMouse) {
+				return;
+			} // Bail if emulation changed while we were awaiting
 
-			await this.browser.debugger.sendCommandRaw('Emulation.setEmulatedMedia', { features: this._device ? [{ name: 'pointer', value: mobile ? 'coarse' : 'fine' }] : [] });
-			if (this.device !== device || emitTouchEventsForMouse !== this._shouldEmitTouchEventsForMouse) { return; } // Bail if emulation changed while we were awaiting
+			await this.browser.debugger.sendCommandRaw('Emulation.setEmulatedMedia', {
+				features: this._device ? [{ name: 'pointer', value: mobile ? 'coarse' : 'fine' }] : []
+			});
+			if (this.device !== device || emitTouchEventsForMouse !== this._shouldEmitTouchEventsForMouse) {
+				return;
+			} // Bail if emulation changed while we were awaiting
 
 			await this.browser.debugger.sendCommandRaw('Emulation.setEmitTouchEventsForMouse', { enabled: emitTouchEventsForMouse });
 		} catch (err) {
@@ -206,7 +216,7 @@ export class BrowserViewEmulator extends Disposable {
 					width: p.width || undefined,
 					height: p.height || undefined,
 					mobile: p.mobile ?? this._device?.mobile,
-					deviceScaleFactor: p.deviceScaleFactor ?? this._device?.deviceScaleFactor,
+					deviceScaleFactor: p.deviceScaleFactor ?? this._device?.deviceScaleFactor
 				};
 				return this.setDevice(next).then(() => ({}));
 			}
@@ -277,10 +287,10 @@ export class BrowserViewEmulator extends Disposable {
 			p.yDistance *= scale;
 		}
 		if (Array.isArray(p.touchPoints)) {
-			p.touchPoints = p.touchPoints.map((t) => ({
+			p.touchPoints = p.touchPoints.map(t => ({
 				...t,
 				x: t.x * scale,
-				y: t.y * scale,
+				y: t.y * scale
 			}));
 		}
 	}

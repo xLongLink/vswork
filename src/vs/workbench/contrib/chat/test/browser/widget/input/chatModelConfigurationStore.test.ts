@@ -13,7 +13,11 @@ import { URI } from '../../../../../../../base/common/uri.js';
 import { upcastPartial } from '../../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../base/test/common/utils.js';
 import { NullLogService } from '../../../../../../../platform/log/common/log.js';
-import { IManagedSettingsService, ManagedSettingsData, NullManagedSettingsService } from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	IManagedSettingsService,
+	ManagedSettingsData,
+	NullManagedSettingsService
+} from '../../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../../../platform/storage/common/storage.js';
 import { ChatInputModelSelectionController, IChatInputModelSelectionRuntime } from '../../../../browser/widget/input/chatInputModelSelectionController.js';
 import { ChatInputPart } from '../../../../browser/widget/input/chatInputPart.js';
@@ -29,14 +33,14 @@ import { inheritAutoTierConfiguration } from '../../../../../../../platform/agen
 
 const schema: ILanguageModelConfigurationSchema = {
 	properties: {
-		thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'medium' },
+		thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'medium' }
 	}
 };
 
 const schemaWithContextSize: ILanguageModelConfigurationSchema = {
 	properties: {
 		thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'medium' },
-		contextSize: { type: 'number', default: 200_000 },
+		contextSize: { type: 'number', default: 200_000 }
 	}
 };
 
@@ -46,17 +50,33 @@ const KEY = 'chat.modelConfiguration.panel';
 function createStubService(global?: IStringDictionary<unknown>): ILanguageModelsService {
 	return {
 		onDidChangeLanguageModels: Event.None,
-		lookupLanguageModel: (_id: string) => ({ configurationSchema: schema } as ILanguageModelChatMetadata),
+		lookupLanguageModel: (_id: string) => ({ configurationSchema: schema }) as ILanguageModelChatMetadata,
 		getModelConfiguration: (_id: string) => global,
-		setModelConfiguration: async (_id: string, _values: IStringDictionary<unknown>) => { },
+		setModelConfiguration: async (_id: string, _values: IStringDictionary<unknown>) => {}
 	} as unknown as ILanguageModelsService;
 }
 
 suite('ChatModelConfigurationStore', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createStore(storage: InMemoryStorageService, service: ILanguageModelsService, isEmpty = () => true, managedSettings: IManagedSettingsService = new NullManagedSettingsService(), useAgentHostManagedDefault = false): ChatModelConfigurationStore {
-		return store.add(new ChatModelConfigurationStore(() => KEY, isEmpty, constObservable(useAgentHostManagedDefault), service, storage, managedSettings, new NullLogService()));
+	function createStore(
+		storage: InMemoryStorageService,
+		service: ILanguageModelsService,
+		isEmpty = () => true,
+		managedSettings: IManagedSettingsService = new NullManagedSettingsService(),
+		useAgentHostManagedDefault = false
+	): ChatModelConfigurationStore {
+		return store.add(
+			new ChatModelConfigurationStore(
+				() => KEY,
+				isEmpty,
+				constObservable(useAgentHostManagedDefault),
+				service,
+				storage,
+				managedSettings,
+				new NullLogService()
+			)
+		);
 	}
 
 	interface IControllableService {
@@ -83,31 +103,51 @@ suite('ChatModelConfigurationStore', () => {
 		const setConfigCalls: Array<{ modelId: string; values: IStringDictionary<unknown> }> = [];
 		const service = {
 			onDidChangeLanguageModels: emitter.event,
-			lookupLanguageModel: (_id: string) => registered ? ({ configurationSchema, configurationDefaultKeys, managedModelDefaults: managedKeys ? { model: false, keys: managedKeys } : undefined, ...(autoVendor ? { id: 'auto', vendor: autoVendor } : {}) } as ILanguageModelChatMetadata) : undefined,
-			getModelConfiguration: (_id: string, includeDefaults = true) => includeDefaults && registered
-				? { ...extractSchemaDefaults(configurationSchema), ...global }
-				: global,
-			setModelConfiguration: async (modelId: string, values: IStringDictionary<unknown>) => { setConfigCalls.push({ modelId, values }); },
+			lookupLanguageModel: (_id: string) =>
+				registered
+					? ({
+							configurationSchema,
+							configurationDefaultKeys,
+							managedModelDefaults: managedKeys ? { model: false, keys: managedKeys } : undefined,
+							...(autoVendor ? { id: 'auto', vendor: autoVendor } : {})
+						} as ILanguageModelChatMetadata)
+					: undefined,
+			getModelConfiguration: (_id: string, includeDefaults = true) =>
+				includeDefaults && registered ? { ...extractSchemaDefaults(configurationSchema), ...global } : global,
+			setModelConfiguration: async (modelId: string, values: IStringDictionary<unknown>) => {
+				setConfigCalls.push({ modelId, values });
+			}
 		} as unknown as ILanguageModelsService;
 		return {
 			service,
 			setConfigCalls,
 			fireModelsChanged: () => emitter.fire('copilot'),
-			setRegistered: (value: boolean) => { registered = value; },
-			setGlobal: (value: IStringDictionary<unknown> | undefined) => { global = value; },
-			setSchema: (value, defaultKeys, managed) => { configurationSchema = value; configurationDefaultKeys = defaultKeys; managedKeys = managed; },
+			setRegistered: (value: boolean) => {
+				registered = value;
+			},
+			setGlobal: (value: IStringDictionary<unknown> | undefined) => {
+				global = value;
+			},
+			setSchema: (value, defaultKeys, managed) => {
+				configurationSchema = value;
+				configurationDefaultKeys = defaultKeys;
+				managedKeys = managed;
+			},
 			setAutoModel: (vendor = 'copilot') => {
 				autoVendor = vendor;
 				configurationSchema = {
 					properties: {
 						tier: {
-							type: 'string', title: 'Optimize for', group: 'navigation',
+							type: 'string',
+							title: 'Optimize for',
+							group: 'navigation',
 							enum: ['efficiency', 'balance', 'intelligence'],
-							enumItemLabels: ['Efficiency', 'Balance', 'Intelligence'], default: 'balance',
+							enumItemLabels: ['Efficiency', 'Balance', 'Intelligence'],
+							default: 'balance'
 						}
 					}
 				};
-			},
+			}
 		};
 	}
 
@@ -117,31 +157,41 @@ suite('ChatModelConfigurationStore', () => {
 			const control = createControllableService();
 			control.setSchema({ properties: { thinkingLevel: { enum: ['low', 'medium'], default: 'medium' } } }, ['thinkingLevel']);
 			const configuration = createStore(storage, control.service);
-			const selected = { identifier: MODEL, metadata: { ...control.service.lookupLanguageModel(MODEL)!, id: 'shared-id', name: 'Shared', vendor: 'byok' } };
+			const selected = {
+				identifier: MODEL,
+				metadata: { ...control.service.lookupLanguageModel(MODEL)!, id: 'shared-id', name: 'Shared', vendor: 'byok' }
+			};
 			const other = { identifier: 'other/model', metadata: { ...selected.metadata, vendor: 'other' } };
-			const controller = store.add(new ChatInputModelSelectionController(upcastPartial<IChatInputModelSelectionRuntime>({
-				getIntentHolder: () => ({ intendedModel: undefined, setIntendedModel() { } }),
-				applyModel() { },
-				restoreModelConfiguration: (id, values, persist) => {
-					assert.ok(values);
-					configuration.restoreModelConfiguration(id, values, persist);
-				},
-			})));
+			const controller = store.add(
+				new ChatInputModelSelectionController(
+					upcastPartial<IChatInputModelSelectionRuntime>({
+						getIntentHolder: () => ({ intendedModel: undefined, setIntendedModel() {} }),
+						applyModel() {},
+						restoreModelConfiguration: (id, values, persist) => {
+							assert.ok(values);
+							configuration.restoreModelConfiguration(id, values, persist);
+						}
+					})
+				)
+			);
 			controller.applyProgrammaticSelection(authoredModel ? other : selected);
 			if (authoredModel) {
 				controller.applyAgentModelPreference(['Shared (byok)'], [other, selected], 'low');
 			} else {
 				controller.applyAgentReasoningEffort(controller.currentModel.get(), 'low');
 			}
-			assert.deepStrictEqual({
-				model: controller.currentModel.get()?.identifier,
-				configuration: configuration.getModelConfiguration(MODEL),
-				shared: createStore(storage, control.service).getModelConfiguration(MODEL),
-			}, {
-				model: MODEL,
-				configuration: { thinkingLevel: 'low', [modelConfigurationSourceKey('thinkingLevel')]: 'explicit' },
-				shared: { thinkingLevel: 'medium', [modelConfigurationSourceKey('thinkingLevel')]: 'default' },
-			});
+			assert.deepStrictEqual(
+				{
+					model: controller.currentModel.get()?.identifier,
+					configuration: configuration.getModelConfiguration(MODEL),
+					shared: createStore(storage, control.service).getModelConfiguration(MODEL)
+				},
+				{
+					model: MODEL,
+					configuration: { thinkingLevel: 'low', [modelConfigurationSourceKey('thinkingLevel')]: 'explicit' },
+					shared: { thinkingLevel: 'medium', [modelConfigurationSourceKey('thinkingLevel')]: 'default' }
+				}
+			);
 		});
 	}
 
@@ -158,7 +208,7 @@ suite('ChatModelConfigurationStore', () => {
 			_currentModeObservable: constObservable({ id: 'custom-agent', kind: ChatModeKind.Agent }),
 			_currentPermissionLevel: constObservable(undefined),
 			_attachmentModel: { attachments: [] },
-			_modelSelectionController: {},
+			_modelSelectionController: {}
 		});
 		const captured = input.getCurrentInputState();
 		const restored = createStore(storage, control.service);
@@ -167,17 +217,20 @@ suite('ChatModelConfigurationStore', () => {
 		const fresh = createStore(storage, control.service);
 		const beforeExplicitChoice = fresh.getModelConfiguration(MODEL);
 		await restored.setModelConfiguration(MODEL, { thinkingEffort: 'high' });
-		assert.deepStrictEqual({
-			transient: captured.modelConfigurationIsTransient,
-			restored: restored.getModelConfiguration(MODEL),
-			beforeExplicitChoice,
-			afterExplicitChoice: createStore(storage, control.service).getModelConfiguration(MODEL),
-		}, {
-			transient: true,
-			restored: { thinkingEffort: 'high', contextSize: 400_000 },
-			beforeExplicitChoice: { thinkingEffort: 'medium', contextSize: 400_000 },
-			afterExplicitChoice: { thinkingEffort: 'high', contextSize: 400_000 },
-		});
+		assert.deepStrictEqual(
+			{
+				transient: captured.modelConfigurationIsTransient,
+				restored: restored.getModelConfiguration(MODEL),
+				beforeExplicitChoice,
+				afterExplicitChoice: createStore(storage, control.service).getModelConfiguration(MODEL)
+			},
+			{
+				transient: true,
+				restored: { thinkingEffort: 'high', contextSize: 400_000 },
+				beforeExplicitChoice: { thinkingEffort: 'medium', contextSize: 400_000 },
+				afterExplicitChoice: { thinkingEffort: 'high', contextSize: 400_000 }
+			}
+		);
 	});
 
 	test('managed startup defaults override saved preferences only in untouched new chats', async () => {
@@ -196,13 +249,16 @@ suite('ChatModelConfigurationStore', () => {
 		const next = nextDraft.getModelConfiguration(MODEL);
 		control.setSchema(schema, ['thinkingEffort']);
 		control.fireModelsChanged();
-		assert.deepStrictEqual({ initial, restoredValue, edited, next, removed: nextDraft.getModelConfiguration(MODEL) }, {
-			initial: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
-			restoredValue: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-			edited: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-			next: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
-			removed: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-		});
+		assert.deepStrictEqual(
+			{ initial, restoredValue, edited, next, removed: nextDraft.getModelConfiguration(MODEL) },
+			{
+				initial: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
+				restoredValue: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
+				edited: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
+				next: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
+				removed: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' }
+			}
+		);
 	});
 
 	test('inheriting an explicit Auto tier into an empty input does not claim it for the new chat', () => {
@@ -211,11 +267,16 @@ suite('ChatModelConfigurationStore', () => {
 		control.setAutoModel('agent-host-copilotcli');
 		control.setSchema({ properties: { tier: { enum: ['efficiency', 'intelligence'], default: 'intelligence' } } }, ['tier'], ['tier']);
 		const editor = createStore(storage, control.service);
-		editor.restoreModelConfiguration(MODEL, inheritAutoTierConfiguration({
-			tier: 'efficiency', [modelConfigurationSourceKey('tier')]: 'explicit',
-		})!);
+		editor.restoreModelConfiguration(
+			MODEL,
+			inheritAutoTierConfiguration({
+				tier: 'efficiency',
+				[modelConfigurationSourceKey('tier')]: 'explicit'
+			})!
+		);
 		assert.deepStrictEqual(editor.getModelConfiguration(MODEL), {
-			tier: 'intelligence', [modelConfigurationSourceKey('tier')]: 'default',
+			tier: 'intelligence',
+			[modelConfigurationSourceKey('tier')]: 'default'
 		});
 	});
 
@@ -225,46 +286,63 @@ suite('ChatModelConfigurationStore', () => {
 		control.setGlobal({ thinkingEffort: 'low' });
 		const editor = createStore(store.add(new InMemoryStorageService()), control.service);
 		editor.setSessionModelConfiguration({
-			models: { [MODEL]: { defaults: { thinkingEffort: 'medium' }, readOnly: [] } },
+			models: { [MODEL]: { defaults: { thinkingEffort: 'medium' }, readOnly: [] } }
 		});
 		assert.deepStrictEqual(editor.getModelConfiguration(MODEL), {
-			thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit',
+			thinkingEffort: 'low',
+			[modelConfigurationSourceKey('thinkingEffort')]: 'explicit'
 		});
 	});
 
-	test('a chat\'s own Auto tier choices keep the provider\'s unavailable tiers disabled, in order, with their reasons', () => {
+	test(`a chat's own Auto tier choices keep the provider's unavailable tiers disabled, in order, with their reasons`, () => {
 		const control = createControllableService();
 		control.setAutoModel();
-		control.setSchema({
-			properties: {
-				tier: {
-					type: 'string',
-					enum: ['balance', 'premium', 'hydrafusion', 'hydrafusion-max'],
-					enumItemLabels: ['Balance', 'Premium', 'High', 'Max'],
-					enumDescriptions: ['', 'Contact admin', '', 'Requires more models'],
-					enumItemDisabled: [false, true, false, true],
-					default: 'balance',
-				},
+		control.setSchema(
+			{
+				properties: {
+					tier: {
+						type: 'string',
+						enum: ['balance', 'premium', 'hydrafusion', 'hydrafusion-max'],
+						enumItemLabels: ['Balance', 'Premium', 'High', 'Max'],
+						enumDescriptions: ['', 'Contact admin', '', 'Requires more models'],
+						enumItemDisabled: [false, true, false, true],
+						default: 'balance'
+					}
+				}
 			},
-		}, ['tier']);
+			['tier']
+		);
 		const editor = createStore(store.add(new InMemoryStorageService()), control.service, () => false);
 		editor.setSessionModelConfiguration({
-			models: { [MODEL]: { defaults: { tier: 'hydrafusion' }, readOnly: [], choices: { tier: { values: ['balance', 'hydrafusion'], labels: ['Standard', 'High'], descriptions: ['Quick', 'Thorough'] } } } },
+			models: {
+				[MODEL]: {
+					defaults: { tier: 'hydrafusion' },
+					readOnly: [],
+					choices: { tier: { values: ['balance', 'hydrafusion'], labels: ['Standard', 'High'], descriptions: ['Quick', 'Thorough'] } }
+				}
+			}
 		});
 		const tier = editor.getModelConfigurationSchema(MODEL)?.properties?.tier;
-		assert.deepStrictEqual({
-			enum: tier?.enum, labels: tier?.enumItemLabels, descriptions: tier?.enumDescriptions, disabled: tier?.enumItemDisabled, default: tier?.default,
-			unavailableKept: filterConfigurationToSchema({ tier: 'hydrafusion-max' }, editor.getModelConfigurationSchema(MODEL)),
-			selectableKept: filterConfigurationToSchema({ tier: 'hydrafusion' }, editor.getModelConfigurationSchema(MODEL)),
-		}, {
-			enum: ['balance', 'premium', 'hydrafusion', 'hydrafusion-max'],
-			labels: ['Standard', 'Premium', 'High', 'Max'],
-			descriptions: ['Quick', 'Contact admin', 'Thorough', 'Requires more models'],
-			disabled: [false, true, false, true],
-			default: 'hydrafusion',
-			unavailableKept: {},
-			selectableKept: { tier: 'hydrafusion' },
-		});
+		assert.deepStrictEqual(
+			{
+				enum: tier?.enum,
+				labels: tier?.enumItemLabels,
+				descriptions: tier?.enumDescriptions,
+				disabled: tier?.enumItemDisabled,
+				default: tier?.default,
+				unavailableKept: filterConfigurationToSchema({ tier: 'hydrafusion-max' }, editor.getModelConfigurationSchema(MODEL)),
+				selectableKept: filterConfigurationToSchema({ tier: 'hydrafusion' }, editor.getModelConfigurationSchema(MODEL))
+			},
+			{
+				enum: ['balance', 'premium', 'hydrafusion', 'hydrafusion-max'],
+				labels: ['Standard', 'Premium', 'High', 'Max'],
+				descriptions: ['Quick', 'Contact admin', 'Thorough', 'Requires more models'],
+				disabled: [false, true, false, true],
+				default: 'hydrafusion',
+				unavailableKept: {},
+				selectableKept: { tier: 'hydrafusion' }
+			}
+		);
 	});
 
 	test('restoration validates choices against the active chat schema rather than the root catalog', () => {
@@ -274,14 +352,16 @@ suite('ChatModelConfigurationStore', () => {
 		editor.setSessionModelConfiguration({
 			models: {
 				[MODEL]: {
-					defaults: { thinkingEffort: 'medium' }, readOnly: [],
-					choices: { thinkingEffort: { values: ['low', 'medium', 'high'] } },
+					defaults: { thinkingEffort: 'medium' },
+					readOnly: [],
+					choices: { thinkingEffort: { values: ['low', 'medium', 'high'] } }
 				}
-			},
+			}
 		});
 		editor.restoreModelConfiguration(MODEL, { thinkingEffort: 'high' }, false);
 		assert.deepStrictEqual(editor.getModelConfiguration(MODEL), {
-			thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit',
+			thinkingEffort: 'high',
+			[modelConfigurationSourceKey('thinkingEffort')]: 'explicit'
 		});
 	});
 
@@ -290,13 +370,16 @@ suite('ChatModelConfigurationStore', () => {
 		const control = createControllableService();
 		control.setSchema(schema, ['thinkingEffort']);
 		const editor = createStore(storage, control.service);
-		assert.deepStrictEqual({
-			configuration: editor.getModelConfiguration(MODEL),
-			stored: storage.get(KEY, StorageScope.APPLICATION),
-		}, {
-			configuration: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
-			stored: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				configuration: editor.getModelConfiguration(MODEL),
+				stored: storage.get(KEY, StorageScope.APPLICATION)
+			},
+			{
+				configuration: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
+				stored: undefined
+			}
+		);
 	});
 
 	test('chat-scoped managed defaults outrank saved values without becoming locks or shared preferences', async () => {
@@ -306,17 +389,20 @@ suite('ChatModelConfigurationStore', () => {
 		control.setGlobal({ thinkingEffort: 'low' });
 		const draft = createStore(storage, control.service);
 		draft.setSessionModelConfiguration({
-			models: { [MODEL]: { defaults: { thinkingEffort: 'high' }, managedDefaults: ['thinkingEffort'], readOnly: [] } },
+			models: { [MODEL]: { defaults: { thinkingEffort: 'high' }, managedDefaults: ['thinkingEffort'], readOnly: [] } }
 		});
 		const initial = draft.getModelConfiguration(MODEL);
 		await draft.setModelConfiguration(MODEL, { thinkingEffort: 'low' });
 		const edited = draft.getModelConfiguration(MODEL);
 		draft.setSessionModelConfiguration(undefined);
-		assert.deepStrictEqual({ initial, edited, removed: draft.getModelConfiguration(MODEL) }, {
-			initial: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
-			edited: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-			removed: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-		});
+		assert.deepStrictEqual(
+			{ initial, edited, removed: draft.getModelConfiguration(MODEL) },
+			{
+				initial: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
+				edited: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
+				removed: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' }
+			}
+		);
 	});
 
 	test('session policy and applied values stay scoped to the active chat', async () => {
@@ -329,20 +415,26 @@ suite('ChatModelConfigurationStore', () => {
 		const stored = storage.get(KEY, StorageScope.APPLICATION);
 		first.setSessionModelConfiguration({
 			models: { [MODEL]: { defaults: { thinkingEffort: 'high' }, readOnly: ['thinkingEffort'] } },
-			current: { id: MODEL, config: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'managed' } },
+			current: { id: MODEL, config: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'managed' } }
 		});
 		const locked = first.getModelConfiguration(MODEL);
 		const untouched = second.getModelConfiguration(MODEL);
 		await assert.rejects(first.setModelConfiguration(MODEL, { thinkingEffort: 'low' }), /managed by the agent host/);
 		first.setSessionModelConfiguration(undefined);
-		assert.deepStrictEqual({
-			locked, untouched, restored: first.getModelConfiguration(MODEL), storedUnchanged: stored === storage.get(KEY, StorageScope.APPLICATION),
-		}, {
-			locked: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'managed' },
-			untouched: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-			restored: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-			storedUnchanged: true,
-		});
+		assert.deepStrictEqual(
+			{
+				locked,
+				untouched,
+				restored: first.getModelConfiguration(MODEL),
+				storedUnchanged: stored === storage.get(KEY, StorageScope.APPLICATION)
+			},
+			{
+				locked: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'managed' },
+				untouched: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
+				restored: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
+				storedUnchanged: true
+			}
+		);
 	});
 
 	test('session policy replaces root defaults and locks rather than merging policy sources in the client', () => {
@@ -351,15 +443,18 @@ suite('ChatModelConfigurationStore', () => {
 		control.setSchema({ properties: { thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'high', readOnly: true } } }, ['thinkingEffort']);
 		const editor = createStore(storage, control.service);
 		editor.setSessionModelConfiguration({ models: { [MODEL]: { defaults: { thinkingEffort: 'medium' }, readOnly: [] } } });
-		assert.deepStrictEqual({
-			value: editor.getModelConfiguration(MODEL),
-			readOnly: editor.getModelConfigurationSchema(MODEL)?.properties?.thinkingEffort.readOnly,
-			providerDefault: control.service.lookupLanguageModel(MODEL)?.configurationSchema?.properties?.thinkingEffort.default,
-		}, {
-			value: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
-			readOnly: false,
-			providerDefault: 'high',
-		});
+		assert.deepStrictEqual(
+			{
+				value: editor.getModelConfiguration(MODEL),
+				readOnly: editor.getModelConfigurationSchema(MODEL)?.properties?.thinkingEffort.readOnly,
+				providerDefault: control.service.lookupLanguageModel(MODEL)?.configurationSchema?.properties?.thinkingEffort.default
+			},
+			{
+				value: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
+				readOnly: false,
+				providerDefault: 'high'
+			}
+		);
 	});
 
 	test('switching chats notifies once per update, after it applies to every model', () => {
@@ -371,12 +466,16 @@ suite('ChatModelConfigurationStore', () => {
 		const snapshot = (thinkingEffort: string) => ({
 			models: {
 				[MODEL]: { defaults: { thinkingEffort }, readOnly: [] },
-				[OTHER]: { defaults: { thinkingEffort }, readOnly: [] },
-			},
+				[OTHER]: { defaults: { thinkingEffort }, readOnly: [] }
+			}
 		});
 		editor.setSessionModelConfiguration(snapshot('low'));
 		const changes: { modelIds: readonly string[]; efforts: unknown[] }[] = [];
-		store.add(editor.onDidChange(modelIds => changes.push({ modelIds, efforts: [MODEL, OTHER].map(modelId => editor.getModelConfiguration(modelId)?.thinkingEffort) })));
+		store.add(
+			editor.onDidChange(modelIds =>
+				changes.push({ modelIds, efforts: [MODEL, OTHER].map(modelId => editor.getModelConfiguration(modelId)?.thinkingEffort) })
+			)
+		);
 
 		editor.setSessionModelConfiguration(undefined);
 		editor.notifyConversationChanged();
@@ -385,7 +484,7 @@ suite('ChatModelConfigurationStore', () => {
 		assert.deepStrictEqual(changes, [
 			{ modelIds: [MODEL, OTHER], efforts: ['medium', 'medium'] },
 			{ modelIds: [MODEL, OTHER], efforts: ['medium', 'medium'] },
-			{ modelIds: [MODEL, OTHER], efforts: ['high', 'high'] },
+			{ modelIds: [MODEL, OTHER], efforts: ['high', 'high'] }
 		]);
 	});
 
@@ -398,10 +497,13 @@ suite('ChatModelConfigurationStore', () => {
 		control.setSchema({ properties: { thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'high' } } }, ['thinkingEffort']);
 		control.fireModelsChanged();
 		const reopened = createStore(storage, control.service);
-		assert.deepStrictEqual([editor.getModelConfiguration(MODEL), reopened.getModelConfiguration(MODEL)], [
-			{ thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-			{ thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-		]);
+		assert.deepStrictEqual(
+			[editor.getModelConfiguration(MODEL), reopened.getModelConfiguration(MODEL)],
+			[
+				{ thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
+				{ thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' }
+			]
+		);
 	});
 
 	for (const registered of [false, true]) {
@@ -415,9 +517,10 @@ suite('ChatModelConfigurationStore', () => {
 				const stored = storage.get(KEY, StorageScope.APPLICATION);
 				control.setRegistered(registered);
 				editor.restoreModelConfiguration(MODEL, {
-					thinkingEffort: 'medium', contextSize: 1_000_000,
+					thinkingEffort: 'medium',
+					contextSize: 1_000_000,
 					[modelConfigurationSourceKey('thinkingEffort')]: source,
-					[modelConfigurationSourceKey('contextSize')]: source,
+					[modelConfigurationSourceKey('contextSize')]: source
 				});
 				const restored = editor.getModelConfiguration(MODEL);
 				control.setRegistered(true);
@@ -425,25 +528,36 @@ suite('ChatModelConfigurationStore', () => {
 				const registeredValue = editor.getModelConfiguration(MODEL);
 				editor.setSessionModelConfiguration({
 					models: { [MODEL]: { defaults: { thinkingEffort: 'medium', contextSize: 200_000 }, readOnly: [] } },
-					current: { id: MODEL, config: { thinkingEffort: 'high', contextSize: 1_000_000, [modelConfigurationSourceKey('thinkingEffort')]: 'default' } },
+					current: {
+						id: MODEL,
+						config: { thinkingEffort: 'high', contextSize: 1_000_000, [modelConfigurationSourceKey('thinkingEffort')]: 'default' }
+					}
 				});
 				const applied = editor.getModelConfiguration(MODEL);
 				const storageUnchanged = stored === storage.get(KEY, StorageScope.APPLICATION);
 				await editor.setModelConfiguration(MODEL, { thinkingEffort: 'low' });
 				const restoredValues = {
-					thinkingEffort: 'medium', contextSize: 1_000_000,
+					thinkingEffort: 'medium',
+					contextSize: 1_000_000,
 					[modelConfigurationSourceKey('thinkingEffort')]: 'default',
-					[modelConfigurationSourceKey('contextSize')]: 'default',
+					[modelConfigurationSourceKey('contextSize')]: 'default'
 				};
-				assert.deepStrictEqual({
-					restored, registeredValue, applied, storageUnchanged,
-					selected: editor.getModelConfiguration(MODEL),
-				}, {
-					restored: restoredValues, registeredValue: restoredValues,
-					applied: { ...restoredValues, thinkingEffort: 'high' },
-					storageUnchanged: true,
-					selected: { ...restoredValues, thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-				});
+				assert.deepStrictEqual(
+					{
+						restored,
+						registeredValue,
+						applied,
+						storageUnchanged,
+						selected: editor.getModelConfiguration(MODEL)
+					},
+					{
+						restored: restoredValues,
+						registeredValue: restoredValues,
+						applied: { ...restoredValues, thinkingEffort: 'high' },
+						storageUnchanged: true,
+						selected: { ...restoredValues, thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' }
+					}
+				);
 			});
 		}
 	}
@@ -456,12 +570,14 @@ suite('ChatModelConfigurationStore', () => {
 		const report = {
 			models: { [MODEL]: { defaults: { thinkingEffort: 'medium', contextSize: 200_000 }, readOnly: [] } },
 			current: {
-				id: MODEL, config: {
-					thinkingEffort: 'high', contextSize: 200_000,
+				id: MODEL,
+				config: {
+					thinkingEffort: 'high',
+					contextSize: 200_000,
 					[modelConfigurationSourceKey('thinkingEffort')]: 'default',
-					[modelConfigurationSourceKey('contextSize')]: 'default',
+					[modelConfigurationSourceKey('contextSize')]: 'default'
 				}
-			},
+			}
 		};
 		const draft = createStore(storage, control.service);
 		draft.setSessionModelConfiguration(report);
@@ -470,11 +586,29 @@ suite('ChatModelConfigurationStore', () => {
 		started.setSessionModelConfiguration(report);
 		const restored = started.getModelConfiguration(MODEL);
 		await started.setModelConfiguration(MODEL, { contextSize: 1_000_000 });
-		assert.deepStrictEqual({ draft: draft.getModelConfiguration(MODEL), restored, picked: started.getModelConfiguration(MODEL) }, {
-			draft: { thinkingEffort: 'low', contextSize: 1_000_000, [modelConfigurationSourceKey('thinkingEffort')]: 'explicit', [modelConfigurationSourceKey('contextSize')]: 'explicit' },
-			restored: { thinkingEffort: 'high', contextSize: 200_000, [modelConfigurationSourceKey('thinkingEffort')]: 'explicit', [modelConfigurationSourceKey('contextSize')]: 'default' },
-			picked: { thinkingEffort: 'high', contextSize: 1_000_000, [modelConfigurationSourceKey('thinkingEffort')]: 'explicit', [modelConfigurationSourceKey('contextSize')]: 'explicit' },
-		});
+		assert.deepStrictEqual(
+			{ draft: draft.getModelConfiguration(MODEL), restored, picked: started.getModelConfiguration(MODEL) },
+			{
+				draft: {
+					thinkingEffort: 'low',
+					contextSize: 1_000_000,
+					[modelConfigurationSourceKey('thinkingEffort')]: 'explicit',
+					[modelConfigurationSourceKey('contextSize')]: 'explicit'
+				},
+				restored: {
+					thinkingEffort: 'high',
+					contextSize: 200_000,
+					[modelConfigurationSourceKey('thinkingEffort')]: 'explicit',
+					[modelConfigurationSourceKey('contextSize')]: 'default'
+				},
+				picked: {
+					thinkingEffort: 'high',
+					contextSize: 1_000_000,
+					[modelConfigurationSourceKey('thinkingEffort')]: 'explicit',
+					[modelConfigurationSourceKey('contextSize')]: 'explicit'
+				}
+			}
+		);
 	});
 
 	for (const started of [false, true]) {
@@ -490,14 +624,18 @@ suite('ChatModelConfigurationStore', () => {
 			await assert.rejects(editor.setModelConfiguration(MODEL, { thinkingEffort: 'low' }), /managed by the agent host/);
 			control.setSchema(schema);
 			control.fireModelsChanged();
-			assert.deepStrictEqual({
-				locked, unlocked: editor.getModelConfiguration(MODEL)?.thinkingEffort,
-				storageUnchanged: stored === storage.get(KEY, StorageScope.APPLICATION),
-			}, {
-				locked: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'managed' },
-				unlocked: 'low',
-				storageUnchanged: true,
-			});
+			assert.deepStrictEqual(
+				{
+					locked,
+					unlocked: editor.getModelConfiguration(MODEL)?.thinkingEffort,
+					storageUnchanged: stored === storage.get(KEY, StorageScope.APPLICATION)
+				},
+				{
+					locked: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'managed' },
+					unlocked: 'low',
+					storageUnchanged: true
+				}
+			);
 		});
 
 		test(`host locks override effective values without overwriting preferences, started=${started}`, async () => {
@@ -507,24 +645,29 @@ suite('ChatModelConfigurationStore', () => {
 			const editor = createStore(storage, control.service, () => !started);
 			await editor.setModelConfiguration(MODEL, { thinkingEffort: 'low' });
 			const stored = storage.get(KEY, StorageScope.APPLICATION);
-			control.setSchema({ properties: { thinkingEffort: { title: 'Effort', enum: ['low', 'medium', 'high'], default: 'high', readOnly: true } } }, ['thinkingEffort']);
+			control.setSchema({ properties: { thinkingEffort: { title: 'Effort', enum: ['low', 'medium', 'high'], default: 'high', readOnly: true } } }, [
+				'thinkingEffort'
+			]);
 			control.fireModelsChanged();
 			const locked = editor.getModelConfiguration(MODEL);
 			await assert.rejects(editor.setModelConfiguration(MODEL, { thinkingEffort: 'low' }), /managed by the agent host/);
 			await assert.rejects(editor.setModelConfiguration(MODEL, { thinkingEffort: 'high' }), /managed by the agent host/);
 			control.setSchema(schema, ['thinkingEffort']);
 			control.fireModelsChanged();
-			assert.deepStrictEqual({
-				locked,
-				removed: editor.getModelConfiguration(MODEL),
-				storageUnchanged: stored === storage.get(KEY, StorageScope.APPLICATION),
-				writes: control.setConfigCalls,
-			}, {
-				locked: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'managed' },
-				removed: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-				storageUnchanged: true,
-				writes: [{ modelId: MODEL, values: { thinkingEffort: 'low' } }],
-			});
+			assert.deepStrictEqual(
+				{
+					locked,
+					removed: editor.getModelConfiguration(MODEL),
+					storageUnchanged: stored === storage.get(KEY, StorageScope.APPLICATION),
+					writes: control.setConfigCalls
+				},
+				{
+					locked: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'managed' },
+					removed: { thinkingEffort: 'low', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
+					storageUnchanged: true,
+					writes: [{ modelId: MODEL, values: { thinkingEffort: 'low' } }]
+				}
+			);
 		});
 	}
 
@@ -537,14 +680,16 @@ suite('ChatModelConfigurationStore', () => {
 		control.setSchema(schema, ['thinkingEffort']);
 		control.setRegistered(true);
 		control.fireModelsChanged();
-		assert.deepStrictEqual({
-			configuration: editor.getModelConfiguration(MODEL),
-			stored: storage.get(KEY, StorageScope.APPLICATION),
-		}, {
-			configuration: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
-			stored: undefined,
-		});
-
+		assert.deepStrictEqual(
+			{
+				configuration: editor.getModelConfiguration(MODEL),
+				stored: storage.get(KEY, StorageScope.APPLICATION)
+			},
+			{
+				configuration: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
+				stored: undefined
+			}
+		);
 	});
 
 	test('a no-longer-offered effort falls back in the picker without destroying the preference', async () => {
@@ -559,13 +704,18 @@ suite('ChatModelConfigurationStore', () => {
 		const unavailable = editor.getModelConfiguration(MODEL);
 		control.setSchema(schema, ['thinkingEffort']);
 		control.fireModelsChanged();
-		assert.deepStrictEqual({
-			unavailable, restored: editor.getModelConfiguration(MODEL), storageUnchanged: stored === storage.get(KEY, StorageScope.APPLICATION),
-		}, {
-			unavailable: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
-			restored: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
-			storageUnchanged: true,
-		});
+		assert.deepStrictEqual(
+			{
+				unavailable,
+				restored: editor.getModelConfiguration(MODEL),
+				storageUnchanged: stored === storage.get(KEY, StorageScope.APPLICATION)
+			},
+			{
+				unavailable: { thinkingEffort: 'medium', [modelConfigurationSourceKey('thinkingEffort')]: 'default' },
+				restored: { thinkingEffort: 'high', [modelConfigurationSourceKey('thinkingEffort')]: 'explicit' },
+				storageUnchanged: true
+			}
+		);
 	});
 
 	test('non-default value round-trips through storage to a newly opened editor', () => {
@@ -605,9 +755,9 @@ suite('ChatModelConfigurationStore', () => {
 		const emitter = store.add(new Emitter<string>());
 		const service = {
 			onDidChangeLanguageModels: emitter.event,
-			lookupLanguageModel: (_id: string) => ({ configurationSchema: schema } as ILanguageModelChatMetadata),
+			lookupLanguageModel: (_id: string) => ({ configurationSchema: schema }) as ILanguageModelChatMetadata,
 			getModelConfiguration: (_id: string) => undefined,
-			setModelConfiguration: async (_id: string, _values: IStringDictionary<unknown>) => { },
+			setModelConfiguration: async (_id: string, _values: IStringDictionary<unknown>) => {}
 		} as unknown as ILanguageModelsService;
 
 		const editorA = createStore(storage, service);
@@ -624,7 +774,7 @@ suite('ChatModelConfigurationStore', () => {
 		// Each editor keeps its own snapshot; neither adopts the other's value.
 		assert.deepStrictEqual(
 			{ a: editorA.getModelConfiguration(MODEL), b: editorB.getModelConfiguration(MODEL) },
-			{ a: { thinkingEffort: 'high' }, b: { thinkingEffort: 'low' } },
+			{ a: { thinkingEffort: 'high' }, b: { thinkingEffort: 'low' } }
 		);
 	});
 
@@ -650,7 +800,7 @@ suite('ChatModelConfigurationStore', () => {
 		storage.store(KEY, JSON.stringify({ [MODEL]: {} }), StorageScope.APPLICATION, StorageTarget.USER);
 		const control = createControllableService();
 		const tierSchema = (defaultTier: string): ILanguageModelConfigurationSchema => ({
-			properties: { tier: { type: 'string', enum: ['efficiency', 'balance', 'intelligence'], default: defaultTier } },
+			properties: { tier: { type: 'string', enum: ['efficiency', 'balance', 'intelligence'], default: defaultTier } }
 		});
 		control.setSchema(tierSchema('balance'));
 		const untouched = createStore(storage, control.service);
@@ -675,19 +825,22 @@ suite('ChatModelConfigurationStore', () => {
 		control.setSchema(tierSchema('balance'));
 		control.fireModelsChanged();
 
-		assert.deepStrictEqual({
-			changed,
-			restoredDefault: editors.map(editor => editor.getModelConfiguration(MODEL)),
-			changes,
-			storageUnchanged: storage.get(KEY, StorageScope.APPLICATION) === storedBefore,
-			globalWrites: control.setConfigCalls.slice(writesBefore.length),
-		}, {
-			changed: [{ tier: 'intelligence' }, { tier: 'balance' }, { tier: 'efficiency' }, { tier: 'balance' }],
-			restoredDefault: [{ tier: 'balance' }, { tier: 'balance' }, { tier: 'efficiency' }, { tier: 'balance' }],
-			changes: [{ tier: 'intelligence' }, { tier: 'balance' }],
-			storageUnchanged: true,
-			globalWrites: [],
-		});
+		assert.deepStrictEqual(
+			{
+				changed,
+				restoredDefault: editors.map(editor => editor.getModelConfiguration(MODEL)),
+				changes,
+				storageUnchanged: storage.get(KEY, StorageScope.APPLICATION) === storedBefore,
+				globalWrites: control.setConfigCalls.slice(writesBefore.length)
+			},
+			{
+				changed: [{ tier: 'intelligence' }, { tier: 'balance' }, { tier: 'efficiency' }, { tier: 'balance' }],
+				restoredDefault: [{ tier: 'balance' }, { tier: 'balance' }, { tier: 'efficiency' }, { tier: 'balance' }],
+				changes: [{ tier: 'intelligence' }, { tier: 'balance' }],
+				storageUnchanged: true,
+				globalWrites: []
+			}
+		);
 	});
 
 	test('schema updates preserve started conversations and legacy saved values equal to the old default', () => {
@@ -704,13 +857,16 @@ suite('ChatModelConfigurationStore', () => {
 		control.setSchema({ properties: { thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'low' } } });
 		control.fireModelsChanged();
 
-		assert.deepStrictEqual({
-			started: started.getModelConfiguration(MODEL),
-			legacy: legacy.getModelConfiguration(MODEL),
-		}, {
-			started: { thinkingEffort: 'medium' },
-			legacy: { thinkingEffort: 'medium' },
-		});
+		assert.deepStrictEqual(
+			{
+				started: started.getModelConfiguration(MODEL),
+				legacy: legacy.getModelConfiguration(MODEL)
+			},
+			{
+				started: { thinkingEffort: 'medium' },
+				legacy: { thinkingEffort: 'medium' }
+			}
+		);
 	});
 
 	test('a global override equal to the old default is not mistaken for a derived default', () => {
@@ -731,15 +887,18 @@ suite('ChatModelConfigurationStore', () => {
 		editor.getModelConfiguration(MODEL);
 		control.setSchema({ properties: { thinkingEffort: { enum: ['low', 'medium', 'high'], default: 'low' } } });
 		control.fireModelsChanged();
-		assert.deepStrictEqual({
-			configuration: editor.getModelConfiguration(MODEL),
-			stored: storage.get(KEY, StorageScope.APPLICATION),
-			globalWrites: control.setConfigCalls,
-		}, {
-			configuration: { thinkingEffort: 'low' },
-			stored: undefined,
-			globalWrites: [],
-		});
+		assert.deepStrictEqual(
+			{
+				configuration: editor.getModelConfiguration(MODEL),
+				stored: storage.get(KEY, StorageScope.APPLICATION),
+				globalWrites: control.setConfigCalls
+			},
+			{
+				configuration: { thinkingEffort: 'low' },
+				stored: undefined,
+				globalWrites: []
+			}
+		);
 	});
 
 	for (const vendor of ['copilot', 'agent-host-copilotcli']) {
@@ -750,8 +909,10 @@ suite('ChatModelConfigurationStore', () => {
 			const changed = store.add(new Emitter<void>());
 			let value: string | undefined;
 			const managed: IManagedSettingsService = {
-				_serviceBrand: undefined, onDidChangeManagedSettings: changed.event, getManagedSettingValue: () => value,
-				getManagedSettings: (): ManagedSettingsData => value === undefined ? {} : { autoTier: value },
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: changed.event,
+				getManagedSettingValue: () => value,
+				getManagedSettings: (): ManagedSettingsData => (value === undefined ? {} : { autoTier: value })
 			};
 			const untouched = createStore(storage, control.service, () => true, managed, true);
 			const selected = createStore(storage, control.service, () => true, managed, true);
@@ -768,22 +929,29 @@ suite('ChatModelConfigurationStore', () => {
 			const removed = untouched.getModelConfiguration(MODEL);
 			value = 'efficiency';
 			changed.fire();
-			assert.deepStrictEqual({
-				before, configured, removed, nextAccount: untouched.getModelConfiguration(MODEL),
-				selected: selected.getModelConfiguration(MODEL), restored: restored.getModelConfiguration(MODEL),
-			}, {
-				before: { tier: 'balance', tierSource: 'default' },
-				configured: [
-					{ tier: 'intelligence', tierSource: 'managed' },
-					{ tier: 'balance', tierSource: 'explicit' },
-					{ tier: 'balance', tierSource: 'explicit' },
-					{ tier: 'balance', tierSource: 'default' },
-				],
-				removed: { tier: 'balance', tierSource: 'default' },
-				nextAccount: { tier: 'efficiency', tierSource: 'managed' },
-				selected: { tier: 'balance', tierSource: 'explicit' },
-				restored: { tier: 'balance', tierSource: 'explicit' },
-			});
+			assert.deepStrictEqual(
+				{
+					before,
+					configured,
+					removed,
+					nextAccount: untouched.getModelConfiguration(MODEL),
+					selected: selected.getModelConfiguration(MODEL),
+					restored: restored.getModelConfiguration(MODEL)
+				},
+				{
+					before: { tier: 'balance', tierSource: 'default' },
+					configured: [
+						{ tier: 'intelligence', tierSource: 'managed' },
+						{ tier: 'balance', tierSource: 'explicit' },
+						{ tier: 'balance', tierSource: 'explicit' },
+						{ tier: 'balance', tierSource: 'default' }
+					],
+					removed: { tier: 'balance', tierSource: 'default' },
+					nextAccount: { tier: 'efficiency', tierSource: 'managed' },
+					selected: { tier: 'balance', tierSource: 'explicit' },
+					restored: { tier: 'balance', tierSource: 'explicit' }
+				}
+			);
 		});
 	}
 
@@ -792,25 +960,31 @@ suite('ChatModelConfigurationStore', () => {
 		['agent-host-copilotcli', false, 'balance'],
 		['remote-server-copilotcli', true, 'balance'],
 		['agent-host-claude', true, 'balance'],
-		['other-provider', true, 'balance'],
+		['other-provider', true, 'balance']
 	] as const) {
 		test(`client default scope: ${vendor}, same-machine ${sameMachine}`, () => {
 			const storage = store.add(new InMemoryStorageService());
 			const control = createControllableService();
 			control.setAutoModel(vendor);
 			const managed: IManagedSettingsService = {
-				_serviceBrand: undefined, onDidChangeManagedSettings: Event.None, getManagedSettingValue: () => 'intelligence',
-				getManagedSettings: () => ({ autoTier: 'intelligence' }),
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: Event.None,
+				getManagedSettingValue: () => 'intelligence',
+				getManagedSettings: () => ({ autoTier: 'intelligence' })
 			};
 			const editor = createStore(storage, control.service, () => true, managed, sameMachine);
-			assert.deepStrictEqual({
-				selection: JSON.parse(JSON.stringify(editor.getModelConfiguration(MODEL))),
-				pickerDefault: editor.getModelConfigurationSchema(MODEL)?.properties?.tier.default,
-				providerDefault: control.service.lookupLanguageModel(MODEL)?.configurationSchema?.properties?.tier.default,
-			}, {
-				selection: { tier: expected, tierSource: expected === 'intelligence' ? 'managed' : 'default' },
-				pickerDefault: expected, providerDefault: 'balance',
-			});
+			assert.deepStrictEqual(
+				{
+					selection: JSON.parse(JSON.stringify(editor.getModelConfiguration(MODEL))),
+					pickerDefault: editor.getModelConfigurationSchema(MODEL)?.properties?.tier.default,
+					providerDefault: control.service.lookupLanguageModel(MODEL)?.configurationSchema?.properties?.tier.default
+				},
+				{
+					selection: { tier: expected, tierSource: expected === 'intelligence' ? 'managed' : 'default' },
+					pickerDefault: expected,
+					providerDefault: 'balance'
+				}
+			);
 		});
 	}
 
@@ -819,8 +993,10 @@ suite('ChatModelConfigurationStore', () => {
 		const control = createControllableService();
 		const settings: ManagedSettingsData = { autoTier: 'intelligence', fusionTier: 'standard' };
 		const managed: IManagedSettingsService = {
-			_serviceBrand: undefined, onDidChangeManagedSettings: Event.None, getManagedSettingValue: key => settings[key],
-			getManagedSettings: () => settings,
+			_serviceBrand: undefined,
+			onDidChangeManagedSettings: Event.None,
+			getManagedSettingValue: key => settings[key],
+			getManagedSettings: () => settings
 		};
 		const configurations = ['agent-host-copilotcli', 'copilot'].map(vendor => {
 			control.setAutoModel(vendor);
@@ -828,7 +1004,7 @@ suite('ChatModelConfigurationStore', () => {
 		});
 		assert.deepStrictEqual(configurations, [
 			{ tier: 'balance', tierSource: 'default' },
-			{ tier: 'intelligence', tierSource: 'managed' },
+			{ tier: 'intelligence', tierSource: 'managed' }
 		]);
 	});
 
@@ -839,28 +1015,50 @@ suite('ChatModelConfigurationStore', () => {
 		const changed = store.add(new Emitter<void>());
 		let value: string | boolean | undefined = '"intelligence"';
 		const managed: IManagedSettingsService = {
-			_serviceBrand: undefined, onDidChangeManagedSettings: changed.event, getManagedSettingValue: () => value,
-			getManagedSettings: (): ManagedSettingsData => value === undefined ? {} : { autoTier: value },
+			_serviceBrand: undefined,
+			onDidChangeManagedSettings: changed.event,
+			getManagedSettingValue: () => value,
+			getManagedSettings: (): ManagedSettingsData => (value === undefined ? {} : { autoTier: value })
 		};
 		const errors: string[] = [];
-		const log = new class extends NullLogService {
-			override error(message: string): void { errors.push(message); }
-		}();
-		const editor = store.add(new ChatModelConfigurationStore(() => KEY, () => true, constObservable(true), control.service, storage, managed, log));
+		const log = new (class extends NullLogService {
+			override error(message: string): void {
+				errors.push(message);
+			}
+		})();
+		const editor = store.add(
+			new ChatModelConfigurationStore(
+				() => KEY,
+				() => true,
+				constObservable(true),
+				control.service,
+				storage,
+				managed,
+				log
+			)
+		);
 		const initial = editor.getModelConfiguration(MODEL);
 		const configurations = [];
 		for (value of ['fast', '{"overridable":"intelligence"}', 'unknown', '"bad-json', true, undefined]) {
 			changed.fire();
 			configurations.push(editor.getModelConfiguration(MODEL));
 		}
-		assert.deepStrictEqual({
-			initial, configurations, errors, stored: storage.get(KEY, StorageScope.APPLICATION), globalWrites: control.setConfigCalls,
-		}, {
-			initial: { tier: 'intelligence', tierSource: 'managed' },
-			configurations: Array.from({ length: 6 }, () => ({ tier: 'balance', tierSource: 'default' })),
-			errors: Array.from({ length: 5 }, () => '[Chat] Invalid managed Auto startup default'),
-			stored: undefined, globalWrites: [],
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				configurations,
+				errors,
+				stored: storage.get(KEY, StorageScope.APPLICATION),
+				globalWrites: control.setConfigCalls
+			},
+			{
+				initial: { tier: 'intelligence', tierSource: 'managed' },
+				configurations: Array.from({ length: 6 }, () => ({ tier: 'balance', tierSource: 'default' })),
+				errors: Array.from({ length: 5 }, () => '[Chat] Invalid managed Auto startup default'),
+				stored: undefined,
+				globalWrites: []
+			}
+		);
 	});
 
 	test('late account verification and scope withdrawal only update inherited new chats', async () => {
@@ -871,10 +1069,23 @@ suite('ChatModelConfigurationStore', () => {
 		const changed = store.add(new Emitter<void>());
 		let value: string | undefined = 'intelligence';
 		const managed: IManagedSettingsService = {
-			_serviceBrand: undefined, onDidChangeManagedSettings: changed.event, getManagedSettingValue: () => value,
-			getManagedSettings: (): ManagedSettingsData => value === undefined ? {} : { autoTier: value },
+			_serviceBrand: undefined,
+			onDidChangeManagedSettings: changed.event,
+			getManagedSettingValue: () => value,
+			getManagedSettings: (): ManagedSettingsData => (value === undefined ? {} : { autoTier: value })
 		};
-		const makeEditor = () => store.add(new ChatModelConfigurationStore(() => KEY, () => true, scope, control.service, storage, managed, new NullLogService()));
+		const makeEditor = () =>
+			store.add(
+				new ChatModelConfigurationStore(
+					() => KEY,
+					() => true,
+					scope,
+					control.service,
+					storage,
+					managed,
+					new NullLogService()
+				)
+			);
 		const inherited = makeEditor();
 		const explicit = makeEditor();
 		const before = inherited.getModelConfiguration(MODEL);
@@ -886,18 +1097,27 @@ suite('ChatModelConfigurationStore', () => {
 		value = undefined;
 		changed.fire();
 		scope.set(true, undefined);
-		assert.deepStrictEqual({
-			before, verified, withdrawn, cleared: inherited.getModelConfiguration(MODEL),
-			explicit: explicit.getModelConfiguration(MODEL),
-			defaultMarker: inherited.getModelConfigurationSchema(MODEL)?.properties?.tier.default,
-		}, {
-			before: { tier: 'balance', tierSource: 'default' },
-			verified: [{ tier: 'intelligence', tierSource: 'managed' }, { tier: 'balance', tierSource: 'explicit' }],
-			withdrawn: { tier: 'balance', tierSource: 'default' },
-			cleared: { tier: 'balance', tierSource: 'default' },
-			explicit: { tier: 'balance', tierSource: 'explicit' },
-			defaultMarker: 'balance',
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				verified,
+				withdrawn,
+				cleared: inherited.getModelConfiguration(MODEL),
+				explicit: explicit.getModelConfiguration(MODEL),
+				defaultMarker: inherited.getModelConfigurationSchema(MODEL)?.properties?.tier.default
+			},
+			{
+				before: { tier: 'balance', tierSource: 'default' },
+				verified: [
+					{ tier: 'intelligence', tierSource: 'managed' },
+					{ tier: 'balance', tierSource: 'explicit' }
+				],
+				withdrawn: { tier: 'balance', tierSource: 'default' },
+				cleared: { tier: 'balance', tierSource: 'default' },
+				explicit: { tier: 'balance', tierSource: 'explicit' },
+				defaultMarker: 'balance'
+			}
+		);
 	});
 
 	test('committed runtime defaults remain session state and never become saved user preferences', () => {
@@ -907,15 +1127,18 @@ suite('ChatModelConfigurationStore', () => {
 		const editor = createStore(storage, control.service, () => false);
 		editor.restoreModelConfiguration(MODEL, { tier: 'intelligence', tierSource: 'session' });
 		control.fireModelsChanged();
-		assert.deepStrictEqual({
-			configuration: editor.getModelConfiguration(MODEL),
-			stored: storage.get(KEY, StorageScope.APPLICATION),
-			globalWrites: control.setConfigCalls,
-		}, {
-			configuration: { tier: 'intelligence', tierSource: 'session' },
-			stored: undefined,
-			globalWrites: [],
-		});
+		assert.deepStrictEqual(
+			{
+				configuration: editor.getModelConfiguration(MODEL),
+				stored: storage.get(KEY, StorageScope.APPLICATION),
+				globalWrites: control.setConfigCalls
+			},
+			{
+				configuration: { tier: 'intelligence', tierSource: 'session' },
+				stored: undefined,
+				globalWrites: []
+			}
+		);
 	});
 
 	test('an inherited managed draft survives serialization without pinning a withdrawn policy', () => {
@@ -924,10 +1147,13 @@ suite('ChatModelConfigurationStore', () => {
 		control.setAutoModel();
 		const editor = createStore(storage, control.service);
 		editor.restoreModelConfiguration(MODEL, { tier: 'intelligence', tierSource: 'managed' });
-		assert.deepStrictEqual({
-			configuration: editor.getModelConfiguration(MODEL),
-			stored: storage.get(KEY, StorageScope.APPLICATION),
-		}, { configuration: { tier: 'balance', tierSource: 'default' }, stored: undefined });
+		assert.deepStrictEqual(
+			{
+				configuration: editor.getModelConfiguration(MODEL),
+				stored: storage.get(KEY, StorageScope.APPLICATION)
+			},
+			{ configuration: { tier: 'balance', tierSource: 'default' }, stored: undefined }
+		);
 	});
 
 	for (const tierSource of ['explicit', 'session', undefined]) {
@@ -936,8 +1162,10 @@ suite('ChatModelConfigurationStore', () => {
 			const control = createControllableService();
 			control.setAutoModel();
 			const managed: IManagedSettingsService = {
-				_serviceBrand: undefined, onDidChangeManagedSettings: Event.None, getManagedSettingValue: () => 'intelligence',
-				getManagedSettings: () => ({ autoTier: 'intelligence' }),
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: Event.None,
+				getManagedSettingValue: () => 'intelligence',
+				getManagedSettings: () => ({ autoTier: 'intelligence' })
 			};
 			const editor = createStore(storage, control.service, () => true, managed);
 			editor.restoreModelConfiguration(MODEL, { tier: 'unsupported', ...(tierSource ? { tierSource } : {}) }, false);
@@ -954,9 +1182,10 @@ suite('ChatModelConfigurationStore', () => {
 			let value = initialManagedTier;
 			const changed = store.add(new Emitter<void>());
 			const managed: IManagedSettingsService = {
-				_serviceBrand: undefined, onDidChangeManagedSettings: changed.event,
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: changed.event,
 				getManagedSettingValue: () => value,
-				getManagedSettings: (): ManagedSettingsData => value === undefined ? {} : { autoTier: value },
+				getManagedSettings: (): ManagedSettingsData => (value === undefined ? {} : { autoTier: value })
 			};
 			const editor = createStore(storage, control.service, () => empty, managed);
 			const initial = editor.getModelConfiguration(MODEL);
@@ -968,11 +1197,20 @@ suite('ChatModelConfigurationStore', () => {
 			const draft = createStore(storage, control.service, () => true, managed);
 			draft.restoreModelConfiguration(MODEL, editor.getModelConfiguration(MODEL) ?? {});
 			const expected = { tier: initialManagedTier ?? 'balance', tierSource: initialManagedTier ? 'managed' : 'default' };
-			assert.deepStrictEqual({
-				initial, refreshed, started: editor.getModelConfiguration(MODEL), draft: draft.getModelConfiguration(MODEL),
-			}, {
-				initial: expected, refreshed: expected, started: expected, draft: { tier: 'efficiency', tierSource: 'managed' },
-			});
+			assert.deepStrictEqual(
+				{
+					initial,
+					refreshed,
+					started: editor.getModelConfiguration(MODEL),
+					draft: draft.getModelConfiguration(MODEL)
+				},
+				{
+					initial: expected,
+					refreshed: expected,
+					started: expected,
+					draft: { tier: 'efficiency', tierSource: 'managed' }
+				}
+			);
 		});
 	}
 
@@ -981,24 +1219,29 @@ suite('ChatModelConfigurationStore', () => {
 		const control = createControllableService();
 		control.setAutoModel();
 		const managed: IManagedSettingsService = {
-			_serviceBrand: undefined, onDidChangeManagedSettings: Event.None, getManagedSettingValue: () => 'balance',
-			getManagedSettings: () => ({ autoTier: 'balance' }),
+			_serviceBrand: undefined,
+			onDidChangeManagedSettings: Event.None,
+			getManagedSettingValue: () => 'balance',
+			getManagedSettings: () => ({ autoTier: 'balance' })
 		};
 		const editor = createStore(storage, control.service, () => true, managed);
 		const selections: string[] = [];
 		store.add(editor.onDidSelectConfiguration(modelId => selections.push(modelId)));
 		editor.presentModelConfiguration(MODEL, { tier: 'intelligence' });
-		assert.deepStrictEqual({
-			presented: editor.getModelConfiguration(MODEL),
-			selections,
-			globalWrites: control.setConfigCalls,
-			newEditor: createStore(storage, control.service, () => true, managed).getModelConfiguration(MODEL),
-		}, {
-			presented: { tier: 'intelligence', tierSource: 'session' },
-			selections: [],
-			globalWrites: [],
-			newEditor: { tier: 'balance', tierSource: 'managed' },
-		});
+		assert.deepStrictEqual(
+			{
+				presented: editor.getModelConfiguration(MODEL),
+				selections,
+				globalWrites: control.setConfigCalls,
+				newEditor: createStore(storage, control.service, () => true, managed).getModelConfiguration(MODEL)
+			},
+			{
+				presented: { tier: 'intelligence', tierSource: 'session' },
+				selections: [],
+				globalWrites: [],
+				newEditor: { tier: 'balance', tierSource: 'managed' }
+			}
+		);
 	});
 
 	test('a presented provider Auto tier is session state, not a selection or preference', () => {
@@ -1010,17 +1253,20 @@ suite('ChatModelConfigurationStore', () => {
 		const selections: string[] = [];
 		store.add(editor.onDidSelectConfiguration(modelId => selections.push(modelId)));
 		editor.presentModelConfiguration(MODEL, { tier: 'hydrafusion' });
-		assert.deepStrictEqual({
-			presented: editor.getModelConfiguration(MODEL),
-			selections,
-			globalWrites: control.setConfigCalls,
-			newEditor: createStore(storage, control.service).getModelConfiguration(MODEL)?.tier,
-		}, {
-			presented: { tier: 'hydrafusion', tierSource: 'session' },
-			selections: [],
-			globalWrites: [],
-			newEditor: 'balance',
-		});
+		assert.deepStrictEqual(
+			{
+				presented: editor.getModelConfiguration(MODEL),
+				selections,
+				globalWrites: control.setConfigCalls,
+				newEditor: createStore(storage, control.service).getModelConfiguration(MODEL)?.tier
+			},
+			{
+				presented: { tier: 'hydrafusion', tierSource: 'session' },
+				selections: [],
+				globalWrites: [],
+				newEditor: 'balance'
+			}
+		);
 	});
 
 	for (const registered of [true, false]) {
@@ -1033,8 +1279,10 @@ suite('ChatModelConfigurationStore', () => {
 			const changed = store.add(new Emitter<void>());
 			let value: string | undefined = 'intelligence';
 			const managed: IManagedSettingsService = {
-				_serviceBrand: undefined, onDidChangeManagedSettings: changed.event, getManagedSettingValue: () => value,
-				getManagedSettings: (): ManagedSettingsData => value === undefined ? {} : { autoTier: value },
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: changed.event,
+				getManagedSettingValue: () => value,
+				getManagedSettings: (): ManagedSettingsData => (value === undefined ? {} : { autoTier: value })
 			};
 			const editor = createStore(storage, control.service, () => true, managed);
 			editor.getModelConfiguration(MODEL);
@@ -1044,11 +1292,14 @@ suite('ChatModelConfigurationStore', () => {
 			const active = editor.getModelConfiguration(MODEL);
 			value = undefined;
 			changed.fire();
-			assert.deepStrictEqual({ active, removed: editor.getModelConfiguration(MODEL), globalWrites: control.setConfigCalls }, {
-				active: { tier: 'intelligence', tierSource: 'managed' },
-				removed: { tier: 'efficiency', tierSource: 'preference' },
-				globalWrites: [],
-			});
+			assert.deepStrictEqual(
+				{ active, removed: editor.getModelConfiguration(MODEL), globalWrites: control.setConfigCalls },
+				{
+					active: { tier: 'intelligence', tierSource: 'managed' },
+					removed: { tier: 'efficiency', tierSource: 'preference' },
+					globalWrites: []
+				}
+			);
 		});
 	}
 
@@ -1065,10 +1316,13 @@ suite('ChatModelConfigurationStore', () => {
 			control.setRegistered(true);
 			control.fireModelsChanged();
 
-			assert.deepStrictEqual({ beforeRegistration, registered: editor.getModelConfiguration(MODEL)?.tier }, {
-				beforeRegistration: 'hydrafusion',
-				registered: 'hydrafusion',
-			});
+			assert.deepStrictEqual(
+				{ beforeRegistration, registered: editor.getModelConfiguration(MODEL)?.tier },
+				{
+					beforeRegistration: 'hydrafusion',
+					registered: 'hydrafusion'
+				}
+			);
 		});
 	}
 
@@ -1081,8 +1335,10 @@ suite('ChatModelConfigurationStore', () => {
 			const changed = store.add(new Emitter<void>());
 			let value: string | undefined = 'intelligence';
 			const managed: IManagedSettingsService = {
-				_serviceBrand: undefined, onDidChangeManagedSettings: changed.event, getManagedSettingValue: () => value,
-				getManagedSettings: (): ManagedSettingsData => value === undefined ? {} : { autoTier: value },
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: changed.event,
+				getManagedSettingValue: () => value,
+				getManagedSettings: (): ManagedSettingsData => (value === undefined ? {} : { autoTier: value })
 			};
 			const editor = createStore(storage, control.service, () => true, managed);
 			editor.restoreModelConfiguration(MODEL, { tier: 'intelligence', tierSource });
@@ -1091,46 +1347,61 @@ suite('ChatModelConfigurationStore', () => {
 			const registered = editor.getModelConfiguration(MODEL);
 			value = undefined;
 			changed.fire();
-			assert.deepStrictEqual({
-				registered, removed: editor.getModelConfiguration(MODEL), stored: storage.get(KEY, StorageScope.APPLICATION),
-			}, {
-				registered: { tier: 'intelligence', tierSource: 'managed' },
-				removed: { tier: 'balance', tierSource: 'default' }, stored: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					registered,
+					removed: editor.getModelConfiguration(MODEL),
+					stored: storage.get(KEY, StorageScope.APPLICATION)
+				},
+				{
+					registered: { tier: 'intelligence', tierSource: 'managed' },
+					removed: { tier: 'balance', tierSource: 'default' },
+					stored: undefined
+				}
+			);
 		});
 	}
 
-	for (const [name, policy, expected, vendor] of ['copilot', 'agent-host-copilotcli'].flatMap(vendor => [
-		['scalar', 'intelligence', 'intelligence', vendor],
-		['unsupported runtime wrapper', '{"overridable":"intelligence"}', 'balance', vendor],
-		['unmanaged', undefined, 'balance', vendor],
-	] as const)) {
+	for (const [name, policy, expected, vendor] of ['copilot', 'agent-host-copilotcli'].flatMap(
+		vendor =>
+			[
+				['scalar', 'intelligence', 'intelligence', vendor],
+				['unsupported runtime wrapper', '{"overridable":"intelligence"}', 'balance', vendor],
+				['unmanaged', undefined, 'balance', vendor]
+			] as const
+	)) {
 		test(`ChatInputPart New Chat treats the previous explicit tier as inherited under ${vendor} ${name} policy`, async () => {
 			const storage = store.add(new InMemoryStorageService());
 			const control = createControllableService();
 			control.setAutoModel(vendor);
 			const managed: IManagedSettingsService = {
-				_serviceBrand: undefined, onDidChangeManagedSettings: Event.None, getManagedSettingValue: () => policy,
-				getManagedSettings: (): ManagedSettingsData => policy === undefined ? {} : { autoTier: policy },
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: Event.None,
+				getManagedSettingValue: () => policy,
+				getManagedSettings: (): ManagedSettingsData => (policy === undefined ? {} : { autoTier: policy })
 			};
 			const configuration = createStore(storage, control.service, () => true, managed, true);
 			const selectedModel = { identifier: MODEL, metadata: control.service.lookupLanguageModel(MODEL)! };
 			const button = $('a');
 			store.add(configuration.onDidChange(() => renderModelConfigurationButton(button, selectedModel, configuration, false)));
 			const initial: IChatModelInputState = {
-				selectedModel, attachments: [], mode: { id: 'agent', kind: ChatModeKind.Agent },
-				inputText: '', selections: [], contrib: {},
+				selectedModel,
+				attachments: [],
+				mode: { id: 'agent', kind: ChatModeKind.Agent },
+				inputText: '',
+				selections: [],
+				contrib: {}
 			};
 			const createModel = (value?: IChatModelInputState): IInputModel => {
 				const state = observableValue<IChatModelInputState | undefined>('test.input', value);
 				return upcastPartial<IInputModel>({
 					state,
-					setState: update => state.set({ ...initial, ...state.get(), ...update }, undefined),
+					setState: update => state.set({ ...initial, ...state.get(), ...update }, undefined)
 				});
 			};
 			let activeModel: IInputModel | undefined;
 			let carriedState: IChatModelInputState | undefined;
-			const modes = { onDidChange: Event.None, dispose() { } };
+			const modes = { onDidChange: Event.None, dispose() {} };
 			const input: ChatInputPart = Object.assign(Object.create(ChatInputPart.prototype), {
 				logService: new NullLogService(),
 				_modelConfigStore: configuration,
@@ -1143,14 +1414,14 @@ suite('ChatModelConfigurationStore', () => {
 				_currentLanguageModel: observableValue('test.selectedModel', selectedModel),
 				chatSessionsService: { getChatSessionContribution: () => undefined },
 				chatModeService: { createModes: () => modes },
-				selectedToolsModel: { resetSessionEnablementState() { } },
+				selectedToolsModel: { resetSessionEnablementState() {} },
 				sessionTypeHasOwnModelPool: () => false,
-				_modelSelectionController: { beginConversationSwitch() { } },
+				_modelSelectionController: { beginConversationSwitch() {} },
 				_emptyInputState: { read: () => carriedState },
 				_emptyInputAttachments: { read: () => [] },
 				configurationService: { onDidChangeConfiguration: Event.None },
 				resolveDraftModel: () => ({ model: selectedModel, changed: false }),
-				_setEmptyModelState() { },
+				_setEmptyModelState() {},
 				_syncInputStateToModel: () => {
 					activeModel?.setState({ modelConfiguration: configuration.getModelConfiguration(MODEL) });
 					carriedState = activeModel?.state.get();
@@ -1159,7 +1430,7 @@ suite('ChatModelConfigurationStore', () => {
 					if (state?.modelConfiguration) {
 						configuration.restoreModelConfiguration(MODEL, state.modelConfiguration);
 					}
-				},
+				}
 			});
 			const first = createModel(initial);
 			const second = createModel();
@@ -1177,15 +1448,22 @@ suite('ChatModelConfigurationStore', () => {
 			bind(first, 'first');
 			const firstRestored = configuration.getModelConfiguration(MODEL);
 			bind(second, 'second');
-			assert.deepStrictEqual({
-				newChatTier, newChatLabel, defaultTier, firstRestored, secondRestored: configuration.getModelConfiguration(MODEL),
-			}, {
-				newChatTier: expected,
-				newChatLabel: expected === 'intelligence' ? 'Intelligence' : 'Balance',
-				defaultTier: policy === 'intelligence' ? 'intelligence' : 'balance',
-				firstRestored: { tier: 'balance', tierSource: 'explicit' },
-				secondRestored: { tier: 'efficiency', tierSource: 'explicit' },
-			});
+			assert.deepStrictEqual(
+				{
+					newChatTier,
+					newChatLabel,
+					defaultTier,
+					firstRestored,
+					secondRestored: configuration.getModelConfiguration(MODEL)
+				},
+				{
+					newChatTier: expected,
+					newChatLabel: expected === 'intelligence' ? 'Intelligence' : 'Balance',
+					defaultTier: policy === 'intelligence' ? 'intelligence' : 'balance',
+					firstRestored: { tier: 'balance', tierSource: 'explicit' },
+					secondRestored: { tier: 'efficiency', tierSource: 'explicit' }
+				}
+			);
 		});
 	}
 
@@ -1220,24 +1498,27 @@ suite('ChatModelConfigurationStore', () => {
 		await editor.setModelConfiguration(MODEL, { thinkingEffort: 'medium' });
 		editor.restoreModelConfiguration(MODEL, { thinkingEffort: 'high' }, false);
 
-		assert.deepStrictEqual({ changes, selections, globalWrites: control.setConfigCalls }, {
-			changes: [
-				{ thinkingEffort: 'medium' },
-				{ thinkingEffort: 'high' },
-				{ thinkingEffort: 'low' },
-				{ thinkingEffort: 'medium' },
-				{ thinkingEffort: 'high' },
-			],
-			selections: [
-				{ modelId: MODEL, configuration: { thinkingEffort: 'low' } },
-				{ modelId: MODEL, configuration: { thinkingEffort: 'low' } },
-				{ modelId: MODEL, configuration: { thinkingEffort: 'medium' } },
-			],
-			globalWrites: [
-				{ modelId: MODEL, values: { thinkingEffort: 'low' } },
-				{ modelId: MODEL, values: { thinkingEffort: 'medium' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{ changes, selections, globalWrites: control.setConfigCalls },
+			{
+				changes: [
+					{ thinkingEffort: 'medium' },
+					{ thinkingEffort: 'high' },
+					{ thinkingEffort: 'low' },
+					{ thinkingEffort: 'medium' },
+					{ thinkingEffort: 'high' }
+				],
+				selections: [
+					{ modelId: MODEL, configuration: { thinkingEffort: 'low' } },
+					{ modelId: MODEL, configuration: { thinkingEffort: 'low' } },
+					{ modelId: MODEL, configuration: { thinkingEffort: 'medium' } }
+				],
+				globalWrites: [
+					{ modelId: MODEL, values: { thinkingEffort: 'low' } },
+					{ modelId: MODEL, values: { thinkingEffort: 'medium' } }
+				]
+			}
+		);
 	});
 
 	test('setting an unchanged value does not fire onDidChange or rewrite storage', () => {
@@ -1283,33 +1564,39 @@ suite('ChatModelConfigurationStore', () => {
 		store.add(editor.onDidChange(modelIds => changes.push(...modelIds)));
 		const input: ChatInputPart = Object.assign(Object.create(ChatInputPart.prototype), {
 			_modelConfigStore: editor,
-			_requestProgrammaticLanguageModel: async () => true,
+			_requestProgrammaticLanguageModel: async () => true
 		});
 
 		await input.requestModelByIdentifier(MODEL, { thinkingEffort: 'low' });
 		await input.requestModelByIdentifier(MODEL, { thinkingEffort: 'low' });
 		control.fireModelsChanged();
 
-		assert.deepStrictEqual({
-			restored: editor.getModelConfiguration(MODEL),
-			inherited: createStore(storage, control.service).getModelConfiguration(MODEL),
-			globalWrites: control.setConfigCalls,
-			changes,
-		}, {
-			restored: { thinkingEffort: 'low' },
-			inherited: { thinkingEffort: 'high' },
-			globalWrites: [],
-			changes: [MODEL],
-		});
+		assert.deepStrictEqual(
+			{
+				restored: editor.getModelConfiguration(MODEL),
+				inherited: createStore(storage, control.service).getModelConfiguration(MODEL),
+				globalWrites: control.setConfigCalls,
+				changes
+			},
+			{
+				restored: { thinkingEffort: 'low' },
+				inherited: { thinkingEffort: 'high' },
+				globalWrites: [],
+				changes: [MODEL]
+			}
+		);
 
 		await editor.setModelConfiguration(MODEL, { thinkingEffort: 'low' });
-		assert.deepStrictEqual({
-			inherited: createStore(storage, control.service).getModelConfiguration(MODEL),
-			globalWrites: control.setConfigCalls,
-		}, {
-			inherited: { thinkingEffort: 'low' },
-			globalWrites: [{ modelId: MODEL, values: { thinkingEffort: 'low' } }],
-		});
+		assert.deepStrictEqual(
+			{
+				inherited: createStore(storage, control.service).getModelConfiguration(MODEL),
+				globalWrites: control.setConfigCalls
+			},
+			{
+				inherited: { thinkingEffort: 'low' },
+				globalWrites: [{ modelId: MODEL, values: { thinkingEffort: 'low' } }]
+			}
+		);
 	});
 
 	test('restoreModelConfiguration ignores values that the current schema rejects', () => {
@@ -1339,13 +1626,16 @@ suite('ChatModelConfigurationStore', () => {
 		advertised.restoreModelConfiguration(MODEL, { tier: 'hydrafusion' });
 		stale.restoreModelConfiguration(MODEL, { tier: 'intelligence' });
 
-		assert.deepStrictEqual({
-			advertised: advertised.getModelConfiguration(MODEL)?.tier,
-			stale: stale.getModelConfiguration(MODEL)?.tier,
-		}, {
-			advertised: 'hydrafusion',
-			stale: 'balance',
-		});
+		assert.deepStrictEqual(
+			{
+				advertised: advertised.getModelConfiguration(MODEL)?.tier,
+				stale: stale.getModelConfiguration(MODEL)?.tier
+			},
+			{
+				advertised: 'hydrafusion',
+				stale: 'balance'
+			}
+		);
 	});
 
 	test('clear() drops in-memory snapshots so the next read re-seeds from storage', () => {
@@ -1426,9 +1716,9 @@ suite('ChatModelConfigurationStore', () => {
 		let registered = false;
 		const service = {
 			onDidChangeLanguageModels: emitter.event,
-			lookupLanguageModel: (_id: string) => registered ? ({ configurationSchema: schemaWithContextSize } as ILanguageModelChatMetadata) : undefined,
+			lookupLanguageModel: (_id: string) => (registered ? ({ configurationSchema: schemaWithContextSize } as ILanguageModelChatMetadata) : undefined),
 			getModelConfiguration: (_id: string) => ({ thinkingEffort: 'high' }),
-			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => { },
+			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => {}
 		} as unknown as ILanguageModelsService;
 		const editor = createStore(storage, service);
 
@@ -1461,9 +1751,9 @@ suite('ChatModelConfigurationStore', () => {
 		let registered = false;
 		const service = {
 			onDidChangeLanguageModels: emitter.event,
-			lookupLanguageModel: (_id: string) => registered ? ({ configurationSchema: schemaWithContextSize } as ILanguageModelChatMetadata) : undefined,
+			lookupLanguageModel: (_id: string) => (registered ? ({ configurationSchema: schemaWithContextSize } as ILanguageModelChatMetadata) : undefined),
 			getModelConfiguration: (_id: string) => undefined,
-			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => { },
+			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => {}
 		} as unknown as ILanguageModelsService;
 		const editor = createStore(storage, service);
 
@@ -1488,9 +1778,9 @@ suite('ChatModelConfigurationStore', () => {
 	function createMultiKeyService(): ILanguageModelsService {
 		return {
 			onDidChangeLanguageModels: Event.None,
-			lookupLanguageModel: (_id: string) => ({ configurationSchema: schemaWithContextSize } as ILanguageModelChatMetadata),
+			lookupLanguageModel: (_id: string) => ({ configurationSchema: schemaWithContextSize }) as ILanguageModelChatMetadata,
 			getModelConfiguration: (_id: string) => undefined,
-			setModelConfiguration: async (_id: string, _values: IStringDictionary<unknown>) => { },
+			setModelConfiguration: async (_id: string, _values: IStringDictionary<unknown>) => {}
 		} as unknown as ILanguageModelsService;
 	}
 
@@ -1537,9 +1827,9 @@ suite('ChatModelConfigurationStore', () => {
 		let registered = false;
 		const service = {
 			onDidChangeLanguageModels: emitter.event,
-			lookupLanguageModel: (_id: string) => registered ? ({ configurationSchema: schemaWithContextSize } as ILanguageModelChatMetadata) : undefined,
+			lookupLanguageModel: (_id: string) => (registered ? ({ configurationSchema: schemaWithContextSize } as ILanguageModelChatMetadata) : undefined),
 			getModelConfiguration: (_id: string) => undefined,
-			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => { },
+			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => {}
 		} as unknown as ILanguageModelsService;
 		const editor = createStore(storage, service);
 
@@ -1574,7 +1864,17 @@ suite('ChatModelConfigurationStore', () => {
 		const storage = store.add(new InMemoryStorageService());
 		let key = 'chat.modelConfiguration.scopeA';
 		const service = createStubService();
-		const editor = store.add(new ChatModelConfigurationStore(() => key, () => true, constObservable(false), service, storage, new NullManagedSettingsService(), new NullLogService()));
+		const editor = store.add(
+			new ChatModelConfigurationStore(
+				() => key,
+				() => true,
+				constObservable(false),
+				service,
+				storage,
+				new NullManagedSettingsService(),
+				new NullLogService()
+			)
+		);
 
 		editor.setModelConfiguration(MODEL, { thinkingEffort: 'high' });
 		assert.deepStrictEqual(editor.getModelConfiguration(MODEL), { thinkingEffort: 'high' });
@@ -1601,9 +1901,9 @@ suite('ChatModelConfigurationStore', () => {
 		let registered = false;
 		const service = {
 			onDidChangeLanguageModels: emitter.event,
-			lookupLanguageModel: (_id: string) => registered ? ({ configurationSchema: schemaWithContextSize } as ILanguageModelChatMetadata) : undefined,
+			lookupLanguageModel: (_id: string) => (registered ? ({ configurationSchema: schemaWithContextSize } as ILanguageModelChatMetadata) : undefined),
 			getModelConfiguration: (_id: string) => undefined,
-			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => { },
+			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => {}
 		} as unknown as ILanguageModelsService;
 		const editor = createStore(storage, service);
 
@@ -1634,25 +1934,27 @@ suite('ChatModelConfigurationStore', () => {
 		const storage = store.add(new InMemoryStorageService());
 		const emitter = store.add(new Emitter<string>());
 		let registered = false;
-		const metadata = () => registered
-			? ({ configurationSchema: schemaWithContextSize, maxInputTokens: FULL_WINDOW } as ILanguageModelChatMetadata)
-			: undefined;
+		const metadata = () =>
+			registered ? ({ configurationSchema: schemaWithContextSize, maxInputTokens: FULL_WINDOW } as ILanguageModelChatMetadata) : undefined;
 		const service = {
 			onDidChangeLanguageModels: emitter.event,
 			lookupLanguageModel: (_id: string) => metadata(),
 			getModelConfiguration: (_id: string) => ({ thinkingEffort: 'high' }),
-			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => { },
+			setModelConfiguration: async (_modelId: string, _values: IStringDictionary<unknown>) => {}
 		} as unknown as ILanguageModelsService;
 		const editor = createStore(storage, service);
 
 		// The widget's denominator, fed by the store resolver, recomputed on change.
-		const computeDenominator = () => resolveContextWindowInputTokens(
-			editor.getModelConfiguration(MODEL),
-			metadata()?.configurationSchema,
-			metadata()?.maxInputTokens,
-		);
+		const computeDenominator = () =>
+			resolveContextWindowInputTokens(editor.getModelConfiguration(MODEL), metadata()?.configurationSchema, metadata()?.maxInputTokens);
 		const denominators: (number | undefined)[] = [computeDenominator()];
-		store.add(editor.onDidChange(ids => { if (ids.includes(MODEL)) { denominators.push(computeDenominator()); } }));
+		store.add(
+			editor.onDidChange(ids => {
+				if (ids.includes(MODEL)) {
+					denominators.push(computeDenominator());
+				}
+			})
+		);
 
 		// Schema loads: the store heals the snapshot and notifies the widget.
 		registered = true;
@@ -1661,7 +1963,7 @@ suite('ChatModelConfigurationStore', () => {
 		assert.deepStrictEqual(denominators, [undefined, DEFAULT_TIER]);
 	});
 
-	test('restore preserves a reopened conversation\'s config for an unregistered model instead of re-pinning a shared stale value', () => {
+	test(`restore preserves a reopened conversation's config for an unregistered model instead of re-pinning a shared stale value`, () => {
 		// Repro of the per-conversation restore bug: two conversations share the
 		// (location, sessionType)-scoped store. Conversation B picked a large
 		// context window, leaving the shared bucket + in-memory snapshot at 936k.
@@ -1677,7 +1979,7 @@ suite('ChatModelConfigurationStore', () => {
 			onDidChangeLanguageModels: Event.None,
 			lookupLanguageModel: (_id: string) => undefined,
 			getModelConfiguration: (_id: string) => undefined,
-			setModelConfiguration: async (_id: string, _values: IStringDictionary<unknown>) => { },
+			setModelConfiguration: async (_id: string, _values: IStringDictionary<unknown>) => {}
 		} as unknown as ILanguageModelsService;
 		const editor = createStore(storage, service);
 

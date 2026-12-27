@@ -28,7 +28,13 @@ import { ActionListItemKind, IActionListDelegate, IActionListItem, IActionListOp
 import { ITabDescriptor } from '../../../../../platform/actionWidget/browser/tabbedActionListWidget.js';
 import { IMenuService, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
 import { RemoteAgentHostConnectionStatus, RemoteAgentHostsEnabledSettingId } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
-import { DevContainerSample, devContainerSamples, devContainerSampleUri, findDevContainerSample, getDevContainerSampleUrl } from '../../../../../platform/agentHost/common/devContainerSamples.js';
+import {
+	DevContainerSample,
+	devContainerSamples,
+	devContainerSampleUri,
+	findDevContainerSample,
+	getDevContainerSampleUrl
+} from '../../../../../platform/agentHost/common/devContainerSamples.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ContextKeyExpression, IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
@@ -46,30 +52,79 @@ import { renderIcon } from '../../../../../base/browser/ui/iconLabel/iconLabels.
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { IFolderLocation } from '../../../../../platform/workspace/common/folderLocations.js';
 import { WORKSPACE_FILTER } from '../../../../../platform/workspace/common/workspace.js';
-import { FolderLocationKind, getCurrentFolderLocationDescription, getFolderLocationDetail, getNewWorktreeDetail, getNewWorktreeLabel, groupFolderLocations } from '../../../chat/browser/agentSessions/agentHost/agentHostFolderLocationSections.js';
-import { IGitHubInfo, ISessionWorkspace, ISessionWorkspaceConfig, ISessionWorkspaceBrowseAction, ISessionWorkspaceBrowseOptions, SESSION_WORKSPACE_GROUP_GITHUB, SESSION_WORKSPACE_GROUP_LOCAL, SESSION_WORKSPACE_GROUP_REMOTE } from '../../../../services/sessions/common/session.js';
+import {
+	FolderLocationKind,
+	getCurrentFolderLocationDescription,
+	getFolderLocationDetail,
+	getNewWorktreeDetail,
+	getNewWorktreeLabel,
+	groupFolderLocations
+} from '../../../chat/browser/agentSessions/agentHost/agentHostFolderLocationSections.js';
+import {
+	IGitHubInfo,
+	ISessionWorkspace,
+	ISessionWorkspaceConfig,
+	ISessionWorkspaceBrowseAction,
+	ISessionWorkspaceBrowseOptions,
+	SESSION_WORKSPACE_GROUP_GITHUB,
+	SESSION_WORKSPACE_GROUP_LOCAL,
+	SESSION_WORKSPACE_GROUP_REMOTE
+} from '../../../../services/sessions/common/session.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
 import { cloneRepository } from '../cloneRepository.js';
 import { IRecentWorkspace, ISessionsRecentWorkspacesService, isWorktreeWorkspaceUri } from '../sessionsRecentWorkspacesService.js';
-import { IAgentHostSessionsProvider, isAgentHostEnvironmentAvailable, isAgentHostProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../common/agentHostSessionsProvider.js';
+import {
+	IAgentHostSessionsProvider,
+	isAgentHostEnvironmentAvailable,
+	isAgentHostProvider,
+	LOCAL_AGENT_HOST_PROVIDER_ID
+} from '../../common/agentHostSessionsProvider.js';
 import { SessionWorkspacePickerGroupContext } from '../../common/contextkeys.js';
-import { compareWorkspaceRecency, IRecentSessionWorkspace, ISessionWorkspacesService, IWorkspaceRecency, SessionWorkspaceError } from '../../../../services/sessions/common/sessionWorkspaces.js';
+import {
+	compareWorkspaceRecency,
+	IRecentSessionWorkspace,
+	ISessionWorkspacesService,
+	IWorkspaceRecency,
+	SessionWorkspaceError
+} from '../../../../services/sessions/common/sessionWorkspaces.js';
 import { observableSessionWorkspacesEnabled } from '../../common/sessionConfig.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { DEFAULT_SESSION_WORKSPACE_ICON, getSessionWorkspaceIcon } from '../../../../services/sessions/common/sessionWorkspaceAppearance.js';
-import { EDIT_SESSION_WORKSPACE_COMMAND_ID, INewSessionWorkspaceOptions, NEW_SESSION_WORKSPACE_COMMAND_ID, OPEN_SESSION_WORKSPACE_IN_EDITOR_COMMAND_ID, REMOVE_SESSION_WORKSPACE_COMMAND_ID, SESSION_WORKSPACE_EDITOR_WHEN } from '../workspaceEditor/sessionWorkspaceEditorCommands.js';
+import {
+	EDIT_SESSION_WORKSPACE_COMMAND_ID,
+	INewSessionWorkspaceOptions,
+	NEW_SESSION_WORKSPACE_COMMAND_ID,
+	OPEN_SESSION_WORKSPACE_IN_EDITOR_COMMAND_ID,
+	REMOVE_SESSION_WORKSPACE_COMMAND_ID,
+	SESSION_WORKSPACE_EDITOR_WHEN
+} from '../workspaceEditor/sessionWorkspaceEditorCommands.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { defaultButtonStyles, defaultCountBadgeStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
-import { areDevContainerSamplesEnabled, DevContainerAgentHostEnabledSettingId, DevContainerSamplesEnabledSettingId, DevContainerWslcEnabledSettingId, DevContainerAppleContainerEnabledSettingId } from '../../common/devContainerAgentHostService.js';
+import {
+	areDevContainerSamplesEnabled,
+	DevContainerAgentHostEnabledSettingId,
+	DevContainerSamplesEnabledSettingId,
+	DevContainerWslcEnabledSettingId,
+	DevContainerAppleContainerEnabledSettingId
+} from '../../common/devContainerAgentHostService.js';
 import { reportNewChatPickerClosed } from '../newChatPickerTelemetry.js';
 import { Menus } from '../menus.js';
 import { markOnboardingTarget } from '../../../onboarding/browser/spotlight/onboardingTarget.js';
 import { NewSessionWorkspacePreselectionSource } from '../newSessionComposerService.js';
-import { IWorkspaceSelectionSnapshot, WorkspaceSelectionOrigin, WorkspaceSessionFallbackState } from '../../../../services/sessions/common/workspaceSelection.js';
+import {
+	IWorkspaceSelectionSnapshot,
+	WorkspaceSelectionOrigin,
+	WorkspaceSessionFallbackState
+} from '../../../../services/sessions/common/workspaceSelection.js';
 import { type IResolvedFolderWorkspace, SessionWorkspaceFallback } from './sessionWorkspaceFallback.js';
 import { IChatRequestVariableEntry } from '../../../chat/common/attachments/chatVariableEntries.js';
-import { ADDITIONAL_FOLDER_CONTEXT_ID_PREFIX, ADDITIONAL_REPOSITORY_CONTEXT_ID_PREFIX, getAdditionalFolderContextId, getAdditionalRepositoryContextId } from '../../common/newChatContextIds.js';
+import {
+	ADDITIONAL_FOLDER_CONTEXT_ID_PREFIX,
+	ADDITIONAL_REPOSITORY_CONTEXT_ID_PREFIX,
+	getAdditionalFolderContextId,
+	getAdditionalRepositoryContextId
+} from '../../common/newChatContextIds.js';
 import { getSessionsTelemetryProviderId, logSessionWorkspaceAction, SessionWorkspaceActionSource } from '../../common/sessionsTelemetry.js';
 import { registerPickerKeybindingPresentation } from './newChatPickerKeybinding.js';
 import { getNoWorkspaceChoicePresentation } from './noWorkspaceChoice.js';
@@ -85,7 +140,11 @@ type DevContainerSampleSelectedEvent = {
 type DevContainerSampleSelectedClassification = {
 	owner: 'chrmarti';
 	comment: 'Records accepted user selections of Dev Container samples in the Agents workspace picker, not container provisioning or session creation.';
-	sampleId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The selected built-in sample catalog identifier: go, dotnet, node, php, python, or rust. Does not contain a workspace path or repository URL.' };
+	sampleId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The selected built-in sample catalog identifier: go, dotnet, node, php, python, or rust. Does not contain a workspace path or repository URL.';
+	};
 };
 
 const FILTER_THRESHOLD = 10;
@@ -103,7 +162,7 @@ export const WORKSPACE_PICKER_LIST_OPTIONS = {
 	reserveSubmenuSpace: false,
 	inlineDescription: true,
 	showGroupTitleOnFirstItem: true,
-	hideDefaultKeybindingTooltip: true,
+	hideDefaultKeybindingTooltip: true
 } as const satisfies IActionListOptions;
 
 /**
@@ -112,7 +171,7 @@ export const WORKSPACE_PICKER_LIST_OPTIONS = {
  */
 export const RESTRICTED_WORKSPACE_PICKER_LIST_OPTIONS = {
 	...WORKSPACE_PICKER_LIST_OPTIONS,
-	className: `${WORKSPACE_PICKER_LIST_OPTIONS.className} sessions-restricted-workspace-picker-list`,
+	className: `${WORKSPACE_PICKER_LIST_OPTIONS.className} sessions-restricted-workspace-picker-list`
 } as const satisfies IActionListOptions;
 
 /**
@@ -159,13 +218,32 @@ export interface IWorkspacePickerItem {
 }
 
 /** A bounded category of a picked {@link IWorkspacePickerItem}, safe to send in telemetry. */
-type WorkspacePickerSelectionKind = 'noWorkspace' | 'newWorktree' | 'workspace' | 'missingWorkspace' | 'openWorkspaceFile' | 'newWorkspace' | 'browse' | 'browseAsContext' | 'devContainer' | 'folder' | 'repository' | 'remote' | 'command' | 'action' | 'other';
+type WorkspacePickerSelectionKind =
+	| 'noWorkspace'
+	| 'newWorktree'
+	| 'workspace'
+	| 'missingWorkspace'
+	| 'openWorkspaceFile'
+	| 'newWorkspace'
+	| 'browse'
+	| 'browseAsContext'
+	| 'devContainer'
+	| 'folder'
+	| 'repository'
+	| 'remote'
+	| 'command'
+	| 'action'
+	| 'other';
 
 /**
  * The {@link WorkspacePickerSelectionKind} of `item`, whose folder, if any, resolves to a workspace of `group`, and whose
  * browse action, if any, attaches what it picks as context when `browseActionAttachesContext`.
  */
-function getWorkspacePickerSelectionKind(item: IWorkspacePickerItem, group: string | undefined, browseActionAttachesContext: boolean): WorkspacePickerSelectionKind {
+function getWorkspacePickerSelectionKind(
+	item: IWorkspacePickerItem,
+	group: string | undefined,
+	browseActionAttachesContext: boolean
+): WorkspacePickerSelectionKind {
 	if (item.id === 'workspacePicker.chat') {
 		return 'noWorkspace';
 	}
@@ -192,9 +270,7 @@ function getWorkspacePickerSelectionKind(item: IWorkspacePickerItem, group: stri
 		return 'devContainer';
 	}
 	if (item.folderUri) {
-		return group === SESSION_WORKSPACE_GROUP_LOCAL ? 'folder'
-			: group === SESSION_WORKSPACE_GROUP_GITHUB ? 'repository'
-				: 'remote';
+		return group === SESSION_WORKSPACE_GROUP_LOCAL ? 'folder' : group === SESSION_WORKSPACE_GROUP_GITHUB ? 'repository' : 'remote';
 	}
 	if (item.commandId) {
 		return 'command';
@@ -344,7 +420,6 @@ let lastSelectionRevision = 0;
  * Browse actions from providers are appended at the bottom of the list.
  */
 export class WorkspacePicker extends Disposable {
-
 	protected readonly _onDidSelectWorkspace = this._register(new Emitter<URI | undefined>());
 	readonly onDidSelectWorkspace: Event<URI | undefined> = this._onDidSelectWorkspace.event;
 	private readonly _onDidSelectWorkspaceMode = this._register(new Emitter<{ readonly folderUri: URI; readonly preferDevContainer: boolean }>());
@@ -402,7 +477,9 @@ export class WorkspacePicker extends Disposable {
 	private _selectionOrigin = WorkspaceSelectionOrigin.None;
 	private _selectionGeneration = 0;
 	private _sessionRestoreGeneration = 0;
-	private readonly _sessionRestoreState = observableValue<{ readonly generation: number; readonly selectionGeneration: number; readonly state: WorkspaceSessionFallbackState } | undefined>(this, undefined);
+	private readonly _sessionRestoreState = observableValue<
+		{ readonly generation: number; readonly selectionGeneration: number; readonly state: WorkspaceSessionFallbackState } | undefined
+	>(this, undefined);
 	private readonly _sessionWorkspaceFallback: SessionWorkspaceFallback | undefined;
 	private readonly _localWorkspaceChecks = this._register(new Limiter<void>(4));
 
@@ -424,11 +501,11 @@ export class WorkspacePicker extends Disposable {
 	private readonly _gitHubInfoWatch = this._register(new MutableDisposable());
 	private readonly _providerSessionTypesWatch = this._register(new MutableDisposable());
 	private readonly _localBrowseAction: ISessionWorkspaceBrowseAction = {
-		label: localize('workspacePicker.browseSelectLocal', "Select..."),
+		label: localize('workspacePicker.browseSelectLocal', 'Select...'),
 		group: SESSION_WORKSPACE_GROUP_LOCAL,
 		icon: Codicon.folderOpened,
 		providerId: '',
-		run: async () => (await this._browseForLocalFolder())?.workspace,
+		run: async () => (await this._browseForLocalFolder())?.workspace
 	};
 	/**
 	 * "Primary" trigger. This is the most recently created entry. Preserved for subclass
@@ -449,13 +526,15 @@ export class WorkspacePicker extends Disposable {
 	private readonly _onDidChangeDevContainerAvailability = this._register(new Emitter<void>());
 	readonly onDidChangeDevContainerAvailability = this._onDidChangeDevContainerAvailability.event;
 	private readonly _devContainerAvailabilityLimiter = this._register(new Limiter<boolean>(4));
-	private readonly _devContainerAvailabilityRefresh = this._register(new RunOnceScheduler(() => {
-		const activeTrigger = this._activeTriggerElement;
-		if (!activeTrigger || !this.actionWidgetService.isVisible) {
-			return;
-		}
-		this.actionWidgetService.updateItems(this._buildItems(), undefined, { preserveHover: true, preserveScrollPosition: true });
-	}, 50));
+	private readonly _devContainerAvailabilityRefresh = this._register(
+		new RunOnceScheduler(() => {
+			const activeTrigger = this._activeTriggerElement;
+			if (!activeTrigger || !this.actionWidgetService.isVisible) {
+				return;
+			}
+			this.actionWidgetService.updateItems(this._buildItems(), undefined, { preserveHover: true, preserveScrollPosition: true });
+		}, 50)
+	);
 	private _attachedContext: readonly IChatRequestVariableEntry[] = [];
 	private readonly _pickerGroupContext: IContextKey<string>;
 	private _activeTriggerElement: HTMLElement | undefined;
@@ -488,7 +567,10 @@ export class WorkspacePicker extends Disposable {
 	get selectedSessionWorkspace(): IRecentSessionWorkspace | undefined {
 		const uri = this._selectedSessionWorkspaceUri;
 		const workspace = uri && this._workspacesEnabled.get() ? this.sessionWorkspacesService.getWorkspace(uri) : undefined;
-		return workspace && this._selectedFolderUri && workspace.folders.length > 0 && this.uriIdentityService.extUri.isEqual(workspace.folders[0], this._selectedFolderUri)
+		return workspace &&
+			this._selectedFolderUri &&
+			workspace.folders.length > 0 &&
+			this.uriIdentityService.extUri.isEqual(workspace.folders[0], this._selectedFolderUri)
 			? workspace
 			: undefined;
 	}
@@ -501,9 +583,7 @@ export class WorkspacePicker extends Disposable {
 	/** The workspace configuration to create the session in: that of the picked workspace's file, when it could be read. */
 	get selectedWorkspaceConfig(): ISessionWorkspaceConfig | undefined {
 		const workspace = this.selectedSessionWorkspace;
-		return workspace && !workspace.missing
-			? { uri: workspace.uri, name: workspace.name, folders: workspace.folders }
-			: undefined;
+		return workspace && !workspace.missing ? { uri: workspace.uri, name: workspace.name, folders: workspace.folders } : undefined;
 	}
 
 	/**
@@ -531,9 +611,12 @@ export class WorkspacePicker extends Disposable {
 		const folderUri = this._selectedFolderUri;
 		const supportsSessionFolders = this.options.supportsSessionFolders;
 		const supported = supportsSessionFolders?.get() ?? (!!supportsSessionFolders && this._addedSessionFolders.length > 0);
-		return !!folderUri && supported
-			&& this._getNoWorkspaceOption()?.isSelected !== true
-			&& this._resolveFolder(folderUri)?.workspace.group === SESSION_WORKSPACE_GROUP_LOCAL;
+		return (
+			!!folderUri &&
+			supported &&
+			this._getNoWorkspaceOption()?.isSelected !== true &&
+			this._resolveFolder(folderUri)?.workspace.group === SESSION_WORKSPACE_GROUP_LOCAL
+		);
 	}
 
 	/**
@@ -554,13 +637,13 @@ export class WorkspacePicker extends Disposable {
 		}
 		const generation = this._selectionGeneration;
 		const picked = await this.fileDialogService.showOpenDialog({
-			title: localize('workspacePicker.addSessionFolders.title', "Add Folders to Session"),
+			title: localize('workspacePicker.addSessionFolders.title', 'Add Folders to Session'),
 			canSelectFiles: false,
 			canSelectFolders: true,
 			canSelectMany: true,
-			openLabel: mnemonicButtonLabel(localize({ key: 'workspacePicker.addSessionFolders.open', comment: ['&& denotes a mnemonic'] }, "&&Add")),
+			openLabel: mnemonicButtonLabel(localize({ key: 'workspacePicker.addSessionFolders.open', comment: ['&& denotes a mnemonic'] }, '&&Add')),
 			// The session works on this computer, also in a window connected to a remote
-			availableFileSystems: [Schemas.file],
+			availableFileSystems: [Schemas.file]
 		});
 		const folders = picked?.filter(folder => folder.scheme === Schemas.file);
 		// Folders picked for a selection that changed while picking do not apply to it
@@ -688,20 +771,28 @@ export class WorkspacePicker extends Disposable {
 	private _persistAddedSessionFolders(previous: readonly URI[]): void {
 		const checked = this._selectionPersisted ? this._restoreCheckedWorkspace() : undefined;
 		const folderUri = checked?.workspace.folders[0]?.root;
-		if (checked && folderUri && this.uriIdentityService.extUri.isEqual(folderUri, this._selectedFolderUri)
-			&& (!this._store.isDisposed || this._isSameFolderList(checked.addedSessionFolders ?? [], previous))) {
+		if (
+			checked &&
+			folderUri &&
+			this.uriIdentityService.extUri.isEqual(folderUri, this._selectedFolderUri) &&
+			(!this._store.isDisposed || this._isSameFolderList(checked.addedSessionFolders ?? [], previous))
+		) {
 			// Adding folders to its session is not a new pick of the folder
-			this.recentWorkspacesService.addRecentWorkspace(folderUri, checked.providerId, true, checked.sessionWorkspaceUri, this._addedSessionFolders, { keepRecency: true });
+			this.recentWorkspacesService.addRecentWorkspace(folderUri, checked.providerId, true, checked.sessionWorkspaceUri, this._addedSessionFolders, {
+				keepRecency: true
+			});
 		}
 	}
 
 	/** Removes the restored added folders that are gone. Only a not-found error means a folder is gone; one that can't be read for now stays. */
 	private async _removeMissingAddedSessionFolders(): Promise<void> {
 		const folders = this._addedSessionFolders;
-		const missing = await Promise.all(folders.map(async folder => {
-			const error = folder.scheme === Schemas.file && this.fileService.hasProvider(folder) ? await this._statLocalFolder(folder) : undefined;
-			return !!error && toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND;
-		}));
+		const missing = await Promise.all(
+			folders.map(async folder => {
+				const error = folder.scheme === Schemas.file && this.fileService.hasProvider(folder) ? await this._statLocalFolder(folder) : undefined;
+				return !!error && toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND;
+			})
+		);
 		// The checks apply only to the list they checked, which every change of the added folders replaces, also with the same
 		// folders for another selection
 		if (missing.includes(true) && !this._store.isDisposed && folders === this._addedSessionFolders) {
@@ -790,10 +881,15 @@ export class WorkspacePicker extends Disposable {
 			origin: this._selectionOrigin,
 			state: this.isNoWorkspaceSelected() ? 'noWorkspace' : !this._selectedFolderUri ? 'none' : this._selectedResolved ? 'selected' : 'unresolved',
 			historyState: this.recentWorkspacesService.historyLoadState.get(),
-			sessionFallbackState: !this._sessionWorkspaceFallback ? 'disabled'
-				: restoreState?.generation === this._sessionRestoreGeneration && restoreState.selectionGeneration === this._selectionGeneration && !this._userHasPicked && this._canRestoreWorkspace()
-					? restoreState.state : 'idle',
-			registeredProviderCount: this.sessionsProvidersService.getProviders().length,
+			sessionFallbackState: !this._sessionWorkspaceFallback
+				? 'disabled'
+				: restoreState?.generation === this._sessionRestoreGeneration &&
+					  restoreState.selectionGeneration === this._selectionGeneration &&
+					  !this._userHasPicked &&
+					  this._canRestoreWorkspace()
+					? restoreState.state
+					: 'idle',
+			registeredProviderCount: this.sessionsProvidersService.getProviders().length
 		};
 	}
 
@@ -847,67 +943,91 @@ export class WorkspacePicker extends Disposable {
 		@IProgressService private readonly progressService: IProgressService,
 		@ISessionWorkspacesService private readonly sessionWorkspacesService: ISessionWorkspacesService,
 		@ILabelService private readonly labelService: ILabelService,
-		@IProductService productService: IProductService,
+		@IProductService productService: IProductService
 	) {
 		super();
 		// First, so that the revision has moved for every other listener of a change
-		this._register(Event.any<unknown>(this._onDidChangeSelection.event, this._onDidSelectWorkspace.event)(() => this._selectionRevision = ++lastSelectionRevision));
+		this._register(
+			Event.any<unknown>(this._onDidChangeSelection.event, this._onDidSelectWorkspace.event)(() => (this._selectionRevision = ++lastSelectionRevision))
+		);
 		// Read from the configuration, not the workspaces service, so that the service is only created while workspaces are on
 		this._workspacesEnabled = observableSessionWorkspacesEnabled(this.configurationService, productService);
 		let initialized = false;
 		// The folders of each workspace as last read, to tell when the selected workspace's folders change
 		let workspaceFolders = new ResourceMap<readonly URI[]>(uri => this.uriIdentityService.extUri.getComparisonKey(uri));
-		this._register(autorun(reader => {
-			const workspaces = this._workspacesEnabled.read(reader) ? this.sessionWorkspacesService.workspaces.read(reader) : [];
-			const historyLoadState = this.recentWorkspacesService.historyLoadState.read(reader);
-			const previousFolders = this._selectedSessionWorkspaceUri && workspaceFolders.get(this._selectedSessionWorkspaceUri);
-			workspaceFolders = new ResourceMap<readonly URI[]>(workspaces.map((workspace): [URI, readonly URI[]] => [workspace.uri, workspace.folders]), uri => this.uriIdentityService.extUri.getComparisonKey(uri));
-			const renamed = this._followRenamedSessionWorkspace();
-			// The selected workspace's folders as last read are kept while it is not listed, such as while its file is read
-			// again, so that a change is noticed once it is listed again
-			if (this._selectedSessionWorkspaceUri && previousFolders && !workspaceFolders.has(this._selectedSessionWorkspaceUri)) {
-				workspaceFolders.set(this._selectedSessionWorkspaceUri, previousFolders);
-			}
-			if (initialized) {
-				this._reconcileSelectedWorkspace(workspaceFolders, previousFolders, renamed, historyLoadState !== 'loading');
-			}
-			initialized = true;
-		}));
+		this._register(
+			autorun(reader => {
+				const workspaces = this._workspacesEnabled.read(reader) ? this.sessionWorkspacesService.workspaces.read(reader) : [];
+				const historyLoadState = this.recentWorkspacesService.historyLoadState.read(reader);
+				const previousFolders = this._selectedSessionWorkspaceUri && workspaceFolders.get(this._selectedSessionWorkspaceUri);
+				workspaceFolders = new ResourceMap<readonly URI[]>(
+					workspaces.map((workspace): [URI, readonly URI[]] => [workspace.uri, workspace.folders]),
+					uri => this.uriIdentityService.extUri.getComparisonKey(uri)
+				);
+				const renamed = this._followRenamedSessionWorkspace();
+				// The selected workspace's folders as last read are kept while it is not listed, such as while its file is read
+				// again, so that a change is noticed once it is listed again
+				if (this._selectedSessionWorkspaceUri && previousFolders && !workspaceFolders.has(this._selectedSessionWorkspaceUri)) {
+					workspaceFolders.set(this._selectedSessionWorkspaceUri, previousFolders);
+				}
+				if (initialized) {
+					this._reconcileSelectedWorkspace(workspaceFolders, previousFolders, renamed, historyLoadState !== 'loading');
+				}
+				initialized = true;
+			})
+		);
 
 		this._pickerGroupContext = SessionWorkspacePickerGroupContext.bindTo(this.contextKeyService);
 		this._register(this._devContainerAvailabilityLimiter.onDrained(() => this._devContainerAvailabilityRefresh.schedule()));
-		this._register(autorun(reader => {
-			this.options.environment?.read(reader);
-			this.options.environmentPickerEnabled?.read(reader);
-			this._updateTriggerLabel();
-			this._selectionGeneration++;
-			this._devContainerAvailabilityRefresh.schedule();
-		}));
-		this._sessionWorkspaceFallback = this.options.restoreFromSessions === false
-			? undefined
-			: this._register(this.instantiationService.createInstance(SessionWorkspaceFallback, {
-				canUseProvider: providerId => this._canRestoreProviderWorkspace(providerId),
-				isProviderUnavailable: providerId => this._isProviderUnavailable(providerId),
-				resolveWorkspace: (folderUri, preferredProviderId) => this._resolveFolder(folderUri, preferredProviderId),
-			}));
+		this._register(
+			autorun(reader => {
+				this.options.environment?.read(reader);
+				this.options.environmentPickerEnabled?.read(reader);
+				this._updateTriggerLabel();
+				this._selectionGeneration++;
+				this._devContainerAvailabilityRefresh.schedule();
+			})
+		);
+		this._sessionWorkspaceFallback =
+			this.options.restoreFromSessions === false
+				? undefined
+				: this._register(
+						this.instantiationService.createInstance(SessionWorkspaceFallback, {
+							canUseProvider: providerId => this._canRestoreProviderWorkspace(providerId),
+							isProviderUnavailable: providerId => this._isProviderUnavailable(providerId),
+							resolveWorkspace: (folderUri, preferredProviderId) => this._resolveFolder(folderUri, preferredProviderId)
+						})
+					);
 		this._watchProviderSessionTypes();
 		const allowedFolders = this.options.allowedFolders;
 		if (allowedFolders) {
 			// Whether the picker is read-only follows its allowed folders, such as as a folder joins the window; a selected
 			// folder that leaves them, such as one removed from the window, gives way to the first of them
-			this._register(autorun(reader => {
-				allowedFolders.read(reader);
-				const allowedWorkspace = this.options.allowedWorkspace?.read(reader);
-				const allowed = this._getAllowedFolders();
-				if (allowed && this._selectedFolderUri && !this._isAllowedFolder(this._selectedFolderUri)) {
-					this.setSelectedWorkspace(allowed[0], { persist: false });
-				} else if (allowedWorkspace && this._selectedFolderUri && this._isAllowedWorkspaceFolder(this._selectedFolderUri) && !this.uriIdentityService.extUri.isEqual(this._selectedSessionWorkspaceUri, allowedWorkspace)) {
-					// Keeps the folders the user added, besides those of the workspace
-					this.setSelectedWorkspace(this._selectedFolderUri, { persist: false, providerId: this._selectedResolved?.providerId, sessionWorkspaceUri: allowedWorkspace, sessionFolders: this.sessionFolderUris });
-				}
-				this._reconcileSelectedAllowedFolder();
-				this._updateTriggerLabel();
-			}));
+			this._register(
+				autorun(reader => {
+					allowedFolders.read(reader);
+					const allowedWorkspace = this.options.allowedWorkspace?.read(reader);
+					const allowed = this._getAllowedFolders();
+					if (allowed && this._selectedFolderUri && !this._isAllowedFolder(this._selectedFolderUri)) {
+						this.setSelectedWorkspace(allowed[0], { persist: false });
+					} else if (
+						allowedWorkspace &&
+						this._selectedFolderUri &&
+						this._isAllowedWorkspaceFolder(this._selectedFolderUri) &&
+						!this.uriIdentityService.extUri.isEqual(this._selectedSessionWorkspaceUri, allowedWorkspace)
+					) {
+						// Keeps the folders the user added, besides those of the workspace
+						this.setSelectedWorkspace(this._selectedFolderUri, {
+							persist: false,
+							providerId: this._selectedResolved?.providerId,
+							sessionWorkspaceUri: allowedWorkspace,
+							sessionFolders: this.sessionFolderUris
+						});
+					}
+					this._reconcileSelectedAllowedFolder();
+					this._updateTriggerLabel();
+				})
+			);
 		}
 		if (this._sessionWorkspaceFallback) {
 			this._register(this._sessionWorkspaceFallback.onDidChange(() => this._restoreAutomaticSelection()));
@@ -926,55 +1046,74 @@ export class WorkspacePicker extends Disposable {
 		// selection, and if the user hasn't explicitly picked yet, re-restore
 		// from storage so we upgrade from any fallback to the user's actual
 		// stored selection once its provider arrives.
-		this._register(this.sessionsProvidersService.onDidChangeProviders(() => {
-			this._watchProviderSessionTypes();
-			this._clearDevContainerAvailability();
-			this._sessionWorkspaceFallback?.refreshProviders();
-			if (this._selectedFolderUri) {
-				// Re-resolve in case the previous resolving provider was removed.
-				const reresolved = this._resolveFolder(this._selectedFolderUri);
-				const canonical = reresolved ? undefined : this._canonicalAllowedFolder(this._selectedFolderUri);
-				if (canonical && !this.uriIdentityService.extUri.isEqual(canonical, this._selectedFolderUri)) {
-					// Restricted to its allowed folders: selected again by the allowed folder the window's folder is at
-					this._selectedResolved = undefined;
-					this._reconcileSelectedAllowedFolder();
-				} else if (!reresolved) {
-					this._forgetSelectedFolder();
-					this._selectedDevContainerFolderUri = undefined;
-					this._connectionStatusWatch.clear();
-					this._gitHubInfoWatch.clear();
-					this._updateTriggerLabel();
-					this._onDidChangeSelection.fire();
-					this._onDidSelectWorkspace.fire(undefined);
-				} else {
-					this._selectedResolved = reresolved;
-					this._watchSelectedGitHubInfo();
+		this._register(
+			this.sessionsProvidersService.onDidChangeProviders(() => {
+				this._watchProviderSessionTypes();
+				this._clearDevContainerAvailability();
+				this._sessionWorkspaceFallback?.refreshProviders();
+				if (this._selectedFolderUri) {
+					// Re-resolve in case the previous resolving provider was removed.
+					const reresolved = this._resolveFolder(this._selectedFolderUri);
+					const canonical = reresolved ? undefined : this._canonicalAllowedFolder(this._selectedFolderUri);
+					if (canonical && !this.uriIdentityService.extUri.isEqual(canonical, this._selectedFolderUri)) {
+						// Restricted to its allowed folders: selected again by the allowed folder the window's folder is at
+						this._selectedResolved = undefined;
+						this._reconcileSelectedAllowedFolder();
+					} else if (!reresolved) {
+						this._forgetSelectedFolder();
+						this._selectedDevContainerFolderUri = undefined;
+						this._connectionStatusWatch.clear();
+						this._gitHubInfoWatch.clear();
+						this._updateTriggerLabel();
+						this._onDidChangeSelection.fire();
+						this._onDidSelectWorkspace.fire(undefined);
+					} else {
+						this._selectedResolved = reresolved;
+						this._watchSelectedGitHubInfo();
+					}
 				}
-			}
-			this._restoreAutomaticSelection();
-			this._syncAttachedContext();
-			this._refreshPickerItems();
-		}));
+				this._restoreAutomaticSelection();
+				this._syncAttachedContext();
+				this._refreshPickerItems();
+			})
+		);
 
 		// VS Code's recent-workspace history is loaded asynchronously.
-		this._register(this.recentWorkspacesService.onDidChangeRecentWorkspaces(() => {
-			this._restoreAutomaticSelection();
-			this._refreshRecentWorkspaces();
-		}));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(DevContainerAgentHostEnabledSettingId) || e.affectsConfiguration(RemoteAgentHostsEnabledSettingId)
-				|| e.affectsConfiguration(DevContainerSamplesEnabledSettingId) || e.affectsConfiguration(DevContainerWslcEnabledSettingId) || e.affectsConfiguration(DevContainerAppleContainerEnabledSettingId) || e.affectsConfiguration('chat.disableAIFeatures')) {
-				this._clearDevContainerAvailability(true);
-			}
-		}));
-		this._register(this.fileService.onDidFilesChange(e => {
-			const changedResources = [...e.rawAdded, ...e.rawUpdated, ...e.rawDeleted];
-			if (changedResources.some(resource => resource.path.endsWith('/.devcontainer')
-				|| resource.path.endsWith('/.devcontainer.json')
-				|| resource.path.endsWith('/.devcontainer/devcontainer.json'))) {
-				this._clearDevContainerAvailability(true);
-			}
-		}));
+		this._register(
+			this.recentWorkspacesService.onDidChangeRecentWorkspaces(() => {
+				this._restoreAutomaticSelection();
+				this._refreshRecentWorkspaces();
+			})
+		);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(DevContainerAgentHostEnabledSettingId) ||
+					e.affectsConfiguration(RemoteAgentHostsEnabledSettingId) ||
+					e.affectsConfiguration(DevContainerSamplesEnabledSettingId) ||
+					e.affectsConfiguration(DevContainerWslcEnabledSettingId) ||
+					e.affectsConfiguration(DevContainerAppleContainerEnabledSettingId) ||
+					e.affectsConfiguration('chat.disableAIFeatures')
+				) {
+					this._clearDevContainerAvailability(true);
+				}
+			})
+		);
+		this._register(
+			this.fileService.onDidFilesChange(e => {
+				const changedResources = [...e.rawAdded, ...e.rawUpdated, ...e.rawDeleted];
+				if (
+					changedResources.some(
+						resource =>
+							resource.path.endsWith('/.devcontainer') ||
+							resource.path.endsWith('/.devcontainer.json') ||
+							resource.path.endsWith('/.devcontainer/devcontainer.json')
+					)
+				) {
+					this._clearDevContainerAvailability(true);
+				}
+			})
+		);
 	}
 
 	protected _selectWorkspaceGroup(group: string): void {
@@ -1012,11 +1151,9 @@ export class WorkspacePicker extends Disposable {
 			slot.classList.toggle('sessions-workspace-picker-trigger', options.reflectsWorkspace === true);
 			this._renderDisposables.add(this._addTrigger(slot, options, hoverDelegate));
 		}
-		const platformObserver = this._renderDisposables.add(new dom.DisposableResizeObserver(
-			'WorkspacePicker.chatPetPlatforms',
-			() => this._onDidChangeChatPetPlatform.fire(),
-			dom.getWindow(row),
-		));
+		const platformObserver = this._renderDisposables.add(
+			new dom.DisposableResizeObserver('WorkspacePicker.chatPetPlatforms', () => this._onDidChangeChatPetPlatform.fire(), dom.getWindow(row))
+		);
 		for (const trigger of this._triggerElements) {
 			this._renderDisposables.add(platformObserver.observe(trigger));
 		}
@@ -1036,13 +1173,23 @@ export class WorkspacePicker extends Disposable {
 		const triggerDisposables = new DisposableStore();
 
 		const tooltip = options?.tooltip;
-		const getTooltip = typeof tooltip === 'function' ? () => {
-			const label = tooltip();
-			return options?.focusCommand?.enabled.get() ? this.keybindingService.appendKeybinding(label, options.focusCommand.id) : label;
-		} : undefined;
-		const { trigger, action } = createSessionPickerToolbar(triggerDisposables, slot, this.instantiationService,
-			options?.focusCommand?.id ?? 'sessions.workspacePicker', options?.ariaLabel ?? localize('workspacePicker.chooseWorkspace', "Choose Workspace"),
-			() => this.showPicker(false, trigger, options?.group, options?.attachesContext), hoverDelegate, getTooltip);
+		const getTooltip =
+			typeof tooltip === 'function'
+				? () => {
+						const label = tooltip();
+						return options?.focusCommand?.enabled.get() ? this.keybindingService.appendKeybinding(label, options.focusCommand.id) : label;
+					}
+				: undefined;
+		const { trigger, action } = createSessionPickerToolbar(
+			triggerDisposables,
+			slot,
+			this.instantiationService,
+			options?.focusCommand?.id ?? 'sessions.workspacePicker',
+			options?.ariaLabel ?? localize('workspacePicker.chooseWorkspace', 'Choose Workspace'),
+			() => this.showPicker(false, trigger, options?.group, options?.attachesContext),
+			hoverDelegate,
+			getTooltip
+		);
 		trigger.tabIndex = 0;
 		trigger.role = 'button';
 		trigger.setAttribute('aria-haspopup', 'listbox');
@@ -1057,35 +1204,45 @@ export class WorkspacePicker extends Disposable {
 		this._triggerElement = trigger;
 		this._renderTriggerLabel(trigger);
 		if (options?.clearable) {
-			const clearButton = triggerDisposables.add(new Button(slot, {
-				...defaultButtonStyles,
-				hoverDelegate,
-				buttonBackground: undefined,
-				buttonHoverBackground: undefined,
-				buttonForeground: undefined,
-				buttonBorder: undefined,
-			}));
+			const clearButton = triggerDisposables.add(
+				new Button(slot, {
+					...defaultButtonStyles,
+					hoverDelegate,
+					buttonBackground: undefined,
+					buttonHoverBackground: undefined,
+					buttonForeground: undefined,
+					buttonBorder: undefined
+				})
+			);
 			clearButton.element.classList.add('sessions-workspace-clear-button');
 			clearButton.icon = Codicon.closeCompact;
-			const clearLabel = localize('workspacePicker.clearWorkspace', "Chat without a workspace");
+			const clearLabel = localize('workspacePicker.clearWorkspace', 'Chat without a workspace');
 			clearButton.setAriaLabel(clearLabel);
 			clearButton.setTitle(clearLabel);
-			triggerDisposables.add(clearButton.onDidClick(() => {
-				this.clearSelection();
-				trigger.focus();
-				status(localize('workspacePicker.workspaceCleared', "Workspace cleared. You can chat without a workspace or choose another workspace."));
-			}));
+			triggerDisposables.add(
+				clearButton.onDidClick(() => {
+					this.clearSelection();
+					trigger.focus();
+					status(localize('workspacePicker.workspaceCleared', 'Workspace cleared. You can chat without a workspace or choose another workspace.'));
+				})
+			);
 			contents.clearButton = clearButton;
-			triggerDisposables.add(dom.addDisposableListener(slot, dom.EventType.FOCUS_IN, e => {
-				slot.classList.toggle('workspace-focus-visible', dom.isHTMLElement(e.target) && e.target.matches(':focus-visible'));
-			}));
-			triggerDisposables.add(dom.addDisposableListener(slot, dom.EventType.FOCUS_OUT, () => {
-				slot.classList.remove('workspace-focus-visible');
-			}));
-			triggerDisposables.add(autorun(reader => {
-				options.clearable?.read(reader);
-				this._renderTriggerLabel(trigger);
-			}));
+			triggerDisposables.add(
+				dom.addDisposableListener(slot, dom.EventType.FOCUS_IN, e => {
+					slot.classList.toggle('workspace-focus-visible', dom.isHTMLElement(e.target) && e.target.matches(':focus-visible'));
+				})
+			);
+			triggerDisposables.add(
+				dom.addDisposableListener(slot, dom.EventType.FOCUS_OUT, () => {
+					slot.classList.remove('workspace-focus-visible');
+				})
+			);
+			triggerDisposables.add(
+				autorun(reader => {
+					options.clearable?.read(reader);
+					this._renderTriggerLabel(trigger);
+				})
+			);
 		}
 		if (options?.tooltip) {
 			if (options.focusCommand) {
@@ -1099,7 +1256,7 @@ export class WorkspacePicker extends Disposable {
 					this.commandService,
 					this.contextMenuService,
 					action,
-					this.keybindingService,
+					this.keybindingService
 				);
 			} else if (typeof options.tooltip === 'string') {
 				action.tooltip = options.tooltip;
@@ -1107,41 +1264,61 @@ export class WorkspacePicker extends Disposable {
 		}
 		// Onboarding spotlight target — id is referenced by the "new session" tour
 		// in vs/sessions/contrib/onboardingTours.
-		triggerDisposables.add(markOnboardingTarget(trigger, 'sessions.newSession.workspacePicker', {
-			open: () => this.showPicker(false, trigger, options?.group, options?.attachesContext),
-			hasSelection: () => !!this._selectedFolderUri,
-			onDidSelect: Event.map(Event.filter(this.onDidSelectWorkspace, uri => !!uri && this._selectionOrigin === WorkspaceSelectionOrigin.User), () => this.options.whenSelectionAccepted?.() ?? Promise.resolve(true)),
-		}));
+		triggerDisposables.add(
+			markOnboardingTarget(trigger, 'sessions.newSession.workspacePicker', {
+				open: () => this.showPicker(false, trigger, options?.group, options?.attachesContext),
+				hasSelection: () => !!this._selectedFolderUri,
+				onDidSelect: Event.map(
+					Event.filter(this.onDidSelectWorkspace, uri => !!uri && this._selectionOrigin === WorkspaceSelectionOrigin.User),
+					() => this.options.whenSelectionAccepted?.() ?? Promise.resolve(true)
+				)
+			})
+		);
 
 		triggerDisposables.add(touch.Gesture.addTarget(trigger));
 		let pendingTap: { readonly at: number; readonly pageX: number; readonly pageY: number } | undefined;
-		triggerDisposables.add(dom.addDisposableListener(dom.getWindow(trigger).document, dom.EventType.CLICK, e => {
-			if (!pendingTap || this._now() - pendingTap.at >= GHOST_CLICK_GUARD_MS) {
-				pendingTap = undefined;
-				return;
-			}
-			if (e.detail > 0
-				&& Math.abs(e.pageX - pendingTap.pageX) < GHOST_CLICK_GUARD_DISTANCE
-				&& Math.abs(e.pageY - pendingTap.pageY) < GHOST_CLICK_GUARD_DISTANCE) {
-				pendingTap = undefined;
-				dom.EventHelper.stop(e, true);
-			}
-		}, true));
-		triggerDisposables.add(dom.addDisposableListener(trigger, touch.EventType.Tap, (e) => {
-			pendingTap = { at: this._now(), pageX: e.pageX, pageY: e.pageY };
-			dom.EventHelper.stop(e, true);
-			this.showPicker(false, trigger, options?.group, options?.attachesContext);
-		}));
-		triggerDisposables.add(dom.addDisposableListener(trigger, dom.EventType.CLICK, (e) => {
-			dom.EventHelper.stop(e, true);
-			this.showPicker(false, trigger, options?.group, options?.attachesContext);
-		}));
-		triggerDisposables.add(dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, (e) => {
-			if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+		triggerDisposables.add(
+			dom.addDisposableListener(
+				dom.getWindow(trigger).document,
+				dom.EventType.CLICK,
+				e => {
+					if (!pendingTap || this._now() - pendingTap.at >= GHOST_CLICK_GUARD_MS) {
+						pendingTap = undefined;
+						return;
+					}
+					if (
+						e.detail > 0 &&
+						Math.abs(e.pageX - pendingTap.pageX) < GHOST_CLICK_GUARD_DISTANCE &&
+						Math.abs(e.pageY - pendingTap.pageY) < GHOST_CLICK_GUARD_DISTANCE
+					) {
+						pendingTap = undefined;
+						dom.EventHelper.stop(e, true);
+					}
+				},
+				true
+			)
+		);
+		triggerDisposables.add(
+			dom.addDisposableListener(trigger, touch.EventType.Tap, e => {
+				pendingTap = { at: this._now(), pageX: e.pageX, pageY: e.pageY };
 				dom.EventHelper.stop(e, true);
 				this.showPicker(false, trigger, options?.group, options?.attachesContext);
-			}
-		}));
+			})
+		);
+		triggerDisposables.add(
+			dom.addDisposableListener(trigger, dom.EventType.CLICK, e => {
+				dom.EventHelper.stop(e, true);
+				this.showPicker(false, trigger, options?.group, options?.attachesContext);
+			})
+		);
+		triggerDisposables.add(
+			dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ' || e.key === 'ArrowDown') {
+					dom.EventHelper.stop(e, true);
+					this.showPicker(false, trigger, options?.group, options?.attachesContext);
+				}
+			})
+		);
 
 		triggerDisposables.add({
 			dispose: () => {
@@ -1155,7 +1332,7 @@ export class WorkspacePicker extends Disposable {
 					// path) don't dereference a removed node.
 					this._triggerElement = this._triggerElements.values().next().value;
 				}
-			},
+			}
 		});
 
 		return triggerDisposables;
@@ -1196,9 +1373,7 @@ export class WorkspacePicker extends Disposable {
 		this._setDirectPickerFilter(preferredGroup, attachesContext);
 		if (preferredGroup === SESSION_WORKSPACE_GROUP_GITHUB && attachesContext === false && !this._getCurrentRepositoryId()) {
 			const items = this._buildItems();
-			const directBrowseItem = items.length === 1 && items[0].kind === ActionListItemKind.Action
-				? items[0].item
-				: undefined;
+			const directBrowseItem = items.length === 1 && items[0].kind === ActionListItemKind.Action ? items[0].item : undefined;
 			if (directBrowseItem?.browseActionIndex !== undefined && !items[0].disabled) {
 				this._activeTriggerElement = undefined;
 				this._setTriggerExpanded(triggerElement, false);
@@ -1237,7 +1412,7 @@ export class WorkspacePicker extends Disposable {
 			byLabel.set(SESSION_WORKSPACE_GROUP_REMOTE, {
 				id: SESSION_WORKSPACE_GROUP_REMOTE,
 				icon: Codicon.beaker,
-				tooltip: `${SESSION_WORKSPACE_GROUP_REMOTE} (${localize('workspacePicker.experimental', "Experimental")})`,
+				tooltip: `${SESSION_WORKSPACE_GROUP_REMOTE} (${localize('workspacePicker.experimental', 'Experimental')})`
 			});
 		}
 		for (const provider of this.sessionsProvidersService.getProviders()) {
@@ -1258,14 +1433,13 @@ export class WorkspacePicker extends Disposable {
 			}
 		}
 		return Array.from(byLabel.values()).sort((a, b) =>
-			a.id === SESSION_WORKSPACE_GROUP_LOCAL ? -1
-				: b.id === SESSION_WORKSPACE_GROUP_LOCAL ? 1
-					: a.id.localeCompare(b.id));
+			a.id === SESSION_WORKSPACE_GROUP_LOCAL ? -1 : b.id === SESSION_WORKSPACE_GROUP_LOCAL ? 1 : a.id.localeCompare(b.id)
+		);
 	}
 
 	private _buildDelegate(triggerElement: HTMLElement, hide: () => void): IActionListDelegate<IWorkspacePickerItem> {
 		return {
-			onSelect: (item) => {
+			onSelect: item => {
 				void this._dispatchPickerItem(item);
 				hide();
 			},
@@ -1278,34 +1452,39 @@ export class WorkspacePicker extends Disposable {
 					this._directPickerAttachesContext = undefined;
 				}
 				triggerElement.focus();
-			},
+			}
 		};
 	}
 
 	protected _buildListOptions(items: readonly IActionListItem<IWorkspacePickerItem>[], pickerWidth: number | undefined): IActionListOptions {
 		const options = this._getAllowedFolders() ? RESTRICTED_WORKSPACE_PICKER_LIST_OPTIONS : WORKSPACE_PICKER_LIST_OPTIONS;
 		const isConsolidatedWorkspacePicker = this._directPickerAttachesContext !== true;
-		const showFilter = isConsolidatedWorkspacePicker
-			|| items.filter(i => i.kind === ActionListItemKind.Action).length > FILTER_THRESHOLD;
+		const showFilter = isConsolidatedWorkspacePicker || items.filter(i => i.kind === ActionListItemKind.Action).length > FILTER_THRESHOLD;
 		// Tab reaches the focused row's actions, such as Edit Workspace or Remove, as no row has a hover panel to tab through
 		const tabThroughItemActions = isConsolidatedWorkspacePicker || undefined;
 		return showFilter
 			? {
-				...options,
-				tabThroughItemActions,
-				showFilter: true,
-				focusFilterOnOpen: isConsolidatedWorkspacePicker,
-				filterPlaceholder: isConsolidatedWorkspacePicker ? localize('workspacePicker.filter', "Search") : undefined,
-				submenuPointerIntent: isConsolidatedWorkspacePicker || undefined,
-				submenuHoverDelay: isConsolidatedWorkspacePicker ? 0 : undefined,
-				minWidth: pickerWidth,
-				maxWidth: pickerWidth,
-				onDidChangeFilter: value => {
-					this._workspaceFilter = value.trim().toLocaleLowerCase();
-					this._refreshPickerItems();
-				},
-			}
-			: { ...options, tabThroughItemActions, submenuHoverDelay: isConsolidatedWorkspacePicker ? 0 : undefined, minWidth: pickerWidth, maxWidth: pickerWidth };
+					...options,
+					tabThroughItemActions,
+					showFilter: true,
+					focusFilterOnOpen: isConsolidatedWorkspacePicker,
+					filterPlaceholder: isConsolidatedWorkspacePicker ? localize('workspacePicker.filter', 'Search') : undefined,
+					submenuPointerIntent: isConsolidatedWorkspacePicker || undefined,
+					submenuHoverDelay: isConsolidatedWorkspacePicker ? 0 : undefined,
+					minWidth: pickerWidth,
+					maxWidth: pickerWidth,
+					onDidChangeFilter: value => {
+						this._workspaceFilter = value.trim().toLocaleLowerCase();
+						this._refreshPickerItems();
+					}
+				}
+			: {
+					...options,
+					tabThroughItemActions,
+					submenuHoverDelay: isConsolidatedWorkspacePicker ? 0 : undefined,
+					minWidth: pickerWidth,
+					maxWidth: pickerWidth
+				};
 	}
 
 	/**
@@ -1328,11 +1507,11 @@ export class WorkspacePicker extends Disposable {
 			[],
 			{
 				getAriaLabel: getWorkspacePickerItemAriaLabel,
-				getWidgetAriaLabel: () => localize('workspacePicker.ariaLabel', "Workspace Picker"),
+				getWidgetAriaLabel: () => localize('workspacePicker.ariaLabel', 'Workspace Picker'),
 				// Restricted to its folders, it marks its selected choice ({@link _withSelectionMarks})
-				isChecked: item => this._getAllowedFolders() && item.kind === ActionListItemKind.Action ? !!item.item?.checked : undefined,
+				isChecked: item => (this._getAllowedFolders() && item.kind === ActionListItemKind.Action ? !!item.item?.checked : undefined)
 			},
-			this._buildListOptions(items, undefined),
+			this._buildListOptions(items, undefined)
 		);
 	}
 
@@ -1371,7 +1550,7 @@ export class WorkspacePicker extends Disposable {
 			}
 			const attachesContext = selection.action?.attachesContext === true || item.attachAsContext === true;
 			const environment = attachesContext ? undefined : this._getEnvironment();
-			const selectsWorkspace = !attachesContext || !this._selectedFolderUri && !this.options.environment?.get();
+			const selectsWorkspace = !attachesContext || (!this._selectedFolderUri && !this.options.environment?.get());
 			let relatedWorkspace = selectsWorkspace
 				? environment
 					? this._findRelatedEnvironmentWorkspace(selection.workspace, environment)
@@ -1398,7 +1577,7 @@ export class WorkspacePicker extends Disposable {
 			}
 			const selectedFolderUri = relatedWorkspace?.workspace.folders[0]?.root ?? folderUri;
 			const selectedProviderId = relatedWorkspace?.providerId ?? selection.providerId;
-			if (!await this._canSelectWorkspace(selectedFolderUri, selectedProviderId, attachesContext)) {
+			if (!(await this._canSelectWorkspace(selectedFolderUri, selectedProviderId, attachesContext))) {
 				return false;
 			}
 			if (generation !== this._selectionGeneration) {
@@ -1420,9 +1599,7 @@ export class WorkspacePicker extends Disposable {
 				}
 			}
 			if (item.attachAsContext) {
-				if (action?.group === SESSION_WORKSPACE_GROUP_GITHUB
-					&& action.attachesContext !== true
-					&& action.supportsContextAttachment === true) {
+				if (action?.group === SESSION_WORKSPACE_GROUP_GITHUB && action.attachesContext !== true && action.supportsContextAttachment === true) {
 					return this._attachAdditionalRepository(selection.workspace, selection.providerId);
 				}
 				if (action === this._localBrowseAction) {
@@ -1433,20 +1610,16 @@ export class WorkspacePicker extends Disposable {
 			const preferDevContainer = environment?.kind === 'container';
 			this._selectedDevContainerFolderUri = preferDevContainer ? selectedFolderUri : undefined;
 			this._onDidSelectWorkspaceMode.fire({ folderUri: selectedFolderUri, preferDevContainer });
-			this._selectFolder(
-				selectedFolderUri,
-				true,
-				selectedProviderId,
-			);
+			this._selectFolder(selectedFolderUri, true, selectedProviderId);
 			return true;
 		} else if (item.folderUri) {
-			if (item.providerId && !await this._connectProviderOnDemand(item.providerId)) {
+			if (item.providerId && !(await this._connectProviderOnDemand(item.providerId))) {
 				return false;
 			}
 			if (generation !== this._selectionGeneration) {
 				return false;
 			}
-			if (!await this._canSelectWorkspace(item.folderUri, item.providerId)) {
+			if (!(await this._canSelectWorkspace(item.folderUri, item.providerId))) {
 				return false;
 			}
 			if (generation !== this._selectionGeneration) {
@@ -1466,7 +1639,9 @@ export class WorkspacePicker extends Disposable {
 			}
 			const sample = findDevContainerSample(item.folderUri);
 			if (sample) {
-				this.telemetryService.publicLog2<DevContainerSampleSelectedEvent, DevContainerSampleSelectedClassification>('devContainerSampleSelected', { sampleId: sample.id });
+				this.telemetryService.publicLog2<DevContainerSampleSelectedEvent, DevContainerSampleSelectedClassification>('devContainerSampleSelected', {
+					sampleId: sample.id
+				});
 			}
 			return true;
 		}
@@ -1480,14 +1655,14 @@ export class WorkspacePicker extends Disposable {
 	 */
 	private async _openWorkspaceFile(generation: number): Promise<IWorkspacePickerItem | undefined> {
 		const picked = await this.fileDialogService.showOpenDialog({
-			title: localize('workspacePicker.openWorkspaceFile.title', "Open Workspace from File"),
-			openLabel: mnemonicButtonLabel(localize({ key: 'workspacePicker.openWorkspaceFile.open', comment: ['&& denotes a mnemonic'] }, "&&Open")),
+			title: localize('workspacePicker.openWorkspaceFile.title', 'Open Workspace from File'),
+			openLabel: mnemonicButtonLabel(localize({ key: 'workspacePicker.openWorkspaceFile.open', comment: ['&& denotes a mnemonic'] }, '&&Open')),
 			canSelectFiles: true,
 			canSelectFolders: false,
 			canSelectMany: false,
 			filters: WORKSPACE_FILTER,
 			// The session works on this computer, also in a window connected to a remote
-			availableFileSystems: [Schemas.file],
+			availableFileSystems: [Schemas.file]
 		});
 		const file = picked?.[0];
 		if (!file) {
@@ -1502,11 +1677,26 @@ export class WorkspacePicker extends Disposable {
 			// Under its current URI when it is known by an earlier one
 			workspace = await this.sessionWorkspacesService.openWorkspace(this.sessionWorkspacesService.getWorkspace(file)?.uri ?? file);
 		} catch (error) {
-			logSessionWorkspaceAction(this.telemetryService, { action: 'open', kind: 'workspace', source: 'picker', outcome: 'failed', errorCode: error instanceof SessionWorkspaceError ? error.code : 'unknown', folderCount: 0 });
-			this.notificationService.error(localize('workspacePicker.openWorkspaceFile.failed', "Could not open the workspace file '{0}': {1}", basename(file), toErrorMessage(error)));
+			logSessionWorkspaceAction(this.telemetryService, {
+				action: 'open',
+				kind: 'workspace',
+				source: 'picker',
+				outcome: 'failed',
+				errorCode: error instanceof SessionWorkspaceError ? error.code : 'unknown',
+				folderCount: 0
+			});
+			this.notificationService.error(
+				localize('workspacePicker.openWorkspaceFile.failed', "Could not open the workspace file '{0}': {1}", basename(file), toErrorMessage(error))
+			);
 			return undefined;
 		}
-		logSessionWorkspaceAction(this.telemetryService, { action: 'open', kind: 'workspace', source: 'picker', outcome: 'done', folderCount: workspace.folders.length });
+		logSessionWorkspaceAction(this.telemetryService, {
+			action: 'open',
+			kind: 'workspace',
+			source: 'picker',
+			outcome: 'done',
+			folderCount: workspace.folders.length
+		});
 		if (generation !== this._selectionGeneration) {
 			return undefined;
 		}
@@ -1536,8 +1726,10 @@ export class WorkspacePicker extends Disposable {
 	/** The item that selects `workspace` as its row in the picker does, in its default folder, with that row's provider. */
 	private _getSessionWorkspaceItem(workspace: IRecentSessionWorkspace): IWorkspacePickerItem {
 		const folderUri = workspace.folders[0];
-		const providerId = this._resolveFolder(folderUri)?.providerId
-			?? this.sessionsProvidersService.getProviders().find(provider => provider.supportsLocalWorkspaces && this._isWorkspaceProviderVisible(provider.id))?.id;
+		const providerId =
+			this._resolveFolder(folderUri)?.providerId ??
+			this.sessionsProvidersService.getProviders().find(provider => provider.supportsLocalWorkspaces && this._isWorkspaceProviderVisible(provider.id))
+				?.id;
 		return { folderUri, providerId, sessionWorkspaceUri: workspace.uri };
 	}
 
@@ -1571,7 +1763,7 @@ export class WorkspacePicker extends Disposable {
 			const selection = { workspace, providerId };
 			this._additionalRepositorySelections.set(repositoryId, {
 				...selection,
-				attachmentId: getAdditionalRepositoryContextId(workspace.uri),
+				attachmentId: getAdditionalRepositoryContextId(workspace.uri)
 			});
 			this.recentWorkspacesService.addRecentWorkspace(workspace.folders[0].root, providerId, false);
 			this._updateTriggerLabel();
@@ -1587,39 +1779,53 @@ export class WorkspacePicker extends Disposable {
 			return undefined;
 		}
 		const matchesRepository = (candidate: IResolvedFolderWorkspace) =>
-			candidate.workspace.group === SESSION_WORKSPACE_GROUP_LOCAL
-			&& this._getRepositoryIdForResolvedWorkspace(candidate) === repositoryId;
+			candidate.workspace.group === SESSION_WORKSPACE_GROUP_LOCAL && this._getRepositoryIdForResolvedWorkspace(candidate) === repositoryId;
 		if (this._selectedResolved && matchesRepository(this._selectedResolved)) {
 			return this._selectedResolved;
 		}
 		return this._getRecentWorkspaces().find(matchesRepository);
 	}
 
-	private async _cloneRepositoryInEnvironment(workspace: ISessionWorkspace, environment: ISessionCreationEnvironment, generation: number): Promise<IResolvedFolderWorkspace | undefined> {
+	private async _cloneRepositoryInEnvironment(
+		workspace: ISessionWorkspace,
+		environment: ISessionCreationEnvironment,
+		generation: number
+	): Promise<IResolvedFolderWorkspace | undefined> {
 		const repositoryId = this._getRepositoryId(workspace);
 		const provider = environment.providerIds.map(id => this.sessionsProvidersService.getProvider(id)).find(provider => provider?.cloneRepository);
 		if (!provider?.cloneRepository || !repositoryId) {
-			this.notificationService.warn(localize('workspacePicker.cloneUnsupported', "Repository cloning is not supported by {0}.", environment.label));
+			this.notificationService.warn(localize('workspacePicker.cloneUnsupported', 'Repository cloning is not supported by {0}.', environment.label));
 			return undefined;
 		}
-		if (!await this._connectProviderOnDemand(provider.id) || generation !== this._selectionGeneration) {
+		if (!(await this._connectProviderOnDemand(provider.id)) || generation !== this._selectionGeneration) {
 			return undefined;
 		}
 		const cancellation = new CancellationTokenSource();
 		try {
 			const repository = URI.from({ scheme: Schemas.https, authority: 'github.com', path: `/${repositoryId}` });
-			const cloned = await this.progressService.withProgress({
-				location: ProgressLocation.Notification,
-				title: localize('workspacePicker.cloningRepository', "Cloning {0} in {1}...", repositoryId, environment.label),
-				cancellable: true,
-			}, () => provider.cloneRepository!(repository, cancellation.token), () => cancellation.cancel());
+			const cloned = await this.progressService.withProgress(
+				{
+					location: ProgressLocation.Notification,
+					title: localize('workspacePicker.cloningRepository', 'Cloning {0} in {1}...', repositoryId, environment.label),
+					cancellable: true
+				},
+				() => provider.cloneRepository!(repository, cancellation.token),
+				() => cancellation.cancel()
+			);
 			if (cancellation.token.isCancellationRequested) {
 				return undefined;
 			}
 			return { providerId: provider.id, workspace: cloned };
 		} catch (error) {
 			if (!isCancellationError(error)) {
-				this.notificationService.error(localize('workspacePicker.cloneFailed', "Could not clone the repository in {0}: {1}", environment.label, error instanceof Error ? error.message : String(error)));
+				this.notificationService.error(
+					localize(
+						'workspacePicker.cloneFailed',
+						'Could not clone the repository in {0}: {1}',
+						environment.label,
+						error instanceof Error ? error.message : String(error)
+					)
+				);
 			}
 			return undefined;
 		} finally {
@@ -1656,9 +1862,7 @@ export class WorkspacePicker extends Disposable {
 				folder.gitRepository?.resolveGitHubInfo?.();
 			}
 		}
-		const info = workspace.folders
-			.map(folder => folder.gitRepository?.gitHubInfo.read(reader))
-			.find(candidate => candidate !== undefined);
+		const info = workspace.folders.map(folder => folder.gitRepository?.gitHubInfo.read(reader)).find(candidate => candidate !== undefined);
 		if (info) {
 			return `${info.owner}/${info.repo}`.toLowerCase();
 		}
@@ -1666,9 +1870,7 @@ export class WorkspacePicker extends Disposable {
 			return undefined;
 		}
 		const pathSegments = workspace.folders[0]?.root.path.split('/').filter(Boolean);
-		return pathSegments?.[0] && pathSegments[1]
-			? `${pathSegments[0]}/${pathSegments[1]}`.toLowerCase()
-			: undefined;
+		return pathSegments?.[0] && pathSegments[1] ? `${pathSegments[0]}/${pathSegments[1]}`.toLowerCase() : undefined;
 	}
 
 	private _watchProviderSessionTypes(): void {
@@ -1679,13 +1881,15 @@ export class WorkspacePicker extends Disposable {
 			if (isAgentHostProvider(provider) && provider.isVisibleInEnvironmentPicker) {
 				const visibility = provider.isVisibleInEnvironmentPicker;
 				let initialized = false;
-				store.add(autorun(reader => {
-					visibility.read(reader);
-					if (initialized) {
-						this._refreshPickerItems();
-					}
-					initialized = true;
-				}));
+				store.add(
+					autorun(reader => {
+						visibility.read(reader);
+						if (initialized) {
+							this._refreshPickerItems();
+						}
+						initialized = true;
+					})
+				);
 			}
 			if (isAgentHostProvider(provider) && provider.onDidChangeDevContainerAvailability) {
 				store.add(provider.onDidChangeDevContainerAvailability(() => this._clearDevContainerAvailability(true)));
@@ -1731,7 +1935,7 @@ export class WorkspacePicker extends Disposable {
 			optionLabelBefore: before?.workspace?.label,
 			optionLabelAfter: afterResolved?.workspace?.label,
 			isPII: true,
-			selectionKind: getWorkspacePickerSelectionKind(item, afterResolved?.workspace.group, browseAction?.attachesContext === true),
+			selectionKind: getWorkspacePickerSelectionKind(item, afterResolved?.workspace.group, browseAction?.attachesContext === true)
 		});
 	}
 
@@ -1748,18 +1952,34 @@ export class WorkspacePicker extends Disposable {
 	 * @param options.sessionWorkspaceUri The workspace, of those the picker lists, of the session the folder is selected for.
 	 * @param options.sessionFolders The folders of the session the folder is selected for, the folder first.
 	 */
-	setSelectedWorkspace(folderUri: URI, options?: { fireEvent?: boolean; providerId?: string; persist?: boolean; preferDevContainer?: boolean; origin?: WorkspaceSelectionOrigin; sessionWorkspaceUri?: URI; sessionFolders?: readonly URI[] }): void {
+	setSelectedWorkspace(
+		folderUri: URI,
+		options?: {
+			fireEvent?: boolean;
+			providerId?: string;
+			persist?: boolean;
+			preferDevContainer?: boolean;
+			origin?: WorkspaceSelectionOrigin;
+			sessionWorkspaceUri?: URI;
+			sessionFolders?: readonly URI[];
+		}
+	): void {
 		const devContainerFolderUri = options?.preferDevContainer ? folderUri : undefined;
 		const origin = options?.origin ?? WorkspaceSelectionOrigin.Programmatic;
-		const preserveOrigin = (origin === WorkspaceSelectionOrigin.RestoredDraft || origin === WorkspaceSelectionOrigin.SessionSync)
-			&& this._isSelectedFolder(folderUri);
+		const preserveOrigin =
+			(origin === WorkspaceSelectionOrigin.RestoredDraft || origin === WorkspaceSelectionOrigin.SessionSync) && this._isSelectedFolder(folderUri);
 		// A session that syncs its folder before it has the workspace and folders it was requested in keeps the picked ones
 		const keepsSession = preserveOrigin && origin === WorkspaceSelectionOrigin.SessionSync;
 		const sessionWorkspaceUri = options?.sessionWorkspaceUri ?? (keepsSession ? this._selectedSessionWorkspaceUri : undefined);
 		const extUri = this.uriIdentityService.extUri;
 		// A session that syncs the selection it has already, such as once its configuration arrives, makes no new selection
-		if (keepsSession && this._selectedResolved && (!options?.providerId || options.providerId === this._selectedResolved.providerId)
-			&& extUri.isEqual(sessionWorkspaceUri, this._selectedSessionWorkspaceUri) && extUri.isEqual(devContainerFolderUri, this._selectedDevContainerFolderUri)) {
+		if (
+			keepsSession &&
+			this._selectedResolved &&
+			(!options?.providerId || options.providerId === this._selectedResolved.providerId) &&
+			extUri.isEqual(sessionWorkspaceUri, this._selectedSessionWorkspaceUri) &&
+			extUri.isEqual(devContainerFolderUri, this._selectedDevContainerFolderUri)
+		) {
 			return;
 		}
 		this._selectedDevContainerFolderUri = devContainerFolderUri;
@@ -1768,9 +1988,12 @@ export class WorkspacePicker extends Disposable {
 			: this._getAddedSessionFolders(folderUri, sessionWorkspaceUri, options?.sessionFolders);
 		// The draft of a restored selection syncing its folder, and the workspace it was created in, keeps the selection
 		// following its workspace: its folders may have been known only as they were stored
-		const keepsRestoredWorkspace = keepsSession && (!options?.sessionWorkspaceUri || this.uriIdentityService.extUri.isEqual(options.sessionWorkspaceUri, this._selectedSessionWorkspaceUri));
+		const keepsRestoredWorkspace =
+			keepsSession &&
+			(!options?.sessionWorkspaceUri || this.uriIdentityService.extUri.isEqual(options.sessionWorkspaceUri, this._selectedSessionWorkspaceUri));
 		const restoredSessionWorkspaceFolders = keepsRestoredWorkspace ? this._restoredSessionWorkspaceFolders : undefined;
-		const pendingRestoredSessionWorkspaceUri = keepsRestoredWorkspace && !options?.sessionWorkspaceUri ? this._pendingRestoredSessionWorkspaceUri : undefined;
+		const pendingRestoredSessionWorkspaceUri =
+			keepsRestoredWorkspace && !options?.sessionWorkspaceUri ? this._pendingRestoredSessionWorkspaceUri : undefined;
 		// Syncing its session's folder keeps the selection remembered in the recent workspaces, also without persisting it again
 		const selectionPersisted = keepsSession && this._selectionPersisted;
 		this._selectFolder(
@@ -1782,7 +2005,7 @@ export class WorkspacePicker extends Disposable {
 			preserveOrigin ? this._selectionOrigin : origin,
 			sessionWorkspaceUri,
 			// Before the selection's events, so that its pills never go away meanwhile
-			addedSessionFolders,
+			addedSessionFolders
 		);
 		this._restoredSessionWorkspaceFolders = restoredSessionWorkspaceFolders;
 		this._pendingRestoredSessionWorkspaceUri = pendingRestoredSessionWorkspaceUri;
@@ -1868,9 +2091,12 @@ export class WorkspacePicker extends Disposable {
 	}
 
 	isNoWorkspaceSelected(): boolean {
-		return !!this.options.getNoWorkspaceOption && (this.options.ownNoWorkspaceSelection || this._noWorkspaceUnpersisted
-			? this._noWorkspaceSelected
-			: this.recentWorkspacesService.isNoWorkspaceChecked());
+		return (
+			!!this.options.getNoWorkspaceOption &&
+			(this.options.ownNoWorkspaceSelection || this._noWorkspaceUnpersisted
+				? this._noWorkspaceSelected
+				: this.recentWorkspacesService.isNoWorkspaceChecked())
+		);
 	}
 
 	isNoWorkspaceUnpersisted(): boolean {
@@ -1924,7 +2150,7 @@ export class WorkspacePicker extends Disposable {
 		source = NewSessionWorkspacePreselectionSource.User,
 		origin = WorkspaceSelectionOrigin.User,
 		sessionWorkspaceUri?: URI,
-		addedSessionFolders: readonly URI[] = [],
+		addedSessionFolders: readonly URI[] = []
 	): void {
 		if (!this._isAllowedFolder(folderUri)) {
 			return;
@@ -1941,9 +2167,9 @@ export class WorkspacePicker extends Disposable {
 		// providerId stored in the recents for this URI, so re-picking a
 		// Local Agent Host folder restores the Local Agent Host association
 		// even when another provider also resolves the URI.
-		const storedProviderId = this.recentWorkspacesService.getRecentWorkspaces()
-			.find(r => this.uriIdentityService.extUri.isEqual(r.workspace.folders[0]?.root, folderUri))
-			?.providerId;
+		const storedProviderId = this.recentWorkspacesService
+			.getRecentWorkspaces()
+			.find(r => this.uriIdentityService.extUri.isEqual(r.workspace.folders[0]?.root, folderUri))?.providerId;
 		const resolved = this._resolveFolder(folderUri, providerIdHint ?? storedProviderId);
 		const additionalFolderKey = this.uriIdentityService.extUri.getComparisonKey(folderUri);
 		const additionalFolder = this._additionalFolderSelections.get(additionalFolderKey);
@@ -1958,7 +2184,9 @@ export class WorkspacePicker extends Disposable {
 			this._onDidRemoveAttachedContext.fire(additionalRepository.attachmentId);
 		}
 		this._selectedFolderUri = folderUri;
-		this._setSelectedSessionWorkspaceUri(sessionWorkspaceUri ?? (this._isAllowedWorkspaceFolder(folderUri) ? this.options.allowedWorkspace?.get() : undefined));
+		this._setSelectedSessionWorkspaceUri(
+			sessionWorkspaceUri ?? (this._isAllowedWorkspaceFolder(folderUri) ? this.options.allowedWorkspace?.get() : undefined)
+		);
 		this._restoredSessionWorkspaceFolders = undefined;
 		this._pendingRestoredSessionWorkspaceUri = undefined;
 		this._addedSessionFolders = addedSessionFolders;
@@ -1972,7 +2200,9 @@ export class WorkspacePicker extends Disposable {
 		this._selectionPersisted = persist && this._shouldPersistSelection();
 		if (this._selectionPersisted) {
 			// A workspace's selection records its default folder for a restart, as no pick of that folder: only the workspace was used
-			this.recentWorkspacesService.addRecentWorkspace(folderUri, resolved?.providerId, true, sessionWorkspaceUri, addedSessionFolders, { keepRecency: !!sessionWorkspaceUri });
+			this.recentWorkspacesService.addRecentWorkspace(folderUri, resolved?.providerId, true, sessionWorkspaceUri, addedSessionFolders, {
+				keepRecency: !!sessionWorkspaceUri
+			});
 		}
 		this._updateTriggerLabel();
 		this._onDidChangeSelection.fire();
@@ -2001,13 +2231,19 @@ export class WorkspacePicker extends Disposable {
 	 * @param renamed Whether the selected workspace was renamed, which {@link _followRenamedSessionWorkspace} followed.
 	 * @param historyLoaded Whether VS Code's recent workspace history has loaded.
 	 */
-	private _reconcileSelectedWorkspace(workspaceFolders: ResourceMap<readonly URI[]>, previousFolders: readonly URI[] | undefined, renamed: boolean, historyLoaded: boolean): void {
+	private _reconcileSelectedWorkspace(
+		workspaceFolders: ResourceMap<readonly URI[]>,
+		previousFolders: readonly URI[] | undefined,
+		renamed: boolean,
+		historyLoaded: boolean
+	): void {
 		this._forgetAddedFoldersOfSelectedWorkspace();
 		this._resolvePendingRestoredSessionWorkspace();
 		const workspaceUri = this._selectedSessionWorkspaceUri;
 		const folders = workspaceUri && workspaceFolders.get(workspaceUri);
 		// A renamed workspace is followed into its new file also with the same folders
-		const followsWorkspaceFolders = !!previousFolders && !!workspaceUri && !!folders && !!this._selectedFolderUri && (renamed || !this._isSameFolderList(previousFolders, folders));
+		const followsWorkspaceFolders =
+			!!previousFolders && !!workspaceUri && !!folders && !!this._selectedFolderUri && (renamed || !this._isSameFolderList(previousFolders, folders));
 		// The selection following its workspace's folders below tells their change once
 		if (!followsWorkspaceFolders) {
 			this._reannounceRestoredSessionWorkspace(historyLoaded);
@@ -2020,11 +2256,23 @@ export class WorkspacePicker extends Disposable {
 			// The workspace starts with another folder now: it stays selected, in that folder, where a composer can work in it.
 			// Its file changed, not the user's pick. A selection the recent workspaces remember moves there too, so that a
 			// restart restores it there, with the folders the user added.
-			const source = this._preselectionSource === NewSessionWorkspacePreselectionSource.User ? NewSessionWorkspacePreselectionSource.ProvidedWorkspace : this._preselectionSource;
+			const source =
+				this._preselectionSource === NewSessionWorkspacePreselectionSource.User
+					? NewSessionWorkspacePreselectionSource.ProvidedWorkspace
+					: this._preselectionSource;
 			const selectionGeneration = this._selectionGeneration;
 			// A restored selection that follows its workspace keeps following it
 			const restoredSessionWorkspaceFolders = this._restoredSessionWorkspaceFolders;
-			this._selectFolder(folders[0], false, this._selectedResolved?.providerId, this._selectionPersisted, source, this._selectionOrigin, workspaceUri, this._addedSessionFolders);
+			this._selectFolder(
+				folders[0],
+				false,
+				this._selectedResolved?.providerId,
+				this._selectionPersisted,
+				source,
+				this._selectionOrigin,
+				workspaceUri,
+				this._addedSessionFolders
+			);
 			if (this.uriIdentityService.extUri.isEqual(this._selectedSessionWorkspaceUri, workspaceUri)) {
 				this._restoredSessionWorkspaceFolders = restoredSessionWorkspaceFolders;
 			}
@@ -2058,7 +2306,9 @@ export class WorkspacePicker extends Disposable {
 		const checkedFolder = checked?.workspace.folders[0]?.root;
 		if (checked && checkedFolder && extUri.isEqual(checked.sessionWorkspaceUri, uri)) {
 			// Renaming its workspace is not a new pick of the folder
-			this.recentWorkspacesService.addRecentWorkspace(checkedFolder, checked.providerId, true, current, checked.addedSessionFolders, { keepRecency: true });
+			this.recentWorkspacesService.addRecentWorkspace(checkedFolder, checked.providerId, true, current, checked.addedSessionFolders, {
+				keepRecency: true
+			});
 		}
 		return true;
 	}
@@ -2076,7 +2326,13 @@ export class WorkspacePicker extends Disposable {
 	 * Apply a restored selection without firing events or persisting. Used
 	 * during construction and after provider list changes.
 	 */
-	private _applySelection(resolved: IResolvedFolderWorkspace | undefined, source = NewSessionWorkspacePreselectionSource.None, origin = WorkspaceSelectionOrigin.None, sessionWorkspaceUri?: URI, addedSessionFolders: readonly URI[] = []): void {
+	private _applySelection(
+		resolved: IResolvedFolderWorkspace | undefined,
+		source = NewSessionWorkspacePreselectionSource.None,
+		origin = WorkspaceSelectionOrigin.None,
+		sessionWorkspaceUri?: URI,
+		addedSessionFolders: readonly URI[] = []
+	): void {
 		this._setSelectedSessionWorkspaceUri(resolved ? sessionWorkspaceUri : undefined);
 		this._selectedResolved = resolved;
 		this._selectedFolderUri = resolved?.workspace.folders[0]?.root;
@@ -2092,7 +2348,9 @@ export class WorkspacePicker extends Disposable {
 		const extUri = this.uriIdentityService.extUri;
 		const removed = this._removedWhileRestoring;
 		this._removedWhileRestoring = [];
-		const restoredAdded = this._selectedFolderUri ? this._getAddedSessionFolders(this._selectedFolderUri, this._selectedSessionWorkspaceUri, addedSessionFolders) : [];
+		const restoredAdded = this._selectedFolderUri
+			? this._getAddedSessionFolders(this._selectedFolderUri, this._selectedSessionWorkspaceUri, addedSessionFolders)
+			: [];
 		this._addedSessionFolders = restoredAdded.filter(folder => !removed.some(removedFolder => extUri.isEqual(removedFolder, folder)));
 		this._selectionPersisted = !!resolved && source === NewSessionWorkspacePreselectionSource.CheckedWorkspace && this._shouldPersistSelection();
 		if (this._addedSessionFolders.length < restoredAdded.length) {
@@ -2166,7 +2424,9 @@ export class WorkspacePicker extends Disposable {
 	 */
 	private _forgetAddedFoldersOfSelectedWorkspace(): void {
 		const folderUri = this._selectedFolderUri;
-		const added = folderUri ? this._getAddedSessionFolders(folderUri, this._selectedSessionWorkspaceUri, this._addedSessionFolders) : this._addedSessionFolders;
+		const added = folderUri
+			? this._getAddedSessionFolders(folderUri, this._selectedSessionWorkspaceUri, this._addedSessionFolders)
+			: this._addedSessionFolders;
 		if (!this._isSameFolderList(added, this._addedSessionFolders)) {
 			const previous = this._addedSessionFolders;
 			this._addedSessionFolders = added;
@@ -2176,7 +2436,7 @@ export class WorkspacePicker extends Disposable {
 
 	private _getSelectedSessionWorkspaceFolders(): string {
 		const workspace = this.selectedSessionWorkspace;
-		return workspace?.missing ? 'missing' : workspace?.folders.map(folder => this.uriIdentityService.extUri.getComparisonKey(folder)).join('\n') ?? '';
+		return workspace?.missing ? 'missing' : (workspace?.folders.map(folder => this.uriIdentityService.extUri.getComparisonKey(folder)).join('\n') ?? '');
 	}
 
 	private _watchSelectedGitHubInfo(): void {
@@ -2189,10 +2449,12 @@ export class WorkspacePicker extends Disposable {
 				const gitHubInfo = folder.gitRepository?.gitHubInfo;
 				if (gitHubInfo && !observed.has(gitHubInfo)) {
 					observed.add(gitHubInfo);
-					store.add(autorun(reader => {
-						gitHubInfo.read(reader);
-						this._updateTriggerLabel();
-					}));
+					store.add(
+						autorun(reader => {
+							gitHubInfo.read(reader);
+							this._updateTriggerLabel();
+						})
+					);
 				}
 			}
 		}
@@ -2262,7 +2524,11 @@ export class WorkspacePicker extends Disposable {
 	/**
 	 * Executes a provider browse action referenced directly or by picker index.
 	 */
-	private async _executeBrowseAction(actionIndex: number | undefined, browseAction?: ISessionWorkspaceBrowseAction, options?: ISessionWorkspaceBrowseOptions): Promise<IBrowsedWorkspaceSelection | undefined> {
+	private async _executeBrowseAction(
+		actionIndex: number | undefined,
+		browseAction?: ISessionWorkspaceBrowseAction,
+		options?: ISessionWorkspaceBrowseOptions
+	): Promise<IBrowsedWorkspaceSelection | undefined> {
 		const action = browseAction ?? (actionIndex !== undefined ? this._getAllBrowseActions()[actionIndex] : undefined);
 		if (!action) {
 			return undefined;
@@ -2270,7 +2536,7 @@ export class WorkspacePicker extends Disposable {
 
 		// Let the action-list widget hide before a browse action opens another picker.
 		await Promise.resolve();
-		if (options?.token.isCancellationRequested || action.providerId && !this._isWorkspaceProviderVisible(action.providerId)) {
+		if (options?.token.isCancellationRequested || (action.providerId && !this._isWorkspaceProviderVisible(action.providerId))) {
 			return undefined;
 		}
 		try {
@@ -2279,9 +2545,10 @@ export class WorkspacePicker extends Disposable {
 				return selection ? { ...selection, action } : undefined;
 			}
 			const actionProvider = this.sessionsProvidersService.getProvider(action.providerId);
-			const currentWorkspace = action.attachesContext && this._selectedFolderUri
-				? (actionProvider?.resolveWorkspace(this._selectedFolderUri) ?? this._selectedResolved?.workspace)
-				: (this._getSelectedRepositoryWorkspace() ?? this._selectedResolved?.workspace);
+			const currentWorkspace =
+				action.attachesContext && this._selectedFolderUri
+					? (actionProvider?.resolveWorkspace(this._selectedFolderUri) ?? this._selectedResolved?.workspace)
+					: (this._getSelectedRepositoryWorkspace() ?? this._selectedResolved?.workspace);
 			const workspace = await action.run(currentWorkspace, options);
 			return workspace && !options?.token.isCancellationRequested ? { workspace, providerId: action.providerId, action } : undefined;
 		} catch {
@@ -2298,17 +2565,19 @@ export class WorkspacePicker extends Disposable {
 	}
 
 	protected async _removeMissingLocalWorkspaces(): Promise<void> {
-		await Promise.all(this._getRecentWorkspaces(true).map(({ workspace }) => {
-			const folderUri = workspace.folders[0]?.root ?? workspace.uri;
-			return this._localWorkspaceChecks.queue(async () => {
-				if (folderUri.scheme === Schemas.file && this.fileService.hasProvider(folderUri)) {
-					const error = await this._statLocalFolder(folderUri);
-					if (error && toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND && !this._store.isDisposed) {
-						this._removeRecentWorkspace(folderUri, false);
+		await Promise.all(
+			this._getRecentWorkspaces(true).map(({ workspace }) => {
+				const folderUri = workspace.folders[0]?.root ?? workspace.uri;
+				return this._localWorkspaceChecks.queue(async () => {
+					if (folderUri.scheme === Schemas.file && this.fileService.hasProvider(folderUri)) {
+						const error = await this._statLocalFolder(folderUri);
+						if (error && toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND && !this._store.isDisposed) {
+							this._removeRecentWorkspace(folderUri, false);
+						}
 					}
-				}
-			});
-		}));
+				});
+			})
+		);
 	}
 
 	private async _validateLocalWorkspace(folderUri: URI, removeMissingWorkspace = true): Promise<boolean> {
@@ -2320,8 +2589,8 @@ export class WorkspacePicker extends Disposable {
 			}
 			if (error && toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
 				await this.dialogService.info(
-					localize('pathNotAccessibleTitle', "Could not access the path"),
-					localize('pathNotAccessibleDetail', "Could not access '{0}': {1}", folderUri.fsPath, toErrorMessage(error)),
+					localize('pathNotAccessibleTitle', 'Could not access the path'),
+					localize('pathNotAccessibleDetail', "Could not access '{0}': {1}", folderUri.fsPath, toErrorMessage(error))
 				);
 				return false;
 			}
@@ -2330,8 +2599,8 @@ export class WorkspacePicker extends Disposable {
 					this._removeRecentWorkspace(folderUri, false);
 				}
 				await this.dialogService.info(
-					localize('pathNotExistTitle', "Path does not exist"),
-					localize('pathNotExistDetail', "The path '{0}' does not exist on this computer.", folderUri.fsPath),
+					localize('pathNotExistTitle', 'Path does not exist'),
+					localize('pathNotExistDetail', "The path '{0}' does not exist on this computer.", folderUri.fsPath)
 				);
 				return false;
 			}
@@ -2353,28 +2622,32 @@ export class WorkspacePicker extends Disposable {
 	}
 
 	private async _canSelectWorkspace(folderUri: URI, providerId: string | undefined, attachesContext = false): Promise<boolean> {
-		if (!await this._validateLocalWorkspace(folderUri)) {
+		if (!(await this._validateLocalWorkspace(folderUri))) {
 			return false;
 		}
 		const environment = attachesContext ? undefined : this._getEnvironment();
 		if (environment) {
 			const provider = getEnvironmentWorkspaceProvider(environment, this.sessionsProvidersService.getProviders(), folderUri);
 			if (!provider) {
-				this.notificationService.warn(localize('workspacePicker.incompatibleEnvironment', "Choose a workspace available in {0}.", environment.label));
+				this.notificationService.warn(localize('workspacePicker.incompatibleEnvironment', 'Choose a workspace available in {0}.', environment.label));
 				return false;
 			}
 			if (environment.kind === 'container') {
 				const available = await this.whenDevContainerWorkspaceAvailable(folderUri, provider.id);
 				if (available !== true) {
-					this.notificationService.warn(available === 'error'
-						? localize('workspacePicker.containerCheckFailed', "Could not check Dev Container support. Try again or choose another environment.")
-						: localize('workspacePicker.containerRequired', "Choose a folder with an available Dev Container configuration."));
+					this.notificationService.warn(
+						available === 'error'
+							? localize(
+									'workspacePicker.containerCheckFailed',
+									'Could not check Dev Container support. Try again or choose another environment.'
+								)
+							: localize('workspacePicker.containerRequired', 'Choose a folder with an available Dev Container configuration.')
+					);
 					return false;
 				}
 			}
 		}
-		const canSelect = !this.options.canSelectWorkspace
-			|| await this.options.canSelectWorkspace(folderUri, providerId);
+		const canSelect = !this.options.canSelectWorkspace || (await this.options.canSelectWorkspace(folderUri, providerId));
 		return canSelect && (!providerId || this._isWorkspaceProviderVisible(providerId));
 	}
 
@@ -2383,9 +2656,10 @@ export class WorkspacePicker extends Disposable {
 	 * currently active tab when tabs are shown.
 	 */
 	protected _getAllBrowseActions(): ISessionWorkspaceBrowseAction[] {
-		return this._getBrowseActions(this._getEnvironment()).filter(a =>
-			(!this._isTabFiltered() || this._isGroupInActiveTab(a.group))
-			&& (this._directPickerAttachesContext === undefined || Boolean(a.attachesContext) === this._directPickerAttachesContext)
+		return this._getBrowseActions(this._getEnvironment()).filter(
+			a =>
+				(!this._isTabFiltered() || this._isGroupInActiveTab(a.group)) &&
+				(this._directPickerAttachesContext === undefined || Boolean(a.attachesContext) === this._directPickerAttachesContext)
 		);
 	}
 
@@ -2395,18 +2669,24 @@ export class WorkspacePicker extends Disposable {
 	 * neither offers folders nor clones, such as an extension's host of jobs, gets none.
 	 */
 	private _getBrowseActions(environment: ISessionCreationEnvironment | undefined): ISessionWorkspaceBrowseAction[] {
-		const providers = this.sessionsProvidersService.getProviders().filter(provider => this._isWorkspaceProviderVisible(provider.id)
-			&& (!environment || environment.providerIds.includes(provider.id) || provider.supportsLocalWorkspaces));
+		const providers = this.sessionsProvidersService
+			.getProviders()
+			.filter(
+				provider =>
+					this._isWorkspaceProviderVisible(provider.id) &&
+					(!environment || environment.providerIds.includes(provider.id) || provider.supportsLocalWorkspaces)
+			);
 		const all = providers.flatMap(p => p.browseActions);
-		const hasLocalSupport = providers.some(provider => provider.supportsLocalWorkspaces
-			&& (!environment || environment.providerIds.includes(provider.id)));
+		const hasLocalSupport = providers.some(provider => provider.supportsLocalWorkspaces && (!environment || environment.providerIds.includes(provider.id)));
 		if (hasLocalSupport) {
 			all.unshift(this._localBrowseAction);
 		}
 		const isEnvironmentAction = (action: ISessionWorkspaceBrowseAction) => !!environment?.providerIds.includes(action.providerId);
-		if (environment?.kind !== 'remote'
-			|| all.some(action => action.group === SESSION_WORKSPACE_GROUP_REMOTE && isEnvironmentAction(action))
-			|| providers.some(provider => environment.providerIds.includes(provider.id) && provider.cloneRepository && provider.canCloneRepository !== false)) {
+		if (
+			environment?.kind !== 'remote' ||
+			all.some(action => action.group === SESSION_WORKSPACE_GROUP_REMOTE && isEnvironmentAction(action)) ||
+			providers.some(provider => environment.providerIds.includes(provider.id) && provider.cloneRepository && provider.canCloneRepository !== false)
+		) {
 			return all;
 		}
 		return all.filter(action => isEnvironmentAction(action) || action.group !== SESSION_WORKSPACE_GROUP_GITHUB || action.attachesContext === true);
@@ -2419,8 +2699,10 @@ export class WorkspacePicker extends Disposable {
 
 	private _isWorkspaceProviderVisible(providerId: string): boolean {
 		const provider = this.sessionsProvidersService.getProvider(providerId);
-		return provider?.supportsWorkspaceSelection !== false
-			&& (!provider || !isAgentHostProvider(provider) || provider.isVisibleInEnvironmentPicker?.get() !== false);
+		return (
+			provider?.supportsWorkspaceSelection !== false &&
+			(!provider || !isAgentHostProvider(provider) || provider.isVisibleInEnvironmentPicker?.get() !== false)
+		);
 	}
 
 	private _getEnvironment(): ISessionCreationEnvironment | undefined {
@@ -2430,7 +2712,7 @@ export class WorkspacePicker extends Disposable {
 	getEnvironmentWorkspace(environment: ISessionCreationEnvironment, reader?: IReader, preferredFolderUri?: URI): IResolvedFolderWorkspace | undefined {
 		const resolve = (folderUri: URI): IResolvedFolderWorkspace | undefined => {
 			const resolved = resolveEnvironmentWorkspace(environment, this.sessionsProvidersService.getProviders(), folderUri);
-			if (!resolved || environment.kind === 'container' && this.getDevContainerWorkspaceAvailability(folderUri, resolved.provider.id) !== true) {
+			if (!resolved || (environment.kind === 'container' && this.getDevContainerWorkspaceAvailability(folderUri, resolved.provider.id) !== true)) {
 				return undefined;
 			}
 			return { providerId: resolved.provider.id, workspace: resolved.workspace };
@@ -2485,9 +2767,7 @@ export class WorkspacePicker extends Disposable {
 	}
 
 	private _getTabGroup(group: string | undefined): string | undefined {
-		return group === SESSION_WORKSPACE_GROUP_GITHUB
-			? SESSION_WORKSPACE_GROUP_REMOTE
-			: group;
+		return group === SESSION_WORKSPACE_GROUP_GITHUB ? SESSION_WORKSPACE_GROUP_REMOTE : group;
 	}
 
 	private _isGroupInActiveTab(group: string | undefined): boolean {
@@ -2515,7 +2795,7 @@ export class WorkspacePicker extends Disposable {
 			canSelectFolders: true,
 			canSelectFiles: false,
 			canSelectMany: false,
-			defaultUri: currentFolder ? this.uriIdentityService.extUri.dirname(currentFolder) : undefined,
+			defaultUri: currentFolder ? this.uriIdentityService.extUri.dirname(currentFolder) : undefined
 		});
 		if (!result?.length) {
 			return undefined;
@@ -2577,9 +2857,7 @@ export class WorkspacePicker extends Disposable {
 			workspaceGroupAction = gitHubGroupAction ? { ...gitHubGroupAction, hideWorkspaceItems: false } : undefined;
 			workspaceGroupActionGroup = workspaceGroupAction ? SESSION_WORKSPACE_GROUP_GITHUB : undefined;
 		}
-		const tabFilter = this._isTabFiltered()
-			? (w: IResolvedFolderWorkspace) => this._isGroupInActiveTab(w.workspace.group)
-			: undefined;
+		const tabFilter = this._isTabFiltered() ? (w: IResolvedFolderWorkspace) => this._isGroupInActiveTab(w.workspace.group) : undefined;
 		const useRemoteSubmenu = !hasEnvironmentPicker && this._directPickerGroup === undefined;
 		const remotePickerItem: { id: string; run?: () => void } = { id: 'workspacePicker.remote' };
 		const remoteSubmenuActions: IAction[] = [];
@@ -2588,14 +2866,23 @@ export class WorkspacePicker extends Disposable {
 		const setRemotePickerRun = (run: () => void): void => {
 			remotePickerItem.run = run;
 		};
-		const createWorkspaceModeActions = (workspace: ISessionWorkspace, folderUri: URI, providerId: string, item: IWorkspacePickerItem): IAction[] | undefined => {
-			if (environment || findDevContainerSample(folderUri)
-				|| (workspace.group !== SESSION_WORKSPACE_GROUP_LOCAL && workspace.group !== SESSION_WORKSPACE_GROUP_REMOTE)
-				|| this._isProviderUnavailable(providerId)
-				|| !this._isDevContainerWorkspaceAvailable(folderUri, providerId)) {
+		const createWorkspaceModeActions = (
+			workspace: ISessionWorkspace,
+			folderUri: URI,
+			providerId: string,
+			item: IWorkspacePickerItem
+		): IAction[] | undefined => {
+			if (
+				environment ||
+				findDevContainerSample(folderUri) ||
+				(workspace.group !== SESSION_WORKSPACE_GROUP_LOCAL && workspace.group !== SESSION_WORKSPACE_GROUP_REMOTE) ||
+				this._isProviderUnavailable(providerId) ||
+				!this._isDevContainerWorkspaceAvailable(folderUri, providerId)
+			) {
 				return undefined;
 			}
-			const usingDevContainer = !!this._selectedDevContainerFolderUri && this.uriIdentityService.extUri.isEqual(this._selectedDevContainerFolderUri, folderUri);
+			const usingDevContainer =
+				!!this._selectedDevContainerFolderUri && this.uriIdentityService.extUri.isEqual(this._selectedDevContainerFolderUri, folderUri);
 			const actionId = `workspacePicker.devContainer.${getSessionsTelemetryProviderId(providerId)}.${devContainerActionIndex++}`;
 			const selectMode = (preferDevContainer: boolean): void => {
 				item.preferDevContainer = preferDevContainer;
@@ -2603,86 +2890,93 @@ export class WorkspacePicker extends Disposable {
 			return [
 				toAction({
 					id: `${actionId}.host`,
-					label: workspace.group === SESSION_WORKSPACE_GROUP_LOCAL
-						? localize('workspacePicker.devContainer.local', "Use This Computer")
-						: localize('workspacePicker.devContainer.remote', "Use Remote Host"),
+					label:
+						workspace.group === SESSION_WORKSPACE_GROUP_LOCAL
+							? localize('workspacePicker.devContainer.local', 'Use This Computer')
+							: localize('workspacePicker.devContainer.remote', 'Use Remote Host'),
 					tooltip: '',
 					checked: !usingDevContainer,
-					run: () => selectMode(false),
+					run: () => selectMode(false)
 				}),
 				toAction({
 					id: `${actionId}.container`,
-					label: localize('workspacePicker.devContainer.use', "Use Dev Container"),
+					label: localize('workspacePicker.devContainer.use', 'Use Dev Container'),
 					tooltip: '',
 					checked: usingDevContainer,
-					run: () => selectMode(true),
-				}),
+					run: () => selectMode(true)
+				})
 			];
 		};
 		// Own recents first, then VS Code recents (merged and deduplicated by the service)
-		const recentWorkspaces = this._directPickerAttachesContext === true
-			? []
-			: this._getRecentWorkspaces()
-				.filter(w => providerIds.has(w.providerId))
-				.filter(w => !tabFilter || tabFilter(w))
-				.filter(w => !workspaceGroupAction?.hideWorkspaceItems || w.workspace.group !== workspaceGroupActionGroup)
-				.filter(w => this._matchesWorkspaceFilter(w.workspace))
-				.filter(({ workspace }) => {
-					if (!environment) {
-						return true;
-					}
-					const folderUri = workspace.folders[0]?.root;
-					const provider = folderUri && getEnvironmentWorkspaceProvider(environment, allProviders, folderUri, false);
-					if (!folderUri || !provider) {
-						return false;
-					}
-					if (environment.kind !== 'container') {
-						return true;
-					}
-					const available = this.getDevContainerWorkspaceAvailability(folderUri, provider.id);
-					checkingContainers ||= available === undefined;
-					failedContainerChecks ||= available === 'error';
-					return available === true;
-				});
-		const getRepositoryId = (resolved: IResolvedFolderWorkspace) => this._workspaceFilter
-			? this._getRepositoryId(resolved.workspace, undefined, false)
-			: this._getRepositoryIdForResolvedWorkspace(resolved);
-		const localRepositoryIds = new Set(recentWorkspaces
-			.filter(({ workspace }) => workspace.group === SESSION_WORKSPACE_GROUP_LOCAL)
-			.map(getRepositoryId)
-			.filter(repositoryId => repositoryId !== undefined));
+		const recentWorkspaces =
+			this._directPickerAttachesContext === true
+				? []
+				: this._getRecentWorkspaces()
+						.filter(w => providerIds.has(w.providerId))
+						.filter(w => !tabFilter || tabFilter(w))
+						.filter(w => !workspaceGroupAction?.hideWorkspaceItems || w.workspace.group !== workspaceGroupActionGroup)
+						.filter(w => this._matchesWorkspaceFilter(w.workspace))
+						.filter(({ workspace }) => {
+							if (!environment) {
+								return true;
+							}
+							const folderUri = workspace.folders[0]?.root;
+							const provider = folderUri && getEnvironmentWorkspaceProvider(environment, allProviders, folderUri, false);
+							if (!folderUri || !provider) {
+								return false;
+							}
+							if (environment.kind !== 'container') {
+								return true;
+							}
+							const available = this.getDevContainerWorkspaceAvailability(folderUri, provider.id);
+							checkingContainers ||= available === undefined;
+							failedContainerChecks ||= available === 'error';
+							return available === true;
+						});
+		const getRepositoryId = (resolved: IResolvedFolderWorkspace) =>
+			this._workspaceFilter ? this._getRepositoryId(resolved.workspace, undefined, false) : this._getRepositoryIdForResolvedWorkspace(resolved);
+		const localRepositoryIds = new Set(
+			recentWorkspaces
+				.filter(({ workspace }) => workspace.group === SESSION_WORKSPACE_GROUP_LOCAL)
+				.map(getRepositoryId)
+				.filter(repositoryId => repositoryId !== undefined)
+		);
 
 		const recentWorkspaceEntries = recentWorkspaces
 			.map(resolved => ({
 				...resolved,
-				repositoryId: getRepositoryId(resolved),
+				repositoryId: getRepositoryId(resolved)
 			}))
-			.filter(({ workspace, repositoryId }) =>
-				workspace.group !== SESSION_WORKSPACE_GROUP_GITHUB
-				|| !repositoryId
-				|| !localRepositoryIds?.has(repositoryId))
+			.filter(
+				({ workspace, repositoryId }) => workspace.group !== SESSION_WORKSPACE_GROUP_GITHUB || !repositoryId || !localRepositoryIds?.has(repositoryId)
+			)
 			.slice(0, this._workspaceFilter ? undefined : MAX_NEW_PICKER_RECENT_WORKSPACES);
 		type RecentWorkspaceEntry = (typeof recentWorkspaceEntries)[number];
 		const isRepositoryEntry = ({ workspace }: RecentWorkspaceEntry) => ThemeIcon.isEqual(this._getWorkspaceIcon(workspace), Codicon.repo);
 		const orderByWorkspaceKind = (entries: readonly RecentWorkspaceEntry[]) => [
 			...entries.filter(entry => !isRepositoryEntry(entry)),
-			...entries.filter(isRepositoryEntry),
+			...entries.filter(isRepositoryEntry)
 		];
 		const ownRecentEntries = recentWorkspaceEntries.filter(entry => !entry.isSessionWorkspace);
 		// Workspaces list among the recent folders, most recently used first, where sessions work on this computer
-		const sessionWorkspaceItems = this._directPickerAttachesContext !== true && (!environment || environment.kind === 'local')
-			&& (activeGroup === undefined || activeGroup === SESSION_WORKSPACE_GROUP_LOCAL)
-			? this._buildSessionWorkspaceItems(allProviders)
-			: [];
+		const sessionWorkspaceItems =
+			this._directPickerAttachesContext !== true &&
+			(!environment || environment.kind === 'local') &&
+			(activeGroup === undefined || activeGroup === SESSION_WORKSPACE_GROUP_LOCAL)
+				? this._buildSessionWorkspaceItems(allProviders)
+				: [];
 		const recentFolderRows = ownRecentEntries.filter(entry => !isRepositoryEntry(entry)).map(entry => ({ kind: 'folder' as const, entry, recency: entry }));
-		const recentRows: readonly ({ readonly kind: 'folder'; readonly entry: RecentWorkspaceEntry } | { readonly kind: 'workspace'; readonly workspaceItem: IActionListItem<IWorkspacePickerItem> })[] = [
+		const recentRows: readonly (
+			| { readonly kind: 'folder'; readonly entry: RecentWorkspaceEntry }
+			| { readonly kind: 'workspace'; readonly workspaceItem: IActionListItem<IWorkspacePickerItem> }
+		)[] = [
 			// A workspace used as recently as a folder, such as both by a version that did not record when, lists first, as
 			// workspaces did before they listed with the folders
 			...(sessionWorkspaceItems.length
 				? [...sessionWorkspaceItems, ...recentFolderRows].sort((a, b) => compareWorkspaceRecency(a.recency, b.recency))
 				: recentFolderRows),
 			...ownRecentEntries.filter(isRepositoryEntry).map(entry => ({ kind: 'folder' as const, entry })),
-			...orderByWorkspaceKind(recentWorkspaceEntries.filter(entry => entry.isSessionWorkspace)).map(entry => ({ kind: 'folder' as const, entry })),
+			...orderByWorkspaceKind(recentWorkspaceEntries.filter(entry => entry.isSessionWorkspace)).map(entry => ({ kind: 'folder' as const, entry }))
 		];
 
 		let previousRecentWorkspaceIsRepository: boolean | undefined;
@@ -2703,16 +2997,16 @@ export class WorkspacePicker extends Disposable {
 				continue;
 			}
 			const icon = this._getWorkspaceIcon(workspace);
-			const selected = this._isSelectedFolder(folderUri)
-				|| (repositoryId !== undefined && repositoryId === this._getCurrentRepositoryId());
-			const attached = this._additionalFolderSelections.has(this.uriIdentityService.extUri.getComparisonKey(folderUri))
-				|| (repositoryId !== undefined && this._additionalRepositorySelections.has(repositoryId));
+			const selected = this._isSelectedFolder(folderUri) || (repositoryId !== undefined && repositoryId === this._getCurrentRepositoryId());
+			const attached =
+				this._additionalFolderSelections.has(this.uriIdentityService.extUri.getComparisonKey(folderUri)) ||
+				(repositoryId !== undefined && this._additionalRepositorySelections.has(repositoryId));
 			const item: IWorkspacePickerItem = {
 				id: `workspacePicker.workspace.${getOrSet(this._workspaceItemIds, this.uriIdentityService.extUri.getComparisonKey(folderUri), this._workspaceItemIds.size)}`,
 				folderUri,
 				providerId: environmentProvider ? environmentProvider.id : providerId,
 				checked: selected || attached || undefined,
-				preferDevContainer: environment?.kind === 'container' || !!findDevContainerSample(folderUri),
+				preferDevContainer: environment?.kind === 'container' || !!findDevContainerSample(folderUri)
 			};
 			const modeActions = createWorkspaceModeActions(workspace, folderUri, providerId, item);
 			const recentWorkspaceIsRepository = ThemeIcon.isEqual(icon, Codicon.repo);
@@ -2721,11 +3015,13 @@ export class WorkspacePicker extends Disposable {
 			}
 			previousRecentWorkspaceIsRepository = recentWorkspaceIsRepository;
 			const submenuActions = modeActions
-				? [new SubmenuAction(
-					`workspacePicker.devContainer.${getSessionsTelemetryProviderId(providerId)}.${devContainerActionIndex}.options`,
-					'',
-					modeActions,
-				)]
+				? [
+						new SubmenuAction(
+							`workspacePicker.devContainer.${getSessionsTelemetryProviderId(providerId)}.${devContainerActionIndex}.options`,
+							'',
+							modeActions
+						)
+					]
 				: undefined;
 			items.push({
 				kind: ActionListItemKind.Action,
@@ -2735,15 +3031,14 @@ export class WorkspacePicker extends Disposable {
 				disabled: this._isProviderUnavailable(providerId),
 				item,
 				submenuActions,
-				onRemove: () => this._removeRecentWorkspace(folderUri),
+				onRemove: () => this._removeRecentWorkspace(folderUri)
 			});
 		}
 
 		// Browse actions from all providers (filtered to the active tab)
 		const remoteAgentHostsEnabled = this.configurationService.getValue<boolean>(RemoteAgentHostsEnabledSettingId);
-		const isEnvironmentFolderAction = (action: ISessionWorkspaceBrowseAction) => environment?.kind === 'remote'
-			&& action.group === SESSION_WORKSPACE_GROUP_REMOTE
-			&& environment.providerIds.includes(action.providerId);
+		const isEnvironmentFolderAction = (action: ISessionWorkspaceBrowseAction) =>
+			environment?.kind === 'remote' && action.group === SESSION_WORKSPACE_GROUP_REMOTE && environment.providerIds.includes(action.providerId);
 		const allBrowseActions = this._getAllBrowseActions()
 			.map((action, index) => ({ action, index }))
 			.filter(({ action }) => remoteAgentHostsEnabled || action.group !== SESSION_WORKSPACE_GROUP_REMOTE)
@@ -2759,7 +3054,7 @@ export class WorkspacePicker extends Disposable {
 				label: workspaceGroupAction.label,
 				description: workspaceGroupAction.description,
 				group: { title: '', icon: workspaceGroupAction.icon },
-				item: { commandId: workspaceGroupAction.commandId },
+				item: { commandId: workspaceGroupAction.commandId }
 			});
 		}
 
@@ -2770,21 +3065,23 @@ export class WorkspacePicker extends Disposable {
 		allBrowseActions.forEach(({ action, index }) => {
 			const isEnvironmentFolder = isEnvironmentFolderAction(action);
 			const browseItems = hasEnvironmentPicker && action.group === SESSION_WORKSPACE_GROUP_REMOTE && !isEnvironmentFolder ? environmentItems : items;
-			const actionIcon = isEnvironmentFolder || action === this._localBrowseAction
-				? Codicon.folder
-				: action.icon;
-			const actionLabel = isEnvironmentFolder || action === this._localBrowseAction
-				&& this._directPickerAttachesContext !== true
-				? localize('workspacePicker.openFolder', "Open Folder...")
-				: action.label.replace(/(?:\.\.\.|\u2026)$/, '');
+			const actionIcon = isEnvironmentFolder || action === this._localBrowseAction ? Codicon.folder : action.icon;
+			const actionLabel =
+				isEnvironmentFolder || (action === this._localBrowseAction && this._directPickerAttachesContext !== true)
+					? localize('workspacePicker.openFolder', 'Open Folder...')
+					: action.label.replace(/(?:\.\.\.|\u2026)$/, '');
 			const isPromotedRemoteBrowseAction = useRemoteSubmenu && action.group === SESSION_WORKSPACE_GROUP_REMOTE;
 			const itemLabel = isPromotedRemoteBrowseAction ? action.description || actionLabel : actionLabel;
 			const actionProvider = action.providerId ? this.sessionsProvidersService.getProvider(action.providerId) : undefined;
-			const redundantEnvironmentDescription = actionProvider && environment?.providerIds.includes(actionProvider.id) && action.description === actionProvider.label;
-			const browseDescription = isPromotedRemoteBrowseAction && action.description ? actionLabel : redundantEnvironmentDescription ? undefined : action.description;
+			const redundantEnvironmentDescription =
+				actionProvider && environment?.providerIds.includes(actionProvider.id) && action.description === actionProvider.label;
+			const browseDescription =
+				isPromotedRemoteBrowseAction && action.description ? actionLabel : redundantEnvironmentDescription ? undefined : action.description;
 			const hostDescription = actionProvider && isAgentHostProvider(actionProvider) ? actionProvider.hostDescription?.get() : undefined;
 			const itemDescription = hostDescription
-				? redundantEnvironmentDescription ? hostDescription : localize('workspacePicker.browseHostDescription', "{0} · {1}", browseDescription ?? actionLabel, hostDescription)
+				? redundantEnvironmentDescription
+					? hostDescription
+					: localize('workspacePicker.browseHostDescription', '{0} · {1}', browseDescription ?? actionLabel, hostDescription)
 				: browseDescription;
 			const isUnavailable = this._isProviderUnavailable(action.providerId);
 			const isRepositoryAction = action.group === SESSION_WORKSPACE_GROUP_GITHUB && action.attachesContext !== true;
@@ -2794,84 +3091,100 @@ export class WorkspacePicker extends Disposable {
 				description: itemDescription,
 				group: { title: '', icon: actionIcon },
 				disabled: isUnavailable,
-				item: { browseActionIndex: index },
+				item: { browseActionIndex: index }
 			});
 			// Under Open Folder..., where the picker lists workspaces
-			if (action === this._localBrowseAction
-				&& this._directPickerAttachesContext !== true
-				&& (!environment || environment.kind === 'local')
-				&& this._workspacesEnabled.get()) {
+			if (
+				action === this._localBrowseAction &&
+				this._directPickerAttachesContext !== true &&
+				(!environment || environment.kind === 'local') &&
+				this._workspacesEnabled.get()
+			) {
 				browseItems.push({
 					kind: ActionListItemKind.Action,
-					label: localize('workspacePicker.openWorkspaceFile', "Open Workspace from File..."),
+					label: localize('workspacePicker.openWorkspaceFile', 'Open Workspace from File...'),
 					group: { title: '', icon: DEFAULT_SESSION_WORKSPACE_ICON },
 					disabled: isUnavailable,
-					item: { opensWorkspaceFile: true },
+					item: { opensWorkspaceFile: true }
 				});
 				// Where the window has the Workspace editor
 				if (this.contextKeyService.contextMatchesRules(SESSION_WORKSPACE_EDITOR_WHEN)) {
 					browseItems.push({
 						kind: ActionListItemKind.Action,
-						label: localize('workspacePicker.newWorkspace', "New Workspace..."),
+						label: localize('workspacePicker.newWorkspace', 'New Workspace...'),
 						group: { title: '', icon: Codicon.emptyWindow },
 						disabled: isUnavailable,
-						item: { createsWorkspace: true },
+						item: { createsWorkspace: true }
 					});
 				}
 			}
-			const canAttachFolder = action === this._localBrowseAction
-				&& !!this._selectedFolderUri
-				&& this._getActivePickerGroup() === SESSION_WORKSPACE_GROUP_LOCAL
-				&& (this._directPickerAttachesContext === true);
-			const canAttachRepository = isRepositoryAction
-				&& action.supportsContextAttachment === true
-				&& !!this._selectedFolderUri
-				&& this._isGroupInActiveTab(SESSION_WORKSPACE_GROUP_GITHUB)
-				&& !hasRepositoryAttachmentAction;
+			const canAttachFolder =
+				action === this._localBrowseAction &&
+				!!this._selectedFolderUri &&
+				this._getActivePickerGroup() === SESSION_WORKSPACE_GROUP_LOCAL &&
+				this._directPickerAttachesContext === true;
+			const canAttachRepository =
+				isRepositoryAction &&
+				action.supportsContextAttachment === true &&
+				!!this._selectedFolderUri &&
+				this._isGroupInActiveTab(SESSION_WORKSPACE_GROUP_GITHUB) &&
+				!hasRepositoryAttachmentAction;
 			if (canAttachFolder || canAttachRepository) {
 				hasRepositoryAttachmentAction ||= canAttachRepository;
 				browseItems.push({
 					kind: ActionListItemKind.Action,
 					label: canAttachFolder
-						? localize('workspacePicker.attachFolder', "Attach Folder")
-						: localize('workspacePicker.attachRepository', "Attach Repository"),
+						? localize('workspacePicker.attachFolder', 'Attach Folder')
+						: localize('workspacePicker.attachRepository', 'Attach Repository'),
 					description: action.description,
 					group: { title: '', icon: actionIcon },
 					disabled: isUnavailable,
-					item: { browseActionIndex: index, attachAsContext: true },
+					item: { browseActionIndex: index, attachAsContext: true }
 				});
 			}
 		});
 
-		if (this._directPickerAttachesContext !== true
-			&& (!environment || environment.providerIds.includes(LOCAL_AGENT_HOST_PROVIDER_ID) && environment.kind !== 'cloud')
-			&& (!activeGroup || activeGroup === SESSION_WORKSPACE_GROUP_LOCAL)
-			&& areDevContainerSamplesEnabled(this.configurationService)
-			&& allProviders.some(provider => provider.id === LOCAL_AGENT_HOST_PROVIDER_ID && isAgentHostProvider(provider))) {
+		if (
+			this._directPickerAttachesContext !== true &&
+			(!environment || (environment.providerIds.includes(LOCAL_AGENT_HOST_PROVIDER_ID) && environment.kind !== 'cloud')) &&
+			(!activeGroup || activeGroup === SESSION_WORKSPACE_GROUP_LOCAL) &&
+			areDevContainerSamplesEnabled(this.configurationService) &&
+			allProviders.some(provider => provider.id === LOCAL_AGENT_HOST_PROVIDER_ID && isAgentHostProvider(provider))
+		) {
 			const sampleItem: { folderUri?: URI; providerId: string; preferDevContainer: boolean } = {
 				providerId: LOCAL_AGENT_HOST_PROVIDER_ID,
-				preferDevContainer: true,
+				preferDevContainer: true
 			};
 			const filterItems = devContainerSamples.map(sample => ({
 				kind: ActionListItemKind.Action,
 				label: sample.name,
 				description: getDevContainerSampleUrl(sample),
 				group: { title: '', icon: Codicon.remote },
-				item: { folderUri: devContainerSampleUri(sample), providerId: LOCAL_AGENT_HOST_PROVIDER_ID, preferDevContainer: true },
+				item: { folderUri: devContainerSampleUri(sample), providerId: LOCAL_AGENT_HOST_PROVIDER_ID, preferDevContainer: true }
 			}));
 			(hasEnvironmentPicker ? environmentItems : items).push({
 				kind: ActionListItemKind.Action,
-				label: localize('workspacePicker.devContainer.samples', "Dev Container Sample"),
+				label: localize('workspacePicker.devContainer.samples', 'Dev Container Sample'),
 				group: { title: '', icon: Codicon.remote },
 				item: sampleItem,
-				submenuActions: [new SubmenuAction('workspacePicker.devContainer.samples', '', devContainerSamples.map(sample => toAction({
-					id: `workspacePicker.devContainer.sample.${sample.id}`,
-					label: sample.name,
-					tooltip: getDevContainerSampleUrl(sample),
-					run: () => { sampleItem.folderUri = devContainerSampleUri(sample); },
-				})))],
+				submenuActions: [
+					new SubmenuAction(
+						'workspacePicker.devContainer.samples',
+						'',
+						devContainerSamples.map(sample =>
+							toAction({
+								id: `workspacePicker.devContainer.sample.${sample.id}`,
+								label: sample.name,
+								tooltip: getDevContainerSampleUrl(sample),
+								run: () => {
+									sampleItem.folderUri = devContainerSampleUri(sample);
+								}
+							})
+						)
+					)
+				],
 				filterItems,
-				openSubmenuOnClick: true,
+				openSubmenuOnClick: true
 			});
 		}
 
@@ -2886,7 +3199,9 @@ export class WorkspacePicker extends Disposable {
 		const menuContextKeyService = useRemoteSubmenu
 			? this.contextKeyService.createOverlay([[SessionWorkspacePickerGroupContext.key, SESSION_WORKSPACE_GROUP_REMOTE]])
 			: this.contextKeyService;
-		const menuActions = hasEnvironmentPicker ? [] : this.menuService.getMenuActions(Menus.SessionWorkspaceManage, menuContextKeyService, { renderShortTitle: true });
+		const menuActions = hasEnvironmentPicker
+			? []
+			: this.menuService.getMenuActions(Menus.SessionWorkspaceManage, menuContextKeyService, { renderShortTitle: true });
 		for (const [, actions] of menuActions) {
 			for (const menuAction of actions) {
 				if (menuAction instanceof MenuItemAction) {
@@ -2897,7 +3212,7 @@ export class WorkspacePicker extends Disposable {
 							label: menuAction.label,
 							tooltip: menuAction.tooltip,
 							enabled: menuAction.enabled,
-							run: () => setRemotePickerRun(() => menuAction.run()),
+							run: () => setRemotePickerRun(() => menuAction.run())
 						});
 						Object.assign(submenuAction, { icon });
 						remoteSubmenuActions.push(submenuAction);
@@ -2907,7 +3222,7 @@ export class WorkspacePicker extends Disposable {
 							description: submenuAction.tooltip || undefined,
 							group: { title: '', icon },
 							disabled: !submenuAction.enabled,
-							item: { run: () => menuAction.run() },
+							item: { run: () => menuAction.run() }
 						});
 					} else {
 						manageActions.push(Object.assign(menuAction, { icon }));
@@ -2922,7 +3237,7 @@ export class WorkspacePicker extends Disposable {
 			}
 			items.push({
 				kind: ActionListItemKind.Action,
-				label: localize('workspacePicker.remote', "Remote"),
+				label: localize('workspacePicker.remote', 'Remote'),
 				group: { title: '', icon: Codicon.remote },
 				item: remotePickerItem,
 				hover: { preserveVerticalPosition: true, alignToAnchorTop: true },
@@ -2931,13 +3246,13 @@ export class WorkspacePicker extends Disposable {
 				openSubmenuOnClick: true,
 				submenuOptions: {
 					showFilter: true,
-					filterPlaceholder: localize('workspacePicker.remoteFilter', "Search Remote"),
+					filterPlaceholder: localize('workspacePicker.remoteFilter', 'Search Remote'),
 					filterAsCombobox: true,
 					focusFilterOnOpen: true,
 					minWidth: 180,
 					hideDefaultKeybindingTooltip: true,
-					stopToolbarPointerPropagation: true,
-				},
+					stopToolbarPointerPropagation: true
+				}
 			});
 		}
 
@@ -2953,7 +3268,7 @@ export class WorkspacePicker extends Disposable {
 					description: extended.onRemove || extended.ariaLabel ? action.tooltip || undefined : undefined,
 					group: { title: '', icon: extended.icon ?? Codicon.settingsGear },
 					item: { run: () => action.run(), commandId: action.id, ariaLabel: extended.ariaLabel },
-					onRemove: extended.onRemove,
+					onRemove: extended.onRemove
 				});
 			}
 		}
@@ -2961,10 +3276,10 @@ export class WorkspacePicker extends Disposable {
 		if (items.length === 0 && this._getActivePickerGroup() === SESSION_WORKSPACE_GROUP_GITHUB) {
 			items.push({
 				kind: ActionListItemKind.Action,
-				label: localize('workspacePicker.githubLoading', "GitHub repositories are still loading"),
+				label: localize('workspacePicker.githubLoading', 'GitHub repositories are still loading'),
 				group: { title: '', icon: Codicon.loading },
 				disabled: true,
-				item: {},
+				item: {}
 			});
 		}
 
@@ -2972,13 +3287,16 @@ export class WorkspacePicker extends Disposable {
 			items.unshift({
 				kind: ActionListItemKind.Action,
 				label: checkingContainers
-					? localize('workspacePicker.checkingContainers', "Checking Dev Container Folders...")
+					? localize('workspacePicker.checkingContainers', 'Checking Dev Container Folders...')
 					: failedContainerChecks
-						? localize('workspacePicker.containerChecksFailed', "Could Not Check Dev Container Folders")
-						: localize('workspacePicker.noContainerFolders', "No Compatible Dev Container Folders"),
-				description: localize('workspacePicker.containerFoldersHint', "Open a folder with a Dev Container configuration, or choose another environment."),
+						? localize('workspacePicker.containerChecksFailed', 'Could Not Check Dev Container Folders')
+						: localize('workspacePicker.noContainerFolders', 'No Compatible Dev Container Folders'),
+				description: localize(
+					'workspacePicker.containerFoldersHint',
+					'Open a folder with a Dev Container configuration, or choose another environment.'
+				),
 				disabled: true,
-				item: {},
+				item: {}
 			});
 		}
 		return this._withNewWorktreeItem(this._withNoWorkspaceItem(items));
@@ -2990,10 +3308,14 @@ export class WorkspacePicker extends Disposable {
 	 */
 	/** Shows the items of a picker restricted to its allowed folders by their own icons, without a check mark on the selected one: its trigger shows which it is. */
 	private _withItemIcons(items: IActionListItem<IWorkspacePickerItem>[]): IActionListItem<IWorkspacePickerItem>[] {
-		return items.map(item => item.kind === ActionListItemKind.Action ? {
-			...item,
-			group: { ...item.group, title: item.group?.title ?? '', icon: item.group?.icon ?? Codicon.blank },
-		} : item);
+		return items.map(item =>
+			item.kind === ActionListItemKind.Action
+				? {
+						...item,
+						group: { ...item.group, title: item.group?.title ?? '', icon: item.group?.icon ?? Codicon.blank }
+					}
+				: item
+		);
 	}
 
 	/** Puts New Worktree after `items`, when the composer offers it for the selected folder. */
@@ -3012,14 +3334,20 @@ export class WorkspacePicker extends Disposable {
 	private _getNewWorktreeItem(): IActionListItem<IWorkspacePickerItem> | undefined {
 		const newWorktree = this.options.newWorktree;
 		const newWorktreeSelected = this._isNewWorktreeSelected();
-		if (!newWorktree || this._directPickerAttachesContext === true || !this._selectedFolderUri || this.isNoWorkspaceSelected() || !newWorktree.isAvailable()) {
+		if (
+			!newWorktree ||
+			this._directPickerAttachesContext === true ||
+			!this._selectedFolderUri ||
+			this.isNoWorkspaceSelected() ||
+			!newWorktree.isAvailable()
+		) {
 			return undefined;
 		}
 		return {
 			kind: ActionListItemKind.Action,
 			label: getNewWorktreeLabel(),
 			description: undefined,
-			ariaDescription: localize('workspacePicker.newWorktreeDescription', "Start the session in a new worktree of the selected folder."),
+			ariaDescription: localize('workspacePicker.newWorktreeDescription', 'Start the session in a new worktree of the selected folder.'),
 			group: { title: '', icon: WORKSPACE_PICKER_WORKTREE_ICON },
 			item: {
 				id: 'workspacePicker.newWorktree',
@@ -3028,8 +3356,8 @@ export class WorkspacePicker extends Disposable {
 					newWorktree.setSelected(true);
 					this._updateTriggerLabel();
 					this._onDidChangeSelection.fire();
-				},
-			},
+				}
+			}
 		};
 	}
 
@@ -3040,7 +3368,7 @@ export class WorkspacePicker extends Disposable {
 			return items;
 		}
 
-		const noWorkspaceAriaDescription = localize('workspacePicker.noFolderDescription', "Start the session in a temporary directory.");
+		const noWorkspaceAriaDescription = localize('workspacePicker.noFolderDescription', 'Start the session in a temporary directory.');
 		const noWorkspace: IActionListItem<IWorkspacePickerItem> = {
 			kind: ActionListItemKind.Action,
 			label: this._getNoWorkspaceLabel(),
@@ -3050,21 +3378,19 @@ export class WorkspacePicker extends Disposable {
 			item: {
 				id: 'workspacePicker.chat',
 				checked: noWorkspaceOption.isSelected || undefined,
-				run: noWorkspaceOption.submenuActions?.length ? undefined : () => {
-					noWorkspaceOption.select();
-					this._updateTriggerLabel();
-					this._onDidChangeSelection.fire();
-				},
+				run: noWorkspaceOption.submenuActions?.length
+					? undefined
+					: () => {
+							noWorkspaceOption.select();
+							this._updateTriggerLabel();
+							this._onDidChangeSelection.fire();
+						}
 			},
 			submenuActions: noWorkspaceOption.submenuActions ? [...noWorkspaceOption.submenuActions] : undefined,
 			openSubmenuOnClick: !!noWorkspaceOption.submenuActions?.length,
-			hover: noWorkspaceOption.submenuActions?.length
-				? { preserveVerticalPosition: true, alignToAnchorTop: true }
-				: undefined,
+			hover: noWorkspaceOption.submenuActions?.length ? { preserveVerticalPosition: true, alignToAnchorTop: true } : undefined
 		};
-		return items.length > 0
-			? [noWorkspace, { kind: ActionListItemKind.Separator, label: '' }, ...items]
-			: [noWorkspace, ...items];
+		return items.length > 0 ? [noWorkspace, { kind: ActionListItemKind.Separator, label: '' }, ...items] : [noWorkspace, ...items];
 	}
 
 	protected _getNoWorkspaceOption(): IWorkspacePickerNoWorkspaceOption | undefined {
@@ -3108,39 +3434,43 @@ export class WorkspacePicker extends Disposable {
 			if (contents.clearButton) {
 				contents.clearButton.element.hidden = !canClear;
 			}
-			const isSelectedCategory = options.attachesContext !== true
-				&& options.group !== undefined
-				&& options.group === workspace?.group;
-			const contextCount = options.group && options.attachesContext
-				? Math.max(
-					this._contextSelections.get(`${options.group}:context`)?.length ?? 0,
-					options.group === SESSION_WORKSPACE_GROUP_GITHUB
-						? this._attachedContext.filter(attachment => attachment.id.startsWith('github-context:')).length
-						: 0,
-				)
-				: 0;
-			const additionalWorkspaceCount = options.attachesContext !== true && (reflectsWorkspace || isSelectedCategory)
-				? this._additionalFolderSelections.size + this._additionalRepositorySelections.size
-				: 0;
+			const isSelectedCategory = options.attachesContext !== true && options.group !== undefined && options.group === workspace?.group;
+			const contextCount =
+				options.group && options.attachesContext
+					? Math.max(
+							this._contextSelections.get(`${options.group}:context`)?.length ?? 0,
+							options.group === SESSION_WORKSPACE_GROUP_GITHUB
+								? this._attachedContext.filter(attachment => attachment.id.startsWith('github-context:')).length
+								: 0
+						)
+					: 0;
+			const additionalWorkspaceCount =
+				options.attachesContext !== true && (reflectsWorkspace || isSelectedCategory)
+					? this._additionalFolderSelections.size + this._additionalRepositorySelections.size
+					: 0;
 			const badgeCount = Math.max(contextCount, additionalWorkspaceCount);
 			const repositoryWorkspace = this._getSelectedRepositoryWorkspace();
-			const relatedGitHubInfo = options.group === SESSION_WORKSPACE_GROUP_GITHUB && options.attachesContext === false
-				? repositoryWorkspace?.folders.map(folder => folder.gitRepository?.gitHubInfo.get()).find(info => info !== undefined)
-				: undefined;
-			const hideForSelectedWorkspace = workspace !== undefined
-				&& options.hideWhenWorkspaceSelected === true
-				&& options.group !== workspace.group;
+			const relatedGitHubInfo =
+				options.group === SESSION_WORKSPACE_GROUP_GITHUB && options.attachesContext === false
+					? repositoryWorkspace?.folders.map(folder => folder.gitRepository?.gitHubInfo.get()).find(info => info !== undefined)
+					: undefined;
+			const hideForSelectedWorkspace = workspace !== undefined && options.hideWhenWorkspaceSelected === true && options.group !== workspace.group;
 			const hideForMissingWorkspace = workspace === undefined && options.hideWhenNoWorkspaceSelected === true;
-			const hideForMissingGitHubRepository = options.hideWhenNoGitHubRepository === true
-				&& this._getCurrentRepositoryId() === undefined;
+			const hideForMissingGitHubRepository = options.hideWhenNoGitHubRepository === true && this._getCurrentRepositoryId() === undefined;
 			contents.slot.toggleAttribute('hidden', hideForSelectedWorkspace || hideForMissingWorkspace || hideForMissingGitHubRepository);
-			trigger.classList.toggle('selected', noWorkspaceSelected || (reflectsWorkspace && workspace !== undefined) || isSelectedCategory || badgeCount > 0 || relatedGitHubInfo !== undefined);
-			const chip = reflectsWorkspace && workspace ? this._getSessionWorkspaceChip() ?? this._getLocationChip(workspace, this._selectedResolved?.providerId) : undefined;
+			trigger.classList.toggle(
+				'selected',
+				noWorkspaceSelected || (reflectsWorkspace && workspace !== undefined) || isSelectedCategory || badgeCount > 0 || relatedGitHubInfo !== undefined
+			);
+			const chip =
+				reflectsWorkspace && workspace
+					? (this._getSessionWorkspaceChip() ?? this._getLocationChip(workspace, this._selectedResolved?.providerId))
+					: undefined;
 			const workspaceIcon = chip?.icon ?? (workspace ? this._getWorkspaceIcon(workspace) : undefined);
 			const icon = noWorkspaceSelected
 				? getNoWorkspaceChoicePresentation(undefined).icon
-				: (reflectsWorkspace ? workspaceIcon : undefined)
-				?? (relatedGitHubInfo ? Codicon.repo : (isSelectedCategory && workspace ? workspaceIcon : options.icon));
+				: ((reflectsWorkspace ? workspaceIcon : undefined) ??
+					(relatedGitHubInfo ? Codicon.repo : isSelectedCategory && workspace ? workspaceIcon : options.icon));
 			if (!icon || (options.hideIconWhenAttached === true && badgeCount > 0)) {
 				contents.icon?.remove();
 				contents.icon = undefined;
@@ -3151,22 +3481,28 @@ export class WorkspacePicker extends Disposable {
 				}
 				contents.icon.className = ThemeIcon.asClassName(icon);
 			}
-			const emptyLabel = reflectsWorkspace && (clearable || this.options.environment?.get())
-				? localize('workspacePicker.chooseWorkspace', "Choose Workspace")
-				: options.label;
+			const emptyLabel =
+				reflectsWorkspace && (clearable || this.options.environment?.get())
+					? localize('workspacePicker.chooseWorkspace', 'Choose Workspace')
+					: options.label;
 			const label = noWorkspaceSelected
 				? this._getSelectedNoWorkspaceLabel()
-				: (reflectsWorkspace && workspace
-					? this._getWorkspaceLabel(workspace, this._selectedResolved?.providerId)
-					: undefined)
-				?? (relatedGitHubInfo ? `${relatedGitHubInfo.owner}/${relatedGitHubInfo.repo}` : (isSelectedCategory && workspace ? this._getWorkspaceLabel(workspace, this._selectedResolved?.providerId) : emptyLabel));
-			trigger.setAttribute('aria-label', badgeCount > 0
-				? localize('workspacePicker.attachedContextCountAriaLabel', "{0}, {1} attached", options.ariaLabel, badgeCount)
-				: readOnly && workspace && label
-					? localize('workspacePicker.windowFolderAriaLabel', "New session in this window's folder {0}", label)
-					: label && label !== emptyLabel
-						? localize('workspacePicker.categorySelectionAriaLabel', "{0}: {1}", options.label ?? options.ariaLabel, label)
-						: options.ariaLabel);
+				: ((reflectsWorkspace && workspace ? this._getWorkspaceLabel(workspace, this._selectedResolved?.providerId) : undefined) ??
+					(relatedGitHubInfo
+						? `${relatedGitHubInfo.owner}/${relatedGitHubInfo.repo}`
+						: isSelectedCategory && workspace
+							? this._getWorkspaceLabel(workspace, this._selectedResolved?.providerId)
+							: emptyLabel));
+			trigger.setAttribute(
+				'aria-label',
+				badgeCount > 0
+					? localize('workspacePicker.attachedContextCountAriaLabel', '{0}, {1} attached', options.ariaLabel, badgeCount)
+					: readOnly && workspace && label
+						? localize('workspacePicker.windowFolderAriaLabel', "New session in this window's folder {0}", label)
+						: label && label !== emptyLabel
+							? localize('workspacePicker.categorySelectionAriaLabel', '{0}: {1}', options.label ?? options.ariaLabel, label)
+							: options.ariaLabel
+			);
 			if (chip && badgeCount === 0) {
 				// What it is, a folder, a worktree or New Worktree, by name for screen readers
 				trigger.setAttribute('aria-label', chip.description);
@@ -3208,17 +3544,22 @@ export class WorkspacePicker extends Disposable {
 		const workspace = noWorkspaceSelected ? undefined : this._selectedResolved?.workspace;
 		const label = noWorkspaceSelected
 			? this._getSelectedNoWorkspaceLabel()
-			: workspace ? this._getWorkspaceLabel(workspace, this._selectedResolved?.providerId) : localize('pickWorkspace', "workspace");
-		const icon = noWorkspaceSelected ? Codicon.commentDiscussion : workspace?.icon ?? DEFAULT_SESSION_WORKSPACE_ICON;
+			: workspace
+				? this._getWorkspaceLabel(workspace, this._selectedResolved?.providerId)
+				: localize('pickWorkspace', 'workspace');
+		const icon = noWorkspaceSelected ? Codicon.commentDiscussion : (workspace?.icon ?? DEFAULT_SESSION_WORKSPACE_ICON);
 
 		const readOnly = this._isReadOnly();
-		trigger.setAttribute('aria-label', noWorkspaceSelected
-			? localize('workspacePicker.noWorkspaceSelectedAriaLabel', "New session with no workspace")
-			: workspace
-				? readOnly
-					? localize('workspacePicker.windowFolderAriaLabel', "New session in this window's folder {0}", label)
-					: localize('workspacePicker.selectedAriaLabel', "New session in {0}", label)
-				: localize('workspacePicker.pickAriaLabel', "Start by picking a workspace"));
+		trigger.setAttribute(
+			'aria-label',
+			noWorkspaceSelected
+				? localize('workspacePicker.noWorkspaceSelectedAriaLabel', 'New session with no workspace')
+				: workspace
+					? readOnly
+						? localize('workspacePicker.windowFolderAriaLabel', "New session in this window's folder {0}", label)
+						: localize('workspacePicker.selectedAriaLabel', 'New session in {0}', label)
+					: localize('workspacePicker.pickAriaLabel', 'Start by picking a workspace')
+		);
 		this._setTriggerReadOnly(trigger, readOnly);
 
 		contents.icon = dom.append(trigger, renderIcon(icon));
@@ -3242,7 +3583,7 @@ export class WorkspacePicker extends Disposable {
 		const folderUri = workspace.folders[0]?.root;
 		const label = (folderUri && this._getAllowedFolderPresentation(folderUri)?.label) || this._getFolderWorkspaceLabel(workspace, providerId);
 		return folderUri && this._isNewWorktreeSelected() && this._isSelectedFolder(folderUri)
-			? localize('workspacePicker.newWorktree.label', "{0} - New Worktree", label)
+			? localize('workspacePicker.newWorktree.label', '{0} - New Worktree', label)
 			: label;
 	}
 
@@ -3251,8 +3592,10 @@ export class WorkspacePicker extends Disposable {
 		if (environment && providerId && environment.providerIds.includes(providerId) && !workspace.isVirtualWorkspace) {
 			return workspace.folders[0]?.name ?? workspace.label;
 		}
-		return !this.options.environment?.get() && this._selectedDevContainerFolderUri && this.uriIdentityService.extUri.isEqual(this._selectedDevContainerFolderUri, workspace.folders[0]?.root)
-			? localize('workspacePicker.devContainer.label', "{0} - Dev Container", workspace.label)
+		return !this.options.environment?.get() &&
+			this._selectedDevContainerFolderUri &&
+			this.uriIdentityService.extUri.isEqual(this._selectedDevContainerFolderUri, workspace.folders[0]?.root)
+			? localize('workspacePicker.devContainer.label', '{0} - Dev Container', workspace.label)
 			: workspace.label;
 	}
 
@@ -3270,17 +3613,20 @@ export class WorkspacePicker extends Disposable {
 			this._devContainerAvailability.delete(key);
 		}
 		const available = this.getDevContainerWorkspaceAvailability(folderUri, provider.id);
-		return available ?? await this._devContainerAvailability.get(key) ?? false;
+		return available ?? (await this._devContainerAvailability.get(key)) ?? false;
 	}
 
 	private _getDevContainerProvider(folderUri: URI, providerId: string): IAgentHostSessionsProvider | undefined {
 		let provider = this.sessionsProvidersService.getProvider(providerId);
 		if (!provider || !isAgentHostProvider(provider) || !provider.isDevContainerWorkspaceAvailable) {
-			provider = this.sessionsProvidersService.getProviders().find(candidate =>
-				isAgentHostProvider(candidate)
-				&& !!candidate.isDevContainerWorkspaceAvailable
-				&& candidate.resolveWorkspace(folderUri)?.group === SESSION_WORKSPACE_GROUP_LOCAL
-			);
+			provider = this.sessionsProvidersService
+				.getProviders()
+				.find(
+					candidate =>
+						isAgentHostProvider(candidate) &&
+						!!candidate.isDevContainerWorkspaceAvailable &&
+						candidate.resolveWorkspace(folderUri)?.group === SESSION_WORKSPACE_GROUP_LOCAL
+				);
 		}
 		return provider && isAgentHostProvider(provider) && provider.isDevContainerWorkspaceAvailable ? provider : undefined;
 	}
@@ -3298,7 +3644,8 @@ export class WorkspacePicker extends Disposable {
 		if (cached) {
 			return undefined;
 		}
-		const availability = this._devContainerAvailabilityLimiter.queue(() => provider.isDevContainerWorkspaceAvailable!(folderUri))
+		const availability = this._devContainerAvailabilityLimiter
+			.queue(() => provider.isDevContainerWorkspaceAvailable!(folderUri))
 			.catch(error => {
 				onUnexpectedError(error);
 				return 'error' as const;
@@ -3336,9 +3683,11 @@ export class WorkspacePicker extends Disposable {
 			return false;
 		}
 		const connectionStatus = provider.connectionStatus.get();
-		return !isAgentHostEnvironmentAvailable(provider)
-			|| RemoteAgentHostConnectionStatus.isIncompatible(connectionStatus)
-			|| (!RemoteAgentHostConnectionStatus.isConnected(connectionStatus) && !provider.canConnectOnDemand);
+		return (
+			!isAgentHostEnvironmentAvailable(provider) ||
+			RemoteAgentHostConnectionStatus.isIncompatible(connectionStatus) ||
+			(!RemoteAgentHostConnectionStatus.isConnected(connectionStatus) && !provider.canConnectOnDemand)
+		);
 	}
 
 	private async _connectProviderOnDemand(providerId: string): Promise<boolean> {
@@ -3353,11 +3702,11 @@ export class WorkspacePicker extends Disposable {
 		if (RemoteAgentHostConnectionStatus.isIncompatible(connectionStatus) || !provider.canConnectOnDemand || !provider.connect) {
 			return false;
 		}
-		const initialMessage = localize('workspacePicker.connectingRemoteAgentHost', "Connecting to {0}...", provider.label);
+		const initialMessage = localize('workspacePicker.connectingRemoteAgentHost', 'Connecting to {0}...', provider.label);
 		const handle = this.notificationService.notify({
 			severity: Severity.Info,
 			message: initialMessage,
-			progress: { infinite: true },
+			progress: { infinite: true }
 		});
 		status(initialMessage);
 		const progressListener = provider.onDidReportConnectProgress?.(progress => {
@@ -3378,7 +3727,7 @@ export class WorkspacePicker extends Disposable {
 		if (connected) {
 			return true;
 		}
-		const message = localize('workspacePicker.connectRemoteAgentHostFailed', "Failed to connect to {0}.", provider.label);
+		const message = localize('workspacePicker.connectRemoteAgentHostFailed', 'Failed to connect to {0}.', provider.label);
 		this.notificationService.error(message);
 		status(message);
 		return false;
@@ -3404,7 +3753,7 @@ export class WorkspacePicker extends Disposable {
 				source: NewSessionWorkspacePreselectionSource.CheckedWorkspace,
 				origin: WorkspaceSelectionOrigin.CheckedWorkspace,
 				sessionWorkspaceUri: checked.sessionWorkspaceUri,
-				addedSessionFolders: checked.addedSessionFolders,
+				addedSessionFolders: checked.addedSessionFolders
 			};
 		}
 
@@ -3412,14 +3761,23 @@ export class WorkspacePicker extends Disposable {
 		try {
 			for (const recent of this.recentWorkspacesService.getRecentWorkspaces()) {
 				const folderUri = recent.workspace.folders[0]?.root;
-				if (!folderUri || !this._canRestoreProviderWorkspace(recent.providerId) || isWorktreeWorkspaceUri(folderUri) || this._isProviderUnavailable(recent.providerId)) {
+				if (
+					!folderUri ||
+					!this._canRestoreProviderWorkspace(recent.providerId) ||
+					isWorktreeWorkspaceUri(folderUri) ||
+					this._isProviderUnavailable(recent.providerId)
+				) {
 					continue;
 				}
 				return {
 					resolved: recent,
 					source: NewSessionWorkspacePreselectionSource.RecentWorkspace,
-					origin: recent.source === 'agents' ? WorkspaceSelectionOrigin.AgentsRecent
-						: recent.source === 'vscodeWorkspace' ? WorkspaceSelectionOrigin.VSCodeWorkspace : WorkspaceSelectionOrigin.VSCodeRecent,
+					origin:
+						recent.source === 'agents'
+							? WorkspaceSelectionOrigin.AgentsRecent
+							: recent.source === 'vscodeWorkspace'
+								? WorkspaceSelectionOrigin.VSCodeWorkspace
+								: WorkspaceSelectionOrigin.VSCodeRecent
 				};
 			}
 			return undefined;
@@ -3454,8 +3812,7 @@ export class WorkspacePicker extends Disposable {
 				await waitForState(this._sessionRestoreState, state => state?.state !== 'pending', undefined, token);
 			}
 		}
-		return this.recentWorkspacesService.historyLoadState.get() === 'loaded'
-			&& this._sessionRestoreState.get()?.state === 'completed';
+		return this.recentWorkspacesService.historyLoadState.get() === 'loaded' && this._sessionRestoreState.get()?.state === 'completed';
 	}
 
 	private _restoreAutomaticSelection(): boolean {
@@ -3490,51 +3847,58 @@ export class WorkspacePicker extends Disposable {
 		const restoreGeneration = ++this._sessionRestoreGeneration;
 		const selectionGeneration = this._selectionGeneration;
 		this._sessionRestoreState.set({ generation: restoreGeneration, selectionGeneration, state: 'pending' }, undefined);
-		void this._sessionWorkspaceFallback.findWorkspace().then(restored => {
-			if (this._sessionRestoreState.get()?.generation === restoreGeneration) {
-				this._sessionRestoreState.set({ generation: restoreGeneration, selectionGeneration, state: 'completed' }, undefined);
-			}
-			if (restoreGeneration !== this._sessionRestoreGeneration
-				|| selectionGeneration !== this._selectionGeneration
-				|| this._userHasPicked
-				|| !this._canRestoreWorkspace()) {
-				return;
-			}
-			if (this._restoreSelectedWorkspace()) {
-				this._restoreAutomaticSelection();
-				return;
-			}
-			if (!restored) {
-				if (this._preselectionSource === NewSessionWorkspacePreselectionSource.ExistingSessions) {
-					this._applySelection(undefined);
-					this._updateTriggerLabel();
-					this._onDidChangeSelection.fire();
-					this._onDidSelectWorkspace.fire(undefined);
+		void this._sessionWorkspaceFallback
+			.findWorkspace()
+			.then(restored => {
+				if (this._sessionRestoreState.get()?.generation === restoreGeneration) {
+					this._sessionRestoreState.set({ generation: restoreGeneration, selectionGeneration, state: 'completed' }, undefined);
 				}
-				return;
-			}
-			const folderUri = restored.workspace.folders[0]?.root;
-			if (this._isSelectedFolder(folderUri)) {
-				this._selectedResolved = restored;
-				this._preselectionSource = NewSessionWorkspacePreselectionSource.ExistingSessions;
-				return;
-			}
-			this._applySelection(restored, NewSessionWorkspacePreselectionSource.ExistingSessions, WorkspaceSelectionOrigin.ExistingSessions);
-			this._updateTriggerLabel();
-			this._onDidChangeSelection.fire();
-			this._onDidSelectWorkspace.fire(this._selectedFolderUri);
-			this._watchForConnectionFailure(restored);
-		}).catch(error => {
-			if (this._sessionRestoreState.get()?.generation === restoreGeneration) {
-				this._sessionRestoreState.set({ generation: restoreGeneration, selectionGeneration, state: 'error' }, undefined);
-			}
-			onUnexpectedError(error);
-		});
+				if (
+					restoreGeneration !== this._sessionRestoreGeneration ||
+					selectionGeneration !== this._selectionGeneration ||
+					this._userHasPicked ||
+					!this._canRestoreWorkspace()
+				) {
+					return;
+				}
+				if (this._restoreSelectedWorkspace()) {
+					this._restoreAutomaticSelection();
+					return;
+				}
+				if (!restored) {
+					if (this._preselectionSource === NewSessionWorkspacePreselectionSource.ExistingSessions) {
+						this._applySelection(undefined);
+						this._updateTriggerLabel();
+						this._onDidChangeSelection.fire();
+						this._onDidSelectWorkspace.fire(undefined);
+					}
+					return;
+				}
+				const folderUri = restored.workspace.folders[0]?.root;
+				if (this._isSelectedFolder(folderUri)) {
+					this._selectedResolved = restored;
+					this._preselectionSource = NewSessionWorkspacePreselectionSource.ExistingSessions;
+					return;
+				}
+				this._applySelection(restored, NewSessionWorkspacePreselectionSource.ExistingSessions, WorkspaceSelectionOrigin.ExistingSessions);
+				this._updateTriggerLabel();
+				this._onDidChangeSelection.fire();
+				this._onDidSelectWorkspace.fire(this._selectedFolderUri);
+				this._watchForConnectionFailure(restored);
+			})
+			.catch(error => {
+				if (this._sessionRestoreState.get()?.generation === restoreGeneration) {
+					this._sessionRestoreState.set({ generation: restoreGeneration, selectionGeneration, state: 'error' }, undefined);
+				}
+				onUnexpectedError(error);
+			});
 	}
 
 	private _canRestoreProviderWorkspace(providerId: string): boolean {
-		return this._isWorkspaceProviderVisible(providerId)
-			&& (!this.options.sessionWorkspaceProviderFilter || this.options.sessionWorkspaceProviderFilter(providerId));
+		return (
+			this._isWorkspaceProviderVisible(providerId) &&
+			(!this.options.sessionWorkspaceProviderFilter || this.options.sessionWorkspaceProviderFilter(providerId))
+		);
 	}
 
 	private _canRestoreWorkspace(): boolean {
@@ -3560,7 +3924,10 @@ export class WorkspacePicker extends Disposable {
 		// The folder and New Worktree first, each with what it does below its name, as the Agents window's isolation picker
 		// shows them; then the worktrees under Worktrees
 		const sections = groupFolderLocations(folders.map(folder => ({ item: folder.item, kind: folder.kind ?? 'folder', current: folder.current })));
-		const items: IActionListItem<IWorkspacePickerItem>[] = sections.filter(section => section.kind !== 'worktree').flatMap(section => section.items).map(item => ({ ...item, detail: getFolderLocationDetail() }));
+		const items: IActionListItem<IWorkspacePickerItem>[] = sections
+			.filter(section => section.kind !== 'worktree')
+			.flatMap(section => section.items)
+			.map(item => ({ ...item, detail: getFolderLocationDetail() }));
 		const newWorktreeItem = this._getNewWorktreeItem();
 		if (newWorktreeItem) {
 			items.push({ ...newWorktreeItem, detail: getNewWorktreeDetail() });
@@ -3592,12 +3959,21 @@ export class WorkspacePicker extends Disposable {
 	/** Whether the picker only shows its one allowed folder, once selected, without offering any other choice, such as No Workspace. */
 	protected _isReadOnly(): boolean {
 		const allowedFolders = this._getAllowedFolders();
-		return !!allowedFolders && allowedFolders.length <= 1 && !!this._selectedFolderUri && !this._getNoWorkspaceOption() && !this.options.newWorktree?.isAvailable();
+		return (
+			!!allowedFolders &&
+			allowedFolders.length <= 1 &&
+			!!this._selectedFolderUri &&
+			!this._getNoWorkspaceOption() &&
+			!this.options.newWorktree?.isAvailable()
+		);
 	}
 
 	/** The items of a picker restricted to its allowed folders, one for each folder a provider resolves, with each one's section. */
-	private _buildAllowedFolderItems(allowedFolders: readonly URI[]): { readonly item: IActionListItem<IWorkspacePickerItem>; readonly kind: IAllowedFolderPresentation['kind']; readonly current: boolean }[] {
-		const items: { readonly item: IActionListItem<IWorkspacePickerItem>; readonly kind: IAllowedFolderPresentation['kind']; readonly current: boolean }[] = [];
+	private _buildAllowedFolderItems(
+		allowedFolders: readonly URI[]
+	): { readonly item: IActionListItem<IWorkspacePickerItem>; readonly kind: IAllowedFolderPresentation['kind']; readonly current: boolean }[] {
+		const items: { readonly item: IActionListItem<IWorkspacePickerItem>; readonly kind: IAllowedFolderPresentation['kind']; readonly current: boolean }[] =
+			[];
 		const newWorktreeSelected = this._isNewWorktreeSelected();
 		for (const folderUri of allowedFolders) {
 			const resolved = this._resolveFolder(folderUri, this._isSelectedFolder(folderUri) ? this._selectedResolved?.providerId : undefined);
@@ -3614,7 +3990,9 @@ export class WorkspacePicker extends Disposable {
 					label: presentation?.label ?? resolved.workspace.label,
 					description: current
 						? getCurrentFolderLocationDescription()
-						: presentation?.label !== undefined ? presentation.description : resolved.workspace.description,
+						: presentation?.label !== undefined
+							? presentation.description
+							: resolved.workspace.description,
 					group: { title: '', icon: this._getAllowedFolderIcon(presentation) ?? this._getWorkspaceIcon(resolved.workspace) },
 					disabled: this._isProviderUnavailable(resolved.providerId),
 					item: {
@@ -3623,9 +4001,16 @@ export class WorkspacePicker extends Disposable {
 						providerId: resolved.providerId,
 						checked: (!newWorktreeSelected && this._isSelectedFolder(folderUri)) || undefined,
 						// Its accessible name says where the window's folder is now, which its check does not
-						ariaLabel: current ? localize('workspacePicker.currentFolderAriaLabel', "{0}, {1}", presentation?.label ?? resolved.workspace.label, getCurrentFolderLocationDescription()) : undefined,
-					},
-				},
+						ariaLabel: current
+							? localize(
+									'workspacePicker.currentFolderAriaLabel',
+									'{0}, {1}',
+									presentation?.label ?? resolved.workspace.label,
+									getCurrentFolderLocationDescription()
+								)
+							: undefined
+					}
+				}
 			});
 		}
 		return items;
@@ -3648,7 +4033,10 @@ export class WorkspacePicker extends Disposable {
 	 * The chip of a picker whose allowed folders are a window's folder and its worktrees (with a {@link IAllowedFolderPresentation.kind}):
 	 * by its icon, a folder or a worktree, and its name, or New Worktree by that name, with what it is for screen readers and on hover.
 	 */
-	private _getLocationChip(workspace: ISessionWorkspace, providerId: string | undefined): { readonly icon: ThemeIcon; readonly label: string | undefined; readonly description: string } | undefined {
+	private _getLocationChip(
+		workspace: ISessionWorkspace,
+		providerId: string | undefined
+	): { readonly icon: ThemeIcon; readonly label: string | undefined; readonly description: string } | undefined {
 		const folderUri = workspace.folders[0]?.root;
 		const presentation = folderUri && this._getAllowedFolders() ? this.options.getAllowedFolderPresentation?.(folderUri) : undefined;
 		if (!folderUri || !presentation?.kind) {
@@ -3658,15 +4046,26 @@ export class WorkspacePicker extends Disposable {
 		if (this._isSelectedFolder(folderUri) && this._isNewWorktreeSelected()) {
 			// A new worktree of the window's folder, also from one of its worktrees; with several folders, also one without a kind,
 			// which shows as a folder, which one a worktree is of is not known, so it is named by the worktree itself
-			const folders = presentation.kind === 'worktree' ? this._getAllowedFolders()?.filter(candidate => (this.options.getAllowedFolderPresentation?.(candidate)?.kind ?? 'folder') === 'folder') : undefined;
+			const folders =
+				presentation.kind === 'worktree'
+					? this._getAllowedFolders()?.filter(candidate => (this.options.getAllowedFolderPresentation?.(candidate)?.kind ?? 'folder') === 'folder')
+					: undefined;
 			const primary = folders?.length === 1 ? folders[0] : undefined;
 			const primaryResolved = primary ? this._resolveFolder(primary) : undefined;
-			const of = primary && primaryResolved ? this.options.getAllowedFolderPresentation?.(primary)?.label ?? this._getFolderWorkspaceLabel(primaryResolved.workspace, primaryResolved.providerId) : name;
-			return { icon: WORKSPACE_PICKER_WORKTREE_ICON, label: getNewWorktreeLabel(), description: localize('workspacePicker.newWorktreeChipDescription', "New worktree of {0}", of) };
+			const of =
+				primary && primaryResolved
+					? (this.options.getAllowedFolderPresentation?.(primary)?.label ??
+						this._getFolderWorkspaceLabel(primaryResolved.workspace, primaryResolved.providerId))
+					: name;
+			return {
+				icon: WORKSPACE_PICKER_WORKTREE_ICON,
+				label: getNewWorktreeLabel(),
+				description: localize('workspacePicker.newWorktreeChipDescription', 'New worktree of {0}', of)
+			};
 		}
 		return presentation.kind === 'worktree'
-			? { icon: WORKSPACE_PICKER_WORKTREE_ICON, label: name, description: localize('workspacePicker.worktreeChipDescription', "Worktree: {0}", name) }
-			: { icon: presentation.icon ?? Codicon.folder, label: name, description: localize('workspacePicker.folderChipDescription', "Folder: {0}", name) };
+			? { icon: WORKSPACE_PICKER_WORKTREE_ICON, label: name, description: localize('workspacePicker.worktreeChipDescription', 'Worktree: {0}', name) }
+			: { icon: presentation.icon ?? Codicon.folder, label: name, description: localize('workspacePicker.folderChipDescription', 'Folder: {0}', name) };
 	}
 
 	/** What the chip of a picker restricted to a window's folder and its worktrees shows, by name: for its hover. */
@@ -3678,11 +4077,18 @@ export class WorkspacePicker extends Disposable {
 	/** The chip of the picked workspace: its name and icon, described by its folders. */
 	private _getSessionWorkspaceChip(): { readonly icon: ThemeIcon; readonly label: string; readonly description: string } | undefined {
 		const workspace = this.selectedSessionWorkspace;
-		return workspace && {
-			icon: getSessionWorkspaceIcon(workspace.icon),
-			label: workspace.name,
-			description: localize('workspacePicker.sessionWorkspace.chipDescription', "Workspace {0}: {1}", workspace.name, workspace.folders.map(folder => this.labelService.getUriLabel(folder, { noPrefix: true })).join(', ')),
-		};
+		return (
+			workspace && {
+				icon: getSessionWorkspaceIcon(workspace.icon),
+				label: workspace.name,
+				description: localize(
+					'workspacePicker.sessionWorkspace.chipDescription',
+					'Workspace {0}: {1}',
+					workspace.name,
+					workspace.folders.map(folder => this.labelService.getUriLabel(folder, { noPrefix: true })).join(', ')
+				)
+			}
+		);
 	}
 
 	/**
@@ -3694,7 +4100,9 @@ export class WorkspacePicker extends Disposable {
 		if (!allowedFolders || this._resolveFolder(folderUri) || !this.options.getAllowedFolderPresentation?.(folderUri)?.current) {
 			return folderUri;
 		}
-		return allowedFolders.find(candidate => this.options.getAllowedFolderPresentation?.(candidate)?.current && !!this._resolveFolder(candidate)) ?? folderUri;
+		return (
+			allowedFolders.find(candidate => this.options.getAllowedFolderPresentation?.(candidate)?.current && !!this._resolveFolder(candidate)) ?? folderUri
+		);
 	}
 
 	/** Resolves the selected allowed folder that no provider resolved as it was selected, as it renders: the same folder, silently. */
@@ -3795,26 +4203,31 @@ export class WorkspacePicker extends Disposable {
 		};
 
 		let isFirstRun = true;
-		store.add(autorun(reader => {
-			const status = connStatus.read(reader);
-			const isBusy = RemoteAgentHostConnectionStatus.isConnecting(status)
-				|| RemoteAgentHostConnectionStatus.isReconnecting(status);
-			if (RemoteAgentHostConnectionStatus.isConnected(status)) {
-				this._connectionStatusWatch.clear();
-			} else if (!isBusy && !isFirstRun) {
-				fallback();
-			}
-			isFirstRun = false;
-		}));
+		store.add(
+			autorun(reader => {
+				const status = connStatus.read(reader);
+				const isBusy = RemoteAgentHostConnectionStatus.isConnecting(status) || RemoteAgentHostConnectionStatus.isReconnecting(status);
+				if (RemoteAgentHostConnectionStatus.isConnected(status)) {
+					this._connectionStatusWatch.clear();
+				} else if (!isBusy && !isFirstRun) {
+					fallback();
+				}
+				isFirstRun = false;
+			})
+		);
 
 		// Safety net: if the connection hasn't succeeded by the grace period,
 		// fall back. Catches the case where the provider's status flips before
 		// our autorun subscribes (so we never observe a transition).
-		disposableTimeout(() => {
-			if (!RemoteAgentHostConnectionStatus.isConnected(connStatus.get())) {
-				fallback();
-			}
-		}, RESTORE_CONNECT_GRACE_MS, store);
+		disposableTimeout(
+			() => {
+				if (!RemoteAgentHostConnectionStatus.isConnected(connStatus.get())) {
+					fallback();
+				}
+			},
+			RESTORE_CONNECT_GRACE_MS,
+			store
+		);
 	}
 
 	// -- Recent workspaces (sessions' own history) --
@@ -3825,7 +4238,9 @@ export class WorkspacePicker extends Disposable {
 	 * The rows of the user's workspaces, each selecting its default (first) folder, with actions to edit and remove the
 	 * workspace, and when it was last used, to list them with the recent folders.
 	 */
-	private _buildSessionWorkspaceItems(providers: readonly { readonly id: string; readonly supportsLocalWorkspaces?: boolean }[]): { readonly kind: 'workspace'; readonly workspaceItem: IActionListItem<IWorkspacePickerItem>; readonly recency: IWorkspaceRecency }[] {
+	private _buildSessionWorkspaceItems(
+		providers: readonly { readonly id: string; readonly supportsLocalWorkspaces?: boolean }[]
+	): { readonly kind: 'workspace'; readonly workspaceItem: IActionListItem<IWorkspacePickerItem>; readonly recency: IWorkspaceRecency }[] {
 		if (!this._workspacesEnabled.get()) {
 			return [];
 		}
@@ -3844,14 +4259,14 @@ export class WorkspacePicker extends Disposable {
 				continue;
 			}
 			// As Open Recent in an editor window tells a workspace from a folder
-			const label = localize('workspacePicker.sessionWorkspace.label', "{0} (Workspace)", workspace.name);
+			const label = localize('workspacePicker.sessionWorkspace.label', '{0} (Workspace)', workspace.name);
 			const description = workspace.missing
-				? localize('workspacePicker.sessionWorkspace.missing', "Workspace file missing")
+				? localize('workspacePicker.sessionWorkspace.missing', 'Workspace file missing')
 				: this._getSessionWorkspaceFoldersDescription(workspace);
 			const id = `workspacePicker.sessionWorkspace.${getOrSet(this._workspaceItemIds, `workspace:${extUri.getComparisonKey(workspace.uri)}`, this._workspaceItemIds.size)}`;
 			const ariaLabel = workspace.missing
-				? localize('workspacePicker.sessionWorkspace.missingAriaLabel', "{0}, {1}, activate to open Edit Workspace", label, description)
-				: localize('workspacePicker.sessionWorkspace.ariaLabel', "{0}, {1}", label, description);
+				? localize('workspacePicker.sessionWorkspace.missingAriaLabel', '{0}, {1}, activate to open Edit Workspace', label, description)
+				: localize('workspacePicker.sessionWorkspace.ariaLabel', '{0}, {1}', label, description);
 			rows.push({
 				kind: 'workspace',
 				recency: recencies.get(workspace.uri) ?? {},
@@ -3865,54 +4280,60 @@ export class WorkspacePicker extends Disposable {
 					item: workspace.missing
 						? { id, ariaLabel, run: () => void this._runSessionWorkspaceCommand(EDIT_SESSION_WORKSPACE_COMMAND_ID, workspace.uri) }
 						: {
-							id,
-							folderUri,
-							providerId,
-							sessionWorkspaceUri: workspace.uri,
-							ariaLabel,
-							checked: (!!selectedWorkspaceUri && extUri.isEqual(selectedWorkspaceUri, workspace.uri)) || undefined,
-						},
+								id,
+								folderUri,
+								providerId,
+								sessionWorkspaceUri: workspace.uri,
+								ariaLabel,
+								checked: (!!selectedWorkspaceUri && extUri.isEqual(selectedWorkspaceUri, workspace.uri)) || undefined
+							},
 					toolbarActions: [
 						// A missing workspace's file can't be opened: it is there to repair or remove; an editor window opens only
 						// a workspace on this computer
-						...(workspace.missing || workspace.uri.scheme !== Schemas.file ? [] : [toAction({
-							id: 'workspacePicker.sessionWorkspace.openInEditor',
-							label: localize('workspacePicker.sessionWorkspace.openInEditor', "Open in Editor Window"),
-							class: ThemeIcon.asClassName(Codicon.window),
-							run: () => this._runSessionWorkspaceCommand(OPEN_SESSION_WORKSPACE_IN_EDITOR_COMMAND_ID, workspace.uri),
-						})]),
+						...(workspace.missing || workspace.uri.scheme !== Schemas.file
+							? []
+							: [
+									toAction({
+										id: 'workspacePicker.sessionWorkspace.openInEditor',
+										label: localize('workspacePicker.sessionWorkspace.openInEditor', 'Open in Editor Window'),
+										class: ThemeIcon.asClassName(Codicon.window),
+										run: () => this._runSessionWorkspaceCommand(OPEN_SESSION_WORKSPACE_IN_EDITOR_COMMAND_ID, workspace.uri)
+									})
+								]),
 						toAction({
 							id: 'workspacePicker.sessionWorkspace.edit',
-							label: localize('workspacePicker.sessionWorkspace.edit', "Edit Workspace"),
+							label: localize('workspacePicker.sessionWorkspace.edit', 'Edit Workspace'),
 							class: ThemeIcon.asClassName(Codicon.gear),
-							run: () => this._runSessionWorkspaceCommand(EDIT_SESSION_WORKSPACE_COMMAND_ID, workspace.uri),
+							run: () => this._runSessionWorkspaceCommand(EDIT_SESSION_WORKSPACE_COMMAND_ID, workspace.uri)
 						}),
 						toAction({
 							id: 'workspacePicker.sessionWorkspace.remove',
-							label: localize('workspacePicker.sessionWorkspace.remove', "Remove Workspace"),
+							label: localize('workspacePicker.sessionWorkspace.remove', 'Remove Workspace'),
 							class: ThemeIcon.asClassName(Codicon.closeSmall),
-							run: () => this._runSessionWorkspaceCommand(REMOVE_SESSION_WORKSPACE_COMMAND_ID, workspace.uri),
-						}),
+							run: () => this._runSessionWorkspaceCommand(REMOVE_SESSION_WORKSPACE_COMMAND_ID, workspace.uri)
+						})
 					],
-					toolbarDialogActionIds: ['workspacePicker.sessionWorkspace.edit', 'workspacePicker.sessionWorkspace.remove'],
-				},
+					toolbarDialogActionIds: ['workspacePicker.sessionWorkspace.edit', 'workspacePicker.sessionWorkspace.remove']
+				}
 			});
 		}
 		return rows;
 	}
 
 	private _matchesSessionWorkspaceFilter(workspace: IRecentSessionWorkspace): boolean {
-		return workspace.name.toLocaleLowerCase().includes(this._workspaceFilter)
-			|| workspace.folders.some(folder => basename(folder).toLocaleLowerCase().includes(this._workspaceFilter));
+		return (
+			workspace.name.toLocaleLowerCase().includes(this._workspaceFilter) ||
+			workspace.folders.some(folder => basename(folder).toLocaleLowerCase().includes(this._workspaceFilter))
+		);
 	}
 
 	/** The folder names of a workspace, with their parent folder when two share a name. */
 	private _getSessionWorkspaceFoldersDescription(workspace: IRecentSessionWorkspace): string {
 		const names = workspace.folders.map(folder => basename(folder));
 		return workspace.folders
-			.map((folder, index) => names.indexOf(names[index]) !== names.lastIndexOf(names[index])
-				? `${basename(dirname(folder))}/${names[index]}`
-				: names[index])
+			.map((folder, index) =>
+				names.indexOf(names[index]) !== names.lastIndexOf(names[index]) ? `${basename(dirname(folder))}/${names[index]}` : names[index]
+			)
 			.join(', ');
 	}
 
@@ -3926,18 +4347,20 @@ export class WorkspacePicker extends Disposable {
 	}
 
 	protected _matchesWorkspaceFilter(workspace: ISessionWorkspace): boolean {
-		return !this._workspaceFilter
-			|| workspace.label.toLocaleLowerCase().includes(this._workspaceFilter)
-			|| workspace.description?.toLocaleLowerCase().includes(this._workspaceFilter) === true;
+		return (
+			!this._workspaceFilter ||
+			workspace.label.toLocaleLowerCase().includes(this._workspaceFilter) ||
+			workspace.description?.toLocaleLowerCase().includes(this._workspaceFilter) === true
+		);
 	}
 
 	protected _getRecentWorkspaces(includeOlder = this._workspaceFilter.length > 0): (IResolvedFolderWorkspace & IWorkspaceRecency)[] {
-		const recentWorkspaces = (includeOlder
-			? this.recentWorkspacesService.getWorkspaceCatalog(true)
-			: this.recentWorkspacesService.getRecentWorkspaces(true, true))
-			.filter(workspace => this._isWorkspaceProviderVisible(workspace.providerId));
-		const seen = new Set(recentWorkspaces.map(({ workspace }) =>
-			this.uriIdentityService.extUri.getComparisonKey(workspace.folders[0]?.root ?? workspace.uri)));
+		const recentWorkspaces = (
+			includeOlder ? this.recentWorkspacesService.getWorkspaceCatalog(true) : this.recentWorkspacesService.getRecentWorkspaces(true, true)
+		).filter(workspace => this._isWorkspaceProviderVisible(workspace.providerId));
+		const seen = new Set(
+			recentWorkspaces.map(({ workspace }) => this.uriIdentityService.extUri.getComparisonKey(workspace.folders[0]?.root ?? workspace.uri))
+		);
 		const sessionWorkspaces = (this._sessionWorkspaceFallback?.getWorkspaces() ?? []).filter(({ workspace }) => {
 			const key = this.uriIdentityService.extUri.getComparisonKey(workspace.folders[0]?.root ?? workspace.uri);
 			if (seen.has(key)) {
@@ -3973,5 +4396,4 @@ export class WorkspacePicker extends Disposable {
 		this._onDidChangeSelection.fire();
 		this._onDidSelectWorkspace.fire(undefined);
 	}
-
 }

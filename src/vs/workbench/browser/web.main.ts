@@ -23,7 +23,13 @@ import { IFileService } from '../../platform/files/common/files.js';
 import { FileService } from '../../platform/files/common/fileService.js';
 import { BrowserResourceService, IBrowserResourceService } from '../../platform/files/browser/browserResourceService.js';
 import { Schemas, connectionTokenCookieName } from '../../base/common/network.js';
-import { IAnyWorkspaceIdentifier, IWorkspaceContextService, UNKNOWN_EMPTY_WINDOW_WORKSPACE, isTemporaryWorkspace, isWorkspaceIdentifier } from '../../platform/workspace/common/workspace.js';
+import {
+	IAnyWorkspaceIdentifier,
+	IWorkspaceContextService,
+	UNKNOWN_EMPTY_WINDOW_WORKSPACE,
+	isTemporaryWorkspace,
+	isWorkspaceIdentifier
+} from '../../platform/workspace/common/workspace.js';
 import { IWorkbenchConfigurationService } from '../services/configuration/common/configuration.js';
 import { onUnexpectedError, ErrorNoTelemetry } from '../../base/common/errors.js';
 import { setFullscreen } from '../../base/browser/browser.js';
@@ -72,7 +78,13 @@ import { DelayedLogChannel } from '../services/output/common/delayedLogChannel.j
 import { dirname, joinPath } from '../../base/common/resources.js';
 import { IUserDataProfile, IUserDataProfilesService } from '../../platform/userDataProfile/common/userDataProfile.js';
 import { IPolicyService } from '../../platform/policy/common/policy.js';
-import { IFileManagedSettingsService, IManagedSettingsService, INativeManagedSettingsService, NullFileManagedSettingsService, NullNativeManagedSettingsService } from '../../platform/policy/common/copilotManagedSettings.js';
+import {
+	IFileManagedSettingsService,
+	IManagedSettingsService,
+	INativeManagedSettingsService,
+	NullFileManagedSettingsService,
+	NullNativeManagedSettingsService
+} from '../../platform/policy/common/copilotManagedSettings.js';
 import { IRemoteExplorerService } from '../services/remote/common/remoteExplorerService.js';
 import { DisposableTunnel, TunnelProtocol } from '../../platform/tunnel/common/tunnel.js';
 import { ILabelService } from '../../platform/label/common/label.js';
@@ -110,7 +122,6 @@ export interface IBrowserMainWorkbench {
 }
 
 export class BrowserMain extends Disposable {
-
 	private readonly onWillShutdownDisposables = this._register(new DisposableStore());
 	private readonly indexedDBFileSystemProviders: IndexedDBFileSystemProvider[] = [];
 
@@ -124,13 +135,11 @@ export class BrowserMain extends Disposable {
 	}
 
 	private init(): void {
-
 		// Browser config
 		setFullscreen(!!detectFullscreen(mainWindow), mainWindow);
 	}
 
 	async open(): Promise<IWorkbench> {
-
 		// Init services and wait for DOM to be ready in parallel
 		const [services] = await Promise.all([this.initServices(), domContentLoaded(getWindow(this.domElement))]);
 
@@ -167,10 +176,14 @@ export class BrowserMain extends Disposable {
 
 			async function showMessage<T extends string>(severity: Severity, message: string, ...items: T[]): Promise<T | undefined> {
 				const choice = new DeferredPromise<T | undefined>();
-				const handle = notificationService.prompt(severity, message, items.map(item => ({
-					label: item,
-					run: () => choice.complete(item)
-				})));
+				const handle = notificationService.prompt(
+					severity,
+					message,
+					items.map(item => ({
+						label: item,
+						run: () => choice.complete(item)
+					}))
+				);
 				const disposable = handle.onDidClose(() => {
 					choice.complete(undefined);
 					disposable.dispose();
@@ -202,7 +215,12 @@ export class BrowserMain extends Disposable {
 				logger: {
 					log: (level, message) => {
 						if (!logger) {
-							logger = instantiationService.createInstance(DelayedLogChannel, 'webEmbedder', productService.embedderIdentifier || productService.nameShort, joinPath(dirname(environmentService.logFile), 'webEmbedder.log'));
+							logger = instantiationService.createInstance(
+								DelayedLogChannel,
+								'webEmbedder',
+								productService.embedderIdentifier || productService.nameShort,
+								joinPath(dirname(environmentService.logFile), 'webEmbedder.log')
+							);
 						}
 
 						logger.log(level, message);
@@ -210,8 +228,8 @@ export class BrowserMain extends Disposable {
 				},
 				window: {
 					withProgress: (options, task) => progressService.withProgress(options, task),
-					createTerminal: async (options) => embedderTerminalService.createTerminal(options),
-					showInformationMessage: (message, ...items) => showMessage(Severity.Info, message, ...items),
+					createTerminal: async options => embedderTerminalService.createTerminal(options),
+					showInformationMessage: (message, ...items) => showMessage(Severity.Info, message, ...items)
 				},
 				workspace: {
 					didResolveRemoteAuthority: async () => {
@@ -222,23 +240,26 @@ export class BrowserMain extends Disposable {
 						await remoteAuthorityResolverService.resolveAuthority(this.configuration.remoteAuthority);
 					},
 					openTunnel: async tunnelOptions => {
-						const tunnel = await remoteExplorerService.forward({
-							remote: tunnelOptions.remoteAddress,
-							local: tunnelOptions.localAddressPort,
-							name: tunnelOptions.label,
-							source: {
-								source: TunnelSource.Extension,
-								description: labelService.getHostLabel(Schemas.vscodeRemote, this.configuration.remoteAuthority)
+						const tunnel = await remoteExplorerService.forward(
+							{
+								remote: tunnelOptions.remoteAddress,
+								local: tunnelOptions.localAddressPort,
+								name: tunnelOptions.label,
+								source: {
+									source: TunnelSource.Extension,
+									description: labelService.getHostLabel(Schemas.vscodeRemote, this.configuration.remoteAuthority)
+								},
+								elevateIfNeeded: false,
+								privacy: tunnelOptions.privacy
 							},
-							elevateIfNeeded: false,
-							privacy: tunnelOptions.privacy
-						}, {
-							label: tunnelOptions.label,
-							elevateIfNeeded: undefined,
-							onAutoForward: undefined,
-							requireLocalPort: undefined,
-							protocol: tunnelOptions.protocol === TunnelProtocol.Https ? tunnelOptions.protocol : TunnelProtocol.Http
-						});
+							{
+								label: tunnelOptions.label,
+								elevateIfNeeded: undefined,
+								onAutoForward: undefined,
+								requireLocalPort: undefined,
+								protocol: tunnelOptions.protocol === TunnelProtocol.Https ? tunnelOptions.protocol : TunnelProtocol.Http
+							}
+						);
 
 						if (tunnel === undefined) {
 							throw new ErrorNoTelemetry(`Could not open tunnel to ${tunnelOptions.remoteAddress.host}:${tunnelOptions.remoteAddress.port}.`);
@@ -248,12 +269,16 @@ export class BrowserMain extends Disposable {
 							throw new Error(tunnel);
 						}
 
-						return new class extends DisposableTunnel implements ITunnel {
+						return new (class extends DisposableTunnel implements ITunnel {
 							declare localAddress: string;
-						}({
-							port: tunnel.tunnelRemotePort,
-							host: tunnel.tunnelRemoteHost
-						}, tunnel.localAddress, () => tunnel.dispose());
+						})(
+							{
+								port: tunnel.tunnelRemotePort,
+								host: tunnel.tunnelRemoteHost
+							},
+							tunnel.localAddress,
+							() => tunnel.dispose()
+						);
 					}
 				},
 				shutdown: () => lifecycleService.shutdown()
@@ -266,15 +291,17 @@ export class BrowserMain extends Disposable {
 	}
 
 	private registerListeners(workbench: IBrowserMainWorkbench): void {
-
 		// Workbench Lifecycle
 		this._register(workbench.onWillShutdown(() => this.onWillShutdownDisposables.clear()));
 		this._register(workbench.onDidShutdown(() => this.dispose()));
 	}
 
-	private async initServices(): Promise<{ serviceCollection: ServiceCollection; configurationService: IWorkbenchConfigurationService; logService: ILogService }> {
+	private async initServices(): Promise<{
+		serviceCollection: ServiceCollection;
+		configurationService: IWorkbenchConfigurationService;
+		logService: ILogService;
+	}> {
 		const serviceCollection = new ServiceCollection();
-
 
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		//
@@ -284,7 +311,6 @@ export class BrowserMain extends Disposable {
 		//       is web only.
 		//
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
 
 		const workspace = this.resolveWorkspace();
 
@@ -323,22 +349,39 @@ export class BrowserMain extends Disposable {
 		// Register them early because they are needed for the profiles initialization
 		await this.registerIndexedDBFileSystemProviders(environmentService, fileService, logService, loggerService, logsPath);
 
-
 		const connectionToken = environmentService.options.connectionToken || getCookieValue(connectionTokenCookieName);
 		const resourceProvider = this.configuration.remoteResourceProvider;
-		const browserResourceService = this._register(new BrowserResourceService(resourceProvider ? (resourceId, resource) => URI.parse(document.location.href).with({
-			path: resourceProvider.path, query: new URLSearchParams({ resourceId }).toString(), fragment: resource.fragment,
-		}) : undefined, fileService));
+		const browserResourceService = this._register(
+			new BrowserResourceService(
+				resourceProvider
+					? (resourceId, resource) =>
+							URI.parse(document.location.href).with({
+								path: resourceProvider.path,
+								query: new URLSearchParams({ resourceId }).toString(),
+								fragment: resource.fragment
+							})
+					: undefined,
+				fileService
+			)
+		);
 		serviceCollection.set(IBrowserResourceService, browserResourceService);
-		const remoteResourceLoader = resourceProvider ? this._register(new BrowserRemoteResourceLoader(resourceProvider, fileService, browserResourceService)) : undefined;
+		const remoteResourceLoader = resourceProvider
+			? this._register(new BrowserRemoteResourceLoader(resourceProvider, fileService, browserResourceService))
+			: undefined;
 		const resourceUriProvider = this.configuration.resourceUriProvider ?? remoteResourceLoader?.getResourceUriProvider();
-		const remoteAuthorityResolverService = new RemoteAuthorityResolverService(!environmentService.expectsResolverExtension, connectionToken, resourceUriProvider, this.configuration.serverBasePath, productService, logService);
+		const remoteAuthorityResolverService = new RemoteAuthorityResolverService(
+			!environmentService.expectsResolverExtension,
+			connectionToken,
+			resourceUriProvider,
+			this.configuration.serverBasePath,
+			productService,
+			logService
+		);
 		serviceCollection.set(IRemoteAuthorityResolverService, remoteAuthorityResolverService);
 
 		// Signing
 		const signService = new SignService(productService);
 		serviceCollection.set(ISignService, signService);
-
 
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		//
@@ -348,7 +391,6 @@ export class BrowserMain extends Disposable {
 		//       is web only.
 		//
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
 
 		// URI Identity
 		const uriIdentityService = new UriIdentityService(fileService);
@@ -367,7 +409,17 @@ export class BrowserMain extends Disposable {
 		const remoteSocketFactoryService = new RemoteSocketFactoryService();
 		remoteSocketFactoryService.register(RemoteConnectionType.WebSocket, new BrowserSocketFactory(this.configuration.webSocketFactory));
 		serviceCollection.set(IRemoteSocketFactoryService, remoteSocketFactoryService);
-		const remoteAgentService = this._register(new RemoteAgentService(remoteSocketFactoryService, userDataProfileService, environmentService, productService, remoteAuthorityResolverService, signService, logService));
+		const remoteAgentService = this._register(
+			new RemoteAgentService(
+				remoteSocketFactoryService,
+				userDataProfileService,
+				environmentService,
+				productService,
+				remoteAuthorityResolverService,
+				signService,
+				logService
+			)
+		);
 		serviceCollection.set(IRemoteAgentService, remoteAgentService);
 		this._register(RemoteFileSystemProviderClient.register(remoteAgentService, fileService, logService));
 
@@ -385,7 +437,21 @@ export class BrowserMain extends Disposable {
 		serviceCollection.set(IAccountPolicyGateService, policyService);
 		serviceCollection.set(IManagedSettingsService, policyService);
 
-		const configurationService = await this.createWorkspaceAndDependentServices(serviceCollection, workspace, environmentService, userDataProfileService, userDataProfilesService, fileService, remoteAgentService, uriIdentityService, policyService, logService, loggerService, remoteAuthorityResolverService, productService);
+		const configurationService = await this.createWorkspaceAndDependentServices(
+			serviceCollection,
+			workspace,
+			environmentService,
+			userDataProfileService,
+			userDataProfilesService,
+			fileService,
+			remoteAgentService,
+			uriIdentityService,
+			policyService,
+			logService,
+			loggerService,
+			remoteAuthorityResolverService,
+			productService
+		);
 
 		return { serviceCollection, configurationService, logService };
 	}
@@ -403,9 +469,21 @@ export class BrowserMain extends Disposable {
 		logService: ILogService,
 		loggerService: ILoggerService,
 		remoteAuthorityResolverService: IRemoteAuthorityResolverService,
-		productService: IProductService,
+		productService: IProductService
 	): Promise<IWorkbenchConfigurationService> {
-		const { configurationService, storageService } = await this.createWorkspaceConfigAndStorageServices(serviceCollection, workspace, environmentService, userDataProfileService, userDataProfilesService, fileService, remoteAgentService, uriIdentityService, policyService, logService, remoteAuthorityResolverService);
+		const { configurationService, storageService } = await this.createWorkspaceConfigAndStorageServices(
+			serviceCollection,
+			workspace,
+			environmentService,
+			userDataProfileService,
+			userDataProfilesService,
+			fileService,
+			remoteAgentService,
+			uriIdentityService,
+			policyService,
+			logService,
+			remoteAuthorityResolverService
+		);
 
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		//
@@ -424,7 +502,6 @@ export class BrowserMain extends Disposable {
 		const userDataSyncStoreManagementService = new UserDataSyncStoreManagementService(productService, configurationService, storageService);
 		serviceCollection.set(IUserDataSyncStoreManagementService, userDataSyncStoreManagementService);
 
-
 		// !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
 		//
 		// NOTE: Please do NOT register services here. Use `registerSingleton()`
@@ -441,9 +518,32 @@ export class BrowserMain extends Disposable {
 
 		// Userdata Initialize Service
 		const userDataInitializers: IUserDataInitializer[] = [];
-		userDataInitializers.push(new UserDataSyncInitializer(environmentService, secretStorageService, userDataSyncStoreManagementService, fileService, userDataProfilesService, storageService, productService, requestService, logService, uriIdentityService));
+		userDataInitializers.push(
+			new UserDataSyncInitializer(
+				environmentService,
+				secretStorageService,
+				userDataSyncStoreManagementService,
+				fileService,
+				userDataProfilesService,
+				storageService,
+				productService,
+				requestService,
+				logService,
+				uriIdentityService
+			)
+		);
 		if (environmentService.options?.profile) {
-			userDataInitializers.push(new UserDataProfileInitializer(environmentService, fileService, userDataProfileService, storageService, logService, uriIdentityService, requestService));
+			userDataInitializers.push(
+				new UserDataProfileInitializer(
+					environmentService,
+					fileService,
+					userDataProfileService,
+					storageService,
+					logService,
+					uriIdentityService,
+					requestService
+				)
+			);
 		}
 		const userDataInitializationService = new UserDataInitializationService(userDataInitializers);
 		serviceCollection.set(IUserDataInitializationService, userDataInitializationService);
@@ -452,8 +552,8 @@ export class BrowserMain extends Disposable {
 			await Promise.race([
 				// Do not block more than 5s
 				timeout(5000),
-				this.initializeUserData(userDataInitializationService, configurationService)]
-			);
+				this.initializeUserData(userDataInitializationService, configurationService)
+			]);
 		} catch (error) {
 			logService.error(error);
 		}
@@ -476,10 +576,20 @@ export class BrowserMain extends Disposable {
 		uriIdentityService: IUriIdentityService,
 		policyService: IPolicyService,
 		logService: ILogService,
-		remoteAuthorityResolverService: IRemoteAuthorityResolverService,
+		remoteAuthorityResolverService: IRemoteAuthorityResolverService
 	): Promise<{ configurationService: IWorkbenchConfigurationService; storageService: IStorageService }> {
 		const [configurationService, storageService] = await Promise.all([
-			this.createWorkspaceService(workspace, environmentService, userDataProfileService, userDataProfilesService, fileService, remoteAgentService, uriIdentityService, policyService, logService).then(service => {
+			this.createWorkspaceService(
+				workspace,
+				environmentService,
+				userDataProfileService,
+				userDataProfilesService,
+				fileService,
+				remoteAgentService,
+				uriIdentityService,
+				policyService,
+				logService
+			).then(service => {
 				serviceCollection.set(IWorkspaceContextService, service);
 				serviceCollection.set(IWorkbenchConfigurationService, service);
 				return service;
@@ -497,12 +607,27 @@ export class BrowserMain extends Disposable {
 		const workspaceTrustEnablementService = new WorkspaceTrustEnablementService(configurationService, environmentService);
 		serviceCollection.set(IWorkspaceTrustEnablementService, workspaceTrustEnablementService);
 
-		const workspaceTrustManagementService = new WorkspaceTrustManagementService(configurationService, remoteAuthorityResolverService, storageService, uriIdentityService, environmentService, configurationService, workspaceTrustEnablementService, fileService, canonicalUriService, logService);
+		const workspaceTrustManagementService = new WorkspaceTrustManagementService(
+			configurationService,
+			remoteAuthorityResolverService,
+			storageService,
+			uriIdentityService,
+			environmentService,
+			configurationService,
+			workspaceTrustEnablementService,
+			fileService,
+			canonicalUriService,
+			logService
+		);
 		serviceCollection.set(IWorkspaceTrustManagementService, workspaceTrustManagementService);
 
 		// Update workspace trust so that configuration is updated accordingly
 		configurationService.updateWorkspaceTrust(workspaceTrustManagementService.isWorkspaceTrusted());
-		this._register(workspaceTrustManagementService.onDidChangeTrust(() => configurationService.updateWorkspaceTrust(workspaceTrustManagementService.isWorkspaceTrusted())));
+		this._register(
+			workspaceTrustManagementService.onDidChangeTrust(() =>
+				configurationService.updateWorkspaceTrust(workspaceTrustManagementService.isWorkspaceTrusted())
+			)
+		);
 
 		return { configurationService, storageService };
 	}
@@ -524,8 +649,13 @@ export class BrowserMain extends Disposable {
 		}
 	}
 
-	private async registerIndexedDBFileSystemProviders(environmentService: IWorkbenchEnvironmentService, fileService: IFileService, logService: ILogService, loggerService: ILoggerService, logsPath: URI): Promise<void> {
-
+	private async registerIndexedDBFileSystemProviders(
+		environmentService: IWorkbenchEnvironmentService,
+		fileService: IFileService,
+		logService: ILogService,
+		loggerService: ILoggerService,
+		logsPath: URI
+	): Promise<void> {
 		// IndexedDB is used for logging and user data
 		let indexedDB: IndexedDB | undefined;
 		const userDataStore = 'vscode-userdata-store';
@@ -571,45 +701,56 @@ export class BrowserMain extends Disposable {
 	}
 
 	private registerDeveloperActions(provider: IndexedDBFileSystemProvider): void {
-		this._register(registerAction2(class ResetUserDataAction extends Action2 {
-			constructor() {
-				super({
-					id: 'workbench.action.resetUserData',
-					title: localize2('reset', "Reset User Data"),
-					category: Categories.Developer,
-					menu: {
-						id: MenuId.CommandPalette
+		this._register(
+			registerAction2(
+				class ResetUserDataAction extends Action2 {
+					constructor() {
+						super({
+							id: 'workbench.action.resetUserData',
+							title: localize2('reset', 'Reset User Data'),
+							category: Categories.Developer,
+							menu: {
+								id: MenuId.CommandPalette
+							}
+						});
 					}
-				});
-			}
 
-			async run(accessor: ServicesAccessor): Promise<void> {
-				const dialogService = accessor.get(IDialogService);
-				const hostService = accessor.get(IHostService);
-				const storageService = accessor.get(IStorageService);
-				const logService = accessor.get(ILogService);
-				const result = await dialogService.confirm({
-					message: localize('reset user data message', "Would you like to reset your data (settings, keybindings, extensions, snippets and UI State) and reload?")
-				});
+					async run(accessor: ServicesAccessor): Promise<void> {
+						const dialogService = accessor.get(IDialogService);
+						const hostService = accessor.get(IHostService);
+						const storageService = accessor.get(IStorageService);
+						const logService = accessor.get(ILogService);
+						const result = await dialogService.confirm({
+							message: localize(
+								'reset user data message',
+								'Would you like to reset your data (settings, keybindings, extensions, snippets and UI State) and reload?'
+							)
+						});
 
-				if (result.confirmed) {
-					try {
-						await provider?.reset();
-						if (storageService instanceof BrowserStorageService) {
-							await storageService.clear();
+						if (result.confirmed) {
+							try {
+								await provider?.reset();
+								if (storageService instanceof BrowserStorageService) {
+									await storageService.clear();
+								}
+							} catch (error) {
+								logService.error(error);
+								throw error;
+							}
 						}
-					} catch (error) {
-						logService.error(error);
-						throw error;
+
+						hostService.reload();
 					}
 				}
-
-				hostService.reload();
-			}
-		}));
+			)
+		);
 	}
 
-	protected async createStorageService(workspace: IAnyWorkspaceIdentifier, logService: ILogService, userDataProfileService: IUserDataProfileService): Promise<IStorageService> {
+	protected async createStorageService(
+		workspace: IAnyWorkspaceIdentifier,
+		logService: ILogService,
+		userDataProfileService: IUserDataProfileService
+	): Promise<IStorageService> {
 		const storageService = new BrowserStorageService(workspace, userDataProfileService, logService);
 
 		try {
@@ -627,8 +768,17 @@ export class BrowserMain extends Disposable {
 		}
 	}
 
-	private async createWorkspaceService(workspace: IAnyWorkspaceIdentifier, environmentService: IBrowserWorkbenchEnvironmentService, userDataProfileService: IUserDataProfileService, userDataProfilesService: IUserDataProfilesService, fileService: FileService, remoteAgentService: IRemoteAgentService, uriIdentityService: IUriIdentityService, policyService: IPolicyService, logService: ILogService): Promise<WorkspaceService> {
-
+	private async createWorkspaceService(
+		workspace: IAnyWorkspaceIdentifier,
+		environmentService: IBrowserWorkbenchEnvironmentService,
+		userDataProfileService: IUserDataProfileService,
+		userDataProfilesService: IUserDataProfilesService,
+		fileService: FileService,
+		remoteAgentService: IRemoteAgentService,
+		uriIdentityService: IUriIdentityService,
+		policyService: IPolicyService,
+		logService: ILogService
+	): Promise<WorkspaceService> {
 		// Temporary workspaces do not exist on startup because they are
 		// just in memory. As such, detect this case and eagerly create
 		// the workspace file empty so that it is a valid workspace.
@@ -642,8 +792,22 @@ export class BrowserMain extends Disposable {
 			}
 		}
 
-		const configurationCache = new ConfigurationCache([Schemas.file, Schemas.vscodeUserData, Schemas.tmp] /* Cache all non native resources */, environmentService, fileService);
-		const workspaceService = new WorkspaceService({ remoteAuthority: this.configuration.remoteAuthority, configurationCache }, environmentService, userDataProfileService, userDataProfilesService, fileService, remoteAgentService, uriIdentityService, logService, policyService);
+		const configurationCache = new ConfigurationCache(
+			[Schemas.file, Schemas.vscodeUserData, Schemas.tmp] /* Cache all non native resources */,
+			environmentService,
+			fileService
+		);
+		const workspaceService = new WorkspaceService(
+			{ remoteAuthority: this.configuration.remoteAuthority, configurationCache },
+			environmentService,
+			userDataProfileService,
+			userDataProfilesService,
+			fileService,
+			remoteAgentService,
+			uriIdentityService,
+			logService,
+			policyService
+		);
 
 		try {
 			await workspaceService.initialize(workspace);
@@ -657,7 +821,11 @@ export class BrowserMain extends Disposable {
 		}
 	}
 
-	private async getCurrentProfile(workspace: IAnyWorkspaceIdentifier, userDataProfilesService: BrowserUserDataProfilesService, environmentService: BrowserWorkbenchEnvironmentService): Promise<IUserDataProfile> {
+	private async getCurrentProfile(
+		workspace: IAnyWorkspaceIdentifier,
+		userDataProfilesService: BrowserUserDataProfilesService,
+		environmentService: BrowserWorkbenchEnvironmentService
+	): Promise<IUserDataProfile> {
 		const profileName = environmentService.options?.profile?.name ?? environmentService.profile;
 		if (profileName) {
 			const profile = userDataProfilesService.profiles.find(p => p.name === profileName);

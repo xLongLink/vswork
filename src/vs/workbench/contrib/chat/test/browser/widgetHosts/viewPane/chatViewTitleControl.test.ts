@@ -39,20 +39,27 @@ class TestResizeObserver implements ResizeObserver {
 		this.observedBox = options?.box;
 	}
 
-	unobserve(): void { }
-	disconnect(): void { }
-	takeRecords(): ResizeObserverEntry[] { return []; }
+	unobserve(): void {}
+	disconnect(): void {}
+	takeRecords(): ResizeObserverEntry[] {
+		return [];
+	}
 
 	fire(height: number): void {
 		assert.ok(this.observedTarget);
 		const size: ResizeObserverSize = { inlineSize: 0, blockSize: height };
-		this.callback([{
-			target: this.observedTarget,
-			contentRect: DOMRectReadOnly.fromRect({ height }),
-			borderBoxSize: [size],
-			contentBoxSize: [size],
-			devicePixelContentBoxSize: [size],
-		}], this);
+		this.callback(
+			[
+				{
+					target: this.observedTarget,
+					contentRect: DOMRectReadOnly.fromRect({ height }),
+					borderBoxSize: [size],
+					contentBoxSize: [size],
+					devicePixelContentBoxSize: [size]
+				}
+			],
+			this
+		);
 	}
 }
 
@@ -63,24 +70,22 @@ suite('ChatViewTitleControl', () => {
 		const instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(IConfigurationService, new TestConfigurationService({ [ChatConfiguration.ResponseStats]: responseStats }));
 		instantiationService.stub(IHoverService, NullHoverService);
-		instantiationService.stub(IChatSessionsService, upcastPartial<IChatSessionsService>({
-			getChatSessionContribution: () => displayName
-				? upcastPartial<ResolvedChatSessionsExtensionPoint>({ displayName })
-				: undefined,
-		}));
+		instantiationService.stub(
+			IChatSessionsService,
+			upcastPartial<IChatSessionsService>({
+				getChatSessionContribution: () => (displayName ? upcastPartial<ResolvedChatSessionsExtensionPoint>({ displayName }) : undefined)
+			})
+		);
 		return instantiationService;
 	}
 
 	test('tracks height changes from ResizeObserver', () => {
 		const container = document.createElement('div');
 		const instantiationService = createInstantiationService();
-		instantiationService.stubInstance(MenuWorkbenchToolBar, { dispose: () => { } });
-		const control = disposables.add(instantiationService.createInstance(
-			ChatViewTitleControl,
-			container,
-			{ focusChat: () => { }, getInputUri: () => undefined },
-			TestResizeObserver
-		));
+		instantiationService.stubInstance(MenuWorkbenchToolBar, { dispose: () => {} });
+		const control = disposables.add(
+			instantiationService.createInstance(ChatViewTitleControl, container, { focusChat: () => {}, getInputUri: () => undefined }, TestResizeObserver)
+		);
 		const resizeObserver = TestResizeObserver.instance;
 		assert.ok(resizeObserver);
 		const observedHeights: number[] = [];
@@ -90,53 +95,68 @@ suite('ChatViewTitleControl', () => {
 		resizeObserver.fire(22);
 		resizeObserver.fire(0);
 
-		assert.deepStrictEqual({
-			height: control.getHeight(),
-			observedHeights,
-			observedBox: resizeObserver.observedBox
-		}, {
-			height: 0,
-			observedHeights: [22, 0],
-			observedBox: 'border-box'
-		});
+		assert.deepStrictEqual(
+			{
+				height: control.getHeight(),
+				observedHeights,
+				observedBox: resizeObserver.observedBox
+			},
+			{
+				height: 0,
+				observedHeights: [22, 0],
+				observedBox: 'border-box'
+			}
+		);
 	});
 
 	test('forwards the originating input URI alongside the session in toolbar contexts', () => {
 		const instantiationService = createInstantiationService();
-		const toolbar = { context: undefined, dispose: () => { } };
+		const toolbar = { context: undefined, dispose: () => {} };
 		instantiationService.stubInstance(MenuWorkbenchToolBar, toolbar);
 		const firstInput = URI.from({ scheme: Schemas.vscodeChatInput, path: '/first' });
 		const secondInput = URI.from({ scheme: Schemas.vscodeChatInput, path: '/second' });
 		let inputUri = firstInput;
-		const control = disposables.add(instantiationService.createInstance(ChatViewTitleControl, document.createElement('div'), {
-			focusChat: () => { },
-			getInputUri: () => inputUri,
-		}, TestResizeObserver));
+		const control = disposables.add(
+			instantiationService.createInstance(
+				ChatViewTitleControl,
+				document.createElement('div'),
+				{
+					focusChat: () => {},
+					getInputUri: () => inputUri
+				},
+				TestResizeObserver
+			)
+		);
 		const sessionResource = URI.parse('agent-host-copilotcli:/untitled-session');
 		const model = upcastPartial<IChatModel>({ sessionResource, title: 'Draft', onDidChange: Event.None });
 		control.update(model);
 		const firstContext = toolbar.context;
 		inputUri = secondInput;
 		control.update(model);
-		assert.deepStrictEqual({ firstContext, secondContext: toolbar.context }, {
-			firstContext: { $mid: MarshalledId.ChatViewContext, sessionResource, inputUri: firstInput },
-			secondContext: { $mid: MarshalledId.ChatViewContext, sessionResource, inputUri: secondInput },
-		});
+		assert.deepStrictEqual(
+			{ firstContext, secondContext: toolbar.context },
+			{
+				firstContext: { $mid: MarshalledId.ChatViewContext, sessionResource, inputUri: firstInput },
+				secondContext: { $mid: MarshalledId.ChatViewContext, sessionResource, inputUri: secondInput }
+			}
+		);
 	});
 
 	test('resolves the harness label from the active session contribution', () => {
 		const instantiationService = createInstantiationService('Copilot');
-		instantiationService.stubInstance(MenuWorkbenchToolBar, { dispose: () => { } });
-		const control = disposables.add(instantiationService.createInstance(
-			ChatViewTitleControl,
-			document.createElement('div'),
-			{ focusChat: () => { }, getInputUri: () => undefined },
-			TestResizeObserver
-		));
+		instantiationService.stubInstance(MenuWorkbenchToolBar, { dispose: () => {} });
+		const control = disposables.add(
+			instantiationService.createInstance(
+				ChatViewTitleControl,
+				document.createElement('div'),
+				{ focusChat: () => {}, getInputUri: () => undefined },
+				TestResizeObserver
+			)
+		);
 		const model = upcastPartial<IChatModel>({
 			sessionResource: URI.parse('agent-host-copilotcli:/untitled-session'),
 			title: 'Session title',
-			onDidChange: Event.None,
+			onDidChange: Event.None
 		});
 		control.update(model);
 
@@ -145,68 +165,76 @@ suite('ChatViewTitleControl', () => {
 
 	test('resolves the built-in Local harness label without a session contribution', () => {
 		const instantiationService = createInstantiationService();
-		instantiationService.stubInstance(MenuWorkbenchToolBar, { dispose: () => { } });
-		const control = disposables.add(instantiationService.createInstance(
-			ChatViewTitleControl,
-			document.createElement('div'),
-			{ focusChat: () => { }, getInputUri: () => undefined },
-			TestResizeObserver
-		));
-		control.update(upcastPartial<IChatModel>({
-			sessionResource: URI.parse('local:/untitled-session'),
-			title: 'Local session',
-			onDidChange: Event.None,
-		}));
+		instantiationService.stubInstance(MenuWorkbenchToolBar, { dispose: () => {} });
+		const control = disposables.add(
+			instantiationService.createInstance(
+				ChatViewTitleControl,
+				document.createElement('div'),
+				{ focusChat: () => {}, getInputUri: () => undefined },
+				TestResizeObserver
+			)
+		);
+		control.update(
+			upcastPartial<IChatModel>({
+				sessionResource: URI.parse('local:/untitled-session'),
+				title: 'Local session',
+				onDidChange: Event.None
+			})
+		);
 
 		assert.strictEqual(Reflect.get(control, 'harnessLabel'), 'Local');
 	});
 
-	test('shows the stats of the shown chat\'s running response ahead of the actions toolbar', () => {
+	test(`shows the stats of the shown chat's running response ahead of the actions toolbar`, () => {
 		const instantiationService = createInstantiationService(undefined, ChatResponseStats.Title);
-		instantiationService.stubInstance(MenuWorkbenchToolBar, { dispose: () => { } });
+		instantiationService.stubInstance(MenuWorkbenchToolBar, { dispose: () => {} });
 		const container = document.createElement('div');
-		const control = disposables.add(instantiationService.createInstance(
-			ChatViewTitleControl,
-			container,
-			{ focusChat: () => { }, getInputUri: () => undefined },
-			TestResizeObserver
-		));
+		const control = disposables.add(
+			instantiationService.createInstance(ChatViewTitleControl, container, { focusChat: () => {}, getInputUri: () => undefined }, TestResizeObserver)
+		);
 		const stats = container.querySelector<HTMLElement>('.chat-live-response-stats');
 		assert.ok(stats);
-		const shown = () => stats.hidden ? undefined : stats.textContent;
+		const shown = () => (stats.hidden ? undefined : stats.textContent);
 		// Waiting for a confirmation keeps the time still.
 		const response = upcastPartial<IChatResponseModel>({
 			isIncomplete: constObservable(true),
 			confirmationAdjustedTimestamp: constObservable(1000),
 			isPendingConfirmation: constObservable({ startedWaitingAt: 84_000 }),
-			usageObs: constObservable({ kind: 'usage', promptTokens: 900, completionTokens: 310, latestModelCall: { duration: 5000 } }),
+			usageObs: constObservable({ kind: 'usage', promptTokens: 900, completionTokens: 310, latestModelCall: { duration: 5000 } })
 		});
 		const noChat = shown();
-		control.update(upcastPartial<IChatModel>({
-			sessionResource: URI.parse('local:/running'),
-			title: 'Running',
-			onDidChange: Event.None,
-			lastRequestObs: constObservable(upcastPartial<IChatRequestModel>({ response })),
-		}));
+		control.update(
+			upcastPartial<IChatModel>({
+				sessionResource: URI.parse('local:/running'),
+				title: 'Running',
+				onDidChange: Event.None,
+				lastRequestObs: constObservable(upcastPartial<IChatRequestModel>({ response }))
+			})
+		);
 		const runningChat = shown();
-		control.update(upcastPartial<IChatModel>({
-			sessionResource: URI.parse('local:/idle'),
-			title: 'Idle',
-			onDidChange: Event.None,
-			lastRequestObs: constObservable(undefined),
-		}));
+		control.update(
+			upcastPartial<IChatModel>({
+				sessionResource: URI.parse('local:/idle'),
+				title: 'Idle',
+				onDidChange: Event.None,
+				lastRequestObs: constObservable(undefined)
+			})
+		);
 
-		assert.deepStrictEqual({
-			noChat,
-			runningChat,
-			idleChat: shown(),
-			aheadOfActions: stats.nextElementSibling?.classList.contains('chat-view-title-actions-toolbar'),
-		}, {
-			noChat: undefined,
-			runningChat: '1m 23s \u00b7 62 tk/s',
-			idleChat: undefined,
-			aheadOfActions: true,
-		});
+		assert.deepStrictEqual(
+			{
+				noChat,
+				runningChat,
+				idleChat: shown(),
+				aheadOfActions: stats.nextElementSibling?.classList.contains('chat-view-title-actions-toolbar')
+			},
+			{
+				noChat: undefined,
+				runningChat: '1m 23s \u00b7 62 tk/s',
+				idleChat: undefined,
+				aheadOfActions: true
+			}
+		);
 	});
 
 	test('lays out the running response stats right after the title, leaving the actions at the end', () => {
@@ -218,7 +246,10 @@ suite('ChatViewTitleControl', () => {
 		const inner = append(append(root, $('.chat-view-title-container.visible')), $('.chat-view-title-inner'));
 		// The navigation toolbar as its action bar renders the title.
 		const navigationToolbar = append(inner, $('.chat-view-title-navigation-toolbar'));
-		const actionItem = append(append(append(append(navigationToolbar, $('.monaco-toolbar')), $('.monaco-action-bar')), $('ul.actions-container')), $('li.action-item.chat-view-title-action-item'));
+		const actionItem = append(
+			append(append(append(navigationToolbar, $('.monaco-toolbar')), $('.monaco-action-bar')), $('ul.actions-container')),
+			$('li.action-item.chat-view-title-action-item')
+		);
 		const label = append(actionItem, $('a.action-label.chat-view-title-label-container'));
 		const harness = append(label, $('span.chat-view-title-harness', undefined, 'Copilot'));
 		append(label, $('span.chat-view-title-separator', undefined, '\u00b7'));
@@ -240,7 +271,7 @@ suite('ChatViewTitleControl', () => {
 				// Only the padding of the title's label separates them.
 				statsFollowTitle: stats.hidden ? undefined : Math.abs(stats.getBoundingClientRect().left - title.getBoundingClientRect().right) < 16,
 				titleTruncated: title.scrollWidth > title.clientWidth,
-				actionsAtEnd: Math.round(inner.getBoundingClientRect().right - actionsToolbar.getBoundingClientRect().right) === 0,
+				actionsAtEnd: Math.round(inner.getBoundingClientRect().right - actionsToolbar.getBoundingClientRect().right) === 0
 			};
 		};
 
@@ -251,18 +282,24 @@ suite('ChatViewTitleControl', () => {
 		const excess = (value: number, limit: number) => Math.max(0, Math.round((value - limit) * 10) / 10);
 		const labelStyle = mainWindow.getComputedStyle(label);
 		const labelContentHeight = height(label) - parseFloat(labelStyle.paddingTop) - parseFloat(labelStyle.paddingBottom);
-		const descenderRoom = { titleShorterThanHarnessBy: excess(height(harness), height(title)), labelTallerThanHarnessBy: excess(labelContentHeight, height(harness)) };
+		const descenderRoom = {
+			titleShorterThanHarnessBy: excess(height(harness), height(title)),
+			labelTallerThanHarnessBy: excess(labelContentHeight, height(harness))
+		};
 		const statsSeparator = mainWindow.getComputedStyle(stats, '::before').content;
 		const longTitle = layout('A title that is much too long to fit next to the stats and the actions of the chat');
 		stats.hidden = true;
-		assert.deepStrictEqual({ shortTitle, sharedBaseline, descenderRoom, statsSeparator, longTitle, withoutStats: layout('Short') }, {
-			shortTitle: { statsFollowTitle: true, titleTruncated: false, actionsAtEnd: true },
-			sharedBaseline: true,
-			descenderRoom: { titleShorterThanHarnessBy: 0, labelTallerThanHarnessBy: 0 },
-			statsSeparator: '"\u00b7"',
-			longTitle: { statsFollowTitle: true, titleTruncated: true, actionsAtEnd: true },
-			withoutStats: { statsFollowTitle: undefined, titleTruncated: false, actionsAtEnd: true },
-		});
+		assert.deepStrictEqual(
+			{ shortTitle, sharedBaseline, descenderRoom, statsSeparator, longTitle, withoutStats: layout('Short') },
+			{
+				shortTitle: { statsFollowTitle: true, titleTruncated: false, actionsAtEnd: true },
+				sharedBaseline: true,
+				descenderRoom: { titleShorterThanHarnessBy: 0, labelTallerThanHarnessBy: 0 },
+				statsSeparator: '"\u00b7"',
+				longTitle: { statsFollowTitle: true, titleTruncated: true, actionsAtEnd: true },
+				withoutStats: { statsFollowTitle: undefined, titleTruncated: false, actionsAtEnd: true }
+			}
+		);
 	});
 
 	test('keeps the harness visible while the session title owns truncation', () => {
@@ -290,20 +327,23 @@ suite('ChatViewTitleControl', () => {
 
 		const harnessStyle = mainWindow.getComputedStyle(harness);
 		const titleStyle = mainWindow.getComputedStyle(title);
-		assert.deepStrictEqual({
-			harnessFlexShrink: harnessStyle.flexShrink,
-			harnessOverflow: harnessStyle.overflow,
-			harnessTextOverflow: harnessStyle.textOverflow,
-			titleFlexShrink: titleStyle.flexShrink,
-			titleOverflow: titleStyle.overflow,
-			titleTextOverflow: titleStyle.textOverflow,
-		}, {
-			harnessFlexShrink: '0',
-			harnessOverflow: 'visible',
-			harnessTextOverflow: 'clip',
-			titleFlexShrink: '1',
-			titleOverflow: 'hidden',
-			titleTextOverflow: 'ellipsis',
-		});
+		assert.deepStrictEqual(
+			{
+				harnessFlexShrink: harnessStyle.flexShrink,
+				harnessOverflow: harnessStyle.overflow,
+				harnessTextOverflow: harnessStyle.textOverflow,
+				titleFlexShrink: titleStyle.flexShrink,
+				titleOverflow: titleStyle.overflow,
+				titleTextOverflow: titleStyle.textOverflow
+			},
+			{
+				harnessFlexShrink: '0',
+				harnessOverflow: 'visible',
+				harnessTextOverflow: 'clip',
+				titleFlexShrink: '1',
+				titleOverflow: 'hidden',
+				titleTextOverflow: 'ellipsis'
+			}
+		);
 	});
 });

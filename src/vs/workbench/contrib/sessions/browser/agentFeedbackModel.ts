@@ -32,7 +32,7 @@ export const enum AgentFeedbackKind {
 	/** Converted from an in-product (agent) code review comment. */
 	AgentReview = 'codeReview',
 	/** Converted from a pull request review comment. */
-	PRReview = 'prReview',
+	PRReview = 'prReview'
 }
 
 /**
@@ -61,7 +61,7 @@ export const enum AgentFeedbackState {
 	 * for other providers that have no agent loop to resolve comments. Resolved
 	 * items are hidden from the UI.
 	 */
-	Resolved = 'resolved',
+	Resolved = 'resolved'
 }
 
 /** A single message within a feedback thread, and who wrote it. */

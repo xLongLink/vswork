@@ -16,7 +16,15 @@ import { INotificationService } from '../../../../../platform/notification/commo
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchLayoutService, Parts } from '../../../../services/layout/browser/layoutService.js';
 import { IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
-import { IChatViewHost, IChatViewHostOpenOptions, IChatViewHostSessionStart, IChatViewHostSessionStartOptions, IChatViewHostNewChatOptions, IChatViewHostShownSession, IChatViewNewChatTarget } from '../../../chat/browser/chatViewHost.js';
+import {
+	IChatViewHost,
+	IChatViewHostOpenOptions,
+	IChatViewHostSessionStart,
+	IChatViewHostSessionStartOptions,
+	IChatViewHostNewChatOptions,
+	IChatViewHostShownSession,
+	IChatViewNewChatTarget
+} from '../../../chat/browser/chatViewHost.js';
 import { IChatService } from '../../../chat/common/chatService/chatService.js';
 import { isAgentHostSessionResource, localChatSessionType } from '../../../chat/common/chatSessionsService.js';
 import { ChatAgentLocation } from '../../../chat/common/constants.js';
@@ -50,7 +58,7 @@ function toComposerTarget(target: IChatViewNewChatTarget): INewSessionTarget | f
 		modeId: target.modeId,
 		requireDevContainer: target.requireDevContainer,
 		...(target.placement === 'worktree' ? { placement: 'worktree' } : {}),
-		...(target.noWorkspace ? { noWorkspace: true } : {}),
+		...(target.noWorkspace ? { noWorkspace: true } : {})
 	};
 }
 
@@ -60,7 +68,6 @@ function toComposerTarget(target: IChatViewNewChatTarget): INewSessionTarget | f
  * leaves local chat and the chats of other kinds to the Chat view (see {@link canShow}).
  */
 export class AgentsChatViewHost implements IChatViewHost {
-
 	constructor(
 		/** Whether New Chat of the Chat view opens a composer here; otherwise the Chat view keeps it (see {@link newChat}). */
 		private readonly _ownsNewChat: IObservable<boolean>,
@@ -74,10 +81,10 @@ export class AgentsChatViewHost implements IChatViewHost {
 		@IEditorService private readonly _editorService: IEditorService,
 		@IChatService private readonly _chatService: IChatService,
 		@INotificationService private readonly _notificationService: INotificationService,
-		@IAgentsChatPartFrame frame: IAgentsChatPartFrame,
+		@IAgentsChatPartFrame frame: IAgentsChatPartFrame
 	) {
 		// Read once the chat part exists, of the frame: reading it does not create it, also not again as it is being created
-		this.shownSession = derived(reader => frame.contentCreated.read(reader) ? frame.content.read(reader)?.shownSession.read(reader) : undefined);
+		this.shownSession = derived(reader => (frame.contentCreated.read(reader) ? frame.content.read(reader)?.shownSession.read(reader) : undefined));
 	}
 
 	/** The chat of the chat part's active tab, and whether the user opened it or the chat part restored it. */
@@ -104,13 +111,18 @@ export class AgentsChatViewHost implements IChatViewHost {
 	 * nor chats of other kinds, which the Chat view shows.
 	 */
 	canShow(sessionResource: URI): boolean {
-		if (isAgentHostSessionResource(sessionResource)
-			|| this._sessionsManagementService.getSessionForChatResource(sessionResource)
-			|| this._sessionsManagementService.getSession(sessionResource)) {
+		if (
+			isAgentHostSessionResource(sessionResource) ||
+			this._sessionsManagementService.getSessionForChatResource(sessionResource) ||
+			this._sessionsManagementService.getSession(sessionResource)
+		) {
 			return true;
 		}
 		const type = getChatSessionType(sessionResource);
-		return type !== localChatSessionType && this._sessionsManagementService.getAllSessionTypes().some(sessionType => (sessionType.chatSessionType ?? sessionType.id) === type);
+		return (
+			type !== localChatSessionType &&
+			this._sessionsManagementService.getAllSessionTypes().some(sessionType => (sessionType.chatSessionType ?? sessionType.id) === type)
+		);
 	}
 
 	/**
@@ -159,7 +171,12 @@ export class AgentsChatViewHost implements IChatViewHost {
 			if (!owner || generation !== this._generation) {
 				return undefined;
 			}
-			await this._chatPart.openChat(owner.session, owner.chat.resource, { preserveFocus: options?.preserveFocus, restore: options?.restore, commit: options?.commit, keepFolder: options?.keepFolder });
+			await this._chatPart.openChat(owner.session, owner.chat.resource, {
+				preserveFocus: options?.preserveFocus,
+				restore: options?.restore,
+				commit: options?.commit,
+				keepFolder: options?.keepFolder
+			});
 			return await this._waitForWidget(owner.chat.resource);
 		} finally {
 			hold.dispose();
@@ -188,15 +205,25 @@ export class AgentsChatViewHost implements IChatViewHost {
 		const generation = this._generation;
 		if (options.local) {
 			// It shows sessions, not local chat
-			this._notificationService.info(localize('agentsChatViewHost.localChatUnavailable', "Local chat sessions are not available while chats open in the chat area."));
+			this._notificationService.info(
+				localize('agentsChatViewHost.localChatUnavailable', 'Local chat sessions are not available while chats open in the chat area.')
+			);
 			throw new CancellationError();
 		}
 		const aimed = options.target && toComposerTarget(options.target);
 		if (aimed === false) {
-			this._notificationService.error(localize('agentsChatViewHost.invalidTarget', "A new worktree needs a folder, and a chat without a workspace cannot have one."));
+			this._notificationService.error(
+				localize('agentsChatViewHost.invalidTarget', 'A new worktree needs a folder, and a chat without a workspace cannot have one.')
+			);
 			throw new CancellationError();
 		}
-		const model = await this._chatService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None, 'AgentsChatViewHost#startSession', 'explicitOverride');
+		const model = await this._chatService.acquireOrLoadSession(
+			sessionResource,
+			ChatAgentLocation.Chat,
+			CancellationToken.None,
+			'AgentsChatViewHost#startSession',
+			'explicitOverride'
+		);
 		if (!model) {
 			throw new Error(`Unable to load the chat session ${sessionResource.toString()}`);
 		}
@@ -208,7 +235,7 @@ export class AgentsChatViewHost implements IChatViewHost {
 		const sessionType = getChatSessionType(sessionResource);
 		let composer: Promise<IChatWidget | undefined> | undefined;
 		return {
-			moved: async () => { },
+			moved: async () => {},
 			complete: async (resource, sent) => {
 				if (generation !== this._generation) {
 					// Deactivated meanwhile: it shows nothing, neither the session nor a composer
@@ -216,7 +243,8 @@ export class AgentsChatViewHost implements IChatViewHost {
 				}
 				const given = !isUntitledChatSession(sessionResource);
 				// The session its first request made shows as committed, as the Chat view shows it; a given session as opened
-				const shown = (sent || given || !isEqual(resource, sessionResource)) && !!await this.openSession(resource, given ? undefined : { commit: true });
+				const shown =
+					(sent || given || !isEqual(resource, sessionResource)) && !!(await this.openSession(resource, given ? undefined : { commit: true }));
 				if (!shown && generation !== this._generation) {
 					// Deactivated while it looked the session up: no composer either
 					return false;
@@ -229,7 +257,7 @@ export class AgentsChatViewHost implements IChatViewHost {
 				return shown;
 			},
 			createComposer: () => composer ?? (generation === this._generation ? this._openComposer(sessionType, aimed) : Promise.resolve(undefined)),
-			dispose: () => model.dispose(),
+			dispose: () => model.dispose()
 		};
 	}
 
@@ -243,9 +271,14 @@ export class AgentsChatViewHost implements IChatViewHost {
 			return undefined;
 		}
 		// The provider's own type, which may differ from the type of its chats, such as `claude` of `agent-host-claude` chats
-		const offered = this._sessionsManagementService.getAllProviderSessionTypes().find(({ sessionType }) => (sessionType.chatSessionType ?? sessionType.id) === chatSessionType);
+		const offered = this._sessionsManagementService
+			.getAllProviderSessionTypes()
+			.find(({ sessionType }) => (sessionType.chatSessionType ?? sessionType.id) === chatSessionType);
 		// A composer of its own: the one it shows may aim at sessions of another type
-		await this._chatPart.openComposer({ ...(target ?? this._composerTarget()), providerId: offered?.providerId, sessionTypeId: offered?.sessionType.id }, { newComposer: true });
+		await this._chatPart.openComposer(
+			{ ...(target ?? this._composerTarget()), providerId: offered?.providerId, sessionTypeId: offered?.sessionType.id },
+			{ newComposer: true }
+		);
 		return this._chatPart.getComposerWidget();
 	}
 
@@ -262,20 +295,25 @@ export class AgentsChatViewHost implements IChatViewHost {
 		}
 		const store = new DisposableStore();
 		try {
-			return await raceTimeout(new Promise<IChatWidget>(resolve => {
-				const check = () => {
-					const widget = find();
-					if (widget) {
-						resolve(widget);
-					}
-				};
-				const watch = (widget: IChatWidget) => store.add(widget.onDidChangeViewModel(check));
-				this._chatWidgetService.getAllWidgets().forEach(watch);
-				store.add(this._chatWidgetService.onDidAddWidget(widget => {
-					watch(widget);
-					check();
-				}));
-			}), WAIT_TIMEOUT);
+			return await raceTimeout(
+				new Promise<IChatWidget>(resolve => {
+					const check = () => {
+						const widget = find();
+						if (widget) {
+							resolve(widget);
+						}
+					};
+					const watch = (widget: IChatWidget) => store.add(widget.onDidChangeViewModel(check));
+					this._chatWidgetService.getAllWidgets().forEach(watch);
+					store.add(
+						this._chatWidgetService.onDidAddWidget(widget => {
+							watch(widget);
+							check();
+						})
+					);
+				}),
+				WAIT_TIMEOUT
+			);
 		} finally {
 			store.dispose();
 		}

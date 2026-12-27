@@ -18,13 +18,7 @@ export type PullRequestPriority = 'background' | 'visible' | 'interactive';
 
 export type PullRequestMergeMethod = 'MERGE' | 'SQUASH' | 'REBASE';
 
-export type PullRequestFragment =
-	| 'core'
-	| 'topLevelComments'
-	| 'submittedReviews'
-	| 'reviewThreads'
-	| 'checks'
-	| 'mergeability';
+export type PullRequestFragment = 'core' | 'topLevelComments' | 'submittedReviews' | 'reviewThreads' | 'checks' | 'mergeability';
 
 export interface PullRequestConversationInterests {
 	readonly topLevelComments?: boolean;
@@ -266,13 +260,18 @@ export interface PullRequestSubscription extends IDisposable {
 	refresh(fragment?: PullRequestFragment, token?: CancellationToken, options?: PullRequestRefreshOptions): Promise<void>;
 }
 
-export function firstCredentialFailure(snapshot: PullRequestSnapshot, fragments: readonly PullRequestFragment[]): { readonly id: string; readonly kind: 'authentication' | 'authorization'; readonly message: string; readonly ssoAuthorizationUrl?: string } | undefined {
+export function firstCredentialFailure(
+	snapshot: PullRequestSnapshot,
+	fragments: readonly PullRequestFragment[]
+): { readonly id: string; readonly kind: 'authentication' | 'authorization'; readonly message: string; readonly ssoAuthorizationUrl?: string } | undefined {
 	for (const fragment of fragments) {
 		const error = snapshot[fragment].error;
 		if (error?.kind === 'authentication' || error?.kind === 'authorization') {
 			return {
-				id: `${fragment}:${error.kind}`, kind: error.kind, message: error.message,
-				...(error.ssoAuthorizationUrl ? { ssoAuthorizationUrl: error.ssoAuthorizationUrl } : {}),
+				id: `${fragment}:${error.kind}`,
+				kind: error.kind,
+				message: error.message,
+				...(error.ssoAuthorizationUrl ? { ssoAuthorizationUrl: error.ssoAuthorizationUrl } : {})
 			};
 		}
 	}

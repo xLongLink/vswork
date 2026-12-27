@@ -7,7 +7,18 @@ import './media/paneviewlet.css';
 import * as nls from '../../../../nls.js';
 import { Event, Emitter } from '../../../../base/common/event.js';
 import { asCssVariable, foreground } from '../../../../platform/theme/common/colorRegistry.js';
-import { after, append, $, trackFocus, EventType, addDisposableListener, Dimension, reset, isAncestorOfActiveElement, isActiveElement } from '../../../../base/browser/dom.js';
+import {
+	after,
+	append,
+	$,
+	trackFocus,
+	EventType,
+	addDisposableListener,
+	Dimension,
+	reset,
+	isAncestorOfActiveElement,
+	isActiveElement
+} from '../../../../base/browser/dom.js';
 import { createCSSRule } from '../../../../base/browser/domStylesheets.js';
 import { asCssValueWithDefault, asCSSUrl } from '../../../../base/browser/cssValue.js';
 import { DisposableMap, DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
@@ -20,7 +31,16 @@ import { IThemeService } from '../../../../platform/theme/common/themeService.js
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { IPaneOptions, Pane, IPaneStyles } from '../../../../base/browser/ui/splitview/paneview.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { Extensions as ViewContainerExtensions, IView, IViewDescriptorService, ViewContainerLocation, IViewsRegistry, IViewContentDescriptor, defaultViewIcon, ViewContainerLocationToString } from '../../../common/views.js';
+import {
+	Extensions as ViewContainerExtensions,
+	IView,
+	IViewDescriptorService,
+	ViewContainerLocation,
+	IViewsRegistry,
+	IViewContentDescriptor,
+	defaultViewIcon,
+	ViewContainerLocationToString
+} from '../../../common/views.js';
 import { ViewTitleBadgeWidget } from './viewTitleBadge.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
@@ -52,7 +72,18 @@ import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.
 import type { IManagedHover } from '../../../../base/browser/ui/hover/hover.js';
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 import { IListStyles } from '../../../../base/browser/ui/list/listWidget.js';
-import { PANEL_BACKGROUND, PANEL_SECTION_DRAG_AND_DROP_BACKGROUND, PANEL_STICKY_SCROLL_BACKGROUND, PANEL_STICKY_SCROLL_BORDER, PANEL_STICKY_SCROLL_SHADOW, SIDE_BAR_BACKGROUND, SIDE_BAR_DRAG_AND_DROP_BACKGROUND, SIDE_BAR_STICKY_SCROLL_BACKGROUND, SIDE_BAR_STICKY_SCROLL_BORDER, SIDE_BAR_STICKY_SCROLL_SHADOW } from '../../../common/theme.js';
+import {
+	PANEL_BACKGROUND,
+	PANEL_SECTION_DRAG_AND_DROP_BACKGROUND,
+	PANEL_STICKY_SCROLL_BACKGROUND,
+	PANEL_STICKY_SCROLL_BORDER,
+	PANEL_STICKY_SCROLL_SHADOW,
+	SIDE_BAR_BACKGROUND,
+	SIDE_BAR_DRAG_AND_DROP_BACKGROUND,
+	SIDE_BAR_STICKY_SCROLL_BACKGROUND,
+	SIDE_BAR_STICKY_SCROLL_BORDER,
+	SIDE_BAR_STICKY_SCROLL_SHADOW
+} from '../../../common/theme.js';
 import { IAccessibleViewInformationService } from '../../../services/accessibility/common/accessibleViewInformationService.js';
 import { renderLabelWithIcons } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
 import { ViewMenuActions } from './viewMenuActions.js';
@@ -65,7 +96,7 @@ export enum ViewPaneShowActions {
 	WhenExpanded,
 
 	/** Always shows the actions */
-	Always,
+	Always
 }
 
 export interface IViewPaneOptions extends IPaneOptions {
@@ -83,8 +114,16 @@ export interface IFilterViewPaneOptions extends IViewPaneOptions {
 
 export const VIEWPANE_FILTER_ACTION = new Action('viewpane.action.filter');
 
-const viewPaneContainerExpandedIcon = registerIcon('view-pane-container-expanded', Codicon.chevronDown, nls.localize('viewPaneContainerExpandedIcon', 'Icon for an expanded view pane container.'));
-const viewPaneContainerCollapsedIcon = registerIcon('view-pane-container-collapsed', Codicon.chevronRight, nls.localize('viewPaneContainerCollapsedIcon', 'Icon for a collapsed view pane container.'));
+const viewPaneContainerExpandedIcon = registerIcon(
+	'view-pane-container-expanded',
+	Codicon.chevronDown,
+	nls.localize('viewPaneContainerExpandedIcon', 'Icon for an expanded view pane container.')
+);
+const viewPaneContainerCollapsedIcon = registerIcon(
+	'view-pane-container-collapsed',
+	Codicon.chevronRight,
+	nls.localize('viewPaneContainerCollapsedIcon', 'Icon for a collapsed view pane container.')
+);
 
 const viewsRegistry = Registry.as<IViewsRegistry>(ViewContainerExtensions.ViewsRegistry);
 
@@ -100,11 +139,12 @@ interface IViewWelcomeDelegate {
 }
 
 class ViewWelcomeController {
-
 	private defaultItem: IItem | undefined;
 	private items: IItem[] = [];
 
-	get enabled(): boolean { return this._enabled; }
+	get enabled(): boolean {
+		return this._enabled;
+	}
 	private _enabled: boolean = false;
 	private element: HTMLElement | undefined;
 	private scrollableElement: DomScrollableElement | undefined;
@@ -162,24 +202,33 @@ class ViewWelcomeController {
 
 		this.container.classList.add('welcome');
 		const viewWelcomeContainer = append(this.container, $('.welcome-view'));
-		this.element = $('.welcome-view-content', { tabIndex: 0, role: 'region', 'aria-label': nls.localize('welcomeViewAriaLabel', "Welcome") });
+		this.element = $('.welcome-view-content', { tabIndex: 0, role: 'region', 'aria-label': nls.localize('welcomeViewAriaLabel', 'Welcome') });
 		if (this._wide) {
 			this.element.classList.add('wide');
 		}
-		this.scrollableElement = new DomScrollableElement(this.element, { alwaysConsumeMouseWheel: true, horizontal: ScrollbarVisibility.Hidden, vertical: ScrollbarVisibility.Visible, });
+		this.scrollableElement = new DomScrollableElement(this.element, {
+			alwaysConsumeMouseWheel: true,
+			horizontal: ScrollbarVisibility.Hidden,
+			vertical: ScrollbarVisibility.Visible
+		});
 		append(viewWelcomeContainer, this.scrollableElement.getDomNode());
 
-		this.enabledDisposables.add(toDisposable(() => {
-			this.container.classList.remove('welcome');
-			this.scrollableElement!.dispose();
-			viewWelcomeContainer.remove();
-			this.scrollableElement = undefined;
-			this.element = undefined;
-		}));
+		this.enabledDisposables.add(
+			toDisposable(() => {
+				this.container.classList.remove('welcome');
+				this.scrollableElement!.dispose();
+				viewWelcomeContainer.remove();
+				this.scrollableElement = undefined;
+				this.element = undefined;
+			})
+		);
 
 		this.contextKeyService.onDidChangeContext(this.onDidChangeContext, this, this.enabledDisposables);
-		Event.chain(viewsRegistry.onDidChangeViewWelcomeContent, $ => $.filter(id => id === this.delegate.id))
-			(this.onDidChangeViewWelcomeContent, this, this.enabledDisposables);
+		Event.chain(viewsRegistry.onDidChangeViewWelcomeContent, $ => $.filter(id => id === this.delegate.id))(
+			this.onDidChangeViewWelcomeContent,
+			this,
+			this.enabledDisposables
+		);
 		this.onDidChangeViewWelcomeContent();
 	}
 
@@ -251,16 +300,25 @@ class ViewWelcomeController {
 				if (linkedText.nodes.length === 1 && typeof linkedText.nodes[0] !== 'string') {
 					const node = linkedText.nodes[0];
 					const buttonContainer = append(this.element!, $('.button-container'));
-					const button = new Button(buttonContainer, { title: node.title, supportIcons: true, secondary: !!(renderSecondaryButtons && buttonsCount > 0), ...defaultButtonStyles, });
+					const button = new Button(buttonContainer, {
+						title: node.title,
+						supportIcons: true,
+						secondary: !!(renderSecondaryButtons && buttonsCount > 0),
+						...defaultButtonStyles
+					});
 					button.label = node.label;
-					button.onDidClick(_ => {
-						this.openerService.open(node.href, { allowCommands: true });
-					}, null, this.renderDisposables);
+					button.onDidClick(
+						_ => {
+							this.openerService.open(node.href, { allowCommands: true });
+						},
+						null,
+						this.renderDisposables
+					);
 					this.renderDisposables.add(button);
 					buttonsCount++;
 
 					if (precondition) {
-						const updateEnablement = () => button.enabled = this.contextKeyService.contextMatchesRules(precondition);
+						const updateEnablement = () => (button.enabled = this.contextKeyService.contextMatchesRules(precondition));
 						updateEnablement();
 
 						const keys = new Set(precondition.keys());
@@ -277,7 +335,7 @@ class ViewWelcomeController {
 							const link = this.renderDisposables.add(this.instantiationService.createInstance(Link, p, node, {}));
 
 							if (precondition && node.href.startsWith('command:')) {
-								const updateEnablement = () => link.enabled = this.contextKeyService.contextMatchesRules(precondition);
+								const updateEnablement = () => (link.enabled = this.contextKeyService.contextMatchesRules(precondition));
 								updateEnablement();
 
 								const keys = new Set(precondition.keys());
@@ -310,7 +368,6 @@ class ViewWelcomeController {
 }
 
 export abstract class ViewPane extends Pane implements IView {
-
 	private static readonly AlwaysShowActionsConfig = 'workbench.view.alwaysShowHeaderActions';
 
 	private _onDidFocus = this._register(new Emitter<void>());
@@ -419,7 +476,13 @@ export abstract class ViewPane extends Pane implements IView {
 		@IHoverService protected readonly hoverService: IHoverService,
 		protected readonly accessibleViewInformationService?: IAccessibleViewInformationService
 	) {
-		super({ ...options, ...{ orientation: viewDescriptorService.getViewLocationById(options.id) === ViewContainerLocation.Panel ? Orientation.HORIZONTAL : Orientation.VERTICAL } });
+		super({
+			...options,
+			...{
+				orientation:
+					viewDescriptorService.getViewLocationById(options.id) === ViewContainerLocation.Panel ? Orientation.HORIZONTAL : Orientation.VERTICAL
+			}
+		});
 
 		this.id = options.id;
 		this._title = options.title;
@@ -429,11 +492,28 @@ export abstract class ViewPane extends Pane implements IView {
 
 		this.scopedContextKeyService = this._register(contextKeyService.createScoped(this.element));
 		this.scopedContextKeyService.createKey('view', this.id);
-		const viewLocationKey = this.scopedContextKeyService.createKey('viewLocation', ViewContainerLocationToString(viewDescriptorService.getViewLocationById(this.id)!));
-		this._register(Event.filter(viewDescriptorService.onDidChangeLocation, e => e.views.some(view => view.id === this.id))(() => viewLocationKey.set(ViewContainerLocationToString(viewDescriptorService.getViewLocationById(this.id)!))));
+		const viewLocationKey = this.scopedContextKeyService.createKey(
+			'viewLocation',
+			ViewContainerLocationToString(viewDescriptorService.getViewLocationById(this.id)!)
+		);
+		this._register(
+			Event.filter(viewDescriptorService.onDidChangeLocation, e => e.views.some(view => view.id === this.id))(() =>
+				viewLocationKey.set(ViewContainerLocationToString(viewDescriptorService.getViewLocationById(this.id)!))
+			)
+		);
 
-		const childInstantiationService = this._register(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.scopedContextKeyService])));
-		this.menuActions = this._register(childInstantiationService.createInstance(ViewMenuActions, options.titleMenuId ?? MenuId.ViewTitle, MenuId.ViewTitleContext, { shouldForwardArgs: !options.donotForwardArgs, renderShortTitle: true }, { primaryActionGroups: this.primaryActionGroups }));
+		const childInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.scopedContextKeyService]))
+		);
+		this.menuActions = this._register(
+			childInstantiationService.createInstance(
+				ViewMenuActions,
+				options.titleMenuId ?? MenuId.ViewTitle,
+				MenuId.ViewTitleContext,
+				{ shouldForwardArgs: !options.donotForwardArgs, renderShortTitle: true },
+				{ primaryActionGroups: this.primaryActionGroups }
+			)
+		);
 		this._register(this.menuActions.onDidChange(() => this.updateActions()));
 	}
 
@@ -448,7 +528,7 @@ export abstract class ViewPane extends Pane implements IView {
 	override set ariaHeaderLabel(label: string) {
 		this.ariaHeaderLabelWithoutBadge = label;
 		const badge = this.titleBadgeWidget?.badge;
-		super.ariaHeaderLabel = badge ? nls.localize('viewTitleWithBadge', "{0}, {1}", label, badge.ariaLabel) : label;
+		super.ariaHeaderLabel = badge ? nls.localize('viewTitleWithBadge', '{0}, {1}', label, badge.ariaLabel) : label;
 		// A view that names its title element itself keeps it in step with the header
 		if (this.titleContainer?.hasAttribute('aria-label')) {
 			this.titleContainer.setAttribute('aria-label', super.ariaHeaderLabel);
@@ -515,7 +595,7 @@ export abstract class ViewPane extends Pane implements IView {
 				}
 				return item;
 			},
-			ariaLabel: nls.localize('viewToolbarAriaLabel', "{0} actions", this.title),
+			ariaLabel: nls.localize('viewToolbarAriaLabel', '{0} actions', this.title),
 			getKeyBinding: action => this.keybindingService.lookupKeybinding(action.id),
 			renderDropdownAsChildElement: true,
 			actionRunner: this.getActionRunner(),
@@ -529,12 +609,16 @@ export abstract class ViewPane extends Pane implements IView {
 
 		const viewContainerModel = this.viewDescriptorService.getViewContainerByViewId(this.id);
 		if (viewContainerModel) {
-			this._register(this.viewDescriptorService.getViewContainerModel(viewContainerModel).onDidChangeContainerInfo(({ title }) => this.updateTitle(this.title)));
+			this._register(
+				this.viewDescriptorService.getViewContainerModel(viewContainerModel).onDidChangeContainerInfo(({ title }) => this.updateTitle(this.title))
+			);
 		} else {
 			console.error(`View container model not found for view ${this.id}`);
 		}
 
-		const onDidRelevantConfigurationChange = Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ViewPane.AlwaysShowActionsConfig));
+		const onDidRelevantConfigurationChange = Event.filter(this.configurationService.onDidChangeConfiguration, e =>
+			e.affectsConfiguration(ViewPane.AlwaysShowActionsConfig)
+		);
 		this._register(onDidRelevantConfigurationChange(this.updateActionsVisibility, this));
 		this.updateActionsVisibility();
 	}
@@ -586,12 +670,15 @@ export abstract class ViewPane extends Pane implements IView {
 			cssClass = `view-${this.id.replace(/[\.\:]/g, '-')}`;
 			const iconClass = `.pane-header .icon.${cssClass}`;
 
-			createCSSRule(iconClass, `
+			createCSSRule(
+				iconClass,
+				`
 				mask: ${asCSSUrl(icon)} no-repeat 50% 50%;
 				mask-size: 24px;
 				-webkit-mask: ${asCSSUrl(icon)} no-repeat 50% 50%;
 				-webkit-mask-size: 16px;
-			`);
+			`
+			);
 		} else if (ThemeIcon.isThemeIcon(icon)) {
 			cssClass = ThemeIcon.asClassName(icon);
 		}
@@ -659,10 +746,11 @@ export abstract class ViewPane extends Pane implements IView {
 		if (this.titleDescriptionContainer) {
 			this.titleDescriptionContainer.textContent = description ?? '';
 			this.titleDescriptionContainerHover?.update(description ?? '');
-		}
-		else if (description && this.titleContainer) {
+		} else if (description && this.titleContainer) {
 			this.titleDescriptionContainer = after(this.titleContainer, $('span.description', {}, description));
-			this.titleDescriptionContainerHover = this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), this.titleDescriptionContainer, description));
+			this.titleDescriptionContainerHover = this._register(
+				this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), this.titleDescriptionContainer, description)
+			);
 		}
 	}
 
@@ -710,12 +798,21 @@ export abstract class ViewPane extends Pane implements IView {
 
 		if (this.progressIndicator === undefined) {
 			const that = this;
-			this.progressIndicator = this._register(new ScopedProgressIndicator(assertReturnsDefined(this.progressBar), this._register(new class extends AbstractProgressScope {
-				constructor() {
-					super(that.id, that.isBodyVisible());
-					this._register(that.onDidChangeBodyVisibility(isVisible => isVisible ? this.onScopeOpened(that.id) : this.onScopeClosed(that.id)));
-				}
-			}())));
+			this.progressIndicator = this._register(
+				new ScopedProgressIndicator(
+					assertReturnsDefined(this.progressBar),
+					this._register(
+						new (class extends AbstractProgressScope {
+							constructor() {
+								super(that.id, that.isBodyVisible());
+								this._register(
+									that.onDidChangeBodyVisibility(isVisible => (isVisible ? this.onScopeOpened(that.id) : this.onScopeClosed(that.id)))
+								);
+							}
+						})()
+					)
+				)
+			);
 		}
 		return this.progressIndicator;
 	}
@@ -766,17 +863,23 @@ export abstract class ViewPane extends Pane implements IView {
 	createActionViewItem(action: IAction, options?: IDropdownMenuActionViewItemOptions): IActionViewItem | undefined {
 		if (action.id === VIEWPANE_FILTER_ACTION.id) {
 			const that = this;
-			return new class extends BaseActionViewItem {
-				constructor() { super(null, action); }
-				override setFocusable(): void { /* noop input elements are focusable by default */ }
-				override get trapsArrowNavigation(): boolean { return true; }
+			return new (class extends BaseActionViewItem {
+				constructor() {
+					super(null, action);
+				}
+				override setFocusable(): void {
+					/* noop input elements are focusable by default */
+				}
+				override get trapsArrowNavigation(): boolean {
+					return true;
+				}
 				override render(container: HTMLElement): void {
 					container.classList.add('viewpane-filter-container');
 					const filter = that.getFilterWidget()!;
 					append(container, filter.element);
 					filter.relayout();
 				}
-			};
+			})();
 		}
 		return createActionViewItem(this.instantiationService, action, { ...options, ...{ menuAsChild: action instanceof SubmenuItemAction } });
 	}
@@ -798,7 +901,7 @@ export abstract class ViewPane extends Pane implements IView {
 		const expanded = !this.headerVisible || this.isExpanded();
 		const headerHeight = this.minimumSize - (expanded ? this.minimumBodySize : 0);
 		const bodyHeight = this.getOptimalBodyHeight();
-		return expanded ? bodyHeight === undefined ? undefined : headerHeight + bodyHeight : headerHeight;
+		return expanded ? (bodyHeight === undefined ? undefined : headerHeight + bodyHeight) : headerHeight;
 	}
 
 	protected getOptimalBodyHeight(): number | undefined {
@@ -823,7 +926,6 @@ export abstract class ViewPane extends Pane implements IView {
 }
 
 export abstract class FilterViewPane extends ViewPane {
-
 	readonly filterWidget: FilterWidget;
 	private dimension: Dimension | undefined;
 	protected filterContainer: HTMLElement | undefined;
@@ -841,8 +943,22 @@ export abstract class FilterViewPane extends ViewPane {
 		@IHoverService hoverService: IHoverService,
 		accessibleViewService?: IAccessibleViewInformationService
 	) {
-		super(options, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService, accessibleViewService);
-		const childInstantiationService = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, this.scopedContextKeyService])));
+		super(
+			options,
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService,
+			accessibleViewService
+		);
+		const childInstantiationService = this._register(
+			instantiationService.createChild(new ServiceCollection([IContextKeyService, this.scopedContextKeyService]))
+		);
 		this.filterWidget = this._register(childInstantiationService.createInstance(FilterWidget, options.filterOptions));
 		this._register(this.filterWidget.onDidAcceptFilterText(() => this.focusBodyContent()));
 	}

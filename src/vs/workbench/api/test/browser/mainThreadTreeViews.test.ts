@@ -17,7 +17,18 @@ import { NullTelemetryService } from '../../../../platform/telemetry/common/tele
 import { MainThreadTreeViews } from '../../browser/mainThreadTreeViews.js';
 import { DataTransferDTO, ExtHostTreeViewsShape, TreeChildrenGroupDto } from '../../common/extHost.protocol.js';
 import { CustomTreeView, CustomTreeViewDragAndDrop } from '../../../browser/parts/views/treeView.js';
-import { Extensions, ITreeItem, ITreeView, ITreeViewDescriptor, IViewContainersRegistry, IViewDescriptorService, IViewsRegistry, TreeItemCollapsibleState, ViewContainer, ViewContainerLocation } from '../../../common/views.js';
+import {
+	Extensions,
+	ITreeItem,
+	ITreeView,
+	ITreeViewDescriptor,
+	IViewContainersRegistry,
+	IViewDescriptorService,
+	IViewsRegistry,
+	TreeItemCollapsibleState,
+	ViewContainer,
+	ViewContainerLocation
+} from '../../../common/views.js';
 import { IExtHostContext } from '../../../services/extensions/common/extHostCustomers.js';
 import { ExtensionHostKind } from '../../../services/extensions/common/extensionHostKind.js';
 import { ViewDescriptorService } from '../../../services/views/browser/viewDescriptorService.js';
@@ -43,7 +54,9 @@ suite('MainThreadHostTreeView', function () {
 	class MockExtHostTreeViewsShape extends mock<ExtHostTreeViewsShape>() {
 		readonly releasedDragOperations: string[] = [];
 		readonly dragTokens: CancellationToken[] = [];
-		children: TreeChildrenGroupDto[] = [[0, <CustomTreeItem>{ handle: 'testItem1', collapsibleState: TreeItemCollapsibleState.Expanded, customProp: customValue }]];
+		children: TreeChildrenGroupDto[] = [
+			[0, <CustomTreeItem>{ handle: 'testItem1', collapsibleState: TreeItemCollapsibleState.Expanded, customProp: customValue }]
+		];
 
 		override async $handleDrag(_treeViewId: string, _handles: string[], _uuid: string, token: CancellationToken): Promise<DataTransferDTO | undefined> {
 			this.dragTokens.push(token);
@@ -61,7 +74,7 @@ suite('MainThreadHostTreeView', function () {
 			return false;
 		}
 
-		override $setVisible(): void { }
+		override $setVisible(): void {}
 	}
 
 	class RecordingNotificationService extends TestNotificationService {
@@ -92,32 +105,55 @@ suite('MainThreadHostTreeView', function () {
 		instantiationService.stub(ITreeViewsDnDService, dragService);
 		const viewDescriptorService = disposables.add(instantiationService.createInstance(ViewDescriptorService));
 		instantiationService.stub(IViewDescriptorService, viewDescriptorService);
-		// eslint-disable-next-line local/code-no-any-casts
-		container = Registry.as<IViewContainersRegistry>(Extensions.ViewContainersRegistry).registerViewContainer({ id: 'testContainer', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.Sidebar);
+		container = Registry.as<IViewContainersRegistry>(Extensions.ViewContainersRegistry).registerViewContainer(
+			// eslint-disable-next-line local/code-no-any-casts
+			{ id: 'testContainer', title: nls.localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+			ViewContainerLocation.Sidebar
+		);
 		const viewDescriptor: ITreeViewDescriptor = {
 			id: testTreeViewId,
 			ctorDescriptor: null!,
 			name: nls.localize2('Test View 1', 'Test View 1'),
-			treeView: disposables.add(instantiationService.createInstance(CustomTreeView, 'testTree', 'Test Title', 'extension.id')),
+			treeView: disposables.add(instantiationService.createInstance(CustomTreeView, 'testTree', 'Test Title', 'extension.id'))
 		};
 		ViewsRegistry.registerViews([viewDescriptor], container);
 
 		const testExtensionService = new TestExtensionService();
 		extHostTreeViewsShape = new MockExtHostTreeViewsShape();
 		notificationService = new RecordingNotificationService();
-		mainThreadTreeViews = disposables.add(new MainThreadTreeViews(
-			new class implements IExtHostContext {
-				remoteAuthority = '';
-				extensionHostKind = ExtensionHostKind.LocalProcess;
-				dispose() { }
-				assertRegistered() { }
-				set(v: any): any { return null; }
-				getProxy(): any {
-					return extHostTreeViewsShape;
-				}
-				drain(): any { return null; }
-			}, new TestViewsService(), notificationService, testExtensionService, new NullLogService(), NullTelemetryService));
-		mainThreadTreeViews.$registerTreeViewDataProvider(testTreeViewId, { showCollapseAll: false, canSelectMany: false, dropMimeTypes: [], dragMimeTypes: [], hasHandleDrag: true, hasHandleDrop: false, manuallyManageCheckboxes: false });
+		mainThreadTreeViews = disposables.add(
+			new MainThreadTreeViews(
+				new (class implements IExtHostContext {
+					remoteAuthority = '';
+					extensionHostKind = ExtensionHostKind.LocalProcess;
+					dispose() {}
+					assertRegistered() {}
+					set(v: any): any {
+						return null;
+					}
+					getProxy(): any {
+						return extHostTreeViewsShape;
+					}
+					drain(): any {
+						return null;
+					}
+				})(),
+				new TestViewsService(),
+				notificationService,
+				testExtensionService,
+				new NullLogService(),
+				NullTelemetryService
+			)
+		);
+		mainThreadTreeViews.$registerTreeViewDataProvider(testTreeViewId, {
+			showCollapseAll: false,
+			canSelectMany: false,
+			dropMimeTypes: [],
+			dragMimeTypes: [],
+			hasHandleDrag: true,
+			hasHandleDrop: false,
+			manuallyManageCheckboxes: false
+		});
 		await testExtensionService.whenInstalledExtensionsRegistered();
 	});
 
@@ -137,10 +173,13 @@ suite('MainThreadHostTreeView', function () {
 		];
 		const parents = ['parent1', 'parent2', 'parent3'].map(handle => ({ handle, collapsibleState: TreeItemCollapsibleState.Expanded }));
 		const children = await treeView.dataProvider?.getChildrenBatch?.(parents);
-		assert.deepStrictEqual({
-			children: children?.map(group => group.map(child => child.handle)),
-			notifications: notificationService.notifications.map(notification => notification.message)
-		}, { children: [['child1'], [], ['child3']], notifications: ['Expected failure'] });
+		assert.deepStrictEqual(
+			{
+				children: children?.map(group => group.map(child => child.handle)),
+				notifications: notificationService.notifications.map(notification => notification.message)
+			},
+			{ children: [['child1'], [], ['child3']], notifications: ['Expected failure'] }
+		);
 	});
 
 	test('forwards canceled drag release to the extension host', () => {
@@ -155,7 +194,10 @@ suite('MainThreadHostTreeView', function () {
 			treeView.setVisibility(false);
 			const drag: CustomTreeViewDragAndDrop = Reflect.get(treeView, 'treeViewDnd');
 			const operations: Map<string, Promise<VSDataTransfer | undefined>> = Reflect.get(dragService, '_dragOperations');
-			drag.onDragStart(new ElementsDragAndDropData([{ handle: 'testItem1', collapsibleState: TreeItemCollapsibleState.None }]), new DragEvent('dragstart', { dataTransfer: new DataTransfer() }));
+			drag.onDragStart(
+				new ElementsDragAndDropData([{ handle: 'testItem1', collapsibleState: TreeItemCollapsibleState.None }]),
+				new DragEvent('dragstart', { dataTransfer: new DataTransfer() })
+			);
 			const uuid = [...operations.keys()][0];
 			assert.strictEqual(operations.size, 1);
 			await Promise.all(operations.values());
@@ -180,7 +222,7 @@ suite('MainThreadHostTreeView', function () {
 		const testTreeViewIdWithDrag = 'testTreeViewWithDrag';
 
 		// Create a mock that returns URI list data
-		const mockExtHostWithDrag = new class extends mock<ExtHostTreeViewsShape>() {
+		const mockExtHostWithDrag = new (class extends mock<ExtHostTreeViewsShape>() {
 			override async $getChildren(treeViewId: string, treeItemHandle?: string[]): Promise<(number | ITreeItem)[][]> {
 				return [[0, { handle: 'item1', collapsibleState: TreeItemCollapsibleState.None }]];
 			}
@@ -189,50 +231,68 @@ suite('MainThreadHostTreeView', function () {
 				return false;
 			}
 
-			override $setVisible(): void { }
+			override $setVisible(): void {}
 
-			override async $handleDrag(_sourceViewId: string, _sourceTreeItemHandles: string[], _operationUuid: string, _token: CancellationToken): Promise<DataTransferDTO | undefined> {
+			override async $handleDrag(
+				_sourceViewId: string,
+				_sourceTreeItemHandles: string[],
+				_operationUuid: string,
+				_token: CancellationToken
+			): Promise<DataTransferDTO | undefined> {
 				// Return a DataTransferDTO with text/uri-list containing uriListData
 				// This simulates what the extension host sends after URI transformation
 				return {
 					items: [
-						[Mimes.uriList, {
-							id: 'test-id',
-							// This is the original (untransformed) string - should NOT be used
-							asString: 'file:///original/untransformed/path.txt',
-							fileData: undefined,
-							// This is the transformed URI data - should be used
-							uriListData: [
-								{ scheme: 'file', authority: '', path: '/transformed/correct/path.txt', query: '', fragment: '' }
-							]
-						}]
+						[
+							Mimes.uriList,
+							{
+								id: 'test-id',
+								// This is the original (untransformed) string - should NOT be used
+								asString: 'file:///original/untransformed/path.txt',
+								fileData: undefined,
+								// This is the transformed URI data - should be used
+								uriListData: [{ scheme: 'file', authority: '', path: '/transformed/correct/path.txt', query: '', fragment: '' }]
+							}
+						]
 					]
 				};
 			}
-		}();
+		})();
 
 		// Register a view with drag support
 		const viewDescriptorWithDrag: ITreeViewDescriptor = {
 			id: testTreeViewIdWithDrag,
 			ctorDescriptor: null!,
 			name: nls.localize2('Test View 2', 'Test View 2'),
-			treeView: disposables.add(instantiationService.createInstance(CustomTreeView, 'testTree2', 'Test Title 2', 'extension.id')),
+			treeView: disposables.add(instantiationService.createInstance(CustomTreeView, 'testTree2', 'Test Title 2', 'extension.id'))
 		};
 		ViewsRegistry.registerViews([viewDescriptorWithDrag], container);
 
 		const dragTestExtensionService = new TestExtensionService();
-		const dragTestMainThreadTreeViews = disposables.add(new MainThreadTreeViews(
-			new class implements IExtHostContext {
-				remoteAuthority = '';
-				extensionHostKind = ExtensionHostKind.LocalProcess;
-				dispose() { }
-				assertRegistered() { }
-				set(v: any): any { return null; }
-				getProxy(): any {
-					return mockExtHostWithDrag;
-				}
-				drain(): any { return null; }
-			}, new TestViewsService(), new TestNotificationService(), dragTestExtensionService, new NullLogService(), NullTelemetryService));
+		const dragTestMainThreadTreeViews = disposables.add(
+			new MainThreadTreeViews(
+				new (class implements IExtHostContext {
+					remoteAuthority = '';
+					extensionHostKind = ExtensionHostKind.LocalProcess;
+					dispose() {}
+					assertRegistered() {}
+					set(v: any): any {
+						return null;
+					}
+					getProxy(): any {
+						return mockExtHostWithDrag;
+					}
+					drain(): any {
+						return null;
+					}
+				})(),
+				new TestViewsService(),
+				new TestNotificationService(),
+				dragTestExtensionService,
+				new NullLogService(),
+				NullTelemetryService
+			)
+		);
 		dragTestMainThreadTreeViews.$registerTreeViewDataProvider(testTreeViewIdWithDrag, {
 			showCollapseAll: false,
 			canSelectMany: false,
@@ -259,8 +319,9 @@ suite('MainThreadHostTreeView', function () {
 
 		const uriListValue = await uriListItem.asString();
 		// The value should be the transformed URI, not the original untransformed one
-		assert.strictEqual(uriListValue, URI.from({ scheme: 'file', authority: '', path: '/transformed/correct/path.txt', query: '', fragment: '' }).toString());
+		assert.strictEqual(
+			uriListValue,
+			URI.from({ scheme: 'file', authority: '', path: '/transformed/correct/path.txt', query: '', fragment: '' }).toString()
+		);
 	});
-
-
 });

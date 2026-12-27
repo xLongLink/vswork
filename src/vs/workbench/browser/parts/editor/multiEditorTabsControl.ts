@@ -6,7 +6,19 @@
 import './media/multieditortabscontrol.css';
 import { isLinux, isMacintosh, isWindows } from '../../../../base/common/platform.js';
 import { shorten } from '../../../../base/common/labels.js';
-import { EditorResourceAccessor, Verbosity, IEditorPartOptions, SideBySideEditor, DEFAULT_EDITOR_ASSOCIATION, EditorInputCapabilities, IUntypedEditorInput, preventEditorClose, EditorCloseMethod, EditorsOrder, IToolbarActions } from '../../../common/editor.js';
+import {
+	EditorResourceAccessor,
+	Verbosity,
+	IEditorPartOptions,
+	SideBySideEditor,
+	DEFAULT_EDITOR_ASSOCIATION,
+	EditorInputCapabilities,
+	IUntypedEditorInput,
+	preventEditorClose,
+	EditorCloseMethod,
+	EditorsOrder,
+	IToolbarActions
+} from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { computeEditorAriaLabel } from '../../editor.js';
 import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
@@ -28,15 +40,66 @@ import { ScrollableElement } from '../../../../base/browser/ui/scrollbar/scrolla
 import { ScrollbarVisibility } from '../../../../base/common/scrollable.js';
 import { getOrSet } from '../../../../base/common/map.js';
 import { IThemeService, registerThemingParticipant } from '../../../../platform/theme/common/themeService.js';
-import { TAB_INACTIVE_BACKGROUND, TAB_ACTIVE_BACKGROUND, TAB_BORDER, EDITOR_DRAG_AND_DROP_BACKGROUND, TAB_UNFOCUSED_ACTIVE_BACKGROUND, TAB_UNFOCUSED_ACTIVE_BORDER, TAB_ACTIVE_BORDER, TAB_HOVER_BACKGROUND, TAB_HOVER_BORDER, TAB_UNFOCUSED_HOVER_BACKGROUND, TAB_UNFOCUSED_HOVER_BORDER, EDITOR_GROUP_HEADER_TABS_BACKGROUND, WORKBENCH_BACKGROUND, TAB_ACTIVE_BORDER_TOP, TAB_UNFOCUSED_ACTIVE_BORDER_TOP, TAB_ACTIVE_MODIFIED_BORDER, TAB_INACTIVE_MODIFIED_BORDER, TAB_UNFOCUSED_ACTIVE_MODIFIED_BORDER, TAB_UNFOCUSED_INACTIVE_MODIFIED_BORDER, TAB_UNFOCUSED_INACTIVE_BACKGROUND, TAB_HOVER_FOREGROUND, TAB_UNFOCUSED_HOVER_FOREGROUND, EDITOR_GROUP_HEADER_TABS_BORDER, TAB_LAST_PINNED_BORDER, TAB_SELECTED_BORDER_TOP } from '../../../common/theme.js';
+import {
+	TAB_INACTIVE_BACKGROUND,
+	TAB_ACTIVE_BACKGROUND,
+	TAB_BORDER,
+	EDITOR_DRAG_AND_DROP_BACKGROUND,
+	TAB_UNFOCUSED_ACTIVE_BACKGROUND,
+	TAB_UNFOCUSED_ACTIVE_BORDER,
+	TAB_ACTIVE_BORDER,
+	TAB_HOVER_BACKGROUND,
+	TAB_HOVER_BORDER,
+	TAB_UNFOCUSED_HOVER_BACKGROUND,
+	TAB_UNFOCUSED_HOVER_BORDER,
+	EDITOR_GROUP_HEADER_TABS_BACKGROUND,
+	WORKBENCH_BACKGROUND,
+	TAB_ACTIVE_BORDER_TOP,
+	TAB_UNFOCUSED_ACTIVE_BORDER_TOP,
+	TAB_ACTIVE_MODIFIED_BORDER,
+	TAB_INACTIVE_MODIFIED_BORDER,
+	TAB_UNFOCUSED_ACTIVE_MODIFIED_BORDER,
+	TAB_UNFOCUSED_INACTIVE_MODIFIED_BORDER,
+	TAB_UNFOCUSED_INACTIVE_BACKGROUND,
+	TAB_HOVER_FOREGROUND,
+	TAB_UNFOCUSED_HOVER_FOREGROUND,
+	EDITOR_GROUP_HEADER_TABS_BORDER,
+	TAB_LAST_PINNED_BORDER,
+	TAB_SELECTED_BORDER_TOP
+} from '../../../common/theme.js';
 import { activeContrastBorder, contrastBorder, editorBackground } from '../../../../platform/theme/common/colorRegistry.js';
 import { ResourcesDropHandler, DraggedEditorIdentifier, DraggedEditorGroupIdentifier, extractTreeDropData, isWindowDraggedOver } from '../../dnd.js';
 import { Color } from '../../../../base/common/color.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { MergeGroupMode, IMergeGroupOptions } from '../../../services/editor/common/editorGroupsService.js';
-import { addDisposableListener, EventType, EventHelper, Dimension, scheduleAtNextAnimationFrame, findParentWithClass, clearNode, DragAndDropObserver, isMouseEvent, getWindow, ModifierKeyEmitter, $, isHTMLElement, getTotalWidth, getContentWidth } from '../../../../base/browser/dom.js';
+import {
+	addDisposableListener,
+	EventType,
+	EventHelper,
+	Dimension,
+	scheduleAtNextAnimationFrame,
+	findParentWithClass,
+	clearNode,
+	DragAndDropObserver,
+	isMouseEvent,
+	getWindow,
+	ModifierKeyEmitter,
+	$,
+	isHTMLElement,
+	getTotalWidth,
+	getContentWidth
+} from '../../../../base/browser/dom.js';
 import { localize } from '../../../../nls.js';
-import { CONNECTED_EDITOR_TABS_SELECTOR, IEditorGroupMenuIds, IEditorGroupsView, EditorServiceImpl, IEditorGroupView, IInternalEditorOpenOptions, IEditorPartsView, prepareMoveCopyEditors } from './editor.js';
+import {
+	CONNECTED_EDITOR_TABS_SELECTOR,
+	IEditorGroupMenuIds,
+	IEditorGroupsView,
+	EditorServiceImpl,
+	IEditorGroupView,
+	IInternalEditorOpenOptions,
+	IEditorPartsView,
+	prepareMoveCopyEditors
+} from './editor.js';
 import { PART_GRID_TOP_STRIP_CLASS } from './partGridClass.js';
 import { CloseEditorTabAction, CloseOtherEditorTabsInGroupAction, UnpinEditorAction } from './editorActions.js';
 import { assertReturnsAllDefined, assertReturnsDefined } from '../../../../base/common/types.js';
@@ -75,7 +138,6 @@ interface IEditorInputLabel {
 }
 
 interface IMultiEditorTabsControlLayoutOptions {
-
 	/**
 	 * Whether to force revealing the active tab, even when
 	 * the dimensions have not changed. This can be the case
@@ -85,7 +147,6 @@ interface IMultiEditorTabsControlLayoutOptions {
 }
 
 interface IScheduledMultiEditorTabsControlLayout extends IDisposable {
-
 	/**
 	 * Associated options with the layout call.
 	 */
@@ -93,7 +154,6 @@ interface IScheduledMultiEditorTabsControlLayout extends IDisposable {
 }
 
 export class MultiEditorTabsControl extends EditorTabsControl {
-
 	private static readonly SCROLLBAR_SIZES = {
 		default: 3 as const,
 		large: 10 as const
@@ -135,9 +195,19 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	private tabSizingFixedDisposables: DisposableStore | undefined;
 	private connectedTabBounds: IConnectedTabBounds | undefined;
 
-	private readonly closeEditorAction = this._register(this.instantiationService.createInstance(CloseEditorTabAction, CloseEditorTabAction.ID, CloseEditorTabAction.LABEL));
-	private readonly unpinEditorAction = this._register(this.instantiationService.createInstance(UnpinEditorAction, UnpinEditorAction.ID, UnpinEditorAction.LABEL));
-	private readonly closeOtherEditorTabsInGroupAction = this._register(this.instantiationService.createInstance(CloseOtherEditorTabsInGroupAction, CloseOtherEditorTabsInGroupAction.ID, CloseOtherEditorTabsInGroupAction.LABEL));
+	private readonly closeEditorAction = this._register(
+		this.instantiationService.createInstance(CloseEditorTabAction, CloseEditorTabAction.ID, CloseEditorTabAction.LABEL)
+	);
+	private readonly unpinEditorAction = this._register(
+		this.instantiationService.createInstance(UnpinEditorAction, UnpinEditorAction.ID, UnpinEditorAction.LABEL)
+	);
+	private readonly closeOtherEditorTabsInGroupAction = this._register(
+		this.instantiationService.createInstance(
+			CloseOtherEditorTabsInGroupAction,
+			CloseOtherEditorTabsInGroupAction.ID,
+			CloseOtherEditorTabsInGroupAction.LABEL
+		)
+	);
 
 	// Alt-hold alternative to a tab's close action (JetBrains-style), applied only
 	// to the currently hovered tab; see updateTabActionForHoveredTab().
@@ -186,14 +256,34 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		@IEditorResolverService editorResolverService: IEditorResolverService,
 		@IHostService hostService: IHostService,
 		@IMenuService menuService: IMenuService,
-		@IModelService modelService: IModelService,
+		@IModelService modelService: IModelService
 	) {
-		super(parent, editorPartsView, groupsView, groupView, tabsModel, menuIds, breadcrumbsInHeader, useModernUITabs, contextMenuService, instantiationService, contextKeyService, keybindingService, notificationService, quickInputService, themeService, editorResolverService, hostService, menuService, modelService);
+		super(
+			parent,
+			editorPartsView,
+			groupsView,
+			groupView,
+			tabsModel,
+			menuIds,
+			breadcrumbsInHeader,
+			useModernUITabs,
+			contextMenuService,
+			instantiationService,
+			contextKeyService,
+			keybindingService,
+			notificationService,
+			quickInputService,
+			themeService,
+			editorResolverService,
+			hostService,
+			menuService,
+			modelService
+		);
 
 		// Resolve the correct path library for the OS we are on
 		// If we are connected to remote, this accounts for the
 		// remote OS.
-		(async () => this.path = await this.pathService.path)();
+		(async () => (this.path = await this.pathService.path))();
 
 		// React to decorations changing for our resource labels
 		this._register(this.tabResourceLabels.onDidChangeDecorations(() => this.doHandleDecorationsChange()));
@@ -206,12 +296,14 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		// to another application) because the matching `keyup` is never received. Give
 		// up on the swap entirely in that case so that a tab that is still hovered does
 		// not silently keep the "Close Others" action (https://github.com/microsoft/vscode/issues/331979)
-		this._register(hostService.onDidChangeFocus(hasFocus => {
-			if (!hasFocus) {
-				this.setAltPressed(false);
-				this.setHoveredTab(undefined);
-			}
-		}));
+		this._register(
+			hostService.onDidChangeFocus(hasFocus => {
+				if (!hasFocus) {
+					this.setAltPressed(false);
+					this.setHoveredTab(undefined);
+				}
+			})
+		);
 	}
 
 	// Tracks whether Alt is currently held to swap a tab's close action (see
@@ -239,7 +331,9 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	private redrawTabActionAtIndex(tabIndex: number): void {
 		const editor = this.tabsModel.getEditorByIndex(tabIndex);
 		if (editor) {
-			this.doWithTab(tabIndex, editor, (editor, tabIndex, tabContainer, tabLabelWidget, tabLabel, tabActionBar) => this.redrawTabAction(editor, tabIndex, tabContainer, tabActionBar));
+			this.doWithTab(tabIndex, editor, (editor, tabIndex, tabContainer, tabLabelWidget, tabLabel, tabActionBar) =>
+				this.redrawTabAction(editor, tabIndex, tabContainer, tabActionBar)
+			);
 		}
 	}
 
@@ -344,20 +438,24 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private createTabsScrollbar(scrollable: HTMLElement): ScrollableElement {
-		const tabsScrollbar = this._register(new ScrollableElement(scrollable, {
-			horizontal: this.getTabsScrollbarVisibility(),
-			horizontalScrollbarSize: this.getTabsScrollbarSizing(),
-			vertical: ScrollbarVisibility.Hidden,
-			scrollYToX: true,
-			useShadows: false
-		}));
+		const tabsScrollbar = this._register(
+			new ScrollableElement(scrollable, {
+				horizontal: this.getTabsScrollbarVisibility(),
+				horizontalScrollbarSize: this.getTabsScrollbarSizing(),
+				vertical: ScrollbarVisibility.Hidden,
+				scrollYToX: true,
+				useShadows: false
+			})
+		);
 
-		this._register(tabsScrollbar.onScroll(e => {
-			if (e.scrollLeftChanged) {
-				scrollable.scrollLeft = e.scrollLeft;
-				this.updateConnectedTabClipping(e.scrollLeft);
-			}
-		}));
+		this._register(
+			tabsScrollbar.onScroll(e => {
+				if (e.scrollLeftChanged) {
+					scrollable.scrollLeft = e.scrollLeft;
+					this.updateConnectedTabClipping(e.scrollLeft);
+				}
+			})
+		);
 
 		return tabsScrollbar;
 	}
@@ -389,13 +487,17 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 			// tabs so that you can quickly close them via mouse click. For that
 			// we track mouse movements over the tabs container.
 
-			tabSizingFixedDisposables.add(addDisposableListener(tabsContainer, EventType.MOUSE_ENTER, () => {
-				this.isMouseOverTabs = true;
-			}));
-			tabSizingFixedDisposables.add(addDisposableListener(tabsContainer, EventType.MOUSE_LEAVE, () => {
-				this.isMouseOverTabs = false;
-				this.updateTabsFixedWidth(false);
-			}));
+			tabSizingFixedDisposables.add(
+				addDisposableListener(tabsContainer, EventType.MOUSE_ENTER, () => {
+					this.isMouseOverTabs = true;
+				})
+			);
+			tabSizingFixedDisposables.add(
+				addDisposableListener(tabsContainer, EventType.MOUSE_LEAVE, () => {
+					this.isMouseOverTabs = false;
+					this.updateTabsFixedWidth(false);
+				})
+			);
 		} else if (fromEvent) {
 			tabsContainer.style.removeProperty('--tab-sizing-fixed-min-width');
 			tabsContainer.style.removeProperty('--tab-sizing-fixed-max-width');
@@ -424,200 +526,225 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
 	private getTabsScrollbarVisibility(): ScrollbarVisibility {
 		switch (this.groupsView.partOptions.titleScrollbarVisibility) {
-			case 'visible': return ScrollbarVisibility.Visible;
-			case 'hidden': return ScrollbarVisibility.Hidden;
-			default: return ScrollbarVisibility.Auto;
+			case 'visible':
+				return ScrollbarVisibility.Visible;
+			case 'hidden':
+				return ScrollbarVisibility.Hidden;
+			default:
+				return ScrollbarVisibility.Auto;
 		}
 	}
 
 	private registerTabsContainerListeners(tabsContainer: HTMLElement, tabsScrollbar: ScrollableElement): void {
-
 		// Forward scrolling inside the container to our custom scrollbar
-		this._register(addDisposableListener(tabsContainer, EventType.SCROLL, () => {
-			if (tabsContainer.classList.contains('scroll')) {
-				tabsScrollbar.setScrollPosition({
-					scrollLeft: tabsContainer.scrollLeft // during DND the container gets scrolled so we need to update the custom scrollbar
-				});
-				this.updateConnectedTabClipping(tabsContainer.scrollLeft);
-			}
-		}));
+		this._register(
+			addDisposableListener(tabsContainer, EventType.SCROLL, () => {
+				if (tabsContainer.classList.contains('scroll')) {
+					tabsScrollbar.setScrollPosition({
+						scrollLeft: tabsContainer.scrollLeft // during DND the container gets scrolled so we need to update the custom scrollbar
+					});
+					this.updateConnectedTabClipping(tabsContainer.scrollLeft);
+				}
+			})
+		);
 
 		// New file when double-clicking on tabs container (but not tabs)
 		for (const eventType of [TouchEventType.Tap, EventType.DBLCLICK]) {
-			this._register(addDisposableListener(tabsContainer, eventType, (e: MouseEvent | GestureEvent) => {
-				if (eventType === EventType.DBLCLICK) {
-					if (e.target !== tabsContainer) {
-						return; // ignore if target is not tabs container
-					}
-				} else {
-					if ((<GestureEvent>e).tapCount !== 2) {
-						return; // ignore single taps
+			this._register(
+				addDisposableListener(tabsContainer, eventType, (e: MouseEvent | GestureEvent) => {
+					if (eventType === EventType.DBLCLICK) {
+						if (e.target !== tabsContainer) {
+							return; // ignore if target is not tabs container
+						}
+					} else {
+						if ((<GestureEvent>e).tapCount !== 2) {
+							return; // ignore single taps
+						}
+
+						if ((<GestureEvent>e).initialTarget !== tabsContainer) {
+							return; // ignore if target is not tabs container
+						}
 					}
 
-					if ((<GestureEvent>e).initialTarget !== tabsContainer) {
-						return; // ignore if target is not tabs container
-					}
-				}
+					EventHelper.stop(e);
 
-				EventHelper.stop(e);
-
-				this.editorService.openEditor({
-					resource: undefined,
-					untitledOrigin: 'tabBarDoubleClick',
-					options: {
-						pinned: true,
-						index: this.groupView.count, // always at the end
-						override: DEFAULT_EDITOR_ASSOCIATION.id
-					}
-				}, this.groupView.id);
-			}));
+					this.editorService.openEditor(
+						{
+							resource: undefined,
+							untitledOrigin: 'tabBarDoubleClick',
+							options: {
+								pinned: true,
+								index: this.groupView.count, // always at the end
+								override: DEFAULT_EDITOR_ASSOCIATION.id
+							}
+						},
+						this.groupView.id
+					);
+				})
+			);
 		}
 
 		// Prevent auto-scrolling (https://github.com/microsoft/vscode/issues/16690)
-		this._register(addDisposableListener(tabsContainer, EventType.MOUSE_DOWN, e => {
-			if (e.button === 1) {
-				e.preventDefault();
-			}
-		}));
+		this._register(
+			addDisposableListener(tabsContainer, EventType.MOUSE_DOWN, e => {
+				if (e.button === 1) {
+					e.preventDefault();
+				}
+			})
+		);
 
 		// Clear the hovered tab once the mouse leaves the tabs container entirely
-		this._register(addDisposableListener(tabsContainer, EventType.MOUSE_LEAVE, () => {
-			this.setHoveredTab(undefined);
-		}));
+		this._register(
+			addDisposableListener(tabsContainer, EventType.MOUSE_LEAVE, () => {
+				this.setHoveredTab(undefined);
+			})
+		);
 
 		// Re-validate the Alt state from mouse events over the tabs: the `keyup` for
 		// Alt may have been missed while another application had focus, in which case
 		// the tab action would otherwise remain swapped to "Close Others". Listen in
 		// the capture phase because the tab action stops the mouse down event.
 		for (const eventType of [EventType.MOUSE_MOVE, EventType.MOUSE_DOWN]) {
-			this._register(addDisposableListener(tabsContainer, eventType, (e: MouseEvent) => {
-				this.setAltPressed(e.altKey);
-			}, true));
+			this._register(
+				addDisposableListener(
+					tabsContainer,
+					eventType,
+					(e: MouseEvent) => {
+						this.setAltPressed(e.altKey);
+					},
+					true
+				)
+			);
 		}
 
 		// Prevent auto-pasting (https://github.com/microsoft/vscode/issues/201696)
 		if (isLinux) {
-			this._register(addDisposableListener(tabsContainer, EventType.MOUSE_UP, e => {
-				if (e.button === 1) {
-					e.preventDefault();
-				}
-			}));
+			this._register(
+				addDisposableListener(tabsContainer, EventType.MOUSE_UP, e => {
+					if (e.button === 1) {
+						e.preventDefault();
+					}
+				})
+			);
 		}
 
 		// Drag & Drop support
 		let lastDragEvent: DragEvent | undefined = undefined;
 		let isNewWindowOperation = false;
-		this._register(new DragAndDropObserver(tabsContainer, {
-			onDragStart: e => {
-				isNewWindowOperation = this.onGroupDragStart(e, tabsContainer);
-			},
+		this._register(
+			new DragAndDropObserver(tabsContainer, {
+				onDragStart: e => {
+					isNewWindowOperation = this.onGroupDragStart(e, tabsContainer);
+				},
 
-			onDrag: e => {
-				lastDragEvent = e;
-			},
+				onDrag: e => {
+					lastDragEvent = e;
+				},
 
-			onDragEnter: e => {
+				onDragEnter: e => {
+					// Always enable support to scroll while dragging
+					tabsContainer.classList.add('scroll');
 
-				// Always enable support to scroll while dragging
-				tabsContainer.classList.add('scroll');
-
-				// Return if the target is not on the tabs container
-				if (!this.isDropAfterLastTabTarget(e, tabsContainer)) {
-					return;
-				}
-
-				// Return if transfer is unsupported
-				if (!this.isSupportedDropTransfer(e)) {
-					if (e.dataTransfer) {
-						e.dataTransfer.dropEffect = 'none';
+					// Return if the target is not on the tabs container
+					if (!this.isDropAfterLastTabTarget(e, tabsContainer)) {
+						return;
 					}
 
-					return;
-				}
+					// Return if transfer is unsupported
+					if (!this.isSupportedDropTransfer(e)) {
+						if (e.dataTransfer) {
+							e.dataTransfer.dropEffect = 'none';
+						}
 
-				// Update the dropEffect to "copy" if there is no local data to be dragged because
-				// in that case we can only copy the data into and not move it from its source
-				if (!this.editorTransfer.hasData(DraggedEditorIdentifier.prototype)) {
-					if (e.dataTransfer) {
-						e.dataTransfer.dropEffect = 'copy';
+						return;
+					}
+
+					// Update the dropEffect to "copy" if there is no local data to be dragged because
+					// in that case we can only copy the data into and not move it from its source
+					if (!this.editorTransfer.hasData(DraggedEditorIdentifier.prototype)) {
+						if (e.dataTransfer) {
+							e.dataTransfer.dropEffect = 'copy';
+						}
+					}
+
+					this.updateDropFeedback(tabsContainer, true, e);
+				},
+
+				onDragLeave: e => {
+					this.updateDropFeedback(tabsContainer, false, e);
+					tabsContainer.classList.remove('scroll');
+				},
+
+				onDragEnd: e => {
+					this.updateDropFeedback(tabsContainer, false, e);
+					tabsContainer.classList.remove('scroll');
+
+					this.onGroupDragEnd(e, lastDragEvent, tabsContainer, isNewWindowOperation);
+				},
+
+				onDrop: e => {
+					this.updateDropFeedback(tabsContainer, false, e);
+					tabsContainer.classList.remove('scroll');
+
+					if (this.isDropAfterLastTabTarget(e, tabsContainer)) {
+						const isGroupTransfer = this.groupTransfer.hasData(DraggedEditorGroupIdentifier.prototype);
+						this.onDrop(e, isGroupTransfer ? this.groupView.count : this.tabsModel.count, tabsContainer);
 					}
 				}
-
-				this.updateDropFeedback(tabsContainer, true, e);
-			},
-
-			onDragLeave: e => {
-				this.updateDropFeedback(tabsContainer, false, e);
-				tabsContainer.classList.remove('scroll');
-			},
-
-			onDragEnd: e => {
-				this.updateDropFeedback(tabsContainer, false, e);
-				tabsContainer.classList.remove('scroll');
-
-				this.onGroupDragEnd(e, lastDragEvent, tabsContainer, isNewWindowOperation);
-			},
-
-			onDrop: e => {
-				this.updateDropFeedback(tabsContainer, false, e);
-				tabsContainer.classList.remove('scroll');
-
-				if (this.isDropAfterLastTabTarget(e, tabsContainer)) {
-					const isGroupTransfer = this.groupTransfer.hasData(DraggedEditorGroupIdentifier.prototype);
-					this.onDrop(e, isGroupTransfer ? this.groupView.count : this.tabsModel.count, tabsContainer);
-				}
-			}
-		}));
+			})
+		);
 
 		// Mouse-wheel support to switch to tabs optionally
-		this._register(addDisposableListener(tabsContainer, EventType.MOUSE_WHEEL, (e: WheelEvent) => {
-			const activeEditor = this.groupView.activeEditor;
-			if (!activeEditor || this.groupView.count < 2) {
-				return;  // need at least 2 open editors
-			}
-
-			// Shift-key enables or disables this behaviour depending on the setting
-			if (this.groupsView.partOptions.scrollToSwitchTabs === true) {
-				if (e.shiftKey) {
-					return; // 'on': only enable this when Shift-key is not pressed
+		this._register(
+			addDisposableListener(tabsContainer, EventType.MOUSE_WHEEL, (e: WheelEvent) => {
+				const activeEditor = this.groupView.activeEditor;
+				if (!activeEditor || this.groupView.count < 2) {
+					return; // need at least 2 open editors
 				}
-			} else {
-				if (!e.shiftKey) {
-					return; // 'off': only enable this when Shift-key is pressed
+
+				// Shift-key enables or disables this behaviour depending on the setting
+				if (this.groupsView.partOptions.scrollToSwitchTabs === true) {
+					if (e.shiftKey) {
+						return; // 'on': only enable this when Shift-key is not pressed
+					}
+				} else {
+					if (!e.shiftKey) {
+						return; // 'off': only enable this when Shift-key is pressed
+					}
 				}
-			}
 
-			// Ignore event if the last one happened too recently (https://github.com/microsoft/vscode/issues/96409)
-			// The restriction is relaxed according to the absolute value of `deltaX` and `deltaY`
-			// to support discrete (mouse wheel) and contiguous scrolling (touchpad) equally well
-			const now = Date.now();
-			if (now - this.lastMouseWheelEventTime < MultiEditorTabsControl.MOUSE_WHEEL_EVENT_THRESHOLD - 2 * (Math.abs(e.deltaX) + Math.abs(e.deltaY))) {
-				return;
-			}
+				// Ignore event if the last one happened too recently (https://github.com/microsoft/vscode/issues/96409)
+				// The restriction is relaxed according to the absolute value of `deltaX` and `deltaY`
+				// to support discrete (mouse wheel) and contiguous scrolling (touchpad) equally well
+				const now = Date.now();
+				if (now - this.lastMouseWheelEventTime < MultiEditorTabsControl.MOUSE_WHEEL_EVENT_THRESHOLD - 2 * (Math.abs(e.deltaX) + Math.abs(e.deltaY))) {
+					return;
+				}
 
-			this.lastMouseWheelEventTime = now;
+				this.lastMouseWheelEventTime = now;
 
-			// Figure out scrolling direction but ignore it if too subtle
-			let tabSwitchDirection: number;
-			if (e.deltaX + e.deltaY < -MultiEditorTabsControl.MOUSE_WHEEL_DISTANCE_THRESHOLD) {
-				tabSwitchDirection = -1;
-			} else if (e.deltaX + e.deltaY > MultiEditorTabsControl.MOUSE_WHEEL_DISTANCE_THRESHOLD) {
-				tabSwitchDirection = 1;
-			} else {
-				return;
-			}
+				// Figure out scrolling direction but ignore it if too subtle
+				let tabSwitchDirection: number;
+				if (e.deltaX + e.deltaY < -MultiEditorTabsControl.MOUSE_WHEEL_DISTANCE_THRESHOLD) {
+					tabSwitchDirection = -1;
+				} else if (e.deltaX + e.deltaY > MultiEditorTabsControl.MOUSE_WHEEL_DISTANCE_THRESHOLD) {
+					tabSwitchDirection = 1;
+				} else {
+					return;
+				}
 
-			const nextEditor = this.groupView.getEditorByIndex(this.groupView.getIndexOfEditor(activeEditor) + tabSwitchDirection);
-			if (!nextEditor) {
-				return;
-			}
+				const nextEditor = this.groupView.getEditorByIndex(this.groupView.getIndexOfEditor(activeEditor) + tabSwitchDirection);
+				if (!nextEditor) {
+					return;
+				}
 
-			// Open it
-			this.groupView.openEditor(nextEditor);
+				// Open it
+				this.groupView.openEditor(nextEditor);
 
-			// Disable normal scrolling, opening the editor will already reveal it properly
-			EventHelper.stop(e, true);
-		}));
+				// Disable normal scrolling, opening the editor will already reveal it properly
+				EventHelper.stop(e, true);
+			})
+		);
 
 		// Context menu
 		const showContextMenu = (e: Event) => {
@@ -682,7 +809,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private handleOpenedEditors(): boolean {
-
 		// Set tabs control visibility
 		this.updateTabsControlVisibility();
 
@@ -703,9 +829,9 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		// Redraw and update in these cases
 		let didChange = false;
 		if (
-			activeEditorChanged ||																				// active editor changed
-			oldTabLabels.length !== this.tabLabels.length ||													// number of tabs changed
-			oldTabLabels.some((label, index) => !this.equalsEditorInputLabel(label, this.tabLabels.at(index))) 	// editor labels changed
+			activeEditorChanged || // active editor changed
+			oldTabLabels.length !== this.tabLabels.length || // number of tabs changed
+			oldTabLabels.some((label, index) => !this.equalsEditorInputLabel(label, this.tabLabels.at(index))) // editor labels changed
 		) {
 			this.redraw({ forceRevealActiveTab: true });
 			didChange = true;
@@ -721,9 +847,10 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
 	private didActiveEditorChange(): boolean {
 		if (
-			!this.activeTabLabel?.editor && this.tabsModel.activeEditor || 							// active editor changed from null => editor
-			this.activeTabLabel?.editor && !this.tabsModel.activeEditor || 							// active editor changed from editor => null
-			(!this.activeTabLabel?.editor || !this.tabsModel.isActive(this.activeTabLabel.editor))	// active editor changed from editorA => editorB
+			(!this.activeTabLabel?.editor && this.tabsModel.activeEditor) || // active editor changed from null => editor
+			(this.activeTabLabel?.editor && !this.tabsModel.activeEditor) || // active editor changed from editor => null
+			!this.activeTabLabel?.editor ||
+			!this.tabsModel.isActive(this.activeTabLabel.editor) // active editor changed from editorA => editorB
 		) {
 			return true;
 		}
@@ -740,15 +867,16 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 			return false;
 		}
 
-		return labelA.name === labelB.name &&
+		return (
+			labelA.name === labelB.name &&
 			labelA.description === labelB.description &&
 			labelA.forceDescription === labelB.forceDescription &&
 			labelA.title === labelB.title &&
-			labelA.ariaLabel === labelB.ariaLabel;
+			labelA.ariaLabel === labelB.ariaLabel
+		);
 	}
 
 	beforeCloseEditor(editor: EditorInput): void {
-
 		// Fix tabs width if the mouse is over tabs and before closing
 		// a tab (except the last tab) when tab sizing is 'fixed'.
 		// This helps keeping the close button stable under
@@ -769,7 +897,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private handleClosedEditors(): void {
-
 		// A stale hovered tab index could otherwise leave a tab
 		// showing "Close Others" after the tabs it pointed past got removed
 		if (typeof this.hoveredTabIndex === 'number' && this.hoveredTabIndex >= this.tabsModel.count) {
@@ -778,11 +905,9 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
 		// There are tabs to show
 		if (this.tabsModel.count) {
-
 			// Remove tabs that got closed
 			const tabsContainer = assertReturnsDefined(this.tabsContainer);
 			while (this.tabCount > this.tabsModel.count) {
-
 				// Remove one tab from container (must be the last to keep indexes in order!)
 				this.removeLastTab(tabsContainer);
 
@@ -818,18 +943,18 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	moveEditor(editor: EditorInput, fromTabIndex: number, targetTabIndex: number): void {
-
 		// Move the editor label
 		const editorLabel = this.tabLabels[fromTabIndex];
 		this.tabLabels.splice(fromTabIndex, 1);
 		this.tabLabels.splice(targetTabIndex, 0, editorLabel);
 
 		// Redraw tabs in the range of the move
-		this.forEachTab((editor, tabIndex, tabContainer, tabLabelWidget, tabLabel, tabActionBar) => {
-			this.redrawTab(editor, tabIndex, tabContainer, tabLabelWidget, tabLabel, tabActionBar);
-		},
+		this.forEachTab(
+			(editor, tabIndex, tabContainer, tabLabelWidget, tabLabel, tabActionBar) => {
+				this.redrawTab(editor, tabIndex, tabContainer, tabLabelWidget, tabLabel, tabActionBar);
+			},
 			Math.min(fromTabIndex, targetTabIndex), // from: smallest of fromTabIndex/targetTabIndex
-			Math.max(fromTabIndex, targetTabIndex)	//   to: largest of fromTabIndex/targetTabIndex
+			Math.max(fromTabIndex, targetTabIndex) //   to: largest of fromTabIndex/targetTabIndex
 		);
 
 		// Moving an editor requires a layout to keep the active editor visible
@@ -837,7 +962,9 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	pinEditor(editor: EditorInput): void {
-		this.withTab(editor, (editor, tabIndex, tabContainer, tabLabelWidget, tabLabel) => this.redrawTabLabel(editor, tabIndex, tabContainer, tabLabelWidget, tabLabel));
+		this.withTab(editor, (editor, tabIndex, tabContainer, tabLabelWidget, tabLabel) =>
+			this.redrawTabLabel(editor, tabIndex, tabContainer, tabLabelWidget, tabLabel)
+		);
 	}
 
 	stickEditor(editor: EditorInput): void {
@@ -849,7 +976,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private doHandleStickyEditorChange(editor: EditorInput): void {
-
 		// Update tab
 		this.withTab(editor, (editor, tabIndex, tabContainer, tabLabelWidget, tabLabel, tabActionBar) => {
 			this.redrawTab(editor, tabIndex, tabContainer, tabLabelWidget, tabLabel, tabActionBar);
@@ -866,7 +992,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	setActive(isGroupActive: boolean): void {
-
 		// Activity has an impact on each tab's active indication
 		this.forEachTab((editor, tabIndex, tabContainer, tabLabelWidget, tabLabel, tabActionBar) => {
 			this.redrawTabSelectedActiveAndDirty(isGroupActive, editor, tabContainer, tabActionBar);
@@ -894,7 +1019,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	private updateEditorLabelScheduler = this._register(new RunOnceScheduler(() => this.doUpdateEditorLabels(), 0));
 
 	updateEditorLabel(editor: EditorInput): void {
-
 		// Update all labels to account for changes to tab labels
 		// Since this method may be called a lot of times from
 		// individual editors, we collect all those requests and
@@ -904,7 +1028,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private doUpdateEditorLabels(): void {
-
 		// A change to a label requires to recompute all labels
 		this.computeTabLabels();
 
@@ -992,7 +1115,18 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		this.redraw();
 	}
 
-	private forEachTab(fn: (editor: EditorInput, tabIndex: number, tabContainer: HTMLElement, tabLabelWidget: IResourceLabel, tabLabel: IEditorInputLabel, tabActionBar: ActionBar) => void, fromTabIndex?: number, toTabIndex?: number): void {
+	private forEachTab(
+		fn: (
+			editor: EditorInput,
+			tabIndex: number,
+			tabContainer: HTMLElement,
+			tabLabelWidget: IResourceLabel,
+			tabLabel: IEditorInputLabel,
+			tabActionBar: ActionBar
+		) => void,
+		fromTabIndex?: number,
+		toTabIndex?: number
+	): void {
 		this.tabsModel.getEditors(EditorsOrder.SEQUENTIAL).forEach((editor: EditorInput, tabIndex: number) => {
 			if (typeof fromTabIndex === 'number' && fromTabIndex > tabIndex) {
 				return; // do nothing if we are not yet at `fromIndex`
@@ -1006,11 +1140,32 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		});
 	}
 
-	private withTab(editor: EditorInput, fn: (editor: EditorInput, tabIndex: number, tabContainer: HTMLElement, tabLabelWidget: IResourceLabel, tabLabel: IEditorInputLabel, tabActionBar: ActionBar) => void): void {
+	private withTab(
+		editor: EditorInput,
+		fn: (
+			editor: EditorInput,
+			tabIndex: number,
+			tabContainer: HTMLElement,
+			tabLabelWidget: IResourceLabel,
+			tabLabel: IEditorInputLabel,
+			tabActionBar: ActionBar
+		) => void
+	): void {
 		this.doWithTab(this.tabsModel.indexOf(editor), editor, fn);
 	}
 
-	private doWithTab(tabIndex: number, editor: EditorInput, fn: (editor: EditorInput, tabIndex: number, tabContainer: HTMLElement, tabLabelWidget: IResourceLabel, tabLabel: IEditorInputLabel, tabActionBar: ActionBar) => void): void {
+	private doWithTab(
+		tabIndex: number,
+		editor: EditorInput,
+		fn: (
+			editor: EditorInput,
+			tabIndex: number,
+			tabContainer: HTMLElement,
+			tabLabelWidget: IResourceLabel,
+			tabLabel: IEditorInputLabel,
+			tabActionBar: ActionBar
+		) => void
+	): void {
 		const tabsContainer = assertReturnsDefined(this.tabsContainer);
 		const tabContainer = tabsContainer.children[tabIndex] as HTMLElement;
 		const tabResourceLabel = this.tabResourceLabels.get(tabIndex);
@@ -1022,7 +1177,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private createTab(tabIndex: number, tabsContainer: HTMLElement, tabsScrollbar: ScrollableElement): HTMLElement {
-
 		// Tab Container
 		const tabContainer = $('.tab', {
 			draggable: true,
@@ -1055,17 +1209,24 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		const that = this;
 		const tabActionRunner = new EditorCommandsContextActionRunner({
 			groupId: this.groupView.id,
-			get editorIndex() { return that.toEditorIndex(tabIndex); }
+			get editorIndex() {
+				return that.toEditorIndex(tabIndex);
+			}
 		});
 
-		const tabActionBar = new ActionBar(tabActionsContainer, { ariaLabel: localize('ariaLabelTabActions', "Tab actions"), actionRunner: tabActionRunner });
+		const tabActionBar = new ActionBar(tabActionsContainer, { ariaLabel: localize('ariaLabelTabActions', 'Tab actions'), actionRunner: tabActionRunner });
 		const tabActionListener = tabActionBar.onWillRun(e => {
 			if (e.action.id === this.closeEditorAction.id || e.action.id === this.closeOtherEditorTabsInGroupAction.id) {
 				this.blockRevealActiveTabOnce();
 			}
 		});
 
-		const tabActionBarDisposable = combinedDisposable(tabActionRunner, tabActionBar, tabActionListener, toDisposable(insert(this.tabActionBars, tabActionBar)));
+		const tabActionBarDisposable = combinedDisposable(
+			tabActionRunner,
+			tabActionBar,
+			tabActionListener,
+			toDisposable(insert(this.tabActionBars, tabActionBar))
+		);
 
 		// Tab Fade Hider
 		// Hides the tab fade to the right when tab action left and sizing shrink/fixed, ::after, ::before are already used
@@ -1085,7 +1246,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private toEditorIndex(tabIndex: number): number {
-
 		// Given a `tabIndex` that is relative to the tabs model
 		// returns the `editorIndex` relative to the entire group
 
@@ -1101,7 +1261,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		const handleClickOrTouch = async (e: MouseEvent | GestureEvent, preserveFocus: boolean): Promise<void> => {
 			tab.blur(); // prevent flicker of focus outline on tab until editor got focus
 
-			if (isMouseEvent(e) && (e.button !== 0 /* middle/right mouse button */ || (isMacintosh && e.ctrlKey /* macOS context menu */))) {
+			if (isMouseEvent(e) && (e.button !== 0 /* middle/right mouse button */ || (isMacintosh && e.ctrlKey)) /* macOS context menu */) {
 				if (e.button === 1) {
 					e.preventDefault(); // required to prevent auto-scrolling (https://github.com/microsoft/vscode/issues/16690)
 				}
@@ -1141,7 +1301,11 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 					// down such that drag and drop can operate over the selection. The selection
 					// is removed on key up in this case.
 					const inactiveSelection = this.tabsModel.isSelected(editor) ? this.groupView.selectedEditors.filter(e => !e.matches(editor)) : [];
-					await this.groupView.openEditor(editor, { preserveFocus, activation: EditorActivation.ACTIVATE }, { inactiveSelection, focusTabControl: true });
+					await this.groupView.openEditor(
+						editor,
+						{ preserveFocus, activation: EditorActivation.ACTIVATE },
+						{ inactiveSelection, focusTabControl: true }
+					);
 				}
 			}
 		};
@@ -1161,277 +1325,308 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
 		// Track hover so the Alt-hold "Close Others" action swap (see redrawTabAction())
 		// only applies to the tab the mouse is currently over.
-		disposables.add(addDisposableListener(tab, EventType.MOUSE_ENTER, () => {
-			this.freezeFitTabWidthWithoutReservedActions(tab);
-			this.setHoveredTab(tabIndex);
-		}));
+		disposables.add(
+			addDisposableListener(tab, EventType.MOUSE_ENTER, () => {
+				this.freezeFitTabWidthWithoutReservedActions(tab);
+				this.setHoveredTab(tabIndex);
+			})
+		);
 		disposables.add(addDisposableListener(tab, EventType.FOCUS, () => this.freezeFitTabWidthWithoutReservedActions(tab), true));
-		disposables.add(addDisposableListener(tab, EventType.MOUSE_LEAVE, () => {
-			if (this.hoveredTabIndex === tabIndex) {
-				this.setHoveredTab(undefined);
-			}
-		}));
+		disposables.add(
+			addDisposableListener(tab, EventType.MOUSE_LEAVE, () => {
+				if (this.hoveredTabIndex === tabIndex) {
+					this.setHoveredTab(undefined);
+				}
+			})
+		);
 
 		// Touch Scroll Support
-		disposables.add(addDisposableListener(tab, TouchEventType.Change, (e: GestureEvent) => {
-			tabsScrollbar.setScrollPosition({ scrollLeft: tabsScrollbar.getScrollPosition().scrollLeft - e.translationX });
-		}));
+		disposables.add(
+			addDisposableListener(tab, TouchEventType.Change, (e: GestureEvent) => {
+				tabsScrollbar.setScrollPosition({ scrollLeft: tabsScrollbar.getScrollPosition().scrollLeft - e.translationX });
+			})
+		);
 
 		// Update selection & prevent flicker of focus outline on tab until editor got focus
-		disposables.add(addDisposableListener(tab, EventType.MOUSE_UP, async e => {
-			EventHelper.stop(e);
+		disposables.add(
+			addDisposableListener(tab, EventType.MOUSE_UP, async e => {
+				EventHelper.stop(e);
 
-			tab.blur();
+				tab.blur();
 
-			if (isMouseEvent(e) && (e.button !== 0 /* middle/right mouse button */ || (isMacintosh && e.ctrlKey /* macOS context menu */))) {
-				return;
-			}
+				if (isMouseEvent(e) && (e.button !== 0 /* middle/right mouse button */ || (isMacintosh && e.ctrlKey)) /* macOS context menu */) {
+					return;
+				}
 
-			if (this.originatesFromTabActionBar(e)) {
-				return; // not when clicking on actions
-			}
+				if (this.originatesFromTabActionBar(e)) {
+					return; // not when clicking on actions
+				}
 
-			const isCtrlCmd = (e.ctrlKey && !isMacintosh) || (e.metaKey && isMacintosh);
-			if (!isCtrlCmd && !e.shiftKey && this.groupView.selectedEditors.length > 1) {
-				await this.unselectAllEditors();
-			}
-		}));
+				const isCtrlCmd = (e.ctrlKey && !isMacintosh) || (e.metaKey && isMacintosh);
+				if (!isCtrlCmd && !e.shiftKey && this.groupView.selectedEditors.length > 1) {
+					await this.unselectAllEditors();
+				}
+			})
+		);
 
 		// Close on mouse middle click
-		disposables.add(addDisposableListener(tab, EventType.AUXCLICK, e => {
-			if (e.button === 1 /* Middle Button*/) {
-				EventHelper.stop(e, true /* for https://github.com/microsoft/vscode/issues/56715 */);
+		disposables.add(
+			addDisposableListener(tab, EventType.AUXCLICK, e => {
+				if (e.button === 1 /* Middle Button*/) {
+					EventHelper.stop(e, true /* for https://github.com/microsoft/vscode/issues/56715 */);
 
-				const editor = this.tabsModel.getEditorByIndex(tabIndex);
-				if (editor) {
-					if (editor.hasCapability(EditorInputCapabilities.CannotClose) || preventEditorClose(this.tabsModel, editor, EditorCloseMethod.MOUSE, this.groupsView.partOptions)) {
-						return;
+					const editor = this.tabsModel.getEditorByIndex(tabIndex);
+					if (editor) {
+						if (
+							editor.hasCapability(EditorInputCapabilities.CannotClose) ||
+							preventEditorClose(this.tabsModel, editor, EditorCloseMethod.MOUSE, this.groupsView.partOptions)
+						) {
+							return;
+						}
+
+						this.blockRevealActiveTabOnce();
+						this.closeEditorAction.run({ groupId: this.groupView.id, editorIndex: this.groupView.getIndexOfEditor(editor) });
 					}
-
-					this.blockRevealActiveTabOnce();
-					this.closeEditorAction.run({ groupId: this.groupView.id, editorIndex: this.groupView.getIndexOfEditor(editor) });
 				}
-			}
-		}));
+			})
+		);
 
 		// Context menu on Shift+F10
-		disposables.add(addDisposableListener(tab, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.shiftKey && event.keyCode === KeyCode.F10) {
-				showContextMenu(e);
-			}
-		}));
+		disposables.add(
+			addDisposableListener(tab, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.shiftKey && event.keyCode === KeyCode.F10) {
+					showContextMenu(e);
+				}
+			})
+		);
 
 		// Context menu on touch context menu gesture
-		disposables.add(addDisposableListener(tab, TouchEventType.Contextmenu, (e: GestureEvent) => {
-			showContextMenu(e);
-		}));
+		disposables.add(
+			addDisposableListener(tab, TouchEventType.Contextmenu, (e: GestureEvent) => {
+				showContextMenu(e);
+			})
+		);
 
 		// Keyboard accessibility
-		disposables.add(addDisposableListener(tab, EventType.KEY_UP, e => {
-			const event = new StandardKeyboardEvent(e);
-			let handled = false;
+		disposables.add(
+			addDisposableListener(tab, EventType.KEY_UP, e => {
+				const event = new StandardKeyboardEvent(e);
+				let handled = false;
 
-			// Run action on Enter/Space
-			if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
-				handled = true;
-				const editor = this.tabsModel.getEditorByIndex(tabIndex);
-				if (editor) {
-					this.groupView.openEditor(editor);
-				}
-			}
-
-			// Navigate in editors
-			else if ([KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.UpArrow, KeyCode.DownArrow, KeyCode.Home, KeyCode.End].some(kb => event.equals(kb))) {
-				let editorIndex = this.toEditorIndex(tabIndex);
-				if (event.equals(KeyCode.LeftArrow) || event.equals(KeyCode.UpArrow)) {
-					editorIndex = editorIndex - 1;
-				} else if (event.equals(KeyCode.RightArrow) || event.equals(KeyCode.DownArrow)) {
-					editorIndex = editorIndex + 1;
-				} else if (event.equals(KeyCode.Home)) {
-					editorIndex = 0;
-				} else {
-					editorIndex = this.groupView.count - 1;
-				}
-
-				const target = this.groupView.getEditorByIndex(editorIndex);
-				if (target) {
+				// Run action on Enter/Space
+				if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
 					handled = true;
-					this.groupView.openEditor(target, { preserveFocus: true }, { focusTabControl: true });
+					const editor = this.tabsModel.getEditorByIndex(tabIndex);
+					if (editor) {
+						this.groupView.openEditor(editor);
+					}
 				}
-			}
 
-			if (handled) {
-				EventHelper.stop(e, true);
-			}
+				// Navigate in editors
+				else if ([KeyCode.LeftArrow, KeyCode.RightArrow, KeyCode.UpArrow, KeyCode.DownArrow, KeyCode.Home, KeyCode.End].some(kb => event.equals(kb))) {
+					let editorIndex = this.toEditorIndex(tabIndex);
+					if (event.equals(KeyCode.LeftArrow) || event.equals(KeyCode.UpArrow)) {
+						editorIndex = editorIndex - 1;
+					} else if (event.equals(KeyCode.RightArrow) || event.equals(KeyCode.DownArrow)) {
+						editorIndex = editorIndex + 1;
+					} else if (event.equals(KeyCode.Home)) {
+						editorIndex = 0;
+					} else {
+						editorIndex = this.groupView.count - 1;
+					}
 
-			// moving in the tabs container can have an impact on scrolling position, so we need to update the custom scrollbar
-			tabsScrollbar.setScrollPosition({
-				scrollLeft: tabsContainer.scrollLeft
-			});
-		}));
+					const target = this.groupView.getEditorByIndex(editorIndex);
+					if (target) {
+						handled = true;
+						this.groupView.openEditor(target, { preserveFocus: true }, { focusTabControl: true });
+					}
+				}
+
+				if (handled) {
+					EventHelper.stop(e, true);
+				}
+
+				// moving in the tabs container can have an impact on scrolling position, so we need to update the custom scrollbar
+				tabsScrollbar.setScrollPosition({
+					scrollLeft: tabsContainer.scrollLeft
+				});
+			})
+		);
 
 		// Double click: either pin or toggle maximized
 		for (const eventType of [TouchEventType.Tap, EventType.DBLCLICK]) {
-			disposables.add(addDisposableListener(tab, eventType, (e: MouseEvent | GestureEvent) => {
-				if (eventType === EventType.DBLCLICK) {
-					EventHelper.stop(e);
-				} else if ((<GestureEvent>e).tapCount !== 2) {
-					return; // ignore single taps
-				}
-
-				const editor = this.tabsModel.getEditorByIndex(tabIndex);
-				if (editor && this.tabsModel.isPinned(editor)) {
-					switch (this.groupsView.partOptions.doubleClickTabToToggleEditorGroupSizes) {
-						case 'maximize':
-							this.groupsView.toggleMaximizeGroup(this.groupView);
-							break;
-						case 'expand':
-							this.groupsView.toggleExpandGroup(this.groupView);
-							break;
-						case 'off':
-							break;
+			disposables.add(
+				addDisposableListener(tab, eventType, (e: MouseEvent | GestureEvent) => {
+					if (eventType === EventType.DBLCLICK) {
+						EventHelper.stop(e);
+					} else if ((<GestureEvent>e).tapCount !== 2) {
+						return; // ignore single taps
 					}
 
-				} else {
-					this.groupView.pinEditor(editor);
-				}
-			}));
+					const editor = this.tabsModel.getEditorByIndex(tabIndex);
+					if (editor && this.tabsModel.isPinned(editor)) {
+						switch (this.groupsView.partOptions.doubleClickTabToToggleEditorGroupSizes) {
+							case 'maximize':
+								this.groupsView.toggleMaximizeGroup(this.groupView);
+								break;
+							case 'expand':
+								this.groupsView.toggleExpandGroup(this.groupView);
+								break;
+							case 'off':
+								break;
+						}
+					} else {
+						this.groupView.pinEditor(editor);
+					}
+				})
+			);
 		}
 
 		// Context menu
-		disposables.add(addDisposableListener(tab, EventType.CONTEXT_MENU, e => {
-			EventHelper.stop(e, true);
+		disposables.add(
+			addDisposableListener(
+				tab,
+				EventType.CONTEXT_MENU,
+				e => {
+					EventHelper.stop(e, true);
 
-			const editor = this.tabsModel.getEditorByIndex(tabIndex);
-			if (editor) {
-				this.onTabContextMenu(editor, e, tab);
-			}
-		}, true /* use capture to fix https://github.com/microsoft/vscode/issues/19145 */));
+					const editor = this.tabsModel.getEditorByIndex(tabIndex);
+					if (editor) {
+						this.onTabContextMenu(editor, e, tab);
+					}
+				},
+				true /* use capture to fix https://github.com/microsoft/vscode/issues/19145 */
+			)
+		);
 
 		// Drag & Drop support
 		let lastDragEvent: DragEvent | undefined = undefined;
 		let isNewWindowOperation = false;
-		disposables.add(new DragAndDropObserver(tab, {
-			onDragStart: e => {
-				const editor = this.tabsModel.getEditorByIndex(tabIndex);
-				if (!editor) {
-					return;
-				}
+		disposables.add(
+			new DragAndDropObserver(tab, {
+				onDragStart: e => {
+					const editor = this.tabsModel.getEditorByIndex(tabIndex);
+					if (!editor) {
+						return;
+					}
 
-				const selectedEditors = this.groupView.selectedEditors;
-				if (!this.canDragEditors(selectedEditors)) {
-					e.preventDefault();
-					return;
-				}
+					const selectedEditors = this.groupView.selectedEditors;
+					if (!this.canDragEditors(selectedEditors)) {
+						e.preventDefault();
+						return;
+					}
 
-				isNewWindowOperation = this.isNewWindowOperation(e);
-				this.editorTransfer.setData(selectedEditors.map(e => new DraggedEditorIdentifier({ editor: e, groupId: this.groupView.id })), DraggedEditorIdentifier.prototype);
+					isNewWindowOperation = this.isNewWindowOperation(e);
+					this.editorTransfer.setData(
+						selectedEditors.map(e => new DraggedEditorIdentifier({ editor: e, groupId: this.groupView.id })),
+						DraggedEditorIdentifier.prototype
+					);
 
-				if (e.dataTransfer) {
-					e.dataTransfer.effectAllowed = 'copyMove';
-					if (selectedEditors.length > 1) {
-						const label = `${editor.getName()} + ${selectedEditors.length - 1}`;
-						applyDragImage(e, tab, label);
-					} else {
-						const options = this.groupsView.partOptions;
-						const isTabSticky = this.tabsModel.isSticky(tabIndex);
-						const isShrinkSizing = options.tabSizing === 'shrink' || (isTabSticky && options.pinnedTabSizing === 'shrink');
-						if (isShrinkSizing) {
-							// When tab sizing is 'shrink', the tab label may be truncated. Using the tab DOM element
-							// as a drag image can cause parts of the tab header UI to visually drag along.
-							// Instead, use a clean text-only drag image with the editor name.
-							applyDragImage(e, tab, editor.getName());
+					if (e.dataTransfer) {
+						e.dataTransfer.effectAllowed = 'copyMove';
+						if (selectedEditors.length > 1) {
+							const label = `${editor.getName()} + ${selectedEditors.length - 1}`;
+							applyDragImage(e, tab, label);
 						} else {
-							e.dataTransfer.setDragImage(tab, 0, 0); // top left corner of dragged tab set to cursor position to make room for drop-border feedback
+							const options = this.groupsView.partOptions;
+							const isTabSticky = this.tabsModel.isSticky(tabIndex);
+							const isShrinkSizing = options.tabSizing === 'shrink' || (isTabSticky && options.pinnedTabSizing === 'shrink');
+							if (isShrinkSizing) {
+								// When tab sizing is 'shrink', the tab label may be truncated. Using the tab DOM element
+								// as a drag image can cause parts of the tab header UI to visually drag along.
+								// Instead, use a clean text-only drag image with the editor name.
+								applyDragImage(e, tab, editor.getName());
+							} else {
+								e.dataTransfer.setDragImage(tab, 0, 0); // top left corner of dragged tab set to cursor position to make room for drop-border feedback
+							}
 						}
 					}
-				}
 
-				// Apply some datatransfer types to allow for dragging the element outside of the application
-				this.doFillResourceDataTransfers(selectedEditors, e, isNewWindowOperation);
+					// Apply some datatransfer types to allow for dragging the element outside of the application
+					this.doFillResourceDataTransfers(selectedEditors, e, isNewWindowOperation);
 
-				scheduleAtNextAnimationFrame(getWindow(this.parent), () => this.updateDropFeedback(tab, false, e, tabIndex));
-			},
+					scheduleAtNextAnimationFrame(getWindow(this.parent), () => this.updateDropFeedback(tab, false, e, tabIndex));
+				},
 
-			onDrag: e => {
-				lastDragEvent = e;
-			},
+				onDrag: e => {
+					lastDragEvent = e;
+				},
 
-			onDragEnter: e => {
+				onDragEnter: e => {
+					// Return if transfer is unsupported
+					if (!this.isSupportedDropTransfer(e)) {
+						if (e.dataTransfer) {
+							e.dataTransfer.dropEffect = 'none';
+						}
 
-				// Return if transfer is unsupported
-				if (!this.isSupportedDropTransfer(e)) {
-					if (e.dataTransfer) {
-						e.dataTransfer.dropEffect = 'none';
+						return;
 					}
 
-					return;
-				}
-
-				// Update the dropEffect to "copy" if there is no local data to be dragged because
-				// in that case we can only copy the data into and not move it from its source
-				if (!this.editorTransfer.hasData(DraggedEditorIdentifier.prototype)) {
-					if (e.dataTransfer) {
-						e.dataTransfer.dropEffect = 'copy';
-					}
-				}
-
-				this.updateDropFeedback(tab, true, e, tabIndex);
-			},
-
-			onDragOver: (e, dragDuration) => {
-				if (dragDuration >= MultiEditorTabsControl.DRAG_OVER_OPEN_TAB_THRESHOLD) {
-					const draggedOverTab = this.tabsModel.getEditorByIndex(tabIndex);
-					if (draggedOverTab && this.tabsModel.activeEditor !== draggedOverTab) {
-						this.groupView.openEditor(draggedOverTab, { preserveFocus: true });
-					}
-				}
-
-				this.updateDropFeedback(tab, true, e, tabIndex);
-			},
-
-			onDragEnd: async e => {
-				this.updateDropFeedback(tab, false, e, tabIndex);
-				const draggedEditors = this.editorTransfer.getData(DraggedEditorIdentifier.prototype);
-				this.editorTransfer.clearData(DraggedEditorIdentifier.prototype);
-
-				if (
-					!isNewWindowOperation ||
-					isWindowDraggedOver() ||
-					!draggedEditors ||
-					draggedEditors.length === 0
-				) {
-					return; // drag to open in new window is disabled
-				}
-
-				// Only the dragged editors are asked whether they can go: others of the group stay where they are
-				const editors = draggedEditors.map(editor => editor.identifier.editor);
-				const copy = this.isCopyIntoOtherGroup(lastDragEvent ?? e, editors[0]);
-				await this.transferToNewWindowAt(e, tab, target => getEditorsTransferVeto(editors, this.groupView.id, target, { copy }), targetGroup => {
-					const editorsWithOptions = prepareMoveCopyEditors(this.groupView, editors);
-					if (copy) {
-						this.groupView.copyEditors(editorsWithOptions, targetGroup);
-					} else {
-						this.groupView.moveEditors(editorsWithOptions, targetGroup);
+					// Update the dropEffect to "copy" if there is no local data to be dragged because
+					// in that case we can only copy the data into and not move it from its source
+					if (!this.editorTransfer.hasData(DraggedEditorIdentifier.prototype)) {
+						if (e.dataTransfer) {
+							e.dataTransfer.dropEffect = 'copy';
+						}
 					}
 
-					targetGroup.focus();
-				});
-			},
+					this.updateDropFeedback(tab, true, e, tabIndex);
+				},
 
-			onDrop: e => {
-				this.updateDropFeedback(tab, false, e, tabIndex);
+				onDragOver: (e, dragDuration) => {
+					if (dragDuration >= MultiEditorTabsControl.DRAG_OVER_OPEN_TAB_THRESHOLD) {
+						const draggedOverTab = this.tabsModel.getEditorByIndex(tabIndex);
+						if (draggedOverTab && this.tabsModel.activeEditor !== draggedOverTab) {
+							this.groupView.openEditor(draggedOverTab, { preserveFocus: true });
+						}
+					}
 
-				// compute the target index
-				let targetIndex = tabIndex;
-				if (this.getTabDragOverLocation(e, tab) === 'right') {
-					targetIndex++;
+					this.updateDropFeedback(tab, true, e, tabIndex);
+				},
+
+				onDragEnd: async e => {
+					this.updateDropFeedback(tab, false, e, tabIndex);
+					const draggedEditors = this.editorTransfer.getData(DraggedEditorIdentifier.prototype);
+					this.editorTransfer.clearData(DraggedEditorIdentifier.prototype);
+
+					if (!isNewWindowOperation || isWindowDraggedOver() || !draggedEditors || draggedEditors.length === 0) {
+						return; // drag to open in new window is disabled
+					}
+
+					// Only the dragged editors are asked whether they can go: others of the group stay where they are
+					const editors = draggedEditors.map(editor => editor.identifier.editor);
+					const copy = this.isCopyIntoOtherGroup(lastDragEvent ?? e, editors[0]);
+					await this.transferToNewWindowAt(
+						e,
+						tab,
+						target => getEditorsTransferVeto(editors, this.groupView.id, target, { copy }),
+						targetGroup => {
+							const editorsWithOptions = prepareMoveCopyEditors(this.groupView, editors);
+							if (copy) {
+								this.groupView.copyEditors(editorsWithOptions, targetGroup);
+							} else {
+								this.groupView.moveEditors(editorsWithOptions, targetGroup);
+							}
+
+							targetGroup.focus();
+						}
+					);
+				},
+
+				onDrop: e => {
+					this.updateDropFeedback(tab, false, e, tabIndex);
+
+					// compute the target index
+					let targetIndex = tabIndex;
+					if (this.getTabDragOverLocation(e, tab) === 'right') {
+						targetIndex++;
+					}
+
+					this.onDrop(e, targetIndex, tabsContainer);
 				}
-
-				this.onDrop(e, targetIndex, tabsContainer);
-			}
-		}));
+			})
+		);
 
 		return disposables;
 	}
@@ -1469,7 +1664,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private updateDropFeedback(element: HTMLElement, isDND: boolean, e: DragEvent, tabIndex?: number): void {
-		const isTab = (typeof tabIndex === 'number');
+		const isTab = typeof tabIndex === 'number';
 
 		let dropTarget;
 		if (isDND) {
@@ -1489,7 +1684,10 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	private dropTarget: { leftElement: HTMLElement | undefined; rightElement: HTMLElement | undefined } | undefined;
 	private updateDropTarget(newTarget: { leftElement: HTMLElement | undefined; rightElement: HTMLElement | undefined } | undefined): void {
 		const oldTargets = this.dropTarget;
-		if (oldTargets === newTarget || oldTargets && newTarget && oldTargets.leftElement === newTarget.leftElement && oldTargets.rightElement === newTarget.rightElement) {
+		if (
+			oldTargets === newTarget ||
+			(oldTargets && newTarget && oldTargets.leftElement === newTarget.leftElement && oldTargets.rightElement === newTarget.rightElement)
+		) {
 			return;
 		}
 
@@ -1516,7 +1714,11 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		return offsetXRelativeToParent <= rect.width / 2 ? 'left' : 'right';
 	}
 
-	private computeDropTarget(e: DragEvent, tabIndex: number, targetTab: HTMLElement): { leftElement: HTMLElement | undefined; rightElement: HTMLElement | undefined } | undefined {
+	private computeDropTarget(
+		e: DragEvent,
+		tabIndex: number,
+		targetTab: HTMLElement
+	): { leftElement: HTMLElement | undefined; rightElement: HTMLElement | undefined } | undefined {
 		const isLeftSideOfTab = this.getTabDragOverLocation(e, targetTab) === 'left';
 		const isLastTab = tabIndex === this.tabsModel.count - 1;
 		const isFirstTab = tabIndex === 0;
@@ -1605,7 +1807,8 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		// that is not the editor being unselected
 		if (isUnselectingActiveEditor) {
 			const recentEditors = this.groupView.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE);
-			for (let i = 1; i < recentEditors.length; i++) { // First one is the active editor
+			for (let i = 1; i < recentEditors.length; i++) {
+				// First one is the active editor
 				const recentEditor = recentEditors[i];
 				if (this.groupView.isSelected(recentEditor)) {
 					newActiveEditor = recentEditor;
@@ -1658,7 +1861,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private shortenTabLabels(labels: IEditorInputLabel[]): void {
-
 		// Gather duplicate titles, while filtering out invalid descriptions
 		const mapNameToDuplicates = new Map<string, IEditorInputLabel[]>();
 		for (const label of labels) {
@@ -1671,7 +1873,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
 		// Identify duplicate names and shorten descriptions
 		for (const [, duplicateLabels] of mapNameToDuplicates) {
-
 			// Remove description if the title isn't duplicated
 			// and we have no indication to enforce description
 			if (duplicateLabels.length === 1 && !duplicateLabels[0].forceDescription) {
@@ -1745,7 +1946,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private redraw(options?: IMultiEditorTabsControlLayoutOptions): void {
-
 		// Border below tabs if any with explicit high contrast support
 		if (this.tabsAndActionsContainer) {
 			let tabsContainerBorderColor = this.getColor(EDITOR_GROUP_HEADER_TABS_BORDER);
@@ -1803,7 +2003,12 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 			}
 
 			// Close Others has no real keybinding to look up; hint at the gesture that triggers it instead.
-			const keybinding = tabAction === this.closeOtherEditorTabsInGroupAction ? (isMacintosh ? localize('altClickMac', "⌥+Click") : localize('altClick', "Alt+Click")) : this.getKeybindingLabel(tabAction);
+			const keybinding =
+				tabAction === this.closeOtherEditorTabsInGroupAction
+					? isMacintosh
+						? localize('altClickMac', '⌥+Click')
+						: localize('altClick', 'Alt+Click')
+					: this.getKeybindingLabel(tabAction);
 			tabActionBar.push(tabAction, { icon: true, label: false, keybinding });
 		}
 
@@ -1816,7 +2021,14 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		}
 	}
 
-	private redrawTab(editor: EditorInput, tabIndex: number, tabContainer: HTMLElement, tabLabelWidget: IResourceLabel, tabLabel: IEditorInputLabel, tabActionBar: ActionBar): void {
+	private redrawTab(
+		editor: EditorInput,
+		tabIndex: number,
+		tabContainer: HTMLElement,
+		tabLabelWidget: IResourceLabel,
+		tabLabel: IEditorInputLabel,
+		tabActionBar: ActionBar
+	): void {
 		const isTabSticky = this.tabsModel.isSticky(tabIndex);
 		const options = this.groupsView.partOptions;
 
@@ -1826,7 +2038,8 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		// Action
 		this.redrawTabAction(editor, tabIndex, tabContainer, tabActionBar);
 
-		const tabSizing = isTabSticky && options.pinnedTabSizing === 'shrink' ? 'shrink' /* treat sticky shrink tabs as tabSizing: 'shrink' */ : options.tabSizing;
+		const tabSizing =
+			isTabSticky && options.pinnedTabSizing === 'shrink' ? 'shrink' /* treat sticky shrink tabs as tabSizing: 'shrink' */ : options.tabSizing;
 		for (const option of ['fit', 'shrink', 'fixed']) {
 			tabContainer.classList.toggle(`sizing-${option}`, tabSizing === option);
 		}
@@ -1853,7 +2066,13 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		this.redrawTabSelectedActiveAndDirty(this.groupsView.activeGroup === this.groupView, editor, tabContainer, tabActionBar);
 	}
 
-	private redrawTabLabel(editor: EditorInput, tabIndex: number, tabContainer: HTMLElement, tabLabelWidget: IResourceLabel, tabLabel: IEditorInputLabel): void {
+	private redrawTabLabel(
+		editor: EditorInput,
+		tabIndex: number,
+		tabContainer: HTMLElement,
+		tabLabelWidget: IResourceLabel,
+		tabLabel: IEditorInputLabel
+	): void {
 		tabContainer.style.removeProperty('--tab-sizing-fit-width');
 		const options = this.groupsView.partOptions;
 
@@ -1900,7 +2119,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 				},
 				icon: editor.getIcon(),
 				hideIcon: options.showIcons === false,
-				namePrefix,
+				namePrefix
 			}
 		);
 
@@ -1939,8 +2158,16 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 			// with connected tabs, it joins the surface the tab flows into, which a part whose editors have a surface of their
 			// own sets.
 			const editorBackgroundColor = this.theme.getColor(editorBackground);
-			const joinsEditor = !!activeTabBorderBottom && !!editorBackgroundColor && activeTabBorderBottom.rgba.r === editorBackgroundColor.rgba.r && activeTabBorderBottom.rgba.g === editorBackgroundColor.rgba.g && activeTabBorderBottom.rgba.b === editorBackgroundColor.rgba.b;
-			tabContainer.style.setProperty('--tab-border-bottom-color', joinsEditor ? `var(--modern-ui-connected-tab-surface, ${activeTabBorderColorBottom})` : activeTabBorderColorBottom ?? '');
+			const joinsEditor =
+				!!activeTabBorderBottom &&
+				!!editorBackgroundColor &&
+				activeTabBorderBottom.rgba.r === editorBackgroundColor.rgba.r &&
+				activeTabBorderBottom.rgba.g === editorBackgroundColor.rgba.g &&
+				activeTabBorderBottom.rgba.b === editorBackgroundColor.rgba.b;
+			tabContainer.style.setProperty(
+				'--tab-border-bottom-color',
+				joinsEditor ? `var(--modern-ui-connected-tab-surface, ${activeTabBorderColorBottom})` : (activeTabBorderColorBottom ?? '')
+			);
 		}
 
 		// Set border TOP if theme defined color
@@ -2009,7 +2236,10 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		const showLastStickyTabBorderColor = this.tabsModel.stickyCount !== this.tabsModel.count;
 
 		// Borders / Outline
-		const borderRightColor = ((isTabLastSticky && showLastStickyTabBorderColor ? this.getColor(TAB_LAST_PINNED_BORDER) : undefined) || this.getColor(TAB_BORDER) || this.getColor(contrastBorder));
+		const borderRightColor =
+			(isTabLastSticky && showLastStickyTabBorderColor ? this.getColor(TAB_LAST_PINNED_BORDER) : undefined) ||
+			this.getColor(TAB_BORDER) ||
+			this.getColor(contrastBorder);
 		tabContainer.style.borderRight = borderRightColor ? `1px solid ${borderRightColor}` : '';
 		tabContainer.style.outlineColor = this.getColor(activeContrastBorder) || '';
 	}
@@ -2025,7 +2255,9 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		// Inactive: only show "Unlock" and secondary actions
 		else {
 			return {
-				primary: this.groupsView.partOptions.alwaysShowEditorActions ? editorActions.primary : editorActions.primary.filter(action => action.id === UNLOCK_GROUP_COMMAND_ID),
+				primary: this.groupsView.partOptions.alwaysShowEditorActions
+					? editorActions.primary
+					: editorActions.primary.filter(action => action.id === UNLOCK_GROUP_COMMAND_ID),
 				secondary: editorActions.secondary
 			};
 		}
@@ -2036,7 +2268,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	getHeight(): number {
-
 		// Return quickly if our used dimensions are known
 		if (this.dimensions.used) {
 			return this.dimensions.used.height;
@@ -2066,13 +2297,11 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	layout(dimensions: IEditorTitleControlDimensions, options?: IMultiEditorTabsControlLayoutOptions): Dimension {
-
 		// Remember dimensions that we get
 		Object.assign(this.dimensions, dimensions);
 
 		if (this.visible) {
 			if (!this.layoutScheduler.value) {
-
 				// The layout of tabs can be an expensive operation because we access DOM properties
 				// that can result in the browser doing a full page layout to validate them. To buffer
 				// this a little bit we try at least to schedule this work on the next animation frame
@@ -2104,7 +2333,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private doLayout(dimensions: IEditorTitleControlDimensions, options?: IMultiEditorTabsControlLayoutOptions): void {
-
 		// Layout tabs
 		if (dimensions.container !== Dimension.None && dimensions.available !== Dimension.None) {
 			this.doLayoutTabs(dimensions, options);
@@ -2114,7 +2342,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		// return it fast from the `layout` call without having to
 		// compute it over and over again
 		const oldDimension = this.dimensions.used;
-		const newDimension = this.dimensions.used = new Dimension(dimensions.container.width, this.computeHeight());
+		const newDimension = (this.dimensions.used = new Dimension(dimensions.container.width, this.computeHeight()));
 
 		// In case the height of the title control changed from before
 		// (e.g. when wrapping toggles on/off or the tab height setting changes),
@@ -2165,11 +2393,11 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 			tab.classList.toggle('connected-tab-top-row', connected && topTabBar && tab.offsetTop === top);
 		});
 		this.updateWrappedAddTabAlignment(tabsWrapMultiLine);
-		const connectedTabsWrapping = connected && Array.from(this.parent.children).some(element =>
-			isHTMLElement(element) &&
-			element.classList.contains('tabs-and-actions-container') &&
-			element.classList.contains('wrapping')
-		);
+		const connectedTabsWrapping =
+			connected &&
+			Array.from(this.parent.children).some(
+				element => isHTMLElement(element) && element.classList.contains('tabs-and-actions-container') && element.classList.contains('wrapping')
+			);
 		this.parent.classList.toggle('connected-tabs-wrapping', connectedTabsWrapping);
 		const overflow = connected && tabsWrapMultiLine ? 'visible' : 'hidden';
 		assertReturnsDefined(this.tabsContainer).style.overflow = overflow;
@@ -2211,7 +2439,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
 		let availableWidth = tabsContainer.offsetWidth;
 		if (!wrapping) {
-			const stickyAddTabWidth = this.parent.closest('.modern-ui-tabs') ? this.addTabContainer?.offsetWidth ?? 0 : 0;
+			const stickyAddTabWidth = this.parent.closest('.modern-ui-tabs') ? (this.addTabContainer?.offsetWidth ?? 0) : 0;
 			availableWidth -= stickyAddTabWidth;
 
 			let stickyTabsWidth = 0;
@@ -2234,7 +2462,12 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private freezeFitTabWidthWithoutReservedActions(tab: HTMLElement): void {
-		if (!tab.classList.contains('sizing-fit') || tab.style.getPropertyValue('--tab-sizing-fit-width') || this.parent.classList.contains('tab-actions-reserve-space') || !this.parent.closest('.modern-ui-tabs')) {
+		if (
+			!tab.classList.contains('sizing-fit') ||
+			tab.style.getPropertyValue('--tab-sizing-fit-width') ||
+			this.parent.classList.contains('tab-actions-reserve-space') ||
+			!this.parent.closest('.modern-ui-tabs')
+		) {
 			return;
 		}
 
@@ -2262,7 +2495,9 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		const targetWindow = getWindow(tab);
 		const style = targetWindow.getComputedStyle(tab);
 		const width = Number.parseFloat(style.width);
-		const hasPersistentAction = (tab.classList.contains('dirty') && !(tab.classList.contains('close-action-off') && tab.classList.contains('dirty-border-top'))) || (tab.classList.contains('sticky') && !tab.classList.contains('pinned-action-off'));
+		const hasPersistentAction =
+			(tab.classList.contains('dirty') && !(tab.classList.contains('close-action-off') && tab.classList.contains('dirty-border-top'))) ||
+			(tab.classList.contains('sticky') && !tab.classList.contains('pinned-action-off'));
 		if ((tab.classList.contains('close-action-off') && !hasPersistentAction) || tab.classList.contains('sticky-compact')) {
 			return width;
 		}
@@ -2276,16 +2511,27 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		const labelContainer = label?.querySelector<HTMLElement>('.monaco-icon-label-container');
 		/* eslint-enable eslint-js/no-restricted-syntax */
 		const nameWidth = name ? Number.parseFloat(targetWindow.getComputedStyle(name).width) : 0;
-		const adornmentWidth = label && labelContainer ? Number.parseFloat(targetWindow.getComputedStyle(label).width) - Number.parseFloat(targetWindow.getComputedStyle(labelContainer).width) : 0;
+		const adornmentWidth =
+			label && labelContainer
+				? Number.parseFloat(targetWindow.getComputedStyle(label).width) - Number.parseFloat(targetWindow.getComputedStyle(labelContainer).width)
+				: 0;
 		const borderWidth = Number.parseFloat(style.borderLeftWidth) + Number.parseFloat(style.borderRightWidth);
-		const shortNameWidth = Math.max(Number.parseFloat(style.fontSize), MultiEditorTabsControl.TAB_WIDTH.fit - labelPadding - actionPadding - adornmentWidth - borderWidth);
+		const shortNameWidth = Math.max(
+			Number.parseFloat(style.fontSize),
+			MultiEditorTabsControl.TAB_WIDTH.fit - labelPadding - actionPadding - adornmentWidth - borderWidth
+		);
 		const minimumLabelWidth = adornmentWidth + Math.min(nameWidth, shortNameWidth);
 		// Keep short fit names complete without reserving the action column on naturally wider tabs.
 		return Math.max(intrinsicWidth, labelPadding + actionPadding + minimumLabelWidth + borderWidth);
 	}
 
 	private doLayoutTabsWrapping(dimensions: IEditorTitleControlDimensions, forceTabsWrapMultiLine?: boolean): boolean {
-		const [tabsAndActionsContainer, tabsContainer, editorToolbarsContainer, tabsScrollbar] = assertReturnsAllDefined(this.tabsAndActionsContainer, this.tabsContainer, this.editorToolbarsContainer, this.tabsScrollbar);
+		const [tabsAndActionsContainer, tabsContainer, editorToolbarsContainer, tabsScrollbar] = assertReturnsAllDefined(
+			this.tabsAndActionsContainer,
+			this.tabsContainer,
+			this.editorToolbarsContainer,
+			this.tabsScrollbar
+		);
 
 		const editorToolbarWidth = () => editorToolbarsContainer.offsetWidth;
 
@@ -2332,7 +2578,9 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 				}
 
 				const lastItem = this.addTabContainer ?? lastTab;
-				const availableWidth = tabsWrapMultiLine ? Math.min(tabsContainer.offsetWidth, getContentWidth(tabsAndActionsContainer), dimensions.available.width) : dimensions.available.width;
+				const availableWidth = tabsWrapMultiLine
+					? Math.min(tabsContainer.offsetWidth, getContentWidth(tabsAndActionsContainer), dimensions.available.width)
+					: dimensions.available.width;
 				let requiredWidth = lastItem === lastTab ? 0 : getTotalWidth(lastItem) + (tabsWrapMultiLine ? 0 : editorToolbarWidth());
 				this.forEachTab((_editor, _index, tab) => {
 					const toolbarReserve = !tabsWrapMultiLine && tab === lastTab && lastItem === lastTab ? editorToolbarWidth() : 0;
@@ -2370,9 +2618,9 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 			// Tabs wrap multiline: remove wrapping under certain size constraint conditions
 			if (tabsWrapMultiLine) {
 				if (
-					(tabsAndActionsContainer.offsetHeight > dimensions.available.height) ||				// if the complete wrapped title exceeds available height
-					(allTabsWidth === visibleTabsWidth && tabsContainer.offsetHeight === this.tabHeight) ||	// if wrapping is not needed anymore
-					(!tabsFitWrapped())																		// if a tab or the trailing controls do not fit anymore
+					tabsAndActionsContainer.offsetHeight > dimensions.available.height || // if the complete wrapped title exceeds available height
+					(allTabsWidth === visibleTabsWidth && tabsContainer.offsetHeight === this.tabHeight) || // if wrapping is not needed anymore
+					!tabsFitWrapped() // if a tab or the trailing controls do not fit anymore
 				) {
 					updateTabsWrapping(false);
 				}
@@ -2401,7 +2649,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		// class controls additional properties of tab when it is
 		// the last tab in a row
 		if (tabsWrapMultiLine) {
-
 			// Using a map here to change classes after the for loop is
 			// crucial for performance because changing the class on a
 			// tab can result in layouts of the rendering engine.
@@ -2460,10 +2707,22 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	 * row; otherwise the control stays on its own row. Applied after the wrapping layout, which it does not change.
 	 */
 	private layoutAddTabWithLastTab(tabsWrapMultiLine: boolean): void {
-		const [tabsAndActionsContainer, tabsContainer, editorToolbarsContainer] = [this.tabsAndActionsContainer, this.tabsContainer, this.editorToolbarsContainer];
+		const [tabsAndActionsContainer, tabsContainer, editorToolbarsContainer] = [
+			this.tabsAndActionsContainer,
+			this.tabsContainer,
+			this.editorToolbarsContainer
+		];
 		const addTabContainer = this.addTabContainer;
 		const lastTab = this.getLastTab();
-		if (!tabsWrapMultiLine || !tabsAndActionsContainer || !tabsContainer || !editorToolbarsContainer || !addTabContainer || !lastTab || lastTab.offsetTop === addTabContainer.offsetTop) {
+		if (
+			!tabsWrapMultiLine ||
+			!tabsAndActionsContainer ||
+			!tabsContainer ||
+			!editorToolbarsContainer ||
+			!addTabContainer ||
+			!lastTab ||
+			lastTab.offsetTop === addTabContainer.offsetTop
+		) {
 			return;
 		}
 
@@ -2516,7 +2775,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		const leadingTab = precedingRowTabs.reduce((leading, tab) => {
 			const bounds = tab.getBoundingClientRect();
 			const leadingBounds = leading.getBoundingClientRect();
-			return rightToLeft ? bounds.right > leadingBounds.right ? tab : leading : bounds.left < leadingBounds.left ? tab : leading;
+			return rightToLeft ? (bounds.right > leadingBounds.right ? tab : leading) : bounds.left < leadingBounds.left ? tab : leading;
 		});
 		const leadingTabStyle = targetWindow.getComputedStyle(leadingTab);
 		const desiredInset = Number.parseFloat(rightToLeft ? leadingTabStyle.paddingRight : leadingTabStyle.paddingLeft);
@@ -2577,7 +2836,8 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
 		// Figure out if active tab is positioned static which has an
 		// impact on whether to reveal the tab or not later
-		let activeTabPositionStatic = this.groupsView.partOptions.pinnedTabSizing !== 'normal' && typeof activeTabIndex === 'number' && this.tabsModel.isSticky(activeTabIndex);
+		let activeTabPositionStatic =
+			this.groupsView.partOptions.pinnedTabSizing !== 'normal' && typeof activeTabIndex === 'number' && this.tabsModel.isSticky(activeTabIndex);
 
 		// Special case: we have sticky tabs but the available space for showing tabs
 		// is little enough that we need to disable sticky tabs sticky positioning
@@ -2599,14 +2859,24 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		const activeTabFill = activeTab?.firstElementChild;
 		const overflowEdge = this.connectedTabOverflowEdge;
 		overflowEdge?.classList.toggle('connected-tab-top-row', !!activeTab?.classList.contains('connected-tab-top-row'));
-		if (activeTab && !activeTab.classList.contains('connected-tab-upper-row') && isHTMLElement(activeTabFill) && overflowEdge && !activeTabPositionStatic && this.parent.closest(CONNECTED_EDITOR_TABS_SELECTOR)) {
+		if (
+			activeTab &&
+			!activeTab.classList.contains('connected-tab-upper-row') &&
+			isHTMLElement(activeTabFill) &&
+			overflowEdge &&
+			!activeTabPositionStatic &&
+			this.parent.closest(CONNECTED_EDITOR_TABS_SELECTOR)
+		) {
 			// DOM bounds reflect native scroll clamping before the custom scrollbar dimensions update.
 			const scrollLeft = tabsContainer.scrollLeft;
 			const tabsBounds = tabsContainer.getBoundingClientRect();
 			const fillBounds = activeTabFill.getBoundingClientRect();
 			const scrollableBounds = tabsScrollbar.getDomNode().getBoundingClientRect();
 			const targetWindow = getWindow(activeTabFill);
-			overflowEdge.style.setProperty('--modern-ui-connected-tab-border', targetWindow.getComputedStyle(activeTab).getPropertyValue('--modern-ui-connected-tab-border'));
+			overflowEdge.style.setProperty(
+				'--modern-ui-connected-tab-border',
+				targetWindow.getComputedStyle(activeTab).getPropertyValue('--modern-ui-connected-tab-border')
+			);
 			const edgeStyle = targetWindow.getComputedStyle(assertReturnsDefined(activeTabFill.nextElementSibling));
 			overflowEdge.classList.toggle('connected-tab-square-left', edgeStyle.borderTopLeftRadius === '0px');
 			overflowEdge.style.setProperty('--modern-ui-connected-tab-overflow-top-border', edgeStyle.borderTopColor);
@@ -2626,7 +2896,7 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 				fillRight: (fillBounds.right - tabsBounds.left) / scale + scrollLeft,
 				viewportLeft: stickyTabsWidth,
 				viewportRight,
-				shoulderExtent: Number.parseFloat(targetWindow.getComputedStyle(activeTabFill, '::after').width),
+				shoulderExtent: Number.parseFloat(targetWindow.getComputedStyle(activeTabFill, '::after').width)
 			};
 			this.updateConnectedTabOverflowHover();
 		}
@@ -2650,11 +2920,11 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 
 		// Revealing the active tab is skipped under some conditions:
 		if (
-			this.blockRevealActiveTab ||							// explicitly disabled
-			typeof activeTabPosX !== 'number' ||					// invalid dimension
-			typeof activeTabWidth !== 'number' ||					// invalid dimension
-			activeTabPositionStatic ||								// static tab (sticky)
-			(!dimensionsChanged && !options?.forceRevealActiveTab) 	// dimensions did not change and we have low layout priority (https://github.com/microsoft/vscode/issues/133631)
+			this.blockRevealActiveTab || // explicitly disabled
+			typeof activeTabPosX !== 'number' || // invalid dimension
+			typeof activeTabWidth !== 'number' || // invalid dimension
+			activeTabPositionStatic || // static tab (sticky)
+			(!dimensionsChanged && !options?.forceRevealActiveTab) // dimensions did not change and we have low layout priority (https://github.com/microsoft/vscode/issues/133631)
 		) {
 			this.blockRevealActiveTab = false;
 			return;
@@ -2666,11 +2936,12 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		const previousTab = this.connectedTabBounds?.tab.previousElementSibling;
 		const activeTabLeftShoulderWidth = previousTab && !previousTab.classList.contains('last-in-row') ? activeTabShoulderWidth : 0;
 		// Round outwards so fractional bounds cannot leave either shoulder clipped.
-		const adjustedActiveTabPosX = (this.connectedTabBounds
-			? Math.floor(this.connectedTabBounds.fillLeft - activeTabLeftShoulderWidth)
-			: activeTabPosX) - stickyTabsWidth;
+		const adjustedActiveTabPosX =
+			(this.connectedTabBounds ? Math.floor(this.connectedTabBounds.fillLeft - activeTabLeftShoulderWidth) : activeTabPosX) - stickyTabsWidth;
 		const activeTabRight = this.connectedTabBounds
-			? Math.ceil(this.connectedTabBounds.fillRight + activeTabShoulderWidth) + (this.connectedTabBounds.tab.classList.contains('connected-tab-last') ? 1 : 0) - stickyTabsWidth
+			? Math.ceil(this.connectedTabBounds.fillRight + activeTabShoulderWidth) +
+				(this.connectedTabBounds.tab.classList.contains('connected-tab-last') ? 1 : 0) -
+				stickyTabsWidth
 			: adjustedActiveTabPosX + activeTabWidth;
 		const activeTabFits = activeTabRight - adjustedActiveTabPosX <= availableTabsContainerWidth;
 
@@ -2778,14 +3049,21 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 			const shoulderInset = 'calc(-1 * (var(--modern-ui-connected-tab-shoulder-radius, 0px) + var(--vscode-strokeThickness)))';
 			for (const { tab, clipped } of clipping) {
 				// Retain the natural shoulder only when it fits entirely before Add Tab.
-				const shoulderFits = tab.classList.contains('active') && this.connectedTabBounds && clipped + this.connectedTabBounds.shoulderExtent <= shoulderSpace;
+				const shoulderFits =
+					tab.classList.contains('active') && this.connectedTabBounds && clipped + this.connectedTabBounds.shoulderExtent <= shoulderSpace;
 				const inset = clipped - (shoulderFits ? shoulderSpace : 0);
-				tab.style.clipPath = clipped > 0 ? `inset(calc(-1 * var(--vscode-strokeThickness)) ${rtl ? shoulderInset : `${inset}px`} calc(-1 * var(--vscode-strokeThickness)) ${rtl ? `${inset}px` : shoulderInset})` : '';
+				tab.style.clipPath =
+					clipped > 0
+						? `inset(calc(-1 * var(--vscode-strokeThickness)) ${rtl ? shoulderInset : `${inset}px`} calc(-1 * var(--vscode-strokeThickness)) ${rtl ? `${inset}px` : shoulderInset})`
+						: '';
 				tab.classList.toggle('connected-tab-add-clipped', clipped > 0);
 			}
 		} else {
 			if (this.connectedTabBounds) {
-				const viewportRight = (this.addTabContainer?.offsetWidth ?? 0) === 0 && this.tabsContainer ? this.tabsContainer.offsetWidth : this.connectedTabBounds.viewportRight;
+				const viewportRight =
+					(this.addTabContainer?.offsetWidth ?? 0) === 0 && this.tabsContainer
+						? this.tabsContainer.offsetWidth
+						: this.connectedTabBounds.viewportRight;
 				this.connectedTabBounds.overflowEdge.style.left = `${this.connectedTabBounds.viewportLeft}px`;
 				this.connectedTabBounds.overflowEdge.style.right = `${this.tabsContainer ? this.tabsContainer.offsetWidth - viewportRight : 0}px`;
 				updateConnectedTabClipping({ ...this.connectedTabBounds, viewportRight }, scrollLeft);
@@ -2841,7 +3119,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 	}
 
 	private blockRevealActiveTabOnce(): void {
-
 		// When closing tabs through the tab close button or gesture, the user
 		// might want to rapidly close tabs in sequence and as such revealing
 		// the active tab after each close would be annoying. As such we block
@@ -2963,7 +3240,13 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 		// Check for URI transfer
 		else {
 			const dropHandler = this.instantiationService.createInstance(ResourcesDropHandler, { allowWorkspaceOpen: false });
-			dropHandler.handleDrop(e, getWindow(this.parent), () => this.groupView, () => this.groupView.focus(), options);
+			dropHandler.handleDrop(
+				e,
+				getWindow(this.parent),
+				() => this.groupView,
+				() => this.groupView.focus(),
+				options
+			);
 		}
 	}
 
@@ -2975,7 +3258,6 @@ export class MultiEditorTabsControl extends EditorTabsControl {
 }
 
 registerThemingParticipant((theme, collector) => {
-
 	// Add bottom border to tabs when wrapping
 	const borderColor = theme.getColor(TAB_BORDER);
 	if (borderColor) {
@@ -3130,7 +3412,12 @@ registerThemingParticipant((theme, collector) => {
 
 		let adjustedTabDragBackground: Color | undefined;
 		if (editorGroupHeaderTabsBackground && editorBackgroundColor && editorDragAndDropBackground && editorBackgroundColor) {
-			adjustedTabDragBackground = editorGroupHeaderTabsBackground.flatten(editorBackgroundColor, editorDragAndDropBackground, editorBackgroundColor, workbenchBackground);
+			adjustedTabDragBackground = editorGroupHeaderTabsBackground.flatten(
+				editorBackgroundColor,
+				editorDragAndDropBackground,
+				editorBackgroundColor,
+				workbenchBackground
+			);
 		}
 
 		// Adjust gradient for focused and unfocused hover background

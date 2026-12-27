@@ -17,7 +17,7 @@ export interface ICustomizationTreeGroup<T> {
 }
 
 export const customizationTreeStyles = {
-	treeStickyScrollBackground: 'agentsPanel.background',
+	treeStickyScrollBackground: 'agentsPanel.background'
 };
 
 export function getCustomizationTreeContentHeight(container: HTMLElement, treeContainer: HTMLElement, fallbackHeight: number): number {
@@ -31,10 +31,8 @@ export function asTreeRenderer<T, TTemplateData>(renderer: IListRenderer<T, TTem
 		templateId: renderer.templateId,
 		renderTemplate: container => renderer.renderTemplate(container),
 		renderElement: (node, index, templateData) => renderer.renderElement(node.element, index, templateData),
-		disposeElement: renderer.disposeElement
-			? (node, index, templateData) => renderer.disposeElement!(node.element, index, templateData)
-			: undefined,
-		disposeTemplate: templateData => renderer.disposeTemplate(templateData),
+		disposeElement: renderer.disposeElement ? (node, index, templateData) => renderer.disposeElement!(node.element, index, templateData) : undefined,
+		disposeTemplate: templateData => renderer.disposeTemplate(templateData)
 	};
 }
 
@@ -42,7 +40,10 @@ export function asTreeRenderer<T, TTemplateData>(renderer: IListRenderer<T, TTem
  * Whether the entry has a row in the tree, that is, it is not inside a
  * collapsed group.
  */
-export function isCustomizationTreeEntryVisible<T>(tree: { hasElement(element: T): boolean; getParentElement(element: T): T | null; isCollapsed(element: T): boolean }, entry: T): boolean {
+export function isCustomizationTreeEntryVisible<T>(
+	tree: { hasElement(element: T): boolean; getParentElement(element: T): T | null; isCollapsed(element: T): boolean },
+	entry: T
+): boolean {
 	if (!tree.hasElement(entry)) {
 		return false;
 	}
@@ -57,9 +58,9 @@ export function isCustomizationTreeEntryVisible<T>(tree: { hasElement(element: T
 export function getCustomizationTreeAriaLabel(label: string, count: number, collapsed: boolean): string {
 	return localize(
 		'customizationTreeGroupAriaLabel',
-		"{0}, {1} items, {2}",
+		'{0}, {1} items, {2}',
 		label,
 		count,
-		collapsed ? localize('collapsed', "collapsed") : localize('expanded', "expanded"),
+		collapsed ? localize('collapsed', 'collapsed') : localize('expanded', 'expanded')
 	);
 }

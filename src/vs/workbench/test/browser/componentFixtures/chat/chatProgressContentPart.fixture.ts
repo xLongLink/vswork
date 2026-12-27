@@ -40,10 +40,10 @@ import '../../../../../sessions/browser/media/style.css';
 import { type IChatBackgroundShell } from '../../../../common/chatBackgroundShell.js';
 
 function createMockContext(opts?: { isComplete?: boolean; hasFollowingContent?: boolean }): IChatContentPartRenderContext {
-	const element = new class extends mock<IChatResponseViewModel>() {
+	const element = new (class extends mock<IChatResponseViewModel>() {
 		override readonly isComplete = opts?.isComplete ?? false;
 		override readonly sessionResource = URI.parse('chat-session:/progress-fixture');
-	}();
+	})();
 	return {
 		element,
 		inlineTextModels: upcastPartial<InlineTextModelCollection>({}),
@@ -56,14 +56,14 @@ function createMockContext(opts?: { isComplete?: boolean; hasFollowingContent?: 
 		treeStartIndex: 0,
 		diffEditorPool: undefined!,
 		currentWidth: observableValue('currentWidth', 400),
-		onDidChangeVisibility: Event.None,
+		onDidChangeVisibility: Event.None
 	};
 }
 
 function createProgressMessage(text: string): IChatProgressMessage {
 	return {
 		kind: 'progressMessage',
-		content: new MarkdownString(text),
+		content: new MarkdownString(text)
 	};
 }
 
@@ -76,23 +76,30 @@ function renderProgressPart(
 		forceShowMessage?: boolean;
 		icon?: ThemeIcon;
 		shimmer?: boolean;
-	},
+	}
 ): void {
 	const { container, disposableStore } = context;
 
-	const mockAnchorService = new class extends mock<IChatMarkdownAnchorService>() {
-		override register() { return { dispose() { } }; }
-	}();
+	const mockAnchorService = new (class extends mock<IChatMarkdownAnchorService>() {
+		override register() {
+			return { dispose() {} };
+		}
+	})();
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: context.theme,
-		additionalServices: (reg) => {
-			reg.defineInstance(ILabelService, new class extends mock<ILabelService>() {
-				override getUriLabel(uri: URI): string { return uri.path; }
-			}());
+		additionalServices: reg => {
+			reg.defineInstance(
+				ILabelService,
+				new (class extends mock<ILabelService>() {
+					override getUriLabel(uri: URI): string {
+						return uri.path;
+					}
+				})()
+			);
 			reg.define(IMarkdownRendererService, MarkdownRendererService);
 			reg.defineInstance(IChatMarkdownAnchorService, mockAnchorService);
-		},
+		}
 	});
 
 	const markdownRenderer = instantiationService.createInstance(ChatContentMarkdownRenderer);
@@ -108,7 +115,7 @@ function renderProgressPart(
 			opts?.icon,
 			undefined, // toolInvocation
 			opts?.shimmer,
-			undefined, // isWorkingProgress
+			undefined // isWorkingProgress
 		)
 	);
 
@@ -123,7 +130,14 @@ function renderProgressPart(
 	container.appendChild(itemContainer);
 }
 
-async function renderWorkingBackgroundActivity(context: ComponentFixtureContext, openDropdown: boolean, kind: 'subagents' | 'backgroundShells' | 'mixed' | 'none' = 'subagents', showReference = false, responseStats?: ChatResponseStats, responseStatsTokens?: ChatResponseStatsTokens): Promise<void> {
+async function renderWorkingBackgroundActivity(
+	context: ComponentFixtureContext,
+	openDropdown: boolean,
+	kind: 'subagents' | 'backgroundShells' | 'mixed' | 'none' = 'subagents',
+	showReference = false,
+	responseStats?: ChatResponseStats,
+	responseStatsTokens?: ChatResponseStatsTokens
+): Promise<void> {
 	const { container, disposableStore, theme } = context;
 	const wide = kind === 'backgroundShells' || kind === 'mixed';
 	container.style.width = wide ? '920px' : '440px';
@@ -134,15 +148,20 @@ async function renderWorkingBackgroundActivity(context: ComponentFixtureContext,
 		colorTheme: theme,
 		additionalServices: reg => {
 			registerChatFixtureServices(reg);
-			reg.defineInstance(ILayoutService, new class extends mock<ILayoutService>() {
-				override readonly mainContainer = container;
-				override readonly activeContainer = container;
-				override readonly onDidLayoutContainer = Event.None;
-				override getContainer(): HTMLElement { return container; }
-			}());
+			reg.defineInstance(
+				ILayoutService,
+				new (class extends mock<ILayoutService>() {
+					override readonly mainContainer = container;
+					override readonly activeContainer = container;
+					override readonly onDidLayoutContainer = Event.None;
+					override getContainer(): HTMLElement {
+						return container;
+					}
+				})()
+			);
 			reg.define(IContextViewService, ContextViewService);
 			reg.define(IActionWidgetService, ActionWidgetService);
-		},
+		}
 	});
 	disposableStore.add(registerActionWidgetTestKeybindings(container, instantiationService.get(IContextKeyService), instantiationService));
 	const configurationService = instantiationService.get(IConfigurationService);
@@ -158,18 +177,23 @@ async function renderWorkingBackgroundActivity(context: ComponentFixtureContext,
 		await configurationService.setUserConfiguration(ChatConfiguration.ResponseStatsTokens, responseStatsTokens);
 	}
 	instantiationService.get(IMarkdownRendererService).setDefaultCodeBlockRenderer(instantiationService.createInstance(EditorMarkdownCodeBlockRenderer));
-	const subagents = createSessionSubagentsPillData(observableValue('subagents', [
-		{ id: 'tests', title: 'Checking the regression tests', isActive: false, open: () => { } },
-		{ id: 'review', title: 'Reviewing the dropdown behavior', isActive: true, open: () => { } },
-		{ id: 'a11y', title: 'Checking keyboard accessibility', isActive: true, open: () => { } },
-	]), instantiationService.get(ISessionChatPillVisibilityService).subagents);
-	const shells = observableValue<readonly IChatBackgroundShell[]>('shells', [{
-		id: 'tests',
-		description: 'Running the regression tests',
-		command: 'npm test',
-		startedAt: new Date(Date.now() - 60_000).toISOString(),
-	}]);
-	const element = new class extends mock<IChatResponseViewModel>() {
+	const subagents = createSessionSubagentsPillData(
+		observableValue('subagents', [
+			{ id: 'tests', title: 'Checking the regression tests', isActive: false, open: () => {} },
+			{ id: 'review', title: 'Reviewing the dropdown behavior', isActive: true, open: () => {} },
+			{ id: 'a11y', title: 'Checking keyboard accessibility', isActive: true, open: () => {} }
+		]),
+		instantiationService.get(ISessionChatPillVisibilityService).subagents
+	);
+	const shells = observableValue<readonly IChatBackgroundShell[]>('shells', [
+		{
+			id: 'tests',
+			description: 'Running the regression tests',
+			command: 'npm test',
+			startedAt: new Date(Date.now() - 60_000).toISOString()
+		}
+	]);
+	const element = new (class extends mock<IChatResponseViewModel>() {
 		override readonly id = 'running-subagents';
 		override readonly sessionResource = URI.parse('chat-fixture:/running-subagents');
 		override readonly isComplete = false;
@@ -180,32 +204,54 @@ async function renderWorkingBackgroundActivity(context: ComponentFixtureContext,
 			confirmationAdjustedTimestamp: constObservable(1000),
 			isPendingConfirmation: constObservable({ startedWaitingAt: 164_000 }),
 			usageObs: constObservable({ kind: 'usage', promptTokens: 18_000, completionTokens: 310, latestModelCall: { duration: 5000 } }),
-			completionTokenCountObs: constObservable(12_840),
+			completionTokenCountObs: constObservable(12_840)
 		});
-		override setVote(): void { }
-	}();
+		override setVote(): void {}
+	})();
 	const markdownRenderer = instantiationService.createInstance(ChatContentMarkdownRenderer);
 	const renderContext: IChatContentPartRenderContext = {
 		...createMockContext(),
 		element,
 		suppressProgressShimmer: true,
-		backgroundActivityPillSections: { subagents: subagents.inProgressSections, backgroundShells: shells },
+		backgroundActivityPillSections: { subagents: subagents.inProgressSections, backgroundShells: shells }
 	};
-	const part = disposableStore.add(instantiationService.createInstance(ChatWorkingProgressContentPart, kind === 'none' ? { kind: 'working' } : {
-		kind: 'working',
-		content: new MarkdownString(kind === 'subagents' ? '2 subagents running' : kind === 'backgroundShells' ? '1 background command running' : '2 subagents and 1 background command running'),
-		backgroundActivity: {
-			subagents: kind !== 'backgroundShells' ? '2 subagents running' : undefined,
-			backgroundShells: kind !== 'subagents' ? '1 background command running' : undefined,
-		},
-	}, markdownRenderer, renderContext));
+	const part = disposableStore.add(
+		instantiationService.createInstance(
+			ChatWorkingProgressContentPart,
+			kind === 'none'
+				? { kind: 'working' }
+				: {
+						kind: 'working',
+						content: new MarkdownString(
+							kind === 'subagents'
+								? '2 subagents running'
+								: kind === 'backgroundShells'
+									? '1 background command running'
+									: '2 subagents and 1 background command running'
+						),
+						backgroundActivity: {
+							subagents: kind !== 'backgroundShells' ? '2 subagents running' : undefined,
+							backgroundShells: kind !== 'subagents' ? '1 background command running' : undefined
+						}
+					},
+			markdownRenderer,
+			renderContext
+		)
+	);
 	const row = dom.append(container, dom.$('.interactive-item-container.interactive-response.chat-persistent-progress'));
 	const value = dom.append(row, dom.$('.value'));
 	if (showReference) {
-		const reference = disposableStore.add(instantiationService.createInstance(ChatWorkingProgressContentPart, {
-			kind: 'working',
-			content: new MarkdownString('Reasoning'),
-		}, markdownRenderer, renderContext));
+		const reference = disposableStore.add(
+			instantiationService.createInstance(
+				ChatWorkingProgressContentPart,
+				{
+					kind: 'working',
+					content: new MarkdownString('Reasoning')
+				},
+				markdownRenderer,
+				renderContext
+			)
+		);
 		value.appendChild(reference.domNode);
 	}
 	value.appendChild(part.domNode);
@@ -223,135 +269,141 @@ async function renderWorkingBackgroundActivity(context: ComponentFixtureContext,
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	WorkingStatusLabelAlignment: defineComponentFixture({
-		labels: { kind: 'animated' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, false, 'subagents', true),
-	}),
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		WorkingStatusLabelAlignment: defineComponentFixture({
+			labels: { kind: 'animated' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, false, 'subagents', true)
+		}),
 
-	RunningSubagents: defineComponentFixture({
-		labels: { kind: 'animated' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, false),
-	}),
+		RunningSubagents: defineComponentFixture({
+			labels: { kind: 'animated' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, false)
+		}),
 
-	RunningSubagentsDropdown: defineComponentFixture({
-		labels: { kind: 'animated' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, true),
-	}),
+		RunningSubagentsDropdown: defineComponentFixture({
+			labels: { kind: 'animated' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, true)
+		}),
 
-	RunningBackgroundCommands: defineComponentFixture({
-		labels: { kind: 'animated' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, false, 'backgroundShells'),
-	}),
+		RunningBackgroundCommands: defineComponentFixture({
+			labels: { kind: 'animated' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, false, 'backgroundShells')
+		}),
 
-	RunningBackgroundCommandsDropdown: defineComponentFixture({
-		labels: { kind: 'animated' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, true, 'backgroundShells'),
-	}),
+		RunningBackgroundCommandsDropdown: defineComponentFixture({
+			labels: { kind: 'animated' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, true, 'backgroundShells')
+		}),
 
-	RunningMixedBackgroundActivity: defineComponentFixture({
-		labels: { kind: 'animated' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, false, 'mixed'),
-	}),
+		RunningMixedBackgroundActivity: defineComponentFixture({
+			labels: { kind: 'animated' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, false, 'mixed')
+		}),
 
-	RunningMixedBackgroundActivityDropdown: defineComponentFixture({
-		labels: { kind: 'animated' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, true, 'mixed'),
-	}),
+		RunningMixedBackgroundActivityDropdown: defineComponentFixture({
+			labels: { kind: 'animated' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, true, 'mixed')
+		}),
 
-	ResponseStats: defineComponentFixture({
-		labels: { kind: 'animated' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, false, 'none', false, ChatResponseStats.Progress),
-	}),
+		ResponseStats: defineComponentFixture({
+			labels: { kind: 'animated' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, false, 'none', false, ChatResponseStats.Progress)
+		}),
 
-	RunningSubagentsResponseStats: defineComponentFixture({
-		labels: { kind: 'animated' },
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, false, 'subagents', false, ChatResponseStats.Progress),
-	}),
+		RunningSubagentsResponseStats: defineComponentFixture({
+			labels: { kind: 'animated' },
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, false, 'subagents', false, ChatResponseStats.Progress)
+		}),
 
-	ResponseStatsWithMessage: defineComponentFixture({
-		labels: { kind: 'animated' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, false, 'none', false, ChatResponseStats.ProgressWithMessage),
-	}),
+		ResponseStatsWithMessage: defineComponentFixture({
+			labels: { kind: 'animated' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, false, 'none', false, ChatResponseStats.ProgressWithMessage)
+		}),
 
-	RunningSubagentsResponseStatsWithMessage: defineComponentFixture({
-		labels: { kind: 'animated' },
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, false, 'subagents', false, ChatResponseStats.ProgressWithMessage),
-	}),
+		RunningSubagentsResponseStatsWithMessage: defineComponentFixture({
+			labels: { kind: 'animated' },
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, false, 'subagents', false, ChatResponseStats.ProgressWithMessage)
+		}),
 
-	ResponseStatsTokenCount: defineComponentFixture({
-		labels: { kind: 'animated' },
-		virtualTime: { enabled: false },
-		render: ctx => renderWorkingBackgroundActivity(ctx, false, 'none', false, ChatResponseStats.ProgressWithMessage, ChatResponseStatsTokens.Count),
-	}),
+		ResponseStatsTokenCount: defineComponentFixture({
+			labels: { kind: 'animated' },
+			virtualTime: { enabled: false },
+			render: ctx => renderWorkingBackgroundActivity(ctx, false, 'none', false, ChatResponseStats.ProgressWithMessage, ChatResponseStatsTokens.Count)
+		}),
 
-	WithSpinner: defineComponentFixture({
-		labels: { kind: 'animated' },
-		render: (ctx) => renderProgressPart(
-			ctx,
-			createProgressMessage('Searching workspace for relevant files...'),
-			createMockContext({ isComplete: false }),
-			{ forceShowSpinner: true, forceShowMessage: true, shimmer: false },
-		),
-	}),
+		WithSpinner: defineComponentFixture({
+			labels: { kind: 'animated' },
+			render: ctx =>
+				renderProgressPart(ctx, createProgressMessage('Searching workspace for relevant files...'), createMockContext({ isComplete: false }), {
+					forceShowSpinner: true,
+					forceShowMessage: true,
+					shimmer: false
+				})
+		}),
 
-	Completed: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderProgressPart(
-			ctx,
-			createProgressMessage('Found 12 relevant files'),
-			createMockContext({ isComplete: true }),
-			{ forceShowSpinner: false, forceShowMessage: true },
-		),
-	}),
+		Completed: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderProgressPart(ctx, createProgressMessage('Found 12 relevant files'), createMockContext({ isComplete: true }), {
+					forceShowSpinner: false,
+					forceShowMessage: true
+				})
+		}),
 
-	WithCustomIcon: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => renderProgressPart(
-			ctx,
-			createProgressMessage('Running tests...'),
-			createMockContext({ isComplete: false }),
-			{ forceShowSpinner: true, forceShowMessage: true, icon: Codicon.beaker },
-		),
-	}),
+		WithCustomIcon: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				renderProgressPart(ctx, createProgressMessage('Running tests...'), createMockContext({ isComplete: false }), {
+					forceShowSpinner: true,
+					forceShowMessage: true,
+					icon: Codicon.beaker
+				})
+		}),
 
-	WithInlineCode: defineComponentFixture({
-		labels: { kind: 'animated' },
-		render: (ctx) => renderProgressPart(
-			ctx,
-			createProgressMessage('Reading `src/vs/workbench/contrib/chat/browser/chatWidget.ts`'),
-			createMockContext({ isComplete: false }),
-			{ forceShowSpinner: true, forceShowMessage: true, shimmer: false },
-		),
-	}),
+		WithInlineCode: defineComponentFixture({
+			labels: { kind: 'animated' },
+			render: ctx =>
+				renderProgressPart(
+					ctx,
+					createProgressMessage('Reading `src/vs/workbench/contrib/chat/browser/chatWidget.ts`'),
+					createMockContext({ isComplete: false }),
+					{ forceShowSpinner: true, forceShowMessage: true, shimmer: false }
+				)
+		}),
 
-	LongMessage: defineComponentFixture({
-		labels: { kind: 'animated' },
-		render: (ctx) => renderProgressPart(
-			ctx,
-			createProgressMessage('Searching across multiple workspace folders for TypeScript files matching the pattern you described, including test files and configuration'),
-			createMockContext({ isComplete: false }),
-			{ forceShowSpinner: true, forceShowMessage: true, shimmer: false },
-		),
-	}),
-});
+		LongMessage: defineComponentFixture({
+			labels: { kind: 'animated' },
+			render: ctx =>
+				renderProgressPart(
+					ctx,
+					createProgressMessage(
+						'Searching across multiple workspace folders for TypeScript files matching the pattern you described, including test files and configuration'
+					),
+					createMockContext({ isComplete: false }),
+					{ forceShowSpinner: true, forceShowMessage: true, shimmer: false }
+				)
+		})
+	}
+);

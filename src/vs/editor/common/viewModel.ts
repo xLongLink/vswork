@@ -25,7 +25,6 @@ import { InlineDecoration } from './viewModel/inlineDecorations.js';
 import { EditorOption, FindComputedEditorOptionValueById } from './config/editorOptions.js';
 
 export interface IViewModel extends ICursorSimpleModel, ISimpleModel {
-
 	readonly model: ITextModel;
 
 	readonly coordinatesConverter: ICoordinatesConverter;
@@ -71,7 +70,12 @@ export interface IViewModel extends ICursorSimpleModel, ISimpleModel {
 	getLineLength(lineNumber: number): number;
 	getActiveIndentGuide(lineNumber: number, minLineNumber: number, maxLineNumber: number): IActiveIndentGuideInfo;
 	getLinesIndentGuides(startLineNumber: number, endLineNumber: number): number[];
-	getBracketGuidesInRangeByLine(startLineNumber: number, endLineNumber: number, activePosition: IPosition | null, options: BracketGuideOptions): IndentGuide[][];
+	getBracketGuidesInRangeByLine(
+		startLineNumber: number,
+		endLineNumber: number,
+		activePosition: IPosition | null,
+		options: BracketGuideOptions
+	): IndentGuide[][];
 	getLineMinColumn(lineNumber: number): number;
 	getLineMaxColumn(lineNumber: number): number;
 	getLineFirstNonWhitespaceColumn(lineNumber: number): number;
@@ -117,7 +121,6 @@ export interface IViewModel extends ICursorSimpleModel, ISimpleModel {
 }
 
 export interface IViewLayout {
-
 	getScrollable(): Scrollable;
 
 	getScrollWidth(): number;
@@ -244,10 +247,7 @@ export class MinimapLinesRenderingData {
 	public readonly tabSize: number;
 	public readonly data: Array<ViewLineData | null>;
 
-	constructor(
-		tabSize: number,
-		data: Array<ViewLineData | null>
-	) {
+	constructor(tabSize: number, data: Array<ViewLineData | null>) {
 		this.tabSize = tabSize;
 		this.data = data;
 	}
@@ -283,7 +283,7 @@ export class ViewLineData {
 
 	/**
 	 * Additional inline decorations for this line.
-	*/
+	 */
 	public readonly inlineDecorations: readonly InlineDecoration[] | null;
 
 	constructor(
@@ -413,7 +413,6 @@ export class ViewModelDecoration {
 }
 
 export class OverviewRulerDecorationsGroup {
-
 	constructor(
 		public readonly color: string,
 		public readonly zIndex: number,
@@ -424,7 +423,7 @@ export class OverviewRulerDecorationsGroup {
 		 *  - 3*i+2 = endLineNumber
 		 */
 		public readonly data: number[]
-	) { }
+	) {}
 
 	public static compareByRenderingProps(a: OverviewRulerDecorationsGroup, b: OverviewRulerDecorationsGroup): number {
 		if (a.zIndex === b.zIndex) {
@@ -440,11 +439,7 @@ export class OverviewRulerDecorationsGroup {
 	}
 
 	public static equals(a: OverviewRulerDecorationsGroup, b: OverviewRulerDecorationsGroup): boolean {
-		return (
-			a.color === b.color
-			&& a.zIndex === b.zIndex
-			&& arrays.equals(a.data, b.data)
-		);
+		return a.color === b.color && a.zIndex === b.zIndex && arrays.equals(a.data, b.data);
 	}
 
 	public static equalsArr(a: OverviewRulerDecorationsGroup[], b: OverviewRulerDecorationsGroup[]): boolean {

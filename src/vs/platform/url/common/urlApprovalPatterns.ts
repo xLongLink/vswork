@@ -56,8 +56,7 @@ export function extractUrlPatterns(url: URI): string[] {
 	const domainParts = authority.split('.');
 
 	// Only add wildcard subdomain if there are at least 2 parts and it's not an IP
-	const isIPv4 = domainParts.length === 4 && domainParts.every((segment: string) =>
-		Number.isInteger(+segment));
+	const isIPv4 = domainParts.length === 4 && domainParts.every((segment: string) => Number.isInteger(+segment));
 	const isIPv6 = authority.includes(':') && authority.match(/^(\[)?[0-9a-fA-F:]+(\])?(?::\d+)?$/);
 	const isIP = isIPv4 || isIPv6;
 
@@ -67,12 +66,14 @@ export function extractUrlPatterns(url: URI): string[] {
 		// For example, foo.bar.example.com -> *.bar.example.com, *.example.com
 		for (let i = 0; i < domainParts.length - 2; i++) {
 			const wildcardAuthority = '*.' + domainParts.slice(i + 1).join('.');
-			const wildcardPattern = serializeURLPattern(normalized.with({
-				authority: wildcardAuthority,
-				path: '',
-				query: '',
-				fragment: ''
-			}));
+			const wildcardPattern = serializeURLPattern(
+				normalized.with({
+					authority: wildcardAuthority,
+					path: '',
+					query: '',
+					fragment: ''
+				})
+			);
 			patterns.add(wildcardPattern);
 		}
 	}
@@ -83,11 +84,13 @@ export function extractUrlPatterns(url: URI): string[] {
 		// Add patterns for each path level with wildcard
 		for (let i = pathSegments.length - 1; i >= 0; i--) {
 			const pathPattern = pathSegments.slice(0, i).join('/');
-			const urlWithPathPattern = serializeURLPattern(normalized.with({
-				path: (i > 0 ? '/' : '') + pathPattern,
-				query: '',
-				fragment: ''
-			}));
+			const urlWithPathPattern = serializeURLPattern(
+				normalized.with({
+					path: (i > 0 ? '/' : '') + pathPattern,
+					query: '',
+					fragment: ''
+				})
+			);
 			patterns.add(urlWithPathPattern);
 		}
 	}
@@ -120,15 +123,11 @@ export function getPatternLabel(url: URI, pattern: string): string {
  * @param checkRequest Whether to check request approval (true) or response approval (false)
  * @returns true if the URL is approved for the specified action
  */
-export function isUrlApproved(
-	url: URI,
-	approvedUrls: Record<string, boolean | IUrlApprovalSettings>,
-	checkRequest: boolean
-): boolean {
+export function isUrlApproved(url: URI, approvedUrls: Record<string, boolean | IUrlApprovalSettings>, checkRequest: boolean): boolean {
 	const normalizedUrl = normalizeSafeURL(url);
 	if (!normalizedUrl) {
 		const settings = approvedUrls['*'];
-		return settings === undefined ? false : getUrlApprovalValue(settings, checkRequest) ?? false;
+		return settings === undefined ? false : (getUrlApprovalValue(settings, checkRequest) ?? false);
 	}
 
 	for (const [pattern, settings] of Object.entries(approvedUrls)) {
@@ -150,10 +149,7 @@ export function isUrlApproved(
  * @param approvedUrls Map of approved URL patterns
  * @returns The most specific matching pattern, or undefined if none match
  */
-export function getMatchingPattern(
-	url: URI,
-	approvedUrls: Record<string, boolean | IUrlApprovalSettings>
-): string | undefined {
+export function getMatchingPattern(url: URI, approvedUrls: Record<string, boolean | IUrlApprovalSettings>): string | undefined {
 	const normalizedUrl = normalizeSafeURL(url);
 	if (!normalizedUrl) {
 		return Object.keys(approvedUrls).includes('*') ? '*' : undefined;

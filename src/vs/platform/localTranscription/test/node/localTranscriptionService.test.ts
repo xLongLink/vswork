@@ -39,11 +39,14 @@ suite('LocalTranscriptionService', () => {
 		const updates: ILocalTranscriptionResult[] = [];
 		store.add(service.onDidTranscribe(result => updates.push(result)));
 		streamingService._sessionActive = true;
-		await streamingService._consume({
-			async *getStream() {
-				yield* results;
+		await streamingService._consume(
+			{
+				async *getStream() {
+					yield* results;
+				}
 			},
-		}, 0);
+			0
+		);
 		return { updates, text: await service.stop() };
 	}
 
@@ -71,17 +74,20 @@ suite('LocalTranscriptionService', () => {
 				},
 				async dispose() {
 					await finished.complete([]);
-				},
+				}
 			};
 			streamingService._sessionActive = true;
 			streamingService._session = session;
 			streamingService._consumePromise = streamingService._consume(session, 0);
 
 			if (outcome === 'success') {
-				assert.deepStrictEqual({ text: await service.stop(), updates }, {
-					text: 'final transcript',
-					updates: [{ text: 'final transcript', isFinal: true, finalizedText: 'final transcript' }],
-				});
+				assert.deepStrictEqual(
+					{ text: await service.stop(), updates },
+					{
+						text: 'final transcript',
+						updates: [{ text: 'final transcript', isFinal: true, finalizedText: 'final transcript' }]
+					}
+				);
 			} else {
 				await assert.rejects(service.stop(), error);
 				assert.deepStrictEqual(updates, []);
@@ -99,10 +105,10 @@ suite('LocalTranscriptionService', () => {
 			async *getStream() {
 				yield* await finished.p;
 			},
-			async stop() { },
+			async stop() {},
 			async dispose() {
 				await finished.error(new Error('cancelled'));
-			},
+			}
 		};
 		streamingService._sessionActive = true;
 		streamingService._session = session;
@@ -138,7 +144,7 @@ suite('LocalTranscriptionService', () => {
 			},
 			async dispose() {
 				await finished.complete([]);
-			},
+			}
 		};
 		streamingService._sessionActive = true;
 		streamingService._session = session;
@@ -150,19 +156,24 @@ suite('LocalTranscriptionService', () => {
 		let disposed = false;
 		const replacement: TranscriptionTestSession = {
 			getStream: () => session.getStream(),
-			async stop() { },
-			async dispose() { disposed = true; },
+			async stop() {},
+			async dispose() {
+				disposed = true;
+			}
 		};
 		streamingService._session = replacement;
 		streamingService._sessionActive = true;
 		await resumeStop.complete();
 
-		assert.deepStrictEqual({
-			text: await stop,
-			disposed,
-			active: streamingService._sessionActive,
-			session: streamingService._session,
-		}, { text: '', disposed: false, active: true, session: replacement });
+		assert.deepStrictEqual(
+			{
+				text: await stop,
+				disposed,
+				active: streamingService._sessionActive,
+				session: streamingService._session
+			},
+			{ text: '', disposed: false, active: true, session: replacement }
+		);
 	});
 
 	test('preserves whitespace-only deltas and subword boundaries without a final segment', async () => {
@@ -170,11 +181,19 @@ suite('LocalTranscriptionService', () => {
 		const result = await transcribe(chunks.map(text => ({ is_final: false, content: [{ text }] })));
 		assert.deepStrictEqual(result, {
 			updates: [
-				'What', 'What ', 'What is', 'What is ', 'What is wrong', 'What is wrong with',
-				'What is wrong with the', 'What is wrong with the ', 'What is wrong with the trans',
-				'What is wrong with the transcript', 'What is wrong with the transcript?',
+				'What',
+				'What ',
+				'What is',
+				'What is ',
+				'What is wrong',
+				'What is wrong with',
+				'What is wrong with the',
+				'What is wrong with the ',
+				'What is wrong with the trans',
+				'What is wrong with the transcript',
+				'What is wrong with the transcript?'
 			].map(text => ({ text, isFinal: false, finalizedText: '' })),
-			text: 'What is wrong with the transcript?',
+			text: 'What is wrong with the transcript?'
 		});
 	});
 
@@ -182,9 +201,12 @@ suite('LocalTranscriptionService', () => {
 		const chunks = ['<', 'en', '-', 'US', '>Hello', ' ', '<fr-', 'FR>', 'world', '!'];
 		const result = await transcribe(chunks.map(transcript => ({ is_final: false, content: [{ transcript }] })));
 		assert.deepStrictEqual(result, {
-			updates: ['', '', '', '', 'Hello', 'Hello ', 'Hello ', 'Hello ', 'Hello world', 'Hello world!']
-				.map(text => ({ text, isFinal: false, finalizedText: '' })),
-			text: 'Hello world!',
+			updates: ['', '', '', '', 'Hello', 'Hello ', 'Hello ', 'Hello ', 'Hello world', 'Hello world!'].map(text => ({
+				text,
+				isFinal: false,
+				finalizedText: ''
+			})),
+			text: 'Hello world!'
 		});
 	});
 
@@ -192,12 +214,11 @@ suite('LocalTranscriptionService', () => {
 		const result = await transcribe([
 			{ is_final: true, content: [{ text: '<en-US>Hello' }], start_time: 0, end_time: 1 },
 			{ is_final: true, content: [{ text: '<en-US>Hello world.' }], start_time: 0, end_time: 1 },
-			{ is_final: true, content: [{ text: '<ja-JP>こんにちは<ja-JP>。' }], start_time: 1, end_time: 2 },
+			{ is_final: true, content: [{ text: '<ja-JP>こんにちは<ja-JP>。' }], start_time: 1, end_time: 2 }
 		]);
 		assert.deepStrictEqual(result, {
-			updates: ['Hello', 'Hello world.', 'Hello world. こんにちは。']
-				.map(text => ({ text, isFinal: false, finalizedText: text })),
-			text: 'Hello world. こんにちは。',
+			updates: ['Hello', 'Hello world.', 'Hello world. こんにちは。'].map(text => ({ text, isFinal: false, finalizedText: text })),
+			text: 'Hello world. こんにちは。'
 		});
 	});
 
@@ -210,22 +231,19 @@ suite('LocalTranscriptionService', () => {
 	test('joins finalized text to a filtered interim tail without changing punctuation', async () => {
 		const result = await transcribe([
 			{ is_final: true, content: [{ text: '<en-US>Hello' }], start_time: 0, end_time: 1 },
-			...['<en-US>', ',', ' ', 'world', '!'].map(text => ({ is_final: false, content: [{ text }] })),
+			...['<en-US>', ',', ' ', 'world', '!'].map(text => ({ is_final: false, content: [{ text }] }))
 		]);
 		assert.deepStrictEqual(result, {
-			updates: ['Hello', 'Hello', 'Hello,', 'Hello, ', 'Hello, world', 'Hello, world!']
-				.map(text => ({ text, isFinal: false, finalizedText: 'Hello' })),
-			text: 'Hello, world!',
+			updates: ['Hello', 'Hello', 'Hello,', 'Hello, ', 'Hello, world', 'Hello, world!'].map(text => ({ text, isFinal: false, finalizedText: 'Hello' })),
+			text: 'Hello, world!'
 		});
 	});
 
 	test('restores an incomplete token-like literal when the stream ends', async () => {
-		const result = await transcribe([
-			{ is_final: false, content: [{ text: 'Use <en-' }] },
-		]);
+		const result = await transcribe([{ is_final: false, content: [{ text: 'Use <en-' }] }]);
 		assert.deepStrictEqual(result, {
 			updates: [{ text: 'Use ', isFinal: false, finalizedText: '' }],
-			text: 'Use <en-',
+			text: 'Use <en-'
 		});
 	});
 
@@ -234,9 +252,11 @@ suite('LocalTranscriptionService', () => {
 		const cached = { id: 'model-cpu:1', isCached: true };
 		let selected = uncached;
 		const model = {
-			get isCached() { return selected.isCached; },
+			get isCached() {
+				return selected.isCached;
+			},
 			variants: [uncached, cached],
-			selectVariant: (variant: typeof uncached) => selected = variant,
+			selectVariant: (variant: typeof uncached) => (selected = variant)
 		};
 
 		selectCachedModelVariant(model);
@@ -250,7 +270,7 @@ suite('LocalTranscriptionService', () => {
 		const model = {
 			isCached: true,
 			variants: [selected, { id: 'model-cpu:1', isCached: true }],
-			selectVariant: () => selectionCount++,
+			selectVariant: () => selectionCount++
 		};
 
 		selectCachedModelVariant(model);

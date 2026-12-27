@@ -9,8 +9,7 @@ declare function postMessage(data: any, transferables?: Transferable[]): void;
 
 declare type MessageEventHandler = ((ev: MessageEvent<any>) => any) | null;
 
-const _bootstrapFnSource = (function _bootstrapFn(workerUrl: string) {
-
+const _bootstrapFnSource = function _bootstrapFn(workerUrl: string) {
 	const listener: EventListener = (event: Event): void => {
 		// uninstall handler
 		globalThis.removeEventListener('message', listener);
@@ -45,18 +44,20 @@ const _bootstrapFnSource = (function _bootstrapFn(workerUrl: string) {
 
 		// fake recursively nested worker
 		// eslint-disable-next-line local/code-no-any-casts
-		globalThis.Worker = <any>class { constructor() { throw new TypeError('Nested workers from within nested worker are NOT supported.'); } };
+		globalThis.Worker = <any>class {
+			constructor() {
+				throw new TypeError('Nested workers from within nested worker are NOT supported.');
+			}
+		};
 
 		// load module
 		importScripts(workerUrl);
 	};
 
 	globalThis.addEventListener('message', listener);
-}).toString();
-
+}.toString();
 
 export class NestedWorker extends EventTarget implements Worker {
-
 	onmessage: ((this: Worker, ev: MessageEvent<any>) => any) | null = null;
 	onmessageerror: ((this: Worker, ev: MessageEvent<any>) => any) | null = null;
 	onerror: ((this: AbstractWorker, ev: ErrorEvent) => any) | null = null;
@@ -80,7 +81,7 @@ export class NestedWorker extends EventTarget implements Worker {
 			id,
 			port: channel.port2,
 			url: blobUrl,
-			options,
+			options
 		};
 		nativePostMessage(msg, [channel.port2]);
 
@@ -115,7 +116,7 @@ export class NestedWorker extends EventTarget implements Worker {
 				set(value: MessageEventHandler) {
 					channel.port1.onmessageerror = value;
 				}
-			},
+			}
 			// todo onerror
 		});
 

@@ -5,15 +5,34 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { getSizeRegistry, registerSize, size, sizeForAllThemes, sizeValueToCss, asCssVariableName, asCssVariable, panelsCornerRadius, toolsPanelCornerRadius, primarySideBarCornerRadius, activityBarCornerRadius } from '../../common/sizeRegistry.js';
+import {
+	getSizeRegistry,
+	registerSize,
+	size,
+	sizeForAllThemes,
+	sizeValueToCss,
+	asCssVariableName,
+	asCssVariable,
+	panelsCornerRadius,
+	toolsPanelCornerRadius,
+	primarySideBarCornerRadius,
+	activityBarCornerRadius
+} from '../../common/sizeRegistry.js';
 import { TestColorTheme } from './testThemeService.js';
 import { toDisposable } from '../../../../base/common/lifecycle.js';
 import { ColorScheme } from '../../common/theme.js';
 // Import baseSizes to ensure base size tokens are registered
-import { bodyFontSize, bodyFontSizeSmall, codiconFontSize, cornerRadiusMedium, cornerRadiusSmall, cornerRadiusLarge, strokeThickness } from '../../common/sizes/baseSizes.js';
+import {
+	bodyFontSize,
+	bodyFontSizeSmall,
+	codiconFontSize,
+	cornerRadiusMedium,
+	cornerRadiusSmall,
+	cornerRadiusLarge,
+	strokeThickness
+} from '../../common/sizes/baseSizes.js';
 
 suite('Size Registry', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('resolves primitive, role and component sizes in specificity order', () => {
@@ -21,21 +40,24 @@ suite('Size Registry', () => {
 		const theme = new TestColorTheme();
 		const tokens = [cornerRadiusLarge, panelsCornerRadius, toolsPanelCornerRadius, primarySideBarCornerRadius, activityBarCornerRadius];
 		const resolve = (customizations: Record<string, number>) => tokens.map(id => registry.resolveSize(id, theme, customizations)?.value);
-		assert.deepStrictEqual({
-			defaults: resolve({}),
-			panels: resolve({ 'panels.cornerRadius': 6 }),
-			component: resolve({ 'panels.cornerRadius': 4, 'primarySideBar.cornerRadius': 2 }),
-			rail: resolve({ 'primarySideBar.cornerRadius': 2, 'activityBar.cornerRadius': 0 }),
-			primitiveOverrideIgnored: resolve({ 'cornerRadius.large': 0 }),
-			removedDefaultIgnored: resolve({ 'default.cornerRadius': 0 }),
-		}, {
-			defaults: [8, 8, 8, 8, 8],
-			panels: [8, 6, 6, 6, 6],
-			component: [8, 4, 4, 2, 2],
-			rail: [8, 8, 8, 2, 0],
-			primitiveOverrideIgnored: [8, 8, 8, 8, 8],
-			removedDefaultIgnored: [8, 8, 8, 8, 8],
-		});
+		assert.deepStrictEqual(
+			{
+				defaults: resolve({}),
+				panels: resolve({ 'panels.cornerRadius': 6 }),
+				component: resolve({ 'panels.cornerRadius': 4, 'primarySideBar.cornerRadius': 2 }),
+				rail: resolve({ 'primarySideBar.cornerRadius': 2, 'activityBar.cornerRadius': 0 }),
+				primitiveOverrideIgnored: resolve({ 'cornerRadius.large': 0 }),
+				removedDefaultIgnored: resolve({ 'default.cornerRadius': 0 })
+			},
+			{
+				defaults: [8, 8, 8, 8, 8],
+				panels: [8, 6, 6, 6, 6],
+				component: [8, 4, 4, 2, 2],
+				rail: [8, 8, 8, 2, 0],
+				primitiveOverrideIgnored: [8, 8, 8, 8, 8],
+				removedDefaultIgnored: [8, 8, 8, 8, 8]
+			}
+		);
 	});
 
 	test('references retain per-theme primitive defaults', () => {
@@ -43,8 +65,12 @@ suite('Size Registry', () => {
 		store.add(toDisposable(() => getSizeRegistry().deregisterSize(base)));
 		const alias = registerSize('test.schemeAlias', base, 'Test');
 		store.add(toDisposable(() => getSizeRegistry().deregisterSize(alias)));
-		assert.deepStrictEqual([ColorScheme.LIGHT, ColorScheme.DARK, ColorScheme.HIGH_CONTRAST_DARK, ColorScheme.HIGH_CONTRAST_LIGHT]
-			.map(type => getSizeRegistry().resolveDefaultSize(alias, new TestColorTheme({}, type))?.value), [3, 4, 5, 6]);
+		assert.deepStrictEqual(
+			[ColorScheme.LIGHT, ColorScheme.DARK, ColorScheme.HIGH_CONTRAST_DARK, ColorScheme.HIGH_CONTRAST_LIGHT].map(
+				type => getSizeRegistry().resolveDefaultSize(alias, new TestColorTheme({}, type))?.value
+			),
+			[3, 4, 5, 6]
+		);
 	});
 
 	test('detects circular references rather than recursing indefinitely', () => {
@@ -56,35 +82,38 @@ suite('Size Registry', () => {
 	test('exposes only bounded semantic tokens in the customization schema', () => {
 		const schema = getSizeRegistry().getSizeCustomizationSchema();
 		const properties = schema.properties!;
-		assert.deepStrictEqual({
-			additionalProperties: schema.additionalProperties,
-			names: Object.keys(properties).sort(),
-			panel: {
-				type: properties[toolsPanelCornerRadius].type,
-				minimum: properties[toolsPanelCornerRadius].minimum,
-				maximum: properties[toolsPanelCornerRadius].maximum,
+		assert.deepStrictEqual(
+			{
+				additionalProperties: schema.additionalProperties,
+				names: Object.keys(properties).sort(),
+				panel: {
+					type: properties[toolsPanelCornerRadius].type,
+					minimum: properties[toolsPanelCornerRadius].minimum,
+					maximum: properties[toolsPanelCornerRadius].maximum
+				},
+				primitive: properties[cornerRadiusLarge]
 			},
-			primitive: properties[cornerRadiusLarge],
-		}, {
-			additionalProperties: false,
-			names: [
-				'activityBar.cornerRadius',
-				'agentsWindow.chatPanels.cornerRadius',
-				'agentsWindow.editorArea.cornerRadius',
-				'agentsWindow.panels.cornerRadius',
-				'agentsWindow.panels.spacing',
-				'agentsWindow.secondarySideBar.cornerRadius',
-				'agentsWindow.toolsPanel.cornerRadius',
-				'editorArea.cornerRadius',
-				'panels.cornerRadius',
-				'panels.spacing',
-				'primarySideBar.cornerRadius',
-				'secondarySideBar.cornerRadius',
-				'toolsPanel.cornerRadius',
-			],
-			panel: { type: 'integer', minimum: 0, maximum: 8 },
-			primitive: undefined,
-		});
+			{
+				additionalProperties: false,
+				names: [
+					'activityBar.cornerRadius',
+					'agentsWindow.chatPanels.cornerRadius',
+					'agentsWindow.editorArea.cornerRadius',
+					'agentsWindow.panels.cornerRadius',
+					'agentsWindow.panels.spacing',
+					'agentsWindow.secondarySideBar.cornerRadius',
+					'agentsWindow.toolsPanel.cornerRadius',
+					'editorArea.cornerRadius',
+					'panels.cornerRadius',
+					'panels.spacing',
+					'primarySideBar.cornerRadius',
+					'secondarySideBar.cornerRadius',
+					'toolsPanel.cornerRadius'
+				],
+				panel: { type: 'integer', minimum: 0, maximum: 8 },
+				primitive: undefined
+			}
+		);
 	});
 
 	test('registerSize should register a size token', () => {
@@ -133,13 +162,34 @@ suite('Size Registry', () => {
 		const sizes = getSizeRegistry().getSizes();
 
 		// Check that base sizes are registered
-		assert.ok(sizes.find(s => s.id === bodyFontSize), 'bodyFontSize should be registered');
-		assert.ok(sizes.find(s => s.id === bodyFontSizeSmall), 'bodyFontSizeSmall should be registered');
-		assert.ok(sizes.find(s => s.id === codiconFontSize), 'codiconFontSize should be registered');
-		assert.ok(sizes.find(s => s.id === cornerRadiusMedium), 'cornerRadius.medium should be registered');
-		assert.ok(sizes.find(s => s.id === cornerRadiusSmall), 'cornerRadius.small should be registered');
-		assert.ok(sizes.find(s => s.id === cornerRadiusLarge), 'cornerRadius.large should be registered');
-		assert.ok(sizes.find(s => s.id === strokeThickness), 'strokeThickness should be registered');
+		assert.ok(
+			sizes.find(s => s.id === bodyFontSize),
+			'bodyFontSize should be registered'
+		);
+		assert.ok(
+			sizes.find(s => s.id === bodyFontSizeSmall),
+			'bodyFontSizeSmall should be registered'
+		);
+		assert.ok(
+			sizes.find(s => s.id === codiconFontSize),
+			'codiconFontSize should be registered'
+		);
+		assert.ok(
+			sizes.find(s => s.id === cornerRadiusMedium),
+			'cornerRadius.medium should be registered'
+		);
+		assert.ok(
+			sizes.find(s => s.id === cornerRadiusSmall),
+			'cornerRadius.small should be registered'
+		);
+		assert.ok(
+			sizes.find(s => s.id === cornerRadiusLarge),
+			'cornerRadius.large should be registered'
+		);
+		assert.ok(
+			sizes.find(s => s.id === strokeThickness),
+			'strokeThickness should be registered'
+		);
 	});
 
 	test('sizeForAllThemes should create same value for all themes', () => {

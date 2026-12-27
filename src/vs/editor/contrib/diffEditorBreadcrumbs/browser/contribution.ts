@@ -21,7 +21,7 @@ class DiffEditorBreadcrumbsSource extends Disposable implements IDiffEditorBread
 	constructor(
 		private readonly _textModel: ITextModel,
 		@ILanguageFeaturesService private readonly _languageFeaturesService: ILanguageFeaturesService,
-		@IOutlineModelService private readonly _outlineModelService: IOutlineModelService,
+		@IOutlineModelService private readonly _outlineModelService: IOutlineModelService
 	) {
 		super();
 
@@ -32,36 +32,48 @@ class DiffEditorBreadcrumbsSource extends Disposable implements IDiffEditorBread
 
 		const textModelChanged = observableSignalFromEvent(
 			'_textModel.onDidChangeContent',
-			Event.debounce<any>(e => this._textModel.onDidChangeContent(e), () => undefined, 100)
+			Event.debounce<any>(
+				e => this._textModel.onDidChangeContent(e),
+				() => undefined,
+				100
+			)
 		);
 
-		this._register(autorunWithStore(async (reader, store) => {
-			documentSymbolProviderChanged.read(reader);
-			textModelChanged.read(reader);
+		this._register(
+			autorunWithStore(async (reader, store) => {
+				documentSymbolProviderChanged.read(reader);
+				textModelChanged.read(reader);
 
-			const src = store.add(new DisposableCancellationTokenSource());
-			const model = await this._outlineModelService.getOrCreate(this._textModel, src.token);
-			if (store.isDisposed) { return; }
+				const src = store.add(new DisposableCancellationTokenSource());
+				const model = await this._outlineModelService.getOrCreate(this._textModel, src.token);
+				if (store.isDisposed) {
+					return;
+				}
 
-			this._currentModel.set(model, undefined);
-		}));
+				this._currentModel.set(model, undefined);
+			})
+		);
 	}
 
 	public getBreadcrumbItems(startRange: LineRange, reader: IReader): { name: string; kind: SymbolKind; startLineNumber: number }[] {
 		const m = this._currentModel.read(reader);
-		if (!m) { return []; }
-		const symbols = m.asListOfDocumentSymbols()
-			.filter(s => startRange.contains(s.range.startLineNumber) && !startRange.contains(s.range.endLineNumber));
+		if (!m) {
+			return [];
+		}
+		const symbols = m.asListOfDocumentSymbols().filter(s => startRange.contains(s.range.startLineNumber) && !startRange.contains(s.range.endLineNumber));
 		symbols.sort(reverseOrder(compareBy(s => s.range.endLineNumber - s.range.startLineNumber, numberComparator)));
 		return symbols.map(s => ({ name: s.name, kind: s.kind, startLineNumber: s.range.startLineNumber }));
 	}
 
 	public getAt(lineNumber: number, reader: IReader): { name: string; kind: SymbolKind; startLineNumber: number }[] {
 		const m = this._currentModel.read(reader);
-		if (!m) { return []; }
-		const symbols = m.asListOfDocumentSymbols()
-			.filter(s => new LineRange(s.range.startLineNumber, s.range.endLineNumber).contains(lineNumber));
-		if (symbols.length === 0) { return []; }
+		if (!m) {
+			return [];
+		}
+		const symbols = m.asListOfDocumentSymbols().filter(s => new LineRange(s.range.startLineNumber, s.range.endLineNumber).contains(lineNumber));
+		if (symbols.length === 0) {
+			return [];
+		}
 		symbols.sort(reverseOrder(compareBy(s => s.range.endLineNumber - s.range.startLineNumber, numberComparator)));
 
 		return symbols.map(s => ({ name: s.name, kind: s.kind, startLineNumber: s.range.startLineNumber }));

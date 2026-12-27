@@ -14,7 +14,10 @@ import { RefCounted } from '../../../../../editor/browser/widget/diffEditor/util
 import { IDiffProviderFactoryService } from '../../../../../editor/browser/widget/diffEditor/diffProviderFactoryService.js';
 import { MultiDiffEditorWidget } from '../../../../../editor/browser/widget/multiDiffEditor/multiDiffEditorWidget.js';
 import { DiffItemSource, IDocumentDiffItem } from '../../../../../editor/browser/widget/multiDiffEditor/model.js';
-import { IResourceLabel as IMultiDiffResourceLabel, IWorkbenchUIElementFactory } from '../../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
+import {
+	IResourceLabel as IMultiDiffResourceLabel,
+	IWorkbenchUIElementFactory
+} from '../../../../../editor/browser/widget/multiDiffEditor/workbenchUIElementFactory.js';
 import { IDiffEditorOptions } from '../../../../../editor/common/config/editorOptions.js';
 import { IDocumentDiff, IDocumentDiffProviderOptions } from '../../../../../editor/common/diff/documentDiffProvider.js';
 import type { MultiDiffEditorVariant } from '../../../../../editor/common/multiDiffEditor.js';
@@ -37,9 +40,7 @@ import { ComponentFixtureContext, createEditorServices, createTextModel, registe
 import { testIWorkspace } from '../../../../../platform/workspace/test/common/testWorkspace.js';
 
 export class FixtureWorkbenchUIElementFactory implements IWorkbenchUIElementFactory {
-	constructor(
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) { }
+	constructor(@IInstantiationService private readonly _instantiationService: IInstantiationService) {}
 
 	createResourceLabel(element: HTMLElement): IMultiDiffResourceLabel {
 		const label = this._instantiationService.createInstance(ResourceLabel, element, {});
@@ -118,17 +119,42 @@ export function createServer(config: Config) {
 	return { config, url: \`\${protocol}://\${host}:\${port}\` };
 }`;
 
-export function createMultiDiffEditorFixtureServices(disposableStore: DisposableStore, theme: ComponentFixtureContext['theme'], diffProviderFactory: IDiffProviderFactoryService, showStructuralDiff = false) {
+export function createMultiDiffEditorFixtureServices(
+	disposableStore: DisposableStore,
+	theme: ComponentFixtureContext['theme'],
+	diffProviderFactory: IDiffProviderFactoryService,
+	showStructuralDiff = false
+) {
 	return createEditorServices(disposableStore, {
 		colorTheme: theme,
 		additionalServices: reg => {
 			reg.defineInstance(IDiffProviderFactoryService, diffProviderFactory);
 			reg.definePartialInstance(IEditorProgressService, {
-				show: () => ({ total: () => { }, worked: () => { }, done: () => { } }),
+				show: () => ({ total: () => {}, worked: () => {}, done: () => {} })
 			});
-			reg.defineInstance(IDecorationsService, new class extends mock<IDecorationsService>() { override onDidChangeDecorations = Event.None; }());
-			reg.defineInstance(ITextFileService, new class extends mock<ITextFileService>() { override readonly untitled = new class extends mock<ITextFileService['untitled']>() { override readonly onDidChangeLabel = Event.None; }(); }());
-			reg.defineInstance(IWorkspaceContextService, new class extends mock<IWorkspaceContextService>() { override onDidChangeWorkspaceFolders = Event.None; override getWorkspace(): IWorkspace { return testIWorkspace({ id: '', folders: [], configuration: undefined }); } }());
+			reg.defineInstance(
+				IDecorationsService,
+				new (class extends mock<IDecorationsService>() {
+					override onDidChangeDecorations = Event.None;
+				})()
+			);
+			reg.defineInstance(
+				ITextFileService,
+				new (class extends mock<ITextFileService>() {
+					override readonly untitled = new (class extends mock<ITextFileService['untitled']>() {
+						override readonly onDidChangeLabel = Event.None;
+					})();
+				})()
+			);
+			reg.defineInstance(
+				IWorkspaceContextService,
+				new (class extends mock<IWorkspaceContextService>() {
+					override onDidChangeWorkspaceFolders = Event.None;
+					override getWorkspace(): IWorkspace {
+						return testIWorkspace({ id: '', folders: [], configuration: undefined });
+					}
+				})()
+			);
 			reg.definePartialInstance(INotebookDocumentService, { getNotebook: () => undefined });
 			reg.define(IListService, ListService);
 			// The file list shows the structural changes of files while the Source Control view does.
@@ -137,7 +163,7 @@ export function createMultiDiffEditorFixtureServices(disposableStore: Disposable
 			reg.definePartialInstance(ITextResourceConfigurationService, { getValue: <T>() => undefined as T });
 			reg.definePartialInstance(IUriIdentityService, { extUri });
 			registerWorkbenchServices(reg);
-		},
+		}
 	});
 }
 
@@ -145,7 +171,7 @@ export function createMultiDiffEditorFixtureServices(disposableStore: Disposable
 class FixtureEditorWorkerService extends TestEditorWorkerService {
 	constructor(
 		@IDiffProviderFactoryService private readonly _diffProviderFactoryService: IDiffProviderFactoryService,
-		@IModelService private readonly _modelService: IModelService,
+		@IModelService private readonly _modelService: IModelService
 	) {
 		super();
 	}
@@ -153,7 +179,9 @@ class FixtureEditorWorkerService extends TestEditorWorkerService {
 	override async computeDiff(original: URI, modified: URI, options: IDocumentDiffProviderOptions): Promise<IDocumentDiff | null> {
 		const originalModel = this._modelService.getModel(original);
 		const modifiedModel = this._modelService.getModel(modified);
-		return originalModel && modifiedModel ? this._diffProviderFactoryService.createDiffProvider({}).computeDiff(originalModel, modifiedModel, options, CancellationToken.None) : null;
+		return originalModel && modifiedModel
+			? this._diffProviderFactoryService.createDiffProvider({}).computeDiff(originalModel, modifiedModel, options, CancellationToken.None)
+			: null;
 	}
 }
 
@@ -161,18 +189,13 @@ export function createMultiDiffEditorFixtureWidget(
 	instantiationService: IInstantiationService,
 	container: HTMLElement,
 	diffEditorOptions?: IDiffEditorOptions,
-	variant: MultiDiffEditorVariant = 'noCards',
+	variant: MultiDiffEditorVariant = 'noCards'
 ) {
 	const uiFactory = instantiationService.createInstance(FixtureWorkbenchUIElementFactory);
-	return instantiationService.createInstance(
-		MultiDiffEditorWidget,
-		container,
-		uiFactory,
-		{
-			variant,
-			diffEditorOptions,
-		},
-	);
+	return instantiationService.createInstance(MultiDiffEditorWidget, container, uiFactory, {
+		variant,
+		diffEditorOptions
+	});
 }
 
 export interface IMultiDiffEditorFixtureDocumentSide {
@@ -194,15 +217,17 @@ export function createMultiDiffEditorFixtureDocument(
 			return undefined;
 		}
 		const uri = URI.parse(side.uri);
-		const model = side.text === undefined
-			? undefined
-			: textModels.add(createTextModel(instantiationService, side.text, uri, sides.languageId ?? 'typescript'));
+		const model =
+			side.text === undefined ? undefined : textModels.add(createTextModel(instantiationService, side.text, uri, sides.languageId ?? 'typescript'));
 		return new DiffItemSource(uri, model);
 	};
-	return RefCounted.createOfNonDisposable<IDocumentDiffItem>({
-		original: createSource(sides.original),
-		modified: createSource(sides.modified),
-	}, { dispose() { } });
+	return RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+		{
+			original: createSource(sides.original),
+			modified: createSource(sides.modified)
+		},
+		{ dispose() {} }
+	);
 }
 
 export function createMultiDiffEditorFixtureDocuments(instantiationService: TestInstantiationService, textModels: DisposableStore) {
@@ -213,17 +238,26 @@ export function createMultiDiffEditorFixtureDocuments(instantiationService: Test
 	const original3 = textModels.add(createTextModel(instantiationService, originalCode3, URI.parse('inmemory://original/server.ts'), 'typescript'));
 	const modified3 = textModels.add(createTextModel(instantiationService, modifiedCode3, URI.parse('inmemory://modified/server.ts'), 'typescript'));
 	return {
-		doc1: RefCounted.createOfNonDisposable<IDocumentDiffItem>({
-			original: new DiffItemSource(original1.uri, original1),
-			modified: new DiffItemSource(modified1.uri, modified1),
-		}, { dispose() { } }),
-		doc2: RefCounted.createOfNonDisposable<IDocumentDiffItem>({
-			original: new DiffItemSource(original2.uri, original2),
-			modified: new DiffItemSource(modified2.uri, modified2),
-		}, { dispose() { } }),
-		doc3: RefCounted.createOfNonDisposable<IDocumentDiffItem>({
-			original: new DiffItemSource(original3.uri, original3),
-			modified: new DiffItemSource(modified3.uri, modified3),
-		}, { dispose() { } }),
+		doc1: RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+			{
+				original: new DiffItemSource(original1.uri, original1),
+				modified: new DiffItemSource(modified1.uri, modified1)
+			},
+			{ dispose() {} }
+		),
+		doc2: RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+			{
+				original: new DiffItemSource(original2.uri, original2),
+				modified: new DiffItemSource(modified2.uri, modified2)
+			},
+			{ dispose() {} }
+		),
+		doc3: RefCounted.createOfNonDisposable<IDocumentDiffItem>(
+			{
+				original: new DiffItemSource(original3.uri, original3),
+				modified: new DiffItemSource(modified3.uri, modified3)
+			},
+			{ dispose() {} }
+		)
 	};
 }

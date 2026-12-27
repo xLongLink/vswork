@@ -40,19 +40,16 @@ export interface INewChatPickerClosedData {
 }
 
 export function reportNewChatPickerClosed(telemetryService: ITelemetryService, data: INewChatPickerClosedData): void {
-	telemetryService.publicLog2<NewChatPickerClosedEvent, NewChatPickerClosedClassification>(
-		'newChatPickerClosed',
-		{
-			id: data.id,
-			name: data.name,
-			selectionChanged: data.optionIdBefore !== data.optionIdAfter,
-			optionIdBefore: data.isPII ? undefined : data.optionIdBefore,
-			optionIdAfter: data.isPII ? undefined : data.optionIdAfter,
-			optionLabelBefore: data.isPII ? undefined : data.optionLabelBefore,
-			optionLabelAfter: data.isPII ? undefined : data.optionLabelAfter,
-			selectionKind: data.selectionKind,
-		},
-	);
+	telemetryService.publicLog2<NewChatPickerClosedEvent, NewChatPickerClosedClassification>('newChatPickerClosed', {
+		id: data.id,
+		name: data.name,
+		selectionChanged: data.optionIdBefore !== data.optionIdAfter,
+		optionIdBefore: data.isPII ? undefined : data.optionIdBefore,
+		optionIdAfter: data.isPII ? undefined : data.optionIdAfter,
+		optionLabelBefore: data.isPII ? undefined : data.optionLabelBefore,
+		optionLabelAfter: data.isPII ? undefined : data.optionLabelAfter,
+		selectionKind: data.selectionKind
+	});
 }
 
 type NewChatPickerClosedEvent = {
@@ -69,12 +66,25 @@ type NewChatPickerClosedEvent = {
 type NewChatPickerClosedClassification = {
 	id: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The telemetry id of the picker.' };
 	name: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The telemetry name of the picker.' };
-	selectionChanged: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the user changed the selected option.' };
+	selectionChanged: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the user changed the selected option.';
+	};
 	optionIdBefore: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The option configured before opening the picker.' };
 	optionIdAfter: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The option selected when the picker was closed.' };
-	optionLabelBefore: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The label of the option configured before opening the picker.' };
+	optionLabelBefore: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The label of the option configured before opening the picker.';
+	};
 	optionLabelAfter: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The label of the option selected when the picker was closed.' };
-	selectionKind?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'A bounded category of the picked option, sent even when the option ids are PII.' };
+	selectionKind?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'A bounded category of the picked option, sent even when the option ids are PII.';
+	};
 	owner: 'benibenj';
 	comment: 'Tracks new chat view pane picker usage and selection changes.';
 };

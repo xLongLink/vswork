@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { extractRangeFromFilter } from '../../common/search.js';
 
 suite('extractRangeFromFilter', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('basics', async function () {
@@ -60,7 +59,7 @@ suite('extractRangeFromFilter', () => {
 			// paren style: "(20,3-40,5)"
 			{ filter: `${base}(20,3-40,5)`, range: { startLineNumber: 20, startColumn: 3, endLineNumber: 40, endColumn: 5 } },
 			// dangling separator falls back to single line: "20-"
-			{ filter: `${base}:20-`, range: { startLineNumber: 20, startColumn: 1, endLineNumber: 20, endColumn: 1 } },
+			{ filter: `${base}:20-`, range: { startLineNumber: 20, startColumn: 1, endLineNumber: 20, endColumn: 1 } }
 		];
 		for (const { filter, range } of testSpecs) {
 			test(filter, () => {
@@ -84,7 +83,9 @@ suite('extractRangeFromFilter', () => {
 			{ filter: '/some/path/file.txt (19,20)@', unless: ['@'], result: undefined },
 			// unless before ,
 			{
-				filter: '/some/@path/file.txt (19,20)', unless: ['@'], result: {
+				filter: '/some/@path/file.txt (19,20)',
+				unless: ['@'],
+				result: {
 					filter: '/some/@path/file.txt',
 					range: {
 						endColumn: 20,
@@ -96,7 +97,9 @@ suite('extractRangeFromFilter', () => {
 			},
 			// unless before :
 			{
-				filter: '/some/@path/file.txt:19:20', unless: ['@'], result: {
+				filter: '/some/@path/file.txt:19:20',
+				unless: ['@'],
+				result: {
 					filter: '/some/@path/file.txt',
 					range: {
 						endColumn: 20,
@@ -108,7 +111,9 @@ suite('extractRangeFromFilter', () => {
 			},
 			// unless before #
 			{
-				filter: '/some/@path/file.txt#19', unless: ['@'], result: {
+				filter: '/some/@path/file.txt#19',
+				unless: ['@'],
+				result: {
 					filter: '/some/@path/file.txt',
 					range: {
 						endColumn: 1,
@@ -117,7 +122,7 @@ suite('extractRangeFromFilter', () => {
 						startLineNumber: 19
 					}
 				}
-			},
+			}
 		];
 		for (const { filter, unless, result } of testSpecs) {
 			test(`${filter} - ${JSON.stringify(unless)}`, () => {

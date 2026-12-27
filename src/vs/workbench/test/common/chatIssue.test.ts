@@ -15,14 +15,17 @@ suite('Chat Issue Icons', () => {
 			computeIssueIcon('open', undefined),
 			computeIssueIcon('closed', 'completed'),
 			computeIssueIcon('closed', 'not_planned'),
-			computeIssueIcon('closed', 'duplicate'),
+			computeIssueIcon('closed', 'duplicate')
 		];
-		assert.deepStrictEqual(icons.map(icon => ({ id: icon.id, color: icon.color?.id })), [
-			{ id: 'issues', color: 'charts.green' },
-			{ id: 'issue-closed', color: 'charts.purple' },
-			{ id: 'issue-closed', color: 'descriptionForeground' },
-			{ id: 'issue-closed', color: 'descriptionForeground' },
-		]);
+		assert.deepStrictEqual(
+			icons.map(icon => ({ id: icon.id, color: icon.color?.id })),
+			[
+				{ id: 'issues', color: 'charts.green' },
+				{ id: 'issue-closed', color: 'charts.purple' },
+				{ id: 'issue-closed', color: 'descriptionForeground' },
+				{ id: 'issue-closed', color: 'descriptionForeground' }
+			]
+		);
 	});
 
 	test('prioritizes open and unresolved issues, then completed issues, then discarded issues', () => {
@@ -30,15 +33,24 @@ suite('Chat Issue Icons', () => {
 			computeAggregateIssueIcon([]),
 			computeAggregateIssueIcon([undefined, { state: 'closed', stateReason: 'completed' }]),
 			computeAggregateIssueIcon([{ state: 'closed' }, { state: 'open' }]),
-			computeAggregateIssueIcon([{ state: 'closed', stateReason: 'not_planned' }, { state: 'closed', stateReason: 'completed' }]),
-			computeAggregateIssueIcon([{ state: 'closed', stateReason: 'not_planned' }, { state: 'closed', stateReason: 'duplicate' }]),
+			computeAggregateIssueIcon([
+				{ state: 'closed', stateReason: 'not_planned' },
+				{ state: 'closed', stateReason: 'completed' }
+			]),
+			computeAggregateIssueIcon([
+				{ state: 'closed', stateReason: 'not_planned' },
+				{ state: 'closed', stateReason: 'duplicate' }
+			])
 		];
-		assert.deepStrictEqual(icons.map(icon => ({ id: icon.id, color: icon.color?.id })), [
-			{ id: 'issues', color: 'charts.green' },
-			{ id: 'issues', color: 'charts.green' },
-			{ id: 'issues', color: 'charts.green' },
-			{ id: 'issue-closed', color: 'charts.purple' },
-			{ id: 'issue-closed', color: 'descriptionForeground' },
-		]);
+		assert.deepStrictEqual(
+			icons.map(icon => ({ id: icon.id, color: icon.color?.id })),
+			[
+				{ id: 'issues', color: 'charts.green' },
+				{ id: 'issues', color: 'charts.green' },
+				{ id: 'issues', color: 'charts.green' },
+				{ id: 'issue-closed', color: 'charts.purple' },
+				{ id: 'issue-closed', color: 'descriptionForeground' }
+			]
+		);
 	});
 });

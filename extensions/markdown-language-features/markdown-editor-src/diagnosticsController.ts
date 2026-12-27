@@ -34,7 +34,9 @@ export class DiagnosticsController extends Disposable {
 			const source = editor.sourceText.get().value;
 			try {
 				const result = await host.getDiagnostics({});
-				if (this.#disposed || request !== this.#request || source !== editor.sourceText.get().value || !versions.isCurrent(result.version)) { return; }
+				if (this.#disposed || request !== this.#request || source !== editor.sourceText.get().value || !versions.isCurrent(result.version)) {
+					return;
+				}
 				this.#items.set(result.items, undefined);
 				status.hidden = true;
 			} catch (error) {
@@ -44,49 +46,61 @@ export class DiagnosticsController extends Disposable {
 				}
 			}
 		};
-		this._register(autorun(reader => {
-			editor.sourceText.read(reader);
-			this.#items.set([], undefined);
-			void this.refresh();
-		}));
+		this._register(
+			autorun(reader => {
+				editor.sourceText.read(reader);
+				this.#items.set([], undefined);
+				void this.refresh();
+			})
+		);
 		const markedItems = new Map<HTMLElement, MarkdownDiagnostic>();
-		this._register(autorun(reader => {
-			hover.hide();
-			markedItems.clear();
-			const marks: HTMLElement[] = [];
-			const map = view.measuredLayout.visualLineMap.read(reader);
-			for (const item of this.#items.read(reader)) {
-				const point = item.start === item.endExclusive && !map.isEmpty ? map.lineRect(map.lineIndexOfOffset(item.start)) : undefined;
-				const rects = point
-					? [{ x: map.xAtOffset(item.start), y: point.y, width: point.height * 0.4, height: point.height }]
-					: view.rangeRects(OffsetRange.fromTo(item.start, item.endExclusive)).read(reader);
-				for (const rect of item.severity === 'hint' ? rects.slice(0, 1) : rects) {
-					const mark = document.createElement('div');
-					mark.className = `md-diagnostic md-diagnostic-${item.severity}`;
-					mark.dataset.message = `${item.source ? `${item.source}: ` : ''}${item.message}${item.code ? ` (${item.code})` : ''}`;
-					markedItems.set(mark, item);
-					mark.dataset.lineHeight = String(rect.height);
-					mark.style.left = `${rect.x}px`;
-					mark.style.top = `${rect.y + rect.height - 3}px`;
-					mark.style.width = `${item.severity === 'hint' ? 12 : Math.max(4, rect.width)}px`;
-					marks.push(mark);
+		this._register(
+			autorun(reader => {
+				hover.hide();
+				markedItems.clear();
+				const marks: HTMLElement[] = [];
+				const map = view.measuredLayout.visualLineMap.read(reader);
+				for (const item of this.#items.read(reader)) {
+					const point = item.start === item.endExclusive && !map.isEmpty ? map.lineRect(map.lineIndexOfOffset(item.start)) : undefined;
+					const rects = point
+						? [{ x: map.xAtOffset(item.start), y: point.y, width: point.height * 0.4, height: point.height }]
+						: view.rangeRects(OffsetRange.fromTo(item.start, item.endExclusive)).read(reader);
+					for (const rect of item.severity === 'hint' ? rects.slice(0, 1) : rects) {
+						const mark = document.createElement('div');
+						mark.className = `md-diagnostic md-diagnostic-${item.severity}`;
+						mark.dataset.message = `${item.source ? `${item.source}: ` : ''}${item.message}${item.code ? ` (${item.code})` : ''}`;
+						markedItems.set(mark, item);
+						mark.dataset.lineHeight = String(rect.height);
+						mark.style.left = `${rect.x}px`;
+						mark.style.top = `${rect.y + rect.height - 3}px`;
+						mark.style.width = `${item.severity === 'hint' ? 12 : Math.max(4, rect.width)}px`;
+						marks.push(mark);
+					}
 				}
-			}
-			layer.replaceChildren(...marks);
-		}));
+				layer.replaceChildren(...marks);
+			})
+		);
 		const mousemove = (event: MouseEvent): void => {
-			if (event.target instanceof Node && hover.element.contains(event.target)) { return; }
+			if (event.target instanceof Node && hover.element.contains(event.target)) {
+				return;
+			}
 			const scale = view.overlayContainer.currentCSSZoom;
 			const hits = [...markedItems].filter(([child]) => {
 				const rect = child.getBoundingClientRect();
-				return event.clientX >= rect.left && event.clientX <= rect.right
-					&& event.clientY >= rect.bottom - Number(child.dataset.lineHeight) * scale && event.clientY <= rect.bottom + 3 * scale;
+				return (
+					event.clientX >= rect.left &&
+					event.clientX <= rect.right &&
+					event.clientY >= rect.bottom - Number(child.dataset.lineHeight) * scale &&
+					event.clientY <= rect.bottom + 3 * scale
+				);
 			});
 			if (hits.length) {
 				const rect = hits[0][0].getBoundingClientRect();
 				const height = Number(hits[0][0].dataset.lineHeight) * scale;
 				hover.show([...new Set(hits.map(([, item]) => item))], new DOMRect(rect.x, rect.bottom - height, rect.width, height));
-			} else { hover.scheduleHide(); }
+			} else {
+				hover.scheduleHide();
+			}
 		};
 		const mouseleave = (): void => hover.scheduleHide();
 		const dismiss = (): void => hover.hide();
@@ -102,7 +116,9 @@ export class DiagnosticsController extends Disposable {
 		});
 	}
 
-	refresh(): Promise<void> { return this.#refresh(); }
+	refresh(): Promise<void> {
+		return this.#refresh();
+	}
 
 	override dispose(): void {
 		this.#disposed = true;

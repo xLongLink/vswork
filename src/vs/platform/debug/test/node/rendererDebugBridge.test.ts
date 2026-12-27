@@ -10,52 +10,57 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { createRendererDebugBridge, hasRequestOrigin, isAllowedRendererDebugHost, rendererDebugSocketPathMatches } from '../../node/rendererDebugBridge.js';
 
 suite('RendererDebugBridge', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const ident = '97b81373-9364-4380-b5c1-67344067e4df';
 
 	test('host allowlist rejects rebound names', () => {
-		assert.deepStrictEqual({
-			loopback: isAllowedRendererDebugHost('127.0.0.1:9229', 9229),
-			localhost: isAllowedRendererDebugHost('localhost', 9229),
-			localhostPort: isAllowedRendererDebugHost('LocalHost:9229', 9229),
-			ipv6: isAllowedRendererDebugHost('[::1]:9229', 9229),
-			rebind: isAllowedRendererDebugHost('attacker.example:9229', 9229),
-			suffix: isAllowedRendererDebugHost('127.0.0.1.attacker.example', 9229),
-			wrongPort: isAllowedRendererDebugHost('127.0.0.1:80', 9229),
-			missing: isAllowedRendererDebugHost(undefined, 9229),
-		}, {
-			loopback: true,
-			localhost: true,
-			localhostPort: true,
-			ipv6: true,
-			rebind: false,
-			suffix: false,
-			wrongPort: false,
-			missing: false,
-		});
+		assert.deepStrictEqual(
+			{
+				loopback: isAllowedRendererDebugHost('127.0.0.1:9229', 9229),
+				localhost: isAllowedRendererDebugHost('localhost', 9229),
+				localhostPort: isAllowedRendererDebugHost('LocalHost:9229', 9229),
+				ipv6: isAllowedRendererDebugHost('[::1]:9229', 9229),
+				rebind: isAllowedRendererDebugHost('attacker.example:9229', 9229),
+				suffix: isAllowedRendererDebugHost('127.0.0.1.attacker.example', 9229),
+				wrongPort: isAllowedRendererDebugHost('127.0.0.1:80', 9229),
+				missing: isAllowedRendererDebugHost(undefined, 9229)
+			},
+			{
+				loopback: true,
+				localhost: true,
+				localhostPort: true,
+				ipv6: true,
+				rebind: false,
+				suffix: false,
+				wrongPort: false,
+				missing: false
+			}
+		);
 	});
 
 	test('socket path must be the exact ident segment', () => {
-		assert.deepStrictEqual({
-			exact: rendererDebugSocketPathMatches(`/${ident}`, ident),
-			query: rendererDebugSocketPathMatches(`/${ident}?x=1`, ident),
-			substring: rendererDebugSocketPathMatches(`/json/${ident}/list`, ident),
-			prefix: rendererDebugSocketPathMatches(`/${ident.slice(0, 8)}`, ident),
-			suffix: rendererDebugSocketPathMatches(`/${ident}-extra`, ident),
-			empty: rendererDebugSocketPathMatches(`/${ident}`, ''),
-			origin: hasRequestOrigin('https://attacker.example'),
-			noOrigin: hasRequestOrigin(undefined),
-		}, {
-			exact: true,
-			query: true,
-			substring: false,
-			prefix: false,
-			suffix: false,
-			empty: false,
-			origin: true,
-			noOrigin: false,
-		});
+		assert.deepStrictEqual(
+			{
+				exact: rendererDebugSocketPathMatches(`/${ident}`, ident),
+				query: rendererDebugSocketPathMatches(`/${ident}?x=1`, ident),
+				substring: rendererDebugSocketPathMatches(`/json/${ident}/list`, ident),
+				prefix: rendererDebugSocketPathMatches(`/${ident.slice(0, 8)}`, ident),
+				suffix: rendererDebugSocketPathMatches(`/${ident}-extra`, ident),
+				empty: rendererDebugSocketPathMatches(`/${ident}`, ''),
+				origin: hasRequestOrigin('https://attacker.example'),
+				noOrigin: hasRequestOrigin(undefined)
+			},
+			{
+				exact: true,
+				query: true,
+				substring: false,
+				prefix: false,
+				suffix: false,
+				empty: false,
+				origin: true,
+				noOrigin: false
+			}
+		);
 	});
 
 	test('discovery and upgrade require a loopback host and the exact path', async () => {
@@ -63,7 +68,11 @@ suite('RendererDebugBridge', () => {
 		const bridge = await createRendererDebugBridge(ident, socket => {
 			accepted.push(socket);
 		});
-		store.add({ dispose: () => { bridge.server.close(); } });
+		store.add({
+			dispose: () => {
+				bridge.server.close();
+			}
+		});
 
 		try {
 			const list = await httpGet(bridge.port, '/json/list', { host: `127.0.0.1:${bridge.port}` });
@@ -77,43 +86,46 @@ suite('RendererDebugBridge', () => {
 			const upgradeSubstring = await upgrade(bridge.port, `/json/${ident}/list`, { host: 'localhost' });
 			const upgradePlaceholder = await upgrade(bridge.port, placeholder.pathname, { host: 'localhost' });
 
-			assert.deepStrictEqual({
-				listStatus: list.status,
-				listContainsIdent: list.body.includes(ident),
-				listId: JSON.parse(list.body)[0].id,
-				listPath: placeholder.pathname,
-				versionStatus: version.status,
-				versionContainsIdent: version.body.includes(ident),
-				versionPath: new URL(JSON.parse(version.body).webSocketDebuggerUrl).pathname,
-				reboundStatus: rebound.status,
-				reboundContainsIdent: rebound.body.includes(ident),
-				originStatus: origin.status,
-				originContainsIdent: origin.body.includes(ident),
-				upgradeOk: upgradeOk.status,
-				upgradeLoopbackHost: upgradeLoopbackHost.status,
-				upgradeOrigin: upgradeOrigin.status,
-				upgradeSubstring: upgradeSubstring.status,
-				upgradePlaceholder: upgradePlaceholder.status,
-				accepted: accepted.length,
-			}, {
-				listStatus: 200,
-				listContainsIdent: false,
-				listId: 'renderer',
-				listPath: '/devtools',
-				versionStatus: 200,
-				versionContainsIdent: false,
-				versionPath: '/devtools',
-				reboundStatus: 403,
-				reboundContainsIdent: false,
-				originStatus: 403,
-				originContainsIdent: false,
-				upgradeOk: 101,
-				upgradeLoopbackHost: 101,
-				upgradeOrigin: 403,
-				upgradeSubstring: 403,
-				upgradePlaceholder: 403,
-				accepted: 2,
-			});
+			assert.deepStrictEqual(
+				{
+					listStatus: list.status,
+					listContainsIdent: list.body.includes(ident),
+					listId: JSON.parse(list.body)[0].id,
+					listPath: placeholder.pathname,
+					versionStatus: version.status,
+					versionContainsIdent: version.body.includes(ident),
+					versionPath: new URL(JSON.parse(version.body).webSocketDebuggerUrl).pathname,
+					reboundStatus: rebound.status,
+					reboundContainsIdent: rebound.body.includes(ident),
+					originStatus: origin.status,
+					originContainsIdent: origin.body.includes(ident),
+					upgradeOk: upgradeOk.status,
+					upgradeLoopbackHost: upgradeLoopbackHost.status,
+					upgradeOrigin: upgradeOrigin.status,
+					upgradeSubstring: upgradeSubstring.status,
+					upgradePlaceholder: upgradePlaceholder.status,
+					accepted: accepted.length
+				},
+				{
+					listStatus: 200,
+					listContainsIdent: false,
+					listId: 'renderer',
+					listPath: '/devtools',
+					versionStatus: 200,
+					versionContainsIdent: false,
+					versionPath: '/devtools',
+					reboundStatus: 403,
+					reboundContainsIdent: false,
+					originStatus: 403,
+					originContainsIdent: false,
+					upgradeOk: 101,
+					upgradeLoopbackHost: 101,
+					upgradeOrigin: 403,
+					upgradeSubstring: 403,
+					upgradePlaceholder: 403,
+					accepted: 2
+				}
+			);
 		} finally {
 			for (const socket of accepted) {
 				socket.dispose();
@@ -126,19 +138,22 @@ suite('RendererDebugBridge', () => {
 async function httpGet(port: number, path: string, headers: { host: string; origin?: string }): Promise<{ status: number; body: string }> {
 	const { get } = await import('http');
 	return new Promise((resolve, reject) => {
-		const request = get({
-			host: '127.0.0.1',
-			port,
-			path,
-			headers: {
-				Host: headers.host,
-				...(headers.origin ? { Origin: headers.origin } : {}),
+		const request = get(
+			{
+				host: '127.0.0.1',
+				port,
+				path,
+				headers: {
+					Host: headers.host,
+					...(headers.origin ? { Origin: headers.origin } : {})
+				}
 			},
-		}, response => {
-			const chunks: Buffer[] = [];
-			response.on('data', chunk => chunks.push(chunk));
-			response.on('end', () => resolve({ status: response.statusCode ?? 0, body: Buffer.concat(chunks).toString() }));
-		});
+			response => {
+				const chunks: Buffer[] = [];
+				response.on('data', chunk => chunks.push(chunk));
+				response.on('end', () => resolve({ status: response.statusCode ?? 0, body: Buffer.concat(chunks).toString() }));
+			}
+		);
 		request.on('error', reject);
 	});
 }
@@ -152,7 +167,7 @@ function upgrade(port: number, path: string, headers: { host: string; origin?: s
 			'Upgrade: websocket',
 			'Connection: Upgrade',
 			'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==',
-			'Sec-WebSocket-Version: 13',
+			'Sec-WebSocket-Version: 13'
 		];
 		if (headers.origin) {
 			lines.push(`Origin: ${headers.origin}`);

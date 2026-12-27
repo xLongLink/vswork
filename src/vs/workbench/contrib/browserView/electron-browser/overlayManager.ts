@@ -81,26 +81,28 @@ export interface IBrowserOverlayManager {
 export class BrowserOverlayManager extends Disposable implements IBrowserOverlayManager {
 	declare readonly _serviceBrand: undefined;
 
-	private readonly _onDidChangeOverlayState = this._register(new MicrotaskEmitter<void>({
-		onWillAddFirstListener: () => {
-			// Start observing the document for structural changes
-			this._observerIsConnected = true;
-			this._structuralObserver.observe(this.targetWindow.document.body, {
-				childList: true,
-				subtree: true
-			});
-			this.updateTrackedElements();
-		},
-		onDidRemoveLastListener: () => {
-			// Stop observing when no listeners are present
-			this._observerIsConnected = false;
-			this._structuralObserver.disconnect();
-			this.stopTrackingElements();
-		},
+	private readonly _onDidChangeOverlayState = this._register(
+		new MicrotaskEmitter<void>({
+			onWillAddFirstListener: () => {
+				// Start observing the document for structural changes
+				this._observerIsConnected = true;
+				this._structuralObserver.observe(this.targetWindow.document.body, {
+					childList: true,
+					subtree: true
+				});
+				this.updateTrackedElements();
+			},
+			onDidRemoveLastListener: () => {
+				// Stop observing when no listeners are present
+				this._observerIsConnected = false;
+				this._structuralObserver.disconnect();
+				this.stopTrackingElements();
+			},
 
-		// Must be passed to prevent duplicate emits
-		merge: () => { }
-	}));
+			// Must be passed to prevent duplicate emits
+			merge: () => {}
+		})
+	);
 	readonly onDidChangeOverlayState = this._onDidChangeOverlayState.event;
 
 	private readonly _overlayCollections = new Map<string, { type: BrowserOverlayType; collection: HTMLCollectionOf<Element> }>();
@@ -112,9 +114,7 @@ export class BrowserOverlayManager extends Disposable implements IBrowserOverlay
 	private _shadowRootObservers = new WeakMap<ShadowRoot, MutationObserver>();
 	private _shadowRootOverlayCache = new WeakMap<ShadowRoot, Array<{ element: HTMLElement; type: BrowserOverlayType }>>();
 
-	constructor(
-		private readonly targetWindow: CodeWindow
-	) {
+	constructor(private readonly targetWindow: CodeWindow) {
 		super();
 
 		// Initialize live collections for each overlay selector in main document
@@ -133,7 +133,7 @@ export class BrowserOverlayManager extends Disposable implements IBrowserOverlay
 		this._shadowRootHostCollection = this.targetWindow.document.getElementsByClassName('shadow-root-host');
 
 		// Setup structural observer to watch for element additions/removals
-		this._structuralObserver = new targetWindow.MutationObserver((mutations) => {
+		this._structuralObserver = new targetWindow.MutationObserver(mutations => {
 			let didRemove = false;
 			for (const mutation of mutations) {
 				for (const node of mutation.removedNodes) {
@@ -226,7 +226,7 @@ export class BrowserOverlayManager extends Disposable implements IBrowserOverlay
 		for (const overlay of this.overlays()) {
 			// Create a new observer for this specific element if we don't already have one
 			if (!this._elementObservers.has(overlay.element)) {
-				const observer = new this.targetWindow.MutationObserver((records) => {
+				const observer = new this.targetWindow.MutationObserver(records => {
 					// If all changes are within a browser container within the overlay, ignore.
 					if (records.every(record => record.target.parentElement?.closest('.browser-container'))) {
 						return;
@@ -314,8 +314,7 @@ export class BrowserOverlayManager extends Disposable implements IBrowserOverlay
 			// Slow path: the topmost hit is an excluded overlay (or there was no hit).
 			// Walk the full front-to-back hit list and return the first element
 			// that is not excluded, i.e. the overlay actually painted beneath it.
-			return root.elementsFromPoint(clientX, clientY)
-				.find(el => !isExcludedFromOverlayHitTest(el)) ?? null;
+			return root.elementsFromPoint(clientX, clientY).find(el => !isExcludedFromOverlayHitTest(el)) ?? null;
 		};
 
 		const elementAtPoint = topmostAt(this.targetWindow.document);

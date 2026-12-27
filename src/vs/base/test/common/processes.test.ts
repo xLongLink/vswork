@@ -69,7 +69,7 @@ suite('Processes', () => {
 			PIPEWIRE_CONFIG_NAME: '/snap/code/191/usr/share/pipewire/client.conf',
 			PIPEWIRE_CONFIG_NAME_VSCODE_SNAP_ORIG: 'pipewire-client.conf',
 			MOZ_ENABLE_WAYLAND: '1',
-			MOZ_ENABLE_WAYLAND_VSCODE_SNAP_ORIG: '0',
+			MOZ_ENABLE_WAYLAND_VSCODE_SNAP_ORIG: '0'
 		};
 		processes.sanitizeProcessEnvironment(env);
 		assert.deepStrictEqual(env, {
@@ -82,7 +82,7 @@ suite('Processes', () => {
 			GDK_PIXBUF_MODULEDIR: '/usr/lib/gdk-pixbuf-2.0/loaders',
 			LIBGL_DRIVERS_PATH: '/usr/lib/dri',
 			PIPEWIRE_CONFIG_NAME: 'pipewire-client.conf',
-			MOZ_ENABLE_WAYLAND: '0',
+			MOZ_ENABLE_WAYLAND: '0'
 		});
 	});
 
@@ -93,7 +93,7 @@ suite('Processes', () => {
 			GDK_BACKEND: 'wayland',
 			GDK_BACKEND_VSCODE_SNAP_ORIG: 'x11',
 			UNSET_VALUE: '/snap/code/191/value',
-			UNSET_VALUE_VSCODE_SNAP_ORIG: '',
+			UNSET_VALUE_VSCODE_SNAP_ORIG: ''
 		};
 
 		processes.restoreSnapExportedVariables(env);
@@ -101,7 +101,7 @@ suite('Processes', () => {
 		assert.deepStrictEqual(env, {
 			FOO: 'bar',
 			VSCODE_PID: '123',
-			GDK_BACKEND: 'x11',
+			GDK_BACKEND: 'x11'
 		});
 	});
 

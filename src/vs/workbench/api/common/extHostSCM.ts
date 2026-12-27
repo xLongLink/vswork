@@ -9,7 +9,24 @@ import { debounce } from '../../../base/common/decorators.js';
 import { DisposableMap, DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
 import { asPromise } from '../../../base/common/async.js';
 import { ExtHostCommands } from './extHostCommands.js';
-import { MainContext, MainThreadSCMShape, SCMRawResource, SCMRawResourceSplice, SCMRawResourceSplices, IMainContext, ExtHostSCMShape, ICommandDto, MainThreadTelemetryShape, SCMGroupFeatures, SCMHistoryItemDto, SCMHistoryItemChangeDto, SCMHistoryItemRefDto, SCMActionButtonDto, SCMArtifactGroupDto, SCMArtifactDto } from './extHost.protocol.js';
+import {
+	MainContext,
+	MainThreadSCMShape,
+	SCMRawResource,
+	SCMRawResourceSplice,
+	SCMRawResourceSplices,
+	IMainContext,
+	ExtHostSCMShape,
+	ICommandDto,
+	MainThreadTelemetryShape,
+	SCMGroupFeatures,
+	SCMHistoryItemDto,
+	SCMHistoryItemChangeDto,
+	SCMHistoryItemRefDto,
+	SCMActionButtonDto,
+	SCMArtifactGroupDto,
+	SCMArtifactDto
+} from './extHost.protocol.js';
 import { sortedDiff, equals } from '../../../base/common/arrays.js';
 import { comparePaths } from '../../../base/common/comparers.js';
 import type * as vscode from 'vscode';
@@ -58,7 +75,9 @@ function getIconResource(decorations?: vscode.SourceControlResourceThemableDecor
 	}
 }
 
-function getHistoryItemIconDto(icon: vscode.Uri | { light: vscode.Uri; dark: vscode.Uri } | vscode.ThemeIcon | undefined): UriComponents | { light: UriComponents; dark: UriComponents } | ThemeIcon | undefined {
+function getHistoryItemIconDto(
+	icon: vscode.Uri | { light: vscode.Uri; dark: vscode.Uri } | vscode.ThemeIcon | undefined
+): UriComponents | { light: UriComponents; dark: UriComponents } | ThemeIcon | undefined {
 	if (!icon) {
 		return undefined;
 	} else if (URI.isUri(icon)) {
@@ -75,10 +94,13 @@ function toSCMHistoryItemDto(historyItem: vscode.SourceControlHistoryItem): SCMH
 	const authorIcon = getHistoryItemIconDto(historyItem.authorIcon);
 	const tooltip = Array.isArray(historyItem.tooltip)
 		? MarkdownString.fromMany(historyItem.tooltip)
-		: historyItem.tooltip ? MarkdownString.from(historyItem.tooltip) : undefined;
+		: historyItem.tooltip
+			? MarkdownString.from(historyItem.tooltip)
+			: undefined;
 
 	const references = historyItem.references?.map(r => ({
-		...r, icon: getHistoryItemIconDto(r.icon)
+		...r,
+		icon: getHistoryItemIconDto(r.icon)
 	}));
 
 	return { ...historyItem, authorIcon, references, tooltip };
@@ -258,10 +280,12 @@ function compareArgs(a: any[], b: any[]): boolean {
 }
 
 function commandEquals(a: vscode.Command, b: vscode.Command): boolean {
-	return a.command === b.command
-		&& a.title === b.title
-		&& a.tooltip === b.tooltip
-		&& (a.arguments && b.arguments ? compareArgs(a.arguments, b.arguments) : a.arguments === b.arguments);
+	return (
+		a.command === b.command &&
+		a.title === b.title &&
+		a.tooltip === b.tooltip &&
+		(a.arguments && b.arguments ? compareArgs(a.arguments, b.arguments) : a.arguments === b.arguments)
+	);
 }
 
 function commandListEquals(a: readonly vscode.Command[], b: readonly vscode.Command[]): boolean {
@@ -273,7 +297,6 @@ export interface IValidateInput {
 }
 
 export class ExtHostSCMInputBox implements vscode.SourceControlInputBox {
-
 	#proxy: MainThreadSCMShape;
 	#extHostDocuments: ExtHostDocuments;
 
@@ -365,7 +388,13 @@ export class ExtHostSCMInputBox implements vscode.SourceControlInputBox {
 		return this.#extHostDocuments.getDocument(this._documentUri);
 	}
 
-	constructor(private _extension: IExtensionDescription, _extHostDocuments: ExtHostDocuments, proxy: MainThreadSCMShape, private _sourceControlHandle: number, private _documentUri: URI) {
+	constructor(
+		private _extension: IExtensionDescription,
+		_extHostDocuments: ExtHostDocuments,
+		proxy: MainThreadSCMShape,
+		private _sourceControlHandle: number,
+		private _documentUri: URI
+	) {
 		this.#extHostDocuments = _extHostDocuments;
 		this.#proxy = proxy;
 	}
@@ -386,7 +415,6 @@ export class ExtHostSCMInputBox implements vscode.SourceControlInputBox {
 }
 
 class ExtHostSourceControlResourceGroup implements vscode.SourceControlResourceGroup {
-
 	private static _handlePool: number = 0;
 	private _resourceHandlePool: number = 0;
 	private _resourceStates: vscode.SourceControlResourceState[] = [];
@@ -399,16 +427,22 @@ class ExtHostSourceControlResourceGroup implements vscode.SourceControlResourceG
 	readonly onDidUpdateResourceStates = this._onDidUpdateResourceStates.event;
 
 	private _disposed = false;
-	get disposed(): boolean { return this._disposed; }
+	get disposed(): boolean {
+		return this._disposed;
+	}
 	private readonly _onDidDispose = new Emitter<void>();
 	readonly onDidDispose = this._onDidDispose.event;
 
 	private _handlesSnapshot: number[] = [];
 	private _resourceSnapshot: vscode.SourceControlResourceState[] = [];
 
-	get id(): string { return this._id; }
+	get id(): string {
+		return this._id;
+	}
 
-	get label(): string { return this._label; }
+	get label(): string {
+		return this._label;
+	}
 	set label(label: string) {
 		this._label = label;
 		this._proxy.$updateGroupLabel(this._sourceControlHandle, this.handle, label);
@@ -424,7 +458,9 @@ class ExtHostSourceControlResourceGroup implements vscode.SourceControlResourceG
 	}
 
 	private _hideWhenEmpty: boolean | undefined = undefined;
-	get hideWhenEmpty(): boolean | undefined { return this._hideWhenEmpty; }
+	get hideWhenEmpty(): boolean | undefined {
+		return this._hideWhenEmpty;
+	}
 	set hideWhenEmpty(hideWhenEmpty: boolean | undefined) {
 		this._hideWhenEmpty = hideWhenEmpty;
 		this._proxy.$updateGroup(this._sourceControlHandle, this.handle, this.features);
@@ -437,7 +473,9 @@ class ExtHostSourceControlResourceGroup implements vscode.SourceControlResourceG
 		};
 	}
 
-	get resourceStates(): vscode.SourceControlResourceState[] { return [...this._resourceStates]; }
+	get resourceStates(): vscode.SourceControlResourceState[] {
+		return [...this._resourceStates];
+	}
 	set resourceStates(resources: vscode.SourceControlResourceState[]) {
 		this._resourceStates = [...resources];
 		this._onDidUpdateResourceStates.fire();
@@ -452,8 +490,8 @@ class ExtHostSourceControlResourceGroup implements vscode.SourceControlResourceG
 		private _id: string,
 		private _label: string,
 		public readonly multiDiffEditorEnableViewChanges: boolean,
-		private readonly _extension: IExtensionDescription,
-	) { }
+		private readonly _extension: IExtensionDescription
+	) {}
 
 	getResourceState(handle: number): vscode.SourceControlResourceState | undefined {
 		return this._resourceStatesMap.get(handle);
@@ -496,8 +534,8 @@ class ExtHostSourceControlResourceGroup implements vscode.SourceControlResourceG
 				const multiFileDiffEditorModifiedUri = hasScmMultiDiffEditorProposalEnabled ? r.multiFileDiffEditorModifiedUri : undefined;
 
 				const icon = getIconResource(r.decorations);
-				const lightIcon = r.decorations && getIconResource(r.decorations.light) || icon;
-				const darkIcon = r.decorations && getIconResource(r.decorations.dark) || icon;
+				const lightIcon = (r.decorations && getIconResource(r.decorations.light)) || icon;
+				const darkIcon = (r.decorations && getIconResource(r.decorations.dark)) || icon;
 				const icons: SCMRawResource[2] = [lightIcon, darkIcon];
 
 				const tooltip = (r.decorations && r.decorations.tooltip) || '';
@@ -505,7 +543,18 @@ class ExtHostSourceControlResourceGroup implements vscode.SourceControlResourceG
 				const faded = r.decorations && !!r.decorations.faded;
 				const contextValue = r.contextValue || '';
 
-				const rawResource = [handle, sourceUri, icons, tooltip, strikeThrough, faded, contextValue, command, multiFileDiffEditorOriginalUri, multiFileDiffEditorModifiedUri] as SCMRawResource;
+				const rawResource = [
+					handle,
+					sourceUri,
+					icons,
+					tooltip,
+					strikeThrough,
+					faded,
+					contextValue,
+					command,
+					multiFileDiffEditorOriginalUri,
+					multiFileDiffEditorModifiedUri
+				] as SCMRawResource;
 
 				return { rawResource, handle };
 			});
@@ -513,8 +562,9 @@ class ExtHostSourceControlResourceGroup implements vscode.SourceControlResourceG
 			return { start: diff.start, deleteCount: diff.deleteCount, toInsert };
 		});
 
-		const rawResourceSplices = splices
-			.map(({ start, deleteCount, toInsert }) => [start, deleteCount, toInsert.map(i => i.rawResource)] as SCMRawResourceSplice);
+		const rawResourceSplices = splices.map(
+			({ start, deleteCount, toInsert }) => [start, deleteCount, toInsert.map(i => i.rawResource)] as SCMRawResourceSplice
+		);
 
 		const reverseSplices = splices.reverse();
 
@@ -543,14 +593,12 @@ class ExtHostSourceControlResourceGroup implements vscode.SourceControlResourceG
 }
 
 class ExtHostSourceControl implements vscode.SourceControl {
-
 	private static _handlePool: number = 0;
 
 	readonly onDidDisposeParent: Event<void>;
 
 	private readonly _onDidDispose = new Emitter<void>();
 	readonly onDidDispose = this._onDidDispose.event;
-
 
 	#proxy: MainThreadSCMShape;
 
@@ -605,7 +653,9 @@ class ExtHostSourceControl implements vscode.SourceControl {
 	}
 
 	private _inputBox: ExtHostSCMInputBox;
-	get inputBox(): ExtHostSCMInputBox { return this._inputBox; }
+	get inputBox(): ExtHostSCMInputBox {
+		return this._inputBox;
+	}
 
 	private _count: number | undefined = undefined;
 
@@ -669,24 +719,28 @@ class ExtHostSourceControl implements vscode.SourceControl {
 		this.#proxy.$updateSourceControl(this.handle, { hasHistoryProvider: !!historyProvider });
 
 		if (historyProvider) {
-			this._historyProviderDisposable.value.add(historyProvider.onDidChangeCurrentHistoryItemRefs(() => {
-				const historyItemRef = toSCMHistoryItemRefDto(historyProvider?.currentHistoryItemRef);
-				const historyItemRemoteRef = toSCMHistoryItemRefDto(historyProvider?.currentHistoryItemRemoteRef);
-				const historyItemBaseRef = toSCMHistoryItemRefDto(historyProvider?.currentHistoryItemBaseRef);
+			this._historyProviderDisposable.value.add(
+				historyProvider.onDidChangeCurrentHistoryItemRefs(() => {
+					const historyItemRef = toSCMHistoryItemRefDto(historyProvider?.currentHistoryItemRef);
+					const historyItemRemoteRef = toSCMHistoryItemRefDto(historyProvider?.currentHistoryItemRemoteRef);
+					const historyItemBaseRef = toSCMHistoryItemRefDto(historyProvider?.currentHistoryItemBaseRef);
 
-				this.#proxy.$onDidChangeHistoryProviderCurrentHistoryItemRefs(this.handle, historyItemRef, historyItemRemoteRef, historyItemBaseRef);
-			}));
-			this._historyProviderDisposable.value.add(historyProvider.onDidChangeHistoryItemRefs((e) => {
-				if (e.added.length === 0 && e.modified.length === 0 && e.removed.length === 0) {
-					return;
-				}
+					this.#proxy.$onDidChangeHistoryProviderCurrentHistoryItemRefs(this.handle, historyItemRef, historyItemRemoteRef, historyItemBaseRef);
+				})
+			);
+			this._historyProviderDisposable.value.add(
+				historyProvider.onDidChangeHistoryItemRefs(e => {
+					if (e.added.length === 0 && e.modified.length === 0 && e.removed.length === 0) {
+						return;
+					}
 
-				const added = e.added.map(ref => ({ ...ref, icon: getHistoryItemIconDto(ref.icon) }));
-				const modified = e.modified.map(ref => ({ ...ref, icon: getHistoryItemIconDto(ref.icon) }));
-				const removed = e.removed.map(ref => ({ ...ref, icon: getHistoryItemIconDto(ref.icon) }));
+					const added = e.added.map(ref => ({ ...ref, icon: getHistoryItemIconDto(ref.icon) }));
+					const modified = e.modified.map(ref => ({ ...ref, icon: getHistoryItemIconDto(ref.icon) }));
+					const removed = e.removed.map(ref => ({ ...ref, icon: getHistoryItemIconDto(ref.icon) }));
 
-				this.#proxy.$onDidChangeHistoryProviderHistoryItemRefs(this.handle, { added, modified, removed, silent: e.silent });
-			}));
+					this.#proxy.$onDidChangeHistoryProviderHistoryItemRefs(this.handle, { added, modified, removed, silent: e.silent });
+				})
+			);
 		}
 	}
 
@@ -707,11 +761,13 @@ class ExtHostSourceControl implements vscode.SourceControl {
 		this.#proxy.$updateSourceControl(this.handle, { hasArtifactProvider: !!artifactProvider });
 
 		if (artifactProvider) {
-			this._artifactProviderDisposable.value.add(artifactProvider.onDidChangeArtifacts((groups: string[]) => {
-				if (groups.length !== 0) {
-					this.#proxy.$onDidChangeArtifacts(this.handle, groups);
-				}
-			}));
+			this._artifactProviderDisposable.value.add(
+				artifactProvider.onDidChangeArtifacts((groups: string[]) => {
+					if (groups.length !== 0) {
+						this.#proxy.$onDidChangeArtifacts(this.handle, groups);
+					}
+				})
+			);
 		}
 	}
 
@@ -772,20 +828,21 @@ class ExtHostSourceControl implements vscode.SourceControl {
 
 		this._actionButton = actionButton;
 
-		const actionButtonDto = actionButton !== undefined ?
-			{
-				command: {
-					...this._commands.converter.toInternal(actionButton.command, this._actionButtonDisposables),
-					shortTitle: actionButton.command.shortTitle
-				},
-				secondaryCommands: actionButton.secondaryCommands?.map(commandGroup => {
-					return commandGroup.map(command => this._commands.converter.toInternal(command, this._actionButtonDisposables));
-				}),
-				enabled: actionButton.enabled
-			} satisfies SCMActionButtonDto : null;
+		const actionButtonDto =
+			actionButton !== undefined
+				? ({
+						command: {
+							...this._commands.converter.toInternal(actionButton.command, this._actionButtonDisposables),
+							shortTitle: actionButton.command.shortTitle
+						},
+						secondaryCommands: actionButton.secondaryCommands?.map(commandGroup => {
+							return commandGroup.map(command => this._commands.converter.toInternal(command, this._actionButtonDisposables));
+						}),
+						enabled: actionButton.enabled
+					} satisfies SCMActionButtonDto)
+				: null;
 
-		this.#proxy.$updateSourceControl(this.handle, { actionButton: actionButtonDto })
-			.finally(() => oldActionButtonDisposables.dispose());
+		this.#proxy.$updateSourceControl(this.handle, { actionButton: actionButtonDto }).finally(() => oldActionButtonDisposables.dispose());
 	}
 
 	// We know what we're doing here:
@@ -811,8 +868,7 @@ class ExtHostSourceControl implements vscode.SourceControl {
 
 		const internal = (statusBarCommands || []).map(c => this._commands.converter.toInternal(c, this._statusBarDisposables)) as ICommandDto[];
 
-		this.#proxy.$updateSourceControl(this.handle, { statusBarCommands: internal })
-			.finally(() => oldStatusBarDisposables.dispose());
+		this.#proxy.$updateSourceControl(this.handle, { statusBarCommands: internal }).finally(() => oldStatusBarDisposables.dispose());
 	}
 
 	private _selected: boolean = false;
@@ -859,8 +915,17 @@ class ExtHostSourceControl implements vscode.SourceControl {
 	private updatedResourceGroups = new Set<ExtHostSourceControlResourceGroup>();
 
 	createResourceGroup(id: string, label: string, options?: { multiDiffEditorEnableViewChanges?: boolean }): ExtHostSourceControlResourceGroup {
-		const multiDiffEditorEnableViewChanges = isProposedApiEnabled(this._extension, 'scmMultiDiffEditor') && options?.multiDiffEditorEnableViewChanges === true;
-		const group = new ExtHostSourceControlResourceGroup(this.#proxy, this._commands, this.handle, id, label, multiDiffEditorEnableViewChanges, this._extension);
+		const multiDiffEditorEnableViewChanges =
+			isProposedApiEnabled(this._extension, 'scmMultiDiffEditor') && options?.multiDiffEditorEnableViewChanges === true;
+		const group = new ExtHostSourceControlResourceGroup(
+			this.#proxy,
+			this._commands,
+			this.handle,
+			id,
+			label,
+			multiDiffEditorEnableViewChanges,
+			this._extension
+		);
 		const disposable = Event.once(group.onDidDispose)(() => this.createdResourceGroups.delete(group));
 		this.createdResourceGroups.set(group, disposable);
 		queueMicrotask(() => this.addResourceGroupsWithResourceStates());
@@ -1005,14 +1070,15 @@ class ExtHostSourceControl implements vscode.SourceControl {
 }
 
 export class ExtHostSCM implements ExtHostSCMShape {
-
 	private _proxy: MainThreadSCMShape;
 	private readonly _telemetry: MainThreadTelemetryShape;
 	private _sourceControls: Map<ProviderHandle, ExtHostSourceControl> = new Map<ProviderHandle, ExtHostSourceControl>();
 	private _sourceControlsByExtension: ExtensionIdentifierMap<ExtHostSourceControl[]> = new ExtensionIdentifierMap<ExtHostSourceControl[]>();
 
 	private readonly _onDidChangeActiveProvider = new Emitter<vscode.SourceControl>();
-	get onDidChangeActiveProvider(): Event<vscode.SourceControl> { return this._onDidChangeActiveProvider.event; }
+	get onDidChangeActiveProvider(): Event<vscode.SourceControl> {
+		return this._onDidChangeActiveProvider.event;
+	}
 
 	private _selectedSourceControlHandle: number | undefined;
 
@@ -1064,21 +1130,42 @@ export class ExtHostSCM implements ExtHostSCMShape {
 		});
 	}
 
-	createSourceControl(extension: IExtensionDescription, id: string, label: string, rootUri: vscode.Uri | undefined, iconPath: vscode.IconPath | undefined, parent: vscode.SourceControl | undefined): vscode.SourceControl {
+	createSourceControl(
+		extension: IExtensionDescription,
+		id: string,
+		label: string,
+		rootUri: vscode.Uri | undefined,
+		iconPath: vscode.IconPath | undefined,
+		parent: vscode.SourceControl | undefined
+	): vscode.SourceControl {
 		this.logService.trace('ExtHostSCM#createSourceControl', extension.identifier.value, id, label, rootUri);
 
 		type TEvent = { extensionId: string };
 		type TMeta = {
 			owner: 'joaomoreno';
-			extensionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The ID of the extension contributing to the Source Control API.' };
+			extensionId: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				comment: 'The ID of the extension contributing to the Source Control API.';
+			};
 			comment: 'This is used to know what extensions contribute to the Source Control API.';
 		};
 		this._telemetry.$publicLog2<TEvent, TMeta>('api/scm/createSourceControl', {
-			extensionId: extension.identifier.value,
+			extensionId: extension.identifier.value
 		});
 
 		const parentSourceControl = parent ? Iterable.find(this._sourceControls.values(), s => s === parent) : undefined;
-		const sourceControl = new ExtHostSourceControl(extension, this._extHostDocuments, this._proxy, this._commands, id, label, rootUri, iconPath, parentSourceControl);
+		const sourceControl = new ExtHostSourceControl(
+			extension,
+			this._extHostDocuments,
+			this._proxy,
+			this._commands,
+			id,
+			label,
+			rootUri,
+			iconPath,
+			parentSourceControl
+		);
 		this._sourceControls.set(sourceControl.handle, sourceControl);
 
 		const sourceControls = this._sourceControlsByExtension.get(extension.identifier) || [];
@@ -1125,8 +1212,7 @@ export class ExtHostSCM implements ExtHostSCMShape {
 			return Promise.resolve(null);
 		}
 
-		return asPromise(() => sourceControl.quickDiffProvider!.provideOriginalResource!(uri, token))
-			.then<UriComponents | null>(r => r || null);
+		return asPromise(() => sourceControl.quickDiffProvider!.provideOriginalResource!(uri, token)).then<UriComponents | null>(r => r || null);
 	}
 
 	$provideSecondaryOriginalResource(sourceControlHandle: number, uriComponents: UriComponents, token: CancellationToken): Promise<UriComponents | null> {
@@ -1139,8 +1225,7 @@ export class ExtHostSCM implements ExtHostSCMShape {
 			return Promise.resolve(null);
 		}
 
-		return asPromise(() => sourceControl.secondaryQuickDiffProvider!.provideOriginalResource!(uri, token))
-			.then<UriComponents | null>(r => r || null);
+		return asPromise(() => sourceControl.secondaryQuickDiffProvider!.provideOriginalResource!(uri, token)).then<UriComponents | null>(r => r || null);
 	}
 
 	$onInputBoxValueChange(sourceControlHandle: number, value: string): Promise<void> {
@@ -1225,8 +1310,7 @@ export class ExtHostSCM implements ExtHostSCMShape {
 			const historyItem = await historyProvider?.resolveHistoryItem(historyItemId, token);
 
 			return historyItem ? toSCMHistoryItemDto(historyItem) : undefined;
-		}
-		catch (err) {
+		} catch (err) {
 			this.logService.error('ExtHostSCM#$resolveHistoryItem', err);
 			return undefined;
 		}
@@ -1238,21 +1322,25 @@ export class ExtHostSCM implements ExtHostSCMShape {
 			const chatContext = await historyProvider?.resolveHistoryItemChatContext(historyItemId, token);
 
 			return chatContext ?? undefined;
-		}
-		catch (err) {
+		} catch (err) {
 			this.logService.error('ExtHostSCM#$resolveHistoryItemChatContext', err);
 			return undefined;
 		}
 	}
 
-	async $resolveHistoryItemChangeRangeChatContext(sourceControlHandle: number, historyItemId: string, historyItemParentId: string, path: string, token: CancellationToken): Promise<string | undefined> {
+	async $resolveHistoryItemChangeRangeChatContext(
+		sourceControlHandle: number,
+		historyItemId: string,
+		historyItemParentId: string,
+		path: string,
+		token: CancellationToken
+	): Promise<string | undefined> {
 		try {
 			const historyProvider = this._sourceControls.get(sourceControlHandle)?.historyProvider;
 			const chatContext = await historyProvider?.resolveHistoryItemChangeRangeChatContext?.(historyItemId, historyItemParentId, path, token);
 
 			return chatContext ?? undefined;
-		}
-		catch (err) {
+		} catch (err) {
 			this.logService.error('ExtHostSCM#$resolveHistoryItemChangeRangeChatContext', err);
 			return undefined;
 		}
@@ -1264,47 +1352,56 @@ export class ExtHostSCM implements ExtHostSCMShape {
 			const ancestor = await historyProvider?.resolveHistoryItemRefsCommonAncestor(historyItemRefs, token);
 
 			return ancestor ?? undefined;
-		}
-		catch (err) {
+		} catch (err) {
 			this.logService.error('ExtHostSCM#$resolveHistoryItemRefsCommonAncestor', err);
 			return undefined;
 		}
 	}
 
-	async $provideHistoryItemRefs(sourceControlHandle: number, historyItemRefs: string[] | undefined, token: CancellationToken): Promise<SCMHistoryItemRefDto[] | undefined> {
+	async $provideHistoryItemRefs(
+		sourceControlHandle: number,
+		historyItemRefs: string[] | undefined,
+		token: CancellationToken
+	): Promise<SCMHistoryItemRefDto[] | undefined> {
 		try {
 			const historyProvider = this._sourceControls.get(sourceControlHandle)?.historyProvider;
 			const refs = await historyProvider?.provideHistoryItemRefs(historyItemRefs, token);
 
 			return refs?.map(ref => ({ ...ref, icon: getHistoryItemIconDto(ref.icon) })) ?? undefined;
-		}
-		catch (err) {
+		} catch (err) {
 			this.logService.error('ExtHostSCM#$provideHistoryItemRefs', err);
 			return undefined;
 		}
 	}
 
-	async $provideHistoryItems(sourceControlHandle: number, options: vscode.SourceControlHistoryOptions, token: CancellationToken): Promise<SCMHistoryItemDto[] | undefined> {
+	async $provideHistoryItems(
+		sourceControlHandle: number,
+		options: vscode.SourceControlHistoryOptions,
+		token: CancellationToken
+	): Promise<SCMHistoryItemDto[] | undefined> {
 		try {
 			const historyProvider = this._sourceControls.get(sourceControlHandle)?.historyProvider;
 			const historyItems = await historyProvider?.provideHistoryItems(options, token);
 
 			return historyItems?.map(item => toSCMHistoryItemDto(item)) ?? undefined;
-		}
-		catch (err) {
+		} catch (err) {
 			this.logService.error('ExtHostSCM#$provideHistoryItems', err);
 			return undefined;
 		}
 	}
 
-	async $provideHistoryItemChanges(sourceControlHandle: number, historyItemId: string, historyItemParentId: string | undefined, token: CancellationToken): Promise<SCMHistoryItemChangeDto[] | undefined> {
+	async $provideHistoryItemChanges(
+		sourceControlHandle: number,
+		historyItemId: string,
+		historyItemParentId: string | undefined,
+		token: CancellationToken
+	): Promise<SCMHistoryItemChangeDto[] | undefined> {
 		try {
 			const historyProvider = this._sourceControls.get(sourceControlHandle)?.historyProvider;
 			const changes = await historyProvider?.provideHistoryItemChanges(historyItemId, historyItemParentId, token);
 
 			return changes ?? undefined;
-		}
-		catch (err) {
+		} catch (err) {
 			this.logService.error('ExtHostSCM#$provideHistoryItemChanges', err);
 			return undefined;
 		}
@@ -1319,8 +1416,7 @@ export class ExtHostSCM implements ExtHostSCMShape {
 				...group,
 				icon: getHistoryItemIconDto(group.icon)
 			}));
-		}
-		catch (err) {
+		} catch (err) {
 			this.logService.error('ExtHostSCM#$provideArtifactGroups', err);
 			return undefined;
 		}
@@ -1330,8 +1426,7 @@ export class ExtHostSCM implements ExtHostSCMShape {
 		try {
 			const sourceControl = this._sourceControls.get(sourceControlHandle);
 			return sourceControl?.provideArtifacts(group, token);
-		}
-		catch (err) {
+		} catch (err) {
 			this.logService.error('ExtHostSCM#$provideArtifacts', err);
 			return undefined;
 		}

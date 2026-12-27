@@ -39,7 +39,7 @@ suite('Shared web content image extraction', () => {
 	});
 
 	teardown(async () => {
-		await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+		await new Promise<void>((resolve, reject) => server.close(error => (error ? reject(error) : resolve())));
 	});
 
 	test('reads cross-origin SVG bytes and MIME metadata without an Access-Control-Allow-Origin header', async () => {

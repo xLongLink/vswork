@@ -9,7 +9,14 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { InMemoryStorageService, IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IUserDataProfile } from '../../../../../platform/userDataProfile/common/userDataProfile.js';
-import { AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY, AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY, AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY, CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY, MCP_ENABLEMENT_STORAGE_KEY, migrateCustomizationEnablementToApplicationStorage } from '../../common/customizationEnablementStorage.js';
+import {
+	AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY,
+	AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY,
+	AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY,
+	CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY,
+	MCP_ENABLEMENT_STORAGE_KEY,
+	migrateCustomizationEnablementToApplicationStorage
+} from '../../common/customizationEnablementStorage.js';
 import { ContributionEnablementState, EnablementModel } from '../../common/enablement.js';
 import { AgentPluginEnablementService } from '../../common/plugins/agentPluginEnablement.js';
 import { createTestProfile, createTestProfileService, SharedApplicationStorageDatabase, TestWindowStorageService } from './testSharedApplicationStorage.js';
@@ -20,7 +27,13 @@ suite('Customization enablement storage', () => {
 	const defaultProfile = createTestProfile('__default__profile__', { isDefault: true });
 	const agentsProfile = createTestProfile('agents');
 
-	const ALL_KEYS = [MCP_ENABLEMENT_STORAGE_KEY, AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY, AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY, AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY, CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY];
+	const ALL_KEYS = [
+		MCP_ENABLEMENT_STORAGE_KEY,
+		AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY,
+		AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY,
+		AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY,
+		CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY
+	];
 
 	function readScope(storage: IStorageService, scope: StorageScope): Record<string, unknown> {
 		const result: Record<string, unknown> = {};
@@ -51,20 +64,26 @@ suite('Customization enablement storage', () => {
 		model.setEnabled('global', ContributionEnablementState.DisabledProfile);
 		model.setEnabled('workspace', ContributionEnablementState.DisabledWorkspace);
 
-		assert.deepStrictEqual({
-			existing: model.readEnabled('existing'),
-			application: storage.get(MCP_ENABLEMENT_STORAGE_KEY, StorageScope.APPLICATION),
-			profile: storage.get(MCP_ENABLEMENT_STORAGE_KEY, StorageScope.PROFILE),
-			workspace: storage.get(MCP_ENABLEMENT_STORAGE_KEY, StorageScope.WORKSPACE),
-		}, {
-			existing: ContributionEnablementState.DisabledProfile,
-			application: JSON.stringify([['existing', false], ['global', false]]),
-			profile: undefined,
-			workspace: JSON.stringify([['workspace', false]]),
-		});
+		assert.deepStrictEqual(
+			{
+				existing: model.readEnabled('existing'),
+				application: storage.get(MCP_ENABLEMENT_STORAGE_KEY, StorageScope.APPLICATION),
+				profile: storage.get(MCP_ENABLEMENT_STORAGE_KEY, StorageScope.PROFILE),
+				workspace: storage.get(MCP_ENABLEMENT_STORAGE_KEY, StorageScope.WORKSPACE)
+			},
+			{
+				existing: ContributionEnablementState.DisabledProfile,
+				application: JSON.stringify([
+					['existing', false],
+					['global', false]
+				]),
+				profile: undefined,
+				workspace: JSON.stringify([['workspace', false]])
+			}
+		);
 	});
 
-	test('windows with different profiles see each other\'s MCP and plugin switches', async () => {
+	test(`windows with different profiles see each other's MCP and plugin switches`, async () => {
 		const shared = new SharedApplicationStorageDatabase();
 		const editorStorage = await createWindow(shared);
 		const agentsStorage = await createWindow(shared);
@@ -82,41 +101,72 @@ suite('Customization enablement storage', () => {
 		agentsPlugins.setEnabled(original.toString(), ContributionEnablementState.DisabledProfile);
 		agentsPlugins.copyEnablement(original, moved);
 
-		assert.deepStrictEqual({
-			seenInAgentsWindow,
-			editorPluginMoved: editorPlugins.readEnabled(moved.toString()),
-			editorProfileStorage: editorStorage.get(AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY, StorageScope.PROFILE),
-			agentsProfileStorage: agentsStorage.get(AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY, StorageScope.PROFILE),
-		}, {
-			seenInAgentsWindow: [ContributionEnablementState.EnabledProfile, ContributionEnablementState.DisabledProfile],
-			editorPluginMoved: ContributionEnablementState.DisabledProfile,
-			editorProfileStorage: undefined,
-			agentsProfileStorage: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				seenInAgentsWindow,
+				editorPluginMoved: editorPlugins.readEnabled(moved.toString()),
+				editorProfileStorage: editorStorage.get(AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY, StorageScope.PROFILE),
+				agentsProfileStorage: agentsStorage.get(AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY, StorageScope.PROFILE)
+			},
+			{
+				seenInAgentsWindow: [ContributionEnablementState.EnabledProfile, ContributionEnablementState.DisabledProfile],
+				editorPluginMoved: ContributionEnablementState.DisabledProfile,
+				editorProfileStorage: undefined,
+				agentsProfileStorage: undefined
+			}
+		);
 	});
 
 	suite('migration', () => {
 		const applicationValues = {
-			[MCP_ENABLEMENT_STORAGE_KEY]: [['both-on', true], ['app-off', false], ['app-only', true]],
+			[MCP_ENABLEMENT_STORAGE_KEY]: [
+				['both-on', true],
+				['app-off', false],
+				['app-only', true]
+			],
 			[AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY]: [['plugin-a', true]],
 			[AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY]: [['uri-shared', 'identity-app']],
-			[AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY]: { cli: { toolSets: { appSet: false }, tools: { tool: true } } },
+			[AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY]: { cli: { toolSets: { appSet: false }, tools: { tool: true } } }
 		};
 		const profileValues = {
-			[MCP_ENABLEMENT_STORAGE_KEY]: [['both-on', true], ['app-off', true], ['profile-off', false]],
-			[AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY]: [['plugin-a', false], ['plugin-b', true]],
-			[AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY]: [['uri-shared', 'identity-profile'], ['uri-profile', 'identity-profile']],
-			[AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY]: { cli: { toolSets: { profileSet: false }, tools: { tool: false, other: true } }, claude: { toolSets: { s: false } } },
+			[MCP_ENABLEMENT_STORAGE_KEY]: [
+				['both-on', true],
+				['app-off', true],
+				['profile-off', false]
+			],
+			[AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY]: [
+				['plugin-a', false],
+				['plugin-b', true]
+			],
+			[AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY]: [
+				['uri-shared', 'identity-profile'],
+				['uri-profile', 'identity-profile']
+			],
+			[AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY]: {
+				cli: { toolSets: { profileSet: false }, tools: { tool: false, other: true } },
+				claude: { toolSets: { s: false } }
+			}
 		};
 		const mergedValues = {
-			[MCP_ENABLEMENT_STORAGE_KEY]: [['both-on', true], ['app-off', false], ['app-only', true], ['profile-off', false]],
-			[AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY]: [['plugin-a', false], ['plugin-b', true]],
-			[AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY]: [['uri-shared', 'identity-app'], ['uri-profile', 'identity-profile']],
+			[MCP_ENABLEMENT_STORAGE_KEY]: [
+				['both-on', true],
+				['app-off', false],
+				['app-only', true],
+				['profile-off', false]
+			],
+			[AGENT_PLUGIN_ENABLEMENT_STORAGE_KEY]: [
+				['plugin-a', false],
+				['plugin-b', true]
+			],
+			[AGENT_PLUGIN_ENABLEMENT_IDENTITIES_STORAGE_KEY]: [
+				['uri-shared', 'identity-app'],
+				['uri-profile', 'identity-profile']
+			],
 			[AGENT_HOST_TOOL_SET_ENABLEMENT_STORAGE_KEY]: {
 				cli: { toolSets: { appSet: false, profileSet: false }, tools: { tool: false, other: true } },
-				claude: { toolSets: { s: false }, tools: {} },
+				claude: { toolSets: { s: false }, tools: {} }
 			},
-			[CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY]: ['agents'],
+			[CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY]: ['agents']
 		};
 
 		function createStorage(): InMemoryStorageService {
@@ -131,13 +181,16 @@ suite('Customization enablement storage', () => {
 
 			migrateCustomizationEnablementToApplicationStorage(storage, agentsProfile);
 
-			assert.deepStrictEqual({
-				application: readScope(storage, StorageScope.APPLICATION),
-				profile: readScope(storage, StorageScope.PROFILE),
-			}, {
-				application: mergedValues,
-				profile: profileValues,
-			});
+			assert.deepStrictEqual(
+				{
+					application: readScope(storage, StorageScope.APPLICATION),
+					profile: readScope(storage, StorageScope.PROFILE)
+				},
+				{
+					application: mergedValues,
+					profile: profileValues
+				}
+			);
 		});
 
 		test('runs once per profile', () => {
@@ -150,13 +203,16 @@ suite('Customization enablement storage', () => {
 			const afterRerun = readScope(storage, StorageScope.APPLICATION);
 			migrateCustomizationEnablementToApplicationStorage(storage, createTestProfile('work'));
 
-			assert.deepStrictEqual({
-				afterRerun,
-				migratedProfiles: readScope(storage, StorageScope.APPLICATION)[CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY],
-			}, {
-				afterRerun: { ...mergedValues, [MCP_ENABLEMENT_STORAGE_KEY]: [] },
-				migratedProfiles: ['agents', 'work'],
-			});
+			assert.deepStrictEqual(
+				{
+					afterRerun,
+					migratedProfiles: readScope(storage, StorageScope.APPLICATION)[CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY]
+				},
+				{
+					afterRerun: { ...mergedValues, [MCP_ENABLEMENT_STORAGE_KEY]: [] },
+					migratedProfiles: ['agents', 'work']
+				}
+			);
 		});
 
 		test('ignores unreadable profile values and still marks the profile migrated', () => {
@@ -170,13 +226,13 @@ suite('Customization enablement storage', () => {
 
 			assert.deepStrictEqual(readScope(storage, StorageScope.APPLICATION), {
 				...applicationValues,
-				[CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY]: ['agents'],
+				[CUSTOMIZATION_ENABLEMENT_MIGRATED_PROFILES_KEY]: ['agents']
 			});
 		});
 
 		for (const [name, profile] of [
 			['default profile', defaultProfile],
-			['profile using default global state', createTestProfile('shared-state', { useDefaultGlobalState: true })],
+			['profile using default global state', createTestProfile('shared-state', { useDefaultGlobalState: true })]
 		] as [string, IUserDataProfile][]) {
 			test(`skips ${name}`, () => {
 				const storage = createStorage();
@@ -196,13 +252,16 @@ suite('Customization enablement storage', () => {
 
 			const agentsPlugins = store.add(new AgentPluginEnablementService(agentsStorage, createTestProfileService(agentsProfile)));
 
-			assert.deepStrictEqual({
-				agentsWindow: agentsPlugins.readEnabled('plugin'),
-				editorWindow: editorPlugins.readEnabled('plugin'),
-			}, {
-				agentsWindow: ContributionEnablementState.DisabledProfile,
-				editorWindow: ContributionEnablementState.DisabledProfile,
-			});
+			assert.deepStrictEqual(
+				{
+					agentsWindow: agentsPlugins.readEnabled('plugin'),
+					editorWindow: editorPlugins.readEnabled('plugin')
+				},
+				{
+					agentsWindow: ContributionEnablementState.DisabledProfile,
+					editorWindow: ContributionEnablementState.DisabledProfile
+				}
+			);
 		});
 	});
 });

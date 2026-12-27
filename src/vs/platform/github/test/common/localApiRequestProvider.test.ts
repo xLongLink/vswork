@@ -34,21 +34,32 @@ import { GitHubRequestError, IGitHubCredentialProvider, MissingCommitError } fro
 import { RequestFetch, RequestPriority, gitHubRequestDomains } from '../../common/types.js';
 import { getGitHubClientInternals } from './githubClientTestUtils.js';
 
-
 suite('LocalApiRequestProvider', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const apiBaseUri = 'https://api.github.com';
 	const cancellationToken = () => CancellationToken.None;
 	const parseValue = parse.object({ value: parse.integer });
 	const read: ApiRequest & { readonly responseBody?: 'json' | 'text' } = {
-		method: 'GET', path: '/repos/o/r', expectedStatus: 200,
+		method: 'GET',
+		path: '/repos/o/r',
+		expectedStatus: 200
 	};
 
 	test('validates scheduling priorities without changing an omitted priority', () => {
 		const priorities: readonly (RequestPriority | undefined)[] = [
-			undefined, 'mutationReconciliation', 'mutation', 'interactive', 'mergeGate', 'visible', 'background', 'enrichment',
+			undefined,
+			'mutationReconciliation',
+			'mutation',
+			'interactive',
+			'mergeGate',
+			'visible',
+			'background',
+			'enrichment'
 		];
-		assert.deepStrictEqual(priorities.map(priority => parseRequest({ ...read, options: { priority } }).options?.priority), priorities);
+		assert.deepStrictEqual(
+			priorities.map(priority => parseRequest({ ...read, options: { priority } }).options?.priority),
+			priorities
+		);
 		for (const priority of [null, '', 'urgent', 1]) {
 			assert.throws(() => parseRequest({ ...read, options: { priority } }), SchemaError);
 		}
@@ -56,14 +67,20 @@ suite('LocalApiRequestProvider', () => {
 
 	test('validates the noCache policy without changing its default', () => {
 		const policies = [undefined, false, true];
-		assert.deepStrictEqual(policies.map(noCache => parseRequest({ ...read, options: { noCache } }).options?.noCache), policies);
+		assert.deepStrictEqual(
+			policies.map(noCache => parseRequest({ ...read, options: { noCache } }).options?.noCache),
+			policies
+		);
 		for (const noCache of [null, '', 'true', 0]) {
 			assert.throws(() => parseRequest({ ...read, options: { noCache } }), SchemaError);
 		}
 	});
 
 	test('accepts only fixed API domains in request metadata', () => {
-		assert.deepStrictEqual([undefined, ...gitHubRequestDomains].map(domain => parseRequest({ ...read, domain }).domain), [undefined, ...gitHubRequestDomains]);
+		assert.deepStrictEqual(
+			[undefined, ...gitHubRequestDomains].map(domain => parseRequest({ ...read, domain }).domain),
+			[undefined, ...gitHubRequestDomains]
+		);
 		for (const domain of [null, '', 1, 'private-owner/private-repository', 'content/private', 'https://private.example']) {
 			assert.throws(() => parseRequest({ ...read, domain }), SchemaError);
 		}
@@ -78,19 +95,34 @@ suite('LocalApiRequestProvider', () => {
 		fetch: RequestFetch,
 		getToken: IGitHubCredentialProvider['getToken'] = () => 'test-token',
 		invalidateToken?: IGitHubCredentialProvider['invalidateToken'],
-		target: 'rest' | 'graphql' = 'rest',
+		target: 'rest' | 'graphql' = 'rest'
 	): LocalApiRequestProvider {
-		const service = store.add(new GitHubService({
-			fetch: (input, init, fetchToken, fetchLifetime) => new URL(String(input)).pathname === '/user'
-				? Promise.resolve(Response.json({ id: 101 }))
-				: fetch(input, init, fetchToken, fetchLifetime),
-			credentialProvider: { onDidChange: Event.None, getToken, invalidateToken },
-		}, new NullLogService(), NullTelemetryService));
-		const client = store.add(service.acquireClient({
-			apiBaseUri, graphQlUri: `${apiBaseUri}/graphql`,
-			authorization: { providerId: 'github', sessionId: 'selected-session', scopes: ['repo', 'gist'] },
-		})).object;
-		return new LocalApiRequestProvider(target === 'graphql' ? `${apiBaseUri}/graphql` : apiBaseUri, getGitHubClientInternals(client).transport, client.credentials, target);
+		const service = store.add(
+			new GitHubService(
+				{
+					fetch: (input, init, fetchToken, fetchLifetime) =>
+						new URL(String(input)).pathname === '/user'
+							? Promise.resolve(Response.json({ id: 101 }))
+							: fetch(input, init, fetchToken, fetchLifetime),
+					credentialProvider: { onDidChange: Event.None, getToken, invalidateToken }
+				},
+				new NullLogService(),
+				NullTelemetryService
+			)
+		);
+		const client = store.add(
+			service.acquireClient({
+				apiBaseUri,
+				graphQlUri: `${apiBaseUri}/graphql`,
+				authorization: { providerId: 'github', sessionId: 'selected-session', scopes: ['repo', 'gist'] }
+			})
+		).object;
+		return new LocalApiRequestProvider(
+			target === 'graphql' ? `${apiBaseUri}/graphql` : apiBaseUri,
+			getGitHubClientInternals(client).transport,
+			client.credentials,
+			target
+		);
 	}
 
 	for (const authenticatedRequest of [false, true]) {
@@ -100,17 +132,20 @@ suite('LocalApiRequestProvider', () => {
 			const fetch: RequestFetch = async (_input, init) => {
 				const etag = new Headers(init?.headers).get('If-None-Match');
 				validators.push(etag);
-				return etag ? new Response(null, { status: 304 })
-					: Response.json({ value: ++version }, { headers: { etag: `"${version}"` } });
+				return etag ? new Response(null, { status: 304 }) : Response.json({ value: ++version }, { headers: { etag: `"${version}"` } });
 			};
 			const provider = authenticatedRequest ? authenticated(fetch) : anonymous(fetch);
 			const values: number[] = [];
 			for (const noCache of [true, undefined, false, true, undefined]) {
 				values.push((await provider.request({ ...read, options: { noCache } }, cancellationToken(), parseValue)).data.value);
 			}
-			assert.deepStrictEqual({ values, validators }, {
-				values: [1, 2, 2, 3, 2], validators: [null, null, '"2"', null, '"2"'],
-			});
+			assert.deepStrictEqual(
+				{ values, validators },
+				{
+					values: [1, 2, 2, 3, 2],
+					validators: [null, null, '"2"', null, '"2"']
+				}
+			);
 		});
 
 		test(`downloads eight typed blobs concurrently through the real queue (authenticated=${authenticatedRequest})`, async () => {
@@ -127,7 +162,7 @@ suite('LocalApiRequestProvider', () => {
 					url: String(input),
 					size: 1,
 					encoding: 'base64',
-					content: 'AA==',
+					content: 'AA=='
 				});
 			};
 			const client = new ContentClient(authenticatedRequest ? authenticated(fetch) : anonymous(fetch));
@@ -137,9 +172,14 @@ suite('LocalApiRequestProvider', () => {
 			const beforeRelease = active;
 			await release.complete();
 			const blobs = await Promise.all(requests);
-			assert.deepStrictEqual({ beforeRelease, maximumActive, shas: blobs.map(blob => blob.sha) }, {
-				beforeRelease: 8, maximumActive: 8, shas,
-			});
+			assert.deepStrictEqual(
+				{ beforeRelease, maximumActive, shas: blobs.map(blob => blob.sha) },
+				{
+					beforeRelease: 8,
+					maximumActive: 8,
+					shas
+				}
+			);
 		});
 	}
 
@@ -157,9 +197,14 @@ suite('LocalApiRequestProvider', () => {
 		const beforeRelease = calls;
 		await release.complete();
 		const responses = await Promise.all(pending);
-		assert.deepStrictEqual({ beforeRelease, calls, values: responses.map(response => response.data?.value) }, {
-			beforeRelease: 2, calls: 2, values: [1, 1, 1],
-		});
+		assert.deepStrictEqual(
+			{ beforeRelease, calls, values: responses.map(response => response.data?.value) },
+			{
+				beforeRelease: 2,
+				calls: 2,
+				values: [1, 1, 1]
+			}
+		);
 	});
 
 	for (const scenario of [
@@ -171,7 +216,7 @@ suite('LocalApiRequestProvider', () => {
 		{ name: 'array body', body: '["No commit found for SHA: missing"]', status: 422, missing: false },
 		{ name: 'non-JSON body', body: 'No commit found for SHA: missing', status: 422, missing: false },
 		{ name: 'missing repository', body: '{"message":"No commit found for SHA: missing"}', status: 404, missing: false },
-		{ name: 'authorization failure', body: '{"message":"No commit found for SHA: missing"}', status: 403, missing: false },
+		{ name: 'authorization failure', body: '{"message":"No commit found for SHA: missing"}', status: 403, missing: false }
 	]) {
 		test(`listForCommit classifies ${scenario.name} without retrying`, async () => {
 			let calls = 0;
@@ -182,17 +227,24 @@ suite('LocalApiRequestProvider', () => {
 			const client = new PullRequestsClient(new CoreClient(provider, provider));
 			await assert.rejects(client.listForCommit({ owner: 'o', repo: 'r' }, 'missing', cancellationToken()), error => {
 				assert.ok(error instanceof GitHubRequestError);
-				assert.deepStrictEqual({
-					name: error.name,
-					missing: error instanceof MissingCommitError,
-					status: error.statusCode,
-					body: error.responseBody,
-					requestId: error.responseMetadata?.requestId,
-					calls,
-				}, {
-					name: scenario.missing ? 'MissingCommitError' : 'GitHubRequestError',
-					missing: scenario.missing, status: scenario.status, body: scenario.body, requestId: 'commit-lookup', calls: 1,
-				});
+				assert.deepStrictEqual(
+					{
+						name: error.name,
+						missing: error instanceof MissingCommitError,
+						status: error.statusCode,
+						body: error.responseBody,
+						requestId: error.responseMetadata?.requestId,
+						calls
+					},
+					{
+						name: scenario.missing ? 'MissingCommitError' : 'GitHubRequestError',
+						missing: scenario.missing,
+						status: scenario.status,
+						body: scenario.body,
+						requestId: 'commit-lookup',
+						calls: 1
+					}
+				);
 				return true;
 			});
 		});
@@ -200,13 +252,19 @@ suite('LocalApiRequestProvider', () => {
 
 	test('listForCommit reports a missing commit on a later page without returning partial results', async () => {
 		let calls = 0;
-		const provider = authenticated(async () => ++calls === 1
-			? Response.json([], { headers: { Link: '<https://api.github.com/repos/o/r/commits/head/pulls?page=2>; rel="next"' } })
-			: Response.json({ message: 'No commit found for SHA: head' }, { status: 422 }));
+		const provider = authenticated(async () =>
+			++calls === 1
+				? Response.json([], { headers: { Link: '<https://api.github.com/repos/o/r/commits/head/pulls?page=2>; rel="next"' } })
+				: Response.json({ message: 'No commit found for SHA: head' }, { status: 422 })
+		);
 		const client = new PullRequestsClient(new CoreClient(provider, provider));
-		await assert.rejects(client.listForCommit({ owner: 'o', repo: 'r' }, 'head', cancellationToken(), {
-			maxPages: 2, pageLimitBehavior: 'returnPartial',
-		}), MissingCommitError);
+		await assert.rejects(
+			client.listForCommit({ owner: 'o', repo: 'r' }, 'head', cancellationToken(), {
+				maxPages: 2,
+				pageLimitBehavior: 'returnPartial'
+			}),
+			MissingCommitError
+		);
 		assert.strictEqual(calls, 2);
 	});
 
@@ -226,8 +284,11 @@ suite('LocalApiRequestProvider', () => {
 			await assert.rejects(new ChecksClient(core).listSuites(repository, 'head', cancellationToken()), MissingCommitError);
 			await assert.rejects(new ContentClient(provider).resolveRef({ owner: 'o', repo: 'r' }, 'head', cancellationToken()), MissingCommitError);
 			assert.deepStrictEqual(requests, [
-				'/repos/o/r/commits/head', '/repos/o/r/commits/head/pulls',
-				'/repos/o/r/commits/head/check-runs', '/repos/o/r/commits/head/check-suites', '/repos/o/r/commits/head',
+				'/repos/o/r/commits/head',
+				'/repos/o/r/commits/head/pulls',
+				'/repos/o/r/commits/head/check-runs',
+				'/repos/o/r/commits/head/check-suites',
+				'/repos/o/r/commits/head'
 			]);
 		});
 	}
@@ -238,34 +299,74 @@ suite('LocalApiRequestProvider', () => {
 			requests.push(`${init?.method} ${new URL(String(input)).pathname}`);
 			return Response.json({ message: 'No commit found for SHA: head' }, { status: 422 });
 		});
-		await assert.rejects(provider.request({
-			method: 'POST', path: '/repos/o/r/check-suites', body: { head_sha: 'head' }, expectedStatus: 201,
-		}, cancellationToken(), parseValue), MissingCommitError);
-		await assert.rejects(provider.request({
-			method: 'GET', path: '/gists/id/head', expectedStatus: 200,
-		}, cancellationToken(), parseValue), MissingCommitError);
+		await assert.rejects(
+			provider.request(
+				{
+					method: 'POST',
+					path: '/repos/o/r/check-suites',
+					body: { head_sha: 'head' },
+					expectedStatus: 201
+				},
+				cancellationToken(),
+				parseValue
+			),
+			MissingCommitError
+		);
+		await assert.rejects(
+			provider.request(
+				{
+					method: 'GET',
+					path: '/gists/id/head',
+					expectedStatus: 200
+				},
+				cancellationToken(),
+				parseValue
+			),
+			MissingCommitError
+		);
 		assert.deepStrictEqual(requests, ['POST /repos/o/r/check-suites', 'GET /gists/id/head']);
 	});
 
 	test('MissingCommitError preserves diagnostics without changing raw execution errors', async () => {
-		const original = new GitHubRequestError('Commit lookup failed', 'validation', 422,
-			'{"message":"No commit found for SHA: missing"}', [], 'Unprocessable Entity',
-			{ requestId: 'commit-lookup', serverDate: 'Thu, 01 Jan 2026 00:00:00 GMT', retryAfterSeconds: 2 });
-		const provider = new class extends BufferedApiRequestProvider {
-			protected override async execute(): Promise<never> { throw original; }
-		}();
+		const original = new GitHubRequestError(
+			'Commit lookup failed',
+			'validation',
+			422,
+			'{"message":"No commit found for SHA: missing"}',
+			[],
+			'Unprocessable Entity',
+			{ requestId: 'commit-lookup', serverDate: 'Thu, 01 Jan 2026 00:00:00 GMT', retryAfterSeconds: 2 }
+		);
+		const provider = new (class extends BufferedApiRequestProvider {
+			protected override async execute(): Promise<never> {
+				throw original;
+			}
+		})();
 		const client = new PullRequestsClient(new CoreClient(provider, provider));
 		await assert.rejects(client.listForCommit({ owner: 'o', repo: 'r' }, 'missing', cancellationToken()), error => {
 			assert.ok(error instanceof MissingCommitError);
-			assert.deepStrictEqual({
-				message: error.message, kind: error.kind, statusCode: error.statusCode, statusText: error.statusText,
-				responseBody: error.responseBody, graphQLErrors: error.graphQLErrors, metadata: error.responseMetadata,
-				originalCause: error.cause === original,
-			}, {
-				message: original.message, kind: original.kind, statusCode: original.statusCode, statusText: original.statusText,
-				responseBody: original.responseBody, graphQLErrors: original.graphQLErrors, metadata: original.responseMetadata,
-				originalCause: true,
-			});
+			assert.deepStrictEqual(
+				{
+					message: error.message,
+					kind: error.kind,
+					statusCode: error.statusCode,
+					statusText: error.statusText,
+					responseBody: error.responseBody,
+					graphQLErrors: error.graphQLErrors,
+					metadata: error.responseMetadata,
+					originalCause: error.cause === original
+				},
+				{
+					message: original.message,
+					kind: original.kind,
+					statusCode: original.statusCode,
+					statusText: original.statusText,
+					responseBody: original.responseBody,
+					graphQLErrors: original.graphQLErrors,
+					metadata: original.responseMetadata,
+					originalCause: true
+				}
+			);
 			return true;
 		});
 		await assert.rejects(provider.requestText(read, cancellationToken()), error => error === original);
@@ -276,11 +377,13 @@ suite('LocalApiRequestProvider', () => {
 			new CancellationError(),
 			new Error('Network unavailable'),
 			new GitHubRequestError('Validation failed', 'validation', 422, '{"message":"Validation Failed"}'),
-			new MissingCommitError(new GitHubRequestError('Missing commit', 'validation', 422, '{"message":"No commit found for SHA: head"}')),
+			new MissingCommitError(new GitHubRequestError('Missing commit', 'validation', 422, '{"message":"No commit found for SHA: head"}'))
 		]) {
-			const provider = new class extends BufferedApiRequestProvider {
-				protected override async execute(): Promise<never> { throw failure; }
-			}();
+			const provider = new (class extends BufferedApiRequestProvider {
+				protected override async execute(): Promise<never> {
+					throw failure;
+				}
+			})();
 			const client = new PullRequestsClient(new CoreClient(provider, provider));
 			await assert.rejects(client.listForCommit({ owner: 'o', repo: 'r' }, 'head', cancellationToken()), error => error === failure);
 		}
@@ -291,24 +394,27 @@ suite('LocalApiRequestProvider', () => {
 		const commitSha = 'a'.repeat(40);
 		const provider = anonymous(async (input, init) => {
 			requests.push({
-				url: String(input), authorization: new Headers(init?.headers).get('Authorization'),
-				credentials: init?.credentials, referrerPolicy: init?.referrerPolicy,
+				url: String(input),
+				authorization: new Headers(init?.headers).get('Authorization'),
+				credentials: init?.credentials,
+				referrerPolicy: init?.referrerPolicy
 			});
-			return String(input).includes('/commits/')
-				? new Response(commitSha)
-				: Response.json({ total_count: 0, incomplete_results: false, items: [] });
+			return String(input).includes('/commits/') ? new Response(commitSha) : Response.json({ total_count: 0, incomplete_results: false, items: [] });
 		});
 		const content = await new ContentClient(provider).resolveRef({ owner: 'o', repo: 'r' }, 'main', cancellationToken());
 		const search = await new SearchClient(new CoreClient(provider, provider)).issues('repo:o/r', cancellationToken());
 
-		assert.deepStrictEqual({ content, search, requests }, {
-			content: commitSha,
-			search: { total_count: 0, incomplete_results: false, items: [] },
-			requests: [
-				{ url: `${apiBaseUri}/repos/o/r/commits/main`, authorization: null, credentials: 'omit', referrerPolicy: 'no-referrer' },
-				{ url: `${apiBaseUri}/search/issues?q=is%3Aissue+repo%3Ao%2Fr`, authorization: null, credentials: 'omit', referrerPolicy: 'no-referrer' },
-			],
-		});
+		assert.deepStrictEqual(
+			{ content, search, requests },
+			{
+				content: commitSha,
+				search: { total_count: 0, incomplete_results: false, items: [] },
+				requests: [
+					{ url: `${apiBaseUri}/repos/o/r/commits/main`, authorization: null, credentials: 'omit', referrerPolicy: 'no-referrer' },
+					{ url: `${apiBaseUri}/search/issues?q=is%3Aissue+repo%3Ao%2Fr`, authorization: null, credentials: 'omit', referrerPolicy: 'no-referrer' }
+				]
+			}
+		);
 	});
 
 	test('serializes object payloads once and leaves response headers internal', async () => {
@@ -320,15 +426,31 @@ suite('LocalApiRequestProvider', () => {
 			authenticatedRequest = new Headers(init?.headers).has('Authorization');
 			return Response.json({ value: 2 }, { status: 201, headers: { etag: '"private"' } });
 		});
-		const response = await provider.request({
-			method: 'POST', path: '/gists', expectedStatus: [201],
-			body: { toJSON() { serializations++; return { description: 'unchanged\r\ntext' }; } },
-		}, cancellationToken(), parseValue);
+		const response = await provider.request(
+			{
+				method: 'POST',
+				path: '/gists',
+				expectedStatus: [201],
+				body: {
+					toJSON() {
+						serializations++;
+						return { description: 'unchanged\r\ntext' };
+					}
+				}
+			},
+			cancellationToken(),
+			parseValue
+		);
 
-		assert.deepStrictEqual({ serializations, body, authenticatedRequest, response }, {
-			serializations: 1, body: '{"description":"unchanged\\r\\ntext"}', authenticatedRequest: true,
-			response: { data: { value: 2 }, status: 201 },
-		});
+		assert.deepStrictEqual(
+			{ serializations, body, authenticatedRequest, response },
+			{
+				serializations: 1,
+				body: '{"description":"unchanged\\r\\ntext"}',
+				authenticatedRequest: true,
+				response: { data: { value: 2 }, status: 201 }
+			}
+		);
 	});
 
 	test('accepts serialized request text and returns response text without decoding either', async () => {
@@ -349,26 +471,29 @@ suite('LocalApiRequestProvider', () => {
 			return new Response(null, { status: 302, headers: { location: 'https://objects.example.test/job.log?signature=opaque' } });
 		});
 		const client = new ActionsClient(new CoreClient(provider, provider));
-		assert.deepStrictEqual([
-			await client.getJobLogRedirect({ owner: 'o', repo: 'r' }, 42, cancellationToken()),
-			await client.getRunLogRedirect({ owner: 'o', repo: 'r' }, 42, cancellationToken()),
-		], [
-			{ url: 'https://objects.example.test/job.log?signature=opaque' },
-			{ url: 'https://objects.example.test/job.log?signature=opaque' },
-		]);
+		assert.deepStrictEqual(
+			[
+				await client.getJobLogRedirect({ owner: 'o', repo: 'r' }, 42, cancellationToken()),
+				await client.getRunLogRedirect({ owner: 'o', repo: 'r' }, 42, cancellationToken())
+			],
+			[{ url: 'https://objects.example.test/job.log?signature=opaque' }, { url: 'https://objects.example.test/job.log?signature=opaque' }]
+		);
 	});
 
 	for (const location of [undefined, 'http://objects.example.test/job.log', 'https://user@objects.example.test/job.log', 'https://[invalid']) {
 		test(`rejects an invalid manual redirect target: ${String(location)}`, async () => {
-			const provider = authenticated(async () => new Response(null, {
-				status: 302,
-				headers: location === undefined ? undefined : { location },
-			}));
+			const provider = authenticated(
+				async () =>
+					new Response(null, {
+						status: 302,
+						headers: location === undefined ? undefined : { location }
+					})
+			);
 			const client = new ActionsClient(new CoreClient(provider, provider));
 			for (const method of ['getJobLogRedirect', 'getRunLogRedirect'] as const) {
 				await assert.rejects(client[method]({ owner: 'o', repo: 'r' }, 42, cancellationToken()), {
 					kind: location === undefined || location === 'https://[invalid' ? 'malformedResponse' : 'authorization',
-					statusCode: 302,
+					statusCode: 302
 				});
 			}
 		});
@@ -379,44 +504,79 @@ suite('LocalApiRequestProvider', () => {
 		const provider = anonymous(async (_input, init) => {
 			const etag = new Headers(init?.headers).get('If-None-Match');
 			validators.push(etag);
-			return etag ? new Response(null, { status: 304 })
-				: Response.json({ value: 1 }, { status: 202, headers: { etag: '"first"' } });
+			return etag ? new Response(null, { status: 304 }) : Response.json({ value: 1 }, { status: 202, headers: { etag: '"first"' } });
 		});
 		const request = { ...read, expectedStatus: [200, 202] };
 		const first = await provider.request(request, cancellationToken(), parseValue);
 		const second = await provider.request(request, cancellationToken(), parseValue);
-		assert.deepStrictEqual({ first, second, validators }, {
-			first: { data: { value: 1 }, status: 202 }, second: { data: { value: 1 }, status: 202 },
-			validators: [null, '"first"'],
-		});
+		assert.deepStrictEqual(
+			{ first, second, validators },
+			{
+				first: { data: { value: 1 }, status: 202 },
+				second: { data: { value: 1 }, status: 202 },
+				validators: [null, '"first"']
+			}
+		);
 	});
 
 	test('preserves empty text instead of treating it as an absent JSON body', async () => {
 		const provider = anonymous(async () => new Response(''));
 		assert.deepStrictEqual(await provider.request({ ...read, responseBody: 'text' }, cancellationToken(), parse.string), {
-			data: '', status: 200,
+			data: '',
+			status: 200
 		});
 	});
 
-	for (const [method, status] of [['HEAD', 200], ['GET', 204], ['GET', 205]] as const) {
+	for (const [method, status] of [
+		['HEAD', 200],
+		['GET', 204],
+		['GET', 205]
+	] as const) {
 		test(`supports bodyless ${method} responses with status ${status}`, async () => {
 			const provider = anonymous(async () => new Response(null, { status }));
-			assert.deepStrictEqual(await provider.request({
-				method, path: read.path, expectedStatus: status, responseBody: 'none',
-			}, cancellationToken()), { data: undefined, status });
+			assert.deepStrictEqual(
+				await provider.request(
+					{
+						method,
+						path: read.path,
+						expectedStatus: status,
+						responseBody: 'none'
+					},
+					cancellationToken()
+				),
+				{ data: undefined, status }
+			);
 		});
 	}
 
 	test('discards acknowledgement bodies without parsing or waiting for them', async () => {
 		let cancelled = false;
-		const stream = new ReadableStream<Uint8Array>({ cancel: () => { cancelled = true; } }, { highWaterMark: 0 });
+		const stream = new ReadableStream<Uint8Array>(
+			{
+				cancel: () => {
+					cancelled = true;
+				}
+			},
+			{ highWaterMark: 0 }
+		);
 		const provider = authenticated(async () => new Response(stream, { status: 202 }));
-		const response = await provider.request({
-			method: 'POST', path: '/repos/o/r/actions/runs/1/cancel', expectedStatus: [202], responseBody: 'none',
-		}, cancellationToken());
-		assert.deepStrictEqual({ response, cancelled, locked: stream.locked }, {
-			response: { data: undefined, status: 202 }, cancelled: true, locked: false,
-		});
+		const response = await provider.request(
+			{
+				method: 'POST',
+				path: '/repos/o/r/actions/runs/1/cancel',
+				expectedStatus: [202],
+				responseBody: 'none'
+			},
+			cancellationToken()
+		);
+		assert.deepStrictEqual(
+			{ response, cancelled, locked: stream.locked },
+			{
+				response: { data: undefined, status: 202 },
+				cancelled: true,
+				locked: false
+			}
+		);
 	});
 
 	test('rejects authenticated operations and mutations on an anonymous provider', async () => {
@@ -427,37 +587,68 @@ suite('LocalApiRequestProvider', () => {
 
 	test('rejects invalid API and raw-content endpoints before dispatch', () => {
 		const transport = store.add(new GitHubTransport(async () => assert.fail('No fetch expected')));
-		for (const endpoint of ['', 'not a URL', 'http://api.github.com', 'https://user@api.github.com', 'https://api.github.com?secret=value', 'https://api.github.com#fragment']) {
+		for (const endpoint of [
+			'',
+			'not a URL',
+			'http://api.github.com',
+			'https://user@api.github.com',
+			'https://api.github.com?secret=value',
+			'https://api.github.com#fragment'
+		]) {
 			for (const target of ['rest', 'rawContent'] as const) {
-				assert.throws(() => new LocalApiRequestProvider(endpoint, transport, undefined, target), function isValidationError(error: unknown) {
-					return error instanceof GitHubRequestError && error.kind === 'validation';
-				});
+				assert.throws(
+					() => new LocalApiRequestProvider(endpoint, transport, undefined, target),
+					function isValidationError(error: unknown) {
+						return error instanceof GitHubRequestError && error.kind === 'validation';
+					}
+				);
 			}
 		}
 	});
 
 	test('confines requests to the configured Enterprise API base', async () => {
 		const requests: string[] = [];
-		const transport = store.add(new GitHubTransport(async input => {
-			requests.push(String(input));
-			return Response.json({ value: 1 });
-		}));
+		const transport = store.add(
+			new GitHubTransport(async input => {
+				requests.push(String(input));
+				return Response.json({ value: 1 });
+			})
+		);
 		const provider = new LocalApiRequestProvider('https://enterprise.example.test/api/v3/', transport);
 		await provider.request(read, cancellationToken(), parseValue);
-		for (const path of ['/../outside', '/%2e%2e/outside', '//other.example.test/endpoint', '/repos/o/r#fragment', 'https://other.example.test', '/../../outside', '/%2e%2e/%2e%2e/outside', '/repos\\owner']) {
+		for (const path of [
+			'/../outside',
+			'/%2e%2e/outside',
+			'//other.example.test/endpoint',
+			'/repos/o/r#fragment',
+			'https://other.example.test',
+			'/../../outside',
+			'/%2e%2e/%2e%2e/outside',
+			'/repos\\owner'
+		]) {
 			await assert.rejects(provider.request({ ...read, path }, cancellationToken(), parseValue));
 		}
 		assert.deepStrictEqual(requests, ['https://enterprise.example.test/api/v3/repos/o/r']);
 	});
 
-	for (const location of ['https://other.example.test/data', '/outside', '../outside', '/api/v30/outside', '/api/v3/../outside', '/api/v3/%2e%2e/outside', '/api/v3']) {
+	for (const location of [
+		'https://other.example.test/data',
+		'/outside',
+		'../outside',
+		'/api/v30/outside',
+		'/api/v3/../outside',
+		'/api/v3/%2e%2e/outside',
+		'/api/v3'
+	]) {
 		test(`rejects anonymous redirects outside the API base: ${location}`, async () => {
 			const baseUri = 'https://enterprise.example.test/api/v3';
 			const requests: string[] = [];
-			const transport = store.add(new GitHubTransport(async input => {
-				requests.push(String(input));
-				return new Response(null, { status: 302, headers: { location } });
-			}));
+			const transport = store.add(
+				new GitHubTransport(async input => {
+					requests.push(String(input));
+					return new Response(null, { status: 302, headers: { location } });
+				})
+			);
 			const provider = new LocalApiRequestProvider(`${baseUri}///`, transport);
 			await assert.rejects(provider.request({ ...read, path: '/old' }, cancellationToken(), parseValue), { kind: 'authorization' });
 			await assert.rejects(provider.request({ ...read, path: '/old' }, cancellationToken(), parseValue), { kind: 'authorization' });
@@ -468,35 +659,47 @@ suite('LocalApiRequestProvider', () => {
 	test('redirects within the normalized API base retain conditional caching without credentials', async () => {
 		const baseUri = 'https://enterprise.example.test/api/v3';
 		const requests: { url: string; etag: string | null; credentialless: boolean }[] = [];
-		const transport = store.add(new GitHubTransport(async (input, init) => {
-			const headers = new Headers(init?.headers);
-			const etag = headers.get('If-None-Match');
-			requests.push({ url: String(input), etag, credentialless: init?.credentials === 'omit' && !headers.has('Authorization') });
-			return String(input) === `${baseUri}/old` ? new Response(null, { status: 301, headers: { location: 'renamed' } })
-				: etag ? new Response(null, { status: 304 }) : Response.json({ value: 1 }, { headers: { etag: '"public"' } });
-		}));
+		const transport = store.add(
+			new GitHubTransport(async (input, init) => {
+				const headers = new Headers(init?.headers);
+				const etag = headers.get('If-None-Match');
+				requests.push({ url: String(input), etag, credentialless: init?.credentials === 'omit' && !headers.has('Authorization') });
+				return String(input) === `${baseUri}/old`
+					? new Response(null, { status: 301, headers: { location: 'renamed' } })
+					: etag
+						? new Response(null, { status: 304 })
+						: Response.json({ value: 1 }, { headers: { etag: '"public"' } });
+			})
+		);
 		const provider = new LocalApiRequestProvider('https://enterprise.example.test/ignored/../api/v3///', transport);
 		await provider.request({ ...read, path: '/old' }, cancellationToken(), parseValue);
 		const reused = await provider.request({ ...read, path: '/old' }, cancellationToken(), parseValue);
-		assert.deepStrictEqual({ requests, reused }, {
-			requests: [
-				{ url: `${baseUri}/old`, etag: null, credentialless: true },
-				{ url: `${baseUri}/renamed`, etag: null, credentialless: true },
-				{ url: `${baseUri}/renamed`, etag: '"public"', credentialless: true },
-			],
-			reused: { status: 200, data: { value: 1 } },
-		});
+		assert.deepStrictEqual(
+			{ requests, reused },
+			{
+				requests: [
+					{ url: `${baseUri}/old`, etag: null, credentialless: true },
+					{ url: `${baseUri}/renamed`, etag: null, credentialless: true },
+					{ url: `${baseUri}/renamed`, etag: '"public"', credentialless: true }
+				],
+				reused: { status: 200, data: { value: 1 } }
+			}
+		);
 	});
 
 	test('cached redirects cannot subsequently escape the API base', async () => {
 		const baseUri = 'https://enterprise.example.test/api/v3';
 		const requests: string[] = [];
-		const transport = store.add(new GitHubTransport(async input => {
-			requests.push(String(input));
-			return requests.length === 1 ? new Response(null, { status: 302, headers: { location: '/api/v3/renamed' } })
-				: requests.length === 2 ? Response.json({ value: 1 }, { headers: { etag: '"one"' } })
-					: new Response(null, { status: 307, headers: { location: '/outside' } });
-		}));
+		const transport = store.add(
+			new GitHubTransport(async input => {
+				requests.push(String(input));
+				return requests.length === 1
+					? new Response(null, { status: 302, headers: { location: '/api/v3/renamed' } })
+					: requests.length === 2
+						? Response.json({ value: 1 }, { headers: { etag: '"one"' } })
+						: new Response(null, { status: 307, headers: { location: '/outside' } });
+			})
+		);
 		const provider = new LocalApiRequestProvider(baseUri, transport);
 		await provider.request({ ...read, path: '/old' }, cancellationToken(), parseValue);
 		await assert.rejects(provider.request({ ...read, path: '/old' }, cancellationToken(), parseValue), { kind: 'authorization' });
@@ -505,20 +708,25 @@ suite('LocalApiRequestProvider', () => {
 
 	test('normalizes raw-content endpoints while retaining their base paths', async () => {
 		const requests: string[] = [];
-		const transport = store.add(new GitHubTransport(async input => {
-			requests.push(String(input));
-			return new Response('contents');
-		}));
+		const transport = store.add(
+			new GitHubTransport(async input => {
+				requests.push(String(input));
+				return new Response('contents');
+			})
+		);
 		const path = `/o/r/${'a'.repeat(40)}/file.txt`;
 		const results: string[] = [];
 		for (const baseUri of ['https://RAW.GITHUBUSERCONTENT.COM///', 'https://enterprise.example.test/raw///']) {
 			const provider = new LocalApiRequestProvider(baseUri, transport, undefined, 'rawContent');
 			results.push((await provider.request({ method: 'GET', path, expectedStatus: 200, responseBody: 'text' }, cancellationToken(), parse.string)).data);
 		}
-		assert.deepStrictEqual({ results, requests }, {
-			results: ['contents', 'contents'],
-			requests: [`https://raw.githubusercontent.com${path}`, `https://enterprise.example.test/raw${path}`],
-		});
+		assert.deepStrictEqual(
+			{ results, requests },
+			{
+				results: ['contents', 'contents'],
+				requests: [`https://raw.githubusercontent.com${path}`, `https://enterprise.example.test/raw${path}`]
+			}
+		);
 	});
 
 	test('raw file reads require a raw-content provider', async () => {
@@ -529,26 +737,32 @@ suite('LocalApiRequestProvider', () => {
 	test('extra raw request options cannot override the URL, response limit, or timeout', async () => {
 		const requests: string[] = [];
 		let oversized = false;
-		const transport = store.add(new GitHubTransport(async input => {
-			requests.push(String(input));
-			return new Response(oversized ? 'x'.repeat(1024 * 1024 + 1) : 'contents');
-		}));
+		const transport = store.add(
+			new GitHubTransport(async input => {
+				requests.push(String(input));
+				return new Response(oversized ? 'x'.repeat(1024 * 1024 + 1) : 'contents');
+			})
+		);
 		const baseUri = 'https://raw.githubusercontent.com';
 		const path = `/o/r/${'a'.repeat(40)}/file.txt`;
 		const options = {
 			caller: 'test.raw',
 			url: `${baseUri}/o/r/${'a'.repeat(40)}/other.txt`,
 			maximumBytes: 2 * 1024 * 1024,
-			timeout: 0,
+			timeout: 0
 		};
 		const provider = new LocalApiRequestProvider(baseUri, transport, undefined, 'rawContent');
 		const request: ApiRequest = { method: 'GET', path, expectedStatus: 200, responseBody: 'text', options };
 		const result = await provider.request(request, cancellationToken(), parse.string);
 		oversized = true;
 		await assert.rejects(provider.request(request, cancellationToken(), parse.string), { kind: 'responseTooLarge' });
-		assert.deepStrictEqual({ contents: result.data, requests }, {
-			contents: 'contents', requests: [`${baseUri}${path}`, `${baseUri}${path}`],
-		});
+		assert.deepStrictEqual(
+			{ contents: result.data, requests },
+			{
+				contents: 'contents',
+				requests: [`${baseUri}${path}`, `${baseUri}${path}`]
+			}
+		);
 	});
 
 	test('rejects GET bodies before fetching', async () => {
@@ -559,7 +773,10 @@ suite('LocalApiRequestProvider', () => {
 	test('rejects unexpected statuses and invalid JSON without retrying', async () => {
 		for (const response of [() => new Response('{}', { status: 202 }), () => new Response('{')]) {
 			let attempts = 0;
-			const provider = anonymous(async () => { attempts++; return response(); });
+			const provider = anonymous(async () => {
+				attempts++;
+				return response();
+			});
 			await assert.rejects(provider.request(read, cancellationToken(), parseValue), { kind: 'malformedResponse' });
 			assert.strictEqual(attempts, 1);
 		}
@@ -602,112 +819,168 @@ suite('LocalApiRequestProvider', () => {
 		await first;
 		const peerAborted = networkSignal?.isCancellationRequested;
 		await release.complete(Response.json({ value: 1 }));
-		assert.deepStrictEqual({ attempts, peerAborted, response: await second }, {
-			attempts: 1, peerAborted: false, response: { data: { value: 1 }, status: 200 },
-		});
+		assert.deepStrictEqual(
+			{ attempts, peerAborted, response: await second },
+			{
+				attempts: 1,
+				peerAborted: false,
+				response: { data: { value: 1 }, status: 200 }
+			}
+		);
 	});
 
 	test('honors cancellation and expired deadlines before credential resolution', async () => {
 		let credentials = 0;
-		const provider = authenticated(async () => assert.fail('No fetch expected'), () => { credentials++; return 'test-token'; });
+		const provider = authenticated(
+			async () => assert.fail('No fetch expected'),
+			() => {
+				credentials++;
+				return 'test-token';
+			}
+		);
 		const controller = store.add(new CancellationTokenSource());
 		controller.cancel();
 		await assert.rejects(provider.request(read, controller.token, parseValue), isCancellationError);
 		await assert.rejects(provider.request({ ...read, options: { deadline: Date.now() - 1 } }, cancellationToken(), parseValue), {
-			kind: 'timeout', requestDispatched: false,
+			kind: 'timeout',
+			requestDispatched: false
 		});
 		assert.strictEqual(credentials, 0);
 	});
 
-	test('bounds stalled credential resolution by the caller deadline', () => runWithFakedTimers({}, async () => {
-		const token = new DeferredPromise<string>();
-		let credentialSignal: CancellationToken | undefined;
-		const provider = authenticated(async () => assert.fail('No fetch expected'), (_context, cancellationToken) => {
-			credentialSignal = cancellationToken;
-			return token.p;
-		});
-		await assert.rejects(provider.request({ ...read, options: { deadline: Date.now() + 10 } }, cancellationToken(), parseValue), {
-			kind: 'timeout', requestDispatched: false,
-		});
-		await token.complete('late-token');
-		assert.strictEqual(credentialSignal?.isCancellationRequested, true);
-	}));
+	test('bounds stalled credential resolution by the caller deadline', () =>
+		runWithFakedTimers({}, async () => {
+			const token = new DeferredPromise<string>();
+			let credentialSignal: CancellationToken | undefined;
+			const provider = authenticated(
+				async () => assert.fail('No fetch expected'),
+				(_context, cancellationToken) => {
+					credentialSignal = cancellationToken;
+					return token.p;
+				}
+			);
+			await assert.rejects(provider.request({ ...read, options: { deadline: Date.now() + 10 } }, cancellationToken(), parseValue), {
+				kind: 'timeout',
+				requestDispatched: false
+			});
+			await token.complete('late-token');
+			assert.strictEqual(credentialSignal?.isCancellationRequested, true);
+		}));
 
-	test('retains dispatch evidence when an authenticated mutation times out', () => runWithFakedTimers({}, async () => {
-		const started = new DeferredPromise<void>();
-		const release = new DeferredPromise<Response>();
-		const provider = authenticated(async () => {
-			void started.complete();
-			return release.p;
-		});
-		const rejected = assert.rejects(provider.request({
-			...read, method: 'POST', body: {}, options: { deadline: Date.now() + 10 },
-		}, cancellationToken(), parseValue), { kind: 'timeout', requestDispatched: true });
-		await started.p;
-		await rejected;
-		await release.complete(Response.json({ value: 1 }));
-	}));
+	test('retains dispatch evidence when an authenticated mutation times out', () =>
+		runWithFakedTimers({}, async () => {
+			const started = new DeferredPromise<void>();
+			const release = new DeferredPromise<Response>();
+			const provider = authenticated(async () => {
+				void started.complete();
+				return release.p;
+			});
+			const rejected = assert.rejects(
+				provider.request(
+					{
+						...read,
+						method: 'POST',
+						body: {},
+						options: { deadline: Date.now() + 10 }
+					},
+					cancellationToken(),
+					parseValue
+				),
+				{ kind: 'timeout', requestDispatched: true }
+			);
+			await started.p;
+			await rejected;
+			await release.complete(Response.json({ value: 1 }));
+		}));
 
 	test('renews the selected credential without reusing its previous cached response', async () => {
 		let token = 'first-token';
 		const validators: (string | null)[] = [];
-		const provider = authenticated(async (_input, init) => {
-			validators.push(new Headers(init?.headers).get('If-None-Match'));
-			return Response.json({ value: validators.length }, { headers: { etag: `"${validators.length}"` } });
-		}, () => token);
+		const provider = authenticated(
+			async (_input, init) => {
+				validators.push(new Headers(init?.headers).get('If-None-Match'));
+				return Response.json({ value: validators.length }, { headers: { etag: `"${validators.length}"` } });
+			},
+			() => token
+		);
 		const first = await provider.request(read, cancellationToken(), parseValue);
 		token = 'second-token';
 		const second = await provider.request(read, cancellationToken(), parseValue);
-		assert.deepStrictEqual({ first, second, validators }, {
-			first: { data: { value: 1 }, status: 200 }, second: { data: { value: 2 }, status: 200 },
-			validators: [null, null],
-		});
+		assert.deepStrictEqual(
+			{ first, second, validators },
+			{
+				first: { data: { value: 1 }, status: 200 },
+				second: { data: { value: 2 }, status: 200 },
+				validators: [null, null]
+			}
+		);
 	});
 
 	test('reports a refused credential without replaying the request', async () => {
 		let attempts = 0;
 		let invalidations = 0;
-		const provider = authenticated(async () => {
-			attempts++;
-			return Response.json({ message: 'Bad credentials' }, { status: 401 });
-		}, undefined, () => { invalidations++; });
+		const provider = authenticated(
+			async () => {
+				attempts++;
+				return Response.json({ message: 'Bad credentials' }, { status: 401 });
+			},
+			undefined,
+			() => {
+				invalidations++;
+			}
+		);
 		await assert.rejects(provider.request({ ...read, method: 'POST', body: {} }, cancellationToken(), parseValue), { kind: 'authentication' });
 		assert.deepStrictEqual({ attempts, invalidations }, { attempts: 1, invalidations: 1 });
 	});
 
 	test('does not send a credential to a different API host', async () => {
 		const transport = store.add(new GitHubTransport(async () => assert.fail('No fetch expected')));
-		const credentials = new class extends mock<IGitHubCredentials>() {
+		const credentials = new (class extends mock<IGitHubCredentials>() {
 			override async getCredential() {
-				return { token: 'test-token', account: { host: 'other.example.test', accountId: '101' }, generation: 1, cancellationToken: cancellationToken() };
+				return {
+					token: 'test-token',
+					account: { host: 'other.example.test', accountId: '101' },
+					generation: 1,
+					cancellationToken: cancellationToken()
+				};
 			}
-		}();
+		})();
 		const provider = new LocalApiRequestProvider(apiBaseUri, transport, credentials);
 		await assert.rejects(provider.request(read, cancellationToken(), parseValue), { kind: 'authorization' });
 	});
 
 	suite('Core domain results', () => {
 		const repository = {
-			id: 1, node_id: 'R_1', name: 'r', full_name: 'o/r', private: true,
+			id: 1,
+			node_id: 'R_1',
+			name: 'r',
+			full_name: 'o/r',
+			private: true,
 			owner: { id: 2, node_id: 'U_2', login: 'o', avatar_url: '', html_url: 'https://github.com/o', type: 'User' },
-			html_url: 'https://github.com/o/r', url: `${apiBaseUri}/repos/o/r`, description: null, fork: false,
-			default_branch: 'main', clone_url: 'https://github.com/o/r.git', ssh_url: 'git@github.com:o/r.git',
-			archived: false, disabled: false, language: null, stargazers_count: 0,
+			html_url: 'https://github.com/o/r',
+			url: `${apiBaseUri}/repos/o/r`,
+			description: null,
+			fork: false,
+			default_branch: 'main',
+			clone_url: 'https://github.com/o/r.git',
+			ssh_url: 'git@github.com:o/r.git',
+			archived: false,
+			disabled: false,
+			language: null,
+			stargazers_count: 0
 		};
 		const ref = { owner: 'o', repo: 'r' };
 
 		test('REST page collection is opt-in, counts the initial page, and does not probe beyond the limit', async () => {
 			const email = { email: 'user@example.test', primary: false, verified: true, visibility: null };
-			for (const options of [
-				{}, { maxPages: 2 }, { maxPages: 1 }, { maxPages: 1, pageLimitBehavior: 'returnPartial' },
-			] satisfies PaginationOptions[]) {
+			for (const options of [{}, { maxPages: 2 }, { maxPages: 1 }, { maxPages: 1, pageLimitBehavior: 'returnPartial' }] satisfies PaginationOptions[]) {
 				const urls: string[] = [];
 				const provider = authenticated(async input => {
 					const url = String(input);
 					urls.push(url);
 					const page = new URL(url).searchParams.get('page');
 					return Response.json([{ ...email, email: `${page}@example.test` }], {
-						headers: page === '3' ? { link: `<?page=4&per_page=1>; rel="next"` } : {},
+						headers: page === '3' ? { link: `<?page=4&per_page=1>; rel="next"` } : {}
 					});
 				});
 				const client = new UsersClient(new CoreClient(provider, provider));
@@ -716,13 +989,16 @@ suite('LocalApiRequestProvider', () => {
 					await assert.rejects(request, PaginationLimitError);
 					assert.deepStrictEqual(urls, [`${apiBaseUri}/user/emails?page=3&per_page=1`]);
 				} else {
-					assert.deepStrictEqual({ emails: await request, urls }, {
-						emails: (options.maxPages === 2 ? ['3', '4'] : ['3']).map(page => ({ ...email, email: `${page}@example.test` })),
-						urls: [
-							`${apiBaseUri}/user/emails?page=3&per_page=1`,
-							...(options.maxPages === 2 ? [`${apiBaseUri}/user/emails?page=4&per_page=1`] : []),
-						],
-					});
+					assert.deepStrictEqual(
+						{ emails: await request, urls },
+						{
+							emails: (options.maxPages === 2 ? ['3', '4'] : ['3']).map(page => ({ ...email, email: `${page}@example.test` })),
+							urls: [
+								`${apiBaseUri}/user/emails?page=3&per_page=1`,
+								...(options.maxPages === 2 ? [`${apiBaseUri}/user/emails?page=4&per_page=1`] : [])
+							]
+						}
+					);
 				}
 			}
 		});
@@ -731,21 +1007,26 @@ suite('LocalApiRequestProvider', () => {
 			const apiBase = 'https://enterprise.example.test/api/v3';
 			const branch = { name: 'main', commit: { sha: 'commit', url: `${apiBase}/repos/o/r/commits/main` }, protected: false };
 			const urls: string[] = [];
-			const transport = store.add(new GitHubTransport(async input => {
-				urls.push(String(input));
-				return Response.json([branch], {
-					headers: urls.length === 1 ? { link: `<${apiBase}/repositories/1/branches?page=2>; rel="next"` } : {},
-				});
-			}));
+			const transport = store.add(
+				new GitHubTransport(async input => {
+					urls.push(String(input));
+					return Response.json([branch], {
+						headers: urls.length === 1 ? { link: `<${apiBase}/repositories/1/branches?page=2>; rel="next"` } : {}
+					});
+				})
+			);
 			const provider = new LocalApiRequestProvider(apiBase, transport);
 			const client = new RepositoriesClient(new CoreClient(provider, provider));
-			assert.deepStrictEqual({
-				branches: await client.listBranches(ref, cancellationToken(), { maxPages: 2 }),
-				urls,
-			}, {
-				branches: [branch, branch],
-				urls: [`${apiBase}/repos/o/r/branches`, `${apiBase}/repositories/1/branches?page=2`],
-			});
+			assert.deepStrictEqual(
+				{
+					branches: await client.listBranches(ref, cancellationToken(), { maxPages: 2 }),
+					urls
+				},
+				{
+					branches: [branch, branch],
+					urls: [`${apiBase}/repos/o/r/branches`, `${apiBase}/repositories/1/branches?page=2`]
+				}
+			);
 		});
 
 		test('rejects invalid or repeated REST continuations even when partial results are allowed', async () => {
@@ -758,16 +1039,20 @@ suite('LocalApiRequestProvider', () => {
 				'<?page=2#fragment>; rel="next"',
 				'<https://[invalid>; rel="next"',
 				'not-a-link; rel="next"',
-				'<https://enterprise.example.test/api/v3/user/repos>; rel="next"',
+				'<https://enterprise.example.test/api/v3/user/repos>; rel="next"'
 			]) {
 				let calls = 0;
-				const transport = store.add(new GitHubTransport(async () => {
-					calls++;
-					return Response.json([], { headers: { link } });
-				}));
+				const transport = store.add(
+					new GitHubTransport(async () => {
+						calls++;
+						return Response.json([], { headers: { link } });
+					})
+				);
 				const provider = new LocalApiRequestProvider(base, transport);
 				const client = new RepositoriesClient(new CoreClient(provider, provider));
-				await assert.rejects(client.listForOrganization('o', cancellationToken(), { maxPages: 3, pageLimitBehavior: 'returnPartial' }), { kind: 'malformedResponse' });
+				await assert.rejects(client.listForOrganization('o', cancellationToken(), { maxPages: 3, pageLimitBehavior: 'returnPartial' }), {
+					kind: 'malformedResponse'
+				});
 				assert.ok(calls <= 2);
 			}
 		});
@@ -788,7 +1073,9 @@ suite('LocalApiRequestProvider', () => {
 					return Response.json([], { headers: { link } });
 				});
 				const client = new UsersClient(new CoreClient(provider, provider));
-				await assert.rejects(client.listEmails(cancellationToken(), { maxPages: 1, pageLimitBehavior: 'returnPartial' }), { kind: 'malformedResponse' });
+				await assert.rejects(client.listEmails(cancellationToken(), { maxPages: 1, pageLimitBehavior: 'returnPartial' }), {
+					kind: 'malformedResponse'
+				});
 				assert.strictEqual(calls, 1);
 			}
 		});
@@ -803,25 +1090,33 @@ suite('LocalApiRequestProvider', () => {
 					return failure === 'http' ? Response.json({ message: 'Denied' }, { status: 403 }) : Response.json([{}]);
 				});
 				const client = new UsersClient(new CoreClient(provider, provider));
-				await assert.rejects(client.listEmails(cancellationToken(), { maxPages: 3, pageLimitBehavior: 'returnPartial' }),
-					failure === 'http' ? { kind: 'authorization' } : SchemaError);
+				await assert.rejects(
+					client.listEmails(cancellationToken(), { maxPages: 3, pageLimitBehavior: 'returnPartial' }),
+					failure === 'http' ? { kind: 'authorization' } : SchemaError
+				);
 				assert.strictEqual(calls, 2);
 			}
 		});
 
-		test('uses one absolute deadline for every collected REST page', () => runWithFakedTimers({}, async () => {
-			let calls = 0;
-			const provider = authenticated(async () => {
-				calls++;
-				await timeout(6);
-				return Response.json([], { headers: { link: `<?page=${calls + 1}>; rel="next"` } });
-			});
-			const client = new UsersClient(new CoreClient(provider, provider));
-			await assert.rejects(client.listEmails(cancellationToken(), {
-				deadline: Date.now() + 10, maxPages: 3, pageLimitBehavior: 'returnPartial',
-			}), { kind: 'timeout' });
-			assert.strictEqual(calls, 2);
-		}));
+		test('uses one absolute deadline for every collected REST page', () =>
+			runWithFakedTimers({}, async () => {
+				let calls = 0;
+				const provider = authenticated(async () => {
+					calls++;
+					await timeout(6);
+					return Response.json([], { headers: { link: `<?page=${calls + 1}>; rel="next"` } });
+				});
+				const client = new UsersClient(new CoreClient(provider, provider));
+				await assert.rejects(
+					client.listEmails(cancellationToken(), {
+						deadline: Date.now() + 10,
+						maxPages: 3,
+						pageLimitBehavior: 'returnPartial'
+					}),
+					{ kind: 'timeout' }
+				);
+				assert.strictEqual(calls, 2);
+			}));
 
 		test('cancellation during collection rejects rather than returning earlier pages', async () => {
 			const controller = store.add(new CancellationTokenSource());
@@ -840,60 +1135,106 @@ suite('LocalApiRequestProvider', () => {
 		test('merges search items without summing totals or losing incomplete-result flags', async () => {
 			const item = { ...repository, score: 1 };
 			let calls = 0;
-			const provider = anonymous(async () => Response.json({
-				items: [{ ...item, id: ++calls }], total_count: calls === 1 ? 2 : 3, incomplete_results: calls === 1,
-			}, { headers: calls === 1 ? { link: '<?page=2>; rel="next"' } : {} }));
+			const provider = anonymous(async () =>
+				Response.json(
+					{
+						items: [{ ...item, id: ++calls }],
+						total_count: calls === 1 ? 2 : 3,
+						incomplete_results: calls === 1
+					},
+					{ headers: calls === 1 ? { link: '<?page=2>; rel="next"' } : {} }
+				)
+			);
 			const client = new SearchClient(new CoreClient(provider, provider));
 			const result = await client.repositories('repo', cancellationToken(), { maxPages: 2 });
-			assert.deepStrictEqual({
-				ids: result.items.map(item => item.id), total: result.total_count, incomplete: result.incomplete_results, calls,
-			}, { ids: [1, 2], total: 3, incomplete: true, calls: 2 });
+			assert.deepStrictEqual(
+				{
+					ids: result.items.map(item => item.id),
+					total: result.total_count,
+					incomplete: result.incomplete_results,
+					calls
+				},
+				{ ids: [1, 2], total: 3, incomplete: true, calls: 2 }
+			);
 		});
 
 		test('collects commit files and comparison commits without dropping first-page comparison files', async () => {
 			const file = {
-				sha: 'blob', filename: 'a.ts', status: 'modified', additions: 1, deletions: 0, changes: 1,
-				blob_url: 'https://github.com/o/r/blob/main/a.ts',
+				sha: 'blob',
+				filename: 'a.ts',
+				status: 'modified',
+				additions: 1,
+				deletions: 0,
+				changes: 1,
+				blob_url: 'https://github.com/o/r/blob/main/a.ts'
 			};
 			const commit = {
-				sha: 'sha', node_id: 'C_1', html_url: 'https://github.com/o/r/commit/sha', url: `${apiBaseUri}/repos/o/r/commits/sha`,
+				sha: 'sha',
+				node_id: 'C_1',
+				html_url: 'https://github.com/o/r/commit/sha',
+				url: `${apiBaseUri}/repos/o/r/commits/sha`,
 				commit: { message: 'Message', author: null, committer: null, tree: { sha: 'tree', url: `${apiBaseUri}/repos/o/r/git/trees/tree` } },
-				author: null, committer: null, parents: [],
+				author: null,
+				committer: null,
+				parents: []
 			};
 			const comparison = {
-				html_url: 'https://github.com/o/r/compare/base...head', status: 'ahead', ahead_by: 2, behind_by: 0, total_commits: 2,
-				base_commit: commit, merge_base_commit: commit,
+				html_url: 'https://github.com/o/r/compare/base...head',
+				status: 'ahead',
+				ahead_by: 2,
+				behind_by: 0,
+				total_commits: 2,
+				base_commit: commit,
+				merge_base_commit: commit
 			};
 			const provider = anonymous(async input => {
 				const url = new URL(String(input));
 				const second = url.searchParams.get('page') === '2';
-				const data = url.pathname.includes('/compare/') ? {
-					...comparison, commits: [{ ...commit, sha: second ? 'second' : 'first' }],
-					...(second ? {} : { files: [file] }),
-				} : { ...commit, files: [{ ...file, filename: second ? 'b.ts' : 'a.ts' }] };
+				const data = url.pathname.includes('/compare/')
+					? {
+							...comparison,
+							commits: [{ ...commit, sha: second ? 'second' : 'first' }],
+							...(second ? {} : { files: [file] })
+						}
+					: { ...commit, files: [{ ...file, filename: second ? 'b.ts' : 'a.ts' }] };
 				return Response.json(data, { headers: second ? {} : { link: '<?page=2>; rel="next"' } });
 			});
 			const client = new RepositoriesClient(new CoreClient(provider, provider));
-			assert.deepStrictEqual({
-				commit: await client.getCommit(ref, 'sha', cancellationToken(), { maxPages: 2 }),
-				comparison: await client.compare(ref, 'base', 'head', cancellationToken(), { maxPages: 2 }),
-			}, {
-				commit: { ...commit, files: [file, { ...file, filename: 'b.ts' }] },
-				comparison: { ...comparison, files: [file], commits: [{ ...commit, sha: 'first' }, { ...commit, sha: 'second' }] },
-			});
+			assert.deepStrictEqual(
+				{
+					commit: await client.getCommit(ref, 'sha', cancellationToken(), { maxPages: 2 }),
+					comparison: await client.compare(ref, 'base', 'head', cancellationToken(), { maxPages: 2 })
+				},
+				{
+					commit: { ...commit, files: [file, { ...file, filename: 'b.ts' }] },
+					comparison: {
+						...comparison,
+						files: [file],
+						commits: [
+							{ ...commit, sha: 'first' },
+							{ ...commit, sha: 'second' }
+						]
+					}
+				}
+			);
 		});
 
 		test('returns repository objects and arrays directly, including accepted fork creation', async () => {
-			const provider = authenticated(async (input, init) => Response.json(
-				new URL(String(input)).pathname === '/user/repos' ? [repository] : repository,
-				{ status: init?.method === 'POST' ? 202 : 200, headers: { etag: '"repository"' } },
-			));
+			const provider = authenticated(async (input, init) =>
+				Response.json(new URL(String(input)).pathname === '/user/repos' ? [repository] : repository, {
+					status: init?.method === 'POST' ? 202 : 200,
+					headers: { etag: '"repository"' }
+				})
+			);
 			const client = new RepositoriesClient(new CoreClient(provider, provider));
-			assert.deepStrictEqual({
-				repository: await client.get(ref, cancellationToken()),
-				repositories: await client.listForAuthenticatedUser(cancellationToken()),
-				fork: await client.fork(ref, {}, cancellationToken()),
-			}, { repository, repositories: [repository], fork: repository });
+			assert.deepStrictEqual(
+				{
+					repository: await client.get(ref, cancellationToken()),
+					repositories: await client.listForAuthenticatedUser(cancellationToken()),
+					fork: await client.fork(ref, {}, cancellationToken())
+				},
+				{ repository, repositories: [repository], fork: repository }
+			);
 		});
 
 		test('validates HTTP status before returning a direct domain value', async () => {
@@ -905,8 +1246,13 @@ suite('LocalApiRequestProvider', () => {
 
 		test('preserves missing and null submission times on pending reviews', async () => {
 			const review = {
-				id: 1, node_id: 'PRR_1', user: null, body: 'Draft', state: 'PENDING',
-				commit_id: null, html_url: 'https://github.com/o/r/pull/1#pullrequestreview-1',
+				id: 1,
+				node_id: 'PRR_1',
+				user: null,
+				body: 'Draft',
+				state: 'PENDING',
+				commit_id: null,
+				html_url: 'https://github.com/o/r/pull/1#pullrequestreview-1'
 			};
 			for (const expected of [review, { ...review, submitted_at: null }]) {
 				const provider = authenticated(async () => Response.json([expected]));
@@ -917,18 +1263,28 @@ suite('LocalApiRequestProvider', () => {
 
 		test('preserves issue search metadata and validates update timestamps', async () => {
 			const issue = {
-				id: 1, node_id: 'I_1', number: 1, title: 'Issue title', html_url: 'https://github.com/o/r/issues/1',
-				repository_url: `${apiBaseUri}/repos/o/r`, state: 'open', updated_at: '2026-10-14T01:00:00+01:00',
-				user: null, score: 1,
+				id: 1,
+				node_id: 'I_1',
+				number: 1,
+				title: 'Issue title',
+				html_url: 'https://github.com/o/r/issues/1',
+				repository_url: `${apiBaseUri}/repos/o/r`,
+				state: 'open',
+				updated_at: '2026-10-14T01:00:00+01:00',
+				user: null,
+				score: 1
 			};
 			const page = { total_count: 1_001, incomplete_results: true, items: [issue] };
 			let updatedAt: string | number | null | undefined = issue.updated_at;
 			const provider = anonymous(async () => Response.json({ ...page, items: [{ ...issue, updated_at: updatedAt }] }));
 			const client = new SearchClient(new CoreClient(provider, provider));
-			assert.deepStrictEqual([
-				await client.issues('repo:o/r', cancellationToken(), { query: { page: 2, per_page: 100 } }),
-				await client.issuesAndPullRequests('repo:o/r', cancellationToken()),
-			], [page, page]);
+			assert.deepStrictEqual(
+				[
+					await client.issues('repo:o/r', cancellationToken(), { query: { page: 2, per_page: 100 } }),
+					await client.issuesAndPullRequests('repo:o/r', cancellationToken())
+				],
+				[page, page]
+			);
 			for (const invalid of [undefined, null, 42, 'not-a-date', '2026-10-14T01:00:00']) {
 				updatedAt = invalid;
 				await assert.rejects(client.issues('repo:o/r', cancellationToken()), SchemaError);
@@ -944,15 +1300,18 @@ suite('LocalApiRequestProvider', () => {
 
 		test('unwraps JSON, text, and bodyless responses while preserving domain fields', async () => {
 			const value = { data: ['payload'], status: 'domain-status' };
-			const provider = anonymous(async (_input, init) => init?.method === 'HEAD' ? new Response(null) : Response.json(value));
+			const provider = anonymous(async (_input, init) => (init?.method === 'HEAD' ? new Response(null) : Response.json(value)));
 			const client = new CoreClient(provider, provider);
 			const parser = parse.object({ data: parse.strings, status: parse.string });
-			assert.deepStrictEqual([
-				await client.request(read, cancellationToken(), parser),
-				await client.request({ ...read, responseBody: 'json' }, cancellationToken(), parser),
-				await client.request({ ...read, responseBody: 'text' }, cancellationToken(), parse.string),
-				await client.request({ ...read, method: 'HEAD', responseBody: 'none' }, cancellationToken()),
-			], [value, value, JSON.stringify(value), undefined]);
+			assert.deepStrictEqual(
+				[
+					await client.request(read, cancellationToken(), parser),
+					await client.request({ ...read, responseBody: 'json' }, cancellationToken(), parser),
+					await client.request({ ...read, responseBody: 'text' }, cancellationToken(), parse.string),
+					await client.request({ ...read, method: 'HEAD', responseBody: 'none' }, cancellationToken())
+				],
+				[value, value, JSON.stringify(value), undefined]
+			);
 		});
 
 		for (const status of [200, 201]) {
@@ -969,7 +1328,11 @@ suite('LocalApiRequestProvider', () => {
 		const query = 'query Viewer($name: String) { viewer { login } }';
 		const mutation = 'mutation Update { updateIssue(input: {}) { clientMutationId } }';
 		const request: ApiRequest & { readonly responseBody: 'json' } = {
-			method: 'POST', path: '/', expectedStatus: [200], responseBody: 'json', authentication: 'required',
+			method: 'POST',
+			path: '/',
+			expectedStatus: [200],
+			responseBody: 'json',
+			authentication: 'required'
 		};
 		const parseViewer = parse.object({ viewer: parse.object({ login: parse.string }) });
 
@@ -985,43 +1348,89 @@ suite('LocalApiRequestProvider', () => {
 				return Response.json({ data: { viewer: { login: 'viewer' } } });
 			});
 			const core = new CoreClient(provider, provider);
-			const result = await core.graphql('other', query, { toJSON() { serializations++; return { name: 'value\n"quoted"' }; } }, cancellationToken(), parseViewer);
-			assert.deepStrictEqual({ result, serializations, requests }, {
-				result: { viewer: { login: 'viewer' } }, serializations: 1,
-				requests: [{ url: `${apiBaseUri}/graphql`, body: JSON.stringify({ query, variables: { name: 'value\n"quoted"' } }), method: 'POST', authorization: true }],
-			});
+			const result = await core.graphql(
+				'other',
+				query,
+				{
+					toJSON() {
+						serializations++;
+						return { name: 'value\n"quoted"' };
+					}
+				},
+				cancellationToken(),
+				parseViewer
+			);
+			assert.deepStrictEqual(
+				{ result, serializations, requests },
+				{
+					result: { viewer: { login: 'viewer' } },
+					serializations: 1,
+					requests: [
+						{
+							url: `${apiBaseUri}/graphql`,
+							body: JSON.stringify({ query, variables: { name: 'value\n"quoted"' } }),
+							method: 'POST',
+							authorization: true
+						}
+					]
+				}
+			);
 		});
 
 		test('preserves request and response text without reserializing either', async () => {
 			const bodyText = ` {\n "query" : ${JSON.stringify(query)}, "variables" : { "name" : "value" } \n} `;
 			const responseText = ' {\n "data" : { "viewer" : { "login" : "viewer" } }, "errors" : [] \n} ';
 			const bodies: RequestInit['body'][] = [];
-			const provider = graphql(async (_input, init) => { bodies.push(init?.body); return new Response(responseText); });
-			assert.deepStrictEqual({ result: await provider.requestText(request, cancellationToken(), bodyText), bodies }, {
-				result: { data: responseText, status: 200 }, bodies: [bodyText],
+			const provider = graphql(async (_input, init) => {
+				bodies.push(init?.body);
+				return new Response(responseText);
 			});
+			assert.deepStrictEqual(
+				{ result: await provider.requestText(request, cancellationToken(), bodyText), bodies },
+				{
+					result: { data: responseText, status: 200 },
+					bodies: [bodyText]
+				}
+			);
 		});
 
 		for (const [type, kind] of [
-			['FORBIDDEN', 'authorization'], ['NOT_FOUND', 'notFound'], ['RATE_LIMITED', 'rateLimit'], ['GRAPHQL_VALIDATION_FAILED', 'schema'],
+			['FORBIDDEN', 'authorization'],
+			['NOT_FOUND', 'notFound'],
+			['RATE_LIMITED', 'rateLimit'],
+			['GRAPHQL_VALIDATION_FAILED', 'schema']
 		]) {
 			test(`rejects partial GraphQL data before domain parsing for ${type}`, async () => {
 				const errors = [{ message: 'Field failed', type, path: ['viewer', 'login'] }];
 				const responseBody = JSON.stringify({ data: { viewer: { login: 'partial' } }, errors });
 				let parses = 0;
 				let calls = 0;
-				const provider = graphql(async () => { calls++; return new Response(responseBody, { headers: { 'X-GitHub-Request-Id': 'graphql-request' } }); });
-				await assert.rejects(new CoreClient(provider, provider).graphql('other', query, {}, cancellationToken(), value => {
-					parses++;
-					return parseViewer(value);
-				}), (error: unknown) => {
-					assert.ok(error instanceof GitHubRequestError);
-					assert.deepStrictEqual({
-						kind: error.kind, status: error.statusCode, errors: error.graphQLErrors,
-						body: error.responseBody, requestId: error.responseMetadata?.requestId, parses, calls,
-					}, { kind, status: 200, errors, body: responseBody, requestId: 'graphql-request', parses: 0, calls: 1 });
-					return true;
+				const provider = graphql(async () => {
+					calls++;
+					return new Response(responseBody, { headers: { 'X-GitHub-Request-Id': 'graphql-request' } });
 				});
+				await assert.rejects(
+					new CoreClient(provider, provider).graphql('other', query, {}, cancellationToken(), value => {
+						parses++;
+						return parseViewer(value);
+					}),
+					(error: unknown) => {
+						assert.ok(error instanceof GitHubRequestError);
+						assert.deepStrictEqual(
+							{
+								kind: error.kind,
+								status: error.statusCode,
+								errors: error.graphQLErrors,
+								body: error.responseBody,
+								requestId: error.responseMetadata?.requestId,
+								parses,
+								calls
+							},
+							{ kind, status: 200, errors, body: responseBody, requestId: 'graphql-request', parses: 0, calls: 1 }
+						);
+						return true;
+					}
+				);
 			});
 		}
 
@@ -1029,24 +1438,43 @@ suite('LocalApiRequestProvider', () => {
 			const errors = [{ message: 'Unknown field', extensions: { code: 'undefinedField' } }];
 			const provider = graphql(async () => Response.json({ errors }));
 			await assert.rejects(new CoreClient(provider, provider).graphql('other', query, {}, cancellationToken(), parseViewer), {
-				kind: 'schema', statusCode: 200, graphQLErrors: errors,
+				kind: 'schema',
+				statusCode: 200,
+				graphQLErrors: errors
 			});
 		});
 
 		test('preserves explicitly null data when the domain parser permits it', async () => {
 			const provider = graphql(async () => Response.json({ data: null }));
-			assert.deepStrictEqual(await new CoreClient(provider, provider).graphql('other', query, {}, cancellationToken(), parse.nullable(parseViewer)), null);
+			assert.deepStrictEqual(
+				await new CoreClient(provider, provider).graphql('other', query, {}, cancellationToken(), parse.nullable(parseViewer)),
+				null
+			);
 		});
 
 		for (const body of [
-			'not JSON', 'null', '[]', '{}', '{"errors":[]}', '{"data":[]}', '{"data":1}',
-			'{"data":{},"errors":null}', '{"data":{},"errors":"failed"}', '{"data":{},"errors":[null]}',
-			'{"data":{},"errors":[{"path":[-1]}]}',
+			'not JSON',
+			'null',
+			'[]',
+			'{}',
+			'{"errors":[]}',
+			'{"data":[]}',
+			'{"data":1}',
+			'{"data":{},"errors":null}',
+			'{"data":{},"errors":"failed"}',
+			'{"data":{},"errors":[null]}',
+			'{"data":{},"errors":[{"path":[-1]}]}'
 		]) {
 			test(`rejects malformed GraphQL envelopes without retry: ${body}`, async () => {
 				let calls = 0;
-				const provider = graphql(async () => { calls++; return new Response(body); });
-				await assert.rejects(new CoreClient(provider, provider).graphql('other', query, {}, cancellationToken(), parseViewer), { kind: 'malformedResponse', statusCode: 200 });
+				const provider = graphql(async () => {
+					calls++;
+					return new Response(body);
+				});
+				await assert.rejects(new CoreClient(provider, provider).graphql('other', query, {}, cancellationToken(), parseViewer), {
+					kind: 'malformedResponse',
+					statusCode: 200
+				});
 				assert.strictEqual(calls, 1);
 			});
 		}
@@ -1070,9 +1498,11 @@ suite('LocalApiRequestProvider', () => {
 								if (failure === 'network') {
 									throw new TypeError('Network failed');
 								}
-								return new Response(new ReadableStream<Uint8Array>({
-									start: controller => controller.error(new Error('Body failed')),
-								}));
+								return new Response(
+									new ReadableStream<Uint8Array>({
+										start: controller => controller.error(new Error('Body failed'))
+									})
+								);
 							}
 							return Response.json({ data: { viewer: { login: 'viewer' } } });
 						});
@@ -1090,18 +1520,33 @@ suite('LocalApiRequestProvider', () => {
 
 		test('does not coalesce mutations', async () => {
 			let calls = 0;
-			const provider = graphql(async () => { calls++; return Response.json({ data: {} }); });
+			const provider = graphql(async () => {
+				calls++;
+				return Response.json({ data: {} });
+			});
 			const core = new CoreClient(provider, provider);
-			await Promise.all([core.graphql('other', mutation, {}, cancellationToken(), parse.object({})), core.graphql('other', mutation, {}, cancellationToken(), parse.object({}))]);
+			await Promise.all([
+				core.graphql('other', mutation, {}, cancellationToken(), parse.object({})),
+				core.graphql('other', mutation, {}, cancellationToken(), parse.object({}))
+			]);
 			assert.strictEqual(calls, 2);
 		});
 
 		test('enforces the fixed GraphQL endpoint and JSON response mode', async () => {
 			let calls = 0;
-			const provider = graphql(async () => { calls++; return Response.json({ data: {} }); });
+			const provider = graphql(async () => {
+				calls++;
+				return Response.json({ data: {} });
+			});
 			for (const override of [
-				{ path: '/other' }, { path: '/?query=x' }, { method: 'GET' }, { method: 'PATCH' },
-				{ responseBody: 'text' }, { responseBody: 'none' }, { redirect: 'manual' }, { accept: 'application/vnd.github.diff' },
+				{ path: '/other' },
+				{ path: '/?query=x' },
+				{ method: 'GET' },
+				{ method: 'PATCH' },
+				{ responseBody: 'text' },
+				{ responseBody: 'none' },
+				{ redirect: 'manual' },
+				{ accept: 'application/vnd.github.diff' }
 			] satisfies Partial<ApiRequest>[]) {
 				await assert.rejects(provider.requestText({ ...request, ...override }, cancellationToken(), JSON.stringify({ query })), { kind: 'validation' });
 			}
@@ -1111,11 +1556,20 @@ suite('LocalApiRequestProvider', () => {
 
 		test('refuses operation selectors and other forged body shapes before GraphQL dispatch', async () => {
 			let calls = 0;
-			const provider = graphql(async () => { calls++; return Response.json({ data: {} }); });
+			const provider = graphql(async () => {
+				calls++;
+				return Response.json({ data: {} });
+			});
 			for (const bodyText of [
-				'not JSON', 'null', '[]', '{}', '{"query":""}', '{"query":1}', '{"query":"query { viewer { id } }","variables":[]}',
+				'not JSON',
+				'null',
+				'[]',
+				'{}',
+				'{"query":""}',
+				'{"query":1}',
+				'{"query":"query { viewer { id } }","variables":[]}',
 				JSON.stringify({ query: `${query}\n${mutation}`, operationName: 'Update' }),
-				JSON.stringify({ query, extensions: { persistedQuery: { sha256Hash: 'untrusted' } } }),
+				JSON.stringify({ query, extensions: { persistedQuery: { sha256Hash: 'untrusted' } } })
 			]) {
 				await assert.rejects(provider.requestText(request, cancellationToken(), bodyText), { kind: 'validation' });
 			}
@@ -1125,7 +1579,9 @@ suite('LocalApiRequestProvider', () => {
 		test('requires credentials even when request metadata says authentication is optional', async () => {
 			const transport = store.add(new GitHubTransport(async () => assert.fail('No anonymous GraphQL dispatch')));
 			const provider = new LocalApiRequestProvider(`${apiBaseUri}/graphql`, transport, undefined, 'graphql');
-			await assert.rejects(provider.requestText({ ...request, authentication: 'optional' }, cancellationToken(), JSON.stringify({ query })), { kind: 'authentication' });
+			await assert.rejects(provider.requestText({ ...request, authentication: 'optional' }, cancellationToken(), JSON.stringify({ query })), {
+				kind: 'authentication'
+			});
 			const client = new SearchClient(new CoreClient(provider, provider));
 			await assert.rejects(client.pullRequests('repo:o/r', cancellationToken()), { kind: 'authentication' });
 		});

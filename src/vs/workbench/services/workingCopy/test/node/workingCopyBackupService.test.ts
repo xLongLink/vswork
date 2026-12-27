@@ -21,12 +21,12 @@ import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { WorkingCopyBackupService } from '../../common/workingCopyBackupService.js';
 import { IWorkingCopyIdentifier } from '../../common/workingCopy.js';
 
-class TestBackupService extends WorkingCopyBackupService { }
+class TestBackupService extends WorkingCopyBackupService {}
 
 function snapshotIdentifiers(identifiers: readonly IWorkingCopyIdentifier[]) {
 	return identifiers.map(identifier => ({
 		resource: extUriBiasedIgnorePathCase.getComparisonKey(identifier.resource),
-		typeId: identifier.typeId,
+		typeId: identifier.typeId
 	}));
 }
 
@@ -124,23 +124,26 @@ suite('Streamed working copy backups', () => {
 		await pending;
 		const written = await fs.readFile(backup.fsPath);
 
-		assert.deepStrictEqual({
-			previousPreserved: whileWriting.equals(previous),
-			bytesWritten: provider.bytesWritten,
-			fileSize: written.byteLength,
-			boundedChunks: provider.largestWrite < chunk.byteLength * 5,
-			opens: provider.opens,
-			renames: provider.renames,
-			version: service.hasBackupSync(identifier, 2),
-		}, {
-			previousPreserved: true,
-			bytesWritten: written.byteLength,
-			fileSize: written.byteLength,
-			boundedChunks: true,
-			opens: 1,
-			renames: 1,
-			version: true,
-		});
+		assert.deepStrictEqual(
+			{
+				previousPreserved: whileWriting.equals(previous),
+				bytesWritten: provider.bytesWritten,
+				fileSize: written.byteLength,
+				boundedChunks: provider.largestWrite < chunk.byteLength * 5,
+				opens: provider.opens,
+				renames: provider.renames,
+				version: service.hasBackupSync(identifier, 2)
+			},
+			{
+				previousPreserved: true,
+				bytesWritten: written.byteLength,
+				fileSize: written.byteLength,
+				boundedChunks: true,
+				opens: 1,
+				renames: 1,
+				version: true
+			}
+		);
 	});
 
 	test('failed stream preserves previous content and metadata after bytes reach disk', async () => {
@@ -162,17 +165,20 @@ suite('Streamed working copy backups', () => {
 
 		const restored = await service.resolve(identifier);
 		assert.ok(restored);
-		assert.deepStrictEqual({
-			content: (await streamToBuffer(restored.value)).toString(),
-			oldVersion: service.hasBackupSync(identifier, 1, { etag: 'old' }),
-			newVersion: service.hasBackupSync(identifier, 2, { etag: 'new' }),
-			files: await fs.readdir(dirname(backup).fsPath),
-		}, {
-			content: 'previous',
-			oldVersion: true,
-			newVersion: false,
-			files: [basename(backup)],
-		});
+		assert.deepStrictEqual(
+			{
+				content: (await streamToBuffer(restored.value)).toString(),
+				oldVersion: service.hasBackupSync(identifier, 1, { etag: 'old' }),
+				newVersion: service.hasBackupSync(identifier, 2, { etag: 'new' }),
+				files: await fs.readdir(dirname(backup).fsPath)
+			},
+			{
+				content: 'previous',
+				oldVersion: true,
+				newVersion: false,
+				files: [basename(backup)]
+			}
+		);
 	});
 
 	test('failed replacement preserves the previous backup and can be retried', async () => {
@@ -195,24 +201,35 @@ suite('Streamed working copy backups', () => {
 		const identifier = { resource: joinPath(root, 'large.txt'), typeId: '' };
 		const chunk = VSBuffer.fromString('x'.repeat(256 * 1024));
 		let remaining = 112;
-		await service.backup(identifier, { read: () => remaining-- > 0 ? chunk : null }, 1);
+		await service.backup(identifier, { read: () => (remaining-- > 0 ? chunk : null) }, 1);
 		const size = (await fs.stat(service.toBackupResource(identifier).fsPath)).size;
 		const io = { bytes: provider.bytesWritten, opens: provider.opens, renames: provider.renames };
-		await service.backup(identifier, { read: () => { throw new Error('Unchanged backup must not consume input'); } }, 1);
+		await service.backup(
+			identifier,
+			{
+				read: () => {
+					throw new Error('Unchanged backup must not consume input');
+				}
+			},
+			1
+		);
 
-		assert.deepStrictEqual({
-			payloadSize: chunk.byteLength * 112,
-			writtenOnce: io.bytes === size,
-			boundedChunks: provider.largestWrite < 1024 * 1024,
-			io,
-			afterUnchanged: { bytes: provider.bytesWritten, opens: provider.opens, renames: provider.renames },
-		}, {
-			payloadSize: 28 * 1024 * 1024,
-			writtenOnce: true,
-			boundedChunks: true,
-			io: { bytes: size, opens: 1, renames: 1 },
-			afterUnchanged: { bytes: size, opens: 1, renames: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				payloadSize: chunk.byteLength * 112,
+				writtenOnce: io.bytes === size,
+				boundedChunks: provider.largestWrite < 1024 * 1024,
+				io,
+				afterUnchanged: { bytes: provider.bytesWritten, opens: provider.opens, renames: provider.renames }
+			},
+			{
+				payloadSize: 28 * 1024 * 1024,
+				writtenOnce: true,
+				boundedChunks: true,
+				io: { bytes: size, opens: 1, renames: 1 },
+				afterUnchanged: { bytes: size, opens: 1, renames: 1 }
+			}
+		);
 	});
 
 	test('providers without atomic support retain the existing write path', async () => {
@@ -221,10 +238,13 @@ suite('Streamed working copy backups', () => {
 		await service.backup(identifier, bufferToReadable(VSBuffer.fromString('fallback')), 1);
 		const restored = await service.resolve(identifier);
 		assert.ok(restored);
-		assert.deepStrictEqual({
-			content: (await streamToBuffer(restored.value)).toString(),
-			renames: provider.renames,
-		}, { content: 'fallback', renames: 0 });
+		assert.deepStrictEqual(
+			{
+				content: (await streamToBuffer(restored.value)).toString(),
+				renames: provider.renames
+			},
+			{ content: 'fallback', renames: 0 }
+		);
 	});
 
 	test('recovery ignores abandoned temporary files with or without a previous backup', async () => {
@@ -254,8 +274,14 @@ suite('Streamed working copy backups', () => {
 
 		let joinSettled = false;
 		const joined = service.joinBackups().then(
-			() => { joinSettled = true; return 'fulfilled'; },
-			() => { joinSettled = true; return 'rejected'; },
+			() => {
+				joinSettled = true;
+				return 'fulfilled';
+			},
+			() => {
+				joinSettled = true;
+				return 'rejected';
+			}
 		);
 		const laterWrite = new DeferredPromise<void>();
 		provider.onWrite = () => laterWrite.complete();
@@ -281,10 +307,7 @@ suite('Streamed working copy backups', () => {
 			await service.backup(identifier, bufferToReadable(VSBuffer.fromString('previous')), 1);
 			provider.deleteError = new Error('discard failed');
 			const discarded = all ? service.discardBackups() : service.discardBackup(identifier);
-			await Promise.all([
-				assert.rejects(discarded, /discard failed/),
-				service.joinBackups(),
-			]);
+			await Promise.all([assert.rejects(discarded, /discard failed/), service.joinBackups()]);
 			assert.strictEqual(service.hasBackupSync(identifier, 1), true);
 		});
 	}
@@ -322,24 +345,30 @@ suite('Streamed working copy backups', () => {
 		await entered.p;
 		const whilePaused = {
 			firstExists: await fileService.exists(service.toBackupResource(identifier)),
-			secondExists: await fileService.exists(service.toBackupResource(secondIdentifier)),
+			secondExists: await fileService.exists(service.toBackupResource(secondIdentifier))
 		};
 		release.complete();
 		const result = await migrating;
 		await Promise.all([queued, discarded, joined]);
 
-		assert.deepStrictEqual({
-			waitingForWrite, whilePaused, result, joinedAfterQueuedBackup,
-			backups: snapshotIdentifiers(await service.getBackups()),
-			oldHomeExists: await fileService.exists(joinPath(root, 'backups')),
-		}, {
-			waitingForWrite: true,
-			whilePaused: { firstExists: true, secondExists: false },
-			result: 'migrated',
-			joinedAfterQueuedBackup: true,
-			backups: snapshotIdentifiers([secondIdentifier]),
-			oldHomeExists: false,
-		});
+		assert.deepStrictEqual(
+			{
+				waitingForWrite,
+				whilePaused,
+				result,
+				joinedAfterQueuedBackup,
+				backups: snapshotIdentifiers(await service.getBackups()),
+				oldHomeExists: await fileService.exists(joinPath(root, 'backups'))
+			},
+			{
+				waitingForWrite: true,
+				whilePaused: { firstExists: true, secondExists: false },
+				result: 'migrated',
+				joinedAfterQueuedBackup: true,
+				backups: snapshotIdentifiers([secondIdentifier]),
+				oldHomeExists: false
+			}
+		);
 	});
 
 	test('a failed in-flight backup releases the migration gate and permits retry', async () => {
@@ -352,19 +381,26 @@ suite('Streamed working copy backups', () => {
 		stream.write(VSBuffer.fromString('partial'));
 		await firstWrite.p;
 		let entered = false;
-		const failedMigration = assert.rejects(service.withBackupPathTransition(async () => {
-			entered = true;
-		}), /interrupted/);
+		const failedMigration = assert.rejects(
+			service.withBackupPathTransition(async () => {
+				entered = true;
+			}),
+			/interrupted/
+		);
 		const queued = service.backup(identifier, bufferToReadable(VSBuffer.fromString('retry')), 2);
 		stream.error(new Error('interrupted'));
 		await Promise.all([failedWrite, failedMigration, queued]);
 		const retry = await service.withBackupPathTransition(async () => 'ready');
 		const restored = await service.resolve(identifier);
 		assert.ok(restored);
-		assert.deepStrictEqual({
-			entered, retry,
-			content: (await streamToBuffer(restored.value)).toString(),
-		}, { entered: false, retry: 'ready', content: 'retry' });
+		assert.deepStrictEqual(
+			{
+				entered,
+				retry,
+				content: (await streamToBuffer(restored.value)).toString()
+			},
+			{ entered: false, retry: 'ready', content: 'retry' }
+		);
 	});
 
 	test('a failed migration callback resumes queued mutations', async () => {
@@ -372,19 +408,26 @@ suite('Streamed working copy backups', () => {
 		await service.backup(identifier, bufferToReadable(VSBuffer.fromString('previous')), 1);
 		const entered = new DeferredPromise<void>();
 		const release = new DeferredPromise<void>();
-		const failedMigration = assert.rejects(service.withBackupPathTransition(async () => {
-			entered.complete();
-			await release.p;
-			throw new Error('migration failed');
-		}), /migration failed/);
+		const failedMigration = assert.rejects(
+			service.withBackupPathTransition(async () => {
+				entered.complete();
+				await release.p;
+				throw new Error('migration failed');
+			}),
+			/migration failed/
+		);
 		await entered.p;
 		const discarded = service.discardBackups();
 		release.complete();
 		await Promise.all([failedMigration, discarded]);
 		await service.backup(identifier, bufferToReadable(VSBuffer.fromString('after failure')), 2);
 		const result = await service.withBackupPathTransition(async () => 'ready');
-		assert.deepStrictEqual({
-			result, backups: snapshotIdentifiers(await service.getBackups()),
-		}, { result: 'ready', backups: snapshotIdentifiers([identifier]) });
+		assert.deepStrictEqual(
+			{
+				result,
+				backups: snapshotIdentifiers(await service.getBackups())
+			},
+			{ result: 'ready', backups: snapshotIdentifiers([identifier]) }
+		);
 	});
 });

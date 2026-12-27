@@ -33,10 +33,10 @@ suite('SendToTerminalTool', () => {
 		instantiationService = workbenchInstantiationService({}, store);
 		instantiationService.stub(IChatService, {
 			onDidDisposeSession: Event.None,
-			getSession: () => undefined,
+			getSession: () => undefined
 		});
 		instantiationService.stub(ITerminalChatService, {
-			hasChatSessionAutoApproval: () => false,
+			hasChatSessionAutoApproval: () => false
 		});
 		tool = store.add(instantiationService.createInstance(SendToTerminalTool));
 		originalGetExecution = RunInTerminalTool.getExecution;
@@ -54,11 +54,13 @@ suite('SendToTerminalTool', () => {
 			toolId: 'send_to_terminal',
 			tokenBudget: 1000,
 			isComplete: () => false,
-			isCancellationRequested: false,
+			isCancellationRequested: false
 		} as unknown as IToolInvocation;
 	}
 
-	function createMockExecution(output: string): IActiveTerminalExecution & { sentTexts: { text: string; shouldExecute: boolean; forceBracketedPasteMode?: boolean }[]; dataEmitter: Emitter<string> } {
+	function createMockExecution(
+		output: string
+	): IActiveTerminalExecution & { sentTexts: { text: string; shouldExecute: boolean; forceBracketedPasteMode?: boolean }[]; dataEmitter: Emitter<string> } {
 		const sentTexts: { text: string; shouldExecute: boolean; forceBracketedPasteMode?: boolean }[] = [];
 		const dataEmitter = store.add(new Emitter<string>());
 		return {
@@ -68,11 +70,11 @@ suite('SendToTerminalTool', () => {
 					sentTexts.push({ text, shouldExecute, forceBracketedPasteMode });
 				},
 				registerMarker: () => undefined,
-				onData: dataEmitter.event,
+				onData: dataEmitter.event
 			} as unknown as ITerminalInstance,
 			getOutput: () => output,
 			sentTexts,
-			dataEmitter,
+			dataEmitter
 		};
 	}
 
@@ -85,12 +87,7 @@ suite('SendToTerminalTool', () => {
 		return runWithFakedTimers({}, async () => {
 			RunInTerminalTool.getExecution = () => undefined;
 
-			const result = await tool.invoke(
-				createInvocation(UNKNOWN_TERMINAL_ID, 'ls'),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			const result = await tool.invoke(createInvocation(UNKNOWN_TERMINAL_ID, 'ls'), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			assert.strictEqual(result.content.length, 1);
 			assert.strictEqual(result.content[0].kind, 'text');
@@ -105,12 +102,7 @@ suite('SendToTerminalTool', () => {
 			const mockExecution = createMockExecution('$ ls\nfile1.txt\nfile2.txt');
 			RunInTerminalTool.getExecution = () => mockExecution;
 
-			const result = await tool.invoke(
-				createInvocation(KNOWN_TERMINAL_ID, 'ls'),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID, 'ls'), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			assert.strictEqual(result.content.length, 1);
 			assert.strictEqual(result.content[0].kind, 'text');
@@ -130,12 +122,7 @@ suite('SendToTerminalTool', () => {
 			const mockExecution = createMockExecution('output');
 			RunInTerminalTool.getExecution = () => mockExecution;
 
-			await tool.invoke(
-				createInvocation(KNOWN_TERMINAL_ID, 'echo hello world'),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			await tool.invoke(createInvocation(KNOWN_TERMINAL_ID, 'echo hello world'), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			assert.strictEqual(mockExecution.sentTexts.length, 1);
 			assert.strictEqual(mockExecution.sentTexts[0].text, 'echo hello world');
@@ -148,12 +135,7 @@ suite('SendToTerminalTool', () => {
 			const mockExecution = createMockExecution('npm error canceled\n$ ');
 			RunInTerminalTool.getExecution = () => mockExecution;
 
-			const result = await tool.invoke(
-				createInvocation(KNOWN_TERMINAL_ID, '\u0003'),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID, '\u0003'), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			const value = (result.content[0] as { value: string }).value;
 			assert.ok(value.includes('cancel signal'), 'should mention cancel signal');
@@ -166,12 +148,7 @@ suite('SendToTerminalTool', () => {
 			const mockExecution = createMockExecution('hello');
 			RunInTerminalTool.getExecution = () => mockExecution;
 
-			const result = await tool.invoke(
-				createInvocation(KNOWN_TERMINAL_ID, 'y'),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID, 'y'), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			const value = (result.content[0] as { value: string }).value;
 			assert.ok(!value.includes('cancel signal'), 'should not mention cancel signal for ordinary input');
@@ -182,15 +159,12 @@ suite('SendToTerminalTool', () => {
 		return {
 			parameters: { id, command },
 			toolCallId: 'test-call',
-			chatSessionResource,
+			chatSessionResource
 		} as unknown as IToolInvocationPreparationContext;
 	}
 
 	test('prepareToolInvocation shows command in messages', async () => {
-		const prepared = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, 'ls -la'),
-			CancellationToken.None,
-		);
+		const prepared = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, 'ls -la'), CancellationToken.None);
 
 		assert.ok(prepared);
 		assert.ok(prepared.invocationMessage);
@@ -202,10 +176,7 @@ suite('SendToTerminalTool', () => {
 
 	test('prepareToolInvocation truncates long commands', async () => {
 		const longCommand = 'a'.repeat(100);
-		const prepared = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, longCommand),
-			CancellationToken.None,
-		);
+		const prepared = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, longCommand), CancellationToken.None);
 
 		assert.ok(prepared);
 		const message = prepared.invocationMessage as IMarkdownString;
@@ -213,10 +184,7 @@ suite('SendToTerminalTool', () => {
 	});
 
 	test('prepareToolInvocation normalizes newlines in command', async () => {
-		const prepared = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, 'echo hello\necho world'),
-			CancellationToken.None,
-		);
+		const prepared = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, 'echo hello\necho world'), CancellationToken.None);
 
 		assert.ok(prepared);
 		const message = prepared.invocationMessage as IMarkdownString;
@@ -226,26 +194,27 @@ suite('SendToTerminalTool', () => {
 	test('prepareToolInvocation skips confirmation when answering a question carousel', async () => {
 		const sessionResource = URI.parse('chat-session://test-session');
 		const mockSession = {
-			getRequests: () => [{
-				response: {
+			getRequests: () => [
+				{
 					response: {
-						value: [{
-							kind: 'questionCarousel' as const,
-							terminalId: KNOWN_TERMINAL_ID,
-							questions: [{ id: 'q1', title: 'package name?', message: 'package name?' }],
-							data: { q1: 'my-package' },
-						}]
+						response: {
+							value: [
+								{
+									kind: 'questionCarousel' as const,
+									terminalId: KNOWN_TERMINAL_ID,
+									questions: [{ id: 'q1', title: 'package name?', message: 'package name?' }],
+									data: { q1: 'my-package' }
+								}
+							]
+						}
 					}
 				}
-			}],
+			]
 		};
 		instantiationService.stub(IChatService, 'getSession', () => mockSession);
 		tool = store.add(instantiationService.createInstance(SendToTerminalTool));
 
-		const prepared = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, 'my-package', sessionResource),
-			CancellationToken.None,
-		);
+		const prepared = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, 'my-package', sessionResource), CancellationToken.None);
 
 		assert.ok(prepared);
 		assert.strictEqual(prepared.confirmationMessages, undefined, 'should skip confirmation when the command matches a carousel answer');
@@ -254,25 +223,29 @@ suite('SendToTerminalTool', () => {
 	test('prepareToolInvocation does not skip confirmation when the command does not match a carousel answer', async () => {
 		const sessionResource = URI.parse('chat-session://test-session');
 		const mockSession = {
-			getRequests: () => [{
-				response: {
+			getRequests: () => [
+				{
 					response: {
-						value: [{
-							kind: 'questionCarousel' as const,
-							terminalId: KNOWN_TERMINAL_ID,
-							questions: [{ id: 'q1', title: 'package name?', message: 'package name?' }],
-							data: { q1: 'my-package' },
-						}]
+						response: {
+							value: [
+								{
+									kind: 'questionCarousel' as const,
+									terminalId: KNOWN_TERMINAL_ID,
+									questions: [{ id: 'q1', title: 'package name?', message: 'package name?' }],
+									data: { q1: 'my-package' }
+								}
+							]
+						}
 					}
 				}
-			}],
+			]
 		};
 		instantiationService.stub(IChatService, 'getSession', () => mockSession);
 		tool = store.add(instantiationService.createInstance(SendToTerminalTool));
 
 		const prepared = await tool.prepareToolInvocation(
 			createPreparationContext(KNOWN_TERMINAL_ID, 'different-package', sessionResource),
-			CancellationToken.None,
+			CancellationToken.None
 		);
 
 		assert.ok(prepared);
@@ -288,29 +261,31 @@ suite('SendToTerminalTool', () => {
 				{ id: 'q1', title: 'package name?', message: 'package name?' },
 				{ id: 'q2', title: 'entry point?', message: 'entry point?' }
 			],
-			data: { q1: 'my-package', q2: 'src/index.ts' },
+			data: { q1: 'my-package', q2: 'src/index.ts' }
 		};
 		// Simulate one prior send_to_terminal invocation after the carousel
 		// so that positional matching targets question[1] (entry point)
 		const priorSendInvocation = {
 			kind: 'toolInvocation' as const,
-			toolId: 'send_to_terminal',
+			toolId: 'send_to_terminal'
 		};
 		const mockSession = {
-			getRequests: () => [{
-				response: {
+			getRequests: () => [
+				{
 					response: {
-						value: [carousel, priorSendInvocation]
+						response: {
+							value: [carousel, priorSendInvocation]
+						}
 					}
 				}
-			}],
+			]
 		};
 		instantiationService.stub(IChatService, 'getSession', () => mockSession);
 		tool = store.add(instantiationService.createInstance(SendToTerminalTool));
 
 		const exactMatchPrepared = await tool.prepareToolInvocation(
 			createPreparationContext(KNOWN_TERMINAL_ID, 'src/index.ts', sessionResource),
-			CancellationToken.None,
+			CancellationToken.None
 		);
 
 		assert.ok(exactMatchPrepared);
@@ -318,7 +293,7 @@ suite('SendToTerminalTool', () => {
 
 		const mismatchedPrepared = await tool.prepareToolInvocation(
 			createPreparationContext(KNOWN_TERMINAL_ID, 'src/index.js', sessionResource),
-			CancellationToken.None,
+			CancellationToken.None
 		);
 
 		assert.ok(mismatchedPrepared);
@@ -333,24 +308,23 @@ suite('SendToTerminalTool', () => {
 			questions: [
 				{ id: 'q1', title: 'package name?', message: 'package name?' },
 				{ id: 'q2', title: 'version?', message: 'version?' },
-				{ id: 'q3', title: 'description?', message: 'description?' },
+				{ id: 'q3', title: 'description?', message: 'description?' }
 			],
-			data: { q1: '', q2: '', q3: '' },
+			data: { q1: '', q2: '', q3: '' }
 		};
 
 		// First call: no prior send_to_terminal → positional index 0 → "package name?"
 		const mockSession0 = {
-			getRequests: () => [{
-				response: { response: { value: [carousel] } }
-			}],
+			getRequests: () => [
+				{
+					response: { response: { value: [carousel] } }
+				}
+			]
 		};
 		instantiationService.stub(IChatService, 'getSession', () => mockSession0);
 		tool = store.add(instantiationService.createInstance(SendToTerminalTool));
 
-		const first = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, '', sessionResource),
-			CancellationToken.None,
-		);
+		const first = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, '', sessionResource), CancellationToken.None);
 		assert.ok(first);
 		assert.strictEqual(first.confirmationMessages, undefined);
 		const firstMsg = first.pastTenseMessage as IMarkdownString;
@@ -359,17 +333,16 @@ suite('SendToTerminalTool', () => {
 		// Second call: one prior send_to_terminal → positional index 1 → "version?"
 		const priorSend1 = { kind: 'toolInvocation' as const, toolId: 'send_to_terminal' };
 		const mockSession1 = {
-			getRequests: () => [{
-				response: { response: { value: [carousel, priorSend1] } }
-			}],
+			getRequests: () => [
+				{
+					response: { response: { value: [carousel, priorSend1] } }
+				}
+			]
 		};
 		instantiationService.stub(IChatService, 'getSession', () => mockSession1);
 		tool = store.add(instantiationService.createInstance(SendToTerminalTool));
 
-		const second = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, '', sessionResource),
-			CancellationToken.None,
-		);
+		const second = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, '', sessionResource), CancellationToken.None);
 		assert.ok(second);
 		assert.strictEqual(second.confirmationMessages, undefined);
 		const secondMsg = second.pastTenseMessage as IMarkdownString;
@@ -378,17 +351,16 @@ suite('SendToTerminalTool', () => {
 		// Third call: two prior send_to_terminal → positional index 2 → "description?"
 		const priorSend2 = { kind: 'toolInvocation' as const, toolId: 'send_to_terminal' };
 		const mockSession2 = {
-			getRequests: () => [{
-				response: { response: { value: [carousel, priorSend1, priorSend2] } }
-			}],
+			getRequests: () => [
+				{
+					response: { response: { value: [carousel, priorSend1, priorSend2] } }
+				}
+			]
 		};
 		instantiationService.stub(IChatService, 'getSession', () => mockSession2);
 		tool = store.add(instantiationService.createInstance(SendToTerminalTool));
 
-		const third = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, '', sessionResource),
-			CancellationToken.None,
-		);
+		const third = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, '', sessionResource), CancellationToken.None);
 		assert.ok(third);
 		assert.strictEqual(third.confirmationMessages, undefined);
 		const thirdMsg = third.pastTenseMessage as IMarkdownString;
@@ -396,10 +368,7 @@ suite('SendToTerminalTool', () => {
 	});
 
 	test('prepareToolInvocation shows confirmation in default permission mode', async () => {
-		const prepared = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, 'hello'),
-			CancellationToken.None,
-		);
+		const prepared = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, 'hello'), CancellationToken.None);
 
 		assert.ok(prepared);
 		assert.ok(prepared.confirmationMessages, 'should show confirmation in default mode');
@@ -409,21 +378,19 @@ suite('SendToTerminalTool', () => {
 	test('prepareToolInvocation skips confirmation in auto-approve mode', async () => {
 		const sessionResource = URI.parse('chat-session://test-session');
 		instantiationService.stub(IChatWidgetService, {
-			getWidgetBySessionResource: () => ({
-				input: {
-					currentModeInfo: {
-						permissionLevel: ChatPermissionLevel.AutoApprove,
-					},
-				},
-			}) as unknown as IChatWidget,
-			lastFocusedWidget: undefined,
+			getWidgetBySessionResource: () =>
+				({
+					input: {
+						currentModeInfo: {
+							permissionLevel: ChatPermissionLevel.AutoApprove
+						}
+					}
+				}) as unknown as IChatWidget,
+			lastFocusedWidget: undefined
 		});
 		tool = store.add(instantiationService.createInstance(SendToTerminalTool));
 
-		const prepared = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, 'hello', sessionResource),
-			CancellationToken.None,
-		);
+		const prepared = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, 'hello', sessionResource), CancellationToken.None);
 
 		assert.ok(prepared);
 		assert.strictEqual(prepared.confirmationMessages, undefined, 'should skip confirmation in auto-approve mode');
@@ -435,14 +402,11 @@ suite('SendToTerminalTool', () => {
 		(mockExecution.instance as { title: string }).title = 'node';
 		RunInTerminalTool.getExecution = () => mockExecution;
 		instantiationService.stub(ITerminalService, {
-			getInstanceFromId: () => undefined,
+			getInstanceFromId: () => undefined
 		});
 		tool = store.add(instantiationService.createInstance(SendToTerminalTool));
 
-		const prepared = await tool.prepareToolInvocation(
-			createPreparationContext(KNOWN_TERMINAL_ID, 'hello'),
-			CancellationToken.None,
-		);
+		const prepared = await tool.prepareToolInvocation(createPreparationContext(KNOWN_TERMINAL_ID, 'hello'), CancellationToken.None);
 
 		assert.ok(prepared);
 		assert.ok(prepared.confirmationMessages);
@@ -468,12 +432,7 @@ suite('SendToTerminalTool', () => {
 				mockExecution.dataEmitter.fire('some response data');
 			}, 100);
 
-			const result = await tool.invoke(
-				createInvocation(KNOWN_TERMINAL_ID, 'look', true),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID, 'look', true), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			clearTimeout(dataDelay);
 			const value = (result.content[0] as { value: string }).value;
@@ -486,13 +445,8 @@ suite('SendToTerminalTool', () => {
 			const mockExecution = createMockExecution('output');
 			RunInTerminalTool.getExecution = () => mockExecution;
 
-			const heredocCommand = 'cat > file.txt << \'EOF\'\nhello world\nEOF';
-			await tool.invoke(
-				createInvocation(KNOWN_TERMINAL_ID, heredocCommand),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			const heredocCommand = `cat > file.txt << 'EOF'\nhello world\nEOF`;
+			await tool.invoke(createInvocation(KNOWN_TERMINAL_ID, heredocCommand), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			assert.strictEqual(mockExecution.sentTexts.length, 1);
 			assert.strictEqual(mockExecution.sentTexts[0].text, heredocCommand, 'heredoc command should preserve newlines');
@@ -506,12 +460,7 @@ suite('SendToTerminalTool', () => {
 			RunInTerminalTool.getExecution = () => mockExecution;
 
 			const multilineCommand = 'cat > file.txt << EOF\r\ncontent\r\nEOF';
-			await tool.invoke(
-				createInvocation(KNOWN_TERMINAL_ID, multilineCommand),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			await tool.invoke(createInvocation(KNOWN_TERMINAL_ID, multilineCommand), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			assert.strictEqual(mockExecution.sentTexts.length, 1);
 			assert.strictEqual(mockExecution.sentTexts[0].text, multilineCommand, 'multiline command with \\r\\n should preserve newlines');
@@ -524,12 +473,7 @@ suite('SendToTerminalTool', () => {
 			const mockExecution = createMockExecution('output');
 			RunInTerminalTool.getExecution = () => mockExecution;
 
-			await tool.invoke(
-				createInvocation(KNOWN_TERMINAL_ID, '  echo hello  '),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			await tool.invoke(createInvocation(KNOWN_TERMINAL_ID, '  echo hello  '), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			assert.strictEqual(mockExecution.sentTexts.length, 1);
 			assert.strictEqual(mockExecution.sentTexts[0].text, 'echo hello', 'single-line command should be trimmed');
@@ -542,12 +486,7 @@ suite('SendToTerminalTool', () => {
 			RunInTerminalTool.getExecution = () => mockExecution;
 
 			const continuationCommand = 'echo hello \\\n  world';
-			await tool.invoke(
-				createInvocation(KNOWN_TERMINAL_ID, continuationCommand),
-				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
-			);
+			await tool.invoke(createInvocation(KNOWN_TERMINAL_ID, continuationCommand), async () => 0, { report: () => {} }, CancellationToken.None);
 
 			assert.strictEqual(mockExecution.sentTexts.length, 1);
 			assert.strictEqual(mockExecution.sentTexts[0].text, 'echo hello \\   world', 'line continuation should be normalized to single line');

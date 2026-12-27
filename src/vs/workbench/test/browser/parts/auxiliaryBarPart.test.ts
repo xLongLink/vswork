@@ -15,7 +15,12 @@ import { Emitter } from '../../../../base/common/event.js';
 import { runWithFakedTimers } from '../../../../base/test/common/virtualScheduling/index.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { isIMenuItem, MenuId, MenuRegistry } from '../../../../platform/actions/common/actions.js';
-import { AuxiliaryBarMaximizedContext, AuxiliaryBarMaximizeHiddenContext, ChatPartEnabledContext, ChatPartVisibleContext } from '../../../common/contextkeys.js';
+import {
+	AuxiliaryBarMaximizedContext,
+	AuxiliaryBarMaximizeHiddenContext,
+	ChatPartEnabledContext,
+	ChatPartVisibleContext
+} from '../../../common/contextkeys.js';
 import '../../../browser/parts/auxiliarybar/auxiliaryBarActions.js';
 import { DisposableStore, toDisposable } from '../../../../base/common/lifecycle.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
@@ -26,7 +31,14 @@ import { IContextKeyService } from '../../../../platform/contextkey/common/conte
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../platform/configuration/test/common/testConfigurationService.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { Extensions as ViewExtensions, IViewContainersRegistry, IViewDescriptor, IViewDescriptorService, IViewsRegistry, ViewContainerLocation } from '../../../common/views.js';
+import {
+	Extensions as ViewExtensions,
+	IViewContainersRegistry,
+	IViewDescriptor,
+	IViewDescriptorService,
+	IViewsRegistry,
+	ViewContainerLocation
+} from '../../../common/views.js';
 import { ViewDescriptorService } from '../../../services/views/browser/viewDescriptorService.js';
 import { AuxiliaryBarPart } from '../../../browser/parts/auxiliarybar/auxiliaryBarPart.js';
 import { workbenchInstantiationService } from '../workbenchTestServices.js';
@@ -55,7 +67,13 @@ suite('Auxiliary Bar - Responsive title actions', () => {
 			const part = createTestAuxiliaryBarPart(container, store);
 
 			const states = [];
-			for (const [containerWidth, toolbarWidth] of [[300, 120], [185, 80], [140, 50], [185, 80], [300, 120]]) {
+			for (const [containerWidth, toolbarWidth] of [
+				[300, 120],
+				[185, 80],
+				[140, 50],
+				[185, 80],
+				[300, 120]
+			]) {
 				container.style.width = `${containerWidth}px`;
 				part.setToolbarAvailableWidth(toolbarWidth);
 				part.layout(containerWidth, 200, 0, 0);
@@ -68,59 +86,94 @@ suite('Auxiliary Bar - Responsive title actions', () => {
 					actions: Array.from({ length: part.toolbar.getItemsLength() }, (_, index) => part.toolbar.getItemAction(index)?.id),
 					separatorWidth: part.toolbar.getItemWidth(part.toolbar.getItemsLength() - 1),
 					titleVisible: title.textContent === 'Chat' && title.clientWidth >= title.scrollWidth,
-					overlap: title.getBoundingClientRect().right > firstAction.getBoundingClientRect().left + 0.5 || lastAction.getBoundingClientRect().right > globalActions.getBoundingClientRect().left + 0.5,
+					overlap:
+						title.getBoundingClientRect().right > firstAction.getBoundingClientRect().left + 0.5 ||
+						lastAction.getBoundingClientRect().right > globalActions.getBoundingClientRect().left + 0.5,
 					globalActionsVisible: ['.codicon-screen-full', '.codicon-close'].every(selector => {
 						const action = container.querySelector<HTMLElement>(`.global-actions ${selector}`);
 						return action !== null && action.getBoundingClientRect().width > 0;
-					}),
+					})
 				});
 			}
 			const separatorWidth = states[0].separatorWidth;
 			assert.deepStrictEqual(states, [
-				{ actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID], separatorWidth, titleVisible: true, overlap: false, globalActionsVisible: true },
+				{
+					actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID],
+					separatorWidth,
+					titleVisible: true,
+					overlap: false,
+					globalActionsVisible: true
+				},
 				{ actions: ['settings', ToggleMenuAction.ID, Separator.ID], separatorWidth, titleVisible: true, overlap: false, globalActionsVisible: true },
 				{ actions: [ToggleMenuAction.ID, Separator.ID], separatorWidth, titleVisible: true, overlap: false, globalActionsVisible: true },
 				{ actions: ['settings', ToggleMenuAction.ID, Separator.ID], separatorWidth, titleVisible: true, overlap: false, globalActionsVisible: true },
-				{ actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID], separatorWidth, titleVisible: true, overlap: false, globalActionsVisible: true },
+				{
+					actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID],
+					separatorWidth,
+					titleVisible: true,
+					overlap: false,
+					globalActionsVisible: true
+				}
 			]);
 		});
 	}
 
-	test('shows the separator after its view\'s title actions only while actions of its own follow them, as they come and go, and lays the actions out without it while hidden', () => runWithFakedTimers({}, async () => {
-		const container = append(root, $('.part.auxiliarybar'));
-		const part = createTestAuxiliaryBarPart(container, store, { globalActions: false });
-		const state = () => {
-			const separator = part.toolbar.getItemElement(part.toolbar.getItemsLength() - 1)!;
-			return {
-				separatorShown: getWindow(separator).getComputedStyle(separator).display !== 'none',
-				actions: Array.from({ length: part.toolbar.getItemsLength() }, (_, index) => part.toolbar.getItemAction(index)?.id),
-				minWidth: part.toolbar.getElement().style.minWidth,
+	test(`shows the separator after its view's title actions only while actions of its own follow them, as they come and go, and lays the actions out without it while hidden`, () =>
+		runWithFakedTimers({}, async () => {
+			const container = append(root, $('.part.auxiliarybar'));
+			const part = createTestAuxiliaryBarPart(container, store, { globalActions: false });
+			const state = () => {
+				const separator = part.toolbar.getItemElement(part.toolbar.getItemsLength() - 1)!;
+				return {
+					separatorShown: getWindow(separator).getComputedStyle(separator).display !== 'none',
+					actions: Array.from({ length: part.toolbar.getItemsLength() }, (_, index) => part.toolbar.getItemAction(index)?.id),
+					minWidth: part.toolbar.getElement().style.minWidth
+				};
 			};
-		};
-		const layout = (toolbarWidth: number) => {
-			container.style.width = '300px';
-			part.setToolbarAvailableWidth(toolbarWidth);
-			part.layout(300, 200, 0, 0);
-			part.toolbar.relayout();
-		};
-		layout(300);
-		// The toolbar reserves the width of its separator only while it shows
-		const withoutOwnActions = state();
+			const layout = (toolbarWidth: number) => {
+				container.style.width = '300px';
+				part.setToolbarAvailableWidth(toolbarWidth);
+				part.layout(300, 200, 0, 0);
+				part.toolbar.relayout();
+			};
+			layout(300);
+			// The toolbar reserves the width of its separator only while it shows
+			const withoutOwnActions = state();
 
-		// Menus report their changes debounced
-		const close = store.add(MenuRegistry.appendMenuItem(testAuxiliaryBarGlobalActionsMenu, { command: { id: 'test.close', title: 'Hide Secondary Side Bar', icon: Codicon.close }, group: 'navigation' }));
-		await timeout(1000);
-		const withOwnActions = state();
-		close.dispose();
-		await timeout(1000);
-		const afterTheyGo = state();
+			// Menus report their changes debounced
+			const close = store.add(
+				MenuRegistry.appendMenuItem(testAuxiliaryBarGlobalActionsMenu, {
+					command: { id: 'test.close', title: 'Hide Secondary Side Bar', icon: Codicon.close },
+					group: 'navigation'
+				})
+			);
+			await timeout(1000);
+			const withOwnActions = state();
+			close.dispose();
+			await timeout(1000);
+			const afterTheyGo = state();
 
-		assert.deepStrictEqual({ withoutOwnActions, withOwnActions, afterTheyGo }, {
-			withoutOwnActions: { separatorShown: false, actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID], minWidth: '24px' },
-			withOwnActions: { separatorShown: true, actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID], minWidth: '37px' },
-			afterTheyGo: { separatorShown: false, actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID], minWidth: '24px' },
-		});
-	}));
+			assert.deepStrictEqual(
+				{ withoutOwnActions, withOwnActions, afterTheyGo },
+				{
+					withoutOwnActions: {
+						separatorShown: false,
+						actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID],
+						minWidth: '24px'
+					},
+					withOwnActions: {
+						separatorShown: true,
+						actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID],
+						minWidth: '37px'
+					},
+					afterTheyGo: {
+						separatorShown: false,
+						actions: ['submenuitem.test.auxiliaryBar.newChat', 'settings', ToggleMenuAction.ID, Separator.ID],
+						minWidth: '24px'
+					}
+				}
+			);
+		}));
 
 	test('does not fit a title without a split button that sizes itself again when the theme changes', async () => {
 		const container = append(root, $('.part.auxiliarybar'));
@@ -141,7 +194,14 @@ suite('Auxiliary Bar - Responsive title actions', () => {
 		const container = append(root, $('.part.auxiliarybar'));
 		const part = createTestAuxiliaryBarPart(container, store);
 		const [newChat, settings] = [part.toolbar.getItemAction(0)!, part.toolbar.getItemAction(1)!];
-		part.viewActionViewItemProvider = (action, options) => action === newChat ? new class extends ActionViewItem { getMinimumWidth() { return 60; } }(undefined, action, options) : undefined;
+		part.viewActionViewItemProvider = (action, options) =>
+			action === newChat
+				? new (class extends ActionViewItem {
+						getMinimumWidth() {
+							return 60;
+						}
+					})(undefined, action, options)
+				: undefined;
 		part.setTitleActions('Chat', [newChat, settings], []);
 		container.style.width = '300px';
 		part.layout(300, 200, 0, 0);
@@ -162,7 +222,14 @@ suite('Auxiliary Bar - Responsive title actions', () => {
 		const part = createTestAuxiliaryBarPart(container, store, { globalActions: false, onDidUpdateKeybindings: onDidUpdateKeybindings.event });
 		const [newChat, settings] = [part.toolbar.getItemAction(0)!, part.toolbar.getItemAction(1)!];
 		let newChatWidth = 60;
-		part.viewActionViewItemProvider = (action, options) => action === newChat ? new class extends ActionViewItem { getMinimumWidth() { return newChatWidth; } }(undefined, action, options) : undefined;
+		part.viewActionViewItemProvider = (action, options) =>
+			action === newChat
+				? new (class extends ActionViewItem {
+						getMinimumWidth() {
+							return newChatWidth;
+						}
+					})(undefined, action, options)
+				: undefined;
 		part.setTitleActions('Chat', [newChat, settings], []);
 		container.style.width = '300px';
 		part.setToolbarAvailableWidth(120);
@@ -189,19 +256,27 @@ suite('Auxiliary Bar - Responsive title actions', () => {
 		const restored = actions();
 
 		// New moves into the overflow last, so Settings goes first and comes back after it
-		assert.deepStrictEqual({ before, rebound, unbound, restored }, {
-			before: [newChat.id, 'settings', Separator.ID],
-			rebound: [ToggleMenuAction.ID, Separator.ID],
-			unbound: [newChat.id, 'settings', Separator.ID],
-			restored: [ToggleMenuAction.ID, Separator.ID],
-		});
+		assert.deepStrictEqual(
+			{ before, rebound, unbound, restored },
+			{
+				before: [newChat.id, 'settings', Separator.ID],
+				rebound: [ToggleMenuAction.ID, Separator.ID],
+				unbound: [newChat.id, 'settings', Separator.ID],
+				restored: [ToggleMenuAction.ID, Separator.ID]
+			}
+		);
 	});
 });
 
 suite('Auxiliary Bar - Maximize action', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	interface IState { readonly claim: boolean; readonly maximized: boolean; readonly chatPartEnabled: boolean; readonly chatPartVisible: boolean }
+	interface IState {
+		readonly claim: boolean;
+		readonly maximized: boolean;
+		readonly chatPartEnabled: boolean;
+		readonly chatPartVisible: boolean;
+	}
 
 	const normal: IState = { claim: false, maximized: false, chatPartEnabled: false, chatPartVisible: false };
 
@@ -212,35 +287,43 @@ suite('Auxiliary Bar - Maximize action', () => {
 		AuxiliaryBarMaximizedContext.bindTo(contextKeyService).set(state.maximized);
 		ChatPartEnabledContext.bindTo(contextKeyService).set(state.chatPartEnabled);
 		ChatPartVisibleContext.bindTo(contextKeyService).set(state.chatPartVisible);
-		const item = MenuRegistry.getMenuItems(MenuId.AuxiliaryBarTitle).filter(isIMenuItem).find(i => i.command.id === 'workbench.action.toggleMaximizedAuxiliaryBar');
+		const item = MenuRegistry.getMenuItems(MenuId.AuxiliaryBarTitle)
+			.filter(isIMenuItem)
+			.find(i => i.command.id === 'workbench.action.toggleMaximizedAuxiliaryBar');
 		const enabled = (id: string) => contextKeyService.contextMatchesRules(MenuRegistry.getCommand(id)?.precondition);
 		return {
 			menu: !!item && contextKeyService.contextMatchesRules(item.when),
 			maximize: enabled('workbench.action.maximizeAuxiliaryBar'),
-			toggle: enabled('workbench.action.toggleMaximizedAuxiliaryBar'),
+			toggle: enabled('workbench.action.toggleMaximizedAuxiliaryBar')
 		};
 	}
 
 	test('is offered normally, and when the chat part is only registered but not shown', () => {
-		assert.deepStrictEqual({
-			normal: availability(normal),
-			registeredButHidden: availability({ ...normal, chatPartEnabled: true }),
-		}, {
-			normal: { menu: true, maximize: true, toggle: true },
-			registeredButHidden: { menu: true, maximize: true, toggle: true },
-		});
+		assert.deepStrictEqual(
+			{
+				normal: availability(normal),
+				registeredButHidden: availability({ ...normal, chatPartEnabled: true })
+			},
+			{
+				normal: { menu: true, maximize: true, toggle: true },
+				registeredButHidden: { menu: true, maximize: true, toggle: true }
+			}
+		);
 	});
 
 	test('is not offered while the chat part is shown or the view container does not offer to maximize, except to restore while maximized', () => {
-		assert.deepStrictEqual({
-			chatPartVisible: availability({ ...normal, chatPartEnabled: true, chatPartVisible: true }),
-			claim: availability({ ...normal, claim: true }),
-			restoreWhileMaximized: availability({ ...normal, claim: true, chatPartEnabled: true, chatPartVisible: true, maximized: true }),
-		}, {
-			chatPartVisible: { menu: false, maximize: false, toggle: false },
-			claim: { menu: false, maximize: false, toggle: false },
-			restoreWhileMaximized: { menu: true, maximize: false, toggle: true },
-		});
+		assert.deepStrictEqual(
+			{
+				chatPartVisible: availability({ ...normal, chatPartEnabled: true, chatPartVisible: true }),
+				claim: availability({ ...normal, claim: true }),
+				restoreWhileMaximized: availability({ ...normal, claim: true, chatPartEnabled: true, chatPartVisible: true, maximized: true })
+			},
+			{
+				chatPartVisible: { menu: false, maximize: false, toggle: false },
+				claim: { menu: false, maximize: false, toggle: false },
+				restoreWhileMaximized: { menu: true, maximize: false, toggle: true }
+			}
+		);
 	});
 });
 
@@ -257,15 +340,20 @@ suite('Auxiliary Bar - Auto-hide view container bar', () => {
 
 	function registerContainerWithView() {
 		const id = `test.autoHide.${generateUuid()}`;
-		// eslint-disable-next-line local/code-no-any-casts
-		const container = viewContainersRegistry.registerViewContainer({ id, title: localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) }, ViewContainerLocation.AuxiliaryBar);
+		const container = viewContainersRegistry.registerViewContainer(
+			// eslint-disable-next-line local/code-no-any-casts
+			{ id, title: localize2('test', 'test'), ctorDescriptor: new SyncDescriptor(<any>{}) },
+			ViewContainerLocation.AuxiliaryBar
+		);
 		// eslint-disable-next-line local/code-no-any-casts
 		const views: IViewDescriptor[] = [{ id: `${id}.view`, name: localize2('view', 'view'), ctorDescriptor: new SyncDescriptor(<any>{}) }];
 		viewsRegistry.registerViews(views, container);
-		store.add(toDisposable(() => {
-			viewsRegistry.deregisterViews(views, container);
-			viewContainersRegistry.deregisterViewContainer(container);
-		}));
+		store.add(
+			toDisposable(() => {
+				viewsRegistry.deregisterViews(views, container);
+				viewContainersRegistry.deregisterViewContainer(container);
+			})
+		);
 	}
 
 	function createPartFactory(parts: DisposableStore) {
@@ -289,10 +377,13 @@ suite('Auxiliary Bar - Auto-hide view container bar', () => {
 		registerContainerWithView();
 		const several = ['default', 'top', 'bottom', 'hidden'].map(location => createPart(location, true).compositeBarShown);
 
-		assert.deepStrictEqual({ single, withoutAutoHide, several }, {
-			single: [false, false, false, false],
-			withoutAutoHide: true,
-			several: [true, true, true, false],
-		});
+		assert.deepStrictEqual(
+			{ single, withoutAutoHide, several },
+			{
+				single: [false, false, false, false],
+				withoutAutoHide: true,
+				several: [true, true, true, false]
+			}
+		);
 	});
 });

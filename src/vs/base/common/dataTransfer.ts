@@ -27,7 +27,7 @@ export function createStringDataTransferItem(stringOrPromise: string | Promise<s
 		id,
 		asString: async () => stringOrPromise,
 		asFile: () => undefined,
-		value: typeof stringOrPromise === 'string' ? stringOrPromise : undefined,
+		value: typeof stringOrPromise === 'string' ? stringOrPromise : undefined
 	};
 }
 
@@ -37,7 +37,7 @@ export function createFileDataTransferItem(fileName: string, uri: URI | undefine
 		id,
 		asString: async () => '',
 		asFile: () => file,
-		value: undefined,
+		value: undefined
 	};
 }
 
@@ -72,7 +72,6 @@ export interface IReadonlyVSDataTransfer extends Iterable<readonly [string, IDat
 }
 
 export class VSDataTransfer implements IReadonlyVSDataTransfer {
-
 	private readonly _entries = new Map<string, IDataTransferItem[]>();
 
 	public get size(): number {
@@ -153,9 +152,7 @@ function normalizeMimeType(mimeType: string): string {
 }
 
 export function matchesMimeType(pattern: string, mimeTypes: readonly string[]): boolean {
-	return matchesMimeType_normalized(
-		normalizeMimeType(pattern),
-		mimeTypes.map(normalizeMimeType));
+	return matchesMimeType_normalized(normalizeMimeType(pattern), mimeTypes.map(normalizeMimeType));
 }
 
 function matchesMimeType_normalized(normalizedPattern: string, normalizedMimeTypes: readonly string[]): boolean {
@@ -182,7 +179,6 @@ function matchesMimeType_normalized(normalizedPattern: string, normalizedMimeTyp
 
 	return false;
 }
-
 
 export const UriList = Object.freeze({
 	// http://amundsen.com/hypermedia/urilist/

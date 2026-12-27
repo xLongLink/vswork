@@ -28,7 +28,7 @@ class EmptyMenubarMenuService extends TestMenuService {
 	override createMenu(): IMenu {
 		return {
 			onDidChange: Event.None,
-			dispose: () => { },
+			dispose: () => {},
 			getActions: () => [['', []]]
 		};
 	}
@@ -38,10 +38,10 @@ suite('NativeMenubarControl', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const commandId = 'workbench.action.toggleWindowAlwaysOnTop';
 	const shortcut = new USLayoutResolvedKeybinding([new KeyCodeChord(true, false, false, false, KeyCode.KeyT)], OperatingSystem.Macintosh);
-	const chord = new USLayoutResolvedKeybinding([
-		new KeyCodeChord(true, false, false, false, KeyCode.KeyK),
-		new KeyCodeChord(true, false, false, false, KeyCode.KeyT)
-	], OperatingSystem.Macintosh);
+	const chord = new USLayoutResolvedKeybinding(
+		[new KeyCodeChord(true, false, false, false, KeyCode.KeyK), new KeyCodeChord(true, false, false, false, KeyCode.KeyT)],
+		OperatingSystem.Macintosh
+	);
 
 	for (const { name, binding, expected } of [
 		{ name: 'native shortcut', binding: shortcut, expected: { label: 'Ctrl+T', userSettingsLabel: 'ctrl+t' } },
@@ -52,16 +52,21 @@ suite('NativeMenubarControl', () => {
 			const instantiationService = workbenchInstantiationService(undefined, store);
 			instantiationService.stub(INativeHostService, new TestNativeHostService());
 			instantiationService.stub(IMenuService, new EmptyMenubarMenuService());
-			instantiationService.stub(IUpdateService, new class extends mock<IUpdateService>() {
-				override readonly onStateChange = Event.None;
-				override readonly state = State.Uninitialized;
-			});
-			instantiationService.stub(IPreferencesService, new class extends mock<IPreferencesService>() { });
-			instantiationService.stub(ICommandService, new class extends mock<ICommandService>() { });
-			instantiationService.stub(IKeybindingService, 'lookupKeybinding', (id: string) => id === commandId ? binding : shortcut);
+			instantiationService.stub(
+				IUpdateService,
+				new (class extends mock<IUpdateService>() {
+					override readonly onStateChange = Event.None;
+					override readonly state = State.Uninitialized;
+				})()
+			);
+			instantiationService.stub(IPreferencesService, new (class extends mock<IPreferencesService>() {})());
+			instantiationService.stub(ICommandService, new (class extends mock<ICommandService>() {})());
+			instantiationService.stub(IKeybindingService, 'lookupKeybinding', (id: string) => (id === commandId ? binding : shortcut));
 			const update = new DeferredPromise<IMenubarData>();
 			instantiationService.stub(IMenubarService, {
-				updateMenubar: async (_windowId: number, data: IMenubarData) => { await update.complete(data); }
+				updateMenubar: async (_windowId: number, data: IMenubarData) => {
+					await update.complete(data);
+				}
 			});
 
 			store.add(instantiationService.createInstance(NativeMenubarControl));

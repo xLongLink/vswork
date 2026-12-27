@@ -14,7 +14,6 @@ import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import { MockChatModelFeedbackSurveyService } from './mockChatModelFeedbackSurveyService.js';
 
 suite('ChatModelFeedbackSurveyPromptContribution', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const sessionOne = URI.parse('vscode-chat-editor://session-1');
@@ -27,7 +26,9 @@ suite('ChatModelFeedbackSurveyPromptContribution', () => {
 
 		const widget = {
 			input: { onDidChangeUserSelectedModel: onDidChangeUserSelectedModel.event },
-			get viewModel() { return sessionResource ? { sessionResource } : undefined; },
+			get viewModel() {
+				return sessionResource ? { sessionResource } : undefined;
+			}
 		} as unknown as IChatWidget;
 
 		const surveyService = new MockChatModelFeedbackSurveyService();
@@ -39,7 +40,7 @@ suite('ChatModelFeedbackSurveyPromptContribution', () => {
 		instantiationService.stub(IChatWidgetService, {
 			getAllWidgets: () => [widget],
 			onDidAddWidget: Event.None,
-			onDidRemoveWidget: Event.None,
+			onDidRemoveWidget: Event.None
 		} as unknown as IChatWidgetService);
 		instantiationService.stub(IChatModelFeedbackSurveyService, surveyService);
 		store.add(instantiationService.createInstance(ChatModelFeedbackSurveyPromptContribution));
@@ -47,7 +48,7 @@ suite('ChatModelFeedbackSurveyPromptContribution', () => {
 		return {
 			switches,
 			switchModel: (fromModelId: string, toModelId: string) => onDidChangeUserSelectedModel.fire({ fromModelId, toModelId }),
-			loadSession: (resource: URI | undefined) => sessionResource = resource,
+			loadSession: (resource: URI | undefined) => (sessionResource = resource)
 		};
 	}
 

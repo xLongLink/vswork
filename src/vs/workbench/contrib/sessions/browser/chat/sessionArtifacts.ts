@@ -38,7 +38,17 @@ import { logUnconfiguredSettingExperimentTrigger } from '../../../../../platform
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { ISharedWebContentExtractorService } from '../../../../../platform/webContentExtractor/common/webContentExtractor.js';
-import { chatPillCopyHashHoverLabel, chatPillCopyUrlHoverLabel, chatPillRemoveArtifactHoverLabel, chatPillRemoveReferenceHoverLabel, getChatPillLocationHover, type IChatPillAction, type IChatPillEntry, type IChatPillSection, withChatPillHoverLabel } from '../../../../browser/chatPills.js';
+import {
+	chatPillCopyHashHoverLabel,
+	chatPillCopyUrlHoverLabel,
+	chatPillRemoveArtifactHoverLabel,
+	chatPillRemoveReferenceHoverLabel,
+	getChatPillLocationHover,
+	type IChatPillAction,
+	type IChatPillEntry,
+	type IChatPillSection,
+	withChatPillHoverLabel
+} from '../../../../browser/chatPills.js';
 import { downloadFile } from '../../../../browser/download.js';
 import { FileDownload } from '../../../files/browser/fileImportExport.js';
 import { openChatTurnFile, previewKind } from '../../../chat/browser/widget/chatTurnPills.js';
@@ -52,7 +62,15 @@ import { getGitHubResourcePresentation, GitHubResourceDetailsResolver } from '..
 import { ChatPillHoverCache, createChatPillHover } from '../../../../browser/chatPillHover.js';
 import { IWorkbenchGitHubService } from '../../../../services/github/common/githubService.js';
 import { linkKey } from '../../common/sessionLinks.js';
-import { getChatSessionArtifacts, getSessionArtifactKey, SessionArtifactKind, type IChat, type IGitHubPullRequestRef, type ISessionArtifact, ISession } from '../../../../services/sessions/common/session.js';
+import {
+	getChatSessionArtifacts,
+	getSessionArtifactKey,
+	SessionArtifactKind,
+	type IChat,
+	type IGitHubPullRequestRef,
+	type ISessionArtifact,
+	ISession
+} from '../../../../services/sessions/common/session.js';
 import { ISessionHost } from '../../../../services/sessions/browser/sessionHost.js';
 import { ISessionsService } from '../sessionsService.js';
 import { ArtifactIntegrationPresentation, IArtifactDetailsHost } from './artifactIntegrationPresentation.js';
@@ -72,12 +90,19 @@ export const SESSION_REFERENCES_PILL_ID = 'sessions.chatPills.references';
 
 class CopyFeedbackAction extends Action {
 	private _copyVersion = 0;
-	private readonly _feedback = this._register(new CopyFeedback(copied => {
-		this.label = copied ? localize('sessionChatPills.copied', "Copied") : this._copyLabel;
-		this.class = ThemeIcon.asClassName(copied ? Codicon.check : Codicon.copy);
-	}));
+	private readonly _feedback = this._register(
+		new CopyFeedback(copied => {
+			this.label = copied ? localize('sessionChatPills.copied', 'Copied') : this._copyLabel;
+			this.class = ThemeIcon.asClassName(copied ? Codicon.check : Codicon.copy);
+		})
+	);
 
-	constructor(id: string, private _copyLabel: string, private _copy: () => Promise<void>, private _copyValue: string) {
+	constructor(
+		id: string,
+		private _copyLabel: string,
+		private _copy: () => Promise<void>,
+		private _copyValue: string
+	) {
 		super(id, _copyLabel, ThemeIcon.asClassName(Codicon.copy));
 	}
 
@@ -132,17 +157,17 @@ const artifactIcons: ReadonlyMap<SessionArtifactKind, ThemeIcon> = new Map([
 	[SessionArtifactKind.Issue, Codicon.issues],
 	[SessionArtifactKind.Commit, Codicon.gitCommit],
 	[SessionArtifactKind.Website, Codicon.globe],
-	[SessionArtifactKind.Resource, Codicon.link],
+	[SessionArtifactKind.Resource, Codicon.link]
 ]);
 
 /** Section order and titles, matching the order artifacts are offered in. */
 const sectionOrder: readonly { readonly kind: SessionArtifactKind; readonly title: string }[] = [
-	{ kind: SessionArtifactKind.PullRequest, title: localize('sessionArtifacts.pullRequests', "Pull Requests") },
-	{ kind: SessionArtifactKind.Issue, title: localize('sessionArtifacts.issues', "Issues") },
-	{ kind: SessionArtifactKind.Commit, title: localize('sessionArtifacts.commits', "Commits") },
-	{ kind: SessionArtifactKind.Website, title: localize('sessionArtifacts.websites', "Websites") },
-	{ kind: SessionArtifactKind.File, title: localize('sessionArtifacts.files', "Files") },
-	{ kind: SessionArtifactKind.Resource, title: localize('sessionArtifacts.resources', "Resources") },
+	{ kind: SessionArtifactKind.PullRequest, title: localize('sessionArtifacts.pullRequests', 'Pull Requests') },
+	{ kind: SessionArtifactKind.Issue, title: localize('sessionArtifacts.issues', 'Issues') },
+	{ kind: SessionArtifactKind.Commit, title: localize('sessionArtifacts.commits', 'Commits') },
+	{ kind: SessionArtifactKind.Website, title: localize('sessionArtifacts.websites', 'Websites') },
+	{ kind: SessionArtifactKind.File, title: localize('sessionArtifacts.files', 'Files') },
+	{ kind: SessionArtifactKind.Resource, title: localize('sessionArtifacts.resources', 'Resources') }
 ];
 
 /** What an artifact entry needs from the surrounding surface to be activated. */
@@ -182,18 +207,26 @@ interface ISessionArtifactPresentation extends ISessionArtifact {
 }
 
 function copyArtifactAction(artifact: ISessionArtifact, actions: ISessionArtifactActions, id: string, label: string, text: string): IChatPillAction {
-	return actions.createCopyAction?.(artifact.id, id, label, text) ?? toAction({
-		id,
-		label,
-		class: ThemeIcon.asClassName(Codicon.copy),
-		run: () => actions.copy(text),
-	});
+	return (
+		actions.createCopyAction?.(artifact.id, id, label, text) ??
+		toAction({
+			id,
+			label,
+			class: ThemeIcon.asClassName(Codicon.copy),
+			run: () => actions.copy(text)
+		})
+	);
 }
 
 /** Whether the entry is a GitHub pull request recorded as an artifact, which the GitHub pull request integration presents. */
 function isGitHubPullRequestArtifact(artifact: ISessionArtifact): boolean {
-	return artifact.isArtifact && artifact.kind === SessionArtifactKind.PullRequest && artifact.isGitHub !== false
-		&& !!artifact.link && !!parseGitHubPullRequestUrl(artifact.link.toString(true));
+	return (
+		artifact.isArtifact &&
+		artifact.kind === SessionArtifactKind.PullRequest &&
+		artifact.isGitHub !== false &&
+		!!artifact.link &&
+		!!parseGitHubPullRequestUrl(artifact.link.toString(true))
+	);
 }
 
 function artifactValueKey(artifact: ISessionArtifact): string {
@@ -232,20 +265,20 @@ export function sessionArtifactLocationText(uri: URI, labelService: Pick<ILabelS
 export function sessionArtifactLocation(location: string, label: string): Pick<IChatPillEntry, 'ariaDescription' | 'ariaLabel' | 'hover' | 'tooltip'> {
 	return {
 		ariaDescription: location === label ? undefined : location,
-		ariaLabel: localize('sessionArtifacts.open', "Open {0}", label),
+		ariaLabel: localize('sessionArtifacts.open', 'Open {0}', label),
 		hover: getChatPillLocationHover(location),
-		tooltip: location,
+		tooltip: location
 	};
 }
 
 /** Downloads ask where to save, so the label ends with an ellipsis. */
-const downloadLabel = localize('sessionArtifacts.download', "Download...");
+const downloadLabel = localize('sessionArtifacts.download', 'Download...');
 
 const revealInOSLabel = isWindows
-	? localize('sessionArtifacts.revealInWindows', "Reveal in File Explorer")
+	? localize('sessionArtifacts.revealInWindows', 'Reveal in File Explorer')
 	: isMacintosh
-		? localize('sessionArtifacts.revealInMac', "Reveal in Finder")
-		: localize('sessionArtifacts.openContainer', "Open Containing Folder");
+		? localize('sessionArtifacts.revealInMac', 'Reveal in Finder')
+		: localize('sessionArtifacts.openContainer', 'Open Containing Folder');
 
 /**
  * The file on this device an artifact points at, if any. The local agent host
@@ -274,7 +307,7 @@ function getFileLocationAction(uri: URI, name: string, actions: ISessionArtifact
 			id: 'sessions.artifacts.revealInOS',
 			label: revealInOSLabel,
 			class: ThemeIcon.asClassName(Codicon.folderOpened),
-			run: () => revealInOS(localUri),
+			run: () => revealInOS(localUri)
 		});
 	}
 	const downloadResource = actions.downloadResource;
@@ -283,7 +316,7 @@ function getFileLocationAction(uri: URI, name: string, actions: ISessionArtifact
 			id: 'sessions.artifacts.download',
 			label: downloadLabel,
 			class: ThemeIcon.asClassName(Codicon.cloudDownload),
-			run: () => downloadResource(uri, name),
+			run: () => downloadResource(uri, name)
 		});
 	}
 	return undefined;
@@ -335,14 +368,17 @@ function withRemoveAction(artifact: ISessionArtifactPresentation, entry: IChatPi
 	}
 	return {
 		...entry,
-		promotedAction: withChatPillHoverLabel(toAction({
-			id: 'sessions.artifacts.remove',
-			label: artifact.isArtifact
-				? localize('sessionArtifacts.removeArtifact', "Remove \"{0}\" Artifact", artifact.label)
-				: localize('sessionArtifacts.removeReference', "Remove \"{0}\" Reference", artifact.label),
-			class: ThemeIcon.asClassName(Codicon.close),
-			run: () => remove(artifact.id, artifact.label),
-		}), artifact.isArtifact ? chatPillRemoveArtifactHoverLabel : chatPillRemoveReferenceHoverLabel),
+		promotedAction: withChatPillHoverLabel(
+			toAction({
+				id: 'sessions.artifacts.remove',
+				label: artifact.isArtifact
+					? localize('sessionArtifacts.removeArtifact', 'Remove "{0}" Artifact', artifact.label)
+					: localize('sessionArtifacts.removeReference', 'Remove "{0}" Reference', artifact.label),
+				class: ThemeIcon.asClassName(Codicon.close),
+				run: () => remove(artifact.id, artifact.label)
+			}),
+			artifact.isArtifact ? chatPillRemoveArtifactHoverLabel : chatPillRemoveReferenceHoverLabel
+		)
 	};
 }
 
@@ -353,15 +389,26 @@ function openArtifact(artifact: ISessionArtifactPresentation, actions: ISessionA
 
 /** The row action opening a pull request's changes, shared by the pull requests pill and recorded pull request rows. */
 export function createOpenPullRequestChangesAction(run: () => unknown): IChatPillAction {
-	return withChatPillHoverLabel(toAction({
-		id: 'sessionChatPills.openPullRequestChanges',
-		label: localize('sessionChatPills.openPullRequestChanges', "Open Pull Request Changes"),
-		class: ThemeIcon.asClassName(Codicon.diffMultiple),
-		run,
-	}), localize('sessionChatPills.openChanges', "Open Changes"));
+	return withChatPillHoverLabel(
+		toAction({
+			id: 'sessionChatPills.openPullRequestChanges',
+			label: localize('sessionChatPills.openPullRequestChanges', 'Open Pull Request Changes'),
+			class: ThemeIcon.asClassName(Codicon.diffMultiple),
+			run
+		}),
+		localize('sessionChatPills.openChanges', 'Open Changes')
+	);
 }
 
-function toEntry(artifact: ISessionArtifact, actions: ISessionArtifactActions, labelService: Pick<ILabelService, 'getUriLabel'>, commit?: GitHubCommit, gitHubResolver?: GitHubResourceDetailsResolver, reader?: IReader, commitHoverCache?: ChatPillHoverCache): IChatPillEntry | undefined {
+function toEntry(
+	artifact: ISessionArtifact,
+	actions: ISessionArtifactActions,
+	labelService: Pick<ILabelService, 'getUriLabel'>,
+	commit?: GitHubCommit,
+	gitHubResolver?: GitHubResourceDetailsResolver,
+	reader?: IReader,
+	commitHoverCache?: ChatPillHoverCache
+): IChatPillEntry | undefined {
 	if (artifact.kind === SessionArtifactKind.File) {
 		if (!artifact.uri) {
 			return undefined;
@@ -372,21 +419,30 @@ function toEntry(artifact: ISessionArtifact, actions: ISessionArtifactActions, l
 		const relativePath = labelService.getUriLabel(uri, { relative: true, noPrefix: true });
 		const locationAction = getFileLocationAction(uri, label, actions);
 		const videoMimeType = getVideoMimeType(uri);
-		return withRemoveAction(artifact, {
-			id: artifact.id,
-			label,
-			resource: uri,
-			...(videoMimeType ? { videoPreview: { resource: uri, mimeType: videoMimeType } } : {}),
-			toolbarActions: [...(locationAction ? [locationAction] : []), copyArtifactAction(artifact, actions, 'sessions.artifacts.copyFilePath', localize('sessionArtifacts.copyFilePath', "Copy Path"), fullPath)],
-			hoverActions: [toAction({
-				id: 'sessions.artifacts.copyFileRelativePath',
-				label: localize('sessionArtifacts.copyFileRelativePath', "Copy Relative Path"),
-				class: ThemeIcon.asClassName(Codicon.copy),
-				run: () => actions.copy(relativePath),
-			})],
-			...sessionArtifactLocation(sessionArtifactLocationText(uri, labelService), label),
-			open: () => openArtifact(artifact, actions, () => actions.openResource(uri)),
-		}, actions);
+		return withRemoveAction(
+			artifact,
+			{
+				id: artifact.id,
+				label,
+				resource: uri,
+				...(videoMimeType ? { videoPreview: { resource: uri, mimeType: videoMimeType } } : {}),
+				toolbarActions: [
+					...(locationAction ? [locationAction] : []),
+					copyArtifactAction(artifact, actions, 'sessions.artifacts.copyFilePath', localize('sessionArtifacts.copyFilePath', 'Copy Path'), fullPath)
+				],
+				hoverActions: [
+					toAction({
+						id: 'sessions.artifacts.copyFileRelativePath',
+						label: localize('sessionArtifacts.copyFileRelativePath', 'Copy Relative Path'),
+						class: ThemeIcon.asClassName(Codicon.copy),
+						run: () => actions.copy(relativePath)
+					})
+				],
+				...sessionArtifactLocation(sessionArtifactLocationText(uri, labelService), label),
+				open: () => openArtifact(artifact, actions, () => actions.openResource(uri))
+			},
+			actions
+		);
 	}
 
 	const icon = artifactIcons.get(artifact.kind) ?? Codicon.archive;
@@ -397,33 +453,59 @@ function toEntry(artifact: ISessionArtifact, actions: ISessionArtifactActions, l
 		const link = artifact.link;
 		const target = parseGitHubCommitTarget(link);
 		const label = commit?.message.split(/\r?\n/, 1)[0] || artifact.label;
-		const createHover = target && commit ? (density: 'default' | 'compact') => createCommitResourceHover({
-			owner: target.owner,
-			repo: target.repo,
-			repositoryHref: `https://github.com/${target.owner}/${target.repo}`,
-			referenceHref: link.toString(true),
-			commit,
-			density,
-			onDidClickRepository: () => actions.openExternal(URI.parse(`https://github.com/${target.owner}/${target.repo}`)),
-			onDidClickReference: () => openArtifact(artifact, actions, () => actions.openExternal(link)),
-		}) : undefined;
-		const entry = withRemoveAction(artifact, {
-			id: artifact.id,
-			label,
-			icon,
-			toolbarActions: [withChatPillHoverLabel(copyArtifactAction(artifact, actions, 'sessions.artifacts.copyCommitUrl', localize('sessionArtifacts.copyCommitUrl', "Copy Commit URL"), link.toString(true)), chatPillCopyUrlHoverLabel)],
-			...((artifact.commitHash || commit?.sha) ? {
-				hoverActions: [withChatPillHoverLabel(toAction({
-					id: 'sessions.artifacts.copyCommitHash',
-					label: localize('sessionArtifacts.copyCommitHash', "Copy Commit Hash"),
-					class: ThemeIcon.asClassName(Codicon.copy),
-					run: () => actions.copy(artifact.commitHash ?? commit!.sha),
-				}), chatPillCopyHashHoverLabel)],
-			} : {}),
-			...sessionArtifactLocation(sessionArtifactLocationText(link, labelService), label),
-			...(createHover && !commitHoverCache ? createChatPillHover({ fallback: label, createContent: createHover }) : {}),
-			open: () => openArtifact(artifact, actions, () => actions.openExternal(link)),
-		}, actions);
+		const createHover =
+			target && commit
+				? (density: 'default' | 'compact') =>
+						createCommitResourceHover({
+							owner: target.owner,
+							repo: target.repo,
+							repositoryHref: `https://github.com/${target.owner}/${target.repo}`,
+							referenceHref: link.toString(true),
+							commit,
+							density,
+							onDidClickRepository: () => actions.openExternal(URI.parse(`https://github.com/${target.owner}/${target.repo}`)),
+							onDidClickReference: () => openArtifact(artifact, actions, () => actions.openExternal(link))
+						})
+				: undefined;
+		const entry = withRemoveAction(
+			artifact,
+			{
+				id: artifact.id,
+				label,
+				icon,
+				toolbarActions: [
+					withChatPillHoverLabel(
+						copyArtifactAction(
+							artifact,
+							actions,
+							'sessions.artifacts.copyCommitUrl',
+							localize('sessionArtifacts.copyCommitUrl', 'Copy Commit URL'),
+							link.toString(true)
+						),
+						chatPillCopyUrlHoverLabel
+					)
+				],
+				...(artifact.commitHash || commit?.sha
+					? {
+							hoverActions: [
+								withChatPillHoverLabel(
+									toAction({
+										id: 'sessions.artifacts.copyCommitHash',
+										label: localize('sessionArtifacts.copyCommitHash', 'Copy Commit Hash'),
+										class: ThemeIcon.asClassName(Codicon.copy),
+										run: () => actions.copy(artifact.commitHash ?? commit!.sha)
+									}),
+									chatPillCopyHashHoverLabel
+								)
+							]
+						}
+					: {}),
+				...sessionArtifactLocation(sessionArtifactLocationText(link, labelService), label),
+				...(createHover && !commitHoverCache ? createChatPillHover({ fallback: label, createContent: createHover }) : {}),
+				open: () => openArtifact(artifact, actions, () => actions.openExternal(link))
+			},
+			actions
+		);
 		return commitHoverCache ? { ...entry, ...commitHoverCache.get(artifact.id, entry, createHover, target ? 'preview' : 'content') } : entry;
 	}
 
@@ -433,46 +515,72 @@ function toEntry(artifact: ISessionArtifact, actions: ISessionArtifactActions, l
 		}
 		const uri = artifact.uri;
 		const locationAction = getFileLocationAction(uri, basename(uri) || artifact.label, actions);
-		return withRemoveAction(artifact, {
-			id: artifact.id,
-			label: artifact.label,
-			icon,
-			toolbarActions: [...(locationAction ? [locationAction] : []), withChatPillHoverLabel(copyArtifactAction(artifact, actions, 'sessions.artifacts.copyResourceUri', localize('sessionArtifacts.copyResourceUri', "Copy URI"), uri.toString(true)), chatPillCopyUrlHoverLabel)],
-			...sessionArtifactLocation(sessionArtifactLocationText(uri, labelService), artifact.label),
-			open: () => openArtifact(artifact, actions, () => actions.openResource(uri)),
-		}, actions);
+		return withRemoveAction(
+			artifact,
+			{
+				id: artifact.id,
+				label: artifact.label,
+				icon,
+				toolbarActions: [
+					...(locationAction ? [locationAction] : []),
+					withChatPillHoverLabel(
+						copyArtifactAction(
+							artifact,
+							actions,
+							'sessions.artifacts.copyResourceUri',
+							localize('sessionArtifacts.copyResourceUri', 'Copy URI'),
+							uri.toString(true)
+						),
+						chatPillCopyUrlHoverLabel
+					)
+				],
+				...sessionArtifactLocation(sessionArtifactLocationText(uri, labelService), artifact.label),
+				open: () => openArtifact(artifact, actions, () => actions.openResource(uri))
+			},
+			actions
+		);
 	}
 
 	if (!artifact.link) {
 		return undefined;
 	}
 	const link = artifact.link;
-	const copyLinkLabel = artifact.kind === SessionArtifactKind.PullRequest
-		? localize('sessionArtifacts.copyPullRequestLink', "Copy Pull Request Link")
-		: artifact.kind === SessionArtifactKind.Issue
-			? localize('sessionArtifacts.copyIssueLink', "Copy Issue Link")
-			: artifact.kind === SessionArtifactKind.Website
-				? localize('sessionArtifacts.copyWebsiteUrl', "Copy Website URL")
-				: undefined;
-	const copyLinkAction = copyLinkLabel
-		? [withChatPillHoverLabel(copyArtifactAction(artifact, actions, 'sessions.artifacts.copyLink', copyLinkLabel, link.toString(true)), chatPillCopyUrlHoverLabel)]
-		: [];
-	const gitHubKind = artifact.isGitHub === true
-		? artifact.kind === SessionArtifactKind.PullRequest
-			? 'pullRequest'
+	const copyLinkLabel =
+		artifact.kind === SessionArtifactKind.PullRequest
+			? localize('sessionArtifacts.copyPullRequestLink', 'Copy Pull Request Link')
 			: artifact.kind === SessionArtifactKind.Issue
-				? 'issue'
-				: undefined
-		: undefined;
-	const gitHubDetails = gitHubKind && gitHubResolver ? gitHubResolver.resolveReference(artifact, {
-		kind: gitHubKind,
-		resource: link,
-		fallbackLabel: artifact.label,
-		enrich: !artifact.isArtifact,
-		onDidClickRepository: actions.openExternal,
-		onDidClickReference: () => openArtifact(artifact, actions, () => actions.openExternal(link)),
-		onDidClickBranch: actions.copy,
-	}) : undefined;
+				? localize('sessionArtifacts.copyIssueLink', 'Copy Issue Link')
+				: artifact.kind === SessionArtifactKind.Website
+					? localize('sessionArtifacts.copyWebsiteUrl', 'Copy Website URL')
+					: undefined;
+	const copyLinkAction = copyLinkLabel
+		? [
+				withChatPillHoverLabel(
+					copyArtifactAction(artifact, actions, 'sessions.artifacts.copyLink', copyLinkLabel, link.toString(true)),
+					chatPillCopyUrlHoverLabel
+				)
+			]
+		: [];
+	const gitHubKind =
+		artifact.isGitHub === true
+			? artifact.kind === SessionArtifactKind.PullRequest
+				? 'pullRequest'
+				: artifact.kind === SessionArtifactKind.Issue
+					? 'issue'
+					: undefined
+			: undefined;
+	const gitHubDetails =
+		gitHubKind && gitHubResolver
+			? gitHubResolver.resolveReference(artifact, {
+					kind: gitHubKind,
+					resource: link,
+					fallbackLabel: artifact.label,
+					enrich: !artifact.isArtifact,
+					onDidClickRepository: actions.openExternal,
+					onDidClickReference: () => openArtifact(artifact, actions, () => actions.openExternal(link)),
+					onDidClickBranch: actions.copy
+				})
+			: undefined;
 	const gitHubPresentation = gitHubDetails
 		? gitHubDetails.presentation.read(reader)
 		: gitHubKind
@@ -483,25 +591,33 @@ function toEntry(artifact: ISessionArtifact, actions: ISessionArtifactActions, l
 	const location = sessionArtifactLocationText(link, labelService);
 	const pullRequest = artifact.kind === SessionArtifactKind.PullRequest ? parseGitHubArtifactLink(artifact) : undefined;
 	const pullRequestChangesAction = pullRequest
-		? [createOpenPullRequestChangesAction(() => actions.openPullRequestChanges({
-			...pullRequest,
-			uri: link,
-			...(artifact.label ? { title: artifact.label } : {}),
-			recordedReferenceId: artifact.id,
-		}))]
+		? [
+				createOpenPullRequestChangesAction(() =>
+					actions.openPullRequestChanges({
+						...pullRequest,
+						uri: link,
+						...(artifact.label ? { title: artifact.label } : {}),
+						recordedReferenceId: artifact.id
+					})
+				)
+			]
 		: [];
-	return withRemoveAction(artifact, {
-		id: artifact.id,
-		label: displayLabel,
-		icon,
-		toolbarActions: [...pullRequestChangesAction, ...copyLinkAction],
-		...sessionArtifactLocation(location, displayLabel),
-		...gitHubPresentation,
-		...gitHubHover,
-		...(gitHubDetails ? { prefetch: gitHubDetails.prefetch } : {}),
-		...(gitHubDetails && !gitHubHover ? { ariaDescription: location === displayLabel ? undefined : location } : {}),
-		open: () => openArtifact(artifact, actions, () => actions.openExternal(link)),
-	}, actions);
+	return withRemoveAction(
+		artifact,
+		{
+			id: artifact.id,
+			label: displayLabel,
+			icon,
+			toolbarActions: [...pullRequestChangesAction, ...copyLinkAction],
+			...sessionArtifactLocation(location, displayLabel),
+			...gitHubPresentation,
+			...gitHubHover,
+			...(gitHubDetails ? { prefetch: gitHubDetails.prefetch } : {}),
+			...(gitHubDetails && !gitHubHover ? { ariaDescription: location === displayLabel ? undefined : location } : {}),
+			open: () => openArtifact(artifact, actions, () => actions.openExternal(link))
+		},
+		actions
+	);
 }
 
 /**
@@ -512,12 +628,20 @@ function toEntry(artifact: ISessionArtifact, actions: ISessionArtifactActions, l
  * left out, so the same page is offered once across the pills, unless an
  * integration presents them.
  */
-export function buildSessionArtifactSections(artifacts: readonly ISessionArtifactPresentation[], actions: ISessionArtifactActions, labelService: Pick<ILabelService, 'getUriLabel'>, imageCarouselEnabled: boolean, browserUrls: ReadonlySet<string>, commits: ReadonlyMap<string, GitHubCommit> = new Map(), gitHubResolver?: GitHubResourceDetailsResolver, reader?: IReader, commitHoverCache?: ChatPillHoverCache): readonly IChatPillSection[] {
+export function buildSessionArtifactSections(
+	artifacts: readonly ISessionArtifactPresentation[],
+	actions: ISessionArtifactActions,
+	labelService: Pick<ILabelService, 'getUriLabel'>,
+	imageCarouselEnabled: boolean,
+	browserUrls: ReadonlySet<string>,
+	commits: ReadonlyMap<string, GitHubCommit> = new Map(),
+	gitHubResolver?: GitHubResourceDetailsResolver,
+	reader?: IReader,
+	commitHoverCache?: ChatPillHoverCache
+): readonly IChatPillSection[] {
 	const entriesByKind = new Map<SessionArtifactKind, IChatPillEntry[]>();
 	const images: ISessionArtifactImage[] = [];
-	const generatedImages = new Map(artifacts.flatMap(artifact => artifact.generatedImageMimeType
-		? [[artifactValueKey(artifact), artifact] as const]
-		: []));
+	const generatedImages = new Map(artifacts.flatMap(artifact => (artifact.generatedImageMimeType ? [[artifactValueKey(artifact), artifact] as const] : [])));
 	const seen = new Set<string>();
 	const browserKeys = new Set<string>();
 	for (const url of browserUrls) {
@@ -560,38 +684,54 @@ export function buildSessionArtifactSections(artifacts: readonly ISessionArtifac
 				const relativePath = labelService.getUriLabel(uri, { relative: true, noPrefix: true });
 				// Images on this device are revealed like other files; anywhere else they download, including web and generated images.
 				const localImageAction = toLocalFileUri(uri) ? getFileLocationAction(uri, label, actions) : undefined;
-				const entry = withRemoveAction(artifact, {
-					id: artifact.id,
-					label,
-					resource: uri,
-					toolbarActions: [localImageAction ?? toAction({
-						id: 'sessions.artifacts.downloadImage',
-						label: downloadLabel,
-						class: ThemeIcon.asClassName(Codicon.cloudDownload),
-						run: () => actions.downloadImage(uri, label),
-					}), copyArtifactAction(artifact, actions, 'sessions.artifacts.copyFilePath', localize('sessionArtifacts.copyFilePath', "Copy Path"), fullPath)],
-					hoverActions: [toAction({
-						id: 'sessions.artifacts.copyFileRelativePath',
-						label: localize('sessionArtifacts.copyFileRelativePath', "Copy Relative Path"),
-						class: ThemeIcon.asClassName(Codicon.copy),
-						run: () => actions.copy(relativePath),
-					})],
-					imagePreview: { resource: uri, mimeType },
-					...sessionArtifactLocation(sessionArtifactLocationText(uri, labelService), label),
-					...(imageCarouselEnabled
-						? {
-							ariaLabel: localize('sessionArtifacts.openImage', "Open {0} in Images Preview", label),
-							open: () => openArtifact(artifact, actions, () => actions.openImages(images, index)),
-						}
-						: { open: () => openArtifact(artifact, actions, () => actions.openResource(uri)) }),
-				}, actions);
+				const entry = withRemoveAction(
+					artifact,
+					{
+						id: artifact.id,
+						label,
+						resource: uri,
+						toolbarActions: [
+							localImageAction ??
+								toAction({
+									id: 'sessions.artifacts.downloadImage',
+									label: downloadLabel,
+									class: ThemeIcon.asClassName(Codicon.cloudDownload),
+									run: () => actions.downloadImage(uri, label)
+								}),
+							copyArtifactAction(
+								artifact,
+								actions,
+								'sessions.artifacts.copyFilePath',
+								localize('sessionArtifacts.copyFilePath', 'Copy Path'),
+								fullPath
+							)
+						],
+						hoverActions: [
+							toAction({
+								id: 'sessions.artifacts.copyFileRelativePath',
+								label: localize('sessionArtifacts.copyFileRelativePath', 'Copy Relative Path'),
+								class: ThemeIcon.asClassName(Codicon.copy),
+								run: () => actions.copy(relativePath)
+							})
+						],
+						imagePreview: { resource: uri, mimeType },
+						...sessionArtifactLocation(sessionArtifactLocationText(uri, labelService), label),
+						...(imageCarouselEnabled
+							? {
+									ariaLabel: localize('sessionArtifacts.openImage', 'Open {0} in Images Preview', label),
+									open: () => openArtifact(artifact, actions, () => actions.openImages(images, index))
+								}
+							: { open: () => openArtifact(artifact, actions, () => actions.openResource(uri)) })
+					},
+					actions
+				);
 				(generatedImages.has(artifactValueKey(artifact)) ? generatedEntries : imageEntries).push(entry);
 			}
 			if (generatedEntries.length) {
-				sections.push({ title: localize('sessionArtifacts.generatedImages', "Generated Images"), entries: generatedEntries });
+				sections.push({ title: localize('sessionArtifacts.generatedImages', 'Generated Images'), entries: generatedEntries });
 			}
 			if (imageEntries.length) {
-				sections.push({ title: localize('sessionArtifacts.images', "Images"), entries: imageEntries });
+				sections.push({ title: localize('sessionArtifacts.images', 'Images'), entries: imageEntries });
 			}
 		}
 		const entries = entriesByKind.get(kind);
@@ -609,12 +749,11 @@ interface ISessionGitHubCommitEntry {
 }
 
 class SessionGitHubCommitResolver extends Disposable {
-
 	private readonly _entries = new Map<string, ISessionGitHubCommitEntry>();
 
 	constructor(
 		private readonly _gitHubService: ISessionsGitHubService,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		super();
 	}
@@ -626,27 +765,30 @@ class SessionGitHubCommitResolver extends Disposable {
 			entry = {
 				target,
 				value: observableValue<GitHubCommit | undefined>(this, undefined),
-				store: undefined,
+				store: undefined
 			};
 			this._entries.set(key, entry);
 		}
 		if (!entry.store) {
 			const currentEntry = entry;
-			const store = entry.store = new DisposableStore();
+			const store = (entry.store = new DisposableStore());
 			const token = cancelOnDispose(store);
-			void this._gitHubService.getCommit(target.owner, target.repo, target.sha, token).then(commit => {
-				if (!store.isDisposed) {
-					currentEntry.value.set(commit, undefined);
-				}
-			}, error => {
-				if (!token.isCancellationRequested) {
-					this._logService.warn('[SessionGitHubCommitResolver] Failed to resolve GitHub commit', error);
-					store.dispose();
-					if (currentEntry.store === store) {
-						currentEntry.store = undefined;
+			void this._gitHubService.getCommit(target.owner, target.repo, target.sha, token).then(
+				commit => {
+					if (!store.isDisposed) {
+						currentEntry.value.set(commit, undefined);
+					}
+				},
+				error => {
+					if (!token.isCancellationRequested) {
+						this._logService.warn('[SessionGitHubCommitResolver] Failed to resolve GitHub commit', error);
+						store.dispose();
+						if (currentEntry.store === store) {
+							currentEntry.store = undefined;
+						}
 					}
 				}
-			});
+			);
 		}
 		return entry.value;
 	}
@@ -718,7 +860,7 @@ export class SessionArtifacts extends Disposable {
 		@ISharedWebContentExtractorService private readonly _webContentExtractorService: ISharedWebContentExtractorService,
 		@ICommandService private readonly _commandService: ICommandService,
 		@ISessionsService private readonly _sessionsService: ISessionsService,
-		@ISessionHost private readonly _sessionHost: ISessionHost,
+		@ISessionHost private readonly _sessionHost: ISessionHost
 	) {
 		super();
 
@@ -727,100 +869,130 @@ export class SessionArtifacts extends Disposable {
 		const gitHubResolver = this._register(new GitHubResourceDetailsResolver(workbenchGitHubService, logService));
 		// The session publishes every chat's records; this surface shows only the focused chat's, like the GitHub pills.
 		const chatArtifacts = derived(this, reader => getChatSessionArtifacts(session.read(reader), chat.read(reader), reader));
-		this._artifactIds = derived(this, reader => new Set(chatArtifacts.read(reader).filter(artifact => artifact.isArtifact).map(artifact => artifact.id)));
+		this._artifactIds = derived(
+			this,
+			reader =>
+				new Set(
+					chatArtifacts
+						.read(reader)
+						.filter(artifact => artifact.isArtifact)
+						.map(artifact => artifact.id)
+				)
+		);
 		let copyActionOwner: string | undefined;
-		this._register(autorun(reader => {
-			const current = session.read(reader);
-			const artifacts = chatArtifacts.read(reader);
-			const currentCopyActionOwner = current
-				? JSON.stringify([current.providerId, current.sessionId, (chat.read(reader)?.resource ?? current.resource).toString()])
-				: undefined;
-			if (currentCopyActionOwner !== copyActionOwner) {
-				this._copyActions.clearAndDisposeAll();
-				copyActionOwner = currentCopyActionOwner;
-			}
-			const artifactIds = new Set(artifacts.map(artifact => artifact.id));
-			for (const id of this._copyActions.keys()) {
-				if (!artifactIds.has(id)) {
-					this._copyActions.deleteAndDispose(id);
+		this._register(
+			autorun(reader => {
+				const current = session.read(reader);
+				const artifacts = chatArtifacts.read(reader);
+				const currentCopyActionOwner = current
+					? JSON.stringify([current.providerId, current.sessionId, (chat.read(reader)?.resource ?? current.resource).toString()])
+					: undefined;
+				if (currentCopyActionOwner !== copyActionOwner) {
+					this._copyActions.clearAndDisposeAll();
+					copyActionOwner = currentCopyActionOwner;
 				}
-			}
-			commitHoverCache.retain(new Set(artifacts.filter(artifact => artifact.kind === SessionArtifactKind.Commit).map(artifact => artifact.id)), current?.sessionId);
-			gitHubResolver.retain(artifacts.flatMap(artifact =>
-				!artifact.isArtifact && artifact.isGitHub === true && artifact.link ? [{ identity: artifact, resource: artifact.link }] : []), current && !current.loading.read(reader) ? current.sessionId : undefined);
-			const commitTargets = artifacts
-				.flatMap(artifact => artifact.kind === SessionArtifactKind.Commit && artifact.link ? [parseGitHubCommitTarget(artifact.link)] : [])
-				.filter(isDefined);
-			if (commitTargets.length === 0) {
-				commitResolver.retain([]);
-				return;
-			}
-			commitResolver.retain(commitTargets);
-		}));
+				const artifactIds = new Set(artifacts.map(artifact => artifact.id));
+				for (const id of this._copyActions.keys()) {
+					if (!artifactIds.has(id)) {
+						this._copyActions.deleteAndDispose(id);
+					}
+				}
+				commitHoverCache.retain(
+					new Set(artifacts.filter(artifact => artifact.kind === SessionArtifactKind.Commit).map(artifact => artifact.id)),
+					current?.sessionId
+				);
+				gitHubResolver.retain(
+					artifacts.flatMap(artifact =>
+						!artifact.isArtifact && artifact.isGitHub === true && artifact.link ? [{ identity: artifact, resource: artifact.link }] : []
+					),
+					current && !current.loading.read(reader) ? current.sessionId : undefined
+				);
+				const commitTargets = artifacts
+					.flatMap(artifact => (artifact.kind === SessionArtifactKind.Commit && artifact.link ? [parseGitHubCommitTarget(artifact.link)] : []))
+					.filter(isDefined);
+				if (commitTargets.length === 0) {
+					commitResolver.retain([]);
+					return;
+				}
+				commitResolver.retain(commitTargets);
+			})
+		);
 
 		const lifetimes = this._register(new DisposableMap<string, DisposableStore>());
 		const presentations = this.presentations;
 		const sessionChanges = observableSignalFromEvent(this, this._sessionsManagementService.onDidChangeSessions);
 		const integrationsEnabled = observableConfigValue(ArtifactIntegrationsSettingId, false, this._configurationService);
 		let owner: ISession | undefined;
-		this._register(autorun(reader => {
-			const current = session.read(reader);
-			if (current !== owner) {
-				lifetimes.clearAndDisposeAll();
-				presentations.set(new Map(), undefined);
-				owner = current;
-			}
-			const artifacts = chatArtifacts.read(reader);
-			const ids = new Set(artifacts.map(artifact => artifact.id));
-			for (const id of lifetimes.keys()) {
-				if (!ids.has(id)) {
-					lifetimes.deleteAndDispose(id);
-					const next = new Map(presentations.read(undefined));
-					next.delete(id);
-					presentations.set(next, undefined);
+		this._register(
+			autorun(reader => {
+				const current = session.read(reader);
+				if (current !== owner) {
+					lifetimes.clearAndDisposeAll();
+					presentations.set(new Map(), undefined);
+					owner = current;
 				}
-			}
-			if (!current) {
-				return;
-			}
-			const supportsIntegrations = current.capabilities.read(reader).supportsArtifactIntegrations === true;
-			if (supportsIntegrations && artifacts.some(isGitHubPullRequestArtifact)) {
-				// Logged in every arm, where the setting decides whether the pull request gets live state, actions and Autopilot.
-				logUnconfiguredSettingExperimentTrigger(this._telemetryService, this._configurationService, ArtifactIntegrationsSettingId);
-			}
-			if (!integrationsEnabled.read(reader) || !supportsIntegrations) {
-				lifetimes.clearAndDisposeAll();
-				presentations.set(new Map(), undefined);
-				return;
-			}
-			sessionChanges.read(reader);
-			for (const artifact of artifacts) {
-				if (lifetimes.has(artifact.id) || (!artifact.link && !artifact.uri)) {
-					continue;
+				const artifacts = chatArtifacts.read(reader);
+				const ids = new Set(artifacts.map(artifact => artifact.id));
+				for (const id of lifetimes.keys()) {
+					if (!ids.has(id)) {
+						lifetimes.deleteAndDispose(id);
+						const next = new Map(presentations.read(undefined));
+						next.delete(id);
+						presentations.set(next, undefined);
+					}
 				}
-				const lifetime = new DisposableStore();
-				lifetimes.set(artifact.id, lifetime);
-				void this._sessionsManagementService.acquireArtifactIntegration(current, artifact.id).then(reference => {
-					if (!reference) {
-						return;
+				if (!current) {
+					return;
+				}
+				const supportsIntegrations = current.capabilities.read(reader).supportsArtifactIntegrations === true;
+				if (supportsIntegrations && artifacts.some(isGitHubPullRequestArtifact)) {
+					// Logged in every arm, where the setting decides whether the pull request gets live state, actions and Autopilot.
+					logUnconfiguredSettingExperimentTrigger(this._telemetryService, this._configurationService, ArtifactIntegrationsSettingId);
+				}
+				if (!integrationsEnabled.read(reader) || !supportsIntegrations) {
+					lifetimes.clearAndDisposeAll();
+					presentations.set(new Map(), undefined);
+					return;
+				}
+				sessionChanges.read(reader);
+				for (const artifact of artifacts) {
+					if (lifetimes.has(artifact.id) || (!artifact.link && !artifact.uri)) {
+						continue;
 					}
-					lifetime.add(reference);
-					if (lifetime.isDisposed) {
-						return;
-					}
-					const presentation = lifetime.add(this._instantiationService.createInstance(ArtifactIntegrationPresentation, reference.object, reader => {
-						const invokingChat = chat.read(reader);
-						return session.read(reader) === current ? invokingChat?.resource.toString() : undefined;
-					}, detailsHost));
-					presentations.set(new Map(presentations.read(undefined)).set(artifact.id, presentation), undefined);
-				}).catch(error => {
-					if (!lifetime.isDisposed) {
-						logService.error('[ArtifactIntegrations] Could not acquire artifact presentation', error);
-						lifetimes.deleteAndDispose(artifact.id);
-					}
-				});
-			}
-		}));
+					const lifetime = new DisposableStore();
+					lifetimes.set(artifact.id, lifetime);
+					void this._sessionsManagementService
+						.acquireArtifactIntegration(current, artifact.id)
+						.then(reference => {
+							if (!reference) {
+								return;
+							}
+							lifetime.add(reference);
+							if (lifetime.isDisposed) {
+								return;
+							}
+							const presentation = lifetime.add(
+								this._instantiationService.createInstance(
+									ArtifactIntegrationPresentation,
+									reference.object,
+									reader => {
+										const invokingChat = chat.read(reader);
+										return session.read(reader) === current ? invokingChat?.resource.toString() : undefined;
+									},
+									detailsHost
+								)
+							);
+							presentations.set(new Map(presentations.read(undefined)).set(artifact.id, presentation), undefined);
+						})
+						.catch(error => {
+							if (!lifetime.isDisposed) {
+								logService.error('[ArtifactIntegrations] Could not acquire artifact presentation', error);
+								lifetimes.deleteAndDispose(artifact.id);
+							}
+						});
+				}
+			})
+		);
 
 		const imageCarouselEnabled = observableConfigValue<boolean>(ChatConfiguration.ImageCarouselEnabled, true, this._configurationService);
 		const generatedImageModel = derived(this, reader => {
@@ -843,7 +1015,10 @@ export class SessionArtifacts extends Disposable {
 					if (request.response) {
 						current.add(request.response);
 						if (!responseListeners.has(request.response)) {
-							responseListeners.set(request.response, request.response.onDidChange(() => raw.fire()));
+							responseListeners.set(
+								request.response,
+								request.response.onDidChange(() => raw.fire())
+							);
 						}
 					}
 				}
@@ -880,28 +1055,33 @@ export class SessionArtifacts extends Disposable {
 						uri: image.uri,
 						chat: model.sessionResource,
 						isArtifact: true,
-						generatedImageMimeType: image.mimeType,
+						generatedImageMimeType: image.mimeType
 					});
 				}
 			}
 			return images;
 		});
 		let copyOwner: ISession | undefined;
-		this._register(autorun(reader => {
-			const current = session.read(reader);
-			if (current !== copyOwner) {
-				this._copyActions.clearAndDisposeAll();
-				copyOwner = current;
-			}
-			const ids = new Set([...chatArtifacts.read(reader), ...generatedImages.read(reader)].map(artifact => artifact.id));
-			for (const id of this._copyActions.keys()) {
-				if (!ids.has(id)) {
-					this._copyActions.deleteAndDispose(id);
+		this._register(
+			autorun(reader => {
+				const current = session.read(reader);
+				if (current !== copyOwner) {
+					this._copyActions.clearAndDisposeAll();
+					copyOwner = current;
 				}
-			}
-		}));
+				const ids = new Set([...chatArtifacts.read(reader), ...generatedImages.read(reader)].map(artifact => artifact.id));
+				for (const id of this._copyActions.keys()) {
+					if (!ids.has(id)) {
+						this._copyActions.deleteAndDispose(id);
+					}
+				}
+			})
+		);
 		// Rebuild after formatter/folder changes because the session folder mounts after activation.
-		const locationFormatting = observableSignalFromEvent(this, Event.any<unknown>(this._labelService.onDidChangeFormatters, workspaceContextService.onDidChangeWorkspaceFolders));
+		const locationFormatting = observableSignalFromEvent(
+			this,
+			Event.any<unknown>(this._labelService.onDidChangeFormatters, workspaceContextService.onDidChangeWorkspaceFolders)
+		);
 
 		this.integratedEntries = derived(this, reader => {
 			const current = session.read(reader);
@@ -928,57 +1108,65 @@ export class SessionArtifacts extends Disposable {
 			const candidates = chatArtifacts.read(reader).flatMap(artifact => {
 				const snapshot = integrated.get(artifact.id)?.snapshot.read(reader);
 				return snapshot && snapshot.contributions.length > 0 && !this.hasOwnPill(artifact.id, reader)
-					? [{ id: artifact.id, isArtifact: artifact.isArtifact, ...getArtifactIntegrationAliasCandidate(snapshot) }] : [];
+					? [{ id: artifact.id, isArtifact: artifact.isArtifact, ...getArtifactIntegrationAliasCandidate(snapshot) }]
+					: [];
 			});
 			const kept = new Set(collapseArtifactIntegrationAliases(candidates).map(candidate => candidate.id));
 			return new Set(candidates.filter(candidate => !kept.has(candidate.id)).map(candidate => candidate.id));
 		});
 
-		const sectionsFor = (isArtifact: boolean) => derived(this, reader => {
-			const current = session.read(reader);
-			if (!current) {
-				return [];
-			}
-			locationFormatting.read(reader);
-			// Only artifacts are promoted into the pull request and issue pills; references always stay in the references pill.
-			const gitHubReferences = isArtifact ? this._gitHubReferences.read(reader) : undefined;
-			const surfacedIds = new Set([
-				...gitHubReferences?.pullRequests ?? [],
-				...gitHubReferences?.issues ?? [],
-			].map(ref => ref.recordedReferenceId));
-			const surfacedLinks = new Set([
-				...gitHubReferences?.pullRequests ?? [],
-				...gitHubReferences?.issues ?? [],
-			].map(ref => linkKey(ref.uri.toString())));
-			const hidden = hiddenAliases.read(reader);
-			const integrated = presentations.read(reader);
-			const artifacts: ISessionArtifactPresentation[] = chatArtifacts.read(reader).filter(artifact =>
-				artifact.isArtifact === isArtifact
-				&& !surfacedIds.has(artifact.id)
-				&& !this.hasOwnPill(artifact.id, reader)
-				&& !hidden.has(artifact.id)
-				&& !(artifact.link && parseGitHubArtifactLink(artifact) && surfacedLinks.has(linkKey(artifact.link.toString())))
-			).map(artifact => (integrated.get(artifact.id)?.snapshot.read(reader).contributions.length ?? 0) > 0 ? { ...artifact, integrated: true } : artifact);
-			if (isArtifact) {
-				artifacts.push(...generatedImages.read(reader));
-			}
-			const commits = new Map(artifacts.flatMap(artifact => {
-				const target = artifact.kind === SessionArtifactKind.Commit && artifact.link ? parseGitHubCommitTarget(artifact.link) : undefined;
-				const commit = target ? commitResolver.get(target).read(reader) : undefined;
-				return commit ? [[artifact.id, commit] as const] : [];
-			}));
-			return buildSessionArtifactSections(
-				artifacts,
-				this._actions(current, chat.read(reader)?.resource ?? current.resource, reader),
-				this._labelService,
-				imageCarouselEnabled.read(reader),
-				this._browserUrls.read(reader),
-				commits,
-				gitHubResolver,
-				reader,
-				commitHoverCache,
-			).map(section => ({ ...section, entries: section.entries.map(entry => integrated.get(entry.id)?.decorate(entry, reader) ?? entry) }));
-		});
+		const sectionsFor = (isArtifact: boolean) =>
+			derived(this, reader => {
+				const current = session.read(reader);
+				if (!current) {
+					return [];
+				}
+				locationFormatting.read(reader);
+				// Only artifacts are promoted into the pull request and issue pills; references always stay in the references pill.
+				const gitHubReferences = isArtifact ? this._gitHubReferences.read(reader) : undefined;
+				const surfacedIds = new Set(
+					[...(gitHubReferences?.pullRequests ?? []), ...(gitHubReferences?.issues ?? [])].map(ref => ref.recordedReferenceId)
+				);
+				const surfacedLinks = new Set(
+					[...(gitHubReferences?.pullRequests ?? []), ...(gitHubReferences?.issues ?? [])].map(ref => linkKey(ref.uri.toString()))
+				);
+				const hidden = hiddenAliases.read(reader);
+				const integrated = presentations.read(reader);
+				const artifacts: ISessionArtifactPresentation[] = chatArtifacts
+					.read(reader)
+					.filter(
+						artifact =>
+							artifact.isArtifact === isArtifact &&
+							!surfacedIds.has(artifact.id) &&
+							!this.hasOwnPill(artifact.id, reader) &&
+							!hidden.has(artifact.id) &&
+							!(artifact.link && parseGitHubArtifactLink(artifact) && surfacedLinks.has(linkKey(artifact.link.toString())))
+					)
+					.map(artifact =>
+						(integrated.get(artifact.id)?.snapshot.read(reader).contributions.length ?? 0) > 0 ? { ...artifact, integrated: true } : artifact
+					);
+				if (isArtifact) {
+					artifacts.push(...generatedImages.read(reader));
+				}
+				const commits = new Map(
+					artifacts.flatMap(artifact => {
+						const target = artifact.kind === SessionArtifactKind.Commit && artifact.link ? parseGitHubCommitTarget(artifact.link) : undefined;
+						const commit = target ? commitResolver.get(target).read(reader) : undefined;
+						return commit ? [[artifact.id, commit] as const] : [];
+					})
+				);
+				return buildSessionArtifactSections(
+					artifacts,
+					this._actions(current, chat.read(reader)?.resource ?? current.resource, reader),
+					this._labelService,
+					imageCarouselEnabled.read(reader),
+					this._browserUrls.read(reader),
+					commits,
+					gitHubResolver,
+					reader,
+					commitHoverCache
+				).map(section => ({ ...section, entries: section.entries.map(entry => integrated.get(entry.id)?.decorate(entry, reader) ?? entry) }));
+			});
 
 		this.sections = sectionsFor(true);
 		this.referenceSections = sectionsFor(false);
@@ -1006,11 +1194,20 @@ export class SessionArtifacts extends Disposable {
 
 	private _actions(session: ISession, chatResource: URI, reader: IReader): ISessionArtifactActions {
 		return {
-			recordOpen: artifact => logSessionArtifactOpen(this._telemetryService, session.sessionId, artifact.kind, artifact.isArtifact, artifact.generatedImageMimeType ? 'generatedImage' : 'recorded'),
+			recordOpen: artifact =>
+				logSessionArtifactOpen(
+					this._telemetryService,
+					session.sessionId,
+					artifact.kind,
+					artifact.isArtifact,
+					artifact.generatedImageMimeType ? 'generatedImage' : 'recorded'
+				),
 			// Contributed openers make a link behave the same here as in the response
 			// markdown it came from, so a localhost page lands in the integrated
 			// browser rather than the system one.
-			openExternal: link => { void this._openerService.open(link, { openExternal: true, allowContributedOpeners: true, fromUserGesture: true }); },
+			openExternal: link => {
+				void this._openerService.open(link, { openExternal: true, allowContributedOpeners: true, fromUserGesture: true });
+			},
 			openResource: uri => {
 				if (previewKind(uri)) {
 					void openChatTurnFile({ uri, kind: previewKind(uri)!, created: false }, this._openerService, this._configurationService);
@@ -1019,67 +1216,100 @@ export class SessionArtifacts extends Disposable {
 				void this._openerService.open(uri, { fromUserGesture: true });
 			},
 			openImages: (images, startIndex) => {
-				void this._chatImageCarouselService.openCarouselAtResource(images[startIndex].uri, undefined, {
-					sessionResource: chatResource,
-					additionalImages: images,
-				}).catch(error => {
-					this._notificationService.error(localize('sessionArtifacts.openImageFailed', "Could not open image: {0}", toErrorMessage(error)));
-				});
+				void this._chatImageCarouselService
+					.openCarouselAtResource(images[startIndex].uri, undefined, {
+						sessionResource: chatResource,
+						additionalImages: images
+					})
+					.catch(error => {
+						this._notificationService.error(localize('sessionArtifacts.openImageFailed', 'Could not open image: {0}', toErrorMessage(error)));
+					});
 			},
 			downloadImage: async (uri, name) => {
 				try {
 					await downloadFile(uri, name, this._fileService, this._fileDialogService, this._webContentExtractorService);
 				} catch (error) {
-					this._notificationService.error(localize('sessionArtifacts.downloadImageFailed', "Failed to download {0}: {1}", name, toErrorMessage(error)));
+					this._notificationService.error(
+						localize('sessionArtifacts.downloadImageFailed', 'Failed to download {0}: {1}', name, toErrorMessage(error))
+					);
 				}
 			},
 			// The OS file manager is only reachable from the desktop app.
-			...(!isWeb ? {
-				revealInOS: (uri: URI) => { void this._commandService.executeCommand('revealFileInOS', uri); },
-			} : {}),
+			...(!isWeb
+				? {
+						revealInOS: (uri: URI) => {
+							void this._commandService.executeCommand('revealFileInOS', uri);
+						}
+					}
+				: {}),
 			downloadResource: async (uri, name) => {
 				try {
 					const stat = await this._fileService.resolve(uri);
 					// Browsers can only save a folder through the File System Access API; without it the download would silently do nothing.
 					if (isWeb && stat.isDirectory && !WebFileSystemAccess.supported(getActiveWindow())) {
-						this._notificationService.error(localize('sessionArtifacts.downloadFolderUnsupported', "Could not download {0}: this browser does not support downloading folders.", name));
+						this._notificationService.error(
+							localize(
+								'sessionArtifacts.downloadFolderUnsupported',
+								'Could not download {0}: this browser does not support downloading folders.',
+								name
+							)
+						);
 						return;
 					}
-					await this._instantiationService.createInstance(FileDownload).download([{ resource: stat.resource, name: stat.name, isDirectory: stat.isDirectory }]);
+					await this._instantiationService
+						.createInstance(FileDownload)
+						.download([{ resource: stat.resource, name: stat.name, isDirectory: stat.isDirectory }]);
 				} catch (error) {
-					this._notificationService.error(localize('sessionArtifacts.downloadFailed', "Failed to download {0}: {1}", name, toErrorMessage(error)));
+					this._notificationService.error(localize('sessionArtifacts.downloadFailed', 'Failed to download {0}: {1}', name, toErrorMessage(error)));
 				}
 			},
-			copy: text => { void this._clipboardService.writeText(text); },
+			copy: text => {
+				void this._clipboardService.writeText(text);
+			},
 			createCopyAction: (artifactId, id, label, text) => {
 				let cache = this._copyActions.get(artifactId);
 				if (!cache) {
 					cache = new CopyFeedbackActionCache();
 					this._copyActions.set(artifactId, cache);
 				}
-				return cache.get(id, label, async () => {
-					try {
-						await this._clipboardService.writeText(text);
-					} catch (error) {
-						this._notificationService.error(localize('sessionArtifacts.copyFailed', "Could not copy to clipboard: {0}", toErrorMessage(error)));
-						throw error;
-					}
-				}, text, id);
+				return cache.get(
+					id,
+					label,
+					async () => {
+						try {
+							await this._clipboardService.writeText(text);
+						} catch (error) {
+							this._notificationService.error(localize('sessionArtifacts.copyFailed', 'Could not copy to clipboard: {0}', toErrorMessage(error)));
+							throw error;
+						}
+					},
+					text,
+					id
+				);
 			},
 			openPullRequestChanges: pullRequest => {
 				activateHostPane(this._sessionsService, this._sessionHost, { session, chatResource });
 				void this._commandService.executeCommand(OPEN_PULL_REQUEST_CHANGES_ACTION_ID, { pullRequest });
 			},
-			...(session.capabilities.read(reader).supportsRemoveArtifacts ? {
-				remove: async (id: string, label: string) => {
-					try {
-						await this._sessionsManagementService.removeSessionArtifact(session, id);
-						status(localize('sessionArtifacts.artifactRemoved', "{0} removed from session.", label));
-					} catch (error) {
-						this._notificationService.error(localize('sessionArtifacts.removeArtifactFailed', "Could not remove {0} from this session: {1}", label, toErrorMessage(error)));
+			...(session.capabilities.read(reader).supportsRemoveArtifacts
+				? {
+						remove: async (id: string, label: string) => {
+							try {
+								await this._sessionsManagementService.removeSessionArtifact(session, id);
+								status(localize('sessionArtifacts.artifactRemoved', '{0} removed from session.', label));
+							} catch (error) {
+								this._notificationService.error(
+									localize(
+										'sessionArtifacts.removeArtifactFailed',
+										'Could not remove {0} from this session: {1}',
+										label,
+										toErrorMessage(error)
+									)
+								);
+							}
+						}
 					}
-				},
-			} : {}),
+				: {})
 		};
 	}
 }

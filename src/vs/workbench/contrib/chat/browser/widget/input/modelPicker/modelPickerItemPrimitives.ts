@@ -18,7 +18,15 @@ import { withSeverityPrefix } from '../../../../../../../platform/notification/c
 import { StateType } from '../../../../../../../platform/update/common/update.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../../../services/chat/common/chatEntitlementService.js';
 import { getOrganizationSupportActionLabel } from '../../../../../../services/policies/common/organizationSupport.js';
-import { getLanguageModelProviderDisplayName, getLanguageModelProviderIcon, IModelControlEntry, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService, LanguageModelProviderIcon } from '../../../../common/languageModels.js';
+import {
+	getLanguageModelProviderDisplayName,
+	getLanguageModelProviderIcon,
+	IModelControlEntry,
+	ILanguageModelChatMetadata,
+	ILanguageModelChatMetadataAndIdentifier,
+	ILanguageModelsService,
+	LanguageModelProviderIcon
+} from '../../../../common/languageModels.js';
 import { languageModelSourcePresentationRegistry } from '../../../../common/languageModelSourcePresentation.js';
 import { getPriceCategoryLabel, isAutoModel, isModelRouter, isMultiplierPricing } from './modelPickerPresentation.js';
 
@@ -31,7 +39,7 @@ export function isVersionAtLeast(current: string, required: string): boolean {
 export function requiresNewerVSCode(
 	model: ILanguageModelChatMetadataAndIdentifier,
 	controlModels: IStringDictionary<IModelControlEntry>,
-	currentVSCodeVersion: string,
+	currentVSCodeVersion: string
 ): boolean {
 	const entry = controlModels[model.metadata.id] ?? controlModels[model.identifier];
 	return !!entry?.minVSCodeVersion && !isVersionAtLeast(currentVSCodeVersion, entry.minVSCodeVersion);
@@ -41,14 +49,29 @@ function getUpdateHoverContent(updateState: StateType): MarkdownString {
 	const hoverContent = new MarkdownString('', { isTrusted: true, supportThemeIcons: true });
 	switch (updateState) {
 		case StateType.AvailableForDownload:
-			hoverContent.appendMarkdown(localize('chat.modelPicker.downloadUpdateHover', "This model requires a newer version of VS Code. [Download Update](command:update.downloadUpdate) to access it."));
+			hoverContent.appendMarkdown(
+				localize(
+					'chat.modelPicker.downloadUpdateHover',
+					'This model requires a newer version of VS Code. [Download Update](command:update.downloadUpdate) to access it.'
+				)
+			);
 			break;
 		case StateType.Downloaded:
 		case StateType.Ready:
-			hoverContent.appendMarkdown(localize('chat.modelPicker.restartUpdateHover', "This model requires a newer version of VS Code. [Restart to Update](command:update.restartToUpdate) to access it."));
+			hoverContent.appendMarkdown(
+				localize(
+					'chat.modelPicker.restartUpdateHover',
+					'This model requires a newer version of VS Code. [Restart to Update](command:update.restartToUpdate) to access it.'
+				)
+			);
 			break;
 		default:
-			hoverContent.appendMarkdown(localize('chat.modelPicker.checkUpdateHover', "This model requires a newer version of VS Code. [Update VS Code](command:update.checkForUpdate) to access it."));
+			hoverContent.appendMarkdown(
+				localize(
+					'chat.modelPicker.checkUpdateHover',
+					'This model requires a newer version of VS Code. [Update VS Code](command:update.checkForUpdate) to access it.'
+				)
+			);
 			break;
 	}
 	return hoverContent;
@@ -83,25 +106,29 @@ export function buildModelToProviderGroupMap(languageModelsService: ILanguageMod
 export function getProviderGroupForModel(
 	model: ILanguageModelChatMetadataAndIdentifier,
 	modelToGroup: Map<string, IProviderGroupInfo>,
-	languageModelsService: ILanguageModelsService,
+	languageModelsService: ILanguageModelsService
 ): IProviderGroupInfo {
 	if (model.metadata.modelGroup) {
 		const byokGroup = model.metadata.byokModelIdentifier ? modelToGroup.get(model.metadata.byokModelIdentifier) : undefined;
 		const sourcePresentation = model.metadata.modelGroup.sourceId
 			? languageModelSourcePresentationRegistry.get(model.metadata.vendor, model.metadata.modelGroup.sourceId)
 			: undefined;
-		return byokGroup ?? {
-			vendor: model.metadata.vendor,
-			groupName: sourcePresentation?.label ?? getLanguageModelProviderDisplayName(languageModelsService, model.metadata.modelGroup.id),
-			// A source presentation renames the group, so the vendor's icon would no longer match it.
-			icon: sourcePresentation ? undefined : getLanguageModelProviderIcon(languageModelsService, model.metadata.modelGroup.id),
-		};
+		return (
+			byokGroup ?? {
+				vendor: model.metadata.vendor,
+				groupName: sourcePresentation?.label ?? getLanguageModelProviderDisplayName(languageModelsService, model.metadata.modelGroup.id),
+				// A source presentation renames the group, so the vendor's icon would no longer match it.
+				icon: sourcePresentation ? undefined : getLanguageModelProviderIcon(languageModelsService, model.metadata.modelGroup.id)
+			}
+		);
 	}
-	return modelToGroup.get(model.identifier) ?? {
-		vendor: model.metadata.vendor,
-		groupName: getLanguageModelProviderDisplayName(languageModelsService, model.metadata.vendor),
-		icon: getLanguageModelProviderIcon(languageModelsService, model.metadata.vendor),
-	};
+	return (
+		modelToGroup.get(model.identifier) ?? {
+			vendor: model.metadata.vendor,
+			groupName: getLanguageModelProviderDisplayName(languageModelsService, model.metadata.vendor),
+			icon: getLanguageModelProviderIcon(languageModelsService, model.metadata.vendor)
+		}
+	);
 }
 
 /** A plain picker row for an action, checked or indented to line up with checked rows. */
@@ -113,7 +140,7 @@ export function createModelItem(action: IActionWidgetDropdownAction): IActionLis
 		description: action.description,
 		group: { title: '', icon: action.icon ?? ThemeIcon.fromId(action.checked ? Codicon.check.id : Codicon.blank.id) },
 		hideIcon: false,
-		tooltip: action.tooltip,
+		tooltip: action.tooltip
 	};
 }
 
@@ -122,13 +149,13 @@ export function createModelAction(
 	selectedModelId: string | undefined,
 	onSelect: (model: ILanguageModelChatMetadataAndIdentifier) => void,
 	section?: string,
-	suppressVendorInDetail?: boolean,
+	suppressVendorInDetail?: boolean
 ): { action: IActionWidgetDropdownAction & { section?: string }; ariaDescription?: string } {
 	const pricingForDescription = isMultiplierPricing(model) ? model.metadata.pricing : undefined;
 	const priceCategoryLabel = getPriceCategoryLabel(model.metadata.priceCategory);
 	const detail = suppressVendorInDetail ? undefined : model.metadata.detail;
 	const promo = ILanguageModelChatMetadata.hasPromoDiscount(model.metadata) ? model.metadata.promo : undefined;
-	const promoDetail = promo ? localize('chat.promo.discount', "{0}% discount", promo.discountPercent) : undefined;
+	const promoDetail = promo ? localize('chat.promo.discount', '{0}% discount', promo.discountPercent) : undefined;
 	const textParts = [detail, promoDetail, pricingForDescription].filter(Boolean);
 	const textDescription = textParts.length > 0 ? textParts.join(' · ') : undefined;
 	const action: IActionWidgetDropdownAction & { section?: string } = {
@@ -141,15 +168,12 @@ export function createModelAction(
 		tooltip: model.metadata.name,
 		label: model.metadata.name,
 		section,
-		run: () => onSelect(model),
+		run: () => onSelect(model)
 	};
-	const baseDescription = priceCategoryLabel
-		? (textDescription ? textDescription + ' · ' + priceCategoryLabel : priceCategoryLabel)
-		: undefined;
+	const baseDescription = priceCategoryLabel ? (textDescription ? textDescription + ' · ' + priceCategoryLabel : priceCategoryLabel) : undefined;
 	const notices = getNoticeAriaLabels(model);
-	const ariaDescription = notices.length > 0
-		? [baseDescription ?? textDescription, ...notices].filter((part): part is string => !!part).join(', ')
-		: baseDescription;
+	const ariaDescription =
+		notices.length > 0 ? [baseDescription ?? textDescription, ...notices].filter((part): part is string => !!part).join(', ') : baseDescription;
 	return { action, ariaDescription };
 }
 
@@ -162,11 +186,10 @@ function getNoticeAriaLabels(model: ILanguageModelChatMetadataAndIdentifier): st
 	if (isAutoModel(model)) {
 		return [];
 	}
-	const toLabel = (message: string, severity: Severity): string =>
-		withSeverityPrefix(stripIcons(renderAsPlaintext(new MarkdownString(message))), severity);
+	const toLabel = (message: string, severity: Severity): string => withSeverityPrefix(stripIcons(renderAsPlaintext(new MarkdownString(message))), severity);
 	return [
 		...Object.values(model.metadata.warningText ?? {}).map(message => toLabel(message, Severity.Warning)),
-		...Object.values(model.metadata.infoText ?? {}).map(message => toLabel(message, Severity.Info)),
+		...Object.values(model.metadata.infoText ?? {}).map(message => toLabel(message, Severity.Info))
 	];
 }
 
@@ -178,9 +201,10 @@ export function getModelRouterWarning(model: ILanguageModelChatMetadataAndIdenti
 export function getUnavailableReason(
 	entry: IModelControlEntry,
 	chatEntitlementService: IChatEntitlementService,
-	currentVSCodeVersion: string,
+	currentVSCodeVersion: string
 ): 'upgrade' | 'update' | 'admin' {
-	const businessOrEnterprise = chatEntitlementService.entitlement === ChatEntitlement.Business || chatEntitlementService.entitlement === ChatEntitlement.Enterprise;
+	const businessOrEnterprise =
+		chatEntitlementService.entitlement === ChatEntitlement.Business || chatEntitlementService.entitlement === ChatEntitlement.Enterprise;
 	if (!businessOrEnterprise) {
 		return 'upgrade';
 	}
@@ -209,13 +233,15 @@ export function createUnavailableModelItem(
 	manageSettingsUrl: string | undefined,
 	organizationSupport: IModelPickerOrganizationSupport | undefined,
 	updateStateType: StateType,
-	chatEntitlementService: IChatEntitlementService,
+	chatEntitlementService: IChatEntitlementService
 ): IActionListItem<IActionWidgetDropdownAction> {
 	let description: string | MarkdownString | undefined;
 	if (reason === 'upgrade') {
-		description = new MarkdownString(localize('chat.modelPicker.upgradeLink', "[Upgrade](command:workbench.action.chat.upgradePlan \" \")"), { isTrusted: true });
+		description = new MarkdownString(localize('chat.modelPicker.upgradeLink', '[Upgrade](command:workbench.action.chat.upgradePlan " ")'), {
+			isTrusted: true
+		});
 	} else if (reason === 'update') {
-		description = localize('chat.modelPicker.updateDescription', "Update VS Code");
+		description = localize('chat.modelPicker.updateDescription', 'Update VS Code');
 	} else {
 		const label = getOrganizationSupportActionLabel();
 		description = organizationSupport
@@ -229,15 +255,25 @@ export function createUnavailableModelItem(
 	if (reason === 'upgrade') {
 		hoverContent = new MarkdownString('', { isTrusted: true, supportThemeIcons: true });
 		if (chatEntitlementService.entitlement === ChatEntitlement.Pro) {
-			hoverContent.appendMarkdown(localize('chat.modelPicker.upgradeHoverProPlus', "[Upgrade to GitHub Copilot Pro+](command:workbench.action.chat.upgradePlan \" \") to use the best models."));
+			hoverContent.appendMarkdown(
+				localize(
+					'chat.modelPicker.upgradeHoverProPlus',
+					'[Upgrade to GitHub Copilot Pro+](command:workbench.action.chat.upgradePlan " ") to use the best models.'
+				)
+			);
 		} else {
-			hoverContent.appendMarkdown(localize('chat.modelPicker.upgradeHover', "[Upgrade to GitHub Copilot Pro](command:workbench.action.chat.upgradePlan \" \") to use the best models."));
+			hoverContent.appendMarkdown(
+				localize(
+					'chat.modelPicker.upgradeHover',
+					'[Upgrade to GitHub Copilot Pro](command:workbench.action.chat.upgradePlan " ") to use the best models.'
+				)
+			);
 		}
 	} else if (reason === 'update') {
 		hoverContent = getUpdateHoverContent(updateStateType);
 	} else {
 		hoverContent = new MarkdownString('', { isTrusted: true, supportThemeIcons: true });
-		hoverContent.appendMarkdown(localize('chat.modelPicker.adminHover', "This model is not available. Contact your administrator to enable it."));
+		hoverContent.appendMarkdown(localize('chat.modelPicker.adminHover', 'This model is not available. Contact your administrator to enable it.'));
 	}
 
 	return {
@@ -249,7 +285,7 @@ export function createUnavailableModelItem(
 			tooltip: entry.label,
 			label: entry.label,
 			description: typeof description === 'string' ? description : undefined,
-			run: () => { },
+			run: () => {}
 		},
 		kind: ActionListItemKind.Action,
 		label: entry.label,
@@ -258,6 +294,6 @@ export function createUnavailableModelItem(
 		disabled: true,
 		hideIcon: false,
 		className: typeof description === 'string' ? 'chat-model-picker-unavailable' : 'chat-model-picker-unavailable has-link',
-		hover: { content: hoverContent },
+		hover: { content: hoverContent }
 	};
 }

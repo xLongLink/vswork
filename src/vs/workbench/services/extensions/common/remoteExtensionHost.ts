@@ -15,7 +15,12 @@ import { IExtensionHostDebugService } from '../../../../platform/debug/common/ex
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { ILogService, ILoggerService } from '../../../../platform/log/common/log.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
-import { IConnectionOptions, IRemoteExtensionHostStartParams, PersistentConnectionEventType, connectRemoteAgentExtensionHost } from '../../../../platform/remote/common/remoteAgentConnection.js';
+import {
+	IConnectionOptions,
+	IRemoteExtensionHostStartParams,
+	PersistentConnectionEventType,
+	connectRemoteAgentExtensionHost
+} from '../../../../platform/remote/common/remoteAgentConnection.js';
 import { IRemoteAuthorityResolverService, IRemoteConnectionData } from '../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { IRemoteSocketFactoryService } from '../../../../platform/remote/common/remoteSocketFactoryService.js';
 import { ISignService } from '../../../../platform/sign/common/sign.js';
@@ -46,7 +51,6 @@ export interface IRemoteExtensionHostDataProvider {
 }
 
 export class RemoteExtensionHost extends Disposable implements IExtensionHost {
-
 	public readonly pid = null;
 	public readonly remoteAuthority: string;
 	public remoteOS: platform.OperatingSystem | undefined;
@@ -79,7 +83,7 @@ export class RemoteExtensionHost extends Disposable implements IExtensionHost {
 		@IExtensionHostDebugService private readonly _extensionHostDebugService: IExtensionHostDebugService,
 		@IProductService private readonly _productService: IProductService,
 		@ISignService private readonly _signService: ISignService,
-		@IDefaultLogLevelsService private readonly _defaultLogLevelsService: IDefaultLogLevelsService,
+		@IDefaultLogLevelsService private readonly _defaultLogLevelsService: IDefaultLogLevelsService
 	) {
 		super();
 		this.remoteAuthority = this._initDataProvider.remoteAuthority;
@@ -106,14 +110,13 @@ export class RemoteExtensionHost extends Disposable implements IExtensionHost {
 			logService: this._logService,
 			ipcLogger: null
 		};
-		return this.remoteAuthorityResolverService.resolveAuthority(this._initDataProvider.remoteAuthority).then((resolverResult) => {
-
+		return this.remoteAuthorityResolverService.resolveAuthority(this._initDataProvider.remoteAuthority).then(resolverResult => {
 			const startParams: IRemoteExtensionHostStartParams = {
 				language: platform.language,
 				debugId: this._environmentService.debugExtensionHost.debugId,
 				break: this._environmentService.debugExtensionHost.break,
 				port: this._environmentService.debugExtensionHost.port,
-				env: { ...this._environmentService.debugExtensionHost.env, ...resolverResult.options?.extensionHostEnv },
+				env: { ...this._environmentService.debugExtensionHost.env, ...resolverResult.options?.extensionHostEnv }
 			};
 
 			const extDevLocs = this._environmentService.extensionDevelopmentLocationURI;
@@ -135,20 +138,26 @@ export class RemoteExtensionHost extends Disposable implements IExtensionHost {
 				const { protocol, debugPort, reconnectionToken } = result;
 				const isExtensionDevelopmentDebug = typeof debugPort === 'number';
 				if (debugOk && this._environmentService.isExtensionDevelopment && this._environmentService.debugExtensionHost.debugId && debugPort) {
-					this._extensionHostDebugService.attachSession(this._environmentService.debugExtensionHost.debugId, debugPort, this._initDataProvider.remoteAuthority);
+					this._extensionHostDebugService.attachSession(
+						this._environmentService.debugExtensionHost.debugId,
+						debugPort,
+						this._initDataProvider.remoteAuthority
+					);
 				}
 
 				protocol.onDidDispose(() => {
 					this._onExtHostConnectionLost(reconnectionToken);
 				});
 
-				this._register(result.onDidStateChange(e => {
-					if (e.type === PersistentConnectionEventType.ConnectionLost) {
-						this._onDidChangeConnection.fire(false);
-					} else if (e.type === PersistentConnectionEventType.ConnectionGain) {
-						this._onDidChangeConnection.fire(true);
-					}
-				}));
+				this._register(
+					result.onDidStateChange(e => {
+						if (e.type === PersistentConnectionEventType.ConnectionLost) {
+							this._onDidChangeConnection.fire(false);
+						} else if (e.type === PersistentConnectionEventType.ConnectionGain) {
+							this._onDidChangeConnection.fire(true);
+						}
+					})
+				);
 
 				protocol.onSocketClose(() => {
 					if (this._isExtensionDevHost) {
@@ -159,13 +168,11 @@ export class RemoteExtensionHost extends Disposable implements IExtensionHost {
 				// 1) wait for the incoming `ready` event and send the initialization data.
 				// 2) wait for the incoming `initialized` event.
 				return new Promise<IMessagePassingProtocol>((resolve, reject) => {
-
 					const handle = setTimeout(() => {
 						reject('The remote extension host took longer than 60s to send its ready message.');
 					}, 60 * 1000);
 
 					const disposable = protocol.onMessage(msg => {
-
 						if (isMessageOfType(msg, MessageType.Ready)) {
 							// 1) Extension Host is ready to receive messages, initialize it
 							this._createExtHostInitData(isExtensionDevelopmentDebug).then(data => {
@@ -191,7 +198,6 @@ export class RemoteExtensionHost extends Disposable implements IExtensionHost {
 
 						console.error(`received unexpected message during handshake phase from the extension host: `, msg);
 					});
-
 				});
 			});
 		});
@@ -242,13 +248,16 @@ export class RemoteExtensionHost extends Disposable implements IExtensionHost {
 				extensionLogLevel: this._defaultLogLevelsService.defaultLogLevels.extensions,
 				isSessionsWindow: this._environmentService.isSessionsWindow
 			},
-			workspace: this._contextService.getWorkbenchState() === WorkbenchState.EMPTY ? null : {
-				configuration: workspace.configuration,
-				id: workspace.id,
-				name: this._labelService.getWorkspaceLabel(workspace),
-				transient: workspace.transient,
-				mode: this._contextService.getWorkbenchMode()
-			},
+			workspace:
+				this._contextService.getWorkbenchState() === WorkbenchState.EMPTY
+					? null
+					: {
+							configuration: workspace.configuration,
+							id: workspace.id,
+							name: this._labelService.getWorkspaceLabel(workspace),
+							transient: workspace.transient,
+							mode: this._contextService.getWorkbenchMode()
+						},
 			remote: {
 				isRemote: true,
 				authority: this._initDataProvider.remoteAuthority,
@@ -272,7 +281,7 @@ export class RemoteExtensionHost extends Disposable implements IExtensionHost {
 			logLevel: this._logService.getLevel(),
 			loggers: [...this._loggerService.getRegisteredLoggers()],
 			logsLocation: remoteInitData.extensionHostLogsPath,
-			autoStart: (this.startup === ExtensionHostStartup.EagerAutoStart),
+			autoStart: this.startup === ExtensionHostStartup.EagerAutoStart,
 			uiKind: platform.isWeb ? UIKind.Web : UIKind.Desktop
 		};
 	}

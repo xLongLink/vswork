@@ -26,7 +26,7 @@ suite('TerminalToolConfirmationContribution', () => {
 				rm: false,
 				'/deploy/': { approve: false, matchCommandLine: true },
 				node: { approve: true, matchCommandLine: false },
-				ignored: null,
+				ignored: null
 			}
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
@@ -63,42 +63,45 @@ suite('TerminalToolConfirmationContribution', () => {
 		}
 		await items[5].onDidOpen!();
 
-		assert.deepStrictEqual({
-			initialItems,
-			toggledRules,
-			rules: configurationService.inspect(setting).userValue,
-			writeCount: update.callCount,
-			userSettingsOnly: update.args.every(arguments_ => arguments_.at(-1) === ConfigurationTarget.USER),
-			validation: await Promise.all(['', '   ', 'npm test'].map(value => inputOptions?.validateInput?.(value))),
-			settingsQueries,
-		}, {
-			initialItems: [
-				['git', 'Auto-approved', true, undefined, ['Delete']],
-				['rm', 'Requires approval', false, undefined, ['Delete']],
-				['/deploy/', 'Requires approval, full command line', false, undefined, ['Delete']],
-				['node', 'Auto-approved', true, undefined, ['Delete']],
-				['Add Command Rule...', undefined, undefined, false, undefined],
-				['More Options...', 'Open settings', undefined, false, undefined],
-			],
-			toggledRules: {
-				git: false,
-				rm: true,
-				'/deploy/': { approve: true, matchCommandLine: true },
-				node: { approve: false, matchCommandLine: false },
-				ignored: null,
+		assert.deepStrictEqual(
+			{
+				initialItems,
+				toggledRules,
+				rules: configurationService.inspect(setting).userValue,
+				writeCount: update.callCount,
+				userSettingsOnly: update.args.every(arguments_ => arguments_.at(-1) === ConfigurationTarget.USER),
+				validation: await Promise.all(['', '   ', 'npm test'].map(value => inputOptions?.validateInput?.(value))),
+				settingsQueries
 			},
-			rules: {
-				git: false,
-				'/deploy/': { approve: true, matchCommandLine: true },
-				node: { approve: false, matchCommandLine: false },
-				ignored: null,
-				'npm test': true,
-				'/test/': true,
-			},
-			writeCount: 7,
-			userSettingsOnly: true,
-			validation: ['Enter a command prefix or regular expression.', 'Enter a command prefix or regular expression.', undefined],
-			settingsQueries: [setting],
-		});
+			{
+				initialItems: [
+					['git', 'Auto-approved', true, undefined, ['Delete']],
+					['rm', 'Requires approval', false, undefined, ['Delete']],
+					['/deploy/', 'Requires approval, full command line', false, undefined, ['Delete']],
+					['node', 'Auto-approved', true, undefined, ['Delete']],
+					['Add Command Rule...', undefined, undefined, false, undefined],
+					['More Options...', 'Open settings', undefined, false, undefined]
+				],
+				toggledRules: {
+					git: false,
+					rm: true,
+					'/deploy/': { approve: true, matchCommandLine: true },
+					node: { approve: false, matchCommandLine: false },
+					ignored: null
+				},
+				rules: {
+					git: false,
+					'/deploy/': { approve: true, matchCommandLine: true },
+					node: { approve: false, matchCommandLine: false },
+					ignored: null,
+					'npm test': true,
+					'/test/': true
+				},
+				writeCount: 7,
+				userSettingsOnly: true,
+				validation: ['Enter a command prefix or regular expression.', 'Enter a command prefix or regular expression.', undefined],
+				settingsQueries: [setting]
+			}
+		);
 	});
 });

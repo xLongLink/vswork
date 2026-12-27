@@ -16,12 +16,14 @@ export function isHotReloadEnabled(): boolean {
 }
 export function registerHotReloadHandler(handler: HotReloadHandler): IDisposable {
 	if (!isHotReloadEnabled()) {
-		return { dispose() { } };
+		return { dispose() {} };
 	} else {
 		const handlers = registerGlobalHotReloadHandler();
 		handlers.add(handler);
 		return {
-			dispose() { handlers.delete(handler); }
+			dispose() {
+				handlers.delete(handler);
+			}
 		};
 	}
 }
@@ -71,7 +73,8 @@ function registerGlobalHotReloadHandler() {
 	return hotReloadHandlers;
 }
 
-let hotReloadHandlers: Set<(args: { oldExports: Record<string, unknown>; newSrc: string; config: HotReloadConfig }) => AcceptNewExportsFn | undefined> | undefined = undefined;
+let hotReloadHandlers:
+	Set<(args: { oldExports: Record<string, unknown>; newSrc: string; config: HotReloadConfig }) => AcceptNewExportsFn | undefined> | undefined = undefined;
 
 interface HotReloadConfig {
 	mode?: 'patch-prototype' | undefined;

@@ -25,44 +25,64 @@ import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('Extension host debug visualization registrations', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
-	const extension = { ...nullExtensionDescription, identifier: new ExtensionIdentifier('sample.visualizers'), contributes: { debugVisualizers: [{ id: 'visualizer', when: 'true' }] } };
+	const extension = {
+		...nullExtensionDescription,
+		identifier: new ExtensionIdentifier('sample.visualizers'),
+		contributes: { debugVisualizers: [{ id: 'visualizer', when: 'true' }] }
+	};
 	const context: IDebugVisualizationContext = { sessionId: 'session', threadId: 1, variable: { name: 'value', value: '1', variablesReference: 0 } };
 	let service: ExtHostDebugServiceBase;
 
 	setup(async () => {
-		const proxy = new class extends mock<MainThreadDebugServiceShape>() {
-			override $registerDebugTypes(): void { }
-			override $sessionCached(): void { }
-			override $registerDebugVisualizer(): void { }
-			override $unregisterDebugVisualizer(): void { }
-			override $registerDebugVisualizerTree(): void { }
-			override $unregisterDebugVisualizerTree(): void { }
-		};
-		service = store.add(new class extends ExtHostDebugServiceBase { }(
-			SingleProxyRPCProtocol(proxy),
-			new class extends mock<IExtHostWorkspace>() { },
-			upcastPartial<IExtHostExtensionService>({
-				async getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
-					return new class extends mock<ExtensionDescriptionRegistry>() {
-						override readonly onDidChange = Event.None;
-						override getAllExtensionDescriptions() { return []; }
-					};
-				}
-			}),
-			new class extends mock<IExtHostConfiguration>() { },
-			new class extends mock<IExtHostEditorTabs>() { },
-			new class extends mock<IExtHostVariableResolverProvider>() { },
-			new class extends mock<IExtHostCommands>() { },
-			new class extends mock<IExtHostTesting>() { }
-		));
-		await service.$acceptDebugSessionStarted({ id: 'session', type: 'test', name: 'test', parent: undefined, folderUri: undefined, configuration: { type: 'test', request: 'launch', name: 'test' } });
+		const proxy = new (class extends mock<MainThreadDebugServiceShape>() {
+			override $registerDebugTypes(): void {}
+			override $sessionCached(): void {}
+			override $registerDebugVisualizer(): void {}
+			override $unregisterDebugVisualizer(): void {}
+			override $registerDebugVisualizerTree(): void {}
+			override $unregisterDebugVisualizerTree(): void {}
+		})();
+		service = store.add(
+			new (class extends ExtHostDebugServiceBase {})(
+				SingleProxyRPCProtocol(proxy),
+				new (class extends mock<IExtHostWorkspace>() {})(),
+				upcastPartial<IExtHostExtensionService>({
+					async getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
+						return new (class extends mock<ExtensionDescriptionRegistry>() {
+							override readonly onDidChange = Event.None;
+							override getAllExtensionDescriptions() {
+								return [];
+							}
+						})();
+					}
+				}),
+				new (class extends mock<IExtHostConfiguration>() {})(),
+				new (class extends mock<IExtHostEditorTabs>() {})(),
+				new (class extends mock<IExtHostVariableResolverProvider>() {})(),
+				new (class extends mock<IExtHostCommands>() {})(),
+				new (class extends mock<IExtHostTesting>() {})()
+			)
+		);
+		await service.$acceptDebugSessionStarted({
+			id: 'session',
+			type: 'test',
+			name: 'test',
+			parent: undefined,
+			folderUri: undefined,
+			configuration: { type: 'test', request: 'launch', name: 'test' }
+		});
 	});
 
 	test('does not call a disposed visualization provider', async () => {
 		let calls = 0;
-		const registration = store.add(service.registerDebugVisualizationProvider(extension, 'visualizer', {
-			provideDebugVisualization: () => { calls++; return []; }
-		}));
+		const registration = store.add(
+			service.registerDebugVisualizationProvider(extension, 'visualizer', {
+				provideDebugVisualization: () => {
+					calls++;
+					return [];
+				}
+			})
+		);
 		await service.$provideDebugVisualizers('sample.visualizers', 'visualizer', context, CancellationToken.None);
 		registration.dispose();
 		await service.$provideDebugVisualizers('sample.visualizers', 'visualizer', context, CancellationToken.None);
@@ -77,10 +97,15 @@ suite('Extension host debug visualization registrations', () => {
 
 	test('does not call a disposed visualization tree provider', async () => {
 		let calls = 0;
-		const registration = store.add(service.registerDebugVisualizationTree(extension, 'tree', {
-			getTreeItem: () => { calls++; return { label: 'value' }; },
-			getChildren: () => []
-		}));
+		const registration = store.add(
+			service.registerDebugVisualizationTree(extension, 'tree', {
+				getTreeItem: () => {
+					calls++;
+					return { label: 'value' };
+				},
+				getChildren: () => []
+			})
+		);
 		await service.$getVisualizerTreeItem('sample.visualizers\0tree', context);
 		registration.dispose();
 		await service.$getVisualizerTreeItem('sample.visualizers\0tree', context);

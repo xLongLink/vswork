@@ -15,7 +15,13 @@ import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { EditorExtensions, IEditorFactoryRegistry } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { SideBySideEditorInput } from '../../../../common/editor/sideBySideEditorInput.js';
-import { createEditorParts, registerTestEditor, TestFileEditorInput, TestEditorParts, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	createEditorParts,
+	registerTestEditor,
+	TestFileEditorInput,
+	TestEditorParts,
+	workbenchInstantiationService
+} from '../../../../test/browser/workbenchTestServices.js';
 import { IAuxiliaryWindowService } from '../../../auxiliaryWindow/browser/auxiliaryWindowService.js';
 import { IStatusbarService } from '../../../statusbar/browser/statusbar.js';
 import { EditorService } from '../../browser/editorService.js';
@@ -23,14 +29,15 @@ import { IContentPart, IEditorGroupsService, IEditorPart } from '../../common/ed
 import { ACTIVE_GROUP, IEditorService, SIDE_GROUP } from '../../common/editorService.js';
 
 suite('Scoped Editor Service', () => {
-
 	const TEST_EDITOR_ID = 'MyFileEditorForScopedEditorService';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForScopedEditorService';
 
 	const disposables = new DisposableStore();
 
 	setup(() => {
-		disposables.add(registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID));
+		disposables.add(
+			registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID)
+		);
 	});
 
 	teardown(() => {
@@ -44,12 +51,29 @@ suite('Scoped Editor Service', () => {
 	}
 
 	async function createServices() {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
-		instantiationService.stub(IAuxiliaryWindowService, new class extends mock<IAuxiliaryWindowService>() { override getWindow() { return undefined; } }());
+		instantiationService.stub(
+			IAuxiliaryWindowService,
+			new (class extends mock<IAuxiliaryWindowService>() {
+				override getWindow() {
+					return undefined;
+				}
+			})()
+		);
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
-		instantiationService.stub(IStatusbarService, new class extends mock<IStatusbarService>() { override createScoped() { return this; } }());
+		instantiationService.stub(
+			IStatusbarService,
+			new (class extends mock<IStatusbarService>() {
+				override createScoped() {
+					return this;
+				}
+			})()
+		);
 		const editorService = disposables.add(instantiationService.createInstance(EditorService, undefined));
 		instantiationService.stub(IEditorService, editorService);
 
@@ -57,7 +81,12 @@ suite('Scoped Editor Service', () => {
 			const container = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 			const part = parts.createEditorPart({ container });
 			part.layout(400, 300, 0, 0);
-			disposables.add({ dispose: () => { part.close(); container.remove(); } });
+			disposables.add({
+				dispose: () => {
+					part.close();
+					container.remove();
+				}
+			});
 
 			return part;
 		};
@@ -105,23 +134,26 @@ suite('Scoped Editor Service', () => {
 		const explicit = createInput('/explicit.txt');
 		await serviceOfB.openEditor(explicit, { pinned: true }, a.activeGroup);
 
-		assert.deepStrictEqual({
-			unspecified: where(unspecified),
-			active: where(active),
-			side: where(side),
-			several: several.map(where),
-			explicit: where(explicit),
-			groupsOfA: a.groups.length,
-			groupsOfB: b.groups.length
-		}, {
-			unspecified: 'b',
-			active: 'b',
-			side: 'b',
-			several: ['b', 'b'],
-			explicit: 'a',
-			groupsOfA: 1,
-			groupsOfB: 2
-		});
+		assert.deepStrictEqual(
+			{
+				unspecified: where(unspecified),
+				active: where(active),
+				side: where(side),
+				several: several.map(where),
+				explicit: where(explicit),
+				groupsOfA: a.groups.length,
+				groupsOfB: b.groups.length
+			},
+			{
+				unspecified: 'b',
+				active: 'b',
+				side: 'b',
+				several: ['b', 'b'],
+				explicit: 'a',
+				groupsOfA: 1,
+				groupsOfB: 2
+			}
+		);
 	});
 
 	test('while focus is in the part of the scoped service, opens resolve as before', async () => {
@@ -135,7 +167,10 @@ suite('Scoped Editor Service', () => {
 		const viaGlobal = createInput('/global.txt');
 		await editorService.openEditor(viaGlobal, { pinned: true });
 
-		assert.deepStrictEqual({ scoped: nameOfPartWith(parts, { b }, viaScoped), global: nameOfPartWith(parts, { b }, viaGlobal) }, { scoped: 'b', global: 'b' });
+		assert.deepStrictEqual(
+			{ scoped: nameOfPartWith(parts, { b }, viaScoped), global: nameOfPartWith(parts, { b }, viaGlobal) },
+			{ scoped: 'b', global: 'b' }
+		);
 	});
 
 	test('the global editor service still opens in the part with focus', async () => {
@@ -158,7 +193,7 @@ suite('Scoped Editor Service', () => {
 		assert.deepStrictEqual({ opened: !!pane, inB: !!pane && b.groups.some(group => group.id === pane.group.id) }, { opened: true, inB: true });
 	});
 
-	test('the main part\'s scoped service with a modal editor open still closes the modal and opens in the main part', async () => {
+	test(`the main part's scoped service with a modal editor open still closes the modal and opens in the main part`, async () => {
 		const { parts } = await createServices();
 		const modalPart = await parts.createModalEditorPart();
 		await modalPart.activeGroup.openEditor(createInput('/modal.txt'));
@@ -167,7 +202,10 @@ suite('Scoped Editor Service', () => {
 		const input = createInput('/main-scoped.txt');
 		await scopedEditorServiceOf(parts, parts.mainPart).openEditor(input, { pinned: true });
 
-		assert.deepStrictEqual({ main: parts.mainPart.groups.some(group => group.contains(input)), modalOpen: !!parts.activeModalEditorPart }, { main: true, modalOpen: false });
+		assert.deepStrictEqual(
+			{ main: parts.mainPart.groups.some(group => group.contains(input)), modalOpen: !!parts.activeModalEditorPart },
+			{ main: true, modalOpen: false }
+		);
 	});
 
 	test('the global service, and a scoped one while its part has focus, put a typed editor into its group synchronously, as before', async () => {
@@ -187,12 +225,15 @@ suite('Scoped Editor Service', () => {
 		assert.deepStrictEqual({ globalSync, scopedSync }, { globalSync: true, scopedSync: true });
 	});
 
-	test('several editors opened to the side through a scoped service open beside its part\'s group, in one new group of that part', async () => {
+	test(`several editors opened to the side through a scoped service open beside its part's group, in one new group of that part`, async () => {
 		const { parts, a, b } = await createServices();
 		focusIn(a);
 
 		const editors = [createInput('/side1.txt'), createInput('/side2.txt')];
-		await scopedEditorServiceOf(parts, b).openEditors(editors.map(editor => ({ editor, options: { pinned: true } })), SIDE_GROUP);
+		await scopedEditorServiceOf(parts, b).openEditors(
+			editors.map(editor => ({ editor, options: { pinned: true } })),
+			SIDE_GROUP
+		);
 
 		const groupsWith = editors.map(editor => b.groups.findIndex(group => group.contains(editor)));
 		assert.deepStrictEqual({ groupsOfA: a.groups.length, groupsOfB: b.groups.length, groupsWith }, { groupsOfA: 1, groupsOfB: 2, groupsWith: [1, 1] });

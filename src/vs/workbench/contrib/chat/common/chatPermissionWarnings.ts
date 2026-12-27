@@ -57,7 +57,7 @@ export function resetShownWarnings(): void {
 const ELEVATION_RANK: ReadonlyMap<ChatPermissionLevel, number> = new Map([
 	[ChatPermissionLevel.Assisted, 1],
 	[ChatPermissionLevel.AutoApprove, 2],
-	[ChatPermissionLevel.Autopilot, 2],
+	[ChatPermissionLevel.Autopilot, 2]
 ]);
 
 export function hasShownElevatedWarning(level: ChatPermissionLevel, storageService: IStorageService): boolean {
@@ -92,27 +92,41 @@ interface IElevatedWarningCopy {
 function getElevatedWarningCopy(level: ChatPermissionLevel, defaultSettingKey: string, levelLabel?: string): IElevatedWarningCopy | undefined {
 	switch (level) {
 		case ChatPermissionLevel.Assisted:
-			levelLabel ??= localize('permissions.assisted', "Auto Approvals");
+			levelLabel ??= localize('permissions.assisted', 'Auto Approvals');
 			return {
-				title: localize('permissions.assisted.warning.title', "Enable {0}?", levelLabel),
-				confirm: localize('permissions.assisted.warning.confirm', "Enable"),
+				title: localize('permissions.assisted.warning.title', 'Enable {0}?', levelLabel),
+				confirm: localize('permissions.assisted.warning.confirm', 'Enable'),
 				icon: Codicon.sparkle,
-				detail: localize('permissions.assisted.warning.detail', "{0} uses model recommendations to approve tool calls. Copilot will still ask when the model requires approval, excludes the request from automatic approval, or cannot make a recommendation.\n\nTo make this the starting permission level for new sessions, change the [{1}](command:workbench.action.openSettings?%5B%22{1}%22%5D) setting.", levelLabel, defaultSettingKey),
+				detail: localize(
+					'permissions.assisted.warning.detail',
+					'{0} uses model recommendations to approve tool calls. Copilot will still ask when the model requires approval, excludes the request from automatic approval, or cannot make a recommendation.\n\nTo make this the starting permission level for new sessions, change the [{1}](command:workbench.action.openSettings?%5B%22{1}%22%5D) setting.',
+					levelLabel,
+					defaultSettingKey
+				)
 			};
 		case ChatPermissionLevel.Autopilot:
 			return {
-				title: localize('permissions.autopilot.warning.title', "Enable Autopilot?"),
-				confirm: localize('permissions.autopilot.warning.confirm', "Enable"),
+				title: localize('permissions.autopilot.warning.title', 'Enable Autopilot?'),
+				confirm: localize('permissions.autopilot.warning.confirm', 'Enable'),
 				icon: Codicon.rocket,
-				detail: localize('permissions.autopilot.warning.detail', "Autopilot will auto-approve all tool calls and continue working autonomously until the task is complete. This includes terminal commands, file edits, and external tool calls. The agent will make decisions on your behalf without asking for confirmation.\n\nYou can stop the agent at any time by clicking the stop button. This applies to the current session only.\n\nTo make this the starting permission level for new sessions, change the [{0}](command:workbench.action.openSettings?%5B%22{0}%22%5D) setting.", defaultSettingKey),
+				detail: localize(
+					'permissions.autopilot.warning.detail',
+					'Autopilot will auto-approve all tool calls and continue working autonomously until the task is complete. This includes terminal commands, file edits, and external tool calls. The agent will make decisions on your behalf without asking for confirmation.\n\nYou can stop the agent at any time by clicking the stop button. This applies to the current session only.\n\nTo make this the starting permission level for new sessions, change the [{0}](command:workbench.action.openSettings?%5B%22{0}%22%5D) setting.',
+					defaultSettingKey
+				)
 			};
 		case ChatPermissionLevel.AutoApprove:
-			levelLabel ??= localize('permissions.autoApprove', "Bypass Approvals");
+			levelLabel ??= localize('permissions.autoApprove', 'Bypass Approvals');
 			return {
-				title: localize('permissions.autoApprove.warning.title', "Enable {0}?", levelLabel),
-				confirm: localize('permissions.autoApprove.warning.confirm', "Enable"),
+				title: localize('permissions.autoApprove.warning.title', 'Enable {0}?', levelLabel),
+				confirm: localize('permissions.autoApprove.warning.confirm', 'Enable'),
 				icon: Codicon.warning,
-				detail: localize('permissions.autoApprove.warning.detail', "{0} will auto-approve all tool calls without asking for confirmation. This includes file edits, terminal commands, and external tool calls.\n\nTo make this the starting permission level for new sessions, change the [{1}](command:workbench.action.openSettings?%5B%22{1}%22%5D) setting.", levelLabel, defaultSettingKey),
+				detail: localize(
+					'permissions.autoApprove.warning.detail',
+					'{0} will auto-approve all tool calls without asking for confirmation. This includes file edits, terminal commands, and external tool calls.\n\nTo make this the starting permission level for new sessions, change the [{1}](command:workbench.action.openSettings?%5B%22{1}%22%5D) setting.',
+					levelLabel,
+					defaultSettingKey
+				)
 			};
 		default:
 			return undefined;
@@ -143,7 +157,7 @@ export async function maybeConfirmElevatedPermissionLevel(
 	level: ChatPermissionLevel,
 	dialogService: IDialogService,
 	storageService: IStorageService,
-	options?: { readonly defaultSettingKey?: string; readonly levelLabel?: string },
+	options?: { readonly defaultSettingKey?: string; readonly levelLabel?: string }
 ): Promise<boolean> {
 	const key = dontShowAgainKey(level);
 	if (!key || hasShownElevatedWarning(level, storageService)) {
@@ -161,26 +175,25 @@ export async function maybeConfirmElevatedPermissionLevel(
 		buttons: [
 			{
 				label: copy.confirm,
-				run: () => true,
+				run: () => true
 			},
 			{
-				label: localize('permissions.warning.cancel', "Cancel"),
-				run: () => false,
-			},
+				label: localize('permissions.warning.cancel', 'Cancel'),
+				run: () => false
+			}
 		],
 		checkbox: {
 			label: localize('permissions.warning.dontShowAgain', "Don't show again"),
-			checked: false,
+			checked: false
 		},
 		custom: {
 			icon: copy.icon,
-			markdownDetails: [{
-				markdown: new MarkdownString(
-					copy.detail,
-					{ isTrusted: { enabledCommands: ['workbench.action.openSettings'] } },
-				),
-			}],
-		},
+			markdownDetails: [
+				{
+					markdown: new MarkdownString(copy.detail, { isTrusted: { enabledCommands: ['workbench.action.openSettings'] } })
+				}
+			]
+		}
 	});
 	if (result.result !== true) {
 		return false;

@@ -8,16 +8,17 @@ import { Button, unthemedButtonStyles } from '../../../../browser/ui/button/butt
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 suite('Button', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('disabling a hovered button clears its hover background', () => {
 		const container = document.createElement('div');
-		const button = store.add(new Button(container, {
-			...unthemedButtonStyles,
-			buttonBackground: 'red',
-			buttonHoverBackground: 'blue',
-		}));
+		const button = store.add(
+			new Button(container, {
+				...unthemedButtonStyles,
+				buttonBackground: 'red',
+				buttonHoverBackground: 'blue'
+			})
+		);
 
 		const backgrounds: string[] = [button.element.style.backgroundColor];
 		button.element.dispatchEvent(new MouseEvent('mouseover'));

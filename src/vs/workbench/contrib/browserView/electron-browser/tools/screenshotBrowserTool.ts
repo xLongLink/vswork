@@ -5,10 +5,7 @@
 
 import type { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
-import {
-	escapeMarkdownSyntaxTokens,
-	MarkdownString
-} from '../../../../../base/common/htmlContent.js';
+import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { isAuxiliaryWindow, type CodeWindow } from '../../../../../base/browser/window.js';
 import { getWindowById } from '../../../../../base/browser/dom.js';
 import { getZoomFactor } from '../../../../../base/browser/browser.js';
@@ -19,7 +16,17 @@ import { IAgentNetworkFilterService } from '../../../../../platform/networkFilte
 import { readImageDimensions } from '../../../../../base/common/image.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { GroupsOrder, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { BrowserViewSharingState, IBrowserViewModel, IBrowserViewWorkbenchService } from '../../common/browserView.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
 import { errorResult, getBrowserNetworkPolicyError, getSessionId, playwrightInvokeRaw } from './browserToolHelpers.js';
@@ -56,11 +63,11 @@ export const ScreenshotBrowserToolData: IToolData = {
 			},
 			scrollIntoViewIfNeeded: {
 				type: 'boolean',
-				description: 'Whether to scroll the element into view before capturing. Defaults to false.',
+				description: 'Whether to scroll the element into view before capturing. Defaults to false.'
 			}
 		},
-		required: ['pageId'],
-	},
+		required: ['pageId']
+	}
 };
 
 interface IScreenshotBrowserToolParams {
@@ -113,26 +120,105 @@ type ScreenshotCapturedEvent = {
 type ScreenshotCapturedClassification = {
 	// Screenshot tool options
 	screenshotType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What kind of screenshot was captured (element or viewport).' };
-	selectorSource: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'How the screenshot tool received its target element (ref, selector, or none).' };
-	scrollIntoViewIfNeeded: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the tool was asked to scroll the target element into view before capturing.' };
+	selectorSource: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'How the screenshot tool received its target element (ref, selector, or none).';
+	};
+	scrollIntoViewIfNeeded: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the tool was asked to scroll the target element into view before capturing.';
+	};
 	// Image metadata
-	imageWidth: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Width of the captured screenshot image in pixels (undefined if it could not be determined).' };
-	imageHeight: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Height of the captured screenshot image in pixels (undefined if it could not be determined).' };
-	byteLength: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Encoded size of the screenshot buffer in bytes.' };
+	imageWidth: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Width of the captured screenshot image in pixels (undefined if it could not be determined).';
+	};
+	imageHeight: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Height of the captured screenshot image in pixels (undefined if it could not be determined).';
+	};
+	byteLength: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Encoded size of the screenshot buffer in bytes.';
+	};
 	// Conversion factors
-	windowZoomFactor: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'VS Code per-window zoom factor for the hosting window (undefined if no editor currently holds the browser view).' };
-	windowDevicePixelRatio: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'OS HiDPI scaling factor for the hosting window (window.devicePixelRatio). Includes windowZoomFactor. Undefined if no editor currently holds the browser view.' };
-	browserZoomFactor: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Content zoom factor of the integrated browser view.' };
+	windowZoomFactor: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'VS Code per-window zoom factor for the hosting window (undefined if no editor currently holds the browser view).';
+	};
+	windowDevicePixelRatio: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'OS HiDPI scaling factor for the hosting window (window.devicePixelRatio). Includes windowZoomFactor. Undefined if no editor currently holds the browser view.';
+	};
+	browserZoomFactor: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Content zoom factor of the integrated browser view.';
+	};
 	// Window metadata
-	windowInnerWidth: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Inner width of the hosting VS Code window viewport, in workbench CSS pixels (window.innerWidth). Undefined if no editor currently holds the browser view.' };
-	windowInnerHeight: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Inner height of the hosting VS Code window viewport, in workbench CSS pixels (window.innerHeight). Undefined if no editor currently holds the browser view.' };
-	isInAuxiliaryWindow: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the browser view was hosted in a VS Code auxiliary window at capture time (undefined if no editor currently holds the browser view).' };
-	isBrowserViewVisible: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the browser view was mounted and being painted in an editor pane at capture time (false if the model was not bound to a visible editor).' };
+	windowInnerWidth: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Inner width of the hosting VS Code window viewport, in workbench CSS pixels (window.innerWidth). Undefined if no editor currently holds the browser view.';
+	};
+	windowInnerHeight: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Inner height of the hosting VS Code window viewport, in workbench CSS pixels (window.innerHeight). Undefined if no editor currently holds the browser view.';
+	};
+	isInAuxiliaryWindow: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the browser view was hosted in a VS Code auxiliary window at capture time (undefined if no editor currently holds the browser view).';
+	};
+	isBrowserViewVisible: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the browser view was mounted and being painted in an editor pane at capture time (false if the model was not bound to a visible editor).';
+	};
 	// Screen metadata
-	screenWidth: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Width of the screen the hosting VS Code window is on, in OS-level CSS pixels (window.screen.width, unaffected by windowZoomFactor). Undefined if no editor currently holds the browser view.' };
-	screenHeight: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Height of the screen the hosting VS Code window is on, in OS-level CSS pixels (window.screen.height, unaffected by windowZoomFactor). Undefined if no editor currently holds the browser view.' };
-	screenAvailWidth: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Width of the available screen area (excluding OS chrome such as the taskbar/dock), in OS-level CSS pixels (window.screen.availWidth, unaffected by windowZoomFactor). Undefined if no editor currently holds the browser view.' };
-	screenAvailHeight: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Height of the available screen area (excluding OS chrome such as the taskbar/dock), in OS-level CSS pixels (window.screen.availHeight, unaffected by windowZoomFactor). Undefined if no editor currently holds the browser view.' };
+	screenWidth: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Width of the screen the hosting VS Code window is on, in OS-level CSS pixels (window.screen.width, unaffected by windowZoomFactor). Undefined if no editor currently holds the browser view.';
+	};
+	screenHeight: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Height of the screen the hosting VS Code window is on, in OS-level CSS pixels (window.screen.height, unaffected by windowZoomFactor). Undefined if no editor currently holds the browser view.';
+	};
+	screenAvailWidth: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Width of the available screen area (excluding OS chrome such as the taskbar/dock), in OS-level CSS pixels (window.screen.availWidth, unaffected by windowZoomFactor). Undefined if no editor currently holds the browser view.';
+	};
+	screenAvailHeight: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Height of the available screen area (excluding OS chrome such as the taskbar/dock), in OS-level CSS pixels (window.screen.availHeight, unaffected by windowZoomFactor). Undefined if no editor currently holds the browser view.';
+	};
 	owner: 'jruales';
 	comment: 'A screenshot was successfully captured by the Integrated Browser screenshot tool.';
 };
@@ -143,21 +229,21 @@ export class ScreenshotBrowserTool implements IToolImpl {
 		@IPlaywrightService private readonly playwrightService: IPlaywrightService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
-		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService,
-	) { }
+		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService
+	) {}
 
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const params = _context.parameters as IScreenshotBrowserToolParams;
 		if (params.element) {
 			const element = escapeMarkdownSyntaxTokens(params.element);
 			return {
-				invocationMessage: new MarkdownString(localize('browser.screenshot.invocation.element', "Capturing screenshot of {0}", element)),
-				pastTenseMessage: new MarkdownString(localize('browser.screenshot.past.element', "Captured screenshot of {0}", element)),
+				invocationMessage: new MarkdownString(localize('browser.screenshot.invocation.element', 'Capturing screenshot of {0}', element)),
+				pastTenseMessage: new MarkdownString(localize('browser.screenshot.past.element', 'Captured screenshot of {0}', element))
 			};
 		}
 		return {
-			invocationMessage: localize('browser.screenshot.invocation', "Capturing browser screenshot"),
-			pastTenseMessage: localize('browser.screenshot.past', "Captured browser screenshot"),
+			invocationMessage: localize('browser.screenshot.invocation', 'Capturing browser screenshot'),
+			pastTenseMessage: localize('browser.screenshot.past', 'Captured browser screenshot')
 		};
 	}
 
@@ -182,7 +268,7 @@ export class ScreenshotBrowserTool implements IToolImpl {
 		}
 		if (invocation.context?.sandboxNetworkRestrictions?.sandboxEnabled) {
 			if (!matchesBrowserViewSandboxSession(browserViewModel.owner, browserViewModel.sandboxSessionId, sessionId)) {
-				return errorResult(localize('browser.sandbox.pageNotAvailable', "No browser page found with ID {0} in this sandboxed session.", params.pageId));
+				return errorResult(localize('browser.sandbox.pageNotAvailable', 'No browser page found with ID {0} in this sandboxed session.', params.pageId));
 			}
 			const policyError = getBrowserNetworkPolicyError(browserViewModel.url, this.agentNetworkFilterService);
 			if (policyError) {
@@ -190,13 +276,23 @@ export class ScreenshotBrowserTool implements IToolImpl {
 			}
 		}
 
-		const bounds = selector && await playwrightInvokeRaw(this.playwrightService, sessionId, params.pageId, async (page, selector, scrollIntoViewIfNeeded) => {
-			const locator = page.locator(selector);
-			if (scrollIntoViewIfNeeded) {
-				await locator.scrollIntoViewIfNeeded();
-			}
-			return locator.boundingBox();
-		}, selector, params.scrollIntoViewIfNeeded) || undefined;
+		const bounds =
+			(selector &&
+				(await playwrightInvokeRaw(
+					this.playwrightService,
+					sessionId,
+					params.pageId,
+					async (page, selector, scrollIntoViewIfNeeded) => {
+						const locator = page.locator(selector);
+						if (scrollIntoViewIfNeeded) {
+							await locator.scrollIntoViewIfNeeded();
+						}
+						return locator.boundingBox();
+					},
+					selector,
+					params.scrollIntoViewIfNeeded
+				))) ||
+			undefined;
 		const screenshot = await browserViewModel.captureScreenshot({ pageRect: bounds });
 
 		const dimensions = readImageDimensions(screenshot);
@@ -223,7 +319,7 @@ export class ScreenshotBrowserTool implements IToolImpl {
 			screenWidth: hostWindow?.screen.width,
 			screenHeight: hostWindow?.screen.height,
 			screenAvailWidth: hostWindow?.screen.availWidth,
-			screenAvailHeight: hostWindow?.screen.availHeight,
+			screenAvailHeight: hostWindow?.screen.availHeight
 		});
 
 		return {
@@ -232,10 +328,10 @@ export class ScreenshotBrowserTool implements IToolImpl {
 					kind: 'data',
 					value: {
 						mimeType: 'image/jpeg',
-						data: screenshot,
-					},
-				},
-			],
+						data: screenshot
+					}
+				}
+			]
 		};
 	}
 

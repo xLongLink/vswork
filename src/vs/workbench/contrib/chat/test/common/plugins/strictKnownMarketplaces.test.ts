@@ -31,7 +31,7 @@ suite('strictKnownMarketplaces', () => {
 			null,
 			42,
 			'github',
-			{ repo: 'owner/repo' }, // missing source
+			{ repo: 'owner/repo' } // missing source
 		];
 		assert.deepStrictEqual(getStrictKnownMarketplaces(value), [{ source: 'github', repo: 'owner/repo' }]);
 	});
@@ -55,20 +55,25 @@ suite('strictKnownMarketplaces', () => {
 			const suffix = revision ? `#${revision}` : '';
 			const allowlist: IStrictMarketplaceSource[] = [{ source: 'github', repo: 'microsoft/vscode', ref: revision }];
 			const candidate = parseMarketplaceReference(`https://github.com/microsoft/vscode/../../example/unapproved.git${suffix}`);
-			assert.deepStrictEqual({
-				crafted: !!candidate && isMarketplaceReferenceAllowed(allowlist, candidate),
-				direct: isMarketplaceReferenceAllowed(allowlist, ref(`example/unapproved${suffix}`)),
-				approved: isMarketplaceReferenceAllowed(allowlist, ref(`microsoft/vscode${suffix}`)),
-			}, { crafted: false, direct: false, approved: true });
+			assert.deepStrictEqual(
+				{
+					crafted: !!candidate && isMarketplaceReferenceAllowed(allowlist, candidate),
+					direct: isMarketplaceReferenceAllowed(allowlist, ref(`example/unapproved${suffix}`)),
+					approved: isMarketplaceReferenceAllowed(allowlist, ref(`microsoft/vscode${suffix}`))
+				},
+				{ crafted: false, direct: false, approved: true }
+			);
 		});
 	}
 
 	test('a GitHub repository prefix is not a marketplace identity', () => {
 		const allowlist: IStrictMarketplaceSource[] = [{ source: 'github', repo: 'microsoft/vscode' }];
-		assert.deepStrictEqual([
-			'https://github.com/microsoft/vscode/another.git',
-			'git@github.com:microsoft/vscode/another.git',
-		].map(value => isMarketplaceReferenceAllowed(allowlist, ref(value))), [false, false]);
+		assert.deepStrictEqual(
+			['https://github.com/microsoft/vscode/another.git', 'git@github.com:microsoft/vscode/another.git'].map(value =>
+				isMarketplaceReferenceAllowed(allowlist, ref(value))
+			),
+			[false, false]
+		);
 	});
 
 	test('github entry ref must match exactly (tri-state)', () => {
@@ -98,26 +103,30 @@ suite('strictKnownMarketplaces', () => {
 			test(`${source} allowlist preserves repository path case for ${prefix}`, () => {
 				const url = `${prefix}Team/Catalog.git`;
 				const allowlist: IStrictMarketplaceSource[] = [{ source, url, ref: 'Main' }];
-				assert.deepStrictEqual([
-					`${url}#Main`,
-					`${url.replace('example.com', 'EXAMPLE.COM')}#Main`,
-					`${prefix}team/Catalog.git#Main`,
-					`${prefix}Team/catalog.git#Main`,
-					`${prefix}Team/Catalog.GIT#Main`,
-					`${url}#main`,
-					url,
-				].map(value => isMarketplaceReferenceAllowed(allowlist, ref(value))), [true, true, false, false, false, false, false]);
+				assert.deepStrictEqual(
+					[
+						`${url}#Main`,
+						`${url.replace('example.com', 'EXAMPLE.COM')}#Main`,
+						`${prefix}team/Catalog.git#Main`,
+						`${prefix}Team/catalog.git#Main`,
+						`${prefix}Team/Catalog.GIT#Main`,
+						`${url}#main`,
+						url
+					].map(value => isMarketplaceReferenceAllowed(allowlist, ref(value))),
+					[true, true, false, false, false, false, false]
+				);
 			});
 		}
 	}
 
 	test('GitHub repository case variants still match the approved marketplace', () => {
 		const allowlist: IStrictMarketplaceSource[] = [{ source: 'github', repo: 'Microsoft/VSCode' }];
-		assert.deepStrictEqual([
-			'microsoft/vscode',
-			'https://GITHUB.COM/MICROSOFT/vscode.git',
-			'git@github.com:microsoft/VSCODE.git',
-		].map(value => isMarketplaceReferenceAllowed(allowlist, ref(value))), [true, true, true]);
+		assert.deepStrictEqual(
+			['microsoft/vscode', 'https://GITHUB.COM/MICROSOFT/vscode.git', 'git@github.com:microsoft/VSCODE.git'].map(value =>
+				isMarketplaceReferenceAllowed(allowlist, ref(value))
+			),
+			[true, true, true]
+		);
 	});
 
 	test('url entry honors a pinned ref', () => {
@@ -141,8 +150,17 @@ suite('strictKnownMarketplaces', () => {
 
 	test('hostPattern matches by host; invalid regex is treated as non-matching', () => {
 		assert.strictEqual(isMarketplaceReferenceAllowed([{ source: 'hostPattern', hostPattern: '^github\\.com$' }], ref('microsoft/vscode')), true);
-		assert.strictEqual(isMarketplaceReferenceAllowed([{ source: 'hostPattern', hostPattern: '\\.internal\\.example\\.com$' }], ref('https://plugins.internal.example.com/team/kit.git')), true);
-		assert.strictEqual(isMarketplaceReferenceAllowed([{ source: 'hostPattern', hostPattern: '^github\\.com$' }], ref('https://example.com/team/kit.git')), false);
+		assert.strictEqual(
+			isMarketplaceReferenceAllowed(
+				[{ source: 'hostPattern', hostPattern: '\\.internal\\.example\\.com$' }],
+				ref('https://plugins.internal.example.com/team/kit.git')
+			),
+			true
+		);
+		assert.strictEqual(
+			isMarketplaceReferenceAllowed([{ source: 'hostPattern', hostPattern: '^github\\.com$' }], ref('https://example.com/team/kit.git')),
+			false
+		);
 		assert.strictEqual(isMarketplaceReferenceAllowed([{ source: 'hostPattern', hostPattern: '(' }], ref('microsoft/vscode')), false);
 	});
 

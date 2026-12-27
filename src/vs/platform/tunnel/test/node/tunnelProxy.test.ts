@@ -32,7 +32,9 @@ function mockTunnelProtocol(socket: import('net').Socket) {
 	return takeRemoteTunnelStream({
 		getSocket: () => new NodeSocket(socket),
 		readEntireBuffer: () => VSBuffer.alloc(0),
-		dispose: () => { /* NodeSocket owns the underlying socket */ },
+		dispose: () => {
+			/* NodeSocket owns the underlying socket */
+		}
 	});
 }
 
@@ -73,13 +75,14 @@ function createDuplexConnectFn(targetPort: number): ITunnelConnectFn {
  * (the proxy never sees a `net.Socket`) rather than the raw-socket fast path.
  */
 class ManagedTestSocket extends Disposable implements ISocket {
-
 	private readonly _onData = this._register(new Emitter<VSBuffer>());
 	private readonly _onClose = this._register(new Emitter<SocketCloseEvent>());
 	private readonly _onEnd = this._register(new Emitter<void>());
 
 	private _isDisposed = false;
-	get isDisposed(): boolean { return this._isDisposed; }
+	get isDisposed(): boolean {
+		return this._isDisposed;
+	}
 
 	constructor(private readonly _socket: import('net').Socket) {
 		super();
@@ -87,16 +90,28 @@ class ManagedTestSocket extends Disposable implements ISocket {
 		this._socket.on('end', () => this._onEnd.fire());
 		this._socket.on('close', hadError => this._onClose.fire({ type: SocketCloseEventType.NodeSocketCloseEvent, hadError, error: undefined }));
 		// Swallow transport errors; they surface to the proxy as a close event.
-		this._socket.on('error', () => { });
+		this._socket.on('error', () => {});
 	}
 
-	onData(listener: (e: VSBuffer) => void): IDisposable { return this._onData.event(listener); }
-	onClose(listener: (e: SocketCloseEvent) => void): IDisposable { return this._onClose.event(listener); }
-	onEnd(listener: () => void): IDisposable { return this._onEnd.event(listener); }
-	write(buffer: VSBuffer): void { this._socket.write(buffer.buffer); }
-	end(): void { this._socket.end(); }
-	drain(): Promise<void> { return Promise.resolve(); }
-	traceSocketEvent(): void { }
+	onData(listener: (e: VSBuffer) => void): IDisposable {
+		return this._onData.event(listener);
+	}
+	onClose(listener: (e: SocketCloseEvent) => void): IDisposable {
+		return this._onClose.event(listener);
+	}
+	onEnd(listener: () => void): IDisposable {
+		return this._onEnd.event(listener);
+	}
+	write(buffer: VSBuffer): void {
+		this._socket.write(buffer.buffer);
+	}
+	end(): void {
+		this._socket.end();
+	}
+	drain(): Promise<void> {
+		return Promise.resolve();
+	}
+	traceSocketEvent(): void {}
 
 	override dispose(): void {
 		this._isDisposed = true;
@@ -125,7 +140,9 @@ function createManagedConnectFn(targetPort: number, onSocket?: (socket: ManagedT
 		return takeRemoteTunnelStream({
 			getSocket: () => managed,
 			readEntireBuffer: () => VSBuffer.alloc(0),
-			dispose: () => { /* the adapter owns and disposes the managed socket */ },
+			dispose: () => {
+				/* the adapter owns and disposes the managed socket */
+			}
 		});
 	};
 }
@@ -158,9 +175,11 @@ function pullByteStream(socket: import('net').Socket): ITunnelByteStream {
 			const chunk = chunks.shift();
 			return chunk ? VSBuffer.wrap(chunk) : undefined;
 		},
-		write: data => new Promise<void>((resolve, reject) => socket.write(data.buffer, err => err ? reject(err) : resolve())),
-		end: async () => { socket.end(); },
-		dispose: () => socket.destroy(),
+		write: data => new Promise<void>((resolve, reject) => socket.write(data.buffer, err => (err ? reject(err) : resolve()))),
+		end: async () => {
+			socket.end();
+		},
+		dispose: () => socket.destroy()
 	};
 }
 
@@ -186,33 +205,36 @@ async function proxyConnectSocket(info: ITunnelProxyInfo, target: string, auth: 
  */
 async function proxyRequest(
 	info: ITunnelProxyInfo,
-	options: { method?: string; path: string; auth?: boolean; headers?: Record<string, string> },
+	options: { method?: string; path: string; auth?: boolean; headers?: Record<string, string> }
 ): Promise<{ statusCode: number; headers: IncomingHttpHeaders; body: string }> {
 	const https = await import('https');
 	return new Promise((resolve, reject) => {
-		const authHeader = options.auth
-			? 'Basic ' + Buffer.from(`${info.credentials.username}:${info.credentials.password}`).toString('base64')
-			: undefined;
+		const authHeader = options.auth ? 'Basic ' + Buffer.from(`${info.credentials.username}:${info.credentials.password}`).toString('base64') : undefined;
 
-		const req = https.request({
-			hostname: '127.0.0.1',
-			port: info.port,
-			method: options.method ?? 'GET',
-			path: options.path,
-			headers: {
-				...options.headers,
-				...(authHeader ? { 'Proxy-Authorization': authHeader } : {}),
+		const req = https.request(
+			{
+				hostname: '127.0.0.1',
+				port: info.port,
+				method: options.method ?? 'GET',
+				path: options.path,
+				headers: {
+					...options.headers,
+					...(authHeader ? { 'Proxy-Authorization': authHeader } : {})
+				},
+				rejectUnauthorized: false
 			},
-			rejectUnauthorized: false,
-		}, res => {
-			const chunks: Buffer[] = [];
-			res.on('data', c => chunks.push(c));
-			res.on('end', () => resolve({
-				statusCode: res.statusCode!,
-				headers: res.headers,
-				body: Buffer.concat(chunks).toString(),
-			}));
-		});
+			res => {
+				const chunks: Buffer[] = [];
+				res.on('data', c => chunks.push(c));
+				res.on('end', () =>
+					resolve({
+						statusCode: res.statusCode!,
+						headers: res.headers,
+						body: Buffer.concat(chunks).toString()
+					})
+				);
+			}
+		);
 		req.on('error', reject);
 		req.end();
 	});
@@ -223,11 +245,7 @@ async function proxyRequest(
  * return the response status line and the underlying TLS socket for
  * further I/O.
  */
-async function proxyConnect(
-	info: ITunnelProxyInfo,
-	target: string,
-	auth: boolean,
-): Promise<{ statusCode: number; socket: TLSSocket }> {
+async function proxyConnect(info: ITunnelProxyInfo, target: string, auth: boolean): Promise<{ statusCode: number; socket: TLSSocket }> {
 	const socket = await proxyConnectSocket(info, target, auth);
 	return new Promise((resolve, reject) => {
 		let data = '';
@@ -247,7 +265,6 @@ async function proxyConnect(
 }
 
 suite('TunnelProxy', () => {
-
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let targetServer: Server;
@@ -299,11 +316,14 @@ suite('TunnelProxy', () => {
 	test('server uses TLS', async () => {
 		const tls = await import('tls');
 		const socket = await new Promise<TLSSocket>((resolve, reject) => {
-			const s = tls.connect({
-				host: '127.0.0.1',
-				port: proxyInfo.port,
-				rejectUnauthorized: false,
-			}, () => resolve(s));
+			const s = tls.connect(
+				{
+					host: '127.0.0.1',
+					port: proxyInfo.port,
+					rejectUnauthorized: false
+				},
+				() => resolve(s)
+			);
 			s.on('error', reject);
 		});
 		assert.ok(socket.encrypted);
@@ -317,17 +337,13 @@ suite('TunnelProxy', () => {
 	test('rejects plain HTTP request without credentials (407)', async () => {
 		const res = await proxyRequest(proxyInfo, {
 			path: `http://127.0.0.1:${targetPort}/hello`,
-			auth: false,
+			auth: false
 		});
 		assert.strictEqual(res.statusCode, 407);
 	});
 
 	test('rejects CONNECT without credentials (407)', async () => {
-		const { statusCode, socket } = await proxyConnect(
-			proxyInfo,
-			`127.0.0.1:${targetPort}`,
-			false,
-		);
+		const { statusCode, socket } = await proxyConnect(proxyInfo, `127.0.0.1:${targetPort}`, false);
 		assert.strictEqual(statusCode, 407);
 		socket.end();
 	});
@@ -337,7 +353,7 @@ suite('TunnelProxy', () => {
 	test('forwards authenticated HTTP GET to target', async () => {
 		const res = await proxyRequest(proxyInfo, {
 			path: `http://127.0.0.1:${targetPort}/some/path`,
-			auth: true,
+			auth: true
 		});
 		assert.strictEqual(res.statusCode, 200);
 		assert.strictEqual(res.body, `ECHO GET /some/path`);
@@ -348,19 +364,22 @@ suite('TunnelProxy', () => {
 		const info = await proxy.start();
 		const res = await proxyRequest(info, {
 			path: `http://127.0.0.1:${targetPort}/duplex?secret=redacted`,
-			auth: true,
+			auth: true
 		});
-		assert.deepStrictEqual({ statusCode: res.statusCode, body: res.body }, {
-			statusCode: 200,
-			body: 'ECHO GET /duplex?secret=redacted',
-		});
+		assert.deepStrictEqual(
+			{ statusCode: res.statusCode, body: res.body },
+			{
+				statusCode: 200,
+				body: 'ECHO GET /duplex?secret=redacted'
+			}
+		);
 	});
 
 	test('forwards authenticated HTTP POST to target', async () => {
 		const res = await proxyRequest(proxyInfo, {
 			method: 'POST',
 			path: `http://127.0.0.1:${targetPort}/post`,
-			auth: true,
+			auth: true
 		});
 		assert.strictEqual(res.statusCode, 200);
 		assert.strictEqual(res.body, 'ECHO POST /post');
@@ -392,8 +411,8 @@ suite('TunnelProxy', () => {
 					'TE': 'trailers',
 					'Upgrade': 'websocket',
 					'X-Custom-Hop': 'should-be-removed',
-					'X-End-To-End': 'should-survive',
-				},
+					'X-End-To-End': 'should-survive'
+				}
 			});
 			assert.strictEqual(res.statusCode, 200);
 			const forwarded = JSON.parse(res.body);
@@ -419,7 +438,7 @@ suite('TunnelProxy', () => {
 	test('returns 400 for malformed URL', async () => {
 		const res = await proxyRequest(proxyInfo, {
 			path: 'not-a-valid-url',
-			auth: true,
+			auth: true
 		});
 		assert.strictEqual(res.statusCode, 400);
 	});
@@ -445,7 +464,7 @@ suite('TunnelProxy', () => {
 		for (let i = 0; i < 3; i++) {
 			const res = await proxyRequest(poolInfo, {
 				path: `http://127.0.0.1:${targetPort}/req${i}`,
-				auth: true,
+				auth: true
 			});
 			assert.strictEqual(res.statusCode, 200);
 			assert.strictEqual(res.body, `ECHO GET /req${i}`);
@@ -526,11 +545,7 @@ suite('TunnelProxy', () => {
 	// --- CONNECT tunneling ---
 
 	test('CONNECT establishes a tunnel to the target', async () => {
-		const { statusCode, socket } = await proxyConnect(
-			proxyInfo,
-			`127.0.0.1:${targetPort}`,
-			true,
-		);
+		const { statusCode, socket } = await proxyConnect(proxyInfo, `127.0.0.1:${targetPort}`, true);
 		assert.strictEqual(statusCode, 200);
 
 		// Send a raw HTTP request through the tunnel
@@ -546,14 +561,16 @@ suite('TunnelProxy', () => {
 
 	test('forwards HTTP and CONNECT through pull-based tunnel streams', async () => {
 		const net = await import('net');
-		const pullProxy = ds.add(new TunnelProxy(async () => {
-			const socket = net.createConnection({ host: '127.0.0.1', port: targetPort });
-			await new Promise<void>((resolve, reject) => {
-				socket.once('connect', resolve);
-				socket.once('error', reject);
-			});
-			return createTunnelStream(pullByteStream(socket));
-		}, new NullLogService()));
+		const pullProxy = ds.add(
+			new TunnelProxy(async () => {
+				const socket = net.createConnection({ host: '127.0.0.1', port: targetPort });
+				await new Promise<void>((resolve, reject) => {
+					socket.once('connect', resolve);
+					socket.once('error', reject);
+				});
+				return createTunnelStream(pullByteStream(socket));
+			}, new NullLogService())
+		);
 		const info = await pullProxy.start();
 
 		const http = await proxyRequest(info, { path: `http://127.0.0.1:${targetPort}/pull`, auth: true });
@@ -569,7 +586,7 @@ suite('TunnelProxy', () => {
 
 		assert.deepStrictEqual(
 			{ http: [http.statusCode, http.body], connect: statusCode, tunneled: tunneled.includes('ECHO GET /tunneled') },
-			{ http: [200, 'ECHO GET /pull'], connect: 200, tunneled: true },
+			{ http: [200, 'ECHO GET /pull'], connect: 200, tunneled: true }
 		);
 	});
 
@@ -584,16 +601,24 @@ suite('TunnelProxy', () => {
 		const port = (server.address() as AddressInfo).port;
 		let connects = 0;
 		const upstreamClosed = new DeferredPromise<void>();
-		const pullProxy = ds.add(new TunnelProxy(async () => {
-			connects++;
-			const socket = net.createConnection({ host: '127.0.0.1', port });
-			await new Promise<void>((resolve, reject) => {
-				socket.once('connect', resolve);
-				socket.once('error', reject);
-			});
-			const stream = pullByteStream(socket);
-			return createTunnelStream({ ...stream, dispose: () => { stream.dispose(); upstreamClosed.complete(); } });
-		}, new NullLogService()));
+		const pullProxy = ds.add(
+			new TunnelProxy(async () => {
+				connects++;
+				const socket = net.createConnection({ host: '127.0.0.1', port });
+				await new Promise<void>((resolve, reject) => {
+					socket.once('connect', resolve);
+					socket.once('error', reject);
+				});
+				const stream = pullByteStream(socket);
+				return createTunnelStream({
+					...stream,
+					dispose: () => {
+						stream.dispose();
+						upstreamClosed.complete();
+					}
+				});
+			}, new NullLogService())
+		);
 		const info = await pullProxy.start();
 
 		const first = await proxyRequest(info, { path: `http://127.0.0.1:${port}/first`, auth: true });
@@ -601,14 +626,18 @@ suite('TunnelProxy', () => {
 		for (const socket of serverSockets) {
 			socket.end();
 		}
-		const closed = await raceTimeout(upstreamClosed.p.then(() => true), 2000) ?? false;
+		const closed =
+			(await raceTimeout(
+				upstreamClosed.p.then(() => true),
+				2000
+			)) ?? false;
 		const second = await proxyRequest(info, { path: `http://127.0.0.1:${port}/second`, auth: true });
 		pullProxy.dispose();
 		server.close();
 
 		assert.deepStrictEqual(
 			{ first: [first.statusCode, first.body], closed, second: [second.statusCode, second.body], connects },
-			{ first: [200, 'OK /first'], closed: true, second: [200, 'OK /second'], connects: 2 },
+			{ first: [200, 'OK /first'], closed: true, second: [200, 'OK /second'], connects: 2 }
 		);
 	});
 
@@ -620,15 +649,17 @@ suite('TunnelProxy', () => {
 		await new Promise<void>(resolve => server.once('listening', resolve));
 		const port = (server.address() as AddressInfo).port;
 		const hosts: string[] = [];
-		const ipv6Proxy = ds.add(new TunnelProxy(async (host, destinationPort) => {
-			hosts.push(host);
-			const socket = net.createConnection({ host, port: destinationPort });
-			await new Promise<void>((resolve, reject) => {
-				socket.once('connect', resolve);
-				socket.once('error', reject);
-			});
-			return { stream: socket, leftover: VSBuffer.alloc(0) };
-		}, new NullLogService()));
+		const ipv6Proxy = ds.add(
+			new TunnelProxy(async (host, destinationPort) => {
+				hosts.push(host);
+				const socket = net.createConnection({ host, port: destinationPort });
+				await new Promise<void>((resolve, reject) => {
+					socket.once('connect', resolve);
+					socket.once('error', reject);
+				});
+				return { stream: socket, leftover: VSBuffer.alloc(0) };
+			}, new NullLogService())
+		);
 		const info = await ipv6Proxy.start();
 
 		const response = await proxyRequest(info, { path: `http://[::1]:${port}/ipv6`, auth: true });
@@ -638,7 +669,7 @@ suite('TunnelProxy', () => {
 		assert.deepStrictEqual({ status: response.statusCode, body: response.body, hosts }, { status: 200, body: 'OK /ipv6', hosts: ['::1'] });
 	});
 
-	test('delivers a CONNECT client\'s final bytes before closing the upstream stream', async () => {
+	test(`delivers a CONNECT client's final bytes before closing the upstream stream`, async () => {
 		const net = await import('net');
 		const received = new DeferredPromise<string>();
 		const server = net.createServer({ allowHalfOpen: true }, socket => {
@@ -646,21 +677,29 @@ suite('TunnelProxy', () => {
 			socket.on('data', chunk => chunks.push(chunk));
 			socket.on('end', () => received.complete(Buffer.concat(chunks).toString()));
 			socket.on('close', () => received.complete(Buffer.concat(chunks).toString()));
-			socket.on('error', () => { });
+			socket.on('error', () => {});
 		});
 		server.listen(0, '127.0.0.1');
 		await new Promise<void>(resolve => server.once('listening', resolve));
 		const port = (server.address() as AddressInfo).port;
-		const pullProxy = ds.add(new TunnelProxy(async () => {
-			const socket = net.createConnection({ host: '127.0.0.1', port });
-			await new Promise<void>((resolve, reject) => {
-				socket.once('connect', resolve);
-				socket.once('error', reject);
-			});
-			const stream = pullByteStream(socket);
-			// An upstream that takes a moment to accept each write, like a remote connection.
-			return createTunnelStream({ ...stream, write: async data => { await timeout(50); await stream.write(data); } });
-		}, new NullLogService()));
+		const pullProxy = ds.add(
+			new TunnelProxy(async () => {
+				const socket = net.createConnection({ host: '127.0.0.1', port });
+				await new Promise<void>((resolve, reject) => {
+					socket.once('connect', resolve);
+					socket.once('error', reject);
+				});
+				const stream = pullByteStream(socket);
+				// An upstream that takes a moment to accept each write, like a remote connection.
+				return createTunnelStream({
+					...stream,
+					write: async data => {
+						await timeout(50);
+						await stream.write(data);
+					}
+				});
+			}, new NullLogService())
+		);
 		const info = await pullProxy.start();
 
 		const { statusCode, socket } = await proxyConnect(info, `127.0.0.1:${port}`, true);
@@ -678,26 +717,38 @@ suite('TunnelProxy', () => {
 		const sockets = new Set<import('net').Socket>();
 		const server = net.createServer({ allowHalfOpen: true }, socket => {
 			sockets.add(socket);
-			socket.on('error', () => { });
+			socket.on('error', () => {});
 		});
 		server.listen(0, '127.0.0.1');
 		await new Promise<void>(resolve => server.once('listening', resolve));
 		const port = (server.address() as AddressInfo).port;
 		const upstreamClosed = new DeferredPromise<void>();
-		const pullProxy = ds.add(new TunnelProxy(async () => {
-			const socket = net.createConnection({ host: '127.0.0.1', port });
-			await new Promise<void>((resolve, reject) => {
-				socket.once('connect', resolve);
-				socket.once('error', reject);
-			});
-			const stream = pullByteStream(socket);
-			return createTunnelStream({ ...stream, dispose: () => { stream.dispose(); upstreamClosed.complete(); } });
-		}, new NullLogService()));
+		const pullProxy = ds.add(
+			new TunnelProxy(async () => {
+				const socket = net.createConnection({ host: '127.0.0.1', port });
+				await new Promise<void>((resolve, reject) => {
+					socket.once('connect', resolve);
+					socket.once('error', reject);
+				});
+				const stream = pullByteStream(socket);
+				return createTunnelStream({
+					...stream,
+					dispose: () => {
+						stream.dispose();
+						upstreamClosed.complete();
+					}
+				});
+			}, new NullLogService())
+		);
 		const info = await pullProxy.start();
 
 		const { statusCode, socket } = await proxyConnect(info, `127.0.0.1:${port}`, true);
 		socket.destroy();
-		const closed = await raceTimeout(upstreamClosed.p.then(() => true), 2000) ?? false;
+		const closed =
+			(await raceTimeout(
+				upstreamClosed.p.then(() => true),
+				2000
+			)) ?? false;
 		pullProxy.dispose();
 		for (const s of sockets) {
 			s.destroy();
@@ -714,17 +765,23 @@ suite('TunnelProxy', () => {
 			// The proxy logs each CONNECT right before queueing its connect, which starts at once while below the limit.
 			const queued = new DeferredPromise<void>();
 			let connects = 0;
-			const logService = new class extends NullLogService {
+			const logService = new (class extends NullLogService {
 				override trace(message: string): void {
 					if (message.startsWith('[TunnelProxy] CONNECT') && ++connects === 3) {
 						queued.complete();
 					}
 				}
-			};
-			const proxy = ds.add(new TunnelProxy(() => {
-				calls[maxConcurrentConnects]++;
-				return new Promise(() => { }); // a destination that never connects
-			}, logService, { maxConcurrentConnects }));
+			})();
+			const proxy = ds.add(
+				new TunnelProxy(
+					() => {
+						calls[maxConcurrentConnects]++;
+						return new Promise(() => {}); // a destination that never connects
+					},
+					logService,
+					{ maxConcurrentConnects }
+				)
+			);
 			const info = await proxy.start();
 			const sockets = await Promise.all(Array.from({ length: 3 }, () => proxyConnectSocket(info, 'stalled.test:443', true)));
 			await queued.p;
@@ -741,13 +798,15 @@ suite('TunnelProxy', () => {
 		const stream = await import('stream');
 		const connecting = new DeferredPromise<void>();
 		const connected = new DeferredPromise<ITunnelStream>();
-		const proxy = ds.add(new TunnelProxy(() => {
-			connecting.complete();
-			return connected.p;
-		}, new NullLogService()));
+		const proxy = ds.add(
+			new TunnelProxy(() => {
+				connecting.complete();
+				return connected.p;
+			}, new NullLogService())
+		);
 		const info = await proxy.start();
 		const socket = await proxyConnectSocket(info, '127.0.0.1:443', true);
-		socket.on('error', () => { });
+		socket.on('error', () => {});
 		const clientClosed = new Promise(resolve => socket.once('close', resolve));
 		await connecting.p;
 		// Disposing the proxy closes its clients while the tunnel is still connecting. Once the client sees that,
@@ -755,10 +814,10 @@ suite('TunnelProxy', () => {
 		proxy.dispose();
 		await clientClosed;
 		// Half-open like an agent host stream: ending it leaves its incoming side open, so only destroying it closes it.
-		const tunnel = new stream.Duplex({ allowHalfOpen: true, read() { }, write: (_chunk, _encoding, callback) => callback() });
+		const tunnel = new stream.Duplex({ allowHalfOpen: true, read() {}, write: (_chunk, _encoding, callback) => callback() });
 		const destroyed = new Promise<boolean>(resolve => tunnel.once('close', () => resolve(true)));
 		connected.complete({ stream: tunnel, leftover: VSBuffer.alloc(0) });
-		const result = await raceTimeout(destroyed, 1000) ?? false;
+		const result = (await raceTimeout(destroyed, 1000)) ?? false;
 
 		assert.strictEqual(result, true);
 	});
@@ -789,10 +848,12 @@ suite('TunnelProxy', () => {
 
 		// Plain HTTP request: the client connection is reset (no HTTP
 		// response) so the browser shows its native error page.
-		await assert.rejects(() => proxyRequest(failInfo, {
-			path: 'http://unreachable.example.com/path',
-			auth: true,
-		}));
+		await assert.rejects(() =>
+			proxyRequest(failInfo, {
+				path: 'http://unreachable.example.com/path',
+				auth: true
+			})
+		);
 
 		// CONNECT should fail with a 502 (which the browser surfaces as a
 		// native tunnel error page).
@@ -812,10 +873,7 @@ suite('TunnelProxy', () => {
 		p.dispose();
 
 		// Connection should be refused after dispose
-		await assert.rejects(
-			() => proxyRequest(info, { path: `http://127.0.0.1:${targetPort}/`, auth: true }),
-			/ECONNREFUSED/,
-		);
+		await assert.rejects(() => proxyRequest(info, { path: `http://127.0.0.1:${targetPort}/`, auth: true }), /ECONNREFUSED/);
 	});
 
 	test('dispose terminates active CONNECT tunnels', async () => {
@@ -876,24 +934,31 @@ suite('TunnelProxy', () => {
 		// `connect` event firing and the upstream returning, and must
 		// still be torn down by dispose.
 		let connectCalled: () => void;
-		const connectCalledPromise = new Promise<void>(resolve => { connectCalled = resolve; });
+		const connectCalledPromise = new Promise<void>(resolve => {
+			connectCalled = resolve;
+		});
 		const hangingConnect: ITunnelConnectFn = () => {
 			connectCalled();
-			return new Promise(() => { /* never resolves */ });
+			return new Promise(() => {
+				/* never resolves */
+			});
 		};
 		const p = ds.add(new TunnelProxy(hangingConnect, new NullLogService()));
 		const info = await p.start();
 
 		const clientSocket = await new Promise<TLSSocket>((resolve, reject) => {
-			const s = tls.connect({
-				host: '127.0.0.1',
-				port: info.port,
-				rejectUnauthorized: false,
-			}, () => {
-				const authHeader = 'Basic ' + Buffer.from(`${info.credentials.username}:${info.credentials.password}`).toString('base64');
-				s.write(`CONNECT 127.0.0.1:${targetPort} HTTP/1.1\r\nHost: 127.0.0.1:${targetPort}\r\nProxy-Authorization: ${authHeader}\r\n\r\n`);
-				resolve(s);
-			});
+			const s = tls.connect(
+				{
+					host: '127.0.0.1',
+					port: info.port,
+					rejectUnauthorized: false
+				},
+				() => {
+					const authHeader = 'Basic ' + Buffer.from(`${info.credentials.username}:${info.credentials.password}`).toString('base64');
+					s.write(`CONNECT 127.0.0.1:${targetPort} HTTP/1.1\r\nHost: 127.0.0.1:${targetPort}\r\nProxy-Authorization: ${authHeader}\r\n\r\n`);
+					resolve(s);
+				}
+			);
 			s.on('error', reject);
 		});
 
@@ -919,20 +984,27 @@ suite('TunnelProxy', () => {
 		const agent = new https.Agent({ keepAlive: true, rejectUnauthorized: false });
 		const responseSocket = await new Promise<TLSSocket>((resolve, reject) => {
 			let socket: TLSSocket | undefined;
-			const req = https.request({
-				agent,
-				hostname: '127.0.0.1',
-				port: info.port,
-				method: 'GET',
-				path: `http://127.0.0.1:${targetPort}/keepalive`,
-				headers: {
-					'Proxy-Authorization': 'Basic ' + Buffer.from(`${info.credentials.username}:${info.credentials.password}`).toString('base64'),
+			const req = https.request(
+				{
+					agent,
+					hostname: '127.0.0.1',
+					port: info.port,
+					method: 'GET',
+					path: `http://127.0.0.1:${targetPort}/keepalive`,
+					headers: {
+						'Proxy-Authorization': 'Basic ' + Buffer.from(`${info.credentials.username}:${info.credentials.password}`).toString('base64')
+					}
 				},
-			}, res => {
-				res.on('data', () => { /* drain */ });
-				res.on('end', () => resolve(socket!));
+				res => {
+					res.on('data', () => {
+						/* drain */
+					});
+					res.on('end', () => resolve(socket!));
+				}
+			);
+			req.on('socket', s => {
+				socket = s as TLSSocket;
 			});
-			req.on('socket', s => { socket = s as TLSSocket; });
 			req.on('error', reject);
 			req.end();
 		});
@@ -951,7 +1023,6 @@ suite('TunnelProxy', () => {
 	// underlying net.Socket, so the proxy bridges them through its
 	// RemoteSocketStream Duplex adapter instead of the raw-socket fast path.
 	suite('managed (non-NodeSocket) transport', () => {
-
 		let managedProxy: TunnelProxy;
 		let managedInfo: ITunnelProxyInfo;
 
@@ -967,7 +1038,7 @@ suite('TunnelProxy', () => {
 		test('forwards an authenticated HTTP GET through a managed socket', async () => {
 			const res = await proxyRequest(managedInfo, {
 				path: `http://127.0.0.1:${targetPort}/managed/path`,
-				auth: true,
+				auth: true
 			});
 			assert.strictEqual(res.statusCode, 200);
 			assert.strictEqual(res.body, 'ECHO GET /managed/path');
@@ -991,7 +1062,14 @@ suite('TunnelProxy', () => {
 
 		test('dispose disposes the managed remote socket via the adapter', async () => {
 			let captured: ManagedTestSocket | undefined;
-			const p = ds.add(new TunnelProxy(createManagedConnectFn(targetPort, s => { captured = s; }), new NullLogService()));
+			const p = ds.add(
+				new TunnelProxy(
+					createManagedConnectFn(targetPort, s => {
+						captured = s;
+					}),
+					new NullLogService()
+				)
+			);
 			const info = await p.start();
 
 			const { statusCode, socket } = await proxyConnect(info, `127.0.0.1:${targetPort}`, true);

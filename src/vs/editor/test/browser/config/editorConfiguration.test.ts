@@ -8,7 +8,13 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { EditorConfiguration, IEnvConfiguration } from '../../../browser/config/editorConfiguration.js';
 import { migrateOptions } from '../../../browser/config/migrateOptions.js';
 import { TabFocus } from '../../../browser/config/tabFocus.js';
-import { ConfigurationChangedEvent, EditorExperimentalGpuAcceleration, EditorOption, IEditorHoverOptions, IQuickSuggestionsOptions } from '../../../common/config/editorOptions.js';
+import {
+	ConfigurationChangedEvent,
+	EditorExperimentalGpuAcceleration,
+	EditorOption,
+	IEditorHoverOptions,
+	IQuickSuggestionsOptions
+} from '../../../common/config/editorOptions.js';
 import { BareFontInfo, FontInfo } from '../../../common/config/fontInfo.js';
 import { EditorZoom } from '../../../common/config/editorZoom.js';
 import { TestConfiguration } from './testConfiguration.js';
@@ -17,12 +23,11 @@ import { TestAccessibilityService } from '../../../../platform/accessibility/tes
 import { MenuId } from '../../../../platform/actions/common/actions.js';
 
 suite('Common Editor Config', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	// The editor zoom level is global, so restore it for the tests that run later
 	let zoomLevel: number;
-	setup(() => zoomLevel = EditorZoom.getZoomLevel());
+	setup(() => (zoomLevel = EditorZoom.getZoomLevel()));
 	teardown(() => EditorZoom.setZoomLevel(zoomLevel));
 
 	test('editor-view failure makes editorView validate to off, keeps the schema and notifies once', () => {
@@ -32,21 +37,23 @@ suite('Common Editor Config', () => {
 		disposables.add(option.onDidChangeAvailability(() => changes++));
 		option.disableEditorView();
 		option.disableEditorView();
-		assert.deepStrictEqual({
-			before,
-			after: ['off', 'on', 'editorView', 'invalid'].map(value => option.validate(value)),
-			values: option.schema?.enum,
-			changes
-		}, {
-			before: ['off', 'editorView', 'editorView', 'off'],
-			after: ['off', 'off', 'off', 'off'],
-			values: ['off', 'on', 'editorView'],
-			changes: 1
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				after: ['off', 'on', 'editorView', 'invalid'].map(value => option.validate(value)),
+				values: option.schema?.enum,
+				changes
+			},
+			{
+				before: ['off', 'editorView', 'editorView', 'off'],
+				after: ['off', 'off', 'off', 'off'],
+				values: ['off', 'on', 'editorView'],
+				changes: 1
+			}
+		);
 	});
 
 	test('Zoom Level', () => {
-
 		//Zoom levels are defined to go between -5, 20 inclusive
 		const zoom = EditorZoom;
 
@@ -96,7 +103,7 @@ suite('Common Editor Config', () => {
 				emptySelectionClipboard: true,
 				pixelRatio: 1,
 				accessibilitySupport: AccessibilitySupport.Unknown,
-				editContextSupported: true,
+				editContextSupported: true
 			};
 		}
 	}
@@ -229,7 +236,7 @@ suite('Common Editor Config', () => {
 		config.dispose();
 	});
 
-	test('issue #53152: Cannot assign to read only property \'enabled\' of object', () => {
+	test(`issue #53152: Cannot assign to read only property 'enabled' of object`, () => {
 		const hoverOptions: IEditorHoverOptions = {};
 		Object.defineProperty(hoverOptions, 'enabled', {
 			writable: false,
@@ -247,7 +254,7 @@ suite('Common Editor Config', () => {
 	test('does not emit event when nothing changes', () => {
 		const config = new TestConfiguration({ glyphMargin: true, roundedSelection: false });
 		let event: ConfigurationChangedEvent | null = null;
-		const disposable = config.onDidChange(e => event = e);
+		const disposable = config.onDidChange(e => (event = e));
 		assert.strictEqual(config.options.get(EditorOption.glyphMargin), true);
 
 		config.updateOptions({ glyphMargin: true });
@@ -268,7 +275,7 @@ suite('Common Editor Config', () => {
 		config.dispose();
 	});
 
-	test('issue #102920: Can\'t snap or split view with JSON files', () => {
+	test(`issue #102920: Can't snap or split view with JSON files`, () => {
 		const config = new TestConfiguration({ quickSuggestions: null! });
 		config.updateOptions({ quickSuggestions: { strings: true } });
 		const actual = <Readonly<Required<IQuickSuggestionsOptions>>>config.options.get(EditorOption.quickSuggestions);
@@ -284,23 +291,21 @@ suite('Common Editor Config', () => {
 		const config = new TestConfiguration({});
 		config.updateOptions({ unicodeHighlight: { allowedCharacters: { 'x': true } } });
 		const actual = config.options.get(EditorOption.unicodeHighlighting);
-		assert.deepStrictEqual(actual,
-			{
-				nonBasicASCII: 'inUntrustedWorkspace',
-				invisibleCharacters: true,
-				ambiguousCharacters: true,
-				includeComments: 'inUntrustedWorkspace',
-				includeStrings: 'inUntrustedWorkspace',
-				allowedCharacters: { 'x': true },
-				allowedLocales: { '_os': true, '_vscode': true }
-			}
-		);
+		assert.deepStrictEqual(actual, {
+			nonBasicASCII: 'inUntrustedWorkspace',
+			invisibleCharacters: true,
+			ambiguousCharacters: true,
+			includeComments: 'inUntrustedWorkspace',
+			includeStrings: 'inUntrustedWorkspace',
+			allowedCharacters: { 'x': true },
+			allowedLocales: { '_os': true, '_vscode': true }
+		});
 		config.dispose();
 	});
 
 	suite('tabFocusMode', () => {
 		let originalTabFocusMode: boolean;
-		setup(() => originalTabFocusMode = TabFocus.getTabFocusMode());
+		setup(() => (originalTabFocusMode = TabFocus.getTabFocusMode()));
 		teardown(() => TabFocus.setTabFocusMode(originalTabFocusMode));
 
 		test('inherits the global mode unless explicitly enabled', () => {
@@ -309,10 +314,14 @@ suite('Common Editor Config', () => {
 			const initialValues = configs.map(config => config.options.get(EditorOption.tabFocusMode));
 			const changes = configs.map(config => {
 				const changes: { changed: boolean; value: boolean }[] = [];
-				disposables.add(config.onDidChange(e => changes.push({
-					changed: e.hasChanged(EditorOption.tabFocusMode),
-					value: config.options.get(EditorOption.tabFocusMode)
-				})));
+				disposables.add(
+					config.onDidChange(e =>
+						changes.push({
+							changed: e.hasChanged(EditorOption.tabFocusMode),
+							value: config.options.get(EditorOption.tabFocusMode)
+						})
+					)
+				);
 				return changes;
 			});
 
@@ -321,21 +330,31 @@ suite('Common Editor Config', () => {
 			TabFocus.setTabFocusMode(true);
 			TabFocus.setTabFocusMode(true);
 
-			const expectedChanges = [{ changed: true, value: false }, { changed: true, value: true }];
-			assert.deepStrictEqual({ initialValues, changes }, {
-				initialValues: [true, true, true],
-				changes: [expectedChanges, expectedChanges, []]
-			});
+			const expectedChanges = [
+				{ changed: true, value: false },
+				{ changed: true, value: true }
+			];
+			assert.deepStrictEqual(
+				{ initialValues, changes },
+				{
+					initialValues: [true, true, true],
+					changes: [expectedChanges, expectedChanges, []]
+				}
+			);
 		});
 
 		test('emits only effective changes when updating the editor option', () => {
 			TabFocus.setTabFocusMode(true);
 			const config = disposables.add(new TestConfiguration({ tabFocusMode: false }));
 			const changes: { changed: boolean; value: boolean }[] = [];
-			disposables.add(config.onDidChange(e => changes.push({
-				changed: e.hasChanged(EditorOption.tabFocusMode),
-				value: config.options.get(EditorOption.tabFocusMode)
-			})));
+			disposables.add(
+				config.onDidChange(e =>
+					changes.push({
+						changed: e.hasChanged(EditorOption.tabFocusMode),
+						value: config.options.get(EditorOption.tabFocusMode)
+					})
+				)
+			);
 
 			config.updateOptions({ tabFocusMode: true });
 			config.updateOptions({ tabFocusMode: false });
@@ -353,18 +372,38 @@ suite('Common Editor Config', () => {
 
 	test('accessibilitySupport on auto honors a detected screen reader that is turned off', () => {
 		class FixedAccessibilityService extends TestAccessibilityService {
-			constructor(private readonly _isScreenReaderOptimized: boolean, private readonly _platformSupport: AccessibilitySupport) {
+			constructor(
+				private readonly _isScreenReaderOptimized: boolean,
+				private readonly _platformSupport: AccessibilitySupport
+			) {
 				super();
 			}
-			override isScreenReaderOptimized(): boolean { return this._isScreenReaderOptimized; }
-			override getAccessibilitySupport(): AccessibilitySupport { return this._platformSupport; }
+			override isScreenReaderOptimized(): boolean {
+				return this._isScreenReaderOptimized;
+			}
+			override getAccessibilitySupport(): AccessibilitySupport {
+				return this._platformSupport;
+			}
 		}
 		class EnvAccessibilityConfiguration extends EditorConfiguration {
 			constructor(accessibilityService: IAccessibilityService) {
 				super(false, MenuId.EditorContext, {}, null, undefined, accessibilityService);
 			}
 			protected override _readFontInfo(bareFontInfo: BareFontInfo): FontInfo {
-				return new FontInfo({ ...bareFontInfo, isMonospace: true, typicalHalfwidthCharacterWidth: 10, typicalFullwidthCharacterWidth: 20, canUseHalfwidthRightwardsArrow: true, spaceWidth: 10, middotWidth: 10, wsmiddotWidth: 10, maxDigitWidth: 10 }, true);
+				return new FontInfo(
+					{
+						...bareFontInfo,
+						isMonospace: true,
+						typicalHalfwidthCharacterWidth: 10,
+						typicalFullwidthCharacterWidth: 20,
+						canUseHalfwidthRightwardsArrow: true,
+						spaceWidth: 10,
+						middotWidth: 10,
+						wsmiddotWidth: 10,
+						maxDigitWidth: 10
+					},
+					true
+				);
 			}
 		}
 		const read = (isScreenReaderOptimized: boolean, platformSupport: AccessibilitySupport) => {
@@ -372,24 +411,26 @@ suite('Common Editor Config', () => {
 			return config.options.get(EditorOption.accessibilitySupport);
 		};
 
-		assert.deepStrictEqual({
-			offWithDetectedScreenReader: read(false, AccessibilitySupport.Enabled),
-			detectedScreenReader: read(true, AccessibilitySupport.Enabled),
-			onWithoutDetection: read(true, AccessibilitySupport.Unknown),
-			noDetection: read(false, AccessibilitySupport.Unknown),
-			noScreenReader: read(false, AccessibilitySupport.Disabled),
-		}, {
-			offWithDetectedScreenReader: AccessibilitySupport.Disabled,
-			detectedScreenReader: AccessibilitySupport.Enabled,
-			onWithoutDetection: AccessibilitySupport.Enabled,
-			noDetection: AccessibilitySupport.Unknown,
-			noScreenReader: AccessibilitySupport.Disabled,
-		});
+		assert.deepStrictEqual(
+			{
+				offWithDetectedScreenReader: read(false, AccessibilitySupport.Enabled),
+				detectedScreenReader: read(true, AccessibilitySupport.Enabled),
+				onWithoutDetection: read(true, AccessibilitySupport.Unknown),
+				noDetection: read(false, AccessibilitySupport.Unknown),
+				noScreenReader: read(false, AccessibilitySupport.Disabled)
+			},
+			{
+				offWithDetectedScreenReader: AccessibilitySupport.Disabled,
+				detectedScreenReader: AccessibilitySupport.Enabled,
+				onWithoutDetection: AccessibilitySupport.Enabled,
+				noDetection: AccessibilitySupport.Unknown,
+				noScreenReader: AccessibilitySupport.Disabled
+			}
+		);
 	});
 });
 
 suite('migrateOptions', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function migrate(options: any): any {
@@ -457,40 +498,42 @@ suite('migrateOptions', () => {
 						reference: false,
 						folder: false,
 						typeParameter: false,
-						snippet: false,
+						snippet: false
 					}
 				}
-			}), {
-			suggest: {
-				filteredTypes: undefined,
-				showMethods: false,
-				showFunctions: false,
-				showConstructors: false,
-				showDeprecated: false,
-				showFields: false,
-				showVariables: false,
-				showClasses: false,
-				showStructs: false,
-				showInterfaces: false,
-				showModules: false,
-				showProperties: false,
-				showEvents: false,
-				showOperators: false,
-				showUnits: false,
-				showValues: false,
-				showConstants: false,
-				showEnums: false,
-				showEnumMembers: false,
-				showKeywords: false,
-				showWords: false,
-				showColors: false,
-				showFiles: false,
-				showReferences: false,
-				showFolders: false,
-				showTypeParameters: false,
-				showSnippets: false,
+			}),
+			{
+				suggest: {
+					filteredTypes: undefined,
+					showMethods: false,
+					showFunctions: false,
+					showConstructors: false,
+					showDeprecated: false,
+					showFields: false,
+					showVariables: false,
+					showClasses: false,
+					showStructs: false,
+					showInterfaces: false,
+					showModules: false,
+					showProperties: false,
+					showEvents: false,
+					showOperators: false,
+					showUnits: false,
+					showValues: false,
+					showConstants: false,
+					showEnums: false,
+					showEnumMembers: false,
+					showKeywords: false,
+					showWords: false,
+					showColors: false,
+					showFiles: false,
+					showReferences: false,
+					showFolders: false,
+					showTypeParameters: false,
+					showSnippets: false
+				}
 			}
-		});
+		);
 	});
 	test('quickSuggestions', () => {
 		assert.deepStrictEqual(migrate({ quickSuggestions: true }), { quickSuggestions: { comments: 'on', strings: 'on', other: 'on' } });
@@ -516,12 +559,24 @@ suite('migrateOptions', () => {
 	test('renderIndentGuides, highlightActiveIndentGuide', () => {
 		assert.deepStrictEqual(migrate({ renderIndentGuides: true }), { renderIndentGuides: undefined, guides: { indentation: true } });
 		assert.deepStrictEqual(migrate({ renderIndentGuides: false }), { renderIndentGuides: undefined, guides: { indentation: false } });
-		assert.deepStrictEqual(migrate({ highlightActiveIndentGuide: true }), { highlightActiveIndentGuide: undefined, guides: { highlightActiveIndentation: true } });
-		assert.deepStrictEqual(migrate({ highlightActiveIndentGuide: false }), { highlightActiveIndentGuide: undefined, guides: { highlightActiveIndentation: false } });
+		assert.deepStrictEqual(migrate({ highlightActiveIndentGuide: true }), {
+			highlightActiveIndentGuide: undefined,
+			guides: { highlightActiveIndentation: true }
+		});
+		assert.deepStrictEqual(migrate({ highlightActiveIndentGuide: false }), {
+			highlightActiveIndentGuide: undefined,
+			guides: { highlightActiveIndentation: false }
+		});
 	});
 
 	test('migration does not overwrite new setting', () => {
-		assert.deepStrictEqual(migrate({ renderIndentGuides: true, guides: { indentation: false } }), { renderIndentGuides: undefined, guides: { indentation: false } });
-		assert.deepStrictEqual(migrate({ highlightActiveIndentGuide: true, guides: { highlightActiveIndentation: false } }), { highlightActiveIndentGuide: undefined, guides: { highlightActiveIndentation: false } });
+		assert.deepStrictEqual(migrate({ renderIndentGuides: true, guides: { indentation: false } }), {
+			renderIndentGuides: undefined,
+			guides: { indentation: false }
+		});
+		assert.deepStrictEqual(migrate({ highlightActiveIndentGuide: true, guides: { highlightActiveIndentation: false } }), {
+			highlightActiveIndentGuide: undefined,
+			guides: { highlightActiveIndentation: false }
+		});
 	});
 });

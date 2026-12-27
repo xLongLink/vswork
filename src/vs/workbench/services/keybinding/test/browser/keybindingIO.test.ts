@@ -16,7 +16,6 @@ suite('keybindingIO', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('serialize/deserialize', () => {
-
 		function testOneSerialization(keybinding: number, expected: string, msg: string, OS: OperatingSystem): void {
 			const usLayoutResolvedKeybinding = createUSLayoutResolvedKeybinding(keybinding, OS)!;
 			const actualSerialized = usLayoutResolvedKeybinding.getUserSettingsLabel();
@@ -71,7 +70,12 @@ suite('keybindingIO', () => {
 		testRoundtrip(KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.KeyA, 'shift+alt+win+a', 'ctrl+shift+alt+a', 'shift+alt+meta+a');
 
 		// all modifiers
-		testRoundtrip(KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.KeyA, 'ctrl+shift+alt+win+a', 'ctrl+shift+alt+cmd+a', 'ctrl+shift+alt+meta+a');
+		testRoundtrip(
+			KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.KeyA,
+			'ctrl+shift+alt+win+a',
+			'ctrl+shift+alt+cmd+a',
+			'ctrl+shift+alt+meta+a'
+		);
 
 		// chords
 		testRoundtrip(KeyChord(KeyMod.CtrlCmd | KeyCode.KeyA, KeyMod.CtrlCmd | KeyCode.KeyA), 'ctrl+a ctrl+a', 'cmd+a cmd+a', 'ctrl+a ctrl+a');
@@ -90,7 +94,7 @@ suite('keybindingIO', () => {
 		testRoundtrip(KeyCode.BracketLeft, '[', '[', '[');
 		testRoundtrip(KeyCode.Backslash, '\\', '\\', '\\');
 		testRoundtrip(KeyCode.BracketRight, ']', ']', ']');
-		testRoundtrip(KeyCode.Quote, '\'', '\'', '\'');
+		testRoundtrip(KeyCode.Quote, `'`, `'`, `'`);
 		testRoundtrip(KeyCode.OEM_8, 'oem_8', 'oem_8', 'oem_8');
 		testRoundtrip(KeyCode.IntlBackslash, 'oem_102', 'oem_102', 'oem_102');
 
@@ -112,10 +116,20 @@ suite('keybindingIO', () => {
 		testDeserialization('OEM_102', 'OEM_102', 'OEM_102', KeyCode.IntlBackslash);
 
 		// accepts '-' as separator
-		testDeserialization('ctrl-shift-alt-win-a', 'ctrl-shift-alt-cmd-a', 'ctrl-shift-alt-meta-a', KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.KeyA);
+		testDeserialization(
+			'ctrl-shift-alt-win-a',
+			'ctrl-shift-alt-cmd-a',
+			'ctrl-shift-alt-meta-a',
+			KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.KeyA
+		);
 
 		// various input mistakes
-		testDeserialization(' ctrl-shift-alt-win-A ', ' shift-alt-cmd-Ctrl-A ', ' ctrl-shift-alt-META-A ', KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.KeyA);
+		testDeserialization(
+			' ctrl-shift-alt-win-A ',
+			' shift-alt-cmd-Ctrl-A ',
+			' ctrl-shift-alt-META-A ',
+			KeyMod.CtrlCmd | KeyMod.Shift | KeyMod.Alt | KeyMod.WinCtrl | KeyCode.KeyA
+		);
 	});
 
 	test('deserialize scan codes', () => {
@@ -175,7 +189,16 @@ suite('keybindingIO', () => {
 
 	test('systemWide - write/export preserves the flag (roundtrip)', () => {
 		const resolvedKeybinding = createUSLayoutResolvedKeybinding(KeyMod.CtrlCmd | KeyMod.WinCtrl | KeyCode.KeyA, OperatingSystem.Macintosh)!;
-		const item = new ResolvedKeybindingItem(resolvedKeybinding, 'workbench.action.openAgentsWindow', undefined, undefined, false, null, false, /* systemWide */ true);
+		const item = new ResolvedKeybindingItem(
+			resolvedKeybinding,
+			'workbench.action.openAgentsWindow',
+			undefined,
+			undefined,
+			false,
+			null,
+			false,
+			/* systemWide */ true
+		);
 
 		const out = new OutputBuilder();
 		KeybindingIO.writeKeybindingItem(out, item);

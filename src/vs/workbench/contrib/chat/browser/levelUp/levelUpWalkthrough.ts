@@ -11,7 +11,13 @@ import { ServicesAccessor } from '../../../../../platform/instantiation/common/i
 import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/common/experimentTrigger.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { ChatContextKeys } from '../../common/actions/chatContextKeys.js';
-import { COPILOT_WALKTHROUGH_ID, ILevelUpOpenOptions, LEVEL_UP_ENABLED_SETTING_ID, LevelUpOpenSource, OPEN_LEVEL_UP_COMMAND_ID } from '../../common/levelUp/levelUpEntryPoints.js';
+import {
+	COPILOT_WALKTHROUGH_ID,
+	ILevelUpOpenOptions,
+	LEVEL_UP_ENABLED_SETTING_ID,
+	LevelUpOpenSource,
+	OPEN_LEVEL_UP_COMMAND_ID
+} from '../../common/levelUp/levelUpEntryPoints.js';
 
 /**
  * Logs the trigger of the experiment that decides whether Level Up replaces the Copilot walkthrough, wherever walkthroughs
@@ -33,9 +39,15 @@ export function openLevelUpInsteadOfWalkthrough(accessor: ServicesAccessor, walk
 		return false;
 	}
 	logLevelUpWalkthroughTrigger(accessor.get(ITelemetryService));
-	if (!accessor.get(IConfigurationService).getValue<boolean>(LEVEL_UP_ENABLED_SETTING_ID) || !accessor.get(IContextKeyService).contextMatchesRules(ChatContextKeys.enabled)) {
+	if (
+		!accessor.get(IConfigurationService).getValue<boolean>(LEVEL_UP_ENABLED_SETTING_ID) ||
+		!accessor.get(IContextKeyService).contextMatchesRules(ChatContextKeys.enabled)
+	) {
 		return false;
 	}
-	accessor.get(ICommandService).executeCommand(OPEN_LEVEL_UP_COMMAND_ID, { source: LevelUpOpenSource.CopilotWalkthrough } satisfies ILevelUpOpenOptions).catch(onUnexpectedError);
+	accessor
+		.get(ICommandService)
+		.executeCommand(OPEN_LEVEL_UP_COMMAND_ID, { source: LevelUpOpenSource.CopilotWalkthrough } satisfies ILevelUpOpenOptions)
+		.catch(onUnexpectedError);
 	return true;
 }

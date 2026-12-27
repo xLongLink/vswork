@@ -54,14 +54,17 @@ import { IEditorService } from '../../../editor/common/editorService.js';
 const ROOT = URI.file('tests').with({ scheme: 'vscode-tests' });
 
 class ConfigurationCache implements IConfigurationCache {
-	needsCaching(resource: URI): boolean { return false; }
-	async read(): Promise<string> { return ''; }
-	async write(): Promise<void> { }
-	async remove(): Promise<void> { }
+	needsCaching(resource: URI): boolean {
+		return false;
+	}
+	async read(): Promise<string> {
+		return '';
+	}
+	async write(): Promise<void> {}
+	async remove(): Promise<void> {}
 }
 
 suite('ConfigurationEditing', () => {
-
 	let instantiationService: TestInstantiationService;
 	let userDataProfileService: IUserDataProfileService;
 	let environmentService: IBrowserWorkbenchEnvironmentService;
@@ -123,14 +126,36 @@ suite('ConfigurationEditing', () => {
 		environmentService.policyFile = joinPath(workspaceFolder, 'policies.json');
 		instantiationService.stub(IEnvironmentService, environmentService);
 		const uriIdentityService = disposables.add(new UriIdentityService(fileService));
-		const userDataProfilesService = instantiationService.stub(IUserDataProfilesService, disposables.add(new InMemoryUserDataProfilesService(environmentService, fileService, uriIdentityService, logService)));
+		const userDataProfilesService = instantiationService.stub(
+			IUserDataProfilesService,
+			disposables.add(new InMemoryUserDataProfilesService(environmentService, fileService, uriIdentityService, logService))
+		);
 		userDataProfileService = disposables.add(new UserDataProfileService(userDataProfilesService.defaultProfile));
 		instantiationService.stub(IUserDataProfileService, userDataProfileService);
 		const remoteAgentService = disposables.add(instantiationService.createInstance(RemoteAgentService));
-		disposables.add(fileService.registerProvider(Schemas.vscodeUserData, disposables.add(new FileUserDataProvider(ROOT.scheme, fileSystemProvider, Schemas.vscodeUserData, userDataProfilesService, uriIdentityService, logService))));
+		disposables.add(
+			fileService.registerProvider(
+				Schemas.vscodeUserData,
+				disposables.add(
+					new FileUserDataProvider(ROOT.scheme, fileSystemProvider, Schemas.vscodeUserData, userDataProfilesService, uriIdentityService, logService)
+				)
+			)
+		);
 		instantiationService.stub(IFileService, fileService);
 		instantiationService.stub(IRemoteAgentService, remoteAgentService);
-		workspaceService = disposables.add(new WorkspaceService({ configurationCache: new ConfigurationCache() }, environmentService, userDataProfileService, userDataProfilesService, fileService, remoteAgentService, uriIdentityService, new NullLogService(), disposables.add(new FilePolicyService(environmentService.policyFile, fileService, logService))));
+		workspaceService = disposables.add(
+			new WorkspaceService(
+				{ configurationCache: new ConfigurationCache() },
+				environmentService,
+				userDataProfileService,
+				userDataProfilesService,
+				fileService,
+				remoteAgentService,
+				uriIdentityService,
+				new NullLogService(),
+				disposables.add(new FilePolicyService(environmentService.policyFile, fileService, logService))
+			)
+		);
 		await workspaceService.initialize({
 			id: hash(workspaceFolder.toString()).toString(16),
 			uri: workspaceFolder
@@ -159,7 +184,11 @@ suite('ConfigurationEditing', () => {
 	test('errors cases - no workspace', async () => {
 		await workspaceService.initialize({ id: uuid.generateUuid() });
 		try {
-			await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'configurationEditing.service.testSetting', value: 'value' }, { donotNotifyError: true });
+			await testObject.writeConfiguration(
+				EditableConfigurationTarget.WORKSPACE,
+				{ key: 'configurationEditing.service.testSetting', value: 'value' },
+				{ donotNotifyError: true }
+			);
 		} catch (error) {
 			assert.strictEqual(error.code, ConfigurationEditingErrorCode.ERROR_NO_WORKSPACE_OPENED);
 			return;
@@ -170,7 +199,11 @@ suite('ConfigurationEditing', () => {
 	test('errors cases - invalid configuration', async () => {
 		await fileService.writeFile(userDataProfileService.currentProfile.settingsResource, VSBuffer.fromString(',,,,,,,,,,,,,,'));
 		try {
-			await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'configurationEditing.service.testSetting', value: 'value' }, { donotNotifyError: true });
+			await testObject.writeConfiguration(
+				EditableConfigurationTarget.USER_LOCAL,
+				{ key: 'configurationEditing.service.testSetting', value: 'value' },
+				{ donotNotifyError: true }
+			);
 		} catch (error) {
 			assert.strictEqual(error.code, ConfigurationEditingErrorCode.ERROR_INVALID_CONFIGURATION);
 			return;
@@ -182,7 +215,11 @@ suite('ConfigurationEditing', () => {
 		const resource = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(resource, VSBuffer.fromString(',,,,,,,,,,,,,,'));
 		try {
-			await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks.configurationEditing.service.testSetting', value: 'value' }, { donotNotifyError: true });
+			await testObject.writeConfiguration(
+				EditableConfigurationTarget.USER_LOCAL,
+				{ key: 'tasks.configurationEditing.service.testSetting', value: 'value' },
+				{ donotNotifyError: true }
+			);
 		} catch (error) {
 			assert.strictEqual(error.code, ConfigurationEditingErrorCode.ERROR_INVALID_CONFIGURATION);
 			return;
@@ -193,7 +230,11 @@ suite('ConfigurationEditing', () => {
 	test('errors cases - dirty', async () => {
 		instantiationService.stub(ITextFileService, 'isDirty', true);
 		try {
-			await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'configurationEditing.service.testSetting', value: 'value' }, { donotNotifyError: true });
+			await testObject.writeConfiguration(
+				EditableConfigurationTarget.USER_LOCAL,
+				{ key: 'configurationEditing.service.testSetting', value: 'value' },
+				{ donotNotifyError: true }
+			);
 		} catch (error) {
 			assert.strictEqual(error.code, ConfigurationEditingErrorCode.ERROR_CONFIGURATION_FILE_DIRTY);
 			return;
@@ -206,12 +247,24 @@ suite('ConfigurationEditing', () => {
 		await fileService.writeFile(debugResource, VSBuffer.fromString(',,,,,,,,,,,,,,'));
 		workspaceService.setLayoutSettings({ name: 'Debug', resource: debugResource });
 		const opened: string[] = [];
-		instantiationService.stub(IPreferencesService, { openLayoutSettings: async () => { opened.push(`settings of ${workspaceService.layoutSettings?.name}`); return undefined; } });
-		instantiationService.stub(IEditorService, 'openEditor', async (editor: { resource: URI }) => { opened.push(editor.resource.toString()); return undefined; });
+		instantiationService.stub(IPreferencesService, {
+			openLayoutSettings: async () => {
+				opened.push(`settings of ${workspaceService.layoutSettings?.name}`);
+				return undefined;
+			}
+		});
+		instantiationService.stub(IEditorService, 'openEditor', async (editor: { resource: URI }) => {
+			opened.push(editor.resource.toString());
+			return undefined;
+		});
 		const prompt = sinon.spy(instantiationService.get(INotificationService), 'prompt');
 		const configurationEditing = instantiationService.createInstance(ConfigurationEditing, null);
 
-		await configurationEditing.writeConfiguration(EditableConfigurationTarget.LAYOUT, { key: 'configurationEditing.service.layoutSetting', value: 'value' }, { layoutSettingsResource: debugResource });
+		await configurationEditing.writeConfiguration(
+			EditableConfigurationTarget.LAYOUT,
+			{ key: 'configurationEditing.service.layoutSetting', value: 'value' },
+			{ layoutSettingsResource: debugResource }
+		);
 		const message = prompt.firstCall.args[1];
 		const openSettings = prompt.firstCall.args[2].find(choice => choice.label === 'Open Settings')!;
 		openSettings.run();
@@ -220,10 +273,13 @@ suite('ConfigurationEditing', () => {
 		workspaceService.setLayoutSettings(undefined);
 		openSettings.run();
 
-		assert.deepStrictEqual({ message, opened }, {
-			message: 'Unable to write into layout settings. Please open the layout settings to correct errors/warnings in it and try again.',
-			opened: ['settings of Debug', debugResource.toString(), debugResource.toString()],
-		});
+		assert.deepStrictEqual(
+			{ message, opened },
+			{
+				message: 'Unable to write into layout settings. Please open the layout settings to correct errors/warnings in it and try again.',
+				opened: ['settings of Debug', debugResource.toString(), debugResource.toString()]
+			}
+		);
 	});
 
 	for (const switchProfile of [false, true]) {
@@ -255,19 +311,22 @@ suite('ConfigurationEditing', () => {
 				}
 				await retry.run();
 
-				assert.deepStrictEqual({
-					settings: json.parse((await fileService.readFile(profile.settingsResource)).value.toString()),
-					otherSettings: json.parse((await fileService.readFile(otherProfile.settingsResource)).value.toString()),
-					dirty: textFileService.isDirty(profile.settingsResource),
-					otherDirty: textFileService.isDirty(otherProfile.settingsResource),
-					otherDraft: json.parse(otherModel.object.textEditorModel.getValue())
-				}, {
-					settings: { [key]: 'updated A', [draftKey]: 'draft A' },
-					otherSettings: { [key]: 'profile B' },
-					dirty: false,
-					otherDirty: true,
-					otherDraft: { [key]: 'profile B', [draftKey]: 'draft B' }
-				});
+				assert.deepStrictEqual(
+					{
+						settings: json.parse((await fileService.readFile(profile.settingsResource)).value.toString()),
+						otherSettings: json.parse((await fileService.readFile(otherProfile.settingsResource)).value.toString()),
+						dirty: textFileService.isDirty(profile.settingsResource),
+						otherDirty: textFileService.isDirty(otherProfile.settingsResource),
+						otherDraft: json.parse(otherModel.object.textEditorModel.getValue())
+					},
+					{
+						settings: { [key]: 'updated A', [draftKey]: 'draft A' },
+						otherSettings: { [key]: 'profile B' },
+						dirty: false,
+						otherDirty: true,
+						otherDraft: { [key]: 'profile B', [draftKey]: 'draft B' }
+					}
+				);
 			} finally {
 				await textFileService.revert(profile.settingsResource);
 				await textFileService.revert(otherProfile.settingsResource);
@@ -302,18 +361,22 @@ suite('ConfigurationEditing', () => {
 			assert.strictEqual(prompt.callCount, 1);
 			await userDataProfileService.updateCurrentProfile(otherProfile);
 
-			const saved = Event.toPromise(Event.filter(textFileService.files.onDidSave, event =>
-				json.parse(event.model.textEditorModel!.getValue()).tasks?.[0]?.label === 'Updated A'));
+			const saved = Event.toPromise(
+				Event.filter(textFileService.files.onDidSave, event => json.parse(event.model.textEditorModel!.getValue()).tasks?.[0]?.label === 'Updated A')
+			);
 			await prompt.firstCall.args[2][0].run();
 			await saved;
 
-			assert.deepStrictEqual({
-				tasks: json.parse((await fileService.readFile(profile.tasksResource)).value.toString()),
-				otherTasks: json.parse((await fileService.readFile(otherProfile.tasksResource)).value.toString())
-			}, {
-				tasks: { ...original, tasks, inputs },
-				otherTasks: original
-			});
+			assert.deepStrictEqual(
+				{
+					tasks: json.parse((await fileService.readFile(profile.tasksResource)).value.toString()),
+					otherTasks: json.parse((await fileService.readFile(otherProfile.tasksResource)).value.toString())
+				},
+				{
+					tasks: { ...original, tasks, inputs },
+					otherTasks: original
+				}
+			);
 		} finally {
 			await textFileService.revert(profile.tasksResource);
 			const disposed = Event.toPromise(model.object.textEditorModel.onWillDispose);
@@ -325,9 +388,27 @@ suite('ConfigurationEditing', () => {
 	test('do not notify error', async () => {
 		instantiationService.stub(ITextFileService, 'isDirty', true);
 		const target = sinon.stub();
-		instantiationService.stub(INotificationService, <INotificationService>{ prompt: target, _serviceBrand: undefined, filter: false, onDidChangeFilter: undefined!, notify: null!, error: null!, info: null!, warn: null!, status: null!, setFilter: null!, getFilter: null!, getFilters: null!, removeFilter: null! });
+		instantiationService.stub(INotificationService, <INotificationService>{
+			prompt: target,
+			_serviceBrand: undefined,
+			filter: false,
+			onDidChangeFilter: undefined!,
+			notify: null!,
+			error: null!,
+			info: null!,
+			warn: null!,
+			status: null!,
+			setFilter: null!,
+			getFilter: null!,
+			getFilters: null!,
+			removeFilter: null!
+		});
 		try {
-			await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'configurationEditing.service.testSetting', value: 'value' }, { donotNotifyError: true });
+			await testObject.writeConfiguration(
+				EditableConfigurationTarget.USER_LOCAL,
+				{ key: 'configurationEditing.service.testSetting', value: 'value' },
+				{ donotNotifyError: true }
+			);
 		} catch (error) {
 			assert.strictEqual(false, target.calledOnce);
 			assert.strictEqual(error.code, ConfigurationEditingErrorCode.ERROR_CONFIGURATION_FILE_DIRTY);
@@ -336,21 +417,30 @@ suite('ConfigurationEditing', () => {
 		assert.fail('Should fail with ERROR_CONFIGURATION_FILE_DIRTY error.');
 	});
 
-	test('errors cases - ERROR_POLICY_CONFIGURATION', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const promise = Event.toPromise(instantiationService.get(IConfigurationService).onDidChangeConfiguration);
-		await fileService.writeFile(environmentService.policyFile!, VSBuffer.fromString('{ "configurationEditing.service.policySetting": "policyValue" }'));
-		await promise;
-		try {
-			await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'configurationEditing.service.policySetting', value: 'value' }, { donotNotifyError: true });
-		} catch (error) {
-			assert.strictEqual(error.code, ConfigurationEditingErrorCode.ERROR_POLICY_CONFIGURATION);
-			return;
-		}
-		assert.fail('Should fail with ERROR_POLICY_CONFIGURATION');
-	}));
+	test('errors cases - ERROR_POLICY_CONFIGURATION', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const promise = Event.toPromise(instantiationService.get(IConfigurationService).onDidChangeConfiguration);
+			await fileService.writeFile(environmentService.policyFile!, VSBuffer.fromString('{ "configurationEditing.service.policySetting": "policyValue" }'));
+			await promise;
+			try {
+				await testObject.writeConfiguration(
+					EditableConfigurationTarget.USER_LOCAL,
+					{ key: 'configurationEditing.service.policySetting', value: 'value' },
+					{ donotNotifyError: true }
+				);
+			} catch (error) {
+				assert.strictEqual(error.code, ConfigurationEditingErrorCode.ERROR_POLICY_CONFIGURATION);
+				return;
+			}
+			assert.fail('Should fail with ERROR_POLICY_CONFIGURATION');
+		}));
 
 	test('write policy setting - when not set', async () => {
-		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'configurationEditing.service.policySetting', value: 'value' }, { donotNotifyError: true });
+		await testObject.writeConfiguration(
+			EditableConfigurationTarget.USER_LOCAL,
+			{ key: 'configurationEditing.service.policySetting', value: 'value' },
+			{ donotNotifyError: true }
+		);
 		const contents = await fileService.readFile(userDataProfileService.currentProfile.settingsResource);
 		const parsed = json.parse(contents.value.toString());
 		assert.strictEqual(parsed['configurationEditing.service.policySetting'], 'value');
@@ -374,7 +464,10 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('remove an existing setting - existing file', async () => {
-		await fileService.writeFile(userDataProfileService.currentProfile.settingsResource, VSBuffer.fromString('{ "my.super.setting": "my.super.value", "configurationEditing.service.testSetting": "value" }'));
+		await fileService.writeFile(
+			userDataProfileService.currentProfile.settingsResource,
+			VSBuffer.fromString('{ "my.super.setting": "my.super.value", "configurationEditing.service.testSetting": "value" }')
+		);
 		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'configurationEditing.service.testSetting', value: undefined });
 
 		const contents = await fileService.readFile(userDataProfileService.currentProfile.settingsResource);
@@ -479,7 +572,10 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('write workspace standalone setting - empty file - full JSON', async () => {
-		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
+		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, {
+			key: 'tasks',
+			value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] }
+		});
 
 		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
 		const contents = await fileService.readFile(target);
@@ -489,7 +585,10 @@ suite('ConfigurationEditing', () => {
 	});
 
 	test('write user standalone setting - empty file - full JSON', async () => {
-		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
+		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, {
+			key: 'tasks',
+			value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] }
+		});
 
 		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		const contents = await fileService.readFile(target);
@@ -502,7 +601,10 @@ suite('ConfigurationEditing', () => {
 		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": "my.super.value" }'));
 
-		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
+		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, {
+			key: 'tasks',
+			value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] }
+		});
 
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
@@ -514,7 +616,10 @@ suite('ConfigurationEditing', () => {
 		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": "my.super.value" }'));
 
-		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
+		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, {
+			key: 'tasks',
+			value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] }
+		});
 
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
@@ -526,7 +631,10 @@ suite('ConfigurationEditing', () => {
 		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": ')); // invalid JSON
 
-		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
+		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, {
+			key: 'tasks',
+			value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] }
+		});
 
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
@@ -538,7 +646,10 @@ suite('ConfigurationEditing', () => {
 		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
 		await fileService.writeFile(target, VSBuffer.fromString('{ "my.super.setting": ')); // invalid JSON
 
-		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] } });
+		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, {
+			key: 'tasks',
+			value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask' }] }
+		});
 
 		const contents = await fileService.readFile(target);
 		const parsed = json.parse(contents.value.toString());
@@ -548,7 +659,9 @@ suite('ConfigurationEditing', () => {
 
 	test('write workspace standalone setting should replace complete file', async () => {
 		const target = joinPath(workspaceService.getWorkspace().folders[0].uri, WORKSPACE_STANDALONE_CONFIGURATIONS.tasks);
-		await fileService.writeFile(target, VSBuffer.fromString(`{
+		await fileService.writeFile(
+			target,
+			VSBuffer.fromString(`{
 			"version": "1.0.0",
 			"tasks": [
 				{
@@ -558,9 +671,13 @@ suite('ConfigurationEditing', () => {
 					"taskName": "myTask2"
 				}
 			]
-		}`));
+		}`)
+		);
 
-		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask1' }] } });
+		await testObject.writeConfiguration(EditableConfigurationTarget.WORKSPACE, {
+			key: 'tasks',
+			value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask1' }] }
+		});
 
 		const actual = await fileService.readFile(target);
 		const expected = JSON.stringify({ 'version': '1.0.0', tasks: [{ 'taskName': 'myTask1' }] }, null, '\t');
@@ -569,7 +686,9 @@ suite('ConfigurationEditing', () => {
 
 	test('write user standalone setting should replace complete file', async () => {
 		const target = joinPath(environmentService.userRoamingDataHome, USER_STANDALONE_CONFIGURATIONS.tasks);
-		await fileService.writeFile(target, VSBuffer.fromString(`{
+		await fileService.writeFile(
+			target,
+			VSBuffer.fromString(`{
 			"version": "1.0.0",
 			"tasks": [
 				{
@@ -579,9 +698,13 @@ suite('ConfigurationEditing', () => {
 					"taskName": "myTask2"
 				}
 			]
-		}`));
+		}`)
+		);
 
-		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, { key: 'tasks', value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask1' }] } });
+		await testObject.writeConfiguration(EditableConfigurationTarget.USER_LOCAL, {
+			key: 'tasks',
+			value: { 'version': '1.0.0', tasks: [{ 'taskName': 'myTask1' }] }
+		});
 
 		const actual = await fileService.readFile(target);
 		const expected = JSON.stringify({ 'version': '1.0.0', tasks: [{ 'taskName': 'myTask1' }] }, null, '\t');

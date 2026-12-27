@@ -11,7 +11,6 @@ import { IResourceEditorInput } from '../../../platform/editor/common/editor.js'
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 
 export class TestCodeEditorService extends AbstractCodeEditorService {
-
 	public readonly globalStyleSheet = new TestGlobalStyleSheet();
 
 	protected override _createGlobalStyleSheet(): GlobalStyleSheet {
@@ -30,7 +29,6 @@ export class TestCodeEditorService extends AbstractCodeEditorService {
 }
 
 export class TestGlobalStyleSheet extends GlobalStyleSheet {
-
 	public rules: string[] = [];
 
 	constructor() {

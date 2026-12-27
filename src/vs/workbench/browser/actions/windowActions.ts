@@ -13,7 +13,12 @@ import { IsMacNativeContext, IsDevelopmentContext, IsWebContext, IsIOSContext } 
 import { Categories } from '../../../platform/action/common/actionCommonCategories.js';
 import { KeybindingsRegistry, KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
 import { IQuickInputButton, IQuickInputService, IQuickPickSeparator, IKeyMods, IQuickPickItem } from '../../../platform/quickinput/common/quickInput.js';
-import { IWorkspaceContextService, IWorkspaceIdentifier, isWorkspaceIdentifier, isSingleFolderWorkspaceIdentifier } from '../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspaceContextService,
+	IWorkspaceIdentifier,
+	isWorkspaceIdentifier,
+	isSingleFolderWorkspaceIdentifier
+} from '../../../platform/workspace/common/workspace.js';
 import { ILabelService, Verbosity } from '../../../platform/label/common/label.js';
 import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
 import { IModelService } from '../../../editor/common/services/model.js';
@@ -47,43 +52,42 @@ interface IRecentlyOpenedPick extends IQuickPickItem {
 }
 
 abstract class BaseOpenRecentAction extends Action2 {
-
 	private readonly removeFromRecentlyOpened: IQuickInputButton = {
 		iconClass: ThemeIcon.asClassName(Codicon.removeClose),
-		tooltip: localize('remove', "Remove from Recently Opened")
+		tooltip: localize('remove', 'Remove from Recently Opened')
 	};
 
 	private readonly dirtyRecentlyOpenedFolder: IQuickInputButton = {
 		iconClass: 'dirty-workspace ' + ThemeIcon.asClassName(Codicon.closeDirty),
-		tooltip: localize('dirtyRecentlyOpenedFolder', "Folder With Unsaved Files"),
+		tooltip: localize('dirtyRecentlyOpenedFolder', 'Folder With Unsaved Files'),
 		alwaysVisible: true
 	};
 
 	private readonly dirtyRecentlyOpenedWorkspace: IQuickInputButton = {
 		...this.dirtyRecentlyOpenedFolder,
-		tooltip: localize('dirtyRecentlyOpenedWorkspace', "Workspace With Unsaved Files"),
+		tooltip: localize('dirtyRecentlyOpenedWorkspace', 'Workspace With Unsaved Files')
 	};
 
 	private readonly windowOpenedRecentlyOpenedFolder: IQuickInputButton = {
 		iconClass: 'opened-workspace ' + ThemeIcon.asClassName(Codicon.window),
-		tooltip: localize('openedRecentlyOpenedFolder', "Folder Opened in a Window"),
+		tooltip: localize('openedRecentlyOpenedFolder', 'Folder Opened in a Window'),
 		alwaysVisible: true
 	};
 
 	private readonly windowOpenedRecentlyOpenedWorkspace: IQuickInputButton = {
 		...this.windowOpenedRecentlyOpenedFolder,
-		tooltip: localize('openedRecentlyOpenedWorkspace', "Workspace Opened in a Window"),
+		tooltip: localize('openedRecentlyOpenedWorkspace', 'Workspace Opened in a Window')
 	};
 
 	private readonly activeWindowOpenedRecentlyOpenedFolder: IQuickInputButton = {
 		iconClass: 'opened-workspace ' + ThemeIcon.asClassName(Codicon.windowActive),
-		tooltip: localize('activeOpenedRecentlyOpenedFolder', "Folder Opened in Active Window"),
+		tooltip: localize('activeOpenedRecentlyOpenedFolder', 'Folder Opened in Active Window'),
 		alwaysVisible: true
 	};
 
 	private readonly activeWindowOpenedRecentlyOpenedWorkspace: IQuickInputButton = {
 		...this.activeWindowOpenedRecentlyOpenedFolder,
-		tooltip: localize('activeOpenedRecentlyOpenedWorkspace', "Workspace Opened in Active Window"),
+		tooltip: localize('activeOpenedRecentlyOpenedWorkspace', 'Workspace Opened in Active Window')
 	};
 
 	protected abstract isQuickNavigate(): boolean;
@@ -156,40 +160,60 @@ abstract class BaseOpenRecentAction extends Action2 {
 		// Fill any backup workspace that is not yet shown at the end
 		for (const dirtyWorkspaceOrFolder of dirtyWorkspacesAndFolders) {
 			if (isFolderBackupInfo(dirtyWorkspaceOrFolder) && !recentFolders.has(dirtyWorkspaceOrFolder.folderUri)) {
-				workspacePicks.push(this.toQuickPick(modelService, languageService, labelService, environmentService, dirtyWorkspaceOrFolder, { isDirty: true, windowState: undefined }));
+				workspacePicks.push(
+					this.toQuickPick(modelService, languageService, labelService, environmentService, dirtyWorkspaceOrFolder, {
+						isDirty: true,
+						windowState: undefined
+					})
+				);
 			} else if (isWorkspaceBackupInfo(dirtyWorkspaceOrFolder) && !recentWorkspaces.has(dirtyWorkspaceOrFolder.workspace.configPath)) {
-				workspacePicks.push(this.toQuickPick(modelService, languageService, labelService, environmentService, dirtyWorkspaceOrFolder, { isDirty: true, windowState: undefined }));
+				workspacePicks.push(
+					this.toQuickPick(modelService, languageService, labelService, environmentService, dirtyWorkspaceOrFolder, {
+						isDirty: true,
+						windowState: undefined
+					})
+				);
 			}
 		}
 
-		const filePicks = recentlyOpened.files.map(p => this.toQuickPick(modelService, languageService, labelService, environmentService, p, { isDirty: false, windowState: undefined }));
+		const filePicks = recentlyOpened.files.map(p =>
+			this.toQuickPick(modelService, languageService, labelService, environmentService, p, { isDirty: false, windowState: undefined })
+		);
 
 		// Focus the second entry when the first one represents the current workspace.
 		const firstEntry = recentlyOpened.workspaces[0];
-		const autoFocusSecondEntry: boolean = firstEntry && (
-			contextService.isCurrentWorkspace(isRecentWorkspace(firstEntry) ? firstEntry.workspace : firstEntry.folderUri)
-			|| (isRecentWorkspace(firstEntry) && isEqual(firstEntry.workspace.configPath, environmentService.agentSessionsWorkspace))
-		);
+		const autoFocusSecondEntry: boolean =
+			firstEntry &&
+			(contextService.isCurrentWorkspace(isRecentWorkspace(firstEntry) ? firstEntry.workspace : firstEntry.folderUri) ||
+				(isRecentWorkspace(firstEntry) && isEqual(firstEntry.workspace.configPath, environmentService.agentSessionsWorkspace)));
 
 		let keyMods: IKeyMods | undefined;
 
-		const workspaceSeparator: IQuickPickSeparator = { type: 'separator', label: hasWorkspaces ? localize('workspacesAndFolders', "folders & workspaces") : localize('folders', "folders") };
-		const fileSeparator: IQuickPickSeparator = { type: 'separator', label: localize('files', "files") };
+		const workspaceSeparator: IQuickPickSeparator = {
+			type: 'separator',
+			label: hasWorkspaces ? localize('workspacesAndFolders', 'folders & workspaces') : localize('folders', 'folders')
+		};
+		const fileSeparator: IQuickPickSeparator = { type: 'separator', label: localize('files', 'files') };
 		const picks = [workspaceSeparator, ...workspacePicks, fileSeparator, ...filePicks];
 
 		const pick = await quickInputService.pick(picks, {
 			contextKey: inRecentFilesPickerContextKey,
 			activeItem: [...workspacePicks, ...filePicks][autoFocusSecondEntry ? 1 : 0],
-			placeHolder: isMacintosh ? localize('openRecentPlaceholderMac', "Select to open (hold Cmd-key to force new window or Option-key for same window)") : localize('openRecentPlaceholder', "Select to open (hold Ctrl-key to force new window or Alt-key for same window)"),
+			placeHolder: isMacintosh
+				? localize('openRecentPlaceholderMac', 'Select to open (hold Cmd-key to force new window or Option-key for same window)')
+				: localize('openRecentPlaceholder', 'Select to open (hold Ctrl-key to force new window or Alt-key for same window)'),
 			matchOnDescription: true,
 			sortByLabel: false,
-			onKeyMods: mods => keyMods = mods,
+			onKeyMods: mods => (keyMods = mods),
 			quickNavigate: this.isQuickNavigate() ? { keybindings: keybindingService.lookupKeybindings(this.desc.id) } : undefined,
 			hideInput: this.isQuickNavigate(),
 			onDidTriggerItemButton: async context => {
-
 				// Remove
-				if (context.button === this.removeFromRecentlyOpened || context.button === this.windowOpenedRecentlyOpenedFolder || context.button === this.windowOpenedRecentlyOpenedWorkspace) {
+				if (
+					context.button === this.removeFromRecentlyOpened ||
+					context.button === this.windowOpenedRecentlyOpenedFolder ||
+					context.button === this.windowOpenedRecentlyOpenedWorkspace
+				) {
 					await workspacesService.removeRecentlyOpened([context.item.resource]);
 					context.removeItem();
 				}
@@ -198,14 +222,25 @@ abstract class BaseOpenRecentAction extends Action2 {
 				else if (context.button === this.dirtyRecentlyOpenedFolder || context.button === this.dirtyRecentlyOpenedWorkspace) {
 					const isDirtyWorkspace = context.button === this.dirtyRecentlyOpenedWorkspace;
 					const { confirmed } = await dialogService.confirm({
-						title: isDirtyWorkspace ? localize('dirtyWorkspace', "Workspace with Unsaved Files") : localize('dirtyFolder', "Folder with Unsaved Files"),
-						message: isDirtyWorkspace ? localize('dirtyWorkspaceConfirm', "Do you want to open the workspace to review the unsaved files?") : localize('dirtyFolderConfirm', "Do you want to open the folder to review the unsaved files?"),
-						detail: isDirtyWorkspace ? localize('dirtyWorkspaceConfirmDetail', "Workspaces with unsaved files cannot be removed until all unsaved files have been saved or reverted.") : localize('dirtyFolderConfirmDetail', "Folders with unsaved files cannot be removed until all unsaved files have been saved or reverted.")
+						title: isDirtyWorkspace
+							? localize('dirtyWorkspace', 'Workspace with Unsaved Files')
+							: localize('dirtyFolder', 'Folder with Unsaved Files'),
+						message: isDirtyWorkspace
+							? localize('dirtyWorkspaceConfirm', 'Do you want to open the workspace to review the unsaved files?')
+							: localize('dirtyFolderConfirm', 'Do you want to open the folder to review the unsaved files?'),
+						detail: isDirtyWorkspace
+							? localize(
+									'dirtyWorkspaceConfirmDetail',
+									'Workspaces with unsaved files cannot be removed until all unsaved files have been saved or reverted.'
+								)
+							: localize(
+									'dirtyFolderConfirmDetail',
+									'Folders with unsaved files cannot be removed until all unsaved files have been saved or reverted.'
+								)
 					});
 
 					if (confirmed) {
-						hostService.openWindow(
-							[context.item.openable], {
+						hostService.openWindow([context.item.openable], {
 							remoteAuthority: context.item.remoteAuthority || null // local window if remoteAuthority is not set or can not be deducted from the openable
 						});
 						quickInputService.cancel();
@@ -223,7 +258,14 @@ abstract class BaseOpenRecentAction extends Action2 {
 		}
 	}
 
-	private toQuickPick(modelService: IModelService, languageService: ILanguageService, labelService: ILabelService, environmentService: IWorkbenchEnvironmentService, recent: IRecent, kind: { isDirty: boolean; windowState?: { isActive: boolean } }): IRecentlyOpenedPick {
+	private toQuickPick(
+		modelService: IModelService,
+		languageService: ILanguageService,
+		labelService: ILabelService,
+		environmentService: IWorkbenchEnvironmentService,
+		recent: IRecent,
+		kind: { isDirty: boolean; windowState?: { isActive: boolean } }
+	): IRecentlyOpenedPick {
 		let openable: IWindowOpenable | undefined;
 		let iconClasses: string[];
 		let fullLabel: string | undefined;
@@ -255,9 +297,10 @@ abstract class BaseOpenRecentAction extends Action2 {
 			fullLabel = recent.label || labelService.getUriLabel(resource, { appendWorkspaceSuffix: true });
 		}
 
-		const { name, parentPath } = isRecentWorkspace(recent) && isEqual(recent.workspace.configPath, environmentService.agentSessionsWorkspace)
-			? { name: fullLabel, parentPath: undefined }
-			: splitRecentLabel(fullLabel);
+		const { name, parentPath } =
+			isRecentWorkspace(recent) && isEqual(recent.workspace.configPath, environmentService.agentSessionsWorkspace)
+				? { name: fullLabel, parentPath: undefined }
+				: splitRecentLabel(fullLabel);
 
 		const buttons: IQuickInputButton[] = [];
 		if (kind.isDirty) {
@@ -275,7 +318,11 @@ abstract class BaseOpenRecentAction extends Action2 {
 		return {
 			iconClasses,
 			label: name,
-			ariaLabel: kind.isDirty ? isWorkspace ? localize('recentDirtyWorkspaceAriaLabel', "{0}, workspace with unsaved changes", name) : localize('recentDirtyFolderAriaLabel', "{0}, folder with unsaved changes", name) : name,
+			ariaLabel: kind.isDirty
+				? isWorkspace
+					? localize('recentDirtyWorkspaceAriaLabel', '{0}, workspace with unsaved changes', name)
+					: localize('recentDirtyFolderAriaLabel', '{0}, folder with unsaved changes', name)
+				: name,
 			description: parentPath,
 			buttons,
 			openable,
@@ -286,15 +333,14 @@ abstract class BaseOpenRecentAction extends Action2 {
 }
 
 export class OpenRecentAction extends BaseOpenRecentAction {
-
 	static ID = 'workbench.action.openRecent';
 
 	constructor() {
 		super({
 			id: OpenRecentAction.ID,
 			title: {
-				...localize2('openRecent', "Open Recent..."),
-				mnemonicTitle: localize({ key: 'miMore', comment: ['&& denotes a mnemonic'] }, "&&More..."),
+				...localize2('openRecent', 'Open Recent...'),
+				mnemonicTitle: localize({ key: 'miMore', comment: ['&& denotes a mnemonic'] }, '&&More...')
 			},
 			category: Categories.File,
 			f1: true,
@@ -317,7 +363,6 @@ export class OpenRecentAction extends BaseOpenRecentAction {
 }
 
 class QuickPickRecentAction extends BaseOpenRecentAction {
-
 	constructor() {
 		super({
 			id: 'workbench.action.quickOpenRecent',
@@ -333,13 +378,12 @@ class QuickPickRecentAction extends BaseOpenRecentAction {
 }
 
 class ToggleFullScreenAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.toggleFullScreen',
 			title: {
-				...localize2('toggleFullScreen', "Toggle Full Screen"),
-				mnemonicTitle: localize({ key: 'miToggleFullScreen', comment: ['&& denotes a mnemonic'] }, "&&Full Screen"),
+				...localize2('toggleFullScreen', 'Toggle Full Screen'),
+				mnemonicTitle: localize({ key: 'miToggleFullScreen', comment: ['&& denotes a mnemonic'] }, '&&Full Screen')
 			},
 			category: Categories.View,
 			f1: true,
@@ -352,11 +396,13 @@ class ToggleFullScreenAction extends Action2 {
 			},
 			precondition: IsIOSContext.toNegated(),
 			toggled: IsMainWindowFullscreenContext,
-			menu: [{
-				id: MenuId.MenubarAppearanceMenu,
-				group: '1_toggle_view',
-				order: 1
-			}]
+			menu: [
+				{
+					id: MenuId.MenubarAppearanceMenu,
+					group: '1_toggle_view',
+					order: 1
+				}
+			]
 		});
 	}
 
@@ -368,7 +414,6 @@ class ToggleFullScreenAction extends Action2 {
 }
 
 export class ReloadWindowAction extends Action2 {
-
 	static readonly ID = 'workbench.action.reloadWindow';
 
 	constructor() {
@@ -393,13 +438,12 @@ export class ReloadWindowAction extends Action2 {
 }
 
 class ShowAboutDialogAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.showAboutDialog',
 			title: {
-				...localize2('about', "About"),
-				mnemonicTitle: localize({ key: 'miAbout', comment: ['&& denotes a mnemonic'] }, "&&About"),
+				...localize2('about', 'About'),
+				mnemonicTitle: localize({ key: 'miAbout', comment: ['&& denotes a mnemonic'] }, '&&About')
 			},
 			category: Categories.Help,
 			f1: true,
@@ -420,24 +464,27 @@ class ShowAboutDialogAction extends Action2 {
 }
 
 class NewWindowAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.newWindow',
 			title: {
-				...localize2('newWindow', "New Window"),
-				mnemonicTitle: localize({ key: 'miNewWindow', comment: ['&& denotes a mnemonic'] }, "New &&Window"),
+				...localize2('newWindow', 'New Window'),
+				mnemonicTitle: localize({ key: 'miNewWindow', comment: ['&& denotes a mnemonic'] }, 'New &&Window')
 			},
 			f1: true,
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
-				primary: isWeb ? (isWindows ? KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.Shift | KeyCode.KeyN) : KeyMod.CtrlCmd | KeyMod.Alt | KeyMod.Shift | KeyCode.KeyN) : KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyN,
+				primary: isWeb
+					? isWindows
+						? KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.Shift | KeyCode.KeyN)
+						: KeyMod.CtrlCmd | KeyMod.Alt | KeyMod.Shift | KeyCode.KeyN
+					: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyN,
 				secondary: isWeb ? [KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyN] : undefined
 			},
 			menu: {
 				id: MenuId.MenubarFileMenu,
 				group: '1_new',
-				order: 3,
+				order: 3
 			}
 		});
 	}
@@ -450,7 +497,6 @@ class NewWindowAction extends Action2 {
 }
 
 class BlurAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.action.blur',
@@ -513,7 +559,7 @@ MenuRegistry.appendMenuItem(MenuId.MenubarFileMenu, {
 	group: 'z_ConfirmClose',
 	command: {
 		id: 'workbench.action.toggleConfirmBeforeClose',
-		title: localize('miConfirmClose', "Confirm Before Close"),
+		title: localize('miConfirmClose', 'Confirm Before Close'),
 		toggled: ContextKeyExpr.notEquals('config.window.confirmBeforeClose', 'never')
 	},
 	order: 1,
@@ -521,8 +567,8 @@ MenuRegistry.appendMenuItem(MenuId.MenubarFileMenu, {
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarFileMenu, {
-	title: localize({ key: 'miOpenRecent', comment: ['&& denotes a mnemonic'] }, "Open &&Recent"),
+	title: localize({ key: 'miOpenRecent', comment: ['&& denotes a mnemonic'] }, 'Open &&Recent'),
 	submenu: MenuId.MenubarRecentMenu,
 	group: '2_open',
-	order: 4,
+	order: 4
 });

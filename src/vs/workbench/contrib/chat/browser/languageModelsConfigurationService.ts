@@ -33,11 +33,12 @@ import { DEFAULT_EDITOR_ASSOCIATION } from '../../../common/editor.js';
 type LanguageModelsProviderGroups = Mutable<ILanguageModelsProviderGroup>[];
 
 export class LanguageModelsConfigurationService extends Disposable implements ILanguageModelsConfigurationService {
-
 	declare _serviceBrand: undefined;
 
 	private readonly modelsConfigurationFile: URI;
-	get configurationFile(): URI { return this.modelsConfigurationFile; }
+	get configurationFile(): URI {
+		return this.modelsConfigurationFile;
+	}
 
 	private readonly _onDidChangeLanguageModelGroups = this._register(new Emitter<readonly ILanguageModelsProviderGroup[]>());
 	readonly onDidChangeLanguageModelGroups: Event<readonly ILanguageModelsProviderGroup[]> = this._onDidChangeLanguageModelGroups.event;
@@ -46,7 +47,9 @@ export class LanguageModelsConfigurationService extends Disposable implements IL
 
 	/** Resolved once the first config-file load attempt completes; assigned exactly once in the ctor. Rejections are swallowed so consumers can treat readiness as "first load attempted". */
 	private readonly _whenReady: Promise<void>;
-	get whenReady(): Promise<void> { return this._whenReady; }
+	get whenReady(): Promise<void> {
+		return this._whenReady;
+	}
 
 	constructor(
 		@IFileService private readonly fileService: IFileService,
@@ -55,19 +58,23 @@ export class LanguageModelsConfigurationService extends Disposable implements IL
 		@IEditorService private readonly editorService: IEditorService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
 		@IUserDataProfileService userDataProfileService: IUserDataProfileService,
-		@IUriIdentityService uriIdentityService: IUriIdentityService,
+		@IUriIdentityService uriIdentityService: IUriIdentityService
 	) {
 		super();
 		this.modelsConfigurationFile = userDataProfileService.currentProfile.languageModelsResource;
-		this._whenReady = this.updateLanguageModelsConfiguration().catch(() => { /* swallow: readiness signals "attempted", not "succeeded" */ });
+		this._whenReady = this.updateLanguageModelsConfiguration().catch(() => {
+			/* swallow: readiness signals "attempted", not "succeeded" */
+		});
 		// Watch the parent folder for reliable change detection across platforms (especially Windows
 		// where `fs.watch` on individual files can miss in-place writes).
 		this._register(fileService.watch(uriIdentityService.extUri.dirname(this.modelsConfigurationFile)));
-		this._register(fileService.onDidFilesChange(e => {
-			if (e.contains(this.modelsConfigurationFile)) {
-				this.updateLanguageModelsConfiguration();
-			}
-		}));
+		this._register(
+			fileService.onDidFilesChange(e => {
+				if (e.contains(this.modelsConfigurationFile)) {
+					this.updateLanguageModelsConfiguration();
+				}
+			})
+		);
 	}
 
 	private setLanguageModelsConfiguration(languageModelsConfiguration: LanguageModelsProviderGroups): void {
@@ -161,11 +168,15 @@ export class LanguageModelsConfigurationService extends Disposable implements IL
 		// Mirror the surface that the chat models editor is currently shown in: if
 		// it lives inside the modal editor part, open the JSON in the modal too;
 		// otherwise fall back to the default group resolution (regular editor area).
-		const preferredGroup = this.editorGroupsService.getPart(this.editorGroupsService.activeGroup) === this.editorGroupsService.activeModalEditorPart ? MODAL_GROUP : undefined;
-		const editor = await this.editorService.openEditor({
-			resource: this.modelsConfigurationFile,
-			options: { override: DEFAULT_EDITOR_ASSOCIATION.id }
-		}, preferredGroup);
+		const preferredGroup =
+			this.editorGroupsService.getPart(this.editorGroupsService.activeGroup) === this.editorGroupsService.activeModalEditorPart ? MODAL_GROUP : undefined;
+		const editor = await this.editorService.openEditor(
+			{
+				resource: this.modelsConfigurationFile,
+				options: { override: DEFAULT_EDITOR_ASSOCIATION.id }
+			},
+			preferredGroup
+		);
 		if (!editor || !options?.group) {
 			return;
 		}
@@ -190,13 +201,15 @@ export class LanguageModelsConfigurationService extends Disposable implements IL
 			const emptyModelsArray = isModelsArray && models.length === 0;
 			const insertBeforeModelsArrayEnd = emptyModelsArray || (isModelsArray && targetRange.startLineNumber === targetRange.endLineNumber);
 			const lastPropertyLine = targetRange.endLineNumber - 1;
-			const insertPosition = insertBeforeModelsArrayEnd ? {
-				lineNumber: targetRange.endLineNumber,
-				column: targetRange.endColumn - 1
-			} : {
-				lineNumber: lastPropertyLine,
-				column: model.getLineLength(lastPropertyLine) + 1
-			};
+			const insertPosition = insertBeforeModelsArrayEnd
+				? {
+						lineNumber: targetRange.endLineNumber,
+						column: targetRange.endColumn - 1
+					}
+				: {
+						lineNumber: lastPropertyLine,
+						column: model.getLineLength(lastPropertyLine) + 1
+					};
 			codeEditor.setPosition(insertPosition);
 			codeEditor.revealPositionNearTop(insertPosition);
 			codeEditor.focus();
@@ -212,7 +225,9 @@ export class LanguageModelsConfigurationService extends Disposable implements IL
 		}
 	}
 
-	private async withLanguageModelsProviderGroups(update?: (languageModelsProviderGroups: LanguageModelsProviderGroups) => Promise<LanguageModelsProviderGroups>): Promise<LanguageModelsProviderGroups> {
+	private async withLanguageModelsProviderGroups(
+		update?: (languageModelsProviderGroups: LanguageModelsProviderGroups) => Promise<LanguageModelsProviderGroups>
+	): Promise<LanguageModelsProviderGroups> {
 		const exists = await this.fileService.exists(this.modelsConfigurationFile);
 		if (!exists) {
 			await this.fileService.writeFile(this.modelsConfigurationFile, VSBuffer.fromString(JSON.stringify([], undefined, '\t')));
@@ -334,7 +349,7 @@ export function parseLanguageModelsProviderGroups(model: ITextModel): LanguageMo
 		},
 		onLiteralValue: (value: unknown, offset: number, length: number) => {
 			onValue(value, offset, length);
-		},
+		}
 	};
 	visit(model.getValue(), visitor);
 	return configuration;
@@ -343,12 +358,11 @@ export function parseLanguageModelsProviderGroups(model: ITextModel): LanguageMo
 const languageModelsSchemaId = 'vscode://schemas/language-models';
 
 export class ChatLanguageModelsDataContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatLanguageModelsData';
 
 	constructor(
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
-		@ILanguageModelsConfigurationService languageModelsConfigurationService: ILanguageModelsConfigurationService,
+		@ILanguageModelsConfigurationService languageModelsConfigurationService: ILanguageModelsConfigurationService
 	) {
 		super();
 		const registry = Registry.as<IJSONContributionRegistry>(JSONExtensions.JSONContribution);
@@ -398,7 +412,7 @@ export class ChatLanguageModelsDataContribution extends Disposable implements IW
 					name: { type: 'string' },
 					settings: {
 						type: 'object',
-						description: localize('settings.perModelConfig', "Per-model settings"),
+						description: localize('settings.perModelConfig', 'Per-model settings')
 					}
 				},
 				allOf: [

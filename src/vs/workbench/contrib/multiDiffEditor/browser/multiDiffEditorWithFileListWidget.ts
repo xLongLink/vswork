@@ -58,7 +58,7 @@ export class MultiDiffEditorWithFileListWidget extends Disposable {
 		fileListPosition: IObservable<MultiDiffEditorFileListPosition>,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IStorageService private readonly _storageService: IStorageService,
-		@IThemeService themeService: IThemeService,
+		@IThemeService themeService: IThemeService
 	) {
 		super();
 		this.isFileListVisible = fileListVisible;
@@ -67,86 +67,124 @@ export class MultiDiffEditorWithFileListWidget extends Disposable {
 		const diffEditorContainer = $('.multi-diff-editor-with-file-list-editor');
 		this._fileListContainer = $('.multi-diff-editor-with-file-list-files');
 
-		this.multiDiffEditorWidget = this._register(this._instantiationService.createInstance(
-			MultiDiffEditorWidget,
-			diffEditorContainer,
-			workbenchUIElementFactory,
-			widgetOptions,
-		));
+		this.multiDiffEditorWidget = this._register(
+			this._instantiationService.createInstance(MultiDiffEditorWidget, diffEditorContainer, workbenchUIElementFactory, widgetOptions)
+		);
 
-		this._splitView = this._register(new SplitView<number>(root, {
-			orientation: Orientation.HORIZONTAL,
-			proportionalLayout: false,
-		}));
+		this._splitView = this._register(
+			new SplitView<number>(root, {
+				orientation: Orientation.HORIZONTAL,
+				proportionalLayout: false
+			})
+		);
 
 		const getWidth = () => this._width;
-		this._splitView.addView({
-			element: diffEditorContainer,
-			// Only reserve room for the diffs while they share the width, and leave the list its minimum width in narrow editor groups.
-			get minimumSize() {
-				return fileListVisible.get()
-					? Math.max(0, Math.min(MultiDiffEditorWithFileListWidget.MIN_DIFF_EDITOR_WIDTH, getWidth() - MultiDiffEditorWithFileListWidget.MIN_FILE_LIST_WIDTH))
-					: 0;
+		this._splitView.addView(
+			{
+				element: diffEditorContainer,
+				// Only reserve room for the diffs while they share the width, and leave the list its minimum width in narrow editor groups.
+				get minimumSize() {
+					return fileListVisible.get()
+						? Math.max(
+								0,
+								Math.min(
+									MultiDiffEditorWithFileListWidget.MIN_DIFF_EDITOR_WIDTH,
+									getWidth() - MultiDiffEditorWithFileListWidget.MIN_FILE_LIST_WIDTH
+								)
+							)
+						: 0;
+				},
+				maximumSize: Number.POSITIVE_INFINITY,
+				priority: LayoutPriority.High,
+				onDidChange: Event.None,
+				layout: (width, _offset, height) => this.multiDiffEditorWidget.layout(new Dimension(width, height ?? 0))
 			},
-			maximumSize: Number.POSITIVE_INFINITY,
-			priority: LayoutPriority.High,
-			onDidChange: Event.None,
-			layout: (width, _offset, height) => this.multiDiffEditorWidget.layout(new Dimension(width, height ?? 0)),
-		}, Sizing.Distribute, undefined, true);
+			Sizing.Distribute,
+			undefined,
+			true
+		);
 
-		this._preferredFileListWidth = this._storageService.getNumber(MultiDiffEditorWithFileListWidget.FILE_LIST_WIDTH_STORAGE_KEY, StorageScope.PROFILE, MultiDiffEditorWithFileListWidget.DEFAULT_FILE_LIST_WIDTH);
+		this._preferredFileListWidth = this._storageService.getNumber(
+			MultiDiffEditorWithFileListWidget.FILE_LIST_WIDTH_STORAGE_KEY,
+			StorageScope.PROFILE,
+			MultiDiffEditorWithFileListWidget.DEFAULT_FILE_LIST_WIDTH
+		);
 
-		this._splitView.addView({
-			element: this._fileListContainer,
-			minimumSize: MultiDiffEditorWithFileListWidget.MIN_FILE_LIST_WIDTH,
-			maximumSize: Number.POSITIVE_INFINITY,
-			priority: LayoutPriority.Low,
-			onDidChange: Event.None,
-			layout: (width, _offset, height) => this._fileList.value?.layout(height ?? 0, width),
-		}, Sizing.Invisible(this._preferredFileListWidth), undefined, true);
+		this._splitView.addView(
+			{
+				element: this._fileListContainer,
+				minimumSize: MultiDiffEditorWithFileListWidget.MIN_FILE_LIST_WIDTH,
+				maximumSize: Number.POSITIVE_INFINITY,
+				priority: LayoutPriority.Low,
+				onDidChange: Event.None,
+				layout: (width, _offset, height) => this._fileList.value?.layout(height ?? 0, width)
+			},
+			Sizing.Invisible(this._preferredFileListWidth),
+			undefined,
+			true
+		);
 
-		this._register(this._splitView.onDidSashChange(() => {
-			this._preferredFileListWidth = this._splitView.getViewSize(this._fileListIndex);
-			this._storageService.store(MultiDiffEditorWithFileListWidget.FILE_LIST_WIDTH_STORAGE_KEY, this._preferredFileListWidth, StorageScope.PROFILE, StorageTarget.USER);
-		}));
+		this._register(
+			this._splitView.onDidSashChange(() => {
+				this._preferredFileListWidth = this._splitView.getViewSize(this._fileListIndex);
+				this._storageService.store(
+					MultiDiffEditorWithFileListWidget.FILE_LIST_WIDTH_STORAGE_KEY,
+					this._preferredFileListWidth,
+					StorageScope.PROFILE,
+					StorageTarget.USER
+				);
+			})
+		);
 
-		this._register(this._splitView.onDidSashReset(() => {
-			this._preferredFileListWidth = MultiDiffEditorWithFileListWidget.DEFAULT_FILE_LIST_WIDTH;
-			this._restorePreferredFileListWidth();
-			this._storageService.remove(MultiDiffEditorWithFileListWidget.FILE_LIST_WIDTH_STORAGE_KEY, StorageScope.PROFILE);
-		}));
+		this._register(
+			this._splitView.onDidSashReset(() => {
+				this._preferredFileListWidth = MultiDiffEditorWithFileListWidget.DEFAULT_FILE_LIST_WIDTH;
+				this._restorePreferredFileListWidth();
+				this._storageService.remove(MultiDiffEditorWithFileListWidget.FILE_LIST_WIDTH_STORAGE_KEY, StorageScope.PROFILE);
+			})
+		);
 
-		const updateStyles = () => this._splitView.style({ separatorBorder: themeService.getColorTheme().getColor(multiDiffEditorBorder) ?? Color.transparent });
+		const updateStyles = () =>
+			this._splitView.style({ separatorBorder: themeService.getColorTheme().getColor(multiDiffEditorBorder) ?? Color.transparent });
 		this._register(themeService.onDidColorThemeChange(updateStyles));
 		updateStyles();
 
-		this._register(autorun(reader => {
-			const index = fileListPosition.read(reader) === 'left' ? 0 : 1;
-			if (index !== this._fileListIndex) {
-				const hadFocus = this._fileListContainer.contains(getActiveElement());
-				const previousIndex = this._fileListIndex;
-				this._fileListIndex = index;
-				this._splitView.moveView(previousIndex, index);
-				this._restorePreferredFileListWidth();
-				if (hadFocus) {
-					this._fileList.value?.focus();
+		this._register(
+			autorun(reader => {
+				const index = fileListPosition.read(reader) === 'left' ? 0 : 1;
+				if (index !== this._fileListIndex) {
+					const hadFocus = this._fileListContainer.contains(getActiveElement());
+					const previousIndex = this._fileListIndex;
+					this._fileListIndex = index;
+					this._splitView.moveView(previousIndex, index);
+					this._restorePreferredFileListWidth();
+					if (hadFocus) {
+						this._fileList.value?.focus();
+					}
 				}
-			}
-		}));
+			})
+		);
 
-		this._register(autorun(reader => {
-			const visible = fileListVisible.read(reader);
-			if (!visible) {
-				this._fileList.clear();
-			} else if (!this._fileList.value) {
-				this._fileList.value = this._instantiationService.createInstance(MultiDiffEditorFileList, this._fileListContainer, this.multiDiffEditorWidget, fileListViewMode);
-				this._fileList.value.setVisible(this._visible);
-			}
-			if (this._splitView.isViewVisible(this._fileListIndex) !== visible) {
-				this._splitView.setViewVisible(this._fileListIndex, visible);
-				this._restorePreferredFileListWidth();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const visible = fileListVisible.read(reader);
+				if (!visible) {
+					this._fileList.clear();
+				} else if (!this._fileList.value) {
+					this._fileList.value = this._instantiationService.createInstance(
+						MultiDiffEditorFileList,
+						this._fileListContainer,
+						this.multiDiffEditorWidget,
+						fileListViewMode
+					);
+					this._fileList.value.setVisible(this._visible);
+				}
+				if (this._splitView.isViewVisible(this._fileListIndex) !== visible) {
+					this._splitView.setViewVisible(this._fileListIndex, visible);
+					this._restorePreferredFileListWidth();
+				}
+			})
+		);
 	}
 
 	/** Lays out the diffs and, if shown, the file list. The diffs get the remaining width. */

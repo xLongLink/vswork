@@ -29,13 +29,15 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
 import { MutableDisposable } from '../../../../base/common/lifecycle.js';
 
 class PreferenceTabAction extends Action {
-	constructor(readonly descriptor: IPreferencesEditorPaneDescriptor, actionCallback: () => void) {
+	constructor(
+		readonly descriptor: IPreferencesEditorPaneDescriptor,
+		actionCallback: () => void
+	) {
 		super(descriptor.id, descriptor.title, '', true, actionCallback);
 	}
 }
 
 export class PreferencesEditor extends EditorPane {
-
 	static readonly ID: string = 'workbench.editor.preferences';
 
 	private readonly editorPanesRegistry = Registry.as<IPreferencesEditorPaneRegistry>(Extensions.PreferencesEditorPane);
@@ -57,7 +59,7 @@ export class PreferencesEditor extends EditorPane {
 		@IThemeService themeService: IThemeService,
 		@IStorageService storageService: IStorageService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super(PreferencesEditor.ID, group, telemetryService, themeService, storageService);
 
@@ -67,23 +69,33 @@ export class PreferencesEditor extends EditorPane {
 		const headerContainer = DOM.append(this.element, DOM.$('.preferences-editor-header'));
 
 		const searchContainer = DOM.append(headerContainer, DOM.$('.search-container'));
-		this.searchWidget = this._register(this.instantiationService.createInstance(SearchWidget, searchContainer, {
-			focusKey: this.searchFocusContextKey,
-			inputBoxStyles: getInputBoxStyle({
-				inputBorder: settingsTextInputBorder
+		this.searchWidget = this._register(
+			this.instantiationService.createInstance(SearchWidget, searchContainer, {
+				focusKey: this.searchFocusContextKey,
+				inputBoxStyles: getInputBoxStyle({
+					inputBorder: settingsTextInputBorder
+				})
 			})
-		}));
-		this._register(Event.debounce(this.searchWidget.onDidChange, () => undefined, 300)(() => {
-			this.preferencesEditorPane.value?.search(this.searchWidget.getValue());
-		}));
+		);
+		this._register(
+			Event.debounce(
+				this.searchWidget.onDidChange,
+				() => undefined,
+				300
+			)(() => {
+				this.preferencesEditorPane.value?.search(this.searchWidget.getValue());
+			})
+		);
 
 		const preferencesTabsContainer = DOM.append(headerContainer, DOM.$('.preferences-tabs-container'));
-		this.preferencesTabActionBar = this._register(new ActionBar(preferencesTabsContainer, {
-			orientation: ActionsOrientation.HORIZONTAL,
-			focusOnlyEnabledItems: true,
-			ariaLabel: localize('preferencesTabSwitcherBarAriaLabel', "Preferences Tab Switcher"),
-			ariaRole: 'tablist',
-		}));
+		this.preferencesTabActionBar = this._register(
+			new ActionBar(preferencesTabsContainer, {
+				orientation: ActionsOrientation.HORIZONTAL,
+				focusOnlyEnabledItems: true,
+				ariaLabel: localize('preferencesTabSwitcherBarAriaLabel', 'Preferences Tab Switcher'),
+				ariaRole: 'tablist'
+			})
+		);
 		this.onDidChangePreferencesEditorPane(this.editorPanesRegistry.getPreferencesEditorPanes(), []);
 		this._register(this.editorPanesRegistry.onDidRegisterPreferencesEditorPanes(descriptors => this.onDidChangePreferencesEditorPane(descriptors, [])));
 		this._register(this.editorPanesRegistry.onDidDeregisterPreferencesEditorPanes(descriptors => this.onDidChangePreferencesEditorPane([], descriptors)));
@@ -144,8 +156,8 @@ export class PreferencesEditor extends EditorPane {
 		}
 
 		if (selectedAction) {
-			this.searchWidget.inputBox.setPlaceHolder(localize('FullTextSearchPlaceholder', "Search {0}", selectedAction.descriptor.title));
-			this.searchWidget.inputBox.setAriaLabel(localize('FullTextSearchPlaceholder', "Search {0}", selectedAction.descriptor.title));
+			this.searchWidget.inputBox.setPlaceHolder(localize('FullTextSearchPlaceholder', 'Search {0}', selectedAction.descriptor.title));
+			this.searchWidget.inputBox.setAriaLabel(localize('FullTextSearchPlaceholder', 'Search {0}', selectedAction.descriptor.title));
 		}
 
 		this.renderBody(selectedAction?.descriptor);
@@ -171,4 +183,3 @@ export class PreferencesEditor extends EditorPane {
 		this.preferencesTabActions.forEach(action => action.dispose());
 	}
 }
-

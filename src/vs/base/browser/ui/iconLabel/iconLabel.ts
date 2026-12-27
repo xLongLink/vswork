@@ -54,8 +54,7 @@ class FastLabelNode {
 	private _classNames: string[] | undefined;
 	private _empty: boolean | undefined;
 
-	constructor(private _element: HTMLElement) {
-	}
+	constructor(private _element: HTMLElement) {}
 
 	get element(): HTMLElement {
 		return this._element;
@@ -95,7 +94,6 @@ class FastLabelNode {
 }
 
 export class IconLabel extends Disposable {
-
 	private readonly creationOptions?: IIconLabelCreationOptions;
 
 	private readonly domNode: FastLabelNode;
@@ -182,7 +180,7 @@ export class IconLabel extends Disposable {
 		}
 		if (options?.iconPath) {
 			let iconNode;
-			if (!existingIconNode || !(dom.isHTMLElement(existingIconNode))) {
+			if (!existingIconNode || !dom.isHTMLElement(existingIconNode)) {
 				iconNode = dom.$('.monaco-icon-label-iconpath');
 				this.domNode.element.prepend(iconNode);
 			} else {
@@ -206,12 +204,12 @@ export class IconLabel extends Disposable {
 			iconNode.style.backgroundRepeat = 'no-repeat';
 			iconNode.style.backgroundPosition = 'center';
 			iconNode.style.backgroundSize = 'contain';
-
 		} else if (existingIconNode) {
 			existingIconNode.remove();
 		}
 
-		const hasFileIcon = !options?.iconPath && options?.extraClasses?.some(name => name === 'file-icon' || name === 'folder-icon' || name === 'rootfolder-icon');
+		const hasFileIcon =
+			!options?.iconPath && options?.extraClasses?.some(name => name === 'file-icon' || name === 'folder-icon' || name === 'rootfolder-icon');
 		if (hasFileIcon && !this.fileIconNode) {
 			this.fileIconNode = dom.$('span.monaco-icon-label-iconpath.monaco-file-icon', { 'aria-hidden': 'true' });
 			this.domNode.element.prepend(this.fileIconNode);
@@ -240,7 +238,8 @@ export class IconLabel extends Disposable {
 				descriptionNode.set(description || '', options ? options.descriptionMatches : undefined, undefined, options?.labelEscapeNewLines, supportIcons);
 				this.setupHover(descriptionNode.element, options?.descriptionTitle);
 			} else {
-				descriptionNode.textContent = description && options?.labelEscapeNewLines ? HighlightedLabel.escapeNewLines(description, []) : (description || '');
+				descriptionNode.textContent =
+					description && options?.labelEscapeNewLines ? HighlightedLabel.escapeNewLines(description, []) : description || '';
 				this.setupHover(descriptionNode.element, options?.descriptionTitle || '');
 				descriptionNode.empty = !description;
 			}
@@ -310,12 +309,11 @@ export class IconLabel extends Disposable {
 }
 
 class Label {
-
 	private label: string | string[] | undefined = undefined;
 	private singleLabel: HTMLElement | undefined = undefined;
 	private options: IIconLabelValueOptions | undefined;
 
-	constructor(private container: HTMLElement) { }
+	constructor(private container: HTMLElement) {}
 
 	setLabel(label: string | string[], options?: IIconLabelValueOptions): void {
 		if (this.label === label && equals(this.options, options)) {
@@ -342,7 +340,10 @@ class Label {
 				const l = label[i];
 				const id = options?.domId && `${options?.domId}_${i}`;
 
-				dom.append(this.container, dom.$('a.label-name', { id, 'data-icon-label-count': label.length, 'data-icon-label-index': i, 'role': 'treeitem' }, l));
+				dom.append(
+					this.container,
+					dom.$('a.label-name', { id, 'data-icon-label-count': label.length, 'data-icon-label-index': i, 'role': 'treeitem' }, l)
+				);
 
 				if (i < label.length - 1) {
 					dom.append(this.container, dom.$('span.label-separator', undefined, options?.separator || '/'));
@@ -373,13 +374,15 @@ function splitMatches(labels: string[], separator: string, matches: readonly IMa
 }
 
 class LabelWithHighlights extends Disposable {
-
 	private label: string | string[] | undefined = undefined;
 	private singleLabel: HighlightedLabel | undefined = undefined;
 	private options: IIconLabelValueOptions | undefined;
 	private readonly _labelDisposables = this._register(new DisposableStore());
 
-	constructor(private container: HTMLElement, private supportIcons: boolean) {
+	constructor(
+		private container: HTMLElement,
+		private supportIcons: boolean
+	) {
 		super();
 	}
 

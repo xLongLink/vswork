@@ -35,7 +35,6 @@ import { IPathService } from '../../../../services/path/common/pathService.js';
  * contributed by external customization providers.
  */
 export class PromptsServiceCustomizationItemProvider implements ICustomizationItemProvider {
-
 	readonly onDidChange: Event<void>;
 
 	constructor(
@@ -45,7 +44,7 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IFileService private readonly fileService: IFileService,
-		@IPathService private readonly pathService: IPathService,
+		@IPathService private readonly pathService: IPathService
 	) {
 		this.onDidChange = Event.any(
 			// Hook files at the repository root aren't watched by the prompts service when Local
@@ -56,7 +55,7 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 			this.promptsService.onDidChangeSkills,
 			this.promptsService.onDidChangeHooks,
 			this.promptsService.onDidChangeInstructions,
-			this.promptsService.onDidChangeAgentInstructions,
+			this.promptsService.onDidChangeAgentInstructions
 		);
 	}
 
@@ -66,7 +65,7 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 			this.provideCustomizations(PromptsType.skill, token),
 			this.provideCustomizations(PromptsType.instructions, token),
 			this.provideCustomizations(PromptsType.hook, token),
-			this.provideCustomizations(PromptsType.prompt, token),
+			this.provideCustomizations(PromptsType.prompt, token)
 		]);
 		return itemSets.flat();
 	}
@@ -88,7 +87,7 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 			label: (folder.source !== undefined ? getSourceDescription(folder.source) : undefined) ?? this.promptsService.getPromptLocationLabel(folder),
 			source: folder.storage,
 			destinationGroupId: dirname(folder.uri).toString(),
-			workspaceGroupId: this.getWorkspaceGroupId(_sessionResource, folder.uri),
+			workspaceGroupId: this.getWorkspaceGroupId(_sessionResource, folder.uri)
 		}));
 	}
 
@@ -243,7 +242,7 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 						uri: agent.uri,
 						type: promptType,
 						name: hookMeta?.label ?? hookType,
-						description: `${agent.name}: ${truncatedCmd || localize('hookUnset', "(unset)")}`,
+						description: `${agent.name}: ${truncatedCmd || localize('hookUnset', '(unset)')}`,
 						source: agent.source.storage,
 						groupKey: 'agents',
 						enabled: !disabledUris.has(agent.uri),
@@ -265,7 +264,11 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 		if (this.configurationService.getValue<boolean>(PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS)) {
 			return;
 		}
-		const message = localize('hookRepositoryRootNotRunning', "Local agents only run hooks from the open folder. Turn on the {0} setting to run hooks from the repository root.", PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS);
+		const message = localize(
+			'hookRepositoryRootNotRunning',
+			'Local agents only run hooks from the open folder. Turn on the {0} setting to run hooks from the repository root.',
+			PromptsConfig.USE_CUSTOMIZATIONS_IN_PARENT_REPOS
+		);
 		const visitedRoots = new ResourceSet();
 		const userHome = await this.pathService.userHome();
 		for (const folder of this.workspaceContextService.getWorkspace().folders) {
@@ -297,7 +300,12 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 		}
 	}
 
-	private async fetchPromptServiceInstructions(items: ICustomizationItem[], extensionInfoByUri: ResourceMap<{ id: ExtensionIdentifier; displayName?: string }>, disabledUris: ResourceSet, promptType: PromptsType): Promise<void> {
+	private async fetchPromptServiceInstructions(
+		items: ICustomizationItem[],
+		extensionInfoByUri: ResourceMap<{ id: ExtensionIdentifier; displayName?: string }>,
+		disabledUris: ResourceSet,
+		promptType: PromptsType
+	): Promise<void> {
 		const instructionFiles = await this.promptsService.getInstructionFiles(CancellationToken.None);
 		for (const file of instructionFiles) {
 			if (file.extension) {
@@ -331,12 +339,11 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 			const friendlyName = getFriendlyName(name);
 
 			if (pattern !== undefined) {
-				const badge = pattern === '**'
-					? localize('alwaysAdded', "always added")
-					: pattern;
-				const badgeTooltip = pattern === '**'
-					? localize('alwaysAddedTooltip', "This instruction is automatically included in every interaction.")
-					: localize('onContextTooltip', "This instruction is automatically included when files matching '{0}' are in context.", pattern);
+				const badge = pattern === '**' ? localize('alwaysAdded', 'always added') : pattern;
+				const badgeTooltip =
+					pattern === '**'
+						? localize('alwaysAddedTooltip', 'This instruction is automatically included in every interaction.')
+						: localize('onContextTooltip', "This instruction is automatically included when files matching '{0}' are in context.", pattern);
 				items.push({
 					uri,
 					type: promptType,
@@ -368,7 +375,10 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 		}
 	}
 
-	private applyBuiltinGroupKeys(items: ICustomizationItem[], extensionInfoByUri: ResourceMap<{ id: ExtensionIdentifier; displayName?: string }>): ICustomizationItem[] {
+	private applyBuiltinGroupKeys(
+		items: ICustomizationItem[],
+		extensionInfoByUri: ResourceMap<{ id: ExtensionIdentifier; displayName?: string }>
+	): ICustomizationItem[] {
 		return items.map(item => {
 			if (item.source !== AICustomizationSources.extension) {
 				return item;
@@ -380,16 +390,15 @@ export class PromptsServiceCustomizationItemProvider implements ICustomizationIt
 			if (isChatExtensionItem(extInfo.id, this.productService)) {
 				return {
 					...item,
-					groupKey: item.groupKey ?? BUILTIN_STORAGE,
+					groupKey: item.groupKey ?? BUILTIN_STORAGE
 				};
 			}
 			return {
 				...item,
-				extensionLabel: extInfo.displayName || extInfo.id.value,
+				extensionLabel: extInfo.displayName || extInfo.id.value
 			};
 		});
 	}
-
 }
 
 function isRepositoryHookFileOperation(e: FileOperationEvent): boolean {

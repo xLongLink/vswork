@@ -28,9 +28,7 @@ export function formatPII(value: string, excludePII: boolean, args: { [key: stri
 			return match;
 		}
 
-		return args && args.hasOwnProperty(group) ?
-			args[group] :
-			match;
+		return args && args.hasOwnProperty(group) ? args[group] : match;
 	});
 }
 
@@ -49,9 +47,12 @@ export function filterExceptionsFromTelemetry<T extends { [key: string]: unknown
 	return output;
 }
 
-
 export function isSessionAttach(session: IDebugSession): boolean {
-	return session.configuration.request === 'attach' && !getExtensionHostDebugSession(session) && (!session.parentSession || isSessionAttach(session.parentSession));
+	return (
+		session.configuration.request === 'attach' &&
+		!getExtensionHostDebugSession(session) &&
+		(!session.parentSession || isSessionAttach(session.parentSession))
+	);
 }
 
 /**
@@ -93,7 +94,7 @@ export function getExactExpressionStartAndEnd(lineContent: string, looseStart: n
 	let result: RegExpExecArray | null = null;
 
 	// First find the full expression under the cursor
-	while (result = expression.exec(lineContent)) {
+	while ((result = expression.exec(lineContent))) {
 		const start = result.index + 1;
 		const end = start + result[0].length;
 
@@ -118,7 +119,7 @@ export function getExactExpressionStartAndEnd(lineContent: string, looseStart: n
 	if (matchingExpression) {
 		const subExpression: RegExp = /(\w|\p{L})+/gu;
 		let subExpressionResult: RegExpExecArray | null = null;
-		while (subExpressionResult = subExpression.exec(matchingExpression)) {
+		while ((subExpressionResult = subExpression.exec(matchingExpression))) {
 			const subEnd = subExpressionResult.index + 1 + startOffset + subExpressionResult[0].length;
 			if (subEnd >= looseEnd) {
 				break;
@@ -130,22 +131,29 @@ export function getExactExpressionStartAndEnd(lineContent: string, looseStart: n
 		}
 	}
 
-	return matchingExpression ?
-		{ start: startOffset, end: startOffset + matchingExpression.length - 1 } :
-		{ start: 0, end: 0 };
+	return matchingExpression ? { start: startOffset, end: startOffset + matchingExpression.length - 1 } : { start: 0, end: 0 };
 }
 
-export async function getEvaluatableExpressionAtPosition(languageFeaturesService: ILanguageFeaturesService, model: ITextModel, position: Position, token?: CancellationToken): Promise<{ range: IRange; matchingExpression: string } | null> {
+export async function getEvaluatableExpressionAtPosition(
+	languageFeaturesService: ILanguageFeaturesService,
+	model: ITextModel,
+	position: Position,
+	token?: CancellationToken
+): Promise<{ range: IRange; matchingExpression: string } | null> {
 	if (languageFeaturesService.evaluatableExpressionProvider.has(model)) {
 		const supports = languageFeaturesService.evaluatableExpressionProvider.ordered(model);
 
-		const results = coalesce(await Promise.all(supports.map(async support => {
-			try {
-				return await support.provideEvaluatableExpression(model, position, token ?? CancellationToken.None);
-			} catch (err) {
-				return undefined;
-			}
-		})));
+		const results = coalesce(
+			await Promise.all(
+				supports.map(async support => {
+					try {
+						return await support.provideEvaluatableExpression(model, position, token ?? CancellationToken.None);
+					} catch (err) {
+						return undefined;
+					}
+				})
+			)
+		);
 
 		if (results.length > 0) {
 			let matchingExpression = results[0].expression;
@@ -158,7 +166,8 @@ export async function getEvaluatableExpressionAtPosition(languageFeaturesService
 
 			return { range, matchingExpression };
 		}
-	} else { // old one-size-fits-all strategy
+	} else {
+		// old one-size-fits-all strategy
 		const lineContent = model.getLineContent(position.lineNumber);
 		const { start, end } = getExactExpressionStartAndEnd(lineContent, position.column, position.column);
 
@@ -188,11 +197,11 @@ function stringToUri(source: PathContainer): string | undefined {
 			// if there is a source reference, don't touch path
 		} else {
 			if (isUriString(source.path)) {
-				return <string><unknown>uri.parse(source.path);
+				return <string>(<unknown>uri.parse(source.path));
 			} else {
 				// assume path
 				if (isAbsolute(source.path)) {
-					return <string><unknown>uri.file(source.path);
+					return <string>(<unknown>uri.file(source.path));
 				} else {
 					// leave relative path as is
 				}
@@ -224,7 +233,6 @@ interface PathContainer {
 }
 
 export function convertToDAPaths(message: DebugProtocol.ProtocolMessage, toUri: boolean): DebugProtocol.ProtocolMessage {
-
 	const fixPath = toUri ? stringToUri : uriToString;
 
 	// since we modify Source.paths in the message in place, we need to make a copy of it (see #61129)
@@ -239,7 +247,6 @@ export function convertToDAPaths(message: DebugProtocol.ProtocolMessage, toUri: 
 }
 
 export function convertToVSCPaths(message: DebugProtocol.ProtocolMessage, toUri: boolean): DebugProtocol.ProtocolMessage {
-
 	const fixPath = toUri ? stringToUri : uriToString;
 
 	// since we modify Source.paths in the message in place, we need to make a copy of it (see #61129)
@@ -254,7 +261,6 @@ export function convertToVSCPaths(message: DebugProtocol.ProtocolMessage, toUri:
 }
 
 function convertPaths(msg: DebugProtocol.ProtocolMessage, fixSourcePath: (toDA: boolean, source: PathContainer | undefined) => void): void {
-
 	switch (msg.type) {
 		case 'event': {
 			const event = <DebugProtocol.Event>msg;
@@ -333,31 +339,33 @@ function convertPaths(msg: DebugProtocol.ProtocolMessage, fixSourcePath: (toDA: 
 	}
 }
 export function getVisibleAndSorted<T extends { presentation?: IConfigPresentation }>(array: T[]): T[] {
-	return array.filter(config => !config.presentation?.hidden).sort((first, second) => {
-		if (!first.presentation) {
+	return array
+		.filter(config => !config.presentation?.hidden)
+		.sort((first, second) => {
+			if (!first.presentation) {
+				if (!second.presentation) {
+					return 0;
+				}
+				return 1;
+			}
 			if (!second.presentation) {
-				return 0;
+				return -1;
 			}
-			return 1;
-		}
-		if (!second.presentation) {
-			return -1;
-		}
-		if (!first.presentation.group) {
+			if (!first.presentation.group) {
+				if (!second.presentation.group) {
+					return compareOrders(first.presentation.order, second.presentation.order);
+				}
+				return 1;
+			}
 			if (!second.presentation.group) {
-				return compareOrders(first.presentation.order, second.presentation.order);
+				return -1;
 			}
-			return 1;
-		}
-		if (!second.presentation.group) {
-			return -1;
-		}
-		if (first.presentation.group !== second.presentation.group) {
-			return first.presentation.group.localeCompare(second.presentation.group);
-		}
+			if (first.presentation.group !== second.presentation.group) {
+				return first.presentation.group.localeCompare(second.presentation.group);
+			}
 
-		return compareOrders(first.presentation.order, second.presentation.order);
-	});
+			return compareOrders(first.presentation.order, second.presentation.order);
+		});
 }
 
 function compareOrders(first: number | undefined, second: number | undefined): number {
@@ -376,7 +384,9 @@ function compareOrders(first: number | undefined, second: number | undefined): n
 }
 
 export async function saveAllBeforeDebugStart(configurationService: IConfigurationService, editorService: IEditorService): Promise<void> {
-	const saveBeforeStartConfig: string = configurationService.getValue('debug.saveBeforeStart', { overrideIdentifier: editorService.activeTextEditorLanguageId });
+	const saveBeforeStartConfig: string = configurationService.getValue('debug.saveBeforeStart', {
+		overrideIdentifier: editorService.activeTextEditorLanguageId
+	});
 	if (saveBeforeStartConfig !== 'none') {
 		await editorService.saveAll();
 		if (saveBeforeStartConfig === 'allEditorsInActiveGroup') {
@@ -437,7 +447,7 @@ export function getEffectiveConfigForPlatform(config: IConfig, os: OperatingSyst
 	return {
 		...config,
 		...platformConfig,
-		presentation: platformConfig.presentation ? { ...config.presentation, ...platformConfig.presentation } : config.presentation,
+		presentation: platformConfig.presentation ? { ...config.presentation, ...platformConfig.presentation } : config.presentation
 	};
 }
 
@@ -449,22 +459,29 @@ export function getEffectivePresentationForConfig(config: IConfig, os: Operating
  * Stops the sessions and resolves once they have all ended, including what runs when they end, such as post-debug tasks.
  * A session that ended already, such as while the user was asked to confirm, is not waited for. Rejects when stopping one fails.
  */
-export async function stopSessionsAndWaitForEnd(sessions: readonly IDebugSession[], stop: (session: IDebugSession) => Promise<unknown>, onDidEndSession: Event<{ readonly session: IDebugSession; readonly restart: boolean }>, hasEnded: (session: IDebugSession) => boolean): Promise<void> {
-	await Promise.all(sessions.map(async session => {
-		if (hasEnded(session)) {
-			return;
-		}
-		const ended = Event.toPromise(Event.filter(onDidEndSession, e => e.session === session && !e.restart));
-		try {
-			await stop(session);
-		} catch (error) {
-			ended.cancel();
-			throw error;
-		}
-		if (hasEnded(session)) {
-			ended.cancel();
-			return;
-		}
-		await ended;
-	}));
+export async function stopSessionsAndWaitForEnd(
+	sessions: readonly IDebugSession[],
+	stop: (session: IDebugSession) => Promise<unknown>,
+	onDidEndSession: Event<{ readonly session: IDebugSession; readonly restart: boolean }>,
+	hasEnded: (session: IDebugSession) => boolean
+): Promise<void> {
+	await Promise.all(
+		sessions.map(async session => {
+			if (hasEnded(session)) {
+				return;
+			}
+			const ended = Event.toPromise(Event.filter(onDidEndSession, e => e.session === session && !e.restart));
+			try {
+				await stop(session);
+			} catch (error) {
+				ended.cancel();
+				throw error;
+			}
+			if (hasEnded(session)) {
+				ended.cancel();
+				return;
+			}
+			await ended;
+		})
+	);
 }

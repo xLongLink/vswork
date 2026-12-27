@@ -61,5 +61,10 @@ export interface IPluginSource {
 	 *
 	 * Not implemented by non-package-manager sources.
 	 */
-	runInstall?(installDir: URI, pluginDir: URI, plugin: IMarketplacePlugin, options?: { silent?: boolean; token?: CancellationToken }): Promise<{ pluginDir: URI } | undefined>;
+	runInstall?(
+		installDir: URI,
+		pluginDir: URI,
+		plugin: IMarketplacePlugin,
+		options?: { silent?: boolean; token?: CancellationToken }
+	): Promise<{ pluginDir: URI } | undefined>;
 }

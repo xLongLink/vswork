@@ -5,7 +5,22 @@
 
 import * as vscode from 'vscode';
 import { Node, HtmlNode, Rule, Property, Stylesheet } from 'EmmetFlatNode';
-import { getEmmetHelper, getFlatNode, getHtmlFlatNode, getMappingForIncludedLanguages, validate, getEmmetConfiguration, isStyleSheet, getEmmetMode, parsePartialStylesheet, isStyleAttribute, getEmbeddedCssNodeIfAny, allowedMimeTypesInScriptTag, toLSTextDocument, isOffsetInsideOpenOrCloseTag } from './util';
+import {
+	getEmmetHelper,
+	getFlatNode,
+	getHtmlFlatNode,
+	getMappingForIncludedLanguages,
+	validate,
+	getEmmetConfiguration,
+	isStyleSheet,
+	getEmmetMode,
+	parsePartialStylesheet,
+	isStyleAttribute,
+	getEmbeddedCssNodeIfAny,
+	allowedMimeTypesInScriptTag,
+	toLSTextDocument,
+	isOffsetInsideOpenOrCloseTag
+} from './util';
 import { getRootNode as parseDocument } from './parseDocument';
 
 const trimRegex = /[\u00a0]*[\d#\-\*\u2022]+\.?/;
@@ -47,58 +62,61 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
 
 	const helper = getEmmetHelper();
 
-	const operationRanges = Array.from(editor.selections).sort((a, b) => a.start.compareTo(b.start)).map(selection => {
-		let rangeToReplace: vscode.Range = selection;
-		// wrap around the node if the selection falls inside its open or close tag
-		{
-			let { start, end } = rangeToReplace;
+	const operationRanges = Array.from(editor.selections)
+		.sort((a, b) => a.start.compareTo(b.start))
+		.map(selection => {
+			let rangeToReplace: vscode.Range = selection;
+			// wrap around the node if the selection falls inside its open or close tag
+			{
+				let { start, end } = rangeToReplace;
 
-			const startOffset = document.offsetAt(start);
-			const documentText = document.getText();
-			const startNode = getHtmlFlatNode(documentText, rootNode, startOffset, true);
-			if (startNode && isOffsetInsideOpenOrCloseTag(startNode, startOffset)) {
-				start = document.positionAt(startNode.start);
-				const nodeEndPosition = document.positionAt(startNode.end);
-				end = nodeEndPosition.isAfter(end) ? nodeEndPosition : end;
+				const startOffset = document.offsetAt(start);
+				const documentText = document.getText();
+				const startNode = getHtmlFlatNode(documentText, rootNode, startOffset, true);
+				if (startNode && isOffsetInsideOpenOrCloseTag(startNode, startOffset)) {
+					start = document.positionAt(startNode.start);
+					const nodeEndPosition = document.positionAt(startNode.end);
+					end = nodeEndPosition.isAfter(end) ? nodeEndPosition : end;
+				}
+
+				const endOffset = document.offsetAt(end);
+				const endNode = getHtmlFlatNode(documentText, rootNode, endOffset, true);
+				if (endNode && isOffsetInsideOpenOrCloseTag(endNode, endOffset)) {
+					const nodeStartPosition = document.positionAt(endNode.start);
+					start = nodeStartPosition.isBefore(start) ? nodeStartPosition : start;
+					const nodeEndPosition = document.positionAt(endNode.end);
+					end = nodeEndPosition.isAfter(end) ? nodeEndPosition : end;
+				}
+
+				rangeToReplace = new vscode.Range(start, end);
+			}
+			// in case of multi-line, exclude last empty line from rangeToReplace
+			if (!rangeToReplace.isSingleLine && rangeToReplace.end.character === 0) {
+				const previousLine = rangeToReplace.end.line - 1;
+				rangeToReplace = new vscode.Range(rangeToReplace.start, document.lineAt(previousLine).range.end);
+			}
+			// wrap line the cursor is on
+			if (rangeToReplace.isEmpty) {
+				rangeToReplace = document.lineAt(rangeToReplace.start).range;
 			}
 
-			const endOffset = document.offsetAt(end);
-			const endNode = getHtmlFlatNode(documentText, rootNode, endOffset, true);
-			if (endNode && isOffsetInsideOpenOrCloseTag(endNode, endOffset)) {
-				const nodeStartPosition = document.positionAt(endNode.start);
-				start = nodeStartPosition.isBefore(start) ? nodeStartPosition : start;
-				const nodeEndPosition = document.positionAt(endNode.end);
-				end = nodeEndPosition.isAfter(end) ? nodeEndPosition : end;
+			// ignore whitespace on the first line
+			const firstLineOfRange = document.lineAt(rangeToReplace.start);
+			if (!firstLineOfRange.isEmptyOrWhitespace && firstLineOfRange.firstNonWhitespaceCharacterIndex > rangeToReplace.start.character) {
+				rangeToReplace = rangeToReplace.with(new vscode.Position(rangeToReplace.start.line, firstLineOfRange.firstNonWhitespaceCharacterIndex));
 			}
 
-			rangeToReplace = new vscode.Range(start, end);
-		}
-		// in case of multi-line, exclude last empty line from rangeToReplace
-		if (!rangeToReplace.isSingleLine && rangeToReplace.end.character === 0) {
-			const previousLine = rangeToReplace.end.line - 1;
-			rangeToReplace = new vscode.Range(rangeToReplace.start, document.lineAt(previousLine).range.end);
-		}
-		// wrap line the cursor is on
-		if (rangeToReplace.isEmpty) {
-			rangeToReplace = document.lineAt(rangeToReplace.start).range;
-		}
-
-		// ignore whitespace on the first line
-		const firstLineOfRange = document.lineAt(rangeToReplace.start);
-		if (!firstLineOfRange.isEmptyOrWhitespace && firstLineOfRange.firstNonWhitespaceCharacterIndex > rangeToReplace.start.character) {
-			rangeToReplace = rangeToReplace.with(new vscode.Position(rangeToReplace.start.line, firstLineOfRange.firstNonWhitespaceCharacterIndex));
-		}
-
-		return rangeToReplace;
-	}).reduce((mergedRanges, range) => {
-		// Merge overlapping ranges
-		if (mergedRanges.length > 0 && range.intersection(mergedRanges[mergedRanges.length - 1])) {
-			mergedRanges.push(range.union(mergedRanges.pop()!));
-		} else {
-			mergedRanges.push(range);
-		}
-		return mergedRanges;
-	}, [] as vscode.Range[]);
+			return rangeToReplace;
+		})
+		.reduce((mergedRanges, range) => {
+			// Merge overlapping ranges
+			if (mergedRanges.length > 0 && range.intersection(mergedRanges[mergedRanges.length - 1])) {
+				mergedRanges.push(range.union(mergedRanges.pop()!));
+			} else {
+				mergedRanges.push(range);
+			}
+			return mergedRanges;
+		}, [] as vscode.Range[]);
 
 	// Backup orginal selections and update selections
 	// Also helps with https://github.com/microsoft/vscode/issues/113930 by avoiding `editor.linkedEditing`
@@ -116,9 +134,7 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
 		const wholeFirstLine = document.lineAt(rangeToReplace.start).text;
 		const otherMatches = wholeFirstLine.match(/^(\s*)/);
 		const baseIndent = otherMatches ? otherMatches[1] : '';
-		textToWrapInPreview = rangeToReplace.isSingleLine ?
-			[textToReplace] :
-			textToReplace.split('\n' + baseIndent).map(x => x.trimEnd());
+		textToWrapInPreview = rangeToReplace.isSingleLine ? [textToReplace] : textToReplace.split('\n' + baseIndent).map(x => x.trimEnd());
 
 		// escape $ characters, fixes #52640
 		textToWrapInPreview = textToWrapInPreview.map(e => e.replace(/(\$\d)/g, '\\$1'));
@@ -136,12 +152,15 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
 	const indent = insertSpaces ? ' '.repeat(tabSize as number) : '\t';
 
 	function revertPreview(): Thenable<boolean> {
-		return editor.edit(builder => {
-			for (const rangeToReplace of rangesToReplace) {
-				builder.replace(rangeToReplace.previewRange, rangeToReplace.originalContent);
-				rangeToReplace.previewRange = rangeToReplace.originalRange;
-			}
-		}, { undoStopBefore: false, undoStopAfter: false });
+		return editor.edit(
+			builder => {
+				for (const rangeToReplace of rangesToReplace) {
+					builder.replace(rangeToReplace.previewRange, rangeToReplace.originalContent);
+					rangeToReplace.previewRange = rangeToReplace.originalRange;
+				}
+			},
+			{ undoStopBefore: false, undoStopAfter: false }
+		);
 	}
 
 	function applyPreview(expandAbbrList: ExpandAbbreviationInput[]): Thenable<boolean> {
@@ -149,56 +168,59 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
 		let lastNewPreviewRange = new vscode.Range(0, 0, 0, 0);
 		let totalNewLinesInserted = 0;
 
-		return editor.edit(builder => {
-			// the edits are applied in order top-down
-			for (let i = 0; i < rangesToReplace.length; i++) {
-				const expandedText = expandAbbr(expandAbbrList[i]) || '';
-				if (!expandedText) {
-					// Failed to expand text. We already showed an error inside expandAbbr.
-					break;
+		return editor.edit(
+			builder => {
+				// the edits are applied in order top-down
+				for (let i = 0; i < rangesToReplace.length; i++) {
+					const expandedText = expandAbbr(expandAbbrList[i]) || '';
+					if (!expandedText) {
+						// Failed to expand text. We already showed an error inside expandAbbr.
+						break;
+					}
+
+					// get the current preview range, format the new wrapped text, and then replace
+					// the text in the preview range with that new text
+					const oldPreviewRange = rangesToReplace[i].previewRange;
+					const newText = expandedText
+						.replace(/\$\{[\d]*\}/g, '|') // Removing Tabstops
+						.replace(/\$\{[\d]*:([^}]*)\}/g, (_, placeholder) => placeholder) // Replacing Placeholders
+						.replace(/\\\$/g, '$'); // Remove backslashes before $
+					builder.replace(oldPreviewRange, newText);
+
+					// calculate the new preview range to use for future previews
+					// we also have to take into account that the previous expansions could:
+					// - cause new lines to appear
+					// - be on the same line as other expansions
+					const expandedTextLines = newText.split('\n');
+					const oldPreviewLines = oldPreviewRange.end.line - oldPreviewRange.start.line + 1;
+					const newLinesInserted = expandedTextLines.length - oldPreviewLines;
+
+					const newPreviewLineStart = oldPreviewRange.start.line + totalNewLinesInserted;
+					let newPreviewStart = oldPreviewRange.start.character;
+					const newPreviewLineEnd = oldPreviewRange.end.line + totalNewLinesInserted + newLinesInserted;
+					let newPreviewEnd = expandedTextLines[expandedTextLines.length - 1].length;
+					if (i > 0 && newPreviewLineEnd === lastNewPreviewRange.end.line) {
+						// If newPreviewLineEnd is equal to the previous expandedText lineEnd,
+						// set newPreviewStart to the length of the previous expandedText in that line
+						// plus the number of characters between both selections.
+						newPreviewStart = lastNewPreviewRange.end.character + (oldPreviewRange.start.character - lastOldPreviewRange.end.character);
+						newPreviewEnd += newPreviewStart;
+					} else if (i > 0 && newPreviewLineStart === lastNewPreviewRange.end.line) {
+						// Same as above but expandedTextLines.length > 1 so newPreviewEnd keeps its value.
+						newPreviewStart = lastNewPreviewRange.end.character + (oldPreviewRange.start.character - lastOldPreviewRange.end.character);
+					} else if (expandedTextLines.length === 1) {
+						// If the expandedText is single line, add the length of preceeding text as it will not be included in line length.
+						newPreviewEnd += oldPreviewRange.start.character;
+					}
+
+					lastOldPreviewRange = rangesToReplace[i].previewRange;
+					lastNewPreviewRange = new vscode.Range(newPreviewLineStart, newPreviewStart, newPreviewLineEnd, newPreviewEnd);
+					rangesToReplace[i].previewRange = lastNewPreviewRange;
+					totalNewLinesInserted += newLinesInserted;
 				}
-
-				// get the current preview range, format the new wrapped text, and then replace
-				// the text in the preview range with that new text
-				const oldPreviewRange = rangesToReplace[i].previewRange;
-				const newText = expandedText
-					.replace(/\$\{[\d]*\}/g, '|') // Removing Tabstops
-					.replace(/\$\{[\d]*:([^}]*)\}/g, (_, placeholder) => placeholder) // Replacing Placeholders
-					.replace(/\\\$/g, '$'); // Remove backslashes before $
-				builder.replace(oldPreviewRange, newText);
-
-				// calculate the new preview range to use for future previews
-				// we also have to take into account that the previous expansions could:
-				// - cause new lines to appear
-				// - be on the same line as other expansions
-				const expandedTextLines = newText.split('\n');
-				const oldPreviewLines = oldPreviewRange.end.line - oldPreviewRange.start.line + 1;
-				const newLinesInserted = expandedTextLines.length - oldPreviewLines;
-
-				const newPreviewLineStart = oldPreviewRange.start.line + totalNewLinesInserted;
-				let newPreviewStart = oldPreviewRange.start.character;
-				const newPreviewLineEnd = oldPreviewRange.end.line + totalNewLinesInserted + newLinesInserted;
-				let newPreviewEnd = expandedTextLines[expandedTextLines.length - 1].length;
-				if (i > 0 && newPreviewLineEnd === lastNewPreviewRange.end.line) {
-					// If newPreviewLineEnd is equal to the previous expandedText lineEnd,
-					// set newPreviewStart to the length of the previous expandedText in that line
-					// plus the number of characters between both selections.
-					newPreviewStart = lastNewPreviewRange.end.character + (oldPreviewRange.start.character - lastOldPreviewRange.end.character);
-					newPreviewEnd += newPreviewStart;
-				} else if (i > 0 && newPreviewLineStart === lastNewPreviewRange.end.line) {
-					// Same as above but expandedTextLines.length > 1 so newPreviewEnd keeps its value.
-					newPreviewStart = lastNewPreviewRange.end.character + (oldPreviewRange.start.character - lastOldPreviewRange.end.character);
-				} else if (expandedTextLines.length === 1) {
-					// If the expandedText is single line, add the length of preceeding text as it will not be included in line length.
-					newPreviewEnd += oldPreviewRange.start.character;
-				}
-
-				lastOldPreviewRange = rangesToReplace[i].previewRange;
-				lastNewPreviewRange = new vscode.Range(newPreviewLineStart, newPreviewStart, newPreviewLineEnd, newPreviewEnd);
-				rangesToReplace[i].previewRange = lastNewPreviewRange;
-				totalNewLinesInserted += newLinesInserted;
-			}
-		}, { undoStopBefore: false, undoStopAfter: false });
+			},
+			{ undoStopBefore: false, undoStopAfter: false }
+		);
 	}
 
 	let inPreviewMode = false;
@@ -219,17 +241,28 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
 		}
 
 		if (previewChanges) {
-			const expandAbbrList: ExpandAbbreviationInput[] = rangesToReplace.map(rangesAndContent =>
-			({ syntax, abbreviation, rangeToReplace: rangesAndContent.originalRange, textToWrap: rangesAndContent.textToWrapInPreview, filter, indent, baseIndent: rangesAndContent.baseIndent })
-			);
+			const expandAbbrList: ExpandAbbreviationInput[] = rangesToReplace.map(rangesAndContent => ({
+				syntax,
+				abbreviation,
+				rangeToReplace: rangesAndContent.originalRange,
+				textToWrap: rangesAndContent.textToWrapInPreview,
+				filter,
+				indent,
+				baseIndent: rangesAndContent.baseIndent
+			}));
 
 			inPreviewMode = true;
 			return applyPreview(expandAbbrList);
 		}
 
-		const expandAbbrList: ExpandAbbreviationInput[] = rangesToReplace.map(rangesAndContent =>
-		({ syntax, abbreviation, rangeToReplace: rangesAndContent.originalRange, textToWrap: rangesAndContent.textToWrapInPreview, filter, indent })
-		);
+		const expandAbbrList: ExpandAbbreviationInput[] = rangesToReplace.map(rangesAndContent => ({
+			syntax,
+			abbreviation,
+			rangeToReplace: rangesAndContent.originalRange,
+			textToWrap: rangesAndContent.textToWrapInPreview,
+			filter,
+			indent
+		}));
 
 		if (inPreviewMode) {
 			inPreviewMode = false;
@@ -248,10 +281,9 @@ export async function wrapWithAbbreviation(args: any): Promise<boolean> {
 		return '';
 	}
 
-	const prompt = vscode.l10n.t("Enter Abbreviation");
-	const inputAbbreviation = (args && args.abbreviation)
-		? (args.abbreviation as string)
-		: await vscode.window.showInputBox({ prompt, validateInput: inputChanged });
+	const prompt = vscode.l10n.t('Enter Abbreviation');
+	const inputAbbreviation =
+		args && args.abbreviation ? (args.abbreviation as string) : await vscode.window.showInputBox({ prompt, validateInput: inputChanged });
 
 	const changesWereMade = await makeChanges(inputAbbreviation, false);
 	if (!changesWereMade) {
@@ -269,9 +301,7 @@ export function expandEmmetAbbreviation(args: any): Thenable<boolean | undefined
 	/**
 	 * Short circuit the parsing. If previous character is space, do not expand.
 	 */
-	if (vscode.window.activeTextEditor.selections.length === 1 &&
-		vscode.window.activeTextEditor.selection.isEmpty
-	) {
+	if (vscode.window.activeTextEditor.selections.length === 1 && vscode.window.activeTextEditor.selection.isEmpty) {
 		const anchor = vscode.window.activeTextEditor.selection.anchor;
 		if (anchor.character === 0) {
 			return fallbackTab();
@@ -288,7 +318,9 @@ export function expandEmmetAbbreviation(args: any): Thenable<boolean | undefined
 	if (!args.language) {
 		args.language = vscode.window.activeTextEditor.document.languageId;
 	} else {
-		const excludedLanguages = vscode.workspace.getConfiguration('emmet').excludeLanguages ? vscode.workspace.getConfiguration('emmet').excludeLanguages : [];
+		const excludedLanguages = vscode.workspace.getConfiguration('emmet').excludeLanguages
+			? vscode.workspace.getConfiguration('emmet').excludeLanguages
+			: [];
 		if (excludedLanguages.includes(vscode.window.activeTextEditor.document.languageId)) {
 			return fallbackTab();
 		}
@@ -310,7 +342,12 @@ export function expandEmmetAbbreviation(args: any): Thenable<boolean | undefined
 	let allAbbreviationsSame: boolean = true;
 	const helper = getEmmetHelper();
 
-	const getAbbreviation = (document: vscode.TextDocument, selection: vscode.Selection, position: vscode.Position, syntax: string): [vscode.Range | null, string, string | undefined] => {
+	const getAbbreviation = (
+		document: vscode.TextDocument,
+		selection: vscode.Selection,
+		position: vscode.Position,
+		syntax: string
+	): [vscode.Range | null, string, string | undefined] => {
 		position = document.validatePosition(position);
 		let rangeToReplace: vscode.Range = selection;
 		let abbr = document.getText(rangeToReplace);
@@ -341,7 +378,11 @@ export function expandEmmetAbbreviation(args: any): Thenable<boolean | undefined
 		}
 
 		const { abbreviationRange, abbreviation, filter } = extractedResults;
-		return [new vscode.Range(abbreviationRange.start.line, abbreviationRange.start.character, abbreviationRange.end.line, abbreviationRange.end.character), abbreviation, filter];
+		return [
+			new vscode.Range(abbreviationRange.start.line, abbreviationRange.start.character, abbreviationRange.end.line, abbreviationRange.end.character),
+			abbreviation,
+			filter
+		];
 	};
 
 	const selectionsInReverseOrder = editor.selections.slice(0);
@@ -433,7 +474,14 @@ function fallbackTab(): Thenable<boolean | undefined> {
  * @param position position to validate
  * @param abbreviationRange The range of the abbreviation for which given position is being validated
  */
-export function isValidLocationForEmmetAbbreviation(document: vscode.TextDocument, rootNode: Node | undefined, currentNode: Node | undefined, syntax: string, offset: number, abbreviationRange: vscode.Range): boolean {
+export function isValidLocationForEmmetAbbreviation(
+	document: vscode.TextDocument,
+	rootNode: Node | undefined,
+	currentNode: Node | undefined,
+	syntax: string,
+	offset: number,
+	abbreviationRange: vscode.Range
+): boolean {
 	if (isStyleSheet(syntax)) {
 		const stylesheet = <Stylesheet>rootNode;
 		if (stylesheet && (stylesheet.comments || []).some(x => offset >= x.start && offset <= x.end)) {
@@ -448,7 +496,9 @@ export function isValidLocationForEmmetAbbreviation(document: vscode.TextDocumen
 		// Fixes https://github.com/microsoft/vscode/issues/74505
 		// Stylesheet abbreviations starting with @ should bring up suggestions
 		// even at outer-most level
-		const abbreviation = document.getText(new vscode.Range(abbreviationRange.start.line, abbreviationRange.start.character, abbreviationRange.end.line, abbreviationRange.end.character));
+		const abbreviation = document.getText(
+			new vscode.Range(abbreviationRange.start.line, abbreviationRange.start.character, abbreviationRange.end.line, abbreviationRange.end.character)
+		);
 		if (abbreviation.startsWith('@')) {
 			return true;
 		}
@@ -457,24 +507,21 @@ export function isValidLocationForEmmetAbbreviation(document: vscode.TextDocumen
 		// Other than sass, stylus, we can make use of the terminator tokens to validate position
 		if (syntax !== 'sass' && syntax !== 'stylus' && currentNode.type === 'property') {
 			// Fix for upstream issue https://github.com/emmetio/css-parser/issues/3
-			if (currentNode.parent
-				&& currentNode.parent.type !== 'rule'
-				&& currentNode.parent.type !== 'at-rule') {
+			if (currentNode.parent && currentNode.parent.type !== 'rule' && currentNode.parent.type !== 'at-rule') {
 				return false;
 			}
 
 			const propertyNode = <Property>currentNode;
-			if (propertyNode.terminatorToken
-				&& propertyNode.separator
-				&& offset >= propertyNode.separatorToken.end
-				&& offset <= propertyNode.terminatorToken.start
-				&& !abbreviation.includes(':')) {
+			if (
+				propertyNode.terminatorToken &&
+				propertyNode.separator &&
+				offset >= propertyNode.separatorToken.end &&
+				offset <= propertyNode.terminatorToken.start &&
+				!abbreviation.includes(':')
+			) {
 				return hexColorRegex.test(abbreviation) || abbreviation === '!';
 			}
-			if (!propertyNode.terminatorToken
-				&& propertyNode.separator
-				&& offset >= propertyNode.separatorToken.end
-				&& !abbreviation.includes(':')) {
+			if (!propertyNode.terminatorToken && propertyNode.separator && offset >= propertyNode.separatorToken.end && !abbreviation.includes(':')) {
 				return hexColorRegex.test(abbreviation) || abbreviation === '!';
 			}
 			if (hexColorRegex.test(abbreviation) || abbreviation === '!') {
@@ -498,15 +545,14 @@ export function isValidLocationForEmmetAbbreviation(document: vscode.TextDocumen
 		// Workaround for https://github.com/microsoft/vscode/30188
 		// The line above the rule selector is considered as part of the selector by the css-parser
 		// But we should assume it is a valid location for css properties under the parent rule
-		if (currentCssNode.parent
-			&& (currentCssNode.parent.type === 'rule' || currentCssNode.parent.type === 'at-rule')
-			&& currentCssNode.selectorToken) {
+		if (currentCssNode.parent && (currentCssNode.parent.type === 'rule' || currentCssNode.parent.type === 'at-rule') && currentCssNode.selectorToken) {
 			const position = document.positionAt(offset);
 			const tokenStartPos = document.positionAt(currentCssNode.selectorToken.start);
 			const tokenEndPos = document.positionAt(currentCssNode.selectorToken.end);
-			if (position.line !== tokenEndPos.line
-				&& tokenStartPos.character === abbreviationRange.start.character
-				&& tokenStartPos.line === abbreviationRange.start.line
+			if (
+				position.line !== tokenEndPos.line &&
+				tokenStartPos.character === abbreviationRange.start.character &&
+				tokenStartPos.line === abbreviationRange.start.line
 			) {
 				return true;
 			}
@@ -539,8 +585,7 @@ export function isValidLocationForEmmetAbbreviation(document: vscode.TextDocumen
 		}
 
 		// Fix for https://github.com/microsoft/vscode/issues/28829
-		if (!currentHtmlNode.open || !currentHtmlNode.close ||
-			!(currentHtmlNode.open.end <= offset && offset <= currentHtmlNode.close.start)) {
+		if (!currentHtmlNode.open || !currentHtmlNode.close || !(currentHtmlNode.open.end <= offset && offset <= currentHtmlNode.close.start)) {
 			return false;
 		}
 
@@ -558,7 +603,9 @@ export function isValidLocationForEmmetAbbreviation(document: vscode.TextDocumen
 		}
 	}
 	const startPos = document.positionAt(start);
-	let textToBackTrack = document.getText(new vscode.Range(startPos.line, startPos.character, abbreviationRange.start.line, abbreviationRange.start.character));
+	let textToBackTrack = document.getText(
+		new vscode.Range(startPos.line, startPos.character, abbreviationRange.start.line, abbreviationRange.start.character)
+	);
 
 	// Worse case scenario is when cursor is inside a big chunk of text which needs to backtracked
 	// Backtrack only 500 offsets to ensure we dont waste time doing this
@@ -632,11 +679,16 @@ async function expandAbbreviationInRange(editor: vscode.TextEditor, expandAbbrLi
 	// We will not be able to maintain multiple cursors after snippet insertion
 	let insertedSnippetsCount = 0;
 	if (!insertSameSnippet) {
-		expandAbbrList.sort((a: ExpandAbbreviationInput, b: ExpandAbbreviationInput) => { return b.rangeToReplace.start.compareTo(a.rangeToReplace.start); });
+		expandAbbrList.sort((a: ExpandAbbreviationInput, b: ExpandAbbreviationInput) => {
+			return b.rangeToReplace.start.compareTo(a.rangeToReplace.start);
+		});
 		for (const expandAbbrInput of expandAbbrList) {
 			const expandedText = expandAbbr(expandAbbrInput);
 			if (expandedText) {
-				await editor.insertSnippet(new vscode.SnippetString(expandedText), expandAbbrInput.rangeToReplace, { undoStopBefore: false, undoStopAfter: false });
+				await editor.insertSnippet(new vscode.SnippetString(expandedText), expandAbbrInput.rangeToReplace, {
+					undoStopBefore: false,
+					undoStopAfter: false
+				});
 				insertedSnippetsCount++;
 			}
 		}

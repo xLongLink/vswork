@@ -17,7 +17,6 @@ import { SessionChatDropTarget } from '../../../../workbench/contrib/sessions/br
  * {@link SessionChatDropTarget}).
  */
 export class ChatWindowSessionDropTarget extends Disposable {
-
 	/**
 	 * @param element The chat's element, which positions the overlay.
 	 * @param getChat The chat the element shows, which the dropped chats open beside.
@@ -26,25 +25,27 @@ export class ChatWindowSessionDropTarget extends Disposable {
 		element: HTMLElement,
 		getChat: () => URI | undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IChatWindowService chatWindowService: IChatWindowService,
+		@IChatWindowService chatWindowService: IChatWindowService
 	) {
 		super();
 
-		this._register(instantiationService.createInstance(SessionChatDropTarget, element, {
-			chat: getChat,
-			open: chats => {
-				const window = chatWindowService.getWindow(getWindowId(getWindow(element)));
-				if (!window) {
-					return;
-				}
-				void (async () => {
-					let tabOf = getChat();
-					for (const resource of chats) {
-						await chatWindowService.open(resource, { window, exactChat: true, tabOf });
-						tabOf = resource;
+		this._register(
+			instantiationService.createInstance(SessionChatDropTarget, element, {
+				chat: getChat,
+				open: chats => {
+					const window = chatWindowService.getWindow(getWindowId(getWindow(element)));
+					if (!window) {
+						return;
 					}
-				})().catch(onUnexpectedError);
-			},
-		}));
+					void (async () => {
+						let tabOf = getChat();
+						for (const resource of chats) {
+							await chatWindowService.open(resource, { window, exactChat: true, tabOf });
+							tabOf = resource;
+						}
+					})().catch(onUnexpectedError);
+				}
+			})
+		);
 	}
 }

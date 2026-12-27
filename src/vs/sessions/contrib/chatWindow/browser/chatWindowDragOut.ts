@@ -48,7 +48,14 @@ export interface IChatWindowDragOutContext {
  * and Alt key. Inside a window, dropped into another app, or with chat
  * windows not enabled, nothing happens. Returns whether it opened one.
  */
-export async function openChatWindowAtDragEnd(context: IChatWindowDragOutContext, e: DragEvent, offsetElement: HTMLElement, session: ISession, chat: URI | undefined, name: string): Promise<boolean> {
+export async function openChatWindowAtDragEnd(
+	context: IChatWindowDragOutContext,
+	e: DragEvent,
+	offsetElement: HTMLElement,
+	session: ISession,
+	chat: URI | undefined,
+	name: string
+): Promise<boolean> {
 	if (
 		!context.isEnabled() ||
 		!context.hasProvider.get() ||
@@ -66,7 +73,7 @@ export async function openChatWindowAtDragEnd(context: IChatWindowDragOutContext
 	}
 
 	await context.open(session, chat, { bounds });
-	status(localize('openedChatInNewWindow', "Opened {0} in a new window", name));
+	status(localize('openedChatInNewWindow', 'Opened {0} in a new window', name));
 
 	return true;
 }
@@ -76,7 +83,6 @@ export async function openChatWindowAtDragEnd(context: IChatWindowDragOutContext
  * (or its session's) row in the sessions list is dragged out of the window.
  */
 export class ChatWindowDragOutContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessionsChatWindowDragOut';
 
 	constructor(
@@ -84,7 +90,7 @@ export class ChatWindowDragOutContribution extends Disposable implements IWorkbe
 		@IHostService hostService: IHostService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -95,7 +101,11 @@ export class ChatWindowDragOutContribution extends Disposable implements IWorkbe
 			hasProvider: chatWindowService.hasProvider,
 			open: (session, chat, options) => instantiationService.invokeFunction(openChatInWindow, session, chat, options)
 		};
-		this._register(registerSessionChatDragEndHandler((e, offsetElement, session, chat, name) => openChatWindowAtDragEnd(context, e, offsetElement, session, chat, name)));
+		this._register(
+			registerSessionChatDragEndHandler((e, offsetElement, session, chat, name) =>
+				openChatWindowAtDragEnd(context, e, offsetElement, session, chat, name)
+			)
+		);
 	}
 }
 

@@ -8,7 +8,17 @@ import { Codicon } from '../../../../../base/common/codicons.js';
 import { MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { localize } from '../../../../../nls.js';
 import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { createBrowserPageLink, errorResult, getSessionId } from './browserToolHelpers.js';
 import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
 import { OpenPageToolId } from './openBrowserTool.js';
@@ -27,10 +37,10 @@ export const ReadBrowserToolData: IToolData = {
 			pageId: {
 				type: 'string',
 				description: `The browser page ID to read, acquired from context or the open tool.`
-			},
+			}
 		},
-		required: ['pageId'],
-	},
+		required: ['pageId']
+	}
 };
 
 interface IReadBrowserToolParams {
@@ -38,15 +48,13 @@ interface IReadBrowserToolParams {
 }
 
 export class ReadBrowserTool implements IToolImpl {
-	constructor(
-		@IPlaywrightService private readonly playwrightService: IPlaywrightService,
-	) { }
+	constructor(@IPlaywrightService private readonly playwrightService: IPlaywrightService) {}
 
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const link = createBrowserPageLink(_context.parameters.pageId);
 		return {
-			invocationMessage: new MarkdownString(localize('browser.read.invocation', "Reading {0}", link)),
-			pastTenseMessage: new MarkdownString(localize('browser.read.past', "Read {0}", link)),
+			invocationMessage: new MarkdownString(localize('browser.read.invocation', 'Reading {0}', link)),
+			pastTenseMessage: new MarkdownString(localize('browser.read.past', 'Read {0}', link))
 		};
 	}
 
@@ -64,10 +72,12 @@ export class ReadBrowserTool implements IToolImpl {
 		}
 
 		return {
-			content: [{
-				kind: 'text',
-				value: summary,
-			}],
+			content: [
+				{
+					kind: 'text',
+					value: summary
+				}
+			]
 		};
 	}
 }

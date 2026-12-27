@@ -3,13 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 import { IFigExecuteExternals } from '../../execute';
-import {
-	GeneratorContext,
-	haveContextForGenerator,
-	runCachedGenerator,
-} from './helpers';
+import { GeneratorContext, haveContextForGenerator, runCachedGenerator } from './helpers';
 
 export async function getScriptSuggestions(
 	generator: Fig.Generator,
@@ -23,7 +18,7 @@ export async function getScriptSuggestions(
 	}
 
 	if (!haveContextForGenerator(context)) {
-		console.info('Don\'t have context for custom generator');
+		console.info(`Don't have context for custom generator`);
 		return [];
 	}
 
@@ -31,10 +26,7 @@ export async function getScriptSuggestions(
 		const { isDangerous, tokenArray, currentWorkingDirectory, environmentVariables } = context;
 		// A script can either be a string or a function that returns a string.
 		// If the script is a function, run it, and get the output string.
-		const commandToRun =
-			script && typeof script === 'function'
-				? script(tokenArray)
-				: script;
+		const commandToRun = script && typeof script === 'function' ? script(tokenArray) : script;
 
 		if (!commandToRun) {
 			return [];
@@ -51,16 +43,12 @@ export async function getScriptSuggestions(
 		} else {
 			executeCommandInput = {
 				cwd: currentWorkingDirectory,
-				...commandToRun,
+				...commandToRun
 			};
 		}
 
 		// Use the longest duration timeout
-		const timeout = Math.max(
-			defaultTimeout,
-			generator.scriptTimeout ?? 0,
-			executeCommandInput.timeout ?? 0,
-		);
+		const timeout = Math.max(defaultTimeout, generator.scriptTimeout ?? 0, executeCommandInput.timeout ?? 0);
 
 		const { stdout } = await runCachedGenerator(
 			generator,
@@ -68,7 +56,7 @@ export async function getScriptSuggestions(
 			() => {
 				return executeExternals.executeCommandTimeout(executeCommandInput, timeout);
 			},
-			generator.cache?.cacheKey ?? JSON.stringify(executeCommandInput),
+			generator.cache?.cacheKey ?? JSON.stringify(executeCommandInput)
 		);
 		//
 		let result: Array<Fig.Suggestion | string | null> | undefined = [];
@@ -82,16 +70,12 @@ export async function getScriptSuggestions(
 			// runPipingConsoleMethods(() => {
 			result = postProcess(stdout, tokenArray);
 			// });
-			result = result?.filter(
-				(item) => item && (typeof item === 'string' || !!item.name),
-			);
+			result = result?.filter(item => item && (typeof item === 'string' || !!item.name));
 		}
 
 		// Generator can either output an array of strings or an array of suggestion objects.
-		return result?.map((item) =>
-			typeof item === 'string'
-				? { type: 'arg', name: item, insertValue: item, isDangerous }
-				: { ...item, type: item?.type || 'arg' },
+		return result?.map(item =>
+			typeof item === 'string' ? { type: 'arg', name: item, insertValue: item, isDangerous } : { ...item, type: item?.type || 'arg' }
 		);
 	} catch (e) {
 		console.error('we had an error with the script generator', e);

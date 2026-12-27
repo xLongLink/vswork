@@ -26,7 +26,19 @@ import { IAnchor } from '../../../../../base/browser/ui/contextview/contextview.
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { Schemas } from '../../../../../base/common/network.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { ITerminalQuickFixInternalOptions, ITerminalQuickFixResolvedExtensionOptions, ITerminalQuickFix, ITerminalQuickFixTerminalCommandAction, ITerminalQuickFixOpenerAction, ITerminalQuickFixOptions, ITerminalQuickFixProviderSelector, ITerminalQuickFixService, ITerminalQuickFixUnresolvedExtensionOptions, TerminalQuickFixType, ITerminalQuickFixCommandAction } from './quickFix.js';
+import {
+	ITerminalQuickFixInternalOptions,
+	ITerminalQuickFixResolvedExtensionOptions,
+	ITerminalQuickFix,
+	ITerminalQuickFixTerminalCommandAction,
+	ITerminalQuickFixOpenerAction,
+	ITerminalQuickFixOptions,
+	ITerminalQuickFixProviderSelector,
+	ITerminalQuickFixService,
+	ITerminalQuickFixUnresolvedExtensionOptions,
+	TerminalQuickFixType,
+	ITerminalQuickFixCommandAction
+} from './quickFix.js';
 import { ITerminalCommandSelector, TerminalSettingId } from '../../../../../platform/terminal/common/terminal.js';
 import { ActionListItemKind, IActionListItem } from '../../../../../platform/actionWidget/browser/actionList.js';
 import { CodeActionKind } from '../../../../../editor/contrib/codeAction/common/types.js';
@@ -58,10 +70,12 @@ export interface ITerminalQuickFixAddon {
 }
 
 export class TerminalQuickFixAddon extends Disposable implements ITerminalAddon, ITerminalQuickFixAddon {
-
 	private _terminal: Terminal | undefined;
 
-	private _commandListeners: Map<string, (ITerminalQuickFixOptions | ITerminalQuickFixResolvedExtensionOptions | ITerminalQuickFixUnresolvedExtensionOptions)[]> = new Map();
+	private _commandListeners: Map<
+		string,
+		(ITerminalQuickFixOptions | ITerminalQuickFixResolvedExtensionOptions | ITerminalQuickFixUnresolvedExtensionOptions)[]
+	> = new Map();
 
 	private _quickFixes: ITerminalAction[] | undefined;
 
@@ -93,16 +107,18 @@ export class TerminalQuickFixAddon extends Disposable implements ITerminalAddon,
 		@ILabelService private readonly _labelService: ILabelService,
 		@IOpenerService private readonly _openerService: IOpenerService,
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-		@ITerminalQuickFixService private readonly _quickFixService: ITerminalQuickFixService,
+		@ITerminalQuickFixService private readonly _quickFixService: ITerminalQuickFixService
 	) {
 		super();
 		const commandDetectionCapability = this._capabilities.get(TerminalCapability.CommandDetection);
 		if (commandDetectionCapability) {
 			this._registerCommandHandlers();
 		} else {
-			this._register(this._capabilities.onDidAddCommandDetectionCapability(() => {
-				this._registerCommandHandlers();
-			}));
+			this._register(
+				this._capabilities.onDidAddCommandDetectionCapability(() => {
+					this._registerCommandHandlers();
+				})
+			);
 		}
 		this._register(this._quickFixService.onDidRegisterProvider(result => this.registerCommandFinishedListener(convertToQuickFixOptions(result))));
 		this._quickFixService.extensionQuickFixes.then(quickFixSelectors => {
@@ -112,13 +128,15 @@ export class TerminalQuickFixAddon extends Disposable implements ITerminalAddon,
 		});
 		this._register(this._quickFixService.onDidRegisterCommandSelector(selector => this.registerCommandSelector(selector)));
 		this._register(this._quickFixService.onDidUnregisterProvider(id => this._commandListeners.delete(id)));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TerminalSettingId.ShellIntegrationQuickFixEnabled)) {
-				// Clear existing decorations when setting changes
-				this._decoration.clear();
-				this._decorationDisposables.clear();
-			}
-		}));
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(TerminalSettingId.ShellIntegrationQuickFixEnabled)) {
+					// Clear existing decorations when setting changes
+					this._decoration.clear();
+					this._decorationDisposables.clear();
+				}
+			})
+		);
 	}
 
 	activate(terminal: Terminal): void {
@@ -137,7 +155,7 @@ export class TerminalQuickFixAddon extends Disposable implements ITerminalAddon,
 			hasAIFix: false,
 			allAIFixes: false,
 			validActions: actions,
-			dispose: () => { }
+			dispose: () => {}
 		} satisfies ActionSet<TerminalQuickFixItem>;
 		const delegate = {
 			onSelect: async (fix: TerminalQuickFixItem) => {
@@ -146,9 +164,16 @@ export class TerminalQuickFixAddon extends Disposable implements ITerminalAddon,
 			},
 			onHide: () => {
 				this._terminal?.focus();
-			},
+			}
 		};
-		this._actionWidgetService.show('quickFixWidget', false, toActionWidgetItems(actionSet.validActions, true), delegate, this._currentRenderContext.anchor, this._currentRenderContext.parentElement);
+		this._actionWidgetService.show(
+			'quickFixWidget',
+			false,
+			toActionWidgetItems(actionSet.validActions, true),
+			delegate,
+			this._currentRenderContext.anchor,
+			this._currentRenderContext.parentElement
+		);
 	}
 
 	registerCommandSelector(selector: ITerminalCommandSelector): void {
@@ -206,16 +231,31 @@ export class TerminalQuickFixAddon extends Disposable implements ITerminalAddon,
 			}
 			const id = selector.id;
 			await this._extensionService.activateByEvent(`onTerminalQuickFixRequest:${id}`);
-			return this._quickFixService.providers.get(id)?.provideTerminalQuickFixes(command, lines, {
-				type: 'resolved',
-				commandLineMatcher: selector.commandLineMatcher,
-				outputMatcher: selector.outputMatcher,
-				commandExitResult: selector.commandExitResult,
-				kind: selector.kind,
-				id: selector.id
-			}, new CancellationTokenSource().token);
+			return this._quickFixService.providers.get(id)?.provideTerminalQuickFixes(
+				command,
+				lines,
+				{
+					type: 'resolved',
+					commandLineMatcher: selector.commandLineMatcher,
+					outputMatcher: selector.outputMatcher,
+					commandExitResult: selector.commandExitResult,
+					kind: selector.kind,
+					id: selector.id
+				},
+				new CancellationTokenSource().token
+			);
 		};
-		const result = await getQuickFixesForCommand(aliases, terminal, command, this._commandListeners, this._commandService, this._openerService, this._labelService, this._onDidRequestRerunCommand, resolver);
+		const result = await getQuickFixesForCommand(
+			aliases,
+			terminal,
+			command,
+			this._commandListeners,
+			this._commandService,
+			this._openerService,
+			this._labelService,
+			this._onDidRequestRerunCommand,
+			resolver
+		);
 		if (!result) {
 			return;
 		}
@@ -277,47 +317,49 @@ export class TerminalQuickFixAddon extends Disposable implements ITerminalAddon,
 		if (!marker) {
 			return;
 		}
-		const decoration = this._decoration.value = this._terminal.registerDecoration({ marker, width: 2, layer: 'top' });
+		const decoration = (this._decoration.value = this._terminal.registerDecoration({ marker, width: 2, layer: 'top' }));
 		if (!decoration) {
 			return;
 		}
-		const store = this._decorationDisposables.value = new DisposableStore();
-		store.add(decoration.onRender(e => {
-			const rect = e.getBoundingClientRect();
-			const anchor = {
-				x: rect.x,
-				y: rect.y,
-				width: rect.width,
-				height: rect.height
-			};
+		const store = (this._decorationDisposables.value = new DisposableStore());
+		store.add(
+			decoration.onRender(e => {
+				const rect = e.getBoundingClientRect();
+				const anchor = {
+					x: rect.x,
+					y: rect.y,
+					width: rect.width,
+					height: rect.height
+				};
 
-			if (e.classList.contains(QuickFixDecorationSelector.QuickFix)) {
-				if (this._currentRenderContext) {
-					this._currentRenderContext.anchor = anchor;
+				if (e.classList.contains(QuickFixDecorationSelector.QuickFix)) {
+					if (this._currentRenderContext) {
+						this._currentRenderContext.anchor = anchor;
+					}
+
+					return;
 				}
 
-				return;
-			}
+				e.classList.add(...quickFixClasses);
+				const isExplainOnly = quickFixes.every(e => e.kind === 'explain');
+				if (isExplainOnly) {
+					e.classList.add('explainOnly');
+				}
+				e.classList.add(...ThemeIcon.asClassNameArray(isExplainOnly ? Codicon.sparkle : Codicon.lightBulb));
 
-			e.classList.add(...quickFixClasses);
-			const isExplainOnly = quickFixes.every(e => e.kind === 'explain');
-			if (isExplainOnly) {
-				e.classList.add('explainOnly');
-			}
-			e.classList.add(...ThemeIcon.asClassNameArray(isExplainOnly ? Codicon.sparkle : Codicon.lightBulb));
+				updateLayout(this._configurationService, e);
+				this._accessibilitySignalService.playSignal(AccessibilitySignal.terminalQuickFix);
 
-			updateLayout(this._configurationService, e);
-			this._accessibilitySignalService.playSignal(AccessibilitySignal.terminalQuickFix);
+				const parentElement = e.closest('.xterm')?.parentElement;
+				if (!parentElement) {
+					return;
+				}
 
-			const parentElement = e.closest('.xterm')?.parentElement;
-			if (!parentElement) {
-				return;
-			}
-
-			this._currentRenderContext = { quickFixes, anchor, parentElement };
-			this._register(dom.addDisposableListener(e, dom.EventType.CLICK, () => this.showMenu()));
-		}));
-		store.add(decoration.onDispose(() => this._currentRenderContext = undefined));
+				this._currentRenderContext = { quickFixes, anchor, parentElement };
+				this._register(dom.addDisposableListener(e, dom.EventType.CLICK, () => this.showMenu()));
+			})
+		);
+		store.add(decoration.onDispose(() => (this._currentRenderContext = undefined)));
 	}
 }
 
@@ -349,17 +391,28 @@ export async function getQuickFixesForCommand(
 	const newCommand = terminalCommand.command;
 	for (const options of quickFixOptions.values()) {
 		for (const option of options) {
-			if ((option.commandExitResult === 'success' && terminalCommand.exitCode !== 0) || (option.commandExitResult === 'error' && terminalCommand.exitCode === 0)) {
+			if (
+				(option.commandExitResult === 'success' && terminalCommand.exitCode !== 0) ||
+				(option.commandExitResult === 'error' && terminalCommand.exitCode === 0)
+			) {
 				continue;
 			}
 			let quickFixes;
 			if (option.type === 'resolved') {
-				quickFixes = await (option as ITerminalQuickFixResolvedExtensionOptions).getQuickFixes(terminalCommand, getLinesForCommand(terminal.buffer.active, terminalCommand, terminal.cols, option.outputMatcher), option, new CancellationTokenSource().token);
+				quickFixes = await (option as ITerminalQuickFixResolvedExtensionOptions).getQuickFixes(
+					terminalCommand,
+					getLinesForCommand(terminal.buffer.active, terminalCommand, terminal.cols, option.outputMatcher),
+					option,
+					new CancellationTokenSource().token
+				);
 			} else if (option.type === 'unresolved') {
 				if (!getResolvedFixes) {
 					throw new Error('No resolved fix provider');
 				}
-				quickFixes = await getResolvedFixes(option, option.outputMatcher ? getLinesForCommand(terminal.buffer.active, terminalCommand, terminal.cols, option.outputMatcher) : undefined);
+				quickFixes = await getResolvedFixes(
+					option,
+					option.outputMatcher ? getLinesForCommand(terminal.buffer.active, terminalCommand, terminal.cols, option.outputMatcher) : undefined
+				);
 			} else if (option.type === 'internal') {
 				const commandLineMatch = newCommand.match(option.commandLineMatcher);
 				if (!commandLineMatch) {
@@ -418,7 +471,7 @@ export async function getQuickFixesForCommand(
 									continue;
 								}
 								openQuickFixSet.add(fix.uri.toString());
-								const isUrl = (fix.uri.scheme === Schemas.http || fix.uri.scheme === Schemas.https);
+								const isUrl = fix.uri.scheme === Schemas.http || fix.uri.scheme === Schemas.https;
 								const uriLabel = isUrl ? encodeURI(fix.uri.toString(true)) : labelService.getUriLabel(fix.uri);
 								const label = localize('quickFix.opener', 'Open: {0}', uriLabel);
 								action = {
@@ -499,8 +552,7 @@ class TerminalQuickFixItem {
 		readonly source: string,
 		readonly title: string | undefined,
 		readonly kind: 'fix' | 'explain' = 'fix'
-	) {
-	}
+	) {}
 }
 
 function toActionWidgetItems(inputQuickFixes: readonly TerminalQuickFixItem[], showHeaders: boolean): IActionListItem<TerminalQuickFixItem>[] {
@@ -537,7 +589,7 @@ function getQuickFixIcon(quickFix: TerminalQuickFixItem): ThemeIcon {
 	switch (quickFix.type) {
 		case TerminalQuickFixType.Opener:
 			if (quickFix.action.uri) {
-				const isUrl = (quickFix.action.uri.scheme === Schemas.http || quickFix.action.uri.scheme === Schemas.https);
+				const isUrl = quickFix.action.uri.scheme === Schemas.http || quickFix.action.uri.scheme === Schemas.https;
 				return isUrl ? Codicon.linkExternal : Codicon.goToFile;
 			}
 		case TerminalQuickFixType.TerminalCommand:

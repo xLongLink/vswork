@@ -26,7 +26,16 @@ import { GitHubRateLimitCoordinator } from './githubRateLimitCoordinator.js';
 import { GitHubRequestMetadata } from './githubRequestMetadata.js';
 import { GitHubRequestTelemetry } from './githubRequestTelemetry.js';
 import { GitHubBootstrapReadOptions, GitHubRestResponse, GitHubTransport, IGitHubTransport } from './githubTransport.js';
-import { GitHubAuthorizationContext, GitHubBootstrapClientOptions, GitHubClientOptions, GitHubCredentialChange, GitHubRequestError, GitHubServiceOptions, IGitHubCredentialProvider, IGitHubEndpointProvider } from './githubTypes.js';
+import {
+	GitHubAuthorizationContext,
+	GitHubBootstrapClientOptions,
+	GitHubClientOptions,
+	GitHubCredentialChange,
+	GitHubRequestError,
+	GitHubServiceOptions,
+	IGitHubCredentialProvider,
+	IGitHubEndpointProvider
+} from './githubTypes.js';
 import { MissionControlClient } from './missionControl/missionControlClient.js';
 import { PullRequestMutationService } from './pullRequestMutationService.js';
 import { PullRequestQueryService } from './pullRequestQueryService.js';
@@ -98,7 +107,6 @@ interface IClientEntry {
 
 /** Coordinates isolated GitHub clients using one runtime admission queue and quota owner. */
 export class GitHubService extends Disposable implements IGitHubService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _clients = new Map<string, IClientEntry>();
@@ -115,12 +123,22 @@ export class GitHubService extends Disposable implements IGitHubService {
 	constructor(
 		private readonly _options: GitHubServiceOptions,
 		@ILogService private readonly _logService: ILogService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super();
-		this._telemetry = this._register(new GitHubRequestTelemetry(_options.telemetrySource ?? 'other', systemRequestScheduler, telemetryService, _logService, _options.onDidChangeTelemetryLevel));
+		this._telemetry = this._register(
+			new GitHubRequestTelemetry(
+				_options.telemetrySource ?? 'other',
+				systemRequestScheduler,
+				telemetryService,
+				_logService,
+				_options.onDidChangeTelemetryLevel
+			)
+		);
 		this._rateLimits = this._register(new GitHubRateLimitCoordinator(systemRequestScheduler));
-		this._queue = this._register(new RequestQueue(systemRequestScheduler, context => this._rateLimits.getRequestDelay(context.account, context.resource), undefined, this._telemetry));
+		this._queue = this._register(
+			new RequestQueue(systemRequestScheduler, context => this._rateLimits.getRequestDelay(context.account, context.resource), undefined, this._telemetry)
+		);
 		if (_options.credentialProvider) {
 			this._register(_options.credentialProvider.onDidChange(change => this._invalidateClients(change)));
 		}
@@ -150,9 +168,19 @@ export class GitHubService extends Disposable implements IGitHubService {
 			apiBaseUri: new URL(options.apiBaseUri).href.replace(/\/$/, ''),
 			graphQlUri: new URL(options.graphQlUri).href,
 			authorization: Object.freeze({ ...authorization, scopes: Object.freeze([...new Set(authorization.scopes)].sort()) }),
-			missionControl: MissionControlClient.normalizeOptions(options.missionControl),
+			missionControl: MissionControlClient.normalizeOptions(options.missionControl)
 		};
-		const key = JSON.stringify([scope, normalized.authorization.providerId, normalized.authorization.sessionId, normalized.authorization.accountId, normalized.authorization.scopes, normalized.authorization.authorizationServer, normalized.apiBaseUri, normalized.graphQlUri, normalized.missionControl]);
+		const key = JSON.stringify([
+			scope,
+			normalized.authorization.providerId,
+			normalized.authorization.sessionId,
+			normalized.authorization.accountId,
+			normalized.authorization.scopes,
+			normalized.authorization.authorizationServer,
+			normalized.apiBaseUri,
+			normalized.graphQlUri,
+			normalized.missionControl
+		]);
 		let entry = this._clients.get(key);
 		if (!entry) {
 			this._ensureClientCapacity();
@@ -164,13 +192,22 @@ export class GitHubService extends Disposable implements IGitHubService {
 				backoff: store.add(GitHubCredentialService.createBackoff(undefined, this._logService)),
 				client: store.add(new MutableDisposable<GitHubClient>()),
 				expiry: store.add(new MutableDisposable()),
-				references: 0,
+				references: 0
 			};
 			this._clients.set(key, entry);
 		}
 		const retained = entry;
 		retained.expiry.clear();
-		retained.client.value ??= new GitHubClient(normalized, this._options, credentialProvider, this._queue, this._rateLimits, this._telemetry, retained.backoff, this._logService);
+		retained.client.value ??= new GitHubClient(
+			normalized,
+			this._options,
+			credentialProvider,
+			this._queue,
+			this._rateLimits,
+			this._telemetry,
+			retained.backoff,
+			this._logService
+		);
 		const client = retained.client.value;
 		retained.references++;
 		const release = toDisposable(() => {
@@ -195,15 +232,17 @@ export class GitHubService extends Disposable implements IGitHubService {
 		const lifetime = new DisposableStore();
 		this._requestProviderScopes.set(scope, lifetime);
 		const controller = new CancellationTokenSource();
-		lifetime.add(toDisposable(() => {
-			controller.dispose(true);
-			for (const [key, entry] of this._clients) {
-				if (entry.scope === scope) {
-					this._clients.delete(key);
-					entry.store.dispose();
+		lifetime.add(
+			toDisposable(() => {
+				controller.dispose(true);
+				for (const [key, entry] of this._clients) {
+					if (entry.scope === scope) {
+						this._clients.delete(key);
+						entry.store.dispose();
+					}
 				}
-			}
-		}));
+			})
+		);
 		lifetime.add(credentialProvider.onDidChange(change => this._invalidateClients(change, scope)));
 		const release = toDisposable(() => this._requestProviderScopes.deleteAndDispose(scope));
 		return {
@@ -231,48 +270,90 @@ export class GitHubService extends Disposable implements IGitHubService {
 						invalidated.fire();
 					};
 					lease.add(client.onDidInvalidate(invalidate));
-					lease.add(client.credentials.onDidInvalidate(event => {
-						// A reauthorized credential is still valid for the accounts derived from it.
-						const credential = event.reason === 'reauthorization' ? undefined : event.credential;
-						if (credential && missionControl) {
-							client.transport.invalidateAccount(missionControlAccount(missionControl.endpoint, credential.account), credential.cancellationError);
-						}
-						if (credential && connectorsHost) {
-							const account = connectorsAccount(connectorsHost, credential.account);
-							if (account !== credential.account) {
-								client.transport.invalidateAccount(account, credential.cancellationError);
+					lease.add(
+						client.credentials.onDidInvalidate(event => {
+							// A reauthorized credential is still valid for the accounts derived from it.
+							const credential = event.reason === 'reauthorization' ? undefined : event.credential;
+							if (credential && missionControl) {
+								client.transport.invalidateAccount(
+									missionControlAccount(missionControl.endpoint, credential.account),
+									credential.cancellationError
+								);
 							}
-						}
-						if (event.reason === 'account') {
-							invalidate();
-						} else {
-							credentialsChanged.fire();
-						}
-					}));
+							if (credential && connectorsHost) {
+								const account = connectorsAccount(connectorsHost, credential.account);
+								if (account !== credential.account) {
+									client.transport.invalidateAccount(account, credential.cancellationError);
+								}
+							}
+							if (event.reason === 'account') {
+								invalidate();
+							} else {
+								credentialsChanged.fire();
+							}
+						})
+					);
 					const cancellationToken = CancellationToken.any([controller.token, leaseController.token], lease);
 					return {
 						object: {
 							authorization: client.authorization,
-							rest: new LocalApiRequestProvider(apiBaseUri, client.transport, client.credentials, 'rest', cancellationToken, getCancellationError),
-							graphql: new LocalApiRequestProvider(client.endpoint.getGraphQlUri(), client.transport, client.credentials, 'graphql', cancellationToken, getCancellationError),
-							missionControl: missionControl && new LocalMissionControlRequestProvider(missionControl.endpoint, client.credentials, client.transport, this._logService, cancellationToken, getCancellationError),
+							rest: new LocalApiRequestProvider(
+								apiBaseUri,
+								client.transport,
+								client.credentials,
+								'rest',
+								cancellationToken,
+								getCancellationError
+							),
+							graphql: new LocalApiRequestProvider(
+								client.endpoint.getGraphQlUri(),
+								client.transport,
+								client.credentials,
+								'graphql',
+								cancellationToken,
+								getCancellationError
+							),
+							missionControl:
+								missionControl &&
+								new LocalMissionControlRequestProvider(
+									missionControl.endpoint,
+									client.credentials,
+									client.transport,
+									this._logService,
+									cancellationToken,
+									getCancellationError
+								),
 							connectors: connectorsApiBaseUri
-								? new LocalConnectorsRequestProvider(connectorsApiBaseUri, client.credentials, client.transport, cancellationToken, getCancellationError)
+								? new LocalConnectorsRequestProvider(
+										connectorsApiBaseUri,
+										client.credentials,
+										client.transport,
+										cancellationToken,
+										getCancellationError
+									)
 								: undefined,
 							onDidInvalidate: invalidated.event,
 							onDidChangeCredentials: credentialsChanged.event,
-							rawContent: apiBaseUri === defaults.apiBaseUri && defaults.rawBaseUri
-								? new LocalApiRequestProvider(defaults.rawBaseUri, client.transport, undefined, 'rawContent', cancellationToken, getCancellationError)
-								: undefined,
+							rawContent:
+								apiBaseUri === defaults.apiBaseUri && defaults.rawBaseUri
+									? new LocalApiRequestProvider(
+											defaults.rawBaseUri,
+											client.transport,
+											undefined,
+											'rawContent',
+											cancellationToken,
+											getCancellationError
+										)
+									: undefined
 						},
-						dispose: () => lease.dispose(),
+						dispose: () => lease.dispose()
 					};
 				} catch (error) {
 					lease.dispose();
 					throw error;
 				}
 			},
-			dispose: () => release.dispose(),
+			dispose: () => release.dispose()
 		};
 	}
 
@@ -289,15 +370,26 @@ export class GitHubService extends Disposable implements IGitHubService {
 		let client = this._anonymousClient.value;
 		if (!client) {
 			this._ensureClientCapacity();
-			client = new AnonymousClientEntry(new GitHubTransport(this._options.fetch, undefined, false, this._logService, {
-				useBrowserRedirects: this._options.useBrowserRedirects,
-				coordination: { queue: this._queue, rateLimits: this._rateLimits },
-				requestMetadata: this._options.clientMetadata ? new GitHubRequestMetadata(this._options.clientMetadata, {
-					onDidChange: Event.None,
-					getApiBaseUri: () => apiBaseUri,
-					getGraphQlUri: () => apiBaseUri,
-				}) : undefined,
-			}, this._telemetry));
+			client = new AnonymousClientEntry(
+				new GitHubTransport(
+					this._options.fetch,
+					undefined,
+					false,
+					this._logService,
+					{
+						useBrowserRedirects: this._options.useBrowserRedirects,
+						coordination: { queue: this._queue, rateLimits: this._rateLimits },
+						requestMetadata: this._options.clientMetadata
+							? new GitHubRequestMetadata(this._options.clientMetadata, {
+									onDidChange: Event.None,
+									getApiBaseUri: () => apiBaseUri,
+									getGraphQlUri: () => apiBaseUri
+								})
+							: undefined
+					},
+					this._telemetry
+				)
+			);
 			this._anonymousClient.value = client;
 		}
 		const retained = client;
@@ -313,9 +405,9 @@ export class GitHubService extends Disposable implements IGitHubService {
 		return {
 			object: {
 				rest: new LocalApiRequestProvider(apiBaseUri, retained.transport, undefined, 'rest', cancellationToken),
-				rawContent: rawBaseUri ? new LocalApiRequestProvider(rawBaseUri, retained.transport, undefined, 'rawContent', cancellationToken) : undefined,
+				rawContent: rawBaseUri ? new LocalApiRequestProvider(rawBaseUri, retained.transport, undefined, 'rawContent', cancellationToken) : undefined
 			},
-			dispose: () => release.dispose(),
+			dispose: () => release.dispose()
 		};
 	}
 
@@ -323,7 +415,11 @@ export class GitHubService extends Disposable implements IGitHubService {
 		if (this._store.isDisposed) {
 			throw new GitHubRequestError('GitHub service was disposed', 'unknown');
 		}
-		if (typeof options.token !== 'string' || !options.token || options.accountId !== undefined && (typeof options.accountId !== 'string' || !options.accountId)) {
+		if (
+			typeof options.token !== 'string' ||
+			!options.token ||
+			(options.accountId !== undefined && (typeof options.accountId !== 'string' || !options.accountId))
+		) {
 			throw new GitHubRequestError('Invalid GitHub bootstrap credential', 'validation');
 		}
 		const apiBaseUri = normalizeReadApiBaseUri(options.apiBaseUri);
@@ -331,7 +427,15 @@ export class GitHubService extends Disposable implements IGitHubService {
 		let client = this._bootstrapClients.get(key);
 		if (!client) {
 			this._ensureClientCapacity();
-			client = new GitHubBootstrapClient(apiBaseUri, Object.freeze({ ...options, apiBaseUri }), this._options, this._queue, this._rateLimits, this._telemetry, this._logService);
+			client = new GitHubBootstrapClient(
+				apiBaseUri,
+				Object.freeze({ ...options, apiBaseUri }),
+				this._options,
+				this._queue,
+				this._rateLimits,
+				this._telemetry,
+				this._logService
+			);
 			this._bootstrapClients.set(key, client);
 		}
 		const retained = client;
@@ -359,7 +463,11 @@ export class GitHubService extends Disposable implements IGitHubService {
 	private _invalidateClients(change: GitHubCredentialChange, scope = 0): void {
 		for (const [key, entry] of [...this._clients]) {
 			const authorization = entry.context.authorization;
-			if (entry.scope === scope && authorization.providerId === change.providerId && (!change.sessionIds || change.sessionIds.includes(authorization.sessionId))) {
+			if (
+				entry.scope === scope &&
+				authorization.providerId === change.providerId &&
+				(!change.sessionIds || change.sessionIds.includes(authorization.sessionId))
+			) {
 				this._clients.delete(key);
 				entry.client.value?.invalidate();
 				entry.store.dispose();
@@ -390,7 +498,6 @@ class AnonymousClientEntry extends Disposable {
 
 /** Owns the credential, transport and domain resources for one selected GitHub grant. */
 class GitHubClient extends Disposable implements IGitHubClient {
-
 	private readonly _onDidInvalidate = this._register(new Emitter<void>());
 	readonly onDidInvalidate = this._onDidInvalidate.event;
 	readonly authorization: GitHubAuthorizationContext;
@@ -409,7 +516,7 @@ class GitHubClient extends Disposable implements IGitHubClient {
 		rateLimits: GitHubRateLimitCoordinator,
 		telemetry: GitHubRequestTelemetry,
 		backoff: BackoffGate,
-		logService: ILogService,
+		logService: ILogService
 	) {
 		super();
 
@@ -417,48 +524,57 @@ class GitHubClient extends Disposable implements IGitHubClient {
 		this.endpoint = {
 			onDidChange: Event.None,
 			getApiBaseUri: () => context.apiBaseUri,
-			getGraphQlUri: () => context.graphQlUri,
+			getGraphQlUri: () => context.graphQlUri
 		};
-		this.transport = this._register(new GitHubTransport(options.fetch, undefined, false, logService, {
-			useBrowserRedirects: options.useBrowserRedirects,
-			requestMetadata: options.clientMetadata ? new GitHubRequestMetadata(options.clientMetadata, this.endpoint) : undefined,
-			coordination: { queue, rateLimits },
-		}, telemetry));
-		this.credentials = this._register(new GitHubCredentialService(undefined, undefined, this.transport, {
-			getToken: cancellationToken => credentialProvider.getToken(this.authorization, cancellationToken),
-			invalidateToken: token => credentialProvider.invalidateToken?.(this.authorization, token),
-			onDidChangeToken: credentialProvider.onDidChangeToken && Event.signal(Event.filter(credentialProvider.onDidChangeToken, change =>
-				change.providerId === this.authorization.providerId && (!change.sessionIds || change.sessionIds.includes(this.authorization.sessionId)))),
-		}, this.endpoint, logService, {
-			host: new URL(context.apiBaseUri).host,
-			accountId: `bootstrap:${JSON.stringify([context.authorization.providerId, context.authorization.sessionId, context.authorization.accountId, context.authorization.authorizationServer, context.apiBaseUri])}`,
-		}, backoff));
+		this.transport = this._register(
+			new GitHubTransport(
+				options.fetch,
+				undefined,
+				false,
+				logService,
+				{
+					useBrowserRedirects: options.useBrowserRedirects,
+					requestMetadata: options.clientMetadata ? new GitHubRequestMetadata(options.clientMetadata, this.endpoint) : undefined,
+					coordination: { queue, rateLimits }
+				},
+				telemetry
+			)
+		);
+		this.credentials = this._register(
+			new GitHubCredentialService(
+				undefined,
+				undefined,
+				this.transport,
+				{
+					getToken: cancellationToken => credentialProvider.getToken(this.authorization, cancellationToken),
+					invalidateToken: token => credentialProvider.invalidateToken?.(this.authorization, token),
+					onDidChangeToken:
+						credentialProvider.onDidChangeToken &&
+						Event.signal(
+							Event.filter(
+								credentialProvider.onDidChangeToken,
+								change =>
+									change.providerId === this.authorization.providerId &&
+									(!change.sessionIds || change.sessionIds.includes(this.authorization.sessionId))
+							)
+						)
+				},
+				this.endpoint,
+				logService,
+				{
+					host: new URL(context.apiBaseUri).host,
+					accountId: `bootstrap:${JSON.stringify([context.authorization.providerId, context.authorization.sessionId, context.authorization.accountId, context.authorization.authorizationServer, context.apiBaseUri])}`
+				},
+				backoff
+			)
+		);
 		const capabilities = this._register(new GitHubHostCapabilitiesService(undefined, undefined, this.transport, this.endpoint, logService));
 		const pullRequestQuery = new PullRequestQueryService(this.transport, capabilities, this.endpoint, logService);
-		this.pullRequests = this._register(new PullRequestResourceService(
-			undefined,
-			undefined,
-			this.credentials,
-			pullRequestQuery,
-			logService,
-		));
-		this.mutations = this._register(new PullRequestMutationService(
-			undefined,
-			this.credentials,
-			this.transport,
-			this.pullRequests,
-			this.endpoint,
-			logService,
-		));
-		this.query = this._register(new GitHubQueryService(
-			undefined,
-			undefined,
-			this.credentials,
-			this.transport,
-			this.endpoint,
-			capabilities,
-			logService,
-		));
+		this.pullRequests = this._register(new PullRequestResourceService(undefined, undefined, this.credentials, pullRequestQuery, logService));
+		this.mutations = this._register(
+			new PullRequestMutationService(undefined, this.credentials, this.transport, this.pullRequests, this.endpoint, logService)
+		);
+		this.query = this._register(new GitHubQueryService(undefined, undefined, this.credentials, this.transport, this.endpoint, capabilities, logService));
 	}
 
 	invalidate(): void {
@@ -480,20 +596,31 @@ class GitHubBootstrapClient extends Disposable implements IGitHubBootstrapClient
 		queue: RequestQueue,
 		rateLimits: GitHubRateLimitCoordinator,
 		telemetry: GitHubRequestTelemetry,
-		logService: ILogService,
+		logService: ILogService
 	) {
 		super();
 		const endpoint = new URL(apiBaseUri);
 		this._account = { kind: 'bootstrap', host: endpoint.host, origin: endpoint.origin, accountId: _credential.accountId };
-		this._transport = this._register(new GitHubTransport(options.fetch, undefined, false, logService, {
-			useBrowserRedirects: options.useBrowserRedirects,
-			coordination: { queue, rateLimits },
-			requestMetadata: options.clientMetadata ? new GitHubRequestMetadata(options.clientMetadata, {
-				onDidChange: Event.None,
-				getApiBaseUri: () => apiBaseUri,
-				getGraphQlUri: () => apiBaseUri,
-			}) : undefined,
-		}, telemetry));
+		this._transport = this._register(
+			new GitHubTransport(
+				options.fetch,
+				undefined,
+				false,
+				logService,
+				{
+					useBrowserRedirects: options.useBrowserRedirects,
+					coordination: { queue, rateLimits },
+					requestMetadata: options.clientMetadata
+						? new GitHubRequestMetadata(options.clientMetadata, {
+								onDidChange: Event.None,
+								getApiBaseUri: () => apiBaseUri,
+								getGraphQlUri: () => apiBaseUri
+							})
+						: undefined
+				},
+				telemetry
+			)
+		);
 	}
 
 	async get<T>(path: string, cancellationToken: CancellationToken, options: GitHubBootstrapReadOptions = {}): Promise<GitHubRestResponse<T>> {

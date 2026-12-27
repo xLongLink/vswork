@@ -19,9 +19,9 @@ export function removeTag() {
 		return;
 	}
 
-	const finalRangesToRemove = Array.from(editor.selections).reverse()
-		.reduce<vscode.Range[]>((prev, selection) =>
-			prev.concat(getRangesToRemove(editor.document, rootNode, selection)), []);
+	const finalRangesToRemove = Array.from(editor.selections)
+		.reverse()
+		.reduce<vscode.Range[]>((prev, selection) => prev.concat(getRangesToRemove(editor.document, rootNode, selection)), []);
 
 	return editor.edit(editBuilder => {
 		finalRangesToRemove.forEach(range => {
@@ -52,16 +52,8 @@ function getRangesToRemove(document: vscode.TextDocument, rootNode: HtmlFlatNode
 	}
 
 	if (openTagRange && closeTagRange) {
-		const innerCombinedRange = new vscode.Range(
-			openTagRange.end.line,
-			openTagRange.end.character,
-			closeTagRange.start.line,
-			closeTagRange.start.character);
-		const outerCombinedRange = new vscode.Range(
-			openTagRange.start.line,
-			openTagRange.start.character,
-			closeTagRange.end.line,
-			closeTagRange.end.character);
+		const innerCombinedRange = new vscode.Range(openTagRange.end.line, openTagRange.end.character, closeTagRange.start.line, closeTagRange.start.character);
+		const outerCombinedRange = new vscode.Range(openTagRange.start.line, openTagRange.start.character, closeTagRange.end.line, closeTagRange.end.character);
 		// Special case: there is only whitespace in between.
 		if (document.getText(innerCombinedRange).trim() === '' && nodeToUpdate.name !== 'pre') {
 			return [outerCombinedRange];
@@ -89,11 +81,14 @@ function getRangesToRemove(document: vscode.TextDocument, rootNode: HtmlFlatNode
 			// Remove the entire last line + empty lines preceding it
 			// if it is just the tag, otherwise remove just the tag.
 			if (entireLineIsTag(document, closeTagRange) && lastInnerNonEmptyLine) {
-				rangesToRemove.push(new vscode.Range(
-					lastInnerNonEmptyLine,
-					document.lineAt(lastInnerNonEmptyLine).range.end.character,
-					closeTagRange.end.line,
-					closeTagRange.end.character));
+				rangesToRemove.push(
+					new vscode.Range(
+						lastInnerNonEmptyLine,
+						document.lineAt(lastInnerNonEmptyLine).range.end.character,
+						closeTagRange.end.line,
+						closeTagRange.end.character
+					)
+				);
 			} else {
 				rangesToRemove.push(closeTagRange);
 			}
@@ -105,7 +100,8 @@ function getRangesToRemove(document: vscode.TextDocument, rootNode: HtmlFlatNode
 					openTagRange.start.line,
 					openTagRange.start.character,
 					firstInnerNonEmptyLine,
-					document.lineAt(firstInnerNonEmptyLine).firstNonWhitespaceCharacterIndex);
+					document.lineAt(firstInnerNonEmptyLine).firstNonWhitespaceCharacterIndex
+				);
 				rangesToRemove.shift();
 			}
 		}
@@ -147,8 +143,7 @@ function calculateIndentAmountToRemove(document: vscode.TextDocument, openRange:
 	if (contentIndent) {
 		if (contentIndent < startLineIndent || contentIndent < endLineIndent) {
 			indentAmount = 0;
-		}
-		else {
+		} else {
 			indentAmount = Math.min(contentIndent - startLineIndent, contentIndent - endLineIndent);
 		}
 	}

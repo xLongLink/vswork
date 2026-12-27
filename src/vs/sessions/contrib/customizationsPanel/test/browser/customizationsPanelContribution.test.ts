@@ -23,13 +23,18 @@ import { DesktopLayoutContext, IsPhoneLayoutContext } from '../../../../../workb
 import { EditorService } from '../../../../../workbench/services/editor/browser/editorService.js';
 import { IEditorGroupsService } from '../../../../../workbench/services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
-import { createEditorPart, registerTestEditor, TestFileEditorInput, workbenchInstantiationService, workbenchTeardown } from '../../../../../workbench/test/browser/workbenchTestServices.js';
+import {
+	createEditorPart,
+	registerTestEditor,
+	TestFileEditorInput,
+	workbenchInstantiationService,
+	workbenchTeardown
+} from '../../../../../workbench/test/browser/workbenchTestServices.js';
 import { CustomizationsPanelEnablement } from '../../browser/customizationsPanel.contribution.js';
 import { CustomizationsPanelInput, CustomizationsPanelInputSerializer } from '../../browser/customizationsPanelInput.js';
 import { MCP_SERVERS_PANEL_ENABLED_SETTING, OPEN_CUSTOMIZATIONS_PANEL_COMMAND_ID } from '../../common/customizationsPanelConstants.js';
 
 suite('Customizations panel contribution', () => {
-
 	const TEST_FILE_INPUT_ID = 'customizationsPanelTestFileInput';
 	const disposables = new DisposableStore();
 	let instantiationService: TestInstantiationService | undefined;
@@ -52,10 +57,13 @@ suite('Customizations panel contribution', () => {
 	async function createWorkbench(settings: Record<string, unknown>) {
 		const configurationService = new TestConfigurationService(settings);
 		const contextKeyService = disposables.add(new ContextKeyService(configurationService));
-		const service = instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService,
-			contextKeyService: () => contextKeyService,
-		}, disposables);
+		const service = (instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService,
+				contextKeyService: () => contextKeyService
+			},
+			disposables
+		));
 		const chatEnabled = ChatContextKeys.enabled.bindTo(contextKeyService);
 		const phoneLayout = IsPhoneLayoutContext.bindTo(contextKeyService);
 		chatEnabled.set(true);
@@ -67,7 +75,9 @@ suite('Customizations panel contribution', () => {
 		const open = () => service.invokeFunction(accessor => CommandsRegistry.getCommand(OPEN_CUSTOMIZATIONS_PANEL_COMMAND_ID)!.handler(accessor));
 		const set = async (key: string, value: boolean) => {
 			await configurationService.setUserConfiguration(key, value);
-			configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectedKeys: new Set([key]), affectsConfiguration: (affected: string) => affected === key }));
+			configurationService.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({ affectedKeys: new Set([key]), affectsConfiguration: (affected: string) => affected === key })
+			);
 		};
 		return { service, part, open, set, chatEnabled, phoneLayout };
 	}
@@ -79,10 +89,13 @@ suite('Customizations panel contribution', () => {
 		await part.activeGroup.openEditor(disposables.add(new TestFileEditorInput(URI.file('/repo/README.md'), TEST_FILE_INPUT_ID)), { pinned: false });
 
 		const group = part.activeGroup;
-		assert.deepStrictEqual(group.getEditors(EditorsOrder.SEQUENTIAL).map(editor => ({ typeId: editor.typeId, pinned: group.isPinned(editor) })), [
-			{ typeId: CustomizationsPanelInput.ID, pinned: true },
-			{ typeId: TEST_FILE_INPUT_ID, pinned: false },
-		]);
+		assert.deepStrictEqual(
+			group.getEditors(EditorsOrder.SEQUENTIAL).map(editor => ({ typeId: editor.typeId, pinned: group.isPinned(editor) })),
+			[
+				{ typeId: CustomizationsPanelInput.ID, pinned: true },
+				{ typeId: TEST_FILE_INPUT_ID, pinned: false }
+			]
+		);
 	});
 
 	test('does not open the panel when invoked directly while it is unavailable', async () => {
@@ -102,12 +115,15 @@ suite('Customizations panel contribution', () => {
 		phoneLayout.set(false);
 		const available = await openAndList();
 
-		assert.deepStrictEqual({ settingOff, aiOff, phone, available }, {
-			settingOff: [],
-			aiOff: [],
-			phone: [],
-			available: [CustomizationsPanelInput.ID],
-		});
+		assert.deepStrictEqual(
+			{ settingOff, aiOff, phone, available },
+			{
+				settingOff: [],
+				aiOff: [],
+				phone: [],
+				available: [CustomizationsPanelInput.ID]
+			}
+		);
 	});
 
 	test('closes the panel when it or AI features are turned off, and restores it only while it is allowed', async () => {
@@ -135,10 +151,13 @@ suite('Customizations panel contribution', () => {
 		await change(ChatAIDisabledSettingId, true);
 		const aiOff = snapshot();
 
-		assert.deepStrictEqual({ on, off, aiOff }, {
-			on: { restores: true, editors: [CustomizationsPanelInput.ID] },
-			off: { restores: false, editors: [] },
-			aiOff: { restores: false, editors: [] },
-		});
+		assert.deepStrictEqual(
+			{ on, off, aiOff },
+			{
+				on: { restores: true, editors: [CustomizationsPanelInput.ID] },
+				off: { restores: false, editors: [] },
+				aiOff: { restores: false, editors: [] }
+			}
+		);
 	});
 });

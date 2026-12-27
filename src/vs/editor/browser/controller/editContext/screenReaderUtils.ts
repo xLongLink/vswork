@@ -75,7 +75,6 @@ export class SimplePagedScreenReaderStrategy implements IPagedScreenReaderStrate
 		}
 		const posttext = model.getValueInRange(posttextRange, EndOfLinePreference.LF);
 
-
 		let text: string;
 		if (selectionStartPage === selectionEndPage || selectionStartPage + 1 === selectionEndPage) {
 			// take full selection
@@ -83,11 +82,10 @@ export class SimplePagedScreenReaderStrategy implements IPagedScreenReaderStrate
 		} else {
 			const selectionRange1 = selectionStartPageRange.intersectRanges(selection)!;
 			const selectionRange2 = selectionEndPageRange.intersectRanges(selection)!;
-			text = (
-				model.getValueInRange(selectionRange1, EndOfLinePreference.LF)
-				+ String.fromCharCode(8230)
-				+ model.getValueInRange(selectionRange2, EndOfLinePreference.LF)
-			);
+			text =
+				model.getValueInRange(selectionRange1, EndOfLinePreference.LF) +
+				String.fromCharCode(8230) +
+				model.getValueInRange(selectionRange2, EndOfLinePreference.LF);
 		}
 		if (trimLongText && text.length > 2 * LIMIT_CHARS) {
 			text = text.substring(0, LIMIT_CHARS) + String.fromCharCode(8230) + text.substring(text.length - LIMIT_CHARS, text.length);
@@ -108,7 +106,7 @@ export class SimplePagedScreenReaderStrategy implements IPagedScreenReaderStrate
 			selectionStart,
 			selectionEnd,
 			startPositionWithinEditor: pretextRange.getStartPosition(),
-			newlineCountBeforeSelection: pretextRange.endLineNumber - pretextRange.startLineNumber,
+			newlineCountBeforeSelection: pretextRange.endLineNumber - pretextRange.startLineNumber
 		};
 	}
 }
@@ -116,17 +114,31 @@ export class SimplePagedScreenReaderStrategy implements IPagedScreenReaderStrate
 export function ariaLabelForScreenReaderContent(options: IComputedEditorOptions, keybindingService: IKeybindingService) {
 	const accessibilitySupport = options.get(EditorOption.accessibilitySupport);
 	if (accessibilitySupport === AccessibilitySupport.Disabled) {
-
 		const toggleKeybindingLabel = keybindingService.lookupKeybinding('editor.action.toggleScreenReaderAccessibilityMode')?.getAriaLabel();
 		const runCommandKeybindingLabel = keybindingService.lookupKeybinding('workbench.action.showCommands')?.getAriaLabel();
 		const keybindingEditorKeybindingLabel = keybindingService.lookupKeybinding('workbench.action.openGlobalKeybindings')?.getAriaLabel();
-		const editorNotAccessibleMessage = nls.localize('accessibilityModeOff', "The editor is not accessible at this time.");
+		const editorNotAccessibleMessage = nls.localize('accessibilityModeOff', 'The editor is not accessible at this time.');
 		if (toggleKeybindingLabel) {
-			return nls.localize('accessibilityOffAriaLabel', "{0} To enable screen reader optimized mode, use {1}", editorNotAccessibleMessage, toggleKeybindingLabel);
+			return nls.localize(
+				'accessibilityOffAriaLabel',
+				'{0} To enable screen reader optimized mode, use {1}',
+				editorNotAccessibleMessage,
+				toggleKeybindingLabel
+			);
 		} else if (runCommandKeybindingLabel) {
-			return nls.localize('accessibilityOffAriaLabelNoKb', "{0} To enable screen reader optimized mode, open the quick pick with {1} and run the command Toggle Screen Reader Accessibility Mode, which is currently not triggerable via keyboard.", editorNotAccessibleMessage, runCommandKeybindingLabel);
+			return nls.localize(
+				'accessibilityOffAriaLabelNoKb',
+				'{0} To enable screen reader optimized mode, open the quick pick with {1} and run the command Toggle Screen Reader Accessibility Mode, which is currently not triggerable via keyboard.',
+				editorNotAccessibleMessage,
+				runCommandKeybindingLabel
+			);
 		} else if (keybindingEditorKeybindingLabel) {
-			return nls.localize('accessibilityOffAriaLabelNoKbs', "{0} Please assign a keybinding for the command Toggle Screen Reader Accessibility Mode by accessing the keybindings editor with {1} and run it.", editorNotAccessibleMessage, keybindingEditorKeybindingLabel);
+			return nls.localize(
+				'accessibilityOffAriaLabelNoKbs',
+				'{0} Please assign a keybinding for the command Toggle Screen Reader Accessibility Mode by accessing the keybindings editor with {1} and run it.',
+				editorNotAccessibleMessage,
+				keybindingEditorKeybindingLabel
+			);
 		} else {
 			// SOS
 			return editorNotAccessibleMessage;

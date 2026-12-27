@@ -22,7 +22,6 @@ import { ITextEditorOptions } from '../../../../../platform/editor/common/editor
 import { IStorageService } from '../../../../../platform/storage/common/storage.js';
 
 export class GotoLineQuickAccessProvider extends AbstractGotoLineQuickAccessProvider {
-
 	protected readonly onDidActiveTextEditorControlChange: Event<void>;
 
 	constructor(
@@ -46,10 +45,15 @@ export class GotoLineQuickAccessProvider extends AbstractGotoLineQuickAccessProv
 		return this.editorService.activeTextEditorControl;
 	}
 
-	protected override gotoLocation(context: IQuickAccessTextEditorContext, options: { range: IRange; keyMods: IKeyMods; forceSideBySide?: boolean; preserveFocus?: boolean }): void {
-
+	protected override gotoLocation(
+		context: IQuickAccessTextEditorContext,
+		options: { range: IRange; keyMods: IKeyMods; forceSideBySide?: boolean; preserveFocus?: boolean }
+	): void {
 		// Check for sideBySide use
-		if ((options.keyMods.alt || (this.configuration.openEditorPinned && options.keyMods.ctrlCmd) || options.forceSideBySide) && this.editorService.activeEditor) {
+		if (
+			(options.keyMods.alt || (this.configuration.openEditorPinned && options.keyMods.ctrlCmd) || options.forceSideBySide) &&
+			this.editorService.activeEditor
+		) {
 			context.restoreViewState?.(); // since we open to the side, restore view state in this editor
 
 			const editorOptions: ITextEditorOptions = {
@@ -69,7 +73,6 @@ export class GotoLineQuickAccessProvider extends AbstractGotoLineQuickAccessProv
 }
 
 class GotoLineAction extends Action2 {
-
 	static readonly ID = 'workbench.action.gotoLine';
 
 	constructor() {
@@ -96,12 +99,14 @@ registerAction2(GotoLineAction);
 Registry.as<IQuickAccessRegistry>(QuickAccessExtensions.Quickaccess).registerQuickAccessProvider({
 	ctor: GotoLineQuickAccessProvider,
 	prefix: AbstractGotoLineQuickAccessProvider.GO_TO_LINE_PREFIX,
-	placeholder: localize('gotoLineQuickAccessPlaceholder', "Type the line number and optional column to go to (e.g. :42:5 for line 42, column 5). Type :: to go to a character offset (e.g. ::1024 for character 1024 from the start of the file). Use negative values to navigate backwards."),
-	helpEntries: [{ description: localize('gotoLineQuickAccess', "Go to Line/Column"), commandId: GotoLineAction.ID }]
+	placeholder: localize(
+		'gotoLineQuickAccessPlaceholder',
+		'Type the line number and optional column to go to (e.g. :42:5 for line 42, column 5). Type :: to go to a character offset (e.g. ::1024 for character 1024 from the start of the file). Use negative values to navigate backwards.'
+	),
+	helpEntries: [{ description: localize('gotoLineQuickAccess', 'Go to Line/Column'), commandId: GotoLineAction.ID }]
 });
 
 class GotoOffsetAction extends Action2 {
-
 	static readonly ID = 'workbench.action.gotoOffset';
 
 	constructor() {
@@ -122,6 +127,9 @@ registerAction2(GotoOffsetAction);
 Registry.as<IQuickAccessRegistry>(QuickAccessExtensions.Quickaccess).registerQuickAccessProvider({
 	ctor: GotoLineQuickAccessProvider,
 	prefix: GotoLineQuickAccessProvider.GO_TO_OFFSET_PREFIX,
-	placeholder: localize('gotoLineQuickAccessPlaceholder', "Type the line number and optional column to go to (e.g. :42:5 for line 42, column 5). Type :: to go to a character offset (e.g. ::1024 for character 1024 from the start of the file). Use negative values to navigate backwards."),
-	helpEntries: [{ description: localize('gotoOffsetQuickAccess', "Go to Offset"), commandId: GotoOffsetAction.ID }]
+	placeholder: localize(
+		'gotoLineQuickAccessPlaceholder',
+		'Type the line number and optional column to go to (e.g. :42:5 for line 42, column 5). Type :: to go to a character offset (e.g. ::1024 for character 1024 from the start of the file). Use negative values to navigate backwards.'
+	),
+	helpEntries: [{ description: localize('gotoOffsetQuickAccess', 'Go to Offset'), commandId: GotoOffsetAction.ID }]
 });

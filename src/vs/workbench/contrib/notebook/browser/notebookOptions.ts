@@ -16,14 +16,21 @@ import { IEditorOptions } from '../../../../editor/common/config/editorOptions.j
 import { createBareFontInfoFromRawSettings } from '../../../../editor/common/config/fontInfoFromSettings.js';
 import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { NotebookTextModel } from '../common/model/notebookTextModel.js';
-import { InteractiveWindowCollapseCodeCells, NotebookCellDefaultCollapseConfig, NotebookCellInternalMetadata, NotebookSetting, ShowCellStatusBarType } from '../common/notebookCommon.js';
+import {
+	InteractiveWindowCollapseCodeCells,
+	NotebookCellDefaultCollapseConfig,
+	NotebookCellInternalMetadata,
+	NotebookSetting,
+	ShowCellStatusBarType
+} from '../common/notebookCommon.js';
 import { INotebookExecutionStateService } from '../common/notebookExecutionStateService.js';
 
 const SCROLLABLE_ELEMENT_PADDING_TOP = 18;
 
 export const OutputInnerContainerTopPadding = 4;
 
-export interface NotebookDisplayOptions { // TODO @Yoyokrazy rename to a more generic name, not display
+export interface NotebookDisplayOptions {
+	// TODO @Yoyokrazy rename to a more generic name, not display
 	showCellStatusBar: ShowCellStatusBarType;
 	cellToolbarLocation: string | { [key: string]: string };
 	cellToolbarInteraction: string;
@@ -50,11 +57,13 @@ export interface NotebookDisplayOptions { // TODO @Yoyokrazy rename to a more ge
 	outputLineHeight: number;
 	markupFontSize: number;
 	markdownLineHeight: number;
-	editorOptionsCustomizations: Partial<{
-		'editor.indentSize': 'tabSize' | number;
-		'editor.tabSize': number;
-		'editor.insertSpaces': boolean;
-	}> | undefined;
+	editorOptionsCustomizations:
+		| Partial<{
+				'editor.indentSize': 'tabSize' | number;
+				'editor.tabSize': number;
+				'editor.insertSpaces': boolean;
+		  }>
+		| undefined;
 	markupFontFamily: string;
 	disableRulers: boolean | undefined;
 }
@@ -146,20 +155,26 @@ export class NotebookOptions extends Disposable {
 	constructor(
 		readonly targetWindow: CodeWindow,
 		private isReadonly: boolean,
-		private readonly overrides: { cellToolbarInteraction: string; globalToolbar: boolean; stickyScrollEnabled: boolean; dragAndDropEnabled: boolean; disableRulers: boolean } | undefined,
+		private readonly overrides:
+			| { cellToolbarInteraction: string; globalToolbar: boolean; stickyScrollEnabled: boolean; dragAndDropEnabled: boolean; disableRulers: boolean }
+			| undefined,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@INotebookExecutionStateService private readonly notebookExecutionStateService: INotebookExecutionStateService,
-		@ICodeEditorService private readonly codeEditorService: ICodeEditorService,
+		@ICodeEditorService private readonly codeEditorService: ICodeEditorService
 	) {
 		super();
 		const showCellStatusBar = this.configurationService.getValue<ShowCellStatusBarType>(NotebookSetting.showCellStatusBar);
 		const globalToolbar = overrides?.globalToolbar ?? this.configurationService.getValue<boolean | undefined>(NotebookSetting.globalToolbar) ?? true;
-		const stickyScrollEnabled = overrides?.stickyScrollEnabled ?? this.configurationService.getValue<boolean | undefined>(NotebookSetting.stickyScrollEnabled) ?? false;
+		const stickyScrollEnabled =
+			overrides?.stickyScrollEnabled ?? this.configurationService.getValue<boolean | undefined>(NotebookSetting.stickyScrollEnabled) ?? false;
 		const stickyScrollMode = this._computeStickyScrollModeOption();
 		const consolidatedOutputButton = this.configurationService.getValue<boolean | undefined>(NotebookSetting.consolidatedOutputButton) ?? true;
 		const consolidatedRunButton = this.configurationService.getValue<boolean | undefined>(NotebookSetting.consolidatedRunButton) ?? false;
-		const dragAndDropEnabled = overrides?.dragAndDropEnabled ?? this.configurationService.getValue<boolean | undefined>(NotebookSetting.dragAndDropEnabled) ?? true;
-		const cellToolbarLocation = this.configurationService.getValue<string | { [key: string]: string }>(NotebookSetting.cellToolbarLocation) ?? { 'default': 'right' };
+		const dragAndDropEnabled =
+			overrides?.dragAndDropEnabled ?? this.configurationService.getValue<boolean | undefined>(NotebookSetting.dragAndDropEnabled) ?? true;
+		const cellToolbarLocation = this.configurationService.getValue<string | { [key: string]: string }>(NotebookSetting.cellToolbarLocation) ?? {
+			'default': 'right'
+		};
 		const cellToolbarInteraction = overrides?.cellToolbarInteraction ?? this.configurationService.getValue<string>(NotebookSetting.cellToolbarVisibility);
 		const compactView = this.configurationService.getValue<boolean | undefined>(NotebookSetting.compactView) ?? true;
 		const focusIndicator = this._computeFocusIndicatorOption();
@@ -170,13 +185,18 @@ export class NotebookOptions extends Disposable {
 		const fontSize = this.configurationService.getValue<number>('editor.fontSize');
 		const markupFontSize = this.configurationService.getValue<number>(NotebookSetting.markupFontSize);
 		const markdownLineHeight = this.configurationService.getValue<number>(NotebookSetting.markdownLineHeight);
-		let editorOptionsCustomizations = this.configurationService.getValue<Partial<{
-			'editor.indentSize': 'tabSize' | number;
-			'editor.tabSize': number;
-			'editor.insertSpaces': boolean;
-		}>>(NotebookSetting.cellEditorOptionsCustomizations) ?? {};
+		let editorOptionsCustomizations =
+			this.configurationService.getValue<
+				Partial<{
+					'editor.indentSize': 'tabSize' | number;
+					'editor.tabSize': number;
+					'editor.insertSpaces': boolean;
+				}>
+			>(NotebookSetting.cellEditorOptionsCustomizations) ?? {};
 		editorOptionsCustomizations = isObject(editorOptionsCustomizations) ? editorOptionsCustomizations : {};
-		const interactiveWindowCollapseCodeCells: InteractiveWindowCollapseCodeCells = this.configurationService.getValue(NotebookSetting.interactiveWindowCollapseCodeCells);
+		const interactiveWindowCollapseCodeCells: InteractiveWindowCollapseCodeCells = this.configurationService.getValue(
+			NotebookSetting.interactiveWindowCollapseCodeCells
+		);
 
 		const outputLineHeightSettingValue = this.configurationService.getValue<number>(NotebookSetting.outputLineHeight);
 		const outputFontSize = this.configurationService.getValue<number>(NotebookSetting.outputFontSize) || fontSize;
@@ -237,12 +257,14 @@ export class NotebookOptions extends Disposable {
 			outputLinkifyFilePaths: linkifyFilePaths,
 			outputMinimalError: minimalErrors,
 			markupFontFamily,
-			disableRulers: overrides?.disableRulers,
+			disableRulers: overrides?.disableRulers
 		};
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			this._updateConfiguration(e);
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				this._updateConfiguration(e);
+			})
+		);
 	}
 
 	updateOptions(isReadonly: boolean) {
@@ -255,7 +277,7 @@ export class NotebookOptions extends Disposable {
 				},
 				source: ConfigurationTarget.DEFAULT,
 				affectedKeys: new Set([NotebookSetting.insertToolbarLocation]),
-				change: { keys: [NotebookSetting.insertToolbarLocation], overrides: [] },
+				change: { keys: [NotebookSetting.insertToolbarLocation], overrides: [] }
 			});
 		}
 	}
@@ -289,13 +311,16 @@ export class NotebookOptions extends Disposable {
 						for (let i = 0; i < cssRules.length; i++) {
 							// The following ways to index into the list are equivalent
 							if (
-								((cssRules[i] as CSSStyleRule).selectorText.endsWith('::after') || (cssRules[i] as CSSStyleRule).selectorText.endsWith('::after'))
-								&& (cssRules[i] as CSSStyleRule).cssText.indexOf('top:') > -1
+								((cssRules[i] as CSSStyleRule).selectorText.endsWith('::after') ||
+									(cssRules[i] as CSSStyleRule).selectorText.endsWith('::after')) &&
+								(cssRules[i] as CSSStyleRule).cssText.indexOf('top:') > -1
 							) {
 								// there is a `::before` or `::after` text decoration whose position is above or below current line
 								// we at least make sure that the editor top padding is at least one line
 								const editorOptions = this.configurationService.getValue<IEditorOptions>('editor');
-								updateEditorTopPadding(createBareFontInfoFromRawSettings(editorOptions, PixelRatio.getInstance(this.targetWindow).value).lineHeight + 2);
+								updateEditorTopPadding(
+									createBareFontInfoFromRawSettings(editorOptions, PixelRatio.getInstance(this.targetWindow).value).lineHeight + 2
+								);
 								decorationTriggeredAdjustment = true;
 								break;
 							}
@@ -307,7 +332,6 @@ export class NotebookOptions extends Disposable {
 			} catch (_ex) {
 				// do not throw and break notebook
 			}
-
 		};
 		this._register(this.codeEditorService.onDecorationTypeRegistered(onDidAddDecorationType));
 		this.codeEditorService.listDecorationTypes().forEach(onDidAddDecorationType);
@@ -321,7 +345,10 @@ export class NotebookOptions extends Disposable {
 		if (lineHeight === 0) {
 			// use editor line height
 			const editorOptions = this.configurationService.getValue<IEditorOptions>('editor');
-			const fontInfo = FontMeasurements.readFontInfo(this.targetWindow, createBareFontInfoFromRawSettings(editorOptions, PixelRatio.getInstance(this.targetWindow).value));
+			const fontInfo = FontMeasurements.readFontInfo(
+				this.targetWindow,
+				createBareFontInfoFromRawSettings(editorOptions, PixelRatio.getInstance(this.targetWindow).value)
+			);
 			lineHeight = fontInfo.lineHeight;
 		} else if (lineHeight < minimumLineHeight) {
 			// Values too small to be line heights in pixels are in ems.
@@ -373,34 +400,35 @@ export class NotebookOptions extends Disposable {
 		const markupFontFamily = e.affectsConfiguration(NotebookSetting.markupFontFamily);
 
 		if (
-			!cellStatusBarVisibility
-			&& !cellToolbarLocation
-			&& !cellToolbarInteraction
-			&& !compactView
-			&& !focusIndicator
-			&& !insertToolbarPosition
-			&& !insertToolbarAlignment
-			&& !globalToolbar
-			&& !stickyScrollEnabled
-			&& !stickyScrollMode
-			&& !consolidatedOutputButton
-			&& !consolidatedRunButton
-			&& !showFoldingControls
-			&& !dragAndDropEnabled
-			&& !fontSize
-			&& !outputFontSize
-			&& !markupFontSize
-			&& !markdownLineHeight
-			&& !fontFamily
-			&& !outputFontFamily
-			&& !editorOptionsCustomizations
-			&& !interactiveWindowCollapseCodeCells
-			&& !outputLineHeight
-			&& !outputScrolling
-			&& !outputWordWrap
-			&& !outputLinkifyFilePaths
-			&& !minimalError
-			&& !markupFontFamily) {
+			!cellStatusBarVisibility &&
+			!cellToolbarLocation &&
+			!cellToolbarInteraction &&
+			!compactView &&
+			!focusIndicator &&
+			!insertToolbarPosition &&
+			!insertToolbarAlignment &&
+			!globalToolbar &&
+			!stickyScrollEnabled &&
+			!stickyScrollMode &&
+			!consolidatedOutputButton &&
+			!consolidatedRunButton &&
+			!showFoldingControls &&
+			!dragAndDropEnabled &&
+			!fontSize &&
+			!outputFontSize &&
+			!markupFontSize &&
+			!markdownLineHeight &&
+			!fontFamily &&
+			!outputFontFamily &&
+			!editorOptionsCustomizations &&
+			!interactiveWindowCollapseCodeCells &&
+			!outputLineHeight &&
+			!outputScrolling &&
+			!outputWordWrap &&
+			!outputLinkifyFilePaths &&
+			!minimalError &&
+			!markupFontFamily
+		) {
 			return;
 		}
 
@@ -411,7 +439,9 @@ export class NotebookOptions extends Disposable {
 		}
 
 		if (cellToolbarLocation) {
-			configuration.cellToolbarLocation = this.configurationService.getValue<string | { [key: string]: string }>(NotebookSetting.cellToolbarLocation) ?? { 'default': 'right' };
+			configuration.cellToolbarLocation = this.configurationService.getValue<string | { [key: string]: string }>(NotebookSetting.cellToolbarLocation) ?? {
+				'default': 'right'
+			};
 		}
 
 		if (cellToolbarInteraction && !this.overrides?.cellToolbarInteraction) {
@@ -425,7 +455,7 @@ export class NotebookOptions extends Disposable {
 		if (compactView) {
 			const compactViewValue = this.configurationService.getValue<boolean | undefined>(NotebookSetting.compactView) ?? true;
 			configuration = Object.assign(configuration, {
-				...(compactViewValue ? compactConfigConstants : defaultConfigConstants),
+				...(compactViewValue ? compactConfigConstants : defaultConfigConstants)
 			});
 			configuration.compactView = compactViewValue;
 		}
@@ -555,7 +585,9 @@ export class NotebookOptions extends Disposable {
 	}
 
 	private _computeInsertToolbarPositionOption(isReadOnly: boolean) {
-		return isReadOnly ? 'hidden' : this.configurationService.getValue<'betweenCells' | 'notebookToolbar' | 'both' | 'hidden'>(NotebookSetting.insertToolbarLocation) ?? 'both';
+		return isReadOnly
+			? 'hidden'
+			: (this.configurationService.getValue<'betweenCells' | 'notebookToolbar' | 'both' | 'hidden'>(NotebookSetting.insertToolbarLocation) ?? 'both');
 	}
 
 	private _computeInsertToolbarAlignmentOption() {
@@ -575,16 +607,17 @@ export class NotebookOptions extends Disposable {
 	}
 
 	getCellCollapseDefault(): NotebookCellDefaultCollapseConfig {
-		return this._layoutConfiguration.interactiveWindowCollapseCodeCells === 'never' ?
-			{
-				codeCell: {
-					inputCollapsed: false
+		return this._layoutConfiguration.interactiveWindowCollapseCodeCells === 'never'
+			? {
+					codeCell: {
+						inputCollapsed: false
+					}
 				}
-			} : {
-				codeCell: {
-					inputCollapsed: true
-				}
-			};
+			: {
+					codeCell: {
+						inputCollapsed: true
+					}
+				};
 	}
 
 	getLayoutConfiguration(): NotebookLayoutConfiguration & NotebookDisplayOptions {
@@ -596,49 +629,51 @@ export class NotebookOptions extends Disposable {
 	}
 
 	getCellEditorContainerLeftMargin() {
-		const {
-			codeCellLeftMargin,
-			cellRunGutter
-		} = this._layoutConfiguration;
+		const { codeCellLeftMargin, cellRunGutter } = this._layoutConfiguration;
 		return codeCellLeftMargin + cellRunGutter;
 	}
 
 	computeCollapsedMarkdownCellHeight(viewType: string): number {
 		const { bottomToolbarGap } = this.computeBottomToolbarDimensions(viewType);
-		return this._layoutConfiguration.markdownCellTopMargin
-			+ this._layoutConfiguration.collapsedIndicatorHeight
-			+ bottomToolbarGap
-			+ this._layoutConfiguration.markdownCellBottomMargin;
+		return (
+			this._layoutConfiguration.markdownCellTopMargin +
+			this._layoutConfiguration.collapsedIndicatorHeight +
+			bottomToolbarGap +
+			this._layoutConfiguration.markdownCellBottomMargin
+		);
 	}
 
 	computeBottomToolbarOffset(totalHeight: number, viewType: string) {
 		const { bottomToolbarGap, bottomToolbarHeight } = this.computeBottomToolbarDimensions(viewType);
 
-		return totalHeight
-			- bottomToolbarGap
-			- bottomToolbarHeight / 2;
+		return totalHeight - bottomToolbarGap - bottomToolbarHeight / 2;
 	}
 
 	computeCodeCellEditorWidth(outerWidth: number): number {
-		return outerWidth - (
-			this._layoutConfiguration.codeCellLeftMargin
-			+ this._layoutConfiguration.cellRunGutter
-			+ this._layoutConfiguration.cellRightMargin
+		return (
+			outerWidth - (this._layoutConfiguration.codeCellLeftMargin + this._layoutConfiguration.cellRunGutter + this._layoutConfiguration.cellRightMargin)
 		);
 	}
 
 	computeMarkdownCellEditorWidth(outerWidth: number): number {
-		return outerWidth
-			- this._layoutConfiguration.markdownCellGutter
-			- this._layoutConfiguration.markdownCellLeftMargin
-			- this._layoutConfiguration.cellRightMargin;
+		return (
+			outerWidth -
+			this._layoutConfiguration.markdownCellGutter -
+			this._layoutConfiguration.markdownCellLeftMargin -
+			this._layoutConfiguration.cellRightMargin
+		);
 	}
 
 	computeStatusBarHeight(): number {
 		return this._layoutConfiguration.cellStatusBarHeight;
 	}
 
-	private _computeBottomToolbarDimensions(compactView: boolean, insertToolbarPosition: 'betweenCells' | 'notebookToolbar' | 'both' | 'hidden', insertToolbarAlignment: 'left' | 'center', cellToolbar: 'right' | 'left' | 'hidden'): { bottomToolbarGap: number; bottomToolbarHeight: number } {
+	private _computeBottomToolbarDimensions(
+		compactView: boolean,
+		insertToolbarPosition: 'betweenCells' | 'notebookToolbar' | 'both' | 'hidden',
+		insertToolbarAlignment: 'left' | 'center',
+		cellToolbar: 'right' | 'left' | 'hidden'
+	): { bottomToolbarGap: number; bottomToolbarHeight: number } {
 		if (insertToolbarAlignment === 'left' || cellToolbar !== 'hidden') {
 			return {
 				bottomToolbarGap: 18,
@@ -647,13 +682,15 @@ export class NotebookOptions extends Disposable {
 		}
 
 		if (insertToolbarPosition === 'betweenCells' || insertToolbarPosition === 'both') {
-			return compactView ? {
-				bottomToolbarGap: 12,
-				bottomToolbarHeight: 20
-			} : {
-				bottomToolbarGap: 20,
-				bottomToolbarHeight: 20
-			};
+			return compactView
+				? {
+						bottomToolbarGap: 12,
+						bottomToolbarHeight: 20
+					}
+				: {
+						bottomToolbarGap: 20,
+						bottomToolbarHeight: 20
+					};
 		} else {
 			return {
 				bottomToolbarGap: 0,
@@ -665,7 +702,12 @@ export class NotebookOptions extends Disposable {
 	computeBottomToolbarDimensions(viewType?: string): { bottomToolbarGap: number; bottomToolbarHeight: number } {
 		const configuration = this._layoutConfiguration;
 		const cellToolbarPosition = this.computeCellToolbarLocation(viewType);
-		const { bottomToolbarGap, bottomToolbarHeight } = this._computeBottomToolbarDimensions(configuration.compactView, configuration.insertToolbarPosition, configuration.insertToolbarAlignment, cellToolbarPosition);
+		const { bottomToolbarGap, bottomToolbarHeight } = this._computeBottomToolbarDimensions(
+			configuration.compactView,
+			configuration.insertToolbarPosition,
+			configuration.insertToolbarAlignment,
+			cellToolbarPosition
+		);
 		return {
 			bottomToolbarGap,
 			bottomToolbarHeight
@@ -728,7 +770,6 @@ export class NotebookOptions extends Disposable {
 				: this._layoutConfiguration.editorBottomPaddingWithoutStatusBar
 		};
 	}
-
 
 	computeEditorStatusbarHeight(internalMetadata: NotebookCellInternalMetadata, cellUri: URI) {
 		return this.statusBarIsVisible(internalMetadata, cellUri) ? this.computeStatusBarHeight() : 0;

@@ -36,7 +36,7 @@ function powerShellBlock(body: readonly string[], failureMessage: string): strin
 		`\tWrite-Output '${failureMessage.replaceAll(`'`, `''`)}'`,
 		`} finally {`,
 		`\t$ErrorActionPreference = $__vscodePreviousErrorActionPreference`,
-		`}`,
+		`}`
 	];
 }
 
@@ -52,9 +52,7 @@ function powerShellBlock(body: readonly string[], failureMessage: string): strin
  * before every later command, and discards Bash init-script stderr.
  */
 export function createShellInitScript(shell: ShellInitScriptShell, pythonActivation: string | undefined): IShellInitScript {
-	return shell === 'powershell'
-		? createPowerShellInitScript(pythonActivation)
-		: createBashInitScript(pythonActivation);
+	return shell === 'powershell' ? createPowerShellInitScript(pythonActivation) : createBashInitScript(pythonActivation);
 }
 
 function createBashInitScript(pythonActivation: string | undefined): IShellInitScript {
@@ -64,13 +62,13 @@ function createBashInitScript(pythonActivation: string | undefined): IShellInitS
 		// An rc file's status is the status of its final command. A nonzero
 		// status therefore does not mean profile setup failed.
 		`\tbuiltin source "$HOME/.bashrc" || builtin true`,
-		`fi`,
+		`fi`
 	];
 	if (pythonActivation?.trim()) {
 		lines.push(
 			`if ! builtin eval ${quoteBash(pythonActivation)}; then`,
 			`\tprintf '%s\\n' 'copilot shell init: Python activation failed; continuing without the selected environment.'`,
-			`fi`,
+			`fi`
 		);
 	}
 	lines.push(`builtin true`, ``);
@@ -95,13 +93,15 @@ function createPowerShellInitScript(pythonActivation: string | undefined): IShel
 		`\t} catch {`,
 		`\t\tWrite-Output 'copilot shell init: loading the PowerShell profile failed; continuing.'`,
 		`\t}`,
-		`}`,
+		`}`
 	];
 	if (pythonActivation?.trim()) {
-		lines.push(...powerShellBlock(
-			[`\tInvoke-Expression (${encodedPowerShellExpression(pythonActivation)})`],
-			'copilot shell init: Python activation failed; continuing without the selected environment.',
-		));
+		lines.push(
+			...powerShellBlock(
+				[`\tInvoke-Expression (${encodedPowerShellExpression(pythonActivation)})`],
+				'copilot shell init: Python activation failed; continuing without the selected environment.'
+			)
+		);
 	}
 	lines.push(`$global:LASTEXITCODE = 0`, ``);
 	return { shell: 'powershell', script: lines.join('\n') };
@@ -112,16 +112,20 @@ const MAX_SHELL_INIT_SCRIPT_LENGTH = 64 * 1024;
 
 /** Validates the client-pushed list before the agent host writes it to disk. */
 export function isShellInitScriptList(value: unknown): value is readonly IShellInitScript[] {
-	return Array.isArray(value)
-		&& value.length <= 1
-		&& value.every(entry => {
+	return (
+		Array.isArray(value) &&
+		value.length <= 1 &&
+		value.every(entry => {
 			if (!entry || typeof entry !== 'object') {
 				return false;
 			}
 			const script = entry as Partial<IShellInitScript>;
-			return (script.shell === 'bash' || script.shell === 'powershell')
-				&& typeof script.script === 'string'
-				&& script.script.length > 0
-				&& script.script.length <= MAX_SHELL_INIT_SCRIPT_LENGTH;
-		});
+			return (
+				(script.shell === 'bash' || script.shell === 'powershell') &&
+				typeof script.script === 'string' &&
+				script.script.length > 0 &&
+				script.script.length <= MAX_SHELL_INIT_SCRIPT_LENGTH
+			);
+		})
+	);
 }

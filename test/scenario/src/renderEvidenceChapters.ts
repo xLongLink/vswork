@@ -101,29 +101,38 @@ function installedToolCandidates(executable: string): string[] {
 
 function readDirectories(root: string): string[] {
 	try {
-		return fs.readdirSync(root, { withFileTypes: true }).filter(entry => entry.isDirectory()).map(entry => entry.name);
+		return fs
+			.readdirSync(root, { withFileTypes: true })
+			.filter(entry => entry.isDirectory())
+			.map(entry => entry.name);
 	} catch {
 		return [];
 	}
 }
 
-const fontCandidates = process.env.CHAPTER_FONT ? [process.env.CHAPTER_FONT] : [
-	'/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
-	'/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
-	'/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
-	'/System/Library/Fonts/Supplemental/Arial Bold.ttf',
-	'C:/Windows/Fonts/arialbd.ttf'
-];
+const fontCandidates = process.env.CHAPTER_FONT
+	? [process.env.CHAPTER_FONT]
+	: [
+			'/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf',
+			'/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+			'/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf',
+			'/System/Library/Fonts/Supplemental/Arial Bold.ttf',
+			'C:/Windows/Fonts/arialbd.ttf'
+		];
 
 const MAX_TITLE_LINES = 2;
 const MAX_DETAIL_LINES = 3;
 
 function accentFor(status: string | undefined): string {
 	switch (status) {
-		case 'passed': return '0x3FB950';
-		case 'failed': return '0xF85149';
-		case 'skipped': return '0xD29922';
-		default: return '0x58A6FF';
+		case 'passed':
+			return '0x3FB950';
+		case 'failed':
+			return '0xF85149';
+		case 'skipped':
+			return '0xD29922';
+		default:
+			return '0x58A6FF';
 	}
 }
 
@@ -169,14 +178,13 @@ export function renderChapters(runRoot: string): void {
 	fs.copyFileSync(font, path.join(workDir, 'font.ttf'));
 
 	try {
-		const probe = JSON.parse(execFileSync(ffprobe, [
-			'-v', 'error',
-			'-select_streams', 'v:0',
-			'-show_entries', 'stream=width,height',
-			'-show_entries', 'format=duration',
-			'-of', 'json',
-			videoPath
-		], { encoding: 'utf8' })) as { streams?: { width?: number; height?: number }[]; format?: { duration?: string } };
+		const probe = JSON.parse(
+			execFileSync(
+				ffprobe,
+				['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-show_entries', 'format=duration', '-of', 'json', videoPath],
+				{ encoding: 'utf8' }
+			)
+		) as { streams?: { width?: number; height?: number }[]; format?: { duration?: string } };
 		const width = Number(probe.streams?.[0]?.width);
 		const height = Number(probe.streams?.[0]?.height);
 		const duration = Number(probe.format?.duration);
@@ -185,8 +193,8 @@ export function renderChapters(runRoot: string): void {
 		}
 
 		const margin = Math.round(width * 0.02);
-		const eyebrowSize = Math.max(12, Math.round(height * 0.020));
-		const titleSize = Math.max(16, Math.round(height * 0.030));
+		const eyebrowSize = Math.max(12, Math.round(height * 0.02));
+		const titleSize = Math.max(16, Math.round(height * 0.03));
 		const detailSize = Math.max(11, Math.round(height * 0.018));
 		const lineHeight = (size: number): number => Math.round(size * 1.35);
 		// drawtext offers no wrapping, so lines are broken here. 0.52 approximates
@@ -242,11 +250,13 @@ export function renderChapters(runRoot: string): void {
 		const titleLines = Math.max(1, ...captions.map(caption => caption.title.length));
 		const detailLines = Math.max(0, ...captions.map(caption => caption.details.length));
 		const gap = Math.round(height * 0.008);
-		let bandHeight = margin
-			+ lineHeight(eyebrowSize) + gap
-			+ titleLines * lineHeight(titleSize)
-			+ (detailLines ? gap + detailLines * lineHeight(detailSize) : 0)
-			+ margin;
+		let bandHeight =
+			margin +
+			lineHeight(eyebrowSize) +
+			gap +
+			titleLines * lineHeight(titleSize) +
+			(detailLines ? gap + detailLines * lineHeight(detailSize) : 0) +
+			margin;
 		bandHeight += bandHeight % 2; // yuv420p requires even dimensions
 
 		const filters: string[] = [`[0:v]pad=${width}:${height + bandHeight}:0:${bandHeight}:color=0x0D1117[base]`];
@@ -266,9 +276,9 @@ export function renderChapters(runRoot: string): void {
 				// ordinary evidence text containing `%` fail to parse. Single quotes
 				// keep the commas inside `between()` from splitting the filtergraph.
 				`[${label}]drawtext=fontfile=font.ttf:textfile=${name}:expansion=none` +
-				`:fontcolor=${color}:fontsize=${size}:line_spacing=${Math.round(size * 0.35)}` +
-				`:x=${x}:y=${y}` +
-				`:enable='between(t,${caption.from.toFixed(3)},${caption.to.toFixed(3)})'[${next}]`
+					`:fontcolor=${color}:fontsize=${size}:line_spacing=${Math.round(size * 0.35)}` +
+					`:x=${x}:y=${y}` +
+					`:enable='between(t,${caption.from.toFixed(3)},${caption.to.toFixed(3)})'[${next}]`
 			);
 			label = next;
 		};
@@ -294,19 +304,34 @@ export function renderChapters(runRoot: string): void {
 
 		filters.push(`[${label}]setsar=1,format=yuv420p[out]`);
 		fs.mkdirSync(path.dirname(outputPath), { recursive: true });
-		execFileSync(ffmpeg, [
-			'-y', '-hide_banner', '-loglevel', 'error',
-			'-i', videoPath,
-			'-filter_complex', filters.join(';'),
-			'-map', '[out]',
-			'-an',
-			'-c:v', 'libx264',
-			'-preset', 'veryfast',
-			'-crf', '30',
-			'-pix_fmt', 'yuv420p',
-			'-movflags', '+faststart',
-			outputPath
-		], { cwd: workDir, stdio: ['ignore', 'inherit', 'inherit'] });
+		execFileSync(
+			ffmpeg,
+			[
+				'-y',
+				'-hide_banner',
+				'-loglevel',
+				'error',
+				'-i',
+				videoPath,
+				'-filter_complex',
+				filters.join(';'),
+				'-map',
+				'[out]',
+				'-an',
+				'-c:v',
+				'libx264',
+				'-preset',
+				'veryfast',
+				'-crf',
+				'30',
+				'-pix_fmt',
+				'yuv420p',
+				'-movflags',
+				'+faststart',
+				outputPath
+			],
+			{ cwd: workDir, stdio: ['ignore', 'inherit', 'inherit'] }
+		);
 
 		manifest.artifacts!.videos = [...new Set([outputRelative, ...(manifest.artifacts?.videos ?? [])])];
 		fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, undefined, 2)}\n`);
@@ -338,7 +363,10 @@ function pointReportAtAnnotatedVideo(runRoot: string, rawVideo: string, annotate
 function wrap(value: string, limit: number, maxLines: number): string[] {
 	const lines: string[] = [];
 	let line = '';
-	for (const word of String(value ?? '').trim().split(/\s+/u).filter(Boolean)) {
+	for (const word of String(value ?? '')
+		.trim()
+		.split(/\s+/u)
+		.filter(Boolean)) {
 		if (line && `${line} ${word}`.length > limit) {
 			lines.push(line);
 			line = word;

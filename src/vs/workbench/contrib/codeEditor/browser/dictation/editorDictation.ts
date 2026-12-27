@@ -37,7 +37,7 @@ import { isWindows } from '../../../../../base/common/platform.js';
 import { EmptyTextEditorHintContributionId, IEmptyTextEditorHintContribution } from '../emptyTextEditorHint/emptyTextEditorHintTypes.js';
 
 const EDITOR_DICTATION_IN_PROGRESS = new RawContextKey<boolean>('editorDictation.inProgress', false);
-const VOICE_CATEGORY = localize2('voiceCategory', "Voice");
+const VOICE_CATEGORY = localize2('voiceCategory', 'Voice');
 
 /**
  * True when the built-in on-device dictation engine is available (and AI
@@ -48,13 +48,12 @@ const VOICE_CATEGORY = localize2('voiceCategory', "Voice");
 const BuiltinDictationConfigured = ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.speechToTextConfigured);
 
 export class EditorDictationStartAction extends EditorAction2 {
-
 	static readonly ID = 'workbench.action.editorDictation.start';
 
 	constructor() {
 		super({
 			id: EditorDictationStartAction.ID,
-			title: localize2('startDictation', "Start Dictation in Editor"),
+			title: localize2('startDictation', 'Start Dictation in Editor'),
 			category: VOICE_CATEGORY,
 			precondition: ContextKeyExpr.and(
 				// Available either through the built-in on-device engine or the
@@ -62,15 +61,13 @@ export class EditorDictationStartAction extends EditorAction2 {
 				ContextKeyExpr.or(HasSpeechProvider, BuiltinDictationConfigured),
 				// Keep the toggle available for editor dictation, but not unrelated speech-to-text sessions.
 				ContextKeyExpr.or(SpeechToTextInProgress.toNegated(), EDITOR_DICTATION_IN_PROGRESS),
-				EditorContextKeys.readOnly.toNegated()	// disable in read-only editors
+				EditorContextKeys.readOnly.toNegated() // disable in read-only editors
 			),
 			f1: true,
 			keybinding: {
 				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyV,
 				weight: KeybindingWeight.WorkbenchContrib,
-				secondary: isWindows ? [
-					KeyMod.Alt | KeyCode.Backquote
-				] : undefined
+				secondary: isWindows ? [KeyMod.Alt | KeyCode.Backquote] : undefined
 			},
 			menu: {
 				id: MenuId.EditorContext,
@@ -79,10 +76,7 @@ export class EditorDictationStartAction extends EditorAction2 {
 				// Only surface in the context menu when a dictation engine is
 				// available and the editor is editable. No persistent toolbar
 				// button is added; the entry point stays confined to the menu.
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.or(HasSpeechProvider, BuiltinDictationConfigured),
-					EditorContextKeys.readOnly.toNegated()
-				)
+				when: ContextKeyExpr.and(ContextKeyExpr.or(HasSpeechProvider, BuiltinDictationConfigured), EditorContextKeys.readOnly.toNegated())
 			}
 		});
 	}
@@ -122,13 +116,12 @@ export class EditorDictationStartAction extends EditorAction2 {
 }
 
 export class EditorDictationStopAction extends EditorAction2 {
-
 	static readonly ID = 'workbench.action.editorDictation.stop';
 
 	constructor() {
 		super({
 			id: EditorDictationStopAction.ID,
-			title: localize2('stopDictation', "Stop Dictation in Editor"),
+			title: localize2('stopDictation', 'Stop Dictation in Editor'),
 			category: VOICE_CATEGORY,
 			precondition: EDITOR_DICTATION_IN_PROGRESS,
 			f1: true
@@ -141,23 +134,30 @@ export class EditorDictationStopAction extends EditorAction2 {
 }
 
 export class DictationWidget extends Disposable implements IContentWidget {
-
 	readonly suppressMouseDown = true;
 	readonly allowEditorOverflow = true;
 
 	private readonly domNode = document.createElement('div');
 
-	constructor(private readonly editor: ICodeEditor, keybindingService: IKeybindingService) {
+	constructor(
+		private readonly editor: ICodeEditor,
+		keybindingService: IKeybindingService
+	) {
 		super();
 
 		const actionBar = this._register(new ActionBar(this.domNode));
 		const stopActionKeybinding = keybindingService.lookupKeybinding(EditorDictationStartAction.ID)?.getLabel();
-		actionBar.push(toAction({
-			id: EditorDictationStopAction.ID,
-			label: stopActionKeybinding ? localize('stopDictationShort1', "Stop Dictation ({0})", stopActionKeybinding) : localize('stopDictationShort2', "Stop Dictation"),
-			class: ThemeIcon.asClassName(Codicon.micFilled),
-			run: () => EditorDictation.get(editor)?.stop()
-		}), { icon: true, label: false, keybinding: stopActionKeybinding });
+		actionBar.push(
+			toAction({
+				id: EditorDictationStopAction.ID,
+				label: stopActionKeybinding
+					? localize('stopDictationShort1', 'Stop Dictation ({0})', stopActionKeybinding)
+					: localize('stopDictationShort2', 'Stop Dictation'),
+				class: ThemeIcon.asClassName(Codicon.micFilled),
+				run: () => EditorDictation.get(editor)?.stop()
+			}),
+			{ icon: true, label: false, keybinding: stopActionKeybinding }
+		);
 
 		this.domNode.classList.add('editor-dictation-widget');
 		this.domNode.appendChild(actionBar.domNode);
@@ -217,7 +217,6 @@ export class DictationWidget extends Disposable implements IContentWidget {
 }
 
 export class EditorDictation extends Disposable implements IEditorContribution {
-
 	static readonly ID = 'editorDictation';
 
 	static get(editor: ICodeEditor): EditorDictation | null {
@@ -292,11 +291,13 @@ export class EditorDictation extends Disposable implements IEditorContribution {
 		// error, or the model failing to load), tear down the editor-side UI. This
 		// is registered only after the takeover in `startDictation` has settled so
 		// cancelling a previous surface's session cannot tear down this one.
-		disposables.add(this.chatSpeechToTextService.onDidChangeState(state => {
-			if (state === ChatSpeechToTextState.Idle) {
-				this.sessionDisposables.clear();
-			}
-		}));
+		disposables.add(
+			this.chatSpeechToTextService.onDidChangeState(state => {
+				if (state === ChatSpeechToTextState.Idle) {
+					this.sessionDisposables.clear();
+				}
+			})
+		);
 	}
 
 	private async startWithProvider(): Promise<void> {
@@ -323,11 +324,11 @@ export class EditorDictation extends Disposable implements IEditorContribution {
 			}
 
 			const endPosition = new Position(previewStart.lineNumber, previewStart.column + text.length);
-			this.editor.executeEdits(EditorDictation.ID, [
-				EditOperation.replace(Range.fromPositions(previewStart, previewStart.with(undefined, previewStart.column + lastReplaceTextLength)), text)
-			], [
-				Selection.fromPositions(endPosition)
-			]);
+			this.editor.executeEdits(
+				EditorDictation.ID,
+				[EditOperation.replace(Range.fromPositions(previewStart, previewStart.with(undefined, previewStart.column + lastReplaceTextLength)), text)],
+				[Selection.fromPositions(endPosition)]
+			);
 
 			if (isPreview) {
 				collection.set([
@@ -356,36 +357,38 @@ export class EditorDictation extends Disposable implements IEditorContribution {
 		disposables.add(toDisposable(() => cts.dispose(true)));
 
 		const session = await this.speechService.createSpeechToTextSession(cts.token, 'editor');
-		disposables.add(session.onDidChange(e => {
-			if (cts.token.isCancellationRequested) {
-				return;
-			}
-
-			switch (e.status) {
-				case SpeechToTextStatus.Started:
-					this.widget.active();
-					break;
-				case SpeechToTextStatus.Stopped:
-					disposables.dispose();
-					break;
-				case SpeechToTextStatus.Recognizing: {
-					if (!e.text) {
-						return;
-					}
-
-					replaceText(e.text, true);
-					break;
+		disposables.add(
+			session.onDidChange(e => {
+				if (cts.token.isCancellationRequested) {
+					return;
 				}
-				case SpeechToTextStatus.Recognized: {
-					if (!e.text) {
-						return;
-					}
 
-					replaceText(`${e.text} `, false);
-					break;
+				switch (e.status) {
+					case SpeechToTextStatus.Started:
+						this.widget.active();
+						break;
+					case SpeechToTextStatus.Stopped:
+						disposables.dispose();
+						break;
+					case SpeechToTextStatus.Recognizing: {
+						if (!e.text) {
+							return;
+						}
+
+						replaceText(e.text, true);
+						break;
+					}
+					case SpeechToTextStatus.Recognized: {
+						if (!e.text) {
+							return;
+						}
+
+						replaceText(`${e.text} `, false);
+						break;
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	stop(): void {

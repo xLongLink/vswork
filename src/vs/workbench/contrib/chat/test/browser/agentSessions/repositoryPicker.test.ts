@@ -14,7 +14,14 @@ import { mock } from '../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILogService, NullLogService } from '../../../../../../platform/log/common/log.js';
-import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason } from '../../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputHideEvent,
+	IQuickInputService,
+	IQuickPick,
+	IQuickPickDidAcceptEvent,
+	IQuickPickItem,
+	QuickInputHideReason
+} from '../../../../../../platform/quickinput/common/quickInput.js';
 import { RepositoryPicker } from '../../../browser/agentSessions/repositoryPicker.js';
 
 class TestQuickPick extends mock<IQuickPick<IQuickPickItem>>() {
@@ -108,30 +115,33 @@ suite('RepositoryPicker', () => {
 			prompt: quickPick.prompt,
 			placeholder: quickPick.placeholder,
 			ariaLabel: quickPick.ariaLabel,
-			items: quickPick.items,
+			items: quickPick.items
 		};
 		quickPick.acceptItem();
 
-		assert.deepStrictEqual({
-			presentation,
-			queries,
-			selection: await result,
-			disposed: quickPick.disposed,
-		}, {
-			presentation: {
-				title: undefined,
-				prompt: undefined,
-				placeholder: 'Search for a repository...',
-				ariaLabel: 'Search for a repository...',
-				items: [
-					{ label: 'microsoft/vscode', repository: 'microsoft/vscode' },
-					{ label: 'microsoft/vscode-docs', repository: 'microsoft/vscode-docs' },
-				],
+		assert.deepStrictEqual(
+			{
+				presentation,
+				queries,
+				selection: await result,
+				disposed: quickPick.disposed
 			},
-			queries: [''],
-			selection: { repository: 'microsoft/vscode' },
-			disposed: true,
-		});
+			{
+				presentation: {
+					title: undefined,
+					prompt: undefined,
+					placeholder: 'Search for a repository...',
+					ariaLabel: 'Search for a repository...',
+					items: [
+						{ label: 'microsoft/vscode', repository: 'microsoft/vscode' },
+						{ label: 'microsoft/vscode-docs', repository: 'microsoft/vscode-docs' }
+					]
+				},
+				queries: [''],
+				selection: { repository: 'microsoft/vscode' },
+				disposed: true
+			}
+		);
 	});
 
 	test('supports private repository wording without changing URL selection', async () => {
@@ -143,9 +153,14 @@ suite('RepositoryPicker', () => {
 		quickPick.changeValue('https://github.com/owner/repository');
 		await clock.tickAsync(300);
 		quickPick.acceptItem();
-		assert.deepStrictEqual({
-			placeholder: quickPick.placeholder, ariaLabel: quickPick.ariaLabel, result: await result,
-		}, { placeholder, ariaLabel: placeholder, result: { cloneUrl: 'https://github.com/owner/repository' } });
+		assert.deepStrictEqual(
+			{
+				placeholder: quickPick.placeholder,
+				ariaLabel: quickPick.ariaLabel,
+				result: await result
+			},
+			{ placeholder, ariaLabel: placeholder, result: { cloneUrl: 'https://github.com/owner/repository' } }
+		);
 	});
 
 	for (const allowRepositoryUrl of [false, true]) {
@@ -163,24 +178,40 @@ suite('RepositoryPicker', () => {
 				quickPick.hide();
 			}
 
-			assert.deepStrictEqual({
-				placeholder: quickPick.placeholder,
-				items,
-				selection: await result,
-			}, {
-				placeholder: allowRepositoryUrl ? 'Search for a repository or paste a repository URL...' : 'Search for a repository...',
-				items: [
-					...(allowRepositoryUrl ? [{ label: 'Clone from URL', description: 'https://gitlab.com/example/project.git', cloneUrl: 'https://gitlab.com/example/project.git' }] : []),
-					{ label: 'microsoft/vscode', repository: 'microsoft/vscode' },
-				],
-				selection: allowRepositoryUrl ? { cloneUrl: 'https://gitlab.com/example/project.git' } : undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					placeholder: quickPick.placeholder,
+					items,
+					selection: await result
+				},
+				{
+					placeholder: allowRepositoryUrl ? 'Search for a repository or paste a repository URL...' : 'Search for a repository...',
+					items: [
+						...(allowRepositoryUrl
+							? [
+									{
+										label: 'Clone from URL',
+										description: 'https://gitlab.com/example/project.git',
+										cloneUrl: 'https://gitlab.com/example/project.git'
+									}
+								]
+							: []),
+						{ label: 'microsoft/vscode', repository: 'microsoft/vscode' }
+					],
+					selection: allowRepositoryUrl ? { cloneUrl: 'https://gitlab.com/example/project.git' } : undefined
+				}
+			);
 		});
 	}
 
 	test('preserves supported Git clone URL formats', async () => {
 		const selections = [];
-		for (const url of ['HTTPS://GITHUB.COM/microsoft/vscode.git', 'ssh://git@gitlab.com/example/project.git', 'git://github.com/microsoft/vscode.git', 'git@gitlab.com:example/project.git']) {
+		for (const url of [
+			'HTTPS://GITHUB.COM/microsoft/vscode.git',
+			'ssh://git@gitlab.com/example/project.git',
+			'git://github.com/microsoft/vscode.git',
+			'git@gitlab.com:example/project.git'
+		]) {
 			const { picker, quickPicks } = createPicker();
 			const result = picker.pickRepository(async () => [], { allowRepositoryUrl: true });
 			await clock.tickAsync(0);
@@ -194,7 +225,7 @@ suite('RepositoryPicker', () => {
 			{ cloneUrl: 'HTTPS://GITHUB.COM/microsoft/vscode.git' },
 			{ cloneUrl: 'ssh://git@gitlab.com/example/project.git' },
 			{ cloneUrl: 'git://github.com/microsoft/vscode.git' },
-			{ cloneUrl: 'git@gitlab.com:example/project.git' },
+			{ cloneUrl: 'git@gitlab.com:example/project.git' }
 		]);
 	});
 
@@ -215,17 +246,20 @@ suite('RepositoryPicker', () => {
 		await clock.tickAsync(1);
 		quickPick.acceptItem();
 
-		assert.deepStrictEqual({ beforeSearch, queries, selection: await result }, {
-			beforeSearch: [''],
-			queries: ['', 'vscode'],
-			selection: { repository: 'microsoft/vscode' },
-		});
+		assert.deepStrictEqual(
+			{ beforeSearch, queries, selection: await result },
+			{
+				beforeSearch: [''],
+				queries: ['', 'vscode'],
+				selection: { repository: 'microsoft/vscode' }
+			}
+		);
 	});
 
 	test('ignores stale results and selections after the search changes', async () => {
 		const { picker, quickPicks } = createPicker();
 		const pending = new DeferredPromise<readonly string[]>();
-		const result = picker.pickRepository(async query => query === 'old' ? pending.p : [`owner/${query || 'initial'}`]);
+		const result = picker.pickRepository(async query => (query === 'old' ? pending.p : [`owner/${query || 'initial'}`]));
 		await clock.tickAsync(0);
 		const quickPick = quickPicks[0];
 		const initialItem = quickPick.items[0];
@@ -240,10 +274,13 @@ suite('RepositoryPicker', () => {
 		const items = quickPick.items;
 		quickPick.acceptItem();
 
-		assert.deepStrictEqual({ items, selection: await result }, {
-			items: [{ label: 'owner/new', repository: 'owner/new' }],
-			selection: { repository: 'owner/new' },
-		});
+		assert.deepStrictEqual(
+			{ items, selection: await result },
+			{
+				items: [{ label: 'owner/new', repository: 'owner/new' }],
+				selection: { repository: 'owner/new' }
+			}
+		);
 	});
 
 	test('Escape can cancel while the initial repositories are still loading', async () => {
@@ -259,17 +296,20 @@ suite('RepositoryPicker', () => {
 		await pending.complete(['owner/late']);
 		await clock.tickAsync(0);
 
-		assert.deepStrictEqual({
-			selection,
-			cancelled: tokens.map(token => token.isCancellationRequested),
-			disposed: quickPicks[0].disposed,
-			items: quickPicks[0].items,
-		}, {
-			selection: undefined,
-			cancelled: [true],
-			disposed: true,
-			items: [],
-		});
+		assert.deepStrictEqual(
+			{
+				selection,
+				cancelled: tokens.map(token => token.isCancellationRequested),
+				disposed: quickPicks[0].disposed,
+				items: quickPicks[0].items
+			},
+			{
+				selection: undefined,
+				cancelled: [true],
+				disposed: true,
+				items: []
+			}
+		);
 	});
 
 	test('external cancellation closes the picker and cancels its request', async () => {
@@ -279,10 +319,13 @@ suite('RepositoryPicker', () => {
 		const result = picker.pickRepository(() => pending.p, undefined, source.token);
 		source.cancel();
 
-		assert.deepStrictEqual({ selection: await result, disposed: quickPicks[0].disposed }, {
-			selection: undefined,
-			disposed: true,
-		});
+		assert.deepStrictEqual(
+			{ selection: await result, disposed: quickPicks[0].disposed },
+			{
+				selection: undefined,
+				disposed: true
+			}
+		);
 	});
 
 	test('disposal cancels a scheduled search', async () => {
@@ -297,11 +340,14 @@ suite('RepositoryPicker', () => {
 		picker.dispose();
 		await clock.tickAsync(300);
 
-		assert.deepStrictEqual({ queries, selection: await result, disposed: quickPicks[0].disposed }, {
-			queries: [''],
-			selection: undefined,
-			disposed: true,
-		});
+		assert.deepStrictEqual(
+			{ queries, selection: await result, disposed: quickPicks[0].disposed },
+			{
+				queries: [''],
+				selection: undefined,
+				disposed: true
+			}
+		);
 	});
 
 	test('a second invocation disposes the previous picker', async () => {
@@ -312,13 +358,16 @@ suite('RepositoryPicker', () => {
 		await clock.tickAsync(0);
 		quickPicks[1].acceptItem();
 
-		assert.deepStrictEqual({
-			selections: [await first, await second],
-			disposed: quickPicks.map(pick => pick.disposed),
-		}, {
-			selections: [undefined, { repository: 'owner/second' }],
-			disposed: [true, true],
-		});
+		assert.deepStrictEqual(
+			{
+				selections: [await first, await second],
+				disposed: quickPicks.map(pick => pick.disposed)
+			},
+			{
+				selections: [undefined, { repository: 'owner/second' }],
+				disposed: [true, true]
+			}
+		);
 	});
 
 	test('surfaces search errors and clears them when the user searches again', async () => {
@@ -336,14 +385,21 @@ suite('RepositoryPicker', () => {
 		await clock.tickAsync(300);
 		quickPick.acceptItem();
 
-		assert.deepStrictEqual({
-			failure,
-			message: quickPick.validationMessage,
-			selection: await result,
-		}, {
-			failure: { message: 'Could not load repositories. Check your GitHub sign-in and connection, then try searching again.', severity: Severity.Error, busy: false },
-			message: undefined,
-			selection: { repository: 'owner/recovered' },
-		});
+		assert.deepStrictEqual(
+			{
+				failure,
+				message: quickPick.validationMessage,
+				selection: await result
+			},
+			{
+				failure: {
+					message: 'Could not load repositories. Check your GitHub sign-in and connection, then try searching again.',
+					severity: Severity.Error,
+					busy: false
+				},
+				message: undefined,
+				selection: { repository: 'owner/recovered' }
+			}
+		);
 	});
 });

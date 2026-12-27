@@ -22,10 +22,12 @@ export interface IChatOnboardingEligibility {
 
 function isCopilotHarnessChatView(widget: IChatWidget): boolean {
 	const sessionResource = widget.viewModel?.sessionResource;
-	return widget.visible
-		&& isIChatViewViewContext(widget.viewContext)
-		&& !!sessionResource
-		&& getChatSessionType(sessionResource) === SessionType.AgentHostCopilot;
+	return (
+		widget.visible &&
+		isIChatViewViewContext(widget.viewContext) &&
+		!!sessionResource &&
+		getChatSessionType(sessionResource) === SessionType.AgentHostCopilot
+	);
 }
 
 /**
@@ -34,36 +36,38 @@ function isCopilotHarnessChatView(widget: IChatWidget): boolean {
  * `bypassNewUserCheck` lifts the message requirement, for `onboarding.developerMode`.
  */
 export class ChatOnboardingEligibility extends Disposable implements IChatOnboardingEligibility {
-
 	readonly eligibleChat: IObservable<IChatWidget | undefined>;
 
 	constructor(
 		bypassNewUserCheck: IObservable<boolean>,
 		@IChatService chatService: IChatService,
 		@IChatWidgetService chatWidgetService: IChatWidgetService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
 		super();
 
 		const isNewUser = observableValue(this, new EditorChatUsage(storageService).getTelemetry().editorMessages === 0);
 		this._register(chatService.onDidAcceptRequest(() => isNewUser.set(false, undefined)));
 
-		const widgetsChanged = observableSignalFromEvent(this, Event.any<unknown>(chatWidgetService.onDidAddWidget, chatWidgetService.onDidRemoveWidget, chatWidgetService.onDidChangeWidgetVisibility));
+		const widgetsChanged = observableSignalFromEvent(
+			this,
+			Event.any<unknown>(chatWidgetService.onDidAddWidget, chatWidgetService.onDidRemoveWidget, chatWidgetService.onDidChangeWidgetVisibility)
+		);
 		// A widget can switch sessions, for example to or from the Copilot harness.
 		const sessionsChanged = observableSignal(this);
-		this._register(autorun(reader => {
-			widgetsChanged.read(reader);
-			for (const widget of chatWidgetService.getAllWidgets()) {
-				reader.store.add(widget.onDidChangeViewModel(() => sessionsChanged.trigger(undefined)));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				widgetsChanged.read(reader);
+				for (const widget of chatWidgetService.getAllWidgets()) {
+					reader.store.add(widget.onDidChangeViewModel(() => sessionsChanged.trigger(undefined)));
+				}
+			})
+		);
 		const copilotHarnessChat = derived(this, reader => {
 			widgetsChanged.read(reader);
 			sessionsChanged.read(reader);
 			return chatWidgetService.getWidgetsByLocations(ChatAgentLocation.Chat).find(isCopilotHarnessChatView);
 		});
-		this.eligibleChat = derived(this, reader => isNewUser.read(reader) || bypassNewUserCheck.read(reader)
-			? copilotHarnessChat.read(reader)
-			: undefined);
+		this.eligibleChat = derived(this, reader => (isNewUser.read(reader) || bypassNewUserCheck.read(reader) ? copilotHarnessChat.read(reader) : undefined));
 	}
 }

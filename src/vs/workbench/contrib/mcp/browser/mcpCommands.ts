@@ -58,7 +58,11 @@ import { IChatWidgetService } from '../../chat/browser/chat.js';
 import { IChatViewHostService } from '../../chat/browser/chatViewHost.js';
 import { getMcpServerDisplayLabel, IAgentHostCustomizationService } from '../../chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 import { setAgentHostPluginEnablement } from '../../chat/browser/agentPluginActions.js';
-import { AICustomizationManagementCommands, AICustomizationManagementSection, IAICustomizationWorkspaceService } from '../../chat/common/aiCustomizationWorkspaceService.js';
+import {
+	AICustomizationManagementCommands,
+	AICustomizationManagementSection,
+	IAICustomizationWorkspaceService
+} from '../../chat/common/aiCustomizationWorkspaceService.js';
 import { IAgentPluginService } from '../../chat/common/plugins/agentPluginService.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { IChatElicitationRequest, IChatToolInvocation } from '../../chat/common/chatService/chatService.js';
@@ -73,7 +77,24 @@ import { mcpWorkspaceRootConfig } from '../common/mcpConfiguration.js';
 import { McpContextKeys } from '../common/mcpContextKeys.js';
 import { IMcpCopilotGlobalConfigurationService } from '../common/mcpCopilotGlobalConfigurationService.js';
 import { IMcpRegistry } from '../common/mcpRegistryTypes.js';
-import { HasInstalledMcpServersContext, IMcpSamplingService, IMcpServer, IMcpServerStartOpts, IMcpService, IMcpWorkbenchService, InstalledMcpServersViewId, LazyCollectionState, McpCapability, McpCollectionDefinition, McpConnectionState, McpDefinitionReference, mcpOAuthClientSecretStorageKey, mcpPromptPrefix, McpServerCacheState, McpStartServerInteraction } from '../common/mcpTypes.js';
+import {
+	HasInstalledMcpServersContext,
+	IMcpSamplingService,
+	IMcpServer,
+	IMcpServerStartOpts,
+	IMcpService,
+	IMcpWorkbenchService,
+	InstalledMcpServersViewId,
+	LazyCollectionState,
+	McpCapability,
+	McpCollectionDefinition,
+	McpConnectionState,
+	McpDefinitionReference,
+	mcpOAuthClientSecretStorageKey,
+	mcpPromptPrefix,
+	McpServerCacheState,
+	McpStartServerInteraction
+} from '../common/mcpTypes.js';
 import { startServerAndWaitForLiveTools } from '../common/mcpTypesUtils.js';
 import { McpAddConfigurationCommand, McpInstallFromManifestCommand } from './mcpCommandsAddConfiguration.js';
 import { McpConfigurationDestination } from './mcpConfigurationDestination.js';
@@ -84,7 +105,7 @@ import { openPanelChatAndGetWidget } from './openPanelChatAndGetWidget.js';
 // acroynms do not get localized
 const category: ILocalizedString = {
 	original: 'MCP',
-	value: 'MCP',
+	value: 'MCP'
 };
 
 export class ListMcpServerCommand extends Action2 {
@@ -96,20 +117,22 @@ export class ListMcpServerCommand extends Action2 {
 			category,
 			f1: true,
 			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-			menu: [{
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.or(
-						ContextKeyExpr.and(ContextKeyExpr.equals(`config.${mcpAutoStartConfig}`, McpAutoStartValue.Never), McpContextKeys.hasUnknownTools),
-						McpContextKeys.hasServersWithErrors,
+			menu: [
+				{
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.or(
+							ContextKeyExpr.and(ContextKeyExpr.equals(`config.${mcpAutoStartConfig}`, McpAutoStartValue.Never), McpContextKeys.hasUnknownTools),
+							McpContextKeys.hasServersWithErrors
+						),
+						ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
+						ChatContextKeys.lockedToCodingAgent.negate(),
+						ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
 					),
-					ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-					ChatContextKeys.lockedToCodingAgent.negate(),
-					ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-				),
-				id: MenuId.ChatInput,
-				group: 'navigation',
-				order: 101,
-			}],
+					id: MenuId.ChatInput,
+					group: 'navigation',
+					order: 101
+				}
+			]
 		});
 	}
 
@@ -121,7 +144,7 @@ export class ListMcpServerCommand extends Action2 {
 			commandService: accessor.get(ICommandService),
 			quickInput: accessor.get(IQuickInputService),
 			notificationService: accessor.get(INotificationService),
-			logService: accessor.get(ILogService),
+			logService: accessor.get(ILogService)
 		};
 		return this._runWithMode(services, undefined);
 	}
@@ -158,50 +181,69 @@ export class ListMcpServerCommand extends Action2 {
 
 		store.add(pick);
 
-		store.add(autorun(reader => {
-			const servers = groupBy(mcpService.servers.read(reader).slice().sort((a, b) => a.collection.order - b.collection.order), s => s.collection.id);
-			const firstRun = pick.items.length === 0;
-			const previousActiveId = pick.activeItems[0]?.id;
+		store.add(
+			autorun(reader => {
+				const servers = groupBy(
+					mcpService.servers
+						.read(reader)
+						.slice()
+						.sort((a, b) => a.collection.order - b.collection.order),
+					s => s.collection.id
+				);
+				const firstRun = pick.items.length === 0;
+				const previousActiveId = pick.activeItems[0]?.id;
 
-			pick.items = [
-				{ id: '$add', label: localize('mcp.addServer', 'Add Server'), description: localize('mcp.addServer.description', 'Add a new server configuration'), alwaysShow: true, iconClass: ThemeIcon.asClassName(Codicon.add) },
-				...Object.values(servers).filter(s => s!.length).flatMap((servers): (ItemType | IQuickPickSeparator)[] => [
-					{ type: 'separator', label: servers![0].collection.label, id: servers![0].collection.id },
-					...servers!.map(server => {
-						const disabled = isContributionDisabled(server.enablement.read(reader));
-						return {
-							id: server.definition.id,
-							label: server.definition.label,
-							description: disabled
-								? localize('mcp.disabled', 'Disabled')
-								: McpConnectionState.toString(server.connectionState.read(reader)),
-						};
-					}),
-				]),
-			];
+				pick.items = [
+					{
+						id: '$add',
+						label: localize('mcp.addServer', 'Add Server'),
+						description: localize('mcp.addServer.description', 'Add a new server configuration'),
+						alwaysShow: true,
+						iconClass: ThemeIcon.asClassName(Codicon.add)
+					},
+					...Object.values(servers)
+						.filter(s => s!.length)
+						.flatMap((servers): (ItemType | IQuickPickSeparator)[] => [
+							{ type: 'separator', label: servers![0].collection.label, id: servers![0].collection.id },
+							...servers!.map(server => {
+								const disabled = isContributionDisabled(server.enablement.read(reader));
+								return {
+									id: server.definition.id,
+									label: server.definition.label,
+									description: disabled
+										? localize('mcp.disabled', 'Disabled')
+										: McpConnectionState.toString(server.connectionState.read(reader))
+								};
+							})
+						])
+				];
 
-			// Preserve the previously selected item if it still exists, otherwise select the first server on first run
-			if (previousActiveId) {
-				const previousItem = pick.items.find((item): item is ItemType => !('type' in item) && item.id === previousActiveId);
-				if (previousItem) {
-					pick.activeItems = [previousItem];
-					return;
+				// Preserve the previously selected item if it still exists, otherwise select the first server on first run
+				if (previousActiveId) {
+					const previousItem = pick.items.find((item): item is ItemType => !('type' in item) && item.id === previousActiveId);
+					if (previousItem) {
+						pick.activeItems = [previousItem];
+						return;
+					}
 				}
-			}
 
-			if (firstRun && pick.items.length > 3) {
-				pick.activeItems = pick.items.slice(2, 3) as ItemType[]; // select the first server by default
-			}
-		}));
-
+				if (firstRun && pick.items.length > 3) {
+					pick.activeItems = pick.items.slice(2, 3) as ItemType[]; // select the first server by default
+				}
+			})
+		);
 
 		const picked = await new Promise<ItemType | undefined>(resolve => {
-			store.add(pick.onDidAccept(() => {
-				resolve(pick.activeItems[0]);
-			}));
-			store.add(pick.onDidHide(() => {
-				resolve(undefined);
-			}));
+			store.add(
+				pick.onDidAccept(() => {
+					resolve(pick.activeItems[0]);
+				})
+			);
+			store.add(
+				pick.onDidHide(() => {
+					resolve(undefined);
+				})
+			);
 			pick.show();
 		});
 
@@ -234,27 +276,29 @@ export class ListMcpServerCommand extends Action2 {
 			const servers = agentHostCustomizations.getMcpServers(agentHostSession);
 
 			pick.items = [
-				...(servers.length === 0 ? [{
-					id: '$empty',
-					label: localize('mcp.agentHost.noServers', 'No MCP servers'),
-					description: localize('mcp.agentHost.noServers.description', 'This session does not expose any MCP servers'),
-					alwaysShow: true,
-				} satisfies ItemType] : servers.map((server): ItemType => ({
-					id: server.id,
-					server,
-					label: getMcpServerDisplayLabel(server),
-					description: server.enabled
-						? mcpServerStatusToLabel(server.status)
-						: localize('mcp.disabled', 'Disabled'),
-					buttons: getAgentHostMcpServerButtons(server),
-				}))),
+				...(servers.length === 0
+					? [
+							{
+								id: '$empty',
+								label: localize('mcp.agentHost.noServers', 'No MCP servers'),
+								description: localize('mcp.agentHost.noServers.description', 'This session does not expose any MCP servers'),
+								alwaysShow: true
+							} satisfies ItemType
+						]
+					: servers.map((server): ItemType => ({
+							id: server.id,
+							server,
+							label: getMcpServerDisplayLabel(server),
+							description: server.enabled ? mcpServerStatusToLabel(server.status) : localize('mcp.disabled', 'Disabled'),
+							buttons: getAgentHostMcpServerButtons(server)
+						}))),
 				{ type: 'separator' } satisfies IQuickPickSeparator,
 				{
 					id: BACK_ID,
 					label: localize('mcp.agentHost.showLocal', 'Show locally configured servers...'),
 					iconClass: ThemeIcon.asClassName(Codicon.arrowLeft),
-					alwaysShow: true,
-				} satisfies ItemType,
+					alwaysShow: true
+				} satisfies ItemType
 			];
 
 			// Preserve the previously selected item if it still exists, otherwise select the first server on first run
@@ -273,27 +317,33 @@ export class ListMcpServerCommand extends Action2 {
 
 		refresh();
 		store.add(agentHostCustomizations.onDidChangeCustomizations(() => refresh()));
-		store.add(pick.onDidTriggerItemButton(async event => {
-			if (!isAgentHostMcpServerButton(event.button) || !event.item.server) {
-				return;
-			}
+		store.add(
+			pick.onDidTriggerItemButton(async event => {
+				if (!isAgentHostMcpServerButton(event.button) || !event.item.server) {
+					return;
+				}
 
-			pick.busy = true;
-			try {
-				await runAgentHostMcpServerLifecycleAction(event.item.server, event.button.action, services);
-				refresh();
-			} finally {
-				pick.busy = false;
-			}
-		}));
+				pick.busy = true;
+				try {
+					await runAgentHostMcpServerLifecycleAction(event.item.server, event.button.action, services);
+					refresh();
+				} finally {
+					pick.busy = false;
+				}
+			})
+		);
 
 		const picked = await new Promise<ItemType | undefined>(resolve => {
-			store.add(pick.onDidAccept(() => {
-				resolve(pick.activeItems[0]);
-			}));
-			store.add(pick.onDidHide(() => {
-				resolve(undefined);
-			}));
+			store.add(
+				pick.onDidAccept(() => {
+					resolve(pick.activeItems[0]);
+				})
+			);
+			store.add(
+				pick.onDidHide(() => {
+					resolve(undefined);
+				})
+			);
 			pick.show();
 		});
 
@@ -336,13 +386,13 @@ function isAgentHostMcpServerButton(button: IQuickInputButton): button is IAgent
 const startAgentHostMcpServerButton: IAgentHostMcpServerButton = {
 	iconClass: ThemeIcon.asClassName(Codicon.play),
 	tooltip: localize('mcp.start', 'Start Server'),
-	action: 'start',
+	action: 'start'
 };
 
 const stopAgentHostMcpServerButton: IAgentHostMcpServerButton = {
 	iconClass: ThemeIcon.asClassName(Codicon.debugStop),
 	tooltip: localize('mcp.stop', 'Stop Server'),
-	action: 'stop',
+	action: 'stop'
 };
 
 function getAgentHostMcpServerButtons(server: IAgentHostMcpServer): IAgentHostMcpServerButton[] {
@@ -360,14 +410,17 @@ function canStartAgentHostMcpServer(server: IAgentHostMcpServer): boolean {
 }
 
 function canStopAgentHostMcpServer(server: IAgentHostMcpServer): boolean {
-	return server.enabled && (
-		server.status === McpServerStatus.Starting
-		|| server.status === McpServerStatus.Ready
-		|| server.status === McpServerStatus.AuthRequired
+	return (
+		server.enabled &&
+		(server.status === McpServerStatus.Starting || server.status === McpServerStatus.Ready || server.status === McpServerStatus.AuthRequired)
 	);
 }
 
-async function runAgentHostMcpServerLifecycleAction(server: IAgentHostMcpServer, action: AgentHostMcpServerLifecycleAction, services: Pick<IListMcpServerServices, 'notificationService' | 'logService'>): Promise<void> {
+async function runAgentHostMcpServerLifecycleAction(
+	server: IAgentHostMcpServer,
+	action: AgentHostMcpServerLifecycleAction,
+	services: Pick<IListMcpServerServices, 'notificationService' | 'logService'>
+): Promise<void> {
 	try {
 		if (action === 'start' && canStartAgentHostMcpServer(server)) {
 			await server.start();
@@ -378,9 +431,11 @@ async function runAgentHostMcpServerLifecycleAction(server: IAgentHostMcpServer,
 		services.logService.error(`Failed to ${action} MCP server '${server.name}'`, error);
 		const message = error instanceof Error ? error.message : String(error);
 		const label = getMcpServerDisplayLabel(server);
-		services.notificationService.error(action === 'start'
-			? localize('mcp.agentHost.startError', "Failed to start MCP server '{0}': {1}", label, message)
-			: localize('mcp.agentHost.stopError', "Failed to stop MCP server '{0}': {1}", label, message));
+		services.notificationService.error(
+			action === 'start'
+				? localize('mcp.agentHost.startError', "Failed to start MCP server '{0}': {1}", label, message)
+				: localize('mcp.agentHost.stopError', "Failed to stop MCP server '{0}': {1}", label, message)
+		);
 	}
 }
 
@@ -407,25 +462,33 @@ interface AgentHostEnablementItemType extends IQuickPickItem {
 	action: AgentHostMcpServerEnablementAction;
 }
 
-function getAgentHostMcpServerEnablementItems(server: IAgentHostMcpServer, hasWorkspace: boolean, scopes: readonly ('global' | 'workspace' | 'session')[] = ['global', 'workspace', 'session']): AgentHostEnablementItemType[] {
+function getAgentHostMcpServerEnablementItems(
+	server: IAgentHostMcpServer,
+	hasWorkspace: boolean,
+	scopes: readonly ('global' | 'workspace' | 'session')[] = ['global', 'workspace', 'session']
+): AgentHostEnablementItemType[] {
 	const enablement = getCustomizationScopeEnablement(server);
 	const items: AgentHostEnablementItemType[] = [];
 	if (scopes.includes('global')) {
 		items.push({
 			label: enablement.global ? localize('mcp.agentHost.disable', 'Disable') : localize('mcp.agentHost.enable', 'Enable'),
-			action: enablement.global ? 'disableProfile' : 'enableProfile',
+			action: enablement.global ? 'disableProfile' : 'enableProfile'
 		});
 	}
 	if (scopes.includes('workspace') && hasWorkspace) {
 		items.push({
-			label: enablement.workspace ? localize('mcp.agentHost.disableWorkspace', 'Disable (Workspace)') : localize('mcp.agentHost.enableWorkspace', 'Enable (Workspace)'),
-			action: enablement.workspace ? 'disableWorkspace' : 'enableWorkspace',
+			label: enablement.workspace
+				? localize('mcp.agentHost.disableWorkspace', 'Disable (Workspace)')
+				: localize('mcp.agentHost.enableWorkspace', 'Enable (Workspace)'),
+			action: enablement.workspace ? 'disableWorkspace' : 'enableWorkspace'
 		});
 	}
 	if (scopes.includes('session')) {
 		items.push({
-			label: enablement.session ? localize('mcp.agentHost.disableSession', 'Disable (Session)') : localize('mcp.agentHost.enableSession', 'Enable (Session)'),
-			action: enablement.session ? 'disableSession' : 'enableSession',
+			label: enablement.session
+				? localize('mcp.agentHost.disableSession', 'Disable (Session)')
+				: localize('mcp.agentHost.enableSession', 'Enable (Session)'),
+			action: enablement.session ? 'disableSession' : 'enableSession'
 		});
 	}
 	return items;
@@ -476,9 +539,9 @@ export class McpAuthenticateAgentHostServerCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.AuthenticateAgentHostServer,
-			title: localize2('mcp.authenticateAgentHostServer', "Sign In to MCP Server"),
+			title: localize2('mcp.authenticateAgentHostServer', 'Sign In to MCP Server'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -493,7 +556,7 @@ export class McpAgentHostServerOptionsCommand extends Action2 {
 			id: McpCommandIds.AgentHostServerOptions,
 			title: localize2('mcp.agentHostOptions', 'Agent Host Server Options'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -511,22 +574,22 @@ export class McpAgentHostServerOptionsCommand extends Action2 {
 			return;
 		}
 
-		type ItemType = { action: 'showOutput' | 'authenticate' | 'enablePlugin' | AgentHostMcpServerLifecycleAction | AgentHostMcpServerEnablementAction } & IQuickPickItem;
+		type ItemType = {
+			action: 'showOutput' | 'authenticate' | 'enablePlugin' | AgentHostMcpServerLifecycleAction | AgentHostMcpServerEnablementAction;
+		} & IQuickPickItem;
 
-		const items: (ItemType | IQuickPickSeparator)[] = [
-			{ type: 'separator', label: localize('mcp.actions.status', 'Status') },
-		];
+		const items: (ItemType | IQuickPickSeparator)[] = [{ type: 'separator', label: localize('mcp.actions.status', 'Status') }];
 		if (canStartAgentHostMcpServer(server)) {
 			items.push({
 				label: localize('mcp.start', 'Start Server'),
 				description: mcpServerStatusToLabel(server.status),
-				action: 'start',
+				action: 'start'
 			});
 		} else if (canStopAgentHostMcpServer(server)) {
 			items.push({
 				label: localize('mcp.stop', 'Stop Server'),
 				description: mcpServerStatusToLabel(server.status),
-				action: 'stop',
+				action: 'stop'
 			});
 		}
 
@@ -537,17 +600,20 @@ export class McpAgentHostServerOptionsCommand extends Action2 {
 		items.push({ type: 'separator', label: localize('mcp.actions.enablement', 'Enablement') });
 		if (pluginDisabled) {
 			items.push({
-				label: localize('mcp.agentHost.enablePlugin', "Enable Plugin"),
-				action: 'enablePlugin',
+				label: localize('mcp.agentHost.enablePlugin', 'Enable Plugin'),
+				action: 'enablePlugin'
 			});
 		} else {
 			items.push(
 				...(localServer
 					? [
-						...getLocalMcpServerEnablementItems(durableProfileDisabled, isEmptyWorkbench, false),
-						...getAgentHostMcpServerEnablementItems(server, agentHostCustomizations.getWorkingDirectories(agentHostSession).length > 0, ['workspace', 'session']),
-					]
-					: getAgentHostMcpServerEnablementItems(server, agentHostCustomizations.getWorkingDirectories(agentHostSession).length > 0)),
+							...getLocalMcpServerEnablementItems(durableProfileDisabled, isEmptyWorkbench, false),
+							...getAgentHostMcpServerEnablementItems(server, agentHostCustomizations.getWorkingDirectories(agentHostSession).length > 0, [
+								'workspace',
+								'session'
+							])
+						]
+					: getAgentHostMcpServerEnablementItems(server, agentHostCustomizations.getWorkingDirectories(agentHostSession).length > 0))
 			);
 		}
 
@@ -555,18 +621,18 @@ export class McpAgentHostServerOptionsCommand extends Action2 {
 			items.push({
 				label: localize('mcp.agentHost.authenticate', 'Authenticate'),
 				description: server.state.resource.resource,
-				action: 'authenticate',
+				action: 'authenticate'
 			});
 		}
 
 		// Every agent-host MCP server has a per-server diagnostics channel.
 		items.push({
 			label: localize('mcp.showOutput', 'Show Output'),
-			action: 'showOutput',
+			action: 'showOutput'
 		});
 
 		const picked = await quickInputService.pick(items, {
-			placeHolder: getMcpServerDisplayLabel(server),
+			placeHolder: getMcpServerDisplayLabel(server)
 		});
 
 		if (!picked || !hasKey(picked, { action: true })) {
@@ -605,11 +671,12 @@ export class McpAgentHostServerOptionsCommand extends Action2 {
 			return;
 		}
 
-		const scope = picked.action === 'enableProfile' || picked.action === 'disableProfile'
-			? CustomizationEnablementKind.Global
-			: picked.action === 'enableWorkspace' || picked.action === 'disableWorkspace'
-				? CustomizationEnablementKind.Workspace
-				: CustomizationEnablementKind.Session;
+		const scope =
+			picked.action === 'enableProfile' || picked.action === 'disableProfile'
+				? CustomizationEnablementKind.Global
+				: picked.action === 'enableWorkspace' || picked.action === 'disableWorkspace'
+					? CustomizationEnablementKind.Workspace
+					: CustomizationEnablementKind.Session;
 		const enabled = picked.action === 'enableProfile' || picked.action === 'enableWorkspace' || picked.action === 'enableSession';
 		agentHostCustomizations.setCustomizationEnablement(agentHostSession, server.id, server.enablement, scope, enabled);
 	}
@@ -632,17 +699,19 @@ export class McpConfirmationServerOptionsCommand extends Action2 {
 			category,
 			icon: Codicon.settingsGear,
 			f1: false,
-			menu: [{
-				id: MenuId.ChatConfirmationMenu,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.equals('chatConfirmationPartSource', 'mcp'),
-					ContextKeyExpr.or(
-						ContextKeyExpr.equals('chatConfirmationPartType', 'chatToolConfirmation'),
-						ContextKeyExpr.equals('chatConfirmationPartType', 'elicitation'),
+			menu: [
+				{
+					id: MenuId.ChatConfirmationMenu,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('chatConfirmationPartSource', 'mcp'),
+						ContextKeyExpr.or(
+							ContextKeyExpr.equals('chatConfirmationPartType', 'chatToolConfirmation'),
+							ContextKeyExpr.equals('chatConfirmationPartType', 'elicitation')
+						)
 					),
-				),
-				group: 'navigation'
-			}],
+					group: 'navigation'
+				}
+			]
 		});
 	}
 
@@ -669,7 +738,7 @@ export class McpServerOptionsCommand extends Action2 {
 			id: McpCommandIds.ServerOptions,
 			title: localize2('mcp.options', 'Server Options'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -724,7 +793,7 @@ export class McpServerOptionsCommand extends Action2 {
 		if (configTarget) {
 			items.push({
 				label: localize('mcp.config', 'Show Configuration'),
-				action: 'config',
+				action: 'config'
 			});
 		}
 
@@ -739,29 +808,28 @@ export class McpServerOptionsCommand extends Action2 {
 				label: localize('mcp.configAccess', 'Configure Model Access'),
 				description: localize('mcp.showOutput.description', 'Set the models the server can use via MCP sampling'),
 				action: 'configSampling'
-			},
+			}
 		);
-
 
 		if (samplingService.hasLogs(server)) {
 			items.push({
 				label: localize('mcp.samplingLog', 'Show Sampling Requests'),
 				description: localize('mcp.samplingLog.description', 'Show the sampling requests for this server'),
-				action: 'samplingLog',
+				action: 'samplingLog'
 			});
 		}
 
 		const capabilities = server.capabilities.get();
-		if (capabilities === undefined || (capabilities & McpCapability.Resources)) {
+		if (capabilities === undefined || capabilities & McpCapability.Resources) {
 			items.push({ type: 'separator', label: localize('mcp.actions.resources', 'Resources') });
 			items.push({
 				label: localize('mcp.resources', 'Browse Resources'),
-				action: 'resources',
+				action: 'resources'
 			});
 		}
 
 		const pick = await quickInputService.pick(items, {
-			placeHolder: localize('mcp.selectAction', 'Select action for \'{0}\'', server.definition.label),
+			placeHolder: localize('mcp.selectAction', "Select action for '{0}'", server.definition.label)
 		});
 
 		if (!pick) {
@@ -808,7 +876,7 @@ export class McpServerOptionsCommand extends Action2 {
 				editorService.openEditor({
 					resource: undefined,
 					contents: samplingService.getLogText(server),
-					label: localize('mcp.samplingLog.title', 'MCP Sampling: {0}', server.definition.label),
+					label: localize('mcp.samplingLog.title', 'MCP Sampling: {0}', server.definition.label)
 				});
 				break;
 			default:
@@ -816,14 +884,10 @@ export class McpServerOptionsCommand extends Action2 {
 		}
 	}
 
-	private _getAuthActions(
-		authenticationQueryService: IAuthenticationQueryService,
-		serverId: string
-	): AuthActionItem[] {
+	private _getAuthActions(authenticationQueryService: IAuthenticationQueryService, serverId: string): AuthActionItem[] {
 		const result: AuthActionItem[] = [];
 		// Really, this should only ever have one entry.
 		for (const [providerId, accountName] of authenticationQueryService.mcpServer(serverId).getAllAccountPreferences()) {
-
 			const accountQuery = authenticationQueryService.provider(providerId).account(accountName);
 			if (!accountQuery.mcpServer(serverId).isAccessAllowed()) {
 				continue; // skip accounts that are not allowed
@@ -876,7 +940,7 @@ export class MCPServerActionRendering extends Disposable implements IWorkbenchCo
 		@IMcpService mcpService: IMcpService,
 		@IInstantiationService instaService: IInstantiationService,
 		@ICommandService commandService: ICommandService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 
@@ -887,7 +951,7 @@ export class MCPServerActionRendering extends Disposable implements IWorkbenchCo
 			None,
 			NewTools,
 			Error,
-			Refreshing,
+			Refreshing
 		}
 
 		type DisplayedStateT = {
@@ -907,7 +971,8 @@ export class MCPServerActionRendering extends Disposable implements IWorkbenchCo
 				switch (server.cacheState.read(reader)) {
 					case McpServerCacheState.Unknown:
 					case McpServerCacheState.Outdated:
-						thisState = server.connectionState.read(reader).state === McpConnectionState.Kind.Error ? DisplayedState.Error : DisplayedState.NewTools;
+						thisState =
+							server.connectionState.read(reader).state === McpConnectionState.Kind.Error ? DisplayedState.Error : DisplayedState.NewTools;
 						break;
 					case McpServerCacheState.RefreshingFromUnknown:
 						thisState = DisplayedState.Refreshing;
@@ -949,172 +1014,200 @@ export class MCPServerActionRendering extends Disposable implements IWorkbenchCo
 
 		const actionItemState = displayedState.map(s => s.state);
 
-		this._store.add(actionViewItemService.register(MenuId.ChatInput, McpCommandIds.ListServer, (action, options) => {
-			if (!(action instanceof MenuItemAction)) {
-				return undefined;
-			}
-
-			return instaService.createInstance(class extends MenuEntryActionViewItem {
-
-				override render(container: HTMLElement): void {
-
-					super.render(container);
-					container.classList.add('chat-mcp');
-					container.style.position = 'relative';
-
-					const stateIndicator = container.appendChild($('.chat-mcp-state-indicator'));
-					stateIndicator.style.display = 'none';
-
-					this._register(autorun(r => {
-						const displayed = displayedState.read(r);
-						const { state } = displayed;
-						this.updateTooltip();
-
-
-						stateIndicator.ariaLabel = this.getLabelForState(displayed);
-						stateIndicator.className = 'chat-mcp-state-indicator';
-						if (state === DisplayedState.NewTools) {
-							stateIndicator.style.display = 'block';
-							stateIndicator.classList.add('chat-mcp-state-new', ...ThemeIcon.asClassNameArray(Codicon.refreshCompact));
-						} else if (state === DisplayedState.Error) {
-							stateIndicator.style.display = 'block';
-							stateIndicator.classList.add('chat-mcp-state-error', ...ThemeIcon.asClassNameArray(Codicon.warningCompact));
-						} else if (state === DisplayedState.Refreshing) {
-							stateIndicator.style.display = 'block';
-							stateIndicator.classList.add('chat-mcp-state-refreshing', ...ThemeIcon.asClassNameArray(ThemeIcon.modify(Codicon.loadingCompact, 'spin')));
-						} else {
-							stateIndicator.style.display = 'none';
-						}
-					}));
-				}
-
-				override async onClick(e: MouseEvent): Promise<void> {
-					e.preventDefault();
-					e.stopPropagation();
-
-					const { state, servers } = displayedStateCurrent.get();
-					if (state === DisplayedState.NewTools) {
-						const interaction = new McpStartServerInteraction();
-						servers.filter(isServer).forEach(server => server.stop().then(() => server.start({ interaction })));
-						mcpService.activateCollections();
-					} else if (state === DisplayedState.Refreshing) {
-						findLast(servers, isServer)?.showOutput();
-					} else if (state === DisplayedState.Error) {
-						const server = findLast(servers, isServer);
-						if (server) {
-							await server.showOutput(true);
-							commandService.executeCommand(McpCommandIds.ServerOptions, server.definition.id);
-						}
-					} else {
-						commandService.executeCommand(McpCommandIds.ListServer);
-					}
-				}
-
-				protected override getTooltip(): string {
-					return this.getLabelForState() || super.getTooltip();
-				}
-
-				protected override getHoverContents({ state, servers } = displayedStateCurrent.get()): string | undefined | IManagedHoverTooltipHTMLElement {
-					const link = (s: IMcpServer) => createMarkdownCommandLink({
-						text: s.definition.label,
-						id: McpCommandIds.ServerOptions,
-						arguments: [s.definition.id],
-						tooltip: localize('mcp.server.options.tooltip', 'Show server options for {0}', s.definition.label),
-					});
-
-					const single = servers.length === 1;
-					const names = servers.map(s => isServer(s) ? link(s) : '`' + s.label + '`').map(l => single ? l : `- ${l}`).join('\n');
-					let markdown: MarkdownString;
-					if (state === DisplayedState.NewTools) {
-						markdown = new MarkdownString(single
-							? localize('mcp.newTools.md.single', "MCP server {0} has been updated and may have new tools available.", names)
-							: localize('mcp.newTools.md.multi', "MCP servers have been updated and may have new tools available:\n\n{0}", names)
-						);
-					} else if (state === DisplayedState.Error) {
-						markdown = new MarkdownString(single
-							? localize('mcp.err.md.single', "MCP server {0} was unable to start successfully.", names)
-							: localize('mcp.err.md.multi', "Multiple MCP servers were unable to start successfully:\n\n{0}", names)
-						);
-					} else {
-						return this.getLabelForState() || undefined;
+		this._store.add(
+			actionViewItemService.register(
+				MenuId.ChatInput,
+				McpCommandIds.ListServer,
+				(action, options) => {
+					if (!(action instanceof MenuItemAction)) {
+						return undefined;
 					}
 
-					return {
-						element: (token): HTMLElement => {
-							hoverIsOpen.set(true, undefined);
+					return instaService.createInstance(
+						class extends MenuEntryActionViewItem {
+							override render(container: HTMLElement): void {
+								super.render(container);
+								container.classList.add('chat-mcp');
+								container.style.position = 'relative';
 
-							const store = new DisposableStore();
-							store.add(toDisposable(() => hoverIsOpen.set(false, undefined)));
-							store.add(token.onCancellationRequested(() => {
-								store.dispose();
-							}));
+								const stateIndicator = container.appendChild($('.chat-mcp-state-indicator'));
+								stateIndicator.style.display = 'none';
 
-							// todo@connor4312/@benibenj: workaround for #257923
-							store.add(disposableWindowInterval(mainWindow, () => {
-								if (!container.isConnected) {
-									store.dispose();
+								this._register(
+									autorun(r => {
+										const displayed = displayedState.read(r);
+										const { state } = displayed;
+										this.updateTooltip();
+
+										stateIndicator.ariaLabel = this.getLabelForState(displayed);
+										stateIndicator.className = 'chat-mcp-state-indicator';
+										if (state === DisplayedState.NewTools) {
+											stateIndicator.style.display = 'block';
+											stateIndicator.classList.add('chat-mcp-state-new', ...ThemeIcon.asClassNameArray(Codicon.refreshCompact));
+										} else if (state === DisplayedState.Error) {
+											stateIndicator.style.display = 'block';
+											stateIndicator.classList.add('chat-mcp-state-error', ...ThemeIcon.asClassNameArray(Codicon.warningCompact));
+										} else if (state === DisplayedState.Refreshing) {
+											stateIndicator.style.display = 'block';
+											stateIndicator.classList.add(
+												'chat-mcp-state-refreshing',
+												...ThemeIcon.asClassNameArray(ThemeIcon.modify(Codicon.loadingCompact, 'spin'))
+											);
+										} else {
+											stateIndicator.style.display = 'none';
+										}
+									})
+								);
+							}
+
+							override async onClick(e: MouseEvent): Promise<void> {
+								e.preventDefault();
+								e.stopPropagation();
+
+								const { state, servers } = displayedStateCurrent.get();
+								if (state === DisplayedState.NewTools) {
+									const interaction = new McpStartServerInteraction();
+									servers.filter(isServer).forEach(server => server.stop().then(() => server.start({ interaction })));
+									mcpService.activateCollections();
+								} else if (state === DisplayedState.Refreshing) {
+									findLast(servers, isServer)?.showOutput();
+								} else if (state === DisplayedState.Error) {
+									const server = findLast(servers, isServer);
+									if (server) {
+										await server.showOutput(true);
+										commandService.executeCommand(McpCommandIds.ServerOptions, server.definition.id);
+									}
+								} else {
+									commandService.executeCommand(McpCommandIds.ListServer);
 								}
-							}, 2000));
+							}
 
-							const container = $('div.mcp-hover-contents');
+							protected override getTooltip(): string {
+								return this.getLabelForState() || super.getTooltip();
+							}
 
-							// Render markdown content
-							markdown.isTrusted = true;
-							const markdownResult = store.add(renderMarkdown(markdown));
-							container.appendChild(markdownResult.element);
+							protected override getHoverContents(
+								{ state, servers } = displayedStateCurrent.get()
+							): string | undefined | IManagedHoverTooltipHTMLElement {
+								const link = (s: IMcpServer) =>
+									createMarkdownCommandLink({
+										text: s.definition.label,
+										id: McpCommandIds.ServerOptions,
+										arguments: [s.definition.id],
+										tooltip: localize('mcp.server.options.tooltip', 'Show server options for {0}', s.definition.label)
+									});
 
-							// Add divider
-							const divider = $('hr.mcp-hover-divider');
-							container.appendChild(divider);
+								const single = servers.length === 1;
+								const names = servers
+									.map(s => (isServer(s) ? link(s) : '`' + s.label + '`'))
+									.map(l => (single ? l : `- ${l}`))
+									.join('\n');
+								let markdown: MarkdownString;
+								if (state === DisplayedState.NewTools) {
+									markdown = new MarkdownString(
+										single
+											? localize('mcp.newTools.md.single', 'MCP server {0} has been updated and may have new tools available.', names)
+											: localize('mcp.newTools.md.multi', 'MCP servers have been updated and may have new tools available:\n\n{0}', names)
+									);
+								} else if (state === DisplayedState.Error) {
+									markdown = new MarkdownString(
+										single
+											? localize('mcp.err.md.single', 'MCP server {0} was unable to start successfully.', names)
+											: localize('mcp.err.md.multi', 'Multiple MCP servers were unable to start successfully:\n\n{0}', names)
+									);
+								} else {
+									return this.getLabelForState() || undefined;
+								}
 
-							// Add checkbox for mcpAutoStartConfig setting
-							const checkboxContainer = $('div.mcp-hover-setting');
-							const settingLabelStr = localize('mcp.autoStart', "Automatically start MCP servers when sending a chat message");
+								return {
+									element: (token): HTMLElement => {
+										hoverIsOpen.set(true, undefined);
 
-							const checkbox = store.add(new Checkbox(
-								settingLabelStr,
-								config.get() !== McpAutoStartValue.Never,
-								{ ...defaultCheckboxStyles }
-							));
+										const store = new DisposableStore();
+										store.add(toDisposable(() => hoverIsOpen.set(false, undefined)));
+										store.add(
+											token.onCancellationRequested(() => {
+												store.dispose();
+											})
+										);
 
-							checkboxContainer.appendChild(checkbox.domNode);
+										// todo@connor4312/@benibenj: workaround for #257923
+										store.add(
+											disposableWindowInterval(
+												mainWindow,
+												() => {
+													if (!container.isConnected) {
+														store.dispose();
+													}
+												},
+												2000
+											)
+										);
 
-							// Add label next to checkbox
-							const settingLabel = $('span.mcp-hover-setting-label', undefined, settingLabelStr);
-							checkboxContainer.appendChild(settingLabel);
+										const container = $('div.mcp-hover-contents');
 
-							const onChange = () => {
-								const newValue = checkbox.checked ? McpAutoStartValue.NewAndOutdated : McpAutoStartValue.Never;
-								configurationService.updateValue(mcpAutoStartConfig, newValue);
-							};
+										// Render markdown content
+										markdown.isTrusted = true;
+										const markdownResult = store.add(renderMarkdown(markdown));
+										container.appendChild(markdownResult.element);
 
-							store.add(checkbox.onChange(onChange));
+										// Add divider
+										const divider = $('hr.mcp-hover-divider');
+										container.appendChild(divider);
 
-							store.add(addDisposableListener(settingLabel, EventType.CLICK, () => {
-								checkbox.checked = !checkbox.checked;
-								onChange();
-							}));
-							container.appendChild(checkboxContainer);
+										// Add checkbox for mcpAutoStartConfig setting
+										const checkboxContainer = $('div.mcp-hover-setting');
+										const settingLabelStr = localize('mcp.autoStart', 'Automatically start MCP servers when sending a chat message');
 
-							return container;
+										const checkbox = store.add(
+											new Checkbox(settingLabelStr, config.get() !== McpAutoStartValue.Never, { ...defaultCheckboxStyles })
+										);
+
+										checkboxContainer.appendChild(checkbox.domNode);
+
+										// Add label next to checkbox
+										const settingLabel = $('span.mcp-hover-setting-label', undefined, settingLabelStr);
+										checkboxContainer.appendChild(settingLabel);
+
+										const onChange = () => {
+											const newValue = checkbox.checked ? McpAutoStartValue.NewAndOutdated : McpAutoStartValue.Never;
+											configurationService.updateValue(mcpAutoStartConfig, newValue);
+										};
+
+										store.add(checkbox.onChange(onChange));
+
+										store.add(
+											addDisposableListener(settingLabel, EventType.CLICK, () => {
+												checkbox.checked = !checkbox.checked;
+												onChange();
+											})
+										);
+										container.appendChild(checkboxContainer);
+
+										return container;
+									}
+								};
+							}
+
+							private getLabelForState({ state, servers } = displayedStateCurrent.get()) {
+								if (state === DisplayedState.NewTools) {
+									return localize('mcp.newTools', 'New tools available ({0})', servers.length || 1);
+								} else if (state === DisplayedState.Error) {
+									return localize('mcp.toolError', 'Error loading {0} tool(s)', servers.length || 1);
+								} else if (state === DisplayedState.Refreshing) {
+									return localize('mcp.toolRefresh', 'Discovering tools...');
+								} else {
+									return null;
+								}
+							}
 						},
-					};
-				}
-
-				private getLabelForState({ state, servers } = displayedStateCurrent.get()) {
-					if (state === DisplayedState.NewTools) {
-						return localize('mcp.newTools', "New tools available ({0})", servers.length || 1);
-					} else if (state === DisplayedState.Error) {
-						return localize('mcp.toolError', "Error loading {0} tool(s)", servers.length || 1);
-					} else if (state === DisplayedState.Refreshing) {
-						return localize('mcp.toolRefresh', "Discovering tools...");
-					} else {
-						return null;
-					}
-				}
-			}, action, { ...options, keybindingNotRenderedWithLabel: true });
-
-		}, Event.fromObservableLight(actionItemState)));
+						action,
+						{ ...options, keybindingNotRenderedWithLabel: true }
+					);
+				},
+				Event.fromObservableLight(actionItemState)
+			)
+		);
 	}
 }
 
@@ -1122,10 +1215,14 @@ export class ResetMcpTrustCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.ResetTrust,
-			title: localize2('mcp.resetTrust', "Reset Trust"),
+			title: localize2('mcp.resetTrust', 'Reset Trust'),
 			category,
 			f1: true,
-			precondition: ContextKeyExpr.and(McpContextKeys.toolsCount.greater(0), ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
+			precondition: ContextKeyExpr.and(
+				McpContextKeys.toolsCount.greater(0),
+				ChatContextKeys.Setup.hidden.negate(),
+				ChatContextKeys.Setup.disabledInWorkspace.negate()
+			)
 		});
 	}
 
@@ -1135,15 +1232,18 @@ export class ResetMcpTrustCommand extends Action2 {
 	}
 }
 
-
 export class ResetMcpCachedTools extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.ResetCachedTools,
-			title: localize2('mcp.resetCachedTools', "Reset Cached Tools"),
+			title: localize2('mcp.resetCachedTools', 'Reset Cached Tools'),
 			category,
 			f1: true,
-			precondition: ContextKeyExpr.and(McpContextKeys.toolsCount.greater(0), ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
+			precondition: ContextKeyExpr.and(
+				McpContextKeys.toolsCount.greater(0),
+				ChatContextKeys.Setup.hidden.negate(),
+				ChatContextKeys.Setup.disabledInWorkspace.negate()
+			)
 		});
 	}
 
@@ -1157,9 +1257,9 @@ export class AddConfigurationAction extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.AddConfiguration,
-			title: localize2('mcp.addConfiguration', "Add Server..."),
+			title: localize2('mcp.addConfiguration', 'Add Server...'),
 			metadata: {
-				description: localize2('mcp.addConfiguration.description', "Installs a new Model Context protocol to the mcp.json settings"),
+				description: localize2('mcp.addConfiguration.description', 'Installs a new Model Context protocol to the mcp.json settings')
 			},
 			category,
 			f1: true,
@@ -1169,10 +1269,13 @@ export class AddConfigurationAction extends Action2 {
 				when: ContextKeyExpr.and(
 					ContextKeyExpr.or(
 						ContextKeyExpr.regex(ResourceContextKey.Path.key, /\.vscode[/\\]mcp\.json$/),
-						ContextKeyExpr.and(ContextKeyExpr.equals(`config.${mcpWorkspaceRootConfig}`, true), ContextKeyExpr.regex(ResourceContextKey.Path.key, /[/\\]\.mcp\.json$/)),
+						ContextKeyExpr.and(
+							ContextKeyExpr.equals(`config.${mcpWorkspaceRootConfig}`, true),
+							ContextKeyExpr.regex(ResourceContextKey.Path.key, /[/\\]\.mcp\.json$/)
+						)
 					),
 					ActiveEditorContext.isEqualTo(TEXT_FILE_EDITOR_ID),
-					ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
+					ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
 				)
 			}
 		});
@@ -1182,7 +1285,8 @@ export class AddConfigurationAction extends Action2 {
 		const instantiationService = accessor.get(IInstantiationService);
 		const notificationService = accessor.get(INotificationService);
 		try {
-			const target = configUri === undefined ? undefined : await instantiationService.createInstance(McpConfigurationDestination).getExplicitTarget(configUri);
+			const target =
+				configUri === undefined ? undefined : await instantiationService.createInstance(McpConfigurationDestination).getExplicitTarget(configUri);
 			if (configUri !== undefined && target === undefined) {
 				return;
 			}
@@ -1199,13 +1303,13 @@ export class InstallFromManifestAction extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.InstallFromManifest,
-			title: localize2('mcp.installFromManifest', "Install Server from Manifest..."),
+			title: localize2('mcp.installFromManifest', 'Install Server from Manifest...'),
 			metadata: {
-				description: localize2('mcp.installFromManifest.description', "Install an MCP server from a JSON manifest file"),
+				description: localize2('mcp.installFromManifest.description', 'Install an MCP server from a JSON manifest file')
 			},
 			category,
 			f1: true,
-			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
+			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
 		});
 	}
 
@@ -1215,14 +1319,13 @@ export class InstallFromManifestAction extends Action2 {
 	}
 }
 
-
 export class RemoveStoredInput extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.RemoveStoredInput,
-			title: localize2('mcp.resetCachedTools', "Reset Cached Tools"),
+			title: localize2('mcp.resetCachedTools', 'Reset Cached Tools'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -1235,9 +1338,9 @@ export class EditStoredInput extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.EditStoredInput,
-			title: localize2('mcp.editStoredInput', "Edit Stored Input"),
+			title: localize2('mcp.editStoredInput', 'Edit Stored Input'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -1251,9 +1354,9 @@ export class SetOAuthClientSecret extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.SetOAuthClientSecret,
-			title: localize2('mcp.setOAuthClientSecret', "Set OAuth Client Secret"),
+			title: localize2('mcp.setOAuthClientSecret', 'Set OAuth Client Secret'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -1266,26 +1369,26 @@ export class SetOAuthClientSecret extends Action2 {
 
 		const deleteButton = {
 			iconClass: ThemeIcon.asClassName(Codicon.trash),
-			tooltip: localize('mcp.setOAuthClientSecret.delete', "Delete stored client secret"),
+			tooltip: localize('mcp.setOAuthClientSecret.delete', 'Delete stored client secret')
 		};
 		const revealButton = {
 			iconClass: ThemeIcon.asClassName(Codicon.eye),
-			tooltip: localize('mcp.setOAuthClientSecret.reveal', "Show client secret"),
+			tooltip: localize('mcp.setOAuthClientSecret.reveal', 'Show client secret')
 		};
 		const hideButton = {
 			iconClass: ThemeIcon.asClassName(Codicon.eyeClosed),
-			tooltip: localize('mcp.setOAuthClientSecret.hide', "Hide client secret"),
+			tooltip: localize('mcp.setOAuthClientSecret.hide', 'Hide client secret')
 		};
 
 		const result = await new Promise<{ kind: 'accept'; value: string } | { kind: 'delete' } | undefined>(resolve => {
 			const input = quickInputService.createInputBox();
 			input.title = existing
-				? localize('mcp.setOAuthClientSecret.title.replace', "Replace Client Secret for {0}", serverName)
-				: localize('mcp.setOAuthClientSecret.title.set', "Set Client Secret for {0}", serverName);
+				? localize('mcp.setOAuthClientSecret.title.replace', 'Replace Client Secret for {0}', serverName)
+				: localize('mcp.setOAuthClientSecret.title.set', 'Set Client Secret for {0}', serverName);
 			input.prompt = localize('mcp.setOAuthClientSecret.prompt', "Enter the client secret for OAuth client '{0}'.", clientId);
 			input.placeholder = existing
-				? localize('mcp.setOAuthClientSecret.placeholder.replace', "Enter a new client secret to replace the stored value")
-				: localize('mcp.setOAuthClientSecret.placeholder.set', "Enter client secret");
+				? localize('mcp.setOAuthClientSecret.placeholder.replace', 'Enter a new client secret to replace the stored value')
+				: localize('mcp.setOAuthClientSecret.placeholder.set', 'Enter client secret');
 			input.password = true;
 			input.ignoreFocusOut = true;
 			if (existing) {
@@ -1298,31 +1401,37 @@ export class SetOAuthClientSecret extends Action2 {
 			};
 			updateButtons();
 			const disposables = new DisposableStore();
-			disposables.add(input.onDidAccept(() => {
-				const value = input.value;
-				if (value.length === 0) {
-					// Empty value: treat as a delete (same as the trash button)
-					resolve({ kind: 'delete' });
+			disposables.add(
+				input.onDidAccept(() => {
+					const value = input.value;
+					if (value.length === 0) {
+						// Empty value: treat as a delete (same as the trash button)
+						resolve({ kind: 'delete' });
+						input.hide();
+						return;
+					}
+					resolve({ kind: 'accept', value });
 					input.hide();
-					return;
-				}
-				resolve({ kind: 'accept', value });
-				input.hide();
-			}));
-			disposables.add(input.onDidTriggerButton(btn => {
-				if (btn === deleteButton) {
-					resolve({ kind: 'delete' });
-					input.hide();
-				} else if (btn === revealButton || btn === hideButton) {
-					input.password = !input.password;
-					updateButtons();
-				}
-			}));
-			disposables.add(input.onDidHide(() => {
-				resolve(undefined);
-				disposables.dispose();
-				input.dispose();
-			}));
+				})
+			);
+			disposables.add(
+				input.onDidTriggerButton(btn => {
+					if (btn === deleteButton) {
+						resolve({ kind: 'delete' });
+						input.hide();
+					} else if (btn === revealButton || btn === hideButton) {
+						input.password = !input.password;
+						updateButtons();
+					}
+				})
+			);
+			disposables.add(
+				input.onDidHide(() => {
+					resolve(undefined);
+					disposables.dispose();
+					input.dispose();
+				})
+			);
 			input.show();
 		});
 
@@ -1342,14 +1451,17 @@ export class ShowConfiguration extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.ShowConfiguration,
-			title: localize2('mcp.command.showConfiguration', "Show Configuration"),
+			title: localize2('mcp.command.showConfiguration', 'Show Configuration'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
 	run(accessor: ServicesAccessor, collectionId: string, serverId: string): void {
-		const collection = accessor.get(IMcpRegistry).collections.get().find(c => c.id === collectionId);
+		const collection = accessor
+			.get(IMcpRegistry)
+			.collections.get()
+			.find(c => c.id === collectionId);
 		if (!collection) {
 			return;
 		}
@@ -1363,7 +1475,7 @@ export class ShowConfiguration extends Action2 {
 			});
 		} else if (collection.presentation?.origin) {
 			editorService.openEditor({
-				resource: collection.presentation.origin,
+				resource: collection.presentation.origin
 			});
 		}
 	}
@@ -1373,14 +1485,18 @@ export class ShowOutput extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.ShowOutput,
-			title: localize2('mcp.command.showOutput', "Show Output"),
+			title: localize2('mcp.command.showOutput', 'Show Output'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
 	run(accessor: ServicesAccessor, serverId: string): void {
-		accessor.get(IMcpService).servers.get().find(s => s.definition.id === serverId)?.showOutput();
+		accessor
+			.get(IMcpService)
+			.servers.get()
+			.find(s => s.definition.id === serverId)
+			?.showOutput();
 	}
 }
 
@@ -1394,16 +1510,19 @@ function isAgentHostMcpServerCommandArg(arg: string | IAgentHostMcpServerCommand
 }
 
 function getAgentHostMcpServer(accessor: ServicesAccessor, arg: IAgentHostMcpServerCommandArg): IAgentHostMcpServer | undefined {
-	return accessor.get(IAgentHostCustomizationService).getMcpServers(arg.agentHostSession).find(server => server.id === arg.serverId);
+	return accessor
+		.get(IAgentHostCustomizationService)
+		.getMcpServers(arg.agentHostSession)
+		.find(server => server.id === arg.serverId);
 }
 
 export class RestartServer extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.RestartServer,
-			title: localize2('mcp.command.restartServer', "Restart Server"),
+			title: localize2('mcp.command.restartServer', 'Restart Server'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -1411,11 +1530,22 @@ export class RestartServer extends Action2 {
 		if (isAgentHostMcpServerCommandArg(serverId)) {
 			const server = getAgentHostMcpServer(accessor, serverId);
 			accessor.get(ILogService).warn(`Restarting MCP server '${server?.name ?? serverId.serverId}' is not supported for agent-host servers`);
-			accessor.get(INotificationService).warn(localize('mcp.agentHost.restartUnsupported', "Restarting MCP server '{0}' is not supported for agent-host servers. Stop and start the server instead.", server?.name ?? serverId.serverId));
+			accessor
+				.get(INotificationService)
+				.warn(
+					localize(
+						'mcp.agentHost.restartUnsupported',
+						"Restarting MCP server '{0}' is not supported for agent-host servers. Stop and start the server instead.",
+						server?.name ?? serverId.serverId
+					)
+				);
 			return;
 		}
 
-		const s = accessor.get(IMcpService).servers.get().find(s => s.definition.id === serverId);
+		const s = accessor
+			.get(IMcpService)
+			.servers.get()
+			.find(s => s.definition.id === serverId);
 		s?.showOutput();
 		await s?.stop();
 		await s?.start({ promptType: 'all-untrusted', ...opts });
@@ -1426,9 +1556,9 @@ export class StartServer extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.StartServer,
-			title: localize2('mcp.command.startServer', "Start Server"),
+			title: localize2('mcp.command.startServer', 'Start Server'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -1456,9 +1586,9 @@ export class StopServer extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.StopServer,
-			title: localize2('mcp.command.stopServer', "Stop Server"),
+			title: localize2('mcp.command.stopServer', 'Stop Server'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -1468,7 +1598,10 @@ export class StopServer extends Action2 {
 			return;
 		}
 
-		const s = accessor.get(IMcpService).servers.get().find(s => s.definition.id === serverId);
+		const s = accessor
+			.get(IMcpService)
+			.servers.get()
+			.find(s => s.definition.id === serverId);
 		await s?.stop();
 	}
 }
@@ -1477,19 +1610,16 @@ export class McpBrowseCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.Browse,
-			title: localize2('mcp.command.browse', "MCP Servers"),
-			tooltip: localize2('mcp.command.browse.tooltip', "Browse MCP Servers"),
+			title: localize2('mcp.command.browse', 'MCP Servers'),
+			tooltip: localize2('mcp.command.browse.tooltip', 'Browse MCP Servers'),
 			category,
 			icon: Codicon.search,
-			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
+			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
 		});
 	}
 
 	async run(accessor: ServicesAccessor) {
-		await accessor.get(ICommandService).executeCommand(
-			AICustomizationManagementCommands.OpenMarketplace,
-			AICustomizationManagementSection.McpServers,
-		);
+		await accessor.get(ICommandService).executeCommand(AICustomizationManagementCommands.OpenMarketplace, AICustomizationManagementSection.McpServers);
 	}
 }
 
@@ -1497,21 +1627,28 @@ export class McpBrowsePageCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.BrowsePage,
-			title: localize2('mcp.command.browse', "MCP Servers"),
-			tooltip: localize2('mcp.command.browse.tooltip', "Browse MCP Servers"),
+			title: localize2('mcp.command.browse', 'MCP Servers'),
+			tooltip: localize2('mcp.command.browse.tooltip', 'Browse MCP Servers'),
 			category,
 			icon: Codicon.search,
 			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-			menu: [{
-				id: extensionsFilterSubMenu,
-				group: '1_predefined',
-				order: 1,
-				when: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-			}, {
-				id: MenuId.ViewTitle,
-				when: ContextKeyExpr.and(ContextKeyExpr.equals('view', InstalledMcpServersViewId), ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-				group: 'navigation',
-			}],
+			menu: [
+				{
+					id: extensionsFilterSubMenu,
+					group: '1_predefined',
+					order: 1,
+					when: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
+				},
+				{
+					id: MenuId.ViewTitle,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('view', InstalledMcpServersViewId),
+						ChatContextKeys.Setup.hidden.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate()
+					),
+					group: 'navigation'
+				}
+			]
 		});
 	}
 
@@ -1523,20 +1660,24 @@ export class McpBrowsePageCommand extends Action2 {
 MenuRegistry.appendMenuItem(MenuId.CommandPalette, {
 	command: {
 		id: McpCommandIds.Browse,
-		title: localize2('mcp.command.browse.mcp', "Browse MCP Servers"),
+		title: localize2('mcp.command.browse.mcp', 'Browse MCP Servers'),
 		category,
-		precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-	},
+		precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
+	}
 });
 
 export class ShowInstalledMcpServersCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.ShowInstalled,
-			title: localize2('mcp.command.show.installed', "Show Installed Servers"),
+			title: localize2('mcp.command.show.installed', 'Show Installed Servers'),
 			category,
-			precondition: ContextKeyExpr.and(HasInstalledMcpServersContext, ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-			f1: true,
+			precondition: ContextKeyExpr.and(
+				HasInstalledMcpServersContext,
+				ChatContextKeys.Setup.hidden.negate(),
+				ChatContextKeys.Setup.disabledInWorkspace.negate()
+			),
+			f1: true
 		});
 	}
 
@@ -1568,10 +1709,10 @@ export class OpenUserMcpResourceCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.OpenUserMcp,
-			title: localize2('mcp.command.openUserMcp', "Open User Configuration"),
+			title: localize2('mcp.command.openUserMcp', 'Open User Configuration'),
 			category,
 			f1: true,
-			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
+			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
 		});
 	}
 
@@ -1592,35 +1733,42 @@ export class OpenUserMcpResourceCommand extends Action2 {
 
 		const [hasCopilotGlobal, hasLegacy] = await Promise.all([fileService.exists(copilotGlobalResource), fileService.exists(legacyResource)]);
 		type UserConfigurationItem = IQuickPickItem & { readonly configuration?: { readonly resource: URI; readonly empty: object } };
-		const items: (UserConfigurationItem | IQuickPickSeparator)[] = [{
-			label: localize('mcp.userConfig.copilotGlobal', "Copilot Global"),
-			description: hasCopilotGlobal ? localize('mcp.userConfig.recommended', "Recommended") : localize('mcp.userConfig.recommendedNotExisting', "Recommended, not existing"),
-			detail: basename(copilotGlobalResource),
-			tooltip: labelService.getUriLabel(copilotGlobalResource),
-			configuration: { resource: copilotGlobalResource, empty: emptyCopilotGlobalMcpConfiguration },
-		}];
+		const items: (UserConfigurationItem | IQuickPickSeparator)[] = [
+			{
+				label: localize('mcp.userConfig.copilotGlobal', 'Copilot Global'),
+				description: hasCopilotGlobal
+					? localize('mcp.userConfig.recommended', 'Recommended')
+					: localize('mcp.userConfig.recommendedNotExisting', 'Recommended, not existing'),
+				detail: basename(copilotGlobalResource),
+				tooltip: labelService.getUriLabel(copilotGlobalResource),
+				configuration: { resource: copilotGlobalResource, empty: emptyCopilotGlobalMcpConfiguration }
+			}
+		];
 		// The legacy file is only offered when it already exists, so new configuration goes to Copilot Global.
 		if (hasLegacy) {
 			items.push({
-				label: localize('mcp.userConfig.vscode', "VS Code User Configuration"),
-				description: localize('mcp.userConfig.legacy', "Legacy"),
+				label: localize('mcp.userConfig.vscode', 'VS Code User Configuration'),
+				description: localize('mcp.userConfig.legacy', 'Legacy'),
 				detail: basename(legacyResource),
 				tooltip: labelService.getUriLabel(legacyResource),
-				configuration: { resource: legacyResource, empty: emptyVscodeMcpConfiguration },
+				configuration: { resource: legacyResource, empty: emptyVscodeMcpConfiguration }
 			});
 		}
-		items.push({
-			type: 'separator',
-		}, {
-			label: localize('mcp.userConfig.openCustomizations', "Open MCP Customizations"),
-			iconClass: ThemeIcon.asClassName(Codicon.settingsGear),
-		});
+		items.push(
+			{
+				type: 'separator'
+			},
+			{
+				label: localize('mcp.userConfig.openCustomizations', 'Open MCP Customizations'),
+				iconClass: ThemeIcon.asClassName(Codicon.settingsGear)
+			}
+		);
 
 		const selected = await quickInputService.pick(items, {
-			title: localize('mcp.userConfig.title', "Open User MCP Configuration"),
-			placeHolder: localize('mcp.userConfig.placeholder', "Select the configuration to open"),
+			title: localize('mcp.userConfig.title', 'Open User MCP Configuration'),
+			placeHolder: localize('mcp.userConfig.placeholder', 'Select the configuration to open'),
 			matchOnDescription: true,
-			matchOnDetail: true,
+			matchOnDetail: true
 		});
 		if (!selected) {
 			return;
@@ -1637,7 +1785,7 @@ export class OpenRemoteUserMcpResourceCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.OpenRemoteUserMcp,
-			title: localize2('mcp.command.openRemoteUserMcp', "Open Remote User Configuration"),
+			title: localize2('mcp.command.openRemoteUserMcp', 'Open Remote User Configuration'),
 			category,
 			f1: true,
 			precondition: ContextKeyExpr.and(
@@ -1671,25 +1819,30 @@ export class OpenRemoteUserMcpResourceCommand extends Action2 {
 		}
 
 		type RemoteConfigurationItem = IQuickPickItem & { readonly configuration: { readonly resource: URI; readonly empty: object } };
-		const items: RemoteConfigurationItem[] = [{
-			label: localize('mcp.remoteUserConfig.copilot', "Copilot Remote Configuration"),
-			description: hasCopilot ? localize('mcp.remoteUserConfig.recommended', "Recommended") : localize('mcp.remoteUserConfig.recommendedNotExisting', "Recommended, not existing"),
-			detail: labelService.getUriLabel(copilotResource),
-			tooltip: labelService.getUriLabel(copilotResource),
-			configuration: { resource: copilotResource, empty: emptyCopilotGlobalMcpConfiguration },
-		}, {
-			label: localize('mcp.remoteUserConfig.vscode', "VS Code Remote User Configuration"),
-			description: localize('mcp.remoteUserConfig.vscodeProfile', "VS Code profile"),
-			detail: labelService.getUriLabel(vscodeResource),
-			tooltip: labelService.getUriLabel(vscodeResource),
-			configuration: { resource: vscodeResource, empty: emptyVscodeMcpConfiguration },
-		}];
+		const items: RemoteConfigurationItem[] = [
+			{
+				label: localize('mcp.remoteUserConfig.copilot', 'Copilot Remote Configuration'),
+				description: hasCopilot
+					? localize('mcp.remoteUserConfig.recommended', 'Recommended')
+					: localize('mcp.remoteUserConfig.recommendedNotExisting', 'Recommended, not existing'),
+				detail: labelService.getUriLabel(copilotResource),
+				tooltip: labelService.getUriLabel(copilotResource),
+				configuration: { resource: copilotResource, empty: emptyCopilotGlobalMcpConfiguration }
+			},
+			{
+				label: localize('mcp.remoteUserConfig.vscode', 'VS Code Remote User Configuration'),
+				description: localize('mcp.remoteUserConfig.vscodeProfile', 'VS Code profile'),
+				detail: labelService.getUriLabel(vscodeResource),
+				tooltip: labelService.getUriLabel(vscodeResource),
+				configuration: { resource: vscodeResource, empty: emptyVscodeMcpConfiguration }
+			}
+		];
 
 		const selected = await quickInputService.pick(items, {
-			title: localize('mcp.remoteUserConfig.title', "Open Remote User MCP Configuration"),
-			placeHolder: localize('mcp.remoteUserConfig.placeholder', "Select the remote configuration to open"),
+			title: localize('mcp.remoteUserConfig.title', 'Open Remote User MCP Configuration'),
+			placeHolder: localize('mcp.remoteUserConfig.placeholder', 'Select the remote configuration to open'),
 			matchOnDescription: true,
-			matchOnDetail: true,
+			matchOnDetail: true
 		});
 		if (selected) {
 			await openMcpConfigurationFile(fileService, editorService, selected.configuration.resource, selected.configuration.empty);
@@ -1701,7 +1854,7 @@ export class OpenWorkspaceFolderMcpResourceCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.OpenWorkspaceFolderMcp,
-			title: localize2('mcp.command.openWorkspaceFolderMcp', "Open Workspace Folder MCP Configuration"),
+			title: localize2('mcp.command.openWorkspaceFolderMcp', 'Open Workspace Folder MCP Configuration'),
 			category,
 			f1: true,
 			precondition: ContextKeyExpr.and(
@@ -1717,7 +1870,8 @@ export class OpenWorkspaceFolderMcpResourceCommand extends Action2 {
 		const editorService = accessor.get(IEditorService);
 		const instantiationService = accessor.get(IInstantiationService);
 		const workspaceFolders = workspaceContextService.getWorkspace().folders;
-		const workspaceFolder = workspaceFolders.length === 1 ? workspaceFolders[0] : await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID);
+		const workspaceFolder =
+			workspaceFolders.length === 1 ? workspaceFolders[0] : await commandService.executeCommand<IWorkspaceFolder>(PICK_WORKSPACE_FOLDER_COMMAND_ID);
 		if (workspaceFolder) {
 			const resource = await instantiationService.createInstance(McpConfigurationDestination).selectForOpen(workspaceFolder);
 			if (resource) {
@@ -1731,7 +1885,7 @@ export class OpenWorkspaceMcpResourceCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.OpenWorkspaceMcp,
-			title: localize2('mcp.command.openWorkspaceMcp', "Open Workspace MCP Configuration"),
+			title: localize2('mcp.command.openWorkspaceMcp', 'Open Workspace MCP Configuration'),
 			category,
 			f1: true,
 			precondition: ContextKeyExpr.and(
@@ -1755,10 +1909,14 @@ export class McpBrowseResourcesCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.BrowseResources,
-			title: localize2('mcp.browseResources', "Browse Resources..."),
+			title: localize2('mcp.browseResources', 'Browse Resources...'),
 			category,
-			precondition: ContextKeyExpr.and(McpContextKeys.serverCount.greater(0), ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-			f1: true,
+			precondition: ContextKeyExpr.and(
+				McpContextKeys.serverCount.greater(0),
+				ChatContextKeys.Setup.hidden.negate(),
+				ChatContextKeys.Setup.disabledInWorkspace.negate()
+			),
+			f1: true
 		});
 	}
 
@@ -1775,8 +1933,8 @@ export class McpConfigureSamplingModels extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.ConfigureSamplingModels,
-			title: localize2('mcp.configureSamplingModels', "Configure SamplingModel"),
-			category,
+			title: localize2('mcp.configureSamplingModels', 'Configure SamplingModel'),
+			category
 		});
 	}
 
@@ -1786,29 +1944,32 @@ export class McpConfigureSamplingModels extends Action2 {
 		const mcpSampling = accessor.get(IMcpSamplingService);
 
 		const existingIds = new Set(mcpSampling.getConfig(server).allowedModels);
-		const allItems: IQuickPickItem[] = lmService.getLanguageModelIds().map(id => {
-			const model = lmService.lookupLanguageModel(id)!;
-			if (!model.isUserSelectable) {
-				return undefined;
-			}
-			return {
-				label: model.name,
-				description: model.tooltip,
-				id,
-				picked: existingIds.size ? existingIds.has(id) : model.isDefaultForLocation[ChatAgentLocation.Chat],
-			};
-		}).filter(isDefined);
+		const allItems: IQuickPickItem[] = lmService
+			.getLanguageModelIds()
+			.map(id => {
+				const model = lmService.lookupLanguageModel(id)!;
+				if (!model.isUserSelectable) {
+					return undefined;
+				}
+				return {
+					label: model.name,
+					description: model.tooltip,
+					id,
+					picked: existingIds.size ? existingIds.has(id) : model.isDefaultForLocation[ChatAgentLocation.Chat]
+				};
+			})
+			.filter(isDefined);
 
 		allItems.sort((a, b) => (b.picked ? 1 : 0) - (a.picked ? 1 : 0) || a.label.localeCompare(b.label));
 
 		// do the quickpick selection
 		const picked = await quickInputService.pick(allItems, {
 			placeHolder: localize('mcp.configureSamplingModels.ph', 'Pick the models {0} can access via MCP sampling', server.definition.label),
-			canPickMany: true,
+			canPickMany: true
 		});
 
 		if (picked) {
-			await mcpSampling.updateConfig(server, c => c.allowedModels = picked.map(p => p.id!));
+			await mcpSampling.updateConfig(server, c => (c.allowedModels = picked.map(p => p.id!)));
 		}
 
 		return picked?.length || 0;
@@ -1819,9 +1980,9 @@ export class McpStartPromptingServerCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.StartPromptForServer,
-			title: localize2('mcp.startPromptingServer', "Start Prompting Server"),
+			title: localize2('mcp.startPromptingServer', 'Start Prompting Server'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 
@@ -1851,9 +2012,9 @@ export class McpSkipCurrentAutostartCommand extends Action2 {
 	constructor() {
 		super({
 			id: McpCommandIds.SkipCurrentAutostart,
-			title: localize2('mcp.skipCurrentAutostart', "Skip Current Autostart"),
+			title: localize2('mcp.skipCurrentAutostart', 'Skip Current Autostart'),
 			category,
-			f1: false,
+			f1: false
 		});
 	}
 

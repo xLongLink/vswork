@@ -14,7 +14,7 @@ export const enum ExtensionGalleryResourceType {
 	ExtensionDetailsViewUri = 'ExtensionDetailsViewUriTemplate',
 	ExtensionRatingViewUri = 'ExtensionRatingViewUriTemplate',
 	ExtensionResourceUri = 'ExtensionResourceUriTemplate',
-	ContactSupportUri = 'ContactSupportUri',
+	ContactSupportUri = 'ContactSupportUri'
 }
 
 export const enum Flag {
@@ -31,7 +31,7 @@ export const enum Flag {
 	IncludeLatestVersionOnly = 'IncludeLatestVersionOnly',
 	Unpublished = 'Unpublished',
 	IncludeNameConflictInfo = 'IncludeNameConflictInfo',
-	IncludeLatestPrereleaseAndStableVersionOnly = 'IncludeLatestPrereleaseAndStableVersionOnly',
+	IncludeLatestPrereleaseAndStableVersionOnly = 'IncludeLatestPrereleaseAndStableVersionOnly'
 }
 
 export type ExtensionGalleryManifestResource = {

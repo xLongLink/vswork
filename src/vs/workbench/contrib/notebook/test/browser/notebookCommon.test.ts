@@ -40,14 +40,17 @@ suite('Notebook stream compression', () => {
 		['$$\r\r', '$', true],
 		['abc\r$xy', 'abc\r$xy', false],
 		['abc\r$xy\nq\rr', '$xy\nr', true],
-		['price $5\nabcdef\rxy', 'price $5\nxycdef', true],
+		['price $5\nabcdef\rxy', 'price $5\nxycdef', true]
 	];
 
 	test('preserves overwrite, line-ending, backspace, Unicode and dollar semantics', () => {
-		assert.deepStrictEqual(cases.map(([input]) => {
-			const result = compressOutputItemStreams([VSBuffer.fromString(input).buffer]);
-			return { text: result.data.toString(), didCompression: result.didCompression };
-		}), cases.map(([, text, didCompression]) => ({ text, didCompression })));
+		assert.deepStrictEqual(
+			cases.map(([input]) => {
+				const result = compressOutputItemStreams([VSBuffer.fromString(input).buffer]);
+				return { text: result.data.toString(), didCompression: result.didCompression };
+			}),
+			cases.map(([, text, didCompression]) => ({ text, didCompression }))
+		);
 	});
 
 	test('preserves normalization when input is split across byte buffers', () => {
@@ -57,17 +60,24 @@ suite('Notebook stream compression', () => {
 				const result = compressOutputItemStreams([bytes.subarray(0, index), bytes.subarray(index)]);
 				return { text: result.data.toString(), didCompression: result.didCompression };
 			});
-			assert.deepStrictEqual(results, results.map(() => ({ text, didCompression })), JSON.stringify(input));
+			assert.deepStrictEqual(
+				results,
+				results.map(() => ({ text, didCompression })),
+				JSON.stringify(input)
+			);
 		}
 	});
 
 	test('combines thousands of carriage-return segments on one line', () => {
 		const input = `abcdefghijklmnop${'\r01234567\rxy\rz'.repeat(4000)}\n`;
 		const result = compressOutputItemStreams([VSBuffer.fromString(input).buffer]);
-		assert.deepStrictEqual({ text: result.data.toString(), didCompression: result.didCompression }, {
-			text: 'zy234567ijklmnop\n',
-			didCompression: true,
-		});
+		assert.deepStrictEqual(
+			{ text: result.data.toString(), didCompression: result.didCompression },
+			{
+				text: 'zy234567ijklmnop\n',
+				didCompression: true
+			}
+		);
 	});
 });
 
@@ -85,8 +95,8 @@ suite('NotebookCommon', () => {
 	});
 
 	test('sortMimeTypes default orders', function () {
-		assert.deepStrictEqual(new MimeTypeDisplayOrder().sort(
-			[
+		assert.deepStrictEqual(
+			new MimeTypeDisplayOrder().sort([
 				'application/json',
 				'application/javascript',
 				'text/html',
@@ -97,21 +107,11 @@ suite('NotebookCommon', () => {
 				'image/jpeg',
 				Mimes.text
 			]),
-			[
-				'application/json',
-				'application/javascript',
-				'text/html',
-				'image/svg+xml',
-				Mimes.latex,
-				Mimes.markdown,
-				'image/png',
-				'image/jpeg',
-				Mimes.text
-			]
+			['application/json', 'application/javascript', 'text/html', 'image/svg+xml', Mimes.latex, Mimes.markdown, 'image/png', 'image/jpeg', Mimes.text]
 		);
 
-		assert.deepStrictEqual(new MimeTypeDisplayOrder().sort(
-			[
+		assert.deepStrictEqual(
+			new MimeTypeDisplayOrder().sort([
 				'application/json',
 				Mimes.latex,
 				Mimes.markdown,
@@ -122,21 +122,11 @@ suite('NotebookCommon', () => {
 				'image/jpeg',
 				'image/svg+xml'
 			]),
-			[
-				'application/json',
-				'application/javascript',
-				'text/html',
-				'image/svg+xml',
-				Mimes.latex,
-				Mimes.markdown,
-				'image/png',
-				'image/jpeg',
-				Mimes.text
-			]
+			['application/json', 'application/javascript', 'text/html', 'image/svg+xml', Mimes.latex, Mimes.markdown, 'image/png', 'image/jpeg', Mimes.text]
 		);
 
-		assert.deepStrictEqual(new MimeTypeDisplayOrder().sort(
-			[
+		assert.deepStrictEqual(
+			new MimeTypeDisplayOrder().sort([
 				Mimes.markdown,
 				'application/json',
 				Mimes.text,
@@ -146,63 +136,29 @@ suite('NotebookCommon', () => {
 				'image/png',
 				'image/svg+xml'
 			]),
-			[
-				'application/json',
-				'application/javascript',
-				'text/html',
-				'image/svg+xml',
-				Mimes.markdown,
-				'image/png',
-				'image/jpeg',
-				Mimes.text
-			]
+			['application/json', 'application/javascript', 'text/html', 'image/svg+xml', Mimes.markdown, 'image/png', 'image/jpeg', Mimes.text]
 		);
 
 		disposables.dispose();
 	});
 
-
-
 	test('sortMimeTypes user orders', function () {
 		assert.deepStrictEqual(
-			new MimeTypeDisplayOrder([
-				'image/png',
-				Mimes.text,
-				Mimes.markdown,
-				'text/html',
-				'application/json'
-			]).sort(
-				[
-					'application/json',
-					'application/javascript',
-					'text/html',
-					'image/svg+xml',
-					Mimes.markdown,
-					'image/png',
-					'image/jpeg',
-					Mimes.text
-				]
-			),
-			[
-				'image/png',
-				Mimes.text,
-				Mimes.markdown,
-				'text/html',
+			new MimeTypeDisplayOrder(['image/png', Mimes.text, Mimes.markdown, 'text/html', 'application/json']).sort([
 				'application/json',
 				'application/javascript',
+				'text/html',
 				'image/svg+xml',
+				Mimes.markdown,
+				'image/png',
 				'image/jpeg',
-			]
+				Mimes.text
+			]),
+			['image/png', Mimes.text, Mimes.markdown, 'text/html', 'application/json', 'application/javascript', 'image/svg+xml', 'image/jpeg']
 		);
 
 		assert.deepStrictEqual(
-			new MimeTypeDisplayOrder([
-				'application/json',
-				'text/html',
-				'text/html',
-				Mimes.markdown,
-				'application/json'
-			]).sort([
+			new MimeTypeDisplayOrder(['application/json', 'text/html', 'text/html', Mimes.markdown, 'application/json']).sort([
 				Mimes.markdown,
 				'application/json',
 				Mimes.text,
@@ -212,27 +168,14 @@ suite('NotebookCommon', () => {
 				'image/jpeg',
 				'image/png'
 			]),
-			[
-				'application/json',
-				'text/html',
-				Mimes.markdown,
-				'application/javascript',
-				'image/svg+xml',
-				'image/png',
-				'image/jpeg',
-				Mimes.text
-			]
+			['application/json', 'text/html', Mimes.markdown, 'application/javascript', 'image/svg+xml', 'image/png', 'image/jpeg', Mimes.text]
 		);
 
 		disposables.dispose();
 	});
 
 	test('prioritizes mimetypes', () => {
-		const m = new MimeTypeDisplayOrder([
-			Mimes.markdown,
-			'text/html',
-			'application/json'
-		]);
+		const m = new MimeTypeDisplayOrder([Mimes.markdown, 'text/html', 'application/json']);
 		assert.deepStrictEqual(m.toArray(), [Mimes.markdown, 'text/html', 'application/json']);
 
 		// no-op if already in the right order
@@ -273,9 +216,18 @@ suite('NotebookCommon', () => {
 
 		m.prioritize('type/11', ['type/2', 'type/10']);
 		assert.deepStrictEqual(m.toArray(), [
-			'type/0', 'type/1', 'type/3', 'type/4', 'type/5',
-			'type/6', 'type/7', 'type/8', 'type/9', 'type/11',
-			'type/2', 'type/10',
+			'type/0',
+			'type/1',
+			'type/3',
+			'type/4',
+			'type/5',
+			'type/6',
+			'type/7',
+			'type/8',
+			'type/9',
+			'type/11',
+			'type/2',
+			'type/10'
 		]);
 
 		disposables.dispose();
@@ -283,27 +235,14 @@ suite('NotebookCommon', () => {
 
 	test('sortMimeTypes glob', function () {
 		assert.deepStrictEqual(
-			new MimeTypeDisplayOrder([
-				'application/vnd-vega*',
-				Mimes.markdown,
-				'text/html',
-				'application/json'
-			]).sort(
-				[
-					'application/json',
-					'application/javascript',
-					'text/html',
-					'application/vnd-plot.json',
-					'application/vnd-vega.json'
-				]
-			),
-			[
-				'application/vnd-vega.json',
-				'text/html',
+			new MimeTypeDisplayOrder(['application/vnd-vega*', Mimes.markdown, 'text/html', 'application/json']).sort([
 				'application/json',
-				'application/vnd-plot.json',
 				'application/javascript',
-			],
+				'text/html',
+				'application/vnd-plot.json',
+				'application/vnd-vega.json'
+			]),
+			['application/vnd-vega.json', 'text/html', 'application/json', 'application/vnd-plot.json', 'application/javascript'],
 			'glob *'
 		);
 
@@ -314,76 +253,65 @@ suite('NotebookCommon', () => {
 		const cells: TestCell[] = [];
 
 		for (let i = 0; i < 5; i++) {
-			cells.push(
-				disposables.add(new TestCell('notebook', i, `var a = ${i};`, 'javascript', CellKind.Code, [], languageService))
-			);
+			cells.push(disposables.add(new TestCell('notebook', i, `var a = ${i};`, 'javascript', CellKind.Code, [], languageService)));
 		}
 
-		assert.deepStrictEqual(diff<TestCell>(cells, [], (cell) => {
-			return cells.indexOf(cell) > -1;
-		}), [
-			{
-				start: 0,
-				deleteCount: 5,
-				toInsert: []
-			}
-		]
+		assert.deepStrictEqual(
+			diff<TestCell>(cells, [], cell => {
+				return cells.indexOf(cell) > -1;
+			}),
+			[
+				{
+					start: 0,
+					deleteCount: 5,
+					toInsert: []
+				}
+			]
 		);
 
-		assert.deepStrictEqual(diff<TestCell>([], cells, (cell) => {
-			return false;
-		}), [
-			{
-				start: 0,
-				deleteCount: 0,
-				toInsert: cells
-			}
-		]
+		assert.deepStrictEqual(
+			diff<TestCell>([], cells, cell => {
+				return false;
+			}),
+			[
+				{
+					start: 0,
+					deleteCount: 0,
+					toInsert: cells
+				}
+			]
 		);
 
 		const cellA = disposables.add(new TestCell('notebook', 6, 'var a = 6;', 'javascript', CellKind.Code, [], languageService));
 		const cellB = disposables.add(new TestCell('notebook', 7, 'var a = 7;', 'javascript', CellKind.Code, [], languageService));
 
-		const modifiedCells = [
-			cells[0],
-			cells[1],
-			cellA,
-			cells[3],
-			cellB,
-			cells[4]
-		];
+		const modifiedCells = [cells[0], cells[1], cellA, cells[3], cellB, cells[4]];
 
-		const splices = diff<TestCell>(cells, modifiedCells, (cell) => {
+		const splices = diff<TestCell>(cells, modifiedCells, cell => {
 			return cells.indexOf(cell) > -1;
 		});
 
-		assert.deepStrictEqual(splices,
-			[
-				{
-					start: 2,
-					deleteCount: 1,
-					toInsert: [cellA]
-				},
-				{
-					start: 4,
-					deleteCount: 0,
-					toInsert: [cellB]
-				}
-			]
-		);
+		assert.deepStrictEqual(splices, [
+			{
+				start: 2,
+				deleteCount: 1,
+				toInsert: [cellA]
+			},
+			{
+				start: 4,
+				deleteCount: 0,
+				toInsert: [cellB]
+			}
+		]);
 
 		disposables.dispose();
 	});
-
 });
 
-
 suite('CellUri', function () {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('parse, generate (file-scheme)', function () {
-
 		const nb = URI.parse('file:///bar/følder/file.nb');
 		const id = 17;
 
@@ -395,7 +323,6 @@ suite('CellUri', function () {
 	});
 
 	test('parse, generate (foo-scheme)', function () {
-
 		const nb = URI.parse('foo:///bar/følder/file.nb');
 		const id = 17;
 
@@ -407,7 +334,6 @@ suite('CellUri', function () {
 	});
 
 	test('stable order', function () {
-
 		const nb = URI.parse('foo:///bar/følder/file.nb');
 		const handles = [1, 2, 9, 10, 88, 100, 666666, 7777777];
 
@@ -422,9 +348,7 @@ suite('CellUri', function () {
 	});
 });
 
-
 suite('CellRange', function () {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Cell range to index', function () {
@@ -432,8 +356,20 @@ suite('CellRange', function () {
 		assert.deepStrictEqual(cellRangesToIndexes([{ start: 0, end: 0 }]), []);
 		assert.deepStrictEqual(cellRangesToIndexes([{ start: 0, end: 1 }]), [0]);
 		assert.deepStrictEqual(cellRangesToIndexes([{ start: 0, end: 2 }]), [0, 1]);
-		assert.deepStrictEqual(cellRangesToIndexes([{ start: 0, end: 2 }, { start: 2, end: 3 }]), [0, 1, 2]);
-		assert.deepStrictEqual(cellRangesToIndexes([{ start: 0, end: 2 }, { start: 3, end: 4 }]), [0, 1, 3]);
+		assert.deepStrictEqual(
+			cellRangesToIndexes([
+				{ start: 0, end: 2 },
+				{ start: 2, end: 3 }
+			]),
+			[0, 1, 2]
+		);
+		assert.deepStrictEqual(
+			cellRangesToIndexes([
+				{ start: 0, end: 2 },
+				{ start: 3, end: 4 }
+			]),
+			[0, 1, 3]
+		);
 	});
 
 	test('Cell index to range', function () {
@@ -441,43 +377,92 @@ suite('CellRange', function () {
 		assert.deepStrictEqual(cellIndexesToRanges([0]), [{ start: 0, end: 1 }]);
 		assert.deepStrictEqual(cellIndexesToRanges([0, 1]), [{ start: 0, end: 2 }]);
 		assert.deepStrictEqual(cellIndexesToRanges([0, 1, 2]), [{ start: 0, end: 3 }]);
-		assert.deepStrictEqual(cellIndexesToRanges([0, 1, 3]), [{ start: 0, end: 2 }, { start: 3, end: 4 }]);
+		assert.deepStrictEqual(cellIndexesToRanges([0, 1, 3]), [
+			{ start: 0, end: 2 },
+			{ start: 3, end: 4 }
+		]);
 
 		assert.deepStrictEqual(cellIndexesToRanges([1, 0]), [{ start: 0, end: 2 }]);
 		assert.deepStrictEqual(cellIndexesToRanges([1, 2, 0]), [{ start: 0, end: 3 }]);
-		assert.deepStrictEqual(cellIndexesToRanges([3, 1, 0]), [{ start: 0, end: 2 }, { start: 3, end: 4 }]);
+		assert.deepStrictEqual(cellIndexesToRanges([3, 1, 0]), [
+			{ start: 0, end: 2 },
+			{ start: 3, end: 4 }
+		]);
 
 		assert.deepStrictEqual(cellIndexesToRanges([9, 10]), [{ start: 9, end: 11 }]);
 		assert.deepStrictEqual(cellIndexesToRanges([10, 9]), [{ start: 9, end: 11 }]);
 	});
 
 	test('Reduce ranges', function () {
-		assert.deepStrictEqual(reduceCellRanges([{ start: 0, end: 1 }, { start: 1, end: 2 }]), [{ start: 0, end: 2 }]);
-		assert.deepStrictEqual(reduceCellRanges([{ start: 0, end: 2 }, { start: 1, end: 3 }]), [{ start: 0, end: 3 }]);
-		assert.deepStrictEqual(reduceCellRanges([{ start: 1, end: 3 }, { start: 0, end: 2 }]), [{ start: 0, end: 3 }]);
-		assert.deepStrictEqual(reduceCellRanges([{ start: 0, end: 2 }, { start: 4, end: 5 }]), [{ start: 0, end: 2 }, { start: 4, end: 5 }]);
+		assert.deepStrictEqual(
+			reduceCellRanges([
+				{ start: 0, end: 1 },
+				{ start: 1, end: 2 }
+			]),
+			[{ start: 0, end: 2 }]
+		);
+		assert.deepStrictEqual(
+			reduceCellRanges([
+				{ start: 0, end: 2 },
+				{ start: 1, end: 3 }
+			]),
+			[{ start: 0, end: 3 }]
+		);
+		assert.deepStrictEqual(
+			reduceCellRanges([
+				{ start: 1, end: 3 },
+				{ start: 0, end: 2 }
+			]),
+			[{ start: 0, end: 3 }]
+		);
+		assert.deepStrictEqual(
+			reduceCellRanges([
+				{ start: 0, end: 2 },
+				{ start: 4, end: 5 }
+			]),
+			[
+				{ start: 0, end: 2 },
+				{ start: 4, end: 5 }
+			]
+		);
 
-		assert.deepStrictEqual(reduceCellRanges([
-			{ start: 0, end: 1 },
-			{ start: 1, end: 2 },
-			{ start: 4, end: 6 }
-		]), [
-			{ start: 0, end: 2 },
-			{ start: 4, end: 6 }
-		]);
+		assert.deepStrictEqual(
+			reduceCellRanges([
+				{ start: 0, end: 1 },
+				{ start: 1, end: 2 },
+				{ start: 4, end: 6 }
+			]),
+			[
+				{ start: 0, end: 2 },
+				{ start: 4, end: 6 }
+			]
+		);
 
-		assert.deepStrictEqual(reduceCellRanges([
-			{ start: 0, end: 1 },
-			{ start: 1, end: 3 },
-			{ start: 3, end: 4 }
-		]), [
-			{ start: 0, end: 4 }
-		]);
+		assert.deepStrictEqual(
+			reduceCellRanges([
+				{ start: 0, end: 1 },
+				{ start: 1, end: 3 },
+				{ start: 3, end: 4 }
+			]),
+			[{ start: 0, end: 4 }]
+		);
 	});
 
 	test('Reduce ranges 2, empty ranges', function () {
-		assert.deepStrictEqual(reduceCellRanges([{ start: 0, end: 0 }, { start: 0, end: 0 }]), [{ start: 0, end: 0 }]);
-		assert.deepStrictEqual(reduceCellRanges([{ start: 0, end: 0 }, { start: 1, end: 2 }]), [{ start: 1, end: 2 }]);
+		assert.deepStrictEqual(
+			reduceCellRanges([
+				{ start: 0, end: 0 },
+				{ start: 0, end: 0 }
+			]),
+			[{ start: 0, end: 0 }]
+		);
+		assert.deepStrictEqual(
+			reduceCellRanges([
+				{ start: 0, end: 0 },
+				{ start: 1, end: 2 }
+			]),
+			[{ start: 1, end: 2 }]
+		);
 		assert.deepStrictEqual(reduceCellRanges([{ start: 2, end: 2 }]), [{ start: 2, end: 2 }]);
 	});
 });

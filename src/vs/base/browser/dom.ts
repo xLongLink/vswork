@@ -49,7 +49,7 @@ export const {
 	const mainWindowRegistration = { window: mainWindow, disposables: new DisposableStore() };
 	windows.set(mainWindow.vscodeWindowId, mainWindowRegistration);
 	// The main window lives as long as this module, before which `addDisposableListener` cannot be used yet.
-	mainWindow.addEventListener('focus', () => lastFocusedWindowId = mainWindow.vscodeWindowId);
+	mainWindow.addEventListener('focus', () => (lastFocusedWindowId = mainWindow.vscodeWindowId));
 
 	const onDidRegisterWindow = new event.Emitter<IRegisteredCodeWindow>();
 	const onDidUnregisterWindow = new event.Emitter<CodeWindow>();
@@ -80,18 +80,24 @@ export const {
 			};
 			windows.set(window.vscodeWindowId, registeredWindow);
 
-			disposables.add(toDisposable(() => {
-				windows.delete(window.vscodeWindowId);
-				onDidUnregisterWindow.fire(window);
-			}));
+			disposables.add(
+				toDisposable(() => {
+					windows.delete(window.vscodeWindowId);
+					onDidUnregisterWindow.fire(window);
+				})
+			);
 
-			disposables.add(addDisposableListener(window, EventType.BEFORE_UNLOAD, () => {
-				onWillUnregisterWindow.fire(window);
-			}));
+			disposables.add(
+				addDisposableListener(window, EventType.BEFORE_UNLOAD, () => {
+					onWillUnregisterWindow.fire(window);
+				})
+			);
 
-			disposables.add(addDisposableListener(window, EventType.FOCUS, () => {
-				lastFocusedWindowId = window.vscodeWindowId;
-			}));
+			disposables.add(
+				addDisposableListener(window, EventType.FOCUS, () => {
+					lastFocusedWindowId = window.vscodeWindowId;
+				})
+			);
 			// A window can take focus as it opens, before it registers, and then has no focus event to come.
 			if (window.document.hasFocus()) {
 				lastFocusedWindowId = window.vscodeWindowId;
@@ -235,7 +241,6 @@ export function clearNode(node: HTMLElement): void {
 }
 
 class DomListener implements IDisposable {
-
 	private _handler: (e: any) => void;
 	private _node: EventTarget;
 	private readonly _type: string;
@@ -245,7 +250,7 @@ class DomListener implements IDisposable {
 		this._node = node;
 		this._type = type;
 		this._handler = handler;
-		this._options = (options || false);
+		this._options = options || false;
 		this._node.addEventListener(this._type, this._handler, this._options);
 	}
 
@@ -263,10 +268,20 @@ class DomListener implements IDisposable {
 	}
 }
 
-export function addDisposableListener<K extends keyof GlobalEventHandlersEventMap>(node: EventTarget, type: K, handler: (event: GlobalEventHandlersEventMap[K]) => void, useCapture?: boolean): IDisposable;
+export function addDisposableListener<K extends keyof GlobalEventHandlersEventMap>(
+	node: EventTarget,
+	type: K,
+	handler: (event: GlobalEventHandlersEventMap[K]) => void,
+	useCapture?: boolean
+): IDisposable;
 export function addDisposableListener(node: EventTarget, type: string, handler: (event: any) => void, useCapture?: boolean): IDisposable;
 export function addDisposableListener(node: EventTarget, type: string, handler: (event: any) => void, options: AddEventListenerOptions): IDisposable;
-export function addDisposableListener(node: EventTarget, type: string, handler: (event: any) => void, useCaptureOrOptions?: boolean | AddEventListenerOptions): IDisposable {
+export function addDisposableListener(
+	node: EventTarget,
+	type: string,
+	handler: (event: any) => void,
+	useCaptureOrOptions?: boolean | AddEventListenerOptions
+): IDisposable {
 	return new DomListener(node, type, handler, useCaptureOrOptions);
 }
 
@@ -291,7 +306,12 @@ function _wrapAsStandardKeyboardEvent(handler: (e: IKeyboardEvent) => void): (e:
 		return handler(new StandardKeyboardEvent(e));
 	};
 }
-export const addStandardDisposableListener: IAddStandardDisposableListenerSignature = function addStandardDisposableListener(node: HTMLElement | Element | Document, type: string, handler: (event: any) => void, useCapture?: boolean): IDisposable {
+export const addStandardDisposableListener: IAddStandardDisposableListenerSignature = function addStandardDisposableListener(
+	node: HTMLElement | Element | Document,
+	type: string,
+	handler: (event: any) => void,
+	useCapture?: boolean
+): IDisposable {
 	let wrapHandler = handler;
 
 	if (type === 'click' || type === 'mousedown' || type === 'contextmenu') {
@@ -303,13 +323,21 @@ export const addStandardDisposableListener: IAddStandardDisposableListenerSignat
 	return addDisposableListener(node, type, wrapHandler, useCapture);
 };
 
-export const addStandardDisposableGenericMouseDownListener = function addStandardDisposableListener(node: HTMLElement, handler: (event: any) => void, useCapture?: boolean): IDisposable {
+export const addStandardDisposableGenericMouseDownListener = function addStandardDisposableListener(
+	node: HTMLElement,
+	handler: (event: any) => void,
+	useCapture?: boolean
+): IDisposable {
 	const wrapHandler = _wrapAsStandardMouseEvent(getWindow(node), handler);
 
 	return addDisposableGenericMouseDownListener(node, wrapHandler, useCapture);
 };
 
-export const addStandardDisposableGenericMouseUpListener = function addStandardDisposableListener(node: HTMLElement, handler: (event: any) => void, useCapture?: boolean): IDisposable {
+export const addStandardDisposableGenericMouseUpListener = function addStandardDisposableListener(
+	node: HTMLElement,
+	handler: (event: any) => void,
+	useCapture?: boolean
+): IDisposable {
 	const wrapHandler = _wrapAsStandardMouseEvent(getWindow(node), handler);
 
 	return addDisposableGenericMouseUpListener(node, wrapHandler, useCapture);
@@ -374,7 +402,12 @@ export let runAtThisOrScheduleAtNextAnimationFrame: (targetWindow: Window, runne
  */
 export let scheduleAtNextAnimationFrame: (targetWindow: Window, runner: () => void, priority?: number) => IDisposable;
 
-export function disposableWindowInterval(targetWindow: Window, handler: () => void | boolean /* stop interval */ | Promise<unknown>, interval: number, iterations?: number): IDisposable {
+export function disposableWindowInterval(
+	targetWindow: Window,
+	handler: () => void | boolean /* stop interval */ | Promise<unknown>,
+	interval: number,
+	iterations?: number
+): IDisposable {
 	let iteration = 0;
 	const timer = targetWindow.setInterval(() => {
 		iteration++;
@@ -389,7 +422,6 @@ export function disposableWindowInterval(targetWindow: Window, handler: () => vo
 }
 
 export class WindowIntervalTimer extends IntervalTimer {
-
 	private readonly defaultTarget?: Window & typeof globalThis;
 
 	/**
@@ -407,7 +439,6 @@ export class WindowIntervalTimer extends IntervalTimer {
 }
 
 class AnimationFrameQueueItem implements IDisposable {
-
 	private _runner: () => void;
 	public priority: number;
 	private _canceled: boolean;
@@ -458,17 +489,19 @@ class AnimationFrameQueueItem implements IDisposable {
 	 */
 	const inAnimationFrameRunner = new Map<number /* window ID */, boolean>();
 
-	markAsSingleton(onDidUnregisterWindow(({ vscodeWindowId }) => {
-		// A callback can close its window while the current queue is being processed.
-		const currentQueue = CURRENT_QUEUE.get(vscodeWindowId);
-		if (currentQueue) {
-			currentQueue.length = 0;
-		}
-		NEXT_QUEUE.delete(vscodeWindowId);
-		CURRENT_QUEUE.delete(vscodeWindowId);
-		animFrameRequested.delete(vscodeWindowId);
-		inAnimationFrameRunner.delete(vscodeWindowId);
-	}));
+	markAsSingleton(
+		onDidUnregisterWindow(({ vscodeWindowId }) => {
+			// A callback can close its window while the current queue is being processed.
+			const currentQueue = CURRENT_QUEUE.get(vscodeWindowId);
+			if (currentQueue) {
+				currentQueue.length = 0;
+			}
+			NEXT_QUEUE.delete(vscodeWindowId);
+			CURRENT_QUEUE.delete(vscodeWindowId);
+			animFrameRequested.delete(vscodeWindowId);
+			inAnimationFrameRunner.delete(vscodeWindowId);
+		})
+	);
 
 	const animationFrameRunner = (targetWindowId: number) => {
 		if (!animFrameRequested.has(targetWindowId)) {
@@ -541,7 +574,6 @@ export function modify(targetWindow: Window, callback: () => void): IDisposable 
  * instead of timeouts.
  */
 export class AnimationFrameScheduler implements IDisposable {
-
 	private readonly runner: () => void;
 	private readonly node: Node;
 	private readonly pendingRunner = new MutableDisposable<IDisposable>();
@@ -599,8 +631,13 @@ function DEFAULT_EVENT_MERGER<T>(_lastEvent: unknown, currentEvent: T) {
 }
 
 class TimeoutThrottledDomListener<R, E extends Event> extends Disposable {
-
-	constructor(node: Node, type: string, handler: (event: R) => void, eventMerger: IEventMerger<R, E> = DEFAULT_EVENT_MERGER as IEventMerger<R, E>, minimumTimeMs: number = MINIMUM_TIME_MS) {
+	constructor(
+		node: Node,
+		type: string,
+		handler: (event: R) => void,
+		eventMerger: IEventMerger<R, E> = DEFAULT_EVENT_MERGER as IEventMerger<R, E>,
+		minimumTimeMs: number = MINIMUM_TIME_MS
+	) {
 		super();
 
 		let lastEvent: R | null = null;
@@ -608,27 +645,34 @@ class TimeoutThrottledDomListener<R, E extends Event> extends Disposable {
 		const timeout = this._register(new TimeoutTimer());
 
 		const invokeHandler = () => {
-			lastHandlerTime = (new Date()).getTime();
+			lastHandlerTime = new Date().getTime();
 			handler(<R>lastEvent);
 			lastEvent = null;
 		};
 
-		this._register(addDisposableListener(node, type, (e) => {
+		this._register(
+			addDisposableListener(node, type, e => {
+				lastEvent = eventMerger(lastEvent, e);
+				const elapsedTime = new Date().getTime() - lastHandlerTime;
 
-			lastEvent = eventMerger(lastEvent, e);
-			const elapsedTime = (new Date()).getTime() - lastHandlerTime;
-
-			if (elapsedTime >= minimumTimeMs) {
-				timeout.cancel();
-				invokeHandler();
-			} else {
-				timeout.setIfNotSet(invokeHandler, minimumTimeMs - elapsedTime);
-			}
-		}));
+				if (elapsedTime >= minimumTimeMs) {
+					timeout.cancel();
+					invokeHandler();
+				} else {
+					timeout.setIfNotSet(invokeHandler, minimumTimeMs - elapsedTime);
+				}
+			})
+		);
 	}
 }
 
-export function addDisposableThrottledListener<R, E extends Event = Event>(node: any, type: string, handler: (event: R) => void, eventMerger?: IEventMerger<R, E>, minimumTimeMs?: number): IDisposable {
+export function addDisposableThrottledListener<R, E extends Event = Event>(
+	node: any,
+	type: string,
+	handler: (event: R) => void,
+	eventMerger?: IEventMerger<R, E>,
+	minimumTimeMs?: number
+): IDisposable {
 	return new TimeoutThrottledDomListener<R, E>(node, type, handler, eventMerger, minimumTimeMs);
 }
 
@@ -738,13 +782,12 @@ export interface IDimension {
 }
 
 export class Dimension implements IDimension {
-
 	static readonly None = new Dimension(0, 0);
 
 	constructor(
 		readonly width: number,
-		readonly height: number,
-	) { }
+		readonly height: number
+	) {}
 
 	with(width: number = this.width, height: number = this.height): Dimension {
 		if (width !== this.width || height !== this.height) {
@@ -791,9 +834,9 @@ export function getTopLeftOffset(element: HTMLElement): IDomPosition {
 	let left = element.offsetLeft;
 
 	while (
-		(element = <HTMLElement>element.parentNode) !== null
-		&& element !== element.ownerDocument.body
-		&& element !== element.ownerDocument.documentElement
+		(element = <HTMLElement>element.parentNode) !== null &&
+		element !== element.ownerDocument.body &&
+		element !== element.ownerDocument.documentElement
 	) {
 		top -= element.scrollTop;
 		const c = isShadowRoot(element) ? null : getComputedStyle(element);
@@ -937,13 +980,19 @@ export function alignToDevicePixels(element: HTMLElement, direction: IDevicePixe
  * 0, and without an `end`, `'nearestEnd'` leaves a position already on a whole device pixel in place,
  * so repeated calls on a measured element are stable.
  */
-export function getDevicePixelAlignmentOffset(position: number, devicePixelRatio: number, rounding: DevicePixelRounding = 'nearest', size = 0, end?: number): number {
+export function getDevicePixelAlignmentOffset(
+	position: number,
+	devicePixelRatio: number,
+	rounding: DevicePixelRounding = 'nearest',
+	size = 0,
+	end?: number
+): number {
 	if (rounding === 'none') {
 		return 0;
 	}
 	// Chromium floors positions to 1/64 device pixel, so a whole device pixel can only be reached to within that. Above a ratio of 1,
 	// the 1/64 CSS pixel already allowed is at least that. The small margin absorbs float32 client rects.
-	const tolerance = Math.max(devicePixelRatio, 1) / 64 * 1.05;
+	const tolerance = (Math.max(devicePixelRatio, 1) / 64) * 1.05;
 	const device = position * devicePixelRatio;
 	// An aligned start already paints the far edge its rounded size further on. Recomputing that edge from a start floored just short of
 	// its device pixel can round it a device pixel earlier, and so move an aligned element again. An explicit `end` is not read back, so
@@ -953,10 +1002,18 @@ export function getDevicePixelAlignmentOffset(position: number, devicePixelRatio
 	}
 	let target: number;
 	switch (rounding) {
-		case 'start': target = Math.floor(device + tolerance); break;
-		case 'end': target = Math.ceil(device - tolerance); break;
-		case 'nearestEnd': target = Math.round((end ?? position + size) * devicePixelRatio) - Math.round(size * devicePixelRatio); break;
-		default: target = Math.round(device); break;
+		case 'start':
+			target = Math.floor(device + tolerance);
+			break;
+		case 'end':
+			target = Math.ceil(device - tolerance);
+			break;
+		case 'nearestEnd':
+			target = Math.round((end ?? position + size) * devicePixelRatio) - Math.round(size * devicePixelRatio);
+			break;
+		default:
+			target = Math.round(device);
+			break;
 	}
 	return Math.abs(target - device) <= tolerance ? 0 : (target - device) / devicePixelRatio;
 }
@@ -975,7 +1032,6 @@ function alignInset(element: HTMLElement, start: 'left' | 'top', end: 'right' | 
 		element.style[end] = `${parseFloat(endValue) - offset}px`;
 	}
 }
-
 
 // Adapted from WinJS
 // Gets the width of the element, including margins.
@@ -1022,7 +1078,7 @@ function getRelativeLeft(element: HTMLElement, parent: HTMLElement): number {
 }
 
 export function getLargestChildWidth(parent: HTMLElement, children: HTMLElement[]): number {
-	const childWidths = children.map((child) => {
+	const childWidths = children.map(child => {
 		return Math.max(getTotalScrollWidth(child), getTotalWidth(child)) + getRelativeLeft(child, parent) || 0;
 	});
 	const maxWidth = Math.max(...childWidths);
@@ -1107,9 +1163,7 @@ export function hasParentWithClass(node: HTMLElement, clazz: string | readonly s
 }
 
 export function isShadowRoot(node: Node): node is ShadowRoot {
-	return (
-		node && !!(<ShadowRoot>node).host && !!(<ShadowRoot>node).mode
-	);
+	return node && !!(<ShadowRoot>node).host && !!(<ShadowRoot>node).mode;
 }
 
 export function isInShadowDOM(domNode: Node): boolean {
@@ -1208,8 +1262,7 @@ interface IMutationObserver {
 	readonly onDidMutate: event.Event<MutationRecord[]>;
 }
 
-export const sharedMutationObserver = new class {
-
+export const sharedMutationObserver = new (class {
 	readonly mutationObservers = new Map<Node, Map<number, IMutationObserver>>();
 
 	observe(target: Node, disposables: DisposableStore, options?: MutationObserverInit): event.Event<MutationRecord[]> {
@@ -1226,25 +1279,27 @@ export const sharedMutationObserver = new class {
 			const observer = new MutationObserver(mutations => onDidMutate.fire(mutations));
 			observer.observe(target, options);
 
-			const resolvedMutationObserverPerOptions = mutationObserverPerOptions = {
+			const resolvedMutationObserverPerOptions = (mutationObserverPerOptions = {
 				users: 1,
 				observer,
 				onDidMutate: onDidMutate.event
-			};
+			});
 
-			disposables.add(toDisposable(() => {
-				resolvedMutationObserverPerOptions.users -= 1;
+			disposables.add(
+				toDisposable(() => {
+					resolvedMutationObserverPerOptions.users -= 1;
 
-				if (resolvedMutationObserverPerOptions.users === 0) {
-					onDidMutate.dispose();
-					observer.disconnect();
+					if (resolvedMutationObserverPerOptions.users === 0) {
+						onDidMutate.dispose();
+						observer.disconnect();
 
-					mutationObserversPerTarget?.delete(optionsHash);
-					if (mutationObserversPerTarget?.size === 0) {
-						this.mutationObservers.delete(target);
+						mutationObserversPerTarget?.delete(optionsHash);
+						if (mutationObserversPerTarget?.size === 0) {
+							this.mutationObservers.delete(target);
+						}
 					}
-				}
-			}));
+				})
+			);
 
 			mutationObserversPerTarget.set(optionsHash, mutationObserverPerOptions);
 		} else {
@@ -1253,7 +1308,7 @@ export const sharedMutationObserver = new class {
 
 		return mutationObserverPerOptions.onDidMutate;
 	}
-};
+})();
 
 export function createMetaElement(container: HTMLElement = mainWindow.document.head): HTMLMetaElement {
 	return createHeadElement('meta', container);
@@ -1437,19 +1492,22 @@ export function restoreParentsScrollTop(node: Element, state: number[]): void {
 }
 
 class FocusTracker extends Disposable implements IFocusTracker {
-
 	private readonly _onDidFocus = this._register(new event.Emitter<void>());
-	get onDidFocus() { return this._onDidFocus.event; }
+	get onDidFocus() {
+		return this._onDidFocus.event;
+	}
 
 	private readonly _onDidBlur = this._register(new event.Emitter<void>());
-	get onDidBlur() { return this._onDidBlur.event; }
+	get onDidBlur() {
+		return this._onDidBlur.event;
+	}
 
 	private _refreshStateHandler: () => void;
 
 	private static hasFocusWithin(element: HTMLElement | Window): boolean {
 		if (isHTMLElement(element)) {
 			const shadowRoot = getShadowRoot(element);
-			const activeElement = (shadowRoot ? shadowRoot.activeElement : element.ownerDocument.activeElement);
+			const activeElement = shadowRoot ? shadowRoot.activeElement : element.ownerDocument.activeElement;
 			return isAncestor(activeElement, element);
 		} else {
 			const window = element;
@@ -1500,7 +1558,6 @@ class FocusTracker extends Disposable implements IFocusTracker {
 			this._register(addDisposableListener(element, EventType.FOCUS_IN, () => this._refreshStateHandler()));
 			this._register(addDisposableListener(element, EventType.FOCUS_OUT, () => this._refreshStateHandler()));
 		}
-
 	}
 
 	refreshState() {
@@ -1588,7 +1645,6 @@ function _$<T extends Element>(namespace: Namespace, description: string, attrs?
 				if (value) {
 					result.setAttribute(name, 'true');
 				}
-
 			} else {
 				result.setAttribute(name, value);
 			}
@@ -1746,15 +1802,12 @@ export function windowOpenNoOpener(url: string): void {
  *
  * In otherwords, you should almost always use {@link windowOpenNoOpener} instead of this function.
  */
-const popupWidth = 780, popupHeight = 640;
+const popupWidth = 780,
+	popupHeight = 640;
 export function windowOpenPopup(url: string): void {
 	const left = Math.floor(mainWindow.screenLeft + mainWindow.innerWidth / 2 - popupWidth / 2);
 	const top = Math.floor(mainWindow.screenTop + mainWindow.innerHeight / 2 - popupHeight / 2);
-	mainWindow.open(
-		url,
-		'_blank',
-		`width=${popupWidth},height=${popupHeight},top=${top},left=${left}`
-	);
+	mainWindow.open(url, '_blank', `width=${popupWidth},height=${popupHeight},top=${top},left=${left}`);
 }
 
 let reservedExternalWindow: Window | undefined;
@@ -1799,7 +1852,8 @@ function showMessageInWindow(target: Window, message: string): void {
 		const doc = target.document;
 		doc.title = message; // otherwise announced as `about:blank`
 		doc.documentElement.style.cssText = 'color-scheme:light dark';
-		doc.body.style.cssText = 'margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:Canvas;color:CanvasText;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif';
+		doc.body.style.cssText =
+			'margin:0;height:100vh;display:flex;align-items:center;justify-content:center;background:Canvas;color:CanvasText;font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif';
 		doc.body.textContent = message;
 	} catch {
 		// the window may already have navigated
@@ -1879,7 +1933,6 @@ export function animate(targetWindow: Window, fn: () => void): IDisposable {
 RemoteAuthorities.setPreferredWebSchema(/^https:/.test(mainWindow.location.href) ? 'https' : 'http');
 
 export function triggerDownload(dataOrUri: Uint8Array | URI, name: string): void {
-
 	// If the data is provided as Buffer, we create a
 	// blob URL out of it to produce a valid link
 	let url: string;
@@ -1930,7 +1983,6 @@ export async function triggerUpload(accept?: string): Promise<FileList | undefin
 }
 
 export enum DetectedFullscreenMode {
-
 	/**
 	 * The document is fullscreen, e.g. because an element
 	 * in the document requested to be fullscreen.
@@ -1945,7 +1997,6 @@ export enum DetectedFullscreenMode {
 }
 
 export interface IDetectedFullscreen {
-
 	/**
 	 * Figure out if the document is fullscreen or the browser.
 	 */
@@ -1959,7 +2010,6 @@ export interface IDetectedFullscreen {
 }
 
 export function detectFullscreen(targetWindow: Window): IDetectedFullscreen | null {
-
 	// Browser fullscreen: use DOM APIs to detect
 	// eslint-disable-next-line local/code-no-any-casts
 	if (targetWindow.document.fullscreenElement || (<any>targetWindow.document).webkitFullscreenElement || (<any>targetWindow.document).webkitIsFullScreen) {
@@ -2010,7 +2060,6 @@ export interface IModifierKeyStatus {
 }
 
 export class ModifierKeyEmitter extends event.Emitter<IModifierKeyStatus> {
-
 	// This emitter is a lazily created singleton (see `getInstance`) that is allowed
 	// to outlive the test that happens to create it first. `Emitter` itself is not
 	// tracked, so the store has to be marked to keep it out of leak detection.
@@ -2028,94 +2077,136 @@ export class ModifierKeyEmitter extends event.Emitter<IModifierKeyStatus> {
 			metaKey: false
 		};
 
-		this._subscriptions.add(event.Event.runAndSubscribe(onDidRegisterWindow, ({ window, disposables }) => this.registerListeners(window, disposables), { window: mainWindow, disposables: this._subscriptions }));
+		this._subscriptions.add(
+			event.Event.runAndSubscribe(onDidRegisterWindow, ({ window, disposables }) => this.registerListeners(window, disposables), {
+				window: mainWindow,
+				disposables: this._subscriptions
+			})
+		);
 	}
 
 	private registerListeners(window: Window, disposables: DisposableStore): void {
-		disposables.add(addDisposableListener(window, 'keydown', e => {
-			if (e.defaultPrevented) {
-				return;
-			}
+		disposables.add(
+			addDisposableListener(
+				window,
+				'keydown',
+				e => {
+					if (e.defaultPrevented) {
+						return;
+					}
 
-			const event = new StandardKeyboardEvent(e);
-			// If Alt-key keydown event is repeated, ignore it #112347
-			// Only known to be necessary for Alt-Key at the moment #115810
-			if (event.keyCode === KeyCode.Alt && e.repeat) {
-				return;
-			}
+					const event = new StandardKeyboardEvent(e);
+					// If Alt-key keydown event is repeated, ignore it #112347
+					// Only known to be necessary for Alt-Key at the moment #115810
+					if (event.keyCode === KeyCode.Alt && e.repeat) {
+						return;
+					}
 
-			if (e.altKey && !this._keyStatus.altKey) {
-				this._keyStatus.lastKeyPressed = 'alt';
-			} else if (e.ctrlKey && !this._keyStatus.ctrlKey) {
-				this._keyStatus.lastKeyPressed = 'ctrl';
-			} else if (e.metaKey && !this._keyStatus.metaKey) {
-				this._keyStatus.lastKeyPressed = 'meta';
-			} else if (e.shiftKey && !this._keyStatus.shiftKey) {
-				this._keyStatus.lastKeyPressed = 'shift';
-			} else if (event.keyCode !== KeyCode.Alt) {
-				this._keyStatus.lastKeyPressed = undefined;
-			} else {
-				return;
-			}
+					if (e.altKey && !this._keyStatus.altKey) {
+						this._keyStatus.lastKeyPressed = 'alt';
+					} else if (e.ctrlKey && !this._keyStatus.ctrlKey) {
+						this._keyStatus.lastKeyPressed = 'ctrl';
+					} else if (e.metaKey && !this._keyStatus.metaKey) {
+						this._keyStatus.lastKeyPressed = 'meta';
+					} else if (e.shiftKey && !this._keyStatus.shiftKey) {
+						this._keyStatus.lastKeyPressed = 'shift';
+					} else if (event.keyCode !== KeyCode.Alt) {
+						this._keyStatus.lastKeyPressed = undefined;
+					} else {
+						return;
+					}
 
-			this._keyStatus.altKey = e.altKey;
-			this._keyStatus.ctrlKey = e.ctrlKey;
-			this._keyStatus.metaKey = e.metaKey;
-			this._keyStatus.shiftKey = e.shiftKey;
+					this._keyStatus.altKey = e.altKey;
+					this._keyStatus.ctrlKey = e.ctrlKey;
+					this._keyStatus.metaKey = e.metaKey;
+					this._keyStatus.shiftKey = e.shiftKey;
 
-			if (this._keyStatus.lastKeyPressed) {
-				this.fireWithEvent(e);
-			}
-		}, true));
+					if (this._keyStatus.lastKeyPressed) {
+						this.fireWithEvent(e);
+					}
+				},
+				true
+			)
+		);
 
-		disposables.add(addDisposableListener(window, 'keyup', e => {
-			if (e.defaultPrevented) {
-				return;
-			}
+		disposables.add(
+			addDisposableListener(
+				window,
+				'keyup',
+				e => {
+					if (e.defaultPrevented) {
+						return;
+					}
 
-			if (!e.altKey && this._keyStatus.altKey) {
-				this._keyStatus.lastKeyReleased = 'alt';
-			} else if (!e.ctrlKey && this._keyStatus.ctrlKey) {
-				this._keyStatus.lastKeyReleased = 'ctrl';
-			} else if (!e.metaKey && this._keyStatus.metaKey) {
-				this._keyStatus.lastKeyReleased = 'meta';
-			} else if (!e.shiftKey && this._keyStatus.shiftKey) {
-				this._keyStatus.lastKeyReleased = 'shift';
-			} else {
-				this._keyStatus.lastKeyReleased = undefined;
-			}
+					if (!e.altKey && this._keyStatus.altKey) {
+						this._keyStatus.lastKeyReleased = 'alt';
+					} else if (!e.ctrlKey && this._keyStatus.ctrlKey) {
+						this._keyStatus.lastKeyReleased = 'ctrl';
+					} else if (!e.metaKey && this._keyStatus.metaKey) {
+						this._keyStatus.lastKeyReleased = 'meta';
+					} else if (!e.shiftKey && this._keyStatus.shiftKey) {
+						this._keyStatus.lastKeyReleased = 'shift';
+					} else {
+						this._keyStatus.lastKeyReleased = undefined;
+					}
 
-			if (this._keyStatus.lastKeyPressed !== this._keyStatus.lastKeyReleased) {
-				this._keyStatus.lastKeyPressed = undefined;
-			}
+					if (this._keyStatus.lastKeyPressed !== this._keyStatus.lastKeyReleased) {
+						this._keyStatus.lastKeyPressed = undefined;
+					}
 
-			this._keyStatus.altKey = e.altKey;
-			this._keyStatus.ctrlKey = e.ctrlKey;
-			this._keyStatus.metaKey = e.metaKey;
-			this._keyStatus.shiftKey = e.shiftKey;
+					this._keyStatus.altKey = e.altKey;
+					this._keyStatus.ctrlKey = e.ctrlKey;
+					this._keyStatus.metaKey = e.metaKey;
+					this._keyStatus.shiftKey = e.shiftKey;
 
-			if (this._keyStatus.lastKeyReleased) {
-				this.fireWithEvent(e);
-			}
-		}, true));
+					if (this._keyStatus.lastKeyReleased) {
+						this.fireWithEvent(e);
+					}
+				},
+				true
+			)
+		);
 
-		disposables.add(addDisposableListener(window.document.body, 'mousedown', () => {
-			this._keyStatus.lastKeyPressed = undefined;
-		}, true));
+		disposables.add(
+			addDisposableListener(
+				window.document.body,
+				'mousedown',
+				() => {
+					this._keyStatus.lastKeyPressed = undefined;
+				},
+				true
+			)
+		);
 
-		disposables.add(addDisposableListener(window.document.body, 'mouseup', () => {
-			this._keyStatus.lastKeyPressed = undefined;
-		}, true));
+		disposables.add(
+			addDisposableListener(
+				window.document.body,
+				'mouseup',
+				() => {
+					this._keyStatus.lastKeyPressed = undefined;
+				},
+				true
+			)
+		);
 
-		disposables.add(addDisposableListener(window.document.body, 'mousemove', e => {
-			if (e.buttons) {
-				this._keyStatus.lastKeyPressed = undefined;
-			}
-		}, true));
+		disposables.add(
+			addDisposableListener(
+				window.document.body,
+				'mousemove',
+				e => {
+					if (e.buttons) {
+						this._keyStatus.lastKeyPressed = undefined;
+					}
+				},
+				true
+			)
+		);
 
-		disposables.add(addDisposableListener(window, 'blur', () => {
-			this.resetKeyStatus();
-		}));
+		disposables.add(
+			addDisposableListener(window, 'blur', () => {
+				this.resetKeyStatus();
+			})
+		);
 	}
 
 	get keyStatus(): IModifierKeyStatus {
@@ -2196,7 +2287,6 @@ export interface IDragAndDropObserverCallbacks {
 }
 
 export class DragAndDropObserver extends Disposable {
-
 	// A helper to fix issues with repeated DRAG_ENTER / DRAG_LEAVE
 	// calls see https://github.com/microsoft/vscode/issues/14470
 	// when the element has child elements where the events are fired
@@ -2206,7 +2296,10 @@ export class DragAndDropObserver extends Disposable {
 	// Allows to measure the duration of the drag operation.
 	private dragStartTime = 0;
 
-	constructor(private readonly element: HTMLElement, private readonly callbacks: IDragAndDropObserverCallbacks) {
+	constructor(
+		private readonly element: HTMLElement,
+		private readonly callbacks: IDragAndDropObserverCallbacks
+	) {
 		super();
 
 		this.registerListeners();
@@ -2220,49 +2313,63 @@ export class DragAndDropObserver extends Disposable {
 
 	private registerListeners(): void {
 		if (this.callbacks.onDragStart) {
-			this._register(addDisposableListener(this.element, EventType.DRAG_START, (e: DragEvent) => {
-				this.callbacks.onDragStart?.(e);
-			}));
+			this._register(
+				addDisposableListener(this.element, EventType.DRAG_START, (e: DragEvent) => {
+					this.callbacks.onDragStart?.(e);
+				})
+			);
 		}
 
 		if (this.callbacks.onDrag) {
-			this._register(addDisposableListener(this.element, EventType.DRAG, (e: DragEvent) => {
-				this.callbacks.onDrag?.(e);
-			}));
+			this._register(
+				addDisposableListener(this.element, EventType.DRAG, (e: DragEvent) => {
+					this.callbacks.onDrag?.(e);
+				})
+			);
 		}
 
-		this._register(addDisposableListener(this.element, EventType.DRAG_ENTER, (e: DragEvent) => {
-			this.counter++;
-			this.dragStartTime = e.timeStamp;
+		this._register(
+			addDisposableListener(this.element, EventType.DRAG_ENTER, (e: DragEvent) => {
+				this.counter++;
+				this.dragStartTime = e.timeStamp;
 
-			this.callbacks.onDragEnter?.(e);
-		}));
+				this.callbacks.onDragEnter?.(e);
+			})
+		);
 
-		this._register(addDisposableListener(this.element, EventType.DRAG_OVER, (e: DragEvent) => {
-			e.preventDefault(); // needed so that the drop event fires (https://stackoverflow.com/questions/21339924/drop-event-not-firing-in-chrome)
+		this._register(
+			addDisposableListener(this.element, EventType.DRAG_OVER, (e: DragEvent) => {
+				e.preventDefault(); // needed so that the drop event fires (https://stackoverflow.com/questions/21339924/drop-event-not-firing-in-chrome)
 
-			this.callbacks.onDragOver?.(e, e.timeStamp - this.dragStartTime);
-		}));
+				this.callbacks.onDragOver?.(e, e.timeStamp - this.dragStartTime);
+			})
+		);
 
-		this._register(addDisposableListener(this.element, EventType.DRAG_LEAVE, (e: DragEvent) => {
-			this.counter--;
+		this._register(
+			addDisposableListener(this.element, EventType.DRAG_LEAVE, (e: DragEvent) => {
+				this.counter--;
 
-			if (this.counter === 0) {
-				this.dragStartTime = 0;
+				if (this.counter === 0) {
+					this.dragStartTime = 0;
 
-				this.callbacks.onDragLeave?.(e);
-			}
-		}));
+					this.callbacks.onDragLeave?.(e);
+				}
+			})
+		);
 
-		this._register(addDisposableListener(this.element, EventType.DRAG_END, (e: DragEvent) => {
-			this.reset();
-			this.callbacks.onDragEnd?.(e);
-		}));
+		this._register(
+			addDisposableListener(this.element, EventType.DRAG_END, (e: DragEvent) => {
+				this.reset();
+				this.callbacks.onDragEnd?.(e);
+			})
+		);
 
-		this._register(addDisposableListener(this.element, EventType.DROP, (e: DragEvent) => {
-			this.reset();
-			this.callbacks.onDrop?.(e);
-		}));
+		this._register(
+			addDisposableListener(this.element, EventType.DROP, (e: DragEvent) => {
+				this.reset();
+				this.callbacks.onDrop?.(e);
+			})
+		);
 	}
 }
 
@@ -2301,7 +2408,6 @@ export class DragAndDropObserver extends Disposable {
  * seam that defaults to `targetWindow.ResizeObserver`.
  */
 export class DisposableResizeObserver extends Disposable {
-
 	private readonly observer: ResizeObserver;
 	readonly name: string;
 
@@ -2309,7 +2415,7 @@ export class DisposableResizeObserver extends Disposable {
 		name: string,
 		callback: ResizeObserverCallback,
 		targetWindow: CodeWindow = mainWindow,
-		options?: { resizeObserverCtor?: typeof ResizeObserver },
+		options?: { resizeObserverCtor?: typeof ResizeObserver }
 	) {
 		super();
 		this.name = name;
@@ -2387,7 +2493,7 @@ function recordDisposableResizeObserverInvocation(targetWindow: CodeWindow, name
  */
 export function getRecentDisposableResizeObserverContextForLoopError(
 	message: string | undefined | null,
-	targetWindow: CodeWindow = mainWindow,
+	targetWindow: CodeWindow = mainWindow
 ): string | undefined {
 	if (typeof message !== 'string' || !message.includes('ResizeObserver loop')) {
 		return undefined;
@@ -2406,29 +2512,28 @@ export function getRecentDisposableResizeObserverContextForLoopError(
 type HTMLElementAttributeKeys<T> = Partial<{ [K in keyof T]: T[K] extends Function ? never : T[K] extends object ? HTMLElementAttributeKeys<T[K]> : T[K] }>;
 type ElementAttributes<T> = HTMLElementAttributeKeys<T> & Record<string, any>;
 type RemoveHTMLElement<T> = T extends HTMLElement ? never : T;
-type UnionToIntersection<U> = (U extends any ? (k: U) => void : never) extends ((k: infer I) => void) ? I : never;
+type UnionToIntersection<U> = (U extends any ? (k: U) => void : never) extends (k: infer I) => void ? I : never;
 type ArrayToObj<T extends readonly any[]> = UnionToIntersection<RemoveHTMLElement<T[number]>>;
 type HHTMLElementTagNameMap = HTMLElementTagNameMap & { '': HTMLDivElement };
 
 type TagToElement<T> = T extends `${infer TStart}#${string}`
 	? TStart extends keyof HHTMLElementTagNameMap
-	? HHTMLElementTagNameMap[TStart]
-	: HTMLElement
+		? HHTMLElementTagNameMap[TStart]
+		: HTMLElement
 	: T extends `${infer TStart}.${string}`
-	? TStart extends keyof HHTMLElementTagNameMap
-	? HHTMLElementTagNameMap[TStart]
-	: HTMLElement
-	: T extends keyof HTMLElementTagNameMap
-	? HTMLElementTagNameMap[T]
-	: HTMLElement;
+		? TStart extends keyof HHTMLElementTagNameMap
+			? HHTMLElementTagNameMap[TStart]
+			: HTMLElement
+		: T extends keyof HTMLElementTagNameMap
+			? HTMLElementTagNameMap[T]
+			: HTMLElement;
 
 type TagToElementAndId<TTag> = TTag extends `${infer TTag}@${infer TId}`
 	? { element: TagToElement<TTag>; id: TId }
 	: { element: TagToElement<TTag>; id: 'root' };
 
-type TagToRecord<TTag> = TagToElementAndId<TTag> extends { element: infer TElement; id: infer TId }
-	? Record<(TId extends string ? TId : never) | 'root', TElement>
-	: never;
+type TagToRecord<TTag> =
+	TagToElementAndId<TTag> extends { element: infer TElement; id: infer TId } ? Record<(TId extends string ? TId : never) | 'root', TElement> : never;
 
 type Child = HTMLElement | string | Record<string, HTMLElement>;
 
@@ -2448,24 +2553,29 @@ const H_REGEX = /(?<tag>[\w\-]+)?(?:#(?<id>[\w\-]+))?(?<class>(?:\.(?:[\w\-]+))*
  * ]);
  * const editor = createEditor(elements.editor);
  * ```
-*/
-export function h<TTag extends string>
-	(tag: TTag):
-	TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
+ */
+export function h<TTag extends string>(tag: TTag): TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
 
-export function h<TTag extends string, T extends Child[]>
-	(tag: TTag, children: [...T]):
-	(ArrayToObj<T> & TagToRecord<TTag>) extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
+export function h<TTag extends string, T extends Child[]>(
+	tag: TTag,
+	children: [...T]
+): ArrayToObj<T> & TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
 
-export function h<TTag extends string>
-	(tag: TTag, attributes: Partial<ElementAttributes<TagToElement<TTag>>>):
-	TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
+export function h<TTag extends string>(
+	tag: TTag,
+	attributes: Partial<ElementAttributes<TagToElement<TTag>>>
+): TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
 
-export function h<TTag extends string, T extends Child[]>
-	(tag: TTag, attributes: Partial<ElementAttributes<TagToElement<TTag>>>, children: [...T]):
-	(ArrayToObj<T> & TagToRecord<TTag>) extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
+export function h<TTag extends string, T extends Child[]>(
+	tag: TTag,
+	attributes: Partial<ElementAttributes<TagToElement<TTag>>>,
+	children: [...T]
+): ArrayToObj<T> & TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
 
-export function h(tag: string, ...args: [] | [attributes: { $: string } & Partial<ElementAttributes<HTMLElement>> | Record<string, any>, children?: any[]] | [children: any[]]): Record<string, HTMLElement> {
+export function h(
+	tag: string,
+	...args: [] | [attributes: ({ $: string } & Partial<ElementAttributes<HTMLElement>>) | Record<string, any>, children?: any[]] | [children: any[]]
+): Record<string, HTMLElement> {
 	let attributes: { $?: string } & Partial<ElementAttributes<HTMLElement>>;
 	let children: (Record<string, HTMLElement> | HTMLElement)[] | undefined;
 
@@ -2474,7 +2584,7 @@ export function h(tag: string, ...args: [] | [attributes: { $: string } & Partia
 		children = args[0];
 	} else {
 		// eslint-disable-next-line local/code-no-any-casts
-		attributes = args[0] as any || {};
+		attributes = (args[0] as any) || {};
 		children = args[1];
 	}
 
@@ -2534,10 +2644,7 @@ export function h(tag: string, ...args: [] | [attributes: { $: string } & Partia
 			continue;
 		} else if (key === 'style') {
 			for (const [cssKey, cssValue] of Object.entries(value)) {
-				el.style.setProperty(
-					camelCaseToHyphenCase(cssKey),
-					typeof cssValue === 'number' ? cssValue + 'px' : '' + cssValue
-				);
+				el.style.setProperty(camelCaseToHyphenCase(cssKey), typeof cssValue === 'number' ? cssValue + 'px' : '' + cssValue);
 			}
 		} else if (key === 'tabIndex') {
 			el.tabIndex = value;
@@ -2552,23 +2659,28 @@ export function h(tag: string, ...args: [] | [attributes: { $: string } & Partia
 }
 
 /** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem<TTag extends string>
-	(tag: TTag):
-	TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
+export function svgElem<TTag extends string>(tag: TTag): TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
 /** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem<TTag extends string, T extends Child[]>
-	(tag: TTag, children: [...T]):
-	(ArrayToObj<T> & TagToRecord<TTag>) extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
+export function svgElem<TTag extends string, T extends Child[]>(
+	tag: TTag,
+	children: [...T]
+): ArrayToObj<T> & TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
 /** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem<TTag extends string>
-	(tag: TTag, attributes: Partial<ElementAttributes<TagToElement<TTag>>>):
-	TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
+export function svgElem<TTag extends string>(
+	tag: TTag,
+	attributes: Partial<ElementAttributes<TagToElement<TTag>>>
+): TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
 /** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem<TTag extends string, T extends Child[]>
-	(tag: TTag, attributes: Partial<ElementAttributes<TagToElement<TTag>>>, children: [...T]):
-	(ArrayToObj<T> & TagToRecord<TTag>) extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
+export function svgElem<TTag extends string, T extends Child[]>(
+	tag: TTag,
+	attributes: Partial<ElementAttributes<TagToElement<TTag>>>,
+	children: [...T]
+): ArrayToObj<T> & TagToRecord<TTag> extends infer Y ? { [TKey in keyof Y]: Y[TKey] } : never;
 /** @deprecated This is a duplication of the h function. Needs cleanup. */
-export function svgElem(tag: string, ...args: [] | [attributes: { $: string } & Partial<ElementAttributes<HTMLElement>> | Record<string, any>, children?: any[]] | [children: any[]]): Record<string, HTMLElement> {
+export function svgElem(
+	tag: string,
+	...args: [] | [attributes: ({ $: string } & Partial<ElementAttributes<HTMLElement>>) | Record<string, any>, children?: any[]] | [children: any[]]
+): Record<string, HTMLElement> {
 	let attributes: { $?: string } & Partial<ElementAttributes<HTMLElement>>;
 	let children: (Record<string, HTMLElement> | HTMLElement)[] | undefined;
 
@@ -2577,7 +2689,7 @@ export function svgElem(tag: string, ...args: [] | [attributes: { $: string } & 
 		children = args[0];
 	} else {
 		// eslint-disable-next-line local/code-no-any-casts
-		attributes = args[0] as any || {};
+		attributes = (args[0] as any) || {};
 		children = args[1];
 	}
 
@@ -2638,10 +2750,7 @@ export function svgElem(tag: string, ...args: [] | [attributes: { $: string } & 
 			continue;
 		} else if (key === 'style') {
 			for (const [cssKey, cssValue] of Object.entries(value)) {
-				el.style.setProperty(
-					camelCaseToHyphenCase(cssKey),
-					typeof cssValue === 'number' ? cssValue + 'px' : '' + cssValue
-				);
+				el.style.setProperty(camelCaseToHyphenCase(cssKey), typeof cssValue === 'number' ? cssValue + 'px' : '' + cssValue);
 			}
 		} else if (key === 'tabIndex') {
 			el.tabIndex = value;
@@ -2681,19 +2790,21 @@ export function trackAttributes(from: Element, to: Element, filter?: string[]): 
 
 	const disposables = new DisposableStore();
 
-	disposables.add(sharedMutationObserver.observe(from, disposables, { attributes: true, attributeFilter: filter })(mutations => {
-		for (const mutation of mutations) {
-			if (mutation.type === 'attributes' && mutation.attributeName) {
-				copyAttribute(from, to, mutation.attributeName);
+	disposables.add(
+		sharedMutationObserver.observe(from, disposables, { attributes: true, attributeFilter: filter })(mutations => {
+			for (const mutation of mutations) {
+				if (mutation.type === 'attributes' && mutation.attributeName) {
+					copyAttribute(from, to, mutation.attributeName);
+				}
 			}
-		}
-	}));
+		})
+	);
 
 	return disposables;
 }
 
 export function isEditableElement(element: Element): boolean {
-	return element.tagName.toLowerCase() === 'input' || element.tagName.toLowerCase() === 'textarea' || isHTMLElement(element) && !!element.editContext;
+	return element.tagName.toLowerCase() === 'input' || element.tagName.toLowerCase() === 'textarea' || (isHTMLElement(element) && !!element.editContext);
 }
 
 /**
@@ -2740,7 +2851,6 @@ export class SafeTriangle {
 	}
 }
 
-
 export namespace n {
 	function nodeNs<TMap extends Record<string, any>>(elementNs: string | undefined = undefined): DomTagCreateFn<TMap> {
 		return (tag, attributes, children) => {
@@ -2756,7 +2866,10 @@ export namespace n {
 		};
 	}
 
-	function node<TMap extends Record<string, any>, TKey extends keyof TMap>(tag: TKey, elementNs: string | undefined = undefined): DomCreateFn<TMap[TKey], TMap[TKey]> {
+	function node<TMap extends Record<string, any>, TKey extends keyof TMap>(
+		tag: TKey,
+		elementNs: string | undefined = undefined
+	): DomCreateFn<TMap[TKey], TMap[TKey]> {
 		// eslint-disable-next-line local/code-no-any-casts
 		const f = nodeNs(elementNs) as any;
 		return (attributes, children) => {
@@ -2825,11 +2938,19 @@ type SVGElementTagNameMap2 = {
 };
 type DomTagCreateFn<TMap extends Record<string, any>> = <TTag extends keyof TMap>(
 	tag: TTag,
-	attributes: ElementAttributeKeys<TMap[TTag]> & { class?: ValueOrList<string | false | undefined>; ref?: IRef<TMap[TTag]>; obsRef?: IRef<ObserverNodeWithElement<TMap[TTag]> | null> },
+	attributes: ElementAttributeKeys<TMap[TTag]> & {
+		class?: ValueOrList<string | false | undefined>;
+		ref?: IRef<TMap[TTag]>;
+		obsRef?: IRef<ObserverNodeWithElement<TMap[TTag]> | null>;
+	},
 	children?: ChildNode
 ) => ObserverNode<TMap[TTag]>;
 type DomCreateFn<TAttributes, TResult extends HTMLOrSVGElement> = (
-	attributes: ElementAttributeKeys<TAttributes> & { class?: ValueOrList<string | false | undefined>; ref?: IRef<TResult>; obsRef?: IRef<ObserverNodeWithElement<TResult> | null> },
+	attributes: ElementAttributeKeys<TAttributes> & {
+		class?: ValueOrList<string | false | undefined>;
+		ref?: IRef<TResult>;
+		obsRef?: IRef<ObserverNodeWithElement<TResult> | null>;
+	},
 	children?: ChildNode
 ) => ObserverNode<TResult>;
 
@@ -2842,7 +2963,7 @@ export interface IRefWithVal<T> extends IRef<T> {
 }
 
 export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement> {
-	private readonly _deriveds: (IObservable<any>)[] = [];
+	private readonly _deriveds: IObservable<any>[] = [];
 
 	protected readonly _element: T;
 
@@ -2860,22 +2981,26 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
 			ref(this._element);
 		}
 		if (obsRef) {
-			this._deriveds.push(derived((_reader) => {
-				obsRef(this as unknown as ObserverNodeWithElement<T>);
-				_reader.store.add({
-					dispose: () => {
-						obsRef(null);
-					}
-				});
-			}));
+			this._deriveds.push(
+				derived(_reader => {
+					obsRef(this as unknown as ObserverNodeWithElement<T>);
+					_reader.store.add({
+						dispose: () => {
+							obsRef(null);
+						}
+					});
+				})
+			);
 		}
 
 		if (className) {
 			if (hasObservable(className)) {
-				this._deriveds.push(derived(this, reader => {
-					/** @description set.class */
-					setClassName(this._element, getClassName(className, reader));
-				}));
+				this._deriveds.push(
+					derived(this, reader => {
+						/** @description set.class */
+						setClassName(this._element, getClassName(className, reader));
+					})
+				);
 			} else {
 				setClassName(this._element, getClassName(className, undefined));
 			}
@@ -2886,20 +3011,24 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
 				for (const [cssKey, cssValue] of Object.entries(value)) {
 					const key = camelCaseToHyphenCase(cssKey);
 					if (isObservable(cssValue)) {
-						this._deriveds.push(derivedOpts({ owner: this, debugName: () => `set.style.${key}` }, reader => {
-							this._element.style.setProperty(key, convertCssValue(cssValue.read(reader)));
-						}));
+						this._deriveds.push(
+							derivedOpts({ owner: this, debugName: () => `set.style.${key}` }, reader => {
+								this._element.style.setProperty(key, convertCssValue(cssValue.read(reader)));
+							})
+						);
 					} else {
 						this._element.style.setProperty(key, convertCssValue(cssValue));
 					}
 				}
 			} else if (key === 'tabIndex') {
 				if (isObservable(value)) {
-					this._deriveds.push(derived(this, reader => {
-						/** @description set.tabIndex */
-						// eslint-disable-next-line local/code-no-any-casts
-						this._element.tabIndex = value.read(reader) as any;
-					}));
+					this._deriveds.push(
+						derived(this, reader => {
+							/** @description set.tabIndex */
+							// eslint-disable-next-line local/code-no-any-casts
+							this._element.tabIndex = value.read(reader) as any;
+						})
+					);
 				} else {
 					this._element.tabIndex = value;
 				}
@@ -2908,9 +3037,11 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
 				(this._element as any)[key] = value;
 			} else {
 				if (isObservable(value)) {
-					this._deriveds.push(derivedOpts({ owner: this, debugName: () => `set.${key}` }, reader => {
-						setOrRemoveAttribute(this._element, key, value.read(reader));
-					}));
+					this._deriveds.push(
+						derivedOpts({ owner: this, debugName: () => `set.${key}` }, reader => {
+							setOrRemoveAttribute(this._element, key, value.read(reader));
+						})
+					);
 				} else {
 					setOrRemoveAttribute(this._element, key, value);
 				}
@@ -2918,7 +3049,10 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
 		}
 
 		if (children) {
-			function getChildren(reader: IReader | undefined, children: ValueOrList2<HTMLOrSVGElement | string | ObserverNode | undefined>): (HTMLOrSVGElement | string)[] {
+			function getChildren(
+				reader: IReader | undefined,
+				children: ValueOrList2<HTMLOrSVGElement | string | ObserverNode | undefined>
+			): (HTMLOrSVGElement | string)[] {
 				if (isObservable(children)) {
 					return getChildren(reader, children.read(reader));
 				}
@@ -2964,7 +3098,7 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
 
 	/**
 	 * Creates a live element that will keep the element updated as long as the returned object is not disposed.
-	*/
+	 */
 	toDisposableLiveElement() {
 		const store = new DisposableStore();
 		this.keepUpdated(store);
@@ -2976,8 +3110,8 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
 	get isHovered(): IObservable<boolean> {
 		if (!this._isHovered) {
 			const hovered = observableValue<boolean>('hovered', false);
-			this._element.addEventListener('mouseenter', (_e) => hovered.set(true, undefined));
-			this._element.addEventListener('mouseleave', (_e) => hovered.set(false, undefined));
+			this._element.addEventListener('mouseenter', _e => hovered.set(true, undefined));
+			this._element.addEventListener('mouseleave', _e => hovered.set(false, undefined));
 			this._isHovered = hovered;
 		}
 		return this._isHovered;
@@ -2989,15 +3123,15 @@ export abstract class ObserverNode<T extends HTMLOrSVGElement = HTMLOrSVGElement
 		if (!this._didMouseMoveDuringHover) {
 			let _hovering = false;
 			const hovered = observableValue<boolean>('didMouseMoveDuringHover', false);
-			this._element.addEventListener('mouseenter', (_e) => {
+			this._element.addEventListener('mouseenter', _e => {
 				_hovering = true;
 			});
-			this._element.addEventListener('mousemove', (_e) => {
+			this._element.addEventListener('mousemove', _e => {
 				if (_hovering) {
 					hovered.set(true, undefined);
 				}
 			});
-			this._element.addEventListener('mouseleave', (_e) => {
+			this._element.addEventListener('mouseleave', _e => {
 				_hovering = false;
 				hovered.set(false, undefined);
 			});
@@ -3071,7 +3205,7 @@ export class LiveElement<T extends HTMLOrSVGElement = HTMLElement> {
 	constructor(
 		public readonly element: T,
 		private readonly _disposable: IDisposable
-	) { }
+	) {}
 
 	dispose() {
 		this._disposable.dispose();

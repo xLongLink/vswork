@@ -37,9 +37,7 @@ export class StreamSplitter extends Transform {
 
 		let offset = 0;
 		while (offset < this.buffer.length) {
-			const index = typeof this.splitter === 'number'
-				? this.buffer.indexOf(this.splitter, offset)
-				: binaryIndexOf(this.buffer, this.splitter, offset);
+			const index = typeof this.splitter === 'number' ? this.buffer.indexOf(this.splitter, offset) : binaryIndexOf(this.buffer, this.splitter, offset);
 			if (index === -1) {
 				break;
 			}

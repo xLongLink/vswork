@@ -39,7 +39,11 @@ import { ISessionsPartService } from '../../../../../workbench/services/sessions
 import { AgentWorkbenchLayout, ISessionsHostLayoutService } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { IChatViewFactory } from '../../../../../workbench/contrib/sessions/browser/chatViewFactory.js';
-import { GITHUB_REMOTE_FILE_SCHEME, ISessionWorkspaceBrowseAction, SESSION_WORKSPACE_GROUP_GITHUB } from '../../../../../workbench/services/sessions/common/session.js';
+import {
+	GITHUB_REMOTE_FILE_SCHEME,
+	ISessionWorkspaceBrowseAction,
+	SESSION_WORKSPACE_GROUP_GITHUB
+} from '../../../../../workbench/services/sessions/common/session.js';
 import { showMobileWorkspacePickerSheet } from '../../../../../workbench/contrib/sessions/browser/chat/mobile/mobileWorkspacePickerSheet.js';
 import { SessionsChatAccessibilityHelp } from '../../../chat/browser/sessionsChatAccessibilityHelp.js';
 import { MobileRepositoryPicker } from '../../browser/mobileRepositoryPicker.js';
@@ -63,11 +67,14 @@ suite('MobileRepositoryPicker', () => {
 		const errors: { message: string | Error; error?: Error }[] = [];
 		const instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(ILayoutService, { mainContainer: container });
-		instantiationService.stub(ILogService, new class extends NullLogService {
-			override error(message: string | Error, error?: Error): void {
-				errors.push({ message, error });
-			}
-		}());
+		instantiationService.stub(
+			ILogService,
+			new (class extends NullLogService {
+				override error(message: string | Error, error?: Error): void {
+					errors.push({ message, error });
+				}
+			})()
+		);
 		const picker = store.add(instantiationService.createInstance(MobileRepositoryPicker));
 		return { picker, container, trigger, errors };
 	}
@@ -97,28 +104,35 @@ suite('MobileRepositoryPicker', () => {
 			let browseIndex: number | undefined;
 			let browse: ReturnType<ISessionWorkspaceBrowseAction['run']> | undefined;
 			const browseAction: ISessionWorkspaceBrowseAction = {
-				label: 'GitHub', icon: Codicon.github, providerId: 'test-github', group: SESSION_WORKSPACE_GROUP_GITHUB,
+				label: 'GitHub',
+				icon: Codicon.github,
+				providerId: 'test-github',
+				group: SESSION_WORKSPACE_GROUP_GITHUB,
 				run: async () => {
 					selection = await picker.pickRepository(async query => {
 						queries.push(query);
 						return query === 'vscode' ? ['microsoft/vscode'] : ['example/recent'];
 					});
 					return undefined;
-				},
+				}
 			};
 			const workspaceSheet = showMobileWorkspacePickerSheet(
 				upcastPartial<IWorkbenchLayoutService>({ mainContainer: container }),
 				trigger,
-				[{
-					kind: ActionListItemKind.Action, label: browseAction.label,
-					group: { title: '', icon: browseAction.icon }, item: { browseActionIndex: 0 },
-				}],
+				[
+					{
+						kind: ActionListItemKind.Action,
+						label: browseAction.label,
+						group: { title: '', icon: browseAction.icon },
+						item: { browseActionIndex: 0 }
+					}
+				],
 				item => {
 					browseIndex = item.browseActionIndex;
 					browse = browseAction.run();
 				},
 				[browseAction],
-				true,
+				true
 			);
 			store.add(toDisposable(() => container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')?.click()));
 			await clock.tickAsync(0);
@@ -126,7 +140,7 @@ suite('MobileRepositoryPicker', () => {
 			const initial = {
 				titles: [...container.querySelectorAll('[role="dialog"]')].map(dialog => dialog.ariaLabel),
 				placeholder: input.placeholder,
-				focused: dom.getActiveElement() === input,
+				focused: dom.getActiveElement() === input
 			};
 			query(input, 'vscode');
 			await clock.tickAsync(300);
@@ -139,26 +153,43 @@ suite('MobileRepositoryPicker', () => {
 			await workspaceSheet;
 			await browse;
 
-			assert.deepStrictEqual({
-				initial, queries, rows, browseIndex, selection, errors,
-				dialogs: container.querySelectorAll('[role="dialog"]').length,
-				focusRestored: dom.getActiveElement() === trigger,
-			}, {
-				initial: { titles: ['Choose repository'], placeholder: 'Search repositories', focused: true },
-				queries: ['', 'vscode'], rows: ['microsoft/vscode'], browseIndex: 0,
-				selection: outcome === 'select' ? 'microsoft/vscode' : undefined,
-				errors: [], dialogs: 0, focusRestored: true,
-			});
+			assert.deepStrictEqual(
+				{
+					initial,
+					queries,
+					rows,
+					browseIndex,
+					selection,
+					errors,
+					dialogs: container.querySelectorAll('[role="dialog"]').length,
+					focusRestored: dom.getActiveElement() === trigger
+				},
+				{
+					initial: { titles: ['Choose repository'], placeholder: 'Search repositories', focused: true },
+					queries: ['', 'vscode'],
+					rows: ['microsoft/vscode'],
+					browseIndex: 0,
+					selection: outcome === 'select' ? 'microsoft/vscode' : undefined,
+					errors: [],
+					dialogs: 0,
+					focusRestored: true
+				}
+			);
 		});
 	}
 
 	for (const choices of ['recent workspace', 'multiple providers', 'inline folders'] as const) {
 		test(`searchable workspace picker preserves ${choices} instead of browsing directly`, async () => {
 			const { container, trigger } = createPicker();
-			const browseActions: ISessionWorkspaceBrowseAction[] = [{
-				label: 'Browse', icon: Codicon.folder, providerId: 'first', run: async () => undefined,
-				...(choices === 'inline folders' ? { listFolders: async () => [] } : undefined),
-			}];
+			const browseActions: ISessionWorkspaceBrowseAction[] = [
+				{
+					label: 'Browse',
+					icon: Codicon.folder,
+					providerId: 'first',
+					run: async () => undefined,
+					...(choices === 'inline folders' ? { listFolders: async () => [] } : undefined)
+				}
+			];
 			if (choices === 'multiple providers') {
 				browseActions.push({ label: 'Other', icon: Codicon.folder, providerId: 'second', run: async () => undefined });
 			}
@@ -167,18 +198,27 @@ suite('MobileRepositoryPicker', () => {
 				upcastPartial<IWorkbenchLayoutService>({ mainContainer: container }),
 				trigger,
 				[
-					...(choices !== 'inline folders' ? [{
-						kind: ActionListItemKind.Action, label: 'Recent',
-						item: { folderUri: URI.file('/recent'), providerId: 'first' },
-					}] : []),
+					...(choices !== 'inline folders'
+						? [
+								{
+									kind: ActionListItemKind.Action,
+									label: 'Recent',
+									item: { folderUri: URI.file('/recent'), providerId: 'first' }
+								}
+							]
+						: []),
 					...browseActions.map((action, index) => ({
-						kind: ActionListItemKind.Action, label: action.label,
-						group: { title: '', icon: action.icon }, item: { browseActionIndex: index },
-					})),
+						kind: ActionListItemKind.Action,
+						label: action.label,
+						group: { title: '', icon: action.icon },
+						item: { browseActionIndex: index }
+					}))
 				],
-				item => { dispatched.push(item.browseActionIndex); },
+				item => {
+					dispatched.push(item.browseActionIndex);
+				},
 				browseActions,
-				true,
+				true
 			);
 			await clock.tickAsync(0);
 			const title = container.querySelector('[role="dialog"]')?.ariaLabel;
@@ -195,12 +235,15 @@ suite('MobileRepositoryPicker', () => {
 			await clock.tickAsync(180);
 			await result;
 
-			assert.deepStrictEqual({ title, headers, filteredLabels, dispatched }, {
-				title: 'Choose Workspace',
-				headers: choices === 'recent workspace' ? 1 : 0,
-				filteredLabels: choices === 'multiple providers' ? ['Browse', 'Other'] : [],
-				dispatched: choices === 'multiple providers' ? [1] : [],
-			});
+			assert.deepStrictEqual(
+				{ title, headers, filteredLabels, dispatched },
+				{
+					title: 'Choose Workspace',
+					headers: choices === 'recent workspace' ? 1 : 0,
+					filteredLabels: choices === 'multiple providers' ? ['Browse', 'Other'] : [],
+					dispatched: choices === 'multiple providers' ? [1] : []
+				}
+			);
 		});
 	}
 
@@ -213,8 +256,8 @@ suite('MobileRepositoryPicker', () => {
 			dom.append(unrelatedInputs, dom.$('.quick-input-widget'));
 		}
 		const existingQuickInputs = new Set(mainWindow.document.querySelectorAll('.quick-input-widget'));
-		const countNewQuickInputs = () => [...mainWindow.document.querySelectorAll('.quick-input-widget')]
-			.filter(widget => !existingQuickInputs.has(widget)).length;
+		const countNewQuickInputs = () =>
+			[...mainWindow.document.querySelectorAll('.quick-input-widget')].filter(widget => !existingQuickInputs.has(widget)).length;
 		const { picker, container, trigger, errors } = createPicker();
 		container.classList.add('phone-layout');
 		const layoutService = upcastPartial<IWorkbenchLayoutService>({ mainContainer: container });
@@ -222,35 +265,46 @@ suite('MobileRepositoryPicker', () => {
 		let browseCalls = 0;
 		const selected = new DeferredPromise<string | undefined>();
 		const browseAction: ISessionWorkspaceBrowseAction = {
-			label: 'GitHub', icon: Codicon.github, providerId: 'test-github', group: SESSION_WORKSPACE_GROUP_GITHUB,
+			label: 'GitHub',
+			icon: Codicon.github,
+			providerId: 'test-github',
+			group: SESSION_WORKSPACE_GROUP_GITHUB,
 			run: async () => {
 				browseCalls++;
-				await selected.complete(await picker.pickRepository(async query => {
-					queries.push(query);
-					return query === 'some-repo' ? ['Mixed.Owner/Some-Repo'] : ['Example/another'];
-				}));
+				await selected.complete(
+					await picker.pickRepository(async query => {
+						queries.push(query);
+						return query === 'some-repo' ? ['Mixed.Owner/Some-Repo'] : ['Example/another'];
+					})
+				);
 				return undefined;
-			},
+			}
 		};
-		const workspaceSheet = showMobileWorkspacePickerSheet(layoutService, trigger, [
-			{
-				kind: ActionListItemKind.Action,
-				label: 'Example/recent',
-				item: {
-					folderUri: URI.from({ scheme: GITHUB_REMOTE_FILE_SCHEME, authority: 'github', path: '/Example/recent/HEAD' }),
-					providerId: browseAction.providerId,
+		const workspaceSheet = showMobileWorkspacePickerSheet(
+			layoutService,
+			trigger,
+			[
+				{
+					kind: ActionListItemKind.Action,
+					label: 'Example/recent',
+					item: {
+						folderUri: URI.from({ scheme: GITHUB_REMOTE_FILE_SCHEME, authority: 'github', path: '/Example/recent/HEAD' }),
+						providerId: browseAction.providerId
+					}
 				},
+				{
+					kind: ActionListItemKind.Action,
+					label: browseAction.label,
+					group: { title: '', icon: browseAction.icon },
+					item: { browseActionIndex: 0 }
+				}
+			],
+			item => {
+				assert.strictEqual(item.browseActionIndex, 0);
+				void browseAction.run().catch(error => selected.error(error));
 			},
-			{
-				kind: ActionListItemKind.Action,
-				label: browseAction.label,
-				group: { title: '', icon: browseAction.icon },
-				item: { browseActionIndex: 0 },
-			},
-		], item => {
-			assert.strictEqual(item.browseActionIndex, 0);
-			void browseAction.run().catch(error => selected.error(error));
-		}, [browseAction]);
+			[browseAction]
+		);
 		store.add(toDisposable(() => container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')?.click()));
 		const recentRow = getRows(container)[0];
 		const workspaceState = {
@@ -259,7 +313,7 @@ suite('MobileRepositoryPicker', () => {
 			recentVisible: recentRow.getBoundingClientRect().height > 0,
 			expanded: trigger.getAttribute('aria-expanded'),
 			browseCalls,
-			newQuickInputs: countNewQuickInputs(),
+			newQuickInputs: countNewQuickInputs()
 		};
 		container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-header-action[aria-label="GitHub"]')!.click();
 		await clock.tickAsync(181);
@@ -270,7 +324,7 @@ suite('MobileRepositoryPicker', () => {
 			dialogs: container.querySelectorAll('[role="dialog"]').length,
 			expanded: trigger.getAttribute('aria-expanded'),
 			focused: dom.getActiveElement() === input,
-			newQuickInputs: countNewQuickInputs(),
+			newQuickInputs: countNewQuickInputs()
 		};
 
 		const instantiationService = store.add(new TestInstantiationService());
@@ -289,8 +343,8 @@ suite('MobileRepositoryPicker', () => {
 		instantiationService.stub(IAgentHostFilterService, { selectedHost: undefined });
 		instantiationService.stub(IWorkbenchLayoutService, layoutService);
 		instantiationService.stub(ISessionsHostLayoutService, { agentWorkbenchLayout: AgentWorkbenchLayout.Mobile });
-		instantiationService.stub(ISessionsPartService, new class extends mock<ISessionsPartService>() { }());
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() { }());
+		instantiationService.stub(ISessionsPartService, new (class extends mock<ISessionsPartService>() {})());
+		instantiationService.stub(ISessionsService, new (class extends mock<ISessionsService>() {})());
 		instantiationService.stub(IChatViewFactory, { newSessionInput: undefined });
 		const help = new SessionsChatAccessibilityHelp();
 		const helpProvider = store.add(help.getProvider(instantiationService));
@@ -302,31 +356,58 @@ suite('MobileRepositoryPicker', () => {
 			search: helpContent.includes('When choosing a GitHub repository in the browser, search or enter a GitHub URL or owner/repository.'),
 			keyboard: helpContent.includes('Use the arrow keys to navigate results, Enter to select, and Escape to cancel.'),
 			verbosity: helpProvider.verbositySettingKey,
-			restoresSearchFocus: dom.getActiveElement() === input,
+			restoresSearchFocus: dom.getActiveElement() === input
 		};
 
 		query(input, 'some-repo');
 		await clock.tickAsync(300);
 		const searchState = {
 			rows: getRows(container).map(row => row.textContent),
-			newQuickInputs: countNewQuickInputs(),
+			newQuickInputs: countNewQuickInputs()
 		};
 		getRows(container)[0].click();
 		await clock.tickAsync(180);
-		assert.deepStrictEqual({
-			workspaceState, repositoryState, accessibilityHelp, searchState, queries, browseCalls, errors,
-			selection: await selected.p,
-			dialogs: container.querySelectorAll('[role="dialog"]').length,
-			focusRestored: dom.getActiveElement() === trigger,
-			newQuickInputs: countNewQuickInputs(),
-		}, {
-			workspaceState: { title: 'Choose Workspace', rows: ['Example/recent'], recentVisible: true, expanded: 'true', browseCalls: 0, newQuickInputs: 0 },
-			repositoryState: { title: 'Choose repository', dialogs: 1, expanded: 'false', focused: true, newQuickInputs: 0 },
-			accessibilityHelp: { applies: true, search: true, keyboard: true, verbosity: 'accessibility.verbosity.sessionsChat', restoresSearchFocus: true },
-			searchState: { rows: ['Mixed.Owner/Some-Repo'], newQuickInputs: 0 },
-			queries: ['', 'some-repo'], browseCalls: 1, errors: [],
-			selection: 'Mixed.Owner/Some-Repo', dialogs: 0, focusRestored: true, newQuickInputs: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				workspaceState,
+				repositoryState,
+				accessibilityHelp,
+				searchState,
+				queries,
+				browseCalls,
+				errors,
+				selection: await selected.p,
+				dialogs: container.querySelectorAll('[role="dialog"]').length,
+				focusRestored: dom.getActiveElement() === trigger,
+				newQuickInputs: countNewQuickInputs()
+			},
+			{
+				workspaceState: {
+					title: 'Choose Workspace',
+					rows: ['Example/recent'],
+					recentVisible: true,
+					expanded: 'true',
+					browseCalls: 0,
+					newQuickInputs: 0
+				},
+				repositoryState: { title: 'Choose repository', dialogs: 1, expanded: 'false', focused: true, newQuickInputs: 0 },
+				accessibilityHelp: {
+					applies: true,
+					search: true,
+					keyboard: true,
+					verbosity: 'accessibility.verbosity.sessionsChat',
+					restoresSearchFocus: true
+				},
+				searchState: { rows: ['Mixed.Owner/Some-Repo'], newQuickInputs: 0 },
+				queries: ['', 'some-repo'],
+				browseCalls: 1,
+				errors: [],
+				selection: 'Mixed.Owner/Some-Repo',
+				dialogs: 0,
+				focusRestored: true,
+				newQuickInputs: 0
+			}
+		);
 	});
 
 	test('shows loading, keeps the source order and returns the original repository value from a touch selection', async () => {
@@ -336,7 +417,7 @@ suite('MobileRepositoryPicker', () => {
 		const initial = {
 			message: container.querySelector('[role="status"]')?.textContent,
 			busy: container.querySelector('[role="list"]')?.getAttribute('aria-busy'),
-			focused: dom.getActiveElement() === getInput(container),
+			focused: dom.getActiveElement() === getInput(container)
 		};
 		await repositories.complete(['Zebra/Repo.Two', 'Mixed.Owner/Some-Repo']);
 		await clock.tickAsync(0);
@@ -346,17 +427,22 @@ suite('MobileRepositoryPicker', () => {
 		rows[1].click();
 		await clock.tickAsync(180);
 
-		assert.deepStrictEqual({
-			initial, labels, selection: await result,
-			open: !!container.querySelector('.mobile-picker-sheet'),
-			focusRestored: dom.getActiveElement() === trigger,
-		}, {
-			initial: { message: 'Loading repositories…', busy: 'true', focused: true },
-			labels: ['Zebra/Repo.Two', 'Mixed.Owner/Some-Repo'],
-			selection: 'Zebra/Repo.Two',
-			open: false,
-			focusRestored: true,
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				labels,
+				selection: await result,
+				open: !!container.querySelector('.mobile-picker-sheet'),
+				focusRestored: dom.getActiveElement() === trigger
+			},
+			{
+				initial: { message: 'Loading repositories…', busy: 'true', focused: true },
+				labels: ['Zebra/Repo.Two', 'Mixed.Owner/Some-Repo'],
+				selection: 'Zebra/Repo.Two',
+				open: false,
+				focusRestored: true
+			}
+		);
 	});
 
 	test('supports arrow navigation, keyboard selection and focus containment', async () => {
@@ -386,12 +472,15 @@ suite('MobileRepositoryPicker', () => {
 		key(rows[1], 'Enter');
 		await clock.tickAsync(180);
 
-		assert.deepStrictEqual({ accessible, focus, selection: await result, focusRestored: dom.getActiveElement() === trigger }, {
-			accessible: { title: 'Choose repository', modal: 'true', inputLabel: 'Search repositories' },
-			focus: [true, true, true, true, true, true, true],
-			selection: 'owner/last',
-			focusRestored: true,
-		});
+		assert.deepStrictEqual(
+			{ accessible, focus, selection: await result, focusRestored: dom.getActiveElement() === trigger },
+			{
+				accessible: { title: 'Choose repository', modal: 'true', inputLabel: 'Search repositories' },
+				focus: [true, true, true, true, true, true, true],
+				selection: 'owner/last',
+				focusRestored: true
+			}
+		);
 	});
 
 	test('shows an empty state without accepting a nonexistent result', async () => {
@@ -403,14 +492,17 @@ suite('MobileRepositoryPicker', () => {
 			message: container.querySelector('[role="status"]')?.textContent,
 			busy: container.querySelector('[role="list"]')?.getAttribute('aria-busy'),
 			rows: getRows(container).length,
-			open: !!container.querySelector('.mobile-picker-sheet:not(.closing)'),
+			open: !!container.querySelector('.mobile-picker-sheet:not(.closing)')
 		};
 		container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')!.click();
 		await clock.tickAsync(180);
-		assert.deepStrictEqual({ state, selection: await result }, {
-			state: { message: 'No repositories found. Try a different search.', busy: 'false', rows: 0, open: true },
-			selection: undefined,
-		});
+		assert.deepStrictEqual(
+			{ state, selection: await result },
+			{
+				state: { message: 'No repositories found. Try a different search.', busy: 'false', rows: 0, open: true },
+				selection: undefined
+			}
+		);
 	});
 
 	test('cancels on each keystroke and ignores stale results before and after the debounce', async () => {
@@ -439,21 +531,32 @@ suite('MobileRepositoryPicker', () => {
 		key(input, 'Enter');
 		await clock.tickAsync(180);
 
-		assert.deepStrictEqual({
-			initiallyCancelled, oldCancelled, beforeDebounce, labels,
-			queries: requests.map(request => request.query), errors, selection: await result,
-		}, {
-			initiallyCancelled: true, oldCancelled: true,
-			beforeDebounce: { queries: ['', 'old'], rows: 0 },
-			labels: ['current/result'], queries: ['', 'old', 'latest'], errors: [],
-			selection: 'current/result',
-		});
+		assert.deepStrictEqual(
+			{
+				initiallyCancelled,
+				oldCancelled,
+				beforeDebounce,
+				labels,
+				queries: requests.map(request => request.query),
+				errors,
+				selection: await result
+			},
+			{
+				initiallyCancelled: true,
+				oldCancelled: true,
+				beforeDebounce: { queries: ['', 'old'], rows: 0 },
+				labels: ['current/result'],
+				queries: ['', 'old', 'latest'],
+				errors: [],
+				selection: 'current/result'
+			}
+		);
 	});
 
 	test('removes stale row handlers immediately when the query changes', async () => {
 		const { picker, container } = createPicker();
 		const next = new DeferredPromise<readonly string[]>();
-		const result = picker.pickRepository(query => query ? next.p : Promise.resolve(['previous/repository']));
+		const result = picker.pickRepository(query => (query ? next.p : Promise.resolve(['previous/repository'])));
 		await clock.tickAsync(0);
 		const previous = getRows(container)[0];
 		const input = getInput(container);
@@ -472,25 +575,42 @@ suite('MobileRepositoryPicker', () => {
 	test('does not open a sheet or start a request when already cancelled or disposed', async () => {
 		const { picker, container } = createPicker();
 		let loads = 0;
-		const load = async () => { loads++; return ['owner/repo']; };
+		const load = async () => {
+			loads++;
+			return ['owner/repo'];
+		};
 		const cancelled = await picker.pickRepository(load, CancellationToken.Cancelled);
 		picker.dispose();
 		const disposed = await picker.pickRepository(load);
-		assert.deepStrictEqual({ cancelled, disposed, loads, open: !!container.querySelector('.mobile-picker-sheet') }, {
-			cancelled: undefined, disposed: undefined, loads: 0, open: false,
-		});
+		assert.deepStrictEqual(
+			{ cancelled, disposed, loads, open: !!container.querySelector('.mobile-picker-sheet') },
+			{
+				cancelled: undefined,
+				disposed: undefined,
+				loads: 0,
+				open: false
+			}
+		);
 	});
 
 	test('cancellation before the initial request runs cancels the scheduled load', async () => {
 		const { picker, container } = createPicker();
 		const cancellation = store.add(new CancellationTokenSource());
 		let loads = 0;
-		const result = picker.pickRepository(async () => { loads++; return []; }, cancellation.token);
+		const result = picker.pickRepository(async () => {
+			loads++;
+			return [];
+		}, cancellation.token);
 		cancellation.cancel();
 		await clock.tickAsync(180);
-		assert.deepStrictEqual({ selection: await result, loads, open: !!container.querySelector('.mobile-picker-sheet') }, {
-			selection: undefined, loads: 0, open: false,
-		});
+		assert.deepStrictEqual(
+			{ selection: await result, loads, open: !!container.querySelector('.mobile-picker-sheet') },
+			{
+				selection: undefined,
+				loads: 0,
+				open: false
+			}
+		);
 	});
 
 	for (const dismissal of ['token', 'dispose', 'escape', 'backdrop', 'cancel'] as const) {
@@ -508,11 +628,21 @@ suite('MobileRepositoryPicker', () => {
 			await clock.tickAsync(0);
 			const input = getInput(container);
 			switch (dismissal) {
-				case 'token': cancellation.cancel(); break;
-				case 'dispose': picker.dispose(); break;
-				case 'escape': key(input, 'Escape'); break;
-				case 'backdrop': container.querySelector<HTMLElement>('.mobile-picker-sheet-backdrop')!.click(); break;
-				case 'cancel': container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')!.click(); break;
+				case 'token':
+					cancellation.cancel();
+					break;
+				case 'dispose':
+					picker.dispose();
+					break;
+				case 'escape':
+					key(input, 'Escape');
+					break;
+				case 'backdrop':
+					container.querySelector<HTMLElement>('.mobile-picker-sheet-backdrop')!.click();
+					break;
+				case 'cancel':
+					container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')!.click();
+					break;
 			}
 			const immediatelyCancelled = requestToken.isCancellationRequested;
 			query(input, 'must not load');
@@ -521,18 +651,27 @@ suite('MobileRepositoryPicker', () => {
 			await pending.complete(['late/repository']);
 			await clock.tickAsync(0);
 
-			assert.deepStrictEqual({
-				immediatelyCancelled, selection, loads, errors,
-				open: !!container.querySelector('.mobile-picker-sheet'),
-				focusRestored: dom.getActiveElement() === trigger,
-			}, { immediatelyCancelled: true, selection: undefined, loads: 1, errors: [], open: false, focusRestored: true });
+			assert.deepStrictEqual(
+				{
+					immediatelyCancelled,
+					selection,
+					loads,
+					errors,
+					open: !!container.querySelector('.mobile-picker-sheet'),
+					focusRestored: dom.getActiveElement() === trigger
+				},
+				{ immediatelyCancelled: true, selection: undefined, loads: 1, errors: [], open: false, focusRestored: true }
+			);
 		});
 	}
 
 	test('dismissal cancels the pending search debounce', async () => {
 		const { picker, container } = createPicker();
 		const queries: string[] = [];
-		const result = picker.pickRepository(async query => { queries.push(query); return []; });
+		const result = picker.pickRepository(async query => {
+			queries.push(query);
+			return [];
+		});
 		await clock.tickAsync(0);
 		query(getInput(container), 'never searched');
 		container.querySelector<HTMLButtonElement>('.mobile-picker-sheet-done')!.click();
@@ -554,7 +693,7 @@ suite('MobileRepositoryPicker', () => {
 		const failedState = {
 			message: container.querySelector('[role="alert"]')?.textContent,
 			busy: container.querySelector('[role="list"]')?.getAttribute('aria-busy'),
-			rows: getRows(container).map(row => row.textContent),
+			rows: getRows(container).map(row => row.textContent)
 		};
 		getRows(container)[0].click();
 		await clock.tickAsync(0);
@@ -562,30 +701,42 @@ suite('MobileRepositoryPicker', () => {
 		getRows(container)[0].click();
 		await clock.tickAsync(180);
 
-		assert.deepStrictEqual({ failedState, errors, attempts, recoveredState, selection: await result }, {
-			failedState: {
-				message: 'Could not load repositories. Check your GitHub sign-in and connection, then try again.',
-				busy: 'false', rows: ['Try again'],
-			},
-			errors: [{ message: 'Error fetching repositories', error: failure }],
-			attempts: 2, recoveredState: { errors: 0, rows: ['owner/recovered'] },
-			selection: 'owner/recovered',
-		});
+		assert.deepStrictEqual(
+			{ failedState, errors, attempts, recoveredState, selection: await result },
+			{
+				failedState: {
+					message: 'Could not load repositories. Check your GitHub sign-in and connection, then try again.',
+					busy: 'false',
+					rows: ['Try again']
+				},
+				errors: [{ message: 'Error fetching repositories', error: failure }],
+				attempts: 2,
+				recoveredState: { errors: 0, rows: ['owner/recovered'] },
+				selection: 'owner/recovered'
+			}
+		);
 	});
 
 	test('a cancelled request rejection dismisses rather than leaving a loading sheet', async () => {
 		const { picker, container, errors } = createPicker();
-		const result = picker.pickRepository(async () => { throw new CancellationError(); });
-		await clock.tickAsync(180);
-		assert.deepStrictEqual({ selection: await result, errors, open: !!container.querySelector('.mobile-picker-sheet') }, {
-			selection: undefined, errors: [], open: false,
+		const result = picker.pickRepository(async () => {
+			throw new CancellationError();
 		});
+		await clock.tickAsync(180);
+		assert.deepStrictEqual(
+			{ selection: await result, errors, open: !!container.querySelector('.mobile-picker-sheet') },
+			{
+				selection: undefined,
+				errors: [],
+				open: false
+			}
+		);
 	});
 
 	test('a stale failed request cannot replace current results or report an error', async () => {
 		const { picker, container, errors } = createPicker();
 		const initial = new DeferredPromise<readonly string[]>();
-		const result = picker.pickRepository(query => query ? Promise.resolve(['current/repository']) : initial.p);
+		const result = picker.pickRepository(query => (query ? Promise.resolve(['current/repository']) : initial.p));
 		await clock.tickAsync(0);
 		query(getInput(container), 'current');
 		await clock.tickAsync(300);
@@ -594,9 +745,14 @@ suite('MobileRepositoryPicker', () => {
 		const rows = getRows(container).map(row => row.textContent);
 		getRows(container)[0].click();
 		await clock.tickAsync(180);
-		assert.deepStrictEqual({ rows, errors, selection: await result }, {
-			rows: ['current/repository'], errors: [], selection: 'current/repository',
-		});
+		assert.deepStrictEqual(
+			{ rows, errors, selection: await result },
+			{
+				rows: ['current/repository'],
+				errors: [],
+				selection: 'current/repository'
+			}
+		);
 	});
 
 	test('synchronous cancellation inside the loader disposes all sheet handlers', async () => {
@@ -614,17 +770,25 @@ suite('MobileRepositoryPicker', () => {
 		await clock.tickAsync(0);
 		query(input, 'must not load');
 		await clock.tickAsync(500);
-		assert.deepStrictEqual({
-			selection: await result, loads, cancelled: requestToken.isCancellationRequested,
-			open: !!container.querySelector('.mobile-picker-sheet'),
-		}, { selection: undefined, loads: 1, cancelled: true, open: false });
+		assert.deepStrictEqual(
+			{
+				selection: await result,
+				loads,
+				cancelled: requestToken.isCancellationRequested,
+				open: !!container.querySelector('.mobile-picker-sheet')
+			},
+			{ selection: undefined, loads: 1, cancelled: true, open: false }
+		);
 	});
 
 	test('replacement keeps the new sheet focused and restores the original trigger', async () => {
 		const { picker, container, trigger } = createPicker();
 		const first = new DeferredPromise<readonly string[]>();
 		let firstToken = CancellationToken.None;
-		const firstPick = picker.pickRepository((_query, token) => { firstToken = token; return first.p; });
+		const firstPick = picker.pickRepository((_query, token) => {
+			firstToken = token;
+			return first.p;
+		});
 		await clock.tickAsync(0);
 		const secondPick = picker.pickRepository(async () => ['owner/second']);
 		await clock.tickAsync(180);
@@ -633,13 +797,22 @@ suite('MobileRepositoryPicker', () => {
 		getRows(container)[0].click();
 		await clock.tickAsync(180);
 		await first.complete(['owner/first']);
-		assert.deepStrictEqual({
-			firstSelection, firstCancelled: firstToken.isCancellationRequested, secondFocused,
-			secondSelection: await secondPick, focusRestored: dom.getActiveElement() === trigger,
-		}, {
-			firstSelection: undefined, firstCancelled: true, secondFocused: true,
-			secondSelection: 'owner/second', focusRestored: true,
-		});
+		assert.deepStrictEqual(
+			{
+				firstSelection,
+				firstCancelled: firstToken.isCancellationRequested,
+				secondFocused,
+				secondSelection: await secondPick,
+				focusRestored: dom.getActiveElement() === trigger
+			},
+			{
+				firstSelection: undefined,
+				firstCancelled: true,
+				secondFocused: true,
+				secondSelection: 'owner/second',
+				focusRestored: true
+			}
+		);
 	});
 
 	test('Enter while composing search text does not accept a repository', async () => {

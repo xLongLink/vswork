@@ -12,7 +12,6 @@ import { IStorageService } from '../../../../platform/storage/common/storage.js'
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 
 export class BrowserSecretStorageService extends BaseSecretStorageService {
-
 	private readonly _secretStorageProvider: ISecretStorageProvider | undefined;
 	private readonly _embedderSequencer: SequencerByKey<string> | undefined;
 
@@ -79,7 +78,6 @@ export class BrowserSecretStorageService extends BaseSecretStorageService {
 		}
 
 		return super.keys();
-
 	}
 }
 

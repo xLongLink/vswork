@@ -30,13 +30,26 @@ import * as strings from '../../../base/common/strings.js';
 import { URI } from '../../../base/common/uri.js';
 import { AccessibilityService } from '../../../platform/accessibility/browser/accessibilityService.js';
 import { IAccessibilityService } from '../../../platform/accessibility/common/accessibility.js';
-import { AccessibilityModality, AccessibilitySignal, IAccessibilitySignalService, Sound } from '../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
+import {
+	AccessibilityModality,
+	AccessibilitySignal,
+	IAccessibilitySignalService,
+	Sound
+} from '../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
 import { IMenuService } from '../../../platform/actions/common/actions.js';
 import { MenuService } from '../../../platform/actions/common/menuService.js';
 import { BrowserClipboardService } from '../../../platform/clipboard/browser/clipboardService.js';
 import { IClipboardService } from '../../../platform/clipboard/common/clipboardService.js';
 import { CommandsRegistry, ICommandEvent, ICommandHandler, ICommandService } from '../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationData, IConfigurationModel, IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '../../../platform/configuration/common/configuration.js';
+import {
+	ConfigurationTarget,
+	IConfigurationChangeEvent,
+	IConfigurationData,
+	IConfigurationModel,
+	IConfigurationOverrides,
+	IConfigurationService,
+	IConfigurationValue
+} from '../../../platform/configuration/common/configuration.js';
 import { Configuration, ConfigurationChangeEvent, ConfigurationModel } from '../../../platform/configuration/common/configurationModels.js';
 import { DefaultConfiguration } from '../../../platform/configuration/common/configurations.js';
 import { ContextKeyService } from '../../../platform/contextkey/browser/contextKeyService.js';
@@ -46,7 +59,18 @@ import { IContextMenuService, IContextViewDelegate, IContextViewService, IOpenCo
 import { ContextViewService } from '../../../platform/contextview/browser/contextViewService.js';
 import { IDataChannelService, NullDataChannelService } from '../../../platform/dataChannel/common/dataChannel.js';
 import { IDefaultAccountService, MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED } from '../../../platform/defaultAccount/common/defaultAccount.js';
-import { IConfirmation, IConfirmationResult, IDialogService, IInputResult, IPrompt, IPromptBaseButton, IPromptResult, IPromptResultWithCancel, IPromptWithCustomCancel, IPromptWithDefaultCancel } from '../../../platform/dialogs/common/dialogs.js';
+import {
+	IConfirmation,
+	IConfirmationResult,
+	IDialogService,
+	IInputResult,
+	IPrompt,
+	IPromptBaseButton,
+	IPromptResult,
+	IPromptResultWithCancel,
+	IPromptWithCustomCancel,
+	IPromptWithDefaultCancel
+} from '../../../platform/dialogs/common/dialogs.js';
 import { ExtensionKind, IEnvironmentService, IExtensionHostDebugParams } from '../../../platform/environment/common/environment.js';
 import { SyncDescriptor } from '../../../platform/instantiation/common/descriptors.js';
 import { InstantiationType, getSingletonServiceDescriptors, registerSingleton } from '../../../platform/instantiation/common/extensions.js';
@@ -66,17 +90,58 @@ import { ConsoleLogger, ILogService, ILoggerService, NullLoggerService } from '.
 import { LogService } from '../../../platform/log/common/logService.js';
 import { IMarkerService } from '../../../platform/markers/common/markers.js';
 import { MarkerService } from '../../../platform/markers/common/markerService.js';
-import { INotification, INotificationHandle, INotificationService, INotificationSource, INotificationSourceFilter, IPromptChoice, IPromptOptions, IStatusHandle, IStatusMessageOptions, NoOpNotification, NotificationsFilter } from '../../../platform/notification/common/notification.js';
+import {
+	INotification,
+	INotificationHandle,
+	INotificationService,
+	INotificationSource,
+	INotificationSourceFilter,
+	IPromptChoice,
+	IPromptOptions,
+	IStatusHandle,
+	IStatusMessageOptions,
+	NoOpNotification,
+	NotificationsFilter
+} from '../../../platform/notification/common/notification.js';
 import { IOpenerService } from '../../../platform/opener/common/opener.js';
-import { IEditorProgressService, IProgress, IProgressCompositeOptions, IProgressDialogOptions, IProgressNotificationOptions, IProgressOptions, IProgressRunner, IProgressService, IProgressStep, IProgressWindowOptions } from '../../../platform/progress/common/progress.js';
+import {
+	IEditorProgressService,
+	IProgress,
+	IProgressCompositeOptions,
+	IProgressDialogOptions,
+	IProgressNotificationOptions,
+	IProgressOptions,
+	IProgressRunner,
+	IProgressService,
+	IProgressStep,
+	IProgressWindowOptions
+} from '../../../platform/progress/common/progress.js';
 import { IQuickInputService } from '../../../platform/quickinput/common/quickInput.js';
 import { IStorageService, InMemoryStorageService } from '../../../platform/storage/common/storage.js';
 import { ITelemetryService, TelemetryLevel } from '../../../platform/telemetry/common/telemetry.js';
 import { IUserInteractionService } from '../../../platform/userInteraction/browser/userInteractionService.js';
 import { UserInteractionService } from '../../../platform/userInteraction/browser/userInteractionServiceImpl.js';
 import { IWebWorkerService } from '../../../platform/webWorker/browser/webWorkerService.js';
-import { ISingleFolderWorkspaceIdentifier, IWorkspace, IWorkspaceContextService, IWorkspaceFolder, IWorkspaceFoldersChangeEvent, IWorkspaceFoldersWillChangeEvent, IWorkspaceIdentifier, STANDALONE_EDITOR_WORKSPACE_ID, WorkbenchState, WorkbenchMode, WorkspaceFolder, getWorkspaceScope } from '../../../platform/workspace/common/workspace.js';
-import { IWorkspaceTrustAuthorityMapping, IWorkspaceTrustManagementService, IWorkspaceTrustTransitionParticipant, IWorkspaceTrustUriInfo } from '../../../platform/workspace/common/workspaceTrust.js';
+import {
+	ISingleFolderWorkspaceIdentifier,
+	IWorkspace,
+	IWorkspaceContextService,
+	IWorkspaceFolder,
+	IWorkspaceFoldersChangeEvent,
+	IWorkspaceFoldersWillChangeEvent,
+	IWorkspaceIdentifier,
+	STANDALONE_EDITOR_WORKSPACE_ID,
+	WorkbenchState,
+	WorkbenchMode,
+	WorkspaceFolder,
+	getWorkspaceScope
+} from '../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspaceTrustAuthorityMapping,
+	IWorkspaceTrustManagementService,
+	IWorkspaceTrustTransitionParticipant,
+	IWorkspaceTrustUriInfo
+} from '../../../platform/workspace/common/workspaceTrust.js';
 import { ICodeEditor, IDiffEditor } from '../../browser/editorBrowser.js';
 import { IBulkEditOptions, IBulkEditResult, IBulkEditService, ResourceEdit, ResourceTextEdit } from '../../browser/services/bulkEditService.js';
 import { ICodeEditorService } from '../../browser/services/codeEditorService.js';
@@ -97,7 +162,11 @@ import { MarkerDecorationsService } from '../../common/services/markerDecoration
 import { IModelService } from '../../common/services/model.js';
 import { ModelService } from '../../common/services/modelService.js';
 import { ITextModelService } from '../../common/services/resolverService.js';
-import { ITextResourceConfigurationChangeEvent, ITextResourceConfigurationService, ITextResourcePropertiesService } from '../../common/services/textResourceConfiguration.js';
+import {
+	ITextResourceConfigurationChangeEvent,
+	ITextResourceConfigurationService,
+	ITextResourcePropertiesService
+} from '../../common/services/textResourceConfiguration.js';
 import { ITreeSitterLibraryService } from '../../common/services/treeSitter/treeSitterLibraryService.js';
 import { StandaloneServicesNLS } from '../../common/standaloneStrings.js';
 import { IStandaloneThemeService } from '../common/standaloneTheme.js';
@@ -111,9 +180,9 @@ class StandaloneEditorProgressService implements IEditorProgressService {
 	declare readonly _serviceBrand: undefined;
 
 	private static NULL_PROGRESS_RUNNER: IProgressRunner = {
-		done: () => { },
-		total: () => { },
-		worked: () => { }
+		done: () => {},
+		total: () => {},
+		worked: () => {}
 	};
 
 	show(infinite: true, delay?: number): IProgressRunner;
@@ -128,18 +197,20 @@ class StandaloneEditorProgressService implements IEditorProgressService {
 }
 
 class StandaloneProgressService implements IProgressService {
-
 	declare readonly _serviceBrand: undefined;
 
-	withProgress<R>(_options: IProgressOptions | IProgressDialogOptions | IProgressNotificationOptions | IProgressWindowOptions | IProgressCompositeOptions, task: (progress: IProgress<IProgressStep>) => Promise<R>, onDidCancel?: ((choice?: number | undefined) => void) | undefined): Promise<R> {
+	withProgress<R>(
+		_options: IProgressOptions | IProgressDialogOptions | IProgressNotificationOptions | IProgressWindowOptions | IProgressCompositeOptions,
+		task: (progress: IProgress<IProgressStep>) => Promise<R>,
+		onDidCancel?: ((choice?: number | undefined) => void) | undefined
+	): Promise<R> {
 		return task({
-			report: () => { },
+			report: () => {}
 		});
 	}
 }
 
 class StandaloneEnvironmentService implements IEnvironmentService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly stateResource: URI = URI.from({ scheme: 'monaco', authority: 'stateResource' });
@@ -175,7 +246,6 @@ class StandaloneEnvironmentService implements IEnvironmentService {
 }
 
 class StandaloneDialogService implements IDialogService {
-
 	_serviceBrand: undefined;
 
 	readonly hasDialog = false;
@@ -240,7 +310,6 @@ class StandaloneDialogService implements IDialogService {
 }
 
 export class StandaloneNotificationService implements INotificationService {
-
 	readonly onDidChangeFilter: Event<void> = Event.None;
 
 	public _serviceBrand: undefined;
@@ -280,10 +349,10 @@ export class StandaloneNotificationService implements INotificationService {
 	}
 
 	public status(message: string | Error, options?: IStatusMessageOptions): IStatusHandle {
-		return { close: () => { } };
+		return { close: () => {} };
 	}
 
-	public setFilter(filter: NotificationsFilter | INotificationSourceFilter): void { }
+	public setFilter(filter: NotificationsFilter | INotificationSourceFilter): void {}
 
 	public getFilter(source?: INotificationSource): NotificationsFilter {
 		return NotificationsFilter.OFF;
@@ -293,7 +362,7 @@ export class StandaloneNotificationService implements INotificationService {
 		return [];
 	}
 
-	public removeFilter(sourceId: string): void { }
+	public removeFilter(sourceId: string): void {}
 }
 
 export class StandaloneCommandService implements ICommandService {
@@ -306,9 +375,7 @@ export class StandaloneCommandService implements ICommandService {
 	public readonly onWillExecuteCommand: Event<ICommandEvent> = this._onWillExecuteCommand.event;
 	public readonly onDidExecuteCommand: Event<ICommandEvent> = this._onDidExecuteCommand.event;
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		this._instantiationService = instantiationService;
 	}
 
@@ -360,23 +427,27 @@ export class StandaloneKeybindingService extends AbstractKeybindingService {
 			const disposables = new DisposableStore();
 
 			// for standard keybindings
-			disposables.add(dom.addDisposableListener(domNode, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-				const keyEvent = new StandardKeyboardEvent(e);
-				const shouldPreventDefault = this._dispatch(keyEvent, keyEvent.target);
-				if (shouldPreventDefault) {
-					keyEvent.preventDefault();
-					keyEvent.stopPropagation();
-				}
-			}));
+			disposables.add(
+				dom.addDisposableListener(domNode, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+					const keyEvent = new StandardKeyboardEvent(e);
+					const shouldPreventDefault = this._dispatch(keyEvent, keyEvent.target);
+					if (shouldPreventDefault) {
+						keyEvent.preventDefault();
+						keyEvent.stopPropagation();
+					}
+				})
+			);
 
 			// for single modifier chord keybindings (e.g. shift shift)
-			disposables.add(dom.addDisposableListener(domNode, dom.EventType.KEY_UP, (e: KeyboardEvent) => {
-				const keyEvent = new StandardKeyboardEvent(e);
-				const shouldPreventDefault = this._singleModifierDispatch(keyEvent, keyEvent.target);
-				if (shouldPreventDefault) {
-					keyEvent.preventDefault();
-				}
-			}));
+			disposables.add(
+				dom.addDisposableListener(domNode, dom.EventType.KEY_UP, (e: KeyboardEvent) => {
+					const keyEvent = new StandardKeyboardEvent(e);
+					const shouldPreventDefault = this._singleModifierDispatch(keyEvent, keyEvent.target);
+					if (shouldPreventDefault) {
+						keyEvent.preventDefault();
+					}
+				})
+			);
 
 			this._domNodeListeners.push(new DomNodeListeners(domNode, disposables));
 		};
@@ -420,16 +491,18 @@ export class StandaloneKeybindingService extends AbstractKeybindingService {
 	public addDynamicKeybinding(command: string, keybinding: number, handler: ICommandHandler, when: ContextKeyExpression | undefined): IDisposable {
 		return combinedDisposable(
 			CommandsRegistry.registerCommand(command, handler),
-			this.addDynamicKeybindings([{
-				keybinding,
-				command,
-				when
-			}])
+			this.addDynamicKeybindings([
+				{
+					keybinding,
+					command,
+					when
+				}
+			])
 		);
 	}
 
 	public addDynamicKeybindings(rules: IKeybindingRule[]): IDisposable {
-		const entries: IKeybindingItem[] = rules.map((rule) => {
+		const entries: IKeybindingItem[] = rules.map(rule => {
 			const keybinding = decodeKeybinding(rule.keybinding, OS);
 			return {
 				keybinding,
@@ -467,7 +540,7 @@ export class StandaloneKeybindingService extends AbstractKeybindingService {
 		if (!this._cachedResolver) {
 			const defaults = this._toNormalizedKeybindingItems(KeybindingsRegistry.getDefaultKeybindings(), true);
 			const overrides = this._toNormalizedKeybindingItems(this._dynamicKeybindings, false);
-			this._cachedResolver = new KeybindingResolver(defaults, overrides, (str) => this._log(str));
+			this._cachedResolver = new KeybindingResolver(defaults, overrides, str => this._log(str));
 		}
 		return this._cachedResolver;
 	}
@@ -502,13 +575,7 @@ export class StandaloneKeybindingService extends AbstractKeybindingService {
 	}
 
 	public resolveKeyboardEvent(keyboardEvent: IKeyboardEvent): ResolvedKeybinding {
-		const chord = new KeyCodeChord(
-			keyboardEvent.ctrlKey,
-			keyboardEvent.shiftKey,
-			keyboardEvent.altKey,
-			keyboardEvent.metaKey,
-			keyboardEvent.keyCode
-		);
+		const chord = new KeyCodeChord(keyboardEvent.ctrlKey, keyboardEvent.shiftKey, keyboardEvent.altKey, keyboardEvent.metaKey, keyboardEvent.keyCode);
 		return new USLayoutResolvedKeybinding([chord], OS);
 	}
 
@@ -547,14 +614,15 @@ class DomNodeListeners extends Disposable {
 }
 
 function isConfigurationOverrides(thing: unknown): thing is IConfigurationOverrides {
-	return !!thing
-		&& typeof thing === 'object'
-		&& (!(thing as IConfigurationOverrides).overrideIdentifier || typeof (thing as IConfigurationOverrides).overrideIdentifier === 'string')
-		&& (!(thing as IConfigurationOverrides).resource || (thing as IConfigurationOverrides).resource instanceof URI);
+	return (
+		!!thing &&
+		typeof thing === 'object' &&
+		(!(thing as IConfigurationOverrides).overrideIdentifier || typeof (thing as IConfigurationOverrides).overrideIdentifier === 'string') &&
+		(!(thing as IConfigurationOverrides).resource || (thing as IConfigurationOverrides).resource instanceof URI)
+	);
 }
 
 export class StandaloneConfigurationService implements IConfigurationService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeConfiguration = new Emitter<IConfigurationChangeEvent>();
@@ -562,9 +630,7 @@ export class StandaloneConfigurationService implements IConfigurationService {
 
 	private readonly _configuration: Configuration;
 
-	constructor(
-		@ILogService private readonly logService: ILogService,
-	) {
+	constructor(@ILogService private readonly logService: ILogService) {
 		const defaultConfiguration = new DefaultConfiguration(logService);
 		this._configuration = new Configuration(
 			defaultConfiguration.reload(),
@@ -606,7 +672,13 @@ export class StandaloneConfigurationService implements IConfigurationService {
 		}
 
 		if (changedKeys.length > 0) {
-			const configurationChangeEvent = new ConfigurationChangeEvent({ keys: changedKeys, overrides: [] }, previous, this._configuration, undefined, this.logService);
+			const configurationChangeEvent = new ConfigurationChangeEvent(
+				{ keys: changedKeys, overrides: [] },
+				previous,
+				this._configuration,
+				undefined,
+				this.logService
+			);
 			configurationChangeEvent.source = ConfigurationTarget.MEMORY;
 			this._onDidChangeConfiguration.fire(configurationChangeEvent);
 		}
@@ -649,7 +721,6 @@ export class StandaloneConfigurationService implements IConfigurationService {
 }
 
 class StandaloneResourceConfigurationService extends Disposable implements ITextResourceConfigurationService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeConfiguration = this._register(new Emitter<ITextResourceConfigurationChangeEvent>());
@@ -661,16 +732,21 @@ class StandaloneResourceConfigurationService extends Disposable implements IText
 		@ILanguageService private readonly languageService: ILanguageService
 	) {
 		super();
-		this._register(this.configurationService.onDidChangeConfiguration((e) => {
-			this._onDidChangeConfiguration.fire({ affectedKeys: e.affectedKeys, affectsConfiguration: (resource: URI, configuration: string) => e.affectsConfiguration(configuration) });
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				this._onDidChangeConfiguration.fire({
+					affectedKeys: e.affectedKeys,
+					affectsConfiguration: (resource: URI, configuration: string) => e.affectsConfiguration(configuration)
+				});
+			})
+		);
 	}
 
 	getValue<T>(resource: URI, section?: string): T;
 	getValue<T>(resource: URI, position?: IPosition, section?: string): T;
 	getValue<T>(resource: URI | undefined, arg2?: unknown, arg3?: unknown) {
 		const position: IPosition | null = Pos.isIPosition(arg2) ? arg2 : null;
-		const section: string | undefined = position ? (typeof arg3 === 'string' ? arg3 : undefined) : (typeof arg2 === 'string' ? arg2 : undefined);
+		const section: string | undefined = position ? (typeof arg3 === 'string' ? arg3 : undefined) : typeof arg2 === 'string' ? arg2 : undefined;
 		const language = resource ? this.getLanguage(resource, position) : undefined;
 		if (typeof section === 'undefined') {
 			return this.configurationService.getValue<T>({
@@ -703,20 +779,16 @@ class StandaloneResourceConfigurationService extends Disposable implements IText
 }
 
 class StandaloneResourcePropertiesService implements ITextResourcePropertiesService {
-
 	declare readonly _serviceBrand: undefined;
 
-	constructor(
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-	) {
-	}
+	constructor(@IConfigurationService private readonly configurationService: IConfigurationService) {}
 
 	getEOL(resource: URI, language?: string): string {
 		const eol = this.configurationService.getValue('files.eol', { overrideIdentifier: language, resource });
 		if (eol && typeof eol === 'string' && eol !== 'auto') {
 			return eol;
 		}
-		return (isLinux || isMacintosh) ? '\n' : '\r\n';
+		return isLinux || isMacintosh ? '\n' : '\r\n';
 	}
 }
 
@@ -729,17 +801,16 @@ class StandaloneTelemetryService implements ITelemetryService {
 	readonly devDeviceId = 'someValue.devDeviceId';
 	readonly firstSessionDate = 'someValue.firstSessionDate';
 	readonly sendErrorTelemetry = false;
-	setEnabled(): void { }
-	setExperimentProperty(): void { }
-	setCommonProperty(): void { }
-	publicLog() { }
-	publicLog2() { }
-	publicLogError() { }
-	publicLogError2() { }
+	setEnabled(): void {}
+	setExperimentProperty(): void {}
+	setCommonProperty(): void {}
+	publicLog() {}
+	publicLog2() {}
+	publicLogError() {}
+	publicLogError2() {}
 }
 
 class StandaloneWorkspaceContextService implements IWorkspaceContextService {
-
 	public _serviceBrand: undefined;
 
 	private static readonly SCHEME = 'inmemory';
@@ -816,7 +887,7 @@ export function updateConfigurationService(configurationService: IConfigurationS
 		return;
 	}
 	const toUpdate: [string, unknown][] = [];
-	Object.keys(source).forEach((key) => {
+	Object.keys(source).forEach(key => {
 		if (isEditorConfigurationKey(key)) {
 			toUpdate.push([`editor.${key}`, source[key]]);
 		}
@@ -832,9 +903,7 @@ export function updateConfigurationService(configurationService: IConfigurationS
 class StandaloneBulkEditService implements IBulkEditService {
 	declare readonly _serviceBrand: undefined;
 
-	constructor(
-		@IModelService private readonly _modelService: IModelService
-	) {
+	constructor(@IModelService private readonly _modelService: IModelService) {
 		//
 	}
 
@@ -887,7 +956,6 @@ class StandaloneBulkEditService implements IBulkEditService {
 }
 
 class StandaloneUriLabelService implements ILabelService {
-
 	declare readonly _serviceBrand: undefined;
 
 	public readonly onDidChangeFormatters: Event<IFormatterChangeEvent> = Event.None;
@@ -903,7 +971,10 @@ class StandaloneUriLabelService implements ILabelService {
 		return basename(resource);
 	}
 
-	public getWorkspaceLabel(workspace: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | URI | IWorkspace, options?: { verbose?: Verbosity; withLocation?: boolean }): string {
+	public getWorkspaceLabel(
+		workspace: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | URI | IWorkspace,
+		options?: { verbose?: Verbosity; withLocation?: boolean }
+	): string {
 		return '';
 	}
 
@@ -941,15 +1012,19 @@ class StandaloneUriLabelService implements ILabelService {
 }
 
 class StandaloneContextViewService extends ContextViewService {
-
 	constructor(
 		@ILayoutService layoutService: ILayoutService,
-		@ICodeEditorService private readonly _codeEditorService: ICodeEditorService,
+		@ICodeEditorService private readonly _codeEditorService: ICodeEditorService
 	) {
 		super(layoutService);
 	}
 
-	override showContextView(delegate: IContextViewDelegate, container?: HTMLElement, shadowRoot?: boolean, useWindowContainerForShadowRoot?: boolean): IOpenContextView {
+	override showContextView(
+		delegate: IContextViewDelegate,
+		container?: HTMLElement,
+		shadowRoot?: boolean,
+		useWindowContainerForShadowRoot?: boolean
+	): IOpenContextView {
 		if (!container) {
 			const codeEditor = this._codeEditorService.getFocusedCodeEditor() || this._codeEditorService.getActiveCodeEditor();
 			if (codeEditor) {
@@ -1036,7 +1111,7 @@ class StandaloneContextMenuService extends ContextMenuService {
 		@IContextViewService contextViewService: IContextViewService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IMenuService menuService: IMenuService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super(telemetryService, notificationService, contextViewService, keybindingService, menuService, contextKeyService);
 		this.configure({ blockMouse: false }); // we do not want that in the standalone editor
@@ -1045,11 +1120,9 @@ class StandaloneContextMenuService extends ContextMenuService {
 
 class StandaloneAccessbilitySignalService implements IAccessibilitySignalService {
 	_serviceBrand: undefined;
-	async playSignal(cue: AccessibilitySignal, options: {}): Promise<void> {
-	}
+	async playSignal(cue: AccessibilitySignal, options: {}): Promise<void> {}
 
-	async playSignals(cues: AccessibilitySignal[]): Promise<void> {
-	}
+	async playSignals(cues: AccessibilitySignal[]): Promise<void> {}
 
 	getEnabledState(signal: AccessibilitySignal, userGesture: boolean, modality?: AccessibilityModality | undefined): IValueWithChangeEvent<boolean> {
 		return ValueWithChangeEvent.const(false);
@@ -1071,10 +1144,9 @@ class StandaloneAccessbilitySignalService implements IAccessibilitySignalService
 		return Event.None;
 	}
 
-	async playSound(cue: Sound, allowManyInParallel?: boolean | undefined): Promise<void> {
-	}
+	async playSound(cue: Sound, allowManyInParallel?: boolean | undefined): Promise<void> {}
 	playSignalLoop(cue: AccessibilitySignal): IDisposable {
-		return toDisposable(() => { });
+		return toDisposable(() => {});
 	}
 }
 
@@ -1174,7 +1246,6 @@ registerSingleton(IUserInteractionService, UserInteractionService, Instantiation
  * to override services when they create the first editor.
  */
 export namespace StandaloneServices {
-
 	const serviceCollection = new ServiceCollection();
 	for (const [id, descriptor] of getSingletonServiceDescriptors()) {
 		serviceCollection.set(id, descriptor);
@@ -1192,7 +1263,7 @@ export namespace StandaloneServices {
 			throw new Error('Missing service ' + serviceId);
 		}
 		if (r instanceof SyncDescriptor) {
-			return instantiationService.invokeFunction((accessor) => accessor.get(serviceId));
+			return instantiationService.invokeFunction(accessor => accessor.get(serviceId));
 		} else {
 			return r;
 		}
@@ -1250,12 +1321,13 @@ export namespace StandaloneServices {
 
 		const disposable = new DisposableStore();
 
-		const listener = disposable.add(onDidInitialize.event(() => {
-			listener.dispose();
-			disposable.add(callback());
-		}));
+		const listener = disposable.add(
+			onDidInitialize.event(() => {
+				listener.dispose();
+				disposable.add(callback());
+			})
+		);
 
 		return disposable;
 	}
-
 }

@@ -11,7 +11,12 @@ import { IInstantiationService } from '../../../../../../platform/instantiation/
 import { localize } from '../../../../../../nls.js';
 import { Radio, IRadioOptionItem } from '../../../../../../base/browser/ui/radio/radio.js';
 import { CancellationTokenSource } from '../../../../../../base/common/cancellation.js';
-import { Extensions, IQuickAccessProvider, IQuickAccessProviderDescriptor, IQuickAccessRegistry } from '../../../../../../platform/quickinput/common/quickAccess.js';
+import {
+	Extensions,
+	IQuickAccessProvider,
+	IQuickAccessProviderDescriptor,
+	IQuickAccessRegistry
+} from '../../../../../../platform/quickinput/common/quickAccess.js';
 import { Registry } from '../../../../../../platform/registry/common/platform.js';
 import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
 import { createInstantHoverDelegate, getDefaultHoverDelegate } from '../../../../../../base/browser/ui/hover/hoverDelegateFactory.js';
@@ -51,25 +56,25 @@ export interface IUnifiedQuickAccessTab {
 export const DEFAULT_UNIFIED_QUICK_ACCESS_TABS: IUnifiedQuickAccessTab[] = [
 	{
 		id: 'agentSessions',
-		label: localize('agentSessionsTab', "Sessions"),
+		label: localize('agentSessionsTab', 'Sessions'),
 		prefix: 'agent ',
-		placeholder: localize('agentSessionsPlaceholder', "Search sessions or type a message..."),
-		tooltip: localize('agentSessionsTooltip', "Search sessions or send a message to agent"),
+		placeholder: localize('agentSessionsPlaceholder', 'Search sessions or type a message...'),
+		tooltip: localize('agentSessionsTooltip', 'Search sessions or send a message to agent')
 	},
 	{
 		id: 'commands',
-		label: localize('commandsTab', "Commands"),
+		label: localize('commandsTab', 'Commands'),
 		prefix: '>',
-		placeholder: localize('commandsPlaceholder', "Search commands..."),
-		tooltip: localize('commandsTooltip', "Run commands"),
+		placeholder: localize('commandsPlaceholder', 'Search commands...'),
+		tooltip: localize('commandsTooltip', 'Run commands')
 	},
 	{
 		id: 'files',
-		label: localize('filesTab', "Files"),
+		label: localize('filesTab', 'Files'),
 		prefix: '',
-		placeholder: localize('filesPlaceholder', "Search files..."),
-		tooltip: localize('filesTooltip', "Go to files"),
-	},
+		placeholder: localize('filesPlaceholder', 'Search files...'),
+		tooltip: localize('filesTooltip', 'Go to files')
+	}
 ];
 
 /**
@@ -77,7 +82,6 @@ export const DEFAULT_UNIFIED_QUICK_ACCESS_TABS: IUnifiedQuickAccessTab[] = [
  * Combines multiple QuickAccessProviders into a single tabbed interface.
  */
 export class UnifiedQuickAccess extends Disposable {
-
 	private readonly registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
 	private readonly mapProviderToDescriptor = new Map<IQuickAccessProviderDescriptor, IQuickAccessProvider>();
 
@@ -106,7 +110,7 @@ export class UnifiedQuickAccess extends Disposable {
 		@ILayoutService private readonly layoutService: ILayoutService,
 		@ICommandService private readonly commandService: ICommandService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 		this._tabs = tabs ?? DEFAULT_UNIFIED_QUICK_ACCESS_TABS;
@@ -126,7 +130,9 @@ export class UnifiedQuickAccess extends Disposable {
 		this._currentDisposables.clear();
 
 		// Create picker
-		const picker: IQuickPick<IQuickPickItem, { useSeparators: true }> = this._currentDisposables.add(this.quickInputService.createQuickPick<IQuickPickItem>({ useSeparators: true }));
+		const picker: IQuickPick<IQuickPickItem, { useSeparators: true }> = this._currentDisposables.add(
+			this.quickInputService.createQuickPick<IQuickPickItem>({ useSeparators: true })
+		);
 		this._currentPicker = picker;
 
 		// Configure picker
@@ -136,9 +142,7 @@ export class UnifiedQuickAccess extends Disposable {
 		picker.sortByLabel = false;
 
 		// Find initial tab
-		const initialTab = initialTabId
-			? this._tabs.find(t => t.id === initialTabId) ?? this._tabs[0]
-			: this._tabs[0];
+		const initialTab = initialTabId ? (this._tabs.find(t => t.id === initialTabId) ?? this._tabs[0]) : this._tabs[0];
 		this._currentTab = initialTab;
 
 		// Create and inject tab bar into the picker
@@ -155,92 +159,95 @@ export class UnifiedQuickAccess extends Disposable {
 		this._activateProvider(initialTab, picker);
 
 		// Handle value changes - detect prefix changes to switch tabs
-		this._currentDisposables.add(picker.onDidChangeValue(value => {
-			if (this._isInternalValueChange) {
-				return;
-			}
+		this._currentDisposables.add(
+			picker.onDidChangeValue(value => {
+				if (this._isInternalValueChange) {
+					return;
+				}
 
-			// Check if user removed the shortcut character (including when input is emptied) - switch back to Files
-			if (this._arrivedViaShortcut) {
-				const shortcut = this._arrivedViaShortcut;
-				if (!value.startsWith(shortcut)) {
-					const filesTab = this._tabs.find(t => t.id === 'files');
-					if (filesTab && filesTab !== this._currentTab) {
-						this._arrivedViaShortcut = undefined;
-						this._switchTab(filesTab, picker, false);
-						return;
+				// Check if user removed the shortcut character (including when input is emptied) - switch back to Files
+				if (this._arrivedViaShortcut) {
+					const shortcut = this._arrivedViaShortcut;
+					if (!value.startsWith(shortcut)) {
+						const filesTab = this._tabs.find(t => t.id === 'files');
+						if (filesTab && filesTab !== this._currentTab) {
+							this._arrivedViaShortcut = undefined;
+							this._switchTab(filesTab, picker, false);
+							return;
+						}
 					}
 				}
-			}
 
-			const matchingTab = this._detectTabFromValue(value);
-			if (matchingTab && matchingTab !== this._currentTab) {
-				this._switchTab(matchingTab, picker, true);
-			}
-			// Update send button state based on input
-			this._updateSendButtonState(value);
-			// Debounce send-to-agent check to let provider finish
-			if (this._sendToAgentTimeout) {
-				clearTimeout(this._sendToAgentTimeout);
-			}
-			this._sendToAgentTimeout = setTimeout(() => this._maybeShowSendToAgent(picker), 150);
-		}));
+				const matchingTab = this._detectTabFromValue(value);
+				if (matchingTab && matchingTab !== this._currentTab) {
+					this._switchTab(matchingTab, picker, true);
+				}
+				// Update send button state based on input
+				this._updateSendButtonState(value);
+				// Debounce send-to-agent check to let provider finish
+				if (this._sendToAgentTimeout) {
+					clearTimeout(this._sendToAgentTimeout);
+				}
+				this._sendToAgentTimeout = setTimeout(() => this._maybeShowSendToAgent(picker), 150);
+			})
+		);
 
 		// Handle accept - send to agent if no real items or send-to-agent is selected
-		this._currentDisposables.add(picker.onDidAccept(() => {
-			const selectedItems = picker.selectedItems;
-			const activeItems = picker.activeItems;
+		this._currentDisposables.add(
+			picker.onDidAccept(() => {
+				const selectedItems = picker.selectedItems;
+				const activeItems = picker.activeItems;
 
-			// Check if send-to-agent item is selected
-			const sendToAgentSelected = selectedItems.length > 0 &&
-				(selectedItems[0] as IQuickPickItem & { id?: string }).id === SEND_TO_AGENT_ID;
+				// Check if send-to-agent item is selected
+				const sendToAgentSelected = selectedItems.length > 0 && (selectedItems[0] as IQuickPickItem & { id?: string }).id === SEND_TO_AGENT_ID;
 
-			// Check if there are any real items active (not send-to-agent)
-			const hasRealActiveItem = activeItems.some(item =>
-				(item as IQuickPickItem & { id?: string }).id !== SEND_TO_AGENT_ID
-			);
+				// Check if there are any real items active (not send-to-agent)
+				const hasRealActiveItem = activeItems.some(item => (item as IQuickPickItem & { id?: string }).id !== SEND_TO_AGENT_ID);
 
-			// Get the filter text (without prefix or shortcut character)
-			let filterText: string;
-			if (this._arrivedViaShortcut && picker.value.startsWith(this._arrivedViaShortcut)) {
-				filterText = picker.value.substring(1).trim();
-			} else if (this._currentTab) {
-				filterText = picker.value.substring(this._currentTab.prefix.length).trim();
-			} else {
-				filterText = picker.value.trim();
-			}
+				// Get the filter text (without prefix or shortcut character)
+				let filterText: string;
+				if (this._arrivedViaShortcut && picker.value.startsWith(this._arrivedViaShortcut)) {
+					filterText = picker.value.substring(1).trim();
+				} else if (this._currentTab) {
+					filterText = picker.value.substring(this._currentTab.prefix.length).trim();
+				} else {
+					filterText = picker.value.trim();
+				}
 
-			// Send to agent if:
-			// 1. Send-to-agent item is explicitly selected, OR
-			// 2. No real items are active AND user has typed something
-			if (sendToAgentSelected || (!hasRealActiveItem && filterText)) {
-				this._sendMessage(picker.value);
-			}
-		}));
+				// Send to agent if:
+				// 1. Send-to-agent item is explicitly selected, OR
+				// 2. No real items are active AND user has typed something
+				if (sendToAgentSelected || (!hasRealActiveItem && filterText)) {
+					this._sendMessage(picker.value);
+				}
+			})
+		);
 
 		// Handle hide
-		this._currentDisposables.add(picker.onDidHide(() => {
-			this._providerDisposables.clear();
-			this._providerCts?.cancel();
-			this._providerCts = undefined;
-			this._currentPicker = undefined;
-			this._currentTab = undefined;
-			this._arrivedViaShortcut = undefined;
-			// Clear any pending timeout
-			if (this._sendToAgentTimeout) {
-				clearTimeout(this._sendToAgentTimeout);
-				this._sendToAgentTimeout = undefined;
-			}
-			// Remove the injected tab bar from DOM
-			this._tabBarContainer?.remove();
-			this._tabBarContainer = undefined;
-			// Clear button references
-			this._sendButton = undefined;
-			this._sendButtonLabel = undefined;
-			this._sendButtonIcon = undefined;
-			this._sendButtonHover = undefined;
-			this._currentDisposables.clear();
-		}));
+		this._currentDisposables.add(
+			picker.onDidHide(() => {
+				this._providerDisposables.clear();
+				this._providerCts?.cancel();
+				this._providerCts = undefined;
+				this._currentPicker = undefined;
+				this._currentTab = undefined;
+				this._arrivedViaShortcut = undefined;
+				// Clear any pending timeout
+				if (this._sendToAgentTimeout) {
+					clearTimeout(this._sendToAgentTimeout);
+					this._sendToAgentTimeout = undefined;
+				}
+				// Remove the injected tab bar from DOM
+				this._tabBarContainer?.remove();
+				this._tabBarContainer = undefined;
+				// Clear button references
+				this._sendButton = undefined;
+				this._sendButtonLabel = undefined;
+				this._sendButtonIcon = undefined;
+				this._sendButtonHover = undefined;
+				this._currentDisposables.clear();
+			})
+		);
 
 		// Show picker
 		picker.show();
@@ -265,62 +272,68 @@ export class UnifiedQuickAccess extends Disposable {
 	 */
 	private _injectTabBar(picker: IQuickPick<IQuickPickItem, { useSeparators: true }>): void {
 		// Wait for picker to be shown to access DOM
-		const showDisposable = this._currentDisposables.add(Event.once(this.quickInputService.onShow)(() => {
-			this._currentDisposables.delete(showDisposable);
+		const showDisposable = this._currentDisposables.add(
+			Event.once(this.quickInputService.onShow)(() => {
+				this._currentDisposables.delete(showDisposable);
 
-			// Find the quick input widget container via layout service
-			// eslint-disable-next-line eslint-js/no-restricted-syntax
-			const quickInputWidget = this.layoutService.activeContainer.querySelector('.quick-input-widget');
-			if (!quickInputWidget) {
-				return;
-			}
-
-			// Find the header element (contains input box) and list element
-			// eslint-disable-next-line eslint-js/no-restricted-syntax
-			const header = quickInputWidget.querySelector('.quick-input-header');
-			// eslint-disable-next-line eslint-js/no-restricted-syntax
-			const list = quickInputWidget.querySelector('.quick-input-list');
-			if (!header || !list) {
-				return;
-			}
-
-			// Create tab bar container
-			const tabBarContainer = $('div.unified-quick-access-tabs');
-			this._tabBarContainer = tabBarContainer;
-
-			// Create Radio widget for tabs
-			const hoverDelegate = this._currentDisposables.add(createInstantHoverDelegate());
-			const radioItems: IRadioOptionItem[] = this._tabs.map(tab => ({
-				text: tab.label,
-				tooltip: tab.tooltip,
-				isActive: tab === this._currentTab,
-			}));
-
-			const radio = this._currentDisposables.add(new Radio({
-				items: radioItems,
-				hoverDelegate,
-			}));
-
-			tabBarContainer.appendChild(radio.domNode);
-
-			// Handle tab selection
-			this._currentDisposables.add(radio.onDidSelect(index => {
-				const selectedTab = this._tabs[index];
-				if (selectedTab && selectedTab !== this._currentTab) {
-					this._switchTab(selectedTab, picker, false);
+				// Find the quick input widget container via layout service
+				// eslint-disable-next-line eslint-js/no-restricted-syntax
+				const quickInputWidget = this.layoutService.activeContainer.querySelector('.quick-input-widget');
+				if (!quickInputWidget) {
+					return;
 				}
-			}));
 
-			// Create send button (far right)
-			const sendButton = this._createSendButton(picker);
-			tabBarContainer.appendChild(sendButton);
+				// Find the header element (contains input box) and list element
+				// eslint-disable-next-line eslint-js/no-restricted-syntax
+				const header = quickInputWidget.querySelector('.quick-input-header');
+				// eslint-disable-next-line eslint-js/no-restricted-syntax
+				const list = quickInputWidget.querySelector('.quick-input-list');
+				if (!header || !list) {
+					return;
+				}
 
-			// Insert tab bar between the header (input box) and the list (results)
-			list.parentElement?.insertBefore(tabBarContainer, list);
+				// Create tab bar container
+				const tabBarContainer = $('div.unified-quick-access-tabs');
+				this._tabBarContainer = tabBarContainer;
 
-			// Store reference to radio for updates
-			(picker as unknown as { _unifiedRadio?: Radio })._unifiedRadio = radio;
-		}));
+				// Create Radio widget for tabs
+				const hoverDelegate = this._currentDisposables.add(createInstantHoverDelegate());
+				const radioItems: IRadioOptionItem[] = this._tabs.map(tab => ({
+					text: tab.label,
+					tooltip: tab.tooltip,
+					isActive: tab === this._currentTab
+				}));
+
+				const radio = this._currentDisposables.add(
+					new Radio({
+						items: radioItems,
+						hoverDelegate
+					})
+				);
+
+				tabBarContainer.appendChild(radio.domNode);
+
+				// Handle tab selection
+				this._currentDisposables.add(
+					radio.onDidSelect(index => {
+						const selectedTab = this._tabs[index];
+						if (selectedTab && selectedTab !== this._currentTab) {
+							this._switchTab(selectedTab, picker, false);
+						}
+					})
+				);
+
+				// Create send button (far right)
+				const sendButton = this._createSendButton(picker);
+				tabBarContainer.appendChild(sendButton);
+
+				// Insert tab bar between the header (input box) and the list (results)
+				list.parentElement?.insertBefore(tabBarContainer, list);
+
+				// Store reference to radio for updates
+				(picker as unknown as { _unifiedRadio?: Radio })._unifiedRadio = radio;
+			})
+		);
 	}
 
 	/**
@@ -346,24 +359,24 @@ export class UnifiedQuickAccess extends Disposable {
 		container.appendChild(button);
 
 		// Set up managed hover for the button
-		this._sendButtonHover = this._currentDisposables.add(
-			this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), button, '')
-		);
+		this._sendButtonHover = this._currentDisposables.add(this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), button, ''));
 
 		// Initialize button state
 		this._updateSendButtonState(picker.value);
 
 		// Click handler - behavior depends on input state
-		this._currentDisposables.add(addDisposableListener(button, EventType.CLICK, (e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			const hasInput = picker.value.trim().length > 0;
-			if (hasInput) {
-				this._sendMessageRaw(picker.value);
-			} else {
-				this._openChat();
-			}
-		}));
+		this._currentDisposables.add(
+			addDisposableListener(button, EventType.CLICK, e => {
+				e.preventDefault();
+				e.stopPropagation();
+				const hasInput = picker.value.trim().length > 0;
+				if (hasInput) {
+					this._sendMessageRaw(picker.value);
+				} else {
+					this._openChat();
+				}
+			})
+		);
 
 		return container;
 	}
@@ -380,17 +393,17 @@ export class UnifiedQuickAccess extends Disposable {
 
 		if (hasInput) {
 			// Show "Send" with no keybinding in tooltip (Enter is implied by quick pick)
-			this._sendButtonLabel.textContent = localize('send', "Send");
-			this._sendButtonHover?.update(localize('sendTooltipNoKeybinding', "Send message to new agent session"));
+			this._sendButtonLabel.textContent = localize('send', 'Send');
+			this._sendButtonHover?.update(localize('sendTooltipNoKeybinding', 'Send message to new agent session'));
 			this._sendButtonIcon.style.display = '';
 		} else {
 			// Show "Open Chat" with open chat keybinding and hide icon
 			const openChatKeybinding = this.keybindingService.lookupKeybinding(CHAT_OPEN_ACTION_ID);
 			const openChatLabel = openChatKeybinding?.getLabel() ?? '';
-			this._sendButtonLabel.textContent = localize('openChat', "Open Chat");
+			this._sendButtonLabel.textContent = localize('openChat', 'Open Chat');
 			const tooltip = openChatLabel
-				? localize('openChatTooltipWithKeybinding', "Open chat ({0})", openChatLabel)
-				: localize('openChatTooltipNoKeybinding', "Open chat");
+				? localize('openChatTooltipWithKeybinding', 'Open chat ({0})', openChatLabel)
+				: localize('openChatTooltipNoKeybinding', 'Open chat');
 			this._sendButtonHover?.update(tooltip);
 			this._sendButtonIcon.style.display = 'none';
 		}
@@ -422,7 +435,7 @@ export class UnifiedQuickAccess extends Disposable {
 		// Then send the message to the new chat
 		const options: IChatViewOpenOptions = {
 			query: message,
-			isPartialQuery: false,
+			isPartialQuery: false
 		};
 		this.commandService.executeCommand(CHAT_OPEN_ACTION_ID, options);
 	}
@@ -457,7 +470,7 @@ export class UnifiedQuickAccess extends Disposable {
 		// Then send the message to the new chat
 		const options: IChatViewOpenOptions = {
 			query: message,
-			isPartialQuery: false,
+			isPartialQuery: false
 		};
 		this.commandService.executeCommand(CHAT_OPEN_ACTION_ID, options);
 	}
@@ -506,16 +519,14 @@ export class UnifiedQuickAccess extends Disposable {
 		// Create the send-to-agent item
 		const sendItem: IQuickPickItem & { id: string } = {
 			id: SEND_TO_AGENT_ID,
-			label: `$(send) ${localize('sendToAgentLabel', "Send to agent")}`,
+			label: `$(send) ${localize('sendToAgentLabel', 'Send to agent')}`,
 			description: fullInput,
 			alwaysShow: true,
-			ariaLabel: localize('sendToAgentAria', "Send message to agent: {0}", fullInput),
+			ariaLabel: localize('sendToAgentAria', 'Send message to agent: {0}', fullInput)
 		};
 
 		// Get current items, excluding any existing send-to-agent item
-		const currentItems = picker.items.filter(item =>
-			(item as IQuickPickItem & { id?: string }).id !== SEND_TO_AGENT_ID
-		);
+		const currentItems = picker.items.filter(item => (item as IQuickPickItem & { id?: string }).id !== SEND_TO_AGENT_ID);
 
 		// Determine if we should show send-to-agent as first item:
 		// - Always on Sessions tab (agent sessions)
@@ -636,9 +647,7 @@ export class UnifiedQuickAccess extends Disposable {
 
 		// Sort by prefix length descending to match most specific first
 		// Skip empty prefix - it would match everything
-		const sortedTabs = [...this._tabs]
-			.filter(tab => tab.prefix.length > 0)
-			.sort((a, b) => b.prefix.length - a.prefix.length);
+		const sortedTabs = [...this._tabs].filter(tab => tab.prefix.length > 0).sort((a, b) => b.prefix.length - a.prefix.length);
 
 		return sortedTabs.find(tab => value.startsWith(tab.prefix));
 	}
@@ -656,10 +665,12 @@ export class UnifiedQuickAccess extends Disposable {
 		// Special handling for Send tab - no provider needed
 		if (tab.isSendTab) {
 			picker.busy = false;
-			picker.items = [{
-				label: localize('pressSendOrEnter', "Press Enter or click Send to create a new agent session"),
-				alwaysShow: true,
-			}];
+			picker.items = [
+				{
+					label: localize('pressSendOrEnter', 'Press Enter or click Send to create a new agent session'),
+					alwaysShow: true
+				}
+			];
 			return;
 		}
 
@@ -691,10 +702,12 @@ export class UnifiedQuickAccess extends Disposable {
 			this._providerDisposables.add(providerDisposable);
 		} else {
 			picker.busy = false;
-			picker.items = [{
-				label: localize('noProvider', "No provider available for this tab"),
-				alwaysShow: true,
-			}];
+			picker.items = [
+				{
+					label: localize('noProvider', 'No provider available for this tab'),
+					alwaysShow: true
+				}
+			];
 		}
 	}
 

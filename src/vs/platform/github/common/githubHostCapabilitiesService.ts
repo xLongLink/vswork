@@ -19,7 +19,7 @@ const unavailableCapabilities: GitHubHostCapabilities = {
 	mergeQueue: false,
 	mergeQueueRemovals: false,
 	reviewThreads: false,
-	checkContextRequiredness: false,
+	checkContextRequiredness: false
 };
 
 /**
@@ -71,7 +71,7 @@ const defaultProbeBackoff: BackoffPolicy = {
 	immediateRetries: 0,
 	base: 60_000,
 	maximum: 900_000,
-	jitter: 5_000,
+	jitter: 5_000
 };
 
 interface IDegradedCapabilities {
@@ -92,7 +92,6 @@ export interface IGitHubCapabilities {
 }
 
 export class GitHubHostCapabilitiesService extends Disposable implements IGitHubCapabilities {
-
 	private readonly _cache = new Map<string, ICachedCapabilities>();
 	private readonly _degraded = new Map<string, IDegradedCapabilities>();
 	private readonly _scheduler: IRequestScheduler;
@@ -102,7 +101,7 @@ export class GitHubHostCapabilitiesService extends Disposable implements IGitHub
 		private readonly _policy: BackoffPolicy = defaultProbeBackoff,
 		private readonly _transport: IGitHubTransport,
 		private readonly _endpointService: IGitHubEndpointProvider,
-		private readonly _logService?: ILogService,
+		private readonly _logService?: ILogService
 	) {
 		super();
 		this._scheduler = scheduler ?? systemRequestScheduler;
@@ -119,9 +118,13 @@ export class GitHubHostCapabilitiesService extends Disposable implements IGitHub
 			// A new credential has never been refused, so it is probed at once
 			// rather than inheriting the previous one's fallbacks.
 			this._degraded.delete(key);
-			this._logService?.debug(`[GitHubHostCapabilitiesService] Discarding degraded capabilities for ${credential.account.host} because the credential changed`);
+			this._logService?.debug(
+				`[GitHubHostCapabilitiesService] Discarding degraded capabilities for ${credential.account.host} because the credential changed`
+			);
 		} else if (degraded && this._scheduler.now() < degraded.retryAt) {
-			this._logService?.trace(`[GitHubHostCapabilitiesService] Reusing degraded capabilities for ${credential.account.host} for another ${degraded.retryAt - this._scheduler.now()}ms`);
+			this._logService?.trace(
+				`[GitHubHostCapabilitiesService] Reusing degraded capabilities for ${credential.account.host} for another ${degraded.retryAt - this._scheduler.now()}ms`
+			);
 			return Promise.resolve(degraded.capabilities);
 		}
 		let cached = this._cache.get(key);
@@ -140,14 +143,18 @@ export class GitHubHostCapabilitiesService extends Disposable implements IGitHub
 								this._cache.delete(key);
 							}
 						}
-						this._logService?.debug(`[GitHubHostCapabilitiesService] Capabilities for ${credential.account.host}: ${formatCapabilities(result.capabilities)} (cached: ${result.cache})`);
+						this._logService?.debug(
+							`[GitHubHostCapabilitiesService] Capabilities for ${credential.account.host}: ${formatCapabilities(result.capabilities)} (cached: ${result.cache})`
+						);
 						return result.capabilities;
 					})
 					.catch(error => {
 						if (this._cache.get(key) === entry) {
 							this._cache.delete(key);
 						}
-						this._logService?.debug(`[GitHubHostCapabilitiesService] Capability probe failed for ${credential.account.host} (${capabilityErrorKind(error)})`);
+						this._logService?.debug(
+							`[GitHubHostCapabilitiesService] Capability probe failed for ${credential.account.host} (${capabilityErrorKind(error)})`
+						);
 						throw error;
 					})
 					.finally(() => {
@@ -155,7 +162,7 @@ export class GitHubHostCapabilitiesService extends Disposable implements IGitHub
 						controller.dispose();
 					}),
 				waiters: 0,
-				settled: false,
+				settled: false
 			};
 			cached = entry;
 			this._cache.set(key, cached);
@@ -195,7 +202,9 @@ export class GitHubHostCapabilitiesService extends Disposable implements IGitHub
 		const attempts = (previous?.generation === credential.generation ? previous.attempts : 0) + 1;
 		const delay = backoffDelay(this._policy, this._scheduler, attempts);
 		this._degraded.set(key, { capabilities, attempts, retryAt: this._scheduler.now() + delay, generation: credential.generation });
-		this._logService?.debug(`[GitHubHostCapabilitiesService] Reusing degraded capabilities for ${credential.account.host} for ${delay}ms after ${attempts} unusable probe(s)`);
+		this._logService?.debug(
+			`[GitHubHostCapabilitiesService] Reusing degraded capabilities for ${credential.account.host} for ${delay}ms after ${attempts} unusable probe(s)`
+		);
 	}
 
 	private async _probe(credential: GitHubCredential, cancellationToken: CancellationToken): Promise<ICapabilitiesProbeResult> {
@@ -209,25 +218,31 @@ export class GitHubHostCapabilitiesService extends Disposable implements IGitHub
 				{},
 				CancellationToken.any([cancellationToken, credential.cancellationToken], lifetime),
 				'enrichment',
-				{ caller: 'github.capabilities', domain: 'capabilities' },
+				{ caller: 'github.capabilities', domain: 'capabilities' }
 			);
 			if (response.errors.length > 0) {
 				const schemaValidation = response.errors.every(isSchemaValidationError);
 				const detail = response.errors.map(formatGraphQLError).join('; ');
 				if (schemaValidation) {
-					this._logService?.debug(`[GitHubHostCapabilitiesService] Host ${credential.account.host} lacks the expected GraphQL schema, disabling GraphQL capabilities: ${detail}`);
+					this._logService?.debug(
+						`[GitHubHostCapabilitiesService] Host ${credential.account.host} lacks the expected GraphQL schema, disabling GraphQL capabilities: ${detail}`
+					);
 				} else {
 					// Disabling GraphQL forces every pull request fragment onto incomplete REST fallbacks,
 					// which silently stalls Agent Merge, so an unexpected probe error must be visible.
-					this._logService?.warn(`[GitHubHostCapabilitiesService] Capability probe for ${credential.account.host} returned errors, disabling GraphQL capabilities: ${detail}`);
+					this._logService?.warn(
+						`[GitHubHostCapabilitiesService] Capability probe for ${credential.account.host} returned errors, disabling GraphQL capabilities: ${detail}`
+					);
 				}
 				return {
 					capabilities: unavailableCapabilities,
-					cache: schemaValidation,
+					cache: schemaValidation
 				};
 			}
 			if (!response.data?.pullRequest) {
-				this._logService?.warn(`[GitHubHostCapabilitiesService] Capability probe for ${credential.account.host} did not return the PullRequest type, disabling GraphQL capabilities`);
+				this._logService?.warn(
+					`[GitHubHostCapabilitiesService] Capability probe for ${credential.account.host} did not return the PullRequest type, disabling GraphQL capabilities`
+				);
 				return { capabilities: unavailableCapabilities, cache: false };
 			}
 			const pullRequestFields = fieldNames(response.data.pullRequest);
@@ -239,9 +254,9 @@ export class GitHubHostCapabilitiesService extends Disposable implements IGitHub
 					mergeQueue,
 					mergeQueueRemovals: mergeQueue && typeof response.data.removedFromMergeQueueEvent?.name === 'string',
 					reviewThreads: pullRequestFields.has('reviewThreads'),
-					checkContextRequiredness: typeof response.data.requirableByPullRequest?.name === 'string',
+					checkContextRequiredness: typeof response.data.requirableByPullRequest?.name === 'string'
 				},
-				cache: true,
+				cache: true
 			};
 		} finally {
 			lifetime.dispose();
@@ -255,7 +270,7 @@ function formatCapabilities(capabilities: GitHubHostCapabilities): string {
 		`mergeQueue=${capabilities.mergeQueue}`,
 		`mergeQueueRemovals=${capabilities.mergeQueueRemovals}`,
 		`reviewThreads=${capabilities.reviewThreads}`,
-		`checkContextRequiredness=${capabilities.checkContextRequiredness}`,
+		`checkContextRequiredness=${capabilities.checkContextRequiredness}`
 	].join(', ');
 }
 
@@ -265,18 +280,20 @@ function capabilityErrorKind(error: unknown): string {
 
 function formatGraphQLError(error: GitHubGraphQLError): string {
 	const kind = error.type ?? error.extensions?.code;
-	return kind ? `${kind}: ${error.message ?? 'no message'}` : error.message ?? 'unknown error';
+	return kind ? `${kind}: ${error.message ?? 'no message'}` : (error.message ?? 'unknown error');
 }
 
 function isSchemaValidationError(error: GitHubGraphQLError): boolean {
 	const type = error.type?.toUpperCase();
 	const code = error.extensions?.code?.toUpperCase();
-	return type === 'VALIDATION'
-		|| type === 'GRAPHQL_VALIDATION_ERROR'
-		|| type === 'GRAPHQL_VALIDATION_FAILED'
-		|| code === 'UNDEFINEDFIELD'
-		|| code === 'ARGUMENTNOTACCEPTED'
-		|| code === 'VARIABLEMISMATCH';
+	return (
+		type === 'VALIDATION' ||
+		type === 'GRAPHQL_VALIDATION_ERROR' ||
+		type === 'GRAPHQL_VALIDATION_FAILED' ||
+		code === 'UNDEFINEDFIELD' ||
+		code === 'ARGUMENTNOTACCEPTED' ||
+		code === 'VARIABLEMISMATCH'
+	);
 }
 
 function fieldNames(type: ITypeFields | undefined): ReadonlySet<string> {

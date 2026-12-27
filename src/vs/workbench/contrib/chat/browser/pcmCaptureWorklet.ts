@@ -104,21 +104,22 @@ export function wirePcmCapturePort(port: IPcmCapturePort, timers: IPcmCaptureTim
 		onChunk(data as Float32Array);
 	};
 
-	const flush = (): Promise<void> => new Promise<void>(resolve => {
-		let settled = false;
-		const done = () => {
-			if (settled) {
-				return;
-			}
-			settled = true;
-			onFlushed = undefined;
-			timers.clearTimeout(timer);
-			resolve();
-		};
-		onFlushed = done;
-		const timer = timers.setTimeout(done, FLUSH_TIMEOUT_MS);
-		port.postMessage({ type: PCM_FLUSH_REQUEST });
-	});
+	const flush = (): Promise<void> =>
+		new Promise<void>(resolve => {
+			let settled = false;
+			const done = () => {
+				if (settled) {
+					return;
+				}
+				settled = true;
+				onFlushed = undefined;
+				timers.clearTimeout(timer);
+				resolve();
+			};
+			onFlushed = done;
+			const timer = timers.setTimeout(done, FLUSH_TIMEOUT_MS);
+			port.postMessage({ type: PCM_FLUSH_REQUEST });
+		});
 
 	return { flush };
 }
@@ -152,7 +153,12 @@ export interface IPcmCaptureNode {
  * worklet module is loaded from a blob URL, which the renderer's `script-src`
  * CSP allows (worklet scripts fall back to `script-src`).
  */
-export async function createPcmCaptureNode(window: Window & typeof globalThis, context: AudioContext, chunkSize: number, onChunk: (samples: Float32Array) => void): Promise<IPcmCaptureNode> {
+export async function createPcmCaptureNode(
+	window: Window & typeof globalThis,
+	context: AudioContext,
+	chunkSize: number,
+	onChunk: (samples: Float32Array) => void
+): Promise<IPcmCaptureNode> {
 	const moduleUrl = URL.createObjectURL(new Blob([pcmCaptureWorkletSource(chunkSize)], { type: 'application/javascript' }));
 	try {
 		await context.audioWorklet.addModule(moduleUrl);

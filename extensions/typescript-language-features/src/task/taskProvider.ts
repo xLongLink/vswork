@@ -17,14 +17,12 @@ import { Lazy } from '../utils/lazy';
 import { isImplicitProjectConfigFile } from '../tsconfig';
 import { TSConfig, TsConfigProvider } from './tsconfigProvider';
 
-
 enum AutoDetect {
 	on = 'on',
 	off = 'off',
 	build = 'build',
 	watch = 'watch'
 }
-
 
 interface TypeScriptTaskDefinition extends vscode.TaskDefinition {
 	tsconfig: string;
@@ -35,16 +33,13 @@ interface TypeScriptTaskDefinition extends vscode.TaskDefinition {
  * Provides tasks for building `tsconfig.json` files in a project.
  */
 class TscTaskProvider extends Disposable implements vscode.TaskProvider {
-
 	private readonly projectInfoRequestTimeout = 2000;
 	private readonly findConfigFilesTimeout = 5000;
 
 	private autoDetect = AutoDetect.on;
 	private readonly tsconfigProvider: TsConfigProvider;
 
-	public constructor(
-		private readonly client: Lazy<ITypeScriptServiceClient>
-	) {
+	public constructor(private readonly client: Lazy<ITypeScriptServiceClient>) {
 		super();
 		this.tsconfigProvider = new TsConfigProvider();
 
@@ -54,7 +49,7 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 
 	public async provideTasks(token: vscode.CancellationToken): Promise<vscode.Task[]> {
 		const folders = vscode.workspace.workspaceFolders;
-		if ((this.autoDetect === AutoDetect.off) || !folders?.length) {
+		if (this.autoDetect === AutoDetect.off || !folders?.length) {
 			return [];
 		}
 
@@ -73,7 +68,7 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 		const definition = <TypeScriptTaskDefinition>task.definition;
 		if (/\\tsconfig.*\.json/.test(definition.tsconfig)) {
 			// Warn that the task has the wrong slash type
-			vscode.window.showWarningMessage(vscode.l10n.t("TypeScript Task in tasks.json contains \"\\\\\". TypeScript tasks tsconfig must use \"/\""));
+			vscode.window.showWarningMessage(vscode.l10n.t('TypeScript Task in tasks.json contains "\\\\". TypeScript tasks tsconfig must use "/"'));
 			return undefined;
 		}
 
@@ -97,14 +92,9 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 	}
 
 	private async getAllTsConfigs(token: vscode.CancellationToken): Promise<TSConfig[]> {
-		const configs = (await Promise.all([
-			this.getTsConfigForActiveFile(token),
-			this.getTsConfigsInWorkspace(token),
-		])).flat();
+		const configs = (await Promise.all([this.getTsConfigForActiveFile(token), this.getTsConfigsInWorkspace(token)])).flat();
 
-		return Promise.all(
-			configs.map(async config => await exists(config.uri) ? config : undefined),
-		).then(coalesce);
+		return Promise.all(configs.map(async config => ((await exists(config.uri)) ? config : undefined))).then(coalesce);
 	}
 
 	private async getTsConfigForActiveFile(token: vscode.CancellationToken): Promise<TSConfig[]> {
@@ -112,12 +102,14 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 		if (editor) {
 			if (isTsConfigFileName(editor.document.fileName)) {
 				const uri = editor.document.uri;
-				return [{
-					uri,
-					fsPath: uri.fsPath,
-					posixPath: uri.path,
-					workspaceFolder: vscode.workspace.getWorkspaceFolder(uri)
-				}];
+				return [
+					{
+						uri,
+						fsPath: uri.fsPath,
+						posixPath: uri.path,
+						workspaceFolder: vscode.workspace.getWorkspaceFolder(uri)
+					}
+				];
 			}
 		}
 
@@ -127,10 +119,7 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 		}
 
 		const response = await Promise.race([
-			this.client.value.execute(
-				'projectInfo',
-				{ file, needFileNameList: false },
-				token),
+			this.client.value.execute('projectInfo', { file, needFileNameList: false }, token),
 			new Promise<typeof ServerResponse.NoContent>(resolve => setTimeout(() => resolve(ServerResponse.NoContent), this.projectInfoRequestTimeout))
 		]);
 		if (response.type !== 'response' || !response.body) {
@@ -142,12 +131,14 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 			const normalizedConfigPath = path.normalize(configFileName);
 			const uri = vscode.Uri.file(normalizedConfigPath);
 			const folder = vscode.workspace.getWorkspaceFolder(uri);
-			return [{
-				uri,
-				fsPath: normalizedConfigPath,
-				posixPath: uri.path,
-				workspaceFolder: folder
-			}];
+			return [
+				{
+					uri,
+					fsPath: normalizedConfigPath,
+					posixPath: uri.path,
+					workspaceFolder: folder
+				}
+			];
 		}
 
 		return [];
@@ -157,11 +148,13 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 		const getConfigsTimeout = new vscode.CancellationTokenSource();
 		token.onCancellationRequested(() => getConfigsTimeout.cancel());
 
-		return (await raceTimeout(
-			this.tsconfigProvider.getConfigsForWorkspace(getConfigsTimeout.token).then(x => Array.from(x)),
-			this.findConfigFilesTimeout,
-			() => getConfigsTimeout.cancel(),
-		)) ?? [];
+		return (
+			(await raceTimeout(
+				this.tsconfigProvider.getConfigsForWorkspace(getConfigsTimeout.token).then(x => Array.from(x)),
+				this.findConfigFilesTimeout,
+				() => getConfigsTimeout.cancel()
+			)) ?? []
+		);
 	}
 
 	private static async getCommand(project: TSConfig): Promise<string> {
@@ -184,9 +177,9 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 	private static async getLocalTscAtPath(folderPath: string): Promise<string | undefined> {
 		const platform = process.platform;
 		const bin = path.join(folderPath, 'node_modules', '.bin');
-		if (platform === 'win32' && await exists(vscode.Uri.file(path.join(bin, 'tsc.cmd')))) {
+		if (platform === 'win32' && (await exists(vscode.Uri.file(path.join(bin, 'tsc.cmd'))))) {
 			return path.join(bin, 'tsc.cmd');
-		} else if ((platform === 'linux' || platform === 'darwin') && await exists(vscode.Uri.file(path.join(bin, 'tsc')))) {
+		} else if ((platform === 'linux' || platform === 'darwin') && (await exists(vscode.Uri.file(path.join(bin, 'tsc'))))) {
 			return path.join(bin, 'tsc');
 		}
 		return undefined;
@@ -203,27 +196,41 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 		return undefined;
 	}
 
-	private getBuildTask(workspaceFolder: vscode.WorkspaceFolder | undefined, label: string, command: string, args: string[], buildTaskidentifier: TypeScriptTaskDefinition): vscode.Task {
+	private getBuildTask(
+		workspaceFolder: vscode.WorkspaceFolder | undefined,
+		label: string,
+		command: string,
+		args: string[],
+		buildTaskidentifier: TypeScriptTaskDefinition
+	): vscode.Task {
 		const buildTask = new vscode.Task(
 			buildTaskidentifier,
 			workspaceFolder || vscode.TaskScope.Workspace,
-			vscode.l10n.t("build - {0}", label),
+			vscode.l10n.t('build - {0}', label),
 			'tsc',
 			new vscode.ShellExecution(command, args),
-			'$tsc');
+			'$tsc'
+		);
 		buildTask.group = vscode.TaskGroup.Build;
 		buildTask.isBackground = false;
 		return buildTask;
 	}
 
-	private getWatchTask(workspaceFolder: vscode.WorkspaceFolder | undefined, label: string, command: string, args: string[], watchTaskidentifier: TypeScriptTaskDefinition) {
+	private getWatchTask(
+		workspaceFolder: vscode.WorkspaceFolder | undefined,
+		label: string,
+		command: string,
+		args: string[],
+		watchTaskidentifier: TypeScriptTaskDefinition
+	) {
 		const watchTask = new vscode.Task(
 			watchTaskidentifier,
 			workspaceFolder || vscode.TaskScope.Workspace,
-			vscode.l10n.t("watch - {0}", label),
+			vscode.l10n.t('watch - {0}', label),
 			'tsc',
 			new vscode.ShellExecution(command, [...args, '--watch']),
-			'$tsc-watch');
+			'$tsc-watch'
+		);
 		watchTask.group = vscode.TaskGroup.Build;
 		watchTask.isBackground = true;
 		return watchTask;
@@ -293,8 +300,6 @@ class TscTaskProvider extends Disposable implements vscode.TaskProvider {
 	}
 }
 
-export function register(
-	lazyClient: Lazy<ITypeScriptServiceClient>,
-) {
+export function register(lazyClient: Lazy<ITypeScriptServiceClient>) {
 	return vscode.tasks.registerTaskProvider('typescript', new TscTaskProvider(lazyClient));
 }

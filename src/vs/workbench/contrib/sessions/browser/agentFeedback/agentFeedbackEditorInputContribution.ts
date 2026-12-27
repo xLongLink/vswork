@@ -24,7 +24,13 @@ import { isIOS } from '../../../../../base/common/platform.js';
 import { KeyCode } from '../../../../../base/common/keyCodes.js';
 import { Keybinding, KeyCodeChord, ResolvedKeybinding } from '../../../../../base/common/keybindings.js';
 import { IAgentFeedbackService } from '../agentFeedback.js';
-import { createAgentFeedbackContext, getAddFeedbackLabel, getDraftFeedbackSessionResource, getPRCommentPullRequests, getSelectionOverlayWidgetPosition } from './agentFeedbackEditorUtils.js';
+import {
+	createAgentFeedbackContext,
+	getAddFeedbackLabel,
+	getDraftFeedbackSessionResource,
+	getPRCommentPullRequests,
+	getSelectionOverlayWidgetPosition
+} from './agentFeedbackEditorUtils.js';
 import { localize, localize2 } from '../../../../../nls.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { Event } from '../../../../../base/common/event.js';
@@ -56,7 +62,6 @@ export const agentFeedbackEnabledForEditor = ContextKeyExpr.and(ChatContextKeys.
  * reusable {@link FeedbackInputWidget} core as an {@link IOverlayWidget}.
  */
 export class AgentFeedbackInputWidget extends Disposable implements IOverlayWidget {
-
 	private static readonly _ID = 'agentFeedback.inputWidget';
 
 	readonly allowEditorOverflow = false;
@@ -70,36 +75,36 @@ export class AgentFeedbackInputWidget extends Disposable implements IOverlayWidg
 	constructor(
 		private readonly _editor: ICodeEditor,
 		@IContextMenuService contextMenuService: IContextMenuService,
-		@IKeybindingService keybindingService: IKeybindingService,
+		@IKeybindingService keybindingService: IKeybindingService
 	) {
 		super();
 		const enterKeybinding = this._resolveKeybinding(keybindingService, false);
 		const altEnterKeybinding = this._resolveKeybinding(keybindingService, true);
-		this._core = this._register(new FeedbackInputWidget({
-			placeholder: localize('agentFeedback.addFeedback', "Add Feedback"),
-			getMaxContentWidth: () => this._computeContentWidth(),
-			primaryAction: {
-				label: localize('agentFeedback.addAction', "Add"),
-				icon: Codicon.plus,
-				keybindingLabel: localize('enter', "Enter"),
-				menuKeybinding: enterKeybinding,
-			},
-			secondaryAction: {
-				label: localize('agentFeedback.addAndSubmit', "Add and Submit"),
-				icon: Codicon.send,
-				keybindingLabel: altEnterKeybinding.getLabel() ?? localize('altEnter', "Alt+Enter"),
-				menuKeybinding: altEnterKeybinding,
-			},
-			contextMenuProvider: contextMenuService,
-		}));
+		this._core = this._register(
+			new FeedbackInputWidget({
+				placeholder: localize('agentFeedback.addFeedback', 'Add Feedback'),
+				getMaxContentWidth: () => this._computeContentWidth(),
+				primaryAction: {
+					label: localize('agentFeedback.addAction', 'Add'),
+					icon: Codicon.plus,
+					keybindingLabel: localize('enter', 'Enter'),
+					menuKeybinding: enterKeybinding
+				},
+				secondaryAction: {
+					label: localize('agentFeedback.addAndSubmit', 'Add and Submit'),
+					icon: Codicon.send,
+					keybindingLabel: altEnterKeybinding.getLabel() ?? localize('altEnter', 'Alt+Enter'),
+					menuKeybinding: altEnterKeybinding
+				},
+				contextMenuProvider: contextMenuService
+			})
+		);
 		this.onDidTriggerAdd = this._core.onDidTriggerPrimary;
 		this.onDidTriggerAddAndSubmit = this._core.onDidTriggerSecondary;
 	}
 
 	private _resolveKeybinding(keybindingService: IKeybindingService, altKey: boolean): ResolvedKeybinding {
-		const [resolvedKeybinding] = keybindingService.resolveKeybinding(new Keybinding([
-			new KeyCodeChord(false, false, altKey, false, KeyCode.Enter),
-		]));
+		const [resolvedKeybinding] = keybindingService.resolveKeybinding(new Keybinding([new KeyCodeChord(false, false, altKey, false, KeyCode.Enter)]));
 		if (!resolvedKeybinding) {
 			throw new Error('Unable to resolve the feedback input keybinding');
 		}
@@ -177,7 +182,6 @@ export class AgentFeedbackInputWidget extends Disposable implements IOverlayWidg
 }
 
 export class AgentFeedbackEditorInputContribution extends Disposable implements IEditorContribution {
-
 	static readonly ID = 'agentFeedback.editorInputContribution';
 
 	private _widget: AgentFeedbackInputWidget | undefined;
@@ -204,7 +208,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		@ICodeReviewService private readonly _codeReviewService: ICodeReviewService,
 		@IContextMenuService private readonly _contextMenuService: IContextMenuService,
 		@INotificationService private readonly _notificationService: INotificationService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 
@@ -214,85 +218,99 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 
 		this._store.add(this._editor.onDidChangeCursorSelection(() => this._onSelectionChanged()));
 		this._store.add(this._editor.onDidChangeModel(() => this._onModelChanged()));
-		this._store.add(this._editor.onDidScrollChange(() => {
-			if (this._visible) {
-				this._updatePosition();
-			}
-		}));
-		this._store.add(this._editor.onDidLayoutChange(() => {
-			if (this._visible && this._widget) {
-				// The editor resized: re-clamp the input width to the new editor
-				// width and reposition it.
-				this._widget.autoSize();
-				this._updatePosition();
-			}
-		}));
+		this._store.add(
+			this._editor.onDidScrollChange(() => {
+				if (this._visible) {
+					this._updatePosition();
+				}
+			})
+		);
+		this._store.add(
+			this._editor.onDidLayoutChange(() => {
+				if (this._visible && this._widget) {
+					// The editor resized: re-clamp the input width to the new editor
+					// width and reposition it.
+					this._widget.autoSize();
+					this._updatePosition();
+				}
+			})
+		);
 		this._store.add(this._editor.onMouseMove(e => this._onEditorMouseMove(e)));
 		this._store.add(this._editor.onMouseLeave(() => this._clearHoverGlyph()));
-		this._store.add(this._editor.onMouseDown((e) => {
-			if (this._isWidgetTarget(e.event.target)) {
-				return;
-			}
-			if (this._isHoverGlyphTarget(e)) {
-				e.event.preventDefault();
-				e.event.stopPropagation();
-				const lineNumber = e.target.position?.lineNumber;
-				if (lineNumber !== undefined) {
-					void this._selectLine(lineNumber, { x: e.event.posx, y: e.event.posy });
-				}
-				return;
-			}
-			this._mouseDown = true;
-			this._autoHide();
-		}));
-		this._store.add(this._editor.onMouseUp((e) => {
-			this._mouseDown = false;
-			if (this._isWidgetTarget(e.event.target)) {
-				return;
-			}
-			if (this._isHoverGlyphTarget(e)) {
-				return;
-			}
-			this._onSelectionChanged();
-		}));
-		this._store.add(this._editor.onDidBlurEditorWidget(() => {
-			if (!this._visible) {
-				return;
-			}
-			// Defer so focus has settled to the new target
-			getWindow(this._editor.getDomNode()!).setTimeout(() => {
-				if (this._store.isDisposed || !this._visible) {
+		this._store.add(
+			this._editor.onMouseDown(e => {
+				if (this._isWidgetTarget(e.event.target)) {
 					return;
 				}
-				if (this._isWidgetTarget(getWindow(this._editor.getDomNode()!).document.activeElement)) {
+				if (this._isHoverGlyphTarget(e)) {
+					e.event.preventDefault();
+					e.event.stopPropagation();
+					const lineNumber = e.target.position?.lineNumber;
+					if (lineNumber !== undefined) {
+						void this._selectLine(lineNumber, { x: e.event.posx, y: e.event.posy });
+					}
 					return;
 				}
+				this._mouseDown = true;
 				this._autoHide();
-			}, 0);
-		}));
-		this._store.add(this._editor.onDidFocusEditorText(() => this._onSelectionChanged()));
-		this._store.add(this._agentFeedbackService.onDidChangeFeedbackScope(() => {
-			this._clearHoverGlyph();
-			const draftSessionResource = this._visible && this._hasInputText() ? this._sessionResource : undefined;
-			this._sessionResource = getDraftFeedbackSessionResource(this._getSessionForModel(), draftSessionResource);
-			if (this._visible && this._widget) {
-				if (!this._sessionResource) {
-					this._autoHide();
-				} else {
-					this._widget.setPlaceholder(this._getPlaceholder());
+			})
+		);
+		this._store.add(
+			this._editor.onMouseUp(e => {
+				this._mouseDown = false;
+				if (this._isWidgetTarget(e.event.target)) {
+					return;
 				}
-			}
-		}));
-		this._store.add(this._configurationService.onDidChangeConfiguration(e => {
-			if (!e.affectsConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)) {
-				return;
-			}
-			this._clearHoverGlyph();
-			this._sessionResource = this._getSessionForModel();
-			if (!this._sessionResource) {
-				this._hide();
-			}
-		}));
+				if (this._isHoverGlyphTarget(e)) {
+					return;
+				}
+				this._onSelectionChanged();
+			})
+		);
+		this._store.add(
+			this._editor.onDidBlurEditorWidget(() => {
+				if (!this._visible) {
+					return;
+				}
+				// Defer so focus has settled to the new target
+				getWindow(this._editor.getDomNode()!).setTimeout(() => {
+					if (this._store.isDisposed || !this._visible) {
+						return;
+					}
+					if (this._isWidgetTarget(getWindow(this._editor.getDomNode()!).document.activeElement)) {
+						return;
+					}
+					this._autoHide();
+				}, 0);
+			})
+		);
+		this._store.add(this._editor.onDidFocusEditorText(() => this._onSelectionChanged()));
+		this._store.add(
+			this._agentFeedbackService.onDidChangeFeedbackScope(() => {
+				this._clearHoverGlyph();
+				const draftSessionResource = this._visible && this._hasInputText() ? this._sessionResource : undefined;
+				this._sessionResource = getDraftFeedbackSessionResource(this._getSessionForModel(), draftSessionResource);
+				if (this._visible && this._widget) {
+					if (!this._sessionResource) {
+						this._autoHide();
+					} else {
+						this._widget.setPlaceholder(this._getPlaceholder());
+					}
+				}
+			})
+		);
+		this._store.add(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (!e.affectsConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)) {
+					return;
+				}
+				this._clearHoverGlyph();
+				this._sessionResource = this._getSessionForModel();
+				if (!this._sessionResource) {
+					this._hide();
+				}
+			})
+		);
 		this._getSessionForModel();
 	}
 
@@ -362,21 +380,25 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		}
 
 		this._hoverLineNumber = lineNumber;
-		this._hoverDecorations.set([{
-			range: new Range(lineNumber, 1, lineNumber, 1),
-			options: {
-				description: 'agent-feedback-hover-glyph',
-				lineNumberClassName: `${agentFeedbackHoverGlyphClassName} line-hover`,
-				lineNumberHoverMessage: new MarkdownString(localize('agentFeedback.add', "Add Feedback")),
-			},
-		}]);
+		this._hoverDecorations.set([
+			{
+				range: new Range(lineNumber, 1, lineNumber, 1),
+				options: {
+					description: 'agent-feedback-hover-glyph',
+					lineNumberClassName: `${agentFeedbackHoverGlyphClassName} line-hover`,
+					lineNumberHoverMessage: new MarkdownString(localize('agentFeedback.add', 'Add Feedback'))
+				}
+			}
+		]);
 	}
 
 	private _lineHasExistingFeedback(sessionResource: URI, resourceUri: URI, lineNumber: number): boolean {
-		return this._agentFeedbackService.getFeedback(sessionResource).some(feedback =>
-			isEqual(feedback.resourceUri, resourceUri)
-			&& lineNumber >= feedback.range.startLineNumber
-			&& lineNumber <= feedback.range.endLineNumber);
+		return this._agentFeedbackService
+			.getFeedback(sessionResource)
+			.some(
+				feedback =>
+					isEqual(feedback.resourceUri, resourceUri) && lineNumber >= feedback.range.startLineNumber && lineNumber <= feedback.range.endLineNumber
+			);
 	}
 
 	private _clearHoverGlyph(): void {
@@ -432,13 +454,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		this._selectedPRCommentTarget = undefined;
 		const preferBelow = selection.getDirection() === SelectionDirection.LTR;
 		const anchorPosition = preferBelow ? selection.getEndPosition() : selection.getStartPosition();
-		this._show(
-			Range.lift(selection),
-			anchorPosition,
-			preferBelow,
-			false,
-			this._getPRCommentPullRequests(sessionResource, model.uri),
-		);
+		this._show(Range.lift(selection), anchorPosition, preferBelow, false, this._getPRCommentPullRequests(sessionResource, model.uri));
 	}
 
 	private _show(
@@ -446,7 +462,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		anchorPosition: Position,
 		preferBelow: boolean,
 		focusInput = false,
-		prCommentPullRequests: readonly IGitHubPullRequestRef[] = [],
+		prCommentPullRequests: readonly IGitHubPullRequestRef[] = []
 	): void {
 		const widget = this._ensureWidget();
 		this._clearHoverGlyph();
@@ -459,12 +475,12 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		this._pinnedRange = range;
 		this._anchorPosition = anchorPosition;
 		this._preferBelow = preferBelow;
-		widget.setPlaceholder(this._selectedPRCommentTarget
-			? localize('agentFeedback.addPRComment', "Add PR Comment")
-			: this._getPlaceholder());
+		widget.setPlaceholder(this._selectedPRCommentTarget ? localize('agentFeedback.addPRComment', 'Add PR Comment') : this._getPlaceholder());
 		widget.setActionLabels(
-			this._selectedPRCommentTarget ? localize('agentFeedback.addPRCommentAction', "Add PR Comment") : localize('agentFeedback.addAction', "Add"),
-			this._selectedPRCommentTarget ? localize('agentFeedback.addPRCommentAction', "Add PR Comment") : localize('agentFeedback.addAndSubmit', "Add and Submit"),
+			this._selectedPRCommentTarget ? localize('agentFeedback.addPRCommentAction', 'Add PR Comment') : localize('agentFeedback.addAction', 'Add'),
+			this._selectedPRCommentTarget
+				? localize('agentFeedback.addPRCommentAction', 'Add PR Comment')
+				: localize('agentFeedback.addAndSubmit', 'Add and Submit')
 		);
 		this._setInputPRCommentActions(widget, prCommentPullRequests);
 		widget.clearInput();
@@ -477,7 +493,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 
 	private _getPlaceholder(): string {
 		const model = this._editor.getModel();
-		return model ? getAddFeedbackLabel(this._agentFeedbackService, model.uri) : localize('agentFeedback.addComment', "Add Comment");
+		return model ? getAddFeedbackLabel(this._agentFeedbackService, model.uri) : localize('agentFeedback.addComment', 'Add Comment');
 	}
 
 	private _hide(): void {
@@ -510,12 +526,19 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		const actions = pullRequests.map((pullRequest, index) => {
 			return {
 				id: `agentFeedback.input.pullRequest.${index}`,
-				label: pullRequests.length === 1
-					? localize('agentFeedback.addPRCommentAction', "Add PR Comment")
-					: localize('agentFeedback.addPRCommentActionWithPR', "Add PR Comment ({0}/{1}#{2})", pullRequest.owner, pullRequest.repo, pullRequest.number),
+				label:
+					pullRequests.length === 1
+						? localize('agentFeedback.addPRCommentAction', 'Add PR Comment')
+						: localize(
+								'agentFeedback.addPRCommentActionWithPR',
+								'Add PR Comment ({0}/{1}#{2})',
+								pullRequest.owner,
+								pullRequest.repo,
+								pullRequest.number
+							),
 				run: async () => {
 					await this._addFeedback(pullRequest);
-				},
+				}
 			};
 		});
 		widget.setAdditionalActions(actions);
@@ -537,7 +560,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		}
 		return {
 			x: editorRect.left + this._editor.getLayoutInfo().contentLeft,
-			y: editorRect.top + visiblePosition.top + visiblePosition.height,
+			y: editorRect.top + visiblePosition.top + visiblePosition.height
 		};
 	}
 
@@ -600,20 +623,30 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 			const actions = [
 				toAction({
 					id: 'agentFeedback.commentTarget.agentFeedback',
-					label: localize('agentFeedback.commentTarget', "Agent Feedback"),
-					run: () => resolve(null),
+					label: localize('agentFeedback.commentTarget', 'Agent Feedback'),
+					run: () => resolve(null)
 				}),
-				...pullRequests.map((pullRequest, index) => toAction({
-					id: `agentFeedback.commentTarget.pullRequest.${index}`,
-					label: pullRequests.length === 1
-						? localize('agentFeedback.prCommentTarget', "Pull Request Comment")
-						: localize('agentFeedback.prCommentTargetWithPR', "Pull Request ({0}/{1}#{2}) Comment", pullRequest.owner, pullRequest.repo, pullRequest.number),
-					run: () => resolve(pullRequest),
-				})),
+				...pullRequests.map((pullRequest, index) =>
+					toAction({
+						id: `agentFeedback.commentTarget.pullRequest.${index}`,
+						label:
+							pullRequests.length === 1
+								? localize('agentFeedback.prCommentTarget', 'Pull Request Comment')
+								: localize(
+										'agentFeedback.prCommentTargetWithPR',
+										'Pull Request ({0}/{1}#{2}) Comment',
+										pullRequest.owner,
+										pullRequest.repo,
+										pullRequest.number
+									),
+						run: () => resolve(pullRequest)
+					})
+				)
 			];
 			this._contextMenuService.showContextMenu({
-				domForShadowRoot: this._editor.getOption(EditorOption.useShadowDOM) && !isIOS ? this._editor.getDomNode() ?? undefined : undefined,
-				useWindowContainerForShadowRoot: this._editor.getOption(EditorOption.useShadowDOM) && !isIOS && this._editor.getOption(EditorOption.fixedOverflowWidgets),
+				domForShadowRoot: this._editor.getOption(EditorOption.useShadowDOM) && !isIOS ? (this._editor.getDomNode() ?? undefined) : undefined,
+				useWindowContainerForShadowRoot:
+					this._editor.getOption(EditorOption.useShadowDOM) && !isIOS && this._editor.getOption(EditorOption.fixedOverflowWidgets),
 				getAnchor: () => anchor,
 				getActions: () => actions,
 				getMenuClassName: () => 'agent-feedback-comment-target-menu',
@@ -622,7 +655,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 					if (didCancel) {
 						resolve(undefined);
 					}
-				},
+				}
 			});
 		});
 	}
@@ -631,26 +664,30 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		sessionResource: URI,
 		model: ITextModel,
 		range: Range,
-		pullRequest: IGitHubPullRequestRef,
+		pullRequest: IGitHubPullRequestRef
 	): Promise<IPRReviewCommentTarget | undefined> {
 		let target: IPRReviewCommentTarget | undefined;
 		try {
 			[target] = await this._codeReviewService.getPRReviewCommentTargets(sessionResource, model.uri, range, model.getValue(), pullRequest);
 		} catch (error) {
-			this._notificationService.error(localize('agentFeedback.loadPRCommentTargetsFailed', "Failed to load pull request comment targets: {0}", getErrorMessage(error)));
+			this._notificationService.error(
+				localize('agentFeedback.loadPRCommentTargetsFailed', 'Failed to load pull request comment targets: {0}', getErrorMessage(error))
+			);
 			return undefined;
 		}
 		if (!target) {
-			this._notificationService.warn(localize('agentFeedback.prCommentUnavailableForLine', "A pull request comment cannot be added to this line."));
+			this._notificationService.warn(localize('agentFeedback.prCommentUnavailableForLine', 'A pull request comment cannot be added to this line.'));
 		}
 		return target;
 	}
 
 	private _getSessionForModel(): URI | undefined {
 		const model = this._editor.getModel();
-		if (!model
-			|| !this._contextKeyService.contextMatchesRules(agentFeedbackEnabledForEditor)
-			|| this._configurationService.getValue<boolean>(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)) {
+		if (
+			!model ||
+			!this._contextKeyService.contextMatchesRules(agentFeedbackEnabledForEditor) ||
+			this._configurationService.getValue<boolean>(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)
+		) {
 			this._hasAgentFeedbackSessionContext.set(false);
 			this._sessionResource = undefined;
 			return undefined;
@@ -680,122 +717,132 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		// Listen for keydown on the editor dom node to detect when the user starts typing
 		const editorDomNode = this._editor.getDomNode();
 		if (editorDomNode) {
-			this._widgetListeners.add(addStandardDisposableListener(editorDomNode, 'keydown', e => {
-				if (!this._visible) {
-					return;
-				}
+			this._widgetListeners.add(
+				addStandardDisposableListener(editorDomNode, 'keydown', e => {
+					if (!this._visible) {
+						return;
+					}
 
-				// Only steal focus when the editor text area itself is focused,
-				// not when an overlay widget (e.g. find widget) has focus
-				if (!this._editor.hasTextFocus()) {
-					return;
-				}
+					// Only steal focus when the editor text area itself is focused,
+					// not when an overlay widget (e.g. find widget) has focus
+					if (!this._editor.hasTextFocus()) {
+						return;
+					}
 
-				// Don't focus if a modifier key is pressed alone
-				if (e.keyCode === KeyCode.Ctrl || e.keyCode === KeyCode.Shift || e.keyCode === KeyCode.Alt || e.keyCode === KeyCode.Meta) {
-					return;
-				}
+					// Don't focus if a modifier key is pressed alone
+					if (e.keyCode === KeyCode.Ctrl || e.keyCode === KeyCode.Shift || e.keyCode === KeyCode.Alt || e.keyCode === KeyCode.Meta) {
+						return;
+					}
 
-				// Don't capture Escape at this level - let it fall through to the input handler if focused
+					// Don't capture Escape at this level - let it fall through to the input handler if focused
+					if (e.keyCode === KeyCode.Escape) {
+						this._hide();
+						this._editor.focus();
+						return;
+					}
+
+					// Ctrl+I / Cmd+I explicitly focuses the feedback input
+					if ((e.ctrlKey || e.metaKey) && e.keyCode === KeyCode.KeyI) {
+						e.preventDefault();
+						e.stopPropagation();
+						widget.inputElement.focus();
+						return;
+					}
+
+					// Don't focus if any modifier is held (keyboard shortcuts)
+					if (e.ctrlKey || e.altKey || e.metaKey) {
+						return;
+					}
+
+					// Keep caret/navigation keys in the editor. Only actual typing should move focus.
+					if (
+						e.keyCode === KeyCode.UpArrow ||
+						e.keyCode === KeyCode.DownArrow ||
+						e.keyCode === KeyCode.LeftArrow ||
+						e.keyCode === KeyCode.RightArrow
+					) {
+						return;
+					}
+
+					// Only auto-focus the input on typing when the document is readonly;
+					// when editable the user must click or use Ctrl+I to focus.
+					if (!this._editor.getOption(EditorOption.readOnly)) {
+						return;
+					}
+
+					// If the input is not focused, focus it and let the keystroke go through
+					if (getWindow(widget.inputElement).document.activeElement !== widget.inputElement) {
+						widget.inputElement.focus();
+					}
+				})
+			);
+		}
+
+		// Listen for keydown on the input element
+		this._widgetListeners.add(
+			addStandardDisposableListener(widget.inputElement, 'keydown', e => {
 				if (e.keyCode === KeyCode.Escape) {
+					e.preventDefault();
+					e.stopPropagation();
 					this._hide();
 					this._editor.focus();
 					return;
 				}
 
-				// Ctrl+I / Cmd+I explicitly focuses the feedback input
-				if ((e.ctrlKey || e.metaKey) && e.keyCode === KeyCode.KeyI) {
+				if (e.keyCode === KeyCode.Enter && e.altKey) {
 					e.preventDefault();
 					e.stopPropagation();
-					widget.inputElement.focus();
+					void this._addFeedbackAndSubmit();
 					return;
 				}
 
-				// Don't focus if any modifier is held (keyboard shortcuts)
-				if (e.ctrlKey || e.altKey || e.metaKey) {
+				if (e.keyCode === KeyCode.Enter && e.shiftKey) {
+					// Let the textarea insert a newline, but keep the keystroke from reaching the editor.
+					e.stopPropagation();
 					return;
 				}
 
-				// Keep caret/navigation keys in the editor. Only actual typing should move focus.
-				if (
-					e.keyCode === KeyCode.UpArrow
-					|| e.keyCode === KeyCode.DownArrow
-					|| e.keyCode === KeyCode.LeftArrow
-					|| e.keyCode === KeyCode.RightArrow
-				) {
+				// Both Enter and Ctrl/Cmd+Enter (the comment widget's Submit Comment keybinding) add the feedback.
+				if (e.keyCode === KeyCode.Enter) {
+					e.preventDefault();
+					e.stopPropagation();
+					void this._addFeedback();
 					return;
 				}
-
-				// Only auto-focus the input on typing when the document is readonly;
-				// when editable the user must click or use Ctrl+I to focus.
-				if (!this._editor.getOption(EditorOption.readOnly)) {
-					return;
-				}
-
-				// If the input is not focused, focus it and let the keystroke go through
-				if (getWindow(widget.inputElement).document.activeElement !== widget.inputElement) {
-					widget.inputElement.focus();
-				}
-			}));
-		}
-
-		// Listen for keydown on the input element
-		this._widgetListeners.add(addStandardDisposableListener(widget.inputElement, 'keydown', e => {
-			if (e.keyCode === KeyCode.Escape) {
-				e.preventDefault();
-				e.stopPropagation();
-				this._hide();
-				this._editor.focus();
-				return;
-			}
-
-			if (e.keyCode === KeyCode.Enter && e.altKey) {
-				e.preventDefault();
-				e.stopPropagation();
-				void this._addFeedbackAndSubmit();
-				return;
-			}
-
-			if (e.keyCode === KeyCode.Enter && e.shiftKey) {
-				// Let the textarea insert a newline, but keep the keystroke from reaching the editor.
-				e.stopPropagation();
-				return;
-			}
-
-			// Both Enter and Ctrl/Cmd+Enter (the comment widget's Submit Comment keybinding) add the feedback.
-			if (e.keyCode === KeyCode.Enter) {
-				e.preventDefault();
-				e.stopPropagation();
-				void this._addFeedback();
-				return;
-			}
-		}));
+			})
+		);
 
 		// Stop propagation of input events so the editor doesn't handle them
-		this._widgetListeners.add(addStandardDisposableListener(widget.inputElement, 'keypress', e => {
-			e.stopPropagation();
-		}));
+		this._widgetListeners.add(
+			addStandardDisposableListener(widget.inputElement, 'keypress', e => {
+				e.stopPropagation();
+			})
+		);
 
 		// Auto-size the textarea as the user types
-		this._widgetListeners.add(addStandardDisposableListener(widget.inputElement, 'input', () => {
-			widget.autoSize();
-			widget.updateActionEnabled();
-			this._updatePosition();
-		}));
+		this._widgetListeners.add(
+			addStandardDisposableListener(widget.inputElement, 'input', () => {
+				widget.autoSize();
+				widget.updateActionEnabled();
+				this._updatePosition();
+			})
+		);
 
 		// Hide when input loses focus to something outside both editor and widget
-		this._widgetListeners.add(addStandardDisposableListener(widget.inputElement, 'blur', () => {
-			const win = getWindow(widget.inputElement);
-			win.setTimeout(() => {
-				if (this._store.isDisposed || !this._visible) {
-					return;
-				}
-				if (this._editor.hasWidgetFocus()) {
-					return;
-				}
-				this._autoHide();
-			}, 0);
-		}));
+		this._widgetListeners.add(
+			addStandardDisposableListener(widget.inputElement, 'blur', () => {
+				const win = getWindow(widget.inputElement);
+				win.setTimeout(() => {
+					if (this._store.isDisposed || !this._visible) {
+						return;
+					}
+					if (this._editor.hasWidgetFocus()) {
+						return;
+					}
+					this._autoHide();
+				}, 0);
+			})
+		);
 	}
 
 	focusInput(): void {
@@ -829,16 +876,19 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 
 		const addPRComment = this._selectedPRCommentTarget !== undefined || pullRequest !== undefined;
 		if (addPRComment) {
-			widget.setBusy(true, localize('agentFeedback.addingPRComment', "Adding pull request comment"));
+			widget.setBusy(true, localize('agentFeedback.addingPRComment', 'Adding pull request comment'));
 			try {
-				const target = this._selectedPRCommentTarget
-					?? (pullRequest ? await this._resolvePRCommentTarget(this._sessionResource, model, range, pullRequest) : undefined);
+				const target =
+					this._selectedPRCommentTarget ??
+					(pullRequest ? await this._resolvePRCommentTarget(this._sessionResource, model, range, pullRequest) : undefined);
 				if (!target) {
 					return false;
 				}
 				await this._codeReviewService.createPRReviewComment(target, text);
 			} catch (error) {
-				this._notificationService.error(localize('agentFeedback.addPRCommentFailed', "Failed to add pull request comment: {0}", getErrorMessage(error)));
+				this._notificationService.error(
+					localize('agentFeedback.addPRCommentFailed', 'Failed to add pull request comment: {0}', getErrorMessage(error))
+				);
 				return false;
 			} finally {
 				if (!this._store.isDisposed) {
@@ -846,7 +896,14 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 				}
 			}
 		} else {
-			this._agentFeedbackService.addFeedback(this._sessionResource, model.uri, range, text, undefined, createAgentFeedbackContext(this._editor, this._codeEditorService, model.uri, range));
+			this._agentFeedbackService.addFeedback(
+				this._sessionResource,
+				model.uri,
+				range,
+				text,
+				undefined,
+				createAgentFeedbackContext(this._editor, this._codeEditorService, model.uri, range)
+			);
 		}
 		if (this._store.isDisposed) {
 			return false;
@@ -877,7 +934,14 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 
 		const sessionResource = this._sessionResource;
 		this._hideAndRefocusEditor();
-		this._agentFeedbackService.addFeedbackAndSubmit(sessionResource, model.uri, range, text, undefined, createAgentFeedbackContext(this._editor, this._codeEditorService, model.uri, range));
+		this._agentFeedbackService.addFeedbackAndSubmit(
+			sessionResource,
+			model.uri,
+			range,
+			text,
+			undefined,
+			createAgentFeedbackContext(this._editor, this._codeEditorService, model.uri, range)
+		);
 	}
 
 	private _updatePosition(): void {
@@ -892,7 +956,15 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		}
 
 		const widgetDom = this._widget.getDomNode();
-		this._widget.setPosition(getSelectionOverlayWidgetPosition(this._editor, target.anchorPosition, target.preferBelow, widgetDom.offsetWidth || 150, widgetDom.offsetHeight || 30));
+		this._widget.setPosition(
+			getSelectionOverlayWidgetPosition(
+				this._editor,
+				target.anchorPosition,
+				target.preferBelow,
+				widgetDom.offsetWidth || 150,
+				widgetDom.offsetHeight || 30
+			)
+		);
 	}
 
 	private _getPositioningTarget(): { anchorPosition: Position; preferBelow: boolean } | undefined {
@@ -908,7 +980,7 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 		const preferBelow = selection.getDirection() === SelectionDirection.LTR;
 		return {
 			anchorPosition: preferBelow ? selection.getEndPosition() : selection.getStartPosition(),
-			preferBelow,
+			preferBelow
 		};
 	}
 
@@ -924,7 +996,6 @@ export class AgentFeedbackEditorInputContribution extends Disposable implements 
 }
 
 class AddFeedbackAtCurrentLineAction extends Action2 {
-
 	constructor() {
 		super({
 			id: addFeedbackAtCurrentLineActionId,
@@ -933,8 +1004,8 @@ class AddFeedbackAtCurrentLineAction extends Action2 {
 			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, hasAgentFeedbackSessionForEditor),
 			menu: {
 				id: MenuId.CommandPalette,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasAgentFeedbackSessionForEditor),
-			},
+				when: ContextKeyExpr.and(ChatContextKeys.enabled, hasAgentFeedbackSessionForEditor)
+			}
 		});
 	}
 

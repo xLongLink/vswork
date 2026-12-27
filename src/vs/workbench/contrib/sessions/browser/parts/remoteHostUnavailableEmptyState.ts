@@ -40,7 +40,6 @@ export interface IRemoteHostUnavailableEmptyStateContent {
  * Blocking recovery state for a new chat whose remote host is unavailable.
  */
 export class RemoteHostUnavailableEmptyState extends Disposable {
-
 	readonly domNode: HTMLElement;
 	private readonly _title: HTMLElement;
 	private readonly _description: HTMLElement;
@@ -57,9 +56,7 @@ export class RemoteHostUnavailableEmptyState extends Disposable {
 	private readonly _autoConnectLabel: HTMLElement;
 	private readonly _autoConnectListener = this._register(new MutableDisposable());
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		this.domNode = dom.$('.remote-host-unavailable-empty-state.hidden');
@@ -78,9 +75,16 @@ export class RemoteHostUnavailableEmptyState extends Disposable {
 		this._progress.setAttribute('role', 'status');
 		this._detailContainer = dom.append(this.domNode, dom.$('.remote-host-unavailable-empty-state-detail'));
 		this._detailContainer.hidden = true;
-		this._detailLink = this._register(instantiationService.createInstance(Link, this._detailContainer, { label: '', href: '' }, {
-			opener: () => this._detail?.run(),
-		}));
+		this._detailLink = this._register(
+			instantiationService.createInstance(
+				Link,
+				this._detailContainer,
+				{ label: '', href: '' },
+				{
+					opener: () => this._detail?.run()
+				}
+			)
+		);
 		this._actionContainer = dom.append(this.domNode, dom.$('.remote-host-unavailable-empty-state-action.hidden'));
 		// Primary styling: recovering the host is the one thing to do here.
 		this._action = this._register(new Button(this._actionContainer, { ...defaultButtonStyles, title: true }));
@@ -145,22 +149,26 @@ export class RemoteHostUnavailableEmptyState extends Disposable {
 
 		const listeners = new DisposableStore();
 		listeners.add(this._autoConnect.onChange(() => autoConnect.onChange(this._autoConnect.checked)));
-		listeners.add(dom.addDisposableListener(this._autoConnectRow, dom.EventType.CLICK, e => {
-			if (!this._autoConnect.enabled) {
-				return;
-			}
-			dom.EventHelper.stop(e, true);
-			this._autoConnect.checked = !this._autoConnect.checked;
-			autoConnect.onChange(this._autoConnect.checked);
-		}));
-		listeners.add(dom.addDisposableListener(this._autoConnectRow, TouchEventType.Tap, e => {
-			if (!this._autoConnect.enabled) {
-				return;
-			}
-			dom.EventHelper.stop(e, true);
-			this._autoConnect.checked = !this._autoConnect.checked;
-			autoConnect.onChange(this._autoConnect.checked);
-		}));
+		listeners.add(
+			dom.addDisposableListener(this._autoConnectRow, dom.EventType.CLICK, e => {
+				if (!this._autoConnect.enabled) {
+					return;
+				}
+				dom.EventHelper.stop(e, true);
+				this._autoConnect.checked = !this._autoConnect.checked;
+				autoConnect.onChange(this._autoConnect.checked);
+			})
+		);
+		listeners.add(
+			dom.addDisposableListener(this._autoConnectRow, TouchEventType.Tap, e => {
+				if (!this._autoConnect.enabled) {
+					return;
+				}
+				dom.EventHelper.stop(e, true);
+				this._autoConnect.checked = !this._autoConnect.checked;
+				autoConnect.onChange(this._autoConnect.checked);
+			})
+		);
 		this._autoConnectListener.value = listeners;
 	}
 

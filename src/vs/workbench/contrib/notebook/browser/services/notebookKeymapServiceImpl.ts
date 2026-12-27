@@ -23,22 +23,27 @@ function onExtensionChanged(accessor: ServicesAccessor): Event<IExtensionIdentif
 	const extensionService = accessor.get(IExtensionManagementService);
 	const extensionEnablementService = accessor.get(IWorkbenchExtensionEnablementService);
 	const onDidInstallExtensions = Event.chain(extensionService.onDidInstallExtensions, $ =>
-		$.filter(e => e.some(({ operation }) => operation === InstallOperation.Install))
-			.map(e => e.map(({ identifier }) => identifier))
+		$.filter(e => e.some(({ operation }) => operation === InstallOperation.Install)).map(e => e.map(({ identifier }) => identifier))
 	);
-	return Event.debounce<IExtensionIdentifier[], IExtensionIdentifier[]>(Event.any(
-		Event.any(onDidInstallExtensions, Event.map(extensionService.onDidUninstallExtension, e => [e.identifier])),
-		Event.map(extensionEnablementService.onEnablementChanged, extensions => extensions.map(e => e.identifier))
-	), (result: IExtensionIdentifier[] | undefined, identifiers: IExtensionIdentifier[]) => {
-		result = result || (identifiers.length ? [identifiers[0]] : []);
-		for (const identifier of identifiers) {
-			if (result.some(l => !areSameExtensions(l, identifier))) {
-				result.push(identifier);
+	return Event.debounce<IExtensionIdentifier[], IExtensionIdentifier[]>(
+		Event.any(
+			Event.any(
+				onDidInstallExtensions,
+				Event.map(extensionService.onDidUninstallExtension, e => [e.identifier])
+			),
+			Event.map(extensionEnablementService.onEnablementChanged, extensions => extensions.map(e => e.identifier))
+		),
+		(result: IExtensionIdentifier[] | undefined, identifiers: IExtensionIdentifier[]) => {
+			result = result || (identifiers.length ? [identifiers[0]] : []);
+			for (const identifier of identifiers) {
+				if (result.some(l => !areSameExtensions(l, identifier))) {
+					result.push(identifier);
+				}
 			}
-		}
 
-		return result;
-	});
+			return result;
+		}
+	);
 }
 
 const hasRecommendedKeymapKey = 'hasRecommendedKeymap';
@@ -58,7 +63,7 @@ export class NotebookKeymapService extends Disposable implements INotebookKeymap
 		@IWorkbenchExtensionEnablementService private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@IStorageService storageService: IStorageService,
-		@ILifecycleService lifecycleService: ILifecycleService,
+		@ILifecycleService lifecycleService: ILifecycleService
 	) {
 		super();
 
@@ -66,10 +71,11 @@ export class NotebookKeymapService extends Disposable implements INotebookKeymap
 		this.notebookKeymap = this.notebookKeymapMemento.getMemento(StorageScope.PROFILE, StorageTarget.USER);
 
 		this._register(lifecycleService.onDidShutdown(() => this.dispose()));
-		this._register(this.instantiationService.invokeFunction(onExtensionChanged)((identifiers => {
-			Promise.all(identifiers.map(identifier => this.checkForOtherKeymaps(identifier)))
-				.then(undefined, onUnexpectedError);
-		})));
+		this._register(
+			this.instantiationService.invokeFunction(onExtensionChanged)(identifiers => {
+				Promise.all(identifiers.map(identifier => this.checkForOtherKeymaps(identifier))).then(undefined, onUnexpectedError);
+			})
+		);
 	}
 
 	private checkForOtherKeymaps(extensionIdentifier: IExtensionIdentifier): Promise<void> {
@@ -92,18 +98,32 @@ export class NotebookKeymapService extends Disposable implements INotebookKeymap
 	private promptForDisablingOtherKeymaps(newKeymap: IExtensionStatus, oldKeymaps: IExtensionStatus[]): void {
 		const onPrompt = (confirmed: boolean) => {
 			if (confirmed) {
-				this.extensionEnablementService.setEnablement(oldKeymaps.map(keymap => keymap.local), EnablementState.DisabledGlobally);
+				this.extensionEnablementService.setEnablement(
+					oldKeymaps.map(keymap => keymap.local),
+					EnablementState.DisabledGlobally
+				);
 			}
 		};
 
-		this.notificationService.prompt(Severity.Info, localize('disableOtherKeymapsConfirmation', "Disable other keymaps ({0}) to avoid conflicts between keybindings?", distinct(oldKeymaps.map(k => k.local.manifest.displayName)).map(name => `'${name}'`).join(', ')),
-			[{
-				label: localize('yes', "Yes"),
-				run: () => onPrompt(true)
-			}, {
-				label: localize('no', "No"),
-				run: () => onPrompt(false)
-			}]
+		this.notificationService.prompt(
+			Severity.Info,
+			localize(
+				'disableOtherKeymapsConfirmation',
+				'Disable other keymaps ({0}) to avoid conflicts between keybindings?',
+				distinct(oldKeymaps.map(k => k.local.manifest.displayName))
+					.map(name => `'${name}'`)
+					.join(', ')
+			),
+			[
+				{
+					label: localize('yes', 'Yes'),
+					run: () => onPrompt(true)
+				},
+				{
+					label: localize('no', 'No'),
+					run: () => onPrompt(false)
+				}
+			]
 		);
 	}
 }

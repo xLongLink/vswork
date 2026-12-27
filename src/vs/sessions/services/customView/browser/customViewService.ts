@@ -12,7 +12,6 @@ import { ICustomViewDescriptor, ICustomViewService, ICustomViewOpenRequest } fro
 const ACTIVE_CUSTOM_VIEW_STORAGE_KEY = 'sessions.activeCustomView';
 
 export class CustomViewService extends Disposable implements ICustomViewService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _descriptors = new Map<string, ICustomViewDescriptor>();
@@ -24,7 +23,7 @@ export class CustomViewService extends Disposable implements ICustomViewService 
 
 	constructor(
 		@ILogService private readonly _logService: ILogService,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super();
 		this._desiredCustomViewId = this._storageService.get(ACTIVE_CUSTOM_VIEW_STORAGE_KEY, StorageScope.WORKSPACE);

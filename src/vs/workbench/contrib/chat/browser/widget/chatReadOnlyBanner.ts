@@ -47,10 +47,13 @@ export interface IChatReadOnlyBannerContent {
  * The banner for a chat that is read-only because it or its session is
  * archived, offering to restore it with the configured archive wording.
  */
-export function getArchivedChatReadOnlyBannerContent(wording: ChatSessionArchiveActionWording, restore: () => void | Promise<void>): IChatReadOnlyBannerContent {
+export function getArchivedChatReadOnlyBannerContent(
+	wording: ChatSessionArchiveActionWording,
+	restore: () => void | Promise<void>
+): IChatReadOnlyBannerContent {
 	return {
-		message: localize('chatReadOnlyBanner.archivedMessage', "Archived sessions are read-only."),
-		action: { label: getChatSessionArchiveActionPresentation(wording).unarchive.title.value, run: restore },
+		message: localize('chatReadOnlyBanner.archivedMessage', 'Archived sessions are read-only.'),
+		action: { label: getChatSessionArchiveActionPresentation(wording).unarchive.title.value, run: restore }
 	};
 }
 
@@ -71,7 +74,6 @@ interface IBannerActionControl {
  * {@link setVisible} and its content via {@link setContent}.
  */
 export class ChatReadOnlyBanner extends Disposable {
-
 	readonly domNode: HTMLElement;
 
 	private _visible = false;
@@ -86,7 +88,7 @@ export class ChatReadOnlyBanner extends Disposable {
 
 	constructor(
 		@IHoverService private readonly _hoverService: IHoverService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -107,17 +109,26 @@ export class ChatReadOnlyBanner extends Disposable {
 			const container = dom.append(this.domNode, dom.$('span.chat-readonly-banner-action'));
 			const control: IBannerActionControl = {
 				container,
-				link: this._register(instantiationService.createInstance(Link, container, { label: '', href: '#' }, {
-					opener: () => { void this._runAction(control).catch(onUnexpectedError); },
-				})),
+				link: this._register(
+					instantiationService.createInstance(
+						Link,
+						container,
+						{ label: '', href: '#' },
+						{
+							opener: () => {
+								void this._runAction(control).catch(onUnexpectedError);
+							}
+						}
+					)
+				),
 				action: undefined,
-				running: undefined,
+				running: undefined
 			};
 			this._actions.push(control);
 		}
 
 		this._content = { message: '' };
-		this.setContent({ message: localize('chatReadOnlyBanner.message', "This chat is read-only") });
+		this.setContent({ message: localize('chatReadOnlyBanner.message', 'This chat is read-only') });
 		this.setVisible(false);
 	}
 

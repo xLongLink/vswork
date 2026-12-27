@@ -47,7 +47,6 @@ import { getWindowById } from '../../../../base/browser/dom.js';
  * This class is only intended to be subclassed and not instantiated.
  */
 export abstract class EditorPane<MementoType extends object = object> extends Composite<MementoType> implements IEditorPane {
-
 	//#region Events
 
 	readonly onDidChangeSizeConstraints = Event.None;
@@ -62,43 +61,63 @@ export abstract class EditorPane<MementoType extends object = object> extends Co
 
 	private static readonly EDITOR_MEMENTOS = new Map<string, EditorMemento<unknown>>();
 
-	get minimumWidth() { return DEFAULT_EDITOR_MIN_DIMENSIONS.width; }
-	get maximumWidth() { return DEFAULT_EDITOR_MAX_DIMENSIONS.width; }
-	get minimumHeight() { return DEFAULT_EDITOR_MIN_DIMENSIONS.height; }
-	get maximumHeight() { return DEFAULT_EDITOR_MAX_DIMENSIONS.height; }
+	get minimumWidth() {
+		return DEFAULT_EDITOR_MIN_DIMENSIONS.width;
+	}
+	get maximumWidth() {
+		return DEFAULT_EDITOR_MAX_DIMENSIONS.width;
+	}
+	get minimumHeight() {
+		return DEFAULT_EDITOR_MIN_DIMENSIONS.height;
+	}
+	get maximumHeight() {
+		return DEFAULT_EDITOR_MAX_DIMENSIONS.height;
+	}
 
 	/**
 	 * Whether the editor pane renders its own title. A group that holds
 	 * only this editor then does not show its title area, and the editor
 	 * shows its title; see {@link setProvidedTitleVisible}.
 	 */
-	get providesTitle(): boolean { return false; }
+	get providesTitle(): boolean {
+		return false;
+	}
 
 	/**
 	 * Called by the group of an editor pane that renders its own title (see {@link providesTitle}): `visible` is false
 	 * while the group shows its title area, such as its tabs, as it holds other editors too, where the editor's title
 	 * then is; the editor then does not show its own title.
 	 */
-	setProvidedTitleVisible(visible: boolean): void { }
+	setProvidedTitleVisible(visible: boolean): void {}
 
 	/**
 	 * The menu of the editor's own actions, which the tab bar of its group shows in place of the group's editor actions,
 	 * such as the actions of the title the editor renders itself; `undefined` for the group's editor actions.
 	 */
-	get titleMenu(): IEditorPaneTitleMenu | undefined { return undefined; }
+	get titleMenu(): IEditorPaneTitleMenu | undefined {
+		return undefined;
+	}
 
 	protected _input: EditorInput | undefined;
-	get input(): EditorInput | undefined { return this._input; }
+	get input(): EditorInput | undefined {
+		return this._input;
+	}
 
 	protected _options: IEditorOptions | undefined;
-	get options(): IEditorOptions | undefined { return this._options; }
+	get options(): IEditorOptions | undefined {
+		return this._options;
+	}
 
-	get window() { return getWindowById(this.group.windowId, true).window; }
+	get window() {
+		return getWindowById(this.group.windowId, true).window;
+	}
 
 	/**
 	 * Should be overridden by editors that have their own ScopedContextKeyService
 	 */
-	get scopedContextKeyService(): IContextKeyService | undefined { return undefined; }
+	get scopedContextKeyService(): IContextKeyService | undefined {
+		return undefined;
+	}
 
 	constructor(
 		id: string,
@@ -188,12 +207,26 @@ export abstract class EditorPane<MementoType extends object = object> extends Co
 		// Subclasses can implement
 	}
 
-	protected getEditorMemento<T>(editorGroupService: IEditorGroupsService, configurationService: ITextResourceConfigurationService, key: string, limit: number = 10): IEditorMemento<T> {
+	protected getEditorMemento<T>(
+		editorGroupService: IEditorGroupsService,
+		configurationService: ITextResourceConfigurationService,
+		key: string,
+		limit: number = 10
+	): IEditorMemento<T> {
 		const mementoKey = `${this.getId()}${key}`;
 
 		let editorMemento = EditorPane.EDITOR_MEMENTOS.get(mementoKey);
 		if (!editorMemento) {
-			editorMemento = this._register(new EditorMemento(this.getId(), key, this.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE), limit, editorGroupService, configurationService));
+			editorMemento = this._register(
+				new EditorMemento(
+					this.getId(),
+					key,
+					this.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE),
+					limit,
+					editorGroupService,
+					configurationService
+				)
+			);
 			EditorPane.EDITOR_MEMENTOS.set(mementoKey, editorMemento);
 		}
 
@@ -201,13 +234,11 @@ export abstract class EditorPane<MementoType extends object = object> extends Co
 	}
 
 	getViewState(): object | undefined {
-
 		// Subclasses to override
 		return undefined;
 	}
 
 	protected override saveState(): void {
-
 		// Save all editor memento for this editor type
 		for (const [, editorMemento] of EditorPane.EDITOR_MEMENTOS) {
 			if (editorMemento.id === this.getId()) {
@@ -231,7 +262,6 @@ interface MapGroupToMemento<T> {
 }
 
 export class EditorMemento<T> extends Disposable implements IEditorMemento<T> {
-
 	private static readonly SHARED_EDITOR_STATE = -1; // pick a number < 0 to be outside group id range
 
 	private cache: LRUCache<string, MapGroupToMemento<T>> | undefined;
@@ -358,10 +388,13 @@ export class EditorMemento<T> extends Disposable implements IEditorMemento<T> {
 		}
 
 		if (!this.editorDisposables.has(editor)) {
-			this.editorDisposables.set(editor, Event.once(editor.onWillDispose)(() => {
-				this.clearEditorState(resource);
-				this.editorDisposables?.delete(editor);
-			}));
+			this.editorDisposables.set(
+				editor,
+				Event.once(editor.onWillDispose)(() => {
+					this.clearEditorState(resource);
+					this.editorDisposables?.delete(editor);
+				})
+			);
 		}
 	}
 

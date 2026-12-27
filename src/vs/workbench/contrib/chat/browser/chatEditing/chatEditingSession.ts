@@ -39,7 +39,19 @@ import { MultiDiffEditor } from '../../../multiDiffEditor/browser/multiDiffEdito
 import { MultiDiffEditorInput } from '../../../multiDiffEditor/browser/multiDiffEditorInput.js';
 import { CellUri, ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { INotebookService } from '../../../notebook/common/notebookService.js';
-import { chatEditingSessionIsReady, ChatEditingSessionState, ChatEditKind, getMultiDiffSourceUri, IChatEditingSession, IEditSessionEntryDiff, IModifiedEntryTelemetryInfo, IModifiedFileEntry, ISnapshotEntry, IStreamingEdits, ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
+import {
+	chatEditingSessionIsReady,
+	ChatEditingSessionState,
+	ChatEditKind,
+	getMultiDiffSourceUri,
+	IChatEditingSession,
+	IEditSessionEntryDiff,
+	IModifiedEntryTelemetryInfo,
+	IModifiedFileEntry,
+	ISnapshotEntry,
+	IStreamingEdits,
+	ModifiedFileEntryState
+} from '../../common/editing/chatEditingService.js';
 import { IChatEditMetadata, IChatResponseModel } from '../../common/model/chatModel.js';
 import { IChatProgress, IChatWorkspaceEdit } from '../../common/chatService/chatService.js';
 import { ChatAgentLocation } from '../../common/constants.js';
@@ -58,7 +70,7 @@ import { AgentSessionProviders } from '../agentSessions/agentSessions.js';
 
 const enum NotExistBehavior {
 	Create,
-	Abort,
+	Abort
 }
 
 type ChatEditingSessionInfoEvent = {
@@ -73,15 +85,33 @@ type ChatEditingSessionInfoClassification = {
 	owner: 'jrieken';
 	comment: 'Tracks the number and state of chat editing entries when sessions are stored or restored. Events use stable 5% sampling by session.';
 	editSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Hashed identifier of the chat session for correlation.' };
-	entryCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Total number of entries stored with the session.' };
-	modifiedCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of entries in Modified state when storing.' };
-	acceptedCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of entries in Accepted state when storing.' };
-	rejectedCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of entries in Rejected state when storing.' };
+	entryCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Total number of entries stored with the session.';
+	};
+	modifiedCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of entries in Modified state when storing.';
+	};
+	acceptedCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of entries in Accepted state when storing.';
+	};
+	rejectedCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of entries in Rejected state when storing.';
+	};
 };
 
-
 class ThrottledSequencer extends Sequencer {
-
 	private _size = 0;
 
 	constructor(
@@ -92,7 +122,6 @@ class ThrottledSequencer extends Sequencer {
 	}
 
 	override queue<T>(promiseTask: ITask<Promise<T>>): Promise<T> {
-
 		this._size += 1;
 
 		const noDelay = this._size * this._minDuration > this._maxOverallDelay;
@@ -100,13 +129,10 @@ class ThrottledSequencer extends Sequencer {
 		return super.queue(async () => {
 			try {
 				const p1 = promiseTask();
-				const p2 = noDelay
-					? Promise.resolve(undefined)
-					: timeout(this._minDuration, CancellationToken.None);
+				const p2 = noDelay ? Promise.resolve(undefined) : timeout(this._minDuration, CancellationToken.None);
 
 				const [result] = await Promise.all([p1, p2]);
 				return result;
-
 			} finally {
 				this._size -= 1;
 			}
@@ -132,22 +158,21 @@ function createOpeningEditCodeBlock(uri: URI, isNotebook: boolean, undoStopId: s
 		},
 		isNotebook
 			? {
-				kind: 'notebookEdit',
-				uri,
-				edits: [],
-				done: false,
-				isExternalEdit: true
-			}
+					kind: 'notebookEdit',
+					uri,
+					edits: [],
+					done: false,
+					isExternalEdit: true
+				}
 			: {
-				kind: 'textEdit',
-				uri,
-				edits: [],
-				done: false,
-				isExternalEdit: true
-			},
+					kind: 'textEdit',
+					uri,
+					edits: [],
+					done: false,
+					isExternalEdit: true
+				}
 	];
 }
-
 
 export class ChatEditingSession extends Disposable implements IChatEditingSession {
 	readonly supportsKeepUndo = constObservable(false);
@@ -167,12 +192,15 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 	 * Tracks active external edit operations.
 	 * Key is operationId, value contains the operation state.
 	 */
-	private readonly _externalEditOperations = new Map<number, {
-		responseModel: IChatResponseModel;
-		snapshots: ResourceMap<string | undefined>;
-		undoStopId: string;
-		releaseLocks: () => void;
-	}>();
+	private readonly _externalEditOperations = new Map<
+		number,
+		{
+			responseModel: IChatResponseModel;
+			snapshots: ResourceMap<string | undefined>;
+			undoStopId: string;
+			releaseLocks: () => void;
+		}
+	>();
 
 	private readonly _entriesObs = observableValue<readonly AbstractChatEditingModifiedFileEntry[]>(this, []);
 	public readonly entries: IObservable<readonly IModifiedFileEntry[]> = derived(reader => {
@@ -222,20 +250,14 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IFileService private readonly _fileService: IFileService,
 		@IChatEditingExplanationModelManager private readonly _explanationModelManager: IChatEditingExplanationModelManager,
-		@ITelemetryService private readonly _telemetryService: ITelemetryService,
+		@ITelemetryService private readonly _telemetryService: ITelemetryService
 	) {
 		super();
 		this.isGlobalEditingSession = constObservable(isGlobalEditingSession);
-		this._timeline = this._instantiationService.createInstance(
-			ChatEditingCheckpointTimelineImpl,
-			chatSessionResource,
-			this._getTimelineDelegate(),
-		);
+		this._timeline = this._instantiationService.createInstance(ChatEditingCheckpointTimelineImpl, chatSessionResource, this._getTimelineDelegate());
 
-		this.canRedo = this._timeline.canRedo.map((hasHistory, reader) =>
-			hasHistory && this._state.read(reader) === ChatEditingSessionState.Idle);
-		this.canUndo = this._timeline.canUndo.map((hasHistory, reader) =>
-			hasHistory && this._state.read(reader) === ChatEditingSessionState.Idle);
+		this.canRedo = this._timeline.canRedo.map((hasHistory, reader) => hasHistory && this._state.read(reader) === ChatEditingSessionState.Idle);
+		this.canUndo = this._timeline.canUndo.map((hasHistory, reader) => hasHistory && this._state.read(reader) === ChatEditingSessionState.Idle);
 
 		this._init(transferFrom);
 	}
@@ -244,16 +266,18 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		return {
 			createFile: (uri, content) => {
 				return this._bulkEditService.apply({
-					edits: [{
-						newResource: uri,
-						options: {
-							overwrite: true,
-							contents: content ? Promise.resolve(VSBuffer.fromString(content)) : undefined,
-						},
-					}],
+					edits: [
+						{
+							newResource: uri,
+							options: {
+								overwrite: true,
+								contents: content ? Promise.resolve(VSBuffer.fromString(content)) : undefined
+							}
+						}
+					]
 				});
 			},
-			deleteFile: async (uri) => {
+			deleteFile: async uri => {
 				const removedEntry = this._entriesObs.get().find(e => isEqual(e.modifiedURI, uri));
 				const entries = this._entriesObs.get().filter(e => !isEqual(e.modifiedURI, uri));
 				this._entriesObs.set(entries, undefined);
@@ -264,9 +288,17 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 				const entries = this._entriesObs.get();
 				const previousEntry = entries.find(e => isEqual(e.modifiedURI, fromUri));
 				if (previousEntry) {
-					const newEntry = await this._getOrCreateModifiedFileEntry(toUri, NotExistBehavior.Create, previousEntry.telemetryInfo, this._getCurrentTextOrNotebookSnapshot(previousEntry));
+					const newEntry = await this._getOrCreateModifiedFileEntry(
+						toUri,
+						NotExistBehavior.Create,
+						previousEntry.telemetryInfo,
+						this._getCurrentTextOrNotebookSnapshot(previousEntry)
+					);
 					previousEntry.dispose();
-					this._entriesObs.set(entries.map(e => e === previousEntry ? newEntry : e), undefined);
+					this._entriesObs.set(
+						entries.map(e => (e === previousEntry ? newEntry : e)),
+						undefined
+					);
 				}
 			},
 			setContents: async (uri, content, telemetryInfo) => {
@@ -279,7 +311,13 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 				if (entry instanceof ChatEditingModifiedNotebookEntry) {
 					await entry.restoreModifiedModelFromSnapshot(content);
 				} else {
-					await entry.acceptAgentEdits(uri, [{ range: new Range(1, 1, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER), text: content }], true, undefined, {});
+					await entry.acceptAgentEdits(
+						uri,
+						[{ range: new Range(1, 1, Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER), text: content }],
+						true,
+						undefined,
+						{}
+					);
 				}
 
 				if (state !== ModifiedFileEntryState.Modified) {
@@ -304,7 +342,6 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 				return; // disposed while restoring
 			}
 		}
-
 
 		if (restoredSessionState) {
 			for (const [uri, content] of restoredSessionState.initialFileContents) {
@@ -340,7 +377,7 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		if (isStringInSample(editSessionId, 5)) {
 			this._telemetryService.publicLog2<ChatEditingSessionInfoEvent, ChatEditingSessionInfoClassification>('chatEditing/sessionStore', {
 				editSessionId,
-				...this._countEntryStates(this._entriesObs.get()),
+				...this._countEntryStates(this._entriesObs.get())
 			});
 		}
 		return storage.storeState(storedState);
@@ -355,7 +392,7 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		const state: StoredSessionState = {
 			initialFileContents: this._initialFileContents,
 			timeline: this._timeline.getStateForPersistence(),
-			recentSnapshot: { entries, stopId: undefined },
+			recentSnapshot: { entries, stopId: undefined }
 		};
 
 		return state;
@@ -434,7 +471,6 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		if (await this._operateEntry('accept', uris)) {
 			this._accessibilitySignalService.playSignal(AccessibilitySignal.editsKept, { allowManyInParallel: true });
 		}
-
 	}
 
 	async reject(...uris: URI[]): Promise<void> {
@@ -446,7 +482,8 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 	private async _operateEntry(action: 'accept' | 'reject', uris: URI[]): Promise<number> {
 		this._assertNotDisposed();
 
-		const applicableEntries = this._entriesObs.get()
+		const applicableEntries = this._entriesObs
+			.get()
 			.filter(e => uris.length === 0 || uris.some(u => isEqual(u, e.modifiedURI)))
 			.filter(e => !e.isCurrentlyBeingModifiedBy.get())
 			.filter(e => e.state.get() === ModifiedFileEntryState.Modified);
@@ -458,9 +495,11 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		// Perform all I/O operations in parallel, each resolving to a state transition callback
 		const method = action === 'accept' ? 'acceptDeferred' : 'rejectDeferred';
 		const transitionCallbacks = await Promise.all(
-			applicableEntries.map(entry => entry[method]().catch(err => {
-				this._logService.error(`Error calling ${method} on entry ${entry.modifiedURI}`, err);
-			}))
+			applicableEntries.map(entry =>
+				entry[method]().catch(err => {
+					this._logService.error(`Error calling ${method} on entry ${entry.modifiedURI}`, err);
+				})
+			)
 		);
 
 		// Execute all state transitions atomically in a single transaction
@@ -481,18 +520,22 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 				return;
 			}
 		}
-		const input = MultiDiffEditorInput.fromResourceMultiDiffEditorInput({
-			multiDiffSource: getMultiDiffSourceUri(this, previousChanges),
-			label: localize('multiDiffEditorInput.name', "Suggested Edits")
-		}, this._instantiationService);
+		const input = MultiDiffEditorInput.fromResourceMultiDiffEditorInput(
+			{
+				multiDiffSource: getMultiDiffSourceUri(this, previousChanges),
+				label: localize('multiDiffEditorInput.name', 'Suggested Edits')
+			},
+			this._instantiationService
+		);
 
-		this._editorPane = await this._editorService.openEditor(input, { pinned: true, activation: EditorActivation.ACTIVATE }) as MultiDiffEditor | undefined;
+		this._editorPane = (await this._editorService.openEditor(input, { pinned: true, activation: EditorActivation.ACTIVATE })) as
+			MultiDiffEditor | undefined;
 	}
 
 	private _stopPromise: Promise<void> | undefined;
 
 	async stop(clearState = false): Promise<void> {
-		this._stopPromise ??= Promise.allSettled([this._performStop(), this.storeState()]).then(() => { });
+		this._stopPromise ??= Promise.allSettled([this._performStop(), this.storeState()]).then(() => {});
 		await this._stopPromise;
 		if (clearState) {
 			await this._instantiationService.createInstance(ChatEditingSessionStorage, this.chatSessionResource).clearState();
@@ -502,14 +545,18 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 	private async _performStop(): Promise<void> {
 		// Close out all open files
 		const schemes = [AbstractChatEditingModifiedFileEntry.scheme, ChatEditingTextModelContentProvider.scheme];
-		await Promise.allSettled(this._editorGroupsService.groups.flatMap(async (g) => {
-			return g.editors.map(async (e) => {
-				if ((e instanceof MultiDiffEditorInput && e.initialResources?.some(r => r.originalUri && schemes.indexOf(r.originalUri.scheme) !== -1))
-					|| (e instanceof DiffEditorInput && e.original.resource && schemes.indexOf(e.original.resource.scheme) !== -1)) {
-					await g.closeEditor(e);
-				}
-			});
-		}));
+		await Promise.allSettled(
+			this._editorGroupsService.groups.flatMap(async g => {
+				return g.editors.map(async e => {
+					if (
+						(e instanceof MultiDiffEditorInput && e.initialResources?.some(r => r.originalUri && schemes.indexOf(r.originalUri.scheme) !== -1)) ||
+						(e instanceof DiffEditorInput && e.original.resource && schemes.indexOf(e.original.resource.scheme) !== -1)
+					) {
+						await g.closeEditor(e);
+					}
+				});
+			})
+		);
 	}
 
 	override dispose() {
@@ -551,7 +598,6 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 			return completePromise.p;
 		});
 
-
 		let didComplete = false;
 
 		return {
@@ -589,7 +635,7 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 						completePromise.complete();
 					}
 				});
-			},
+			}
 		};
 	}
 
@@ -672,7 +718,13 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		}
 	}
 
-	async startExternalEdits(responseModel: IChatResponseModel, operationId: number, resources: URI[], undoStopId: string, contentFor?: URI[]): Promise<IChatProgress[]> {
+	async startExternalEdits(
+		responseModel: IChatResponseModel,
+		operationId: number,
+		resources: URI[],
+		undoStopId: string,
+		contentFor?: URI[]
+	): Promise<IChatProgress[]> {
 		const snapshots = new ResourceMap<string | undefined>();
 		const acquiredLockPromises: DeferredPromise<void>[] = [];
 		const releaseLockPromises: DeferredPromise<void>[] = [];
@@ -817,26 +869,30 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 						requestId: responseModel.requestId,
 						epoch: this._timeline.incrementEpoch(),
 						initialContent: afterSnapshot,
-						telemetryInfo: entry.telemetryInfo,
+						telemetryInfo: entry.telemetryInfo
 					});
 				} else {
 					edits = await entry.computeEditsFromSnapshots(beforeSnapshot, afterSnapshot);
 					this._recordEditOperations(entry, resource, edits, responseModel);
 				}
 
-				progress.push(entry instanceof ChatEditingModifiedNotebookEntry ? {
-					kind: 'notebookEdit',
-					uri: resource,
-					edits: edits as ICellEditOperation[],
-					done: true,
-					isExternalEdit: true
-				} : {
-					kind: 'textEdit',
-					uri: resource,
-					edits: edits as TextEdit[],
-					done: true,
-					isExternalEdit: true
-				});
+				progress.push(
+					entry instanceof ChatEditingModifiedNotebookEntry
+						? {
+								kind: 'notebookEdit',
+								uri: resource,
+								edits: edits as ICellEditOperation[],
+								done: true,
+								isExternalEdit: true
+							}
+						: {
+								kind: 'textEdit',
+								uri: resource,
+								edits: edits as TextEdit[],
+								done: true,
+								isExternalEdit: true
+							}
+				);
 
 				// Mark as no longer being modified
 				await entry.acceptStreamingEditsEnd();
@@ -858,7 +914,6 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 				this._state.set(ChatEditingSessionState.Idle, undefined);
 			}
 		}
-
 
 		return progress;
 	}
@@ -884,7 +939,7 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 					changes: diff.changes,
 					identical: diff.identical,
 					originalModel: entry.originalModel,
-					modifiedModel: entry.modifiedModel,
+					modifiedModel: entry.modifiedModel
 				});
 			}
 		}
@@ -906,7 +961,12 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		return this._explanationHandle !== undefined;
 	}
 
-	private _recordEditOperations(entry: AbstractChatEditingModifiedFileEntry, resource: URI, edits: (TextEdit | ICellEditOperation)[], responseModel: IChatResponseModel): void {
+	private _recordEditOperations(
+		entry: AbstractChatEditingModifiedFileEntry,
+		resource: URI,
+		edits: (TextEdit | ICellEditOperation)[],
+		responseModel: IChatResponseModel
+	): void {
 		// Determine if these are text edits or notebook edits
 		const isNotebookEdits = edits.length > 0 && hasKey(edits[0], { cells: true });
 
@@ -939,7 +999,7 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 				requestId: responseModel.requestId,
 				epoch: this._timeline.incrementEpoch(),
 				edits: textEdits,
-				cellIndex,
+				cellIndex
 			});
 		}
 	}
@@ -967,11 +1027,11 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 				content: this._getCurrentTextOrNotebookSnapshot(entry),
 				epoch: this._timeline.incrementEpoch(),
 				telemetryInfo: entry.telemetryInfo,
-				notebookViewType: entry instanceof ChatEditingModifiedNotebookEntry ? entry.viewType : undefined,
+				notebookViewType: entry instanceof ChatEditingModifiedNotebookEntry ? entry.viewType : undefined
 			});
 		}
 
-		transaction((tx) => {
+		transaction(tx => {
 			this._state.set(ChatEditingSessionState.StreamingEdits, tx);
 			entry.acceptStreamingEditsStart(responseModel, undoStop, tx);
 			// Note: Individual edit operations will be recorded by the file entries
@@ -1025,12 +1085,18 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		if (isStringInSample(editSessionId, 5)) {
 			this._telemetryService.publicLog2<ChatEditingSessionInfoEvent, ChatEditingSessionInfoClassification>('chatEditing/sessionRestore', {
 				editSessionId,
-				...this._countEntryStates(entriesArr),
+				...this._countEntryStates(entriesArr)
 			});
 		}
 	}
 
-	private async _acceptEdits(resource: URI, textEdits: (TextEdit | ICellEditOperation)[], isLastEdits: boolean, responseModel: IChatResponseModel, metadata: IChatEditMetadata): Promise<void> {
+	private async _acceptEdits(
+		resource: URI,
+		textEdits: (TextEdit | ICellEditOperation)[],
+		isLastEdits: boolean,
+		responseModel: IChatResponseModel,
+		metadata: IChatEditMetadata
+	): Promise<void> {
 		const entry = await this._getOrCreateModifiedFileEntry(resource, NotExistBehavior.Create, this._getTelemetryInfoForModel(responseModel));
 
 		// Record edit operations in the timeline if there are actual edits
@@ -1043,15 +1109,31 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 
 	private _getTelemetryInfoForModel(responseModel: IChatResponseModel): IModifiedEntryTelemetryInfo {
 		// Make these getters because the response result is not available when the file first starts to be edited
-		return new class implements IModifiedEntryTelemetryInfo {
-			get agentId() { return responseModel.agent?.id; }
-			get modelId() { return responseModel.request?.modelId; }
-			get modeId() { return responseModel.request?.modeInfo?.telemetryModeId; }
-			get command() { return responseModel.slashCommand?.name; }
-			get sessionResource() { return responseModel.session.sessionResource; }
-			get requestId() { return responseModel.requestId; }
-			get result() { return responseModel.result; }
-			get applyCodeBlockSuggestionId() { return responseModel.request?.modeInfo?.applyCodeBlockSuggestionId; }
+		return new (class implements IModifiedEntryTelemetryInfo {
+			get agentId() {
+				return responseModel.agent?.id;
+			}
+			get modelId() {
+				return responseModel.request?.modelId;
+			}
+			get modeId() {
+				return responseModel.request?.modeInfo?.telemetryModeId;
+			}
+			get command() {
+				return responseModel.slashCommand?.name;
+			}
+			get sessionResource() {
+				return responseModel.session.sessionResource;
+			}
+			get requestId() {
+				return responseModel.requestId;
+			}
+			get result() {
+				return responseModel.result;
+			}
+			get applyCodeBlockSuggestionId() {
+				return responseModel.request?.modeInfo?.applyCodeBlockSuggestionId;
+			}
 
 			get feature(): 'sideBarChat' | 'inlineChat' | undefined {
 				if (responseModel.session.initialLocation === ChatAgentLocation.Chat) {
@@ -1076,13 +1158,18 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 					requestId: this.requestId,
 					result: undefined,
 					applyCodeBlockSuggestionId: this.applyCodeBlockSuggestionId,
-					feature: this.feature,
+					feature: this.feature
 				};
 			}
-		};
+		})();
 	}
 
-	private _countEntryStates(entries: readonly AbstractChatEditingModifiedFileEntry[]): { entryCount: number; modifiedCount: number; acceptedCount: number; rejectedCount: number } {
+	private _countEntryStates(entries: readonly AbstractChatEditingModifiedFileEntry[]): {
+		entryCount: number;
+		modifiedCount: number;
+		acceptedCount: number;
+		rejectedCount: number;
+	} {
 		let entryCount = 0;
 		let modifiedCount = 0;
 		let acceptedCount = 0;
@@ -1127,10 +1214,24 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 	 *
 	 * @returns The modified file entry.
 	 */
-	private async _getOrCreateModifiedFileEntry(resource: URI, ifNotExists: NotExistBehavior.Create, telemetryInfo: IModifiedEntryTelemetryInfo, initialContent?: string): Promise<AbstractChatEditingModifiedFileEntry>;
-	private async _getOrCreateModifiedFileEntry(resource: URI, ifNotExists: NotExistBehavior, telemetryInfo: IModifiedEntryTelemetryInfo, initialContent?: string): Promise<AbstractChatEditingModifiedFileEntry | undefined>;
-	private async _getOrCreateModifiedFileEntry(resource: URI, ifNotExists: NotExistBehavior, telemetryInfo: IModifiedEntryTelemetryInfo, _initialContent?: string): Promise<AbstractChatEditingModifiedFileEntry | undefined> {
-
+	private async _getOrCreateModifiedFileEntry(
+		resource: URI,
+		ifNotExists: NotExistBehavior.Create,
+		telemetryInfo: IModifiedEntryTelemetryInfo,
+		initialContent?: string
+	): Promise<AbstractChatEditingModifiedFileEntry>;
+	private async _getOrCreateModifiedFileEntry(
+		resource: URI,
+		ifNotExists: NotExistBehavior,
+		telemetryInfo: IModifiedEntryTelemetryInfo,
+		initialContent?: string
+	): Promise<AbstractChatEditingModifiedFileEntry | undefined>;
+	private async _getOrCreateModifiedFileEntry(
+		resource: URI,
+		ifNotExists: NotExistBehavior,
+		telemetryInfo: IModifiedEntryTelemetryInfo,
+		_initialContent?: string
+	): Promise<AbstractChatEditingModifiedFileEntry | undefined> {
 		resource = CellUri.parse(resource)?.notebook ?? resource;
 
 		const existingEntry = this._entriesObs.get().find(e => isEqual(e.modifiedURI, resource));
@@ -1139,9 +1240,7 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 			// This handles the case where a file was deleted and then recreated
 			if (existingEntry instanceof ChatEditingDeletedFileEntry) {
 				// Use the original content from the deleted entry as the initial content for the new entry
-				const initialContentFromDeleted = existingEntry.state.get() === ModifiedFileEntryState.Modified
-					? existingEntry.initialContent
-					: undefined;
+				const initialContentFromDeleted = existingEntry.state.get() === ModifiedFileEntryState.Modified ? existingEntry.initialContent : undefined;
 
 				// Remove the deleted entry
 				existingEntry.dispose();
@@ -1205,24 +1304,53 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 		return entry;
 	}
 
-	private async _createModifiedFileEntry(resource: URI, telemetryInfo: IModifiedEntryTelemetryInfo, ifNotExists: NotExistBehavior.Create, initialContent: string | undefined): Promise<AbstractChatEditingModifiedFileEntry>;
-	private async _createModifiedFileEntry(resource: URI, telemetryInfo: IModifiedEntryTelemetryInfo, ifNotExists: NotExistBehavior, initialContent: string | undefined): Promise<AbstractChatEditingModifiedFileEntry | undefined>;
+	private async _createModifiedFileEntry(
+		resource: URI,
+		telemetryInfo: IModifiedEntryTelemetryInfo,
+		ifNotExists: NotExistBehavior.Create,
+		initialContent: string | undefined
+	): Promise<AbstractChatEditingModifiedFileEntry>;
+	private async _createModifiedFileEntry(
+		resource: URI,
+		telemetryInfo: IModifiedEntryTelemetryInfo,
+		ifNotExists: NotExistBehavior,
+		initialContent: string | undefined
+	): Promise<AbstractChatEditingModifiedFileEntry | undefined>;
 
-	private async _createModifiedFileEntry(resource: URI, telemetryInfo: IModifiedEntryTelemetryInfo, ifNotExists: NotExistBehavior, initialContent: string | undefined): Promise<AbstractChatEditingModifiedFileEntry | undefined> {
+	private async _createModifiedFileEntry(
+		resource: URI,
+		telemetryInfo: IModifiedEntryTelemetryInfo,
+		ifNotExists: NotExistBehavior,
+		initialContent: string | undefined
+	): Promise<AbstractChatEditingModifiedFileEntry | undefined> {
 		const multiDiffEntryDelegate = {
 			collapse: (transaction: ITransaction | undefined) => this._collapse(resource, transaction),
 			recordOperation: (operation: Mutable<FileOperation>) => {
 				operation.epoch = this._timeline.incrementEpoch();
 				this._timeline.recordFileOperation(operation);
-			},
+			}
 		};
 		const notebookUri = CellUri.parse(resource)?.notebook || resource;
 		const doCreate = async (chatKind: ChatEditKind) => {
 			if (this._notebookService.hasSupportedNotebooks(notebookUri)) {
-				return await ChatEditingModifiedNotebookEntry.create(notebookUri, multiDiffEntryDelegate, telemetryInfo, chatKind, initialContent, this._instantiationService);
+				return await ChatEditingModifiedNotebookEntry.create(
+					notebookUri,
+					multiDiffEntryDelegate,
+					telemetryInfo,
+					chatKind,
+					initialContent,
+					this._instantiationService
+				);
 			} else {
 				const ref = await this._textModelService.createModelReference(resource);
-				return this._instantiationService.createInstance(ChatEditingModifiedDocumentEntry, ref, multiDiffEntryDelegate, telemetryInfo, chatKind, initialContent);
+				return this._instantiationService.createInstance(
+					ChatEditingModifiedDocumentEntry,
+					ref,
+					multiDiffEntryDelegate,
+					telemetryInfo,
+					chatKind,
+					initialContent
+				);
 			}
 		};
 
@@ -1246,11 +1374,18 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 				requestId: telemetryInfo.requestId,
 				epoch: this._timeline.incrementEpoch(),
 				initialContent: initialContent || '',
-				telemetryInfo,
+				telemetryInfo
 			});
 
 			if (this._notebookService.hasSupportedNotebooks(notebookUri)) {
-				return await ChatEditingModifiedNotebookEntry.create(resource, multiDiffEntryDelegate, telemetryInfo, ChatEditKind.Created, initialContent, this._instantiationService);
+				return await ChatEditingModifiedNotebookEntry.create(
+					resource,
+					multiDiffEntryDelegate,
+					telemetryInfo,
+					ChatEditKind.Created,
+					initialContent,
+					this._instantiationService
+				);
 			} else {
 				return await doCreate(ChatEditKind.Created);
 			}
@@ -1260,9 +1395,12 @@ export class ChatEditingSession extends Disposable implements IChatEditingSessio
 	private _collapse(resource: URI, transaction: ITransaction | undefined) {
 		const multiDiffItem = this._editorPane?.findDocumentDiffItem(resource);
 		if (multiDiffItem) {
-			this._editorPane?.viewModel?.items.get().find((documentDiffItem) =>
-				isEqual(documentDiffItem.originalUri, multiDiffItem.originalUri) &&
-				isEqual(documentDiffItem.modifiedUri, multiDiffItem.modifiedUri))
+			this._editorPane?.viewModel?.items
+				.get()
+				.find(
+					documentDiffItem =>
+						isEqual(documentDiffItem.originalUri, multiDiffItem.originalUri) && isEqual(documentDiffItem.modifiedUri, multiDiffItem.modifiedUri)
+				)
 				?.collapsed.set(true, transaction);
 		}
 	}

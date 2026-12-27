@@ -4,7 +4,18 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IChannel } from '../../../../base/parts/ipc/common/ipc.js';
-import { ILocalExtension, IGalleryExtension, IExtensionGalleryService, InstallOperation, InstallOptions, ExtensionManagementError, ExtensionManagementErrorCode, EXTENSION_INSTALL_CLIENT_TARGET_PLATFORM_CONTEXT, IAllowedExtensionsService, VerifyExtensionSignatureConfigKey } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	ILocalExtension,
+	IGalleryExtension,
+	IExtensionGalleryService,
+	InstallOperation,
+	InstallOptions,
+	ExtensionManagementError,
+	ExtensionManagementErrorCode,
+	EXTENSION_INSTALL_CLIENT_TARGET_PLATFORM_CONTEXT,
+	IAllowedExtensionsService,
+	VerifyExtensionSignatureConfigKey
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { URI } from '../../../../base/common/uri.js';
 import { ExtensionType, IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
 import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
@@ -27,7 +38,6 @@ import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uri
 import { isBoolean, isUndefined } from '../../../../base/common/types.js';
 
 export class NativeRemoteExtensionManagementService extends RemoteExtensionManagementService {
-
 	constructor(
 		channel: IChannel,
 		private readonly localExtensionManagementServer: IExtensionManagementServer,
@@ -41,9 +51,17 @@ export class NativeRemoteExtensionManagementService extends RemoteExtensionManag
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IAllowedExtensionsService allowedExtensionsService: IAllowedExtensionsService,
 		@IFileService private readonly fileService: IFileService,
-		@IExtensionManifestPropertiesService private readonly extensionManifestPropertiesService: IExtensionManifestPropertiesService,
+		@IExtensionManifestPropertiesService private readonly extensionManifestPropertiesService: IExtensionManifestPropertiesService
 	) {
-		super(channel, productService, allowedExtensionsService, userDataProfileService, userDataProfilesService, remoteUserDataProfilesService, uriIdentityService);
+		super(
+			channel,
+			productService,
+			allowedExtensionsService,
+			userDataProfileService,
+			userDataProfilesService,
+			remoteUserDataProfilesService,
+			uriIdentityService
+		);
 	}
 
 	override async install(vsix: URI, options?: InstallOptions): Promise<ILocalExtension> {
@@ -68,7 +86,10 @@ export class NativeRemoteExtensionManagementService extends RemoteExtensionManag
 		}
 		try {
 			const clientTargetPlatform = await this.localExtensionManagementServer.extensionManagementService.getTargetPlatform();
-			return await super.installFromGallery(extension, { ...installOptions, context: { ...installOptions?.context, [EXTENSION_INSTALL_CLIENT_TARGET_PLATFORM_CONTEXT]: clientTargetPlatform } });
+			return await super.installFromGallery(extension, {
+				...installOptions,
+				context: { ...installOptions?.context, [EXTENSION_INSTALL_CLIENT_TARGET_PLATFORM_CONTEXT]: clientTargetPlatform }
+			});
 		} catch (error) {
 			switch (error.name) {
 				case ExtensionManagementErrorCode.Download:
@@ -105,10 +126,18 @@ export class NativeRemoteExtensionManagementService extends RemoteExtensionManag
 		return await this.downloadCompatibleAndInstall(compatible, installed, installOptions);
 	}
 
-	private async downloadCompatibleAndInstall(extension: IGalleryExtension, installed: ILocalExtension[], installOptions: InstallOptions): Promise<ILocalExtension> {
+	private async downloadCompatibleAndInstall(
+		extension: IGalleryExtension,
+		installed: ILocalExtension[],
+		installOptions: InstallOptions
+	): Promise<ILocalExtension> {
 		const compatible = await this.checkAndGetCompatible(extension, !!installOptions.installPreReleaseVersion);
 		this.logService.trace('Downloading extension:', compatible.identifier.id);
-		const location = await this.localExtensionManagementServer.extensionManagementService.download(compatible, installed.filter(i => areSameExtensions(i.identifier, compatible.identifier))[0] ? InstallOperation.Update : InstallOperation.Install, !!installOptions.donotVerifySignature);
+		const location = await this.localExtensionManagementServer.extensionManagementService.download(
+			compatible,
+			installed.filter(i => areSameExtensions(i.identifier, compatible.identifier))[0] ? InstallOperation.Update : InstallOperation.Install,
+			!!installOptions.donotVerifySignature
+		);
 		this.logService.info('Downloaded extension:', compatible.identifier.id, location.path);
 		try {
 			const local = await super.install(location, { ...installOptions, keepExisting: true });
@@ -128,10 +157,17 @@ export class NativeRemoteExtensionManagementService extends RemoteExtensionManag
 		let compatibleExtension: IGalleryExtension | null = null;
 
 		if (extension.hasPreReleaseVersion && extension.properties.isPreReleaseVersion !== includePreRelease) {
-			compatibleExtension = (await this.galleryService.getExtensions([{ ...extension.identifier, preRelease: includePreRelease }], { targetPlatform, compatible: true }, CancellationToken.None))[0] || null;
+			compatibleExtension =
+				(
+					await this.galleryService.getExtensions(
+						[{ ...extension.identifier, preRelease: includePreRelease }],
+						{ targetPlatform, compatible: true },
+						CancellationToken.None
+					)
+				)[0] || null;
 		}
 
-		if (!compatibleExtension && await this.galleryService.isExtensionCompatible(extension, includePreRelease, targetPlatform)) {
+		if (!compatibleExtension && (await this.galleryService.isExtensionCompatible(extension, includePreRelease, targetPlatform))) {
 			compatibleExtension = extension;
 		}
 
@@ -141,10 +177,30 @@ export class NativeRemoteExtensionManagementService extends RemoteExtensionManag
 
 		if (!compatibleExtension) {
 			/** If no compatible release version is found, check if the extension has a release version or not and throw relevant error */
-			if (!includePreRelease && extension.properties.isPreReleaseVersion && (await this.galleryService.getExtensions([extension.identifier], CancellationToken.None))[0]) {
-				throw new ExtensionManagementError(localize('notFoundReleaseExtension', "Can't install release version of '{0}' extension because it has no release version.", extension.identifier.id), ExtensionManagementErrorCode.ReleaseVersionNotFound);
+			if (
+				!includePreRelease &&
+				extension.properties.isPreReleaseVersion &&
+				(await this.galleryService.getExtensions([extension.identifier], CancellationToken.None))[0]
+			) {
+				throw new ExtensionManagementError(
+					localize(
+						'notFoundReleaseExtension',
+						"Can't install release version of '{0}' extension because it has no release version.",
+						extension.identifier.id
+					),
+					ExtensionManagementErrorCode.ReleaseVersionNotFound
+				);
 			}
-			throw new ExtensionManagementError(localize('notFoundCompatibleDependency', "Can't install '{0}' extension because it is not compatible with the current version of {1} (version {2}).", extension.identifier.id, this.productService.nameLong, this.productService.version), ExtensionManagementErrorCode.Incompatible);
+			throw new ExtensionManagementError(
+				localize(
+					'notFoundCompatibleDependency',
+					"Can't install '{0}' extension because it is not compatible with the current version of {1} (version {2}).",
+					extension.identifier.id,
+					this.productService.nameLong,
+					this.productService.version
+				),
+				ExtensionManagementErrorCode.Incompatible
+			);
 		}
 
 		return compatibleExtension;
@@ -179,12 +235,20 @@ export class NativeRemoteExtensionManagementService extends RemoteExtensionManag
 		return [...result.values()];
 	}
 
-	private async getDependenciesAndPackedExtensionsRecursively(toGet: string[], result: Map<string, IGalleryExtension>, uiExtension: boolean, token: CancellationToken): Promise<void> {
+	private async getDependenciesAndPackedExtensionsRecursively(
+		toGet: string[],
+		result: Map<string, IGalleryExtension>,
+		uiExtension: boolean,
+		token: CancellationToken
+	): Promise<void> {
 		if (toGet.length === 0) {
 			return Promise.resolve();
 		}
 
-		const extensions = await this.galleryService.getExtensions(toGet.map(id => ({ id })), token);
+		const extensions = await this.galleryService.getExtensions(
+			toGet.map(id => ({ id })),
+			token
+		);
 		const manifests = await Promise.all(extensions.map(e => this.galleryService.getManifest(e, token)));
 		const extensionsManifests: IExtensionManifest[] = [];
 		for (let idx = 0; idx < extensions.length; idx++) {

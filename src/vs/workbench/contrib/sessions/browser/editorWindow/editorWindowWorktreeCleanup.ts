@@ -18,18 +18,22 @@ export class EditorWindowWorktreeCleanup extends Disposable {
 	constructor(
 		@IEditorService editorService: IEditorService,
 		@IAgentsViewProvidersService providersService: IAgentsViewProvidersService,
-		@ISessionWorktreeCleanupService cleanupService: ISessionWorktreeCleanupService,
+		@ISessionWorktreeCleanupService cleanupService: ISessionWorktreeCleanupService
 	) {
 		super();
-		const cleanupOpen = observableFromEvent(this, editorService.onDidEditorsChange, () => editorService.editors.some(editor => editor instanceof SessionWorktreeCleanupEditorInput));
-		this._register(autorun(reader => {
-			const isOpen = cleanupOpen.read(reader);
-			const isScheduling = cleanupService.isSchedulingCleanup.read(reader);
-			if (isOpen || isScheduling) {
-				this.providers.value ??= providersService.acquire();
-			} else {
-				this.providers.clear();
-			}
-		}));
+		const cleanupOpen = observableFromEvent(this, editorService.onDidEditorsChange, () =>
+			editorService.editors.some(editor => editor instanceof SessionWorktreeCleanupEditorInput)
+		);
+		this._register(
+			autorun(reader => {
+				const isOpen = cleanupOpen.read(reader);
+				const isScheduling = cleanupService.isSchedulingCleanup.read(reader);
+				if (isOpen || isScheduling) {
+					this.providers.value ??= providersService.acquire();
+				} else {
+					this.providers.clear();
+				}
+			})
+		);
 	}
 }

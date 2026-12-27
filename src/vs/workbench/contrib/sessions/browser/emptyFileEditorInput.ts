@@ -16,7 +16,6 @@ import { IEditorGroupsService } from '../../../services/editor/common/editorGrou
 import { ISessionWorkspace } from '../../../services/sessions/common/session.js';
 
 export class EmptyFileEditorInput extends DockedEditorInput {
-
 	static readonly ID = 'workbench.editors.agentSessions.emptyFile';
 	static readonly EDITOR_ID = 'workbench.editor.agentSessions.emptyFile';
 	static readonly ICON = Codicon.files;
@@ -24,7 +23,7 @@ export class EmptyFileEditorInput extends DockedEditorInput {
 	constructor(
 		private _workspace: ISessionWorkspace | undefined,
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
-		@IEditorGroupsService editorGroupsService: IEditorGroupsService,
+		@IEditorGroupsService editorGroupsService: IEditorGroupsService
 	) {
 		super(editorGroupsService, layoutService);
 	}
@@ -57,7 +56,7 @@ export class EmptyFileEditorInput extends DockedEditorInput {
 	}
 
 	override getName(): string {
-		return localize('emptyFileEditor.name', "Files");
+		return localize('emptyFileEditor.name', 'Files');
 	}
 
 	override getIcon(): ThemeIcon {
@@ -78,7 +77,6 @@ export class EmptyFileEditorInput extends DockedEditorInput {
 }
 
 export class EmptyFileEditorSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): editorInput is EmptyFileEditorInput {
 		return editorInput instanceof EmptyFileEditorInput;
 	}
@@ -100,10 +98,10 @@ export class EmptyFileEditorSerializer implements IEditorSerializer {
 				root: folder.root.toString(),
 				workingDirectory: folder.workingDirectory.toString(),
 				name: folder.name,
-				description: folder.description,
+				description: folder.description
 			})),
 			requiresWorkspaceTrust: workspace.requiresWorkspaceTrust,
-			isVirtualWorkspace: workspace.isVirtualWorkspace,
+			isVirtualWorkspace: workspace.isVirtualWorkspace
 		});
 	}
 
@@ -120,8 +118,8 @@ export class EmptyFileEditorSerializer implements IEditorSerializer {
 				folders: data.folders.map(folder => ({
 					...folder,
 					root: URI.parse(folder.root),
-					workingDirectory: URI.parse(folder.workingDirectory),
-				})),
+					workingDirectory: URI.parse(folder.workingDirectory)
+				}))
 			};
 			return instantiationService.createInstance(EmptyFileEditorInput, workspace);
 		} catch {

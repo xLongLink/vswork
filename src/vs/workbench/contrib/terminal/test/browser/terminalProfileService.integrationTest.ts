@@ -63,12 +63,23 @@ class MockTerminalProfileService implements Partial<ITerminalProfileService> {
 	}
 }
 
-
 class MockQuickInputService implements Partial<IQuickInputService> {
 	_pick: IProfileQuickPickItem = powershellPick;
-	pick(picks: QuickPickInput<IProfileQuickPickItem>[] | Promise<QuickPickInput<IProfileQuickPickItem>[]>, options?: IPickOptions<IProfileQuickPickItem> & { canPickMany: true }, token?: CancellationToken): Promise<IProfileQuickPickItem[] | undefined>;
-	pick(picks: QuickPickInput<IProfileQuickPickItem>[] | Promise<QuickPickInput<IProfileQuickPickItem>[]>, options?: IPickOptions<IProfileQuickPickItem> & { canPickMany: false }, token?: CancellationToken): Promise<IProfileQuickPickItem | undefined>;
-	pick(picks: QuickPickInput<IProfileQuickPickItem>[] | Promise<QuickPickInput<IProfileQuickPickItem>[]>, options?: Omit<IPickOptions<IProfileQuickPickItem>, 'canPickMany'>, token?: CancellationToken): Promise<IProfileQuickPickItem | undefined>;
+	pick(
+		picks: QuickPickInput<IProfileQuickPickItem>[] | Promise<QuickPickInput<IProfileQuickPickItem>[]>,
+		options?: IPickOptions<IProfileQuickPickItem> & { canPickMany: true },
+		token?: CancellationToken
+	): Promise<IProfileQuickPickItem[] | undefined>;
+	pick(
+		picks: QuickPickInput<IProfileQuickPickItem>[] | Promise<QuickPickInput<IProfileQuickPickItem>[]>,
+		options?: IPickOptions<IProfileQuickPickItem> & { canPickMany: false },
+		token?: CancellationToken
+	): Promise<IProfileQuickPickItem | undefined>;
+	pick(
+		picks: QuickPickInput<IProfileQuickPickItem>[] | Promise<QuickPickInput<IProfileQuickPickItem>[]>,
+		options?: Omit<IPickOptions<IProfileQuickPickItem>, 'canPickMany'>,
+		token?: CancellationToken
+	): Promise<IProfileQuickPickItem | undefined>;
 	async pick(picks: any, options?: any, token?: any): Promise<SingleOrMany<IProfileQuickPickItem> | undefined> {
 		Promise.resolve(picks);
 		return this._pick;
@@ -79,9 +90,7 @@ class MockQuickInputService implements Partial<IQuickInputService> {
 	}
 }
 
-class TestTerminalProfileQuickpick extends TerminalProfileQuickpick {
-
-}
+class TestTerminalProfileQuickpick extends TerminalProfileQuickpick {}
 
 class TestTerminalExtensionService extends TestExtensionService {
 	readonly _onDidChangeExtensions = new Emitter<void>();
@@ -164,9 +173,12 @@ suite('TerminalProfileService', () => {
 				integrated: defaultTerminalConfig
 			}
 		});
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			store
+		);
 		remoteAgentService = new TestRemoteAgentService();
 		terminalInstanceService = new TestTerminalInstanceService();
 		extensionService = new TestTerminalExtensionService();
@@ -223,7 +235,10 @@ suite('TerminalProfileService', () => {
 					}
 				}
 			});
-			configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true, source: ConfigurationTarget.USER } satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
+			configurationService.onDidChangeConfigurationEmitter.fire({
+				affectsConfiguration: () => true,
+				source: ConfigurationTarget.USER
+			} satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
 			await terminalProfileService.refreshAndAwaitAvailableProfiles();
 			deepStrictEqual(terminalProfileService.availableProfiles, [powershellProfile]);
 			deepStrictEqual(terminalProfileService.contributedProfiles, []);
@@ -239,7 +254,10 @@ suite('TerminalProfileService', () => {
 					}
 				}
 			});
-			configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true, source: ConfigurationTarget.USER } satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
+			configurationService.onDidChangeConfigurationEmitter.fire({
+				affectsConfiguration: () => true,
+				source: ConfigurationTarget.USER
+			} satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
 			await terminalProfileService.refreshAndAwaitAvailableProfiles();
 			deepStrictEqual(terminalProfileService.availableProfiles, [powershellProfile]);
 			deepStrictEqual(terminalProfileService.contributedProfiles, []);
@@ -255,7 +273,10 @@ suite('TerminalProfileService', () => {
 					}
 				}
 			});
-			configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: () => true, source: ConfigurationTarget.USER } satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
+			configurationService.onDidChangeConfigurationEmitter.fire({
+				affectsConfiguration: () => true,
+				source: ConfigurationTarget.USER
+			} satisfies Partial<IConfigurationChangeEvent> as unknown as IConfigurationChangeEvent);
 			await terminalProfileService.refreshAndAwaitAvailableProfiles();
 			deepStrictEqual(terminalProfileService.availableProfiles, [powershellProfile]);
 			deepStrictEqual(terminalProfileService.contributedProfiles, []);
@@ -293,9 +314,7 @@ suite('TerminalProfileService', () => {
 			}
 		});
 		await terminalProfileService.hasRefreshedProfiles;
-		deepStrictEqual(calls, [
-			[powershellProfile]
-		]);
+		deepStrictEqual(calls, [[powershellProfile]]);
 		deepStrictEqual(terminalProfileService.availableProfiles, [powershellProfile]);
 		deepStrictEqual(terminalProfileService.contributedProfiles, [jsdebugProfile]);
 		calls = [];
@@ -309,9 +328,7 @@ suite('TerminalProfileService', () => {
 		const calls: ITerminalProfile[][] = [];
 		store.add(terminalProfileService.onDidChangeAvailableProfiles(e => calls.push(e)));
 		await terminalProfileService.hasRefreshedProfiles;
-		deepStrictEqual(calls, [
-			[powershellProfile]
-		]);
+		deepStrictEqual(calls, [[powershellProfile]]);
 		deepStrictEqual(terminalProfileService.availableProfiles, [powershellProfile]);
 		deepStrictEqual(terminalProfileService.contributedProfiles, [jsdebugProfile]);
 	});
@@ -321,9 +338,7 @@ suite('TerminalProfileService', () => {
 		const calls: ITerminalProfile[][] = [];
 		store.add(terminalProfileService.onDidChangeAvailableProfiles(e => calls.push(e)));
 		await terminalProfileService.hasRefreshedProfiles;
-		deepStrictEqual(calls, [
-			[powershellProfile]
-		]);
+		deepStrictEqual(calls, [[powershellProfile]]);
 		deepStrictEqual(terminalProfileService.availableProfiles, [powershellProfile]);
 		deepStrictEqual(terminalProfileService.contributedProfiles, [jsdebugProfile]);
 	});
@@ -367,7 +382,7 @@ suite('TerminalProfileService', () => {
 					extensionIdentifier: jsdebugProfile.extensionIdentifier,
 					id: jsdebugProfile.id,
 					options: { color: undefined, icon: 'debug' },
-					title: jsdebugProfile.title,
+					title: jsdebugProfile.title
 				},
 				keyMods: undefined
 			};
@@ -391,7 +406,7 @@ suite('TerminalProfileService', () => {
 					extensionIdentifier: jsdebugProfile.extensionIdentifier,
 					id: jsdebugProfile.id,
 					options: { color: undefined, icon: 'debug' },
-					title: jsdebugProfile.title,
+					title: jsdebugProfile.title
 				},
 				keyMods: { alt: true, ctrlCmd: false, shift: true }
 			};

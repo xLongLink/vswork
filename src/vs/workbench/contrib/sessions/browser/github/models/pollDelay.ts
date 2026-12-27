@@ -20,5 +20,5 @@ export function getStaggeredPollDelay(key: string, intervalMs: number): number {
 	hash = Math.imul(hash ^ (hash >>> 16), 0x85ebca6b);
 	hash = Math.imul(hash ^ (hash >>> 13), 0xc2b2ae35);
 	hash ^= hash >>> 16;
-	return intervalMs + (hash >>> 0) % spread;
+	return intervalMs + ((hash >>> 0) % spread);
 }

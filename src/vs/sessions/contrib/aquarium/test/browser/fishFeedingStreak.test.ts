@@ -9,7 +9,6 @@ import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../..
 import { FishFeedingStreak } from '../../browser/fishFeedingStreak.js';
 
 suite('FishFeedingStreak', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const STREAK_COUNT_KEY = 'sessions.aquarium.streak.count';
 	const STREAK_LAST_FED_KEY = 'sessions.aquarium.streak.lastFedAt';
@@ -26,8 +25,10 @@ suite('FishFeedingStreak', () => {
 		return {
 			storage,
 			streak: new FishFeedingStreak(storage, now),
-			setTime: (day: number, hour = 12, minute = 0) => { clock = localTime(day, hour, minute); },
-			reload: () => new FishFeedingStreak(storage, now),
+			setTime: (day: number, hour = 12, minute = 0) => {
+				clock = localTime(day, hour, minute);
+			},
+			reload: () => new FishFeedingStreak(storage, now)
 		};
 	}
 
@@ -40,19 +41,22 @@ suite('FishFeedingStreak', () => {
 		setTime(18, 0, 0);
 		const nextDayFeed = streak.recordFeed();
 
-		assert.deepStrictEqual({
-			firstFeed,
-			sameDayFeed,
-			nextDayFeed,
-			count: streak.count,
-			isAlive: streak.isAlive,
-		}, {
-			firstFeed: { count: 1, started: true, revived: false },
-			sameDayFeed: { count: 1, started: false, revived: false },
-			nextDayFeed: { count: 2, started: false, revived: false },
-			count: 2,
-			isAlive: true,
-		});
+		assert.deepStrictEqual(
+			{
+				firstFeed,
+				sameDayFeed,
+				nextDayFeed,
+				count: streak.count,
+				isAlive: streak.isAlive
+			},
+			{
+				firstFeed: { count: 1, started: true, revived: false },
+				sameDayFeed: { count: 1, started: false, revived: false },
+				nextDayFeed: { count: 2, started: false, revived: false },
+				count: 2,
+				isAlive: true
+			}
+		);
 	});
 
 	test('feeding many fish in one sitting only counts as one day', () => {
@@ -73,31 +77,34 @@ suite('FishFeedingStreak', () => {
 		setTime(18, 23, 59);
 		const beforeMidnight = {
 			count: streak.count,
-			isAlive: streak.isAlive,
+			isAlive: streak.isAlive
 		};
 		setTime(19, 0, 0);
 		const atMidnight = {
 			count: streak.count,
 			isAlive: streak.isAlive,
 			expired: streak.collectExpired(),
-			revivableCount: streak.revivableCount,
+			revivableCount: streak.revivableCount
 		};
 
-		assert.deepStrictEqual({
-			beforeMidnight,
-			atMidnight,
-		}, {
-			beforeMidnight: {
-				count: 1,
-				isAlive: true,
+		assert.deepStrictEqual(
+			{
+				beforeMidnight,
+				atMidnight
 			},
-			atMidnight: {
-				count: 0,
-				isAlive: false,
-				expired: 1,
-				revivableCount: 1,
-			},
-		});
+			{
+				beforeMidnight: {
+					count: 1,
+					isAlive: true
+				},
+				atMidnight: {
+					count: 0,
+					isAlive: false,
+					expired: 1,
+					revivableCount: 1
+				}
+			}
+		);
 	});
 
 	test('gets hungrier throughout a missed feeding day', () => {
@@ -117,14 +124,7 @@ suite('FishFeedingStreak', () => {
 		streak.collectExpired();
 		states.push(streak.hungerState);
 
-		assert.deepStrictEqual(states, [
-			'happy',
-			'happy',
-			'neutral',
-			'sad',
-			'verySad',
-			'verySad',
-		]);
+		assert.deepStrictEqual(states, ['happy', 'happy', 'neutral', 'sad', 'verySad', 'verySad']);
 	});
 
 	test('reports the next hunger state boundary', () => {
@@ -138,15 +138,18 @@ suite('FishFeedingStreak', () => {
 		setTime(18, 6);
 		const missedDay = streak.millisecondsUntilHungerStateChange;
 
-		assert.deepStrictEqual({
-			fedToday,
-			earlyMissedDay,
-			missedDay,
-		}, {
-			fedToday: 30 * 60 * 1000,
-			earlyMissedDay: 30 * 60 * 1000,
-			missedDay: 6 * 60 * 60 * 1000,
-		});
+		assert.deepStrictEqual(
+			{
+				fedToday,
+				earlyMissedDay,
+				missedDay
+			},
+			{
+				fedToday: 30 * 60 * 1000,
+				earlyMissedDay: 30 * 60 * 1000,
+				missedDay: 6 * 60 * 60 * 1000
+			}
+		);
 	});
 
 	test('calendar-day state persists across reloads', () => {
@@ -157,17 +160,20 @@ suite('FishFeedingStreak', () => {
 		const restored = reload();
 		const feed = restored.recordFeed();
 
-		assert.deepStrictEqual({
-			feed,
-			count: restored.count,
-			isAlive: restored.isAlive,
-			revivableCount: restored.revivableCount,
-		}, {
-			feed: { count: 2, started: false, revived: false },
-			count: 2,
-			isAlive: true,
-			revivableCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				feed,
+				count: restored.count,
+				isAlive: restored.isAlive,
+				revivableCount: restored.revivableCount
+			},
+			{
+				feed: { count: 2, started: false, revived: false },
+				count: 2,
+				isAlive: true,
+				revivableCount: 0
+			}
+		);
 	});
 
 	test('uses the timezone where each feed occurred', () => {
@@ -182,15 +188,18 @@ suite('FishFeedingStreak', () => {
 		clock = Date.UTC(2026, 0, 2, 5, 0);
 		const nextLocalDayFeed = streak.recordFeed();
 
-		assert.deepStrictEqual({
-			firstFeed,
-			nextLocalDayFeed,
-			count: streak.count,
-		}, {
-			firstFeed: { count: 1, started: true, revived: false },
-			nextLocalDayFeed: { count: 2, started: false, revived: false },
-			count: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				firstFeed,
+				nextLocalDayFeed,
+				count: streak.count
+			},
+			{
+				firstFeed: { count: 1, started: true, revived: false },
+				nextLocalDayFeed: { count: 2, started: false, revived: false },
+				count: 2
+			}
+		);
 	});
 
 	test('migrates the local calendar day from the existing timestamp', () => {
@@ -201,10 +210,7 @@ suite('FishFeedingStreak', () => {
 
 		new FishFeedingStreak(storage, () => localTime(18));
 
-		assert.strictEqual(
-			storage.getNumber(STREAK_LAST_FED_DAY_KEY, StorageScope.APPLICATION),
-			Date.UTC(2026, 6, 17) / (24 * 60 * 60 * 1000)
-		);
+		assert.strictEqual(storage.getNumber(STREAK_LAST_FED_DAY_KEY, StorageScope.APPLICATION), Date.UTC(2026, 6, 17) / (24 * 60 * 60 * 1000));
 	});
 
 	test('a revived streak continues counting on the next local day', () => {
@@ -218,17 +224,20 @@ suite('FishFeedingStreak', () => {
 		setTime(21, 0, 0);
 		const nextDayFeed = streak.recordFeed();
 
-		assert.deepStrictEqual({
-			revivedFeed,
-			nextDayFeed,
-			count: streak.count,
-			revivableCount: streak.revivableCount,
-		}, {
-			revivedFeed: { count: 2, started: false, revived: true },
-			nextDayFeed: { count: 3, started: false, revived: false },
-			count: 3,
-			revivableCount: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				revivedFeed,
+				nextDayFeed,
+				count: streak.count,
+				revivableCount: streak.revivableCount
+			},
+			{
+				revivedFeed: { count: 2, started: false, revived: true },
+				nextDayFeed: { count: 3, started: false, revived: false },
+				count: 3,
+				revivableCount: 0
+			}
+		);
 	});
 
 	test('simulate forces alive, died and cleared streak states', () => {
@@ -238,44 +247,47 @@ suite('FishFeedingStreak', () => {
 		const alive = {
 			count: streak.count,
 			isAlive: streak.isAlive,
-			revivableCount: streak.revivableCount,
+			revivableCount: streak.revivableCount
 		};
 		streak.simulate(12, false);
 		const died = {
 			count: streak.count,
 			isAlive: streak.isAlive,
 			revivableCount: streak.revivableCount,
-			feed: streak.recordFeed(),
+			feed: streak.recordFeed()
 		};
 		streak.simulate(0, true);
 		const cleared = {
 			count: streak.count,
 			isAlive: streak.isAlive,
-			revivableCount: streak.revivableCount,
+			revivableCount: streak.revivableCount
 		};
 
-		assert.deepStrictEqual({
-			alive,
-			died,
-			cleared,
-		}, {
-			alive: {
-				count: 30,
-				isAlive: true,
-				revivableCount: 0,
+		assert.deepStrictEqual(
+			{
+				alive,
+				died,
+				cleared
 			},
-			died: {
-				count: 0,
-				isAlive: false,
-				revivableCount: 12,
-				feed: { count: 12, started: false, revived: true },
-			},
-			cleared: {
-				count: 0,
-				isAlive: false,
-				revivableCount: 0,
-			},
-		});
+			{
+				alive: {
+					count: 30,
+					isAlive: true,
+					revivableCount: 0
+				},
+				died: {
+					count: 0,
+					isAlive: false,
+					revivableCount: 12,
+					feed: { count: 12, started: false, revived: true }
+				},
+				cleared: {
+					count: 0,
+					isAlive: false,
+					revivableCount: 0
+				}
+			}
+		);
 	});
 
 	test('keeps an existing persisted count when timestamp metadata is missing', () => {
@@ -288,17 +300,20 @@ suite('FishFeedingStreak', () => {
 		const sameDayFeed = streak.recordFeed();
 		clock = localTime(18);
 		const nextDayFeed = streak.recordFeed();
-		assert.deepStrictEqual({
-			count: streak.count,
-			isAlive: streak.isAlive,
-			sameDayFeed,
-			nextDayFeed,
-		}, {
-			count: 8,
-			isAlive: true,
-			sameDayFeed: { count: 7, started: false, revived: false },
-			nextDayFeed: { count: 8, started: false, revived: false },
-		});
+		assert.deepStrictEqual(
+			{
+				count: streak.count,
+				isAlive: streak.isAlive,
+				sameDayFeed,
+				nextDayFeed
+			},
+			{
+				count: 8,
+				isAlive: true,
+				sameDayFeed: { count: 7, started: false, revived: false },
+				nextDayFeed: { count: 8, started: false, revived: false }
+			}
+		);
 
 		clock = localTime(20, 0, 0);
 		assert.strictEqual(streak.collectExpired(), 8);

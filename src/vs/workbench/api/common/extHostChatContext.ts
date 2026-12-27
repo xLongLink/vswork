@@ -38,7 +38,7 @@ export class ExtHostChatContext extends Disposable implements ExtHostChatContext
 	constructor(
 		@IExtHostRpcService extHostRpc: IExtHostRpcService,
 		@IExtHostCommands private readonly _commands: IExtHostCommands,
-		@IExtHostEditorTabs private readonly _editorTabs: IExtHostEditorTabs,
+		@IExtHostEditorTabs private readonly _editorTabs: IExtHostEditorTabs
 	) {
 		super();
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadChatContext);
@@ -80,12 +80,16 @@ export class ExtHostChatContext extends Disposable implements ExtHostChatContext
 		if (!extItem) {
 			throw new Error('Chat context item not found');
 		}
-		return this._doResolve((provider.resolveAttachChatContext)?.bind(provider), context, extItem, token);
+		return this._doResolve(provider.resolveAttachChatContext?.bind(provider), context, extItem, token);
 	}
 
 	// Resource context provider methods
 
-	async $provideResourceChatContext(handle: number, options: { resource: UriComponents; withValue: boolean; viewType?: string }, token: CancellationToken): Promise<IChatContextItem | undefined> {
+	async $provideResourceChatContext(
+		handle: number,
+		options: { resource: UriComponents; withValue: boolean; viewType?: string },
+		token: CancellationToken
+	): Promise<IChatContextItem | undefined> {
 		const entry = this._providers.get(handle);
 		if (!entry || entry.type !== 'resource') {
 			throw new Error('Resource context provider not found');
@@ -98,7 +102,7 @@ export class ExtHostChatContext extends Disposable implements ExtHostChatContext
 			return undefined;
 		}
 
-		const result = (await provider.provideChatTabContext?.({ tab }, token));
+		const result = await provider.provideChatTabContext?.({ tab }, token);
 		if (!result) {
 			return undefined;
 		}

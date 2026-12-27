@@ -22,25 +22,24 @@ interface IMessageChannelResult {
 
 /** Error returned when the main process cannot provide a requested MessagePort. */
 export class MessagePortAcquisitionError extends Error {
-	constructor(message: string, readonly fatal: boolean) {
+	constructor(
+		message: string,
+		readonly fatal: boolean
+	) {
 		super(message);
 	}
 }
 
 function isMessageChannelErrorResponse(response: unknown): response is IMessageChannelErrorResponse {
-	return typeof response === 'object'
-		&& response !== null
-		&& 'nonce' in response
-		&& typeof response.nonce === 'string';
+	return typeof response === 'object' && response !== null && 'nonce' in response && typeof response.nonce === 'string';
 }
 
 export async function acquirePort(
 	requestChannel: string | undefined,
 	responseChannel: string,
 	nonce = generateUuid(),
-	acquire = (channel: string, requestNonce: string) => ipcMessagePort.acquire(channel, requestNonce),
+	acquire = (channel: string, requestNonce: string) => ipcMessagePort.acquire(channel, requestNonce)
 ): Promise<MessagePort> {
-
 	// Get ready to acquire the message port from the
 	// provided `responseChannel` via preload helper.
 	acquire(responseChannel, nonce);
@@ -54,13 +53,19 @@ export async function acquirePort(
 	// Wait until the main side has returned the `MessagePort`
 	// We need to filter by the `nonce` to ensure we listen
 	// to the right response.
-	const onMessageChannelResult = Event.fromDOMEventEmitter<IMessageChannelResult>(mainWindow, 'message', (e: MessageEvent) => ({ response: e.data, port: e.ports[0], source: e.source }));
-	const result = await Event.toPromise(Event.once(Event.filter(onMessageChannelResult, e => {
-		const responseNonce = typeof e.response === 'string'
-			? e.response
-			: isMessageChannelErrorResponse(e.response) ? e.response.nonce : undefined;
-		return responseNonce === nonce && e.source === mainWindow;
-	})));
+	const onMessageChannelResult = Event.fromDOMEventEmitter<IMessageChannelResult>(mainWindow, 'message', (e: MessageEvent) => ({
+		response: e.data,
+		port: e.ports[0],
+		source: e.source
+	}));
+	const result = await Event.toPromise(
+		Event.once(
+			Event.filter(onMessageChannelResult, e => {
+				const responseNonce = typeof e.response === 'string' ? e.response : isMessageChannelErrorResponse(e.response) ? e.response.nonce : undefined;
+				return responseNonce === nonce && e.source === mainWindow;
+			})
+		)
+	);
 	if (isMessageChannelErrorResponse(result.response) && result.response.error) {
 		throw new MessagePortAcquisitionError(result.response.error, result.response.fatal === true);
 	}

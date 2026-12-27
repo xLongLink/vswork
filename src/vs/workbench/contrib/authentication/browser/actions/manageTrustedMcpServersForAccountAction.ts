@@ -24,8 +24,8 @@ export class ManageTrustedMcpServersForAccountAction extends Action2 {
 	constructor() {
 		super({
 			id: '_manageTrustedMCPServersForAccount',
-			title: localize2('manageTrustedMcpServersForAccount', "Manage Trusted MCP Servers For Account"),
-			category: localize2('accounts', "Accounts"),
+			title: localize2('manageTrustedMcpServersForAccount', 'Manage Trusted MCP Servers For Account'),
+			category: localize2('accounts', 'Accounts'),
 			f1: true,
 			precondition: ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
 		});
@@ -50,7 +50,7 @@ class ManageTrustedMcpServersForAccountActionImpl {
 		@IAuthenticationService private readonly _mcpServerAuthenticationService: IAuthenticationService,
 		@IAuthenticationQueryService private readonly _authenticationQueryService: IAuthenticationQueryService,
 		@ICommandService private readonly _commandService: ICommandService
-	) { }
+	) {}
 
 	async run(options?: { providerId: string; accountLabel: string }) {
 		const accountQuery = await this._resolveAccountQuery(options?.providerId, options?.accountLabel);
@@ -77,8 +77,8 @@ class ManageTrustedMcpServersForAccountActionImpl {
 
 		const accounts = await this._getAllAvailableAccounts();
 		const pick = await this._quickInputService.pick(accounts, {
-			placeHolder: localize('pickAccount', "Pick an account to manage trusted MCP servers for"),
-			matchOnDescription: true,
+			placeHolder: localize('pickAccount', 'Pick an account to manage trusted MCP servers for'),
+			matchOnDescription: true
 		});
 
 		return pick ? this._authenticationQueryService.provider(pick.providerId).account(pick.label) : undefined;
@@ -131,7 +131,7 @@ class ManageTrustedMcpServersForAccountActionImpl {
 			.map(server => withLastUsed({ ...server, name: serverIdToLabel.get(server.id)! }));
 
 		if (!agentHostServers.length && !workbenchServers.length) {
-			this._dialogService.info(localize('noTrustedMcpServers', "This account has not been used by any MCP servers."));
+			this._dialogService.info(localize('noTrustedMcpServers', 'This account has not been used by any MCP servers.'));
 			return [];
 		}
 
@@ -139,9 +139,7 @@ class ManageTrustedMcpServersForAccountActionImpl {
 		const otherServers = workbenchServers.filter(s => !s.trusted);
 		const sortByLastUsed = (a: AllowedMcpServer, b: AllowedMcpServer) => (b.lastUsed || 0) - (a.lastUsed || 0);
 
-		const items: Array<TrustedMcpServersQuickPickItem | IQuickPickSeparator> = [
-			...otherServers.sort(sortByLastUsed).map(this._toQuickPickItem)
-		];
+		const items: Array<TrustedMcpServersQuickPickItem | IQuickPickSeparator> = [...otherServers.sort(sortByLastUsed).map(this._toQuickPickItem)];
 
 		// One section per distinct agent host, keyed by the stable authority
 		// (labels can collide across hosts) but displayed using the label.
@@ -153,11 +151,18 @@ class ManageTrustedMcpServersForAccountActionImpl {
 		}
 		const sortedGroups = [...byAuthority.values()].sort((a, b) => a.label.localeCompare(b.label));
 		for (const { label, servers } of sortedGroups) {
-			items.push({ type: 'separator', label: localize({ key: 'agentHostMcpServers', comment: ['The placeholder {0} is the name of an agent host, e.g. a remote machine or the local machine'] }, "MCP Servers in {0}", label) } satisfies IQuickPickSeparator);
+			items.push({
+				type: 'separator',
+				label: localize(
+					{ key: 'agentHostMcpServers', comment: ['The placeholder {0} is the name of an agent host, e.g. a remote machine or the local machine'] },
+					'MCP Servers in {0}',
+					label
+				)
+			} satisfies IQuickPickSeparator);
 			items.push(...servers.sort(sortByLastUsed).map(this._toQuickPickItem));
 		}
 
-		items.push({ type: 'separator', label: localize('trustedMcpServers', "Trusted by Microsoft") } satisfies IQuickPickSeparator);
+		items.push({ type: 'separator', label: localize('trustedMcpServers', 'Trusted by Microsoft') } satisfies IQuickPickSeparator);
 		items.push(...trustedServers.sort(sortByLastUsed).map(this._toQuickPickItem));
 
 		return items;
@@ -166,12 +171,16 @@ class ManageTrustedMcpServersForAccountActionImpl {
 	private _toQuickPickItem(mcpServer: AllowedMcpServer): TrustedMcpServersQuickPickItem {
 		const lastUsed = mcpServer.lastUsed;
 		const description = lastUsed
-			? localize({ key: 'accountLastUsedDate', comment: ['The placeholder {0} is a string with time information, such as "3 days ago"'] }, "Last used this account {0}", fromNow(lastUsed, true))
-			: localize('notUsed', "Has not used this account");
+			? localize(
+					{ key: 'accountLastUsedDate', comment: ['The placeholder {0} is a string with time information, such as "3 days ago"'] },
+					'Last used this account {0}',
+					fromNow(lastUsed, true)
+				)
+			: localize('notUsed', 'Has not used this account');
 		let tooltip: string | undefined;
 		let disabled: boolean | undefined;
 		if (mcpServer.trusted) {
-			tooltip = localize('trustedMcpServerTooltip', "This MCP server is trusted by Microsoft and\nalways has access to this account");
+			tooltip = localize('trustedMcpServerTooltip', 'This MCP server is trusted by Microsoft and\nalways has access to this account');
 			disabled = true;
 		}
 		return {
@@ -180,10 +189,12 @@ class ManageTrustedMcpServersForAccountActionImpl {
 			description,
 			tooltip,
 			disabled,
-			buttons: [{
-				tooltip: localize('accountPreferences', "Manage account preferences for this MCP server"),
-				iconClass: ThemeIcon.asClassName(Codicon.settingsGear),
-			}],
+			buttons: [
+				{
+					tooltip: localize('accountPreferences', 'Manage account preferences for this MCP server'),
+					iconClass: ThemeIcon.asClassName(Codicon.settingsGear)
+				}
+			],
 			picked: mcpServer.allowed === undefined || mcpServer.allowed
 		};
 	}
@@ -197,28 +208,32 @@ class ManageTrustedMcpServersForAccountActionImpl {
 		quickPick.customButton = true;
 		quickPick.customLabel = localize('manageTrustedMcpServers.cancel', 'Cancel');
 		quickPick.customButtonSecondary = true;
-		quickPick.title = localize('manageTrustedMcpServers', "Manage Trusted MCP Servers");
-		quickPick.placeholder = localize('manageMcpServers', "Choose which MCP servers can access this account");
+		quickPick.title = localize('manageTrustedMcpServers', 'Manage Trusted MCP Servers');
+		quickPick.placeholder = localize('manageMcpServers', 'Choose which MCP servers can access this account');
 
 		// Set up event handlers
-		disposableStore.add(quickPick.onDidAccept(() => {
-			quickPick.hide();
-			const allServers = quickPick.items
-				.filter((item: any): item is TrustedMcpServersQuickPickItem => item.type !== 'separator')
-				.map((i: any) => i.mcpServer);
+		disposableStore.add(
+			quickPick.onDidAccept(() => {
+				quickPick.hide();
+				const allServers = quickPick.items
+					.filter((item: any): item is TrustedMcpServersQuickPickItem => item.type !== 'separator')
+					.map((i: any) => i.mcpServer);
 
-			const selectedServers = new Set(quickPick.selectedItems.map((i: any) => i.mcpServer));
+				const selectedServers = new Set(quickPick.selectedItems.map((i: any) => i.mcpServer));
 
-			for (const mcpServer of allServers) {
-				const isAllowed = selectedServers.has(mcpServer);
-				accountQuery.mcpServer(mcpServer.id).setAccessAllowed(isAllowed, mcpServer.name);
-			}
-		}));
+				for (const mcpServer of allServers) {
+					const isAllowed = selectedServers.has(mcpServer);
+					accountQuery.mcpServer(mcpServer.id).setAccessAllowed(isAllowed, mcpServer.name);
+				}
+			})
+		);
 		disposableStore.add(quickPick.onDidHide(() => disposableStore.dispose()));
 		disposableStore.add(quickPick.onDidCustom(() => quickPick.hide()));
-		disposableStore.add(quickPick.onDidTriggerItemButton((e: any) =>
-			this._commandService.executeCommand('_manageAccountPreferencesForMcpServer', e.item.mcpServer.id, accountQuery.providerId)
-		));
+		disposableStore.add(
+			quickPick.onDidTriggerItemButton((e: any) =>
+				this._commandService.executeCommand('_manageAccountPreferencesForMcpServer', e.item.mcpServer.id, accountQuery.providerId)
+			)
+		);
 
 		return quickPick;
 	}

@@ -20,14 +20,16 @@ export class BufferContentTracker extends Disposable {
 	private _priorEditorViewportLineCount: number = 0;
 
 	private _lines: string[] = [];
-	get lines(): string[] { return this._lines; }
+	get lines(): string[] {
+		return this._lines;
+	}
 
 	bufferToEditorLineMapping: Map<number, number> = new Map();
 
 	constructor(
 		private readonly _xterm: Pick<IXtermTerminal, 'getFont'> & { raw: Terminal },
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@ITerminalLogService private readonly _logService: ITerminalLogService,
+		@ITerminalLogService private readonly _logService: ITerminalLogService
 	) {
 		super();
 	}
@@ -83,7 +85,7 @@ export class BufferContentTracker extends Disposable {
 			this.bufferToEditorLineMapping.set(i, this._lines.length + cachedLines.length);
 			const isWrapped = buffer.getLine(i + 1)?.isWrapped;
 			currentLine += line.translateToString(!isWrapped);
-			if (currentLine && !isWrapped || i === (buffer.baseY + this._xterm.raw.rows - 1)) {
+			if ((currentLine && !isWrapped) || i === buffer.baseY + this._xterm.raw.rows - 1) {
 				if (line.length) {
 					cachedLines.push(currentLine);
 					currentLine = '';
@@ -102,7 +104,11 @@ export class BufferContentTracker extends Disposable {
 		let linesToRemove = this._priorEditorViewportLineCount;
 		let index = 1;
 		while (linesToRemove) {
-			this.bufferToEditorLineMapping.forEach((value, key) => { if (value === this._lines.length - index) { this.bufferToEditorLineMapping.delete(key); } });
+			this.bufferToEditorLineMapping.forEach((value, key) => {
+				if (value === this._lines.length - index) {
+					this.bufferToEditorLineMapping.delete(key);
+				}
+			});
 			this._lines.pop();
 			index++;
 			linesToRemove--;
@@ -122,7 +128,7 @@ export class BufferContentTracker extends Disposable {
 			this.bufferToEditorLineMapping.set(i, this._lines.length);
 			const isWrapped = buffer.getLine(i + 1)?.isWrapped;
 			currentLine += line.translateToString(!isWrapped);
-			if (currentLine && !isWrapped || i === (buffer.baseY + this._xterm.raw.rows - 1)) {
+			if ((currentLine && !isWrapped) || i === buffer.baseY + this._xterm.raw.rows - 1) {
 				if (currentLine.length) {
 					this._priorEditorViewportLineCount++;
 					this._lines.push(currentLine);

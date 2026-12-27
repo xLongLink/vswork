@@ -18,7 +18,13 @@ import { isGroupEditorOpenEvent } from '../../../../common/editor/editorGroupMod
 import { AbstractTextResourceEditorInput } from '../../../../common/editor/textResourceEditorInput.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IPathService } from '../../../../services/path/common/pathService.js';
-import { classifyCustomizationFile, CustomizationFileEcosystem, CustomizationFileKind, CustomizationFileScope, getCustomizationFileScope } from '../../common/promptSyntax/customizationFileClassification.js';
+import {
+	classifyCustomizationFile,
+	CustomizationFileEcosystem,
+	CustomizationFileKind,
+	CustomizationFileScope,
+	getCustomizationFileScope
+} from '../../common/promptSyntax/customizationFileClassification.js';
 
 type CustomizationFileEditorKind = 'text' | 'diff' | 'custom';
 
@@ -36,10 +42,26 @@ type ChatCustomizationFileOpenedEvent = {
 };
 
 type ChatCustomizationFileOpenedClassification = {
-	kind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The bounded kind of AI customization file, derived from well-known file names and folders, for example skill, instructions, agentsMd or claudeMd.' };
-	ecosystem: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The tool convention the file follows, derived from its configuration folder or file name, for example github, claude, agents or codex.' };
-	scope: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the file is in a workspace folder, in the user home or user data folder, or elsewhere.' };
-	editorKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the file opened in a text editor, a diff editor or a custom editor such as a rendered preview.' };
+	kind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The bounded kind of AI customization file, derived from well-known file names and folders, for example skill, instructions, agentsMd or claudeMd.';
+	};
+	ecosystem: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The tool convention the file follows, derived from its configuration folder or file name, for example github, claude, agents or codex.';
+	};
+	scope: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the file is in a workspace folder, in the user home or user data folder, or elsewhere.';
+	};
+	editorKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the file opened in a text editor, a diff editor or a custom editor such as a rendered preview.';
+	};
 	owner: 'benibenj';
 	comment: 'Tracks when an AI customization file (instructions, prompts, agents, skills, hooks, AGENTS.md, CLAUDE.md and similar) is opened in an editor, to understand how users look at customizations.';
 };
@@ -49,7 +71,6 @@ type ChatCustomizationFileOpenedClassification = {
  * kinds are reported, never file or folder names.
  */
 export class ChatCustomizationFileTelemetryContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatCustomizationFileTelemetry';
 
 	private recentMoves: { readonly target: URI; readonly time: number }[] = [];
@@ -60,25 +81,32 @@ export class ChatCustomizationFileTelemetryContribution extends Disposable imple
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
 		@IPathService private readonly pathService: IPathService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
 
 		// Renaming or moving an open file replaces its editor, which isn't a new open
-		this._register(fileService.onDidRunOperation(e => {
-			if (e.isOperation(FileOperation.MOVE) && this.editorService.editors.some(editor => {
-				const resource = getEditorResource(editor);
-				return !!resource && this.uriIdentityService.extUri.isEqualOrParent(resource, e.resource);
-			})) {
-				this.recentMoves.push({ target: e.target.resource, time: Date.now() });
-			}
-		}));
+		this._register(
+			fileService.onDidRunOperation(e => {
+				if (
+					e.isOperation(FileOperation.MOVE) &&
+					this.editorService.editors.some(editor => {
+						const resource = getEditorResource(editor);
+						return !!resource && this.uriIdentityService.extUri.isEqualOrParent(resource, e.resource);
+					})
+				) {
+					this.recentMoves.push({ target: e.target.resource, time: Date.now() });
+				}
+			})
+		);
 
-		this._register(editorService.onDidEditorsChange(({ groupId, event }) => {
-			if (isGroupEditorOpenEvent(event)) {
-				this.onDidOpenEditor(groupId, event.editor).catch(onUnexpectedError);
-			}
-		}));
+		this._register(
+			editorService.onDidEditorsChange(({ groupId, event }) => {
+				if (isGroupEditorOpenEvent(event)) {
+					this.onDidOpenEditor(groupId, event.editor).catch(onUnexpectedError);
+				}
+			})
+		);
 	}
 
 	private async onDidOpenEditor(groupId: GroupIdentifier, editor: EditorInput): Promise<void> {
@@ -100,26 +128,30 @@ export class ChatCustomizationFileTelemetryContribution extends Disposable imple
 
 		// Moving, copying or splitting an editor opens it in another group while it is still open
 		const editorKind = getEditorKind(editor);
-		const isAlreadyOpen = this.editorService.getEditors(EditorsOrder.SEQUENTIAL).some(other =>
-			(other.groupId !== groupId || other.editor !== editor) &&
-			getEditorKind(other.editor) === editorKind &&
-			this.uriIdentityService.extUri.isEqual(getEditorResource(other.editor), resource)
-		);
+		const isAlreadyOpen = this.editorService
+			.getEditors(EditorsOrder.SEQUENTIAL)
+			.some(
+				other =>
+					(other.groupId !== groupId || other.editor !== editor) &&
+					getEditorKind(other.editor) === editorKind &&
+					this.uriIdentityService.extUri.isEqual(getEditorResource(other.editor), resource)
+			);
 		if (isAlreadyOpen) {
 			return;
 		}
 
 		// Snapshots such as staged changes (`git:`) keep the file's path but not its location
-		const location = resource.scheme === Schemas.file || resource.scheme === Schemas.vscodeRemote || resource.scheme === Schemas.vscodeUserData
-			? resource
-			: resource.with({ scheme: this.pathService.defaultUriScheme, query: '', fragment: '' });
+		const location =
+			resource.scheme === Schemas.file || resource.scheme === Schemas.vscodeRemote || resource.scheme === Schemas.vscodeUserData
+				? resource
+				: resource.with({ scheme: this.pathService.defaultUriScheme, query: '', fragment: '' });
 		const userHome = location.scheme === Schemas.file ? this.pathService.userHome({ preferLocal: true }) : await this.pathService.userHome();
 
 		this.telemetryService.publicLog2<ChatCustomizationFileOpenedEvent, ChatCustomizationFileOpenedClassification>('chatCustomizationFileOpened', {
 			kind: classification.kind,
 			ecosystem: classification.ecosystem,
 			scope: getCustomizationFileScope(location, !!this.workspaceContextService.getWorkspaceFolder(location), userHome, this.uriIdentityService.extUri),
-			editorKind,
+			editorKind
 		});
 	}
 }

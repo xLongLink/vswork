@@ -14,8 +14,10 @@ export interface IChatViewTitleActionContext {
 }
 
 export function isChatViewTitleActionContext(obj: unknown): obj is IChatViewTitleActionContext {
-	return !!obj &&
-		URI.isUri((obj as IChatViewTitleActionContext).sessionResource)
-		&& ((obj as IChatViewTitleActionContext).inputUri === undefined || URI.isUri((obj as IChatViewTitleActionContext).inputUri))
-		&& (obj as IChatViewTitleActionContext).$mid === MarshalledId.ChatViewContext;
+	return (
+		!!obj &&
+		URI.isUri((obj as IChatViewTitleActionContext).sessionResource) &&
+		((obj as IChatViewTitleActionContext).inputUri === undefined || URI.isUri((obj as IChatViewTitleActionContext).inputUri)) &&
+		(obj as IChatViewTitleActionContext).$mid === MarshalledId.ChatViewContext
+	);
 }

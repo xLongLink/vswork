@@ -8,7 +8,13 @@ import { ConfigurationScope, Extensions, IConfigurationRegistry } from '../../..
 import { FileOperationError, FileOperationResult, IFileService } from '../../../../platform/files/common/files.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IProfileResource, IProfileResourceChildTreeItem, IProfileResourceInitializer, IProfileResourceTreeItem, IUserDataProfileService } from '../common/userDataProfile.js';
+import {
+	IProfileResource,
+	IProfileResourceChildTreeItem,
+	IProfileResourceInitializer,
+	IProfileResourceTreeItem,
+	IUserDataProfileService
+} from '../common/userDataProfile.js';
 import { updateIgnoredSettings } from '../../../../platform/userDataSync/common/settingsMerge.js';
 import { IUserDataSyncUtilService } from '../../../../platform/userDataSync/common/userDataSync.js';
 import { ITreeItemCheckboxState, TreeItemCollapsibleState } from '../../../common/views.js';
@@ -23,13 +29,11 @@ interface ISettingsContent {
 }
 
 export class SettingsResourceInitializer implements IProfileResourceInitializer {
-
 	constructor(
 		@IUserDataProfileService private readonly userDataProfileService: IUserDataProfileService,
 		@IFileService private readonly fileService: IFileService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	async initialize(content: string): Promise<void> {
 		const settingsContent: ISettingsContent = JSON.parse(content);
@@ -42,13 +46,11 @@ export class SettingsResourceInitializer implements IProfileResourceInitializer 
 }
 
 export class SettingsResource implements IProfileResource {
-
 	constructor(
 		@IFileService private readonly fileService: IFileService,
 		@IUserDataSyncUtilService private readonly userDataSyncUtilService: IUserDataSyncUtilService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	async getContent(profile: IUserDataProfile): Promise<string> {
 		const settingsContent = await this.getSettingsContent(profile);
@@ -81,7 +83,12 @@ export class SettingsResource implements IProfileResource {
 
 	private getIgnoredSettings(): string[] {
 		const allSettings = Registry.as<IConfigurationRegistry>(Extensions.Configuration).getConfigurationProperties();
-		const ignoredSettings = Object.keys(allSettings).filter(key => allSettings[key]?.scope === ConfigurationScope.MACHINE || allSettings[key]?.scope === ConfigurationScope.APPLICATION_MACHINE || allSettings[key]?.scope === ConfigurationScope.MACHINE_OVERRIDABLE);
+		const ignoredSettings = Object.keys(allSettings).filter(
+			key =>
+				allSettings[key]?.scope === ConfigurationScope.MACHINE ||
+				allSettings[key]?.scope === ConfigurationScope.APPLICATION_MACHINE ||
+				allSettings[key]?.scope === ConfigurationScope.MACHINE_OVERRIDABLE
+		);
 		return ignoredSettings;
 	}
 
@@ -98,14 +105,12 @@ export class SettingsResource implements IProfileResource {
 			}
 		}
 	}
-
 }
 
 export class SettingsResourceTreeItem implements IProfileResourceTreeItem {
-
 	readonly type = ProfileResourceType.Settings;
 	readonly handle = ProfileResourceType.Settings;
-	readonly label = { label: localize('settings', "Settings") };
+	readonly label = { label: localize('settings', 'Settings') };
 	readonly collapsibleState = TreeItemCollapsibleState.Expanded;
 	checkbox: ITreeItemCheckboxState | undefined;
 
@@ -113,23 +118,25 @@ export class SettingsResourceTreeItem implements IProfileResourceTreeItem {
 		private readonly profile: IUserDataProfile,
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService
-	) { }
+	) {}
 
 	async getChildren(): Promise<IProfileResourceChildTreeItem[]> {
-		return [{
-			handle: this.profile.settingsResource.toString(),
-			resourceUri: this.profile.settingsResource,
-			collapsibleState: TreeItemCollapsibleState.None,
-			parent: this,
-			accessibilityInformation: {
-				label: this.uriIdentityService.extUri.basename(this.profile.settingsResource)
-			},
-			command: {
-				id: API_OPEN_EDITOR_COMMAND_ID,
-				title: '',
-				arguments: [this.profile.settingsResource, undefined, undefined]
+		return [
+			{
+				handle: this.profile.settingsResource.toString(),
+				resourceUri: this.profile.settingsResource,
+				collapsibleState: TreeItemCollapsibleState.None,
+				parent: this,
+				accessibilityInformation: {
+					label: this.uriIdentityService.extUri.basename(this.profile.settingsResource)
+				},
+				command: {
+					id: API_OPEN_EDITOR_COMMAND_ID,
+					title: '',
+					arguments: [this.profile.settingsResource, undefined, undefined]
+				}
 			}
-		}];
+		];
 	}
 
 	async hasContent(): Promise<boolean> {
@@ -144,5 +151,4 @@ export class SettingsResourceTreeItem implements IProfileResourceTreeItem {
 	isFromDefaultProfile(): boolean {
 		return !this.profile.isDefault && !!this.profile.useDefaultFlags?.settings;
 	}
-
 }

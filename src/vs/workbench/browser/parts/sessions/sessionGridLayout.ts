@@ -4,7 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { $, getActiveElement, getWindow, isAncestor, isHTMLElement, runAtThisOrScheduleAtNextAnimationFrame } from '../../../../base/browser/dom.js';
-import { Direction, GridNode, IGridStyles, ISerializableView, ISerializedGrid, ISerializedNode, IView, IViewSize, SerializableGrid, Sizing, isGridBranchNode } from '../../../../base/browser/ui/grid/grid.js';
+import {
+	Direction,
+	GridNode,
+	IGridStyles,
+	ISerializableView,
+	ISerializedGrid,
+	ISerializedNode,
+	IView,
+	IViewSize,
+	SerializableGrid,
+	Sizing,
+	isGridBranchNode
+} from '../../../../base/browser/ui/grid/grid.js';
 import { Orientation } from '../../../../base/browser/ui/sash/sash.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { Disposable, IDisposable, MutableDisposable } from '../../../../base/common/lifecycle.js';
@@ -55,7 +67,7 @@ class SessionGridLeaf extends Disposable implements ISerializableView {
 	constructor(
 		public id: string,
 		public view: ISessionGridView,
-		private readonly requestLayout: (leaf: SessionGridLeaf) => void,
+		private readonly requestLayout: (leaf: SessionGridLeaf) => void
 	) {
 		super();
 		this.show(id, view);
@@ -65,21 +77,37 @@ class SessionGridLeaf extends Disposable implements ISerializableView {
 	show(id: string, view: ISessionGridView): void {
 		this.id = id;
 		this.view = view;
-		this.viewListener.value = view.onDidChange(size => this._onDidChange.fire(size && {
-			width: size.width + this.insets.left + this.insets.right,
-			height: size.height + this.insets.top + this.insets.bottom,
-		}));
+		this.viewListener.value = view.onDidChange(size =>
+			this._onDidChange.fire(
+				size && {
+					width: size.width + this.insets.left + this.insets.right,
+					height: size.height + this.insets.top + this.insets.bottom
+				}
+			)
+		);
 		this.element.appendChild(view.element);
 		this.appliedLayout = this.appliedVisible = undefined;
 		this.notifyConstraintsChanged();
 	}
 
-	get minimumWidth() { return this.view.minimumWidth + this.insets.left + this.insets.right; }
-	get maximumWidth() { return this.view.maximumWidth + this.insets.left + this.insets.right; }
-	get minimumHeight() { return this.view.minimumHeight + this.insets.top + this.insets.bottom; }
-	get maximumHeight() { return this.view.maximumHeight + this.insets.top + this.insets.bottom; }
-	get preferredWidth() { return this.view.preferredWidth === undefined ? undefined : this.view.preferredWidth + this.insets.left + this.insets.right; }
-	get preferredHeight() { return this.view.preferredHeight === undefined ? undefined : this.view.preferredHeight + this.insets.top + this.insets.bottom; }
+	get minimumWidth() {
+		return this.view.minimumWidth + this.insets.left + this.insets.right;
+	}
+	get maximumWidth() {
+		return this.view.maximumWidth + this.insets.left + this.insets.right;
+	}
+	get minimumHeight() {
+		return this.view.minimumHeight + this.insets.top + this.insets.bottom;
+	}
+	get maximumHeight() {
+		return this.view.maximumHeight + this.insets.top + this.insets.bottom;
+	}
+	get preferredWidth() {
+		return this.view.preferredWidth === undefined ? undefined : this.view.preferredWidth + this.insets.left + this.insets.right;
+	}
+	get preferredHeight() {
+		return this.view.preferredHeight === undefined ? undefined : this.view.preferredHeight + this.insets.top + this.insets.bottom;
+	}
 
 	setInsets(insets: IGridEdgeInsets): boolean {
 		if (this.insets.top === insets.top && this.insets.right === insets.right && this.insets.bottom === insets.bottom && this.insets.left === insets.left) {
@@ -135,14 +163,19 @@ class SessionGridLeaf extends Disposable implements ISerializableView {
 			width: Math.max(0, dimensions.width - insets.left - insets.right),
 			height: Math.max(0, dimensions.height - insets.top - insets.bottom),
 			top: dimensions.top + insets.top,
-			left: dimensions.left + insets.left,
+			left: dimensions.left + insets.left
 		};
 		const previous = this.appliedLayout;
 		const previousInsets = this.appliedInsets;
 		const geometryChanged = !(
-			previous?.width === layout.width && previous.height === layout.height && previous.top === layout.top && previous.left === layout.left
-			&& previousInsets?.top === insets.top && previousInsets.right === insets.right
-			&& previousInsets.bottom === insets.bottom && previousInsets.left === insets.left
+			previous?.width === layout.width &&
+			previous.height === layout.height &&
+			previous.top === layout.top &&
+			previous.left === layout.left &&
+			previousInsets?.top === insets.top &&
+			previousInsets.right === insets.right &&
+			previousInsets.bottom === insets.bottom &&
+			previousInsets.left === insets.left
 		);
 		if (!geometryChanged && this.appliedGap === gap) {
 			return;
@@ -175,7 +208,9 @@ class SessionGridLeaf extends Disposable implements ISerializableView {
 		}
 	}
 
-	toJSON(): object { return { id: this.id }; }
+	toJSON(): object {
+		return { id: this.id };
+	}
 }
 
 /** Sessions geometry only; the caller owns membership, bindings, and view lifetime. */
@@ -204,7 +239,10 @@ export class SessionGridLayout extends Disposable {
 	private readonly pendingLayouts = new Set<SessionGridLeaf>();
 	private readonly layoutFrame = this._register(new MutableDisposable<IDisposable>());
 
-	constructor(private readonly scheduleLayout: (callback: () => void) => IDisposable = callback => runAtThisOrScheduleAtNextAnimationFrame(getWindow(this.element), callback)) {
+	constructor(
+		private readonly scheduleLayout: (callback: () => void) => IDisposable = callback =>
+			runAtThisOrScheduleAtNextAnimationFrame(getWindow(this.element), callback)
+	) {
 		super();
 		this.element.appendChild(this.projectionHost);
 		this.projectionHost.style.display = 'none';
@@ -222,8 +260,10 @@ export class SessionGridLayout extends Disposable {
 			const retainedIds = new Set(retainedOrder);
 			const previousOrder = this.entryOrder.filter(id => retainedIds.has(id));
 			const retainedOrderChanged = retainedOrder.some((id, index) => id !== previousOrder[index]);
-			const reorder = orderChanged && !placementChanged && (retainedOrderChanged
-				|| entries.some(entry => !this.leaves.has(entry.id)) && entries.every(entry => !entry.placement));
+			const reorder =
+				orderChanged &&
+				!placementChanged &&
+				(retainedOrderChanged || (entries.some(entry => !this.leaves.has(entry.id)) && entries.every(entry => !entry.placement)));
 			const structureChanged = orderChanged || placementChanged;
 			this.entryOrder = entries.map(entry => entry.id);
 			if (structureChanged || (this.active !== active && this.maximized !== active)) {
@@ -285,12 +325,16 @@ export class SessionGridLayout extends Disposable {
 	}
 
 	private orderedLeaves(): SessionGridLeaf[] {
-		const collect = (node: GridNode<SessionGridLeaf>): SessionGridLeaf[] => isGridBranchNode(node) ? node.children.flatMap(collect) : [node.view];
+		const collect = (node: GridNode<SessionGridLeaf>): SessionGridLeaf[] => (isGridBranchNode(node) ? node.children.flatMap(collect) : [node.view]);
 		return this.grid.value ? collect(this.grid.value.getViews()) : [];
 	}
 
-	get order(): readonly string[] { return this.orderedLeaves().map(leaf => leaf.id); }
-	get maximized(): string | undefined { return this.maximizedId; }
+	get order(): readonly string[] {
+		return this.orderedLeaves().map(leaf => leaf.id);
+	}
+	get maximized(): string | undefined {
+		return this.maximizedId;
+	}
 
 	toggleMaximized(id: string): boolean | undefined {
 		const leaf = this.leaves.get(id);
@@ -323,8 +367,8 @@ export class SessionGridLayout extends Disposable {
 	}
 
 	placement(id: string): ISessionGridPlacement | undefined {
-		const edgeLeaf = (node: GridNode<SessionGridLeaf>, last: boolean): SessionGridLeaf => isGridBranchNode(node)
-			? edgeLeaf(last ? node.children[node.children.length - 1] : node.children[0], last) : node.view;
+		const edgeLeaf = (node: GridNode<SessionGridLeaf>, last: boolean): SessionGridLeaf =>
+			isGridBranchNode(node) ? edgeLeaf(last ? node.children[node.children.length - 1] : node.children[0], last) : node.view;
 		const find = (node: GridNode<SessionGridLeaf>, orientation: Orientation): ISessionGridPlacement | undefined => {
 			if (!isGridBranchNode(node)) {
 				return undefined;
@@ -335,9 +379,7 @@ export class SessionGridLayout extends Disposable {
 				const sibling = node.children[previous ? index - 1 : index + 1];
 				return {
 					reference: edgeLeaf(sibling, previous).id,
-					direction: orientation === Orientation.HORIZONTAL
-						? previous ? Direction.Right : Direction.Left
-						: previous ? Direction.Down : Direction.Up,
+					direction: orientation === Orientation.HORIZONTAL ? (previous ? Direction.Right : Direction.Left) : previous ? Direction.Down : Direction.Up
 				};
 			}
 			for (const child of node.children) {
@@ -383,15 +425,15 @@ export class SessionGridLayout extends Disposable {
 		const rows = Math.ceil(leaves.length / columns);
 		this.preserveFocus(() => {
 			this.setMaximized(undefined);
-			this.setGrid(SerializableGrid.from({
-				orientation: Orientation.VERTICAL,
-				groups: Array.from({ length: rows }, (_, row) => {
-					const items = leaves.slice(row * columns, (row + 1) * columns);
-					return items.length === 1
-						? { data: items[0], size: 1 }
-						: { groups: items.map(data => ({ data, size: 1 })), size: 1 };
+			this.setGrid(
+				SerializableGrid.from({
+					orientation: Orientation.VERTICAL,
+					groups: Array.from({ length: rows }, (_, row) => {
+						const items = leaves.slice(row * columns, (row + 1) * columns);
+						return items.length === 1 ? { data: items[0], size: 1 } : { groups: items.map(data => ({ data, size: 1 })), size: 1 };
+					})
 				})
-			}));
+			);
 		});
 	}
 
@@ -423,7 +465,7 @@ export class SessionGridLayout extends Disposable {
 			a.show(second, b.view);
 			b.show(first, view);
 			if (reordered) {
-				this.entryOrder = this.entryOrder.map(id => id === first ? second : id === second ? first : id);
+				this.entryOrder = this.entryOrder.map(id => (id === first ? second : id === second ? first : id));
 			}
 			this.layoutViews();
 		});
@@ -445,7 +487,7 @@ export class SessionGridLayout extends Disposable {
 	}
 
 	restore(state: ISerializedGrid): void {
-		const projected = projectSessionGrid(state, id => this.leaves.has(id) ? id : undefined);
+		const projected = projectSessionGrid(state, id => (this.leaves.has(id) ? id : undefined));
 		if (!projected) {
 			return;
 		}
@@ -466,9 +508,11 @@ export class SessionGridLayout extends Disposable {
 		unmaximize(projected.root);
 		this.preserveFocus(() => {
 			this.setMaximized(undefined);
-			this.setGrid(SerializableGrid.deserialize(projected, {
-				fromJSON: (data: { id: string }) => this.leaves.get(data.id)!
-			}));
+			this.setGrid(
+				SerializableGrid.deserialize(projected, {
+					fromJSON: (data: { id: string }) => this.leaves.get(data.id)!
+				})
+			);
 			// As when toggled, a pane maximizes only beside another.
 			this.setMaximized(this.orderedLeaves().length > 1 ? maximized : undefined);
 		});
@@ -493,7 +537,12 @@ export class SessionGridLayout extends Disposable {
 			const initialLayout = !this.dimensions;
 			if (!phone || initialLayout) {
 				// A phone-born grid gets a desktop reference size, never phone-sized sash allocations.
-				this.dimensions = { width: phone ? Math.max(1000, this.grid.value?.width ?? 0) : width, height: phone ? Math.max(800, this.grid.value?.height ?? 0) : height, top, left };
+				this.dimensions = {
+					width: phone ? Math.max(1000, this.grid.value?.width ?? 0) : width,
+					height: phone ? Math.max(800, this.grid.value?.height ?? 0) : height,
+					top,
+					left
+				};
 			}
 			this.layoutViews();
 		});
@@ -615,7 +664,7 @@ export class SessionGridLayout extends Disposable {
 	private applyStyles(): void {
 		this.grid.value?.style({
 			...this.styles,
-			separatorBorder: this.gap > 0 ? Color.transparent : this.styles.separatorBorder,
+			separatorBorder: this.gap > 0 ? Color.transparent : this.styles.separatorBorder
 		});
 	}
 
@@ -631,7 +680,12 @@ export class SessionGridLayout extends Disposable {
 				this.flushLayouts();
 				this._maximizedPane.set(this.maximizedId, undefined);
 			}
-			if (owned && focused.isConnected && (this.projectedId === undefined || isAncestor(focused, this.projectionHost)) && getActiveElement() !== focused) {
+			if (
+				owned &&
+				focused.isConnected &&
+				(this.projectedId === undefined || isAncestor(focused, this.projectionHost)) &&
+				getActiveElement() !== focused
+			) {
 				focused.focus();
 			}
 		} finally {

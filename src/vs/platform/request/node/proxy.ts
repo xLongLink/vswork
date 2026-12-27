@@ -41,7 +41,7 @@ export async function getProxyAgent(rawRequestURL: string, env: typeof process.e
 		host: proxyEndpoint.hostname || '',
 		port: (proxyEndpoint.port ? +proxyEndpoint.port : 0) || (proxyEndpoint.protocol === 'https' ? 443 : 80),
 		auth: proxyEndpoint.auth,
-		rejectUnauthorized: isBoolean(options.strictSSL) ? options.strictSSL : true,
+		rejectUnauthorized: isBoolean(options.strictSSL) ? options.strictSSL : true
 	};
 
 	if (requestURL.protocol === 'http:') {

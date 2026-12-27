@@ -27,23 +27,26 @@ suite('Browser Navigation Focus', () => {
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IPreferencesService, upcastPartial<IPreferencesService>({}));
 		const editor = upcastPartial<BrowserEditor>({
-			onDidChangeModel: Event.None,
+			onDidChangeModel: Event.None
 		});
 		const feature = store.add(instantiationService.createInstance(BrowserNavigationFeatures, editor));
 		const openUrlPicker = stub(feature, 'openUrlPicker');
 		const pane = createStubInstance(BrowserEditor);
 		pane.getContribution.returns(feature);
 		instantiationService.stub(IEditorService, 'openEditor', async () => pane);
-		instantiationService.stub(IBrowserViewWorkbenchService, upcastPartial<IBrowserViewWorkbenchService>({
-			getPreferredGroup: async () => undefined,
-		}));
+		instantiationService.stub(
+			IBrowserViewWorkbenchService,
+			upcastPartial<IBrowserViewWorkbenchService>({
+				getPreferredGroup: async () => undefined
+			})
+		);
 
 		const results = [];
 		for (const [command, url] of [
 			[BrowserViewCommandId.NewTab, undefined],
 			[BrowserViewCommandId.Open, undefined],
 			[BrowserViewCommandId.Open, 'https://example.com'],
-			[BrowserViewCommandId.Open, 'about:blank'],
+			[BrowserViewCommandId.Open, 'about:blank']
 		] as const) {
 			openUrlPicker.resetHistory();
 			await instantiationService.invokeFunction(CommandsRegistry.getCommand(command)!.handler, url);

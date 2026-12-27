@@ -34,7 +34,6 @@ const noDisclosures: ReadonlySet<number> = new Set();
  * action away. A block that does not validate shows its source and the reason instead.
  */
 export class ChatNativeComponentsPart extends Disposable implements IChatNativeComponentsPart {
-
 	readonly element = dom.$('.chat-native-components');
 
 	private readonly source: IDisposableReference<CodeBlockPart>;
@@ -51,7 +50,7 @@ export class ChatNativeComponentsPart extends Disposable implements IChatNativeC
 		editorPool: EditorPool,
 		private readonly onDidChangeHeight: () => void,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
-		@IChatOutputPartStateCache private readonly stateCache: IChatOutputPartStateCache,
+		@IChatOutputPartStateCache private readonly stateCache: IChatOutputPartStateCache
 	) {
 		super();
 		// Find searches the source, as it does for any code block, and reveals it on a match.
@@ -59,18 +58,30 @@ export class ChatNativeComponentsPart extends Disposable implements IChatNativeC
 		this.stateKey = `nativeComponents/${data.chatSessionResource.toString()}/${data.element.id}/${data.codeBlockIndex}`;
 		this.source = this._register(editorPool.get(CodeBlockPart.poolKey(data.element.id, data.codeBlockIndex)));
 		this.source.object.render({ ...data, languageId: 'xml' }, context.currentWidth.get());
-		this.sourceAction = this._register(new Action('chat.nativeComponents.source', localize('chat.nativeComponents.source', "Show Source"), undefined, true, async () => {
-			this.showSource(!this.sourceAction.checked);
-			this.focus();
-		}));
+		this.sourceAction = this._register(
+			new Action('chat.nativeComponents.source', localize('chat.nativeComponents.source', 'Show Source'), undefined, true, async () => {
+				this.showSource(!this.sourceAction.checked);
+				this.focus();
+			})
+		);
 
 		const result = parseNativeComponents(data.text, fenceInfo);
 		if (result.error) {
 			this.disclosures = [];
 			this.sourceAction.enabled = false;
-			dom.append(this.element, dom.$('.chat-native-components-notice')).textContent = result.error.line === undefined
-				? localize('chat.nativeComponents.invalid', "This block could not be shown as a visual, so its source is shown instead. {0}", result.error.message)
-				: localize('chat.nativeComponents.invalidLine', "This block could not be shown as a visual, so its source is shown instead. Line {0}: {1}", result.error.line, result.error.message);
+			dom.append(this.element, dom.$('.chat-native-components-notice')).textContent =
+				result.error.line === undefined
+					? localize(
+							'chat.nativeComponents.invalid',
+							'This block could not be shown as a visual, so its source is shown instead. {0}',
+							result.error.message
+						)
+					: localize(
+							'chat.nativeComponents.invalidLine',
+							'This block could not be shown as a visual, so its source is shown instead. Line {0}: {1}',
+							result.error.line,
+							result.error.message
+						);
 		} else {
 			const visual = renderNativeComponents(result.document);
 			this.disclosures = visual.disclosures;
@@ -128,42 +139,60 @@ export class ChatNativeComponentsPart extends Disposable implements IChatNativeC
 	private registerVisualListeners(): void {
 		this.element.tabIndex = 0;
 		this.element.setAttribute('role', 'group');
-		this.element.setAttribute('aria-label', localize('chat.nativeComponents.label', "Visual for code block {0}", this.data.codeBlockIndex + 1));
-		this._register(dom.addDisposableListener(this.element, dom.EventType.CONTEXT_MENU, event => {
-			event.preventDefault();
-			event.stopPropagation();
-			this.showContextMenu(new StandardMouseEvent(dom.getWindow(this.element), event));
-		}, true));
-		this._register(dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.equals(KeyMod.Shift | KeyCode.F10) || keyboardEvent.equals(KeyCode.ContextMenu)) {
-				keyboardEvent.preventDefault();
-				keyboardEvent.stopPropagation();
-				this.showContextMenu();
-			}
-		}, true));
+		this.element.setAttribute('aria-label', localize('chat.nativeComponents.label', 'Visual for code block {0}', this.data.codeBlockIndex + 1));
+		this._register(
+			dom.addDisposableListener(
+				this.element,
+				dom.EventType.CONTEXT_MENU,
+				event => {
+					event.preventDefault();
+					event.stopPropagation();
+					this.showContextMenu(new StandardMouseEvent(dom.getWindow(this.element), event));
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				this.element,
+				dom.EventType.KEY_DOWN,
+				event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyMod.Shift | KeyCode.F10) || keyboardEvent.equals(KeyCode.ContextMenu)) {
+						keyboardEvent.preventDefault();
+						keyboardEvent.stopPropagation();
+						this.showContextMenu();
+					}
+				},
+				true
+			)
+		);
 		this.disclosures.forEach((details, index) => {
 			// Chat binds Enter to Edit Request wherever no text input has focus, which takes the key before
 			// the browser toggles a native disclosure. The summary therefore handles Enter itself, like a
 			// button. Nothing is bound to Space inside a response, so the browser toggles it on Space.
-			this._register(dom.addDisposableListener(details, dom.EventType.KEY_DOWN, event => {
-				if (event.target === details.firstElementChild && new StandardKeyboardEvent(event).equals(KeyCode.Enter)) {
-					dom.EventHelper.stop(event, true);
-					details.open = !details.open;
-				}
-			}));
-			this._register(dom.addDisposableListener(details, 'toggle', () => {
-				if (details.open !== this.readViewState().expanded.has(index)) {
-					this.writeViewState((_state, expanded) => {
-						if (details.open) {
-							expanded.add(index);
-						} else {
-							expanded.delete(index);
-						}
-					});
-					this.onDidChangeHeight();
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(details, dom.EventType.KEY_DOWN, event => {
+					if (event.target === details.firstElementChild && new StandardKeyboardEvent(event).equals(KeyCode.Enter)) {
+						dom.EventHelper.stop(event, true);
+						details.open = !details.open;
+					}
+				})
+			);
+			this._register(
+				dom.addDisposableListener(details, 'toggle', () => {
+					if (details.open !== this.readViewState().expanded.has(index)) {
+						this.writeViewState((_state, expanded) => {
+							if (details.open) {
+								expanded.add(index);
+							} else {
+								expanded.delete(index);
+							}
+						});
+						this.onDidChangeHeight();
+					}
+				})
+			);
 		});
 	}
 
@@ -180,12 +209,14 @@ export class ChatNativeComponentsPart extends Disposable implements IChatNativeC
 				if (cancelled) {
 					this.focus();
 				}
-			},
+			}
 		});
 	}
 
 	private showSource(show: boolean): void {
-		this.writeViewState(state => { state.showingSource = show; });
+		this.writeViewState(state => {
+			state.showingSource = show;
+		});
 		this.applyViewState();
 		if (show) {
 			this.source.object.onDidRemount();
@@ -214,7 +245,7 @@ export class ChatNativeComponentsPart extends Disposable implements IChatNativeC
 		const expanded = state && expandedDisclosures.get(state);
 		return {
 			showingSource: !!state?.showingSource,
-			expanded: expanded?.source === this.data.text ? expanded.indexes : noDisclosures,
+			expanded: expanded?.source === this.data.text ? expanded.indexes : noDisclosures
 		};
 	}
 
@@ -233,9 +264,10 @@ export class ChatNativeComponentsPart extends Disposable implements IChatNativeC
 
 /** Renders native components blocks. Contributed by the entries whose chat surfaces show them. */
 export const chatNativeComponentsRenderer: IChatNativeComponentsRenderer = {
-	createPart: (instantiationService, data, fenceInfo, context, editorPool, onDidChangeHeight) => instantiationService.createInstance(ChatNativeComponentsPart, data, fenceInfo, context, editorPool, onDidChangeHeight),
+	createPart: (instantiationService, data, fenceInfo, context, editorPool, onDidChangeHeight) =>
+		instantiationService.createInstance(ChatNativeComponentsPart, data, fenceInfo, context, editorPool, onDidChangeHeight),
 	describe: (source, fenceInfo) => {
 		const { document } = parseNativeComponents(source, fenceInfo);
 		return document && describeNativeComponents(document);
-	},
+	}
 };

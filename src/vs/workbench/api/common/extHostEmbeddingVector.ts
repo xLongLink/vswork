@@ -14,9 +14,7 @@ export class ExtHostAiEmbeddingVector implements ExtHostAiEmbeddingVectorShape {
 
 	private readonly _proxy: MainThreadAiEmbeddingVectorShape;
 
-	constructor(
-		mainContext: IMainContext
-	) {
+	constructor(mainContext: IMainContext) {
 		this._proxy = mainContext.getProxy(MainContext.MainThreadAiEmbeddingVector);
 	}
 

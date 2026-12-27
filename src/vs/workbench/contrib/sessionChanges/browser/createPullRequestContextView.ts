@@ -42,7 +42,10 @@ function isSameFormContext(a: ICreatePullRequestFormContext, b: ICreatePullReque
 	return a.chat === b.chat && a.branchName === b.branchName && a.baseBranchName === b.baseBranchName;
 }
 
-export interface ICreatePullRequestContextViewOptions extends Pick<ICreatePullRequestWidgetOptions, 'chat' | 'branchName' | 'baseBranchName' | 'artifactIntegrations' | 'initialDraft' | 'sendToChat'> {
+export interface ICreatePullRequestContextViewOptions extends Pick<
+	ICreatePullRequestWidgetOptions,
+	'chat' | 'branchName' | 'baseBranchName' | 'artifactIntegrations' | 'initialDraft' | 'sendToChat'
+> {
 	readonly onHide?: () => void;
 	readonly onRestoreFocus?: () => void;
 	/**
@@ -63,7 +66,10 @@ export interface ICreatePullRequestContextViewOptions extends Pick<ICreatePullRe
  * title bar's buttons: a form whose button is rendered again opens again from the button that replaced it.
  */
 export class CreatePullRequestFormOpeners {
-	private readonly openers = new WeakMap<ISessionPullRequestCreation, { readonly container: HTMLElement; readonly open: (snapshot: ICreatePullRequestFormSnapshot) => void }[]>();
+	private readonly openers = new WeakMap<
+		ISessionPullRequestCreation,
+		{ readonly container: HTMLElement; readonly open: (snapshot: ICreatePullRequestFormSnapshot) => void }[]
+	>();
 
 	/** Registers how the button rendered in `container` opens the form for `creation`. */
 	register(creation: ISessionPullRequestCreation, container: HTMLElement, open: (snapshot: ICreatePullRequestFormSnapshot) => void): IDisposable {
@@ -112,7 +118,7 @@ export class CreatePullRequestContextView extends Disposable {
 		@IHoverService private readonly hoverService: IHoverService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IStorageService storageService: IStorageService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 		// Keep the form alive when Accessibility Help uses the shared context view.
@@ -120,7 +126,12 @@ export class CreatePullRequestContextView extends Disposable {
 		this.preferences = new CreatePullRequestPreferences(storageService, logService);
 	}
 
-	show(anchor: HTMLElement, creation: ISessionPullRequestCreation, options?: ICreatePullRequestContextViewOptions, onCreated?: (options: ISessionPullRequestOptions) => void): void {
+	show(
+		anchor: HTMLElement,
+		creation: ISessionPullRequestCreation,
+		options?: ICreatePullRequestContextViewOptions,
+		onCreated?: (options: ISessionPullRequestOptions) => void
+	): void {
 		const context = getFormContext(options);
 		if (options?.restore && !isSameFormContext(options.restore, context)) {
 			// The chat or branch changed since the content was written, so it is neither offered nor opened unasked.
@@ -146,52 +157,58 @@ export class CreatePullRequestContextView extends Disposable {
 			layer: -1,
 			render: container => {
 				const store = new DisposableStore();
-				widget = store.add(new CreatePullRequestWidget({
-					...options,
-					creation,
-					initialContent,
-					preferences: this.preferences.read(),
-					onDidChangePreferences: change => this.preferences.update(change),
-					onCancel: () => {
-						preserveContent = false;
-						this.close();
-					},
-					onDismiss: () => this.close(),
-					onWillCreate: () => {
-						submittedContent = widget.getFormContent();
-						this.savedContent.set(creation, { ...context, content: submittedContent });
-						this.close();
-					},
-					onCreated: (options, message) => {
-						preserveContent = false;
-						if (submittedContent && this.savedContent.get(creation)?.content === submittedContent) {
-							this.savedContent.delete(creation);
-						}
-						if (message) {
-							this.notificationService.info(message);
-						}
-						onCreated?.(options);
-						if (active) {
-							this.close();
-						}
-					},
-					onDetachedError: error => {
-						const submitted = submittedContent;
-						this.reportDetachedError(error, submitted ? () => reopen(submitted) : undefined);
-					},
-					onDetachedSignIn: () => {
-						if (contentToReopen) {
-							reopen(contentToReopen);
-						}
-					},
-					onDidSendToChat: () => {
-						preserveContent = false;
-						if (active) {
-							this.close();
-						}
-					},
-					onLayout: () => this.formContextView.layout(),
-				}, this.hoverService, this.contextMenuService));
+				widget = store.add(
+					new CreatePullRequestWidget(
+						{
+							...options,
+							creation,
+							initialContent,
+							preferences: this.preferences.read(),
+							onDidChangePreferences: change => this.preferences.update(change),
+							onCancel: () => {
+								preserveContent = false;
+								this.close();
+							},
+							onDismiss: () => this.close(),
+							onWillCreate: () => {
+								submittedContent = widget.getFormContent();
+								this.savedContent.set(creation, { ...context, content: submittedContent });
+								this.close();
+							},
+							onCreated: (options, message) => {
+								preserveContent = false;
+								if (submittedContent && this.savedContent.get(creation)?.content === submittedContent) {
+									this.savedContent.delete(creation);
+								}
+								if (message) {
+									this.notificationService.info(message);
+								}
+								onCreated?.(options);
+								if (active) {
+									this.close();
+								}
+							},
+							onDetachedError: error => {
+								const submitted = submittedContent;
+								this.reportDetachedError(error, submitted ? () => reopen(submitted) : undefined);
+							},
+							onDetachedSignIn: () => {
+								if (contentToReopen) {
+									reopen(contentToReopen);
+								}
+							},
+							onDidSendToChat: () => {
+								preserveContent = false;
+								if (active) {
+									this.close();
+								}
+							},
+							onLayout: () => this.formContextView.layout()
+						},
+						this.hoverService,
+						this.contextMenuService
+					)
+				);
 				container.appendChild(widget.domNode);
 				store.add(toDisposable(() => widget.domNode.remove()));
 				const contextKeyService = store.add(this.contextKeyService.createScoped(widget.domNode));
@@ -206,7 +223,13 @@ export class CreatePullRequestContextView extends Disposable {
 					return;
 				}
 				const path = event.browserEvent.composedPath();
-				if (!widget.isSubmitting && !widget.isSigningIn && !path.includes(widget.domNode) && !path.includes(anchor) && !path.includes(this.contextViewService.getContextViewElement())) {
+				if (
+					!widget.isSubmitting &&
+					!widget.isSigningIn &&
+					!path.includes(widget.domNode) &&
+					!path.includes(anchor) &&
+					!path.includes(this.contextViewService.getContextViewElement())
+				) {
 					restoreFocus = false;
 					this.close();
 				}
@@ -230,7 +253,7 @@ export class CreatePullRequestContextView extends Disposable {
 					}
 				}
 				options?.onHide?.();
-			},
+			}
 		});
 		this.view.value = toDisposable(() => view.close());
 	}
@@ -253,13 +276,19 @@ export class CreatePullRequestContextView extends Disposable {
 			this.notificationService.error(error);
 			return;
 		}
-		this.notificationService.prompt(Severity.Error, error.message, [{
-			label: localize('createPR.signIn', "Sign In"),
-			run: () => error.signIn().then(() => reopenSubmitted?.(), signInError => {
-				if (!isCancellationError(signInError)) {
-					this.notificationService.error(signInError);
-				}
-			}),
-		}]);
+		this.notificationService.prompt(Severity.Error, error.message, [
+			{
+				label: localize('createPR.signIn', 'Sign In'),
+				run: () =>
+					error.signIn().then(
+						() => reopenSubmitted?.(),
+						signInError => {
+							if (!isCancellationError(signInError)) {
+								this.notificationService.error(signInError);
+							}
+						}
+					)
+			}
+		]);
 	}
 }

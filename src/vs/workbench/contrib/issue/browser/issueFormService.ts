@@ -85,13 +85,15 @@ export function extractIssueData(issueBody: string): ExtractedIssueData | undefi
 
 	bodyParts.push(issueBody.slice(bodyStart));
 	return {
-		body: bodyParts.join('\n\n').replace(/\n{3,}/g, '\n\n').trimEnd(),
-		fileContent: `# ${localize('issueData', "Issue Data")}\n\n${detailsBlocks.join('\n\n')}\n`,
+		body: bodyParts
+			.join('\n\n')
+			.replace(/\n{3,}/g, '\n\n')
+			.trimEnd(),
+		fileContent: `# ${localize('issueData', 'Issue Data')}\n\n${detailsBlocks.join('\n\n')}\n`
 	};
 }
 
 export class IssueFormService extends Disposable implements IIssueFormService {
-
 	readonly _serviceBrand: undefined;
 
 	protected currentData: IssueReporterData | undefined;
@@ -120,7 +122,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 		@IGitHubUploadService protected readonly githubUploadService: IGitHubUploadService,
 		@IEditorService protected readonly editorService: IEditorService,
 		@IClipboardService protected readonly clipboardService: IClipboardService,
-		@IWorkbenchGitHubService private readonly gitHubService: IWorkbenchGitHubService,
+		@IWorkbenchGitHubService private readonly gitHubService: IWorkbenchGitHubService
 	) {
 		super();
 	}
@@ -133,7 +135,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 			const client = lifetime.add(await this.gitHubService.acquireAnonymousApiClient(cancellationToken));
 			const page = await client.search.issues(`repo:${repo} ${title}`, cancellationToken, {
 				caller: 'github.query',
-				deadline: Date.now() + 10_000,
+				deadline: Date.now() + 10_000
 			});
 			return page.items;
 		} catch (error) {
@@ -146,7 +148,13 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 		}
 	}
 
-	async createGitHubIssue(providerId: string, session: AuthenticationSession, repository: RepositoryRef, request: CreateIssueRequest, cancellationToken: CancellationToken): Promise<string> {
+	async createGitHubIssue(
+		providerId: string,
+		session: AuthenticationSession,
+		repository: RepositoryRef,
+		request: CreateIssueRequest,
+		cancellationToken: CancellationToken
+	): Promise<string> {
 		const lifetime = new DisposableStore();
 		try {
 			cancellationToken = CancellationToken.any([cancellationToken, this._disposeToken], lifetime);
@@ -175,7 +183,13 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 		return this.openAuxIssueReporterLegacy(data);
 	}
 
-	async submitIssue(host: IIssueSubmissionHost, data: IssueReporterData, title: string, body: string, cancellationToken: CancellationToken = this._disposeToken): Promise<boolean> {
+	async submitIssue(
+		host: IIssueSubmissionHost,
+		data: IssueReporterData,
+		title: string,
+		body: string,
+		cancellationToken: CancellationToken = this._disposeToken
+	): Promise<boolean> {
 		const lifetime = new DisposableStore();
 		try {
 			cancellationToken = CancellationToken.any([cancellationToken, this._disposeToken], lifetime);
@@ -185,7 +199,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 			const issueTarget = resolveIssueReporterTarget(data, product);
 			if (!issueTarget?.url) {
 				this.logService.error('[IssueFormService] Invalid issue reporting destination.');
-				await this.dialogService.error(localize('invalidIssueDestination', "The selected issue destination is invalid. No issue data was sent."));
+				await this.dialogService.error(localize('invalidIssueDestination', 'The selected issue destination is invalid. No issue data was sent.'));
 				CancellationToken.throwIfCanceled(cancellationToken);
 				return false;
 			}
@@ -212,7 +226,12 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 					data.githubAccessToken = '';
 					this.logService.error('[IssueFormService] GitHub session lookup failed:', error);
 					if (hasAttachments) {
-						host.setAttachmentUploadError(localize('issueReporter.authenticationFailed', "Could not access your GitHub session. Try signing in again, or remove the attachments and add them on GitHub."));
+						host.setAttachmentUploadError(
+							localize(
+								'issueReporter.authenticationFailed',
+								'Could not access your GitHub session. Try signing in again, or remove the attachments and add them on GitHub.'
+							)
+						);
 						return false;
 					}
 				} finally {
@@ -234,7 +253,12 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 
 			let mediaMarkdown = '';
 			if (hasAttachments && (!githubAccessToken || !gitHubDetails)) {
-				host.setAttachmentUploadError(localize('issueReporter.attachmentsNeedAuthentication', "Attachments could not be uploaded. Sign in to GitHub, or remove the attachments and add them on GitHub."));
+				host.setAttachmentUploadError(
+					localize(
+						'issueReporter.attachmentsNeedAuthentication',
+						'Attachments could not be uploaded. Sign in to GitHub, or remove the attachments and add them on GitHub.'
+					)
+				);
 				return false;
 			}
 
@@ -257,10 +281,10 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 								screenshotNumber++;
 							}
 							const { dataUrl, name, format } = getIssueReporterScreenshotFile(attachment.screenshot, screenshotNumber);
-							attachmentName = attachment.screenshot.name ? name : localize('screenshotAttachment', "Screenshot {0}", screenshotNumber);
+							attachmentName = attachment.screenshot.name ? name : localize('screenshotAttachment', 'Screenshot {0}', screenshotNumber);
 							const bytes = this.dataUrlToBytes(dataUrl);
 							if (!bytes || format.kind !== 'image') {
-								throw new Error(localize('invalidScreenshotAttachment', "The screenshot could not be read."));
+								throw new Error(localize('invalidScreenshotAttachment', 'The screenshot could not be read.'));
 							}
 							filesToProcess.push({ attachment, key: `screenshot:${name}:${hash(dataUrl)}`, name, bytes, contentType: format.mimeType });
 						} else {
@@ -272,7 +296,13 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 							CancellationToken.throwIfCanceled(cancellationToken);
 							// GitHub's upload policy accepts bare MIME types, not recorder codec parameters.
 							const contentType = file.mimeType.split(';', 1)[0].trim().toLowerCase();
-							filesToProcess.push({ attachment, key: `file:${file.filePath}:${contentHash}`, name: file.name, bytes: fileContent.value.buffer, contentType });
+							filesToProcess.push({
+								attachment,
+								key: `file:${file.filePath}:${contentHash}`,
+								name: file.name,
+								bytes: fileContent.value.buffer,
+								contentType
+							});
 						}
 					}
 
@@ -295,9 +325,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 							}
 							host.setAttachmentUploadState(file.attachment, { destination: issueTarget.url, state: 'uploading' });
 							CancellationToken.throwIfCanceled(cancellationToken);
-							const [result] = await this.githubUploadService.uploadViaMobileApi(
-								githubAccessToken, resolvedRepoId, [file]
-							);
+							const [result] = await this.githubUploadService.uploadViaMobileApi(githubAccessToken, resolvedRepoId, [file]);
 							CancellationToken.throwIfCanceled(cancellationToken);
 							if (!result) {
 								throw new Error(`Upload returned no result for ${file.name}.`);
@@ -307,7 +335,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 							host.setAttachmentUploadState(file.attachment, { destination: issueTarget.url, state: 'done' });
 						}
 
-						mediaMarkdown = `\n\n### ${localize('issueReporter.attachmentsHeading', "Attachments")}\n\n`;
+						mediaMarkdown = `\n\n### ${localize('issueReporter.attachmentsHeading', 'Attachments')}\n\n`;
 						for (let i = 0; i < uploadResults.length; i++) {
 							const file = filesToProcess[i];
 							const url = URI.parse(uploadResults[i].assetUrl).toString().replace(/\(/g, '%28').replace(/\)/g, '%29');
@@ -323,9 +351,19 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 						throw err;
 					}
 					this.logService.error('[IssueFormService] Upload failed:', err);
-					host.setAttachmentUploadError(attachmentName
-						? localize('issueReporter.attachmentUploadFailed', "Could not upload {0}. Try again, or remove this file and attach it on GitHub.", attachmentName)
-						: localize('issueReporter.attachmentsUploadFailed', "Could not upload attachments. Try again, or remove them and attach them on GitHub."), toErrorMessage(err));
+					host.setAttachmentUploadError(
+						attachmentName
+							? localize(
+									'issueReporter.attachmentUploadFailed',
+									'Could not upload {0}. Try again, or remove this file and attach it on GitHub.',
+									attachmentName
+								)
+							: localize(
+									'issueReporter.attachmentsUploadFailed',
+									'Could not upload attachments. Try again, or remove them and attach them on GitHub.'
+								),
+						toErrorMessage(err)
+					);
 					return false;
 				} finally {
 					host.setUploading(false);
@@ -340,7 +378,16 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 			let url = this.createIssuePreviewUrl(baseUrl, previewBody, gitHubDetails, data.issueSource);
 
 			if (url.length > MAX_URL_LENGTH && githubAccessToken && gitHubDetails) {
-				const shortenedBody = await this.tryCreateBodyWithIssueDataAttachment(host, issueBody, baseUrl, gitHubDetails, data.issueSource, githubAccessToken, resolveRepoId, cancellationToken);
+				const shortenedBody = await this.tryCreateBodyWithIssueDataAttachment(
+					host,
+					issueBody,
+					baseUrl,
+					gitHubDetails,
+					data.issueSource,
+					githubAccessToken,
+					resolveRepoId,
+					cancellationToken
+				);
 				CancellationToken.throwIfCanceled(cancellationToken);
 				if (shortenedBody) {
 					previewBody = shortenedBody;
@@ -366,7 +413,12 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 					this.logService.error('Writing issue data to clipboard failed', error);
 					return false;
 				}
-				url = this.createIssuePreviewUrl(baseUrl, localize('pasteData', "We have written the needed data into your clipboard because it was too large to send. Please paste."), gitHubDetails, data.issueSource);
+				url = this.createIssuePreviewUrl(
+					baseUrl,
+					localize('pasteData', 'We have written the needed data into your clipboard because it was too large to send. Please paste.'),
+					gitHubDetails,
+					data.issueSource
+				);
 			}
 
 			// Skip the trusted-domains prompt for github.com URLs the issue reporter
@@ -396,7 +448,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 		issueSource: IssueSource | undefined,
 		githubAccessToken: string,
 		resolveRepoId: () => Promise<string | undefined>,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<string | undefined> {
 		CancellationToken.throwIfCanceled(cancellationToken);
 		const extracted = extractIssueData(issueBody);
@@ -429,7 +481,12 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 		}
 	}
 
-	private async uploadIssueDataFile(githubAccessToken: string, repoId: string, fileContent: string, cancellationToken: CancellationToken): Promise<import('./githubUploadService.js').IGitHubUploadResult> {
+	private async uploadIssueDataFile(
+		githubAccessToken: string,
+		repoId: string,
+		fileContent: string,
+		cancellationToken: CancellationToken
+	): Promise<import('./githubUploadService.js').IGitHubUploadResult> {
 		CancellationToken.throwIfCanceled(cancellationToken);
 		const key = `${repoId}:${ISSUE_DATA_ATTACHMENT_NAME}:${hash(fileContent)}`;
 		const cached = this.uploadCache.get(key);
@@ -441,7 +498,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 			key,
 			name: ISSUE_DATA_ATTACHMENT_NAME,
 			bytes: new TextEncoder().encode(fileContent),
-			contentType: 'text/plain',
+			contentType: 'text/plain'
 		};
 		const [result] = await this.githubUploadService.uploadViaMobileApi(githubAccessToken, repoId, [file]);
 		CancellationToken.throwIfCanceled(cancellationToken);
@@ -453,7 +510,7 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 	}
 
 	private createBodyWithIssueDataLink(body: string, issueDataUrl: string): string {
-		const attachmentMarkdown = `\n\n### ${localize('additionalIssueData', "Additional Issue Data")}\n\n[${ISSUE_DATA_ATTACHMENT_NAME}](${issueDataUrl})`;
+		const attachmentMarkdown = `\n\n### ${localize('additionalIssueData', 'Additional Issue Data')}\n\n[${ISSUE_DATA_ATTACHMENT_NAME}](${issueDataUrl})`;
 		const markerIndex = body.indexOf(GENERATED_BY_ISSUE_REPORTER_MARKER);
 		if (markerIndex === -1) {
 			return `${body.trimEnd()}${attachmentMarkdown}\n`;
@@ -462,13 +519,21 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 		return `${body.slice(0, markerIndex).trimEnd()}${attachmentMarkdown}\n\n${body.slice(markerIndex).trimStart()}`;
 	}
 
-	private createIssuePreviewUrl(baseUrl: string, body: string, gitHubDetails: { owner: string; repositoryName: string } | undefined, issueSource: IssueSource | undefined): string {
+	private createIssuePreviewUrl(
+		baseUrl: string,
+		body: string,
+		gitHubDetails: { owner: string; repositoryName: string } | undefined,
+		issueSource: IssueSource | undefined
+	): string {
 		const url = new URL(baseUrl);
 		url.searchParams.set('body', body);
 		const owner = gitHubDetails?.owner.toLowerCase();
 		const repositoryName = gitHubDetails?.repositoryName.toLowerCase();
-		const needsTemplate = isPublicVSCodeIssueUrl(baseUrl)
-			|| (owner === 'microsoft' && repositoryName === 'vscode-internalbacklog' && (issueSource === IssueSource.VSCode || issueSource === IssueSource.AgentsWindow));
+		const needsTemplate =
+			isPublicVSCodeIssueUrl(baseUrl) ||
+			(owner === 'microsoft' &&
+				repositoryName === 'vscode-internalbacklog' &&
+				(issueSource === IssueSource.VSCode || issueSource === IssueSource.AgentsWindow));
 		if (needsTemplate && !url.searchParams.has('template')) {
 			url.searchParams.set('template', 'bug_report.md');
 		}
@@ -492,13 +557,21 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 		const disposables = await this.openAuxIssueReporter(data);
 
 		if (this.issueReporterWindow) {
-			const issueReporter = disposables.add(this.instantiationService.createInstance(IssueWebReporter, false, data, { type: this.type, arch: this.arch, release: this.release }, product, this.issueReporterWindow));
+			const issueReporter = disposables.add(
+				this.instantiationService.createInstance(
+					IssueWebReporter,
+					false,
+					data,
+					{ type: this.type, arch: this.arch, release: this.release },
+					product,
+					this.issueReporterWindow
+				)
+			);
 			issueReporter.render();
 		}
 	}
 
 	async openAuxIssueReporter(data: IssueReporterData, bounds?: IRectangle): Promise<DisposableStore> {
-
 		let issueReporterBounds: Partial<IRectangle> = { width: 700, height: 800 };
 
 		// Center Issue Reporter Window based on bounds from native host service.
@@ -513,7 +586,14 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 		const disposables = new DisposableStore();
 
 		// Auxiliary Window
-		const auxiliaryWindow = disposables.add(await this.auxiliaryWindowService.open({ mode: AuxiliaryWindowMode.Normal, bounds: issueReporterBounds, nativeTitlebar: true, disableFullscreen: true }));
+		const auxiliaryWindow = disposables.add(
+			await this.auxiliaryWindowService.open({
+				mode: AuxiliaryWindowMode.Normal,
+				bounds: issueReporterBounds,
+				nativeTitlebar: true,
+				disableFullscreen: true
+			})
+		);
 
 		const platformClass = isWindows ? 'windows' : isLinux ? 'linux' : 'mac';
 
@@ -540,20 +620,10 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 			safeSetInnerHtml(div, BaseHtml(), {
 				// Also allow input elements
 				allowedTags: {
-					augment: [
-						'input',
-						'select',
-						'checkbox',
-						'textarea',
-					]
+					augment: ['input', 'select', 'checkbox', 'textarea']
 				},
 				allowedAttributes: {
-					augment: [
-						'id',
-						'class',
-						'style',
-						'textarea',
-					]
+					augment: ['id', 'class', 'style', 'textarea']
 				}
 			});
 
@@ -625,18 +695,18 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 	async showConfirmCloseDialog(): Promise<void> {
 		await this.dialogService.prompt({
 			type: Severity.Warning,
-			message: localize('confirmCloseIssueReporter', "Your input will not be saved. Are you sure you want to close this window?"),
+			message: localize('confirmCloseIssueReporter', 'Your input will not be saved. Are you sure you want to close this window?'),
 			buttons: [
 				{
-					label: localize({ key: 'yes', comment: ['&& denotes a mnemonic'] }, "&&Yes"),
+					label: localize({ key: 'yes', comment: ['&& denotes a mnemonic'] }, '&&Yes'),
 					run: () => {
 						this.closeReporter();
 						this.issueReporterWindow = null;
 					}
 				},
 				{
-					label: localize('cancel', "Cancel"),
-					run: () => { }
+					label: localize('cancel', 'Cancel'),
+					run: () => {}
 				}
 			]
 		});
@@ -647,15 +717,22 @@ export class IssueFormService extends Disposable implements IIssueFormService {
 
 		await this.dialogService.prompt({
 			type: Severity.Warning,
-			message: localize('issueReporterWriteToClipboard', "There is too much data to send to GitHub directly. The data will be copied to the clipboard, please paste it into the GitHub issue page that is opened."),
+			message: localize(
+				'issueReporterWriteToClipboard',
+				'There is too much data to send to GitHub directly. The data will be copied to the clipboard, please paste it into the GitHub issue page that is opened.'
+			),
 			buttons: [
 				{
-					label: localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, "&&OK"),
-					run: () => { result = true; }
+					label: localize({ key: 'ok', comment: ['&& denotes a mnemonic'] }, '&&OK'),
+					run: () => {
+						result = true;
+					}
 				},
 				{
-					label: localize('cancel', "Cancel"),
-					run: () => { result = false; }
+					label: localize('cancel', 'Cancel'),
+					run: () => {
+						result = false;
+					}
 				}
 			]
 		});

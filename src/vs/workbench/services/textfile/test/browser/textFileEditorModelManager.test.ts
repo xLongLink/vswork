@@ -24,7 +24,6 @@ import { InMemoryFileSystemProvider } from '../../../../../platform/files/common
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 
 suite('Files - TextFileEditorModelManager', () => {
-
 	const disposables = new DisposableStore();
 	let instantiationService: IInstantiationService;
 	let accessor: TestServiceAccessor;
@@ -42,9 +41,15 @@ suite('Files - TextFileEditorModelManager', () => {
 	test('add, remove, clear, get, getAll', function () {
 		const manager = accessor.textFileService.files as ITestTextFileEditorModelManager;
 
-		const model1: TextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random1.txt'), 'utf8', undefined));
-		const model2: TextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random2.txt'), 'utf8', undefined));
-		const model3: TextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random3.txt'), 'utf8', undefined));
+		const model1: TextFileEditorModel = disposables.add(
+			instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random1.txt'), 'utf8', undefined)
+		);
+		const model2: TextFileEditorModel = disposables.add(
+			instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random2.txt'), 'utf8', undefined)
+		);
+		const model3: TextFileEditorModel = disposables.add(
+			instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random3.txt'), 'utf8', undefined)
+		);
 
 		manager.add(URI.file('/test.html'), model1);
 		manager.add(URI.file('/some/other.html'), model2);
@@ -96,9 +101,11 @@ suite('Files - TextFileEditorModelManager', () => {
 		const encoding = 'utf8';
 
 		const events: ITextFileEditorModel[] = [];
-		disposables.add(manager.onDidCreate(model => {
-			events.push(model);
-		}));
+		disposables.add(
+			manager.onDidCreate(model => {
+				events.push(model);
+			})
+		);
 
 		const modelPromise = manager.resolve(resource, { encoding });
 		assert.ok(manager.get(resource)); // model known even before resolved()
@@ -125,13 +132,15 @@ suite('Files - TextFileEditorModelManager', () => {
 	test('scoped ancestor retention covers existing and subsequently opened models', async () => {
 		// TestFileService regenerates ETags on reads; reconciliation needs versions tied to writes.
 		const fileService = disposables.add(new FileService(new NullLogService()));
-		const provider = disposables.add(new class extends InMemoryFileSystemProvider {
-			override async readFile(resource: URI): Promise<Uint8Array> {
-				// Cross clock ticks instead of relying on two reads finishing in the same millisecond.
-				await timeout(2);
-				return super.readFile(resource);
-			}
-		}());
+		const provider = disposables.add(
+			new (class extends InMemoryFileSystemProvider {
+				override async readFile(resource: URI): Promise<Uint8Array> {
+					// Cross clock ticks instead of relying on two reads finishing in the same millisecond.
+					await timeout(2);
+					return super.readFile(resource);
+				}
+			})()
+		);
 		disposables.add(fileService.registerProvider(Schemas.file, provider));
 		const existingResource = URI.file('/existing.txt');
 		const futureResource = URI.file('/future.txt');
@@ -153,10 +162,15 @@ suite('Files - TextFileEditorModelManager', () => {
 		const afterFirstRelease = await Promise.all([existing, future].map(model => model.reconcileExternalChanges(content, CancellationToken.None)));
 		second.dispose();
 		const afterRelease = await Promise.all([existing, future].map(model => model.reconcileExternalChanges(content, CancellationToken.None)));
-		assert.deepStrictEqual({ disabled, whileRetained, afterFirstRelease, afterRelease }, {
-			disabled: TextFileReconcileResult.Unavailable, whileRetained: [TextFileReconcileResult.Reconciled, TextFileReconcileResult.Reconciled],
-			afterFirstRelease: [TextFileReconcileResult.Reconciled, TextFileReconcileResult.Reconciled], afterRelease: [TextFileReconcileResult.Unavailable, TextFileReconcileResult.Unavailable],
-		});
+		assert.deepStrictEqual(
+			{ disabled, whileRetained, afterFirstRelease, afterRelease },
+			{
+				disabled: TextFileReconcileResult.Unavailable,
+				whileRetained: [TextFileReconcileResult.Reconciled, TextFileReconcileResult.Reconciled],
+				afterFirstRelease: [TextFileReconcileResult.Reconciled, TextFileReconcileResult.Reconciled],
+				afterRelease: [TextFileReconcileResult.Unavailable, TextFileReconcileResult.Unavailable]
+			}
+		);
 	});
 
 	test('resolve (async)', async () => {
@@ -167,12 +181,14 @@ suite('Files - TextFileEditorModelManager', () => {
 
 		let didResolve = false;
 		const onDidResolve = new Promise<void>(resolve => {
-			disposables.add(manager.onDidResolve(({ model }) => {
-				if (model.resource.toString() === resource.toString()) {
-					didResolve = true;
-					resolve();
-				}
-			}));
+			disposables.add(
+				manager.onDidResolve(({ model }) => {
+					if (model.resource.toString() === resource.toString()) {
+						didResolve = true;
+						resolve();
+					}
+				})
+			);
 		});
 
 		manager.resolve(resource, { reload: { async: true } });
@@ -189,11 +205,13 @@ suite('Files - TextFileEditorModelManager', () => {
 		disposables.add(await manager.resolve(resource));
 
 		let didResolve = false;
-		disposables.add(manager.onDidResolve(({ model }) => {
-			if (model.resource.toString() === resource.toString()) {
-				didResolve = true;
-			}
-		}));
+		disposables.add(
+			manager.onDidResolve(({ model }) => {
+				if (model.resource.toString() === resource.toString()) {
+					didResolve = true;
+				}
+			})
+		);
 
 		await manager.resolve(resource, { reload: { async: false } });
 		assert.strictEqual(didResolve, true);
@@ -255,12 +273,14 @@ suite('Files - TextFileEditorModelManager', () => {
 		let resolvedModel: unknown;
 
 		const contents: string[] = [];
-		disposables.add(manager.onDidResolve(e => {
-			if (e.model.resource.toString() === resource.toString()) {
-				resolvedModel = disposables.add(e.model as TextFileEditorModel);
-				contents.push(e.model.textEditorModel!.getValue());
-			}
-		}));
+		disposables.add(
+			manager.onDidResolve(e => {
+				if (e.model.resource.toString() === resource.toString()) {
+					resolvedModel = disposables.add(e.model as TextFileEditorModel);
+					contents.push(e.model.textEditorModel!.getValue());
+				}
+			})
+		);
 
 		await Promise.all([
 			manager.resolve(resource),
@@ -282,9 +302,15 @@ suite('Files - TextFileEditorModelManager', () => {
 	test('removed from cache when model disposed', function () {
 		const manager = accessor.textFileService.files as ITestTextFileEditorModelManager;
 
-		const model1: TextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random1.txt'), 'utf8', undefined));
-		const model2: TextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random2.txt'), 'utf8', undefined));
-		const model3: TextFileEditorModel = disposables.add(instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random3.txt'), 'utf8', undefined));
+		const model1: TextFileEditorModel = disposables.add(
+			instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random1.txt'), 'utf8', undefined)
+		);
+		const model2: TextFileEditorModel = disposables.add(
+			instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random2.txt'), 'utf8', undefined)
+		);
+		const model3: TextFileEditorModel = disposables.add(
+			instantiationService.createInstance(TextFileEditorModel, toResource.call(this, '/path/random3.txt'), 'utf8', undefined)
+		);
 
 		manager.add(URI.file('/test.html'), model1);
 		manager.add(URI.file('/some/other.html'), model2);
@@ -310,45 +336,57 @@ suite('Files - TextFileEditorModelManager', () => {
 		let savedCounter = 0;
 		let encodingCounter = 0;
 
-		disposables.add(manager.onDidResolve(({ model }) => {
-			if (model.resource.toString() === resource1.toString()) {
-				resolvedCounter++;
-			}
-		}));
-
-		disposables.add(manager.onDidRemove(resource => {
-			if (resource.toString() === resource1.toString() || resource.toString() === resource2.toString()) {
-				removedCounter++;
-			}
-		}));
-
-		disposables.add(manager.onDidChangeDirty(model => {
-			if (model.resource.toString() === resource1.toString()) {
-				if (model.isDirty()) {
-					gotDirtyCounter++;
-				} else {
-					gotNonDirtyCounter++;
+		disposables.add(
+			manager.onDidResolve(({ model }) => {
+				if (model.resource.toString() === resource1.toString()) {
+					resolvedCounter++;
 				}
-			}
-		}));
+			})
+		);
 
-		disposables.add(manager.onDidRevert(model => {
-			if (model.resource.toString() === resource1.toString()) {
-				revertedCounter++;
-			}
-		}));
+		disposables.add(
+			manager.onDidRemove(resource => {
+				if (resource.toString() === resource1.toString() || resource.toString() === resource2.toString()) {
+					removedCounter++;
+				}
+			})
+		);
 
-		disposables.add(manager.onDidSave(({ model }) => {
-			if (model.resource.toString() === resource1.toString()) {
-				savedCounter++;
-			}
-		}));
+		disposables.add(
+			manager.onDidChangeDirty(model => {
+				if (model.resource.toString() === resource1.toString()) {
+					if (model.isDirty()) {
+						gotDirtyCounter++;
+					} else {
+						gotNonDirtyCounter++;
+					}
+				}
+			})
+		);
 
-		disposables.add(manager.onDidChangeEncoding(model => {
-			if (model.resource.toString() === resource1.toString()) {
-				encodingCounter++;
-			}
-		}));
+		disposables.add(
+			manager.onDidRevert(model => {
+				if (model.resource.toString() === resource1.toString()) {
+					revertedCounter++;
+				}
+			})
+		);
+
+		disposables.add(
+			manager.onDidSave(({ model }) => {
+				if (model.resource.toString() === resource1.toString()) {
+					savedCounter++;
+				}
+			})
+		);
+
+		disposables.add(
+			manager.onDidChangeEncoding(model => {
+				if (model.resource.toString() === resource1.toString()) {
+					encodingCounter++;
+				}
+			})
+		);
 
 		const model1 = await manager.resolve(resource1, { encoding: 'utf8' });
 		assert.strictEqual(resolvedCounter, 1);
@@ -422,11 +460,12 @@ suite('Files - TextFileEditorModelManager', () => {
 	});
 
 	test('language', async function () {
-
 		const languageId = 'text-file-model-manager-test';
-		disposables.add(accessor.languageService.registerLanguage({
-			id: languageId,
-		}));
+		disposables.add(
+			accessor.languageService.registerLanguage({
+				id: languageId
+			})
+		);
 
 		const manager = accessor.textFileService.files as ITestTextFileEditorModelManager;
 
@@ -447,12 +486,14 @@ suite('Files - TextFileEditorModelManager', () => {
 
 		let didResolve = false;
 		const onDidResolve = new Promise<void>(resolve => {
-			disposables.add(manager.onDidResolve(({ model }) => {
-				if (model.resource.toString() === resource.toString()) {
-					didResolve = true;
-					resolve();
-				}
-			}));
+			disposables.add(
+				manager.onDidResolve(({ model }) => {
+					if (model.resource.toString() === resource.toString()) {
+						didResolve = true;
+						resolve();
+					}
+				})
+			);
 		});
 
 		accessor.fileService.fireFileChanges(new FileChangesEvent([{ resource, type: FileChangeType.UPDATED }], false));
@@ -470,16 +511,18 @@ suite('Files - TextFileEditorModelManager', () => {
 		let didResolve = false;
 		let resolvedCounter = 0;
 		const onDidResolve = new Promise<void>(resolve => {
-			disposables.add(manager.onDidResolve(({ model }) => {
-				disposables.add(model);
-				if (model.resource.toString() === resource.toString()) {
-					resolvedCounter++;
-					if (resolvedCounter === 2) {
-						didResolve = true;
-						resolve();
+			disposables.add(
+				manager.onDidResolve(({ model }) => {
+					disposables.add(model);
+					if (model.resource.toString() === resource.toString()) {
+						resolvedCounter++;
+						if (resolvedCounter === 2) {
+							didResolve = true;
+							resolve();
+						}
 					}
-				}
-			}));
+				})
+			);
 		});
 
 		accessor.fileService.fireFileChanges(new FileChangesEvent([{ resource, type: FileChangeType.UPDATED }], false));

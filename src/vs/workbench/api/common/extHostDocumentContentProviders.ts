@@ -18,7 +18,6 @@ import { SequencerByKey } from '../../../base/common/async.js';
 import { getComparisonKey } from '../../../base/common/resources.js';
 
 export class ExtHostDocumentContentProvider implements ExtHostDocumentContentProvidersShape {
-
 	private static _handlePool = 0;
 
 	private readonly _documentContentProviders = new Map<number, vscode.TextDocumentContentProvider>();
@@ -27,7 +26,7 @@ export class ExtHostDocumentContentProvider implements ExtHostDocumentContentPro
 	constructor(
 		mainContext: IMainContext,
 		private readonly _documentsAndEditors: ExtHostDocumentsAndEditors,
-		private readonly _logService: ILogService,
+		private readonly _logService: ILogService
 	) {
 		this._proxy = mainContext.getProxy(MainContext.MainThreadDocumentContentProviders);
 	}
@@ -46,7 +45,6 @@ export class ExtHostDocumentContentProvider implements ExtHostDocumentContentPro
 
 		let subscription: IDisposable | undefined;
 		if (typeof provider.onDidChange === 'function') {
-
 			const documentUpdateQueue = new SequencerByKey<string>();
 
 			subscription = provider.onDidChange(uri => {
@@ -59,30 +57,32 @@ export class ExtHostDocumentContentProvider implements ExtHostDocumentContentPro
 					return;
 				}
 
-				documentUpdateQueue.queue(getComparisonKey(uri), async () => {
-					if (!this._documentContentProviders.has(handle)) {
-						return;
-					}
+				documentUpdateQueue
+					.queue(getComparisonKey(uri), async () => {
+						if (!this._documentContentProviders.has(handle)) {
+							return;
+						}
 
-					const value = await this.$provideTextDocumentContent(handle, uri);
-					if (!value && typeof value !== 'string') {
-						return;
-					}
+						const value = await this.$provideTextDocumentContent(handle, uri);
+						if (!value && typeof value !== 'string') {
+							return;
+						}
 
-					const document = this._documentsAndEditors.getDocument(uri);
-					if (!document) {
-						// disposed in the meantime
-						return;
-					}
+						const document = this._documentsAndEditors.getDocument(uri);
+						if (!document) {
+							// disposed in the meantime
+							return;
+						}
 
-					// create lines and compare
-					const lines = splitLines(value);
+						// create lines and compare
+						const lines = splitLines(value);
 
-					// broadcast event when content changed
-					if (!document.equalLines(lines)) {
-						return this._proxy.$onVirtualDocumentChange(uri, value);
-					}
-				}).catch(onUnexpectedError);
+						// broadcast event when content changed
+						if (!document.equalLines(lines)) {
+							return this._proxy.$onVirtualDocumentChange(uri, value);
+						}
+					})
+					.catch(onUnexpectedError);
 			});
 		}
 		return new Disposable(() => {

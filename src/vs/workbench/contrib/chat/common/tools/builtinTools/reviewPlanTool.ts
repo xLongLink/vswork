@@ -18,7 +18,17 @@ import { ILogService } from '../../../../../../platform/log/common/log.js';
 import { IChatPlanApprovalAction, IChatPlanReviewResult, IChatService } from '../../chatService/chatService.js';
 import { IChatRequestModel } from '../../model/chatModel.js';
 import { ChatPlanReviewData } from '../../model/chatProgressTypes/chatPlanReviewData.js';
-import { CountTokensCallback, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress } from '../languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../languageModelToolsService.js';
 
 export const ReviewPlanToolId = 'vscode_reviewPlan';
 
@@ -91,7 +101,8 @@ export function createReviewPlanToolData(): IToolData {
 		icon: ThemeIcon.fromId(Codicon.checklist.id),
 		displayName: localize('tool.reviewPlan.displayName', 'Review Plan'),
 		userDescription: localize('tool.reviewPlan.userDescription', 'Ask the user to review and approve a plan before proceeding.'),
-		modelDescription: 'Use this tool to present a plan to the user for review. Provide the plan content as markdown, a list of approval actions (with optional default), and whether the user can provide freeform feedback. Optionally provide a URI to the backing plan file so the user can edit it. The tool returns the chosen action, whether the plan was rejected, and any feedback.',
+		modelDescription:
+			'Use this tool to present a plan to the user for review. Provide the plan content as markdown, a list of approval actions (with optional default), and whether the user can provide freeform feedback. Optionally provide a URI to the backing plan file so the user can edit it. The tool returns the chosen action, whether the plan was rejected, and any feedback.',
 		source: ToolDataSource.Internal,
 		inputSchema
 	};
@@ -100,10 +111,9 @@ export function createReviewPlanToolData(): IToolData {
 export const ReviewPlanToolData: IToolData = createReviewPlanToolData();
 
 export class ReviewPlanTool extends Disposable implements IToolImpl {
-
 	constructor(
 		@IChatService private readonly chatService: IChatService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 	}
@@ -141,7 +151,7 @@ export class ReviewPlanTool extends Disposable implements IToolImpl {
 			actions,
 			canProvideFeedback,
 			planUri?.toJSON(),
-			generateUuid(),
+			generateUuid()
 		);
 
 		this.chatService.appendProgress(request, reviewData);

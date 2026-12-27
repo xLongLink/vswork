@@ -42,7 +42,14 @@ export interface IChatNativeComponentsRenderer {
 	 * Creates the part of a block whose closing fence has arrived.
 	 * @param fenceInfo The info string of the opening fence, which may declare a schema version.
 	 */
-	createPart(instantiationService: IInstantiationService, data: ICodeBlockData, fenceInfo: string, context: IChatContentPartRenderContext, editorPool: EditorPool, onDidChangeHeight: () => void): IChatNativeComponentsPart;
+	createPart(
+		instantiationService: IInstantiationService,
+		data: ICodeBlockData,
+		fenceInfo: string,
+		context: IChatContentPartRenderContext,
+		editorPool: EditorPool,
+		onDidChangeHeight: () => void
+	): IChatNativeComponentsPart;
 	/** Returns the text alternative of a block that renders as a visual, or `undefined` for one that shows its source. */
 	describe(source: string, fenceInfo: string): string | undefined;
 }
@@ -64,8 +71,9 @@ export function registerChatNativeComponentsRenderer(renderer: IChatNativeCompon
  * opt in with its `renderNativeComponents` renderer option before it uses one.
  */
 export function getChatNativeComponentsRenderer(configurationService: IConfigurationService): IChatNativeComponentsRenderer | undefined {
-	const isEnabled = configurationService.getValue<boolean>(ChatConfiguration.NativeComponentsEnabled) === true
-		&& configurationService.getValue<boolean>(ChatAIDisabledSettingId) !== true;
+	const isEnabled =
+		configurationService.getValue<boolean>(ChatConfiguration.NativeComponentsEnabled) === true &&
+		configurationService.getValue<boolean>(ChatAIDisabledSettingId) !== true;
 	return isEnabled ? registeredRenderer : undefined;
 }
 

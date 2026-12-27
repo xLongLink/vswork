@@ -26,27 +26,24 @@ suite('PromptDocumentSemanticTokensProvider', () => {
 		const localHarness: IHarnessDescriptor = {
 			id: 'local',
 			label: 'Local',
-			icon: ThemeIcon.fromId('local'),
+			icon: ThemeIcon.fromId('local')
 		};
 		const copilotHarness: IHarnessDescriptor = {
 			id: 'copilot',
 			label: 'Copilot',
-			icon: ThemeIcon.fromId('copilot'),
+			icon: ThemeIcon.fromId('copilot')
 		};
 		const activeHarness = observableValue('activeHarness', localHarness.id);
 		const availableHarnesses = observableValue<readonly IHarnessDescriptor[]>('availableHarnesses', [localHarness]);
-		const harnessService = new class extends mock<ICustomizationHarnessService>() {
+		const harnessService = new (class extends mock<ICustomizationHarnessService>() {
 			override readonly activeSessionResource = observableValue('activeSessionResource', URI.parse('local:/session'));
 			override readonly activeHarness = activeHarness;
 			override readonly availableHarnesses = availableHarnesses;
 			override getActiveDescriptor(): IHarnessDescriptor {
 				return this.availableHarnesses.get().find(harness => harness.id === this.activeHarness.get()) ?? localHarness;
 			}
-		}();
-		const provider = new PromptDocumentSemanticTokensProvider(
-			new class extends mock<IPromptsService>() { }(),
-			harnessService,
-		);
+		})();
+		const provider = new PromptDocumentSemanticTokensProvider(new (class extends mock<IPromptsService>() {})(), harnessService);
 		let changeCount = 0;
 		disposables.add(provider.onDidChange(() => changeCount++));
 
@@ -58,12 +55,12 @@ suite('PromptDocumentSemanticTokensProvider', () => {
 
 	test('provides semantic tokens for github-copilot placeholders', () => {
 		const parser = new PromptFileParser();
-		const promptsService = new class extends mock<IPromptsService>() {
+		const promptsService = new (class extends mock<IPromptsService>() {
 			override getParsedPromptFile(model: ITextModel) {
 				return parser.parse(model.uri, model.getValue());
 			}
-		}();
-		const harnessService = new class extends mock<ICustomizationHarnessService>() {
+		})();
+		const harnessService = new (class extends mock<ICustomizationHarnessService>() {
 			override readonly activeHarness = observableValue('activeHarness', 'copilot');
 			override readonly availableHarnesses = observableValue<readonly IHarnessDescriptor[]>('availableHarnesses', []);
 			override getActiveDescriptor(): IHarnessDescriptor {
@@ -71,18 +68,14 @@ suite('PromptDocumentSemanticTokensProvider', () => {
 					id: 'copilot',
 					label: 'Copilot',
 					icon: ThemeIcon.fromId('copilot'),
-					customAgentTarget: Target.GitHubCopilot,
+					customAgentTarget: Target.GitHubCopilot
 				};
 			}
-		}();
+		})();
 		const provider = new PromptDocumentSemanticTokensProvider(promptsService, harnessService);
-		const model = disposables.add(createTextModel([
-			'---',
-			'description: Test',
-			'---',
-			'',
-			'Use {{cwd}}.',
-		].join('\n'), getLanguageIdForPromptsType(PromptsType.agent)));
+		const model = disposables.add(
+			createTextModel(['---', 'description: Test', '---', '', 'Use {{cwd}}.'].join('\n'), getLanguageIdForPromptsType(PromptsType.agent))
+		);
 
 		const result = provider.provideDocumentSemanticTokens(model, null, CancellationToken.None) as SemanticTokens | undefined;
 

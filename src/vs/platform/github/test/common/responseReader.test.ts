@@ -12,7 +12,6 @@ import { NullLogService } from '../../../log/common/log.js';
 import { cancelResponseBody, parseResponseJson, readBoundedResponse } from '../../common/responseReader.js';
 import { RequestError } from '../../common/types.js';
 
-
 suite('Response readers', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -25,12 +24,20 @@ suite('Response readers', () => {
 				controller.enqueue(new Uint8Array([3, 4]));
 				controller.close();
 			},
-			cancel: () => { cancellations++; },
+			cancel: () => {
+				cancellations++;
+			}
 		});
 		const result = await readBoundedResponse(new Response(body), 4, CancellationToken.None);
-		assert.deepStrictEqual({ bytes: [...result.bytes], truncated: result.truncated, cancellations, locked: body.locked }, {
-			bytes: [1, 2, 3, 4], truncated: false, cancellations: 0, locked: isSafari,
-		});
+		assert.deepStrictEqual(
+			{ bytes: [...result.bytes], truncated: result.truncated, cancellations, locked: body.locked },
+			{
+				bytes: [1, 2, 3, 4],
+				truncated: false,
+				cancellations: 0,
+				locked: isSafari
+			}
+		);
 	});
 
 	for (const limit of [0, 3]) {
@@ -42,12 +49,20 @@ suite('Response readers', () => {
 					controller.enqueue(new Uint8Array([3, 4]));
 					controller.enqueue(new Uint8Array([5]));
 				},
-				cancel: () => { cancellations++; },
+				cancel: () => {
+					cancellations++;
+				}
 			});
 			const result = await readBoundedResponse(new Response(body), limit, CancellationToken.None);
-			assert.deepStrictEqual({ bytes: [...result.bytes], truncated: result.truncated, cancellations, locked: body.locked }, {
-				bytes: [1, 2, 3].slice(0, limit), truncated: true, cancellations: 1, locked: isSafari,
-			});
+			assert.deepStrictEqual(
+				{ bytes: [...result.bytes], truncated: result.truncated, cancellations, locked: body.locked },
+				{
+					bytes: [1, 2, 3].slice(0, limit),
+					truncated: true,
+					cancellations: 1,
+					locked: isSafari
+				}
+			);
 		});
 	}
 
@@ -58,10 +73,13 @@ suite('Response readers', () => {
 			const { bytes, truncated } = await readBoundedResponse(response, maximumBytes, CancellationToken.None);
 			return { text: new TextDecoder().decode(bytes), truncated, locked: response.body?.locked };
 		};
-		assert.deepStrictEqual([await read(5), await read(2)], [
-			{ text: 'hello', truncated: false, locked: isSafari },
-			{ text: 'he', truncated: true, locked: isSafari },
-		]);
+		assert.deepStrictEqual(
+			[await read(5), await read(2)],
+			[
+				{ text: 'hello', truncated: false, locked: isSafari },
+				{ text: 'he', truncated: true, locked: isSafari }
+			]
+		);
 	});
 
 	test('a missing response body is empty unless the caller already cancelled', async () => {
@@ -74,7 +92,10 @@ suite('Response readers', () => {
 	test('cancellation settles a stalled read without awaiting stalled body cancellation', async () => {
 		let cancellations = 0;
 		const body = new ReadableStream<Uint8Array>({
-			cancel: () => { cancellations++; return new Promise<void>(() => { }); },
+			cancel: () => {
+				cancellations++;
+				return new Promise<void>(() => {});
+			}
 		});
 		const controller = store.add(new CancellationTokenSource());
 		const pending = readBoundedResponse(new Response(body), 10, controller.token);
@@ -92,16 +113,29 @@ suite('Response readers', () => {
 
 	test('body cancellation failures are logged without rejecting the caller', async () => {
 		const warnings: unknown[][] = [];
-		const log = store.add(new class extends NullLogService {
-			override warn(...args: unknown[]): void { warnings.push(args); }
-		}());
-		cancelResponseBody({ cancel: async () => { throw new Error('Cancellation failed'); } }, log);
+		const log = store.add(
+			new (class extends NullLogService {
+				override warn(...args: unknown[]): void {
+					warnings.push(args);
+				}
+			})()
+		);
+		cancelResponseBody(
+			{
+				cancel: async () => {
+					throw new Error('Cancellation failed');
+				}
+			},
+			log
+		);
 		await Promise.resolve();
 		assert.deepStrictEqual(warnings, [['[Request] Failed to cancel a response body']]);
 	});
 
 	test('parses JSON without imposing a response schema or invoking the error factory', () => {
-		const unexpectedError = () => { throw new Error('Unexpected parse failure'); };
+		const unexpectedError = () => {
+			throw new Error('Unexpected parse failure');
+		};
 		assert.deepStrictEqual(parseResponseJson('{"data":[]}', unexpectedError), { data: [] });
 		assert.strictEqual(parseResponseJson('null', unexpectedError), null);
 	});
@@ -109,9 +143,12 @@ suite('Response readers', () => {
 	test('reports malformed JSON with the caller error instead of response content', () => {
 		const error = new RequestError('Unreadable response', 'malformedResponse');
 		for (const body of ['', '<html>upstream status</html>', '{"data":']) {
-			assert.throws(() => parseResponseJson(body, () => error), function expectedError(actual: unknown) {
-				return actual === error;
-			});
+			assert.throws(
+				() => parseResponseJson(body, () => error),
+				function expectedError(actual: unknown) {
+					return actual === error;
+				}
+			);
 		}
 	});
 });

@@ -12,7 +12,7 @@ export function parse(input: string, errors: YamlParseError[] = [], options: Par
 		schema: 'failsafe',
 		resolveKnownTags: false,
 		uniqueKeys: !options.allowDuplicateKeys,
-		prettyErrors: false,
+		prettyErrors: false
 	};
 	let document = parseDocument(input, settings);
 	// Recover unindented continuations in flow lists and quoted text without moving offsets.
@@ -30,7 +30,11 @@ export function parse(input: string, errors: YamlParseError[] = [], options: Par
 	for (const error of document.errors) {
 		const [startOffset, endOffset] = error.pos;
 		// A comma-separated glob such as *.ts,*.js is plain text in editor headers.
-		if (error.code === 'UNEXPECTED_TOKEN' && input[startOffset] === ',' && /(?:^|:\s+)\*[^,\s]*$/.test(input.slice(input.lastIndexOf('\n', startOffset) + 1, startOffset))) {
+		if (
+			error.code === 'UNEXPECTED_TOKEN' &&
+			input[startOffset] === ',' &&
+			/(?:^|:\s+)\*[^,\s]*$/.test(input.slice(input.lastIndexOf('\n', startOffset) + 1, startOffset))
+		) {
 			globEnds.set(startOffset, endOffset);
 			continue;
 		}
@@ -45,9 +49,12 @@ export function parse(input: string, errors: YamlParseError[] = [], options: Par
 			inlineValues.add(startOffset);
 			continue;
 		}
-		const code = error.code === 'DUPLICATE_KEY' ? 'duplicate-key'
-			: error.code === 'MULTILINE_IMPLICIT_KEY' ? 'unexpected-indentation'
-				: error.code.toLowerCase().replaceAll('_', '-');
+		const code =
+			error.code === 'DUPLICATE_KEY'
+				? 'duplicate-key'
+				: error.code === 'MULTILINE_IMPLICIT_KEY'
+					? 'unexpected-indentation'
+					: error.code.toLowerCase().replaceAll('_', '-');
 		errors.push({ message: error.message, startOffset, endOffset, code });
 	}
 
@@ -57,9 +64,11 @@ export function parse(input: string, errors: YamlParseError[] = [], options: Par
 			const items = node.items.map(convert);
 			const lineStart = input.lastIndexOf('\n', startOffset - 1) + 1;
 			return {
-				type: 'sequence', items, style: node.flow ? 'flow' : 'block',
+				type: 'sequence',
+				items,
+				style: node.flow ? 'flow' : 'block',
 				startOffset: !node.flow && !input.slice(lineStart, startOffset).trim() ? lineStart : startOffset,
-				endOffset: node.flow ? endOffset : items.at(-1)?.endOffset ?? endOffset
+				endOffset: node.flow ? endOffset : (items.at(-1)?.endOffset ?? endOffset)
 			};
 		}
 		if (isMap(node)) {
@@ -67,7 +76,12 @@ export function parse(input: string, errors: YamlParseError[] = [], options: Par
 			for (const pair of node.items) {
 				let key = convert(pair.key);
 				if (key.type !== 'scalar') {
-					errors.push({ message: localize('scalarKey', 'Expected a scalar key'), startOffset: key.startOffset, endOffset: key.endOffset, code: 'expected-key' });
+					errors.push({
+						message: localize('scalarKey', 'Expected a scalar key'),
+						startOffset: key.startOffset,
+						endOffset: key.endOffset,
+						code: 'expected-key'
+					});
 					continue;
 				}
 				if (key.format === 'none' && key.rawValue.includes('\n')) {
@@ -91,7 +105,13 @@ export function parse(input: string, errors: YamlParseError[] = [], options: Par
 				const value = pair.value ? convert(pair.value) : emptyScalar(key.endOffset);
 				properties.push({ key, value });
 			}
-			return { type: 'map', properties, style: node.flow ? 'flow' : 'block', startOffset, endOffset: node.flow ? endOffset : properties.at(-1)?.value.endOffset ?? endOffset };
+			return {
+				type: 'map',
+				properties,
+				style: node.flow ? 'flow' : 'block',
+				startOffset,
+				endOffset: node.flow ? endOffset : (properties.at(-1)?.value.endOffset ?? endOffset)
+			};
 		}
 		if (startOffset === endOffset) {
 			return emptyScalar(startOffset);
@@ -125,7 +145,7 @@ const scalarFormats = {
 	QUOTE_DOUBLE: 'double',
 	QUOTE_SINGLE: 'single',
 	BLOCK_LITERAL: 'literal',
-	BLOCK_FOLDED: 'folded',
+	BLOCK_FOLDED: 'folded'
 } as const;
 
 export function parseFrontMatter(input: string, errors: YamlParseError[] = [], options: ParseOptions = {}): MarkdownNode {
@@ -143,8 +163,10 @@ export function parseFrontMatter(input: string, errors: YamlParseError[] = [], o
 }
 
 export class MarkdownNode {
-	constructor(public readonly header: YamlNode | undefined, public readonly body: string) {
-	}
+	constructor(
+		public readonly header: YamlNode | undefined,
+		public readonly body: string
+	) {}
 
 	getStringValue(name: string): string | undefined {
 		if (this.header && this.header.type === 'map') {

@@ -159,7 +159,6 @@ export interface ILogEntry {
 }
 
 export interface IOutputChannel {
-
 	/**
 	 * Identifier of the output channel.
 	 */
@@ -243,7 +242,6 @@ export interface IOutputContentSource {
 }
 
 export interface IOutputChannelRegistry {
-
 	readonly onDidRegisterChannel: Event<string>;
 	readonly onDidRemoveChannel: Event<IOutputChannelDescriptor>;
 	readonly onDidUpdateChannelSources: Event<IMultiSourceOutputChannelDescriptor>;

@@ -49,7 +49,6 @@ class TestThemeChangeEmitter extends Emitter<IColorTheme> {
 }
 
 suite('ModelSemanticColoring', () => {
-
 	const disposables = new DisposableStore();
 	let modelService: IModelService;
 	let languageService: ILanguageService;
@@ -71,17 +70,28 @@ suite('ModelSemanticColoring', () => {
 		instantiationService.set(ILanguageService, languageService);
 		instantiationService.set(ILanguageConfigurationService, new TestLanguageConfigurationService());
 		instantiationService.set(ITreeSitterLibraryService, new TestTreeSitterLibraryService());
-		modelService = disposables.add(new ModelService(
-			configService,
-			new TestTextResourcePropertiesService(configService),
-			new UndoRedoService(new TestDialogService(), new TestNotificationService()),
-			instantiationService
-		));
-		const envService = new class extends mock<IEnvironmentService>() {
+		modelService = disposables.add(
+			new ModelService(
+				configService,
+				new TestTextResourcePropertiesService(configService),
+				new UndoRedoService(new TestDialogService(), new TestNotificationService()),
+				instantiationService
+			)
+		);
+		const envService = new (class extends mock<IEnvironmentService>() {
 			override isBuilt: boolean = true;
 			override isExtensionDevelopment: boolean = false;
-		};
-		disposables.add(new DocumentSemanticTokensFeature(semanticTokensStylingService, modelService, themeService, configService, new LanguageFeatureDebounceService(logService, envService), languageFeaturesService));
+		})();
+		disposables.add(
+			new DocumentSemanticTokensFeature(
+				semanticTokensStylingService,
+				modelService,
+				themeService,
+				configService,
+				new LanguageFeatureDebounceService(logService, envService),
+				languageFeaturesService
+			)
+		);
 	});
 
 	teardown(() => {
@@ -105,39 +115,45 @@ suite('ModelSemanticColoring', () => {
 			model.dispose();
 		}
 
-		assert.deepStrictEqual({
-			afterAddingModels,
-			afterDisabling,
-			afterEnabling,
-			afterRemovingModels: listenerCount()
-		}, {
-			afterAddingModels: initialCount,
-			afterDisabling: initialCount,
-			afterEnabling: initialCount,
-			afterRemovingModels: initialCount
-		});
+		assert.deepStrictEqual(
+			{
+				afterAddingModels,
+				afterDisabling,
+				afterEnabling,
+				afterRemovingModels: listenerCount()
+			},
+			{
+				afterAddingModels: initialCount,
+				afterDisabling: initialCount,
+				afterEnabling: initialCount,
+				afterRemovingModels: initialCount
+			}
+		);
 	});
 
 	test('theme changes clear semantic tokens and refetch with the new styling', async () => {
 		await runWithFakedTimers({}, async () => {
-			const createTheme = (foreground: number) => new class extends TestColorTheme {
-				override getTokenStyleMetadata(): ITokenStyle {
-					return { foreground, bold: undefined, underline: undefined, strikethrough: undefined, italic: undefined };
-				}
-			}({}, ColorScheme.DARK, true);
+			const createTheme = (foreground: number) =>
+				new (class extends TestColorTheme {
+					override getTokenStyleMetadata(): ITokenStyle {
+						return { foreground, bold: undefined, underline: undefined, strikethrough: undefined, italic: undefined };
+					}
+				})({}, ColorScheme.DARK, true);
 			themeService.setTheme(createTheme(1));
 			disposables.add(languageService.registerLanguage({ id: 'testMode' }));
 
 			const lastResultIds: (string | null)[] = [];
 			const releasedResultIds: (string | undefined)[] = [];
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode', {
-				getLegend: () => ({ tokenTypes: ['class'], tokenModifiers: [] }),
-				provideDocumentSemanticTokens: (model, lastResultId) => {
-					lastResultIds.push(lastResultId);
-					return { resultId: String(lastResultIds.length), data: new Uint32Array([0, 0, 5, 0, 0]) };
-				},
-				releaseDocumentSemanticTokens: resultId => releasedResultIds.push(resultId)
-			}));
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register('testMode', {
+					getLegend: () => ({ tokenTypes: ['class'], tokenModifiers: [] }),
+					provideDocumentSemanticTokens: (model, lastResultId) => {
+						lastResultIds.push(lastResultId);
+						return { resultId: String(lastResultIds.length), data: new Uint32Array([0, 0, 5, 0, 0]) };
+					},
+					releaseDocumentSemanticTokens: resultId => releasedResultIds.push(resultId)
+				})
+			);
 			const model = disposables.add(modelService.createModel('Hello world', languageService.createById('testMode')));
 			model.onBeforeAttached();
 			await timeout(1000);
@@ -147,19 +163,22 @@ suite('ModelSemanticColoring', () => {
 			const clearedImmediately = !model.tokenization.hasCompleteSemanticTokens();
 			await timeout(1000);
 
-			assert.deepStrictEqual({
-				initialForeground,
-				clearedImmediately,
-				updatedForeground: model.tokenization.getLineTokens(1).getForeground(0),
-				lastResultIds,
-				releasedResultIds
-			}, {
-				initialForeground: 1,
-				clearedImmediately: true,
-				updatedForeground: 2,
-				lastResultIds: [null, null],
-				releasedResultIds: ['1']
-			});
+			assert.deepStrictEqual(
+				{
+					initialForeground,
+					clearedImmediately,
+					updatedForeground: model.tokenization.getLineTokens(1).getForeground(0),
+					lastResultIds,
+					releasedResultIds
+				},
+				{
+					initialForeground: 1,
+					clearedImmediately: true,
+					updatedForeground: 2,
+					lastResultIds: [null, null],
+					releasedResultIds: ['1']
+				}
+			);
 		});
 	});
 
@@ -182,19 +201,21 @@ suite('ModelSemanticColoring', () => {
 			const reportedErrors: Error[] = [];
 			const releaseError = new Error('Failed to release semantic tokens');
 			let throwForResultId: string | undefined;
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode', {
-				getLegend: () => ({ tokenTypes: ['class'], tokenModifiers: [] }),
-				provideDocumentSemanticTokens: model => {
-					requests.push(model.id);
-					return { resultId: model.id, data: new Uint32Array([0, 0, 5, 0, 0]) };
-				},
-				releaseDocumentSemanticTokens: resultId => {
-					if (resultId === throwForResultId) {
-						throwForResultId = undefined;
-						throw releaseError;
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register('testMode', {
+					getLegend: () => ({ tokenTypes: ['class'], tokenModifiers: [] }),
+					provideDocumentSemanticTokens: model => {
+						requests.push(model.id);
+						return { resultId: model.id, data: new Uint32Array([0, 0, 5, 0, 0]) };
+					},
+					releaseDocumentSemanticTokens: resultId => {
+						if (resultId === throwForResultId) {
+							throwForResultId = undefined;
+							throw releaseError;
+						}
 					}
-				}
-			}));
+				})
+			);
 			const firstModel = disposables.add(modelService.createModel('First model', languageService.createById('testMode')));
 			const secondModel = disposables.add(modelService.createModel('Second model', languageService.createById('testMode')));
 			firstModel.onBeforeAttached();
@@ -208,10 +229,13 @@ suite('ModelSemanticColoring', () => {
 				themeService.setTheme(new TestColorTheme({}, ColorScheme.LIGHT, true));
 				await timeout(1000);
 
-				assert.deepStrictEqual({ requests, reportedErrors }, {
-					requests: [firstModel.id, secondModel.id, secondModel.id],
-					reportedErrors: [releaseError]
-				});
+				assert.deepStrictEqual(
+					{ requests, reportedErrors },
+					{
+						requests: [firstModel.id, secondModel.id, secondModel.id],
+						reportedErrors: [releaseError]
+					}
+				);
 			} finally {
 				setUnexpectedErrorHandler(originalErrorHandler);
 			}
@@ -224,14 +248,16 @@ suite('ModelSemanticColoring', () => {
 			disposables.add(languageService.registerLanguage({ id: 'testMode' }));
 
 			const requestedModels: ITextModel[] = [];
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode', {
-				getLegend: () => ({ tokenTypes: ['class'], tokenModifiers: [] }),
-				provideDocumentSemanticTokens: model => {
-					requestedModels.push(model);
-					return { data: new Uint32Array([0, 0, 5, 0, 0]) };
-				},
-				releaseDocumentSemanticTokens: () => { }
-			}));
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register('testMode', {
+					getLegend: () => ({ tokenTypes: ['class'], tokenModifiers: [] }),
+					provideDocumentSemanticTokens: model => {
+						requestedModels.push(model);
+						return { data: new Uint32Array([0, 0, 5, 0, 0]) };
+					},
+					releaseDocumentSemanticTokens: () => {}
+				})
+			);
 			const visibleModel = disposables.add(modelService.createModel('Hello world', languageService.createById('testMode')));
 			disposables.add(modelService.createModel('Hidden model', languageService.createById('testMode')));
 			visibleModel.onBeforeAttached();
@@ -241,19 +267,21 @@ suite('ModelSemanticColoring', () => {
 			const immediatelyRequested = requestedModels.length;
 			await timeout(1000);
 
-			assert.deepStrictEqual({
-				immediatelyRequested,
-				requestedModelIds: requestedModels.map(model => model.id)
-			}, {
-				immediatelyRequested: 1,
-				requestedModelIds: [visibleModel.id]
-			});
+			assert.deepStrictEqual(
+				{
+					immediatelyRequested,
+					requestedModelIds: requestedModels.map(model => model.id)
+				},
+				{
+					immediatelyRequested: 1,
+					requestedModelIds: [visibleModel.id]
+				}
+			);
 		});
 	});
 
 	test('DocumentSemanticTokens should be fetched when the result is empty if there are pending changes', async () => {
 		await runWithFakedTimers({}, async () => {
-
 			disposables.add(languageService.registerLanguage({ id: 'testMode' }));
 
 			const inFirstCall = new Barrier();
@@ -261,29 +289,37 @@ suite('ModelSemanticColoring', () => {
 			const secondResultProvided = new Barrier();
 			let callCount = 0;
 
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode', new class implements DocumentSemanticTokensProvider {
-				getLegend(): SemanticTokensLegend {
-					return { tokenTypes: ['class'], tokenModifiers: [] };
-				}
-				async provideDocumentSemanticTokens(model: ITextModel, lastResultId: string | null, token: CancellationToken): Promise<SemanticTokens | SemanticTokensEdits | null> {
-					callCount++;
-					if (callCount === 1) {
-						assert.ok('called once');
-						inFirstCall.open();
-						await delayFirstResult.wait();
-						await timeout(0); // wait for the simple scheduler to fire to check that we do actually get rescheduled
-						return null;
-					}
-					if (callCount === 2) {
-						assert.ok('called twice');
-						secondResultProvided.open();
-						return null;
-					}
-					assert.fail('Unexpected call');
-				}
-				releaseDocumentSemanticTokens(resultId: string | undefined): void {
-				}
-			}));
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register(
+					'testMode',
+					new (class implements DocumentSemanticTokensProvider {
+						getLegend(): SemanticTokensLegend {
+							return { tokenTypes: ['class'], tokenModifiers: [] };
+						}
+						async provideDocumentSemanticTokens(
+							model: ITextModel,
+							lastResultId: string | null,
+							token: CancellationToken
+						): Promise<SemanticTokens | SemanticTokensEdits | null> {
+							callCount++;
+							if (callCount === 1) {
+								assert.ok('called once');
+								inFirstCall.open();
+								await delayFirstResult.wait();
+								await timeout(0); // wait for the simple scheduler to fire to check that we do actually get rescheduled
+								return null;
+							}
+							if (callCount === 2) {
+								assert.ok('called twice');
+								secondResultProvided.open();
+								return null;
+							}
+							assert.fail('Unexpected call');
+						}
+						releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+					})()
+				)
+			);
 
 			const textModel = disposables.add(modelService.createModel('Hello world', languageService.createById('testMode')));
 			// pretend the text model is attached to an editor (so that semantic tokens are computed)
@@ -309,38 +345,47 @@ suite('ModelSemanticColoring', () => {
 
 	test('issue #149412: VS Code hangs when bad semantic token data is received', async () => {
 		await runWithFakedTimers({}, async () => {
-
 			disposables.add(languageService.registerLanguage({ id: 'testMode' }));
 
 			let lastResult: SemanticTokens | SemanticTokensEdits | null = null;
 
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode', new class implements DocumentSemanticTokensProvider {
-				getLegend(): SemanticTokensLegend {
-					return { tokenTypes: ['class'], tokenModifiers: [] };
-				}
-				async provideDocumentSemanticTokens(model: ITextModel, lastResultId: string | null, token: CancellationToken): Promise<SemanticTokens | SemanticTokensEdits | null> {
-					if (!lastResultId) {
-						// this is the first call
-						lastResult = {
-							resultId: '1',
-							data: new Uint32Array([4294967293, 0, 7, 16, 0, 1, 4, 3, 11, 1])
-						};
-					} else {
-						// this is the second call
-						lastResult = {
-							resultId: '2',
-							edits: [{
-								start: 4294967276,
-								deleteCount: 0,
-								data: new Uint32Array([2, 0, 3, 11, 0])
-							}]
-						};
-					}
-					return lastResult;
-				}
-				releaseDocumentSemanticTokens(resultId: string | undefined): void {
-				}
-			}));
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register(
+					'testMode',
+					new (class implements DocumentSemanticTokensProvider {
+						getLegend(): SemanticTokensLegend {
+							return { tokenTypes: ['class'], tokenModifiers: [] };
+						}
+						async provideDocumentSemanticTokens(
+							model: ITextModel,
+							lastResultId: string | null,
+							token: CancellationToken
+						): Promise<SemanticTokens | SemanticTokensEdits | null> {
+							if (!lastResultId) {
+								// this is the first call
+								lastResult = {
+									resultId: '1',
+									data: new Uint32Array([4294967293, 0, 7, 16, 0, 1, 4, 3, 11, 1])
+								};
+							} else {
+								// this is the second call
+								lastResult = {
+									resultId: '2',
+									edits: [
+										{
+											start: 4294967276,
+											deleteCount: 0,
+											data: new Uint32Array([2, 0, 3, 11, 0])
+										}
+									]
+								};
+							}
+							return lastResult;
+						}
+						releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+					})()
+				)
+			);
 
 			const textModel = disposables.add(modelService.createModel('', languageService.createById('testMode')));
 			// pretend the text model is attached to an editor (so that semantic tokens are computed)
@@ -361,44 +406,52 @@ suite('ModelSemanticColoring', () => {
 
 	test('issue #322571: semantic token edits cannot delete more data than the previous result contains', async () => {
 		await runWithFakedTimers({}, async () => {
-
 			disposables.add(languageService.registerLanguage({ id: 'testMode' }));
 
 			const lastResultIds: (string | null)[] = [];
 			const releasedResultIds: (string | undefined)[] = [];
 			const recoveredResultProvided = new Barrier();
 
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode', new class implements DocumentSemanticTokensProvider {
-				getLegend(): SemanticTokensLegend {
-					return { tokenTypes: ['class'], tokenModifiers: [] };
-				}
-				async provideDocumentSemanticTokens(model: ITextModel, lastResultId: string | null, token: CancellationToken): Promise<SemanticTokens | SemanticTokensEdits | null> {
-					lastResultIds.push(lastResultId);
-					if (lastResultIds.length === 1) {
-						return {
-							resultId: 'full',
-							data: new Uint32Array([0, 0, 1, 0, 0])
-						};
-					}
-					if (lastResultIds.length === 2) {
-						return {
-							resultId: 'invalid-edit',
-							edits: [{ start: 0, deleteCount: 6 }]
-						};
-					}
-					if (lastResultIds.length === 3) {
-						recoveredResultProvided.open();
-						return {
-							resultId: 'recovered-full',
-							data: new Uint32Array([0, 0, 1, 0, 0])
-						};
-					}
-					assert.fail('Unexpected call');
-				}
-				releaseDocumentSemanticTokens(resultId: string | undefined): void {
-					releasedResultIds.push(resultId);
-				}
-			}));
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register(
+					'testMode',
+					new (class implements DocumentSemanticTokensProvider {
+						getLegend(): SemanticTokensLegend {
+							return { tokenTypes: ['class'], tokenModifiers: [] };
+						}
+						async provideDocumentSemanticTokens(
+							model: ITextModel,
+							lastResultId: string | null,
+							token: CancellationToken
+						): Promise<SemanticTokens | SemanticTokensEdits | null> {
+							lastResultIds.push(lastResultId);
+							if (lastResultIds.length === 1) {
+								return {
+									resultId: 'full',
+									data: new Uint32Array([0, 0, 1, 0, 0])
+								};
+							}
+							if (lastResultIds.length === 2) {
+								return {
+									resultId: 'invalid-edit',
+									edits: [{ start: 0, deleteCount: 6 }]
+								};
+							}
+							if (lastResultIds.length === 3) {
+								recoveredResultProvided.open();
+								return {
+									resultId: 'recovered-full',
+									data: new Uint32Array([0, 0, 1, 0, 0])
+								};
+							}
+							assert.fail('Unexpected call');
+						}
+						releaseDocumentSemanticTokens(resultId: string | undefined): void {
+							releasedResultIds.push(resultId);
+						}
+					})()
+				)
+			);
 
 			const textModel = disposables.add(modelService.createModel('a', languageService.createById('testMode')));
 			textModel.onBeforeAttached();
@@ -407,41 +460,52 @@ suite('ModelSemanticColoring', () => {
 			textModel.applyEdits([{ range: new Range(1, 1, 1, 1), text: 'b' }]);
 			await recoveredResultProvided.wait();
 
-			assert.deepStrictEqual({
-				lastResultIds,
-				releasedResultIds
-			}, {
-				lastResultIds: [null, 'full', null],
-				releasedResultIds: ['full', 'invalid-edit']
-			});
+			assert.deepStrictEqual(
+				{
+					lastResultIds,
+					releasedResultIds
+				},
+				{
+					lastResultIds: [null, 'full', null],
+					releasedResultIds: ['full', 'invalid-edit']
+				}
+			);
 		});
 	});
 
 	test('invalid semantic token edits without a previous result are not retried', async () => {
 		await runWithFakedTimers({}, async () => {
-
 			disposables.add(languageService.registerLanguage({ id: 'testMode' }));
 
 			let requestCount = 0;
 			const releasedResultIds: (string | undefined)[] = [];
 			const resultProvided = new Barrier();
 
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode', new class implements DocumentSemanticTokensProvider {
-				getLegend(): SemanticTokensLegend {
-					return { tokenTypes: ['class'], tokenModifiers: [] };
-				}
-				async provideDocumentSemanticTokens(model: ITextModel, lastResultId: string | null, token: CancellationToken): Promise<SemanticTokensEdits> {
-					requestCount++;
-					resultProvided.open();
-					return {
-						resultId: 'invalid-edit',
-						edits: [{ start: 0, deleteCount: 1 }]
-					};
-				}
-				releaseDocumentSemanticTokens(resultId: string | undefined): void {
-					releasedResultIds.push(resultId);
-				}
-			}));
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register(
+					'testMode',
+					new (class implements DocumentSemanticTokensProvider {
+						getLegend(): SemanticTokensLegend {
+							return { tokenTypes: ['class'], tokenModifiers: [] };
+						}
+						async provideDocumentSemanticTokens(
+							model: ITextModel,
+							lastResultId: string | null,
+							token: CancellationToken
+						): Promise<SemanticTokensEdits> {
+							requestCount++;
+							resultProvided.open();
+							return {
+								resultId: 'invalid-edit',
+								edits: [{ start: 0, deleteCount: 1 }]
+							};
+						}
+						releaseDocumentSemanticTokens(resultId: string | undefined): void {
+							releasedResultIds.push(resultId);
+						}
+					})()
+				)
+			);
 
 			const textModel = disposables.add(modelService.createModel('a', languageService.createById('testMode')));
 			textModel.onBeforeAttached();
@@ -449,42 +513,52 @@ suite('ModelSemanticColoring', () => {
 			await resultProvided.wait();
 			await timeout(1000);
 
-			assert.deepStrictEqual({
-				requestCount,
-				releasedResultIds
-			}, {
-				requestCount: 1,
-				releasedResultIds: ['invalid-edit']
-			});
+			assert.deepStrictEqual(
+				{
+					requestCount,
+					releasedResultIds
+				},
+				{
+					requestCount: 1,
+					releasedResultIds: ['invalid-edit']
+				}
+			);
 		});
 	});
 
-	test('issue #161573: onDidChangeSemanticTokens doesn\'t consistently trigger provideDocumentSemanticTokens', async () => {
+	test(`issue #161573: onDidChangeSemanticTokens doesn't consistently trigger provideDocumentSemanticTokens`, async () => {
 		await runWithFakedTimers({}, async () => {
-
 			disposables.add(languageService.registerLanguage({ id: 'testMode' }));
 
 			const emitter = new Emitter<void>();
 			let requestCount = 0;
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode', new class implements DocumentSemanticTokensProvider {
-				onDidChange = emitter.event;
-				getLegend(): SemanticTokensLegend {
-					return { tokenTypes: ['class'], tokenModifiers: [] };
-				}
-				async provideDocumentSemanticTokens(model: ITextModel, lastResultId: string | null, token: CancellationToken): Promise<SemanticTokens | SemanticTokensEdits | null> {
-					requestCount++;
-					if (requestCount === 1) {
-						await timeout(1000);
-						// send a change event
-						emitter.fire();
-						await timeout(1000);
-						return null;
-					}
-					return null;
-				}
-				releaseDocumentSemanticTokens(resultId: string | undefined): void {
-				}
-			}));
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register(
+					'testMode',
+					new (class implements DocumentSemanticTokensProvider {
+						onDidChange = emitter.event;
+						getLegend(): SemanticTokensLegend {
+							return { tokenTypes: ['class'], tokenModifiers: [] };
+						}
+						async provideDocumentSemanticTokens(
+							model: ITextModel,
+							lastResultId: string | null,
+							token: CancellationToken
+						): Promise<SemanticTokens | SemanticTokensEdits | null> {
+							requestCount++;
+							if (requestCount === 1) {
+								await timeout(1000);
+								// send a change event
+								emitter.fire();
+								await timeout(1000);
+								return null;
+							}
+							return null;
+						}
+						releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+					})()
+				)
+			);
 
 			const textModel = disposables.add(modelService.createModel('', languageService.createById('testMode')));
 			// pretend the text model is attached to an editor (so that semantic tokens are computed)
@@ -497,40 +571,55 @@ suite('ModelSemanticColoring', () => {
 
 	test('DocumentSemanticTokens should be pick the token provider with actual items', async () => {
 		await runWithFakedTimers({}, async () => {
-
 			let callCount = 0;
 			disposables.add(languageService.registerLanguage({ id: 'testMode2' }));
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode2', new class implements DocumentSemanticTokensProvider {
-				getLegend(): SemanticTokensLegend {
-					return { tokenTypes: ['class1'], tokenModifiers: [] };
-				}
-				async provideDocumentSemanticTokens(model: ITextModel, lastResultId: string | null, token: CancellationToken): Promise<SemanticTokens | SemanticTokensEdits | null> {
-					callCount++;
-					// For a secondary request return a different value
-					if (lastResultId) {
-						return {
-							data: new Uint32Array([2, 1, 1, 1, 1, 0, 2, 1, 1, 1])
-						};
-					}
-					return {
-						resultId: '1',
-						data: new Uint32Array([0, 1, 1, 1, 1, 0, 2, 1, 1, 1])
-					};
-				}
-				releaseDocumentSemanticTokens(resultId: string | undefined): void {
-				}
-			}));
-			disposables.add(languageFeaturesService.documentSemanticTokensProvider.register('testMode2', new class implements DocumentSemanticTokensProvider {
-				getLegend(): SemanticTokensLegend {
-					return { tokenTypes: ['class2'], tokenModifiers: [] };
-				}
-				async provideDocumentSemanticTokens(model: ITextModel, lastResultId: string | null, token: CancellationToken): Promise<SemanticTokens | SemanticTokensEdits | null> {
-					callCount++;
-					return null;
-				}
-				releaseDocumentSemanticTokens(resultId: string | undefined): void {
-				}
-			}));
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register(
+					'testMode2',
+					new (class implements DocumentSemanticTokensProvider {
+						getLegend(): SemanticTokensLegend {
+							return { tokenTypes: ['class1'], tokenModifiers: [] };
+						}
+						async provideDocumentSemanticTokens(
+							model: ITextModel,
+							lastResultId: string | null,
+							token: CancellationToken
+						): Promise<SemanticTokens | SemanticTokensEdits | null> {
+							callCount++;
+							// For a secondary request return a different value
+							if (lastResultId) {
+								return {
+									data: new Uint32Array([2, 1, 1, 1, 1, 0, 2, 1, 1, 1])
+								};
+							}
+							return {
+								resultId: '1',
+								data: new Uint32Array([0, 1, 1, 1, 1, 0, 2, 1, 1, 1])
+							};
+						}
+						releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+					})()
+				)
+			);
+			disposables.add(
+				languageFeaturesService.documentSemanticTokensProvider.register(
+					'testMode2',
+					new (class implements DocumentSemanticTokensProvider {
+						getLegend(): SemanticTokensLegend {
+							return { tokenTypes: ['class2'], tokenModifiers: [] };
+						}
+						async provideDocumentSemanticTokens(
+							model: ITextModel,
+							lastResultId: string | null,
+							token: CancellationToken
+						): Promise<SemanticTokens | SemanticTokensEdits | null> {
+							callCount++;
+							return null;
+						}
+						releaseDocumentSemanticTokens(resultId: string | undefined): void {}
+					})()
+				)
+			);
 
 			function toArr(arr: Uint32Array): number[] {
 				const result: number[] = [];
@@ -542,7 +631,13 @@ suite('ModelSemanticColoring', () => {
 
 			const textModel = modelService.createModel('Hello world 2', languageService.createById('testMode2'));
 			try {
-				let result = await getDocumentSemanticTokens(languageFeaturesService.documentSemanticTokensProvider, textModel, null, null, CancellationToken.None);
+				let result = await getDocumentSemanticTokens(
+					languageFeaturesService.documentSemanticTokensProvider,
+					textModel,
+					null,
+					null,
+					CancellationToken.None
+				);
 				assert.ok(result, `We should have tokens (1)`);
 				assert.ok(result.tokens, `Tokens are found from multiple providers (1)`);
 				assert.ok(isSemanticTokens(result.tokens), `Tokens are full (1)`);
@@ -552,7 +647,13 @@ suite('ModelSemanticColoring', () => {
 				assert.deepStrictEqual(result.provider.getLegend(), { tokenTypes: ['class1'], tokenModifiers: [] }, `Legend matches the tokens (1)`);
 
 				// Make a second request. Make sure we get the secondary value
-				result = await getDocumentSemanticTokens(languageFeaturesService.documentSemanticTokensProvider, textModel, result.provider, result.tokens.resultId, CancellationToken.None);
+				result = await getDocumentSemanticTokens(
+					languageFeaturesService.documentSemanticTokensProvider,
+					textModel,
+					result.provider,
+					result.tokens.resultId,
+					CancellationToken.None
+				);
 				assert.ok(result, `We should have tokens (2)`);
 				assert.ok(result.tokens, `Tokens are found from multiple providers (2)`);
 				assert.ok(isSemanticTokens(result.tokens), `Tokens are full (2)`);

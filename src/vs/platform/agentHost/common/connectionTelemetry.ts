@@ -6,8 +6,28 @@
 import type { IConnectionDiagnosticError } from './connectionDiagnostics.js';
 import { AhpErrorCodes, JsonRpcErrorCodes } from './state/protocol/errors.js';
 
-type ConnectionTelemetryErrorCategory = 'authentication' | 'authorization' | 'notFound' | 'offline' | 'timeout' | 'cancelled' | 'connectionClosed' | 'dns' | 'tls' | 'network' | 'throttled' | 'httpClient' | 'httpServer' | 'protocol'
-	| 'invalidConfiguration' | 'conflict' | 'fileSystem' | 'invalidResponse' | 'unavailable' | 'policy' | 'unknown';
+type ConnectionTelemetryErrorCategory =
+	| 'authentication'
+	| 'authorization'
+	| 'notFound'
+	| 'offline'
+	| 'timeout'
+	| 'cancelled'
+	| 'connectionClosed'
+	| 'dns'
+	| 'tls'
+	| 'network'
+	| 'throttled'
+	| 'httpClient'
+	| 'httpServer'
+	| 'protocol'
+	| 'invalidConfiguration'
+	| 'conflict'
+	| 'fileSystem'
+	| 'invalidResponse'
+	| 'unavailable'
+	| 'policy'
+	| 'unknown';
 
 const categorizedConnectionErrorCodes = {
 	AgentHostInvalidConfiguration: 'invalidConfiguration',
@@ -17,7 +37,7 @@ const categorizedConnectionErrorCodes = {
 	AgentHostUnavailable: 'unavailable',
 	AgentHostThrottled: 'throttled',
 	MissionControlOwnerMismatch: 'conflict',
-	MissionControlPolicyDisabled: 'policy',
+	MissionControlPolicyDisabled: 'policy'
 } as const satisfies Record<string, ConnectionTelemetryErrorCategory>;
 
 export type CategorizedConnectionErrorCode = keyof typeof categorizedConnectionErrorCodes;
@@ -29,7 +49,11 @@ export type CategorizedConnectionErrorCode = keyof typeof categorizedConnectionE
  * elsewhere in the cause chain, so it can also refine a wrapping error's status.
  */
 export class CategorizedConnectionError extends Error {
-	constructor(readonly code: CategorizedConnectionErrorCode, message: string, options?: ErrorOptions) {
+	constructor(
+		readonly code: CategorizedConnectionErrorCode,
+		message: string,
+		options?: ErrorOptions
+	) {
 		super(message, options);
 	}
 }
@@ -41,17 +65,49 @@ export interface IConnectionTelemetryError {
 }
 
 export type ConnectionTelemetryErrorClassification = {
-	errorCategory?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Allowlisted failure category derived from structured codes, never error text.' };
-	errorCode?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Known JSON-RPC or AHP error code; arbitrary server codes are omitted.' };
-	statusCode?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Validated HTTP status from the failure or its bounded cause chain.' };
+	errorCategory?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Allowlisted failure category derived from structured codes, never error text.';
+	};
+	errorCode?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Known JSON-RPC or AHP error code; arbitrary server codes are omitted.';
+	};
+	statusCode?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Validated HTTP status from the failure or its bounded cause chain.';
+	};
 };
 
 const knownProtocolCodes = [...Object.values(JsonRpcErrorCodes), ...Object.values(AhpErrorCodes)];
 const knownProtocolCodeSet = new Set<unknown>(knownProtocolCodes);
 const connectionTelemetryErrorCategories: Record<ConnectionTelemetryErrorCategory, true> = {
-	authentication: true, authorization: true, notFound: true, offline: true, timeout: true, cancelled: true, connectionClosed: true, dns: true,
-	tls: true, network: true, throttled: true, httpClient: true, httpServer: true, protocol: true,
-	invalidConfiguration: true, conflict: true, fileSystem: true, invalidResponse: true, unavailable: true, policy: true, unknown: true,
+	authentication: true,
+	authorization: true,
+	notFound: true,
+	offline: true,
+	timeout: true,
+	cancelled: true,
+	connectionClosed: true,
+	dns: true,
+	tls: true,
+	network: true,
+	throttled: true,
+	httpClient: true,
+	httpServer: true,
+	protocol: true,
+	invalidConfiguration: true,
+	conflict: true,
+	fileSystem: true,
+	invalidResponse: true,
+	unavailable: true,
+	policy: true,
+	unknown: true
 };
 
 function isConnectionTelemetryErrorCategory(value: unknown): value is ConnectionTelemetryErrorCategory {
@@ -63,12 +119,16 @@ function isHttpStatus(value: unknown): value is number {
 }
 
 /** Keeps only allowlisted fields and values, for telemetry errors that may not have come from {@link getConnectionTelemetryError}. */
-export function toConnectionTelemetryError(value: { readonly errorCategory?: unknown; readonly errorCode?: unknown; readonly statusCode?: unknown }): IConnectionTelemetryError {
+export function toConnectionTelemetryError(value: {
+	readonly errorCategory?: unknown;
+	readonly errorCode?: unknown;
+	readonly statusCode?: unknown;
+}): IConnectionTelemetryError {
 	const { errorCategory, errorCode, statusCode } = value;
 	return {
 		...(isConnectionTelemetryErrorCategory(errorCategory) ? { errorCategory } : {}),
 		...(typeof errorCode === 'number' && knownProtocolCodeSet.has(errorCode) ? { errorCode } : {}),
-		...(isHttpStatus(statusCode) ? { statusCode } : {}),
+		...(isHttpStatus(statusCode) ? { statusCode } : {})
 	};
 }
 
@@ -99,16 +159,37 @@ export function getConnectionTelemetryError(error: IConnectionDiagnosticError | 
 			category = 'notFound';
 		} else if (current.name === 'Canceled' || current.name === 'AbortError') {
 			category = 'cancelled';
-		} else if (current.name === 'TimeoutError' || current.code === 'ETIMEDOUT' || current.code === 'UND_ERR_CONNECT_TIMEOUT' || status === 408 || status === 504) {
+		} else if (
+			current.name === 'TimeoutError' ||
+			current.code === 'ETIMEDOUT' ||
+			current.code === 'UND_ERR_CONNECT_TIMEOUT' ||
+			status === 408 ||
+			status === 504
+		) {
 			category = 'timeout';
 		} else if (current.code === '-32000') {
 			category = 'connectionClosed';
 		} else if (current.code === 'ENOTFOUND' || current.code === 'EAI_AGAIN') {
 			category = 'dns';
-		} else if (current.code === 'CERT_HAS_EXPIRED' || current.code === 'DEPTH_ZERO_SELF_SIGNED_CERT' || current.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' || current.code === 'ERR_TLS_CERT_ALTNAME_INVALID'
-			|| current.code === 'SELF_SIGNED_CERT_IN_CHAIN' || current.code === 'UNABLE_TO_GET_ISSUER_CERT' || current.code === 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY' || current.code === 'CERT_UNTRUSTED') {
+		} else if (
+			current.code === 'CERT_HAS_EXPIRED' ||
+			current.code === 'DEPTH_ZERO_SELF_SIGNED_CERT' ||
+			current.code === 'UNABLE_TO_VERIFY_LEAF_SIGNATURE' ||
+			current.code === 'ERR_TLS_CERT_ALTNAME_INVALID' ||
+			current.code === 'SELF_SIGNED_CERT_IN_CHAIN' ||
+			current.code === 'UNABLE_TO_GET_ISSUER_CERT' ||
+			current.code === 'UNABLE_TO_GET_ISSUER_CERT_LOCALLY' ||
+			current.code === 'CERT_UNTRUSTED'
+		) {
 			category = 'tls';
-		} else if (current.code === 'ECONNRESET' || current.code === 'ECONNREFUSED' || current.code === 'ENETUNREACH' || current.code === 'EHOSTUNREACH' || current.code === 'EPIPE' || current.code === 'UND_ERR_SOCKET') {
+		} else if (
+			current.code === 'ECONNRESET' ||
+			current.code === 'ECONNREFUSED' ||
+			current.code === 'ENETUNREACH' ||
+			current.code === 'EHOSTUNREACH' ||
+			current.code === 'EPIPE' ||
+			current.code === 'UND_ERR_SOCKET'
+		) {
 			category = 'network';
 		} else if (status === 429) {
 			category = 'throttled';
@@ -130,6 +211,6 @@ export function getConnectionTelemetryError(error: IConnectionDiagnosticError | 
 	return {
 		errorCategory,
 		...(errorCode === undefined ? {} : { errorCode }),
-		...(statusCode === undefined ? {} : { statusCode }),
+		...(statusCode === undefined ? {} : { statusCode })
 	};
 }

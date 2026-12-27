@@ -26,23 +26,31 @@ suite('PortsTableCellRenderer', () => {
 	test('shows the inline actions that apply to each row, and runs them with that row', () => {
 		const menuId = new MenuId('PortsTableTestInline');
 		const commandId = 'portsTableTest.stop';
-		store.add(MenuRegistry.appendMenuItem(menuId, {
-			command: { id: commandId, title: 'Stop', icon: Codicon.close },
-			when: ContextKeyExpr.equals('portsTableTest.closeable', true),
-		}));
+		store.add(
+			MenuRegistry.appendMenuItem(menuId, {
+				command: { id: commandId, title: 'Stop', icon: Codicon.close },
+				when: ContextKeyExpr.equals('portsTableTest.closeable', true)
+			})
+		);
 
 		const executed: unknown[][] = [];
-		const instantiationService = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService())),
-		}, store);
+		const instantiationService = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(new TestConfigurationService()))
+			},
+			store
+		);
 		instantiationService.stub(ICommandService, {
-			executeCommand: async (id: string, ...args: unknown[]) => { executed.push([id, ...args]); return undefined; },
+			executeCommand: async (id: string, ...args: unknown[]) => {
+				executed.push([id, ...args]);
+				return undefined;
+			}
 		});
 		instantiationService.stub(IMenuService, store.add(instantiationService.createInstance(MenuService)));
 
 		const renderer = instantiationService.createInstance(PortsTableCellRenderer<ITestPort>, {
 			getContextKeys: row => [['portsTableTest.closeable', row.closeable]],
-			getActionContext: row => ({ port: row.port }),
+			getActionContext: row => ({ port: row.port })
 		});
 		const template = renderer.renderTemplate(document.createElement('div'));
 		store.add({ dispose: () => renderer.disposeTemplate(template) });
@@ -51,7 +59,7 @@ suite('PortsTableCellRenderer', () => {
 		const describe = (data: IPortsTableCellTemplateData) => ({
 			label: data.label.element.textContent,
 			link: data.label.element.classList.contains('ports-view-actionbar-cell-localaddress'),
-			actions: data.actionBar.viewItems.length,
+			actions: data.actionBar.viewItems.length
 		});
 
 		renderer.renderElement(cell({ port: 3000, closeable: true }), 0, template);
@@ -61,10 +69,13 @@ suite('PortsTableCellRenderer', () => {
 		renderer.renderElement(cell({ port: 5173, closeable: false }), 1, template);
 		const notCloseable = describe(template);
 
-		assert.deepStrictEqual({ closeable, notCloseable, executed }, {
-			closeable: { label: 'http://localhost:3000', link: true, actions: 1 },
-			notCloseable: { label: 'http://localhost:5173', link: true, actions: 0 },
-			executed: [[commandId, { port: 3000 }]],
-		});
+		assert.deepStrictEqual(
+			{ closeable, notCloseable, executed },
+			{
+				closeable: { label: 'http://localhost:3000', link: true, actions: 1 },
+				notCloseable: { label: 'http://localhost:5173', link: true, actions: 0 },
+				executed: [[commandId, { port: 3000 }]]
+			}
+		);
 	});
 });

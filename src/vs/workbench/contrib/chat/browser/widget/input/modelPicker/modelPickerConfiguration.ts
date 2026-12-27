@@ -7,7 +7,14 @@ import * as dom from '../../../../../../../base/browser/dom.js';
 import { localize } from '../../../../../../../nls.js';
 import { ILanguageModelChatMetadataAndIdentifier } from '../../../../common/languageModels.js';
 import type { ILocalModelConfigSummary } from './modelPickerLocalModelItems.js';
-import { getModelConfigDescription, getModelConfigProperty, getModelConfigSummary, IModelConfigurationAccess, MODEL_CONFIG_GROUP_CONTEXT, MODEL_CONFIG_GROUP_EFFORT } from './modelPickerModelConfig.js';
+import {
+	getModelConfigDescription,
+	getModelConfigProperty,
+	getModelConfigSummary,
+	IModelConfigurationAccess,
+	MODEL_CONFIG_GROUP_CONTEXT,
+	MODEL_CONFIG_GROUP_EFFORT
+} from './modelPickerModelConfig.js';
 
 /**
  * Renders the thinking effort and context readout shown beside the model name in the
@@ -23,24 +30,26 @@ export function renderModelConfigurationButton(
 	configurationAccess: IModelConfigurationAccess,
 	hidden: boolean,
 	tierLabel?: string,
-	localModelReadout?: ILocalModelConfigSummary,
+	localModelReadout?: ILocalModelConfigSummary
 ): void {
 	if (!hidden && model && localModelReadout) {
 		dom.reset(button, dom.$('span.chat-input-picker-label', undefined, localModelReadout.label));
 		button.style.display = '';
-		button.ariaLabel = localize('chat.modelPicker.detailsAriaLabel', "{0} details, {1}", model.metadata.name, localModelReadout.description);
+		button.ariaLabel = localize('chat.modelPicker.detailsAriaLabel', '{0} details, {1}', model.metadata.name, localModelReadout.description);
 		return;
 	}
 	const summary = tierLabel ?? getModelConfigSummary(model, configurationAccess);
-	const configurable = !!getModelConfigProperty(model, configurationAccess, MODEL_CONFIG_GROUP_EFFORT) || !!getModelConfigProperty(model, configurationAccess, MODEL_CONFIG_GROUP_CONTEXT);
+	const configurable =
+		!!getModelConfigProperty(model, configurationAccess, MODEL_CONFIG_GROUP_EFFORT) ||
+		!!getModelConfigProperty(model, configurationAccess, MODEL_CONFIG_GROUP_CONTEXT);
 	if (hidden || !model || (!configurable && !summary)) {
 		button.style.display = 'none';
 		return;
 	}
 
-	const label = summary ?? localize('chat.modelPicker.configureLabel', "Configure");
+	const label = summary ?? localize('chat.modelPicker.configureLabel', 'Configure');
 	dom.reset(button, dom.$('span.chat-input-picker-label', undefined, label));
 	button.style.display = '';
 	const description = (tierLabel ? undefined : getModelConfigDescription(model, configurationAccess)) ?? label;
-	button.ariaLabel = localize('chat.modelPicker.detailsAriaLabel', "{0} details, {1}", model.metadata.name, description);
+	button.ariaLabel = localize('chat.modelPicker.detailsAriaLabel', '{0} details, {1}', model.metadata.name, description);
 }

@@ -22,7 +22,6 @@ export interface ICustomViewActions {
 }
 
 export interface ICustomViewDescriptor {
-
 	/** Stable id, used by `ICustomViewService.showCustomView`. */
 	readonly id: string;
 
@@ -47,7 +46,6 @@ export interface ICustomViewDescriptor {
  * when it is hidden.
  */
 export abstract class AbstractCustomView extends Disposable {
-
 	/** Shown in the header. Observable so it can settle after an async load. */
 	abstract readonly title: IObservable<string>;
 
@@ -66,7 +64,7 @@ export abstract class AbstractCustomView extends Disposable {
 	/** Called whenever the available content area changes. */
 	abstract layout(width: number, height: number): void;
 
-	focus(): void { }
+	focus(): void {}
 }
 
 export const ICustomViewService = createDecorator<ICustomViewService>('customViewService');
@@ -87,7 +85,6 @@ export interface ICustomViewOpenRequest {
  * through commands and keybindings.
  */
 export interface ICustomViewService {
-
 	readonly _serviceBrand: undefined;
 
 	/** The view that should currently be rendered, or `undefined` for none. */

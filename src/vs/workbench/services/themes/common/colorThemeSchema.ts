@@ -148,9 +148,15 @@ const textmateColorSchema: IJSONSchema = {
 				},
 				fontStyle: {
 					type: 'string',
-					description: nls.localize('schema.token.fontStyle', 'Font style of the rule: \'italic\', \'bold\', \'underline\', \'strikethrough\' or a combination. The empty string unsets inherited settings.'),
+					description: nls.localize(
+						'schema.token.fontStyle',
+						"Font style of the rule: 'italic', 'bold', 'underline', 'strikethrough' or a combination. The empty string unsets inherited settings."
+					),
 					pattern: '^(\\s*\\b(italic|bold|underline|strikethrough))*\\s*$',
-					patternErrorMessage: nls.localize('schema.fontStyle.error', 'Font style must be \'italic\', \'bold\', \'underline\', \'strikethrough\' or a combination or the empty string.'),
+					patternErrorMessage: nls.localize(
+						'schema.fontStyle.error',
+						"Font style must be 'italic', 'bold', 'underline', 'strikethrough' or a combination or the empty string."
+					),
 					defaultSnippets: [
 						{ label: nls.localize('schema.token.fontStyle.none', 'None (clear inherited style)'), bodyText: '""' },
 						{ body: 'italic' },
@@ -176,11 +182,17 @@ const textmateColorSchema: IJSONSchema = {
 				},
 				fontSize: {
 					type: 'number',
-					description: nls.localize('schema.token.fontSize', 'Font size multiplier for the token (e.g., 1.2 will use 1.2 times the default font size).')
+					description: nls.localize(
+						'schema.token.fontSize',
+						'Font size multiplier for the token (e.g., 1.2 will use 1.2 times the default font size).'
+					)
 				},
 				lineHeight: {
 					type: 'number',
-					description: nls.localize('schema.token.lineHeight', 'Line height multiplier for the token (e.g., 1.2 will use 1.2 times the default height). If the font size is set and the line height is not explicitly set, the line height will be computed based on the font size.')
+					description: nls.localize(
+						'schema.token.lineHeight',
+						'Line height multiplier for the token (e.g., 1.2 will use 1.2 times the default height). If the font size is set and the line height is not explicitly set, the line height will be computed based on the font size.'
+					)
 				}
 			},
 			additionalProperties: false,
@@ -222,9 +234,7 @@ const textmateColorSchema: IJSONSchema = {
 				$ref: '#/definitions/settings'
 			}
 		},
-		required: [
-			'settings'
-		],
+		required: ['settings'],
 		additionalProperties: false
 	}
 };
@@ -242,14 +252,15 @@ const colorThemeSchema: IJSONSchema = {
 			additionalProperties: false
 		},
 		tokenColors: {
-			anyOf: [{
-				type: 'string',
-				description: nls.localize('schema.tokenColors.path', 'Path to a tmTheme file (relative to the current file).')
-			},
-			{
-				description: nls.localize('schema.colors', 'Colors for syntax highlighting'),
-				$ref: textmateColorsSchemaId
-			}
+			anyOf: [
+				{
+					type: 'string',
+					description: nls.localize('schema.tokenColors.path', 'Path to a tmTheme file (relative to the current file).')
+				},
+				{
+					description: nls.localize('schema.colors', 'Colors for syntax highlighting'),
+					$ref: textmateColorsSchemaId
+				}
 			]
 		},
 		semanticHighlighting: {
@@ -263,8 +274,6 @@ const colorThemeSchema: IJSONSchema = {
 		}
 	}
 };
-
-
 
 export function registerColorThemeSchemas() {
 	const schemaRegistry = Registry.as<IJSONContributionRegistry>(JSONExtensions.JSONContribution);

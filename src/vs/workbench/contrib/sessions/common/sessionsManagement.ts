@@ -15,9 +15,35 @@ import { URI } from '../../../../base/common/uri.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { IAutomationSessionTemplate } from '../../chat/common/automations/automation.js';
-import { IChat, ISession, ISessionCanvas, ISessionCanvasDefinition, ISessionCreationReference, ISessionWorkspaceConfig, ISessionType, ISessionWorkspace, ISideChatSelection, isSessionCreated, type SessionCanvasDefinitionSnapshot } from '../../../services/sessions/common/session.js';
+import {
+	IChat,
+	ISession,
+	ISessionCanvas,
+	ISessionCanvasDefinition,
+	ISessionCreationReference,
+	ISessionWorkspaceConfig,
+	ISessionType,
+	ISessionWorkspace,
+	ISideChatSelection,
+	isSessionCreated,
+	type SessionCanvasDefinitionSnapshot
+} from '../../../services/sessions/common/session.js';
 import type { ICanvasOpenOptions, ICanvasReference } from '../../../common/canvasReference.js';
-import { IAutomationSessionConfiguration, IChatMovedEvent, IDeleteChatOptions, type IForkChatOptions, type INestedChatWorkspace, ISessionChangesetOperationInvokedEvent, ISessionConfigurationSnapshot, ISessionCreationTarget, type ISessionReplacedEvent, ISendRequestOptions as ISessionsProviderSendRequestOptions, type SessionResourceResolveReason, ICreateNewChatOptions, ISessionDraftConfiguration } from './sessionsProvider.js';
+import {
+	IAutomationSessionConfiguration,
+	IChatMovedEvent,
+	IDeleteChatOptions,
+	type IForkChatOptions,
+	type INestedChatWorkspace,
+	ISessionChangesetOperationInvokedEvent,
+	ISessionConfigurationSnapshot,
+	ISessionCreationTarget,
+	type ISessionReplacedEvent,
+	ISendRequestOptions as ISessionsProviderSendRequestOptions,
+	type SessionResourceResolveReason,
+	ICreateNewChatOptions,
+	ISessionDraftConfiguration
+} from './sessionsProvider.js';
 
 export interface IManagedSessionWorktree extends IAgentHostManagedWorktree {
 	readonly providerId: string;
@@ -50,8 +76,7 @@ export interface ISendRequestOptions extends ISessionsProviderSendRequestOptions
 
 /** Where {@link ISessionsManagementService.moveChat} moves a chat: after `after` (first when `undefined`) in `session`, or into a new session. */
 export type ISessionChatMoveTarget =
-	| { readonly kind: 'session'; readonly session: ISession; readonly after: IChat | undefined }
-	| { readonly kind: 'newSession' };
+	{ readonly kind: 'session'; readonly session: ISession; readonly after: IChat | undefined } | { readonly kind: 'newSession' };
 
 export interface IDeferredNewSessionRequestOptions {
 	readonly kind: 'deferred';
@@ -331,7 +356,6 @@ export interface ISessionsManagementService {
 	 * the sessions of other folders in an editor window. `includeHidden` includes those sessions for cross-workspace maintenance.
 	 */
 	getSessions(options?: { readonly includeHidden?: boolean }): ISession[];
-
 
 	/**
 	 * Get new sessions whose first request is still being prepared or sent.
@@ -681,13 +705,22 @@ export interface ISessionsManagementService {
 	 * service was disposed during the send. Rejects (after disposing the
 	 * stranded draft) if the send fails.
 	 */
-	createAndSendNewChatRequest(folderUri: URI, options: NewSessionRequestOptions, createOptions?: ICreateNewSessionOptions, token?: CancellationToken): Promise<ISession | undefined>;
+	createAndSendNewChatRequest(
+		folderUri: URI,
+		options: NewSessionRequestOptions,
+		createOptions?: ICreateNewSessionOptions,
+		token?: CancellationToken
+	): Promise<ISession | undefined>;
 
 	/**
 	 * Create a workspace-less quick chat and send a request without navigating
 	 * into it. The quick chat appears in the sessions list after commit.
 	 */
-	createAndSendQuickChatRequest(options: ISendRequestOptions, createOptions?: ICreateNewSessionOptions, token?: CancellationToken): Promise<ISession | undefined>;
+	createAndSendQuickChatRequest(
+		options: ISendRequestOptions,
+		createOptions?: ICreateNewSessionOptions,
+		token?: CancellationToken
+	): Promise<ISession | undefined>;
 
 	/**
 	 * Send a request for an existing chat within a session.
@@ -826,7 +859,13 @@ export interface ISessionsManagementService {
 	listCanvases(session: ISession, chat: IChat): Promise<SessionCanvasDefinitionSnapshot>;
 
 	/** Open or focus one stable instance of a registered canvas type. */
-	openCanvas(session: ISession, chat: IChat, canvas: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>, instanceId: string, options?: ICanvasOpenOptions): Promise<void>;
+	openCanvas(
+		session: ISession,
+		chat: IChat,
+		canvas: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>,
+		instanceId: string,
+		options?: ICanvasOpenOptions
+	): Promise<void>;
 
 	/**
 	 * Create an unlisted quick chat, on the first provider that supports it, that can start a session with a canvas
@@ -892,7 +931,7 @@ export const ISessionsManagementService = createDecorator<ISessionsManagementSer
 export function inheritableSessionTarget(
 	sessionsManagementService: ISessionsManagementService,
 	session: (Pick<ISession, 'providerId' | 'sessionType'> & { readonly resource?: URI }) | undefined,
-	folderUri: URI | undefined,
+	folderUri: URI | undefined
 ): Partial<ISessionCreationTarget> {
 	if (!session || !folderUri) {
 		return {};
@@ -910,7 +949,12 @@ export function inheritableSessionTarget(
  * from before its acceptance on. Register it before sending, and keep it alive for the request rather than for the UI
  * that sent it, which can be gone by then. It disposes itself after the end.
  */
-export function trackNewSessionRequestEnd(sessionsManagementService: ISessionsManagementService, owner: INewSessionDraftSlot, session: ISession, onEnd: (event: INewSessionRequestEndedEvent) => void): IDisposable {
+export function trackNewSessionRequestEnd(
+	sessionsManagementService: ISessionsManagementService,
+	owner: INewSessionDraftSlot,
+	session: ISession,
+	onEnd: (event: INewSessionRequestEndedEvent) => void
+): IDisposable {
 	let sessionId = session.sessionId;
 	const follow = ({ from, to }: { readonly from: ISession; readonly to: ISession }) => {
 		if (from.sessionId === sessionId) {
@@ -920,12 +964,14 @@ export function trackNewSessionRequestEnd(sessionsManagementService: ISessionsMa
 	const store = new DisposableStore();
 	store.add(sessionsManagementService.onDidReplaceNewDraftSession(follow));
 	store.add(sessionsManagementService.onDidReplaceSession(follow));
-	store.add(sessionsManagementService.onDidEndNewSessionRequest(event => {
-		if (event.owner === owner && event.session.sessionId === sessionId) {
-			store.dispose();
-			onEnd(event);
-		}
-	}));
+	store.add(
+		sessionsManagementService.onDidEndNewSessionRequest(event => {
+			if (event.owner === owner && event.session.sessionId === sessionId) {
+				store.dispose();
+				onEnd(event);
+			}
+		})
+	);
 	return store;
 }
 
@@ -938,7 +984,12 @@ export function trackNewSessionRequestEnd(sessionsManagementService: ISessionsMa
  * provider does not report it never calls it. Register it before sending, and dispose it when the request ends; it follows
  * the session's replacements, and disposes itself after the call.
  */
-export function trackNewSessionRequestSent(sessionsManagementService: ISessionsManagementService, owner: INewSessionDraftSlot, session: ISession, onSent: (session: ISession) => void): IDisposable {
+export function trackNewSessionRequestSent(
+	sessionsManagementService: ISessionsManagementService,
+	owner: INewSessionDraftSlot,
+	session: ISession,
+	onSent: (session: ISession) => void
+): IDisposable {
 	let current = session;
 	let dispatched = false;
 	const follow = ({ from, to }: { readonly from: ISession; readonly to: ISession }) => {
@@ -956,19 +1007,23 @@ export function trackNewSessionRequestSent(sessionsManagementService: ISessionsM
 	};
 	store.add(sessionsManagementService.onDidReplaceNewDraftSession(follow));
 	store.add(sessionsManagementService.onDidReplaceSession(follow));
-	store.add(sessionsManagementService.onDidDispatchNewSessionRequest(event => {
-		if (!dispatched && event.owner === owner && event.session.sessionId === current.sessionId) {
-			dispatched = true;
+	store.add(
+		sessionsManagementService.onDidDispatchNewSessionRequest(event => {
+			if (!dispatched && event.owner === owner && event.session.sessionId === current.sessionId) {
+				dispatched = true;
+				callIfOpenable();
+			}
+		})
+	);
+	store.add(
+		sessionsManagementService.onDidChangeSession(changes => {
+			// An empty change asks to read every session again.
+			if (!dispatched || (changes.length && !changes.some(change => change.kind !== 'removed' && change.session.sessionId === current.sessionId))) {
+				return;
+			}
 			callIfOpenable();
-		}
-	}));
-	store.add(sessionsManagementService.onDidChangeSession(changes => {
-		// An empty change asks to read every session again.
-		if (!dispatched || changes.length && !changes.some(change => change.kind !== 'removed' && change.session.sessionId === current.sessionId)) {
-			return;
-		}
-		callIfOpenable();
-	}));
+		})
+	);
 	return store;
 }
 

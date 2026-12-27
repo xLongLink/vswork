@@ -17,7 +17,7 @@ export const CDPErrorCode = {
 	/** Internal error */
 	InternalError: -32603,
 	/** Server error (generic) */
-	ServerError: -32000,
+	ServerError: -32000
 } as const;
 
 /**
@@ -166,7 +166,6 @@ export interface ICDPTarget extends IDisposable {
  * Service interface for managing CDP targets and browser contexts.
  */
 export interface ICDPBrowserTarget extends ICDPTarget {
-
 	// Browser-level information
 	/** Get browser version info for CDP Browser.getVersion */
 	getVersion(): CDPBrowserVersion;

@@ -46,7 +46,9 @@ export class InlineCompletionsUnificationImpl extends Disposable implements IInl
 	readonly _serviceBrand: undefined;
 
 	private _state = new InlineCompletionsUnificationState(false, false, false, []);
-	public get state(): IInlineCompletionsUnificationState { return this._state; }
+	public get state(): IInlineCompletionsUnificationState {
+		return this._state;
+	}
 
 	private isRunningUnificationExperiment;
 
@@ -77,26 +79,34 @@ export class InlineCompletionsUnificationImpl extends Disposable implements IInl
 
 		this._assignmentService.addTelemetryAssignmentFilter({
 			id: 'inlineCompletionsUnification',
-			exclude: (assignment) => assignment.startsWith(EXTENSION_UNIFICATION_PREFIX) && this._state.extensionUnification !== this._configurationService.getValue<boolean>(ExtensionUnificationSetting),
+			exclude: assignment =>
+				assignment.startsWith(EXTENSION_UNIFICATION_PREFIX) &&
+				this._state.extensionUnification !== this._configurationService.getValue<boolean>(ExtensionUnificationSetting),
 			onDidChange: Event.any(this._onDidChangeExtensionUnificationState.event, this._onDidChangeExtensionUnificationSetting.event)
 		});
 
-		this._register(this._extensionEnablementService.onEnablementChanged((extensions) => {
-			if (extensions.some(ext => relevantExtensions.includes(ext.identifier.id.toLowerCase()))) {
-				this._update();
-			}
-		}));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(ExtensionUnificationSetting)) {
-				this._update();
-				this._onDidChangeExtensionUnificationSetting.fire();
-			}
-		}));
-		this._register(this._extensionService.onDidChangeExtensions(({ added }) => {
-			if (added.some(ext => relevantExtensions.includes(ext.identifier.value.toLowerCase()))) {
-				this._update();
-			}
-		}));
+		this._register(
+			this._extensionEnablementService.onEnablementChanged(extensions => {
+				if (extensions.some(ext => relevantExtensions.includes(ext.identifier.id.toLowerCase()))) {
+					this._update();
+				}
+			})
+		);
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(ExtensionUnificationSetting)) {
+					this._update();
+					this._onDidChangeExtensionUnificationSetting.fire();
+				}
+			})
+		);
+		this._register(
+			this._extensionService.onDidChangeExtensions(({ added }) => {
+				if (added.some(ext => relevantExtensions.includes(ext.identifier.value.toLowerCase()))) {
+					this._update();
+				}
+			})
+		);
 		this._register(this._assignmentService.onDidRefetchAssignments(() => this._update()));
 		this._update();
 	}
@@ -108,7 +118,8 @@ export class InlineCompletionsUnificationImpl extends Disposable implements IInl
 			this._isExtensionUnificationActive()
 		]);
 
-		const extensionStatesMatchUnificationSetting = this._configurationService.getValue<boolean>(ExtensionUnificationSetting) === extensionUnificationEnabled;
+		const extensionStatesMatchUnificationSetting =
+			this._configurationService.getValue<boolean>(ExtensionUnificationSetting) === extensionUnificationEnabled;
 
 		// Intentionally read the current experiments after fetching the treatments
 		const currentExperiments = await this._assignmentService.getCurrentExperiments();
@@ -116,7 +127,9 @@ export class InlineCompletionsUnificationImpl extends Disposable implements IInl
 			codeUnificationFF === true,
 			modelUnificationFF === true,
 			extensionUnificationEnabled,
-			currentExperiments?.filter(exp => exp.startsWith(CODE_UNIFICATION_PREFIX) || (extensionStatesMatchUnificationSetting && exp.startsWith(EXTENSION_UNIFICATION_PREFIX))) ?? []
+			currentExperiments?.filter(
+				exp => exp.startsWith(CODE_UNIFICATION_PREFIX) || (extensionStatesMatchUnificationSetting && exp.startsWith(EXTENSION_UNIFICATION_PREFIX))
+			) ?? []
 		);
 		if (this._state.equals(newState)) {
 			return;
@@ -157,7 +170,9 @@ export class InlineCompletionsUnificationImpl extends Disposable implements IInl
 			return true;
 		}
 
-		const completionsExtensionDisabledByUnification = completionExtensionInstalled.some(ext => this._extensionEnablementService.getEnablementState(ext) === EnablementState.DisabledByUnification);
+		const completionsExtensionDisabledByUnification = completionExtensionInstalled.some(
+			ext => this._extensionEnablementService.getEnablementState(ext) === EnablementState.DisabledByUnification
+		);
 
 		return !!chatExtension && completionsExtensionDisabledByUnification;
 	}
@@ -169,14 +184,15 @@ class InlineCompletionsUnificationState implements IInlineCompletionsUnification
 		public readonly modelUnification: boolean,
 		public readonly extensionUnification: boolean,
 		public readonly expAssignments: string[]
-	) {
-	}
+	) {}
 
 	equals(other: IInlineCompletionsUnificationState): boolean {
-		return this.codeUnification === other.codeUnification
-			&& this.modelUnification === other.modelUnification
-			&& this.extensionUnification === other.extensionUnification
-			&& equals(this.expAssignments, other.expAssignments);
+		return (
+			this.codeUnification === other.codeUnification &&
+			this.modelUnification === other.modelUnification &&
+			this.extensionUnification === other.extensionUnification &&
+			equals(this.expAssignments, other.expAssignments)
+		);
 	}
 }
 

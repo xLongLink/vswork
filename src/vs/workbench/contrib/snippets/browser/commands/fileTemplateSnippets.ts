@@ -17,14 +17,13 @@ import { Snippet } from '../snippetsFile.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 
 export class ApplyFileSnippetAction extends SnippetsAction {
-
 	static readonly Id = 'workbench.action.populateFileFromSnippet';
 
 	constructor() {
 		super({
 			id: ApplyFileSnippetAction.Id,
-			title: localize2('label', "Fill File with Snippet"),
-			f1: true,
+			title: localize2('label', 'Fill File with Snippet'),
+			f1: true
 		});
 	}
 
@@ -40,7 +39,11 @@ export class ApplyFileSnippetAction extends SnippetsAction {
 		}
 
 		const resourceUri = editor.getModel().uri;
-		const snippets = await snippetService.getSnippets(undefined, resourceUri, { fileTemplateSnippets: true, noRecencySort: true, includeNoPrefixSnippets: true });
+		const snippets = await snippetService.getSnippets(undefined, resourceUri, {
+			fileTemplateSnippets: true,
+			noRecencySort: true,
+			includeNoPrefixSnippets: true
+		});
 		if (snippets.length === 0) {
 			return;
 		}
@@ -55,17 +58,18 @@ export class ApplyFileSnippetAction extends SnippetsAction {
 			editor.getModel().setLanguage(langService.createById(selection.langId), ApplyFileSnippetAction.Id);
 
 			// apply snippet edit -> replaces everything
-			SnippetController2.get(editor)?.apply([{
-				range: editor.getModel().getFullModelRange(),
-				template: selection.snippet.body
-			}]);
+			SnippetController2.get(editor)?.apply([
+				{
+					range: editor.getModel().getFullModelRange(),
+					template: selection.snippet.body
+				}
+			]);
 
 			editor.focus();
 		}
 	}
 
 	private async _pick(quickInputService: IQuickInputService, langService: ILanguageService, snippets: Snippet[]) {
-
 		// spread snippet onto each language it supports
 		type SnippetAndLanguage = { langId: string; snippet: Snippet };
 		const all: SnippetAndLanguage[] = [];
@@ -87,7 +91,6 @@ export class ApplyFileSnippetAction extends SnippetsAction {
 		for (const group of groups) {
 			let first = true;
 			for (const item of group) {
-
 				if (first) {
 					picks.push({
 						type: 'separator',
@@ -106,7 +109,7 @@ export class ApplyFileSnippetAction extends SnippetsAction {
 
 		const pick = await quickInputService.pick(picks, {
 			placeHolder: localize('placeholder', 'Select a snippet'),
-			matchOnDetail: true,
+			matchOnDetail: true
 		});
 
 		return pick?.snippet;

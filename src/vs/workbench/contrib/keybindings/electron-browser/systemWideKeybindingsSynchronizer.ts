@@ -21,7 +21,6 @@ export interface ISystemWideKeybindingsSynchronizerOptions {
 }
 
 export class SystemWideKeybindingsSynchronizer extends Disposable {
-
 	private readonly syncScheduler: RunOnceScheduler;
 	private readonly syncSequencer = new Sequencer();
 	private lastProcessedPayload: readonly INativeSystemWideKeybinding[] | undefined;
@@ -35,21 +34,25 @@ export class SystemWideKeybindingsSynchronizer extends Disposable {
 		private readonly keybindingService: IKeybindingService,
 		private readonly nativeHostService: INativeHostService,
 		private readonly logService: ILogService,
-		contextKeyService: IContextKeyService,
+		contextKeyService: IContextKeyService
 	) {
 		super();
 
 		this.syncScheduler = this._register(new RunOnceScheduler(() => this.queueSync(), 200));
 		this.updateDefaultWhenKeys();
-		this._register(keybindingService.onDidUpdateKeybindings(() => {
-			this.updateDefaultWhenKeys();
-			this.syncScheduler.schedule();
-		}));
-		this._register(contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(this.defaultWhenKeys)) {
+		this._register(
+			keybindingService.onDidUpdateKeybindings(() => {
+				this.updateDefaultWhenKeys();
 				this.syncScheduler.schedule();
-			}
-		}));
+			})
+		);
+		this._register(
+			contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(this.defaultWhenKeys)) {
+					this.syncScheduler.schedule();
+				}
+			})
+		);
 
 		if (options.syncImmediately) {
 			this.queueSync();
@@ -59,7 +62,9 @@ export class SystemWideKeybindingsSynchronizer extends Disposable {
 	}
 
 	private updateDefaultWhenKeys(): void {
-		this.defaultWhenKeys = new Set(this.keybindingService.getKeybindings().flatMap(item => item.isDefault && item.systemWide && item.when ? item.when.keys() : []));
+		this.defaultWhenKeys = new Set(
+			this.keybindingService.getKeybindings().flatMap(item => (item.isDefault && item.systemWide && item.when ? item.when.keys() : []))
+		);
 	}
 
 	private queueSync(): void {
@@ -76,7 +81,7 @@ export class SystemWideKeybindingsSynchronizer extends Disposable {
 			accelerator: candidate.accelerator,
 			commandId: candidate.commandId,
 			args: candidate.args,
-			userSettingsLabel: candidate.userSettingsLabel,
+			userSettingsLabel: candidate.userSettingsLabel
 		}));
 		if (!this.lastProcessedPayloadHadFailures && this.lastProcessedPayload && structuralEquals(payload, this.lastProcessedPayload)) {
 			return;
@@ -93,7 +98,9 @@ export class SystemWideKeybindingsSynchronizer extends Disposable {
 			const defaultLabels = new Set(candidates.filter(candidate => candidate.isDefault).map(candidate => candidate.userSettingsLabel));
 			const failedDefaults = result.failed.filter(label => defaultLabels.has(label));
 			if (failedDefaults.length) {
-				this.logService.warn(`[${this.options.logLabel}] default system-wide keybindings could not be registered (${failedDefaults.join(', ')}); the key combination may already be taken by the operating system or another application.`);
+				this.logService.warn(
+					`[${this.options.logLabel}] default system-wide keybindings could not be registered (${failedDefaults.join(', ')}); the key combination may already be taken by the operating system or another application.`
+				);
 			}
 			const sortedFailures = result.failed.filter(label => !defaultLabels.has(label)).sort();
 			if (!structuralEquals(sortedFailures, this.lastReportedFailures)) {

@@ -6,23 +6,8 @@ import minimist from 'minimist';
 
 const [, , ...args] = process.argv;
 export const opts = minimist(args, {
-	string: [
-		'browser',
-		'build',
-		'wait-time',
-		'test-repo',
-		'electronArgs',
-		'extensionDevelopmentPath'
-	],
-	boolean: [
-		'verbose',
-		'remote',
-		'web',
-		'headless',
-		'video',
-		'autostart',
-		'dev'
-	],
+	string: ['browser', 'build', 'wait-time', 'test-repo', 'electronArgs', 'extensionDevelopmentPath'],
+	boolean: ['verbose', 'remote', 'web', 'headless', 'video', 'autostart', 'dev'],
 	default: {
 		verbose: false
 	}

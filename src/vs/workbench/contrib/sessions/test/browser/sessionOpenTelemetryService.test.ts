@@ -31,21 +31,23 @@ suite('SessionOpenTelemetryService', () => {
 				service.sessionLoaded(attempt);
 			});
 
-			assert.deepStrictEqual(telemetryService.events, [{
-				name: 'agents/sessionOpen',
-				data: {
-					outcome: 'success',
-					source: 'sessionsList',
-					provider: 'local-agent-host',
-					alreadyActive: false,
-					sessionWasLoading: true,
-					modelAlreadyBound: false,
-					resourceResolvedDurationMs: 10,
-					sessionLoadedDurationMs: 30,
-					modelBoundDurationMs: 30,
-					totalDurationMs: 30,
-				},
-			}]);
+			assert.deepStrictEqual(telemetryService.events, [
+				{
+					name: 'agents/sessionOpen',
+					data: {
+						outcome: 'success',
+						source: 'sessionsList',
+						provider: 'local-agent-host',
+						alreadyActive: false,
+						sessionWasLoading: true,
+						modelAlreadyBound: false,
+						resourceResolvedDurationMs: 10,
+						sessionLoadedDurationMs: 30,
+						modelBoundDurationMs: 30,
+						totalDurationMs: 30
+					}
+				}
+			]);
 		});
 	});
 
@@ -59,23 +61,28 @@ suite('SessionOpenTelemetryService', () => {
 			service.sessionLoaded(attempt);
 		});
 
-		assert.deepStrictEqual(telemetryService.events.map(event => ({
-			name: event.name,
-			outcome: event.data.outcome,
-			source: event.data.source,
-			provider: event.data.provider,
-			alreadyActive: event.data.alreadyActive,
-			sessionWasLoading: event.data.sessionWasLoading,
-			modelAlreadyBound: event.data.modelAlreadyBound,
-		})), [{
-			name: 'agents/sessionOpen',
-			outcome: 'success',
-			source: 'navigation',
-			provider: 'default-copilot',
-			alreadyActive: true,
-			sessionWasLoading: false,
-			modelAlreadyBound: true,
-		}]);
+		assert.deepStrictEqual(
+			telemetryService.events.map(event => ({
+				name: event.name,
+				outcome: event.data.outcome,
+				source: event.data.source,
+				provider: event.data.provider,
+				alreadyActive: event.data.alreadyActive,
+				sessionWasLoading: event.data.sessionWasLoading,
+				modelAlreadyBound: event.data.modelAlreadyBound
+			})),
+			[
+				{
+					name: 'agents/sessionOpen',
+					outcome: 'success',
+					source: 'navigation',
+					provider: 'default-copilot',
+					alreadyActive: true,
+					sessionWasLoading: false,
+					modelAlreadyBound: true
+				}
+			]
+		);
 	});
 
 	test('emits cancellation for superseded attempts exactly once', async () => {
@@ -99,14 +106,17 @@ suite('SessionOpenTelemetryService', () => {
 		releaseFirst.complete();
 		await failures;
 
-		assert.deepStrictEqual(telemetryService.events.map(event => ({
-			outcome: event.data.outcome,
-			source: event.data.source,
-			provider: event.data.provider,
-		})), [
-			{ outcome: 'cancelled', source: 'link', provider: 'other' },
-			{ outcome: 'failure', source: 'chat', provider: 'remote-agent-host' },
-		]);
+		assert.deepStrictEqual(
+			telemetryService.events.map(event => ({
+				outcome: event.data.outcome,
+				source: event.data.source,
+				provider: event.data.provider
+			})),
+			[
+				{ outcome: 'cancelled', source: 'link', provider: 'other' },
+				{ outcome: 'failure', source: 'chat', provider: 'remote-agent-host' }
+			]
+		);
 	});
 
 	test('preserves a model bind failure reported before chat activation', async () => {
@@ -120,15 +130,20 @@ suite('SessionOpenTelemetryService', () => {
 			service.sessionLoaded(attempt);
 		});
 
-		assert.deepStrictEqual(telemetryService.events.map(event => ({
-			outcome: event.data.outcome,
-			provider: event.data.provider,
-			sessionWasLoading: event.data.sessionWasLoading,
-		})), [{
-			outcome: 'failure',
-			provider: 'local-agent-host',
-			sessionWasLoading: true,
-		}]);
+		assert.deepStrictEqual(
+			telemetryService.events.map(event => ({
+				outcome: event.data.outcome,
+				provider: event.data.provider,
+				sessionWasLoading: event.data.sessionWasLoading
+			})),
+			[
+				{
+					outcome: 'failure',
+					provider: 'local-agent-host',
+					sessionWasLoading: true
+				}
+			]
+		);
 	});
 
 	test('emits bounded timeout without content-bearing fields', async () => {
@@ -140,21 +155,23 @@ suite('SessionOpenTelemetryService', () => {
 
 			await timeout(SESSION_OPEN_TIMEOUT_MS);
 
-			assert.deepStrictEqual(telemetryService.events, [{
-				name: 'agents/sessionOpen',
-				data: {
-					outcome: 'timeout',
-					source: 'unknown',
-					provider: 'unknown',
-					alreadyActive: undefined,
-					sessionWasLoading: undefined,
-					modelAlreadyBound: undefined,
-					resourceResolvedDurationMs: undefined,
-					sessionLoadedDurationMs: undefined,
-					modelBoundDurationMs: undefined,
-					totalDurationMs: SESSION_OPEN_TIMEOUT_MS,
-				},
-			}]);
+			assert.deepStrictEqual(telemetryService.events, [
+				{
+					name: 'agents/sessionOpen',
+					data: {
+						outcome: 'timeout',
+						source: 'unknown',
+						provider: 'unknown',
+						alreadyActive: undefined,
+						sessionWasLoading: undefined,
+						modelAlreadyBound: undefined,
+						resourceResolvedDurationMs: undefined,
+						sessionLoadedDurationMs: undefined,
+						modelBoundDurationMs: undefined,
+						totalDurationMs: SESSION_OPEN_TIMEOUT_MS
+					}
+				}
+			]);
 			release.complete();
 			await request;
 		});

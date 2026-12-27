@@ -6,11 +6,40 @@
 import { localize } from '../../../../nls.js';
 import { URI } from '../../../../base/common/uri.js';
 import { IResourceEditorInput, IEditorOptions } from '../../../../platform/editor/common/editor.js';
-import { IEditorPane, IEditorCloseEvent, EditorResourceAccessor, IEditorIdentifier, GroupIdentifier, EditorsOrder, SideBySideEditor, IUntypedEditorInput, isResourceEditorInput, isEditorInput, isSideBySideEditorInput, ISideBySideEditorInput, EditorCloseContext, IEditorPaneSelection, EditorPaneSelectionCompareResult, EditorPaneSelectionChangeReason, isEditorPaneWithSelection, IEditorPaneSelectionChangeEvent, IEditorPaneWithSelection, IEditorWillMoveEvent, GroupModelChangeKind } from '../../../common/editor.js';
+import {
+	IEditorPane,
+	IEditorCloseEvent,
+	EditorResourceAccessor,
+	IEditorIdentifier,
+	GroupIdentifier,
+	EditorsOrder,
+	SideBySideEditor,
+	IUntypedEditorInput,
+	isResourceEditorInput,
+	isEditorInput,
+	isSideBySideEditorInput,
+	ISideBySideEditorInput,
+	EditorCloseContext,
+	IEditorPaneSelection,
+	EditorPaneSelectionCompareResult,
+	EditorPaneSelectionChangeReason,
+	isEditorPaneWithSelection,
+	IEditorPaneSelectionChangeEvent,
+	IEditorPaneWithSelection,
+	IEditorWillMoveEvent,
+	GroupModelChangeKind
+} from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { GoFilter, GoScope, IHistoryService, MOUSE_BACK_FORWARD_NAVIGATION_SETTING } from '../common/history.js';
-import { FileChangesEvent, IFileService, FileChangeType, FILES_EXCLUDE_CONFIG, FileOperationEvent, FileOperation } from '../../../../platform/files/common/files.js';
+import {
+	FileChangesEvent,
+	IFileService,
+	FileChangeType,
+	FILES_EXCLUDE_CONFIG,
+	FileOperationEvent,
+	FileOperation
+} from '../../../../platform/files/common/files.js';
 import { IWorkspaceContextService, IWorkspaceFoldersChangeEvent, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
 import { withoutTrailingSeparator } from '../../../../platform/workspace/common/folderLocations.js';
 import { Disposable, DisposableStore, IDisposable, DisposableMap } from '../../../../base/common/lifecycle.js';
@@ -77,7 +106,6 @@ interface IRecentlyClosedEditor {
 }
 
 export class HistoryService extends Disposable implements IHistoryService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private static readonly NAVIGATION_SCOPE_SETTING = 'workbench.editor.navigationScope';
@@ -105,18 +133,54 @@ export class HistoryService extends Disposable implements IHistoryService {
 
 		this.editorHelper = this.instantiationService.createInstance(EditorHelper);
 
-		this.canNavigateBackContextKey = (new RawContextKey<boolean>('canNavigateBack', false, localize('canNavigateBack', "Whether it is possible to navigate back in editor history"))).bindTo(this.contextKeyService);
-		this.canNavigateForwardContextKey = (new RawContextKey<boolean>('canNavigateForward', false, localize('canNavigateForward', "Whether it is possible to navigate forward in editor history"))).bindTo(this.contextKeyService);
+		this.canNavigateBackContextKey = new RawContextKey<boolean>(
+			'canNavigateBack',
+			false,
+			localize('canNavigateBack', 'Whether it is possible to navigate back in editor history')
+		).bindTo(this.contextKeyService);
+		this.canNavigateForwardContextKey = new RawContextKey<boolean>(
+			'canNavigateForward',
+			false,
+			localize('canNavigateForward', 'Whether it is possible to navigate forward in editor history')
+		).bindTo(this.contextKeyService);
 
-		this.canNavigateBackInNavigationsContextKey = (new RawContextKey<boolean>('canNavigateBackInNavigationLocations', false, localize('canNavigateBackInNavigationLocations', "Whether it is possible to navigate back in editor navigation locations history"))).bindTo(this.contextKeyService);
-		this.canNavigateForwardInNavigationsContextKey = (new RawContextKey<boolean>('canNavigateForwardInNavigationLocations', false, localize('canNavigateForwardInNavigationLocations', "Whether it is possible to navigate forward in editor navigation locations history"))).bindTo(this.contextKeyService);
-		this.canNavigateToLastNavigationLocationContextKey = (new RawContextKey<boolean>('canNavigateToLastNavigationLocation', false, localize('canNavigateToLastNavigationLocation', "Whether it is possible to navigate to the last editor navigation location"))).bindTo(this.contextKeyService);
+		this.canNavigateBackInNavigationsContextKey = new RawContextKey<boolean>(
+			'canNavigateBackInNavigationLocations',
+			false,
+			localize('canNavigateBackInNavigationLocations', 'Whether it is possible to navigate back in editor navigation locations history')
+		).bindTo(this.contextKeyService);
+		this.canNavigateForwardInNavigationsContextKey = new RawContextKey<boolean>(
+			'canNavigateForwardInNavigationLocations',
+			false,
+			localize('canNavigateForwardInNavigationLocations', 'Whether it is possible to navigate forward in editor navigation locations history')
+		).bindTo(this.contextKeyService);
+		this.canNavigateToLastNavigationLocationContextKey = new RawContextKey<boolean>(
+			'canNavigateToLastNavigationLocation',
+			false,
+			localize('canNavigateToLastNavigationLocation', 'Whether it is possible to navigate to the last editor navigation location')
+		).bindTo(this.contextKeyService);
 
-		this.canNavigateBackInEditsContextKey = (new RawContextKey<boolean>('canNavigateBackInEditLocations', false, localize('canNavigateBackInEditLocations', "Whether it is possible to navigate back in editor edit locations history"))).bindTo(this.contextKeyService);
-		this.canNavigateForwardInEditsContextKey = (new RawContextKey<boolean>('canNavigateForwardInEditLocations', false, localize('canNavigateForwardInEditLocations', "Whether it is possible to navigate forward in editor edit locations history"))).bindTo(this.contextKeyService);
-		this.canNavigateToLastEditLocationContextKey = (new RawContextKey<boolean>('canNavigateToLastEditLocation', false, localize('canNavigateToLastEditLocation', "Whether it is possible to navigate to the last editor edit location"))).bindTo(this.contextKeyService);
+		this.canNavigateBackInEditsContextKey = new RawContextKey<boolean>(
+			'canNavigateBackInEditLocations',
+			false,
+			localize('canNavigateBackInEditLocations', 'Whether it is possible to navigate back in editor edit locations history')
+		).bindTo(this.contextKeyService);
+		this.canNavigateForwardInEditsContextKey = new RawContextKey<boolean>(
+			'canNavigateForwardInEditLocations',
+			false,
+			localize('canNavigateForwardInEditLocations', 'Whether it is possible to navigate forward in editor edit locations history')
+		).bindTo(this.contextKeyService);
+		this.canNavigateToLastEditLocationContextKey = new RawContextKey<boolean>(
+			'canNavigateToLastEditLocation',
+			false,
+			localize('canNavigateToLastEditLocation', 'Whether it is possible to navigate to the last editor edit location')
+		).bindTo(this.contextKeyService);
 
-		this.canReopenClosedEditorContextKey = (new RawContextKey<boolean>('canReopenClosedEditor', false, localize('canReopenClosedEditor', "Whether it is possible to reopen the last closed editor"))).bindTo(this.contextKeyService);
+		this.canReopenClosedEditorContextKey = new RawContextKey<boolean>(
+			'canReopenClosedEditor',
+			false,
+			localize('canReopenClosedEditor', 'Whether it is possible to reopen the last closed editor')
+		).bindTo(this.contextKeyService);
 
 		this.recentlyClosedEditorsLocation = this.getCurrentLocationKey();
 
@@ -131,7 +195,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private registerListeners(): void {
-
 		// Mouse back/forward support
 		this.registerMouseNavigationListener();
 
@@ -173,27 +236,34 @@ export class HistoryService extends Disposable implements IHistoryService {
 			mouseBackForwardSupportListener.clear();
 
 			if (this.configurationService.getValue(MOUSE_BACK_FORWARD_NAVIGATION_SETTING)) {
-				this._register(Event.runAndSubscribe(this.layoutService.onDidAddContainer, ({ container, disposables }) => {
-					const eventDisposables = disposables.add(new DisposableStore());
-					eventDisposables.add(addDisposableListener(container, EventType.MOUSE_DOWN, e => this.onMouseDownOrUp(e, true)));
-					eventDisposables.add(addDisposableListener(container, EventType.MOUSE_UP, e => this.onMouseDownOrUp(e, false)));
+				this._register(
+					Event.runAndSubscribe(
+						this.layoutService.onDidAddContainer,
+						({ container, disposables }) => {
+							const eventDisposables = disposables.add(new DisposableStore());
+							eventDisposables.add(addDisposableListener(container, EventType.MOUSE_DOWN, e => this.onMouseDownOrUp(e, true)));
+							eventDisposables.add(addDisposableListener(container, EventType.MOUSE_UP, e => this.onMouseDownOrUp(e, false)));
 
-					mouseBackForwardSupportListener.add(eventDisposables);
-				}, { container: this.layoutService.mainContainer, disposables: this._store }));
+							mouseBackForwardSupportListener.add(eventDisposables);
+						},
+						{ container: this.layoutService.mainContainer, disposables: this._store }
+					)
+				);
 			}
 		};
 
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(MOUSE_BACK_FORWARD_NAVIGATION_SETTING)) {
-				handleMouseBackForwardSupport();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(MOUSE_BACK_FORWARD_NAVIGATION_SETTING)) {
+					handleMouseBackForwardSupport();
+				}
+			})
+		);
 
 		handleMouseBackForwardSupport();
 	}
 
 	private onMouseDownOrUp(event: MouseEvent, isMouseDown: boolean): void {
-
 		// Support to navigate in history when mouse buttons 4/5 are pressed
 		// We want to trigger this on mouse down for a faster experience
 		// but we also need to prevent mouse up from triggering the default
@@ -240,10 +310,16 @@ export class HistoryService extends Disposable implements IHistoryService {
 		if (!activeEditorPane?.group.isTransient(activeEditorPane.input)) {
 			this.handleActiveEditorChange(activeEditorGroup, activeEditorPane);
 		} else {
-			this.logService.trace(`[History]: ignoring transient editor change until becoming non-transient (editor: ${activeEditorPane.input?.resource?.toString()}})`);
+			this.logService.trace(
+				`[History]: ignoring transient editor change until becoming non-transient (editor: ${activeEditorPane.input?.resource?.toString()}})`
+			);
 
 			const transientListener = activeEditorGroup.onDidModelChange(e => {
-				if (e.kind === GroupModelChangeKind.EDITOR_TRANSIENT && e.editor === activeEditorPane.input && !activeEditorPane.group.isTransient(activeEditorPane.input)) {
+				if (
+					e.kind === GroupModelChangeKind.EDITOR_TRANSIENT &&
+					e.editor === activeEditorPane.input &&
+					!activeEditorPane.group.isTransient(activeEditorPane.input)
+				) {
 					transientListener.dispose();
 
 					this.handleActiveEditorChange(activeEditorGroup, activeEditorPane);
@@ -255,13 +331,17 @@ export class HistoryService extends Disposable implements IHistoryService {
 
 		// Listen to selection changes unless the editor is transient
 		if (isEditorPaneWithSelection(activeEditorPane)) {
-			this.activeEditorListeners.add(activeEditorPane.onDidChangeSelection(e => {
-				if (!activeEditorPane.group.isTransient(activeEditorPane.input)) {
-					this.handleActiveEditorSelectionChangeEvent(activeEditorGroup, activeEditorPane, e);
-				} else {
-					this.logService.trace(`[History]: ignoring transient editor selection change (editor: ${activeEditorPane.input?.resource?.toString()}})`);
-				}
-			}));
+			this.activeEditorListeners.add(
+				activeEditorPane.onDidChangeSelection(e => {
+					if (!activeEditorPane.group.isTransient(activeEditorPane.input)) {
+						this.handleActiveEditorSelectionChangeEvent(activeEditorGroup, activeEditorPane, e);
+					} else {
+						this.logService.trace(
+							`[History]: ignoring transient editor selection change (editor: ${activeEditorPane.input?.resource?.toString()}})`
+						);
+					}
+				})
+			);
 		}
 
 		// Context keys
@@ -269,7 +349,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private onDidFilesChange(event: FileChangesEvent | FileOperationEvent): void {
-
 		// External file changes (watcher)
 		if (event instanceof FileChangesEvent) {
 			if (event.gotDeleted()) {
@@ -279,7 +358,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 
 		// Internal file changes (e.g. explorer)
 		else {
-
 			// Delete
 			if (event.isOperation(FileOperation.DELETE)) {
 				this.remove(event);
@@ -341,7 +419,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	clear(): void {
-
 		// History
 		this.clearRecentlyOpened();
 
@@ -405,7 +482,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 
 	private registerEditorNavigationScopeChangeListener(): void {
 		const handleEditorNavigationScopeChange = () => {
-
 			// Ensure to start fresh when setting changes
 			this.disposeEditorNavigationStacks();
 
@@ -420,18 +496,19 @@ export class HistoryService extends Disposable implements IHistoryService {
 			}
 		};
 
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(HistoryService.NAVIGATION_SCOPE_SETTING)) {
-				handleEditorNavigationScopeChange();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(HistoryService.NAVIGATION_SCOPE_SETTING)) {
+					handleEditorNavigationScopeChange();
+				}
+			})
+		);
 
 		handleEditorNavigationScopeChange();
 	}
 
 	private getStack(group = this.editorGroupService.activeGroup, editor = group.activeEditor): IEditorNavigationStacks {
 		switch (this.editorNavigationScope) {
-
 			// Per Editor
 			case GoScope.EDITOR: {
 				if (!editor) {
@@ -505,7 +582,11 @@ export class HistoryService extends Disposable implements IHistoryService {
 		this.getStack(group, editorPane?.input).handleActiveEditorChange(editorPane);
 	}
 
-	private handleActiveEditorSelectionChangeInNavigationStacks(group: IEditorGroup, editorPane: IEditorPaneWithSelection, event: IEditorPaneSelectionChangeEvent): void {
+	private handleActiveEditorSelectionChangeInNavigationStacks(
+		group: IEditorGroup,
+		editorPane: IEditorPaneWithSelection,
+		event: IEditorPaneSelectionChangeEvent
+	): void {
 		this.getStack(group, editorPane.input).handleActiveEditorSelectionChange(editorPane, event);
 	}
 
@@ -525,7 +606,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private handleEditorGroupRemoveInNavigationStacks(group: IEditorGroup): void {
-
 		// Global
 		this.defaultScopedEditorNavigationStack?.remove(group.id);
 
@@ -550,7 +630,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private withEachEditorNavigationStack(fn: (stack: IEditorNavigationStacks) => void): void {
-
 		// Global
 		if (this.defaultScopedEditorNavigationStack) {
 			fn(this.defaultScopedEditorNavigationStack);
@@ -570,7 +649,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private disposeEditorNavigationStacks(): void {
-
 		// Global
 		this.defaultScopedEditorNavigationStack?.dispose();
 		this.defaultScopedEditorNavigationStack = undefined;
@@ -652,7 +730,8 @@ export class HistoryService extends Disposable implements IHistoryService {
 
 		// Within group
 		else {
-			editors = this.recentlyUsedEditorsInGroupStack || group.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE).map(editor => ({ groupId: group.id, editor }));
+			editors =
+				this.recentlyUsedEditorsInGroupStack || group.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE).map(editor => ({ groupId: group.id, editor }));
 			index = this.recentlyUsedEditorsInGroupStackIndex;
 		}
 
@@ -677,7 +756,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private handleEditorEventInRecentEditorsStack(): void {
-
 		// Drop all-editors stack unless navigating in all editors
 		if (!this.navigatingInRecentlyUsedEditorsStack) {
 			this.recentlyUsedEditorsStack = undefined;
@@ -764,7 +842,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private currentRecentlyClosedEditorsBatchId(): number {
-
 		// All editors that are closed within the same synchronous turn
 		// (e.g. "Close All Editors" or "Close Others") share the same batch
 		// identifier so that they are reopened together. We open a new batch
@@ -773,14 +850,13 @@ export class HistoryService extends Disposable implements IHistoryService {
 		if (!this.recentlyClosedEditorsBatchScheduled) {
 			this.recentlyClosedEditorsBatchScheduled = true;
 			this.recentlyClosedEditorsBatchId++;
-			queueMicrotask(() => this.recentlyClosedEditorsBatchScheduled = false);
+			queueMicrotask(() => (this.recentlyClosedEditorsBatchScheduled = false));
 		}
 
 		return this.recentlyClosedEditorsBatchId;
 	}
 
 	async reopenLastClosedEditor(): Promise<void> {
-
 		// Reopen the last batch of editors that were closed together
 		const lastClosedEditors = this.takeLastClosedEditorsBatch();
 		let reopenClosedEditorPromise: Promise<void> | undefined = undefined;
@@ -812,7 +888,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private async doReopenLastClosedEditors(lastClosedEditors: IRecentlyClosedEditor[]): Promise<void> {
-
 		// Reopen all editors of the batch in the order they were originally closed
 		let anyReopened = false;
 		for (const lastClosedEditor of lastClosedEditors) {
@@ -847,7 +922,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 		// Re-open editor unless already opened
 		let editorPane: IEditorPane | undefined = undefined;
 		if (!this.editorGroupService.activeGroup.contains(lastClosedEditor.editor)) {
-
 			// Fix for https://github.com/microsoft/vscode/issues/107850
 			// If opening an editor fails, it is possible that we get
 			// another editor-close event as a result. But we really do
@@ -952,9 +1026,7 @@ export class HistoryService extends Disposable implements IHistoryService {
 	 * Merges two lists of recently closed editors in the order of closing, so that editors closed together stay together.
 	 */
 	private mergeRecentlyClosedEditors(a: readonly IRecentlyClosedEditor[], b: readonly IRecentlyClosedEditor[]): IRecentlyClosedEditor[] {
-		return [...a, ...b]
-			.sort((x, y) => x.batchId - y.batchId)
-			.slice(-HistoryService.MAX_RECENTLY_CLOSED_EDITORS);
+		return [...a, ...b].sort((x, y) => x.batchId - y.batchId).slice(-HistoryService.MAX_RECENTLY_CLOSED_EDITORS);
 	}
 
 	/**
@@ -1047,20 +1119,28 @@ export class HistoryService extends Disposable implements IHistoryService {
 
 	private readonly editorHistoryListeners = this._register(new DisposableMap<EditorInput, DisposableStore>());
 
-	private readonly resourceExcludeMatcher = this._register(new WindowIdleValue(mainWindow, () => {
-		const matcher = this._register(this.instantiationService.createInstance(
-			ExcludeResourceGlobMatcher,
-			root => getExcludes(root ? this.configurationService.getValue<ISearchConfiguration>({ resource: root }) : this.configurationService.getValue<ISearchConfiguration>()) || Object.create(null),
-			event => event.affectsConfiguration(FILES_EXCLUDE_CONFIG) || event.affectsConfiguration(SEARCH_EXCLUDE_CONFIG)
-		));
+	private readonly resourceExcludeMatcher = this._register(
+		new WindowIdleValue(mainWindow, () => {
+			const matcher = this._register(
+				this.instantiationService.createInstance(
+					ExcludeResourceGlobMatcher,
+					root =>
+						getExcludes(
+							root
+								? this.configurationService.getValue<ISearchConfiguration>({ resource: root })
+								: this.configurationService.getValue<ISearchConfiguration>()
+						) || Object.create(null),
+					event => event.affectsConfiguration(FILES_EXCLUDE_CONFIG) || event.affectsConfiguration(SEARCH_EXCLUDE_CONFIG)
+				)
+			);
 
-		this._register(matcher.onExpressionChange(() => this.removeExcludedFromHistory()));
+			this._register(matcher.onExpressionChange(() => this.removeExcludedFromHistory()));
 
-		return matcher;
-	}));
+			return matcher;
+		})
+	);
 
 	private handleActiveEditorChangeInHistory(editorPane?: IEditorPane): void {
-
 		// Ensure we have not configured to exclude input and don't track invalid inputs
 		const editor = editorPane?.input;
 		if (!editor || editor.isDisposed() || !this.includeInHistory(editor)) {
@@ -1108,7 +1188,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 
 	private updateHistoryOnEditorDispose(editor: EditorInput | IResourceEditorInput): void {
 		if (isEditorInput(editor)) {
-
 			// Any non side-by-side editor input gets removed directly on dispose
 			if (!isSideBySideEditorInput(editor)) {
 				this.removeFromHistory(editor);
@@ -1119,7 +1198,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 			// offer these entries from the history to the user still unless
 			// they are excluded.
 			else {
-
 				// Sides in a folder that a folder location switch left stay out of the list
 				const resourceInputs = this.toResourceInputs(editor).filter(resourceInput => !this.isInLeftFolder(resourceInput));
 
@@ -1128,7 +1206,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 				this.replaceInHistory(editor, ...resourceInputs);
 			}
 		} else {
-
 			// Remove any editor that should not be included in history
 			if (!this.includeInHistory(editor)) {
 				this.removeFromHistory(editor);
@@ -1338,10 +1415,8 @@ export class HistoryService extends Disposable implements IHistoryService {
 
 		const newHistory: Array<EditorInput | IResourceEditorInput> = [];
 		for (const entry of this.history) {
-
 			// Entry matches and is going to be disposed + replaced
 			if (this.editorHelper.matchesEditor(editor, entry)) {
-
 				// Cleanup any listeners associated with the input when replacing from history
 				this.editorHelper.clearOnEditorDispose(editor, this.editorHistoryListeners);
 
@@ -1392,7 +1467,7 @@ export class HistoryService extends Disposable implements IHistoryService {
 		this.ensureHistoryLoaded(this.history);
 
 		// Like the stored history, the saved list keeps the resources of the editors
-		const entries = this.history.flatMap(entry => isSideBySideEditorInput(entry) ? this.toResourceInputs(entry) : [entry]);
+		const entries = this.history.flatMap(entry => (isSideBySideEditorInput(entry) ? this.toResourceInputs(entry) : [entry]));
 		const putAway = [...this.ensurePutAwayHistoryLoaded()].map(([folder, folderEntries]) => ({ folder, entries: this.serializeHistory(folderEntries) }));
 		const saved: ISerializedSavedHistory = { version: 1, entries: this.serializeHistory(entries), putAway };
 		this.storageService.store(HistoryService.SAVED_HISTORY_STORAGE_KEY, JSON.stringify(saved), StorageScope.WORKSPACE, StorageTarget.MACHINE);
@@ -1483,7 +1558,10 @@ export class HistoryService extends Disposable implements IHistoryService {
 		}
 
 		const previous = [
-			...this.contextService.getWorkspace().folders.map(folder => folder.uri).filter(folder => !added.some(addedFolder => this.uriIdentityService.extUri.isEqual(addedFolder, folder))),
+			...this.contextService
+				.getWorkspace()
+				.folders.map(folder => folder.uri)
+				.filter(folder => !added.some(addedFolder => this.uriIdentityService.extUri.isEqual(addedFolder, folder))),
 			...removed
 		];
 		this.swapFolderHistory(previous, removed, added);
@@ -1511,10 +1589,13 @@ export class HistoryService extends Disposable implements IHistoryService {
 				this.editorHelper.clearOnEditorDispose(entry, this.editorHistoryListeners);
 
 				// Only resource inputs can be put away: a side-by-side editor, such as a diff, is put away as its sides in that folder
-				entriesByFolder[index].push(...(isSideBySideEditorInput(entry) ?
-					this.toResourceInputs(entry).filter(side => this.uriIdentityService.extUri.isEqual(this.findClosestFolder(side.resource, previousFolders), folder)) :
-					[entry]
-				));
+				entriesByFolder[index].push(
+					...(isSideBySideEditorInput(entry)
+						? this.toResourceInputs(entry).filter(side =>
+								this.uriIdentityService.extUri.isEqual(this.findClosestFolder(side.resource, previousFolders), folder)
+							)
+						: [entry])
+				);
 
 				return false;
 			});
@@ -1585,9 +1666,11 @@ export class HistoryService extends Disposable implements IHistoryService {
 		const currentFolders = this.contextService.getWorkspace().folders.map(folder => folder.uri);
 		const folder = this.findClosestFolder(resource, [...currentFolders, ...this.leftFolders]);
 
-		return !!folder &&
+		return (
+			!!folder &&
 			this.leftFolders.some(leftFolder => this.uriIdentityService.extUri.isEqual(leftFolder, folder)) &&
-			!currentFolders.some(currentFolder => this.uriIdentityService.extUri.isEqual(currentFolder, folder));
+			!currentFolders.some(currentFolder => this.uriIdentityService.extUri.isEqual(currentFolder, folder))
+		);
 	}
 
 	getHistory(): readonly (EditorInput | IResourceEditorInput)[] {
@@ -1598,7 +1681,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 
 	private ensureHistoryLoaded(history: Array<EditorInput | IResourceEditorInput> | undefined): asserts history {
 		if (!this.history) {
-
 			// Until history is loaded, it is just empty
 			this.history = [];
 
@@ -1621,7 +1703,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private loadHistory(): void {
-
 		// Init as empty before adding - since we are about to
 		// populate the history from opened editors, we capture
 		// the right order here.
@@ -1669,10 +1750,7 @@ export class HistoryService extends Disposable implements IHistoryService {
 		// to figure out if the editor has been already added.
 		for (const editor of storedEditorHistory) {
 			const historyEntryId = `${editor.resource.toString()}/${editor.options?.override}`;
-			if (
-				!handledEditors.has(historyEntryId) &&
-				this.includeInHistory(editor)
-			) {
+			if (!handledEditors.has(historyEntryId) && this.includeInHistory(editor)) {
 				handledEditors.add(historyEntryId);
 				this.addToHistory(editor, false /* at the end */);
 			}
@@ -1686,8 +1764,12 @@ export class HistoryService extends Disposable implements IHistoryService {
 		const storedFolders = this.contextService.getWorkbenchState() === WorkbenchState.FOLDER ? this.loadHistoryFoldersFromStorage() : undefined;
 		if (storedFolders) {
 			const currentFolders = this.contextService.getWorkspace().folders.map(folder => folder.uri);
-			const removed = storedFolders.filter(storedFolder => !currentFolders.some(currentFolder => this.uriIdentityService.extUri.isEqual(storedFolder, currentFolder)));
-			const added = currentFolders.filter(currentFolder => !storedFolders.some(storedFolder => this.uriIdentityService.extUri.isEqual(storedFolder, currentFolder)));
+			const removed = storedFolders.filter(
+				storedFolder => !currentFolders.some(currentFolder => this.uriIdentityService.extUri.isEqual(storedFolder, currentFolder))
+			);
+			const added = currentFolders.filter(
+				currentFolder => !storedFolders.some(storedFolder => this.uriIdentityService.extUri.isEqual(storedFolder, currentFolder))
+			);
 			if (removed.length || added.length) {
 				this.addLeftFolders(removed, added);
 				this.swapFolderHistory(storedFolders, removed, added);
@@ -1755,9 +1837,10 @@ export class HistoryService extends Disposable implements IHistoryService {
 			try {
 				entries.push({
 					...entryParsed.editor,
-					resource: typeof entryParsed.editor.resource === 'string' ?
-						URI.parse(entryParsed.editor.resource) :  	//  from 1.67.x: URI is stored efficiently as URI.toString()
-						URI.from(entryParsed.editor.resource)		// until 1.66.x: URI was stored very verbose as URI.toJSON()
+					resource:
+						typeof entryParsed.editor.resource === 'string'
+							? URI.parse(entryParsed.editor.resource) //  from 1.67.x: URI is stored efficiently as URI.toString()
+							: URI.from(entryParsed.editor.resource) // until 1.66.x: URI was stored very verbose as URI.toJSON()
 				});
 			} catch (error) {
 				onUnexpectedError(error); // do not fail entire history when one entry fails
@@ -1786,12 +1869,19 @@ export class HistoryService extends Disposable implements IHistoryService {
 	}
 
 	private saveState(): void {
-
 		// The put away lists can change without the history being used, e.g. when files are moved or deleted
 		if (this.putAwayHistory) {
 			if (this.putAwayHistory.size) {
-				const putAwayHistory: ISerializedPutAwayHistory = { version: 1, folders: [...this.putAwayHistory].map(([folder, entries]) => ({ folder, entries: this.serializeHistory(entries) })) };
-				this.storageService.store(HistoryService.PUT_AWAY_HISTORY_STORAGE_KEY, JSON.stringify(putAwayHistory), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+				const putAwayHistory: ISerializedPutAwayHistory = {
+					version: 1,
+					folders: [...this.putAwayHistory].map(([folder, entries]) => ({ folder, entries: this.serializeHistory(entries) }))
+				};
+				this.storageService.store(
+					HistoryService.PUT_AWAY_HISTORY_STORAGE_KEY,
+					JSON.stringify(putAwayHistory),
+					StorageScope.WORKSPACE,
+					StorageTarget.MACHINE
+				);
 			} else {
 				this.storageService.remove(HistoryService.PUT_AWAY_HISTORY_STORAGE_KEY, StorageScope.WORKSPACE);
 			}
@@ -1801,12 +1891,22 @@ export class HistoryService extends Disposable implements IHistoryService {
 			return; // nothing to save because history was not used
 		}
 
-		this.storageService.store(HistoryService.HISTORY_STORAGE_KEY, JSON.stringify(this.serializeHistory(this.history)), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+		this.storageService.store(
+			HistoryService.HISTORY_STORAGE_KEY,
+			JSON.stringify(this.serializeHistory(this.history)),
+			StorageScope.WORKSPACE,
+			StorageTarget.MACHINE
+		);
 
 		// The folders the history belongs to, to swap it when the window restarts with other folders
 		const folders = this.contextService.getWorkspace().folders;
 		if (folders.length) {
-			this.storageService.store(HistoryService.HISTORY_FOLDERS_STORAGE_KEY, JSON.stringify(folders.map(folder => folder.uri.toString())), StorageScope.WORKSPACE, StorageTarget.MACHINE);
+			this.storageService.store(
+				HistoryService.HISTORY_FOLDERS_STORAGE_KEY,
+				JSON.stringify(folders.map(folder => folder.uri.toString())),
+				StorageScope.WORKSPACE,
+				StorageTarget.MACHINE
+			);
 		} else {
 			this.storageService.remove(HistoryService.HISTORY_FOLDERS_STORAGE_KEY, StorageScope.WORKSPACE);
 		}
@@ -1817,7 +1917,6 @@ export class HistoryService extends Disposable implements IHistoryService {
 	//#region Last Active Workspace/File
 
 	getLastActiveWorkspaceRoot(schemeFilter?: string, authorityFilter?: string): URI | undefined {
-
 		// No Folder: return early
 		const folders = this.contextService.getWorkspace().folders;
 		if (folders.length === 0) {
@@ -1906,12 +2005,11 @@ export class HistoryService extends Disposable implements IHistoryService {
 registerSingleton(IHistoryService, HistoryService, InstantiationType.Eager);
 
 class EditorSelectionState {
-
 	constructor(
 		private readonly editorIdentifier: IEditorIdentifier,
 		readonly selection: IEditorPaneSelection | undefined,
 		private readonly reason: EditorPaneSelectionChangeReason | undefined
-	) { }
+	) {}
 
 	justifiesNewNavigationEntry(other: EditorSelectionState): boolean {
 		if (this.editorIdentifier.groupId !== other.editorIdentifier.groupId) {
@@ -1928,7 +2026,10 @@ class EditorSelectionState {
 
 		const result = this.selection.compare(other.selection);
 
-		if (result === EditorPaneSelectionCompareResult.SIMILAR && (other.reason === EditorPaneSelectionChangeReason.NAVIGATION || other.reason === EditorPaneSelectionChangeReason.JUMP)) {
+		if (
+			result === EditorPaneSelectionCompareResult.SIMILAR &&
+			(other.reason === EditorPaneSelectionChangeReason.NAVIGATION || other.reason === EditorPaneSelectionChangeReason.JUMP)
+		) {
 			// let navigation sources win even if the selection is `SIMILAR`
 			// (e.g. "Go to definition" should add a history entry)
 			return true;
@@ -1958,7 +2059,6 @@ interface IEditorNavigationStacks extends IDisposable {
 }
 
 class EditorNavigationStacks extends Disposable implements IEditorNavigationStacks {
-
 	private readonly selectionsStack: EditorNavigationStack;
 	private readonly editsStack: EditorNavigationStack;
 	private readonly navigationsStack: EditorNavigationStack;
@@ -1977,17 +2077,9 @@ class EditorNavigationStacks extends Disposable implements IEditorNavigationStac
 		this.editsStack = this._register(this.instantiationService.createInstance(EditorNavigationStack, GoFilter.EDITS, this.scope));
 		this.navigationsStack = this._register(this.instantiationService.createInstance(EditorNavigationStack, GoFilter.NAVIGATION, this.scope));
 
-		this.stacks = [
-			this.selectionsStack,
-			this.editsStack,
-			this.navigationsStack
-		];
+		this.stacks = [this.selectionsStack, this.editsStack, this.navigationsStack];
 
-		this.onDidChange = Event.any(
-			this.selectionsStack.onDidChange,
-			this.editsStack.onDidChange,
-			this.navigationsStack.onDidChange
-		);
+		this.onDidChange = Event.any(this.selectionsStack.onDidChange, this.editsStack.onDidChange, this.navigationsStack.onDidChange);
 	}
 
 	canGoForward(filter?: GoFilter): boolean {
@@ -2020,14 +2112,16 @@ class EditorNavigationStacks extends Disposable implements IEditorNavigationStac
 
 	private getStack(filter = GoFilter.NONE): EditorNavigationStack {
 		switch (filter) {
-			case GoFilter.NONE: return this.selectionsStack;
-			case GoFilter.EDITS: return this.editsStack;
-			case GoFilter.NAVIGATION: return this.navigationsStack;
+			case GoFilter.NONE:
+				return this.selectionsStack;
+			case GoFilter.EDITS:
+				return this.editsStack;
+			case GoFilter.NAVIGATION:
+				return this.navigationsStack;
 		}
 	}
 
 	handleActiveEditorChange(editorPane?: IEditorPane): void {
-
 		// Always send to selections navigation stack
 		this.selectionsStack.notifyNavigation(editorPane);
 	}
@@ -2052,7 +2146,6 @@ class EditorNavigationStacks extends Disposable implements IEditorNavigationStac
 			(event.reason === EditorPaneSelectionChangeReason.NAVIGATION || event.reason === EditorPaneSelectionChangeReason.JUMP) &&
 			!this.selectionsStack.isNavigating()
 		) {
-
 			// A "JUMP" navigation selection change always has a source and
 			// target. As such, we add the previous entry of the selections
 			// navigation stack so that our navigation stack receives both
@@ -2090,22 +2183,28 @@ class EditorNavigationStacks extends Disposable implements IEditorNavigationStac
 class NoOpEditorNavigationStacks implements IEditorNavigationStacks {
 	onDidChange = Event.None;
 
-	canGoForward(): boolean { return false; }
-	async goForward(): Promise<void> { }
-	canGoBack(): boolean { return false; }
-	async goBack(): Promise<void> { }
-	async goPrevious(): Promise<void> { }
-	canGoLast(): boolean { return false; }
-	async goLast(): Promise<void> { }
+	canGoForward(): boolean {
+		return false;
+	}
+	async goForward(): Promise<void> {}
+	canGoBack(): boolean {
+		return false;
+	}
+	async goBack(): Promise<void> {}
+	async goPrevious(): Promise<void> {}
+	canGoLast(): boolean {
+		return false;
+	}
+	async goLast(): Promise<void> {}
 
-	handleActiveEditorChange(): void { }
-	handleActiveEditorSelectionChange(): void { }
+	handleActiveEditorChange(): void {}
+	handleActiveEditorSelectionChange(): void {}
 
-	clear(): void { }
-	remove(): void { }
-	move(): void { }
+	clear(): void {}
+	remove(): void {}
+	move(): void {}
 
-	dispose(): void { }
+	dispose(): void {}
 }
 
 interface IEditorNavigationStackEntry {
@@ -2115,14 +2214,13 @@ interface IEditorNavigationStackEntry {
 }
 
 export class EditorNavigationStack extends Disposable {
-
 	private static readonly MAX_STACK_SIZE = 50;
 
 	private readonly _onDidChange = this._register(new Emitter<void>());
 	readonly onDidChange = this._onDidChange.event;
 
 	private readonly mapEditorToDisposable = this._register(new DisposableMap<EditorInput, DisposableStore>());
-	private readonly mapGroupToDisposable = this._register(new DisposableMap<GroupIdentifier, IDisposable>);
+	private readonly mapGroupToDisposable = this._register(new DisposableMap<GroupIdentifier, IDisposable>());
 
 	private readonly editorHelper: EditorHelper;
 
@@ -2163,9 +2261,11 @@ export class EditorNavigationStack extends Disposable {
 	private registerListeners(): void {
 		this._register(this.onDidChange(() => this.traceStack()));
 		this._register(this.logService.onDidChangeLogLevel(() => this.traceStack()));
-		this._register(this.editorGroupService.onDidRemoveGroup(group => {
-			this.mapGroupToDisposable.deleteAndDispose(group.id);
-		}));
+		this._register(
+			this.editorGroupService.onDidRemoveGroup(group => {
+				this.mapGroupToDisposable.deleteAndDispose(group.id);
+			})
+		);
 	}
 
 	private traceStack(): void {
@@ -2198,26 +2298,34 @@ ${entryLabels.join('\n')}
 
 		let filterLabel: string;
 		switch (this.filter) {
-			case GoFilter.NONE: filterLabel = 'global';
+			case GoFilter.NONE:
+				filterLabel = 'global';
 				break;
-			case GoFilter.EDITS: filterLabel = 'edits';
+			case GoFilter.EDITS:
+				filterLabel = 'edits';
 				break;
-			case GoFilter.NAVIGATION: filterLabel = 'navigation';
+			case GoFilter.NAVIGATION:
+				filterLabel = 'navigation';
 				break;
 		}
 
 		let scopeLabel: string;
 		switch (this.scope) {
-			case GoScope.DEFAULT: scopeLabel = 'default';
+			case GoScope.DEFAULT:
+				scopeLabel = 'default';
 				break;
-			case GoScope.EDITOR_GROUP: scopeLabel = 'editorGroup';
+			case GoScope.EDITOR_GROUP:
+				scopeLabel = 'editorGroup';
 				break;
-			case GoScope.EDITOR: scopeLabel = 'editor';
+			case GoScope.EDITOR:
+				scopeLabel = 'editor';
 				break;
 		}
 
 		if (editor !== null) {
-			this.logService.trace(`[History stack ${filterLabel}-${scopeLabel}]: ${msg} (editor: ${editor?.resource?.toString()}, event: ${this.traceEvent(event)})`);
+			this.logService.trace(
+				`[History stack ${filterLabel}-${scopeLabel}]: ${msg} (editor: ${editor?.resource?.toString()}, event: ${this.traceEvent(event)})`
+			);
 		} else {
 			this.logService.trace(`[History stack ${filterLabel}-${scopeLabel}]: ${msg}`);
 		}
@@ -2229,11 +2337,16 @@ ${entryLabels.join('\n')}
 		}
 
 		switch (event.reason) {
-			case EditorPaneSelectionChangeReason.EDIT: return 'edit';
-			case EditorPaneSelectionChangeReason.NAVIGATION: return 'navigation';
-			case EditorPaneSelectionChangeReason.JUMP: return 'jump';
-			case EditorPaneSelectionChangeReason.PROGRAMMATIC: return 'programmatic';
-			case EditorPaneSelectionChangeReason.USER: return 'user';
+			case EditorPaneSelectionChangeReason.EDIT:
+				return 'edit';
+			case EditorPaneSelectionChangeReason.NAVIGATION:
+				return 'navigation';
+			case EditorPaneSelectionChangeReason.JUMP:
+				return 'jump';
+			case EditorPaneSelectionChangeReason.PROGRAMMATIC:
+				return 'programmatic';
+			case EditorPaneSelectionChangeReason.USER:
+				return 'user';
 		}
 	}
 
@@ -2241,7 +2354,10 @@ ${entryLabels.join('\n')}
 		if (!this.mapGroupToDisposable.has(groupId)) {
 			const group = this.editorGroupService.getGroup(groupId);
 			if (group) {
-				this.mapGroupToDisposable.set(groupId, group.onWillMoveEditor(e => this.onWillMoveEditor(e)));
+				this.mapGroupToDisposable.set(
+					groupId,
+					group.onWillMoveEditor(e => this.onWillMoveEditor(e))
+				);
 			}
 		}
 	}
@@ -2285,7 +2401,11 @@ ${entryLabels.join('\n')}
 			if (isSelectionAwareEditorPane && hasValidEditor) {
 				this.trace('notifyNavigation() updating current selection state', editorPane?.input, event);
 
-				this.currentSelectionState = new EditorSelectionState({ groupId: editorPane.group.id, editor: editorPane.input }, editorPane.getSelection(), event?.reason);
+				this.currentSelectionState = new EditorSelectionState(
+					{ groupId: editorPane.group.id, editor: editorPane.input },
+					editorPane.getSelection(),
+					event?.reason
+				);
 			} else {
 				this.trace('notifyNavigation() dropping current selection state', editorPane?.input, event);
 
@@ -2313,7 +2433,12 @@ ${entryLabels.join('\n')}
 		}
 	}
 
-	private onSelectionAwareEditorNavigation(groupId: GroupIdentifier, editor: EditorInput, selection: IEditorPaneSelection | undefined, event?: IEditorPaneSelectionChangeEvent): void {
+	private onSelectionAwareEditorNavigation(
+		groupId: GroupIdentifier,
+		editor: EditorInput,
+		selection: IEditorPaneSelection | undefined,
+		event?: IEditorPaneSelectionChangeEvent
+	): void {
 		if (this.current?.groupId === groupId && !selection && this.editorHelper.matchesEditor(this.current.editor, editor)) {
 			return; // do not push same editor input again of same group if we have no valid selection
 		}
@@ -2358,8 +2483,12 @@ ${entryLabels.join('\n')}
 		}
 	}
 
-	addOrReplace(groupId: GroupIdentifier, editorCandidate: EditorInput | IResourceEditorInput, selection?: IEditorPaneSelection, forceReplace?: boolean): void {
-
+	addOrReplace(
+		groupId: GroupIdentifier,
+		editorCandidate: EditorInput | IResourceEditorInput,
+		selection?: IEditorPaneSelection,
+		forceReplace?: boolean
+	): void {
 		// Ensure we listen to changes in group
 		this.registerGroupListeners(groupId);
 
@@ -2397,7 +2526,6 @@ ${entryLabels.join('\n')}
 
 		// Add to stack at current position
 		else {
-
 			// If we are not at the end of history, we remove anything after
 			if (this.stack.length > this.index + 1) {
 				for (let i = this.index + 1; i < this.stack.length; i++) {
@@ -2605,7 +2733,6 @@ ${entryLabels.join('\n')}
 	}
 
 	private async maybeGoCurrent(): Promise<boolean> {
-
 		// When this navigation stack works with a specific
 		// filter where not every selection change is added
 		// to the stack, we want to first reveal the current
@@ -2686,13 +2813,16 @@ ${entryLabels.join('\n')}
 			return this.editorService.openEditor(location.editor, options, location.groupId);
 		}
 
-		return this.editorService.openEditor({
-			...location.editor,
-			options: {
-				...location.editor.options,
-				...options
-			}
-		}, location.groupId);
+		return this.editorService.openEditor(
+			{
+				...location.editor,
+				options: {
+					...location.editor.options,
+					...options
+				}
+			},
+			location.groupId
+		);
 	}
 
 	isNavigating(): boolean {
@@ -2703,13 +2833,12 @@ ${entryLabels.join('\n')}
 }
 
 class EditorHelper {
-
 	constructor(
 		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
 		@ILifecycleService private readonly lifecycleService: ILifecycleService,
 		@IFileService private readonly fileService: IFileService,
 		@IPathService private readonly pathService: IPathService
-	) { }
+	) {}
 
 	preferResourceEditorInput(editor: EditorInput): EditorInput | IResourceEditorInput;
 	preferResourceEditorInput(editor: IResourceEditorInput): IResourceEditorInput | undefined;
@@ -2829,7 +2958,10 @@ class EditorHelper {
 		disposables.add(toDispose);
 	}
 
-	clearOnEditorDispose(editor: EditorInput | IResourceEditorInput | FileChangesEvent | FileOperationEvent, mapEditorToDispose: DisposableMap<EditorInput, DisposableStore>): void {
+	clearOnEditorDispose(
+		editor: EditorInput | IResourceEditorInput | FileChangesEvent | FileOperationEvent,
+		mapEditorToDispose: DisposableMap<EditorInput, DisposableStore>
+	): void {
 		if (!isEditorInput(editor)) {
 			return; // only supported when passing in an actual editor input
 		}

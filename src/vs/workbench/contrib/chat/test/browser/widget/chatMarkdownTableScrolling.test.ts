@@ -19,9 +19,7 @@ function buildContainer(tables: string[][][]): HTMLDivElement {
 	for (const rows of tables) {
 		const table = document.createElement('table');
 		rows.forEach((rowData, rowIndex) => {
-			const section = rowIndex === 0
-				? table.createTHead()
-				: (table.tBodies[0] ?? table.createTBody());
+			const section = rowIndex === 0 ? table.createTHead() : (table.tBodies[0] ?? table.createTBody());
 			const tr = section.insertRow();
 			for (const text of rowData) {
 				const cell = rowIndex === 0 ? document.createElement('th') : tr.insertCell();
@@ -68,10 +66,12 @@ suite('wrapTablesWithScrollable', () => {
 	}
 
 	test('replaces each table with a scroll wrapper in the DOM', () => {
-		const container = buildContainer([[
-			['ID', 'Name'],
-			['001', 'Alice'],
-		]]);
+		const container = buildContainer([
+			[
+				['ID', 'Name'],
+				['001', 'Alice']
+			]
+		]);
 		// Before: direct child is <table>
 		assert.strictEqual(container.children[0].tagName, 'TABLE');
 
@@ -79,12 +79,16 @@ suite('wrapTablesWithScrollable', () => {
 
 		// After: direct child is the monaco-scrollable-element wrapper
 		const wrapper = container.children[0];
-		assert.ok(wrapper.classList.contains('rendered-markdown-table-scroll-wrapper'),
-			'outer node should have the scroll wrapper class');
+		assert.ok(wrapper.classList.contains('rendered-markdown-table-scroll-wrapper'), 'outer node should have the scroll wrapper class');
 	});
 
 	test('table is preserved inside the scroll wrapper', () => {
-		const container = buildContainer([[['A', 'BB'], ['C', 'DD']]]);
+		const container = buildContainer([
+			[
+				['A', 'BB'],
+				['C', 'DD']
+			]
+		]);
 		wrap(container);
 
 		// The table must still be in the document, nested inside the wrapper
@@ -96,8 +100,14 @@ suite('wrapTablesWithScrollable', () => {
 
 	test('registers a layout participant for each table', () => {
 		const container = buildContainer([
-			[['H1', 'H2'], ['a', 'bb']],
-			[['X', 'YY'], ['c', 'dd']],
+			[
+				['H1', 'H2'],
+				['a', 'bb']
+			],
+			[
+				['X', 'YY'],
+				['c', 'dd']
+			]
 		]);
 		const { layoutParticipants } = wrap(container);
 		assert.strictEqual(layoutParticipants.size, 2, 'one layout participant registered per table');
@@ -106,26 +116,32 @@ suite('wrapTablesWithScrollable', () => {
 	test('shows a horizontal scrollbar only for tables wider than their container', async () => {
 		const container = buildContainer([
 			[['Wide'], ['x'.repeat(200)]],
-			[['A', 'B'], ['c', 'd']],
+			[
+				['A', 'B'],
+				['c', 'd']
+			]
 		]);
 		attach(container, 200);
 		wrap(container);
 		await afterNextAnimationFrame();
 
-		assert.deepStrictEqual({
-			scrollbars: describeScrollbars(container, 200),
-			accessibility: Array.from(container.querySelectorAll<HTMLElement>('.rendered-markdown-table-scroll-wrapper'), wrapper => ({
-				tabIndex: wrapper.tabIndex,
-				role: wrapper.getAttribute('role'),
-				label: wrapper.getAttribute('aria-label'),
-			})),
-		}, {
-			scrollbars: ['scrollable', 'fits'],
-			accessibility: [
-				{ tabIndex: -1, role: 'presentation', label: null },
-				{ tabIndex: -1, role: 'presentation', label: null },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				scrollbars: describeScrollbars(container, 200),
+				accessibility: Array.from(container.querySelectorAll<HTMLElement>('.rendered-markdown-table-scroll-wrapper'), wrapper => ({
+					tabIndex: wrapper.tabIndex,
+					role: wrapper.getAttribute('role'),
+					label: wrapper.getAttribute('aria-label')
+				}))
+			},
+			{
+				scrollbars: ['scrollable', 'fits'],
+				accessibility: [
+					{ tabIndex: -1, role: 'presentation', label: null },
+					{ tabIndex: -1, role: 'presentation', label: null }
+				]
+			}
+		);
 	});
 
 	test('measures a table in the window it moved to when the window it was wrapped in has paused animation frames', async () => {
@@ -154,9 +170,18 @@ suite('wrapTablesWithScrollable', () => {
 
 	test('re-measures all tables on resize without forcing a layout per table', async () => {
 		const container = buildContainer([
-			[['H1', 'H2'], ['a', 'bb']],
-			[['X', 'YY'], ['c', 'dd']],
-			[['P', 'QQ'], ['e', 'ff']],
+			[
+				['H1', 'H2'],
+				['a', 'bb']
+			],
+			[
+				['X', 'YY'],
+				['c', 'dd']
+			],
+			[
+				['P', 'QQ'],
+				['e', 'ff']
+			]
 		]);
 		attach(container, 200);
 		const { layoutParticipants } = wrap(container);
@@ -174,11 +199,14 @@ suite('wrapTablesWithScrollable', () => {
 						log.push('read');
 						return descriptor.get!.call(tableContainer);
 					},
-					set: descriptor.set && (value => descriptor.set!.call(tableContainer, value)),
+					set: descriptor.set && (value => descriptor.set!.call(tableContainer, value))
 				});
 			}
 		}
-		const setScrollDimensions = sinon.stub(DomScrollableElement.prototype, 'setScrollDimensions').callsFake(function (this: DomScrollableElement, dimensions) {
+		const setScrollDimensions = sinon.stub(DomScrollableElement.prototype, 'setScrollDimensions').callsFake(function (
+			this: DomScrollableElement,
+			dimensions
+		) {
 			log.push('write');
 			setScrollDimensions.wrappedMethod.call(this, dimensions);
 		});
@@ -189,21 +217,26 @@ suite('wrapTablesWithScrollable', () => {
 		}
 		await afterNextAnimationFrame();
 
-		assert.deepStrictEqual({
-			scrollbarUpdates: setScrollDimensions.callCount,
-			readsAfterFirstUpdate: log.slice(log.indexOf('write')).filter(entry => entry === 'read').length,
-		}, {
-			scrollbarUpdates: 3,
-			readsAfterFirstUpdate: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				scrollbarUpdates: setScrollDimensions.callCount,
+				readsAfterFirstUpdate: log.slice(log.indexOf('write')).filter(entry => entry === 'read').length
+			},
+			{
+				scrollbarUpdates: 3,
+				readsAfterFirstUpdate: 0
+			}
+		);
 	});
 
 	test('sets column min-width capped at 3ch', () => {
-		const container = buildContainer([[
-			['ID', 'Name'],
-			['001', 'Alice'],
-			['002', 'Longer Name'],
-		]]);
+		const container = buildContainer([
+			[
+				['ID', 'Name'],
+				['001', 'Alice'],
+				['002', 'Longer Name']
+			]
+		]);
 		wrap(container);
 
 		const table = container.querySelector('table')!;
@@ -220,7 +253,12 @@ suite('wrapTablesWithScrollable', () => {
 	});
 
 	test('uses actual char count when below the 3ch cap', () => {
-		const container = buildContainer([[['AB', 'C'], ['DE', 'F']]]);
+		const container = buildContainer([
+			[
+				['AB', 'C'],
+				['DE', 'F']
+			]
+		]);
 		wrap(container);
 
 		const table = container.querySelector('table')!;
@@ -230,7 +268,12 @@ suite('wrapTablesWithScrollable', () => {
 	});
 
 	test('does not set min-width on single-character columns', () => {
-		const container = buildContainer([[['X', 'hello'], ['Y', 'world']]]);
+		const container = buildContainer([
+			[
+				['X', 'hello'],
+				['Y', 'world']
+			]
+		]);
 		wrap(container);
 
 		const table = container.querySelector('table')!;
@@ -239,8 +282,14 @@ suite('wrapTablesWithScrollable', () => {
 
 	test('handles multiple tables independently', () => {
 		const container = buildContainer([
-			[['AB', 'C'], ['DE', 'F']],
-			[['X', 'YYY'], ['Z', 'WWW']],
+			[
+				['AB', 'C'],
+				['DE', 'F']
+			],
+			[
+				['X', 'YYY'],
+				['Z', 'WWW']
+			]
 		]);
 		wrap(container);
 

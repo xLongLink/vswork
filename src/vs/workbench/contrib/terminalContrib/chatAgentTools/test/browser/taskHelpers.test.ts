@@ -24,7 +24,9 @@ suite('Task Helpers', () => {
 		let markerDisposed = false;
 		const marker = {
 			line: 2,
-			dispose: () => { markerDisposed = true; }
+			dispose: () => {
+				markerDisposed = true;
+			}
 		};
 		const terminal = {
 			instanceId: 1,
@@ -67,7 +69,7 @@ suite('Task Helpers', () => {
 						inputToolAutoChars: 0,
 						inputToolManualShownCount: 0,
 						inputToolFreeFormInputShownCount: 0,
-						inputToolFreeFormInputCount: 0,
+						inputToolFreeFormInputCount: 0
 					},
 					dispose: () => didFinishEmitter.dispose()
 				};
@@ -82,7 +84,7 @@ suite('Task Helpers', () => {
 			task,
 			instantiationService,
 			invocationContext,
-			{ report: () => { } },
+			{ report: () => {} },
 			CancellationToken.None,
 			disposableStore
 		);
@@ -99,14 +101,18 @@ suite('Task Helpers', () => {
 		let preRunMarkerDisposed = false;
 		const defaultMarker = {
 			line: 3,
-			dispose: () => { defaultMarkerDisposed = true; }
+			dispose: () => {
+				defaultMarkerDisposed = true;
+			}
 		};
 		const preRunMarker = {
 			id: 1,
 			line: 1,
 			isDisposed: false,
 			onDispose: new Emitter<void>().event,
-			dispose: () => { preRunMarkerDisposed = true; }
+			dispose: () => {
+				preRunMarkerDisposed = true;
+			}
 		};
 		const terminal = {
 			instanceId: 1,
@@ -149,7 +155,7 @@ suite('Task Helpers', () => {
 						inputToolAutoChars: 0,
 						inputToolManualShownCount: 0,
 						inputToolFreeFormInputShownCount: 0,
-						inputToolFreeFormInputCount: 0,
+						inputToolFreeFormInputCount: 0
 					},
 					dispose: () => didFinishEmitter.dispose()
 				};
@@ -167,7 +173,7 @@ suite('Task Helpers', () => {
 			task,
 			instantiationService,
 			invocationContext,
-			{ report: () => { } },
+			{ report: () => {} },
 			CancellationToken.None,
 			disposableStore,
 			undefined,
@@ -188,7 +194,9 @@ suite('Task Helpers', () => {
 		let defaultMarkerDisposed = false;
 		const defaultMarker = {
 			line: 1,
-			dispose: () => { defaultMarkerDisposed = true; }
+			dispose: () => {
+				defaultMarkerDisposed = true;
+			}
 		};
 		const terminal = {
 			instanceId: 1,
@@ -231,7 +239,7 @@ suite('Task Helpers', () => {
 						inputToolAutoChars: 0,
 						inputToolManualShownCount: 0,
 						inputToolFreeFormInputShownCount: 0,
-						inputToolFreeFormInputCount: 0,
+						inputToolFreeFormInputCount: 0
 					},
 					dispose: () => didFinishEmitter.dispose()
 				};
@@ -248,7 +256,7 @@ suite('Task Helpers', () => {
 			task,
 			instantiationService,
 			invocationContext,
-			{ report: () => { } },
+			{ report: () => {} },
 			CancellationToken.None,
 			disposableStore,
 			undefined,

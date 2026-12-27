@@ -22,28 +22,31 @@ import { ExtHostUriOpenersShape } from '../../common/extHost.protocol.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadUriOpeners', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('makes the window a link was activated in the active window before an extension opens it, as the extension opens in the active window', async () => {
 		const calls: string[] = [];
 		const proxy = upcastPartial<ExtHostUriOpenersShape>({
-			$openUri: async (id, context) => { calls.push(`open ${id} ${context.resolvedUri.toString()}`); },
+			$openUri: async (id, context) => {
+				calls.push(`open ${id} ${context.resolvedUri.toString()}`);
+			}
 		});
-		const hostService = new class extends mock<IHostService>() {
+		const hostService = new (class extends mock<IHostService>() {
 			override async focus(targetWindow: Window): Promise<void> {
 				calls.push(`focus ${targetWindow === mainWindow ? 'source window' : 'other window'}`);
 			}
-		};
-		const openers = store.add(new MainThreadUriOpeners(
-			SingleProxyRPCProtocol(proxy),
-			store.add(new TestStorageService()),
-			upcastPartial<IExternalUriOpenerService>({ registerExternalOpenerProvider: () => Disposable.None }),
-			new TestExtensionService(),
-			upcastPartial<IOpenerService>({}),
-			new TestNotificationService(),
-			hostService,
-		));
+		})();
+		const openers = store.add(
+			new MainThreadUriOpeners(
+				SingleProxyRPCProtocol(proxy),
+				store.add(new TestStorageService()),
+				upcastPartial<IExternalUriOpenerService>({ registerExternalOpenerProvider: () => Disposable.None }),
+				new TestExtensionService(),
+				upcastPartial<IOpenerService>({}),
+				new TestNotificationService(),
+				hostService
+			)
+		);
 		await openers.$registerUriOpener('github.issue', ['https'], new ExtensionIdentifier('github.pr'), 'GitHub');
 		const [opener] = await Iterable.asyncToArray(openers.getOpeners(URI.parse('https://github.com/microsoft/vscode/issues/1')));
 		const href = 'https://github.com/microsoft/vscode/issues/1';
@@ -55,7 +58,7 @@ suite('MainThreadUriOpeners', () => {
 			'focus source window',
 			`open github.issue ${href}`,
 			// Without a window the link was activated in, as the active window.
-			`open github.issue ${href}`,
+			`open github.issue ${href}`
 		]);
 	});
 });

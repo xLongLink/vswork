@@ -21,7 +21,10 @@ import { URI } from '../../../../base/common/uri.js';
 import { ServicesAccessor } from '../../../../editor/browser/editorExtensions.js';
 import { localize } from '../../../../nls.js';
 import { ICommandAction, ICommandActionTitle } from '../../../../platform/action/common/action.js';
-import { DropdownWithPrimaryActionViewItem, IDropdownWithPrimaryActionViewItemOptions } from '../../../../platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
+import {
+	DropdownWithPrimaryActionViewItem,
+	IDropdownWithPrimaryActionViewItemOptions
+} from '../../../../platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
 import { createActionViewItem, getFlatActionBarActions } from '../../../../platform/actions/browser/menuEntryActionViewItem.js';
 import { IMenu, IMenuService, MenuId, MenuItemAction, MenuRegistry } from '../../../../platform/actions/common/actions.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -35,10 +38,47 @@ import { IThemeService, Themable } from '../../../../platform/theme/common/theme
 import { getTitleBarStyle, TitlebarStyle } from '../../../../platform/window/common/window.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { EditorTabsMode, IWorkbenchLayoutService, LayoutSettings, Parts } from '../../../services/layout/browser/layoutService.js';
-import { CONTEXT_DEBUG_STATE, CONTEXT_FOCUSED_SESSION_IS_ATTACH, CONTEXT_FOCUSED_SESSION_IS_NO_DEBUG, CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES, CONTEXT_IN_DEBUG_MODE, CONTEXT_MULTI_SESSION_DEBUG, CONTEXT_STEP_BACK_SUPPORTED, CONTEXT_SUSPEND_DEBUGGEE_SUPPORTED, CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED, IDebugConfiguration, IDebugService, State, VIEWLET_ID } from '../common/debug.js';
+import {
+	CONTEXT_DEBUG_STATE,
+	CONTEXT_FOCUSED_SESSION_IS_ATTACH,
+	CONTEXT_FOCUSED_SESSION_IS_NO_DEBUG,
+	CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES,
+	CONTEXT_IN_DEBUG_MODE,
+	CONTEXT_MULTI_SESSION_DEBUG,
+	CONTEXT_STEP_BACK_SUPPORTED,
+	CONTEXT_SUSPEND_DEBUGGEE_SUPPORTED,
+	CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED,
+	IDebugConfiguration,
+	IDebugService,
+	State,
+	VIEWLET_ID
+} from '../common/debug.js';
 import { FocusSessionActionViewItem } from './debugActionViewItems.js';
 import { debugToolBarBackground, debugToolBarBorder } from './debugColors.js';
-import { CONTINUE_ID, CONTINUE_LABEL, DISCONNECT_AND_SUSPEND_ID, DISCONNECT_AND_SUSPEND_LABEL, DISCONNECT_ID, DISCONNECT_LABEL, FOCUS_SESSION_ID, FOCUS_SESSION_LABEL, PAUSE_ID, PAUSE_LABEL, RESTART_LABEL, RESTART_SESSION_ID, REVERSE_CONTINUE_ID, STEP_BACK_ID, STEP_INTO_ID, STEP_INTO_LABEL, STEP_OUT_ID, STEP_OUT_LABEL, STEP_OVER_ID, STEP_OVER_LABEL, STOP_ID, STOP_LABEL } from './debugCommands.js';
+import {
+	CONTINUE_ID,
+	CONTINUE_LABEL,
+	DISCONNECT_AND_SUSPEND_ID,
+	DISCONNECT_AND_SUSPEND_LABEL,
+	DISCONNECT_ID,
+	DISCONNECT_LABEL,
+	FOCUS_SESSION_ID,
+	FOCUS_SESSION_LABEL,
+	PAUSE_ID,
+	PAUSE_LABEL,
+	RESTART_LABEL,
+	RESTART_SESSION_ID,
+	REVERSE_CONTINUE_ID,
+	STEP_BACK_ID,
+	STEP_INTO_ID,
+	STEP_INTO_LABEL,
+	STEP_OUT_ID,
+	STEP_OUT_LABEL,
+	STEP_OVER_ID,
+	STEP_OVER_LABEL,
+	STOP_ID,
+	STOP_LABEL
+} from './debugCommands.js';
 import * as icons from './debugIcons.js';
 import './media/debugToolBar.css';
 
@@ -46,7 +86,6 @@ const DEBUG_TOOLBAR_POSITION_KEY = 'debug.actionswidgetposition';
 const DEBUG_TOOLBAR_Y_KEY = 'debug.actionswidgety';
 
 export class DebugToolBar extends Themable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.debugToolBar';
 
 	private $el: HTMLElement;
@@ -75,7 +114,7 @@ export class DebugToolBar extends Themable implements IWorkbenchContribution {
 		@IThemeService themeService: IThemeService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IMenuService menuService: IMenuService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super(themeService);
 
@@ -103,44 +142,55 @@ export class DebugToolBar extends Themable implements IWorkbenchContribution {
 		this._register(this.debugToolBarMenu);
 
 		this.activeActions = [];
-		this.actionBar = this._register(new ActionBar(actionBarContainer, {
-			orientation: ActionsOrientation.HORIZONTAL,
-			actionViewItemProvider: (action: IAction, options: IBaseActionViewItemOptions) => {
-				if (action.id === FOCUS_SESSION_ID) {
-					return this.instantiationService.createInstance(FocusSessionActionViewItem, action, undefined);
-				} else if (action.id === STOP_ID || action.id === DISCONNECT_ID) {
-					this.stopActionViewItemDisposables.clear();
-					const item = this.instantiationService.invokeFunction(accessor => createDisconnectMenuItemAction(action as MenuItemAction, this.stopActionViewItemDisposables, accessor, { hoverDelegate: options.hoverDelegate }));
-					if (item) {
-						return item;
+		this.actionBar = this._register(
+			new ActionBar(actionBarContainer, {
+				orientation: ActionsOrientation.HORIZONTAL,
+				actionViewItemProvider: (action: IAction, options: IBaseActionViewItemOptions) => {
+					if (action.id === FOCUS_SESSION_ID) {
+						return this.instantiationService.createInstance(FocusSessionActionViewItem, action, undefined);
+					} else if (action.id === STOP_ID || action.id === DISCONNECT_ID) {
+						this.stopActionViewItemDisposables.clear();
+						const item = this.instantiationService.invokeFunction(accessor =>
+							createDisconnectMenuItemAction(action as MenuItemAction, this.stopActionViewItemDisposables, accessor, {
+								hoverDelegate: options.hoverDelegate
+							})
+						);
+						if (item) {
+							return item;
+						}
 					}
+
+					return createActionViewItem(this.instantiationService, action, options);
+				}
+			})
+		);
+
+		this.updateScheduler = this._register(
+			new RunOnceScheduler(() => {
+				const state = this.debugService.state;
+				const toolBarLocation = this.configurationService.getValue<IDebugConfiguration>('debug').toolBarLocation;
+				if (
+					state === State.Inactive ||
+					toolBarLocation !== 'floating' ||
+					this.debugService
+						.getModel()
+						.getSessions()
+						.every(s => s.suppressDebugToolbar) ||
+					(state === State.Initializing && this.debugService.initializingOptions?.suppressDebugToolbar)
+				) {
+					return this.hide();
 				}
 
-				return createActionViewItem(this.instantiationService, action, options);
-			}
-		}));
+				const actions = getFlatActionBarActions(this.debugToolBarMenu.getActions({ shouldForwardArgs: true }));
+				if (!arrays.equals(actions, this.activeActions, (first, second) => first.id === second.id && first.enabled === second.enabled)) {
+					this.actionBar.clear();
+					this.actionBar.push(actions, { icon: true, label: false });
+					this.activeActions = actions;
+				}
 
-		this.updateScheduler = this._register(new RunOnceScheduler(() => {
-			const state = this.debugService.state;
-			const toolBarLocation = this.configurationService.getValue<IDebugConfiguration>('debug').toolBarLocation;
-			if (
-				state === State.Inactive ||
-				toolBarLocation !== 'floating' ||
-				this.debugService.getModel().getSessions().every(s => s.suppressDebugToolbar) ||
-				(state === State.Initializing && this.debugService.initializingOptions?.suppressDebugToolbar)
-			) {
-				return this.hide();
-			}
-
-			const actions = getFlatActionBarActions(this.debugToolBarMenu.getActions({ shouldForwardArgs: true }));
-			if (!arrays.equals(actions, this.activeActions, (first, second) => first.id === second.id && first.enabled === second.enabled)) {
-				this.actionBar.clear();
-				this.actionBar.push(actions, { icon: true, label: false });
-				this.activeActions = actions;
-			}
-
-			this.show();
-		}, 20));
+				this.show();
+			}, 20)
+		);
 
 		this.updateStyles();
 		this.registerListeners();
@@ -149,75 +199,88 @@ export class DebugToolBar extends Themable implements IWorkbenchContribution {
 
 	private registerListeners(): void {
 		this._register(this.debugService.onDidChangeState(() => this.updateScheduler.schedule()));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('debug.toolBarLocation')) {
-				this.updateScheduler.schedule();
-			}
-			if (e.affectsConfiguration(LayoutSettings.EDITOR_TABS_MODE) || e.affectsConfiguration(LayoutSettings.COMMAND_CENTER)) {
-				this._yRange = undefined;
-				this.setCoordinates();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('debug.toolBarLocation')) {
+					this.updateScheduler.schedule();
+				}
+				if (e.affectsConfiguration(LayoutSettings.EDITOR_TABS_MODE) || e.affectsConfiguration(LayoutSettings.COMMAND_CENTER)) {
+					this._yRange = undefined;
+					this.setCoordinates();
+				}
+			})
+		);
 		this._register(this.debugToolBarMenu.onDidChange(() => this.updateScheduler.schedule()));
-		this._register(this.actionBar.actionRunner.onDidRun((e: IRunEvent) => {
-			// check for error
-			if (e.error && !errors.isCancellationError(e.error)) {
-				this.notificationService.warn(e.error);
-			}
+		this._register(
+			this.actionBar.actionRunner.onDidRun((e: IRunEvent) => {
+				// check for error
+				if (e.error && !errors.isCancellationError(e.error)) {
+					this.notificationService.warn(e.error);
+				}
 
-			// log in telemetry
-			this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: e.action.id, from: 'debugActionsWidget' });
-		}));
+				// log in telemetry
+				this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+					id: e.action.id,
+					from: 'debugActionsWidget'
+				});
+			})
+		);
 
-		this._register(dom.addDisposableGenericMouseUpListener(this.dragArea, (event: MouseEvent) => {
-			const mouseClickEvent = new StandardMouseEvent(dom.getWindow(this.dragArea), event);
-			if (mouseClickEvent.detail === 2) {
-				// double click on debug bar centers it again #8250
-				this.setCoordinates(0.5, this.yDefault);
-				this.storePosition();
-			}
-		}));
+		this._register(
+			dom.addDisposableGenericMouseUpListener(this.dragArea, (event: MouseEvent) => {
+				const mouseClickEvent = new StandardMouseEvent(dom.getWindow(this.dragArea), event);
+				if (mouseClickEvent.detail === 2) {
+					// double click on debug bar centers it again #8250
+					this.setCoordinates(0.5, this.yDefault);
+					this.storePosition();
+				}
+			})
+		);
 
-		this._register(dom.addDisposableGenericMouseDownListener(this.dragArea, (e: MouseEvent) => {
-			this.dragArea.classList.add('dragged');
-			const activeWindow = dom.getWindow(this.layoutService.activeContainer);
-			const originEvent = new StandardMouseEvent(activeWindow, e);
+		this._register(
+			dom.addDisposableGenericMouseDownListener(this.dragArea, (e: MouseEvent) => {
+				this.dragArea.classList.add('dragged');
+				const activeWindow = dom.getWindow(this.layoutService.activeContainer);
+				const originEvent = new StandardMouseEvent(activeWindow, e);
 
-			const originX = this.computeCurrentXPercent();
-			const originY = this.getCurrentYPosition();
+				const originX = this.computeCurrentXPercent();
+				const originY = this.getCurrentYPosition();
 
-			const mouseMoveListener = dom.addDisposableGenericMouseMoveListener(activeWindow, (e: MouseEvent) => {
-				const mouseMoveEvent = new StandardMouseEvent(activeWindow, e);
-				// Prevent default to stop editor selecting text #8524
-				mouseMoveEvent.preventDefault();
-				this.setCoordinates(
-					originX + (mouseMoveEvent.posx - originEvent.posx) / activeWindow.innerWidth,
-					originY + mouseMoveEvent.posy - originEvent.posy,
-				);
-			});
+				const mouseMoveListener = dom.addDisposableGenericMouseMoveListener(activeWindow, (e: MouseEvent) => {
+					const mouseMoveEvent = new StandardMouseEvent(activeWindow, e);
+					// Prevent default to stop editor selecting text #8524
+					mouseMoveEvent.preventDefault();
+					this.setCoordinates(
+						originX + (mouseMoveEvent.posx - originEvent.posx) / activeWindow.innerWidth,
+						originY + mouseMoveEvent.posy - originEvent.posy
+					);
+				});
 
-			const mouseUpListener = dom.addDisposableGenericMouseUpListener(activeWindow, (e: MouseEvent) => {
-				this.storePosition();
-				this.dragArea.classList.remove('dragged');
+				const mouseUpListener = dom.addDisposableGenericMouseUpListener(activeWindow, (e: MouseEvent) => {
+					this.storePosition();
+					this.dragArea.classList.remove('dragged');
 
-				mouseMoveListener.dispose();
-				mouseUpListener.dispose();
-			});
-		}));
+					mouseMoveListener.dispose();
+					mouseUpListener.dispose();
+				});
+			})
+		);
 
 		this._register(this.layoutService.onDidChangePartVisibility(() => this.setCoordinates()));
 
-		this._register(this.layoutService.onDidChangeActiveContainer(async () => {
-			this._yRange = undefined;
+		this._register(
+			this.layoutService.onDidChangeActiveContainer(async () => {
+				this._yRange = undefined;
 
-			// note: we intentionally don't keep the activeContainer before the
-			// `await` clause to avoid any races due to quickly switching windows.
-			await this.layoutService.whenContainerStylesLoaded(dom.getWindow(this.layoutService.activeContainer));
-			if (this.isBuilt) {
-				this.doShowInActiveContainer();
-				this.setCoordinates();
-			}
-		}));
+				// note: we intentionally don't keep the activeContainer before the
+				// `await` clause to avoid any races due to quickly switching windows.
+				await this.layoutService.whenContainerStylesLoaded(dom.getWindow(this.layoutService.activeContainer));
+				if (this.isBuilt) {
+					this.doShowInActiveContainer();
+					this.setCoordinates();
+				}
+			})
+		);
 	}
 
 	/**
@@ -350,9 +413,7 @@ export class DebugToolBar extends Themable implements IWorkbenchContribution {
 
 	private doShowInActiveContainer(): void {
 		this.layoutService.activeContainer.appendChild(this.$el);
-		this.trackPixelRatioListener.value = PixelRatio.getInstance(dom.getWindow(this.$el)).onDidChange(
-			() => this.setCoordinates()
-		);
+		this.trackPixelRatioListener.value = PixelRatio.getInstance(dom.getWindow(this.$el)).onDidChange(() => this.setCoordinates());
 	}
 
 	private hide(): void {
@@ -367,7 +428,12 @@ export class DebugToolBar extends Themable implements IWorkbenchContribution {
 	}
 }
 
-export function createDisconnectMenuItemAction(action: MenuItemAction, disposables: DisposableStore, accessor: ServicesAccessor, options: IDropdownWithPrimaryActionViewItemOptions): IActionViewItem | undefined {
+export function createDisconnectMenuItemAction(
+	action: MenuItemAction,
+	disposables: DisposableStore,
+	accessor: ServicesAccessor,
+	options: IDropdownWithPrimaryActionViewItemOptions
+): IActionViewItem | undefined {
 	const menuService = accessor.get(IMenuService);
 	const contextKeyService = accessor.get(IContextKeyService);
 	const instantiationService = accessor.get(IInstantiationService);
@@ -379,20 +445,32 @@ export function createDisconnectMenuItemAction(action: MenuItemAction, disposabl
 		return undefined;
 	}
 
-	const dropdownAction = disposables.add(new Action('notebook.moreRunActions', localize('notebook.moreRunActionsLabel', "More..."), 'codicon-chevron-down', true));
-	const item = instantiationService.createInstance(DropdownWithPrimaryActionViewItem,
+	const dropdownAction = disposables.add(
+		new Action('notebook.moreRunActions', localize('notebook.moreRunActionsLabel', 'More...'), 'codicon-chevron-down', true)
+	);
+	const item = instantiationService.createInstance(
+		DropdownWithPrimaryActionViewItem,
 		action as MenuItemAction,
 		dropdownAction,
 		secondary,
 		'debug-stop-actions',
-		options);
+		options
+	);
 	return item;
 }
 
 // Debug toolbar
 
 const debugViewTitleItems = new DisposableStore();
-const registerDebugToolBarItem = (id: string, title: string | ICommandActionTitle, order: number, icon?: { light?: URI; dark?: URI } | ThemeIcon, when?: ContextKeyExpression, precondition?: ContextKeyExpression, alt?: ICommandAction) => {
+const registerDebugToolBarItem = (
+	id: string,
+	title: string | ICommandActionTitle,
+	order: number,
+	icon?: { light?: URI; dark?: URI } | ThemeIcon,
+	when?: ContextKeyExpression,
+	precondition?: ContextKeyExpression,
+	alt?: ICommandAction
+) => {
 	MenuRegistry.appendMenuItem(MenuId.DebugToolBar, {
 		group: 'navigation',
 		when,
@@ -407,33 +485,48 @@ const registerDebugToolBarItem = (id: string, title: string | ICommandActionTitl
 	});
 
 	// Register actions in debug viewlet when toolbar is docked
-	debugViewTitleItems.add(MenuRegistry.appendMenuItem(MenuId.ViewContainerTitle, {
-		group: 'navigation',
-		when: ContextKeyExpr.and(when, ContextKeyExpr.equals('viewContainer', VIEWLET_ID), CONTEXT_DEBUG_STATE.notEqualsTo('inactive'), ContextKeyExpr.equals('config.debug.toolBarLocation', 'docked')),
-		order,
-		command: {
-			id,
-			title,
-			icon,
-			precondition
-		}
-	}));
+	debugViewTitleItems.add(
+		MenuRegistry.appendMenuItem(MenuId.ViewContainerTitle, {
+			group: 'navigation',
+			when: ContextKeyExpr.and(
+				when,
+				ContextKeyExpr.equals('viewContainer', VIEWLET_ID),
+				CONTEXT_DEBUG_STATE.notEqualsTo('inactive'),
+				ContextKeyExpr.equals('config.debug.toolBarLocation', 'docked')
+			),
+			order,
+			command: {
+				id,
+				title,
+				icon,
+				precondition
+			}
+		})
+	);
 };
 
-markAsSingleton(MenuRegistry.onDidChangeMenu(e => {
-	// In case the debug toolbar is docked we need to make sure that the docked toolbar has the up to date commands registered #115945
-	if (e.has(MenuId.DebugToolBar)) {
-		debugViewTitleItems.clear();
-		const items = MenuRegistry.getMenuItems(MenuId.DebugToolBar);
-		for (const i of items) {
-			debugViewTitleItems.add(MenuRegistry.appendMenuItem(MenuId.ViewContainerTitle, {
-				...i,
-				when: ContextKeyExpr.and(i.when, ContextKeyExpr.equals('viewContainer', VIEWLET_ID), CONTEXT_DEBUG_STATE.notEqualsTo('inactive'), ContextKeyExpr.equals('config.debug.toolBarLocation', 'docked'))
-			}));
+markAsSingleton(
+	MenuRegistry.onDidChangeMenu(e => {
+		// In case the debug toolbar is docked we need to make sure that the docked toolbar has the up to date commands registered #115945
+		if (e.has(MenuId.DebugToolBar)) {
+			debugViewTitleItems.clear();
+			const items = MenuRegistry.getMenuItems(MenuId.DebugToolBar);
+			for (const i of items) {
+				debugViewTitleItems.add(
+					MenuRegistry.appendMenuItem(MenuId.ViewContainerTitle, {
+						...i,
+						when: ContextKeyExpr.and(
+							i.when,
+							ContextKeyExpr.equals('viewContainer', VIEWLET_ID),
+							CONTEXT_DEBUG_STATE.notEqualsTo('inactive'),
+							ContextKeyExpr.equals('config.debug.toolBarLocation', 'docked')
+						)
+					})
+				);
+			}
 		}
-	}
-}));
-
+	})
+);
 
 const CONTEXT_TOOLBAR_COMMAND_CENTER = ContextKeyExpr.equals('config.debug.toolBarLocation', 'commandCenter');
 
@@ -446,16 +539,60 @@ MenuRegistry.appendMenuItem(MenuId.CommandCenterCenter, {
 });
 
 registerDebugToolBarItem(CONTINUE_ID, CONTINUE_LABEL, 10, icons.debugContinue, CONTEXT_DEBUG_STATE.isEqualTo('stopped'));
-registerDebugToolBarItem(PAUSE_ID, PAUSE_LABEL, 10, icons.debugPause, CONTEXT_DEBUG_STATE.notEqualsTo('stopped'), ContextKeyExpr.and(CONTEXT_DEBUG_STATE.isEqualTo('running'), CONTEXT_FOCUSED_SESSION_IS_NO_DEBUG.toNegated()));
-registerDebugToolBarItem(STOP_ID, STOP_LABEL, 70, icons.debugStop, CONTEXT_FOCUSED_SESSION_IS_ATTACH.toNegated(), undefined, { id: DISCONNECT_ID, title: DISCONNECT_LABEL, icon: icons.debugDisconnect, precondition: ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH.toNegated(), CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED), });
-registerDebugToolBarItem(DISCONNECT_ID, DISCONNECT_LABEL, 70, icons.debugDisconnect, CONTEXT_FOCUSED_SESSION_IS_ATTACH, undefined, { id: STOP_ID, title: STOP_LABEL, icon: icons.debugStop, precondition: ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH, CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED), });
+registerDebugToolBarItem(
+	PAUSE_ID,
+	PAUSE_LABEL,
+	10,
+	icons.debugPause,
+	CONTEXT_DEBUG_STATE.notEqualsTo('stopped'),
+	ContextKeyExpr.and(CONTEXT_DEBUG_STATE.isEqualTo('running'), CONTEXT_FOCUSED_SESSION_IS_NO_DEBUG.toNegated())
+);
+registerDebugToolBarItem(STOP_ID, STOP_LABEL, 70, icons.debugStop, CONTEXT_FOCUSED_SESSION_IS_ATTACH.toNegated(), undefined, {
+	id: DISCONNECT_ID,
+	title: DISCONNECT_LABEL,
+	icon: icons.debugDisconnect,
+	precondition: ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH.toNegated(), CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED)
+});
+registerDebugToolBarItem(DISCONNECT_ID, DISCONNECT_LABEL, 70, icons.debugDisconnect, CONTEXT_FOCUSED_SESSION_IS_ATTACH, undefined, {
+	id: STOP_ID,
+	title: STOP_LABEL,
+	icon: icons.debugStop,
+	precondition: ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH, CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED)
+});
 registerDebugToolBarItem(STEP_OVER_ID, STEP_OVER_LABEL, 20, icons.debugStepOver, undefined, CONTEXT_DEBUG_STATE.isEqualTo('stopped'));
 registerDebugToolBarItem(STEP_INTO_ID, STEP_INTO_LABEL, 30, icons.debugStepInto, undefined, CONTEXT_DEBUG_STATE.isEqualTo('stopped'));
-registerDebugToolBarItem(STEP_OUT_ID, STEP_OUT_LABEL, 40, icons.debugStepOut, undefined, ContextKeyExpr.and(CONTEXT_DEBUG_STATE.isEqualTo('stopped'), CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES));
+registerDebugToolBarItem(
+	STEP_OUT_ID,
+	STEP_OUT_LABEL,
+	40,
+	icons.debugStepOut,
+	undefined,
+	ContextKeyExpr.and(CONTEXT_DEBUG_STATE.isEqualTo('stopped'), CONTEXT_THREAD_HAS_MULTIPLE_STACK_FRAMES)
+);
 registerDebugToolBarItem(RESTART_SESSION_ID, RESTART_LABEL, 60, icons.debugRestart);
-registerDebugToolBarItem(STEP_BACK_ID, localize('stepBackDebug', "Step Back"), 50, icons.debugStepBack, CONTEXT_STEP_BACK_SUPPORTED, CONTEXT_DEBUG_STATE.isEqualTo('stopped'));
-registerDebugToolBarItem(REVERSE_CONTINUE_ID, localize('reverseContinue', "Reverse"), 55, icons.debugReverseContinue, CONTEXT_STEP_BACK_SUPPORTED, CONTEXT_DEBUG_STATE.isEqualTo('stopped'));
-registerDebugToolBarItem(FOCUS_SESSION_ID, FOCUS_SESSION_LABEL, 100, Codicon.listTree, ContextKeyExpr.and(CONTEXT_MULTI_SESSION_DEBUG, CONTEXT_TOOLBAR_COMMAND_CENTER.negate()));
+registerDebugToolBarItem(
+	STEP_BACK_ID,
+	localize('stepBackDebug', 'Step Back'),
+	50,
+	icons.debugStepBack,
+	CONTEXT_STEP_BACK_SUPPORTED,
+	CONTEXT_DEBUG_STATE.isEqualTo('stopped')
+);
+registerDebugToolBarItem(
+	REVERSE_CONTINUE_ID,
+	localize('reverseContinue', 'Reverse'),
+	55,
+	icons.debugReverseContinue,
+	CONTEXT_STEP_BACK_SUPPORTED,
+	CONTEXT_DEBUG_STATE.isEqualTo('stopped')
+);
+registerDebugToolBarItem(
+	FOCUS_SESSION_ID,
+	FOCUS_SESSION_LABEL,
+	100,
+	Codicon.listTree,
+	ContextKeyExpr.and(CONTEXT_MULTI_SESSION_DEBUG, CONTEXT_TOOLBAR_COMMAND_CENTER.negate())
+);
 
 MenuRegistry.appendMenuItem(MenuId.DebugToolBarStop, {
 	group: 'navigation',
@@ -483,7 +620,7 @@ MenuRegistry.appendMenuItem(MenuId.DebugToolBarStop, {
 	group: 'navigation',
 	when: ContextKeyExpr.or(
 		ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH.toNegated(), CONTEXT_SUSPEND_DEBUGGEE_SUPPORTED, CONTEXT_TERMINATE_DEBUGGEE_SUPPORTED),
-		ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH, CONTEXT_SUSPEND_DEBUGGEE_SUPPORTED),
+		ContextKeyExpr.and(CONTEXT_FOCUSED_SESSION_IS_ATTACH, CONTEXT_SUSPEND_DEBUGGEE_SUPPORTED)
 	),
 	order: 0,
 	command: {

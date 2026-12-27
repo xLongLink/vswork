@@ -25,56 +25,61 @@ suite('MainThreadGitExtensionService', () => {
 			mergeChanges: [],
 			indexChanges: [],
 			workingTreeChanges: [],
-			untrackedChanges: [],
+			untrackedChanges: []
 		});
 		let openRepositoryCalls = 0;
-		const proxy = new class extends mock<ExtHostGitExtensionShape>() {
+		const proxy = new (class extends mock<ExtHostGitExtensionShape>() {
 			override async $isGitExtensionAvailable(): Promise<boolean> {
 				return false;
 			}
 
 			override async $openRepository() {
 				openRepositoryCalls++;
-				const state = openRepositoryCalls === 1
-					? createState('main', 'abc123')
-					: createState('feature', 'def456');
+				const state = openRepositoryCalls === 1 ? createState('main', 'abc123') : createState('feature', 'def456');
 				return { handle: 1, rootUri, state };
 			}
-		};
-		const service = disposables.add(new MainThreadGitExtensionService(
-			SingleProxyRPCProtocol(proxy),
-			new class extends mock<IGitService>() { },
-		));
+		})();
+		const service = disposables.add(new MainThreadGitExtensionService(SingleProxyRPCProtocol(proxy), new (class extends mock<IGitService>() {})()));
 
 		const firstRepository = await service.openRepository(rootUri);
 		const secondRepository = await service.openRepository(rootUri);
 
-		assert.deepStrictEqual({
-			openRepositoryCalls,
-			reusedWrapper: firstRepository === secondRepository,
-			trackedRepositories: Array.from(service.repositories).length,
-			head: firstRepository?.state.get().HEAD,
-		}, {
-			openRepositoryCalls: 2,
-			reusedWrapper: true,
-			trackedRepositories: 1,
-			head: {
-				type: GitRefType.Head,
-				name: 'feature',
-				commit: 'def456',
-				remote: undefined,
-				upstream: undefined,
-				ahead: undefined,
-				behind: undefined,
+		assert.deepStrictEqual(
+			{
+				openRepositoryCalls,
+				reusedWrapper: firstRepository === secondRepository,
+				trackedRepositories: Array.from(service.repositories).length,
+				head: firstRepository?.state.get().HEAD
 			},
-		});
+			{
+				openRepositoryCalls: 2,
+				reusedWrapper: true,
+				trackedRepositories: 1,
+				head: {
+					type: GitRefType.Head,
+					name: 'feature',
+					commit: 'def456',
+					remote: undefined,
+					upstream: undefined,
+					ahead: undefined,
+					behind: undefined
+				}
+			}
+		);
 	});
 
 	test('skips a queued open whose token is cancelled before it runs', async () => {
-		const state: GitRepositoryStateDto = { HEAD: { type: GitRefTypeDto.Head, name: 'main', commit: 'abc123' }, remotes: [], mergeChanges: [], indexChanges: [], workingTreeChanges: [], untrackedChanges: [] };
+		const state: GitRepositoryStateDto = {
+			HEAD: { type: GitRefTypeDto.Head, name: 'main', commit: 'abc123' },
+			remotes: [],
+			mergeChanges: [],
+			indexChanges: [],
+			workingTreeChanges: [],
+			untrackedChanges: []
+		};
 		const firstOpen = new DeferredPromise<void>();
 		const openedPaths: string[] = [];
-		const proxy = new class extends mock<ExtHostGitExtensionShape>() {
+		const proxy = new (class extends mock<ExtHostGitExtensionShape>() {
 			override async $isGitExtensionAvailable(): Promise<boolean> {
 				return false;
 			}
@@ -87,11 +92,8 @@ suite('MainThreadGitExtensionService', () => {
 				}
 				return { handle: openedPaths.length, rootUri, state };
 			}
-		};
-		const service = disposables.add(new MainThreadGitExtensionService(
-			SingleProxyRPCProtocol(proxy),
-			new class extends mock<IGitService>() { },
-		));
+		})();
+		const service = disposables.add(new MainThreadGitExtensionService(SingleProxyRPCProtocol(proxy), new (class extends mock<IGitService>() {})()));
 		const cts = disposables.add(new CancellationTokenSource());
 
 		const first = service.openRepository(URI.file('/first'));
@@ -100,19 +102,22 @@ suite('MainThreadGitExtensionService', () => {
 		firstOpen.complete();
 		const results = await Promise.all([first, second, service.openRepository(URI.file('/third'))]);
 
-		assert.deepStrictEqual({
-			openedPaths,
-			results: results.map(repository => repository?.rootUri.path),
-		}, {
-			openedPaths: ['/first', '/third'],
-			results: ['/first', undefined, '/third'],
-		});
+		assert.deepStrictEqual(
+			{
+				openedPaths,
+				results: results.map(repository => repository?.rootUri.path)
+			},
+			{
+				openedPaths: ['/first', '/third'],
+				results: ['/first', undefined, '/third']
+			}
+		);
 	});
 
 	test('forwards commitFiles to the extension host for the repository handle', async () => {
 		const rootUri = URI.file('/workspace');
 		const commits: { handle: number; files: string[]; message: string; options: GitCommitOptionsDto | undefined }[] = [];
-		const proxy = new class extends mock<ExtHostGitExtensionShape>() {
+		const proxy = new (class extends mock<ExtHostGitExtensionShape>() {
 			override async $isGitExtensionAvailable(): Promise<boolean> {
 				return false;
 			}
@@ -121,18 +126,22 @@ suite('MainThreadGitExtensionService', () => {
 				return {
 					handle: 7,
 					rootUri,
-					state: { HEAD: { type: GitRefTypeDto.Head, name: 'main', commit: 'abc123' }, remotes: [], mergeChanges: [], indexChanges: [], workingTreeChanges: [], untrackedChanges: [] },
+					state: {
+						HEAD: { type: GitRefTypeDto.Head, name: 'main', commit: 'abc123' },
+						remotes: [],
+						mergeChanges: [],
+						indexChanges: [],
+						workingTreeChanges: [],
+						untrackedChanges: []
+					}
 				};
 			}
 
 			override async $commitFiles(handle: number, files: UriComponents[], message: string, options?: GitCommitOptionsDto): Promise<void> {
 				commits.push({ handle, files: files.map(file => URI.revive(file).path), message, options });
 			}
-		};
-		const service = disposables.add(new MainThreadGitExtensionService(
-			SingleProxyRPCProtocol(proxy),
-			new class extends mock<IGitService>() { },
-		));
+		})();
+		const service = disposables.add(new MainThreadGitExtensionService(SingleProxyRPCProtocol(proxy), new (class extends mock<IGitService>() {})()));
 
 		const repository = await service.openRepository(rootUri);
 		await repository!.commitFiles([URI.file('/workspace/a.md')], 'message', { noVerify: true, signCommit: false });

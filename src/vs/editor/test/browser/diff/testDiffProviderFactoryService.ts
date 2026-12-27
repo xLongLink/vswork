@@ -19,15 +19,20 @@ export class TestDiffProviderFactoryService implements IDiffProviderFactoryServi
 }
 
 class SyncDocumentDiffProvider implements IDocumentDiffProvider {
-	computeDiff(original: ITextModel, modified: ITextModel, options: IDocumentDiffProviderOptions, cancellationToken: CancellationToken): Promise<IDocumentDiff> {
+	computeDiff(
+		original: ITextModel,
+		modified: ITextModel,
+		options: IDocumentDiffProviderOptions,
+		cancellationToken: CancellationToken
+	): Promise<IDocumentDiff> {
 		const result = linesDiffComputers.getDefault().computeDiff(original.getLinesContent(), modified.getLinesContent(), options);
 		return Promise.resolve({
 			changes: result.changes,
 			quitEarly: result.hitTimeout,
 			identical: original.getValue() === modified.getValue(),
-			moves: result.moves,
+			moves: result.moves
 		});
 	}
 
-	readonly onDidChange: Event<void> = () => toDisposable(() => { });
+	readonly onDidChange: Event<void> = () => toDisposable(() => {});
 }

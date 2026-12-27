@@ -34,7 +34,7 @@ const textMimeType: { [ext: string]: string | undefined } = {
 	'.js': 'text/javascript',
 	'.json': 'application/json',
 	'.css': 'text/css',
-	'.svg': 'image/svg+xml',
+	'.svg': 'image/svg+xml'
 };
 
 /**
@@ -46,17 +46,25 @@ export async function serveError(req: http.IncomingMessage, res: http.ServerResp
 }
 
 export const enum CacheControl {
-	NO_CACHING, ETAG, NO_EXPIRY
+	NO_CACHING,
+	ETAG,
+	NO_EXPIRY
 }
 
 /**
  * Serve a file at a given path or 404 if the file is missing.
  */
-export async function serveFile(filePath: string, cacheControl: CacheControl, logService: ILogService, req: http.IncomingMessage, res: http.ServerResponse, responseHeaders: Record<string, string>): Promise<void> {
+export async function serveFile(
+	filePath: string,
+	cacheControl: CacheControl,
+	logService: ILogService,
+	req: http.IncomingMessage,
+	res: http.ServerResponse,
+	responseHeaders: Record<string, string>
+): Promise<void> {
 	try {
 		const stat = await promises.stat(filePath); // throws an error if file doesn't exist
 		if (cacheControl === CacheControl.ETAG) {
-
 			// Check if file modified since
 			const etag = `W/"${[stat.ino, stat.size, stat.mtime.getTime()].join('-')}"`; // weak validator (https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/ETag)
 			responseHeaders.Etag = etag;
@@ -129,9 +137,7 @@ export function renderWorkbenchTemplate(template: string, values: Record<string,
  * change the origin of a redirect or smuggle a query, fragment or control character are rejected.
  */
 export function isSafeBasePath(basePath: string): boolean {
-	return basePath.startsWith('/')
-		&& !basePath.startsWith('//')
-		&& !/[?#\\]|[\u0000-\u001F\u007F]/.test(basePath);
+	return basePath.startsWith('/') && !basePath.startsWith('//') && !/[?#\\]|[\u0000-\u001F\u007F]/.test(basePath);
 }
 
 export function createScriptNonce(): string {
@@ -142,19 +148,24 @@ export function createNlsUrl(nlsBaseUrl: string, commit: string | undefined, ver
 	return `${nlsBaseUrl}${commit}/${version}/${encodeURIComponent(locale)}/nls.messages.js`;
 }
 
-export function createWorkbenchContentSecurityPolicy(scriptNonce: string, nlsBaseUrl: string | undefined, remoteAuthority: string, useTestResolver: boolean): string {
+export function createWorkbenchContentSecurityPolicy(
+	scriptNonce: string,
+	nlsBaseUrl: string | undefined,
+	remoteAuthority: string,
+	useTestResolver: boolean
+): string {
 	return [
-		'default-src \'self\';',
-		'img-src \'self\' https: data: blob:;',
-		'media-src \'self\';',
-		`script-src 'self' 'unsafe-eval' ${nlsBaseUrl ?? ''} blob: 'nonce-${scriptNonce}' '${webWorkerExtensionHostIframeScriptSHA}' 'sha256-/r7rqQ+yrxt57sxLuQ6AMYcy/lUpvAIzHjIJt/OeLWU=' ${useTestResolver ? '' : `http://${remoteAuthority}`};`,  // the sha is the same as in src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
-		'child-src \'self\';',
+		`default-src 'self';`,
+		`img-src 'self' https: data: blob:;`,
+		`media-src 'self';`,
+		`script-src 'self' 'unsafe-eval' ${nlsBaseUrl ?? ''} blob: 'nonce-${scriptNonce}' '${webWorkerExtensionHostIframeScriptSHA}' 'sha256-/r7rqQ+yrxt57sxLuQ6AMYcy/lUpvAIzHjIJt/OeLWU=' ${useTestResolver ? '' : `http://${remoteAuthority}`};`, // the sha is the same as in src/vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html
+		`child-src 'self';`,
 		`frame-src 'self' https://*.vscode-cdn.net data:;`,
-		'worker-src \'self\' data: blob:;',
-		'style-src \'self\' \'unsafe-inline\';',
-		'connect-src \'self\' ws: wss: https:;',
-		'font-src \'self\' blob:;',
-		'manifest-src \'self\';'
+		`worker-src 'self' data: blob:;`,
+		`style-src 'self' 'unsafe-inline';`,
+		`connect-src 'self' ws: wss: https:;`,
+		`font-src 'self' blob:;`,
+		`manifest-src 'self';`
 	].join(' ');
 }
 
@@ -163,7 +174,6 @@ interface IWebManifest {
 }
 
 export class WebClientServer {
-
 	private readonly _webExtensionResourceUrlTemplate: URI | undefined;
 
 	constructor(
@@ -176,7 +186,9 @@ export class WebClientServer {
 		@IProductService private readonly _productService: IProductService,
 		@ICSSDevelopmentService private readonly _cssDevService: ICSSDevelopmentService
 	) {
-		this._webExtensionResourceUrlTemplate = this._productService.extensionsGallery?.resourceUrlTemplate ? URI.parse(this._productService.extensionsGallery.resourceUrlTemplate) : undefined;
+		this._webExtensionResourceUrlTemplate = this._productService.extensionsGallery?.resourceUrlTemplate
+			? URI.parse(this._productService.extensionsGallery.resourceUrlTemplate)
+			: undefined;
 	}
 
 	/**
@@ -294,19 +306,24 @@ export class WebClientServer {
 		setRequestHeader('X-Machine-Id');
 		setRequestHeader('X-Client-Commit');
 
-		const context = await this._requestService.request({
-			type: 'GET',
-			url: uri.toString(true),
-			headers,
-			callSite: 'webClientServer.fetchAndWriteFile'
-		}, CancellationToken.None);
+		const context = await this._requestService.request(
+			{
+				type: 'GET',
+				url: uri.toString(true),
+				headers,
+				callSite: 'webClientServer.fetchAndWriteFile'
+			},
+			CancellationToken.None
+		);
 
 		const status = context.res.statusCode || 500;
 		if (status !== 200) {
 			let text: string | null = null;
 			try {
 				text = await asTextOrError(context);
-			} catch (error) {/* Ignore */ }
+			} catch (error) {
+				/* Ignore */
+			}
 			return serveError(req, res, status, text || `Request failed with status ${status}`);
 		}
 
@@ -339,14 +356,10 @@ export class WebClientServer {
 			// We got a connection token as a query parameter.
 			// We want to have a clean URL, so we strip it
 			const responseHeaders: Record<string, string> = Object.create(null);
-			responseHeaders['Set-Cookie'] = cookie.serialize(
-				connectionTokenCookieName,
-				queryConnectionToken,
-				{
-					sameSite: 'lax',
-					maxAge: 60 * 60 * 24 * 7 /* 1 week */
-				}
-			);
+			responseHeaders['Set-Cookie'] = cookie.serialize(connectionTokenCookieName, queryConnectionToken, {
+				sameSite: 'lax',
+				maxAge: 60 * 60 * 24 * 7 /* 1 week */
+			});
 
 			const newQuery = new URLSearchParams(parsedUrl.searchParams);
 			newQuery.delete(connectionTokenQueryName);
@@ -367,12 +380,10 @@ export class WebClientServer {
 			return host;
 		};
 
-		const useTestResolver = (!this._environmentService.isBuilt && !!this._environmentService.args['use-test-resolver']);
-		let remoteAuthority = (
-			useTestResolver
-				? 'test+test'
-				: (this._getFirstHeader(req, 'x-original-host') || this._getFirstHeader(req, 'x-forwarded-host') || req.headers.host)
-		);
+		const useTestResolver = !this._environmentService.isBuilt && !!this._environmentService.args['use-test-resolver'];
+		let remoteAuthority = useTestResolver
+			? 'test+test'
+			: this._getFirstHeader(req, 'x-original-host') || this._getFirstHeader(req, 'x-forwarded-host') || req.headers.host;
 		if (!remoteAuthority) {
 			return serveError(req, res, 400, `Bad request.`);
 		}
@@ -406,41 +417,55 @@ export class WebClientServer {
 		const callbackRoute = posix.join(basePath, this._productPath, CALLBACK_PATH);
 		const webExtensionRoute = posix.join(basePath, this._productPath, WEB_EXTENSION_PATH);
 
-		const resolveWorkspaceURI = (defaultLocation?: string) => defaultLocation && URI.file(resolve(defaultLocation)).with({ scheme: Schemas.vscodeRemote, authority: remoteAuthority });
+		const resolveWorkspaceURI = (defaultLocation?: string) =>
+			defaultLocation && URI.file(resolve(defaultLocation)).with({ scheme: Schemas.vscodeRemote, authority: remoteAuthority });
 
 		const filePath = FileAccess.asFileUri(`vs/code/browser/workbench/workbench${this._environmentService.isBuilt ? '' : '-dev'}.html`).fsPath;
-		const authSessionInfo = !this._environmentService.isBuilt && this._environmentService.args['github-auth'] ? {
-			id: generateUuid(),
-			providerId: 'github',
-			accessToken: this._environmentService.args['github-auth'],
-			scopes: [['user:email'], ['repo']]
-		} : undefined;
+		const authSessionInfo =
+			!this._environmentService.isBuilt && this._environmentService.args['github-auth']
+				? {
+						id: generateUuid(),
+						providerId: 'github',
+						accessToken: this._environmentService.args['github-auth'],
+						scopes: [['user:email'], ['repo']]
+					}
+				: undefined;
 
 		const productConfiguration: Partial<Mutable<IProductConfiguration>> = {
 			embedderIdentifier: 'server-distro',
 			voiceWsUrl: this._productService.voiceWsUrl,
-			extensionsGallery: this._webExtensionResourceUrlTemplate && this._productService.extensionsGallery ? {
-				...this._productService.extensionsGallery,
-				resourceUrlTemplate: this._webExtensionResourceUrlTemplate.with({
-					scheme: 'http',
-					authority: remoteAuthority,
-					path: `${webExtensionRoute}/${this._webExtensionResourceUrlTemplate.authority}${this._webExtensionResourceUrlTemplate.path}`
-				}).toString(true)
-			} : undefined
+			extensionsGallery:
+				this._webExtensionResourceUrlTemplate && this._productService.extensionsGallery
+					? {
+							...this._productService.extensionsGallery,
+							resourceUrlTemplate: this._webExtensionResourceUrlTemplate
+								.with({
+									scheme: 'http',
+									authority: remoteAuthority,
+									path: `${webExtensionRoute}/${this._webExtensionResourceUrlTemplate.authority}${this._webExtensionResourceUrlTemplate.path}`
+								})
+								.toString(true)
+						}
+					: undefined
 		};
 
 		if (!this._environmentService.isBuilt) {
 			try {
 				const productOverrides = JSON.parse((await promises.readFile(join(APP_ROOT, 'product.overrides.json'))).toString());
 				Object.assign(productConfiguration, productOverrides);
-			} catch (err) {/* Ignore Error */ }
+			} catch (err) {
+				/* Ignore Error */
+			}
 		}
 
 		const workbenchWebConfiguration = {
 			remoteAuthority,
 			serverBasePath: basePath,
 			_wrapWebWorkerExtHostInIframe,
-			developmentOptions: { enableSmokeTestDriver: this._environmentService.args['enable-smoke-test-driver'] ? true : undefined, logLevel: this._logService.getLevel() },
+			developmentOptions: {
+				enableSmokeTestDriver: this._environmentService.args['enable-smoke-test-driver'] ? true : undefined,
+				logLevel: this._logService.getLevel()
+			},
 			settingsSyncOptions: !this._environmentService.isBuilt && this._environmentService.args['enable-sync'] ? { enabled: true } : undefined,
 			enableWorkspaceTrust: !this._environmentService.args['disable-workspace-trust'],
 			enabledExtensionProposedApi: this._environmentService.args['enable-proposed-api'],
@@ -484,7 +509,9 @@ export class WebClientServer {
 		if (useTestResolver) {
 			const bundledExtensions: { extensionPath: string; packageJSON: IExtensionManifest }[] = [];
 			for (const extensionPath of ['vscode-test-resolver', 'github-authentication']) {
-				const packageJSON = JSON.parse((await promises.readFile(FileAccess.asFileUri(`${builtinExtensionsPath}/${extensionPath}/package.json`).fsPath)).toString());
+				const packageJSON = JSON.parse(
+					(await promises.readFile(FileAccess.asFileUri(`${builtinExtensionsPath}/${extensionPath}/package.json`).fsPath)).toString()
+				);
 				bundledExtensions.push({ extensionPath, packageJSON });
 			}
 			values.WORKBENCH_BUILTIN_EXTENSIONS = asJSON(bundledExtensions);
@@ -509,14 +536,10 @@ export class WebClientServer {
 			// At this point we know the client has a valid cookie
 			// and we want to set it prolong it to ensure that this
 			// client is valid for another 1 week at least
-			headers['Set-Cookie'] = cookie.serialize(
-				connectionTokenCookieName,
-				this._connectionToken.value,
-				{
-					sameSite: 'lax',
-					maxAge: 60 * 60 * 24 * 7 /* 1 week */
-				}
-			);
+			headers['Set-Cookie'] = cookie.serialize(connectionTokenCookieName, this._connectionToken.value, {
+				sameSite: 'lax',
+				maxAge: 60 * 60 * 24 * 7 /* 1 week */
+			});
 		}
 
 		res.writeHead(200, headers);
@@ -539,16 +562,14 @@ export class WebClientServer {
 	private _getScriptCspHashes(content: string): string[] {
 		// Compute the CSP hashes for line scripts. Uses regex
 		// which means it isn't 100% good.
-		const regex = /<script>([\s\S]+?)<\/script>/img;
+		const regex = /<script>([\s\S]+?)<\/script>/gim;
 		const result: string[] = [];
 		let match: RegExpExecArray | null;
-		while (match = regex.exec(content)) {
+		while ((match = regex.exec(content))) {
 			const hasher = crypto.createHash('sha256');
 			// This only works on Windows if we strip `\r` from `\r\n`.
 			const script = match[1].replace(/\r\n/g, '\n');
-			const hash = hasher
-				.update(Buffer.from(script))
-				.digest().toString('base64');
+			const hash = hasher.update(Buffer.from(script)).digest().toString('base64');
 
 			result.push(`'sha256-${hash}'`);
 		}
@@ -562,12 +583,12 @@ export class WebClientServer {
 		const filePath = FileAccess.asFileUri('vs/code/browser/workbench/callback.html').fsPath;
 		const data = (await promises.readFile(filePath)).toString();
 		const cspDirectives = [
-			'default-src \'self\';',
-			'img-src \'self\' https: data: blob:;',
-			'media-src \'none\';',
+			`default-src 'self';`,
+			`img-src 'self' https: data: blob:;`,
+			`media-src 'none';`,
 			`script-src 'self' ${this._getScriptCspHashes(data).join(' ')};`,
-			'style-src \'self\' \'unsafe-inline\';',
-			'font-src \'self\' blob:;'
+			`style-src 'self' 'unsafe-inline';`,
+			`font-src 'self' blob:;`
 		].join(' ');
 
 		res.writeHead(200, {

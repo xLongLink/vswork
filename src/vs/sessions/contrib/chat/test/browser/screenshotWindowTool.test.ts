@@ -43,7 +43,12 @@ suite('Sessions - Screenshot Window tool', () => {
 	}
 
 	function invokeTool(tool: IToolImpl, token = CancellationToken.None): Promise<IToolResult> {
-		return tool.invoke({ toolId: ScreenshotWindowToolId, callId: 'screenshot', parameters: {}, context: undefined }, async () => 0, { report: () => { } }, token);
+		return tool.invoke(
+			{ toolId: ScreenshotWindowToolId, callId: 'screenshot', parameters: {}, context: undefined },
+			async () => 0,
+			{ report: () => {} },
+			token
+		);
 	}
 
 	function invoke(getScreenshot: () => Promise<VSBuffer | undefined>, token = CancellationToken.None): Promise<IToolResult> {
@@ -52,10 +57,12 @@ suite('Sessions - Screenshot Window tool', () => {
 
 	function describe(result: IToolResult) {
 		return {
-			content: result.content.map(part => part.kind === 'data'
-				? { kind: part.kind, mimeType: part.value.mimeType, image: readImageDimensions(part.value.data) ?? part.value.data.toString() }
-				: part),
-			toolResultError: result.toolResultError,
+			content: result.content.map(part =>
+				part.kind === 'data'
+					? { kind: part.kind, mimeType: part.value.mimeType, image: readImageDimensions(part.value.data) ?? part.value.data.toString() }
+					: part
+			),
+			toolResultError: result.toolResultError
 		};
 	}
 
@@ -64,58 +71,78 @@ suite('Sessions - Screenshot Window tool', () => {
 		const results = [
 			describe(await invoke(() => createJpeg(1600, 1000))),
 			describe(await invoke(() => createJpeg(400, 300))),
-			describe(await invoke(async () => VSBuffer.fromString('undecodable capture'))),
+			describe(await invoke(async () => VSBuffer.fromString('undecodable capture')))
 		];
 
-		assert.deepStrictEqual(results, [{
-			content: [
-				{ kind: 'text', value: `Screenshot of the whole window at 1229x768 pixels. ${windowSize}` },
-				{ kind: 'data', mimeType: 'image/jpeg', image: { width: 1229, height: 768 } },
-			],
-			toolResultError: undefined,
-		}, {
-			content: [
-				{ kind: 'text', value: `Screenshot of the whole window at 400x300 pixels. ${windowSize}` },
-				{ kind: 'data', mimeType: 'image/jpeg', image: { width: 400, height: 300 } },
-			],
-			toolResultError: undefined,
-		}, {
-			content: [
-				{ kind: 'text', value: `Screenshot of the whole window. ${windowSize}` },
-				{ kind: 'data', mimeType: 'image/jpeg', image: 'undecodable capture' },
-			],
-			toolResultError: undefined,
-		}]);
+		assert.deepStrictEqual(results, [
+			{
+				content: [
+					{ kind: 'text', value: `Screenshot of the whole window at 1229x768 pixels. ${windowSize}` },
+					{ kind: 'data', mimeType: 'image/jpeg', image: { width: 1229, height: 768 } }
+				],
+				toolResultError: undefined
+			},
+			{
+				content: [
+					{ kind: 'text', value: `Screenshot of the whole window at 400x300 pixels. ${windowSize}` },
+					{ kind: 'data', mimeType: 'image/jpeg', image: { width: 400, height: 300 } }
+				],
+				toolResultError: undefined
+			},
+			{
+				content: [
+					{ kind: 'text', value: `Screenshot of the whole window. ${windowSize}` },
+					{ kind: 'data', mimeType: 'image/jpeg', image: 'undecodable capture' }
+				],
+				toolResultError: undefined
+			}
+		]);
 	});
 
 	test('reports an error when the window cannot be captured', async () => {
 		const results = [
 			describe(await invoke(async () => undefined)),
 			describe(await invoke(async () => VSBuffer.alloc(0))),
-			describe(await invoke(async () => { throw new Error('Capture failed'); })),
+			describe(
+				await invoke(async () => {
+					throw new Error('Capture failed');
+				})
+			)
 		];
 
-		assert.deepStrictEqual(results, Array.from({ length: 3 }, () => ({
-			content: [{ kind: 'text', value: `Error: ${captureError}` }],
-			toolResultError: captureError,
-		})));
+		assert.deepStrictEqual(
+			results,
+			Array.from({ length: 3 }, () => ({
+				content: [{ kind: 'text', value: `Error: ${captureError}` }],
+				toolResultError: captureError
+			}))
+		);
 	});
 
 	test('stops when cancelled during the capture', async () => {
 		const source = disposables.add(new CancellationTokenSource());
-		await assert.rejects(invoke(async () => {
-			source.cancel();
-			return createJpeg(400, 300);
-		}, source.token), isCancellationError);
+		await assert.rejects(
+			invoke(async () => {
+				source.cancel();
+				return createJpeg(400, 300);
+			}, source.token),
+			isCancellationError
+		);
 	});
 
 	test('rejects a stale invocation without capturing when disabled', async () => {
-		const tool = new ScreenshotWindowTool(upcastPartial<IHostService>({
-			getScreenshot: () => { throw new Error('A disabled tool must not capture the window.'); },
-		}), createConfiguration(false), new NullLogService());
+		const tool = new ScreenshotWindowTool(
+			upcastPartial<IHostService>({
+				getScreenshot: () => {
+					throw new Error('A disabled tool must not capture the window.');
+				}
+			}),
+			createConfiguration(false),
+			new NullLogService()
+		);
 
 		await assert.rejects(invokeTool(tool), {
-			message: `Appearance tools are disabled by ${AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING}.`,
+			message: `Appearance tools are disabled by ${AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING}.`
 		});
 	});
 
@@ -130,15 +157,17 @@ suite('Sessions - Screenshot Window tool', () => {
 			registerTool: data => {
 				tools.add(data.id);
 				return toDisposable(() => tools.delete(data.id));
-			},
+			}
 		});
 		const contribution = disposables.add(instantiationService.createInstance(ScreenshotWindowToolContribution));
 		const registered = [tools.has(ScreenshotWindowToolId)];
 		const setEnabled = async (value: boolean) => {
 			await configuration.setUserConfiguration(AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING, value);
-			configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({
-				affectsConfiguration: key => key === AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING,
-			}));
+			configuration.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({
+					affectsConfiguration: key => key === AGENT_SESSIONS_APPEARANCE_TOOLS_ENABLED_SETTING
+				})
+			);
 			registered.push(tools.has(ScreenshotWindowToolId));
 		};
 		await setEnabled(true);

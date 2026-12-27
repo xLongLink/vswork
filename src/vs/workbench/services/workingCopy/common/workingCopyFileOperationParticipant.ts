@@ -12,7 +12,6 @@ import { IConfigurationService } from '../../../../platform/configuration/common
 import { LinkedList } from '../../../../base/common/linkedList.js';
 
 export class WorkingCopyFileOperationParticipant extends Disposable {
-
 	private readonly participants = new LinkedList<IWorkingCopyFileOperationParticipant>();
 
 	constructor(
@@ -28,7 +27,12 @@ export class WorkingCopyFileOperationParticipant extends Disposable {
 		return toDisposable(() => remove());
 	}
 
-	async participate(files: SourceTargetPair[], operation: FileOperation, undoInfo: IFileOperationUndoRedoInfo | undefined, token: CancellationToken): Promise<void> {
+	async participate(
+		files: SourceTargetPair[],
+		operation: FileOperation,
+		undoInfo: IFileOperationUndoRedoInfo | undefined,
+		token: CancellationToken
+	): Promise<void> {
 		const timeout = this.configurationService.getValue<number>('files.participants.timeout');
 		if (typeof timeout !== 'number' || timeout <= 0) {
 			return; // disabled

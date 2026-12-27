@@ -33,10 +33,12 @@ function modelHasDecorations(model: TextModel, decorations: ILightWeightDecorati
 }
 
 function modelHasDecoration(model: TextModel, startLineNumber: number, startColumn: number, endLineNumber: number, endColumn: number, className: string) {
-	modelHasDecorations(model, [{
-		range: new Range(startLineNumber, startColumn, endLineNumber, endColumn),
-		className: className
-	}]);
+	modelHasDecorations(model, [
+		{
+			range: new Range(startLineNumber, startColumn, endLineNumber, endColumn),
+			className: className
+		}
+	]);
 }
 
 function modelHasNoDecorations(model: TextModel) {
@@ -44,7 +46,7 @@ function modelHasNoDecorations(model: TextModel) {
 }
 
 function addDecoration(model: TextModel, startLineNumber: number, startColumn: number, endLineNumber: number, endColumn: number, className: string): string {
-	return model.changeDecorations((changeAccessor) => {
+	return model.changeDecorations(changeAccessor => {
 		return changeAccessor.addDecoration(new Range(startLineNumber, startColumn, endLineNumber, endColumn), {
 			description: 'test',
 			className: className
@@ -70,11 +72,13 @@ function lineHasNoDecorations(model: TextModel, lineNumber: number) {
 }
 
 function lineHasDecoration(model: TextModel, lineNumber: number, start: number, end: number, className: string) {
-	lineHasDecorations(model, lineNumber, [{
-		start: start,
-		end: end,
-		className: className
-	}]);
+	lineHasDecorations(model, lineNumber, [
+		{
+			start: start,
+			end: end,
+			className: className
+		}
+	]);
 }
 
 suite('Editor Model - Model Decorations', () => {
@@ -89,12 +93,7 @@ suite('Editor Model - Model Decorations', () => {
 	let thisModel: TextModel;
 
 	setup(() => {
-		const text =
-			LINE1 + '\r\n' +
-			LINE2 + '\n' +
-			LINE3 + '\n' +
-			LINE4 + '\r\n' +
-			LINE5;
+		const text = LINE1 + '\r\n' + LINE2 + '\n' + LINE3 + '\n' + LINE4 + '\r\n' + LINE5;
 		thisModel = createTextModel(text);
 	});
 
@@ -115,39 +114,40 @@ suite('Editor Model - Model Decorations', () => {
 
 	test('injected text width must be finite and non-negative', () => {
 		const widths = [NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -1, 0, 1];
-		const decorationIds = thisModel.deltaDecorations([], widths.map(widthInEm => ({
-			range: new Range(1, 1, 1, 1),
-			options: {
-				description: 'test',
-				after: { content: 'x', widthInEm }
-			}
-		})));
+		const decorationIds = thisModel.deltaDecorations(
+			[],
+			widths.map(widthInEm => ({
+				range: new Range(1, 1, 1, 1),
+				options: {
+					description: 'test',
+					after: { content: 'x', widthInEm }
+				}
+			}))
+		);
 
-		assert.deepStrictEqual(decorationIds.map(id => thisModel.getDecorationOptions(id)?.after?.widthInEm), [
-			undefined,
-			undefined,
-			undefined,
-			undefined,
-			0,
-			1
-		]);
+		assert.deepStrictEqual(
+			decorationIds.map(id => thisModel.getDecorationOptions(id)?.after?.widthInEm),
+			[undefined, undefined, undefined, undefined, 0, 1]
+		);
 	});
 
 	test('injected text class names are cleaned', () => {
-		const [id] = thisModel.deltaDecorations([], [{
-			range: new Range(1, 1, 1, 1),
-			options: {
-				description: 'test',
-				before: { content: 'x', inlineClassName: 'a"><b c="d' },
-				after: { content: 'y', inlineClassName: 'my-class other_class' }
-			}
-		}]);
+		const [id] = thisModel.deltaDecorations(
+			[],
+			[
+				{
+					range: new Range(1, 1, 1, 1),
+					options: {
+						description: 'test',
+						before: { content: 'x', inlineClassName: 'a"><b c="d' },
+						after: { content: 'y', inlineClassName: 'my-class other_class' }
+					}
+				}
+			]
+		);
 
 		const options = thisModel.getDecorationOptions(id);
-		assert.deepStrictEqual([options?.before?.inlineClassName, options?.after?.inlineClassName], [
-			'a   b c  d',
-			'my-class other_class'
-		]);
+		assert.deepStrictEqual([options?.before?.inlineClassName, options?.after?.inlineClassName], ['a   b c  d', 'my-class other_class']);
 	});
 
 	test('line decoration', () => {
@@ -199,7 +199,7 @@ suite('Editor Model - Model Decorations', () => {
 	test('decoration gets removed', () => {
 		const decId = addDecoration(thisModel, 1, 2, 3, 2, 'myType');
 		modelHasDecoration(thisModel, 1, 2, 3, 2, 'myType');
-		thisModel.changeDecorations((changeAccessor) => {
+		thisModel.changeDecorations(changeAccessor => {
 			changeAccessor.removeDecoration(decId);
 		});
 		modelHasNoDecorations(thisModel);
@@ -218,7 +218,7 @@ suite('Editor Model - Model Decorations', () => {
 				className: 'myType1'
 			}
 		]);
-		thisModel.changeDecorations((changeAccessor) => {
+		thisModel.changeDecorations(changeAccessor => {
 			changeAccessor.removeDecoration(decId1);
 		});
 		modelHasDecorations(thisModel, [
@@ -227,7 +227,7 @@ suite('Editor Model - Model Decorations', () => {
 				className: 'myType2'
 			}
 		]);
-		thisModel.changeDecorations((changeAccessor) => {
+		thisModel.changeDecorations(changeAccessor => {
 			changeAccessor.removeDecoration(decId2);
 		});
 		modelHasNoDecorations(thisModel);
@@ -236,7 +236,7 @@ suite('Editor Model - Model Decorations', () => {
 	test('decoration range can be changed', () => {
 		const decId = addDecoration(thisModel, 1, 2, 3, 2, 'myType');
 		modelHasDecoration(thisModel, 1, 2, 3, 2, 'myType');
-		thisModel.changeDecorations((changeAccessor) => {
+		thisModel.changeDecorations(changeAccessor => {
 			changeAccessor.changeDecoration(decId, new Range(1, 1, 1, 2));
 		});
 		modelHasDecoration(thisModel, 1, 1, 1, 2, 'myType');
@@ -246,7 +246,7 @@ suite('Editor Model - Model Decorations', () => {
 
 	test('decorations emit event on add', () => {
 		let listenerCalled = 0;
-		const disposable = thisModel.onDidChangeDecorations((e) => {
+		const disposable = thisModel.onDidChangeDecorations(e => {
 			listenerCalled++;
 		});
 		addDecoration(thisModel, 1, 2, 3, 2, 'myType');
@@ -257,10 +257,10 @@ suite('Editor Model - Model Decorations', () => {
 	test('decorations emit event on change', () => {
 		let listenerCalled = 0;
 		const decId = addDecoration(thisModel, 1, 2, 3, 2, 'myType');
-		const disposable = thisModel.onDidChangeDecorations((e) => {
+		const disposable = thisModel.onDidChangeDecorations(e => {
 			listenerCalled++;
 		});
-		thisModel.changeDecorations((changeAccessor) => {
+		thisModel.changeDecorations(changeAccessor => {
 			changeAccessor.changeDecoration(decId, new Range(1, 1, 1, 2));
 		});
 		assert.strictEqual(listenerCalled, 1, 'listener called');
@@ -270,10 +270,10 @@ suite('Editor Model - Model Decorations', () => {
 	test('decorations emit event on remove', () => {
 		let listenerCalled = 0;
 		const decId = addDecoration(thisModel, 1, 2, 3, 2, 'myType');
-		const disposable = thisModel.onDidChangeDecorations((e) => {
+		const disposable = thisModel.onDidChangeDecorations(e => {
 			listenerCalled++;
 		});
-		thisModel.changeDecorations((changeAccessor) => {
+		thisModel.changeDecorations(changeAccessor => {
 			changeAccessor.removeDecoration(decId);
 		});
 		assert.strictEqual(listenerCalled, 1, 'listener called');
@@ -284,7 +284,7 @@ suite('Editor Model - Model Decorations', () => {
 		let listenerCalled = 0;
 		addDecoration(thisModel, 1, 2, 3, 2, 'myType');
 
-		const disposable = thisModel.onDidChangeDecorations((e) => {
+		const disposable = thisModel.onDidChangeDecorations(e => {
 			listenerCalled++;
 		});
 
@@ -296,12 +296,12 @@ suite('Editor Model - Model Decorations', () => {
 	test('decorations do not emit event on no-op deltaDecorations', () => {
 		let listenerCalled = 0;
 
-		const disposable = thisModel.onDidChangeDecorations((e) => {
+		const disposable = thisModel.onDidChangeDecorations(e => {
 			listenerCalled++;
 		});
 
 		thisModel.deltaDecorations([], []);
-		thisModel.changeDecorations((accessor) => {
+		thisModel.changeDecorations(accessor => {
 			accessor.deltaDecorations([], []);
 		});
 
@@ -311,23 +311,53 @@ suite('Editor Model - Model Decorations', () => {
 
 	// --------- editing text & effects on decorations
 
-	const editingCases: [name: string, decoration: [number, number, number, number], edits: ISingleEditOperation[], expected: [number, number, number, number]][] = [
+	const editingCases: [
+		name: string,
+		decoration: [number, number, number, number],
+		edits: ISingleEditOperation[],
+		expected: [number, number, number, number]
+	][] = [
 		['decorations are updated when inserting one line text before it', [1, 2, 3, 2], [EditOperation.insert(new Position(1, 1), 'Hallo ')], [1, 8, 3, 2]],
-		['decorations are updated when inserting one line text before it 2', [1, 1, 3, 2], [EditOperation.replace(new Range(1, 1, 1, 1), 'Hallo ')], [1, 1, 3, 2]],
-		['decorations are updated when inserting multiple lines text before it', [1, 2, 3, 2], [EditOperation.insert(new Position(1, 1), 'Hallo\nI\'m inserting multiple\nlines')], [3, 7, 5, 2]],
+		[
+			'decorations are updated when inserting one line text before it 2',
+			[1, 1, 3, 2],
+			[EditOperation.replace(new Range(1, 1, 1, 1), 'Hallo ')],
+			[1, 1, 3, 2]
+		],
+		[
+			'decorations are updated when inserting multiple lines text before it',
+			[1, 2, 3, 2],
+			[EditOperation.insert(new Position(1, 1), `Hallo\nI'm inserting multiple\nlines`)],
+			[3, 7, 5, 2]
+		],
 		['decorations change when inserting text after them', [1, 2, 3, 2], [EditOperation.insert(new Position(3, 2), 'Hallo')], [1, 2, 3, 7]],
 		['decorations are updated when inserting text inside', [1, 2, 3, 2], [EditOperation.insert(new Position(1, 3), 'Hallo ')], [1, 2, 3, 2]],
 		['decorations are updated when inserting text inside 2', [1, 2, 3, 2], [EditOperation.insert(new Position(3, 1), 'Hallo ')], [1, 2, 3, 8]],
 		['decorations are updated when inserting text inside 3', [1, 1, 2, 16], [EditOperation.insert(new Position(2, 2), '\n')], [1, 1, 3, 15]],
-		['decorations are updated when inserting multiple lines text inside', [1, 2, 3, 2], [EditOperation.insert(new Position(1, 3), 'Hallo\nI\'m inserting multiple\nlines')], [1, 2, 5, 2]],
+		[
+			'decorations are updated when inserting multiple lines text inside',
+			[1, 2, 3, 2],
+			[EditOperation.insert(new Position(1, 3), `Hallo\nI'm inserting multiple\nlines`)],
+			[1, 2, 5, 2]
+		],
 		['decorations are updated when deleting one line text before it', [1, 2, 3, 2], [EditOperation.delete(new Range(1, 1, 1, 2))], [1, 1, 3, 2]],
 		['decorations are updated when deleting multiple lines text before it', [2, 2, 3, 2], [EditOperation.delete(new Range(1, 1, 2, 1))], [1, 2, 2, 2]],
 		['decorations are updated when deleting multiple lines text before it 2', [2, 3, 3, 2], [EditOperation.delete(new Range(1, 1, 2, 2))], [1, 2, 2, 2]],
 		['decorations are updated when deleting text inside', [1, 2, 4, 1], [EditOperation.delete(new Range(1, 3, 2, 1))], [1, 2, 3, 1]],
-		['decorations are updated when deleting text inside 2', [1, 2, 4, 1], [EditOperation.delete(new Range(1, 1, 1, 2)), EditOperation.delete(new Range(4, 1, 4, 1))], [1, 1, 4, 1]],
-		['decorations are updated when deleting multiple lines text', [1, 2, 4, 1], [EditOperation.delete(new Range(1, 1, 3, 1))], [1, 1, 2, 1]],
+		[
+			'decorations are updated when deleting text inside 2',
+			[1, 2, 4, 1],
+			[EditOperation.delete(new Range(1, 1, 1, 2)), EditOperation.delete(new Range(4, 1, 4, 1))],
+			[1, 1, 4, 1]
+		],
+		['decorations are updated when deleting multiple lines text', [1, 2, 4, 1], [EditOperation.delete(new Range(1, 1, 3, 1))], [1, 1, 2, 1]]
 	];
-	for (const [name, [startLineNumber, startColumn, endLineNumber, endColumn], edits, [expectedStartLineNumber, expectedStartColumn, expectedEndLineNumber, expectedEndColumn]] of editingCases) {
+	for (const [
+		name,
+		[startLineNumber, startColumn, endLineNumber, endColumn],
+		edits,
+		[expectedStartLineNumber, expectedStartColumn, expectedEndLineNumber, expectedEndColumn]
+	] of editingCases) {
 		test(name, () => {
 			addDecoration(thisModel, startLineNumber, startColumn, endLineNumber, endColumn, 'myType');
 			modelHasDecoration(thisModel, startLineNumber, startColumn, endLineNumber, endColumn, 'myType');
@@ -358,16 +388,14 @@ suite('Editor Model - Model Decorations', () => {
 			{ range: new Range(1, 9, 4, 1), className: 'myType6' },
 			{ range: new Range(1, 10, 4, 1), className: 'myType7' },
 			{ range: new Range(1, 11, 4, 1), className: 'myType8' },
-			{ range: new Range(1, 12, 4, 1), className: 'myType9' },
+			{ range: new Range(1, 12, 4, 1), className: 'myType9' }
 		]);
 	});
 
 	test('an apparently simple edit', () => {
 		addDecoration(thisModel, 1, 2, 4, 1, 'myType1');
 		thisModel.applyEdits([EditOperation.replace(new Range(1, 14, 2, 1), 'x')]);
-		modelHasDecorations(thisModel, [
-			{ range: new Range(1, 2, 3, 1), className: 'myType1' },
-		]);
+		modelHasDecorations(thisModel, [{ range: new Range(1, 2, 3, 1), className: 'myType1' }]);
 	});
 
 	test('removeAllDecorationsWithOwnerId can be called after model dispose', () => {
@@ -384,22 +412,27 @@ suite('Editor Model - Model Decorations', () => {
 });
 
 suite('Decorations and editing', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function _runTest(decRange: Range, stickiness: TrackedRangeStickiness, editRange: Range, editText: string, editForceMoveMarkers: boolean, expectedDecRange: Range, msg: string): void {
-		const model = createTextModel([
-			'My First Line',
-			'My Second Line',
-			'Third Line'
-		].join('\n'));
+	function _runTest(
+		decRange: Range,
+		stickiness: TrackedRangeStickiness,
+		editRange: Range,
+		editText: string,
+		editForceMoveMarkers: boolean,
+		expectedDecRange: Range,
+		msg: string
+	): void {
+		const model = createTextModel(['My First Line', 'My Second Line', 'Third Line'].join('\n'));
 
 		const id = model.deltaDecorations([], [{ range: decRange, options: { description: 'test', stickiness: stickiness } }])[0];
-		model.applyEdits([{
-			range: editRange,
-			text: editText,
-			forceMoveMarkers: editForceMoveMarkers
-		}]);
+		model.applyEdits([
+			{
+				range: editRange,
+				text: editText,
+				forceMoveMarkers: editForceMoveMarkers
+			}
+		]);
 		const actual = model.getDecorationRange(id);
 		assert.deepStrictEqual(actual, expectedDecRange, msg);
 
@@ -429,34 +462,90 @@ suite('Decorations and editing', () => {
 	suite('insert', () => {
 		suite('collapsed dec', () => {
 			registerTests([
-				['before', new Range(1, 4, 1, 4), new Range(1, 3, 1, 3), 'xx', [
-					[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)],
-					[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)]]],
-				['equal', new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), 'xx', [
-					[new Range(1, 4, 1, 6), new Range(1, 6, 1, 6), new Range(1, 4, 1, 4), new Range(1, 6, 1, 6)],
-					[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)]]],
-				['after', new Range(1, 4, 1, 4), new Range(1, 5, 1, 5), 'xx', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
+				[
+					'before',
+					new Range(1, 4, 1, 4),
+					new Range(1, 3, 1, 3),
+					'xx',
+					[
+						[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)],
+						[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)]
+					]
+				],
+				[
+					'equal',
+					new Range(1, 4, 1, 4),
+					new Range(1, 4, 1, 4),
+					'xx',
+					[
+						[new Range(1, 4, 1, 6), new Range(1, 6, 1, 6), new Range(1, 4, 1, 4), new Range(1, 6, 1, 6)],
+						[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)]
+					]
+				],
+				[
+					'after',
+					new Range(1, 4, 1, 4),
+					new Range(1, 5, 1, 5),
+					'xx',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				]
 			]);
 		});
 		suite('non-collapsed dec', () => {
 			registerTests([
-				['before', new Range(1, 4, 1, 9), new Range(1, 3, 1, 3), 'xx', [
-					[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)],
-					[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)]]],
-				['start', new Range(1, 4, 1, 9), new Range(1, 4, 1, 4), 'xx', [
-					[new Range(1, 4, 1, 11), new Range(1, 6, 1, 11), new Range(1, 4, 1, 11), new Range(1, 6, 1, 11)],
-					[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)]]],
-				['inside', new Range(1, 4, 1, 9), new Range(1, 5, 1, 5), 'xx', [
-					[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)],
-					[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)]]],
-				['end', new Range(1, 4, 1, 9), new Range(1, 9, 1, 9), 'xx', [
-					[new Range(1, 4, 1, 11), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 11)],
-					[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)]]],
-				['after', new Range(1, 4, 1, 9), new Range(1, 10, 1, 10), 'xx', [
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]]],
+				[
+					'before',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 3),
+					'xx',
+					[
+						[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)],
+						[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)]
+					]
+				],
+				[
+					'start',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 4),
+					'xx',
+					[
+						[new Range(1, 4, 1, 11), new Range(1, 6, 1, 11), new Range(1, 4, 1, 11), new Range(1, 6, 1, 11)],
+						[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)]
+					]
+				],
+				[
+					'inside',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 5),
+					'xx',
+					[
+						[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)],
+						[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)]
+					]
+				],
+				[
+					'end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 9, 1, 9),
+					'xx',
+					[
+						[new Range(1, 4, 1, 11), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 11)],
+						[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)]
+					]
+				],
+				[
+					'after',
+					new Range(1, 4, 1, 9),
+					new Range(1, 10, 1, 10),
+					'xx',
+					[
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]
+					]
+				]
 			]);
 		});
 	});
@@ -464,64 +553,190 @@ suite('Decorations and editing', () => {
 	suite('delete', () => {
 		suite('collapsed dec', () => {
 			registerTests([
-				['edit.end < range.start', new Range(1, 4, 1, 4), new Range(1, 1, 1, 3), '', [
-					[new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2)],
-					[new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2)]]],
-				['edit.end <= range.start', new Range(1, 4, 1, 4), new Range(1, 2, 1, 4), '', [
-					[new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2)],
-					[new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2)]]],
-				['edit.start < range.start && edit.end > range.end', new Range(1, 4, 1, 4), new Range(1, 3, 1, 5), '', [
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]]],
-				['edit.start >= range.end', new Range(1, 4, 1, 4), new Range(1, 4, 1, 6), '', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
-				['edit.start > range.end', new Range(1, 4, 1, 4), new Range(1, 5, 1, 7), '', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
+				[
+					'edit.end < range.start',
+					new Range(1, 4, 1, 4),
+					new Range(1, 1, 1, 3),
+					'',
+					[
+						[new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2)],
+						[new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2)]
+					]
+				],
+				[
+					'edit.end <= range.start',
+					new Range(1, 4, 1, 4),
+					new Range(1, 2, 1, 4),
+					'',
+					[
+						[new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2)],
+						[new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2), new Range(1, 2, 1, 2)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end > range.end',
+					new Range(1, 4, 1, 4),
+					new Range(1, 3, 1, 5),
+					'',
+					[
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]
+					]
+				],
+				[
+					'edit.start >= range.end',
+					new Range(1, 4, 1, 4),
+					new Range(1, 4, 1, 6),
+					'',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				],
+				[
+					'edit.start > range.end',
+					new Range(1, 4, 1, 4),
+					new Range(1, 5, 1, 7),
+					'',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				]
 			]);
 		});
 		suite('non-collapsed dec', () => {
 			registerTests([
-				['edit.end < range.start', new Range(1, 4, 1, 9), new Range(1, 1, 1, 3), '', [
-					[new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7)],
-					[new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7)]]],
-				['edit.end <= range.start', new Range(1, 4, 1, 9), new Range(1, 2, 1, 4), '', [
-					[new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7)],
-					[new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7)]]],
-				['edit.start < range.start && edit.end < range.end', new Range(1, 4, 1, 9), new Range(1, 3, 1, 5), '', [
-					[new Range(1, 3, 1, 7), new Range(1, 3, 1, 7), new Range(1, 3, 1, 7), new Range(1, 3, 1, 7)],
-					[new Range(1, 3, 1, 7), new Range(1, 3, 1, 7), new Range(1, 3, 1, 7), new Range(1, 3, 1, 7)]]],
-				['edit.start < range.start && edit.end == range.end', new Range(1, 4, 1, 9), new Range(1, 3, 1, 9), '', [
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]]],
-				['edit.start < range.start && edit.end > range.end', new Range(1, 4, 1, 9), new Range(1, 3, 1, 10), '', [
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]]],
-				['edit.start == range.start && edit.end < range.end', new Range(1, 4, 1, 9), new Range(1, 4, 1, 6), '', [
-					[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)],
-					[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)]]],
-				['edit.start == range.start && edit.end == range.end', new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), '', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
-				['edit.start == range.start && edit.end > range.end', new Range(1, 4, 1, 9), new Range(1, 4, 1, 10), '', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
-				['edit.start > range.start && edit.start < range.end && edit.end < range.end', new Range(1, 4, 1, 9), new Range(1, 5, 1, 7), '', [
-					[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)],
-					[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)]]],
-				['edit.start > range.start && edit.start < range.end && edit.end == range.end', new Range(1, 4, 1, 9), new Range(1, 5, 1, 9), '', [
-					[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)],
-					[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)]]],
-				['edit.start > range.start && edit.start < range.end && edit.end > range.end', new Range(1, 4, 1, 9), new Range(1, 5, 1, 10), '', [
-					[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)],
-					[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)]]],
-				['edit.start == range.end', new Range(1, 4, 1, 9), new Range(1, 9, 1, 11), '', [
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]]],
-				['edit.start > range.end', new Range(1, 4, 1, 9), new Range(1, 10, 1, 11), '', [
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]]],
+				[
+					'edit.end < range.start',
+					new Range(1, 4, 1, 9),
+					new Range(1, 1, 1, 3),
+					'',
+					[
+						[new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7)],
+						[new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7)]
+					]
+				],
+				[
+					'edit.end <= range.start',
+					new Range(1, 4, 1, 9),
+					new Range(1, 2, 1, 4),
+					'',
+					[
+						[new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7)],
+						[new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7), new Range(1, 2, 1, 7)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end < range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 5),
+					'',
+					[
+						[new Range(1, 3, 1, 7), new Range(1, 3, 1, 7), new Range(1, 3, 1, 7), new Range(1, 3, 1, 7)],
+						[new Range(1, 3, 1, 7), new Range(1, 3, 1, 7), new Range(1, 3, 1, 7), new Range(1, 3, 1, 7)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 9),
+					'',
+					[
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 10),
+					'',
+					[
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]
+					]
+				],
+				[
+					'edit.start == range.start && edit.end < range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 6),
+					'',
+					[
+						[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)],
+						[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)]
+					]
+				],
+				[
+					'edit.start == range.start && edit.end == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 9),
+					'',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				],
+				[
+					'edit.start == range.start && edit.end > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 10),
+					'',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				],
+				[
+					'edit.start > range.start && edit.start < range.end && edit.end < range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 7),
+					'',
+					[
+						[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)],
+						[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)]
+					]
+				],
+				[
+					'edit.start > range.start && edit.start < range.end && edit.end == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 9),
+					'',
+					[
+						[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)],
+						[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)]
+					]
+				],
+				[
+					'edit.start > range.start && edit.start < range.end && edit.end > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 10),
+					'',
+					[
+						[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)],
+						[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)]
+					]
+				],
+				[
+					'edit.start == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 9, 1, 11),
+					'',
+					[
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]
+					]
+				],
+				[
+					'edit.start > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 10, 1, 11),
+					'',
+					[
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]
+					]
+				]
 			]);
 		});
 	});
@@ -529,64 +744,190 @@ suite('Decorations and editing', () => {
 	suite('replace short', () => {
 		suite('collapsed dec', () => {
 			registerTests([
-				['edit.end < range.start', new Range(1, 4, 1, 4), new Range(1, 1, 1, 3), 'c', [
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]]],
-				['edit.end <= range.start', new Range(1, 4, 1, 4), new Range(1, 2, 1, 4), 'c', [
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
-					[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]]],
-				['edit.start < range.start && edit.end > range.end', new Range(1, 4, 1, 4), new Range(1, 3, 1, 5), 'c', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
-				['edit.start >= range.end', new Range(1, 4, 1, 4), new Range(1, 4, 1, 6), 'c', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5)]]],
-				['edit.start > range.end', new Range(1, 4, 1, 4), new Range(1, 5, 1, 7), 'c', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
+				[
+					'edit.end < range.start',
+					new Range(1, 4, 1, 4),
+					new Range(1, 1, 1, 3),
+					'c',
+					[
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]
+					]
+				],
+				[
+					'edit.end <= range.start',
+					new Range(1, 4, 1, 4),
+					new Range(1, 2, 1, 4),
+					'c',
+					[
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)],
+						[new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3), new Range(1, 3, 1, 3)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end > range.end',
+					new Range(1, 4, 1, 4),
+					new Range(1, 3, 1, 5),
+					'c',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				],
+				[
+					'edit.start >= range.end',
+					new Range(1, 4, 1, 4),
+					new Range(1, 4, 1, 6),
+					'c',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5)]
+					]
+				],
+				[
+					'edit.start > range.end',
+					new Range(1, 4, 1, 4),
+					new Range(1, 5, 1, 7),
+					'c',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				]
 			]);
 		});
 		suite('non-collapsed dec', () => {
 			registerTests([
-				['edit.end < range.start', new Range(1, 4, 1, 9), new Range(1, 1, 1, 3), 'c', [
-					[new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8)],
-					[new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8)]]],
-				['edit.end <= range.start', new Range(1, 4, 1, 9), new Range(1, 2, 1, 4), 'c', [
-					[new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8)],
-					[new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8)]]],
-				['edit.start < range.start && edit.end < range.end', new Range(1, 4, 1, 9), new Range(1, 3, 1, 5), 'c', [
-					[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
-					[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)]]],
-				['edit.start < range.start && edit.end == range.end', new Range(1, 4, 1, 9), new Range(1, 3, 1, 9), 'c', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
-				['edit.start < range.start && edit.end > range.end', new Range(1, 4, 1, 9), new Range(1, 3, 1, 10), 'c', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
-				['edit.start == range.start && edit.end < range.end', new Range(1, 4, 1, 9), new Range(1, 4, 1, 6), 'c', [
-					[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
-					[new Range(1, 5, 1, 8), new Range(1, 5, 1, 8), new Range(1, 5, 1, 8), new Range(1, 5, 1, 8)]]],
-				['edit.start == range.start && edit.end == range.end', new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), 'c', [
-					[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)],
-					[new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5)]]],
-				['edit.start == range.start && edit.end > range.end', new Range(1, 4, 1, 9), new Range(1, 4, 1, 10), 'c', [
-					[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)],
-					[new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5)]]],
-				['edit.start > range.start && edit.start < range.end && edit.end < range.end', new Range(1, 4, 1, 9), new Range(1, 5, 1, 7), 'c', [
-					[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
-					[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)]]],
-				['edit.start > range.start && edit.start < range.end && edit.end == range.end', new Range(1, 4, 1, 9), new Range(1, 5, 1, 9), 'c', [
-					[new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6)],
-					[new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6)]]],
-				['edit.start > range.start && edit.start < range.end && edit.end > range.end', new Range(1, 4, 1, 9), new Range(1, 5, 1, 10), 'c', [
-					[new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6)],
-					[new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6)]]],
-				['edit.start == range.end', new Range(1, 4, 1, 9), new Range(1, 9, 1, 11), 'c', [
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
-					[new Range(1, 4, 1, 10), new Range(1, 4, 1, 10), new Range(1, 4, 1, 10), new Range(1, 4, 1, 10)]]],
-				['edit.start > range.end', new Range(1, 4, 1, 9), new Range(1, 10, 1, 11), 'c', [
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]]],
+				[
+					'edit.end < range.start',
+					new Range(1, 4, 1, 9),
+					new Range(1, 1, 1, 3),
+					'c',
+					[
+						[new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8)],
+						[new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8)]
+					]
+				],
+				[
+					'edit.end <= range.start',
+					new Range(1, 4, 1, 9),
+					new Range(1, 2, 1, 4),
+					'c',
+					[
+						[new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8)],
+						[new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8), new Range(1, 3, 1, 8)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end < range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 5),
+					'c',
+					[
+						[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
+						[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 9),
+					'c',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 10),
+					'c',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				],
+				[
+					'edit.start == range.start && edit.end < range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 6),
+					'c',
+					[
+						[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
+						[new Range(1, 5, 1, 8), new Range(1, 5, 1, 8), new Range(1, 5, 1, 8), new Range(1, 5, 1, 8)]
+					]
+				],
+				[
+					'edit.start == range.start && edit.end == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 9),
+					'c',
+					[
+						[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)],
+						[new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5)]
+					]
+				],
+				[
+					'edit.start == range.start && edit.end > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 10),
+					'c',
+					[
+						[new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5), new Range(1, 4, 1, 5)],
+						[new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5), new Range(1, 5, 1, 5)]
+					]
+				],
+				[
+					'edit.start > range.start && edit.start < range.end && edit.end < range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 7),
+					'c',
+					[
+						[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
+						[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)]
+					]
+				],
+				[
+					'edit.start > range.start && edit.start < range.end && edit.end == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 9),
+					'c',
+					[
+						[new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6)],
+						[new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6)]
+					]
+				],
+				[
+					'edit.start > range.start && edit.start < range.end && edit.end > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 10),
+					'c',
+					[
+						[new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6)],
+						[new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6), new Range(1, 4, 1, 6)]
+					]
+				],
+				[
+					'edit.start == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 9, 1, 11),
+					'c',
+					[
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
+						[new Range(1, 4, 1, 10), new Range(1, 4, 1, 10), new Range(1, 4, 1, 10), new Range(1, 4, 1, 10)]
+					]
+				],
+				[
+					'edit.start > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 10, 1, 11),
+					'c',
+					[
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]
+					]
+				]
 			]);
 		});
 	});
@@ -594,64 +935,190 @@ suite('Decorations and editing', () => {
 	suite('replace long', () => {
 		suite('collapsed dec', () => {
 			registerTests([
-				['edit.end < range.start', new Range(1, 4, 1, 4), new Range(1, 1, 1, 3), 'cccc', [
-					[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)],
-					[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)]]],
-				['edit.end <= range.start', new Range(1, 4, 1, 4), new Range(1, 2, 1, 4), 'cccc', [
-					[new Range(1, 4, 1, 6), new Range(1, 6, 1, 6), new Range(1, 4, 1, 4), new Range(1, 6, 1, 6)],
-					[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)]]],
-				['edit.start < range.start && edit.end > range.end', new Range(1, 4, 1, 4), new Range(1, 3, 1, 5), 'cccc', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7)]]],
-				['edit.start >= range.end', new Range(1, 4, 1, 4), new Range(1, 4, 1, 6), 'cccc', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8)]]],
-				['edit.start > range.end', new Range(1, 4, 1, 4), new Range(1, 5, 1, 7), 'cccc', [
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
-					[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]]],
+				[
+					'edit.end < range.start',
+					new Range(1, 4, 1, 4),
+					new Range(1, 1, 1, 3),
+					'cccc',
+					[
+						[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)],
+						[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)]
+					]
+				],
+				[
+					'edit.end <= range.start',
+					new Range(1, 4, 1, 4),
+					new Range(1, 2, 1, 4),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 6), new Range(1, 6, 1, 6), new Range(1, 4, 1, 4), new Range(1, 6, 1, 6)],
+						[new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6), new Range(1, 6, 1, 6)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end > range.end',
+					new Range(1, 4, 1, 4),
+					new Range(1, 3, 1, 5),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7)]
+					]
+				],
+				[
+					'edit.start >= range.end',
+					new Range(1, 4, 1, 4),
+					new Range(1, 4, 1, 6),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8)]
+					]
+				],
+				[
+					'edit.start > range.end',
+					new Range(1, 4, 1, 4),
+					new Range(1, 5, 1, 7),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)],
+						[new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4), new Range(1, 4, 1, 4)]
+					]
+				]
 			]);
 		});
 		suite('non-collapsed dec', () => {
 			registerTests([
-				['edit.end < range.start', new Range(1, 4, 1, 9), new Range(1, 1, 1, 3), 'cccc', [
-					[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)],
-					[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)]]],
-				['edit.end <= range.start', new Range(1, 4, 1, 9), new Range(1, 2, 1, 4), 'cccc', [
-					[new Range(1, 4, 1, 11), new Range(1, 6, 1, 11), new Range(1, 4, 1, 11), new Range(1, 6, 1, 11)],
-					[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)]]],
-				['edit.start < range.start && edit.end < range.end', new Range(1, 4, 1, 9), new Range(1, 3, 1, 5), 'cccc', [
-					[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)],
-					[new Range(1, 7, 1, 11), new Range(1, 7, 1, 11), new Range(1, 7, 1, 11), new Range(1, 7, 1, 11)]]],
-				['edit.start < range.start && edit.end == range.end', new Range(1, 4, 1, 9), new Range(1, 3, 1, 9), 'cccc', [
-					[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)],
-					[new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7)]]],
-				['edit.start < range.start && edit.end > range.end', new Range(1, 4, 1, 9), new Range(1, 3, 1, 10), 'cccc', [
-					[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)],
-					[new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7)]]],
-				['edit.start == range.start && edit.end < range.end', new Range(1, 4, 1, 9), new Range(1, 4, 1, 6), 'cccc', [
-					[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)],
-					[new Range(1, 8, 1, 11), new Range(1, 8, 1, 11), new Range(1, 8, 1, 11), new Range(1, 8, 1, 11)]]],
-				['edit.start == range.start && edit.end == range.end', new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), 'cccc', [
-					[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
-					[new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8)]]],
-				['edit.start == range.start && edit.end > range.end', new Range(1, 4, 1, 9), new Range(1, 4, 1, 10), 'cccc', [
-					[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
-					[new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8)]]],
-				['edit.start > range.start && edit.start < range.end && edit.end < range.end', new Range(1, 4, 1, 9), new Range(1, 5, 1, 7), 'cccc', [
-					[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)],
-					[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)]]],
-				['edit.start > range.start && edit.start < range.end && edit.end == range.end', new Range(1, 4, 1, 9), new Range(1, 5, 1, 9), 'cccc', [
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]]],
-				['edit.start > range.start && edit.start < range.end && edit.end > range.end', new Range(1, 4, 1, 9), new Range(1, 5, 1, 10), 'cccc', [
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]]],
-				['edit.start == range.end', new Range(1, 4, 1, 9), new Range(1, 9, 1, 11), 'cccc', [
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
-					[new Range(1, 4, 1, 13), new Range(1, 4, 1, 13), new Range(1, 4, 1, 13), new Range(1, 4, 1, 13)]]],
-				['edit.start > range.end', new Range(1, 4, 1, 9), new Range(1, 10, 1, 11), 'cccc', [
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
-					[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]]],
+				[
+					'edit.end < range.start',
+					new Range(1, 4, 1, 9),
+					new Range(1, 1, 1, 3),
+					'cccc',
+					[
+						[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)],
+						[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)]
+					]
+				],
+				[
+					'edit.end <= range.start',
+					new Range(1, 4, 1, 9),
+					new Range(1, 2, 1, 4),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 11), new Range(1, 6, 1, 11), new Range(1, 4, 1, 11), new Range(1, 6, 1, 11)],
+						[new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11), new Range(1, 6, 1, 11)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end < range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 5),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)],
+						[new Range(1, 7, 1, 11), new Range(1, 7, 1, 11), new Range(1, 7, 1, 11), new Range(1, 7, 1, 11)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 9),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)],
+						[new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7)]
+					]
+				],
+				[
+					'edit.start < range.start && edit.end > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 3, 1, 10),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7), new Range(1, 4, 1, 7)],
+						[new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7), new Range(1, 7, 1, 7)]
+					]
+				],
+				[
+					'edit.start == range.start && edit.end < range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 6),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)],
+						[new Range(1, 8, 1, 11), new Range(1, 8, 1, 11), new Range(1, 8, 1, 11), new Range(1, 8, 1, 11)]
+					]
+				],
+				[
+					'edit.start == range.start && edit.end == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 9),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
+						[new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8)]
+					]
+				],
+				[
+					'edit.start == range.start && edit.end > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 4, 1, 10),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8), new Range(1, 4, 1, 8)],
+						[new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8), new Range(1, 8, 1, 8)]
+					]
+				],
+				[
+					'edit.start > range.start && edit.start < range.end && edit.end < range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 7),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)],
+						[new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11), new Range(1, 4, 1, 11)]
+					]
+				],
+				[
+					'edit.start > range.start && edit.start < range.end && edit.end == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 9),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]
+					]
+				],
+				[
+					'edit.start > range.start && edit.start < range.end && edit.end > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 5, 1, 10),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]
+					]
+				],
+				[
+					'edit.start == range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 9, 1, 11),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
+						[new Range(1, 4, 1, 13), new Range(1, 4, 1, 13), new Range(1, 4, 1, 13), new Range(1, 4, 1, 13)]
+					]
+				],
+				[
+					'edit.start > range.end',
+					new Range(1, 4, 1, 9),
+					new Range(1, 10, 1, 11),
+					'cccc',
+					[
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)],
+						[new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9), new Range(1, 4, 1, 9)]
+					]
+				]
 			]);
 		});
 	});
@@ -663,7 +1130,6 @@ interface ILightWeightDecoration {
 }
 
 suite('deltaDecorations', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function decoration(id: string, startLineNumber: number, startColumn: number, endLineNumber: number, endColum: number): ILightWeightDecoration {
@@ -694,7 +1160,7 @@ suite('deltaDecorations', () => {
 	}
 
 	function readModelDecorations(model: TextModel, ids: string[]): ILightWeightDecoration[] {
-		return ids.map((id) => {
+		return ids.map(id => {
 			return {
 				range: model.getDecorationRange(id)!,
 				id: model.getDecorationOptions(id)!.className!
@@ -703,7 +1169,6 @@ suite('deltaDecorations', () => {
 	}
 
 	function testDeltaDecorations(text: string[], decorations: ILightWeightDecoration[], newDecorations: ILightWeightDecoration[]): void {
-
 		const model = createTextModel(text.join('\n'));
 
 		// Add initial decorations & assert they are added
@@ -733,15 +1198,9 @@ suite('deltaDecorations', () => {
 	}
 
 	test('result respects input', () => {
-		const model = createTextModel([
-			'Hello world,',
-			'How are you?'
-		].join('\n'));
+		const model = createTextModel(['Hello world,', 'How are you?'].join('\n'));
 
-		const ids = model.deltaDecorations([], [
-			toModelDeltaDecoration(decoration('a', 1, 1, 1, 12)),
-			toModelDeltaDecoration(decoration('b', 2, 1, 2, 13))
-		]);
+		const ids = model.deltaDecorations([], [toModelDeltaDecoration(decoration('a', 1, 1, 1, 12)), toModelDeltaDecoration(decoration('b', 2, 1, 2, 13))]);
 
 		assert.deepStrictEqual(model.getDecorationRange(ids[0]), range(1, 1, 1, 12));
 		assert.deepStrictEqual(model.getDecorationRange(ids[1]), range(2, 1, 2, 13));
@@ -751,12 +1210,7 @@ suite('deltaDecorations', () => {
 
 	test('deltaDecorations 1', () => {
 		testDeltaDecorations(
-			[
-				'This is a text',
-				'That has multiple lines',
-				'And is very friendly',
-				'Towards testing'
-			],
+			['This is a text', 'That has multiple lines', 'And is very friendly', 'Towards testing'],
 			[
 				decoration('a', 1, 1, 1, 2),
 				decoration('b', 1, 1, 1, 15),
@@ -778,76 +1232,55 @@ suite('deltaDecorations', () => {
 
 	test('deltaDecorations 2', () => {
 		testDeltaDecorations(
-			[
-				'This is a text',
-				'That has multiple lines',
-				'And is very friendly',
-				'Towards testing'
-			],
-			[
-				decoration('a', 1, 1, 1, 2),
-				decoration('b', 1, 2, 1, 3),
-				decoration('c', 1, 3, 1, 4),
-				decoration('d', 1, 4, 1, 5),
-				decoration('e', 1, 5, 1, 6)
-			],
-			[
-				decoration('a', 1, 2, 1, 3),
-				decoration('b', 1, 3, 1, 4),
-				decoration('c', 1, 4, 1, 5),
-				decoration('d', 1, 5, 1, 6)
-			]
+			['This is a text', 'That has multiple lines', 'And is very friendly', 'Towards testing'],
+			[decoration('a', 1, 1, 1, 2), decoration('b', 1, 2, 1, 3), decoration('c', 1, 3, 1, 4), decoration('d', 1, 4, 1, 5), decoration('e', 1, 5, 1, 6)],
+			[decoration('a', 1, 2, 1, 3), decoration('b', 1, 3, 1, 4), decoration('c', 1, 4, 1, 5), decoration('d', 1, 5, 1, 6)]
 		);
 	});
 
 	test('deltaDecorations 3', () => {
 		testDeltaDecorations(
-			[
-				'This is a text',
-				'That has multiple lines',
-				'And is very friendly',
-				'Towards testing'
-			],
-			[
-				decoration('a', 1, 1, 1, 2),
-				decoration('b', 1, 2, 1, 3),
-				decoration('c', 1, 3, 1, 4),
-				decoration('d', 1, 4, 1, 5),
-				decoration('e', 1, 5, 1, 6)
-			],
+			['This is a text', 'That has multiple lines', 'And is very friendly', 'Towards testing'],
+			[decoration('a', 1, 1, 1, 2), decoration('b', 1, 2, 1, 3), decoration('c', 1, 3, 1, 4), decoration('d', 1, 4, 1, 5), decoration('e', 1, 5, 1, 6)],
 			[]
 		);
 	});
 
-	test('issue #4317: editor.setDecorations doesn\'t update the hover message', () => {
-
+	test(`issue #4317: editor.setDecorations doesn't update the hover message`, () => {
 		const model = createTextModel('Hello world!');
 
-		let ids = model.deltaDecorations([], [{
-			range: {
-				startLineNumber: 1,
-				startColumn: 1,
-				endLineNumber: 100,
-				endColumn: 1
-			},
-			options: {
-				description: 'test',
-				hoverMessage: { value: 'hello1' }
-			}
-		}]);
+		let ids = model.deltaDecorations(
+			[],
+			[
+				{
+					range: {
+						startLineNumber: 1,
+						startColumn: 1,
+						endLineNumber: 100,
+						endColumn: 1
+					},
+					options: {
+						description: 'test',
+						hoverMessage: { value: 'hello1' }
+					}
+				}
+			]
+		);
 
-		ids = model.deltaDecorations(ids, [{
-			range: {
-				startLineNumber: 1,
-				startColumn: 1,
-				endLineNumber: 100,
-				endColumn: 1
-			},
-			options: {
-				description: 'test',
-				hoverMessage: { value: 'hello2' }
+		ids = model.deltaDecorations(ids, [
+			{
+				range: {
+					startLineNumber: 1,
+					startColumn: 1,
+					endLineNumber: 100,
+					endColumn: 1
+				},
+				options: {
+					description: 'test',
+					hoverMessage: { value: 'hello2' }
+				}
 			}
-		}]);
+		]);
 
 		const actualDecoration = model.getDecorationOptions(ids[0]);
 
@@ -859,10 +1292,15 @@ suite('deltaDecorations', () => {
 	test('hover copy content survives decoration updates and can be cleared', () => {
 		const model = store.add(createTextModel('Hello world!'));
 		const options = { description: 'test', hoverMessage: { value: 'Follow link' } };
-		const [id] = model.deltaDecorations([], [{
-			range: new Range(1, 1, 1, 5),
-			options: { ...options, hoverMessageCopyContent: 'https://example.com' }
-		}]);
+		const [id] = model.deltaDecorations(
+			[],
+			[
+				{
+					range: new Range(1, 1, 1, 5),
+					options: { ...options, hoverMessageCopyContent: 'https://example.com' }
+				}
+			]
+		);
 		const copyContents = [model.getDecorationOptions(id)?.hoverMessageCopyContent];
 
 		model.changeDecorations(accessor => {
@@ -878,13 +1316,10 @@ suite('deltaDecorations', () => {
 		assert.deepStrictEqual(copyContents, ['https://example.com', '', undefined]);
 	});
 
-	test('model doesn\'t get confused with individual tracked ranges', () => {
-		const model = createTextModel([
-			'Hello world,',
-			'How are you?'
-		].join('\n'));
+	test(`model doesn't get confused with individual tracked ranges`, () => {
+		const model = createTextModel(['Hello world,', 'How are you?'].join('\n'));
 
-		const trackedRangeId = model.changeDecorations((changeAcessor) => {
+		const trackedRangeId = model.changeDecorations(changeAcessor => {
 			return changeAcessor.addDecoration(
 				{
 					startLineNumber: 1,
@@ -898,22 +1333,16 @@ suite('deltaDecorations', () => {
 				}
 			);
 		});
-		model.changeDecorations((changeAccessor) => {
+		model.changeDecorations(changeAccessor => {
 			changeAccessor.removeDecoration(trackedRangeId!);
 		});
 
-		let ids = model.deltaDecorations([], [
-			toModelDeltaDecoration(decoration('a', 1, 1, 1, 12)),
-			toModelDeltaDecoration(decoration('b', 2, 1, 2, 13))
-		]);
+		let ids = model.deltaDecorations([], [toModelDeltaDecoration(decoration('a', 1, 1, 1, 12)), toModelDeltaDecoration(decoration('b', 2, 1, 2, 13))]);
 
 		assert.deepStrictEqual(model.getDecorationRange(ids[0]), range(1, 1, 1, 12));
 		assert.deepStrictEqual(model.getDecorationRange(ids[1]), range(2, 1, 2, 13));
 
-		ids = model.deltaDecorations(ids, [
-			toModelDeltaDecoration(decoration('a', 1, 1, 1, 12)),
-			toModelDeltaDecoration(decoration('b', 2, 1, 2, 13))
-		]);
+		ids = model.deltaDecorations(ids, [toModelDeltaDecoration(decoration('a', 1, 1, 1, 12)), toModelDeltaDecoration(decoration('b', 2, 1, 2, 13))]);
 
 		assert.deepStrictEqual(model.getDecorationRange(ids[0]), range(1, 1, 1, 12));
 		assert.deepStrictEqual(model.getDecorationRange(ids[1]), range(2, 1, 2, 13));
@@ -921,26 +1350,24 @@ suite('deltaDecorations', () => {
 		model.dispose();
 	});
 
-	test('issue #16922: Clicking on link doesn\'t seem to do anything', () => {
-		const model = createTextModel([
-			'Hello world,',
-			'How are you?',
-			'Fine.',
-			'Good.',
-		].join('\n'));
+	test(`issue #16922: Clicking on link doesn't seem to do anything`, () => {
+		const model = createTextModel(['Hello world,', 'How are you?', 'Fine.', 'Good.'].join('\n'));
 
-		model.deltaDecorations([], [
-			{ range: new Range(1, 1, 1, 1), options: { description: 'test', className: '1' } },
-			{ range: new Range(1, 13, 1, 13), options: { description: 'test', className: '2' } },
-			{ range: new Range(2, 1, 2, 1), options: { description: 'test', className: '3' } },
-			{ range: new Range(2, 1, 2, 4), options: { description: 'test', className: '4' } },
-			{ range: new Range(2, 8, 2, 13), options: { description: 'test', className: '5' } },
-			{ range: new Range(3, 1, 4, 6), options: { description: 'test', className: '6' } },
-			{ range: new Range(1, 1, 3, 6), options: { description: 'test', className: 'x1' } },
-			{ range: new Range(2, 5, 2, 8), options: { description: 'test', className: 'x2' } },
-			{ range: new Range(1, 1, 2, 8), options: { description: 'test', className: 'x3' } },
-			{ range: new Range(2, 5, 3, 1), options: { description: 'test', className: 'x4' } },
-		]);
+		model.deltaDecorations(
+			[],
+			[
+				{ range: new Range(1, 1, 1, 1), options: { description: 'test', className: '1' } },
+				{ range: new Range(1, 13, 1, 13), options: { description: 'test', className: '2' } },
+				{ range: new Range(2, 1, 2, 1), options: { description: 'test', className: '3' } },
+				{ range: new Range(2, 1, 2, 4), options: { description: 'test', className: '4' } },
+				{ range: new Range(2, 8, 2, 13), options: { description: 'test', className: '5' } },
+				{ range: new Range(3, 1, 4, 6), options: { description: 'test', className: '6' } },
+				{ range: new Range(1, 1, 3, 6), options: { description: 'test', className: 'x1' } },
+				{ range: new Range(2, 5, 2, 8), options: { description: 'test', className: 'x2' } },
+				{ range: new Range(1, 1, 2, 8), options: { description: 'test', className: 'x3' } },
+				{ range: new Range(2, 5, 3, 1), options: { description: 'test', className: 'x4' } }
+			]
+		);
 
 		const inRange = model.getDecorationsInRange(new Range(2, 6, 2, 6));
 
@@ -952,17 +1379,24 @@ suite('deltaDecorations', () => {
 	});
 
 	test('issue #41492: URL highlighting persists after pasting over url', () => {
+		const model = createTextModel(['My First Line'].join('\n'));
 
-		const model = createTextModel([
-			'My First Line'
-		].join('\n'));
-
-		const id = model.deltaDecorations([], [{ range: new Range(1, 2, 1, 14), options: { description: 'test', stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges, collapseOnReplaceEdit: true } }])[0];
-		model.applyEdits([{
-			range: new Range(1, 1, 1, 14),
-			text: 'Some new text that is longer than the previous one',
-			forceMoveMarkers: false
-		}]);
+		const id = model.deltaDecorations(
+			[],
+			[
+				{
+					range: new Range(1, 2, 1, 14),
+					options: { description: 'test', stickiness: TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges, collapseOnReplaceEdit: true }
+				}
+			]
+		)[0];
+		model.applyEdits([
+			{
+				range: new Range(1, 1, 1, 14),
+				text: 'Some new text that is longer than the previous one',
+				forceMoveMarkers: false
+			}
+		]);
 		const actual = model.getDecorationRange(id);
 		assert.deepStrictEqual(actual, new Range(1, 1, 1, 1));
 

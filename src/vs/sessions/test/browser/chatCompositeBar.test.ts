@@ -35,13 +35,27 @@ import { ChatCompositeBar, IChatCompositeBarDelegate } from '../../../workbench/
 import { Menus } from '../../../workbench/contrib/sessions/browser/menus.js';
 import { getSessionChatDragData, isSessionChatDrag, registerSessionChatDragEndHandler } from '../../../workbench/contrib/sessions/browser/dnd.js';
 import { IAgentHostSessionsProvider, LOCAL_AGENT_HOST_PROVIDER_ID } from '../../../workbench/contrib/sessions/common/agentHostSessionsProvider.js';
-import { ARCHIVE_CHAT_COMMAND_ID, CLOSE_CHAT_COMMAND_ID, CLOSE_OTHER_CHATS_COMMAND_ID, RENAME_CHAT_COMMAND_ID, RENAME_SESSION_COMMAND_ID, UNARCHIVE_CHAT_COMMAND_ID } from '../../../workbench/contrib/sessions/common/sessionCommands.js';
+import {
+	ARCHIVE_CHAT_COMMAND_ID,
+	CLOSE_CHAT_COMMAND_ID,
+	CLOSE_OTHER_CHATS_COMMAND_ID,
+	RENAME_CHAT_COMMAND_ID,
+	RENAME_SESSION_COMMAND_ID,
+	UNARCHIVE_CHAT_COMMAND_ID
+} from '../../../workbench/contrib/sessions/common/sessionCommands.js';
 import { SESSIONS_LIST_MARK_UNREAD_COMMAND_ID } from '../../../workbench/common/chatSessionCommands.js';
 import { ISessionsProvidersService } from '../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionsListModelService } from '../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsPartService } from '../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { ISessionsService } from '../../../workbench/contrib/sessions/browser/sessionsService.js';
-import { ChatInteractivity, ChatOriginKind, IChat, ISession, ISessionCapabilities, SessionStatus } from '../../../workbench/services/sessions/common/session.js';
+import {
+	ChatInteractivity,
+	ChatOriginKind,
+	IChat,
+	ISession,
+	ISessionCapabilities,
+	SessionStatus
+} from '../../../workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { ITestSessionWithChat } from '../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { ISessionsProvider } from '../../../workbench/contrib/sessions/common/sessionsProvider.js';
@@ -76,20 +90,27 @@ class TestResizeObserver implements ResizeObserver {
 		this.observedBox = options?.box;
 	}
 
-	unobserve(): void { }
-	disconnect(): void { }
-	takeRecords(): ResizeObserverEntry[] { return []; }
+	unobserve(): void {}
+	disconnect(): void {}
+	takeRecords(): ResizeObserverEntry[] {
+		return [];
+	}
 
 	fire(height: number): void {
 		assert.ok(this.observedTarget);
 		const size: ResizeObserverSize = { inlineSize: 0, blockSize: height };
-		this.callback([{
-			target: this.observedTarget,
-			contentRect: DOMRectReadOnly.fromRect({ height }),
-			borderBoxSize: [size],
-			contentBoxSize: [size],
-			devicePixelContentBoxSize: [size],
-		}], this);
+		this.callback(
+			[
+				{
+					target: this.observedTarget,
+					contentRect: DOMRectReadOnly.fromRect({ height }),
+					borderBoxSize: [size],
+					contentBoxSize: [size],
+					devicePixelContentBoxSize: [size]
+				}
+			],
+			this
+		);
 	}
 }
 
@@ -152,9 +173,14 @@ class TestEditorGroupsService extends mock<IEditorGroupsService>() {
 	}
 }
 
-function createChat(id: string, title: string, status: SessionStatus = SessionStatus.Completed, options?: { readonly isArchived?: boolean; readonly isRead?: boolean; readonly canArchive?: boolean; readonly harness?: string }): IChat {
+function createChat(
+	id: string,
+	title: string,
+	status: SessionStatus = SessionStatus.Completed,
+	options?: { readonly isArchived?: boolean; readonly isRead?: boolean; readonly canArchive?: boolean; readonly harness?: string }
+): IChat {
 	const resource = URI.parse(`test-chat://${id}`);
-	return new class extends mock<IChat>() {
+	return new (class extends mock<IChat>() {
 		override readonly resource = resource;
 		override readonly harness = options?.harness;
 		override readonly title: IObservable<string> = constObservable(title);
@@ -163,13 +189,18 @@ function createChat(id: string, title: string, status: SessionStatus = SessionSt
 		override readonly isRead: IObservable<boolean> = constObservable(options?.isRead ?? true);
 		override readonly interactivity: IObservable<ChatInteractivity> = constObservable(ChatInteractivity.Full);
 		override readonly capabilities = constObservable({ canRename: true, canArchive: options?.canArchive ?? false, canDelete: true });
-	}();
+	})();
 }
 
 /** A session fake that carries the chat its pane shows and its tab strip. */
-function createSession(chats: readonly IChat[], activeChat: IChat, isQuickChat = false, supportsRename = true): ITestSessionWithChat & Omit<ISessionPaneTabs, 'lastClosedChat'> {
+function createSession(
+	chats: readonly IChat[],
+	activeChat: IChat,
+	isQuickChat = false,
+	supportsRename = true
+): ITestSessionWithChat & Omit<ISessionPaneTabs, 'lastClosedChat'> {
 	const resource = URI.parse('test-session://session');
-	return new class extends mock<ISession>() {
+	return new (class extends mock<ISession>() {
 		override readonly sessionId = 'session';
 		override readonly harness = 'copilot';
 		override readonly resource = resource;
@@ -184,10 +215,10 @@ function createSession(chats: readonly IChat[], activeChat: IChat, isQuickChat =
 		readonly activeChat: IObservable<IChat> = constObservable(activeChat);
 		override readonly capabilities: IObservable<ISessionCapabilities> = constObservable({ supportsMultipleChats: true, supportsRename });
 		readonly isCreated: IObservable<boolean> = constObservable(true);
-		override readonly status = this.isCreated.map(created => created ? SessionStatus.Completed : SessionStatus.Untitled);
+		override readonly status = this.isCreated.map(created => (created ? SessionStatus.Completed : SessionStatus.Untitled));
 		override readonly isArchived: IObservable<boolean> = constObservable(false);
 		override readonly isQuickChat: IObservable<boolean> = constObservable(isQuickChat);
-	}();
+	})();
 }
 
 interface IChatCompositeBarHarness {
@@ -208,7 +239,25 @@ interface IChatCompositeBarHarness {
 	readonly renamedChats: readonly string[];
 }
 
-function createHarness(disposables: Pick<DisposableStore, 'add'>, options?: { readonly isAgentHost?: boolean; readonly isQuickChat?: boolean; readonly standaloneChat?: boolean; readonly resizeObserverCtor?: typeof ResizeObserver; readonly mainIsRead?: boolean; readonly secondaryIsRead?: boolean; readonly secondaryArchived?: boolean; readonly secondaryCanArchive?: boolean; readonly terminalControls?: boolean; readonly sessionSupportsRename?: boolean; readonly secondaryHarness?: string; readonly knownHarnesses?: IObservable<readonly string[]>; readonly accessibilityService?: IAccessibilityService; readonly providerLookup?: (providerId: string, sessionId?: string) => ISessionsProvider | undefined }): IChatCompositeBarHarness {
+function createHarness(
+	disposables: Pick<DisposableStore, 'add'>,
+	options?: {
+		readonly isAgentHost?: boolean;
+		readonly isQuickChat?: boolean;
+		readonly standaloneChat?: boolean;
+		readonly resizeObserverCtor?: typeof ResizeObserver;
+		readonly mainIsRead?: boolean;
+		readonly secondaryIsRead?: boolean;
+		readonly secondaryArchived?: boolean;
+		readonly secondaryCanArchive?: boolean;
+		readonly terminalControls?: boolean;
+		readonly sessionSupportsRename?: boolean;
+		readonly secondaryHarness?: string;
+		readonly knownHarnesses?: IObservable<readonly string[]>;
+		readonly accessibilityService?: IAccessibilityService;
+		readonly providerLookup?: (providerId: string, sessionId?: string) => ISessionsProvider | undefined;
+	}
+): IChatCompositeBarHarness {
 	const store = disposables.add(new DisposableStore());
 	const instantiationService = workbenchInstantiationService(undefined, store);
 	// The pane the bar is in, whose command context its menus pass.
@@ -218,7 +267,12 @@ function createHarness(disposables: Pick<DisposableStore, 'add'>, options?: { re
 	const sessionsService = new TestSessionsService();
 	const editorGroupsService = store.add(new TestEditorGroupsService());
 	const mainChat = createChat('main', 'Main Chat', SessionStatus.Completed, { isRead: options?.mainIsRead });
-	const secondaryChat = createChat('secondary', 'Secondary Chat', SessionStatus.Completed, { isArchived: options?.secondaryArchived, isRead: options?.secondaryIsRead, canArchive: options?.secondaryCanArchive, harness: options?.secondaryHarness });
+	const secondaryChat = createChat('secondary', 'Secondary Chat', SessionStatus.Completed, {
+		isArchived: options?.secondaryArchived,
+		isRead: options?.secondaryIsRead,
+		canArchive: options?.secondaryCanArchive,
+		harness: options?.secondaryHarness
+	});
 	const baseSession = createSession([mainChat, secondaryChat], mainChat, options?.isQuickChat, options?.sessionSupportsRename);
 	const session = baseSession;
 	const chats = observableValue<readonly IChat[]>('test.chats', [mainChat, secondaryChat]);
@@ -226,58 +280,107 @@ function createHarness(disposables: Pick<DisposableStore, 'add'>, options?: { re
 	const mainChatResource = observableValue('test.mainChatResource', mainChat.resource.toString());
 	const visible = observableValue('test.visible', true);
 	const showSessionActions = observableValue('test.showSessionActions', true);
-	const provider = options?.isAgentHost ? new class extends mock<ISessionsProvider>() {
-		override readonly id = LOCAL_AGENT_HOST_PROVIDER_ID;
-		override getHarnessPresentation(harness: string, reader?: IReader) {
-			const known = options?.knownHarnesses?.read(reader) ?? ['claude'];
-			return harness === 'claude' && known.includes(harness) ? { label: 'Claude', icon: Codicon.claude } : undefined;
-		}
-	}() : undefined;
+	const provider = options?.isAgentHost
+		? new (class extends mock<ISessionsProvider>() {
+				override readonly id = LOCAL_AGENT_HOST_PROVIDER_ID;
+				override getHarnessPresentation(harness: string, reader?: IReader) {
+					const known = options?.knownHarnesses?.read(reader) ?? ['claude'];
+					return harness === 'claude' && known.includes(harness) ? { label: 'Claude', icon: Codicon.claude } : undefined;
+				}
+			})()
+		: undefined;
 
 	instantiationService.stub(ICommandService, commandService);
 	instantiationService.stub(IContextMenuService, contextMenuService);
-	instantiationService.stub(IAccessibilityService, options?.accessibilityService ?? new class extends TestAccessibilityService {
-		override isMotionReduced(): boolean { return false; }
-	}());
-	instantiationService.stub(ISessionsListModelService, new class extends mock<ISessionsListModelService>() {
-		override getStatusIcon() { return Codicon.sessionInProgress; }
-	}());
+	instantiationService.stub(
+		IAccessibilityService,
+		options?.accessibilityService ??
+			new (class extends TestAccessibilityService {
+				override isMotionReduced(): boolean {
+					return false;
+				}
+			})()
+	);
+	instantiationService.stub(
+		ISessionsListModelService,
+		new (class extends mock<ISessionsListModelService>() {
+			override getStatusIcon() {
+				return Codicon.sessionInProgress;
+			}
+		})()
+	);
 	const keybindingService = instantiationService.get(IKeybindingService);
 	const lookupKeybinding = keybindingService.lookupKeybinding.bind(keybindingService);
-	keybindingService.lookupKeybinding = commandId => commandId === RENAME_CHAT_COMMAND_ID
-		? upcastPartial<ResolvedKeybinding>({ getLabel: () => 'F2' })
-		: lookupKeybinding(commandId);
-	store.add({ dispose: () => keybindingService.lookupKeybinding = lookupKeybinding });
-	instantiationService.stub(IMenuService, new class extends mock<IMenuService>() {
-		override createMenu(menuId: MenuId): IMenu {
-			return {
-				onDidChange: Event.None,
-				dispose: () => { },
-				getActions: menuOptions => [['navigation', options?.terminalControls && menuId === Menus.SessionBarToolbar ? [
-					instantiationService.createInstance(MenuItemAction, { id: 'sessions.chatCompositeBar.addChat', title: 'Add Chat', icon: Codicon.add }, undefined, menuOptions, undefined, undefined),
-					instantiationService.createInstance(MenuItemAction, { id: 'sessions.chatCompositeBar.toggleMaximize', title: 'Maximize', icon: Codicon.screenFull }, undefined, menuOptions, undefined, undefined),
-				] : [
-					instantiationService.createInstance(MenuItemAction, { id: CLOSE_CHAT_COMMAND_ID, title: 'Close', icon: options?.terminalControls ? Codicon.close : undefined }, undefined, menuOptions, undefined, undefined),
-				]]],
-			};
-		}
-	});
+	keybindingService.lookupKeybinding = commandId =>
+		commandId === RENAME_CHAT_COMMAND_ID ? upcastPartial<ResolvedKeybinding>({ getLabel: () => 'F2' }) : lookupKeybinding(commandId);
+	store.add({ dispose: () => (keybindingService.lookupKeybinding = lookupKeybinding) });
+	instantiationService.stub(
+		IMenuService,
+		new (class extends mock<IMenuService>() {
+			override createMenu(menuId: MenuId): IMenu {
+				return {
+					onDidChange: Event.None,
+					dispose: () => {},
+					getActions: menuOptions => [
+						[
+							'navigation',
+							options?.terminalControls && menuId === Menus.SessionBarToolbar
+								? [
+										instantiationService.createInstance(
+											MenuItemAction,
+											{ id: 'sessions.chatCompositeBar.addChat', title: 'Add Chat', icon: Codicon.add },
+											undefined,
+											menuOptions,
+											undefined,
+											undefined
+										),
+										instantiationService.createInstance(
+											MenuItemAction,
+											{ id: 'sessions.chatCompositeBar.toggleMaximize', title: 'Maximize', icon: Codicon.screenFull },
+											undefined,
+											menuOptions,
+											undefined,
+											undefined
+										)
+									]
+								: [
+										instantiationService.createInstance(
+											MenuItemAction,
+											{ id: CLOSE_CHAT_COMMAND_ID, title: 'Close', icon: options?.terminalControls ? Codicon.close : undefined },
+											undefined,
+											menuOptions,
+											undefined,
+											undefined
+										)
+									]
+						]
+					]
+				};
+			}
+		})()
+	);
 	instantiationService.stub(ISessionsService, sessionsService);
 	instantiationService.stub(IEditorGroupsService, editorGroupsService);
 	const renamedChats: string[] = [];
-	instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() {
-		override readonly onDidChangeSessions = Event.None;
-		override async renameChat(_session: ISession, chatResource: URI, title: string): Promise<void> {
-			renamedChats.push(`${chatResource.toString()}: ${title}`);
-		}
-	}());
-	instantiationService.stub(ISessionsPartService, new class extends mock<ISessionsPartService>() { });
-	instantiationService.stub(ISessionsProvidersService, new class extends mock<ISessionsProvidersService>() {
-		override readonly onDidChangeProviders = Event.None;
-		override getProvider<T extends ISessionsProvider>(providerId: string, sessionId?: string): T | undefined {
-			return (options?.providerLookup ? options.providerLookup(providerId, sessionId) : provider) as T | undefined;
-		}
-	}());
+	instantiationService.stub(
+		ISessionsManagementService,
+		new (class extends mock<ISessionsManagementService>() {
+			override readonly onDidChangeSessions = Event.None;
+			override async renameChat(_session: ISession, chatResource: URI, title: string): Promise<void> {
+				renamedChats.push(`${chatResource.toString()}: ${title}`);
+			}
+		})()
+	);
+	instantiationService.stub(ISessionsPartService, new (class extends mock<ISessionsPartService>() {})());
+	instantiationService.stub(
+		ISessionsProvidersService,
+		new (class extends mock<ISessionsProvidersService>() {
+			override readonly onDidChangeProviders = Event.None;
+			override getProvider<T extends ISessionsProvider>(providerId: string, sessionId?: string): T | undefined {
+				return (options?.providerLookup ? options.providerLookup(providerId, sessionId) : provider) as T | undefined;
+			}
+		})()
+	);
 
 	const bar = store.add(instantiationService.createInstance(ChatCompositeBar, options?.resizeObserverCtor));
 	const delegate: IChatCompositeBarDelegate = {
@@ -289,14 +392,32 @@ function createHarness(disposables: Pick<DisposableStore, 'add'>, options?: { re
 		mainChatResource,
 		visible,
 		showSessionActions,
-		openChat: resource => { sessionsService.openChat(session, resource); },
+		openChat: resource => {
+			sessionsService.openChat(session, resource);
+		}
 	};
 	bar.setGroup(delegate);
 	const container = mainWindow.document.createElement('div');
 	container.appendChild(bar.element);
 	const tabs = Array.from(bar.element.querySelectorAll<HTMLElement>('.chat-composite-bar-tab'));
 
-	return { store, instantiationService, commandService, contextMenuService, sessionsService, editorGroupsService, bar, container, session, tabs, chats, activeChatResource, visible, showSessionActions, renamedChats };
+	return {
+		store,
+		instantiationService,
+		commandService,
+		contextMenuService,
+		sessionsService,
+		editorGroupsService,
+		bar,
+		container,
+		session,
+		tabs,
+		chats,
+		activeChatResource,
+		visible,
+		showSessionActions,
+		renamedChats
+	};
 }
 
 suite('Sessions - ChatCompositeBar', () => {
@@ -326,7 +447,7 @@ suite('Sessions - ChatCompositeBar', () => {
 			'--vscode-foreground': '#cccccc',
 			'--session-view-background': '#123456',
 			'--session-view-foreground': '#cccccc',
-			'--session-view-centered-content-max-width': '240px',
+			'--session-view-centered-content-max-width': '240px'
 		})) {
 			root.style.setProperty(name, value);
 		}
@@ -359,50 +480,57 @@ suite('Sessions - ChatCompositeBar', () => {
 					const fillStyle = mainWindow.getComputedStyle(fill);
 					const edgeStyle = mainWindow.getComputedStyle(harness.tabs[1].querySelector<HTMLElement>('.tab-connected-edge')!);
 					const shoulderStyle = mainWindow.getComputedStyle(fill, '::after');
-					const border = theme.startsWith('hc-') ? active ? 'rgb(0, 255, 0)' : 'rgb(255, 255, 255)' : 'rgb(68, 85, 102)';
-					assert.deepStrictEqual({
-						height: row.getBoundingClientRect().height,
-						width: harness.bar.element.getBoundingClientRect().width,
-						stripBottomBorderWidth: mainWindow.getComputedStyle(row).borderBottomWidth,
-						stripSeparator: mainWindow.getComputedStyle(row, '::after').borderBottomColor,
-						background: fillStyle.backgroundColor,
-						radius: fillStyle.borderTopRightRadius,
-						border: edgeStyle.borderTopColor,
-						strokeWidth: edgeStyle.borderTopWidth,
-						bottomBorder: fillStyle.borderBottomColor,
-						shoulder: [shoulderStyle.width, shoulderStyle.borderBottomColor],
-						actionBackground: mainWindow.getComputedStyle(actions).backgroundColor,
-						closeOpacity: mainWindow.getComputedStyle(actions.querySelector<HTMLElement>('.action-label')!).opacity,
-						selected: harness.tabs[1].getAttribute('aria-selected'),
-						tabIndex: harness.tabs[1].tabIndex,
-					}, {
-						height: compact ? 28 : 32,
-						width: 360,
-						stripBottomBorderWidth: '0px',
-						stripSeparator: border,
-						background: 'rgb(18, 52, 86)',
-						radius: '5px',
-						border,
-						strokeWidth: '1px',
-						bottomBorder: 'rgba(0, 0, 0, 0)',
-						shoulder: ['5px', border],
-						actionBackground: 'rgba(0, 0, 0, 0)',
-						closeOpacity: '1',
-						selected: 'true',
-						tabIndex: 0,
-					}, `${theme}, active: ${active}, compact: ${compact}`);
+					const border = theme.startsWith('hc-') ? (active ? 'rgb(0, 255, 0)' : 'rgb(255, 255, 255)') : 'rgb(68, 85, 102)';
+					assert.deepStrictEqual(
+						{
+							height: row.getBoundingClientRect().height,
+							width: harness.bar.element.getBoundingClientRect().width,
+							stripBottomBorderWidth: mainWindow.getComputedStyle(row).borderBottomWidth,
+							stripSeparator: mainWindow.getComputedStyle(row, '::after').borderBottomColor,
+							background: fillStyle.backgroundColor,
+							radius: fillStyle.borderTopRightRadius,
+							border: edgeStyle.borderTopColor,
+							strokeWidth: edgeStyle.borderTopWidth,
+							bottomBorder: fillStyle.borderBottomColor,
+							shoulder: [shoulderStyle.width, shoulderStyle.borderBottomColor],
+							actionBackground: mainWindow.getComputedStyle(actions).backgroundColor,
+							closeOpacity: mainWindow.getComputedStyle(actions.querySelector<HTMLElement>('.action-label')!).opacity,
+							selected: harness.tabs[1].getAttribute('aria-selected'),
+							tabIndex: harness.tabs[1].tabIndex
+						},
+						{
+							height: compact ? 28 : 32,
+							width: 360,
+							stripBottomBorderWidth: '0px',
+							stripSeparator: border,
+							background: 'rgb(18, 52, 86)',
+							radius: '5px',
+							border,
+							strokeWidth: '1px',
+							bottomBorder: 'rgba(0, 0, 0, 0)',
+							shoulder: ['5px', border],
+							actionBackground: 'rgba(0, 0, 0, 0)',
+							closeOpacity: '1',
+							selected: 'true',
+							tabIndex: 0
+						},
+						`${theme}, active: ${active}, compact: ${compact}`
+					);
 				}
 			}
 			root.classList.remove(theme);
 		}
 
 		root.classList.remove('modern-ui-connected-editor-tabs');
-		assert.deepStrictEqual({
-			height: row.getBoundingClientRect().height,
-			radius: mainWindow.getComputedStyle(fill).borderTopRightRadius,
-			shoulder: mainWindow.getComputedStyle(fill, '::after').content,
-			closeOpacity: mainWindow.getComputedStyle(actions.querySelector<HTMLElement>('.action-label')!).opacity,
-		}, { height: 32, radius: '4px', shoulder: 'none', closeOpacity: '0' });
+		assert.deepStrictEqual(
+			{
+				height: row.getBoundingClientRect().height,
+				radius: mainWindow.getComputedStyle(fill).borderTopRightRadius,
+				shoulder: mainWindow.getComputedStyle(fill, '::after').content,
+				closeOpacity: mainWindow.getComputedStyle(actions.querySelector<HTMLElement>('.action-label')!).opacity
+			},
+			{ height: 32, radius: '4px', shoulder: 'none', closeOpacity: '0' }
+		);
 	});
 
 	test('connected tabs and actions follow the inactive split group surface', () => {
@@ -421,7 +549,7 @@ suite('Sessions - ChatCompositeBar', () => {
 			group: mainWindow.getComputedStyle(group).backgroundColor,
 			surface: mainWindow.getComputedStyle(surface).backgroundColor,
 			tab: mainWindow.getComputedStyle(fill).backgroundColor,
-			actions: mainWindow.getComputedStyle(actions).backgroundColor,
+			actions: mainWindow.getComputedStyle(actions).backgroundColor
 		});
 		for (const theme of ['vs', 'vs-dark', 'hc-black', 'hc-light']) {
 			root.classList.add(theme);
@@ -432,12 +560,16 @@ suite('Sessions - ChatCompositeBar', () => {
 			const comparison = readSurface();
 			root.classList.remove('session-comparison-grid-active');
 			group.classList.add('active-group');
-			assert.deepStrictEqual({ active, inactive, comparison, restored: readSurface() }, {
-				active: { group: 'rgb(18, 52, 86)', surface: 'rgb(18, 52, 86)', tab: 'rgb(18, 52, 86)', actions: 'rgba(0, 0, 0, 0)' },
-				inactive: { group: 'rgb(16, 16, 16)', surface: 'rgb(16, 16, 16)', tab: 'rgb(16, 16, 16)', actions: 'rgba(0, 0, 0, 0)' },
-				comparison: active,
-				restored: active,
-			}, theme);
+			assert.deepStrictEqual(
+				{ active, inactive, comparison, restored: readSurface() },
+				{
+					active: { group: 'rgb(18, 52, 86)', surface: 'rgb(18, 52, 86)', tab: 'rgb(18, 52, 86)', actions: 'rgba(0, 0, 0, 0)' },
+					inactive: { group: 'rgb(16, 16, 16)', surface: 'rgb(16, 16, 16)', tab: 'rgb(16, 16, 16)', actions: 'rgba(0, 0, 0, 0)' },
+					comparison: active,
+					restored: active
+				},
+				theme
+			);
 			root.classList.remove(theme);
 		}
 	});
@@ -460,7 +592,7 @@ suite('Sessions - ChatCompositeBar', () => {
 			shoulder: mainWindow.getComputedStyle(fill, '::after').boxShadow,
 			action: mainWindow.getComputedStyle(actions).backgroundColor,
 			topBorder: mainWindow.getComputedStyle(edge).borderTopColor,
-			bottomBorder: mainWindow.getComputedStyle(fill).boxShadow,
+			bottomBorder: mainWindow.getComputedStyle(fill).boxShadow
 		});
 		const unfocused = read();
 		action.focus();
@@ -471,11 +603,32 @@ suite('Sessions - ChatCompositeBar', () => {
 		root.style.removeProperty('--modern-ui-editor-tab-custom-active-border-top');
 		const restored = read();
 
-		assert.deepStrictEqual({ unfocused, focused, restored }, {
-			unfocused: { fill: 'rgb(170, 187, 204)', shoulder: 'rgb(170, 187, 204) -2.5px 2.5px 0px 2.5px', action: 'rgba(0, 0, 0, 0)', topBorder: 'rgb(103, 137, 171)', bottomBorder: 'rgb(1, 35, 69) 0px -1px 0px 0px inset' },
-			focused: { fill: 'rgb(170, 187, 204)', shoulder: 'rgb(170, 187, 204) -2.5px 2.5px 0px 2.5px', action: 'rgb(68, 85, 102)', topBorder: 'rgb(103, 137, 171)', bottomBorder: 'rgb(1, 35, 69) 0px -1px 0px 0px inset' },
-			restored: { fill: 'rgb(18, 52, 86)', shoulder: 'rgb(18, 52, 86) -2.5px 2.5px 0px 2.5px', action: 'rgba(0, 0, 0, 0)', topBorder: 'rgb(68, 85, 102)', bottomBorder: 'rgba(0, 0, 0, 0) 0px -1px 0px 0px inset' },
-		});
+		assert.deepStrictEqual(
+			{ unfocused, focused, restored },
+			{
+				unfocused: {
+					fill: 'rgb(170, 187, 204)',
+					shoulder: 'rgb(170, 187, 204) -2.5px 2.5px 0px 2.5px',
+					action: 'rgba(0, 0, 0, 0)',
+					topBorder: 'rgb(103, 137, 171)',
+					bottomBorder: 'rgb(1, 35, 69) 0px -1px 0px 0px inset'
+				},
+				focused: {
+					fill: 'rgb(170, 187, 204)',
+					shoulder: 'rgb(170, 187, 204) -2.5px 2.5px 0px 2.5px',
+					action: 'rgb(68, 85, 102)',
+					topBorder: 'rgb(103, 137, 171)',
+					bottomBorder: 'rgb(1, 35, 69) 0px -1px 0px 0px inset'
+				},
+				restored: {
+					fill: 'rgb(18, 52, 86)',
+					shoulder: 'rgb(18, 52, 86) -2.5px 2.5px 0px 2.5px',
+					action: 'rgba(0, 0, 0, 0)',
+					topBorder: 'rgb(68, 85, 102)',
+					bottomBorder: 'rgba(0, 0, 0, 0) 0px -1px 0px 0px inset'
+				}
+			}
+		);
 	});
 
 	test('connected inactive chat actions retain the unfocused hover color', () => {
@@ -489,11 +642,14 @@ suite('Sessions - ChatCompositeBar', () => {
 		harness.container.classList.remove('modern-ui-editor-tab-group-active');
 		const unfocusedGroup = mainWindow.getComputedStyle(actions).backgroundColor;
 		harness.container.classList.add('modern-ui-editor-tab-group-active');
-		assert.deepStrictEqual({ focusedGroup, unfocusedGroup, restored: mainWindow.getComputedStyle(actions).backgroundColor }, {
-			focusedGroup: 'rgb(17, 34, 51)',
-			unfocusedGroup: 'rgb(68, 85, 102)',
-			restored: 'rgb(17, 34, 51)',
-		});
+		assert.deepStrictEqual(
+			{ focusedGroup, unfocusedGroup, restored: mainWindow.getComputedStyle(actions).backgroundColor },
+			{
+				focusedGroup: 'rgb(17, 34, 51)',
+				unfocusedGroup: 'rgb(68, 85, 102)',
+				restored: 'rgb(17, 34, 51)'
+			}
+		);
 	});
 
 	test('pill chat actions composite translucent tab and strip colors over the session surface', () => {
@@ -505,7 +661,7 @@ suite('Sessions - ChatCompositeBar', () => {
 			[activeSessionViewBackground]: '#102030',
 			[inactiveSessionViewBackground]: '#405060',
 			[EDITOR_GROUP_HEADER_TABS_BACKGROUND]: '#20406080',
-			[TAB_ACTIVE_BACKGROUND]: '#a0b0c080',
+			[TAB_ACTIVE_BACKGROUND]: '#a0b0c080'
 		});
 		const strip = theme.getColor(EDITOR_GROUP_HEADER_TABS_BACKGROUND)!;
 		const tabBackground = theme.getColor(TAB_ACTIVE_BACKGROUND)!;
@@ -518,15 +674,19 @@ suite('Sessions - ChatCompositeBar', () => {
 		actions.querySelector<HTMLElement>('.action-label')!.focus();
 		for (const active of [true, false]) {
 			applySessionViewThemeColors(harness.container, theme, active);
-			assert.deepStrictEqual({
-				tab: mainWindow.getComputedStyle(fill).backgroundColor,
-				strip: mainWindow.getComputedStyle(row).backgroundImage,
-				action: mainWindow.getComputedStyle(actions).backgroundColor,
-			}, {
-				tab: Color.Format.CSS.formatRGBA(tabBackground),
-				strip: `linear-gradient(${Color.Format.CSS.formatRGBA(strip)}, ${Color.Format.CSS.formatRGBA(strip)})`,
-				action: active ? 'rgb(92, 112, 132)' : 'rgb(103, 123, 144)',
-			}, `active: ${active}`);
+			assert.deepStrictEqual(
+				{
+					tab: mainWindow.getComputedStyle(fill).backgroundColor,
+					strip: mainWindow.getComputedStyle(row).backgroundImage,
+					action: mainWindow.getComputedStyle(actions).backgroundColor
+				},
+				{
+					tab: Color.Format.CSS.formatRGBA(tabBackground),
+					strip: `linear-gradient(${Color.Format.CSS.formatRGBA(strip)}, ${Color.Format.CSS.formatRGBA(strip)})`,
+					action: active ? 'rgb(92, 112, 132)' : 'rgb(103, 123, 144)'
+				},
+				`active: ${active}`
+			);
 		}
 	});
 
@@ -557,7 +717,7 @@ suite('Sessions - ChatCompositeBar', () => {
 				paddingLeft: tabStyle.paddingLeft,
 				paddingRight: tabStyle.paddingRight,
 				marginLeft: actionsStyle.marginLeft,
-				marginRight: actionsStyle.marginRight,
+				marginRight: actionsStyle.marginRight
 			};
 		};
 
@@ -566,10 +726,13 @@ suite('Sessions - ChatCompositeBar', () => {
 		root.dir = 'rtl';
 		const rtl = getSpacing();
 
-		assert.deepStrictEqual({ ltr, rtl }, {
-			ltr: { paddingLeft: '8px', paddingRight: '2px', marginLeft: '2px', marginRight: '0px' },
-			rtl: { paddingLeft: '2px', paddingRight: '8px', marginLeft: '0px', marginRight: '2px' },
-		});
+		assert.deepStrictEqual(
+			{ ltr, rtl },
+			{
+				ltr: { paddingLeft: '8px', paddingRight: '2px', marginLeft: '2px', marginRight: '0px' },
+				rtl: { paddingLeft: '2px', paddingRight: '8px', marginLeft: '0px', marginRight: '2px' }
+			}
+		);
 	});
 
 	test('connected chat tabs retain balanced insets across densities and directions', () => {
@@ -588,15 +751,23 @@ suite('Sessions - ChatCompositeBar', () => {
 					const tabBounds = tab.getBoundingClientRect();
 					const actionBounds = actions.getBoundingClientRect();
 					results.push({
-						theme, compact, direction,
-						leadingInset: direction === 'rtl' ? tabBounds.right - tab.querySelector<HTMLElement>('.chat-composite-bar-tab-label')!.getBoundingClientRect().right : tab.querySelector<HTMLElement>('.chat-composite-bar-tab-label')!.getBoundingClientRect().left - tabBounds.left,
-						trailingInset: direction === 'rtl' ? actionBounds.left - tabBounds.left : tabBounds.right - actionBounds.right,
+						theme,
+						compact,
+						direction,
+						leadingInset:
+							direction === 'rtl'
+								? tabBounds.right - tab.querySelector<HTMLElement>('.chat-composite-bar-tab-label')!.getBoundingClientRect().right
+								: tab.querySelector<HTMLElement>('.chat-composite-bar-tab-label')!.getBoundingClientRect().left - tabBounds.left,
+						trailingInset: direction === 'rtl' ? actionBounds.left - tabBounds.left : tabBounds.right - actionBounds.right
 					});
 				}
 			}
 			root.classList.remove(theme);
 		}
-		assert.deepStrictEqual(results, results.map(result => ({ ...result, leadingInset: 8, trailingInset: 2 })));
+		assert.deepStrictEqual(
+			results,
+			results.map(result => ({ ...result, leadingInset: 8, trailingInset: 2 }))
+		);
 	});
 
 	for (const connected of [false, true]) {
@@ -621,7 +792,7 @@ suite('Sessions - ChatCompositeBar', () => {
 						capBorder: mainWindow.getComputedStyle(fill).borderTop,
 						height: row.getBoundingClientRect().height,
 						selected: harness.tabs[1].getAttribute('aria-selected'),
-						tabIndex: harness.tabs[1].tabIndex,
+						tabIndex: harness.tabs[1].tabIndex
 					};
 				});
 
@@ -631,7 +802,7 @@ suite('Sessions - ChatCompositeBar', () => {
 					capBorder,
 					height,
 					selected: 'true',
-					tabIndex: 0,
+					tabIndex: 0
 				};
 				assert.deepStrictEqual(states, [expected, expected, expected], theme);
 				root.classList.remove(theme);
@@ -663,18 +834,21 @@ suite('Sessions - ChatCompositeBar', () => {
 		const readStroke = () => ({
 			cap: mainWindow.getComputedStyle(harness.tabs[1].querySelector<HTMLElement>('.tab-connected-edge')!).borderTopColor,
 			shoulder: mainWindow.getComputedStyle(fill, '::after').borderBottomColor,
-			separator: mainWindow.getComputedStyle(row, '::after').borderBottomColor,
+			separator: mainWindow.getComputedStyle(row, '::after').borderBottomColor
 		});
 		const headerBorder = readStroke();
 		root.style.removeProperty('--vscode-editorGroupHeader-tabsBorder');
 		const tabBorder = readStroke();
 		root.style.removeProperty('--vscode-tab-border');
 
-		assert.deepStrictEqual({ headerBorder, tabBorder, surfaceFallback: readStroke() }, {
-			headerBorder: { cap: 'rgb(68, 85, 102)', shoulder: 'rgb(68, 85, 102)', separator: 'rgb(68, 85, 102)' },
-			tabBorder: { cap: 'rgb(119, 136, 153)', shoulder: 'rgb(119, 136, 153)', separator: 'rgb(119, 136, 153)' },
-			surfaceFallback: { cap: 'rgb(18, 52, 86)', shoulder: 'rgb(18, 52, 86)', separator: 'rgb(18, 52, 86)' },
-		});
+		assert.deepStrictEqual(
+			{ headerBorder, tabBorder, surfaceFallback: readStroke() },
+			{
+				headerBorder: { cap: 'rgb(68, 85, 102)', shoulder: 'rgb(68, 85, 102)', separator: 'rgb(68, 85, 102)' },
+				tabBorder: { cap: 'rgb(119, 136, 153)', shoulder: 'rgb(119, 136, 153)', separator: 'rgb(119, 136, 153)' },
+				surfaceFallback: { cap: 'rgb(18, 52, 86)', shoulder: 'rgb(18, 52, 86)', separator: 'rgb(18, 52, 86)' }
+			}
+		);
 	});
 
 	test('chat tabs and their card share one inset frame at fractional zoom', () => {
@@ -704,7 +878,7 @@ suite('Sessions - ChatCompositeBar', () => {
 			root.classList.add(theme);
 			for (const active of [true, false]) {
 				harness.container.classList.toggle('modern-ui-editor-tab-group-active', active);
-				const border = theme.startsWith('hc-') ? active ? 'rgb(0, 255, 0)' : 'rgb(255, 255, 255)' : 'rgb(68, 85, 102)';
+				const border = theme.startsWith('hc-') ? (active ? 'rgb(0, 255, 0)' : 'rgb(255, 255, 255)') : 'rgb(68, 85, 102)';
 				for (const compact of [false, true]) {
 					harness.editorGroupsService.setTabHeight(compact ? 'compact' : 'default');
 					for (const zoom of [0.8, 1, 1.25]) {
@@ -714,37 +888,44 @@ suite('Sessions - ChatCompositeBar', () => {
 							const frame = mainWindow.getComputedStyle(harness.container, '::after');
 							const fill = harness.tabs[index].querySelector<HTMLElement>('.chat-composite-bar-tab-fill')!;
 							const bounds = harness.container.getBoundingClientRect();
-							assert.deepStrictEqual({
-								outerBorder: mainWindow.getComputedStyle(card).borderTopColor,
-								frame: [frame.borderTopColor, frame.borderRightColor, frame.borderBottomColor, frame.borderLeftColor],
-								frameInsets: [frame.top, frame.right, frame.bottom, frame.left],
-								frameCoversView: Math.abs(parseFloat(frame.width) * zoom - bounds.width) < 1 / 64 && Math.abs(parseFloat(frame.height) * zoom - bounds.height) < 1 / 64,
-								frameReachesContentBottom: Math.abs(bounds.bottom - content.getBoundingClientRect().bottom) < 1 / 64,
-								frameRadius: frame.borderRadius,
-								frameDeviceStroke: Math.round(parseFloat(frame.borderTopWidth) * zoom * mainWindow.devicePixelRatio),
-								framePointerEvents: frame.pointerEvents,
-								capTop: fill.getBoundingClientRect().top - harness.container.getBoundingClientRect().top,
-								capBorder: mainWindow.getComputedStyle(harness.tabs[index].querySelector<HTMLElement>('.tab-connected-edge')!).borderTopColor,
-								firstCorner: mainWindow.getComputedStyle(firstFill).borderTopLeftRadius,
-								firstLeftBorder: mainWindow.getComputedStyle(firstFill).borderLeftColor,
-								firstBackgroundClip: mainWindow.getComputedStyle(firstFill).backgroundClip,
-								duplicateContentBorder: mainWindow.getComputedStyle(content, '::after').borderLeftWidth,
-							}, {
-								outerBorder: 'rgba(0, 0, 0, 0)',
-								frame: [border, border, border, border],
-								frameInsets: ['0px', '0px', '0px', '0px'],
-								frameCoversView: true,
-								frameReachesContentBottom: true,
-								frameRadius: '7px',
-								frameDeviceStroke: Math.max(1, Math.floor(zoom * mainWindow.devicePixelRatio)),
-								framePointerEvents: 'none',
-								capTop: 0,
-								capBorder: border,
-								firstCorner: '0px',
-								firstLeftBorder: 'rgba(0, 0, 0, 0)',
-								firstBackgroundClip: 'border-box',
-								duplicateContentBorder: '0px',
-							}, `${theme}, active: ${active}, compact: ${compact}, zoom: ${zoom}, tab: ${index}`);
+							assert.deepStrictEqual(
+								{
+									outerBorder: mainWindow.getComputedStyle(card).borderTopColor,
+									frame: [frame.borderTopColor, frame.borderRightColor, frame.borderBottomColor, frame.borderLeftColor],
+									frameInsets: [frame.top, frame.right, frame.bottom, frame.left],
+									frameCoversView:
+										Math.abs(parseFloat(frame.width) * zoom - bounds.width) < 1 / 64 &&
+										Math.abs(parseFloat(frame.height) * zoom - bounds.height) < 1 / 64,
+									frameReachesContentBottom: Math.abs(bounds.bottom - content.getBoundingClientRect().bottom) < 1 / 64,
+									frameRadius: frame.borderRadius,
+									frameDeviceStroke: Math.round(parseFloat(frame.borderTopWidth) * zoom * mainWindow.devicePixelRatio),
+									framePointerEvents: frame.pointerEvents,
+									capTop: fill.getBoundingClientRect().top - harness.container.getBoundingClientRect().top,
+									capBorder: mainWindow.getComputedStyle(harness.tabs[index].querySelector<HTMLElement>('.tab-connected-edge')!)
+										.borderTopColor,
+									firstCorner: mainWindow.getComputedStyle(firstFill).borderTopLeftRadius,
+									firstLeftBorder: mainWindow.getComputedStyle(firstFill).borderLeftColor,
+									firstBackgroundClip: mainWindow.getComputedStyle(firstFill).backgroundClip,
+									duplicateContentBorder: mainWindow.getComputedStyle(content, '::after').borderLeftWidth
+								},
+								{
+									outerBorder: 'rgba(0, 0, 0, 0)',
+									frame: [border, border, border, border],
+									frameInsets: ['0px', '0px', '0px', '0px'],
+									frameCoversView: true,
+									frameReachesContentBottom: true,
+									frameRadius: '7px',
+									frameDeviceStroke: Math.max(1, Math.floor(zoom * mainWindow.devicePixelRatio)),
+									framePointerEvents: 'none',
+									capTop: 0,
+									capBorder: border,
+									firstCorner: '0px',
+									firstLeftBorder: 'rgba(0, 0, 0, 0)',
+									firstBackgroundClip: 'border-box',
+									duplicateContentBorder: '0px'
+								},
+								`${theme}, active: ${active}, compact: ${compact}, zoom: ${zoom}, tab: ${index}`
+							);
 						}
 					}
 				}
@@ -755,15 +936,18 @@ suite('Sessions - ChatCompositeBar', () => {
 		root.classList.add('phone-layout');
 		assert.strictEqual(mainWindow.getComputedStyle(harness.container, '::after').content, 'none');
 		root.classList.remove('phone-layout', 'modern-ui-connected-editor-tabs');
-		assert.deepStrictEqual({
-			frame: mainWindow.getComputedStyle(harness.container, '::after').content,
-			frameColor: mainWindow.getComputedStyle(harness.container, '::after').borderTopColor,
-			outerBorder: mainWindow.getComputedStyle(card).borderTopColor,
-		}, {
-			frame: '""',
-			frameColor: 'rgb(171, 205, 239)',
-			outerBorder: 'rgba(0, 0, 0, 0)',
-		});
+		assert.deepStrictEqual(
+			{
+				frame: mainWindow.getComputedStyle(harness.container, '::after').content,
+				frameColor: mainWindow.getComputedStyle(harness.container, '::after').borderTopColor,
+				outerBorder: mainWindow.getComputedStyle(card).borderTopColor
+			},
+			{
+				frame: '""',
+				frameColor: 'rgb(171, 205, 239)',
+				outerBorder: 'rgba(0, 0, 0, 0)'
+			}
+		);
 	});
 
 	test('confines shared background corner masks to session and chat group bounds', () => {
@@ -777,19 +961,24 @@ suite('Sessions - ChatCompositeBar', () => {
 		const groups = append(session, $('.chat-groups-view.chat-groups-view-has-gaps'));
 		const group = append(groups, $('.chat-group-view'));
 		const surface = append(group, $('.chat-group-view-surface'));
-		const readFrames = () => [session, surface].map(element => {
-			const style = mainWindow.getComputedStyle(element);
-			return { radius: style.borderRadius, mask: style.boxShadow, clip: style.clipPath };
-		});
+		const readFrames = () =>
+			[session, surface].map(element => {
+				const style = mainWindow.getComputedStyle(element);
+				return { radius: style.borderRadius, mask: style.boxShadow, clip: style.clipPath };
+			});
 
 		for (const connected of [false, true]) {
 			root.classList.toggle('modern-ui-connected-editor-tabs', connected);
 			for (const theme of ['vs', 'vs-dark', 'hc-black', 'hc-light']) {
 				root.classList.add(theme);
-				assert.deepStrictEqual(readFrames(), [
-					{ radius: '7px', mask: 'rgb(16, 32, 48) 0px 0px 0px 8px', clip: 'inset(0px)' },
-					{ radius: '7px', mask: 'rgb(16, 32, 48) 0px 0px 0px 8px', clip: 'inset(0px)' },
-				], `${theme}, connected: ${connected}`);
+				assert.deepStrictEqual(
+					readFrames(),
+					[
+						{ radius: '7px', mask: 'rgb(16, 32, 48) 0px 0px 0px 8px', clip: 'inset(0px)' },
+						{ radius: '7px', mask: 'rgb(16, 32, 48) 0px 0px 0px 8px', clip: 'inset(0px)' }
+					],
+					`${theme}, connected: ${connected}`
+				);
 				root.classList.remove(theme);
 			}
 		}
@@ -803,12 +992,15 @@ suite('Sessions - ChatCompositeBar', () => {
 		root.classList.add('modern-ui-compact');
 		const compact = readFrames().map(frame => frame.mask);
 		root.classList.add('phone-layout');
-		assert.deepStrictEqual({ singleGroup, plainBackground, compact, phone: readFrames().map(frame => frame.mask) }, {
-			singleGroup: ['rgb(16, 32, 48) 0px 0px 0px 8px', 'none'],
-			plainBackground: ['none', 'none'],
-			compact: ['rgb(16, 32, 48) 0px 0px 0px 0px', 'rgb(16, 32, 48) 0px 0px 0px 0px'],
-			phone: ['none', 'none'],
-		});
+		assert.deepStrictEqual(
+			{ singleGroup, plainBackground, compact, phone: readFrames().map(frame => frame.mask) },
+			{
+				singleGroup: ['rgb(16, 32, 48) 0px 0px 0px 8px', 'none'],
+				plainBackground: ['none', 'none'],
+				compact: ['rgb(16, 32, 48) 0px 0px 0px 0px', 'rgb(16, 32, 48) 0px 0px 0px 0px'],
+				phone: ['none', 'none']
+			}
+		);
 	});
 
 	test('connected chat tabs retain clipped outlines and reveal the full terminal shoulder', () => {
@@ -830,7 +1022,7 @@ suite('Sessions - ChatCompositeBar', () => {
 		const leftClipped = {
 			tab: activeTab.classList.contains('connected-tab-left-clipped'),
 			cap: overflowEdge.classList.contains('connected-tab-left-clipped'),
-			shoulder: mainWindow.getComputedStyle(activeTab.querySelector<HTMLElement>('.chat-composite-bar-tab-fill')!, '::before').content,
+			shoulder: mainWindow.getComputedStyle(activeTab.querySelector<HTMLElement>('.chat-composite-bar-tab-fill')!, '::before').content
 		};
 		tabsContainer.scrollLeft = activeTab.offsetLeft - tabsContainer.clientWidth + activeTab.offsetWidth / 2;
 		tabsContainer.dispatchEvent(new mainWindow.Event(EventType.SCROLL));
@@ -838,30 +1030,34 @@ suite('Sessions - ChatCompositeBar', () => {
 		const rightClipped = {
 			visible: overflowEdge.classList.contains('connected-tab-right-clipped'),
 			maskRight: rightMaskStyle.right,
-			maskWidth: rightMaskStyle.width,
+			maskWidth: rightMaskStyle.width
 		};
 
 		harness.activeChatResource.set(chats[5].resource.toString(), undefined);
 		const lastTab = tabsContainer.lastElementChild as HTMLElement;
 		const remaining = tabsContainer.getBoundingClientRect().right - lastTab.getBoundingClientRect().right;
 
-		assert.deepStrictEqual({
-			clippedHover,
-			clippedHoverReset,
-			leftClipped,
-			rightClipped,
-			terminalShoulderVisible: remaining >= 5,
-			decorativeOutline: overflowEdge.getAttribute('aria-hidden'),
-			previousTabClippingCleared: activeTab.classList.contains('connected-tab-right-clipped'),
-		}, {
-			clippedHover: true,
-			clippedHoverReset: false,
-			leftClipped: { tab: true, cap: true, shoulder: 'none' },
-			rightClipped: { visible: true, maskRight: '0px', maskWidth: '10px' },
-			terminalShoulderVisible: true,
-			decorativeOutline: 'true',
-			previousTabClippingCleared: false,
-		}, JSON.stringify({ remaining, scrollLeft: tabsContainer.scrollLeft, scrollWidth: tabsContainer.scrollWidth, width: tabsContainer.clientWidth }));
+		assert.deepStrictEqual(
+			{
+				clippedHover,
+				clippedHoverReset,
+				leftClipped,
+				rightClipped,
+				terminalShoulderVisible: remaining >= 5,
+				decorativeOutline: overflowEdge.getAttribute('aria-hidden'),
+				previousTabClippingCleared: activeTab.classList.contains('connected-tab-right-clipped')
+			},
+			{
+				clippedHover: true,
+				clippedHoverReset: false,
+				leftClipped: { tab: true, cap: true, shoulder: 'none' },
+				rightClipped: { visible: true, maskRight: '0px', maskWidth: '10px' },
+				terminalShoulderVisible: true,
+				decorativeOutline: 'true',
+				previousTabClippingCleared: false
+			},
+			JSON.stringify({ remaining, scrollLeft: tabsContainer.scrollLeft, scrollWidth: tabsContainer.scrollWidth, width: tabsContainer.clientWidth })
+		);
 	});
 
 	test('shows a draggable scrollbar only when chat tabs overflow, without changing tab height', async () => {
@@ -888,8 +1084,19 @@ suite('Sessions - ChatCompositeBar', () => {
 				const visible = scrollbar.classList.contains('visible');
 				const hitTarget = mainWindow.document.elementFromPoint(point.clientX, point.clientY);
 				const initialScrollLeft = tabs.scrollLeft;
-				slider.dispatchEvent(new PointerEvent(EventType.POINTER_DOWN, { ...point, bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1 }));
-				slider.dispatchEvent(new PointerEvent(EventType.POINTER_MOVE, { ...point, clientX: point.clientX + 30, bubbles: true, pointerId: 1, pointerType: 'mouse', buttons: 1 }));
+				slider.dispatchEvent(
+					new PointerEvent(EventType.POINTER_DOWN, { ...point, bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0, buttons: 1 })
+				);
+				slider.dispatchEvent(
+					new PointerEvent(EventType.POINTER_MOVE, {
+						...point,
+						clientX: point.clientX + 30,
+						bubbles: true,
+						pointerId: 1,
+						pointerType: 'mouse',
+						buttons: 1
+					})
+				);
 				slider.dispatchEvent(new PointerEvent(EventType.POINTER_UP, { ...point, bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 }));
 				results.push({
 					connected,
@@ -899,34 +1106,43 @@ suite('Sessions - ChatCompositeBar', () => {
 					tabHeight: row.getBoundingClientRect().height,
 					thumbReceivesPointer: hitTarget === slider,
 					dragScrolledTabs: tabs.scrollLeft > initialScrollLeft,
-					dragFinished: !slider.classList.contains('active'),
+					dragFinished: !slider.classList.contains('active')
 				});
 			}
 		}
 		root.classList.add('modern-ui-connected-editor-tabs');
 		root.style.width = '2000px';
-		await new Promise<void>(resolve => disposables.add(scheduleAtNextAnimationFrame(mainWindow, () => {
-			disposables.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve()));
-		})));
+		await new Promise<void>(resolve =>
+			disposables.add(
+				scheduleAtNextAnimationFrame(mainWindow, () => {
+					disposables.add(scheduleAtNextAnimationFrame(mainWindow, () => resolve()));
+				})
+			)
+		);
 
-		assert.deepStrictEqual({
-			results,
-			hiddenWhenTabsFit: !scrollbar.classList.contains('visible'),
-			openedChats: harness.sessionsService.openedChats,
-		}, {
-			results: [true, false].flatMap(connected => [false, true].map(compact => ({
-				connected,
-				compact,
-				visible: true,
-				scrollbarHeight: 3,
-				tabHeight: compact ? 28 : 32,
-				thumbReceivesPointer: true,
-				dragScrolledTabs: true,
-				dragFinished: true,
-			}))),
-			hiddenWhenTabsFit: true,
-			openedChats: [],
-		});
+		assert.deepStrictEqual(
+			{
+				results,
+				hiddenWhenTabsFit: !scrollbar.classList.contains('visible'),
+				openedChats: harness.sessionsService.openedChats
+			},
+			{
+				results: [true, false].flatMap(connected =>
+					[false, true].map(compact => ({
+						connected,
+						compact,
+						visible: true,
+						scrollbarHeight: 3,
+						tabHeight: compact ? 28 : 32,
+						thumbReceivesPointer: true,
+						dragScrolledTabs: true,
+						dragFinished: true
+					}))
+				),
+				hiddenWhenTabsFit: true,
+				openedChats: []
+			}
+		);
 	});
 
 	test('RTL connected chat tabs preserve both clipped edges while scrolling', () => {
@@ -946,9 +1162,8 @@ suite('Sessions - ChatCompositeBar', () => {
 				const fill = tab.querySelector<HTMLElement>('.chat-composite-bar-tab-fill')!;
 				const fillBounds = fill.getBoundingClientRect();
 				const viewport = tabs.getBoundingClientRect();
-				tabs.scrollLeft += side === 'left'
-					? fillBounds.left - viewport.left + fillBounds.width / 2
-					: fillBounds.right - viewport.right - fillBounds.width / 2;
+				tabs.scrollLeft +=
+					side === 'left' ? fillBounds.left - viewport.left + fillBounds.width / 2 : fillBounds.right - viewport.right - fillBounds.width / 2;
 				tabs.dispatchEvent(new mainWindow.Event(EventType.SCROLL));
 				const label = tab.querySelector<HTMLElement>('.chat-composite-bar-tab-label')!;
 				const labelBounds = label.getBoundingClientRect();
@@ -959,10 +1174,16 @@ suite('Sessions - ChatCompositeBar', () => {
 					visible: !tab.classList.contains('connected-tab-hidden'),
 					labelVisible: labelBounds.right > viewport.left && labelBounds.left < viewport.right,
 					leftCap: side !== 'left' || mainWindow.getComputedStyle(overflow, '::before').content === '""',
-					rightMaskAbsent: rightMask.display === 'none' || rightMask.content === 'none' || (Number.parseFloat(rightMask.width) <= 1 && rightMask.backgroundColor === 'rgba(0, 0, 0, 0)'),
-					viewportBoundary: side !== 'right' || (rightMask.borderRightWidth === '1px' && Math.abs(overflow.getBoundingClientRect().right - viewport.right) <= 1 / 64),
-					rightCapHidden: mainWindow.getComputedStyle(rightCap).display === 'none' || mainWindow.getComputedStyle(rightCap, '::after').content === 'none',
-					outline: mainWindow.getComputedStyle(tab.querySelector<HTMLElement>('.tab-connected-edge')!).borderTopWidth,
+					rightMaskAbsent:
+						rightMask.display === 'none' ||
+						rightMask.content === 'none' ||
+						(Number.parseFloat(rightMask.width) <= 1 && rightMask.backgroundColor === 'rgba(0, 0, 0, 0)'),
+					viewportBoundary:
+						side !== 'right' ||
+						(rightMask.borderRightWidth === '1px' && Math.abs(overflow.getBoundingClientRect().right - viewport.right) <= 1 / 64),
+					rightCapHidden:
+						mainWindow.getComputedStyle(rightCap).display === 'none' || mainWindow.getComputedStyle(rightCap, '::after').content === 'none',
+					outline: mainWindow.getComputedStyle(tab.querySelector<HTMLElement>('.tab-connected-edge')!).borderTopWidth
 				};
 			};
 			const active = tabs.children[3] as HTMLElement;
@@ -973,14 +1194,35 @@ suite('Sessions - ChatCompositeBar', () => {
 			const terminalLeft = readClipping(terminal, 'left');
 			harness.activeChatResource.set(chats[0].resource.toString(), undefined);
 			results.push({
-				theme, left, right, terminalLeft,
+				theme,
+				left,
+				right,
+				terminalLeft,
 				cleared: !terminal.classList.contains('connected-tab-left-clipped') && !terminal.classList.contains('connected-tab-right-clipped'),
 				truncationCleared: !overflow.classList.contains('chat-tab-right-truncated'),
 				mainActions: tabs.firstElementChild?.classList.contains('has-chat-tab-actions'),
-				terminalActions: terminal.classList.contains('has-chat-tab-actions'),
+				terminalActions: terminal.classList.contains('has-chat-tab-actions')
 			});
-			const clipping = { clipped: true, visible: true, labelVisible: true, leftCap: true, rightMaskAbsent: true, viewportBoundary: true, rightCapHidden: true, outline: '1px' };
-			expected.push({ theme, left: clipping, right: clipping, terminalLeft: clipping, cleared: true, truncationCleared: true, mainActions: false, terminalActions: true });
+			const clipping = {
+				clipped: true,
+				visible: true,
+				labelVisible: true,
+				leftCap: true,
+				rightMaskAbsent: true,
+				viewportBoundary: true,
+				rightCapHidden: true,
+				outline: '1px'
+			};
+			expected.push({
+				theme,
+				left: clipping,
+				right: clipping,
+				terminalLeft: clipping,
+				cleared: true,
+				truncationCleared: true,
+				mainActions: false,
+				terminalActions: true
+			});
 			harness.activeChatResource.set(chats[3].resource.toString(), undefined);
 			readClipping(active, 'right');
 			harness.store.dispose();
@@ -994,7 +1236,10 @@ suite('Sessions - ChatCompositeBar', () => {
 		const harness = createHarness(disposables);
 		const root = attachConnectedBar(harness);
 		root.dir = 'rtl';
-		harness.chats.set([harness.session.mainChat.get(), ...Array.from({ length: 6 }, (_, index) => createChat(`fractional-${index}`, `Overflow chat ${index}`))], undefined);
+		harness.chats.set(
+			[harness.session.mainChat.get(), ...Array.from({ length: 6 }, (_, index) => createChat(`fractional-${index}`, `Overflow chat ${index}`))],
+			undefined
+		);
 		const tabs = harness.bar.element.querySelector<HTMLElement>('.chat-composite-bar-tabs')!;
 		tabs.parentElement!.style.flex = '0 0 300.4375px';
 		tabs.style.width = '300.4375px';
@@ -1006,7 +1251,7 @@ suite('Sessions - ChatCompositeBar', () => {
 			sharedClippingFlag: active.classList.contains('connected-tab-right-clipped'),
 			physicalOvershoot: fill.getBoundingClientRect().right > tabs.getBoundingClientRect().right,
 			truncated: overflow.classList.contains('chat-tab-right-truncated'),
-			maskDisplay: mainWindow.getComputedStyle(overflow, '::after').display,
+			maskDisplay: mainWindow.getComputedStyle(overflow, '::after').display
 		});
 		tabs.scrollLeft = 0;
 		tabs.dispatchEvent(new mainWindow.Event(EventType.SCROLL));
@@ -1016,11 +1261,14 @@ suite('Sessions - ChatCompositeBar', () => {
 		const clipped = readTruncation();
 		tabs.scrollLeft = 0;
 		tabs.dispatchEvent(new mainWindow.Event(EventType.SCROLL));
-		assert.deepStrictEqual({ aligned, clipped, realigned: readTruncation() }, {
-			aligned: { roundedViewport: true, sharedClippingFlag: true, physicalOvershoot: false, truncated: false, maskDisplay: 'none' },
-			clipped: { roundedViewport: true, sharedClippingFlag: true, physicalOvershoot: true, truncated: true, maskDisplay: 'block' },
-			realigned: aligned,
-		});
+		assert.deepStrictEqual(
+			{ aligned, clipped, realigned: readTruncation() },
+			{
+				aligned: { roundedViewport: true, sharedClippingFlag: true, physicalOvershoot: false, truncated: false, maskDisplay: 'none' },
+				clipped: { roundedViewport: true, sharedClippingFlag: true, physicalOvershoot: true, truncated: true, maskDisplay: 'block' },
+				realigned: aligned
+			}
+		);
 	});
 
 	test('closing the terminal Connected chat while scrolled to the end clamps and reveals the new terminal shoulder', async () => {
@@ -1033,7 +1281,10 @@ suite('Sessions - ChatCompositeBar', () => {
 				root.dir = direction;
 				root.classList.add(theme);
 				harness.editorGroupsService.setTabHeight(tabHeight);
-				const chats = [harness.session.mainChat.get(), ...Array.from({ length: 7 }, (_, index) => createChat(`terminal-${index}`, `Overflow chat ${index}`))];
+				const chats = [
+					harness.session.mainChat.get(),
+					...Array.from({ length: 7 }, (_, index) => createChat(`terminal-${index}`, `Overflow chat ${index}`))
+				];
 				transaction(tx => {
 					harness.chats.set(chats, tx);
 					harness.activeChatResource.set(chats.at(-1)!.resource.toString(), tx);
@@ -1052,12 +1303,17 @@ suite('Sessions - ChatCompositeBar', () => {
 				const before = {
 					overflowing: oldMaxScroll > 0,
 					scrolledFullyRight: Math.abs(Math.abs(tabs.scrollLeft) - oldMaxScroll) <= 1,
-					actionVisible: Number(mainWindow.getComputedStyle(action).opacity) > 0 && bounds.width > 0 && bounds.left >= viewport.left && bounds.right <= viewport.right,
+					actionVisible:
+						Number(mainWindow.getComputedStyle(action).opacity) > 0 &&
+						bounds.width > 0 &&
+						bounds.left >= viewport.left &&
+						bounds.right <= viewport.right,
 					actionClickable: !!hitTarget && (hitTarget === action || action.contains(hitTarget)),
-					beforeControls: direction === 'rtl' ? bounds.left >= controls.getBoundingClientRect().right : bounds.right <= controls.getBoundingClientRect().left,
+					beforeControls:
+						direction === 'rtl' ? bounds.left >= controls.getBoundingClientRect().right : bounds.right <= controls.getBoundingClientRect().left,
 					controls: controls.querySelectorAll('.action-label').length,
 					controlsPaddingRight: mainWindow.getComputedStyle(controls).paddingRight,
-					nowrap: mainWindow.getComputedStyle(tabs).flexWrap,
+					nowrap: mainWindow.getComputedStyle(tabs).flexWrap
 				};
 				const removed = chats.at(-1)!;
 				const replacement = chats.at(-2)!;
@@ -1075,18 +1331,52 @@ suite('Sessions - ChatCompositeBar', () => {
 				const shoulder = Number.parseFloat(mainWindow.getComputedStyle(terminalFill, '::after').width);
 				const newMaxScroll = tabs.scrollWidth - tabs.clientWidth;
 				results.push({
-					theme, direction, tabHeight, before,
+					theme,
+					direction,
+					tabHeight,
+					before,
 					commandTargetsLastChat: harness.commandService.calls.length === 1 && harness.commandService.calls[0].args[1] === removed,
-					removedLastTab: !lastTab.isConnected && !Array.from(tabs.children).some(tab => tab.getAttribute('data-chat-resource') === removed.resource.toString()),
+					removedLastTab:
+						!lastTab.isConnected && !Array.from(tabs.children).some(tab => tab.getAttribute('data-chat-resource') === removed.resource.toString()),
 					activeTerminal: terminal.classList.contains('active') && terminal.getAttribute('aria-selected') === 'true',
 					scrollClamped: newMaxScroll < oldMaxScroll && Math.abs(Math.abs(tabs.scrollLeft) - newMaxScroll) <= 1,
-					shoulderVisible: (direction === 'rtl' ? terminalFill.getBoundingClientRect().left - tabs.getBoundingClientRect().left : tabs.getBoundingClientRect().right - terminalFill.getBoundingClientRect().right) >= shoulder - 1 / 64,
-					noRightClipping: !terminal.classList.contains('connected-tab-right-edge') && !terminal.classList.contains('connected-tab-right-clipped') && !overflow.classList.contains('connected-tab-right-clipped'),
+					shoulderVisible:
+						(direction === 'rtl'
+							? terminalFill.getBoundingClientRect().left - tabs.getBoundingClientRect().left
+							: tabs.getBoundingClientRect().right - terminalFill.getBoundingClientRect().right) >=
+						shoulder - 1 / 64,
+					noRightClipping:
+						!terminal.classList.contains('connected-tab-right-edge') &&
+						!terminal.classList.contains('connected-tab-right-clipped') &&
+						!overflow.classList.contains('connected-tab-right-clipped'),
 					truncationCleared: !overflow.classList.contains('chat-tab-right-truncated'),
 					noOverflowPaint: mainWindow.getComputedStyle(overflow).display === 'none',
-					noWrongActivation: harness.sessionsService.openedChats.length === 0,
+					noWrongActivation: harness.sessionsService.openedChats.length === 0
 				});
-				expected.push({ theme, direction, tabHeight, before: { overflowing: true, scrolledFullyRight: true, actionVisible: true, actionClickable: true, beforeControls: true, controls: 2, controlsPaddingRight: '6px', nowrap: 'nowrap' }, commandTargetsLastChat: true, removedLastTab: true, activeTerminal: true, scrollClamped: true, shoulderVisible: true, noRightClipping: true, truncationCleared: true, noOverflowPaint: true, noWrongActivation: true });
+				expected.push({
+					theme,
+					direction,
+					tabHeight,
+					before: {
+						overflowing: true,
+						scrolledFullyRight: true,
+						actionVisible: true,
+						actionClickable: true,
+						beforeControls: true,
+						controls: 2,
+						controlsPaddingRight: '6px',
+						nowrap: 'nowrap'
+					},
+					commandTargetsLastChat: true,
+					removedLastTab: true,
+					activeTerminal: true,
+					scrollClamped: true,
+					shoulderVisible: true,
+					noRightClipping: true,
+					truncationCleared: true,
+					noOverflowPaint: true,
+					noWrongActivation: true
+				});
 				harness.store.dispose();
 				root.remove();
 			}
@@ -1094,7 +1384,7 @@ suite('Sessions - ChatCompositeBar', () => {
 		assert.deepStrictEqual(results, expected);
 	});
 
-	test('the end of a chat tab\'s drag goes to the chat drag end handler with its session and chat', async () => {
+	test(`the end of a chat tab's drag goes to the chat drag end handler with its session and chat`, async () => {
 		const { tabs, session, chats } = createHarness(disposables);
 		const ended: { session: boolean; chat: string; name: string; offset: boolean }[] = [];
 		const handler = registerSessionChatDragEndHandler(async (e, offsetElement, endedSession, chat, name) => {
@@ -1117,40 +1407,64 @@ suite('Sessions - ChatCompositeBar', () => {
 	test('creates scoped chat tab presentation elements', () => {
 		const { tabs } = createHarness(disposables);
 
-		assert.deepStrictEqual({
-			tabs: tabs.map(tab => ({
-				hasSharedPresentation: tab.classList.contains('modern-ui-editor-tab'),
-				hasFill: tab.querySelector(':scope > .chat-composite-bar-tab-fill.modern-ui-editor-tab-fill') !== null,
-				hasLabel: tab.querySelector(':scope > .chat-composite-bar-tab-label.modern-ui-editor-tab-label') !== null,
-				hasActions: tab.querySelector(':scope > .chat-composite-bar-tab-actions') !== null,
-				hasActionSpacingMarker: tab.classList.contains('has-chat-tab-actions'),
-				ariaLabel: tab.getAttribute('aria-label'),
-				tabIndex: tab.tabIndex,
-				actionTabIndex: tab.querySelector<HTMLElement>('.chat-composite-bar-tab-actions .action-label')?.tabIndex,
-			})),
-			hasMetadataRow: tabs[0].closest('.session-chat-tabs-bar')?.querySelector('.chat-composite-bar-meta-row') !== null,
-		}, {
-			tabs: [
-				{ hasSharedPresentation: true, hasFill: true, hasLabel: true, hasActions: false, hasActionSpacingMarker: false, ariaLabel: 'Main Chat, State: Completed', tabIndex: 0, actionTabIndex: undefined },
-				{ hasSharedPresentation: true, hasFill: true, hasLabel: true, hasActions: true, hasActionSpacingMarker: true, ariaLabel: 'Parent Session / Secondary Chat, State: Completed', tabIndex: -1, actionTabIndex: -1 },
-			],
-			hasMetadataRow: false,
-		});
+		assert.deepStrictEqual(
+			{
+				tabs: tabs.map(tab => ({
+					hasSharedPresentation: tab.classList.contains('modern-ui-editor-tab'),
+					hasFill: tab.querySelector(':scope > .chat-composite-bar-tab-fill.modern-ui-editor-tab-fill') !== null,
+					hasLabel: tab.querySelector(':scope > .chat-composite-bar-tab-label.modern-ui-editor-tab-label') !== null,
+					hasActions: tab.querySelector(':scope > .chat-composite-bar-tab-actions') !== null,
+					hasActionSpacingMarker: tab.classList.contains('has-chat-tab-actions'),
+					ariaLabel: tab.getAttribute('aria-label'),
+					tabIndex: tab.tabIndex,
+					actionTabIndex: tab.querySelector<HTMLElement>('.chat-composite-bar-tab-actions .action-label')?.tabIndex
+				})),
+				hasMetadataRow: tabs[0].closest('.session-chat-tabs-bar')?.querySelector('.chat-composite-bar-meta-row') !== null
+			},
+			{
+				tabs: [
+					{
+						hasSharedPresentation: true,
+						hasFill: true,
+						hasLabel: true,
+						hasActions: false,
+						hasActionSpacingMarker: false,
+						ariaLabel: 'Main Chat, State: Completed',
+						tabIndex: 0,
+						actionTabIndex: undefined
+					},
+					{
+						hasSharedPresentation: true,
+						hasFill: true,
+						hasLabel: true,
+						hasActions: true,
+						hasActionSpacingMarker: true,
+						ariaLabel: 'Parent Session / Secondary Chat, State: Completed',
+						tabIndex: -1,
+						actionTabIndex: -1
+					}
+				],
+				hasMetadataRow: false
+			}
+		);
 	});
 
-	test('names a chat\'s harness that differs from the main chat\'s in its label, without an icon', () => {
+	test(`names a chat's harness that differs from the main chat's in its label, without an icon`, () => {
 		const { tabs } = createHarness(disposables, { isAgentHost: true, secondaryHarness: 'claude' });
 
-		assert.deepStrictEqual(tabs.map(tab => ({
-			harnessIcon: !!tab.querySelector('.codicon-claude, .codicon-agent'),
-			ariaLabel: tab.getAttribute('aria-label'),
-		})), [
-			{ harnessIcon: false, ariaLabel: 'Main Chat, State: Completed' },
-			{ harnessIcon: false, ariaLabel: 'Parent Session / Secondary Chat, State: Completed, uses harness Claude' },
-		]);
+		assert.deepStrictEqual(
+			tabs.map(tab => ({
+				harnessIcon: !!tab.querySelector('.codicon-claude, .codicon-agent'),
+				ariaLabel: tab.getAttribute('aria-label')
+			})),
+			[
+				{ harnessIcon: false, ariaLabel: 'Main Chat, State: Completed' },
+				{ harnessIcon: false, ariaLabel: 'Parent Session / Secondary Chat, State: Completed, uses harness Claude' }
+			]
+		);
 	});
 
-	test('presents a restored chat\'s harness generically until its provider learns it', () => {
+	test(`presents a restored chat's harness generically until its provider learns it`, () => {
 		const knownHarnesses = observableValue<readonly string[]>('knownHarnesses', []);
 		const { tabs } = createHarness(disposables, { isAgentHost: true, secondaryHarness: 'claude', knownHarnesses });
 		const snapshot = () => tabs[1].getAttribute('aria-label');
@@ -1158,33 +1472,40 @@ suite('Sessions - ChatCompositeBar', () => {
 		const cold = snapshot();
 		knownHarnesses.set(['claude'], undefined);
 
-		assert.deepStrictEqual({ cold, loaded: snapshot() }, {
-			cold: 'Parent Session / Secondary Chat, State: Completed, uses harness Other Harness',
-			loaded: 'Parent Session / Secondary Chat, State: Completed, uses harness Claude',
-		});
+		assert.deepStrictEqual(
+			{ cold, loaded: snapshot() },
+			{
+				cold: 'Parent Session / Secondary Chat, State: Completed, uses harness Other Harness',
+				loaded: 'Parent Session / Secondary Chat, State: Completed, uses harness Claude'
+			}
+		);
 	});
 
 	test('renders unread state from each chat', () => {
 		const { tabs, activeChatResource } = createHarness(disposables, { mainIsRead: false, secondaryIsRead: false });
-		const snapshot = () => tabs.map(tab => ({
-			unread: tab.classList.contains('unread'),
-			ariaLabel: tab.getAttribute('aria-label'),
-		}));
+		const snapshot = () =>
+			tabs.map(tab => ({
+				unread: tab.classList.contains('unread'),
+				ariaLabel: tab.getAttribute('aria-label')
+			}));
 
 		const mainActive = snapshot();
 		activeChatResource.set('test-chat://secondary', undefined);
 		const secondaryActive = snapshot();
 
-		assert.deepStrictEqual({ mainActive, secondaryActive }, {
-			mainActive: [
-				{ unread: false, ariaLabel: 'Main Chat, State: Completed, unread' },
-				{ unread: true, ariaLabel: 'Parent Session / Secondary Chat, State: Completed, unread' },
-			],
-			secondaryActive: [
-				{ unread: true, ariaLabel: 'Main Chat, State: Completed, unread' },
-				{ unread: false, ariaLabel: 'Parent Session / Secondary Chat, State: Completed, unread' },
-			],
-		});
+		assert.deepStrictEqual(
+			{ mainActive, secondaryActive },
+			{
+				mainActive: [
+					{ unread: false, ariaLabel: 'Main Chat, State: Completed, unread' },
+					{ unread: true, ariaLabel: 'Parent Session / Secondary Chat, State: Completed, unread' }
+				],
+				secondaryActive: [
+					{ unread: true, ariaLabel: 'Main Chat, State: Completed, unread' },
+					{ unread: false, ariaLabel: 'Parent Session / Secondary Chat, State: Completed, unread' }
+				]
+			}
+		);
 	});
 
 	for (const connected of [true, false]) {
@@ -1203,12 +1524,14 @@ suite('Sessions - ChatCompositeBar', () => {
 					const indicator = tab.querySelector<HTMLElement>('.chat-composite-bar-tab-indicator')!;
 					const label = tab.querySelector<HTMLElement>('.chat-composite-bar-tab-label')!;
 					return {
-						indicatorBeforeTitle: mainWindow.getComputedStyle(indicator).display !== 'none' && indicator.getBoundingClientRect().right <= label.getBoundingClientRect().left,
+						indicatorBeforeTitle:
+							mainWindow.getComputedStyle(indicator).display !== 'none' &&
+							indicator.getBoundingClientRect().right <= label.getBoundingClientRect().left,
 						pixelSpinner: tab.querySelectorAll('.monaco-pixel-spinner').length,
 						rotatingSpinner: tab.querySelectorAll('.codicon-loading').length,
 						indicatorDisplay: mainWindow.getComputedStyle(indicator).display,
 						closeAction: tab.querySelector('.chat-composite-bar-tab-actions .action-label') !== null,
-						ariaLabel: tab.getAttribute('aria-label'),
+						ariaLabel: tab.getAttribute('aria-label')
 					};
 				};
 				const progress = snapshot();
@@ -1225,15 +1548,54 @@ suite('Sessions - ChatCompositeBar', () => {
 				const lock = tab.querySelector<HTMLElement>('.chat-composite-bar-tab-lock')!;
 				const indicator = tab.querySelector<HTMLElement>('.chat-composite-bar-tab-indicator')!;
 				const label = tab.querySelector<HTMLElement>('.chat-composite-bar-tab-label')!;
-				assert.deepStrictEqual({ progress, needsInput, unread, active, lockDisplay: mainWindow.getComputedStyle(lock).display, leadingOrder: indicator.nextElementSibling === lock && lock.nextElementSibling === label, decorative: indicator.getAttribute('aria-hidden') }, {
-					progress: { indicatorBeforeTitle: true, pixelSpinner: 1, rotatingSpinner: 0, indicatorDisplay: 'flex', closeAction: true, ariaLabel: 'Parent Session / Secondary Chat, State: In Progress' },
-					needsInput: { indicatorBeforeTitle: true, pixelSpinner: 0, rotatingSpinner: 0, indicatorDisplay: 'flex', closeAction: true, ariaLabel: 'Parent Session / Secondary Chat, State: Attention Needed' },
-					unread: { indicatorBeforeTitle: true, pixelSpinner: 0, rotatingSpinner: 0, indicatorDisplay: 'flex', closeAction: true, ariaLabel: 'Parent Session / Secondary Chat, State: Completed, unread' },
-					active: { indicatorBeforeTitle: false, pixelSpinner: 0, rotatingSpinner: 0, indicatorDisplay: 'none', closeAction: true, ariaLabel: 'Parent Session / Secondary Chat, State: Completed, unread' },
-					lockDisplay: readOnly ? 'flex' : 'none',
-					leadingOrder: true,
-					decorative: 'true',
-				});
+				assert.deepStrictEqual(
+					{
+						progress,
+						needsInput,
+						unread,
+						active,
+						lockDisplay: mainWindow.getComputedStyle(lock).display,
+						leadingOrder: indicator.nextElementSibling === lock && lock.nextElementSibling === label,
+						decorative: indicator.getAttribute('aria-hidden')
+					},
+					{
+						progress: {
+							indicatorBeforeTitle: true,
+							pixelSpinner: 1,
+							rotatingSpinner: 0,
+							indicatorDisplay: 'flex',
+							closeAction: true,
+							ariaLabel: 'Parent Session / Secondary Chat, State: In Progress'
+						},
+						needsInput: {
+							indicatorBeforeTitle: true,
+							pixelSpinner: 0,
+							rotatingSpinner: 0,
+							indicatorDisplay: 'flex',
+							closeAction: true,
+							ariaLabel: 'Parent Session / Secondary Chat, State: Attention Needed'
+						},
+						unread: {
+							indicatorBeforeTitle: true,
+							pixelSpinner: 0,
+							rotatingSpinner: 0,
+							indicatorDisplay: 'flex',
+							closeAction: true,
+							ariaLabel: 'Parent Session / Secondary Chat, State: Completed, unread'
+						},
+						active: {
+							indicatorBeforeTitle: false,
+							pixelSpinner: 0,
+							rotatingSpinner: 0,
+							indicatorDisplay: 'none',
+							closeAction: true,
+							ariaLabel: 'Parent Session / Secondary Chat, State: Completed, unread'
+						},
+						lockDisplay: readOnly ? 'flex' : 'none',
+						leadingOrder: true,
+						decorative: 'true'
+					}
+				);
 			});
 		}
 	}
@@ -1241,10 +1603,12 @@ suite('Sessions - ChatCompositeBar', () => {
 	test('updates tab progress for reduced motion without restarting it on read changes', () => {
 		let reducedMotion = false;
 		const onDidChangeReducedMotion = disposables.add(new Emitter<void>());
-		const accessibilityService = new class extends TestAccessibilityService {
+		const accessibilityService = new (class extends TestAccessibilityService {
 			override readonly onDidChangeReducedMotion = onDidChangeReducedMotion.event;
-			override isMotionReduced(): boolean { return reducedMotion; }
-		}();
+			override isMotionReduced(): boolean {
+				return reducedMotion;
+			}
+		})();
 		const harness = createHarness(disposables, { accessibilityService });
 		attachConnectedBar(harness);
 		const isRead = observableValue('chat.isRead', true);
@@ -1262,20 +1626,23 @@ suite('Sessions - ChatCompositeBar', () => {
 			pixelSpinner: tab.querySelector('.monaco-pixel-spinner:not([data-icon-fading-out])') !== null,
 			staticIcon: tab.querySelector('.chat-composite-bar-tab-indicator-icon .codicon-session-in-progress:not([data-icon-fading-out])') !== null,
 			indicatorDisplay: mainWindow.getComputedStyle(indicator).display,
-			indicatorBeforeTitle: indicator.getBoundingClientRect().width > 0 && indicator.getBoundingClientRect().right <= label.getBoundingClientRect().left,
+			indicatorBeforeTitle: indicator.getBoundingClientRect().width > 0 && indicator.getBoundingClientRect().right <= label.getBoundingClientRect().left
 		};
 		reducedMotion = false;
 		onDidChangeReducedMotion.fire();
 
-		assert.deepStrictEqual({
-			preservedSpinner,
-			reduced,
-			restoredSpinner: tab.querySelector('.monaco-pixel-spinner:not([data-icon-fading-out])') !== null,
-		}, {
-			preservedSpinner: true,
-			reduced: { pixelSpinner: false, staticIcon: true, indicatorDisplay: 'flex', indicatorBeforeTitle: true },
-			restoredSpinner: true,
-		});
+		assert.deepStrictEqual(
+			{
+				preservedSpinner,
+				reduced,
+				restoredSpinner: tab.querySelector('.monaco-pixel-spinner:not([data-icon-fading-out])') !== null
+			},
+			{
+				preservedSpinner: true,
+				reduced: { pixelSpinner: false, staticIcon: true, indicatorDisplay: 'flex', indicatorBeforeTitle: true },
+				restoredSpinner: true
+			}
+		);
 	});
 
 	test('arrow, Home, and End keys move focus and activate chat tabs', () => {
@@ -1298,15 +1665,29 @@ suite('Sessions - ChatCompositeBar', () => {
 		const home = dispatchKey(tabs[1], 'Home', 36);
 		const startBoundaryArrow = dispatchKey(tabs[0], 'ArrowLeft', 37);
 
-		assert.deepStrictEqual({
-			openedChats: sessionsService.openedChats.map(resource => resource.toString()),
-			focusedTab: bar.element.contains(mainWindow.document.activeElement) ? mainWindow.document.activeElement?.getAttribute('data-chat-resource') : undefined,
-			defaultPrevented: [rightArrow, leftArrow, end, home, startBoundaryArrow].map(events => [events.keyDown.defaultPrevented, events.keyUp.defaultPrevented]),
-		}, {
-			openedChats: ['test-chat://secondary', 'test-chat://main', 'test-chat://secondary', 'test-chat://main'],
-			focusedTab: 'test-chat://main',
-			defaultPrevented: [[true, true], [true, true], [true, true], [true, true], [true, false]],
-		});
+		assert.deepStrictEqual(
+			{
+				openedChats: sessionsService.openedChats.map(resource => resource.toString()),
+				focusedTab: bar.element.contains(mainWindow.document.activeElement)
+					? mainWindow.document.activeElement?.getAttribute('data-chat-resource')
+					: undefined,
+				defaultPrevented: [rightArrow, leftArrow, end, home, startBoundaryArrow].map(events => [
+					events.keyDown.defaultPrevented,
+					events.keyUp.defaultPrevented
+				])
+			},
+			{
+				openedChats: ['test-chat://secondary', 'test-chat://main', 'test-chat://secondary', 'test-chat://main'],
+				focusedTab: 'test-chat://main',
+				defaultPrevented: [
+					[true, true],
+					[true, true],
+					[true, true],
+					[true, true],
+					[true, false]
+				]
+			}
+		);
 	});
 
 	test('does not render New Chat in the tab bar', () => {
@@ -1326,22 +1707,31 @@ suite('Sessions - ChatCompositeBar', () => {
 		const keybinding = contextMenuService.delegate?.getKeyBinding?.(renameAction);
 		await renameAction.run();
 
-		assert.deepStrictEqual({
-			label: renameAction.label,
-			keybinding: keybinding?.getLabel(),
-			commandCalls: commandService.calls,
-		}, {
-			label: 'Rename...',
-			keybinding: 'F2',
-			commandCalls: [{
-				commandId: RENAME_CHAT_COMMAND_ID,
-				args: [{
-					session,
-					chat: session.visibleChatTabs.get()[1],
-					inline: true,
-				}, undefined, testPaneContext],
-			}],
-		});
+		assert.deepStrictEqual(
+			{
+				label: renameAction.label,
+				keybinding: keybinding?.getLabel(),
+				commandCalls: commandService.calls
+			},
+			{
+				label: 'Rename...',
+				keybinding: 'F2',
+				commandCalls: [
+					{
+						commandId: RENAME_CHAT_COMMAND_ID,
+						args: [
+							{
+								session,
+								chat: session.visibleChatTabs.get()[1],
+								inline: true
+							},
+							undefined,
+							testPaneContext
+						]
+					}
+				]
+			}
+		);
 	});
 
 	test('renames the session from the main chat tab', async () => {
@@ -1353,30 +1743,36 @@ suite('Sessions - ChatCompositeBar', () => {
 		const actions = contextMenuService.delegate?.getActions() ?? [];
 		await actions.find(action => action.label === 'Rename...')?.run();
 
-		assert.deepStrictEqual({
-			labels: actions.map(action => action instanceof Separator ? 'separator' : action.label),
-			commandCalls: commandService.calls,
-		}, {
-			labels: ['Close Others', 'separator', 'Mark as Unread', 'separator', 'Rename...'],
-			commandCalls: [{ commandId: RENAME_SESSION_COMMAND_ID, args: [session] }],
-		});
+		assert.deepStrictEqual(
+			{
+				labels: actions.map(action => (action instanceof Separator ? 'separator' : action.label)),
+				commandCalls: commandService.calls
+			},
+			{
+				labels: ['Close Others', 'separator', 'Mark as Unread', 'separator', 'Rename...'],
+				commandCalls: [{ commandId: RENAME_SESSION_COMMAND_ID, args: [session] }]
+			}
+		);
 	});
 
-	test('runs the shared Close and the sessions list\'s read state commands from chat tab menus, which every window with chat tabs registers, not the agent sessions\' Mark as Unread', async () => {
+	test(`runs the shared Close and the sessions list's read state commands from chat tab menus, which every window with chat tabs registers, not the agent sessions' Mark as Unread`, async () => {
 		const { commandService, container, contextMenuService, session, tabs } = createHarness(disposables);
 		mainWindow.document.body.appendChild(container);
 
 		disposables.add(toDisposable(() => container.remove()));
 		const run = async (tab: HTMLElement, id: string) => {
 			tab.dispatchEvent(new MouseEvent(EventType.CONTEXT_MENU, { bubbles: true, cancelable: true, button: 2 }));
-			await contextMenuService.delegate?.getActions().find(action => action.id === id)?.run();
+			await contextMenuService.delegate
+				?.getActions()
+				.find(action => action.id === id)
+				?.run();
 		};
 		await run(tabs[0], SESSIONS_LIST_MARK_UNREAD_COMMAND_ID);
 		await run(tabs[1], CLOSE_CHAT_COMMAND_ID);
 
 		assert.deepStrictEqual(commandService.calls, [
 			{ commandId: SESSIONS_LIST_MARK_UNREAD_COMMAND_ID, args: [{ session, chat: session.visibleChatTabs.get()[0] }] },
-			{ commandId: CLOSE_CHAT_COMMAND_ID, args: [session, session.visibleChatTabs.get()[1], testPaneContext] },
+			{ commandId: CLOSE_CHAT_COMMAND_ID, args: [session, session.visibleChatTabs.get()[1], testPaneContext] }
 		]);
 	});
 
@@ -1387,16 +1783,19 @@ suite('Sessions - ChatCompositeBar', () => {
 		disposables.add(toDisposable(() => container.remove()));
 		const menuLabels = (tab: HTMLElement) => {
 			tab.dispatchEvent(new MouseEvent(EventType.CONTEXT_MENU, { bubbles: true, cancelable: true, button: 2 }));
-			return contextMenuService.delegate?.getActions().map(action => action instanceof Separator ? 'separator' : action.label);
+			return contextMenuService.delegate?.getActions().map(action => (action instanceof Separator ? 'separator' : action.label));
 		};
 
-		assert.deepStrictEqual({
-			main: menuLabels(tabs[0]),
-			secondary: menuLabels(tabs[1]),
-		}, {
-			main: ['Close Others', 'separator', 'Mark as Unread'],
-			secondary: ['Close', 'Close Others', 'separator', 'Rename...', 'Delete...'],
-		});
+		assert.deepStrictEqual(
+			{
+				main: menuLabels(tabs[0]),
+				secondary: menuLabels(tabs[1])
+			},
+			{
+				main: ['Close Others', 'separator', 'Mark as Unread'],
+				secondary: ['Close', 'Close Others', 'separator', 'Rename...', 'Delete...']
+			}
+		);
 	});
 
 	test('offers Close Others on a chat tab while another tab of the strip can be closed, the main chat included', async () => {
@@ -1422,16 +1821,19 @@ suite('Sessions - ChatCompositeBar', () => {
 		chats.set([secondaryChat], undefined);
 		const offeredOnLoneTab = tabsOf().map(tab => closeOthersOf(tab)?.label);
 
-		assert.deepStrictEqual({ offeredWithTwoTabs, offeredWithThreeTabs, offeredOnLoneTab, commandCalls: commandService.calls }, {
-			offeredWithTwoTabs: ['Close Others', 'Close Others'],
-			offeredWithThreeTabs: ['Close Others', 'Close Others', 'Close Others'],
-			offeredOnLoneTab: [undefined],
-			commandCalls: [
-				{ commandId: CLOSE_OTHER_CHATS_COMMAND_ID, args: [session, mainChat, testPaneContext, [secondaryChat, thirdChat]] },
-				{ commandId: CLOSE_OTHER_CHATS_COMMAND_ID, args: [session, secondaryChat, testPaneContext, [mainChat, thirdChat]] },
-				{ commandId: CLOSE_OTHER_CHATS_COMMAND_ID, args: [session, thirdChat, testPaneContext, [mainChat, secondaryChat]] },
-			],
-		});
+		assert.deepStrictEqual(
+			{ offeredWithTwoTabs, offeredWithThreeTabs, offeredOnLoneTab, commandCalls: commandService.calls },
+			{
+				offeredWithTwoTabs: ['Close Others', 'Close Others'],
+				offeredWithThreeTabs: ['Close Others', 'Close Others', 'Close Others'],
+				offeredOnLoneTab: [undefined],
+				commandCalls: [
+					{ commandId: CLOSE_OTHER_CHATS_COMMAND_ID, args: [session, mainChat, testPaneContext, [secondaryChat, thirdChat]] },
+					{ commandId: CLOSE_OTHER_CHATS_COMMAND_ID, args: [session, secondaryChat, testPaneContext, [mainChat, thirdChat]] },
+					{ commandId: CLOSE_OTHER_CHATS_COMMAND_ID, args: [session, thirdChat, testPaneContext, [mainChat, secondaryChat]] }
+				]
+			}
+		);
 	});
 
 	test('shows Copy Link between the state and manage actions of the chat tab context menu', () => {
@@ -1441,21 +1843,19 @@ suite('Sessions - ChatCompositeBar', () => {
 		disposables.add(toDisposable(() => container.remove()));
 		tabs[1].dispatchEvent(new MouseEvent(EventType.CONTEXT_MENU, { bubbles: true, cancelable: true, button: 2 }));
 
-		assert.deepStrictEqual(contextMenuService.delegate?.getActions().map(action => action instanceof Separator ? 'separator' : action.label), [
-			'Close',
-			'Close Others',
-			'separator',
-			'Copy Link',
-			'separator',
-			'Rename...',
-			'Delete...',
-		]);
+		assert.deepStrictEqual(
+			contextMenuService.delegate?.getActions().map(action => (action instanceof Separator ? 'separator' : action.label)),
+			['Close', 'Close Others', 'separator', 'Copy Link', 'separator', 'Rename...', 'Delete...']
+		);
 	});
 
 	test('separates archive or restore from Rename and Delete in chat tab menus', async () => {
 		const snapshots: { archived: boolean; actionId: string | undefined; menuIds: readonly string[]; commandIds: readonly string[] }[] = [];
 		for (const archived of [false, true]) {
-			const { commandService, container, contextMenuService, tabs } = createHarness(disposables, { secondaryArchived: archived, secondaryCanArchive: true });
+			const { commandService, container, contextMenuService, tabs } = createHarness(disposables, {
+				secondaryArchived: archived,
+				secondaryCanArchive: true
+			});
 			mainWindow.document.body.appendChild(container);
 			try {
 				tabs[1].dispatchEvent(new MouseEvent(EventType.CONTEXT_MENU, { bubbles: true, cancelable: true, button: 2 }));
@@ -1466,8 +1866,8 @@ suite('Sessions - ChatCompositeBar', () => {
 				snapshots.push({
 					archived,
 					actionId: action?.id,
-					menuIds: actions.map(action => action instanceof Separator ? 'separator' : action.id),
-					commandIds: commandService.calls.map(call => call.commandId),
+					menuIds: actions.map(action => (action instanceof Separator ? 'separator' : action.id)),
+					commandIds: commandService.calls.map(call => call.commandId)
 				});
 			} finally {
 				container.remove();
@@ -1478,15 +1878,31 @@ suite('Sessions - ChatCompositeBar', () => {
 			{
 				archived: false,
 				actionId: ARCHIVE_CHAT_COMMAND_ID,
-				menuIds: [CLOSE_CHAT_COMMAND_ID, CLOSE_OTHER_CHATS_COMMAND_ID, 'separator', ARCHIVE_CHAT_COMMAND_ID, 'separator', RENAME_CHAT_COMMAND_ID, 'sessionCompositeBar.deleteChat'],
-				commandIds: [ARCHIVE_CHAT_COMMAND_ID],
+				menuIds: [
+					CLOSE_CHAT_COMMAND_ID,
+					CLOSE_OTHER_CHATS_COMMAND_ID,
+					'separator',
+					ARCHIVE_CHAT_COMMAND_ID,
+					'separator',
+					RENAME_CHAT_COMMAND_ID,
+					'sessionCompositeBar.deleteChat'
+				],
+				commandIds: [ARCHIVE_CHAT_COMMAND_ID]
 			},
 			{
 				archived: true,
 				actionId: UNARCHIVE_CHAT_COMMAND_ID,
-				menuIds: [CLOSE_CHAT_COMMAND_ID, CLOSE_OTHER_CHATS_COMMAND_ID, 'separator', UNARCHIVE_CHAT_COMMAND_ID, 'separator', RENAME_CHAT_COMMAND_ID, 'sessionCompositeBar.deleteChat'],
-				commandIds: [UNARCHIVE_CHAT_COMMAND_ID],
-			},
+				menuIds: [
+					CLOSE_CHAT_COMMAND_ID,
+					CLOSE_OTHER_CHATS_COMMAND_ID,
+					'separator',
+					UNARCHIVE_CHAT_COMMAND_ID,
+					'separator',
+					RENAME_CHAT_COMMAND_ID,
+					'sessionCompositeBar.deleteChat'
+				],
+				commandIds: [UNARCHIVE_CHAT_COMMAND_ID]
+			}
 		]);
 	});
 
@@ -1500,7 +1916,7 @@ suite('Sessions - ChatCompositeBar', () => {
 		const defaultHeight = {
 			barHeight: mainWindow.getComputedStyle(bar.element).height,
 			tabsRowHeight: tabsRow && mainWindow.getComputedStyle(tabsRow).height,
-			tabsHeight: tabs && mainWindow.getComputedStyle(tabs).height,
+			tabsHeight: tabs && mainWindow.getComputedStyle(tabs).height
 		};
 
 		editorGroupsService.setTabHeight('compact');
@@ -1508,22 +1924,25 @@ suite('Sessions - ChatCompositeBar', () => {
 			barHeight: mainWindow.getComputedStyle(bar.element).height,
 			tabsRowHeight: tabsRow && mainWindow.getComputedStyle(tabsRow).height,
 			tabsHeight: tabs && mainWindow.getComputedStyle(tabs).height,
-			hasCompactClass: bar.element.classList.contains('compact-height'),
+			hasCompactClass: bar.element.classList.contains('compact-height')
 		};
 
-		assert.deepStrictEqual({ defaultHeight, compactHeight }, {
-			defaultHeight: {
-				barHeight: '32px',
-				tabsRowHeight: '32px',
-				tabsHeight: '32px',
-			},
-			compactHeight: {
-				barHeight: '28px',
-				tabsRowHeight: '28px',
-				tabsHeight: '28px',
-				hasCompactClass: true,
-			},
-		});
+		assert.deepStrictEqual(
+			{ defaultHeight, compactHeight },
+			{
+				defaultHeight: {
+					barHeight: '32px',
+					tabsRowHeight: '32px',
+					tabsHeight: '32px'
+				},
+				compactHeight: {
+					barHeight: '28px',
+					tabsRowHeight: '28px',
+					tabsHeight: '28px',
+					hasCompactClass: true
+				}
+			}
+		);
 	});
 
 	test('updates active, visibility, and session action state without rebuilding tabs', () => {
@@ -1543,29 +1962,32 @@ suite('Sessions - ChatCompositeBar', () => {
 		showSessionActions.set(true, undefined);
 		const tabsAfterActionsVisible = Array.from(bar.element.querySelectorAll<HTMLElement>('.chat-composite-bar-tab'));
 
-		assert.deepStrictEqual({
-			activeTab: bar.element.querySelector<HTMLElement>('.chat-composite-bar-tab.active')?.dataset.chatResource,
-			ariaSelected: tabsAfterActiveChange.map(tab => tab.getAttribute('aria-selected')),
-			tabIndices: tabsAfterActiveChange.map(tab => tab.tabIndex),
-			actionTabIndices: tabsAfterActiveChange.map(tab => tab.querySelector<HTMLElement>('.chat-composite-bar-tab-actions .action-label')?.tabIndex),
-			tabsPreserved: tabsAfterVisible.map((tab, index) => tab === tabs[index]),
-			tabsPreservedWhileHidden: tabsAfterHidden.map((tab, index) => tab === tabs[index]),
-			tabsPreservedWithActionsHidden: tabsAfterActionsHidden.map((tab, index) => tab === tabs[index]),
-			tabsPreservedWithActionsVisible: tabsAfterActionsVisible.map((tab, index) => tab === tabs[index]),
-			displayWhileHidden,
-			actionsHidden,
-		}, {
-			activeTab: secondaryResource,
-			ariaSelected: ['false', 'true'],
-			tabIndices: [-1, 0],
-			actionTabIndices: [undefined, 0],
-			tabsPreserved: [true, true],
-			tabsPreservedWhileHidden: [true, true],
-			tabsPreservedWithActionsHidden: [true, true],
-			tabsPreservedWithActionsVisible: [true, true],
-			displayWhileHidden: 'none',
-			actionsHidden: true,
-		});
+		assert.deepStrictEqual(
+			{
+				activeTab: bar.element.querySelector<HTMLElement>('.chat-composite-bar-tab.active')?.dataset.chatResource,
+				ariaSelected: tabsAfterActiveChange.map(tab => tab.getAttribute('aria-selected')),
+				tabIndices: tabsAfterActiveChange.map(tab => tab.tabIndex),
+				actionTabIndices: tabsAfterActiveChange.map(tab => tab.querySelector<HTMLElement>('.chat-composite-bar-tab-actions .action-label')?.tabIndex),
+				tabsPreserved: tabsAfterVisible.map((tab, index) => tab === tabs[index]),
+				tabsPreservedWhileHidden: tabsAfterHidden.map((tab, index) => tab === tabs[index]),
+				tabsPreservedWithActionsHidden: tabsAfterActionsHidden.map((tab, index) => tab === tabs[index]),
+				tabsPreservedWithActionsVisible: tabsAfterActionsVisible.map((tab, index) => tab === tabs[index]),
+				displayWhileHidden,
+				actionsHidden
+			},
+			{
+				activeTab: secondaryResource,
+				ariaSelected: ['false', 'true'],
+				tabIndices: [-1, 0],
+				actionTabIndices: [undefined, 0],
+				tabsPreserved: [true, true],
+				tabsPreservedWhileHidden: [true, true],
+				tabsPreservedWithActionsHidden: [true, true],
+				tabsPreservedWithActionsVisible: [true, true],
+				displayWhileHidden: 'none',
+				actionsHidden: true
+			}
+		);
 	});
 
 	test('does not measure the tab strip while hidden and measures it once shown', () => {
@@ -1573,7 +1995,13 @@ suite('Sessions - ChatCompositeBar', () => {
 		const tabStrip = bar.element.querySelector<HTMLElement>('.chat-composite-bar-tabs')!;
 		let layoutReads = 0;
 		for (const property of ['clientWidth', 'scrollWidth']) {
-			Object.defineProperty(tabStrip, property, { configurable: true, get: () => { layoutReads++; return 0; } });
+			Object.defineProperty(tabStrip, property, {
+				configurable: true,
+				get: () => {
+					layoutReads++;
+					return 0;
+				}
+			});
 		}
 
 		visible.set(false, undefined);
@@ -1596,15 +2024,18 @@ suite('Sessions - ChatCompositeBar', () => {
 		resizeObserver.fire(32);
 		resizeObserver.fire(0);
 
-		assert.deepStrictEqual({
-			height: bar.height,
-			observedHeights,
-			observedBox: resizeObserver.observedBox,
-		}, {
-			height: 0,
-			observedHeights: [32, 0],
-			observedBox: 'border-box',
-		});
+		assert.deepStrictEqual(
+			{
+				height: bar.height,
+				observedHeights,
+				observedBox: resizeObserver.observedBox
+			},
+			{
+				height: 0,
+				observedHeights: [32, 0],
+				observedBox: 'border-box'
+			}
+		);
 	});
 
 	test('applies the active state when chat membership rebuilds tabs', () => {
@@ -1614,21 +2045,20 @@ suite('Sessions - ChatCompositeBar', () => {
 		chats.set([...chats.get(), tertiaryChat], undefined);
 		const tabs = Array.from(bar.element.querySelectorAll<HTMLElement>('.chat-composite-bar-tab'));
 
-		assert.deepStrictEqual({
-			chatResources: tabs.map(tab => tab.dataset.chatResource),
-			activeTab: bar.element.querySelector<HTMLElement>('.chat-composite-bar-tab.active')?.dataset.chatResource,
-			ariaSelected: tabs.map(tab => tab.getAttribute('aria-selected')),
-			actionSpacingMarkers: tabs.map(tab => tab.classList.contains('has-chat-tab-actions')),
-		}, {
-			chatResources: [
-				'test-chat://main',
-				'test-chat://secondary',
-				'test-chat://tertiary',
-			],
-			activeTab: activeChatResource.get(),
-			ariaSelected: ['true', 'false', 'false'],
-			actionSpacingMarkers: [false, true, true],
-		});
+		assert.deepStrictEqual(
+			{
+				chatResources: tabs.map(tab => tab.dataset.chatResource),
+				activeTab: bar.element.querySelector<HTMLElement>('.chat-composite-bar-tab.active')?.dataset.chatResource,
+				ariaSelected: tabs.map(tab => tab.getAttribute('aria-selected')),
+				actionSpacingMarkers: tabs.map(tab => tab.classList.contains('has-chat-tab-actions'))
+			},
+			{
+				chatResources: ['test-chat://main', 'test-chat://secondary', 'test-chat://tertiary'],
+				activeTab: activeChatResource.get(),
+				ariaSelected: ['true', 'false', 'false'],
+				actionSpacingMarkers: [false, true, true]
+			}
+		);
 	});
 
 	test('middle-click closes the targeted inactive non-main chat', () => {
@@ -1639,23 +2069,27 @@ suite('Sessions - ChatCompositeBar', () => {
 
 		const dispatchResult = tabs[1].dispatchEvent(event);
 
-		assert.deepStrictEqual({
-			commandCalls: commandService.calls,
-			openedChats: sessionsService.openedChats,
-			defaultPrevented: event.defaultPrevented,
-			dispatchResult,
-			bubbled,
-		}, {
-			commandCalls: [{
-				commandId: CLOSE_CHAT_COMMAND_ID,
-				args: [session, session.visibleChatTabs.get()[1], testPaneContext],
-			}],
-			openedChats: [],
-			defaultPrevented: true,
-			dispatchResult: false,
-			bubbled: 0,
-		});
-
+		assert.deepStrictEqual(
+			{
+				commandCalls: commandService.calls,
+				openedChats: sessionsService.openedChats,
+				defaultPrevented: event.defaultPrevented,
+				dispatchResult,
+				bubbled
+			},
+			{
+				commandCalls: [
+					{
+						commandId: CLOSE_CHAT_COMMAND_ID,
+						args: [session, session.visibleChatTabs.get()[1], testPaneContext]
+					}
+				],
+				openedChats: [],
+				defaultPrevented: true,
+				dispatchResult: false,
+				bubbled: 0
+			}
+		);
 	});
 
 	test('close action targets its rendered chat tab', () => {
@@ -1665,10 +2099,12 @@ suite('Sessions - ChatCompositeBar', () => {
 
 		closeAction.click();
 
-		assert.deepStrictEqual(commandService.calls, [{
-			commandId: CLOSE_CHAT_COMMAND_ID,
-			args: [session, session.visibleChatTabs.get()[1], testPaneContext],
-		}]);
+		assert.deepStrictEqual(commandService.calls, [
+			{
+				commandId: CLOSE_CHAT_COMMAND_ID,
+				args: [session, session.visibleChatTabs.get()[1], testPaneContext]
+			}
+		]);
 	});
 
 	test('middle-click closes the main chat session and other auxiliary clicks are ignored', () => {
@@ -1681,19 +2117,22 @@ suite('Sessions - ChatCompositeBar', () => {
 		tabs[0].dispatchEvent(mainMiddleClick);
 		tabs[1].dispatchEvent(secondaryRightClick);
 
-		assert.deepStrictEqual({
-			commandCalls: commandService.calls,
-			closedSessions: sessionsService.closedSessions,
-			mainDefaultPrevented: mainMiddleClick.defaultPrevented,
-			secondaryDefaultPrevented: secondaryRightClick.defaultPrevented,
-			bubbled,
-		}, {
-			commandCalls: [],
-			closedSessions: ['session'],
-			mainDefaultPrevented: true,
-			secondaryDefaultPrevented: false,
-			bubbled: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				commandCalls: commandService.calls,
+				closedSessions: sessionsService.closedSessions,
+				mainDefaultPrevented: mainMiddleClick.defaultPrevented,
+				secondaryDefaultPrevented: secondaryRightClick.defaultPrevented,
+				bubbled
+			},
+			{
+				commandCalls: [],
+				closedSessions: ['session'],
+				mainDefaultPrevented: true,
+				secondaryDefaultPrevented: false,
+				bubbled: 1
+			}
+		);
 	});
 
 	test('prevents native middle-button behavior on the scrollable tab container', () => {
@@ -1707,15 +2146,18 @@ suite('Sessions - ChatCompositeBar', () => {
 		tabsContainer.dispatchEvent(leftMouseDown);
 		tabsContainer.dispatchEvent(middleMouseUp);
 
-		assert.deepStrictEqual({
-			middleMouseDown: middleMouseDown.defaultPrevented,
-			leftMouseDown: leftMouseDown.defaultPrevented,
-			middleMouseUp: middleMouseUp.defaultPrevented,
-		}, {
-			middleMouseDown: true,
-			leftMouseDown: false,
-			middleMouseUp: isLinux,
-		});
+		assert.deepStrictEqual(
+			{
+				middleMouseDown: middleMouseDown.defaultPrevented,
+				leftMouseDown: leftMouseDown.defaultPrevented,
+				middleMouseUp: middleMouseUp.defaultPrevented
+			},
+			{
+				middleMouseDown: true,
+				leftMouseDown: false,
+				middleMouseUp: isLinux
+			}
+		);
 	});
 
 	test('middle-click in the rename input does not close the chat', () => {
@@ -1730,17 +2172,20 @@ suite('Sessions - ChatCompositeBar', () => {
 		input.dispatchEvent(mouseUpEvent);
 		input.dispatchEvent(auxClickEvent);
 
-		assert.deepStrictEqual({
-			commandCalls: commandService.calls,
-			mouseDownDefaultPrevented: mouseDownEvent.defaultPrevented,
-			mouseUpDefaultPrevented: mouseUpEvent.defaultPrevented,
-			auxClickDefaultPrevented: auxClickEvent.defaultPrevented,
-		}, {
-			commandCalls: [],
-			mouseDownDefaultPrevented: false,
-			mouseUpDefaultPrevented: false,
-			auxClickDefaultPrevented: false,
-		});
+		assert.deepStrictEqual(
+			{
+				commandCalls: commandService.calls,
+				mouseDownDefaultPrevented: mouseDownEvent.defaultPrevented,
+				mouseUpDefaultPrevented: mouseUpEvent.defaultPrevented,
+				auxClickDefaultPrevented: auxClickEvent.defaultPrevented
+			},
+			{
+				commandCalls: [],
+				mouseDownDefaultPrevented: false,
+				mouseUpDefaultPrevented: false,
+				auxClickDefaultPrevented: false
+			}
+		);
 	});
 
 	test('rename input commits on Enter and on blur, and Escape cancels', () => {
@@ -1751,7 +2196,8 @@ suite('Sessions - ChatCompositeBar', () => {
 			input.value = title;
 			end(input);
 		};
-		const pressKey = (input: HTMLInputElement, key: string, keyCode: number) => input.dispatchEvent(new KeyboardEvent(EventType.KEY_DOWN, { key, code: key, keyCode, bubbles: true, cancelable: true }));
+		const pressKey = (input: HTMLInputElement, key: string, keyCode: number) =>
+			input.dispatchEvent(new KeyboardEvent(EventType.KEY_DOWN, { key, code: key, keyCode, bubbles: true, cancelable: true }));
 
 		rename('Committed on Enter', input => pressKey(input, 'Enter', 13));
 		rename('Committed on blur', input => input.dispatchEvent(new FocusEvent(EventType.BLUR)));
@@ -1772,10 +2218,23 @@ suite('Sessions - ChatCompositeBar', () => {
 		const openedBefore = sessionsService.openedChats.length;
 
 		for (const code of ['KeyV', 'KeyC', 'KeyX', 'KeyA', 'KeyZ']) {
-			input.dispatchEvent(new KeyboardEvent(EventType.KEY_DOWN, { code, key: code.slice(-1).toLowerCase(), ctrlKey: true, metaKey: true, bubbles: true, cancelable: true }));
+			input.dispatchEvent(
+				new KeyboardEvent(EventType.KEY_DOWN, {
+					code,
+					key: code.slice(-1).toLowerCase(),
+					ctrlKey: true,
+					metaKey: true,
+					bubbles: true,
+					cancelable: true
+				})
+			);
 		}
 		const typingDefaultPrevented: boolean[] = [];
-		for (const [code, key, keyCode] of [['Space', ' ', 32], ['ArrowLeft', 'ArrowLeft', 37], ['Home', 'Home', 36]] as const) {
+		for (const [code, key, keyCode] of [
+			['Space', ' ', 32],
+			['ArrowLeft', 'ArrowLeft', 37],
+			['Home', 'Home', 36]
+		] as const) {
 			const keyDown = new KeyboardEvent(EventType.KEY_DOWN, { code, key, keyCode, bubbles: true, cancelable: true });
 			const keyUp = new KeyboardEvent(EventType.KEY_UP, { code, key, keyCode, bubbles: true, cancelable: true });
 			input.dispatchEvent(keyDown);
@@ -1783,17 +2242,20 @@ suite('Sessions - ChatCompositeBar', () => {
 			typingDefaultPrevented.push(keyDown.defaultPrevented || keyUp.defaultPrevented);
 		}
 
-		assert.deepStrictEqual({
-			bubbled,
-			typingDefaultPrevented,
-			openedChatsDuringRename: sessionsService.openedChats.length - openedBefore,
-			stillEditing: tabs[1].querySelector('.chat-composite-bar-tab-input input') === input,
-		}, {
-			bubbled: ['KeyV', 'KeyC', 'KeyX', 'KeyA', 'KeyZ', 'Space', 'ArrowLeft', 'Home'],
-			typingDefaultPrevented: [false, false, false],
-			openedChatsDuringRename: 0,
-			stillEditing: true,
-		});
+		assert.deepStrictEqual(
+			{
+				bubbled,
+				typingDefaultPrevented,
+				openedChatsDuringRename: sessionsService.openedChats.length - openedBefore,
+				stillEditing: tabs[1].querySelector('.chat-composite-bar-tab-input input') === input
+			},
+			{
+				bubbled: ['KeyV', 'KeyC', 'KeyX', 'KeyA', 'KeyZ', 'Space', 'ArrowLeft', 'Home'],
+				typingDefaultPrevented: [false, false, false],
+				openedChatsDuringRename: 0,
+				stillEditing: true
+			}
+		);
 	});
 
 	// Regression: a chat-tab drag must carry its group-move payload on the
@@ -1811,21 +2273,24 @@ suite('Sessions - ChatCompositeBar', () => {
 		tabs[1].dispatchEvent(dragStart);
 
 		const secondaryChat = session.visibleChatTabs.get()[1];
-		assert.deepStrictEqual({
-			isChatDrag: isSessionChatDrag(dragStart),
-			isSameSessionDrag: isSessionChatDrag(dragStart, session.sessionId),
-			isOtherSessionDrag: isSessionChatDrag(dragStart, 'other-session'),
-			payload: getSessionChatDragData(dragStart),
-			// Like an editor tab's new-window drag, only `vnd.code` types: other apps such as Finder
-			// reject the drop (no text clipping is created), so dropping it there opens a chat window.
-			externalTypes: [...dataTransfer.types].filter(type => !type.startsWith('application/vnd.code.')),
-		}, {
-			isChatDrag: true,
-			isSameSessionDrag: true,
-			isOtherSessionDrag: false,
-			payload: { sessionId: session.sessionId, resource: secondaryChat.resource.toString() },
-			externalTypes: [],
-		});
+		assert.deepStrictEqual(
+			{
+				isChatDrag: isSessionChatDrag(dragStart),
+				isSameSessionDrag: isSessionChatDrag(dragStart, session.sessionId),
+				isOtherSessionDrag: isSessionChatDrag(dragStart, 'other-session'),
+				payload: getSessionChatDragData(dragStart),
+				// Like an editor tab's new-window drag, only `vnd.code` types: other apps such as Finder
+				// reject the drop (no text clipping is created), so dropping it there opens a chat window.
+				externalTypes: [...dataTransfer.types].filter(type => !type.startsWith('application/vnd.code.'))
+			},
+			{
+				isChatDrag: true,
+				isSameSessionDrag: true,
+				isOtherSessionDrag: false,
+				payload: { sessionId: session.sessionId, resource: secondaryChat.resource.toString() },
+				externalTypes: []
+			}
+		);
 	});
 
 	test('chat-reference drags resolve their backend through the session-scoped runtime', () => {
@@ -1833,10 +2298,10 @@ suite('Sessions - ChatCompositeBar', () => {
 		const runtime = upcastPartial<IAgentHostSessionsProvider>({
 			id: LOCAL_AGENT_HOST_PROVIDER_ID,
 			getHarnessPresentation: () => undefined,
-			getBackendChatResource: () => backendChat,
+			getBackendChatResource: () => backendChat
 		});
 		const { tabs, session } = createHarness(disposables, {
-			providerLookup: (_providerId, sessionId) => sessionId === 'session' ? runtime : undefined,
+			providerLookup: (_providerId, sessionId) => (sessionId === 'session' ? runtime : undefined)
 		});
 		const event = new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() });
 		tabs[1].dispatchEvent(event);
@@ -1845,7 +2310,7 @@ suite('Sessions - ChatCompositeBar', () => {
 		assert.deepStrictEqual(payload, {
 			chatResource: backendChat.toString(),
 			clientResource: session.visibleChatTabs.get()[1].resource.toString(),
-			title: 'Secondary Chat',
+			title: 'Secondary Chat'
 		});
 	});
 
@@ -1857,7 +2322,12 @@ suite('Sessions - ChatCompositeBar', () => {
 		mainWindow.document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
 		const bounds = container.getBoundingClientRect();
-		const results = [[5, 16], [6, 16], [40, 5], [40, 6]].map(([x, y]) => {
+		const results = [
+			[5, 16],
+			[6, 16],
+			[40, 5],
+			[40, 6]
+		].map(([x, y]) => {
 			const tab = tabs[0];
 			tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, clientX: bounds.left + x, clientY: bounds.top + y }));
 			const event = new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() });
@@ -1871,33 +2341,39 @@ suite('Sessions - ChatCompositeBar', () => {
 		const peerDrag = new DragEvent('dragstart', { bubbles: true, cancelable: true, dataTransfer: new DataTransfer() });
 		peer.dispatchEvent(peerDrag);
 		peer.dispatchEvent(new DragEvent('dragend', { bubbles: true }));
-		assert.deepStrictEqual({ results, peerBlocked: peerDrag.defaultPrevented }, {
-			results: [true, false, true, false].map(blocked => ({ blocked, hasPayload: !blocked })),
-			peerBlocked: false,
-		});
+		assert.deepStrictEqual(
+			{ results, peerBlocked: peerDrag.defaultPrevented },
+			{
+				results: [true, false, true, false].map(blocked => ({ blocked, hasPayload: !blocked })),
+				peerBlocked: false
+			}
+		);
 	});
 
 	for (const standaloneChat of [false, true]) {
 		test(`shows parent context only for an independently positioned child tab (standalone: ${standaloneChat})`, () => {
 			const { bar, activeChatResource, chats, tabs } = createHarness(disposables, { standaloneChat });
 			activeChatResource.set(chats.get()[1].resource.toString(), undefined);
-			assert.deepStrictEqual({
-				hasRightLabel: bar.element.querySelector('.session-chat-tabs-parent') !== null,
-				hasBreadcrumbs: bar.element.querySelector('.session-header-breadcrumbs') !== null,
-				tabs: tabs.map(tab => ({
-					title: tab.querySelector('.label-name')?.textContent,
-					description: tab.querySelector('.label-description')?.textContent ?? '',
-					hasSeparator: tab.classList.contains('has-description'),
-					nameFirst: tab.querySelector('.monaco-icon-label-container')?.firstElementChild?.classList.contains('monaco-icon-name-container'),
-				})),
-			}, {
-				hasRightLabel: false,
-				hasBreadcrumbs: false,
-				tabs: [
-					{ title: 'Main Chat', description: '', hasSeparator: false, nameFirst: true },
-					{ title: 'Secondary Chat', description: standaloneChat ? 'Parent Session' : '', hasSeparator: standaloneChat, nameFirst: true },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					hasRightLabel: bar.element.querySelector('.session-chat-tabs-parent') !== null,
+					hasBreadcrumbs: bar.element.querySelector('.session-header-breadcrumbs') !== null,
+					tabs: tabs.map(tab => ({
+						title: tab.querySelector('.label-name')?.textContent,
+						description: tab.querySelector('.label-description')?.textContent ?? '',
+						hasSeparator: tab.classList.contains('has-description'),
+						nameFirst: tab.querySelector('.monaco-icon-label-container')?.firstElementChild?.classList.contains('monaco-icon-name-container')
+					}))
+				},
+				{
+					hasRightLabel: false,
+					hasBreadcrumbs: false,
+					tabs: [
+						{ title: 'Main Chat', description: '', hasSeparator: false, nameFirst: true },
+						{ title: 'Secondary Chat', description: standaloneChat ? 'Parent Session' : '', hasSeparator: standaloneChat, nameFirst: true }
+					]
+				}
+			);
 		});
 	}
 
@@ -1906,40 +2382,58 @@ suite('Sessions - ChatCompositeBar', () => {
 		mainWindow.document.body.appendChild(container);
 		disposables.add(toDisposable(() => container.remove()));
 		const description = tabs[1].querySelector<HTMLElement>('.label-description')!;
-		assert.deepStrictEqual({
-			separator: mainWindow.getComputedStyle(description, '::before').content,
-			parent: description.textContent,
-			ariaLabel: tabs[1].getAttribute('aria-label'),
-			mainHasDescription: tabs[0].classList.contains('has-description'),
-		}, {
-			separator: '"\u00b7"',
-			parent: 'Parent Session',
-			ariaLabel: 'Parent Session / Secondary Chat, State: Completed',
-			mainHasDescription: false,
-		});
+		assert.deepStrictEqual(
+			{
+				separator: mainWindow.getComputedStyle(description, '::before').content,
+				parent: description.textContent,
+				ariaLabel: tabs[1].getAttribute('aria-label'),
+				mainHasDescription: tabs[0].classList.contains('has-description')
+			},
+			{
+				separator: '"\u00b7"',
+				parent: 'Parent Session',
+				ariaLabel: 'Parent Session / Secondary Chat, State: Completed',
+				mainHasDescription: false
+			}
+		);
 	});
 
 	test('tab descriptions track nested chat ancestors and parent renames', () => {
 		const { bar, session: original, chats, activeChatResource, visible, showSessionActions } = createHarness(disposables);
 		const parentTitle = observableValue('parentTitle', 'Parent Chat');
 		const parent = { ...chats.get()[1], title: parentTitle };
-		const child = { ...parent, resource: URI.parse('test-chat://nested'), title: constObservable('Nested Chat'), origin: { kind: ChatOriginKind.SideChat, parentChat: parent.resource } };
+		const child = {
+			...parent,
+			resource: URI.parse('test-chat://nested'),
+			title: constObservable('Nested Chat'),
+			origin: { kind: ChatOriginKind.SideChat, parentChat: parent.resource }
+		};
 		const sessionTitle = observableValue('sessionTitle', 'Parent Session');
 		const session = { ...original, title: sessionTitle, chats: constObservable([chats.get()[0], parent, child]) };
 		bar.setGroup({
-			session, isDetached: true, closePane: () => { }, chats: session.chats, activeChatResource, mainChatResource: constObservable(chats.get()[0].resource.toString()),
-			visible, showSessionActions, openChat: () => { },
+			session,
+			isDetached: true,
+			closePane: () => {},
+			chats: session.chats,
+			activeChatResource,
+			mainChatResource: constObservable(chats.get()[0].resource.toString()),
+			visible,
+			showSessionActions,
+			openChat: () => {}
 		});
 		const nestedTab = bar.element.querySelector<HTMLElement>('[data-chat-resource="test-chat://nested"]')!;
 		const description = () => nestedTab.querySelector('.label-description')?.textContent;
 		const before = description();
 		sessionTitle.set('Renamed Session', undefined);
 		parentTitle.set('Renamed Parent', undefined);
-		assert.deepStrictEqual({ before, after: description(), ariaLabel: nestedTab.getAttribute('aria-label') }, {
-			before: 'Parent Session / Parent Chat',
-			after: 'Renamed Session / Renamed Parent',
-			ariaLabel: 'Renamed Session / Renamed Parent / Nested Chat, State: Completed',
-		});
+		assert.deepStrictEqual(
+			{ before, after: description(), ariaLabel: nestedTab.getAttribute('aria-label') },
+			{
+				before: 'Parent Session / Parent Chat',
+				after: 'Renamed Session / Renamed Parent',
+				ariaLabel: 'Renamed Session / Renamed Parent / Nested Chat, State: Completed'
+			}
+		);
 	});
 
 	test('chat tabs use a drag cursor without a drag-handle icon', () => {
@@ -1949,10 +2443,13 @@ suite('Sessions - ChatCompositeBar', () => {
 		const tab = bar.element.querySelector<HTMLElement>('.chat-composite-bar-tab')!;
 		const row = bar.element.querySelector<HTMLElement>('.chat-composite-bar-tabs-row')!;
 		row.classList.add('hovered');
-		assert.deepStrictEqual({
-			hasDragHandle: bar.element.querySelector('.session-chat-tab-drag-handle') !== null,
-			cursor: mainWindow.getComputedStyle(tab).cursor,
-			draggable: tab.draggable,
-		}, { hasDragHandle: false, cursor: 'grab', draggable: true });
+		assert.deepStrictEqual(
+			{
+				hasDragHandle: bar.element.querySelector('.session-chat-tab-drag-handle') !== null,
+				cursor: mainWindow.getComputedStyle(tab).cursor,
+				draggable: tab.draggable
+			},
+			{ hasDragHandle: false, cursor: 'grab', draggable: true }
+		);
 	});
 });

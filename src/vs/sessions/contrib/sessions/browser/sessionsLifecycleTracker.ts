@@ -13,7 +13,13 @@ import { AgentsWindowUsage } from '../../../../workbench/contrib/chat/common/age
 import { getGitHubPullRequestRefs, IGitHubPullRequestRef, ISession, SessionArtifactKind } from '../../../../workbench/services/sessions/common/session.js';
 import { getPullRequestStatusFromIcon, PullRequestStatus } from '../../../../workbench/contrib/sessions/common/github/types.js';
 import { linkKey } from '../../../../workbench/contrib/sessions/common/sessionLinks.js';
-import { classifySessionWorkspaceTopology, getSessionsTelemetryProviderId, getSessionWorkspaceKind, hashSessionIdForTelemetry, SessionWorkspaceKind } from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
+import {
+	classifySessionWorkspaceTopology,
+	getSessionsTelemetryProviderId,
+	getSessionWorkspaceKind,
+	hashSessionIdForTelemetry,
+	SessionWorkspaceKind
+} from '../../../../workbench/contrib/sessions/common/sessionsTelemetry.js';
 
 function getResolvedPullRequestStatus(pullRequest: IGitHubPullRequestRef): PullRequestStatus | undefined {
 	const state = pullRequest.liveState ?? pullRequest.state;
@@ -79,11 +85,27 @@ export interface IUserRequestCounters {
 
 /** Keys of {@link IStoredSessionStats} that hold simple incrementable counters. */
 export type SessionLifecycleCounterKey =
-	| 'feedbackAdded' | 'feedbackConverted' | 'feedbackReplyAdded' | 'feedbackSubmitted'
-	| 'createPullRequest' | 'createDraftPullRequest' | 'mergePullRequest' | 'checkoutPullRequest'
-	| 'initializeRepository' | 'commit' | 'commitAndSync' | 'syncChanges' | 'mergeChanges'
-	| 'sessionRestored' | 'stickinessToggled' | 'maximizeToggled'
-	| 'chatDeleted' | 'chatRenamed' | 'sessionRenamed' | 'fixCIChecks' | 'taskRun';
+	| 'feedbackAdded'
+	| 'feedbackConverted'
+	| 'feedbackReplyAdded'
+	| 'feedbackSubmitted'
+	| 'createPullRequest'
+	| 'createDraftPullRequest'
+	| 'mergePullRequest'
+	| 'checkoutPullRequest'
+	| 'initializeRepository'
+	| 'commit'
+	| 'commitAndSync'
+	| 'syncChanges'
+	| 'mergeChanges'
+	| 'sessionRestored'
+	| 'stickinessToggled'
+	| 'maximizeToggled'
+	| 'chatDeleted'
+	| 'chatRenamed'
+	| 'sessionRenamed'
+	| 'fixCIChecks'
+	| 'taskRun';
 
 /**
  * Persisted shape of a single tracked session. Stored as a JSON value in the
@@ -268,14 +290,13 @@ export interface ISessionLifecycleSummary {
  * entire lifetime.
  */
 export class SessionsLifecycleTracker extends Disposable {
-
 	private readonly _appLaunchCount: number;
 	private readonly _stats: Map<string, IStoredSessionStats>;
 	private readonly _usage: AgentsWindowUsage;
 
 	constructor(
 		private readonly _storageService: IStorageService,
-		appLaunchCount: number,
+		appLaunchCount: number
 	) {
 		super();
 
@@ -468,7 +489,7 @@ export class SessionsLifecycleTracker extends Disposable {
 		}
 		try {
 			const parsed = JSON.parse(raw);
-			return (parsed && typeof parsed === 'object') ? parsed as Record<string, number> : {};
+			return parsed && typeof parsed === 'object' ? (parsed as Record<string, number>) : {};
 		} catch {
 			return {};
 		}
@@ -745,11 +766,17 @@ function createEntry(session: ISession, appLaunchCount: number): IStoredSessionS
 		issueArtifactCount: 0,
 		otherArtifactCount: 0,
 		artifactCount: 0,
-		referenceCount: 0,
+		referenceCount: 0
 	};
 }
 
-function buildSummary(sessionId: string, entry: IStoredSessionStats, reason: SessionDoneReason, appLaunchCount: number, requestCounters: IUserRequestCounters): ISessionLifecycleSummary {
+function buildSummary(
+	sessionId: string,
+	entry: IStoredSessionStats,
+	reason: SessionDoneReason,
+	appLaunchCount: number,
+	requestCounters: IUserRequestCounters
+): ISessionLifecycleSummary {
 	const now = Date.now();
 	return {
 		agentSessionId: hashSessionIdForTelemetry(sessionId),
@@ -771,7 +798,7 @@ function buildSummary(sessionId: string, entry: IStoredSessionStats, reason: Ses
 		hasWorktreeCreatedTask: entry.hasWorktreeCreatedTask,
 		configuredTasksCount: entry.configuredTasksCount,
 		timeSinceFirstObservedMs: now - entry.firstObservedAt,
-		timeSinceFirstRequestMs: entry.firstRequestSentAt > 0 ? (now - entry.firstRequestSentAt) : -1,
+		timeSinceFirstRequestMs: entry.firstRequestSentAt > 0 ? now - entry.firstRequestSentAt : -1,
 		appLaunchesSinceFirstObserved: appLaunchCount - entry.appLaunchCountAtFirstObserved,
 		requestsSent: entry.requestsSent,
 		chatCount: entry.chatCount,
@@ -813,6 +840,6 @@ function buildSummary(sessionId: string, entry: IStoredSessionStats, reason: Ses
 		referenceCount: entry.referenceCount ?? 0,
 		userSessionsTotal: requestCounters.userSessionsTotal,
 		userSessionsInWorkspace: requestCounters.userSessionsInWorkspace,
-		userSessionsForProvider: requestCounters.userSessionsForProvider,
+		userSessionsForProvider: requestCounters.userSessionsForProvider
 	};
 }

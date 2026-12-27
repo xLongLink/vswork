@@ -12,7 +12,6 @@ import { Promises } from '../../../../base/common/async.js';
 import { computeStats } from './watcherStats.js';
 
 export class UniversalWatcher extends Disposable implements IUniversalWatcher {
-
 	private readonly recursiveWatcher = this._register(new ParcelWatcher());
 	private readonly nonRecursiveWatcher = this._register(new NodeJSWatcher(this.recursiveWatcher));
 
@@ -28,11 +27,13 @@ export class UniversalWatcher extends Disposable implements IUniversalWatcher {
 	constructor() {
 		super();
 
-		this._register(this.recursiveWatcher.onDidError(e => {
-			if (e.request) {
-				this.failedRecursiveRequests++;
-			}
-		}));
+		this._register(
+			this.recursiveWatcher.onDidError(e => {
+				if (e.request) {
+					this.failedRecursiveRequests++;
+				}
+			})
+		);
 	}
 
 	async watch(requests: IUniversalWatchRequest[]): Promise<void> {
@@ -64,23 +65,19 @@ export class UniversalWatcher extends Disposable implements IUniversalWatcher {
 	}
 
 	async setVerboseLogging(enabled: boolean): Promise<void> {
-
 		// Log stats
 		if (enabled && this.requests.length > 0) {
-			this._onDidLogMessage.fire({ type: 'trace', message: computeStats(this.requests, this.failedRecursiveRequests, this.recursiveWatcher, this.nonRecursiveWatcher) });
+			this._onDidLogMessage.fire({
+				type: 'trace',
+				message: computeStats(this.requests, this.failedRecursiveRequests, this.recursiveWatcher, this.nonRecursiveWatcher)
+			});
 		}
 
 		// Forward to watchers
-		await Promises.settled([
-			this.recursiveWatcher.setVerboseLogging(enabled),
-			this.nonRecursiveWatcher.setVerboseLogging(enabled)
-		]);
+		await Promises.settled([this.recursiveWatcher.setVerboseLogging(enabled), this.nonRecursiveWatcher.setVerboseLogging(enabled)]);
 	}
 
 	async stop(): Promise<void> {
-		await Promises.settled([
-			this.recursiveWatcher.stop(),
-			this.nonRecursiveWatcher.stop()
-		]);
+		await Promises.settled([this.recursiveWatcher.stop(), this.nonRecursiveWatcher.stop()]);
 	}
 }

@@ -15,15 +15,26 @@ import { GitHubService } from '../../common/githubService.js';
 import { RequestFetch } from '../../common/types.js';
 import { getGitHubClientInternals } from './githubClientTestUtils.js';
 
-
 suite('GitHub bootstrap clients', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const apiBaseUri = 'https://api.github.com';
 	const cancellationToken = () => CancellationToken.None;
-	const create = (fetch: RequestFetch) => store.add(new GitHubService({
-		fetch,
-		credentialProvider: { onDidChange: Event.None, getToken: () => { throw new Error('Bootstrap must not look up an accepted credential'); } },
-	}, new NullLogService(), NullTelemetryService));
+	const create = (fetch: RequestFetch) =>
+		store.add(
+			new GitHubService(
+				{
+					fetch,
+					credentialProvider: {
+						onDidChange: Event.None,
+						getToken: () => {
+							throw new Error('Bootstrap must not look up an accepted credential');
+						}
+					}
+				},
+				new NullLogService(),
+				NullTelemetryService
+			)
+		);
 
 	test('uses the explicit credential without account selection or an identity request', async () => {
 		const requests: { path: string; token: string | null; credentials: RequestCredentials | undefined }[] = [];
@@ -33,10 +44,13 @@ suite('GitHub bootstrap clients', () => {
 		});
 		const client = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'pending-token' })).object;
 		const result = await client.get('/copilot_internal/user', cancellationToken());
-		assert.deepStrictEqual({ requests, data: result.data }, {
-			requests: [{ path: '/copilot_internal/user', token: 'Bearer pending-token', credentials: 'omit' }],
-			data: { access_type_sku: 'test' },
-		});
+		assert.deepStrictEqual(
+			{ requests, data: result.data },
+			{
+				requests: [{ path: '/copilot_internal/user', token: 'Bearer pending-token', credentials: 'omit' }],
+				data: { access_type_sku: 'test' }
+			}
+		);
 	});
 
 	test('different credentials cannot share private responses or validators', async () => {
@@ -46,89 +60,140 @@ suite('GitHub bootstrap clients', () => {
 			const token = headers.get('Authorization');
 			const etag = headers.get('If-None-Match');
 			requests.push({ token, etag });
-			return etag ? new Response(null, { status: 304 })
+			return etag
+				? new Response(null, { status: 304 })
 				: Response.json({ token }, { headers: { ETag: token === 'Bearer first' ? '"first"' : '"second"' } });
 		});
 		const first = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'first', accountId: '101' })).object;
 		const second = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'second', accountId: '101' })).object;
-		const responses = await Promise.all([first.get('/copilot_internal/user', cancellationToken()), second.get('/copilot_internal/user', cancellationToken())]);
+		const responses = await Promise.all([
+			first.get('/copilot_internal/user', cancellationToken()),
+			second.get('/copilot_internal/user', cancellationToken())
+		]);
 		const revalidated = await first.get('/copilot_internal/user', cancellationToken());
-		assert.deepStrictEqual({
-			requests, data: responses.map(response => response.data), revalidated: revalidated.data,
-		}, {
-			requests: [{ token: 'Bearer first', etag: null }, { token: 'Bearer second', etag: null }, { token: 'Bearer first', etag: '"first"' }],
-			data: [{ token: 'Bearer first' }, { token: 'Bearer second' }], revalidated: { token: 'Bearer first' },
-		});
+		assert.deepStrictEqual(
+			{
+				requests,
+				data: responses.map(response => response.data),
+				revalidated: revalidated.data
+			},
+			{
+				requests: [
+					{ token: 'Bearer first', etag: null },
+					{ token: 'Bearer second', etag: null },
+					{ token: 'Bearer first', etag: '"first"' }
+				],
+				data: [{ token: 'Bearer first' }, { token: 'Bearer second' }],
+				revalidated: { token: 'Bearer first' }
+			}
+		);
 	});
 
 	for (const accountId of [undefined, '101']) {
-		test(`a generic 403 does not throttle ${accountId ? 'known' : 'unknown'} bootstrap credentials`, () => runWithFakedTimers({}, async () => {
+		test(`a generic 403 does not throttle ${accountId ? 'known' : 'unknown'} bootstrap credentials`, () =>
+			runWithFakedTimers({}, async () => {
+				const requests: string[] = [];
+				const blockedUntil: number[] = [];
+				const service = create(async input => {
+					const path = new URL(String(input)).pathname;
+					requests.push(path);
+					return path === '/denied'
+						? Response.json({ message: 'Rate Limit Exceeded' }, { status: 403, headers: { 'x-ratelimit-remaining': '4999' } })
+						: Response.json({ ok: true });
+				});
+				const first = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'first', accountId }));
+				await assert.rejects(first.object.get('/denied', cancellationToken()), { kind: 'authorization', statusCode: 403 });
+				await first.object.get('/after', cancellationToken(), { deadline: Date.now() + 100, onBlockedUntil: time => blockedUntil.push(time) });
+				first.dispose();
+				const second = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'second', accountId })).object;
+				await second.get('/replacement', cancellationToken(), { deadline: Date.now() + 100, onBlockedUntil: time => blockedUntil.push(time) });
+				assert.deepStrictEqual(
+					{ requests, hasCooldown: blockedUntil.some(time => time > Date.now()) },
+					{
+						requests: ['/denied', '/after', '/replacement'],
+						hasCooldown: false
+					}
+				);
+			}));
+	}
+
+	test('unknown credentials retain a shared origin cooldown across disposal and token changes', () =>
+		runWithFakedTimers({}, async () => {
+			let calls = 0;
+			const service = create(async () => {
+				calls++;
+				return new Response(null, { status: 429, headers: { 'Retry-After': '60' } });
+			});
+			const first = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'first' }));
+			await assert.rejects(first.object.get('/copilot_internal/user', cancellationToken()), { kind: 'rateLimit' });
+			first.dispose();
+			const replacement = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'second' })).object;
+			await assert.rejects(replacement.get('/copilot_internal/user', cancellationToken(), { deadline: Date.now() + 100 }), {
+				kind: 'rateLimit',
+				statusCode: 429
+			});
+			assert.strictEqual(calls, 1);
+		}));
+
+	test('known bootstrap quota feedback also governs repository reads for that account', () =>
+		runWithFakedTimers({}, async () => {
 			const requests: string[] = [];
-			const blockedUntil: number[] = [];
 			const service = create(async input => {
 				const path = new URL(String(input)).pathname;
 				requests.push(path);
-				return path === '/denied'
-					? Response.json({ message: 'Rate Limit Exceeded' }, { status: 403, headers: { 'x-ratelimit-remaining': '4999' } })
-					: Response.json({ ok: true });
+				return path === '/copilot_internal/user' ? new Response(null, { status: 429, headers: { 'Retry-After': '60' } }) : Response.json({ ok: true });
 			});
-			const first = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'first', accountId }));
-			await assert.rejects(first.object.get('/denied', cancellationToken()), { kind: 'authorization', statusCode: 403 });
-			await first.object.get('/after', cancellationToken(), { deadline: Date.now() + 100, onBlockedUntil: time => blockedUntil.push(time) });
-			first.dispose();
-			const second = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'second', accountId })).object;
-			await second.get('/replacement', cancellationToken(), { deadline: Date.now() + 100, onBlockedUntil: time => blockedUntil.push(time) });
-			assert.deepStrictEqual({ requests, hasCooldown: blockedUntil.some(time => time > Date.now()) }, {
-				requests: ['/denied', '/after', '/replacement'], hasCooldown: false,
-			});
+			const bootstrap = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'copilot', accountId: '101' })).object;
+			await assert.rejects(bootstrap.get('/copilot_internal/user', cancellationToken()), { kind: 'rateLimit' });
+			const repository = store.add(
+				service.acquireClient({
+					authorization: { providerId: 'test', sessionId: 'repository', scopes: ['repo'] },
+					apiBaseUri,
+					graphQlUri: `${apiBaseUri}/graphql`
+				})
+			).object;
+			await assert.rejects(
+				getGitHubClientInternals(repository).transport.rest(
+					{ host: 'api.github.com', accountId: '101' },
+					'repository',
+					{
+						method: 'GET',
+						url: `${apiBaseUri}/repos/owner/repo`,
+						deadline: Date.now() + 100
+					},
+					cancellationToken()
+				),
+				{ kind: 'timeout' }
+			);
+			await getGitHubClientInternals(repository).transport.rest(
+				{ host: 'api.github.com', accountId: '202' },
+				'peer',
+				{
+					method: 'GET',
+					url: `${apiBaseUri}/repos/peer/repo`
+				},
+				cancellationToken()
+			);
+			assert.deepStrictEqual(requests, ['/copilot_internal/user', '/repos/peer/repo']);
 		}));
-	}
 
-	test('unknown credentials retain a shared origin cooldown across disposal and token changes', () => runWithFakedTimers({}, async () => {
-		let calls = 0;
-		const service = create(async () => { calls++; return new Response(null, { status: 429, headers: { 'Retry-After': '60' } }); });
-		const first = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'first' }));
-		await assert.rejects(first.object.get('/copilot_internal/user', cancellationToken()), { kind: 'rateLimit' });
-		first.dispose();
-		const replacement = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'second' })).object;
-		await assert.rejects(replacement.get('/copilot_internal/user', cancellationToken(), { deadline: Date.now() + 100 }), { kind: 'rateLimit', statusCode: 429 });
-		assert.strictEqual(calls, 1);
-	}));
-
-	test('known bootstrap quota feedback also governs repository reads for that account', () => runWithFakedTimers({}, async () => {
-		const requests: string[] = [];
-		const service = create(async input => {
-			const path = new URL(String(input)).pathname;
-			requests.push(path);
-			return path === '/copilot_internal/user'
-				? new Response(null, { status: 429, headers: { 'Retry-After': '60' } })
-				: Response.json({ ok: true });
-		});
-		const bootstrap = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'copilot', accountId: '101' })).object;
-		await assert.rejects(bootstrap.get('/copilot_internal/user', cancellationToken()), { kind: 'rateLimit' });
-		const repository = store.add(service.acquireClient({
-			authorization: { providerId: 'test', sessionId: 'repository', scopes: ['repo'] },
-			apiBaseUri, graphQlUri: `${apiBaseUri}/graphql`,
-		})).object;
-		await assert.rejects(getGitHubClientInternals(repository).transport.rest({ host: 'api.github.com', accountId: '101' }, 'repository', {
-			method: 'GET', url: `${apiBaseUri}/repos/owner/repo`, deadline: Date.now() + 100,
-		}, cancellationToken()), { kind: 'timeout' });
-		await getGitHubClientInternals(repository).transport.rest({ host: 'api.github.com', accountId: '202' }, 'peer', {
-			method: 'GET', url: `${apiBaseUri}/repos/peer/repo`,
-		}, cancellationToken());
-		assert.deepStrictEqual(requests, ['/copilot_internal/user', '/repos/peer/repo']);
-	}));
-
-	test('learning account provenance cannot bypass an unresolved bootstrap cooldown', () => runWithFakedTimers({}, async () => {
-		let calls = 0;
-		const service = create(async () => { calls++; return new Response(null, { status: 429, headers: { 'Retry-After': '60' } }); });
-		const unknown = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'token' }));
-		await assert.rejects(unknown.object.get('/copilot_internal/user', cancellationToken()), { kind: 'rateLimit' });
-		unknown.dispose();
-		const known = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'token', accountId: '101' })).object;
-		await assert.rejects(known.get('/copilot_internal/user', cancellationToken(), { deadline: Date.now() + 100 }), { kind: 'rateLimit', statusCode: 429 });
-		assert.strictEqual(calls, 1);
-	}));
+	test('learning account provenance cannot bypass an unresolved bootstrap cooldown', () =>
+		runWithFakedTimers({}, async () => {
+			let calls = 0;
+			const service = create(async () => {
+				calls++;
+				return new Response(null, { status: 429, headers: { 'Retry-After': '60' } });
+			});
+			const unknown = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'token' }));
+			await assert.rejects(unknown.object.get('/copilot_internal/user', cancellationToken()), { kind: 'rateLimit' });
+			unknown.dispose();
+			const known = store.add(service.acquireBootstrapClient({ apiBaseUri, token: 'token', accountId: '101' })).object;
+			await assert.rejects(known.get('/copilot_internal/user', cancellationToken(), { deadline: Date.now() + 100 }), {
+				kind: 'rateLimit',
+				statusCode: 429
+			});
+			assert.strictEqual(calls, 1);
+		}));
 
 	test('the last reference cancels work while a peer reference remains usable', async () => {
 		const started = new DeferredPromise<CancellationToken>();
@@ -177,8 +242,12 @@ suite('GitHub bootstrap clients', () => {
 		const initiallyStarted = requests.length;
 		await gate.complete();
 		await Promise.all(reads);
-		assert.deepStrictEqual({ initiallyStarted, requests: requests.sort() }, {
-			initiallyStarted: 10, requests: paths.map(path => `${apiBaseUri}${path}`).sort(),
-		});
+		assert.deepStrictEqual(
+			{ initiallyStarted, requests: requests.sort() },
+			{
+				initiallyStarted: 10,
+				requests: paths.map(path => `${apiBaseUri}${path}`).sort()
+			}
+		);
 	});
 });

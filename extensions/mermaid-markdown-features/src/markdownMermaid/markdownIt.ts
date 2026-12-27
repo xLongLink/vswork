@@ -55,7 +55,7 @@ export function extendMarkdownItWithMermaid(md: MarkdownIt, config: { languageId
 
 			let nextLine = startLine;
 
-			for (; ;) {
+			for (;;) {
 				nextLine++;
 				if (nextLine >= endLine) {
 					break;
@@ -150,12 +150,7 @@ function renderMermaidBlock(tagName: 'div' | 'pre', attributes: string, source: 
 }
 
 function preProcess(source: string): string {
-	return source
-		.replace(/&/g, '&amp;')
-		.replace(/</g, '&lt;')
-		.replace(/>/g, '&gt;')
-		.replace(/\n+$/, '')
-		.trimStart();
+	return source.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n+$/, '').trimStart();
 }
 
 function escapeRegExp(string: string): string {

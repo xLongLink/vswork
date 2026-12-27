@@ -84,7 +84,7 @@ export const enum TerminateResponseCode {
 	Success = 0,
 	Unknown = 1,
 	AccessDenied = 2,
-	ProcessNotFound = 3,
+	ProcessNotFound = 3
 }
 
 export interface ProcessItem {
@@ -124,12 +124,7 @@ export function sanitizeProcessEnvironment(env: IProcessEnvironment, ...preserve
 		set[key] = true;
 		return set;
 	}, {});
-	const keysToRemove = [
-		/^ELECTRON_.+$/,
-		/^VSCODE_(?!(PORTABLE|SHELL_LOGIN|ENV_REPLACE|ENV_APPEND|ENV_PREPEND)).+$/,
-		/^SNAP(|_.*)$/,
-		/^GDK_PIXBUF_.+$/,
-	];
+	const keysToRemove = [/^ELECTRON_.+$/, /^VSCODE_(?!(PORTABLE|SHELL_LOGIN|ENV_REPLACE|ENV_APPEND|ENV_PREPEND)).+$/, /^SNAP(|_.*)$/, /^GDK_PIXBUF_.+$/];
 	const envKeys = Object.keys(env);
 	envKeys
 		.filter(key => !set[key] && !key.endsWith('_VSCODE_SNAP_ORIG'))
@@ -156,13 +151,7 @@ export function removeDangerousEnvVariables(env: IProcessEnvironment | undefined
 		return;
 	}
 
-	const dangerousEnvVariables = new Set([
-		'DEBUG',
-		'NODE_OPTIONS',
-		'VSCODE_NODE_OPTIONS',
-		'LD_PRELOAD',
-		'DYLD_INSERT_LIBRARIES'
-	]);
+	const dangerousEnvVariables = new Set(['DEBUG', 'NODE_OPTIONS', 'VSCODE_NODE_OPTIONS', 'LD_PRELOAD', 'DYLD_INSERT_LIBRARIES']);
 	for (const key of Object.keys(env)) {
 		if (dangerousEnvVariables.has(key.toUpperCase())) {
 			delete env[key];

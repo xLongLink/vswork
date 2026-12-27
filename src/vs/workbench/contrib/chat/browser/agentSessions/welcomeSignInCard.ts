@@ -31,7 +31,6 @@ export function resetWelcomeSignInCardHidden(storageService: IStorageService): v
  * signing in with GitHub brings. The banner that hosts it decides when it is shown and adds its sign-in button.
  */
 export class WelcomeSignInCard extends Disposable {
-
 	readonly element: HTMLElement;
 
 	/** The selected style. {@link WelcomeSignInStyle.Button} shows no card. */
@@ -42,22 +41,24 @@ export class WelcomeSignInCard extends Disposable {
 
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
-		@IStorageService private readonly storageService: IStorageService,
+		@IStorageService private readonly storageService: IStorageService
 	) {
 		super();
 		this.element = $('.welcome-sign-in-card-content');
-		this.style = observableFromEvent(this,
+		this.style = observableFromEvent(
+			this,
 			Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.WelcomePageSignInStyle)),
-			() => getWelcomeSignInStyle(configurationService),
+			() => getWelcomeSignInStyle(configurationService)
 		);
-		this.hidden = observableFromEvent(this,
-			storageService.onDidChangeValue(StorageScope.PROFILE, HIDDEN_STORAGE_KEY, this._store),
-			() => storageService.getBoolean(HIDDEN_STORAGE_KEY, StorageScope.PROFILE, false),
+		this.hidden = observableFromEvent(this, storageService.onDidChangeValue(StorageScope.PROFILE, HIDDEN_STORAGE_KEY, this._store), () =>
+			storageService.getBoolean(HIDDEN_STORAGE_KEY, StorageScope.PROFILE, false)
 		);
-		this._register(autorun(reader => {
-			const style = this.style.read(reader);
-			reset(this.element, ...(style === WelcomeSignInStyle.Button ? [] : renderWelcomeSignInCardContent(style)));
-		}));
+		this._register(
+			autorun(reader => {
+				const style = this.style.read(reader);
+				reset(this.element, ...(style === WelcomeSignInStyle.Button ? [] : renderWelcomeSignInCardContent(style)));
+			})
+		);
 	}
 
 	/** Hides the card in this profile, also on other machines that sync it, until {@link resetWelcomeSignInCardHidden}. */
@@ -89,59 +90,98 @@ export function renderWelcomeSignInCardContent(style: WelcomeSignInCardStyle): H
 	}
 	return [
 		mark,
-		$('.welcome-sign-in-card-text', {},
+		$(
+			'.welcome-sign-in-card-text',
+			{},
 			$('.welcome-sign-in-card-title', { role: 'heading', 'aria-level': '2' }, text.title),
-			$('ul.welcome-sign-in-card-benefits', {}, ...text.benefits.map(([icon, benefit]) => $('li', {}, $(ThemeIcon.asCSSSelector(icon), { 'aria-hidden': 'true' }), $('span', {}, benefit)))),
-		),
+			$(
+				'ul.welcome-sign-in-card-benefits',
+				{},
+				...text.benefits.map(([icon, benefit]) => $('li', {}, $(ThemeIcon.asCSSSelector(icon), { 'aria-hidden': 'true' }), $('span', {}, benefit)))
+			)
+		)
 	];
 }
 
 function getWelcomeSignInCardText(style: WelcomeSignInCardStyle): WelcomeSignInCardText {
 	switch (style) {
 		case WelcomeSignInStyle.CompactCard:
-			return { summary: localize('welcomeSignIn.compact', "Sign in with GitHub to use GitHub Copilot and work with your pull requests, issues and repositories.") };
+			return {
+				summary: localize(
+					'welcomeSignIn.compact',
+					'Sign in with GitHub to use GitHub Copilot and work with your pull requests, issues and repositories.'
+				)
+			};
 		case WelcomeSignInStyle.CompactModelsCard:
-			return { summary: localize({ key: 'welcomeSignIn.compactModels', comment: ['{0}, {1} and {2} are names of AI models, such as GPT Astra, Claude Opus and Gemini Neon, and are not translated.'] }, "Sign in with GitHub to use GitHub Copilot with {0}, {1}, {2} and more.", ...FEATURED_MODELS) };
+			return {
+				summary: localize(
+					{
+						key: 'welcomeSignIn.compactModels',
+						comment: ['{0}, {1} and {2} are names of AI models, such as GPT Astra, Claude Opus and Gemini Neon, and are not translated.']
+					},
+					'Sign in with GitHub to use GitHub Copilot with {0}, {1}, {2} and more.',
+					...FEATURED_MODELS
+				)
+			};
 		case WelcomeSignInStyle.CopilotCard:
 		case WelcomeSignInStyle.CopilotModelsCard:
 			return {
-				title: localize('welcomeSignIn.copilot.buildTitle', "Build software with GitHub Copilot agents"),
+				title: localize('welcomeSignIn.copilot.buildTitle', 'Build software with GitHub Copilot agents'),
 				benefits: [
 					style === WelcomeSignInStyle.CopilotCard
-						? [Codicon.copilotCompact, localize('welcomeSignIn.copilot.free', "Try the free GitHub Copilot features")]
-						: [Codicon.sparkleCompact, localize({ key: 'welcomeSignIn.copilotModels.models', comment: ['{0}, {1} and {2} are names of AI models, such as GPT Astra, Claude Opus and Gemini Neon, and are not translated.'] }, "Pick from {0}, {1}, {2} and more", ...FEATURED_MODELS)],
+						? [Codicon.copilotCompact, localize('welcomeSignIn.copilot.free', 'Try the free GitHub Copilot features')]
+						: [
+								Codicon.sparkleCompact,
+								localize(
+									{
+										key: 'welcomeSignIn.copilotModels.models',
+										comment: [
+											'{0}, {1} and {2} are names of AI models, such as GPT Astra, Claude Opus and Gemini Neon, and are not translated.'
+										]
+									},
+									'Pick from {0}, {1}, {2} and more',
+									...FEATURED_MODELS
+								)
+							],
 					getHandOffTasksBenefit(),
-					[Codicon.windowCompact, localize('welcomeSignIn.copilot.agentsWindow', "Run several agents at once in the new Agents window")],
-				],
+					[Codicon.windowCompact, localize('welcomeSignIn.copilot.agentsWindow', 'Run several agents at once in the new Agents window')]
+				]
 			};
 		case WelcomeSignInStyle.GitHubCard:
 		case WelcomeSignInStyle.GitHubModelsCard:
 			return {
-				title: localize('welcomeSignIn.github.title', "Connect VS Code to GitHub"),
+				title: localize('welcomeSignIn.github.title', 'Connect VS Code to GitHub'),
 				benefits: [
-					[Codicon.gitPullRequest, localize('welcomeSignIn.github.pullRequests', "Work with your pull requests and issues")],
-					[Codicon.repoCompact, localize('welcomeSignIn.github.repositories', "Clone and publish your repositories")],
+					[Codicon.gitPullRequest, localize('welcomeSignIn.github.pullRequests', 'Work with your pull requests and issues')],
+					[Codicon.repoCompact, localize('welcomeSignIn.github.repositories', 'Clone and publish your repositories')],
 					style === WelcomeSignInStyle.GitHubCard
-						? [Codicon.copilotCompact, localize('welcomeSignIn.github.copilot', "Use GitHub Copilot to chat, edit and run agents")]
-						: [Codicon.copilotCompact, getChatWithModelsText()],
-				],
+						? [Codicon.copilotCompact, localize('welcomeSignIn.github.copilot', 'Use GitHub Copilot to chat, edit and run agents')]
+						: [Codicon.copilotCompact, getChatWithModelsText()]
+				]
 			};
 		case WelcomeSignInStyle.ModelsCard:
 			return {
-				title: localize('welcomeSignIn.models.title', "Use leading AI models with GitHub Copilot"),
+				title: localize('welcomeSignIn.models.title', 'Use leading AI models with GitHub Copilot'),
 				benefits: [
 					[Codicon.sparkleCompact, getChatWithModelsText()],
 					getHandOffTasksBenefit(),
-					[Codicon.gitPullRequest, localize('welcomeSignIn.models.github', "Work with your pull requests, issues and repositories")],
-				],
+					[Codicon.gitPullRequest, localize('welcomeSignIn.models.github', 'Work with your pull requests, issues and repositories')]
+				]
 			};
 	}
 }
 
 function getHandOffTasksBenefit(): WelcomeSignInBenefit {
-	return [Codicon.agentCompact, localize('welcomeSignIn.copilot.handOffTasks', "Hand off tasks to powerful agents that plan, code and test")];
+	return [Codicon.agentCompact, localize('welcomeSignIn.copilot.handOffTasks', 'Hand off tasks to powerful agents that plan, code and test')];
 }
 
 function getChatWithModelsText(): string {
-	return localize({ key: 'welcomeSignIn.models.chat', comment: ['{0}, {1} and {2} are names of AI models, such as GPT Astra, Claude Opus and Gemini Neon, and are not translated.'] }, "Chat with {0}, {1}, {2} and more", ...FEATURED_MODELS);
+	return localize(
+		{
+			key: 'welcomeSignIn.models.chat',
+			comment: ['{0}, {1} and {2} are names of AI models, such as GPT Astra, Claude Opus and Gemini Neon, and are not translated.']
+		},
+		'Chat with {0}, {1}, {2} and more',
+		...FEATURED_MODELS
+	);
 }

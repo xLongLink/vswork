@@ -5,8 +5,64 @@
 
 import { Disposable } from '../../base/common/lifecycle.js';
 import { IContextKeyService, IContextKey, setConstant as setConstantContextKey } from '../../platform/contextkey/common/contextkey.js';
-import { IsMacContext, IsLinuxContext, IsWindowsContext, IsWebContext, IsMacNativeContext, IsDevelopmentContext, IsIOSContext, ProductQualityContext, IsMobileContext, IsChromeOSContext } from '../../platform/contextkey/common/contextkeys.js';
-import { SplitEditorsVertically, InEditorZenModeContext, AuxiliaryBarVisibleContext, SecondarySideBarVisibleContext, SideBarVisibleContext, PanelAlignmentContext, PanelMaximizedContext, PanelVisibleContext, EmbedderIdentifierContext, EditorTabsVisibleContext, IsMainEditorCenteredLayoutContext, MainEditorAreaVisibleContext, ChatPartEnabledContext, ChatPartVisibleContext, EditorAreaHiddenByChatContext, DirtyWorkingCopiesContext, EmptyWorkspaceSupportContext, EnterMultiRootWorkspaceSupportContext, HasWebFileSystemAccess, IsMainWindowFullscreenContext, OpenFolderWorkspaceSupportContext, RemoteNameContext, VirtualWorkspaceContext, WorkspaceHasVirtualContentContext, WorkbenchStateContext, WorkbenchScopeContext, WorkbenchModeContext, WorkspaceFolderCountContext, PanelPositionContext, TemporaryWorkspaceContext, TitleBarVisibleContext, TitleBarStyleContext, IsAuxiliaryWindowFocusedContext, IsEditContextSupportedContext, ActiveEditorGroupEmptyContext, ActiveEditorGroupIndexContext, ActiveEditorGroupLastContext, ActiveEditorGroupLockedContext, MultipleEditorGroupsContext, EditorsVisibleContext, AuxiliaryBarMaximizedContext, AuxiliaryBarMaximizeHiddenContext, InAutomationContext, IsSessionsWindowContext } from '../common/contextkeys.js';
+import {
+	IsMacContext,
+	IsLinuxContext,
+	IsWindowsContext,
+	IsWebContext,
+	IsMacNativeContext,
+	IsDevelopmentContext,
+	IsIOSContext,
+	ProductQualityContext,
+	IsMobileContext,
+	IsChromeOSContext
+} from '../../platform/contextkey/common/contextkeys.js';
+import {
+	SplitEditorsVertically,
+	InEditorZenModeContext,
+	AuxiliaryBarVisibleContext,
+	SecondarySideBarVisibleContext,
+	SideBarVisibleContext,
+	PanelAlignmentContext,
+	PanelMaximizedContext,
+	PanelVisibleContext,
+	EmbedderIdentifierContext,
+	EditorTabsVisibleContext,
+	IsMainEditorCenteredLayoutContext,
+	MainEditorAreaVisibleContext,
+	ChatPartEnabledContext,
+	ChatPartVisibleContext,
+	EditorAreaHiddenByChatContext,
+	DirtyWorkingCopiesContext,
+	EmptyWorkspaceSupportContext,
+	EnterMultiRootWorkspaceSupportContext,
+	HasWebFileSystemAccess,
+	IsMainWindowFullscreenContext,
+	OpenFolderWorkspaceSupportContext,
+	RemoteNameContext,
+	VirtualWorkspaceContext,
+	WorkspaceHasVirtualContentContext,
+	WorkbenchStateContext,
+	WorkbenchScopeContext,
+	WorkbenchModeContext,
+	WorkspaceFolderCountContext,
+	PanelPositionContext,
+	TemporaryWorkspaceContext,
+	TitleBarVisibleContext,
+	TitleBarStyleContext,
+	IsAuxiliaryWindowFocusedContext,
+	IsEditContextSupportedContext,
+	ActiveEditorGroupEmptyContext,
+	ActiveEditorGroupIndexContext,
+	ActiveEditorGroupLastContext,
+	ActiveEditorGroupLockedContext,
+	MultipleEditorGroupsContext,
+	EditorsVisibleContext,
+	AuxiliaryBarMaximizedContext,
+	AuxiliaryBarMaximizeHiddenContext,
+	InAutomationContext,
+	IsSessionsWindowContext
+} from '../common/contextkeys.js';
 import { preferredSideBySideGroupDirection, GroupDirection, IEditorGroupsService } from '../services/editor/common/editorGroupsService.js';
 import { IConfigurationService } from '../../platform/configuration/common/configuration.js';
 import { IWorkbenchEnvironmentService } from '../services/environment/common/environmentService.js';
@@ -24,7 +80,6 @@ import { isFullscreen, onDidChangeFullscreen } from '../../base/browser/browser.
 import { IEditorService } from '../services/editor/common/editorService.js';
 
 export class WorkbenchContextKeysHandler extends Disposable {
-
 	private dirtyWorkingCopiesContext: IContextKey<boolean>;
 
 	private activeEditorGroupEmpty: IContextKey<boolean>;
@@ -82,7 +137,7 @@ export class WorkbenchContextKeysHandler extends Disposable {
 		@IEditorGroupsService private readonly editorGroupService: IEditorGroupsService,
 		@IEditorService private readonly editorService: IEditorService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
-		@IWorkingCopyService private readonly workingCopyService: IWorkingCopyService,
+		@IWorkingCopyService private readonly workingCopyService: IWorkingCopyService
 	) {
 		super();
 
@@ -108,7 +163,9 @@ export class WorkbenchContextKeysHandler extends Disposable {
 
 		// Capabilities
 		HasWebFileSystemAccess.bindTo(this.contextKeyService).set(WebFileSystemAccess.supported(mainWindow));
-		IsEditContextSupportedContext.bindTo(this.contextKeyService).set(typeof (mainWindow as Window & { readonly EditContext?: unknown }).EditContext === 'function');
+		IsEditContextSupportedContext.bindTo(this.contextKeyService).set(
+			typeof (mainWindow as Window & { readonly EditContext?: unknown }).EditContext === 'function'
+		);
 
 		// Development
 		const isDevelopment = !this.environmentService.isBuilt || this.environmentService.isExtensionDevelopment;
@@ -252,24 +309,34 @@ export class WorkbenchContextKeysHandler extends Disposable {
 		this._register(this.contextService.onDidChangeWorkbenchState(() => this.updateWorkbenchStateContextKey()));
 		this._register(this.contextService.onDidChangeWorkbenchScope(() => this.updateWorkbenchScopeContextKey()));
 		this._register(this.contextService.onDidChangeWorkbenchMode(() => this.updateWorkbenchModeContextKey()));
-		this._register(this.contextService.onDidChangeWorkspaceFolders(() => {
-			this.updateWorkspaceFolderCountContextKey();
-			this.updateWorkspaceContextKeys();
-		}));
+		this._register(
+			this.contextService.onDidChangeWorkspaceFolders(() => {
+				this.updateWorkspaceFolderCountContextKey();
+				this.updateWorkspaceContextKeys();
+			})
+		);
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('workbench.editor.openSideBySideDirection')) {
-				this.updateSplitEditorsVerticallyContext();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('workbench.editor.openSideBySideDirection')) {
+					this.updateSplitEditorsVerticallyContext();
+				}
+			})
+		);
 
 		this._register(this.layoutService.onDidChangeZenMode(enabled => this.inZenModeContext.set(enabled)));
-		this._register(this.layoutService.onDidChangeActiveContainer(() => this.isAuxiliaryWindowFocusedContext.set(this.layoutService.activeContainer !== this.layoutService.mainContainer)));
-		this._register(onDidChangeFullscreen(windowId => {
-			if (windowId === mainWindow.vscodeWindowId) {
-				this.isMainWindowFullscreenContext.set(isFullscreen(mainWindow));
-			}
-		}));
+		this._register(
+			this.layoutService.onDidChangeActiveContainer(() =>
+				this.isAuxiliaryWindowFocusedContext.set(this.layoutService.activeContainer !== this.layoutService.mainContainer)
+			)
+		);
+		this._register(
+			onDidChangeFullscreen(windowId => {
+				if (windowId === mainWindow.vscodeWindowId) {
+					this.isMainWindowFullscreenContext.set(isFullscreen(mainWindow));
+				}
+			})
+		);
 		this._register(this.layoutService.onDidChangeMainEditorCenteredLayout(centered => this.isMainEditorCenteredLayoutContext.set(centered)));
 		this._register(this.layoutService.onDidChangePanelPosition(position => this.panelPositionContext.set(position)));
 
@@ -285,25 +352,33 @@ export class WorkbenchContextKeysHandler extends Disposable {
 
 		this._register(this.layoutService.onDidChangeChatPartVisibility(visible => this.chatPartVisibleContext.set(visible)));
 
-		this._register(this.layoutService.onDidChangePartVisibility(() => {
-			this.mainEditorAreaVisibleContext.set(this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
-			this.editorAreaHiddenByChatContext.set(this.layoutService.isEditorHiddenByChat());
-			this.panelVisibleContext.set(this.layoutService.isVisible(Parts.PANEL_PART));
-			this.panelMaximizedContext.set(this.layoutService.isPanelMaximized());
-			this.auxiliaryBarVisibleContext.set(this.layoutService.isVisible(Parts.AUXILIARYBAR_PART));
-			this.secondarySideBarVisibleContext.set(this.layoutService.isSecondarySideBarVisible());
-			this.sideBarVisibleContext.set(this.layoutService.isVisible(Parts.SIDEBAR_PART));
+		this._register(
+			this.layoutService.onDidChangePartVisibility(() => {
+				this.mainEditorAreaVisibleContext.set(this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
+				this.editorAreaHiddenByChatContext.set(this.layoutService.isEditorHiddenByChat());
+				this.panelVisibleContext.set(this.layoutService.isVisible(Parts.PANEL_PART));
+				this.panelMaximizedContext.set(this.layoutService.isPanelMaximized());
+				this.auxiliaryBarVisibleContext.set(this.layoutService.isVisible(Parts.AUXILIARYBAR_PART));
+				this.secondarySideBarVisibleContext.set(this.layoutService.isSecondarySideBarVisible());
+				this.sideBarVisibleContext.set(this.layoutService.isVisible(Parts.SIDEBAR_PART));
 
-			this.updateTitleBarContextKeys();
-		}));
+				this.updateTitleBarContextKeys();
+			})
+		);
 
-		this._register(this.layoutService.onDidChangeAuxiliaryBarMaximized(() => {
-			this.auxiliaryBarMaximizedContext.set(this.layoutService.isAuxiliaryBarMaximized());
-		}));
+		this._register(
+			this.layoutService.onDidChangeAuxiliaryBarMaximized(() => {
+				this.auxiliaryBarMaximizedContext.set(this.layoutService.isAuxiliaryBarMaximized());
+			})
+		);
 
 		this._register(this.layoutService.onDidChangeAuxiliaryBarMaximizeHidden(hidden => this.auxiliaryBarMaximizeHiddenContext.set(hidden)));
 
-		this._register(this.workingCopyService.onDidChangeDirty(workingCopy => this.dirtyWorkingCopiesContext.set(workingCopy.isDirty() || this.workingCopyService.hasDirty)));
+		this._register(
+			this.workingCopyService.onDidChangeDirty(workingCopy =>
+				this.dirtyWorkingCopiesContext.set(workingCopy.isDirty() || this.workingCopyService.hasDirty)
+			)
+		);
 	}
 
 	private updateVisiblePanesContextKeys(): void {
@@ -370,9 +445,12 @@ export class WorkbenchContextKeysHandler extends Disposable {
 
 	private getWorkbenchStateString(): string {
 		switch (this.contextService.getWorkbenchState()) {
-			case WorkbenchState.EMPTY: return 'empty';
-			case WorkbenchState.FOLDER: return 'folder';
-			case WorkbenchState.WORKSPACE: return 'workspace';
+			case WorkbenchState.EMPTY:
+				return 'empty';
+			case WorkbenchState.FOLDER:
+				return 'folder';
+			case WorkbenchState.WORKSPACE:
+				return 'workspace';
 		}
 	}
 

@@ -66,7 +66,7 @@ export async function resizeImage(data: Uint8Array | string, mimeType?: string):
 						reader.onload = () => {
 							resolve(new Uint8Array(reader.result as ArrayBuffer));
 						};
-						reader.onerror = (error) => reject(error);
+						reader.onerror = error => reject(error);
 						reader.readAsArrayBuffer(blob);
 					} else {
 						reject(new Error('Failed to create blob from canvas'));
@@ -76,7 +76,7 @@ export async function resizeImage(data: Uint8Array | string, mimeType?: string):
 				reject(new Error('Failed to get canvas context'));
 			}
 		};
-		img.onerror = (error) => {
+		img.onerror = error => {
 			URL.revokeObjectURL(url);
 			reject(error);
 		};
@@ -128,16 +128,18 @@ export async function cleanupOldImages(fileService: IFileService, logService: IL
 		return;
 	}
 
-	await Promise.all(files.children.map(async (file) => {
-		try {
-			const timestamp = getTimestampFromFilename(file.name);
-			if (timestamp && (Date.now() - timestamp > duration)) {
-				await fileService.del(file.resource);
+	await Promise.all(
+		files.children.map(async file => {
+			try {
+				const timestamp = getTimestampFromFilename(file.name);
+				if (timestamp && Date.now() - timestamp > duration) {
+					await fileService.del(file.resource);
+				}
+			} catch (err) {
+				logService.error('Failed to clean up old images', err);
 			}
-		} catch (err) {
-			logService.error('Failed to clean up old images', err);
-		}
-	}));
+		})
+	);
 }
 
 function getTimestampFromFilename(filename: string): number | undefined {

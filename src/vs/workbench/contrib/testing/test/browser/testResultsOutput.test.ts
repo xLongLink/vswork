@@ -60,47 +60,63 @@ suite('Testing output terminal', () => {
 		const TerminalCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 		raw = store.add(new TerminalCtor({ allowProposedApi: true, cols: 80, rows: 10, logger: TestXtermLogger }));
 		logService = store.add(new NullLogService());
-		telemetryService = new class extends mock<ITelemetryService>() { override publicLog2 = () => { }; };
+		telemetryService = new (class extends mock<ITelemetryService>() {
+			override publicLog2 = () => {};
+		})();
 		selected = sinon.spy((start: string, end: string) => {
 			const marks = integration.capabilities.get(TerminalCapability.BufferMarkDetection);
 			assert.ok(marks?.getMark(start));
 			assert.ok(marks?.getMark(end));
 		});
-		xterm = new class extends mock<IDetachedXtermTerminal>() {
+		xterm = new (class extends mock<IDetachedXtermTerminal>() {
 			override write = raw.write.bind(raw);
 			override registerOscHandler = raw.parser.registerOscHandler.bind(raw.parser);
 			override clearBuffer = () => raw.clear();
-			override clearSearchDecorations = () => { };
+			override clearSearchDecorations = () => {};
 			override selectMarkedRange = selected;
 			override getFont = () => upcastPartial<ITerminalFont>({});
-		};
+		})();
 		terminalCreation = undefined;
 		terminalOptions = undefined;
 		configurationService = new TestConfigurationService();
 		viewLocation = ViewContainerLocation.Panel;
-		terminal = new class extends mock<IDetachedTerminalInstance>() {
+		terminal = new (class extends mock<IDetachedTerminalInstance>() {
 			override xterm = xterm;
-			override attachToElement = () => { };
-			override dispose = () => { };
-		};
-		peek = store.add(new TerminalMessagePeek(mainWindow.document.createElement('div'), false,
-			new class extends mock<ITerminalService>() {
-				override async createDetachedTerminal(options: IDetachedXTermOptions) {
-					terminalOptions = options;
-					store.add(options.capabilities!);
-					integration = store.add(new ShellIntegrationAddon('', options.disableShellIntegrationReporting, undefined, telemetryService, logService));
-					raw.loadAddon(integration);
-					return terminalCreation ? terminalCreation.p : terminal;
-				}
-			},
-			new class extends mock<IViewDescriptorService>() { override getViewLocationById = () => viewLocation; },
-			new class extends mock<IWorkspaceContextService>() { override getWorkspace = () => (testIWorkspace({ id: 'workspace', folders: [] })); },
-			configurationService,
-			new class extends mock<IWorkbenchEnvironmentService>() { override isSessionsWindow = false; },
-		));
+			override attachToElement = () => {};
+			override dispose = () => {};
+		})();
+		peek = store.add(
+			new TerminalMessagePeek(
+				mainWindow.document.createElement('div'),
+				false,
+				new (class extends mock<ITerminalService>() {
+					override async createDetachedTerminal(options: IDetachedXTermOptions) {
+						terminalOptions = options;
+						store.add(options.capabilities!);
+						integration = store.add(
+							new ShellIntegrationAddon('', options.disableShellIntegrationReporting, undefined, telemetryService, logService)
+						);
+						raw.loadAddon(integration);
+						return terminalCreation ? terminalCreation.p : terminal;
+					}
+				})(),
+				new (class extends mock<IViewDescriptorService>() {
+					override getViewLocationById = () => viewLocation;
+				})(),
+				new (class extends mock<IWorkspaceContextService>() {
+					override getWorkspace = () => testIWorkspace({ id: 'workspace', folders: [] });
+				})(),
+				configurationService,
+				new (class extends mock<IWorkbenchEnvironmentService>() {
+					override isSessionsWindow = false;
+				})()
+			)
+		);
 		result = store.add(new LiveTestResult('result', false, { group: TestRunProfileBitset.Run, targets: [] }, 0, NullTelemetryService));
 		result.addTask({ id: 'task', name: 'task', running: true, ctrlId: 'ctrl' });
-		result.addTestChainToRun('ctrl', [{ extId: 'ctrl', label: 'test', tags: [], busy: false, uri: undefined, range: null, description: null, error: null, sortText: null }]);
+		result.addTestChainToRun('ctrl', [
+			{ extId: 'ctrl', label: 'test', tags: [], busy: false, uri: undefined, range: null, description: null, error: null, sortText: null }
+		]);
 		result.appendOutput(VSBuffer.fromString('hello \u2713\r\n'), 'task', undefined, 'ctrl');
 	});
 
@@ -110,19 +126,20 @@ suite('Testing output terminal', () => {
 			try {
 				const warn = sinon.spy(logService, 'warn');
 				const telemetry = sinon.spy(telemetryService, 'publicLog2');
-				const subject = scope === 'task'
-					? new TaskSubject(result, 0)
-					: new TestOutputSubject(result, 0, result.getStateById('ctrl')!);
+				const subject = scope === 'task' ? new TaskSubject(result, 0) : new TestOutputSubject(result, 0, result.getStateById('ctrl')!);
 				const update = peek.update(subject);
 				await clock.tickAsync(0);
 				await update;
 				await clock.tickAsync(10001);
-				assert.deepStrictEqual({
-					warnings: warn.args,
-					timeouts: telemetry.args.filter(args => args[0] === 'terminal/shellIntegrationActivationTimeout'),
-					text: raw.buffer.active.getLine(0)?.translateToString(true),
-					markers: raw.markers.length,
-				}, { warnings: [], timeouts: [], text: 'hello \u2713', markers: 0 });
+				assert.deepStrictEqual(
+					{
+						warnings: warn.args,
+						timeouts: telemetry.args.filter(args => args[0] === 'terminal/shellIntegrationActivationTimeout'),
+						text: raw.buffer.active.getLine(0)?.translateToString(true),
+						markers: raw.markers.length
+					},
+					{ warnings: [], timeouts: [], text: 'hello \u2713', markers: 0 }
+				);
 			} finally {
 				clock.restore();
 			}
@@ -134,7 +151,7 @@ suite('Testing output terminal', () => {
 		const theme = new TestColorTheme({
 			[PANEL_BACKGROUND]: '#112233',
 			[SIDE_BAR_BACKGROUND]: '#101010',
-			[MODERN_SIDE_BAR_BACKGROUND]: '#123456',
+			[MODERN_SIDE_BAR_BACKGROUND]: '#123456'
 		});
 		const read = () => terminalOptions!.colorProvider.getBackgroundColor(theme)?.toString();
 		const panel = read();
@@ -187,9 +204,7 @@ suite('Testing output terminal', () => {
 			const registerOscHandler = sinon.spy(xterm, 'registerOscHandler');
 			const write = sinon.spy(xterm, 'write');
 			const attach = sinon.spy(terminal, 'attachToElement');
-			const subject = scope === 'task'
-				? new TaskSubject(result, 0)
-				: new MessageSubject(result, result.getStateById('ctrl')!, 0, 0);
+			const subject = scope === 'task' ? new TaskSubject(result, 0) : new MessageSubject(result, result.getStateById('ctrl')!, 0, 0);
 			const update = peek.update(subject);
 			peek.dispose();
 			await terminalCreation.complete(terminal);

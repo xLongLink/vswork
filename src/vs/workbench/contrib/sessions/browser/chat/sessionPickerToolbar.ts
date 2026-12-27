@@ -19,15 +19,17 @@ class SessionPickerActionViewItem extends ActionViewItem {
 		return this.label!;
 	}
 
-	protected override updateLabel(): void { }
-	protected override updateAriaLabel(): void { }
+	protected override updateLabel(): void {}
+	protected override updateAriaLabel(): void {}
 
 	protected override getHoverContents(): IManagedHoverContent {
 		const tooltipProvider = this.tooltipProvider;
-		return tooltipProvider ? {
-			markdown: async () => tooltipProvider(),
-			markdownNotSupportedFallback: undefined,
-		} : super.getHoverContents();
+		return tooltipProvider
+			? {
+					markdown: async () => tooltipProvider(),
+					markdownNotSupportedFallback: undefined
+				}
+			: super.getHoverContents();
 	}
 }
 
@@ -50,20 +52,22 @@ export function createSessionPickerToolbar(
 	label: string,
 	run: () => void,
 	hoverDelegate?: IHoverDelegate,
-	tooltipProvider?: () => string,
+	tooltipProvider?: () => string
 ): { trigger: HTMLElement; action: Action } {
 	container.setAttribute(SESSION_PICKER_ID_ATTRIBUTE, id);
 	const action = store.add(new Action(id, label, undefined, true, run));
 	let item: SessionPickerActionViewItem;
-	const toolbar = store.add(instantiationService.createInstance(WorkbenchToolBar, container, {
-		ariaLabel: localize('sessionPickerToolbar', "Session Picker"),
-		hoverDelegate,
-		actionViewItemProvider: (action, options) => {
-			item = new SessionPickerActionViewItem(undefined, action, { ...options, icon: false, label: false });
-			item.tooltipProvider = tooltipProvider;
-			return item;
-		},
-	}));
+	const toolbar = store.add(
+		instantiationService.createInstance(WorkbenchToolBar, container, {
+			ariaLabel: localize('sessionPickerToolbar', 'Session Picker'),
+			hoverDelegate,
+			actionViewItemProvider: (action, options) => {
+				item = new SessionPickerActionViewItem(undefined, action, { ...options, icon: false, label: false });
+				item.tooltipProvider = tooltipProvider;
+				return item;
+			}
+		})
+	);
 	toolbar.setActions([action]);
 	return { trigger: item!.trigger, action };
 }

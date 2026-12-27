@@ -43,12 +43,16 @@ async function renderModernIcons({ container, disposableStore }: ComponentFixtur
 	const theme: FileIconThemeDocument = await response.json();
 	const definitions = Object.keys(theme.iconDefinitions).sort();
 
-	const modelService = new class extends mock<IModelService>() {
-		override getModel() { return null; }
-	};
-	const languageService = new class extends mock<ILanguageService>() {
-		override guessLanguageIdByFilepathOrFirstLine() { return null; }
-	};
+	const modelService = new (class extends mock<IModelService>() {
+		override getModel() {
+			return null;
+		}
+	})();
+	const languageService = new (class extends mock<ILanguageService>() {
+		override guessLanguageIdByFilepathOrFirstLine() {
+			return null;
+		}
+	})();
 	const examples = new Map<string, IconExample>();
 	const addExample = (id: string | undefined, example: IconExample) => {
 		if (id && !examples.has(id)) {
@@ -64,7 +68,7 @@ async function renderModernIcons({ container, disposableStore }: ComponentFixtur
 	};
 	const resourceExample = (name: string, fileKind: FileKind, expanded = false): IconExample => ({
 		classes: getIconClasses(modelService, languageService, URI.file(`/icons/${name}`), fileKind),
-		expanded,
+		expanded
 	});
 
 	addExample(theme.file, { classes: ['file-icon'] });
@@ -121,38 +125,47 @@ async function renderModernIcons({ container, disposableStore }: ComponentFixtur
 		}
 		const contents = append(item, $('.monaco-tl-contents'));
 		const label = disposableStore.add(new IconLabel(contents));
-		const name = id.replace(/^_/, '').replaceAll('_', ' ').replace(/(?<first>[a-z])(?<second>[A-Z])/g, '$<first> $<second>').toLowerCase();
+		const name = id
+			.replace(/^_/, '')
+			.replaceAll('_', ' ')
+			.replace(/(?<first>[a-z])(?<second>[A-Z])/g, '$<first> $<second>')
+			.toLowerCase();
 		label.setLabel(name, undefined, { extraClasses: example.classes });
 	}
 
-	const imagePaths = new Set(Object.values(theme.iconDefinitions).flatMap(definition =>
-		[definition.iconPath, definition.iconMaskPath].filter((path): path is string => !!path)
-	));
-	await Promise.all([...imagePaths].map(async path => {
-		const image = $<HTMLImageElement>('img', { src: new URL(path, themeUrl).href });
-		await image.decode();
-	}));
+	const imagePaths = new Set(
+		Object.values(theme.iconDefinitions).flatMap(definition => [definition.iconPath, definition.iconMaskPath].filter((path): path is string => !!path))
+	);
+	await Promise.all(
+		[...imagePaths].map(async path => {
+			const image = $<HTMLImageElement>('img', { src: new URL(path, themeUrl).href });
+			await image.decode();
+		})
+	);
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/' }, {
-	ModernFileIcons: defineComponentFixture({
-		fileIconTheme: 'vscode-modern-icons',
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		expectedVisualDescriptions: [
-			'Every Modern icon is shown at file-icon size, using the foreground color and the same glyphs and coverage as the color variant.',
-		],
-		render: context => renderModernIcons(context, false),
-	}),
-	ModernColorFileIcons: defineComponentFixture({
-		fileIconTheme: 'vscode-modern-color-icons',
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		virtualTime: { enabled: false },
-		expectedVisualDescriptions: [
-			'Every Modern (Color) icon is shown at file-icon size, with matching monochrome glyphs, brand tints, CSS and JavaScript logos, and theme-reactive neutral details.',
-		],
-		render: context => renderModernIcons(context, true),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'editor/' },
+	{
+		ModernFileIcons: defineComponentFixture({
+			fileIconTheme: 'vscode-modern-icons',
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			expectedVisualDescriptions: [
+				'Every Modern icon is shown at file-icon size, using the foreground color and the same glyphs and coverage as the color variant.'
+			],
+			render: context => renderModernIcons(context, false)
+		}),
+		ModernColorFileIcons: defineComponentFixture({
+			fileIconTheme: 'vscode-modern-color-icons',
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			virtualTime: { enabled: false },
+			expectedVisualDescriptions: [
+				'Every Modern (Color) icon is shown at file-icon size, with matching monochrome glyphs, brand tints, CSS and JavaScript logos, and theme-reactive neutral details.'
+			],
+			render: context => renderModernIcons(context, true)
+		})
+	}
+);

@@ -13,8 +13,32 @@ import * as objects from '../../../base/common/objects.js';
 import { IExtUri } from '../../../base/common/resources.js';
 import * as types from '../../../base/common/types.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
-import { addToValueTree, ConfigurationTarget, getConfigurationValue, IConfigurationChange, IConfigurationChangeEvent, IConfigurationCompareResult, IConfigurationData, IConfigurationModel, IConfigurationOverrides, IConfigurationUpdateOverrides, IConfigurationValue, IInspectValue, IOverrides, removeFromValueTree, toValuesTree } from './configuration.js';
-import { ConfigurationScope, Extensions, IConfigurationPropertySchema, IConfigurationRegistry, overrideIdentifiersFromKey, OVERRIDE_PROPERTY_REGEX, IRegisteredConfigurationPropertySchema } from './configurationRegistry.js';
+import {
+	addToValueTree,
+	ConfigurationTarget,
+	getConfigurationValue,
+	IConfigurationChange,
+	IConfigurationChangeEvent,
+	IConfigurationCompareResult,
+	IConfigurationData,
+	IConfigurationModel,
+	IConfigurationOverrides,
+	IConfigurationUpdateOverrides,
+	IConfigurationValue,
+	IInspectValue,
+	IOverrides,
+	removeFromValueTree,
+	toValuesTree
+} from './configuration.js';
+import {
+	ConfigurationScope,
+	Extensions,
+	IConfigurationPropertySchema,
+	IConfigurationRegistry,
+	overrideIdentifiersFromKey,
+	OVERRIDE_PROPERTY_REGEX,
+	IRegisteredConfigurationPropertySchema
+} from './configurationRegistry.js';
 import { FileOperation, IFileService } from '../../files/common/files.js';
 import { ILogService } from '../../log/common/log.js';
 import { Registry } from '../../registry/common/platform.js';
@@ -27,7 +51,6 @@ function freeze<T>(data: T): T {
 type InspectValue<V> = IInspectValue<V> & { merged?: V };
 
 export class ConfigurationModel implements IConfigurationModel {
-
 	static createEmptyModel(logService: ILogService): ConfigurationModel {
 		return new ConfigurationModel({}, [], [], undefined, logService);
 	}
@@ -40,8 +63,7 @@ export class ConfigurationModel implements IConfigurationModel {
 		private readonly _overrides: IOverrides[],
 		private readonly _raw: IStringDictionary<unknown> | ReadonlyArray<IStringDictionary<unknown> | ConfigurationModel> | undefined,
 		private readonly logService: ILogService
-	) {
-	}
+	) {}
 
 	private _rawConfiguration: ConfigurationModel | undefined;
 	get rawConfiguration(): ConfigurationModel {
@@ -55,7 +77,10 @@ export class ConfigurationModel implements IConfigurationModel {
 					parser.parseRaw(raw);
 					return parser.configurationModel;
 				});
-				this._rawConfiguration = rawConfigurationModels.reduce((previous, current) => current === previous ? current : previous.merge(current), rawConfigurationModels[0]);
+				this._rawConfiguration = rawConfigurationModels.reduce(
+					(previous, current) => (current === previous ? current : previous.merge(current)),
+					rawConfigurationModels[0]
+				);
 			} else {
 				// raw is same as current
 				this._rawConfiguration = this;
@@ -91,7 +116,7 @@ export class ConfigurationModel implements IConfigurationModel {
 	}
 
 	getValue<V>(section: string | undefined): V | undefined {
-		return section ? getConfigurationValue<V>(this.contents, section) : this.contents as V;
+		return section ? getConfigurationValue<V>(this.contents, section) : (this.contents as V);
 	}
 
 	inspect<V>(section: string | undefined, overrideIdentifier?: string | null): InspectValue<V> {
@@ -104,7 +129,9 @@ export class ConfigurationModel implements IConfigurationModel {
 				return overrideIdentifier ? freeze(that.rawConfiguration.getOverrideValue<V>(section, overrideIdentifier)) : undefined;
 			},
 			get merged() {
-				return freeze(overrideIdentifier ? that.rawConfiguration.override(overrideIdentifier).getValue<V>(section) : that.rawConfiguration.getValue<V>(section));
+				return freeze(
+					overrideIdentifier ? that.rawConfiguration.override(overrideIdentifier).getValue<V>(section) : that.rawConfiguration.getValue<V>(section)
+				);
 			},
 			get overrides() {
 				const overrides: { readonly identifiers: string[]; readonly value: V }[] = [];
@@ -121,9 +148,7 @@ export class ConfigurationModel implements IConfigurationModel {
 
 	getOverrideValue<V>(section: string | undefined, overrideIdentifier: string): V | undefined {
 		const overrideContents = this.getContentsForOverrideIdentifer(overrideIdentifier);
-		return overrideContents
-			? section ? getConfigurationValue<V>(overrideContents, section) : overrideContents as V
-			: undefined;
+		return overrideContents ? (section ? getConfigurationValue<V>(overrideContents, section) : (overrideContents as V)) : undefined;
 	}
 
 	getKeysForOverrideIdentifier(identifier: string): string[] {
@@ -157,10 +182,10 @@ export class ConfigurationModel implements IConfigurationModel {
 		const contents = objects.deepClone(this.contents);
 		const overrides = objects.deepClone(this.overrides);
 		const keys = [...this.keys];
-		const raws = this._raw ? Array.isArray(this._raw) ? [...this._raw] : [this._raw] : [this];
+		const raws = this._raw ? (Array.isArray(this._raw) ? [...this._raw] : [this._raw]) : [this];
 
 		for (const other of others) {
-			raws.push(...(other._raw ? Array.isArray(other._raw) ? other._raw : [other._raw] : [other]));
+			raws.push(...(other._raw ? (Array.isArray(other._raw) ? other._raw : [other._raw]) : [other]));
 			if (other.isEmpty()) {
 				continue;
 			}
@@ -182,7 +207,13 @@ export class ConfigurationModel implements IConfigurationModel {
 				}
 			}
 		}
-		return new ConfigurationModel(contents, keys, overrides, !raws.length || raws.every(raw => raw instanceof ConfigurationModel) ? undefined : raws, this.logService);
+		return new ConfigurationModel(
+			contents,
+			keys,
+			overrides,
+			!raws.length || raws.every(raw => raw instanceof ConfigurationModel) ? undefined : raws,
+			this.logService
+		);
 	}
 
 	private createOverrideConfigurationModel(identifier: string): ConfigurationModel {
@@ -195,7 +226,6 @@ export class ConfigurationModel implements IConfigurationModel {
 
 		const contents: IStringDictionary<unknown> = {};
 		for (const key of arrays.distinct([...Object.keys(this.contents), ...Object.keys(overrideContents)])) {
-
 			let contentsForKey = this.contents[key];
 			const overrideContentsForKey = overrideContents[key];
 
@@ -278,7 +308,10 @@ export class ConfigurationModel implements IConfigurationModel {
 		this.keys.splice(index, 1);
 		removeFromValueTree(this.contents, key);
 		if (OVERRIDE_PROPERTY_REGEX.test(key)) {
-			this.overrides.splice(this.overrides.findIndex(o => arrays.equals(o.identifiers, overrideIdentifiersFromKey(key))), 1);
+			this.overrides.splice(
+				this.overrides.findIndex(o => arrays.equals(o.identifiers, overrideIdentifiersFromKey(key))),
+				1
+			);
 		}
 	}
 
@@ -294,7 +327,7 @@ export class ConfigurationModel implements IConfigurationModel {
 			const override = {
 				identifiers,
 				keys: Object.keys(overrideContents),
-				contents: toValuesTree(overrideContents, message => this.logService.error(message)),
+				contents: toValuesTree(overrideContents, message => this.logService.error(message))
 			};
 			const index = this.overrides.findIndex(o => arrays.equals(o.identifiers, identifiers));
 			if (index !== -1) {
@@ -315,7 +348,6 @@ export interface ConfigurationParseOptions {
 }
 
 export class ConfigurationModelParser {
-
 	private _raw: IStringDictionary<unknown> | null = null;
 	private _configurationModel: ConfigurationModel | null = null;
 	private _restrictedConfigurations: string[] = [];
@@ -324,7 +356,7 @@ export class ConfigurationModelParser {
 	constructor(
 		protected readonly _name: string,
 		protected readonly logService: ILogService
-	) { }
+	) {}
 
 	get configurationModel(): ConfigurationModel {
 		return this._configurationModel || ConfigurationModel.createEmptyModel(this.logService);
@@ -354,7 +386,13 @@ export class ConfigurationModelParser {
 	public parseRaw(raw: IStringDictionary<unknown>, options?: ConfigurationParseOptions): void {
 		this._raw = raw;
 		const { contents, keys, overrides, restricted, hasExcludedProperties } = this.doParseRaw(raw, options);
-		this._configurationModel = new ConfigurationModel(contents, keys, overrides, hasExcludedProperties ? [raw] : undefined /* raw has not changed */, this.logService);
+		this._configurationModel = new ConfigurationModel(
+			contents,
+			keys,
+			overrides,
+			hasExcludedProperties ? [raw] : undefined /* raw has not changed */,
+			this.logService
+		);
 		this._restrictedConfigurations = restricted || [];
 	}
 
@@ -415,7 +453,10 @@ export class ConfigurationModelParser {
 		return raw;
 	}
 
-	protected doParseRaw(raw: IStringDictionary<unknown>, options?: ConfigurationParseOptions): IConfigurationModel & { restricted?: string[]; hasExcludedProperties?: boolean } {
+	protected doParseRaw(
+		raw: IStringDictionary<unknown>,
+		options?: ConfigurationParseOptions
+	): IConfigurationModel & { restricted?: string[]; hasExcludedProperties?: boolean } {
 		const registry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
 		const configurationProperties = registry.getConfigurationProperties();
 		const excludedConfigurationProperties = registry.getExcludedConfigurationProperties();
@@ -427,7 +468,13 @@ export class ConfigurationModelParser {
 		return { contents, keys, overrides, restricted: filtered.restricted, hasExcludedProperties: filtered.hasExcludedProperties };
 	}
 
-	private filter(properties: IStringDictionary<unknown>, configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, filterOverriddenProperties: boolean, options?: ConfigurationParseOptions): { raw: IStringDictionary<unknown>; restricted: string[]; hasExcludedProperties: boolean } {
+	private filter(
+		properties: IStringDictionary<unknown>,
+		configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>,
+		excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>,
+		filterOverriddenProperties: boolean,
+		options?: ConfigurationParseOptions
+	): { raw: IStringDictionary<unknown>; restricted: string[]; hasExcludedProperties: boolean } {
 		let hasExcludedProperties = false;
 		if (!options?.scopes && !options?.skipRestricted && !options?.skipUnregistered && !options?.exclude?.length) {
 			return { raw: properties, restricted: [], hasExcludedProperties };
@@ -439,7 +486,13 @@ export class ConfigurationModelParser {
 				continue;
 			}
 			if (OVERRIDE_PROPERTY_REGEX.test(key) && filterOverriddenProperties) {
-				const result = this.filter(properties[key] as IStringDictionary<unknown>, configurationProperties, excludedConfigurationProperties, false, options);
+				const result = this.filter(
+					properties[key] as IStringDictionary<unknown>,
+					configurationProperties,
+					excludedConfigurationProperties,
+					false,
+					options
+				);
 				json.setObjectProperty(raw, key, result.raw);
 				hasExcludedProperties = hasExcludedProperties || result.hasExcludedProperties;
 				restricted.push(...result.restricted);
@@ -457,11 +510,22 @@ export class ConfigurationModelParser {
 		return { raw, restricted, hasExcludedProperties };
 	}
 
-	private filterProperty(path: string, value: unknown, configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, options: ConfigurationParseOptions): { included: boolean; value: unknown; restricted: string[]; hasExcludedProperties: boolean } {
+	private filterProperty(
+		path: string,
+		value: unknown,
+		configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>,
+		excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>,
+		options: ConfigurationParseOptions
+	): { included: boolean; value: unknown; restricted: string[]; hasExcludedProperties: boolean } {
 		const propertySchema = Object.hasOwn(configurationProperties, path) ? configurationProperties[path] : undefined;
 		const excludedPropertySchema = Object.hasOwn(excludedConfigurationProperties, path) ? excludedConfigurationProperties[path] : undefined;
 		if (propertySchema) {
-			return { included: this.shouldInclude(path, propertySchema, excludedPropertySchema, options), value, restricted: propertySchema.restricted ? [path] : [], hasExcludedProperties: false };
+			return {
+				included: this.shouldInclude(path, propertySchema, excludedPropertySchema, options),
+				value,
+				restricted: propertySchema.restricted ? [path] : [],
+				hasExcludedProperties: false
+			};
 		}
 		if (!types.isObject(value) || Array.isArray(value)) {
 			return this.filterUnregisteredLeaf(path, value, excludedPropertySchema, configurationProperties, excludedConfigurationProperties, options);
@@ -483,7 +547,13 @@ export class ConfigurationModelParser {
 		let included = false;
 		let hasExcludedProperties = false;
 		for (const key of keys) {
-			const result = this.filterProperty(`${path}.${key}`, (value as IStringDictionary<unknown>)[key], configurationProperties, excludedConfigurationProperties, options);
+			const result = this.filterProperty(
+				`${path}.${key}`,
+				(value as IStringDictionary<unknown>)[key],
+				configurationProperties,
+				excludedConfigurationProperties,
+				options
+			);
 			if (result.restricted.length) {
 				restricted.push(...result.restricted);
 			}
@@ -498,15 +568,33 @@ export class ConfigurationModelParser {
 		return { included, value: nested, restricted, hasExcludedProperties };
 	}
 
-	private filterUnregisteredLeaf(path: string, value: unknown, excludedPropertySchema: IRegisteredConfigurationPropertySchema | undefined, configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, options: ConfigurationParseOptions): { included: boolean; value: unknown; restricted: string[]; hasExcludedProperties: boolean } {
+	private filterUnregisteredLeaf(
+		path: string,
+		value: unknown,
+		excludedPropertySchema: IRegisteredConfigurationPropertySchema | undefined,
+		configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>,
+		excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>,
+		options: ConfigurationParseOptions
+	): { included: boolean; value: unknown; restricted: string[]; hasExcludedProperties: boolean } {
 		const ancestor = excludedPropertySchema ? undefined : this.findRegisteredAncestor(path, configurationProperties, excludedConfigurationProperties);
 		if (ancestor) {
-			return { included: this.shouldInclude(ancestor.path, ancestor.schema, ancestor.excludedSchema, options), value, restricted: ancestor.schema?.restricted ? [ancestor.path] : [], hasExcludedProperties: false };
+			return {
+				included: this.shouldInclude(ancestor.path, ancestor.schema, ancestor.excludedSchema, options),
+				value,
+				restricted: ancestor.schema?.restricted ? [ancestor.path] : [],
+				hasExcludedProperties: false
+			};
 		}
 		return { included: this.shouldInclude(path, undefined, excludedPropertySchema, options), value, restricted: [], hasExcludedProperties: false };
 	}
 
-	private findRegisteredAncestor(path: string, configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>, excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>): { path: string; schema: IRegisteredConfigurationPropertySchema | undefined; excludedSchema: IRegisteredConfigurationPropertySchema | undefined } | undefined {
+	private findRegisteredAncestor(
+		path: string,
+		configurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>,
+		excludedConfigurationProperties: IStringDictionary<IRegisteredConfigurationPropertySchema>
+	):
+		| { path: string; schema: IRegisteredConfigurationPropertySchema | undefined; excludedSchema: IRegisteredConfigurationPropertySchema | undefined }
+		| undefined {
 		let index = path.lastIndexOf('.');
 		while (index > 0) {
 			const ancestorPath = path.substring(0, index);
@@ -520,7 +608,12 @@ export class ConfigurationModelParser {
 		return undefined;
 	}
 
-	private shouldInclude(key: string, propertySchema: IConfigurationPropertySchema | undefined, excludedPropertySchema: IRegisteredConfigurationPropertySchema | undefined, options: ConfigurationParseOptions): boolean {
+	private shouldInclude(
+		key: string,
+		propertySchema: IConfigurationPropertySchema | undefined,
+		excludedPropertySchema: IRegisteredConfigurationPropertySchema | undefined,
+		options: ConfigurationParseOptions
+	): boolean {
 		if (options.exclude?.includes(key)) {
 			return false;
 		}
@@ -538,7 +631,7 @@ export class ConfigurationModelParser {
 		}
 
 		const schema = propertySchema ?? excludedPropertySchema;
-		const scope = schema ? typeof schema.scope !== 'undefined' ? schema.scope : ConfigurationScope.WINDOW : undefined;
+		const scope = schema ? (typeof schema.scope !== 'undefined' ? schema.scope : ConfigurationScope.WINDOW) : undefined;
 		if (scope === undefined || options.scopes === undefined) {
 			return true;
 		}
@@ -564,11 +657,9 @@ export class ConfigurationModelParser {
 		}
 		return overrides;
 	}
-
 }
 
 export class UserSettings extends Disposable {
-
 	private readonly parser: ConfigurationModelParser;
 	protected readonly _onDidChange: Emitter<void> = this._register(new Emitter<void>());
 	readonly onDidChange: Event<void> = this._onDidChange.event;
@@ -578,17 +669,27 @@ export class UserSettings extends Disposable {
 		protected parseOptions: ConfigurationParseOptions,
 		extUri: IExtUri,
 		private readonly fileService: IFileService,
-		private readonly logService: ILogService,
+		private readonly logService: ILogService
 	) {
 		super();
 		this.parser = new ConfigurationModelParser(this.userSettingsResource.toString(), logService);
 		this._register(this.fileService.watch(extUri.dirname(this.userSettingsResource)));
 		// Also listen to the resource incase the resource is a symlink - https://github.com/microsoft/vscode/issues/118134
 		this._register(this.fileService.watch(this.userSettingsResource));
-		this._register(Event.any(
-			Event.filter(this.fileService.onDidFilesChange, e => e.contains(this.userSettingsResource)),
-			Event.filter(this.fileService.onDidRunOperation, e => (e.isOperation(FileOperation.CREATE) || e.isOperation(FileOperation.COPY) || e.isOperation(FileOperation.DELETE) || e.isOperation(FileOperation.WRITE)) && extUri.isEqual(e.resource, userSettingsResource))
-		)(() => this._onDidChange.fire()));
+		this._register(
+			Event.any(
+				Event.filter(this.fileService.onDidFilesChange, e => e.contains(this.userSettingsResource)),
+				Event.filter(
+					this.fileService.onDidRunOperation,
+					e =>
+						(e.isOperation(FileOperation.CREATE) ||
+							e.isOperation(FileOperation.COPY) ||
+							e.isOperation(FileOperation.DELETE) ||
+							e.isOperation(FileOperation.WRITE)) &&
+						extUri.isEqual(e.resource, userSettingsResource)
+				)
+			)(() => this._onDidChange.fire())
+		);
 	}
 
 	async loadConfiguration(): Promise<ConfigurationModel> {
@@ -615,7 +716,6 @@ export class UserSettings extends Disposable {
 }
 
 class ConfigurationInspectValue<V> implements IConfigurationValue<V> {
-
 	constructor(
 		private readonly key: string,
 		private readonly overrides: IConfigurationOverrides,
@@ -631,8 +731,7 @@ class ConfigurationInspectValue<V> implements IConfigurationValue<V> {
 		private readonly folderConfigurationModel: ConfigurationModel | undefined,
 		private readonly memoryConfigurationModel: ConfigurationModel,
 		private readonly layoutConfigurationModel: ConfigurationModel
-	) {
-	}
+	) {}
 
 	get value(): V | undefined {
 		return freeze(this._value);
@@ -741,7 +840,9 @@ class ConfigurationInspectValue<V> implements IConfigurationValue<V> {
 	private _workspaceInspectValue: InspectValue<V> | undefined | null;
 	private get workspaceInspectValue(): InspectValue<V> | null {
 		if (this._workspaceInspectValue === undefined) {
-			this._workspaceInspectValue = this.workspaceConfiguration ? this.workspaceConfiguration.inspect<V>(this.key, this.overrides.overrideIdentifier) : null;
+			this._workspaceInspectValue = this.workspaceConfiguration
+				? this.workspaceConfiguration.inspect<V>(this.key, this.overrides.overrideIdentifier)
+				: null;
 		}
 		return this._workspaceInspectValue;
 	}
@@ -757,7 +858,9 @@ class ConfigurationInspectValue<V> implements IConfigurationValue<V> {
 	private _workspaceFolderInspectValue: InspectValue<V> | undefined | null;
 	private get workspaceFolderInspectValue(): InspectValue<V> | null {
 		if (this._workspaceFolderInspectValue === undefined) {
-			this._workspaceFolderInspectValue = this.folderConfigurationModel ? this.folderConfigurationModel.inspect<V>(this.key, this.overrides.overrideIdentifier) : null;
+			this._workspaceFolderInspectValue = this.folderConfigurationModel
+				? this.folderConfigurationModel.inspect<V>(this.key, this.overrides.overrideIdentifier)
+				: null;
 		}
 		return this._workspaceFolderInspectValue;
 	}
@@ -801,11 +904,9 @@ class ConfigurationInspectValue<V> implements IConfigurationValue<V> {
 	get layout(): IInspectValue<V> | undefined {
 		return this.toInspectValue(this.layoutInspectValue);
 	}
-
 }
 
 export class Configuration {
-
 	private _workspaceConsolidatedConfiguration: ConfigurationModel | null = null;
 	private _foldersConsolidatedConfigurations = new ResourceMap<ConfigurationModel>();
 	private _layoutConfiguration: ConfigurationModel;
@@ -860,7 +961,9 @@ export class Configuration {
 	inspect<C>(key: string, overrides: IConfigurationOverrides, workspace: Workspace | undefined): IConfigurationValue<C> {
 		const consolidateConfigurationModel = this.getConsolidatedConfigurationModel(key, overrides, workspace);
 		const folderConfigurationModel = this.getFolderConfigurationModelForResource(overrides.resource, workspace);
-		const memoryConfigurationModel = overrides.resource ? this._memoryConfigurationByResource.get(overrides.resource) || this._memoryConfiguration : this._memoryConfiguration;
+		const memoryConfigurationModel = overrides.resource
+			? this._memoryConfigurationByResource.get(overrides.resource) || this._memoryConfiguration
+			: this._memoryConfiguration;
 		const overrideIdentifiers = new Set<string>();
 		for (const override of consolidateConfigurationModel.overrides) {
 			for (const overrideIdentifier of override.identifiers) {
@@ -886,7 +989,6 @@ export class Configuration {
 			memoryConfigurationModel,
 			this._layoutConfiguration
 		);
-
 	}
 
 	keys(workspace: Workspace | undefined): {
@@ -972,7 +1074,13 @@ export class Configuration {
 				const keys = [
 					...toKeys.filter(key => fromKeys.indexOf(key) === -1),
 					...fromKeys.filter(key => toKeys.indexOf(key) === -1),
-					...fromKeys.filter(key => !objects.equals(this._defaultConfiguration.override(overrideIdentifier).getValue(key), defaults.override(overrideIdentifier).getValue(key)))
+					...fromKeys.filter(
+						key =>
+							!objects.equals(
+								this._defaultConfiguration.override(overrideIdentifier).getValue(key),
+								defaults.override(overrideIdentifier).getValue(key)
+							)
+					)
 				];
 				overrides.push([overrideIdentifier, keys]);
 			}
@@ -1104,7 +1212,11 @@ export class Configuration {
 		return this._memoryConfigurationByResource;
 	}
 
-	private getConsolidatedConfigurationModel(section: string | undefined, overrides: IConfigurationOverrides, workspace: Workspace | undefined): ConfigurationModel {
+	private getConsolidatedConfigurationModel(
+		section: string | undefined,
+		overrides: IConfigurationOverrides,
+		workspace: Workspace | undefined
+	): ConfigurationModel {
 		let configurationModel = this.getConsolidatedConfigurationModelForResource(overrides, workspace);
 		if (overrides.overrideIdentifier) {
 			configurationModel = configurationModel.override(overrides.overrideIdentifier);
@@ -1147,7 +1259,13 @@ export class Configuration {
 
 	private getWorkspaceConsolidatedConfiguration(): ConfigurationModel {
 		if (!this._workspaceConsolidatedConfiguration) {
-			this._workspaceConsolidatedConfiguration = this._defaultConfiguration.merge(this.applicationConfiguration, this.userConfiguration, this._workspaceConfiguration, this._layoutConfiguration, this._memoryConfiguration);
+			this._workspaceConsolidatedConfiguration = this._defaultConfiguration.merge(
+				this.applicationConfiguration,
+				this.userConfiguration,
+				this._workspaceConfiguration,
+				this._layoutConfiguration,
+				this._memoryConfiguration
+			);
 		}
 		return this._workspaceConsolidatedConfiguration;
 	}
@@ -1203,7 +1321,7 @@ export class Configuration {
 			defaults: {
 				contents: this._defaultConfiguration.contents,
 				overrides: this._defaultConfiguration.overrides,
-				keys: this._defaultConfiguration.keys,
+				keys: this._defaultConfiguration.keys
 			},
 			policy: {
 				contents: this._policyConfiguration.contents,
@@ -1269,7 +1387,9 @@ export class Configuration {
 		this._defaultConfiguration.getKeysForOverrideIdentifier(overrideIdentifier).forEach(key => keys.add(key));
 		this.userConfiguration.getKeysForOverrideIdentifier(overrideIdentifier).forEach(key => keys.add(key));
 		this._workspaceConfiguration.getKeysForOverrideIdentifier(overrideIdentifier).forEach(key => keys.add(key));
-		this._folderConfigurations.forEach(folderConfiguration => folderConfiguration.getKeysForOverrideIdentifier(overrideIdentifier).forEach(key => keys.add(key)));
+		this._folderConfigurations.forEach(folderConfiguration =>
+			folderConfiguration.getKeysForOverrideIdentifier(overrideIdentifier).forEach(key => keys.add(key))
+		);
 		return [...keys.values()];
 	}
 
@@ -1305,7 +1425,6 @@ export class Configuration {
 	private static parseConfigurationModel(model: IConfigurationModel, logService: ILogService): ConfigurationModel {
 		return new ConfigurationModel(model.contents, model.keys, model.overrides, model.raw, logService);
 	}
-
 }
 
 export function mergeChanges(...changes: IConfigurationChange[]): IConfigurationChange {
@@ -1330,7 +1449,6 @@ export function mergeChanges(...changes: IConfigurationChange[]): IConfiguration
 }
 
 export class ConfigurationChangeEvent implements IConfigurationChangeEvent {
-
 	private readonly _marker = '\n';
 	private readonly _markerCode1 = this._marker.charCodeAt(0);
 	private readonly _markerCode2 = '.'.charCodeAt(0);
@@ -1421,7 +1539,10 @@ function compare(from: ConfigurationModel | undefined, to: ConfigurationModel | 
 	if (to && from) {
 		for (const identifier of fromOverrideIdentifiers) {
 			if (toOverrideIdentifiers.includes(identifier)) {
-				const result = compareConfigurationContents({ contents: from.getOverrideValue(undefined, identifier) || {}, keys: from.getKeysForOverrideIdentifier(identifier) }, { contents: to.getOverrideValue(undefined, identifier) || {}, keys: to.getKeysForOverrideIdentifier(identifier) });
+				const result = compareConfigurationContents(
+					{ contents: from.getOverrideValue(undefined, identifier) || {}, keys: from.getKeysForOverrideIdentifier(identifier) },
+					{ contents: to.getOverrideValue(undefined, identifier) || {}, keys: to.getKeysForOverrideIdentifier(identifier) }
+				);
 				overrides.push([identifier, [...result.added, ...result.removed, ...result.updated]]);
 			}
 		}
@@ -1430,13 +1551,12 @@ function compare(from: ConfigurationModel | undefined, to: ConfigurationModel | 
 	return { added, removed, updated, overrides };
 }
 
-function compareConfigurationContents(to: { keys: string[]; contents: IStringDictionary<unknown> } | undefined, from: { keys: string[]; contents: IStringDictionary<unknown> } | undefined) {
-	const added = to
-		? from ? to.keys.filter(key => from.keys.indexOf(key) === -1) : [...to.keys]
-		: [];
-	const removed = from
-		? to ? from.keys.filter(key => to.keys.indexOf(key) === -1) : [...from.keys]
-		: [];
+function compareConfigurationContents(
+	to: { keys: string[]; contents: IStringDictionary<unknown> } | undefined,
+	from: { keys: string[]; contents: IStringDictionary<unknown> } | undefined
+) {
+	const added = to ? (from ? to.keys.filter(key => from.keys.indexOf(key) === -1) : [...to.keys]) : [];
+	const removed = from ? (to ? from.keys.filter(key => to.keys.indexOf(key) === -1) : [...from.keys]) : [];
 	const updated: string[] = [];
 
 	if (to && from) {

@@ -44,9 +44,11 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 
 	activate(terminal: Terminal): void {
 		this._terminal = terminal;
-		this._register(this._terminal.onData(() => {
-			this._currentMarker = Boundary.Bottom;
-		}));
+		this._register(
+			this._terminal.onData(() => {
+				this._currentMarker = Boundary.Bottom;
+			})
+		);
 	}
 
 	constructor(
@@ -63,7 +65,9 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 		const markCapability = this._capabilities.get(TerminalCapability.BufferMarkDetection);
 		let markers: IMarker[] = [];
 		if (commandCapability) {
-			markers = coalesce(commandCapability.commands.filter(e => skipEmptyCommands ? e.exitCode !== undefined : true).map(e => e.promptStartMarker ?? e.marker));
+			markers = coalesce(
+				commandCapability.commands.filter(e => (skipEmptyCommands ? e.exitCode !== undefined : true)).map(e => e.promptStartMarker ?? e.marker)
+			);
 			// Allow navigating to the current command iff it has been executed, this ignores the
 			// skipEmptyCommands flag intenionally as chances are it's not going to be empty if an
 			// executed marker exists when this is requested.
@@ -115,7 +119,9 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 		}
 
 		if (marker === Boundary.Top) {
-			return !this._getMarkers(true).map(e => e.line).includes(0);
+			return !this._getMarkers(true)
+				.map(e => e.line)
+				.includes(0);
 		}
 
 		return !this._getMarkers(true).includes(marker);
@@ -130,9 +136,10 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 		}
 
 		let markerIndex;
-		const currentLineY = typeof this._currentMarker === 'object'
-			? this.getTargetScrollLine(this._currentMarker.line, scrollPosition)
-			: Math.min(getLine(this._terminal, this._currentMarker), this._terminal.buffer.active.baseY);
+		const currentLineY =
+			typeof this._currentMarker === 'object'
+				? this.getTargetScrollLine(this._currentMarker.line, scrollPosition)
+				: Math.min(getLine(this._terminal, this._currentMarker), this._terminal.buffer.active.baseY);
 		const viewportY = this._terminal.buffer.active.viewportY;
 		if (typeof this._currentMarker === 'object' ? !this._isMarkerInViewport(this._terminal, this._currentMarker) : currentLineY !== viewportY) {
 			// The user has scrolled, find the line based on the current scroll position. This only
@@ -176,9 +183,10 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 		}
 
 		let markerIndex;
-		const currentLineY = typeof this._currentMarker === 'object'
-			? this.getTargetScrollLine(this._currentMarker.line, scrollPosition)
-			: Math.min(getLine(this._terminal, this._currentMarker), this._terminal.buffer.active.baseY);
+		const currentLineY =
+			typeof this._currentMarker === 'object'
+				? this.getTargetScrollLine(this._currentMarker.line, scrollPosition)
+				: Math.min(getLine(this._terminal, this._currentMarker), this._terminal.buffer.active.baseY);
 		const viewportY = this._terminal.buffer.active.viewportY;
 		if (typeof this._currentMarker === 'object' ? !this._isMarkerInViewport(this._terminal, this._currentMarker) : currentLineY !== viewportY) {
 			// The user has scrolled, find the line based on the current scroll position. This only
@@ -243,7 +251,9 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 		if (offset === 0 && isMarker(marker)) {
 			return marker;
 		} else {
-			const offsetMarker = this._terminal?.registerMarker(-this._terminal.buffer.active.cursorY + toLineIndex(marker) - this._terminal.buffer.active.baseY + offset);
+			const offsetMarker = this._terminal?.registerMarker(
+				-this._terminal.buffer.active.cursorY + toLineIndex(marker) - this._terminal.buffer.active.baseY + offset
+			);
 			if (offsetMarker) {
 				return offsetMarker;
 			} else {
@@ -260,24 +270,15 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 		const line = toLineIndex(marker);
 		const promptRowCount = command.getPromptRowCount();
 		const commandRowCount = command.getCommandRowCount();
-		this._scrollToMarker(
-			line - (promptRowCount - 1),
-			position,
-			line + (commandRowCount - 1)
-		);
+		this._scrollToMarker(line - (promptRowCount - 1), position, line + (commandRowCount - 1));
 	}
 
 	revealRange(range: IBufferRange): void {
-		this._scrollToMarker(
-			range.start.y - 1,
-			ScrollPosition.Middle,
-			range.end.y - 1,
-			{
-				bufferRange: range,
-				// Ensure scroll shows the line when sticky scroll is enabled
-				forceScroll: !!this._configurationService.getValue(TerminalContribSettingId.StickyScrollEnabled)
-			}
-		);
+		this._scrollToMarker(range.start.y - 1, ScrollPosition.Middle, range.end.y - 1, {
+			bufferRange: range,
+			// Ensure scroll shows the line when sticky scroll is enabled
+			forceScroll: !!this._configurationService.getValue(TerminalContribSettingId.StickyScrollEnabled)
+		});
 	}
 
 	showCommandGuide(command: ITerminalCommand | undefined): void {
@@ -296,7 +297,7 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 			this._activeCommandGuide = command;
 
 			// Highlight output
-			const store = this._commandGuideDecorations.value = new DisposableStore();
+			const store = (this._commandGuideDecorations.value = new DisposableStore());
 			if (!command.executedMarker || !command.endMarker) {
 				return;
 			}
@@ -313,23 +314,24 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 				if (decoration) {
 					store.add(decoration);
 					let renderedElement: HTMLElement | undefined;
-					store.add(decoration.onRender(element => {
-						if (!renderedElement) {
-							renderedElement = element;
-							element.classList.add('terminal-command-guide');
-							if (i === 0) {
-								element.classList.add('top');
+					store.add(
+						decoration.onRender(element => {
+							if (!renderedElement) {
+								renderedElement = element;
+								element.classList.add('terminal-command-guide');
+								if (i === 0) {
+									element.classList.add('top');
+								}
+								if (i === decorationCount - 1) {
+									element.classList.add('bottom');
+								}
 							}
-							if (i === decorationCount - 1) {
-								element.classList.add('bottom');
-							}
-						}
-					}));
+						})
+					);
 				}
 			}
 		}
 	}
-
 
 	private _scrollState: { viewportY: number } | undefined;
 
@@ -356,7 +358,7 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 			const decoration = this._terminal.registerDecoration({
 				marker: this._createMarkerForOffset(startLine - 1, i),
 				x: range.start.x - 1,
-				width: (range.end.x - 1) - (range.start.x - 1) + 1,
+				width: range.end.x - 1 - (range.start.x - 1) + 1,
 				overviewRulerOptions: undefined
 			});
 			if (decoration) {
@@ -369,7 +371,9 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 						element.classList.add('terminal-range-highlight');
 					}
 				});
-				decoration.onDispose(() => { this._navigationDecorations = this._navigationDecorations?.filter(d => d !== decoration); });
+				decoration.onDispose(() => {
+					this._navigationDecorations = this._navigationDecorations?.filter(d => d !== decoration);
+				});
 			}
 		}
 	}
@@ -386,9 +390,12 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 			const decoration = this._terminal.registerDecoration({
 				marker: this._createMarkerForOffset(marker, i),
 				width: this._terminal.cols,
-				overviewRulerOptions: i === 0 ? {
-					color: color?.toString() || '#a0a0a0cc'
-				} : undefined
+				overviewRulerOptions:
+					i === 0
+						? {
+								color: color?.toString() || '#a0a0a0cc'
+							}
+						: undefined
 			});
 			if (decoration) {
 				this._navigationDecorations?.push(decoration);
@@ -412,7 +419,9 @@ export class MarkNavigationAddon extends Disposable implements IMarkTracker, ITe
 					}
 				});
 				// TODO: This is not efficient for a large decorationCount
-				decoration.onDispose(() => { this._navigationDecorations = this._navigationDecorations?.filter(d => d !== decoration); });
+				decoration.onDispose(() => {
+					this._navigationDecorations = this._navigationDecorations?.filter(d => d !== decoration);
+				});
 				// Number picked to align with symbol highlight in the editor
 				if (showOutline) {
 					timeout(350).then(() => {

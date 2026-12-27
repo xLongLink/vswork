@@ -31,7 +31,11 @@ import { resolveRemoteFolderUri } from '../../../workbench/contrib/sessions/brow
 import { INativeHostService } from '../../../platform/native/common/native.js';
 import { IFolderToOpen, IOpenedMainWindow } from '../../../platform/window/common/window.js';
 import { ILabelService, Verbosity } from '../../../platform/label/common/label.js';
-import { OPEN_VSCODE_WINDOW_COMMAND_ID, RETURN_TO_VSCODE_EDITOR_COMMAND_ID, SHOULD_SHOW_RETURN_TO_VSCODE_EDITOR_COMMAND_ID } from '../../../workbench/contrib/sessions/common/sessionCommands.js';
+import {
+	OPEN_VSCODE_WINDOW_COMMAND_ID,
+	RETURN_TO_VSCODE_EDITOR_COMMAND_ID,
+	SHOULD_SHOW_RETURN_TO_VSCODE_EDITOR_COMMAND_ID
+} from '../../../workbench/contrib/sessions/common/sessionCommands.js';
 import { IChat, ISession, ISessionWorkspaceConfig, isSessionCreated } from '../../../workbench/services/sessions/common/session.js';
 import { IResolvedSessionWorkspaceFile, ISessionWorkspacesService } from '../../../workbench/services/sessions/common/sessionWorkspaces.js';
 import { extUriBiasedIgnorePathCase } from '../../../base/common/resources.js';
@@ -45,13 +49,22 @@ export class OpenSessionInVSCodeAction extends Action2 {
 			id: OpenSessionInVSCodeAction.ID,
 			title: localize2('openInVSCode', 'Open in Editor'),
 			icon: Codicon.vscodeInsiders,
-			precondition: ContextKeyExpr.and(ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!, SessionsWelcomeVisibleContext.toNegated()),
-			menu: [{
-				id: AgentsWindowMenus.TitleBarCenterRight,
-				group: 'navigation',
-				order: 7,
-				when: ContextKeyExpr.and(ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!, SessionsWelcomeVisibleContext.toNegated(), IsPhoneLayoutContext.negate()),
-			}]
+			precondition: ContextKeyExpr.and(
+				ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!,
+				SessionsWelcomeVisibleContext.toNegated()
+			),
+			menu: [
+				{
+					id: AgentsWindowMenus.TitleBarCenterRight,
+					group: 'navigation',
+					order: 7,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.or(IsAuxiliaryWindowContext.toNegated(), LayoutModeContext)!,
+						SessionsWelcomeVisibleContext.toNegated(),
+						IsPhoneLayoutContext.negate()
+					)
+				}
+			]
 		});
 	}
 
@@ -85,15 +98,30 @@ export async function openSessionInVSCode(accessor: ServicesAccessor, session: I
 		}
 		foldersToOpen.push({
 			folderUri,
-			label: folderUri.scheme === Schemas.vscodeRemote ? labelService.getWorkspaceLabel(folder.workingDirectory, { verbose: Verbosity.LONG }) : undefined,
+			label: folderUri.scheme === Schemas.vscodeRemote ? labelService.getWorkspaceLabel(folder.workingDirectory, { verbose: Verbosity.LONG }) : undefined
 		});
 	}
 
 	const editorChatSession = getChatSessionToOpenInEditor(session, chat);
 	// Even with forceNewWindow, an editor window that already shows the workspace or folder is focused instead
-	const workspaceFile = workspace?.workspaceConfig && await getWorkspaceFileToOpen(workspace.workspaceConfig, foldersToOpen.map(folder => folder.folderUri), sessionWorkspacesService);
-	const workspaceToOpen = workspaceFile ?? await findOpenWorkspaceWithFolders(foldersToOpen.map(folder => folder.folderUri), nativeHostService, sessionWorkspacesService);
-	return nativeHostService.openWindow(workspaceToOpen ? [{ workspaceUri: workspaceToOpen }] : foldersToOpen, { forceNewWindow: true, chatSessionToOpen: URI.isUri(editorChatSession) ? editorChatSession : undefined });
+	const workspaceFile =
+		workspace?.workspaceConfig &&
+		(await getWorkspaceFileToOpen(
+			workspace.workspaceConfig,
+			foldersToOpen.map(folder => folder.folderUri),
+			sessionWorkspacesService
+		));
+	const workspaceToOpen =
+		workspaceFile ??
+		(await findOpenWorkspaceWithFolders(
+			foldersToOpen.map(folder => folder.folderUri),
+			nativeHostService,
+			sessionWorkspacesService
+		));
+	return nativeHostService.openWindow(workspaceToOpen ? [{ workspaceUri: workspaceToOpen }] : foldersToOpen, {
+		forceNewWindow: true,
+		chatSessionToOpen: URI.isUri(editorChatSession) ? editorChatSession : undefined
+	});
 }
 
 /**
@@ -101,35 +129,49 @@ export async function openSessionInVSCode(accessor: ServicesAccessor, session: I
  * (`file:`) folders; otherwise `undefined`. Opening several folders creates a new untitled workspace each time, which
  * no window shows yet, so the workspace of a window that already shows them is opened instead.
  */
-async function findOpenWorkspaceWithFolders(folders: readonly URI[], nativeHostService: INativeHostService, sessionWorkspacesService: ISessionWorkspacesService): Promise<URI | undefined> {
+async function findOpenWorkspaceWithFolders(
+	folders: readonly URI[],
+	nativeHostService: INativeHostService,
+	sessionWorkspacesService: ISessionWorkspacesService
+): Promise<URI | undefined> {
 	if (folders.length < 2 || folders.some(folder => folder.scheme !== Schemas.file)) {
 		return undefined;
 	}
 	const currentWindowId = getWindowId(mainWindow);
 	const windows = await nativeHostService.getWindows({ includeAuxiliaryWindows: false });
-	const workspaces = await Promise.all(windows.map(async window => {
-		if (window.id === currentWindowId || !isWorkspaceIdentifier(window.workspace)) {
-			return undefined;
-		}
-		try {
-			return await sessionWorkspacesService.resolveWorkspaceFile(window.workspace.configPath);
-		} catch {
-			return undefined;
-		}
-	}));
+	const workspaces = await Promise.all(
+		windows.map(async window => {
+			if (window.id === currentWindowId || !isWorkspaceIdentifier(window.workspace)) {
+				return undefined;
+			}
+			try {
+				return await sessionWorkspacesService.resolveWorkspaceFile(window.workspace.configPath);
+			} catch {
+				return undefined;
+			}
+		})
+	);
 	return workspaces.find(workspace => workspace && hasExactlyFolders(workspace, folders))?.uri;
 }
 
 /** Whether a workspace file has exactly these folders, which is unknown when some of its folder entries were not read. */
 function hasExactlyFolders(workspace: IResolvedSessionWorkspaceFile, folders: readonly URI[]): boolean {
-	return !workspace.skippedFolders && workspace.folders.length === folders.length && folders.every(folder => workspace.folders.some(candidate => extUriBiasedIgnorePathCase.isEqual(candidate, folder)));
+	return (
+		!workspace.skippedFolders &&
+		workspace.folders.length === folders.length &&
+		folders.every(folder => workspace.folders.some(candidate => extUriBiasedIgnorePathCase.isEqual(candidate, folder)))
+	);
 }
 
 /**
  * The workspace file a session was created in, under its current name, when its folders now are the ones to open for the
  * session. A workspace file that has other folders, or that the Agents window no longer knows or can't read, is not.
  */
-async function getWorkspaceFileToOpen(workspaceConfig: ISessionWorkspaceConfig, folders: readonly URI[], sessionWorkspacesService: ISessionWorkspacesService): Promise<URI | undefined> {
+async function getWorkspaceFileToOpen(
+	workspaceConfig: ISessionWorkspaceConfig,
+	folders: readonly URI[],
+	sessionWorkspacesService: ISessionWorkspacesService
+): Promise<URI | undefined> {
 	const known = sessionWorkspacesService.getWorkspace(workspaceConfig.uri);
 	if (!known) {
 		return undefined;
@@ -148,7 +190,7 @@ async function getWorkspaceFileToOpen(workspaceConfig: ISessionWorkspaceConfig, 
  * Provisional sessions remain owned by the Agents composer and may be replaced or disposed, so only materialized sessions are safe to share across windows.
  */
 export function getChatSessionToOpenInEditor(session: ISession | undefined, chat?: IChat): URI | undefined {
-	return session && isSessionCreated(session) ? chat?.resource ?? session.resource : undefined;
+	return session && isSessionCreated(session) ? (chat?.resource ?? session.resource) : undefined;
 }
 
 export class OpenVSCodeWindowAction extends Action2 {
@@ -163,8 +205,8 @@ export class OpenVSCodeWindowAction extends Action2 {
 				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyA,
 				weight: KeybindingWeight.WorkbenchContrib,
 				// On Linux, Ctrl+Shift+A is Toggle Block Comment, so defer to it in a focused writable editor.
-				when: ContextKeyExpr.or(IsLinuxContext.toNegated(), EditorAreaFocusContext.toNegated(), EditorContextKeys.readOnly),
-			},
+				when: ContextKeyExpr.or(IsLinuxContext.toNegated(), EditorAreaFocusContext.toNegated(), EditorContextKeys.readOnly)
+			}
 		});
 	}
 
@@ -184,11 +226,10 @@ export class OpenVSCodeWindowAction extends Action2 {
 }
 
 export class ReturnToVSCodeEditorAction extends Action2 {
-
 	constructor() {
 		super({
 			id: RETURN_TO_VSCODE_EDITOR_COMMAND_ID,
-			title: localize2('returnToVSCodeEditor', 'Return to VS Code Editor'),
+			title: localize2('returnToVSCodeEditor', 'Return to VS Code Editor')
 		});
 	}
 
@@ -199,11 +240,10 @@ export class ReturnToVSCodeEditorAction extends Action2 {
 }
 
 export class ShouldShowReturnToVSCodeEditorAction extends Action2 {
-
 	constructor() {
 		super({
 			id: SHOULD_SHOW_RETURN_TO_VSCODE_EDITOR_COMMAND_ID,
-			title: localize2('shouldShowReturnToVSCodeEditor', 'Check Whether to Show Return to VS Code Editor'),
+			title: localize2('shouldShowReturnToVSCodeEditor', 'Check Whether to Show Return to VS Code Editor')
 		});
 	}
 
@@ -224,16 +264,19 @@ export async function returnToVSCodeEditor(nativeHostService: INativeHostService
 }
 
 export class OpenInVSCodeWidgetContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.openInVSCode.widget';
 
-	constructor(
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IActionViewItemService actionViewItemService: IActionViewItemService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
-		this._register(actionViewItemService.register(AgentsWindowMenus.TitleBarCenterRight, OpenSessionInVSCodeAction.ID, (action, options) => {
-			return instantiationService.createInstance(OpenInVSCodeTitleBarWidget, action, options, OpenVSCodeWindowAction.ID);
-		}, undefined));
+		this._register(
+			actionViewItemService.register(
+				AgentsWindowMenus.TitleBarCenterRight,
+				OpenSessionInVSCodeAction.ID,
+				(action, options) => {
+					return instantiationService.createInstance(OpenInVSCodeTitleBarWidget, action, options, OpenVSCodeWindowAction.ID);
+				},
+				undefined
+			)
+		);
 	}
 }

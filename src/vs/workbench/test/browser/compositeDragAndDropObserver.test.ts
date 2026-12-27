@@ -10,7 +10,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/comm
 import { CompositeDragAndDropObserver } from '../../browser/dnd.js';
 
 suite('CompositeDragAndDropObserver', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('releases disposed target registrations', async function () {
@@ -33,7 +32,11 @@ suite('CompositeDragAndDropObserver', () => {
 			this.skip(); // Run the Electron suite with --js-flags=--expose-gc.
 		}
 		function registerAndDispose(): WeakRef<IDisposable> {
-			const registration = CompositeDragAndDropObserver.INSTANCE.registerDraggable(document.createElement('div'), () => ({ type: 'view', id: 'test-view' }), {});
+			const registration = CompositeDragAndDropObserver.INSTANCE.registerDraggable(
+				document.createElement('div'),
+				() => ({ type: 'view', id: 'test-view' }),
+				{}
+			);
 			registration.dispose();
 			return new WeakRef(registration);
 		}
@@ -48,14 +51,16 @@ suite('CompositeDragAndDropObserver', () => {
 		const target = document.createElement('div');
 		const events: string[] = [];
 		store.add(CompositeDragAndDropObserver.INSTANCE.registerDraggable(source, () => ({ type: 'view', id: 'test-view' }), {}));
-		store.add(CompositeDragAndDropObserver.INSTANCE.registerTarget(target, {
-			onDragStart: e => events.push(`start:${e.dragAndDropData.getData().id}`),
-			onDragEnter: () => events.push('enter'),
-			onDragOver: () => events.push('over'),
-			onDragLeave: () => events.push('leave'),
-			onDrop: e => events.push(`drop:${e.dragAndDropData.getData().id}`),
-			onDragEnd: () => events.push('end')
-		}));
+		store.add(
+			CompositeDragAndDropObserver.INSTANCE.registerTarget(target, {
+				onDragStart: e => events.push(`start:${e.dragAndDropData.getData().id}`),
+				onDragEnter: () => events.push('enter'),
+				onDragOver: () => events.push('over'),
+				onDragLeave: () => events.push('leave'),
+				onDrop: e => events.push(`drop:${e.dragAndDropData.getData().id}`),
+				onDragEnd: () => events.push('end')
+			})
+		);
 		source.dispatchEvent(new DragEvent('dragstart'));
 		for (const type of ['dragenter', 'dragover', 'dragleave', 'drop']) {
 			target.dispatchEvent(new DragEvent(type));
@@ -70,14 +75,18 @@ suite('CompositeDragAndDropObserver', () => {
 		const liveTarget = document.createElement('div');
 		const events: string[] = [];
 		store.add(CompositeDragAndDropObserver.INSTANCE.registerDraggable(source, () => ({ type: 'composite', id: 'test-composite' }), {}));
-		const removed = store.add(CompositeDragAndDropObserver.INSTANCE.registerTarget(removedTarget, {
-			onDragStart: () => events.push('removed-start'),
-			onDrop: () => events.push('removed-drop'),
-			onDragEnd: () => events.push('removed-end')
-		}));
-		store.add(CompositeDragAndDropObserver.INSTANCE.registerTarget(liveTarget, {
-			onDrop: e => events.push(e.dragAndDropData.getData().id)
-		}));
+		const removed = store.add(
+			CompositeDragAndDropObserver.INSTANCE.registerTarget(removedTarget, {
+				onDragStart: () => events.push('removed-start'),
+				onDrop: () => events.push('removed-drop'),
+				onDragEnd: () => events.push('removed-end')
+			})
+		);
+		store.add(
+			CompositeDragAndDropObserver.INSTANCE.registerTarget(liveTarget, {
+				onDrop: e => events.push(e.dragAndDropData.getData().id)
+			})
+		);
 		removed.dispose();
 		removed.dispose();
 		source.dispatchEvent(new DragEvent('dragstart'));
@@ -91,13 +100,17 @@ suite('CompositeDragAndDropObserver', () => {
 		const source = document.createElement('div');
 		const peer = document.createElement('div');
 		const events: string[] = [];
-		const removed = store.add(CompositeDragAndDropObserver.INSTANCE.registerDraggable(source, () => ({ type: 'view', id: 'removed' }), {
-			onDragStart: () => events.push('removed-start'),
-			onDragEnd: () => events.push('removed-end')
-		}));
-		store.add(CompositeDragAndDropObserver.INSTANCE.registerDraggable(peer, () => ({ type: 'view', id: 'peer' }), {
-			onDragStart: e => events.push(e.dragAndDropData.getData().id)
-		}));
+		const removed = store.add(
+			CompositeDragAndDropObserver.INSTANCE.registerDraggable(source, () => ({ type: 'view', id: 'removed' }), {
+				onDragStart: () => events.push('removed-start'),
+				onDragEnd: () => events.push('removed-end')
+			})
+		);
+		store.add(
+			CompositeDragAndDropObserver.INSTANCE.registerDraggable(peer, () => ({ type: 'view', id: 'peer' }), {
+				onDragStart: e => events.push(e.dragAndDropData.getData().id)
+			})
+		);
 		removed.dispose();
 		removed.dispose();
 		source.dispatchEvent(new DragEvent('dragstart'));

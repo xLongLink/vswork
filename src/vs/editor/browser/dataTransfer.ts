@@ -9,7 +9,6 @@ import { Mimes } from '../../base/common/mime.js';
 import { URI } from '../../base/common/uri.js';
 import { CodeDataTransfers, getPathForFile } from '../../platform/dnd/browser/dnd.js';
 
-
 export function toVSDataTransfer(dataTransfer: DataTransfer): VSDataTransfer {
 	const vsDataTransfer = new VSDataTransfer();
 	for (const item of dataTransfer.items) {
@@ -35,12 +34,7 @@ function createFileDataTransferItemFromFile(file: File): IDataTransferItem {
 	});
 }
 
-const INTERNAL_DND_MIME_TYPES = Object.freeze([
-	CodeDataTransfers.EDITORS,
-	CodeDataTransfers.FILES,
-	DataTransfers.RESOURCES,
-	DataTransfers.INTERNAL_URI_LIST,
-]);
+const INTERNAL_DND_MIME_TYPES = Object.freeze([CodeDataTransfers.EDITORS, CodeDataTransfers.FILES, DataTransfers.RESOURCES, DataTransfers.INTERNAL_URI_LIST]);
 
 export function toExternalVSDataTransfer(sourceDataTransfer: DataTransfer, overwriteUriList = false): VSDataTransfer {
 	const vsDataTransfer = toVSDataTransfer(sourceDataTransfer);

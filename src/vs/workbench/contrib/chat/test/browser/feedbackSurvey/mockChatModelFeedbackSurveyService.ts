@@ -10,7 +10,6 @@ import { IChatResponseViewModel } from '../../../common/model/chatViewModel.js';
 
 /** Never offers a survey, matching any build without the experiment configured. */
 export class MockChatModelFeedbackSurveyService implements IChatModelFeedbackSurveyService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onDidChangeSurveyState = Event.None;
@@ -20,10 +19,10 @@ export class MockChatModelFeedbackSurveyService implements IChatModelFeedbackSur
 		return undefined;
 	}
 
-	toggle(_response: IChatResponseViewModel): void { }
-	notifyModelSwitchedAway(_sessionResource: URI, _fromModelId: string, _toModelId: string): void { }
-	answerChoice(_response: IChatResponseViewModel, _stepId: string, _optionId: string): void { }
-	submit(_response: IChatResponseViewModel, _comment?: string): void { }
-	dismiss(_response: IChatResponseViewModel, _comment?: string): void { }
-	setCommentDraft(_response: IChatResponseViewModel, _comment: string): void { }
+	toggle(_response: IChatResponseViewModel): void {}
+	notifyModelSwitchedAway(_sessionResource: URI, _fromModelId: string, _toModelId: string): void {}
+	answerChoice(_response: IChatResponseViewModel, _stepId: string, _optionId: string): void {}
+	submit(_response: IChatResponseViewModel, _comment?: string): void {}
+	dismiss(_response: IChatResponseViewModel, _comment?: string): void {}
+	setCommentDraft(_response: IChatResponseViewModel, _comment: string): void {}
 }

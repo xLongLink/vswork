@@ -34,7 +34,6 @@ export function getTerminalUri(workspaceId: string, instanceId: number, title?: 
 	});
 }
 
-
 export interface ITerminalIdentifier {
 	workspaceId: string;
 	instanceId: number | undefined;

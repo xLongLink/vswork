@@ -5,12 +5,44 @@
 
 import { URI } from '../../../base/common/uri.js';
 import { LanguageFeatureRegistry, NotebookInfo, NotebookInfoResolver } from '../languageFeatureRegistry.js';
-import { CodeActionProvider, CodeLensProvider, CompletionItemProvider, DocumentPasteEditProvider, DeclarationProvider, DefinitionProvider, DocumentColorProvider, DocumentFormattingEditProvider, MultiDocumentHighlightProvider, DocumentHighlightProvider, DocumentDropEditProvider, DocumentRangeFormattingEditProvider, DocumentRangeSemanticTokensProvider, DocumentSemanticTokensProvider, DocumentSymbolProvider, EvaluatableExpressionProvider, FoldingRangeProvider, HoverProvider, ImplementationProvider, InlayHintsProvider, InlineCompletionsProvider, InlineValuesProvider, LinkedEditingRangeProvider, LinkProvider, OnTypeFormattingEditProvider, ReferenceProvider, RenameProvider, SelectionRangeProvider, SignatureHelpProvider, StructuralDiffProvider, TypeDefinitionProvider, NewSymbolNamesProvider } from '../languages.js';
+import {
+	CodeActionProvider,
+	CodeLensProvider,
+	CompletionItemProvider,
+	DocumentPasteEditProvider,
+	DeclarationProvider,
+	DefinitionProvider,
+	DocumentColorProvider,
+	DocumentFormattingEditProvider,
+	MultiDocumentHighlightProvider,
+	DocumentHighlightProvider,
+	DocumentDropEditProvider,
+	DocumentRangeFormattingEditProvider,
+	DocumentRangeSemanticTokensProvider,
+	DocumentSemanticTokensProvider,
+	DocumentSymbolProvider,
+	EvaluatableExpressionProvider,
+	FoldingRangeProvider,
+	HoverProvider,
+	ImplementationProvider,
+	InlayHintsProvider,
+	InlineCompletionsProvider,
+	InlineValuesProvider,
+	LinkedEditingRangeProvider,
+	LinkProvider,
+	OnTypeFormattingEditProvider,
+	ReferenceProvider,
+	RenameProvider,
+	SelectionRangeProvider,
+	SignatureHelpProvider,
+	StructuralDiffProvider,
+	TypeDefinitionProvider,
+	NewSymbolNamesProvider
+} from '../languages.js';
 import { ILanguageFeaturesService } from './languageFeatures.js';
 import { InstantiationType, registerSingleton } from '../../../platform/instantiation/common/extensions.js';
 
 export class LanguageFeaturesService implements ILanguageFeaturesService {
-
 	declare _serviceBrand: undefined;
 
 	readonly referenceProvider = new LanguageFeatureRegistry<ReferenceProvider>(this._score.bind(this));
@@ -55,7 +87,6 @@ export class LanguageFeaturesService implements ILanguageFeaturesService {
 	private _score(uri: URI): NotebookInfo | undefined {
 		return this._notebookTypeResolver?.(uri);
 	}
-
 }
 
 registerSingleton(ILanguageFeaturesService, LanguageFeaturesService, InstantiationType.Delayed);

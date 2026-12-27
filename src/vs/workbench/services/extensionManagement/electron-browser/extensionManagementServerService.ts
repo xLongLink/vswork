@@ -18,7 +18,6 @@ import { NativeExtensionManagementService } from './nativeExtensionManagementSer
 import { Disposable } from '../../../../base/common/lifecycle.js';
 
 export class ExtensionManagementServerService extends Disposable implements IExtensionManagementServerService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly localExtensionManagementServer: IExtensionManagementServer;
@@ -29,21 +28,28 @@ export class ExtensionManagementServerService extends Disposable implements IExt
 		@ISharedProcessService sharedProcessService: ISharedProcessService,
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
 		@ILabelService labelService: ILabelService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
-		const localExtensionManagementService = this._register(instantiationService.createInstance(NativeExtensionManagementService, sharedProcessService.getChannel('extensions')));
-		this.localExtensionManagementServer = { extensionManagementService: localExtensionManagementService, id: 'local', label: localize('local', "Local") };
+		const localExtensionManagementService = this._register(
+			instantiationService.createInstance(NativeExtensionManagementService, sharedProcessService.getChannel('extensions'))
+		);
+		this.localExtensionManagementServer = { extensionManagementService: localExtensionManagementService, id: 'local', label: localize('local', 'Local') };
 		const remoteAgentConnection = remoteAgentService.getConnection();
 		if (remoteAgentConnection) {
-			const extensionManagementService = instantiationService.createInstance(NativeRemoteExtensionManagementService, remoteAgentConnection.getChannel<IChannel>('extensions'), this.localExtensionManagementServer);
+			const extensionManagementService = instantiationService.createInstance(
+				NativeRemoteExtensionManagementService,
+				remoteAgentConnection.getChannel<IChannel>('extensions'),
+				this.localExtensionManagementServer
+			);
 			this.remoteExtensionManagementServer = {
 				id: 'remote',
 				extensionManagementService,
-				get label() { return labelService.getHostLabel(Schemas.vscodeRemote, remoteAgentConnection.remoteAuthority) || localize('remote', "Remote"); },
+				get label() {
+					return labelService.getHostLabel(Schemas.vscodeRemote, remoteAgentConnection.remoteAuthority) || localize('remote', 'Remote');
+				}
 			};
 		}
-
 	}
 
 	getExtensionManagementServer(extension: IExtension): IExtensionManagementServer {

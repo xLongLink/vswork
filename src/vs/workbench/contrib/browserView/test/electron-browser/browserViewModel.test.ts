@@ -8,7 +8,12 @@ import { Event } from '../../../../../base/common/event.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { upcastPartial } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { BrowserViewStorageScope, browserZoomDefaultIndex, IBrowserViewService, IBrowserViewState } from '../../../../../platform/browserView/common/browserView.js';
+import {
+	BrowserViewStorageScope,
+	browserZoomDefaultIndex,
+	IBrowserViewService,
+	IBrowserViewState
+} from '../../../../../platform/browserView/common/browserView.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
@@ -42,7 +47,7 @@ suite('BrowserViewModel', () => {
 		elementSelectionState: { active: false, options: {} },
 		isAreaSelectionActive: false,
 		device: undefined,
-		audiences: [],
+		audiences: []
 	};
 
 	test('blocks sharing reported parser-differential authorities with the agent', async () => {
@@ -52,21 +57,21 @@ suite('BrowserViewModel', () => {
 		configService.setUserConfiguration(AgentNetworkDomainSettingId.DeniedNetworkDomains, []);
 		const networkFilterService = disposables.add(new AgentNetworkFilterService(configService));
 		const browserViewService = upcastPartial<IBrowserViewService>({
-			destroyBrowserView: async () => { },
+			destroyBrowserView: async () => {}
 		});
 		const browserViewWorkbenchService = upcastPartial<IBrowserViewWorkbenchService>({
 			isSharingAvailable: true,
-			onDidChangeSharingAvailable: Event.None,
+			onDidChangeSharingAvailable: Event.None
 		});
 		let infoCalls = 0;
 		const dialogService = upcastPartial<IDialogService>({
 			info: async () => {
 				infoCalls++;
-			},
+			}
 		});
 		const zoomService = upcastPartial<IBrowserZoomService>({
 			onDidChangeZoom: Event.None,
-			getEffectiveZoomIndex: () => browserZoomDefaultIndex,
+			getEffectiveZoomIndex: () => browserZoomDefaultIndex
 		});
 		const urls = [
 			'http://a@b@127.0.0.1:3000/private',
@@ -74,35 +79,42 @@ suite('BrowserViewModel', () => {
 			'http://[::1]:3000/private',
 			'http://[::ffff:127.0.0.1]:3000/private',
 			'https://evil.com%2fx/',
-			'https://evil.com%5c/',
+			'https://evil.com%5c/'
 		];
-		const results = await Promise.all(urls.map((url, index) => {
-			const model = disposables.add(new BrowserViewModel(
-				`page-${index}`,
-				{ windowId: 1 },
-				{ type: 'user' },
-				undefined,
-				{ ...initialState, url },
-				browserViewService,
-				createBrowserViewEventEmitters(disposables.add(new DisposableStore())),
-				browserViewWorkbenchService,
-				NullTelemetryService,
-				dialogService,
-				upcastPartial<IStorageService>({}),
-				zoomService,
-				networkFilterService,
-				new NullLogService(),
-			));
-			return model.setSharedWithAgent(true);
-		}));
+		const results = await Promise.all(
+			urls.map((url, index) => {
+				const model = disposables.add(
+					new BrowserViewModel(
+						`page-${index}`,
+						{ windowId: 1 },
+						{ type: 'user' },
+						undefined,
+						{ ...initialState, url },
+						browserViewService,
+						createBrowserViewEventEmitters(disposables.add(new DisposableStore())),
+						browserViewWorkbenchService,
+						NullTelemetryService,
+						dialogService,
+						upcastPartial<IStorageService>({}),
+						zoomService,
+						networkFilterService,
+						new NullLogService()
+					)
+				);
+				return model.setSharedWithAgent(true);
+			})
+		);
 
-		assert.deepStrictEqual({
-			results,
-			infoCalls,
-		}, {
-			results: urls.map(() => undefined),
-			infoCalls: urls.length,
-		});
+		assert.deepStrictEqual(
+			{
+				results,
+				infoCalls
+			},
+			{
+				results: urls.map(() => undefined),
+				infoCalls: urls.length
+			}
+		);
 	});
 
 	test('reflects main-process favicon state after navigation and renderer recreation', () => {
@@ -112,25 +124,27 @@ suite('BrowserViewModel', () => {
 		const error = { url: failedUrl, errorCode: -105, errorDescription: 'ERR_NAME_NOT_RESOLVED' };
 		const createModel = (state: IBrowserViewState) => {
 			const events = createBrowserViewEventEmitters(disposables.add(new DisposableStore()));
-			const model = disposables.add(new BrowserViewModel(
-				'favicon-recovery',
-				{ windowId: 1 },
-				{ type: 'user' },
-				undefined,
-				state,
-				upcastPartial<IBrowserViewService>({
-					destroyBrowserView: async () => { },
-					setBrowserZoomIndex: async () => { },
-				}),
-				events,
-				upcastPartial<IBrowserViewWorkbenchService>({ isSharingAvailable: true, onDidChangeSharingAvailable: Event.None }),
-				NullTelemetryService,
-				upcastPartial<IDialogService>({}),
-				upcastPartial<IStorageService>({}),
-				upcastPartial<IBrowserZoomService>({ onDidChangeZoom: Event.None, getEffectiveZoomIndex: () => browserZoomDefaultIndex }),
-				disposables.add(new AgentNetworkFilterService(new TestConfigurationService())),
-				new NullLogService(),
-			));
+			const model = disposables.add(
+				new BrowserViewModel(
+					'favicon-recovery',
+					{ windowId: 1 },
+					{ type: 'user' },
+					undefined,
+					state,
+					upcastPartial<IBrowserViewService>({
+						destroyBrowserView: async () => {},
+						setBrowserZoomIndex: async () => {}
+					}),
+					events,
+					upcastPartial<IBrowserViewWorkbenchService>({ isSharingAvailable: true, onDidChangeSharingAvailable: Event.None }),
+					NullTelemetryService,
+					upcastPartial<IDialogService>({}),
+					upcastPartial<IStorageService>({}),
+					upcastPartial<IBrowserZoomService>({ onDidChangeZoom: Event.None, getEffectiveZoomIndex: () => browserZoomDefaultIndex }),
+					disposables.add(new AgentNetworkFilterService(new TestConfigurationService())),
+					new NullLogService()
+				)
+			);
 			return { model, events };
 		};
 		const original = createModel({ ...initialState, url, lastFavicon: favicon });
@@ -150,11 +164,14 @@ suite('BrowserViewModel', () => {
 		recreated.model.dispose();
 
 		const recreatedRecovered = createModel({ ...initialState, url, lastFavicon: favicon }).model.favicon;
-		assert.deepStrictEqual({ failed, recreatedFailed, recovered, recreatedRecovered }, {
-			failed: undefined,
-			recreatedFailed: undefined,
-			recovered: favicon,
-			recreatedRecovered: favicon,
-		});
+		assert.deepStrictEqual(
+			{ failed, recreatedFailed, recovered, recreatedRecovered },
+			{
+				failed: undefined,
+				recreatedFailed: undefined,
+				recovered: favicon,
+				recreatedRecovered: favicon
+			}
+		);
 	});
 });

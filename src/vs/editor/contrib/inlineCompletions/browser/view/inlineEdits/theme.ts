@@ -8,7 +8,17 @@ import { Color } from '../../../../../../base/common/color.js';
 import { BugIndicatingError } from '../../../../../../base/common/errors.js';
 import { IObservable, observableFromEventOpts } from '../../../../../../base/common/observable.js';
 import { localize } from '../../../../../../nls.js';
-import { buttonBackground, buttonForeground, diffInserted, diffInsertedLine, diffRemoved, editorBackground, editorHoverBackground, editorHoverBorder, editorHoverForeground } from '../../../../../../platform/theme/common/colorRegistry.js';
+import {
+	buttonBackground,
+	buttonForeground,
+	diffInserted,
+	diffInsertedLine,
+	diffRemoved,
+	editorBackground,
+	editorHoverBackground,
+	editorHoverBorder,
+	editorHoverForeground
+} from '../../../../../../platform/theme/common/colorRegistry.js';
 import { asCssVariable, ColorIdentifier, darken, registerColor, transparent } from '../../../../../../platform/theme/common/colorUtils.js';
 import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
 import { InlineCompletionEditorType } from '../../model/provideInlineCompletions.js';
@@ -78,7 +88,7 @@ export const inlineEditIndicatorPrimaryBackground = registerColor(
 		light: transparent(inlineEditIndicatorPrimaryBorder, 0.5),
 		dark: transparent(inlineEditIndicatorPrimaryBorder, 0.4),
 		hcDark: transparent(inlineEditIndicatorPrimaryBorder, 0.4),
-		hcLight: transparent(inlineEditIndicatorPrimaryBorder, 0.5),
+		hcLight: transparent(inlineEditIndicatorPrimaryBorder, 0.5)
 	},
 	localize('inlineEdit.gutterIndicator.primaryBackground', 'Background color for the primary inline edit gutter indicator.')
 );
@@ -121,7 +131,7 @@ export const inlineEditIndicatorBackground = registerColor(
 		hcDark: transparent('tab.inactiveBackground', 0.5),
 		hcLight: transparent('tab.inactiveBackground', 0.5),
 		dark: transparent('tab.inactiveBackground', 0.5),
-		light: '#5f5f5f18',
+		light: '#5f5f5f18'
 	},
 	localize('inlineEdit.gutterIndicator.background', 'Background color for the inline edit gutter indicator.')
 );
@@ -173,11 +183,11 @@ const tabWillAcceptOriginalBorder = registerColor(
 );
 
 export function getModifiedBorderColor(tabAction: IObservable<InlineEditTabAction>): IObservable<string> {
-	return tabAction.map(a => a === InlineEditTabAction.Accept ? tabWillAcceptModifiedBorder : modifiedBorder);
+	return tabAction.map(a => (a === InlineEditTabAction.Accept ? tabWillAcceptModifiedBorder : modifiedBorder));
 }
 
 export function getOriginalBorderColor(tabAction: IObservable<InlineEditTabAction>): IObservable<string> {
-	return tabAction.map(a => a === InlineEditTabAction.Accept ? tabWillAcceptOriginalBorder : originalBorder);
+	return tabAction.map(a => (a === InlineEditTabAction.Accept ? tabWillAcceptOriginalBorder : originalBorder));
 }
 
 export function getEditorBlendedColor(colorIdentifier: ColorIdentifier | IObservable<ColorIdentifier>, themeService: IThemeService): IObservable<Color> {
@@ -197,17 +207,19 @@ export function getEditorBackgroundColor(editorType: InlineCompletionEditorType)
 	let color;
 	switch (editorType) {
 		case InlineCompletionEditorType.TextEditor:
-			color = editorBackground; break;
+			color = editorBackground;
+			break;
 		case InlineCompletionEditorType.DiffEditor:
-			color = editorBackground; break;
+			color = editorBackground;
+			break;
 		case InlineCompletionEditorType.Notebook:
-			color = 'notebook.cellEditorBackground'; break;
+			color = 'notebook.cellEditorBackground';
+			break;
 		default:
 			assertNever(editorType, 'Not supported editor type yet');
 	}
 	return asCssVariable(color);
 }
-
 
 export function observeColor(colorIdentifier: ColorIdentifier, themeService: IThemeService): IObservable<Color> {
 	return observableFromEventOpts(

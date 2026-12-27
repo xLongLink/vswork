@@ -12,16 +12,18 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { ChatModelHold, IChatWindowChatSession, isChatWindowChatGone } from '../../../browser/chatEditor/sessionChatOpening.js';
 
 suite('Chat window opening (sessions)', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('Chat model hold', () => {
-
 		const resource = URI.parse('chat:/a');
 
 		function setup() {
 			const counter = { refs: 0, acquired: 0 };
-			const acquire = () => { counter.refs++; counter.acquired++; return toDisposable(() => counter.refs--); };
+			const acquire = () => {
+				counter.refs++;
+				counter.acquired++;
+				return toDisposable(() => counter.refs--);
+			};
 			return { counter, acquire };
 		}
 

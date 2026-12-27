@@ -29,7 +29,6 @@ import { getModelHoverContent } from '../widget/input/modelPicker/modelPickerHov
 import { getCompactCodicon } from '../chatIcons.js';
 import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
 
-
 export interface IChatSessionPickerDelegate {
 	readonly onDidChangeOption: Event<IChatSessionProviderOptionItem>;
 	getCurrentOption(): IChatSessionProviderOptionItem | undefined;
@@ -57,14 +56,14 @@ export class ChatSessionPickerActionItem extends ActionWidgetDropdownActionViewI
 		@ICommandService protected readonly commandService: ICommandService,
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
-		@IOpenerService private readonly openerService: IOpenerService,
+		@IOpenerService private readonly openerService: IOpenerService
 	) {
 		const { group, item } = initialState;
 		const actionWithLabel: IAction = {
 			...action,
 			label: item?.name || group.name,
 			tooltip: item?.description ?? group.description ?? group.name,
-			run: () => { }
+			run: () => {}
 		};
 
 		const sessionPickerActionWidgetOptions: Omit<IActionWidgetDropdownOptions, 'label' | 'labelRenderer'> = {
@@ -74,28 +73,32 @@ export class ChatSessionPickerActionItem extends ActionWidgetDropdownActionViewI
 			actionBarActionProvider: undefined,
 			reporter: { id: group.id, name: `ChatSession:${group.name}`, includeOptions: false },
 			getAnchor: () => this._getAnchorElement(),
-			listOptions: withChatInputPickerMotion(undefined),
+			listOptions: withChatInputPickerMotion(undefined)
 		};
 
 		super(actionWithLabel, sessionPickerActionWidgetOptions, actionWidgetService, keybindingService, contextKeyService, telemetryService);
 		this.currentOption = item;
 
-		this._register(this.delegate.onDidChangeOption(newOption => {
-			this.currentOption = newOption;
-			if (this.element) {
-				this.renderLabel(this.element);
-			}
-			this.updateEnabled();
-		}));
-
-		const pickerOptions = this._pickerOptions;
-		if (pickerOptions) {
-			this._register(autorun(reader => {
-				pickerOptions.compact.read(reader);
+		this._register(
+			this.delegate.onDidChangeOption(newOption => {
+				this.currentOption = newOption;
 				if (this.element) {
 					this.renderLabel(this.element);
 				}
-			}));
+				this.updateEnabled();
+			})
+		);
+
+		const pickerOptions = this._pickerOptions;
+		if (pickerOptions) {
+			this._register(
+				autorun(reader => {
+					pickerOptions.compact.read(reader);
+					if (this.element) {
+						this.renderLabel(this.element);
+					}
+				})
+			);
 		}
 	}
 
@@ -189,12 +192,14 @@ export class ChatSessionPickerActionItem extends ActionWidgetDropdownActionViewI
 					maxInputTokens: optionItem.modelMetadata.maxInputTokens ?? 0,
 					maxOutputTokens: optionItem.modelMetadata.maxOutputTokens ?? 0,
 					maxContextWindowTokens: optionItem.modelMetadata.maxContextWindowTokens,
-					capabilities: optionItem.modelMetadata.capabilities ? {
-						vision: optionItem.modelMetadata.capabilities.vision,
-						toolCalling: optionItem.modelMetadata.capabilities.toolCalling,
-					} : undefined,
-					isDefaultForLocation: {},
-				},
+					capabilities: optionItem.modelMetadata.capabilities
+						? {
+								vision: optionItem.modelMetadata.capabilities.vision,
+								toolCalling: optionItem.modelMetadata.capabilities.toolCalling
+							}
+						: undefined,
+					isDefaultForLocation: {}
+				}
 			};
 			const hover = getModelHoverContent(syntheticModel, isUBB, undefined, this.openerService);
 			if (hover) {
@@ -220,7 +225,7 @@ export class ChatSessionPickerActionItem extends ActionWidgetDropdownActionViewI
 			description: option.description,
 			tooltip: option.description ?? option.name,
 			label: option.name,
-			run: () => { }
+			run: () => {}
 		};
 	}
 
@@ -241,7 +246,7 @@ export class ChatSessionPickerActionItem extends ActionWidgetDropdownActionViewI
 		const group = this.delegate.getOptionGroup();
 		const compact = this._pickerOptions?.compact.get() ?? false;
 		element.classList.toggle('compact', compact);
-		const label = this.currentOption?.name ?? group?.description ?? localize('chat.sessionPicker.label', "Pick Option");
+		const label = this.currentOption?.name ?? group?.description ?? localize('chat.sessionPicker.label', 'Pick Option');
 		// If the current option is the default and has an icon, collapse the text and show only the icon
 		const isDefaultWithIcon = this.currentOption?.default && this.currentOption?.icon;
 		element.classList.toggle('icon-only', compact && !!this.currentOption?.icon);

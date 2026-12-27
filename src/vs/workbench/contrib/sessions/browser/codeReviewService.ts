@@ -27,13 +27,17 @@ export const enum PRReviewStateKind {
 	None = 'none',
 	Loading = 'loading',
 	Loaded = 'loaded',
-	Error = 'error',
+	Error = 'error'
 }
 
 export type IPRReviewState =
 	| { readonly kind: PRReviewStateKind.None }
 	| { readonly kind: PRReviewStateKind.Loading }
-	| { readonly kind: PRReviewStateKind.Loaded; readonly comments: readonly IPRReviewComment[]; readonly incompletePullRequests: readonly Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>[] }
+	| {
+			readonly kind: PRReviewStateKind.Loaded;
+			readonly comments: readonly IPRReviewComment[];
+			readonly incompletePullRequests: readonly Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>[];
+	  }
 	| { readonly kind: PRReviewStateKind.Error; readonly reason: string };
 
 export interface IPRReviewComment {
@@ -66,7 +70,13 @@ export interface ICodeReviewService {
 	 */
 	getPRReviewState(sessionResource: URI): IObservable<IPRReviewState>;
 	getPRReviewCommentPullRequests(sessionResource: URI, resource: URI): readonly IGitHubPullRequestRef[];
-	getPRReviewCommentTargets(sessionResource: URI, resource: URI, range: IRange, currentContent: string, pullRequest?: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>): Promise<readonly IPRReviewCommentTarget[]>;
+	getPRReviewCommentTargets(
+		sessionResource: URI,
+		resource: URI,
+		range: IRange,
+		currentContent: string,
+		pullRequest?: Pick<IGitHubPullRequestRef, 'owner' | 'repo' | 'number'>
+	): Promise<readonly IPRReviewCommentTarget[]>;
 
 	/**
 	 * The targets that {@link getPRReviewCommentTargets} finds, from what is already known of the pull requests rather

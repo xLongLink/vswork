@@ -20,9 +20,10 @@ import { InlineEditInputBox } from '../../../../browser/parts/views/inlineEditIn
  * `blur` or `focus` event, so wait until the document has observed the change.
  */
 async function setWebContentsFocus(focused: boolean): Promise<void> {
-	const changed = mainWindow.document.hasFocus() === focused
-		? undefined
-		: new Promise<void>(resolve => mainWindow.addEventListener(focused ? dom.EventType.FOCUS : dom.EventType.BLUR, () => resolve(), { once: true }));
+	const changed =
+		mainWindow.document.hasFocus() === focused
+			? undefined
+			: new Promise<void>(resolve => mainWindow.addEventListener(focused ? dom.EventType.FOCUS : dom.EventType.BLUR, () => resolve(), { once: true }));
 	await ipcRenderer.invoke('vscode:test-set-web-contents-focus', focused);
 	await changed;
 }
@@ -42,12 +43,21 @@ suite('InlineEditInputBox - focus', () => {
 		store.add(toDisposable(() => otherInput.remove()));
 
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IContextViewService, { showContextView: () => ({ close: () => { } }), hideContextView: () => { }, layout: () => { } });
+		instantiationService.stub(IContextViewService, { showContextView: () => ({ close: () => {} }), hideContextView: () => {}, layout: () => {} });
 		instantiationService.stub(IContextMenuService, { onDidHideContextMenu: Event.None });
-		const inputBox = store.add(instantiationService.createInstance(InlineEditInputBox, container, {
-			validationMessage: () => null,
-			onFinish: async (value, success) => { finished.push({ value, success }); },
-		}, { ariaLabel: 'Rename', value: 'renamed.txt', selection: { start: 0, end: 7 } }));
+		const inputBox = store.add(
+			instantiationService.createInstance(
+				InlineEditInputBox,
+				container,
+				{
+					validationMessage: () => null,
+					onFinish: async (value, success) => {
+						finished.push({ value, success });
+					}
+				},
+				{ ariaLabel: 'Rename', value: 'renamed.txt', selection: { start: 0, end: 7 } }
+			)
+		);
 		input = inputBox.inputBox.inputElement;
 	});
 
@@ -58,15 +68,23 @@ suite('InlineEditInputBox - focus', () => {
 	test('preserves editing when its document loses focus', async () => {
 		// Capture the state at blur before the asynchronous handler can finish editing.
 		let blurState: { focused: boolean; active: boolean } | undefined;
-		store.add(dom.addDisposableListener(input, dom.EventType.BLUR, () => {
-			blurState = { focused: input.ownerDocument.hasFocus(), active: input.ownerDocument.activeElement === input };
-		}));
+		store.add(
+			dom.addDisposableListener(input, dom.EventType.BLUR, () => {
+				blurState = { focused: input.ownerDocument.hasFocus(), active: input.ownerDocument.activeElement === input };
+			})
+		);
 		await setWebContentsFocus(false);
 		assert.deepStrictEqual(blurState, { focused: false, active: true });
 		await timeout(0);
-		assert.deepStrictEqual({ finished, connected: input.isConnected, value: input.value, selection: [input.selectionStart, input.selectionEnd] }, {
-			finished: [], connected: true, value: 'renamed.txt', selection: [0, 7]
-		});
+		assert.deepStrictEqual(
+			{ finished, connected: input.isConnected, value: input.value, selection: [input.selectionStart, input.selectionEnd] },
+			{
+				finished: [],
+				connected: true,
+				value: 'renamed.txt',
+				selection: [0, 7]
+			}
+		);
 
 		await setWebContentsFocus(true);
 		input.focus();
@@ -78,9 +96,13 @@ suite('InlineEditInputBox - focus', () => {
 	test('finishes editing when focus moves within its document', async () => {
 		otherInput.focus();
 		await timeout(0);
-		assert.deepStrictEqual({ finished, connected: input.isConnected }, {
-			finished: [{ value: 'renamed.txt', success: true }], connected: false
-		});
+		assert.deepStrictEqual(
+			{ finished, connected: input.isConnected },
+			{
+				finished: [{ value: 'renamed.txt', success: true }],
+				connected: false
+			}
+		);
 	});
 
 	test('finishes editing when focus moves within its document while it is unfocused', async () => {
@@ -93,8 +115,12 @@ suite('InlineEditInputBox - focus', () => {
 
 		await setWebContentsFocus(true);
 		await timeout(0);
-		assert.deepStrictEqual({ finished, connected: input.isConnected }, {
-			finished: [{ value: 'renamed.txt', success: true }], connected: false
-		});
+		assert.deepStrictEqual(
+			{ finished, connected: input.isConnected },
+			{
+				finished: [{ value: 'renamed.txt', success: true }],
+				connected: false
+			}
+		);
 	});
 });

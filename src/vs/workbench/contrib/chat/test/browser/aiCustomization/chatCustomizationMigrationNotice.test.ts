@@ -23,11 +23,22 @@ import { IOpenerService } from '../../../../../../platform/opener/common/opener.
 import { InMemoryStorageService, IStorageService } from '../../../../../../platform/storage/common/storage.js';
 import { IUriIdentityService } from '../../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { IChatEntitlementService, IChatSentiment } from '../../../../../services/chat/common/chatEntitlementService.js';
-import { ChatCustomizationMigrationNotice, IChatCustomizationMigrationNoticeContext } from '../../../browser/aiCustomization/chatCustomizationMigrationNotice.js';
-import { getCustomizationMigrationGroupIgnoreKey, storeIgnoredCustomizationMigrationGroupKeys } from '../../../browser/aiCustomization/customizationMigrationIgnoredGroups.js';
+import {
+	ChatCustomizationMigrationNotice,
+	IChatCustomizationMigrationNoticeContext
+} from '../../../browser/aiCustomization/chatCustomizationMigrationNotice.js';
+import {
+	getCustomizationMigrationGroupIgnoreKey,
+	storeIgnoredCustomizationMigrationGroupKeys
+} from '../../../browser/aiCustomization/customizationMigrationIgnoredGroups.js';
 import { CustomizationMigrationCategoryId } from '../../../browser/aiCustomization/customizationMigrationCategories.js';
 import { AICustomizationManagementCommands } from '../../../common/aiCustomizationWorkspaceService.js';
-import { CustomizationMigrationType, ICustomizationMigrationHint, ICustomizationMigrationIgnoredGroup, ICustomizationMigrationService } from '../../../common/promptSyntax/service/customizationMigrationService.js';
+import {
+	CustomizationMigrationType,
+	ICustomizationMigrationHint,
+	ICustomizationMigrationIgnoredGroup,
+	ICustomizationMigrationService
+} from '../../../common/promptSyntax/service/customizationMigrationService.js';
 import { ChatConfiguration } from '../../../common/constants.js';
 import { PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
 import { ICustomizationMigrationTelemetryService } from '../../../common/promptSyntax/service/customizationMigrationTelemetryService.js';
@@ -43,7 +54,11 @@ class TestMigrationService extends mock<ICustomizationMigrationService>() {
 		this.onDidChangeCustomizations = changed.event;
 	}
 
-	override async computeMigrationHint(resource: URI, _token?: CancellationToken, ignoredGroups: readonly ICustomizationMigrationIgnoredGroup[] = []): Promise<ICustomizationMigrationHint | undefined> {
+	override async computeMigrationHint(
+		resource: URI,
+		_token?: CancellationToken,
+		ignoredGroups: readonly ICustomizationMigrationIgnoredGroup[] = []
+	): Promise<ICustomizationMigrationHint | undefined> {
 		this.requests.push(resource);
 		if (ignoredGroups.some(group => group.type === CustomizationMigrationType.PromptFiles && group.storage === PromptsStorage.local)) {
 			return undefined;
@@ -76,13 +91,13 @@ suite('ChatCustomizationMigrationNotice', () => {
 		const storage = store.add(new InMemoryStorageService());
 		const changed = store.add(new Emitter<void>());
 		const configuration = new TestConfigurationService({
-			[ChatConfiguration.ChatCustomizationsMigrationEnabled]: true,
+			[ChatConfiguration.ChatCustomizationsMigrationEnabled]: true
 		});
 		const migrations = new TestMigrationService(changed);
 		const hint: ICustomizationMigrationHint = {
 			migrationFlowId: 'flow',
 			message: '1 workspace customization needs an update to keep working.',
-			counts: [{ type: CustomizationMigrationType.PromptFiles, count: 1 }],
+			counts: [{ type: CustomizationMigrationType.PromptFiles, count: 1 }]
 		};
 		migrations.result = Promise.resolve(hint);
 		const migrationTelemetry = new TestMigrationTelemetryService();
@@ -91,7 +106,7 @@ suite('ChatCustomizationMigrationNotice', () => {
 		const context = observableValue<IChatCustomizationMigrationNoticeContext | undefined>(store, {
 			sessionResource: URI.parse('vscode-chat-session://local/chat'),
 			workspace: URI.file('/workspace'),
-			projectRoot: URI.file('/workspace'),
+			projectRoot: URI.file('/workspace')
 		});
 		const commands: { id: string; args: readonly unknown[] }[] = [];
 		const availability: boolean[] = [];
@@ -105,32 +120,49 @@ suite('ChatCustomizationMigrationNotice', () => {
 		instantiation.stub(IStorageService, storage);
 		instantiation.stub(IUriIdentityService, { extUri });
 		instantiation.stub(IChatEntitlementService, { sentimentObs: sentiment });
-		instantiation.stub(ICommandService, { executeCommand: async (id: string, ...args: unknown[]) => { commands.push({ id, args }); } });
-		instantiation.stub(ILogService, new class extends mock<ILogService>() { }());
-		instantiation.stub(IHoverService, new class extends mock<IHoverService>() { }());
-		instantiation.stub(IOpenerService, new class extends mock<IOpenerService>() { }());
+		instantiation.stub(ICommandService, {
+			executeCommand: async (id: string, ...args: unknown[]) => {
+				commands.push({ id, args });
+			}
+		});
+		instantiation.stub(ILogService, new (class extends mock<ILogService>() {})());
+		instantiation.stub(IHoverService, new (class extends mock<IHoverService>() {})());
+		instantiation.stub(IOpenerService, new (class extends mock<IOpenerService>() {})());
 		const mainContainer = dom.$('div');
 		mainContainer.classList.toggle('phone-layout', phone);
 		const layoutChanged = store.add(new Emitter<dom.IDimension>());
 		instantiation.stub(IWorkbenchLayoutService, { mainContainer, onDidLayoutMainContainer: layoutChanged.event });
 
-		const notice = store.add(instantiation.createInstance(
-			ChatCustomizationMigrationNotice,
-			dom.$('div'),
-			context,
-			show,
-			() => focusCount++,
-			available => availability.push(available),
-			visible => visibility.push(visible),
-			undefined,
-		));
+		const notice = store.add(
+			instantiation.createInstance(
+				ChatCustomizationMigrationNotice,
+				dom.$('div'),
+				context,
+				show,
+				() => focusCount++,
+				available => availability.push(available),
+				visible => visibility.push(visible),
+				undefined
+			)
+		);
 		return {
-			notice, context, hint, migrations, migrationTelemetry, storage, changed, commands, availability, visibility,
+			notice,
+			context,
+			hint,
+			migrations,
+			migrationTelemetry,
+			storage,
+			changed,
+			commands,
+			availability,
+			visibility,
 			setPhoneLayout(phone: boolean) {
 				mainContainer.classList.toggle('phone-layout', phone);
 				layoutChanged.fire({ width: phone ? 390 : 1024, height: 844 });
 			},
-			get focusCount() { return focusCount; },
+			get focusCount() {
+				return focusCount;
+			}
 		};
 	}
 
@@ -139,7 +171,7 @@ suite('ChatCustomizationMigrationNotice', () => {
 		const snapshot = () => ({
 			requests: env.migrations.requests.length,
 			visible: env.notice.element.style.display !== 'none',
-			available: env.availability.at(-1),
+			available: env.availability.at(-1)
 		});
 		await timeout(0);
 		const phone = snapshot();
@@ -148,11 +180,14 @@ suite('ChatCustomizationMigrationNotice', () => {
 		const desktop = snapshot();
 		env.setPhoneLayout(true);
 		await timeout(0);
-		assert.deepStrictEqual([phone, desktop, snapshot()], [
-			{ requests: 0, visible: false, available: false },
-			{ requests: 1, visible: true, available: true },
-			{ requests: 1, visible: false, available: false },
-		]);
+		assert.deepStrictEqual(
+			[phone, desktop, snapshot()],
+			[
+				{ requests: 0, visible: false, available: false },
+				{ requests: 1, visible: true, available: true },
+				{ requests: 1, visible: false, available: false }
+			]
+		);
 	});
 
 	test('shows, opens, and dismisses the migration notice', async () => {
@@ -163,41 +198,49 @@ suite('ChatCustomizationMigrationNotice', () => {
 		env.notice.element.querySelector<HTMLElement>('.action-label')!.click();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			visible: env.notice.element.style.display !== 'none',
-			message: env.notice.element.querySelector('span')?.textContent,
-			requests: env.migrations.requests.map(resource => resource.toString()),
-			commands: env.commands,
-			telemetry: env.migrationTelemetry.events,
-			availability: env.availability,
-			visibility: env.visibility,
-			focusCount: env.focusCount,
-		}, {
-			visible: false,
-			message: env.hint.message,
-			requests: [env.context.get()!.sessionResource.toString()],
-			commands: [{
-				id: AICustomizationManagementCommands.OpenEditor,
-				args: [{ migration: true, sessionResource: env.context.get()!.sessionResource, migrationHint: env.hint }],
-			}],
-			telemetry: ['computed', 'shown', 'dismiss'],
-			availability: [false, true],
-			visibility: [true, false],
-			focusCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				visible: env.notice.element.style.display !== 'none',
+				message: env.notice.element.querySelector('span')?.textContent,
+				requests: env.migrations.requests.map(resource => resource.toString()),
+				commands: env.commands,
+				telemetry: env.migrationTelemetry.events,
+				availability: env.availability,
+				visibility: env.visibility,
+				focusCount: env.focusCount
+			},
+			{
+				visible: false,
+				message: env.hint.message,
+				requests: [env.context.get()!.sessionResource.toString()],
+				commands: [
+					{
+						id: AICustomizationManagementCommands.OpenEditor,
+						args: [{ migration: true, sessionResource: env.context.get()!.sessionResource, migrationHint: env.hint }]
+					}
+				],
+				telemetry: ['computed', 'shown', 'dismiss'],
+				availability: [false, true],
+				visibility: [true, false],
+				focusCount: 1
+			}
+		);
 	});
 
 	test('reports migration availability outside the new-chat state', async () => {
 		const env = setup(false);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			visible: env.notice.element.style.display !== 'none',
-			available: env.availability.at(-1),
-		}, {
-			visible: false,
-			available: true,
-		});
+		assert.deepStrictEqual(
+			{
+				visible: env.notice.element.style.display !== 'none',
+				available: env.availability.at(-1)
+			},
+			{
+				visible: false,
+				available: true
+			}
+		);
 	});
 
 	test('coalesces synchronous discovery changes using the latest session context', async () => {
@@ -207,21 +250,24 @@ suite('ChatCustomizationMigrationNotice', () => {
 		}
 		const latestContext = {
 			...env.context.get()!,
-			sessionResource: URI.parse('vscode-chat-session://local/materialized'),
+			sessionResource: URI.parse('vscode-chat-session://local/materialized')
 		};
 		env.context.set(latestContext, undefined);
 		const synchronousRequests = env.migrations.requests.length;
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			synchronousRequests,
-			requests: env.migrations.requests,
-			available: env.availability.at(-1),
-		}, {
-			synchronousRequests: 0,
-			requests: [latestContext.sessionResource],
-			available: true,
-		});
+		assert.deepStrictEqual(
+			{
+				synchronousRequests,
+				requests: env.migrations.requests,
+				available: env.availability.at(-1)
+			},
+			{
+				synchronousRequests: 0,
+				requests: [latestContext.sessionResource],
+				available: true
+			}
+		);
 	});
 
 	test('preserves the last known hint until a same-context refresh completes', async () => {
@@ -246,72 +292,87 @@ suite('ChatCustomizationMigrationNotice', () => {
 		await removedHint.p;
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			refreshing,
-			refreshed,
-			removing,
-			removed: isVisible(),
-			availability: env.availability,
-			visibility: env.visibility,
-		}, {
-			refreshing: true,
-			refreshed: true,
-			removing: true,
-			removed: false,
-			availability: [false, true, false],
-			visibility: [true, false],
-		});
+		assert.deepStrictEqual(
+			{
+				refreshing,
+				refreshed,
+				removing,
+				removed: isVisible(),
+				availability: env.availability,
+				visibility: env.visibility
+			},
+			{
+				refreshing: true,
+				refreshed: true,
+				removing: true,
+				removed: false,
+				availability: [false, true, false],
+				visibility: [true, false]
+			}
+		);
 	});
 
 	test('tracks ignored migrations being hidden and restored in the migration page', async () => {
 		const env = setup();
 		await timeout(0);
 		const before = env.notice.element.style.display !== 'none';
-		storeIgnoredCustomizationMigrationGroupKeys(env.storage, new Set([
-			getCustomizationMigrationGroupIgnoreKey(
-				'local',
-				CustomizationMigrationCategoryId.PromptFiles,
-				PromptsStorage.local,
-				env.context.get()!.projectRoot,
-			),
-		]));
+		storeIgnoredCustomizationMigrationGroupKeys(
+			env.storage,
+			new Set([
+				getCustomizationMigrationGroupIgnoreKey(
+					'local',
+					CustomizationMigrationCategoryId.PromptFiles,
+					PromptsStorage.local,
+					env.context.get()!.projectRoot
+				)
+			])
+		);
 		await timeout(0);
 		const ignored = env.notice.element.style.display !== 'none';
-		env.context.set({
-			sessionResource: URI.parse('agent-host-copilotcli:/chat'),
-			workspace: env.context.get()!.workspace,
-			projectRoot: env.context.get()!.projectRoot,
-		}, undefined);
+		env.context.set(
+			{
+				sessionResource: URI.parse('agent-host-copilotcli:/chat'),
+				workspace: env.context.get()!.workspace,
+				projectRoot: env.context.get()!.projectRoot
+			},
+			undefined
+		);
 		await timeout(0);
 		const otherHarness = env.notice.element.style.display !== 'none';
-		env.context.set({
-			sessionResource: URI.parse('vscode-chat-session://local/chat'),
-			workspace: env.context.get()!.workspace,
-			projectRoot: env.context.get()!.projectRoot,
-		}, undefined);
+		env.context.set(
+			{
+				sessionResource: URI.parse('vscode-chat-session://local/chat'),
+				workspace: env.context.get()!.workspace,
+				projectRoot: env.context.get()!.projectRoot
+			},
+			undefined
+		);
 		await timeout(0);
 		const originalHarness = env.notice.element.style.display !== 'none';
 		storeIgnoredCustomizationMigrationGroupKeys(env.storage, new Set());
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			before,
-			ignored,
-			otherHarness,
-			originalHarness,
-			restored: env.notice.element.style.display !== 'none',
-			requestCount: env.migrations.requests.length,
-			availability: env.availability,
-			visibility: env.visibility,
-		}, {
-			before: true,
-			ignored: false,
-			otherHarness: true,
-			originalHarness: false,
-			restored: true,
-			requestCount: 5,
-			availability: [false, true, false, true, false, true],
-			visibility: [true, false, true, false, true],
-		});
+		assert.deepStrictEqual(
+			{
+				before,
+				ignored,
+				otherHarness,
+				originalHarness,
+				restored: env.notice.element.style.display !== 'none',
+				requestCount: env.migrations.requests.length,
+				availability: env.availability,
+				visibility: env.visibility
+			},
+			{
+				before: true,
+				ignored: false,
+				otherHarness: true,
+				originalHarness: false,
+				restored: true,
+				requestCount: 5,
+				availability: [false, true, false, true, false, true],
+				visibility: [true, false, true, false, true]
+			}
+		);
 	});
 });

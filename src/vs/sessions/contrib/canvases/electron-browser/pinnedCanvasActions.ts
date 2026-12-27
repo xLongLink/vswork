@@ -25,7 +25,16 @@ import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
 import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
 import { ICustomViewService } from '../../../../workbench/contrib/sessions/browser/customView.js';
-import { CanvasesPinnedToSidebarContext, getPinnedCanvasListingSession, IPinnedCanvas, IPinnedCanvasService, PINNED_CANVAS_PAGE_ID, PinnedCanvasConnectedContext, PinnedCanvasSessionCanToggleListingContext, PinnedCanvasSessionInSessionsListContext } from '../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
+import {
+	CanvasesPinnedToSidebarContext,
+	getPinnedCanvasListingSession,
+	IPinnedCanvas,
+	IPinnedCanvasService,
+	PINNED_CANVAS_PAGE_ID,
+	PinnedCanvasConnectedContext,
+	PinnedCanvasSessionCanToggleListingContext,
+	PinnedCanvasSessionInSessionsListContext
+} from '../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
 import { ISessionsListModelService } from '../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { HIDE_CANVAS_SESSION_FROM_LIST_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
@@ -47,7 +56,7 @@ export const pinnedCanvasesAvailable = ContextKeyExpr.and(
 	ChatContextKeys.enabled,
 	IsSessionsWindowContext,
 	IsAuxiliaryWindowContext.toNegated(),
-	ContextKeyExpr.equals(`config.${CanvasesEnabledSettingId}`, true),
+	ContextKeyExpr.equals(`config.${CanvasesEnabledSettingId}`, true)
 );
 
 /** Whether the editor in context, the active one or a tab's, is a pinned canvas. */
@@ -59,9 +68,13 @@ const activeCanvasEditor = ContextKeyExpr.and(pinnedCanvasesAvailable, ActiveEdi
 function getCanvasEditorReference(accessor: ServicesAccessor, arg: unknown): ICanvasReference | undefined {
 	const editorService = accessor.get(IEditorService);
 	if (URI.isUri(arg)) {
-		const editor = arg.scheme === CANVAS_INPUT_SCHEME
-			? editorService.findEditors(arg).map(identifier => identifier.editor).find(editor => editor instanceof CanvasInput)
-			: undefined;
+		const editor =
+			arg.scheme === CANVAS_INPUT_SCHEME
+				? editorService
+						.findEditors(arg)
+						.map(identifier => identifier.editor)
+						.find(editor => editor instanceof CanvasInput)
+				: undefined;
 		return editor instanceof CanvasInput ? editor.reference : undefined;
 	}
 	const active = editorService.activeEditor;
@@ -101,20 +114,22 @@ class ToggleCanvasPinnedToSidebarAction extends Action2 {
 	constructor() {
 		super({
 			id: TOGGLE_CANVAS_PINNED_TO_SIDEBAR_COMMAND_ID,
-			title: localize2('addCanvasToSidebar', "Add to Sidebar"),
+			title: localize2('addCanvasToSidebar', 'Add to Sidebar'),
 			icon: Codicon.pin,
 			toggled: {
 				condition: canvasPinnedToSidebar,
-				title: localize('removeCanvasFromSidebar', "Remove from Sidebar"),
-				icon: Codicon.unpin,
+				title: localize('removeCanvasFromSidebar', 'Remove from Sidebar'),
+				icon: Codicon.unpin
 			},
 			precondition: pinnedCanvasesAvailable,
-			menu: [{
-				id: Menus.SessionsEditorTitle,
-				group: 'navigation',
-				order: 50,
-				when: activeCanvasEditor,
-			}],
+			menu: [
+				{
+					id: Menus.SessionsEditorTitle,
+					group: 'navigation',
+					order: 50,
+					when: activeCanvasEditor
+				}
+			]
 		});
 	}
 
@@ -136,15 +151,17 @@ class AddCanvasToSidebarAction extends Action2 {
 	constructor() {
 		super({
 			id: ADD_CANVAS_TO_SIDEBAR_COMMAND_ID,
-			title: localize2('addCanvasToSidebar', "Add to Sidebar"),
+			title: localize2('addCanvasToSidebar', 'Add to Sidebar'),
 			icon: Codicon.pin,
 			precondition: pinnedCanvasesAvailable,
-			menu: [{
-				id: MenuId.EditorTitleContext,
-				group: '4_canvas',
-				order: 10,
-				when: ContextKeyExpr.and(canvasTab, canvasPinnedToSidebar.negate()),
-			}],
+			menu: [
+				{
+					id: MenuId.EditorTitleContext,
+					group: '4_canvas',
+					order: 10,
+					when: ContextKeyExpr.and(canvasTab, canvasPinnedToSidebar.negate())
+				}
+			]
 		});
 	}
 
@@ -163,30 +180,35 @@ class RemoveCanvasFromSidebarAction extends Action2 {
 	constructor() {
 		super({
 			id: REMOVE_CANVAS_FROM_SIDEBAR_COMMAND_ID,
-			title: localize2('removeCanvasFromSidebar', "Remove from Sidebar"),
+			title: localize2('removeCanvasFromSidebar', 'Remove from Sidebar'),
 			icon: Codicon.unpin,
 			precondition: pinnedCanvasesAvailable,
-			menu: [{
-				id: MenuId.EditorTitleContext,
-				group: '4_canvas',
-				order: 10,
-				when: ContextKeyExpr.and(canvasTab, canvasPinnedToSidebar),
-			}, {
-				id: Menus.SidebarCanvasContext,
-				group: '2_organize',
-				order: 10,
-				when: pinnedCanvasesAvailable,
-			}, {
-				id: Menus.SidebarCanvasToolbar,
-				group: 'navigation',
-				order: 10,
-				when: pinnedCanvasesAvailable,
-			}, {
-				id: AgentsWindowMenus.CustomViewCanvas,
-				group: '2_organize',
-				order: 10,
-				when: pinnedCanvasesAvailable,
-			}],
+			menu: [
+				{
+					id: MenuId.EditorTitleContext,
+					group: '4_canvas',
+					order: 10,
+					when: ContextKeyExpr.and(canvasTab, canvasPinnedToSidebar)
+				},
+				{
+					id: Menus.SidebarCanvasContext,
+					group: '2_organize',
+					order: 10,
+					when: pinnedCanvasesAvailable
+				},
+				{
+					id: Menus.SidebarCanvasToolbar,
+					group: 'navigation',
+					order: 10,
+					when: pinnedCanvasesAvailable
+				},
+				{
+					id: AgentsWindowMenus.CustomViewCanvas,
+					group: '2_organize',
+					order: 10,
+					when: pinnedCanvasesAvailable
+				}
+			]
 		});
 	}
 
@@ -210,20 +232,23 @@ class GoToPinnedCanvasChatAction extends Action2 {
 	constructor() {
 		super({
 			id: GO_TO_PINNED_CANVAS_CHAT_COMMAND_ID,
-			title: localize2('goToPinnedCanvasChat', "Go to Chat"),
+			title: localize2('goToPinnedCanvasChat', 'Go to Chat'),
 			icon: Codicon.commentDiscussion,
 			precondition: pinnedCanvasesAvailable,
-			menu: [{
-				id: Menus.SidebarCanvasContext,
-				group: 'navigation',
-				order: 10,
-				when: pinnedCanvasesAvailable,
-			}, {
-				id: AgentsWindowMenus.CustomViewCanvas,
-				group: 'navigation',
-				order: 10,
-				when: pinnedCanvasesAvailable,
-			}],
+			menu: [
+				{
+					id: Menus.SidebarCanvasContext,
+					group: 'navigation',
+					order: 10,
+					when: pinnedCanvasesAvailable
+				},
+				{
+					id: AgentsWindowMenus.CustomViewCanvas,
+					group: 'navigation',
+					order: 10,
+					when: pinnedCanvasesAvailable
+				}
+			]
 		});
 	}
 
@@ -236,13 +261,17 @@ class GoToPinnedCanvasChatAction extends Action2 {
 }
 
 abstract class BaseClosePinnedCanvasAction extends Action2 {
-	constructor(id: string, menu: { readonly id: MenuId; readonly group: string; readonly order: number }, private readonly markChatDone: boolean) {
+	constructor(
+		id: string,
+		menu: { readonly id: MenuId; readonly group: string; readonly order: number },
+		private readonly markChatDone: boolean
+	) {
 		super({
 			id,
-			title: localize2('closePinnedCanvas', "Close Canvas"),
+			title: localize2('closePinnedCanvas', 'Close Canvas'),
 			icon: Codicon.close,
 			precondition: ContextKeyExpr.and(pinnedCanvasesAvailable, PinnedCanvasConnectedContext),
-			menu: [{ ...menu, when: pinnedCanvasesAvailable }],
+			menu: [{ ...menu, when: pinnedCanvasesAvailable }]
 		});
 	}
 
@@ -279,15 +308,15 @@ class ShowPinnedCanvasSessionInListAction extends Action2 {
 	constructor() {
 		super({
 			id: SHOW_PINNED_CANVAS_SESSION_IN_LIST_COMMAND_ID,
-			title: localize2('showPinnedCanvasSessionInList', "Show in Sessions List"),
+			title: localize2('showPinnedCanvasSessionInList', 'Show in Sessions List'),
 			icon: Codicon.eye,
 			precondition: pinnedCanvasesAvailable,
 			menu: [Menus.SidebarCanvasContext, AgentsWindowMenus.CustomViewCanvas].map(id => ({
 				id,
 				group: '2_organize',
 				order: 20,
-				when: ContextKeyExpr.and(pinnedCanvasesAvailable, PinnedCanvasSessionCanToggleListingContext, PinnedCanvasSessionInSessionsListContext.negate()),
-			})),
+				when: ContextKeyExpr.and(pinnedCanvasesAvailable, PinnedCanvasSessionCanToggleListingContext, PinnedCanvasSessionInSessionsListContext.negate())
+			}))
 		});
 	}
 
@@ -295,7 +324,7 @@ class ShowPinnedCanvasSessionInListAction extends Action2 {
 		const session = getPinnedCanvasSession(accessor, arg);
 		if (session) {
 			accessor.get(ISessionsListModelService).showCanvasSessions([session]);
-			status(localize('pinnedCanvasSessionShownInList', "{0} is now shown in the Sessions list.", session.title.get()));
+			status(localize('pinnedCanvasSessionShownInList', '{0} is now shown in the Sessions list.', session.title.get()));
 		}
 	}
 }
@@ -305,15 +334,15 @@ class HidePinnedCanvasSessionFromListAction extends Action2 {
 	constructor() {
 		super({
 			id: HIDE_PINNED_CANVAS_SESSION_FROM_LIST_COMMAND_ID,
-			title: localize2('hidePinnedCanvasSessionFromList', "Hide from Sessions List"),
+			title: localize2('hidePinnedCanvasSessionFromList', 'Hide from Sessions List'),
 			icon: Codicon.eyeClosed,
 			precondition: pinnedCanvasesAvailable,
 			menu: [Menus.SidebarCanvasContext, AgentsWindowMenus.CustomViewCanvas].map(id => ({
 				id,
 				group: '2_organize',
 				order: 21,
-				when: ContextKeyExpr.and(pinnedCanvasesAvailable, PinnedCanvasSessionCanToggleListingContext, PinnedCanvasSessionInSessionsListContext),
-			})),
+				when: ContextKeyExpr.and(pinnedCanvasesAvailable, PinnedCanvasSessionCanToggleListingContext, PinnedCanvasSessionInSessionsListContext)
+			}))
 		});
 	}
 
@@ -333,10 +362,10 @@ class PickCanvasToAddToSidebarAction extends Action2 {
 	constructor() {
 		super({
 			id: PICK_CANVAS_TO_ADD_TO_SIDEBAR_COMMAND_ID,
-			title: localize2('pickCanvasToAddToSidebar', "Add Canvas to Sidebar..."),
+			title: localize2('pickCanvasToAddToSidebar', 'Add Canvas to Sidebar...'),
 			category: SessionsCategories.Sessions,
 			f1: true,
-			precondition: pinnedCanvasesAvailable,
+			precondition: pinnedCanvasesAvailable
 		});
 	}
 
@@ -344,23 +373,36 @@ class PickCanvasToAddToSidebarAction extends Action2 {
 		const pinnedCanvasService = accessor.get(IPinnedCanvasService);
 		const quickInputService = accessor.get(IQuickInputService);
 		const notificationService = accessor.get(INotificationService);
-		const targets = accessor.get(ICanvasContextService).contexts.get().flatMap(context => (context.canvases.get() ?? [])
-			.filter(canvas => canvas.instanceId !== undefined)
-			.map(canvas => ({ reference: { ...context.owner, canvas: canvas.resource }, canvas })));
+		const targets = accessor
+			.get(ICanvasContextService)
+			.contexts.get()
+			.flatMap(context =>
+				(context.canvases.get() ?? [])
+					.filter(canvas => canvas.instanceId !== undefined)
+					.map(canvas => ({ reference: { ...context.owner, canvas: canvas.resource }, canvas }))
+			);
 		const labels = getCanvasInstanceLabels(targets.map(target => target.canvas));
-		const items: ICanvasPickItem[] = targets.flatMap((target, index) => pinnedCanvasService.isPinned(target.reference) ? [] : [{
-			reference: target.reference,
-			label: labels[index],
-			description: target.canvas.status,
-		}]);
+		const items: ICanvasPickItem[] = targets.flatMap((target, index) =>
+			pinnedCanvasService.isPinned(target.reference)
+				? []
+				: [
+						{
+							reference: target.reference,
+							label: labels[index],
+							description: target.canvas.status
+						}
+					]
+		);
 		if (items.length === 0) {
-			notificationService.info(targets.length === 0
-				? localize('pickCanvasToAddToSidebar.none', "This chat has no open canvases to add to the sidebar.")
-				: localize('pickCanvasToAddToSidebar.allPinned', "Every open canvas of this chat is already in the sidebar."));
+			notificationService.info(
+				targets.length === 0
+					? localize('pickCanvasToAddToSidebar.none', 'This chat has no open canvases to add to the sidebar.')
+					: localize('pickCanvasToAddToSidebar.allPinned', 'Every open canvas of this chat is already in the sidebar.')
+			);
 			return;
 		}
 		const picked = await quickInputService.pick(items, {
-			placeHolder: localize('pickCanvasToAddToSidebar.placeholder', "Select a canvas of this chat to add to the sidebar"),
+			placeHolder: localize('pickCanvasToAddToSidebar.placeholder', 'Select a canvas of this chat to add to the sidebar')
 		});
 		if (picked) {
 			pinnedCanvasService.pin(picked.reference);

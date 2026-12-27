@@ -21,7 +21,13 @@ import { ChatContextKeyExprs, ChatContextKeys } from '../../common/actions/chatC
 import { IChatService, ResponseModelState } from '../../common/chatService/chatService.js';
 import type { ISerializableChatData } from '../../common/model/chatModel.js';
 import { isChatTreeItem, isRequestVM, isResponseVM } from '../../common/model/chatViewModel.js';
-import { ChatSessionForkError, IChatSessionForkOptions, IChatSessionRequestHistoryItem, IChatSessionsService, isAgentHostTarget } from '../../common/chatSessionsService.js';
+import {
+	ChatSessionForkError,
+	IChatSessionForkOptions,
+	IChatSessionRequestHistoryItem,
+	IChatSessionsService,
+	isAgentHostTarget
+} from '../../common/chatSessionsService.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { ChatRequestSlashCommandPart } from '../../common/requestParser/chatParserTypes.js';
 import { CHAT_CATEGORY } from './chatActions.js';
@@ -74,8 +80,9 @@ export function captureForkPromptSourceInput(widget: IChatWidget, chatService: I
 		return undefined;
 	}
 	const ownedInput = widget.getInput();
-	const forkPart = widget.parsedInput.parts.find((part): part is ChatRequestSlashCommandPart =>
-		part instanceof ChatRequestSlashCommandPart && part.slashCommand.command === 'fork');
+	const forkPart = widget.parsedInput.parts.find(
+		(part): part is ChatRequestSlashCommandPart => part instanceof ChatRequestSlashCommandPart && part.slashCommand.command === 'fork'
+	);
 	if (!forkPart || !parseForkPromptArgument(ownedInput.slice(forkPart.range.endExclusive))?.text) {
 		return undefined;
 	}
@@ -94,7 +101,7 @@ export function captureForkPromptSourceInput(widget: IChatWidget, chatService: I
 			}
 			release();
 		},
-		dispose: release,
+		dispose: release
 	};
 }
 
@@ -102,8 +109,8 @@ export class ForkConversationAction extends Action2 {
 	constructor() {
 		super({
 			id: ForkConversationActionId,
-			title: localize2('chat.forkConversation.label', "Fork Conversation"),
-			tooltip: localize2('chat.forkConversation.tooltip', "Fork conversation from this point"),
+			title: localize2('chat.forkConversation.label', 'Fork Conversation'),
+			tooltip: localize2('chat.forkConversation.tooltip', 'Fork conversation from this point'),
 			f1: false,
 			category: CHAT_CATEGORY,
 			icon: Codicon.repoForked,
@@ -132,14 +139,14 @@ export class ForkConversationAction extends Action2 {
 		const instantiationService = accessor.get(IInstantiationService);
 		const chatService = accessor.get(IChatService);
 		const chatSessionsService = accessor.get(IChatSessionsService);
-		const forkedTitlePrefix = localize('chat.forked.titlePrefix', "Forked: ");
+		const forkedTitlePrefix = localize('chat.forked.titlePrefix', 'Forked: ');
 		const canOpenFork = this._captureForkNavigation(accessor);
 
 		// When invoked via /fork slash command, args[0] is a URI (sessionResource).
 		// Fork at the last request in that session.
 		if (URI.isUri(args[0])) {
 			const sourceSessionResource = args[0];
-			const options = typeof args[1] === 'object' && args[1] !== null ? args[1] as IForkConversationOptions : undefined;
+			const options = typeof args[1] === 'object' && args[1] !== null ? (args[1] as IForkConversationOptions) : undefined;
 
 			// Check if this is a contributed session that supports forking
 			const contentProviderSchemes = chatSessionsService.getContentProviderSchemes();
@@ -148,7 +155,15 @@ export class ForkConversationAction extends Action2 {
 					if (await this._tryForkAsChat(instantiationService, sourceSessionResource, undefined, options, canOpenFork)) {
 						return;
 					}
-					return await this.forkContributedChatSession(sourceSessionResource, undefined, false, chatSessionsService, instantiationService, options, canOpenFork);
+					return await this.forkContributedChatSession(
+						sourceSessionResource,
+						undefined,
+						false,
+						chatSessionsService,
+						instantiationService,
+						options,
+						canOpenFork
+					);
 				} catch (error) {
 					await this._handleForkPromptError(error, sourceSessionResource, instantiationService, options);
 					throw error;
@@ -171,7 +186,7 @@ export class ForkConversationAction extends Action2 {
 			cleanData.creationDate = forkTimestamp;
 			cleanData.customTitle = chatModel.title.startsWith(forkedTitlePrefix)
 				? chatModel.title
-				: localize('chat.forked.title', "Forked: {0}", chatModel.title);
+				: localize('chat.forked.title', 'Forked: {0}', chatModel.title);
 			for (const [index, req] of cleanData.requests.entries()) {
 				req.shouldBeRemovedOnSend = undefined;
 				req.isHidden = undefined;
@@ -234,7 +249,9 @@ export class ForkConversationAction extends Action2 {
 		const contentProviderSchemes = chatSessionsService.getContentProviderSchemes();
 		if (contentProviderSchemes.includes(getChatSessionType(sessionResource))) {
 			const contributedSession = await chatSessionsService.getOrCreateChatSession(sessionResource, CancellationToken.None);
-			let request = contributedSession.history.find((entry): entry is IChatSessionRequestHistoryItem => entry.type === 'request' && entry.id === targetRequestId);
+			let request = contributedSession.history.find(
+				(entry): entry is IChatSessionRequestHistoryItem => entry.type === 'request' && entry.id === targetRequestId
+			);
 			if (!request) {
 				const chatModel = chatService.getSession(sessionResource);
 				const serializedData = chatModel?.toJSON();
@@ -246,7 +263,7 @@ export class ForkConversationAction extends Action2 {
 							prompt: typeof entry.message === 'string' ? entry.message : entry.message.text,
 							participant: entry.agent?.id ?? '',
 							variableData: entry.variableData,
-							modelId: entry.modelId,
+							modelId: entry.modelId
 						};
 						break;
 					}
@@ -292,16 +309,20 @@ export class ForkConversationAction extends Action2 {
 			return;
 		}
 
-		const forkedData = revive(JSON.parse(JSON.stringify({
-			...serializedData,
-			requests: serializedData.requests.slice(0, targetIndex + 1),
-		}))) as ISerializableChatData;
+		const forkedData = revive(
+			JSON.parse(
+				JSON.stringify({
+					...serializedData,
+					requests: serializedData.requests.slice(0, targetIndex + 1)
+				})
+			)
+		) as ISerializableChatData;
 		forkedData.sessionId = generateUuid();
 		const forkedTimestamp = Date.now();
 		forkedData.creationDate = forkedTimestamp;
 		forkedData.customTitle = chatModel.title.startsWith(forkedTitlePrefix)
 			? chatModel.title
-			: localize('chat.forked.title', "Forked: {0}", chatModel.title);
+			: localize('chat.forked.title', 'Forked: {0}', chatModel.title);
 		for (const [index, req] of forkedData.requests.entries()) {
 			req.shouldBeRemovedOnSend = undefined;
 			req.isHidden = undefined;
@@ -334,7 +355,13 @@ export class ForkConversationAction extends Action2 {
 		return () => true;
 	}
 
-	protected async _openForkedSession(instantiationService: IInstantiationService, parentSessionResource: URI, forkedSessionResource: URI, _options?: IForkConversationOptions, canOpenFork: () => boolean = () => true): Promise<void> {
+	protected async _openForkedSession(
+		instantiationService: IInstantiationService,
+		parentSessionResource: URI,
+		forkedSessionResource: URI,
+		_options?: IForkConversationOptions,
+		canOpenFork: () => boolean = () => true
+	): Promise<void> {
 		if (!canOpenFork()) {
 			return;
 		}
@@ -351,19 +378,45 @@ export class ForkConversationAction extends Action2 {
 	 * implementation does nothing and returns `false`, so the standard
 	 * session-creating fork path runs.
 	 */
-	protected async _tryForkAsChat(_instantiationService: IInstantiationService, _sourceSessionResource: URI, _request: IChatSessionRequestHistoryItem | undefined, _options?: IForkConversationOptions, _canOpenFork?: () => boolean): Promise<boolean> {
+	protected async _tryForkAsChat(
+		_instantiationService: IInstantiationService,
+		_sourceSessionResource: URI,
+		_request: IChatSessionRequestHistoryItem | undefined,
+		_options?: IForkConversationOptions,
+		_canOpenFork?: () => boolean
+	): Promise<boolean> {
 		return false;
 	}
 
 	private readonly pendingForks = new Set<{ readonly key: string; readonly context: object | undefined; readonly promise: Promise<void> }>();
 
-	private async forkContributedChatSession(sourceSessionResource: URI, request: IChatSessionRequestHistoryItem | undefined, openForkedSessionImmediately: boolean, chatSessionsService: IChatSessionsService, instantiationService: IInstantiationService, options: IForkConversationOptions | undefined, canOpenFork: () => boolean) {
+	private async forkContributedChatSession(
+		sourceSessionResource: URI,
+		request: IChatSessionRequestHistoryItem | undefined,
+		openForkedSessionImmediately: boolean,
+		chatSessionsService: IChatSessionsService,
+		instantiationService: IInstantiationService,
+		options: IForkConversationOptions | undefined,
+		canOpenFork: () => boolean
+	) {
 		const title = options?.title?.trim() || undefined;
-		const forkOptions: IChatSessionForkOptions | undefined = title || options?.initialMessage
-			? { ...(title ? { title } : {}), ...(options?.initialMessage ? { initialMessage: options.initialMessage } : {}), ...(options?.sourceRequestId ? { sourceRequestId: options.sourceRequestId } : {}) }
-			: undefined;
+		const forkOptions: IChatSessionForkOptions | undefined =
+			title || options?.initialMessage
+				? {
+						...(title ? { title } : {}),
+						...(options?.initialMessage ? { initialMessage: options.initialMessage } : {}),
+						...(options?.sourceRequestId ? { sourceRequestId: options.sourceRequestId } : {})
+					}
+				: undefined;
 		const initialMessage = options?.initialMessage;
-		const pendingKey = JSON.stringify([sourceSessionResource.toString(), request?.id, options?.sourceRequestId, title, initialMessage?.text, initialMessage?.textOffset]);
+		const pendingKey = JSON.stringify([
+			sourceSessionResource.toString(),
+			request?.id,
+			options?.sourceRequestId,
+			title,
+			initialMessage?.text,
+			initialMessage?.textOffset
+		]);
 		const context = initialMessage?.requestOptions ?? initialMessage;
 		for (const pending of this.pendingForks) {
 			if (pending.key === pendingKey && pending.context === context) {
@@ -402,7 +455,12 @@ export class ForkConversationAction extends Action2 {
 		}
 	}
 
-	private async _handleForkPromptError(error: unknown, sourceSessionResource: URI, instantiationService: IInstantiationService, options: IForkConversationOptions | undefined): Promise<void> {
+	private async _handleForkPromptError(
+		error: unknown,
+		sourceSessionResource: URI,
+		instantiationService: IInstantiationService,
+		options: IForkConversationOptions | undefined
+	): Promise<void> {
 		if (!options?.initialMessage || isCancellationError(error)) {
 			return;
 		}
@@ -411,23 +469,31 @@ export class ForkConversationAction extends Action2 {
 				const notificationService = accessor.get(INotificationService);
 				notificationService.prompt(
 					Severity.Warning,
-					localize('chat.forkInitialMessageUnknown', "The fork request outcome is unknown: {0}. Inspect the target before sending the prompt again.", toErrorMessage(error.cause)),
-					[{
-						label: localize('chat.fork.inspectTarget', "Inspect Target"),
-						run: async () => {
-							try {
-								await this._openForkedSession(instantiationService, sourceSessionResource, error.target, options);
-							} catch (openError) {
-								notificationService.error(localize('chat.fork.inspectTargetFailed', "The forked chat could not be opened: {0}.", toErrorMessage(openError)));
+					localize(
+						'chat.forkInitialMessageUnknown',
+						'The fork request outcome is unknown: {0}. Inspect the target before sending the prompt again.',
+						toErrorMessage(error.cause)
+					),
+					[
+						{
+							label: localize('chat.fork.inspectTarget', 'Inspect Target'),
+							run: async () => {
+								try {
+									await this._openForkedSession(instantiationService, sourceSessionResource, error.target, options);
+								} catch (openError) {
+									notificationService.error(
+										localize('chat.fork.inspectTargetFailed', 'The forked chat could not be opened: {0}.', toErrorMessage(openError))
+									);
+								}
 							}
 						}
-					}]
+					]
 				);
 			});
 			return;
 		}
 		await instantiationService.invokeFunction(accessor => {
-			accessor.get(INotificationService).error(localize('chat.forkInitialMessageFailed', "The fork could not be created: {0}.", toErrorMessage(error)));
+			accessor.get(INotificationService).error(localize('chat.forkInitialMessageFailed', 'The fork could not be created: {0}.', toErrorMessage(error)));
 		});
 	}
 }

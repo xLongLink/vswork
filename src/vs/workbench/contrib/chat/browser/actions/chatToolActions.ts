@@ -26,7 +26,6 @@ import { ToolsScope } from '../widget/input/chatSelectedTools.js';
 import { CHAT_CATEGORY } from './chatActions.js';
 import { showToolsPicker } from './chatToolPicker.js';
 
-
 type SelectedToolData = {
 	enabled: number;
 	total: number;
@@ -52,9 +51,7 @@ abstract class ToolConfirmationAction extends Action2 {
 
 	run(accessor: ServicesAccessor, context?: IToolConfirmationActionContext) {
 		const chatWidgetService = accessor.get(IChatWidgetService);
-		const widget = context?.sessionResource
-			? chatWidgetService.getWidgetBySessionResource(context.sessionResource)
-			: chatWidgetService.lastFocusedWidget;
+		const widget = context?.sessionResource ? chatWidgetService.getWidgetBySessionResource(context.sessionResource) : chatWidgetService.lastFocusedWidget;
 		const activeConfirmation = widget?.inputPart.activeToolConfirmation;
 		if (activeConfirmation) {
 			const reason = this.getReason();
@@ -88,15 +85,15 @@ class AcceptToolConfirmation extends ToolConfirmationAction {
 	constructor() {
 		super({
 			id: AcceptToolConfirmationActionId,
-			title: localize2('chat.accept', "Accept"),
+			title: localize2('chat.accept', 'Accept'),
 			f1: false,
 			category: CHAT_CATEGORY,
 			keybinding: {
 				when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasToolConfirmation),
 				primary: KeyMod.CtrlCmd | KeyCode.Enter,
 				// Override chatEditor.action.accept
-				weight: KeybindingWeight.WorkbenchContrib + 1,
-			},
+				weight: KeybindingWeight.WorkbenchContrib + 1
+			}
 		});
 	}
 
@@ -109,15 +106,15 @@ class SkipToolConfirmation extends ToolConfirmationAction {
 	constructor() {
 		super({
 			id: SkipToolConfirmationActionId,
-			title: localize2('chat.skip', "Skip"),
+			title: localize2('chat.skip', 'Skip'),
 			f1: false,
 			category: CHAT_CATEGORY,
 			keybinding: {
 				when: ContextKeyExpr.and(ChatContextKeys.inChatSession, ChatContextKeys.Editing.hasToolConfirmation),
 				primary: KeyMod.CtrlCmd | KeyCode.Enter | KeyMod.Alt,
 				// Override chatEditor.action.accept
-				weight: KeybindingWeight.WorkbenchContrib + 1,
-			},
+				weight: KeybindingWeight.WorkbenchContrib + 1
+			}
 		});
 	}
 
@@ -132,25 +129,23 @@ export class ConfigureToolsAction extends Action2 {
 	constructor() {
 		super({
 			id: ConfigureToolsAction.ID,
-			title: localize('label', "Configure Tools..."),
+			title: localize('label', 'Configure Tools...'),
 			icon: Codicon.settingsCompact,
 			f1: false,
 			category: CHAT_CATEGORY,
 			precondition: ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-			menu: [{
-				when: ContextKeyExpr.and(
-					ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent),
-					ChatContextKeys.lockedToCodingAgent.negate(),
-				),
-				id: MenuId.ChatInput,
-				group: 'navigation',
-				order: 100,
-			}]
+			menu: [
+				{
+					when: ContextKeyExpr.and(ChatContextKeys.chatModeKind.isEqualTo(ChatModeKind.Agent), ChatContextKeys.lockedToCodingAgent.negate()),
+					id: MenuId.ChatInput,
+					group: 'navigation',
+					order: 100
+				}
+			]
 		});
 	}
 
 	override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-
 		const instaService = accessor.get(IInstantiationService);
 		const chatWidgetService = accessor.get(IChatWidgetService);
 		const telemetryService = accessor.get(ITelemetryService);
@@ -171,22 +166,32 @@ export class ConfigureToolsAction extends Action2 {
 		const { entriesScope, entriesMap } = widget.input.selectedToolsModel;
 		switch (entriesScope) {
 			case ToolsScope.Session:
-				placeholder = localize('chat.tools.placeholder.session', "Select tools for this chat session");
-				description = localize('chat.tools.description.session', "The selected tools were configured only for this chat session.");
+				placeholder = localize('chat.tools.placeholder.session', 'Select tools for this chat session');
+				description = localize('chat.tools.description.session', 'The selected tools were configured only for this chat session.');
 				break;
 			case ToolsScope.Agent:
-				placeholder = localize('chat.tools.placeholder.agent', "Select tools for this custom agent");
-				description = localize('chat.tools.description.agent', "The selected tools are configured by the '{0}' custom agent. Changes to the tools will be applied to the custom agent file as well.", widget.input.currentModeObs.get().label.get());
+				placeholder = localize('chat.tools.placeholder.agent', 'Select tools for this custom agent');
+				description = localize(
+					'chat.tools.description.agent',
+					"The selected tools are configured by the '{0}' custom agent. Changes to the tools will be applied to the custom agent file as well.",
+					widget.input.currentModeObs.get().label.get()
+				);
 				break;
 			case ToolsScope.Agent_ReadOnly:
-				placeholder = localize('chat.tools.placeholder.readOnlyAgent', "Select tools for this custom agent");
-				description = localize('chat.tools.description.readOnlyAgent', "The selected tools are configured by the '{0}' custom agent. Changes to the tools will only be used for this session and will not change the '{0}' custom agent.", widget.input.currentModeObs.get().label.get());
+				placeholder = localize('chat.tools.placeholder.readOnlyAgent', 'Select tools for this custom agent');
+				description = localize(
+					'chat.tools.description.readOnlyAgent',
+					"The selected tools are configured by the '{0}' custom agent. Changes to the tools will only be used for this session and will not change the '{0}' custom agent.",
+					widget.input.currentModeObs.get().label.get()
+				);
 				break;
 			case ToolsScope.Global:
-				placeholder = localize('chat.tools.placeholder.global', "Select tools that are available to chat.");
-				description = localize('chat.tools.description.global', "The selected tools will be applied globally for all chat sessions that use the default agent.");
+				placeholder = localize('chat.tools.placeholder.global', 'Select tools that are available to chat.');
+				description = localize(
+					'chat.tools.description.global',
+					'The selected tools will be applied globally for all chat sessions that use the default agent.'
+				);
 				break;
-
 		}
 
 		// Create a cancellation token that cancels when the mode changes
@@ -199,7 +204,15 @@ export class ConfigureToolsAction extends Action2 {
 		});
 
 		try {
-			const result = await instaService.invokeFunction(showToolsPicker, placeholder, source, description, () => entriesMap.get(), widget.input.selectedLanguageModel.get()?.metadata, cts.token);
+			const result = await instaService.invokeFunction(
+				showToolsPicker,
+				placeholder,
+				source,
+				description,
+				() => entriesMap.get(),
+				widget.input.selectedLanguageModel.get()?.metadata,
+				cts.token
+			);
 			if (result) {
 				widget.input.selectedToolsModel.set(result, false);
 			}
@@ -211,7 +224,7 @@ export class ConfigureToolsAction extends Action2 {
 		const tools = widget.input.selectedToolsModel.entriesMap.get();
 		telemetryService.publicLog2<SelectedToolData, SelectedToolClassification>('chat/selectedTools', {
 			total: tools.size,
-			enabled: Iterable.reduce(tools, (prev, [_, enabled]) => enabled ? prev + 1 : prev, 0),
+			enabled: Iterable.reduce(tools, (prev, [_, enabled]) => (enabled ? prev + 1 : prev), 0)
 		});
 	}
 

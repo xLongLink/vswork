@@ -9,7 +9,11 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { Position } from '../../../../../../editor/common/core/position.js';
 import { withTestCodeEditor } from '../../../../../../editor/test/browser/testCodeEditor.js';
 import { CommandsRegistry } from '../../../../../../platform/commands/common/commands.js';
-import { PromptTemplatePlaceholderController, registerReplacePromptTemplatePlaceholderCommand, REPLACE_PROMPT_TEMPLATE_PLACEHOLDER_COMMAND_ID } from '../../../browser/chat/promptTemplatePlaceholder.js';
+import {
+	PromptTemplatePlaceholderController,
+	registerReplacePromptTemplatePlaceholderCommand,
+	REPLACE_PROMPT_TEMPLATE_PLACEHOLDER_COMMAND_ID
+} from '../../../browser/chat/promptTemplatePlaceholder.js';
 
 suite('PromptTemplatePlaceholderController', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -22,39 +26,48 @@ suite('PromptTemplatePlaceholderController', () => {
 				const placeholder = '[describe the coding task]';
 				const partialPrompt = `Help me complete ${placeholder}`;
 				const prompt = `${partialPrompt} in this project. First, inspect the relevant files.`;
-				const controller = disposables.add(new PromptTemplatePlaceholderController(editor, () => {
-					beforeReplaceCount++;
-					editor.setValue(prompt);
-				}));
+				const controller = disposables.add(
+					new PromptTemplatePlaceholderController(editor, () => {
+						beforeReplaceCount++;
+						editor.setValue(prompt);
+					})
+				);
 				controller.setPlaceholder(placeholder);
 				editor.setValue(partialPrompt);
 
 				const placeholderOffset = prompt.indexOf(placeholder);
-				const decorationsBefore = editor.getModel()!.getAllDecorations()
+				const decorationsBefore = editor
+					.getModel()!
+					.getAllDecorations()
 					.filter(decoration => decoration.options.inlineClassName === 'sessions-prompt-template-placeholder')
 					.map(decoration => decoration.range.toString());
 				const ignoredOutside = controller.replaceAt(new Position(1, 1));
 				const replaced = controller.replaceAt(new Position(1, placeholderOffset + 2));
-				const decorationsAfter = editor.getModel()!.getAllDecorations()
+				const decorationsAfter = editor
+					.getModel()!
+					.getAllDecorations()
 					.filter(decoration => decoration.options.inlineClassName === 'sessions-prompt-template-placeholder');
 
-				assert.deepStrictEqual({
-					decorationsBefore,
-					ignoredOutside,
-					replaced,
-					beforeReplaceCount,
-					value: editor.getValue(),
-					position: editor.getPosition(),
-					decorationsAfter: decorationsAfter.length,
-				}, {
-					decorationsBefore: [`[1,${placeholderOffset + 1} -> 1,${placeholderOffset + placeholder.length + 1}]`],
-					ignoredOutside: false,
-					replaced: true,
-					beforeReplaceCount: 1,
-					value: 'Help me complete  in this project. First, inspect the relevant files.',
-					position: new Position(1, placeholderOffset + 1),
-					decorationsAfter: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						decorationsBefore,
+						ignoredOutside,
+						replaced,
+						beforeReplaceCount,
+						value: editor.getValue(),
+						position: editor.getPosition(),
+						decorationsAfter: decorationsAfter.length
+					},
+					{
+						decorationsBefore: [`[1,${placeholderOffset + 1} -> 1,${placeholderOffset + placeholder.length + 1}]`],
+						ignoredOutside: false,
+						replaced: true,
+						beforeReplaceCount: 1,
+						value: 'Help me complete  in this project. First, inspect the relevant files.',
+						position: new Position(1, placeholderOffset + 1),
+						decorationsAfter: 0
+					}
+				);
 			} finally {
 				disposables.dispose();
 			}
@@ -74,10 +87,13 @@ suite('PromptTemplatePlaceholderController', () => {
 
 				CommandsRegistry.getCommand(REPLACE_PROMPT_TEMPLATE_PLACEHOLDER_COMMAND_ID)!.handler(undefined as never);
 
-				assert.deepStrictEqual({ value: editor.getValue(), position: editor.getPosition() }, {
-					value: 'Help me complete  in this project.',
-					position: new Position(1, placeholderOffset + 1),
-				});
+				assert.deepStrictEqual(
+					{ value: editor.getValue(), position: editor.getPosition() },
+					{
+						value: 'Help me complete  in this project.',
+						position: new Position(1, placeholderOffset + 1)
+					}
+				);
 			} finally {
 				disposables.dispose();
 			}

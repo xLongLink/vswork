@@ -23,14 +23,11 @@ import { ChatPillSingleEntry, type IChatDropdownPillOptions } from '../../../../
 export const chatArtifactPillOptions: IChatDropdownPillOptions = {
 	widgetId: 'chatArtifacts',
 	icon: Codicon.package,
-	title: localize('chatArtifacts.title', "Artifacts"),
-	summaryLabel: count => count === 1
-		? localize('chatArtifacts.countSingle', "1 Artifact")
-		: localize('chatArtifacts.count', "{0} Artifacts", count),
-	summaryAriaLabel: count => count === 1
-		? localize('chatArtifacts.showSingle', "Show 1 artifact")
-		: localize('chatArtifacts.show', "Show {0} artifacts", count),
-	singleEntry: ChatPillSingleEntry.InlineResource,
+	title: localize('chatArtifacts.title', 'Artifacts'),
+	summaryLabel: count => (count === 1 ? localize('chatArtifacts.countSingle', '1 Artifact') : localize('chatArtifacts.count', '{0} Artifacts', count)),
+	summaryAriaLabel: count =>
+		count === 1 ? localize('chatArtifacts.showSingle', 'Show 1 artifact') : localize('chatArtifacts.show', 'Show {0} artifacts', count),
+	singleEntry: ChatPillSingleEntry.InlineResource
 };
 
 /** Aggregate diff counts shown in the changes pill (scoped to a single turn). */
@@ -72,7 +69,7 @@ export async function openChatTurnFile(file: IPreviewFile, openerService: IOpene
 	await openerService.open(file.uri, {
 		fromUserGesture: true,
 		editorOptions: {
-			override: configuredOverride ?? (file.kind === 'html' ? BrowserViewEditorId : undefined),
-		},
+			override: configuredOverride ?? (file.kind === 'html' ? BrowserViewEditorId : undefined)
+		}
 	});
 }

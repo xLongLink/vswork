@@ -31,40 +31,52 @@ export class CustomizationMigrationState extends Disposable {
 		@ICustomizationMigrationService migrationService: ICustomizationMigrationService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IStorageService storageService: IStorageService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 		const categories = homepageMigrationCategories.map(getCustomizationMigrationCategory);
-		const configurationChanged = observableSignalFromEvent(this, Event.filter(configurationService.onDidChangeConfiguration, event =>
-			categories.some(category => event.affectsConfiguration(category.enablementSetting))));
+		const configurationChanged = observableSignalFromEvent(
+			this,
+			Event.filter(configurationService.onDidChangeConfiguration, event =>
+				categories.some(category => event.affectsConfiguration(category.enablementSetting))
+			)
+		);
 		const customizationsChanged = observableSignalFromEvent(this, migrationService.onDidChangeCustomizations);
-		const ignoredGroupsChanged = observableSignalFromEvent(this, Event.filter(
-			storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store),
-			event => event.key === CUSTOMIZATION_MIGRATION_IGNORED_GROUPS_STORAGE_KEY,
-		));
-		this._register(autorun(reader => {
-			const current = context.read(reader);
-			configurationChanged.read(reader);
-			customizationsChanged.read(reader);
-			ignoredGroupsChanged.read(reader);
-			if (!current) {
-				this.availableValue.set(false, undefined);
-				return;
-			}
-			const ignored = getIgnoredCustomizationMigrationGroups(storageService, getChatSessionType(current.sessionResource), current.projectRoot);
-			const token = cancelOnDispose(reader.store);
-			void migrationService.computeMigrationHint(current.sessionResource, token, ignored).then(hint => {
-				if (!token.isCancellationRequested) {
-					this.availableValue.set(hint !== undefined, undefined);
-				}
-			}, error => {
-				if (!isCancellationError(error)) {
-					logService.error('Failed to check customization migrations', error);
-				}
-				if (!token.isCancellationRequested) {
+		const ignoredGroupsChanged = observableSignalFromEvent(
+			this,
+			Event.filter(
+				storageService.onDidChangeValue(StorageScope.PROFILE, undefined, this._store),
+				event => event.key === CUSTOMIZATION_MIGRATION_IGNORED_GROUPS_STORAGE_KEY
+			)
+		);
+		this._register(
+			autorun(reader => {
+				const current = context.read(reader);
+				configurationChanged.read(reader);
+				customizationsChanged.read(reader);
+				ignoredGroupsChanged.read(reader);
+				if (!current) {
 					this.availableValue.set(false, undefined);
+					return;
 				}
-			});
-		}));
+				const ignored = getIgnoredCustomizationMigrationGroups(storageService, getChatSessionType(current.sessionResource), current.projectRoot);
+				const token = cancelOnDispose(reader.store);
+				void migrationService.computeMigrationHint(current.sessionResource, token, ignored).then(
+					hint => {
+						if (!token.isCancellationRequested) {
+							this.availableValue.set(hint !== undefined, undefined);
+						}
+					},
+					error => {
+						if (!isCancellationError(error)) {
+							logService.error('Failed to check customization migrations', error);
+						}
+						if (!token.isCancellationRequested) {
+							this.availableValue.set(false, undefined);
+						}
+					}
+				);
+			})
+		);
 	}
 }

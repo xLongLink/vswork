@@ -7,7 +7,11 @@ import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { IAgentHostEnablementService } from '../../../../platform/agentHost/common/agentHostEnablementService.js';
 import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
-import { INativeMcpDiscoveryData, INativeMcpDiscoveryHelperService, NativeMcpDiscoveryHelperChannelName } from '../../../../platform/mcp/common/nativeMcpDiscoveryHelper.js';
+import {
+	INativeMcpDiscoveryData,
+	INativeMcpDiscoveryHelperService,
+	NativeMcpDiscoveryHelperChannelName
+} from '../../../../platform/mcp/common/nativeMcpDiscoveryHelper.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { McpCopilotGlobalConfigurationService } from '../common/mcpCopilotGlobalConfigurationService.js';
 
@@ -16,7 +20,7 @@ export class NativeMcpCopilotGlobalConfigurationService extends McpCopilotGlobal
 		@IMainProcessService private readonly _mainProcessService: IMainProcessService,
 		@IAgentHostEnablementService agentHostEnablementService: IAgentHostEnablementService,
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super(agentHostEnablementService, remoteAgentService, logService);
 	}

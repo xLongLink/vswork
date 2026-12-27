@@ -27,8 +27,14 @@ export function withAgentModelAutoTiersMeta(meta: Record<string, unknown> | unde
 	return {
 		...meta,
 		[VSCODE_AUTO_TIERS_META_KEY]: {
-			tiers: autoTiers.tiers.map(tier => ({ id: tier.id, label: tier.label, enabled: tier.enabled, ...(tier.message ? { message: tier.message } : {}), ...(tier.fusionTier ? { fusionTier: tier.fusionTier } : {}) })),
-		},
+			tiers: autoTiers.tiers.map(tier => ({
+				id: tier.id,
+				label: tier.label,
+				enabled: tier.enabled,
+				...(tier.message ? { message: tier.message } : {}),
+				...(tier.fusionTier ? { fusionTier: tier.fusionTier } : {})
+			}))
+		}
 	};
 }
 
@@ -43,8 +49,20 @@ export function readAgentModelAutoTiersMeta(model: IAgentModelInfo | SessionMode
 		if (!isObject(tier)) {
 			return undefined;
 		}
-		const { id, label, enabled, message, fusionTier } = tier as { id?: unknown; label?: unknown; enabled?: unknown; message?: unknown; fusionTier?: unknown };
-		if (typeof id !== 'string' || !id || typeof label !== 'string' || typeof enabled !== 'boolean' || (message !== undefined && typeof message !== 'string')) {
+		const { id, label, enabled, message, fusionTier } = tier as {
+			id?: unknown;
+			label?: unknown;
+			enabled?: unknown;
+			message?: unknown;
+			fusionTier?: unknown;
+		};
+		if (
+			typeof id !== 'string' ||
+			!id ||
+			typeof label !== 'string' ||
+			typeof enabled !== 'boolean' ||
+			(message !== undefined && typeof message !== 'string')
+		) {
 			return undefined;
 		}
 		result.push({ id, label, enabled, ...(message ? { message } : {}), ...(typeof fusionTier === 'string' && fusionTier ? { fusionTier } : {}) });
@@ -82,7 +100,9 @@ export interface IAutoTierBillingPromo {
 }
 
 /** Groups the tiers' `billing.promo` by promotion, so one promotion lists every tier it covers. */
-export function collectAutoTierPromotions(tiers: readonly { readonly id: string; readonly billing?: { readonly promo?: IAutoTierBillingPromo } }[]): IAgentModelAutoTierPromotion[] {
+export function collectAutoTierPromotions(
+	tiers: readonly { readonly id: string; readonly billing?: { readonly promo?: IAutoTierBillingPromo } }[]
+): IAgentModelAutoTierPromotion[] {
 	const byKey = new Map<string, { promo: IAutoTierBillingPromo; tierIds: string[] }>();
 	for (const tier of tiers) {
 		const promo = tier.billing?.promo;
@@ -106,8 +126,13 @@ export function collectAutoTierPromotions(tiers: readonly { readonly id: string;
 	});
 }
 
-export function withAgentModelAutoTierPromotionsMeta(meta: Record<string, unknown> | undefined, promotions: readonly IAgentModelAutoTierPromotion[]): Record<string, unknown> | undefined {
-	return promotions.length ? { ...meta, [VSCODE_AUTO_TIER_PROMOTIONS_META_KEY]: promotions.map(promotion => ({ ...promotion, tierIds: [...promotion.tierIds] })) } : meta;
+export function withAgentModelAutoTierPromotionsMeta(
+	meta: Record<string, unknown> | undefined,
+	promotions: readonly IAgentModelAutoTierPromotion[]
+): Record<string, unknown> | undefined {
+	return promotions.length
+		? { ...meta, [VSCODE_AUTO_TIER_PROMOTIONS_META_KEY]: promotions.map(promotion => ({ ...promotion, tierIds: [...promotion.tierIds] })) }
+		: meta;
 }
 
 export function readAgentModelAutoTierPromotionsMeta(model: IAgentModelInfo | SessionModelInfo): IAgentModelAutoTierPromotion[] {
@@ -123,21 +148,33 @@ export function readAgentModelAutoTierPromotionsMeta(model: IAgentModelInfo | Se
 
 function toPromotion(entry: Record<string, unknown>): IAgentModelAutoTierPromotion | undefined {
 	const { id, message, discountPercent, tierIds, startsAt, endsAt, showBanner } = entry;
-	if (typeof id !== 'string' || !id || (message !== undefined && typeof message !== 'string')
-		|| typeof discountPercent !== 'number' || !Number.isFinite(discountPercent) || discountPercent < 0 || discountPercent > 100
+	if (
+		typeof id !== 'string' ||
+		!id ||
+		(message !== undefined && typeof message !== 'string') ||
+		typeof discountPercent !== 'number' ||
+		!Number.isFinite(discountPercent) ||
+		discountPercent < 0 ||
+		discountPercent > 100 ||
 		// Nothing to show without a message or a discount.
-		|| (!message && discountPercent === 0)
-		|| !Array.isArray(tierIds) || !tierIds.length || !tierIds.every(tier => typeof tier === 'string' && tier)
-		|| !isOptionalDate(startsAt) || !isOptionalDate(endsAt)
-		|| (showBanner !== undefined && typeof showBanner !== 'boolean')) {
+		(!message && discountPercent === 0) ||
+		!Array.isArray(tierIds) ||
+		!tierIds.length ||
+		!tierIds.every(tier => typeof tier === 'string' && tier) ||
+		!isOptionalDate(startsAt) ||
+		!isOptionalDate(endsAt) ||
+		(showBanner !== undefined && typeof showBanner !== 'boolean')
+	) {
 		return undefined;
 	}
 	return {
-		id, discountPercent, tierIds: tierIds as string[],
+		id,
+		discountPercent,
+		tierIds: tierIds as string[],
 		...(typeof message === 'string' && message ? { message } : {}),
 		...(typeof startsAt === 'string' ? { startsAt } : {}),
 		...(typeof endsAt === 'string' ? { endsAt } : {}),
-		...(typeof showBanner === 'boolean' ? { showBanner } : {}),
+		...(typeof showBanner === 'boolean' ? { showBanner } : {})
 	};
 }
 

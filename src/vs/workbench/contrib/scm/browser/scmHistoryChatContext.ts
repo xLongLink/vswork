@@ -21,7 +21,12 @@ import { CodeDataTransfers } from '../../../../platform/dnd/browser/dnd.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { IChatWidget, IChatWidgetService } from '../../chat/browser/chat.js';
-import { IChatContextPickerItem, IChatContextPickerPickItem, IChatContextPickService, picksWithPromiseFn } from '../../chat/browser/attachments/chatContextPickService.js';
+import {
+	IChatContextPickerItem,
+	IChatContextPickerPickItem,
+	IChatContextPickService,
+	picksWithPromiseFn
+} from '../../chat/browser/attachments/chatContextPickService.js';
 import { ChatContextKeys } from '../../chat/common/actions/chatContextKeys.js';
 import { ISCMHistoryItemChangeVariableEntry, ISCMHistoryItemVariableEntry } from '../../chat/common/attachments/chatVariableEntries.js';
 import { ScmHistoryItemResolver } from '../../multiDiffEditor/browser/scmMultiDiffSourceResolver.js';
@@ -48,7 +53,6 @@ export function extractSCMHistoryItemDropData(e: DragEvent): SCMHistoryItemTrans
 }
 
 export class SCMHistoryItemContextContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chat.scmHistoryItemContextContribution';
 
 	constructor(
@@ -57,16 +61,21 @@ export class SCMHistoryItemContextContribution extends Disposable implements IWo
 		@ITextModelService textModelResolverService: ITextModelService
 	) {
 		super();
-		this._store.add(contextPickService.registerChatContextItem(
-			instantiationService.createInstance(SCMHistoryItemContext)));
+		this._store.add(contextPickService.registerChatContextItem(instantiationService.createInstance(SCMHistoryItemContext)));
 
-		this._store.add(textModelResolverService.registerTextModelContentProvider(
-			ScmHistoryItemResolver.scheme,
-			instantiationService.createInstance(SCMHistoryItemContextContentProvider)));
+		this._store.add(
+			textModelResolverService.registerTextModelContentProvider(
+				ScmHistoryItemResolver.scheme,
+				instantiationService.createInstance(SCMHistoryItemContextContentProvider)
+			)
+		);
 
-		this._store.add(textModelResolverService.registerTextModelContentProvider(
-			SCMHistoryItemChangeRangeContentProvider.scheme,
-			instantiationService.createInstance(SCMHistoryItemChangeRangeContentProvider)));
+		this._store.add(
+			textModelResolverService.registerTextModelContentProvider(
+				SCMHistoryItemChangeRangeContentProvider.scheme,
+				instantiationService.createInstance(SCMHistoryItemChangeRangeContentProvider)
+			)
+		);
 	}
 }
 
@@ -94,9 +103,7 @@ class SCMHistoryItemContext implements IChatContextPickerItem {
 		} satisfies ISCMHistoryItemVariableEntry;
 	}
 
-	constructor(
-		@ISCMViewService private readonly _scmViewService: ISCMViewService
-	) { }
+	constructor(@ISCMViewService private readonly _scmViewService: ISCMViewService) {}
 
 	isEnabled(widget: IChatWidget): Promise<boolean> | boolean {
 		const activeRepository = this._scmViewService.activeRepository.get();
@@ -118,36 +125,35 @@ class SCMHistoryItemContext implements IChatContextPickerItem {
 				const historyItemRefs = coalesce([
 					historyProvider.historyItemRef.get(),
 					historyProvider.historyItemRemoteRef.get(),
-					historyProvider.historyItemBaseRef.get(),
+					historyProvider.historyItemBaseRef.get()
 				]).map(ref => ref.id);
 
 				return this._delayer.trigger(() => {
-					return historyProvider.provideHistoryItems({ historyItemRefs, filterText, limit: 100 }, token)
-						.then(historyItems => {
-							if (!historyItems) {
-								return [];
+					return historyProvider.provideHistoryItems({ historyItemRefs, filterText, limit: 100 }, token).then(historyItems => {
+						if (!historyItems) {
+							return [];
+						}
+
+						return historyItems.map(historyItem => {
+							const details = [`${historyItem.displayId ?? historyItem.id}`];
+							if (historyItem.author) {
+								details.push(historyItem.author);
+							}
+							if (historyItem.statistics) {
+								details.push(`${historyItem.statistics.files} ${localize('files', 'file(s)')}`);
+							}
+							if (historyItem.timestamp) {
+								details.push(fromNow(historyItem.timestamp, true, true));
 							}
 
-							return historyItems.map(historyItem => {
-								const details = [`${historyItem.displayId ?? historyItem.id}`];
-								if (historyItem.author) {
-									details.push(historyItem.author);
-								}
-								if (historyItem.statistics) {
-									details.push(`${historyItem.statistics.files} ${localize('files', 'file(s)')}`);
-								}
-								if (historyItem.timestamp) {
-									details.push(fromNow(historyItem.timestamp, true, true));
-								}
-
-								return {
-									iconClass: ThemeIcon.asClassName(Codicon.gitCommit),
-									label: historyItem.subject,
-									detail: details.join(`$(${Codicon.circleSmallFilled.id})`),
-									asAttachment: () => SCMHistoryItemContext.asAttachment(activeRepository.repository.provider, historyItem)
-								} satisfies IChatContextPickerPickItem;
-							});
+							return {
+								iconClass: ThemeIcon.asClassName(Codicon.gitCommit),
+								label: historyItem.subject,
+								detail: details.join(`$(${Codicon.circleSmallFilled.id})`),
+								asAttachment: () => SCMHistoryItemContext.asAttachment(activeRepository.repository.provider, historyItem)
+							} satisfies IChatContextPickerPickItem;
 						});
+					});
 				});
 			})
 		};
@@ -158,7 +164,7 @@ class SCMHistoryItemContextContentProvider implements ITextModelContentProvider 
 	constructor(
 		@IModelService private readonly _modelService: IModelService,
 		@ISCMService private readonly _scmService: ISCMService
-	) { }
+	) {}
 
 	async provideTextContent(resource: URI): Promise<ITextModel | null> {
 		const uriFields = ScmHistoryItemResolver.parseUri(resource);
@@ -198,7 +204,7 @@ export class SCMHistoryItemChangeRangeContentProvider implements ITextModelConte
 	constructor(
 		@IModelService private readonly _modelService: IModelService,
 		@ISCMService private readonly _scmService: ISCMService
-	) { }
+	) {}
 
 	async provideTextContent(resource: URI): Promise<ITextModel | null> {
 		const uriFields = this._parseUri(resource);
@@ -251,87 +257,93 @@ export class SCMHistoryItemChangeRangeContentProvider implements ITextModelConte
 	}
 }
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.scm.action.graph.addHistoryItemToChat',
-			title: localize('chat.action.scmHistoryItemContext', 'Add to Chat'),
-			f1: false,
-			menu: {
-				id: MenuId.SCMHistoryItemContext,
-				group: 'z_chat',
-				order: 1,
-				when: ChatContextKeys.enabled
-			}
-		});
-	}
-
-	override async run(accessor: ServicesAccessor, provider: ISCMProvider, historyItem: ISCMHistoryItem): Promise<void> {
-		const chatWidgetService = accessor.get(IChatWidgetService);
-		const widget = await chatWidgetService.revealWidget();
-		if (!provider || !historyItem || !widget) {
-			return;
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.scm.action.graph.addHistoryItemToChat',
+				title: localize('chat.action.scmHistoryItemContext', 'Add to Chat'),
+				f1: false,
+				menu: {
+					id: MenuId.SCMHistoryItemContext,
+					group: 'z_chat',
+					order: 1,
+					when: ChatContextKeys.enabled
+				}
+			});
 		}
 
-		widget.attachmentModel.addContext(SCMHistoryItemContext.asAttachment(provider, historyItem));
-	}
-});
-
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.scm.action.graph.summarizeHistoryItem',
-			title: localize('chat.action.scmHistoryItemSummarize', 'Explain Changes'),
-			f1: false,
-			menu: {
-				id: MenuId.SCMHistoryItemContext,
-				group: 'z_chat',
-				order: 2,
-				when: ChatContextKeys.enabled
+		override async run(accessor: ServicesAccessor, provider: ISCMProvider, historyItem: ISCMHistoryItem): Promise<void> {
+			const chatWidgetService = accessor.get(IChatWidgetService);
+			const widget = await chatWidgetService.revealWidget();
+			if (!provider || !historyItem || !widget) {
+				return;
 			}
-		});
-	}
 
-	override async run(accessor: ServicesAccessor, provider: ISCMProvider, historyItem: ISCMHistoryItem): Promise<void> {
-		const chatWidgetService = accessor.get(IChatWidgetService);
-		const widget = await chatWidgetService.revealWidget();
-		if (!provider || !historyItem || !widget) {
-			return;
+			widget.attachmentModel.addContext(SCMHistoryItemContext.asAttachment(provider, historyItem));
+		}
+	}
+);
+
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.scm.action.graph.summarizeHistoryItem',
+				title: localize('chat.action.scmHistoryItemSummarize', 'Explain Changes'),
+				f1: false,
+				menu: {
+					id: MenuId.SCMHistoryItemContext,
+					group: 'z_chat',
+					order: 2,
+					when: ChatContextKeys.enabled
+				}
+			});
 		}
 
-		widget.attachmentModel.addContext(SCMHistoryItemContext.asAttachment(provider, historyItem));
-		await widget.acceptInput('Summarize the attached history item');
-	}
-});
-
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.scm.action.graph.addHistoryItemChangeToChat',
-			title: localize('chat.action.scmHistoryItemContext', 'Add to Chat'),
-			f1: false,
-			menu: {
-				id: MenuId.SCMHistoryItemChangeContext,
-				group: 'z_chat',
-				order: 1,
-				when: ChatContextKeys.enabled
+		override async run(accessor: ServicesAccessor, provider: ISCMProvider, historyItem: ISCMHistoryItem): Promise<void> {
+			const chatWidgetService = accessor.get(IChatWidgetService);
+			const widget = await chatWidgetService.revealWidget();
+			if (!provider || !historyItem || !widget) {
+				return;
 			}
-		});
-	}
 
-	override async run(accessor: ServicesAccessor, historyItem: ISCMHistoryItem, historyItemChange: ISCMHistoryItemChange): Promise<void> {
-		const chatWidgetService = accessor.get(IChatWidgetService);
-		const widget = await chatWidgetService.revealWidget();
-		if (!historyItem || !historyItemChange.modifiedUri || !widget) {
-			return;
+			widget.attachmentModel.addContext(SCMHistoryItemContext.asAttachment(provider, historyItem));
+			await widget.acceptInput('Summarize the attached history item');
+		}
+	}
+);
+
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.scm.action.graph.addHistoryItemChangeToChat',
+				title: localize('chat.action.scmHistoryItemContext', 'Add to Chat'),
+				f1: false,
+				menu: {
+					id: MenuId.SCMHistoryItemChangeContext,
+					group: 'z_chat',
+					order: 1,
+					when: ChatContextKeys.enabled
+				}
+			});
 		}
 
-		widget.attachmentModel.addContext({
-			id: historyItemChange.uri.toString(),
-			name: `${basename(historyItemChange.modifiedUri)}`,
-			value: historyItemChange.modifiedUri,
-			historyItem: historyItem,
-			kind: 'scmHistoryItemChange',
-		} satisfies ISCMHistoryItemChangeVariableEntry);
+		override async run(accessor: ServicesAccessor, historyItem: ISCMHistoryItem, historyItemChange: ISCMHistoryItemChange): Promise<void> {
+			const chatWidgetService = accessor.get(IChatWidgetService);
+			const widget = await chatWidgetService.revealWidget();
+			if (!historyItem || !historyItemChange.modifiedUri || !widget) {
+				return;
+			}
+
+			widget.attachmentModel.addContext({
+				id: historyItemChange.uri.toString(),
+				name: `${basename(historyItemChange.modifiedUri)}`,
+				value: historyItemChange.modifiedUri,
+				historyItem: historyItem,
+				kind: 'scmHistoryItemChange'
+			} satisfies ISCMHistoryItemChangeVariableEntry);
+		}
 	}
-});
+);

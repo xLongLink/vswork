@@ -9,7 +9,18 @@ import { $, append, clearNode, addDisposableListener, EventType } from '../../..
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { ExtensionIdentifier, IExtensionManifest } from '../../../../platform/extensions/common/extensions.js';
 import { Orientation, Sizing, SplitView } from '../../../../base/browser/ui/splitview/splitview.js';
-import { IExtensionFeatureDescriptor, Extensions, IExtensionFeaturesRegistry, IExtensionFeatureRenderer, IExtensionFeaturesManagementService, IExtensionFeatureTableRenderer, IExtensionFeatureMarkdownRenderer, ITableData, IRenderedData, IExtensionFeatureMarkdownAndTableRenderer } from '../../../services/extensionManagement/common/extensionFeatures.js';
+import {
+	IExtensionFeatureDescriptor,
+	Extensions,
+	IExtensionFeaturesRegistry,
+	IExtensionFeatureRenderer,
+	IExtensionFeaturesManagementService,
+	IExtensionFeatureTableRenderer,
+	IExtensionFeatureMarkdownRenderer,
+	ITableData,
+	IRenderedData,
+	IExtensionFeatureMarkdownAndTableRenderer
+} from '../../../services/extensionManagement/common/extensionFeatures.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { localize } from '../../../../nls.js';
@@ -46,7 +57,6 @@ interface IExtensionFeatureElementRenderer extends IExtensionFeatureRenderer {
 }
 
 class RuntimeStatusMarkdownRenderer extends Disposable implements IExtensionFeatureElementRenderer {
-
 	static readonly ID = 'runtimeStatus';
 	readonly type = 'element';
 
@@ -54,7 +64,7 @@ class RuntimeStatusMarkdownRenderer extends Disposable implements IExtensionFeat
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IHoverService private readonly hoverService: IHoverService,
 		@IExtensionFeaturesManagementService private readonly extensionFeaturesManagementService: IExtensionFeaturesManagementService,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 	}
@@ -71,11 +81,13 @@ class RuntimeStatusMarkdownRenderer extends Disposable implements IExtensionFeat
 		const disposables = new DisposableStore();
 		const extensionId = new ExtensionIdentifier(getExtensionId(manifest.publisher, manifest.name));
 		const emitter = disposables.add(new Emitter<HTMLElement>());
-		disposables.add(this.extensionService.onDidChangeExtensionsStatus(e => {
-			if (e.some(extension => ExtensionIdentifier.equals(extension, extensionId))) {
-				emitter.fire(this.createElement(manifest, disposables));
-			}
-		}));
+		disposables.add(
+			this.extensionService.onDidChangeExtensionsStatus(e => {
+				if (e.some(extension => ExtensionIdentifier.equals(extension, extensionId))) {
+					emitter.fire(this.createElement(manifest, disposables));
+				}
+			})
+		);
 		disposables.add(this.extensionFeaturesManagementService.onDidChangeAccessData(e => emitter.fire(this.createElement(manifest, disposables))));
 		return {
 			onDidChange: emitter.event,
@@ -90,12 +102,14 @@ class RuntimeStatusMarkdownRenderer extends Disposable implements IExtensionFeat
 		const status = this.extensionService.getExtensionsStatus()[extensionId.value];
 		if (this.extensionService.extensions.some(extension => ExtensionIdentifier.equals(extension.identifier, extensionId))) {
 			const data = new MarkdownString();
-			data.appendMarkdown(`### ${localize('activation', "Activation")}\n\n`);
+			data.appendMarkdown(`### ${localize('activation', 'Activation')}\n\n`);
 			if (status.activationTimes) {
 				if (status.activationTimes.activationReason.startup) {
 					data.appendMarkdown(`Activated on Startup: \`${status.activationTimes.activateCallTime}ms\``);
 				} else {
-					data.appendMarkdown(`Activated by \`${status.activationTimes.activationReason.activationEvent}\` event: \`${status.activationTimes.activateCallTime}ms\``);
+					data.appendMarkdown(
+						`Activated by \`${status.activationTimes.activationReason.activationEvent}\` event: \`${status.activationTimes.activateCallTime}ms\``
+					);
 				}
 			} else {
 				data.appendMarkdown('Not yet activated');
@@ -106,12 +120,21 @@ class RuntimeStatusMarkdownRenderer extends Disposable implements IExtensionFeat
 		for (const feature of features) {
 			const accessData = this.extensionFeaturesManagementService.getAccessData(extensionId, feature.id);
 			if (accessData) {
-				this.renderMarkdown(new MarkdownString(`\n ### ${localize('label', "{0} Usage", feature.label)}\n\n`), container, disposables);
+				this.renderMarkdown(new MarkdownString(`\n ### ${localize('label', '{0} Usage', feature.label)}\n\n`), container, disposables);
 				if (accessData.accessTimes.length) {
-					const description = append(container,
-						$('.feature-chart-description',
+					const description = append(
+						container,
+						$(
+							'.feature-chart-description',
 							undefined,
-							localize('chartDescription', "There were {0} {1} requests from this extension in the last 30 days.", accessData?.accessTimes.length, feature.accessDataLabel ?? feature.label)));
+							localize(
+								'chartDescription',
+								'There were {0} {1} requests from this extension in the last 30 days.',
+								accessData?.accessTimes.length,
+								feature.accessDataLabel ?? feature.label
+							)
+						)
+					);
 					description.style.marginBottom = '8px';
 					this.renderRequestsChart(container, accessData.accessTimes, disposables);
 				}
@@ -133,15 +156,17 @@ class RuntimeStatusMarkdownRenderer extends Disposable implements IExtensionFeat
 		if (status.runtimeErrors.length || status.messages.length) {
 			const data = new MarkdownString();
 			if (status.runtimeErrors.length) {
-				data.appendMarkdown(`\n ### ${localize('uncaught errors', "Uncaught Errors ({0})", status.runtimeErrors.length)}\n`);
+				data.appendMarkdown(`\n ### ${localize('uncaught errors', 'Uncaught Errors ({0})', status.runtimeErrors.length)}\n`);
 				for (const error of status.runtimeErrors) {
 					data.appendMarkdown(`$(${Codicon.error.id})&nbsp;${getErrorMessage(error)}\n\n`);
 				}
 			}
 			if (status.messages.length) {
-				data.appendMarkdown(`\n ### ${localize('messaages', "Messages ({0})", status.messages.length)}\n`);
+				data.appendMarkdown(`\n ### ${localize('messaages', 'Messages ({0})', status.messages.length)}\n`);
 				for (const message of status.messages) {
-					data.appendMarkdown(`$(${(message.type === Severity.Error ? Codicon.error : message.type === Severity.Warning ? Codicon.warning : Codicon.info).id})&nbsp;${message.message}\n\n`);
+					data.appendMarkdown(
+						`$(${(message.type === Severity.Error ? Codicon.error : message.type === Severity.Warning ? Codicon.warning : Codicon.info).id})&nbsp;${message.message}\n\n`
+					);
 				}
 			}
 			if (data.value) {
@@ -152,11 +177,13 @@ class RuntimeStatusMarkdownRenderer extends Disposable implements IExtensionFeat
 	}
 
 	private renderMarkdown(markdown: IMarkdownString, container: HTMLElement, disposables: DisposableStore): void {
-		const { element } = disposables.add(this.markdownRendererService.render({
-			value: markdown.value,
-			isTrusted: markdown.isTrusted,
-			supportThemeIcons: true
-		}));
+		const { element } = disposables.add(
+			this.markdownRendererService.render({
+				value: markdown.value,
+				isTrusted: markdown.isTrusted,
+				supportThemeIcons: true
+			})
+		);
 		append(container, element);
 	}
 
@@ -289,7 +316,7 @@ class RuntimeStatusMarkdownRenderer extends Disposable implements IExtensionFeat
 					target: tooltip,
 					appearance: {
 						showPointer: true,
-						skipFadeInAnimation: true,
+						skipFadeInAnimation: true
 					}
 				});
 			} else {
@@ -306,18 +333,17 @@ class RuntimeStatusMarkdownRenderer extends Disposable implements IExtensionFeat
 	}
 }
 
-
 interface ILayoutParticipant {
 	layout(height?: number, width?: number): void;
 }
 
 const runtimeStatusFeature = {
 	id: RuntimeStatusMarkdownRenderer.ID,
-	label: localize('runtime', "Runtime Status"),
+	label: localize('runtime', 'Runtime Status'),
 	access: {
 		canToggle: false
 	},
-	renderer: new SyncDescriptor(RuntimeStatusMarkdownRenderer),
+	renderer: new SyncDescriptor(RuntimeStatusMarkdownRenderer)
 };
 
 const featuresListSize = 200;
@@ -327,7 +353,6 @@ const featureViewPreferredSize = 500;
 const featureViewMinimumSize = 200;
 
 export class ExtensionFeaturesTab extends Themable {
-
 	/**
 	 * The width that the tab needs to show the list of features, at its default width, next to the feature that it shows,
 	 * at its preferred width.
@@ -348,7 +373,7 @@ export class ExtensionFeaturesTab extends Themable {
 		private readonly feature: string | undefined,
 		@IThemeService themeService: IThemeService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IExtensionFeaturesManagementService private readonly extensionFeaturesManagementService: IExtensionFeaturesManagementService,
+		@IExtensionFeaturesManagementService private readonly extensionFeaturesManagementService: IExtensionFeaturesManagementService
 	) {
 		super(themeService);
 
@@ -367,14 +392,16 @@ export class ExtensionFeaturesTab extends Themable {
 	private create(): void {
 		const features = this.getFeatures();
 		if (features.length === 0) {
-			append($('.no-features'), this.domNode).textContent = localize('noFeatures', "No features contributed.");
+			append($('.no-features'), this.domNode).textContent = localize('noFeatures', 'No features contributed.');
 			return;
 		}
 
-		const splitView = this._register(new SplitView<number>(this.domNode, {
-			orientation: Orientation.HORIZONTAL,
-			proportionalLayout: true
-		}));
+		const splitView = this._register(
+			new SplitView<number>(this.domNode, {
+				orientation: Orientation.HORIZONTAL,
+				proportionalLayout: true
+			})
+		);
 
 		const featuresListContainer = $('.features-list-container');
 		const list = this._register(this.createFeaturesList(featuresListContainer));
@@ -392,11 +419,13 @@ export class ExtensionFeaturesTab extends Themable {
 		});
 
 		// Rows grow when they show that the extension can't access a feature, or the status of its access.
-		const relayoutScheduler = this._register(new RunOnceScheduler(() => {
-			if (this.dimension) {
-				this.layout(this.dimension.height, this.dimension.width);
-			}
-		}, 0));
+		const relayoutScheduler = this._register(
+			new RunOnceScheduler(() => {
+				if (this.dimension) {
+					this.layout(this.dimension.height, this.dimension.width);
+				}
+			}, 0)
+		);
 		const onDidChangeAccess = (e: { readonly extension: ExtensionIdentifier }) => {
 			if (ExtensionIdentifier.equals(e.extension, this.extensionId)) {
 				relayoutScheduler.schedule();
@@ -406,38 +435,52 @@ export class ExtensionFeaturesTab extends Themable {
 		this._register(this.extensionFeaturesManagementService.onDidChangeAccessData(onDidChangeAccess));
 
 		const featureViewContainer = $('.feature-view-container');
-		this._register(list.onDidChangeSelection(e => {
-			const feature = e.elements[0];
-			if (feature) {
-				this.showFeatureView(feature, featureViewContainer);
-			}
-		}));
+		this._register(
+			list.onDidChangeSelection(e => {
+				const feature = e.elements[0];
+				if (feature) {
+					this.showFeatureView(feature, featureViewContainer);
+				}
+			})
+		);
 
 		const index = this.feature ? features.findIndex(f => f.id === this.feature) : 0;
 		list.setSelection([index === -1 ? 0 : index]);
 
-		splitView.addView({
-			onDidChange: Event.None,
-			element: featuresListContainer,
-			get minimumSize() { return Math.max(100, featuresListContentWidth); },
-			maximumSize: Number.POSITIVE_INFINITY,
-			layout: (width, _, height) => {
-				featuresListContainer.style.width = `${width}px`;
-				list.layout(height, width);
-			}
-		}, featuresListSize, undefined, true);
+		splitView.addView(
+			{
+				onDidChange: Event.None,
+				element: featuresListContainer,
+				get minimumSize() {
+					return Math.max(100, featuresListContentWidth);
+				},
+				maximumSize: Number.POSITIVE_INFINITY,
+				layout: (width, _, height) => {
+					featuresListContainer.style.width = `${width}px`;
+					list.layout(height, width);
+				}
+			},
+			featuresListSize,
+			undefined,
+			true
+		);
 
-		splitView.addView({
-			onDidChange: Event.None,
-			element: featureViewContainer,
-			minimumSize: featureViewMinimumSize,
-			maximumSize: Number.POSITIVE_INFINITY,
-			layout: (width, _, height) => {
-				featureViewContainer.style.width = `${width}px`;
-				this.featureViewDimension = { height, width };
-				this.layoutFeatureView();
-			}
-		}, Sizing.Distribute, undefined, true);
+		splitView.addView(
+			{
+				onDidChange: Event.None,
+				element: featureViewContainer,
+				minimumSize: featureViewMinimumSize,
+				maximumSize: Number.POSITIVE_INFINITY,
+				layout: (width, _, height) => {
+					featureViewContainer.style.width = `${width}px`;
+					this.featureViewDimension = { height, width };
+					this.layoutFeatureView();
+				}
+			},
+			Sizing.Distribute,
+			undefined,
+			true
+		);
 
 		splitView.style({
 			separatorBorder: this.theme.getColor(PANEL_SECTION_BORDER)!
@@ -462,22 +505,29 @@ export class ExtensionFeaturesTab extends Themable {
 	private createFeaturesList(container: HTMLElement): WorkbenchList<IExtensionFeatureDescriptor> {
 		const renderer = this.instantiationService.createInstance(ExtensionFeatureItemRenderer, this.extensionId);
 		const delegate = new ExtensionFeatureItemDelegate();
-		const list = this.instantiationService.createInstance(WorkbenchList, 'ExtensionFeaturesList', append(container, $('.features-list-wrapper')), delegate, [renderer], {
-			multipleSelectionSupport: false,
-			setRowLineHeight: false,
-			horizontalScrolling: false,
-			// Lets the extension editor's page scroll once the list can't, see `ExtensionEditor.layoutPage`.
-			alwaysConsumeMouseWheel: false,
-			accessibilityProvider: {
-				getAriaLabel(extensionFeature: IExtensionFeatureDescriptor | null): string {
-					return extensionFeature?.label ?? '';
+		const list = this.instantiationService.createInstance(
+			WorkbenchList,
+			'ExtensionFeaturesList',
+			append(container, $('.features-list-wrapper')),
+			delegate,
+			[renderer],
+			{
+				multipleSelectionSupport: false,
+				setRowLineHeight: false,
+				horizontalScrolling: false,
+				// Lets the extension editor's page scroll once the list can't, see `ExtensionEditor.layoutPage`.
+				alwaysConsumeMouseWheel: false,
+				accessibilityProvider: {
+					getAriaLabel(extensionFeature: IExtensionFeatureDescriptor | null): string {
+						return extensionFeature?.label ?? '';
+					},
+					getWidgetAriaLabel(): string {
+						return localize('extension features list', 'Extension Features');
+					}
 				},
-				getWidgetAriaLabel(): string {
-					return localize('extension features list', "Extension Features");
-				}
-			},
-			openOnSingleClick: true
-		}) as WorkbenchList<IExtensionFeatureDescriptor>;
+				openOnSingleClick: true
+			}
+		) as WorkbenchList<IExtensionFeatureDescriptor>;
 		return list;
 	}
 
@@ -497,12 +547,14 @@ export class ExtensionFeaturesTab extends Themable {
 
 	private getFeatures(): IExtensionFeatureDescriptor[] {
 		const features = Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry)
-			.getExtensionFeatures().filter(feature => {
+			.getExtensionFeatures()
+			.filter(feature => {
 				const renderer = this.getRenderer(feature);
 				const shouldRender = renderer?.shouldRender(this.manifest);
 				renderer?.dispose();
 				return shouldRender;
-			}).sort((a, b) => a.label.localeCompare(b.label));
+			})
+			.sort((a, b) => a.label.localeCompare(b.label));
 
 		const renderer = this.getRenderer(runtimeStatusFeature);
 		if (renderer?.shouldRender(this.manifest)) {
@@ -515,7 +567,6 @@ export class ExtensionFeaturesTab extends Themable {
 	private getRenderer(feature: IExtensionFeatureDescriptor): IExtensionFeatureRenderer | undefined {
 		return feature.renderer ? this.instantiationService.createInstance(feature.renderer) : undefined;
 	}
-
 }
 
 interface IExtensionFeatureItemTemplateData {
@@ -526,24 +577,27 @@ interface IExtensionFeatureItemTemplateData {
 }
 
 class ExtensionFeatureItemDelegate implements IListVirtualDelegate<IExtensionFeatureDescriptor> {
-	getHeight() { return 22; }
-	getTemplateId() { return 'extensionFeatureDescriptor'; }
+	getHeight() {
+		return 22;
+	}
+	getTemplateId() {
+		return 'extensionFeatureDescriptor';
+	}
 }
 
 class ExtensionFeatureItemRenderer implements IListRenderer<IExtensionFeatureDescriptor, IExtensionFeatureItemTemplateData> {
-
 	readonly templateId = 'extensionFeatureDescriptor';
 
 	constructor(
 		private readonly extensionId: ExtensionIdentifier,
 		@IExtensionFeaturesManagementService private readonly extensionFeaturesManagementService: IExtensionFeaturesManagementService
-	) { }
+	) {}
 
 	renderTemplate(container: HTMLElement): IExtensionFeatureItemTemplateData {
 		container.classList.add('extension-feature-list-item');
 		const label = append(container, $('.extension-feature-label'));
 		const disabledElement = append(container, $('.extension-feature-disabled-label'));
-		disabledElement.textContent = localize('revoked', "No Access");
+		disabledElement.textContent = localize('revoked', 'No Access');
 		const statusElement = append(container, $('.extension-feature-status'));
 		return { label, disabledElement, statusElement, disposables: new DisposableStore() };
 	}
@@ -551,13 +605,16 @@ class ExtensionFeatureItemRenderer implements IListRenderer<IExtensionFeatureDes
 	renderElement(element: IExtensionFeatureDescriptor, index: number, templateData: IExtensionFeatureItemTemplateData) {
 		templateData.disposables.clear();
 		templateData.label.textContent = element.label;
-		templateData.disabledElement.style.display = element.id === runtimeStatusFeature.id || this.extensionFeaturesManagementService.isEnabled(this.extensionId, element.id) ? 'none' : 'inherit';
+		templateData.disabledElement.style.display =
+			element.id === runtimeStatusFeature.id || this.extensionFeaturesManagementService.isEnabled(this.extensionId, element.id) ? 'none' : 'inherit';
 
-		templateData.disposables.add(this.extensionFeaturesManagementService.onDidChangeEnablement(({ extension, featureId, enabled }) => {
-			if (ExtensionIdentifier.equals(extension, this.extensionId) && featureId === element.id) {
-				templateData.disabledElement.style.display = enabled ? 'none' : 'inherit';
-			}
-		}));
+		templateData.disposables.add(
+			this.extensionFeaturesManagementService.onDidChangeEnablement(({ extension, featureId, enabled }) => {
+				if (ExtensionIdentifier.equals(extension, this.extensionId) && featureId === element.id) {
+					templateData.disabledElement.style.display = enabled ? 'none' : 'inherit';
+				}
+			})
+		);
 
 		const statusElementClassName = templateData.statusElement.className;
 		const updateStatus = () => {
@@ -570,11 +627,13 @@ class ExtensionFeatureItemRenderer implements IListRenderer<IExtensionFeatureDes
 			}
 		};
 		updateStatus();
-		templateData.disposables.add(this.extensionFeaturesManagementService.onDidChangeAccessData(({ extension, featureId }) => {
-			if (ExtensionIdentifier.equals(extension, this.extensionId) && featureId === element.id) {
-				updateStatus();
-			}
-		}));
+		templateData.disposables.add(
+			this.extensionFeaturesManagementService.onDidChangeAccessData(({ extension, featureId }) => {
+				if (ExtensionIdentifier.equals(extension, this.extensionId) && featureId === element.id) {
+					updateStatus();
+				}
+			})
+		);
 	}
 
 	disposeElement(element: IExtensionFeatureDescriptor, index: number, templateData: IExtensionFeatureItemTemplateData): void {
@@ -584,7 +643,6 @@ class ExtensionFeatureItemRenderer implements IListRenderer<IExtensionFeatureDes
 	disposeTemplate(templateData: IExtensionFeatureItemTemplateData) {
 		templateData.disposables.dispose();
 	}
-
 }
 
 /**
@@ -626,7 +684,11 @@ function fitTableToWidth(table: HTMLTableElement, minimumColumnWidths: readonly 
 		}
 		remainingWidth -= ascendingColumnWidths[i];
 	}
-	setColumnWidths(table, cells, minimumColumnWidths.map(columnWidth => Math.min(columnWidth, maximumColumnWidth)));
+	setColumnWidths(
+		table,
+		cells,
+		minimumColumnWidths.map(columnWidth => Math.min(columnWidth, maximumColumnWidth))
+	);
 	return minimumColumnWidths;
 }
 
@@ -635,11 +697,10 @@ function fitTableToWidth(table: HTMLTableElement, minimumColumnWidths: readonly 
  */
 function setColumnWidths(table: HTMLTableElement, cells: readonly HTMLTableCellElement[], columnWidths: readonly number[] | undefined): void {
 	table.classList.toggle('fit-to-width', !!columnWidths);
-	cells.forEach((cell, index) => cell.style.width = columnWidths ? `${columnWidths[index]}px` : '');
+	cells.forEach((cell, index) => (cell.style.width = columnWidths ? `${columnWidths[index]}px` : ''));
 }
 
 class ExtensionFeatureView extends Disposable {
-
 	readonly domNode: HTMLElement;
 	private readonly layoutParticipants: ILayoutParticipant[] = [];
 	/**
@@ -648,12 +709,14 @@ class ExtensionFeatureView extends Disposable {
 	private readonly tables = new Map<HTMLTableElement, readonly number[] | undefined>();
 	// Code blocks of markdown render later, such as one for each setting in the Settings table, which changes the size of
 	// the content and how narrow the columns of tables can be.
-	private readonly layoutAfterRenderingScheduler = this._register(new RunOnceScheduler(() => {
-		for (const table of this.tables.keys()) {
-			this.tables.set(table, undefined);
-		}
-		this.layout();
-	}, 0));
+	private readonly layoutAfterRenderingScheduler = this._register(
+		new RunOnceScheduler(() => {
+			for (const table of this.tables.keys()) {
+				this.tables.set(table, undefined);
+			}
+			this.layout();
+		}, 0)
+	);
 
 	constructor(
 		private readonly extensionId: ExtensionIdentifier,
@@ -662,7 +725,7 @@ class ExtensionFeatureView extends Disposable {
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IExtensionFeaturesManagementService private readonly extensionFeaturesManagementService: IExtensionFeaturesManagementService,
 		@IDialogService private readonly dialogService: IDialogService,
-		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService
 	) {
 		super();
 
@@ -679,26 +742,40 @@ class ExtensionFeatureView extends Disposable {
 			const actionsContainer = append(header, $('.feature-actions'));
 			const button = new Button(actionsContainer, defaultButtonStyles);
 			this.updateButtonLabel(button);
-			this._register(this.extensionFeaturesManagementService.onDidChangeEnablement(({ extension, featureId }) => {
-				if (ExtensionIdentifier.equals(extension, this.extensionId) && featureId === this.feature.id) {
-					this.updateButtonLabel(button);
-				}
-			}));
-			this._register(button.onDidClick(async () => {
-				const enabled = this.extensionFeaturesManagementService.isEnabled(this.extensionId, this.feature.id);
-				const confirmationResult = await this.dialogService.confirm({
-					title: localize('accessExtensionFeature', "Enable '{0}' Feature", this.feature.label),
-					message: enabled
-						? localize('disableAccessExtensionFeatureMessage', "Would you like to revoke '{0}' extension to access '{1}' feature?", this.manifest.displayName ?? this.extensionId.value, this.feature.label)
-						: localize('enableAccessExtensionFeatureMessage', "Would you like to allow '{0}' extension to access '{1}' feature?", this.manifest.displayName ?? this.extensionId.value, this.feature.label),
-					custom: true,
-					primaryButton: enabled ? localize('revoke', "Revoke Access") : localize('grant', "Allow Access"),
-					cancelButton: localize('cancel', "Cancel"),
-				});
-				if (confirmationResult.confirmed) {
-					this.extensionFeaturesManagementService.setEnablement(this.extensionId, this.feature.id, !enabled);
-				}
-			}));
+			this._register(
+				this.extensionFeaturesManagementService.onDidChangeEnablement(({ extension, featureId }) => {
+					if (ExtensionIdentifier.equals(extension, this.extensionId) && featureId === this.feature.id) {
+						this.updateButtonLabel(button);
+					}
+				})
+			);
+			this._register(
+				button.onDidClick(async () => {
+					const enabled = this.extensionFeaturesManagementService.isEnabled(this.extensionId, this.feature.id);
+					const confirmationResult = await this.dialogService.confirm({
+						title: localize('accessExtensionFeature', "Enable '{0}' Feature", this.feature.label),
+						message: enabled
+							? localize(
+									'disableAccessExtensionFeatureMessage',
+									"Would you like to revoke '{0}' extension to access '{1}' feature?",
+									this.manifest.displayName ?? this.extensionId.value,
+									this.feature.label
+								)
+							: localize(
+									'enableAccessExtensionFeatureMessage',
+									"Would you like to allow '{0}' extension to access '{1}' feature?",
+									this.manifest.displayName ?? this.extensionId.value,
+									this.feature.label
+								),
+						custom: true,
+						primaryButton: enabled ? localize('revoke', 'Revoke Access') : localize('grant', 'Allow Access'),
+						cancelButton: localize('cancel', 'Cancel')
+					});
+					if (confirmationResult.confirmed) {
+						this.extensionFeaturesManagementService.setEnablement(this.extensionId, this.feature.id, !enabled);
+					}
+				})
+			);
 		}
 
 		const body = append(content, $('.feature-body'));
@@ -724,9 +801,18 @@ class ExtensionFeatureView extends Disposable {
 
 		const accessData = this.extensionFeaturesManagementService.getAccessData(this.extensionId, this.feature.id);
 		if (accessData?.current?.status) {
-			append(bodyContent, $('.feature-status', undefined,
-				$(`span${ThemeIcon.asCSSSelector(accessData.current.status.severity === Severity.Error ? errorIcon : accessData.current.status.severity === Severity.Warning ? warningIcon : infoIcon)}`, undefined),
-				$('span', undefined, accessData.current.status.message)));
+			append(
+				bodyContent,
+				$(
+					'.feature-status',
+					undefined,
+					$(
+						`span${ThemeIcon.asCSSSelector(accessData.current.status.severity === Severity.Error ? errorIcon : accessData.current.status.severity === Severity.Warning ? warningIcon : infoIcon)}`,
+						undefined
+					),
+					$('span', undefined, accessData.current.status.message)
+				)
+			);
 		}
 
 		const featureContentElement = append(bodyContent, $('.feature-content'));
@@ -745,57 +831,71 @@ class ExtensionFeatureView extends Disposable {
 	}
 
 	private updateButtonLabel(button: Button): void {
-		button.label = this.extensionFeaturesManagementService.isEnabled(this.extensionId, this.feature.id) ? localize('revoke', "Revoke Access") : localize('enable', "Allow Access");
+		button.label = this.extensionFeaturesManagementService.isEnabled(this.extensionId, this.feature.id)
+			? localize('revoke', 'Revoke Access')
+			: localize('enable', 'Allow Access');
 	}
 
 	private renderTableData(container: HTMLElement, renderer: IExtensionFeatureTableRenderer): void {
 		const tableData = this._register(renderer.render(this.manifest));
 		const tableDisposable = this._register(new MutableDisposable());
 		if (tableData.onDidChange) {
-			this._register(tableData.onDidChange(data => {
-				clearNode(container);
-				tableDisposable.value = this.renderTable(data, container);
-				this.layout();
-			}));
+			this._register(
+				tableData.onDidChange(data => {
+					clearNode(container);
+					tableDisposable.value = this.renderTable(data, container);
+					this.layout();
+				})
+			);
 		}
 		tableDisposable.value = this.renderTable(tableData.data, container);
 	}
 
 	private renderTable(tableData: ITableData, container: HTMLElement): IDisposable {
 		const disposables = new DisposableStore();
-		const table = append(container,
-			$<HTMLTableElement>('table', undefined,
-				$('tr', undefined,
-					...tableData.headers.map(header => $('th', undefined, header))
-				),
-				...tableData.rows
-					.map(row => {
-						return $('tr', undefined,
-							...row.map(rowData => {
-								if (typeof rowData === 'string') {
-									return $('td', undefined, $('p', undefined, rowData));
-								}
-								const data = Array.isArray(rowData) ? rowData : [rowData];
-								return $('td', undefined, ...data.map(item => {
-									const result: Node[] = [];
-									if (isMarkdownString(rowData)) {
-										const element = $('', undefined);
-										this.renderMarkdown(rowData, element);
-										result.push(element);
-									} else if (item instanceof ResolvedKeybinding) {
-										const element = $('');
-										const kbl = disposables.add(new KeybindingLabel(element, OS, defaultKeybindingLabelStyles));
-										kbl.set(item);
-										result.push(element);
-									} else if (item instanceof Color) {
-										result.push($('span', { class: 'colorBox', style: 'background-color: ' + Color.Format.CSS.format(item) }, ''));
-										result.push($('code', undefined, Color.Format.CSS.formatHex(item)));
-									}
-									return result;
-								}).flat());
-							})
-						);
-					})));
+		const table = append(
+			container,
+			$<HTMLTableElement>(
+				'table',
+				undefined,
+				$('tr', undefined, ...tableData.headers.map(header => $('th', undefined, header))),
+				...tableData.rows.map(row => {
+					return $(
+						'tr',
+						undefined,
+						...row.map(rowData => {
+							if (typeof rowData === 'string') {
+								return $('td', undefined, $('p', undefined, rowData));
+							}
+							const data = Array.isArray(rowData) ? rowData : [rowData];
+							return $(
+								'td',
+								undefined,
+								...data
+									.map(item => {
+										const result: Node[] = [];
+										if (isMarkdownString(rowData)) {
+											const element = $('', undefined);
+											this.renderMarkdown(rowData, element);
+											result.push(element);
+										} else if (item instanceof ResolvedKeybinding) {
+											const element = $('');
+											const kbl = disposables.add(new KeybindingLabel(element, OS, defaultKeybindingLabelStyles));
+											kbl.set(item);
+											result.push(element);
+										} else if (item instanceof Color) {
+											result.push($('span', { class: 'colorBox', style: 'background-color: ' + Color.Format.CSS.format(item) }, ''));
+											result.push($('code', undefined, Color.Format.CSS.formatHex(item)));
+										}
+										return result;
+									})
+									.flat()
+							);
+						})
+					);
+				})
+			)
+		);
 		this.tables.set(table, undefined);
 		disposables.add(toDisposable(() => this.tables.delete(table)));
 		return disposables;
@@ -805,11 +905,13 @@ class ExtensionFeatureView extends Disposable {
 		const markdownAndTableData = this._register(renderer.render(this.manifest));
 		const rendered = this._register(new MutableDisposable());
 		if (markdownAndTableData.onDidChange) {
-			this._register(markdownAndTableData.onDidChange(data => {
-				clearNode(container);
-				rendered.value = this.renderMarkdownAndTable(data, container);
-				this.layout();
-			}));
+			this._register(
+				markdownAndTableData.onDidChange(data => {
+					clearNode(container);
+					rendered.value = this.renderMarkdownAndTable(data, container);
+					this.layout();
+				})
+			);
 		}
 		rendered.value = this.renderMarkdownAndTable(markdownAndTableData.data, container);
 	}
@@ -818,22 +920,29 @@ class ExtensionFeatureView extends Disposable {
 		container.classList.add('markdown');
 		const markdownData = this._register(renderer.render(this.manifest));
 		if (markdownData.onDidChange) {
-			this._register(markdownData.onDidChange(data => {
-				clearNode(container);
-				this.renderMarkdown(data, container);
-			}));
+			this._register(
+				markdownData.onDidChange(data => {
+					clearNode(container);
+					this.renderMarkdown(data, container);
+				})
+			);
 		}
 		this.renderMarkdown(markdownData.data, container);
 	}
 
 	private renderMarkdown(markdown: IMarkdownString, container: HTMLElement): void {
-		const { element } = this._register(this.markdownRendererService.render({
-			value: markdown.value,
-			isTrusted: markdown.isTrusted,
-			supportThemeIcons: true
-		}, {
-			asyncRenderCallback: () => this.layoutAfterRenderingScheduler.schedule()
-		}));
+		const { element } = this._register(
+			this.markdownRendererService.render(
+				{
+					value: markdown.value,
+					isTrusted: markdown.isTrusted,
+					supportThemeIcons: true
+				},
+				{
+					asyncRenderCallback: () => this.layoutAfterRenderingScheduler.schedule()
+				}
+			)
+		);
 		append(container, element);
 	}
 
@@ -855,10 +964,12 @@ class ExtensionFeatureView extends Disposable {
 	private renderElementData(container: HTMLElement, renderer: IExtensionFeatureElementRenderer): void {
 		const elementData = this._register(renderer.render(this.manifest));
 		if (elementData.onDidChange) {
-			this._register(elementData.onDidChange(data => {
-				clearNode(container);
-				container.appendChild(data);
-			}));
+			this._register(
+				elementData.onDidChange(data => {
+					clearNode(container);
+					container.appendChild(data);
+				})
+			);
 		}
 		container.appendChild(elementData.data);
 	}
@@ -866,5 +977,4 @@ class ExtensionFeatureView extends Disposable {
 	layout(height?: number, width?: number): void {
 		this.layoutParticipants.forEach(p => p.layout(height, width));
 	}
-
 }

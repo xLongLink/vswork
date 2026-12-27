@@ -8,7 +8,6 @@ import { formatError } from '../utils/runner.js';
 import { RuntimeEnvironment, startServer } from '../htmlServer.js';
 import { getNodeFileFS } from './nodeFs.js';
 
-
 // Create a connection for the server.
 const connection: Connection = createConnection();
 

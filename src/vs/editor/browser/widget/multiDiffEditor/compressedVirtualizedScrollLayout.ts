@@ -123,7 +123,7 @@ export function computeCompressedVirtualizedScrollLayout(input: ICompressedVirtu
 			renderedRange,
 			maxScrollOffset,
 			scrollOffset,
-			visibility,
+			visibility
 		});
 
 		if (index < input.itemHeights.length - 1) {
@@ -147,7 +147,7 @@ export function computeCompressedVirtualizedScrollLayout(input: ICompressedVirtu
 		contentViewport,
 		renderedViewport: OffsetRange.ofStartAndLength(renderedScrollTop, input.viewportHeight),
 		hiddenContentHeightAboveViewport,
-		items,
+		items
 	};
 }
 
@@ -171,7 +171,7 @@ export function createAnchoredSizeEditBatch(
 	newItemHeights: readonly number[],
 	oldItemGap: number,
 	newItemGap: number,
-	anchorOffset: number,
+	anchorOffset: number
 ): IAnchoredSizeEditBatch {
 	if (oldItemHeights.length !== newItemHeights.length) {
 		throw new BugIndicatingError('Size edits require stable item identity and ordering');
@@ -188,7 +188,7 @@ export function createAnchoredSizeEditBatch(
 		fromRevision,
 		toRevision,
 		edits,
-		anchor: { revision: fromRevision, offset: anchorOffset },
+		anchor: { revision: fromRevision, offset: anchorOffset }
 	};
 }
 
@@ -199,7 +199,11 @@ export function createAnchoredSizeEditBatch(
  */
 export type RemovedPositionAffinity = 'itemStart' | 'itemEnd';
 
-export function mapLogicalPosition(position: ILogicalPosition, edit: IAnchoredSizeEditBatch, removedPositionAffinity: RemovedPositionAffinity = 'itemStart'): ILogicalPosition {
+export function mapLogicalPosition(
+	position: ILogicalPosition,
+	edit: IAnchoredSizeEditBatch,
+	removedPositionAffinity: RemovedPositionAffinity = 'itemStart'
+): ILogicalPosition {
 	if (position.revision !== edit.fromRevision) {
 		throw new BugIndicatingError(`Cannot map layout revision ${position.revision} through revision ${edit.fromRevision}`);
 	}
@@ -210,9 +214,12 @@ export function mapLogicalPosition(position: ILogicalPosition, edit: IAnchoredSi
 		}
 		if (sizeEdit.oldRange.contains(position.offset)) {
 			const relativeOffset = position.offset - sizeEdit.oldRange.start;
-			mappedOffset = relativeOffset < sizeEdit.newRange.length
-				? sizeEdit.newRange.start + relativeOffset
-				: removedPositionAffinity === 'itemEnd' ? sizeEdit.newRange.endExclusive : sizeEdit.newRange.start;
+			mappedOffset =
+				relativeOffset < sizeEdit.newRange.length
+					? sizeEdit.newRange.start + relativeOffset
+					: removedPositionAffinity === 'itemEnd'
+						? sizeEdit.newRange.endExclusive
+						: sizeEdit.newRange.start;
 			return { revision: edit.toRevision, offset: mappedOffset };
 		}
 		mappedOffset = position.offset + sizeEdit.newRange.endExclusive - sizeEdit.oldRange.endExclusive;

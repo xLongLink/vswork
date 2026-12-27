@@ -16,8 +16,14 @@ import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../common
 function metadata(id: string, name: string): ILanguageModelChatMetadata {
 	return {
 		extension: new ExtensionIdentifier('test.extension'),
-		id, name, vendor: 'copilot', version: '1.0', family: id,
-		maxInputTokens: 1, maxOutputTokens: 1, isDefaultForLocation: {},
+		id,
+		name,
+		vendor: 'copilot',
+		version: '1.0',
+		family: id,
+		maxInputTokens: 1,
+		maxOutputTokens: 1,
+		isDefaultForLocation: {}
 	};
 }
 
@@ -30,7 +36,7 @@ suite('ChatDefaultModelNames', () => {
 		const languageModelsService = upcastPartial<ILanguageModelsService>({
 			onDidChangeLanguageModels: changed.event,
 			getLanguageModelIds: () => [...models.keys()],
-			lookupLanguageModel: identifier => models.get(identifier),
+			lookupLanguageModel: identifier => models.get(identifier)
 		});
 		let refreshes = 0;
 		store.add(Registry.as<IConfigurationRegistry>(Extensions.Configuration).onDidSchemaChange(() => refreshes++));
@@ -47,12 +53,15 @@ suite('ChatDefaultModelNames', () => {
 		changed.fire('copilot');
 		const renamed = read();
 		names.dispose();
-		assert.deepStrictEqual({ unpublished, published, republished, renamed, disposed: ChatDefaultModelNames.nameModel('auto') }, {
-			unpublished: { name: undefined, refreshes: 0 },
-			published: { name: 'Copilot Fusion', refreshes: 1 },
-			republished: { name: 'Copilot Fusion', refreshes: 1 },
-			renamed: { name: 'Auto', refreshes: 2 },
-			disposed: undefined,
-		});
+		assert.deepStrictEqual(
+			{ unpublished, published, republished, renamed, disposed: ChatDefaultModelNames.nameModel('auto') },
+			{
+				unpublished: { name: undefined, refreshes: 0 },
+				published: { name: 'Copilot Fusion', refreshes: 1 },
+				republished: { name: 'Copilot Fusion', refreshes: 1 },
+				renamed: { name: 'Auto', refreshes: 2 },
+				disposed: undefined
+			}
+		);
 	});
 });

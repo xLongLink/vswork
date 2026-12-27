@@ -4,7 +4,17 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/chatViewPane.css';
-import { $, addDisposableListener, append, clearNode, EventHelper, EventType, getWindow, isAncestorOfActiveElement, setVisibility } from '../../../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	clearNode,
+	EventHelper,
+	EventType,
+	getWindow,
+	isAncestorOfActiveElement,
+	setVisibility
+} from '../../../../../../base/browser/dom.js';
 import { StandardMouseEvent } from '../../../../../../base/browser/mouseEvent.js';
 import { IActionViewItem } from '../../../../../../base/browser/ui/actionbar/actionbar.js';
 import { Button } from '../../../../../../base/browser/ui/button/button.js';
@@ -61,7 +71,17 @@ import { IChatSessionsService, localChatSessionType, ResolvedChatSessionsExtensi
 import { AICustomizationManagementCommands, IAICustomizationWorkspaceService } from '../../../common/aiCustomizationWorkspaceService.js';
 import { IChatOpen, IChatOpenDiagnosticsService } from '../../../common/chatOpenDiagnosticsService.js';
 import { LocalChatSessionUri, getChatSessionType, getNewChatSessionResource, isUntitledChatSession } from '../../../common/model/chatUri.js';
-import { ChatAgentLocation, ChatConfiguration, ChatModeKind, getDefaultNewChatSessionType, getDefaultNewChatSessionTypeAndReasonFromServices, getLocalFallbackSessionTypeSelectionReason, isLocalAgentHostSessionTypeDisabledByPolicy, getLocalChatFallbackRefusal, SessionTypeSelectionReason } from '../../../common/constants.js';
+import {
+	ChatAgentLocation,
+	ChatConfiguration,
+	ChatModeKind,
+	getDefaultNewChatSessionType,
+	getDefaultNewChatSessionTypeAndReasonFromServices,
+	getLocalFallbackSessionTypeSelectionReason,
+	isLocalAgentHostSessionTypeDisabledByPolicy,
+	getLocalChatFallbackRefusal,
+	SessionTypeSelectionReason
+} from '../../../common/constants.js';
 import { AgentSessionsControl } from '../../agentSessions/agentSessionsControl.js';
 import { ACTION_ID_NEW_CHAT } from '../../actions/chatActions.js';
 import { ChatWidget, layoutChatWidgetForInputHeight } from '../../widget/chatWidget.js';
@@ -71,7 +91,14 @@ import { IWorkbenchLayoutService, LayoutSettings, Position } from '../../../../.
 import { AgentSessionsViewerOrientation, AgentSessionsViewerPosition } from '../../agentSessions/agentSessions.js';
 import { IChatViewSessionsListControl } from './chatViewSessionsList.js';
 import { IProgressService } from '../../../../../../platform/progress/common/progress.js';
-import { CHAT_WIDGET_VIEW_STATE_CACHE_LIMIT, ChatViewId, IChatWidgetService, IChatWidgetViewModelChangeEvent, IChatWidgetViewState, setModelPreservingInputTypedWhileLoading } from '../../chat.js';
+import {
+	CHAT_WIDGET_VIEW_STATE_CACHE_LIMIT,
+	ChatViewId,
+	IChatWidgetService,
+	IChatWidgetViewModelChangeEvent,
+	IChatWidgetViewState,
+	setModelPreservingInputTypedWhileLoading
+} from '../../chat.js';
 import { IChatViewHostNewChatOptions, IChatViewHostService, IChatViewHostShownSession, IChatViewNewChatTarget } from '../../chatViewHost.js';
 import { IActivityService, ProgressBadge } from '../../../../../services/activity/common/activity.js';
 import { DeferredPromise, disposableTimeout, raceCancellation, RunOnceScheduler } from '../../../../../../base/common/async.js';
@@ -136,20 +163,54 @@ type ChatViewSessionsLayoutEvent = ChatViewSessionsLayout & {
 };
 
 type ChatViewSessionsLayoutClassification = {
-	configuredOrientation: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The configured orientation of the sessions list (`chat.viewSessions.orientation`): stacked or sideBySide.' };
-	effectiveOrientation: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The orientation of the sessions list actually in use, which falls back to stacked when the chat view is too narrow for side by side.' };
-	sessionsVisible: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the sessions list is shown in the chat view.' };
-	sessionsEnabled: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the sessions list is enabled in the chat view (`chat.viewSessions.enabled`).' };
-	position: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Which side of the chat the side by side sessions list is on: left or right.' };
-	chatViewLocation: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Where the chat view is located: auxiliaryBar, sidebar or panel.' };
-	chatViewMaximized: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the chat view is in the secondary side bar and the secondary side bar is maximized.' };
-	reason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Why the layout is reported: initial (first time the chat view is shown in the window), orientationChanged or visibilityChanged.' };
+	configuredOrientation: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The configured orientation of the sessions list (`chat.viewSessions.orientation`): stacked or sideBySide.';
+	};
+	effectiveOrientation: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The orientation of the sessions list actually in use, which falls back to stacked when the chat view is too narrow for side by side.';
+	};
+	sessionsVisible: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the sessions list is shown in the chat view.';
+	};
+	sessionsEnabled: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the sessions list is enabled in the chat view (`chat.viewSessions.enabled`).';
+	};
+	position: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Which side of the chat the side by side sessions list is on: left or right.';
+	};
+	chatViewLocation: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Where the chat view is located: auxiliaryBar, sidebar or panel.';
+	};
+	chatViewMaximized: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the chat view is in the secondary side bar and the secondary side bar is maximized.';
+	};
+	reason: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Why the layout is reported: initial (first time the chat view is shown in the window), orientationChanged or visibilityChanged.';
+	};
 	owner: 'sandy081';
 	comment: 'Reports the layout of the sessions list in the chat view, to measure how the sessions list in the chat view is used.';
 };
 
 export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
-
 	private readonly memento: Memento<IChatViewPaneState>;
 	private readonly viewState: IChatViewPaneState;
 
@@ -230,9 +291,20 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		@IAICustomizationWorkspaceService private readonly aiCustomizationWorkspaceService: IAICustomizationWorkspaceService,
 		@IManagedSettingsService private readonly managedSettingsService: IManagedSettingsService,
 		@IAccountPolicyGateService private readonly accountPolicyGateService: IAccountPolicyGateService,
-		@IChatOpenDiagnosticsService private readonly chatOpenDiagnosticsService: IChatOpenDiagnosticsService,
+		@IChatOpenDiagnosticsService private readonly chatOpenDiagnosticsService: IChatOpenDiagnosticsService
 	) {
-		super(options, keybindingService2, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			options,
+			keybindingService2,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 		this.element.classList.add('chat-viewpane-container');
 
 		// View state for the ViewPane is currently global per-provider basically,
@@ -248,7 +320,10 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			this.viewState.sessionResource = undefined;
 		}
 		this.sessionsViewerVisible = false; // will be updated from layout code
-		this.sessionsViewerSidebarWidth = Math.max(ChatViewPane.SESSIONS_SIDEBAR_MIN_WIDTH, this.viewState.sessionsSidebarWidth ?? ChatViewPane.SESSIONS_SIDEBAR_DEFAULT_WIDTH);
+		this.sessionsViewerSidebarWidth = Math.max(
+			ChatViewPane.SESSIONS_SIDEBAR_MIN_WIDTH,
+			this.viewState.sessionsSidebarWidth ?? ChatViewPane.SESSIONS_SIDEBAR_DEFAULT_WIDTH
+		);
 
 		// Contextkeys
 		this.chatViewLocationContext = ChatContextKeys.panelLocation.bindTo(contextKeyService);
@@ -260,9 +335,11 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 
 		// Tracks the session of the last-focused chat widget so the voice UI can
 		// bind to exactly one input even when several are open.
-		this._focusedSessionResource = observableFromEvent(this,
+		this._focusedSessionResource = observableFromEvent(
+			this,
 			this.chatWidgetService.onDidChangeFocusedSession,
-			() => this.chatWidgetService.lastFocusedWidget?.viewModel?.sessionResource);
+			() => this.chatWidgetService.lastFocusedWidget?.viewModel?.sessionResource
+		);
 
 		this.registerListeners();
 	}
@@ -295,7 +372,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 
 		return {
 			position: sideSessionsOnRightPosition ? Position.RIGHT : Position.LEFT,
-			location: viewLocation ?? ViewContainerLocation.AuxiliaryBar,
+			location: viewLocation ?? ViewContainerLocation.AuxiliaryBar
 		};
 	}
 
@@ -335,48 +412,72 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	}
 
 	private registerListeners(): void {
-
 		// Agent changes
 		this._register(this.chatAgentService.onDidChangeAgents(() => this.onDidChangeAgents()));
 
 		// Session changes
-		this._register(this.chatSessionsService.onDidCommitSession(async (e) => {
-			if (!this.modelRef.value) {
-				return;
-			}
+		this._register(
+			this.chatSessionsService.onDidCommitSession(async e => {
+				if (!this.modelRef.value) {
+					return;
+				}
 
-			if (!isEqual(e.original, this.modelRef.value.object.sessionResource)) {
-				return;
-			}
+				if (!isEqual(e.original, this.modelRef.value.object.sessionResource)) {
+					return;
+				}
 
-			const modelRef = await this.chatService.acquireOrLoadSession(e.committed, ChatAgentLocation.Chat, CancellationToken.None, 'ChatViewPane#onDidCommitSession');
-			// The chat the first request made: a session the user did not pick
-			await this.showModel(CancellationToken.None, modelRef, undefined, undefined, undefined, undefined, 'commit');
-		}));
+				const modelRef = await this.chatService.acquireOrLoadSession(
+					e.committed,
+					ChatAgentLocation.Chat,
+					CancellationToken.None,
+					'ChatViewPane#onDidCommitSession'
+				);
+				// The chat the first request made: a session the user did not pick
+				await this.showModel(CancellationToken.None, modelRef, undefined, undefined, undefined, undefined, 'commit');
+			})
+		);
 
 		// Layout changes
-		this._register(Event.any(
-			Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('workbench.sideBar.location')),
-			this.layoutService.onDidChangePanelPosition,
-			this.layoutService.onDidChangePartVisibility,
-			Event.filter(this.viewDescriptorService.onDidChangeContainerLocation, e => e.viewContainer === this.viewDescriptorService.getViewContainerByViewId(this.id))
-		)(() => {
-			this.updateContextKeys();
-			this.updateViewPaneClasses(true /* layout here */);
-		}));
-		this._register(Event.filter(this.viewDescriptorService.onDidChangeContainerLocation, e => e.viewContainer === this.viewDescriptorService.getViewContainerByViewId(this.id))(() => this.updateActions()));
+		this._register(
+			Event.any(
+				Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('workbench.sideBar.location')),
+				this.layoutService.onDidChangePanelPosition,
+				this.layoutService.onDidChangePartVisibility,
+				Event.filter(
+					this.viewDescriptorService.onDidChangeContainerLocation,
+					e => e.viewContainer === this.viewDescriptorService.getViewContainerByViewId(this.id)
+				)
+			)(() => {
+				this.updateContextKeys();
+				this.updateViewPaneClasses(true /* layout here */);
+			})
+		);
+		this._register(
+			Event.filter(
+				this.viewDescriptorService.onDidChangeContainerLocation,
+				e => e.viewContainer === this.viewDescriptorService.getViewContainerByViewId(this.id)
+			)(() => this.updateActions())
+		);
 
 		// Settings changes
-		this._register(Event.filter(this.configurationService.onDidChangeConfiguration, e => {
-			return e.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION);
-		})(() => this.updateViewPaneClasses(true)));
+		this._register(
+			Event.filter(this.configurationService.onDidChangeConfiguration, e => {
+				return e.affectsConfiguration(LayoutSettings.ACTIVITY_BAR_LOCATION);
+			})(() => this.updateViewPaneClasses(true))
+		);
 
 		this.registerSessionsListTitle();
 	}
 
 	/** The title follows the list that is or is to be provided, also while the body is not rendered, such as of a view restored collapsed. */
 	private registerSessionsListTitle(): void {
-		this._register(autorun(reader => this.setSessionsListTitleActive(!!(this.chatViewHostService.sessionsList.read(reader) ?? this.chatViewHostService.sessionsListExpected.read(reader)))));
+		this._register(
+			autorun(reader =>
+				this.setSessionsListTitleActive(
+					!!(this.chatViewHostService.sessionsList.read(reader) ?? this.chatViewHostService.sessionsListExpected.read(reader))
+				)
+			)
+		);
 	}
 
 	private onDidChangeAgents(): void {
@@ -385,9 +486,9 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			// the view showed last: its widget shows no chat while it waits for the chat's provider, whose agents change meanwhile
 			if (!this._widget?.viewModel && !this.restoringSession && this._loadingSessionCount === 0) {
 				this._applyModelCts.value?.cancel();
-				const cts = this._applyModelCts.value = new CancellationTokenSource();
-				this.restoringSession =
-					this.acquireTransferredOrPersistedSession(cts.token, 'ChatViewPane#onDidChangeAgents').then(async session => {
+				const cts = (this._applyModelCts.value = new CancellationTokenSource());
+				this.restoringSession = this.acquireTransferredOrPersistedSession(cts.token, 'ChatViewPane#onDidChangeAgents')
+					.then(async session => {
 						if (!this._widget || cts.token.isCancellationRequested) {
 							session.modelRef?.dispose();
 							return; // renderBody has not been called yet
@@ -400,11 +501,20 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 						try {
 							this._widget.setVisible(false);
 
-							await this.showModel(cts.token, session.modelRef, true, !session.modelRef, undefined, session.localFallbackSelectionReason, 'restore');
+							await this.showModel(
+								cts.token,
+								session.modelRef,
+								true,
+								!session.modelRef,
+								undefined,
+								session.localFallbackSelectionReason,
+								'restore'
+							);
 						} finally {
 							this._widget.setVisible(wasVisible);
 						}
-					}).catch(error => {
+					})
+					.catch(error => {
 						if (!isCancellationError(error)) {
 							this.logService.error('ChatViewPane#onDidChangeAgents failed', error);
 						}
@@ -460,11 +570,13 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			this._setupVoiceTranscriptOverlay(inputContainerEl);
 		}
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('agents.voice.enabled')) {
-				this._updateVoiceBar(this._voiceBarContainer!);
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration('agents.voice.enabled')) {
+					this._updateVoiceBar(this._voiceBarContainer!);
+				}
+			})
+		);
 
 		this.setupContextMenu(parent);
 
@@ -472,12 +584,13 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	}
 
 	private createControls(parent: HTMLElement): void {
-
 		// Sessions Control
 		this.createSessionsControl(parent);
 
 		// Welcome Control (used to show chat specific extension provided welcome views via `chatViewsWelcome` contribution point)
-		const welcomeController = this.welcomeController = this._register(this.instantiationService.createInstance(ChatViewWelcomeController, parent, this, ChatAgentLocation.Chat));
+		const welcomeController = (this.welcomeController = this._register(
+			this.instantiationService.createInstance(ChatViewWelcomeController, parent, this, ChatAgentLocation.Chat)
+		));
 
 		// Chat Control
 		const chatWidget = this.createChatControl(parent);
@@ -505,44 +618,52 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 
 		if (this.configurationService.getValue<boolean>('agents.voice.enabled')) {
 			// Voice command bridge — lets the VoiceSessionController reach into the chat widget
-			this._voiceBarDisposables.add(CommandsRegistry.registerCommand('_chat.voice.acceptInput', (_accessor, text: string, expectedSessionId?: string) => {
-				const widget = this._getVoiceSubmissionWidget(expectedSessionId);
-				if (expectedSessionId && widget?.viewModel?.sessionResource.toString() !== expectedSessionId) {
-					return false;
-				}
-				return acceptVoiceInput(widget, text, this.configurationService.getValue<boolean>(VOICE_AGENT_PROGRESS_SETTING) === true);
-			}));
-			this._voiceBarDisposables.add(CommandsRegistry.registerCommand('_chat.voice.switchToSession', async (_accessor, resourceStr: string): Promise<boolean> => {
-				if (!resourceStr) {
-					return false;
-				}
-				try {
-					const resource = URI.parse(resourceStr);
-					this.viewState.sessionResource = resource;
-					this.applyModel();
-					await this.restoringSession;
-					const restoredResource = this._widget?.viewModel?.sessionResource;
-					return !!restoredResource && isEqual(restoredResource, resource);
-				} catch {
-					return false;
-				}
-			}));
-			this._voiceBarDisposables.add(CommandsRegistry.registerCommand('_chat.voice.getCurrentSession', (_accessor): string | undefined => {
-				return this._getVoiceSubmissionWidget()?.viewModel?.sessionResource?.toString();
-			}));
-			this._voiceBarDisposables.add(CommandsRegistry.registerCommand('_chat.voice.selectModel', (_accessor, requestedModel: string): IVoiceModelSelectionResult => {
-				const widget = this._getVoiceActionWidget();
-				if (!widget) {
-					return { ok: false, reason: 'no_input' };
-				}
-				const resolved = resolveVoiceModel(widget.inputPart.availableLanguageModels, requestedModel);
-				if (!resolved.ok || !resolved.identifier) {
-					return resolved;
-				}
-				return widget.inputPart.switchModelByIdentifier(resolved.identifier, true, true)
-					? resolved
-					: { ok: false, reason: 'selection_failed', available_models: resolved.available_models };
-			}));
+			this._voiceBarDisposables.add(
+				CommandsRegistry.registerCommand('_chat.voice.acceptInput', (_accessor, text: string, expectedSessionId?: string) => {
+					const widget = this._getVoiceSubmissionWidget(expectedSessionId);
+					if (expectedSessionId && widget?.viewModel?.sessionResource.toString() !== expectedSessionId) {
+						return false;
+					}
+					return acceptVoiceInput(widget, text, this.configurationService.getValue<boolean>(VOICE_AGENT_PROGRESS_SETTING) === true);
+				})
+			);
+			this._voiceBarDisposables.add(
+				CommandsRegistry.registerCommand('_chat.voice.switchToSession', async (_accessor, resourceStr: string): Promise<boolean> => {
+					if (!resourceStr) {
+						return false;
+					}
+					try {
+						const resource = URI.parse(resourceStr);
+						this.viewState.sessionResource = resource;
+						this.applyModel();
+						await this.restoringSession;
+						const restoredResource = this._widget?.viewModel?.sessionResource;
+						return !!restoredResource && isEqual(restoredResource, resource);
+					} catch {
+						return false;
+					}
+				})
+			);
+			this._voiceBarDisposables.add(
+				CommandsRegistry.registerCommand('_chat.voice.getCurrentSession', (_accessor): string | undefined => {
+					return this._getVoiceSubmissionWidget()?.viewModel?.sessionResource?.toString();
+				})
+			);
+			this._voiceBarDisposables.add(
+				CommandsRegistry.registerCommand('_chat.voice.selectModel', (_accessor, requestedModel: string): IVoiceModelSelectionResult => {
+					const widget = this._getVoiceActionWidget();
+					if (!widget) {
+						return { ok: false, reason: 'no_input' };
+					}
+					const resolved = resolveVoiceModel(widget.inputPart.availableLanguageModels, requestedModel);
+					if (!resolved.ok || !resolved.identifier) {
+						return resolved;
+					}
+					return widget.inputPart.switchModelByIdentifier(resolved.identifier, true, true)
+						? resolved
+						: { ok: false, reason: 'selection_failed', available_models: resolved.available_models };
+				})
+			);
 		}
 	}
 
@@ -587,16 +708,14 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration('agents.voice.liveTranscript')),
 			() => this.configurationService.getValue<boolean>('agents.voice.liveTranscript') !== false
 		);
-		const inputValue = observableFromEvent(
-			this,
-			this._widget.inputEditor.onDidChangeModelContent,
-			() => this._widget.getInput()
-		);
+		const inputValue = observableFromEvent(this, this._widget.inputEditor.onDidChangeModelContent, () => this._widget.getInput());
 		const transcriptOverlay = $('.voice-transcript-overlay');
-		const transcriptScrollable = this._register(new DomScrollableElement(transcriptOverlay, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-		}));
+		const transcriptScrollable = this._register(
+			new DomScrollableElement(transcriptOverlay, {
+				horizontal: ScrollbarVisibility.Hidden,
+				vertical: ScrollbarVisibility.Auto
+			})
+		);
 		const transcriptOverlayNode = transcriptScrollable.getDomNode();
 		transcriptOverlayNode.classList.add('voice-transcript-overlay-scrollable');
 		transcriptOverlayNode.style.display = 'none';
@@ -606,11 +725,13 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		let animFrameId: number | undefined;
 		const glowDataArrayRef: { value: Uint8Array | undefined } = { value: undefined };
 		const win = getWindow(inputContainerEl);
-		const glowController = this._register(createVoiceGlowController(
-			inputContainerEl,
-			() => isDark(this.themeService.getColorTheme().type) ? 'dark' : 'light',
-			() => resolveVoiceGlowColors(this.themeService.getColorTheme()),
-		));
+		const glowController = this._register(
+			createVoiceGlowController(
+				inputContainerEl,
+				() => (isDark(this.themeService.getColorTheme().type) ? 'dark' : 'light'),
+				() => resolveVoiceGlowColors(this.themeService.getColorTheme())
+			)
+		);
 		this._register(this.themeService.onDidColorThemeChange(() => glowController.refreshTheme()));
 		// Merge the real voice session with any dev/preview simulation so the walkthrough
 		// commands drive the input-box glow exactly as a live session would.
@@ -626,11 +747,13 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			return {
 				connected: this.voiceSessionController.isConnected.get(),
 				voiceState,
-				simulating: false,
+				simulating: false
 			};
 		};
 		const startGlowAnimation = () => {
-			if (animFrameId !== undefined) { return; }
+			if (animFrameId !== undefined) {
+				return;
+			}
 			const animate = () => {
 				animFrameId = win.requestAnimationFrame(animate);
 				const { connected, voiceState, simulating } = getEffectiveVoice();
@@ -651,9 +774,10 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 				}
 
 				// Get audio intensity from analyser
-				const analyser = this.ttsPlaybackService.analyserNode
-					?? (voiceState === 'listening' && !this.voiceSessionController.isMuted.get() ? this.micCaptureService.analyserNode : null)
-					?? null;
+				const analyser =
+					this.ttsPlaybackService.analyserNode ??
+					(voiceState === 'listening' && !this.voiceSessionController.isMuted.get() ? this.micCaptureService.analyserNode : null) ??
+					null;
 				let intensity: number;
 				if (!analyser && simulating) {
 					// No live audio (a simulation): synthesize a lively pulsing intensity
@@ -675,16 +799,18 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			}
 			glowController.clear();
 		};
-		this._register(autorun(reader => {
-			const connected = this.voiceSessionController.isConnected.read(reader);
-			const sim = this.voiceInputModeService.simulatedVoiceState.read(reader);
-			const simGlow = sim === 'idle' || sim === 'listening' || sim === 'speaking';
-			if (simGlow || (sim === undefined && connected)) {
-				startGlowAnimation();
-			} else {
-				stopGlowAnimation();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const connected = this.voiceSessionController.isConnected.read(reader);
+				const sim = this.voiceInputModeService.simulatedVoiceState.read(reader);
+				const simGlow = sim === 'idle' || sim === 'listening' || sim === 'speaking';
+				if (simGlow || (sim === undefined && connected)) {
+					startGlowAnimation();
+				} else {
+					stopGlowAnimation();
+				}
+			})
+		);
 		this._register({ dispose: () => stopGlowAnimation() });
 
 		// Voice transcript is per-session. The transcript is "owned" by the
@@ -697,176 +823,178 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		// follow an untitled "New Chat" session before any dictation starts.
 		let listeningSession: URI | undefined;
 		let ownerSession: URI | undefined;
-		this._register(autorun(reader => {
-			// Dev/preview: when a walkthrough is simulating, drive the overlay hint from the
-			// simulated state + version so each design shows its own instruction.
-			const simState = this.voiceInputModeService.simulatedVoiceState.read(reader);
-			const simVersion = this.voiceInputModeService.simulatedVersion.read(reader);
-			if (simState !== undefined) {
-				if (simState === 'idle' && simVersion) {
-					transcriptOverlayNode.style.display = '';
-					transcriptOverlayNode.classList.remove('has-transcript');
-					transcriptOverlay.replaceChildren();
-					const hint = $('span.partial');
-					switch (simVersion) {
-						case 'handsFree':
-							hint.textContent = localize('voiceMode.simHint.handsFree', "Hands-free \u2014 just start talking");
-							break;
-						case 'keyboardHold': {
-							const kbLabel = this.keybindingService.lookupKeybinding('workbench.action.chat.voiceInputMode.holdToTalk')?.getLabel();
-							hint.textContent = kbLabel
-								? localize('voiceMode.pttHint', "Hold {0} to talk", kbLabel)
-								: localize('voiceMode.simHint.keyboardHold', "Hold Space to talk");
-							break;
+		this._register(
+			autorun(reader => {
+				// Dev/preview: when a walkthrough is simulating, drive the overlay hint from the
+				// simulated state + version so each design shows its own instruction.
+				const simState = this.voiceInputModeService.simulatedVoiceState.read(reader);
+				const simVersion = this.voiceInputModeService.simulatedVersion.read(reader);
+				if (simState !== undefined) {
+					if (simState === 'idle' && simVersion) {
+						transcriptOverlayNode.style.display = '';
+						transcriptOverlayNode.classList.remove('has-transcript');
+						transcriptOverlay.replaceChildren();
+						const hint = $('span.partial');
+						switch (simVersion) {
+							case 'handsFree':
+								hint.textContent = localize('voiceMode.simHint.handsFree', 'Hands-free \u2014 just start talking');
+								break;
+							case 'keyboardHold': {
+								const kbLabel = this.keybindingService.lookupKeybinding('workbench.action.chat.voiceInputMode.holdToTalk')?.getLabel();
+								hint.textContent = kbLabel
+									? localize('voiceMode.pttHint', 'Hold {0} to talk', kbLabel)
+									: localize('voiceMode.simHint.keyboardHold', 'Hold Space to talk');
+								break;
+							}
+							case 'buttonHold':
+								hint.textContent = localize('voiceMode.simHint.buttonHold', 'Hold the button to talk, tap to turn off');
+								break;
+							case 'clickToggle':
+								hint.textContent = localize('voiceMode.simHint.clickToggle', 'Tap the button to start listening');
+								break;
 						}
-						case 'buttonHold':
-							hint.textContent = localize('voiceMode.simHint.buttonHold', "Hold the button to talk, tap to turn off");
-							break;
-						case 'clickToggle':
-							hint.textContent = localize('voiceMode.simHint.clickToggle', "Tap the button to start listening");
-							break;
-					}
-					transcriptOverlay.append(hint);
-					transcriptScrollable.scanDomNode();
-				} else {
-					transcriptOverlayNode.style.display = 'none';
-					transcriptOverlayNode.classList.remove('has-transcript');
-				}
-				return;
-			}
-
-			const turns = this.voiceSessionController.transcriptTurns.read(reader);
-			const connected = this.voiceSessionController.isConnected.read(reader);
-			const voiceState = this.voiceSessionController.voiceState.read(reader);
-			const targetSession = this.voiceSessionController.targetSession.read(reader);
-			const currentSession = this._currentSessionResource.read(reader);
-			const showTranscript = showTranscriptSetting.read(reader);
-			const showLiveTranscript = showLiveTranscriptSetting.read(reader);
-			const hasInput = inputValue.read(reader).length > 0;
-			const visible = turns.filter(t => t.text.length > 0 || (t.speaker === 'user' && t.isPartial));
-			const hideLiveTranscript = voiceState === 'listening' && !showLiveTranscript;
-
-			if (!connected) {
-				listeningSession = undefined;
-				ownerSession = undefined;
-				transcriptOverlayNode.style.display = 'none';
-				transcriptOverlayNode.classList.remove('has-transcript');
-				return;
-			}
-
-			// Capture / maintain the session the current transcript belongs to.
-			if (voiceState === 'listening') {
-				if (!listeningSession) {
-					listeningSession = targetSession ?? currentSession;
-					ownerSession = listeningSession;
-				} else if (!targetSession && currentSession && !isEqual(currentSession, listeningSession)) {
-					const dictationSession = listeningSession;
-					const activelyDictating = turns.some(t => t.speaker === 'user' && t.isPartial && t.text.trim().length > 0);
-					if (activelyDictating) {
-						// The user has already spoken — submit their words to the
-						// session they were dictating into rather than losing them
-						// or misrouting to the newly focused session.
-						this.voiceSessionController.finishListeningAndSubmitTo(dictationSession);
-						listeningSession = undefined;
-					} else if (isUntitledChatSession(currentSession)) {
-						// Idle hands-free listen following into a fresh New Chat.
-						listeningSession = currentSession;
-						ownerSession = currentSession;
+						transcriptOverlay.append(hint);
+						transcriptScrollable.scanDomNode();
 					} else {
-						// Idle listen and the user switched to another existing
-						// session before saying anything — nothing to submit.
-						this.voiceSessionController.discardListening();
-						listeningSession = undefined;
+						transcriptOverlayNode.style.display = 'none';
+						transcriptOverlayNode.classList.remove('has-transcript');
 					}
+					return;
 				}
-			} else {
-				// Allow the next dictation to re-capture the owning session.
-				listeningSession = undefined;
-			}
 
-			// Don't show a transcript that belongs to a different session here, or
-			// on a pane that isn't the single input voice is bound to (focus-aware,
-			// so a chat editor open alongside this pane doesn't also show it).
-			const boundResource = this._currentVoiceInputResource(reader);
-			if (boundResource && currentSession && !isEqual(boundResource, currentSession)) {
-				transcriptOverlayNode.style.display = 'none';
-				transcriptOverlayNode.classList.remove('has-transcript');
-				return;
-			}
-			const effectiveOwner = targetSession ?? ownerSession;
-			if (effectiveOwner && currentSession && !isEqual(effectiveOwner, currentSession)) {
-				transcriptOverlayNode.style.display = 'none';
-				transcriptOverlayNode.classList.remove('has-transcript');
-				return;
-			}
+				const turns = this.voiceSessionController.transcriptTurns.read(reader);
+				const connected = this.voiceSessionController.isConnected.read(reader);
+				const voiceState = this.voiceSessionController.voiceState.read(reader);
+				const targetSession = this.voiceSessionController.targetSession.read(reader);
+				const currentSession = this._currentSessionResource.read(reader);
+				const showTranscript = showTranscriptSetting.read(reader);
+				const showLiveTranscript = showLiveTranscriptSetting.read(reader);
+				const hasInput = inputValue.read(reader).length > 0;
+				const visible = turns.filter(t => t.text.length > 0 || (t.speaker === 'user' && t.isPartial));
+				const hideLiveTranscript = voiceState === 'listening' && !showLiveTranscript;
 
-			// Show hint when connected but no transcript yet
-			if (visible.length === 0 || !showTranscript || hideLiveTranscript) {
-				if (hasInput) {
+				if (!connected) {
+					listeningSession = undefined;
+					ownerSession = undefined;
 					transcriptOverlayNode.style.display = 'none';
 					transcriptOverlayNode.classList.remove('has-transcript');
 					return;
 				}
-				const handsFree = this.configurationService.getValue<boolean>('agents.voice.handsFree') === true;
-				if (voiceState === 'listening' && (!showTranscript || hideLiveTranscript) && this.voiceSessionController.isMuted.read(reader)) {
-					transcriptOverlayNode.style.display = '';
-					transcriptOverlayNode.classList.remove('has-transcript');
-					transcriptOverlay.replaceChildren();
-					const listening = $('span.listening');
-					listening.textContent = localize('voiceMode.mutedUnmuteToSpeak', "Unmute to speak...");
-					transcriptOverlay.append(listening);
-					transcriptScrollable.scanDomNode();
-				} else if (voiceState === 'idle' && visible.length === 0 && showTranscript && !handsFree) {
-					transcriptOverlayNode.style.display = '';
-					transcriptOverlayNode.classList.remove('has-transcript');
-					transcriptOverlay.replaceChildren();
-					const hint = $('span.partial');
-					const kb = this.keybindingService.lookupKeybinding('workbench.action.chat.voiceInputMode.holdToTalk');
-					const kbLabel = kb?.getLabel();
-					hint.textContent = kbLabel
-						? localize('voiceMode.pttHint', "Hold {0} to talk", kbLabel)
-						: localize('voiceMode.clickMicHint', "Click voice mode to talk");
-					transcriptOverlay.append(hint);
-					transcriptScrollable.scanDomNode();
+
+				// Capture / maintain the session the current transcript belongs to.
+				if (voiceState === 'listening') {
+					if (!listeningSession) {
+						listeningSession = targetSession ?? currentSession;
+						ownerSession = listeningSession;
+					} else if (!targetSession && currentSession && !isEqual(currentSession, listeningSession)) {
+						const dictationSession = listeningSession;
+						const activelyDictating = turns.some(t => t.speaker === 'user' && t.isPartial && t.text.trim().length > 0);
+						if (activelyDictating) {
+							// The user has already spoken — submit their words to the
+							// session they were dictating into rather than losing them
+							// or misrouting to the newly focused session.
+							this.voiceSessionController.finishListeningAndSubmitTo(dictationSession);
+							listeningSession = undefined;
+						} else if (isUntitledChatSession(currentSession)) {
+							// Idle hands-free listen following into a fresh New Chat.
+							listeningSession = currentSession;
+							ownerSession = currentSession;
+						} else {
+							// Idle listen and the user switched to another existing
+							// session before saying anything — nothing to submit.
+							this.voiceSessionController.discardListening();
+							listeningSession = undefined;
+						}
+					}
 				} else {
+					// Allow the next dictation to re-capture the owning session.
+					listeningSession = undefined;
+				}
+
+				// Don't show a transcript that belongs to a different session here, or
+				// on a pane that isn't the single input voice is bound to (focus-aware,
+				// so a chat editor open alongside this pane doesn't also show it).
+				const boundResource = this._currentVoiceInputResource(reader);
+				if (boundResource && currentSession && !isEqual(boundResource, currentSession)) {
 					transcriptOverlayNode.style.display = 'none';
 					transcriptOverlayNode.classList.remove('has-transcript');
+					return;
 				}
-				return;
-			}
+				const effectiveOwner = targetSession ?? ownerSession;
+				if (effectiveOwner && currentSession && !isEqual(effectiveOwner, currentSession)) {
+					transcriptOverlayNode.style.display = 'none';
+					transcriptOverlayNode.classList.remove('has-transcript');
+					return;
+				}
 
-			transcriptOverlayNode.style.display = '';
-			transcriptOverlayNode.classList.add('has-transcript');
-			// Show only the latest visible turn
-			const lastTurn = visible[visible.length - 1];
-			const contentElements: HTMLElement[] = [];
-			if (lastTurn.speaker === 'user') {
-				const span = $('span');
-				if (lastTurn.isPartial) {
-					const committedPart = lastTurn.committed || '';
-					const unsurePart = lastTurn.text.slice(committedPart.length);
-					if (committedPart) {
-						const c = $('span.committed');
-						c.textContent = committedPart;
-						span.append(c);
+				// Show hint when connected but no transcript yet
+				if (visible.length === 0 || !showTranscript || hideLiveTranscript) {
+					if (hasInput) {
+						transcriptOverlayNode.style.display = 'none';
+						transcriptOverlayNode.classList.remove('has-transcript');
+						return;
 					}
-					const u = $('span.partial');
-					u.textContent = unsurePart + '\u2589';
-					span.append(u);
-				} else {
-					span.className = 'committed';
-					span.textContent = lastTurn.text;
+					const handsFree = this.configurationService.getValue<boolean>('agents.voice.handsFree') === true;
+					if (voiceState === 'listening' && (!showTranscript || hideLiveTranscript) && this.voiceSessionController.isMuted.read(reader)) {
+						transcriptOverlayNode.style.display = '';
+						transcriptOverlayNode.classList.remove('has-transcript');
+						transcriptOverlay.replaceChildren();
+						const listening = $('span.listening');
+						listening.textContent = localize('voiceMode.mutedUnmuteToSpeak', 'Unmute to speak...');
+						transcriptOverlay.append(listening);
+						transcriptScrollable.scanDomNode();
+					} else if (voiceState === 'idle' && visible.length === 0 && showTranscript && !handsFree) {
+						transcriptOverlayNode.style.display = '';
+						transcriptOverlayNode.classList.remove('has-transcript');
+						transcriptOverlay.replaceChildren();
+						const hint = $('span.partial');
+						const kb = this.keybindingService.lookupKeybinding('workbench.action.chat.voiceInputMode.holdToTalk');
+						const kbLabel = kb?.getLabel();
+						hint.textContent = kbLabel
+							? localize('voiceMode.pttHint', 'Hold {0} to talk', kbLabel)
+							: localize('voiceMode.clickMicHint', 'Click voice mode to talk');
+						transcriptOverlay.append(hint);
+						transcriptScrollable.scanDomNode();
+					} else {
+						transcriptOverlayNode.style.display = 'none';
+						transcriptOverlayNode.classList.remove('has-transcript');
+					}
+					return;
 				}
-				contentElements.push(span);
-			} else {
-				const div = $('div.assistant-text');
-				div.textContent = lastTurn.text;
-				contentElements.push(div);
-			}
-			transcriptOverlay.replaceChildren(...contentElements);
-			transcriptScrollable.scanDomNode();
-			transcriptScrollable.setScrollPosition({ scrollTop: 0 });
-		}));
+
+				transcriptOverlayNode.style.display = '';
+				transcriptOverlayNode.classList.add('has-transcript');
+				// Show only the latest visible turn
+				const lastTurn = visible[visible.length - 1];
+				const contentElements: HTMLElement[] = [];
+				if (lastTurn.speaker === 'user') {
+					const span = $('span');
+					if (lastTurn.isPartial) {
+						const committedPart = lastTurn.committed || '';
+						const unsurePart = lastTurn.text.slice(committedPart.length);
+						if (committedPart) {
+							const c = $('span.committed');
+							c.textContent = committedPart;
+							span.append(c);
+						}
+						const u = $('span.partial');
+						u.textContent = unsurePart + '\u2589';
+						span.append(u);
+					} else {
+						span.className = 'committed';
+						span.textContent = lastTurn.text;
+					}
+					contentElements.push(span);
+				} else {
+					const div = $('div.assistant-text');
+					div.textContent = lastTurn.text;
+					contentElements.push(div);
+				}
+				transcriptOverlay.replaceChildren(...contentElements);
+				transcriptScrollable.scanDomNode();
+				transcriptScrollable.setScrollPosition({ scrollTop: 0 });
+			})
+		);
 	}
 
 	//#endregion
@@ -899,7 +1027,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		// one supersedes it, which then does not show its new chat
 		this.loadSessionCts.value?.cancel();
 		this._applyModelCts.value?.cancel();
-		const transition = this.loadSessionCts.value = new CancellationTokenSource();
+		const transition = (this.loadSessionCts.value = new CancellationTokenSource());
 		// Its own new chat, rather than the chat widget that New Chat acts on, such as one that has focus elsewhere
 		this.updateViewState();
 		await this.showModel(transition.token);
@@ -915,7 +1043,9 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		return true;
 	}
 
-	get agentSessionsControl(): AgentSessionsControl | undefined { return this.sessionsControl instanceof AgentSessionsControl ? this.sessionsControl : undefined; }
+	get agentSessionsControl(): AgentSessionsControl | undefined {
+		return this.sessionsControl instanceof AgentSessionsControl ? this.sessionsControl : undefined;
+	}
 	private sessionsListRevealCount = 0;
 
 	/** Shows the Sessions list for a navigation flow without replacing the current chat or saved layout. */
@@ -924,7 +1054,9 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		this.refreshSessionsControlVisibility();
 		return toDisposable(() => {
 			this.sessionsListRevealCount--;
-			if (!this._store.isDisposed) { this.refreshSessionsControlVisibility(); }
+			if (!this._store.isDisposed) {
+				this.refreshSessionsControlVisibility();
+			}
 		});
 	}
 
@@ -945,49 +1077,60 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	private _loadingSessionCount = 0;
 
 	private createSessionsControl(parent: HTMLElement): void {
-		const sessionsContainer = this.sessionsContainer = parent.appendChild($('.agent-sessions-container'));
+		const sessionsContainer = (this.sessionsContainer = parent.appendChild($('.agent-sessions-container')));
 
 		// Sessions Title
-		const sessionsTitleContainer = this.sessionsTitleContainer = append(sessionsContainer, $('.agent-sessions-title-container'));
-		const sessionsTitle = this.sessionsTitle = append(sessionsTitleContainer, $('span.agent-sessions-title'));
-		sessionsTitle.textContent = localize('sessions', "Sessions");
-		this._register(addDisposableListener(sessionsTitle, EventType.CLICK, () => {
-			this.sessionsControl?.scrollToTop();
-			this.sessionsControl?.focus();
-		}));
+		const sessionsTitleContainer = (this.sessionsTitleContainer = append(sessionsContainer, $('.agent-sessions-title-container')));
+		const sessionsTitle = (this.sessionsTitle = append(sessionsTitleContainer, $('span.agent-sessions-title')));
+		sessionsTitle.textContent = localize('sessions', 'Sessions');
+		this._register(
+			addDisposableListener(sessionsTitle, EventType.CLICK, () => {
+				this.sessionsControl?.scrollToTop();
+				this.sessionsControl?.focus();
+			})
+		);
 
 		// Sessions Toolbar
 		const sessionsToolbarContainer = append(sessionsTitleContainer, $('.agent-sessions-toolbar'));
-		const sessionsToolbar = this._register(this.instantiationService.createInstance(MenuWorkbenchToolBar, sessionsToolbarContainer, MenuId.AgentSessionsToolbar, {
-			menuOptions: { shouldForwardArgs: true },
-			telemetrySource: 'agentSessionsToolbar'
-		}));
+		const sessionsToolbar = this._register(
+			this.instantiationService.createInstance(MenuWorkbenchToolBar, sessionsToolbarContainer, MenuId.AgentSessionsToolbar, {
+				menuOptions: { shouldForwardArgs: true },
+				telemetrySource: 'agentSessionsToolbar'
+			})
+		);
 
 		// Sessions Filter, which opens a session of the worktree folder the user picks
 		const worktreeOpener = this._register(this.instantiationService.createInstance(AgentSessionsWorktreeOpener));
-		const sessionsFilter = this._register(this.instantiationService.createInstance(AgentSessionsFilter, {
-			filterMenuId: MenuId.AgentSessionsViewerFilterSubMenu,
-			onDidPickWorktree: worktree => worktreeOpener.open(worktree).catch(onUnexpectedError),
-			groupResults: () => this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked ? AgentSessionsGrouping.Capped : AgentSessionsGrouping.Date
-		}));
-		this._register(Event.runAndSubscribe(sessionsFilter.onDidChange, () => {
-			sessionsToolbarContainer.classList.toggle('filtered', !sessionsFilter.isDefault());
-		}));
+		const sessionsFilter = this._register(
+			this.instantiationService.createInstance(AgentSessionsFilter, {
+				filterMenuId: MenuId.AgentSessionsViewerFilterSubMenu,
+				onDidPickWorktree: worktree => worktreeOpener.open(worktree).catch(onUnexpectedError),
+				groupResults: () =>
+					this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked ? AgentSessionsGrouping.Capped : AgentSessionsGrouping.Date
+			})
+		);
+		this._register(
+			Event.runAndSubscribe(sessionsFilter.onDidChange, () => {
+				sessionsToolbarContainer.classList.toggle('filtered', !sessionsFilter.isDefault());
+			})
+		);
 
 		// New Session Button
-		const newSessionButtonContainer = this.sessionsNewButtonContainer = append(sessionsContainer, $('.agent-sessions-new-button-container'));
+		const newSessionButtonContainer = (this.sessionsNewButtonContainer = append(sessionsContainer, $('.agent-sessions-new-button-container')));
 		const newSessionButton = this._register(new Button(newSessionButtonContainer, { ...defaultButtonStyles, secondary: true }));
-		newSessionButton.label = localize('newSession', "New Session");
+		newSessionButton.label = localize('newSession', 'New Session');
 		const createNewChat = () => this.commandService.executeCommand(ACTION_ID_NEW_CHAT, this.getActionsContext());
 		this._register(newSessionButton.onDidClick(createNewChat));
 
 		// Sessions Control: the list a provider gives, such as the shared sessions list of editor windows, or else its own. As
 		// the provider changes, such as a feature that provides it turning on or off, the Chat view shows the other one
-		const sessionsControlContainer = this.sessionsControlContainer = append(sessionsContainer, $('.agent-sessions-control-container'));
+		const sessionsControlContainer = (this.sessionsControlContainer = append(sessionsContainer, $('.agent-sessions-control-container')));
 		const createSessionsList = () => {
 			const store = new DisposableStore();
 			clearNode(sessionsControlContainer);
-			const provided = this.chatViewHostService.sessionsList.get()?.create(sessionsControlContainer, this.instantiationService, { overrideStyles: this.getLocationBasedColors().listOverrideStyles });
+			const provided = this.chatViewHostService.sessionsList
+				.get()
+				?.create(sessionsControlContainer, this.instantiationService, { overrideStyles: this.getLocationBasedColors().listOverrideStyles });
 			// The provided list is still to register: no list shows until it does, instead of one it replaces
 			if (!provided && this.chatViewHostService.sessionsListExpected.get()) {
 				setVisibility(false, sessionsTitleContainer);
@@ -998,90 +1141,122 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			// A list of its own header and actions, in place of those of the Chat view's list
 			setVisibility(!provided || !provided.hasHeader, sessionsTitleContainer);
 			setVisibility(!provided, newSessionButtonContainer);
-			const sessionsControl = this.sessionsControl = store.add(provided?.control ?? this.instantiationService.createInstance(AgentSessionsControl, sessionsControlContainer, {
-				initiallyVisible: false,
-				source: 'chatViewPane',
-				filter: sessionsFilter,
-				overrideStyles: this.getLocationBasedColors().listOverrideStyles,
-				createNewChat,
-				getHoverPosition: () => this.getSessionHoverPosition(),
-				trackActiveEditorSession: () => {
-					return !this._widget || this._widget.isEmpty(); // only track and reveal if chat widget is empty
-				},
-				overrideSessionOpenOptions: openEvent => {
-					if (this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked && !openEvent.sideBySide) {
-						return { ...openEvent, editorOptions: { ...openEvent.editorOptions, preserveFocus: false /* focus the chat widget when opening from stacked sessions viewer since this closes the stacked viewer */ } };
-					}
-					return openEvent;
-				},
-			}));
-			store.add(toDisposable(() => this.sessionsControl = undefined));
+			const sessionsControl = (this.sessionsControl = store.add(
+				provided?.control ??
+					this.instantiationService.createInstance(AgentSessionsControl, sessionsControlContainer, {
+						initiallyVisible: false,
+						source: 'chatViewPane',
+						filter: sessionsFilter,
+						overrideStyles: this.getLocationBasedColors().listOverrideStyles,
+						createNewChat,
+						getHoverPosition: () => this.getSessionHoverPosition(),
+						trackActiveEditorSession: () => {
+							return !this._widget || this._widget.isEmpty(); // only track and reveal if chat widget is empty
+						},
+						overrideSessionOpenOptions: openEvent => {
+							if (this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked && !openEvent.sideBySide) {
+								return {
+									...openEvent,
+									editorOptions: {
+										...openEvent.editorOptions,
+										preserveFocus: false /* focus the chat widget when opening from stacked sessions viewer since this closes the stacked viewer */
+									}
+								};
+							}
+							return openEvent;
+						}
+					})
+			));
+			store.add(toDisposable(() => (this.sessionsControl = undefined)));
 			// With content in the center of the empty chat, the Chat view's own list only takes the height of its rows
 			if (sessionsControl instanceof AgentSessionsControl) {
-				store.add(sessionsControl.onDidChangeContentHeight(() => {
-					if (this.sessionsViewerVisible && this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked && (this._widget?.welcomeContentHeight.get() ?? 0) > 0) {
-						this.relayoutForInputHeight();
-					}
-				}));
+				store.add(
+					sessionsControl.onDidChangeContentHeight(() => {
+						if (
+							this.sessionsViewerVisible &&
+							this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked &&
+							(this._widget?.welcomeContentHeight.get() ?? 0) > 0
+						) {
+							this.relayoutForInputHeight();
+						}
+					})
+				);
 			}
 			sessionsToolbar.context = sessionsControl;
 			return { sessionsControl, store };
 		};
 		// Whether it shows only its sessions, such as while a chat part shows its chats. The chat widget's visibility follows
 		// first, for the layout to lay out what shows
-		this._register(autorun(reader => {
-			const sessionsOnly = this.chatViewHostService.sessionsOnly.read(reader);
-			this.viewPaneContainer?.classList.toggle('sessions-only', sessionsOnly);
-			if (this._widget) {
-				this.updateWidgetVisibility();
-			}
-			this.relayout();
-		}));
+		this._register(
+			autorun(reader => {
+				const sessionsOnly = this.chatViewHostService.sessionsOnly.read(reader);
+				this.viewPaneContainer?.classList.toggle('sessions-only', sessionsOnly);
+				if (this._widget) {
+					this.updateWidgetVisibility();
+				}
+				this.relayout();
+			})
+		);
 		const sessionsList = this._register(new MutableDisposable<DisposableStore>());
 		sessionsList.value = createSessionsList().store;
 		if (this.chatViewHostService.sessionsList.get() && this.sessionsControl) {
 			this.updateActions();
 		}
 		// What the Chat view's list follows: the provided list, or while there is none, whether one is still to register
-		const sessionsListState = derived(this, reader => this.chatViewHostService.sessionsList.read(reader) ?? this.chatViewHostService.sessionsListExpected.read(reader));
-		this._register(runOnChange(sessionsListState, () => {
-			// Focus moves to the list that replaces the one that had it, or to the chat while that list does not show; focus
-			// elsewhere, such as in the chat or an editor, stays
-			const hadFocus = isAncestorOfActiveElement(sessionsControlContainer);
-			sessionsList.clear();
-			const { sessionsControl, store } = createSessionsList();
-			sessionsList.value = store;
-			this.updateActions();
-			sessionsControl?.setVisible(this.isBodyVisible() && this.sessionsViewerVisible);
-			this.updateSessionsControlVisibility();
-			this.relayout();
-			// Whether the list shows once the layout settled, which can show it, such as switching to side by side
-			if (hadFocus) {
-				if (this.sessionsViewerVisible) {
-					sessionsControl?.focus();
-				} else {
-					this.focusInput();
+		const sessionsListState = derived(
+			this,
+			reader => this.chatViewHostService.sessionsList.read(reader) ?? this.chatViewHostService.sessionsListExpected.read(reader)
+		);
+		this._register(
+			runOnChange(sessionsListState, () => {
+				// Focus moves to the list that replaces the one that had it, or to the chat while that list does not show; focus
+				// elsewhere, such as in the chat or an editor, stays
+				const hadFocus = isAncestorOfActiveElement(sessionsControlContainer);
+				sessionsList.clear();
+				const { sessionsControl, store } = createSessionsList();
+				sessionsList.value = store;
+				this.updateActions();
+				sessionsControl?.setVisible(this.isBodyVisible() && this.sessionsViewerVisible);
+				this.updateSessionsControlVisibility();
+				this.relayout();
+				// Whether the list shows once the layout settled, which can show it, such as switching to side by side
+				if (hadFocus) {
+					if (this.sessionsViewerVisible) {
+						sessionsControl?.focus();
+					} else {
+						this.focusInput();
+					}
 				}
-			}
-		}));
-		this._register(this.onDidChangeBodyVisibility(() => {
-			this.sessionsControl?.setVisible(this.isBodyVisible() && this.sessionsViewerVisible);
-			this.sessionsLayoutScheduler?.schedule();
-		}));
+			})
+		);
+		this._register(
+			this.onDidChangeBodyVisibility(() => {
+				this.sessionsControl?.setVisible(this.isBodyVisible() && this.sessionsViewerVisible);
+				this.sessionsLayoutScheduler?.schedule();
+			})
+		);
 
 		// Refresh sessions when window gets focus to compensate for missing events
-		this._register(this.hostService.onDidChangeFocus(hasFocus => {
-			if (hasFocus) {
-				this.sessionsControl?.refresh('automatic');
-			}
-		}));
+		this._register(
+			this.hostService.onDidChangeFocus(hasFocus => {
+				if (hasFocus) {
+					this.sessionsControl?.refresh('automatic');
+				}
+			})
+		);
 
 		// Deal with orientation configuration
-		this._register(Event.runAndSubscribe(Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.ChatViewSessionsOrientation)), e => {
-			const newSessionsViewerOrientationConfiguration = this.configurationService.getValue<'stacked' | 'sideBySide' | unknown>(ChatConfiguration.ChatViewSessionsOrientation);
-			this.doUpdateConfiguredSessionsViewerOrientation(newSessionsViewerOrientationConfiguration, { updateConfiguration: false, layout: !!e });
-		}));
-
+		this._register(
+			Event.runAndSubscribe(
+				Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.ChatViewSessionsOrientation)),
+				e => {
+					const newSessionsViewerOrientationConfiguration = this.configurationService.getValue<'stacked' | 'sideBySide' | unknown>(
+						ChatConfiguration.ChatViewSessionsOrientation
+					);
+					this.doUpdateConfiguredSessionsViewerOrientation(newSessionsViewerOrientationConfiguration, { updateConfiguration: false, layout: !!e });
+				}
+			)
+		);
 	}
 
 	getSessionsViewerOrientation(): AgentSessionsViewerOrientation {
@@ -1092,7 +1267,10 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		return this.doUpdateConfiguredSessionsViewerOrientation(orientation, { updateConfiguration: true, layout: true });
 	}
 
-	private doUpdateConfiguredSessionsViewerOrientation(orientation: 'stacked' | 'sideBySide' | unknown, options: { updateConfiguration: boolean; layout: boolean }): void {
+	private doUpdateConfiguredSessionsViewerOrientation(
+		orientation: 'stacked' | 'sideBySide' | unknown,
+		options: { updateConfiguration: boolean; layout: boolean }
+	): void {
 		const oldSessionsViewerOrientationConfiguration = this.sessionsViewerOrientationConfiguration;
 
 		let validatedOrientation: 'stacked' | 'sideBySide';
@@ -1129,21 +1307,21 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		} else if (!this.configurationService.getValue<boolean>(ChatConfiguration.ChatViewSessionsEnabled)) {
 			newSessionsContainerVisible = false; // disabled in settings
 		} else {
-
 			// Sessions control: stacked
 			if (this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked) {
 				newSessionsContainerVisible =
-					(!!this.chatEntitlementService.sentiment.completed || this.chatEntitlementService.hasByokModels) &&					// chat is setup (otherwise make room for terms and welcome)
-					(!this._widget || (this._widget.isEmpty() && !!this._widget.viewModel && !this._widget.viewModel.model.title)) &&	// chat widget empty (but not when model is loading or has a title)
-					this._sessionsListSuppressionCount === 0 &&																			// not mid-transition (a slow session transiently shows an empty widget)
-					!this.welcomeController?.isShowingWelcome.get();																	// welcome not showing
+					(!!this.chatEntitlementService.sentiment.completed || this.chatEntitlementService.hasByokModels) && // chat is setup (otherwise make room for terms and welcome)
+					(!this._widget || (this._widget.isEmpty() && !!this._widget.viewModel && !this._widget.viewModel.model.title)) && // chat widget empty (but not when model is loading or has a title)
+					this._sessionsListSuppressionCount === 0 && // not mid-transition (a slow session transiently shows an empty widget)
+					!this.welcomeController?.isShowingWelcome.get(); // welcome not showing
 			}
 
 			// Sessions control: sidebar
 			else {
 				newSessionsContainerVisible =
-					!this.welcomeController?.isShowingWelcome.get() &&													// welcome not showing
-					!!this.lastDimensions && this.lastDimensions.width >= ChatViewPane.SESSIONS_SIDEBAR_VIEW_MIN_WIDTH;	// has sessions or is showing all sessions
+					!this.welcomeController?.isShowingWelcome.get() && // welcome not showing
+					!!this.lastDimensions &&
+					this.lastDimensions.width >= ChatViewPane.SESSIONS_SIDEBAR_VIEW_MIN_WIDTH; // has sessions or is showing all sessions
 			}
 		}
 
@@ -1175,9 +1353,15 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 
 		let chatViewLocation: ChatViewSessionsLayout['chatViewLocation'];
 		switch (location) {
-			case ViewContainerLocation.Sidebar: chatViewLocation = 'sidebar'; break;
-			case ViewContainerLocation.Panel: chatViewLocation = 'panel'; break;
-			default: chatViewLocation = 'auxiliaryBar'; break;
+			case ViewContainerLocation.Sidebar:
+				chatViewLocation = 'sidebar';
+				break;
+			case ViewContainerLocation.Panel:
+				chatViewLocation = 'panel';
+				break;
+			default:
+				chatViewLocation = 'auxiliaryBar';
+				break;
 		}
 
 		const layout: ChatViewSessionsLayout = {
@@ -1187,7 +1371,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			sessionsEnabled: !!this.configurationService.getValue<boolean>(ChatConfiguration.ChatViewSessionsEnabled),
 			position: position === Position.RIGHT ? 'right' : 'left',
 			chatViewLocation,
-			chatViewMaximized: chatViewLocation === 'auxiliaryBar' && this.layoutService.isAuxiliaryBarMaximized(),
+			chatViewMaximized: chatViewLocation === 'auxiliaryBar' && this.layoutService.isAuxiliaryBarMaximized()
 		};
 
 		let reason: ChatViewSessionsLayoutEvent['reason'];
@@ -1241,11 +1425,15 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	private static readonly MIN_SESSIONS_HEIGHT_WITH_WELCOME_CONTENT = 2 * AgentSessionsListDelegate.ITEM_HEIGHT + AgentSessionsListDelegate.SECTION_HEIGHT;
 
 	private _widget!: ChatWidget;
-	get widget(): ChatWidget { return this._widget; }
+	get widget(): ChatWidget {
+		return this._widget;
+	}
 
 	private readonly _widgetCreated = new DeferredPromise<ChatWidget>();
 	/** Resolves to {@link widget} once the view creates it, as its body first renders. */
-	get whenWidget(): Promise<ChatWidget> { return this._widgetCreated.p; }
+	get whenWidget(): Promise<ChatWidget> {
+		return this._widgetCreated.p;
+	}
 
 	private titleControl: ChatViewTitleControl | undefined;
 
@@ -1254,63 +1442,78 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 
 		const locationBasedColors = this.getLocationBasedColors();
 
-		const editorOverflowWidgetsDomNode = this.layoutService.getContainer(getWindow(chatControlsContainer)).appendChild($('.chat-editor-overflow.monaco-editor'));
+		const editorOverflowWidgetsDomNode = this.layoutService
+			.getContainer(getWindow(chatControlsContainer))
+			.appendChild($('.chat-editor-overflow.monaco-editor'));
 		this._register(toDisposable(() => editorOverflowWidgetsDomNode.remove()));
 
 		// Chat Title
 		this.createChatTitleControl(chatControlsContainer);
 
 		// Chat Widget
-		const scopedInstantiationService = this._register(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.scopedContextKeyService])));
-		const widget = this._register(scopedInstantiationService.createInstance(
-			ChatWidget,
-			ChatAgentLocation.Chat,
-			{ viewId: this.id },
-			{
-				autoScroll: mode => mode !== ChatModeKind.Ask,
-				readOnlyBannerAtTop: true,
-				renderFollowups: true,
-				renderArtifactsWidget: false,
-				customizationMigrationNotice: {
-					workspace: this.aiCustomizationWorkspaceService.activeProjectRoot,
-					onDidChangeAvailability: available => this.customizationMigrationsAvailable.set(available, undefined),
-				},
-				supportsFileReferences: true,
-				clear: () => this.clear(),
-				enableFind: true,
-				rendererOptions: {
-					renderTextEditsAsSummary: (uri) => {
-						return true;
+		const scopedInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, this.scopedContextKeyService]))
+		);
+		const widget = this._register(
+			scopedInstantiationService.createInstance(
+				ChatWidget,
+				ChatAgentLocation.Chat,
+				{ viewId: this.id },
+				{
+					autoScroll: mode => mode !== ChatModeKind.Ask,
+					readOnlyBannerAtTop: true,
+					renderFollowups: true,
+					renderArtifactsWidget: false,
+					customizationMigrationNotice: {
+						workspace: this.aiCustomizationWorkspaceService.activeProjectRoot,
+						onDidChangeAvailability: available => this.customizationMigrationsAvailable.set(available, undefined)
 					},
-					referencesExpandedWhenEmptyResponse: false,
-					progressMessageAtBottomOfResponse: mode => mode !== ChatModeKind.Ask,
+					supportsFileReferences: true,
+					clear: () => this.clear(),
+					enableFind: true,
+					rendererOptions: {
+						renderTextEditsAsSummary: uri => {
+							return true;
+						},
+						referencesExpandedWhenEmptyResponse: false,
+						progressMessageAtBottomOfResponse: mode => mode !== ChatModeKind.Ask
+					},
+					editorOverflowWidgetsDomNode,
+					enableImplicitContext: true,
+					enableWorkingSet: 'explicit',
+					supportsChangingModes: true,
+					dndContainer: parent
 				},
-				editorOverflowWidgetsDomNode,
-				enableImplicitContext: true,
-				enableWorkingSet: 'explicit',
-				supportsChangingModes: true,
-				dndContainer: parent,
-			},
-			{
-				listForeground: SIDE_BAR_FOREGROUND,
-				listBackground: locationBasedColors.background,
-				listShadow: locationBasedColors.listOverrideStyles.treeStickyScrollShadow,
-				overlayBackground: locationBasedColors.overlayBackground,
-				inputEditorBackground: locationBasedColors.background,
-				resultEditorBackground: editorBackground,
-			}));
+				{
+					listForeground: SIDE_BAR_FOREGROUND,
+					listBackground: locationBasedColors.background,
+					listShadow: locationBasedColors.listOverrideStyles.treeStickyScrollShadow,
+					overlayBackground: locationBasedColors.overlayBackground,
+					inputEditorBackground: locationBasedColors.background,
+					resultEditorBackground: editorBackground
+				}
+			)
+		);
 		this._widget = widget;
 		widget.render(chatControlsContainer, parent);
 		// What a feature drops on the chat, such as a session, opens here, in place of the chat it shows, as one picked in the
 		// sessions list does; ahead of the chat, whose input attaches what is dropped on it. Not the sessions list beside the
 		// chat, which takes what is dropped on it itself. Nor while a host replaces the Chat view, such as the chat area, where
 		// sessions open then, also one picked in the list: the chat here, such as a local chat the host leaves to it, only attaches.
-		this._register(autorun(reader => {
-			const dropTarget = this.chatViewHostService.dropTarget.read(reader);
-			if (dropTarget && !this.chatViewHostService.replaced.read(reader)) {
-				reader.store.add(dropTarget.create(chatControlsContainer, () => widget.viewModel?.sessionResource, chats => void this.chatViewHostService.openSession(chats[0]).catch(onUnexpectedError)));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const dropTarget = this.chatViewHostService.dropTarget.read(reader);
+				if (dropTarget && !this.chatViewHostService.replaced.read(reader)) {
+					reader.store.add(
+						dropTarget.create(
+							chatControlsContainer,
+							() => widget.viewModel?.sessionResource,
+							chats => void this.chatViewHostService.openSession(chats[0]).catch(onUnexpectedError)
+						)
+					);
+				}
+			})
+		);
 		// What waits for the widget gets it once it is rendered, as the body renders, once
 		this._widgetCreated.complete(widget);
 
@@ -1336,7 +1539,16 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 
 	override createActionViewItem(action: IAction, options?: IDropdownMenuActionViewItemOptions): IActionViewItem | undefined {
 		if (action.id === AICustomizationManagementCommands.OpenEditor && action instanceof MenuItemAction) {
-			return this.instantiationService.createInstance(ChatCustomizationsActionViewItem, action, options, this.instantiationService.createInstance(ChatCustomizationsHover), 'chatToolbar', this.customizationMigrationsAvailable, false, undefined);
+			return this.instantiationService.createInstance(
+				ChatCustomizationsActionViewItem,
+				action,
+				options,
+				this.instantiationService.createInstance(ChatCustomizationsHover),
+				'chatToolbar',
+				this.customizationMigrationsAvailable,
+				false,
+				undefined
+			);
 		}
 		return this.sessionsControl?.createActionViewItem?.(action, options, this.titleFitsWidths()) ?? super.createActionViewItem(action, options);
 	}
@@ -1370,7 +1582,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	}
 
 	private get sessionsListTitle(): string {
-		return localize('chatViewSessionsListTitle', "Sessions");
+		return localize('chatViewSessionsListTitle', 'Sessions');
 	}
 
 	private setSessionsListTitleActive(active: boolean): void {
@@ -1384,117 +1596,133 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	}
 
 	private createChatTitleControl(parent: HTMLElement): void {
-		this.titleControl = this._register(this.instantiationService.createInstance(ChatViewTitleControl,
-			parent,
-			{
-				focusChat: () => this._widget.focusInput(),
-				getInputUri: () => this._widget?.inputPart?.inputUri,
-			},
-			undefined
-		));
+		this.titleControl = this._register(
+			this.instantiationService.createInstance(
+				ChatViewTitleControl,
+				parent,
+				{
+					focusChat: () => this._widget.focusInput(),
+					getInputUri: () => this._widget?.inputPart?.inputUri
+				},
+				undefined
+			)
+		);
 
-		this._register(this.titleControl.onDidChangeHeight(() => {
-			this.relayout();
-		}));
+		this._register(
+			this.titleControl.onDidChangeHeight(() => {
+				this.relayout();
+			})
+		);
 	}
 
 	//#endregion
 
 	private registerControlsListeners(chatWidget: ChatWidget, welcomeController: ChatViewWelcomeController): void {
-
 		// Sessions control visibility is impacted by multiple things:
 		// - chat widget being in empty state or showing a chat
 		// - extensions provided welcome view showing or not
 		// - configuration setting
 		// - `hasByokModels` flipping (BYOK models becoming available or going away)
 		const hasByokModelsContextKeys = new Set([ChatEntitlementContextKeys.hasByokModels.key]);
-		this._register(Event.any(
-			chatWidget.onDidChangeEmptyState,
-			Event.fromObservable(welcomeController.isShowingWelcome),
-			Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.ChatViewSessionsEnabled)),
-			Event.filter(this.contextKeyService.onDidChangeContext, e => e.affectsSome(hasByokModelsContextKeys))
-		)(() => {
-			if (this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked) {
-				this.sessionsControl?.clearFocus(); // improve visual appearance when switching visibility by clearing focus
-			}
-			const { changed: visibilityChanged } = this.updateSessionsControlVisibility();
-			if (visibilityChanged) {
-				this.relayout();
-			}
-		}));
+		this._register(
+			Event.any(
+				chatWidget.onDidChangeEmptyState,
+				Event.fromObservable(welcomeController.isShowingWelcome),
+				Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.ChatViewSessionsEnabled)),
+				Event.filter(this.contextKeyService.onDidChangeContext, e => e.affectsSome(hasByokModelsContextKeys))
+			)(() => {
+				if (this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked) {
+					this.sessionsControl?.clearFocus(); // improve visual appearance when switching visibility by clearing focus
+				}
+				const { changed: visibilityChanged } = this.updateSessionsControlVisibility();
+				if (visibilityChanged) {
+					this.relayout();
+				}
+			})
+		);
 
 		// Track the active chat model and reveal it in the sessions control if side-by-side
-		this._register(chatWidget.onDidChangeViewModel(e => {
-			const model = chatWidget.viewModel?.model;
-			this.titleControl?.update(model);
-			this._currentSessionResource.set(chatWidget.viewModel?.sessionResource, undefined);
-			this.onDidChangeShownModel(e);
+		this._register(
+			chatWidget.onDidChangeViewModel(e => {
+				const model = chatWidget.viewModel?.model;
+				this.titleControl?.update(model);
+				this._currentSessionResource.set(chatWidget.viewModel?.sessionResource, undefined);
+				this.onDidChangeShownModel(e);
 
-			if (this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked) {
-				return; // only reveal in side-by-side mode
-			}
-
-			const sessionResource = chatWidget.viewModel?.sessionResource;
-			if (sessionResource) {
-				const revealed = this.sessionsControl?.reveal(sessionResource);
-				if (!revealed) {
-					// Session doesn't exist in the list yet (e.g., new untitled session),
-					// clear the selection so the list doesn't show stale selection
-					this.sessionsControl?.clearFocus();
+				if (this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked) {
+					return; // only reveal in side-by-side mode
 				}
-			}
-		}));
+
+				const sessionResource = chatWidget.viewModel?.sessionResource;
+				if (sessionResource) {
+					const revealed = this.sessionsControl?.reveal(sessionResource);
+					if (!revealed) {
+						// Session doesn't exist in the list yet (e.g., new untitled session),
+						// clear the selection so the list doesn't show stale selection
+						this.sessionsControl?.clearFocus();
+					}
+				}
+			})
+		);
 
 		// When sessions change (e.g., after first message in a new session)
 		// reveal it unless the user is interacting with the list already
-		this._register(this.agentSessionsService.model.onDidChangeSessions(() => {
-			if (this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked) {
-				return; // only reveal in side-by-side mode
-			}
+		this._register(
+			this.agentSessionsService.model.onDidChangeSessions(() => {
+				if (this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked) {
+					return; // only reveal in side-by-side mode
+				}
 
-			if (this.sessionsControl?.hasFocusOrSelection()) {
-				return; // do not reveal if user is interacting with sessions control
-			}
+				if (this.sessionsControl?.hasFocusOrSelection()) {
+					return; // do not reveal if user is interacting with sessions control
+				}
 
-			const sessionResource = chatWidget.viewModel?.sessionResource;
-			if (sessionResource) {
-				this.sessionsControl?.reveal(sessionResource);
-			}
-		}));
+				const sessionResource = chatWidget.viewModel?.sessionResource;
+				if (sessionResource) {
+					this.sessionsControl?.reveal(sessionResource);
+				}
+			})
+		);
 
 		// When the currently displayed session is archived, start a new session
-		this._register(this.agentSessionsService.model.onDidChangeSessionArchivedState(e => {
-			if (e.isArchived()) {
-				const currentSessionResource = chatWidget.viewModel?.sessionResource;
-				if (currentSessionResource && isEqual(currentSessionResource, e.resource)) {
-					this.clear();
+		this._register(
+			this.agentSessionsService.model.onDidChangeSessionArchivedState(e => {
+				if (e.isArchived()) {
+					const currentSessionResource = chatWidget.viewModel?.sessionResource;
+					if (currentSessionResource && isEqual(currentSessionResource, e.resource)) {
+						this.clear();
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		// When the empty draft's session type is withdrawn (e.g. its feature setting was turned
 		// off), start a new draft on the default type so the picker is not stuck on a dead type.
-		this._register(this.chatSessionsService.onDidChangeAvailability(() => {
-			const model = chatWidget.viewModel?.model;
-			const sessionResource = model?.sessionResource;
-			if (!sessionResource || model.hasRequests || !isUntitledChatSession(sessionResource)) {
-				return;
-			}
-			const sessionType = getChatSessionType(sessionResource);
-			if (sessionType !== localChatSessionType && !this.chatSessionsService.getChatSessionContribution(sessionType)) {
-				this.clear();
-			}
-		}));
+		this._register(
+			this.chatSessionsService.onDidChangeAvailability(() => {
+				const model = chatWidget.viewModel?.model;
+				const sessionResource = model?.sessionResource;
+				if (!sessionResource || model.hasRequests || !isUntitledChatSession(sessionResource)) {
+					return;
+				}
+				const sessionType = getChatSessionType(sessionResource);
+				if (sessionType !== localChatSessionType && !this.chatSessionsService.getChatSessionContribution(sessionType)) {
+					this.clear();
+				}
+			})
+		);
 
 		// When showing sessions stacked, adjust the height of the sessions list to make room for chat input
 		// and for content in the center of the empty chat, which also depends on the height of the sessions
-		this._register(autorun(reader => {
-			chatWidget.inputPart.height.read(reader);
-			chatWidget.welcomeContentHeight.read(reader);
-			if (this.sessionsViewerVisible && this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked) {
-				this.relayoutForInputHeight();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				chatWidget.inputPart.height.read(reader);
+				chatWidget.welcomeContentHeight.read(reader);
+				if (this.sessionsViewerVisible && this.sessionsViewerOrientation === AgentSessionsViewerOrientation.Stacked) {
+					this.relayoutForInputHeight();
+				}
+			})
+		);
 
 		// Show progress badge when the current session is in progress
 		const progressBadgeDisposables = this._register(new MutableDisposable<DisposableStore>());
@@ -1508,37 +1736,45 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 
 			const model = chatWidget.viewModel?.model;
 			if (model) {
-				progressBadgeDisposables.value.add(autorun(reader => {
-					if (model.requestInProgress.read(reader)) {
-						this.activityBadge.value = this.activityService.showViewActivity(this.id, {
-							badge: new ProgressBadge(() => localize('sessionInProgress', "Agent Session in Progress"))
-						});
-					} else {
-						this.activityBadge.clear();
-					}
-				}));
+				progressBadgeDisposables.value.add(
+					autorun(reader => {
+						if (model.requestInProgress.read(reader)) {
+							this.activityBadge.value = this.activityService.showViewActivity(this.id, {
+								badge: new ProgressBadge(() => localize('sessionInProgress', 'Agent Session in Progress'))
+							});
+						} else {
+							this.activityBadge.clear();
+						}
+					})
+				);
 			} else {
 				this.activityBadge.clear();
 			}
 		};
 		this._register(chatWidget.onDidChangeViewModel(() => updateProgressBadge()));
-		this._register(Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.ChatViewProgressBadgeEnabled))(() => updateProgressBadge()));
+		this._register(
+			Event.filter(this.configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.ChatViewProgressBadgeEnabled))(() =>
+				updateProgressBadge()
+			)
+		);
 		updateProgressBadge();
 	}
 
 	private setupContextMenu(parent: HTMLElement): void {
-		this._register(addDisposableListener(parent, EventType.CONTEXT_MENU, e => {
-			EventHelper.stop(e, true);
+		this._register(
+			addDisposableListener(parent, EventType.CONTEXT_MENU, e => {
+				EventHelper.stop(e, true);
 
-			// While the sessions list shows, its empty space's actions, such as starting a new session, come first
-			const sessionsListActions = this.sessionsViewerVisible ? this.sessionsControl?.getEmptySpaceContextMenuActions?.() ?? [] : [];
-			this.contextMenuService.showContextMenu({
-				menuId: MenuId.ChatWelcomeContext,
-				contextKeyService: this.contextKeyService,
-				getActions: () => sessionsListActions,
-				getAnchor: () => new StandardMouseEvent(getWindow(parent), e)
-			});
-		}));
+				// While the sessions list shows, its empty space's actions, such as starting a new session, come first
+				const sessionsListActions = this.sessionsViewerVisible ? (this.sessionsControl?.getEmptySpaceContextMenuActions?.() ?? []) : [];
+				this.contextMenuService.showContextMenu({
+					menuId: MenuId.ChatWelcomeContext,
+					contextKeyService: this.contextKeyService,
+					getActions: () => sessionsListActions,
+					getAnchor: () => new StandardMouseEvent(getWindow(parent), e)
+				});
+			})
+		);
 	}
 
 	//#region Model Management
@@ -1556,7 +1792,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		// MutableDisposable only disposes the old source, and disposing a
 		// CancellationTokenSource does not cancel it.
 		this._applyModelCts.value?.cancel();
-		const cts = this._applyModelCts.value = new CancellationTokenSource();
+		const cts = (this._applyModelCts.value = new CancellationTokenSource());
 		this.restoringSession = this._applyModel(cts.token).catch(err => {
 			if (!isCancellationError(err)) {
 				this.logService.error('ChatViewPane#applyModel failed', err);
@@ -1592,13 +1828,22 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		// agent host activation; canceling it lets this explicit local request
 		// win immediately.
 		this._applyModelCts.value?.cancel();
-		const ref = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { debugOwner: 'ChatViewPane#startNewLocalSession', sessionTypeSelectionReason });
+		const ref = this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+			debugOwner: 'ChatViewPane#startNewLocalSession',
+			sessionTypeSelectionReason
+		});
 		return this.showModel(CancellationToken.None, ref);
 	}
 
 	/** Why a new chat of the view cannot fall back to a local chat, if it cannot: as no agent is available, or as it failed to start. */
 	private getLocalChatFallbackRefusal(reason: 'unavailable' | 'failed'): string | undefined {
-		return getLocalChatFallbackRefusal(this.configurationService, this.workspaceContextService.getWorkspace(), requiresCopilotAgentHost(this.managedSettingsService, this.configurationService), this.localChatAvailabilityService.hidden.get(), reason);
+		return getLocalChatFallbackRefusal(
+			this.configurationService,
+			this.workspaceContextService.getWorkspace(),
+			requiresCopilotAgentHost(this.managedSettingsService, this.configurationService),
+			this.localChatAvailabilityService.hidden.get(),
+			reason
+		);
 	}
 
 	/**
@@ -1606,18 +1851,41 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	 * provider (for example when the agent host is enabled), return a new session
 	 * reference for it instead of the built-in local provider.
 	 */
-	private async acquireDefaultNewSession(token: CancellationToken, localFallbackSelectionReason?: SessionTypeSelectionReason): Promise<IChatSessionAcquisitionResult> {
+	private async acquireDefaultNewSession(
+		token: CancellationToken,
+		localFallbackSelectionReason?: SessionTypeSelectionReason
+	): Promise<IChatSessionAcquisitionResult> {
 		await whenAccountPolicySettled(this.accountPolicyGateService);
 		const workspace = this.workspaceContextService.getWorkspace();
-		const defaultTypeAndReason = getDefaultNewChatSessionTypeAndReasonFromServices(this.configurationService, this.chatSessionsService, this.storageService, workspace, this.agentHostEnablementService.enabled.get(), { localChatHidden: this.localChatAvailabilityService.hidden.get() }, this.agentHostEnablementService.managedSandboxEnforced.get(), requiresCopilotAgentHost(this.managedSettingsService, this.configurationService));
+		const defaultTypeAndReason = getDefaultNewChatSessionTypeAndReasonFromServices(
+			this.configurationService,
+			this.chatSessionsService,
+			this.storageService,
+			workspace,
+			this.agentHostEnablementService.enabled.get(),
+			{ localChatHidden: this.localChatAvailabilityService.hidden.get() },
+			this.agentHostEnablementService.managedSandboxEnforced.get(),
+			requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)
+		);
 		if (defaultTypeAndReason.sessionType === localChatSessionType) {
-			return { modelRef: this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { debugOwner: 'ChatViewPane#acquireDefaultNewSession', sessionTypeSelectionReason: localFallbackSelectionReason ?? defaultTypeAndReason.selectionReason }) };
+			return {
+				modelRef: this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+					debugOwner: 'ChatViewPane#acquireDefaultNewSession',
+					sessionTypeSelectionReason: localFallbackSelectionReason ?? defaultTypeAndReason.selectionReason
+				})
+			};
 		}
 		const resource = getNewChatSessionResource(defaultTypeAndReason.sessionType);
 		// Whether no agent of the session type is available, rather than one failing to start
 		let unavailable = false;
 		try {
-			const modelRef = await this.chatService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, token, 'ChatViewPane#acquireDefaultNewSession', defaultTypeAndReason.selectionReason);
+			const modelRef = await this.chatService.acquireOrLoadSession(
+				resource,
+				ChatAgentLocation.Chat,
+				token,
+				'ChatViewPane#acquireDefaultNewSession',
+				defaultTypeAndReason.selectionReason
+			);
 			unavailable = !modelRef;
 			const refusal = modelRef ? undefined : this.getLocalChatFallbackRefusal('unavailable');
 			if (refusal) {
@@ -1625,7 +1893,11 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			}
 			return {
 				modelRef,
-				localFallbackSelectionReason: getLocalFallbackSessionTypeSelectionReason(defaultTypeAndReason.sessionType, !!modelRef, localFallbackSelectionReason),
+				localFallbackSelectionReason: getLocalFallbackSessionTypeSelectionReason(
+					defaultTypeAndReason.sessionType,
+					!!modelRef,
+					localFallbackSelectionReason
+				)
 			};
 		} catch (error) {
 			// A cancellation means the caller (e.g. `startNewLocalSession`)
@@ -1642,7 +1914,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			this.logService.warn(`[ChatViewPane] Failed to acquire default agent-host session, falling back to local`, error);
 			return {
 				modelRef: undefined,
-				localFallbackSelectionReason: getLocalFallbackSessionTypeSelectionReason(defaultTypeAndReason.sessionType, false, localFallbackSelectionReason),
+				localFallbackSelectionReason: getLocalFallbackSessionTypeSelectionReason(defaultTypeAndReason.sessionType, false, localFallbackSelectionReason)
 			};
 		}
 	}
@@ -1666,7 +1938,7 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		if (!modelRef) {
 			return {
 				modelRef: undefined,
-				localFallbackSelectionReason: getLocalFallbackSessionTypeSelectionReason(getChatSessionType(sessionResource), false),
+				localFallbackSelectionReason: getLocalFallbackSessionTypeSelectionReason(getChatSessionType(sessionResource), false)
 			};
 		}
 
@@ -1688,9 +1960,17 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			return true;
 		}
 		const workspace = this.workspaceContextService.getWorkspace();
-		const defaultType = getDefaultNewChatSessionType(this.configurationService, this.chatSessionsService, this.storageService, workspace, this.agentHostEnablementService.enabled.get(), { localChatHidden: this.localChatAvailabilityService.hidden.get() }, this.agentHostEnablementService.managedSandboxEnforced.get(), requiresCopilotAgentHost(this.managedSettingsService, this.configurationService));
-		return defaultType !== localChatSessionType
-			&& sessionType === localChatSessionType;
+		const defaultType = getDefaultNewChatSessionType(
+			this.configurationService,
+			this.chatSessionsService,
+			this.storageService,
+			workspace,
+			this.agentHostEnablementService.enabled.get(),
+			{ localChatHidden: this.localChatAvailabilityService.hidden.get() },
+			this.agentHostEnablementService.managedSandboxEnforced.get(),
+			requiresCopilotAgentHost(this.managedSettingsService, this.configurationService)
+		);
+		return defaultType !== localChatSessionType && sessionType === localChatSessionType;
 	}
 
 	/**
@@ -1753,7 +2033,15 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	}
 
 	/** @param showReason why it shows the chat ({@link shownSession}). */
-	private async showModel(token: CancellationToken, modelRef?: IChatModelReference | undefined, startNewSession = true, ignoreTransferredSession = false, inputBeforeLoad?: string, localFallbackSelectionReason?: SessionTypeSelectionReason, showReason: IChatViewHostShownSession['reason'] = 'open'): Promise<IChatModel | undefined> {
+	private async showModel(
+		token: CancellationToken,
+		modelRef?: IChatModelReference | undefined,
+		startNewSession = true,
+		ignoreTransferredSession = false,
+		inputBeforeLoad?: string,
+		localFallbackSelectionReason?: SessionTypeSelectionReason,
+		showReason: IChatViewHostShownSession['reason'] = 'open'
+	): Promise<IChatModel | undefined> {
 		if (token.isCancellationRequested || this._store.isDisposed) {
 			modelRef?.dispose();
 			return undefined;
@@ -1772,11 +2060,20 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			if (modelRef) {
 				ref = modelRef;
 			} else if (!ignoreTransferredSession && this.chatService.transferredSessionResource) {
-				ref = await this.chatService.acquireOrLoadSession(this.chatService.transferredSessionResource, ChatAgentLocation.Chat, token, 'ChatViewPane#showModel');
+				ref = await this.chatService.acquireOrLoadSession(
+					this.chatService.transferredSessionResource,
+					ChatAgentLocation.Chat,
+					token,
+					'ChatViewPane#showModel'
+				);
 			} else {
 				const defaultSession = await this.acquireDefaultNewSession(token, localFallbackSelectionReason);
-				ref = defaultSession.modelRef
-					?? this.chatService.startNewLocalSession(ChatAgentLocation.Chat, { debugOwner: 'ChatViewPane#showModel', sessionTypeSelectionReason: defaultSession.localFallbackSelectionReason });
+				ref =
+					defaultSession.modelRef ??
+					this.chatService.startNewLocalSession(ChatAgentLocation.Chat, {
+						debugOwner: 'ChatViewPane#showModel',
+						sessionTypeSelectionReason: defaultSession.localFallbackSelectionReason
+					});
 			}
 			if (!ref) {
 				throw new Error('Could not start chat session');
@@ -1795,7 +2092,9 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		const transitionToken = cancelOnDispose(transition);
 		transition.add(token.onCancellationRequested(() => this._store.delete(transition)));
 		try {
-			const contribution = model ? await raceCancellation(this.resolveChatSessionContribution(getChatSessionType(model.sessionResource)), transitionToken) : undefined;
+			const contribution = model
+				? await raceCancellation(this.resolveChatSessionContribution(getChatSessionType(model.sessionResource)), transitionToken)
+				: undefined;
 
 			if (transitionToken.isCancellationRequested) {
 				return undefined;
@@ -1807,7 +2106,12 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			try {
 				if (model) {
 					if (contribution) {
-						this._widget.lockToCodingAgent(contribution.name, contribution.displayName, getChatSessionType(model.sessionResource), contribution.agentHostProviderId);
+						this._widget.lockToCodingAgent(
+							contribution.name,
+							contribution.displayName,
+							getChatSessionType(model.sessionResource),
+							contribution.agentHostProviderId
+						);
 					} else {
 						this._widget.unlockFromCodingAgent();
 					}
@@ -1846,12 +2150,16 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		// the new chat from displaying.
 		if (oldModelResource) {
 			const capturedOldResource = oldModelResource;
-			disposableTimeout(() => {
-				const oldSession = this.agentSessionsService.model.getSession(capturedOldResource);
-				if (oldSession && !oldSession.isMarkedUnread()) {
-					oldSession.setRead(true);
-				}
-			}, 0, this._store);
+			disposableTimeout(
+				() => {
+					const oldSession = this.agentSessionsService.model.getSession(capturedOldResource);
+					if (oldSession && !oldSession.isMarkedUnread()) {
+						oldSession.setRead(true);
+					}
+				},
+				0,
+				this._store
+			);
 		}
 
 		return model;
@@ -1903,19 +2211,24 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	}
 
 	/** @param showReason why it shows the chat ({@link shownSession}). */
-	async loadSession(sessionResource: URI, sessionTypeSelectionReason?: SessionTypeSelectionReason, showReason: IChatViewHostShownSession['reason'] = 'open'): Promise<IChatModel | undefined> {
+	async loadSession(
+		sessionResource: URI,
+		sessionTypeSelectionReason?: SessionTypeSelectionReason,
+		showReason: IChatViewHostShownSession['reason'] = 'open'
+	): Promise<IChatModel | undefined> {
 		const t0 = Date.now();
 		this.logService.trace(`[ChatViewPane] loadSession start uri=${sessionResource.toString()}`);
 
 		// Opens while the workbench restores, and of new chats, are not user opens.
 		const alreadyShown = isEqual(this._widget?.viewModel?.sessionResource, sessionResource);
 		this.loadSessionCts.value?.cancel();
-		const cts = this.loadSessionCts.value = new CancellationTokenSource();
+		const cts = (this.loadSessionCts.value = new CancellationTokenSource());
 		const token = cts.token;
 		const shownReports = this._shownReports;
-		const open = this._openDiagnostics.value = !isUntitledChatSession(sessionResource) && this.layoutService.isRestored()
-			? this.chatOpenDiagnosticsService.startOpen('panel', sessionResource, token, alreadyShown)
-			: undefined;
+		const open = (this._openDiagnostics.value =
+			!isUntitledChatSession(sessionResource) && this.layoutService.isRestored()
+				? this.chatOpenDiagnosticsService.startOpen('panel', sessionResource, token, alreadyShown)
+				: undefined);
 		this._loadingSessionCount++;
 		try {
 			// Capture the input draft up front: the load window (clear + acquire below)
@@ -1927,7 +2240,9 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 			this._applyModelCts.value?.cancel();
 
 			if (token.isCancellationRequested) {
-				this.logService.trace(`[ChatViewPane] loadSession done total=${Date.now() - t0}ms uri=${sessionResource.toString()} cancelled=true phase=preAcquire`);
+				this.logService.trace(
+					`[ChatViewPane] loadSession done total=${Date.now() - t0}ms uri=${sessionResource.toString()} cancelled=true phase=preAcquire`
+				);
 				return undefined;
 			}
 
@@ -1938,26 +2253,36 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 				let didAcquireSession = false;
 
 				// New chats swap directly to their empty state instead of exposing an unbound widget.
-				const clearWidget = isUntitledChatSession(sessionResource) ? undefined : disposableTimeout(() => {
-					// Only clear the current model if this loadSession call is still the active one
-					// and has not been cancelled. This preserves the "last call wins" behavior.
-					if (token.isCancellationRequested || this.loadSessionCts.value !== cts) {
-						return;
-					}
-					// clear current model without starting a new one
-					queue = this.showModel(token, undefined, false).then(() => { });
-				}, 100);
+				const clearWidget = isUntitledChatSession(sessionResource)
+					? undefined
+					: disposableTimeout(() => {
+							// Only clear the current model if this loadSession call is still the active one
+							// and has not been cancelled. This preserves the "last call wins" behavior.
+							if (token.isCancellationRequested || this.loadSessionCts.value !== cts) {
+								return;
+							}
+							// clear current model without starting a new one
+							queue = this.showModel(token, undefined, false).then(() => {});
+						}, 100);
 				const clearWidgetCancellationListener = token.onCancellationRequested(() => clearWidget?.dispose());
 
 				try {
-					const newModelRef = await this.chatService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, token, 'ChatViewPane#loadSession', sessionTypeSelectionReason);
+					const newModelRef = await this.chatService.acquireOrLoadSession(
+						sessionResource,
+						ChatAgentLocation.Chat,
+						token,
+						'ChatViewPane#loadSession',
+						sessionTypeSelectionReason
+					);
 					didAcquireSession = !!newModelRef;
 					clearWidget?.dispose();
 					await queue;
 
 					if (token.isCancellationRequested) {
 						newModelRef?.dispose();
-						this.logService.trace(`[ChatViewPane] loadSession done total=${Date.now() - t0}ms uri=${sessionResource.toString()} cancelled=true phase=postAcquire`);
+						this.logService.trace(
+							`[ChatViewPane] loadSession done total=${Date.now() - t0}ms uri=${sessionResource.toString()} cancelled=true phase=postAcquire`
+						);
 						return undefined;
 					}
 
@@ -1970,14 +2295,16 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 					await queue;
 
 					if (token.isCancellationRequested) {
-						this.logService.trace(`[ChatViewPane] loadSession done total=${Date.now() - t0}ms uri=${sessionResource.toString()} cancelled=true phase=error`);
+						this.logService.trace(
+							`[ChatViewPane] loadSession done total=${Date.now() - t0}ms uri=${sessionResource.toString()} cancelled=true phase=error`
+						);
 						return undefined;
 					}
 
 					// Recover by starting a fresh empty session so the widget
 					// is not left in a broken state without title or back button.
 					this.logService.error(`Failed to load chat session '${sessionResource.toString()}'`, err);
-					this.notificationService.error(localize('chat.loadSessionFailed', "Failed to open chat session: {0}", toErrorMessage(err)));
+					this.notificationService.error(localize('chat.loadSessionFailed', 'Failed to open chat session: {0}', toErrorMessage(err)));
 					const localFallbackSelectionReason = getLocalFallbackSessionTypeSelectionReason(getChatSessionType(sessionResource), didAcquireSession);
 					const result = await this.showModel(token, undefined, true, false, inputBeforeLoad, localFallbackSelectionReason);
 					this.logService.trace(`[ChatViewPane] loadSession done total=${Date.now() - t0}ms uri=${sessionResource.toString()} error=true`);
@@ -2117,7 +2444,14 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		let heightReduction = 0;
 		let widthReduction = 0;
 
-		if (!this.sessionsContainer || !this.sessionsControlContainer || !this.sessionsControl || !this.viewPaneContainer || !this.sessionsTitleContainer || !this.sessionsTitle) {
+		if (
+			!this.sessionsContainer ||
+			!this.sessionsControlContainer ||
+			!this.sessionsControl ||
+			!this.viewPaneContainer ||
+			!this.sessionsTitleContainer ||
+			!this.sessionsTitle
+		) {
 			return { heightReduction, widthReduction };
 		}
 
@@ -2131,7 +2465,8 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 				break;
 			// Update orientation based on available width
 			default:
-				newSessionsViewerOrientation = width >= ChatViewPane.SESSIONS_SIDEBAR_VIEW_MIN_WIDTH ? AgentSessionsViewerOrientation.SideBySide : AgentSessionsViewerOrientation.Stacked;
+				newSessionsViewerOrientation =
+					width >= ChatViewPane.SESSIONS_SIDEBAR_VIEW_MIN_WIDTH ? AgentSessionsViewerOrientation.SideBySide : AgentSessionsViewerOrientation.Stacked;
 		}
 
 		this.sessionsViewerOrientation = newSessionsViewerOrientation;
@@ -2197,7 +2532,10 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 				availableSessionsHeight = Math.min(
 					availableSessionsHeight,
 					sessionsContentHeight,
-					Math.max(ChatViewPane.MIN_SESSIONS_HEIGHT_WITH_WELCOME_CONTENT, availableSessionsHeight - welcomeContentHeight - ChatViewPane.WELCOME_CONTENT_PADDING)
+					Math.max(
+						ChatViewPane.MIN_SESSIONS_HEIGHT_WITH_WELCOME_CONTENT,
+						availableSessionsHeight - welcomeContentHeight - ChatViewPane.WELCOME_CONTENT_PADDING
+					)
 				);
 			}
 		} else {
@@ -2233,10 +2571,10 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 
 	private computeEffectiveSideBySideSessionsSidebarWidth(width: number, sessionsViewerSidebarWidth = this.sessionsViewerSidebarWidth): number {
 		return Math.max(
-			ChatViewPane.SESSIONS_SIDEBAR_MIN_WIDTH,			// never smaller than min width for side by side sessions
+			ChatViewPane.SESSIONS_SIDEBAR_MIN_WIDTH, // never smaller than min width for side by side sessions
 			Math.min(
 				sessionsViewerSidebarWidth,
-				width - ChatViewPane.CHAT_WIDGET_DEFAULT_WIDTH	// never so wide that chat widget is smaller than default width
+				width - ChatViewPane.CHAT_WIDGET_DEFAULT_WIDTH // never so wide that chat widget is smaller than default width
 			)
 		);
 	}
@@ -2246,56 +2584,65 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	}
 
 	private createSessionsViewerSash(container: HTMLElement, height: number, width: number): void {
-		const disposables = this.sessionsViewerSashDisposables.value = new DisposableStore();
+		const disposables = (this.sessionsViewerSashDisposables.value = new DisposableStore());
 
-		const sash = this.sessionsViewerSash = disposables.add(new Sash(container, {
-			getVerticalSashLeft: () => {
-				const sessionsViewerSidebarWidth = this.computeEffectiveSideBySideSessionsSidebarWidth(this.lastDimensions?.width ?? width);
-				const { position } = this.getViewPositionAndLocation();
-				if (position === Position.RIGHT) {
-					return (this.lastDimensions?.width ?? width) - sessionsViewerSidebarWidth;
-				}
+		const sash = (this.sessionsViewerSash = disposables.add(
+			new Sash(
+				container,
+				{
+					getVerticalSashLeft: () => {
+						const sessionsViewerSidebarWidth = this.computeEffectiveSideBySideSessionsSidebarWidth(this.lastDimensions?.width ?? width);
+						const { position } = this.getViewPositionAndLocation();
+						if (position === Position.RIGHT) {
+							return (this.lastDimensions?.width ?? width) - sessionsViewerSidebarWidth;
+						}
 
-				return sessionsViewerSidebarWidth;
-			}
-		}, { orientation: Orientation.VERTICAL }));
+						return sessionsViewerSidebarWidth;
+					}
+				},
+				{ orientation: Orientation.VERTICAL }
+			)
+		));
 
 		let sashStartWidth: number | undefined;
-		disposables.add(sash.onDidStart(() => sashStartWidth = this.sessionsViewerSidebarWidth));
-		disposables.add(sash.onDidEnd(() => sashStartWidth = undefined));
+		disposables.add(sash.onDidStart(() => (sashStartWidth = this.sessionsViewerSidebarWidth)));
+		disposables.add(sash.onDidEnd(() => (sashStartWidth = undefined)));
 
-		disposables.add(sash.onDidChange(e => {
-			if (sashStartWidth === undefined || !this.lastDimensions) {
-				return;
-			}
+		disposables.add(
+			sash.onDidChange(e => {
+				if (sashStartWidth === undefined || !this.lastDimensions) {
+					return;
+				}
 
-			const { position } = this.getViewPositionAndLocation();
-			const delta = e.currentX - e.startX;
-			const newWidth = position === Position.RIGHT ? sashStartWidth - delta : sashStartWidth + delta;
+				const { position } = this.getViewPositionAndLocation();
+				const delta = e.currentX - e.startX;
+				const newWidth = position === Position.RIGHT ? sashStartWidth - delta : sashStartWidth + delta;
 
-			if (newWidth < ChatViewPane.SESSIONS_SIDEBAR_SNAP_THRESHOLD) {
-				this.updateConfiguredSessionsViewerOrientation('stacked'); // snap to stacked when sized small enough
-				return;
-			}
+				if (newWidth < ChatViewPane.SESSIONS_SIDEBAR_SNAP_THRESHOLD) {
+					this.updateConfiguredSessionsViewerOrientation('stacked'); // snap to stacked when sized small enough
+					return;
+				}
 
-			this.sessionsViewerSidebarWidth = this.computeEffectiveSideBySideSessionsSidebarWidth(this.lastDimensions.width, newWidth);
-			this.viewState.sessionsSidebarWidth = this.sessionsViewerSidebarWidth;
+				this.sessionsViewerSidebarWidth = this.computeEffectiveSideBySideSessionsSidebarWidth(this.lastDimensions.width, newWidth);
+				this.viewState.sessionsSidebarWidth = this.sessionsViewerSidebarWidth;
 
-			this.layoutBody(this.lastDimensions.height, this.lastDimensions.width);
-		}));
+				this.layoutBody(this.lastDimensions.height, this.lastDimensions.width);
+			})
+		);
 
-		disposables.add(sash.onDidReset(() => {
-			this.sessionsViewerSidebarWidth = ChatViewPane.SESSIONS_SIDEBAR_DEFAULT_WIDTH;
-			this.viewState.sessionsSidebarWidth = this.sessionsViewerSidebarWidth;
+		disposables.add(
+			sash.onDidReset(() => {
+				this.sessionsViewerSidebarWidth = ChatViewPane.SESSIONS_SIDEBAR_DEFAULT_WIDTH;
+				this.viewState.sessionsSidebarWidth = this.sessionsViewerSidebarWidth;
 
-			this.relayout();
-		}));
+				this.relayout();
+			})
+		);
 	}
 
 	//#endregion
 
 	override saveState(): void {
-
 		// Don't do saveState when no widget, or no viewModel in which case
 		// the state has not yet been restored - in that case the default
 		// state would overwrite the real state
@@ -2322,9 +2669,11 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 		const noPersistedSessions = !this.chatService.hasSessions();
 		const hasCoreAgent = this.chatAgentService.getAgents().some(agent => agent.isCore && agent.locations.includes(ChatAgentLocation.Chat));
 		const hasDefaultAgent = this.chatAgentService.getDefaultAgent(ChatAgentLocation.Chat) !== undefined; // only false when Hide AI Features has run and unregistered the setup agents
-		const shouldShow = !hasCoreAgent && (!hasDefaultAgent || !this._widget?.viewModel && noPersistedSessions);
+		const shouldShow = !hasCoreAgent && (!hasDefaultAgent || (!this._widget?.viewModel && noPersistedSessions));
 
-		this.logService.trace(`ChatViewPane#shouldShowWelcome() = ${shouldShow}: hasCoreAgent=${hasCoreAgent} hasDefaultAgent=${hasDefaultAgent} || noViewModel=${!this._widget?.viewModel} && noPersistedSessions=${noPersistedSessions}`);
+		this.logService.trace(
+			`ChatViewPane#shouldShowWelcome() = ${shouldShow}: hasCoreAgent=${hasCoreAgent} hasDefaultAgent=${hasDefaultAgent} || noViewModel=${!this._widget?.viewModel} && noPersistedSessions=${noPersistedSessions}`
+		);
 
 		return !!shouldShow;
 	}
@@ -2334,11 +2683,12 @@ export class ChatViewPane extends ViewPane implements IViewWelcomeDelegate {
 	}
 
 	override getActionsContext(): IChatViewTitleActionContext | undefined {
-		return this._widget?.viewModel ? {
-			sessionResource: this._widget.viewModel.sessionResource,
-			inputUri: this._widget.inputPart.inputUri,
-			$mid: MarshalledId.ChatViewContext
-		} : undefined;
+		return this._widget?.viewModel
+			? {
+					sessionResource: this._widget.viewModel.sessionResource,
+					inputUri: this._widget.inputPart.inputUri,
+					$mid: MarshalledId.ChatViewContext
+				}
+			: undefined;
 	}
-
 }

@@ -19,13 +19,9 @@ import { IChatAttachmentWidgetRegistry } from './chatAttachmentWidgetRegistry.js
  * first-class `chatReference` attachment `kind`.
  */
 export class ChatReferenceAttachmentWidgetContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatReferenceAttachmentWidgetFactory';
 
-	constructor(
-		@IChatAttachmentWidgetRegistry registry: IChatAttachmentWidgetRegistry,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@IChatAttachmentWidgetRegistry registry: IChatAttachmentWidgetRegistry, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
 
 		// One shared label pool serves every chat-reference chip; each widget
@@ -33,14 +29,13 @@ export class ChatReferenceAttachmentWidgetContribution extends Disposable implem
 		// the lifetime of this contribution.
 		const labels = this._register(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 
-		this._register(registry.registerFactory(
-			'chatReference',
-			(attachment, options, container, sessionResource) => {
+		this._register(
+			registry.registerFactory('chatReference', (attachment, options, container, sessionResource) => {
 				if (!isChatReferenceVariableEntry(attachment)) {
 					throw new Error('Expected a chatReference attachment');
 				}
 				return instantiationService.createInstance(ChatReferenceAttachmentWidget, attachment, sessionResource, undefined, options, container, labels);
-			},
-		));
+			})
+		);
 	}
 }

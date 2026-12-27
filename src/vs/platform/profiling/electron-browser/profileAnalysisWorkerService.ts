@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
 import { WebWorkerDescriptor } from '../../webWorker/browser/webWorkerDescriptor.js';
 import { URI } from '../../../base/common/uri.js';
 import { Proxied } from '../../../base/common/worker/webWorker.js';
@@ -20,7 +19,7 @@ import { FileAccess } from '../../../base/common/network.js';
 export const enum ProfilingOutput {
 	Failure,
 	Irrelevant,
-	Interesting,
+	Interesting
 }
 
 export interface IScriptUrlClassifier {
@@ -31,25 +30,27 @@ export const IProfileAnalysisWorkerService = createDecorator<IProfileAnalysisWor
 
 export interface IProfileAnalysisWorkerService {
 	readonly _serviceBrand: undefined;
-	analyseBottomUp(profile: IV8Profile, callFrameClassifier: IScriptUrlClassifier, perfBaseline: number, sendAsErrorTelemtry: boolean): Promise<ProfilingOutput>;
+	analyseBottomUp(
+		profile: IV8Profile,
+		callFrameClassifier: IScriptUrlClassifier,
+		perfBaseline: number,
+		sendAsErrorTelemtry: boolean
+	): Promise<ProfilingOutput>;
 	analyseByLocation(profile: IV8Profile, locations: [location: URI, id: string][]): Promise<[category: string, aggregated: number][]>;
 }
-
 
 // ---- impl
 
 class ProfileAnalysisWorkerService implements IProfileAnalysisWorkerService {
-
 	declare _serviceBrand: undefined;
 
 	constructor(
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@ILogService private readonly _logService: ILogService,
-		@IWebWorkerService private readonly _webWorkerService: IWebWorkerService,
-	) { }
+		@IWebWorkerService private readonly _webWorkerService: IWebWorkerService
+	) {}
 
 	private async _withWorker<R>(callback: (worker: Proxied<IProfileAnalysisWorker>) => Promise<R>): Promise<R> {
-
 		const worker = this._webWorkerService.createWorkerClient<IProfileAnalysisWorker>(
 			new WebWorkerDescriptor({
 				esmModuleLocation: FileAccess.asBrowserUri('vs/platform/profiling/electron-browser/profileAnalysisWorkerMain.js'),
@@ -65,16 +66,26 @@ class ProfileAnalysisWorkerService implements IProfileAnalysisWorkerService {
 		}
 	}
 
-	async analyseBottomUp(profile: IV8Profile, callFrameClassifier: IScriptUrlClassifier, perfBaseline: number, sendAsErrorTelemtry: boolean): Promise<ProfilingOutput> {
+	async analyseBottomUp(
+		profile: IV8Profile,
+		callFrameClassifier: IScriptUrlClassifier,
+		perfBaseline: number,
+		sendAsErrorTelemtry: boolean
+	): Promise<ProfilingOutput> {
 		return this._withWorker(async worker => {
 			const result = await worker.$analyseBottomUp(profile);
 			if (result.kind === ProfilingOutput.Interesting) {
 				for (const sample of result.samples) {
-					reportSample({
-						sample,
-						perfBaseline,
-						source: callFrameClassifier(sample.url)
-					}, this._telemetryService, this._logService, sendAsErrorTelemtry);
+					reportSample(
+						{
+							sample,
+							perfBaseline,
+							source: callFrameClassifier(sample.url)
+						},
+						this._telemetryService,
+						this._logService,
+						sendAsErrorTelemtry
+					);
 				}
 			}
 			return result.kind;

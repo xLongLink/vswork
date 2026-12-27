@@ -29,7 +29,7 @@ suite('PolicyExport Integration Tests', () => {
 		await execFile('node', [exportScript, '--check', '--skip-transpile'], {
 			cwd: rootPath,
 			env: { ...process.env, DISTRO_PRODUCT_JSON: fixturePath, VSCODE_SKIP_PRELAUNCH: '1' },
-			maxBuffer: 10 * 1024 * 1024,
+			maxBuffer: 10 * 1024 * 1024
 		});
 	});
 });

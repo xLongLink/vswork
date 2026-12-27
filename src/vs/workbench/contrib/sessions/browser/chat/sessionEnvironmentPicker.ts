@@ -16,7 +16,11 @@ import { ActionListItemKind, IActionListItem, IActionListOptions } from '../../.
 import { IActionWidgetService } from '../../../../../platform/actionWidget/browser/actionWidget.js';
 import { IMenuService, MenuItemAction } from '../../../../../platform/actions/common/actions.js';
 import { IExtensionRemoteAgentHostsService, toExtensionRemoteAgentHostEntry } from '../../../../../platform/agentHost/common/extensionRemoteAgentHosts.js';
-import { RemoteAgentHostConnectionStatus, RemoteAgentHostEntryType, type RemoteAgentHostConnection } from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
+import {
+	RemoteAgentHostConnectionStatus,
+	RemoteAgentHostEntryType,
+	type RemoteAgentHostConnection
+} from '../../../../../platform/agentHost/common/remoteAgentHostService.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { ContextKeyExpression, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '../../../../../platform/contextview/browser/contextView.js';
@@ -25,7 +29,12 @@ import { IHoverDelegate } from '../../../../../base/browser/ui/hover/hoverDelega
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { Menus } from '../menus.js';
-import { getAgentHostConnectionStatusLabel, isAgentHostEnvironmentAvailable, isAgentHostProvider, isRemoteSessionCreationEnvironment } from '../../common/agentHostSessionsProvider.js';
+import {
+	getAgentHostConnectionStatusLabel,
+	isAgentHostEnvironmentAvailable,
+	isAgentHostProvider,
+	isRemoteSessionCreationEnvironment
+} from '../../common/agentHostSessionsProvider.js';
 import { SessionWorkspacePickerGroupContext } from '../../common/contextkeys.js';
 import { ISessionWorkspace, SESSION_WORKSPACE_GROUP_REMOTE } from '../../../../services/sessions/common/session.js';
 import { ISessionsProvider } from '../../common/sessionsProvider.js';
@@ -48,16 +57,31 @@ export interface ISessionCreationEnvironment {
 
 export function getSessionCreationEnvironments(providers: readonly ISessionsProvider[]): ISessionCreationEnvironment[] {
 	// Container-backed providers are offered as the Dev Container option of their source environment, not as separate environments.
-	const visible = providers.filter(provider => provider.supportsWorkspaceSelection !== false
-		&& (!isAgentHostProvider(provider) || provider.isVisibleInEnvironmentPicker?.get() !== false && !provider.devContainerSourceWorkspace));
+	const visible = providers.filter(
+		provider =>
+			provider.supportsWorkspaceSelection !== false &&
+			(!isAgentHostProvider(provider) || (provider.isVisibleInEnvironmentPicker?.get() !== false && !provider.devContainerSourceWorkspace))
+	);
 	const local = visible.filter(provider => provider.environment.id === 'local');
 	const cloud = visible.filter(provider => provider.environment.id === 'cloud' && !isAgentHostProvider(provider) && provider.sessionTypes.length > 0);
 	const environments: ISessionCreationEnvironment[] = [];
 	if (local.length) {
-		environments.push({ id: 'local', kind: 'local', label: localize('environmentPicker.local', "This Computer"), icon: Codicon.deviceDesktop, providerIds: local.map(provider => provider.id) });
+		environments.push({
+			id: 'local',
+			kind: 'local',
+			label: localize('environmentPicker.local', 'This Computer'),
+			icon: Codicon.deviceDesktop,
+			providerIds: local.map(provider => provider.id)
+		});
 	}
 	if (cloud.length) {
-		environments.push({ id: 'cloud', kind: 'cloud', label: localize('environmentPicker.cloud', "Cloud"), icon: Codicon.cloud, providerIds: cloud.map(provider => provider.id) });
+		environments.push({
+			id: 'cloud',
+			kind: 'cloud',
+			label: localize('environmentPicker.cloud', 'Cloud'),
+			icon: Codicon.cloud,
+			providerIds: cloud.map(provider => provider.id)
+		});
 	}
 	const remotes: ISessionCreationEnvironment[] = [];
 	for (const provider of visible) {
@@ -72,7 +96,7 @@ export function getSessionCreationEnvironments(providers: readonly ISessionsProv
 
 /** Labels the environment that runs the selected folder in the Dev Container that the folder configures, unlike standalone Dev Containers. */
 export function getFolderDevContainerEnvironmentLabel(): string {
-	return localize('environmentPicker.container', "Dev Container for Folder");
+	return localize('environmentPicker.container', 'Dev Container for Folder');
 }
 
 /** Describes a remote independently of picker visibility so an existing draft can retain its destination. */
@@ -84,20 +108,33 @@ export function getRemoteSessionCreationEnvironment(provider: ISessionsProvider,
 		id: containerRequested ? `container:${provider.id}` : provider.id,
 		kind: containerRequested ? 'container' : 'remote',
 		label: containerRequested ? getFolderDevContainerEnvironmentLabel() : provider.label,
-		icon: containerRequested ? Codicon.remote : provider.icon, providerIds: [provider.id],
-		description: getAgentHostConnectionStatusLabel(provider.connectionStatus.get()),
+		icon: containerRequested ? Codicon.remote : provider.icon,
+		providerIds: [provider.id],
+		description: getAgentHostConnectionStatusLabel(provider.connectionStatus.get())
 	};
 }
 
-export function getEnvironmentWorkspaceProvider(environment: ISessionCreationEnvironment, providers: readonly ISessionsProvider[], folderUri: URI, resolveMetadata = true): ISessionsProvider | undefined {
+export function getEnvironmentWorkspaceProvider(
+	environment: ISessionCreationEnvironment,
+	providers: readonly ISessionsProvider[],
+	folderUri: URI,
+	resolveMetadata = true
+): ISessionsProvider | undefined {
 	return resolveEnvironmentWorkspace(environment, providers, folderUri, resolveMetadata)?.provider;
 }
 
-export function resolveEnvironmentWorkspace(environment: ISessionCreationEnvironment, providers: readonly ISessionsProvider[], folderUri: URI, resolveMetadata = true): { readonly provider: ISessionsProvider; readonly workspace: ISessionWorkspace } | undefined {
+export function resolveEnvironmentWorkspace(
+	environment: ISessionCreationEnvironment,
+	providers: readonly ISessionsProvider[],
+	folderUri: URI,
+	resolveMetadata = true
+): { readonly provider: ISessionsProvider; readonly workspace: ISessionWorkspace } | undefined {
 	for (const provider of providers) {
-		if (!environment.providerIds.includes(provider.id)
-			|| provider.supportsWorkspaceSelection === false
-			|| isAgentHostProvider(provider) && !isAgentHostEnvironmentAvailable(provider)) {
+		if (
+			!environment.providerIds.includes(provider.id) ||
+			provider.supportsWorkspaceSelection === false ||
+			(isAgentHostProvider(provider) && !isAgentHostEnvironmentAvailable(provider))
+		) {
 			continue;
 		}
 		const workspace = resolveMetadata ? provider.resolveWorkspace(folderUri) : provider.resolveWorkspace(folderUri, { resolveMetadata: false });
@@ -108,14 +145,23 @@ export function resolveEnvironmentWorkspace(environment: ISessionCreationEnviron
 	return undefined;
 }
 
-export function getDefaultSessionCreationEnvironment(environments: readonly ISessionCreationEnvironment[], folderUri: URI | undefined, providerId: string | undefined, containerRequested = false, selectedProvider?: ISessionsProvider, preserveProvider = false): ISessionCreationEnvironment | undefined {
+export function getDefaultSessionCreationEnvironment(
+	environments: readonly ISessionCreationEnvironment[],
+	folderUri: URI | undefined,
+	providerId: string | undefined,
+	containerRequested = false,
+	selectedProvider?: ISessionsProvider,
+	preserveProvider = false
+): ISessionCreationEnvironment | undefined {
 	const local = environments.find(environment => environment.kind === 'local');
 	if (folderUri?.scheme === Schemas.file && !containerRequested && local && !preserveProvider) {
 		return local;
 	}
-	return environments.find(environment => (environment.kind === 'container') === containerRequested && environment.providerIds.includes(providerId ?? ''))
-		?? (selectedProvider && selectedProvider.id === providerId ? getRemoteSessionCreationEnvironment(selectedProvider, containerRequested) : undefined)
-		?? local;
+	return (
+		environments.find(environment => (environment.kind === 'container') === containerRequested && environment.providerIds.includes(providerId ?? '')) ??
+		(selectedProvider && selectedProvider.id === providerId ? getRemoteSessionCreationEnvironment(selectedProvider, containerRequested) : undefined) ??
+		local
+	);
 }
 
 /**
@@ -124,9 +170,15 @@ export function getDefaultSessionCreationEnvironment(environments: readonly ISes
  * example because their host was unregistered, the pick no longer applies; it applies again if a
  * provider of it returns, as when one is recreated.
  */
-export function getPickedSessionCreationEnvironment(picked: ISessionCreationEnvironment, environments: readonly ISessionCreationEnvironment[], providers: readonly ISessionsProvider[]): ISessionCreationEnvironment | undefined {
-	return environments.find(environment => environment.id === picked.id)
-		?? (providers.some(provider => picked.providerIds.includes(provider.id)) ? picked : undefined);
+export function getPickedSessionCreationEnvironment(
+	picked: ISessionCreationEnvironment,
+	environments: readonly ISessionCreationEnvironment[],
+	providers: readonly ISessionsProvider[]
+): ISessionCreationEnvironment | undefined {
+	return (
+		environments.find(environment => environment.id === picked.id) ??
+		(providers.some(provider => picked.providerIds.includes(provider.id)) ? picked : undefined)
+	);
 }
 
 interface IEnvironmentPickerItem {
@@ -137,7 +189,7 @@ interface IEnvironmentPickerItem {
 export const ENVIRONMENT_PICKER_LIST_OPTIONS = {
 	className: 'sessions-new-chat-picker-list',
 	minWidth: 240,
-	hideDefaultKeybindingTooltip: true,
+	hideDefaultKeybindingTooltip: true
 } as const satisfies IActionListOptions;
 
 export interface IEnvironmentPickerRenderOptions {
@@ -166,7 +218,7 @@ export class SessionEnvironmentPicker extends Disposable {
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
-		@IExtensionRemoteAgentHostsService private readonly extensionRemoteAgentHostsService: IExtensionRemoteAgentHostsService,
+		@IExtensionRemoteAgentHostsService private readonly extensionRemoteAgentHostsService: IExtensionRemoteAgentHostsService
 	) {
 		super();
 	}
@@ -181,9 +233,15 @@ export class SessionEnvironmentPicker extends Disposable {
 		});
 		const slot = dom.append(container, dom.$('.sessions-chat-picker-slot.sessions-workspace-category-picker-slot'));
 		container.prepend(slot);
-		const { trigger, action } = createSessionPickerToolbar(store, slot, this.instantiationService,
-			options?.focusCommand?.id ?? 'sessions.environmentPicker', localize('environmentPicker.chooseEnvironment', "Choose Environment"),
-			() => this.showPicker(), options?.hoverDelegate);
+		const { trigger, action } = createSessionPickerToolbar(
+			store,
+			slot,
+			this.instantiationService,
+			options?.focusCommand?.id ?? 'sessions.environmentPicker',
+			localize('environmentPicker.chooseEnvironment', 'Choose Environment'),
+			() => this.showPicker(),
+			options?.hoverDelegate
+		);
 		this._trigger = trigger;
 		trigger.role = 'button';
 		trigger.tabIndex = 0;
@@ -200,43 +258,54 @@ export class SessionEnvironmentPicker extends Disposable {
 				}
 			}
 		});
-		store.add(autorun(reader => {
-			const environment = this.selected.read(reader);
-			const status = environment && this._readUnconnectedHostStatus(environment, reader);
-			dom.clearNode(trigger);
-			const icon = !status ? environment?.icon ?? Codicon.deviceDesktop
-				: RemoteAgentHostConnectionStatus.isConnecting(status) || RemoteAgentHostConnectionStatus.isReconnecting(status) ? ThemeIcon.modify(Codicon.loading, 'spin')
-					: Codicon.debugDisconnect;
-			dom.append(trigger, renderIcon(icon));
-			const label = dom.append(trigger, dom.$('span.sessions-chat-dropdown-label'));
-			label.textContent = environment?.label ?? localize('environmentPicker.choose', "Environment");
-			const accessibleLabel = status
-				? localize('environmentPicker.triggerWithStatus', "Environment where the agent runs: {0} ({1})", label.textContent, getAgentHostConnectionStatusLabel(status))
-				: localize('environmentPicker.trigger', "Environment where the agent runs: {0}", label.textContent);
-			trigger.setAttribute('aria-label', accessibleLabel);
-			if (options?.focusCommand) {
-				registerPickerKeybindingPresentation(
-					reader.store,
-					trigger,
-					accessibleLabel,
-					options.focusCommand.id,
-					options.focusCommand.when,
-					options.focusCommand.enabled,
-					this.commandService,
-					this.contextMenuService,
-					action,
-					this.keybindingService,
-				);
-			} else {
-				action.tooltip = accessibleLabel;
-			}
-		}));
-		store.add(dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, event => {
-			if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
-				dom.EventHelper.stop(event, true);
-				this.showPicker();
-			}
-		}));
+		store.add(
+			autorun(reader => {
+				const environment = this.selected.read(reader);
+				const status = environment && this._readUnconnectedHostStatus(environment, reader);
+				dom.clearNode(trigger);
+				const icon = !status
+					? (environment?.icon ?? Codicon.deviceDesktop)
+					: RemoteAgentHostConnectionStatus.isConnecting(status) || RemoteAgentHostConnectionStatus.isReconnecting(status)
+						? ThemeIcon.modify(Codicon.loading, 'spin')
+						: Codicon.debugDisconnect;
+				dom.append(trigger, renderIcon(icon));
+				const label = dom.append(trigger, dom.$('span.sessions-chat-dropdown-label'));
+				label.textContent = environment?.label ?? localize('environmentPicker.choose', 'Environment');
+				const accessibleLabel = status
+					? localize(
+							'environmentPicker.triggerWithStatus',
+							'Environment where the agent runs: {0} ({1})',
+							label.textContent,
+							getAgentHostConnectionStatusLabel(status)
+						)
+					: localize('environmentPicker.trigger', 'Environment where the agent runs: {0}', label.textContent);
+				trigger.setAttribute('aria-label', accessibleLabel);
+				if (options?.focusCommand) {
+					registerPickerKeybindingPresentation(
+						reader.store,
+						trigger,
+						accessibleLabel,
+						options.focusCommand.id,
+						options.focusCommand.when,
+						options.focusCommand.enabled,
+						this.commandService,
+						this.contextMenuService,
+						action,
+						this.keybindingService
+					);
+				} else {
+					action.tooltip = accessibleLabel;
+				}
+			})
+		);
+		store.add(
+			dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, event => {
+				if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') {
+					dom.EventHelper.stop(event, true);
+					this.showPicker();
+				}
+			})
+		);
 		return { element: slot, dispose: () => store.dispose() };
 	}
 
@@ -263,7 +332,7 @@ export class SessionEnvironmentPicker extends Disposable {
 			ariaDescription: this.getEnvironmentHover(environment, text => text),
 			submenuActions: this.getActions(environment),
 			group: { title: '', icon: environment.icon },
-			item: { run: () => this.select(environment), checked: environment.id === this.selected.get()?.id },
+			item: { run: () => this.select(environment), checked: environment.id === this.selected.get()?.id }
 		}));
 		const context = this.contextKeyService.createOverlay([[SessionWorkspacePickerGroupContext.key, SESSION_WORKSPACE_GROUP_REMOTE]]);
 		const actions = this.menuService.getMenuActions(Menus.SessionWorkspaceManage, context, { renderShortTitle: true }).flatMap(([, actions]) => actions);
@@ -279,50 +348,76 @@ export class SessionEnvironmentPicker extends Disposable {
 						hover: tooltip ? { content: escapeMarkdownSyntaxTokens(tooltip) } : undefined,
 						ariaDescription: tooltip || undefined,
 						group: { title: '', icon: ThemeIcon.isThemeIcon(action.item.icon) ? action.item.icon : undefined },
-						item: { run: async () => { await action.run(); } },
+						item: {
+							run: async () => {
+								await action.run();
+							}
+						}
 					});
 				}
 			}
 		}
 		trigger.setAttribute('aria-expanded', 'true');
-		this.actionWidgetService.show('sessionEnvironmentPicker', false, items, {
-			onSelect: async item => {
-				this.actionWidgetService.hide();
-				await item.run();
-			},
-			onHide: () => {
-				trigger.setAttribute('aria-expanded', 'false');
-				if (trigger.isConnected) {
-					trigger.focus();
+		this.actionWidgetService.show(
+			'sessionEnvironmentPicker',
+			false,
+			items,
+			{
+				onSelect: async item => {
+					this.actionWidgetService.hide();
+					await item.run();
+				},
+				onHide: () => {
+					trigger.setAttribute('aria-expanded', 'false');
+					if (trigger.isConnected) {
+						trigger.focus();
+					}
 				}
 			},
-		}, trigger, undefined, [], {
-			getAriaLabel: item => [item.description, item.detail, item.ariaDescription].reduce<string>((label, part) => typeof part === 'string' && part
-				? localize('environmentPicker.item', "{0}, {1}", label, part) : label, item.label ?? ''),
-			getWidgetAriaLabel: () => localize('environmentPicker.title', "Environment"),
-		}, ENVIRONMENT_PICKER_LIST_OPTIONS);
+			trigger,
+			undefined,
+			[],
+			{
+				getAriaLabel: item =>
+					[item.description, item.detail, item.ariaDescription].reduce<string>(
+						(label, part) => (typeof part === 'string' && part ? localize('environmentPicker.item', '{0}, {1}', label, part) : label),
+						item.label ?? ''
+					),
+				getWidgetAriaLabel: () => localize('environmentPicker.title', 'Environment')
+			},
+			ENVIRONMENT_PICKER_LIST_OPTIONS
+		);
 	}
 
 	/** @param escape Escapes host-supplied text, such as names, for where the hover is rendered. */
 	private getEnvironmentHover(environment: ISessionCreationEnvironment, escape: (text: string) => string): string {
 		switch (environment.kind) {
 			case 'local':
-				return localize('environmentPicker.localHover', "Run this session directly on this computer");
+				return localize('environmentPicker.localHover', 'Run this session directly on this computer');
 			case 'cloud':
-				return localize('environmentPicker.cloudHover', "Run this session in the cloud on GitHub");
+				return localize('environmentPicker.cloudHover', 'Run this session in the cloud on GitHub');
 			case 'container':
-				return localize('environmentPicker.containerHover', "Run this session in a dev container for the selected folder");
+				return localize('environmentPicker.containerHover', 'Run this session in a dev container for the selected folder');
 			case 'remote': {
 				const label = escape(environment.label);
 				const connection = this.getConnection(environment);
 				if (connection === 'devContainer') {
-					return localize('environmentPicker.devContainerHover', "Run this session in a dev container on {0}", escape(this.getDevContainerHostLabel(environment) ?? ''));
+					return localize(
+						'environmentPicker.devContainerHover',
+						'Run this session in a dev container on {0}',
+						escape(this.getDevContainerHostLabel(environment) ?? '')
+					);
 				}
 				switch (connection?.type) {
 					case RemoteAgentHostEntryType.Extension:
-						return localize('environmentPicker.extensionHover', "Run this session on {0}, registered by the {1} extension", label, escape(connection.extensionDisplayName));
+						return localize(
+							'environmentPicker.extensionHover',
+							'Run this session on {0}, registered by the {1} extension',
+							label,
+							escape(connection.extensionDisplayName)
+						);
 					default:
-						return localize('environmentPicker.remoteHover', "Run this session on {0}", label);
+						return localize('environmentPicker.remoteHover', 'Run this session on {0}', label);
 				}
 			}
 		}
@@ -332,7 +427,7 @@ export class SessionEnvironmentPicker extends Disposable {
 		const provider = environment.kind === 'remote' && this.sessionsProvidersService.getProvider(environment.providerIds[0]);
 		const host = provider && isAgentHostProvider(provider) ? provider.devContainerEnvironmentHost : undefined;
 		if (host === LocalDevContainerEnvironmentHost) {
-			return localize('environmentPicker.devContainerThisComputer', "this computer");
+			return localize('environmentPicker.devContainerThisComputer', 'this computer');
 		}
 		return host;
 	}

@@ -13,7 +13,6 @@ import { instantiateTextModel } from '../../../../test/common/testTextModel.js';
 import { SelectionAnchorController } from '../../browser/anchorSelect.js';
 
 suite('SelectionAnchorController', () => {
-
 	let disposables: DisposableStore;
 
 	setup(() => {
@@ -39,12 +38,12 @@ suite('SelectionAnchorController', () => {
 
 		const reveals: { range: string | undefined; verticalType: VerticalRevealType }[] = [];
 		const viewModel = editor.getViewModel()!;
-		const eventHandler = new class extends ViewEventHandler {
+		const eventHandler = new (class extends ViewEventHandler {
 			override onRevealRangeRequest(e: ViewRevealRangeRequestEvent): boolean {
 				reveals.push({ range: e.range?.toString(), verticalType: e.verticalType });
 				return false;
 			}
-		};
+		})();
 		viewModel.addViewEventHandler(eventHandler);
 
 		controller.goToSelectionAnchor();
@@ -52,9 +51,12 @@ suite('SelectionAnchorController', () => {
 		viewModel.removeViewEventHandler(eventHandler);
 		eventHandler.dispose();
 
-		assert.deepStrictEqual({ position: editor.getPosition()?.toString(), reveals }, {
-			position: '(1,1)',
-			reveals: [{ range: '[1,1 -> 1,1]', verticalType: VerticalRevealType.CenterIfOutsideViewport }]
-		});
+		assert.deepStrictEqual(
+			{ position: editor.getPosition()?.toString(), reveals },
+			{
+				position: '(1,1)',
+				reveals: [{ range: '[1,1 -> 1,1]', verticalType: VerticalRevealType.CenterIfOutsideViewport }]
+			}
+		);
 	});
 });

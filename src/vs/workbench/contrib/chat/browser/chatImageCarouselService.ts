@@ -18,7 +18,13 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import type { IImageCarouselMarkUp } from '../../imageCarousel/browser/imageCarouselTypes.js';
 import { OPEN_IMAGE_CAROUSEL_COMMAND_ID } from '../../imageCarousel/browser/imageCarouselCommand.js';
 import type { IChatRequestVariableEntry } from '../common/attachments/chatVariableEntries.js';
-import { extractImagesFromChatRequest, extractImagesFromChatResponse, extractImagesFromChatVariables, getChatImageResourceComparisonKey, IChatExtractedImage } from '../common/chatImageExtraction.js';
+import {
+	extractImagesFromChatRequest,
+	extractImagesFromChatResponse,
+	extractImagesFromChatVariables,
+	getChatImageResourceComparisonKey,
+	IChatExtractedImage
+} from '../common/chatImageExtraction.js';
 import { IChatSessionsService } from '../common/chatSessionsService.js';
 import { IChatRequestViewModel, IChatResponseViewModel, isRequestVM, isResponseVM } from '../common/model/chatViewModel.js';
 import { IChatWidgetService } from './chat.js';
@@ -100,7 +106,7 @@ export async function collectCarouselSections(
 	items: (IChatRequestViewModel | IChatResponseViewModel)[],
 	readFile: (uri: URI) => Promise<Uint8Array>,
 	currentInput?: IChatImageCarouselOptions['currentInput'],
-	resolveImageUri?: (sessionResource: URI, href: string) => string,
+	resolveImageUri?: (sessionResource: URI, href: string) => string
 ): Promise<ICarouselSection[]> {
 	const sections: ICarouselSection[] = [];
 
@@ -117,7 +123,11 @@ export async function collectCarouselSections(
 			continue;
 		}
 
-		const { title: extractedTitle, images: responseImages } = await extractImagesFromChatResponse(item, async uri => VSBuffer.wrap(await readFile(uri)), resolveImageUri);
+		const { title: extractedTitle, images: responseImages } = await extractImagesFromChatResponse(
+			item,
+			async uri => VSBuffer.wrap(await readFile(uri)),
+			resolveImageUri
+		);
 
 		// Also collect images from the corresponding user request
 		const request = requestMap.get(item.requestId);
@@ -134,9 +144,7 @@ export async function collectCarouselSections(
 	}
 
 	// Handle requests that have no response yet (e.g. pending requests with image attachments)
-	const respondedRequestIds = new Set(
-		items.filter(isResponseVM).map(r => r.requestId)
-	);
+	const respondedRequestIds = new Set(items.filter(isResponseVM).map(r => r.requestId));
 	for (const item of items) {
 		if (!isRequestVM(item) || respondedRequestIds.has(item.id)) {
 			continue;
@@ -155,7 +163,7 @@ export async function collectCarouselSections(
 		const inputImages = deduplicateConsecutiveImages(extractImagesFromChatVariables(currentInput.attachments));
 		if (inputImages.length > 0) {
 			sections.push({
-				title: currentInput.text.trim() || localize('chatImageCarousel.currentInput', "Current Input"),
+				title: currentInput.text.trim() || localize('chatImageCarousel.currentInput', 'Current Input'),
 				images: inputImages.map(image => toCarouselImage(image, true))
 			});
 		}
@@ -166,10 +174,12 @@ export async function collectCarouselSections(
 
 function toCarouselImage({ uri, name, mimeType, data, caption, carouselId }: IChatExtractedImage, isAttachment: boolean): ICarouselImage {
 	return {
-		id: carouselId ?? uri.toString(), name, mimeType,
+		id: carouselId ?? uri.toString(),
+		name,
+		mimeType,
 		...(data ? { data: data.buffer } : {}),
-		...(!data || isAttachment && uri.scheme !== Schemas.data ? { uri } : {}),
-		caption: toCaptionText(caption),
+		...(!data || (isAttachment && uri.scheme !== Schemas.data) ? { uri } : {}),
+		caption: toCaptionText(caption)
 	};
 }
 
@@ -203,16 +213,11 @@ function deduplicateConsecutiveImages(images: IChatExtractedImage[]): IChatExtra
  * Finds the global index of the clicked image across all carousel sections.
  * Tries URI string match, then parsed URI equality, then data buffer equality.
  */
-export function findClickedImageIndex(
-	sections: ICarouselSection[],
-	resource: URI,
-	data?: Uint8Array,
-	preferredSectionIndex?: number,
-): number {
+export function findClickedImageIndex(sections: ICarouselSection[], resource: URI, data?: Uint8Array, preferredSectionIndex?: number): number {
 	if (preferredSectionIndex !== undefined && preferredSectionIndex >= 0 && preferredSectionIndex < sections.length) {
 		const preferredSection = sections[preferredSectionIndex];
 		const uriIndex = findImageInListByUri(preferredSection.images, resource);
-		const localIndex = uriIndex >= 0 ? uriIndex : (data ? findImageInListByData(preferredSection.images, data) : -1);
+		const localIndex = uriIndex >= 0 ? uriIndex : data ? findImageInListByData(preferredSection.images, data) : -1;
 		if (localIndex >= 0) {
 			return sections.slice(0, preferredSectionIndex).reduce((total, section) => total + section.images.length, 0) + localIndex;
 		}
@@ -244,10 +249,7 @@ export function findClickedImageIndex(
 	return -1;
 }
 
-function findImageInListByUri(
-	images: ICarouselImage[],
-	resource: URI,
-): number {
+function findImageInListByUri(images: ICarouselImage[], resource: URI): number {
 	// Try matching by URI string (for inline references and tool images with URIs)
 	const uriStr = resource.toString();
 	const byUri = images.findIndex(img => img.id === uriStr);
@@ -278,22 +280,16 @@ function findImageInListByData(images: ICarouselImage[], data: Uint8Array): numb
 /**
  * Builds the collection arguments for the carousel command.
  */
-export function buildCollectionArgs(
-	sections: ICarouselSection[],
-	clickedGlobalIndex: number,
-	sessionResource: URI,
-): ICarouselCollectionArgs {
+export function buildCollectionArgs(sections: ICarouselSection[], clickedGlobalIndex: number, sessionResource: URI): ICarouselCollectionArgs {
 	const collectionId = sessionResource.toString() + '_carousel';
-	const defaultTitle = localize('chatImageCarousel.allImages', "Conversation Images");
+	const defaultTitle = localize('chatImageCarousel.allImages', 'Conversation Images');
 	return {
 		collection: {
 			id: collectionId,
-			title: sections.length === 1
-				? (sections[0].title || defaultTitle)
-				: defaultTitle,
-			sections,
+			title: sections.length === 1 ? sections[0].title || defaultTitle : defaultTitle,
+			sections
 		},
-		startIndex: clickedGlobalIndex,
+		startIndex: clickedGlobalIndex
 	};
 }
 
@@ -314,7 +310,6 @@ export function buildSingleImageArgs(resource: URI, data: Uint8Array): ICarousel
 //#endregion
 
 export class ChatImageCarouselService implements IChatImageCarouselService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
@@ -322,20 +317,35 @@ export class ChatImageCarouselService implements IChatImageCarouselService {
 		@ICommandService private readonly commandService: ICommandService,
 		@IFileService private readonly fileService: IFileService,
 		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
-		@IChatAttachmentWidgetRegistry private readonly attachmentWidgetRegistry: IChatAttachmentWidgetRegistry,
-	) { }
+		@IChatAttachmentWidgetRegistry private readonly attachmentWidgetRegistry: IChatAttachmentWidgetRegistry
+	) {}
 
 	async openCarouselAtResource(resource: URI, data?: Uint8Array, options?: IChatImageCarouselOptions): Promise<void> {
-		const widget = options?.includeChatImages === false ? undefined : options?.sessionResource ? this.chatWidgetService.getWidgetBySessionResource(options.sessionResource) : options?.currentInput ? undefined : this.chatWidgetService.lastFocusedWidget;
-		const items = widget?.viewModel?.getItems().filter(
-			(item): item is IChatRequestViewModel | IChatResponseViewModel => isRequestVM(item) || isResponseVM(item)
-		) ?? [];
+		const widget =
+			options?.includeChatImages === false
+				? undefined
+				: options?.sessionResource
+					? this.chatWidgetService.getWidgetBySessionResource(options.sessionResource)
+					: options?.currentInput
+						? undefined
+						: this.chatWidgetService.lastFocusedWidget;
+		const items =
+			widget?.viewModel?.getItems().filter((item): item is IChatRequestViewModel | IChatResponseViewModel => isRequestVM(item) || isResponseVM(item)) ??
+			[];
 		const readFile = async (uri: URI) => (await this.fileService.readFile(uri)).value.buffer;
-		const sections = await collectCarouselSections(items, readFile, undefined, (sessionResource, href) => this.chatSessionsService.resolveChatResponseUri(sessionResource, href, 'image'));
-		const currentInput = options?.includeChatImages === false ? undefined : options?.currentInput ?? (widget ? {
-			text: widget.getInput(),
-			attachments: widget.attachmentModel.attachments,
-		} : undefined);
+		const sections = await collectCarouselSections(items, readFile, undefined, (sessionResource, href) =>
+			this.chatSessionsService.resolveChatResponseUri(sessionResource, href, 'image')
+		);
+		const currentInput =
+			options?.includeChatImages === false
+				? undefined
+				: (options?.currentInput ??
+					(widget
+						? {
+								text: widget.getInput(),
+								attachments: widget.attachmentModel.attachments
+							}
+						: undefined));
 		let currentInputSections = await collectCarouselSections([], readFile, currentInput);
 		// The images of the widget's own input can be marked up, which keeps them attached with their changes.
 		const attachmentModel = currentInput && !options?.currentInput ? widget?.attachmentModel : undefined;
@@ -348,8 +358,13 @@ export class ChatImageCarouselService implements IChatImageCarouselService {
 		const additionalImages = options?.additionalImages?.filter(image => findClickedImageIndex(sections, image.uri) < 0) ?? [];
 		if (additionalImages.length > 0) {
 			sections.push({
-				title: localize('chatImageCarousel.artifacts', "Artifact Images"),
-				images: additionalImages.map(image => ({ id: image.uri.toString(), name: image.name ?? basename(image.uri), mimeType: image.mimeType, uri: image.uri })),
+				title: localize('chatImageCarousel.artifacts', 'Artifact Images'),
+				images: additionalImages.map(image => ({
+					id: image.uri.toString(),
+					name: image.name ?? basename(image.uri),
+					mimeType: image.mimeType,
+					uri: image.uri
+				}))
 			});
 		}
 		const clickedById = options?.imageId === undefined ? -1 : sections.flatMap(section => section.images).findIndex(image => image.id === options.imageId);
@@ -375,7 +390,11 @@ export class ChatImageCarouselService implements IChatImageCarouselService {
 	}
 
 	/** Lets the user mark up the images of the input, which belong to the given attachments. */
-	private withMarkUp(sections: readonly ICarouselSection[], attachmentModel: ChatAttachmentModel, imageEditor: IChatImageAttachmentEditor): ICarouselSection[] {
+	private withMarkUp(
+		sections: readonly ICarouselSection[],
+		attachmentModel: ChatAttachmentModel,
+		imageEditor: IChatImageAttachmentEditor
+	): ICarouselSection[] {
 		const attachmentIds = new Map<string, string>();
 		for (const attachment of attachmentModel.attachments) {
 			const [image] = extractImagesFromChatVariables([attachment]);
@@ -387,9 +406,10 @@ export class ChatImageCarouselService implements IChatImageCarouselService {
 			...section,
 			images: section.images.map(image => {
 				const attachmentId = attachmentIds.get(image.id);
-				return attachmentId === undefined ? image : { ...image, markUp: (container: HTMLElement) => imageEditor.createMarkUp(container, attachmentModel, attachmentId) };
-			}),
+				return attachmentId === undefined
+					? image
+					: { ...image, markUp: (container: HTMLElement) => imageEditor.createMarkUp(container, attachmentModel, attachmentId) };
+			})
 		}));
 	}
-
 }

@@ -5,7 +5,15 @@
 
 import type { Message } from '../state/protocol/state.js';
 import { isCopilotMessageInternal, withCopilotMessageInternal } from './copilotd/copilotdMetadataReader.js';
-import { hasMessagePresentation, readMessagePresentation, readMessageReplacedTurn, withMessageHiddenFromTranscript, withMessageReplacedTurn, withMessageRequestHiddenFromTranscript as withVSCodeRequestHidden, withMessageSystemInitiatedLabel } from './vscode/agentMessageMeta.js';
+import {
+	hasMessagePresentation,
+	readMessagePresentation,
+	readMessageReplacedTurn,
+	withMessageHiddenFromTranscript,
+	withMessageReplacedTurn,
+	withMessageRequestHiddenFromTranscript as withVSCodeRequestHidden,
+	withMessageSystemInitiatedLabel
+} from './vscode/agentMessageMeta.js';
 
 export interface IAgentMessagePresentation {
 	readonly hiddenFromTranscript: boolean;
@@ -14,11 +22,13 @@ export interface IAgentMessagePresentation {
 }
 
 export function readAgentMessagePresentation(message: Message): IAgentMessagePresentation {
-	return hasMessagePresentation(message) ? readMessagePresentation(message) : {
-		hiddenFromTranscript: false,
-		requestHiddenFromTranscript: isCopilotMessageInternal(message),
-		systemInitiatedLabel: undefined,
-	};
+	return hasMessagePresentation(message)
+		? readMessagePresentation(message)
+		: {
+				hiddenFromTranscript: false,
+				requestHiddenFromTranscript: isCopilotMessageInternal(message),
+				systemInitiatedLabel: undefined
+			};
 }
 
 export function isMessageHiddenFromTranscript(message: Message): boolean {

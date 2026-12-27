@@ -19,7 +19,12 @@ import { IBreadcrumbsService } from '../../../../browser/parts/editor/breadcrumb
 import { DEFAULT_EDITOR_ASSOCIATION } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { EditorMatches, EditorMatchRuleSource, IEditorResolverService, RegisteredEditorPriority } from '../../../../services/editor/common/editorResolverService.js';
+import {
+	EditorMatches,
+	EditorMatchRuleSource,
+	IEditorResolverService,
+	RegisteredEditorPriority
+} from '../../../../services/editor/common/editorResolverService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { TestFileEditorInput, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { ISpotlightPayload } from '../../../onboarding/browser/spotlight/spotlightTypes.js';
@@ -36,44 +41,57 @@ suite('Markdown Editor promotion accessibility', () => {
 		let screenReader = true;
 		let active: EditorInput = store.add(new TestFileEditorInput(URI.file('/promotion.md'), DEFAULT_EDITOR_ASSOCIATION.id));
 		const configurationService = new TestConfigurationService({
-			'onboarding.developerMode': { 'markdownEditor.nudge.textEditor': true, 'markdownEditor.nudge.preview': true },
+			'onboarding.developerMode': { 'markdownEditor.nudge.textEditor': true, 'markdownEditor.nudge.preview': true }
 		});
 		const instantiation = workbenchInstantiationService({ configurationService: () => configurationService }, store);
 		const modelService = instantiation.get(IModelService);
 		store.add(modelService.createModel('# Test', { languageId: 'markdown', onDidChange: Event.None }, active.resource));
-		const group = upcastPartial<IEditorGroup>({ get activeEditor() { return active; }, id: 1 });
+		const group = upcastPartial<IEditorGroup>({
+			get activeEditor() {
+				return active;
+			},
+			id: 1
+		});
 		instantiation.stub(IEditorService, {
-			get activeEditor() { return active; },
+			get activeEditor() {
+				return active;
+			},
 			onDidActiveEditorChange: activation.event,
-			onDidVisibleEditorsChange: Event.None,
+			onDidVisibleEditorsChange: Event.None
 		});
 		instantiation.stub(IEditorGroupsService, { activeGroup: group, groups: [group], onDidChangeActiveGroup: Event.None });
 		instantiation.stub(IAccessibilityService, {
 			isScreenReaderOptimized: () => screenReader,
-			onDidChangeScreenReaderOptimized: accessibilityChanged.event,
+			onDidChangeScreenReaderOptimized: accessibilityChanged.event
 		});
 		instantiation.stub(IBreadcrumbsService, {
 			onDidChangeEditorTypeControl: Event.None,
-			getEditorTypeControl: () => ({ element: mainWindow.document.createElement('button'), onDidOpen: Event.None }),
+			getEditorTypeControl: () => ({ element: mainWindow.document.createElement('button'), onDidOpen: Event.None })
 		});
 		const rules = [DEFAULT_EDITOR_ASSOCIATION.id, 'vscode.markdown.editor', 'vscode.markdown.preview.editor'].map(id => ({
-			editor: { id, label: id, priority: { editor: RegisteredEditorPriority.option, diff: RegisteredEditorPriority.option, merge: RegisteredEditorPriority.option } },
+			editor: {
+				id,
+				label: id,
+				priority: { editor: RegisteredEditorPriority.option, diff: RegisteredEditorPriority.option, merge: RegisteredEditorPriority.option }
+			},
 			priority: RegisteredEditorPriority.option,
 			source: EditorMatchRuleSource.EditorRegistration as const,
 			globPattern: '*.md',
-			associationPattern: '*.md',
+			associationPattern: '*.md'
 		}));
 		instantiation.stub(IEditorResolverService, {
 			onDidChangeEditorRegistrations: Event.None,
 			getEditorMatches: () => new EditorMatches(rules, 0, 0, false),
-			setDefaultEditor: () => assert.fail('Screen-reader mode must not set the default editor'),
+			setDefaultEditor: () => assert.fail('Screen-reader mode must not set the default editor')
 		});
 		instantiation.stub(ICommandService, { executeCommand: async () => assert.fail('Screen-reader mode must not reopen the editor') });
 		instantiation.stub(IOnboardingScenarioService, { onDidReachWouldShow: Event.None });
 		store.add(instantiation.createInstance(MarkdownEditorPromotion));
 
 		for (const kind of ['textEditor', 'preview']) {
-			active = store.add(new TestFileEditorInput(active.resource!, kind === 'textEditor' ? DEFAULT_EDITOR_ASSOCIATION.id : 'vscode.markdown.preview.editor'));
+			active = store.add(
+				new TestFileEditorInput(active.resource!, kind === 'textEditor' ? DEFAULT_EDITOR_ASSOCIATION.id : 'vscode.markdown.preview.editor')
+			);
 			activation.fire();
 			const scenario = onboardingScenarioRegistry.getScenario(`markdownEditor.nudge.${kind}`);
 			assert.ok(scenario && scenario.trigger.kind === 'observable');

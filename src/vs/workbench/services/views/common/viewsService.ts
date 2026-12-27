@@ -11,7 +11,6 @@ import { IView, IViewDescriptor, IViewPaneContainer, ViewContainer, ViewContaine
 
 export const IViewsService = createDecorator<IViewsService>('viewsService');
 export interface IViewsService {
-
 	readonly _serviceBrand: undefined;
 
 	// View Container APIs

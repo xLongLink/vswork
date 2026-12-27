@@ -109,7 +109,10 @@ export interface ICustomizationMigrationDashboardCategoryError {
 }
 
 export interface ICustomizationMigrationDashboardCallbacks {
-	readonly actionClicked: (action: 'retryClicked' | 'destinationsClicked' | 'migrationCategoryClicked' | 'agentMigrationClicked', categoryId?: CustomizationMigrationCategoryId) => void;
+	readonly actionClicked: (
+		action: 'retryClicked' | 'destinationsClicked' | 'migrationCategoryClicked' | 'agentMigrationClicked',
+		categoryId?: CustomizationMigrationCategoryId
+	) => void;
 	readonly configureLocations: (id: CustomizationMigrationCategoryId, storage: PromptsStorage) => void;
 	readonly migrateWithAgent: () => void;
 	readonly migrateCategory: (id: CustomizationMigrationCategoryId, storage: PromptsStorage) => void;
@@ -158,8 +161,12 @@ type MigrationTreeEntry = IMigrationGroupEntry | IMigrationItemEntry;
 class MigrationTreeDelegate implements IListVirtualDelegate<MigrationTreeEntry> {
 	getHeight(element: MigrationTreeEntry): number {
 		return element.type === 'group-header'
-			? element.destinationLabel ? MIGRATION_GROUP_HEADER_HEIGHT_WITH_DESCRIPTION : CUSTOMIZATION_GROUP_HEADER_HEIGHT
-			: element.changesLabel ? MIGRATION_ITEM_WITH_CHANGES_HEIGHT : MIGRATION_ITEM_HEIGHT;
+			? element.destinationLabel
+				? MIGRATION_GROUP_HEADER_HEIGHT_WITH_DESCRIPTION
+				: CUSTOMIZATION_GROUP_HEADER_HEIGHT
+			: element.changesLabel
+				? MIGRATION_ITEM_WITH_CHANGES_HEIGHT
+				: MIGRATION_ITEM_HEIGHT;
 	}
 
 	hasDynamicHeight(element: MigrationTreeEntry): boolean {
@@ -193,8 +200,8 @@ class MigrationItemRenderer implements IListRenderer<IMigrationItemEntry, IMigra
 		private readonly hoverService: IHoverService,
 		private readonly selectionChanged: (entry: IMigrationItemEntry, selected: boolean) => void,
 		private readonly reviewItem: (entry: IMigrationItemEntry) => void,
-		private readonly showActions: (entry: IMigrationItemEntry, anchor: HTMLElement) => void,
-	) { }
+		private readonly showActions: (entry: IMigrationItemEntry, anchor: HTMLElement) => void
+	) {}
 
 	renderTemplate(container: HTMLElement): IMigrationItemTemplateData {
 		const disposables = new DisposableStore();
@@ -209,23 +216,27 @@ class MigrationItemRenderer implements IListRenderer<IMigrationItemEntry, IMigra
 		const metadata = DOM.append(content, $('.migration-tree-item-metadata'));
 		const source = DOM.append(metadata, $('.migration-tree-item-source'));
 		const changes = DOM.append(content, $('.migration-tree-item-changes'));
-		const reviewButton = disposables.add(new Button(container, {
-			...defaultButtonStyles,
-			secondary: true,
-			title: false,
-		}));
+		const reviewButton = disposables.add(
+			new Button(container, {
+				...defaultButtonStyles,
+				secondary: true,
+				title: false
+			})
+		);
 		reviewButton.element.classList.add('migration-tree-item-review');
-		reviewButton.label = localize('reviewMigrationItem', "Review");
-		const moreButton = disposables.add(new Button(container, {
-			...defaultButtonStyles,
-			secondary: true,
-			buttonSecondaryBackground: 'transparent',
-			buttonSecondaryForeground: 'var(--vscode-foreground)',
-			buttonSecondaryHoverBackground: 'var(--vscode-list-hoverBackground)',
-			buttonSecondaryBorder: 'transparent',
-			supportIcons: true,
-			title: false,
-		}));
+		reviewButton.label = localize('reviewMigrationItem', 'Review');
+		const moreButton = disposables.add(
+			new Button(container, {
+				...defaultButtonStyles,
+				secondary: true,
+				buttonSecondaryBackground: 'transparent',
+				buttonSecondaryForeground: 'var(--vscode-foreground)',
+				buttonSecondaryHoverBackground: 'var(--vscode-list-hoverBackground)',
+				buttonSecondaryBorder: 'transparent',
+				supportIcons: true,
+				title: false
+			})
+		);
 		moreButton.element.classList.add('migration-tree-item-more');
 		moreButton.label = `$(${Codicon.ellipsis.id})`;
 		return { container, checkbox, checkboxContainer, content, label, metadata, source, changes, reviewButton, moreButton, disposables, elementDisposables };
@@ -242,34 +253,46 @@ class MigrationItemRenderer implements IListRenderer<IMigrationItemEntry, IMigra
 		templateData.checkbox.domNode.tabIndex = manualReview || notSelectable ? -1 : 0;
 		templateData.checkbox.domNode.setAttribute('aria-hidden', String(manualReview || notSelectable));
 		templateData.checkbox.checked = element.selected;
-		templateData.checkbox.domNode.setAttribute('aria-label', localize('selectMigrationItem', "Select {0} for migration", element.label));
+		templateData.checkbox.domNode.setAttribute('aria-label', localize('selectMigrationItem', 'Select {0} for migration', element.label));
 		// Agent-only items (hooks) open by selecting the row; a Review button would suggest a per-item migration.
 		templateData.reviewButton.element.style.display = reviewable && !element.agentOnly ? '' : 'none';
-		templateData.reviewButton.element.setAttribute('aria-label', localize('reviewMigrationItemAriaLabel', "Review {0}", element.label));
-		templateData.moreButton.element.setAttribute('aria-label', localize('migrationItemActions', "More actions for {0}", element.label));
+		templateData.reviewButton.element.setAttribute('aria-label', localize('reviewMigrationItemAriaLabel', 'Review {0}', element.label));
+		templateData.moreButton.element.setAttribute('aria-label', localize('migrationItemActions', 'More actions for {0}', element.label));
 		templateData.moreButton.element.style.display = notSelectable ? 'none' : '';
 		templateData.source.textContent = element.sourceLabel;
 		templateData.changes.textContent = element.changesLabel ?? '';
 		templateData.changes.style.display = element.changesLabel ? '' : 'none';
 		templateData.elementDisposables.add(templateData.checkbox.onChange(() => this.selectionChanged(element, templateData.checkbox.checked)));
 		templateData.elementDisposables.add(DOM.addDisposableListener(templateData.checkbox.domNode, DOM.EventType.CLICK, event => event.stopPropagation()));
-		templateData.elementDisposables.add(templateData.reviewButton.onDidClick(event => {
-			event.stopPropagation();
-			this.reviewItem(element);
-		}));
-		templateData.elementDisposables.add(DOM.addDisposableListener(templateData.reviewButton.element, DOM.EventType.CLICK, event => event.stopPropagation()));
-		templateData.elementDisposables.add(templateData.moreButton.onDidClick(event => {
-			event.stopPropagation();
-			this.showActions(element, templateData.moreButton.element);
-		}));
+		templateData.elementDisposables.add(
+			templateData.reviewButton.onDidClick(event => {
+				event.stopPropagation();
+				this.reviewItem(element);
+			})
+		);
+		templateData.elementDisposables.add(
+			DOM.addDisposableListener(templateData.reviewButton.element, DOM.EventType.CLICK, event => event.stopPropagation())
+		);
+		templateData.elementDisposables.add(
+			templateData.moreButton.onDidClick(event => {
+				event.stopPropagation();
+				this.showActions(element, templateData.moreButton.element);
+			})
+		);
 		templateData.elementDisposables.add(DOM.addDisposableListener(templateData.moreButton.element, DOM.EventType.CLICK, event => event.stopPropagation()));
-		templateData.elementDisposables.add(this.hoverService.setupDelayedHover(templateData.moreButton.element, { content: localize('moreActions', "More Actions") }));
-		templateData.elementDisposables.add(this.hoverService.setupDelayedHover(templateData.reviewButton.element, { content: localize('reviewMigrationItemAriaLabel', "Review {0}", element.label) }));
-		templateData.elementDisposables.add(this.hoverService.setupDelayedHover(templateData.label, {
-			content: element.manualReviewReason
-				? localize('manualReviewItemHover', "{0}\n\n{1}", element.label, element.manualReviewReason)
-				: element.label,
-		}));
+		templateData.elementDisposables.add(
+			this.hoverService.setupDelayedHover(templateData.moreButton.element, { content: localize('moreActions', 'More Actions') })
+		);
+		templateData.elementDisposables.add(
+			this.hoverService.setupDelayedHover(templateData.reviewButton.element, {
+				content: localize('reviewMigrationItemAriaLabel', 'Review {0}', element.label)
+			})
+		);
+		templateData.elementDisposables.add(
+			this.hoverService.setupDelayedHover(templateData.label, {
+				content: element.manualReviewReason ? localize('manualReviewItemHover', '{0}\n\n{1}', element.label, element.manualReviewReason) : element.label
+			})
+		);
 		templateData.elementDisposables.add(this.hoverService.setupDelayedHover(templateData.source, { content: element.sourceLabel }));
 		if (element.changesLabel) {
 			templateData.elementDisposables.add(this.hoverService.setupDelayedHover(templateData.changes, { content: element.changesLabel }));
@@ -302,7 +325,7 @@ export class CustomizationMigrationDashboard extends Disposable {
 		private readonly callbacks: ICustomizationMigrationDashboardCallbacks,
 		@IHoverService private readonly hoverService: IHoverService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IOpenerService private readonly openerService: IOpenerService,
+		@IOpenerService private readonly openerService: IOpenerService
 	) {
 		super();
 		this.element = DOM.append(parent, $('.customization-migration-dashboard'));
@@ -315,15 +338,16 @@ export class CustomizationMigrationDashboard extends Disposable {
 		if (this.element.contains(activeElement)) {
 			this.pendingFocus ??= this.getFocusedKey() ?? focusPreferredTarget;
 		}
-		const shouldFocusError = retry !== undefined
-			&& this.pendingFocus !== undefined
-			&& (this.element.contains(activeElement) || activeElement === DOM.getWindow(this.element).document.body);
+		const shouldFocusError =
+			retry !== undefined &&
+			this.pendingFocus !== undefined &&
+			(this.element.contains(activeElement) || activeElement === DOM.getWindow(this.element).document.body);
 		this.prepareRender();
 		const page = this.renderHeader(title, description);
 		page.setAttribute('aria-busy', String(!retry));
 		let retryButton: Button | undefined;
 		if (retry) {
-			retryButton = this.button(page, 'retry', localize('retry', "Retry"), localize('retryMigrations', "Retry loading migrations"), () => {
+			retryButton = this.button(page, 'retry', localize('retry', 'Retry'), localize('retryMigrations', 'Retry loading migrations'), () => {
 				this.callbacks.actionClicked('retryClicked');
 				retry();
 			});
@@ -346,32 +370,38 @@ export class CustomizationMigrationDashboard extends Disposable {
 			return;
 		}
 		const leavingGuidance = this.guidanceDetail;
-		const treeFocusTarget = this.pendingTreeFocus
-			?? (leavingGuidance && this.element.contains(DOM.getActiveElement()) ? leavingGuidance : undefined);
+		const treeFocusTarget = this.pendingTreeFocus ?? (leavingGuidance && this.element.contains(DOM.getActiveElement()) ? leavingGuidance : undefined);
 		this.pendingTreeFocus = undefined;
 		this.guidanceDetail = undefined;
-		const focusedKey = treeFocusTarget ? undefined : this.pendingFocus ?? this.getFocusedKey();
+		const focusedKey = treeFocusTarget ? undefined : (this.pendingFocus ?? this.getFocusedKey());
 		this.pendingFocus = undefined;
 		const migrationGroups = this.getMigrationGroups(overview);
 		const categoryErrors = overview.categoryErrors ?? [];
 		this.allMigrationsComplete = migrationGroups.length === 0 && categoryErrors.length === 0 && !overview.hasIgnoredGroups && !overview.recoveries?.length;
 		this.prepareRender();
-		const supportsAgentMigration = migrationGroups.some(group => group.kind === 'manual-review' || !group.category.learnMoreUrl) && overview.supportsAgentMigration !== false;
+		const supportsAgentMigration =
+			migrationGroups.some(group => group.kind === 'manual-review' || !group.category.learnMoreUrl) && overview.supportsAgentMigration !== false;
 		const guidanceOnly = migrationGroups.length > 0 && migrationGroups.every(group => group.kind === 'migration' && group.category.learnMoreUrl);
 		const page = this.renderHeader(
+			this.allMigrationsComplete ? localize('migrationsTitle', 'Migrations') : localize('migrationsWelcomeTitle', 'Keep your customizations working'),
 			this.allMigrationsComplete
-				? localize('migrationsTitle', "Migrations")
-				: localize('migrationsWelcomeTitle', "Keep your customizations working"),
-			this.allMigrationsComplete
-				? localize('migrationsCompletedDescription', "Your customizations are ready.")
+				? localize('migrationsCompletedDescription', 'Your customizations are ready.')
 				: guidanceOnly
-					? localize('migrationsGuidanceDescription', "These customizations cannot be migrated automatically. Use Learn More for guidance on updating them.")
-					: localize('migrationsDescription', "Copilot's new agent runtime uses different formats and locations for some customizations. Review and migrate the affected items below."),
+					? localize(
+							'migrationsGuidanceDescription',
+							'These customizations cannot be migrated automatically. Use Learn More for guidance on updating them.'
+						)
+					: localize(
+							'migrationsDescription',
+							"Copilot's new agent runtime uses different formats and locations for some customizations. Review and migrate the affected items below."
+						),
 			overview.hasIgnoredGroups === true,
-			supportsAgentMigration ? () => {
-				this.callbacks.actionClicked('agentMigrationClicked');
-				this.callbacks.migrateWithAgent();
-			} : undefined,
+			supportsAgentMigration
+				? () => {
+						this.callbacks.actionClicked('agentMigrationClicked');
+						this.callbacks.migrateWithAgent();
+					}
+				: undefined
 		);
 		page.setAttribute('aria-busy', String(overview.migrationInProgress === true));
 
@@ -381,9 +411,16 @@ export class CustomizationMigrationDashboard extends Disposable {
 			this.renderMigrationWarnings(page, migrationGroups);
 			focusTreeItem = this.renderMigrationTree(page, migrationGroups);
 		} else if (categoryErrors.length === 0) {
-			DOM.append(page, $('p.migration-empty', {}, overview.hasIgnoredGroups
-				? localize('noActiveMigrations', "No active migrations. Restore ignored migrations to review them.")
-				: localize('noMigrations', "No migrations are needed.")));
+			DOM.append(
+				page,
+				$(
+					'p.migration-empty',
+					{},
+					overview.hasIgnoredGroups
+						? localize('noActiveMigrations', 'No active migrations. Restore ignored migrations to review them.')
+						: localize('noMigrations', 'No migrations are needed.')
+				)
+			);
 		}
 
 		if (overview.recoveries?.length) {
@@ -423,7 +460,7 @@ export class CustomizationMigrationDashboard extends Disposable {
 
 		const back = DOM.append(header, $<HTMLButtonElement>('button.editor-back-button'));
 		back.type = 'button';
-		const backLabel = localize('backToMigrations', "Back to migrations");
+		const backLabel = localize('backToMigrations', 'Back to migrations');
 		back.setAttribute('aria-label', backLabel);
 		const backIcon = DOM.append(back, $('span.editor-action-button-icon'));
 		backIcon.classList.add(...ThemeIcon.asClassNameArray(Codicon.arrowLeft));
@@ -440,10 +477,12 @@ export class CustomizationMigrationDashboard extends Disposable {
 		source.href = '#';
 		source.setAttribute('aria-label', content.sourceAriaLabel);
 		this.hover(source, content.sourceAriaLabel);
-		this.renderDisposables.add(DOM.addDisposableListener(source, DOM.EventType.CLICK, event => {
-			event.preventDefault();
-			this.callbacks.openGuidanceSource(item);
-		}));
+		this.renderDisposables.add(
+			DOM.addDisposableListener(source, DOM.EventType.CLICK, event => {
+				event.preventDefault();
+				this.callbacks.openGuidanceSource(item);
+			})
+		);
 		this.focusTargets.set('guidanceSource', source);
 
 		const card = DOM.append(page, $('section.mcp-detail-diagnostic-card.migration.warning.migration-guidance-card'));
@@ -460,10 +499,12 @@ export class CustomizationMigrationDashboard extends Disposable {
 			const url = item.learnMoreUrl;
 			learnMore = DOM.append(details, $<HTMLAnchorElement>('a.mcp-detail-migration-link', {}, content.learnMoreLabel));
 			learnMore.href = url;
-			this.renderDisposables.add(DOM.addDisposableListener(learnMore, DOM.EventType.CLICK, event => {
-				event.preventDefault();
-				void this.openerService.open(url);
-			}));
+			this.renderDisposables.add(
+				DOM.addDisposableListener(learnMore, DOM.EventType.CLICK, event => {
+					event.preventDefault();
+					void this.openerService.open(url);
+				})
+			);
 			this.focusTargets.set('guidanceLearnMore', learnMore);
 		}
 
@@ -482,38 +523,55 @@ export class CustomizationMigrationDashboard extends Disposable {
 		const content = this.getGuidanceDetailContent(item);
 		return [
 			item.label,
-			localize('migrationGuidanceSourceWithValue', "Source: {0}", item.sourceLabel),
+			localize('migrationGuidanceSourceWithValue', 'Source: {0}', item.sourceLabel),
 			content.summary,
 			content.reason,
 			content.guidance,
-			...(item.learnMoreUrl ? [localize('migrationAccessibleGuidanceLink', "{0}: {1}", content.learnMoreLabel, item.learnMoreUrl)] : []),
+			...(item.learnMoreUrl ? [localize('migrationAccessibleGuidanceLink', '{0}: {1}', content.learnMoreLabel, item.learnMoreUrl)] : [])
 		].join('\n\n');
 	}
 
-	private getGuidanceDetailContent(item: IMigrationItemEntry): { readonly summary: string; readonly reason: string; readonly guidance: string; readonly learnMoreLabel: string; readonly sourceLabel: string; readonly sourceAriaLabel: string } {
+	private getGuidanceDetailContent(item: IMigrationItemEntry): {
+		readonly summary: string;
+		readonly reason: string;
+		readonly guidance: string;
+		readonly learnMoreLabel: string;
+		readonly sourceLabel: string;
+		readonly sourceAriaLabel: string;
+	} {
 		const sourceLabel = item.resource ? basename(item.resource) : item.sourceLabel;
 		const sourceAriaLabel = item.resource
-			? localize('openGuidanceSourceFile', "Open {0}", sourceLabel)
-			: localize('viewContributingExtensionAriaLabel', "View the extension that contributes {0}", item.label);
+			? localize('openGuidanceSourceFile', 'Open {0}', sourceLabel)
+			: localize('viewContributingExtensionAriaLabel', 'View the extension that contributes {0}', item.label);
 		if (item.categoryId === CustomizationMigrationCategoryId.ToolSets) {
 			return {
-				summary: localize('replaceToolSet', "Replace Tool Set"),
-				reason: localize('toolSetMigrationManualReviewReason', "Tool sets are deprecated and are not supported by the Copilot harness."),
-				guidance: item.storage === PromptsStorage.user
-					? localize('toolSetMigrationManualReviewGuidance', "Move the tool selection, not the file. Configure supported tools directly in a custom agent or the Tools tab, or use an agent plugin for a shared workflow.")
-					: localize('extensionToolSetMigrationManualReviewGuidance', "Ask the extension publisher to replace this tool set with supported tools, a custom agent, or an agent plugin."),
-				learnMoreLabel: localize('learnHowToReplaceToolSets', "Learn how to replace tool sets"),
+				summary: localize('replaceToolSet', 'Replace Tool Set'),
+				reason: localize('toolSetMigrationManualReviewReason', 'Tool sets are deprecated and are not supported by the Copilot harness.'),
+				guidance:
+					item.storage === PromptsStorage.user
+						? localize(
+								'toolSetMigrationManualReviewGuidance',
+								'Move the tool selection, not the file. Configure supported tools directly in a custom agent or the Tools tab, or use an agent plugin for a shared workflow.'
+							)
+						: localize(
+								'extensionToolSetMigrationManualReviewGuidance',
+								'Ask the extension publisher to replace this tool set with supported tools, a custom agent, or an agent plugin.'
+							),
+				learnMoreLabel: localize('learnHowToReplaceToolSets', 'Learn how to replace tool sets'),
 				sourceLabel,
-				sourceAriaLabel,
+				sourceAriaLabel
 			};
 		}
 		return {
-			summary: localize('replaceChatParticipant', "Replace Chat Participant"),
-			reason: localize('chatParticipantMigrationManualReviewReason', "Chat participants are deprecated and are not supported by the Copilot harness."),
-			guidance: localize('chatParticipantMigrationManualReviewGuidance', "Ask the extension publisher whether it provides an agent plugin, MCP server, or extension tools. Use a custom agent when the integration needs an ongoing specialist role."),
-			learnMoreLabel: localize('learnHowToReplaceChatParticipants', "Learn how to replace chat participants"),
+			summary: localize('replaceChatParticipant', 'Replace Chat Participant'),
+			reason: localize('chatParticipantMigrationManualReviewReason', 'Chat participants are deprecated and are not supported by the Copilot harness.'),
+			guidance: localize(
+				'chatParticipantMigrationManualReviewGuidance',
+				'Ask the extension publisher whether it provides an agent plugin, MCP server, or extension tools. Use a custom agent when the integration needs an ongoing specialist role.'
+			),
+			learnMoreLabel: localize('learnHowToReplaceChatParticipants', 'Learn how to replace chat participants'),
 			sourceLabel,
-			sourceAriaLabel,
+			sourceAriaLabel
 		};
 	}
 
@@ -534,9 +592,8 @@ export class CustomizationMigrationDashboard extends Disposable {
 				continue;
 			}
 			for (const category of scope.categories) {
-				const refreshed = category.id === item.categoryId && category.learnMoreUrl
-					? category.items.find(candidate => candidate.id === item.id)
-					: undefined;
+				const refreshed =
+					category.id === item.categoryId && category.learnMoreUrl ? category.items.find(candidate => candidate.id === item.id) : undefined;
 				if (refreshed) {
 					return { ...item, ...refreshed, learnMoreUrl: category.learnMoreUrl };
 				}
@@ -558,13 +615,13 @@ export class CustomizationMigrationDashboard extends Disposable {
 			this.button(
 				actions,
 				`retryCategory:${error.id}`,
-				localize('retry', "Retry"),
-				localize('retryMigrationCategory', "Retry loading {0}", error.label),
+				localize('retry', 'Retry'),
+				localize('retryMigrationCategory', 'Retry loading {0}', error.label),
 				() => {
 					this.callbacks.actionClicked('retryClicked', error.id);
 					this.callbacks.retryCategory(error.id);
 				},
-				'secondary',
+				'secondary'
 			);
 		}
 	}
@@ -613,7 +670,7 @@ export class CustomizationMigrationDashboard extends Disposable {
 			if (!predicate(key, element)) {
 				continue;
 			}
-			if (!first || (first.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING)) {
+			if (!first || first.compareDocumentPosition(element) & Node.DOCUMENT_POSITION_PRECEDING) {
 				first = element;
 			}
 		}
@@ -645,32 +702,42 @@ export class CustomizationMigrationDashboard extends Disposable {
 			this.button(
 				actions,
 				'restoreIgnored',
-				localize('showIgnoredMigrations', "Show Ignored Migrations"),
-				localize('showIgnoredMigrationsAriaLabel', "Show and restore ignored migrations"),
+				localize('showIgnoredMigrations', 'Show Ignored Migrations'),
+				localize('showIgnoredMigrationsAriaLabel', 'Show and restore ignored migrations'),
 				this.callbacks.restoreIgnoredCategories,
-				'link',
+				'link'
 			);
 		}
 		if (migrateWithAgent) {
-			const description = localize('migrateWithAgentDescription', "Open a new chat with an agent to review and migrate your customizations. This uses Copilot credits.");
+			const description = localize(
+				'migrateWithAgentDescription',
+				'Open a new chat with an agent to review and migrate your customizations. This uses Copilot credits.'
+			);
 			const button = this.button(
 				actions,
 				'migrateWithAgent',
-				localize('migrateWithAgent', "Migrate with Agent"),
-				localize('migrateWithAgentAriaLabel', "Start a guided migration of all customization files that need migration"),
+				localize('migrateWithAgent', 'Migrate with Agent'),
+				localize('migrateWithAgentAriaLabel', 'Start a guided migration of all customization files that need migration'),
 				migrateWithAgent,
 				'secondary',
 				undefined,
 				this.renderDisposables,
-				description,
+				description
 			);
 			button.element.setAttribute('aria-description', description);
 		}
 		DOM.append(header, $('p.migration-intro', {}, description));
-		this.renderDisposables.add(this.instantiationService.createInstance(Link, header, {
-			label: localize('learnAboutMigrations', "Learn About Migrations"),
-			href: 'https://aka.ms/vscode-migrate-customizations',
-		}, {}));
+		this.renderDisposables.add(
+			this.instantiationService.createInstance(
+				Link,
+				header,
+				{
+					label: localize('learnAboutMigrations', 'Learn About Migrations'),
+					href: 'https://aka.ms/vscode-migrate-customizations'
+				},
+				{}
+			)
+		);
 		const learnMore = header.lastElementChild;
 		if (DOM.isHTMLElement(learnMore)) {
 			learnMore.setAttribute('role', 'link');
@@ -681,8 +748,18 @@ export class CustomizationMigrationDashboard extends Disposable {
 
 	private renderRecoveries(parent: HTMLElement, recoveries: readonly ICustomizationMigrationDashboardRecovery[]): void {
 		const section = DOM.append(parent, $('section.migration-recoveries'));
-		DOM.append(section, $('h2', {}, localize('agentMigrationRecoveries', "Agent Migration Recovery")));
-		DOM.append(section, $('p', {}, localize('agentMigrationRecoveriesDescription', "Restore original customization sources from before an agent migration. Destination files created or changed by the agent are not removed.")));
+		DOM.append(section, $('h2', {}, localize('agentMigrationRecoveries', 'Agent Migration Recovery')));
+		DOM.append(
+			section,
+			$(
+				'p',
+				{},
+				localize(
+					'agentMigrationRecoveriesDescription',
+					'Restore original customization sources from before an agent migration. Destination files created or changed by the agent are not removed.'
+				)
+			)
+		);
 		for (const recovery of recoveries) {
 			const item = DOM.append(section, $('.migration-recovery-item'));
 			const content = DOM.append(item, $('.migration-recovery-content'));
@@ -694,25 +771,27 @@ export class CustomizationMigrationDashboard extends Disposable {
 			const restore = this.button(
 				actions,
 				`restoreAgentMigration:${recovery.id}`,
-				localize('restoreAgentMigrationSources', "Restore Sources"),
-				localize('restoreAgentMigrationSourcesAriaLabel', "Restore original sources for {0}", recovery.label),
+				localize('restoreAgentMigrationSources', 'Restore Sources'),
+				localize('restoreAgentMigrationSourcesAriaLabel', 'Restore original sources for {0}', recovery.label),
 				() => this.callbacks.restoreAgentMigration(recovery),
-				'secondary',
+				'secondary'
 			);
 			restore.enabled = recovery.canModify;
 			const remove = this.button(
 				actions,
 				`deleteAgentMigrationRecovery:${recovery.id}`,
-				localize('deleteAgentMigrationRecovery', "Delete Backup"),
-				localize('deleteAgentMigrationRecoveryAriaLabel', "Delete backup for {0}", recovery.label),
+				localize('deleteAgentMigrationRecovery', 'Delete Backup'),
+				localize('deleteAgentMigrationRecoveryAriaLabel', 'Delete backup for {0}', recovery.label),
 				() => this.callbacks.deleteAgentMigrationRecovery(recovery),
-				'secondary',
+				'secondary'
 			);
 			remove.enabled = recovery.canModify;
 		}
 	}
 
-	private getMigrationGroups(overview: ICustomizationMigrationDashboardOverview): readonly (
+	private getMigrationGroups(
+		overview: ICustomizationMigrationDashboardOverview
+	): readonly (
 		| { readonly kind: 'migration'; readonly scope: ICustomizationMigrationDashboardScope; readonly category: ICustomizationMigrationDashboardCategory }
 		| { readonly kind: 'manual-review'; readonly items: readonly (ICustomizationMigrationDashboardItem & { readonly storage: PromptsStorage })[] }
 	)[] {
@@ -722,17 +801,17 @@ export class CustomizationMigrationDashboard extends Disposable {
 			[CustomizationMigrationCategoryId.PluginMarketplaces, 2],
 			[CustomizationMigrationCategoryId.UserData, 3],
 			[CustomizationMigrationCategoryId.ConfiguredLocations, 4],
-			[CustomizationMigrationCategoryId.Hooks, 5],
+			[CustomizationMigrationCategoryId.Hooks, 5]
 		]);
-		const migrationGroups = overview.scopes.flatMap(scope => scope.categories
-			.filter(category => category.items.length > 0)
-			.map(category => ({ kind: 'migration' as const, scope, category })))
-			.sort((a, b) => (categoryOrder.get(a.category.id) ?? Number.MAX_SAFE_INTEGER) - (categoryOrder.get(b.category.id) ?? Number.MAX_SAFE_INTEGER)
-				|| Number(a.scope.storage === PromptsStorage.user) - Number(b.scope.storage === PromptsStorage.user));
+		const migrationGroups = overview.scopes
+			.flatMap(scope => scope.categories.filter(category => category.items.length > 0).map(category => ({ kind: 'migration' as const, scope, category })))
+			.sort(
+				(a, b) =>
+					(categoryOrder.get(a.category.id) ?? Number.MAX_SAFE_INTEGER) - (categoryOrder.get(b.category.id) ?? Number.MAX_SAFE_INTEGER) ||
+					Number(a.scope.storage === PromptsStorage.user) - Number(b.scope.storage === PromptsStorage.user)
+			);
 		const manualReviewItems = overview.manualReviewItems ?? [];
-		return manualReviewItems.length
-			? [...migrationGroups, { kind: 'manual-review', items: manualReviewItems }]
-			: migrationGroups;
+		return manualReviewItems.length ? [...migrationGroups, { kind: 'manual-review', items: manualReviewItems }] : migrationGroups;
 	}
 
 	private renderMigrationWarnings(parent: HTMLElement, groups: ReturnType<CustomizationMigrationDashboard['getMigrationGroups']>): void {
@@ -746,60 +825,82 @@ export class CustomizationMigrationDashboard extends Disposable {
 		const icon = DOM.append(header, $('.mcp-detail-diagnostic-icon'));
 		icon.classList.add(...ThemeIcon.asClassNameArray(Codicon.warning));
 		icon.setAttribute('aria-hidden', 'true');
-		DOM.append(header, $('.mcp-detail-diagnostic-summary', {}, localize('promptMigrationWarningSummary', "Prompt-to-skill conversion changes")));
+		DOM.append(header, $('.mcp-detail-diagnostic-summary', {}, localize('promptMigrationWarningSummary', 'Prompt-to-skill conversion changes')));
 		const details = DOM.append(warning, $('.mcp-detail-diagnostic-details'));
 		DOM.append(details, $('p.mcp-detail-diagnostic-message', {}, promptMigration.category.description));
 	}
 
 	/** Renders the migration tree and returns a function that moves keyboard focus to a rendered item. */
-	private renderMigrationTree(parent: HTMLElement, groups: ReturnType<CustomizationMigrationDashboard['getMigrationGroups']>): (item: IMigrationItemEntry) => boolean {
+	private renderMigrationTree(
+		parent: HTMLElement,
+		groups: ReturnType<CustomizationMigrationDashboard['getMigrationGroups']>
+	): (item: IMigrationItemEntry) => boolean {
 		const treeContainer = DOM.append(parent, $('.migration-tree.customization-tree-container'));
 		const groupRenderer = new CustomizationGroupHeaderRenderer<IMigrationGroupEntry>(
 			'migrationGroupHeader',
 			this.hoverService,
 			(entry, container, disposables) => this.renderMigrationGroupActions(entry, container, disposables),
-			(entry, container, disposables) => this.renderMigrationGroupDescription(entry, container, disposables),
+			(entry, container, disposables) => this.renderMigrationGroupDescription(entry, container, disposables)
 		);
-		const tree = this.renderDisposables.add(this.instantiationService.createInstance(
-			WorkbenchObjectTree<MigrationTreeEntry>,
-			'CustomizationMigrationTree',
-			treeContainer,
-			new MigrationTreeDelegate(),
-			[
-				asTreeRenderer(groupRenderer),
-				asTreeRenderer(new MigrationItemRenderer(
-					this.hoverService,
-					(entry, selected) => this.setMigrationItemSelected(entry, selected),
-					entry => this.openMigrationItem(entry),
-					(entry, anchor) => this.callbacks.showItemActions(entry, entry.storage, anchor),
-				)),
-			],
-			{
-				indent: 8,
-				renderIndentGuides: RenderIndentGuides.None,
-				hideTwistiesOfChildlessElements: false,
-				overrideStyles: customizationTreeStyles,
-				multipleSelectionSupport: false,
-				horizontalScrolling: false,
-				// Rows with migration warnings grow to fit all of them instead of clipping at a fixed height.
-				supportDynamicHeights: true,
-				openOnSingleClick: true,
-				identityProvider: { getId: entry => entry.id },
-				accessibilityProvider: {
-					getWidgetAriaLabel: () => localize('migrationTreeAriaLabel', "Customization migrations"),
-					getAriaLabel: entry => entry.type === 'group-header'
-						? localize('migrationGroupAriaLabel', "{0}, {1} migrations", entry.label, entry.count)
-						: entry.manualReviewReason
-							? localize('migrationItemWithStatusAriaLabel', "{0}, needs manual review, {1}, {2}, source {3}", entry.label, entry.manualReviewReason, entry.scopeLabel, entry.sourceLabel)
-							: entry.changesLabel
-								? localize('migrationItemWithChangesAriaLabel', "{0}, {1}, source {2}. Migration changes: {3}", entry.label, entry.scopeLabel, entry.sourceLabel, entry.changesLabel)
-								: localize('migrationItemAriaLabel', "{0}, {1}, source {2}", entry.label, entry.scopeLabel, entry.sourceLabel),
-				},
-				keyboardNavigationLabelProvider: {
-					getKeyboardNavigationLabel: entry => entry.label,
-				},
-			},
-		));
+		const tree = this.renderDisposables.add(
+			this.instantiationService.createInstance(
+				WorkbenchObjectTree<MigrationTreeEntry>,
+				'CustomizationMigrationTree',
+				treeContainer,
+				new MigrationTreeDelegate(),
+				[
+					asTreeRenderer(groupRenderer),
+					asTreeRenderer(
+						new MigrationItemRenderer(
+							this.hoverService,
+							(entry, selected) => this.setMigrationItemSelected(entry, selected),
+							entry => this.openMigrationItem(entry),
+							(entry, anchor) => this.callbacks.showItemActions(entry, entry.storage, anchor)
+						)
+					)
+				],
+				{
+					indent: 8,
+					renderIndentGuides: RenderIndentGuides.None,
+					hideTwistiesOfChildlessElements: false,
+					overrideStyles: customizationTreeStyles,
+					multipleSelectionSupport: false,
+					horizontalScrolling: false,
+					// Rows with migration warnings grow to fit all of them instead of clipping at a fixed height.
+					supportDynamicHeights: true,
+					openOnSingleClick: true,
+					identityProvider: { getId: entry => entry.id },
+					accessibilityProvider: {
+						getWidgetAriaLabel: () => localize('migrationTreeAriaLabel', 'Customization migrations'),
+						getAriaLabel: entry =>
+							entry.type === 'group-header'
+								? localize('migrationGroupAriaLabel', '{0}, {1} migrations', entry.label, entry.count)
+								: entry.manualReviewReason
+									? localize(
+											'migrationItemWithStatusAriaLabel',
+											'{0}, needs manual review, {1}, {2}, source {3}',
+											entry.label,
+											entry.manualReviewReason,
+											entry.scopeLabel,
+											entry.sourceLabel
+										)
+									: entry.changesLabel
+										? localize(
+												'migrationItemWithChangesAriaLabel',
+												'{0}, {1}, source {2}. Migration changes: {3}',
+												entry.label,
+												entry.scopeLabel,
+												entry.sourceLabel,
+												entry.changesLabel
+											)
+										: localize('migrationItemAriaLabel', '{0}, {1}, source {2}', entry.label, entry.scopeLabel, entry.sourceLabel)
+					},
+					keyboardNavigationLabelProvider: {
+						getKeyboardNavigationLabel: entry => entry.label
+					}
+				}
+			)
+		);
 		const treeGroups = groups.map((group, index) => {
 			if (group.kind === 'manual-review') {
 				const groupKey = 'manual-review';
@@ -809,35 +910,39 @@ export class CustomizationMigrationDashboard extends Disposable {
 					categoryId: CustomizationMigrationCategoryId.McpServers,
 					storage: item.storage,
 					groupKey,
-					selected: false,
+					selected: false
 				}));
 				const element: IMigrationGroupEntry = {
 					type: 'group-header',
 					id: 'migration-group:manual-review',
 					groupKey,
-					label: localize('migrationManualReviewGroup', "Needs manual review"),
+					label: localize('migrationManualReviewGroup', 'Needs manual review'),
 					icon: Codicon.warning,
 					count: items.length,
 					isFirst: index === 0,
-					description: localize('migrationManualReviewGroupDescription', "These customizations cannot be migrated automatically. Select Review to see what needs to change."),
+					description: localize(
+						'migrationManualReviewGroupDescription',
+						'These customizations cannot be migrated automatically. Select Review to see what needs to change.'
+					),
 					collapsed: this.collapsedMigrationGroups.has(groupKey),
 					hasConfigurableDestination: false,
 					manualReview: true,
-					actionLabel: localize('migrate', "Migrate..."),
+					actionLabel: localize('migrate', 'Migrate...'),
 					migrationInProgress: false,
 					selectedCount: 0,
-					migrateDisabled: true,
+					migrateDisabled: true
 				};
 				return { element, items };
 			}
 			const { scope, category } = group;
 			const groupId = `${category.id}:${scope.storage}`;
-			const scopeLabel = scope.storage === PromptsStorage.local
-				? localize('migrationWorkspaceScope', "Workspace")
-				: scope.storage === PromptsStorage.extension
-					? localize('migrationExtensionsScope', "Extensions")
-					: localize('migrationUserScope', "User");
-			const label = localize('migrationGroupWithScope', "{0} ({1})", category.label, scopeLabel);
+			const scopeLabel =
+				scope.storage === PromptsStorage.local
+					? localize('migrationWorkspaceScope', 'Workspace')
+					: scope.storage === PromptsStorage.extension
+						? localize('migrationExtensionsScope', 'Extensions')
+						: localize('migrationUserScope', 'User');
+			const label = localize('migrationGroupWithScope', '{0} ({1})', category.label, scopeLabel);
 			const items: IMigrationItemEntry[] = category.items.map(item => ({
 				...item,
 				type: 'migration-item',
@@ -847,7 +952,7 @@ export class CustomizationMigrationDashboard extends Disposable {
 				readOnly: !!category.learnMoreUrl,
 				learnMoreUrl: category.learnMoreUrl,
 				agentOnly: category.agentOnly,
-				selected: !category.learnMoreUrl && !category.agentOnly && item.selected !== false,
+				selected: !category.learnMoreUrl && !category.agentOnly && item.selected !== false
 			}));
 			const element: IMigrationGroupEntry = {
 				type: 'group-header',
@@ -857,26 +962,25 @@ export class CustomizationMigrationDashboard extends Disposable {
 				icon: this.getMigrationGroupIcon(category.id),
 				count: items.length,
 				isFirst: index === 0,
-				description: category.highRisk
-					? localize('highRiskMigrationDescription', "High risk")
-					: category.description,
+				description: category.highRisk ? localize('highRiskMigrationDescription', 'High risk') : category.description,
 				collapsed: this.collapsedMigrationGroups.has(groupId),
 				categoryId: category.id,
 				storage: scope.storage,
-				hasConfigurableDestination: scope.hasConfigurableDestinations
-					&& !category.learnMoreUrl
-					&& !category.agentOnly
-					&& category.id !== CustomizationMigrationCategoryId.McpServers
-					&& category.id !== CustomizationMigrationCategoryId.PluginMarketplaces,
+				hasConfigurableDestination:
+					scope.hasConfigurableDestinations &&
+					!category.learnMoreUrl &&
+					!category.agentOnly &&
+					category.id !== CustomizationMigrationCategoryId.McpServers &&
+					category.id !== CustomizationMigrationCategoryId.PluginMarketplaces,
 				destinationLabel: category.destinationLabel,
 				destinationAriaLabel: category.destinationAriaLabel,
 				manualReview: false,
-				actionLabel: category.actionLabel ?? localize('migrate', "Migrate..."),
+				actionLabel: category.actionLabel ?? localize('migrate', 'Migrate...'),
 				learnMoreUrl: category.learnMoreUrl,
 				agentOnly: category.agentOnly,
 				migrationInProgress: category.migrationInProgress === true,
 				selectedCount: category.selectedCount ?? items.length,
-				migrateDisabled: category.migrateDisabled === true,
+				migrateDisabled: category.migrateDisabled === true
 			};
 			return { element, items };
 		});
@@ -889,7 +993,7 @@ export class CustomizationMigrationDashboard extends Disposable {
 			collapsed: this.collapsedMigrationGroups.has(group.element.groupKey)
 				? ObjectTreeElementCollapseState.PreserveOrCollapsed
 				: ObjectTreeElementCollapseState.PreserveOrExpanded,
-			children: group.items.map(element => ({ element })),
+			children: group.items.map(element => ({ element }))
 		}));
 		const layoutTree = () => {
 			// Clear the explicit height first so flex can resolve the space left by the header,
@@ -903,25 +1007,29 @@ export class CustomizationMigrationDashboard extends Disposable {
 		};
 		this.layoutTree = layoutTree;
 		this.renderDisposables.add(tree.onDidChangeSelection(() => tree.setSelection([])));
-		this.renderDisposables.add(tree.onDidChangeCollapseState(event => {
-			const entry = event.node.element;
-			if (!entry || entry.type !== 'group-header') {
-				return;
-			}
-			entry.collapsed = event.node.collapsed;
-			if (event.node.collapsed) {
-				this.collapsedMigrationGroups.add(entry.groupKey);
-			} else {
-				this.collapsedMigrationGroups.delete(entry.groupKey);
-			}
-		}));
-		this.renderDisposables.add(tree.onDidOpen(event => {
-			const entry = event.element;
-			if (!entry || entry.type === 'group-header') {
-				return;
-			}
-			this.openMigrationItem(entry);
-		}));
+		this.renderDisposables.add(
+			tree.onDidChangeCollapseState(event => {
+				const entry = event.node.element;
+				if (!entry || entry.type !== 'group-header') {
+					return;
+				}
+				entry.collapsed = event.node.collapsed;
+				if (event.node.collapsed) {
+					this.collapsedMigrationGroups.add(entry.groupKey);
+				} else {
+					this.collapsedMigrationGroups.delete(entry.groupKey);
+				}
+			})
+		);
+		this.renderDisposables.add(
+			tree.onDidOpen(event => {
+				const entry = event.element;
+				if (!entry || entry.type === 'group-header') {
+					return;
+				}
+				this.openMigrationItem(entry);
+			})
+		);
 		tree.setChildren(null, children);
 		layoutTree();
 		return item => {
@@ -962,29 +1070,51 @@ export class CustomizationMigrationDashboard extends Disposable {
 		const categoryId = entry.categoryId;
 		const storage = entry.storage;
 		const actions = DOM.append(container, $('.migration-tree-group-actions'));
-		this.button(actions, `ignore:${storage}:${categoryId}`, localize('ignoreMigrationGroup', "Ignore"),
-			localize('ignoreMigrationCategory', "Ignore {0}", entry.label),
-			() => this.callbacks.ignoreCategory(categoryId, storage), 'secondary', undefined, disposables);
+		this.button(
+			actions,
+			`ignore:${storage}:${categoryId}`,
+			localize('ignoreMigrationGroup', 'Ignore'),
+			localize('ignoreMigrationCategory', 'Ignore {0}', entry.label),
+			() => this.callbacks.ignoreCategory(categoryId, storage),
+			'secondary',
+			undefined,
+			disposables
+		);
 		if (entry.agentOnly) {
 			return;
 		}
 		if (entry.learnMoreUrl) {
 			const url = entry.learnMoreUrl;
-			const link = this.button(actions, `learnMore:${storage}:${categoryId}`, localize('migrationLearnMore', "Learn More"),
-				localize('migrationLearnMoreAriaLabel', "Learn how to migrate {0}", entry.label),
-				() => { void this.openerService.open(url); }, 'link', undefined, disposables);
+			const link = this.button(
+				actions,
+				`learnMore:${storage}:${categoryId}`,
+				localize('migrationLearnMore', 'Learn More'),
+				localize('migrationLearnMoreAriaLabel', 'Learn how to migrate {0}', entry.label),
+				() => {
+					void this.openerService.open(url);
+				},
+				'link',
+				undefined,
+				disposables
+			);
 			link.element.setAttribute('href', url);
 			link.element.setAttribute('role', 'link');
 			disposables.add(link.onDidClick(event => DOM.EventHelper.stop(event, true)));
 			return;
 		}
-		const scopeLabel = storage === PromptsStorage.local
-			? localize('migrationWorkspaceScope', "Workspace")
-			: localize('migrationUserScope', "User");
-		const actionLabel = localize('migrationActionWithScope', "{0} ({1})", getCustomizationMigrationCategory(categoryId).cardActionAriaLabel, scopeLabel);
-		const migrateButton = this.button(actions, `migrate:${storage}:${categoryId}`, entry.actionLabel,
-			localize('migrationAccessibleActionWithLabel', "{0}: {1}", entry.actionLabel, entry.label),
-			() => this.migrateMigrationGroup(categoryId, storage), 'secondary', undefined, disposables, actionLabel);
+		const scopeLabel = storage === PromptsStorage.local ? localize('migrationWorkspaceScope', 'Workspace') : localize('migrationUserScope', 'User');
+		const actionLabel = localize('migrationActionWithScope', '{0} ({1})', getCustomizationMigrationCategory(categoryId).cardActionAriaLabel, scopeLabel);
+		const migrateButton = this.button(
+			actions,
+			`migrate:${storage}:${categoryId}`,
+			entry.actionLabel,
+			localize('migrationAccessibleActionWithLabel', '{0}: {1}', entry.actionLabel, entry.label),
+			() => this.migrateMigrationGroup(categoryId, storage),
+			'secondary',
+			undefined,
+			disposables,
+			actionLabel
+		);
 		this.migrateButtons.set(entry.groupKey, migrateButton);
 		this.updateMigrateButton(entry);
 	}
@@ -993,7 +1123,7 @@ export class CustomizationMigrationDashboard extends Disposable {
 		if (!entry.destinationLabel) {
 			return;
 		}
-		const label = localize('migrationDestinationPath', "Destination: {0}", entry.destinationLabel);
+		const label = localize('migrationDestinationPath', 'Destination: {0}', entry.destinationLabel);
 		if (!entry.hasConfigurableDestination || entry.categoryId === undefined || entry.storage === undefined) {
 			DOM.append(container, $('span.migration-tree-group-destination', {}, label));
 			return;
@@ -1002,14 +1132,14 @@ export class CustomizationMigrationDashboard extends Disposable {
 			container,
 			`destinations:${entry.storage}:${entry.categoryId}`,
 			label,
-			entry.destinationAriaLabel ?? localize('changeMigrationDestinations', "Change destinations for {0}", entry.label),
+			entry.destinationAriaLabel ?? localize('changeMigrationDestinations', 'Change destinations for {0}', entry.label),
 			() => {
 				this.callbacks.actionClicked('destinationsClicked');
 				this.callbacks.configureLocations(entry.categoryId!, entry.storage!);
 			},
 			'link',
 			undefined,
-			disposables,
+			disposables
 		);
 		destination.element.classList.add('migration-tree-group-destination');
 		destination.element.setAttribute('aria-haspopup', 'listbox');
@@ -1052,23 +1182,35 @@ export class CustomizationMigrationDashboard extends Disposable {
 			? entry.actionLabel
 			: entry.selectedCount === entry.count
 				? entry.actionLabel
-				: localize('migrationActionSelectedCount', "Migrate {0}...", entry.selectedCount);
+				: localize('migrationActionSelectedCount', 'Migrate {0}...', entry.selectedCount);
 		button.label = label;
-		button.setAriaLabel(localize('migrationAccessibleActionWithLabel', "{0}: {1}", label, entry.label));
+		button.setAriaLabel(localize('migrationAccessibleActionWithLabel', '{0}: {1}', label, entry.label));
 		button.enabled = !entry.migrateDisabled && entry.selectedCount > 0;
 	}
 
-	private button(parent: HTMLElement, key: string, label: string, ariaLabel: string, run: () => void, kind: 'primary' | 'secondary' | 'link' | 'icon' = 'secondary', icon?: ThemeIcon, disposables: DisposableStore = this.renderDisposables, hoverContent = ariaLabel): Button {
-		const button = disposables.add(new Button(parent, {
-			...defaultButtonStyles,
-			secondary: kind !== 'primary',
-			buttonSecondaryBackground: 'transparent',
-			buttonSecondaryForeground: kind === 'link' ? 'var(--vscode-textLink-foreground)' : 'var(--vscode-foreground)',
-			buttonSecondaryHoverBackground: 'var(--vscode-list-hoverBackground)',
-			buttonSecondaryBorder: kind === 'secondary' ? 'var(--vscode-contrastBorder, var(--vscode-widget-border))' : 'transparent',
-			ariaLabel,
-			title: false,
-		}));
+	private button(
+		parent: HTMLElement,
+		key: string,
+		label: string,
+		ariaLabel: string,
+		run: () => void,
+		kind: 'primary' | 'secondary' | 'link' | 'icon' = 'secondary',
+		icon?: ThemeIcon,
+		disposables: DisposableStore = this.renderDisposables,
+		hoverContent = ariaLabel
+	): Button {
+		const button = disposables.add(
+			new Button(parent, {
+				...defaultButtonStyles,
+				secondary: kind !== 'primary',
+				buttonSecondaryBackground: 'transparent',
+				buttonSecondaryForeground: kind === 'link' ? 'var(--vscode-textLink-foreground)' : 'var(--vscode-foreground)',
+				buttonSecondaryHoverBackground: 'var(--vscode-list-hoverBackground)',
+				buttonSecondaryBorder: kind === 'secondary' ? 'var(--vscode-contrastBorder, var(--vscode-widget-border))' : 'transparent',
+				ariaLabel,
+				title: false
+			})
+		);
 		button.element.classList.add(`migration-${kind}-button`);
 		button.label = label;
 		if (icon) {

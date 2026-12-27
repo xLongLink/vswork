@@ -19,7 +19,7 @@ export class RubyCommandLinePresenter implements ICommandLinePresenter {
 			return {
 				commandLine: extractedRuby,
 				language: 'ruby',
-				languageDisplayName: 'Ruby',
+				languageDisplayName: 'Ruby'
 			};
 		}
 		return undefined;

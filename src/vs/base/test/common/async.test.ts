@@ -18,20 +18,28 @@ import { Iterable } from '../../common/iterator.js';
 import { isWeb } from '../../common/platform.js';
 
 suite('Async', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('cancelablePromise', function () {
-		test('set token, don\'t wait for inner promise', function () {
+		test(`set token, don't wait for inner promise`, function () {
 			let canceled = 0;
 			const promise = async.createCancelablePromise(token => {
-				store.add(token.onCancellationRequested(_ => { canceled += 1; }));
-				return new Promise(resolve => { /*never*/ });
+				store.add(
+					token.onCancellationRequested(_ => {
+						canceled += 1;
+					})
+				);
+				return new Promise(resolve => {
+					/*never*/
+				});
 			});
-			const result = promise.then(_ => assert.ok(false), err => {
-				assert.strictEqual(canceled, 1);
-				assert.ok(isCancellationError(err));
-			});
+			const result = promise.then(
+				_ => assert.ok(false),
+				err => {
+					assert.strictEqual(canceled, 1);
+					assert.ok(isCancellationError(err));
+				}
+			);
 			promise.cancel();
 			promise.cancel(); // cancel only once
 			return result;
@@ -40,29 +48,37 @@ suite('Async', () => {
 		test('cancel despite inner promise being resolved', function () {
 			let canceled = 0;
 			const promise = async.createCancelablePromise(token => {
-				store.add(token.onCancellationRequested(_ => { canceled += 1; }));
+				store.add(
+					token.onCancellationRequested(_ => {
+						canceled += 1;
+					})
+				);
 				return Promise.resolve(1234);
 			});
-			const result = promise.then(_ => assert.ok(false), err => {
-				assert.strictEqual(canceled, 1);
-				assert.ok(isCancellationError(err));
-			});
+			const result = promise.then(
+				_ => assert.ok(false),
+				err => {
+					assert.strictEqual(canceled, 1);
+					assert.ok(isCancellationError(err));
+				}
+			);
 			promise.cancel();
 			return result;
 		});
 
 		test('cancel disposes result', function () {
-
 			const store = new DisposableStore();
 
 			const promise = async.createCancelablePromise(async token => {
 				return store;
 			});
-			promise.then(_ => assert.ok(false), err => {
-
-				assert.ok(isCancellationError(err));
-				assert.ok(store.isDisposed);
-			});
+			promise.then(
+				_ => assert.ok(false),
+				err => {
+					assert.ok(isCancellationError(err));
+					assert.ok(store.isDisposed);
+				}
+			);
 
 			promise.cancel();
 		});
@@ -80,9 +96,7 @@ suite('Async', () => {
 
 			order.push('afterCreate');
 
-			const promise = cancellablePromise
-				.then(undefined, err => null)
-				.then(() => order.push('finally'));
+			const promise = cancellablePromise.then(undefined, err => null).then(() => order.push('finally'));
 
 			cancellablePromise.cancel();
 			order.push('afterCancel');
@@ -102,9 +116,7 @@ suite('Async', () => {
 
 			order.push('afterCreate');
 
-			const promise = cancellablePromise
-				.then(undefined, err => null)
-				.then(() => order.push('finally'));
+			const promise = cancellablePromise.then(undefined, err => null).then(() => order.push('finally'));
 
 			cancellablePromise.cancel();
 			order.push('afterCancel');
@@ -126,9 +138,7 @@ suite('Async', () => {
 
 			order.push('afterCreate');
 
-			const promise = cancellablePromise
-				.then(undefined, err => null)
-				.then(() => order.push('finally'));
+			const promise = cancellablePromise.then(undefined, err => null).then(() => order.push('finally'));
 
 			return promise.then(() => assert.deepStrictEqual(order, ['in callback', 'afterCreate', 'cancelled', 'afterCancel', 'finally']));
 		});
@@ -148,21 +158,24 @@ suite('Async', () => {
 			let resolveWinner!: (value: number) => void;
 			let winnerCancellations = 0;
 			let loserCancellations = 0;
-			const winner = Object.assign(new Promise<number>(resolve => resolveWinner = resolve), { cancel: () => winnerCancellations++ });
-			const loser = Object.assign(new Promise<number>(() => { }), { cancel: () => loserCancellations++ });
+			const winner = Object.assign(new Promise<number>(resolve => (resolveWinner = resolve)), { cancel: () => winnerCancellations++ });
+			const loser = Object.assign(new Promise<number>(() => {}), { cancel: () => loserCancellations++ });
 			const race = async.raceCancellablePromises([winner, loser]);
 
 			resolveWinner(42);
 
-			assert.deepStrictEqual({
-				result: await race,
-				winnerCancellations,
-				loserCancellations
-			}, {
-				result: 42,
-				winnerCancellations: 0,
-				loserCancellations: 1
-			});
+			assert.deepStrictEqual(
+				{
+					result: await race,
+					winnerCancellations,
+					loserCancellations
+				},
+				{
+					result: 42,
+					winnerCancellations: 0,
+					loserCancellations: 1
+				}
+			);
 		});
 
 		test('preserves the error, cancels all promises, and handles cleanup rejection', async function () {
@@ -178,7 +191,7 @@ suite('Async', () => {
 				process.on('unhandledRejection', onUnhandledRejection);
 			}
 			const rejectingPromise = Object.assign(Promise.reject(expectedError), { cancel: () => rejectingPromiseCancellations++ });
-			const pendingPromise = Object.assign(new Promise<void>(() => { }), { cancel: () => pendingPromiseCancellations++ });
+			const pendingPromise = Object.assign(new Promise<void>(() => {}), { cancel: () => pendingPromiseCancellations++ });
 
 			try {
 				let actualError: unknown;
@@ -188,17 +201,20 @@ suite('Async', () => {
 					actualError = error;
 				}
 				await async.timeout(0);
-				assert.deepStrictEqual({
-					preservesError: actualError === expectedError,
-					rejectingPromiseCancellations,
-					pendingPromiseCancellations,
-					unhandledRejections
-				}, {
-					preservesError: true,
-					rejectingPromiseCancellations: 1,
-					pendingPromiseCancellations: 1,
-					unhandledRejections: []
-				});
+				assert.deepStrictEqual(
+					{
+						preservesError: actualError === expectedError,
+						rejectingPromiseCancellations,
+						pendingPromiseCancellations,
+						unhandledRejections
+					},
+					{
+						preservesError: true,
+						rejectingPromiseCancellations: 1,
+						pendingPromiseCancellations: 1,
+						unhandledRejections: []
+					}
+				);
 			} finally {
 				if (isWeb) {
 					globalThis.removeEventListener('unhandledrejection', onBrowserUnhandledRejection);
@@ -210,10 +226,12 @@ suite('Async', () => {
 
 		test('explicit cancellation cancels all pending promises', async function () {
 			const cancellationCounts = [0, 0];
-			const promises = cancellationCounts.map((_, index) => async.createCancelablePromise(token => {
-				store.add(token.onCancellationRequested(() => cancellationCounts[index]++));
-				return new Promise<void>(() => { });
-			}));
+			const promises = cancellationCounts.map((_, index) =>
+				async.createCancelablePromise(token => {
+					store.add(token.onCancellationRequested(() => cancellationCounts[index]++));
+					return new Promise<void>(() => {});
+				})
+			);
 			const race = async.raceCancellablePromises(promises);
 
 			race.cancel();
@@ -224,13 +242,16 @@ suite('Async', () => {
 				cancellationError = error;
 			}
 
-			assert.deepStrictEqual({
-				isCancellationError: isCancellationError(cancellationError),
-				cancellationCounts
-			}, {
-				isCancellationError: true,
-				cancellationCounts: [1, 1]
-			});
+			assert.deepStrictEqual(
+				{
+					isCancellationError: isCancellationError(cancellationError),
+					cancellationCounts
+				},
+				{
+					isCancellationError: true,
+					cancellationCounts: [1, 1]
+				}
+			);
 		});
 	});
 
@@ -244,11 +265,21 @@ suite('Async', () => {
 			const throttler = new async.Throttler();
 
 			return Promise.all([
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 1); }),
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 2); }),
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 2); }),
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 2); }),
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 2); })
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 1);
+				}),
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 2);
+				}),
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 2);
+				}),
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 2);
+				}),
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 2);
+				})
 			]).then(() => assert.strictEqual(count, 2));
 		});
 
@@ -259,18 +290,38 @@ suite('Async', () => {
 			const throttler = new async.Throttler();
 
 			return Promise.all([
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 1); }),
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 2); }),
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 2); }),
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 2); }),
-				throttler.queue(factory).then((result) => { assert.strictEqual(result, 2); })
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 1);
+				}),
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 2);
+				}),
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 2);
+				}),
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 2);
+				}),
+				throttler.queue(factory).then(result => {
+					assert.strictEqual(result, 2);
+				})
 			]).then(() => {
 				return Promise.all([
-					throttler.queue(factory).then((result) => { assert.strictEqual(result, 3); }),
-					throttler.queue(factory).then((result) => { assert.strictEqual(result, 4); }),
-					throttler.queue(factory).then((result) => { assert.strictEqual(result, 4); }),
-					throttler.queue(factory).then((result) => { assert.strictEqual(result, 4); }),
-					throttler.queue(factory).then((result) => { assert.strictEqual(result, 4); })
+					throttler.queue(factory).then(result => {
+						assert.strictEqual(result, 3);
+					}),
+					throttler.queue(factory).then(result => {
+						assert.strictEqual(result, 4);
+					}),
+					throttler.queue(factory).then(result => {
+						assert.strictEqual(result, 4);
+					}),
+					throttler.queue(factory).then(result => {
+						assert.strictEqual(result, 4);
+					}),
+					throttler.queue(factory).then(result => {
+						assert.strictEqual(result, 4);
+					})
 				]);
 			});
 		});
@@ -284,9 +335,21 @@ suite('Async', () => {
 
 			const promises: Promise<any>[] = [];
 
-			promises.push(throttler.queue(factoryFactory(1)).then((n) => { assert.strictEqual(n, 1); }));
-			promises.push(throttler.queue(factoryFactory(2)).then((n) => { assert.strictEqual(n, 3); }));
-			promises.push(throttler.queue(factoryFactory(3)).then((n) => { assert.strictEqual(n, 3); }));
+			promises.push(
+				throttler.queue(factoryFactory(1)).then(n => {
+					assert.strictEqual(n, 1);
+				})
+			);
+			promises.push(
+				throttler.queue(factoryFactory(2)).then(n => {
+					assert.strictEqual(n, 3);
+				})
+			);
+			promises.push(
+				throttler.queue(factoryFactory(3)).then(n => {
+					assert.strictEqual(n, 3);
+				})
+			);
 
 			return Promise.all(promises);
 		});
@@ -302,11 +365,7 @@ suite('Async', () => {
 					queuedCalls++;
 					throw queuedError;
 				};
-				const results = Promise.allSettled([
-					throttler.queue(() => activeTask.p),
-					throttler.queue(factory),
-					throttler.queue(factory),
-				]);
+				const results = Promise.allSettled([throttler.queue(() => activeTask.p), throttler.queue(factory), throttler.queue(factory)]);
 
 				if (activeRejects) {
 					activeTask.error(activeError);
@@ -316,15 +375,18 @@ suite('Async', () => {
 
 				const settled = await results;
 				const recovered = await throttler.queue(async () => 2);
-				assert.deepStrictEqual({ settled, queuedCalls, recovered }, {
-					settled: [
-						activeRejects ? { status: 'rejected', reason: activeError } : { status: 'fulfilled', value: 1 },
-						{ status: 'rejected', reason: queuedError },
-						{ status: 'rejected', reason: queuedError },
-					],
-					queuedCalls: 1,
-					recovered: 2,
-				});
+				assert.deepStrictEqual(
+					{ settled, queuedCalls, recovered },
+					{
+						settled: [
+							activeRejects ? { status: 'rejected', reason: activeError } : { status: 'fulfilled', value: 1 },
+							{ status: 'rejected', reason: queuedError },
+							{ status: 'rejected', reason: queuedError }
+						],
+						queuedCalls: 1,
+						recovered: 2
+					}
+				);
 			});
 		}
 
@@ -373,7 +435,9 @@ suite('Async', () => {
 			let queuedCalls = 0;
 
 			const active = throttler.queue(() => activeTask.p);
-			const queued = throttler.queue(async () => { queuedCalls++; });
+			const queued = throttler.queue(async () => {
+				queuedCalls++;
+			});
 			throttler.dispose();
 			const retainedAfterDispose = (throttler as unknown as { queuedPromiseFactory: unknown }).queuedPromiseFactory;
 
@@ -399,13 +463,28 @@ suite('Async', () => {
 
 			assert(!delayer.isTriggered());
 
-			promises.push(delayer.trigger(factory).then((result) => { assert.strictEqual(result, 1); assert(!delayer.isTriggered()); }));
+			promises.push(
+				delayer.trigger(factory).then(result => {
+					assert.strictEqual(result, 1);
+					assert(!delayer.isTriggered());
+				})
+			);
 			assert(delayer.isTriggered());
 
-			promises.push(delayer.trigger(factory).then((result) => { assert.strictEqual(result, 1); assert(!delayer.isTriggered()); }));
+			promises.push(
+				delayer.trigger(factory).then(result => {
+					assert.strictEqual(result, 1);
+					assert(!delayer.isTriggered());
+				})
+			);
 			assert(delayer.isTriggered());
 
-			promises.push(delayer.trigger(factory).then((result) => { assert.strictEqual(result, 1); assert(!delayer.isTriggered()); }));
+			promises.push(
+				delayer.trigger(factory).then(result => {
+					assert.strictEqual(result, 1);
+					assert(!delayer.isTriggered());
+				})
+			);
 			assert(delayer.isTriggered());
 
 			return Promise.all(promises).then(() => {
@@ -424,13 +503,28 @@ suite('Async', () => {
 
 			assert(!delayer.isTriggered());
 
-			promises.push(delayer.trigger(factory).then((result) => { assert.strictEqual(result, 1); assert(!delayer.isTriggered()); }));
+			promises.push(
+				delayer.trigger(factory).then(result => {
+					assert.strictEqual(result, 1);
+					assert(!delayer.isTriggered());
+				})
+			);
 			assert(delayer.isTriggered());
 
-			promises.push(delayer.trigger(factory).then((result) => { assert.strictEqual(result, 1); assert(!delayer.isTriggered()); }));
+			promises.push(
+				delayer.trigger(factory).then(result => {
+					assert.strictEqual(result, 1);
+					assert(!delayer.isTriggered());
+				})
+			);
 			assert(delayer.isTriggered());
 
-			promises.push(delayer.trigger(factory).then((result) => { assert.strictEqual(result, 1); assert(!delayer.isTriggered()); }));
+			promises.push(
+				delayer.trigger(factory).then(result => {
+					assert.strictEqual(result, 1);
+					assert(!delayer.isTriggered());
+				})
+			);
 			assert(delayer.isTriggered());
 
 			return Promise.all(promises).then(() => {
@@ -441,7 +535,7 @@ suite('Async', () => {
 		suite('ThrottledDelayer', () => {
 			test('promise should resolve if disposed', async () => {
 				const throttledDelayer = new async.ThrottledDelayer<void>(100);
-				const promise = throttledDelayer.trigger(async () => { }, 0);
+				const promise = throttledDelayer.trigger(async () => {}, 0);
 				throttledDelayer.dispose();
 
 				try {
@@ -455,7 +549,7 @@ suite('Async', () => {
 			test('trigger after dispose throws', async () => {
 				const throttledDelayer = new async.ThrottledDelayer<void>(100);
 				throttledDelayer.dispose();
-				await assert.rejects(() => throttledDelayer.trigger(async () => { }, 0));
+				await assert.rejects(() => throttledDelayer.trigger(async () => {}, 0));
 			});
 
 			test('cancel releases the pending task', async () => {
@@ -468,7 +562,10 @@ suite('Async', () => {
 
 				const canceledWithCancellationError = await canceled.then(() => false, isCancellationError);
 				const result = await throttledDelayer.trigger(async () => 42);
-				assert.deepStrictEqual({ retainedAfterCancel, canceledWithCancellationError, taskCalls, result }, { retainedAfterCancel: null, canceledWithCancellationError: true, taskCalls: 0, result: 42 });
+				assert.deepStrictEqual(
+					{ retainedAfterCancel, canceledWithCancellationError, taskCalls, result },
+					{ retainedAfterCancel: null, canceledWithCancellationError: true, taskCalls: 0, result: 42 }
+				);
 			});
 		});
 
@@ -482,11 +579,14 @@ suite('Async', () => {
 
 			assert(!delayer.isTriggered());
 
-			const p = delayer.trigger(factory).then(() => {
-				assert(false);
-			}, () => {
-				assert(true, 'yes, it was cancelled');
-			});
+			const p = delayer.trigger(factory).then(
+				() => {
+					assert(false);
+				},
+				() => {
+					assert(true, 'yes, it was cancelled');
+				}
+			);
 
 			assert(delayer.isTriggered());
 			delayer.cancel();
@@ -505,11 +605,14 @@ suite('Async', () => {
 
 			assert(!delayer.isTriggered());
 
-			const p = delayer.trigger(factory).then(() => {
-				assert(false);
-			}, () => {
-				assert(true, 'yes, it was cancelled');
-			});
+			const p = delayer.trigger(factory).then(
+				() => {
+					assert(false);
+				},
+				() => {
+					assert(true, 'yes, it was cancelled');
+				}
+			);
 
 			assert(delayer.isTriggered());
 			delayer.cancel();
@@ -529,13 +632,25 @@ suite('Async', () => {
 
 			assert(!delayer.isTriggered());
 
-			promises.push(delayer.trigger(factory).then(undefined, () => { assert(true, 'yes, it was cancelled'); }));
+			promises.push(
+				delayer.trigger(factory).then(undefined, () => {
+					assert(true, 'yes, it was cancelled');
+				})
+			);
 			assert(delayer.isTriggered());
 
-			promises.push(delayer.trigger(factory).then(undefined, () => { assert(true, 'yes, it was cancelled'); }));
+			promises.push(
+				delayer.trigger(factory).then(undefined, () => {
+					assert(true, 'yes, it was cancelled');
+				})
+			);
 			assert(delayer.isTriggered());
 
-			promises.push(delayer.trigger(factory).then(undefined, () => { assert(true, 'yes, it was cancelled'); }));
+			promises.push(
+				delayer.trigger(factory).then(undefined, () => {
+					assert(true, 'yes, it was cancelled');
+				})
+			);
 			assert(delayer.isTriggered());
 
 			delayer.cancel();
@@ -556,14 +671,22 @@ suite('Async', () => {
 
 			assert(!delayer.isTriggered());
 
-			const p = delayer.trigger(factory).then((result) => {
+			const p = delayer.trigger(factory).then(result => {
 				assert.strictEqual(result, 1);
 				assert(!delayer.isTriggered());
 
-				promises.push(delayer.trigger(factory).then(undefined, () => { assert(true, 'yes, it was cancelled'); }));
+				promises.push(
+					delayer.trigger(factory).then(undefined, () => {
+						assert(true, 'yes, it was cancelled');
+					})
+				);
 				assert(delayer.isTriggered());
 
-				promises.push(delayer.trigger(factory).then(undefined, () => { assert(true, 'yes, it was cancelled'); }));
+				promises.push(
+					delayer.trigger(factory).then(undefined, () => {
+						assert(true, 'yes, it was cancelled');
+					})
+				);
 				assert(delayer.isTriggered());
 
 				delayer.cancel();
@@ -573,10 +696,20 @@ suite('Async', () => {
 
 					assert(!delayer.isTriggered());
 
-					promises.push(delayer.trigger(factory).then(() => { assert.strictEqual(result, 1); assert(!delayer.isTriggered()); }));
+					promises.push(
+						delayer.trigger(factory).then(() => {
+							assert.strictEqual(result, 1);
+							assert(!delayer.isTriggered());
+						})
+					);
 					assert(delayer.isTriggered());
 
-					promises.push(delayer.trigger(factory).then(() => { assert.strictEqual(result, 1); assert(!delayer.isTriggered()); }));
+					promises.push(
+						delayer.trigger(factory).then(() => {
+							assert.strictEqual(result, 1);
+							assert(!delayer.isTriggered());
+						})
+					);
 					assert(delayer.isTriggered());
 
 					const p = Promise.all(promises).then(() => {
@@ -606,9 +739,21 @@ suite('Async', () => {
 
 			assert(!delayer.isTriggered());
 
-			promises.push(delayer.trigger(factoryFactory(1)).then((n) => { assert.strictEqual(n, 3); }));
-			promises.push(delayer.trigger(factoryFactory(2)).then((n) => { assert.strictEqual(n, 3); }));
-			promises.push(delayer.trigger(factoryFactory(3)).then((n) => { assert.strictEqual(n, 3); }));
+			promises.push(
+				delayer.trigger(factoryFactory(1)).then(n => {
+					assert.strictEqual(n, 3);
+				})
+			);
+			promises.push(
+				delayer.trigger(factoryFactory(2)).then(n => {
+					assert.strictEqual(n, 3);
+				})
+			);
+			promises.push(
+				delayer.trigger(factoryFactory(3)).then(n => {
+					assert.strictEqual(n, 3);
+				})
+			);
 
 			const p = Promise.all(promises).then(() => {
 				assert(!delayer.isTriggered());
@@ -630,7 +775,10 @@ suite('Async', () => {
 
 				const canceledWithCancellationError = await canceled.then(() => false, isCancellationError);
 				const result = await delayer.trigger(() => 42);
-				assert.deepStrictEqual({ retainedAfterRelease, canceledWithCancellationError, taskCalls, result }, { retainedAfterRelease: null, canceledWithCancellationError: true, taskCalls: 0, result: 42 });
+				assert.deepStrictEqual(
+					{ retainedAfterRelease, canceledWithCancellationError, taskCalls, result },
+					{ retainedAfterRelease: null, canceledWithCancellationError: true, taskCalls: 0, result: 42 }
+				);
 			});
 		}
 
@@ -650,15 +798,24 @@ suite('Async', () => {
 			const delayer = store.add(new async.Delayer<number>(MicrotaskDelay.MicrotaskDelay));
 			const calls: string[] = [];
 
-			const canceled = delayer.trigger(() => { calls.push('canceled'); return 1; });
+			const canceled = delayer.trigger(() => {
+				calls.push('canceled');
+				return 1;
+			});
 			let retriggered!: Promise<number | string>;
 			// runs after the delay elapsed but before the canceled task is invoked
 			queueMicrotask(() => {
 				delayer.cancel();
-				retriggered = delayer.trigger(() => { calls.push('retriggered'); return 2; });
+				retriggered = delayer.trigger(() => {
+					calls.push('retriggered');
+					return 2;
+				});
 			});
 
-			const canceledResult = await canceled.then(value => value, error => isCancellationError(error) ? 'canceled' : error);
+			const canceledResult = await canceled.then(
+				value => value,
+				error => (isCancellationError(error) ? 'canceled' : error)
+			);
 			const stillPending = async.timeout(10);
 			const retriggeredResult = await Promise.race([retriggered, stillPending.then(() => 'pending')]);
 			stillPending.cancel();
@@ -672,13 +829,7 @@ suite('Async', () => {
 				return Promise.resolve(n);
 			};
 
-			return async.sequence([
-				factoryFactory(1),
-				factoryFactory(2),
-				factoryFactory(3),
-				factoryFactory(4),
-				factoryFactory(5),
-			]).then((result) => {
+			return async.sequence([factoryFactory(1), factoryFactory(2), factoryFactory(3), factoryFactory(4), factoryFactory(5)]).then(result => {
 				assert.strictEqual(5, result.length);
 				assert.strictEqual(1, result[0]);
 				assert.strictEqual(2, result[1]);
@@ -695,7 +846,10 @@ suite('Async', () => {
 			const factoryFactory = (n: number) => () => {
 				activePromises++;
 				assert(activePromises < 6);
-				return async.timeout(0).then(() => { activePromises--; return n; });
+				return async.timeout(0).then(() => {
+					activePromises--;
+					return n;
+				});
 			};
 
 			const limiter = new async.Limiter(5);
@@ -703,23 +857,22 @@ suite('Async', () => {
 			const promises: Promise<any>[] = [];
 			[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(n => promises.push(limiter.queue(factoryFactory(n))));
 
-			return Promise.all(promises).then((res) => {
+			return Promise.all(promises).then(res => {
 				assert.strictEqual(10, res.length);
 				assert.deepStrictEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], res);
 			});
 		});
 	});
 
-
 	suite('Queue', () => {
 		test('simple', function () {
 			const queue = new async.Queue();
 
 			let syncPromise = false;
-			const f1 = () => Promise.resolve(true).then(() => syncPromise = true);
+			const f1 = () => Promise.resolve(true).then(() => (syncPromise = true));
 
 			let asyncPromise = false;
-			const f2 = () => async.timeout(10).then(() => asyncPromise = true);
+			const f2 = () => async.timeout(10).then(() => (asyncPromise = true));
 
 			assert.strictEqual(queue.size, 0);
 
@@ -750,7 +903,6 @@ suite('Async', () => {
 			queue.queue(task);
 			assert.strictEqual(queue.size, 3);
 
-
 			await p1;
 
 			assert.strictEqual(workCounter, 1);
@@ -775,7 +927,6 @@ suite('Async', () => {
 			await p1;
 			assert.strictEqual(workCounter, 1);
 			assert.strictEqual(queue.size, 0); // has been cleared
-
 
 			const p2 = queue.queue(task);
 			await p2;
@@ -819,12 +970,12 @@ suite('Async', () => {
 		test('drain timing', async function () {
 			const queue = new async.Queue();
 
-			const logicClock = new class {
+			const logicClock = new (class {
 				private time = 0;
 				tick() {
 					return this.time++;
 				}
-			};
+			})();
 
 			let didDrainTime = 0;
 			let didFinishTime1 = 0;
@@ -844,7 +995,6 @@ suite('Async', () => {
 				didFinishTime2 = logicClock.tick();
 			});
 
-
 			await Promise.all([p1, p2]);
 
 			assert.strictEqual(didFinishTime1, 0);
@@ -859,11 +1009,13 @@ suite('Async', () => {
 			const queue = new async.Queue();
 
 			let drainCount = 0;
-			const d = queue.onDrained(() => { drainCount++; });
-			queue.queue(async () => { });
-			queue.queue(async () => { });
-			queue.queue(async () => { });
-			queue.queue(async () => { });
+			const d = queue.onDrained(() => {
+				drainCount++;
+			});
+			queue.queue(async () => {});
+			queue.queue(async () => {});
+			queue.queue(async () => {});
+			queue.queue(async () => {});
 			assert.strictEqual(drainCount, 0);
 			assert.strictEqual(queue.size, 4);
 
@@ -915,7 +1067,7 @@ suite('Async', () => {
 
 			queue.queue(f1);
 			queue.queue(f2);
-			queue.queue(f3).then(undefined, () => error = true);
+			queue.queue(f3).then(undefined, () => (error = true));
 			queue.queue(f4);
 			return queue.queue(f5).then(() => {
 				assert.strictEqual(res[0], 1);
@@ -958,7 +1110,7 @@ suite('Async', () => {
 			const queue = new async.Queue();
 
 			let drained = false;
-			const onDrained = Event.toPromise(queue.onDrained).then(() => drained = true);
+			const onDrained = Event.toPromise(queue.onDrained).then(() => (drained = true));
 
 			const res: number[] = [];
 
@@ -989,12 +1141,16 @@ suite('Async', () => {
 			await queue.whenDrained(); // returns immediately since empty
 
 			let done1 = false;
-			queue.queueFor(URI.file('/some/path'), async () => { done1 = true; });
+			queue.queueFor(URI.file('/some/path'), async () => {
+				done1 = true;
+			});
 			await queue.whenDrained(); // returns immediately since no work scheduled
 			assert.strictEqual(done1, true);
 
 			let done2 = false;
-			queue.queueFor(URI.file('/some/other/path'), async () => { done2 = true; });
+			queue.queueFor(URI.file('/some/other/path'), async () => {
+				done2 = true;
+			});
 			await queue.whenDrained(); // returns immediately since no work scheduled
 			assert.strictEqual(done2, true);
 
@@ -1003,7 +1159,7 @@ suite('Async', () => {
 			queue.queueFor(URI.file('/some/path'), () => w1.p);
 
 			let drained = false;
-			queue.whenDrained().then(() => drained = true);
+			queue.whenDrained().then(() => (drained = true));
 			assert.strictEqual(drained, false);
 			await w1.complete();
 			await async.timeout(0);
@@ -1016,7 +1172,7 @@ suite('Async', () => {
 			queue.queueFor(URI.file('/some/other/path'), () => w3.p);
 
 			drained = false;
-			queue.whenDrained().then(() => drained = true);
+			queue.whenDrained().then(() => (drained = true));
 
 			queue.dispose();
 			await async.timeout(0);
@@ -1029,14 +1185,18 @@ suite('Async', () => {
 			return runWithFakedTimers({ useFakeTimers: true }, async () => {
 				let counter = 0;
 
-				const res = await async.retry(() => {
-					counter++;
-					if (counter < 2) {
-						return Promise.reject(new Error('fail'));
-					}
+				const res = await async.retry(
+					() => {
+						counter++;
+						if (counter < 2) {
+							return Promise.reject(new Error('fail'));
+						}
 
-					return Promise.resolve(true);
-				}, 10, 3);
+						return Promise.resolve(true);
+					},
+					10,
+					3
+				);
 
 				assert.strictEqual(res, true);
 			});
@@ -1046,9 +1206,13 @@ suite('Async', () => {
 			return runWithFakedTimers({ useFakeTimers: true }, async () => {
 				const expectedError = new Error('fail');
 				try {
-					await async.retry(() => {
-						return Promise.reject(expectedError);
-					}, 10, 3);
+					await async.retry(
+						() => {
+							return Promise.reject(expectedError);
+						},
+						10,
+						3
+					);
 				} catch (error) {
 					assert.strictEqual(error, error);
 				}
@@ -1090,11 +1254,22 @@ suite('Async', () => {
 			const sequentializer = new async.TaskSequentializer();
 
 			let pendingDone = false;
-			sequentializer.run(1, async.timeout(1).then(() => { pendingDone = true; return; }));
+			sequentializer.run(
+				1,
+				async.timeout(1).then(() => {
+					pendingDone = true;
+					return;
+				})
+			);
 
 			// queued finishes instantly
 			let queuedDone = false;
-			const res = sequentializer.queue(() => Promise.resolve(null).then(() => { queuedDone = true; return; }));
+			const res = sequentializer.queue(() =>
+				Promise.resolve(null).then(() => {
+					queuedDone = true;
+					return;
+				})
+			);
 
 			assert.ok(sequentializer.hasQueued());
 
@@ -1108,11 +1283,22 @@ suite('Async', () => {
 			const sequentializer = new async.TaskSequentializer();
 
 			let pendingDone = false;
-			sequentializer.run(1, async.timeout(1).then(() => { pendingDone = true; return; }));
+			sequentializer.run(
+				1,
+				async.timeout(1).then(() => {
+					pendingDone = true;
+					return;
+				})
+			);
 
 			// queued finishes after async.timeout
 			let queuedDone = false;
-			const res = sequentializer.queue(() => async.timeout(1).then(() => { queuedDone = true; return; }));
+			const res = sequentializer.queue(() =>
+				async.timeout(1).then(() => {
+					queuedDone = true;
+					return;
+				})
+			);
 
 			await res;
 			assert.ok(pendingDone);
@@ -1131,7 +1317,13 @@ suite('Async', () => {
 			const sequentializer = new async.TaskSequentializer();
 
 			let pendingDone = false;
-			sequentializer.run(1, async.timeout(1).then(() => { pendingDone = true; return; }));
+			sequentializer.run(
+				1,
+				async.timeout(1).then(() => {
+					pendingDone = true;
+					return;
+				})
+			);
 
 			await sequentializer.join();
 			assert.ok(pendingDone);
@@ -1142,11 +1334,22 @@ suite('Async', () => {
 			const sequentializer = new async.TaskSequentializer();
 
 			let pendingDone = false;
-			sequentializer.run(1, async.timeout(1).then(() => { pendingDone = true; return; }));
+			sequentializer.run(
+				1,
+				async.timeout(1).then(() => {
+					pendingDone = true;
+					return;
+				})
+			);
 
 			// queued finishes after async.timeout
 			let queuedDone = false;
-			sequentializer.queue(() => async.timeout(1).then(() => { queuedDone = true; return; }));
+			sequentializer.queue(() =>
+				async.timeout(1).then(() => {
+					queuedDone = true;
+					return;
+				})
+			);
 
 			await sequentializer.join();
 			assert.ok(pendingDone);
@@ -1159,17 +1362,38 @@ suite('Async', () => {
 			const sequentializer = new async.TaskSequentializer();
 
 			let pendingDone = false;
-			sequentializer.run(1, async.timeout(1).then(() => { pendingDone = true; return; }));
+			sequentializer.run(
+				1,
+				async.timeout(1).then(() => {
+					pendingDone = true;
+					return;
+				})
+			);
 
 			// queued finishes after async.timeout
 			let firstDone = false;
-			const firstRes = sequentializer.queue(() => async.timeout(2).then(() => { firstDone = true; return; }));
+			const firstRes = sequentializer.queue(() =>
+				async.timeout(2).then(() => {
+					firstDone = true;
+					return;
+				})
+			);
 
 			let secondDone = false;
-			const secondRes = sequentializer.queue(() => async.timeout(3).then(() => { secondDone = true; return; }));
+			const secondRes = sequentializer.queue(() =>
+				async.timeout(3).then(() => {
+					secondDone = true;
+					return;
+				})
+			);
 
 			let thirdDone = false;
-			const thirdRes = sequentializer.queue(() => async.timeout(4).then(() => { thirdDone = true; return; }));
+			const thirdRes = sequentializer.queue(() =>
+				async.timeout(4).then(() => {
+					thirdDone = true;
+					return;
+				})
+			);
 
 			await Promise.all([firstRes, secondRes, thirdRes]);
 			assert.ok(pendingDone);
@@ -1184,7 +1408,7 @@ suite('Async', () => {
 
 			let pendingCancelled = false;
 			const timeout = async.timeout(1, ctsTimeout.token);
-			sequentializer.run(1, timeout, () => pendingCancelled = true);
+			sequentializer.run(1, timeout, () => (pendingCancelled = true));
 			sequentializer.cancelRunning();
 
 			assert.ok(pendingCancelled);
@@ -1195,7 +1419,7 @@ suite('Async', () => {
 	suite('disposableTimeout', () => {
 		test('handler only success', async () => {
 			let cb = false;
-			const t = async.disposableTimeout(() => cb = true);
+			const t = async.disposableTimeout(() => (cb = true));
 
 			await async.timeout(0);
 
@@ -1206,7 +1430,7 @@ suite('Async', () => {
 
 		test('handler only cancel', async () => {
 			let cb = false;
-			const t = async.disposableTimeout(() => cb = true);
+			const t = async.disposableTimeout(() => (cb = true));
 			t.dispose();
 
 			await async.timeout(0);
@@ -1217,7 +1441,7 @@ suite('Async', () => {
 		test('store managed success', async () => {
 			let cb = false;
 			const s = new DisposableStore();
-			async.disposableTimeout(() => cb = true, 0, s);
+			async.disposableTimeout(() => (cb = true), 0, s);
 
 			await async.timeout(0);
 
@@ -1229,7 +1453,7 @@ suite('Async', () => {
 		test('store managed cancel via disposable', async () => {
 			let cb = false;
 			const s = new DisposableStore();
-			const t = async.disposableTimeout(() => cb = true, 0, s);
+			const t = async.disposableTimeout(() => (cb = true), 0, s);
 			t.dispose();
 
 			await async.timeout(0);
@@ -1242,7 +1466,7 @@ suite('Async', () => {
 		test('store managed cancel via store', async () => {
 			let cb = false;
 			const s = new DisposableStore();
-			async.disposableTimeout(() => cb = true, 0, s);
+			async.disposableTimeout(() => (cb = true), 0, s);
 			s.dispose();
 
 			await async.timeout(0);
@@ -1255,7 +1479,7 @@ suite('Async', () => {
 		test('fires after a delay larger than the setTimeout maximum', () => {
 			return runWithFakedTimers({ useFakeTimers: true }, async () => {
 				let cb = false;
-				const t = async.disposableLongTimeout(() => cb = true, async.MAX_TIMEOUT_DELAY * 2 + 1000);
+				const t = async.disposableLongTimeout(() => (cb = true), async.MAX_TIMEOUT_DELAY * 2 + 1000);
 
 				await async.timeout(async.MAX_TIMEOUT_DELAY * 2 + 2000);
 
@@ -1267,7 +1491,7 @@ suite('Async', () => {
 		test('does not fire after disposal mid-wait', () => {
 			return runWithFakedTimers({ useFakeTimers: true }, async () => {
 				let cb = false;
-				const t = async.disposableLongTimeout(() => cb = true, async.MAX_TIMEOUT_DELAY * 2);
+				const t = async.disposableLongTimeout(() => (cb = true), async.MAX_TIMEOUT_DELAY * 2);
 
 				await async.timeout(async.MAX_TIMEOUT_DELAY); // advance one chunk, then re-armed
 				t.dispose();
@@ -1281,7 +1505,7 @@ suite('Async', () => {
 			return runWithFakedTimers({ useFakeTimers: true }, async () => {
 				let cb = false;
 				const s = new DisposableStore();
-				async.disposableLongTimeout(() => cb = true, async.MAX_TIMEOUT_DELAY + 500, s);
+				async.disposableLongTimeout(() => (cb = true), async.MAX_TIMEOUT_DELAY + 500, s);
 
 				await async.timeout(async.MAX_TIMEOUT_DELAY + 1000);
 
@@ -1294,7 +1518,7 @@ suite('Async', () => {
 			return runWithFakedTimers({ useFakeTimers: true }, async () => {
 				let cb = false;
 				const s = new DisposableStore();
-				async.disposableLongTimeout(() => cb = true, async.MAX_TIMEOUT_DELAY * 2, s);
+				async.disposableLongTimeout(() => (cb = true), async.MAX_TIMEOUT_DELAY * 2, s);
 				s.dispose();
 
 				await async.timeout(async.MAX_TIMEOUT_DELAY * 2);
@@ -1328,7 +1552,10 @@ suite('Async', () => {
 
 		let triggered = false;
 		const timeout = async.timeout(100, ctsTimeout.token);
-		const p = async.raceCancellation(timeout.then(() => triggered = true), cts.token);
+		const p = async.raceCancellation(
+			timeout.then(() => (triggered = true)),
+			cts.token
+		);
 		cts.cancel();
 
 		await p;
@@ -1346,7 +1573,11 @@ suite('Async', () => {
 
 		const ctsTimeout1 = store.add(new CancellationTokenSource());
 		const timeout1 = async.timeout(100, ctsTimeout1.token);
-		const p1 = async.raceTimeout(timeout1.then(() => triggered = true), 1, () => timedout = true);
+		const p1 = async.raceTimeout(
+			timeout1.then(() => (triggered = true)),
+			1,
+			() => (timedout = true)
+		);
 		cts.cancel();
 
 		await p1;
@@ -1360,7 +1591,11 @@ suite('Async', () => {
 
 		const ctsTimeout2 = store.add(new CancellationTokenSource());
 		const timeout2 = async.timeout(1, ctsTimeout2.token);
-		const p2 = async.raceTimeout(timeout2.then(() => triggered = true), 100, () => timedout = true);
+		const p2 = async.raceTimeout(
+			timeout2.then(() => (triggered = true)),
+			100,
+			() => (timedout = true)
+		);
 		cts.cancel();
 
 		await p2;
@@ -1376,12 +1611,17 @@ suite('Async', () => {
 		const r1 = await s.queue('key1', () => Promise.resolve('hello'));
 		assert.strictEqual(r1, 'hello');
 
-		await s.queue('key2', () => Promise.reject(new Error('failed'))).then(() => {
-			throw new Error('should not be resolved');
-		}, err => {
-			// Expected error
-			assert.strictEqual(err.message, 'failed');
-		});
+		await s
+			.queue('key2', () => Promise.reject(new Error('failed')))
+			.then(
+				() => {
+					throw new Error('should not be resolved');
+				},
+				err => {
+					// Expected error
+					assert.strictEqual(err.message, 'failed');
+				}
+			);
 
 		// Still works after a queued promise is rejected
 		const r3 = await s.queue('key2', () => Promise.resolve('hello'));
@@ -1405,11 +1645,7 @@ suite('Async', () => {
 
 	suite('firstParallel', () => {
 		test('simple', async () => {
-			const a = await async.firstParallel([
-				Promise.resolve(1),
-				Promise.resolve(2),
-				Promise.resolve(3),
-			], v => v === 2);
+			const a = await async.firstParallel([Promise.resolve(1), Promise.resolve(2), Promise.resolve(3)], v => v === 2);
 			assert.strictEqual(a, 2);
 		});
 
@@ -1427,13 +1663,13 @@ suite('Async', () => {
 
 		test('cancels', async () => {
 			let ct1: CancellationToken;
-			const p1 = async.createCancelablePromise(async (ct) => {
+			const p1 = async.createCancelablePromise(async ct => {
 				ct1 = ct;
 				await async.timeout(200, ct);
 				return 1;
 			});
 			let ct2: CancellationToken;
-			const p2 = async.createCancelablePromise(async (ct) => {
+			const p2 = async.createCancelablePromise(async ct => {
 				ct2 = ct;
 				await async.timeout(2, ct);
 				return 2;
@@ -1446,13 +1682,13 @@ suite('Async', () => {
 
 		test('rejection handling', async () => {
 			let ct1: CancellationToken;
-			const p1 = async.createCancelablePromise(async (ct) => {
+			const p1 = async.createCancelablePromise(async ct => {
 				ct1 = ct;
 				await async.timeout(200, ct);
 				return 1;
 			});
 			let ct2: CancellationToken;
-			const p2 = async.createCancelablePromise(async (ct) => {
+			const p2 = async.createCancelablePromise(async ct => {
 				ct2 = ct;
 				await async.timeout(2, ct);
 				throw new Error('oh no');
@@ -1596,7 +1832,6 @@ suite('Async', () => {
 
 	suite('Promises.withAsyncBody', () => {
 		test('basics', async () => {
-
 			const p1 = async.Promises.withAsyncBody(async (resolve, reject) => {
 				resolve(1);
 			});
@@ -1633,7 +1868,6 @@ suite('Async', () => {
 	});
 
 	suite('ThrottledWorker', () => {
-
 		function assertArrayEquals(actual: unknown[], expected: unknown[]) {
 			assert.strictEqual(actual.length, expected.length);
 
@@ -1646,7 +1880,7 @@ suite('Async', () => {
 			let handled: number[] = [];
 
 			let handledCallback: Function;
-			let handledPromise = new Promise(resolve => handledCallback = resolve);
+			let handledPromise = new Promise(resolve => (handledCallback = resolve));
 			let handledCounterToResolve = 1;
 			let currentHandledCounter = 0;
 
@@ -1657,16 +1891,21 @@ suite('Async', () => {
 				if (currentHandledCounter === handledCounterToResolve) {
 					handledCallback();
 
-					handledPromise = new Promise(resolve => handledCallback = resolve);
+					handledPromise = new Promise(resolve => (handledCallback = resolve));
 					currentHandledCounter = 0;
 				}
 			};
 
-			const worker = store.add(new async.ThrottledWorker<number>({
-				maxWorkChunkSize: 5,
-				maxBufferedWork: undefined,
-				throttleDelay: 1
-			}, handler));
+			const worker = store.add(
+				new async.ThrottledWorker<number>(
+					{
+						maxWorkChunkSize: 5,
+						maxBufferedWork: undefined,
+						throttleDelay: 1
+					},
+					handler
+				)
+			);
 
 			// Work less than chunk size
 
@@ -1774,11 +2013,16 @@ suite('Async', () => {
 			const handled: number[] = [];
 			const handler = (units: readonly number[]) => handled.push(...units);
 
-			const worker = store.add(new async.ThrottledWorker<number>({
-				maxWorkChunkSize: 5,
-				maxBufferedWork: 5,
-				throttleDelay: 1
-			}, handler));
+			const worker = store.add(
+				new async.ThrottledWorker<number>(
+					{
+						maxWorkChunkSize: 5,
+						maxBufferedWork: 5,
+						throttleDelay: 1
+					},
+					handler
+				)
+			);
 
 			let worked = worker.work([1, 2, 3]);
 			assert.strictEqual(worked, true);
@@ -1800,11 +2044,16 @@ suite('Async', () => {
 			const handled: number[] = [];
 			const handler = (units: readonly number[]) => handled.push(...units);
 
-			const worker = store.add(new async.ThrottledWorker<number>({
-				maxWorkChunkSize: 5,
-				maxBufferedWork: 5,
-				throttleDelay: 1
-			}, handler));
+			const worker = store.add(
+				new async.ThrottledWorker<number>(
+					{
+						maxWorkChunkSize: 5,
+						maxBufferedWork: 5,
+						throttleDelay: 1
+					},
+					handler
+				)
+			);
 
 			let worked = worker.work([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
 			assert.strictEqual(worked, false);
@@ -1819,11 +2068,16 @@ suite('Async', () => {
 			const handled: number[] = [];
 			const handler = (units: readonly number[]) => handled.push(...units);
 
-			const worker = store.add(new async.ThrottledWorker<number>({
-				maxWorkChunkSize: 5,
-				maxBufferedWork: undefined,
-				throttleDelay: 1
-			}, handler));
+			const worker = store.add(
+				new async.ThrottledWorker<number>(
+					{
+						maxWorkChunkSize: 5,
+						maxBufferedWork: undefined,
+						throttleDelay: 1
+					},
+					handler
+				)
+			);
 			worker.dispose();
 			const worked = worker.work([1, 2, 3]);
 
@@ -1872,17 +2126,18 @@ suite('Async', () => {
 	});
 
 	suite('LimitedQueue', () => {
-
 		test('basics (with long running task)', async () => {
 			const limitedQueue = new async.LimitedQueue();
 
 			let counter = 0;
 			const promises = [];
 			for (let i = 0; i < 5; i++) {
-				promises.push(limitedQueue.queue(async () => {
-					counter = i;
-					await async.timeout(1);
-				}));
+				promises.push(
+					limitedQueue.queue(async () => {
+						counter = i;
+						await async.timeout(1);
+					})
+				);
 			}
 
 			await Promise.all(promises);
@@ -1897,9 +2152,11 @@ suite('Async', () => {
 			let counter = 0;
 			const promises = [];
 			for (let i = 0; i < 5; i++) {
-				promises.push(limitedQueue.queue(async () => {
-					counter = i;
-				}));
+				promises.push(
+					limitedQueue.queue(async () => {
+						counter = i;
+					})
+				);
 			}
 
 			await Promise.all(promises);
@@ -1910,33 +2167,34 @@ suite('Async', () => {
 	});
 
 	suite('AsyncIterableObject', function () {
-
-
 		test('onReturn NOT called', async function () {
-
 			let calledOnReturn = false;
-			const iter = new async.AsyncIterableObject<number>(writer => {
-				writer.emitMany([1, 2, 3, 4, 5]);
-			}, () => {
-				calledOnReturn = true;
-			});
+			const iter = new async.AsyncIterableObject<number>(
+				writer => {
+					writer.emitMany([1, 2, 3, 4, 5]);
+				},
+				() => {
+					calledOnReturn = true;
+				}
+			);
 
 			for await (const item of iter) {
 				assert.strictEqual(typeof item, 'number');
 			}
 
 			assert.strictEqual(calledOnReturn, false);
-
 		});
 
 		test('onReturn called on break', async function () {
-
 			let calledOnReturn = false;
-			const iter = new async.AsyncIterableObject<number>(writer => {
-				writer.emitMany([1, 2, 3, 4, 5]);
-			}, () => {
-				calledOnReturn = true;
-			});
+			const iter = new async.AsyncIterableObject<number>(
+				writer => {
+					writer.emitMany([1, 2, 3, 4, 5]);
+				},
+				() => {
+					calledOnReturn = true;
+				}
+			);
 
 			for await (const item of iter) {
 				assert.strictEqual(item, 1);
@@ -1944,17 +2202,18 @@ suite('Async', () => {
 			}
 
 			assert.strictEqual(calledOnReturn, true);
-
 		});
 
 		test('onReturn called on return', async function () {
-
 			let calledOnReturn = false;
-			const iter = new async.AsyncIterableObject<number>(writer => {
-				writer.emitMany([1, 2, 3, 4, 5]);
-			}, () => {
-				calledOnReturn = true;
-			});
+			const iter = new async.AsyncIterableObject<number>(
+				writer => {
+					writer.emitMany([1, 2, 3, 4, 5]);
+				},
+				() => {
+					calledOnReturn = true;
+				}
+			);
 
 			await (async function test() {
 				for await (const item of iter) {
@@ -1963,39 +2222,37 @@ suite('Async', () => {
 				}
 			})();
 
-
 			assert.strictEqual(calledOnReturn, true);
-
 		});
 
-
 		test('onReturn called on throwing', async function () {
-
 			let calledOnReturn = false;
-			const iter = new async.AsyncIterableObject<number>(writer => {
-				writer.emitMany([1, 2, 3, 4, 5]);
-			}, () => {
-				calledOnReturn = true;
-			});
+			const iter = new async.AsyncIterableObject<number>(
+				writer => {
+					writer.emitMany([1, 2, 3, 4, 5]);
+				},
+				() => {
+					calledOnReturn = true;
+				}
+			);
 
 			try {
 				for await (const item of iter) {
 					assert.strictEqual(item, 1);
 					throw new Error();
 				}
-			} catch (e) {
-
-			}
+			} catch (e) {}
 
 			assert.strictEqual(calledOnReturn, true);
 		});
 	});
 
 	suite('AsyncIterableSource', function () {
-
 		test('onReturn is wired up', async function () {
 			let calledOnReturn = false;
-			const source = new async.AsyncIterableSource<number>(() => { calledOnReturn = true; });
+			const source = new async.AsyncIterableSource<number>(() => {
+				calledOnReturn = true;
+			});
 
 			source.emitOne(1);
 			source.emitOne(2);
@@ -2008,12 +2265,13 @@ suite('Async', () => {
 			}
 
 			assert.strictEqual(calledOnReturn, true);
-
 		});
 
 		test('onReturn is wired up 2', async function () {
 			let calledOnReturn = false;
-			const source = new async.AsyncIterableSource<number>(() => { calledOnReturn = true; });
+			const source = new async.AsyncIterableSource<number>(() => {
+				calledOnReturn = true;
+			});
 
 			source.emitOne(1);
 			source.emitOne(2);
@@ -2131,13 +2389,16 @@ suite('Async', () => {
 			const asyncIterable = {
 				async *[Symbol.asyncIterator]() {
 					try {
-						yield 'a'; n++;
-						yield 'b'; n++;
-						yield 'c'; n++;
+						yield 'a';
+						n++;
+						yield 'b';
+						n++;
+						yield 'c';
+						n++;
 					} finally {
 						returnCalled = true;
 					}
-				},
+				}
 			};
 
 			// Add a return method to the iterator
@@ -2162,7 +2423,6 @@ suite('Async', () => {
 			assert.strictEqual(n < 2, true);
 		});
 	});
-
 
 	suite('AsyncIterableProducer', () => {
 		test('emitOne produces single values', async () => {
@@ -2476,7 +2736,10 @@ suite('Async', () => {
 				yield 3;
 			}
 			const branches = async.AsyncIterableProducer.tee(source());
-			assert.deepStrictEqual(await Promise.all(branches.map(collect)), [[1, 2, 3], [1, 2, 3]]);
+			assert.deepStrictEqual(await Promise.all(branches.map(collect)), [
+				[1, 2, 3],
+				[1, 2, 3]
+			]);
 		});
 
 		test('tee - sequential consumption', async () => {
@@ -2501,12 +2764,14 @@ suite('Async', () => {
 					return Promise.reject(error);
 				});
 				const branches = async.AsyncIterableProducer.tee(source);
-				await Promise.all(branches.map(async branch => {
-					const iterator = branch[Symbol.asyncIterator]();
-					assert.deepStrictEqual(await iterator.next(), { value: 1, done: false });
-					assert.deepStrictEqual(await iterator.next(), { value: 2, done: false });
-					await assert.rejects(iterator.next(), reason => reason === error);
-				}));
+				await Promise.all(
+					branches.map(async branch => {
+						const iterator = branch[Symbol.asyncIterator]();
+						assert.deepStrictEqual(await iterator.next(), { value: 1, done: false });
+						assert.deepStrictEqual(await iterator.next(), { value: 2, done: false });
+						await assert.rejects(iterator.next(), reason => reason === error);
+					})
+				);
 			});
 		}
 	});
@@ -2837,11 +3102,7 @@ suite('Async', () => {
 			const reader = new async.AsyncReader(mockIterator);
 
 			// Multiple concurrent operations should only trigger one extend buffer call
-			const promises = [
-				reader.peek(),
-				reader.peek(),
-				reader.read()
-			];
+			const promises = [reader.peek(), reader.peek(), reader.read()];
 
 			await Promise.all(promises);
 

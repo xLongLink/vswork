@@ -13,14 +13,14 @@ const cdSpec: Fig.Spec = {
 			{
 				name: '-',
 				description: 'Go to previous directory in history stack',
-				hidden: true,
+				hidden: true
 			},
 			{
 				name: '+',
 				description: 'Go to next directory in history stack',
-				hidden: true,
-			},
-		],
+				hidden: true
+			}
+		]
 	}
 };
 

@@ -17,7 +17,15 @@ import { isHighContrast } from '../../../platform/theme/common/theme.js';
 import { EDITOR_GROUP_HEADER_TABS_BORDER, TAB_BORDER } from '../../../workbench/common/theme.js';
 import { ColorThemeData } from '../../../workbench/services/themes/common/colorThemeData.js';
 import { ExtensionData, IThemeExtensionPoint } from '../../../workbench/services/themes/common/workbenchThemeService.js';
-import { activeSessionViewBackground, agentsBottomPanelBorder, agentsCardBorder, agentsDetailBackground, agentsPanelBackground, agentsPanelBorder, inactiveSessionViewBackground } from '../../../workbench/contrib/sessions/common/theme.js';
+import {
+	activeSessionViewBackground,
+	agentsBottomPanelBorder,
+	agentsCardBorder,
+	agentsDetailBackground,
+	agentsPanelBackground,
+	agentsPanelBorder,
+	inactiveSessionViewBackground
+} from '../../../workbench/contrib/sessions/common/theme.js';
 
 interface IBuiltinThemeManifest {
 	readonly name: string;
@@ -33,11 +41,11 @@ suite('Sessions - Built-in theme borders', () => {
 		const extensions = (await fs.readdir(extensionsPath, { withFileTypes: true }))
 			.filter(entry => entry.isDirectory() && entry.name.startsWith('theme-'))
 			.sort((a, b) => a.name.localeCompare(b.name));
-		const loader = new class extends mock<IExtensionResourceLoaderService>() {
+		const loader = new (class extends mock<IExtensionResourceLoaderService>() {
 			override readExtensionResource(uri: URI): Promise<string> {
 				return fs.readFile(uri.fsPath, 'utf8');
 			}
-		}();
+		})();
 		const invisibleBorders: { theme: string; border: string; background: string }[] = [];
 		let themesChecked = 0;
 
@@ -48,7 +56,7 @@ suite('Sessions - Built-in theme borders', () => {
 				const theme = ColorThemeData.fromExtensionTheme(
 					{ ...contribution, _watch: false },
 					URI.file(join(extensionPath, contribution.path)),
-					ExtensionData.fromName(manifest.publisher, manifest.name, true),
+					ExtensionData.fromName(manifest.publisher, manifest.name, true)
 				);
 				await theme.ensureLoaded(loader);
 				themesChecked++;
@@ -68,7 +76,7 @@ suite('Sessions - Built-in theme borders', () => {
 
 				const connectedBorder = isHighContrast(theme.type)
 					? theme.getColor(contrastBorder)
-					: theme.getColor(EDITOR_GROUP_HEADER_TABS_BORDER) ?? theme.getColor(TAB_BORDER);
+					: (theme.getColor(EDITOR_GROUP_HEADER_TABS_BORDER) ?? theme.getColor(TAB_BORDER));
 				for (const background of [editorBackground, activeSessionViewBackground, inactiveSessionViewBackground]) {
 					checkBorder('connected tabs', connectedBorder, background);
 				}

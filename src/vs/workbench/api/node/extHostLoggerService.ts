@@ -11,7 +11,6 @@ import { SpdLogLogger } from '../../../platform/log/node/spdlogLog.js';
 import { generateUuid } from '../../../base/common/uuid.js';
 
 export class ExtHostLoggerService extends BaseExtHostLoggerService {
-
 	protected override doCreateLogger(resource: URI, logLevel: LogLevel, options?: ILoggerOptions): ILogger {
 		if (resource.scheme === Schemas.file) {
 			/* Create the logger in the Extension Host process to prevent loggers (log, output channels...) traffic  over IPC */
@@ -29,5 +28,4 @@ export class ExtHostLoggerService extends BaseExtHostLoggerService {
 		super.deregisterLogger(resource);
 		this._proxy.$deregisterLogger(resource);
 	}
-
 }

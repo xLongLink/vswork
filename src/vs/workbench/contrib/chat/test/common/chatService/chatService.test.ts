@@ -4,7 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY, COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY, IManagedSettingsService, NullManagedSettingsService, TemporaryDefaultToLocalHarnessSettingId } from '../../../../../../platform/policy/common/copilotManagedSettings.js';
+import {
+	COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY,
+	COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY,
+	IManagedSettingsService,
+	NullManagedSettingsService,
+	TemporaryDefaultToLocalHarnessSettingId
+} from '../../../../../../platform/policy/common/copilotManagedSettings.js';
 import { IAgentsModeService, NullAgentsModeService } from '../../../../../services/agentsMode/common/agentsMode.js';
 import { AccountPolicyGateState, IAccountPolicyGateService } from '../../../../../services/policies/common/accountPolicyService.js';
 import { spy, stub, useFakeTimers } from 'sinon';
@@ -53,14 +59,38 @@ import { IExtensionService, nullExtensionDescription } from '../../../../../serv
 import { ILifecycleService } from '../../../../../services/lifecycle/common/lifecycle.js';
 import { IViewsService } from '../../../../../services/views/common/viewsService.js';
 import { IWorkspaceEditingService } from '../../../../../services/workspaces/common/workspaceEditing.js';
-import { InMemoryTestFileService, mock, TestChatEntitlementService, TestContextService, TestExtensionService, TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
+import {
+	InMemoryTestFileService,
+	mock,
+	TestChatEntitlementService,
+	TestContextService,
+	TestExtensionService,
+	TestStorageService
+} from '../../../../../test/common/workbenchTestServices.js';
 import { IMcpService } from '../../../../mcp/common/mcpTypes.js';
 import { TestMcpService } from '../../../../mcp/test/common/testMcpService.js';
-import { AgentHostCompletionReferenceKind, ChatPasteAttachmentMetadata, IChatRequestVariableEntry, toAgentHostCompletionVariableEntry, toPasteVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
+import {
+	AgentHostCompletionReferenceKind,
+	ChatPasteAttachmentMetadata,
+	IChatRequestVariableEntry,
+	toAgentHostCompletionVariableEntry,
+	toPasteVariableEntry
+} from '../../../common/attachments/chatVariableEntries.js';
 import { IChatVariablesService } from '../../../common/attachments/chatVariables.js';
 import { IChatDebugService } from '../../../common/chatDebugService.js';
 import { ChatDebugServiceImpl } from '../../../common/chatDebugServiceImpl.js';
-import { ChatRequestQueueKind, ChatSendResult, IChatFollowup, IChatModelReference, IChatProgress, IChatRequestAcceptedEvent, IChatService, IChatUserActionEvent, ResponseModelState, IRemotePendingRequest } from '../../../common/chatService/chatService.js';
+import {
+	ChatRequestQueueKind,
+	ChatSendResult,
+	IChatFollowup,
+	IChatModelReference,
+	IChatProgress,
+	IChatRequestAcceptedEvent,
+	IChatService,
+	IChatUserActionEvent,
+	ResponseModelState,
+	IRemotePendingRequest
+} from '../../../common/chatService/chatService.js';
 import { backfillTransferredModel, backfillRestoredPickerState, ChatService, rekeyIntendedModel } from '../../../common/chatService/chatServiceImpl.js';
 import { ChatOpenDiagnosticsService, IChatOpenDiagnosticsService } from '../../../common/chatOpenDiagnosticsService.js';
 import { IIntendedModelSelection, ModelSelectionReason } from '../../../common/modelSelection.js';
@@ -68,7 +98,13 @@ import { ChatServiceTelemetry } from '../../../common/chatService/chatServiceTel
 import { defaultRemoteChatHistoryScheduler, IRemoteChatHistoryScheduler } from '../../../common/chatService/remoteChatSessionRestorer.js';
 import { ChatRequestOriginKind } from '../../../common/chatRequestOrigin.js';
 import { ChatAgentLocation, ChatModeKind } from '../../../common/constants.js';
-import { ChatEditingSessionState, IChatEditingService, IChatEditingSession, IModifiedFileEntry, ModifiedFileEntryState } from '../../../common/editing/chatEditingService.js';
+import {
+	ChatEditingSessionState,
+	IChatEditingService,
+	IChatEditingSession,
+	IModifiedFileEntry,
+	ModifiedFileEntryState
+} from '../../../common/editing/chatEditingService.js';
 import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelsService } from '../../../common/languageModels.js';
 import { ChatModel, IChatModel, IChatRequestModeInfo, ISerializableChatData, ISerializableChatModelInputState } from '../../../common/model/chatModel.js';
 import { ChatToolInvocation } from '../../../common/model/chatProgressTypes/chatToolInvocation.js';
@@ -76,7 +112,14 @@ import { ChatSessionOperationLog } from '../../../common/model/chatSessionOperat
 import { IChatSessionIndex } from '../../../common/model/chatSessionStore.js';
 import { getChatSessionType, LocalChatSessionUri } from '../../../common/model/chatUri.js';
 import { ChatViewModel, isPendingDividerVM, isRequestVM, isResponseVM } from '../../../common/model/chatViewModel.js';
-import { ChatAgentService, IChatAgent, IChatAgentData, IChatAgentImplementation, IChatAgentRequest, IChatAgentService } from '../../../common/participants/chatAgents.js';
+import {
+	ChatAgentService,
+	IChatAgent,
+	IChatAgentData,
+	IChatAgentImplementation,
+	IChatAgentRequest,
+	IChatAgentService
+} from '../../../common/participants/chatAgents.js';
 import { ChatSlashCommandService, IChatSlashCommandService } from '../../../common/participants/chatSlashCommands.js';
 import { IConfiguredHooksInfo, ICustomAgent, IPromptsService } from '../../../common/promptSyntax/service/promptsService.js';
 import { ILanguageModelToolsService, ToolDataSource } from '../../../common/tools/languageModelToolsService.js';
@@ -84,7 +127,16 @@ import { MockChatVariablesService } from '../mockChatVariables.js';
 import { MockPromptsService } from '../promptSyntax/service/mockPromptsService.js';
 import { MockLanguageModelToolsService } from '../tools/mockLanguageModelToolsService.js';
 import { MockChatService } from './mockChatService.js';
-import { ChatSessionOptionsMap, IChatSession, IChatSessionContentProvider, IChatSessionHistoryItem, IChatSessionItem, IChatSessionServerRequest, IChatSessionsService, SessionType } from '../../../common/chatSessionsService.js';
+import {
+	ChatSessionOptionsMap,
+	IChatSession,
+	IChatSessionContentProvider,
+	IChatSessionHistoryItem,
+	IChatSessionItem,
+	IChatSessionServerRequest,
+	IChatSessionsService,
+	SessionType
+} from '../../../common/chatSessionsService.js';
 import { IChatSessionHistoryStatus } from '../../../../../../platform/chat/common/chatSessionHistory.js';
 import { MockChatSessionsService } from '../mockChatSessionsService.js';
 import { AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING, COPILOT_SKILL_URI_SCHEME, TROUBLESHOOT_SKILL_PATH } from '../../../common/promptSyntax/promptTypes.js';
@@ -107,24 +159,24 @@ const chatAgentWithUsedContext: IChatAgent = {
 	slashCommands: [],
 	disambiguation: [],
 	async invoke(request, progress, history, token) {
-		progress([{
-			documents: [
-				{
-					uri: URI.file('/test/path/to/file'),
-					version: 3,
-					ranges: [
-						new Range(1, 1, 2, 2)
-					]
-				}
-			],
-			kind: 'usedContext'
-		}]);
+		progress([
+			{
+				documents: [
+					{
+						uri: URI.file('/test/path/to/file'),
+						version: 3,
+						ranges: [new Range(1, 1, 2, 2)]
+					}
+				],
+				kind: 'usedContext'
+			}
+		]);
 
 		return { metadata: { metadataKey: 'value' } };
 	},
 	async provideFollowups(sessionId, token) {
 		return [{ kind: 'reply', message: 'Something else', agentId: '', tooltip: 'a tooltip' } satisfies IChatFollowup];
-	},
+	}
 };
 
 const chatAgentWithMarkdownId = 'ChatProviderWithMarkdown';
@@ -147,7 +199,7 @@ const chatAgentWithMarkdown: IChatAgent = {
 	},
 	async provideFollowups(sessionId, token) {
 		return [];
-	},
+	}
 };
 
 function getAgentData(id: string): IChatAgentData {
@@ -163,7 +215,7 @@ function getAgentData(id: string): IChatAgentData {
 		modes: [ChatModeKind.Ask],
 		metadata: {},
 		slashCommands: [],
-		disambiguation: [],
+		disambiguation: []
 	};
 }
 
@@ -202,19 +254,30 @@ suite('ChatService', () => {
 	}
 
 	setup(async () => {
-		instantiationService = testDisposables.add(new TestInstantiationService(new ServiceCollection(
-			[IChatVariablesService, new MockChatVariablesService()],
-			[IWorkbenchAssignmentService, new NullWorkbenchAssignmentService()],
-			[IMcpService, new TestMcpService()],
-			[IPromptsService, new MockPromptsService()],
-			[ILanguageModelToolsService, testDisposables.add(new MockLanguageModelToolsService())]
-		)));
+		instantiationService = testDisposables.add(
+			new TestInstantiationService(
+				new ServiceCollection(
+					[IChatVariablesService, new MockChatVariablesService()],
+					[IWorkbenchAssignmentService, new NullWorkbenchAssignmentService()],
+					[IMcpService, new TestMcpService()],
+					[IPromptsService, new MockPromptsService()],
+					[ILanguageModelToolsService, testDisposables.add(new MockLanguageModelToolsService())]
+				)
+			)
+		);
 		instantiationService.stub(IStorageService, testDisposables.add(new TestStorageService()));
 		instantiationService.stub(IChatEntitlementService, new TestChatEntitlementService());
 		instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
-		instantiationService.stub(IAccountPolicyGateService, { _serviceBrand: undefined, gateInfo: { state: AccountPolicyGateState.Inactive }, onDidChangeGateInfo: Event.None, whenInitialized: async () => { } });
+		instantiationService.stub(IAccountPolicyGateService, {
+			_serviceBrand: undefined,
+			gateInfo: { state: AccountPolicyGateState.Inactive },
+			onDidChangeGateInfo: Event.None,
+			whenInitialized: async () => {}
+		});
 		instantiationService.stub(ILogService, new NullLogService());
-		instantiationService.stub(IUserDataProfilesService, { defaultProfile: toUserDataProfile('default', 'Default', URI.file('/test/userdata'), URI.file('/test/cache')) });
+		instantiationService.stub(IUserDataProfilesService, {
+			defaultProfile: toUserDataProfile('default', 'Default', URI.file('/test/userdata'), URI.file('/test/cache'))
+		});
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
 		instantiationService.stub(IExtensionService, new TestExtensionService());
 		const contextKeyService = testDisposables.add(new MockContextKeyService());
@@ -236,16 +299,19 @@ suite('ChatService', () => {
 		instantiationService.stub(IChatOpenDiagnosticsService, testDisposables.add(new ChatOpenDiagnosticsService(new NullLogService())));
 		editingSessionEntries = observableValue('editingSessionEntries', []);
 		editingSessionState = observableValue('editingSessionState', ChatEditingSessionState.Idle);
-		instantiationService.stub(IChatEditingService, new class extends mock<IChatEditingService>() {
-			override startOrContinueGlobalEditingSession(): IChatEditingSession {
-				return {
-					state: editingSessionState,
-					requestDisablement: observableValue('requestDisablement', []),
-					entries: editingSessionEntries,
-					dispose: () => { }
-				} as unknown as IChatEditingSession;
-			}
-		});
+		instantiationService.stub(
+			IChatEditingService,
+			new (class extends mock<IChatEditingService>() {
+				override startOrContinueGlobalEditingSession(): IChatEditingSession {
+					return {
+						state: editingSessionState,
+						requestDisablement: observableValue('requestDisablement', []),
+						entries: editingSessionEntries,
+						dispose: () => {}
+					} as unknown as IChatEditingSession;
+				}
+			})()
+		);
 
 		// Configure test file service with tracking and in-memory storage
 		testFileService = testDisposables.add(new InMemoryTestFileService());
@@ -257,7 +323,7 @@ suite('ChatService', () => {
 		const agent: IChatAgentImplementation = {
 			async invoke(request, progress, history, token) {
 				return {};
-			},
+			}
 		};
 		testDisposables.add(chatAgentService.registerAgent('testAgent', { ...getAgentData('testAgent'), isDefault: true }));
 		testDisposables.add(chatAgentService.registerAgent(chatAgentWithUsedContextId, getAgentData(chatAgentWithUsedContextId)));
@@ -282,15 +348,16 @@ suite('ChatService', () => {
 		['permissions.disableAssistedPermissionsMode', true],
 		['sandbox.enabled', false],
 		['sandbox.allowBypass', false],
-		['sandbox.sandboxMcpServers', true],
+		['sandbox.sandboxMcpServers', true]
 	] as const) {
 		test(`${policyKey}=${policyValue} unblocks Local after non-empty deny rules are removed`, async () => {
 			const changes = testDisposables.add(new Emitter<void>());
 			let settings: ManagedSettingsData = { 'permissions.deny': '["Shell"]' };
 			instantiationService.stub(IManagedSettingsService, {
-				_serviceBrand: undefined, onDidChangeManagedSettings: changes.event,
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: changes.event,
 				getManagedSettingValue: key => settings[key],
-				getManagedSettings: () => settings,
+				getManagedSettings: () => settings
 			});
 			const service = createChatService();
 			const model = startSessionModel(service).object;
@@ -306,16 +373,21 @@ suite('ChatService', () => {
 			const resumed = await restoredService.sendRequest(restored.sessionResource, 'Continue restored Local');
 			ChatSendResult.assertSent(resumed);
 			await resumed.data.responseCompletePromise;
-			assert.deepStrictEqual({ before, after: [model.isInputBlocked.get(), restored.isInputBlocked.get()], restoredHistory: restored.getRequests().length }, {
-				before: true, after: [false, false], restoredHistory: 2,
-			});
+			assert.deepStrictEqual(
+				{ before, after: [model.isInputBlocked.get(), restored.isInputBlocked.get()], restoredHistory: restored.getRequests().length },
+				{
+					before: true,
+					after: [false, false],
+					restoredHistory: 2
+				}
+			);
 		});
 	}
 
 	for (const [policyKey, policyValue] of [
 		['permissions.deny', '["Shell"]'],
 		['sandbox.enabled', true],
-		[COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY, false],
+		[COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY, false]
 	] as const) {
 		const allowsEscapeHatch = policyKey !== COPILOT_TEMPORARY_ALLOW_LOCAL_HARNESS_KEY;
 		test(`${policyKey} ${allowsEscapeHatch ? 'allows' : 'blocks'} Local with the enterprise escape hatch and blocks it on withdrawal`, async () => {
@@ -323,9 +395,10 @@ suite('ChatService', () => {
 			let optOut = true;
 			const getSettings = (): ManagedSettingsData => ({ [policyKey]: policyValue, [COPILOT_TEMPORARY_DEFAULT_TO_LOCAL_HARNESS_KEY]: optOut });
 			instantiationService.stub(IManagedSettingsService, {
-				_serviceBrand: undefined, onDidChangeManagedSettings: changes.event,
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: changes.event,
 				getManagedSettingValue: key => getSettings()[key],
-				getManagedSettings: getSettings,
+				getManagedSettings: getSettings
 			});
 			const service = createChatService();
 			const model = startSessionModel(service).object;
@@ -339,20 +412,32 @@ suite('ChatService', () => {
 			optOut = false;
 			changes.fire();
 			const blocked = await service.sendRequest(restored.sessionResource, 'withdrawn escape hatch');
-			assert.deepStrictEqual({
-				result: result.kind, allowed, blocked: blocked.kind,
-				history: restored.getRequests().length,
-				inputBlocked: [model.isInputBlocked.get(), restored.isInputBlocked.get()],
-			}, { result: allowsEscapeHatch ? 'sent' : 'rejected', allowed: [!allowsEscapeHatch, !allowsEscapeHatch], blocked: 'rejected', history: allowsEscapeHatch ? 1 : 0, inputBlocked: [true, true] });
+			assert.deepStrictEqual(
+				{
+					result: result.kind,
+					allowed,
+					blocked: blocked.kind,
+					history: restored.getRequests().length,
+					inputBlocked: [model.isInputBlocked.get(), restored.isInputBlocked.get()]
+				},
+				{
+					result: allowsEscapeHatch ? 'sent' : 'rejected',
+					allowed: [!allowsEscapeHatch, !allowsEscapeHatch],
+					blocked: 'rejected',
+					history: allowsEscapeHatch ? 1 : 0,
+					inputBlocked: [true, true]
+				}
+			);
 		});
 
 		test(`${policyKey} blocks existing and restored Local requests without deleting history`, async () => {
 			const changes = testDisposables.add(new Emitter<void>());
 			let rules: string | boolean | undefined;
 			instantiationService.stub(IManagedSettingsService, {
-				_serviceBrand: undefined, onDidChangeManagedSettings: changes.event,
-				getManagedSettingValue: key => key === policyKey ? rules : undefined,
-				getManagedSettings: () => rules === undefined ? {} : { [policyKey]: rules },
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: changes.event,
+				getManagedSettingValue: key => (key === policyKey ? rules : undefined),
+				getManagedSettings: () => (rules === undefined ? {} : { [policyKey]: rules })
 			});
 			const service = createChatService();
 			const model = startSessionModel(service).object;
@@ -372,11 +457,20 @@ suite('ChatService', () => {
 			const blocked = { existing: model.isInputBlocked.get(), restored: restored.isInputBlocked.get(), calls: invoke.callCount };
 			rules = undefined;
 			changes.fire();
-			assert.deepStrictEqual({
-				results: [existingResult.kind, queuedResult.kind, restoredResult.kind], blocked,
-				history: [model.getRequests().length, restored.getRequests().length],
-				unblocked: [model.isInputBlocked.get(), restored.isInputBlocked.get()],
-			}, { results: ['rejected', 'rejected', 'rejected'], blocked: { existing: true, restored: true, calls: 0 }, history: [1, 1], unblocked: [false, false] });
+			assert.deepStrictEqual(
+				{
+					results: [existingResult.kind, queuedResult.kind, restoredResult.kind],
+					blocked,
+					history: [model.getRequests().length, restored.getRequests().length],
+					unblocked: [model.isInputBlocked.get(), restored.isInputBlocked.get()]
+				},
+				{
+					results: ['rejected', 'rejected', 'rejected'],
+					blocked: { existing: true, restored: true, calls: 0 },
+					history: [1, 1],
+					unblocked: [false, false]
+				}
+			);
 		});
 
 		test(`${policyKey} resolves before Local activation and sending`, async () => {
@@ -384,12 +478,16 @@ suite('ChatService', () => {
 			const changes = testDisposables.add(new Emitter<void>());
 			let rules: string | boolean | undefined = undefined;
 			instantiationService.stub(IAccountPolicyGateService, {
-				_serviceBrand: undefined, gateInfo: { state: AccountPolicyGateState.Inactive }, onDidChangeGateInfo: Event.None, whenInitialized: () => ready.p,
+				_serviceBrand: undefined,
+				gateInfo: { state: AccountPolicyGateState.Inactive },
+				onDidChangeGateInfo: Event.None,
+				whenInitialized: () => ready.p
 			});
 			instantiationService.stub(IManagedSettingsService, {
-				_serviceBrand: undefined, onDidChangeManagedSettings: changes.event,
-				getManagedSettingValue: key => key === policyKey ? rules : undefined,
-				getManagedSettings: () => rules === undefined ? {} : { [policyKey]: rules },
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: changes.event,
+				getManagedSettingValue: key => (key === policyKey ? rules : undefined),
+				getManagedSettings: () => (rules === undefined ? {} : { [policyKey]: rules })
 			});
 			const service = createChatService();
 			const activate = spy(service, 'activateDefaultAgent');
@@ -401,22 +499,31 @@ suite('ChatService', () => {
 			changes.fire();
 			ready.complete();
 			const result = await pending;
-			assert.deepStrictEqual({ before, after: activate.callCount, result: result.kind, requests: model.getRequests().length }, { before: 0, after: 0, result: 'rejected', requests: 0 });
+			assert.deepStrictEqual(
+				{ before, after: activate.callCount, result: result.kind, requests: model.getRequests().length },
+				{ before: 0, after: 0, result: 'rejected', requests: 0 }
+			);
 		});
 
 		for (const location of [ChatAgentLocation.Chat, ChatAgentLocation.Terminal]) {
 			test(`${policyKey} cannot be bypassed by a Local ${location} session`, async () => {
 				instantiationService.stub(IManagedSettingsService, {
-					_serviceBrand: undefined, onDidChangeManagedSettings: Event.None,
-					getManagedSettingValue: key => key === policyKey ? policyValue : undefined,
-					getManagedSettings: () => ({ [policyKey]: policyValue }),
+					_serviceBrand: undefined,
+					onDidChangeManagedSettings: Event.None,
+					getManagedSettingValue: key => (key === policyKey ? policyValue : undefined),
+					getManagedSettings: () => ({ [policyKey]: policyValue })
 				});
 				const service = createChatService();
 				const model = startSessionModel(service, location).object;
 				const result = await service.sendRequest(model.sessionResource, 'must not bypass policy');
-				assert.deepStrictEqual({
-					result: result.kind, blocked: model.isInputBlocked.get(), requests: model.getRequests().length,
-				}, { result: 'rejected', blocked: true, requests: 0 });
+				assert.deepStrictEqual(
+					{
+						result: result.kind,
+						blocked: model.isInputBlocked.get(),
+						requests: model.getRequests().length
+					},
+					{ result: 'rejected', blocked: true, requests: 0 }
+				);
 			});
 		}
 
@@ -429,9 +536,10 @@ suite('ChatService', () => {
 			testDisposables.add(toDisposable(() => inspection.restore()));
 			instantiationService.stub(IConfigurationService, configuration);
 			instantiationService.stub(IManagedSettingsService, {
-				_serviceBrand: undefined, onDidChangeManagedSettings: Event.None,
-				getManagedSettingValue: key => key === policyKey ? policyValue : undefined,
-				getManagedSettings: () => ({ [policyKey]: policyValue }),
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: Event.None,
+				getManagedSettingValue: key => (key === policyKey ? policyValue : undefined),
+				getManagedSettings: () => ({ [policyKey]: policyValue })
 			});
 			const service = createChatService();
 			const model = startSessionModel(service).object;
@@ -441,32 +549,49 @@ suite('ChatService', () => {
 				source: ConfigurationTarget.DEFAULT,
 				affectsConfiguration: key => key === TemporaryDefaultToLocalHarnessSettingId,
 				affectedKeys: new Set([TemporaryDefaultToLocalHarnessSettingId]),
-				change: { keys: [TemporaryDefaultToLocalHarnessSettingId], overrides: [] },
+				change: { keys: [TemporaryDefaultToLocalHarnessSettingId], overrides: [] }
 			});
 			const result = await service.sendRequest(model.sessionResource, 'policy escape hatch');
 			if (ChatSendResult.isSent(result)) {
 				await result.data.responseCompletePromise;
 			}
-			assert.deepStrictEqual({ result: result.kind, blocked, inputBlocked: model.isInputBlocked.get(), requests: model.getRequests().length }, {
-				result: allowsEscapeHatch ? 'sent' : 'rejected', blocked: true, inputBlocked: !allowsEscapeHatch, requests: allowsEscapeHatch ? 1 : 0,
-			});
+			assert.deepStrictEqual(
+				{ result: result.kind, blocked, inputBlocked: model.isInputBlocked.get(), requests: model.getRequests().length },
+				{
+					result: allowsEscapeHatch ? 'sent' : 'rejected',
+					blocked: true,
+					inputBlocked: !allowsEscapeHatch,
+					requests: allowsEscapeHatch ? 1 : 0
+				}
+			);
 		});
 
 		test(`${policyKey} preserves editor inline activation, sending and retry while policy initializes`, async () => {
 			const ready = new DeferredPromise<void>();
 			instantiationService.stub(IAccountPolicyGateService, {
-				_serviceBrand: undefined, gateInfo: { state: AccountPolicyGateState.Inactive }, onDidChangeGateInfo: Event.None, whenInitialized: () => ready.p,
+				_serviceBrand: undefined,
+				gateInfo: { state: AccountPolicyGateState.Inactive },
+				onDidChangeGateInfo: Event.None,
+				whenInitialized: () => ready.p
 			});
 			instantiationService.stub(IManagedSettingsService, {
-				_serviceBrand: undefined, onDidChangeManagedSettings: Event.None,
-				getManagedSettingValue: key => key === policyKey ? policyValue : undefined,
-				getManagedSettings: () => ({ [policyKey]: policyValue }),
+				_serviceBrand: undefined,
+				onDidChangeManagedSettings: Event.None,
+				getManagedSettingValue: key => (key === policyKey ? policyValue : undefined),
+				getManagedSettings: () => ({ [policyKey]: policyValue })
 			});
-			testDisposables.add(chatAgentService.registerAgent('inlineAgent', { ...getAgentData('inlineAgent'), isDefault: true, locations: [ChatAgentLocation.EditorInline] }));
+			testDisposables.add(
+				chatAgentService.registerAgent('inlineAgent', { ...getAgentData('inlineAgent'), isDefault: true, locations: [ChatAgentLocation.EditorInline] })
+			);
 			let invocations = 0;
-			testDisposables.add(chatAgentService.registerAgentImplementation('inlineAgent', {
-				async invoke() { invocations++; return {}; },
-			}));
+			testDisposables.add(
+				chatAgentService.registerAgentImplementation('inlineAgent', {
+					async invoke() {
+						invocations++;
+						return {};
+					}
+				})
+			);
 			const service = createChatService();
 			const activate = spy(service, 'activateDefaultAgent');
 			testDisposables.add(toDisposable(() => activate.restore()));
@@ -477,9 +602,14 @@ suite('ChatService', () => {
 				await result.data.responseCompletePromise;
 				await service.resendRequest(model.getRequests()[0]);
 				await waitForState(model.requestInProgress, inProgress => !inProgress);
-				assert.deepStrictEqual({
-					blocked: model.isInputBlocked.get(), activated: activate.calledWith(ChatAgentLocation.EditorInline), invocations,
-				}, { blocked: false, activated: true, invocations: 2 });
+				assert.deepStrictEqual(
+					{
+						blocked: model.isInputBlocked.get(),
+						activated: activate.calledWith(ChatAgentLocation.EditorInline),
+						invocations
+					},
+					{ blocked: false, activated: true, invocations: 2 }
+				);
 			} finally {
 				ready.complete();
 			}
@@ -494,9 +624,10 @@ suite('ChatService', () => {
 					changes.fire();
 				};
 				instantiationService.stub(IManagedSettingsService, {
-					_serviceBrand: undefined, onDidChangeManagedSettings: changes.event,
-					getManagedSettingValue: key => key === policyKey ? rules : undefined,
-					getManagedSettings: () => rules === undefined ? {} : { [policyKey]: rules },
+					_serviceBrand: undefined,
+					onDidChangeManagedSettings: changes.event,
+					getManagedSettingValue: key => (key === policyKey ? rules : undefined),
+					getManagedSettings: () => (rules === undefined ? {} : { [policyKey]: rules })
 				});
 				const extensionService = new TestExtensionService();
 				const activate = stub(extensionService, 'activateByEvent').callsFake(async () => {
@@ -507,13 +638,16 @@ suite('ChatService', () => {
 				testDisposables.add(toDisposable(() => activate.restore()));
 				instantiationService.stub(IExtensionService, extensionService);
 				let autostarts = 0;
-				instantiationService.stub(IMcpService, new class extends TestMcpService {
-					override autostart() {
-						autostarts++;
-						applyPolicy();
-						return super.autostart();
-					}
-				});
+				instantiationService.stub(
+					IMcpService,
+					new (class extends TestMcpService {
+						override autostart() {
+							autostarts++;
+							applyPolicy();
+							return super.autostart();
+						}
+					})()
+				);
 				const invoke = spy(chatAgentService, 'invokeAgent');
 				testDisposables.add(toDisposable(() => invoke.restore()));
 				const service = createChatService();
@@ -521,10 +655,15 @@ suite('ChatService', () => {
 				const result = await service.sendRequest(model.sessionResource, 'policy race');
 				ChatSendResult.assertSent(result);
 				await result.data.responseCompletePromise;
-				assert.deepStrictEqual({
-					autostarts, invocations: invoke.callCount, blocked: model.isInputBlocked.get(),
-					hasError: !!model.getRequests()[0]?.response?.result?.errorDetails,
-				}, { autostarts: phase === 'before' ? 0 : 1, invocations: 0, blocked: true, hasError: true });
+				assert.deepStrictEqual(
+					{
+						autostarts,
+						invocations: invoke.callCount,
+						blocked: model.isInputBlocked.get(),
+						hasError: !!model.getRequests()[0]?.response?.result?.errorDetails
+					},
+					{ autostarts: phase === 'before' ? 0 : 1, invocations: 0, blocked: true, hasError: true }
+				);
 			});
 		}
 	}
@@ -536,9 +675,11 @@ suite('ChatService', () => {
 			const target = URI.from({ scheme: sessionType, path: '/target', fragment: 'peer-two' });
 			const sessions = new MockChatSessionsService();
 			sessions.setContributions([{ type: sessionType, name: 'Remote', displayName: 'Remote', description: '', agentHostProviderId: 'copilotcli' }]);
-			testDisposables.add(sessions.registerChatSessionContentProvider(sessionType, {
-				provideChatSessionContent: async resource => ({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose() { } }),
-			}));
+			testDisposables.add(
+				sessions.registerChatSessionContentProvider(sessionType, {
+					provideChatSessionContent: async resource => ({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose() {} })
+				})
+			);
 			instantiationService.stub(IChatSessionsService, sessions);
 			const events: Record<string, unknown>[] = [];
 			instantiationService.stub(ITelemetryService, {
@@ -546,14 +687,20 @@ suite('ChatService', () => {
 					if (name === 'chat.pendingRequestChange' && data) {
 						events.push(data);
 					}
-				},
+				}
 			});
 			const started = new DeferredPromise<void>();
 			const complete = new DeferredPromise<void>();
 			testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-			testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, {
-				async invoke() { started.complete(); await complete.p; return {}; },
-			}));
+			testDisposables.add(
+				chatAgentService.registerAgentImplementation(sessionType, {
+					async invoke() {
+						started.complete();
+						await complete.p;
+						return {};
+					}
+				})
+			);
 			const service = createChatService();
 			const sourceRef = await service.acquireOrLoadSession(source, ChatAgentLocation.Chat, CancellationToken.None);
 			assert.ok(sourceRef);
@@ -574,16 +721,26 @@ suite('ChatService', () => {
 				complete.complete();
 				await sent.data.responseCompletePromise;
 			}
-			const selected = events.filter(event => adopt ? event.source === 'adoptRequest' : event.source === 'sendRequest' || event.source === 'sendRequestComplete');
-			assert.deepStrictEqual(selected.map(event => ({
-				action: event.action, source: event.source, agentSessionId: event.agentSessionId, chatSessionId: event.chatSessionId,
-			})), adopt ? [
-				{ action: 'remove', source: 'adoptRequest', agentSessionId: undefined, chatSessionId: 'source#peer-one' },
-				{ action: 'add', source: 'adoptRequest', agentSessionId: undefined, chatSessionId: 'target#peer-two' },
-			] : [
-				{ action: 'add', source: 'sendRequest', agentSessionId: undefined, chatSessionId: 'source#peer-one' },
-				{ action: 'remove', source: 'sendRequestComplete', agentSessionId: undefined, chatSessionId: 'source#peer-one' },
-			]);
+			const selected = events.filter(event =>
+				adopt ? event.source === 'adoptRequest' : event.source === 'sendRequest' || event.source === 'sendRequestComplete'
+			);
+			assert.deepStrictEqual(
+				selected.map(event => ({
+					action: event.action,
+					source: event.source,
+					agentSessionId: event.agentSessionId,
+					chatSessionId: event.chatSessionId
+				})),
+				adopt
+					? [
+							{ action: 'remove', source: 'adoptRequest', agentSessionId: undefined, chatSessionId: 'source#peer-one' },
+							{ action: 'add', source: 'adoptRequest', agentSessionId: undefined, chatSessionId: 'target#peer-two' }
+						]
+					: [
+							{ action: 'add', source: 'sendRequest', agentSessionId: undefined, chatSessionId: 'source#peer-one' },
+							{ action: 'remove', source: 'sendRequestComplete', agentSessionId: undefined, chatSessionId: 'source#peer-one' }
+						]
+			);
 			if (adopt) {
 				await service.cancelCurrentRequestForSession(target, 'testCleanup');
 			}
@@ -593,18 +750,20 @@ suite('ChatService', () => {
 	test('propagates Agents Voice Mode input to the participant request', async () => {
 		const captured = new DeferredPromise<boolean | undefined>();
 		testDisposables.add(chatAgentService.registerAgent('voiceAgent', getAgentData('voiceAgent')));
-		testDisposables.add(chatAgentService.registerAgentImplementation('voiceAgent', {
-			async invoke(request) {
-				captured.complete(request.isVoiceModeInput);
-				return {};
-			},
-		}));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation('voiceAgent', {
+				async invoke(request) {
+					captured.complete(request.isVoiceModeInput);
+					return {};
+				}
+			})
+		);
 		const service = createChatService();
 		const model = startSessionModel(service).object;
 
 		await service.sendRequest(model.sessionResource, 'voice request', {
 			agentId: 'voiceAgent',
-			isVoiceModeInput: true,
+			isVoiceModeInput: true
 		});
 
 		assert.strictEqual(await captured.p, true);
@@ -629,14 +788,24 @@ suite('ChatService', () => {
 				const replaced = model.getRequests()[0];
 				const storedReplacement = replaced.agentHostMetadata;
 				await service.resendRequest(replaced, undefined, preserveRequestId);
-				assert.deepStrictEqual({
-					sent: invoke.getCalls().map(call => call.args[1].metadata),
-					retained,
-					storedReplacement,
-					storedAfterRetry: model.getRequests()[0].agentHostMetadata,
-					serialized: model.toJSON().requests[0].agentHostMetadata,
-					sameId: resent.id === original.id,
-				}, { sent: [metadata, metadata, replacement, replacement], retained: metadata, storedReplacement: replacement, storedAfterRetry: replacement, serialized: replacement, sameId: preserveRequestId });
+				assert.deepStrictEqual(
+					{
+						sent: invoke.getCalls().map(call => call.args[1].metadata),
+						retained,
+						storedReplacement,
+						storedAfterRetry: model.getRequests()[0].agentHostMetadata,
+						serialized: model.toJSON().requests[0].agentHostMetadata,
+						sameId: resent.id === original.id
+					},
+					{
+						sent: [metadata, metadata, replacement, replacement],
+						retained: metadata,
+						storedReplacement: replacement,
+						storedAfterRetry: replacement,
+						serialized: replacement,
+						sameId: preserveRequestId
+					}
+				);
 			});
 		}
 	}
@@ -644,7 +813,13 @@ suite('ChatService', () => {
 	test('acceptance counts submissions once, not rejections, system messages, retries or queue drains', async () => {
 		const service = createChatService();
 		const model = startSessionModel(service).object;
-		const modeInfo: IChatRequestModeInfo = { kind: undefined, isBuiltin: true, modeInstructions: undefined, telemetryModeId: undefined, applyCodeBlockSuggestionId: undefined };
+		const modeInfo: IChatRequestModeInfo = {
+			kind: undefined,
+			isBuiltin: true,
+			modeInstructions: undefined,
+			telemetryModeId: undefined,
+			applyCodeBlockSuggestionId: undefined
+		};
 		const accepted: { isNewSession: boolean; modeInfo?: IChatRequestModeInfo }[] = [];
 		testDisposables.add(service.onDidAcceptRequest(event => accepted.push({ isNewSession: event.isNewSession, modeInfo: event.modeInfo })));
 		await service.sendRequest(model.sessionResource, '');
@@ -662,7 +837,7 @@ suite('ChatService', () => {
 		assert.deepStrictEqual(accepted, [
 			{ isNewSession: true, modeInfo },
 			{ isNewSession: false, modeInfo: undefined },
-			{ isNewSession: false, modeInfo: undefined },
+			{ isNewSession: false, modeInfo: undefined }
 		]);
 	});
 
@@ -676,22 +851,30 @@ suite('ChatService', () => {
 			ChatSendResult.assertSent(sent);
 			await sent.data.responseCompletePromise;
 		}
-		await service.sendRequest(model.sessionResource, 'queued', { queue: ChatRequestQueueKind.Queued, pauseQueue: true, agentHostMessageOrigin: { kind: MessageKind.Tool } });
+		await service.sendRequest(model.sessionResource, 'queued', {
+			queue: ChatRequestQueueKind.Queued,
+			pauseQueue: true,
+			agentHostMessageOrigin: { kind: MessageKind.Tool }
+		});
 		assert.deepStrictEqual(accepted, [undefined, { kind: MessageKind.Agent }, { kind: MessageKind.Tool }]);
 	});
 
 	async function createSurveySession(sessionType: string, provider?: string) {
 		const sessions = new MockChatSessionsService();
 		sessions.setContributions([{ type: sessionType, name: 'Test', displayName: 'Test', description: '', agentHostProviderId: provider }]);
-		testDisposables.add(sessions.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: async resource => ({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose() { } }),
-		}));
+		testDisposables.add(
+			sessions.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: async resource => ({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose() {} })
+			})
+		);
 		instantiationService.stub(IChatSessionsService, sessions);
 		const commands = stub(instantiationService.get(ICommandService), 'executeCommand').resolves(undefined);
 		testDisposables.add(toDisposable(() => commands.restore()));
 		const service = createChatService();
-		const model = sessionType === SessionType.Local ? startSessionModel(service).object
-			: await getOrRestoreModel(service, URI.from({ scheme: sessionType, path: '/survey' }));
+		const model =
+			sessionType === SessionType.Local
+				? startSessionModel(service).object
+				: await getOrRestoreModel(service, URI.from({ scheme: sessionType, path: '/survey' }));
 		assert.ok(model);
 		assert.strictEqual(commands.callCount, 0);
 		return { service, model, commands };
@@ -706,7 +889,7 @@ suite('ChatService', () => {
 		{ sessionType: SessionType.Local, provider: undefined, signals: false },
 		{ sessionType: SessionType.AgentHostClaude, provider: 'claude', signals: false },
 		{ sessionType: SessionType.AgentHostCodex, provider: 'codex', signals: false },
-		{ sessionType: 'remote-unknown-copilotcli', provider: undefined, signals: false },
+		{ sessionType: 'remote-unknown-copilotcli', provider: undefined, signals: false }
 	]) {
 		test(`survey usage filters by registered provider: ${sessionType}`, async () => {
 			const { service, model, commands } = await createSurveySession(sessionType, provider);
@@ -733,7 +916,10 @@ suite('ChatService', () => {
 		await service.sendRequest(model.sessionResource, 'steering', { queue: ChatRequestQueueKind.Steering, pauseQueue: true });
 		service.processPendingRequests(model.sessionResource);
 		await timeout(10);
-		assert.deepStrictEqual(commands.args, Array.from({ length: 3 }, () => ['github.copilot.survey.signalUsage', 'agent.copilot']));
+		assert.deepStrictEqual(
+			commands.args,
+			Array.from({ length: 3 }, () => ['github.copilot.survey.signalUsage', 'agent.copilot'])
+		);
 	});
 
 	test('survey usage bridge failure is logged without failing or retrying the submission', async () => {
@@ -745,10 +931,13 @@ suite('ChatService', () => {
 		const sent = await service.sendRequest(model.sessionResource, 'hello');
 		ChatSendResult.assertSent(sent);
 		await sent.data.responseCompletePromise;
-		assert.deepStrictEqual({
-			calls: commands.callCount,
-			logged: warning.calledWith('[CopilotSurvey] Failed to signal Copilot harness usage', error),
-		}, { calls: 1, logged: true });
+		assert.deepStrictEqual(
+			{
+				calls: commands.callCount,
+				logged: warning.calledWith('[CopilotSurvey] Failed to signal Copilot harness usage', error)
+			},
+			{ calls: 1, logged: true }
+		);
 	});
 
 	test('only the first accepted message starts a session even when queued or removed', async () => {
@@ -774,7 +963,7 @@ suite('ChatService', () => {
 					isSystemInitiated: excludedKind === 'system',
 					hideFromTranscript: excludedKind === 'hidden',
 					queue: historyState === 'queued' ? ChatRequestQueueKind.Queued : undefined,
-					pauseQueue: true,
+					pauseQueue: true
 				});
 				if (historyState === 'queued') {
 					assert.ok(ChatSendResult.isQueued(result));
@@ -827,7 +1016,7 @@ suite('ChatService', () => {
 				queue,
 				pauseQueue: true,
 				userSelectedModelId: modelId,
-				userSelectedModelConfiguration: modelConfiguration,
+				userSelectedModelConfiguration: modelConfiguration
 			});
 			if (queue === undefined) {
 				ChatSendResult.assertSent(result);
@@ -838,47 +1027,79 @@ suite('ChatService', () => {
 		}
 		const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, model, undefined));
 		const expected = { modelId, modelConfiguration };
-		assert.deepStrictEqual({
-			requests: viewModel.getItems().filter(isRequestVM).map(request => ({ modelId: request.modelId, modelConfiguration: request.modelConfiguration })),
-			pending: model.getPendingRequests().map(request => ({
-				modelId: request.sendOptions.userSelectedModelId,
-				modelConfiguration: request.sendOptions.userSelectedModelConfiguration,
-			})),
-		}, {
-			requests: [expected, expected, expected],
-			pending: [expected, expected],
-		});
+		assert.deepStrictEqual(
+			{
+				requests: viewModel
+					.getItems()
+					.filter(isRequestVM)
+					.map(request => ({ modelId: request.modelId, modelConfiguration: request.modelConfiguration })),
+				pending: model.getPendingRequests().map(request => ({
+					modelId: request.sendOptions.userSelectedModelId,
+					modelConfiguration: request.sendOptions.userSelectedModelConfiguration
+				}))
+			},
+			{
+				requests: [expected, expected, expected],
+				pending: [expected, expected]
+			}
+		);
 	});
 
 	test('slash commands can share ids across non-overlapping session types', async () => {
 		const slashCommandService = testDisposables.add(instantiationService.createInstance(ChatSlashCommandService));
 		const executions: string[] = [];
-		const progress = { report: (_progress: IChatProgress) => { } };
+		const progress = { report: (_progress: IChatProgress) => {} };
 
-		testDisposables.add(slashCommandService.registerSlashCommand({
-			command: 'switch',
-			detail: 'Local switch',
-			locations: [ChatAgentLocation.Chat],
-			sessionTypes: ['local'],
-		}, async () => {
-			executions.push('local');
-		}));
+		testDisposables.add(
+			slashCommandService.registerSlashCommand(
+				{
+					command: 'switch',
+					detail: 'Local switch',
+					locations: [ChatAgentLocation.Chat],
+					sessionTypes: ['local']
+				},
+				async () => {
+					executions.push('local');
+				}
+			)
+		);
 
-		testDisposables.add(slashCommandService.registerSlashCommand({
-			command: 'switch',
-			detail: 'Remote switch',
-			locations: [ChatAgentLocation.Chat],
-			sessionTypes: ['remote'],
-		}, async () => {
-			executions.push('remote');
-		}));
+		testDisposables.add(
+			slashCommandService.registerSlashCommand(
+				{
+					command: 'switch',
+					detail: 'Remote switch',
+					locations: [ChatAgentLocation.Chat],
+					sessionTypes: ['remote']
+				},
+				async () => {
+					executions.push('remote');
+				}
+			)
+		);
 
 		assert.strictEqual(slashCommandService.hasCommand('switch', 'local'), true);
 		assert.strictEqual(slashCommandService.hasCommand('switch', 'remote'), true);
 		assert.strictEqual(slashCommandService.hasCommand('switch', 'other'), false);
 
-		await slashCommandService.executeCommand('switch', '', progress, [], ChatAgentLocation.Chat, LocalChatSessionUri.forSession('local-session'), CancellationToken.None);
-		await slashCommandService.executeCommand('switch', '', progress, [], ChatAgentLocation.Chat, URI.from({ scheme: 'remote', path: '/session' }), CancellationToken.None);
+		await slashCommandService.executeCommand(
+			'switch',
+			'',
+			progress,
+			[],
+			ChatAgentLocation.Chat,
+			LocalChatSessionUri.forSession('local-session'),
+			CancellationToken.None
+		);
+		await slashCommandService.executeCommand(
+			'switch',
+			'',
+			progress,
+			[],
+			ChatAgentLocation.Chat,
+			URI.from({ scheme: 'remote', path: '/session' }),
+			CancellationToken.None
+		);
 
 		assert.deepStrictEqual(executions, ['local', 'remote']);
 	});
@@ -890,18 +1111,23 @@ suite('ChatService', () => {
 		const gate = new DeferredPromise<void>();
 		let completed = 0;
 
-		testDisposables.add(slashCommandService.registerSlashCommand({
-			command: 'fork',
-			detail: 'Fork',
-			silent: true,
-			locations: [ChatAgentLocation.Chat],
-		}, async () => {
-			started.complete();
-			await gate.p;
-		}));
+		testDisposables.add(
+			slashCommandService.registerSlashCommand(
+				{
+					command: 'fork',
+					detail: 'Fork',
+					silent: true,
+					locations: [ChatAgentLocation.Chat]
+				},
+				async () => {
+					started.complete();
+					await gate.p;
+				}
+			)
+		);
 
 		const sending = service.sendRequest(model.sessionResource, '/fork source draft', {
-			onDidExecuteSlashCommand: () => completed++,
+			onDidExecuteSlashCommand: () => completed++
 		});
 		await started.p;
 		assert.strictEqual(completed, 0, 'the source draft must remain while the fork command is unresolved');
@@ -919,18 +1145,23 @@ suite('ChatService', () => {
 		const gate = new DeferredPromise<void>();
 		let completed = 0;
 
-		testDisposables.add(slashCommandService.registerSlashCommand({
-			command: 'fork',
-			detail: 'Fork',
-			silent: true,
-			locations: [ChatAgentLocation.Chat],
-		}, async () => {
-			started.complete();
-			await gate.p;
-		}));
+		testDisposables.add(
+			slashCommandService.registerSlashCommand(
+				{
+					command: 'fork',
+					detail: 'Fork',
+					silent: true,
+					locations: [ChatAgentLocation.Chat]
+				},
+				async () => {
+					started.complete();
+					await gate.p;
+				}
+			)
+		);
 
 		const sending = service.sendRequest(model.sessionResource, '/fork source draft', {
-			onDidExecuteSlashCommand: () => completed++,
+			onDidExecuteSlashCommand: () => completed++
 		});
 		await started.p;
 		assert.strictEqual(completed, 0);
@@ -945,47 +1176,83 @@ suite('ChatService', () => {
 		const slashCommandService = testDisposables.add(instantiationService.createInstance(ChatSlashCommandService));
 		const command = async () => undefined;
 
-		testDisposables.add(slashCommandService.registerSlashCommand({
-			command: 'switch',
-			detail: 'Local switch',
-			locations: [ChatAgentLocation.Chat],
-			sessionTypes: ['local', 'remote'],
-		}, command));
+		testDisposables.add(
+			slashCommandService.registerSlashCommand(
+				{
+					command: 'switch',
+					detail: 'Local switch',
+					locations: [ChatAgentLocation.Chat],
+					sessionTypes: ['local', 'remote']
+				},
+				command
+			)
+		);
 
-		assert.throws(() => slashCommandService.registerSlashCommand({
-			command: 'switch',
-			detail: 'Remote switch',
-			locations: [ChatAgentLocation.Chat],
-			sessionTypes: ['remote', 'other'],
-		}, command));
+		assert.throws(() =>
+			slashCommandService.registerSlashCommand(
+				{
+					command: 'switch',
+					detail: 'Remote switch',
+					locations: [ChatAgentLocation.Chat],
+					sessionTypes: ['remote', 'other']
+				},
+				command
+			)
+		);
 	});
 
 	test('slash commands without session types apply to all session types', async () => {
 		const slashCommandService = testDisposables.add(instantiationService.createInstance(ChatSlashCommandService));
 		const executions: string[] = [];
-		const progress = { report: (_progress: IChatProgress) => { } };
+		const progress = { report: (_progress: IChatProgress) => {} };
 
-		testDisposables.add(slashCommandService.registerSlashCommand({
-			command: 'switch',
-			detail: 'All sessions switch',
-			locations: [ChatAgentLocation.Chat],
-		}, async () => {
-			executions.push('all');
-		}));
+		testDisposables.add(
+			slashCommandService.registerSlashCommand(
+				{
+					command: 'switch',
+					detail: 'All sessions switch',
+					locations: [ChatAgentLocation.Chat]
+				},
+				async () => {
+					executions.push('all');
+				}
+			)
+		);
 
 		assert.strictEqual(slashCommandService.hasCommand('switch', 'local'), true);
 		assert.strictEqual(slashCommandService.hasCommand('switch', 'remote'), true);
 
-		await slashCommandService.executeCommand('switch', '', progress, [], ChatAgentLocation.Chat, LocalChatSessionUri.forSession('local-session'), CancellationToken.None);
-		await slashCommandService.executeCommand('switch', '', progress, [], ChatAgentLocation.Chat, URI.from({ scheme: 'remote', path: '/session' }), CancellationToken.None);
+		await slashCommandService.executeCommand(
+			'switch',
+			'',
+			progress,
+			[],
+			ChatAgentLocation.Chat,
+			LocalChatSessionUri.forSession('local-session'),
+			CancellationToken.None
+		);
+		await slashCommandService.executeCommand(
+			'switch',
+			'',
+			progress,
+			[],
+			ChatAgentLocation.Chat,
+			URI.from({ scheme: 'remote', path: '/session' }),
+			CancellationToken.None
+		);
 
 		assert.deepStrictEqual(executions, ['all', 'all']);
-		assert.throws(() => slashCommandService.registerSlashCommand({
-			command: 'switch',
-			detail: 'Remote switch',
-			locations: [ChatAgentLocation.Chat],
-			sessionTypes: ['remote'],
-		}, async () => undefined));
+		assert.throws(() =>
+			slashCommandService.registerSlashCommand(
+				{
+					command: 'switch',
+					detail: 'Remote switch',
+					locations: [ChatAgentLocation.Chat],
+					sessionTypes: ['remote']
+				},
+				async () => undefined
+			)
+		);
 	});
 
 	test('retrieveSession', async () => {
@@ -1009,10 +1276,8 @@ suite('ChatService', () => {
 		// Verify that sessions were written to the file service
 		assert.strictEqual(testFileService.writeOperations.length, 2, 'Should have written 2 sessions to file service');
 
-		const session1WriteOp = testFileService.writeOperations.find((op: { resource: URI; content: string }) =>
-			op.content.includes('request 1'));
-		const session2WriteOp = testFileService.writeOperations.find((op: { resource: URI; content: string }) =>
-			op.content.includes('request 2'));
+		const session1WriteOp = testFileService.writeOperations.find((op: { resource: URI; content: string }) => op.content.includes('request 1'));
+		const session2WriteOp = testFileService.writeOperations.find((op: { resource: URI; content: string }) => op.content.includes('request 2'));
 
 		assert.ok(session1WriteOp, 'Session 1 should have been written to file service');
 		assert.ok(session2WriteOp, 'Session 2 should have been written to file service');
@@ -1035,37 +1300,47 @@ suite('ChatService', () => {
 		instantiationService.stub(IChatService, testService);
 		const rootRef = testService.startNewLocalSession(ChatAgentLocation.Chat, { debugOwner: 'ChatServiceTest#root' });
 
-		const modifiedEntry = new class extends mock<IModifiedFileEntry>() {
+		const modifiedEntry = new (class extends mock<IModifiedFileEntry>() {
 			override state = constObservable(ModifiedFileEntryState.Modified);
-		}();
+		})();
 
 		editingSessionEntries.set([modifiedEntry], undefined);
 
-		assert.deepStrictEqual(testService.getChatModelReferenceDebugInfo().models.map(model => ({
-			createdBy: model.createdBy,
-			holders: model.holders,
-			hasPendingEdits: model.hasPendingEdits,
-			referenceCount: model.referenceCount,
-		})), [{
-			createdBy: 'ChatServiceTest#root',
-			holders: [
-				{ holder: 'ChatModel#modifiedEditsKeepAlive', count: 1 },
-				{ holder: 'ChatServiceTest#root', count: 1 }
-			],
-			hasPendingEdits: true,
-			referenceCount: 2,
-		}]);
+		assert.deepStrictEqual(
+			testService.getChatModelReferenceDebugInfo().models.map(model => ({
+				createdBy: model.createdBy,
+				holders: model.holders,
+				hasPendingEdits: model.hasPendingEdits,
+				referenceCount: model.referenceCount
+			})),
+			[
+				{
+					createdBy: 'ChatServiceTest#root',
+					holders: [
+						{ holder: 'ChatModel#modifiedEditsKeepAlive', count: 1 },
+						{ holder: 'ChatServiceTest#root', count: 1 }
+					],
+					hasPendingEdits: true,
+					referenceCount: 2
+				}
+			]
+		);
 
 		editingSessionEntries.set([], undefined);
-		assert.deepStrictEqual(testService.getChatModelReferenceDebugInfo().models.map(model => ({
-			holders: model.holders,
-			hasPendingEdits: model.hasPendingEdits,
-			referenceCount: model.referenceCount,
-		})), [{
-			holders: [{ holder: 'ChatServiceTest#root', count: 1 }],
-			hasPendingEdits: false,
-			referenceCount: 1,
-		}]);
+		assert.deepStrictEqual(
+			testService.getChatModelReferenceDebugInfo().models.map(model => ({
+				holders: model.holders,
+				hasPendingEdits: model.hasPendingEdits,
+				referenceCount: model.referenceCount
+			})),
+			[
+				{
+					holders: [{ holder: 'ChatServiceTest#root', count: 1 }],
+					hasPendingEdits: false,
+					referenceCount: 1
+				}
+			]
+		);
 
 		rootRef.dispose();
 	});
@@ -1102,14 +1377,18 @@ suite('ChatService', () => {
 		const testService = createChatService();
 		const model = testDisposables.add(startSessionModel(testService)).object;
 		const attachment = toPasteVariableEntry('Unsaved file', 'Current draft contents', {
-			_meta: { [ChatPasteAttachmentMetadata.FileSnapshot]: true },
+			_meta: { [ChatPasteAttachmentMetadata.FileSnapshot]: true }
 		});
 		const response = await testService.sendRequest(model.sessionResource, '', { attachedContext: [attachment] });
 		ChatSendResult.assertSent(response);
 		await response.data.responseCompletePromise;
-		assert.deepStrictEqual(model.getRequests().map(request => ({
-			text: request.message.text, attachments: request.variableData.variables,
-		})), [{ text: '', attachments: [attachment] }]);
+		assert.deepStrictEqual(
+			model.getRequests().map(request => ({
+				text: request.message.text,
+				attachments: request.variableData.variables
+			})),
+			[{ text: '', attachments: [attachment] }]
+		);
 	});
 
 	test('sendRequest rejects empty message without explicit file attachment', async () => {
@@ -1120,7 +1399,10 @@ suite('ChatService', () => {
 		const workspaceEntry: IChatRequestVariableEntry = { kind: 'workspace', id: 'workspace', name: 'workspace', value: 'workspace' };
 
 		assert.deepStrictEqual(await testService.sendRequest(model.sessionResource, ''), { kind: 'rejected', reason: 'Empty message' });
-		assert.deepStrictEqual(await testService.sendRequest(model.sessionResource, '', { attachedContext: [workspaceEntry] }), { kind: 'rejected', reason: 'Empty message' });
+		assert.deepStrictEqual(await testService.sendRequest(model.sessionResource, '', { attachedContext: [workspaceEntry] }), {
+			kind: 'rejected',
+			reason: 'Empty message'
+		});
 		assert.strictEqual(model.getRequests().length, 0);
 	});
 
@@ -1139,12 +1421,14 @@ suite('ChatService', () => {
 	test('passes request metadata to the participant without adding it to the prompt', async () => {
 		const requests: { message: string; metadata: Record<string, unknown> | undefined }[] = [];
 		testDisposables.add(chatAgentService.registerAgent('metadataAgent', getAgentData('metadataAgent')));
-		testDisposables.add(chatAgentService.registerAgentImplementation('metadataAgent', {
-			async invoke(request) {
-				requests.push({ message: request.message, metadata: request.metadata });
-				return {};
-			},
-		}));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation('metadataAgent', {
+				async invoke(request) {
+					requests.push({ message: request.message, metadata: request.metadata });
+					return {};
+				}
+			})
+		);
 		const service = createChatService();
 		const model = startSessionModel(service).object;
 		const metadata = { 'test.request': { enabled: true } };
@@ -1160,7 +1444,7 @@ suite('ChatService', () => {
 				return {
 					metadata: { historyLength: history.length }
 				};
-			},
+			}
 		};
 
 		testDisposables.add(chatAgentService.registerAgent('defaultAgent', { ...getAgentData('defaultAgent'), isDefault: true }));
@@ -1223,7 +1507,8 @@ suite('ChatService', () => {
 		testDisposables.add(chatAgentService.registerAgentImplementation(chatAgentWithUsedContextId, chatAgentWithUsedContext));
 
 		// create the first service, send request, get response, and serialize the state
-		{  // serapate block to not leak variables in outer scope
+		{
+			// serapate block to not leak variables in outer scope
 			const testService = createChatService();
 
 			const chatModel1Ref = testDisposables.add(startSessionModel(testService));
@@ -1270,13 +1555,16 @@ suite('ChatService', () => {
 		ChatSendResult.assertSent(response);
 		await response.data.responseCompletePromise;
 
-		assert.deepStrictEqual({
-			modelSelectionReason: forkedRef.object.sessionTypeSelectionReason,
-			telemetrySelectionReasons: providerInvokedEvents.map(event => event.sessionTypeSelectionReason),
-		}, {
-			modelSelectionReason: 'currentSession',
-			telemetrySelectionReasons: ['currentSession'],
-		});
+		assert.deepStrictEqual(
+			{
+				modelSelectionReason: forkedRef.object.sessionTypeSelectionReason,
+				telemetrySelectionReasons: providerInvokedEvents.map(event => event.sessionTypeSelectionReason)
+			},
+			{
+				modelSelectionReason: 'currentSession',
+				telemetrySelectionReasons: ['currentSession']
+			}
+		);
 	});
 
 	test('can deserialize with response', async () => {
@@ -1351,15 +1639,18 @@ suite('ChatService', () => {
 
 			const request = chatModelRef.object.getRequests()[0];
 			const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, chatModelRef.object, undefined));
-			assert.deepStrictEqual({
-				request: request.isHiddenFromTranscript,
-				response: request.response?.isHiddenFromTranscript,
-				visibleItems: viewModel.getItems().length,
-			}, {
-				request: true,
-				response: true,
-				visibleItems: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					request: request.isHiddenFromTranscript,
+					response: request.response?.isHiddenFromTranscript,
+					visibleItems: viewModel.getItems().length
+				},
+				{
+					request: true,
+					response: true,
+					visibleItems: 0
+				}
+			);
 			serializedChatData = JSON.parse(JSON.stringify(chatModelRef.object));
 		}
 
@@ -1367,15 +1658,18 @@ suite('ChatService', () => {
 		const restored = testDisposables.add(testService.loadSessionFromData(serializedChatData)!);
 		const request = restored.object.getRequests()[0];
 		const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, restored.object, undefined));
-		assert.deepStrictEqual({
-			request: request.isHiddenFromTranscript,
-			response: request.response?.isHiddenFromTranscript,
-			visibleItems: viewModel.getItems().length,
-		}, {
-			request: true,
-			response: true,
-			visibleItems: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				request: request.isHiddenFromTranscript,
+				response: request.response?.isHiddenFromTranscript,
+				visibleItems: viewModel.getItems().length
+			},
+			{
+				request: true,
+				response: true,
+				visibleItems: 0
+			}
+		);
 	});
 
 	test('can serialize and deserialize a request origin', () => {
@@ -1405,8 +1699,8 @@ suite('ChatService', () => {
 			undefined, // hideFromTranscript
 			{
 				kind: ChatRequestOriginKind.Delegation,
-				sourceSessionResource,
-			},
+				sourceSessionResource
+			}
 		);
 		const serialized: ISerializableChatData = JSON.parse(JSON.stringify(chatModel));
 
@@ -1414,7 +1708,7 @@ suite('ChatService', () => {
 
 		assert.deepStrictEqual(restored.object.getRequests()[0].origin, {
 			kind: ChatRequestOriginKind.Delegation,
-			sourceSessionResource,
+			sourceSessionResource
 		});
 	});
 
@@ -1426,7 +1720,7 @@ suite('ChatService', () => {
 				requestStarted.complete();
 				await completeRequest.p;
 				return {};
-			},
+			}
 		};
 		testDisposables.add(chatAgentService.registerAgent('slowHiddenQueueAgent', { ...getAgentData('slowHiddenQueueAgent'), isDefault: true }));
 		testDisposables.add(chatAgentService.registerAgentImplementation('slowHiddenQueueAgent', slowAgent));
@@ -1440,22 +1734,25 @@ suite('ChatService', () => {
 		const queued = await testService.sendRequest(model.sessionResource, 'hidden queued request', {
 			agentId: 'slowHiddenQueueAgent',
 			queue: ChatRequestQueueKind.Queued,
-			hideFromTranscript: true,
+			hideFromTranscript: true
 		});
 		assert.ok(ChatSendResult.isQueued(queued));
 		const pendingRequest = model.getPendingRequests()[0].request;
 		const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, model, undefined));
 		const visibleItems = viewModel.getItems();
 
-		assert.deepStrictEqual({
-			hidden: pendingRequest.isHiddenFromTranscript,
-			hasPendingRequest: visibleItems.some(item => item.id === pendingRequest.id),
-			hasPendingDivider: visibleItems.some(isPendingDividerVM),
-		}, {
-			hidden: true,
-			hasPendingRequest: false,
-			hasPendingDivider: false,
-		});
+		assert.deepStrictEqual(
+			{
+				hidden: pendingRequest.isHiddenFromTranscript,
+				hasPendingRequest: visibleItems.some(item => item.id === pendingRequest.id),
+				hasPendingDivider: visibleItems.some(isPendingDividerVM)
+			},
+			{
+				hidden: true,
+				hasPendingRequest: false,
+				hasPendingDivider: false
+			}
+		);
 
 		completeRequest.complete();
 		await active.data.responseCompletePromise;
@@ -1477,7 +1774,7 @@ suite('ChatService', () => {
 		// Model should still be accessible because keepAliveRef holds it
 		const response = await testService.sendRequest(sessionResource, 'terminal completed', {
 			queue: ChatRequestQueueKind.Steering,
-			isSystemInitiated: true,
+			isSystemInitiated: true
 		});
 		assert.strictEqual(response.kind, 'queued');
 
@@ -1491,13 +1788,15 @@ suite('ChatService', () => {
 		const model = modelRef.object;
 
 		let reason: string | undefined;
-		testDisposables.add(testService.onDidDisposeSession(e => {
-			for (const resource of e.sessionResources) {
-				if (resource.toString() === model.sessionResource.toString()) {
-					reason = e.reason;
+		testDisposables.add(
+			testService.onDidDisposeSession(e => {
+				for (const resource of e.sessionResources) {
+					if (resource.toString() === model.sessionResource.toString()) {
+						reason = e.reason;
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		modelRef.dispose();
 		await testService.waitForModelDisposals();
@@ -1515,7 +1814,7 @@ suite('ChatService', () => {
 				followupsToken = token;
 				testDisposables.add(token.onCancellationRequested(() => followupsCancelled.complete([])));
 				return followupsCancelled.p;
-			},
+			}
 		};
 
 		testDisposables.add(chatAgentService.registerAgent('followupsAgent', { ...getAgentData('followupsAgent'), isDefault: true }));
@@ -1549,7 +1848,7 @@ suite('ChatService', () => {
 			},
 			setYieldRequested(requestId: string, value: boolean) {
 				setYieldRequestedCalled = true;
-			},
+			}
 		};
 
 		testDisposables.add(chatAgentService.registerAgent('slowAgent', { ...getAgentData('slowAgent'), isDefault: true }));
@@ -1587,26 +1886,31 @@ suite('ChatService', () => {
 		const messagesByRequestId = new Map<string, string>();
 		const forwarded: { requestId: string; value: boolean }[] = [];
 		testDisposables.add(chatAgentService.registerAgent('yieldAgent', { ...getAgentData('yieldAgent'), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation('yieldAgent', {
-			async invoke(request) {
-				messagesByRequestId.set(request.requestId, request.message);
-				if (messagesByRequestId.size === 1) {
-					firstStarted.complete();
-					await completeFirst.p;
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation('yieldAgent', {
+				async invoke(request) {
+					messagesByRequestId.set(request.requestId, request.message);
+					if (messagesByRequestId.size === 1) {
+						firstStarted.complete();
+						await completeFirst.p;
+					}
+					return {};
+				},
+				setYieldRequested(requestId, value) {
+					forwarded.push({ requestId, value });
 				}
-				return {};
-			},
-			setYieldRequested(requestId, value) {
-				forwarded.push({ requestId, value });
-			},
-		}));
+			})
+		);
 
 		const testService = createChatService();
 		const model = testDisposables.add(startSessionModel(testService)).object;
 		const first = await testService.sendRequest(model.sessionResource, 'first request', { agentId: 'yieldAgent' });
 		ChatSendResult.assertSent(first);
 		await firstStarted.p;
-		const steering = await testService.sendRequest(model.sessionResource, 'steering message', { agentIdSilent: 'yieldAgent', queue: ChatRequestQueueKind.Steering });
+		const steering = await testService.sendRequest(model.sessionResource, 'steering message', {
+			agentIdSilent: 'yieldAgent',
+			queue: ChatRequestQueueKind.Steering
+		});
 		assert.ok(ChatSendResult.isQueued(steering));
 		completeFirst.complete();
 		await first.data.responseCompletePromise;
@@ -1614,12 +1918,15 @@ suite('ChatService', () => {
 		ChatSendResult.assertSent(sent);
 		await sent.data.responseCompletePromise;
 
-		assert.deepStrictEqual(forwarded.map(({ requestId, value }) => ({ message: messagesByRequestId.get(requestId), value })), [
-			{ message: 'first request', value: false },
-			{ message: 'first request', value: true },
-			{ message: 'first request', value: false },
-			{ message: 'steering message', value: false },
-		]);
+		assert.deepStrictEqual(
+			forwarded.map(({ requestId, value }) => ({ message: messagesByRequestId.get(requestId), value })),
+			[
+				{ message: 'first request', value: false },
+				{ message: 'first request', value: true },
+				{ message: 'first request', value: false },
+				{ message: 'steering message', value: false }
+			]
+		);
 	});
 
 	for (const duringActiveRequest of [true, false]) {
@@ -1630,21 +1937,23 @@ suite('ChatService', () => {
 			const canceled: string[] = [];
 			const agentId = 'notificationAgent';
 			testDisposables.add(chatAgentService.registerAgent(agentId, { ...getAgentData(agentId), isDefault: true }));
-			testDisposables.add(chatAgentService.registerAgentImplementation(agentId, {
-				async invoke(request, _progress, history, token) {
-					invocations.push({
-						message: request.message,
-						isSystemInitiated: !!request.isSystemInitiated,
-						history: history.map(entry => ({ message: entry.request.message, isSystemInitiated: !!entry.request.isSystemInitiated })),
-					});
-					testDisposables.add(token.onCancellationRequested(() => canceled.push(request.message)));
-					if (invocations.length === 1) {
-						started.complete();
-						await complete.p;
+			testDisposables.add(
+				chatAgentService.registerAgentImplementation(agentId, {
+					async invoke(request, _progress, history, token) {
+						invocations.push({
+							message: request.message,
+							isSystemInitiated: !!request.isSystemInitiated,
+							history: history.map(entry => ({ message: entry.request.message, isSystemInitiated: !!entry.request.isSystemInitiated }))
+						});
+						testDisposables.add(token.onCancellationRequested(() => canceled.push(request.message)));
+						if (invocations.length === 1) {
+							started.complete();
+							await complete.p;
+						}
+						return {};
 					}
-					return {};
-				},
-			}));
+				})
+			);
 			const service = createChatService();
 			const model = startSessionModel(service).object;
 			const first = await service.sendRequest(model.sessionResource, 'task', { agentId });
@@ -1656,7 +1965,11 @@ suite('ChatService', () => {
 			}
 
 			const notification = '[Terminal terminal-1 notification: command completed.]\nTerminal output:\nNOTIFY-DONE';
-			const pending = await service.sendRequest(model.sessionResource, notification, { agentId, queue: ChatRequestQueueKind.Steering, isSystemInitiated: true });
+			const pending = await service.sendRequest(model.sessionResource, notification, {
+				agentId,
+				queue: ChatRequestQueueKind.Steering,
+				isSystemInitiated: true
+			});
 			if (duringActiveRequest) {
 				assert.ok(ChatSendResult.isQueued(pending));
 				complete.complete();
@@ -1665,52 +1978,81 @@ suite('ChatService', () => {
 			const sent = ChatSendResult.isQueued(pending) ? await pending.deferred : pending;
 			ChatSendResult.assertSent(sent);
 			await sent.data.responseCompletePromise;
-			const nextPending = await service.sendRequest(model.sessionResource, 'next notification', { agentId, queue: ChatRequestQueueKind.Steering, isSystemInitiated: true });
+			const nextPending = await service.sendRequest(model.sessionResource, 'next notification', {
+				agentId,
+				queue: ChatRequestQueueKind.Steering,
+				isSystemInitiated: true
+			});
 			const next = ChatSendResult.isQueued(nextPending) ? await nextPending.deferred : nextPending;
 			ChatSendResult.assertSent(next);
 			await next.data.responseCompletePromise;
 			service.processPendingRequests(model.sessionResource);
 
-			assert.deepStrictEqual({ invocations, canceled, pending: model.getPendingRequests().length }, {
-				invocations: [
-					{ message: 'task', isSystemInitiated: false, history: [] },
-					{ message: notification, isSystemInitiated: true, history: [{ message: 'task', isSystemInitiated: false }] },
-					{ message: 'next notification', isSystemInitiated: true, history: [{ message: 'task', isSystemInitiated: false }, { message: notification, isSystemInitiated: true }] },
-				],
-				canceled: [],
-				pending: 0,
-			});
+			assert.deepStrictEqual(
+				{ invocations, canceled, pending: model.getPendingRequests().length },
+				{
+					invocations: [
+						{ message: 'task', isSystemInitiated: false, history: [] },
+						{ message: notification, isSystemInitiated: true, history: [{ message: 'task', isSystemInitiated: false }] },
+						{
+							message: 'next notification',
+							isSystemInitiated: true,
+							history: [
+								{ message: 'task', isSystemInitiated: false },
+								{ message: notification, isSystemInitiated: true }
+							]
+						}
+					],
+					canceled: [],
+					pending: 0
+				}
+			);
 		});
 	}
 
 	for (const { kind, sendOptions, expectedRequest, expectedInvocation } of [
 		{
 			kind: 'terminal system notification',
-			sendOptions: { queue: ChatRequestQueueKind.Steering, isSystemInitiated: true, systemInitiatedLabel: '`npm run build` completed', terminalExecutionId: 'terminal-1' },
-			expectedRequest: { isSystemInitiated: true, systemInitiatedLabel: '`npm run build` completed', terminalExecutionId: 'terminal-1', isHiddenFromTranscript: false },
-			expectedInvocation: { isSystemInitiated: true, hideFromTranscript: undefined },
+			sendOptions: {
+				queue: ChatRequestQueueKind.Steering,
+				isSystemInitiated: true,
+				systemInitiatedLabel: '`npm run build` completed',
+				terminalExecutionId: 'terminal-1'
+			},
+			expectedRequest: {
+				isSystemInitiated: true,
+				systemInitiatedLabel: '`npm run build` completed',
+				terminalExecutionId: 'terminal-1',
+				isHiddenFromTranscript: false
+			},
+			expectedInvocation: { isSystemInitiated: true, hideFromTranscript: undefined }
 		},
 		{
 			kind: 'request hidden from the transcript',
 			sendOptions: { hideFromTranscript: true },
 			expectedRequest: { isSystemInitiated: undefined, systemInitiatedLabel: undefined, terminalExecutionId: undefined, isHiddenFromTranscript: true },
-			expectedInvocation: { isSystemInitiated: undefined, hideFromTranscript: true },
-		},
+			expectedInvocation: { isSystemInitiated: undefined, hideFromTranscript: true }
+		}
 	]) {
 		for (const preserveRequestId of [false, true]) {
 			test(`retrying a ${kind} keeps its provenance with preserveRequestId=${preserveRequestId}`, async () => {
 				const invocations: { isSystemInitiated?: boolean; hideFromTranscript?: boolean }[] = [];
 				const agentId = 'notificationAgent';
 				testDisposables.add(chatAgentService.registerAgent(agentId, { ...getAgentData(agentId), isDefault: true }));
-				testDisposables.add(chatAgentService.registerAgentImplementation(agentId, {
-					async invoke(request) {
-						invocations.push({ isSystemInitiated: request.isSystemInitiated, hideFromTranscript: request.hideFromTranscript });
-						return {};
-					},
-				}));
+				testDisposables.add(
+					chatAgentService.registerAgentImplementation(agentId, {
+						async invoke(request) {
+							invocations.push({ isSystemInitiated: request.isSystemInitiated, hideFromTranscript: request.hideFromTranscript });
+							return {};
+						}
+					})
+				);
 				const service = createChatService();
 				const model = testDisposables.add(startSessionModel(service)).object;
-				const pending = await service.sendRequest(model.sessionResource, '[Terminal terminal-1 notification: command completed.]', { agentIdSilent: agentId, ...sendOptions });
+				const pending = await service.sendRequest(model.sessionResource, '[Terminal terminal-1 notification: command completed.]', {
+					agentIdSilent: agentId,
+					...sendOptions
+				});
 				const sent = ChatSendResult.isQueued(pending) ? await pending.deferred : pending;
 				ChatSendResult.assertSent(sent);
 				await sent.data.responseCompletePromise;
@@ -1719,25 +2061,35 @@ suite('ChatService', () => {
 				await service.resendRequest(original, { attempt: original.attempt + 1 }, preserveRequestId);
 
 				const retried = model.getRequests()[0];
-				assert.deepStrictEqual({
-					requests: model.getRequests().length,
-					retried: { isSystemInitiated: retried.isSystemInitiated, systemInitiatedLabel: retried.systemInitiatedLabel, terminalExecutionId: retried.terminalExecutionId, isHiddenFromTranscript: retried.isHiddenFromTranscript },
-					invocations,
-				}, { requests: 1, retried: expectedRequest, invocations: [expectedInvocation, expectedInvocation] });
+				assert.deepStrictEqual(
+					{
+						requests: model.getRequests().length,
+						retried: {
+							isSystemInitiated: retried.isSystemInitiated,
+							systemInitiatedLabel: retried.systemInitiatedLabel,
+							terminalExecutionId: retried.terminalExecutionId,
+							isHiddenFromTranscript: retried.isHiddenFromTranscript
+						},
+						invocations
+					},
+					{ requests: 1, retried: expectedRequest, invocations: [expectedInvocation, expectedInvocation] }
+				);
 			});
 		}
 	}
 
-	test('retrying a system notification uses the caller\'s provenance overrides over the original request', async () => {
+	test(`retrying a system notification uses the caller's provenance overrides over the original request`, async () => {
 		const invocations: { isSystemInitiated?: boolean; hideFromTranscript?: boolean }[] = [];
 		const agentId = 'notificationAgent';
 		testDisposables.add(chatAgentService.registerAgent(agentId, { ...getAgentData(agentId), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(agentId, {
-			async invoke(request) {
-				invocations.push({ isSystemInitiated: request.isSystemInitiated, hideFromTranscript: request.hideFromTranscript });
-				return {};
-			},
-		}));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(agentId, {
+				async invoke(request) {
+					invocations.push({ isSystemInitiated: request.isSystemInitiated, hideFromTranscript: request.hideFromTranscript });
+					return {};
+				}
+			})
+		);
 		const service = createChatService();
 		const model = testDisposables.add(startSessionModel(service)).object;
 		const sent = await service.sendRequest(model.sessionResource, '[Terminal terminal-1 notification: command completed.]', {
@@ -1745,7 +2097,7 @@ suite('ChatService', () => {
 			isSystemInitiated: true,
 			systemInitiatedLabel: '`npm run build` completed',
 			terminalExecutionId: 'terminal-1',
-			hideFromTranscript: true,
+			hideFromTranscript: true
 		});
 		ChatSendResult.assertSent(sent);
 		await sent.data.responseCompletePromise;
@@ -1756,25 +2108,68 @@ suite('ChatService', () => {
 			isSystemInitiated: false,
 			systemInitiatedLabel: '`npm test` completed',
 			terminalExecutionId: 'terminal-2',
-			hideFromTranscript: false,
+			hideFromTranscript: false
 		});
 
 		const retried = model.getRequests()[0];
-		assert.deepStrictEqual({
-			requests: model.getRequests().length,
-			retried: { isSystemInitiated: retried.isSystemInitiated, systemInitiatedLabel: retried.systemInitiatedLabel, terminalExecutionId: retried.terminalExecutionId, isHiddenFromTranscript: retried.isHiddenFromTranscript },
-			invocations,
-		}, {
-			requests: 1,
-			retried: { isSystemInitiated: false, systemInitiatedLabel: '`npm test` completed', terminalExecutionId: 'terminal-2', isHiddenFromTranscript: false },
-			invocations: [{ isSystemInitiated: true, hideFromTranscript: true }, { isSystemInitiated: false, hideFromTranscript: false }],
-		});
+		assert.deepStrictEqual(
+			{
+				requests: model.getRequests().length,
+				retried: {
+					isSystemInitiated: retried.isSystemInitiated,
+					systemInitiatedLabel: retried.systemInitiatedLabel,
+					terminalExecutionId: retried.terminalExecutionId,
+					isHiddenFromTranscript: retried.isHiddenFromTranscript
+				},
+				invocations
+			},
+			{
+				requests: 1,
+				retried: {
+					isSystemInitiated: false,
+					systemInitiatedLabel: '`npm test` completed',
+					terminalExecutionId: 'terminal-2',
+					isHiddenFromTranscript: false
+				},
+				invocations: [
+					{ isSystemInitiated: true, hideFromTranscript: true },
+					{ isSystemInitiated: false, hideFromTranscript: false }
+				]
+			}
+		);
 	});
 
 	for (const { name, firstIsSystem, secondIsSystem, expectedInvocations, expectedYields, expectedLabel } of [
-		{ name: 'two notifications', firstIsSystem: true, secondIsSystem: true, expectedInvocations: [{ message: 'message 1\n\nmessage 2', isSystemInitiated: true }], expectedYields: ['task'], expectedLabel: 'Terminal completed' },
-		{ name: 'notification then user input', firstIsSystem: true, secondIsSystem: false, expectedInvocations: [{ message: 'message 1', isSystemInitiated: true }, { message: 'message 2', isSystemInitiated: false }], expectedYields: ['task', 'message 1'], expectedLabel: undefined },
-		{ name: 'user input then notification', firstIsSystem: false, secondIsSystem: true, expectedInvocations: [{ message: 'message 1', isSystemInitiated: false }, { message: 'message 2', isSystemInitiated: true }], expectedYields: ['task', 'message 1'], expectedLabel: 'Terminal completed' },
+		{
+			name: 'two notifications',
+			firstIsSystem: true,
+			secondIsSystem: true,
+			expectedInvocations: [{ message: 'message 1\n\nmessage 2', isSystemInitiated: true }],
+			expectedYields: ['task'],
+			expectedLabel: 'Terminal completed'
+		},
+		{
+			name: 'notification then user input',
+			firstIsSystem: true,
+			secondIsSystem: false,
+			expectedInvocations: [
+				{ message: 'message 1', isSystemInitiated: true },
+				{ message: 'message 2', isSystemInitiated: false }
+			],
+			expectedYields: ['task', 'message 1'],
+			expectedLabel: undefined
+		},
+		{
+			name: 'user input then notification',
+			firstIsSystem: false,
+			secondIsSystem: true,
+			expectedInvocations: [
+				{ message: 'message 1', isSystemInitiated: false },
+				{ message: 'message 2', isSystemInitiated: true }
+			],
+			expectedYields: ['task', 'message 1'],
+			expectedLabel: 'Terminal completed'
+		}
 	]) {
 		test(`steering batches preserve user turn boundaries: ${name}`, async () => {
 			const started = new DeferredPromise<void>();
@@ -1784,22 +2179,24 @@ suite('ChatService', () => {
 			const yieldedRequestIds: string[] = [];
 			const agentId = 'notificationAgent';
 			testDisposables.add(chatAgentService.registerAgent(agentId, { ...getAgentData(agentId), isDefault: true }));
-			testDisposables.add(chatAgentService.registerAgentImplementation(agentId, {
-				async invoke(request) {
-					messagesByRequestId.set(request.requestId, request.message);
-					invoked.push({ message: request.message, isSystemInitiated: !!request.isSystemInitiated });
-					if (invoked.length === 1) {
-						started.complete();
-						await complete.p;
+			testDisposables.add(
+				chatAgentService.registerAgentImplementation(agentId, {
+					async invoke(request) {
+						messagesByRequestId.set(request.requestId, request.message);
+						invoked.push({ message: request.message, isSystemInitiated: !!request.isSystemInitiated });
+						if (invoked.length === 1) {
+							started.complete();
+							await complete.p;
+						}
+						return {};
+					},
+					setYieldRequested(requestId, value) {
+						if (value) {
+							yieldedRequestIds.push(requestId);
+						}
 					}
-					return {};
-				},
-				setYieldRequested(requestId, value) {
-					if (value) {
-						yieldedRequestIds.push(requestId);
-					}
-				},
-			}));
+				})
+			);
 			const service = createChatService();
 			const model = startSessionModel(service).object;
 			const first = await service.sendRequest(model.sessionResource, 'task', { agentId });
@@ -1811,7 +2208,7 @@ suite('ChatService', () => {
 					agentIdSilent: agentId,
 					queue: ChatRequestQueueKind.Steering,
 					isSystemInitiated,
-					systemInitiatedLabel: isSystemInitiated ? 'Terminal completed' : undefined,
+					systemInitiatedLabel: isSystemInitiated ? 'Terminal completed' : undefined
 				});
 				assert.ok(ChatSendResult.isQueued(result));
 				pending.push(result);
@@ -1823,12 +2220,20 @@ suite('ChatService', () => {
 				ChatSendResult.assertSent(result);
 				await result.data.responseCompletePromise;
 			}
-			assert.deepStrictEqual({ invoked, yields: yieldedRequestIds.map(id => messagesByRequestId.get(id)), label: model.lastRequest?.systemInitiatedLabel, pending: model.getPendingRequests().length }, {
-				invoked: [{ message: 'task', isSystemInitiated: false }, ...expectedInvocations],
-				yields: expectedYields,
-				label: expectedLabel,
-				pending: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					invoked,
+					yields: yieldedRequestIds.map(id => messagesByRequestId.get(id)),
+					label: model.lastRequest?.systemInitiatedLabel,
+					pending: model.getPendingRequests().length
+				},
+				{
+					invoked: [{ message: 'task', isSystemInitiated: false }, ...expectedInvocations],
+					yields: expectedYields,
+					label: expectedLabel,
+					pending: 0
+				}
+			);
 		});
 	}
 
@@ -1845,7 +2250,7 @@ suite('ChatService', () => {
 					await completeRequest.p;
 				}
 				return {};
-			},
+			}
 		};
 
 		testDisposables.add(chatAgentService.registerAgent('slowAgent', { ...getAgentData('slowAgent'), isDefault: true }));
@@ -1898,18 +2303,21 @@ suite('ChatService', () => {
 		const isCompleteObs: ISettableObservable<boolean> = observableValue('isComplete', false);
 
 		const mockSessionsService = new MockChatSessionsService();
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: (resource: URI): Promise<IChatSession> => Promise.resolve({
-				sessionResource: resource,
-				// History ends with a request, so the session has an in-progress (cancellable) turn.
-				history: [{ type: 'request', prompt: 'initial task', participant: sessionType }],
-				progressObs: constObservable<IChatProgress[]>([]),
-				isCompleteObs,
-				interruptActiveResponseCallback: async () => false,
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: (resource: URI): Promise<IChatSession> =>
+					Promise.resolve({
+						sessionResource: resource,
+						// History ends with a request, so the session has an in-progress (cancellable) turn.
+						history: [{ type: 'request', prompt: 'initial task', participant: sessionType }],
+						progressObs: constObservable<IChatProgress[]>([]),
+						isCompleteObs,
+						interruptActiveResponseCallback: async () => false,
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 		const invokedMessages: string[] = [];
@@ -1919,7 +2327,7 @@ suite('ChatService', () => {
 				invokedMessages.push(request.message);
 				steeringInvoked.complete();
 				return {};
-			},
+			}
 		};
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
 		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, agent));
@@ -1937,7 +2345,11 @@ suite('ChatService', () => {
 		await steering.deferred;
 		await timeout(0); // let the post-dispatch tracking restore run
 
-		assert.strictEqual(invokedMessages.filter(m => m.includes('steering message')).length, 1, 'steering message should be dispatched exactly once, immediately');
+		assert.strictEqual(
+			invokedMessages.filter(m => m.includes('steering message')).length,
+			1,
+			'steering message should be dispatched exactly once, immediately'
+		);
 		const model = testService.getSession(sessionResource) as ChatModel;
 		assert.strictEqual(model.getPendingRequests().length, 0, 'steering message should be dispatched, not left queued');
 
@@ -1948,7 +2360,11 @@ suite('ChatService', () => {
 		// Completing the streamed turn must not re-dispatch the already-sent steering message.
 		isCompleteObs.set(true, undefined);
 		await timeout(0);
-		assert.strictEqual(invokedMessages.filter(m => m.includes('steering message')).length, 1, 'steering message must not be dispatched again on completion');
+		assert.strictEqual(
+			invokedMessages.filter(m => m.includes('steering message')).length,
+			1,
+			'steering message must not be dispatched again on completion'
+		);
 	});
 
 	test('queued (non-steering) message is flushed when a streamed (activeResponseCallback) turn completes (fix for cloud-session queue limbo)', async () => {
@@ -1960,17 +2376,20 @@ suite('ChatService', () => {
 		const isCompleteObs: ISettableObservable<boolean> = observableValue('isComplete', false);
 
 		const mockSessionsService = new MockChatSessionsService();
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: (resource: URI): Promise<IChatSession> => Promise.resolve({
-				sessionResource: resource,
-				history: [{ type: 'request', prompt: 'initial task', participant: sessionType }],
-				progressObs: constObservable<IChatProgress[]>([]),
-				isCompleteObs,
-				interruptActiveResponseCallback: async () => false,
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: (resource: URI): Promise<IChatSession> =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [{ type: 'request', prompt: 'initial task', participant: sessionType }],
+						progressObs: constObservable<IChatProgress[]>([]),
+						isCompleteObs,
+						interruptActiveResponseCallback: async () => false,
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 		const invokedMessages: string[] = [];
@@ -1980,7 +2399,7 @@ suite('ChatService', () => {
 				invokedMessages.push(request.message);
 				invoked.complete();
 				return {};
-			},
+			}
 		};
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
 		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, agent));
@@ -1999,7 +2418,10 @@ suite('ChatService', () => {
 		isCompleteObs.set(true, undefined);
 		await invoked.p;
 
-		assert.ok(invokedMessages.some(m => m.includes('queued message')), 'queued message should be sent once the streamed turn completes');
+		assert.ok(
+			invokedMessages.some(m => m.includes('queued message')),
+			'queued message should be sent once the streamed turn completes'
+		);
 		assert.strictEqual(model.getPendingRequests().length, 0, 'no pending requests should remain after the flush');
 	});
 
@@ -2011,36 +2433,61 @@ suite('ChatService', () => {
 				prompts.setCustomModes([upcastPartial<ICustomAgent>({ uri, enabled: true, model: ['sonnet', 'opus'], modelPolicy: 'required' })]);
 				instantiationService.stub(IPromptsService, prompts);
 				const metadata: ILanguageModelChatMetadata = {
-					id: 'sonnet', name: 'Sonnet', vendor: 'copilot', version: '1.0', family: 'sonnet',
-					extension: new ExtensionIdentifier('a.b'), isUserSelectable: true, maxInputTokens: 8192, maxOutputTokens: 1024,
-					isDefaultForLocation: {},
+					id: 'sonnet',
+					name: 'Sonnet',
+					vendor: 'copilot',
+					version: '1.0',
+					family: 'sonnet',
+					extension: new ExtensionIdentifier('a.b'),
+					isUserSelectable: true,
+					maxInputTokens: 8192,
+					maxOutputTokens: 1024,
+					isDefaultForLocation: {}
 				};
-				instantiationService.stub(ILanguageModelsService, new class extends NullLanguageModelsService {
-					override getLanguageModelIds(): string[] { return ['sonnet', 'opus']; }
-					override lookupLanguageModel(id: string): ILanguageModelChatMetadata | undefined {
-						return ['sonnet', 'opus'].includes(id) ? { ...metadata, id, name: id } : undefined;
-					}
-				});
+				instantiationService.stub(
+					ILanguageModelsService,
+					new (class extends NullLanguageModelsService {
+						override getLanguageModelIds(): string[] {
+							return ['sonnet', 'opus'];
+						}
+						override lookupLanguageModel(id: string): ILanguageModelChatMetadata | undefined {
+							return ['sonnet', 'opus'].includes(id) ? { ...metadata, id, name: id } : undefined;
+						}
+					})()
+				);
 				const receivedModels: (string | undefined)[] = [];
 				const agentId = 'requiredModelAgent';
-				testDisposables.add(chatAgentService.registerAgent(agentId, { ...getAgentData(agentId), isDefault: true, modes: [ChatModeKind.Ask, ChatModeKind.Agent] }));
-				testDisposables.add(chatAgentService.registerAgentImplementation(agentId, {
-					async invoke(request) {
-						receivedModels.push(request.userSelectedModelId);
-						return {};
-					},
-				}));
+				testDisposables.add(
+					chatAgentService.registerAgent(agentId, { ...getAgentData(agentId), isDefault: true, modes: [ChatModeKind.Ask, ChatModeKind.Agent] })
+				);
+				testDisposables.add(
+					chatAgentService.registerAgentImplementation(agentId, {
+						async invoke(request) {
+							receivedModels.push(request.userSelectedModelId);
+							return {};
+						}
+					})
+				);
 				const service = createChatService();
 				const model = startSessionModel(service).object;
 				model.inputModel.setState({
 					selectedModel: { identifier: 'sonnet', metadata },
-					...(savedAgent ? { mode: { id: uri.toString(), kind: ChatModeKind.Agent } } : {}),
+					...(savedAgent ? { mode: { id: uri.toString(), kind: ChatModeKind.Agent } } : {})
 				});
 				const result = await service.sendRequest(model.sessionResource, 'Send with the required model', {
-					agentId, userSelectedModelId: explicitModel,
-					...(savedAgent ? {} : {
-						modeInfo: { kind: ChatModeKind.Agent, isBuiltin: false, modeInstructions: { uri, name: 'Required', content: '', toolReferences: [] }, telemetryModeId: 'custom', applyCodeBlockSuggestionId: undefined },
-					}),
+					agentId,
+					userSelectedModelId: explicitModel,
+					...(savedAgent
+						? {}
+						: {
+								modeInfo: {
+									kind: ChatModeKind.Agent,
+									isBuiltin: false,
+									modeInstructions: { uri, name: 'Required', content: '', toolReferences: [] },
+									telemetryModeId: 'custom',
+									applyCodeBlockSuggestionId: undefined
+								}
+							})
 				});
 				ChatSendResult.assertSent(result);
 				await result.data.responseCompletePromise;
@@ -2056,20 +2503,39 @@ suite('ChatService', () => {
 			const service = createChatService();
 			const model = startSessionModel(service).object;
 			model.inputModel.setState({ inputText: 'Keep my draft', ...(savedAgent ? { mode: { id: uri.toString(), kind: ChatModeKind.Agent } } : {}) });
-			await assert.rejects(() => service.sendRequest(model.sessionResource, 'Do not send', savedAgent ? {} : {
-				modeInfo: { kind: ChatModeKind.Agent, isBuiltin: false, modeInstructions: { uri, name: 'Required', content: '', toolReferences: [] }, telemetryModeId: 'custom', applyCodeBlockSuggestionId: undefined },
-			}), /No model required by the selected agent is currently available/);
-			assert.deepStrictEqual({ draft: model.inputModel.state.get()?.inputText, requests: model.getRequests().length }, { draft: 'Keep my draft', requests: 0 });
+			await assert.rejects(
+				() =>
+					service.sendRequest(
+						model.sessionResource,
+						'Do not send',
+						savedAgent
+							? {}
+							: {
+									modeInfo: {
+										kind: ChatModeKind.Agent,
+										isBuiltin: false,
+										modeInstructions: { uri, name: 'Required', content: '', toolReferences: [] },
+										telemetryModeId: 'custom',
+										applyCodeBlockSuggestionId: undefined
+									}
+								}
+					),
+				/No model required by the selected agent is currently available/
+			);
+			assert.deepStrictEqual(
+				{ draft: model.inputModel.state.get()?.inputText, requests: model.getRequests().length },
+				{ draft: 'Keep my draft', requests: 0 }
+			);
 		});
 	}
 
 	test('disabled Claude hooks hint is shown once per workspace (fix for #295079)', async () => {
 		// Set up a prompts service that reports disabled Claude hooks
-		const mockPromptsService = new class extends MockPromptsService {
+		const mockPromptsService = new (class extends MockPromptsService {
 			override getHooks(_token: CancellationToken): Promise<IConfiguredHooksInfo> {
 				return Promise.resolve({ hooks: {}, hasDisabledClaudeHooks: true });
 			}
-		}();
+		})();
 		instantiationService.stub(IPromptsService, mockPromptsService);
 
 		const storageService = instantiationService.get(IStorageService);
@@ -2112,7 +2578,7 @@ suite('ChatService', () => {
 	test('disabled Claude hooks hint is not consumed when no disabled hooks (fix for #295079)', async () => {
 		// Set up a prompts service that simulates the setup agent first pass (no disabled hooks)
 		// followed by the real resent request (with disabled hooks).
-		const mockPromptsService = new class extends MockPromptsService {
+		const mockPromptsService = new (class extends MockPromptsService {
 			private _callCount = 0;
 			override getHooks(_token: CancellationToken): Promise<IConfiguredHooksInfo> {
 				this._callCount++;
@@ -2120,7 +2586,7 @@ suite('ChatService', () => {
 				// Second call (real request after resend): disabled hooks present
 				return Promise.resolve({ hooks: {}, hasDisabledClaudeHooks: this._callCount > 1 });
 			}
-		}();
+		})();
 		instantiationService.stub(IPromptsService, mockPromptsService);
 
 		const storageService = instantiationService.get(IStorageService);
@@ -2141,11 +2607,13 @@ suite('ChatService', () => {
 		const firstRequest = model.getRequests()[0];
 		assert.ok(firstRequest, 'Expected the initial request to exist before resend');
 		const structuralChanges: string[] = [];
-		testDisposables.add(model.onDidChange(event => {
-			if (event.kind === 'removeRequest' || event.kind === 'addRequest') {
-				structuralChanges.push(event.kind);
-			}
-		}));
+		testDisposables.add(
+			model.onDidChange(event => {
+				if (event.kind === 'removeRequest' || event.kind === 'addRequest') {
+					structuralChanges.push(event.kind);
+				}
+			})
+		);
 
 		// Resend the original request: now disabled hooks are present (simulates resend after setup)
 		await testService.resendRequest(firstRequest, undefined, true);
@@ -2167,15 +2635,19 @@ suite('ChatService', () => {
 		const retryAgentId = 'retryAgent';
 		const invokedRequestIds: string[] = [];
 		testDisposables.add(chatAgentService.registerAgent(retryAgentId, getAgentData(retryAgentId)));
-		testDisposables.add(chatAgentService.registerAgentImplementation(retryAgentId, {
-			async invoke(request) {
-				invokedRequestIds.push(request.requestId);
-				return {};
-			},
-		}));
-		testDisposables.add(chatAgentService.registerChatParticipantDetectionProvider(1, {
-			provideParticipantDetection: async () => ({ participant: 'testAgent' }),
-		}));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(retryAgentId, {
+				async invoke(request) {
+					invokedRequestIds.push(request.requestId);
+					return {};
+				}
+			})
+		);
+		testDisposables.add(
+			chatAgentService.registerChatParticipantDetectionProvider(1, {
+				provideParticipantDetection: async () => ({ participant: 'testAgent' })
+			})
+		);
 
 		const testService = createChatService();
 		const modelRef = testDisposables.add(startSessionModel(testService));
@@ -2187,13 +2659,16 @@ suite('ChatService', () => {
 
 		await testService.resendRequest(firstRequest, { agentId: retryAgentId }, true);
 
-		assert.deepStrictEqual({
-			invokedRequestIds,
-			requestIds: model.getRequests().map(request => request.id),
-		}, {
-			invokedRequestIds: [firstRequest.id, firstRequest.id],
-			requestIds: [firstRequest.id],
-		});
+		assert.deepStrictEqual(
+			{
+				invokedRequestIds,
+				requestIds: model.getRequests().map(request => request.id)
+			},
+			{
+				invokedRequestIds: [firstRequest.id, firstRequest.id],
+				requestIds: [firstRequest.id]
+			}
+		);
 	});
 
 	test('cancelCurrentRequestForSession waits for response completion', async () => {
@@ -2210,7 +2685,7 @@ suite('ChatService', () => {
 				});
 				await completeRequest.p;
 				return {};
-			},
+			}
 		};
 
 		testDisposables.add(chatAgentService.registerAgent('slowAgent', { ...getAgentData('slowAgent'), isDefault: true }));
@@ -2234,39 +2709,40 @@ suite('ChatService', () => {
 		assert.strictEqual(lastRequest.response.state, ResponseModelState.Cancelled, 'Response should be in Cancelled state');
 	});
 
-	test('cancelCurrentRequestForSession returns after timeout if response does not complete', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const requestStarted = new DeferredPromise<void>();
-		const completeRequest = new DeferredPromise<void>();
+	test('cancelCurrentRequestForSession returns after timeout if response does not complete', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const requestStarted = new DeferredPromise<void>();
+			const completeRequest = new DeferredPromise<void>();
 
-		const hangingAgent: IChatAgentImplementation = {
-			async invoke(request, progress, history, token) {
-				requestStarted.complete();
-				// Wait for external signal, ignoring cancellation to simulate a hung agent
-				await completeRequest.p;
-				return {};
-			},
-		};
+			const hangingAgent: IChatAgentImplementation = {
+				async invoke(request, progress, history, token) {
+					requestStarted.complete();
+					// Wait for external signal, ignoring cancellation to simulate a hung agent
+					await completeRequest.p;
+					return {};
+				}
+			};
 
-		testDisposables.add(chatAgentService.registerAgent('hangingAgent', { ...getAgentData('hangingAgent'), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation('hangingAgent', hangingAgent));
+			testDisposables.add(chatAgentService.registerAgent('hangingAgent', { ...getAgentData('hangingAgent'), isDefault: true }));
+			testDisposables.add(chatAgentService.registerAgentImplementation('hangingAgent', hangingAgent));
 
-		const testService = createChatService();
-		const modelRef = testDisposables.add(startSessionModel(testService));
-		const model = modelRef.object;
+			const testService = createChatService();
+			const modelRef = testDisposables.add(startSessionModel(testService));
+			const model = modelRef.object;
 
-		const response = await testService.sendRequest(model.sessionResource, 'test request', { agentId: 'hangingAgent' });
-		ChatSendResult.assertSent(response);
+			const response = await testService.sendRequest(model.sessionResource, 'test request', { agentId: 'hangingAgent' });
+			ChatSendResult.assertSent(response);
 
-		await requestStarted.p;
+			await requestStarted.p;
 
-		// Cancel should return after timeout even though the agent has not completed.
-		// Use faked timers so raceTimeout's 1s setTimeout fires instantly.
-		await testService.cancelCurrentRequestForSession(model.sessionResource, 'test');
+			// Cancel should return after timeout even though the agent has not completed.
+			// Use faked timers so raceTimeout's 1s setTimeout fires instantly.
+			await testService.cancelCurrentRequestForSession(model.sessionResource, 'test');
 
-		// Let the agent finish so the test cleans up properly
-		completeRequest.complete();
-		await response.data.responseCompletePromise;
-	}));
+			// Let the agent finish so the test cleans up properly
+			completeRequest.complete();
+			await response.data.responseCompletePromise;
+		}));
 
 	test('pending requests can be removed from one session and re-sent on another', async () => {
 		const requestStarted = new DeferredPromise<void>();
@@ -2281,7 +2757,7 @@ suite('ChatService', () => {
 					await completeRequest.p;
 				}
 				return {};
-			},
+			}
 		};
 
 		testDisposables.add(chatAgentService.registerAgent('slowAgent', { ...getAgentData('slowAgent'), isDefault: true }));
@@ -2308,7 +2784,11 @@ suite('ChatService', () => {
 		// Re-send it on a new target session through the normal queue path
 		const targetRef = testDisposables.add(startSessionModel(testService));
 		const target = targetRef.object;
-		const resent = await testService.sendRequest(target.sessionResource, 'queued request', { agentId: 'slowAgent', queue: ChatRequestQueueKind.Queued, pauseQueue: true });
+		const resent = await testService.sendRequest(target.sessionResource, 'queued request', {
+			agentId: 'slowAgent',
+			queue: ChatRequestQueueKind.Queued,
+			pauseQueue: true
+		});
 		assert.ok(ChatSendResult.isQueued(resent));
 		assert.strictEqual(target.getPendingRequests().length, 1);
 
@@ -2334,14 +2814,14 @@ suite('ChatService', () => {
 
 		testService.syncPendingRequestsFromRemote(model.sessionResource, [
 			{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, message: 'first remote message' },
-			{ id: 'remote-2', kind: ChatRequestQueueKind.Queued, message: 'second remote message' },
+			{ id: 'remote-2', kind: ChatRequestQueueKind.Queued, message: 'second remote message' }
 		]);
 		assert.deepStrictEqual(
 			model.getPendingRequests().map(p => ({ id: p.request.id, kind: p.kind, text: p.request.message.text })),
 			[
 				{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, text: 'first remote message' },
-				{ id: 'remote-2', kind: ChatRequestQueueKind.Queued, text: 'second remote message' },
-			],
+				{ id: 'remote-2', kind: ChatRequestQueueKind.Queued, text: 'second remote message' }
+			]
 		);
 
 		const firstRequest = model.getPendingRequests()[0].request;
@@ -2349,14 +2829,14 @@ suite('ChatService', () => {
 		// Reorder, drop one, add a steering message and update text of the survivor.
 		testService.syncPendingRequestsFromRemote(model.sessionResource, [
 			{ id: 'remote-steer', kind: ChatRequestQueueKind.Steering, message: 'steer now' },
-			{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, message: 'first remote message' },
+			{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, message: 'first remote message' }
 		]);
 		assert.deepStrictEqual(
 			model.getPendingRequests().map(p => ({ id: p.request.id, kind: p.kind, text: p.request.message.text })),
 			[
 				{ id: 'remote-steer', kind: ChatRequestQueueKind.Steering, text: 'steer now' },
-				{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, text: 'first remote message' },
-			],
+				{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, text: 'first remote message' }
+			]
 		);
 		assert.strictEqual(model.getPendingRequests()[1].request, firstRequest, 'unchanged messages should not be rebuilt');
 
@@ -2371,25 +2851,29 @@ suite('ChatService', () => {
 
 		testService.syncPendingRequestsFromRemote(model.sessionResource, [
 			{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, message: 'old remote message' },
-			{ id: 'remote-2', kind: ChatRequestQueueKind.Queued, message: 'removed remote message' },
+			{ id: 'remote-2', kind: ChatRequestQueueKind.Queued, message: 'removed remote message' }
 		]);
 
 		const snapshots: { id: string; kind: ChatRequestQueueKind; text: string }[][] = [];
-		testDisposables.add(model.onDidChangePendingRequests(() => {
-			snapshots.push(model.getPendingRequests().map(p => ({ id: p.request.id, kind: p.kind, text: p.request.message.text })));
-		}));
+		testDisposables.add(
+			model.onDidChangePendingRequests(() => {
+				snapshots.push(model.getPendingRequests().map(p => ({ id: p.request.id, kind: p.kind, text: p.request.message.text })));
+			})
+		);
 
 		const remote = [
 			{ id: 'remote-steer', kind: ChatRequestQueueKind.Steering, message: 'steer now' },
-			{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, message: 'updated remote message' },
+			{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, message: 'updated remote message' }
 		];
 		testService.syncPendingRequestsFromRemote(model.sessionResource, remote);
 		testService.syncPendingRequestsFromRemote(model.sessionResource, remote);
 
-		assert.deepStrictEqual(snapshots, [[
-			{ id: 'remote-steer', kind: ChatRequestQueueKind.Steering, text: 'steer now' },
-			{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, text: 'updated remote message' },
-		]]);
+		assert.deepStrictEqual(snapshots, [
+			[
+				{ id: 'remote-steer', kind: ChatRequestQueueKind.Steering, text: 'steer now' },
+				{ id: 'remote-1', kind: ChatRequestQueueKind.Queued, text: 'updated remote message' }
+			]
+		]);
 	});
 
 	test('syncPendingRequestsFromRemote re-renders a pending request whose text is replaced in place', () => {
@@ -2398,7 +2882,10 @@ suite('ChatService', () => {
 		const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, model, undefined));
 		const remote = { id: 'remote-1', kind: ChatRequestQueueKind.Queued, message: 'write the alphabet in reverse' };
 		const pendingRow = () => {
-			const row = viewModel.getItems().filter(isRequestVM).find(item => item.id === remote.id);
+			const row = viewModel
+				.getItems()
+				.filter(isRequestVM)
+				.find(item => item.id === remote.id);
 			assert.ok(row, `Expected a request row with id ${remote.id}`);
 			return { dataId: row.dataId, text: row.messageText };
 		};
@@ -2411,22 +2898,28 @@ suite('ChatService', () => {
 		const restored = pendingRow();
 
 		// The list reuses a rendered row while its dataId is unchanged, so every text change must produce a new dataId.
-		assert.deepStrictEqual({
-			texts: [original.text, replaced.text, restored.text],
-			distinctDataIds: new Set([original.dataId, replaced.dataId, restored.dataId]).size,
-		}, {
-			texts: ['write the alphabet in reverse', 'write a to u', 'write the alphabet in reverse'],
-			distinctDataIds: 3,
-		});
+		assert.deepStrictEqual(
+			{
+				texts: [original.text, replaced.text, restored.text],
+				distinctDataIds: new Set([original.dataId, replaced.dataId, restored.dataId]).size
+			},
+			{
+				texts: ['write the alphabet in reverse', 'write a to u', 'write the alphabet in reverse'],
+				distinctDataIds: 3
+			}
+		);
 	});
 
 	test('syncPendingRequestsFromRemote preserves request ids and updates delegated message metadata', () => {
 		const testService = createChatService();
 		const model = testDisposables.add(startSessionModel(testService)).object;
 		const request = {
-			id: 'remote-delegated', kind: ChatRequestQueueKind.Queued, message: 'Delegated message',
-			modelId: 'agent-host-copilot:claude-opus-4.8', modelConfiguration: { reasoningEffort: 'high' },
-			agentHostMessageOrigin: { kind: MessageKind.Agent },
+			id: 'remote-delegated',
+			kind: ChatRequestQueueKind.Queued,
+			message: 'Delegated message',
+			modelId: 'agent-host-copilot:claude-opus-4.8',
+			modelConfiguration: { reasoningEffort: 'high' },
+			agentHostMessageOrigin: { kind: MessageKind.Agent }
 		};
 		const firstMetadata = { 'test.provenance': { source: 'first' } };
 		const secondMetadata = { 'test.provenance': { source: 'second' } };
@@ -2437,52 +2930,78 @@ suite('ChatService', () => {
 		testService.syncPendingRequestsFromRemote(model.sessionResource, [{ ...request, metadata: { ...secondMetadata } }]);
 		const unchanged = model.getPendingRequests()[0];
 		testService.syncPendingRequestsFromRemote(model.sessionResource, [request]);
-		assert.deepStrictEqual({
-			first: first.sendOptions.metadata,
-			second: second.sendOptions.metadata,
-			unchanged: unchanged === second,
-			requestIds: [first.request.id, second.request.id],
-			cleared: model.getPendingRequests()[0].sendOptions.metadata,
-			modelId: second.sendOptions.userSelectedModelId,
-			modelConfiguration: second.sendOptions.userSelectedModelConfiguration,
-		}, {
-			first: firstMetadata, second: secondMetadata, unchanged: true, requestIds: [request.id, request.id], cleared: undefined,
-			modelId: request.modelId, modelConfiguration: request.modelConfiguration,
-		});
+		assert.deepStrictEqual(
+			{
+				first: first.sendOptions.metadata,
+				second: second.sendOptions.metadata,
+				unchanged: unchanged === second,
+				requestIds: [first.request.id, second.request.id],
+				cleared: model.getPendingRequests()[0].sendOptions.metadata,
+				modelId: second.sendOptions.userSelectedModelId,
+				modelConfiguration: second.sendOptions.userSelectedModelConfiguration
+			},
+			{
+				first: firstMetadata,
+				second: secondMetadata,
+				unchanged: true,
+				requestIds: [request.id, request.id],
+				cleared: undefined,
+				modelId: request.modelId,
+				modelConfiguration: request.modelConfiguration
+			}
+		);
 	});
 
 	test('syncPendingRequestsFromRemote updates and removes artifact action snapshots without rebuilding unchanged requests', () => {
 		const service = createChatService();
 		const model = testDisposables.add(startSessionModel(service)).object;
 		const request: IRemotePendingRequest = {
-			id: 'remote-artifact', kind: ChatRequestQueueKind.Queued, message: 'Analyse the scorecard.',
-			isSystemInitiated: true, agentHostMessageOrigin: { kind: MessageKind.SystemNotification },
+			id: 'remote-artifact',
+			kind: ChatRequestQueueKind.Queued,
+			message: 'Analyse the scorecard.',
+			isSystemInitiated: true,
+			agentHostMessageOrigin: { kind: MessageKind.SystemNotification }
 		};
 		const firstPresentation = createTestArtifactRequestPresentation();
 		const secondPresentation = createTestArtifactRequestPresentation({ source: 'manual' });
 		let changes = 0;
 		testDisposables.add(model.onDidChangePendingRequests(() => changes++));
-		service.syncPendingRequestsFromRemote(model.sessionResource, [{ ...request, requestSource: 'artifactIntegration', artifactRequest: firstPresentation }]);
+		service.syncPendingRequestsFromRemote(model.sessionResource, [
+			{ ...request, requestSource: 'artifactIntegration', artifactRequest: firstPresentation }
+		]);
 		const first = model.getPendingRequests()[0].request;
-		service.syncPendingRequestsFromRemote(model.sessionResource, [{ ...request, requestSource: 'artifactIntegration', artifactRequest: secondPresentation }]);
+		service.syncPendingRequestsFromRemote(model.sessionResource, [
+			{ ...request, requestSource: 'artifactIntegration', artifactRequest: secondPresentation }
+		]);
 		const second = model.getPendingRequests()[0].request;
-		service.syncPendingRequestsFromRemote(model.sessionResource, [{ ...request, requestSource: 'artifactIntegration', artifactRequest: structuredClone(secondPresentation) }]);
+		service.syncPendingRequestsFromRemote(model.sessionResource, [
+			{ ...request, requestSource: 'artifactIntegration', artifactRequest: structuredClone(secondPresentation) }
+		]);
 		const unchanged = model.getPendingRequests()[0].request === second;
 		service.syncPendingRequestsFromRemote(model.sessionResource, [request]);
 		const cleared = model.getPendingRequests()[0].request;
-		assert.deepStrictEqual({
-			changes, unchanged,
-			first: first.artifactRequest, second: second.artifactRequest, cleared: cleared.artifactRequest,
-			sources: [first.requestSource, second.requestSource, cleared.requestSource],
-			ids: [first.id, second.id, cleared.id],
-			messages: [first.message.text, second.message.text, cleared.message.text],
-		}, {
-			changes: 3, unchanged: true,
-			first: firstPresentation, second: secondPresentation, cleared: undefined,
-			sources: ['artifactIntegration', 'artifactIntegration', undefined],
-			ids: [request.id, request.id, request.id],
-			messages: [request.message, request.message, request.message],
-		});
+		assert.deepStrictEqual(
+			{
+				changes,
+				unchanged,
+				first: first.artifactRequest,
+				second: second.artifactRequest,
+				cleared: cleared.artifactRequest,
+				sources: [first.requestSource, second.requestSource, cleared.requestSource],
+				ids: [first.id, second.id, cleared.id],
+				messages: [first.message.text, second.message.text, cleared.message.text]
+			},
+			{
+				changes: 3,
+				unchanged: true,
+				first: firstPresentation,
+				second: secondPresentation,
+				cleared: undefined,
+				sources: ['artifactIntegration', 'artifactIntegration', undefined],
+				ids: [request.id, request.id, request.id],
+				messages: [request.message, request.message, request.message]
+			}
+		);
 	});
 
 	test('remote pending requests reconcile model-only edits and preserve selections on legacy text updates', async () => {
@@ -2492,41 +3011,59 @@ suite('ChatService', () => {
 		const modelConfiguration = { reasoningEffort: 'xhigh' };
 		const remote = [
 			{ id: 'steer', kind: ChatRequestQueueKind.Steering, message: 'steer', modelId, modelConfiguration },
-			{ id: 'queue', kind: ChatRequestQueueKind.Queued, message: 'queue', modelId, modelConfiguration },
+			{ id: 'queue', kind: ChatRequestQueueKind.Queued, message: 'queue', modelId, modelConfiguration }
 		];
 		let changes = 0;
 		testDisposables.add(model.onDidChangePendingRequests(() => changes++));
 		service.syncPendingRequestsFromRemote(model.sessionResource, remote);
 		const original = model.getPendingRequests()[0];
-		service.syncPendingRequestsFromRemote(model.sessionResource, remote.map(request => ({ ...request, modelConfiguration: { ...modelConfiguration } })));
+		service.syncPendingRequestsFromRemote(
+			model.sessionResource,
+			remote.map(request => ({ ...request, modelConfiguration: { ...modelConfiguration } }))
+		);
 		const unchanged = model.getPendingRequests()[0] === original;
 		service.syncPendingRequestsFromRemote(model.sessionResource, [
 			{ ...remote[0], modelConfiguration: { reasoningEffort: 'max' } },
-			{ ...remote[1], modelId: 'agent-host-copilot:auto', modelConfiguration: undefined },
+			{ ...remote[1], modelId: 'agent-host-copilot:auto', modelConfiguration: undefined }
 		]);
 		service.syncPendingRequestsFromRemote(model.sessionResource, [
 			{ id: 'steer', kind: ChatRequestQueueKind.Steering, message: 'edited steer' },
-			{ id: 'queue', kind: ChatRequestQueueKind.Queued, message: 'edited queue' },
+			{ id: 'queue', kind: ChatRequestQueueKind.Queued, message: 'edited queue' }
 		]);
 
-		assert.deepStrictEqual({
-			unchanged,
-			changes,
-			requests: model.getPendingRequests().map(pending => ({
-				message: pending.request.message.text,
-				modelId: pending.request.modelId,
-				modelConfiguration: pending.request.modelConfiguration,
-				sentModelId: pending.sendOptions.userSelectedModelId,
-				sentModelConfiguration: pending.sendOptions.userSelectedModelConfiguration,
-			})),
-		}, {
-			unchanged: true,
-			changes: 3,
-			requests: [
-				{ message: 'edited steer', modelId, modelConfiguration: { reasoningEffort: 'max' }, sentModelId: modelId, sentModelConfiguration: { reasoningEffort: 'max' } },
-				{ message: 'edited queue', modelId: 'agent-host-copilot:auto', modelConfiguration: undefined, sentModelId: 'agent-host-copilot:auto', sentModelConfiguration: undefined },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				unchanged,
+				changes,
+				requests: model.getPendingRequests().map(pending => ({
+					message: pending.request.message.text,
+					modelId: pending.request.modelId,
+					modelConfiguration: pending.request.modelConfiguration,
+					sentModelId: pending.sendOptions.userSelectedModelId,
+					sentModelConfiguration: pending.sendOptions.userSelectedModelConfiguration
+				}))
+			},
+			{
+				unchanged: true,
+				changes: 3,
+				requests: [
+					{
+						message: 'edited steer',
+						modelId,
+						modelConfiguration: { reasoningEffort: 'max' },
+						sentModelId: modelId,
+						sentModelConfiguration: { reasoningEffort: 'max' }
+					},
+					{
+						message: 'edited queue',
+						modelId: 'agent-host-copilot:auto',
+						modelConfiguration: undefined,
+						sentModelId: 'agent-host-copilot:auto',
+						sentModelConfiguration: undefined
+					}
+				]
+			}
+		);
 	});
 
 	test('sendPendingRequestImmediately cancels current and sends the queued message on local sessions', async () => {
@@ -2540,13 +3077,16 @@ suite('ChatService', () => {
 				if (invokedMessages.length === 1) {
 					firstStarted.complete();
 					await new Promise<void>(resolve => {
-						const listener = token.onCancellationRequested(() => { listener.dispose(); resolve(); });
+						const listener = token.onCancellationRequested(() => {
+							listener.dispose();
+							resolve();
+						});
 					});
 				} else {
 					secondInvoked.complete();
 				}
 				return {};
-			},
+			}
 		};
 
 		testDisposables.add(chatAgentService.registerAgent('slowAgent', { ...getAgentData('slowAgent'), isDefault: true }));
@@ -2578,24 +3118,29 @@ suite('ChatService', () => {
 		const messagesByRequestId = new Map<string, string>();
 		const yieldedRequestIds: string[] = [];
 		testDisposables.add(chatAgentService.registerAgent('sendNowAgent', { ...getAgentData('sendNowAgent'), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation('sendNowAgent', {
-			async invoke(request, _progress, _history, token) {
-				messagesByRequestId.set(request.requestId, request.message);
-				invokedMessages.push(request.message);
-				if (invokedMessages.length === 1) {
-					firstStarted.complete();
-					await new Promise<void>(resolve => {
-						const listener = token.onCancellationRequested(() => { listener.dispose(); resolve(); });
-					});
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation('sendNowAgent', {
+				async invoke(request, _progress, _history, token) {
+					messagesByRequestId.set(request.requestId, request.message);
+					invokedMessages.push(request.message);
+					if (invokedMessages.length === 1) {
+						firstStarted.complete();
+						await new Promise<void>(resolve => {
+							const listener = token.onCancellationRequested(() => {
+								listener.dispose();
+								resolve();
+							});
+						});
+					}
+					return {};
+				},
+				setYieldRequested(requestId, value) {
+					if (value) {
+						yieldedRequestIds.push(requestId);
+					}
 				}
-				return {};
-			},
-			setYieldRequested(requestId, value) {
-				if (value) {
-					yieldedRequestIds.push(requestId);
-				}
-			},
-		}));
+			})
+		);
 
 		const testService = createChatService();
 		const model = testDisposables.add(startSessionModel(testService)).object;
@@ -2603,8 +3148,14 @@ suite('ChatService', () => {
 		ChatSendResult.assertSent(first);
 		await firstStarted.p;
 
-		const steering = await testService.sendRequest(model.sessionResource, 'steering message', { agentIdSilent: 'sendNowAgent', queue: ChatRequestQueueKind.Steering });
-		const queued = await testService.sendRequest(model.sessionResource, 'queued message', { agentIdSilent: 'sendNowAgent', queue: ChatRequestQueueKind.Queued });
+		const steering = await testService.sendRequest(model.sessionResource, 'steering message', {
+			agentIdSilent: 'sendNowAgent',
+			queue: ChatRequestQueueKind.Steering
+		});
+		const queued = await testService.sendRequest(model.sessionResource, 'queued message', {
+			agentIdSilent: 'sendNowAgent',
+			queue: ChatRequestQueueKind.Queued
+		});
 		assert.ok(ChatSendResult.isQueued(steering) && ChatSendResult.isQueued(queued));
 		await testService.sendPendingRequestImmediately(model.sessionResource, model.getPendingRequests()[1].request.id);
 		for (const pending of [queued, steering]) {
@@ -2613,10 +3164,13 @@ suite('ChatService', () => {
 			await result.data.responseCompletePromise;
 		}
 
-		assert.deepStrictEqual({ invokedMessages, yields: yieldedRequestIds.map(id => messagesByRequestId.get(id)) }, {
-			invokedMessages: ['first request', 'queued message', 'steering message'],
-			yields: ['first request'],
-		});
+		assert.deepStrictEqual(
+			{ invokedMessages, yields: yieldedRequestIds.map(id => messagesByRequestId.get(id)) },
+			{
+				invokedMessages: ['first request', 'queued message', 'steering message'],
+				yields: ['first request']
+			}
+		);
 	});
 
 	for (const action of ['stop', 'send now'] as const) {
@@ -2625,18 +3179,23 @@ suite('ChatService', () => {
 			const invokedMessages: string[] = [];
 			const agentId = 'stopAgent';
 			testDisposables.add(chatAgentService.registerAgent(agentId, { ...getAgentData(agentId), isDefault: true }));
-			testDisposables.add(chatAgentService.registerAgentImplementation(agentId, {
-				async invoke(request, _progress, _history, token) {
-					invokedMessages.push(request.message);
-					if (invokedMessages.length === 1) {
-						firstStarted.complete();
-						await new Promise<void>(resolve => {
-							const listener = token.onCancellationRequested(() => { listener.dispose(); resolve(); });
-						});
+			testDisposables.add(
+				chatAgentService.registerAgentImplementation(agentId, {
+					async invoke(request, _progress, _history, token) {
+						invokedMessages.push(request.message);
+						if (invokedMessages.length === 1) {
+							firstStarted.complete();
+							await new Promise<void>(resolve => {
+								const listener = token.onCancellationRequested(() => {
+									listener.dispose();
+									resolve();
+								});
+							});
+						}
+						return {};
 					}
-					return {};
-				},
-			}));
+				})
+			);
 
 			const testService = createChatService();
 			const model = testDisposables.add(startSessionModel(testService)).object;
@@ -2645,8 +3204,16 @@ suite('ChatService', () => {
 			await firstStarted.p;
 
 			const notificationText = '[Terminal terminal-1 notification: command completed.]\nTerminal output:\nDONE';
-			const steering = await testService.sendRequest(model.sessionResource, 'steering message', { agentIdSilent: agentId, queue: ChatRequestQueueKind.Steering });
-			const notification = await testService.sendRequest(model.sessionResource, notificationText, { agentIdSilent: agentId, queue: ChatRequestQueueKind.Steering, isSystemInitiated: true, terminalExecutionId: 'terminal-1' });
+			const steering = await testService.sendRequest(model.sessionResource, 'steering message', {
+				agentIdSilent: agentId,
+				queue: ChatRequestQueueKind.Steering
+			});
+			const notification = await testService.sendRequest(model.sessionResource, notificationText, {
+				agentIdSilent: agentId,
+				queue: ChatRequestQueueKind.Steering,
+				isSystemInitiated: true,
+				terminalExecutionId: 'terminal-1'
+			});
 			assert.ok(ChatSendResult.isQueued(steering) && ChatSendResult.isQueued(notification));
 
 			if (action === 'stop') {
@@ -2654,15 +3221,18 @@ suite('ChatService', () => {
 				await first.data.responseCompletePromise;
 
 				// The user's own message stays queued; the notification for the stopped request is gone.
-				assert.deepStrictEqual({
-					notification: await notification.deferred,
-					pending: model.getPendingRequests().map(pending => pending.request.message.text),
-					invokedMessages,
-				}, {
-					notification: { kind: 'rejected', reason: 'Request was removed from queue' },
-					pending: ['steering message'],
-					invokedMessages: ['first request'],
-				});
+				assert.deepStrictEqual(
+					{
+						notification: await notification.deferred,
+						pending: model.getPendingRequests().map(pending => pending.request.message.text),
+						invokedMessages
+					},
+					{
+						notification: { kind: 'rejected', reason: 'Request was removed from queue' },
+						pending: ['steering message'],
+						invokedMessages: ['first request']
+					}
+				);
 			} else {
 				await testService.sendPendingRequestImmediately(model.sessionResource, model.getPendingRequests()[0].request.id);
 				for (const pending of [steering, notification]) {
@@ -2671,51 +3241,62 @@ suite('ChatService', () => {
 					await result.data.responseCompletePromise;
 				}
 
-				assert.deepStrictEqual({ invokedMessages, pending: model.getPendingRequests().length }, {
-					invokedMessages: ['first request', 'steering message', notificationText],
-					pending: 0,
-				});
+				assert.deepStrictEqual(
+					{ invokedMessages, pending: model.getPendingRequests().length },
+					{
+						invokedMessages: ['first request', 'steering message', notificationText],
+						pending: 0
+					}
+				);
 			}
 		});
 	}
 
-	test('stopping a request in a streamed session keeps the user\'s steering message queued while dropping a system notification', async () => {
+	test(`stopping a request in a streamed session keeps the user's steering message queued while dropping a system notification`, async () => {
 		// A streamed contributed session sends queued steering right away when no real request is running.
 		// Dropping the notification on stop must not count as such a change and send the user's message.
 		const sessionType = 'remote-streamed-stop';
 		const sessionResource = URI.from({ scheme: sessionType, path: '/streamed-session' });
 		const mockSessionsService = new MockChatSessionsService();
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: (resource: URI): Promise<IChatSession> => Promise.resolve({
-				sessionResource: resource,
-				history: [
-					{ type: 'request', prompt: 'initial task', participant: sessionType },
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Done') }], participant: sessionType },
-				],
-				progressObs: constObservable<IChatProgress[]>([]),
-				isCompleteObs: constObservable(true),
-				interruptActiveResponseCallback: async () => true,
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: (resource: URI): Promise<IChatSession> =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [
+							{ type: 'request', prompt: 'initial task', participant: sessionType },
+							{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Done') }], participant: sessionType }
+						],
+						progressObs: constObservable<IChatProgress[]>([]),
+						isCompleteObs: constObservable(true),
+						interruptActiveResponseCallback: async () => true,
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 		const firstStarted = new DeferredPromise<void>();
 		const invokedMessages: string[] = [];
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, {
-			async invoke(request, _progress, _history, token) {
-				invokedMessages.push(request.message);
-				if (invokedMessages.length === 1) {
-					firstStarted.complete();
-					await new Promise<void>(resolve => {
-						const listener = token.onCancellationRequested(() => { listener.dispose(); resolve(); });
-					});
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke(request, _progress, _history, token) {
+					invokedMessages.push(request.message);
+					if (invokedMessages.length === 1) {
+						firstStarted.complete();
+						await new Promise<void>(resolve => {
+							const listener = token.onCancellationRequested(() => {
+								listener.dispose();
+								resolve();
+							});
+						});
+					}
+					return {};
 				}
-				return {};
-			},
-		}));
+			})
+		);
 
 		const testService = createChatService();
 		const ref = await testService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -2726,8 +3307,15 @@ suite('ChatService', () => {
 		const first = await testService.sendRequest(sessionResource, 'first request', { agentIdSilent: sessionType });
 		ChatSendResult.assertSent(first);
 		await firstStarted.p;
-		const steering = await testService.sendRequest(sessionResource, 'steering message', { agentIdSilent: sessionType, queue: ChatRequestQueueKind.Steering });
-		const notification = await testService.sendRequest(sessionResource, '[Terminal terminal-1 notification: command completed.]', { agentIdSilent: sessionType, queue: ChatRequestQueueKind.Steering, isSystemInitiated: true });
+		const steering = await testService.sendRequest(sessionResource, 'steering message', {
+			agentIdSilent: sessionType,
+			queue: ChatRequestQueueKind.Steering
+		});
+		const notification = await testService.sendRequest(sessionResource, '[Terminal terminal-1 notification: command completed.]', {
+			agentIdSilent: sessionType,
+			queue: ChatRequestQueueKind.Steering,
+			isSystemInitiated: true
+		});
 		assert.ok(ChatSendResult.isQueued(steering) && ChatSendResult.isQueued(notification));
 
 		await testService.cancelCurrentRequestForSession(sessionResource, 'cancelAction');
@@ -2738,11 +3326,14 @@ suite('ChatService', () => {
 		for (const pendingRequest of [...model.getPendingRequests()]) {
 			testService.removePendingRequest(sessionResource, pendingRequest.request.id);
 		}
-		assert.deepStrictEqual({ invokedMessages, pending, notification: await notification.deferred }, {
-			invokedMessages: ['first request'],
-			pending: ['steering message'],
-			notification: { kind: 'rejected', reason: 'Request was removed from queue' },
-		});
+		assert.deepStrictEqual(
+			{ invokedMessages, pending, notification: await notification.deferred },
+			{
+				invokedMessages: ['first request'],
+				pending: ['steering message'],
+				notification: { kind: 'rejected', reason: 'Request was removed from queue' }
+			}
+		);
 	});
 
 	test('does not locally dequeue pending requests for remote agent host sessions', async () => {
@@ -2750,31 +3341,38 @@ suite('ChatService', () => {
 		const sessionResource = URI.from({ scheme: sessionType, path: '/session-server-managed-queue' });
 
 		const mockSessionsService = new MockChatSessionsService();
-		mockSessionsService.setContributions([{
-			type: sessionType,
-			name: 'Remote Agent Host',
-			displayName: 'Remote Agent Host',
-			description: 'Remote Agent Host',
-			agentHostProviderId: 'copilotcli',
-		}]);
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: resource => Promise.resolve({
-				sessionResource: resource,
-				history: [],
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		mockSessionsService.setContributions([
+			{
+				type: sessionType,
+				name: 'Remote Agent Host',
+				displayName: 'Remote Agent Host',
+				description: 'Remote Agent Host',
+				agentHostProviderId: 'copilotcli'
+			}
+		]);
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: resource =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 		const invokedMessages: string[] = [];
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, {
-			async invoke(request) {
-				invokedMessages.push(request.message);
-				return {};
-			},
-		}));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke(request) {
+					invokedMessages.push(request.message);
+					return {};
+				}
+			})
+		);
 
 		const testService = createChatService();
 		const ref = await testService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -2789,7 +3387,7 @@ suite('ChatService', () => {
 		const pendingRequests = model.getPendingRequests();
 		const actual = {
 			invokedMessages,
-			pendingMessages: pendingRequests.map(request => request.request.message.text),
+			pendingMessages: pendingRequests.map(request => request.request.message.text)
 		};
 		for (const pendingRequest of pendingRequests) {
 			testService.removePendingRequest(sessionResource, pendingRequest.request.id);
@@ -2797,7 +3395,7 @@ suite('ChatService', () => {
 
 		assert.deepStrictEqual(actual, {
 			invokedMessages: [],
-			pendingMessages: ['queued message'],
+			pendingMessages: ['queued message']
 		});
 	});
 
@@ -2806,21 +3404,35 @@ suite('ChatService', () => {
 			const sessionType = 'remote-neat-cat-copilotcli';
 			const sessionResource = URI.from({ scheme: sessionType, path: '/consumed-queue' });
 			const mockSessionsService = new MockChatSessionsService();
-			mockSessionsService.setContributions([{
-				type: sessionType, name: 'Remote Agent Host', displayName: 'Remote Agent Host',
-				description: 'Remote Agent Host', agentHostProviderId: 'copilotcli',
-			}]);
-			testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-				provideChatSessionContent: async resource => ({
-					sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => { },
-				}),
-			}));
+			mockSessionsService.setContributions([
+				{
+					type: sessionType,
+					name: 'Remote Agent Host',
+					displayName: 'Remote Agent Host',
+					description: 'Remote Agent Host',
+					agentHostProviderId: 'copilotcli'
+				}
+			]);
+			testDisposables.add(
+				mockSessionsService.registerChatSessionContentProvider(sessionType, {
+					provideChatSessionContent: async resource => ({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+				})
+			);
 			instantiationService.stub(IChatSessionsService, mockSessionsService);
 			const agent = { ...getAgentData(sessionType), isDefault: true };
 			testDisposables.add(chatAgentService.registerAgent(sessionType, agent));
-			testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, {
-				async invoke() { assert.fail('The server-managed queue must not be sent locally'); },
-			}));
+			testDisposables.add(
+				chatAgentService.registerAgentImplementation(sessionType, {
+					async invoke() {
+						assert.fail('The server-managed queue must not be sent locally');
+					}
+				})
+			);
 			const service = createChatService();
 			const ref = await service.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None);
 			assert.ok(ref);
@@ -2829,10 +3441,22 @@ suite('ChatService', () => {
 			const queued = await service.sendRequest(sessionResource, 'queued', { agentIdSilent: sessionType, queue: ChatRequestQueueKind.Queued });
 			assert.ok(ChatSendResult.isQueued(queued));
 			const pendingId = model.getPendingRequests()[0].request.id;
-			const addRequest = (id: string) => model.addRequest(
-				{ parts: [], text: id }, { variables: [] }, 0, undefined, agent,
-				undefined, undefined, undefined, undefined, undefined, undefined, undefined, id,
-			);
+			const addRequest = (id: string) =>
+				model.addRequest(
+					{ parts: [], text: id },
+					{ variables: [] },
+					0,
+					undefined,
+					agent,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					undefined,
+					id
+				);
 			const existing = outcome === 'existing' ? addRequest('server-turn') : undefined;
 			existing?.response!.complete();
 			if (outcome !== 'removedFromQueue') {
@@ -2847,7 +3471,9 @@ suite('ChatService', () => {
 				return;
 			}
 			let resolved = false;
-			void queued.deferred.then(() => { resolved = true; });
+			void queued.deferred.then(() => {
+				resolved = true;
+			});
 			addRequest('unrelated').response!.complete();
 			await timeout(0);
 			const resolvedBeforeMatchingRequest = resolved;
@@ -2856,13 +3482,16 @@ suite('ChatService', () => {
 			ChatSendResult.assertSent(sent);
 			const response = await sent.data.responseCreatedPromise;
 			let complete = false;
-			const completion = sent.data.responseCompletePromise.then(() => {
-				complete = true;
-				return 'complete';
-			}, error => {
-				assert.ok(isCancellationError(error));
-				return 'canceled';
-			});
+			const completion = sent.data.responseCompletePromise.then(
+				() => {
+					complete = true;
+					return 'complete';
+				},
+				error => {
+					assert.ok(isCancellationError(error));
+					return 'canceled';
+				}
+			);
 			await timeout(0);
 			const completeBeforeResponse = complete;
 			if (outcome === 'removed') {
@@ -2877,14 +3506,24 @@ suite('ChatService', () => {
 				}
 				request.response!.complete();
 			}
-			assert.deepStrictEqual({
-				resolvedBeforeMatchingRequest, completeBeforeResponse, exactResponse: response === request.response,
-				completion: await completion, canceled: response.isCanceled, error: response.result?.errorDetails?.message,
-			}, {
-				resolvedBeforeMatchingRequest: outcome === 'existing', completeBeforeResponse: outcome === 'existing', exactResponse: true,
-				completion: outcome === 'removed' || outcome === 'disposed' ? 'canceled' : 'complete',
-				canceled: outcome === 'canceled', error: outcome === 'failed' ? 'Remote failure' : undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					resolvedBeforeMatchingRequest,
+					completeBeforeResponse,
+					exactResponse: response === request.response,
+					completion: await completion,
+					canceled: response.isCanceled,
+					error: response.result?.errorDetails?.message
+				},
+				{
+					resolvedBeforeMatchingRequest: outcome === 'existing',
+					completeBeforeResponse: outcome === 'existing',
+					exactResponse: true,
+					completion: outcome === 'removed' || outcome === 'disposed' ? 'canceled' : 'complete',
+					canceled: outcome === 'canceled',
+					error: outcome === 'failed' ? 'Remote failure' : undefined
+				}
+			);
 		});
 	}
 
@@ -2897,34 +3536,41 @@ suite('ChatService', () => {
 		const isCompleteObs = observableValue('isComplete', false);
 
 		const mockSessionsService = new MockChatSessionsService();
-		mockSessionsService.setContributions([{
-			type: sessionType,
-			name: 'Remote Agent Host',
-			displayName: 'Remote Agent Host',
-			description: 'Remote Agent Host',
-			agentHostProviderId: 'copilotcli',
-		}]);
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: resource => Promise.resolve({
-				sessionResource: resource,
-				history: [{ type: 'request', prompt: 'in progress', participant: sessionType }],
-				onWillDispose: Event.None,
-				progressObs: observableValue<IChatProgress[]>('progress', []),
-				isCompleteObs,
-				interruptActiveResponseCallback: async () => true,
-				dispose: () => { },
-			}),
-		}));
+		mockSessionsService.setContributions([
+			{
+				type: sessionType,
+				name: 'Remote Agent Host',
+				displayName: 'Remote Agent Host',
+				description: 'Remote Agent Host',
+				agentHostProviderId: 'copilotcli'
+			}
+		]);
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: resource =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [{ type: 'request', prompt: 'in progress', participant: sessionType }],
+						onWillDispose: Event.None,
+						progressObs: observableValue<IChatProgress[]>('progress', []),
+						isCompleteObs,
+						interruptActiveResponseCallback: async () => true,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 		const invokedMessages: string[] = [];
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, {
-			async invoke(request) {
-				invokedMessages.push(request.message);
-				return {};
-			},
-		}));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke(request) {
+					invokedMessages.push(request.message);
+					return {};
+				}
+			})
+		);
 
 		const testService = createChatService();
 		const ref = await testService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -2942,7 +3588,7 @@ suite('ChatService', () => {
 		const pendingRequests = model.getPendingRequests();
 		const actual = {
 			invokedMessages,
-			pendingMessages: pendingRequests.map(request => request.request.message.text),
+			pendingMessages: pendingRequests.map(request => request.request.message.text)
 		};
 		for (const pendingRequest of pendingRequests) {
 			testService.removePendingRequest(sessionResource, pendingRequest.request.id);
@@ -2950,7 +3596,7 @@ suite('ChatService', () => {
 
 		assert.deepStrictEqual(actual, {
 			invokedMessages: [],
-			pendingMessages: ['queued message'],
+			pendingMessages: ['queued message']
 		});
 	});
 
@@ -2958,27 +3604,39 @@ suite('ChatService', () => {
 		for (const { actor, reject } of [
 			...Object.values(MessageKind).map(actor => ({ actor, reject: false })),
 			{ actor: MessageKind.SystemNotification, reject: true },
-			{ actor: MessageKind.Automation, reject: true },
+			{ actor: MessageKind.Automation, reject: true }
 		]) {
 			test(`remote ${kind} ${actor} routing and provenance survive ${reject ? 'requeue after rejected resend' : 'immediate resend'}`, async () => {
 				const sessionType = 'agent-host-copilot';
 				const sessionResource = URI.from({ scheme: sessionType, path: '/remote-send-immediately' });
 				const mockSessionsService = new MockChatSessionsService();
-				mockSessionsService.setContributions([{
-					type: sessionType, name: 'Agent Host', displayName: 'Agent Host', description: 'Agent Host', agentHostProviderId: 'copilot',
-				}]);
-				testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-					provideChatSessionContent: resource => Promise.resolve({
-						sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => { },
-					}),
-				}));
+				mockSessionsService.setContributions([
+					{
+						type: sessionType,
+						name: 'Agent Host',
+						displayName: 'Agent Host',
+						description: 'Agent Host',
+						agentHostProviderId: 'copilot'
+					}
+				]);
+				testDisposables.add(
+					mockSessionsService.registerChatSessionContentProvider(sessionType, {
+						provideChatSessionContent: resource =>
+							Promise.resolve({
+								sessionResource: resource,
+								history: [],
+								onWillDispose: Event.None,
+								dispose: () => {}
+							})
+					})
+				);
 				instantiationService.stub(IChatSessionsService, mockSessionsService);
 				const invoked = new DeferredPromise<IChatAgentRequest>();
 				const implementation: IChatAgentImplementation = {
 					async invoke(request) {
 						invoked.complete(request);
 						return {};
-					},
+					}
 				};
 				testDisposables.add(chatAgentService.registerAgent('fallbackAgent', { ...getAgentData('fallbackAgent'), isDefault: true }));
 				testDisposables.add(chatAgentService.registerAgentImplementation('fallbackAgent', implementation));
@@ -2990,10 +3648,17 @@ suite('ChatService', () => {
 				testDisposables.add(ref);
 				const metadata = { 'vscode.chat.systemInitiatedLabel': 'Background task completed', 'test.request': { enabled: true } };
 				const isSystemInitiated = actor === MessageKind.SystemNotification;
-				service.syncPendingRequestsFromRemote(sessionResource, [{
-					id: 'remote-1', kind, message: 'remote message',
-					agentHostMessageOrigin: { kind: actor }, metadata, isSystemInitiated, systemInitiatedLabel: 'Background task completed',
-				}]);
+				service.syncPendingRequestsFromRemote(sessionResource, [
+					{
+						id: 'remote-1',
+						kind,
+						message: 'remote message',
+						agentHostMessageOrigin: { kind: actor },
+						metadata,
+						isSystemInitiated,
+						systemInitiatedLabel: 'Background task completed'
+					}
+				]);
 				const pending = ref.object.getPendingRequests()[0];
 				const pendingPresentation = { isSystemInitiated: pending.request.isSystemInitiated, label: pending.request.systemInitiatedLabel };
 
@@ -3003,37 +3668,48 @@ suite('ChatService', () => {
 				await service.sendPendingRequestImmediately(sessionResource, pending.request.id);
 				if (reject) {
 					const requeued = ref.object.getPendingRequests()[0];
-					assert.deepStrictEqual({
-						kind: requeued.kind,
-						agentIdSilent: requeued.sendOptions.agentIdSilent,
-						origin: requeued.sendOptions.agentHostMessageOrigin,
-						metadata: requeued.sendOptions.metadata,
-						isSystemInitiated: requeued.request.isSystemInitiated,
-						label: requeued.request.systemInitiatedLabel,
-					}, {
-						kind, agentIdSilent: sessionType, origin: { kind: actor }, metadata, isSystemInitiated, label: 'Background task completed',
-					});
+					assert.deepStrictEqual(
+						{
+							kind: requeued.kind,
+							agentIdSilent: requeued.sendOptions.agentIdSilent,
+							origin: requeued.sendOptions.agentHostMessageOrigin,
+							metadata: requeued.sendOptions.metadata,
+							isSystemInitiated: requeued.request.isSystemInitiated,
+							label: requeued.request.systemInitiatedLabel
+						},
+						{
+							kind,
+							agentIdSilent: sessionType,
+							origin: { kind: actor },
+							metadata,
+							isSystemInitiated,
+							label: 'Background task completed'
+						}
+					);
 					return;
 				}
 				const request = await invoked.p;
 
-				assert.deepStrictEqual({
-					pendingPresentation,
-					agentId: request.agentId,
-					message: request.message,
-					origin: request.agentHostMessageOrigin,
-					metadata: request.metadata,
-					isSystemInitiated: request.isSystemInitiated,
-					pendingCount: ref.object.getPendingRequests().length,
-				}, {
-					pendingPresentation: { isSystemInitiated, label: 'Background task completed' },
-					agentId: sessionType,
-					message: 'remote message',
-					origin: { kind: actor },
-					metadata,
-					isSystemInitiated,
-					pendingCount: 0,
-				});
+				assert.deepStrictEqual(
+					{
+						pendingPresentation,
+						agentId: request.agentId,
+						message: request.message,
+						origin: request.agentHostMessageOrigin,
+						metadata: request.metadata,
+						isSystemInitiated: request.isSystemInitiated,
+						pendingCount: ref.object.getPendingRequests().length
+					},
+					{
+						pendingPresentation: { isSystemInitiated, label: 'Background task completed' },
+						agentId: sessionType,
+						message: 'remote message',
+						origin: { kind: actor },
+						metadata,
+						isSystemInitiated,
+						pendingCount: 0
+					}
+				);
 			});
 		}
 	}
@@ -3046,47 +3722,60 @@ suite('ChatService', () => {
 		let changes = 0;
 		testDisposables.add(model.onDidChangePendingRequests(() => changes++));
 		service.syncPendingRequestsFromRemote(model.sessionResource, [remote]);
-		const system = { ...remote, agentHostMessageOrigin: { kind: MessageKind.SystemNotification }, metadata, isSystemInitiated: true, systemInitiatedLabel: 'Background task completed' };
+		const system = {
+			...remote,
+			agentHostMessageOrigin: { kind: MessageKind.SystemNotification },
+			metadata,
+			isSystemInitiated: true,
+			systemInitiatedLabel: 'Background task completed'
+		};
 		service.syncPendingRequestsFromRemote(model.sessionResource, [system]);
 		const systemRequest = model.getPendingRequests()[0];
 		service.syncPendingRequestsFromRemote(model.sessionResource, [{ ...system, metadata: { ...metadata } }]);
 		const unchanged = model.getPendingRequests()[0] === systemRequest;
 		service.syncPendingRequestsFromRemote(model.sessionResource, [{ ...remote, message: 'legacy text update' }]);
 		const legacyUpdate = model.getPendingRequests()[0];
-		service.syncPendingRequestsFromRemote(model.sessionResource, [{
-			...remote, agentHostMessageOrigin: { kind: MessageKind.User }, isSystemInitiated: false,
-		}]);
+		service.syncPendingRequestsFromRemote(model.sessionResource, [
+			{
+				...remote,
+				agentHostMessageOrigin: { kind: MessageKind.User },
+				isSystemInitiated: false
+			}
+		]);
 		const userRequest = model.getPendingRequests()[0];
 		const automated = { ...remote, agentHostMessageOrigin: { kind: MessageKind.Automation }, isSystemInitiated: false };
 		service.syncPendingRequestsFromRemote(model.sessionResource, [automated]);
 		service.syncPendingRequestsFromRemote(model.sessionResource, [{ ...automated, metadata }]);
 		const metadataUpdate = model.getPendingRequests()[0];
 
-		assert.deepStrictEqual({
-			changes,
-			unchanged,
-			legacyOrigin: legacyUpdate.sendOptions.agentHostMessageOrigin,
-			legacyMetadata: legacyUpdate.sendOptions.metadata,
-			legacySystem: legacyUpdate.request.isSystemInitiated,
-			origin: userRequest.sendOptions.agentHostMessageOrigin,
-			metadata: userRequest.sendOptions.metadata,
-			label: userRequest.request.systemInitiatedLabel,
-			isSystemInitiated: userRequest.request.isSystemInitiated,
-			updatedOrigin: metadataUpdate.sendOptions.agentHostMessageOrigin,
-			updatedMetadata: metadataUpdate.sendOptions.metadata,
-		}, {
-			changes: 6,
-			unchanged: true,
-			legacyOrigin: { kind: MessageKind.SystemNotification },
-			legacyMetadata: metadata,
-			legacySystem: true,
-			origin: { kind: MessageKind.User },
-			metadata: undefined,
-			label: undefined,
-			isSystemInitiated: false,
-			updatedOrigin: { kind: MessageKind.Automation },
-			updatedMetadata: metadata,
-		});
+		assert.deepStrictEqual(
+			{
+				changes,
+				unchanged,
+				legacyOrigin: legacyUpdate.sendOptions.agentHostMessageOrigin,
+				legacyMetadata: legacyUpdate.sendOptions.metadata,
+				legacySystem: legacyUpdate.request.isSystemInitiated,
+				origin: userRequest.sendOptions.agentHostMessageOrigin,
+				metadata: userRequest.sendOptions.metadata,
+				label: userRequest.request.systemInitiatedLabel,
+				isSystemInitiated: userRequest.request.isSystemInitiated,
+				updatedOrigin: metadataUpdate.sendOptions.agentHostMessageOrigin,
+				updatedMetadata: metadataUpdate.sendOptions.metadata
+			},
+			{
+				changes: 6,
+				unchanged: true,
+				legacyOrigin: { kind: MessageKind.SystemNotification },
+				legacyMetadata: metadata,
+				legacySystem: true,
+				origin: { kind: MessageKind.User },
+				metadata: undefined,
+				label: undefined,
+				isSystemInitiated: false,
+				updatedOrigin: { kind: MessageKind.Automation },
+				updatedMetadata: metadata
+			}
+		);
 	});
 
 	test('sendPendingRequestImmediately re-sends a steering message as a turn on agent host sessions', async () => {
@@ -3094,21 +3783,26 @@ suite('ChatService', () => {
 		const sessionResource = URI.from({ scheme: sessionType, path: '/session-send-immediately' });
 
 		const mockSessionsService = new MockChatSessionsService();
-		mockSessionsService.setContributions([{
-			type: sessionType,
-			name: 'Agent Host',
-			displayName: 'Agent Host',
-			description: 'Agent Host',
-			agentHostProviderId: 'copilot',
-		}]);
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: resource => Promise.resolve({
-				sessionResource: resource,
-				history: [],
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		mockSessionsService.setContributions([
+			{
+				type: sessionType,
+				name: 'Agent Host',
+				displayName: 'Agent Host',
+				description: 'Agent Host',
+				agentHostProviderId: 'copilot'
+			}
+		]);
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: resource =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 		const firstStarted = new DeferredPromise<void>();
@@ -3121,13 +3815,16 @@ suite('ChatService', () => {
 				if (invokedMessages.length === 1) {
 					firstStarted.complete();
 					await new Promise<void>(resolve => {
-						const listener = token.onCancellationRequested(() => { listener.dispose(); resolve(); });
+						const listener = token.onCancellationRequested(() => {
+							listener.dispose();
+							resolve();
+						});
 					});
 				} else {
 					secondInvoked.complete();
 				}
 				return {};
-			},
+			}
 		};
 
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
@@ -3181,7 +3878,7 @@ suite('ChatService', () => {
 				}
 				// All subsequent requests complete immediately
 				return {};
-			},
+			}
 		};
 
 		testDisposables.add(chatAgentService.registerAgent('slowAgent', { ...getAgentData('slowAgent'), isDefault: true }));
@@ -3233,9 +3930,21 @@ suite('ChatService', () => {
 		assert.strictEqual(source.getPendingRequests().length, 0);
 
 		// Re-send ALL 3 on the target through the normal queue path
-		const resent1 = await testService.sendRequest(target.sessionResource, 'queued-1', { agentId: 'slowAgent', queue: ChatRequestQueueKind.Queued, pauseQueue: true });
-		const resent2 = await testService.sendRequest(target.sessionResource, 'queued-2', { agentId: 'slowAgent', queue: ChatRequestQueueKind.Queued, pauseQueue: true });
-		const resent3 = await testService.sendRequest(target.sessionResource, 'queued-3', { agentId: 'slowAgent', queue: ChatRequestQueueKind.Queued, pauseQueue: true });
+		const resent1 = await testService.sendRequest(target.sessionResource, 'queued-1', {
+			agentId: 'slowAgent',
+			queue: ChatRequestQueueKind.Queued,
+			pauseQueue: true
+		});
+		const resent2 = await testService.sendRequest(target.sessionResource, 'queued-2', {
+			agentId: 'slowAgent',
+			queue: ChatRequestQueueKind.Queued,
+			pauseQueue: true
+		});
+		const resent3 = await testService.sendRequest(target.sessionResource, 'queued-3', {
+			agentId: 'slowAgent',
+			queue: ChatRequestQueueKind.Queued,
+			pauseQueue: true
+		});
 		assert.ok(ChatSendResult.isQueued(resent1));
 		assert.ok(ChatSendResult.isQueued(resent2));
 		assert.ok(ChatSendResult.isQueued(resent3));
@@ -3271,18 +3980,31 @@ suite('ChatService', () => {
 		const remoteScheme = 'transient-surface-provider';
 
 		const mockSessionsService = new MockChatSessionsService();
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
-			provideChatSessionContent: (resource: URI) => Promise.resolve({
-				sessionResource: resource,
-				history: [],
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
+				provideChatSessionContent: (resource: URI) =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
-		const agent: IChatAgentImplementation = { async invoke() { return {}; } };
-		testDisposables.add(chatAgentService.registerAgent(remoteScheme, { ...getAgentData(remoteScheme), locations: [ChatAgentLocation.Chat, ChatAgentLocation.EditorInline], isDefault: true }));
+		const agent: IChatAgentImplementation = {
+			async invoke() {
+				return {};
+			}
+		};
+		testDisposables.add(
+			chatAgentService.registerAgent(remoteScheme, {
+				...getAgentData(remoteScheme),
+				locations: [ChatAgentLocation.Chat, ChatAgentLocation.EditorInline],
+				isDefault: true
+			})
+		);
 		testDisposables.add(chatAgentService.registerAgentImplementation(remoteScheme, agent));
 
 		const testService = createChatService();
@@ -3304,8 +4026,8 @@ suite('ChatService', () => {
 
 		assert.deepStrictEqual(
 			{
-				inline: !!await testService.getMetadataForSession(inlineResource),
-				panel: !!await testService.getMetadataForSession(panelResource),
+				inline: !!(await testService.getMetadataForSession(inlineResource)),
+				panel: !!(await testService.getMetadataForSession(panelResource))
 			},
 			{ inline: false, panel: true }
 		);
@@ -3342,16 +4064,18 @@ suite('ChatService', () => {
 		const mockSessionsService = new MockChatSessionsService();
 
 		// Register a content provider so loadRemoteSession can resolve sessions
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
-			provideChatSessionContent: (_resource: URI, _token: CancellationToken) => {
-				return Promise.resolve({
-					sessionResource: _resource,
-					history: [],
-					onWillDispose: Event.None,
-					dispose: () => { },
-				});
-			},
-		}));
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
+				provideChatSessionContent: (_resource: URI, _token: CancellationToken) => {
+					return Promise.resolve({
+						sessionResource: _resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					});
+				}
+			})
+		);
 
 		// Set session options for the untitled resource
 		mockSessionsService.setSessionOption(untitledResource, 'model', 'claude-3.5-sonnet');
@@ -3361,7 +4085,7 @@ suite('ChatService', () => {
 		mockSessionsService.createNewChatSessionItem = async () => ({
 			resource: realResource,
 			label: 'Test Session',
-			timing: { created: Date.now(), lastRequestStarted: undefined, lastRequestEnded: undefined },
+			timing: { created: Date.now(), lastRequestStarted: undefined, lastRequestEnded: undefined }
 		});
 
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
@@ -3370,7 +4094,7 @@ suite('ChatService', () => {
 		const remoteAgent: IChatAgentImplementation = {
 			async invoke(request, progress, history, token) {
 				return {};
-			},
+			}
 		};
 		testDisposables.add(chatAgentService.registerAgent(remoteScheme, { ...getAgentData(remoteScheme), isDefault: true }));
 		testDisposables.add(chatAgentService.registerAgentImplementation(remoteScheme, remoteAgent));
@@ -3378,7 +4102,13 @@ suite('ChatService', () => {
 		const testService = createChatService();
 
 		// Load the untitled session to create the initial model
-		const untitledRef = await testService.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None, undefined, 'rememberedSelection');
+		const untitledRef = await testService.acquireOrLoadSession(
+			untitledResource,
+			ChatAgentLocation.Chat,
+			CancellationToken.None,
+			undefined,
+			'rememberedSelection'
+		);
 		assert.ok(untitledRef, 'Should load untitled session');
 		testDisposables.add(untitledRef);
 
@@ -3390,18 +4120,21 @@ suite('ChatService', () => {
 		// The new model (with real resource) should have initialSessionOptions set
 		const newModel = testService.getSession(realResource) as ChatModel;
 		assert.ok(newModel, 'New model should exist at the real resource');
-		assert.deepStrictEqual({
-			sessionOptions: ChatSessionOptionsMap.toStrValueArray(mockSessionsService.getSessionOptions(realResource)),
-			modelSelectionReason: newModel.sessionTypeSelectionReason,
-			telemetrySelectionReasons: providerInvokedEvents.map(event => event.sessionTypeSelectionReason),
-		}, {
-			sessionOptions: [
-				{ optionId: 'model', value: 'claude-3.5-sonnet' },
-				{ optionId: 'repo', value: 'my-repo' },
-			],
-			modelSelectionReason: 'rememberedSelection',
-			telemetrySelectionReasons: ['rememberedSelection'],
-		});
+		assert.deepStrictEqual(
+			{
+				sessionOptions: ChatSessionOptionsMap.toStrValueArray(mockSessionsService.getSessionOptions(realResource)),
+				modelSelectionReason: newModel.sessionTypeSelectionReason,
+				telemetrySelectionReasons: providerInvokedEvents.map(event => event.sessionTypeSelectionReason)
+			},
+			{
+				sessionOptions: [
+					{ optionId: 'model', value: 'claude-3.5-sonnet' },
+					{ optionId: 'repo', value: 'my-repo' }
+				],
+				modelSelectionReason: 'rememberedSelection',
+				telemetrySelectionReasons: ['rememberedSelection']
+			}
+		);
 	});
 
 	suite('untitled session materialization is idempotent/serialized (avoids duplicate sessions)', () => {
@@ -3418,23 +4151,30 @@ suite('ChatService', () => {
 			provideContent?: IChatSessionContentProvider['provideChatSessionContent'];
 		}): { service: ChatService; untitledResource: URI; mockSessionsService: MockChatSessionsService } {
 			const mockSessionsService = new MockChatSessionsService();
-			testDisposables.add(mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
-				provideChatSessionContent: opts.provideContent ?? ((resource: URI) => Promise.resolve({
-					sessionResource: resource,
-					history: [],
-					onWillDispose: Event.None,
-					dispose: () => { },
-				})),
-			}));
+			testDisposables.add(
+				mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
+					provideChatSessionContent:
+						opts.provideContent ??
+						((resource: URI) =>
+							Promise.resolve({
+								sessionResource: resource,
+								history: [],
+								onWillDispose: Event.None,
+								dispose: () => {}
+							}))
+				})
+			);
 			mockSessionsService.createNewChatSessionItem = opts.createItem;
 			instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 			const remoteAgent: IChatAgentImplementation = { invoke: opts.invoke ?? (async () => ({})) };
-			testDisposables.add(chatAgentService.registerAgent(remoteScheme, {
-				...getAgentData(remoteScheme),
-				isDefault: true,
-				modes: [ChatModeKind.Ask, ChatModeKind.Agent],
-			}));
+			testDisposables.add(
+				chatAgentService.registerAgent(remoteScheme, {
+					...getAgentData(remoteScheme),
+					isDefault: true,
+					modes: [ChatModeKind.Ask, ChatModeKind.Agent]
+				})
+			);
 			testDisposables.add(chatAgentService.registerAgentImplementation(remoteScheme, remoteAgent));
 
 			const service = createChatService();
@@ -3452,7 +4192,7 @@ suite('ChatService', () => {
 				isBuiltin: true,
 				modeInstructions: undefined,
 				telemetryModeId: kind,
-				applyCodeBlockSuggestionId: undefined,
+				applyCodeBlockSuggestionId: undefined
 			} as const;
 		}
 
@@ -3460,7 +4200,7 @@ suite('ChatService', () => {
 			const realResource = URI.from({ scheme: remoteScheme, path: '/real-mode' });
 			const selectedMode = { id: 'file:///workspace/data.agent.md', kind: ChatModeKind.Agent };
 			const { service, untitledResource } = setupUntitledRemote({
-				createItem: async () => realItem(realResource),
+				createItem: async () => realItem(realResource)
 			});
 			const untitledRef = (await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!;
 			testDisposables.add(untitledRef);
@@ -3474,11 +4214,11 @@ suite('ChatService', () => {
 						uri: URI.parse(selectedMode.id),
 						name: 'Data',
 						content: '',
-						toolReferences: [],
+						toolReferences: []
 					},
 					telemetryModeId: 'custom',
-					applyCodeBlockSuggestionId: undefined,
-				},
+					applyCodeBlockSuggestionId: undefined
+				}
 			});
 			ChatSendResult.assertSent(result);
 			await result.data.responseCompletePromise;
@@ -3490,7 +4230,7 @@ suite('ChatService', () => {
 			const realResource = URI.from({ scheme: remoteScheme, path: '/real-queued-mode' });
 			const selectedMode = { id: 'file:///workspace/data.agent.md', kind: ChatModeKind.Agent };
 			const { service, untitledResource } = setupUntitledRemote({
-				createItem: async () => realItem(realResource),
+				createItem: async () => realItem(realResource)
 			});
 			const untitledRef = (await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!;
 			testDisposables.add(untitledRef);
@@ -3499,19 +4239,22 @@ suite('ChatService', () => {
 			const result = await service.sendRequest(untitledResource, 'hello', {
 				agentId: remoteScheme,
 				queue: ChatRequestQueueKind.Queued,
-				pauseQueue: true,
+				pauseQueue: true
 			});
 			const realModel = service.getSession(realResource) as ChatModel;
 
-			assert.deepStrictEqual({
-				resultKind: result.kind,
-				mode: realModel.inputModel.state.get()?.mode,
-				pendingRequestCount: realModel.getPendingRequests().length,
-			}, {
-				resultKind: 'queued',
-				mode: selectedMode,
-				pendingRequestCount: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					resultKind: result.kind,
+					mode: realModel.inputModel.state.get()?.mode,
+					pendingRequestCount: realModel.getPendingRequests().length
+				},
+				{
+					resultKind: 'queued',
+					mode: selectedMode,
+					pendingRequestCount: 1
+				}
+			);
 		});
 
 		test('does not carry the mode when a queued late send fails to enqueue', async () => {
@@ -3519,7 +4262,7 @@ suite('ChatService', () => {
 			const askMode = builtinModeInfo(ChatModeKind.Ask);
 			const agentMode = builtinModeInfo(ChatModeKind.Agent);
 			const { service, untitledResource } = setupUntitledRemote({
-				createItem: async () => realItem(realResource),
+				createItem: async () => realItem(realResource)
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
@@ -3528,20 +4271,26 @@ suite('ChatService', () => {
 			await first.data.responseCompletePromise;
 			const realModel = service.getSession(realResource) as ChatModel;
 
-			await assert.rejects(service.sendRequest(untitledResource, 'second', {
-				agentId: 'missingQueuedAgent',
-				modeInfo: agentMode,
-				queue: ChatRequestQueueKind.Queued,
-				pauseQueue: true,
-			}), /Unknown agent/);
+			await assert.rejects(
+				service.sendRequest(untitledResource, 'second', {
+					agentId: 'missingQueuedAgent',
+					modeInfo: agentMode,
+					queue: ChatRequestQueueKind.Queued,
+					pauseQueue: true
+				}),
+				/Unknown agent/
+			);
 
-			assert.deepStrictEqual({
-				mode: realModel.inputModel.state.get()?.mode,
-				pendingRequestCount: realModel.getPendingRequests().length,
-			}, {
-				mode: { id: askMode.kind, kind: askMode.kind },
-				pendingRequestCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					mode: realModel.inputModel.state.get()?.mode,
+					pendingRequestCount: realModel.getPendingRequests().length
+				},
+				{
+					mode: { id: askMode.kind, kind: askMode.kind },
+					pendingRequestCount: 0
+				}
+			);
 		});
 
 		test('two concurrent sends create a single real session and reject the duplicate', async () => {
@@ -3554,8 +4303,14 @@ suite('ChatService', () => {
 			// deterministic.
 			const agentGate = new DeferredPromise<void>();
 			const { service, untitledResource } = setupUntitledRemote({
-				createItem: async () => { createCount++; return realItem(realResource); },
-				invoke: async () => { await agentGate.p; return {}; },
+				createItem: async () => {
+					createCount++;
+					return realItem(realResource);
+				},
+				invoke: async () => {
+					await agentGate.p;
+					return {};
+				}
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
@@ -3571,7 +4326,7 @@ suite('ChatService', () => {
 			assert.ok(service.getSession(realResource), 'exactly one real session is materialized');
 			assert.deepStrictEqual((service.getSession(realResource) as ChatModel).inputModel.state.get()?.mode, {
 				id: acceptedMode.kind,
-				kind: acceptedMode.kind,
+				kind: acceptedMode.kind
 			});
 			assert.deepStrictEqual(service.getPendingRequestSessionTypes(), [remoteScheme]);
 
@@ -3591,12 +4346,12 @@ suite('ChatService', () => {
 				createItem: async () => realItem(realResource),
 				provideContent: resource => {
 					if (resource.toString() !== realResource.toString()) {
-						return Promise.resolve({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => { } });
+						return Promise.resolve({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => {} });
 					}
 					realResolutions++;
 					realContentRequested.complete();
 					return realContent.p;
-				},
+				}
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
@@ -3607,7 +4362,7 @@ suite('ChatService', () => {
 				sessionResource: realResource,
 				history: [{ type: 'request', id: 'request-0', prompt: 'Prompt 0', participant: remoteScheme }],
 				onWillDispose: Event.None,
-				dispose: () => { },
+				dispose: () => {}
 			});
 			const [result, ref] = await Promise.all([sending, loading]);
 			assert.ok(ref);
@@ -3615,22 +4370,25 @@ suite('ChatService', () => {
 			ChatSendResult.assertSent(result);
 			await result.data.responseCompletePromise;
 
-			assert.deepStrictEqual({
-				realResolutions,
-				sameModel: service.getSession(realResource) === ref.object,
-				requests: ref.object.getRequests().map(request => request.message.text),
-			}, {
-				realResolutions: 1,
-				sameModel: true,
-				requests: ['Prompt 0', `@${remoteScheme} hello`],
-			});
+			assert.deepStrictEqual(
+				{
+					realResolutions,
+					sameModel: service.getSession(realResource) === ref.object,
+					requests: ref.object.getRequests().map(request => request.message.text)
+				},
+				{
+					realResolutions: 1,
+					sameModel: true,
+					requests: ['Prompt 0', `@${remoteScheme} hello`]
+				}
+			);
 		});
 
 		test('reports the session type while materializing the first request', async () => {
 			const realResource = URI.from({ scheme: remoteScheme, path: '/real-pending' });
 			const materialization = new DeferredPromise<IChatSessionItem>();
 			const { service, untitledResource } = setupUntitledRemote({
-				createItem: async () => materialization.p,
+				createItem: async () => materialization.p
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
@@ -3645,12 +4403,15 @@ suite('ChatService', () => {
 			ChatSendResult.assertSent(result);
 			await result.data.responseCompletePromise;
 
-			assert.deepStrictEqual({ hasRequest: requestId !== undefined, whileMaterializing, inProgress, completed: pending() }, {
-				hasRequest: true,
-				whileMaterializing: { sessionTypes: [remoteScheme], requests: [{ sessionType: remoteScheme, requestId: undefined }] },
-				inProgress: { sessionTypes: [remoteScheme], requests: [{ sessionType: remoteScheme, requestId }] },
-				completed: { sessionTypes: [], requests: [] },
-			});
+			assert.deepStrictEqual(
+				{ hasRequest: requestId !== undefined, whileMaterializing, inProgress, completed: pending() },
+				{
+					hasRequest: true,
+					whileMaterializing: { sessionTypes: [remoteScheme], requests: [{ sessionType: remoteScheme, requestId: undefined }] },
+					inProgress: { sessionTypes: [remoteScheme], requests: [{ sessionType: remoteScheme, requestId }] },
+					completed: { sessionTypes: [], requests: [] }
+				}
+			);
 		});
 
 		test('materialization rejects a send when the real session is read-only', async () => {
@@ -3658,29 +4419,36 @@ suite('ChatService', () => {
 			let invokeCount = 0;
 			const { service, untitledResource } = setupUntitledRemote({
 				createItem: async () => realItem(realResource),
-				invoke: async () => { invokeCount++; return {}; },
-				provideContent: resource => Promise.resolve({
-					sessionResource: resource,
-					history: [],
-					onWillDispose: Event.None,
-					isReadOnly: constObservable(resource.toString() === realResource.toString()),
-					dispose: () => { },
-				}),
+				invoke: async () => {
+					invokeCount++;
+					return {};
+				},
+				provideContent: resource =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						isReadOnly: constObservable(resource.toString() === realResource.toString()),
+						dispose: () => {}
+					})
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
 			const result = await service.sendRequest(untitledResource, 'hello', { agentId: remoteScheme });
 			const realModel = service.getSession(realResource);
 
-			assert.deepStrictEqual({
-				result,
-				invokeCount,
-				requestCount: realModel?.getRequests().length,
-			}, {
-				result: { kind: 'rejected', reason: 'Session is read-only', newSessionResource: realResource },
-				invokeCount: 0,
-				requestCount: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					result,
+					invokeCount,
+					requestCount: realModel?.getRequests().length
+				},
+				{
+					result: { kind: 'rejected', reason: 'Session is read-only', newSessionResource: realResource },
+					invokeCount: 0,
+					requestCount: 0
+				}
+			);
 		});
 
 		test('a late send still addressed to the untitled resource re-targets the real session', async () => {
@@ -3689,7 +4457,10 @@ suite('ChatService', () => {
 			const agentMode = builtinModeInfo(ChatModeKind.Agent);
 			let createCount = 0;
 			const { service, untitledResource } = setupUntitledRemote({
-				createItem: async () => { createCount++; return realItem(realResource); },
+				createItem: async () => {
+					createCount++;
+					return realItem(realResource);
+				}
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
@@ -3721,14 +4492,18 @@ suite('ChatService', () => {
 			let invokeCount = 0;
 			const { service, untitledResource } = setupUntitledRemote({
 				createItem: async () => realItem(realResource),
-				invoke: async () => { invokeCount++; return {}; },
-				provideContent: resource => Promise.resolve({
-					sessionResource: resource,
-					history: [],
-					onWillDispose: Event.None,
-					isReadOnly,
-					dispose: () => { },
-				}),
+				invoke: async () => {
+					invokeCount++;
+					return {};
+				},
+				provideContent: resource =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						isReadOnly,
+						dispose: () => {}
+					})
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
@@ -3739,13 +4514,16 @@ suite('ChatService', () => {
 
 			const second = await service.sendRequest(untitledResource, 'second', { agentId: remoteScheme });
 
-			assert.deepStrictEqual({
-				second,
-				invokeCount,
-			}, {
-				second: { kind: 'rejected', reason: 'Session is read-only', newSessionResource: realResource },
-				invokeCount: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					second,
+					invokeCount
+				},
+				{
+					second: { kind: 'rejected', reason: 'Session is read-only', newSessionResource: realResource },
+					invokeCount: 1
+				}
+			);
 		});
 
 		test('a failed materialization does not poison the latch (retry re-attempts)', async () => {
@@ -3758,7 +4536,7 @@ suite('ChatService', () => {
 						throw new Error('boom');
 					}
 					return realItem(realResource);
-				},
+				}
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
@@ -3773,12 +4551,16 @@ suite('ChatService', () => {
 			assert.ok(service.getSession(realResource), 'retry produces the real session');
 		});
 
-		test('a concurrent waiter does not inherit the first send\'s materialization failure', async () => {
+		test(`a concurrent waiter does not inherit the first send's materialization failure`, async () => {
 			const realResource = URI.from({ scheme: remoteScheme, path: '/real-shared-failure' });
 			let createCount = 0;
 			const gate = new DeferredPromise<void>();
 			const { service, untitledResource } = setupUntitledRemote({
-				createItem: async () => { createCount++; await gate.p; throw new Error('boom'); },
+				createItem: async () => {
+					createCount++;
+					await gate.p;
+					throw new Error('boom');
+				}
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
@@ -3786,7 +4568,10 @@ suite('ChatService', () => {
 			const p2 = service.sendRequest(untitledResource, 'second', { agentId: remoteScheme });
 			gate.complete();
 
-			const firstOutcome = await p1.then(() => 'resolved', () => 'rejected');
+			const firstOutcome = await p1.then(
+				() => 'resolved',
+				() => 'rejected'
+			);
 			const r2 = await p2;
 
 			assert.strictEqual(firstOutcome, 'rejected', 'the originating send surfaces the failure');
@@ -3800,7 +4585,10 @@ suite('ChatService', () => {
 			const realResource = URI.from({ scheme: remoteScheme, path: '/real-dispose' });
 			let createCount = 0;
 			const { service, untitledResource } = setupUntitledRemote({
-				createItem: async () => { createCount++; return realItem(realResource); },
+				createItem: async () => {
+					createCount++;
+					return realItem(realResource);
+				}
 			});
 			const untitledRef = (await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!;
 
@@ -3817,7 +4605,7 @@ suite('ChatService', () => {
 			await assert.rejects(
 				service.sendRequest(untitledResource, 'second', { agentId: remoteScheme }),
 				/Unknown session/,
-				'the stale untitled resource no longer re-targets the real session',
+				'the stale untitled resource no longer re-targets the real session'
 			);
 
 			// The real session remains usable.
@@ -3832,7 +4620,10 @@ suite('ChatService', () => {
 			let createCount = 0;
 			let failRealLoad = true;
 			const { service, untitledResource, mockSessionsService } = setupUntitledRemote({
-				createItem: async () => { createCount++; return realItem(realResource); },
+				createItem: async () => {
+					createCount++;
+					return realItem(realResource);
+				},
 				// Fail the first load of the real session (e.g. provider raced/unregistered),
 				// then succeed so a retry can complete.
 				provideContent: (resource: URI) => {
@@ -3840,8 +4631,8 @@ suite('ChatService', () => {
 						failRealLoad = false;
 						return Promise.reject(new Error('load boom'));
 					}
-					return Promise.resolve({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => { } });
-				},
+					return Promise.resolve({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => {} });
+				}
 			});
 			testDisposables.add((await service.acquireOrLoadSession(untitledResource, ChatAgentLocation.Chat, CancellationToken.None))!);
 
@@ -3850,7 +4641,11 @@ suite('ChatService', () => {
 			// published after a successful load), so nothing re-targets a session
 			// that was never created.
 			await assert.rejects(service.sendRequest(untitledResource, 'first', { agentId: remoteScheme }), /load boom/);
-			assert.strictEqual(mockSessionsService.getMaterializedSessionResource(untitledResource), undefined, 'no poisoned untitled→real mapping after a load failure');
+			assert.strictEqual(
+				mockSessionsService.getMaterializedSessionResource(untitledResource),
+				undefined,
+				'no poisoned untitled→real mapping after a load failure'
+			);
 
 			// A subsequent send must NOT throw `Unknown session` (the poisoning
 			// symptom); it re-materializes cleanly now that the load succeeds.
@@ -3867,21 +4662,26 @@ suite('ChatService', () => {
 		const sessionResource = URI.from({ scheme: sessionType, path: '/session' });
 
 		const mockSessionsService = new MockChatSessionsService();
-		mockSessionsService.setContributions([{
-			type: sessionType,
-			name: 'Agent Host',
-			displayName: 'Agent Host',
-			description: 'Agent Host',
-			capabilities: { supportsPromptAttachments: true },
-		}]);
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: resource => Promise.resolve({
-				sessionResource: resource,
-				history: [],
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		mockSessionsService.setContributions([
+			{
+				type: sessionType,
+				name: 'Agent Host',
+				displayName: 'Agent Host',
+				description: 'Agent Host',
+				capabilities: { supportsPromptAttachments: true }
+			}
+		]);
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: resource =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 		const promptsService = mockObject<IPromptsService>()({ _serviceBrand: undefined });
@@ -3889,7 +4689,13 @@ suite('ChatService', () => {
 		instantiationService.stub(IPromptsService, promptsService);
 
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, { async invoke() { return {}; } }));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke() {
+					return {};
+				}
+			})
+		);
 
 		const testService = createChatService();
 		const ref = await testService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -3901,15 +4707,18 @@ suite('ChatService', () => {
 		await response.data.responseCompletePromise;
 
 		const model = testService.getSession(sessionResource) as ChatModel;
-		assert.deepStrictEqual(model.getRequests()[0].message.parts.map(part => ({
-			kind: part.kind,
-			text: part instanceof ChatRequestSlashPromptPart ? part.name : undefined,
-		})), [
-			{ kind: 'agent', text: undefined },
-			{ kind: 'text', text: undefined },
-			{ kind: 'prompt', text: 'skill' },
-			{ kind: 'text', text: undefined },
-		]);
+		assert.deepStrictEqual(
+			model.getRequests()[0].message.parts.map(part => ({
+				kind: part.kind,
+				text: part instanceof ChatRequestSlashPromptPart ? part.name : undefined
+			})),
+			[
+				{ kind: 'agent', text: undefined },
+				{ kind: 'text', text: undefined },
+				{ kind: 'prompt', text: 'skill' },
+				{ kind: 'text', text: undefined }
+			]
+		);
 	});
 
 	test('sendRequest redacts remote session type in provider invoked telemetry', async () => {
@@ -3926,33 +4735,50 @@ suite('ChatService', () => {
 		});
 
 		const mockSessionsService = new MockChatSessionsService();
-		mockSessionsService.setContributions([{
-			type: sessionType,
-			name: 'Remote Agent Host',
-			displayName: 'Remote Agent Host',
-			description: 'Remote Agent Host',
-			agentHostProviderId: 'codex-openai',
-		}]);
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: resource => Promise.resolve({
-				sessionResource: resource,
-				history: [],
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		mockSessionsService.setContributions([
+			{
+				type: sessionType,
+				name: 'Remote Agent Host',
+				displayName: 'Remote Agent Host',
+				description: 'Remote Agent Host',
+				agentHostProviderId: 'codex-openai'
+			}
+		]);
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: resource =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
-		instantiationService.stub(IWorkspaceContextService, new TestContextService(testWorkspace(URI.from({ scheme: 'vscode-vfs', authority: 'test', path: '/workspace' }))));
-		instantiationService.stub(IConfigurationService, new TestConfigurationService({
-			'chat.defaultToCopilotHarness': true,
-			'chat.editor.preferCopilotHarness': true,
-			'chat.editor.localAgent.enabled': false,
-			'chat.copilotHarnessIntroduction.mode': 'afterRequest',
-		}));
+		instantiationService.stub(
+			IWorkspaceContextService,
+			new TestContextService(testWorkspace(URI.from({ scheme: 'vscode-vfs', authority: 'test', path: '/workspace' })))
+		);
+		instantiationService.stub(
+			IConfigurationService,
+			new TestConfigurationService({
+				'chat.defaultToCopilotHarness': true,
+				'chat.editor.preferCopilotHarness': true,
+				'chat.editor.localAgent.enabled': false,
+				'chat.copilotHarnessIntroduction.mode': 'afterRequest'
+			})
+		);
 
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, { async invoke() { return {}; } }));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke() {
+					return {};
+				}
+			})
+		);
 
 		const testService = createChatService();
 		const ref = await testService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None, undefined, 'computedDefault');
@@ -3967,25 +4793,58 @@ suite('ChatService', () => {
 		await secondResponse.data.responseCompletePromise;
 		assert.ok(!JSON.stringify(providerInvokedEvents).includes('private-machine.example'));
 
-		assert.deepStrictEqual(providerInvokedEvents.map(event => ({
-			sessionType: event.sessionType,
-			provider: event.provider,
-			isAgentHostSession: event.isAgentHostSession,
-			requestIndex: event.requestIndex,
-			sessionTypeSelectionReason: event.sessionTypeSelectionReason,
-			isVirtualWorkspace: event.isVirtualWorkspace,
-			settingDefaultToCopilotHarness: event.settingDefaultToCopilotHarness,
-			settingPreferCopilotHarness: event.settingPreferCopilotHarness,
-			settingLocalAgentEnabled: event.settingLocalAgentEnabled,
-			settingCopilotHarnessIntroductionMode: event.settingCopilotHarnessIntroductionMode,
-			hasRequestId: typeof event.requestId === 'string',
-		})), [{ sessionType: 'remote-agent-host', provider: 'codex-openai', isAgentHostSession: true, requestIndex: 0, sessionTypeSelectionReason: 'computedDefault', isVirtualWorkspace: true, settingDefaultToCopilotHarness: true, settingPreferCopilotHarness: true, settingLocalAgentEnabled: false, settingCopilotHarnessIntroductionMode: 'afterRequest', hasRequestId: true }, { sessionType: 'remote-agent-host', provider: 'codex-openai', isAgentHostSession: true, requestIndex: 1, sessionTypeSelectionReason: 'computedDefault', isVirtualWorkspace: true, settingDefaultToCopilotHarness: true, settingPreferCopilotHarness: true, settingLocalAgentEnabled: false, settingCopilotHarnessIntroductionMode: 'afterRequest', hasRequestId: true }]);
+		assert.deepStrictEqual(
+			providerInvokedEvents.map(event => ({
+				sessionType: event.sessionType,
+				provider: event.provider,
+				isAgentHostSession: event.isAgentHostSession,
+				requestIndex: event.requestIndex,
+				sessionTypeSelectionReason: event.sessionTypeSelectionReason,
+				isVirtualWorkspace: event.isVirtualWorkspace,
+				settingDefaultToCopilotHarness: event.settingDefaultToCopilotHarness,
+				settingPreferCopilotHarness: event.settingPreferCopilotHarness,
+				settingLocalAgentEnabled: event.settingLocalAgentEnabled,
+				settingCopilotHarnessIntroductionMode: event.settingCopilotHarnessIntroductionMode,
+				hasRequestId: typeof event.requestId === 'string'
+			})),
+			[
+				{
+					sessionType: 'remote-agent-host',
+					provider: 'codex-openai',
+					isAgentHostSession: true,
+					requestIndex: 0,
+					sessionTypeSelectionReason: 'computedDefault',
+					isVirtualWorkspace: true,
+					settingDefaultToCopilotHarness: true,
+					settingPreferCopilotHarness: true,
+					settingLocalAgentEnabled: false,
+					settingCopilotHarnessIntroductionMode: 'afterRequest',
+					hasRequestId: true
+				},
+				{
+					sessionType: 'remote-agent-host',
+					provider: 'codex-openai',
+					isAgentHostSession: true,
+					requestIndex: 1,
+					sessionTypeSelectionReason: 'computedDefault',
+					isVirtualWorkspace: true,
+					settingDefaultToCopilotHarness: true,
+					settingPreferCopilotHarness: true,
+					settingLocalAgentEnabled: false,
+					settingCopilotHarnessIntroductionMode: 'afterRequest',
+					hasRequestId: true
+				}
+			]
+		);
 	});
 
 	test('user action telemetry distinguishes agent host sessions from local sessions', () => {
 		const telemetryEvents: { readonly name: string; readonly isAgentHostSession: boolean }[] = [];
 		class TestTelemetryService extends NullTelemetryServiceShape {
-			override publicLog2<E extends ClassifiedEvent<OmitMetadata<T>> = never, T extends IGDPRProperty = never>(name?: string, data?: StrictPropertyCheck<T, E>): void {
+			override publicLog2<E extends ClassifiedEvent<OmitMetadata<T>> = never, T extends IGDPRProperty = never>(
+				name?: string,
+				data?: StrictPropertyCheck<T, E>
+			): void {
 				const isAgentHostSession = data && typeof data === 'object' ? Reflect.get(data, 'isAgentHostSession') : undefined;
 				if ((name === 'chatEditHunk' || name === 'chatEditSession') && typeof isAgentHostSession === 'boolean') {
 					telemetryEvents.push({ name, isAgentHostSession });
@@ -3998,12 +4857,12 @@ suite('ChatService', () => {
 				kind: 'chatEditingSessionAction',
 				uri: URI.file('/test/file.ts'),
 				outcome: 'accepted',
-				hasRemainingEdits: false,
+				hasRemainingEdits: false
 			},
 			agentId: 'agent',
 			command: undefined,
 			requestId: 'request',
-			result: undefined,
+			result: undefined
 		} satisfies Omit<IChatUserActionEvent, 'sessionResource'>;
 		const action = {
 			action: {
@@ -4013,12 +4872,12 @@ suite('ChatService', () => {
 				linesAdded: 1,
 				linesRemoved: 0,
 				outcome: 'accepted',
-				hasRemainingEdits: false,
+				hasRemainingEdits: false
 			},
 			agentId: 'agent',
 			command: undefined,
 			requestId: 'request',
-			result: undefined,
+			result: undefined
 		} satisfies Omit<IChatUserActionEvent, 'sessionResource'>;
 
 		telemetry.notifyUserAction({ ...sessionAction, sessionResource: URI.from({ scheme: SessionType.AgentHostCopilot, path: '/session' }) });
@@ -4030,7 +4889,7 @@ suite('ChatService', () => {
 			{ name: 'chatEditSession', isAgentHostSession: true },
 			{ name: 'chatEditSession', isAgentHostSession: false },
 			{ name: 'chatEditHunk', isAgentHostSession: true },
-			{ name: 'chatEditHunk', isAgentHostSession: false },
+			{ name: 'chatEditHunk', isAgentHostSession: false }
 		]);
 	});
 
@@ -4038,27 +4897,36 @@ suite('ChatService', () => {
 		const sessionType = 'agent-host-copilot';
 		const sessionsService = new MockChatSessionsService();
 		sessionsService.setContributions([{ type: sessionType, name: 'Native', displayName: 'Native', description: 'Native' }]);
-		testDisposables.add(sessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: async sessionResource => ({
-				sessionResource, history: [], onWillDispose: Event.None, dispose: () => { },
-			}),
-		}));
+		testDisposables.add(
+			sessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: async sessionResource => ({
+					sessionResource,
+					history: [],
+					onWillDispose: Event.None,
+					dispose: () => {}
+				})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, sessionsService);
 		const invoked: { agentId: string; resource: string; message: string }[] = [];
 		testDisposables.add(chatAgentService.registerAgent('extension-default', { ...getAgentData('extension-default'), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation('extension-default', {
-			async invoke(request) {
-				invoked.push({ agentId: request.agentId, resource: request.sessionResource.toString(), message: request.message });
-				return {};
-			},
-		}));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation('extension-default', {
+				async invoke(request) {
+					invoked.push({ agentId: request.agentId, resource: request.sessionResource.toString(), message: request.message });
+					return {};
+				}
+			})
+		);
 		testDisposables.add(chatAgentService.registerAgent(sessionType, getAgentData(sessionType)));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, {
-			async invoke(request) {
-				invoked.push({ agentId: request.agentId, resource: request.sessionResource.toString(), message: request.message });
-				return {};
-			},
-		}));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke(request) {
+					invoked.push({ agentId: request.agentId, resource: request.sessionResource.toString(), message: request.message });
+					return {};
+				}
+			})
+		);
 		const service = createChatService();
 		for (const fragment of ['first-side-chat', 'second-side-chat']) {
 			const resource = URI.from({ scheme: sessionType, path: '/source-session', fragment });
@@ -4067,16 +4935,19 @@ suite('ChatService', () => {
 			testDisposables.add(reference);
 			const result = await service.sendRequest(resource, 'Remember the source context', {
 				location: ChatAgentLocation.Chat,
-				agentIdSilent: getChatSessionType(resource),
+				agentIdSilent: getChatSessionType(resource)
 			});
 			ChatSendResult.assertSent(result);
 			await result.data.responseCompletePromise;
 		}
-		assert.deepStrictEqual(invoked, ['first-side-chat', 'second-side-chat'].map(fragment => ({
-			agentId: sessionType,
-			resource: `${sessionType}:/source-session#${fragment}`,
-			message: 'Remember the source context',
-		})));
+		assert.deepStrictEqual(
+			invoked,
+			['first-side-chat', 'second-side-chat'].map(fragment => ({
+				agentId: sessionType,
+				resource: `${sessionType}:/source-session#${fragment}`,
+				message: 'Remember the source context'
+			}))
+		);
 	});
 
 	test('sendRequest with agentIdSilent passes agent host session capabilities to the request parser', async () => {
@@ -4084,21 +4955,26 @@ suite('ChatService', () => {
 		const sessionResource = URI.from({ scheme: sessionType, path: '/session-silent' });
 
 		const mockSessionsService = new MockChatSessionsService();
-		mockSessionsService.setContributions([{
-			type: sessionType,
-			name: 'Agent Host',
-			displayName: 'Agent Host',
-			description: 'Agent Host',
-			capabilities: { supportsPromptAttachments: true },
-		}]);
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: resource => Promise.resolve({
-				sessionResource: resource,
-				history: [],
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		mockSessionsService.setContributions([
+			{
+				type: sessionType,
+				name: 'Agent Host',
+				displayName: 'Agent Host',
+				description: 'Agent Host',
+				capabilities: { supportsPromptAttachments: true }
+			}
+		]);
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: resource =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 		const promptsService = mockObject<IPromptsService>()({ _serviceBrand: undefined });
@@ -4106,7 +4982,13 @@ suite('ChatService', () => {
 		instantiationService.stub(IPromptsService, promptsService);
 
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, { async invoke() { return {}; } }));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke() {
+					return {};
+				}
+			})
+		);
 
 		const testService = createChatService();
 		const ref = await testService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -4118,13 +5000,16 @@ suite('ChatService', () => {
 		await response.data.responseCompletePromise;
 
 		const model = testService.getSession(sessionResource) as ChatModel;
-		assert.deepStrictEqual(model.getRequests()[0].message.parts.map(part => ({
-			kind: part.kind,
-			text: part instanceof ChatRequestSlashPromptPart ? part.name : undefined,
-		})), [
-			{ kind: 'prompt', text: 'skill' },
-			{ kind: 'text', text: undefined },
-		]);
+		assert.deepStrictEqual(
+			model.getRequests()[0].message.parts.map(part => ({
+				kind: part.kind,
+				text: part instanceof ChatRequestSlashPromptPart ? part.name : undefined
+			})),
+			[
+				{ kind: 'prompt', text: 'skill' },
+				{ kind: 'text', text: undefined }
+			]
+		);
 	});
 
 	test('loadRemoteSession passes agent host session capabilities to the request parser', async () => {
@@ -4132,21 +5017,26 @@ suite('ChatService', () => {
 		const sessionResource = URI.from({ scheme: sessionType, path: '/session-with-history' });
 
 		const mockSessionsService = new MockChatSessionsService();
-		mockSessionsService.setContributions([{
-			type: sessionType,
-			name: 'Agent Host',
-			displayName: 'Agent Host',
-			description: 'Agent Host',
-			capabilities: { supportsPromptAttachments: true },
-		}]);
-		testDisposables.add(mockSessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: resource => Promise.resolve({
-				sessionResource: resource,
-				history: [{ type: 'request', prompt: '/skill plan', participant: sessionType }],
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		mockSessionsService.setContributions([
+			{
+				type: sessionType,
+				name: 'Agent Host',
+				displayName: 'Agent Host',
+				description: 'Agent Host',
+				capabilities: { supportsPromptAttachments: true }
+			}
+		]);
+		testDisposables.add(
+			mockSessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: resource =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [{ type: 'request', prompt: '/skill plan', participant: sessionType }],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 		const promptsService = mockObject<IPromptsService>()({ _serviceBrand: undefined });
@@ -4154,20 +5044,29 @@ suite('ChatService', () => {
 		instantiationService.stub(IPromptsService, promptsService);
 
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, { async invoke() { return {}; } }));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke() {
+					return {};
+				}
+			})
+		);
 
 		const testService = createChatService();
 		const ref = await testService.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None);
 		assert.ok(ref);
 		testDisposables.add(ref);
 
-		assert.deepStrictEqual(ref.object.getRequests()[0].message.parts.map(part => ({
-			kind: part.kind,
-			text: part instanceof ChatRequestSlashPromptPart ? part.name : undefined,
-		})), [
-			{ kind: 'prompt', text: 'skill' },
-			{ kind: 'text', text: undefined },
-		]);
+		assert.deepStrictEqual(
+			ref.object.getRequests()[0].message.parts.map(part => ({
+				kind: part.kind,
+				text: part instanceof ChatRequestSlashPromptPart ? part.name : undefined
+			})),
+			[
+				{ kind: 'prompt', text: 'skill' },
+				{ kind: 'text', text: undefined }
+			]
+		);
 	});
 
 	test('parses the first provider submission from completion attachments without its originating widget', async () => {
@@ -4175,26 +5074,49 @@ suite('ChatService', () => {
 		const sessionResource = URI.from({ scheme: sessionType, path: '/first-completion-request' });
 		const text = 'explain /commit and /compact with #file.ts';
 		const variables = [
-			{ ...toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Skill, '/commit', 'custom-skill:/commit', { uri: 'custom-skill:/commit' }), range: { start: text.indexOf('/commit'), endExclusive: text.indexOf('/commit') + '/commit'.length } },
-			{ ...toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Command, '/compact', 'compact', { command: 'compact' }), range: { start: text.indexOf('/compact'), endExclusive: text.indexOf('/compact') + '/compact'.length } },
+			{
+				...toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Skill, '/commit', 'custom-skill:/commit', {
+					uri: 'custom-skill:/commit'
+				}),
+				range: { start: text.indexOf('/commit'), endExclusive: text.indexOf('/commit') + '/commit'.length }
+			},
+			{
+				...toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Command, '/compact', 'compact', { command: 'compact' }),
+				range: { start: text.indexOf('/compact'), endExclusive: text.indexOf('/compact') + '/compact'.length }
+			}
 		];
 		const sessionsService = new MockChatSessionsService();
-		sessionsService.setContributions([{
-			type: sessionType, name: 'Agent Host', displayName: 'Agent Host', description: 'Agent Host',
-			capabilities: { supportsPromptAttachments: true },
-		}]);
-		testDisposables.add(sessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: async resource => ({
-				sessionResource: resource, history: [],
-				progressObs: observableValue<IChatProgress[]>('progress', []),
-				isCompleteObs: observableValue('complete', true),
-				interruptActiveResponseCallback: async () => true,
-				onWillDispose: Event.None, dispose: () => { },
-			}),
-		}));
+		sessionsService.setContributions([
+			{
+				type: sessionType,
+				name: 'Agent Host',
+				displayName: 'Agent Host',
+				description: 'Agent Host',
+				capabilities: { supportsPromptAttachments: true }
+			}
+		]);
+		testDisposables.add(
+			sessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: async resource => ({
+					sessionResource: resource,
+					history: [],
+					progressObs: observableValue<IChatProgress[]>('progress', []),
+					isCompleteObs: observableValue('complete', true),
+					interruptActiveResponseCallback: async () => true,
+					onWillDispose: Event.None,
+					dispose: () => {}
+				})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, sessionsService);
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, { async invoke() { return {}; } }));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke() {
+					return {};
+				}
+			})
+		);
 
 		const service = createChatService();
 		const ref = await service.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -4202,37 +5124,59 @@ suite('ChatService', () => {
 		testDisposables.add(ref);
 		// An unrelated live reference must survive supplementing the missing skill references.
 		const fileReference = {
-			id: 'file', range: new Range(1, text.indexOf('#file.ts') + 1, 1, text.length + 1),
-			data: URI.file('/workspace/file.ts'), isFile: true,
+			id: 'file',
+			range: new Range(1, text.indexOf('#file.ts') + 1, 1, text.length + 1),
+			data: URI.file('/workspace/file.ts'),
+			isFile: true
 		};
 		(instantiationService.get(IChatVariablesService) as MockChatVariablesService).setDynamicVariables(sessionResource, [fileReference]);
 		const result = await service.sendRequest(sessionResource, text, { agentIdSilent: sessionType, attachedContext: [...variables] });
 		ChatSendResult.assertSent(result);
 		await result.data.responseCompletePromise;
 
-		assert.deepStrictEqual(ref.object.getRequests().map(request => request.message.parts
-			.filter((part): part is ChatRequestDynamicVariablePart => part instanceof ChatRequestDynamicVariablePart)
-			.map(part => ({ text: part.text, id: part.id, data: part.data }))), [[
-				{ text: '/commit', id: variables[0].id, data: variables[0].value },
-				{ text: '/compact', id: variables[1].id, data: variables[1].value },
-				{ text: '#file.ts', id: fileReference.id, data: fileReference.data },
-			]]);
+		assert.deepStrictEqual(
+			ref.object
+				.getRequests()
+				.map(request =>
+					request.message.parts
+						.filter((part): part is ChatRequestDynamicVariablePart => part instanceof ChatRequestDynamicVariablePart)
+						.map(part => ({ text: part.text, id: part.id, data: part.data }))
+				),
+			[
+				[
+					{ text: '/commit', id: variables[0].id, data: variables[0].value },
+					{ text: '/compact', id: variables[1].id, data: variables[1].value },
+					{ text: '#file.ts', id: fileReference.id, data: fileReference.data }
+				]
+			]
+		);
 	});
 
 	test('keeps an explicit submission reference snapshot authoritative over completion attachments', async () => {
 		const agentId = 'completion-agent';
 		testDisposables.add(chatAgentService.registerAgent(agentId, { ...getAgentData(agentId), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(agentId, { async invoke() { return {}; } }));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(agentId, {
+				async invoke() {
+					return {};
+				}
+			})
+		);
 		const service = createChatService();
 		const model = startSessionModel(service).object;
-		const completion = toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Skill, '/commit', 'custom-skill:/commit', { uri: 'custom-skill:/commit' });
+		const completion = toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Skill, '/commit', 'custom-skill:/commit', {
+			uri: 'custom-skill:/commit'
+		});
 		const result = await service.sendRequest(model.sessionResource, 'explain /commit', {
 			attachedContext: [{ ...completion, range: { start: 8, endExclusive: 15 } }],
-			parserContext: { references: [] },
+			parserContext: { references: [] }
 		});
 		ChatSendResult.assertSent(result);
 		await result.data.responseCompletePromise;
-		assert.deepStrictEqual(model.getRequests()[0].message.parts.map(part => part.kind), ['text']);
+		assert.deepStrictEqual(
+			model.getRequests()[0].message.parts.map(part => part.kind),
+			['text']
+		);
 	});
 
 	test('preserves accepted agent host completions in history, live and queued requests', async () => {
@@ -4241,31 +5185,52 @@ suite('ChatService', () => {
 		const text = '/skill first\nthen /command';
 		const variableData = {
 			variables: [
-				{ ...toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Skill, 'Skill', 'custom-skill:/selected', { uri: 'custom-skill:/selected' }), range: { start: 0, endExclusive: 6 } },
-				{ ...toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Command, 'Command', 'command', { command: 'command' }), range: { start: text.indexOf('/command'), endExclusive: text.length } },
-			],
+				{
+					...toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Skill, 'Skill', 'custom-skill:/selected', {
+						uri: 'custom-skill:/selected'
+					}),
+					range: { start: 0, endExclusive: 6 }
+				},
+				{
+					...toAgentHostCompletionVariableEntry(AgentHostCompletionReferenceKind.Command, 'Command', 'command', { command: 'command' }),
+					range: { start: text.indexOf('/command'), endExclusive: text.length }
+				}
+			]
 		};
 		const starts = testDisposables.add(new Emitter<IChatSessionServerRequest>());
 		const sessionsService = new MockChatSessionsService();
-		sessionsService.setContributions([{
-			type: sessionType, name: 'Agent Host', displayName: 'Agent Host', description: 'Agent Host',
-			capabilities: { supportsPromptAttachments: true },
-		}]);
-		testDisposables.add(sessionsService.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: async resource => ({
-				sessionResource: resource,
-				history: [{ id: 'history', type: 'request', prompt: text, participant: sessionType, variableData }],
-				progressObs: observableValue<IChatProgress[]>('progress', []),
-				isCompleteObs: observableValue('complete', true),
-				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: starts.event,
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		sessionsService.setContributions([
+			{
+				type: sessionType,
+				name: 'Agent Host',
+				displayName: 'Agent Host',
+				description: 'Agent Host',
+				capabilities: { supportsPromptAttachments: true }
+			}
+		]);
+		testDisposables.add(
+			sessionsService.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: async resource => ({
+					sessionResource: resource,
+					history: [{ id: 'history', type: 'request', prompt: text, participant: sessionType, variableData }],
+					progressObs: observableValue<IChatProgress[]>('progress', []),
+					isCompleteObs: observableValue('complete', true),
+					interruptActiveResponseCallback: async () => true,
+					onDidStartServerRequest: starts.event,
+					onWillDispose: Event.None,
+					dispose: () => {}
+				})
+			})
+		);
 		instantiationService.stub(IChatSessionsService, sessionsService);
 		testDisposables.add(chatAgentService.registerAgent(sessionType, { ...getAgentData(sessionType), isDefault: true }));
-		testDisposables.add(chatAgentService.registerAgentImplementation(sessionType, { async invoke() { return {}; } }));
+		testDisposables.add(
+			chatAgentService.registerAgentImplementation(sessionType, {
+				async invoke() {
+					return {};
+				}
+			})
+		);
 
 		const service = createChatService();
 		const ref = await service.acquireOrLoadSession(sessionResource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -4275,17 +5240,34 @@ suite('ChatService', () => {
 		service.syncPendingRequestsFromRemote(sessionResource, [{ id: 'queued', kind: ChatRequestQueueKind.Queued, message: text, variableData }]);
 
 		const model = ref.object;
-		const persisted = testDisposables.add(instantiationService.createInstance(ChatModel, { value: model.toJSON(), serializer: undefined! }, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }));
+		const persisted = testDisposables.add(
+			instantiationService.createInstance(
+				ChatModel,
+				{ value: model.toJSON(), serializer: undefined! },
+				{ initialLocation: ChatAgentLocation.Chat, canUseTools: true }
+			)
+		);
 		const requests = [...model.getRequests(), model.getPendingRequests()[0].request, ...persisted.getRequests()];
-		assert.deepStrictEqual(requests.map(request => request.message.parts
-			.filter((part): part is ChatRequestDynamicVariablePart => part instanceof ChatRequestDynamicVariablePart)
-			.map(part => ({ text: part.text, value: part.data, range: { start: part.range.start, endExclusive: part.range.endExclusive }, metadata: part._meta }))),
-			Array.from({ length: 5 }, () => variableData.variables.map(variable => ({
-				text: text.slice(variable.range.start, variable.range.endExclusive),
-				value: variable.value,
-				range: variable.range,
-				metadata: variable._meta,
-			}))));
+		assert.deepStrictEqual(
+			requests.map(request =>
+				request.message.parts
+					.filter((part): part is ChatRequestDynamicVariablePart => part instanceof ChatRequestDynamicVariablePart)
+					.map(part => ({
+						text: part.text,
+						value: part.data,
+						range: { start: part.range.start, endExclusive: part.range.endExclusive },
+						metadata: part._meta
+					}))
+			),
+			Array.from({ length: 5 }, () =>
+				variableData.variables.map(variable => ({
+					text: text.slice(variable.range.start, variable.range.endExclusive),
+					value: variable.value,
+					range: variable.range,
+					metadata: variable._meta
+				}))
+			)
+		);
 	});
 
 	test('troubleshoot skill via attachedContext is blocked when fileLogging.enabled is off', async () => {
@@ -4295,7 +5277,7 @@ suite('ChatService', () => {
 		const troubleshootAgent: IChatAgentImplementation = {
 			async invoke(_request, _progress, _history, _token) {
 				return {};
-			},
+			}
 		};
 		testDisposables.add(chatAgentService.registerAgent('troubleshootAgent', { ...getAgentData('troubleshootAgent'), isDefault: true }));
 		testDisposables.add(chatAgentService.registerAgentImplementation('troubleshootAgent', troubleshootAgent));
@@ -4306,12 +5288,14 @@ suite('ChatService', () => {
 
 		const skillUri = URI.from({ scheme: COPILOT_SKILL_URI_SCHEME, path: TROUBLESHOOT_SKILL_PATH });
 		const response = await testService.sendRequest(model.sessionResource, 'investigate this issue', {
-			attachedContext: [{
-				id: 'troubleshoot-skill',
-				name: 'troubleshoot',
-				kind: 'generic',
-				value: skillUri,
-			}],
+			attachedContext: [
+				{
+					id: 'troubleshoot-skill',
+					name: 'troubleshoot',
+					kind: 'generic',
+					value: skillUri
+				}
+			]
 		});
 		ChatSendResult.assertSent(response);
 		await response.data.responseCompletePromise;
@@ -4330,7 +5314,7 @@ suite('ChatService', () => {
 			async invoke(_request, progress, _history, _token) {
 				progress([{ kind: 'markdownContent', content: new MarkdownString('Troubleshooting complete') }]);
 				return {};
-			},
+			}
 		};
 		testDisposables.add(chatAgentService.registerAgent('troubleshootAgent2', { ...getAgentData('troubleshootAgent2'), isDefault: true }));
 		testDisposables.add(chatAgentService.registerAgentImplementation('troubleshootAgent2', troubleshootAgent));
@@ -4341,12 +5325,14 @@ suite('ChatService', () => {
 
 		const skillUri = URI.from({ scheme: COPILOT_SKILL_URI_SCHEME, path: TROUBLESHOOT_SKILL_PATH });
 		const response = await testService.sendRequest(model.sessionResource, 'investigate this issue', {
-			attachedContext: [{
-				id: 'troubleshoot-skill',
-				name: 'troubleshoot',
-				kind: 'generic',
-				value: skillUri,
-			}],
+			attachedContext: [
+				{
+					id: 'troubleshoot-skill',
+					name: 'troubleshoot',
+					kind: 'generic',
+					value: skillUri
+				}
+			]
 		});
 		ChatSendResult.assertSent(response);
 		await response.data.responseCompletePromise;
@@ -4395,29 +5381,37 @@ suite('ChatService', () => {
 		// At this point, only the last session should have a live model
 		await testService.waitForModelDisposals();
 		const debugInfo = testService.getChatModelReferenceDebugInfo();
-		assert.deepStrictEqual({
-			totalModels: debugInfo.totalModels,
-			totalReferences: debugInfo.totalReferences,
-			models: debugInfo.models.map(m => ({
-				resource: m.sessionResource.toString(),
-				refCount: m.referenceCount,
-				holders: m.holders,
-				pendingDisposal: m.pendingDisposal,
-				createdBy: m.createdBy,
-			})),
-		}, {
-			totalModels: 1,
-			totalReferences: 1,
-			models: [{
-				resource: sessions[2].resource.toString(),
-				refCount: 1,
-				holders: [{ holder: 'test#switch', count: 1 }],
-				pendingDisposal: false,
-				createdBy: 'test#switch',
-			}],
-		});
-		assert.strictEqual(debugInfo.models[0].sessionResource.toString(), sessions[2].resource.toString(),
-			'The live model should be the last session we switched to');
+		assert.deepStrictEqual(
+			{
+				totalModels: debugInfo.totalModels,
+				totalReferences: debugInfo.totalReferences,
+				models: debugInfo.models.map(m => ({
+					resource: m.sessionResource.toString(),
+					refCount: m.referenceCount,
+					holders: m.holders,
+					pendingDisposal: m.pendingDisposal,
+					createdBy: m.createdBy
+				}))
+			},
+			{
+				totalModels: 1,
+				totalReferences: 1,
+				models: [
+					{
+						resource: sessions[2].resource.toString(),
+						refCount: 1,
+						holders: [{ holder: 'test#switch', count: 1 }],
+						pendingDisposal: false,
+						createdBy: 'test#switch'
+					}
+				]
+			}
+		);
+		assert.strictEqual(
+			debugInfo.models[0].sessionResource.toString(),
+			sessions[2].resource.toString(),
+			'The live model should be the last session we switched to'
+		);
 
 		// Verify the first two sessions' models are gone
 		await testService.waitForModelDisposals();
@@ -4470,8 +5464,11 @@ suite('ChatService', () => {
 
 		// Session 0 should be disposed because its ref was disposed and
 		// previousRef is the same object (also disposed)
-		assert.strictEqual(testService.getSession(sessions[0].resource), undefined,
-			'Session 0 should be disposed -- the "previous ref" pattern did not keep it alive');
+		assert.strictEqual(
+			testService.getSession(sessions[0].resource),
+			undefined,
+			'Session 0 should be disposed -- the "previous ref" pattern did not keep it alive'
+		);
 
 		// Only session 1 should be alive
 		const debugInfo = testService.getChatModelReferenceDebugInfo();
@@ -4539,7 +5536,7 @@ suite('ChatService', () => {
 		if (typeof globalThis.gc === 'function') {
 			globalThis.gc();
 			// After GC, the weak reference should be cleared
-			assert.strictEqual(weakModel.deref(), undefined, 'Model should be GC\'d after all references released');
+			assert.strictEqual(weakModel.deref(), undefined, `Model should be GC'd after all references released`);
 		}
 	});
 
@@ -4606,13 +5603,24 @@ suite('ChatService', () => {
 			instantiationService.stub(IChatSessionsService, mockSessionsService);
 
 			testDisposables.add(chatAgentService.registerAgent(remoteScheme, { ...getAgentData(remoteScheme), isDefault: true }));
-			testDisposables.add(chatAgentService.registerAgentImplementation(remoteScheme, opts.agent ?? { async invoke() { return {}; } }));
+			testDisposables.add(
+				chatAgentService.registerAgentImplementation(
+					remoteScheme,
+					opts.agent ?? {
+						async invoke() {
+							return {};
+						}
+					}
+				)
+			);
 
 			let history = opts.history ?? [{ type: 'request', prompt: 'hello', participant: remoteScheme }];
 			const onDidChangeHistory = opts.onDidChangeHistory;
 			const provided: IChatSession = {
 				sessionResource: resource,
-				get history() { return history; },
+				get history() {
+					return history;
+				},
 				onWillDispose: Event.None,
 				progressObs: opts.progressObs,
 				isCompleteObs: opts.isCompleteObs,
@@ -4627,17 +5635,19 @@ suite('ChatService', () => {
 				olderHistoryCursor: opts.olderHistoryCursor,
 				ownsHistoryRequestIds: opts.ownsHistoryRequestIds,
 				// Like the agent host provider, update the history before announcing the change.
-				onDidChangeHistory: onDidChangeHistory && Event.map(onDidChangeHistory, next => history = next, testDisposables),
+				onDidChangeHistory: onDidChangeHistory && Event.map(onDidChangeHistory, next => (history = next), testDisposables),
 				preserveHistoryItemIdentity: opts.preserveHistoryItemIdentity,
 				transferredState: opts.transferredState,
-				dispose: () => opts.onDidDisposeSession?.(),
+				dispose: () => opts.onDidDisposeSession?.()
 			};
-			testDisposables.add(mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
-				provideChatSessionContent: () => {
-					resolutions++;
-					return Promise.resolve(provided);
-				},
-			}));
+			testDisposables.add(
+				mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
+					provideChatSessionContent: () => {
+						resolutions++;
+						return Promise.resolve(provided);
+					}
+				})
+			);
 
 			return { resource, provided, resolutionCount: () => resolutions };
 		}
@@ -4665,7 +5675,7 @@ suite('ChatService', () => {
 		function createHistory(count: number): IChatSessionHistoryItem[] {
 			return Array.from({ length: count }, (_, index): IChatSessionHistoryItem[] => [
 				{ type: 'request', id: `request-${index}`, prompt: `Prompt ${index}`, participant: remoteScheme },
-				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString(`Response ${index}`) }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString(`Response ${index}`) }], participant: remoteScheme }
 			]).flat();
 		}
 
@@ -4685,7 +5695,7 @@ suite('ChatService', () => {
 							void prompt.length;
 						}
 						return prompt;
-					},
+					}
 				});
 			}
 			return history;
@@ -4701,11 +5711,11 @@ suite('ChatService', () => {
 				runInNewTask: callback => {
 					count++;
 					return defaultRemoteChatHistoryScheduler.runInNewTask(callback);
-				},
+				}
 			});
 			return {
 				count: () => count,
-				reset: () => count = 0,
+				reset: () => (count = 0)
 			};
 		}
 
@@ -4713,7 +5723,11 @@ suite('ChatService', () => {
 		 * Creates a history replay scheduler whose clock only advances by `advance`, so
 		 * replay slices end at deterministic points. `onIdle` runs before each new task starts.
 		 */
-		function createManualHistoryReplayClock(onIdle?: () => void): { readonly scheduler: IRemoteChatHistoryScheduler; readonly advance: (ms: number) => void; readonly yields: () => number } {
+		function createManualHistoryReplayClock(onIdle?: () => void): {
+			readonly scheduler: IRemoteChatHistoryScheduler;
+			readonly advance: (ms: number) => void;
+			readonly yields: () => number;
+		} {
 			let now = 0;
 			let yields = 0;
 			return {
@@ -4725,10 +5739,10 @@ suite('ChatService', () => {
 							onIdle?.();
 							callback();
 						});
-					},
+					}
 				},
-				advance: ms => now += ms,
-				yields: () => yields,
+				advance: ms => (now += ms),
+				yields: () => yields
 			};
 		}
 
@@ -4760,7 +5774,7 @@ suite('ChatService', () => {
 					get: () => {
 						clock.advance(1);
 						return prompt;
-					},
+					}
 				});
 			}
 			return history;
@@ -4773,11 +5787,13 @@ suite('ChatService', () => {
 			let createdModels = 0;
 			const createdRequestCounts: number[] = [];
 			const createdRequestInProgress: boolean[] = [];
-			testDisposables.add(service.onDidCreateModel(model => {
-				createdModels++;
-				createdRequestCounts.push(model.getRequests().length);
-				createdRequestInProgress.push(model.requestInProgress.get());
-			}));
+			testDisposables.add(
+				service.onDidCreateModel(model => {
+					createdModels++;
+					createdRequestCounts.push(model.getRequests().length);
+					createdRequestInProgress.push(model.requestInProgress.get());
+				})
+			);
 			let settled = false;
 			const loading = service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None).then(ref => {
 				settled = true;
@@ -4785,31 +5801,37 @@ suite('ChatService', () => {
 			});
 			await timeout(0);
 
-			assert.deepStrictEqual({
-				createdModels,
-				publishedModel: service.getSession(resource),
-				settled,
-			}, {
-				createdModels: 0,
-				publishedModel: undefined,
-				settled: false,
-			});
+			assert.deepStrictEqual(
+				{
+					createdModels,
+					publishedModel: service.getSession(resource),
+					settled
+				},
+				{
+					createdModels: 0,
+					publishedModel: undefined,
+					settled: false
+				}
+			);
 
 			const ref = await loading;
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual({
-				createdModels,
-				createdRequestCounts,
-				createdRequestInProgress,
-				requests: ref.object.getRequests().map(request => [request.id, request.message.text, request.response?.response.toString()]),
-			}, {
-				createdModels: 1,
-				createdRequestCounts: [100],
-				createdRequestInProgress: [false],
-				requests: Array.from({ length: 100 }, (_, index) => [`request-${index}`, `Prompt ${index}`, `Response ${index}`]),
-			});
+			assert.deepStrictEqual(
+				{
+					createdModels,
+					createdRequestCounts,
+					createdRequestInProgress,
+					requests: ref.object.getRequests().map(request => [request.id, request.message.text, request.response?.response.toString()])
+				},
+				{
+					createdModels: 1,
+					createdRequestCounts: [100],
+					createdRequestInProgress: [false],
+					requests: Array.from({ length: 100 }, (_, index) => [`request-${index}`, `Prompt ${index}`, `Response ${index}`])
+				}
+			);
 		});
 
 		test('large history replay uses a bounded number of time-budgeted slices', async () => {
@@ -4822,13 +5844,16 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 
 			// Each request takes 1ms to restore and a slice lasts 25ms.
-			assert.deepStrictEqual({
-				requests: ref.object.getRequests().length,
-				yields: clock.yields(),
-			}, {
-				requests: 160,
-				yields: 7, // six slice yields and the new task before publishing
-			});
+			assert.deepStrictEqual(
+				{
+					requests: ref.object.getRequests().length,
+					yields: clock.yields()
+				},
+				{
+					requests: 160,
+					yields: 7 // six slice yields and the new task before publishing
+				}
+			);
 		});
 
 		test('replay progresses in fixed slices when the host never becomes idle', async () => {
@@ -4836,10 +5861,11 @@ suite('ChatService', () => {
 			const taskStarts: number[] = [];
 			const scheduler: IRemoteChatHistoryScheduler = {
 				now: clock.scheduler.now,
-				runInNewTask: callback => clock.scheduler.runInNewTask(() => {
-					taskStarts.push(clock.scheduler.now());
-					callback();
-				}),
+				runInNewTask: callback =>
+					clock.scheduler.runInNewTask(() => {
+						taskStarts.push(clock.scheduler.now());
+						callback();
+					})
 			};
 			const { resource } = setupRemoteProvider({ history: createTimedHistory(163, clock) });
 			const service = createChatService();
@@ -4849,15 +5875,18 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 
 			const sliceLengths = taskStarts.slice(1).map((start, index) => start - taskStarts[index]);
-			assert.deepStrictEqual({
-				requests: ref.object.getRequests().length,
-				tasks: taskStarts.length,
-				slicesWithinBudget: sliceLengths.every(length => length <= 26),
-			}, {
-				requests: 163,
-				tasks: 7,
-				slicesWithinBudget: true,
-			});
+			assert.deepStrictEqual(
+				{
+					requests: ref.object.getRequests().length,
+					tasks: taskStarts.length,
+					slicesWithinBudget: sliceLengths.every(length => length <= 26)
+				},
+				{
+					requests: 163,
+					tasks: 7,
+					slicesWithinBudget: true
+				}
+			);
 		});
 
 		test('small history replay publishes without waiting for a new task', async () => {
@@ -4902,15 +5931,21 @@ suite('ChatService', () => {
 			service.setRemoteHistoryScheduler(clock.scheduler);
 			let createdModels = 0;
 			testDisposables.add(service.onDidCreateModel(() => createdModels++));
-			await assert.rejects(service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, cts.token), error => error instanceof Error && error.name === 'Canceled');
+			await assert.rejects(
+				service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, cts.token),
+				error => error instanceof Error && error.name === 'Canceled'
+			);
 			await service.waitForModelDisposals();
 
-			assert.deepStrictEqual({
-				createdModels,
-				yields: clock.yields(),
-				model: service.getSession(resource),
-				references: service.getChatModelReferenceDebugInfo().totalReferences,
-			}, { createdModels: 0, yields: 0, model: undefined, references: 0 });
+			assert.deepStrictEqual(
+				{
+					createdModels,
+					yields: clock.yields(),
+					model: service.getSession(resource),
+					references: service.getChatModelReferenceDebugInfo().totalReferences
+				},
+				{ createdModels: 0, yields: 0, model: undefined, references: 0 }
+			);
 		});
 
 		test('history replay that needs a second slice yields a slice and a new task before publishing', async () => {
@@ -4926,7 +5961,7 @@ suite('ChatService', () => {
 		});
 
 		test('replay is not blocked by idle work that never runs', async () => {
-			testDisposables.add(installFakeRunWhenIdle(() => toDisposable(() => { })));
+			testDisposables.add(installFakeRunWhenIdle(() => toDisposable(() => {})));
 			const { resource } = setupRemoteProvider({ history: createSlowHistory(100) });
 			const service = createChatService();
 			const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -4946,21 +5981,34 @@ suite('ChatService', () => {
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual({
-				replayYielded: clock.yields() > 0,
-				requests: ref.object.getRequests().map(request => [request.id, request.response?.response.toString()]).slice(-2),
-				requestCount: ref.object.getRequests().length,
-			}, {
-				replayYielded: true,
-				requests: [['request-79', 'Response 79'], ['request-80', 'Response 80']],
-				requestCount: 81,
-			});
+			assert.deepStrictEqual(
+				{
+					replayYielded: clock.yields() > 0,
+					requests: ref.object
+						.getRequests()
+						.map(request => [request.id, request.response?.response.toString()])
+						.slice(-2),
+					requestCount: ref.object.getRequests().length
+				},
+				{
+					replayYielded: true,
+					requests: [
+						['request-79', 'Response 79'],
+						['request-80', 'Response 80']
+					],
+					requestCount: 81
+				}
+			);
 		});
 
 		test('a turn updated in the session history during replay is applied after the restored turns', async () => {
 			const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const updatedHistory = createHistory(80);
-			updatedHistory[updatedHistory.length - 1] = { type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Updated 79') }], participant: remoteScheme };
+			updatedHistory[updatedHistory.length - 1] = {
+				type: 'response',
+				parts: [{ kind: 'markdownContent', content: new MarkdownString('Updated 79') }],
+				participant: remoteScheme
+			};
 			const clock = createManualHistoryReplayClock(() => changes.fire(updatedHistory));
 			const { resource } = setupRemoteProvider({ history: createTimedHistory(80, clock), onDidChangeHistory: changes.event });
 			const service = createChatService();
@@ -4969,15 +6017,24 @@ suite('ChatService', () => {
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual({
-				replayYielded: clock.yields() > 0,
-				requests: ref.object.getRequests().map(request => [request.id, request.response?.response.toString()]).slice(-2),
-				requestCount: ref.object.getRequests().length,
-			}, {
-				replayYielded: true,
-				requests: [['request-78', 'Response 78'], ['request-79', 'Updated 79']],
-				requestCount: 80,
-			});
+			assert.deepStrictEqual(
+				{
+					replayYielded: clock.yields() > 0,
+					requests: ref.object
+						.getRequests()
+						.map(request => [request.id, request.response?.response.toString()])
+						.slice(-2),
+					requestCount: ref.object.getRequests().length
+				},
+				{
+					replayYielded: true,
+					requests: [
+						['request-78', 'Response 78'],
+						['request-79', 'Updated 79']
+					],
+					requestCount: 80
+				}
+			);
 		});
 
 		test('send waits for cooperative history replay to publish the restored model', async () => {
@@ -4992,28 +6049,34 @@ suite('ChatService', () => {
 			});
 			await timeout(0);
 
-			assert.deepStrictEqual({
-				model: service.getSession(resource),
-				sendSettled,
-			}, {
-				model: undefined,
-				sendSettled: false,
-			});
+			assert.deepStrictEqual(
+				{
+					model: service.getSession(resource),
+					sendSettled
+				},
+				{
+					model: undefined,
+					sendSettled: false
+				}
+			);
 
 			const ref = await loading;
 			assert.ok(ref);
 			testDisposables.add(ref);
 			const result = await sending;
 
-			assert.deepStrictEqual({
-				kind: result.kind,
-				lastRequest: ref.object.getRequests().at(-1)?.message.text,
-				requests: ref.object.getRequests().length,
-			}, {
-				kind: 'sent',
-				lastRequest: 'After restore',
-				requests: 101,
-			});
+			assert.deepStrictEqual(
+				{
+					kind: result.kind,
+					lastRequest: ref.object.getRequests().at(-1)?.message.text,
+					requests: ref.object.getRequests().length
+				},
+				{
+					kind: 'sent',
+					lastRequest: 'After restore',
+					requests: 101
+				}
+			);
 		});
 
 		test('cancelling a caller token after restore does not dispose its returned reference', async () => {
@@ -5046,13 +6109,16 @@ suite('ChatService', () => {
 			await assert.rejects(loading, error => error instanceof Error && error.name === 'Canceled');
 			await service.waitForModelDisposals();
 
-			assert.deepStrictEqual({
-				model: service.getSession(resource),
-				references: service.getChatModelReferenceDebugInfo().totalReferences,
-			}, {
-				model: undefined,
-				references: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					model: service.getSession(resource),
+					references: service.getChatModelReferenceDebugInfo().totalReferences
+				},
+				{
+					model: undefined,
+					references: 0
+				}
+			);
 		});
 
 		test('a concurrent caller keeps cooperative history replay alive when the first caller cancels', async () => {
@@ -5069,13 +6135,16 @@ suite('ChatService', () => {
 			assert.ok(secondRef);
 			testDisposables.add(secondRef);
 
-			assert.deepStrictEqual({
-				requests: secondRef.object.getRequests().length,
-				resolutions: resolutionCount(),
-			}, {
-				requests: 100,
-				resolutions: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					requests: secondRef.object.getRequests().length,
+					resolutions: resolutionCount()
+				},
+				{
+					requests: 100,
+					resolutions: 1
+				}
+			);
 		});
 
 		test('acquiring a session right after cancelling its only caller joins the running load', async () => {
@@ -5091,15 +6160,18 @@ suite('ChatService', () => {
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual({
-				published: service.getSession(resource) === ref.object,
-				requests: ref.object.getRequests().length,
-				resolutions: resolutionCount(),
-			}, {
-				published: true,
-				requests: 100,
-				resolutions: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					published: service.getSession(resource) === ref.object,
+					requests: ref.object.getRequests().length,
+					resolutions: resolutionCount()
+				},
+				{
+					published: true,
+					requests: 100,
+					resolutions: 1
+				}
+			);
 		});
 
 		test('acquiring a session again after every caller cancelled its load starts a new load', async () => {
@@ -5114,15 +6186,18 @@ suite('ChatService', () => {
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual({
-				published: service.getSession(resource) === ref.object,
-				requests: ref.object.getRequests().length,
-				resolutions: resolutionCount(),
-			}, {
-				published: true,
-				requests: 100,
-				resolutions: 2,
-			});
+			assert.deepStrictEqual(
+				{
+					published: service.getSession(resource) === ref.object,
+					requests: ref.object.getRequests().length,
+					resolutions: resolutionCount()
+				},
+				{
+					published: true,
+					requests: 100,
+					resolutions: 2
+				}
+			);
 		});
 
 		test('an error during cooperative history replay disposes all partial model references', async () => {
@@ -5134,13 +6209,16 @@ suite('ChatService', () => {
 			await assert.rejects(service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None), /replay failed/);
 			await service.waitForModelDisposals();
 
-			assert.deepStrictEqual({
-				model: service.getSession(resource),
-				references: service.getChatModelReferenceDebugInfo().totalReferences,
-			}, {
-				model: undefined,
-				references: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					model: service.getSession(resource),
+					references: service.getChatModelReferenceDebugInfo().totalReferences
+				},
+				{
+					model: undefined,
+					references: 0
+				}
+			);
 		});
 
 		test('history changes emitted during cooperative replay are applied after the initial history', async () => {
@@ -5163,13 +6241,19 @@ suite('ChatService', () => {
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual({
-				didEmitChange,
-				lastRequest: ref.object.getRequests().map(request => [request.id, request.response?.response.toString()]).at(-1),
-			}, {
-				didEmitChange: true,
-				lastRequest: ['request-100', 'Response 100'],
-			});
+			assert.deepStrictEqual(
+				{
+					didEmitChange,
+					lastRequest: ref.object
+						.getRequests()
+						.map(request => [request.id, request.response?.response.toString()])
+						.at(-1)
+				},
+				{
+					didEmitChange: true,
+					lastRequest: ['request-100', 'Response 100']
+				}
+			);
 		});
 
 		test('server requests emitted during cooperative replay are applied before current progress', async () => {
@@ -5180,7 +6264,7 @@ suite('ChatService', () => {
 			for (let index = 0; index < 100; index++) {
 				history.push(
 					{ type: 'request', id: `request-${index}`, prompt: `Prompt ${index}`, participant: remoteScheme },
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString(`Response ${index}`) }], participant: remoteScheme },
+					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString(`Response ${index}`) }], participant: remoteScheme }
 				);
 			}
 			const { resource } = setupRemoteProvider({
@@ -5188,7 +6272,7 @@ suite('ChatService', () => {
 				progressObs: progress,
 				isCompleteObs: isComplete,
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: starts.event,
+				onDidStartServerRequest: starts.event
 			});
 			const service = createChatService();
 			const loading = service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -5200,7 +6284,13 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 			isComplete.set(true, undefined);
 
-			assert.deepStrictEqual(ref.object.getRequests().map(request => [request.id, request.message.text, request.response?.response.toString()]).at(-1), ['server-request', 'Server request', 'Server response']);
+			assert.deepStrictEqual(
+				ref.object
+					.getRequests()
+					.map(request => [request.id, request.message.text, request.response?.response.toString()])
+					.at(-1),
+				['server-request', 'Server request', 'Server response']
+			);
 		});
 
 		test('an in-progress final confirmation remains visible and needs input after restore', async () => {
@@ -5212,12 +6302,12 @@ suite('ChatService', () => {
 					{
 						type: 'response',
 						parts: [{ kind: 'confirmation', title: 'Confirm', message: 'Proceed?', data: undefined }],
-						participant: remoteScheme,
-					},
+						participant: remoteScheme
+					}
 				],
 				progressObs: progress,
 				isCompleteObs: isComplete,
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 			const service = createChatService();
 			instantiationService.stub(IChatService, service);
@@ -5226,17 +6316,20 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 			const response = ref.object.getRequests()[0].response;
 
-			assert.deepStrictEqual({
-				active: ref.object.hasActiveRequest.get(),
-				needsInput: ref.object.requestNeedsInput.get()?.detail,
-				parts: response?.response.value.map(part => part.kind),
-				state: response?.state,
-			}, {
-				active: true,
-				needsInput: 'Confirm',
-				parts: ['confirmation'],
-				state: ResponseModelState.NeedsInput,
-			});
+			assert.deepStrictEqual(
+				{
+					active: ref.object.hasActiveRequest.get(),
+					needsInput: ref.object.requestNeedsInput.get()?.detail,
+					parts: response?.response.value.map(part => part.kind),
+					state: response?.state
+				},
+				{
+					active: true,
+					needsInput: 'Confirm',
+					parts: ['confirmation'],
+					state: ResponseModelState.NeedsInput
+				}
+			);
 
 			isComplete.set(true, undefined);
 		});
@@ -5245,52 +6338,63 @@ suite('ChatService', () => {
 			const editingState = observableValue('editingState', ChatEditingSessionState.Initial);
 			const editingDisposables = testDisposables.add(new DisposableStore());
 			let restoringModel: ChatModel | undefined;
-			instantiationService.stub(IChatEditingService, new class extends mock<IChatEditingService>() {
-				override startOrContinueGlobalEditingSession(chatModel: ChatModel): IChatEditingSession {
-					restoringModel = chatModel;
-					let addedChanges = false;
-					editingDisposables.add(autorun(reader => {
-						if (!addedChanges && editingState.read(reader) !== ChatEditingSessionState.Initial) {
-							const request = chatModel.lastRequest;
-							if (request) {
-								addedChanges = true;
-								chatModel.acceptResponseProgress(request, { kind: 'markdownContent', content: new MarkdownString('Changes ready') });
-							}
-						}
-					}));
-					return {
-						state: editingState,
-						requestDisablement: observableValue('requestDisablement', []),
-						entries: observableValue('entries', []),
-						dispose: () => editingDisposables.dispose(),
-					} as unknown as IChatEditingSession;
-				}
-			});
+			instantiationService.stub(
+				IChatEditingService,
+				new (class extends mock<IChatEditingService>() {
+					override startOrContinueGlobalEditingSession(chatModel: ChatModel): IChatEditingSession {
+						restoringModel = chatModel;
+						let addedChanges = false;
+						editingDisposables.add(
+							autorun(reader => {
+								if (!addedChanges && editingState.read(reader) !== ChatEditingSessionState.Initial) {
+									const request = chatModel.lastRequest;
+									if (request) {
+										addedChanges = true;
+										chatModel.acceptResponseProgress(request, { kind: 'markdownContent', content: new MarkdownString('Changes ready') });
+									}
+								}
+							})
+						);
+						return {
+							state: editingState,
+							requestDisablement: observableValue('requestDisablement', []),
+							entries: observableValue('entries', []),
+							dispose: () => editingDisposables.dispose()
+						} as unknown as IChatEditingSession;
+					}
+				})()
+			);
 			const { resource } = setupRemoteProvider({ history: createHistory(1) });
 			const service = createChatService();
 			const loading = service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
 			await timeout(0);
 
 			assert.ok(restoringModel);
-			assert.deepStrictEqual({
-				complete: restoringModel.getRequests()[0].response?.isComplete,
-				published: service.getSession(resource),
-			}, {
-				complete: false,
-				published: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					complete: restoringModel.getRequests()[0].response?.isComplete,
+					published: service.getSession(resource)
+				},
+				{
+					complete: false,
+					published: undefined
+				}
+			);
 
 			editingState.set(ChatEditingSessionState.Idle, undefined);
 			const ref = await loading;
 			assert.ok(ref);
 			testDisposables.add(ref);
-			assert.deepStrictEqual({
-				complete: ref.object.getRequests()[0].response?.isComplete,
-				response: ref.object.getRequests()[0].response?.response.toString(),
-			}, {
-				complete: true,
-				response: 'Response 0Changes ready',
-			});
+			assert.deepStrictEqual(
+				{
+					complete: ref.object.getRequests()[0].response?.isComplete,
+					response: ref.object.getRequests()[0].response?.response.toString()
+				},
+				{
+					complete: true,
+					response: 'Response 0Changes ready'
+				}
+			);
 		});
 
 		test('anonymous live final turn keeps its local id across a history refresh', async () => {
@@ -5299,14 +6403,14 @@ suite('ChatService', () => {
 			const isComplete = observableValue('isComplete', false);
 			const initialHistory: IChatSessionHistoryItem[] = [
 				{ type: 'request', prompt: 'Prompt', participant: remoteScheme },
-				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Initial') }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Initial') }], participant: remoteScheme }
 			];
 			const { resource } = setupRemoteProvider({
 				history: initialHistory,
 				onDidChangeHistory: changes.event,
 				progressObs: progress,
 				isCompleteObs: isComplete,
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 			const service = createChatService();
 			instantiationService.stub(IChatService, service);
@@ -5317,12 +6421,15 @@ suite('ChatService', () => {
 
 			changes.fire([
 				initialHistory[0],
-				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Refreshed') }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Refreshed') }], participant: remoteScheme }
 			]);
 			isComplete.set(true, undefined);
 			await waitForResponse(ref.object, requestId, 'Refreshed');
 
-			assert.deepStrictEqual(ref.object.getRequests().map(request => [request.id, request.response?.response.toString()]), [[requestId, 'Refreshed']]);
+			assert.deepStrictEqual(
+				ref.object.getRequests().map(request => [request.id, request.response?.response.toString()]),
+				[[requestId, 'Refreshed']]
+			);
 		});
 
 		test('does not infer timing for live reasoning or reasoning replayed from history', async () => {
@@ -5331,12 +6438,19 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ type: 'request', prompt: 'Earlier', participant: remoteScheme },
-					{ type: 'response', parts: [{ kind: 'thinking', id: 'restored', value: 'Restored reasoning' }, { kind: 'markdownContent', content: new MarkdownString('Earlier answer') }], participant: remoteScheme },
-					{ type: 'request', prompt: 'Now', participant: remoteScheme },
+					{
+						type: 'response',
+						parts: [
+							{ kind: 'thinking', id: 'restored', value: 'Restored reasoning' },
+							{ kind: 'markdownContent', content: new MarkdownString('Earlier answer') }
+						],
+						participant: remoteScheme
+					},
+					{ type: 'request', prompt: 'Now', participant: remoteScheme }
 				],
 				progressObs: progress,
 				isCompleteObs: isComplete,
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 			const service = createChatService();
 			instantiationService.stub(IChatService, service);
@@ -5349,22 +6463,38 @@ suite('ChatService', () => {
 			try {
 				progress.set([{ kind: 'thinking', id: 'live', value: 'Live reasoning' }], undefined);
 				clock.tick(1500);
-				progress.set([{ kind: 'thinking', id: 'live', value: 'Live reasoning' }, { kind: 'markdownContent', content: new MarkdownString('Answer') }], undefined);
+				progress.set(
+					[
+						{ kind: 'thinking', id: 'live', value: 'Live reasoning' },
+						{ kind: 'markdownContent', content: new MarkdownString('Answer') }
+					],
+					undefined
+				);
 			} finally {
 				clock.restore();
 			}
 			isComplete.set(true, undefined);
 
-			assert.deepStrictEqual(ref.object.getRequests().map(request => request.response?.response.value.flatMap(part => part.kind === 'thinking'
-				? [{ id: part.id, startedAt: part.reasoningStartedAt, durationMs: part.reasoningDurationMs }]
-				: [])), [
-				[{ id: 'restored', startedAt: undefined, durationMs: undefined }],
-				[{ id: 'live', startedAt: undefined, durationMs: undefined }],
-			]);
+			assert.deepStrictEqual(
+				ref.object
+					.getRequests()
+					.map(request =>
+						request.response?.response.value.flatMap(part =>
+							part.kind === 'thinking' ? [{ id: part.id, startedAt: part.reasoningStartedAt, durationMs: part.reasoningDurationMs }] : []
+						)
+					),
+				[[{ id: 'restored', startedAt: undefined, durationMs: undefined }], [{ id: 'live', startedAt: undefined, durationMs: undefined }]]
+			);
 		});
 
 		test('does not time work already underway when it reconnects to a running turn', async () => {
-			const runningTool = new ChatToolInvocation({ invocationMessage: 'Reading a.ts' }, { id: 'read_file', displayName: 'Read file', modelDescription: 'Read file', source: ToolDataSource.Internal }, 'running', undefined, {});
+			const runningTool = new ChatToolInvocation(
+				{ invocationMessage: 'Reading a.ts' },
+				{ id: 'read_file', displayName: 'Read file', modelDescription: 'Read file', source: ToolDataSource.Internal },
+				'running',
+				undefined,
+				{}
+			);
 			const snapshot: IChatProgress[] = [{ kind: 'thinking', id: 'underway', value: 'Reasoning before the reconnect' }, runningTool];
 			const progress = observableValue<IChatProgress[]>('progress', snapshot);
 			const isComplete = observableValue('isComplete', false);
@@ -5372,7 +6502,7 @@ suite('ChatService', () => {
 				history: [{ type: 'request', prompt: 'Now', participant: remoteScheme }],
 				progressObs: progress,
 				isCompleteObs: isComplete,
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 			const service = createChatService();
 			instantiationService.stub(IChatService, service);
@@ -5383,7 +6513,14 @@ suite('ChatService', () => {
 
 			const clock = useFakeTimers({ now: 5000, toFake: ['Date'] });
 			try {
-				progress.set([...snapshot, { kind: 'markdownContent', content: new MarkdownString('Between') }, { kind: 'thinking', id: 'live', value: 'Live reasoning' }], undefined);
+				progress.set(
+					[
+						...snapshot,
+						{ kind: 'markdownContent', content: new MarkdownString('Between') },
+						{ kind: 'thinking', id: 'live', value: 'Live reasoning' }
+					],
+					undefined
+				);
 				clock.tick(1500);
 				progress.set([...progress.get(), { kind: 'markdownContent', content: new MarkdownString('Answer') }], undefined);
 			} finally {
@@ -5391,18 +6528,23 @@ suite('ChatService', () => {
 			}
 			isComplete.set(true, undefined);
 
-			assert.deepStrictEqual({
-				reasoning: ref.object.getRequests()[0].response?.response.value.flatMap(part => part.kind === 'thinking'
-					? [{ id: part.id, startedAt: part.reasoningStartedAt, durationMs: part.reasoningDurationMs }]
-					: []),
-				runningToolStartedAt: runningTool.startedAt,
-			}, {
-				reasoning: [
-					{ id: 'underway', startedAt: undefined, durationMs: undefined },
-					{ id: 'live', startedAt: undefined, durationMs: undefined },
-				],
-				runningToolStartedAt: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					reasoning: ref.object
+						.getRequests()[0]
+						.response?.response.value.flatMap(part =>
+							part.kind === 'thinking' ? [{ id: part.id, startedAt: part.reasoningStartedAt, durationMs: part.reasoningDurationMs }] : []
+						),
+					runningToolStartedAt: runningTool.startedAt
+				},
+				{
+					reasoning: [
+						{ id: 'underway', startedAt: undefined, durationMs: undefined },
+						{ id: 'live', startedAt: undefined, durationMs: undefined }
+					],
+					runningToolStartedAt: undefined
+				}
+			);
 		});
 
 		test('send waits for a sliced live history refresh while preserving the model', async () => {
@@ -5410,9 +6552,9 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ type: 'request', id: 'request-0', prompt: 'Prompt 0', participant: remoteScheme },
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Response 0') }], participant: remoteScheme },
+					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Response 0') }], participant: remoteScheme }
 				],
-				onDidChangeHistory: changes.event,
+				onDidChangeHistory: changes.event
 			});
 			const service = createChatService();
 			instantiationService.stub(IChatService, service);
@@ -5433,19 +6575,25 @@ suite('ChatService', () => {
 			const sendSettledAfterFirstSlice = sendSettled;
 			const sendResult = await sending;
 
-			assert.deepStrictEqual({
-				refreshWasPartial: requestsAfterFirstSlice > 1 && requestsAfterFirstSlice < 160,
-				sendSettledAfterFirstSlice,
-				sendKind: sendResult.kind,
-				requests: ref.object.getRequests().map(request => request.message.text).slice(-2),
-				sameModel: service.getSession(resource) === ref.object,
-			}, {
-				refreshWasPartial: true,
-				sendSettledAfterFirstSlice: false,
-				sendKind: 'sent',
-				requests: ['Prompt 159', 'After refresh'],
-				sameModel: true,
-			});
+			assert.deepStrictEqual(
+				{
+					refreshWasPartial: requestsAfterFirstSlice > 1 && requestsAfterFirstSlice < 160,
+					sendSettledAfterFirstSlice,
+					sendKind: sendResult.kind,
+					requests: ref.object
+						.getRequests()
+						.map(request => request.message.text)
+						.slice(-2),
+					sameModel: service.getSession(resource) === ref.object
+				},
+				{
+					refreshWasPartial: true,
+					sendSettledAfterFirstSlice: false,
+					sendKind: 'sent',
+					requests: ['Prompt 159', 'After refresh'],
+					sameModel: true
+				}
+			);
 		});
 
 		test('one-turn refresh of a large history does not yield for scans or unchanged turns', async () => {
@@ -5462,24 +6610,27 @@ suite('ChatService', () => {
 			changes.fire([
 				...history,
 				{ type: 'request', id: 'request-1000', prompt: 'Prompt 1000', participant: remoteScheme },
-				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Response 1000') }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Response 1000') }], participant: remoteScheme }
 			]);
 			await waitForResponse(ref.object, 'request-1000', 'Response 1000');
 
-			assert.deepStrictEqual({
-				requests: ref.object.getRequests().length,
-				yields: yields.count(),
-			}, {
-				requests: 1001,
-				yields: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					requests: ref.object.getRequests().length,
+					yields: yields.count()
+				},
+				{
+					requests: 1001,
+					yields: 0
+				}
+			);
 		});
 
 		test('disposing a model cancels an in-progress sliced history refresh', async () => {
 			const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const { resource } = setupRemoteProvider({
 				history: createHistory(1),
-				onDidChangeHistory: changes.event,
+				onDidChangeHistory: changes.event
 			});
 			const service = createChatService();
 			const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -5490,18 +6641,21 @@ suite('ChatService', () => {
 			await service.waitForModelDisposals();
 			await timeout(20);
 
-			assert.deepStrictEqual({
-				model: service.getSession(resource),
-				references: service.getChatModelReferenceDebugInfo().totalReferences,
-			}, {
-				model: undefined,
-				references: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					model: service.getSession(resource),
+					references: service.getChatModelReferenceDebugInfo().totalReferences
+				},
+				{
+					model: undefined,
+					references: 0
+				}
+			);
 		});
 
 		test('disposing the service cancels an unpublished cooperative history replay', async () => {
 			let sessionDisposed = false;
-			const { resource } = setupRemoteProvider({ history: createSlowHistory(100), onDidDisposeSession: () => sessionDisposed = true });
+			const { resource } = setupRemoteProvider({ history: createSlowHistory(100), onDidDisposeSession: () => (sessionDisposed = true) });
 			const service = createChatService();
 			let createdModels = 0;
 			testDisposables.add(service.onDidCreateModel(() => createdModels++));
@@ -5519,7 +6673,7 @@ suite('ChatService', () => {
 				{ type: 'request', id: 'first', prompt: 'First', participant: remoteScheme },
 				{ type: 'response', parts: [], participant: remoteScheme },
 				{ type: 'request', id: 'last', prompt: 'Last', participant: remoteScheme },
-				{ type: 'response', parts: [], participant: remoteScheme },
+				{ type: 'response', parts: [], participant: remoteScheme }
 			];
 			const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 			const service = createChatService();
@@ -5542,17 +6696,20 @@ suite('ChatService', () => {
 				...first.slice(0, 2),
 				...createTimedHistory(50, clock),
 				first[2],
-				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('New response') }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('New response') }], participant: remoteScheme }
 			]);
 			await waitForResponse(ref.object, 'last', 'New response');
 
-			assert.deepStrictEqual({
-				removedDuringRefresh,
-				requests: ref.object.getRequests().map(request => request.message.text),
-			}, {
-				removedDuringRefresh: true,
-				requests: ['First', ...Array.from({ length: 50 }, (_, index) => `Prompt ${index}`), 'Last'],
-			});
+			assert.deepStrictEqual(
+				{
+					removedDuringRefresh,
+					requests: ref.object.getRequests().map(request => request.message.text)
+				},
+				{
+					removedDuringRefresh: true,
+					requests: ['First', ...Array.from({ length: 50 }, (_, index) => `Prompt ${index}`), 'Last']
+				}
+			);
 		});
 
 		test('server requests wait for a sliced live history refresh before consuming progress', async () => {
@@ -5563,13 +6720,13 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ type: 'request', id: 'request-0', prompt: 'Prompt 0', participant: remoteScheme },
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Response 0') }], participant: remoteScheme },
+					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Response 0') }], participant: remoteScheme }
 				],
 				onDidChangeHistory: changes.event,
 				onDidStartServerRequest: starts.event,
 				progressObs: progress,
 				isCompleteObs: isComplete,
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 			const service = createChatService();
 			const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -5580,7 +6737,7 @@ suite('ChatService', () => {
 			for (let index = 0; index < 100; index++) {
 				history.push(
 					{ type: 'request', id: `request-${index}`, prompt: `Prompt ${index}`, participant: remoteScheme },
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString(`Response ${index}`) }], participant: remoteScheme },
+					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString(`Response ${index}`) }], participant: remoteScheme }
 				);
 			}
 			changes.fire(history);
@@ -5590,16 +6747,22 @@ suite('ChatService', () => {
 			isComplete.set(true, undefined);
 			await waitForResponse(ref.object, 'request-99', 'Response 99');
 
-			assert.deepStrictEqual({
-				active: ref.object.hasActiveRequest.get(),
-				requests: ref.object.getRequests().slice(-2).map(request => [request.id, request.response?.response.toString()]),
-			}, {
-				active: false,
-				requests: [
-					['request-99', 'Response 99'],
-					['server-request', 'Server response'],
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					active: ref.object.hasActiveRequest.get(),
+					requests: ref.object
+						.getRequests()
+						.slice(-2)
+						.map(request => [request.id, request.response?.response.toString()])
+				},
+				{
+					active: false,
+					requests: [
+						['request-99', 'Response 99'],
+						['server-request', 'Server response']
+					]
+				}
+			);
 		});
 
 		test('an in-progress streamed session keeps its model until the provided session completes', async () => {
@@ -5611,7 +6774,7 @@ suite('ChatService', () => {
 			const { resource, resolutionCount } = setupRemoteProvider({
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				isCompleteObs,
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 			const service = createChatService();
 			// The model's in-progress keep-alive acquires through IChatService.
@@ -5633,15 +6796,18 @@ suite('ChatService', () => {
 			assert.ok(reopenedAfterCompletion);
 			testDisposables.add(reopenedAfterCompletion);
 
-			assert.deepStrictEqual({
-				reusedWhileInProgress,
-				reusedAfterCompletion: reopenedAfterCompletion.object === firstModel,
-				resolutions: resolutionCount(),
-			}, {
-				reusedWhileInProgress: true,
-				reusedAfterCompletion: false,
-				resolutions: 2,
-			});
+			assert.deepStrictEqual(
+				{
+					reusedWhileInProgress,
+					reusedAfterCompletion: reopenedAfterCompletion.object === firstModel,
+					resolutions: resolutionCount()
+				},
+				{
+					reusedWhileInProgress: true,
+					reusedAfterCompletion: false,
+					resolutions: 2
+				}
+			);
 		});
 
 		test('reopening a kept-alive model after its provided session is disposed loads a live session', async () => {
@@ -5651,30 +6817,38 @@ suite('ChatService', () => {
 			const mockSessionsService = new MockChatSessionsService();
 			instantiationService.stub(IChatSessionsService, mockSessionsService);
 			testDisposables.add(chatAgentService.registerAgent(remoteScheme, { ...getAgentData(remoteScheme), isDefault: true }));
-			testDisposables.add(chatAgentService.registerAgentImplementation(remoteScheme, { async invoke() { return {}; } }));
+			testDisposables.add(
+				chatAgentService.registerAgentImplementation(remoteScheme, {
+					async invoke() {
+						return {};
+					}
+				})
+			);
 			const providedSessions: IChatSession[] = [];
-			testDisposables.add(mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
-				provideChatSessionContent: async () => {
-					const disposed = observableValue('disposed', false);
-					const onWillDispose = testDisposables.add(new Emitter<void>());
-					const provided: IChatSession = {
-						sessionResource: resource,
-						history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }],
-						onWillDispose: onWillDispose.event,
-						isReadOnly: disposed,
-						// The turn never completes, so the model keeps itself alive.
-						progressObs: observableValue<IChatProgress[]>('progress', []),
-						isCompleteObs: observableValue('isComplete', false),
-						interruptActiveResponseCallback: async () => true,
-						dispose: () => {
-							disposed.set(true, undefined);
-							onWillDispose.fire();
-						},
-					};
-					providedSessions.push(provided);
-					return provided;
-				},
-			}));
+			testDisposables.add(
+				mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
+					provideChatSessionContent: async () => {
+						const disposed = observableValue('disposed', false);
+						const onWillDispose = testDisposables.add(new Emitter<void>());
+						const provided: IChatSession = {
+							sessionResource: resource,
+							history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }],
+							onWillDispose: onWillDispose.event,
+							isReadOnly: disposed,
+							// The turn never completes, so the model keeps itself alive.
+							progressObs: observableValue<IChatProgress[]>('progress', []),
+							isCompleteObs: observableValue('isComplete', false),
+							interruptActiveResponseCallback: async () => true,
+							dispose: () => {
+								disposed.set(true, undefined);
+								onWillDispose.fire();
+							}
+						};
+						providedSessions.push(provided);
+						return provided;
+					}
+				})
+			);
 			const service = createChatService();
 			// The model's in-progress keep-alive acquires through IChatService.
 			instantiationService.stub(IChatService, service);
@@ -5690,15 +6864,18 @@ suite('ChatService', () => {
 			assert.ok(reopened);
 			testDisposables.add(reopened);
 
-			assert.deepStrictEqual({
-				reusedDisposedSessionModel: reopened.object === firstModel,
-				isReadOnly: reopened.object.isReadOnly.get(),
-				resolutions: providedSessions.length,
-			}, {
-				reusedDisposedSessionModel: false,
-				isReadOnly: false,
-				resolutions: 2,
-			});
+			assert.deepStrictEqual(
+				{
+					reusedDisposedSessionModel: reopened.object === firstModel,
+					isReadOnly: reopened.object.isReadOnly.get(),
+					resolutions: providedSessions.length
+				},
+				{
+					reusedDisposedSessionModel: false,
+					isReadOnly: false,
+					resolutions: 2
+				}
+			);
 		});
 
 		test('a session disposed mid-turn does not block sends after its idle session is reopened', async () => {
@@ -5706,31 +6883,42 @@ suite('ChatService', () => {
 			const mockSessionsService = new MockChatSessionsService();
 			instantiationService.stub(IChatSessionsService, mockSessionsService);
 			testDisposables.add(chatAgentService.registerAgent(remoteScheme, { ...getAgentData(remoteScheme), isDefault: true }));
-			testDisposables.add(chatAgentService.registerAgentImplementation(remoteScheme, { async invoke() { return {}; } }));
+			testDisposables.add(
+				chatAgentService.registerAgentImplementation(remoteScheme, {
+					async invoke() {
+						return {};
+					}
+				})
+			);
 			const providedSessions: IChatSession[] = [];
-			testDisposables.add(mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
-				provideChatSessionContent: async () => {
-					// The first session is disposed with its turn still running. The reopened one
-					// is idle and streams nothing, so it has no turn of its own to complete.
-					const onWillDispose = testDisposables.add(new Emitter<void>());
-					const provided: IChatSession = providedSessions.length === 0 ? {
-						sessionResource: resource,
-						history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }],
-						onWillDispose: onWillDispose.event,
-						progressObs: observableValue<IChatProgress[]>('progress', []),
-						isCompleteObs: observableValue('isComplete', false),
-						interruptActiveResponseCallback: async () => true,
-						dispose: () => onWillDispose.fire(),
-					} : {
-						sessionResource: resource,
-						history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }],
-						onWillDispose: onWillDispose.event,
-						dispose: () => onWillDispose.fire(),
-					};
-					providedSessions.push(provided);
-					return provided;
-				},
-			}));
+			testDisposables.add(
+				mockSessionsService.registerChatSessionContentProvider(remoteScheme, {
+					provideChatSessionContent: async () => {
+						// The first session is disposed with its turn still running. The reopened one
+						// is idle and streams nothing, so it has no turn of its own to complete.
+						const onWillDispose = testDisposables.add(new Emitter<void>());
+						const provided: IChatSession =
+							providedSessions.length === 0
+								? {
+										sessionResource: resource,
+										history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }],
+										onWillDispose: onWillDispose.event,
+										progressObs: observableValue<IChatProgress[]>('progress', []),
+										isCompleteObs: observableValue('isComplete', false),
+										interruptActiveResponseCallback: async () => true,
+										dispose: () => onWillDispose.fire()
+									}
+								: {
+										sessionResource: resource,
+										history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }],
+										onWillDispose: onWillDispose.event,
+										dispose: () => onWillDispose.fire()
+									};
+						providedSessions.push(provided);
+						return provided;
+					}
+				})
+			);
 			const service = createChatService();
 			// The model's in-progress keep-alive acquires through IChatService.
 			instantiationService.stub(IChatService, service);
@@ -5755,7 +6943,7 @@ suite('ChatService', () => {
 			let refreshes = 0;
 			const first: IChatSessionHistoryItem[] = [
 				{ type: 'request', id: 'one', prompt: 'First message', participant: remoteScheme },
-				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('First response') }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('First response') }], participant: remoteScheme }
 			];
 			const { resource, resolutionCount } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event, historyStatus });
 			const service = createChatServiceWithFrozenHistoryClock();
@@ -5766,32 +6954,59 @@ suite('ChatService', () => {
 			const input = ref.object.inputModel;
 			const initialStatus = ref.object.historyStatus?.get();
 			ref.object.inputModel.setState({ inputText: 'Unsent local draft' });
-			historyStatus.set({
-				kind: 'history', message: 'Recent messages may be missing.',
-				action: { label: 'Refresh', run: async () => { refreshes++; } },
-			}, undefined);
+			historyStatus.set(
+				{
+					kind: 'history',
+					message: 'Recent messages may be missing.',
+					action: {
+						label: 'Refresh',
+						run: async () => {
+							refreshes++;
+						}
+					}
+				},
+				undefined
+			);
 			await ref.object.historyStatus!.get()!.action!.run();
-			changes.fire([...first,
-			{ type: 'request', id: 'two', prompt: 'Sent in ChatGPT', participant: remoteScheme },
-			{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Partial') }], participant: remoteScheme },
+			changes.fire([
+				...first,
+				{ type: 'request', id: 'two', prompt: 'Sent in ChatGPT', participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Partial') }], participant: remoteScheme }
 			]);
-			changes.fire([...first,
-			{ type: 'request', id: 'two', prompt: 'Sent in ChatGPT', participant: remoteScheme },
-			{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Complete external response') }], participant: remoteScheme },
+			changes.fire([
+				...first,
+				{ type: 'request', id: 'two', prompt: 'Sent in ChatGPT', participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Complete external response') }], participant: remoteScheme }
 			]);
 			historyStatus.set(undefined, undefined);
 			const reopened = testDisposables.add((await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None))!);
-			assert.deepStrictEqual({
-				initialStatus, refreshes, status: ref.object.historyStatus?.get(), sameModel: reopened.object === ref.object,
-				sameInput: input === reopened.object.inputModel, resolutions: resolutionCount(),
-				requests: ref.object.getRequests().map(request => [request.id, request.message.text, request.response?.response.toString()]),
-				unchangedRequest: ref.object.getRequests()[0] === firstRequest,
-				draft: ref.object.inputModel.state.get()?.inputText,
-			}, {
-				initialStatus: undefined, refreshes: 1, status: undefined, sameModel: true, sameInput: true, resolutions: 1,
-				requests: [['one', 'First message', 'First response'], ['two', 'Sent in ChatGPT', 'Complete external response']],
-				unchangedRequest: true, draft: 'Unsent local draft',
-			});
+			assert.deepStrictEqual(
+				{
+					initialStatus,
+					refreshes,
+					status: ref.object.historyStatus?.get(),
+					sameModel: reopened.object === ref.object,
+					sameInput: input === reopened.object.inputModel,
+					resolutions: resolutionCount(),
+					requests: ref.object.getRequests().map(request => [request.id, request.message.text, request.response?.response.toString()]),
+					unchangedRequest: ref.object.getRequests()[0] === firstRequest,
+					draft: ref.object.inputModel.state.get()?.inputText
+				},
+				{
+					initialStatus: undefined,
+					refreshes: 1,
+					status: undefined,
+					sameModel: true,
+					sameInput: true,
+					resolutions: 1,
+					requests: [
+						['one', 'First message', 'First response'],
+						['two', 'Sent in ChatGPT', 'Complete external response']
+					],
+					unchangedRequest: true,
+					draft: 'Unsent local draft'
+				}
+			);
 		});
 
 		for (const preserveHistoryItemIdentity of [true, false]) {
@@ -5800,11 +7015,13 @@ suite('ChatService', () => {
 				const first: IChatSessionHistoryItem[] = [
 					{ type: 'request', id: 'one', prompt: 'Hello', participant: remoteScheme, modelId: 'raw-model' },
 					{
-						type: 'response', participant: remoteScheme, parts: [
+						type: 'response',
+						participant: remoteScheme,
+						parts: [
 							{ kind: 'usage', promptTokens: 100, completionTokens: 20 },
-							{ kind: 'markdownContent', content: new MarkdownString('Response') },
+							{ kind: 'markdownContent', content: new MarkdownString('Response') }
 						]
-					},
+					}
 				];
 				const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event, preserveHistoryItemIdentity });
 				const service = createChatServiceWithFrozenHistoryClock();
@@ -5826,13 +7043,16 @@ suite('ChatService', () => {
 					updated = [
 						{ type: 'request', id: 'one', prompt: 'Hello', participant: remoteScheme, modelId: `live-model-${revision}` },
 						{
-							type: 'response', participant: remoteScheme, details: `Live model ${revision}`, parts: [
+							type: 'response',
+							participant: remoteScheme,
+							details: `Live model ${revision}`,
+							parts: [
 								{ kind: 'autoModeResolution', resolved: { id: 'first', name: `First model ${revision}` } },
 								{ kind: 'autoModeResolution', resolved: { id: 'second', name: `Second model ${revision}` } },
 								{ kind: 'usage', promptTokens: 120, completionTokens: 27, actualModelId: `live-model-${revision}` },
-								{ kind: 'markdownContent', content: new MarkdownString('Response') },
+								{ kind: 'markdownContent', content: new MarkdownString('Response') }
 							]
-						},
+						}
 					];
 					changes.fire(updated);
 				}
@@ -5840,43 +7060,67 @@ suite('ChatService', () => {
 				const currentViews = viewModel.getItems();
 				const currentResponseView = currentViews.filter(isResponseVM)[0];
 				const live = {
-					sameRequest: current === request, sameResponse: current.response === response,
+					sameRequest: current === request,
+					sameResponse: current.response === response,
 					sameViews: currentViews.every((item, index) => item === views[index]),
 					renderData: currentResponseView.renderData === renderData,
 					height: currentResponseView.currentRenderedHeight,
 					referencesExpanded: currentResponseView.usedReferencesExpanded,
 					vulnerabilitiesExpanded: currentResponseView.vulnerabilitiesListExpanded,
 					requestRenderInvalidated: currentViews.filter(isRequestVM)[0].dataId !== requestDataId,
-					modelId: current.modelId, details: current.response?.result?.details,
+					modelId: current.modelId,
+					details: current.response?.result?.details,
 					actualModelId: current.response?.usage?.actualModelId,
 					completionTokens: current.response?.completionTokenCountObs.get(),
-					routes: current.response?.response.value.filter(part => part.kind === 'autoModeResolution').map(part => part.resolved?.name),
+					routes: current.response?.response.value.filter(part => part.kind === 'autoModeResolution').map(part => part.resolved?.name)
 				};
 				changes.fire(updated);
 				const repeated = model.getRequests()[0] === current && viewModel.getItems().every((item, index) => item === currentViews[index]);
 				changes.fire([
 					{ type: 'request', id: 'one', prompt: 'Hello', participant: remoteScheme },
-					{ type: 'response', participant: remoteScheme, parts: [{ kind: 'markdownContent', content: new MarkdownString('Response') }] },
+					{ type: 'response', participant: remoteScheme, parts: [{ kind: 'markdownContent', content: new MarkdownString('Response') }] }
 				]);
 				const cleared = model.getRequests()[0];
-				assert.deepStrictEqual({
-					live, repeated,
-					cleared: {
-						sameRequest: cleared === current, modelId: cleared.modelId, details: cleared.response?.result?.details,
-						usage: cleared.response?.usage, completionTokens: cleared.response?.completionTokenCountObs.get(),
-						parts: cleared.response?.response.value.map(part => part.kind),
+				assert.deepStrictEqual(
+					{
+						live,
+						repeated,
+						cleared: {
+							sameRequest: cleared === current,
+							modelId: cleared.modelId,
+							details: cleared.response?.result?.details,
+							usage: cleared.response?.usage,
+							completionTokens: cleared.response?.completionTokenCountObs.get(),
+							parts: cleared.response?.response.value.map(part => part.kind)
+						}
 					},
-				}, {
-					live: {
-						sameRequest: preserveHistoryItemIdentity, sameResponse: preserveHistoryItemIdentity, sameViews: preserveHistoryItemIdentity,
-						renderData: preserveHistoryItemIdentity, height: preserveHistoryItemIdentity ? 120 : undefined,
-						referencesExpanded: preserveHistoryItemIdentity ? true : undefined, vulnerabilitiesExpanded: preserveHistoryItemIdentity,
-						requestRenderInvalidated: true, modelId: 'live-model-2', details: 'Live model 2',
-						actualModelId: 'live-model-2', completionTokens: 27, routes: ['First model 2', 'Second model 2'],
-					},
-					repeated: true,
-					cleared: { sameRequest: preserveHistoryItemIdentity, modelId: undefined, details: undefined, usage: undefined, completionTokens: undefined, parts: ['markdownContent'] },
-				});
+					{
+						live: {
+							sameRequest: preserveHistoryItemIdentity,
+							sameResponse: preserveHistoryItemIdentity,
+							sameViews: preserveHistoryItemIdentity,
+							renderData: preserveHistoryItemIdentity,
+							height: preserveHistoryItemIdentity ? 120 : undefined,
+							referencesExpanded: preserveHistoryItemIdentity ? true : undefined,
+							vulnerabilitiesExpanded: preserveHistoryItemIdentity,
+							requestRenderInvalidated: true,
+							modelId: 'live-model-2',
+							details: 'Live model 2',
+							actualModelId: 'live-model-2',
+							completionTokens: 27,
+							routes: ['First model 2', 'Second model 2']
+						},
+						repeated: true,
+						cleared: {
+							sameRequest: preserveHistoryItemIdentity,
+							modelId: undefined,
+							details: undefined,
+							usage: undefined,
+							completionTokens: undefined,
+							parts: ['markdownContent']
+						}
+					}
+				);
 			});
 		}
 
@@ -5884,11 +7128,12 @@ suite('ChatService', () => {
 			const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const turn = (id: string, text: string, modelId = 'recorded'): IChatSessionHistoryItem[] => [
 				{ type: 'request', id, prompt: id, participant: remoteScheme, modelId },
-				{ type: 'response', participant: remoteScheme, details: modelId, parts: [{ kind: 'markdownContent', content: new MarkdownString(text) }] },
+				{ type: 'response', participant: remoteScheme, details: modelId, parts: [{ kind: 'markdownContent', content: new MarkdownString(text) }] }
 			];
 			const { resource } = setupRemoteProvider({
 				history: [...turn('keep', 'Retained'), ...turn('change', 'Old'), ...turn('removed', 'Removed')],
-				onDidChangeHistory: changes.event, preserveHistoryItemIdentity: true,
+				onDidChangeHistory: changes.event,
+				preserveHistoryItemIdentity: true
 			});
 			const service = createChatServiceWithFrozenHistoryClock();
 			const ref = testDisposables.add((await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None))!);
@@ -5898,24 +7143,48 @@ suite('ChatService', () => {
 			const views = viewModel.getItems().slice(0, 2);
 			model.removeRequest('removed');
 			model.inputModel.setState({ inputText: 'Unsent draft' });
-			changes.fire([...turn('keep', 'Retained', 'live'), ...turn('change', 'New', 'live'), ...turn('removed', 'Removed', 'live'), ...turn('new', 'Added', 'live')]);
-			assert.deepStrictEqual({
-				requests: model.getRequests().map(request => [request.id, request.modelId, request.response?.response.toString()]),
-				sameRetained: model.getRequests()[0] === retained,
-				changedReplaced: model.getRequests()[1] !== changed,
-				viewsRetained: viewModel.getItems().slice(0, 2).every((item, index) => item === views[index]),
-				draft: model.inputModel.state.get()?.inputText,
-			}, {
-				requests: [['keep', 'live', 'Retained'], ['change', 'live', 'New'], ['new', 'live', 'Added']],
-				sameRetained: true, changedReplaced: true, viewsRetained: true, draft: 'Unsent draft',
-			});
+			changes.fire([
+				...turn('keep', 'Retained', 'live'),
+				...turn('change', 'New', 'live'),
+				...turn('removed', 'Removed', 'live'),
+				...turn('new', 'Added', 'live')
+			]);
+			assert.deepStrictEqual(
+				{
+					requests: model.getRequests().map(request => [request.id, request.modelId, request.response?.response.toString()]),
+					sameRetained: model.getRequests()[0] === retained,
+					changedReplaced: model.getRequests()[1] !== changed,
+					viewsRetained: viewModel
+						.getItems()
+						.slice(0, 2)
+						.every((item, index) => item === views[index]),
+					draft: model.inputModel.state.get()?.inputText
+				},
+				{
+					requests: [
+						['keep', 'live', 'Retained'],
+						['change', 'live', 'New'],
+						['new', 'live', 'Added']
+					],
+					sameRetained: true,
+					changedReplaced: true,
+					viewsRetained: true,
+					draft: 'Unsent draft'
+				}
+			);
 		});
 
 		test('promotes recorded history to a live turn without replacing the model, input, or unchanged requests', async () => {
 			const traceMessages: string[] = [];
-			const loadTrace = testDisposables.add(new CloudSandboxSessionTrace(new class extends NullLogService {
-				override info(message: string): void { traceMessages.push(message); }
-			}()));
+			const loadTrace = testDisposables.add(
+				new CloudSandboxSessionTrace(
+					new (class extends NullLogService {
+						override info(message: string): void {
+							traceMessages.push(message);
+						}
+					})()
+				)
+			);
 			const historyChanges = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const serverRequests = testDisposables.add(new Emitter<IChatSessionServerRequest>());
 			const progressObs = observableValue<IChatProgress[]>('progress', []);
@@ -5923,14 +7192,22 @@ suite('ChatService', () => {
 			const isReadOnly = observableValue('readOnly', true);
 			const first: IChatSessionHistoryItem[] = [
 				{ id: 'first', type: 'request', prompt: 'First', participant: remoteScheme },
-				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Finished') }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Finished') }], participant: remoteScheme }
 			];
 			const active: IChatSessionHistoryItem = { id: 'active', type: 'request', prompt: 'Continue', participant: remoteScheme };
 			const { resource, provided, resolutionCount } = setupRemoteProvider({
-				history: [...first, active, { type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Recorded prefix') }], participant: remoteScheme }],
-				onDidChangeHistory: historyChanges.event, onDidStartServerRequest: serverRequests.event,
-				progressObs, isCompleteObs, isReadOnly, interruptActiveResponseCallback: async () => true,
-				preserveHistoryItemIdentity: true,
+				history: [
+					...first,
+					active,
+					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Recorded prefix') }], participant: remoteScheme }
+				],
+				onDidChangeHistory: historyChanges.event,
+				onDidStartServerRequest: serverRequests.event,
+				progressObs,
+				isCompleteObs,
+				isReadOnly,
+				interruptActiveResponseCallback: async () => true,
+				preserveHistoryItemIdentity: true
 			});
 			loadTrace.associate(provided);
 			const service = createChatServiceWithFrozenHistoryClock();
@@ -5942,7 +7219,7 @@ suite('ChatService', () => {
 			input.setState({ inputText: 'Unsent draft' });
 
 			transaction(tx => {
-				const liveFirst = first.map(item => item.type === 'request' ? { ...item, modelId: 'live-model' } : { ...item, details: 'Live model' });
+				const liveFirst = first.map(item => (item.type === 'request' ? { ...item, modelId: 'live-model' } : { ...item, details: 'Live model' }));
 				historyChanges.fire([...liveFirst, active, { type: 'response', parts: [], participant: remoteScheme }]);
 				serverRequests.fire({ id: 'active', prompt: 'Continue', resume: true });
 				progressObs.set([{ kind: 'markdownContent', content: new MarkdownString('Recorded prefix and live continuation') }], tx);
@@ -5951,19 +7228,33 @@ suite('ChatService', () => {
 			});
 			isCompleteObs.set(true, undefined);
 			const reopened = testDisposables.add((await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None))!);
-			assert.deepStrictEqual({
-				sameModel: reopened.object === model, sameInput: model.inputModel === input,
-				sameTrace: CloudSandboxSessionTrace.get(model) === loadTrace,
-				modelReadyEvents: traceMessages.filter(message => message.includes('event=modelReady')).length,
-				sameFirstRequest: model.getRequests()[0] === firstRequest, resolutions: resolutionCount(),
-				draft: input.state.get()?.inputText, readOnly: model.isReadOnly.get(),
-				requests: model.getRequests().map(request => [request.id, request.response?.response.toString()]),
-			}, {
-				sameModel: true, sameInput: true, sameFirstRequest: true, resolutions: 1,
-				sameTrace: true, modelReadyEvents: 1,
-				draft: 'Unsent draft', readOnly: false,
-				requests: [['first', 'Finished'], ['active', 'Recorded prefix and live continuation']],
-			});
+			assert.deepStrictEqual(
+				{
+					sameModel: reopened.object === model,
+					sameInput: model.inputModel === input,
+					sameTrace: CloudSandboxSessionTrace.get(model) === loadTrace,
+					modelReadyEvents: traceMessages.filter(message => message.includes('event=modelReady')).length,
+					sameFirstRequest: model.getRequests()[0] === firstRequest,
+					resolutions: resolutionCount(),
+					draft: input.state.get()?.inputText,
+					readOnly: model.isReadOnly.get(),
+					requests: model.getRequests().map(request => [request.id, request.response?.response.toString()])
+				},
+				{
+					sameModel: true,
+					sameInput: true,
+					sameFirstRequest: true,
+					resolutions: 1,
+					sameTrace: true,
+					modelReadyEvents: 1,
+					draft: 'Unsent draft',
+					readOnly: false,
+					requests: [
+						['first', 'Finished'],
+						['active', 'Recorded prefix and live continuation']
+					]
+				}
+			);
 		});
 
 		for (const change of ['metadata', 'content'] as const) {
@@ -5971,7 +7262,12 @@ suite('ChatService', () => {
 				const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 				const first: IChatSessionHistoryItem[] = [
 					{ type: 'request', id: 'readme', prompt: 'Add a README', participant: remoteScheme },
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('README added') }], participant: remoteScheme, elapsedMs: 1000 },
+					{
+						type: 'response',
+						parts: [{ kind: 'markdownContent', content: new MarkdownString('README added') }],
+						participant: remoteScheme,
+						elapsedMs: 1000
+					}
 				];
 				const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 				const service = createChatServiceWithFrozenHistoryClock();
@@ -5990,30 +7286,52 @@ suite('ChatService', () => {
 				const response = change === 'content' ? 'README updated' : 'README added';
 				const updated: IChatSessionHistoryItem[] = [
 					first[0],
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString(response) }], participant: remoteScheme, elapsedMs: 1200 },
+					{
+						type: 'response',
+						parts: [{ kind: 'markdownContent', content: new MarkdownString(response) }],
+						participant: remoteScheme,
+						elapsedMs: 1200
+					},
 					{ type: 'request', id: local.id, prompt: 'hi', participant: remoteScheme },
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Hi!') }], participant: remoteScheme },
+					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Hi!') }], participant: remoteScheme }
 				];
 				changes.fire(updated);
 				const refreshedRequests = [...model.getRequests()];
 				const refreshedItems = viewModel.getItems();
 				changes.fire(updated);
 
-				assert.deepStrictEqual({
-					requests: model.getRequests().map(request => [request.message.text, request.response?.response.toString()]),
-					items: viewModel.getItems().map(item => isRequestVM(item) ? item.messageText : isResponseVM(item) ? item.response.toString() : 'pending'),
-					localPreserved: model.getRequests()[1] === local && local.response === localResponse,
-					localViewPreserved: viewModel.getItems().slice(-2).every((item, index) => item === localView[index]),
-					repeatPreserved: model.getRequests().every((request, index) => request === refreshedRequests[index])
-						&& viewModel.getItems().every((item, index) => item === refreshedItems[index]),
-					requestRenderInvalidated: viewModel.getItems().filter(isRequestVM)[0].dataId !== previousDataId,
-					elapsedMs: model.getRequests()[0].response?.elapsedMs,
-					draft: model.inputModel.state.get()?.inputText,
-				}, {
-					requests: [['Add a README', response], ['hi', 'Hi!']],
-					items: ['Add a README', response, 'hi', 'Hi!'],
-					localPreserved: true, localViewPreserved: true, repeatPreserved: true, requestRenderInvalidated: true, elapsedMs: 1200, draft: 'Unsent draft',
-				});
+				assert.deepStrictEqual(
+					{
+						requests: model.getRequests().map(request => [request.message.text, request.response?.response.toString()]),
+						items: viewModel
+							.getItems()
+							.map(item => (isRequestVM(item) ? item.messageText : isResponseVM(item) ? item.response.toString() : 'pending')),
+						localPreserved: model.getRequests()[1] === local && local.response === localResponse,
+						localViewPreserved: viewModel
+							.getItems()
+							.slice(-2)
+							.every((item, index) => item === localView[index]),
+						repeatPreserved:
+							model.getRequests().every((request, index) => request === refreshedRequests[index]) &&
+							viewModel.getItems().every((item, index) => item === refreshedItems[index]),
+						requestRenderInvalidated: viewModel.getItems().filter(isRequestVM)[0].dataId !== previousDataId,
+						elapsedMs: model.getRequests()[0].response?.elapsedMs,
+						draft: model.inputModel.state.get()?.inputText
+					},
+					{
+						requests: [
+							['Add a README', response],
+							['hi', 'Hi!']
+						],
+						items: ['Add a README', response, 'hi', 'Hi!'],
+						localPreserved: true,
+						localViewPreserved: true,
+						repeatPreserved: true,
+						requestRenderInvalidated: true,
+						elapsedMs: 1200,
+						draft: 'Unsent draft'
+					}
+				);
 			});
 		}
 
@@ -6021,7 +7339,7 @@ suite('ChatService', () => {
 			const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const first: IChatSessionHistoryItem[] = [
 				{ type: 'request', id: 'readme', prompt: 'Add a README', participant: remoteScheme },
-				{ type: 'response', parts: [], participant: remoteScheme },
+				{ type: 'response', parts: [], participant: remoteScheme }
 			];
 			const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 			const service = createChatServiceWithFrozenHistoryClock();
@@ -6040,28 +7358,35 @@ suite('ChatService', () => {
 				{ type: 'request', id: 'peer', prompt: 'Peer request', participant: remoteScheme },
 				{ type: 'response', parts: [], participant: remoteScheme },
 				{ type: 'request', id: local.id, prompt: 'hi', participant: remoteScheme },
-				{ type: 'response', parts: [], participant: remoteScheme },
+				{ type: 'response', parts: [], participant: remoteScheme }
 			];
 			changes.fire(updated);
 			changes.fire(updated);
 
-			assert.deepStrictEqual({
-				requests: model.getRequests().map(request => request.message.text),
-				items: viewModel.getItems().filter(isRequestVM).map(item => item.messageText),
-				restoredPreserved: model.getRequests()[1] === restored,
-				localPreserved: model.getRequests()[3] === local,
-			}, {
-				requests: ['Older request', 'Add a README', 'Peer request', 'hi'],
-				items: ['Older request', 'Add a README', 'Peer request', 'hi'],
-				restoredPreserved: true, localPreserved: true,
-			});
+			assert.deepStrictEqual(
+				{
+					requests: model.getRequests().map(request => request.message.text),
+					items: viewModel
+						.getItems()
+						.filter(isRequestVM)
+						.map(item => item.messageText),
+					restoredPreserved: model.getRequests()[1] === restored,
+					localPreserved: model.getRequests()[3] === local
+				},
+				{
+					requests: ['Older request', 'Add a README', 'Peer request', 'hi'],
+					items: ['Older request', 'Add a README', 'Peer request', 'hi'],
+					restoredPreserved: true,
+					localPreserved: true
+				}
+			);
 		});
 
 		test('passive history preserves generated request identities when the provider omits IDs', async () => {
 			const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const first: IChatSessionHistoryItem[] = [
 				{ type: 'request', prompt: 'Restored request', participant: remoteScheme },
-				{ type: 'response', parts: [], participant: remoteScheme },
+				{ type: 'response', parts: [], participant: remoteScheme }
 			];
 			const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 			const service = createChatServiceWithFrozenHistoryClock();
@@ -6074,14 +7399,17 @@ suite('ChatService', () => {
 			local.response?.complete();
 			const updated: IChatSessionHistoryItem[] = [
 				first[0],
-				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Updated reply') }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Updated reply') }], participant: remoteScheme }
 			];
 			changes.fire(updated);
 			changes.fire(updated);
-			assert.deepStrictEqual(model.getRequests().map(request => [request.id, request.message.text, request.response?.response.toString()]), [
-				[id, 'Restored request', 'Updated reply'],
-				[local.id, 'Local request', ''],
-			]);
+			assert.deepStrictEqual(
+				model.getRequests().map(request => [request.id, request.message.text, request.response?.response.toString()]),
+				[
+					[id, 'Restored request', 'Updated reply'],
+					[local.id, 'Local request', '']
+				]
+			);
 		});
 
 		for (const change of ['prepend', 'remove'] as const) {
@@ -6091,7 +7419,7 @@ suite('ChatService', () => {
 					{ type: 'request', prompt: 'First', participant: remoteScheme },
 					{ type: 'response', parts: [], participant: remoteScheme },
 					{ type: 'request', prompt: 'Second', participant: remoteScheme },
-					{ type: 'response', parts: [], participant: remoteScheme },
+					{ type: 'response', parts: [], participant: remoteScheme }
 				];
 				const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 				const service = createChatServiceWithFrozenHistoryClock();
@@ -6103,27 +7431,37 @@ suite('ChatService', () => {
 				const original = [...model.getRequests()];
 				const local = model.addRequest({ parts: [], text: 'Local' }, { variables: [] }, 0);
 				local.response!.complete();
-				const updated: IChatSessionHistoryItem[] = change === 'prepend' ? [
-					{ type: 'request', prompt: 'Older', participant: remoteScheme },
-					{ type: 'response', parts: [], participant: remoteScheme },
-					...first,
-				] : first.slice(2);
+				const updated: IChatSessionHistoryItem[] =
+					change === 'prepend'
+						? [
+								{ type: 'request', prompt: 'Older', participant: remoteScheme },
+								{ type: 'response', parts: [], participant: remoteScheme },
+								...first
+							]
+						: first.slice(2);
 				changes.fire(updated);
 				const secondIndex = change === 'prepend' ? 2 : 0;
 
-				assert.deepStrictEqual({
-					requests: model.getRequests().map(request => request.message.text),
-					items: viewModel.getItems().filter(isRequestVM).map(item => item.messageText),
-					secondPreserved: model.getRequests()[secondIndex] === original[1],
-					firstPreservedOrRemoved: change === 'prepend'
-						? model.getRequests()[1] === original[0]
-						: !model.getRequests().some(request => request.id === original[0].id),
-					localPreserved: model.getRequests().at(-1) === local,
-				}, {
-					requests: change === 'prepend' ? ['Older', 'First', 'Second', 'Local'] : ['Second', 'Local'],
-					items: change === 'prepend' ? ['Older', 'First', 'Second', 'Local'] : ['Second', 'Local'],
-					secondPreserved: true, firstPreservedOrRemoved: true, localPreserved: true,
-				});
+				assert.deepStrictEqual(
+					{
+						requests: model.getRequests().map(request => request.message.text),
+						items: viewModel
+							.getItems()
+							.filter(isRequestVM)
+							.map(item => item.messageText),
+						secondPreserved: model.getRequests()[secondIndex] === original[1],
+						firstPreservedOrRemoved:
+							change === 'prepend' ? model.getRequests()[1] === original[0] : !model.getRequests().some(request => request.id === original[0].id),
+						localPreserved: model.getRequests().at(-1) === local
+					},
+					{
+						requests: change === 'prepend' ? ['Older', 'First', 'Second', 'Local'] : ['Second', 'Local'],
+						items: change === 'prepend' ? ['Older', 'First', 'Second', 'Local'] : ['Second', 'Local'],
+						secondPreserved: true,
+						firstPreservedOrRemoved: true,
+						localPreserved: true
+					}
+				);
 			});
 		}
 
@@ -6133,16 +7471,18 @@ suite('ChatService', () => {
 			const cursor = observableValue<string | undefined>('cursor', 'older');
 			let loads = 0;
 			const { resource } = setupRemoteProvider({
-				history, onDidChangeHistory: changes.event, olderHistoryCursor: cursor,
+				history,
+				onDidChangeHistory: changes.event,
+				olderHistoryCursor: cursor,
 				loadOlderHistory: async () => {
 					loads++;
 					changes.fire([
 						{ id: 'first', type: 'request', prompt: 'First', participant: remoteScheme },
 						{ id: 'second', type: 'request', prompt: 'Second', participant: remoteScheme },
-						...history,
+						...history
 					]);
 					cursor.set(undefined, undefined);
-				},
+				}
 			});
 			const service = createChatServiceWithFrozenHistoryClock();
 			const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -6153,14 +7493,38 @@ suite('ChatService', () => {
 			const recent = model.lastRequest;
 			const live = model.addRequest({ text: 'Live', parts: [] }, { variables: [] }, 0);
 			let sends = 0;
-			testDisposables.add(view.onDidChange(change => { if (change?.kind === 'addRequest') { sends++; } }));
+			testDisposables.add(
+				view.onDidChange(change => {
+					if (change?.kind === 'addRequest') {
+						sends++;
+					}
+				})
+			);
 			const before = model.olderHistoryCursor.get();
 			await Promise.all([model.loadOlderHistory!(), model.loadOlderHistory!()]);
-			assert.deepStrictEqual({
-				order: view.getItems().filter(isRequestVM).map(item => item.messageText), sends, loads, cursors: [before, model.olderHistoryCursor.get()],
-				preserved: model.getRequests()[2] === recent && model.lastRequest === live,
-				active: model.hasActiveRequest.get(), complete: model.getRequests().map(r => r.response?.isIncomplete.get()),
-			}, { order: ['First', 'Second', 'Recent', 'Live'], sends: 0, loads: 1, cursors: ['older', undefined], preserved: true, active: true, complete: [false, false, false, true] });
+			assert.deepStrictEqual(
+				{
+					order: view
+						.getItems()
+						.filter(isRequestVM)
+						.map(item => item.messageText),
+					sends,
+					loads,
+					cursors: [before, model.olderHistoryCursor.get()],
+					preserved: model.getRequests()[2] === recent && model.lastRequest === live,
+					active: model.hasActiveRequest.get(),
+					complete: model.getRequests().map(r => r.response?.isIncomplete.get())
+				},
+				{
+					order: ['First', 'Second', 'Recent', 'Live'],
+					sends: 0,
+					loads: 1,
+					cursors: ['older', undefined],
+					preserved: true,
+					active: true,
+					complete: [false, false, false, true]
+				}
+			);
 			model.cancelRequest(live);
 		});
 
@@ -6170,12 +7534,15 @@ suite('ChatService', () => {
 			const cursor = observableValue<string | undefined>('cursor', 'last page');
 			let loads = 0;
 			const { resource } = setupRemoteProvider({
-				history: [recent], onDidChangeHistory: changes.event, olderHistoryCursor: cursor, ownsHistoryRequestIds: true,
+				history: [recent],
+				onDidChangeHistory: changes.event,
+				olderHistoryCursor: cursor,
+				ownsHistoryRequestIds: true,
 				loadOlderHistory: async () => {
 					loads++;
 					changes.fire([{ ...recent, id: 'older', prompt: 'Unique early match' }, { ...recent }]);
 					cursor.set(undefined, undefined);
-				},
+				}
 			});
 			const service = createChatServiceWithFrozenHistoryClock();
 			const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -6183,24 +7550,32 @@ suite('ChatService', () => {
 			const model = testDisposables.add(ref).object as ChatModel;
 			const live = model.addRequest({ parts: [], text: 'Live' }, { variables: [] }, 0);
 			let finished = false;
-			const page = model.loadOlderHistory!().then(() => { finished = true; });
+			const page = model.loadOlderHistory!().then(() => {
+				finished = true;
+			});
 			await timeout(0);
 			const before = { finished, cursor: model.olderHistoryCursor.get(), rows: model.getRequests().map(r => r.id) };
 			const samePage = model.loadOlderHistory!();
 			live.response!.complete();
 			await Promise.all([page, samePage]);
-			assert.deepStrictEqual({ before, loads, cursor: model.olderHistoryCursor.get(), prompts: model.getRequests().map(r => r.message.text) }, {
-				before: { finished: false, cursor: 'last page', rows: ['recent', live.id] }, loads: 1, cursor: undefined,
-				prompts: ['Unique early match', 'Recent', 'Live'],
-			});
+			assert.deepStrictEqual(
+				{ before, loads, cursor: model.olderHistoryCursor.get(), prompts: model.getRequests().map(r => r.message.text) },
+				{
+					before: { finished: false, cursor: 'last page', rows: ['recent', live.id] },
+					loads: 1,
+					cursor: undefined,
+					prompts: ['Unique early match', 'Recent', 'Live']
+				}
+			);
 		});
 
 		test('disposing the model cancels a page waiting for its replacement history', async () => {
 			const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const recent = { id: 'recent', type: 'request', prompt: 'Recent', participant: remoteScheme } as const;
 			const { resource } = setupRemoteProvider({
-				history: [recent], onDidChangeHistory: changes.event,
-				loadOlderHistory: async () => changes.fire([{ ...recent, id: 'older' }, { ...recent }]),
+				history: [recent],
+				onDidChangeHistory: changes.event,
+				loadOlderHistory: async () => changes.fire([{ ...recent, id: 'older' }, { ...recent }])
 			});
 			const service = createChatServiceWithFrozenHistoryClock();
 			const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -6234,16 +7609,23 @@ suite('ChatService', () => {
 			const sameLocal = model.lastRequest === settled;
 			changes.fire([]);
 			changes.fire([{ ...first, id: 'replacement' }]);
-			assert.deepStrictEqual({ afterCoalescing, sameLocal, final: model.getRequests().map(request => request.id) }, {
-				afterCoalescing: ['one'], sameLocal: true, final: ['replacement'],
-			});
+			assert.deepStrictEqual(
+				{ afterCoalescing, sameLocal, final: model.getRequests().map(request => request.id) },
+				{
+					afterCoalescing: ['one'],
+					sameLocal: true,
+					final: ['replacement']
+				}
+			);
 		});
 
 		test('send-time history truncation preserves the optimistic request before host confirmation', async () => {
 			const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const first = { id: 'keep', type: 'request', prompt: 'First', participant: remoteScheme } as const;
 			const { resource } = setupRemoteProvider({
-				history: [first, { ...first, id: 'discard' }], onDidChangeHistory: changes.event, ownsHistoryRequestIds: true,
+				history: [first, { ...first, id: 'discard' }],
+				onDidChangeHistory: changes.event,
+				ownsHistoryRequestIds: true
 			});
 			const service = createChatServiceWithFrozenHistoryClock();
 			const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -6255,17 +7637,25 @@ suite('ChatService', () => {
 			const inFlight = model.lastRequest === sending && model.hasActiveRequest.get();
 			response.complete();
 			await timeout(0);
-			assert.deepStrictEqual({ inFlight, sameResponse: model.lastRequest?.response === response, ids: model.getRequests().map(r => r.id) }, {
-				inFlight: true, sameResponse: true, ids: ['keep', sending.id],
-			});
+			assert.deepStrictEqual(
+				{ inFlight, sameResponse: model.lastRequest?.response === response, ids: model.getRequests().map(r => r.id) },
+				{
+					inFlight: true,
+					sameResponse: true,
+					ids: ['keep', sending.id]
+				}
+			);
 		});
 
-		for (const [previousCount, nextCount] of [[2, 1], [1, 2]]) {
+		for (const [previousCount, nextCount] of [
+			[2, 1],
+			[1, 2]
+		]) {
 			test(`passive history does not reuse ambiguous ID-less identities: ${previousCount} to ${nextCount}`, async () => {
 				const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 				const history: IChatSessionHistoryItem[] = Array.from({ length: previousCount }, () => [
 					{ type: 'request' as const, prompt: 'Repeated request', participant: remoteScheme },
-					{ type: 'response' as const, parts: [], participant: remoteScheme },
+					{ type: 'response' as const, parts: [], participant: remoteScheme }
 				]).flat();
 				const { resource } = setupRemoteProvider({ history, onDidChangeHistory: changes.event });
 				const service = createChatServiceWithFrozenHistoryClock();
@@ -6276,20 +7666,26 @@ suite('ChatService', () => {
 				const previousIds = new Set(model.getRequests().map(request => request.id));
 				const updated: IChatSessionHistoryItem[] = Array.from({ length: nextCount }, () => [
 					{ type: 'request' as const, prompt: 'Repeated request', participant: remoteScheme },
-					{ type: 'response' as const, parts: [], participant: remoteScheme },
+					{ type: 'response' as const, parts: [], participant: remoteScheme }
 				]).flat();
 				changes.fire(updated);
 				const refreshed = [...model.getRequests()];
 				changes.fire(updated);
 
-				assert.deepStrictEqual({
-					count: model.getRequests().length,
-					reusedAmbiguousId: model.getRequests().some(request => previousIds.has(request.id)),
-					uniqueIds: new Set(model.getRequests().map(request => request.id)).size,
-					identicalRefreshPreserved: model.getRequests().every((request, index) => request === refreshed[index]),
-				}, {
-					count: nextCount, reusedAmbiguousId: false, uniqueIds: nextCount, identicalRefreshPreserved: true,
-				});
+				assert.deepStrictEqual(
+					{
+						count: model.getRequests().length,
+						reusedAmbiguousId: model.getRequests().some(request => previousIds.has(request.id)),
+						uniqueIds: new Set(model.getRequests().map(request => request.id)).size,
+						identicalRefreshPreserved: model.getRequests().every((request, index) => request === refreshed[index])
+					},
+					{
+						count: nextCount,
+						reusedAmbiguousId: false,
+						uniqueIds: nextCount,
+						identicalRefreshPreserved: true
+					}
+				);
 			});
 		}
 
@@ -6297,7 +7693,7 @@ suite('ChatService', () => {
 			const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const first: IChatSessionHistoryItem[] = [
 				{ type: 'request', id: 'readme', prompt: 'Add a README', participant: remoteScheme },
-				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Original reply') }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Original reply') }], participant: remoteScheme }
 			];
 			const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 			const service = createChatServiceWithFrozenHistoryClock();
@@ -6309,15 +7705,17 @@ suite('ChatService', () => {
 			const local = model.addRequest({ parts: [], text: 'hi' }, { variables: [] }, 0);
 			model.acceptResponseProgress(local, { kind: 'markdownContent', content: new MarkdownString('Still') });
 			let replacements = 0;
-			testDisposables.add(model.onDidChange(event => {
-				if (event.kind === 'addRequest' && event.replacedRequest) {
-					replacements++;
-				}
-			}));
+			testDisposables.add(
+				model.onDidChange(event => {
+					if (event.kind === 'addRequest' && event.replacedRequest) {
+						replacements++;
+					}
+				})
+			);
 			for (const content of ['Intermediate reply', 'Latest reply']) {
 				changes.fire([
 					first[0],
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString(content) }], participant: remoteScheme },
+					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString(content) }], participant: remoteScheme }
 				]);
 			}
 			const whileStreaming = model.getRequests().map(request => request.response?.response.toString());
@@ -6325,17 +7723,25 @@ suite('ChatService', () => {
 			local.response?.complete();
 			await new Promise<void>(resolve => queueMicrotask(resolve));
 
-			assert.deepStrictEqual({
-				whileStreaming, replacements,
-				requests: model.getRequests().map(request => [request.message.text, request.response?.response.toString()]),
-				items: viewModel.getItems().map(item => isRequestVM(item) ? item.messageText : isResponseVM(item) ? item.response.toString() : 'pending'),
-				localPreserved: model.getRequests()[1] === local,
-			}, {
-				whileStreaming: ['Original reply', 'Still'], replacements: 1,
-				requests: [['Add a README', 'Latest reply'], ['hi', 'Still here.']],
-				items: ['Add a README', 'Latest reply', 'hi', 'Still here.'],
-				localPreserved: true,
-			});
+			assert.deepStrictEqual(
+				{
+					whileStreaming,
+					replacements,
+					requests: model.getRequests().map(request => [request.message.text, request.response?.response.toString()]),
+					items: viewModel.getItems().map(item => (isRequestVM(item) ? item.messageText : isResponseVM(item) ? item.response.toString() : 'pending')),
+					localPreserved: model.getRequests()[1] === local
+				},
+				{
+					whileStreaming: ['Original reply', 'Still'],
+					replacements: 1,
+					requests: [
+						['Add a README', 'Latest reply'],
+						['hi', 'Still here.']
+					],
+					items: ['Add a README', 'Latest reply', 'hi', 'Still here.'],
+					localPreserved: true
+				}
+			);
 		});
 
 		for (const draft of ['', 'A newer draft']) {
@@ -6345,7 +7751,7 @@ suite('ChatService', () => {
 				const rejection = new DeferredPromise<never>();
 				const history: IChatSessionHistoryItem[] = [
 					{ type: 'request', id: 'accepted', prompt: 'Accepted request', participant: remoteScheme },
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Original response') }], participant: remoteScheme },
+					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Original response') }], participant: remoteScheme }
 				];
 				const { resource } = setupRemoteProvider({
 					history,
@@ -6354,8 +7760,8 @@ suite('ChatService', () => {
 						invoke: () => {
 							invoked.complete();
 							return rejection.p;
-						},
-					},
+						}
+					}
 				});
 				const service = createChatServiceWithFrozenHistoryClock();
 				instantiationService.stub(IChatService, service);
@@ -6377,25 +7783,32 @@ suite('ChatService', () => {
 				await sent.data.responseCompletePromise;
 				changes.fire([
 					history[0],
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Refreshed response') }], participant: remoteScheme },
+					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('Refreshed response') }], participant: remoteScheme }
 				]);
 				await waitForResponse(model, 'accepted', 'Refreshed response');
 
-				assert.deepStrictEqual({
-					items: viewModel.getItems().map(item => isRequestVM(item) ? item.messageText : isResponseVM(item) ? item.errorDetails?.message ?? item.response.toString() : 'pending'),
-					responsePreserved: model.getRequests().at(-1)?.response === response,
-					complete: response?.isComplete,
-					active: model.hasActiveRequest.get(),
-					draft: model.inputModel.state.get()?.inputText,
-					attachments: model.inputModel.state.get()?.attachments,
-				}, {
-					items: ['Accepted request', 'Refreshed response', 'Keep this rejected prompt', message],
-					responsePreserved: true,
-					complete: true,
-					active: false,
-					draft,
-					attachments,
-				});
+				assert.deepStrictEqual(
+					{
+						items: viewModel
+							.getItems()
+							.map(item =>
+								isRequestVM(item) ? item.messageText : isResponseVM(item) ? (item.errorDetails?.message ?? item.response.toString()) : 'pending'
+							),
+						responsePreserved: model.getRequests().at(-1)?.response === response,
+						complete: response?.isComplete,
+						active: model.hasActiveRequest.get(),
+						draft: model.inputModel.state.get()?.inputText,
+						attachments: model.inputModel.state.get()?.attachments
+					},
+					{
+						items: ['Accepted request', 'Refreshed response', 'Keep this rejected prompt', message],
+						responsePreserved: true,
+						complete: true,
+						active: false,
+						draft,
+						attachments
+					}
+				);
 			});
 		}
 
@@ -6405,7 +7818,7 @@ suite('ChatService', () => {
 				{ type: 'request', id: 'removed', prompt: 'Removed request', participant: remoteScheme },
 				{ type: 'response', parts: [], participant: remoteScheme },
 				{ type: 'request', id: 'retained', prompt: 'Retained request', participant: remoteScheme },
-				{ type: 'response', parts: [], participant: remoteScheme },
+				{ type: 'response', parts: [], participant: remoteScheme }
 			];
 			const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 			const service = createChatServiceWithFrozenHistoryClock();
@@ -6419,16 +7832,23 @@ suite('ChatService', () => {
 			local.response?.complete();
 			changes.fire(first.slice(2));
 
-			assert.deepStrictEqual({
-				requests: model.getRequests().map(request => request.message.text),
-				items: viewModel.getItems().filter(isRequestVM).map(item => item.messageText),
-				retained: model.getRequests()[0] === retained,
-				local: model.getRequests()[1] === local,
-			}, {
-				requests: ['Retained request', 'Local request'],
-				items: ['Retained request', 'Local request'],
-				retained: true, local: true,
-			});
+			assert.deepStrictEqual(
+				{
+					requests: model.getRequests().map(request => request.message.text),
+					items: viewModel
+						.getItems()
+						.filter(isRequestVM)
+						.map(item => item.messageText),
+					retained: model.getRequests()[0] === retained,
+					local: model.getRequests()[1] === local
+				},
+				{
+					requests: ['Retained request', 'Local request'],
+					items: ['Retained request', 'Local request'],
+					retained: true,
+					local: true
+				}
+			);
 		});
 
 		for (const withRequestId of [true, false]) {
@@ -6438,7 +7858,7 @@ suite('ChatService', () => {
 					{ type: 'request', id: 'retained', prompt: 'Retained request', participant: remoteScheme },
 					{ type: 'response', parts: [], participant: remoteScheme },
 					{ type: 'request', id: withRequestId ? 'removed' : undefined, prompt: 'Removed request', participant: remoteScheme },
-					{ type: 'response', parts: [], participant: remoteScheme },
+					{ type: 'response', parts: [], participant: remoteScheme }
 				];
 				const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 				const service = createChatServiceWithFrozenHistoryClock();
@@ -6452,7 +7872,7 @@ suite('ChatService', () => {
 				local.response?.complete();
 				const localHistory: IChatSessionHistoryItem[] = [
 					{ type: 'request', id: local.id, prompt: 'Local request', participant: remoteScheme },
-					{ type: 'response', parts: [], participant: remoteScheme, elapsedMs: 1000 },
+					{ type: 'response', parts: [], participant: remoteScheme, elapsedMs: 1000 }
 				];
 				changes.fire([...first, ...localHistory]);
 
@@ -6467,24 +7887,30 @@ suite('ChatService', () => {
 				const updated: IChatSessionHistoryItem[] = [
 					...first,
 					localHistory[0],
-					{ type: 'response', parts: [], participant: remoteScheme, elapsedMs: 2000 },
+					{ type: 'response', parts: [], participant: remoteScheme, elapsedMs: 2000 }
 				];
 				changes.fire(updated);
 				changes.fire(updated);
 				const next = model.addRequest({ parts: [], text: 'New branch' }, { variables: [] }, 0);
 				next.response?.complete();
 
-				assert.deepStrictEqual({
-					requests: model.getRequests().map(request => request.message.text),
-					items: viewModel.getItems().filter(isRequestVM).map(item => item.messageText),
-					retained: model.getRequests()[0] === retained,
-					previousRequest: model.getRequests()[model.getRequests().indexOf(next) - 1] === retained,
-				}, {
-					requests: ['Retained request', 'New branch'],
-					items: ['Retained request', 'New branch'],
-					retained: true,
-					previousRequest: true,
-				});
+				assert.deepStrictEqual(
+					{
+						requests: model.getRequests().map(request => request.message.text),
+						items: viewModel
+							.getItems()
+							.filter(isRequestVM)
+							.map(item => item.messageText),
+						retained: model.getRequests()[0] === retained,
+						previousRequest: model.getRequests()[model.getRequests().indexOf(next) - 1] === retained
+					},
+					{
+						requests: ['Retained request', 'New branch'],
+						items: ['Retained request', 'New branch'],
+						retained: true,
+						previousRequest: true
+					}
+				);
 			});
 		}
 
@@ -6497,7 +7923,7 @@ suite('ChatService', () => {
 							{ type: 'request', id: 'retained', prompt: 'Retained request', participant: remoteScheme },
 							{ type: 'response', parts: [], participant: remoteScheme },
 							{ type: 'request', id: withRequestId ? 'repeated' : undefined, prompt: 'Repeated request', participant: remoteScheme },
-							{ type: 'response', parts: [], participant: remoteScheme },
+							{ type: 'response', parts: [], participant: remoteScheme }
 						];
 						const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 						const service = createChatServiceWithFrozenHistoryClock();
@@ -6515,36 +7941,59 @@ suite('ChatService', () => {
 						for (const elapsedMs of [1000, 2000]) {
 							changes.fire([
 								...first.slice(0, 3),
-								{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('New response') }], participant: remoteScheme, elapsedMs },
+								{
+									type: 'response',
+									parts: [{ kind: 'markdownContent', content: new MarkdownString('New response') }],
+									participant: remoteScheme,
+									elapsedMs
+								}
 							]);
 						}
 						const next = model.addRequest({ parts: [], text: 'New branch' }, { variables: [] }, 0);
 						next.response?.complete();
 
-						assert.deepStrictEqual({
-							requests: model.getRequests().map(request => [request.message.text, request.response?.response.toString()]),
-							items: viewModel.getItems().filter(isRequestVM).map(item => item.messageText),
-							previousRequest: model.getRequests()[model.getRequests().indexOf(next) - 1].message.text,
-						}, {
-							requests: [['Retained request', ''], ['Repeated request', 'New response'], ['New branch', '']],
-							items: ['Retained request', 'Repeated request', 'New branch'],
-							previousRequest: 'Repeated request',
-						});
+						assert.deepStrictEqual(
+							{
+								requests: model.getRequests().map(request => [request.message.text, request.response?.response.toString()]),
+								items: viewModel
+									.getItems()
+									.filter(isRequestVM)
+									.map(item => item.messageText),
+								previousRequest: model.getRequests()[model.getRequests().indexOf(next) - 1].message.text
+							},
+							{
+								requests: [
+									['Retained request', ''],
+									['Repeated request', 'New response'],
+									['New branch', '']
+								],
+								items: ['Retained request', 'Repeated request', 'New branch'],
+								previousRequest: 'Repeated request'
+							}
+						);
 					});
 				}
 			}
 		}
 
-		for (const [previousCount, nextCount] of [[1, 1], [2, 1], [1, 2]]) {
+		for (const [previousCount, nextCount] of [
+			[1, 1],
+			[2, 1],
+			[1, 2]
+		]) {
 			test(`passive history does not reuse removed ID-less identities after omission: ${previousCount} to ${nextCount}`, async () => {
 				const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 				const first: IChatSessionHistoryItem[] = Array.from({ length: previousCount }, () => [
 					{ type: 'request' as const, prompt: 'Repeated request', participant: remoteScheme },
-					{ type: 'response' as const, parts: [], participant: remoteScheme },
+					{ type: 'response' as const, parts: [], participant: remoteScheme }
 				]).flat();
 				const updated: IChatSessionHistoryItem[] = Array.from({ length: nextCount }, () => [
 					{ type: 'request' as const, prompt: 'Repeated request', participant: remoteScheme },
-					{ type: 'response' as const, parts: [{ kind: 'markdownContent' as const, content: new MarkdownString('New response') }], participant: remoteScheme },
+					{
+						type: 'response' as const,
+						parts: [{ kind: 'markdownContent' as const, content: new MarkdownString('New response') }],
+						participant: remoteScheme
+					}
 				]).flat();
 				const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 				const service = createChatServiceWithFrozenHistoryClock();
@@ -6560,13 +8009,22 @@ suite('ChatService', () => {
 				changes.fire([]);
 				changes.fire(updated);
 
-				assert.deepStrictEqual({
-					count: model.getRequests().length,
-					items: viewModel.getItems().filter(isRequestVM).length,
-					reusedRemovedId: model.getRequests().some(request => previousIds.has(request.id)),
-					uniqueIds: new Set(model.getRequests().map(request => request.id)).size,
-					responses: model.getRequests().map(request => request.response?.response.toString()),
-				}, { count: nextCount, items: nextCount, reusedRemovedId: false, uniqueIds: nextCount, responses: Array.from({ length: nextCount }, () => 'New response') });
+				assert.deepStrictEqual(
+					{
+						count: model.getRequests().length,
+						items: viewModel.getItems().filter(isRequestVM).length,
+						reusedRemovedId: model.getRequests().some(request => previousIds.has(request.id)),
+						uniqueIds: new Set(model.getRequests().map(request => request.id)).size,
+						responses: model.getRequests().map(request => request.response?.response.toString())
+					},
+					{
+						count: nextCount,
+						items: nextCount,
+						reusedRemovedId: false,
+						uniqueIds: nextCount,
+						responses: Array.from({ length: nextCount }, () => 'New response')
+					}
+				);
 			});
 		}
 
@@ -6578,7 +8036,7 @@ suite('ChatService', () => {
 				{ type: 'request', id: 'retained', prompt: 'Retained', participant: remoteScheme },
 				{ type: 'response', parts: [{ kind: 'usage', promptTokens: 10, completionTokens: 2, copilotCredits: 2 }], participant: remoteScheme },
 				{ type: 'request', id: 'last', prompt: 'Last', participant: remoteScheme },
-				{ type: 'response', parts: [{ kind: 'usage', promptTokens: 10, completionTokens: 2, copilotCredits: 3 }], participant: remoteScheme },
+				{ type: 'response', parts: [{ kind: 'usage', promptTokens: 10, completionTokens: 2, copilotCredits: 3 }], participant: remoteScheme }
 			];
 			const { resource } = setupRemoteProvider({ history, onDidChangeHistory: changes.event });
 			const service = createChatServiceWithFrozenHistoryClock();
@@ -6589,27 +8047,43 @@ suite('ChatService', () => {
 			const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, model, undefined));
 			const retained = model.getRequests()[1];
 			const removals: { lastRequest: string | undefined; cost: number }[] = [];
-			testDisposables.add(model.onDidChange(event => {
-				if (event.kind === 'removeRequest') {
-					removals.push({ lastRequest: model.lastRequest?.id, cost: model.sessionCost });
-				}
-			}));
+			testDisposables.add(
+				model.onDidChange(event => {
+					if (event.kind === 'removeRequest') {
+						removals.push({ lastRequest: model.lastRequest?.id, cost: model.sessionCost });
+					}
+				})
+			);
 			const initialCost = model.sessionCost;
 			const initiallyActive = model.hasActiveRequest.get();
 			changes.fire(history.slice(2, 4));
 			const lastRequest = model.lastRequestObs.get();
 			retained.response!.reopen();
 
-			assert.deepStrictEqual({
-				initialCost, initiallyActive, removals,
-				lastRequestPreserved: lastRequest === retained,
-				resumedActive: model.hasActiveRequest.get(),
-				items: viewModel.getItems().filter(isRequestVM).map(item => item.messageText),
-			}, {
-				initialCost: 6, initiallyActive: false,
-				removals: [{ lastRequest: 'last', cost: 5 }, { lastRequest: 'retained', cost: 2 }],
-				lastRequestPreserved: true, resumedActive: true, items: ['Retained'],
-			});
+			assert.deepStrictEqual(
+				{
+					initialCost,
+					initiallyActive,
+					removals,
+					lastRequestPreserved: lastRequest === retained,
+					resumedActive: model.hasActiveRequest.get(),
+					items: viewModel
+						.getItems()
+						.filter(isRequestVM)
+						.map(item => item.messageText)
+				},
+				{
+					initialCost: 6,
+					initiallyActive: false,
+					removals: [
+						{ lastRequest: 'last', cost: 5 },
+						{ lastRequest: 'retained', cost: 2 }
+					],
+					lastRequestPreserved: true,
+					resumedActive: true,
+					items: ['Retained']
+				}
+			);
 			retained.response!.complete();
 		});
 
@@ -6617,7 +8091,7 @@ suite('ChatService', () => {
 			const changes = testDisposables.add(new Emitter<readonly IChatSessionHistoryItem[]>());
 			const first: IChatSessionHistoryItem[] = [
 				{ type: 'request', id: 'one', prompt: 'First', participant: remoteScheme },
-				{ type: 'response', parts: [], participant: remoteScheme },
+				{ type: 'response', parts: [], participant: remoteScheme }
 			];
 			const { resource } = setupRemoteProvider({ history: first, onDidChangeHistory: changes.event });
 			const service = createChatServiceWithFrozenHistoryClock();
@@ -6626,28 +8100,40 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 			const model = ref.object as ChatModel;
 			const local = model.addRequest({ parts: [], text: 'Local request' }, { variables: [] }, 0);
-			changes.fire([...first, { type: 'request', id: 'external', prompt: 'External', participant: remoteScheme }, { type: 'response', parts: [], participant: remoteScheme }]);
+			changes.fire([
+				...first,
+				{ type: 'request', id: 'external', prompt: 'External', participant: remoteScheme },
+				{ type: 'response', parts: [], participant: remoteScheme }
+			]);
 			const whileActive = model.getRequests().map(request => request.message.text);
 			local.response?.complete();
 			await new Promise<void>(resolve => queueMicrotask(resolve));
-			assert.deepStrictEqual({ whileActive, after: model.getRequests().map(request => request.message.text), preserved: model.getRequests().includes(local) }, {
-				whileActive: ['First', 'Local request'], after: ['First', 'Local request', 'External'], preserved: true,
-			});
+			assert.deepStrictEqual(
+				{ whileActive, after: model.getRequests().map(request => request.message.text), preserved: model.getRequests().includes(local) },
+				{
+					whileActive: ['First', 'Local request'],
+					after: ['First', 'Local request', 'External'],
+					preserved: true
+				}
+			);
 		});
 
 		test('request-only hidden session history keeps its response visible and persists', async () => {
 			const { resource } = setupRemoteProvider({
-				history: [{
-					id: 'request-only-hidden',
-					type: 'request',
-					prompt: 'carrier',
-					participant: remoteScheme,
-					isRequestHidden: true,
-				}, {
-					type: 'response',
-					participant: remoteScheme,
-					parts: [{ kind: 'systemNotification', content: new MarkdownString('Visible notice') }],
-				}],
+				history: [
+					{
+						id: 'request-only-hidden',
+						type: 'request',
+						prompt: 'carrier',
+						participant: remoteScheme,
+						isRequestHidden: true
+					},
+					{
+						type: 'response',
+						participant: remoteScheme,
+						parts: [{ kind: 'systemNotification', content: new MarkdownString('Visible notice') }]
+					}
+				]
 			});
 			const testService = createChatService();
 			const modelReference = await testService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -6659,7 +8145,7 @@ suite('ChatService', () => {
 				requestHidden: request.isRequestHiddenFromTranscript,
 				turnHidden: request.isHiddenFromTranscript,
 				responseHidden: request.response?.isHiddenFromTranscript,
-				visibleItems: viewModel.getItems().map(item => isResponseVM(item) ? 'response' : 'request'),
+				visibleItems: viewModel.getItems().map(item => (isResponseVM(item) ? 'response' : 'request'))
 			};
 
 			const restoredService = createChatService();
@@ -6667,28 +8153,31 @@ suite('ChatService', () => {
 			const restoredRequest = restored.object.getRequests()[0];
 			const restoredViewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, restored.object, undefined));
 
-			assert.deepStrictEqual({
-				before,
-				restored: {
-					requestHidden: restoredRequest.isRequestHiddenFromTranscript,
-					turnHidden: restoredRequest.isHiddenFromTranscript,
-					responseHidden: restoredRequest.response?.isHiddenFromTranscript,
-					visibleItems: restoredViewModel.getItems().map(item => isResponseVM(item) ? 'response' : 'request'),
+			assert.deepStrictEqual(
+				{
+					before,
+					restored: {
+						requestHidden: restoredRequest.isRequestHiddenFromTranscript,
+						turnHidden: restoredRequest.isHiddenFromTranscript,
+						responseHidden: restoredRequest.response?.isHiddenFromTranscript,
+						visibleItems: restoredViewModel.getItems().map(item => (isResponseVM(item) ? 'response' : 'request'))
+					}
 				},
-			}, {
-				before: {
-					requestHidden: true,
-					turnHidden: false,
-					responseHidden: false,
-					visibleItems: ['response'],
-				},
-				restored: {
-					requestHidden: true,
-					turnHidden: false,
-					responseHidden: false,
-					visibleItems: ['response'],
-				},
-			});
+				{
+					before: {
+						requestHidden: true,
+						turnHidden: false,
+						responseHidden: false,
+						visibleItems: ['response']
+					},
+					restored: {
+						requestHidden: true,
+						turnHidden: false,
+						responseHidden: false,
+						visibleItems: ['response']
+					}
+				}
+			);
 		});
 
 		let idCounter = 0;
@@ -6700,20 +8189,27 @@ suite('ChatService', () => {
 			for (const path of ['/saved', '/untitled-draft']) {
 				test(`policy revocation keeps a held ${provider} ${path} model read-only after removal`, async () => {
 					const setting = `chat.agentHost.${provider}Agent.enabled`;
-					const configurationService = new class extends TestConfigurationService {
+					const configurationService = new (class extends TestConfigurationService {
 						policyBlocked = false;
 						override inspect<T>(key: string) {
 							const value = super.inspect<T>(key);
 							return { ...value, policyValue: key === setting && this.policyBlocked ? value.value : undefined };
 						}
-					}({ [setting]: false });
+					})({ [setting]: false });
 					instantiationService.stub(IConfigurationService, configurationService);
 					const sessionsService = new MockChatSessionsService();
 					instantiationService.stub(IChatSessionsService, sessionsService);
 					const resource = URI.from({ scheme: `agent-host-${provider}`, path });
-					testDisposables.add(sessionsService.registerChatSessionContentProvider(resource.scheme, {
-						provideChatSessionContent: async () => ({ sessionResource: resource, history: path === '/saved' ? [{ type: 'request', prompt: 'Saved question', participant: resource.scheme }] : [], onWillDispose: Event.None, dispose() { } }),
-					}));
+					testDisposables.add(
+						sessionsService.registerChatSessionContentProvider(resource.scheme, {
+							provideChatSessionContent: async () => ({
+								sessionResource: resource,
+								history: path === '/saved' ? [{ type: 'request', prompt: 'Saved question', participant: resource.scheme }] : [],
+								onWillDispose: Event.None,
+								dispose() {}
+							})
+						})
+					);
 					const service = createChatService();
 					const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
 					assert.ok(ref);
@@ -6723,17 +8219,29 @@ suite('ChatService', () => {
 					const states = [ref.object.isReadOnly.get()];
 					for (const blocked of [true, false, true]) {
 						configurationService.policyBlocked = blocked;
-						configurationService.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: key => key === setting, affectedKeys: new Set([setting]), change: { keys: [setting], overrides: [] }, source: ConfigurationTarget.MEMORY });
+						configurationService.onDidChangeConfigurationEmitter.fire({
+							affectsConfiguration: key => key === setting,
+							affectedKeys: new Set([setting]),
+							change: { keys: [setting], overrides: [] },
+							source: ConfigurationTarget.MEMORY
+						});
 						states.push(ref.object.isReadOnly.get());
 					}
-					assert.deepStrictEqual({ states, draft: ref.object.inputModel.state.get()?.inputText, requests: ref.object.getRequests().length }, { states: [false, true, true, true], draft: 'Unsent draft', requests: path === '/saved' ? 1 : 0 });
+					assert.deepStrictEqual(
+						{ states, draft: ref.object.inputModel.state.get()?.inputText, requests: ref.object.getRequests().length },
+						{ states: [false, true, true, true], draft: 'Unsent draft', requests: path === '/saved' ? 1 : 0 }
+					);
 					assert.strictEqual(ref.object.getRequests()[0], requests[0]);
 					const historyStatus = ref.object.historyStatus?.get();
-					assert.deepStrictEqual({ kind: historyStatus?.kind, message: historyStatus?.message, action: historyStatus?.action?.label }, {
-						kind: 'history',
-						message: 'Your organization has disabled this agent. This conversation is read-only. Continue in Copilot to copy the conversation and keep the original.',
-						action: 'Continue in Copilot',
-					});
+					assert.deepStrictEqual(
+						{ kind: historyStatus?.kind, message: historyStatus?.message, action: historyStatus?.action?.label },
+						{
+							kind: 'history',
+							message:
+								'Your organization has disabled this agent. This conversation is read-only. Continue in Copilot to copy the conversation and keep the original.',
+							action: 'Continue in Copilot'
+						}
+					);
 					assert.deepStrictEqual(await service.sendRequest(resource, 'Do not send'), { kind: 'rejected', reason: 'Session is read-only' });
 				});
 			}
@@ -6753,10 +8261,13 @@ suite('ChatService', () => {
 			isReadOnly.set(false, undefined);
 			states.push(ref.object.isReadOnly.get());
 
-			assert.deepStrictEqual({ states, sendResult }, {
-				states: [true, false],
-				sendResult: { kind: 'rejected', reason: 'Session is read-only' },
-			});
+			assert.deepStrictEqual(
+				{ states, sendResult },
+				{
+					states: [true, false],
+					sendResult: { kind: 'rejected', reason: 'Session is read-only' }
+				}
+			);
 		});
 
 		test('contributed session background shell count stays live on the chat model', async () => {
@@ -6784,20 +8295,25 @@ suite('ChatService', () => {
 			const before = ref.object.canvasContext?.get();
 			const context: ICanvasContext = {
 				owner: { providerId: 'test', session: resource, chat: URI.parse('chat:/peer') },
-				canvases: constObservable([{
-					resource: URI.parse('canvas:/secret-presentation'),
-					instanceId: 'preview',
-					title: 'Preview',
-					source: URI.parse('https://secret.test/?token=private'),
-				}]),
+				canvases: constObservable([
+					{
+						resource: URI.parse('canvas:/secret-presentation'),
+						instanceId: 'preview',
+						title: 'Preview',
+						source: URI.parse('https://secret.test/?token=private')
+					}
+				])
 			};
 			canvasContext.set(context, undefined);
 			const serialized = JSON.stringify(ref.object);
-			assert.deepStrictEqual({
-				before,
-				live: ref.object.canvasContext?.get() === context,
-				serializedContext: serialized.includes('canvasContext') || serialized.includes('secret-presentation') || serialized.includes('secret.test'),
-			}, { before: undefined, live: true, serializedContext: false });
+			assert.deepStrictEqual(
+				{
+					before,
+					live: ref.object.canvasContext?.get() === context,
+					serializedContext: serialized.includes('canvasContext') || serialized.includes('secret-presentation') || serialized.includes('secret.test')
+				},
+				{ before: undefined, live: true, serializedContext: false }
+			);
 		});
 
 		test('blocked input rejects send, queue and resend without modifying the transcript', async () => {
@@ -6813,11 +8329,26 @@ suite('ChatService', () => {
 			await service.resendRequest(initial[0]);
 			const unchanged = ref.object.getRequests().every((request, index) => request === initial[index]);
 			isInputBlocked.set(false, undefined);
-			assert.deepStrictEqual({ send, queue, unchanged, requests: ref.object.getRequests().length, pending: ref.object.getPendingRequests().length, unblocked: !ref.object.isInputBlocked.get(), readOnly: ref.object.isReadOnly.get() }, {
-				send: { kind: 'rejected', reason: 'Session input is blocked' },
-				queue: { kind: 'rejected', reason: 'Session input is blocked' },
-				unchanged: true, requests: initial.length, pending: 0, unblocked: true, readOnly: false,
-			});
+			assert.deepStrictEqual(
+				{
+					send,
+					queue,
+					unchanged,
+					requests: ref.object.getRequests().length,
+					pending: ref.object.getPendingRequests().length,
+					unblocked: !ref.object.isInputBlocked.get(),
+					readOnly: ref.object.isReadOnly.get()
+				},
+				{
+					send: { kind: 'rejected', reason: 'Session input is blocked' },
+					queue: { kind: 'rejected', reason: 'Session input is blocked' },
+					unchanged: true,
+					requests: initial.length,
+					pending: 0,
+					unblocked: true,
+					readOnly: false
+				}
+			);
 		});
 
 		test('restores request timestamps from remote session history', async () => {
@@ -6826,8 +8357,8 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ type: 'request', prompt: 'hello', participant: remoteScheme, timestamp },
-					{ type: 'response', parts: [], participant: remoteScheme, elapsedMs: 2_500, completedAt },
-				],
+					{ type: 'response', parts: [], participant: remoteScheme, elapsedMs: 2_500, completedAt }
+				]
 			});
 
 			const testService = createChatService();
@@ -6835,31 +8366,34 @@ suite('ChatService', () => {
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual({
-				timestamp: ref.object.getRequests()[0].timestamp,
-				requestTimestamp: ref.object.getRequests()[0].requestTimestamp,
-				elapsedMs: ref.object.getRequests()[0].response?.elapsedMs,
-				completedAt: ref.object.getRequests()[0].response?.completedAt,
-				completionTimestamp: ref.object.getRequests()[0].response?.completionTimestamp,
-			}, {
-				timestamp,
-				requestTimestamp: timestamp,
-				elapsedMs: 2_500,
-				completedAt,
-				completionTimestamp: completedAt,
-			});
+			assert.deepStrictEqual(
+				{
+					timestamp: ref.object.getRequests()[0].timestamp,
+					requestTimestamp: ref.object.getRequests()[0].requestTimestamp,
+					elapsedMs: ref.object.getRequests()[0].response?.elapsedMs,
+					completedAt: ref.object.getRequests()[0].response?.completedAt,
+					completionTimestamp: ref.object.getRequests()[0].response?.completionTimestamp
+				},
+				{
+					timestamp,
+					requestTimestamp: timestamp,
+					elapsedMs: 2_500,
+					completedAt,
+					completionTimestamp: completedAt
+				}
+			);
 		});
 
-		test('times a turn that was already running when its session was loaded from the turn\'s start', async () => {
+		test(`times a turn that was already running when its session was loaded from the turn's start`, async () => {
 			const startedAt = Date.now() - 40_000;
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ type: 'request', prompt: 'hello', participant: remoteScheme, timestamp: startedAt },
-					{ type: 'response', parts: [], participant: remoteScheme },
+					{ type: 'response', parts: [], participant: remoteScheme }
 				],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				isCompleteObs: observableValue<boolean>('isComplete', false),
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 
 			const testService = createChatService();
@@ -6868,18 +8402,27 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 
 			const response = ref.object.getRequests()[0].response;
-			assert.deepStrictEqual({
-				running: response?.isIncomplete.get(),
-				startedAt: response?.confirmationAdjustedTimestamp.get(),
-			}, {
-				running: true,
-				startedAt,
-			});
+			assert.deepStrictEqual(
+				{
+					running: response?.isIncomplete.get(),
+					startedAt: response?.confirmationAdjustedTimestamp.get()
+				},
+				{
+					running: true,
+					startedAt
+				}
+			);
 		});
 
 		test('keeps the working time of a restored remote turn unknown unless its history records when it ended', async () => {
 			const timestamp = Date.now() - 24 * 60 * 60 * 1000;
-			const response = (completedAt: number | undefined, isCanceled: boolean): IChatSessionHistoryItem => ({ type: 'response', parts: [], participant: remoteScheme, completedAt, ...(isCanceled ? { isCanceled } : {}) });
+			const response = (completedAt: number | undefined, isCanceled: boolean): IChatSessionHistoryItem => ({
+				type: 'response',
+				parts: [],
+				participant: remoteScheme,
+				completedAt,
+				...(isCanceled ? { isCanceled } : {})
+			});
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ type: 'request', prompt: 'completed', participant: remoteScheme, timestamp },
@@ -6887,8 +8430,8 @@ suite('ChatService', () => {
 					{ type: 'request', prompt: 'completed without time', participant: remoteScheme, timestamp: timestamp + 4_000 },
 					response(undefined, false),
 					{ type: 'request', prompt: 'cancelled without time', participant: remoteScheme, timestamp: timestamp + 8_000 },
-					response(undefined, true),
-				],
+					response(undefined, true)
+				]
 			});
 
 			const testService = createChatService();
@@ -6899,21 +8442,30 @@ suite('ChatService', () => {
 			const exported = ref.object.toJSON().requests;
 			const log = new ChatSessionOperationLog();
 			const stored = log.read(log.createInitial(ref.object)).requests;
-			assert.deepStrictEqual(ref.object.getRequests().map((request, index) => ({
-				prompt: request.message.text,
-				elapsedMs: request.response?.elapsedMs,
-				exported: exported[index].elapsedMs,
-				stored: stored[index].elapsedMs,
-			})), [
-				{ prompt: 'completed', elapsedMs: 3_000, exported: 3_000, stored: 3_000 },
-				{ prompt: 'completed without time', elapsedMs: undefined, exported: undefined, stored: undefined },
-				{ prompt: 'cancelled without time', elapsedMs: undefined, exported: undefined, stored: undefined },
-			]);
+			assert.deepStrictEqual(
+				ref.object.getRequests().map((request, index) => ({
+					prompt: request.message.text,
+					elapsedMs: request.response?.elapsedMs,
+					exported: exported[index].elapsedMs,
+					stored: stored[index].elapsedMs
+				})),
+				[
+					{ prompt: 'completed', elapsedMs: 3_000, exported: 3_000, stored: 3_000 },
+					{ prompt: 'completed without time', elapsedMs: undefined, exported: undefined, stored: undefined },
+					{ prompt: 'cancelled without time', elapsedMs: undefined, exported: undefined, stored: undefined }
+				]
+			);
 		});
 
 		test('restores cancelled remote turns as cancelled at their recorded time', async () => {
 			const timestamp = 1_752_012_321_000;
-			const response = (completedAt: number | undefined, isCanceled: boolean): IChatSessionHistoryItem => ({ type: 'response', parts: [], participant: remoteScheme, completedAt, ...(isCanceled ? { isCanceled } : {}) });
+			const response = (completedAt: number | undefined, isCanceled: boolean): IChatSessionHistoryItem => ({
+				type: 'response',
+				parts: [],
+				participant: remoteScheme,
+				completedAt,
+				...(isCanceled ? { isCanceled } : {})
+			});
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ type: 'request', prompt: 'cancelled', participant: remoteScheme, timestamp },
@@ -6921,8 +8473,8 @@ suite('ChatService', () => {
 					{ type: 'request', prompt: 'completed', participant: remoteScheme, timestamp: timestamp + 2_000 },
 					response(timestamp + 3_000, false),
 					{ type: 'request', prompt: 'cancelled without time', participant: remoteScheme, timestamp: timestamp + 4_000 },
-					response(undefined, true),
-				],
+					response(undefined, true)
+				]
 			});
 
 			const testService = createChatService();
@@ -6930,27 +8482,30 @@ suite('ChatService', () => {
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual(ref.object.getRequests().map(request => ({
-				prompt: request.message.text,
-				canceled: request.response?.isCanceled,
-				completionTimestamp: request.response?.completionTimestamp,
-			})), [
-				{ prompt: 'cancelled', canceled: true, completionTimestamp: timestamp + 1_000 },
-				{ prompt: 'completed', canceled: false, completionTimestamp: timestamp + 3_000 },
-				{ prompt: 'cancelled without time', canceled: true, completionTimestamp: undefined },
-			]);
+			assert.deepStrictEqual(
+				ref.object.getRequests().map(request => ({
+					prompt: request.message.text,
+					canceled: request.response?.isCanceled,
+					completionTimestamp: request.response?.completionTimestamp
+				})),
+				[
+					{ prompt: 'cancelled', canceled: true, completionTimestamp: timestamp + 1_000 },
+					{ prompt: 'completed', canceled: false, completionTimestamp: timestamp + 3_000 },
+					{ prompt: 'cancelled without time', canceled: true, completionTimestamp: undefined }
+				]
+			);
 		});
 
-		test('restores a streamed session\'s last turn as cancelled when its history records that', async () => {
+		test(`restores a streamed session's last turn as cancelled when its history records that`, async () => {
 			const completedAt = 1_752_012_324_000;
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ type: 'request', prompt: 'hello', participant: remoteScheme, timestamp: completedAt - 1_000 },
-					{ type: 'response', parts: [], participant: remoteScheme, completedAt, isCanceled: true },
+					{ type: 'response', parts: [], participant: remoteScheme, completedAt, isCanceled: true }
 				],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				isCompleteObs: observableValue<boolean>('isComplete', true),
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 
 			const testService = createChatService();
@@ -6959,16 +8514,31 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 
 			const response = ref.object.getRequests()[0].response;
-			assert.deepStrictEqual({ canceled: response?.isCanceled, completionTimestamp: response?.completionTimestamp }, { canceled: true, completionTimestamp: completedAt });
+			assert.deepStrictEqual(
+				{ canceled: response?.isCanceled, completionTimestamp: response?.completionTimestamp },
+				{ canceled: true, completionTimestamp: completedAt }
+			);
 		});
 
-		test('a cold restore waits for the transferred draft\'s model and configuration, not the history\'s last model', async () => {
+		test(`a cold restore waits for the transferred draft's model and configuration, not the history's last model`, async () => {
 			const draftModelId = 'agent-host-copilotcli:gpt-5.3-codex';
 			const configuration = { thinkingLevel: 'high', contextSize: 200_000 };
 			const { resource } = setupRemoteProvider({
 				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme, modelId: 'agent-host-copilotcli:claude-opus-5.5' }],
 				// The live catalog is not loaded, so the draft arrives without its model's metadata.
-				transferredState: { editingSession: undefined, inputState: { attachments: [], contrib: {}, inputText: '', mode: { id: 'agent', kind: ChatModeKind.Agent }, selectedModel: undefined, selections: [] }, selectedModelId: draftModelId, selectedModelConfiguration: configuration },
+				transferredState: {
+					editingSession: undefined,
+					inputState: {
+						attachments: [],
+						contrib: {},
+						inputText: '',
+						mode: { id: 'agent', kind: ChatModeKind.Agent },
+						selectedModel: undefined,
+						selections: []
+					},
+					selectedModelId: draftModelId,
+					selectedModelConfiguration: configuration
+				}
 			});
 
 			const testService = createChatService();
@@ -6976,47 +8546,60 @@ suite('ChatService', () => {
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual({
-				intended: ref.object.inputModel.intendedModel,
-				selected: ref.object.inputModel.state.get()?.selectedModel?.identifier,
-			}, {
-				intended: { modelId: draftModelId, reason: ModelSelectionReason.SessionRestore, configuration },
-				selected: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					intended: ref.object.inputModel.intendedModel,
+					selected: ref.object.inputModel.state.get()?.selectedModel?.identifier
+				},
+				{
+					intended: { modelId: draftModelId, reason: ModelSelectionReason.SessionRestore, configuration },
+					selected: undefined
+				}
+			);
 		});
 
 		const providerConfiguration = { thinkingLevel: 'high' };
 		for (const [description, draftModelId, expectedId, expectedConfiguration] of [
 			['retains the provider model while the catalog is cold', undefined, 'provider-model', providerConfiguration],
 			['keeps the provider settings for the same model', 'provider-model', 'provider-model', providerConfiguration],
-			['does not apply the provider settings to a different model', 'draft-model', 'draft-model', undefined],
+			['does not apply the provider settings to a different model', 'draft-model', 'draft-model', undefined]
 		] as const) {
 			test(`a committed draft ${description}`, async () => {
 				const { resource, provided } = setupRemoteProvider({
-					transferredState: { editingSession: undefined, inputState: undefined, selectedModelId: 'provider-model', selectedModelConfiguration: providerConfiguration },
+					transferredState: {
+						editingSession: undefined,
+						inputState: undefined,
+						selectedModelId: 'provider-model',
+						selectedModelConfiguration: providerConfiguration
+					}
 				});
 				const service = createChatService();
 				const draft = startSessionModel(service).object;
 				draft.inputModel.setState({
 					inputText: 'unsent follow-up',
-					selectedModel: draftModelId ? { identifier: draftModelId, metadata: upcastPartial<ILanguageModelChatMetadata>({ id: draftModelId }) } : undefined,
+					selectedModel: draftModelId
+						? { identifier: draftModelId, metadata: upcastPartial<ILanguageModelChatMetadata>({ id: draftModelId }) }
+						: undefined
 				});
 				service.setSessionCommitState(provided, { editingSession: undefined, inputState: draft.inputModel.toJSON() });
 
 				const model = await getOrRestoreModel(service, resource);
-				assert.deepStrictEqual({
-					text: model?.inputModel.state.get()?.inputText,
-					selected: model?.inputModel.state.get()?.selectedModel?.identifier,
-					configuration: model?.inputModel.state.get()?.modelConfiguration,
-					intended: model?.inputModel.intendedModel?.modelId,
-					intendedConfiguration: model?.inputModel.intendedModel?.configuration,
-				}, {
-					text: 'unsent follow-up',
-					selected: draftModelId,
-					configuration: draftModelId ? expectedConfiguration : undefined,
-					intended: expectedId,
-					intendedConfiguration: expectedConfiguration,
-				});
+				assert.deepStrictEqual(
+					{
+						text: model?.inputModel.state.get()?.inputText,
+						selected: model?.inputModel.state.get()?.selectedModel?.identifier,
+						configuration: model?.inputModel.state.get()?.modelConfiguration,
+						intended: model?.inputModel.intendedModel?.modelId,
+						intendedConfiguration: model?.inputModel.intendedModel?.configuration
+					},
+					{
+						text: 'unsent follow-up',
+						selected: draftModelId,
+						configuration: draftModelId ? expectedConfiguration : undefined,
+						intended: expectedId,
+						intendedConfiguration: expectedConfiguration
+					}
+				);
 			});
 		}
 
@@ -7027,7 +8610,7 @@ suite('ChatService', () => {
 				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				isCompleteObs,
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 
 			const testService = createChatService();
@@ -7039,13 +8622,16 @@ suite('ChatService', () => {
 			isCompleteObs.set(true, undefined);
 			const afterCompleting = ref.object.getRequests()[0].response?.completionTimestamp;
 
-			assert.deepStrictEqual({
-				whileStreaming,
-				stampedOnCompletion: afterCompleting !== undefined && afterCompleting >= before && afterCompleting <= Date.now(),
-			}, {
-				whileStreaming: undefined,
-				stampedOnCompletion: true,
-			});
+			assert.deepStrictEqual(
+				{
+					whileStreaming,
+					stampedOnCompletion: afterCompleting !== undefined && afterCompleting >= before && afterCompleting <= Date.now()
+				},
+				{
+					whileStreaming: undefined,
+					stampedOnCompletion: true
+				}
+			);
 		});
 
 		test('keeps display time unknown when a streamed remote session loads already complete', async () => {
@@ -7053,7 +8639,7 @@ suite('ChatService', () => {
 				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				isCompleteObs: observableValue<boolean>('isComplete', true),
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 
 			const testService = createChatService();
@@ -7062,19 +8648,22 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 
 			const response = ref.object.getRequests()[0].response;
-			assert.deepStrictEqual({
-				isComplete: response?.isComplete,
-				completionTimestamp: response?.completionTimestamp,
-			}, {
-				isComplete: true,
-				completionTimestamp: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					isComplete: response?.isComplete,
+					completionTimestamp: response?.completionTimestamp
+				},
+				{
+					isComplete: true,
+					completionTimestamp: undefined
+				}
+			);
 		});
 
 		test('keeps display time unknown when remote session history predates timestamps', async () => {
 			const before = Date.now();
 			const { resource } = setupRemoteProvider({
-				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }],
+				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme }]
 			});
 
 			const testService = createChatService();
@@ -7083,20 +8672,23 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 
 			const request = ref.object.getRequests()[0];
-			assert.deepStrictEqual({
-				hasCurrentRecencyFallback: request.timestamp >= before && request.timestamp <= Date.now(),
-				requestTimestamp: request.requestTimestamp,
-				completionTimestamp: request.response?.completionTimestamp,
-			}, {
-				hasCurrentRecencyFallback: true,
-				requestTimestamp: undefined,
-				completionTimestamp: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					hasCurrentRecencyFallback: request.timestamp >= before && request.timestamp <= Date.now(),
+					requestTimestamp: request.requestTimestamp,
+					completionTimestamp: request.response?.completionTimestamp
+				},
+				{
+					hasCurrentRecencyFallback: true,
+					requestTimestamp: undefined,
+					completionTimestamp: undefined
+				}
+			);
 		});
 
 		test('normalizes legacy remote timestamp sentinels to unknown', async () => {
 			const { resource } = setupRemoteProvider({
-				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme, timestamp: -1 }],
+				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme, timestamp: -1 }]
 			});
 
 			const testService = createChatService();
@@ -7104,13 +8696,16 @@ suite('ChatService', () => {
 			assert.ok(ref);
 			testDisposables.add(ref);
 
-			assert.deepStrictEqual({
-				requestTimestamp: ref.object.getRequests()[0].requestTimestamp,
-				serializedTimestamp: ref.object.toJSON().requests[0].timestamp,
-			}, {
-				requestTimestamp: undefined,
-				serializedTimestamp: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					requestTimestamp: ref.object.getRequests()[0].requestTimestamp,
+					serializedTimestamp: ref.object.toJSON().requests[0].timestamp
+				},
+				{
+					requestTimestamp: undefined,
+					serializedTimestamp: undefined
+				}
+			);
 		});
 
 		test('preserves model configuration through history, live requests and persistence', async () => {
@@ -7120,11 +8715,11 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ id: 'legacy', type: 'request', prompt: 'legacy', participant: remoteScheme, modelId },
-					{ id: 'history', type: 'request', prompt: 'history', participant: remoteScheme, modelId, modelConfiguration },
+					{ id: 'history', type: 'request', prompt: 'history', participant: remoteScheme, modelId, modelConfiguration }
 				],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: onDidStartServerRequest.event,
+				onDidStartServerRequest: onDidStartServerRequest.event
 			});
 			const service = createChatService();
 			const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -7134,17 +8729,29 @@ suite('ChatService', () => {
 
 			const operationLog = new ChatSessionOperationLog();
 			const restoredModels = [ref.object.toJSON(), operationLog.read(operationLog.createInitial(ref.object))].map(value =>
-				testDisposables.add(instantiationService.createInstance(ChatModel, { value, serializer: undefined! }, { initialLocation: ChatAgentLocation.Chat, canUseTools: true }))
+				testDisposables.add(
+					instantiationService.createInstance(
+						ChatModel,
+						{ value, serializer: undefined! },
+						{ initialLocation: ChatAgentLocation.Chat, canUseTools: true }
+					)
+				)
 			);
 			const expected = [
 				{ modelId, modelConfiguration: undefined },
 				{ modelId, modelConfiguration },
-				{ modelId, modelConfiguration },
+				{ modelId, modelConfiguration }
 			];
-			assert.deepStrictEqual([ref.object, ...restoredModels].map(model => {
-				const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, model, undefined));
-				return viewModel.getItems().filter(isRequestVM).map(request => ({ modelId: request.modelId, modelConfiguration: request.modelConfiguration }));
-			}), [expected, expected, expected]);
+			assert.deepStrictEqual(
+				[ref.object, ...restoredModels].map(model => {
+					const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, model, undefined));
+					return viewModel
+						.getItems()
+						.filter(isRequestVM)
+						.map(request => ({ modelId: request.modelId, modelConfiguration: request.modelConfiguration }));
+				}),
+				[expected, expected, expected]
+			);
 		});
 
 		test('preserves explicit Agent Merge identity in history and live server requests', async () => {
@@ -7152,11 +8759,11 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ id: 'user', type: 'request', prompt: 'user request', participant: remoteScheme },
-					{ id: 'history', type: 'request', prompt: 'merge history', participant: remoteScheme, isSystemInitiated: true, requestSource: 'agentMerge' },
+					{ id: 'history', type: 'request', prompt: 'merge history', participant: remoteScheme, isSystemInitiated: true, requestSource: 'agentMerge' }
 				],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: onDidStartServerRequest.event,
+				onDidStartServerRequest: onDidStartServerRequest.event
 			});
 			const testService = createChatService();
 			const ref = await testService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -7165,41 +8772,83 @@ suite('ChatService', () => {
 			onDidStartServerRequest.fire({ id: 'live', prompt: 'merge live', isSystemInitiated: true, requestSource: 'agentMerge' });
 
 			const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, ref.object, undefined));
-			assert.deepStrictEqual({
-				requests: ref.object.getRequests().map(request => ({ id: request.id, requestSource: request.requestSource })),
-				viewModels: viewModel.getItems().filter(isRequestVM).map(request => ({ id: request.id, requestSource: request.requestSource })),
-				serialized: ref.object.toJSON().requests.map(request => ({ id: request.requestId, requestSource: request.requestSource })),
-			}, {
-				requests: [{ id: 'user', requestSource: undefined }, { id: 'history', requestSource: 'agentMerge' }, { id: 'live', requestSource: 'agentMerge' }],
-				viewModels: [{ id: 'user', requestSource: undefined }, { id: 'history', requestSource: 'agentMerge' }, { id: 'live', requestSource: 'agentMerge' }],
-				serialized: [{ id: 'user', requestSource: undefined }, { id: 'history', requestSource: 'agentMerge' }, { id: 'live', requestSource: 'agentMerge' }],
-			});
+			assert.deepStrictEqual(
+				{
+					requests: ref.object.getRequests().map(request => ({ id: request.id, requestSource: request.requestSource })),
+					viewModels: viewModel
+						.getItems()
+						.filter(isRequestVM)
+						.map(request => ({ id: request.id, requestSource: request.requestSource })),
+					serialized: ref.object.toJSON().requests.map(request => ({ id: request.requestId, requestSource: request.requestSource }))
+				},
+				{
+					requests: [
+						{ id: 'user', requestSource: undefined },
+						{ id: 'history', requestSource: 'agentMerge' },
+						{ id: 'live', requestSource: 'agentMerge' }
+					],
+					viewModels: [
+						{ id: 'user', requestSource: undefined },
+						{ id: 'history', requestSource: 'agentMerge' },
+						{ id: 'live', requestSource: 'agentMerge' }
+					],
+					serialized: [
+						{ id: 'user', requestSource: undefined },
+						{ id: 'history', requestSource: 'agentMerge' },
+						{ id: 'live', requestSource: 'agentMerge' }
+					]
+				}
+			);
 		});
 
 		test('preserves artifact action snapshots in history and live server requests', async () => {
 			const presentation = createTestArtifactRequestPresentation();
 			const onDidStartServerRequest = testDisposables.add(new Emitter<IChatSessionServerRequest>());
 			const { resource } = setupRemoteProvider({
-				history: [{ id: 'history', type: 'request', prompt: 'Original instructions', participant: remoteScheme, isSystemInitiated: true, requestSource: 'artifactIntegration', artifactRequest: presentation }],
+				history: [
+					{
+						id: 'history',
+						type: 'request',
+						prompt: 'Original instructions',
+						participant: remoteScheme,
+						isSystemInitiated: true,
+						requestSource: 'artifactIntegration',
+						artifactRequest: presentation
+					}
+				],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: onDidStartServerRequest.event,
+				onDidStartServerRequest: onDidStartServerRequest.event
 			});
 			const testService = createChatService();
 			const ref = await testService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
 			assert.ok(ref);
 			testDisposables.add(ref);
-			onDidStartServerRequest.fire({ id: 'live', prompt: 'New instructions', isSystemInitiated: true, requestSource: 'artifactIntegration', artifactRequest: presentation });
-			const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, ref.object, undefined));
-			assert.deepStrictEqual({
-				requests: ref.object.getRequests().map(request => request.artifactRequest),
-				viewModels: viewModel.getItems().filter(isRequestVM).map(request => request.artifactRequest),
-				serialized: ref.object.toJSON().requests.map(request => request.artifactRequest),
-				prompts: ref.object.getRequests().map(request => request.message.text),
-			}, {
-				requests: [presentation, presentation], viewModels: [presentation, presentation], serialized: [presentation, presentation],
-				prompts: ['Original instructions', 'New instructions'],
+			onDidStartServerRequest.fire({
+				id: 'live',
+				prompt: 'New instructions',
+				isSystemInitiated: true,
+				requestSource: 'artifactIntegration',
+				artifactRequest: presentation
 			});
+			const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, ref.object, undefined));
+			assert.deepStrictEqual(
+				{
+					requests: ref.object.getRequests().map(request => request.artifactRequest),
+					viewModels: viewModel
+						.getItems()
+						.filter(isRequestVM)
+						.map(request => request.artifactRequest),
+					serialized: ref.object.toJSON().requests.map(request => request.artifactRequest),
+					prompts: ref.object.getRequests().map(request => request.message.text)
+				},
+				{
+					requests: [presentation, presentation],
+					viewModels: [presentation, presentation],
+					serialized: [presentation, presentation],
+					prompts: ['Original instructions', 'New instructions']
+				}
+			);
 		});
 
 		test('backfills legacy Agent Merge history but not live requests or user prompts', async () => {
@@ -7208,13 +8857,20 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ id: 'user', type: 'request', prompt, participant: remoteScheme },
-					{ id: 'labelled', type: 'request', prompt, participant: remoteScheme, isSystemInitiated: true, systemInitiatedLabel: 'Terminal needs input' },
-					{ id: 'legacy', type: 'request', prompt, participant: remoteScheme, isSystemInitiated: true },
+					{
+						id: 'labelled',
+						type: 'request',
+						prompt,
+						participant: remoteScheme,
+						isSystemInitiated: true,
+						systemInitiatedLabel: 'Terminal needs input'
+					},
+					{ id: 'legacy', type: 'request', prompt, participant: remoteScheme, isSystemInitiated: true }
 				],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				isCompleteObs: observableValue<boolean>('isComplete', false),
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: onDidStartServerRequest.event,
+				onDidStartServerRequest: onDidStartServerRequest.event
 			});
 			const testService = createChatService();
 			const ref = await testService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -7227,17 +8883,23 @@ suite('ChatService', () => {
 				{ id: 'user', requestSource: undefined },
 				{ id: 'labelled', requestSource: undefined },
 				{ id: 'legacy', requestSource: 'agentMerge' },
-				{ id: 'live', requestSource: undefined },
+				{ id: 'live', requestSource: undefined }
 			];
-			assert.deepStrictEqual({
-				requests: ref.object.getRequests().map(request => ({ id: request.id, requestSource: request.requestSource })),
-				viewModels: viewModel.getItems().filter(isRequestVM).map(request => ({ id: request.id, requestSource: request.requestSource })),
-				serialized: ref.object.toJSON().requests.map(request => ({ id: request.requestId, requestSource: request.requestSource })),
-			}, {
-				requests: expected,
-				viewModels: expected,
-				serialized: expected,
-			});
+			assert.deepStrictEqual(
+				{
+					requests: ref.object.getRequests().map(request => ({ id: request.id, requestSource: request.requestSource })),
+					viewModels: viewModel
+						.getItems()
+						.filter(isRequestVM)
+						.map(request => ({ id: request.id, requestSource: request.requestSource })),
+					serialized: ref.object.toJSON().requests.map(request => ({ id: request.requestId, requestSource: request.requestSource }))
+				},
+				{
+					requests: expected,
+					viewModels: expected,
+					serialized: expected
+				}
+			);
 		});
 
 		test('a live server-initiated request removes the earlier request it replaces', async () => {
@@ -7245,12 +8907,12 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ id: 'user', type: 'request', prompt: 'hello', participant: remoteScheme },
-					{ id: 'notice-1', type: 'request', prompt: 'first notice', participant: remoteScheme, isSystemInitiated: true },
+					{ id: 'notice-1', type: 'request', prompt: 'first notice', participant: remoteScheme, isSystemInitiated: true }
 				],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				isCompleteObs: observableValue<boolean>('isComplete', true),
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: onDidStartServerRequest.event,
+				onDidStartServerRequest: onDidStartServerRequest.event
 			});
 			const testService = createChatService();
 			const ref = await testService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -7262,13 +8924,16 @@ suite('ChatService', () => {
 			onDidStartServerRequest.fire({ id: 'notice-3', prompt: 'merged again', isSystemInitiated: true, replacesRequestId: 'notice-2' });
 			onDidStartServerRequest.fire({ id: 'notice-4', prompt: 'unknown replacement', isSystemInitiated: true, replacesRequestId: 'missing' });
 
-			assert.deepStrictEqual({
-				requests: ref.object.getRequests().map(request => request.id),
-				sessionCost: ref.object.sessionCostInfo,
-			}, {
-				requests: ['user', 'notice-3', 'notice-4'],
-				sessionCost: { credits: 2, status: 'complete' },
-			});
+			assert.deepStrictEqual(
+				{
+					requests: ref.object.getRequests().map(request => request.id),
+					sessionCost: ref.object.sessionCostInfo
+				},
+				{
+					requests: ['user', 'notice-3', 'notice-4'],
+					sessionCost: { credits: 2, status: 'complete' }
+				}
+			);
 		});
 
 		test('uses the Agent Host timestamp for live server-initiated requests', async () => {
@@ -7277,7 +8942,7 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: onDidStartServerRequest.event,
+				onDidStartServerRequest: onDidStartServerRequest.event
 			});
 
 			const testService = createChatService();
@@ -7286,15 +8951,18 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 			onDidStartServerRequest.fire({ id: 'turn-1', prompt: 'server request', timestamp });
 
-			assert.deepStrictEqual({
-				message: ref.object.lastRequest?.message.text,
-				timestamp: ref.object.lastRequest?.timestamp,
-				responseStartedAt: ref.object.lastRequest?.response?.confirmationAdjustedTimestamp.get(),
-			}, {
-				message: 'server request',
-				timestamp,
-				responseStartedAt: timestamp,
-			});
+			assert.deepStrictEqual(
+				{
+					message: ref.object.lastRequest?.message.text,
+					timestamp: ref.object.lastRequest?.timestamp,
+					responseStartedAt: ref.object.lastRequest?.response?.confirmationAdjustedTimestamp.get()
+				},
+				{
+					message: 'server request',
+					timestamp,
+					responseStartedAt: timestamp
+				}
+			);
 		});
 
 		test('adopts the Agent Host turn id for live server-initiated requests', async () => {
@@ -7303,7 +8971,7 @@ suite('ChatService', () => {
 				history: [{ id: 'turn-1', type: 'request', prompt: 'hello', participant: remoteScheme }],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: onDidStartServerRequest.event,
+				onDidStartServerRequest: onDidStartServerRequest.event
 			});
 
 			const testService = createChatService();
@@ -7312,10 +8980,13 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 			onDidStartServerRequest.fire({ id: 'turn-2', prompt: 'server request' });
 
-			assert.deepStrictEqual(ref.object.getRequests().map(r => ({ id: r.id, message: r.message.text })), [
-				{ id: 'turn-1', message: 'hello' },
-				{ id: 'turn-2', message: 'server request' },
-			]);
+			assert.deepStrictEqual(
+				ref.object.getRequests().map(r => ({ id: r.id, message: r.message.text })),
+				[
+					{ id: 'turn-1', message: 'hello' },
+					{ id: 'turn-2', message: 'server request' }
+				]
+			);
 		});
 
 		test('hides a live workspace-continuation request while keeping its response boundary and provider output', async () => {
@@ -7326,7 +8997,7 @@ suite('ChatService', () => {
 				progressObs,
 				isCompleteObs: observableValue<boolean>('complete', false),
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: onDidStartServerRequest.event,
+				onDidStartServerRequest: onDidStartServerRequest.event
 			});
 
 			const testService = createChatService();
@@ -7337,32 +9008,41 @@ suite('ChatService', () => {
 				id: 'workspace-continuation',
 				prompt: '<!-- vscode-request-hidden-from-transcript -->\nContinue in the requested workspace.',
 				isSystemInitiated: true,
-				isRequestHidden: true,
+				isRequestHidden: true
 			});
-			progressObs.set([{
-				kind: 'systemNotification',
-				content: new MarkdownString('Now working in vscode'),
-				presentation: 'workspaceTransition',
-				workspaceName: 'vscode',
-				accessibilityLabel: 'Workspace changed. This session is now working directly in vscode.',
-			}, {
-				kind: 'markdownContent',
-				content: new MarkdownString('Provider continued work'),
-			}], undefined);
+			progressObs.set(
+				[
+					{
+						kind: 'systemNotification',
+						content: new MarkdownString('Now working in vscode'),
+						presentation: 'workspaceTransition',
+						workspaceName: 'vscode',
+						accessibilityLabel: 'Workspace changed. This session is now working directly in vscode.'
+					},
+					{
+						kind: 'markdownContent',
+						content: new MarkdownString('Provider continued work')
+					}
+				],
+				undefined
+			);
 
 			const request = ref.object.getRequests()[0];
 			const viewModel = testDisposables.add(instantiationService.createInstance(ChatViewModel, ref.object, undefined));
-			assert.deepStrictEqual({
-				requestHidden: request.isRequestHiddenFromTranscript,
-				responseHidden: request.response?.isHiddenFromTranscript,
-				visibleItems: viewModel.getItems().map(item => isResponseVM(item) ? 'response' : 'request'),
-				responseParts: request.response?.response.value.map(part => part.kind),
-			}, {
-				requestHidden: true,
-				responseHidden: false,
-				visibleItems: ['response'],
-				responseParts: ['systemNotification', 'markdownContent'],
-			});
+			assert.deepStrictEqual(
+				{
+					requestHidden: request.isRequestHiddenFromTranscript,
+					responseHidden: request.response?.isHiddenFromTranscript,
+					visibleItems: viewModel.getItems().map(item => (isResponseVM(item) ? 'response' : 'request')),
+					responseParts: request.response?.response.value.map(part => part.kind)
+				},
+				{
+					requestHidden: true,
+					responseHidden: false,
+					visibleItems: ['response'],
+					responseParts: ['systemNotification', 'markdownContent']
+				}
+			);
 		});
 
 		test('remote resume reopens the existing request without duplicating it', async () => {
@@ -7372,12 +9052,17 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				history: [
 					{ id: 'turn-1', type: 'request', prompt: 'hello', participant: remoteScheme },
-					{ type: 'response', parts: [{ kind: 'markdownContent', content: new MarkdownString('partial') }], participant: remoteScheme, errorDetails: { message: 'failed' } },
+					{
+						type: 'response',
+						parts: [{ kind: 'markdownContent', content: new MarkdownString('partial') }],
+						participant: remoteScheme,
+						errorDetails: { message: 'failed' }
+					}
 				],
 				progressObs,
 				isCompleteObs,
 				interruptActiveResponseCallback: async () => true,
-				onDidStartServerRequest: onDidStartServerRequest.event,
+				onDidStartServerRequest: onDidStartServerRequest.event
 			});
 
 			const testService = createChatService();
@@ -7391,24 +9076,30 @@ suite('ChatService', () => {
 			});
 
 			const request = ref.object.getRequests()[0];
-			assert.deepStrictEqual({
-				requestCount: ref.object.getRequests().length,
-				id: request.id,
-				state: request.response?.state,
-				errorDetails: request.response?.result?.errorDetails,
-				content: request.response?.response.value,
-			}, {
-				requestCount: 1,
-				id: 'turn-1',
-				state: ResponseModelState.Pending,
-				errorDetails: undefined,
-				content: [],
-			});
+			assert.deepStrictEqual(
+				{
+					requestCount: ref.object.getRequests().length,
+					id: request.id,
+					state: request.response?.state,
+					errorDetails: request.response?.result?.errorDetails,
+					content: request.response?.response.value
+				},
+				{
+					requestCount: 1,
+					id: 'turn-1',
+					state: ResponseModelState.Pending,
+					errorDetails: undefined,
+					content: []
+				}
+			);
 
 			progressObs.set([{ kind: 'markdownContent', content: new MarkdownString('continued') }], undefined);
 			isCompleteObs.set(true, undefined);
 
-			assert.deepStrictEqual(request.response?.response.value.map(part => part.kind === 'markdownContent' ? part.content.value : part.kind), ['continued']);
+			assert.deepStrictEqual(
+				request.response?.response.value.map(part => (part.kind === 'markdownContent' ? part.content.value : part.kind)),
+				['continued']
+			);
 		});
 
 		test('already-complete session at load time: no initial pending request, response is completed via autorun', async () => {
@@ -7418,7 +9109,10 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				progressObs,
 				isCompleteObs,
-				interruptActiveResponseCallback: async () => { interruptCalls++; return true; },
+				interruptActiveResponseCallback: async () => {
+					interruptCalls++;
+					return true;
+				}
 			});
 
 			const testService = createChatService();
@@ -7442,7 +9136,10 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				progressObs,
 				isCompleteObs,
-				interruptActiveResponseCallback: async () => { interruptCalls++; return true; },
+				interruptActiveResponseCallback: async () => {
+					interruptCalls++;
+					return true;
+				}
 			});
 
 			const testService = createChatService();
@@ -7460,13 +9157,13 @@ suite('ChatService', () => {
 		test('correlates Stop with the chat session and pending request, without counting a no-op Stop', async () => {
 			const events: { name: string; data: Record<string, unknown> | undefined }[] = [];
 			instantiationService.stub(ITelemetryService, {
-				publicLog2: (name, data) => events.push({ name, data }),
+				publicLog2: (name, data) => events.push({ name, data })
 			});
 			const { resource } = setupRemoteProvider({
 				history: [{ type: 'request', id: 'turn-1', prompt: 'hello', participant: remoteScheme }],
 				progressObs: observableValue<IChatProgress[]>('progress', []),
 				isCompleteObs: observableValue('isComplete', false),
-				interruptActiveResponseCallback: async () => true,
+				interruptActiveResponseCallback: async () => true
 			});
 			const service = createChatService();
 			const ref = await service.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None);
@@ -7474,13 +9171,19 @@ suite('ChatService', () => {
 			testDisposables.add(ref);
 			await service.cancelCurrentRequestForSession(resource, 'cancelAction');
 			await service.cancelCurrentRequestForSession(resource, 'cancelAction');
-			assert.deepStrictEqual(events.filter(event => event.name === 'chat.pendingRequestChange'), [{
-				name: 'chat.pendingRequestChange',
-				data: { action: 'add', source: 'remoteSession', chatSessionId: resource.path.slice(1) },
-			}, {
-				name: 'chat.pendingRequestChange',
-				data: { action: 'remove', source: 'cancelAction', requestId: 'turn-1', chatSessionId: resource.path.slice(1) },
-			}]);
+			assert.deepStrictEqual(
+				events.filter(event => event.name === 'chat.pendingRequestChange'),
+				[
+					{
+						name: 'chat.pendingRequestChange',
+						data: { action: 'add', source: 'remoteSession', chatSessionId: resource.path.slice(1) }
+					},
+					{
+						name: 'chat.pendingRequestChange',
+						data: { action: 'remove', source: 'cancelAction', requestId: 'turn-1', chatSessionId: resource.path.slice(1) }
+					}
+				]
+			);
 			assert.strictEqual(events.filter(event => event.name === 'chat.stopCancellationNoop').length, 1);
 		});
 
@@ -7491,7 +9194,10 @@ suite('ChatService', () => {
 			const { resource } = setupRemoteProvider({
 				progressObs,
 				isCompleteObs,
-				interruptActiveResponseCallback: async () => { interruptCalls++; return true; },
+				interruptActiveResponseCallback: async () => {
+					interruptCalls++;
+					return true;
+				}
 			});
 
 			const testService = createChatService();
@@ -7525,7 +9231,7 @@ suite('ChatService', () => {
 					const index = interruptInvocations.length;
 					interruptInvocations.push(index);
 					return interruptResults[index] ?? true;
-				},
+				}
 			});
 
 			const testService = createChatService();
@@ -7567,7 +9273,7 @@ suite('ChatService', () => {
 			const model1 = ref1.object as ChatModel;
 			model1.inputModel.setState({
 				inputText: 'unsent draft',
-				selections: [{ selectionStartLineNumber: 1, selectionStartColumn: 1, positionLineNumber: 1, positionColumn: 12 }],
+				selections: [{ selectionStartLineNumber: 1, selectionStartColumn: 1, positionLineNumber: 1, positionColumn: 12 }]
 			});
 
 			// Release the only reference -> willDisposeModel runs and persists metadata.
@@ -7594,7 +9300,7 @@ suite('ChatService', () => {
 			const saved = await acquire();
 			saved.object.inputModel.setState({
 				inputText: 'Start this task',
-				attachments: [{ kind: 'file', id: 'context', name: 'context.ts', value: URI.file('/workspace/context.ts') }],
+				attachments: [{ kind: 'file', id: 'context', name: 'context.ts', value: URI.file('/workspace/context.ts') }]
 			});
 			saved.dispose();
 			await testService.waitForModelDisposals();
@@ -7606,26 +9312,39 @@ suite('ChatService', () => {
 
 			const reopened = await acquire();
 			const state = reopened.object.inputModel.state.get();
-			assert.deepStrictEqual({
-				inputText: state?.inputText,
-				attachments: state?.attachments,
-				requests: reopened.object.getRequests().length,
-			}, { inputText: '', attachments: [], requests: 0 });
+			assert.deepStrictEqual(
+				{
+					inputText: state?.inputText,
+					attachments: state?.attachments,
+					requests: reopened.object.getRequests().length
+				},
+				{ inputText: '', attachments: [], requests: 0 }
+			);
 		});
 
 		test('restored draft uses the session history model, not the persisted (stale) one', async () => {
 			const historyModelId = 'history-model';
 			const historyMetadata: ILanguageModelChatMetadata = {
-				id: historyModelId, name: 'History Model', vendor: 'copilot', version: '1.0', family: 'history',
-				extension: new ExtensionIdentifier('a.b'), isUserSelectable: true, maxInputTokens: 8192, maxOutputTokens: 1024,
+				id: historyModelId,
+				name: 'History Model',
+				vendor: 'copilot',
+				version: '1.0',
+				family: 'history',
+				extension: new ExtensionIdentifier('a.b'),
+				isUserSelectable: true,
+				maxInputTokens: 8192,
+				maxOutputTokens: 1024,
 				isDefaultForLocation: { [ChatAgentLocation.Chat]: true }
 			};
 			// Resolve only the model the session actually used in its history.
-			instantiationService.stub(ILanguageModelsService, new class extends NullLanguageModelsService {
-				override lookupLanguageModel(id: string): ILanguageModelChatMetadata | undefined {
-					return id === historyModelId ? historyMetadata : undefined;
-				}
-			});
+			instantiationService.stub(
+				ILanguageModelsService,
+				new (class extends NullLanguageModelsService {
+					override lookupLanguageModel(id: string): ILanguageModelChatMetadata | undefined {
+						return id === historyModelId ? historyMetadata : undefined;
+					}
+				})()
+			);
 
 			const { resource } = setupRemoteProvider({
 				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme, modelId: historyModelId }]
@@ -7638,7 +9357,7 @@ suite('ChatService', () => {
 			assert.ok(ref1, 'Should load remote session');
 			(ref1.object as ChatModel).inputModel.setState({
 				inputText: 'unsent draft',
-				selectedModel: { identifier: 'stale-model', metadata: { ...historyMetadata, id: 'stale-model', name: 'Stale Model' } },
+				selectedModel: { identifier: 'stale-model', metadata: { ...historyMetadata, id: 'stale-model', name: 'Stale Model' } }
 			});
 
 			ref1.dispose();
@@ -7658,16 +9377,27 @@ suite('ChatService', () => {
 		test('restored draft keeps the history model while the live catalog is cold', async () => {
 			const historyModelId = 'agent-host-copilotcli:gpt-5.6-sol';
 			const historyMetadata: ILanguageModelChatMetadata = {
-				id: historyModelId, name: 'GPT-5.6 Sol', vendor: 'agent-host-copilotcli', version: '1.0', family: 'gpt-5.6-sol',
-				extension: new ExtensionIdentifier('a.b'), isUserSelectable: true, maxInputTokens: 8192, maxOutputTokens: 1024,
-				isDefaultForLocation: {}, targetChatSessionType: remoteScheme,
+				id: historyModelId,
+				name: 'GPT-5.6 Sol',
+				vendor: 'agent-host-copilotcli',
+				version: '1.0',
+				family: 'gpt-5.6-sol',
+				extension: new ExtensionIdentifier('a.b'),
+				isUserSelectable: true,
+				maxInputTokens: 8192,
+				maxOutputTokens: 1024,
+				isDefaultForLocation: {},
+				targetChatSessionType: remoteScheme
 			};
 			let catalogLoaded = true;
-			instantiationService.stub(ILanguageModelsService, new class extends NullLanguageModelsService {
-				override lookupLanguageModel(id: string): ILanguageModelChatMetadata | undefined {
-					return catalogLoaded && id === historyModelId ? historyMetadata : undefined;
-				}
-			});
+			instantiationService.stub(
+				ILanguageModelsService,
+				new (class extends NullLanguageModelsService {
+					override lookupLanguageModel(id: string): ILanguageModelChatMetadata | undefined {
+						return catalogLoaded && id === historyModelId ? historyMetadata : undefined;
+					}
+				})()
+			);
 
 			const { resource } = setupRemoteProvider({
 				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme, modelId: historyModelId }]
@@ -7677,7 +9407,7 @@ suite('ChatService', () => {
 			assert.ok(ref1, 'Should load remote session');
 			(ref1.object as ChatModel).inputModel.setState({
 				inputText: 'unsent draft',
-				selectedModel: { identifier: historyModelId, metadata: historyMetadata },
+				selectedModel: { identifier: historyModelId, metadata: historyMetadata }
 			});
 			ref1.dispose();
 			await testService.waitForModelDisposals();
@@ -7688,29 +9418,42 @@ suite('ChatService', () => {
 			testDisposables.add(ref2);
 			const restored = (ref2.object as ChatModel).inputModel.state.get();
 
-			assert.deepStrictEqual({
-				inputText: restored?.inputText,
-				selectedModel: restored?.selectedModel?.identifier,
-				target: restored?.selectedModel?.metadata.targetChatSessionType,
-			}, {
-				inputText: 'unsent draft',
-				selectedModel: historyModelId,
-				target: remoteScheme,
-			});
+			assert.deepStrictEqual(
+				{
+					inputText: restored?.inputText,
+					selectedModel: restored?.selectedModel?.identifier,
+					target: restored?.selectedModel?.metadata.targetChatSessionType
+				},
+				{
+					inputText: 'unsent draft',
+					selectedModel: historyModelId,
+					target: remoteScheme
+				}
+			);
 		});
 
 		test('restored draft preserves the model configuration (effort/context) of the history model', async () => {
 			const historyModelId = 'history-model';
 			const historyMetadata: ILanguageModelChatMetadata = {
-				id: historyModelId, name: 'History Model', vendor: 'copilot', version: '1.0', family: 'history',
-				extension: new ExtensionIdentifier('a.b'), isUserSelectable: true, maxInputTokens: 8192, maxOutputTokens: 1024,
+				id: historyModelId,
+				name: 'History Model',
+				vendor: 'copilot',
+				version: '1.0',
+				family: 'history',
+				extension: new ExtensionIdentifier('a.b'),
+				isUserSelectable: true,
+				maxInputTokens: 8192,
+				maxOutputTokens: 1024,
 				isDefaultForLocation: { [ChatAgentLocation.Chat]: true }
 			};
-			instantiationService.stub(ILanguageModelsService, new class extends NullLanguageModelsService {
-				override lookupLanguageModel(id: string): ILanguageModelChatMetadata | undefined {
-					return id === historyModelId ? historyMetadata : undefined;
-				}
-			});
+			instantiationService.stub(
+				ILanguageModelsService,
+				new (class extends NullLanguageModelsService {
+					override lookupLanguageModel(id: string): ILanguageModelChatMetadata | undefined {
+						return id === historyModelId ? historyMetadata : undefined;
+					}
+				})()
+			);
 
 			const { resource } = setupRemoteProvider({
 				history: [{ type: 'request', prompt: 'hello', participant: remoteScheme, modelId: historyModelId }]
@@ -7726,7 +9469,7 @@ suite('ChatService', () => {
 			(ref1.object as ChatModel).inputModel.setState({
 				inputText: 'unsent draft',
 				selectedModel: { identifier: historyModelId, metadata: historyMetadata },
-				modelConfiguration,
+				modelConfiguration
 			});
 
 			ref1.dispose();
@@ -7777,18 +9520,23 @@ suite('ChatService', () => {
 		instantiationService.stub(IFileService, fileService);
 		const pendingDiff = new DeferredPromise<void>();
 		const modifiedUri = URI.file('/workspace/file.ts');
-		editingSessionEntries.set([new class extends mock<IModifiedFileEntry>() {
-			override readonly state = constObservable(ModifiedFileEntryState.Modified);
-			override readonly originalURI = modifiedUri;
-			override readonly modifiedURI = modifiedUri;
-			override readonly linesAdded = constObservable(1);
-			override readonly linesRemoved = constObservable(0);
+		editingSessionEntries.set(
+			[
+				new (class extends mock<IModifiedFileEntry>() {
+					override readonly state = constObservable(ModifiedFileEntryState.Modified);
+					override readonly originalURI = modifiedUri;
+					override readonly modifiedURI = modifiedUri;
+					override readonly linesAdded = constObservable(1);
+					override readonly linesRemoved = constObservable(0);
 
-			override async getDiffInfo() {
-				await pendingDiff.p;
-				return nullDocumentDiff;
-			}
-		}()], undefined);
+					override async getDiffInfo() {
+						await pendingDiff.p;
+						return nullDocumentDiff;
+					}
+				})()
+			],
+			undefined
+		);
 
 		const testService = createChatService();
 		const storageService = instantiationService.get(IStorageService) as TestStorageService;
@@ -7799,30 +9547,33 @@ suite('ChatService', () => {
 		storageService.testEmitWillSaveState(WillSaveStateReason.NONE);
 
 		try {
-			const persisted = await raceTimeout((async () => {
-				await testService.getHistorySessionItems();
-				model.addRequest({ parts: [], text: 'second message' }, { variables: [] }, 0);
-				storageService.testEmitWillSaveState(WillSaveStateReason.NONE);
-				await testService.getHistorySessionItems();
+			const persisted = await raceTimeout(
+				(async () => {
+					await testService.getHistorySessionItems();
+					model.addRequest({ parts: [], text: 'second message' }, { variables: [] }, 0);
+					storageService.testEmitWillSaveState(WillSaveStateReason.NONE);
+					await testService.getHistorySessionItems();
 
-				const sessionId = LocalChatSessionUri.parseLocalSessionId(model.sessionResource);
-				assert.ok(sessionId);
-				const sessionLog = await fileService.readFile(URI.joinPath(testService.getChatStorageFolder(), `${sessionId}.jsonl`));
-				const session = new ChatSessionOperationLog().read(sessionLog.value);
-				const rawIndex = storageService.get('chat.ChatSessionStore.index', StorageScope.WORKSPACE);
-				assert.ok(rawIndex);
-				const index = JSON.parse(rawIndex) as { entries: IChatSessionIndex };
-				return {
-					requests: session.requests.map(request => typeof request.message === 'string' ? request.message : request.message.text),
-					isEmpty: index.entries[sessionId].isEmpty,
-					diffSettled: pendingDiff.isSettled,
-				};
-			})(), 1_000);
+					const sessionId = LocalChatSessionUri.parseLocalSessionId(model.sessionResource);
+					assert.ok(sessionId);
+					const sessionLog = await fileService.readFile(URI.joinPath(testService.getChatStorageFolder(), `${sessionId}.jsonl`));
+					const session = new ChatSessionOperationLog().read(sessionLog.value);
+					const rawIndex = storageService.get('chat.ChatSessionStore.index', StorageScope.WORKSPACE);
+					assert.ok(rawIndex);
+					const index = JSON.parse(rawIndex) as { entries: IChatSessionIndex };
+					return {
+						requests: session.requests.map(request => (typeof request.message === 'string' ? request.message : request.message.text)),
+						isEmpty: index.entries[sessionId].isEmpty,
+						diffSettled: pendingDiff.isSettled
+					};
+				})(),
+				1_000
+			);
 
 			assert.deepStrictEqual(persisted, {
 				requests: ['hello world', 'second message'],
 				isEmpty: false,
-				diffSettled: false,
+				diffSettled: false
 			});
 		} finally {
 			pendingDiff.complete();
@@ -7832,13 +9583,18 @@ suite('ChatService', () => {
 
 	test('session storage preserves edit stats while the editing session initializes', async () => {
 		const modifiedUri = URI.file('/workspace/file.ts');
-		editingSessionEntries.set([new class extends mock<IModifiedFileEntry>() {
-			override readonly state = constObservable(ModifiedFileEntryState.Modified);
-			override readonly originalURI = modifiedUri;
-			override readonly modifiedURI = modifiedUri;
-			override readonly linesAdded = constObservable(3);
-			override readonly linesRemoved = constObservable(1);
-		}()], undefined);
+		editingSessionEntries.set(
+			[
+				new (class extends mock<IModifiedFileEntry>() {
+					override readonly state = constObservable(ModifiedFileEntryState.Modified);
+					override readonly originalURI = modifiedUri;
+					override readonly modifiedURI = modifiedUri;
+					override readonly linesAdded = constObservable(3);
+					override readonly linesRemoved = constObservable(1);
+				})()
+			],
+			undefined
+		);
 
 		const testService = createChatService();
 		const storageService = instantiationService.get(IStorageService) as TestStorageService;
@@ -7870,15 +9626,18 @@ suite('ChatService', () => {
 			await testService.getHistorySessionItems();
 			const settledStats = getStoredStats();
 
-			assert.deepStrictEqual({
-				initialStats,
-				initializingStats,
-				settledStats,
-			}, {
-				initialStats: { fileCount: 1, added: 3, removed: 1 },
-				initializingStats: { fileCount: 1, added: 3, removed: 1 },
-				settledStats: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					initialStats,
+					initializingStats,
+					settledStats
+				},
+				{
+					initialStats: { fileCount: 1, added: 3, removed: 1 },
+					initializingStats: { fileCount: 1, added: 3, removed: 1 },
+					settledStats: undefined
+				}
+			);
 		} finally {
 			ref.dispose();
 		}
@@ -7918,15 +9677,18 @@ suite('ChatService', () => {
 		const localSessionId = LocalChatSessionUri.parseLocalSessionId(resource);
 		const log = await fileService.readFile(URI.joinPath(testService.getChatStorageFolder(), `${localSessionId}.jsonl`));
 		const firstLogEntry = JSON.parse(log.value.toString().split('\n')[0]) as { kind: number };
-		assert.deepStrictEqual({
-			firstLogEntryKind: firstLogEntry.kind,
-			history: history.map(item => item.sessionResource),
-			requests: restoredModel?.getRequests().map(request => request.message.text),
-		}, {
-			firstLogEntryKind: 0,
-			history: [resource],
-			requests: ['message in detached window'],
-		});
+		assert.deepStrictEqual(
+			{
+				firstLogEntryKind: firstLogEntry.kind,
+				history: history.map(item => item.sessionResource),
+				requests: restoredModel?.getRequests().map(request => request.message.text)
+			},
+			{
+				firstLogEntryKind: 0,
+				history: [resource],
+				requests: ['message in detached window']
+			}
+		);
 	});
 
 	test('removeHistoryEntry marks model as deleted and excludes from getLiveSessionItems', async () => {
@@ -8000,13 +9762,25 @@ suite('backfillRestoredPickerState', () => {
 	const model = (identifier: string): ISerializableChatModelInputState['selectedModel'] => ({
 		identifier,
 		metadata: {
-			id: identifier, name: identifier, vendor: 'copilot', version: '1.0', family: 'test',
-			extension: new ExtensionIdentifier('a.b'), isUserSelectable: true, maxInputTokens: 8192, maxOutputTokens: 1024,
+			id: identifier,
+			name: identifier,
+			vendor: 'copilot',
+			version: '1.0',
+			family: 'test',
+			extension: new ExtensionIdentifier('a.b'),
+			isUserSelectable: true,
+			maxInputTokens: 8192,
+			maxOutputTokens: 1024,
 			isDefaultForLocation: {}
 		}
 	});
 	const state = (modeId: string, selectedModel: ISerializableChatModelInputState['selectedModel']): ISerializableChatModelInputState => ({
-		attachments: [], mode: { id: modeId, kind: ChatModeKind.Agent }, selectedModel, inputText: '', selections: [], contrib: {}
+		attachments: [],
+		mode: { id: modeId, kind: ChatModeKind.Agent },
+		selectedModel,
+		inputText: '',
+		selections: [],
+		contrib: {}
 	});
 
 	test('does not backfill selectedModel from stored state when the chosen state has none', () => {
@@ -8020,9 +9794,21 @@ suite('backfillRestoredPickerState', () => {
 	});
 
 	test('promotes a stored custom agent over the default Agent only, never over an explicit mode', () => {
-		assert.strictEqual(backfillRestoredPickerState(state(AGENT, undefined), state('custom-uri', undefined), AGENT)?.mode.id, 'custom-uri', 'default Agent → stored custom agent');
-		assert.strictEqual(backfillRestoredPickerState(state('other-uri', undefined), state('custom-uri', undefined), AGENT)?.mode.id, 'other-uri', 'explicit mode is not overridden');
-		assert.strictEqual(backfillRestoredPickerState(state(AGENT, undefined), state(AGENT, undefined), AGENT)?.mode.id, AGENT, 'stored default Agent leaves chosen Agent');
+		assert.strictEqual(
+			backfillRestoredPickerState(state(AGENT, undefined), state('custom-uri', undefined), AGENT)?.mode.id,
+			'custom-uri',
+			'default Agent → stored custom agent'
+		);
+		assert.strictEqual(
+			backfillRestoredPickerState(state('other-uri', undefined), state('custom-uri', undefined), AGENT)?.mode.id,
+			'other-uri',
+			'explicit mode is not overridden'
+		);
+		assert.strictEqual(
+			backfillRestoredPickerState(state(AGENT, undefined), state(AGENT, undefined), AGENT)?.mode.id,
+			AGENT,
+			'stored default Agent leaves chosen Agent'
+		);
 	});
 
 	test('returns the chosen state unchanged when there is no stored state', () => {
@@ -8038,13 +9824,25 @@ suite('backfillTransferredModel', () => {
 	const model = (identifier: string): ISerializableChatModelInputState['selectedModel'] => ({
 		identifier,
 		metadata: {
-			id: identifier, name: identifier, vendor: 'copilot', version: '1.0', family: 'test',
-			extension: new ExtensionIdentifier('a.b'), isUserSelectable: true, maxInputTokens: 8192, maxOutputTokens: 1024,
+			id: identifier,
+			name: identifier,
+			vendor: 'copilot',
+			version: '1.0',
+			family: 'test',
+			extension: new ExtensionIdentifier('a.b'),
+			isUserSelectable: true,
+			maxInputTokens: 8192,
+			maxOutputTokens: 1024,
 			isDefaultForLocation: {}
 		}
 	});
 	const state = (selectedModel: ISerializableChatModelInputState['selectedModel']): ISerializableChatModelInputState => ({
-		attachments: [], mode: { id: AGENT, kind: ChatModeKind.Agent }, selectedModel, inputText: '', selections: [], contrib: {}
+		attachments: [],
+		mode: { id: AGENT, kind: ChatModeKind.Agent },
+		selectedModel,
+		inputText: '',
+		selections: [],
+		contrib: {}
 	});
 
 	test('backfills the history model when the transferred state dropped its model', () => {
@@ -8072,20 +9870,24 @@ suite('backfillTransferredModel', () => {
 suite('rekeyIntendedModel', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	const intended = (modelId: string): IIntendedModelSelection => ({ modelId, model: upcastPartial<ILanguageModelChatMetadataAndIdentifier>({ identifier: modelId }), reason: ModelSelectionReason.UserSelection });
+	const intended = (modelId: string): IIntendedModelSelection => ({
+		modelId,
+		model: upcastPartial<ILanguageModelChatMetadataAndIdentifier>({ identifier: modelId }),
+		reason: ModelSelectionReason.UserSelection
+	});
 
 	test('moves a selection keyed by the draft type into the materialized type, dropping the draft pool metadata', () => {
 		assert.deepStrictEqual(rekeyIntendedModel(intended('cloud-sandbox:gpt-5.6-sol'), 'cloud-sandbox', 'remote-env-copilot'), {
 			modelId: 'remote-env-copilot:gpt-5.6-sol',
 			model: undefined,
-			reason: ModelSelectionReason.UserSelection,
+			reason: ModelSelectionReason.UserSelection
 		});
 	});
 
 	for (const [name, selection, draftType, realType] of [
 		['the session keeps its type', intended('agent-host-copilotcli:gpt-5.6-sol'), 'agent-host-copilotcli', 'agent-host-copilotcli'],
 		['the selection is not keyed by the draft type', intended('copilot/gpt-5.6-sol'), 'cloud-sandbox', 'remote-env-copilot'],
-		['there is no selection', undefined, 'cloud-sandbox', 'remote-env-copilot'],
+		['there is no selection', undefined, 'cloud-sandbox', 'remote-env-copilot']
 	] as const) {
 		test(`leaves the selection alone when ${name}`, () => {
 			assert.strictEqual(rekeyIntendedModel(selection, draftType, realType), selection);
@@ -8099,7 +9901,23 @@ function toSnapshotExportData(model: IChatModel) {
 		...exp,
 		requests: exp.requests.map(r => {
 			// Destructure properties after `vote` so we can insert `voteDownReason` in the correct position for snapshot compat
-			const { slashCommand, usedContext, contentReferences, codeCitations, timeSpentWaiting, isSystemInitiated: _isSystemInitiated, systemInitiatedLabel: _systemInitiatedLabel, responseTimestamp: _responseTimestamp, elapsedMs: _elapsedMs, completionTokens: _completionTokens, promptTokens: _promptTokens, outputBuffer: _outputBuffer, promptTokenDetails: _promptTokenDetails, copilotCredits: _copilotCredits, ...rest } = r;
+			const {
+				slashCommand,
+				usedContext,
+				contentReferences,
+				codeCitations,
+				timeSpentWaiting,
+				isSystemInitiated: _isSystemInitiated,
+				systemInitiatedLabel: _systemInitiatedLabel,
+				responseTimestamp: _responseTimestamp,
+				elapsedMs: _elapsedMs,
+				completionTokens: _completionTokens,
+				promptTokens: _promptTokens,
+				outputBuffer: _outputBuffer,
+				promptTokenDetails: _promptTokenDetails,
+				copilotCredits: _copilotCredits,
+				...rest
+			} = r;
 			return {
 				...rest,
 				modelState: {
@@ -8114,7 +9932,7 @@ function toSnapshotExportData(model: IChatModel) {
 				usedContext,
 				contentReferences,
 				codeCitations,
-				timeSpentWaiting,
+				timeSpentWaiting
 			};
 		})
 	};

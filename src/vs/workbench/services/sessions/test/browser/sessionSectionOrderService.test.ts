@@ -6,7 +6,13 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { InMemoryStorageService } from '../../../../../platform/storage/common/storage.js';
-import { mergeSectionOrder, resolveSectionOrder, restoreSectionOrderPositions, SessionSectionOrderService, spliceSectionOrder } from '../../browser/sessionSectionOrderService.js';
+import {
+	mergeSectionOrder,
+	resolveSectionOrder,
+	restoreSectionOrderPositions,
+	SessionSectionOrderService,
+	spliceSectionOrder
+} from '../../browser/sessionSectionOrderService.js';
 import { IWorkbenchEnvironmentService } from '../../../environment/common/environmentService.js';
 import { upcastPartial } from '../../../../../base/test/common/mock.js';
 
@@ -14,11 +20,9 @@ import { upcastPartial } from '../../../../../base/test/common/mock.js';
 const agentsWindowEnvironment = upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true });
 
 suite('SessionSectionOrder Helpers', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('resolveSectionOrder', () => {
-
 		test('falls back to default order when nothing is persisted', () => {
 			assert.deepStrictEqual(resolveSectionOrder([], ['a', 'b', 'c']), ['a', 'b', 'c']);
 		});
@@ -42,7 +46,6 @@ suite('SessionSectionOrder Helpers', () => {
 	});
 
 	suite('spliceSectionOrder', () => {
-
 		test('moves before the target', () => {
 			assert.deepStrictEqual(spliceSectionOrder(['a', 'b', 'c'], 'c', 'a', 'before'), ['c', 'a', 'b']);
 		});
@@ -57,7 +60,6 @@ suite('SessionSectionOrder Helpers', () => {
 	});
 
 	suite('mergeSectionOrder', () => {
-
 		test('uses the visible order directly when nothing else is persisted', () => {
 			assert.deepStrictEqual(mergeSectionOrder([], ['b', 'a']), ['b', 'a']);
 		});
@@ -78,7 +80,6 @@ suite('SessionSectionOrder Helpers', () => {
 	});
 
 	suite('restoreSectionOrderPositions', () => {
-
 		test('re-inserts dropped ids after the ids they followed, or first when none of those remain', () => {
 			// 'g1' and 'g3' were dropped; 'w1' moved meanwhile and keeps its new position.
 			assert.deepStrictEqual(restoreSectionOrderPositions(['g2', 'w1'], ['g1', 'w1', 'g2', 'g3'], new Set(['g1', 'g3'])), ['g1', 'g2', 'g3', 'w1']);
@@ -91,7 +92,6 @@ suite('SessionSectionOrder Helpers', () => {
 });
 
 suite('SessionSectionOrderService', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('restores captured positions that retain dropped, and persists them', () => {
@@ -107,18 +107,21 @@ suite('SessionSectionOrderService', () => {
 		service.restorePositions(positions);
 		service.restorePositions(positions);
 
-		assert.deepStrictEqual({
-			afterRetain,
-			restored: service.resolveOrder(['g1', 'g2', 'g3']),
-			reloaded: disposables.add(new SessionSectionOrderService(storageService, agentsWindowEnvironment)).resolveOrder(['g1', 'g2', 'g3']),
-			changes,
-		}, {
-			// Without its position, 'g2' falls back to its default place after 'g1'.
-			afterRetain: ['g3', 'g1', 'g2'],
-			restored: ['g2', 'g3', 'g1'],
-			reloaded: ['g2', 'g3', 'g1'],
-			changes: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				afterRetain,
+				restored: service.resolveOrder(['g1', 'g2', 'g3']),
+				reloaded: disposables.add(new SessionSectionOrderService(storageService, agentsWindowEnvironment)).resolveOrder(['g1', 'g2', 'g3']),
+				changes
+			},
+			{
+				// Without its position, 'g2' falls back to its default place after 'g1'.
+				afterRetain: ['g3', 'g1', 'g2'],
+				restored: ['g2', 'g3', 'g1'],
+				reloaded: ['g2', 'g3', 'g1'],
+				changes: 1
+			}
+		);
 	});
 
 	test('adopts the position and promotion of a former identity unless it has its own', () => {
@@ -135,16 +138,19 @@ suite('SessionSectionOrderService', () => {
 		service.adoptPosition('a', 'renamed-a');
 
 		const ids = ['a', 'b', 'c', 'renamed-a', 'renamed-missing'];
-		assert.deepStrictEqual({
-			order: service.capturePositions(ids).order,
-			promoted: ids.filter(id => service.isPromoted(id)),
-			reloaded: disposables.add(new SessionSectionOrderService(storageService, agentsWindowEnvironment)).capturePositions(ids).order,
-			changes,
-		}, {
-			order: ['b', 'c', 'a', 'renamed-a'],
-			promoted: ['a', 'renamed-a'],
-			reloaded: ['b', 'c', 'a', 'renamed-a'],
-			changes: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				order: service.capturePositions(ids).order,
+				promoted: ids.filter(id => service.isPromoted(id)),
+				reloaded: disposables.add(new SessionSectionOrderService(storageService, agentsWindowEnvironment)).capturePositions(ids).order,
+				changes
+			},
+			{
+				order: ['b', 'c', 'a', 'renamed-a'],
+				promoted: ['a', 'renamed-a'],
+				reloaded: ['b', 'c', 'a', 'renamed-a'],
+				changes: 1
+			}
+		);
 	});
 });

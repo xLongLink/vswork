@@ -26,7 +26,10 @@ import { SEND_IN_BACKGROUND_COMMAND_ID } from '../../../../workbench/contrib/ses
 import { SessionsGrouping } from '../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { SESSIONS_SEND_LATER_ENABLED_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { IScheduledChatsService } from '../../../../workbench/contrib/sessions/browser/scheduledChatsService.js';
-import { SharedChatInputComposerContribution, registerSharedChatInputComposerToolbar } from '../../../../workbench/contrib/sessions/browser/chat/sharedChatInputComposerToolbar.js';
+import {
+	SharedChatInputComposerContribution,
+	registerSharedChatInputComposerToolbar
+} from '../../../../workbench/contrib/sessions/browser/chat/sharedChatInputComposerToolbar.js';
 
 registerSharedChatInputComposerToolbar();
 
@@ -34,7 +37,7 @@ export class SendInBackgroundAction extends Action2 {
 	constructor() {
 		super({
 			id: SEND_IN_BACKGROUND_COMMAND_ID,
-			title: localize2('sessionsSharedChatInput.sendInBackground', "Send in Background"),
+			title: localize2('sessionsSharedChatInput.sendInBackground', 'Send in Background'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: ContextKeyExpr.and(
@@ -43,17 +46,20 @@ export class SendInBackgroundAction extends Action2 {
 				ChatInputSupportsBackgroundContext,
 				ChatContextKeys.inputHasSendableContent,
 				ChatContextKeys.inputBlocked.negate(),
-				ChatContextKeys.chatSessionOptionsValid,
+				ChatContextKeys.chatSessionOptionsValid
 			),
-			keybinding: [{
-				primary: KeyMod.Alt | KeyCode.Enter,
-				when: ChatContextKeys.inChatInput,
-				weight: KeybindingWeight.SessionsContrib,
-			}, {
-				primary: KeyMod.CtrlCmd | KeyCode.Enter,
-				when: ContextKeyExpr.and(ChatContextKeys.inChatInput, SessionsViewGroupingContext.isEqualTo(SessionsGrouping.Inbox)),
-				weight: KeybindingWeight.SessionsContrib,
-			}],
+			keybinding: [
+				{
+					primary: KeyMod.Alt | KeyCode.Enter,
+					when: ChatContextKeys.inChatInput,
+					weight: KeybindingWeight.SessionsContrib
+				},
+				{
+					primary: KeyMod.CtrlCmd | KeyCode.Enter,
+					when: ContextKeyExpr.and(ChatContextKeys.inChatInput, SessionsViewGroupingContext.isEqualTo(SessionsGrouping.Inbox)),
+					weight: KeybindingWeight.SessionsContrib
+				}
+			]
 		});
 	}
 
@@ -71,17 +77,32 @@ export class SendLaterAction extends Action2 {
 	constructor() {
 		super({
 			id: 'sessions.sendLater',
-			title: localize2('sessions.sendLater', "Send Later..."),
+			title: localize2('sessions.sendLater', 'Send Later...'),
 			category: CHAT_CATEGORY,
 			icon: Codicon.clock,
 			f1: true,
-			precondition: ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled, ChatInputCanScheduleContext, ChatContextKeys.inputHasSendableContent, ChatContextKeys.inputBlocked.negate(), ChatContextKeys.currentlyEditing.negate(), ChatContextKeys.currentlyEditingInput.negate()),
+			precondition: ContextKeyExpr.and(
+				IsSessionsWindowContext,
+				ChatContextKeys.enabled,
+				ChatInputCanScheduleContext,
+				ChatContextKeys.inputHasSendableContent,
+				ChatContextKeys.inputBlocked.negate(),
+				ChatContextKeys.currentlyEditing.negate(),
+				ChatContextKeys.currentlyEditingInput.negate()
+			),
 			menu: {
 				id: MenuId.ChatExecuteSecondary,
 				group: 'navigation',
 				order: 99,
-				when: ContextKeyExpr.and(IsSessionsWindowContext, ChatContextKeys.enabled, ContextKeyExpr.equals(`config.${SESSIONS_SEND_LATER_ENABLED_SETTING}`, true), ChatInputCanScheduleContext, ChatContextKeys.currentlyEditing.negate(), ChatContextKeys.currentlyEditingInput.negate()),
-			},
+				when: ContextKeyExpr.and(
+					IsSessionsWindowContext,
+					ChatContextKeys.enabled,
+					ContextKeyExpr.equals(`config.${SESSIONS_SEND_LATER_ENABLED_SETTING}`, true),
+					ChatInputCanScheduleContext,
+					ChatContextKeys.currentlyEditing.negate(),
+					ChatContextKeys.currentlyEditingInput.negate()
+				)
+			}
 		});
 	}
 

@@ -27,28 +27,39 @@ import { ExtHostWebviewPanels } from '../../common/extHostWebviewPanels.js';
 import { SingleProxyRPCProtocol } from './testRPCProtocol.js';
 
 suite('ExtHostCustomEditors document disposal', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let editors: ExtHostCustomEditors;
 
 	setup(() => {
-		const proxy = new class extends mock<MainThreadCustomEditorsShape>() {
-			override $registerCustomEditorProvider(): void { }
-			override $registerTextEditorProvider(): void { }
-			override $unregisterEditorProvider(): void { }
-		};
-		editors = new ExtHostCustomEditors(SingleProxyRPCProtocol(proxy), new class extends mock<ExtHostDocuments>() { }, undefined,
-			new class extends mock<ExtHostWebviews>() { }, new class extends mock<ExtHostWebviewPanels>() { });
+		const proxy = new (class extends mock<MainThreadCustomEditorsShape>() {
+			override $registerCustomEditorProvider(): void {}
+			override $registerTextEditorProvider(): void {}
+			override $unregisterEditorProvider(): void {}
+		})();
+		editors = new ExtHostCustomEditors(
+			SingleProxyRPCProtocol(proxy),
+			new (class extends mock<ExtHostDocuments>() {})(),
+			undefined,
+			new (class extends mock<ExtHostWebviews>() {})(),
+			new (class extends mock<ExtHostWebviewPanels>() {})()
+		);
 	});
 
 	const viewType = 'custom-document-test';
 	const resource = URI.file('/test/document');
 
 	function register(document: vscode.CustomDocument): vscode.Disposable {
-		return store.add(editors.registerCustomEditorProvider(nullExtensionDescription, viewType, {
-			openCustomDocument: () => document,
-			resolveCustomEditor: () => { }
-		}, {}));
+		return store.add(
+			editors.registerCustomEditorProvider(
+				nullExtensionDescription,
+				viewType,
+				{
+					openCustomDocument: () => document,
+					resolveCustomEditor: () => {}
+				},
+				{}
+			)
+		);
 	}
 
 	function open(): Promise<{ editable: boolean }> {
@@ -81,7 +92,7 @@ suite('ExtHostCustomEditors document disposal', () => {
 		const registration = register({ uri: resource, dispose: () => disposed++ });
 		await open();
 		registration.dispose();
-		store.add(editors.registerCustomEditorProvider(nullExtensionDescription, viewType, { resolveCustomTextEditor: () => { } }, {}));
+		store.add(editors.registerCustomEditorProvider(nullExtensionDescription, viewType, { resolveCustomTextEditor: () => {} }, {}));
 		await editors.$disposeCustomDocument(resource, viewType);
 		assert.strictEqual(disposed, 1);
 	});
@@ -96,11 +107,16 @@ suite('ExtHostCustomEditors document disposal', () => {
 
 	test('removes the entry before invoking a throwing document dispose callback', async () => {
 		const error = new Error('expected document disposal failure');
-		const registration = register({ uri: resource, dispose: () => { throw error; } });
+		const registration = register({
+			uri: resource,
+			dispose: () => {
+				throw error;
+			}
+		});
 		await open();
 		registration.dispose();
 		await assert.rejects(editors.$disposeCustomDocument(resource, viewType), error);
-		register({ uri: resource, dispose: () => { } });
+		register({ uri: resource, dispose: () => {} });
 		await open();
 		await editors.$disposeCustomDocument(resource, viewType);
 	});
@@ -108,7 +124,12 @@ suite('ExtHostCustomEditors document disposal', () => {
 	test('uses the stored resource key when the document URI has changed', async () => {
 		let currentUri = resource;
 		let disposed = 0;
-		const registration = register({ get uri() { return currentUri; }, dispose: () => disposed++ });
+		const registration = register({
+			get uri() {
+				return currentUri;
+			},
+			dispose: () => disposed++
+		});
 		await open();
 		currentUri = URI.file('/test/renamed');
 		registration.dispose();
@@ -121,7 +142,6 @@ suite('ExtHostCustomEditors document disposal', () => {
 });
 
 suite('ExtHostCustomEditors backups', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const viewType = 'custom-document-backup-test';
 	const resource = URI.file('/test/document');
@@ -133,27 +153,34 @@ suite('ExtHostCustomEditors backups', () => {
 	setup(() => {
 		backups = [];
 		deleted = [];
-		const proxy = new class extends mock<MainThreadCustomEditorsShape>() {
-			override $registerCustomEditorProvider(): void { }
-			override $unregisterEditorProvider(): void { }
-		};
-		const storagePaths = new class extends mock<IExtensionStoragePaths>() {
-			override workspaceValue() { return URI.file('/test/backups'); }
-		};
-		editors = new ExtHostCustomEditors(SingleProxyRPCProtocol(proxy), new class extends mock<ExtHostDocuments>() { }, storagePaths,
-			new class extends mock<ExtHostWebviews>() { }, new class extends mock<ExtHostWebviewPanels>() { });
+		const proxy = new (class extends mock<MainThreadCustomEditorsShape>() {
+			override $registerCustomEditorProvider(): void {}
+			override $unregisterEditorProvider(): void {}
+		})();
+		const storagePaths = new (class extends mock<IExtensionStoragePaths>() {
+			override workspaceValue() {
+				return URI.file('/test/backups');
+			}
+		})();
+		editors = new ExtHostCustomEditors(
+			SingleProxyRPCProtocol(proxy),
+			new (class extends mock<ExtHostDocuments>() {})(),
+			storagePaths,
+			new (class extends mock<ExtHostWebviews>() {})(),
+			new (class extends mock<ExtHostWebviewPanels>() {})()
+		);
 		const provider: vscode.CustomEditorProvider = {
 			onDidChangeCustomDocument: Event.None,
-			openCustomDocument: uri => ({ uri, dispose: () => { } }),
-			resolveCustomEditor: () => { },
-			saveCustomDocument: async () => { },
-			saveCustomDocumentAs: async () => { },
-			revertCustomDocument: async () => { },
+			openCustomDocument: uri => ({ uri, dispose: () => {} }),
+			resolveCustomEditor: () => {},
+			saveCustomDocument: async () => {},
+			saveCustomDocumentAs: async () => {},
+			revertCustomDocument: async () => {},
 			backupCustomDocument: (_document, context) => {
 				const result = new DeferredPromise<vscode.CustomDocumentBackup>();
 				backups.push({ destination: context.destination.toString(), result });
 				return result.p;
-			},
+			}
 		};
 		store.add(editors.registerCustomEditorProvider(nullExtensionDescription, viewType, provider, {}));
 	});
@@ -172,17 +199,23 @@ suite('ExtHostCustomEditors backups', () => {
 		completeBackup(1, 'B');
 		const secondId = await second;
 		completeBackup(0, 'A');
-		const firstResult = await first.then(id => id, error => isCancellationError(error) ? 'cancelled' : error);
+		const firstResult = await first.then(
+			id => id,
+			error => (isCancellationError(error) ? 'cancelled' : error)
+		);
 		const deletedBeforeSave = [...deleted];
 		await editors.$onSave(resource, viewType, CancellationToken.None);
 		await editors.$disposeCustomDocument(resource, viewType);
 
-		assert.deepStrictEqual({ firstResult, secondId, deletedBeforeSave, deletedAfterSave: deleted }, {
-			firstResult: 'cancelled',
-			secondId: 'B',
-			deletedBeforeSave: ['A'],
-			deletedAfterSave: ['A', 'B'],
-		});
+		assert.deepStrictEqual(
+			{ firstResult, secondId, deletedBeforeSave, deletedAfterSave: deleted },
+			{
+				firstResult: 'cancelled',
+				secondId: 'B',
+				deletedBeforeSave: ['A'],
+				deletedAfterSave: ['A', 'B']
+			}
+		);
 	});
 
 	test('suggests a new UUID destination for every backup, also after reopening', async () => {
@@ -201,7 +234,6 @@ suite('ExtHostCustomEditors backups', () => {
 });
 
 suite('ExtHostCustomEditors outline', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const viewType = 'custom-document-outline-test';
 	const resource = URI.file('/test/document');
@@ -211,28 +243,58 @@ suite('ExtHostCustomEditors outline', () => {
 		const revealed: { name: string; preserveFocus: boolean }[] = [];
 		const outlineChanged = store.add(new Emitter<void>());
 		const introduction: vscode.CustomEditorOutlineSymbol = { name: 'Introduction', detail: 'Page 1', kind: SymbolKind.String };
-		const methods: vscode.CustomEditorOutlineSymbol = { name: 'Methods', kind: SymbolKind.String, children: [{ name: 'Background', kind: SymbolKind.String }] };
+		const methods: vscode.CustomEditorOutlineSymbol = {
+			name: 'Methods',
+			kind: SymbolKind.String,
+			children: [{ name: 'Background', kind: SymbolKind.String }]
+		};
 		const outline = {
 			symbols: [introduction, methods],
 			activeSymbol: methods.children![0],
 			onDidChange: outlineChanged.event,
-			revealSymbol: ({ name }: vscode.CustomEditorOutlineSymbol, { preserveFocus }: { preserveFocus: boolean }) => { revealed.push({ name, preserveFocus }); },
-		};
-		const panel = new class extends mock<NonNullable<ReturnType<ExtHostWebviewPanels['getWebviewPanel']>>>() { override onDidDispose = Event.None; };
-		const editors = new ExtHostCustomEditors(SingleProxyRPCProtocol(new class extends mock<MainThreadCustomEditorsShape>() {
-			override $registerCustomEditorProvider(): void { }
-			override $unregisterEditorProvider(): void { }
-			override $onDidChangeCustomEditorOutline(_handle: string, version: number, symbols: ICustomEditorOutlineSymbol[] | undefined, activeSymbol: number): void {
-				changes.push({ version, symbols, activeSymbol });
+			revealSymbol: ({ name }: vscode.CustomEditorOutlineSymbol, { preserveFocus }: { preserveFocus: boolean }) => {
+				revealed.push({ name, preserveFocus });
 			}
-		}), new class extends mock<ExtHostDocuments>() { }, undefined, new class extends mock<ExtHostWebviews>() { }, new class extends mock<ExtHostWebviewPanels>() {
-			override getWebviewPanel() { return panel; }
-		});
-		const registration = store.add(editors.registerCustomEditorProvider({ ...nullExtensionDescription, enabledApiProposals: ['customEditorOutline'] }, viewType, {
-			openCustomDocument: uri => ({ uri, dispose: () => { } }),
-			resolveCustomEditor: () => { },
-			resolveCustomEditorOutline: () => outline,
-		}, {}));
+		};
+		const panel = new (class extends mock<NonNullable<ReturnType<ExtHostWebviewPanels['getWebviewPanel']>>>() {
+			override onDidDispose = Event.None;
+		})();
+		const editors = new ExtHostCustomEditors(
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadCustomEditorsShape>() {
+					override $registerCustomEditorProvider(): void {}
+					override $unregisterEditorProvider(): void {}
+					override $onDidChangeCustomEditorOutline(
+						_handle: string,
+						version: number,
+						symbols: ICustomEditorOutlineSymbol[] | undefined,
+						activeSymbol: number
+					): void {
+						changes.push({ version, symbols, activeSymbol });
+					}
+				})()
+			),
+			new (class extends mock<ExtHostDocuments>() {})(),
+			undefined,
+			new (class extends mock<ExtHostWebviews>() {})(),
+			new (class extends mock<ExtHostWebviewPanels>() {
+				override getWebviewPanel() {
+					return panel;
+				}
+			})()
+		);
+		const registration = store.add(
+			editors.registerCustomEditorProvider(
+				{ ...nullExtensionDescription, enabledApiProposals: ['customEditorOutline'] },
+				viewType,
+				{
+					openCustomDocument: uri => ({ uri, dispose: () => {} }),
+					resolveCustomEditor: () => {},
+					resolveCustomEditorOutline: () => outline
+				},
+				{}
+			)
+		);
 		await editors.$createCustomDocument(resource, viewType, undefined, undefined, CancellationToken.None);
 		await editors.$resolveCustomEditorOutline('panel', viewType, resource, CancellationToken.None);
 
@@ -250,18 +312,27 @@ suite('ExtHostCustomEditors outline', () => {
 		await editors.$disposeCustomDocument(resource, viewType);
 
 		const background = { id: 2, name: 'Background', detail: undefined, kind: LanguageSymbolKind.String, children: undefined };
-		assert.deepStrictEqual({ changes, revealed }, {
-			changes: [
-				{
-					version: 1, activeSymbol: 2, symbols: [
-						{ id: 0, name: 'Introduction', detail: 'Page 1', kind: LanguageSymbolKind.String, children: undefined },
-						{ id: 1, name: 'Methods', detail: undefined, kind: LanguageSymbolKind.String, children: [background] },
-					]
-				},
-				{ version: 1, activeSymbol: 0, symbols: undefined },
-				{ version: 2, activeSymbol: -1, symbols: [{ id: 0, name: 'Methods', detail: undefined, kind: LanguageSymbolKind.String, children: [{ ...background, id: 1 }] }] },
-			],
-			revealed: [{ name: 'Background', preserveFocus: true }],
-		});
+		assert.deepStrictEqual(
+			{ changes, revealed },
+			{
+				changes: [
+					{
+						version: 1,
+						activeSymbol: 2,
+						symbols: [
+							{ id: 0, name: 'Introduction', detail: 'Page 1', kind: LanguageSymbolKind.String, children: undefined },
+							{ id: 1, name: 'Methods', detail: undefined, kind: LanguageSymbolKind.String, children: [background] }
+						]
+					},
+					{ version: 1, activeSymbol: 0, symbols: undefined },
+					{
+						version: 2,
+						activeSymbol: -1,
+						symbols: [{ id: 0, name: 'Methods', detail: undefined, kind: LanguageSymbolKind.String, children: [{ ...background, id: 1 }] }]
+					}
+				],
+				revealed: [{ name: 'Background', preserveFocus: true }]
+			}
+		);
 	});
 });

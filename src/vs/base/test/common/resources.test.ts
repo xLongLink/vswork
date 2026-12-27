@@ -7,23 +7,30 @@ import { toSlashes } from '../../common/extpath.js';
 import { Schemas } from '../../common/network.js';
 import { posix, win32 } from '../../common/path.js';
 import { isWindows } from '../../common/platform.js';
-import { addTrailingPathSeparator, basename, dirname, distinctParents, extUri, extUriIgnorePathCase, hasTrailingPathSeparator, isAbsolutePath, joinPath, normalizePath, relativePath, removeTrailingPathSeparator, resolvePath } from '../../common/resources.js';
+import {
+	addTrailingPathSeparator,
+	basename,
+	dirname,
+	distinctParents,
+	extUri,
+	extUriIgnorePathCase,
+	hasTrailingPathSeparator,
+	isAbsolutePath,
+	joinPath,
+	normalizePath,
+	relativePath,
+	removeTrailingPathSeparator,
+	resolvePath
+} from '../../common/resources.js';
 import { URI } from '../../common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
-
 suite('Resources', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('distinctParents', () => {
-
 		// Basic
-		let resources = [
-			URI.file('/some/folderA/file.txt'),
-			URI.file('/some/folderB/file.txt'),
-			URI.file('/some/folderC/file.txt')
-		];
+		let resources = [URI.file('/some/folderA/file.txt'), URI.file('/some/folderB/file.txt'), URI.file('/some/folderC/file.txt')];
 
 		let distinct = distinctParents(resources, r => r);
 		assert.strictEqual(distinct.length, 3);
@@ -124,7 +131,8 @@ suite('Resources', () => {
 
 		assert.strictEqual(
 			joinPath(URI.from({ scheme: 'myScheme', authority: 'authority', path: '/path', query: 'query', fragment: 'fragment' }), '/file.js').toString(),
-			'myScheme://authority/path/file.js?query#fragment');
+			'myScheme://authority/path/file.js?query#fragment'
+		);
 	});
 
 	test('normalizePath', () => {
@@ -250,7 +258,12 @@ suite('Resources', () => {
 
 		assert.strictEqual(util.relativePath(u1, u2), expectedPath, `from ${u1.toString()} to ${u2.toString()}`);
 		if (expectedPath !== undefined && !ignoreJoin) {
-			assertEqualURI(removeTrailingPathSeparator(joinPath(u1, expectedPath)), removeTrailingPathSeparator(u2), 'joinPath on relativePath should be equal', ignoreCase);
+			assertEqualURI(
+				removeTrailingPathSeparator(joinPath(u1, expectedPath)),
+				removeTrailingPathSeparator(u2),
+				'joinPath on relativePath should be equal',
+				ignoreCase
+			);
 		}
 	}
 
@@ -308,7 +321,11 @@ suite('Resources', () => {
 		if (!p.isAbsolute(path)) {
 			let expectedPath = isWindows ? toSlashes(path) : path;
 			expectedPath = expectedPath.startsWith('./') ? expectedPath.substr(2) : expectedPath;
-			assert.strictEqual(relativePath(u1, actual), expectedPath, `relativePath (${u1.toString()}) on actual (${actual.toString()}) should be to path (${expectedPath})`);
+			assert.strictEqual(
+				relativePath(u1, actual),
+				expectedPath,
+				`relativePath (${u1.toString()}) on actual (${actual.toString()}) should be to path (${expectedPath})`
+			);
 		}
 	}
 
@@ -348,12 +365,9 @@ suite('Resources', () => {
 		assertResolve(URI.parse('foo://server/foo/bar'), './file.js', URI.parse('foo://server/foo/bar/file.js'));
 		assertResolve(URI.parse('foo://server/foo/bar'), 'c:\\a1\\b1', URI.parse('foo://server/c:/a1/b1'));
 		assertResolve(URI.parse('foo://server/foo/bar'), 'c:\\', URI.parse('foo://server/c:'));
-
-
 	});
 
 	function assertIsEqual(u1: URI, u2: URI, ignoreCase: boolean | undefined, expected: boolean) {
-
 		const util = ignoreCase ? extUriIgnorePathCase : extUri;
 
 		assert.strictEqual(util.isEqual(u1, u2), expected, `${u1.toString()}${expected ? '===' : '!=='}${u2.toString()}`);
@@ -364,7 +378,6 @@ suite('Resources', () => {
 			assert.strictEqual(u1.toString() === u2.toString(), expected);
 		}
 	}
-
 
 	test('isEqual', () => {
 		const fileURI = isWindows ? URI.file('c:\\foo\\bar') : URI.file('/foo/bar');
@@ -402,7 +415,6 @@ suite('Resources', () => {
 	});
 
 	test('isEqualOrParent', () => {
-
 		const fileURI = isWindows ? URI.file('c:\\foo\\bar') : URI.file('/foo/bar');
 		const fileURI2 = isWindows ? URI.file('c:\\foo') : URI.file('/foo');
 		const fileURI2b = isWindows ? URI.file('C:\\Foo\\') : URI.file('/Foo/');
@@ -465,7 +477,7 @@ suite('Resources', () => {
 					['..\\'.repeat(12) + 'outside.txt', false],
 					['..%255Coutside.txt', true],
 					['nested\\file.txt?query=1', false],
-					['nested\\file.txt#fragment', false],
+					['nested\\file.txt#fragment', false]
 				];
 
 				assert.deepStrictEqual(
@@ -483,7 +495,7 @@ suite('Resources', () => {
 		assert.deepStrictEqual(
 			[
 				...paths.map(path => extUri.isEqualOrParent(joinPath(root, path), root)),
-				extUri.isEqualOrParent(root.with({ path: '/c:/lab/outside.txt' }), root.with({ path: `${root.path}/..` })),
+				extUri.isEqualOrParent(root.with({ path: '/c:/lab/outside.txt' }), root.with({ path: `${root.path}/..` }))
 			],
 			[true, false, true, false]
 		);
@@ -498,7 +510,7 @@ suite('Resources', () => {
 				[String.raw`/\server/share/ws/readme.md`, true],
 				[String.raw`/\server/share/ws/nested\..\readme.md`, true],
 				[String.raw`/\SERVER/SHARE/WS/nested\..\readme.md`, ignoreCase],
-				[String.raw`/\server/share/ws/..\..\..\server\share\ws\marker.txt`, false],
+				[String.raw`/\server/share/ws/..\..\..\server\share\ws\marker.txt`, false]
 			];
 
 			assert.deepStrictEqual(
@@ -524,11 +536,13 @@ suite('Resources', () => {
 				{ base: child.with({ authority: 'other' }), expected: false },
 				{ base: child.with({ query: 'version=1' }), expected: false },
 				{ base: child.with({ fragment: 'section' }), expected: false },
-				{ base: child.with({ fragment: 'section' }), ignoreFragment: true, expected: true },
+				{ base: child.with({ fragment: 'section' }), ignoreFragment: true, expected: true }
 			];
 
 			assert.deepStrictEqual(
-				cases.map(({ base, parent = root, ignoreFragment = false }) => util.isEqualOrParent(base, parent, ignoreFragment, /* forcePosixSemantics */ true)),
+				cases.map(({ base, parent = root, ignoreFragment = false }) =>
+					util.isEqualOrParent(base, parent, ignoreFragment, /* forcePosixSemantics */ true)
+				),
 				cases.map(({ expected }) => expected)
 			);
 		});

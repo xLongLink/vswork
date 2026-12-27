@@ -67,7 +67,7 @@ export class BasicExecuteStrategy extends Disposable implements ITerminalExecute
 	readonly type = 'basic';
 	private readonly _startMarker = this._register(new MutableDisposable<IXtermMarker>());
 
-	private readonly _onDidCreateStartMarker = this._register(new Emitter<IXtermMarker | undefined>);
+	private readonly _onDidCreateStartMarker = this._register(new Emitter<IXtermMarker | undefined>());
 	public onDidCreateStartMarker: Event<IXtermMarker | undefined> = this._onDidCreateStartMarker.event;
 
 	/**
@@ -83,12 +83,17 @@ export class BasicExecuteStrategy extends Disposable implements ITerminalExecute
 		private readonly _hasReceivedUserInput: () => boolean,
 		private readonly _commandDetection: ICommandDetectionCapability,
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
-		@ITerminalLogService private readonly _logService: ITerminalLogService,
+		@ITerminalLogService private readonly _logService: ITerminalLogService
 	) {
 		super();
 	}
 
-	async execute(commandLine: string, token: CancellationToken, commandId?: string, _commandLineForMetadata?: string): Promise<ITerminalExecuteStrategyResult> {
+	async execute(
+		commandLine: string,
+		token: CancellationToken,
+		commandId?: string,
+		_commandLineForMetadata?: string
+	): Promise<ITerminalExecuteStrategyResult> {
 		const store = new DisposableStore();
 		// Track with strategy lifetime so listeners are cleaned up if the
 		// strategy is disposed while execute() is still running. Using a
@@ -113,7 +118,7 @@ export class BasicExecuteStrategy extends Disposable implements ITerminalExecute
 				return {
 					output: undefined,
 					exitCode: this._instance.exitCode,
-					additionalInformation: `Command exited with code ${this._instance.exitCode}`,
+					additionalInformation: `Command exited with code ${this._instance.exitCode}`
 				};
 			}
 
@@ -164,7 +169,7 @@ export class BasicExecuteStrategy extends Disposable implements ITerminalExecute
 					this._log('onDone via terminal disposal');
 					return { type: 'disposal' } as const;
 				}),
-				Event.toPromise(this._instance.onExit, store).then((exitCodeOrError) => {
+				Event.toPromise(this._instance.onExit, store).then(exitCodeOrError => {
 					this._log(`onDone via process exit (${formatExitCodeOrError(exitCodeOrError)})`);
 					return { type: 'processExit', exitCodeOrError } as const;
 				}),
@@ -172,7 +177,7 @@ export class BasicExecuteStrategy extends Disposable implements ITerminalExecute
 				// the end event doesn't fire for some reason.
 				trackIdleOnPrompt(this._instance, idlePollInterval * 3, store, idlePollInterval, this._logService).then(() => {
 					this._log('onDone long idle prompt');
-				}),
+				})
 			]);
 
 			// Ensure xterm is available
@@ -230,7 +235,7 @@ export class BasicExecuteStrategy extends Disposable implements ITerminalExecute
 			// Wait for the next end execution event - note that this may not correspond to the actual
 			// execution requested
 			this._log('Waiting for done event');
-			const onDoneResult = await Promise.race([onDone, alternateBufferPromise.then(() => ({ type: 'alternateBuffer' } as const))]);
+			const onDoneResult = await Promise.race([onDone, alternateBufferPromise.then(() => ({ type: 'alternateBuffer' }) as const)]);
 			if (onDoneResult && onDoneResult.type === 'disposal') {
 				throw new Error('The terminal was closed');
 			}
@@ -309,7 +314,7 @@ export class BasicExecuteStrategy extends Disposable implements ITerminalExecute
 			return {
 				output,
 				additionalInformation: additionalInformationLines.length > 0 ? additionalInformationLines.join('\n') : undefined,
-				exitCode,
+				exitCode
 			};
 		} finally {
 			this._executionStores.delete(store);

@@ -13,10 +13,28 @@ import { ISelection } from '../../../editor/common/core/selection.js';
 import { IDecorationOptions, IDecorationRenderOptions } from '../../../editor/common/editorCommon.js';
 import { ISingleEditOperation } from '../../../editor/common/core/editOperation.js';
 import { CommandsRegistry } from '../../../platform/commands/common/commands.js';
-import { ITextEditorOptions, IResourceEditorInput, EditorActivation, EditorResolution, ITextEditorDiffInformation, isTextEditorDiffInformationEqual, ITextEditorChange } from '../../../platform/editor/common/editor.js';
+import {
+	ITextEditorOptions,
+	IResourceEditorInput,
+	EditorActivation,
+	EditorResolution,
+	ITextEditorDiffInformation,
+	isTextEditorDiffInformationEqual,
+	ITextEditorChange
+} from '../../../platform/editor/common/editor.js';
 import { ServicesAccessor } from '../../../platform/instantiation/common/instantiation.js';
 import { MainThreadTextEditor } from './mainThreadEditor.js';
-import { ExtHostContext, ExtHostEditorsShape, IApplyEditsOptions, ITextDocumentShowOptions, ITextEditorConfigurationUpdate, ITextEditorPositionData, IUndoStopOptions, MainThreadTextEditorsShape, TextEditorRevealType } from '../common/extHost.protocol.js';
+import {
+	ExtHostContext,
+	ExtHostEditorsShape,
+	IApplyEditsOptions,
+	ITextDocumentShowOptions,
+	ITextEditorConfigurationUpdate,
+	ITextEditorPositionData,
+	IUndoStopOptions,
+	MainThreadTextEditorsShape,
+	TextEditorRevealType
+} from '../common/extHost.protocol.js';
 import { editorGroupToColumn, columnToEditorGroup, EditorGroupColumn } from '../../services/editor/common/editorGroupColumn.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
 import { IEditorGroupsService } from '../../services/editor/common/editorGroupsService.js';
@@ -44,7 +62,6 @@ export interface IMainThreadEditorLocator {
 }
 
 export class MainThreadTextEditors implements MainThreadTextEditorsShape {
-
 	private static INSTANCE_COUNT: number = 0;
 
 	private readonly _instanceId: string;
@@ -78,7 +95,7 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
 	}
 
 	dispose(): void {
-		Object.keys(this._textEditorsListenersMap).forEach((editorId) => {
+		Object.keys(this._textEditorsListenersMap).forEach(editorId => {
 			dispose(this._textEditorsListenersMap[editorId]);
 		});
 		this._textEditorsListenersMap = Object.create(null);
@@ -92,15 +109,19 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
 	handleTextEditorAdded(textEditor: MainThreadTextEditor): void {
 		const id = textEditor.getId();
 		const toDispose: IDisposable[] = [];
-		toDispose.push(textEditor.onPropertiesChanged((data) => {
-			this._proxy.$acceptEditorPropertiesChanged(id, data);
-		}));
+		toDispose.push(
+			textEditor.onPropertiesChanged(data => {
+				this._proxy.$acceptEditorPropertiesChanged(id, data);
+			})
+		);
 
 		const diffInformationObs = this._getTextEditorDiffInformation(textEditor, toDispose);
-		toDispose.push(autorun(reader => {
-			const diffInformation = diffInformationObs.read(reader);
-			this._proxy.$acceptEditorDiffInformation(id, diffInformation);
-		}));
+		toDispose.push(
+			autorun(reader => {
+				const diffInformation = diffInformationObs.read(reader);
+				this._proxy.$acceptEditorDiffInformation(id, diffInformation);
+			})
+		);
 
 		this._textEditorsListenersMap[id] = toDispose;
 	}
@@ -111,7 +132,6 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
 	}
 
 	private _updateActiveAndVisibleTextEditors(): void {
-
 		// editor columns
 		const editorPositionData = this._getTextEditorPositionData();
 		if (!objectEquals(this._editorPositionData, editorPositionData)) {
@@ -138,10 +158,9 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
 		}
 
 		// Check if the TextModel belongs to a DiffEditor
-		const [diffEditor] = this._codeEditorService.listDiffEditors()
-			.filter(d =>
-				d.getOriginalEditor().getId() === codeEditor.getId() ||
-				d.getModifiedEditor().getId() === codeEditor.getId());
+		const [diffEditor] = this._codeEditorService
+			.listDiffEditors()
+			.filter(d => d.getOriginalEditor().getId() === codeEditor.getId() || d.getModifiedEditor().getId() === codeEditor.getId());
 
 		const editorModelObs = diffEditor
 			? observableFromEvent(this, diffEditor.onDidChangeModel, () => diffEditor.getModel())
@@ -162,12 +181,11 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
 
 				toDispose.push(quickDiffModelRef);
 				return observableFromEvent(this, quickDiffModelRef.object.onDidChange, () => {
-					return quickDiffModelRef.object.getQuickDiffResults()
-						.map(result => ({
-							original: result.original,
-							modified: result.modified,
-							changes: result.changes2
-						}));
+					return quickDiffModelRef.object.getQuickDiffResults().map(result => ({
+						original: result.original,
+						modified: result.modified,
+						changes: result.changes2
+					}));
 				});
 			}
 
@@ -183,14 +201,17 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
 			toDispose.push(quickDiffModelRef);
 			return observableFromEvent(Event.any(quickDiffModelRef.object.onDidChange, diffEditor.onDidUpdateDiff), () => {
 				const diffChanges = diffEditor.getDiffComputationResult()?.changes2 ?? [];
-				const diffInformation = [{
-					original: editorModel.original.uri,
-					modified: editorModel.modified.uri,
-					changes: diffChanges.map(change => change as LineRangeMapping)
-				}];
+				const diffInformation = [
+					{
+						original: editorModel.original.uri,
+						modified: editorModel.modified.uri,
+						changes: diffChanges.map(change => change as LineRangeMapping)
+					}
+				];
 
 				// Add quick diff information from secondary/contributed providers
-				const quickDiffInformation = quickDiffModelRef.object.getQuickDiffResults()
+				const quickDiffInformation = quickDiffModelRef.object
+					.getQuickDiffResults()
 					.filter(result => result.providerKind !== 'primary')
 					.map(result => ({
 						original: result.original,
@@ -203,38 +224,37 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
 			});
 		});
 
-		return derivedOpts({
-			owner: this,
-			equalsFn: (diff1, diff2) => equals(diff1, diff2, (a, b) =>
-				isTextEditorDiffInformationEqual(this._uriIdentityService, a, b))
-		}, reader => {
-			const editorModel = editorModelObs.read(reader);
-			const editorChanges = editorChangesObs.read(reader).read(reader);
-			if (!editorModel || !editorChanges) {
-				return undefined;
-			}
+		return derivedOpts(
+			{
+				owner: this,
+				equalsFn: (diff1, diff2) => equals(diff1, diff2, (a, b) => isTextEditorDiffInformationEqual(this._uriIdentityService, a, b))
+			},
+			reader => {
+				const editorModel = editorModelObs.read(reader);
+				const editorChanges = editorChangesObs.read(reader).read(reader);
+				if (!editorModel || !editorChanges) {
+					return undefined;
+				}
 
-			const documentVersion = isITextModel(editorModel)
-				? editorModel.getVersionId()
-				: editorModel.modified.getVersionId();
+				const documentVersion = isITextModel(editorModel) ? editorModel.getVersionId() : editorModel.modified.getVersionId();
 
-			return editorChanges.map(change => {
-				const changes: ITextEditorChange[] = change.changes
-					.map(change => [
+				return editorChanges.map(change => {
+					const changes: ITextEditorChange[] = change.changes.map(change => [
 						change.original.startLineNumber,
 						change.original.endLineNumberExclusive,
 						change.modified.startLineNumber,
 						change.modified.endLineNumberExclusive
 					]);
 
-				return {
-					documentVersion,
-					original: change.original,
-					modified: change.modified,
-					changes
-				};
-			});
-		});
+					return {
+						documentVersion,
+						original: change.original,
+						modified: change.modified,
+						changes
+					};
+				});
+			}
+		);
 	}
 
 	// --- from extension host process
@@ -271,10 +291,13 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
 		const mainThreadEditor = this._editorLocator.getEditor(id);
 		if (mainThreadEditor) {
 			const model = mainThreadEditor.getModel();
-			await this._editorService.openEditor({
-				resource: model.uri,
-				options: { preserveFocus: false }
-			}, columnToEditorGroup(this._editorGroupService, this._configurationService, position));
+			await this._editorService.openEditor(
+				{
+					resource: model.uri,
+					options: { preserveFocus: false }
+				},
+				columnToEditorGroup(this._editorGroupService, this._configurationService, position)
+			);
 			return;
 		}
 	}

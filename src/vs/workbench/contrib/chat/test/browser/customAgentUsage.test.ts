@@ -33,26 +33,50 @@ suite('CustomAgentUsageContribution', () => {
 		{ uri: `file:///extensions/${chatExtensionId}/agents/plan.agent.md`, source: chatExtensionSource },
 		{ uri: 'file:///host/builtin/ask.agent.md', source: { storage: PromptsStorage.builtIn } },
 		// An organization agent synced to an Agent Host is only recognizable by its original location.
-		{ uri: 'agent-host:/synced/agents/security.agent.md', source: chatExtensionSource, sourceUri: `file:///user/globalStorage/${chatExtensionId}/github/contoso/agents/security.agent.md` },
+		{
+			uri: 'agent-host:/synced/agents/security.agent.md',
+			source: chatExtensionSource,
+			sourceUri: `file:///user/globalStorage/${chatExtensionId}/github/contoso/agents/security.agent.md`
+		}
 	];
 
-	const defaultMode: IChatRequestModeInfo = { kind: ChatModeKind.Agent, isBuiltin: true, modeInstructions: undefined, telemetryModeId: 'agent', applyCodeBlockSuggestionId: undefined };
+	const defaultMode: IChatRequestModeInfo = {
+		kind: ChatModeKind.Agent,
+		isBuiltin: true,
+		modeInstructions: undefined,
+		telemetryModeId: 'agent',
+		applyCodeBlockSuggestionId: undefined
+	};
 	function customMode(uri: string): IChatRequestModeInfo {
-		return { kind: ChatModeKind.Agent, isBuiltin: false, modeInstructions: { uri: URI.parse(uri), name: '', content: '', toolReferences: [] }, telemetryModeId: 'custom', applyCodeBlockSuggestionId: undefined };
+		return {
+			kind: ChatModeKind.Agent,
+			isBuiltin: false,
+			modeInstructions: { uri: URI.parse(uri), name: '', content: '', toolReferences: [] },
+			telemetryModeId: 'custom',
+			applyCodeBlockSuggestionId: undefined
+		};
 	}
 
 	test('records the count and last use of agents not built into the product', async () => {
 		const storage = disposables.add(new InMemoryStorageService());
 		const accepted = disposables.add(new Emitter<IChatRequestAcceptedEvent>());
-		disposables.add(new CustomAgentUsageContribution(
-			upcastPartial<IChatService>({ onDidAcceptRequest: accepted.event }),
-			upcastPartial<ICustomizationHarnessService>({
-				getCustomAgents: async () => agents.map(({ uri, source, sourceUri }) => upcastPartial<ICustomAgent>({ id: uri, uri: URI.parse(uri), source, sourceUri: sourceUri ? URI.parse(sourceUri) : undefined })),
-			}),
-			upcastPartial<IProductService>({ ...TestProductService, defaultChatAgent: upcastPartial<NonNullable<IProductService['defaultChatAgent']>>({ chatExtensionId }) }),
-			storage,
-			new NullLogService(),
-		));
+		disposables.add(
+			new CustomAgentUsageContribution(
+				upcastPartial<IChatService>({ onDidAcceptRequest: accepted.event }),
+				upcastPartial<ICustomizationHarnessService>({
+					getCustomAgents: async () =>
+						agents.map(({ uri, source, sourceUri }) =>
+							upcastPartial<ICustomAgent>({ id: uri, uri: URI.parse(uri), source, sourceUri: sourceUri ? URI.parse(sourceUri) : undefined })
+						)
+				}),
+				upcastPartial<IProductService>({
+					...TestProductService,
+					defaultChatAgent: upcastPartial<NonNullable<IProductService['defaultChatAgent']>>({ chatExtensionId })
+				}),
+				storage,
+				new NullLogService()
+			)
+		);
 		const usage = new CustomAgentUsage(storage);
 		const record = async (modeInfo: IChatRequestModeInfo | undefined) => {
 			const before = Date.now();
@@ -61,22 +85,25 @@ suite('CustomAgentUsageContribution', () => {
 			return { count: usage.useCount, recordedNow: (usage.lastUsed ?? 0) >= before };
 		};
 
-		assert.deepStrictEqual({
-			noMode: await record(undefined),
-			defaultAgent: await record(defaultMode),
-			builtInExtensionAgent: await record(customMode(`file:///extensions/${chatExtensionId}/agents/plan.agent.md`)),
-			builtInHostAgent: await record(customMode('file:///host/builtin/ask.agent.md')),
-			workspaceAgent: await record(customMode('file:///workspace/.github/agents/reviewer.agent.md')),
-			syncedOrganizationAgent: await record(customMode('agent-host:/synced/agents/security.agent.md')),
-			unlistedAgent: await record(customMode('file:///removed.agent.md')),
-		}, {
-			noMode: { count: 0, recordedNow: false },
-			defaultAgent: { count: 0, recordedNow: false },
-			builtInExtensionAgent: { count: 0, recordedNow: false },
-			builtInHostAgent: { count: 0, recordedNow: false },
-			workspaceAgent: { count: 1, recordedNow: true },
-			syncedOrganizationAgent: { count: 2, recordedNow: true },
-			unlistedAgent: { count: 3, recordedNow: true },
-		});
+		assert.deepStrictEqual(
+			{
+				noMode: await record(undefined),
+				defaultAgent: await record(defaultMode),
+				builtInExtensionAgent: await record(customMode(`file:///extensions/${chatExtensionId}/agents/plan.agent.md`)),
+				builtInHostAgent: await record(customMode('file:///host/builtin/ask.agent.md')),
+				workspaceAgent: await record(customMode('file:///workspace/.github/agents/reviewer.agent.md')),
+				syncedOrganizationAgent: await record(customMode('agent-host:/synced/agents/security.agent.md')),
+				unlistedAgent: await record(customMode('file:///removed.agent.md'))
+			},
+			{
+				noMode: { count: 0, recordedNow: false },
+				defaultAgent: { count: 0, recordedNow: false },
+				builtInExtensionAgent: { count: 0, recordedNow: false },
+				builtInHostAgent: { count: 0, recordedNow: false },
+				workspaceAgent: { count: 1, recordedNow: true },
+				syncedOrganizationAgent: { count: 2, recordedNow: true },
+				unlistedAgent: { count: 3, recordedNow: true }
+			}
+		);
 	});
 });

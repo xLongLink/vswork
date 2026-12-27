@@ -8,7 +8,6 @@ import { installAllHandlers } from '../../utils';
 
 export function setup(logger: Logger) {
 	describe('Chat Disabled', () => {
-
 		// Shared before/after handling
 		installAllHandlers(logger);
 
@@ -42,7 +41,9 @@ export function setup(logger: Logger) {
 			}
 
 			if (unexpectedFound.size > 0) {
-				throw new Error(`Unexpected AI related commands found after having disabled AI features: ${JSON.stringify(Array.from(unexpectedFound), undefined, 0)}`);
+				throw new Error(
+					`Unexpected AI related commands found after having disabled AI features: ${JSON.stringify(Array.from(unexpectedFound), undefined, 0)}`
+				);
 			}
 		});
 	});

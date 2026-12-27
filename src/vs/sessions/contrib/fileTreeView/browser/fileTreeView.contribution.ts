@@ -18,13 +18,12 @@ import { GitHubFileSystemProvider } from './githubFileSystemProvider.js';
 // --- Session Repo FileSystem Provider Registration
 
 class GitHubFileSystemProviderContribution extends Disposable {
-
 	static readonly ID = 'workbench.contrib.githubFileSystemProvider';
 
 	constructor(
 		@IFileService fileService: IFileService,
 		@ISearchService searchService: ISearchService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		const provider = this._register(instantiationService.createInstance(GitHubFileSystemProvider));
@@ -35,8 +34,4 @@ class GitHubFileSystemProviderContribution extends Disposable {
 	}
 }
 
-registerWorkbenchContribution2(
-	GitHubFileSystemProviderContribution.ID,
-	GitHubFileSystemProviderContribution,
-	WorkbenchPhase.AfterRestored
-);
+registerWorkbenchContribution2(GitHubFileSystemProviderContribution.ID, GitHubFileSystemProviderContribution, WorkbenchPhase.AfterRestored);

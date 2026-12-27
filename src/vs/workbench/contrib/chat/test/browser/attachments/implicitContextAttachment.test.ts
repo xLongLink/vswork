@@ -20,17 +20,20 @@ suite('ImplicitContextAttachment', () => {
 			name: '#195 Support for adding, editing, and deleting comments',
 			value: 'pull request context',
 			uri,
-			handle: 1,
+			handle: 1
 		};
 
-		assert.deepStrictEqual({
-			refreshedHandle: isImplicitContextAlreadyAttached([attachment], uri, undefined, 2),
-			differentResource: isImplicitContextAlreadyAttached([attachment], URI.parse('pr://github/microsoft/vscode/196'), undefined, 2),
-			activeResource: isImplicitContextAlreadyAttached([attachment], uri, undefined, undefined),
-		}, {
-			refreshedHandle: true,
-			differentResource: false,
-			activeResource: false,
-		});
+		assert.deepStrictEqual(
+			{
+				refreshedHandle: isImplicitContextAlreadyAttached([attachment], uri, undefined, 2),
+				differentResource: isImplicitContextAlreadyAttached([attachment], URI.parse('pr://github/microsoft/vscode/196'), undefined, 2),
+				activeResource: isImplicitContextAlreadyAttached([attachment], uri, undefined, undefined)
+			},
+			{
+				refreshedHandle: true,
+				differentResource: false,
+				activeResource: false
+			}
+		);
 	});
 });

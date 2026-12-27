@@ -4,14 +4,12 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// todo@joaomoreno add issue reference
 
 	/**
 	 * Represents the validation type of the Source Control input.
 	 */
 	export enum SourceControlInputBoxValidationType {
-
 		/**
 		 * Something not allowed by the rules of a language or other means.
 		 */
@@ -29,7 +27,6 @@ declare module 'vscode' {
 	}
 
 	export interface SourceControlInputBoxValidation {
-
 		/**
 		 * The validation message to display.
 		 */
@@ -45,7 +42,6 @@ declare module 'vscode' {
 	 * Represents the input box in the Source Control viewlet.
 	 */
 	export interface SourceControlInputBox {
-
 		/**
 		 * Shows a transient contextual message on the input.
 		 */

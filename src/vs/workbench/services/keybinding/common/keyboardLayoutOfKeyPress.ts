@@ -26,7 +26,11 @@ export interface IKeyPress {
  * character of the layout also while Ctrl is held. When several different layouts produce it, the key press
  * doesn't tell which one is active.
  */
-export function findKeyboardLayoutOfKeyPress(current: ILinuxKeyboardMapping, layouts: readonly IKeyboardLayoutData[], keyPress: IKeyPress): IKeyboardLayoutData | undefined {
+export function findKeyboardLayoutOfKeyPress(
+	current: ILinuxKeyboardMapping,
+	layouts: readonly IKeyboardLayoutData[],
+	keyPress: IKeyPress
+): IKeyboardLayoutData | undefined {
 	if (keyPress.isComposing || keyPress.altGraphKey || [...keyPress.key].length !== 1) {
 		// An IME, a dead key or a key without a character.
 		return undefined;
@@ -39,7 +43,13 @@ export function findKeyboardLayoutOfKeyPress(current: ILinuxKeyboardMapping, lay
 		const key = (layout.keyboardMapping as ILinuxKeyboardMapping)[keyPress.code];
 		return key && (key.value === keyPress.key || key.withShift === keyPress.key);
 	});
-	if (candidates.length === 0 || candidates.some(candidate => !macLinuxKeyboardMappingEquals(candidate.keyboardMapping as ILinuxKeyboardMapping, candidates[0].keyboardMapping as ILinuxKeyboardMapping))) {
+	if (
+		candidates.length === 0 ||
+		candidates.some(
+			candidate =>
+				!macLinuxKeyboardMappingEquals(candidate.keyboardMapping as ILinuxKeyboardMapping, candidates[0].keyboardMapping as ILinuxKeyboardMapping)
+		)
+	) {
 		return undefined;
 	}
 	return candidates[0];

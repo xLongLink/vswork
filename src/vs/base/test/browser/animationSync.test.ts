@@ -45,9 +45,13 @@ suite('Animation Sync', () => {
 		store.add(toDisposable(() => element.remove()));
 		element.style.animation = 'animation-sync-paused-test 1s linear infinite paused';
 		synchronizeCSSAnimations(element);
-		assert.deepStrictEqual(element.getAnimations().map(animation => ({
-			state: animation.playState, start: animation.startTime,
-		})), [{ state: 'paused', start: null }]);
+		assert.deepStrictEqual(
+			element.getAnimations().map(animation => ({
+				state: animation.playState,
+				start: animation.startTime
+			})),
+			[{ state: 'paused', start: null }]
+		);
 	});
 
 	test('reports visibility transitions and stops reporting after disposal', async () => {
@@ -55,10 +59,12 @@ suite('Animation Sync', () => {
 		const element = host.appendChild(mainWindow.document.createElement('div'));
 		store.add(toDisposable(() => host.remove()));
 		const visible: boolean[] = [];
-		const observer = store.add(pauseCSSAnimationsWhenHidden(element, {
-			pausedClass: 'paused',
-			onDidChangeVisibility: value => visible.push(value),
-		}));
+		const observer = store.add(
+			pauseCSSAnimationsWhenHidden(element, {
+				pausedClass: 'paused',
+				onDidChangeVisibility: value => visible.push(value)
+			})
+		);
 		await waitForAnimationFrames(5);
 		mainWindow.document.body.appendChild(host);
 		await waitForAnimationFrames(5);
@@ -74,7 +80,8 @@ suite('Animation Sync', () => {
 
 	test('resynchronizes native CSS animations after they are revealed', async () => {
 		const style = mainWindow.document.createElement('style');
-		style.textContent = '@keyframes animation-sync-running-test { from { opacity: 0; } to { opacity: 1; } } .animation-sync-running-test { animation: animation-sync-running-test 1s linear infinite; width: 10px; height: 10px; } .animation-sync-running-test.paused { animation-play-state: paused; }';
+		style.textContent =
+			'@keyframes animation-sync-running-test { from { opacity: 0; } to { opacity: 1; } } .animation-sync-running-test { animation: animation-sync-running-test 1s linear infinite; width: 10px; height: 10px; } .animation-sync-running-test.paused { animation-play-state: paused; }';
 		mainWindow.document.head.appendChild(style);
 		store.add(toDisposable(() => style.remove()));
 		const host = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
@@ -88,12 +95,15 @@ suite('Animation Sync', () => {
 		const hidden = element.getAnimations().map(animation => animation.playState);
 		element.style.marginTop = '0';
 		await waitForAnimationFrames(5);
-		assert.deepStrictEqual({
-			hidden,
-			revealed: element.getAnimations().map(animation => ({ state: animation.playState, start: animation.startTime })),
-		}, {
-			hidden: ['paused'],
-			revealed: [{ state: 'running', start: 0 }],
-		});
+		assert.deepStrictEqual(
+			{
+				hidden,
+				revealed: element.getAnimations().map(animation => ({ state: animation.playState, start: animation.startTime }))
+			},
+			{
+				hidden: ['paused'],
+				revealed: [{ state: 'running', start: 0 }]
+			}
+		);
 	});
 });

@@ -49,7 +49,10 @@ function getChatTerminalBackgroundColor(theme: IColorTheme, contextKeyService: I
  * @param cols The terminal column count (used to clamp line length)
  * @returns The maximum column width (number of columns used), or 0 if all lines are empty
  */
-export function computeMaxBufferColumnWidth(buffer: { readonly length: number; getLine(y: number): { readonly length: number; getCell(x: number): { getChars(): string } | undefined } | undefined }, cols: number): number {
+export function computeMaxBufferColumnWidth(
+	buffer: { readonly length: number; getLine(y: number): { readonly length: number; getCell(x: number): { getChars(): string } | undefined } | undefined },
+	cols: number
+): number {
 	let maxWidth = 0;
 
 	for (let y = 0; y < buffer.length; y++) {
@@ -136,7 +139,12 @@ const enum ChatTerminalMirrorMetrics {
  * measured from computed styles when available; defaults to the static estimate.
  * @returns The column count, or the default fallback when the width or font is unmeasurable.
  */
-export function computeChatTerminalMirrorCols(availableWidthPx: number, font: ITerminalFont, devicePixelRatio: number, horizontalChromePx: number = ChatTerminalMirrorMetrics.MirrorHorizontalPaddingPx): number {
+export function computeChatTerminalMirrorCols(
+	availableWidthPx: number,
+	font: ITerminalFont,
+	devicePixelRatio: number,
+	horizontalChromePx: number = ChatTerminalMirrorMetrics.MirrorHorizontalPaddingPx
+): number {
 	if (!isFinite(availableWidthPx) || availableWidthPx <= 0 || !font.charWidth) {
 		return ChatTerminalMirrorMetrics.MirrorColCountFallback;
 	}
@@ -211,11 +219,14 @@ function computeOutputLineCount(startLine: number, endLine: number): number {
  * The cursor line is included when it contains content and excluded when it
  * is the empty line after a trailing newline.
  */
-export function computeSnapshotLineCount(buffer: {
-	readonly baseY: number;
-	readonly cursorY: number;
-	getLine(y: number): { translateToString(trimRight?: boolean): string } | undefined;
-}, lineCount?: number): number {
+export function computeSnapshotLineCount(
+	buffer: {
+		readonly baseY: number;
+		readonly cursorY: number;
+		getLine(y: number): { translateToString(trimRight?: boolean): string } | undefined;
+	},
+	lineCount?: number
+): number {
 	if (lineCount !== undefined) {
 		return lineCount;
 	}
@@ -267,11 +278,7 @@ export async function getCommandOutputSnapshot(
 	if (!executedMarker || executedMarker.isDisposed) {
 		const raw = xtermTerminal.raw;
 		const buffer = raw.buffer.active;
-		const offsets = [
-			-(buffer.baseY + buffer.cursorY),
-			-buffer.baseY,
-			0
-		];
+		const offsets = [-(buffer.baseY + buffer.cursorY), -buffer.baseY, 0];
 		let startMarker: IXtermMarker | undefined;
 		for (const offset of offsets) {
 			startMarker = raw.registerMarker(offset);
@@ -379,9 +386,11 @@ export class DetachedTerminalCommandMirror extends Disposable implements IDetach
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService
 	) {
 		super();
-		this._register(toDisposable(() => {
-			this._stopStreaming();
-		}));
+		this._register(
+			toDisposable(() => {
+				this._stopStreaming();
+			})
+		);
 	}
 
 	async attach(container: HTMLElement): Promise<void> {
@@ -539,7 +548,7 @@ export class DetachedTerminalCommandMirror extends Disposable implements IDetach
 		}
 		const cols = reflow
 			? computeChatTerminalMirrorCols(widthPx, detached.xterm.getFont(), getMirrorDevicePixelRatio(detached), measureMirrorHorizontalChrome(detached))
-			: this._xtermTerminal.raw.cols ?? ChatTerminalMirrorMetrics.MirrorColCountFallback;
+			: (this._xtermTerminal.raw.cols ?? ChatTerminalMirrorMetrics.MirrorColCountFallback);
 		if (detached.xterm.cols === cols) {
 			return undefined;
 		}
@@ -761,7 +770,8 @@ export class DetachedTerminalCommandMirror extends Disposable implements IDetach
 		// Only append if: (1) cursor hasn't moved backwards, and (2) boundary around slice point matches.
 		// This is an efficient O(1) check instead of comparing the entire prefix.
 		// On Windows, VT sequences can differ even for equivalent content, so we must verify.
-		const canAppend = !!this._lastVT && startLine >= previousCursor && vt.text.length >= this._lastVT.length && this._vtBoundaryMatches(vt.text, this._lastVT.length);
+		const canAppend =
+			!!this._lastVT && startLine >= previousCursor && vt.text.length >= this._lastVT.length && this._vtBoundaryMatches(vt.text, this._lastVT.length);
 		await new Promise<void>(resolve => {
 			if (!canAppend) {
 				// Use \x1bc (RIS) + new content in one write to avoid a blank frame
@@ -844,34 +854,36 @@ export class DetachedTerminalSnapshotMirror extends Disposable {
 		private readonly _getTheme: () => IChatTerminalToolInvocationData['terminalTheme'] | undefined,
 		scrollback: number | undefined,
 		@ITerminalService private readonly _terminalService: ITerminalService,
-		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly _contextKeyService: IContextKeyService
 	) {
 		super();
 		this._output = output;
 		const processInfo = this._register(new DetachedProcessInfo({ initialCwd: '' }));
-		this._detachedTerminal = this._terminalService.createDetachedTerminal({
-			cols: ChatTerminalMirrorMetrics.MirrorColCountFallback,
-			rows: ChatTerminalMirrorMetrics.MirrorRowCount,
-			scrollback,
-			readonly: true,
-			processInfo,
-			disableOverviewRuler: true,
-			colorProvider: {
-				getBackgroundColor: theme => {
-					const storedBackground = this._getTheme()?.background;
-					return getChatTerminalBackgroundColor(theme, this._contextKeyService, storedBackground);
+		this._detachedTerminal = this._terminalService
+			.createDetachedTerminal({
+				cols: ChatTerminalMirrorMetrics.MirrorColCountFallback,
+				rows: ChatTerminalMirrorMetrics.MirrorRowCount,
+				scrollback,
+				readonly: true,
+				processInfo,
+				disableOverviewRuler: true,
+				colorProvider: {
+					getBackgroundColor: theme => {
+						const storedBackground = this._getTheme()?.background;
+						return getChatTerminalBackgroundColor(theme, this._contextKeyService, storedBackground);
+					}
 				}
-			}
-		}).then(terminal => {
-			// If the store is already disposed, dispose the terminal immediately
-			if (this._store.isDisposed) {
-				terminal.dispose();
-				return terminal;
-			}
-			enableCursorLineReflow(terminal);
-			this._resolvedTerminal = terminal;
-			return this._register(terminal);
-		});
+			})
+			.then(terminal => {
+				// If the store is already disposed, dispose the terminal immediately
+				if (this._store.isDisposed) {
+					terminal.dispose();
+					return terminal;
+				}
+				enableCursorLineReflow(terminal);
+				this._resolvedTerminal = terminal;
+				return this._register(terminal);
+			});
 	}
 
 	/**
@@ -920,13 +932,15 @@ export class DetachedTerminalSnapshotMirror extends Disposable {
 			// estimate with the renderer's actual dimensions, and later ones can reflect DPR
 			// changes (e.g. the window moving to a differently scaled monitor). Only the
 			// changes are announced, so the per-frame cost is one number comparison.
-			this._register(getMirrorRaw(terminal).onRender(() => {
-				const rowHeight = this.getRowHeightPx();
-				if (rowHeight !== undefined && rowHeight !== this._lastObservedRowHeight) {
-					this._lastObservedRowHeight = rowHeight;
-					this._onDidChangeRowHeightEmitter.fire();
-				}
-			}));
+			this._register(
+				getMirrorRaw(terminal).onRender(() => {
+					const rowHeight = this.getRowHeightPx();
+					if (rowHeight !== undefined && rowHeight !== this._lastObservedRowHeight) {
+						this._lastObservedRowHeight = rowHeight;
+						this._onDidChangeRowHeightEmitter.fire();
+					}
+				})
+			);
 		}
 
 		this._container = container;

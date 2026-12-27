@@ -44,8 +44,7 @@ export class TreeItemCheckbox extends Disposable {
 		if (node.checkbox) {
 			if (!this.toggle) {
 				this.createCheckbox(node);
-			}
-			else {
+			} else {
 				this.toggle.checked = node.checkbox.isChecked;
 			}
 		}
@@ -67,9 +66,11 @@ export class TreeItemCheckbox extends Disposable {
 		if (this.toggle) {
 			this._register({ dispose: () => this.removeCheckbox() });
 			this._register(this.toggle);
-			this._register(this.toggle.onChange(() => {
-				this.setCheckbox(node);
-			}));
+			this._register(
+				this.toggle.onChange(() => {
+					this.setCheckbox(node);
+				})
+			);
 		}
 	}
 
@@ -94,8 +95,7 @@ export class TreeItemCheckbox extends Disposable {
 	}
 
 	private checkboxHoverContent(checkbox: ITreeItemCheckboxState): string {
-		return checkbox.tooltip ? checkbox.tooltip :
-			checkbox.isChecked ? localize('checked', 'Checked') : localize('unchecked', 'Unchecked');
+		return checkbox.tooltip ? checkbox.tooltip : checkbox.isChecked ? localize('checked', 'Checked') : localize('unchecked', 'Unchecked');
 	}
 
 	private setAccessibilityInformation(checkbox: ITreeItemCheckboxState) {

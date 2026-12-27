@@ -20,7 +20,14 @@ import { ActiveTunnelMode, CONFIGURATION_KEY_HOST_NAME, TunnelMode, TunnelStates
 import { TunnelMachineStatus } from '../../common/tunnelMachineStatus.js';
 import { ITunnelServiceCorrelation } from '../../common/tunnelServiceHeaders.js';
 import { RemoteTunnelService } from '../../node/remoteTunnelService.js';
-import { ITunnelProcessCoordinator, ITunnelProcessMachineStatus, ITunnelProcessOutput, ITunnelProcessStatus, TunnelProcessConnectionState, TunnelProcessMode } from '../../node/tunnelProcessCoordinator.js';
+import {
+	ITunnelProcessCoordinator,
+	ITunnelProcessMachineStatus,
+	ITunnelProcessOutput,
+	ITunnelProcessStatus,
+	TunnelProcessConnectionState,
+	TunnelProcessMode
+} from '../../node/tunnelProcessCoordinator.js';
 import sinon from 'sinon';
 
 class TestTunnelProcessCoordinator implements ITunnelProcessCoordinator {
@@ -34,7 +41,7 @@ class TestTunnelProcessCoordinator implements ITunnelProcessCoordinator {
 	readonly onDidMachineStatus = this._onDidMachineStatus.event;
 	private _status: ITunnelProcessStatus = { mode: 'remoteAccess', tunnelName: 'test_host', connectionState: 'connecting', serviceInstallFailed: false };
 
-	constructor(private readonly _intendedTunnelName: () => string = () => 'test_host') { }
+	constructor(private readonly _intendedTunnelName: () => string = () => 'test_host') {}
 
 	/** Models the coordinator having no tunnel running, where `getStatus().tunnelName` is undefined. */
 	setIdle(): void {
@@ -58,7 +65,8 @@ class TestTunnelProcessCoordinator implements ITunnelProcessCoordinator {
 	}
 
 	setRemoteAccessStatus(status: TunnelStatus): void {
-		const connectionState: TunnelProcessConnectionState = status.type === 'connected' ? 'connected' : status.type === 'connecting' ? 'connecting' : 'disconnected';
+		const connectionState: TunnelProcessConnectionState =
+			status.type === 'connected' ? 'connected' : status.type === 'connecting' ? 'connecting' : 'disconnected';
 		if (this._status.connectionState === connectionState) {
 			return;
 		}
@@ -66,7 +74,7 @@ class TestTunnelProcessCoordinator implements ITunnelProcessCoordinator {
 		this._onDidChangeStatus.fire(this._status);
 	}
 
-	fireMachineStatus(mode: TunnelProcessMode, status: TunnelMachineStatus, cancel = () => { }, correlation?: ITunnelServiceCorrelation): void {
+	fireMachineStatus(mode: TunnelProcessMode, status: TunnelMachineStatus, cancel = () => {}, correlation?: ITunnelServiceCorrelation): void {
 		this._onDidMachineStatus.fire({ mode, status, cancel, correlation });
 	}
 
@@ -106,12 +114,12 @@ suite('Remote tunnel', () => {
 			{ _serviceBrand: undefined, onWillShutdown: Event.None } as ISharedProcessLifecycleService,
 			new TestConfigurationService(),
 			storageService,
-			coordinator,
+			coordinator
 		);
 		const mode: ActiveTunnelMode = {
 			active: true,
 			asService: false,
-			session: { providerId: 'github', sessionId: 'session', accountLabel: 'account' },
+			session: { providerId: 'github', sessionId: 'session', accountLabel: 'account' }
 		};
 		const tokenFailures: (typeof mode.session | undefined)[] = [];
 		const tokenFailureListener = service.onDidTokenFailed(session => tokenFailures.push(session));
@@ -121,79 +129,95 @@ suite('Remote tunnel', () => {
 			await service.initialize(mode);
 			statusChangeListener = service.onDidChangeTunnelStatus(status => statusChanges.push(status));
 			let didCancel = false;
-			coordinator.fireMachineStatus('remoteAccess', { type: 'connected', tunnelName: 'test_host', tunnelId: 'tunnel-id', isAttached: true, link: 'https://vscode.dev/tunnel/test_host', domain: 'vscode.dev' });
+			coordinator.fireMachineStatus('remoteAccess', {
+				type: 'connected',
+				tunnelName: 'test_host',
+				tunnelId: 'tunnel-id',
+				isAttached: true,
+				link: 'https://vscode.dev/tunnel/test_host',
+				domain: 'vscode.dev'
+			});
 			const linkedStatus = await service.getTunnelStatus();
-			coordinator.fireMachineStatus('remoteAccess', { type: 'connected', tunnelName: 'test_host', isAttached: false }, undefined, { sessionId: 'telemetry-session', operationId: 'operation-id' });
+			coordinator.fireMachineStatus('remoteAccess', { type: 'connected', tunnelName: 'test_host', isAttached: false }, undefined, {
+				sessionId: 'telemetry-session',
+				operationId: 'operation-id'
+			});
 			const noLinkStatus = await service.getTunnelStatus();
-			coordinator.fireMachineStatus('remoteAccess', { type: 'tokenError', message: 'token expired' }, () => didCancel = true);
+			coordinator.fireMachineStatus('remoteAccess', { type: 'tokenError', message: 'token expired' }, () => (didCancel = true));
 			const disconnectedStatus = await service.getTunnelStatus();
 
-			assert.deepStrictEqual({
-				linkedStatus,
-				noLinkStatus,
-				disconnectedStatus,
-				statusChanges,
-				tokenFailures,
-				didCancel,
-				telemetryCallCount: publicLog2.callCount,
-				connectedTelemetry: publicLog2.getCalls().filter(call => call.args[0] === 'remoteTunnel.connected').map(call => call.args[1]),
-			}, {
-				connectedTelemetry: [
-					{ tunnelName: 'test_host', isAttached: true },
-					{ tunnelName: 'test_host', isAttached: false, tunnelSessionId: 'telemetry-session', operationId: 'operation-id' },
-				],
-				linkedStatus: {
-					type: 'connected',
-					info: {
-						link: 'https://vscode.dev/tunnel/test_host',
-						domain: 'vscode.dev',
-						tunnelName: 'test_host',
-						tunnelId: 'tunnel-id',
-						isAttached: true,
-					},
-					serviceInstallFailed: false,
+			assert.deepStrictEqual(
+				{
+					linkedStatus,
+					noLinkStatus,
+					disconnectedStatus,
+					statusChanges,
+					tokenFailures,
+					didCancel,
+					telemetryCallCount: publicLog2.callCount,
+					connectedTelemetry: publicLog2
+						.getCalls()
+						.filter(call => call.args[0] === 'remoteTunnel.connected')
+						.map(call => call.args[1])
 				},
-				noLinkStatus: {
-					type: 'connected',
-					info: {
-						tunnelName: 'test_host',
-						isAttached: false,
-					},
-					serviceInstallFailed: false,
-				},
-				disconnectedStatus: {
-					type: 'disconnected',
-					onTokenFailed: mode.session,
-				},
-				statusChanges: [
-					{
+				{
+					connectedTelemetry: [
+						{ tunnelName: 'test_host', isAttached: true },
+						{ tunnelName: 'test_host', isAttached: false, tunnelSessionId: 'telemetry-session', operationId: 'operation-id' }
+					],
+					linkedStatus: {
 						type: 'connected',
 						info: {
 							link: 'https://vscode.dev/tunnel/test_host',
 							domain: 'vscode.dev',
 							tunnelName: 'test_host',
 							tunnelId: 'tunnel-id',
-							isAttached: true,
+							isAttached: true
 						},
-						serviceInstallFailed: false,
+						serviceInstallFailed: false
 					},
-					{
+					noLinkStatus: {
 						type: 'connected',
 						info: {
 							tunnelName: 'test_host',
-							isAttached: false,
+							isAttached: false
 						},
-						serviceInstallFailed: false,
+						serviceInstallFailed: false
 					},
-					{
+					disconnectedStatus: {
 						type: 'disconnected',
-						onTokenFailed: mode.session,
+						onTokenFailed: mode.session
 					},
-				],
-				tokenFailures: [mode.session],
-				didCancel: true,
-				telemetryCallCount: 3,
-			});
+					statusChanges: [
+						{
+							type: 'connected',
+							info: {
+								link: 'https://vscode.dev/tunnel/test_host',
+								domain: 'vscode.dev',
+								tunnelName: 'test_host',
+								tunnelId: 'tunnel-id',
+								isAttached: true
+							},
+							serviceInstallFailed: false
+						},
+						{
+							type: 'connected',
+							info: {
+								tunnelName: 'test_host',
+								isAttached: false
+							},
+							serviceInstallFailed: false
+						},
+						{
+							type: 'disconnected',
+							onTokenFailed: mode.session
+						}
+					],
+					tokenFailures: [mode.session],
+					didCancel: true,
+					telemetryCallCount: 3
+				}
+			);
 		} finally {
 			statusChangeListener?.dispose();
 			tokenFailureListener.dispose();
@@ -217,18 +241,20 @@ suite('Remote tunnel', () => {
 			{ _serviceBrand: undefined, onWillShutdown: Event.None } as ISharedProcessLifecycleService,
 			new TestConfigurationService(),
 			storageService,
-			coordinator,
+			coordinator
 		);
-		store.add(toDisposable(() => {
-			service.dispose();
-			coordinator.dispose();
-			loggerService.dispose();
-			storageService.dispose();
-		}));
+		store.add(
+			toDisposable(() => {
+				service.dispose();
+				coordinator.dispose();
+				loggerService.dispose();
+				storageService.dispose();
+			})
+		);
 		await service.initialize({
 			active: true,
 			asService: true,
-			session: { providerId: 'github', sessionId: 'session', accountLabel: 'account' },
+			session: { providerId: 'github', sessionId: 'session', accountLabel: 'account' }
 		});
 
 		// The session process that attaches to the installed service reports
@@ -238,7 +264,7 @@ suite('Remote tunnel', () => {
 		assert.deepStrictEqual(await service.getTunnelStatus(), {
 			type: 'connected',
 			info: { tunnelName: 'test_host', isAttached: true },
-			serviceInstallFailed: false,
+			serviceInstallFailed: false
 		});
 	});
 
@@ -254,14 +280,16 @@ suite('Remote tunnel', () => {
 			{ _serviceBrand: undefined, onWillShutdown: Event.None } as ISharedProcessLifecycleService,
 			new TestConfigurationService(),
 			storageService,
-			coordinator,
+			coordinator
 		);
-		store.add(toDisposable(() => {
-			service.dispose();
-			coordinator.dispose();
-			loggerService.dispose();
-			storageService.dispose();
-		}));
+		store.add(
+			toDisposable(() => {
+				service.dispose();
+				coordinator.dispose();
+				loggerService.dispose();
+				storageService.dispose();
+			})
+		);
 		coordinator.setIdle();
 		// The remote-extension recommendation compares the name this machine
 		// would use against a previously used one, and asks while no tunnel
@@ -283,14 +311,16 @@ suite('Remote tunnel', () => {
 			{ _serviceBrand: undefined, onWillShutdown: Event.None } as ISharedProcessLifecycleService,
 			configurationService,
 			storageService,
-			coordinator,
+			coordinator
 		);
-		store.add(toDisposable(() => {
-			service.dispose();
-			coordinator.dispose();
-			loggerService.dispose();
-			storageService.dispose();
-		}));
+		store.add(
+			toDisposable(() => {
+				service.dispose();
+				coordinator.dispose();
+				loggerService.dispose();
+				storageService.dispose();
+			})
+		);
 		coordinator.setIdle();
 
 		// A window renames the tunnel and immediately asks for the name, before
@@ -315,16 +345,18 @@ suite('Remote tunnel', () => {
 				{ _serviceBrand: undefined, onWillShutdown: Event.None } as ISharedProcessLifecycleService,
 				new TestConfigurationService(),
 				storageService,
-				coordinator,
+				coordinator
 			);
 		};
 		const services: RemoteTunnelService[] = [];
-		store.add(toDisposable(() => {
-			services.forEach(service => service.dispose());
-			coordinators.forEach(coordinator => coordinator.dispose());
-			loggerService.dispose();
-			storageService.dispose();
-		}));
+		store.add(
+			toDisposable(() => {
+				services.forEach(service => service.dispose());
+				coordinators.forEach(coordinator => coordinator.dispose());
+				loggerService.dispose();
+				storageService.dispose();
+			})
+		);
 		const session = { providerId: 'github', sessionId: 'session', accountLabel: 'Account' };
 		const first = createService();
 		services.push(first);
@@ -352,14 +384,24 @@ suite('Remote tunnel', () => {
 		await promoted.startTunnel({ active: true, asService: false, secondary: true, session: { ...session, token: 'token' } });
 		await promoted.stopSecondaryTunnel();
 
-		assert.deepStrictEqual({ restored: restoredMode, promoted: promotedMode, promotedAfterStop, reloadedAfterStop: reloadedAfterStopMode, keptAfterPromotion, stoppedSecondary: await promoted.getMode() }, {
-			restored: { active: true, asService: false, secondary: true, session },
-			promoted: { active: true, asService: false, session },
-			promotedAfterStop: { active: false },
-			reloadedAfterStop: { active: false },
-			keptAfterPromotion: { active: true, asService: false, secondary: false, session: { ...session, token: 'token' } },
-			stoppedSecondary: { active: false },
-		});
+		assert.deepStrictEqual(
+			{
+				restored: restoredMode,
+				promoted: promotedMode,
+				promotedAfterStop,
+				reloadedAfterStop: reloadedAfterStopMode,
+				keptAfterPromotion,
+				stoppedSecondary: await promoted.getMode()
+			},
+			{
+				restored: { active: true, asService: false, secondary: true, session },
+				promoted: { active: true, asService: false, session },
+				promotedAfterStop: { active: false },
+				reloadedAfterStop: { active: false },
+				keptAfterPromotion: { active: true, asService: false, secondary: false, session: { ...session, token: 'token' } },
+				stoppedSecondary: { active: false }
+			}
+		);
 	});
 
 	test('starts the tunnel for a client of the GitHub environment as the computer is shared by then, and stops it unless it connected or started again when asked to', async () => {
@@ -374,14 +416,16 @@ suite('Remote tunnel', () => {
 			{ _serviceBrand: undefined, onWillShutdown: Event.None } as ISharedProcessLifecycleService,
 			new TestConfigurationService(),
 			storageService,
-			coordinator,
+			coordinator
 		);
-		store.add(toDisposable(() => {
-			service.dispose();
-			coordinator.dispose();
-			loggerService.dispose();
-			storageService.dispose();
-		}));
+		store.add(
+			toDisposable(() => {
+				service.dispose();
+				coordinator.dispose();
+				loggerService.dispose();
+				storageService.dispose();
+			})
+		);
 		const session = (token: string) => ({ providerId: 'github', sessionId: 'session', accountLabel: 'Account', token });
 		await service.startSecondaryTunnel(session('first'));
 		const started = await service.getMode();
@@ -415,15 +459,18 @@ suite('Remote tunnel', () => {
 		const keptPending = await service.getMode();
 		await replacement;
 
-		assert.deepStrictEqual({ started, restartedAfterPromotion, keptRunning, keptConnected, stoppedConnected, keptStarting, stoppedDisconnected, keptPending }, {
-			started: { active: true, asService: false, secondary: true, session: session('first') },
-			restartedAfterPromotion: { active: true, asService: false, secondary: false, session: session('second') },
-			keptRunning: { status: TunnelStates.connecting(), mode: { active: true, asService: false, secondary: false, session: session('second') } },
-			keptConnected: { active: true, asService: false, secondary: true, session: session('fourth') },
-			stoppedConnected: { active: false },
-			keptStarting: { active: true, asService: false, secondary: true, session: session('fifth') },
-			stoppedDisconnected: { active: false },
-			keptPending: { active: true, asService: false, secondary: true, session: session('sixth') },
-		});
+		assert.deepStrictEqual(
+			{ started, restartedAfterPromotion, keptRunning, keptConnected, stoppedConnected, keptStarting, stoppedDisconnected, keptPending },
+			{
+				started: { active: true, asService: false, secondary: true, session: session('first') },
+				restartedAfterPromotion: { active: true, asService: false, secondary: false, session: session('second') },
+				keptRunning: { status: TunnelStates.connecting(), mode: { active: true, asService: false, secondary: false, session: session('second') } },
+				keptConnected: { active: true, asService: false, secondary: true, session: session('fourth') },
+				stoppedConnected: { active: false },
+				keptStarting: { active: true, asService: false, secondary: true, session: session('fifth') },
+				stoppedDisconnected: { active: false },
+				keptPending: { active: true, asService: false, secondary: true, session: session('sixth') }
+			}
+		);
 	});
 });

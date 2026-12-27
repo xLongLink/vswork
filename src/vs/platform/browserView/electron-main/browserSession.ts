@@ -43,7 +43,6 @@ import { ISandboxNetworkRestrictions } from '../../sandbox/common/sandboxSetting
  * the internal registry stays consistent.
  */
 export class BrowserSession {
-
 	// #region Static registry
 
 	/**
@@ -138,23 +137,33 @@ export class BrowserSession {
 	 */
 	static getOrCreateGlobal(instantiationService: IInstantiationService): BrowserSession {
 		const electronSession = session.fromPartition('persist:vscode-browser');
-		return BrowserSession._bySession.get(electronSession)
-			?? instantiationService.createInstance(BrowserSession, 'global', electronSession, BrowserViewStorageScope.Global, undefined, undefined);
+		return (
+			BrowserSession._bySession.get(electronSession) ??
+			instantiationService.createInstance(BrowserSession, 'global', electronSession, BrowserViewStorageScope.Global, undefined, undefined)
+		);
 	}
 
 	/**
 	 * Get workspace storage, optionally partitioned by a hashed affinity.
 	 * Partitions share the workspace's storage lifetime.
 	 */
-	static getOrCreateWorkspace(instantiationService: IInstantiationService, workspaceId: string, workspaceStorageHome: URI, network?: IBrowserViewNetwork, affinity?: string): BrowserSession {
+	static getOrCreateWorkspace(
+		instantiationService: IInstantiationService,
+		workspaceId: string,
+		workspaceStorageHome: URI,
+		network?: IBrowserViewNetwork,
+		affinity?: string
+	): BrowserSession {
 		const partition = affinity === undefined ? undefined : createHash('sha256').update(affinity).digest('hex');
 		const storage = partition
 			? joinPath(BrowserSession.getWorkspaceAffinityStorageHome(workspaceStorageHome, workspaceId), partition)
 			: joinPath(workspaceStorageHome, workspaceId, 'browserStorage');
 		const id = partition ? `workspace:${workspaceId}:${partition}` : `workspace:${workspaceId}`;
 		const electronSession = session.fromPath(storage.fsPath);
-		return BrowserSession._bySession.get(electronSession)
-			?? instantiationService.createInstance(BrowserSession, id, electronSession, BrowserViewStorageScope.Workspace, network, affinity);
+		return (
+			BrowserSession._bySession.get(electronSession) ??
+			instantiationService.createInstance(BrowserSession, id, electronSession, BrowserViewStorageScope.Workspace, network, affinity)
+		);
 	}
 
 	private static getWorkspaceAffinityStorageHome(workspaceStorageHome: URI, workspaceId: string): URI {
@@ -164,7 +173,12 @@ export class BrowserSession {
 	/**
 	 * Clear workspace storage and all affinity partitions, including unused ones.
 	 */
-	static async clearWorkspace(instantiationService: IInstantiationService, workspaceId: string, workspaceStorageHome: URI, storage: IApplicationStorageMainService): Promise<void> {
+	static async clearWorkspace(
+		instantiationService: IInstantiationService,
+		workspaceId: string,
+		workspaceStorageHome: URI,
+		storage: IApplicationStorageMainService
+	): Promise<void> {
 		const sessions = [BrowserSession.getOrCreateWorkspace(instantiationService, workspaceId, workspaceStorageHome).electronSession];
 		const affinityHome = BrowserSession.getWorkspaceAffinityStorageHome(workspaceStorageHome, workspaceId);
 		let partitions: string[] = [];
@@ -178,11 +192,13 @@ export class BrowserSession {
 		for (const partition of partitions) {
 			sessions.push(session.fromPath(joinPath(affinityHome, partition).fsPath));
 		}
-		await Promise.all(sessions.map(electronSession => {
-			const browserSession = BrowserSession._bySession.get(electronSession);
-			browserSession?.connectStorage(storage);
-			return (browserSession ?? electronSession).clearData();
-		}));
+		await Promise.all(
+			sessions.map(electronSession => {
+				const browserSession = BrowserSession._bySession.get(electronSession);
+				browserSession?.connectStorage(storage);
+				return (browserSession ?? electronSession).clearData();
+			})
+		);
 	}
 
 	/**
@@ -195,12 +211,20 @@ export class BrowserSession {
 
 		const sessionId = `${type ?? 'ephemeral'}:${viewId}`;
 		const electronSession = session.fromPartition(`vscode-browser-${type}${viewId}`);
-		return BrowserSession._bySession.get(electronSession)
-			?? instantiationService.createInstance(BrowserSession, sessionId, electronSession, BrowserViewStorageScope.Ephemeral, network, undefined);
+		return (
+			BrowserSession._bySession.get(electronSession) ??
+			instantiationService.createInstance(BrowserSession, sessionId, electronSession, BrowserViewStorageScope.Ephemeral, network, undefined)
+		);
 	}
 
 	/** Get or create an in-memory agent session by affinity, workspace, or window, and network. */
-	static getOrCreateAgent(instantiationService: IInstantiationService, workspaceId: string | undefined, affinity?: string, windowId?: number, network?: IBrowserViewNetwork): BrowserSession {
+	static getOrCreateAgent(
+		instantiationService: IInstantiationService,
+		workspaceId: string | undefined,
+		affinity?: string,
+		windowId?: number,
+		network?: IBrowserViewNetwork
+	): BrowserSession {
 		let identity: string;
 		if (affinity !== undefined) {
 			identity = `affinity:${affinity}`;
@@ -216,8 +240,10 @@ export class BrowserSession {
 		}
 		const identityHash = createHash('sha256').update(identity).digest('hex');
 		const electronSession = session.fromPartition(`vscode-browser-agent-${identityHash}`);
-		return BrowserSession._bySession.get(electronSession)
-			?? instantiationService.createInstance(BrowserSession, `agent:${identityHash}`, electronSession, BrowserViewStorageScope.Agent, network, affinity);
+		return (
+			BrowserSession._bySession.get(electronSession) ??
+			instantiationService.createInstance(BrowserSession, `agent:${identityHash}`, electronSession, BrowserViewStorageScope.Agent, network, affinity)
+		);
 	}
 
 	/**
@@ -242,7 +268,7 @@ export class BrowserSession {
 		options: IBrowserViewSessionOptions,
 		workspaceStorageHome: URI,
 		workspaceId?: string,
-		windowId?: number,
+		windowId?: number
 	): BrowserSession {
 		switch (options.scope) {
 			case BrowserViewStorageScope.Global:
@@ -326,7 +352,7 @@ export class BrowserSession {
 		private readonly affinity: string | undefined,
 		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService,
 		@IWindowsMainService private readonly windowsMainService: IWindowsMainService,
-		@IProtocolMainService private readonly protocolMainService: IProtocolMainService,
+		@IProtocolMainService private readonly protocolMainService: IProtocolMainService
 	) {
 		this._trust = new BrowserSessionTrust(this);
 		this._history = new BrowserSessionHistory(this);
@@ -408,16 +434,20 @@ export class BrowserSession {
 			return;
 		}
 		this._networkFilterEnabled = enabled;
-		this.electronSession.webRequest.onBeforeRequest(enabled ? (details, callback) => {
-			let uri: URI;
-			try {
-				uri = URI.parse(details.url, true);
-			} catch {
-				callback({ cancel: true });
-				return;
-			}
-			callback({ cancel: !this.agentNetworkFilterService.isUriAllowed(uri, this._sandboxNetworkRestrictions) });
-		} : null);
+		this.electronSession.webRequest.onBeforeRequest(
+			enabled
+				? (details, callback) => {
+						let uri: URI;
+						try {
+							uri = URI.parse(details.url, true);
+						} catch {
+							callback({ cancel: true });
+							return;
+						}
+						callback({ cancel: !this.agentNetworkFilterService.isUriAllowed(uri, this._sandboxNetworkRestrictions) });
+					}
+				: null
+		);
 	}
 
 	/**
@@ -459,13 +489,15 @@ export class BrowserSession {
 			return new Response(localize('browserSession.remoteUnavailable', 'The remote connection is not available.'), { status: 503 });
 		}
 
-		return this.protocolMainService.requestManagedRemoteResource(uri.with({
-			path,
-			scheme: Schemas.vscodeManagedRemoteResource,
-			authority: `window:${window.id}`,
-			query: new URLSearchParams({ authority, scheme: access.scheme }).toString(),
-			fragment: ''
-		}));
+		return this.protocolMainService.requestManagedRemoteResource(
+			uri.with({
+				path,
+				scheme: Schemas.vscodeManagedRemoteResource,
+				authority: `window:${window.id}`,
+				query: new URLSearchParams({ authority, scheme: access.scheme }).toString(),
+				fragment: ''
+			})
+		);
 	}
 
 	/**

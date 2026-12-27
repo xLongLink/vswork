@@ -12,7 +12,7 @@ import { IProductOnboardingTheme } from '../../../../base/common/product.js';
 export const enum OnboardingStepId {
 	SignIn = 'onboarding.signIn',
 	Personalize = 'onboarding.personalize',
-	AiPreference = 'onboarding.aiPreference',
+	AiPreference = 'onboarding.aiPreference'
 }
 
 /**
@@ -21,11 +21,11 @@ export const enum OnboardingStepId {
 export function getOnboardingStepTitle(stepId: OnboardingStepId): string {
 	switch (stepId) {
 		case OnboardingStepId.SignIn:
-			return localize('onboarding.step.signIn', "Sign In");
+			return localize('onboarding.step.signIn', 'Sign In');
 		case OnboardingStepId.Personalize:
-			return localize('onboarding.step.personalize', "Make It Yours");
+			return localize('onboarding.step.personalize', 'Make It Yours');
 		case OnboardingStepId.AiPreference:
-			return localize('onboarding.step.aiPreference', "Your AI Style");
+			return localize('onboarding.step.aiPreference', 'Your AI Style');
 	}
 }
 
@@ -35,21 +35,18 @@ export function getOnboardingStepTitle(stepId: OnboardingStepId): string {
 export function getOnboardingStepSubtitle(stepId: OnboardingStepId): string {
 	switch (stepId) {
 		case OnboardingStepId.SignIn:
-			return localize('onboarding.step.signIn.subtitle', "Sync settings, unlock AI features, and connect to GitHub");
+			return localize('onboarding.step.signIn.subtitle', 'Sync settings, unlock AI features, and connect to GitHub');
 		case OnboardingStepId.Personalize:
-			return localize('onboarding.step.personalize.subtitle', "Choose your theme and keyboard mapping");
+			return localize('onboarding.step.personalize.subtitle', 'Choose your theme and keyboard mapping');
 		case OnboardingStepId.AiPreference:
-			return localize('onboarding.step.aiPreference.subtitle', "Choose how much AI collaboration fits your workflow");
+			return localize('onboarding.step.aiPreference.subtitle', 'Choose how much AI collaboration fits your workflow');
 	}
 }
 
 /**
  * Ordered step IDs for the onboarding flow.
  */
-export const ONBOARDING_STEPS: readonly OnboardingStepId[] = [
-	OnboardingStepId.SignIn,
-	OnboardingStepId.Personalize,
-];
+export const ONBOARDING_STEPS: readonly OnboardingStepId[] = [OnboardingStepId.SignIn, OnboardingStepId.Personalize];
 
 /**
  * Theme option for the onboarding personalization step.
@@ -63,7 +60,7 @@ export type IOnboardingThemeOption = IProductOnboardingTheme;
 export const enum AiCollaborationMode {
 	CodeFirst = 'code-first',
 	Balanced = 'balanced',
-	AgentForward = 'agent-forward',
+	AgentForward = 'agent-forward'
 }
 
 /**
@@ -82,22 +79,31 @@ export interface IAiPreferenceOption {
 export const ONBOARDING_AI_PREFERENCE_OPTIONS: readonly IAiPreferenceOption[] = [
 	{
 		id: AiCollaborationMode.CodeFirst,
-		label: localize('onboarding.aiPref.codeFirst', "I Write the Code"),
-		description: localize('onboarding.aiPref.codeFirst.desc', "AI assists with suggestions and answers questions when you ask. You stay in control of every edit."),
-		icon: 'edit',
+		label: localize('onboarding.aiPref.codeFirst', 'I Write the Code'),
+		description: localize(
+			'onboarding.aiPref.codeFirst.desc',
+			'AI assists with suggestions and answers questions when you ask. You stay in control of every edit.'
+		),
+		icon: 'edit'
 	},
 	{
 		id: AiCollaborationMode.Balanced,
-		label: localize('onboarding.aiPref.balanced', "Side by Side"),
-		description: localize('onboarding.aiPref.balanced.desc', "Inline suggestions plus a chat panel for deeper collaboration. A balance of writing and delegating."),
-		icon: 'layoutSidebarRight',
+		label: localize('onboarding.aiPref.balanced', 'Side by Side'),
+		description: localize(
+			'onboarding.aiPref.balanced.desc',
+			'Inline suggestions plus a chat panel for deeper collaboration. A balance of writing and delegating.'
+		),
+		icon: 'layoutSidebarRight'
 	},
 	{
 		id: AiCollaborationMode.AgentForward,
-		label: localize('onboarding.aiPref.agentForward', "AI Takes the Lead"),
-		description: localize('onboarding.aiPref.agentForward.desc', "Let the agent drive — describe what you want and review the result. Great for scaffolding and exploration."),
-		icon: 'copilot',
-	},
+		label: localize('onboarding.aiPref.agentForward', 'AI Takes the Lead'),
+		description: localize(
+			'onboarding.aiPref.agentForward.desc',
+			'Let the agent drive — describe what you want and review the result. Great for scaffolding and exploration.'
+		),
+		icon: 'copilot'
+	}
 ];
 
 /**

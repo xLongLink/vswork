@@ -16,7 +16,6 @@ import { GistsClient } from '../../common/gists/gistsClient.js';
 import { parseActivationContext } from '../../common/missionControl/missionControlClient.js';
 import { FixtureApiRequestProvider, createTestPullRequestResponse } from './githubClientTestUtils.js';
 
-
 suite('GitHub API compatibility', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -24,10 +23,18 @@ suite('GitHub API compatibility', () => {
 	const repository = { owner: 'owner', repo: 'repo' };
 	const date = '2026-10-02T00:00:00Z';
 	const job = {
-		id: 1, node_id: 'CR_1', run_id: 2, name: 'Build', head_sha: 'a'.repeat(40),
-		status: 'queued', conclusion: null, html_url: null,
+		id: 1,
+		node_id: 'CR_1',
+		run_id: 2,
+		name: 'Build',
+		head_sha: 'a'.repeat(40),
+		status: 'queued',
+		conclusion: null,
+		html_url: null,
 		check_run_url: 'https://api.github.com/repos/owner/repo/check-runs/1',
-		started_at: date, completed_at: null, labels: ['ubuntu-latest'],
+		started_at: date,
+		completed_at: null,
+		labels: ['ubuntu-latest']
 	};
 
 	suite('Gist profile responses', () => {
@@ -42,52 +49,78 @@ suite('GitHub API compatibility', () => {
 		test('strips unused gist and file metadata', async () => {
 			const response = {
 				...gist,
-				node_id: 'G_1', url: 'https://api.github.com/gists/gist-id',
-				git_pull_url: 'https://gist.github.com/gist-id.git', git_push_url: 'https://gist.github.com/gist-id.git',
-				forks_url: 'https://api.github.com/gists/gist-id/forks', commits_url: 'https://api.github.com/gists/gist-id/commits',
-				comments_url: 'https://api.github.com/gists/gist-id/comments', public: false, description: null,
-				truncated: false, created_at: date, updated_at: date, comments: 0, comments_enabled: true,
+				node_id: 'G_1',
+				url: 'https://api.github.com/gists/gist-id',
+				git_pull_url: 'https://gist.github.com/gist-id.git',
+				git_push_url: 'https://gist.github.com/gist-id.git',
+				forks_url: 'https://api.github.com/gists/gist-id/forks',
+				commits_url: 'https://api.github.com/gists/gist-id/commits',
+				comments_url: 'https://api.github.com/gists/gist-id/comments',
+				public: false,
+				description: null,
+				truncated: false,
+				created_at: date,
+				updated_at: date,
+				comments: 0,
+				comments_enabled: true,
 				owner: { id: 1, login: 'owner', avatar_url: 'https://github.com/avatar', html_url: 'https://github.com/owner' },
 				history: [{ version: 'revision' }],
 				files: {
 					'profile.code-profile': {
 						...file,
-						filename: 'profile.code-profile', type: 'application/json', language: 'JSON',
+						filename: 'profile.code-profile',
+						type: 'application/json',
+						language: 'JSON',
 						raw_url: 'https://gist.githubusercontent.com/owner/gist-id/raw/profile.code-profile',
-						size: file.content.length, extra: 'unused',
-					},
-				},
+						size: file.content.length,
+						extra: 'unused'
+					}
+				}
 			};
 			const client = new GistsClient(new FixtureApiRequestProvider(response));
 			assert.deepStrictEqual(await client.get(gist.id, CancellationToken.None), gist);
 		});
-
 	});
 
 	for (const merged of [false, true]) {
-		for (const [title, message] of [[null, null], [null, 'Custom message'], ['Custom title', null], ['', '']]) {
+		for (const [title, message] of [
+			[null, null],
+			[null, 'Custom message'],
+			['Custom title', null],
+			['', '']
+		]) {
 			test(`preserves PR state with auto-merge text ${JSON.stringify([title, message])}, merged=${merged}`, async () => {
-				const provider = new FixtureApiRequestProvider(createTestPullRequestResponse({
-					merged,
-					merged_at: merged ? '2026-10-02T00:00:00Z' : null,
-					merge_commit_sha: merged ? 'c'.repeat(40) : null,
-					auto_merge: { enabled_by: enabledBy, merge_method: 'squash', commit_title: title, commit_message: message },
-				}));
+				const provider = new FixtureApiRequestProvider(
+					createTestPullRequestResponse({
+						merged,
+						merged_at: merged ? '2026-10-02T00:00:00Z' : null,
+						merge_commit_sha: merged ? 'c'.repeat(40) : null,
+						auto_merge: { enabled_by: enabledBy, merge_method: 'squash', commit_title: title, commit_message: message }
+					})
+				);
 				const client = new PullRequestsClient(new CoreClient(provider, provider));
 				const result = await client.get({ owner: 'owner', repo: 'repo' }, 1, CancellationToken.None);
-				assert.deepStrictEqual({
-					state: result.state, merged: result.merged, draft: result.draft,
-					title: result.auto_merge?.commit_title, message: result.auto_merge?.commit_message,
-				}, { state: 'closed', merged, draft: false, title, message });
+				assert.deepStrictEqual(
+					{
+						state: result.state,
+						merged: result.merged,
+						draft: result.draft,
+						title: result.auto_merge?.commit_title,
+						message: result.auto_merge?.commit_message
+					},
+					{ state: 'closed', merged, draft: false, title, message }
+				);
 			});
 		}
 	}
 
 	for (const field of ['commit_title', 'commit_message']) {
 		test(`rejects a non-text, non-null auto-merge ${field}`, async () => {
-			const provider = new FixtureApiRequestProvider(createTestPullRequestResponse({
-				auto_merge: { enabled_by: enabledBy, merge_method: 'squash', commit_title: '', commit_message: '', [field]: 42 },
-			}));
+			const provider = new FixtureApiRequestProvider(
+				createTestPullRequestResponse({
+					auto_merge: { enabled_by: enabledBy, merge_method: 'squash', commit_title: '', commit_message: '', [field]: 42 }
+				})
+			);
 			const client = new PullRequestsClient(new CoreClient(provider, provider));
 			await assert.rejects(client.get({ owner: 'owner', repo: 'repo' }, 1, CancellationToken.None), SchemaError);
 		});
@@ -102,10 +135,22 @@ suite('GitHub API compatibility', () => {
 
 	test('accepts review comments whose diff side is unavailable', async () => {
 		const comment = {
-			id: 1, node_id: 'PRRC_1', pull_request_review_id: null, user: null, body: 'Review comment',
-			path: 'file.ts', diff_hunk: '', commit_id: 'a'.repeat(40), original_commit_id: 'b'.repeat(40),
-			side: null, start_side: null, line: 1, original_line: 1,
-			html_url: 'https://github.com/owner/repo/pull/1#discussion_r1', created_at: date, updated_at: date,
+			id: 1,
+			node_id: 'PRRC_1',
+			pull_request_review_id: null,
+			user: null,
+			body: 'Review comment',
+			path: 'file.ts',
+			diff_hunk: '',
+			commit_id: 'a'.repeat(40),
+			original_commit_id: 'b'.repeat(40),
+			side: null,
+			start_side: null,
+			line: 1,
+			original_line: 1,
+			html_url: 'https://github.com/owner/repo/pull/1#discussion_r1',
+			created_at: date,
+			updated_at: date
 		};
 		const provider = new FixtureApiRequestProvider([comment]);
 		const client = new ReviewsClient(new CoreClient(provider, provider));
@@ -114,10 +159,22 @@ suite('GitHub API compatibility', () => {
 
 	test('accepts a repository search result without an owner object', async () => {
 		const item = {
-			id: 1, node_id: 'R_1', name: 'repo', full_name: 'owner/repo', owner: null,
-			private: false, html_url: 'https://github.com/owner/repo', url: 'https://api.github.com/repos/owner/repo',
-			clone_url: 'https://github.com/owner/repo.git', ssh_url: 'git@github.com:owner/repo.git',
-			description: null, fork: false, default_branch: 'main', language: null, stargazers_count: 0, score: 1,
+			id: 1,
+			node_id: 'R_1',
+			name: 'repo',
+			full_name: 'owner/repo',
+			owner: null,
+			private: false,
+			html_url: 'https://github.com/owner/repo',
+			url: 'https://api.github.com/repos/owner/repo',
+			clone_url: 'https://github.com/owner/repo.git',
+			ssh_url: 'git@github.com:owner/repo.git',
+			description: null,
+			fork: false,
+			default_branch: 'main',
+			language: null,
+			stargazers_count: 0,
+			score: 1
 		};
 		const response = { items: [item], total_count: 1, incomplete_results: false };
 		const provider = new FixtureApiRequestProvider(response);
@@ -143,8 +200,13 @@ suite('GitHub API compatibility', () => {
 		const response = {
 			...job,
 			steps: ['requested', 'queued', 'in_progress', 'completed', 'waiting', 'pending'].map((status, index) => ({
-				name: 'Build', number: index + 1, status, conclusion: null, started_at: null, completed_at: null,
-			})),
+				name: 'Build',
+				number: index + 1,
+				status,
+				conclusion: null,
+				started_at: null,
+				completed_at: null
+			}))
 		};
 		const provider = new FixtureApiRequestProvider(response);
 		const client = new ActionsClient(new CoreClient(provider, provider));
@@ -168,9 +230,15 @@ suite('GitHub API compatibility', () => {
 
 	test('rejects noncanonical or overflowing activation sequences', () => {
 		for (const sequence of ['0', '01', '18446744073709551616', '-1', '1.0', 1]) {
-			assert.throws(() => parseActivationContext({
-				version: 2, sequence, traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01',
-			}), SchemaError);
+			assert.throws(
+				() =>
+					parseActivationContext({
+						version: 2,
+						sequence,
+						traceparent: '00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01'
+					}),
+				SchemaError
+			);
 		}
 	});
 });

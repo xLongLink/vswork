@@ -24,12 +24,11 @@ export interface IExtHostTerminalShellIntegration extends ExtHostTerminalShellIn
 export const IExtHostTerminalShellIntegration = createDecorator<IExtHostTerminalShellIntegration>('IExtHostTerminalShellIntegration');
 
 export class ExtHostTerminalShellIntegration extends Disposable implements IExtHostTerminalShellIntegration {
-
 	readonly _serviceBrand: undefined;
 
 	protected _proxy: MainThreadTerminalShellIntegrationShape;
 
-	private _activeShellIntegrations: Map</*instanceId*/number, InternalTerminalShellIntegration> = new Map();
+	private _activeShellIntegrations: Map</*instanceId*/ number, InternalTerminalShellIntegration> = new Map();
 
 	protected readonly _onDidChangeTerminalShellIntegration = this._register(new Emitter<vscode.TerminalShellIntegrationChangeEvent>());
 	readonly onDidChangeTerminalShellIntegration = this._onDidChangeTerminalShellIntegration.event;
@@ -40,19 +39,21 @@ export class ExtHostTerminalShellIntegration extends Disposable implements IExtH
 
 	constructor(
 		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-		@IExtHostTerminalService private readonly _extHostTerminalService: IExtHostTerminalService,
+		@IExtHostTerminalService private readonly _extHostTerminalService: IExtHostTerminalService
 	) {
 		super();
 
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadTerminalShellIntegration);
 
 		// Clean up listeners
-		this._register(toDisposable(() => {
-			for (const [_, integration] of this._activeShellIntegrations) {
-				integration.dispose();
-			}
-			this._activeShellIntegrations.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const [_, integration] of this._activeShellIntegrations) {
+					integration.dispose();
+				}
+				this._activeShellIntegrations.clear();
+			})
+		);
 
 		// Convenient test code:
 		// this.onDidChangeTerminalShellIntegration(e => {
@@ -104,7 +105,14 @@ export class ExtHostTerminalShellIntegration extends Disposable implements IExtH
 		});
 	}
 
-	public $shellExecutionStart(instanceId: number, supportsExecuteCommandApi: boolean, commandLineValue: string, commandLineConfidence: TerminalShellExecutionCommandLineConfidence, isTrusted: boolean, cwd: string | undefined): void {
+	public $shellExecutionStart(
+		instanceId: number,
+		supportsExecuteCommandApi: boolean,
+		commandLineValue: string,
+		commandLineConfidence: TerminalShellExecutionCommandLineConfidence,
+		isTrusted: boolean,
+		cwd: string | undefined
+	): void {
 		// Force shellIntegration creation if it hasn't been created yet, this could when events
 		// don't come through on startup
 		if (!this._activeShellIntegrations.has(instanceId)) {
@@ -118,7 +126,13 @@ export class ExtHostTerminalShellIntegration extends Disposable implements IExtH
 		this._activeShellIntegrations.get(instanceId)?.startShellExecution(commandLine, this._convertCwdToUri(cwd));
 	}
 
-	public $shellExecutionEnd(instanceId: number, commandLineValue: string, commandLineConfidence: TerminalShellExecutionCommandLineConfidence, isTrusted: boolean, exitCode: number | undefined): void {
+	public $shellExecutionEnd(
+		instanceId: number,
+		commandLineValue: string,
+		commandLineConfidence: TerminalShellExecutionCommandLineConfidence,
+		isTrusted: boolean,
+		exitCode: number | undefined
+	): void {
 		const commandLine: vscode.TerminalShellExecutionCommandLine = {
 			value: commandLineValue,
 			confidence: commandLineConfidence,
@@ -164,8 +178,9 @@ export class InternalTerminalShellIntegration extends Disposable {
 
 	private _currentExecutionProperties: IExecutionProperties | undefined;
 	private _currentExecution: InternalTerminalShellExecution | undefined;
-	get currentExecution(): InternalTerminalShellExecution | undefined { return this._currentExecution; }
-
+	get currentExecution(): InternalTerminalShellExecution | undefined {
+		return this._currentExecution;
+	}
 
 	private _env: vscode.TerminalShellIntegrationEnvironment | undefined;
 	private _cwd: URI | undefined;
@@ -242,7 +257,7 @@ export class InternalTerminalShellIntegration extends Disposable {
 		if (unresolvedCommandLines.length > 1) {
 			this._currentExecutionProperties = {
 				isMultiLine: true,
-				unresolvedCommandLines: splitAndSanitizeCommandLine(commandLine.value),
+				unresolvedCommandLines: splitAndSanitizeCommandLine(commandLine.value)
 			};
 		}
 		this._pendingExecutions.push(execution);
@@ -255,7 +270,12 @@ export class InternalTerminalShellIntegration extends Disposable {
 		// end. When this happens it means that the data stream may not be flushed and therefore may
 		// fire events after the end event.
 		if (this._pendingEndingExecution) {
-			this._onDidRequestEndExecution.fire({ terminal: this._terminal, shellIntegration: this.value, execution: this._pendingEndingExecution.value, exitCode: undefined });
+			this._onDidRequestEndExecution.fire({
+				terminal: this._terminal,
+				shellIntegration: this.value,
+				execution: this._pendingEndingExecution.value,
+				exitCode: undefined
+			});
 			this._pendingEndingExecution = undefined;
 		}
 
@@ -270,7 +290,12 @@ export class InternalTerminalShellIntegration extends Disposable {
 			}
 			this._currentExecution.endExecution(undefined);
 			this._currentExecution.flush();
-			this._onDidRequestEndExecution.fire({ terminal: this._terminal, shellIntegration: this.value, execution: this._currentExecution.value, exitCode: undefined });
+			this._onDidRequestEndExecution.fire({
+				terminal: this._terminal,
+				shellIntegration: this.value,
+				execution: this._currentExecution.value,
+				exitCode: undefined
+			});
 		}
 
 		// Get the matching pending execution, how strict this is depends on the confidence of the
@@ -282,7 +307,7 @@ export class InternalTerminalShellIntegration extends Disposable {
 					currentExecution = execution;
 					this._currentExecutionProperties = {
 						isMultiLine: false,
-						unresolvedCommandLines: undefined,
+						unresolvedCommandLines: undefined
 					};
 					currentExecution = execution;
 					this._pendingExecutions.splice(i, 1);
@@ -292,7 +317,7 @@ export class InternalTerminalShellIntegration extends Disposable {
 					if (subExecutionResult) {
 						this._currentExecutionProperties = {
 							isMultiLine: true,
-							unresolvedCommandLines: subExecutionResult.unresolvedCommandLines,
+							unresolvedCommandLines: subExecutionResult.unresolvedCommandLines
 						};
 						currentExecution = execution;
 						this._pendingExecutions.splice(i, 1);
@@ -339,7 +364,12 @@ export class InternalTerminalShellIntegration extends Disposable {
 				// Only fire if it's still the same execution, if it's changed it would have already
 				// been fired.
 				if (this._pendingEndingExecution === currentExecution) {
-					this._onDidRequestEndExecution.fire({ terminal: this._terminal, shellIntegration: this.value, execution: currentExecution.value, exitCode });
+					this._onDidRequestEndExecution.fire({
+						terminal: this._terminal,
+						shellIntegration: this.value,
+						execution: currentExecution.value,
+						exitCode
+					});
 					this._pendingEndingExecution = undefined;
 				}
 			});
@@ -381,7 +411,7 @@ class InternalTerminalShellExecution {
 
 	constructor(
 		private _commandLine: vscode.TerminalShellExecutionCommandLine,
-		readonly cwd: URI | undefined,
+		readonly cwd: URI | undefined
 	) {
 		const that = this;
 		this.value = {

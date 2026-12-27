@@ -20,7 +20,10 @@ import { INotificationService } from '../../../../../platform/notification/commo
 import { DEFAULT_LABELS_CONTAINER, ResourceLabels } from '../../../../../workbench/browser/labels.js';
 import { IBrowserViewWorkbenchService } from '../../../../../workbench/contrib/browserView/common/browserView.js';
 import { ChatAttachmentModel } from '../../../../../workbench/contrib/chat/browser/attachments/chatAttachmentModel.js';
-import { ChatAttachmentResolveService, IChatAttachmentResolveService } from '../../../../../workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.js';
+import {
+	ChatAttachmentResolveService,
+	IChatAttachmentResolveService
+} from '../../../../../workbench/contrib/chat/browser/attachments/chatAttachmentResolveService.js';
 import { ImageAttachmentWidget, PasteAttachmentWidget } from '../../../../../workbench/contrib/chat/browser/attachments/chatAttachmentWidgets.js';
 import { IChatWidget } from '../../../../../workbench/contrib/chat/browser/chat.js';
 import { IChatImageCarouselService } from '../../../../../workbench/contrib/chat/browser/chatImageCarouselService.js';
@@ -54,27 +57,39 @@ suite('MobileFileContext', () => {
 		const warnings: string[] = [];
 		const errors: string[] = [];
 		const notifications = upcastPartial<INotificationService>({
-			warn: message => { warnings.push(String(message)); },
-			error: message => { errors.push(String(message)); },
+			warn: message => {
+				warnings.push(String(message));
+			},
+			error: message => {
+				errors.push(String(message));
+			}
 		});
 		const filters: (string | undefined)[] = [];
 		const state = { focused: 0 };
 		const capabilities = { supportsFileAttachments: true, supportsImageAttachments: true };
 		const widget = upcastPartial<IChatWidget>({
 			attachmentCapabilities: capabilities,
-			focusInput: () => { state.focused++; },
+			focusInput: () => {
+				state.focused++;
+			}
 		});
-		const picker = new MobileFileContextValuePick(source, pickFiles ?? (async accept => {
-			filters.push(accept);
-			return fileList(files);
-		}), resolver, notifications);
+		const picker = new MobileFileContextValuePick(
+			source,
+			pickFiles ??
+				(async accept => {
+					filters.push(accept);
+					return fileList(files);
+				}),
+			resolver,
+			notifications
+		);
 		return { picker, widget, resolver, capabilities, filters, state, warnings, errors, instantiationService };
 	}
 
 	test('device text and photos remain self-contained through draft restore, preview, and removal', async () => {
 		const fixture = createFixture([
 			new File(['hello from the device'], 'notes.txt', { type: 'text/plain' }),
-			new File([Uint8Array.from(png)], 'photo.png', { type: 'image/png' }),
+			new File([Uint8Array.from(png)], 'photo.png', { type: 'image/png' })
 		]);
 		const { instantiationService } = fixture;
 		const openEditor = sinon.stub(instantiationService.get(IEditorService), 'openEditor').resolves(undefined);
@@ -88,22 +103,28 @@ suite('MobileFileContext', () => {
 		assert.ok(text.kind === 'paste' && image.kind === 'image');
 		const previewText: string[] = [];
 		const previewImages: Uint8Array[] = [];
-		instantiationService.stub(IChatResponseResourceFileSystemProvider, upcastPartial<IChatResponseResourceFileSystemProvider>({
-			associate: (data, options) => {
-				assert.ok(data instanceof Uint8Array);
-				previewText.push(VSBuffer.wrap(data).toString());
-				return store.add({
-					resource: URI.parse(`test-preview:/${options?.name}`),
-					dispose: () => { },
-				});
-			},
-		}));
-		instantiationService.stub(IChatImageCarouselService, upcastPartial<IChatImageCarouselService>({
-			openCarouselAtResource: async (_resource, data) => {
-				assert.ok(data);
-				previewImages.push(data);
-			},
-		}));
+		instantiationService.stub(
+			IChatResponseResourceFileSystemProvider,
+			upcastPartial<IChatResponseResourceFileSystemProvider>({
+				associate: (data, options) => {
+					assert.ok(data instanceof Uint8Array);
+					previewText.push(VSBuffer.wrap(data).toString());
+					return store.add({
+						resource: URI.parse(`test-preview:/${options?.name}`),
+						dispose: () => {}
+					});
+				}
+			})
+		);
+		instantiationService.stub(
+			IChatImageCarouselService,
+			upcastPartial<IChatImageCarouselService>({
+				openCarouselAtResource: async (_resource, data) => {
+					assert.ok(data);
+					previewImages.push(data);
+				}
+			})
+		);
 		instantiationService.stub(ILanguageModelsService, { onDidChangeLanguageModels: CommonEvent.None, getLanguageModelIds: () => [] });
 		instantiationService.stub(IConfigurationService, new TestConfigurationService({ [ChatConfiguration.ImageCarouselEnabled]: true }));
 		const container = dom.append(document.body, dom.$('div'));
@@ -112,12 +133,17 @@ suite('MobileFileContext', () => {
 		const options = { shouldFocusClearButton: false, supportsDeletion: true, isCurrentInput: true };
 		const textWidget = store.add(instantiationService.createInstance(PasteAttachmentWidget, text, undefined, options, container, labels));
 		const imageWidget = store.add(instantiationService.createInstance(ImageAttachmentWidget, undefined, image, undefined, options, container, labels));
-		for (const [entry, attachmentWidget] of [[text, textWidget], [image, imageWidget]] as const) {
-			store.add(attachmentWidget.onDidDelete(() => {
-				model.delete(entry.id);
-				attachmentWidget.dispose();
-				attachmentWidget.element.remove();
-			}));
+		for (const [entry, attachmentWidget] of [
+			[text, textWidget],
+			[image, imageWidget]
+		] as const) {
+			store.add(
+				attachmentWidget.onDidDelete(() => {
+					model.delete(entry.id);
+					attachmentWidget.dispose();
+					attachmentWidget.element.remove();
+				})
+			);
 		}
 		textWidget.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
 		imageWidget.element.click();
@@ -126,45 +152,61 @@ suite('MobileFileContext', () => {
 		const removeImage = imageWidget.element.querySelector<HTMLElement>('.monaco-button');
 		assert.ok(removeImage);
 		removeImage.click();
-		assert.deepStrictEqual({
-			selectedWithoutOpeningEditor,
-			captured: restored.attachments.map(entry => ({ name: entry.name, kind: entry.kind, explicit: isExplicitFileOrImageVariableEntry(entry) })),
-			previewText,
-			previewImages,
-			remaining: model.attachments,
-			focused: fixture.state.focused,
-			errors: fixture.errors,
-			warnings: fixture.warnings,
-		}, {
-			selectedWithoutOpeningEditor: true,
-			captured: [{ name: 'notes.txt', kind: 'paste', explicit: true }, { name: 'photo.png', kind: 'image', explicit: true }],
-			previewText: ['hello from the device'],
-			previewImages: [png],
-			remaining: [],
-			focused: 1,
-			errors: [],
-			warnings: [],
-		});
+		assert.deepStrictEqual(
+			{
+				selectedWithoutOpeningEditor,
+				captured: restored.attachments.map(entry => ({ name: entry.name, kind: entry.kind, explicit: isExplicitFileOrImageVariableEntry(entry) })),
+				previewText,
+				previewImages,
+				remaining: model.attachments,
+				focused: fixture.state.focused,
+				errors: fixture.errors,
+				warnings: fixture.warnings
+			},
+			{
+				selectedWithoutOpeningEditor: true,
+				captured: [
+					{ name: 'notes.txt', kind: 'paste', explicit: true },
+					{ name: 'photo.png', kind: 'image', explicit: true }
+				],
+				previewText: ['hello from the device'],
+				previewImages: [png],
+				remaining: [],
+				focused: 1,
+				errors: [],
+				warnings: []
+			}
+		);
 	});
 
 	test('cancelling the actual device picker restores focus and removes the input', async () => {
 		let input: HTMLInputElement | undefined;
-		store.add(dom.addDisposableListener(document.body, 'click', event => {
-			if (event.target instanceof HTMLInputElement && event.target.type === 'file') {
-				event.preventDefault();
-				input = event.target;
-			}
-		}, true));
+		store.add(
+			dom.addDisposableListener(
+				document.body,
+				'click',
+				event => {
+					if (event.target instanceof HTMLInputElement && event.target.type === 'file') {
+						event.preventDefault();
+						input = event.target;
+					}
+				},
+				true
+			)
+		);
 		const fixture = createFixture([], dom.triggerUpload);
 		const result = fixture.picker.asAttachment(fixture.widget);
 		assert.ok(input);
 		input.dispatchEvent(new Event('cancel'));
-		assert.deepStrictEqual({
-			attachments: await result,
-			connected: input.isConnected,
-			focused: fixture.state.focused,
-			errors: fixture.errors,
-		}, { attachments: undefined, connected: false, focused: 1, errors: [] });
+		assert.deepStrictEqual(
+			{
+				attachments: await result,
+				connected: input.isConnected,
+				focused: fixture.state.focused,
+				errors: fixture.errors
+			},
+			{ attachments: undefined, connected: false, focused: 1, errors: [] }
+		);
 	});
 
 	for (const supportsFiles of [false, true]) {
@@ -174,12 +216,15 @@ suite('MobileFileContext', () => {
 			const fixture = createFixture([text, new File([Uint8Array.from(png)], 'photo.png')], undefined, 'photos');
 			fixture.capabilities.supportsFileAttachments = supportsFiles;
 			const attachments = await fixture.picker.asAttachment(fixture.widget);
-			assert.deepStrictEqual({
-				filters: fixture.filters,
-				kinds: attachments?.map(entry => entry.kind),
-				textReads: readText.callCount,
-				warnings: fixture.warnings.length,
-			}, { filters: ['image/png,image/jpeg,image/gif,image/webp,.png,.jpg,.jpeg,.gif,.webp'], kinds: ['image'], textReads: 0, warnings: 1 });
+			assert.deepStrictEqual(
+				{
+					filters: fixture.filters,
+					kinds: attachments?.map(entry => entry.kind),
+					textReads: readText.callCount,
+					warnings: fixture.warnings.length
+				},
+				{ filters: ['image/png,image/jpeg,image/gif,image/webp,.png,.jpg,.jpeg,.gif,.webp'], kinds: ['image'], textReads: 0, warnings: 1 }
+			);
 		});
 	}
 
@@ -192,7 +237,10 @@ suite('MobileFileContext', () => {
 		await timeout(0);
 		fixture.capabilities.supportsFileAttachments = false;
 		await read.complete(new TextEncoder().encode('content').buffer);
-		assert.deepStrictEqual({ attachments: await result, warnings: fixture.warnings.length, focused: fixture.state.focused }, { attachments: [], warnings: 1, focused: 1 });
+		assert.deepStrictEqual(
+			{ attachments: await result, warnings: fixture.warnings.length, focused: fixture.state.focused },
+			{ attachments: [], warnings: 1, focused: 1 }
+		);
 	});
 
 	for (const capability of ['supportsFileAttachments', 'supportsImageAttachments'] as const) {
@@ -208,15 +256,18 @@ suite('MobileFileContext', () => {
 			});
 
 			const attachments = await fixture.picker.asAttachment(fixture.widget);
-			assert.deepStrictEqual({
-				attached: attachments?.map(entry => entry.name),
-				warnings: fixture.warnings,
-				errors: fixture.errors,
-			}, {
-				attached: [second.name],
-				warnings: [`Could not attach ${first.name}. Choose a text file or a PNG, JPEG, GIF, or WebP image supported by this chat.`],
-				errors: [],
-			});
+			assert.deepStrictEqual(
+				{
+					attached: attachments?.map(entry => entry.name),
+					warnings: fixture.warnings,
+					errors: fixture.errors
+				},
+				{
+					attached: [second.name],
+					warnings: [`Could not attach ${first.name}. Choose a text file or a PNG, JPEG, GIF, or WebP image supported by this chat.`],
+					errors: []
+				}
+			);
 		});
 	}
 
@@ -231,22 +282,25 @@ suite('MobileFileContext', () => {
 			new File([new Uint8Array([0, 0, 1, 0])], 'binary.bin'),
 			oversized,
 			unreadable,
-			new File(['kept'], 'notes.txt'),
+			new File(['kept'], 'notes.txt')
 		]);
 		const attachments = await fixture.picker.asAttachment(fixture.widget);
-		assert.deepStrictEqual({
-			names: attachments?.map(entry => entry.name),
-			oversizedReads: readOversized.callCount,
-			warnings: fixture.warnings.length,
-			errors: fixture.errors,
-			focused: fixture.state.focused,
-		}, {
-			names: ['notes.txt'],
-			oversizedReads: 0,
-			warnings: 3,
-			errors: ['Could not attach unreadable.txt: Read failed'],
-			focused: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				names: attachments?.map(entry => entry.name),
+				oversizedReads: readOversized.callCount,
+				warnings: fixture.warnings.length,
+				errors: fixture.errors,
+				focused: fixture.state.focused
+			},
+			{
+				names: ['notes.txt'],
+				oversizedReads: 0,
+				warnings: 3,
+				errors: ['Could not attach unreadable.txt: Read failed'],
+				focused: 1
+			}
+		);
 	});
 
 	test('the size boundary is inclusive and UTF-16 text retains its content', async () => {
@@ -254,15 +308,23 @@ suite('MobileFileContext', () => {
 		sinon.stub(file, 'size').get(() => 30 * ByteSize.MB);
 		const fixture = createFixture([file]);
 		const attachments = await fixture.picker.asAttachment(fixture.widget);
-		assert.deepStrictEqual({ values: attachments?.map(entry => entry.value), warnings: fixture.warnings, errors: fixture.errors }, { values: ['hi'], warnings: [], errors: [] });
+		assert.deepStrictEqual(
+			{ values: attachments?.map(entry => entry.value), warnings: fixture.warnings, errors: fixture.errors },
+			{ values: ['hi'], warnings: [], errors: [] }
+		);
 	});
 
 	test('picker failures are visible and restore input focus', async () => {
-		const fixture = createFixture([], async () => { throw new Error('Picker unavailable'); });
-		assert.deepStrictEqual({
-			attachments: await fixture.picker.asAttachment(fixture.widget),
-			errors: fixture.errors,
-			focused: fixture.state.focused,
-		}, { attachments: undefined, errors: ['Could not open the file picker: Picker unavailable'], focused: 1 });
+		const fixture = createFixture([], async () => {
+			throw new Error('Picker unavailable');
+		});
+		assert.deepStrictEqual(
+			{
+				attachments: await fixture.picker.asAttachment(fixture.widget),
+				errors: fixture.errors,
+				focused: fixture.state.focused
+			},
+			{ attachments: undefined, errors: ['Could not open the file picker: Picker unavailable'], focused: 1 }
+		);
 	});
 });

@@ -16,10 +16,11 @@ export class ObservableLazy<T> {
 	 * The cached value.
 	 * Does not force a computation of the value.
 	 */
-	public get cachedValue(): IObservable<T | undefined> { return this._value; }
-
-	constructor(private readonly _computeValue: () => T) {
+	public get cachedValue(): IObservable<T | undefined> {
+		return this._value;
 	}
+
+	constructor(private readonly _computeValue: () => T) {}
 
 	/**
 	 * Returns the cached value.
@@ -61,19 +62,22 @@ export class ObservablePromise<T> {
 	public readonly promiseResult: IObservable<PromiseResult<T> | undefined> = this._value;
 
 	constructor(promise: Promise<T>) {
-		this.promise = promise.then(value => {
-			transaction(tx => {
-				/** @description onPromiseResolved */
-				this._value.set(new PromiseResult(value, undefined), tx);
-			});
-			return value;
-		}, error => {
-			transaction(tx => {
-				/** @description onPromiseRejected */
-				this._value.set(new PromiseResult<T>(undefined, error), tx);
-			});
-			throw error;
-		});
+		this.promise = promise.then(
+			value => {
+				transaction(tx => {
+					/** @description onPromiseResolved */
+					this._value.set(new PromiseResult(value, undefined), tx);
+				});
+				return value;
+			},
+			error => {
+				transaction(tx => {
+					/** @description onPromiseRejected */
+					this._value.set(new PromiseResult<T>(undefined, error), tx);
+				});
+				throw error;
+			}
+		);
 	}
 
 	public readonly resolvedValue = derived(this, reader => {
@@ -97,9 +101,8 @@ export class PromiseResult<T> {
 		 * The error in case of a rejected promise.
 		 * Undefined if the promise resolved.
 		 */
-		public readonly error: unknown | undefined,
-	) {
-	}
+		public readonly error: unknown | undefined
+	) {}
 
 	/**
 	 * Returns the value if the promise resolved, otherwise throws the error.
@@ -125,28 +128,26 @@ export class ObservableResolvedPromise<T> {
 
 	private _runningPromise: ObservablePromise<T> | undefined;
 
-	constructor(
-		source: IObservable<ObservablePromise<T>>,
-		initialValue: T,
-		store: DisposableStore,
-	) {
+	constructor(source: IObservable<ObservablePromise<T>>, initialValue: T, store: DisposableStore) {
 		this._lastResolved = observableValue<T>(this, initialValue);
 		this.lastResolved = this._lastResolved;
 
-		store.add(autorun(reader => {
-			const current = source.read(reader);
-			this._runningPromise = current;
+		store.add(
+			autorun(reader => {
+				const current = source.read(reader);
+				this._runningPromise = current;
 
-			const result = current.promiseResult.read(reader);
-			if (result) {
-				if (current === this._runningPromise) {
-					this._isResolving.set(false, undefined);
-					this._lastResolved.set(result.getDataOrThrow(), undefined);
+				const result = current.promiseResult.read(reader);
+				if (result) {
+					if (current === this._runningPromise) {
+						this._isResolving.set(false, undefined);
+						this._lastResolved.set(result.getDataOrThrow(), undefined);
+					}
+				} else {
+					this._isResolving.set(true, undefined);
 				}
-			} else {
-				this._isResolving.set(true, undefined);
-			}
-		}));
+			})
+		);
 	}
 }
 
@@ -162,8 +163,7 @@ export class ObservableLazyPromise<T> {
 	 */
 	public readonly cachedPromiseResult = derived(this, reader => this._lazyValue.cachedValue.read(reader)?.promiseResult.read(reader));
 
-	constructor(private readonly _computePromise: () => Promise<T>) {
-	}
+	constructor(private readonly _computePromise: () => Promise<T>) {}
 
 	public getPromise(): Promise<T> {
 		return this._lazyValue.getValue().promise;

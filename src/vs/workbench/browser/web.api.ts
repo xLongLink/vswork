@@ -13,7 +13,15 @@ import type { Event } from '../../base/common/event.js';
 import type { IProductConfiguration } from '../../base/common/product.js';
 import type { ISecretStorageProvider } from '../../platform/secrets/common/secrets.js';
 import type { TunnelProviderFeatures } from '../../platform/tunnel/common/tunnel.js';
-import type { IProgress, IProgressCompositeOptions, IProgressDialogOptions, IProgressNotificationOptions, IProgressOptions, IProgressStep, IProgressWindowOptions } from '../../platform/progress/common/progress.js';
+import type {
+	IProgress,
+	IProgressCompositeOptions,
+	IProgressDialogOptions,
+	IProgressNotificationOptions,
+	IProgressOptions,
+	IProgressStep,
+	IProgressWindowOptions
+} from '../../platform/progress/common/progress.js';
 import type { ITextEditorOptions } from '../../platform/editor/common/editor.js';
 import type { IFolderToOpen, IWorkspaceToOpen } from '../../platform/window/common/window.js';
 import type { EditorGroupLayout } from '../services/editor/common/editorGroupsService.js';
@@ -27,9 +35,7 @@ import type { IAuthenticationProvider } from '../services/authentication/common/
  * Note: Changes to this interface need to be announced and adopted.
  */
 export interface IWorkbench {
-
 	commands: {
-
 		/**
 		 * Allows to execute any command if known with the provided arguments.
 		 *
@@ -41,7 +47,6 @@ export interface IWorkbench {
 	};
 
 	logger: {
-
 		/**
 		 * Logging for embedder.
 		 *
@@ -52,7 +57,6 @@ export interface IWorkbench {
 	};
 
 	env: {
-
 		/**
 		 * @returns the scheme to use for opening the associated desktop
 		 * experience via protocol handler.
@@ -80,7 +84,6 @@ export interface IWorkbench {
 	};
 
 	window: {
-
 		/**
 		 * Show progress in the editor. Progress is shown while running the given callback
 		 * and while the promise it returned isn't resolved nor rejected.
@@ -147,7 +150,6 @@ export interface IWorkbench {
 }
 
 export interface IWorkbenchConstructionOptions {
-
 	//#region Connection related configuration
 
 	/**
@@ -226,7 +228,6 @@ export interface IWorkbenchConstructionOptions {
 	readonly remoteResourceProvider?: IRemoteResourceProvider;
 
 	//#endregion
-
 
 	//#region Workbench configuration
 
@@ -330,7 +331,6 @@ export interface IWorkbenchConstructionOptions {
 
 	//#endregion
 
-
 	//#region Update/Quality related
 
 	/**
@@ -344,7 +344,6 @@ export interface IWorkbenchConstructionOptions {
 	readonly productQualityChangeHandler?: IProductQualityChangeHandler;
 
 	//#endregion
-
 
 	//#region Branding
 
@@ -375,7 +374,6 @@ export interface IWorkbenchConstructionOptions {
 
 	//#endregion
 
-
 	//#region IPC
 
 	readonly messagePorts?: ReadonlyMap<ExtensionId, MessagePort>;
@@ -397,9 +395,7 @@ export interface IWorkbenchConstructionOptions {
 	readonly developmentOptions?: IDevelopmentOptions;
 
 	//#endregion
-
 }
-
 
 /**
  * A workspace to open in the workbench can either be:
@@ -410,7 +406,6 @@ export interface IWorkbenchConstructionOptions {
 export type IWorkspace = IWorkspaceToOpen | IFolderToOpen | undefined;
 
 export interface IWorkspaceProvider {
-
 	/**
 	 * The initial workspace to open.
 	 */
@@ -461,7 +456,6 @@ export interface IExternalUriResolver {
 }
 
 export interface IExternalURLOpener {
-
 	/**
 	 * Overrides the behavior when an external URL is about to be opened.
 	 * Returning false means that the URL wasn't handled, and the default
@@ -473,7 +467,6 @@ export interface IExternalURLOpener {
 }
 
 export interface ITunnelProvider {
-
 	/**
 	 * Support for creating tunnels.
 	 */
@@ -495,7 +488,6 @@ export interface ITunnelProvider {
  * host sessions.
  */
 export interface ITunnelDiscoveryProvider {
-
 	/**
 	 * List dev tunnels that have agent hosts available.
 	 *
@@ -569,7 +561,6 @@ export interface ITunnelFactory {
 }
 
 export interface ITunnelOptions {
-
 	remoteAddress: { port: number; host: string };
 
 	/**
@@ -585,7 +576,6 @@ export interface ITunnelOptions {
 }
 
 export interface TunnelCreationOptions {
-
 	/**
 	 * True when the local operating system will require elevation to use the requested local port.
 	 */
@@ -593,7 +583,6 @@ export interface TunnelCreationOptions {
 }
 
 export interface ITunnel {
-
 	remoteAddress: { port: number; host: string };
 
 	/**
@@ -622,11 +611,10 @@ export interface IShowPortCandidate {
 
 export enum Menu {
 	CommandPalette,
-	StatusBarWindowIndicatorMenu,
+	StatusBarWindowIndicatorMenu
 }
 
 export interface ICommand {
-
 	/**
 	 * An identifier for the command. Commands can be executed from extensions
 	 * using the `vscode.commands.executeCommand` API using that command ID.
@@ -657,7 +645,6 @@ export interface ICommand {
 }
 
 export interface IWelcomeBanner {
-
 	/**
 	 * Welcome banner message to appear as text.
 	 */
@@ -678,7 +665,6 @@ export interface IWelcomeBanner {
 }
 
 export interface IWelcomeLinkAction {
-
 	/**
 	 * The link to open when clicking. Supports command invocation when
 	 * using the `command:<commandId>` value.
@@ -697,7 +683,6 @@ export interface IWelcomeLinkAction {
 }
 
 export interface IWindowIndicator {
-
 	/**
 	 * Triggering this event will cause the window indicator to update.
 	 */
@@ -730,7 +715,6 @@ export enum ColorScheme {
 }
 
 export interface IInitialColorTheme {
-
 	/**
 	 * Initial color theme type.
 	 */
@@ -743,7 +727,6 @@ export interface IInitialColorTheme {
 }
 
 export interface IDefaultView {
-
 	/**
 	 * The identifier of the view to show by default.
 	 */
@@ -751,7 +734,6 @@ export interface IDefaultView {
 }
 
 export interface IDefaultEditor {
-
 	/**
 	 * The location of the editor in the editor grid layout.
 	 * Editors are layed out in editor groups and the view
@@ -782,7 +764,6 @@ export interface IDefaultEditor {
 }
 
 export interface IDefaultLayout {
-
 	/**
 	 * A list of views to show by default.
 	 */
@@ -797,7 +778,6 @@ export interface IDefaultLayout {
 	 * The layout to use for the workbench.
 	 */
 	readonly layout?: {
-
 		/**
 		 * The layout of the editor area.
 		 */
@@ -812,7 +792,6 @@ export interface IDefaultLayout {
 }
 
 export interface IProductQualityChangeHandler {
-
 	/**
 	 * Handler is being called when the user wants to switch between
 	 * `insider` or `stable` product qualities.
@@ -824,7 +803,6 @@ export interface IProductQualityChangeHandler {
  * Settings sync options
  */
 export interface ISettingsSyncOptions {
-
 	/**
 	 * Is settings sync enabled
 	 */
@@ -845,7 +823,6 @@ export interface ISettingsSyncOptions {
 	 * Authentication provider
 	 */
 	readonly authenticationProvider?: {
-
 		/**
 		 * Unique identifier of the authentication provider.
 		 */
@@ -860,7 +837,6 @@ export interface ISettingsSyncOptions {
 }
 
 export interface IDevelopmentOptions {
-
 	/**
 	 * Current logging level. Default is `LogLevel.Info`.
 	 */
@@ -892,7 +868,6 @@ export interface IDevelopmentOptions {
  * when remote resolvers are used in the web.
  */
 export interface IRemoteResourceProvider {
-
 	/**
 	 * Path the workbench should delegate requests to. The embedder should
 	 * install a service worker on this path and emit {@link onDidReceiveRequest}
@@ -911,7 +886,6 @@ export interface IRemoteResourceProvider {
  * headers, but for now we only deal with GET requests.
  */
 export interface IRemoteResourceRequest {
-
 	/**
 	 * Request URI. Generally will begin with the current
 	 * origin and {@link IRemoteResourceProvider.pathPrefix}.

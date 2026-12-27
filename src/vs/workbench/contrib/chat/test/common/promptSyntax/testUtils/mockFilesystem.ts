@@ -5,7 +5,13 @@
 
 import { URI } from '../../../../../../../base/common/uri.js';
 import { VSBuffer } from '../../../../../../../base/common/buffer.js';
-import { FileSystemProviderCapabilities, FileType, IFileService, IFileSystemProviderWithFileRealpathCapability, IStat } from '../../../../../../../platform/files/common/files.js';
+import {
+	FileSystemProviderCapabilities,
+	FileType,
+	IFileService,
+	IFileSystemProviderWithFileRealpathCapability,
+	IStat
+} from '../../../../../../../platform/files/common/files.js';
 import { dirname } from '../../../../../../../base/common/resources.js';
 import { InMemoryFileSystemProvider } from '../../../../../../../platform/files/common/inMemoryFilesystemProvider.js';
 import { ResourceMap } from '../../../../../../../base/common/map.js';
@@ -102,7 +108,6 @@ export interface IMockFolder extends IMockFilesystemNode {
 	children: (IMockFolder | IMockFile)[];
 }
 
-
 /**
  * Represents a file entry for simplified initialization.
  */
@@ -124,17 +129,14 @@ export function mockFiles(fileService: IFileService, files: IMockFileEntry[], pa
  * Utility to recursively creates provided filesystem structure.
  */
 export class MockFilesystem {
-
 	private createdFiles: URI[] = [];
 	private createdFolders: URI[] = [];
 	private createdRootFolders: URI[] = [];
 
 	constructor(
 		private readonly input: IMockFolder[] | IMockFileEntry[],
-		@IFileService private readonly fileService: IFileService,
-	) { }
-
-
+		@IFileService private readonly fileService: IFileService
+	) {}
 
 	/**
 	 * Starts the mock process.
@@ -172,7 +174,7 @@ export class MockFilesystem {
 	 * Mock using the old nested folder format.
 	 */
 	private async mockFromFolders(folders: IMockFolder[], parentFolder?: URI): Promise<void> {
-		const result = await Promise.all(folders.map((folder) => this.mockFolder(folder, parentFolder)));
+		const result = await Promise.all(folders.map(folder => this.mockFolder(folder, parentFolder)));
 		this.createdRootFolders.push(...result);
 	}
 
@@ -184,7 +186,8 @@ export class MockFilesystem {
 			}
 		}
 
-		for (const folderUri of this.createdFolders.reverse()) { // reverse to delete children first
+		for (const folderUri of this.createdFolders.reverse()) {
+			// reverse to delete children first
 			if (await this.fileService.exists(folderUri)) {
 				await this.fileService.del(folderUri, { recursive: true, useTrash: false });
 			}
@@ -200,9 +203,7 @@ export class MockFilesystem {
 	 * The internal implementation of the filesystem mocking process for the old format.
 	 */
 	private async mockFolder(folder: IMockFolder, parentFolder?: URI): Promise<URI> {
-		const folderUri = parentFolder
-			? URI.joinPath(parentFolder, folder.name)
-			: URI.file(folder.name);
+		const folderUri = parentFolder ? URI.joinPath(parentFolder, folder.name) : URI.file(folder.name);
 
 		if (!(await this.fileService.exists(folderUri))) {
 			try {
@@ -217,9 +218,7 @@ export class MockFilesystem {
 			const childUri = URI.joinPath(folderUri, child.name);
 			// create child file
 			if ('contents' in child) {
-				const contents: string = (typeof child.contents === 'string')
-					? child.contents
-					: child.contents.join('\n');
+				const contents: string = typeof child.contents === 'string' ? child.contents : child.contents.join('\n');
 
 				await this.fileService.writeFile(childUri, VSBuffer.fromString(contents));
 
@@ -239,7 +238,7 @@ export class MockFilesystem {
 	 * Ensures that all parent directories of the given file URI exist.
 	 */
 	private async ensureParentDirectories(dirUri: URI): Promise<void> {
-		if (!await this.fileService.exists(dirUri)) {
+		if (!(await this.fileService.exists(dirUri))) {
 			// First ensure the parent directory exists (recursive call)
 			if (dirUri.path !== '/') {
 				await this.ensureParentDirectories(dirname(dirUri));

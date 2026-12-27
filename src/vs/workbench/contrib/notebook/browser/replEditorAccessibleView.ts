@@ -44,11 +44,13 @@ export function getAccessibleOutputProvider(editorService: IEditorService) {
 					return new AccessibleContentProvider(
 						AccessibleViewProviderId.Notebook,
 						{ type: AccessibleViewType.View },
-						() => { return outputContent; },
+						() => {
+							return outputContent;
+						},
 						() => {
 							editorControl.activeCodeEditor?.focus();
 						},
-						AccessibilityVerbositySettingId.ReplEditor,
+						AccessibilityVerbositySettingId.ReplEditor
 					);
 				}
 			}

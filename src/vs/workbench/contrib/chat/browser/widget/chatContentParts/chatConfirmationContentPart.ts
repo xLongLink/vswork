@@ -21,46 +21,52 @@ export class ChatConfirmationContentPart extends Disposable implements IChatCont
 		context: IChatContentPartRenderContext,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IChatService private readonly chatService: IChatService,
-		@IChatWidgetService chatWidgetService: IChatWidgetService,
+		@IChatWidgetService chatWidgetService: IChatWidgetService
 	) {
 		super();
 
 		const element = context.element;
 		const buttons = confirmation.buttons
 			? confirmation.buttons.map(button => ({
-				label: button,
-				data: confirmation.data,
-				isSecondary: button !== confirmation.buttons?.[0],
-			}))
+					label: button,
+					data: confirmation.data,
+					isSecondary: button !== confirmation.buttons?.[0]
+				}))
 			: [
-				{ label: localize('accept', "Accept"), data: confirmation.data },
-				{ label: localize('dismiss', "Dismiss"), data: confirmation.data, isSecondary: true },
-			];
-		const confirmationWidget = this._register(this.instantiationService.createInstance(SimpleChatConfirmationWidget, context, { title: confirmation.title, buttons, message: confirmation.message }));
+					{ label: localize('accept', 'Accept'), data: confirmation.data },
+					{ label: localize('dismiss', 'Dismiss'), data: confirmation.data, isSecondary: true }
+				];
+		const confirmationWidget = this._register(
+			this.instantiationService.createInstance(SimpleChatConfirmationWidget, context, {
+				title: confirmation.title,
+				buttons,
+				message: confirmation.message
+			})
+		);
 		confirmationWidget.setShowButtons(!confirmation.isUsed);
 
-		this._register(confirmationWidget.onDidClick(async ({ button: e }) => {
-			if (isResponseVM(element)) {
-				const prompt = `${e.label}: "${confirmation.title}"`;
-				const options: IChatSendRequestOptions = e.isSecondary ?
-					{ rejectedConfirmationData: [e.data] } :
-					{ acceptedConfirmationData: [e.data] };
-				options.agentId = element.agent?.id;
-				options.slashCommand = element.slashCommand?.name;
-				options.confirmation = e.label;
-				const widget = chatWidgetService.getWidgetBySessionResource(element.sessionResource);
-				Object.assign(options, widget?.getSelectedModelRequestOptions());
-				options.modeInfo = widget?.input.currentModeInfo;
-				options.location = widget?.location;
-				Object.assign(options, widget?.getModeRequestOptions());
+		this._register(
+			confirmationWidget.onDidClick(async ({ button: e }) => {
+				if (isResponseVM(element)) {
+					const prompt = `${e.label}: "${confirmation.title}"`;
+					const options: IChatSendRequestOptions = e.isSecondary ? { rejectedConfirmationData: [e.data] } : { acceptedConfirmationData: [e.data] };
+					options.agentId = element.agent?.id;
+					options.slashCommand = element.slashCommand?.name;
+					options.confirmation = e.label;
+					const widget = chatWidgetService.getWidgetBySessionResource(element.sessionResource);
+					Object.assign(options, widget?.getSelectedModelRequestOptions());
+					options.modeInfo = widget?.input.currentModeInfo;
+					options.location = widget?.location;
+					Object.assign(options, widget?.getModeRequestOptions());
 
-				const result = await this.chatService.sendRequest(element.sessionResource, prompt, options);
-				if (ChatSendResult.isSent(result)) {
-					confirmation.isUsed = true;
-					confirmationWidget.setShowButtons(false);
+					const result = await this.chatService.sendRequest(element.sessionResource, prompt, options);
+					if (ChatSendResult.isSent(result)) {
+						confirmation.isUsed = true;
+						confirmationWidget.setShowButtons(false);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		this.domNode = confirmationWidget.domNode;
 	}

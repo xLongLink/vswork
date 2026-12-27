@@ -24,7 +24,10 @@ export function readCustomizationOrganizationMeta(customization: { readonly _met
 }
 
 /** Returns `meta` with organization control set, or removed when `organization` is undefined. */
-export function withCustomizationOrganizationMeta(meta: Record<string, unknown> | undefined, organization: ICustomizationOrganizationMeta | undefined): Record<string, unknown> {
+export function withCustomizationOrganizationMeta(
+	meta: Record<string, unknown> | undefined,
+	organization: ICustomizationOrganizationMeta | undefined
+): Record<string, unknown> {
 	const result = { ...meta };
 	if (organization === undefined) {
 		delete result[key];

@@ -18,38 +18,39 @@ import { KeybindingWeight } from '../../../../platform/keybinding/common/keybind
 import { IQuickInputService, IQuickPickItem, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 
-const builtInSource = localize('Built-In', "Built-In");
+const builtInSource = localize('Built-In', 'Built-In');
 const category: ILocalizedString = localize2('Create', 'Create');
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'welcome.showNewFileEntries',
-			title: localize2('welcome.newFile', 'New File...'),
-			category,
-			f1: true,
-			precondition: IsSessionsWindowContext.negate(),
-			keybinding: {
-				primary: KeyMod.Alt + KeyMod.CtrlCmd + KeyMod.WinCtrl + KeyCode.KeyN,
-				weight: KeybindingWeight.WorkbenchContrib,
-			},
-			menu: {
-				id: MenuId.MenubarFileMenu,
-				group: '1_new',
-				order: 2,
-				when: IsSessionsWindowContext.negate()
-			}
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'welcome.showNewFileEntries',
+				title: localize2('welcome.newFile', 'New File...'),
+				category,
+				f1: true,
+				precondition: IsSessionsWindowContext.negate(),
+				keybinding: {
+					primary: KeyMod.Alt + KeyMod.CtrlCmd + KeyMod.WinCtrl + KeyCode.KeyN,
+					weight: KeybindingWeight.WorkbenchContrib
+				},
+				menu: {
+					id: MenuId.MenubarFileMenu,
+					group: '1_new',
+					order: 2,
+					when: IsSessionsWindowContext.negate()
+				}
+			});
+		}
 
-	async run(accessor: ServicesAccessor): Promise<boolean> {
-		return assertReturnsDefined(NewFileTemplatesManager.Instance).run();
+		async run(accessor: ServicesAccessor): Promise<boolean> {
+			return assertReturnsDefined(NewFileTemplatesManager.Instance).run();
+		}
 	}
-});
+);
 
 type NewFileItem = { commandID: string; title: string; from: string; group: string; commandArgs?: unknown };
 class NewFileTemplatesManager extends Disposable {
-
 	static readonly ID = 'workbench.contrib.newFileTemplates';
 
 	static Instance: NewFileTemplatesManager | undefined;
@@ -61,13 +62,19 @@ class NewFileTemplatesManager extends Disposable {
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@ICommandService private readonly commandService: ICommandService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
-		@IMenuService menuService: IMenuService,
+		@IMenuService menuService: IMenuService
 	) {
 		super();
 
 		NewFileTemplatesManager.Instance = this;
 
-		this._register({ dispose() { if (NewFileTemplatesManager.Instance === this) { NewFileTemplatesManager.Instance = undefined; } } });
+		this._register({
+			dispose() {
+				if (NewFileTemplatesManager.Instance === this) {
+					NewFileTemplatesManager.Instance = undefined;
+				}
+			}
+		});
 
 		this.menu = menuService.createMenu(MenuId.NewFile, contextKeyService);
 	}
@@ -88,12 +95,10 @@ class NewFileTemplatesManager extends Disposable {
 		const entries = this.allEntries();
 		if (entries.length === 0) {
 			throw Error('Unexpected empty new items list');
-		}
-		else if (entries.length === 1) {
+		} else if (entries.length === 1) {
 			this.commandService.executeCommand(entries[0].commandID);
 			return true;
-		}
-		else {
+		} else {
 			return this.selectNewEntry(entries);
 		}
 	}
@@ -103,8 +108,8 @@ class NewFileTemplatesManager extends Disposable {
 
 		const disposables = new DisposableStore();
 		const qp = this.quickInputService.createQuickPick({ useSeparators: true });
-		qp.title = localize('newFileTitle', "New File...");
-		qp.placeholder = localize('newFilePlaceholder', "Select File Type or Enter File Name...");
+		qp.title = localize('newFileTitle', 'New File...');
+		qp.placeholder = localize('newFilePlaceholder', 'Select File Type or Enter File Name...');
 		qp.sortByLabel = false;
 		qp.matchOnDetail = true;
 		qp.matchOnDescription = true;
@@ -115,27 +120,33 @@ class NewFileTemplatesManager extends Disposable {
 				if (categoryPriority[a.group] !== categoryPriority[b.group]) {
 					return categoryPriority[b.group] - categoryPriority[a.group];
 				}
+			} else if (categoryPriority[a.group]) {
+				return 1;
+			} else if (categoryPriority[b.group]) {
+				return -1;
 			}
-			else if (categoryPriority[a.group]) { return 1; }
-			else if (categoryPriority[b.group]) { return -1; }
 
-			if (a.from === builtInSource) { return 1; }
-			if (b.from === builtInSource) { return -1; }
+			if (a.from === builtInSource) {
+				return 1;
+			}
+			if (b.from === builtInSource) {
+				return -1;
+			}
 
 			return a.from.localeCompare(b.from);
 		};
 
 		const displayCategory: Record<string, string> = {
-			'file': localize('file', "File"),
-			'notebook': localize('notebook', "Notebook"),
+			'file': localize('file', 'File'),
+			'notebook': localize('notebook', 'Notebook')
 		};
 
 		const refreshQp = (entries: NewFileItem[]) => {
-			const items: (((IQuickPickItem & NewFileItem) | IQuickPickSeparator))[] = [];
+			const items: ((IQuickPickItem & NewFileItem) | IQuickPickSeparator)[] = [];
 			let lastSeparator: string | undefined;
 			entries
 				.sort((a, b) => -sortCategories(a, b))
-				.forEach((entry) => {
+				.forEach(entry => {
 					const command = entry.commandID;
 					const keybinding = this.keybindingService.lookupKeybinding(command || '', this.contextKeyService);
 					if (lastSeparator !== entry.group) {
@@ -150,14 +161,16 @@ class NewFileTemplatesManager extends Disposable {
 						label: entry.title,
 						type: 'item',
 						keybinding,
-						buttons: command ? [
-							{
-								iconClass: 'codicon codicon-gear',
-								tooltip: localize('change keybinding', "Configure Keybinding")
-							}
-						] : [],
+						buttons: command
+							? [
+									{
+										iconClass: 'codicon codicon-gear',
+										tooltip: localize('change keybinding', 'Configure Keybinding')
+									}
+								]
+							: [],
 						detail: '',
-						description: entry.from,
+						description: entry.from
 					});
 				});
 			qp.items = items;
@@ -166,40 +179,50 @@ class NewFileTemplatesManager extends Disposable {
 
 		disposables.add(this.menu.onDidChange(() => refreshQp(this.allEntries())));
 
-		disposables.add(qp.onDidChangeValue((val: string) => {
-			if (val === '') {
-				refreshQp(entries);
-				return;
-			}
-			const currentTextEntry: NewFileItem = {
-				commandID: 'workbench.action.files.newFile',
-				commandArgs: { languageId: undefined, viewType: undefined, fileName: val },
-				title: localize('miNewFileWithName', "Create New File ({0})", val),
-				group: 'file',
-				from: builtInSource,
-			};
-			refreshQp([currentTextEntry, ...entries]);
-		}));
+		disposables.add(
+			qp.onDidChangeValue((val: string) => {
+				if (val === '') {
+					refreshQp(entries);
+					return;
+				}
+				const currentTextEntry: NewFileItem = {
+					commandID: 'workbench.action.files.newFile',
+					commandArgs: { languageId: undefined, viewType: undefined, fileName: val },
+					title: localize('miNewFileWithName', 'Create New File ({0})', val),
+					group: 'file',
+					from: builtInSource
+				};
+				refreshQp([currentTextEntry, ...entries]);
+			})
+		);
 
-		disposables.add(qp.onDidAccept(async e => {
-			const selected = qp.selectedItems[0] as (IQuickPickItem & NewFileItem);
-			resolveResult(!!selected);
+		disposables.add(
+			qp.onDidAccept(async e => {
+				const selected = qp.selectedItems[0] as IQuickPickItem & NewFileItem;
+				resolveResult(!!selected);
 
-			qp.hide();
-			if (selected) { await this.commandService.executeCommand(selected.commandID, selected.commandArgs); }
-		}));
+				qp.hide();
+				if (selected) {
+					await this.commandService.executeCommand(selected.commandID, selected.commandArgs);
+				}
+			})
+		);
 
-		disposables.add(qp.onDidHide(() => {
-			qp.dispose();
-			disposables.dispose();
-			resolveResult(false);
-		}));
+		disposables.add(
+			qp.onDidHide(() => {
+				qp.dispose();
+				disposables.dispose();
+				resolveResult(false);
+			})
+		);
 
-		disposables.add(qp.onDidTriggerItemButton(e => {
-			qp.hide();
-			this.commandService.executeCommand('workbench.action.openGlobalKeybindings', (e.item as (IQuickPickItem & NewFileItem)).commandID);
-			resolveResult(false);
-		}));
+		disposables.add(
+			qp.onDidTriggerItemButton(e => {
+				qp.hide();
+				this.commandService.executeCommand('workbench.action.openGlobalKeybindings', (e.item as IQuickPickItem & NewFileItem).commandID);
+				resolveResult(false);
+			})
+		);
 
 		qp.show();
 
@@ -213,7 +236,7 @@ MenuRegistry.appendMenuItem(MenuId.NewFile, {
 	group: 'file',
 	command: {
 		id: 'workbench.action.files.newUntitledFile',
-		title: localize('miNewFile2', "Text File")
+		title: localize('miNewFile2', 'Text File')
 	},
 	order: 1
 });

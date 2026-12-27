@@ -36,14 +36,21 @@ export function createRecordingRealTimeApi(history: RecordedTimerEvent[]): TimeA
 	function record(label: string, stack: Error, trace: Trace): void {
 		history.push({
 			time: realTimeApi.Date.now(),
-			source: { toString: () => label, get stackTrace() { return stack.stack; } },
-			trace,
+			source: {
+				toString: () => label,
+				get stackTrace() {
+					return stack.stack;
+				}
+			},
+			trace
 		});
 	}
 
 	function runAsHandlerReal(trace: Trace, handler: () => void): void {
 		TraceContext.instance.runAsHandler(trace, handler, {
-			afterMicrotaskClosure: cb => { realSetTimeout(cb, 0); },
+			afterMicrotaskClosure: cb => {
+				realSetTimeout(cb, 0);
+			}
 		});
 	}
 
@@ -69,27 +76,31 @@ export function createRecordingRealTimeApi(history: RecordedTimerEvent[]): TimeA
 			}, ms);
 		},
 		clearInterval: realTimeApi.clearInterval,
-		setImmediate: realTimeApi.setImmediate ? handler => {
-			const stack = new Error();
-			const trace = TraceContext.instance.currentTrace().child('setImmediate', stack);
-			return realTimeApi.setImmediate!(() => {
-				record('setImmediate', stack, trace);
-				runAsHandlerReal(trace, handler);
-			});
-		} : undefined,
+		setImmediate: realTimeApi.setImmediate
+			? handler => {
+					const stack = new Error();
+					const trace = TraceContext.instance.currentTrace().child('setImmediate', stack);
+					return realTimeApi.setImmediate!(() => {
+						record('setImmediate', stack, trace);
+						runAsHandlerReal(trace, handler);
+					});
+				}
+			: undefined,
 		clearImmediate: realTimeApi.clearImmediate,
-		requestAnimationFrame: realTimeApi.requestAnimationFrame ? (cb => {
-			const stack = new Error();
-			const trace = TraceContext.instance.currentTrace().child('requestAnimationFrame', stack);
-			return realTimeApi.requestAnimationFrame!(t => {
-				record('requestAnimationFrame', stack, trace);
-				runAsHandlerReal(trace, () => cb(t));
-			});
-		}) as TimeApi['requestAnimationFrame'] : undefined,
+		requestAnimationFrame: realTimeApi.requestAnimationFrame
+			? ((cb => {
+					const stack = new Error();
+					const trace = TraceContext.instance.currentTrace().child('requestAnimationFrame', stack);
+					return realTimeApi.requestAnimationFrame!(t => {
+						record('requestAnimationFrame', stack, trace);
+						runAsHandlerReal(trace, () => cb(t));
+					});
+				}) as TimeApi['requestAnimationFrame'])
+			: undefined,
 		cancelAnimationFrame: realTimeApi.cancelAnimationFrame,
 		Date: realTimeApi.Date,
 		performanceNow: realTimeApi.performanceNow,
-		performanceTimeOrigin: realTimeApi.performanceTimeOrigin,
+		performanceTimeOrigin: realTimeApi.performanceTimeOrigin
 	};
 
 	// Preserve the `originalFn` back-door used by polling loops to escape

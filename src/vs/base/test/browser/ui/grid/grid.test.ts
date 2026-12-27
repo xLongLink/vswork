@@ -4,7 +4,21 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { createSerializedGrid, Direction, getRelativeLocation, Grid, GridNode, GridNodeDescriptor, ISerializableView, isGridBranchNode, IViewDeserializer, Orientation, sanitizeGridNodeDescriptor, SerializableGrid, Sizing } from '../../../../browser/ui/grid/grid.js';
+import {
+	createSerializedGrid,
+	Direction,
+	getRelativeLocation,
+	Grid,
+	GridNode,
+	GridNodeDescriptor,
+	ISerializableView,
+	isGridBranchNode,
+	IViewDeserializer,
+	Orientation,
+	sanitizeGridNodeDescriptor,
+	SerializableGrid,
+	Sizing
+} from '../../../../browser/ui/grid/grid.js';
 import { Event } from '../../../../common/event.js';
 import { deepClone } from '../../../../common/objects.js';
 import { nodesToArrays, TestView } from './util.js';
@@ -32,7 +46,6 @@ import { DisposableStore } from '../../../../common/lifecycle.js';
 //    +-3
 
 suite('Grid', function () {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let container: HTMLElement;
 
@@ -313,19 +326,22 @@ suite('Grid', function () {
 
 		grid.moveView(panelView, 200, sessionsView, Direction.Down);
 
-		assert.deepStrictEqual({
-			sessionsVisible: grid.isViewVisible(sessionsView),
-			editorVisible: grid.isViewVisible(editorView),
-			customViewVisible: grid.isViewVisible(customView),
-			panelVisible: grid.isViewVisible(panelView),
-			customViewCachedVisibleSize: grid.getViewCachedVisibleSize(customView),
-		}, {
-			sessionsVisible: true,
-			editorVisible: true,
-			customViewVisible: false,
-			panelVisible: true,
-			customViewCachedVisibleSize: 200,
-		});
+		assert.deepStrictEqual(
+			{
+				sessionsVisible: grid.isViewVisible(sessionsView),
+				editorVisible: grid.isViewVisible(editorView),
+				customViewVisible: grid.isViewVisible(customView),
+				panelVisible: grid.isViewVisible(panelView),
+				customViewCachedVisibleSize: grid.getViewCachedVisibleSize(customView)
+			},
+			{
+				sessionsVisible: true,
+				editorVisible: true,
+				customViewVisible: false,
+				panelVisible: true,
+				customViewCachedVisibleSize: 200
+			}
+		);
 	});
 
 	test('sizing should be correct after branch demotion #50675', function () {
@@ -575,13 +591,16 @@ suite('Grid', function () {
 		grid.maximizeView(view1, [view4]);
 		grid.exitMaximizedView();
 
-		assert.deepStrictEqual({
-			visibility: [view1, view2, view3, view4].map(view => grid.isViewVisible(view)),
-			cachedHiddenSizes: [grid.getViewCachedVisibleSize(view3), grid.getViewCachedVisibleSize(view4)],
-		}, {
-			visibility: [true, true, false, false],
-			cachedHiddenSizes,
-		});
+		assert.deepStrictEqual(
+			{
+				visibility: [view1, view2, view3, view4].map(view => grid.isViewVisible(view)),
+				cachedHiddenSizes: [grid.getViewCachedVisibleSize(view3), grid.getViewCachedVisibleSize(view4)]
+			},
+			{
+				visibility: [true, true, false, false],
+				cachedHiddenSizes
+			}
+		);
 	});
 
 	test('changing orientation restores maximized visibility before replacing nodes', function () {
@@ -599,38 +618,46 @@ suite('Grid', function () {
 		grid.orientation = grid.orientation === Orientation.VERTICAL ? Orientation.HORIZONTAL : Orientation.VERTICAL;
 		grid.exitMaximizedView();
 
-		assert.deepStrictEqual({
-			maximized: grid.hasMaximizedView(),
-			visibility: [view1, view2, view3].map(view => grid.isViewVisible(view)),
-		}, {
-			maximized: false,
-			visibility: [true, true, true],
-		});
+		assert.deepStrictEqual(
+			{
+				maximized: grid.hasMaximizedView(),
+				visibility: [view1, view2, view3].map(view => grid.isViewVisible(view))
+			},
+			{
+				maximized: false,
+				visibility: [true, true, true]
+			}
+		);
 	});
 
 	test('maximization preserves hidden branch visibility', function () {
 		const deserializer = new TestViewDeserializer(store);
-		const grid = store.add(SerializableGrid.deserialize({
-			orientation: Orientation.VERTICAL,
-			width: 800,
-			height: 600,
-			root: {
-				type: 'branch',
-				data: [
-					{ type: 'leaf', data: { name: 'view1' }, size: 400 },
-					{
+		const grid = store.add(
+			SerializableGrid.deserialize(
+				{
+					orientation: Orientation.VERTICAL,
+					width: 800,
+					height: 600,
+					root: {
 						type: 'branch',
 						data: [
-							{ type: 'leaf', data: { name: 'view2' }, size: 300 },
-							{ type: 'leaf', data: { name: 'view3' }, size: 300 },
+							{ type: 'leaf', data: { name: 'view1' }, size: 400 },
+							{
+								type: 'branch',
+								data: [
+									{ type: 'leaf', data: { name: 'view2' }, size: 300 },
+									{ type: 'leaf', data: { name: 'view3' }, size: 300 }
+								],
+								size: 400,
+								visible: false
+							}
 						],
-						size: 400,
-						visible: false,
-					},
-				],
-				size: 800,
-			},
-		}, deserializer));
+						size: 800
+					}
+				},
+				deserializer
+			)
+		);
 		grid.layout(800, 600);
 
 		const view1 = deserializer.getView('view1');
@@ -804,20 +831,22 @@ suite('Grid', function () {
 		grid.resizeView(view2, { width: 200, height: 450 });
 		grid.setViewVisible(view1, true, Sizing.Distribute);
 
-		assert.deepStrictEqual({
-			view1: grid.getViewSize(view1),
-			view2: grid.getViewSize(view2),
-			view3: grid.getViewSize(view3),
-		}, {
-			view1: { width: 400, height: 600 },
-			view2: { width: 400, height: 450 },
-			view3: { width: 400, height: 150 },
-		});
+		assert.deepStrictEqual(
+			{
+				view1: grid.getViewSize(view1),
+				view2: grid.getViewSize(view2),
+				view3: grid.getViewSize(view3)
+			},
+			{
+				view1: { width: 400, height: 600 },
+				view2: { width: 400, height: 450 },
+				view3: { width: 400, height: 150 }
+			}
+		);
 	});
 });
 
 class TestSerializableView extends TestView implements ISerializableView {
-
 	constructor(
 		readonly name: string,
 		minimumWidth: number,
@@ -834,10 +863,9 @@ class TestSerializableView extends TestView implements ISerializableView {
 }
 
 class TestViewDeserializer implements IViewDeserializer<TestSerializableView> {
-
 	private views = new Map<string, TestSerializableView>();
 
-	constructor(private readonly store: Pick<DisposableStore, 'add'>) { }
+	constructor(private readonly store: Pick<DisposableStore, 'add'>) {}
 
 	fromJSON(json: any): TestSerializableView {
 		const view = this.store.add(new TestSerializableView(json.name, 50, Number.MAX_VALUE, 50, Number.MAX_VALUE));
@@ -863,7 +891,6 @@ function nodesToNames(node: GridNode<TestSerializableView>): any {
 }
 
 suite('SerializableGrid', function () {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let container: HTMLElement;
 
@@ -891,7 +918,7 @@ suite('SerializableGrid', function () {
 					{
 						type: 'leaf',
 						data: {
-							name: 'view1',
+							name: 'view1'
 						},
 						size: 600
 					}
@@ -1002,7 +1029,10 @@ suite('SerializableGrid', function () {
 		const view4Copy = deserializer.getView('view4');
 		const view5Copy = deserializer.getView('view5');
 
-		assert.deepStrictEqual(nodesToArrays(grid2.getViews()), [[view4Copy, view2Copy], [[view1Copy, view5Copy], view3Copy]]);
+		assert.deepStrictEqual(nodesToArrays(grid2.getViews()), [
+			[view4Copy, view2Copy],
+			[[view1Copy, view5Copy], view3Copy]
+		]);
 
 		grid2.layout(800, 600);
 
@@ -1149,7 +1179,14 @@ suite('SerializableGrid', function () {
 	});
 
 	test('createSerializedGrid', () => {
-		const gridDescriptor = { orientation: Orientation.VERTICAL, groups: [{ size: 0.2, data: 'a' }, { size: 0.2, data: 'b' }, { size: 0.6, groups: [{ data: 'c' }, { data: 'd' }] }] };
+		const gridDescriptor = {
+			orientation: Orientation.VERTICAL,
+			groups: [
+				{ size: 0.2, data: 'a' },
+				{ size: 0.2, data: 'b' },
+				{ size: 0.6, groups: [{ data: 'c' }, { data: 'd' }] }
+			]
+		};
 		const serializedGrid = createSerializedGrid(gridDescriptor);
 		assert.deepStrictEqual(serializedGrid, {
 			root: {
@@ -1159,7 +1196,9 @@ suite('SerializableGrid', function () {
 					{ type: 'leaf', size: 0.2, data: 'a' },
 					{ type: 'leaf', size: 0.2, data: 'b' },
 					{
-						type: 'branch', size: 0.6, data: [
+						type: 'branch',
+						size: 0.6,
+						data: [
 							{ type: 'leaf', size: 0.5, data: 'c' },
 							{ type: 'leaf', size: 0.5, data: 'd' }
 						]
@@ -1173,9 +1212,15 @@ suite('SerializableGrid', function () {
 	});
 
 	test('createSerializedGrid - issue #85601, should not allow single children groups', () => {
-		const serializedGrid = createSerializedGrid({ orientation: Orientation.HORIZONTAL, groups: [{ groups: [{}, {}], size: 0.5 }, { groups: [{}], size: 0.5 }] });
+		const serializedGrid = createSerializedGrid({
+			orientation: Orientation.HORIZONTAL,
+			groups: [
+				{ groups: [{}, {}], size: 0.5 },
+				{ groups: [{}], size: 0.5 }
+			]
+		});
 		const views: ISerializableView[] = [];
-		const deserializer = new class implements IViewDeserializer<ISerializableView> {
+		const deserializer = new (class implements IViewDeserializer<ISerializableView> {
 			fromJSON(): ISerializableView {
 				const view: ISerializableView = {
 					element: document.createElement('div'),
@@ -1190,7 +1235,7 @@ suite('SerializableGrid', function () {
 				views.push(view);
 				return view;
 			}
-		};
+		})();
 
 		const grid = store.add(SerializableGrid.deserialize(serializedGrid, deserializer));
 		assert.strictEqual(views.length, 3);
@@ -1216,7 +1261,14 @@ suite('SerializableGrid', function () {
 		const c = createView();
 		const d = createView();
 
-		const gridDescriptor = { orientation: Orientation.VERTICAL, groups: [{ size: 0.2, data: a }, { size: 0.2, data: b }, { size: 0.6, groups: [{ data: c }, { data: d }] }] };
+		const gridDescriptor = {
+			orientation: Orientation.VERTICAL,
+			groups: [
+				{ size: 0.2, data: a },
+				{ size: 0.2, data: b },
+				{ size: 0.6, groups: [{ data: c }, { data: d }] }
+			]
+		};
 		const grid = SerializableGrid.from(gridDescriptor);
 
 		assert.deepStrictEqual(nodesToArrays(grid.getViews()), [a, b, [c, d]]);
@@ -1320,7 +1372,10 @@ suite('SerializableGrid', function () {
 		const view4Copy = deserializer.getView('view4');
 		const view5Copy = deserializer.getView('view5');
 
-		assert.deepStrictEqual(nodesToArrays(grid2.getViews()), [[view4Copy, view2Copy], [[view1Copy, view5Copy], view3Copy]]);
+		assert.deepStrictEqual(nodesToArrays(grid2.getViews()), [
+			[view4Copy, view2Copy],
+			[[view1Copy, view5Copy], view3Copy]
+		]);
 
 		grid2.layout(800, 600);
 		assert.deepStrictEqual(view1Copy.size, [600, 400]);
@@ -1429,7 +1484,10 @@ suite('SerializableGrid', function () {
 		const view4Copy = deserializer.getView('view4');
 		const view5Copy = deserializer.getView('view5');
 
-		assert.deepStrictEqual(nodesToArrays(grid2.getViews()), [[view4Copy, view2Copy], [[view1Copy, view5Copy], view3Copy]]);
+		assert.deepStrictEqual(nodesToArrays(grid2.getViews()), [
+			[view4Copy, view2Copy],
+			[[view1Copy, view5Copy], view3Copy]
+		]);
 
 		grid2.layout(800, 600);
 		assert.deepStrictEqual(view1Copy.size, [600, 300]);

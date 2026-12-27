@@ -8,7 +8,6 @@ import { Emitter } from '../common/event.js';
 import { isIOS } from '../common/platform.js';
 
 class WindowManager {
-
 	static readonly INSTANCE = new WindowManager();
 
 	// --- Zoom Level
@@ -67,7 +66,11 @@ class WindowManager {
 	}
 }
 
-export function addMatchMediaChangeListener(targetWindow: Window, query: string | MediaQueryList, callback: (this: MediaQueryList, ev: MediaQueryListEvent) => unknown): void {
+export function addMatchMediaChangeListener(
+	targetWindow: Window,
+	query: string | MediaQueryList,
+	callback: (this: MediaQueryList, ev: MediaQueryListEvent) => unknown
+): void {
 	if (typeof query === 'string') {
 		query = targetWindow.matchMedia(query);
 	}
@@ -101,13 +104,13 @@ export const onDidChangeFullscreen = WindowManager.INSTANCE.onDidChangeFullscree
 
 const userAgent = navigator.userAgent;
 
-export const isFirefox = (userAgent.indexOf('Firefox') >= 0);
-export const isWebKit = (userAgent.indexOf('AppleWebKit') >= 0);
-export const isChrome = (userAgent.indexOf('Chrome') >= 0);
-export const isSafari = (!isChrome && (userAgent.indexOf('Safari') >= 0));
-export const isWebkitWebView = (!isChrome && !isSafari && isWebKit);
-export const isElectron = (userAgent.indexOf('Electron/') >= 0);
-export const isAndroid = (userAgent.indexOf('Android') >= 0);
+export const isFirefox = userAgent.indexOf('Firefox') >= 0;
+export const isWebKit = userAgent.indexOf('AppleWebKit') >= 0;
+export const isChrome = userAgent.indexOf('Chrome') >= 0;
+export const isSafari = !isChrome && userAgent.indexOf('Safari') >= 0;
+export const isWebkitWebView = !isChrome && !isSafari && isWebKit;
+export const isElectron = userAgent.indexOf('Electron/') >= 0;
+export const isAndroid = userAgent.indexOf('Android') >= 0;
 
 let standalone = false;
 if (typeof mainWindow.matchMedia === 'function') {
@@ -150,7 +153,9 @@ export function isWCOEnabled(): boolean {
 // Returns the bounding rect of the titlebar area if it is supported and defined
 // See docs at https://developer.mozilla.org/en-US/docs/Web/API/WindowControlsOverlay/getTitlebarAreaRect
 export function getWCOTitlebarAreaRect(targetWindow: Window): DOMRect | undefined {
-	return (targetWindow.navigator as Navigator & { windowControlsOverlay?: { getTitlebarAreaRect: () => DOMRect } })?.windowControlsOverlay?.getTitlebarAreaRect();
+	return (
+		targetWindow.navigator as Navigator & { windowControlsOverlay?: { getTitlebarAreaRect: () => DOMRect } }
+	)?.windowControlsOverlay?.getTitlebarAreaRect();
 }
 
 /**
@@ -158,15 +163,15 @@ export function getWCOTitlebarAreaRect(targetWindow: Window): DOMRect | undefine
  * controls overlay is visible. The value is read on every call.
  */
 export function getVisibleWCOTitlebarAreaRect(targetWindow: Window): DOMRect | undefined {
-	const overlay = (targetWindow.navigator as Navigator & { windowControlsOverlay?: { visible: boolean; getTitlebarAreaRect: () => DOMRect } })?.windowControlsOverlay;
+	const overlay = (targetWindow.navigator as Navigator & { windowControlsOverlay?: { visible: boolean; getTitlebarAreaRect: () => DOMRect } })
+		?.windowControlsOverlay;
 	return overlay?.visible ? overlay.getTitlebarAreaRect() : undefined;
 }
 
 export interface IMonacoEnvironment {
-
 	createTrustedTypesPolicy?<Options extends TrustedTypePolicyOptions>(
 		policyName: string,
-		policyOptions?: Options,
+		policyOptions?: Options
 	): undefined | Pick<TrustedTypePolicy, 'name' | Extract<keyof Options, keyof TrustedTypePolicyOptions>>;
 
 	getWorker?(moduleId: string, label: string): Worker | Promise<Worker>;
@@ -174,7 +179,6 @@ export interface IMonacoEnvironment {
 	getWorkerUrl?(moduleId: string, label: string): string;
 
 	globalAPI?: boolean;
-
 }
 interface IGlobalWithMonacoEnvironment {
 	MonacoEnvironment?: IMonacoEnvironment;

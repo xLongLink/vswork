@@ -8,7 +8,16 @@ import { Barrier } from '../../../../base/common/async.js';
 import { URI, UriComponents } from '../../../../base/common/uri.js';
 import { ExtensionIdentifier } from '../../../../platform/extensions/common/extensions.js';
 import { NullLogService } from '../../../../platform/log/common/log.js';
-import { ICellExecuteUpdateDto, ICellExecutionCompleteDto, INotebookKernelDto2, MainContext, MainThreadCommandsShape, MainThreadNotebookDocumentsShape, MainThreadNotebookKernelsShape, MainThreadNotebookShape } from '../../common/extHost.protocol.js';
+import {
+	ICellExecuteUpdateDto,
+	ICellExecutionCompleteDto,
+	INotebookKernelDto2,
+	MainContext,
+	MainThreadCommandsShape,
+	MainThreadNotebookDocumentsShape,
+	MainThreadNotebookKernelsShape,
+	MainThreadNotebookShape
+} from '../../common/extHost.protocol.js';
 import { ExtHostCommands } from '../../common/extHostCommands.js';
 import { ExtHostDocuments } from '../../common/extHostDocuments.js';
 import { ExtHostDocumentsAndEditors } from '../../common/extHostDocumentsAndEditors.js';
@@ -59,81 +68,109 @@ suite('NotebookKernel', function () {
 		kernelData.clear();
 
 		rpcProtocol = new TestRPCProtocol();
-		rpcProtocol.set(MainContext.MainThreadCommands, new class extends mock<MainThreadCommandsShape>() {
-			override $registerCommand() { }
-		});
-		rpcProtocol.set(MainContext.MainThreadNotebookKernels, new class extends mock<MainThreadNotebookKernelsShape>() {
-			override async $addKernel(handle: number, data: INotebookKernelDto2): Promise<void> {
-				kernelData.set(handle, data);
-			}
-			override $removeKernel(handle: number) {
-				kernelData.delete(handle);
-			}
-			override $updateKernel(handle: number, data: Partial<INotebookKernelDto2>) {
-				assert.strictEqual(kernelData.has(handle), true);
-				kernelData.set(handle, { ...kernelData.get(handle)!, ...data, });
-			}
-			override $createExecution(handle: number, controllerId: string, uri: UriComponents, cellHandle: number): void {
-				cellExecuteCreate.push({ notebook: uri, cell: cellHandle });
-			}
-			override $updateExecution(handle: number, data: SerializableObjectWithBuffers<ICellExecuteUpdateDto[]>): void {
-				cellExecuteUpdates.push(...data.value);
-			}
-			override $completeExecution(handle: number, data: SerializableObjectWithBuffers<ICellExecutionCompleteDto>): void {
-				cellExecuteComplete.push(data.value);
-			}
-		});
-		rpcProtocol.set(MainContext.MainThreadNotebookDocuments, new class extends mock<MainThreadNotebookDocumentsShape>() {
-
-		});
-		rpcProtocol.set(MainContext.MainThreadNotebook, new class extends mock<MainThreadNotebookShape>() {
-			override async $registerNotebookSerializer() { }
-			override async $unregisterNotebookSerializer() { }
-		});
+		rpcProtocol.set(
+			MainContext.MainThreadCommands,
+			new (class extends mock<MainThreadCommandsShape>() {
+				override $registerCommand() {}
+			})()
+		);
+		rpcProtocol.set(
+			MainContext.MainThreadNotebookKernels,
+			new (class extends mock<MainThreadNotebookKernelsShape>() {
+				override async $addKernel(handle: number, data: INotebookKernelDto2): Promise<void> {
+					kernelData.set(handle, data);
+				}
+				override $removeKernel(handle: number) {
+					kernelData.delete(handle);
+				}
+				override $updateKernel(handle: number, data: Partial<INotebookKernelDto2>) {
+					assert.strictEqual(kernelData.has(handle), true);
+					kernelData.set(handle, { ...kernelData.get(handle)!, ...data });
+				}
+				override $createExecution(handle: number, controllerId: string, uri: UriComponents, cellHandle: number): void {
+					cellExecuteCreate.push({ notebook: uri, cell: cellHandle });
+				}
+				override $updateExecution(handle: number, data: SerializableObjectWithBuffers<ICellExecuteUpdateDto[]>): void {
+					cellExecuteUpdates.push(...data.value);
+				}
+				override $completeExecution(handle: number, data: SerializableObjectWithBuffers<ICellExecutionCompleteDto>): void {
+					cellExecuteComplete.push(data.value);
+				}
+			})()
+		);
+		rpcProtocol.set(MainContext.MainThreadNotebookDocuments, new (class extends mock<MainThreadNotebookDocumentsShape>() {})());
+		rpcProtocol.set(
+			MainContext.MainThreadNotebook,
+			new (class extends mock<MainThreadNotebookShape>() {
+				override async $registerNotebookSerializer() {}
+				override async $unregisterNotebookSerializer() {}
+			})()
+		);
 		extHostDocumentsAndEditors = new ExtHostDocumentsAndEditors(rpcProtocol, new NullLogService());
 		extHostDocuments = disposables.add(new ExtHostDocuments(rpcProtocol, extHostDocumentsAndEditors));
-		extHostCommands = new ExtHostCommands(rpcProtocol, new NullLogService(), new class extends mock<IExtHostTelemetry>() {
-			override onExtensionError(): boolean {
-				return true;
-			}
-		});
+		extHostCommands = new ExtHostCommands(
+			rpcProtocol,
+			new NullLogService(),
+			new (class extends mock<IExtHostTelemetry>() {
+				override onExtensionError(): boolean {
+					return true;
+				}
+			})()
+		);
 		extHostConsumerFileSystem = new ExtHostConsumerFileSystem(rpcProtocol, new ExtHostFileSystemInfo());
 		extHostSearch = new ExtHostSearch(rpcProtocol, new URITransformerService(null), new NullLogService());
-		extHostNotebooks = new ExtHostNotebookController(rpcProtocol, extHostCommands, extHostDocumentsAndEditors, extHostDocuments, extHostConsumerFileSystem, extHostSearch, new NullLogService());
+		extHostNotebooks = new ExtHostNotebookController(
+			rpcProtocol,
+			extHostCommands,
+			extHostDocumentsAndEditors,
+			extHostDocuments,
+			extHostConsumerFileSystem,
+			extHostSearch,
+			new NullLogService()
+		);
 
 		extHostNotebookDocuments = new ExtHostNotebookDocuments(extHostNotebooks);
 
-		extHostNotebooks.$acceptDocumentAndEditorsDelta(new SerializableObjectWithBuffers({
-			addedDocuments: [{
-				uri: notebookUri,
-				viewType: 'test',
-				versionId: 0,
-				cells: [{
-					handle: 0,
-					uri: CellUri.generate(notebookUri, 0),
-					source: ['### Heading'],
-					eol: '\n',
-					language: 'markdown',
-					cellKind: CellKind.Markup,
-					outputs: [],
-				}, {
-					handle: 1,
-					uri: CellUri.generate(notebookUri, 1),
-					source: ['console.log("aaa")', 'console.log("bbb")'],
-					eol: '\n',
-					language: 'javascript',
-					cellKind: CellKind.Code,
-					outputs: [],
-				}],
-			}],
-			addedEditors: [{
-				documentUri: notebookUri,
-				id: '_notebook_editor_0',
-				selections: [{ start: 0, end: 1 }],
-				visibleRanges: [],
-				viewType: 'test',
-			}]
-		}));
+		extHostNotebooks.$acceptDocumentAndEditorsDelta(
+			new SerializableObjectWithBuffers({
+				addedDocuments: [
+					{
+						uri: notebookUri,
+						viewType: 'test',
+						versionId: 0,
+						cells: [
+							{
+								handle: 0,
+								uri: CellUri.generate(notebookUri, 0),
+								source: ['### Heading'],
+								eol: '\n',
+								language: 'markdown',
+								cellKind: CellKind.Markup,
+								outputs: []
+							},
+							{
+								handle: 1,
+								uri: CellUri.generate(notebookUri, 1),
+								source: ['console.log("aaa")', 'console.log("bbb")'],
+								eol: '\n',
+								language: 'javascript',
+								cellKind: CellKind.Code,
+								outputs: []
+							}
+						]
+					}
+				],
+				addedEditors: [
+					{
+						documentUri: notebookUri,
+						id: '_notebook_editor_0',
+						selections: [{ start: 0, end: 1 }],
+						visibleRanges: [],
+						viewType: 'test'
+					}
+				]
+			})
+		);
 		extHostNotebooks.$acceptDocumentAndEditorsDelta(new SerializableObjectWithBuffers({ newActiveEditor: '_notebook_editor_0' }));
 
 		notebook = extHostNotebooks.notebookDocuments[0]!;
@@ -141,10 +178,9 @@ suite('NotebookKernel', function () {
 		disposables.add(notebook);
 		disposables.add(extHostDocuments);
 
-
 		extHostNotebookKernels = new ExtHostNotebookKernels(
 			rpcProtocol,
-			new class extends mock<IExtHostInitDataService>() { },
+			new (class extends mock<IExtHostInitDataService>() {})(),
 			extHostNotebooks,
 			extHostCommands,
 			new NullLogService()
@@ -152,13 +188,12 @@ suite('NotebookKernel', function () {
 	});
 
 	test('create/dispose kernel', async function () {
-
 		const kernel = extHostNotebookKernels.createNotebookController(nullExtensionDescription, 'foo', '*', 'Foo');
 
 		// eslint-disable-next-line local/code-no-any-casts
-		assert.throws(() => (<any>kernel).id = 'dd');
+		assert.throws(() => ((<any>kernel).id = 'dd'));
 		// eslint-disable-next-line local/code-no-any-casts
-		assert.throws(() => (<any>kernel).notebookType = 'dd');
+		assert.throws(() => ((<any>kernel).notebookType = 'dd'));
 
 		assert.ok(kernel);
 		assert.strictEqual(kernel.id, 'foo');
@@ -180,7 +215,6 @@ suite('NotebookKernel', function () {
 	});
 
 	test('update kernel', async function () {
-
 		const kernel = disposables.add(extHostNotebookKernels.createNotebookController(nullExtensionDescription, 'foo', '*', 'Foo'));
 
 		await rpcProtocol.sync();
@@ -213,13 +247,16 @@ suite('NotebookKernel', function () {
 			kernel.supportedLanguages = supportedLanguages;
 			await rpcProtocol.sync();
 
-			assert.deepStrictEqual({
-				apiLanguages: kernel.supportedLanguages,
-				mainThreadLanguages: registeredKernel.supportedLanguages
-			}, {
-				apiLanguages: supportedLanguages,
-				mainThreadLanguages: ['typescript', 'javascript', 'python']
-			});
+			assert.deepStrictEqual(
+				{
+					apiLanguages: kernel.supportedLanguages,
+					mainThreadLanguages: registeredKernel.supportedLanguages
+				},
+				{
+					apiLanguages: supportedLanguages,
+					mainThreadLanguages: ['typescript', 'javascript', 'python']
+				}
+			);
 		});
 	}
 
@@ -251,13 +288,19 @@ suite('NotebookKernel', function () {
 		const cell1 = notebook.apiNotebook.cellAt(0);
 
 		extHostNotebookKernels.$acceptNotebookAssociation(0, notebook.uri, true);
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({
-			versionId: 12,
-			rawEvents: [{
-				kind: NotebookCellsChangeType.ModelChange,
-				changes: [[0, notebook.apiNotebook.cellCount, []]]
-			}]
-		}), true);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers({
+				versionId: 12,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.ModelChange,
+						changes: [[0, notebook.apiNotebook.cellCount, []]]
+					}
+				]
+			}),
+			true
+		);
 
 		assert.strictEqual(cell1.index, -1);
 
@@ -267,18 +310,19 @@ suite('NotebookKernel', function () {
 	});
 
 	test('interrupt handler, cancellation', async function () {
-
 		let interruptCallCount = 0;
 		let tokenCancelCount = 0;
 
 		const kernel = disposables.add(extHostNotebookKernels.createNotebookController(nullExtensionDescription, 'foo', '*', 'Foo'));
-		kernel.interruptHandler = () => { interruptCallCount += 1; };
+		kernel.interruptHandler = () => {
+			interruptCallCount += 1;
+		};
 		extHostNotebookKernels.$acceptNotebookAssociation(0, notebook.uri, true);
 
 		const cell1 = notebook.apiNotebook.cellAt(0);
 
 		const task = kernel.createNotebookCellExecution(cell1);
-		disposables.add(task.token.onCancellationRequested(() => tokenCancelCount += 1));
+		disposables.add(task.token.onCancellationRequested(() => (tokenCancelCount += 1)));
 
 		await extHostNotebookKernels.$cancelCells(0, notebook.uri, [0]);
 		assert.strictEqual(interruptCallCount, 1);
@@ -293,7 +337,6 @@ suite('NotebookKernel', function () {
 	});
 
 	test('set outputs on cancel', async function () {
-
 		const kernel = disposables.add(extHostNotebookKernels.createNotebookController(nullExtensionDescription, 'foo', '*', 'Foo'));
 		extHostNotebookKernels.$acceptNotebookAssociation(0, notebook.uri, true);
 
@@ -332,10 +375,8 @@ suite('NotebookKernel', function () {
 	});
 
 	test('set outputs on interrupt', async function () {
-
 		const kernel = extHostNotebookKernels.createNotebookController(nullExtensionDescription, 'foo', '*', 'Foo');
 		extHostNotebookKernels.$acceptNotebookAssociation(0, notebook.uri, true);
-
 
 		const cell1 = notebook.apiNotebook.cellAt(0);
 		const task = kernel.createNotebookCellExecution(cell1);

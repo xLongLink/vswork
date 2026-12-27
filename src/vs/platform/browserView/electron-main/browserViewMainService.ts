@@ -6,7 +6,36 @@
 import { Emitter, Event } from '../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore } from '../../../base/common/lifecycle.js';
 import { VSBuffer } from '../../../base/common/buffer.js';
-import { BrowserViewPresentation, BrowserViewSessionSelector, BrowserViewStorageScope, isBrowserViewStorageScopeShareableWithAgent, IBrowserElementCommentsUpdate, IBrowserElementSelectionOptions, IBrowserViewAudience, IBrowserViewBounds, IBrowserViewState, IBrowserViewDialogResponse, IBrowserViewService, IBrowserViewCaptureScreenshotOptions, IBrowserViewFindInPageOptions, BrowserViewCommandId, IBrowserViewOwner, IBrowserViewInfo, IBrowserViewCreatedEvent, IBrowserViewEditorOpenOptions, IBrowserViewCreateOptions, IBrowserViewCreationContext, IBrowserViewWindowConfiguration, IBrowserDeviceProfile, BrowserViewChangeEvent, BrowserViewEvent, BrowserViewEventMap, serializeBrowserViewInfo, IBrowserViewAccessibilitySnapshot, getBrowserViewSessionNetwork } from '../common/browserView.js';
+import {
+	BrowserViewPresentation,
+	BrowserViewSessionSelector,
+	BrowserViewStorageScope,
+	isBrowserViewStorageScopeShareableWithAgent,
+	IBrowserElementCommentsUpdate,
+	IBrowserElementSelectionOptions,
+	IBrowserViewAudience,
+	IBrowserViewBounds,
+	IBrowserViewState,
+	IBrowserViewDialogResponse,
+	IBrowserViewService,
+	IBrowserViewCaptureScreenshotOptions,
+	IBrowserViewFindInPageOptions,
+	BrowserViewCommandId,
+	IBrowserViewOwner,
+	IBrowserViewInfo,
+	IBrowserViewCreatedEvent,
+	IBrowserViewEditorOpenOptions,
+	IBrowserViewCreateOptions,
+	IBrowserViewCreationContext,
+	IBrowserViewWindowConfiguration,
+	IBrowserDeviceProfile,
+	BrowserViewChangeEvent,
+	BrowserViewEvent,
+	BrowserViewEventMap,
+	serializeBrowserViewInfo,
+	IBrowserViewAccessibilitySnapshot,
+	getBrowserViewSessionNetwork
+} from '../common/browserView.js';
 import { ITunnelProxyInfo } from '../../tunnel/common/tunnelProxy.js';
 import { clipboard, Menu, MenuItem } from 'electron';
 import { IEnvironmentMainService } from '../../environment/electron-main/environmentMainService.js';
@@ -84,13 +113,15 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 		@INativeHostMainService private readonly nativeHostMainService: INativeHostMainService,
 		@IApplicationStorageMainService private readonly applicationStorageMainService: IApplicationStorageMainService,
 		@ILogService private readonly logService: ILogService,
-		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService,
+		@IAgentNetworkFilterService private readonly agentNetworkFilterService: IAgentNetworkFilterService
 	) {
 		super();
-		this._register(this.agentNetworkFilterService.onDidChange(() => {
-			BrowserSession.updateNetworkFiltering();
-			this._updateAgentAccess();
-		}));
+		this._register(
+			this.agentNetworkFilterService.onDidChange(() => {
+				BrowserSession.updateNetworkFiltering();
+				this._updateAgentAccess();
+			})
+		);
 	}
 
 	async getOrCreateBrowserView(id: string, options: IBrowserViewCreateOptions): Promise<IBrowserViewInfo> {
@@ -125,7 +156,12 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 			throw new Error(`Host window with ID ${hostWindowId} not found`);
 		}
 		// The window's own workspace storage belongs to the window's own network; other networks use a partition of it.
-		if (selector.scope === BrowserViewStorageScope.Workspace && selector.network && selector.affinity === undefined && selector.network.authority !== hostWindow.remoteAuthority) {
+		if (
+			selector.scope === BrowserViewStorageScope.Workspace &&
+			selector.network &&
+			selector.affinity === undefined &&
+			selector.network.authority !== hostWindow.remoteAuthority
+		) {
 			throw new Error(`Workspace storage for network '${selector.network.authority}' requires an affinity`);
 		}
 
@@ -142,7 +178,12 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 		const network = getBrowserViewSessionNetwork(selector);
 		if (browserSession.network?.authority !== network?.authority) {
 			if ([...this.browserViews.values()].some(view => view.session === browserSession)) {
-				throw new Error(localize('browser.closeBeforeNetworkChange', "Close this workspace's open browser tabs, then open the page again to use the new network setting."));
+				throw new Error(
+					localize(
+						'browser.closeBeforeNetworkChange',
+						"Close this workspace's open browser tabs, then open the page again to use the new network setting."
+					)
+				);
 			}
 			browserSession.setNetwork(network);
 		}
@@ -346,7 +387,12 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 	}
 
 	async clearWorkspaceStorage(workspaceId: string): Promise<void> {
-		await BrowserSession.clearWorkspace(this.instantiationService, workspaceId, this.environmentMainService.workspaceStorageHome, this.applicationStorageMainService);
+		await BrowserSession.clearWorkspace(
+			this.instantiationService,
+			workspaceId,
+			this.environmentMainService.workspaceStorageHome,
+			this.applicationStorageMainService
+		);
 	}
 
 	async getConsoleLogs(id: string): Promise<string> {
@@ -405,26 +451,40 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 			return;
 		}
 		const onWindowGone = Event.any(window.onDidClose, window.onDidDestroy);
-		this._windowCloseSubscriptions.set(windowId, Event.once(onWindowGone)(() => {
-			this._windowCloseSubscriptions.deleteAndDispose(windowId);
-			this.windowEvents.deleteAndDispose(windowId);
-			if (this._windowConfigurations.delete(windowId)) {
-				this._recomputeFileAccess();
-			}
-		}));
+		this._windowCloseSubscriptions.set(
+			windowId,
+			Event.once(onWindowGone)(() => {
+				this._windowCloseSubscriptions.deleteAndDispose(windowId);
+				this.windowEvents.deleteAndDispose(windowId);
+				if (this._windowConfigurations.delete(windowId)) {
+					this._recomputeFileAccess();
+				}
+			})
+		);
 	}
 
 	private _recomputeFileAccess(): void {
 		const configurations = [...this._windowConfigurations.values()];
 		const localRoots = new Set(configurations.flatMap(configuration => configuration.trustedLocalFileRoots));
-		BrowserSession.setTrustedLocalFileRoots([...localRoots], configurations.some(configuration => configuration.trustAllLocalFiles));
+		BrowserSession.setTrustedLocalFileRoots(
+			[...localRoots],
+			configurations.some(configuration => configuration.trustAllLocalFiles)
+		);
 		BrowserSession.setRemoteFileAccess(computeRemoteFileAccess(configurations.map(configuration => configuration.remoteNetworks)));
 	}
 
 	/**
 	 * Create a browser view backed by the given {@link BrowserSession}.
 	 */
-	private _createNativeBrowserView(id: string, host: IBrowserViewCreationContext['host'], owner: IBrowserViewOwner, presentation: BrowserViewPresentation, browserSession: BrowserSession, associatedResource?: URI, options?: Electron.WebContentsViewConstructorOptions): BrowserView {
+	private _createNativeBrowserView(
+		id: string,
+		host: IBrowserViewCreationContext['host'],
+		owner: IBrowserViewOwner,
+		presentation: BrowserViewPresentation,
+		browserSession: BrowserSession,
+		associatedResource?: URI,
+		options?: Electron.WebContentsViewConstructorOptions
+	): BrowserView {
 		if (this.browserViews.has(id)) {
 			throw new Error(`Browser view with id ${id} already exists`);
 		}
@@ -453,14 +513,19 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 			browserSession,
 			// Child views share their host, owner, and storage, but do not implicitly inherit agent access.
 			(childOwner, url, electronOptions, editorOptions) => {
-				return this._createBrowserView(generateUuid(), {
-					host,
-					owner: childOwner,
-					session: browserSession.id,
-					presentation,
-					// Chromium owns navigation for an existing popup; loading again replaces its initial document.
-					initialUrl: electronOptions?.webContents ? undefined : url || undefined
-				}, editorOptions, electronOptions);
+				return this._createBrowserView(
+					generateUuid(),
+					{
+						host,
+						owner: childOwner,
+						session: browserSession.id,
+						presentation,
+						// Chromium owns navigation for an existing popup; loading again replaces its initial document.
+						initialUrl: electronOptions?.webContents ? undefined : url || undefined
+					},
+					editorOptions,
+					electronOptions
+				);
 			},
 			(v, params) => this.showContextMenu(v, params),
 			options
@@ -482,11 +547,20 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 		return view;
 	}
 
-	private _createBrowserView(id: string, options: IBrowserViewCreateOptions, editorOpenRequest?: IBrowserViewEditorOpenOptions, electronOptions?: Electron.WebContentsViewConstructorOptions): BrowserView {
+	private _createBrowserView(
+		id: string,
+		options: IBrowserViewCreateOptions,
+		editorOpenRequest?: IBrowserViewEditorOpenOptions,
+		electronOptions?: Electron.WebContentsViewConstructorOptions
+	): BrowserView {
 		const hasAgentAccess = options.owner.type === 'agent' || options.initialAudiences?.some(audience => audience.type === 'agent') === true;
-		if (options.sandboxNetworkRestrictions && (options.owner.type !== 'agent'
-			|| typeof options.session === 'string' || options.session.scope !== BrowserViewStorageScope.Agent
-			|| options.session.affinity !== options.owner.sessionId)) {
+		if (
+			options.sandboxNetworkRestrictions &&
+			(options.owner.type !== 'agent' ||
+				typeof options.session === 'string' ||
+				options.session.scope !== BrowserViewStorageScope.Agent ||
+				options.session.affinity !== options.owner.sessionId)
+		) {
 			throw new Error('Sandboxed browser views must use their owning agent session storage affinity');
 		}
 		const browserSession = this._resolveBrowserSession(id, options.host.windowId, options.session);
@@ -496,7 +570,15 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 		if (hasAgentAccess) {
 			this.validateAgentStorageScope(browserSession.storageScope);
 		}
-		const view = this._createNativeBrowserView(id, options.host, options.owner, options.presentation ?? BrowserViewPresentation.Listed, browserSession, URI.revive(options.associatedResource), electronOptions);
+		const view = this._createNativeBrowserView(
+			id,
+			options.host,
+			options.owner,
+			options.presentation ?? BrowserViewPresentation.Listed,
+			browserSession,
+			URI.revive(options.associatedResource),
+			electronOptions
+		);
 		if (options.initialAudiences) {
 			view.setAudiences(options.initialAudiences);
 		}
@@ -545,13 +627,15 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 			onDidRequestPermission: view.onDidRequestPermission,
 			onDidChangeDialog: view.onDidChangeDialog,
 			onDidChangePermissions: view.onDidChangePermissions,
-			onDidRequestOpenExternal: view.onDidRequestOpenExternal,
+			onDidRequestOpenExternal: view.onDidRequestOpenExternal
 		};
 		const forward = <K extends keyof BrowserViewEventMap>(event: K) => {
-			listeners.add(events[event](data => {
-				const change: BrowserViewChangeEvent<K> = { type: 'changed', windowId: view.host.windowId, id: view.id, event, data };
-				this.windowEvents.get(view.host.windowId)?.fire([change as BrowserViewChangeEvent, []]);
-			}));
+			listeners.add(
+				events[event](data => {
+					const change: BrowserViewChangeEvent<K> = { type: 'changed', windowId: view.host.windowId, id: view.id, event, data };
+					this.windowEvents.get(view.host.windowId)?.fire([change as BrowserViewChangeEvent, []]);
+				})
+			);
 		};
 		for (const event of Object.keys(events) as (keyof BrowserViewEventMap)[]) {
 			forward(event);
@@ -591,7 +675,7 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 		url: string,
 		context: IBrowserViewCreationContext,
 		editorOpenRequest: IBrowserViewEditorOpenOptions | undefined,
-		source: IntegratedBrowserOpenSource,
+		source: IntegratedBrowserOpenSource
 	): Promise<BrowserView> {
 		const targetId = generateUuid();
 		const view = this._createBrowserView(targetId, { ...context, initialUrl: url || undefined, openSource: source }, editorOpenRequest);
@@ -611,7 +695,7 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 		const windowConfiguration = this._windowConfigurations.get(view.host.windowId);
 		const inspectTarget = windowConfiguration?.aiFeaturesDisabled
 			? undefined
-			: params.frame && await view.inspector.getElementHandle(BrowserViewInspectElementId.ContextMenuTarget, params.frame);
+			: params.frame && (await view.inspector.getElementHandle(BrowserViewInspectElementId.ContextMenuTarget, params.frame));
 		// The lookup may attach the debugger first, so the tab can be closed or hidden by now.
 		if (webContents.isDestroyed() || !view.isVisible() || win.isDestroyed() || view.getElectronWindow() !== win) {
 			inspectTarget?.dispose();
@@ -620,54 +704,82 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 		const menu = new Menu();
 
 		if (params.linkURL) {
-			menu.append(new MenuItem({
-				label: localize('browser.contextMenu.openLinkInNewTab', 'Open Link in New Tab'),
-				click: () => {
-					void this.openNew(params.linkURL, {
-						host: view.host,
-						owner: view.owner,
-						session: view.session.id,
-					}, { preserveFocus: true, background: true }, 'browserLinkBackground');
-				}
-			}));
-			menu.append(new MenuItem({
-				label: localize('browser.contextMenu.openLinkInExternalBrowser', 'Open Link in External Browser'),
-				click: () => { void this.nativeHostMainService.openExternal(undefined, params.linkURL); }
-			}));
+			menu.append(
+				new MenuItem({
+					label: localize('browser.contextMenu.openLinkInNewTab', 'Open Link in New Tab'),
+					click: () => {
+						void this.openNew(
+							params.linkURL,
+							{
+								host: view.host,
+								owner: view.owner,
+								session: view.session.id
+							},
+							{ preserveFocus: true, background: true },
+							'browserLinkBackground'
+						);
+					}
+				})
+			);
+			menu.append(
+				new MenuItem({
+					label: localize('browser.contextMenu.openLinkInExternalBrowser', 'Open Link in External Browser'),
+					click: () => {
+						void this.nativeHostMainService.openExternal(undefined, params.linkURL);
+					}
+				})
+			);
 			menu.append(new MenuItem({ type: 'separator' }));
-			menu.append(new MenuItem({
-				label: localize('browser.contextMenu.copyLink', 'Copy Link'),
-				click: () => {
-					clipboard.write({
-						text: params.linkURL,
-						html: `<a href="${encodeURI(params.linkURL)}">${htmlAttributeEncodeValue(params.linkText || params.linkURL)}</a>`
-					});
-				}
-			}));
+			menu.append(
+				new MenuItem({
+					label: localize('browser.contextMenu.copyLink', 'Copy Link'),
+					click: () => {
+						clipboard.write({
+							text: params.linkURL,
+							html: `<a href="${encodeURI(params.linkURL)}">${htmlAttributeEncodeValue(params.linkText || params.linkURL)}</a>`
+						});
+					}
+				})
+			);
 		}
 
 		if (params.hasImageContents && params.srcURL) {
 			if (menu.items.length > 0) {
 				menu.append(new MenuItem({ type: 'separator' }));
 			}
-			menu.append(new MenuItem({
-				label: localize('browser.contextMenu.openImageInNewTab', 'Open Image in New Tab'),
-				click: () => {
-					void this.openNew(params.srcURL!, {
-						host: view.host,
-						owner: view.owner,
-						session: view.session.id,
-					}, { preserveFocus: true, background: true }, 'browserLinkBackground');
-				}
-			}));
-			menu.append(new MenuItem({
-				label: localize('browser.contextMenu.copyImage', 'Copy Image'),
-				click: () => { view.webContents.copyImageAt(params.x, params.y); }
-			}));
-			menu.append(new MenuItem({
-				label: localize('browser.contextMenu.copyImageUrl', 'Copy Image URL'),
-				click: () => { clipboard.writeText(params.srcURL!); }
-			}));
+			menu.append(
+				new MenuItem({
+					label: localize('browser.contextMenu.openImageInNewTab', 'Open Image in New Tab'),
+					click: () => {
+						void this.openNew(
+							params.srcURL!,
+							{
+								host: view.host,
+								owner: view.owner,
+								session: view.session.id
+							},
+							{ preserveFocus: true, background: true },
+							'browserLinkBackground'
+						);
+					}
+				})
+			);
+			menu.append(
+				new MenuItem({
+					label: localize('browser.contextMenu.copyImage', 'Copy Image'),
+					click: () => {
+						view.webContents.copyImageAt(params.x, params.y);
+					}
+				})
+			);
+			menu.append(
+				new MenuItem({
+					label: localize('browser.contextMenu.copyImageUrl', 'Copy Image URL'),
+					click: () => {
+						clipboard.writeText(params.srcURL!);
+					}
+				})
+			);
 		}
 
 		const spellingSuggestions = params.dictionarySuggestions ?? [];
@@ -677,19 +789,23 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 				menu.append(new MenuItem({ type: 'separator' }));
 			}
 			for (const suggestion of spellingSuggestions) {
-				menu.append(new MenuItem({
-					label: suggestion,
-					click: () => webContents.replaceMisspelling(suggestion)
-				}));
+				menu.append(
+					new MenuItem({
+						label: suggestion,
+						click: () => webContents.replaceMisspelling(suggestion)
+					})
+				);
 			}
 			if (canAddToDictionary) {
 				if (spellingSuggestions.length > 0) {
 					menu.append(new MenuItem({ type: 'separator' }));
 				}
-				menu.append(new MenuItem({
-					label: localize('browser.contextMenu.addToDictionary', 'Add to Dictionary'),
-					click: () => webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord)
-				}));
+				menu.append(
+					new MenuItem({
+						label: localize('browser.contextMenu.addToDictionary', 'Add to Dictionary'),
+						click: () => webContents.session.addWordToSpellCheckerDictionary(params.misspelledWord)
+					})
+				);
 			}
 			menu.append(new MenuItem({ type: 'separator' }));
 		}
@@ -707,45 +823,57 @@ export class BrowserViewMainService extends Disposable implements IBrowserViewMa
 		// Add navigation items as defaults
 		if (menu.items.length === 0) {
 			if (webContents.navigationHistory.canGoBack()) {
-				menu.append(new MenuItem({
-					label: localize('browser.contextMenu.back', 'Back'),
-					accelerator: windowConfiguration?.keybindings[BrowserViewCommandId.GoBack],
-					click: () => webContents.navigationHistory.goBack()
-				}));
+				menu.append(
+					new MenuItem({
+						label: localize('browser.contextMenu.back', 'Back'),
+						accelerator: windowConfiguration?.keybindings[BrowserViewCommandId.GoBack],
+						click: () => webContents.navigationHistory.goBack()
+					})
+				);
 			}
 			if (webContents.navigationHistory.canGoForward()) {
-				menu.append(new MenuItem({
-					label: localize('browser.contextMenu.forward', 'Forward'),
-					accelerator: windowConfiguration?.keybindings[BrowserViewCommandId.GoForward],
-					click: () => webContents.navigationHistory.goForward()
-				}));
+				menu.append(
+					new MenuItem({
+						label: localize('browser.contextMenu.forward', 'Forward'),
+						accelerator: windowConfiguration?.keybindings[BrowserViewCommandId.GoForward],
+						click: () => webContents.navigationHistory.goForward()
+					})
+				);
 			}
-			menu.append(new MenuItem({
-				label: localize('browser.contextMenu.reload', 'Reload'),
-				accelerator: windowConfiguration?.keybindings[BrowserViewCommandId.Reload],
-				click: () => webContents.reload()
-			}));
+			menu.append(
+				new MenuItem({
+					label: localize('browser.contextMenu.reload', 'Reload'),
+					accelerator: windowConfiguration?.keybindings[BrowserViewCommandId.Reload],
+					click: () => webContents.reload()
+				})
+			);
 		}
 
 		if (inspectTarget) {
 			menu.append(new MenuItem({ type: 'separator' }));
-			menu.append(new MenuItem({
-				label: localize('browser.contextMenu.addElementToChat', 'Add Element to Chat'),
-				click: () => inspectTarget.addToChat()
-			}));
-			menu.append(new MenuItem({
-				label: localize('browser.contextMenu.addComment', 'Add Comment...'),
-				click: () => inspectTarget.addComment()
-			}));
-			void inspectTarget.highlight().catch(() => { });
+			menu.append(
+				new MenuItem({
+					label: localize('browser.contextMenu.addElementToChat', 'Add Element to Chat'),
+					click: () => inspectTarget.addToChat()
+				})
+			);
+			menu.append(
+				new MenuItem({
+					label: localize('browser.contextMenu.addComment', 'Add Comment...'),
+					click: () => inspectTarget.addComment()
+				})
+			);
+			void inspectTarget.highlight().catch(() => {});
 			menu.on('menu-will-close', () => inspectTarget.dispose());
 		}
 
 		menu.append(new MenuItem({ type: 'separator' }));
-		menu.append(new MenuItem({
-			label: localize('browser.contextMenu.inspect', 'Inspect'),
-			click: () => webContents.inspectElement(params.x, params.y)
-		}));
+		menu.append(
+			new MenuItem({
+				label: localize('browser.contextMenu.inspect', 'Inspect'),
+				click: () => webContents.inspectElement(params.x, params.y)
+			})
+		);
 
 		const viewBounds = view.getWebContentsView().getBounds();
 		menu.popup({

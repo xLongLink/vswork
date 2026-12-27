@@ -110,7 +110,6 @@ interface IUndoableChanges {
 }
 
 export class SessionsListUndoService extends Disposable implements ISessionsListUndoService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly presenters: ISessionsListUndoPresenter[] = [];
@@ -120,21 +119,26 @@ export class SessionsListUndoService extends Disposable implements ISessionsList
 
 	constructor(
 		@INotificationService private readonly notificationService: INotificationService,
-		@ILifecycleService lifecycleService: ILifecycleService,
+		@ILifecycleService lifecycleService: ILifecycleService
 	) {
 		super();
-		this._register(lifecycleService.onWillShutdown(event => {
-			// Closing the window ends Undo, so complete what it could have reverted before the window goes.
-			if (this.current) {
-				this.end(this.current);
-			}
-			if (this.pendingCommits.size > 0) {
-				event.join(Promise.allSettled(this.pendingCommits).then(() => undefined), {
-					id: 'join.sessionsListUndo',
-					label: localize('join.sessionsListUndo', "Completing changes in the sessions list"),
-				});
-			}
-		}));
+		this._register(
+			lifecycleService.onWillShutdown(event => {
+				// Closing the window ends Undo, so complete what it could have reverted before the window goes.
+				if (this.current) {
+					this.end(this.current);
+				}
+				if (this.pendingCommits.size > 0) {
+					event.join(
+						Promise.allSettled(this.pendingCommits).then(() => undefined),
+						{
+							id: 'join.sessionsListUndo',
+							label: localize('join.sessionsListUndo', 'Completing changes in the sessions list')
+						}
+					);
+				}
+			})
+		);
 	}
 
 	canOfferUndo(options?: { readonly commits?: boolean }): boolean {
@@ -157,14 +161,22 @@ export class SessionsListUndoService extends Disposable implements ISessionsList
 		if (current) {
 			this.end(current);
 		}
-		const entry: IUndoableChanges = { kind: change.kind, presenter, changes: [change], count: change.count, handle: undefined, undoing: false, ended: false };
+		const entry: IUndoableChanges = {
+			kind: change.kind,
+			presenter,
+			changes: [change],
+			count: change.count,
+			handle: undefined,
+			undoing: false,
+			ended: false
+		};
 		this.current = entry;
 		entry.handle = presenter.show({
 			message: change.message(change.count),
 			help: change.help,
 			showCountdown: change.showCountdown,
 			undo: () => this.undo(entry),
-			onDidClose: () => this.end(entry),
+			onDidClose: () => this.end(entry)
 		});
 		return true;
 	}

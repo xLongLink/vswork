@@ -31,21 +31,55 @@ import { StandardTokenType } from '../../../common/encodedTokenAttributes.js';
 
 export const Context = {
 	Visible: historyNavigationVisible,
-	HasFocusedSuggestion: new RawContextKey<boolean>('suggestWidgetHasFocusedSuggestion', false, localize('suggestWidgetHasSelection', "Whether any suggestion is focused")),
-	DetailsVisible: new RawContextKey<boolean>('suggestWidgetDetailsVisible', false, localize('suggestWidgetDetailsVisible', "Whether suggestion details are visible")),
-	DetailsFocused: new RawContextKey<boolean>('suggestWidgetDetailsFocused', false, localize('suggestWidgetDetailsFocused', "Whether the details pane of the suggest widget has focus")),
-	MultipleSuggestions: new RawContextKey<boolean>('suggestWidgetMultipleSuggestions', false, localize('suggestWidgetMultipleSuggestions', "Whether there are multiple suggestions to pick from")),
-	MakesTextEdit: new RawContextKey<boolean>('suggestionMakesTextEdit', true, localize('suggestionMakesTextEdit', "Whether inserting the current suggestion yields in a change or has everything already been typed")),
-	AcceptSuggestionsOnEnter: new RawContextKey<boolean>('acceptSuggestionOnEnter', true, localize('acceptSuggestionOnEnter', "Whether suggestions are inserted when pressing Enter")),
-	HasInsertAndReplaceRange: new RawContextKey<boolean>('suggestionHasInsertAndReplaceRange', false, localize('suggestionHasInsertAndReplaceRange', "Whether the current suggestion has insert and replace behaviour")),
-	InsertMode: new RawContextKey<'insert' | 'replace'>('suggestionInsertMode', undefined, { type: 'string', description: localize('suggestionInsertMode', "Whether the default behaviour is to insert or replace") }),
-	CanResolve: new RawContextKey<boolean>('suggestionCanResolve', false, localize('suggestionCanResolve', "Whether the current suggestion supports to resolve further details")),
+	HasFocusedSuggestion: new RawContextKey<boolean>(
+		'suggestWidgetHasFocusedSuggestion',
+		false,
+		localize('suggestWidgetHasSelection', 'Whether any suggestion is focused')
+	),
+	DetailsVisible: new RawContextKey<boolean>(
+		'suggestWidgetDetailsVisible',
+		false,
+		localize('suggestWidgetDetailsVisible', 'Whether suggestion details are visible')
+	),
+	DetailsFocused: new RawContextKey<boolean>(
+		'suggestWidgetDetailsFocused',
+		false,
+		localize('suggestWidgetDetailsFocused', 'Whether the details pane of the suggest widget has focus')
+	),
+	MultipleSuggestions: new RawContextKey<boolean>(
+		'suggestWidgetMultipleSuggestions',
+		false,
+		localize('suggestWidgetMultipleSuggestions', 'Whether there are multiple suggestions to pick from')
+	),
+	MakesTextEdit: new RawContextKey<boolean>(
+		'suggestionMakesTextEdit',
+		true,
+		localize('suggestionMakesTextEdit', 'Whether inserting the current suggestion yields in a change or has everything already been typed')
+	),
+	AcceptSuggestionsOnEnter: new RawContextKey<boolean>(
+		'acceptSuggestionOnEnter',
+		true,
+		localize('acceptSuggestionOnEnter', 'Whether suggestions are inserted when pressing Enter')
+	),
+	HasInsertAndReplaceRange: new RawContextKey<boolean>(
+		'suggestionHasInsertAndReplaceRange',
+		false,
+		localize('suggestionHasInsertAndReplaceRange', 'Whether the current suggestion has insert and replace behaviour')
+	),
+	InsertMode: new RawContextKey<'insert' | 'replace'>('suggestionInsertMode', undefined, {
+		type: 'string',
+		description: localize('suggestionInsertMode', 'Whether the default behaviour is to insert or replace')
+	}),
+	CanResolve: new RawContextKey<boolean>(
+		'suggestionCanResolve',
+		false,
+		localize('suggestionCanResolve', 'Whether the current suggestion supports to resolve further details')
+	)
 };
 
 export const suggestWidgetStatusbarMenu = new MenuId('suggestWidgetStatusBar');
 
 export class CompletionItem {
-
 	_brand!: 'ISuggestionItem';
 
 	//
@@ -81,11 +115,9 @@ export class CompletionItem {
 		readonly position: IPosition,
 		readonly completion: languages.CompletionItem,
 		readonly container: languages.CompletionList,
-		readonly provider: languages.CompletionItemProvider,
+		readonly provider: languages.CompletionItemProvider
 	) {
-		this.textLabel = typeof completion.label === 'string'
-			? completion.label
-			: completion.label?.label;
+		this.textLabel = typeof completion.label === 'string' ? completion.label : completion.label?.label;
 
 		// ensure lower-variants (perf)
 		this.labelLow = this.textLabel.toLowerCase();
@@ -105,19 +137,20 @@ export class CompletionItem {
 			this.editReplaceEnd = new Position(completion.range.endLineNumber, completion.range.endColumn);
 
 			// validate range
-			this.isInvalid = this.isInvalid
-				|| Range.spansMultipleLines(completion.range) || completion.range.startLineNumber !== position.lineNumber;
-
+			this.isInvalid = this.isInvalid || Range.spansMultipleLines(completion.range) || completion.range.startLineNumber !== position.lineNumber;
 		} else {
 			this.editStart = new Position(completion.range.insert.startLineNumber, completion.range.insert.startColumn);
 			this.editInsertEnd = new Position(completion.range.insert.endLineNumber, completion.range.insert.endColumn);
 			this.editReplaceEnd = new Position(completion.range.replace.endLineNumber, completion.range.replace.endColumn);
 
 			// validate ranges
-			this.isInvalid = this.isInvalid
-				|| Range.spansMultipleLines(completion.range.insert) || Range.spansMultipleLines(completion.range.replace)
-				|| completion.range.insert.startLineNumber !== position.lineNumber || completion.range.replace.startLineNumber !== position.lineNumber
-				|| completion.range.insert.startColumn !== completion.range.replace.startColumn;
+			this.isInvalid =
+				this.isInvalid ||
+				Range.spansMultipleLines(completion.range.insert) ||
+				Range.spansMultipleLines(completion.range.replace) ||
+				completion.range.insert.startLineNumber !== position.lineNumber ||
+				completion.range.replace.startLineNumber !== position.lineNumber ||
+				completion.range.insert.startColumn !== completion.range.replace.startColumn;
 		}
 
 		// create the suggestion resolver
@@ -144,39 +177,48 @@ export class CompletionItem {
 				this._resolveDuration = undefined;
 			});
 			const sw = new StopWatch(true);
-			this._resolveCache = Promise.resolve(this.provider.resolveCompletionItem!(this.completion, token)).then(value => {
-				Object.assign(this.completion, value);
-				this._resolveDuration = sw.elapsed();
-			}, err => {
-				if (isCancellationError(err)) {
-					// the IPC queue will reject the request with the
-					// cancellation error -> reset cached
-					this._resolveCache = undefined;
-					this._resolveDuration = undefined;
-				}
-			}).finally(() => {
-				sub.dispose();
-			});
+			this._resolveCache = Promise.resolve(this.provider.resolveCompletionItem!(this.completion, token))
+				.then(
+					value => {
+						Object.assign(this.completion, value);
+						this._resolveDuration = sw.elapsed();
+					},
+					err => {
+						if (isCancellationError(err)) {
+							// the IPC queue will reject the request with the
+							// cancellation error -> reset cached
+							this._resolveCache = undefined;
+							this._resolveDuration = undefined;
+						}
+					}
+				)
+				.finally(() => {
+					sub.dispose();
+				});
 		}
 		return this._resolveCache;
 	}
 }
 
 export const enum SnippetSortOrder {
-	Top, Inline, Bottom
+	Top,
+	Inline,
+	Bottom
 }
 
 export class CompletionOptions {
-
 	static readonly default = new CompletionOptions();
 
 	constructor(
 		readonly snippetSortOrder = SnippetSortOrder.Bottom,
 		readonly kindFilter = new Set<languages.CompletionItemKind>(),
 		readonly providerFilter = new Set<languages.CompletionItemProvider>(),
-		readonly providerItemsToReuse: ReadonlyMap<languages.CompletionItemProvider, CompletionItem[]> = new Map<languages.CompletionItemProvider, CompletionItem[]>(),
+		readonly providerItemsToReuse: ReadonlyMap<languages.CompletionItemProvider, CompletionItem[]> = new Map<
+			languages.CompletionItemProvider,
+			CompletionItem[]
+		>(),
 		readonly showDeprecated = true
-	) { }
+	) {}
 }
 
 let _snippetSuggestSupport: languages.CompletionItemProvider | undefined;
@@ -207,8 +249,8 @@ export class CompletionItemModel {
 		readonly items: CompletionItem[],
 		readonly needsClipboard: boolean,
 		readonly durations: CompletionDurations,
-		readonly disposable: IDisposable,
-	) { }
+		readonly disposable: IDisposable
+	) {}
 }
 
 export async function provideSuggestionItems(
@@ -219,7 +261,6 @@ export async function provideSuggestionItems(
 	context: languages.CompletionContext = { triggerKind: languages.CompletionTriggerKind.Invoke },
 	token: CancellationToken = CancellationToken.None
 ): Promise<CompletionItemModel> {
-
 	const sw = new StopWatch();
 	position = position.clone();
 
@@ -262,7 +303,9 @@ export async function provideSuggestionItems(
 			disposables.add(container);
 		}
 		durations.push({
-			providerName: provider._debugDisplayName ?? 'unknown_provider', elapsedProvider: container.duration ?? -1, elapsedOverall: sw.elapsed()
+			providerName: provider._debugDisplayName ?? 'unknown_provider',
+			elapsedProvider: container.duration ?? -1,
+			elapsedOverall: sw.elapsed()
 		});
 		return didAddResult;
 	};
@@ -291,29 +334,30 @@ export async function provideSuggestionItems(
 	// equal score and once a group produces a result the process stops
 	// get provider groups, always add snippet suggestion provider
 	for (const providerGroup of registry.orderedGroups(model)) {
-
 		// for each support in the group ask for suggestions
 		let didAddResult = false;
-		await Promise.all(providerGroup.map(async provider => {
-			// we have items from a previous session that we can reuse
-			if (options.providerItemsToReuse.has(provider)) {
-				const items = options.providerItemsToReuse.get(provider)!;
-				items.forEach(item => result.push(item));
-				didAddResult = didAddResult || items.length > 0;
-				return;
-			}
-			// check if this provider is filtered out
-			if (options.providerFilter.size > 0 && !options.providerFilter.has(provider)) {
-				return;
-			}
-			try {
-				const sw = new StopWatch();
-				const list = await provider.provideCompletionItems(model, position, context, token);
-				didAddResult = onCompletionList(provider, list, sw) || didAddResult;
-			} catch (err) {
-				onUnexpectedExternalError(err);
-			}
-		}));
+		await Promise.all(
+			providerGroup.map(async provider => {
+				// we have items from a previous session that we can reuse
+				if (options.providerItemsToReuse.has(provider)) {
+					const items = options.providerItemsToReuse.get(provider)!;
+					items.forEach(item => result.push(item));
+					didAddResult = didAddResult || items.length > 0;
+					return;
+				}
+				// check if this provider is filtered out
+				if (options.providerFilter.size > 0 && !options.providerFilter.has(provider)) {
+					return;
+				}
+				try {
+					const sw = new StopWatch();
+					const list = await provider.provideCompletionItems(model, position, context, token);
+					didAddResult = onCompletionList(provider, list, sw) || didAddResult;
+				} catch (err) {
+					onUnexpectedExternalError(err);
+				}
+			})
+		);
 
 		if (didAddResult || token.isCancellationRequested) {
 			break;
@@ -331,10 +375,9 @@ export async function provideSuggestionItems(
 		result.sort(getSuggestionComparator(options.snippetSortOrder)),
 		needsClipboard,
 		{ entries: durations, elapsed: sw.elapsed() },
-		disposables,
+		disposables
 	);
 }
-
 
 function defaultComparator(a: CompletionItem, b: CompletionItem): number {
 	// check with 'sortText'
@@ -377,7 +420,9 @@ function snippetDownComparator(a: CompletionItem, b: CompletionItem): number {
 	return defaultComparator(a, b);
 }
 
-interface Comparator<T> { (a: T, b: T): number }
+interface Comparator<T> {
+	(a: T, b: T): number;
+}
 const _snippetComparators = new Map<SnippetSortOrder, Comparator<CompletionItem>>();
 _snippetComparators.set(SnippetSortOrder.Top, snippetUpComparator);
 _snippetComparators.set(SnippetSortOrder.Bottom, snippetDownComparator);
@@ -397,7 +442,6 @@ CommandsRegistry.registerCommand('_executeCompletionItemProvider', async (access
 	const { completionProvider } = accessor.get(ILanguageFeaturesService);
 	const ref = await accessor.get(ITextModelService).createModelReference(uri);
 	try {
-
 		const result: languages.CompletionList = {
 			incomplete: false,
 			suggestions: []
@@ -405,7 +449,10 @@ CommandsRegistry.registerCommand('_executeCompletionItemProvider', async (access
 
 		const resolving: Promise<unknown>[] = [];
 		const actualPosition = ref.object.textEditorModel.validatePosition(position);
-		const completions = await provideSuggestionItems(completionProvider, ref.object.textEditorModel, actualPosition, undefined, { triggerCharacter: triggerCharacter ?? undefined, triggerKind: triggerCharacter ? languages.CompletionTriggerKind.TriggerCharacter : languages.CompletionTriggerKind.Invoke });
+		const completions = await provideSuggestionItems(completionProvider, ref.object.textEditorModel, actualPosition, undefined, {
+			triggerCharacter: triggerCharacter ?? undefined,
+			triggerKind: triggerCharacter ? languages.CompletionTriggerKind.TriggerCharacter : languages.CompletionTriggerKind.Invoke
+		});
 		for (const item of completions.items) {
 			if (resolving.length < (maxItemsToResolve ?? 0)) {
 				resolving.push(item.resolve(CancellationToken.None));
@@ -420,11 +467,9 @@ CommandsRegistry.registerCommand('_executeCompletionItemProvider', async (access
 		} finally {
 			setTimeout(() => completions.disposable.dispose(), 100);
 		}
-
 	} finally {
 		ref.dispose();
 	}
-
 });
 
 interface SuggestController extends IEditorContribution {
@@ -432,27 +477,25 @@ interface SuggestController extends IEditorContribution {
 }
 
 export function showSimpleSuggestions(editor: ICodeEditor, provider: languages.CompletionItemProvider) {
-	editor.getContribution<SuggestController>('editor.contrib.suggestController')?.triggerSuggest(
-		new Set<languages.CompletionItemProvider>().add(provider), undefined, true
-	);
+	editor
+		.getContribution<SuggestController>('editor.contrib.suggestController')
+		?.triggerSuggest(new Set<languages.CompletionItemProvider>().add(provider), undefined, true);
 }
 
 export interface ISuggestItemPreselector {
 	/**
 	 * The preselector with highest priority is asked first.
-	*/
+	 */
 	readonly priority: number;
 
 	/**
 	 * Is called to preselect a suggest item.
 	 * When -1 is returned, item preselectors with lower priority are asked.
-	*/
+	 */
 	select(model: ITextModel, pos: IPosition, items: CompletionItem[]): number | -1;
 }
 
-
 export abstract class QuickSuggestionsOptions {
-
 	static isAllOff(config: InternalQuickSuggestionsOptions): boolean {
 		return config.other === 'off' && config.comments === 'off' && config.strings === 'off';
 	}
@@ -463,9 +506,12 @@ export abstract class QuickSuggestionsOptions {
 
 	static valueFor(config: InternalQuickSuggestionsOptions, tokenType: StandardTokenType): QuickSuggestionsValue {
 		switch (tokenType) {
-			case StandardTokenType.Comment: return config.comments;
-			case StandardTokenType.String: return config.strings;
-			default: return config.other;
+			case StandardTokenType.Comment:
+				return config.comments;
+			case StandardTokenType.String:
+				return config.strings;
+			default:
+				return config.other;
 		}
 	}
 }

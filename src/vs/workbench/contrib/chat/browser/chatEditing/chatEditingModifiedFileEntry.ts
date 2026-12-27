@@ -26,7 +26,14 @@ import { ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { ChatUserAction, IChatService } from '../../common/chatService/chatService.js';
 import { getChatSessionTelemetryIds } from '../../common/chatService/chatServiceTelemetry.js';
 import { isAgentHostSessionResource } from '../../common/chatSessionsService.js';
-import { ChatEditKind, IModifiedEntryTelemetryInfo, IModifiedFileEntry, IModifiedFileEntryEditorIntegration, ISnapshotEntry, ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
+import {
+	ChatEditKind,
+	IModifiedEntryTelemetryInfo,
+	IModifiedFileEntry,
+	IModifiedFileEntryEditorIntegration,
+	ISnapshotEntry,
+	ModifiedFileEntryState
+} from '../../common/editing/chatEditingService.js';
 import { IChatEditMetadata, IChatResponseModel } from '../../common/model/chatModel.js';
 
 class AutoAcceptControl {
@@ -34,15 +41,16 @@ class AutoAcceptControl {
 		readonly total: number,
 		readonly remaining: number,
 		readonly cancel: () => void
-	) { }
+	) {}
 }
 
-export const pendingRewriteMinimap = registerColor('minimap.chatEditHighlight',
+export const pendingRewriteMinimap = registerColor(
+	'minimap.chatEditHighlight',
 	transparent(editorBackground, 0.6),
-	localize('editorSelectionBackground', "Color of pending edit regions in the minimap"));
+	localize('editorSelectionBackground', 'Color of pending edit regions in the minimap')
+);
 
 export abstract class AbstractChatEditingModifiedFileEntry extends Disposable implements IModifiedFileEntry {
-
 	static readonly scheme = 'modified-file-entry';
 
 	private static lastEntryId = 0;
@@ -58,8 +66,11 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 	protected readonly _waitsForLastEdits = observableValue<boolean>(this, false);
 	readonly waitsForLastEdits: IObservable<boolean> = this._waitsForLastEdits;
 
-	protected readonly _isCurrentlyBeingModifiedByObs = observableValue<{ responseModel: IChatResponseModel | undefined; undoStopId: string | undefined } | undefined>(this, undefined);
-	readonly isCurrentlyBeingModifiedBy: IObservable<{ responseModel: IChatResponseModel | undefined; undoStopId: string | undefined } | undefined> = this._isCurrentlyBeingModifiedByObs;
+	protected readonly _isCurrentlyBeingModifiedByObs = observableValue<
+		{ responseModel: IChatResponseModel | undefined; undoStopId: string | undefined } | undefined
+	>(this, undefined);
+	readonly isCurrentlyBeingModifiedBy: IObservable<{ responseModel: IChatResponseModel | undefined; undoStopId: string | undefined } | undefined> =
+		this._isCurrentlyBeingModifiedByObs;
 
 	/**
 	 * Flag to track if we're currently in an external edit operation.
@@ -67,7 +78,10 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 	 */
 	protected _isExternalEditInProgress = false;
 
-	protected readonly _lastModifyingResponseObs = observableValueOpts<IChatResponseModel | undefined>({ equalsFn: (a, b) => a?.requestId === b?.requestId }, undefined);
+	protected readonly _lastModifyingResponseObs = observableValueOpts<IChatResponseModel | undefined>(
+		{ equalsFn: (a, b) => a?.requestId === b?.requestId },
+		undefined
+	);
 	readonly lastModifyingResponse: IObservable<IChatResponseModel | undefined> = this._lastModifyingResponseObs;
 
 	protected readonly _lastModifyingResponseInProgressObs = this._lastModifyingResponseObs.map((value, r) => {
@@ -97,7 +111,7 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 
 	private _refCounter: number = 1;
 
-	readonly abstract originalURI: URI;
+	abstract readonly originalURI: URI;
 
 	protected readonly _userEditScheduler = this._register(new RunOnceScheduler(() => this._notifySessionAction('userModified'), 1000));
 
@@ -111,7 +125,7 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 		@IFileService protected readonly _fileService: IFileService,
 		@IUndoRedoService private readonly _undoRedoService: IUndoRedoService,
 		@IInstantiationService protected readonly _instantiationService: IInstantiationService,
-		@IAiEditTelemetryService private readonly _aiEditTelemetryService: IAiEditTelemetryService,
+		@IAiEditTelemetryService private readonly _aiEditTelemetryService: IAiEditTelemetryService
 	) {
 		super();
 
@@ -121,11 +135,13 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 
 		if (this.modifiedURI.scheme !== Schemas.untitled && this.modifiedURI.scheme !== Schemas.vscodeNotebookCell) {
 			this._register(this._fileService.watch(this.modifiedURI));
-			this._register(this._fileService.onDidFilesChange(e => {
-				if (e.affects(this.modifiedURI) && kind === ChatEditKind.Created && e.gotDeleted()) {
-					this._onDidDelete.fire();
-				}
-			}));
+			this._register(
+				this._fileService.onDidFilesChange(e => {
+					if (e.affects(this.modifiedURI) && kind === ChatEditKind.Created && e.gotDeleted()) {
+						this._onDidDelete.fire();
+					}
+				})
+			);
 		}
 
 		// review mode depends on setting and temporary override
@@ -143,44 +159,50 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 		this._store.add(toDisposable(() => this._lastModifyingResponseObs.set(undefined, undefined)));
 
 		const autoSaveOff = this._store.add(new MutableDisposable());
-		this._store.add(autorun(r => {
-			if (this._waitsForLastEdits.read(r)) {
-				autoSaveOff.value = _fileConfigService.disableAutoSave(this.modifiedURI);
-			} else {
-				autoSaveOff.clear();
-			}
-		}));
+		this._store.add(
+			autorun(r => {
+				if (this._waitsForLastEdits.read(r)) {
+					autoSaveOff.value = _fileConfigService.disableAutoSave(this.modifiedURI);
+				} else {
+					autoSaveOff.clear();
+				}
+			})
+		);
 
-		this._store.add(autorun(r => {
-			const inProgress = this._lastModifyingResponseInProgressObs.read(r);
-			if (inProgress === false && !this.reviewMode.read(r)) {
-				// AUTO accept mode (when request is done)
+		this._store.add(
+			autorun(r => {
+				const inProgress = this._lastModifyingResponseInProgressObs.read(r);
+				if (inProgress === false && !this.reviewMode.read(r)) {
+					// AUTO accept mode (when request is done)
 
-				const acceptTimeout = this._autoAcceptTimeout.read(undefined) * 1000;
-				const future = Date.now() + acceptTimeout;
-				const update = () => {
-
-					const reviewMode = this.reviewMode.read(undefined);
-					if (reviewMode) {
-						// switched back to review mode
-						this._autoAcceptCtrl.set(undefined, undefined);
-						return;
-					}
-
-					const remain = Math.round(future - Date.now());
-					if (remain <= 0) {
-						this.accept();
-					} else {
-						const handle = setTimeout(update, 100);
-						this._autoAcceptCtrl.set(new AutoAcceptControl(acceptTimeout, remain, () => {
-							clearTimeout(handle);
+					const acceptTimeout = this._autoAcceptTimeout.read(undefined) * 1000;
+					const future = Date.now() + acceptTimeout;
+					const update = () => {
+						const reviewMode = this.reviewMode.read(undefined);
+						if (reviewMode) {
+							// switched back to review mode
 							this._autoAcceptCtrl.set(undefined, undefined);
-						}), undefined);
-					}
-				};
-				update();
-			}
-		}));
+							return;
+						}
+
+						const remain = Math.round(future - Date.now());
+						if (remain <= 0) {
+							this.accept();
+						} else {
+							const handle = setTimeout(update, 100);
+							this._autoAcceptCtrl.set(
+								new AutoAcceptControl(acceptTimeout, remain, () => {
+									clearTimeout(handle);
+									this._autoAcceptCtrl.set(undefined, undefined);
+								}),
+								undefined
+							);
+						}
+					};
+					update();
+				}
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -195,7 +217,6 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 	}
 
 	enableReviewModeUntilSettled(): void {
-
 		if (this.state.get() !== ModifiedFileEntryState.Modified) {
 			// nothing to do
 			return;
@@ -283,18 +304,13 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 				modelId: this._telemetryInfo.modelId,
 				modeId: this._telemetryInfo.modeId,
 				applyCodeBlockSuggestionId: this._telemetryInfo.applyCodeBlockSuggestionId,
-				editDeltaInfo: new EditDeltaInfo(
-					action.linesAdded,
-					action.linesRemoved,
-					-1,
-					-1,
-				),
+				editDeltaInfo: new EditDeltaInfo(action.linesAdded, action.linesRemoved, -1, -1),
 				feature: this._telemetryInfo.feature,
 				languageId: action.languageId,
 				source: undefined,
 				sourceRequestId: this._telemetryInfo.requestId,
 				isAgentHostSession,
-				...getChatSessionTelemetryIds(this._telemetryInfo.sessionResource),
+				...getChatSessionTelemetryIds(this._telemetryInfo.sessionResource)
 			});
 		} else if (action.kind === 'chatEditingHunkAction' && action.outcome === 'rejected') {
 			this._aiEditTelemetryService.handleCodeRejected({
@@ -304,18 +320,13 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 				modelId: this._telemetryInfo.modelId,
 				modeId: this._telemetryInfo.modeId,
 				applyCodeBlockSuggestionId: this._telemetryInfo.applyCodeBlockSuggestionId,
-				editDeltaInfo: new EditDeltaInfo(
-					action.linesAdded,
-					action.linesRemoved,
-					-1,
-					-1,
-				),
+				editDeltaInfo: new EditDeltaInfo(action.linesAdded, action.linesRemoved, -1, -1),
 				feature: this._telemetryInfo.feature,
 				languageId: action.languageId,
 				source: undefined,
 				sourceRequestId: this._telemetryInfo.requestId,
 				isAgentHostSession,
-				...getChatSessionTelemetryIds(this._telemetryInfo.sessionResource),
+				...getChatSessionTelemetryIds(this._telemetryInfo.sessionResource)
 			});
 		}
 
@@ -366,7 +377,13 @@ export abstract class AbstractChatEditingModifiedFileEntry extends Disposable im
 
 	protected abstract _createUndoRedoElement(response: IChatResponseModel): IUndoRedoElement | undefined;
 
-	abstract acceptAgentEdits(uri: URI, edits: (TextEdit | ICellEditOperation)[], isLastEdits: boolean, responseModel: IChatResponseModel | undefined, metadata: IChatEditMetadata): Promise<void>;
+	abstract acceptAgentEdits(
+		uri: URI,
+		edits: (TextEdit | ICellEditOperation)[],
+		isLastEdits: boolean,
+		responseModel: IChatResponseModel | undefined,
+		metadata: IChatEditMetadata
+	): Promise<void>;
 
 	async acceptStreamingEditsEnd() {
 		this._resetEditsState(undefined);

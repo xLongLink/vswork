@@ -43,22 +43,39 @@ type CustomizationsDefinedClassification = {
 	owner: 'aeschli';
 	comment: 'Tracks how many customizations of each type and source are defined when a new Agent Host chat session is first used.';
 	customizationType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The bounded customization type being counted.' };
-	userCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of user-level customizations of this type, including MCP servers contributed by the signed-in account.' };
-	workspaceCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of workspace-level customizations of this type.' };
-	extensionCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of extension-contributed customizations of this type.' };
-	pluginCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of plugin-contributed customizations of this type.' };
-	builtinCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of built-in customizations of this type.' };
+	userCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of user-level customizations of this type, including MCP servers contributed by the signed-in account.';
+	};
+	workspaceCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of workspace-level customizations of this type.';
+	};
+	extensionCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of extension-contributed customizations of this type.';
+	};
+	pluginCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of plugin-contributed customizations of this type.';
+	};
+	builtinCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of built-in customizations of this type.';
+	};
 };
 
-const customizationTypes: readonly CustomizationTelemetryType[] = [
-	'agent',
-	'instructions',
-	'prompt',
-	'skill',
-	'hook',
-	'mcpServer',
-	'plugin',
-];
+const customizationTypes: readonly CustomizationTelemetryType[] = ['agent', 'instructions', 'prompt', 'skill', 'hook', 'mcpServer', 'plugin'];
 
 type CustomizationSourceCounts = Omit<CustomizationsDefinedEvent, 'customizationType'>;
 
@@ -71,8 +88,8 @@ export class CustomizationsTelemetryService implements ICustomizationsTelemetryS
 		@IAgentHostCustomizationService private readonly agentHostCustomizationService: IAgentHostCustomizationService,
 		@IAgentHostActiveClientService private readonly agentHostActiveClientService: IAgentHostActiveClientService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@ILogService private readonly logService: ILogService,
-	) { }
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	reportNewSession(sessionResource: URI): void {
 		if (!isAgentHostSessionResource(sessionResource)) {
@@ -101,9 +118,7 @@ export class CustomizationsTelemetryService implements ICustomizationsTelemetryS
 				for (const child of customization.children ?? []) {
 					const type = toTelemetryType(child.type);
 					if (type && type !== 'mcpServer') {
-						const source = syntheticBundle
-							? this.getSyncedChildSource(sessionResource, customization, child)
-							: AICustomizationSources.plugin;
+						const source = syntheticBundle ? this.getSyncedChildSource(sessionResource, customization, child) : AICustomizationSources.plugin;
 						incrementSource(counts[type], source);
 					}
 				}
@@ -151,7 +166,7 @@ export class CustomizationsTelemetryService implements ICustomizationsTelemetryS
 		for (const customizationType of customizationTypes) {
 			this.telemetryService.publicLog2<CustomizationsDefinedEvent, CustomizationsDefinedClassification>('agents/customizationsDefined', {
 				customizationType,
-				...counts[customizationType],
+				...counts[customizationType]
 			});
 		}
 	}
@@ -162,9 +177,10 @@ export class CustomizationsTelemetryService implements ICustomizationsTelemetryS
 			return AICustomizationSources.plugin;
 		}
 		const childUri = URI.parse(child.uri);
-		const syncedUri = child.type === CustomizationType.Skill
-			? URI.joinPath(pluginUri, 'skills', basename(dirname(childUri)), basename(childUri))
-			: URI.joinPath(pluginUri, getPluginDirectory(child.type), basename(childUri));
+		const syncedUri =
+			child.type === CustomizationType.Skill
+				? URI.joinPath(pluginUri, 'skills', basename(dirname(childUri)), basename(childUri))
+				: URI.joinPath(pluginUri, getPluginDirectory(child.type), basename(childUri));
 		return this.agentHostActiveClientService.getOrigin(syncedUri)?.source ?? AICustomizationSources.plugin;
 	}
 }
@@ -174,43 +190,49 @@ export class CustomizationsTelemetryContribution extends Disposable implements I
 
 	private readonly _pendingReports = this._register(new DisposableMap<string, DisposableStore>());
 
-	constructor(
-		@IChatService chatService: IChatService,
-		@ICustomizationsTelemetryService customizationsTelemetryService: ICustomizationsTelemetryService,
-	) {
+	constructor(@IChatService chatService: IChatService, @ICustomizationsTelemetryService customizationsTelemetryService: ICustomizationsTelemetryService) {
 		super();
-		this._register(chatService.onDidAcceptRequest(event => {
-			if (!event.isNewSession) {
-				return;
-			}
+		this._register(
+			chatService.onDidAcceptRequest(event => {
+				if (!event.isNewSession) {
+					return;
+				}
 
-			const model = chatService.getSession(event.chatSessionResource);
-			if (!model) {
-				return;
-			}
-			const requestId = model.lastRequest?.id;
-			const key = event.chatSessionResource.toString();
-			const pending = new DisposableStore();
-			this._pendingReports.set(key, pending);
-			pending.add(model.onDidDispose(() => this._pendingReports.deleteAndDispose(key)));
-			pending.add(Event.once(Event.filter(model.onDidChange, change =>
-				change.kind === 'completedRequest' && (!requestId || change.request.id === requestId)
-			))(() => {
-				this._pendingReports.deleteAndDispose(key);
-				customizationsTelemetryService.reportNewSession(event.chatSessionResource);
-			}));
-		}));
+				const model = chatService.getSession(event.chatSessionResource);
+				if (!model) {
+					return;
+				}
+				const requestId = model.lastRequest?.id;
+				const key = event.chatSessionResource.toString();
+				const pending = new DisposableStore();
+				this._pendingReports.set(key, pending);
+				pending.add(model.onDidDispose(() => this._pendingReports.deleteAndDispose(key)));
+				pending.add(
+					Event.once(
+						Event.filter(model.onDidChange, change => change.kind === 'completedRequest' && (!requestId || change.request.id === requestId))
+					)(() => {
+						this._pendingReports.deleteAndDispose(key);
+						customizationsTelemetryService.reportNewSession(event.chatSessionResource);
+					})
+				);
+			})
+		);
 	}
 }
 
 function createEmptyCounts(): Record<CustomizationTelemetryType, CustomizationSourceCounts> {
-	return Object.fromEntries(customizationTypes.map(type => [type, {
-		userCount: 0,
-		workspaceCount: 0,
-		extensionCount: 0,
-		pluginCount: 0,
-		builtinCount: 0,
-	}])) as Record<CustomizationTelemetryType, CustomizationSourceCounts>;
+	return Object.fromEntries(
+		customizationTypes.map(type => [
+			type,
+			{
+				userCount: 0,
+				workspaceCount: 0,
+				extensionCount: 0,
+				pluginCount: 0,
+				builtinCount: 0
+			}
+		])
+	) as Record<CustomizationTelemetryType, CustomizationSourceCounts>;
 }
 
 function toTelemetryType(type: ChildCustomization['type']): CustomizationTelemetryType | undefined {

@@ -23,8 +23,11 @@ export function isCopilotAgentHostSessionType(sessionType: string): boolean {
 		return true;
 	}
 	const provider = parseAgentHostHarness(sessionType);
-	return provider !== undefined && isCopilotAgentHostProvider(provider)
-		&& (!isRemoteAgentHostSessionType(sessionType) || parseRemoteAgentHostSessionTypeAuthority(sessionType, provider) !== undefined);
+	return (
+		provider !== undefined &&
+		isCopilotAgentHostProvider(provider) &&
+		(!isRemoteAgentHostSessionType(sessionType) || parseRemoteAgentHostSessionTypeAuthority(sessionType, provider) !== undefined)
+	);
 }
 
 /**

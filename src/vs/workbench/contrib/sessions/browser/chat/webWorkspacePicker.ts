@@ -83,7 +83,7 @@ export class WebWorkspacePicker extends WorkspacePicker {
 		@IProgressService progressService: IProgressService,
 		@ISessionWorkspacesService sessionWorkspacesService: ISessionWorkspacesService,
 		@ILabelService labelService: ILabelService,
-		@IProductService productService: IProductService,
+		@IProductService productService: IProductService
 	) {
 		super(
 			{
@@ -91,7 +91,7 @@ export class WebWorkspacePicker extends WorkspacePicker {
 				sessionWorkspaceProviderFilter: providerId => {
 					const host = _agentHostFilterService.selectedHost;
 					return host?.sessionCreationProviderId ? providerId === host.sessionCreationProviderId : host?.providerIds.includes(providerId) === true;
-				},
+				}
 			},
 			actionWidgetService,
 			uriIdentityService,
@@ -113,24 +113,26 @@ export class WebWorkspacePicker extends WorkspacePicker {
 			progressService,
 			sessionWorkspacesService,
 			labelService,
-			productService,
+			productService
 		);
 
 		// When the scoped host changes, if the current selection no longer
 		// belongs to the selected host, reset it: prefer the most recent
 		// workspace for the new host, otherwise clear the selection.
 		let scopedHost = this._agentHostFilterService.selectedHost;
-		this._register(this._agentHostFilterService.onDidChange(() => {
-			const nextHost = this._agentHostFilterService.selectedHost;
-			// Connection status updates must not reset the workspace and steal
-			// focus from an open host picker through onDidSelectWorkspace.
-			if (nextHost?.id === scopedHost?.id && equals(nextHost?.providerIds ?? [], scopedHost?.providerIds ?? [])) {
-				return;
-			}
-			scopedHost = nextHost;
-			this._mobilePicker.clear();
-			this._onScopedHostChanged();
-		}));
+		this._register(
+			this._agentHostFilterService.onDidChange(() => {
+				const nextHost = this._agentHostFilterService.selectedHost;
+				// Connection status updates must not reset the workspace and steal
+				// focus from an open host picker through onDidSelectWorkspace.
+				if (nextHost?.id === scopedHost?.id && equals(nextHost?.providerIds ?? [], scopedHost?.providerIds ?? [])) {
+					return;
+				}
+				scopedHost = nextHost;
+				this._mobilePicker.clear();
+				this._onScopedHostChanged();
+			})
+		);
 	}
 
 	override showPicker(force = false, anchor?: HTMLElement, preferredGroup?: string, attachesContext?: boolean): void {
@@ -152,38 +154,59 @@ export class WebWorkspacePicker extends WorkspacePicker {
 		const resources = new DisposableStore();
 		this._mobilePicker.value = resources;
 		void this._removeMissingLocalWorkspaces().catch(onUnexpectedError);
-		void this._showPhoneWorkspacePicker(trigger, preferredGroup, attachesContext, cancelOnDispose(resources)).finally(() => {
-			if (this._mobilePicker.value === resources) {
-				this._mobilePicker.clear();
-				this._workspaceFilter = '';
-			}
-		}).catch(onUnexpectedError);
+		void this._showPhoneWorkspacePicker(trigger, preferredGroup, attachesContext, cancelOnDispose(resources))
+			.finally(() => {
+				if (this._mobilePicker.value === resources) {
+					this._mobilePicker.clear();
+					this._workspaceFilter = '';
+				}
+			})
+			.catch(onUnexpectedError);
 	}
 
-	private async _showPhoneWorkspacePicker(trigger: HTMLElement, preferredGroup: string | undefined, attachesContext: boolean | undefined, token: CancellationToken): Promise<void> {
+	private async _showPhoneWorkspacePicker(
+		trigger: HTMLElement,
+		preferredGroup: string | undefined,
+		attachesContext: boolean | undefined,
+		token: CancellationToken
+	): Promise<void> {
 		const items = this._buildItems();
 		const actions = this._getAllowedFolders() ? [] : this._getAllBrowseActions();
-		const host = this.options.searchWorkspaceTargetDirectly && preferredGroup === undefined && attachesContext !== true
-			? this._agentHostFilterService.selectedHost : undefined;
-		const surfaced = items.flatMap(({ item, disabled }) => item?.browseActionIndex !== undefined && !disabled ? [actions[item.browseActionIndex]] : [])
+		const host =
+			this.options.searchWorkspaceTargetDirectly && preferredGroup === undefined && attachesContext !== true
+				? this._agentHostFilterService.selectedHost
+				: undefined;
+		const surfaced = items
+			.flatMap(({ item, disabled }) => (item?.browseActionIndex !== undefined && !disabled ? [actions[item.browseActionIndex]] : []))
 			.filter(action => action && !action.attachesContext);
 		if (host?.sessionCreationProviderId) {
-			const repositories = surfaced.filter(action => action.providerId === host.sessionCreationProviderId && action.group === SESSION_WORKSPACE_GROUP_GITHUB);
+			const repositories = surfaced.filter(
+				action => action.providerId === host.sessionCreationProviderId && action.group === SESSION_WORKSPACE_GROUP_GITHUB
+			);
 			if (repositories.length === 1) {
 				const action = repositories[0];
-				const pickedFolders = items.flatMap(({ item, disabled }) => !disabled && item?.providerId === action.providerId && item.folderUri ? [item.folderUri] : []);
+				const pickedFolders = items.flatMap(({ item, disabled }) =>
+					!disabled && item?.providerId === action.providerId && item.folderUri ? [item.folderUri] : []
+				);
 				trigger.setAttribute('aria-expanded', 'true');
 				const resetExpanded = token.onCancellationRequested(() => trigger.setAttribute('aria-expanded', 'false'));
 				try {
-					await this._dispatchPickerItem({ browseAction: action }, {
-						getRecentFolders: () => [
-							...pickedFolders,
-							...host.providerIds.flatMap(id => this.sessionsProvidersService.getProvider(id)?.getRecentSessionTargets?.() ?? [])
-								.filter(target => target.providerId === action.providerId && !this.recentWorkspacesService.isWorkspaceDismissed(target.folderUri))
-								.map(target => target.folderUri),
-						],
-						token,
-					});
+					await this._dispatchPickerItem(
+						{ browseAction: action },
+						{
+							getRecentFolders: () => [
+								...pickedFolders,
+								...host.providerIds
+									.flatMap(id => this.sessionsProvidersService.getProvider(id)?.getRecentSessionTargets?.() ?? [])
+									.filter(
+										target =>
+											target.providerId === action.providerId && !this.recentWorkspacesService.isWorkspaceDismissed(target.folderUri)
+									)
+									.map(target => target.folderUri)
+							],
+							token
+						}
+					);
 				} finally {
 					resetExpanded.dispose();
 					if (!token.isCancellationRequested) {
@@ -197,14 +220,21 @@ export class WebWorkspacePicker extends WorkspacePicker {
 			}
 		}
 
-		const folderProviders = new Set(surfaced.filter(action => action.listFolders && host && !host.grouped && host.providerIds.includes(action.providerId)).map(action => action.providerId));
-		const scopeFolders = (entries: readonly IActionListItem<IWorkspacePickerItem>[]) => folderProviders.size === 0 ? entries : entries.filter(({ item }) => {
-			if (item?.browseActionIndex !== undefined) {
-				const action = actions[item.browseActionIndex];
-				return action?.listFolders && folderProviders.has(action.providerId);
-			}
-			return item?.folderUri && item.providerId && folderProviders.has(item.providerId);
-		});
+		const folderProviders = new Set(
+			surfaced
+				.filter(action => action.listFolders && host && !host.grouped && host.providerIds.includes(action.providerId))
+				.map(action => action.providerId)
+		);
+		const scopeFolders = (entries: readonly IActionListItem<IWorkspacePickerItem>[]) =>
+			folderProviders.size === 0
+				? entries
+				: entries.filter(({ item }) => {
+						if (item?.browseActionIndex !== undefined) {
+							const action = actions[item.browseActionIndex];
+							return action?.listFolders && folderProviders.has(action.providerId);
+						}
+						return item?.folderUri && item.providerId && folderProviders.has(item.providerId);
+					});
 		await showMobileWorkspacePickerSheet(
 			this._layoutService,
 			trigger,
@@ -219,9 +249,9 @@ export class WebWorkspacePicker extends WorkspacePicker {
 					this._workspaceFilter = query.trim().toLocaleLowerCase();
 					return scopeFolders(this._buildItems());
 				},
-				onDidChange: this._onDidChangeMobileItems.event,
+				onDidChange: this._onDidChangeMobileItems.event
 			},
-			folderProviders.size > 0,
+			folderProviders.size > 0
 		);
 	}
 
@@ -241,9 +271,12 @@ export class WebWorkspacePicker extends WorkspacePicker {
 	private _onScopedHostChanged(): void {
 		const scoped = this._agentHostFilterService.selectedHost;
 		const currentResolved = this.selectedResolved;
-		if (currentResolved && (scoped?.sessionCreationProviderId
-			? currentResolved.providerId === scoped.sessionCreationProviderId
-			: scoped?.providerIds.includes(currentResolved.providerId))) {
+		if (
+			currentResolved &&
+			(scoped?.sessionCreationProviderId
+				? currentResolved.providerId === scoped.sessionCreationProviderId
+				: scoped?.providerIds.includes(currentResolved.providerId))
+		) {
 			this._onDidChangeSelection.fire();
 			return;
 		}
@@ -273,19 +306,22 @@ export class WebWorkspacePicker extends WorkspacePicker {
 		}
 
 		// 1. Recent workspaces across every provider the entry scopes to.
-		const isConsolidatedWorkspacePicker = this._directPickerGroup === undefined
-			&& this._directPickerAttachesContext !== true;
+		const isConsolidatedWorkspacePicker = this._directPickerGroup === undefined && this._directPickerAttachesContext !== true;
 		const includeGitHub = !!scoped.sessionCreationProviderId || this._directPickerGroup === SESSION_WORKSPACE_GROUP_GITHUB || isConsolidatedWorkspacePicker;
-		const gitHubGroupAction = isConsolidatedWorkspacePicker && !scoped.sessionCreationProviderId
-			? this.options.getWorkspaceGroupAction?.(SESSION_WORKSPACE_GROUP_GITHUB)
-			: undefined;
-		const recents = this._getRecentWorkspaces().filter(w =>
-			(scoped.sessionCreationProviderId
-				? w.providerId === scoped.sessionCreationProviderId
-				: scopedProviderIds.has(w.providerId) || (includeGitHub && w.workspace.group === SESSION_WORKSPACE_GROUP_GITHUB))
-			&& this._directPickerAttachesContext !== true
-			&& (this._directPickerGroup === undefined || w.workspace.group === this._directPickerGroup)
-		).filter(w => this._matchesWorkspaceFilter(w.workspace))
+		const gitHubGroupAction =
+			isConsolidatedWorkspacePicker && !scoped.sessionCreationProviderId
+				? this.options.getWorkspaceGroupAction?.(SESSION_WORKSPACE_GROUP_GITHUB)
+				: undefined;
+		const recents = this._getRecentWorkspaces()
+			.filter(
+				w =>
+					(scoped.sessionCreationProviderId
+						? w.providerId === scoped.sessionCreationProviderId
+						: scopedProviderIds.has(w.providerId) || (includeGitHub && w.workspace.group === SESSION_WORKSPACE_GROUP_GITHUB)) &&
+					this._directPickerAttachesContext !== true &&
+					(this._directPickerGroup === undefined || w.workspace.group === this._directPickerGroup)
+			)
+			.filter(w => this._matchesWorkspaceFilter(w.workspace))
 			.slice(0, this._workspaceFilter ? undefined : MAX_NEW_PICKER_RECENT_WORKSPACES);
 		for (const { workspace, providerId } of recents) {
 			const folderUri = workspace.folders[0]?.root;
@@ -300,7 +336,7 @@ export class WebWorkspacePicker extends WorkspacePicker {
 				group: { title: '', icon: workspace.icon },
 				disabled: this._isProviderUnavailable(providerId),
 				item: { folderUri, providerId, checked: checked || undefined },
-				onRemove: () => this._removeRecentWorkspace(folderUri),
+				onRemove: () => this._removeRecentWorkspace(folderUri)
 			});
 		}
 
@@ -310,10 +346,11 @@ export class WebWorkspacePicker extends WorkspacePicker {
 		const allBrowseActions = this._getAllBrowseActions();
 		const browseActions = allBrowseActions
 			.map((action, index) => ({ action, index }))
-			.filter(({ action }) => scoped.sessionCreationProviderId
-				? action.providerId === scoped.sessionCreationProviderId
-				: (!scoped.grouped && scopedProviderIds.has(action.providerId))
-				|| (includeGitHub && action.group === SESSION_WORKSPACE_GROUP_GITHUB));
+			.filter(({ action }) =>
+				scoped.sessionCreationProviderId
+					? action.providerId === scoped.sessionCreationProviderId
+					: (!scoped.grouped && scopedProviderIds.has(action.providerId)) || (includeGitHub && action.group === SESSION_WORKSPACE_GROUP_GITHUB)
+			);
 		if (gitHubGroupAction || browseActions.length > 0) {
 			if (items.length > 0) {
 				items.push({ kind: ActionListItemKind.Separator, label: '' });
@@ -324,7 +361,7 @@ export class WebWorkspacePicker extends WorkspacePicker {
 					label: gitHubGroupAction.label,
 					description: gitHubGroupAction.description,
 					group: { title: '', icon: gitHubGroupAction.icon },
-					item: { commandId: gitHubGroupAction.commandId },
+					item: { commandId: gitHubGroupAction.commandId }
 				});
 			}
 			for (const { action, index } of browseActions) {
@@ -334,7 +371,7 @@ export class WebWorkspacePicker extends WorkspacePicker {
 					description: action.description,
 					group: { title: '', icon: action.icon },
 					disabled: this._isProviderUnavailable(action.providerId),
-					item: { browseActionIndex: index },
+					item: { browseActionIndex: index }
 				});
 			}
 		}
@@ -342,10 +379,10 @@ export class WebWorkspacePicker extends WorkspacePicker {
 		if (items.length === 0 && includeGitHub) {
 			items.push({
 				kind: ActionListItemKind.Action,
-				label: localize('scopedWorkspacePicker.githubLoading', "GitHub repositories are still loading"),
+				label: localize('scopedWorkspacePicker.githubLoading', 'GitHub repositories are still loading'),
 				group: { title: '', icon: Codicon.loading },
 				disabled: true,
-				item: {},
+				item: {}
 			});
 		}
 

@@ -33,7 +33,7 @@ export class ChatSessionAttentionService extends Disposable implements IChatSess
 		@IHostService private readonly hostService: IHostService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@IChatService private readonly chatService: IChatService,
+		@IChatService private readonly chatService: IChatService
 	) {
 		super();
 	}
@@ -73,21 +73,31 @@ export class ChatSessionAttentionService extends Disposable implements IChatSess
 		const key = session.toString();
 		this.toasts.deleteAndDispose(key);
 		const cts = new CancellationTokenSource();
-		this.toasts.set(key, toDisposable(() => cts.dispose(true)));
+		this.toasts.set(
+			key,
+			toDisposable(() => cts.dispose(true))
+		);
 		try {
-			await showChatSessionToast(this.hostService, targetWindow, isFocused, {
-				title: this.chatService.getSession(session)?.title,
-				body: notification.body,
-				action: localize('chatSessionAttention.open', "Open Session"),
-				dedupeKey: getChatNotificationDedupeKey(session, ChatNotificationKind.Attention),
-			}, async () => {
-				if (this.sessionOpener) {
-					await this.sessionOpener(session);
-				} else {
-					const opened = await this.chatWidgetService.openSession(session);
-					opened?.focusInput();
-				}
-			}, cts.token);
+			await showChatSessionToast(
+				this.hostService,
+				targetWindow,
+				isFocused,
+				{
+					title: this.chatService.getSession(session)?.title,
+					body: notification.body,
+					action: localize('chatSessionAttention.open', 'Open Session'),
+					dedupeKey: getChatNotificationDedupeKey(session, ChatNotificationKind.Attention)
+				},
+				async () => {
+					if (this.sessionOpener) {
+						await this.sessionOpener(session);
+					} else {
+						const opened = await this.chatWidgetService.openSession(session);
+						opened?.focusInput();
+					}
+				},
+				cts.token
+			);
 		} finally {
 			if (!cts.token.isCancellationRequested) {
 				this.toasts.deleteAndDispose(key);

@@ -16,7 +16,13 @@ import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { EditorService } from '../../../../services/editor/browser/editorService.js';
 import { GroupDirection, IEditorGroup, IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { createEditorPart, registerTestEditor, TestEditorPart, TestFileEditorInput, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	createEditorPart,
+	registerTestEditor,
+	TestEditorPart,
+	TestFileEditorInput,
+	workbenchInstantiationService
+} from '../../../../test/browser/workbenchTestServices.js';
 import { ITerminalInstance, ITerminalInstanceService } from '../../browser/terminal.js';
 import { TerminalEditorInput } from '../../browser/terminalEditorInput.js';
 import { TerminalEditorService } from '../../browser/terminalEditorService.js';
@@ -35,14 +41,19 @@ suite('Workbench - TerminalEditorService', () => {
 		activeEditor = undefined;
 
 		const instantiationService = workbenchInstantiationService(undefined, store);
-		instantiationService.stub(IEditorService, upcastPartial<IEditorService>({
-			onDidActiveEditorChange: onDidActiveEditorChange.event,
-			onDidVisibleEditorsChange: Event.None,
-			onDidCloseEditor: onDidCloseEditor.event,
-			get activeEditor() { return activeEditor; },
-			activeEditorPane: undefined,
-			visibleEditors: [],
-		}));
+		instantiationService.stub(
+			IEditorService,
+			upcastPartial<IEditorService>({
+				onDidActiveEditorChange: onDidActiveEditorChange.event,
+				onDidVisibleEditorsChange: Event.None,
+				onDidCloseEditor: onDidCloseEditor.event,
+				get activeEditor() {
+					return activeEditor;
+				},
+				activeEditorPane: undefined,
+				visibleEditors: []
+			})
+		);
 		instantiationService.stub(ITerminalInstanceService, {});
 
 		terminalEditorService = store.add(instantiationService.createInstance(TerminalEditorService));
@@ -62,7 +73,7 @@ suite('Workbench - TerminalEditorService', () => {
 			onIconChanged: Event.None,
 			statusList: upcastPartial<ITerminalInstance['statusList']>({ onDidChangePrimaryStatus: Event.None }),
 			capabilities: upcastPartial<ITerminalInstance['capabilities']>({ onDidChangeCapabilities: Event.None }),
-			dispose: () => { },
+			dispose: () => {}
 		});
 		terminalEditorService.resolveResource(instance);
 		const input = store.add(terminalEditorService.getInputFromResource(resource));
@@ -74,7 +85,7 @@ suite('Workbench - TerminalEditorService', () => {
 	function getState() {
 		return {
 			instances: terminalEditorService.instances.map(instance => instance.instanceId),
-			activeInstance: terminalEditorService.activeInstance?.instanceId,
+			activeInstance: terminalEditorService.activeInstance?.instanceId
 		};
 	}
 
@@ -131,11 +142,11 @@ suite('Workbench - TerminalEditorService - editor groups', () => {
 			onIconChanged: Event.None,
 			statusList: upcastPartial<ITerminalInstance['statusList']>({ onDidChangePrimaryStatus: Event.None }),
 			capabilities: upcastPartial<ITerminalInstance['capabilities']>({ onDidChangeCapabilities: Event.None }),
-			setParentContextKeyService: () => { },
-			resetFocusContextKey: () => { },
-			detachFromElement: () => { },
-			focusWhenReady: async () => { },
-			dispose: () => { },
+			setParentContextKeyService: () => {},
+			resetFocusContextKey: () => {},
+			detachFromElement: () => {},
+			focusWhenReady: async () => {},
+			dispose: () => {}
 		});
 	}
 
@@ -151,7 +162,7 @@ suite('Workbench - TerminalEditorService - editor groups', () => {
 		return {
 			instances: terminalEditorService.instances.map(instance => instance.instanceId),
 			trackedInput: terminalEditorService.getInputFromResource(instance.resource) === input,
-			groups: part.groups.filter(group => group.contains(input)).map(group => ({ id: group.id, active: group.activeEditor === input })),
+			groups: part.groups.filter(group => group.contains(input)).map(group => ({ id: group.id, active: group.activeEditor === input }))
 		};
 	}
 

@@ -30,15 +30,23 @@ import { IAction } from '../../../../base/common/actions.js';
 import { IActionViewItem } from '../../../../base/browser/ui/actionbar/actionbar.js';
 import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
 
-export const CONTEXT_BROWSER_FOCUSED = new RawContextKey<boolean>('browserFocused', true, localize('browser.editorFocused', "Whether the browser editor is focused"));
-export const CONTEXT_BROWSER_HAS_URL = new RawContextKey<boolean>('browserHasUrl', false, localize('browser.hasUrl', "Whether the browser has a URL loaded"));
-export const CONTEXT_BROWSER_HAS_ERROR = new RawContextKey<boolean>('browserHasError', false, localize('browser.hasError', "Whether the browser has a load error"));
+export const CONTEXT_BROWSER_FOCUSED = new RawContextKey<boolean>(
+	'browserFocused',
+	true,
+	localize('browser.editorFocused', 'Whether the browser editor is focused')
+);
+export const CONTEXT_BROWSER_HAS_URL = new RawContextKey<boolean>('browserHasUrl', false, localize('browser.hasUrl', 'Whether the browser has a URL loaded'));
+export const CONTEXT_BROWSER_HAS_ERROR = new RawContextKey<boolean>(
+	'browserHasError',
+	false,
+	localize('browser.hasError', 'Whether the browser has a load error')
+);
 
 /** Context key expression matching when the browser editor is the active editor. */
 export const BROWSER_EDITOR_ACTIVE = ContextKeyExpr.equals('activeEditor', BrowserEditorInput.EDITOR_ID);
 
 /** Localized "Browser" category for command palette grouping. */
-export const BrowserActionCategory = localize2('browserCategory', "Browser");
+export const BrowserActionCategory = localize2('browserCategory', 'Browser');
 
 /** Menu groups used by browser-editor actions. */
 export enum BrowserActionGroup {
@@ -55,7 +63,6 @@ export enum BrowserActionGroup {
  */
 const originalHtmlElementFocus = HTMLElement.prototype.focus;
 
-
 /**
  * Base class for browser editor services that track the model lifecycle.
  *
@@ -68,25 +75,27 @@ export abstract class BrowserEditorContribution extends Disposable {
 
 	constructor(protected readonly editor: BrowserEditor) {
 		super();
-		this._register(editor.onDidChangeModel(({ model, isNew }) => {
-			this._modelStore.clear();
-			if (model) {
-				this.onModelAttached(model, this._modelStore, isNew);
-			} else {
-				this.onModelDetached();
-			}
-		}));
+		this._register(
+			editor.onDidChangeModel(({ model, isNew }) => {
+				this._modelStore.clear();
+				if (model) {
+					this.onModelAttached(model, this._modelStore, isNew);
+				} else {
+					this.onModelDetached();
+				}
+			})
+		);
 	}
 
 	/**
 	 * Called whenever the editor model changes to update state.
 	 */
-	protected onModelAttached(_model: IBrowserViewModel, _store: DisposableStore, _isNew: boolean): void { }
+	protected onModelAttached(_model: IBrowserViewModel, _store: DisposableStore, _isNew: boolean): void {}
 
 	/**
 	 * Called when the model is cleared to reset state.
 	 */
-	onModelDetached(): void { }
+	onModelDetached(): void {}
 
 	/**
 	 * Called when an input is attached but no model exists yet. Use to render
@@ -94,14 +103,16 @@ export abstract class BrowserEditorContribution extends Disposable {
 	 * while the model resolves. Only fires when the input has no preloaded model;
 	 * after the model resolves, {@link onModelAttached} takes over.
 	 */
-	prerenderInput(_input: BrowserEditorInput): void { }
+	prerenderInput(_input: BrowserEditorInput): void {}
 
 	/**
 	 * Widgets contributed by this feature. Each widget declares its target
 	 * {@link BrowserWidgetLocation}; the editor groups widgets by location
 	 * and stacks them in {@link IBrowserEditorWidget.order} order.
 	 */
-	get widgets(): readonly IBrowserEditorWidget[] { return []; }
+	get widgets(): readonly IBrowserEditorWidget[] {
+		return [];
+	}
 
 	/**
 	 * Optional renderers for the URL displayed in the navbar. Each renderer is
@@ -110,7 +121,9 @@ export abstract class BrowserEditorContribution extends Disposable {
 	 * decorate URLs for special conditions (e.g. red strikethrough on the
 	 * `https:` prefix when a certificate error is active).
 	 */
-	get urlRenderers(): readonly IBrowserUrlRenderer[] { return []; }
+	get urlRenderers(): readonly IBrowserUrlRenderer[] {
+		return [];
+	}
 
 	/**
 	 * Optional URL bar suggestion providers (open tabs, history, favorites,
@@ -118,19 +131,25 @@ export abstract class BrowserEditorContribution extends Disposable {
 	 * when the URL picker opens or its value changes, and renders the merged
 	 * suggestions below the built-in "Go to" entry.
 	 */
-	get urlSuggestionProviders(): readonly IBrowserUrlSuggestionProvider[] { return []; }
+	get urlSuggestionProviders(): readonly IBrowserUrlSuggestionProvider[] {
+		return [];
+	}
 
 	/**
 	 * Optional action providers for buttons rendered in the URL picker chrome.
 	 * The navbar collects buttons from each provider when the picker opens
 	 * and refreshes them when a provider fires {@link IBrowserUrlPickerActionProvider.onDidChange}.
 	 */
-	get urlPickerActionProviders(): readonly IBrowserUrlPickerActionProvider[] { return []; }
+	get urlPickerActionProviders(): readonly IBrowserUrlPickerActionProvider[] {
+		return [];
+	}
 
 	/**
 	 * Creates a custom action view item, or returns `undefined` to use the default.
 	 */
-	getActionViewItem(_action: IAction, _options: IActionViewItemOptions, _instantiationService: IInstantiationService): IActionViewItem | undefined { return undefined; }
+	getActionViewItem(_action: IAction, _options: IActionViewItemOptions, _instantiationService: IInstantiationService): IActionViewItem | undefined {
+		return undefined;
+	}
 
 	/**
 	 * Fires when {@link getActionViewItem} may return a different result.
@@ -140,7 +159,7 @@ export abstract class BrowserEditorContribution extends Disposable {
 	/**
 	 * Called when the editor is laid out with a new dimension.
 	 */
-	onPaneResized(_width: number): void { }
+	onPaneResized(_width: number): void {}
 
 	/**
 	 * Called after the browser container has been laid out and its bounds
@@ -148,19 +167,21 @@ export abstract class BrowserEditorContribution extends Disposable {
 	 * changes (e.g. recompute overlay overlap), unlike {@link onPaneResized} which
 	 * only fires on pane dimension changes.
 	 */
-	afterContainerLayout(): void { }
+	afterContainerLayout(): void {}
 
 	/**
 	 * Called when the editor pane's visibility changes (e.g. tab switched).
 	 * Contributions that drive page rendering use this to pause/resume work.
 	 */
-	onPaneVisibilityChanged(_visible: boolean): void { }
+	onPaneVisibilityChanged(_visible: boolean): void {}
 
 	/**
 	 * Called when the editor wants focus; the first contribution returning `true` claims it.
 	 * Otherwise, the editor focuses the browser container.
 	 */
-	tryFocus(): boolean { return false; }
+	tryFocus(): boolean {
+		return false;
+	}
 
 	/**
 	 * Called once after the editor's browser container DOM has been created
@@ -168,7 +189,7 @@ export abstract class BrowserEditorContribution extends Disposable {
 	 * the editor's DOM to exist or needs to read sibling contributions (e.g.
 	 * the navbar pulls pre/post-URL widgets from other features here).
 	 */
-	onContainerCreated(_container: HTMLElement): void { }
+	onContainerCreated(_container: HTMLElement): void {}
 
 	/**
 	 * Optional contributions to how the browser container is sized and
@@ -180,7 +201,9 @@ export abstract class BrowserEditorContribution extends Disposable {
 	 * previous result so contributions can stack (e.g. device emulation sizes
 	 * and centers the viewport, then pixel-snap aligns it).
 	 */
-	beforeContainerLayout(): IContainerLayoutOverride | undefined { return undefined; }
+	beforeContainerLayout(): IContainerLayoutOverride | undefined {
+		return undefined;
+	}
 }
 
 /** Customization returned by {@link BrowserEditorContribution.beforeContainerLayout}. */
@@ -251,7 +274,7 @@ export const enum BrowserWidgetLocation {
 	/** Between the navbar and the browser container (e.g. find / emulation toolbars). */
 	Toolbar = 'toolbar',
 	/** Inside the browser container (placeholder screenshot, error overlay, etc.). */
-	ContentArea = 'contentArea',
+	ContentArea = 'contentArea'
 }
 
 /**
@@ -402,16 +425,19 @@ export interface IBrowserUrlPickerActionProvider {
 }
 
 export class BrowserEditor extends EditorPane {
-
 	// -- Contribution registry --------------------------------------------
 
 	private static readonly _contributions: IConstructorSignature<BrowserEditorContribution, [BrowserEditor]>[] = [];
-	static registerContribution<Services extends BrandedService[]>(ctor: { new(editor: BrowserEditor, ...services: Services): BrowserEditorContribution }): void {
+	static registerContribution<Services extends BrandedService[]>(ctor: {
+		new (editor: BrowserEditor, ...services: Services): BrowserEditorContribution;
+	}): void {
 		BrowserEditor._contributions.push(ctor as IConstructorSignature<BrowserEditorContribution, [BrowserEditor]>);
 	}
 
 	private readonly _contributionInstances = new Map<IConstructorSignature<BrowserEditorContribution, [BrowserEditor]>, BrowserEditorContribution>();
-	getContribution<T extends BrowserEditorContribution, Services extends BrandedService[]>(ctor: { new(editor: BrowserEditor, ...services: Services): T }): T | undefined {
+	getContribution<T extends BrowserEditorContribution, Services extends BrandedService[]>(ctor: {
+		new (editor: BrowserEditor, ...services: Services): T;
+	}): T | undefined {
 		return this._contributionInstances.get(ctor as IConstructorSignature<BrowserEditorContribution, [BrowserEditor]>) as T | undefined;
 	}
 
@@ -423,18 +449,24 @@ export class BrowserEditor extends EditorPane {
 	// -- Model lifecycle ------------------------------------------------
 
 	private _model: IBrowserViewModel | undefined;
-	get model(): IBrowserViewModel | undefined { return this._model; }
-	private readonly _onDidChangeModel = this._register(new Emitter<{
-		model: IBrowserViewModel | undefined;
-		isNew: boolean;
-	}>());
+	get model(): IBrowserViewModel | undefined {
+		return this._model;
+	}
+	private readonly _onDidChangeModel = this._register(
+		new Emitter<{
+			model: IBrowserViewModel | undefined;
+			isNew: boolean;
+		}>()
+	);
 	readonly onDidChangeModel = this._onDidChangeModel.event;
 
 	// -- State ----------------------------------------------------------
 
 	private _browserContainerWrapper!: HTMLElement;
 	private _browserContainer!: HTMLElement;
-	get browserContainer(): HTMLElement { return this._browserContainer; }
+	get browserContainer(): HTMLElement {
+		return this._browserContainer;
+	}
 
 	private _hasUrlContext!: IContextKey<boolean>;
 	private _hasErrorContext!: IContextKey<boolean>;
@@ -442,7 +474,9 @@ export class BrowserEditor extends EditorPane {
 	private readonly _inputDisposables = this._register(new DisposableStore());
 	private _currentPadding: { top: number; right: number; bottom: number; left: number } = { top: 0, right: 0, bottom: 0, left: 0 };
 
-	override get input(): BrowserEditorInput | undefined { return super.input as BrowserEditorInput | undefined; }
+	override get input(): BrowserEditorInput | undefined {
+		return super.input as BrowserEditorInput | undefined;
+	}
 
 	constructor(
 		group: IEditorGroup,
@@ -451,7 +485,7 @@ export class BrowserEditor extends EditorPane {
 		@IStorageService storageService: IStorageService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@ILayoutService private readonly layoutService: ILayoutService,
+		@ILayoutService private readonly layoutService: ILayoutService
 	) {
 		super(BrowserEditorInput.EDITOR_ID, group, telemetryService, themeService, storageService);
 	}
@@ -467,9 +501,9 @@ export class BrowserEditor extends EditorPane {
 		CONTEXT_BROWSER_FOCUSED.bindTo(contextKeyService);
 
 		// Create a scoped instantiation service so contributions get the scoped context key service
-		const scopedInstantiationService = this._register(this.instantiationService.createChild(
-			new ServiceCollection([IContextKeyService, contextKeyService])
-		));
+		const scopedInstantiationService = this._register(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
 
 		// Instantiate all registered contributions
 		for (const ctor of BrowserEditor._contributions) {
@@ -497,8 +531,7 @@ export class BrowserEditor extends EditorPane {
 		for (const bucket of widgetsByLocation.values()) {
 			bucket.sort((a, b) => a.order - b.order);
 		}
-		const widgetsAt = (location: BrowserWidgetLocation): readonly IBrowserEditorWidget[] =>
-			widgetsByLocation.get(location) ?? [];
+		const widgetsAt = (location: BrowserWidgetLocation): readonly IBrowserEditorWidget[] => widgetsByLocation.get(location) ?? [];
 
 		// Toolbar widgets — stacked at the top of the editor. The navbar is the
 		// first toolbar widget (order 0); find/emulation/etc follow in order.
@@ -543,7 +576,12 @@ export class BrowserEditor extends EditorPane {
 		this.ensureBrowserFocus();
 	}
 
-	override async setInput(input: BrowserEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: BrowserEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		if (token.isCancellationRequested) {
 			return;
@@ -579,47 +617,59 @@ export class BrowserEditor extends EditorPane {
 
 		// When closing a tab, the model gets disposed before the editor input is cleared.
 		// So we make sure we don't keep a reference to the disposed model.
-		this._inputDisposables.add(this._model.onWillDispose(() => {
-			if (this._model === model) {
-				this._model = undefined;
-				this._onDidChangeModel.fire({ model: undefined, isNew: false });
-			}
-		}));
+		this._inputDisposables.add(
+			this._model.onWillDispose(() => {
+				if (this._model === model) {
+					this._model = undefined;
+					this._onDidChangeModel.fire({ model: undefined, isNew: false });
+				}
+			})
+		);
 
-		this._inputDisposables.add(this._model.onWillNavigate(() => {
-			this.group.pinEditor(this.input); // pin editor on navigation
-			this.ensureBrowserFocus();
-		}));
-
-		this._inputDisposables.add(this._model.onDidNavigate(() => {
-			this.group.pinEditor(this.input); // pin editor on navigation
-			this._hasUrlContext.set(!!model.url);
-		}));
-
-		this._inputDisposables.add(this._model.onDidChangeLoadingState(() => {
-			this._hasErrorContext.set(!!model.error);
-		}));
-
-		this._inputDisposables.add(model.onDidChangeFocus(({ focused }) => {
-			// When the view gets focused, make sure the editor reports that it has focus,
-			// but focus is removed from the workbench.
-			if (focused) {
-				this._onDidFocus?.fire();
+		this._inputDisposables.add(
+			this._model.onWillNavigate(() => {
+				this.group.pinEditor(this.input); // pin editor on navigation
 				this.ensureBrowserFocus();
-			}
-		}));
+			})
+		);
+
+		this._inputDisposables.add(
+			this._model.onDidNavigate(() => {
+				this.group.pinEditor(this.input); // pin editor on navigation
+				this._hasUrlContext.set(!!model.url);
+			})
+		);
+
+		this._inputDisposables.add(
+			this._model.onDidChangeLoadingState(() => {
+				this._hasErrorContext.set(!!model.error);
+			})
+		);
+
+		this._inputDisposables.add(
+			model.onDidChangeFocus(({ focused }) => {
+				// When the view gets focused, make sure the editor reports that it has focus,
+				// but focus is removed from the workbench.
+				if (focused) {
+					this._onDidFocus?.fire();
+					this.ensureBrowserFocus();
+				}
+			})
+		);
 
 		// Listen for workbench zoom level changes and update browser view placeholder screenshot's zoom factor
-		this._inputDisposables.add(onDidChangeZoomLevel(targetWindowId => {
-			if (targetWindowId === this.window.vscodeWindowId) {
-				// Update CSS variable for size calculations
-				this._browserContainerWrapper.style.setProperty('--zoom-factor', String(getZoomFactor(this.window)));
-				// Re-push container bounds and emulation: zoom-factor affects
-				// both the screen-px conversion in main and the Chromium
-				// emulation scale (so the emulated viewport fills the WCV).
-				this.layoutBrowserContainer();
-			}
-		}));
+		this._inputDisposables.add(
+			onDidChangeZoomLevel(targetWindowId => {
+				if (targetWindowId === this.window.vscodeWindowId) {
+					// Update CSS variable for size calculations
+					this._browserContainerWrapper.style.setProperty('--zoom-factor', String(getZoomFactor(this.window)));
+					// Re-push container bounds and emulation: zoom-factor affects
+					// both the screen-px conversion in main and the Chromium
+					// emulation scale (so the emulated viewport fills the WCV).
+					this.layoutBrowserContainer();
+				}
+			})
+		);
 
 		this.layout();
 	}
@@ -709,7 +759,7 @@ export class BrowserEditor extends EditorPane {
 			width: paneWidth,
 			height: paneHeight,
 			originX: wrapperRect.left + padding.left,
-			originY: wrapperRect.top + padding.top,
+			originY: wrapperRect.top + padding.top
 		};
 		const sorted = overrides.slice().sort((a, b) => (a.priority ?? 0) - (b.priority ?? 0));
 		let layout: IContainerLayout = { width: paneWidth, height: paneHeight, top: 0, left: 0 };
@@ -737,7 +787,7 @@ export class BrowserEditor extends EditorPane {
 			height: layout.height,
 			zoomFactor: getZoomFactor(this.window),
 			cornerRadius,
-			emulation: layout.emulation,
+			emulation: layout.emulation
 		});
 
 		for (const c of this._contributionInstances.values()) {
@@ -754,7 +804,7 @@ export class BrowserEditor extends EditorPane {
 		const p = this._currentPadding;
 		return {
 			width: Math.max(0, r.width - p.left - p.right),
-			height: Math.max(0, r.height - p.top - p.bottom),
+			height: Math.max(0, r.height - p.top - p.bottom)
 		};
 	}
 

@@ -9,7 +9,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { LanguageSelector, score, selectLanguageIds } from '../../../common/languageSelector.js';
 
 suite('LanguageSelector', function () {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const model = {
@@ -33,7 +32,6 @@ suite('LanguageSelector', function () {
 	});
 
 	test('score, default schemes', function () {
-
 		const uri = URI.parse('git:foo/file.txt');
 		const language = 'farboo';
 
@@ -109,7 +107,10 @@ suite('LanguageSelector', function () {
 		assert.strictEqual(score('javascript', obj.uri, obj.langId, true, undefined, undefined), 10);
 		assert.strictEqual(score('javascript', obj.uri, obj.langId, true, obj.notebookUri, obj.notebookType), 10);
 		assert.strictEqual(score({ notebookType: 'fooBook' }, obj.uri, obj.langId, true, obj.notebookUri, obj.notebookType), 10);
-		assert.strictEqual(score({ notebookType: 'fooBook', language: 'javascript', scheme: 'file' }, obj.uri, obj.langId, true, obj.notebookUri, obj.notebookType), 10);
+		assert.strictEqual(
+			score({ notebookType: 'fooBook', language: 'javascript', scheme: 'file' }, obj.uri, obj.langId, true, obj.notebookUri, obj.notebookType),
+			10
+		);
 		assert.strictEqual(score({ notebookType: 'fooBook', language: '*' }, obj.uri, obj.langId, true, obj.notebookUri, obj.notebookType), 10);
 		assert.strictEqual(score({ notebookType: '*', language: '*' }, obj.uri, obj.langId, true, obj.notebookUri, obj.notebookType), 5);
 		assert.strictEqual(score({ notebookType: '*', language: 'javascript' }, obj.uri, obj.langId, true, obj.notebookUri, obj.notebookType), 10);
@@ -158,19 +159,33 @@ suite('LanguageSelector', function () {
 	test('NotebookType without notebook', function () {
 		const obj = {
 			uri: URI.parse('file:///my/file.bat'),
-			langId: 'bat',
+			langId: 'bat'
 		};
 
-		let value = score({
-			language: 'bat',
-			notebookType: 'xxx'
-		}, obj.uri, obj.langId, true, undefined, undefined);
+		let value = score(
+			{
+				language: 'bat',
+				notebookType: 'xxx'
+			},
+			obj.uri,
+			obj.langId,
+			true,
+			undefined,
+			undefined
+		);
 		assert.strictEqual(value, 0);
 
-		value = score({
-			language: 'bat',
-			notebookType: '*'
-		}, obj.uri, obj.langId, true, undefined, undefined);
+		value = score(
+			{
+				language: 'bat',
+				notebookType: '*'
+			},
+			obj.uri,
+			obj.langId,
+			true,
+			undefined,
+			undefined
+		);
 		assert.strictEqual(value, 0);
 	});
 

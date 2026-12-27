@@ -23,7 +23,6 @@ import { IUserDataProfileService } from '../../common/userDataProfile.js';
 const ROOT = URI.file('tests').with({ scheme: 'vscode-tests' });
 
 suite('SnippetsResource', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let instantiationService: TestInstantiationService;
 	let fileService: IFileService;
@@ -77,7 +76,7 @@ suite('SnippetsResource', () => {
 						'..\\..\\..\\..\\..\\nested\\outside.json': 'ignored',
 						'..\\\\..\\\\..\\\\..\\\\outside.json': 'ignored',
 						'..\\..\\..\\..\\tmp\\PROBE_snippets': 'ignored',
-						['..\\'.repeat(12) + 'outside.json']: 'ignored',
+						['..\\'.repeat(12) + 'outside.json']: 'ignored'
 					}
 				});
 

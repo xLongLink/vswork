@@ -3,7 +3,23 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CodeAction, CodeActionKind, CodeActionProvider, Diagnostic, DiagnosticCollection, DiagnosticSeverity, Disposable, Range, Selection, TextDocument, Uri, WorkspaceEdit, l10n, languages, workspace } from 'vscode';
+import {
+	CodeAction,
+	CodeActionKind,
+	CodeActionProvider,
+	Diagnostic,
+	DiagnosticCollection,
+	DiagnosticSeverity,
+	Disposable,
+	Range,
+	Selection,
+	TextDocument,
+	Uri,
+	WorkspaceEdit,
+	l10n,
+	languages,
+	workspace
+} from 'vscode';
 import { mapEvent, filterEvent, dispose } from './util';
 import { Model } from './model';
 
@@ -13,7 +29,6 @@ export enum DiagnosticCodes {
 }
 
 export class GitCommitInputBoxDiagnosticsManager {
-
 	private readonly diagnostics: DiagnosticCollection;
 	private readonly severity = DiagnosticSeverity.Warning;
 	private readonly disposables: Disposable[] = [];
@@ -21,11 +36,19 @@ export class GitCommitInputBoxDiagnosticsManager {
 	constructor(private readonly model: Model) {
 		this.diagnostics = languages.createDiagnosticCollection();
 
-		this.migrateInputValidationSettings()
-			.then(() => {
-				mapEvent(filterEvent(workspace.onDidChangeTextDocument, e => e.document.uri.scheme === 'vscode-scm'), e => e.document)(this.onDidChangeTextDocument, this, this.disposables);
-				filterEvent(workspace.onDidChangeConfiguration, e => e.affectsConfiguration('git.inputValidation') || e.affectsConfiguration('git.inputValidationLength') || e.affectsConfiguration('git.inputValidationSubjectLength'))(this.onDidChangeConfiguration, this, this.disposables);
-			});
+		this.migrateInputValidationSettings().then(() => {
+			mapEvent(
+				filterEvent(workspace.onDidChangeTextDocument, e => e.document.uri.scheme === 'vscode-scm'),
+				e => e.document
+			)(this.onDidChangeTextDocument, this, this.disposables);
+			filterEvent(
+				workspace.onDidChangeConfiguration,
+				e =>
+					e.affectsConfiguration('git.inputValidation') ||
+					e.affectsConfiguration('git.inputValidationLength') ||
+					e.affectsConfiguration('git.inputValidationSubjectLength')
+			)(this.onDidChangeConfiguration, this, this.disposables);
+		});
 	}
 
 	public getDiagnostics(uri: Uri): ReadonlyArray<Diagnostic> {
@@ -50,7 +73,7 @@ export class GitCommitInputBoxDiagnosticsManager {
 			if (typeof inputValidation.globalValue === 'string') {
 				await config.update('inputValidation', inputValidation.workspaceValue !== 'off', true);
 			}
-		} catch { }
+		} catch {}
 	}
 
 	private onDidChangeConfiguration(): void {
@@ -82,13 +105,14 @@ export class GitCommitInputBoxDiagnosticsManager {
 
 		for (let index = 0; index < document.lineCount; index++) {
 			const line = document.lineAt(index);
-			const threshold = index === 0 ? inputValidationSubjectLength ?? inputValidationLength : inputValidationLength;
+			const threshold = index === 0 ? (inputValidationSubjectLength ?? inputValidationLength) : inputValidationLength;
 
 			if (line.text.length > threshold) {
 				const charactersOver = line.text.length - threshold;
-				const lineLengthMessage = charactersOver === 1
-					? l10n.t('{0} character over {1} in current line', charactersOver, threshold)
-					: l10n.t('{0} characters over {1} in current line', charactersOver, threshold);
+				const lineLengthMessage =
+					charactersOver === 1
+						? l10n.t('{0} character over {1} in current line', charactersOver, threshold)
+						: l10n.t('{0} characters over {1} in current line', charactersOver, threshold);
 				const diagnostic = new Diagnostic(line.range, lineLengthMessage, this.severity);
 				diagnostic.code = DiagnosticCodes.line_length;
 
@@ -105,7 +129,6 @@ export class GitCommitInputBoxDiagnosticsManager {
 }
 
 export class GitCommitInputBoxCodeActionsProvider implements CodeActionProvider {
-
 	private readonly disposables: Disposable[] = [];
 
 	constructor(private readonly diagnosticsManager: GitCommitInputBoxDiagnosticsManager) {
@@ -191,7 +214,7 @@ export class GitCommitInputBoxCodeActionsProvider implements CodeActionProvider 
 		const config = workspace.getConfiguration('git');
 		const inputValidationLength = config.get<number>('inputValidationLength', 50);
 		const inputValidationSubjectLength = config.get<number | undefined>('inputValidationSubjectLength', undefined);
-		const lineLengthThreshold = line === 0 ? inputValidationSubjectLength ?? inputValidationLength : inputValidationLength;
+		const lineLengthThreshold = line === 0 ? (inputValidationSubjectLength ?? inputValidationLength) : inputValidationLength;
 
 		const lineSegments: string[] = [];
 		const lineText = document.lineAt(line).text.trim();

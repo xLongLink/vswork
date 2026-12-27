@@ -19,7 +19,6 @@ import { IExtensionService } from '../../extensions/common/extensions.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
 
 export class ConfigurationResolverService extends BaseConfigurationResolverService {
-
 	constructor(
 		@IEditorService editorService: IEditorService,
 		@INativeWorkbenchEnvironmentService environmentService: INativeWorkbenchEnvironmentService,
@@ -31,17 +30,28 @@ export class ConfigurationResolverService extends BaseConfigurationResolverServi
 		@IShellEnvironmentService shellEnvironmentService: IShellEnvironmentService,
 		@IPathService pathService: IPathService,
 		@IExtensionService extensionService: IExtensionService,
-		@IStorageService storageService: IStorageService,
+		@IStorageService storageService: IStorageService
 	) {
-		super({
-			getAppRoot: (): string | undefined => {
-				return environmentService.appRoot;
+		super(
+			{
+				getAppRoot: (): string | undefined => {
+					return environmentService.appRoot;
+				},
+				getExecPath: (): string | undefined => {
+					return environmentService.execPath;
+				}
 			},
-			getExecPath: (): string | undefined => {
-				return environmentService.execPath;
-			},
-		}, shellEnvironmentService.getShellEnv(), editorService, configurationService, commandService,
-			workspaceContextService, quickInputService, labelService, pathService, extensionService, storageService);
+			shellEnvironmentService.getShellEnv(),
+			editorService,
+			configurationService,
+			commandService,
+			workspaceContextService,
+			quickInputService,
+			labelService,
+			pathService,
+			extensionService,
+			storageService
+		);
 	}
 }
 

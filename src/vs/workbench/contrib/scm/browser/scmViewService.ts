@@ -5,7 +5,17 @@
 
 import { DisposableStore, IDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
-import { ISCMViewService, ISCMRepository, ISCMService, ISCMViewVisibleRepositoryChangeEvent, ISCMMenus, ISCMProvider, ISCMRepositorySortKey, ISCMRepositorySelectionMode, ISCMRepositoryNotice } from '../common/scm.js';
+import {
+	ISCMViewService,
+	ISCMRepository,
+	ISCMService,
+	ISCMViewVisibleRepositoryChangeEvent,
+	ISCMMenus,
+	ISCMProvider,
+	ISCMRepositorySortKey,
+	ISCMRepositorySelectionMode,
+	ISCMRepositoryNotice
+} from '../common/scm.js';
 import { Iterable } from '../../../../base/common/iterator.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { SCMMenus } from './menus.js';
@@ -19,7 +29,18 @@ import { binarySearch } from '../../../../base/common/arrays.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IContextKey, IContextKeyService, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
-import { autorun, derived, derivedObservableWithCache, derivedOpts, IObservable, ISettableObservable, latestChangedValue, observableFromEventOpts, observableValue, runOnChange } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	derivedObservableWithCache,
+	derivedOpts,
+	IObservable,
+	ISettableObservable,
+	latestChangedValue,
+	observableFromEventOpts,
+	observableValue,
+	runOnChange
+} from '../../../../base/common/observable.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { EditorResourceAccessor } from '../../../common/editor.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
@@ -62,7 +83,7 @@ function getRepositoryName(workspaceContextService: IWorkspaceContextService, re
 
 export const RepositoryContextKeys = {
 	RepositorySortKey: new RawContextKey<ISCMRepositorySortKey>('scmRepositorySortKey', ISCMRepositorySortKey.DiscoveryTime),
-	RepositorySelectionMode: new RawContextKey<ISCMRepositorySelectionMode>('scmRepositorySelectionMode', ISCMRepositorySelectionMode.Single),
+	RepositorySelectionMode: new RawContextKey<ISCMRepositorySelectionMode>('scmRepositorySelectionMode', ISCMRepositorySelectionMode.Single)
 };
 
 export type RepositoryQuickPickItem = IQuickPickItem & { repository: 'auto' | ISCMRepository };
@@ -77,35 +98,34 @@ export class RepositoryPicker {
 		@ISCMViewService private readonly _scmViewService: ISCMViewService
 	) {
 		this._autoQuickPickItem = {
-			label: localize('auto', "Auto"),
+			label: localize('auto', 'Auto'),
 			description: this._autoQuickItemDescription,
 			repository: 'auto'
 		} satisfies RepositoryQuickPickItem;
 	}
 
 	async pickRepository(): Promise<RepositoryQuickPickItem | undefined> {
-		const picks: (RepositoryQuickPickItem | IQuickPickSeparator)[] = [
-			this._autoQuickPickItem,
-			{ type: 'separator' }
-		];
+		const picks: (RepositoryQuickPickItem | IQuickPickSeparator)[] = [this._autoQuickPickItem, { type: 'separator' }];
 
 		const activeRepository = this._scmViewService.activeRepository.get();
 		const repository = activeRepository?.repository;
 		const pinned = activeRepository?.pinned === true;
 
-		picks.push(...this._scmViewService.repositories.map(r => {
-			const icon = getSCMRepositoryIcon(activeRepository, r);
+		picks.push(
+			...this._scmViewService.repositories.map(r => {
+				const icon = getSCMRepositoryIcon(activeRepository, r);
 
-			return {
-				label: r.provider.name,
-				description: r.provider.rootUri?.fsPath,
-				iconClass: ThemeIcon.asClassName(icon),
-				repository: r
-			};
-		}));
+				return {
+					label: r.provider.name,
+					description: r.provider.rootUri?.fsPath,
+					iconClass: ThemeIcon.asClassName(icon),
+					repository: r
+				};
+			})
+		);
 
 		const activeItem = pinned
-			? picks.find(p => p.type !== 'separator' && p.repository === repository) as RepositoryQuickPickItem | undefined
+			? (picks.find(p => p.type !== 'separator' && p.repository === repository) as RepositoryQuickPickItem | undefined)
 			: this._autoQuickPickItem;
 
 		return this._quickInputService.pick(picks, { placeHolder: this._placeHolder, activeItem });
@@ -126,7 +146,6 @@ export interface ISCMViewServiceState {
 }
 
 export class SCMViewService implements ISCMViewService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly menus: ISCMMenus;
@@ -160,9 +179,7 @@ export class SCMViewService implements ISCMViewService {
 				.map(r => r.repository);
 		}
 
-		return this._repositories
-			.filter(r => r.selectionIndex !== -1)
-			.map(r => r.repository);
+		return this._repositories.filter(r => r.selectionIndex !== -1).map(r => r.repository);
 	}
 
 	set visibleRepositories(visibleRepositories: ISCMRepository[]) {
@@ -225,7 +242,13 @@ export class SCMViewService implements ISCMViewService {
 				}
 
 				return { added, removed };
-			}, 0, undefined, undefined, undefined, this.disposables)
+			},
+			0,
+			undefined,
+			undefined,
+			undefined,
+			this.disposables
+		)
 	);
 
 	get focusedRepository(): ISCMRepository | undefined {
@@ -240,9 +263,9 @@ export class SCMViewService implements ISCMViewService {
 	private readonly _activeEditorRepositoryObs: IObservable<ISCMRepository | undefined>;
 
 	/**
-	* The focused repository takes precedence over the active editor repository when the observable
-	* values are updated in the same transaction (or during the initial read of the observable value).
-	*/
+	 * The focused repository takes precedence over the active editor repository when the observable
+	 * values are updated in the same transaction (or during the initial read of the observable value).
+	 */
 	private readonly _activeRepositoryObs: IObservable<ISCMRepository | undefined>;
 	private readonly _activeRepositoryPinnedObs: ISettableObservable<ISCMRepository | undefined>;
 	private readonly _focusedRepositoryObs: IObservable<ISCMRepository | undefined>;
@@ -267,7 +290,11 @@ export class SCMViewService implements ISCMViewService {
 		const explorerEnabledConfig = observableConfigValue<boolean>('scm.repositories.explorer', false, this.configurationService);
 		this.graphShowIncomingChangesConfig = observableConfigValue<boolean>('scm.graph.showIncomingChanges', true, this.configurationService);
 		this.graphShowOutgoingChangesConfig = observableConfigValue<boolean>('scm.graph.showOutgoingChanges', true, this.configurationService);
-		this.selectionModeConfig = observableConfigValue<ISCMRepositorySelectionMode>('scm.repositories.selectionMode', ISCMRepositorySelectionMode.Multiple, this.configurationService);
+		this.selectionModeConfig = observableConfigValue<ISCMRepositorySelectionMode>(
+			'scm.repositories.selectionMode',
+			ISCMRepositorySelectionMode.Multiple,
+			this.configurationService
+		);
 		this.explorerEnabledConfig = derived(reader => {
 			return explorerEnabledConfig.read(reader) === true && this.selectionModeConfig.read(reader) === ISCMRepositorySelectionMode.Single;
 		});
@@ -276,9 +303,13 @@ export class SCMViewService implements ISCMViewService {
 		const structuralDiffEnabled = observableConfigValue<boolean>('scm.structuralDiff.enabled', false, this.configurationService);
 		this.showStructuralDiff = derived(this, reader => structuralDiffEnabled.read(reader) === true && this.showStructuralDiffChoice.read(reader));
 		// Another window of the workspace can change the choice.
-		this.storageService.onDidChangeValue(StorageScope.WORKSPACE, 'scm.showStructuralDiff', this.disposables)(() => {
-			this.showStructuralDiffChoice.set(this.getShowStructuralDiffChoice(), undefined);
-		}, this, this.disposables);
+		this.storageService.onDidChangeValue(StorageScope.WORKSPACE, 'scm.showStructuralDiff', this.disposables)(
+			() => {
+				this.showStructuralDiffChoice.set(this.getShowStructuralDiffChoice(), undefined);
+			},
+			this,
+			this.disposables
+		);
 
 		try {
 			this.previousState = JSON.parse(storageService.get('scm:view:visibleRepositories', StorageScope.WORKSPACE, ''));
@@ -299,7 +330,10 @@ export class SCMViewService implements ISCMViewService {
 			{
 				owner: this,
 				equalsFn: () => false
-			}, this.onDidFocusRepository, () => this.focusedRepository);
+			},
+			this.onDidFocusRepository,
+			() => this.focusedRepository
+		);
 
 		// Editors can be restored before their repository is opened (ex: window reload), so we
 		// also have to re-evaluate the active editor when the repository containing it is added
@@ -308,61 +342,71 @@ export class SCMViewService implements ISCMViewService {
 			return !!activeResource && this.scmService.getRepository(activeResource) === repository;
 		});
 
-		this._activeEditorObs = observableFromEventOpts({
-			owner: this,
-			equalsFn: () => false
-		}, Event.any(this.editorService.onDidActiveEditorChange, onDidAddActiveEditorRepository), () => this.editorService.activeEditor);
+		this._activeEditorObs = observableFromEventOpts(
+			{
+				owner: this,
+				equalsFn: () => false
+			},
+			Event.any(this.editorService.onDidActiveEditorChange, onDidAddActiveEditorRepository),
+			() => this.editorService.activeEditor
+		);
 
-		this._activeEditorRepositoryObs = derivedObservableWithCache<ISCMRepository | undefined>(this,
-			(reader, lastValue) => {
-				const activeEditor = this._activeEditorObs.read(reader);
-				const activeResource = EditorResourceAccessor.getOriginalUri(activeEditor);
-				if (!activeResource) {
-					return lastValue;
-				}
+		this._activeEditorRepositoryObs = derivedObservableWithCache<ISCMRepository | undefined>(this, (reader, lastValue) => {
+			const activeEditor = this._activeEditorObs.read(reader);
+			const activeResource = EditorResourceAccessor.getOriginalUri(activeEditor);
+			if (!activeResource) {
+				return lastValue;
+			}
 
-				const repository = this.scmService.getRepository(activeResource);
-				if (!repository) {
-					return lastValue;
-				}
+			const repository = this.scmService.getRepository(activeResource);
+			if (!repository) {
+				return lastValue;
+			}
 
-				return Object.create(repository);
-			});
+			return Object.create(repository);
+		});
 
 		this._activeRepositoryPinnedObs = observableValue<ISCMRepository | undefined>(this, undefined);
 		this._activeRepositoryObs = latestChangedValue(this, [this._activeEditorRepositoryObs, this._focusedRepositoryObs]);
 
-		this.activeRepository = derivedOpts<{ repository: ISCMRepository; pinned: boolean } | undefined>({
-			owner: this,
-			equalsFn: (r1, r2) => r1?.repository.id === r2?.repository.id && r1?.pinned === r2?.pinned
-		}, reader => {
-			const activeRepository = this._activeRepositoryObs.read(reader);
-			const activeRepositoryPinned = this._activeRepositoryPinnedObs.read(reader);
+		this.activeRepository = derivedOpts<{ repository: ISCMRepository; pinned: boolean } | undefined>(
+			{
+				owner: this,
+				equalsFn: (r1, r2) => r1?.repository.id === r2?.repository.id && r1?.pinned === r2?.pinned
+			},
+			reader => {
+				const activeRepository = this._activeRepositoryObs.read(reader);
+				const activeRepositoryPinned = this._activeRepositoryPinnedObs.read(reader);
 
-			const repository = activeRepositoryPinned ?? activeRepository;
-			const pinned = !!activeRepositoryPinned;
+				const repository = activeRepositoryPinned ?? activeRepository;
+				const pinned = !!activeRepositoryPinned;
 
-			return repository ? { repository, pinned } : undefined;
-		});
-
-		this.disposables.add(runOnChange(this.selectionModeConfig, selectionMode => {
-			if (selectionMode === ISCMRepositorySelectionMode.Single && this.visibleRepositories.length > 1) {
-				const repository = this.visibleRepositories[0];
-				this.visibleRepositories = [repository];
-			} else if (selectionMode === ISCMRepositorySelectionMode.Multiple && this.repositories.length > 1) {
-				this.visibleRepositories = this.repositories;
+				return repository ? { repository, pinned } : undefined;
 			}
-		}));
+		);
+
+		this.disposables.add(
+			runOnChange(this.selectionModeConfig, selectionMode => {
+				if (selectionMode === ISCMRepositorySelectionMode.Single && this.visibleRepositories.length > 1) {
+					const repository = this.visibleRepositories[0];
+					this.visibleRepositories = [repository];
+				} else if (selectionMode === ISCMRepositorySelectionMode.Multiple && this.repositories.length > 1) {
+					this.visibleRepositories = this.repositories;
+				}
+			})
+		);
 
 		this._repositoriesSortKey = this.previousState?.sortKey ?? this.getViewSortOrder();
 		this._sortKeyContextKey = RepositoryContextKeys.RepositorySortKey.bindTo(contextKeyService);
 		this._sortKeyContextKey.set(this._repositoriesSortKey);
 
 		this._selectionModelContextKey = RepositoryContextKeys.RepositorySelectionMode.bindTo(contextKeyService);
-		this.disposables.add(autorun(reader => {
-			const selectionMode = this.selectionModeConfig.read(reader);
-			this._selectionModelContextKey.set(selectionMode);
-		}));
+		this.disposables.add(
+			autorun(reader => {
+				const selectionMode = this.selectionModeConfig.read(reader);
+				this._selectionModelContextKey.set(selectionMode);
+			})
+		);
 
 		scmService.onDidAddRepository(this.onDidAddRepository, this, this.disposables);
 		scmService.onDidRemoveRepository(this.onDidRemoveRepository, this, this.disposables);
@@ -376,10 +420,14 @@ export class SCMViewService implements ISCMViewService {
 		// Maintain repository selection when the extension host restarts.
 		// Extension host is restarted after installing an extension update
 		// or during a profile switch.
-		extensionService.onWillStop(() => {
-			this.onWillSaveState();
-			this.didFinishLoadingRepositories.set(false, undefined);
-		}, this, this.disposables);
+		extensionService.onWillStop(
+			() => {
+				this.onWillSaveState();
+				this.didFinishLoadingRepositories.set(false, undefined);
+			},
+			this,
+			this.disposables
+		);
 	}
 
 	private onDidAddRepository(repository: ISCMRepository): void {
@@ -388,7 +436,10 @@ export class SCMViewService implements ISCMViewService {
 		}
 
 		const repositoryView = {
-			repository, discoveryTime: Date.now(), focused: false, selectionIndex: -1
+			repository,
+			discoveryTime: Date.now(),
+			focused: false,
+			selectionIndex: -1
 		} satisfies ISCMRepositoryView;
 
 		let removed: Iterable<ISCMRepository> = Iterable.empty();
@@ -556,10 +607,7 @@ export class SCMViewService implements ISCMViewService {
 			const index = this.visibleRepositories.indexOf(repository);
 
 			if (index > -1) {
-				this.visibleRepositories = [
-					...this.visibleRepositories.slice(0, index),
-					...this.visibleRepositories.slice(index + 1)
-				];
+				this.visibleRepositories = [...this.visibleRepositories.slice(0, index), ...this.visibleRepositories.slice(index + 1)];
 			}
 		}
 	}
@@ -581,7 +629,7 @@ export class SCMViewService implements ISCMViewService {
 			return;
 		}
 
-		this._repositories.forEach(r => r.focused = r.repository === repository);
+		this._repositories.forEach(r => (r.focused = r.repository === repository));
 
 		if (this._repositories.find(r => r.focused)) {
 			this._onDidFocusRepository.fire(repository);
@@ -626,8 +674,7 @@ export class SCMViewService implements ISCMViewService {
 	}
 
 	private getMaxSelectionIndex(): number {
-		return this._repositories.length === 0 ? -1 :
-			Math.max(...this._repositories.map(r => r.selectionIndex));
+		return this._repositories.length === 0 ? -1 : Math.max(...this._repositories.map(r => r.selectionIndex));
 	}
 
 	private getViewSortOrder(): ISCMRepositorySortKey {
@@ -666,11 +713,19 @@ export class SCMViewService implements ISCMViewService {
 		const previousState = this.previousState;
 		const undiscovered = previousState?.all.filter(key => !all.includes(key)) ?? [];
 
-		this.previousState = previousState && undiscovered.length > 0 ? {
-			...state,
-			all: [...all, ...undiscovered],
-			visible: [...visible, ...undiscovered.flatMap((key, index) => previousState.visible.includes(previousState.all.indexOf(key)) ? [all.length + index] : [])]
-		} : state;
+		this.previousState =
+			previousState && undiscovered.length > 0
+				? {
+						...state,
+						all: [...all, ...undiscovered],
+						visible: [
+							...visible,
+							...undiscovered.flatMap((key, index) =>
+								previousState.visible.includes(previousState.all.indexOf(key)) ? [all.length + index] : []
+							)
+						]
+					}
+				: state;
 	}
 
 	@debounce(5000)

@@ -13,7 +13,6 @@ import { ThrottledWorker } from '../../../../../base/common/async.js';
 import { MutableDisposable } from '../../../../../base/common/lifecycle.js';
 
 export interface INodeJSWatcherInstance {
-
 	/**
 	 * The watcher instance.
 	 */
@@ -26,11 +25,12 @@ export interface INodeJSWatcherInstance {
 }
 
 export class NodeJSWatcher extends BaseWatcher implements INonRecursiveWatcher {
-
 	readonly onDidError = Event.None;
 
 	private readonly _watchers = new Map<string /* path */ | number /* correlation ID */, INodeJSWatcherInstance>();
-	get watchers() { return this._watchers.values(); }
+	get watchers() {
+		return this._watchers.values();
+	}
 
 	private readonly worker = this._register(new MutableDisposable<ThrottledWorker<INonRecursiveWatchRequest>>());
 
@@ -39,7 +39,6 @@ export class NodeJSWatcher extends BaseWatcher implements INonRecursiveWatcher {
 	}
 
 	protected override async doWatch(requests: INonRecursiveWatchRequest[]): Promise<void> {
-
 		// Figure out duplicates to remove from the requests
 		requests = this.removeDuplicateRequests(requests);
 
@@ -62,7 +61,11 @@ export class NodeJSWatcher extends BaseWatcher implements INonRecursiveWatcher {
 		}
 
 		if (watchersToStop.size) {
-			this.trace(`Request to stop watching: ${Array.from(watchersToStop).map(watcher => this.requestToString(watcher.request)).join(',')}`);
+			this.trace(
+				`Request to stop watching: ${Array.from(watchersToStop)
+					.map(watcher => this.requestToString(watcher.request))
+					.join(',')}`
+			);
 		}
 
 		// Stop the worker
@@ -78,21 +81,23 @@ export class NodeJSWatcher extends BaseWatcher implements INonRecursiveWatcher {
 	}
 
 	private createWatchWorker(): ThrottledWorker<INonRecursiveWatchRequest> {
-
 		// We see very large amount of non-recursive file watcher requests
 		// in large workspaces. To prevent the overhead of starting thousands
 		// of watchers at once, we use a throttled worker to distribute this
 		// work over time.
 
-		this.worker.value = new ThrottledWorker<INonRecursiveWatchRequest>({
-			maxWorkChunkSize: 100,				// only start 100 watchers at once before...
-			throttleDelay: 100,	  				// ...resting for 100ms until we start watchers again...
-			maxBufferedWork: Number.MAX_VALUE 	// ...and never refuse any work.
-		}, requests => {
-			for (const request of requests) {
-				this.startWatching(request);
+		this.worker.value = new ThrottledWorker<INonRecursiveWatchRequest>(
+			{
+				maxWorkChunkSize: 100, // only start 100 watchers at once before...
+				throttleDelay: 100, // ...resting for 100ms until we start watchers again...
+				maxBufferedWork: Number.MAX_VALUE // ...and never refuse any work.
+			},
+			requests => {
+				for (const request of requests) {
+					this.startWatching(request);
+				}
 			}
-		});
+		);
 
 		return this.worker.value;
 	}
@@ -102,13 +107,19 @@ export class NodeJSWatcher extends BaseWatcher implements INonRecursiveWatcher {
 	}
 
 	private pathToWatcherKey(path: string): string {
-		return isLinux ? path : path.toLowerCase() /* ignore path casing */;
+		return isLinux ? path : path.toLowerCase(); /* ignore path casing */
 	}
 
 	private startWatching(request: INonRecursiveWatchRequest): void {
-
 		// Start via node.js lib
-		const instance = new NodeJSFileWatcherLibrary(request, this.recursiveWatcher, changes => this._onDidChangeFile.fire(changes), () => this._onDidWatchFail.fire(request), msg => this._onDidLogMessage.fire(msg), this.verboseLogging);
+		const instance = new NodeJSFileWatcherLibrary(
+			request,
+			this.recursiveWatcher,
+			changes => this._onDidChangeFile.fire(changes),
+			() => this._onDidWatchFail.fire(request),
+			msg => this._onDidLogMessage.fire(msg),
+			this.verboseLogging
+		);
 
 		// Remember as watcher instance
 		const watcher: INodeJSWatcherInstance = { request, instance };
@@ -136,7 +147,6 @@ export class NodeJSWatcher extends BaseWatcher implements INonRecursiveWatcher {
 
 		// Ignore requests for the same paths that have the same correlation
 		for (const request of requests) {
-
 			let requestsForCorrelation = mapCorrelationtoRequests.get(request.correlationId);
 			if (!requestsForCorrelation) {
 				requestsForCorrelation = new Map<string, INonRecursiveWatchRequest>();

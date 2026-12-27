@@ -7,7 +7,17 @@ import { $, getActiveElement, isHTMLElement } from '../../../../base/browser/dom
 import { CancellationTokenSource } from '../../../../base/common/cancellation.js';
 import { isCancellationError } from '../../../../base/common/errors.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { derived, IObservable, ITransaction, observableFromEvent, observableValue, runOnChange, subtransaction, transaction, waitForState } from '../../../../base/common/observable.js';
+import {
+	derived,
+	IObservable,
+	ITransaction,
+	observableFromEvent,
+	observableValue,
+	runOnChange,
+	subtransaction,
+	transaction,
+	waitForState
+} from '../../../../base/common/observable.js';
 import { localize } from '../../../../nls.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
@@ -22,7 +32,14 @@ import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.
 import { ICanvasWorkingSets } from '../../canvases/common/canvas.js';
 import { ICustomViewService } from './customView.js';
 import { createMainWindowInstantiationService } from '../../../services/sessions/browser/sessionHost.js';
-import { IWindowCanvas, IWindowCanvasDescriptor, IWindowCanvasPresentation, IWindowCanvasOpenRequest, IWindowCanvasService, WindowCanvasInput } from './windowCanvas.js';
+import {
+	IWindowCanvas,
+	IWindowCanvasDescriptor,
+	IWindowCanvasPresentation,
+	IWindowCanvasOpenRequest,
+	IWindowCanvasService,
+	WindowCanvasInput
+} from './windowCanvas.js';
 
 interface ICanvasEntry {
 	input: WindowCanvasInput;
@@ -59,19 +76,18 @@ export class WindowCanvasService extends Disposable implements IWindowCanvasServ
 		@IStorageService private readonly storageService: IStorageService,
 		@ILogService private readonly logService: ILogService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@ILifecycleService private readonly lifecycleService: ILifecycleService,
+		@ILifecycleService private readonly lifecycleService: ILifecycleService
 	) {
 		super();
 		this.restoredIds = new Set(storageService.getObject<string[]>(OPEN_CANVASES_STORAGE_KEY, StorageScope.WORKSPACE, []));
 		const activeEditor = observableFromEvent(this, editorService.onDidActiveEditorChange, () => editorService.activeEditor);
 		this.activeCanvasId = derived(this, reader => {
 			const input = activeEditor.read(reader);
-			return !customViewService.activeCustomView.read(reader) && input instanceof WindowCanvasInput
-				? input.descriptor.id : undefined;
+			return !customViewService.activeCustomView.read(reader) && input instanceof WindowCanvasInput ? input.descriptor.id : undefined;
 		});
 		const trackActiveCanvas = () => {
 			const input = editorService.activeEditor;
-			if (this.restoringFocus || this.workingSets?.state.get().restoring || input instanceof WindowCanvasInput && this.openingInputs.has(input)) {
+			if (this.restoringFocus || this.workingSets?.state.get().restoring || (input instanceof WindowCanvasInput && this.openingInputs.has(input))) {
 				return;
 			}
 			if (input instanceof WindowCanvasInput && this.descriptors.has(input.descriptor.id) && !customViewService.activeCustomView.get()) {
@@ -89,18 +105,22 @@ export class WindowCanvasService extends Disposable implements IWindowCanvasServ
 		};
 		this._register(editorService.onDidActiveEditorChange(trackActiveCanvas));
 		this._register(editorGroupsService.mainPart.onDidFocus(trackActiveCanvas));
-		this._register(editorService.onDidCloseEditor(event => {
-			if (event.editor instanceof WindowCanvasInput && event.context !== EditorCloseContext.MOVE && !this.workingSets?.state.get().restoring) {
-				this.forget(event.editor.descriptor.id);
-			}
-		}));
-		this._register(toDisposable(() => {
-			for (const entry of this.entries.values()) {
-				entry.store.dispose();
-				entry.input.dispose();
-			}
-			this.entries.clear();
-		}));
+		this._register(
+			editorService.onDidCloseEditor(event => {
+				if (event.editor instanceof WindowCanvasInput && event.context !== EditorCloseContext.MOVE && !this.workingSets?.state.get().restoring) {
+					this.forget(event.editor.descriptor.id);
+				}
+			})
+		);
+		this._register(
+			toDisposable(() => {
+				for (const entry of this.entries.values()) {
+					entry.store.dispose();
+					entry.input.dispose();
+				}
+				this.entries.clear();
+			})
+		);
 	}
 
 	connectWorkingSets(workingSets: ICanvasWorkingSets): IDisposable {
@@ -108,45 +128,57 @@ export class WindowCanvasService extends Disposable implements IWindowCanvasServ
 		const store = new DisposableStore();
 		let focusedCanvas: { entry: ICanvasEntry; element: HTMLElement; navigation: IWindowCanvasOpenRequest } | undefined;
 		let restoreVersion = 0;
-		store.add(runOnChange(workingSets.state, state => {
-			const version = ++restoreVersion;
-			if (state.restoring) {
-				const activeElement = getActiveElement();
-				const navigation = this._activeCanvasOpen.get();
-				if (!focusedCanvas && isHTMLElement(activeElement)) {
-					const entry = [...this.entries.values()].find(entry => entry.input.descriptor.retainFocusOnRestore && entry.presentation?.element.contains(activeElement));
-					if (entry && navigation?.id === entry.input.descriptor.id) {
-						focusedCanvas = { entry, element: activeElement, navigation };
-					}
-				}
-				return;
-			}
-			const focusToRestore = focusedCanvas;
-			focusedCanvas = undefined;
-			if (!state.restoring && this.entries.size > 0) {
-				const suppression = workingSets.suppressEditorPartAutoVisibility();
-				void Promise.all([...this.entries.keys()].map(id => this.reveal(id, true)))
-					.then(() => {
-						// Detaching the canvas can drop focus to body; never override a control the user focused instead.
-						if (focusToRestore && !store.isDisposed && version === restoreVersion
-							&& this._activeCanvasOpen.get() === focusToRestore.navigation
-							&& [...this.entries.values()].includes(focusToRestore.entry)
-							&& focusToRestore.element.isConnected
-							&& getActiveElement() === focusToRestore.element.ownerDocument.body) {
-							this.restoringFocus = true;
-							try {
-								focusToRestore.entry.presentation?.content.focus();
-								focusToRestore.element.focus();
-							} finally {
-								this.restoringFocus = false;
-							}
+		store.add(
+			runOnChange(workingSets.state, state => {
+				const version = ++restoreVersion;
+				if (state.restoring) {
+					const activeElement = getActiveElement();
+					const navigation = this._activeCanvasOpen.get();
+					if (!focusedCanvas && isHTMLElement(activeElement)) {
+						const entry = [...this.entries.values()].find(
+							entry => entry.input.descriptor.retainFocusOnRestore && entry.presentation?.element.contains(activeElement)
+						);
+						if (entry && navigation?.id === entry.input.descriptor.id) {
+							focusedCanvas = { entry, element: activeElement, navigation };
 						}
-					})
-					.catch(error => this.logService.error('[WindowCanvasService] Restoring canvas failed', error))
-					.finally(() => suppression.dispose());
-			}
-		}));
-		store.add(toDisposable(() => { this.workingSets = undefined; }));
+					}
+					return;
+				}
+				const focusToRestore = focusedCanvas;
+				focusedCanvas = undefined;
+				if (!state.restoring && this.entries.size > 0) {
+					const suppression = workingSets.suppressEditorPartAutoVisibility();
+					void Promise.all([...this.entries.keys()].map(id => this.reveal(id, true)))
+						.then(() => {
+							// Detaching the canvas can drop focus to body; never override a control the user focused instead.
+							if (
+								focusToRestore &&
+								!store.isDisposed &&
+								version === restoreVersion &&
+								this._activeCanvasOpen.get() === focusToRestore.navigation &&
+								[...this.entries.values()].includes(focusToRestore.entry) &&
+								focusToRestore.element.isConnected &&
+								getActiveElement() === focusToRestore.element.ownerDocument.body
+							) {
+								this.restoringFocus = true;
+								try {
+									focusToRestore.entry.presentation?.content.focus();
+									focusToRestore.element.focus();
+								} finally {
+									this.restoringFocus = false;
+								}
+							}
+						})
+						.catch(error => this.logService.error('[WindowCanvasService] Restoring canvas failed', error))
+						.finally(() => suppression.dispose());
+				}
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				this.workingSets = undefined;
+			})
+		);
 		return store;
 	}
 
@@ -184,7 +216,7 @@ export class WindowCanvasService extends Disposable implements IWindowCanvasServ
 			if (version !== this.openVersion) {
 				return;
 			}
-			if (await this.reveal(id, false, () => version === this.openVersion) && version === this.openVersion) {
+			if ((await this.reveal(id, false, () => version === this.openVersion)) && version === this.openVersion) {
 				this._activeCanvasOpen.set(request, undefined);
 			}
 		} catch (error) {
@@ -254,10 +286,17 @@ export class WindowCanvasService extends Disposable implements IWindowCanvasServ
 		this.openingInputs.set(input, (this.openingInputs.get(input) ?? 0) + 1);
 		let pane: IEditorPane | undefined;
 		try {
-			pane = await this.editorService.openEditor(input, {
-				pinned: true, revealIfOpened: true, preserveFocus: true, inactive: preserveFocus,
-				activation: EditorActivation.PRESERVE,
-			}, this.editorGroupsService.mainPart.activeGroup);
+			pane = await this.editorService.openEditor(
+				input,
+				{
+					pinned: true,
+					revealIfOpened: true,
+					preserveFocus: true,
+					inactive: preserveFocus,
+					activation: EditorActivation.PRESERVE
+				},
+				this.editorGroupsService.mainPart.activeGroup
+			);
 			if (!pane && !(preserveFocus && this.editorGroupsService.mainPart.groups.some(group => group.contains(entry.input)))) {
 				if (!isCurrent()) {
 					return false;
@@ -292,7 +331,7 @@ export class WindowCanvasService extends Disposable implements IWindowCanvasServ
 	private _mainWindowInstantiationService: IInstantiationService | undefined;
 	/** Canvases show in the main window only: their content is the main window's UI, created once. */
 	private get mainWindowInstantiationService(): IInstantiationService {
-		return this._mainWindowInstantiationService ??= this._register(createMainWindowInstantiationService(this.instantiationService));
+		return (this._mainWindowInstantiationService ??= this._register(createMainWindowInstantiationService(this.instantiationService)));
 	}
 
 	getPresentation(input: WindowCanvasInput): IWindowCanvasPresentation {
@@ -307,7 +346,9 @@ export class WindowCanvasService extends Disposable implements IWindowCanvasServ
 			const scopedServices = entry.store.add(new DisposableStore());
 			try {
 				const context = scopedServices.add(this.contextKeyService.createScoped(element));
-				const instantiationService = scopedServices.add(this.mainWindowInstantiationService.createChild(new ServiceCollection([IContextKeyService, context])));
+				const instantiationService = scopedServices.add(
+					this.mainWindowInstantiationService.createChild(new ServiceCollection([IContextKeyService, context]))
+				);
 				const content = store.add(instantiationService.createInstance<IWindowCanvas>(input.descriptor.ctor));
 				content.render(element);
 				entry.presentation = { element, content };

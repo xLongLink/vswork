@@ -41,7 +41,7 @@ const catalogue = [
 	'</Disclosure>',
 	'<Disclosure summary="Known limits">',
 	'  <Text>The first build after a branch switch is not cached.</Text>',
-	'</Disclosure>',
+	'</Disclosure>'
 ].join('\n');
 
 /** Renders the catalogue inside the ancestors of a response's Markdown, so that the chat styles apply as they do in a transcript. */
@@ -62,15 +62,18 @@ function renderCatalogue({ container }: ComponentFixtureContext, width: number):
 	container.appendChild(dom.$('.interactive-item-container.interactive-response', undefined, dom.$('.value', undefined, markdown)));
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	Catalogue: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		render: context => renderCatalogue(context, 560),
-	}),
-	CatalogueInNarrowChat: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		labels: { kind: 'screenshot' },
-		render: context => renderCatalogue(context, 260),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		Catalogue: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			render: context => renderCatalogue(context, 560)
+		}),
+		CatalogueInNarrowChat: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			labels: { kind: 'screenshot' },
+			render: context => renderCatalogue(context, 260)
+		})
+	}
+);

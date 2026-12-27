@@ -26,9 +26,12 @@ suite('CommandLineAutoApprover', () => {
 
 	setup(() => {
 		configurationService = new TestConfigurationService();
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			store
+		);
 
 		shell = 'bash';
 		os = OperatingSystem.Linux;
@@ -49,7 +52,7 @@ suite('CommandLineAutoApprover', () => {
 			affectsConfiguration: () => true,
 			affectedKeys: new Set([key]),
 			source: ConfigurationTarget.USER,
-			change: null!,
+			change: null!
 		});
 	}
 
@@ -66,30 +69,20 @@ suite('CommandLineAutoApprover', () => {
 			shell = 'pwsh';
 			os = OperatingSystem.Windows;
 			setAutoApproveWithCommandLine(
-				terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<string, boolean | { approve: boolean; matchCommandLine?: boolean }>
+				terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<
+					string,
+					boolean | { approve: boolean; matchCommandLine?: boolean }
+				>
 			);
 		});
 
 		test('auto-approves explicit safe cmdlets case-insensitively', async () => {
-			const commands = [
-				'Select-Object Name',
-				'select-object Name',
-				'Measure-Object Length',
-				'Compare-Object $a $b',
-				'Format-Table',
-				'Sort-Object Name',
-			];
+			const commands = ['Select-Object Name', 'select-object Name', 'Measure-Object Length', 'Compare-Object $a $b', 'Format-Table', 'Sort-Object Name'];
 			strictEqual((await Promise.all(commands.map(isAutoApproved))).every(Boolean), true);
 		});
 
 		test('does not auto-approve arbitrary cmdlets by verb', async () => {
-			const commands = [
-				'Select-Custom',
-				'Measure-Command',
-				'Compare-Custom',
-				'Format-Hex',
-				'Sort-Custom',
-			];
+			const commands = ['Select-Custom', 'Measure-Command', 'Compare-Custom', 'Format-Hex', 'Sort-Custom'];
 			deepStrictEqual(await Promise.all(commands.map(isAutoApproved)), [false, false, false, false, false]);
 		});
 
@@ -100,18 +93,15 @@ suite('CommandLineAutoApprover', () => {
 				'GIT -C repo DIFF',
 				...safeSubcommands.map(subcommand => `git -c key=value ${subcommand}`),
 				'git --no-pager -c core.pager=program log',
-				'git -C repo -c diff.external=program diff',
+				'git -C repo -c diff.external=program diff'
 			];
-			deepStrictEqual(
-				await Promise.all(commands.map(isAutoApproved)),
-				[
-					...safeSubcommands.map(() => true),
-					true,
-					...safeSubcommands.map(() => false),
-					false,
-					false,
-				]
-			);
+			deepStrictEqual(await Promise.all(commands.map(isAutoApproved)), [
+				...safeSubcommands.map(() => true),
+				true,
+				...safeSubcommands.map(() => false),
+				false,
+				false
+			]);
 		});
 
 		test('requires confirmation for Git grep pager options', async () => {
@@ -123,7 +113,7 @@ suite('CommandLineAutoApprover', () => {
 				'git grep -eTODO',
 				'git grep --only-matching needle',
 				'git -C repo grep needle',
-				'git --no-pager grep needle',
+				'git --no-pager grep needle'
 			];
 			const confirmationRequiredCommands = [
 				'git grep -O needle',
@@ -132,13 +122,22 @@ suite('CommandLineAutoApprover', () => {
 				'git grep --open-files-in-pager -e needle',
 				'git grep --open-files-in-pager=sh -e needle',
 				'git --no-pager -C repo grep --"op=sh" -e needle',
-				'git --no-pager -C repo grep --\'op=sh\' -e needle',
+				`git --no-pager -C repo grep --'op=sh' -e needle`
 			];
-			for (const [testShell, testOs] of [['bash', OperatingSystem.Linux], ['pwsh', OperatingSystem.Windows]] as const) {
+			for (const [testShell, testOs] of [
+				['bash', OperatingSystem.Linux],
+				['pwsh', OperatingSystem.Windows]
+			] as const) {
 				shell = testShell;
 				os = testOs;
-				deepStrictEqual(await Promise.all(autoApprovedCommands.map(isAutoApproved)), autoApprovedCommands.map(() => true));
-				deepStrictEqual(await Promise.all(confirmationRequiredCommands.map(isAutoApproved)), confirmationRequiredCommands.map(() => false));
+				deepStrictEqual(
+					await Promise.all(autoApprovedCommands.map(isAutoApproved)),
+					autoApprovedCommands.map(() => true)
+				);
+				deepStrictEqual(
+					await Promise.all(confirmationRequiredCommands.map(isAutoApproved)),
+					confirmationRequiredCommands.map(() => false)
+				);
 			}
 		});
 	});
@@ -146,7 +145,10 @@ suite('CommandLineAutoApprover', () => {
 	suite('default sort rules', () => {
 		setup(() => {
 			setAutoApproveWithCommandLine(
-				terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<string, boolean | { approve: boolean; matchCommandLine?: boolean }>
+				terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<
+					string,
+					boolean | { approve: boolean; matchCommandLine?: boolean }
+				>
 			);
 		});
 
@@ -157,9 +159,12 @@ suite('CommandLineAutoApprover', () => {
 				'sort --check=quiet input.txt',
 				'sort "--check" input.txt',
 				'sort --buffer-size=1K input.txt',
-				'sort<input.txt',
+				'sort<input.txt'
 			];
-			deepStrictEqual(await Promise.all(commands.map(isAutoApproved)), commands.map(() => true));
+			deepStrictEqual(
+				await Promise.all(commands.map(isAutoApproved)),
+				commands.map(() => true)
+			);
 		});
 
 		test('denies blocked options', async () => {
@@ -173,30 +178,36 @@ suite('CommandLineAutoApprover', () => {
 				'sort --com=/bin/sh input.txt',
 				'sort --co=/bin/sh input.txt',
 				'sort "--compress-program=/bin/sh" input.txt',
-				'sort \'--compress-prog=/bin/sh\' input.txt',
+				`sort '--compress-prog=/bin/sh' input.txt`,
 				'sort \\-\\-compress-program=/bin/sh input.txt',
 				'sort --compress-program\\=/bin/sh input.txt',
 				'sort --"compress-program=/bin/sh" input.txt',
-				'sort $\'--compress-program=/bin/sh\' input.txt',
+				`sort $'--compress-program=/bin/sh' input.txt`,
 				'sort --output=output.txt input.txt',
 				'sort --output output.txt input.txt',
 				'sort --outpu=output.txt input.txt',
 				'sort --o=output.txt input.txt',
 				'sort "--output=output.txt" input.txt',
-				'sort \'--out=output.txt\' input.txt',
+				`sort '--out=output.txt' input.txt`,
 				'sort \\-\\-output=output.txt input.txt',
 				'sort --"output=output.txt" input.txt',
-				'sort $\'--output=output.txt\' input.txt',
-				'sort \\\ninput.txt --output=output.txt',
+				`sort $'--output=output.txt' input.txt`,
+				'sort \\\ninput.txt --output=output.txt'
 			];
-			deepStrictEqual(await Promise.all(commands.map(isAutoApproved)), commands.map(() => false));
+			deepStrictEqual(
+				await Promise.all(commands.map(isAutoApproved)),
+				commands.map(() => false)
+			);
 		});
 	});
 
 	suite('default package manager install rules', () => {
 		setup(() => {
 			setAutoApproveWithCommandLine(
-				terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<string, boolean | { approve: boolean; matchCommandLine?: boolean }>
+				terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<
+					string,
+					boolean | { approve: boolean; matchCommandLine?: boolean }
+				>
 			);
 		});
 
@@ -207,9 +218,12 @@ suite('CommandLineAutoApprover', () => {
 				'yarn install --frozen-lockfile',
 				'yarn  install  --frozen-lockfile   ',
 				'pnpm install --frozen-lockfile',
-				'pnpm  install  --frozen-lockfile   ',
+				'pnpm  install  --frozen-lockfile   '
 			];
-			deepStrictEqual(await Promise.all(commands.map(isAutoApproved)), commands.map(() => true));
+			deepStrictEqual(
+				await Promise.all(commands.map(isAutoApproved)),
+				commands.map(() => true)
+			);
 		});
 
 		test('requires approval for lockfile install options', async () => {
@@ -227,13 +241,19 @@ suite('CommandLineAutoApprover', () => {
 				'pnpm install --frozen-lockfile --dir /outside/project',
 				'pnpm install --frozen-lockfile --filter other',
 				'pnpm install --frozen-lockfile --workspace-root',
-				'pnpm install --frozen-lockfile --no-frozen-lockfile',
+				'pnpm install --frozen-lockfile --no-frozen-lockfile'
 			];
-			deepStrictEqual(await Promise.all(commands.map(isAutoApproved)), commands.map(() => false));
+			deepStrictEqual(
+				await Promise.all(commands.map(isAutoApproved)),
+				commands.map(() => false)
+			);
 		});
 
 		test('preserves persisted legacy package manager overrides', async () => {
-			const defaultRules = terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<string, boolean | { approve: boolean; matchCommandLine?: boolean }>;
+			const defaultRules = terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<
+				string,
+				boolean | { approve: boolean; matchCommandLine?: boolean }
+			>;
 			const exactCommands = ['npm ci', 'yarn install --frozen-lockfile', 'pnpm install --frozen-lockfile'];
 			const commandsWithOptions = ['npm ci --prefix other', 'yarn install --frozen-lockfile --cwd other', 'pnpm install --frozen-lockfile --dir other'];
 
@@ -241,26 +261,41 @@ suite('CommandLineAutoApprover', () => {
 				...defaultRules,
 				'npm ci': true,
 				'/^yarn\\s+install\\s+--frozen-lockfile\\b/': true,
-				'/^pnpm\\s+install\\s+--frozen-lockfile\\b/': true,
+				'/^pnpm\\s+install\\s+--frozen-lockfile\\b/': true
 			});
-			deepStrictEqual(await Promise.all(exactCommands.map(isAutoApproved)), exactCommands.map(() => true));
-			deepStrictEqual(await Promise.all(commandsWithOptions.map(isAutoApproved)), commandsWithOptions.map(() => false));
+			deepStrictEqual(
+				await Promise.all(exactCommands.map(isAutoApproved)),
+				exactCommands.map(() => true)
+			);
+			deepStrictEqual(
+				await Promise.all(commandsWithOptions.map(isAutoApproved)),
+				commandsWithOptions.map(() => false)
+			);
 
 			setAutoApproveWithCommandLine({
 				...defaultRules,
 				'npm ci': null,
 				'/^yarn\\s+install\\s+--frozen-lockfile\\b/': null,
-				'/^pnpm\\s+install\\s+--frozen-lockfile\\b/': null,
+				'/^pnpm\\s+install\\s+--frozen-lockfile\\b/': null
 			});
-			deepStrictEqual(await Promise.all(exactCommands.map(isAutoApproved)), exactCommands.map(() => false));
-			deepStrictEqual(await Promise.all(commandsWithOptions.map(isAutoApproved)), commandsWithOptions.map(() => false));
+			deepStrictEqual(
+				await Promise.all(exactCommands.map(isAutoApproved)),
+				exactCommands.map(() => false)
+			);
+			deepStrictEqual(
+				await Promise.all(commandsWithOptions.map(isAutoApproved)),
+				commandsWithOptions.map(() => false)
+			);
 		});
 	});
 
 	suite('default sed rules', () => {
 		setup(() => {
 			setAutoApproveWithCommandLine(
-				terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<string, boolean | { approve: boolean; matchCommandLine?: boolean }>
+				terminalChatAgentToolsConfiguration[TerminalChatAgentToolsSettingId.AutoApprove].default as Record<
+					string,
+					boolean | { approve: boolean; matchCommandLine?: boolean }
+				>
 			);
 		});
 
@@ -271,9 +306,12 @@ suite('CommandLineAutoApprover', () => {
 				'sed "/err/d" file.txt',
 				'sed "y/abc/xyz/" file.txt',
 				'sed "s/a/b/;s/c/d/" file.txt',
-				'sed "/w/d" file.txt',
+				'sed "/w/d" file.txt'
 			];
-			deepStrictEqual(await Promise.all(commands.map(isAutoApproved)), commands.map(() => true));
+			deepStrictEqual(
+				await Promise.all(commands.map(isAutoApproved)),
+				commands.map(() => true)
+			);
 		});
 
 		test('denies dangerous script forms', async () => {
@@ -302,9 +340,12 @@ suite('CommandLineAutoApprover', () => {
 				'sed --line-length=80 "1r /etc/passwd" input.txt',
 				'sed "s/a/\\"/;e id" input.txt',
 				'sed "/x/p;//e id" input.txt',
-				'sed e',
+				'sed e'
 			];
-			deepStrictEqual(await Promise.all(commands.map(isAutoApproved)), commands.map(() => false));
+			deepStrictEqual(
+				await Promise.all(commands.map(isAutoApproved)),
+				commands.map(() => false)
+			);
 		});
 	});
 
@@ -327,14 +368,14 @@ suite('CommandLineAutoApprover', () => {
 			setAutoApprove({
 				'echo': true
 			});
-			ok(!await isAutoApproved('ls'));
+			ok(!(await isAutoApproved('ls')));
 		});
 
 		test('should not auto-approve partial command matches', async () => {
 			setAutoApprove({
 				'echo': true
 			});
-			ok(!await isAutoApproved('echotest'));
+			ok(!(await isAutoApproved('echotest')));
 		});
 
 		test('should handle multiple commands in autoApprove', async () => {
@@ -346,7 +387,7 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('echo'));
 			ok(await isAutoApproved('ls -la'));
 			ok(await isAutoApproved('pwd'));
-			ok(!await isAutoApproved('rm'));
+			ok(!(await isAutoApproved('rm')));
 		});
 	});
 
@@ -356,16 +397,16 @@ suite('CommandLineAutoApprover', () => {
 				'rm': false,
 				'del': false
 			});
-			ok(!await isAutoApproved('rm file.txt'));
-			ok(!await isAutoApproved('del file.txt'));
+			ok(!(await isAutoApproved('rm file.txt')));
+			ok(!(await isAutoApproved('del file.txt')));
 		});
 
 		test('should not auto-approve safe commands when no allow patterns are present', async () => {
 			setAutoApprove({
 				'rm': false
 			});
-			ok(!await isAutoApproved('echo hello'));
-			ok(!await isAutoApproved('ls'));
+			ok(!(await isAutoApproved('echo hello')));
+			ok(!(await isAutoApproved('ls')));
 		});
 	});
 
@@ -376,7 +417,7 @@ suite('CommandLineAutoApprover', () => {
 				'rm': false
 			});
 			ok(await isAutoApproved('echo hello'));
-			ok(!await isAutoApproved('rm file.txt'));
+			ok(!(await isAutoApproved('rm file.txt')));
 		});
 
 		test('should auto-approve allow patterns not set to false', async () => {
@@ -390,15 +431,15 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('echo'));
 			ok(await isAutoApproved('ls'));
 			ok(await isAutoApproved('pwd'));
-			ok(!await isAutoApproved('rm'));
-			ok(!await isAutoApproved('del'));
+			ok(!(await isAutoApproved('rm')));
+			ok(!(await isAutoApproved('del')));
 		});
 	});
 
 	suite('regex patterns', () => {
 		test('should handle /.*/', async () => {
 			setAutoApprove({
-				'/.*/': true,
+				'/.*/': true
 			});
 
 			ok(await isAutoApproved('echo hello'));
@@ -414,7 +455,7 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('echo hello'));
 			ok(await isAutoApproved('ls -la'));
 			ok(await isAutoApproved('pwd'));
-			ok(!await isAutoApproved('rm file'));
+			ok(!(await isAutoApproved('rm file')));
 		});
 
 		test('should handle regex patterns for deny', async () => {
@@ -427,8 +468,8 @@ suite('CommandLineAutoApprover', () => {
 
 			ok(await isAutoApproved('echo hello'));
 			ok(await isAutoApproved('rm'));
-			ok(!await isAutoApproved('rm file.txt'));
-			ok(!await isAutoApproved('del file.txt'));
+			ok(!(await isAutoApproved('rm file.txt')));
+			ok(!(await isAutoApproved('del file.txt')));
 		});
 
 		test('should handle complex regex patterns', async () => {
@@ -444,9 +485,9 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('git status'));
 			ok(await isAutoApproved('git show'));
 			ok(await isAutoApproved('git show HEAD'));
-			ok(!await isAutoApproved('rm file'));
-			ok(!await isAutoApproved('del file'));
-			ok(!await isAutoApproved('kill process'));
+			ok(!(await isAutoApproved('rm file')));
+			ok(!(await isAutoApproved('del file')));
+			ok(!(await isAutoApproved('kill process')));
 		});
 
 		test('should handle git patterns with -C and --no-pager', async () => {
@@ -458,7 +499,7 @@ suite('CommandLineAutoApprover', () => {
 				'/^git(\\s+(-C\\s+\\S+|--no-pager))*\\s+ls-files\\b/': true,
 				'/^git(\\s+(-C\\s+\\S+|--no-pager))*\\s+grep\\b/': true,
 				'/^git(\\s+(-C\\s+\\S+|--no-pager))*\\s+branch\\b/': true,
-				'/^git(\\s+(-C\\s+\\S+|--no-pager))*\\s+branch\\b.*-(d|D|m|M|-delete|-force)\\b/': false,
+				'/^git(\\s+(-C\\s+\\S+|--no-pager))*\\s+branch\\b.*-(d|D|m|M|-delete|-force)\\b/': false
 			});
 
 			// Basic commands
@@ -492,17 +533,17 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('git --no-pager --no-pager log'));
 
 			// Branch deletion should be denied
-			ok(!await isAutoApproved('git branch -d feature'));
-			ok(!await isAutoApproved('git branch -D feature'));
-			ok(!await isAutoApproved('git branch --delete feature'));
-			ok(!await isAutoApproved('git -C /path branch -d feature'));
-			ok(!await isAutoApproved('git --no-pager branch -D feature'));
-			ok(!await isAutoApproved('git -C /path --no-pager branch --force'));
+			ok(!(await isAutoApproved('git branch -d feature')));
+			ok(!(await isAutoApproved('git branch -D feature')));
+			ok(!(await isAutoApproved('git branch --delete feature')));
+			ok(!(await isAutoApproved('git -C /path branch -d feature')));
+			ok(!(await isAutoApproved('git --no-pager branch -D feature')));
+			ok(!(await isAutoApproved('git -C /path --no-pager branch --force')));
 
 			// Branch rename should be denied
-			ok(!await isAutoApproved('git branch -m old new'));
-			ok(!await isAutoApproved('git branch -M old new'));
-			ok(!await isAutoApproved('git -C /path branch -m old new'));
+			ok(!(await isAutoApproved('git branch -m old new')));
+			ok(!(await isAutoApproved('git branch -M old new')));
+			ok(!(await isAutoApproved('git -C /path branch -m old new')));
 		});
 
 		suite('flags', () => {
@@ -519,10 +560,10 @@ suite('CommandLineAutoApprover', () => {
 				ok(await isAutoApproved('ls -la'));
 				ok(await isAutoApproved('LS -la'));
 				ok(await isAutoApproved('Ls -la'));
-				ok(!await isAutoApproved('rm file'));
-				ok(!await isAutoApproved('RM file'));
-				ok(!await isAutoApproved('del file'));
-				ok(!await isAutoApproved('DEL file'));
+				ok(!(await isAutoApproved('rm file')));
+				ok(!(await isAutoApproved('RM file')));
+				ok(!(await isAutoApproved('del file')));
+				ok(!(await isAutoApproved('DEL file')));
 			});
 
 			test('should handle multiple regex flags', async () => {
@@ -534,22 +575,22 @@ suite('CommandLineAutoApprover', () => {
 				ok(await isAutoApproved('git status'));
 				ok(await isAutoApproved('GIT status'));
 				ok(await isAutoApproved('Git status'));
-				ok(!await isAutoApproved('dangerous command'));
-				ok(!await isAutoApproved('DANGEROUS command'));
+				ok(!(await isAutoApproved('dangerous command')));
+				ok(!(await isAutoApproved('DANGEROUS command')));
 			});
 
 			test('should handle various regex flags', async () => {
 				setAutoApprove({
-					'/^echo.*/s': true,  // dotall flag
+					'/^echo.*/s': true, // dotall flag
 					'/^git\\s+/i': true, // case-insensitive flag
-					'/rm|del/g': false   // global flag
+					'/rm|del/g': false // global flag
 				});
 
 				ok(await isAutoApproved('echo hello\nworld'));
 				ok(await isAutoApproved('git status'));
 				ok(await isAutoApproved('GIT status'));
-				ok(!await isAutoApproved('rm file'));
-				ok(!await isAutoApproved('del file'));
+				ok(!(await isAutoApproved('rm file')));
+				ok(!(await isAutoApproved('del file')));
 			});
 
 			test('should handle regex patterns without flags', async () => {
@@ -559,9 +600,9 @@ suite('CommandLineAutoApprover', () => {
 				});
 
 				ok(await isAutoApproved('echo hello'));
-				ok(!await isAutoApproved('ECHO hello'), 'Should be case-sensitive without i flag');
-				ok(!await isAutoApproved('rm file'));
-				ok(!await isAutoApproved('RM file'), 'Should be case-sensitive without i flag');
+				ok(!(await isAutoApproved('ECHO hello')), 'Should be case-sensitive without i flag');
+				ok(!(await isAutoApproved('rm file')));
+				ok(!(await isAutoApproved('RM file')), 'Should be case-sensitive without i flag');
 			});
 		});
 	});
@@ -570,9 +611,9 @@ suite('CommandLineAutoApprover', () => {
 		test('should handle empty autoApprove', async () => {
 			setAutoApprove({});
 
-			ok(!await isAutoApproved('echo hello'));
-			ok(!await isAutoApproved('ls'));
-			ok(!await isAutoApproved('rm file'));
+			ok(!(await isAutoApproved('echo hello')));
+			ok(!(await isAutoApproved('ls')));
+			ok(!(await isAutoApproved('rm file')));
 		});
 
 		test('should handle empty command strings', async () => {
@@ -580,8 +621,8 @@ suite('CommandLineAutoApprover', () => {
 				'echo': true
 			});
 
-			ok(!await isAutoApproved(''));
-			ok(!await isAutoApproved('   '));
+			ok(!(await isAutoApproved('')));
+			ok(!(await isAutoApproved('   ')));
 		});
 
 		test('should handle whitespace in commands', async () => {
@@ -598,8 +639,8 @@ suite('CommandLineAutoApprover', () => {
 			});
 
 			ok(await isAutoApproved('echo hello'));
-			ok(!await isAutoApproved('ECHO hello'));
-			ok(!await isAutoApproved('Echo hello'));
+			ok(!(await isAutoApproved('ECHO hello')));
+			ok(!(await isAutoApproved('Echo hello')));
 		});
 
 		// https://github.com/microsoft/vscode/issues/252411
@@ -617,22 +658,22 @@ suite('CommandLineAutoApprover', () => {
 				'': true
 			});
 
-			ok(!await isAutoApproved('echo hello'));
+			ok(!(await isAutoApproved('echo hello')));
 		});
 
 		test('should handle empty regex patterns that could cause endless loops', async () => {
 			setAutoApprove({
 				'//': true,
 				'/(?:)/': true,
-				'/*/': true,            // Invalid regex pattern
-				'/.**/': true           // Invalid regex pattern
+				'/*/': true, // Invalid regex pattern
+				'/.**/': true // Invalid regex pattern
 			});
 
 			// These patterns should not cause endless loops and should not match any commands
 			// Invalid patterns should be handled gracefully and not match anything
-			ok(!await isAutoApproved('echo hello'));
-			ok(!await isAutoApproved('ls'));
-			ok(!await isAutoApproved(''));
+			ok(!(await isAutoApproved('echo hello')));
+			ok(!(await isAutoApproved('ls')));
+			ok(!(await isAutoApproved('')));
 		});
 
 		test('should handle regex patterns that would cause endless loops', async () => {
@@ -644,41 +685,41 @@ suite('CommandLineAutoApprover', () => {
 			});
 
 			// Commands should still work normally, endless loop patterns should be safely handled
-			ok(!await isAutoApproved('echo hello'));
-			ok(!await isAutoApproved('ls'));
-			ok(!await isAutoApproved('a'));
-			ok(!await isAutoApproved('b'));
+			ok(!(await isAutoApproved('echo hello')));
+			ok(!(await isAutoApproved('ls')));
+			ok(!(await isAutoApproved('a')));
+			ok(!(await isAutoApproved('b')));
 		});
 
 		test('should handle mixed valid and problematic regex patterns', async () => {
 			setAutoApprove({
-				'/^echo/': true,        // Valid pattern
-				'//': true,             // Empty pattern
-				'/^ls/': true,          // Valid pattern
-				'/a*/': true,           // Potential endless loop
-				'pwd': true             // Valid string pattern
+				'/^echo/': true, // Valid pattern
+				'//': true, // Empty pattern
+				'/^ls/': true, // Valid pattern
+				'/a*/': true, // Potential endless loop
+				'pwd': true // Valid string pattern
 			});
 
 			ok(await isAutoApproved('echo hello'));
 			ok(await isAutoApproved('ls -la'));
 			ok(await isAutoApproved('pwd'));
-			ok(!await isAutoApproved('rm file'));
+			ok(!(await isAutoApproved('rm file')));
 		});
 
 		test('should handle invalid regex patterns gracefully', async () => {
 			setAutoApprove({
-				'/*/': true,                    // Invalid regex - nothing to repeat
-				'/(?:+/': true,                 // Invalid regex - incomplete quantifier
-				'/[/': true,                    // Invalid regex - unclosed character class
-				'/^echo/': true,                // Valid pattern
-				'ls': true                      // Valid string pattern
+				'/*/': true, // Invalid regex - nothing to repeat
+				'/(?:+/': true, // Invalid regex - incomplete quantifier
+				'/[/': true, // Invalid regex - unclosed character class
+				'/^echo/': true, // Valid pattern
+				'ls': true // Valid string pattern
 			});
 
 			// Valid patterns should still work
 			ok(await isAutoApproved('echo hello'));
 			ok(await isAutoApproved('ls -la'));
 			// Invalid patterns should not match anything and not cause crashes
-			ok(!await isAutoApproved('random command'));
+			ok(!(await isAutoApproved('random command')));
 		});
 	});
 
@@ -703,8 +744,8 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('.\\bin\\foo'));
 
 			// Should not approve partial matches
-			ok(!await isAutoApproved('bin/foobar'));
-			ok(!await isAutoApproved('notbin/foo'));
+			ok(!(await isAutoApproved('bin/foobar')));
+			ok(!(await isAutoApproved('notbin/foo')));
 		});
 
 		test('should handle path variations with backslashes', async () => {
@@ -742,9 +783,9 @@ suite('CommandLineAutoApprover', () => {
 
 		test('should not treat non-paths as paths', async () => {
 			setAutoApprove({
-				'echo': true,  // Not a path
-				'ls': true,    // Not a path
-				'git': true    // Not a path
+				'echo': true, // Not a path
+				'ls': true, // Not a path
+				'git': true // Not a path
 			});
 
 			// These should work as normal command matching, not path matching
@@ -753,13 +794,13 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('git'));
 
 			// Should not be treated as paths, so these prefixes shouldn't work
-			ok(!await isAutoApproved('./echo'));
-			ok(!await isAutoApproved('.\\ls'));
+			ok(!(await isAutoApproved('./echo')));
+			ok(!(await isAutoApproved('.\\ls')));
 		});
 
 		test('should handle paths with mixed separators in config', async () => {
 			setAutoApprove({
-				'bin/foo\\bar': true  // Mixed separators in config
+				'bin/foo\\bar': true // Mixed separators in config
 			});
 
 			ok(await isAutoApproved('bin/foo\\bar'));
@@ -817,7 +858,7 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('Get-ChildItem'));
 			ok(await isAutoApproved('Get-Content file.txt'));
 			ok(await isAutoApproved('Get-Location'));
-			ok(!await isAutoApproved('Remove-Item file.txt'));
+			ok(!(await isAutoApproved('Remove-Item file.txt')));
 		});
 
 		test('should handle ( prefixes', async () => {
@@ -827,8 +868,8 @@ suite('CommandLineAutoApprover', () => {
 
 			ok(await isAutoApproved('Get-Content file.txt'));
 			ok(await isAutoApproved('(Get-Content file.txt'));
-			ok(!await isAutoApproved('[Get-Content'));
-			ok(!await isAutoApproved('foo'));
+			ok(!(await isAutoApproved('[Get-Content')));
+			ok(!(await isAutoApproved('foo')));
 		});
 
 		test('should be case-insensitive for PowerShell commands', async () => {
@@ -849,10 +890,10 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('GET-CONTENT file.txt'));
 			ok(await isAutoApproved('Get-content file.txt'));
 
-			ok(!await isAutoApproved('Remove-Item file.txt'));
-			ok(!await isAutoApproved('remove-item file.txt'));
-			ok(!await isAutoApproved('REMOVE-ITEM file.txt'));
-			ok(!await isAutoApproved('Remove-item file.txt'));
+			ok(!(await isAutoApproved('Remove-Item file.txt')));
+			ok(!(await isAutoApproved('remove-item file.txt')));
+			ok(!(await isAutoApproved('REMOVE-ITEM file.txt')));
+			ok(!(await isAutoApproved('Remove-item file.txt')));
 		});
 
 		test('should be case-insensitive for PowerShell aliases', async () => {
@@ -872,13 +913,13 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('DIR'));
 			ok(await isAutoApproved('Dir'));
 
-			ok(!await isAutoApproved('rm file.txt'));
-			ok(!await isAutoApproved('RM file.txt'));
-			ok(!await isAutoApproved('Rm file.txt'));
+			ok(!(await isAutoApproved('rm file.txt')));
+			ok(!(await isAutoApproved('RM file.txt')));
+			ok(!(await isAutoApproved('Rm file.txt')));
 
-			ok(!await isAutoApproved('del file.txt'));
-			ok(!await isAutoApproved('DEL file.txt'));
-			ok(!await isAutoApproved('Del file.txt'));
+			ok(!(await isAutoApproved('del file.txt')));
+			ok(!(await isAutoApproved('DEL file.txt')));
+			ok(!(await isAutoApproved('Del file.txt')));
 		});
 
 		test('should be case-insensitive with regex patterns', async () => {
@@ -892,10 +933,10 @@ suite('CommandLineAutoApprover', () => {
 			ok(await isAutoApproved('GET-PROCESS'));
 			ok(await isAutoApproved('Get-Location'));
 
-			ok(!await isAutoApproved('Remove-Item file.txt'));
-			ok(!await isAutoApproved('remove-item file.txt'));
-			ok(!await isAutoApproved('rm file.txt'));
-			ok(!await isAutoApproved('RM file.txt'));
+			ok(!(await isAutoApproved('Remove-Item file.txt')));
+			ok(!(await isAutoApproved('remove-item file.txt')));
+			ok(!(await isAutoApproved('rm file.txt')));
+			ok(!(await isAutoApproved('RM file.txt')));
 		});
 
 		test('should handle case-insensitive PowerShell commands on different OS', async () => {
@@ -909,8 +950,8 @@ suite('CommandLineAutoApprover', () => {
 				ok(await isAutoApproved('Get-Process'), `os=${os}`);
 				ok(await isAutoApproved('get-process'), `os=${os}`);
 				ok(await isAutoApproved('GET-PROCESS'), `os=${os}`);
-				ok(!await isAutoApproved('Stop-Process'), `os=${os}`);
-				ok(!await isAutoApproved('stop-process'), `os=${os}`);
+				ok(!(await isAutoApproved('Stop-Process')), `os=${os}`);
+				ok(!(await isAutoApproved('stop-process')), `os=${os}`);
 			}
 		});
 	});
@@ -976,9 +1017,9 @@ suite('CommandLineAutoApprover', () => {
 
 		test('should handle mixed configuration with matchCommandLine entries', async () => {
 			setAutoApproveWithCommandLine({
-				'echo': true,  // Regular pattern
-				'ls': { approve: true, matchCommandLine: true },  // Command line pattern
-				'rm': { approve: true, matchCommandLine: false }  // Explicit regular pattern
+				'echo': true, // Regular pattern
+				'ls': { approve: true, matchCommandLine: true }, // Command line pattern
+				'rm': { approve: true, matchCommandLine: false } // Explicit regular pattern
 			});
 
 			// Only the matchCommandLine: true entry should work with isCommandLineAutoApproved
@@ -1025,8 +1066,8 @@ suite('CommandLineAutoApprover', () => {
 			setAutoApproveWithCommandLine({
 				'//': { approve: true, matchCommandLine: true },
 				'/(?:)/': { approve: true, matchCommandLine: true },
-				'/*/': { approve: true, matchCommandLine: true },            // Invalid regex pattern
-				'/.**/': { approve: true, matchCommandLine: true }           // Invalid regex pattern
+				'/*/': { approve: true, matchCommandLine: true }, // Invalid regex pattern
+				'/.**/': { approve: true, matchCommandLine: true } // Invalid regex pattern
 			});
 
 			// These patterns should not cause endless loops and should not match any commands
@@ -1053,11 +1094,11 @@ suite('CommandLineAutoApprover', () => {
 
 		test('should handle mixed valid and problematic regex patterns with matchCommandLine', async () => {
 			setAutoApproveWithCommandLine({
-				'/^echo/': { approve: true, matchCommandLine: true },        // Valid pattern
-				'//': { approve: true, matchCommandLine: true },             // Empty pattern
-				'/^ls/': { approve: true, matchCommandLine: true },          // Valid pattern
-				'/a*/': { approve: true, matchCommandLine: true },           // Potential endless loop
-				'pwd': { approve: true, matchCommandLine: true }             // Valid string pattern
+				'/^echo/': { approve: true, matchCommandLine: true }, // Valid pattern
+				'//': { approve: true, matchCommandLine: true }, // Empty pattern
+				'/^ls/': { approve: true, matchCommandLine: true }, // Valid pattern
+				'/a*/': { approve: true, matchCommandLine: true }, // Potential endless loop
+				'pwd': { approve: true, matchCommandLine: true } // Valid string pattern
 			});
 
 			ok(isCommandLineAutoApproved('echo hello'));
@@ -1068,11 +1109,11 @@ suite('CommandLineAutoApprover', () => {
 
 		test('should handle invalid regex patterns with matchCommandLine gracefully', async () => {
 			setAutoApproveWithCommandLine({
-				'/*/': { approve: true, matchCommandLine: true },                    // Invalid regex - nothing to repeat
-				'/(?:+/': { approve: true, matchCommandLine: true },                 // Invalid regex - incomplete quantifier
-				'/[/': { approve: true, matchCommandLine: true },                    // Invalid regex - unclosed character class
-				'/^echo/': { approve: true, matchCommandLine: true },                // Valid pattern
-				'ls': { approve: true, matchCommandLine: true }                      // Valid string pattern
+				'/*/': { approve: true, matchCommandLine: true }, // Invalid regex - nothing to repeat
+				'/(?:+/': { approve: true, matchCommandLine: true }, // Invalid regex - incomplete quantifier
+				'/[/': { approve: true, matchCommandLine: true }, // Invalid regex - unclosed character class
+				'/^echo/': { approve: true, matchCommandLine: true }, // Valid pattern
+				'ls': { approve: true, matchCommandLine: true } // Valid string pattern
 			});
 
 			// Valid patterns should still work
@@ -1170,7 +1211,7 @@ suite('CommandLineAutoApprover', () => {
 				affectsConfiguration: () => true,
 				affectedKeys: new Set([TerminalChatAgentToolsSettingId.AutoApprove]),
 				source: ConfigurationTarget.USER,
-				change: null!,
+				change: null!
 			});
 		}
 
@@ -1213,15 +1254,12 @@ suite('CommandLineAutoApprover', () => {
 				affectsConfiguration: () => true,
 				affectedKeys: new Set([TerminalChatAgentToolsSettingId.AutoApprove]),
 				source: ConfigurationTarget.USER,
-				change: null!,
+				change: null!
 			});
 		}
 
 		test('should correctly identify default rules vs user-defined rules', async () => {
-			setAutoApproveWithDefaults(
-				{ 'echo': true, 'ls': true, 'pwd': false },
-				{ 'echo': true, 'cat': true }
-			);
+			setAutoApproveWithDefaults({ 'echo': true, 'ls': true, 'pwd': false }, { 'echo': true, 'cat': true });
 
 			strictEqual(await getIsDefaultRule('echo hello'), true, 'echo is in both default and user config with same value - should be marked as default');
 			strictEqual(await getIsDefaultRule('ls -la'), false, 'ls is only in user config - should be marked as user-defined');
@@ -1231,8 +1269,8 @@ suite('CommandLineAutoApprover', () => {
 
 		test('should mark as default when command is only in default config but not in user config', async () => {
 			setAutoApproveWithDefaults(
-				{ 'echo': true, 'ls': true },  // User config (cat is NOT here)
-				{ 'echo': true, 'cat': true }  // Default config (cat IS here)
+				{ 'echo': true, 'ls': true }, // User config (cat is NOT here)
+				{ 'echo': true, 'cat': true } // Default config (cat IS here)
 			);
 
 			// Test that merged config includes all commands
@@ -1244,34 +1282,29 @@ suite('CommandLineAutoApprover', () => {
 			strictEqual(catResult.result, 'approved', 'cat should be approved from default config');
 
 			// cat should be marked as default rule since it comes from default config only
-			strictEqual(isAutoApproveRule(catResult.rule) ? catResult.rule.isDefaultRule : undefined, true, 'cat is only in default config, not in user config - should be marked as default');
+			strictEqual(
+				isAutoApproveRule(catResult.rule) ? catResult.rule.isDefaultRule : undefined,
+				true,
+				'cat is only in default config, not in user config - should be marked as default'
+			);
 		});
 
 		test('should handle default rules with different values', async () => {
-			setAutoApproveWithDefaults(
-				{ 'echo': true, 'rm': true },
-				{ 'echo': false, 'rm': true }
-			);
+			setAutoApproveWithDefaults({ 'echo': true, 'rm': true }, { 'echo': false, 'rm': true });
 
 			strictEqual(await getIsDefaultRule('echo hello'), false, 'echo has different values in default vs user - should be marked as user-defined');
 			strictEqual(await getIsDefaultRule('rm file.txt'), true, 'rm has same value in both - should be marked as default');
 		});
 
 		test('should handle regex patterns as default rules', async () => {
-			setAutoApproveWithDefaults(
-				{ '/^git/': true, '/^npm/': false },
-				{ '/^git/': true, '/^docker/': true }
-			);
+			setAutoApproveWithDefaults({ '/^git/': true, '/^npm/': false }, { '/^git/': true, '/^docker/': true });
 
 			strictEqual(await getIsDefaultRule('git status'), true, 'git pattern matches default - should be marked as default');
 			strictEqual(await getIsDefaultRule('npm install'), false, 'npm pattern is user-only - should be marked as user-defined');
 		});
 
 		test('should handle mixed string and regex patterns', async () => {
-			setAutoApproveWithDefaults(
-				{ 'echo': true, '/^ls/': false },
-				{ 'echo': true, 'cat': true }
-			);
+			setAutoApproveWithDefaults({ 'echo': true, '/^ls/': false }, { 'echo': true, 'cat': true });
 
 			strictEqual(await getIsDefaultRule('echo hello'), true, 'String pattern matching default');
 			strictEqual(await getIsDefaultRule('ls -la'), false, 'Regex pattern user-defined');
@@ -1289,7 +1322,11 @@ suite('CommandLineAutoApprover', () => {
 				}
 			);
 
-			strictEqual(getCommandLineIsDefaultRule('echo hello world'), true, 'echo matches default config exactly using structural equality - should be marked as default');
+			strictEqual(
+				getCommandLineIsDefaultRule('echo hello world'),
+				true,
+				'echo matches default config exactly using structural equality - should be marked as default'
+			);
 			strictEqual(getCommandLineIsDefaultRule('ls -la'), false, 'ls is user-defined only - should be marked as user-defined');
 		});
 
@@ -1306,7 +1343,11 @@ suite('CommandLineAutoApprover', () => {
 			);
 
 			strictEqual(getCommandLineIsDefaultRule('echo hello'), false, 'echo has different matchCommandLine value - should be user-defined');
-			strictEqual(getCommandLineIsDefaultRule('ls -la'), undefined, 'ls matches exactly - should be default (but won\'t match command line check since matchCommandLine is false)');
+			strictEqual(
+				getCommandLineIsDefaultRule('ls -la'),
+				undefined,
+				`ls matches exactly - should be default (but won't match command line check since matchCommandLine is false)`
+			);
 		});
 
 		test('should handle boolean vs object format consistency', async () => {
@@ -1326,30 +1367,21 @@ suite('CommandLineAutoApprover', () => {
 		});
 
 		test('should return undefined for noMatch cases', async () => {
-			setAutoApproveWithDefaults(
-				{ 'echo': true },
-				{ 'cat': true }
-			);
+			setAutoApproveWithDefaults({ 'echo': true }, { 'cat': true });
 
 			strictEqual(await getIsDefaultRule('unknown-command'), undefined, 'Command that matches neither user nor default config');
 			strictEqual(getCommandLineIsDefaultRule('unknown-command'), undefined, 'Command that matches neither user nor default config');
 		});
 
 		test('should handle empty configurations', async () => {
-			setAutoApproveWithDefaults(
-				{},
-				{}
-			);
+			setAutoApproveWithDefaults({}, {});
 
 			strictEqual(await getIsDefaultRule('echo hello'), undefined);
 			strictEqual(getCommandLineIsDefaultRule('echo hello'), undefined);
 		});
 
 		test('should handle only default config with no user overrides', async () => {
-			setAutoApproveWithDefaults(
-				{},
-				{ 'echo': true, 'ls': false }
-			);
+			setAutoApproveWithDefaults({}, { 'echo': true, 'ls': false });
 
 			strictEqual(await getIsDefaultRule('echo hello'), true, 'Commands in default config should be marked as default rules even with empty user config');
 			strictEqual(await getIsDefaultRule('ls -la'), true, 'Commands in default config should be marked as default rules even with empty user config');
@@ -1368,17 +1400,18 @@ suite('CommandLineAutoApprover', () => {
 			);
 
 			strictEqual(getCommandLineIsDefaultRule('npm install'), true, 'npm matches default exactly using structural equality - should be default');
-			strictEqual(getCommandLineIsDefaultRule('git status'), undefined, 'git is user-defined - should be user-defined (but won\'t match command line since matchCommandLine is false)');
+			strictEqual(
+				getCommandLineIsDefaultRule('git status'),
+				undefined,
+				`git is user-defined - should be user-defined (but won't match command line since matchCommandLine is false)`
+			);
 		});
 
 		test('should handle PowerShell case-insensitive matching with defaults', async () => {
 			shell = 'pwsh';
 			os = OperatingSystem.Windows;
 
-			setAutoApproveWithDefaults(
-				{ 'Get-Process': true },
-				{ 'Get-Process': true }
-			);
+			setAutoApproveWithDefaults({ 'Get-Process': true }, { 'Get-Process': true });
 
 			strictEqual(await getIsDefaultRule('Get-Process'), true, 'Case-insensitive PowerShell command matching default');
 			strictEqual(await getIsDefaultRule('get-process'), true, 'Case-insensitive PowerShell command matching default');
@@ -1392,7 +1425,11 @@ suite('CommandLineAutoApprover', () => {
 
 			setAutoApproveWithDefaultsCommandLine(userConfig, defaultConfig);
 
-			strictEqual(getCommandLineIsDefaultRule('test command'), true, 'Even though userConfig and defaultConfig are different object instances, they have the same structure and values, so should be considered default');
+			strictEqual(
+				getCommandLineIsDefaultRule('test command'),
+				true,
+				'Even though userConfig and defaultConfig are different object instances, they have the same structure and values, so should be considered default'
+			);
 		});
 
 		test('should detect structural differences in objects', async () => {
@@ -1417,7 +1454,11 @@ suite('CommandLineAutoApprover', () => {
 			setAutoApproveWithDefaultsCommandLine(userConfig, defaultConfig);
 
 			strictEqual(await getIsDefaultRule('cmd1 arg'), true, 'Boolean type should match default');
-			strictEqual(getCommandLineIsDefaultRule('cmd2 arg'), true, 'Object type should match default using structural equality (even though it\'s a deny rule)');
+			strictEqual(
+				getCommandLineIsDefaultRule('cmd2 arg'),
+				true,
+				`Object type should match default using structural equality (even though it's a deny rule)`
+			);
 		});
 	});
 
@@ -1458,7 +1499,7 @@ suite('CommandLineAutoApprover', () => {
 				affectsConfiguration: () => true,
 				affectedKeys: new Set([TerminalChatAgentToolsSettingId.AutoApprove]),
 				source: ConfigurationTarget.USER,
-				change: null!,
+				change: null!
 			});
 		}
 
@@ -1467,10 +1508,7 @@ suite('CommandLineAutoApprover', () => {
 		}
 
 		test('should include default rules when ignoreDefaultAutoApproveRules is false (default behavior)', async () => {
-			setAutoApproveWithDefaults(
-				{ 'ls': true },
-				{ 'echo': true, 'cat': true }
-			);
+			setAutoApproveWithDefaults({ 'ls': true }, { 'echo': true, 'cat': true });
 			setIgnoreDefaultAutoApproveRules(false);
 
 			ok(await isAutoApproved('ls -la'), 'User-defined rule should work');
@@ -1479,15 +1517,12 @@ suite('CommandLineAutoApprover', () => {
 		});
 
 		test('should exclude default rules when ignoreDefaultAutoApproveRules is true', async () => {
-			setAutoApproveWithDefaults(
-				{ 'ls': true },
-				{ 'echo': true, 'cat': true }
-			);
+			setAutoApproveWithDefaults({ 'ls': true }, { 'echo': true, 'cat': true });
 			setIgnoreDefaultAutoApproveRules(true);
 
 			ok(await isAutoApproved('ls -la'), 'User-defined rule should still work');
-			ok(!await isAutoApproved('echo hello'), 'Default rule should be ignored');
-			ok(!await isAutoApproved('cat file.txt'), 'Default rule should be ignored');
+			ok(!(await isAutoApproved('echo hello')), 'Default rule should be ignored');
+			ok(!(await isAutoApproved('cat file.txt')), 'Default rule should be ignored');
 		});
 
 		test('should attribute workspace-folder-scoped rules to WORKSPACE_FOLDER target', async () => {
@@ -1525,13 +1560,17 @@ suite('CommandLineAutoApprover', () => {
 				affectsConfiguration: () => true,
 				affectedKeys: new Set([TerminalChatAgentToolsSettingId.AutoApprove]),
 				source: ConfigurationTarget.WORKSPACE_FOLDER,
-				change: null!,
+				change: null!
 			});
 
 			const result = await commandLineAutoApprover.isCommandAutoApproved('git status', shell, os, undefined);
 			strictEqual(result.result, 'approved', 'git command should be approved');
 			ok(isAutoApproveRule(result.rule), 'result should have an auto-approve rule');
-			strictEqual(result.rule.sourceTarget, ConfigurationTarget.WORKSPACE_FOLDER, 'workspace-folder-scoped rule should have WORKSPACE_FOLDER source target');
+			strictEqual(
+				result.rule.sourceTarget,
+				ConfigurationTarget.WORKSPACE_FOLDER,
+				'workspace-folder-scoped rule should have WORKSPACE_FOLDER source target'
+			);
 		});
 	});
 });

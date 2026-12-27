@@ -41,8 +41,9 @@ class AnnounceChatConfirmationAction extends Action2 {
 
 	async run(accessor: ServicesAccessor): Promise<void> {
 		const chatWidgetService = accessor.get(IChatWidgetService);
-		const pendingWidget = chatWidgetService.getAllWidgets().find(widget =>
-			widget.viewModel?.model.requestNeedsInput.get() || getPendingMcpAuthenticationResponse(widget.viewModel));
+		const pendingWidget = chatWidgetService
+			.getAllWidgets()
+			.find(widget => widget.viewModel?.model.requestNeedsInput.get() || getPendingMcpAuthenticationResponse(widget.viewModel));
 
 		if (!pendingWidget) {
 			alert(localize('noChatSession', 'No active chat session found.'));
@@ -64,9 +65,7 @@ class AnnounceChatConfirmationAction extends Action2 {
 		let firstConfirmationElement: HTMLElement | undefined;
 
 		const lastItem = viewModel.getItems().at(-1);
-		const lastResponse = viewModel.model.requestNeedsInput.get()
-			? lastItem
-			: getPendingMcpAuthenticationResponse(viewModel) ?? lastItem;
+		const lastResponse = viewModel.model.requestNeedsInput.get() ? lastItem : (getPendingMcpAuthenticationResponse(viewModel) ?? lastItem);
 		if (isResponseVM(lastResponse)) {
 			// Reveal the response so its confirmation widget is rendered (the
 			// chat list is virtualized — querying before reveal can miss it).
@@ -79,9 +78,13 @@ class AnnounceChatConfirmationAction extends Action2 {
 		}
 
 		function getPendingMcpAuthenticationResponse(viewModel: IChatViewModel | undefined): IChatResponseViewModel | undefined {
-			return viewModel?.getItems().findLast((item): item is IChatResponseViewModel =>
-				isResponseVM(item) && item.response.value.some(part =>
-					part.kind === 'mcpAuthenticationRequired' && !part.isUsed && part.servers.get().length > 0));
+			return viewModel
+				?.getItems()
+				.findLast(
+					(item): item is IChatResponseViewModel =>
+						isResponseVM(item) &&
+						item.response.value.some(part => part.kind === 'mcpAuthenticationRequired' && !part.isUsed && part.servers.get().length > 0)
+				);
 		}
 
 		if (firstConfirmationElement) {
@@ -102,7 +105,10 @@ class ToggleThinkingContentAccessibleViewAction extends Action2 {
 	constructor() {
 		super({
 			id: ACTION_ID_TOGGLE_THINKING_CONTENT_ACCESSIBLE_VIEW,
-			title: { value: localize('toggleThinkingContentAccessibleView', 'Toggle Thinking Content in Accessible View'), original: 'Toggle Thinking Content in Accessible View' },
+			title: {
+				value: localize('toggleThinkingContentAccessibleView', 'Toggle Thinking Content in Accessible View'),
+				original: 'Toggle Thinking Content in Accessible View'
+			},
 			category: { value: localize('chat.category', 'Chat'), original: 'Chat' },
 			precondition: ChatContextKeys.enabled,
 			f1: true,
@@ -119,9 +125,10 @@ class ToggleThinkingContentAccessibleViewAction extends Action2 {
 		const includeThinking = isThinkingContentIncludedInAccessibleView(storageService);
 		const updatedValue = !includeThinking;
 		storageService.store(CHAT_ACCESSIBLE_VIEW_INCLUDE_THINKING_STORAGE_KEY, updatedValue, StorageScope.PROFILE, StorageTarget.USER);
-		alert(updatedValue
-			? localize('thinkingContentShown', 'Thinking content will be included in the accessible view.')
-			: localize('thinkingContentHidden', 'Thinking content will be hidden from the accessible view.')
+		alert(
+			updatedValue
+				? localize('thinkingContentShown', 'Thinking content will be included in the accessible view.')
+				: localize('thinkingContentHidden', 'Thinking content will be hidden from the accessible view.')
 		);
 	}
 }

@@ -15,7 +15,6 @@ import { IPickOptions, IQuickInputService, IQuickPickItem } from '../../../../..
 import { IPromptPath, IPromptsService, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
 import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
 
-
 interface IFolderQuickPickItem extends IQuickPickItem {
 	readonly folder: IPromptPath;
 }
@@ -27,7 +26,7 @@ export async function askForPromptSourceFolder(
 	accessor: ServicesAccessor,
 	type: PromptsType,
 	existingFolder?: URI | undefined,
-	isMove: boolean = false,
+	isMove: boolean = false
 ): Promise<IPromptPath | undefined> {
 	const instantiationService = accessor.get(IInstantiationService);
 	const quickInputService = accessor.get(IQuickInputService);
@@ -49,7 +48,7 @@ export async function askForPromptSourceFolder(
 	const pickOptions: IPickOptions<IFolderQuickPickItem> = {
 		placeHolder: existingFolder ? getPlaceholderStringforMove(type, isMove) : getPlaceholderStringforNew(type),
 		canPickMany: false,
-		matchOnDescription: true,
+		matchOnDescription: true
 	};
 
 	// The first folder in the resolved list is the default for new files
@@ -63,14 +62,15 @@ export async function askForPromptSourceFolder(
 		const folderUri = resolved.searchRoot;
 		const isDefault = defaultFolder && isEqual(folderUri, defaultFolder.searchRoot);
 		const sourceDescription = getSourceDescription(resolved.source);
-		const detail = (existingFolder && isEqual(folderUri, existingFolder)) ? localize('current.folder', "Current Location") : undefined;
+		const detail = existingFolder && isEqual(folderUri, existingFolder) ? localize('current.folder', 'Current Location') : undefined;
 
 		// In multi-root workspaces, use workspace-relative labels (which include
 		// the workspace folder name prefix). Otherwise use displayPath.
-		const basePath = (isMultiRoot && resolved.storage === PromptsStorage.local)
-			? labelService.getUriLabel(folderUri, { relative: true })
-			: resolved.displayPath ?? labelService.getUriLabel(folderUri, { relative: resolved.storage === PromptsStorage.local });
-		const label = isDefault ? localize('pathWithDefault', "{0} (default)", basePath) : basePath;
+		const basePath =
+			isMultiRoot && resolved.storage === PromptsStorage.local
+				? labelService.getUriLabel(folderUri, { relative: true })
+				: (resolved.displayPath ?? labelService.getUriLabel(folderUri, { relative: resolved.storage === PromptsStorage.local }));
+		const label = isDefault ? localize('pathWithDefault', '{0} (default)', basePath) : basePath;
 
 		const folder: IPromptPath = { uri: folderUri, storage: resolved.storage, type };
 
@@ -81,7 +81,7 @@ export async function askForPromptSourceFolder(
 			detail,
 			tooltip: labelService.getUriLabel(folderUri),
 			picked: isDefault,
-			folder,
+			folder
 		};
 	});
 
@@ -114,15 +114,15 @@ export async function askForPromptSourceFolder(
 function getPlaceholderStringforNew(type: PromptsType): string {
 	switch (type) {
 		case PromptsType.instructions:
-			return localize('workbench.command.instructions.create.location.placeholder', "Select a location to create the instructions file");
+			return localize('workbench.command.instructions.create.location.placeholder', 'Select a location to create the instructions file');
 		case PromptsType.prompt:
-			return localize('workbench.command.prompt.create.location.placeholder', "Select a location to create the prompt file");
+			return localize('workbench.command.prompt.create.location.placeholder', 'Select a location to create the prompt file');
 		case PromptsType.agent:
-			return localize('workbench.command.agent.create.location.placeholder', "Select a location to create the agent file");
+			return localize('workbench.command.agent.create.location.placeholder', 'Select a location to create the agent file');
 		case PromptsType.skill:
-			return localize('workbench.command.skill.create.location.placeholder', "Select a location to create the skill");
+			return localize('workbench.command.skill.create.location.placeholder', 'Select a location to create the skill');
 		case PromptsType.hook:
-			return localize('workbench.command.hook.create.location.placeholder', "Select a location to create the hook file");
+			return localize('workbench.command.hook.create.location.placeholder', 'Select a location to create the hook file');
 		default:
 			throw new Error('Unknown prompt type');
 	}
@@ -132,13 +132,13 @@ function getPlaceholderStringforMove(type: PromptsType, isMove: boolean): string
 	if (isMove) {
 		switch (type) {
 			case PromptsType.instructions:
-				return localize('instructions.move.location.placeholder', "Select a location to move the instructions file to");
+				return localize('instructions.move.location.placeholder', 'Select a location to move the instructions file to');
 			case PromptsType.prompt:
-				return localize('prompt.move.location.placeholder', "Select a location to move the prompt file to");
+				return localize('prompt.move.location.placeholder', 'Select a location to move the prompt file to');
 			case PromptsType.agent:
-				return localize('agent.move.location.placeholder', "Select a location to move the agent file to");
+				return localize('agent.move.location.placeholder', 'Select a location to move the agent file to');
 			case PromptsType.skill:
-				return localize('skill.move.location.placeholder', "Select a location to move the skill to");
+				return localize('skill.move.location.placeholder', 'Select a location to move the skill to');
 			case PromptsType.hook:
 				throw new Error('Hooks cannot be moved');
 			default:
@@ -147,13 +147,13 @@ function getPlaceholderStringforMove(type: PromptsType, isMove: boolean): string
 	}
 	switch (type) {
 		case PromptsType.instructions:
-			return localize('instructions.copy.location.placeholder', "Select a location to copy the instructions file to");
+			return localize('instructions.copy.location.placeholder', 'Select a location to copy the instructions file to');
 		case PromptsType.prompt:
-			return localize('prompt.copy.location.placeholder', "Select a location to copy the prompt file to");
+			return localize('prompt.copy.location.placeholder', 'Select a location to copy the prompt file to');
 		case PromptsType.agent:
-			return localize('agent.copy.location.placeholder', "Select a location to copy the agent file to");
+			return localize('agent.copy.location.placeholder', 'Select a location to copy the agent file to');
 		case PromptsType.skill:
-			return localize('skill.copy.location.placeholder', "Select a location to copy the skill to");
+			return localize('skill.copy.location.placeholder', 'Select a location to copy the skill to');
 		case PromptsType.hook:
 			throw new Error('Hooks cannot be copied');
 		default:
@@ -177,15 +177,13 @@ export async function showNoFoldersDialog(accessor: ServicesAccessor, type: Prom
 		label: getLearnLabel(type),
 		description: documentationUrl,
 		tooltip: documentationUrl,
-		value: URI.parse(documentationUrl),
+		value: URI.parse(documentationUrl)
 	};
 
-	const result = await quickInputService.pick(
-		[docsQuickPick],
-		{
-			placeHolder: getMissingSourceFolderString(type),
-			canPickMany: false,
-		});
+	const result = await quickInputService.pick([docsQuickPick], {
+		placeHolder: getMissingSourceFolderString(type),
+		canPickMany: false
+	});
 
 	if (result) {
 		await openerService.open(result.value);

@@ -44,10 +44,13 @@ export const emptyTextEditorHintSetting = 'workbench.editor.empty.hint';
 export const emptyEditorHintOpenInMarkdownEditorSetting = 'workbench.editor.experimental.emptyEditorHintOpenInMarkdownEditor';
 
 /** Lets Escape hide either variant of the hint. */
-export const EmptyEditorHintVisible = new RawContextKey<boolean>('emptyEditorHintVisible', false, localize('emptyEditorHintVisible', "Whether the empty editor hint is shown"));
+export const EmptyEditorHintVisible = new RawContextKey<boolean>(
+	'emptyEditorHintVisible',
+	false,
+	localize('emptyEditorHintVisible', 'Whether the empty editor hint is shown')
+);
 
 export class EmptyTextEditorHintContribution extends Disposable implements IEmptyTextEditorHintContribution {
-
 	static readonly ID = EmptyTextEditorHintContributionId;
 
 	private textHintContentWidget: EmptyTextEditorHintContentWidget | EmptyEditorHintActionsWidget | undefined;
@@ -66,7 +69,7 @@ export class EmptyTextEditorHintContribution extends Disposable implements IEmpt
 		@IInlineChatSessionService private readonly inlineChatSessionService: IInlineChatSessionService,
 		@IChatAgentService private readonly chatAgentService: IChatAgentService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IEditorResolverService private readonly editorResolverService: IEditorResolverService,
+		@IEditorResolverService private readonly editorResolverService: IEditorResolverService
 	) {
 		super();
 
@@ -78,29 +81,43 @@ export class EmptyTextEditorHintContribution extends Disposable implements IEmpt
 		this._register(this.chatAgentService.onDidChangeAgents(() => this.update()));
 		this._register(this.editorResolverService.onDidChangeEditorRegistrations(() => this.update()));
 		this._register(this.editor.onDidChangeModelDecorations(() => this.update()));
-		this._register(this.editor.onDidLayoutChange(() => {
-			if (this.actionsRequiredSize) {
+		this._register(
+			this.editor.onDidLayoutChange(() => {
+				if (this.actionsRequiredSize) {
+					this.update();
+				}
+			})
+		);
+		this._register(
+			this.editor.onDidChangeConfiguration((e: ConfigurationChangedEvent) => {
+				if (e.hasChanged(EditorOption.readOnly)) {
+					this.update();
+				}
+			})
+		);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(emptyTextEditorHintSetting) ||
+					e.affectsConfiguration(emptyEditorHintActionsSetting) ||
+					e.affectsConfiguration(emptyEditorHintOpenInMarkdownEditorSetting)
+				) {
+					this.update();
+				}
+			})
+		);
+		this._register(
+			inlineChatSessionService.onWillStartSession(editor => {
+				if (this.editor === editor) {
+					this.disposeHint();
+				}
+			})
+		);
+		this._register(
+			inlineChatSessionService.onDidChangeSessions(() => {
 				this.update();
-			}
-		}));
-		this._register(this.editor.onDidChangeConfiguration((e: ConfigurationChangedEvent) => {
-			if (e.hasChanged(EditorOption.readOnly)) {
-				this.update();
-			}
-		}));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(emptyTextEditorHintSetting) || e.affectsConfiguration(emptyEditorHintActionsSetting) || e.affectsConfiguration(emptyEditorHintOpenInMarkdownEditorSetting)) {
-				this.update();
-			}
-		}));
-		this._register(inlineChatSessionService.onWillStartSession(editor => {
-			if (this.editor === editor) {
-				this.disposeHint();
-			}
-		}));
-		this._register(inlineChatSessionService.onDidChangeSessions(() => {
-			this.update();
-		}));
+			})
+		);
 	}
 
 	protected shouldRenderHint() {
@@ -131,12 +148,11 @@ export class EmptyTextEditorHintContribution extends Disposable implements IEmpt
 			return false;
 		}
 
-		const hasConflictingDecorations = Boolean(this.editor.getLineDecorations(1)?.find((d) =>
-			d.options.beforeContentClassName
-			|| d.options.afterContentClassName
-			|| d.options.before?.content
-			|| d.options.after?.content
-		));
+		const hasConflictingDecorations = Boolean(
+			this.editor
+				.getLineDecorations(1)
+				?.find(d => d.options.beforeContentClassName || d.options.afterContentClassName || d.options.before?.content || d.options.after?.content)
+		);
 		if (hasConflictingDecorations) {
 			return false;
 		}
@@ -150,17 +166,17 @@ export class EmptyTextEditorHintContribution extends Disposable implements IEmpt
 	 * The list of actions is experimental and only offered for new untitled files, not in diff editors.
 	 */
 	private shouldRenderActions(): boolean {
-		return this.isUntitledOutsideDiffEditor()
-			&& this.configurationService.getValue<boolean>(emptyEditorHintActionsSetting) === true
-			&& this.actionsFit();
+		return this.isUntitledOutsideDiffEditor() && this.configurationService.getValue<boolean>(emptyEditorHintActionsSetting) === true && this.actionsFit();
 	}
 
 	private shouldOfferMarkdownEditor(): boolean {
 		const model = this.editor.getModel();
-		return !!model
-			&& this.isUntitledOutsideDiffEditor()
-			&& this.configurationService.getValue<boolean>(emptyEditorHintOpenInMarkdownEditorSetting) === true
-			&& canOpenInMarkdownEditor(this.editorResolverService, model.uri);
+		return (
+			!!model &&
+			this.isUntitledOutsideDiffEditor() &&
+			this.configurationService.getValue<boolean>(emptyEditorHintOpenInMarkdownEditorSetting) === true &&
+			canOpenInMarkdownEditor(this.editorResolverService, model.uri)
+		);
 	}
 
 	private isUntitledOutsideDiffEditor(): boolean {
@@ -196,7 +212,12 @@ export class EmptyTextEditorHintContribution extends Disposable implements IEmpt
 		if (variant && !this.textHintContentWidget) {
 			this.textHintContentWidget = variant === 'actions' ? this.createActionsWidget() : undefined;
 			// The list of actions falls back to the classic hint if it does not fit
-			this.textHintContentWidget ??= this.instantiationService.createInstance(EmptyTextEditorHintContentWidget, this.editor, this.shouldOfferMarkdownEditor(), { close: () => this.hideForModel() });
+			this.textHintContentWidget ??= this.instantiationService.createInstance(
+				EmptyTextEditorHintContentWidget,
+				this.editor,
+				this.shouldOfferMarkdownEditor(),
+				{ close: () => this.hideForModel() }
+			);
 			this.hintVisible.set(true);
 		}
 	}
@@ -214,7 +235,7 @@ export class EmptyTextEditorHintContribution extends Disposable implements IEmpt
 			doesNotFit: () => {
 				this.actionsRequiredSize = widget.requiredSize;
 				this.update();
-			},
+			}
 		});
 		if (!widget.fits) {
 			this.actionsRequiredSize = widget.requiredSize;
@@ -259,7 +280,6 @@ interface IEmptyTextEditorHintContentWidgetOptions {
  * The classic hint: a single line with links, e.g. "Generate code (Ctrl+I), or select a language (Ctrl+K M)."
  */
 export class EmptyTextEditorHintContentWidget extends Disposable implements IContentWidget {
-
 	private static readonly ID = 'editor.widget.emptyHint';
 
 	private domNode: HTMLElement | undefined;
@@ -280,23 +300,32 @@ export class EmptyTextEditorHintContentWidget extends Disposable implements ICon
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IUntitledDocumentTelemetryService private readonly untitledDocumentTelemetryService: IUntitledDocumentTelemetryService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 
 		this.variant = offerMarkdownEditor ? 'classicMarkdownEditor' : 'classic';
 		this.reopener = instantiationService.createInstance(EmptyEditorHintReopener, this.editor);
-		this._register(this.editor.onDidChangeConfiguration((e: ConfigurationChangedEvent) => {
-			if (this.domNode && e.hasChanged(EditorOption.fontInfo)) {
-				this.editor.applyFontInfo(this.domNode);
-			}
-		}));
+		this._register(
+			this.editor.onDidChangeConfiguration((e: ConfigurationChangedEvent) => {
+				if (this.domNode && e.hasChanged(EditorOption.fontInfo)) {
+					this.editor.applyFontInfo(this.domNode);
+				}
+			})
+		);
 		const onDidFocusEditorText = Event.debounce(this.editor.onDidFocusEditorText, () => undefined, 500);
-		this._register(onDidFocusEditorText(() => {
-			if (this.editor.hasTextFocus() && this.isVisible && this.ariaLabel && this.configurationService.getValue(AccessibilityVerbositySettingId.EmptyEditorHint)) {
-				status(this.ariaLabel);
-			}
-		}));
+		this._register(
+			onDidFocusEditorText(() => {
+				if (
+					this.editor.hasTextFocus() &&
+					this.isVisible &&
+					this.ariaLabel &&
+					this.configurationService.getValue(AccessibilityVerbositySettingId.EmptyEditorHint)
+				) {
+					status(this.ariaLabel);
+				}
+			})
+		);
 		this.editor.addContentWidget(this);
 		this.logHintEvent('shown');
 	}
@@ -328,25 +357,29 @@ export class EmptyTextEditorHintContentWidget extends Disposable implements ICon
 		}
 
 		this.contextMenuService.showContextMenu({
-			getAnchor: () => { return new StandardMouseEvent(getActiveWindow(), e); },
+			getAnchor: () => {
+				return new StandardMouseEvent(getActiveWindow(), e);
+			},
 			getActions: () => {
-				return [{
-					id: 'workench.action.disableEmptyEditorHint',
-					label: localize('disableEditorEmptyHint', "Disable Empty Editor Hint"),
-					tooltip: localize('disableEditorEmptyHint', "Disable Empty Editor Hint"),
-					enabled: true,
-					class: undefined,
-					run: () => {
-						disableHint();
+				return [
+					{
+						id: 'workench.action.disableEmptyEditorHint',
+						label: localize('disableEditorEmptyHint', 'Disable Empty Editor Hint'),
+						tooltip: localize('disableEditorEmptyHint', 'Disable Empty Editor Hint'),
+						enabled: true,
+						class: undefined,
+						run: () => {
+							disableHint();
+						}
 					}
-				}
 				];
 			}
 		});
 	}
 
 	private getHint() {
-		const hasInlineChatProvider = this.chatAgentService.getActivatedAgents().filter(candidate => candidate.locations.includes(ChatAgentLocation.EditorInline)).length > 0;
+		const hasInlineChatProvider =
+			this.chatAgentService.getActivatedAgents().filter(candidate => candidate.locations.includes(ChatAgentLocation.EditorInline)).length > 0;
 
 		// the actual command handlers...
 		const askSomethingCommandId = 'inlineChat.start';
@@ -384,11 +417,11 @@ export class EmptyTextEditorHintContentWidget extends Disposable implements ICon
 			...(hasInlineChatProvider ? [askSomething] : []),
 			languageOnClickOrTap,
 			...(this.offerMarkdownEditor ? [openInMarkdownEditor] : []),
-			() => this.disableHint(),
+			() => this.disableHint()
 		];
 		const hintHandler: IContentActionHandler = {
 			disposables: this._store,
-			callback: (index, event) => linkHandlers[Number(index)]?.(event.browserEvent),
+			callback: (index, event) => linkHandlers[Number(index)]?.(event.browserEvent)
 		};
 
 		const keybindingsLookup = [askSomethingCommandId, ChangeLanguageAction.ID];
@@ -397,7 +430,7 @@ export class EmptyTextEditorHintContentWidget extends Disposable implements ICon
 		const { message, ariaLabel } = getHintTexts(hasInlineChatProvider, this.offerMarkdownEditor, keybindingLabels.at(0), keybindingLabels.at(1));
 		const hintElement = renderFormattedText(message, {
 			actionHandler: hintHandler,
-			renderCodeSegments: false,
+			renderCodeSegments: false
 		});
 		hintElement.style.fontStyle = 'italic';
 
@@ -417,11 +450,15 @@ export class EmptyTextEditorHintContentWidget extends Disposable implements ICon
 
 			const { hintElement, ariaLabel } = this.getHint();
 			this.domNode.append(hintElement);
-			this.ariaLabel = ariaLabel.concat(localize('disableHint', ' Toggle {0} in settings to disable this hint.', AccessibilityVerbositySettingId.EmptyEditorHint));
+			this.ariaLabel = ariaLabel.concat(
+				localize('disableHint', ' Toggle {0} in settings to disable this hint.', AccessibilityVerbositySettingId.EmptyEditorHint)
+			);
 
-			this._register(addDisposableListener(this.domNode, 'click', () => {
-				this.editor.focus();
-			}));
+			this._register(
+				addDisposableListener(this.domNode, 'click', () => {
+					this.editor.focus();
+				})
+			);
 
 			this.editor.applyFontInfo(this.domNode);
 			const lineHeight = this.editor.getLineHeightForPosition(new Position(1, 1));
@@ -448,21 +485,87 @@ export class EmptyTextEditorHintContentWidget extends Disposable implements ICon
 /**
  * The message of the classic hint, with its [[links]] in the order of their handlers, and its aria label.
  */
-function getHintTexts(hasInlineChatProvider: boolean, offerMarkdownEditor: boolean, inlineChatKeybinding: string | null | undefined, languageKeybinding: string | null | undefined): { message: string; ariaLabel: string } {
+function getHintTexts(
+	hasInlineChatProvider: boolean,
+	offerMarkdownEditor: boolean,
+	inlineChatKeybinding: string | null | undefined,
+	languageKeybinding: string | null | undefined
+): { message: string; ariaLabel: string } {
 	if (offerMarkdownEditor) {
-		return hasInlineChatProvider ? {
-			message: localize({ key: 'emptyTextEditorHintWithInlineChatAndMarkdownEditor', comment: ['Preserve double-square brackets and their order', 'language refers to a programming language', 'Markdown Editor is the name of an editor'] }, '[[Generate code]] ({0}), [[select a language]] ({1}), or [[open in Markdown Editor]]. Start typing to dismiss or [[don\'t show]] this again.', inlineChatKeybinding ?? '', languageKeybinding ?? '').replaceAll(' ()', ''),
-			ariaLabel: localize('defaultHintAriaLabelWithInlineChatAndMarkdownEditor', 'Execute {0} to ask a question, execute {1} to select a language and get started, or open the file in the Markdown Editor. Start typing to dismiss.', inlineChatKeybinding, languageKeybinding),
-		} : {
-			message: localize({ key: 'emptyTextEditorHintWithMarkdownEditor', comment: ['Preserve double-square brackets and their order', 'language refers to a programming language', 'Markdown Editor is the name of an editor'] }, '[[Select a language]] ({0}) or [[open in Markdown Editor]] to get started. Start typing to dismiss or [[don\'t show]] this again.', languageKeybinding ?? '').replaceAll(' ()', ''),
-			ariaLabel: localize('defaultHintAriaLabelWithMarkdownEditor', 'Execute {0} to select a language and get started, or open the file in the Markdown Editor. Start typing to dismiss.', languageKeybinding),
-		};
+		return hasInlineChatProvider
+			? {
+					message: localize(
+						{
+							key: 'emptyTextEditorHintWithInlineChatAndMarkdownEditor',
+							comment: [
+								'Preserve double-square brackets and their order',
+								'language refers to a programming language',
+								'Markdown Editor is the name of an editor'
+							]
+						},
+						"[[Generate code]] ({0}), [[select a language]] ({1}), or [[open in Markdown Editor]]. Start typing to dismiss or [[don't show]] this again.",
+						inlineChatKeybinding ?? '',
+						languageKeybinding ?? ''
+					).replaceAll(' ()', ''),
+					ariaLabel: localize(
+						'defaultHintAriaLabelWithInlineChatAndMarkdownEditor',
+						'Execute {0} to ask a question, execute {1} to select a language and get started, or open the file in the Markdown Editor. Start typing to dismiss.',
+						inlineChatKeybinding,
+						languageKeybinding
+					)
+				}
+			: {
+					message: localize(
+						{
+							key: 'emptyTextEditorHintWithMarkdownEditor',
+							comment: [
+								'Preserve double-square brackets and their order',
+								'language refers to a programming language',
+								'Markdown Editor is the name of an editor'
+							]
+						},
+						"[[Select a language]] ({0}) or [[open in Markdown Editor]] to get started. Start typing to dismiss or [[don't show]] this again.",
+						languageKeybinding ?? ''
+					).replaceAll(' ()', ''),
+					ariaLabel: localize(
+						'defaultHintAriaLabelWithMarkdownEditor',
+						'Execute {0} to select a language and get started, or open the file in the Markdown Editor. Start typing to dismiss.',
+						languageKeybinding
+					)
+				};
 	}
-	return hasInlineChatProvider ? {
-		message: localize({ key: 'emptyTextEditorHintWithInlineChat', comment: ['Preserve double-square brackets and their order', 'language refers to a programming language'] }, '[[Generate code]] ({0}), or [[select a language]] ({1}). Start typing to dismiss or [[don\'t show]] this again.', inlineChatKeybinding ?? '', languageKeybinding ?? '').replaceAll(' ()', ''),
-		ariaLabel: localize('defaultHintAriaLabelWithInlineChat', 'Execute {0} to ask a question, execute {1} to select a language and get started. Start typing to dismiss.', inlineChatKeybinding, languageKeybinding),
-	} : {
-		message: localize({ key: 'emptyTextEditorHintWithoutInlineChat', comment: ['Preserve double-square brackets and their order', 'language refers to a programming language'] }, '[[Select a language]] ({0}) to get started. Start typing to dismiss or [[don\'t show]] this again.', languageKeybinding ?? '').replaceAll(' ()', ''),
-		ariaLabel: localize('defaultHintAriaLabelWithoutInlineChat', 'Execute {0} to select a language and get started. Start typing to dismiss.', inlineChatKeybinding, languageKeybinding),
-	};
+	return hasInlineChatProvider
+		? {
+				message: localize(
+					{
+						key: 'emptyTextEditorHintWithInlineChat',
+						comment: ['Preserve double-square brackets and their order', 'language refers to a programming language']
+					},
+					"[[Generate code]] ({0}), or [[select a language]] ({1}). Start typing to dismiss or [[don't show]] this again.",
+					inlineChatKeybinding ?? '',
+					languageKeybinding ?? ''
+				).replaceAll(' ()', ''),
+				ariaLabel: localize(
+					'defaultHintAriaLabelWithInlineChat',
+					'Execute {0} to ask a question, execute {1} to select a language and get started. Start typing to dismiss.',
+					inlineChatKeybinding,
+					languageKeybinding
+				)
+			}
+		: {
+				message: localize(
+					{
+						key: 'emptyTextEditorHintWithoutInlineChat',
+						comment: ['Preserve double-square brackets and their order', 'language refers to a programming language']
+					},
+					"[[Select a language]] ({0}) to get started. Start typing to dismiss or [[don't show]] this again.",
+					languageKeybinding ?? ''
+				).replaceAll(' ()', ''),
+				ariaLabel: localize(
+					'defaultHintAriaLabelWithoutInlineChat',
+					'Execute {0} to select a language and get started. Start typing to dismiss.',
+					inlineChatKeybinding,
+					languageKeybinding
+				)
+			};
 }

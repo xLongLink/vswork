@@ -15,11 +15,29 @@ import { Disposable, IDisposable } from '../../../base/common/lifecycle.js';
 import { IWorkspace, IWorkspaceContextService, IWorkspaceFolder } from '../../../platform/workspace/common/workspace.js';
 
 import {
-	ContributedTask, ConfiguringTask, KeyedTaskIdentifier, ITaskExecution, Task, ITaskEvent, TaskEventKind,
-	IPresentationOptions, CommandOptions, ICommandConfiguration, RuntimeType, CustomTask, TaskScope, TaskSource,
-	TaskSourceKind, IExtensionTaskSource, IRunOptions, ITaskSet, TaskGroup, TaskDefinition, PresentationOptions, RunOptions
+	ContributedTask,
+	ConfiguringTask,
+	KeyedTaskIdentifier,
+	ITaskExecution,
+	Task,
+	ITaskEvent,
+	TaskEventKind,
+	IPresentationOptions,
+	CommandOptions,
+	ICommandConfiguration,
+	RuntimeType,
+	CustomTask,
+	TaskScope,
+	TaskSource,
+	TaskSourceKind,
+	IExtensionTaskSource,
+	IRunOptions,
+	ITaskSet,
+	TaskGroup,
+	TaskDefinition,
+	PresentationOptions,
+	RunOptions
 } from '../../contrib/tasks/common/tasks.js';
-
 
 import { IResolveSet, IResolvedVariables } from '../../contrib/tasks/common/taskSystem.js';
 import { ITaskService, ITaskFilter, ITaskProvider } from '../../contrib/tasks/common/taskService.js';
@@ -27,9 +45,23 @@ import { ITaskService, ITaskFilter, ITaskProvider } from '../../contrib/tasks/co
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import { ExtHostContext, MainThreadTaskShape, ExtHostTaskShape, MainContext } from '../common/extHost.protocol.js';
 import {
-	ITaskDefinitionDTO, ITaskExecutionDTO, IProcessExecutionOptionsDTO, ITaskPresentationOptionsDTO,
-	IProcessExecutionDTO, IShellExecutionDTO, IShellExecutionOptionsDTO, ICustomExecutionDTO, ITaskDTO, ITaskSourceDTO, ITaskHandleDTO, ITaskFilterDTO, ITaskProcessStartedDTO, ITaskProcessEndedDTO, ITaskSystemInfoDTO,
-	IRunOptionsDTO, ITaskGroupDTO,
+	ITaskDefinitionDTO,
+	ITaskExecutionDTO,
+	IProcessExecutionOptionsDTO,
+	ITaskPresentationOptionsDTO,
+	IProcessExecutionDTO,
+	IShellExecutionDTO,
+	IShellExecutionOptionsDTO,
+	ICustomExecutionDTO,
+	ITaskDTO,
+	ITaskSourceDTO,
+	ITaskHandleDTO,
+	ITaskFilterDTO,
+	ITaskProcessStartedDTO,
+	ITaskProcessEndedDTO,
+	ITaskSystemInfoDTO,
+	IRunOptionsDTO,
+	ITaskGroupDTO,
 	ITaskProblemMatcherStarted,
 	ITaskProblemMatcherEnded
 } from '../common/shared/tasks.js';
@@ -58,7 +90,7 @@ export namespace TaskProblemMatcherStartedDto {
 			execution: {
 				id: value.execution.id,
 				task: TaskDTO.from(value.execution.task)
-			},
+			}
 		};
 	}
 }
@@ -79,8 +111,6 @@ export namespace TaskProblemMatcherEndedDto {
 		};
 	}
 }
-
-
 
 namespace TaskProcessStartedDTO {
 	export function from(value: ITaskExecution, processId: number): ITaskProcessStartedDTO {
@@ -176,7 +206,7 @@ namespace ProcessExecutionDTO {
 	}
 	export function from(value: ICommandConfiguration): IProcessExecutionDTO {
 		const process: string = Types.isString(value.name) ? value.name : value.name!.value;
-		const args: string[] = value.args ? value.args.map(value => Types.isString(value) ? value : value.value) : [];
+		const args: string[] = value.args ? value.args.map(value => (Types.isString(value) ? value : value.value)) : [];
 		const result: IProcessExecutionDTO = {
 			process: process,
 			args: args
@@ -310,7 +340,7 @@ namespace TaskSourceDTO {
 	export function to(value: ITaskSourceDTO, workspace: IWorkspaceContextService): IExtensionTaskSource {
 		let scope: TaskScope;
 		let workspaceFolder: IWorkspaceFolder | undefined;
-		if ((value.scope === undefined) || ((typeof value.scope === 'number') && (value.scope !== TaskScope.Global))) {
+		if (value.scope === undefined || (typeof value.scope === 'number' && value.scope !== TaskScope.Global)) {
 			if (workspace.getWorkspace().folders.length === 0) {
 				scope = TaskScope.Global;
 				workspaceFolder = undefined;
@@ -357,7 +387,7 @@ namespace TaskDTO {
 			isBackground: task.configurationProperties.isBackground,
 			problemMatchers: [],
 			hasDefinedMatchers: ContributedTask.is(task) ? task.hasDefinedMatchers : false,
-			runOptions: RunOptionsDTO.from(task.runOptions),
+			runOptions: RunOptionsDTO.from(task.runOptions)
 		};
 		result.group = TaskGroupDTO.from(task.configurationProperties.group);
 
@@ -366,9 +396,15 @@ namespace TaskDTO {
 		}
 		if (!ConfiguringTask.is(task) && task.command) {
 			switch (task.command.runtime) {
-				case RuntimeType.Process: result.execution = ProcessExecutionDTO.from(task.command); break;
-				case RuntimeType.Shell: result.execution = ShellExecutionDTO.from(task.command); break;
-				case RuntimeType.CustomExecution: result.execution = CustomExecutionDTO.from(task.command); break;
+				case RuntimeType.Process:
+					result.execution = ProcessExecutionDTO.from(task.command);
+					break;
+				case RuntimeType.Shell:
+					result.execution = ShellExecutionDTO.from(task.command);
+					break;
+				case RuntimeType.CustomExecution:
+					result.execution = CustomExecutionDTO.from(task.command);
+					break;
 			}
 		}
 		if (task.configurationProperties.problemMatchers) {
@@ -381,8 +417,14 @@ namespace TaskDTO {
 		return result;
 	}
 
-	export function to(task: ITaskDTO | undefined, workspace: IWorkspaceContextService, executeOnly: boolean, icon?: { id?: string; color?: string }, hide?: boolean): ContributedTask | undefined {
-		if (!task || (typeof task.name !== 'string')) {
+	export function to(
+		task: ITaskDTO | undefined,
+		workspace: IWorkspaceContextService,
+		executeOnly: boolean,
+		icon?: { id?: string; color?: string },
+		hide?: boolean
+	): ContributedTask | undefined {
+		if (!task || typeof task.name !== 'string') {
 			return undefined;
 		}
 
@@ -405,7 +447,7 @@ namespace TaskDTO {
 
 		const label = nls.localize('task.label', '{0}: {1}', source.label, task.name);
 		const definition = TaskDefinitionDTO.to(task.definition, executeOnly)!;
-		const id = (CustomExecutionDTO.is(task.execution!) && task._id) ? task._id : `${task.source.extensionId}.${definition._key}`;
+		const id = CustomExecutionDTO.is(task.execution!) && task._id ? task._id : `${task.source.extensionId}.${definition._key}`;
 		const result: ContributedTask = new ContributedTask(
 			id, // uuidMap.getUUID(identifier)
 			source,
@@ -436,8 +478,8 @@ namespace TaskGroupDTO {
 			return undefined;
 		}
 		return {
-			_id: (typeof value === 'string') ? value : value._id,
-			isDefault: (typeof value === 'string') ? false : ((typeof value.isDefault === 'string') ? false : value.isDefault)
+			_id: typeof value === 'string' ? value : value._id,
+			isDefault: typeof value === 'string' ? false : typeof value.isDefault === 'string' ? false : value.isDefault
 		};
 	}
 }
@@ -464,7 +506,6 @@ interface IRequestedExecution {
 
 @extHostNamedCustomer(MainContext.MainThreadTask)
 export class MainThreadTask extends Disposable implements MainThreadTaskShape {
-
 	private readonly _extHostContext: IExtHostContext | undefined;
 	private readonly _proxy: ExtHostTaskShape;
 	private readonly _providers: Map<number, { disposable: IDisposable; provider: ITaskProvider }>;
@@ -483,61 +524,62 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 		super();
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostTask);
 		this._providers = new Map();
-		this._register(this._taskService.onDidStateChange(async (event: ITaskEvent) => {
-			if (event.kind === TaskEventKind.Changed) {
-				return;
-			}
+		this._register(
+			this._taskService.onDidStateChange(async (event: ITaskEvent) => {
+				if (event.kind === TaskEventKind.Changed) {
+					return;
+				}
 
-			const task = event.__task;
-			if (event.kind === TaskEventKind.CustomExecutionAccepted) {
-				this.reserveCustomExecution(task);
-				return;
-			}
-			if (event.kind === TaskEventKind.CustomExecutionFinished) {
-				this.endCustomExecution(task);
-				return;
-			}
-			if (event.kind === TaskEventKind.Start) {
-				const execution = TaskExecutionDTO.from(task.getTaskExecution());
-				const isCustomExecution = execution.task?.execution && CustomExecutionDTO.is(execution.task.execution);
-				const starting = isCustomExecution ? this.reserveCustomExecution(task) : undefined;
-				let resolvedDefinition: ITaskDefinitionDTO = execution.task!.definition;
-				if (isCustomExecution && event.resolvedVariables) {
-					const expr = ConfigurationResolverExpression.parse(resolvedDefinition);
-					for (const replacement of expr.unresolved()) {
-						const value = event.resolvedVariables.get(replacement.inner);
-						if (value !== undefined) {
-							expr.resolve(replacement, value);
+				const task = event.__task;
+				if (event.kind === TaskEventKind.CustomExecutionAccepted) {
+					this.reserveCustomExecution(task);
+					return;
+				}
+				if (event.kind === TaskEventKind.CustomExecutionFinished) {
+					this.endCustomExecution(task);
+					return;
+				}
+				if (event.kind === TaskEventKind.Start) {
+					const execution = TaskExecutionDTO.from(task.getTaskExecution());
+					const isCustomExecution = execution.task?.execution && CustomExecutionDTO.is(execution.task.execution);
+					const starting = isCustomExecution ? this.reserveCustomExecution(task) : undefined;
+					let resolvedDefinition: ITaskDefinitionDTO = execution.task!.definition;
+					if (isCustomExecution && event.resolvedVariables) {
+						const expr = ConfigurationResolverExpression.parse(resolvedDefinition);
+						for (const replacement of expr.unresolved()) {
+							const value = event.resolvedVariables.get(replacement.inner);
+							if (value !== undefined) {
+								expr.resolve(replacement, value);
+							}
+						}
+
+						resolvedDefinition = await this._configurationResolverService.resolveAsync(task.getWorkspaceFolder(), expr);
+					}
+					if (isCustomExecution) {
+						if (this._taskStarts.get(task) !== starting) {
+							return;
 						}
 					}
-
-					resolvedDefinition = await this._configurationResolverService.resolveAsync(task.getWorkspaceFolder(), expr);
-				}
-				if (isCustomExecution) {
-					if (this._taskStarts.get(task) !== starting) {
-						return;
+					this._proxy.$onDidStartTask(execution, event.terminalId, resolvedDefinition, starting?.id);
+				} else if (event.kind === TaskEventKind.ProcessStarted) {
+					this._proxy.$onDidStartTaskProcess(TaskProcessStartedDTO.from(task.getTaskExecution(), event.processId));
+				} else if (event.kind === TaskEventKind.ProcessEnded) {
+					this._proxy.$onDidEndTaskProcess(TaskProcessEndedDTO.from(task.getTaskExecution(), event.exitCode));
+				} else if (event.kind === TaskEventKind.End) {
+					if ((ContributedTask.is(task) || CustomTask.is(task)) && task.command?.runtime === RuntimeType.CustomExecution) {
+						this.endCustomExecution(task);
+					} else {
+						this._proxy.$OnDidEndTask(TaskExecutionDTO.from(task.getTaskExecution()));
 					}
+				} else if (event.kind === TaskEventKind.ProblemMatcherStarted) {
+					this._proxy.$onDidStartTaskProblemMatchers(TaskProblemMatcherStartedDto.from({ execution: task.getTaskExecution() }));
+				} else if (event.kind === TaskEventKind.ProblemMatcherEnded) {
+					this._proxy.$onDidEndTaskProblemMatchers(TaskProblemMatcherEndedDto.from({ execution: task.getTaskExecution(), hasErrors: false }));
+				} else if (event.kind === TaskEventKind.ProblemMatcherFoundErrors) {
+					this._proxy.$onDidEndTaskProblemMatchers(TaskProblemMatcherEndedDto.from({ execution: task.getTaskExecution(), hasErrors: true }));
 				}
-				this._proxy.$onDidStartTask(execution, event.terminalId, resolvedDefinition, starting?.id);
-			} else if (event.kind === TaskEventKind.ProcessStarted) {
-				this._proxy.$onDidStartTaskProcess(TaskProcessStartedDTO.from(task.getTaskExecution(), event.processId));
-			} else if (event.kind === TaskEventKind.ProcessEnded) {
-				this._proxy.$onDidEndTaskProcess(TaskProcessEndedDTO.from(task.getTaskExecution(), event.exitCode));
-			} else if (event.kind === TaskEventKind.End) {
-				if ((ContributedTask.is(task) || CustomTask.is(task)) && task.command?.runtime === RuntimeType.CustomExecution) {
-					this.endCustomExecution(task);
-				} else {
-					this._proxy.$OnDidEndTask(TaskExecutionDTO.from(task.getTaskExecution()));
-				}
-			} else if (event.kind === TaskEventKind.ProblemMatcherStarted) {
-				this._proxy.$onDidStartTaskProblemMatchers(TaskProblemMatcherStartedDto.from({ execution: task.getTaskExecution() }));
-			} else if (event.kind === TaskEventKind.ProblemMatcherEnded) {
-				this._proxy.$onDidEndTaskProblemMatchers(TaskProblemMatcherEndedDto.from({ execution: task.getTaskExecution(), hasErrors: false }));
-			} else if (event.kind === TaskEventKind.ProblemMatcherFoundErrors) {
-				this._proxy.$onDidEndTaskProblemMatchers(TaskProblemMatcherEndedDto.from({ execution: task.getTaskExecution(), hasErrors: true }));
-			}
-
-		}));
+			})
+		);
 	}
 
 	private reserveCustomExecution(task: Task) {
@@ -582,7 +624,7 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 	public $registerTaskProvider(handle: number, type: string): Promise<void> {
 		const provider: ITaskProvider = {
 			provideTasks: (validTypes: IStringDictionary<boolean>) => {
-				return Promise.resolve(this._proxy.$provideTasks(handle, validTypes)).then((value) => {
+				return Promise.resolve(this._proxy.$provideTasks(handle, validTypes)).then(value => {
 					const tasks: Task[] = [];
 					for (const dto of value.tasks) {
 						const task = TaskDTO.to(dto, this._workspaceContextServer, true);
@@ -606,10 +648,16 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 				const dto = TaskDTO.from(task);
 
 				if (dto) {
-					dto.name = ((dto.name === undefined) ? '' : dto.name); // Using an empty name causes the name to default to the one given by the provider.
+					dto.name = dto.name === undefined ? '' : dto.name; // Using an empty name causes the name to default to the one given by the provider.
 					return Promise.resolve(this._proxy.$resolveTask(handle, dto)).then(resolvedTask => {
 						if (resolvedTask) {
-							return TaskDTO.to(resolvedTask, this._workspaceContextServer, true, task.configurationProperties.icon, task.configurationProperties.hide);
+							return TaskDTO.to(
+								resolvedTask,
+								this._workspaceContextServer,
+								true,
+								task.configurationProperties.icon,
+								task.configurationProperties.hide
+							);
 						}
 
 						return undefined;
@@ -633,7 +681,7 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 	}
 
 	public $fetchTasks(filter?: ITaskFilterDTO): Promise<ITaskDTO[]> {
-		return this._taskService.tasks(TaskFilterDTO.to(filter)).then((tasks) => {
+		return this._taskService.tasks(TaskFilterDTO.to(filter)).then(tasks => {
 			const result: ITaskDTO[] = [];
 			for (const task of tasks) {
 				const item = TaskDTO.from(task);
@@ -694,39 +742,51 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 				if (workspace) {
 					// Track the execution before resolving the task, since a termination can arrive meanwhile.
 					const requested = this._trackRequestedExecution(value.id);
-					this._taskService.getTask(workspace, value.id, true, value.type).then((task: Task | undefined) => {
-						if (!task) {
+					this._taskService.getTask(workspace, value.id, true, value.type).then(
+						(task: Task | undefined) => {
+							if (!task) {
+								this._untrackRequestedExecution(value.id, requested);
+								reject(new Error('Task not found'));
+							} else {
+								const result: ITaskExecutionDTO = {
+									id: value.id,
+									task: TaskDTO.from(task)
+								};
+								this._taskService
+									.run(task, { onDidSelectInstance: instance => this._setRequestedExecutionTask(requested, instance) })
+									.then(
+										summary => {
+											// Ensure that the task execution gets cleaned up if the exit code is undefined
+											// This can happen when the task has dependent tasks and one of them failed
+											if (summary?.exitCode === undefined || summary.exitCode !== 0) {
+												this._proxy.$OnDidEndTask(result);
+											}
+										},
+										reason => {
+											// eat the error, it has already been surfaced to the user and we don't care about it here
+										}
+									)
+									.finally(() => this._untrackRequestedExecution(value.id, requested));
+								resolve(result);
+							}
+						},
+						_error => {
 							this._untrackRequestedExecution(value.id, requested);
 							reject(new Error('Task not found'));
-						} else {
-							const result: ITaskExecutionDTO = {
-								id: value.id,
-								task: TaskDTO.from(task)
-							};
-							this._taskService.run(task, { onDidSelectInstance: instance => this._setRequestedExecutionTask(requested, instance) }).then(summary => {
-								// Ensure that the task execution gets cleaned up if the exit code is undefined
-								// This can happen when the task has dependent tasks and one of them failed
-								if ((summary?.exitCode === undefined) || (summary.exitCode !== 0)) {
-									this._proxy.$OnDidEndTask(result);
-								}
-							}, reason => {
-								// eat the error, it has already been surfaced to the user and we don't care about it here
-							}).finally(() => this._untrackRequestedExecution(value.id, requested));
-							resolve(result);
 						}
-					}, (_error) => {
-						this._untrackRequestedExecution(value.id, requested);
-						reject(new Error('Task not found'));
-					});
+					);
 				} else {
 					reject(new Error('No workspace folder'));
 				}
 			} else {
 				const task = TaskDTO.to(value, this._workspaceContextServer, true)!;
 				const requested = this._trackRequestedExecution(task._id);
-				this._taskService.run(task, { onDidSelectInstance: instance => this._setRequestedExecutionTask(requested, instance) }).then(undefined, reason => {
-					// eat the error, it has already been surfaced to the user and we don't care about it here
-				}).finally(() => this._untrackRequestedExecution(task._id, requested));
+				this._taskService
+					.run(task, { onDidSelectInstance: instance => this._setRequestedExecutionTask(requested, instance) })
+					.then(undefined, reason => {
+						// eat the error, it has already been surfaced to the user and we don't care about it here
+					})
+					.finally(() => this._untrackRequestedExecution(task._id, requested));
 				const result: ITaskExecutionDTO = {
 					id: task._id,
 					task: TaskDTO.from(task)
@@ -758,21 +818,25 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 	private async _terminateRequestedExecution(requested: IRequestedExecution): Promise<void> {
 		// Until the task system selects an instance, the request is applied on selection.
 		if (requested.task) {
-			await this._taskService.terminate(requested.task).catch(() => { /* already surfaced by the task service */ });
+			await this._taskService.terminate(requested.task).catch(() => {
+				/* already surfaced by the task service */
+			});
 		}
 	}
 
-
 	public $customExecutionComplete(id: string, result?: number): Promise<void> {
 		return new Promise<void>((resolve, reject) => {
-			this._taskService.getActiveTasks().then((tasks) => {
+			this._taskService.getActiveTasks().then(tasks => {
 				for (const task of tasks) {
 					if (id === task._id) {
-						this._taskService.extensionCallbackTaskComplete(task, result).then((value) => {
-							resolve(undefined);
-						}, (error) => {
-							reject(error);
-						});
+						this._taskService.extensionCallbackTaskComplete(task, result).then(
+							value => {
+								resolve(undefined);
+							},
+							error => {
+								reject(error);
+							}
+						);
 						return;
 					}
 				}
@@ -790,14 +854,17 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 			return this._terminateRequestedExecution(requested);
 		}
 		return new Promise<void>((resolve, reject) => {
-			this._taskService.getActiveTasks().then((tasks) => {
+			this._taskService.getActiveTasks().then(tasks => {
 				for (const task of tasks) {
 					if (id === task._id) {
-						this._taskService.terminate(task).then((value) => {
-							resolve(undefined);
-						}, (error) => {
-							reject(undefined);
-						});
+						this._taskService.terminate(task).then(
+							value => {
+								resolve(undefined);
+							},
+							error => {
+								reject(undefined);
+							}
+						);
 						return;
 					}
 				}
@@ -830,39 +897,46 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 				return URI.from({ scheme: info.scheme, authority: info.authority, path });
 			},
 			context: this._extHostContext,
-			resolveVariables: (workspaceFolder: IWorkspaceFolder, toResolve: IResolveSet, target: ConfigurationTarget): Promise<IResolvedVariables | undefined> => {
+			resolveVariables: (
+				workspaceFolder: IWorkspaceFolder,
+				toResolve: IResolveSet,
+				target: ConfigurationTarget
+			): Promise<IResolvedVariables | undefined> => {
 				const vars: string[] = [];
 				toResolve.variables.forEach(item => vars.push(item));
 				return Promise.resolve(this._proxy.$resolveVariables(workspaceFolder.uri, { process: toResolve.process, variables: vars })).then(values => {
 					const partiallyResolvedVars = Array.from(Object.values(values.variables));
 					return new Promise<IResolvedVariables | undefined>((resolve, reject) => {
-						this._configurationResolverService.resolveWithInteraction(workspaceFolder, partiallyResolvedVars, 'tasks', undefined, target).then(resolvedVars => {
-							if (!resolvedVars) {
-								resolve(undefined);
-							}
-
-							const result: IResolvedVariables = {
-								process: undefined,
-								variables: new Map<string, string>()
-							};
-							for (let i = 0; i < partiallyResolvedVars.length; i++) {
-								const variableName = vars[i].substring(2, vars[i].length - 1);
-								if (resolvedVars && values.variables[vars[i]] === vars[i]) {
-									const resolved = resolvedVars.get(variableName);
-									if (typeof resolved === 'string') {
-										result.variables.set(variableName, resolved);
-									}
-								} else {
-									result.variables.set(variableName, partiallyResolvedVars[i]);
+						this._configurationResolverService.resolveWithInteraction(workspaceFolder, partiallyResolvedVars, 'tasks', undefined, target).then(
+							resolvedVars => {
+								if (!resolvedVars) {
+									resolve(undefined);
 								}
+
+								const result: IResolvedVariables = {
+									process: undefined,
+									variables: new Map<string, string>()
+								};
+								for (let i = 0; i < partiallyResolvedVars.length; i++) {
+									const variableName = vars[i].substring(2, vars[i].length - 1);
+									if (resolvedVars && values.variables[vars[i]] === vars[i]) {
+										const resolved = resolvedVars.get(variableName);
+										if (typeof resolved === 'string') {
+											result.variables.set(variableName, resolved);
+										}
+									} else {
+										result.variables.set(variableName, partiallyResolvedVars[i]);
+									}
+								}
+								if (Types.isString(values.process)) {
+									result.process = values.process;
+								}
+								resolve(result);
+							},
+							reason => {
+								reject(reason);
 							}
-							if (Types.isString(values.process)) {
-								result.process = values.process;
-							}
-							resolve(result);
-						}, reason => {
-							reject(reason);
-						});
+						);
 					});
 				});
 			},
@@ -875,5 +949,4 @@ export class MainThreadTask extends Disposable implements MainThreadTaskShape {
 	async $registerSupportedExecutions(custom?: boolean, shell?: boolean, process?: boolean): Promise<void> {
 		return this._taskService.registerSupportedExecutions(custom, shell, process);
 	}
-
 }

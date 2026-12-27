@@ -9,7 +9,6 @@ import { ICommand, ICursorStateComputerData, IEditOperationBuilder } from '../..
 import { ITextModel } from '../../../common/model.js';
 
 export class InPlaceReplaceCommand implements ICommand {
-
 	private readonly _editRange: Range;
 	private readonly _originalSelection: Selection;
 	private readonly _text: string;
@@ -30,12 +29,7 @@ export class InPlaceReplaceCommand implements ICommand {
 
 		if (!this._originalSelection.isEmpty()) {
 			// Preserve selection and extends to typed text
-			return new Selection(
-				srcRange.endLineNumber,
-				srcRange.endColumn - this._text.length,
-				srcRange.endLineNumber,
-				srcRange.endColumn
-			);
+			return new Selection(srcRange.endLineNumber, srcRange.endColumn - this._text.length, srcRange.endLineNumber, srcRange.endColumn);
 		}
 
 		return new Selection(

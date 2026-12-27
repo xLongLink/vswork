@@ -16,7 +16,11 @@ import { IVoiceSessionController } from './voiceSessionController.js';
  * context-free invocations consult the host's current session. Returns `false`
  * when the explicit input cannot take Voice Mode.
  */
-export async function retargetVoiceToInput(widget: IChatWidget | undefined, commandService: ICommandService, controller: IVoiceSessionController): Promise<boolean> {
+export async function retargetVoiceToInput(
+	widget: IChatWidget | undefined,
+	commandService: ICommandService,
+	controller: IVoiceSessionController
+): Promise<boolean> {
 	let resource = widget?.resolveVoiceTarget();
 	if (!widget) {
 		const currentSession = await commandService.executeCommand<string | undefined>('_chat.voice.getCurrentSession');
@@ -58,7 +62,7 @@ export function acceptVoiceInput(widget: IChatWidget | undefined, text: string, 
 	return widget.acceptInput(combineVoiceInput(widget.getInput(), text), {
 		preserveFocus: true,
 		isVoiceModeInput,
-		...(viewModel.model?.requestInProgress?.get() === true ? { queue: ChatRequestQueueKind.Steering } : {}),
+		...(viewModel.model?.requestInProgress?.get() === true ? { queue: ChatRequestQueueKind.Steering } : {})
 	});
 }
 

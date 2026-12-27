@@ -23,7 +23,12 @@ import { CreateSlashCommandsUsageTracker } from './createSlashCommandsUsageTrack
 import { ChatEntitlement, IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { logSettingExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
-import { ChatRequestAgentSubcommandPart, ChatRequestDynamicVariablePart, ChatRequestSlashCommandPart, IParsedChatRequest } from '../common/requestParser/chatParserTypes.js';
+import {
+	ChatRequestAgentSubcommandPart,
+	ChatRequestDynamicVariablePart,
+	ChatRequestSlashCommandPart,
+	IParsedChatRequest
+} from '../common/requestParser/chatParserTypes.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { TipEligibilityTracker } from './chatTipEligibilityTracker.js';
 import { ChatTipExperiment, ChatTipTier, extractCommandIds, ITipBuildContext, ITipDefinition, TIP_CATALOG } from './chatTipCatalog.js';
@@ -42,7 +47,11 @@ type ChatTipEvent = {
 
 type ChatTipClassification = {
 	tipId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The identifier of the tip.' };
-	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The action performed on the tip (shown, dismissed, navigateNext, navigatePrevious, hidden, disabled, commandClicked).' };
+	action: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The action performed on the tip (shown, dismissed, navigateNext, navigatePrevious, hidden, disabled, commandClicked).';
+	};
 	commandId?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The command ID that was clicked, if applicable.' };
 	owner: 'meganrogge';
 	comment: 'Tracks user interactions with chat tips to understand which tips resonate and which are dismissed.';
@@ -202,7 +211,7 @@ export function selectWelcomeTip(
 	dismissedIds: ReadonlySet<string>,
 	select: (candidates: readonly ITipDefinition[]) => ITipDefinition | undefined,
 	configurationService: IConfigurationService,
-	telemetryService: ITelemetryService,
+	telemetryService: ITelemetryService
 ): ITipDefinition | undefined {
 	let remaining = candidates;
 	for (let tip = select(remaining); tip; tip = select(remaining)) {
@@ -259,7 +268,6 @@ export class ChatTipService extends Disposable implements IChatTipService {
 	 */
 	private _contextKeyService: IContextKeyService | undefined;
 
-
 	private readonly _tracker: TipEligibilityTracker;
 	private readonly _createSlashCommandsUsageTracker: CreateSlashCommandsUsageTracker;
 	private _thinkingPhrasesEverModified: boolean;
@@ -280,48 +288,62 @@ export class ChatTipService extends Disposable implements IChatTipService {
 		@ITelemetryService private readonly _telemetryService: ITelemetryService,
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@IWorkbenchAssignmentService private readonly _assignmentService: IWorkbenchAssignmentService,
-		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService
 	) {
 		super();
 		this._tracker = this._register(instantiationService.createInstance(TipEligibilityTracker, TIP_CATALOG));
-		this._createSlashCommandsUsageTracker = this._register(new CreateSlashCommandsUsageTracker(this._chatService, this._storageService, () => this._contextKeyService));
+		this._createSlashCommandsUsageTracker = this._register(
+			new CreateSlashCommandsUsageTracker(this._chatService, this._storageService, () => this._contextKeyService)
+		);
 		this._fetchExperimentalTipMessages();
 		this._register(this._assignmentService.onDidRefetchAssignments(() => this._fetchExperimentalTipMessages()));
 		const copyTreatments = [...new Set(coalesce(TIP_CATALOG.map(tip => tip.copyTreatment)))];
-		this._register(registerExperimentTreatments(copyTreatments, 'ChatTips', values => {
-			copyTreatments.forEach((treatment, index) => {
-				const value = values[index];
-				if (value === undefined) {
-					this._experimentalTipMessages.delete(treatment);
-				} else {
-					this._experimentalTipMessages.set(treatment, value);
+		this._register(
+			registerExperimentTreatments(
+				copyTreatments,
+				'ChatTips',
+				values => {
+					copyTreatments.forEach((treatment, index) => {
+						const value = values[index];
+						if (value === undefined) {
+							this._experimentalTipMessages.delete(treatment);
+						} else {
+							this._experimentalTipMessages.set(treatment, value);
+						}
+						this._resolvedCopyTreatments.add(treatment);
+					});
+				},
+				this._assignmentService,
+				this._logService
+			)
+		);
+		this._register(
+			this._chatEntitlementService.onDidChangeQuotaExceeded(() => {
+				if (this._chatEntitlementService.quotas.chat?.percentRemaining === 0 && this._shownTip) {
+					this.hideTip();
 				}
-				this._resolvedCopyTreatments.add(treatment);
-			});
-		}, this._assignmentService, this._logService));
-		this._register(this._chatEntitlementService.onDidChangeQuotaExceeded(() => {
-			if (this._chatEntitlementService.quotas.chat?.percentRemaining === 0 && this._shownTip) {
-				this.hideTip();
-			}
-		}));
+			})
+		);
 
-		this._register(this._chatService.onDidSubmitRequest(e => {
-			const message = e.message ?? this._chatService.getSession(e.chatSessionResource)?.lastRequest?.message;
-			if (!message) {
-				return;
-			}
+		this._register(
+			this._chatService.onDidSubmitRequest(e => {
+				const message = e.message ?? this._chatService.getSession(e.chatSessionResource)?.lastRequest?.message;
+				if (!message) {
+					return;
+				}
 
-			if (this._hasFileOrFolderReference(message)) {
-				this._tracker.recordCommandExecuted(TipTrackingCommands.AttachFilesReferenceUsed);
-			}
+				if (this._hasFileOrFolderReference(message)) {
+					this._tracker.recordCommandExecuted(TipTrackingCommands.AttachFilesReferenceUsed);
+				}
 
-			const slashCommandTrackingId = this._getSlashCommandTrackingId(message);
-			if (slashCommandTrackingId) {
-				this._tracker.recordCommandExecuted(slashCommandTrackingId);
-			}
+				const slashCommandTrackingId = this._getSlashCommandTrackingId(message);
+				if (slashCommandTrackingId) {
+					this._tracker.recordCommandExecuted(slashCommandTrackingId);
+				}
 
-			this._hideShownTipIfNowIneligible();
-		}));
+				this._hideShownTipIfNowIneligible();
+			})
+		);
 
 		this._thinkingPhrasesEverModified = this._storageService.getBoolean(ChatTipStorageKeys.ThinkingPhrasesEverModified, StorageScope.APPLICATION, false);
 		if (!this._thinkingPhrasesEverModified && this._isSettingModified(ChatConfiguration.ThinkingPhrases)) {
@@ -329,12 +351,14 @@ export class ChatTipService extends Disposable implements IChatTipService {
 			this._storageService.store(ChatTipStorageKeys.ThinkingPhrasesEverModified, true, StorageScope.APPLICATION, StorageTarget.MACHINE);
 		}
 		if (!this._thinkingPhrasesEverModified) {
-			this._register(this._configurationService.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration(ChatConfiguration.ThinkingPhrases)) {
-					this._thinkingPhrasesEverModified = true;
-					this._storageService.store(ChatTipStorageKeys.ThinkingPhrasesEverModified, true, StorageScope.APPLICATION, StorageTarget.MACHINE);
-				}
-			}));
+			this._register(
+				this._configurationService.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration(ChatConfiguration.ThinkingPhrases)) {
+						this._thinkingPhrasesEverModified = true;
+						this._storageService.store(ChatTipStorageKeys.ThinkingPhrasesEverModified, true, StorageScope.APPLICATION, StorageTarget.MACHINE);
+					}
+				})
+			);
 		}
 
 		// Dynamic commands (e.g. 'workbench.action.chat.openPlan') are registered at
@@ -342,15 +366,17 @@ export class ChatTipService extends Disposable implements IChatTipService {
 		// Re-evaluate the shown tip whenever any command is registered so that tips are
 		// neither shown with dead links nor permanently blocked from appearing due to a
 		// registration race at startup.
-		this._register(CommandsRegistry.onDidRegisterCommand(commandId => {
-			this._hideShownTipIfNowIneligible();
-			// If the newly registered command was a requirement that blocked a tip from
-			// being selected, reset the cached selection so the next getWelcomeTip call
-			// can re-pick the most suitable tip.
-			if (this._tipRequestId === 'welcome' && TIP_CATALOG.some(tip => tip.requiresCommands?.includes(commandId))) {
-				this._tipRequestId = undefined;
-			}
-		}));
+		this._register(
+			CommandsRegistry.onDidRegisterCommand(commandId => {
+				this._hideShownTipIfNowIneligible();
+				// If the newly registered command was a requirement that blocked a tip from
+				// being selected, reset the cached selection so the next getWelcomeTip call
+				// can re-pick the most suitable tip.
+				if (this._tipRequestId === 'welcome' && TIP_CATALOG.some(tip => tip.requiresCommands?.includes(commandId))) {
+					this._tipRequestId = undefined;
+				}
+			})
+		);
 	}
 
 	private _hasFileOrFolderReference(message: IParsedChatRequest): boolean {
@@ -415,18 +441,22 @@ export class ChatTipService extends Disposable implements IChatTipService {
 	registerTipProvider(provider: IChatTipProvider): IDisposable {
 		const store = new DisposableStore();
 		this._tipProviders.add(provider);
-		store.add(provider.onDidChange(() => {
-			this._isNavigatingTips = false;
-			this._onDidChangeTip.fire();
-		}));
-		store.add(toDisposable(() => {
-			this._tipProviders.delete(provider);
-			if (this._activeTipProvider === provider) {
-				this._activeTipProvider = undefined;
-				this._activeProvidedTip = undefined;
+		store.add(
+			provider.onDidChange(() => {
+				this._isNavigatingTips = false;
 				this._onDidChangeTip.fire();
-			}
-		}));
+			})
+		);
+		store.add(
+			toDisposable(() => {
+				this._tipProviders.delete(provider);
+				if (this._activeTipProvider === provider) {
+					this._activeTipProvider = undefined;
+					this._activeProvidedTip = undefined;
+					this._onDidChangeTip.fire();
+				}
+			})
+		);
 		return store;
 	}
 
@@ -661,8 +691,10 @@ export class ChatTipService extends Disposable implements IChatTipService {
 
 	private _hasSingleForegroundChatSurface(contextKeyService: IContextKeyService): boolean {
 		const foregroundSessionCount = contextKeyService.getContextKeyValue<number>(ChatContextKeys.foregroundSessionCount.key);
-		return foregroundSessionCount === 1
-			|| (foregroundSessionCount === 0 && contextKeyService.getContextKeyValue<boolean>(IsSessionsWindowContext.key) === true);
+		return (
+			foregroundSessionCount === 1 ||
+			(foregroundSessionCount === 0 && contextKeyService.getContextKeyValue<boolean>(IsSessionsWindowContext.key) === true)
+		);
 	}
 
 	private _findNextEligibleTip(currentTipId: string, contextKeyService: IContextKeyService): ITipDefinition | undefined {
@@ -725,9 +757,17 @@ export class ChatTipService extends Disposable implements IChatTipService {
 		this._tracker.recordCurrentMode(contextKeyService);
 
 		const dismissedIds = new Set(this._getDismissedTipIds());
-		const eligibleTips = TIP_CATALOG.filter(tip => (tip.experimentSetting !== undefined || !dismissedIds.has(tip.id)) && this._isEligible(tip, contextKeyService));
+		const eligibleTips = TIP_CATALOG.filter(
+			tip => (tip.experimentSetting !== undefined || !dismissedIds.has(tip.id)) && this._isEligible(tip, contextKeyService)
+		);
 
-		const selectedTip = selectWelcomeTip(eligibleTips, dismissedIds, tips => this._selectTipByTier(tips), this._configurationService, this._telemetryService);
+		const selectedTip = selectWelcomeTip(
+			eligibleTips,
+			dismissedIds,
+			tips => this._selectTipByTier(tips),
+			this._configurationService,
+			this._telemetryService
+		);
 
 		if (!selectedTip) {
 			return undefined;
@@ -864,9 +904,7 @@ export class ChatTipService extends Disposable implements IChatTipService {
 		}
 
 		const fallbackIndex = direction === 1 ? 0 : orderedTips.length - 1;
-		const nextIndex = currentIndex === -1
-			? fallbackIndex
-			: (currentIndex + direction + orderedTips.length) % orderedTips.length;
+		const nextIndex = currentIndex === -1 ? fallbackIndex : (currentIndex + direction + orderedTips.length) % orderedTips.length;
 		const candidate = orderedTips[nextIndex];
 		if (candidate) {
 			this._logTipTelemetry(previousTip.id, direction === 1 ? 'navigateNext' : 'navigatePrevious');
@@ -1019,11 +1057,13 @@ export class ChatTipService extends Disposable implements IChatTipService {
 
 	private _isSettingModified(key: string): boolean {
 		const inspected = this._configurationService.inspect(key);
-		return inspected.userValue !== undefined
-			|| inspected.userLocalValue !== undefined
-			|| inspected.userRemoteValue !== undefined
-			|| inspected.workspaceValue !== undefined
-			|| inspected.workspaceFolderValue !== undefined;
+		return (
+			inspected.userValue !== undefined ||
+			inspected.userLocalValue !== undefined ||
+			inspected.userRemoteValue !== undefined ||
+			inspected.workspaceValue !== undefined ||
+			inspected.workspaceFolderValue !== undefined
+		);
 	}
 
 	private _getCurrentChatModelId(contextKeyService: IContextKeyService): string {
@@ -1071,18 +1111,18 @@ export class ChatTipService extends Disposable implements IChatTipService {
 		const rawMessage = tipDef.buildMessage(ctx);
 
 		// Add "Tip:" prefix once here, avoiding duplication in individual tip definitions
-		const prefixedMessage = localize('tipPrefix', "**Tip:** {0}", rawMessage.value);
+		const prefixedMessage = localize('tipPrefix', '**Tip:** {0}', rawMessage.value);
 
 		// Auto-extract enabled commands from the built message
 		const enabledCommands = extractCommandIds(prefixedMessage);
 
 		const markdown = new MarkdownString(prefixedMessage, {
-			isTrusted: enabledCommands.length > 0 ? { enabledCommands } : false,
+			isTrusted: enabledCommands.length > 0 ? { enabledCommands } : false
 		});
 		return {
 			id: tipDef.id,
 			content: markdown,
-			enabledCommands,
+			enabledCommands
 		};
 	}
 
@@ -1090,7 +1130,7 @@ export class ChatTipService extends Disposable implements IChatTipService {
 		this._telemetryService.publicLog2<ChatTipEvent, ChatTipClassification>('chatTip', {
 			tipId,
 			action,
-			commandId,
+			commandId
 		});
 	}
 

@@ -7,12 +7,34 @@ import { CancellationToken } from '../../../../../base/common/cancellation.js';
 import { Schemas } from '../../../../../base/common/network.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { createLazyCustomizationMarketplaceProvider, CustomizationMarketplaceMediaType, ICustomizationMarketplaceProvider, ICustomizationMarketplaceSourceEntry, ICustomizationMarketplaceSourceInfo, ICustomizationMarketplaceSourcePage, ICustomizationMarketplaceSourceQuery } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { CustomizationMarketplaceConfiguration, CustomizationMarketplaceSources } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import {
+	createLazyCustomizationMarketplaceProvider,
+	CustomizationMarketplaceMediaType,
+	ICustomizationMarketplaceProvider,
+	ICustomizationMarketplaceSourceEntry,
+	ICustomizationMarketplaceSourceInfo,
+	ICustomizationMarketplaceSourcePage,
+	ICustomizationMarketplaceSourceQuery
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	CustomizationMarketplaceConfiguration,
+	CustomizationMarketplaceSources
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ChatConfiguration } from '../../common/constants.js';
-import { DEFAULT_PLUGIN_MARKETPLACE, IMarketplaceReference, parseMarketplaceReference, parseProviderMarketplaceReference } from '../../common/plugins/marketplaceReference.js';
-import { getMarketplacePluginRepositoryUri, IMarketplacePlugin, IPluginMarketplaceService, MarketplaceType, PluginSourceKind } from '../../common/plugins/pluginMarketplaceService.js';
+import {
+	DEFAULT_PLUGIN_MARKETPLACE,
+	IMarketplaceReference,
+	parseMarketplaceReference,
+	parseProviderMarketplaceReference
+} from '../../common/plugins/marketplaceReference.js';
+import {
+	getMarketplacePluginRepositoryUri,
+	IMarketplacePlugin,
+	IPluginMarketplaceService,
+	MarketplaceType,
+	PluginSourceKind
+} from '../../common/plugins/pluginMarketplaceService.js';
 
 const defaultMarketplaceReference = parseMarketplaceReference(DEFAULT_PLUGIN_MARKETPLACE)!;
 const defaultMarketplaceId = defaultMarketplaceReference.canonicalId;
@@ -22,8 +44,8 @@ const pluginMarketplaceSourceInfo: ICustomizationMarketplaceSourceInfo = {
 		ChatConfiguration.PluginsEnabled,
 		ChatConfiguration.PluginMarketplaces,
 		ChatConfiguration.ExtraMarketplaces,
-		CustomizationMarketplaceConfiguration.AgentFinderPublicFeedEnabled,
-	],
+		CustomizationMarketplaceConfiguration.AgentFinderPublicFeedEnabled
+	]
 };
 const allMarketplaceTypes = new Set([MarketplaceType.Claude, MarketplaceType.Copilot, MarketplaceType.OpenPlugin]);
 const copilotMarketplaceTypes = new Set([MarketplaceType.Copilot, MarketplaceType.OpenPlugin]);
@@ -37,7 +59,11 @@ export function getPluginCustomizationMarketplaceSourceId(reference: IMarketplac
 	return `${CustomizationMarketplaceSources.PluginMarketplaces.id}.${reference.canonicalId}`;
 }
 
-export function getPluginCustomizationMarketplaceNavigationSourceId(configurationService: IConfigurationService, reference: IMarketplaceReference, githubFeedAvailable: boolean): string {
+export function getPluginCustomizationMarketplaceNavigationSourceId(
+	configurationService: IConfigurationService,
+	reference: IMarketplaceReference,
+	githubFeedAvailable: boolean
+): string {
 	return isPluginMarketplaceAvailableInDiscover(configurationService, reference, githubFeedAvailable)
 		? getPluginCustomizationMarketplaceSourceId(reference)
 		: CustomizationMarketplaceSources.AgentFinderPublicFeed.id;
@@ -46,19 +72,23 @@ export function getPluginCustomizationMarketplaceNavigationSourceId(configuratio
 export function getPluginCustomizationMarketplaceSourceIdFromIdentifier(identifier: string): string | undefined {
 	try {
 		const value: unknown = JSON.parse(identifier);
-		return Array.isArray(value) && typeof value[0] === 'string'
-			? `${CustomizationMarketplaceSources.PluginMarketplaces.id}.${value[0]}`
-			: undefined;
+		return Array.isArray(value) && typeof value[0] === 'string' ? `${CustomizationMarketplaceSources.PluginMarketplaces.id}.${value[0]}` : undefined;
 	} catch {
 		return undefined;
 	}
 }
 
-export function isPluginMarketplaceAvailableInDiscover(configurationService: IConfigurationService, marketplace: IMarketplaceReference | string, githubFeedAvailable: boolean): boolean {
-	return !githubFeedAvailable ||
+export function isPluginMarketplaceAvailableInDiscover(
+	configurationService: IConfigurationService,
+	marketplace: IMarketplaceReference | string,
+	githubFeedAvailable: boolean
+): boolean {
+	return (
+		!githubFeedAvailable ||
 		configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.MarketplaceEnabled) !== true ||
 		configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.AgentFinderPublicFeedEnabled) !== true ||
-		!isDefaultPluginMarketplace(marketplace);
+		!isDefaultPluginMarketplace(marketplace)
+	);
 }
 
 export function isDefaultPluginMarketplace(marketplace: IMarketplaceReference | string): boolean {
@@ -69,37 +99,33 @@ export function isDefaultPluginMarketplace(marketplace: IMarketplaceReference | 
 export function getPluginCustomizationMarketplaceSourceInfos(
 	configurationService: IConfigurationService,
 	marketplaceService: IPluginMarketplaceService,
-	githubFeedAvailable: boolean,
+	githubFeedAvailable: boolean
 ): readonly ICustomizationMarketplaceSourceInfo[] {
 	if (configurationService.getValue<boolean>(ChatConfiguration.PluginsEnabled) !== true) {
 		return [];
 	}
-	return marketplaceService.getMarketplaceReferences()
+	return marketplaceService
+		.getMarketplaceReferences()
 		.filter(reference => isPluginMarketplaceAvailableInDiscover(configurationService, reference, githubFeedAvailable))
 		.map(toPluginCustomizationMarketplaceSourceInfo);
 }
 
 export function getAllPluginCustomizationMarketplaceSourceInfos(marketplaceService: IPluginMarketplaceService): readonly ICustomizationMarketplaceSourceInfo[] {
-	return [
-		pluginMarketplaceSourceInfo,
-		...marketplaceService.getMarketplaceReferences().map(toPluginCustomizationMarketplaceSourceInfo),
-	];
+	return [pluginMarketplaceSourceInfo, ...marketplaceService.getMarketplaceReferences().map(toPluginCustomizationMarketplaceSourceInfo)];
 }
 
 export function createPluginCustomizationMarketplaceProviders(
 	instantiationService: IInstantiationService,
 	configurationService: IConfigurationService,
 	marketplaceService: IPluginMarketplaceService,
-	githubFeedAvailable: boolean,
+	githubFeedAvailable: boolean
 ): readonly ICustomizationMarketplaceProvider[] {
-	return marketplaceService.getMarketplaceReferences()
+	return marketplaceService
+		.getMarketplaceReferences()
 		.filter(reference => isPluginMarketplaceAvailableInDiscover(configurationService, reference, githubFeedAvailable))
 		.map(reference => {
 			const id = getPluginCustomizationMarketplaceSourceId(reference);
-			return createLazyCustomizationMarketplaceProvider(
-				id,
-				() => instantiationService.createInstance(PluginCustomizationMarketplaceProvider, reference),
-			);
+			return createLazyCustomizationMarketplaceProvider(id, () => instantiationService.createInstance(PluginCustomizationMarketplaceProvider, reference));
 		});
 }
 
@@ -107,7 +133,7 @@ function toPluginCustomizationMarketplaceSourceInfo(reference: IMarketplaceRefer
 	return {
 		...pluginMarketplaceSourceInfo,
 		id: getPluginCustomizationMarketplaceSourceId(reference),
-		displayName: reference.displayLabel,
+		displayName: reference.displayLabel
 	};
 }
 
@@ -116,7 +142,7 @@ export class PluginCustomizationMarketplaceProvider implements ICustomizationMar
 
 	constructor(
 		private readonly reference: IMarketplaceReference,
-		@IPluginMarketplaceService private readonly marketplaceService: IPluginMarketplaceService,
+		@IPluginMarketplaceService private readonly marketplaceService: IPluginMarketplaceService
 	) {
 		this.id = getPluginCustomizationMarketplaceSourceId(reference);
 	}
@@ -130,18 +156,21 @@ export class PluginCustomizationMarketplaceProvider implements ICustomizationMar
 			return { items: [], total: 0 };
 		}
 		const registry = this.reference.canonicalId === defaultMarketplaceId ? 'default' : 'custom';
-		const page = await this.marketplaceService.queryMarketplacePlugins({
-			text: options.query,
-			pageSize: options.pageSize ?? 30,
-			cursor: options.cursor,
-			marketplaceIds: new Set([this.reference.canonicalId]),
-			marketplaceTypes,
-		}, token);
+		const page = await this.marketplaceService.queryMarketplacePlugins(
+			{
+				text: options.query,
+				pageSize: options.pageSize ?? 30,
+				cursor: options.cursor,
+				marketplaceIds: new Set([this.reference.canonicalId]),
+				marketplaceTypes
+			},
+			token
+		);
 		return {
 			items: page.items.map(plugin => toMarketplaceEntry(plugin, registry, !!options.query)),
 			total: page.total,
 			nextCursor: page.nextCursor,
-			...(page.errors.length ? { warning: page.errors.map(error => `${error.marketplace}: ${error.message}`).join('; ') } : {}),
+			...(page.errors.length ? { warning: page.errors.map(error => `${error.marketplace}: ${error.message}`).join('; ') } : {})
 		};
 	}
 }
@@ -170,8 +199,8 @@ function toMarketplaceEntry(plugin: IMarketplacePlugin, registry: 'custom' | 'de
 			name: plugin.name,
 			marketplace: plugin.marketplaceName,
 			marketplaceId: plugin.marketplaceReference.canonicalId,
-			marketplaceSource: plugin.marketplaceReference.rawValue,
-		},
+			marketplaceSource: plugin.marketplaceReference.rawValue
+		}
 	};
 }
 

@@ -29,13 +29,16 @@ function createMockAccessor(id: string): MockAccessor {
 		id,
 		updateCount: 0,
 		disposed: false,
-		update() { this.updateCount++; },
-		dispose() { this.disposed = true; }
+		update() {
+			this.updateCount++;
+		},
+		dispose() {
+			this.disposed = true;
+		}
 	};
 }
 
 suite('LanguageStatus - Dedicated Entry Deduplication', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	/**
@@ -132,7 +135,11 @@ suite('LanguageStatus - Dedicated Entry Deduplication', () => {
 		const result = runDedicatedEntryUpdate(
 			['status-A', 'status-A'], // duplicate IDs
 			existing,
-			(id) => { const e = createMockAccessor(id); createdEntries.push(e); return e; }
+			id => {
+				const e = createMockAccessor(id);
+				createdEntries.push(e);
+				return e;
+			}
 		);
 
 		// Fixed: only one entry should be created, and it should be updated
@@ -152,7 +159,11 @@ suite('LanguageStatus - Dedicated Entry Deduplication', () => {
 		const result = runDedicatedEntryUpdateBuggy(
 			['status-A', 'status-A'], // duplicate IDs
 			existing,
-			(id) => { const e = createMockAccessor(id); createdEntries.push(e); return e; }
+			id => {
+				const e = createMockAccessor(id);
+				createdEntries.push(e);
+				return e;
+			}
 		);
 
 		// Buggy: two entries are created, the first is orphaned (overwritten in map)
@@ -176,7 +187,11 @@ suite('LanguageStatus - Dedicated Entry Deduplication', () => {
 		const result = runDedicatedEntryUpdate(
 			['status-A', 'status-A'], // duplicate IDs
 			existing,
-			(id) => { const e = createMockAccessor(id); createdEntries.push(e); return e; }
+			id => {
+				const e = createMockAccessor(id);
+				createdEntries.push(e);
+				return e;
+			}
 		);
 
 		assert.strictEqual(createdEntries.length, 0, 'should not create any new entries');
@@ -195,7 +210,11 @@ suite('LanguageStatus - Dedicated Entry Deduplication', () => {
 		const result = runDedicatedEntryUpdate(
 			['status-A', 'status-B', 'status-A'], // A appears twice, B once
 			existing,
-			(id) => { const e = createMockAccessor(id); createdEntries.push(e); return e; }
+			id => {
+				const e = createMockAccessor(id);
+				createdEntries.push(e);
+				return e;
+			}
 		);
 
 		assert.strictEqual(createdEntries.length, 1, 'should create one new entry (for first status-A)');

@@ -77,7 +77,11 @@ export function getTextMateWasm(isBuilt: boolean): Promise<VSCodeTextmate> {
  */
 export function createTextMateWasmOnigLib(): Promise<vscodeTextmate.IOnigLib> {
 	return Promise.resolve({
-		createOnigScanner: () => { throw new Error('The WebAssembly build of vscode-textmate uses its own Oniguruma'); },
-		createOnigString: () => { throw new Error('The WebAssembly build of vscode-textmate uses its own Oniguruma'); },
+		createOnigScanner: () => {
+			throw new Error('The WebAssembly build of vscode-textmate uses its own Oniguruma');
+		},
+		createOnigString: () => {
+			throw new Error('The WebAssembly build of vscode-textmate uses its own Oniguruma');
+		}
 	});
 }

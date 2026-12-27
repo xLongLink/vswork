@@ -12,9 +12,40 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
 import { IPagedRenderer } from '../../../../base/browser/ui/list/listPaging.js';
 import { IExtension, ExtensionContainers, ExtensionState, IExtensionsWorkbenchService, IExtensionsViewState } from '../common/extensions.js';
-import { ManageExtensionAction, ExtensionStatusLabelAction, RemoteInstallAction, ExtensionStatusAction, LocalInstallAction, ButtonWithDropDownExtensionAction, InstallDropdownAction, InstallingLabelAction, ButtonWithDropdownExtensionActionViewItem, DropDownExtensionAction, WebInstallAction, MigrateDeprecatedExtensionAction, SetLanguageAction, ClearLanguageAction, UpdateAction } from './extensionsActions.js';
+import {
+	ManageExtensionAction,
+	ExtensionStatusLabelAction,
+	RemoteInstallAction,
+	ExtensionStatusAction,
+	LocalInstallAction,
+	ButtonWithDropDownExtensionAction,
+	InstallDropdownAction,
+	InstallingLabelAction,
+	ButtonWithDropdownExtensionActionViewItem,
+	DropDownExtensionAction,
+	WebInstallAction,
+	MigrateDeprecatedExtensionAction,
+	SetLanguageAction,
+	ClearLanguageAction,
+	UpdateAction
+} from './extensionsActions.js';
 import { areSameExtensions } from '../../../../platform/extensionManagement/common/extensionManagementUtil.js';
-import { RatingsWidget, InstallCountWidget, RecommendationWidget, RemoteBadgeWidget, ExtensionPackCountWidget as ExtensionPackBadgeWidget, SyncIgnoredWidget, ExtensionHoverWidget, ExtensionRuntimeStatusWidget, ExtensionRestartRequiredWidget, PreReleaseBookmarkWidget, PublisherWidget, ExtensionKindIndicatorWidget, ExtensionIconWidget, ExtensionWidget } from './extensionsWidgets.js';
+import {
+	RatingsWidget,
+	InstallCountWidget,
+	RecommendationWidget,
+	RemoteBadgeWidget,
+	ExtensionPackCountWidget as ExtensionPackBadgeWidget,
+	SyncIgnoredWidget,
+	ExtensionHoverWidget,
+	ExtensionRuntimeStatusWidget,
+	ExtensionRestartRequiredWidget,
+	PreReleaseBookmarkWidget,
+	PublisherWidget,
+	ExtensionKindIndicatorWidget,
+	ExtensionIconWidget,
+	ExtensionWidget
+} from './extensionsWidgets.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
@@ -42,8 +73,12 @@ export interface ITemplateData {
 }
 
 export class Delegate implements IListVirtualDelegate<IExtension> {
-	getHeight() { return EXTENSION_LIST_ELEMENT_HEIGHT; }
-	getTemplateId() { return 'extension'; }
+	getHeight() {
+		return EXTENSION_LIST_ELEMENT_HEIGHT;
+	}
+	getTemplateId() {
+		return 'extension';
+	}
 }
 
 export type ExtensionListRendererOptions = {
@@ -53,7 +88,6 @@ export type ExtensionListRendererOptions = {
 };
 
 export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
-
 	constructor(
 		private readonly extensionViewState: IExtensionsViewState,
 		private readonly options: ExtensionListRendererOptions,
@@ -62,10 +96,12 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IExtensionsWorkbenchService private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
 		@IWorkbenchExtensionEnablementService private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
-		@IContextMenuService private readonly contextMenuService: IContextMenuService,
-	) { }
+		@IContextMenuService private readonly contextMenuService: IContextMenuService
+	) {}
 
-	get templateId() { return 'extension'; }
+	get templateId() {
+		return 'extension';
+	}
 
 	renderTemplate(root: HTMLElement): ITemplateData {
 		const recommendationWidget = this.instantiationService.createInstance(RecommendationWidget, append(root, $('.extension-bookmark-container')));
@@ -100,7 +136,8 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 							menuActionsOrProvider: { getActions: () => action.menuActions },
 							menuActionClassNames: action.menuActionClassNames
 						},
-						this.contextMenuService);
+						this.contextMenuService
+					);
 				}
 				if (action instanceof DropDownExtensionAction) {
 					return action.createActionViewItem(options);
@@ -127,14 +164,18 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 			extensionStatusIconAction,
 			this.instantiationService.createInstance(ManageExtensionAction)
 		];
-		const extensionHoverWidget = this.instantiationService.createInstance(ExtensionHoverWidget, { target: root, position: this.options.hoverOptions.position }, extensionStatusIconAction);
+		const extensionHoverWidget = this.instantiationService.createInstance(
+			ExtensionHoverWidget,
+			{ target: root, position: this.options.hoverOptions.position },
+			extensionStatusIconAction
+		);
 
 		const widgets = [
-			new class extends ExtensionWidget {
+			new (class extends ExtensionWidget {
 				render(): void {
 					element.classList.toggle('deprecated', !!this.extension?.deprecationInfo);
 				}
-			}(),
+			})(),
 			iconWidget,
 			recommendationWidget,
 			preReleaseWidget,
@@ -147,7 +188,7 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 			this.instantiationService.createInstance(ExtensionRuntimeStatusWidget, this.extensionViewState, activationStatus),
 			this.instantiationService.createInstance(InstallCountWidget, installCount, true),
 			this.instantiationService.createInstance(RatingsWidget, ratings, true),
-			this.instantiationService.createInstance(ExtensionKindIndicatorWidget, extensionKindIndicator, true),
+			this.instantiationService.createInstance(ExtensionKindIndicatorWidget, extensionKindIndicator, true)
 		];
 		const extensionContainers: ExtensionContainers = this.instantiationService.createInstance(ExtensionContainers, [...actions, ...widgets]);
 
@@ -155,7 +196,14 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 		const disposable = combinedDisposable(...actions, ...widgets, actionbar, actionBarListener, extensionContainers);
 
 		return {
-			root, element, name, installCount, ratings, description, disposables: [disposable], actionbar,
+			root,
+			element,
+			name,
+			installCount,
+			ratings,
+			description,
+			disposables: [disposable],
+			actionbar,
 			extensionDisposables: [],
 			set extension(extension: IExtension) {
 				extensionContainers.extension = extension;
@@ -182,7 +230,9 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 
 		if (extension.state !== ExtensionState.Uninstalled && !extension.server) {
 			// Get the extension if it is installed and has no server information
-			extension = this.extensionsWorkbenchService.local.filter(e => e.server === extension.server && areSameExtensions(e.identifier, extension.identifier))[0] || extension;
+			extension =
+				this.extensionsWorkbenchService.local.filter(e => e.server === extension.server && areSameExtensions(e.identifier, extension.identifier))[0] ||
+				extension;
 		}
 
 		data.extensionDisposables = dispose(data.extensionDisposables);
@@ -201,21 +251,34 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 		data.ratings.style.display = '';
 		data.extension = extension;
 
-		if (extension.gallery && extension.gallery.properties && extension.gallery.properties.localizedLanguages && extension.gallery.properties.localizedLanguages.length) {
+		if (
+			extension.gallery &&
+			extension.gallery.properties &&
+			extension.gallery.properties.localizedLanguages &&
+			extension.gallery.properties.localizedLanguages.length
+		) {
 			data.description.textContent = extension.gallery.properties.localizedLanguages.map(name => name[0].toLocaleUpperCase() + name.slice(1)).join(', ');
 		}
 
-		this.extensionViewState.onFocus(e => {
-			if (areSameExtensions(extension.identifier, e.identifier)) {
-				data.actionbar.setFocusable(true);
-			}
-		}, this, data.extensionDisposables);
+		this.extensionViewState.onFocus(
+			e => {
+				if (areSameExtensions(extension.identifier, e.identifier)) {
+					data.actionbar.setFocusable(true);
+				}
+			},
+			this,
+			data.extensionDisposables
+		);
 
-		this.extensionViewState.onBlur(e => {
-			if (areSameExtensions(extension.identifier, e.identifier)) {
-				data.actionbar.setFocusable(false);
-			}
-		}, this, data.extensionDisposables);
+		this.extensionViewState.onBlur(
+			e => {
+				if (areSameExtensions(extension.identifier, e.identifier)) {
+					data.actionbar.setFocusable(false);
+				}
+			},
+			this,
+			data.extensionDisposables
+		);
 	}
 
 	disposeElement(extension: IExtension, index: number, data: ITemplateData): void {
@@ -231,7 +294,9 @@ export class Renderer implements IPagedRenderer<IExtension, ITemplateData> {
 registerThemingParticipant((theme: IColorTheme, collector: ICssStyleCollector) => {
 	const verifiedPublisherIconColor = theme.getColor(extensionVerifiedPublisherIconColor);
 	if (verifiedPublisherIconColor) {
-		const disabledVerifiedPublisherIconColor = verifiedPublisherIconColor.transparent(.5).makeOpaque(WORKBENCH_BACKGROUND(theme));
-		collector.addRule(`.extensions-list .monaco-list .monaco-list-row.disabled:not(.selected) .author .verified-publisher ${ThemeIcon.asCSSSelector(verifiedPublisherIcon)} { color: ${disabledVerifiedPublisherIconColor}; }`);
+		const disabledVerifiedPublisherIconColor = verifiedPublisherIconColor.transparent(0.5).makeOpaque(WORKBENCH_BACKGROUND(theme));
+		collector.addRule(
+			`.extensions-list .monaco-list .monaco-list-row.disabled:not(.selected) .author .verified-publisher ${ThemeIcon.asCSSSelector(verifiedPublisherIcon)} { color: ${disabledVerifiedPublisherIconColor}; }`
+		);
 	}
 });

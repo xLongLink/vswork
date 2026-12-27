@@ -12,9 +12,7 @@ suite('ChatDebugFilterState', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('parseTimeToken', () => {
-
 		suite('before: prefix', () => {
-
 			test('year only — rounds to end of year', () => {
 				const result = parseTimeToken('before:2026', 'before');
 				assert.strictEqual(result, new Date(2026, 11, 31, 23, 59, 59, 999).getTime());
@@ -53,7 +51,6 @@ suite('ChatDebugFilterState', () => {
 		});
 
 		suite('after: prefix', () => {
-
 			test('year only — start of year', () => {
 				const result = parseTimeToken('after:2026', 'after');
 				assert.strictEqual(result, new Date(2026, 0, 1, 0, 0, 0, 0).getTime());
@@ -86,7 +83,6 @@ suite('ChatDebugFilterState', () => {
 		});
 
 		suite('no match', () => {
-
 			test('returns undefined for empty string', () => {
 				assert.strictEqual(parseTimeToken('', 'before'), undefined);
 			});
@@ -105,7 +101,6 @@ suite('ChatDebugFilterState', () => {
 		});
 
 		suite('embedded in text', () => {
-
 			test('extracts token from surrounding text', () => {
 				const result = parseTimeToken('some text before:2026-03-03 more text', 'before');
 				assert.strictEqual(result, new Date(2026, 2, 3, 23, 59, 59, 999).getTime());

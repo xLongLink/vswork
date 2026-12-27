@@ -14,7 +14,17 @@ import { StorageScope } from '../../../../platform/storage/common/storage.js';
 import { IWorkspaceFolderData } from '../../../../platform/workspace/common/workspace.js';
 import { IResolvedValue } from '../../../services/configurationResolver/common/configurationResolverExpression.js';
 import { McpTaskManager } from './mcpTaskManager.js';
-import { IMcpServerConnection, LazyCollectionState, McpCollectionDefinition, McpCollectionReference, McpConnectionState, McpDefinitionReference, McpServerDefinition, McpServerLaunch, McpStartServerInteraction } from './mcpTypes.js';
+import {
+	IMcpServerConnection,
+	LazyCollectionState,
+	McpCollectionDefinition,
+	McpCollectionReference,
+	McpConnectionState,
+	McpDefinitionReference,
+	McpServerDefinition,
+	McpServerLaunch,
+	McpStartServerInteraction
+} from './mcpTypes.js';
 import { MCP } from './modelContextProtocol.js';
 
 export const IMcpRegistry = createDecorator<IMcpRegistry>('mcpRegistry');
@@ -41,11 +51,16 @@ export interface IMcpHostDelegate {
 	expandEnvironmentVariables(serverDefinition: McpServerDefinition, launch: McpServerLaunch): Promise<McpServerLaunch>;
 	/** Expands matcher strings against this host's environment without authorizing a server or exposing the whole environment. */
 	resolvePolicyVariables(values: readonly string[]): Promise<McpServerPolicyValues>;
-	start(collectionDefinition: McpCollectionDefinition, serverDefinition: McpServerDefinition, resolvedLaunch: McpServerLaunch, options?: {
-		errorOnUserInteraction?: boolean;
-		/** Expansions used to authorize this launch, retained for request-destination checks. */
-		policyValues?: McpServerPolicyValues;
-	}): IMcpMessageTransport;
+	start(
+		collectionDefinition: McpCollectionDefinition,
+		serverDefinition: McpServerDefinition,
+		resolvedLaunch: McpServerLaunch,
+		options?: {
+			errorOnUserInteraction?: boolean;
+			/** Expansions used to authorize this launch, retained for request-destination checks. */
+			policyValues?: McpServerPolicyValues;
+		}
+	): IMcpMessageTransport;
 }
 
 export interface IMcpResolveConnectionOptions {
@@ -91,7 +106,10 @@ export interface IMcpRegistry {
 	readonly lazyCollectionState: IObservable<{ state: LazyCollectionState; collections: McpCollectionDefinition[] }>;
 
 	/** Helper function to observe a definition by its reference. */
-	getServerDefinition(collectionRef: McpDefinitionReference, definitionRef: McpDefinitionReference): IObservable<{ server: McpServerDefinition | undefined; collection: McpCollectionDefinition | undefined }>;
+	getServerDefinition(
+		collectionRef: McpDefinitionReference,
+		definitionRef: McpDefinitionReference
+	): IObservable<{ server: McpServerDefinition | undefined; collection: McpCollectionDefinition | undefined }>;
 
 	/** Discover new collections, returning newly-discovered ones. */
 	discoverCollections(): Promise<McpCollectionDefinition[]>;

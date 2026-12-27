@@ -38,7 +38,6 @@ interface ILoadedCanvasDefinitions {
  * Pending, failed, and non-authoritative refreshes retain the current list; authoritative results replace it, including with an empty list.
  */
 export class CanvasDefinitionStore extends Disposable {
-
 	/** The current owner's selected definitions in menu order, empty until a listing for that owner succeeds. */
 	readonly definitions: IObservable<readonly ICanvasDefinition[]>;
 
@@ -51,7 +50,7 @@ export class CanvasDefinitionStore extends Disposable {
 	constructor(
 		source: (reader: IReaderWithStore) => ICanvasDefinitionSource | undefined,
 		private readonly logPrefix: string,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		const request = derived<ICanvasDefinitionRequest | undefined>(this, reader => {
@@ -64,20 +63,24 @@ export class CanvasDefinitionStore extends Disposable {
 			// Derived from the requested owner so readers never pair it with another owner's definitions.
 			return ownerKey !== undefined && loaded?.ownerKey === ownerKey ? loaded.definitions : [];
 		});
-		this._register(autorun(reader => {
-			const next = request.read(reader);
-			if (next?.ownerKey !== this.ownerKey) {
-				this.ownerKey = next?.ownerKey;
-				this.loaded.set(undefined, undefined);
-			}
-			if (next) {
-				this.refreshDelayer.trigger(() => this.refreshes.queue(next.ownerKey, () => this.refresh(next))).catch(error => {
-					if (!isCancellationError(error)) {
-						this.logService.error(`${this.logPrefix} Failed to schedule registered canvas refresh`, error);
-					}
-				});
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const next = request.read(reader);
+				if (next?.ownerKey !== this.ownerKey) {
+					this.ownerKey = next?.ownerKey;
+					this.loaded.set(undefined, undefined);
+				}
+				if (next) {
+					this.refreshDelayer
+						.trigger(() => this.refreshes.queue(next.ownerKey, () => this.refresh(next)))
+						.catch(error => {
+							if (!isCancellationError(error)) {
+								this.logService.error(`${this.logPrefix} Failed to schedule registered canvas refresh`, error);
+							}
+						});
+				}
+			})
+		);
 	}
 
 	private async refresh(request: ICanvasDefinitionRequest): Promise<void> {

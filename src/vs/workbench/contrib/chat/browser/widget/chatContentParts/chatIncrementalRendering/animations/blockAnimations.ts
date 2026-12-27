@@ -21,8 +21,7 @@ const STAGGER_DELAY_MS = 150;
  * variables to new top-level children so they reveal sequentially.
  */
 export class BlockAnimation implements IIncrementalRenderingAnimation {
-
-	constructor(private readonly _style: 'fade' | 'rise' | 'blur' | 'scale' | 'slide' | 'reveal') { }
+	constructor(private readonly _style: 'fade' | 'rise' | 'blur' | 'scale' | 'slide' | 'reveal') {}
 
 	animate(children: HTMLCollection, fromIndex: number, currentCount: number, elapsed: number): void {
 		const className = `chat-smooth-animate-${this._style}`;
@@ -40,14 +39,18 @@ export class BlockAnimation implements IIncrementalRenderingAnimation {
 			child.style.setProperty('--chat-smooth-duration', `${ANIMATION_DURATION_MS}ms`);
 			child.style.setProperty('--chat-smooth-delay', `${childDelay}ms`);
 
-			child.addEventListener('animationend', (e) => {
-				if (e.target !== child) {
-					return;
-				}
-				child.classList.remove(className);
-				child.style.removeProperty('--chat-smooth-duration');
-				child.style.removeProperty('--chat-smooth-delay');
-			}, { once: true });
+			child.addEventListener(
+				'animationend',
+				e => {
+					if (e.target !== child) {
+						return;
+					}
+					child.classList.remove(className);
+					child.style.removeProperty('--chat-smooth-duration');
+					child.style.removeProperty('--chat-smooth-delay');
+				},
+				{ once: true }
+			);
 		}
 	}
 }

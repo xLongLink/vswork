@@ -11,7 +11,6 @@ import { createTextModel } from '../../../../test/common/testTextModel.js';
 import { TestDecorationProvider } from './foldingModel.test.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
-
 interface ExpectedRange {
 	startLineNumber: number;
 	endLineNumber: number;
@@ -25,21 +24,26 @@ suite('Hidden Range Model', () => {
 	}
 
 	function assertRanges(actual: IRange[], expectedRegions: ExpectedRange[], message?: string) {
-		assert.deepStrictEqual(actual.map(r => ({ startLineNumber: r.startLineNumber, endLineNumber: r.endLineNumber })), expectedRegions, message);
+		assert.deepStrictEqual(
+			actual.map(r => ({ startLineNumber: r.startLineNumber, endLineNumber: r.endLineNumber })),
+			expectedRegions,
+			message
+		);
 	}
 
 	test('hasRanges', () => {
 		const lines = [
-		/* 1*/	'/**',
-		/* 2*/	' * Comment',
-		/* 3*/	' */',
-		/* 4*/	'class A {',
-		/* 5*/	'  void foo() {',
-		/* 6*/	'    if (true) {',
-		/* 7*/	'      //hello',
-		/* 8*/	'    }',
-		/* 9*/	'  }',
-		/* 10*/	'}'];
+			/* 1*/ '/**',
+			/* 2*/ ' * Comment',
+			/* 3*/ ' */',
+			/* 4*/ 'class A {',
+			/* 5*/ '  void foo() {',
+			/* 6*/ '    if (true) {',
+			/* 7*/ '      //hello',
+			/* 8*/ '    }',
+			/* 9*/ '  }',
+			/* 10*/ '}'
+		];
 
 		const textModel = store.add(createTextModel(lines.join('\n')));
 		const foldingModel = new FoldingModel(textModel, new TestDecorationProvider(textModel));

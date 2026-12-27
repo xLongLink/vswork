@@ -57,22 +57,29 @@ export function shouldConfirmExternalSessionVisibilityChange(mode: ChatExternalS
 	}
 }
 
-export function getExternalSessionBannerSelectedMode(initialMode: ChatExternalSessionsMode | undefined, configuredMode: ChatExternalSessionsMode): ChatExternalSessionsMode {
+export function getExternalSessionBannerSelectedMode(
+	initialMode: ChatExternalSessionsMode | undefined,
+	configuredMode: ChatExternalSessionsMode
+): ChatExternalSessionsMode {
 	return initialMode ?? configuredMode;
 }
 
 export function getExternalSessionVisibilityConfirmation(mode: ChatExternalSessionsMode, updatedAt: Date, now: number, productName: string): IConfirmation {
-	const message = mode === ChatExternalSessionsMode.Recent
-		? localize('externalSessionBanner.confirm.recent.message', "This session may no longer appear in {0}", productName)
-		: localize('externalSessionBanner.confirm.message', "This session will no longer appear in {0}", productName);
-	const primaryButton = localize({ key: 'externalSessionBanner.confirm.save', comment: ['&& denotes a mnemonic'] }, "&&Save Anyway");
+	const message =
+		mode === ChatExternalSessionsMode.Recent
+			? localize('externalSessionBanner.confirm.recent.message', 'This session may no longer appear in {0}', productName)
+			: localize('externalSessionBanner.confirm.message', 'This session will no longer appear in {0}', productName);
+	const primaryButton = localize({ key: 'externalSessionBanner.confirm.save', comment: ['&& denotes a mnemonic'] }, '&&Save Anyway');
 
 	if (mode === ChatExternalSessionsMode.Recent) {
 		return {
 			type: 'warning',
 			message,
-			detail: localize('externalSessionBanner.confirm.recent.detail', "Only up to the 2 most recently updated external sessions from the last 7 days will be shown. Are you sure you want to save this change?"),
-			primaryButton,
+			detail: localize(
+				'externalSessionBanner.confirm.recent.detail',
+				'Only up to the 2 most recently updated external sessions from the last 7 days will be shown. Are you sure you want to save this change?'
+			),
+			primaryButton
 		};
 	}
 
@@ -80,26 +87,42 @@ export function getExternalSessionVisibilityConfirmation(mode: ChatExternalSessi
 		return {
 			type: 'warning',
 			message,
-			detail: localize('externalSessionBanner.confirm.none.detail', "The option you selected hides sessions created in another application, including the session you currently have open. Are you sure you want to save this change?"),
-			primaryButton,
+			detail: localize(
+				'externalSessionBanner.confirm.none.detail',
+				'The option you selected hides sessions created in another application, including the session you currently have open. Are you sure you want to save this change?'
+			),
+			primaryButton
 		};
 	}
 
 	const daysAgo = Math.max(1, Math.ceil((now - updatedAt.getTime()) / DAY));
-	const lastUpdated = daysAgo === 1
-		? localize('externalSessionBanner.confirm.oneDayAgo', "1 day ago")
-		: localize('externalSessionBanner.confirm.daysAgo', "{0} days ago", daysAgo);
-	const detail = mode === ChatExternalSessionsMode.Last24Hours
-		? localize('externalSessionBanner.confirm.lastDay.detail', "Only external sessions updated in the last day will be shown. This session was last updated {0}. Are you sure you want to save this change?", lastUpdated)
-		: mode === ChatExternalSessionsMode.Last7Days
-			? localize('externalSessionBanner.confirm.last7Days.detail', "Only external sessions updated in the last 7 days will be shown. This session was last updated {0}. Are you sure you want to save this change?", lastUpdated)
-			: localize('externalSessionBanner.confirm.last30Days.detail', "Only external sessions updated in the last 30 days will be shown. This session was last updated {0}. Are you sure you want to save this change?", lastUpdated);
+	const lastUpdated =
+		daysAgo === 1
+			? localize('externalSessionBanner.confirm.oneDayAgo', '1 day ago')
+			: localize('externalSessionBanner.confirm.daysAgo', '{0} days ago', daysAgo);
+	const detail =
+		mode === ChatExternalSessionsMode.Last24Hours
+			? localize(
+					'externalSessionBanner.confirm.lastDay.detail',
+					'Only external sessions updated in the last day will be shown. This session was last updated {0}. Are you sure you want to save this change?',
+					lastUpdated
+				)
+			: mode === ChatExternalSessionsMode.Last7Days
+				? localize(
+						'externalSessionBanner.confirm.last7Days.detail',
+						'Only external sessions updated in the last 7 days will be shown. This session was last updated {0}. Are you sure you want to save this change?',
+						lastUpdated
+					)
+				: localize(
+						'externalSessionBanner.confirm.last30Days.detail',
+						'Only external sessions updated in the last 30 days will be shown. This session was last updated {0}. Are you sure you want to save this change?',
+						lastUpdated
+					);
 
 	return { type: 'warning', message, detail, primaryButton };
 }
 
 export class ExternalSessionBanner extends Disposable {
-
 	readonly domNode: HTMLElement;
 
 	private readonly _session: ISettableObservable<ISession | undefined>;
@@ -122,7 +145,7 @@ export class ExternalSessionBanner extends Disposable {
 		@IInstantiationService instantiationService: IInstantiationService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IProductService private readonly _productService: IProductService,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super();
 
@@ -133,97 +156,121 @@ export class ExternalSessionBanner extends Disposable {
 
 		this.domNode = dom.append(container, dom.$('.external-session-banner.hidden'));
 		this.domNode.setAttribute('role', 'group');
-		this.domNode.setAttribute('aria-label', localize('externalSessionBanner.ariaLabel', "External session visibility"));
+		this.domNode.setAttribute('aria-label', localize('externalSessionBanner.ariaLabel', 'External session visibility'));
 
 		const content = dom.append(this.domNode, dom.$('.external-session-banner-content'));
 		dom.append(content, dom.$('.external-session-banner-message')).textContent = localize(
 			'externalSessionBanner.message',
-			"{0} picked up this session, which was created in another application.",
+			'{0} picked up this session, which was created in another application.',
 			this._productService.nameShort
 		);
 		const description = dom.append(content, dom.$('.external-session-banner-description', { role: 'status' }));
 
 		const controls = dom.append(content, dom.$('.external-session-banner-controls'));
 		const selectContainer = dom.append(controls, dom.$('.external-session-banner-select'));
-		const selectedIndex = Math.max(0, this._options.findIndex(option => option.mode === this._selectedMode));
-		this._selectBox = this._register(new SelectBox(
-			this._options.map(option => option.item),
-			selectedIndex,
-			contextViewService,
-			defaultSelectBoxStyles,
-			{
-				ariaLabel: localize('externalSessionBanner.select.ariaLabel', "External sessions to show"),
-				hideDisabledOptions: true,
-				showOptionDescriptionHovers: true,
-				useCustomDrawn: true,
-			}
-		));
+		const selectedIndex = Math.max(
+			0,
+			this._options.findIndex(option => option.mode === this._selectedMode)
+		);
+		this._selectBox = this._register(
+			new SelectBox(
+				this._options.map(option => option.item),
+				selectedIndex,
+				contextViewService,
+				defaultSelectBoxStyles,
+				{
+					ariaLabel: localize('externalSessionBanner.select.ariaLabel', 'External sessions to show'),
+					hideDisabledOptions: true,
+					showOptionDescriptionHovers: true,
+					useCustomDrawn: true
+				}
+			)
+		);
 		this._selectBox.render(selectContainer);
 		this._register(this._selectBox.onDidSelect(event => this._setSelectedMode(this._options[event.index]?.mode)));
 
 		this._saveButton = this._register(new Button(controls, defaultButtonStyles));
 		this._saveButton.element.classList.add('external-session-banner-save');
-		this._saveButton.label = localize('externalSessionBanner.save', "Save");
-		this._register(this._saveButton.onDidClick(() => {
-			void this._saveSelection().catch(error => this._notificationService.error(error));
-		}));
+		this._saveButton.label = localize('externalSessionBanner.save', 'Save');
+		this._register(
+			this._saveButton.onDidClick(() => {
+				void this._saveSelection().catch(error => this._notificationService.error(error));
+			})
+		);
 		this._setSaveButtonVisible(this._selectedMode !== undefined);
 
 		const actionsContainer = dom.append(this.domNode, dom.$('.external-session-banner-actions'));
-		const toolbar = this._register(instantiationService.createInstance(WorkbenchToolBar, actionsContainer, {
-			ariaLabel: localize('externalSessionBanner.actions.ariaLabel', "External session banner actions"),
-		}));
-		const closeAction = this._register(new Action(
-			'externalSessionBanner.close',
-			localize('externalSessionBanner.close', "Close"),
-			ThemeIcon.asClassName(Codicon.closeCompact),
-			true,
-			() => this._dismiss()
-		));
+		const toolbar = this._register(
+			instantiationService.createInstance(WorkbenchToolBar, actionsContainer, {
+				ariaLabel: localize('externalSessionBanner.actions.ariaLabel', 'External session banner actions')
+			})
+		);
+		const closeAction = this._register(
+			new Action('externalSessionBanner.close', localize('externalSessionBanner.close', 'Close'), ThemeIcon.asClassName(Codicon.closeCompact), true, () =>
+				this._dismiss()
+			)
+		);
 		toolbar.setActions([closeAction]);
 
-		this._register(this._storageService.onDidChangeValue(
-			StorageScope.PROFILE,
-			EXTERNAL_SESSION_BANNER_DISMISSED_STORAGE_KEY,
-			this._store
-		)(() => {
-			this._dismissed.set(this._storageService.getBoolean(EXTERNAL_SESSION_BANNER_DISMISSED_STORAGE_KEY, StorageScope.PROFILE, false), undefined);
-		}));
+		this._register(
+			this._storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				EXTERNAL_SESSION_BANNER_DISMISSED_STORAGE_KEY,
+				this._store
+			)(() => {
+				this._dismissed.set(this._storageService.getBoolean(EXTERNAL_SESSION_BANNER_DISMISSED_STORAGE_KEY, StorageScope.PROFILE, false), undefined);
+			})
+		);
 
-		const groupExternalSessions = observableFromEvent(this, this._configurationService.onDidChangeConfiguration,
-			() => this._configurationService.getValue<boolean>(SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING) === true);
-		this._register(autorun(reader => {
-			const session = this._session.read(reader);
-			const visible = !this._dismissed.read(reader) && session?.isExternal?.read(reader) === true && session.isAutomation?.read(reader) !== true;
-			const grouped = groupExternalSessions.read(reader);
-			const text = grouped
-				? this._getContinuationDescription(session?.sessionType)
-				: localize('externalSessionBanner.description', "Choose how you want external sessions to appear in {0}. You can change this later in Settings.", this._productService.nameShort);
-			const contentChanged = description.textContent !== text;
-			description.textContent = text;
-			if (grouped) {
-				dom.hide(controls);
-			} else {
-				dom.show(controls);
-			}
-			this.domNode.setAttribute('aria-label', grouped
-				? localize('externalSessionBanner.continuation.ariaLabel', "External session")
-				: localize('externalSessionBanner.ariaLabel', "External session visibility"));
-			if (contentChanged && visible && this._visible) {
-				this._bannerOptions.onDidChangeLayout?.(visible);
-			}
-			this._setVisible(visible);
-		}));
+		const groupExternalSessions = observableFromEvent(
+			this,
+			this._configurationService.onDidChangeConfiguration,
+			() => this._configurationService.getValue<boolean>(SESSIONS_LIST_GROUP_EXTERNAL_SESSIONS_SETTING) === true
+		);
+		this._register(
+			autorun(reader => {
+				const session = this._session.read(reader);
+				const visible = !this._dismissed.read(reader) && session?.isExternal?.read(reader) === true && session.isAutomation?.read(reader) !== true;
+				const grouped = groupExternalSessions.read(reader);
+				const text = grouped
+					? this._getContinuationDescription(session?.sessionType)
+					: localize(
+							'externalSessionBanner.description',
+							'Choose how you want external sessions to appear in {0}. You can change this later in Settings.',
+							this._productService.nameShort
+						);
+				const contentChanged = description.textContent !== text;
+				description.textContent = text;
+				if (grouped) {
+					dom.hide(controls);
+				} else {
+					dom.show(controls);
+				}
+				this.domNode.setAttribute(
+					'aria-label',
+					grouped
+						? localize('externalSessionBanner.continuation.ariaLabel', 'External session')
+						: localize('externalSessionBanner.ariaLabel', 'External session visibility')
+				);
+				if (contentChanged && visible && this._visible) {
+					this._bannerOptions.onDidChangeLayout?.(visible);
+				}
+				this._setVisible(visible);
+			})
+		);
 	}
 
 	private _getContinuationDescription(sessionType: string | undefined): string {
 		switch (sessionType) {
 			case 'codex':
-				return localize('externalSessionBanner.continue.codex', "You can continue this session here with your ChatGPT or Copilot subscription. Choose your subscription in the model picker.");
+				return localize(
+					'externalSessionBanner.continue.codex',
+					'You can continue this session here with your ChatGPT or Copilot subscription. Choose your subscription in the model picker.'
+				);
 			case 'claude':
-				return localize('externalSessionBanner.continue.claude', "You can continue this session here with your Copilot subscription.");
+				return localize('externalSessionBanner.continue.claude', 'You can continue this session here with your Copilot subscription.');
 			default:
-				return localize('externalSessionBanner.continue', "You can continue this session here.");
+				return localize('externalSessionBanner.continue', 'You can continue this session here.');
 		}
 	}
 
@@ -235,7 +282,12 @@ export class ExternalSessionBanner extends Disposable {
 		if (this._lastSession && (!session || !isEqual(this._lastSession.resource, session.resource))) {
 			const mode = this._getSelectedMode();
 			this._setSelectedMode(mode);
-			this._selectBox.select(Math.max(0, this._options.findIndex(option => option.mode === mode)));
+			this._selectBox.select(
+				Math.max(
+					0,
+					this._options.findIndex(option => option.mode === mode)
+				)
+			);
 		}
 		this._lastSession = session;
 		this._session.set(session, undefined);
@@ -246,45 +298,48 @@ export class ExternalSessionBanner extends Disposable {
 			{
 				mode: undefined,
 				item: {
-					text: localize('externalSessionBanner.select.placeholder', "Pick an option"),
-					isDisabled: true,
-				},
+					text: localize('externalSessionBanner.select.placeholder', 'Pick an option'),
+					isDisabled: true
+				}
 			},
 			{
 				mode: ChatExternalSessionsMode.None,
 				item: {
-					text: localize('externalSessionBanner.select.none', "None"),
-					description: localize('externalSessionBanner.select.none.description', "Do not show sessions created in another application."),
-				},
+					text: localize('externalSessionBanner.select.none', 'None'),
+					description: localize('externalSessionBanner.select.none.description', 'Do not show sessions created in another application.')
+				}
 			},
 			{
 				mode: ChatExternalSessionsMode.Recent,
 				item: {
-					text: localize('externalSessionBanner.select.recent', "Recent"),
-					description: localize('externalSessionBanner.select.recent.description', "Show the 2 most recently updated external sessions from the last 7 days, hiding any that are older than your 2 newest local sessions."),
-				},
+					text: localize('externalSessionBanner.select.recent', 'Recent'),
+					description: localize(
+						'externalSessionBanner.select.recent.description',
+						'Show the 2 most recently updated external sessions from the last 7 days, hiding any that are older than your 2 newest local sessions.'
+					)
+				}
 			},
 			{
 				mode: ChatExternalSessionsMode.Last24Hours,
 				item: {
-					text: localize('externalSessionBanner.select.last24Hours', "Last 24 Hours"),
-					description: localize('externalSessionBanner.select.last24Hours.description', "Show external sessions updated in the last 24 hours."),
-				},
+					text: localize('externalSessionBanner.select.last24Hours', 'Last 24 Hours'),
+					description: localize('externalSessionBanner.select.last24Hours.description', 'Show external sessions updated in the last 24 hours.')
+				}
 			},
 			{
 				mode: ChatExternalSessionsMode.Last7Days,
 				item: {
-					text: localize('externalSessionBanner.select.last7Days', "Last 7 Days"),
-					description: localize('externalSessionBanner.select.last7Days.description', "Show external sessions updated in the last 7 days."),
-				},
+					text: localize('externalSessionBanner.select.last7Days', 'Last 7 Days'),
+					description: localize('externalSessionBanner.select.last7Days.description', 'Show external sessions updated in the last 7 days.')
+				}
 			},
 			{
 				mode: ChatExternalSessionsMode.Last30Days,
 				item: {
-					text: localize('externalSessionBanner.select.last30Days', "Last 30 Days"),
-					description: localize('externalSessionBanner.select.last30Days.description', "Show external sessions updated in the last 30 days."),
-				},
-			},
+					text: localize('externalSessionBanner.select.last30Days', 'Last 30 Days'),
+					description: localize('externalSessionBanner.select.last30Days.description', 'Show external sessions updated in the last 30 days.')
+				}
+			}
 		];
 	}
 
@@ -326,7 +381,9 @@ export class ExternalSessionBanner extends Disposable {
 		const mode = this._selectedMode;
 		const session = this._session.get();
 		if (!mode || !session) {
-			throw new Error(localize('externalSessionBanner.save.invalidState', "Unable to save external session visibility because no option or session is selected."));
+			throw new Error(
+				localize('externalSessionBanner.save.invalidState', 'Unable to save external session visibility because no option or session is selected.')
+			);
 		}
 		if (this._saving) {
 			return;
@@ -338,7 +395,9 @@ export class ExternalSessionBanner extends Disposable {
 			const now = Date.now();
 			const updatedAt = session.updatedAt.get();
 			if (shouldConfirmExternalSessionVisibilityChange(mode, updatedAt, now)) {
-				const confirmation = await this._dialogService.confirm(getExternalSessionVisibilityConfirmation(mode, updatedAt, now, this._productService.nameShort));
+				const confirmation = await this._dialogService.confirm(
+					getExternalSessionVisibilityConfirmation(mode, updatedAt, now, this._productService.nameShort)
+				);
 				if (!confirmation.confirmed) {
 					return;
 				}

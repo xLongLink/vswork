@@ -13,7 +13,15 @@ import { InstantiationType, registerSingleton } from '../../../../platform/insta
 import { IWorkspaceTagsService, Tags } from '../common/workspaceTags.js';
 import { getHashedRemotesFromConfig } from './workspaceTags.js';
 import { splitLines } from '../../../../base/common/strings.js';
-import { MavenArtifactIdRegex, MavenDependenciesRegex, MavenDependencyRegex, GradleDependencyCompactRegex, GradleDependencyLooseRegex, MavenGroupIdRegex, JavaLibrariesToLookFor } from '../common/javaWorkspaceTags.js';
+import {
+	MavenArtifactIdRegex,
+	MavenDependenciesRegex,
+	MavenDependencyRegex,
+	GradleDependencyCompactRegex,
+	GradleDependencyLooseRegex,
+	MavenGroupIdRegex,
+	JavaLibrariesToLookFor
+} from '../common/javaWorkspaceTags.js';
 import { hashAsync } from '../../../../base/common/hash.js';
 
 const MetaModulesToLookFor = [
@@ -588,7 +596,6 @@ const GoModulesToLookFor = [
 	'github.com/Azure/azure-sdk-for-go/sdk/resourcemanager/'
 ];
 
-
 export class WorkspaceTagsService implements IWorkspaceTagsService {
 	declare readonly _serviceBrand: undefined;
 	private _tags: Tags | undefined;
@@ -598,7 +605,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService,
 		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
 		@ITextFileService private readonly textFileService: ITextFileService
-	) { }
+	) {}
 
 	async getTags(): Promise<Tags> {
 		if (!this._tags) {
@@ -1523,9 +1530,9 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 		tags['workspace.id'] = await this.getTelemetryWorkspaceId(workspace, state);
 
 		const { filesToOpenOrCreate, filesToDiff, filesToMerge } = this.environmentService;
-		tags['workbench.filesToOpenOrCreate'] = filesToOpenOrCreate && filesToOpenOrCreate.length || 0;
-		tags['workbench.filesToDiff'] = filesToDiff && filesToDiff.length || 0;
-		tags['workbench.filesToMerge'] = filesToMerge && filesToMerge.length || 0;
+		tags['workbench.filesToOpenOrCreate'] = (filesToOpenOrCreate && filesToOpenOrCreate.length) || 0;
+		tags['workbench.filesToDiff'] = (filesToDiff && filesToDiff.length) || 0;
+		tags['workbench.filesToMerge'] = (filesToMerge && filesToMerge.length) || 0;
 
 		const isEmpty = state === WorkbenchState.EMPTY;
 		tags['workspace.roots'] = isEmpty ? 0 : workspace.folders.length;
@@ -1552,7 +1559,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 		});
 
 		return this.fileService.resolveAll(folders.map(resource => ({ resource }))).then((files: IFileStatResult[]) => {
-			const names = (<IFileStat[]>[]).concat(...files.map(result => result.success ? (result.stat!.children || []) : [])).map(c => c.name);
+			const names = (<IFileStat[]>[]).concat(...files.map(result => (result.success ? result.stat!.children || [] : []))).map(c => c.name);
 			const nameSet = names.reduce((s, n) => s.add(n.toLowerCase()), new Set());
 
 			tags['workspace.grunt'] = nameSet.has('gruntfile.js');
@@ -1573,7 +1580,13 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 			tags['workspace.azure.yaml'] = nameSet.has('azure.yaml') || nameSet.has('azure.yml');
 
 			tags['workspace.java.pom'] = nameSet.has('pom.xml');
-			tags['workspace.java.gradle'] = nameSet.has('build.gradle') || nameSet.has('settings.gradle') || nameSet.has('build.gradle.kts') || nameSet.has('settings.gradle.kts') || nameSet.has('gradlew') || nameSet.has('gradlew.bat');
+			tags['workspace.java.gradle'] =
+				nameSet.has('build.gradle') ||
+				nameSet.has('settings.gradle') ||
+				nameSet.has('build.gradle.kts') ||
+				nameSet.has('settings.gradle.kts') ||
+				nameSet.has('gradlew') ||
+				nameSet.has('gradlew.bat');
 
 			tags['workspace.yeoman.code.ext'] = nameSet.has('vsc-extension-quickstart.md');
 
@@ -1600,8 +1613,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 			const resources = nameSet.has('resources');
 			const jni = nameSet.has('jni');
 
-			if (tags['workspace.config.xml'] &&
-				!tags['workspace.language.cs'] && !tags['workspace.language.vb'] && !tags['workspace.language.aspx']) {
+			if (tags['workspace.config.xml'] && !tags['workspace.language.cs'] && !tags['workspace.language.vb'] && !tags['workspace.language.aspx']) {
 				if (platforms && plugins && www) {
 					tags['workspace.cordova.high'] = true;
 				} else {
@@ -1609,9 +1621,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 				}
 			}
 
-			if (tags['workspace.config.xml'] &&
-				!tags['workspace.language.cs'] && !tags['workspace.language.vb'] && !tags['workspace.language.aspx']) {
-
+			if (tags['workspace.config.xml'] && !tags['workspace.language.cs'] && !tags['workspace.language.vb'] && !tags['workspace.language.aspx']) {
 				if (nameSet.has('ionic.config.json')) {
 					tags['workspace.ionic'] = true;
 				}
@@ -1629,19 +1639,29 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 				tags['workspace.android.cpp'] = true;
 			}
 
-			function getFilePromises(filename: string, fileService: IFileService, textFileService: ITextFileService, contentHandler: (content: ITextFileContent) => void): Promise<void>[] {
-				return !nameSet.has(filename) ? [] : (folders as URI[]).map(workspaceUri => {
-					const uri = workspaceUri.with({ path: `${workspaceUri.path !== '/' ? workspaceUri.path : ''}/${filename}` });
-					return fileService.exists(uri).then(exists => {
-						if (!exists) {
-							return undefined;
-						}
+			function getFilePromises(
+				filename: string,
+				fileService: IFileService,
+				textFileService: ITextFileService,
+				contentHandler: (content: ITextFileContent) => void
+			): Promise<void>[] {
+				return !nameSet.has(filename)
+					? []
+					: (folders as URI[]).map(workspaceUri => {
+							const uri = workspaceUri.with({ path: `${workspaceUri.path !== '/' ? workspaceUri.path : ''}/${filename}` });
+							return fileService.exists(uri).then(
+								exists => {
+									if (!exists) {
+										return undefined;
+									}
 
-						return textFileService.read(uri, { acceptTextOnly: true }).then(contentHandler);
-					}, err => {
-						// Ignore missing file
-					});
-				});
+									return textFileService.read(uri, { acceptTextOnly: true }).then(contentHandler);
+								},
+								err => {
+									// Ignore missing file
+								}
+							);
+						});
 			}
 
 			function addPythonTags(packageName: string): void {
@@ -1688,7 +1708,6 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 					const packageName = dependency.split('=')[0].trim();
 					addPythonTags(packageName);
 				}
-
 			});
 
 			const packageJsonPromises = getFilePromises('package.json', this.fileService, this.textFileService, content => {
@@ -1712,8 +1731,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 							}
 						}
 					}
-				}
-				catch (e) {
+				} catch (e) {
 					// Ignore errors when resolving file or parsing file contents
 				}
 			});
@@ -1744,8 +1762,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 							}
 						}
 					}
-				}
-				catch (e) {
+				} catch (e) {
 					// Ignore errors when resolving file or parsing file contents
 				}
 			});
@@ -1753,9 +1770,9 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 			const pomPromises = getFilePromises('pom.xml', this.fileService, this.textFileService, content => {
 				try {
 					let dependenciesContent;
-					while (dependenciesContent = MavenDependenciesRegex.exec(content.value)) {
+					while ((dependenciesContent = MavenDependenciesRegex.exec(content.value))) {
 						let dependencyContent;
-						while (dependencyContent = MavenDependencyRegex.exec(dependenciesContent[1])) {
+						while ((dependencyContent = MavenDependencyRegex.exec(dependenciesContent[1]))) {
 							const groupIdContent = MavenGroupIdRegex.exec(dependencyContent[1]);
 							const artifactIdContent = MavenArtifactIdRegex.exec(dependencyContent[1]);
 							if (groupIdContent && artifactIdContent) {
@@ -1763,8 +1780,7 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 							}
 						}
 					}
-				}
-				catch (e) {
+				} catch (e) {
 					// Ignore errors when resolving maven dependencies
 				}
 			});
@@ -1773,30 +1789,40 @@ export class WorkspaceTagsService implements IWorkspaceTagsService {
 				try {
 					this.processGradleDependencies(content.value, GradleDependencyLooseRegex, tags);
 					this.processGradleDependencies(content.value, GradleDependencyCompactRegex, tags);
-				}
-				catch (e) {
+				} catch (e) {
 					// Ignore errors when resolving gradle dependencies
 				}
 			});
 
 			const androidPromises = folders.map(workspaceUri => {
 				const manifest = URI.joinPath(workspaceUri, '/app/src/main/AndroidManifest.xml');
-				return this.fileService.exists(manifest).then(result => {
-					if (result) {
-						tags['workspace.java.android'] = true;
+				return this.fileService.exists(manifest).then(
+					result => {
+						if (result) {
+							tags['workspace.java.android'] = true;
+						}
+					},
+					err => {
+						// Ignore errors when resolving android
 					}
-				}, err => {
-					// Ignore errors when resolving android
-				});
+				);
 			});
 
-			return Promise.all([...packageJsonPromises, ...requirementsTxtPromises, ...pipfilePromises, ...pomPromises, ...gradlePromises, ...androidPromises, ...goModPromises]).then(() => tags);
+			return Promise.all([
+				...packageJsonPromises,
+				...requirementsTxtPromises,
+				...pipfilePromises,
+				...pomPromises,
+				...gradlePromises,
+				...androidPromises,
+				...goModPromises
+			]).then(() => tags);
 		});
 	}
 
 	private processGradleDependencies(content: string, regex: RegExp, tags: Tags): void {
 		let dependencyContent;
-		while (dependencyContent = regex.exec(content)) {
+		while ((dependencyContent = regex.exec(content))) {
 			const groupId = dependencyContent[1];
 			const artifactId = dependencyContent[2];
 			if (groupId && artifactId) {

@@ -22,7 +22,12 @@ import { IEditorGroup, IEditorGroupsService } from '../../../../../workbench/ser
 import { IEditorService } from '../../../../../workbench/services/editor/common/editorService.js';
 import { Parts } from '../../../../../workbench/services/layout/browser/layoutService.js';
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
-import { DesktopChangesTabAvailableContext, DesktopChangesTabMissingContext, DesktopFilesTabAvailableContext, DesktopFilesTabMissingContext } from '../../../../common/agentsWindowContextKeys.js';
+import {
+	DesktopChangesTabAvailableContext,
+	DesktopChangesTabMissingContext,
+	DesktopFilesTabAvailableContext,
+	DesktopFilesTabMissingContext
+} from '../../../../common/agentsWindowContextKeys.js';
 import { DockedEditorInput } from '../../../../../workbench/browser/parts/editor/dockedEditorInput.js';
 import { SessionChangesEditorInput } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
 import { ISessionChangesService } from '../../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
@@ -33,7 +38,14 @@ import { IDesktopLayoutContext } from './desktopLayoutStrategy.js';
 import { getLayoutWorkspace, isQuickChatShown } from './desktopSharedHelpers.js';
 
 /** Options to open the Changes tab pinned first, inactive (the workbench auto-activates it only when the group is empty). */
-const CHANGES_TAB_OPTIONS: IEditorOptions = { pinned: true, index: 0, inactive: true, preserveFocus: true, activation: EditorActivation.PRESERVE, isExplicit: false };
+const CHANGES_TAB_OPTIONS: IEditorOptions = {
+	pinned: true,
+	index: 0,
+	inactive: true,
+	preserveFocus: true,
+	activation: EditorActivation.PRESERVE,
+	isExplicit: false
+};
 
 /** Options to open the Changes tab pinned first *and active* (used on submit, where the group already holds the Files tab so it would otherwise stay inactive). Keeps `preserveFocus` so activating the tab for detail mapping never steals focus from the just-submitted chat. */
 const CHANGES_TAB_ACTIVE_OPTIONS: IEditorOptions = { pinned: true, index: 0, preserveFocus: true, isExplicit: false };
@@ -77,7 +89,7 @@ function mergeTriggers(a: IReconcileTrigger, b: IReconcileTrigger): IReconcileTr
 	return {
 		openDefaultsIfEmpty: a.openDefaultsIfEmpty || b.openDefaultsIfEmpty,
 		ensureChangesActive: a.ensureChangesActive || b.ensureChangesActive,
-		workingSetRestored: a.workingSetRestored || b.workingSetRestored,
+		workingSetRestored: a.workingSetRestored || b.workingSetRestored
 	};
 }
 
@@ -100,7 +112,6 @@ interface IPendingReconcile {
  * See `DESKTOP.md` for the full reconcile rules.
  */
 export class DesktopDockedTabsCoordinator extends Disposable {
-
 	/** Non-docked editors closed (as reopenable inputs + tab index) while the editor area is hidden. */
 	private readonly _collapsedEditorsByOwner = new Map<string | undefined, { readonly editor: IUntypedEditorInput; readonly index: number }[]>();
 	private readonly _sequencer = new Sequencer();
@@ -137,7 +148,7 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 		@IChangesViewService private readonly _changesViewService: IChangesViewService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ISessionEditorWorkingSetService private readonly _editorWorkingSetService: ISessionEditorWorkingSetService,
+		@ISessionEditorWorkingSetService private readonly _editorWorkingSetService: ISessionEditorWorkingSetService
 	) {
 		super();
 
@@ -150,18 +161,22 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 		// Existing, and Quick Chat alike — a quick chat's target wants neither tab, so this
 		// reconciles any stray managed tabs away). A closed side pane stays unpopulated until
 		// it is actually revealed, so an explicit file or Changes open remains the sole tab.
-		this._register(autorun(reader => {
-			const target = this._readTarget(reader);
-			if (!target.wantsChangesTab) {
-				this._filesTabDismissed = false;
-			}
-			this.queueReconcile(target, { openDefaultsIfEmpty: this._layoutService.isSidePaneVisible() });
-		}));
+		this._register(
+			autorun(reader => {
+				const target = this._readTarget(reader);
+				if (!target.wantsChangesTab) {
+					this._filesTabDismissed = false;
+				}
+				this.queueReconcile(target, { openDefaultsIfEmpty: this._layoutService.isSidePaneVisible() });
+			})
+		);
 
 		// [Ambient trigger] The user opened the side pane.
-		this._register(this._layoutService.onDidRevealSidePane(() => {
-			this.queueReconcile(this._readTarget(undefined), { openDefaultsIfEmpty: true });
-		}));
+		this._register(
+			this._layoutService.onDidRevealSidePane(() => {
+				this.queueReconcile(this._readTarget(undefined), { openDefaultsIfEmpty: true });
+			})
+		);
 
 		// [Ambient trigger] Editor list / side-pane visibility change. This tidies the tabs
 		// (removing the redundant Files placeholder while a real file is open) but must not
@@ -175,18 +190,22 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 		const mainEditorsChanged = Event.filter(this._editorService.onDidEditorsChange, e => !!this._editorGroupsService.mainPart.getGroup(e.groupId));
 		const editorsChangedSignal = observableSignalFromEvent(this, mainEditorsChanged);
 		const activeMainGroup = observableFromEvent(this, this._editorService.onDidActiveEditorChange, () => this._editorGroupsService.mainPart.activeGroup);
-		this._register(autorun(reader => {
-			partVisibilityChangedSignal.read(reader);
-			editorsChangedSignal.read(reader);
-			activeMainGroup.read(reader);
-			this.queueReconcile(this._readTarget(undefined), {});
-		}));
+		this._register(
+			autorun(reader => {
+				partVisibilityChangedSignal.read(reader);
+				editorsChangedSignal.read(reader);
+				activeMainGroup.read(reader);
+				this.queueReconcile(this._readTarget(undefined), {});
+			})
+		);
 
 		// [Ambient trigger] Reconcile after the session-switch working set has fully settled.
-		this._register(this._ctx.onDidEndSessionLayoutRestore(() => {
-			const target = this._readTarget(undefined);
-			this.queueReconcile(target, { openDefaultsIfEmpty: this._layoutService.isSidePaneVisible(), workingSetRestored: true });
-		}));
+		this._register(
+			this._ctx.onDidEndSessionLayoutRestore(() => {
+				const target = this._readTarget(undefined);
+				this.queueReconcile(target, { openDefaultsIfEmpty: this._layoutService.isSidePaneVisible(), workingSetRestored: true });
+			})
+		);
 
 		// [Tidy strip] Opening a real workspace file makes the empty Files placeholder
 		// redundant, so remove it (a tidy `[Changes][file]` strip). This is a **one-shot
@@ -196,28 +215,34 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 		// (selecting an already-open file, or a close revealing the next editor — both fire
 		// `onWillOpenEditor` while the editor is already in the group), when it targets a
 		// non-main-part group, or during a restore-driven open.
-		this._register(this._editorService.onWillOpenEditor(e => {
-			if (e.editor instanceof EmptyFileEditorInput && !this._changingFilesInternally && !this._ctx.isRestoringSessionLayout) {
-				this._filesTabDismissed = false;
-			}
-			if (this._ctx.isRestoringSessionLayout || !this._isWorkspaceFileEditor(e.editor)) {
-				return;
-			}
-			const group = this._editorGroupsService.mainPart.getGroup(e.groupId);
-			if (!group || group.contains(e.editor)) {
-				return;
-			}
-			this._queue(() => this._removeFilesTab(this._editorGroupsService.mainPart.activeGroup));
-		}));
-		this._register(this._editorService.onDidCloseEditor(e => {
-			if (e.editor instanceof EmptyFileEditorInput
-				&& !this._changingFilesInternally
-				&& !this._ctx.isRestoringSessionLayout
-				&& !this._layoutService.isEditorPartAutoVisibilitySuppressed()
-				&& this._readTarget(undefined).wantsChangesTab) {
-				this._filesTabDismissed = true;
-			}
-		}));
+		this._register(
+			this._editorService.onWillOpenEditor(e => {
+				if (e.editor instanceof EmptyFileEditorInput && !this._changingFilesInternally && !this._ctx.isRestoringSessionLayout) {
+					this._filesTabDismissed = false;
+				}
+				if (this._ctx.isRestoringSessionLayout || !this._isWorkspaceFileEditor(e.editor)) {
+					return;
+				}
+				const group = this._editorGroupsService.mainPart.getGroup(e.groupId);
+				if (!group || group.contains(e.editor)) {
+					return;
+				}
+				this._queue(() => this._removeFilesTab(this._editorGroupsService.mainPart.activeGroup));
+			})
+		);
+		this._register(
+			this._editorService.onDidCloseEditor(e => {
+				if (
+					e.editor instanceof EmptyFileEditorInput &&
+					!this._changingFilesInternally &&
+					!this._ctx.isRestoringSessionLayout &&
+					!this._layoutService.isEditorPartAutoVisibilitySuppressed() &&
+					this._readTarget(undefined).wantsChangesTab
+				) {
+					this._filesTabDismissed = true;
+				}
+			})
+		);
 
 		// [Editor-area collapse] When the editor area is hidden **while the detail panel (aux
 		// bar) stays open** — a detail-only collapse — close every non-docked editor so only
@@ -226,50 +251,56 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 		// are still there when the side pane is reopened. Kind-agnostic: applies the same way
 		// whether the detail-only state belongs to a New Session or an Existing Session.
 		const editorAreaVisibleObs = observableSignalFromEvent(this, this._layoutService.onDidChangePartVisibility);
-		this._register(autorun(reader => {
-			editorAreaVisibleObs.read(reader);
-			const visible = this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow);
-			if (this._editorAreaVisible === undefined) {
+		this._register(
+			autorun(reader => {
+				editorAreaVisibleObs.read(reader);
+				const visible = this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow);
+				if (this._editorAreaVisible === undefined) {
+					this._editorAreaVisible = visible;
+					return;
+				}
+				if (visible === this._editorAreaVisible) {
+					return;
+				}
 				this._editorAreaVisible = visible;
-				return;
-			}
-			if (visible === this._editorAreaVisible) {
-				return;
-			}
-			this._editorAreaVisible = visible;
 
-			// Session-switch restores toggle editor-area visibility as a side effect; those
-			// are layout-driven, not a user hide/show, so skip them.
-			if (this._ctx.isRestoringSessionLayout) {
-				return;
-			}
+				// Session-switch restores toggle editor-area visibility as a side effect; those
+				// are layout-driven, not a user hide/show, so skip them.
+				if (this._ctx.isRestoringSessionLayout) {
+					return;
+				}
 
-			if (visible) {
-				const ownerKey = this._ownerKeyString();
-				this._queue(() => this._restoreCollapsedTabs(ownerKey));
-				return;
-			}
+				if (visible) {
+					const ownerKey = this._ownerKeyString();
+					this._queue(() => this._restoreCollapsedTabs(ownerKey));
+					return;
+				}
 
-			// Only collapse on a **detail-only** hide (editor closed, detail kept).
-			if (this._ctx.togglingSidePane) {
-				return;
-			}
-			this._queueCollapseIfDetailsOnly();
-		}));
-
-		this._register(this._ctx.onDidEndSessionLayoutRestore(() => {
-			if (this._ctx.chatLayoutActive() && this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow)) {
-				const ownerKey = this._ownerKeyString();
-				this._queue(() => this._restoreCollapsedTabs(ownerKey));
-			} else {
+				// Only collapse on a **detail-only** hide (editor closed, detail kept).
+				if (this._ctx.togglingSidePane) {
+					return;
+				}
 				this._queueCollapseIfDetailsOnly();
-			}
-		}));
-		this._register(mainEditorsChanged(() => {
-			if (!this._ctx.isRestoringSessionLayout) {
-				this._queueCollapseIfDetailsOnly();
-			}
-		}));
+			})
+		);
+
+		this._register(
+			this._ctx.onDidEndSessionLayoutRestore(() => {
+				if (this._ctx.chatLayoutActive() && this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow)) {
+					const ownerKey = this._ownerKeyString();
+					this._queue(() => this._restoreCollapsedTabs(ownerKey));
+				} else {
+					this._queueCollapseIfDetailsOnly();
+				}
+			})
+		);
+		this._register(
+			mainEditorsChanged(() => {
+				if (!this._ctx.isRestoringSessionLayout) {
+					this._queueCollapseIfDetailsOnly();
+				}
+			})
+		);
 	}
 
 	/** The resource this managed Changes editor input shows, if it is one. */
@@ -304,9 +335,7 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 		const sessionKey = this._ownerKeyString();
 		// Accumulate intents only within the same session; a session switch drops the previous
 		// session's pending intents (and takes the latest target).
-		const mergedTrigger = this._pending && this._pending.sessionKey === sessionKey
-			? mergeTriggers(this._pending.trigger, trigger)
-			: trigger;
+		const mergedTrigger = this._pending && this._pending.sessionKey === sessionKey ? mergeTriggers(this._pending.trigger, trigger) : trigger;
 		this._pending = { sessionKey, target, trigger: mergedTrigger };
 		const generation = ++this._generation;
 		this._queue(() => this._reconcile(generation));
@@ -351,11 +380,13 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 
 	/** Queues coordinator-owned work, dropping tasks and failures that outlive disposal. */
 	private _queue(task: () => Promise<void>): void {
-		void this._sequencer.queue(() => this._store.isDisposed ? Promise.resolve() : task()).catch(error => {
-			if (!this._store.isDisposed) {
-				onUnexpectedError(error);
-			}
-		});
+		void this._sequencer
+			.queue(() => (this._store.isDisposed ? Promise.resolve() : task()))
+			.catch(error => {
+				if (!this._store.isDisposed) {
+					onUnexpectedError(error);
+				}
+			});
 	}
 
 	private async _reconcile(generation: number): Promise<void> {
@@ -386,7 +417,7 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 	private async _reconcileCore(target: IManagedTabsTarget, trigger: IReconcileTrigger, generation: number): Promise<void> {
 		const group = this._editorGroupsService.mainPart.activeGroup;
 		let groupDisposed = false;
-		const groupDisposeListener = Event.once(group.onWillDispose)(() => groupDisposed = true);
+		const groupDisposeListener = Event.once(group.onWillDispose)(() => (groupDisposed = true));
 		const isCancelled = () => this._store.isDisposed || groupDisposed || generation !== this._generation;
 		this._resetCollapsedEditorsOnSessionChange();
 
@@ -420,9 +451,12 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 			const changesPresent = !!changesResource && !!this._findChangesEditor(group, changesResource);
 			const filesPresent = group.editors.some(editor => editor instanceof EmptyFileEditorInput);
 			const activeChangesResource = this._editorService.activeEditor && this.getChangesEditorResource(this._editorService.activeEditor);
-			const activateChanges = !!trigger.ensureChangesActive && changesPresent && !!changesResource && (!activeChangesResource || !isEqual(activeChangesResource, changesResource));
-			const ensureAllInputs = this._layoutService.isVisible(Parts.AUXILIARYBAR_PART)
-				&& !this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow);
+			const activateChanges =
+				!!trigger.ensureChangesActive &&
+				changesPresent &&
+				!!changesResource &&
+				(!activeChangesResource || !isEqual(activeChangesResource, changesResource));
+			const ensureAllInputs = this._layoutService.isVisible(Parts.AUXILIARYBAR_PART) && !this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow);
 
 			const openChanges = target.wantsChangesTab && !!changesResource && (activateChanges || (!changesPresent && (openIntoEmpty || ensureAllInputs)));
 			const openFiles = target.wantsFilesTab && !filesPresent && !preserveMissingFiles && (openIntoEmpty || ensureAllInputs);
@@ -438,7 +472,7 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 
 			// [4] Open Changes (active on submit so the detail panel maps to it).
 			if (openChanges && changesResource) {
-				if (!await this._openChangesTab(target.changesSessionResource!, changesResource, group, activateChanges, isCancelled)) {
+				if (!(await this._openChangesTab(target.changesSessionResource!, changesResource, group, activateChanges, isCancelled))) {
 					return;
 				}
 			}
@@ -480,7 +514,13 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 	// --- Tab operations ---------------------------------------------------
 
 	/** Opens the Changes editor pinned first (active on submit). Returns `false` if the reconcile is cancelled mid-open. */
-	private async _openChangesTab(sessionResource: URI, changesResource: URI, group: IEditorGroup, active: boolean, isCancelled: () => boolean): Promise<boolean> {
+	private async _openChangesTab(
+		sessionResource: URI,
+		changesResource: URI,
+		group: IEditorGroup,
+		active: boolean,
+		isCancelled: () => boolean
+	): Promise<boolean> {
 		this._changesViewService.setChangesetId(undefined);
 		await this._sessionChangesService.openChangesEditor(sessionResource, active ? CHANGES_TAB_ACTIVE_OPTIONS : CHANGES_TAB_OPTIONS, group);
 		if (isCancelled()) {
@@ -533,12 +573,14 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 
 		const [editorToReplace, ...editorsToClose] = foreign;
 		const wasActive = group.activeEditor === editorToReplace;
-		await group.replaceEditors([{
-			editor: editorToReplace,
-			replacement: this._instantiationService.createInstance(SessionChangesEditorInput, activeChangesResource),
-			options: wasActive ? CHANGES_TAB_ACTIVE_OPTIONS : CHANGES_TAB_OPTIONS,
-			forceReplaceDirty: true,
-		}]);
+		await group.replaceEditors([
+			{
+				editor: editorToReplace,
+				replacement: this._instantiationService.createInstance(SessionChangesEditorInput, activeChangesResource),
+				options: wasActive ? CHANGES_TAB_ACTIVE_OPTIONS : CHANGES_TAB_OPTIONS,
+				forceReplaceDirty: true
+			}
+		]);
 		if (isCancelled()) {
 			return;
 		}
@@ -557,7 +599,10 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 
 	/** Closes editors we own, preserving focus so a transient close never steals it. */
 	private async _closeManagedEditors(group: IEditorGroup, editors: EditorInput[]): Promise<void> {
-		await this._editorService.closeEditors(editors.map(editor => ({ groupId: group.id, editor })), { preserveFocus: true, force: true });
+		await this._editorService.closeEditors(
+			editors.map(editor => ({ groupId: group.id, editor })),
+			{ preserveFocus: true, force: true }
+		);
 	}
 
 	private _pinFirst(group: IEditorGroup, editor: EditorInput): void {
@@ -608,8 +653,14 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 	}
 
 	private async _collapseNonManagedTabs(ownerKey: string | undefined): Promise<void> {
-		if (this._ctx.isRestoringSessionLayout || this._ctx.chatLayoutSuspended() || this._ctx.togglingSidePane || ownerKey !== this._ownerKeyString()
-			|| this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow) || !this._layoutService.isVisible(Parts.AUXILIARYBAR_PART)) {
+		if (
+			this._ctx.isRestoringSessionLayout ||
+			this._ctx.chatLayoutSuspended() ||
+			this._ctx.togglingSidePane ||
+			ownerKey !== this._ownerKeyString() ||
+			this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow) ||
+			!this._layoutService.isVisible(Parts.AUXILIARYBAR_PART)
+		) {
 			return;
 		}
 		const group = this._editorGroupsService.mainPart.activeGroup;
@@ -637,15 +688,22 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 		this._collapsedEditorsByOwner.set(ownerKey, captured);
 		const suppressEditorPartAutoVisibility = this._layoutService.suppressEditorPartAutoVisibility();
 		try {
-			await this._editorService.closeEditors(toClose.map(editor => ({ groupId: group.id, editor })), { preserveFocus: true });
+			await this._editorService.closeEditors(
+				toClose.map(editor => ({ groupId: group.id, editor })),
+				{ preserveFocus: true }
+			);
 		} finally {
 			suppressEditorPartAutoVisibility.dispose();
 		}
 	}
 
 	private async _restoreCollapsedTabs(ownerKey: string | undefined): Promise<void> {
-		if (this._ctx.isRestoringSessionLayout || this._ctx.chatLayoutSuspended() || ownerKey !== this._ownerKeyString()
-			|| !this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow)) {
+		if (
+			this._ctx.isRestoringSessionLayout ||
+			this._ctx.chatLayoutSuspended() ||
+			ownerKey !== this._ownerKeyString() ||
+			!this._layoutService.isVisible(Parts.EDITOR_PART, mainWindow)
+		) {
 			return;
 		}
 		const captured = this._collapsedEditorsByOwner.get(ownerKey);
@@ -663,7 +721,8 @@ export class DesktopDockedTabsCoordinator extends Disposable {
 				[...captured]
 					.sort((a, b) => a.index - b.index)
 					.map(({ editor, index }) => ({ ...editor, options: { ...editor.options, index, inactive: true, preserveFocus: true, pinned: true } })),
-				group);
+				group
+			);
 		} finally {
 			suppressEditorPartAutoVisibility.dispose();
 		}

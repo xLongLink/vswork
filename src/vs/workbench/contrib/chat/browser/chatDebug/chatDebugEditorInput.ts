@@ -12,10 +12,13 @@ import { registerIcon } from '../../../../../platform/theme/common/iconRegistry.
 import { EditorInputCapabilities, IEditorSerializer, IUntypedEditorInput } from '../../../../common/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 
-const chatDebugEditorIcon = registerIcon('chat-debug-editor-label-icon', Codicon.bug, localize('chatDebugEditorLabelIcon', 'Icon of the chat debug editor label.'));
+const chatDebugEditorIcon = registerIcon(
+	'chat-debug-editor-label-icon',
+	Codicon.bug,
+	localize('chatDebugEditorLabelIcon', 'Icon of the chat debug editor label.')
+);
 
 export class ChatDebugEditorInput extends EditorInput {
-
 	static readonly ID = 'workbench.editor.chatDebug';
 
 	static readonly RESOURCE = URI.from({
@@ -32,16 +35,22 @@ export class ChatDebugEditorInput extends EditorInput {
 		return ChatDebugEditorInput._instance;
 	}
 
-	override get typeId(): string { return ChatDebugEditorInput.ID; }
+	override get typeId(): string {
+		return ChatDebugEditorInput.ID;
+	}
 
-	override get editorId(): string | undefined { return ChatDebugEditorInput.ID; }
+	override get editorId(): string | undefined {
+		return ChatDebugEditorInput.ID;
+	}
 
-	override get capabilities(): EditorInputCapabilities { return EditorInputCapabilities.Readonly | EditorInputCapabilities.Singleton; }
+	override get capabilities(): EditorInputCapabilities {
+		return EditorInputCapabilities.Readonly | EditorInputCapabilities.Singleton;
+	}
 
 	readonly resource = ChatDebugEditorInput.RESOURCE;
 
 	override getName(): string {
-		return localize('chatDebugInputName', "Agent Debug Logs");
+		return localize('chatDebugInputName', 'Agent Debug Logs');
 	}
 
 	override getIcon(): ThemeIcon {
@@ -58,7 +67,6 @@ export class ChatDebugEditorInput extends EditorInput {
 }
 
 export class ChatDebugEditorInputSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): boolean {
 		return true;
 	}

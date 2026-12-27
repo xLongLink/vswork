@@ -14,7 +14,6 @@ import { DiskFileSystemProvider } from '../../../files/node/diskFileSystemProvid
 import { NullLogService } from '../../../log/common/log.js';
 
 suite('Checksum Service', () => {
-
 	let diskFileSystemProvider: DiskFileSystemProvider;
 	let fileService: IFileService;
 

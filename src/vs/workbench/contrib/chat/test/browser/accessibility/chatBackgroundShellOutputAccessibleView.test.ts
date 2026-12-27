@@ -33,31 +33,43 @@ suite('ChatBackgroundShellOutputAccessibleView', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		const contextKeyService = store.add(new ContextKeyService(new TestConfigurationService()));
 		instantiationService.stub(IContextKeyService, contextKeyService);
-		instantiationService.stub(ITerminalService, new class extends mock<ITerminalService>() {
-			// The text comes from the output itself, so the view never needs its terminal here.
-			override createDetachedTerminal(): Promise<IDetachedTerminalInstance> {
-				return new Promise<IDetachedTerminalInstance>(() => { });
-			}
-		}());
-		instantiationService.stub(IMarkdownRendererService, new class extends mock<IMarkdownRendererService>() {
-			override render(markdown: IMarkdownString): IRenderedMarkdown {
-				const element = document.createElement('div');
-				element.textContent = markdown.value;
-				return { element, dispose: () => { } };
-			}
-		}());
-		instantiationService.stub(IAccessibleViewService, new class extends mock<IAccessibleViewService>() {
-			override getOpenAriaHint(): string | null {
-				return 'Open it with Alt+F2';
-			}
-		}());
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() {
-			override readonly lastFocusedWidget = new class extends mock<IChatWidget>() {
-				override focusInput(): void {
-					chatInputFocus++;
+		instantiationService.stub(
+			ITerminalService,
+			new (class extends mock<ITerminalService>() {
+				// The text comes from the output itself, so the view never needs its terminal here.
+				override createDetachedTerminal(): Promise<IDetachedTerminalInstance> {
+					return new Promise<IDetachedTerminalInstance>(() => {});
 				}
-			}();
-		}());
+			})()
+		);
+		instantiationService.stub(
+			IMarkdownRendererService,
+			new (class extends mock<IMarkdownRendererService>() {
+				override render(markdown: IMarkdownString): IRenderedMarkdown {
+					const element = document.createElement('div');
+					element.textContent = markdown.value;
+					return { element, dispose: () => {} };
+				}
+			})()
+		);
+		instantiationService.stub(
+			IAccessibleViewService,
+			new (class extends mock<IAccessibleViewService>() {
+				override getOpenAriaHint(): string | null {
+					return 'Open it with Alt+F2';
+				}
+			})()
+		);
+		instantiationService.stub(
+			IChatWidgetService,
+			new (class extends mock<IChatWidgetService>() {
+				override readonly lastFocusedWidget = new (class extends mock<IChatWidget>() {
+					override focusInput(): void {
+						chatInputFocus++;
+					}
+				})();
+			})()
+		);
 		const output = observableValue<ChatBackgroundShellOutput>('output', { status: 'running', text: '\x1b[32mstep 1\x1b[0m\nstep 2\n' });
 		const view = instantiationService.createInstance(BackgroundShellOutputView, 'build.sh', output, []);
 		mainWindow.document.body.appendChild(view.element);
@@ -79,42 +91,45 @@ suite('ChatBackgroundShellOutputAccessibleView', () => {
 		const shown = {
 			region: { role: region.getAttribute('role'), tabIndex: region.tabIndex, label: region.getAttribute('aria-label') },
 			inRegion: contextKeyService.getContext(region).getValue(ChatContextKeys.inChatBackgroundShellOutput.key),
-			outsideRegion: contextKeyService.getContext(mainWindow.document.body).getValue(ChatContextKeys.inChatBackgroundShellOutput.key),
+			outsideRegion: contextKeyService.getContext(mainWindow.document.body).getValue(ChatContextKeys.inChatBackgroundShellOutput.key)
 		};
 		// The picker releases the output view when it closes.
 		view.dispose();
 		provider.onClose();
 
-		assert.deepStrictEqual({
-			shown,
-			unfocused,
-			provider: {
-				id: provider.id,
-				type: provider.options.type,
-				language: provider.options.language,
-				verbositySettingKey: provider.verbositySettingKey,
-				content: provider.provideContent(),
+		assert.deepStrictEqual(
+			{
+				shown,
+				unfocused,
+				provider: {
+					id: provider.id,
+					type: provider.options.type,
+					language: provider.options.language,
+					verbositySettingKey: provider.verbositySettingKey,
+					content: provider.provideContent()
+				},
+				refocused,
+				chatInputFocus,
+				removed: !region.isConnected
 			},
-			refocused,
-			chatInputFocus,
-			removed: !region.isConnected,
-		}, {
-			shown: {
-				region: { role: 'region', tabIndex: 0, label: 'Terminal output for build.sh, Open it with Alt+F2' },
-				inRegion: true,
-				outsideRegion: undefined,
-			},
-			unfocused: undefined,
-			provider: {
-				id: AccessibleViewProviderId.ChatBackgroundShellOutput,
-				type: AccessibleViewType.View,
-				language: 'text',
-				verbositySettingKey: AccessibilityVerbositySettingId.TerminalChatOutput,
-				content: 'Command: build.sh\nStatus: Running\nstep 1\nstep 2',
-			},
-			refocused: true,
-			chatInputFocus: 1,
-			removed: true,
-		});
+			{
+				shown: {
+					region: { role: 'region', tabIndex: 0, label: 'Terminal output for build.sh, Open it with Alt+F2' },
+					inRegion: true,
+					outsideRegion: undefined
+				},
+				unfocused: undefined,
+				provider: {
+					id: AccessibleViewProviderId.ChatBackgroundShellOutput,
+					type: AccessibleViewType.View,
+					language: 'text',
+					verbositySettingKey: AccessibilityVerbositySettingId.TerminalChatOutput,
+					content: 'Command: build.sh\nStatus: Running\nstep 1\nstep 2'
+				},
+				refocused: true,
+				chatInputFocus: 1,
+				removed: true
+			}
+		);
 	});
 });

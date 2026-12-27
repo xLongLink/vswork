@@ -21,13 +21,35 @@ import {
 	PullRequestRef,
 	PullRequestReview,
 	PullRequestReviewThread,
-	PullRequestSubscriptionOptions,
+	PullRequestSubscriptionOptions
 } from './githubPullRequestService.js';
-import { arrayProperty, asObject, booleanProperty, idProperty, nextLink, normalizedEnumProperty, nullableStringProperty, numberProperty, objectAt, objectProperty, optionalObjectProperty, requiredId, requiredString, stringProperty } from './githubResponse.js';
+import {
+	arrayProperty,
+	asObject,
+	booleanProperty,
+	idProperty,
+	nextLink,
+	normalizedEnumProperty,
+	nullableStringProperty,
+	numberProperty,
+	objectAt,
+	objectProperty,
+	optionalObjectProperty,
+	requiredId,
+	requiredString,
+	stringProperty
+} from './githubResponse.js';
 import { GitHubGraphQLError, GitHubRequestError, IGitHubTransport } from './githubTransport.js';
 import { GitHubHostCapabilities, IGitHubEndpointProvider } from './githubTypes.js';
 import { PullRequestRequestPlanner } from './pullRequestRequestPlanner.js';
-import { WorkflowJob, annotateRequiredCheckDependencies, getPullRequestCheckState, getRequiredPullRequestCheckNames, getUnfinishedRequiredPullRequestCheckNames, parseWorkflowJobs } from './pullRequestRequiredChecks.js';
+import {
+	WorkflowJob,
+	annotateRequiredCheckDependencies,
+	getPullRequestCheckState,
+	getRequiredPullRequestCheckNames,
+	getUnfinishedRequiredPullRequestCheckNames,
+	parseWorkflowJobs
+} from './pullRequestRequiredChecks.js';
 import { IRequestScheduler, systemRequestScheduler } from './scheduler.js';
 
 /** How long an idle check suite of an app other than GitHub Actions is awaited before it is considered not to report. */
@@ -49,7 +71,7 @@ export interface IPullRequestQuery {
 		core: PullRequestCore | undefined,
 		options: PullRequestSubscriptionOptions,
 		credential: GitHubCredential,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<PullRequestFragmentResult>;
 }
 
@@ -86,7 +108,10 @@ const reviewThreadCommentsQuery = `query AgentHostPullRequestReviewThreadComment
 	rateLimit { limit remaining used resetAt }
 }`;
 
-const checksQuery = (includeRequiredness: boolean, includeWorkflowNames: boolean) => `query AgentHostPullRequestChecks($owner: String!, $repo: String!, $number: Int!, $after: String) {
+const checksQuery = (
+	includeRequiredness: boolean,
+	includeWorkflowNames: boolean
+) => `query AgentHostPullRequestChecks($owner: String!, $repo: String!, $number: Int!, $after: String) {
 	repository(owner: $owner, name: $repo) {
 		pullRequest(number: $number) {
 			headRefOid
@@ -133,7 +158,10 @@ const expectedCheckSuitesQuery = `query AgentHostPullRequestExpectedCheckSuites(
 	rateLimit { limit remaining used resetAt }
 }`;
 
-const mergeabilityQuery = (includeMergeQueue: boolean, includeRemovals: boolean) => `query AgentHostPullRequestMergeability($owner: String!, $repo: String!, $number: Int!${includeMergeQueue ? ', $baseBranch: String!' : ''}) {
+const mergeabilityQuery = (
+	includeMergeQueue: boolean,
+	includeRemovals: boolean
+) => `query AgentHostPullRequestMergeability($owner: String!, $repo: String!, $number: Int!${includeMergeQueue ? ', $baseBranch: String!' : ''}) {
 	repository(owner: $owner, name: $repo) {
 		id nameWithOwner mergeCommitAllowed squashMergeAllowed rebaseMergeAllowed viewerPermission
 		${includeMergeQueue ? 'mergeQueue(branch: $baseBranch) { id }' : ''}
@@ -157,7 +185,9 @@ const mergeQueueRemovalSelection = `timelineItems(last: 1, itemTypes: [ADDED_TO_
 			}`;
 
 /** Reads workflow files at a commit, each named by a `<commit>:<path>` expression in `$fileN`. */
-const workflowFilesQuery = (count: number) => `query AgentHostPullRequestWorkflowFiles($owner: String!, $repo: String!${Array.from({ length: count }, (_, index) => `, $file${index}: String!`).join('')}) {
+const workflowFilesQuery = (
+	count: number
+) => `query AgentHostPullRequestWorkflowFiles($owner: String!, $repo: String!${Array.from({ length: count }, (_, index) => `, $file${index}: String!`).join('')}) {
 	repository(owner: $owner, name: $repo) {
 		${Array.from({ length: count }, (_, index) => `file${index}: object(expression: $file${index}) { ... on Blob { text isTruncated } }`).join('\n\t\t')}
 	}
@@ -177,7 +207,6 @@ const maximumCachedMergeGroups = 50;
 const mergeGroupFailuresLifetime = 5 * 60 * 1000;
 
 export class PullRequestQueryService implements IPullRequestQuery {
-
 	private readonly _planner = new PullRequestRequestPlanner();
 
 	/** Repositories whose host refused the workflow-name subselection, keyed by `owner/repo`. */
@@ -197,8 +226,8 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		private readonly _capabilities: IGitHubCapabilities,
 		private readonly _endpoint: IGitHubEndpointProvider,
 		private readonly _logService?: ILogService,
-		private readonly _clock: Pick<IRequestScheduler, 'now'> = systemRequestScheduler,
-	) { }
+		private readonly _clock: Pick<IRequestScheduler, 'now'> = systemRequestScheduler
+	) {}
 
 	promote(cancellationToken: CancellationToken, priority: PullRequestSubscriptionOptions['priority']): void {
 		this._transport.promote(cancellationToken, priority);
@@ -210,11 +239,9 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		core: PullRequestCore | undefined,
 		options: PullRequestSubscriptionOptions,
 		credential: GitHubCredential,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<PullRequestFragmentResult> {
-		const capabilities = needsCapabilities(fragment)
-			? await this._capabilities.getCapabilities(credential, cancellationToken)
-			: restCapabilities;
+		const capabilities = needsCapabilities(fragment) ? await this._capabilities.getCapabilities(credential, cancellationToken) : restCapabilities;
 		const plan = this._planner.plan(fragment, options.priority, capabilities);
 		switch (fragment) {
 			case 'core':
@@ -222,16 +249,18 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			case 'topLevelComments':
 				return {
 					fragment,
-					value: (await this._fetchRestArray(ref, credential, `issues/${ref.number}/comments?per_page=100`, cancellationToken, plan.priority))
-						.map(item => toComment(item, options.conversation?.includeBodies === true)),
-					complete: true,
+					value: (await this._fetchRestArray(ref, credential, `issues/${ref.number}/comments?per_page=100`, cancellationToken, plan.priority)).map(
+						item => toComment(item, options.conversation?.includeBodies === true)
+					),
+					complete: true
 				};
 			case 'submittedReviews':
 				return {
 					fragment,
-					value: (await this._fetchRestArray(ref, credential, `pulls/${ref.number}/reviews?per_page=100`, cancellationToken, plan.priority))
-						.map(item => toReview(item, options.conversation?.includeBodies === true)),
-					complete: true,
+					value: (await this._fetchRestArray(ref, credential, `pulls/${ref.number}/reviews?per_page=100`, cancellationToken, plan.priority)).map(
+						item => toReview(item, options.conversation?.includeBodies === true)
+					),
+					complete: true
 				};
 			case 'reviewThreads':
 				if (!core) {
@@ -242,9 +271,16 @@ export class PullRequestQueryService implements IPullRequestQuery {
 				}
 				return {
 					fragment,
-					value: await this._fetchReviewThreads(ref, core, credential, cancellationToken, plan.priority, options.conversation?.includeBodies === true),
+					value: await this._fetchReviewThreads(
+						ref,
+						core,
+						credential,
+						cancellationToken,
+						plan.priority,
+						options.conversation?.includeBodies === true
+					),
 					complete: true,
-					headSha: core.headSha,
+					headSha: core.headSha
 				};
 			case 'checks':
 				if (!core) {
@@ -255,7 +291,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 						fragment,
 						value: await this._fetchChecksFallback(ref, core, credential, cancellationToken, plan.priority),
 						complete: false,
-						headSha: core.headSha,
+						headSha: core.headSha
 					};
 				}
 				return {
@@ -268,10 +304,10 @@ export class PullRequestQueryService implements IPullRequestQuery {
 						plan.priority,
 						capabilities.checkContextRequiredness,
 						options.checks?.required === true,
-						options.checks?.includeOptional === true,
+						options.checks?.includeOptional === true
 					),
 					complete: plan.completeWhenSuccessful,
-					headSha: core.headSha,
+					headSha: core.headSha
 				};
 			case 'mergeability': {
 				if (!core) {
@@ -282,28 +318,46 @@ export class PullRequestQueryService implements IPullRequestQuery {
 						fragment,
 						value: await this._fetchMergeabilityFallback(ref, core, credential, cancellationToken, plan.priority),
 						complete: false,
-						headSha: core.headSha,
+						headSha: core.headSha
 					};
 				}
-				const mergeability = await this._fetchMergeability(ref, core, credential, cancellationToken, plan.priority, capabilities.mergeQueue, capabilities.mergeQueueRemovals);
+				const mergeability = await this._fetchMergeability(
+					ref,
+					core,
+					credential,
+					cancellationToken,
+					plan.priority,
+					capabilities.mergeQueue,
+					capabilities.mergeQueueRemovals
+				);
 				return {
 					fragment,
 					value: mergeability,
 					complete: mergeability.mergeable !== 'UNKNOWN' && mergeability.queueRequirementKnown,
-					headSha: mergeability.headSha,
+					headSha: mergeability.headSha
 				};
 			}
 		}
 	}
 
-	private async _fetchCore(ref: PullRequestRef, credential: GitHubCredential, cancellationToken: CancellationToken, priority: import('./types.js').RequestPriority): Promise<PullRequestCore> {
-		const response = await this._transport.rest<unknown>(credential.account, credential.token, {
-			caller: 'github.pullRequestQuery',
-			method: 'GET',
-			url: this._restUrl(ref, `pulls/${ref.number}`),
-			etag: true,
-			priority,
-		}, cancellationToken);
+	private async _fetchCore(
+		ref: PullRequestRef,
+		credential: GitHubCredential,
+		cancellationToken: CancellationToken,
+		priority: import('./types.js').RequestPriority
+	): Promise<PullRequestCore> {
+		const response = await this._transport.rest<unknown>(
+			credential.account,
+			credential.token,
+			{
+				caller: 'github.pullRequestQuery',
+				method: 'GET',
+				url: this._restUrl(ref, `pulls/${ref.number}`),
+				etag: true,
+				priority
+			},
+			cancellationToken
+		);
 		return toCore(response.data, ref);
 	}
 
@@ -312,18 +366,23 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		credential: GitHubCredential,
 		route: string,
 		cancellationToken: CancellationToken,
-		priority: import('./types.js').RequestPriority,
+		priority: import('./types.js').RequestPriority
 	): Promise<readonly unknown[]> {
 		const result: unknown[] = [];
 		let url: string | undefined = this._restUrl(ref, route);
 		for (let page = 0; url && page < maximumPaginationPages; page++) {
-			const response = await this._transport.rest<unknown>(credential.account, credential.token, {
-				caller: 'github.pullRequestQuery',
-				method: 'GET',
-				url,
-				etag: true,
-				priority,
-			}, cancellationToken);
+			const response = await this._transport.rest<unknown>(
+				credential.account,
+				credential.token,
+				{
+					caller: 'github.pullRequestQuery',
+					method: 'GET',
+					url,
+					etag: true,
+					priority
+				},
+				cancellationToken
+			);
 			if (!Array.isArray(response.data)) {
 				throw new GitHubRequestError('GitHub paginated response was not an array', 'malformedResponse');
 			}
@@ -342,7 +401,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
 		priority: import('./types.js').RequestPriority,
-		includeBodies: boolean,
+		includeBodies: boolean
 	): Promise<readonly PullRequestReviewThread[]> {
 		const result: PullRequestReviewThread[] = [];
 		let after: string | undefined;
@@ -355,7 +414,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 				{ owner: ref.owner, repo: ref.repo, number: ref.number, after },
 				cancellationToken,
 				priority,
-				{ caller: 'github.pullRequestQuery' },
+				{ caller: 'github.pullRequestQuery' }
 			);
 			throwGraphQLErrors(response.errors);
 			const pullRequest = objectAt(response.data, 'repository', 'pullRequest');
@@ -381,7 +440,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
 		priority: import('./types.js').RequestPriority,
-		includeBodies: boolean,
+		includeBodies: boolean
 	): Promise<PullRequestReviewThread> {
 		const thread = asObject(value, 'GitHub review thread was malformed');
 		const id = requiredString(thread, 'id');
@@ -399,7 +458,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 				{ threadId: id, after: requiredCursor(after) },
 				cancellationToken,
 				priority,
-				{ caller: 'github.pullRequestQuery' },
+				{ caller: 'github.pullRequestQuery' }
 			);
 			throwGraphQLErrors(response.errors);
 			const nextConnection = objectAt(response.data, 'node', 'comments');
@@ -418,7 +477,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			diffSide,
 			line: numberProperty(thread, 'line'),
 			originalLine: numberProperty(thread, 'originalLine'),
-			comments,
+			comments
 		};
 	}
 
@@ -437,7 +496,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		priority: import('./types.js').RequestPriority,
 		includeRequiredness: boolean,
 		loadRequired: boolean,
-		includeOptional: boolean,
+		includeOptional: boolean
 	): Promise<PullRequestChecks> {
 		const rollup = await this._fetchCheckRollupWithWorkflowNames(ref, core, credential, cancellationToken, priority, includeRequiredness);
 		const expected = loadRequired
@@ -450,7 +509,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			requirednessComplete: includeRequiredness,
 			...(requiredContexts ? { requiredContexts } : {}),
 			expectedSuites: expected.suites,
-			expectedSuitesComplete: expected.complete,
+			expectedSuitesComplete: expected.complete
 		};
 		const unfinished = loadRequired ? getUnfinishedRequiredPullRequestCheckNames(value) : [];
 		if (unfinished.length > 0) {
@@ -473,7 +532,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		baseRef: string,
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
-		priority: import('./types.js').RequestPriority,
+		priority: import('./types.js').RequestPriority
 	): Promise<readonly string[] | undefined> {
 		// Branch names are case-sensitive, unlike the host, owner and repository.
 		const key = `${ref.host}/${ref.owner}/${ref.repo}`.toLowerCase() + `#${baseRef}`;
@@ -482,13 +541,18 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			return cached.contexts;
 		}
 		try {
-			const branch = await this._transport.rest<unknown>(credential.account, credential.token, {
-				caller: 'github.pullRequestQuery',
-				method: 'GET',
-				url: this._restUrl(ref, `branches/${encodeURIComponent(baseRef)}`),
-				etag: true,
-				priority,
-			}, cancellationToken);
+			const branch = await this._transport.rest<unknown>(
+				credential.account,
+				credential.token,
+				{
+					caller: 'github.pullRequestQuery',
+					method: 'GET',
+					url: this._restUrl(ref, `branches/${encodeURIComponent(baseRef)}`),
+					etag: true,
+					priority
+				},
+				cancellationToken
+			);
 			const contexts = new Set(toBranchProtectionContexts(branch.data));
 			for (const context of await this._fetchRulesetContexts(ref, baseRef, credential, cancellationToken, priority)) {
 				contexts.add(context);
@@ -500,7 +564,9 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			if (cancellationToken.isCancellationRequested || !(error instanceof GitHubRequestError)) {
 				throw error;
 			}
-			this._logService?.warn(`[PullRequestQueryService] Could not read the required checks of ${ref.owner}/${ref.repo}@${baseRef} (${error.kind}): ${error.message}`);
+			this._logService?.warn(
+				`[PullRequestQueryService] Could not read the required checks of ${ref.owner}/${ref.repo}@${baseRef} (${error.kind}): ${error.message}`
+			);
 			return cached?.contexts;
 		}
 	}
@@ -511,10 +577,16 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		baseRef: string,
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
-		priority: import('./types.js').RequestPriority,
+		priority: import('./types.js').RequestPriority
 	): Promise<readonly string[]> {
 		try {
-			const rules = await this._fetchRestArray(ref, credential, `rules/branches/${encodeURIComponent(baseRef)}?per_page=100`, cancellationToken, priority);
+			const rules = await this._fetchRestArray(
+				ref,
+				credential,
+				`rules/branches/${encodeURIComponent(baseRef)}?per_page=100`,
+				cancellationToken,
+				priority
+			);
 			return rules.flatMap(toRulesetContexts);
 		} catch (error) {
 			if (error instanceof GitHubRequestError && error.kind === 'notFound') {
@@ -537,12 +609,14 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		checks: readonly PullRequestCheck[],
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
-		priority: import('./types.js').RequestPriority,
+		priority: import('./types.js').RequestPriority
 	): Promise<ReadonlyMap<string, ReadonlyMap<string, WorkflowJob> | undefined>> {
 		const keyOf = (path: string) => `${ref.host}/${ref.owner}/${ref.repo}`.toLowerCase() + `@${headSha}:${path}`;
 		const result = new Map<string, ReadonlyMap<string, WorkflowJob> | undefined>();
 		const unread: string[] = [];
-		for (const path of new Set(checks.flatMap(check => check.workflowRunId !== undefined && check.workflowPath !== undefined ? [check.workflowPath] : []))) {
+		for (const path of new Set(
+			checks.flatMap(check => (check.workflowRunId !== undefined && check.workflowPath !== undefined ? [check.workflowPath] : []))
+		)) {
 			const key = keyOf(path);
 			if (this._workflowJobs.has(key)) {
 				result.set(path, this._workflowJobs.get(key));
@@ -562,7 +636,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 				{ owner: ref.owner, repo: ref.repo, ...Object.fromEntries(unread.map((path, index) => [`file${index}`, `${headSha}:${path}`])) },
 				cancellationToken,
 				priority,
-				{ caller: 'github.pullRequestQuery' },
+				{ caller: 'github.pullRequestQuery' }
 			);
 			throwGraphQLErrors(response.errors);
 			const repository = objectAt(response.data, 'repository');
@@ -580,7 +654,9 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			if (cancellationToken.isCancellationRequested || !(error instanceof GitHubRequestError)) {
 				throw error;
 			}
-			this._logService?.warn(`[PullRequestQueryService] Could not read the workflows of ${ref.owner}/${ref.repo}@${headSha}, so the checks that required checks wait for are unknown (${error.kind}): ${error.message}`);
+			this._logService?.warn(
+				`[PullRequestQueryService] Could not read the workflows of ${ref.owner}/${ref.repo}@${headSha}, so the checks that required checks wait for are unknown (${error.kind}): ${error.message}`
+			);
 		}
 		return result;
 	}
@@ -595,7 +671,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
 		priority: import('./types.js').RequestPriority,
-		includeRequiredness: boolean,
+		includeRequiredness: boolean
 	): Promise<{ readonly headSha: string; readonly checks: readonly PullRequestCheck[] }> {
 		const repositoryKey = `${ref.owner}/${ref.repo}`.toLowerCase();
 		const includeWorkflowNames = !this._workflowNamesUnavailable.has(repositoryKey);
@@ -606,7 +682,9 @@ export class PullRequestQueryService implements IPullRequestQuery {
 				throw error;
 			}
 			this._workflowNamesUnavailable.add(repositoryKey);
-			this._logService?.warn(`[PullRequestQueryService] Retrying checks for ${ref.owner}/${ref.repo}#${ref.number} without workflow names because GitHub refused them: ${error.message}`);
+			this._logService?.warn(
+				`[PullRequestQueryService] Retrying checks for ${ref.owner}/${ref.repo}#${ref.number} without workflow names because GitHub refused them: ${error.message}`
+			);
 			return await this._fetchCheckRollup(ref, core, credential, cancellationToken, priority, includeRequiredness, false);
 		}
 	}
@@ -617,7 +695,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		headSha: string,
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
-		priority: import('./types.js').RequestPriority,
+		priority: import('./types.js').RequestPriority
 	): Promise<{ readonly suites: readonly PullRequestCheckSuite[]; readonly complete: boolean }> {
 		try {
 			return { suites: await this._fetchExpectedCheckSuites(ref, headSha, credential, cancellationToken, priority), complete: true };
@@ -625,7 +703,9 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			if (!(error instanceof GitHubRequestError) || error.kind !== 'authorization') {
 				throw error;
 			}
-			this._logService?.warn(`[PullRequestQueryService] Reporting expected check suites for ${ref.owner}/${ref.repo}#${ref.number} as unavailable because GitHub refused them: ${error.message}`);
+			this._logService?.warn(
+				`[PullRequestQueryService] Reporting expected check suites for ${ref.owner}/${ref.repo}#${ref.number} as unavailable because GitHub refused them: ${error.message}`
+			);
 			return { suites: [], complete: false };
 		}
 	}
@@ -637,7 +717,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		cancellationToken: CancellationToken,
 		priority: import('./types.js').RequestPriority,
 		includeRequiredness: boolean,
-		includeWorkflowNames: boolean,
+		includeWorkflowNames: boolean
 	): Promise<{ readonly headSha: string; readonly checks: readonly PullRequestCheck[] }> {
 		const checks: PullRequestCheck[] = [];
 		let after: string | undefined;
@@ -650,7 +730,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 				{ owner: ref.owner, repo: ref.repo, number: ref.number, after },
 				cancellationToken,
 				priority,
-				{ caller: 'github.pullRequestQuery' },
+				{ caller: 'github.pullRequestQuery' }
 			);
 			throwGraphQLErrors(response.errors);
 			const pullRequest = objectAt(response.data, 'repository', 'pullRequest');
@@ -681,7 +761,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		headSha: string,
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
-		priority: import('./types.js').RequestPriority,
+		priority: import('./types.js').RequestPriority
 	): Promise<readonly PullRequestCheckSuite[]> {
 		const suites: PullRequestCheckSuite[] = [];
 		let after: string | undefined;
@@ -694,7 +774,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 				{ owner: ref.owner, repo: ref.repo, headSha, after },
 				cancellationToken,
 				priority,
-				{ caller: 'github.pullRequestQuery' },
+				{ caller: 'github.pullRequestQuery' }
 			);
 			throwGraphQLErrors(response.errors.filter(error => !isRefusedCheckSuiteLabel(error)));
 			const commit = objectAt(response.data, 'repository', 'object');
@@ -722,18 +802,23 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		core: PullRequestCore,
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
-		priority: import('./types.js').RequestPriority,
+		priority: import('./types.js').RequestPriority
 	): Promise<PullRequestChecks> {
 		const checks: PullRequestCheck[] = [];
 		let url: string | undefined = this._restUrl(ref, `commits/${encodeURIComponent(core.headSha)}/check-runs?per_page=100`);
 		for (let page = 0; url && page < maximumPaginationPages; page++) {
-			const response = await this._transport.rest<unknown>(credential.account, credential.token, {
-				caller: 'github.pullRequestQuery',
-				method: 'GET',
-				url,
-				etag: true,
-				priority,
-			}, cancellationToken);
+			const response = await this._transport.rest<unknown>(
+				credential.account,
+				credential.token,
+				{
+					caller: 'github.pullRequestQuery',
+					method: 'GET',
+					url,
+					etag: true,
+					priority
+				},
+				cancellationToken
+			);
 			const body = asObject(response.data, 'GitHub check-runs response was malformed');
 			checks.push(...arrayProperty(body, 'check_runs').map(toRestCheckRun));
 			url = nextLink(response.link);
@@ -741,13 +826,18 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		if (url) {
 			throw new GitHubRequestError('GitHub check-run pagination exceeded its page limit', 'malformedResponse');
 		}
-		const statuses = await this._transport.rest<unknown>(credential.account, credential.token, {
-			caller: 'github.pullRequestQuery',
-			method: 'GET',
-			url: this._restUrl(ref, `commits/${encodeURIComponent(core.headSha)}/status?per_page=100`),
-			etag: true,
-			priority,
-		}, cancellationToken);
+		const statuses = await this._transport.rest<unknown>(
+			credential.account,
+			credential.token,
+			{
+				caller: 'github.pullRequestQuery',
+				method: 'GET',
+				url: this._restUrl(ref, `commits/${encodeURIComponent(core.headSha)}/status?per_page=100`),
+				etag: true,
+				priority
+			},
+			cancellationToken
+		);
 		const statusBody = asObject(statuses.data, 'GitHub status response was malformed');
 		checks.push(...arrayProperty(statusBody, 'statuses').map(toRestStatus));
 		return {
@@ -755,7 +845,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			checks,
 			requirednessComplete: false,
 			expectedSuites: [],
-			expectedSuitesComplete: false,
+			expectedSuitesComplete: false
 		};
 	}
 
@@ -766,7 +856,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		cancellationToken: CancellationToken,
 		priority: import('./types.js').RequestPriority,
 		mergeQueueSupported: boolean,
-		mergeQueueRemovalsSupported: boolean,
+		mergeQueueRemovalsSupported: boolean
 	): Promise<PullRequestMergeability> {
 		const response = await this._transport.graphql<unknown>(
 			credential.account,
@@ -778,7 +868,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 				: { owner: ref.owner, repo: ref.repo, number: ref.number },
 			cancellationToken,
 			priority,
-			{ caller: 'github.pullRequestQuery' },
+			{ caller: 'github.pullRequestQuery' }
 		);
 		throwGraphQLErrors(response.errors);
 		const repository = objectProperty(asObject(response.data, 'GitHub mergeability response was malformed'), 'repository');
@@ -796,9 +886,10 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		const mergeQueueEntry = optionalObjectProperty(pullRequest, 'mergeQueueEntry');
 		const mergeQueue = optionalObjectProperty(repository, 'mergeQueue');
 		const removal = mergeQueueEntry ? undefined : toMergeQueueRemoval(pullRequest);
-		const failedChecks = removal?.reason === 'failed_checks' && removal.mergeGroupSha
-			? await this._fetchMergeGroupFailures(ref, removal.mergeGroupSha, credential, cancellationToken, priority)
-			: undefined;
+		const failedChecks =
+			removal?.reason === 'failed_checks' && removal.mergeGroupSha
+				? await this._fetchMergeGroupFailures(ref, removal.mergeGroupSha, credential, cancellationToken, priority)
+				: undefined;
 		return {
 			headSha: requiredString(pullRequest, 'headRefOid'),
 			baseSha: requiredString(pullRequest, 'baseRefOid'),
@@ -811,10 +902,10 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			allowedMergeMethods,
 			autoMergeEnabled: optionalObjectProperty(pullRequest, 'autoMergeRequest') !== undefined,
 			mergeQueueEntryId: mergeQueueEntry ? stringProperty(mergeQueueEntry, 'id') : undefined,
-			...mergeQueueEntry ? toMergeQueueEntryDetails(mergeQueueEntry) : {},
-			...removal ? { mergeQueueRemoval: { ...removal, ...failedChecks ? { failedChecks } : {} } } : {},
+			...(mergeQueueEntry ? toMergeQueueEntryDetails(mergeQueueEntry) : {}),
+			...(removal ? { mergeQueueRemoval: { ...removal, ...(failedChecks ? { failedChecks } : {}) } } : {}),
 			mergeQueueRequired: mergeQueueSupported && mergeQueue !== undefined,
-			queueRequirementKnown: true,
+			queueRequirementKnown: true
 		};
 	}
 
@@ -827,7 +918,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		sha: string,
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
-		priority: import('./types.js').RequestPriority,
+		priority: import('./types.js').RequestPriority
 	): Promise<readonly PullRequestCheck[] | undefined> {
 		const key = `${ref.host}/${ref.owner}/${ref.repo}@${sha}`.toLowerCase();
 		const cached = this._mergeGroupFailures.get(key);
@@ -839,13 +930,27 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			const checks: PullRequestCheck[] = [];
 			let url: string | undefined = this._restUrl(ref, `commits/${encodeURIComponent(sha)}/check-runs?filter=latest&per_page=100`);
 			for (let page = 0; url && page < maximumPaginationPages; page++) {
-				const response = await this._transport.rest<unknown>(credential.account, credential.token, { caller: 'github.pullRequestQuery', method: 'GET', url, etag: true, priority }, cancellationToken);
+				const response = await this._transport.rest<unknown>(
+					credential.account,
+					credential.token,
+					{ caller: 'github.pullRequestQuery', method: 'GET', url, etag: true, priority },
+					cancellationToken
+				);
 				checks.push(...arrayProperty(asObject(response.data, 'GitHub check-runs response was malformed'), 'check_runs').map(toRestCheckRun));
 				url = nextLink(response.link);
 			}
-			const statuses = await this._transport.rest<unknown>(credential.account, credential.token, {
-				caller: 'github.pullRequestQuery', method: 'GET', url: this._restUrl(ref, `commits/${encodeURIComponent(sha)}/status?per_page=100`), etag: true, priority,
-			}, cancellationToken);
+			const statuses = await this._transport.rest<unknown>(
+				credential.account,
+				credential.token,
+				{
+					caller: 'github.pullRequestQuery',
+					method: 'GET',
+					url: this._restUrl(ref, `commits/${encodeURIComponent(sha)}/status?per_page=100`),
+					etag: true,
+					priority
+				},
+				cancellationToken
+			);
 			checks.push(...arrayProperty(asObject(statuses.data, 'GitHub status response was malformed'), 'statuses').map(toRestStatus));
 			const failed = checks.filter(check => getPullRequestCheckState(check) === 'failed');
 			// Checks that are still running, or pages left unread, can add failures that a later read must find.
@@ -860,7 +965,9 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			if (cancellationToken.isCancellationRequested || !(error instanceof GitHubRequestError)) {
 				throw error;
 			}
-			this._logService?.warn(`[PullRequestQueryService] Could not read the checks of merge group ${sha} of ${ref.owner}/${ref.repo}#${ref.number} (${error.kind}): ${error.message}`);
+			this._logService?.warn(
+				`[PullRequestQueryService] Could not read the checks of merge group ${sha} of ${ref.owner}/${ref.repo}#${ref.number} (${error.kind}): ${error.message}`
+			);
 			return undefined;
 		}
 	}
@@ -870,15 +977,20 @@ export class PullRequestQueryService implements IPullRequestQuery {
 		core: PullRequestCore,
 		credential: GitHubCredential,
 		cancellationToken: CancellationToken,
-		priority: import('./types.js').RequestPriority,
+		priority: import('./types.js').RequestPriority
 	): Promise<PullRequestMergeability> {
-		const response = await this._transport.rest<unknown>(credential.account, credential.token, {
-			caller: 'github.pullRequestQuery',
-			method: 'GET',
-			url: this._restUrl(ref, `pulls/${ref.number}`),
-			unconditional: true,
-			priority,
-		}, cancellationToken);
+		const response = await this._transport.rest<unknown>(
+			credential.account,
+			credential.token,
+			{
+				caller: 'github.pullRequestQuery',
+				method: 'GET',
+				url: this._restUrl(ref, `pulls/${ref.number}`),
+				unconditional: true,
+				priority
+			},
+			cancellationToken
+		);
 		const body = asObject(response.data, 'GitHub mergeability fallback response was malformed');
 		const mergeable = booleanProperty(body, 'mergeable');
 		return {
@@ -892,7 +1004,7 @@ export class PullRequestQueryService implements IPullRequestQuery {
 			allowedMergeMethods: [],
 			autoMergeEnabled: optionalObjectProperty(body, 'auto_merge') !== undefined,
 			mergeQueueRequired: false,
-			queueRequirementKnown: false,
+			queueRequirementKnown: false
 		};
 	}
 
@@ -906,7 +1018,7 @@ const restCapabilities: GitHubHostCapabilities = {
 	mergeQueue: false,
 	mergeQueueRemovals: false,
 	reviewThreads: false,
-	checkContextRequiredness: false,
+	checkContextRequiredness: false
 };
 
 function needsCapabilities(fragment: PullRequestFragment): boolean {
@@ -953,7 +1065,7 @@ function toCore(value: unknown, ref: PullRequestRef): PullRequestCore {
 		createdAt: stringProperty(item, 'created_at'),
 		updatedAt: stringProperty(item, 'updated_at'),
 		closedAt: nullableStringProperty(item, 'closed_at'),
-		mergedAt: nullableStringProperty(item, 'merged_at'),
+		mergedAt: nullableStringProperty(item, 'merged_at')
 	};
 }
 
@@ -966,7 +1078,7 @@ function toComment(value: unknown, includeBody: boolean): PullRequestComment {
 		body: includeBody ? nullableStringProperty(item, 'body') : undefined,
 		url: stringProperty(item, 'html_url'),
 		createdAt: stringProperty(item, 'created_at'),
-		updatedAt: stringProperty(item, 'updated_at'),
+		updatedAt: stringProperty(item, 'updated_at')
 	};
 }
 
@@ -979,7 +1091,7 @@ function toReview(value: unknown, includeBody: boolean): PullRequestReview {
 		state: stringProperty(item, 'state') ?? 'UNKNOWN',
 		body: includeBody ? nullableStringProperty(item, 'body') : undefined,
 		commitId: stringProperty(item, 'commit_id'),
-		submittedAt: stringProperty(item, 'submitted_at'),
+		submittedAt: stringProperty(item, 'submitted_at')
 	};
 }
 
@@ -1001,7 +1113,7 @@ function toGraphQLInlineComment(value: unknown, includeBody: boolean, diffSide: 
 		originalLine: numberProperty(item, 'originalLine'),
 		side: diffSide,
 		commitId: commit ? stringProperty(commit, 'oid') : undefined,
-		originalCommitId: originalCommit ? stringProperty(originalCommit, 'oid') : undefined,
+		originalCommitId: originalCommit ? stringProperty(originalCommit, 'oid') : undefined
 	};
 }
 
@@ -1029,7 +1141,7 @@ function toCheck(value: unknown): PullRequestCheck {
 			...(workflowRunId !== undefined ? { workflowRunId } : {}),
 			...(workflowPath !== undefined ? { workflowPath } : {}),
 			...(workflowEvent !== undefined ? { workflowEvent } : {}),
-			...(startedAt !== undefined ? { startedAt } : {}),
+			...(startedAt !== undefined ? { startedAt } : {})
 		};
 	}
 	return {
@@ -1038,7 +1150,7 @@ function toCheck(value: unknown): PullRequestCheck {
 		name: requiredString(item, 'context'),
 		status: normalizedEnumProperty(item, 'state'),
 		required: booleanProperty(item, 'isRequired'),
-		detailsUrl: stringProperty(item, 'targetUrl'),
+		detailsUrl: stringProperty(item, 'targetUrl')
 	};
 }
 
@@ -1050,7 +1162,7 @@ function toRestCheckRun(value: unknown): PullRequestCheck {
 		name: requiredString(item, 'name'),
 		status: normalizedEnumProperty(item, 'status'),
 		conclusion: normalizedEnumProperty(item, 'conclusion'),
-		detailsUrl: stringProperty(item, 'details_url'),
+		detailsUrl: stringProperty(item, 'details_url')
 	};
 }
 
@@ -1061,7 +1173,7 @@ function toRestStatus(value: unknown): PullRequestCheck {
 		type: 'statusContext',
 		name: requiredString(item, 'context'),
 		status: normalizedEnumProperty(item, 'state'),
-		detailsUrl: stringProperty(item, 'target_url'),
+		detailsUrl: stringProperty(item, 'target_url')
 	};
 }
 
@@ -1071,8 +1183,17 @@ function toRestStatus(value: unknown): PullRequestCheck {
  */
 function isRefusedCheckSuiteLabel(error: GitHubGraphQLError): boolean {
 	const path = error.path;
-	return error.type?.toUpperCase() === 'FORBIDDEN' && path !== undefined && path.length >= 6 && path[0] === 'repository' && path[1] === 'object'
-		&& path[2] === 'checkSuites' && path[3] === 'nodes' && typeof path[4] === 'number' && (path[5] === 'app' || path[5] === 'workflowRun');
+	return (
+		error.type?.toUpperCase() === 'FORBIDDEN' &&
+		path !== undefined &&
+		path.length >= 6 &&
+		path[0] === 'repository' &&
+		path[1] === 'object' &&
+		path[2] === 'checkSuites' &&
+		path[3] === 'nodes' &&
+		typeof path[4] === 'number' &&
+		(path[5] === 'app' || path[5] === 'workflowRun')
+	);
 }
 
 /**
@@ -1098,10 +1219,10 @@ function toExpectedCheckSuite(value: unknown, now: number): PullRequestCheckSuit
 	const workflow = workflowRun ? optionalObjectProperty(workflowRun, 'workflow') : undefined;
 	return {
 		id,
-		name: (workflow && stringProperty(workflow, 'name')) ?? (app ? stringProperty(app, 'name') ?? slug ?? 'unknown' : 'unknown'),
+		name: (workflow && stringProperty(workflow, 'name')) ?? (app ? (stringProperty(app, 'name') ?? slug ?? 'unknown') : 'unknown'),
 		status,
 		conclusion: normalizedEnumProperty(item, 'conclusion'),
-		checkRunsReported,
+		checkRunsReported
 	};
 }
 
@@ -1113,9 +1234,11 @@ function toExpectedCheckSuite(value: unknown, now: number): PullRequestCheckSuit
  * Checks whose workflow file, run or event is unknown always stay, as do jobs of the newest run that share a name.
  */
 function withoutSupersededChecks(checks: readonly PullRequestCheck[]): readonly PullRequestCheck[] {
-	const keys = checks.map(check => check.workflowPath !== undefined && check.workflowEvent !== undefined && check.workflowRunId !== undefined
-		? JSON.stringify([check.workflowPath, check.workflowEvent, check.name])
-		: undefined);
+	const keys = checks.map(check =>
+		check.workflowPath !== undefined && check.workflowEvent !== undefined && check.workflowRunId !== undefined
+			? JSON.stringify([check.workflowPath, check.workflowEvent, check.name])
+			: undefined
+	);
 	const newest = new Map<string, PullRequestCheck>();
 	checks.forEach((check, index) => {
 		const key = keys[index];
@@ -1157,8 +1280,8 @@ function toBranchProtectionContexts(value: unknown): readonly string[] {
 	}
 	const contexts: unknown = Reflect.get(required, 'contexts');
 	return [
-		...Array.isArray(contexts) ? contexts.filter((context: unknown): context is string => typeof context === 'string') : [],
-		...toContexts(Reflect.get(required, 'checks')),
+		...(Array.isArray(contexts) ? contexts.filter((context: unknown): context is string => typeof context === 'string') : []),
+		...toContexts(Reflect.get(required, 'checks'))
 	];
 }
 
@@ -1175,9 +1298,9 @@ function toRulesetContexts(value: unknown): readonly string[] {
 function toContexts(value: unknown): readonly string[] {
 	return Array.isArray(value)
 		? value.flatMap((check: unknown) => {
-			const context = check && typeof check === 'object' ? stringProperty(check, 'context') : undefined;
-			return context !== undefined ? [context] : [];
-		})
+				const context = check && typeof check === 'object' ? stringProperty(check, 'context') : undefined;
+				return context !== undefined ? [context] : [];
+			})
 		: [];
 }
 
@@ -1193,7 +1316,7 @@ function toActor(value: object | undefined, association?: string): { readonly id
 	return {
 		...(id ? { id } : {}),
 		login,
-		...(association ? { association } : {}),
+		...(association ? { association } : {})
 	};
 }
 
@@ -1202,21 +1325,22 @@ function throwGraphQLErrors(errors: readonly GitHubGraphQLError[]): void {
 		return;
 	}
 	const kinds = errors.map(error => error.type?.toUpperCase());
-	const kind = kinds.includes('RATE_LIMIT') || kinds.includes('RATE_LIMITED')
-		? 'rateLimit'
-		: kinds.some(type => type === 'FORBIDDEN' || type === 'UNAUTHORIZED')
-			? 'authorization'
-			: kinds.some(type => type?.includes('NOT_FOUND'))
-				? 'notFound'
-				: kinds.some(type => type?.includes('VALIDATION'))
-					? 'schema'
-					: 'server';
+	const kind =
+		kinds.includes('RATE_LIMIT') || kinds.includes('RATE_LIMITED')
+			? 'rateLimit'
+			: kinds.some(type => type === 'FORBIDDEN' || type === 'UNAUTHORIZED')
+				? 'authorization'
+				: kinds.some(type => type?.includes('NOT_FOUND'))
+					? 'notFound'
+					: kinds.some(type => type?.includes('VALIDATION'))
+						? 'schema'
+						: 'server';
 	throw new GitHubRequestError(
 		`GitHub GraphQL request failed: ${errors.map(error => error.message ?? error.type ?? 'unknown error').join('; ')}`,
 		kind,
 		200,
 		undefined,
-		errors,
+		errors
 	);
 }
 
@@ -1224,7 +1348,7 @@ function pageInfoFrom(connection: object): { readonly hasNextPage: boolean; read
 	const pageInfo = objectProperty(connection, 'pageInfo');
 	return {
 		hasNextPage: booleanProperty(pageInfo, 'hasNextPage') ?? false,
-		endCursor: nullableStringProperty(pageInfo, 'endCursor'),
+		endCursor: nullableStringProperty(pageInfo, 'endCursor')
 	};
 }
 
@@ -1244,7 +1368,7 @@ function firstObject(values: readonly unknown[], message: string): object {
 
 function enumProperty<T extends string>(value: object, key: string, allowed: readonly T[], fallback: T): T {
 	const property = stringProperty(value, key);
-	return property && allowed.includes(property as T) ? property as T : fallback;
+	return property && allowed.includes(property as T) ? (property as T) : fallback;
 }
 
 const mergeQueueEntryStates: readonly PullRequestMergeQueueEntryState[] = ['QUEUED', 'AWAITING_CHECKS', 'MERGEABLE', 'UNMERGEABLE', 'LOCKED'];
@@ -1269,17 +1393,21 @@ function toMergeQueueRemoval(pullRequest: object): Omit<PullRequestMergeQueueRem
 	const removedBy = reason === 'manual' && actor ? stringProperty(actor, 'login') : undefined;
 	const beforeCommit = optionalObjectProperty(last, 'beforeCommit');
 	const mergeGroupSha = beforeCommit ? stringProperty(beforeCommit, 'oid') : undefined;
-	return { id, reason, removedAt, ...removedBy ? { removedBy } : {}, ...mergeGroupSha ? { mergeGroupSha } : {} };
+	return { id, reason, removedAt, ...(removedBy ? { removedBy } : {}), ...(mergeGroupSha ? { mergeGroupSha } : {}) };
 }
 
 /** The optional details of a merge queue entry; a value the host omits or does not recognize is left out. */
-function toMergeQueueEntryDetails(entry: object): Pick<PullRequestMergeability, 'mergeQueueEntryState' | 'mergeQueuePosition' | 'mergeQueueEstimatedTimeToMerge'> {
+function toMergeQueueEntryDetails(
+	entry: object
+): Pick<PullRequestMergeability, 'mergeQueueEntryState' | 'mergeQueuePosition' | 'mergeQueueEstimatedTimeToMerge'> {
 	const state = stringProperty(entry, 'state');
 	const position = numberProperty(entry, 'position');
 	const estimatedTimeToMerge = numberProperty(entry, 'estimatedTimeToMerge');
 	return {
-		...state && mergeQueueEntryStates.includes(state as PullRequestMergeQueueEntryState) ? { mergeQueueEntryState: state as PullRequestMergeQueueEntryState } : {},
-		...position !== undefined && Number.isSafeInteger(position) && position > 0 ? { mergeQueuePosition: position } : {},
-		...estimatedTimeToMerge !== undefined && estimatedTimeToMerge >= 0 ? { mergeQueueEstimatedTimeToMerge: estimatedTimeToMerge } : {},
+		...(state && mergeQueueEntryStates.includes(state as PullRequestMergeQueueEntryState)
+			? { mergeQueueEntryState: state as PullRequestMergeQueueEntryState }
+			: {}),
+		...(position !== undefined && Number.isSafeInteger(position) && position > 0 ? { mergeQueuePosition: position } : {}),
+		...(estimatedTimeToMerge !== undefined && estimatedTimeToMerge >= 0 ? { mergeQueueEstimatedTimeToMerge: estimatedTimeToMerge } : {})
 	};
 }

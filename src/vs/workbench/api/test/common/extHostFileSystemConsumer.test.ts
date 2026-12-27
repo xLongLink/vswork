@@ -15,24 +15,28 @@ import { ExtHostFileSystemInfo } from '../../common/extHostFileSystemInfo.js';
 import { SingleProxyRPCProtocol } from './testRPCProtocol.js';
 
 suite('ExtHostConsumerFileSystem', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const uri = URI.parse('test:/file');
-	const provider = new class extends mock<vscode.FileSystemProvider>() {
+	const provider = new (class extends mock<vscode.FileSystemProvider>() {
 		override stat(): vscode.FileStat {
 			return { type: FileType.File, ctime: 0, mtime: 0, size: 0 };
 		}
 		override readFile(): Uint8Array {
 			return new Uint8Array();
 		}
-	};
+	})();
 
 	function createFileSystem(ensureActivation: (scheme: string) => Promise<void>): ExtHostConsumerFileSystem {
-		return new ExtHostConsumerFileSystem(SingleProxyRPCProtocol(new class extends mock<MainThreadFileSystemShape>() {
-			override $ensureActivation(scheme: string): Promise<void> {
-				return ensureActivation(scheme);
-			}
-		}), new ExtHostFileSystemInfo());
+		return new ExtHostConsumerFileSystem(
+			SingleProxyRPCProtocol(
+				new (class extends mock<MainThreadFileSystemShape>() {
+					override $ensureActivation(scheme: string): Promise<void> {
+						return ensureActivation(scheme);
+					}
+				})()
+			),
+			new ExtHostFileSystemInfo()
+		);
 	}
 
 	test('activates a scheme of an extension host provider only once', async () => {

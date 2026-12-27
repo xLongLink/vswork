@@ -10,7 +10,11 @@ import { IAgentHostEnablementService } from '../../../../platform/agentHost/comm
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { getCopilotGlobalMcpConfigurationResource } from '../../../../platform/mcp/common/mcpCopilotGlobalConfiguration.js';
-import { INativeMcpDiscoveryData, INativeMcpDiscoveryHelperService, NativeMcpDiscoveryHelperChannelName } from '../../../../platform/mcp/common/nativeMcpDiscoveryHelper.js';
+import {
+	INativeMcpDiscoveryData,
+	INativeMcpDiscoveryHelperService,
+	NativeMcpDiscoveryHelperChannelName
+} from '../../../../platform/mcp/common/nativeMcpDiscoveryHelper.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 
 export const IMcpCopilotGlobalConfigurationService = createDecorator<IMcpCopilotGlobalConfigurationService>('mcpCopilotGlobalConfigurationService');
@@ -27,8 +31,8 @@ export class McpCopilotGlobalConfigurationService implements IMcpCopilotGlobalCo
 	constructor(
 		@IAgentHostEnablementService private readonly _agentHostEnablementService: IAgentHostEnablementService,
 		@IRemoteAgentService private readonly _remoteAgentService: IRemoteAgentService,
-		@ILogService private readonly _logService: ILogService,
-	) { }
+		@ILogService private readonly _logService: ILogService
+	) {}
 
 	async getConfigurationResource(): Promise<URI | undefined> {
 		if (!this._agentHostEnablementService.enabled.get()) {
@@ -48,7 +52,9 @@ export class McpCopilotGlobalConfigurationService implements IMcpCopilotGlobalCo
 	private loadDiscoveryData(): Promise<INativeMcpDiscoveryData | undefined> {
 		const connection = this._remoteAgentService.getConnection();
 		if (connection) {
-			return connection.withChannel(NativeMcpDiscoveryHelperChannelName, channel => ProxyChannel.toService<INativeMcpDiscoveryHelperService>(channel).load());
+			return connection.withChannel(NativeMcpDiscoveryHelperChannelName, channel =>
+				ProxyChannel.toService<INativeMcpDiscoveryHelperService>(channel).load()
+			);
 		}
 		return this.loadLocalDiscoveryData();
 	}

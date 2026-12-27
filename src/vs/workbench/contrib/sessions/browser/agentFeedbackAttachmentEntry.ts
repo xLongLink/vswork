@@ -29,13 +29,15 @@ export const ATTACHMENT_ID_PREFIX = 'agentFeedback:';
  * annotations channel URI) so the request emits
  * {@link MessageAnnotationsAttachment}s referencing the specific comments.
  */
-export function createAgentFeedbackVariableEntry(sessionResource: URI, feedbackItems: readonly IAgentFeedback[], annotationsResource?: URI): IAgentFeedbackVariableEntry {
+export function createAgentFeedbackVariableEntry(
+	sessionResource: URI,
+	feedbackItems: readonly IAgentFeedback[],
+	annotationsResource?: URI
+): IAgentFeedbackVariableEntry {
 	return {
 		kind: 'agentFeedback',
 		id: ATTACHMENT_ID_PREFIX + sessionResource.toString(),
-		name: feedbackItems.length === 1
-			? localize('agentFeedback.one', "1 comment")
-			: localize('agentFeedback.many', "{0} comments", feedbackItems.length),
+		name: feedbackItems.length === 1 ? localize('agentFeedback.one', '1 comment') : localize('agentFeedback.many', '{0} comments', feedbackItems.length),
 		icon: Codicon.comment,
 		sessionResource,
 		annotationsResource,
@@ -48,9 +50,9 @@ export function createAgentFeedbackVariableEntry(sessionResource: URI, feedbackI
 			diffHunks: f.diffHunks,
 			sourcePRReviewCommentId: f.sourcePRReviewCommentId,
 			sourcePullRequest: f.sourcePullRequest,
-			replies: f.replies?.map(reply => reply.text),
+			replies: f.replies?.map(reply => reply.text)
 		})),
-		value: buildAgentFeedbackValue(feedbackItems),
+		value: buildAgentFeedbackValue(feedbackItems)
 	};
 }
 
@@ -64,9 +66,10 @@ export function buildAgentFeedbackValue(feedbackItems: readonly IAgentFeedback[]
 	const parts: string[] = ['The following comments were made on the code changes:'];
 	for (const item of feedbackItems) {
 		const fileName = basename(item.resourceUri);
-		const lineRef = item.range.startLineNumber === item.range.endLineNumber
-			? `${item.range.startLineNumber}`
-			: `${item.range.startLineNumber}-${item.range.endLineNumber}`;
+		const lineRef =
+			item.range.startLineNumber === item.range.endLineNumber
+				? `${item.range.startLineNumber}`
+				: `${item.range.startLineNumber}-${item.range.endLineNumber}`;
 
 		let part = `[${fileName}:${lineRef}]`;
 		if (item.sourcePRReviewCommentId) {
@@ -116,7 +119,8 @@ export function buildNewSessionPrompt(prompt: string, feedbackItems: readonly IA
 function formatFeedbackLocation(item: IAgentFeedback, workspaceRoots: readonly URI[]): string {
 	const containingRoot = workspaceRoots.find(root => isEqualOrParent(item.resourceUri, root));
 	const workspaceRelativePath = containingRoot && relativePath(containingRoot, item.resourceUri);
-	const resourcePath = workspaceRelativePath || (item.resourceUri.scheme === Schemas.file ? item.resourceUri.fsPath.replaceAll('\\', '/') : item.resourceUri.path);
+	const resourcePath =
+		workspaceRelativePath || (item.resourceUri.scheme === Schemas.file ? item.resourceUri.fsPath.replaceAll('\\', '/') : item.resourceUri.path);
 	return `${resourcePath}:${item.range.startLineNumber}:${item.range.startColumn}-${item.range.endLineNumber}:${item.range.endColumn}`;
 }
 

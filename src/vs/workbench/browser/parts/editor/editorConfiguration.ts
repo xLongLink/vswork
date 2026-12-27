@@ -7,9 +7,25 @@ import { localize } from '../../../../nls.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
-import { IConfigurationRegistry, Extensions as ConfigurationExtensions, IConfigurationNode, ConfigurationScope } from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IConfigurationRegistry,
+	Extensions as ConfigurationExtensions,
+	IConfigurationNode,
+	ConfigurationScope
+} from '../../../../platform/configuration/common/configurationRegistry.js';
 import { workbenchConfigurationNodeBase } from '../../../common/configuration.js';
-import { diffEditorsAssociationsAgentsWindowDefault, diffEditorsAssociationsSettingId, editorsAssociationsAgentsWindowDefault, editorsAssociationsSettingId, IEditorResolverService, markdownDefaultEditorAgentsWindowSettingId, MarkdownDefaultEditorMode, RegisteredEditorInfo, RegisteredEditorPriority, toRegisteredEditorPriorityInfo } from '../../../services/editor/common/editorResolverService.js';
+import {
+	diffEditorsAssociationsAgentsWindowDefault,
+	diffEditorsAssociationsSettingId,
+	editorsAssociationsAgentsWindowDefault,
+	editorsAssociationsSettingId,
+	IEditorResolverService,
+	markdownDefaultEditorAgentsWindowSettingId,
+	MarkdownDefaultEditorMode,
+	RegisteredEditorInfo,
+	RegisteredEditorPriority,
+	toRegisteredEditorPriorityInfo
+} from '../../../services/editor/common/editorResolverService.js';
 import { IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
 import { coalesce } from '../../../../base/common/arrays.js';
@@ -20,7 +36,6 @@ import { IConfigurationService, isConfigured } from '../../../../platform/config
 import { IAccessibilityService } from '../../../../platform/accessibility/common/accessibility.js';
 
 export class DynamicEditorConfigurations extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.dynamicEditorConfigurations';
 
 	private static readonly AUTO_LOCK_DEFAULT_ENABLED = new Set<string>([
@@ -31,7 +46,6 @@ export class DynamicEditorConfigurations extends Disposable implements IWorkbenc
 	]);
 
 	private static readonly AUTO_LOCK_EXTRA_EDITORS: RegisteredEditorInfo[] = [
-
 		// List some editor input identifiers that are not
 		// registered yet via the editor resolver infrastructure
 
@@ -42,23 +56,22 @@ export class DynamicEditorConfigurations extends Disposable implements IWorkbenc
 		},
 		{
 			id: 'mainThreadWebview-markdown.preview',
-			label: localize('markdownPreview', "Markdown Preview"),
+			label: localize('markdownPreview', 'Markdown Preview'),
 			priority: toRegisteredEditorPriorityInfo(RegisteredEditorPriority.builtin)
 		},
 		{
 			id: 'mainThreadWebview-simpleBrowser.view',
-			label: localize('simpleBrowser', "Simple Browser"),
+			label: localize('simpleBrowser', 'Simple Browser'),
 			priority: toRegisteredEditorPriorityInfo(RegisteredEditorPriority.builtin)
 		},
 		{
 			id: 'mainThreadWebview-browserPreview',
-			label: localize('livePreview', "Live Preview"),
+			label: localize('livePreview', 'Live Preview'),
 			priority: toRegisteredEditorPriorityInfo(RegisteredEditorPriority.builtin)
 		}
 	];
 
 	private static readonly AUTO_LOCK_REMOVE_EDITORS = new Set<string>([
-
 		// List some editor types that the above `AUTO_LOCK_EXTRA_EDITORS`
 		// already covers to avoid duplicates.
 
@@ -97,21 +110,24 @@ export class DynamicEditorConfigurations extends Disposable implements IWorkbenc
 	}
 
 	private registerListeners(): void {
-
 		// Registered editors (debounced to reduce perf overhead)
 		this._register(Event.debounce(this.editorResolverService.onDidChangeEditorRegistrations, (_, e) => e)(() => this.updateDynamicEditorConfigurations()));
 
 		// Re-register when the Agents window Markdown default editor setting changes
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(markdownDefaultEditorAgentsWindowSettingId)) {
-				this.updateDynamicEditorConfigurations();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(markdownDefaultEditorAgentsWindowSettingId)) {
+					this.updateDynamicEditorConfigurations();
+				}
+			})
+		);
 		this._register(this.accessibilityService.onDidChangeScreenReaderOptimized(() => this.updateDynamicEditorConfigurations()));
 	}
 
 	private updateDynamicEditorConfigurations(): void {
-		const lockableEditors = [...this.editorResolverService.getEditors(), ...DynamicEditorConfigurations.AUTO_LOCK_EXTRA_EDITORS].filter(e => !DynamicEditorConfigurations.AUTO_LOCK_REMOVE_EDITORS.has(e.id));
+		const lockableEditors = [...this.editorResolverService.getEditors(), ...DynamicEditorConfigurations.AUTO_LOCK_EXTRA_EDITORS].filter(
+			e => !DynamicEditorConfigurations.AUTO_LOCK_REMOVE_EDITORS.has(e.id)
+		);
 		const binaryEditorCandidates = this.editorResolverService.getEditors({ excludeExclusiveEditors: true }).map(e => e.id);
 
 		// Build config from registered editors
@@ -137,7 +153,10 @@ export class DynamicEditorConfigurations extends Disposable implements IWorkbenc
 			properties: {
 				'workbench.editor.autoLockGroups': {
 					type: 'object',
-					description: localize('workbench.editor.autoLockGroups', "If an editor matching one of the listed types is opened as the first in an editor group and more than one group is open, the group is automatically locked. Locked groups will only be used for opening editors when explicitly chosen by a user gesture (for example drag and drop), but not by default. Consequently, the active editor in a locked group is less likely to be replaced accidentally with a different editor."),
+					description: localize(
+						'workbench.editor.autoLockGroups',
+						'If an editor matching one of the listed types is opened as the first in an editor group and more than one group is open, the group is automatically locked. Locked groups will only be used for opening editors when explicitly chosen by a user gesture (for example drag and drop), but not by default. Consequently, the active editor in a locked group is less likely to be replaced accidentally with a different editor.'
+					),
 					properties: autoLockGroupConfiguration,
 					default: defaultAutoLockGroupConfiguration,
 					additionalProperties: false
@@ -155,7 +174,10 @@ export class DynamicEditorConfigurations extends Disposable implements IWorkbenc
 					default: '',
 					// This allows for intellisense autocompletion
 					enum: [...binaryEditorCandidates, ''],
-					description: localize('workbench.editor.defaultBinaryEditor', "The default editor for files detected as binary. If undefined, the user will be presented with a picker."),
+					description: localize(
+						'workbench.editor.defaultBinaryEditor',
+						'The default editor for files detected as binary. If undefined, the user will be presented with a picker.'
+					)
 				}
 			}
 		};
@@ -165,8 +187,12 @@ export class DynamicEditorConfigurations extends Disposable implements IWorkbenc
 		const markdownConfiguration = this.configurationService.inspect<MarkdownDefaultEditorMode | boolean>(markdownDefaultEditorAgentsWindowSettingId);
 		const markdownDefaultEditor = markdownConfiguration.value;
 		// Preserve stored boolean preferences before migration; only legacy defaults use automatic behavior.
-		const legacyEnabledMode = isConfigured(markdownConfiguration) || markdownConfiguration.policyValue !== undefined || markdownConfiguration.memoryValue !== undefined ? 'on' : 'auto';
-		const markdownDefaultEditorMode: MarkdownDefaultEditorMode | undefined = typeof markdownDefaultEditor === 'boolean' ? markdownDefaultEditor ? legacyEnabledMode : 'off' : markdownDefaultEditor;
+		const legacyEnabledMode =
+			isConfigured(markdownConfiguration) || markdownConfiguration.policyValue !== undefined || markdownConfiguration.memoryValue !== undefined
+				? 'on'
+				: 'auto';
+		const markdownDefaultEditorMode: MarkdownDefaultEditorMode | undefined =
+			typeof markdownDefaultEditor === 'boolean' ? (markdownDefaultEditor ? legacyEnabledMode : 'off') : markdownDefaultEditor;
 		const markdownEditorOptions = {
 			markdownDefaultEditor: markdownDefaultEditorMode,
 			screenReaderOptimized: this.accessibilityService.isScreenReaderOptimized()
@@ -176,11 +202,14 @@ export class DynamicEditorConfigurations extends Disposable implements IWorkbenc
 			properties: {
 				[editorsAssociationsSettingId]: {
 					type: 'object',
-					markdownDescription: localize('editor.editorAssociations', "Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors (for example `\"*.hex\": \"hexEditor.hexedit\"`). These have precedence over the default behavior."),
+					markdownDescription: localize(
+						'editor.editorAssociations',
+						'Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors (for example `"*.hex": "hexEditor.hexedit"`). These have precedence over the default behavior.'
+					),
 					patternProperties: {
 						'.*': {
 							type: 'string',
-							enum: binaryEditorCandidates,
+							enum: binaryEditorCandidates
 						}
 					},
 					agentsWindow: {
@@ -197,11 +226,14 @@ export class DynamicEditorConfigurations extends Disposable implements IWorkbenc
 			properties: {
 				[diffEditorsAssociationsSettingId]: {
 					type: 'object',
-					markdownDescription: localize('editor.diffEditorAssociations', "Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for diff views (for example `\"*.md\": \"vscode.markdown.preview.editor\"`). These override `workbench.editorAssociations` for diffs."),
+					markdownDescription: localize(
+						'editor.diffEditorAssociations',
+						'Configure [glob patterns](https://aka.ms/vscode-glob-patterns) to editors for diff views (for example `"*.md": "vscode.markdown.preview.editor"`). These override `workbench.editorAssociations` for diffs.'
+					),
 					patternProperties: {
 						'.*': {
 							type: 'string',
-							enum: binaryEditorCandidates,
+							enum: binaryEditorCandidates
 						}
 					},
 					agentsWindow: {
@@ -221,7 +253,10 @@ export class DynamicEditorConfigurations extends Disposable implements IWorkbenc
 					default: getLargeFileConfirmationLimit(this.environmentService.remoteAuthority) / ByteSize.MB,
 					minimum: 1,
 					scope: ConfigurationScope.RESOURCE,
-					markdownDescription: localize('editorLargeFileSizeConfirmation', "Controls the minimum size of a file in MB before asking for confirmation when opening in the editor. Note that this setting may not apply to all editor types and environments."),
+					markdownDescription: localize(
+						'editorLargeFileSizeConfirmation',
+						'Controls the minimum size of a file in MB before asking for confirmation when opening in the editor. Note that this setting may not apply to all editor types and environments.'
+					)
 				}
 			}
 		};

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { IObservable, IObservableWithChange, IObserver, IReaderWithStore, ISettableObservable, ITransaction, } from '../base.js';
+import { IObservable, IObservableWithChange, IObserver, IReaderWithStore, ISettableObservable, ITransaction } from '../base.js';
 import { BaseObservable } from './baseObservable.js';
 import { DebugNameData } from '../debugName.js';
 import { BugIndicatingError, DisposableStore, EqualityComparer, assertFn, onBugIndicatingError } from '../commonFacade/deps.js';
@@ -14,7 +14,7 @@ import { DebugLocation } from '../debugLocation.js';
 export interface IDerivedReader<TChange = void> extends IReaderWithStore {
 	/**
 	 * Call this to report a change delta or to force report a change, even if the new value is the same as the old value.
-	*/
+	 */
 	reportChange(change: TChange): void;
 }
 
@@ -37,16 +37,21 @@ export const enum DerivedState {
 	/**
 	 * No change reported, our cached value is up to date.
 	 */
-	upToDate = 3,
+	upToDate = 3
 }
 
 function derivedStateToString(state: DerivedState): string {
 	switch (state) {
-		case DerivedState.initial: return 'initial';
-		case DerivedState.dependenciesMightHaveChanged: return 'dependenciesMightHaveChanged';
-		case DerivedState.stale: return 'stale';
-		case DerivedState.upToDate: return 'upToDate';
-		default: return '<unknown>';
+		case DerivedState.initial:
+			return 'initial';
+		case DerivedState.dependenciesMightHaveChanged:
+			return 'dependenciesMightHaveChanged';
+		case DerivedState.stale:
+			return 'stale';
+		case DerivedState.upToDate:
+			return 'upToDate';
+		default:
+			return '<unknown>';
 	}
 }
 
@@ -76,7 +81,7 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 		private readonly _changeTracker: IChangeTracker<TChangeSummary> | undefined,
 		private readonly _handleLastObserverRemoved: (() => void) | undefined = undefined,
 		private readonly _equalityComparator: EqualityComparer<T>,
-		debugLocation: DebugLocation,
+		debugLocation: DebugLocation
 	) {
 		super(debugLocation);
 		this._changeSummary = this._changeTracker?.createChangeSummary(undefined);
@@ -127,7 +132,6 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 				this.onLastObserverRemoved();
 			}
 			return result;
-
 		} else {
 			do {
 				// We might not get a notification for a dependency that changed while it is updating,
@@ -137,7 +141,7 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 						/** might call {@link handleChange} indirectly, which could make us stale */
 						d.reportChanges();
 
-						if (this._state as DerivedState === DerivedState.stale) {
+						if ((this._state as DerivedState) === DerivedState.stale) {
 							// The other dependencies will refresh on demand, so early break
 							break;
 						}
@@ -194,7 +198,6 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 				}
 				/** might call {@link handleChange} indirectly, which could invalidate us */
 				this._value = this._computeFn(this, changeSummary);
-
 			} finally {
 				this._isReaderValid = false;
 				// We don't want our observed observables to think that they are (not even temporarily) not being observed.
@@ -209,14 +212,14 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 				}
 			}
 
-			didChange = this._didReportChange || (hadValue && !(this._equalityComparator(oldValue!, this._value)));
+			didChange = this._didReportChange || (hadValue && !this._equalityComparator(oldValue!, this._value));
 
 			getLogger()?.handleObservableUpdated(this, {
 				oldValue,
 				newValue: this._value,
 				change: undefined,
 				didChange,
-				hadValue,
+				hadValue
 			});
 		} catch (e) {
 			onBugIndicatingError(e);
@@ -297,17 +300,22 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 	}
 
 	public handleChange<T, TChange>(observable: IObservableWithChange<T, TChange>, change: TChange): void {
-		if (this._dependencies.has(observable) && !this._dependenciesToBeRemoved.has(observable) || this._isInBeforeUpdate) {
+		if ((this._dependencies.has(observable) && !this._dependenciesToBeRemoved.has(observable)) || this._isInBeforeUpdate) {
 			getLogger()?.handleDerivedDependencyChanged(this, observable, change);
 
 			let shouldReact = false;
 			try {
-				shouldReact = this._changeTracker ? this._changeTracker.handleChange({
-					changedObservable: observable,
-					change,
-					// eslint-disable-next-line local/code-no-any-casts
-					didChange: (o): this is any => o === observable as any,
-				}, this._changeSummary!) : true;
+				shouldReact = this._changeTracker
+					? this._changeTracker.handleChange(
+							{
+								changedObservable: observable,
+								change,
+								// eslint-disable-next-line local/code-no-any-casts
+								didChange: (o): this is any => o === (observable as any)
+							},
+							this._changeSummary!
+						)
+					: true;
 			} catch (e) {
 				onBugIndicatingError(e);
 			}
@@ -327,7 +335,9 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 	// IReader Implementation
 
 	private _ensureReaderValid(): void {
-		if (!this._isReaderValid) { throw new BugIndicatingError('The reader object cannot be used outside its compute function!'); }
+		if (!this._isReaderValid) {
+			throw new BugIndicatingError('The reader object cannot be used outside its compute function!');
+		}
 	}
 
 	public readObservable<T>(observable: IObservable<T>): T {
@@ -413,7 +423,7 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 			updateCount: this._updateCount,
 			isComputing: this._isComputing,
 			dependencies: this._dependencies,
-			value: this._value,
+			value: this._value
 		};
 	}
 
@@ -445,8 +455,10 @@ export class Derived<T, TChangeSummary = any, TChange = void> extends BaseObserv
 	}
 }
 
-
-export class DerivedWithSetter<T, TChangeSummary = any, TOutChanges = any> extends Derived<T, TChangeSummary, TOutChanges> implements ISettableObservable<T, TOutChanges> {
+export class DerivedWithSetter<T, TChangeSummary = any, TOutChanges = any>
+	extends Derived<T, TChangeSummary, TOutChanges>
+	implements ISettableObservable<T, TOutChanges>
+{
 	constructor(
 		debugNameData: DebugNameData,
 		computeFn: (reader: IDerivedReader<TOutChanges>, changeSummary: TChangeSummary) => T,
@@ -454,15 +466,8 @@ export class DerivedWithSetter<T, TChangeSummary = any, TOutChanges = any> exten
 		handleLastObserverRemoved: (() => void) | undefined = undefined,
 		equalityComparator: EqualityComparer<T>,
 		public readonly set: (value: T, tx: ITransaction | undefined, change: TOutChanges) => void,
-		debugLocation: DebugLocation,
+		debugLocation: DebugLocation
 	) {
-		super(
-			debugNameData,
-			computeFn,
-			changeTracker,
-			handleLastObserverRemoved,
-			equalityComparator,
-			debugLocation,
-		);
+		super(debugNameData, computeFn, changeTracker, handleLastObserverRemoved, equalityComparator, debugLocation);
 	}
 }

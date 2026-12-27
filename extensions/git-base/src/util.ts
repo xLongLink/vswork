@@ -33,17 +33,33 @@ export namespace Versions {
 			v2 = fromString(v2);
 		}
 
-		if (v1.major > v2.major) { return 1; }
-		if (v1.major < v2.major) { return -1; }
+		if (v1.major > v2.major) {
+			return 1;
+		}
+		if (v1.major < v2.major) {
+			return -1;
+		}
 
-		if (v1.minor > v2.minor) { return 1; }
-		if (v1.minor < v2.minor) { return -1; }
+		if (v1.minor > v2.minor) {
+			return 1;
+		}
+		if (v1.minor < v2.minor) {
+			return -1;
+		}
 
-		if (v1.patch > v2.patch) { return 1; }
-		if (v1.patch < v2.patch) { return -1; }
+		if (v1.patch > v2.patch) {
+			return 1;
+		}
+		if (v1.patch < v2.patch) {
+			return -1;
+		}
 
-		if (v1.pre === undefined && v2.pre !== undefined) { return 1; }
-		if (v1.pre !== undefined && v2.pre === undefined) { return -1; }
+		if (v1.pre === undefined && v2.pre !== undefined) {
+			return 1;
+		}
+		if (v1.pre !== undefined && v2.pre === undefined) {
+			return -1;
+		}
 
 		if (v1.pre !== undefined && v2.pre !== undefined) {
 			return v1.pre.localeCompare(v2.pre) as VersionComparisonResult;
@@ -57,7 +73,7 @@ export namespace Versions {
 			major: typeof major === 'string' ? parseInt(major, 10) : major,
 			minor: typeof minor === 'string' ? parseInt(minor, 10) : minor,
 			patch: patch === undefined || patch === null ? 0 : typeof patch === 'string' ? parseInt(patch, 10) : patch,
-			pre: pre,
+			pre: pre
 		};
 	}
 

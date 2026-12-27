@@ -51,7 +51,7 @@ export const SESSION_CHAT_VIEW_INPUT_ONLY_MAX_HEIGHT = 320;
 export const SESSION_CHAT_VIEW_HOST_OPTIONS: ISessionViewHostOptions = {
 	showHeader: true,
 	showActivityBar: true,
-	input: { showPills: true },
+	input: { showPills: true }
 };
 
 /**
@@ -60,7 +60,7 @@ export const SESSION_CHAT_VIEW_HOST_OPTIONS: ISessionViewHostOptions = {
  */
 export const SESSION_CHAT_VIEW_WORKING_SET_HOST_OPTIONS: ISessionViewHostOptions = {
 	...SESSION_CHAT_VIEW_HOST_OPTIONS,
-	input: { showPills: true, workingSet: true },
+	input: { showPills: true, workingSet: true }
 };
 
 /** What a chat editor needs of the window it shows in: how the window lays out its chat, and its main part. */
@@ -121,7 +121,9 @@ export function getSessionChatViewHost(input: ViewEditorInput): ISessionChatView
 
 /** What a chat editor shows, as far as its input-only state needs it. */
 export interface IInputOnlySessionView {
-	readonly primaryChatView: IObservable<Pick<AbstractChatView, 'inputOnly' | 'inputOnlyHeight' | 'canShowInputOnly' | 'enableInputOnly' | 'disableInputOnly' | 'setInputOnly'> | undefined>;
+	readonly primaryChatView: IObservable<
+		Pick<AbstractChatView, 'inputOnly' | 'inputOnlyHeight' | 'canShowInputOnly' | 'enableInputOnly' | 'disableInputOnly' | 'setInputOnly'> | undefined
+	>;
 	/** The top of {@link primaryChatView} while the chat shows only its input, which hides the session header. */
 	readonly inputOnlyChatViewTop: IObservable<number>;
 }
@@ -134,7 +136,6 @@ export interface IInputOnlySessionView {
  * when it needs it, such as for a confirmation its input cannot show; what the user chose in the chat is kept for its window.
  */
 export class SessionChatViewInputOnly extends Disposable {
-
 	/** Whether the chat shows only its input, below the main part. */
 	readonly shownInputOnly: IObservable<boolean>;
 
@@ -156,7 +157,7 @@ export class SessionChatViewInputOnly extends Disposable {
 
 	constructor(
 		sessionView: IInputOnlySessionView,
-		window: IObservable<Pick<IChatEditorWindow, 'layoutMode' | 'inputOnly' | 'toggleConversation' | 'resizing'> | undefined>,
+		window: IObservable<Pick<IChatEditorWindow, 'layoutMode' | 'inputOnly' | 'toggleConversation' | 'resizing'> | undefined>
 	) {
 		super();
 		this._window = window;
@@ -184,51 +185,63 @@ export class SessionChatViewInputOnly extends Disposable {
 		});
 
 		const windowInputOnly = (reader: IReader | undefined) => !!window.read(reader)?.inputOnly.read(reader);
-		this._register(autorun(reader => {
-			const chatView = view.read(reader);
-			if (!chatView) {
-				return;
-			}
-			if (stacked.read(reader)) {
-				chatView.enableInputOnly({ maxHeight: SESSION_CHAT_VIEW_INPUT_ONLY_MAX_HEIGHT, inputOnly: windowInputOnly(undefined) });
-			} else {
-				chatView.disableInputOnly();
-			}
-		}));
-		this._register(autorun(reader => {
-			const inputOnly = windowInputOnly(reader);
-			if (stacked.read(reader)) {
-				view.read(reader)?.setInputOnly(inputOnly);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const chatView = view.read(reader);
+				if (!chatView) {
+					return;
+				}
+				if (stacked.read(reader)) {
+					chatView.enableInputOnly({ maxHeight: SESSION_CHAT_VIEW_INPUT_ONLY_MAX_HEIGHT, inputOnly: windowInputOnly(undefined) });
+				} else {
+					chatView.disableInputOnly();
+				}
+			})
+		);
+		this._register(
+			autorun(reader => {
+				const inputOnly = windowInputOnly(reader);
+				if (stacked.read(reader)) {
+					view.read(reader)?.setInputOnly(inputOnly);
+				}
+			})
+		);
 		// What the user chose in the chat, such as showing its conversation from it, is what its window shows next time;
 		// not the conversation the view shows while its input cannot show what it needs.
-		this._register(autorun(reader => {
-			const chatView = view.read(reader);
-			const chatWindow = window.read(reader);
-			if (!stacked.read(reader) || !chatView?.canShowInputOnly.read(reader) || !chatWindow) {
-				return;
-			}
-			if (chatView.inputOnly.read(reader) !== windowInputOnly(undefined)) {
-				chatWindow.toggleConversation();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const chatView = view.read(reader);
+				const chatWindow = window.read(reader);
+				if (!stacked.read(reader) || !chatView?.canShowInputOnly.read(reader) || !chatWindow) {
+					return;
+				}
+				if (chatView.inputOnly.read(reader) !== windowInputOnly(undefined)) {
+					chatWindow.toggleConversation();
+				}
+			})
+		);
 		// What a resize showed is announced once it lets go, not at each snap while it drags
 		let inputOnlyBeforeResize: boolean | undefined;
-		this._register(autorun(reader => {
-			const chatWindow = window.read(reader);
-			const resizing = !!chatWindow?.resizing.read(reader);
-			if (resizing) {
-				inputOnlyBeforeResize ??= windowInputOnly(undefined);
-				return;
-			}
-			const before = inputOnlyBeforeResize;
-			inputOnlyBeforeResize = undefined;
-			const inputOnly = windowInputOnly(undefined);
-			if (before !== undefined && before !== inputOnly && stacked.read(undefined)) {
-				status(inputOnly ? localize('chatConversationHidden', "Chat conversation hidden") : localize('chatConversationShown', "Chat conversation shown"));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const chatWindow = window.read(reader);
+				const resizing = !!chatWindow?.resizing.read(reader);
+				if (resizing) {
+					inputOnlyBeforeResize ??= windowInputOnly(undefined);
+					return;
+				}
+				const before = inputOnlyBeforeResize;
+				inputOnlyBeforeResize = undefined;
+				const inputOnly = windowInputOnly(undefined);
+				if (before !== undefined && before !== inputOnly && stacked.read(undefined)) {
+					status(
+						inputOnly
+							? localize('chatConversationHidden', 'Chat conversation hidden')
+							: localize('chatConversationShown', 'Chat conversation shown')
+					);
+				}
+			})
+		);
 	}
 
 	/**
@@ -262,7 +275,6 @@ export class SessionChatViewInputOnly extends Disposable {
  * brings its own title, the session header, at the top of its card, as the main window shows a session.
  */
 export class ChatEditorView extends Disposable implements IViewEditorView {
-
 	readonly element: HTMLElement;
 	readonly sessionView: ChatEditorContent;
 	readonly providesTitle = true;
@@ -274,10 +286,14 @@ export class ChatEditorView extends Disposable implements IViewEditorView {
 	private readonly _providedTitleVisible = observableValue(this, true);
 
 	/** The session header drags the chat. */
-	get dragHandle(): HTMLElement { return this.sessionView.headerElement; }
+	get dragHandle(): HTMLElement {
+		return this.sessionView.headerElement;
+	}
 
 	/** The actions of the session header, which the tab bar of its group shows while the header hides; none without the header. */
-	get titleMenu(): IEditorPaneTitleMenu | undefined { return this._showsHeader ? this.sessionView.titleMenu : undefined; }
+	get titleMenu(): IEditorPaneTitleMenu | undefined {
+		return this._showsHeader ? this.sessionView.titleMenu : undefined;
+	}
 
 	private readonly _showsHeader: boolean;
 
@@ -288,8 +304,12 @@ export class ChatEditorView extends Disposable implements IViewEditorView {
 
 	readonly minimumWidth = SESSION_CHAT_VIEW_MINIMUM_WIDTH;
 	readonly maximumWidth = Number.POSITIVE_INFINITY;
-	get minimumHeight(): number { return this._inputOnly.minimumHeight.get(); }
-	get maximumHeight(): number { return this._inputOnly.maximumHeight.get(); }
+	get minimumHeight(): number {
+		return this._inputOnly.minimumHeight.get();
+	}
+	get maximumHeight(): number {
+		return this._inputOnly.maximumHeight.get();
+	}
 
 	/** The services of the view's own scope, which what it shows is created with: disposed after it, see {@link dispose}. */
 	private readonly _scopedServices = new DisposableStore();
@@ -302,7 +322,7 @@ export class ChatEditorView extends Disposable implements IViewEditorView {
 	constructor(
 		host: ISessionChatViewHost | undefined,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
@@ -318,25 +338,29 @@ export class ChatEditorView extends Disposable implements IViewEditorView {
 		// its window's main part, as the main window's chat reads the one of its editor area.
 		const scopedContextKeyService = this._scopedServices.add(contextKeyService.createScoped(this.element));
 		const activeEditor = ActiveEditorContext.bindTo(scopedContextKeyService);
-		this._register(autorun(reader => {
-			const mainPart = host?.window.read(reader)?.mainPart;
-			if (!mainPart) {
-				activeEditor.reset();
-				return;
-			}
-			const groupListener = reader.store.add(new MutableDisposable());
-			const trackActiveGroup = () => {
-				const update = () => activeEditor.set(mainPart.activeGroup.activeEditorPane?.getId() ?? null);
-				groupListener.value = mainPart.activeGroup.onDidActiveEditorChange(update);
-				update();
-			};
-			reader.store.add(mainPart.onDidChangeActiveGroup(trackActiveGroup));
-			trackActiveGroup();
-		}));
-		const scopedInstantiationService = this._scopedServices.add(instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService])));
+		this._register(
+			autorun(reader => {
+				const mainPart = host?.window.read(reader)?.mainPart;
+				if (!mainPart) {
+					activeEditor.reset();
+					return;
+				}
+				const groupListener = reader.store.add(new MutableDisposable());
+				const trackActiveGroup = () => {
+					const update = () => activeEditor.set(mainPart.activeGroup.activeEditorPane?.getId() ?? null);
+					groupListener.value = mainPart.activeGroup.onDidActiveEditorChange(update);
+					update();
+				};
+				reader.store.add(mainPart.onDidChangeActiveGroup(trackActiveGroup));
+				trackActiveGroup();
+			})
+		);
+		const scopedInstantiationService = this._scopedServices.add(
+			instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		);
 		const hostOptions = host?.hostOptions ?? SESSION_CHAT_VIEW_HOST_OPTIONS;
 		this._showsHeader = hostOptions.showHeader ?? true;
-		const sessionView = this.sessionView = this._register(scopedInstantiationService.createInstance(ChatEditorContent, hostOptions));
+		const sessionView = (this.sessionView = this._register(scopedInstantiationService.createInstance(ChatEditorContent, hostOptions)));
 		this.element.appendChild(sessionView.element);
 		// Styled as the active session of the grid is.
 		sessionView.element.classList.add('is-active');
@@ -346,11 +370,13 @@ export class ChatEditorView extends Disposable implements IViewEditorView {
 		// The command center of the window names the session while the chat shows only its input, and the tabs of its group
 		// name the chat while they show: its header hides.
 		this._register(autorun(reader => sessionView.setHeaderHidden(this._inputOnly.shownInputOnly.read(reader) || !this._providedTitleVisible.read(reader))));
-		this._register(autorun(reader => {
-			this._inputOnly.minimumHeight.read(reader);
-			this._inputOnly.maximumHeight.read(reader);
-			this._onDidChange.fire(undefined);
-		}));
+		this._register(
+			autorun(reader => {
+				this._inputOnly.minimumHeight.read(reader);
+				this._inputOnly.maximumHeight.read(reader);
+				this._onDidChange.fire(undefined);
+			})
+		);
 
 		if (!host) {
 			return;
@@ -358,11 +384,13 @@ export class ChatEditorView extends Disposable implements IViewEditorView {
 		// Without the chat, such as while its window shows only its main part, or while another editor beside it, as a tab,
 		// shows, its view is hidden; as with what hosts it hidden, its Session Activity Bar can still show outside of it. Its
 		// host sees it shown or hidden from the moment the view attaches, such as to mark its chat read only while it shows.
-		this._register(autorun(reader => {
-			const mode = host.window.read(reader)?.layoutMode.read(reader);
-			const visible = mode !== ChatWindowLayoutMode.EditorOnly && this._visible.read(reader);
-			sessionView.setVisible(visible, visible);
-		}));
+		this._register(
+			autorun(reader => {
+				const mode = host.window.read(reader)?.layoutMode.read(reader);
+				const visible = mode !== ChatWindowLayoutMode.EditorOnly && this._visible.read(reader);
+				sessionView.setVisible(visible, visible);
+			})
+		);
 		this._register(host.attach(sessionView));
 		this._register(autorun(reader => sessionView.setComposer(host.composer?.read(reader))));
 		this._register(autorun(reader => sessionView.setContent(host.content.read(reader))));
@@ -404,11 +432,11 @@ export function registerSessionChatViewEditor(): IDisposable {
 		sessionChatViewEditorRegistration = {
 			registration: Registry.as<IViewEditorRegistry>(ViewEditorExtensions.ViewEditors).register({
 				viewType: SESSION_CHAT_VIEW_TYPE,
-				name: localize('sessionChatViewEditor', "Chat"),
+				name: localize('sessionChatViewEditor', 'Chat'),
 				providesTitle: true,
-				createView: (instantiationService, input) => instantiationService.createInstance(ChatEditorView, getSessionChatViewHost(input)),
+				createView: (instantiationService, input) => instantiationService.createInstance(ChatEditorView, getSessionChatViewHost(input))
 			}),
-			references: 0,
+			references: 0
 		};
 	}
 	const entry = sessionChatViewEditorRegistration;
@@ -430,16 +458,28 @@ export function registerSessionChatViewEditor(): IDisposable {
  * What the tab of the editor of `chat` of `session`, named `name`, shows of the chat besides its name: its status, as the
  * sessions list shows it beside the chat, and its title with those of its session and parent chats, as its header does.
  */
-export function getChatEditorInputDetails(session: ISession, chat: IChat, name: string, reader: IReader, sessionsListModelService: ISessionsListModelService, agentMergeConfiguration: () => IObservable<ISessionAgentMergeConfiguration | undefined>): IChatEditorInputDetails {
+export function getChatEditorInputDetails(
+	session: ISession,
+	chat: IChat,
+	name: string,
+	reader: IReader,
+	sessionsListModelService: ISessionsListModelService,
+	agentMergeConfiguration: () => IObservable<ISessionAgentMergeConfiguration | undefined>
+): IChatEditorInputDetails {
 	const status = chat.status.read(reader);
 	const isRead = chat.isRead.read(reader);
 	const isArchived = chat.isArchived.read(reader);
-	const statusIcon = sessionsListModelService.getStatusIcon(status, isRead, isArchived, getChatCompletedStateIcon(session, chat, reader, agentMergeConfiguration));
+	const statusIcon = sessionsListModelService.getStatusIcon(
+		status,
+		isRead,
+		isArchived,
+		getChatCompletedStateIcon(session, chat, reader, agentMergeConfiguration)
+	);
 	// A tab shows a chat in progress with the pixel spinner, as the sessions list does; it stands still while motion is reduced.
 	const icon = status === SessionStatus.InProgress ? { ...pixelSpinnerIcon, color: statusIcon.color } : statusIcon;
 	const longTitle = [...getSessionChatAncestors(session, chat, reader), name].join(' / ');
-	const ariaLabel = localize('chatEditorInputAria', "{0}, {1}", longTitle, getSessionConversationStatusAriaLabel(status));
-	return { icon, longTitle, ariaLabel: !isRead && !isArchived ? localize('chatEditorInputUnreadAria', "{0}, unread", ariaLabel) : ariaLabel };
+	const ariaLabel = localize('chatEditorInputAria', '{0}, {1}', longTitle, getSessionConversationStatusAriaLabel(status));
+	return { icon, longTitle, ariaLabel: !isRead && !isArchived ? localize('chatEditorInputUnreadAria', '{0}, unread', ariaLabel) : ariaLabel };
 }
 
 /** What the tab of a chat editor shows of its chat besides its name; see {@link ChatEditorInput.setDetails}. */
@@ -464,7 +504,6 @@ export interface IChatEditorMoveRestriction {
  * title of the chat.
  */
 export class ChatEditorInput extends ViewEditorInput {
-
 	private _name = '';
 	private _details: IChatEditorInputDetails | undefined;
 	private _cannotClose = false;
@@ -504,9 +543,10 @@ export class ChatEditorInput extends ViewEditorInput {
 	/** What its tab shows of the chat besides its name: its status, its session, and what screen readers read of it. */
 	setDetails(details: IChatEditorInputDetails | undefined): void {
 		const current = this._details;
-		const changed = !current || !details
-			? current !== details
-			: !ThemeIcon.isEqual(current.icon, details.icon) || current.longTitle !== details.longTitle || current.ariaLabel !== details.ariaLabel;
+		const changed =
+			!current || !details
+				? current !== details
+				: !ThemeIcon.isEqual(current.icon, details.icon) || current.longTitle !== details.longTitle || current.ariaLabel !== details.ariaLabel;
 		if (changed) {
 			this._details = details;
 			this._onDidChangeLabel.fire();

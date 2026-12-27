@@ -31,7 +31,7 @@ import { IExtensionService } from '../../../services/extensions/common/extension
 import { IHoverService } from '../../../../platform/hover/browser/hover.js';
 
 const storageKeys = {
-	webviewState: 'webviewState',
+	webviewState: 'webviewState'
 } as const;
 
 interface WebviewViewState {
@@ -39,7 +39,6 @@ interface WebviewViewState {
 }
 
 export class WebviewViewPane extends ViewPane {
-
 	private static _originStore?: ExtensionKeyedWebviewOriginStore;
 
 	private static getOriginStore(storageService: IStorageService): ExtensionKeyedWebviewOriginStore {
@@ -81,9 +80,20 @@ export class WebviewViewPane extends ViewPane {
 		@IStorageService private readonly storageService: IStorageService,
 		@IViewsService private readonly viewService: IViewsService,
 		@IWebviewService private readonly webviewService: IWebviewService,
-		@IWebviewViewService private readonly webviewViewService: IWebviewViewService,
+		@IWebviewViewService private readonly webviewViewService: IWebviewViewService
 	) {
-		super({ ...options, titleMenuId: MenuId.ViewTitle, showActions: ViewPaneShowActions.WhenExpanded }, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			{ ...options, titleMenuId: MenuId.ViewTitle, showActions: ViewPaneShowActions.WhenExpanded },
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 		this.extensionId = options.fromExtensionId;
 		this.defaultTitle = this.title;
 
@@ -92,12 +102,14 @@ export class WebviewViewPane extends ViewPane {
 
 		this._register(this.onDidChangeBodyVisibility(() => this.updateTreeVisibility()));
 
-		this._register(this.webviewViewService.onNewResolverRegistered(e => {
-			if (e.viewType === this.id) {
-				// Potentially re-activate if we have a new resolver
-				this.updateTreeVisibility();
-			}
-		}));
+		this._register(
+			this.webviewViewService.onNewResolverRegistered(e => {
+				if (e.viewType === this.id) {
+					// Potentially re-activate if we have a new resolver
+					this.updateTreeVisibility();
+				}
+			})
+		);
 
 		this.updateTreeVisibility();
 	}
@@ -131,11 +143,13 @@ export class WebviewViewPane extends ViewPane {
 		// keyboard users can Tab into the webview content.
 		container.tabIndex = 0;
 		container.setAttribute('role', 'document');
-		this._register(addDisposableListener(container, 'focus', (e) => {
-			if (e.target === container && this._webview.value) {
-				this._webview.value.focus();
-			}
-		}));
+		this._register(
+			addDisposableListener(container, 'focus', e => {
+				if (e.target === container && this._webview.value) {
+					this._webview.value.focus();
+				}
+			})
+		);
 
 		this.layoutWebview();
 	}
@@ -184,21 +198,27 @@ export class WebviewViewPane extends ViewPane {
 
 		this.layoutWebview();
 
-		this._webviewDisposables.add(toDisposable(() => {
-			this._webview.value?.release(this);
-		}));
+		this._webviewDisposables.add(
+			toDisposable(() => {
+				this._webview.value?.release(this);
+			})
+		);
 
-		this._webviewDisposables.add(webview.onDidUpdateState(() => {
-			this.viewState[storageKeys.webviewState] = webview.state;
-		}));
+		this._webviewDisposables.add(
+			webview.onDidUpdateState(() => {
+				this.viewState[storageKeys.webviewState] = webview.state;
+			})
+		);
 
 		// Re-dispatch all drag events back to the drop target to support view drag drop
 		for (const event of [EventType.DRAG, EventType.DRAG_END, EventType.DRAG_ENTER, EventType.DRAG_LEAVE, EventType.DRAG_START]) {
-			this._webviewDisposables.add(addDisposableListener(this._webview.value.container, event, e => {
-				e.preventDefault();
-				e.stopImmediatePropagation();
-				this.dropTargetElement.dispatchEvent(new DragEvent(e.type, e));
-			}));
+			this._webviewDisposables.add(
+				addDisposableListener(this._webview.value.container, event, e => {
+					e.preventDefault();
+					e.stopImmediatePropagation();
+					this.dropTargetElement.dispatchEvent(new DragEvent(e.type, e));
+				})
+			);
 		}
 
 		this._webviewDisposables.add(new WebviewWindowDragMonitor(getWindow(this.element), () => this._webview.value));
@@ -218,14 +238,26 @@ export class WebviewViewPane extends ViewPane {
 				onDidChangeVisibility: this.onDidChangeBodyVisibility,
 				onDispose: this.onDispose,
 
-				get title(): string | undefined { return self.setTitle; },
-				set title(value: string | undefined) { self.updateTitle(value); },
+				get title(): string | undefined {
+					return self.setTitle;
+				},
+				set title(value: string | undefined) {
+					self.updateTitle(value);
+				},
 
-				get description(): string | undefined { return self.titleDescription; },
-				set description(value: string | undefined) { self.updateTitleDescription(value); },
+				get description(): string | undefined {
+					return self.titleDescription;
+				},
+				set description(value: string | undefined) {
+					self.updateTitleDescription(value);
+				},
 
-				get badge(): IViewBadge | undefined { return self.badge; },
-				set badge(badge: IViewBadge | undefined) { self.updateBadge(badge); },
+				get badge(): IViewBadge | undefined {
+					return self.badge;
+				},
+				set badge(badge: IViewBadge | undefined) {
+					self.updateBadge(badge);
+				},
 
 				dispose: () => {
 					// Only reset and clear the webview itself. Don't dispose of the view container
@@ -234,7 +266,7 @@ export class WebviewViewPane extends ViewPane {
 					this._webviewDisposables.clear();
 				},
 
-				show: (preserveFocus) => {
+				show: preserveFocus => {
 					this.viewService.openView(this.id, !preserveFocus);
 				}
 			};
@@ -249,9 +281,7 @@ export class WebviewViewPane extends ViewPane {
 	}
 
 	protected updateBadge(badge: IViewBadge | undefined) {
-
-		if (this.badge?.value === badge?.value &&
-			this.badge?.tooltip === badge?.tooltip) {
+		if (this.badge?.value === badge?.value && this.badge?.tooltip === badge?.tooltip) {
 			return;
 		}
 

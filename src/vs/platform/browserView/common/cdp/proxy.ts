@@ -6,7 +6,19 @@
 import { Disposable, DisposableMap, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
-import { ICDPTarget, CDPRequest, CDPResponse, CDPEvent, CDPError, CDPErrorCode, CDPServerError, CDPMethodNotFoundError, CDPInvalidParamsError, ICDPConnection, ICDPBrowserTarget } from './types.js';
+import {
+	ICDPTarget,
+	CDPRequest,
+	CDPResponse,
+	CDPEvent,
+	CDPError,
+	CDPErrorCode,
+	CDPServerError,
+	CDPMethodNotFoundError,
+	CDPInvalidParamsError,
+	ICDPConnection,
+	ICDPBrowserTarget
+} from './types.js';
 
 /** The id of the connection's implicit root session, which needs no attach. */
 const ROOT_SESSION_ID = '';
@@ -76,24 +88,22 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
 		['Browser.setDownloadBehavior', () => ({})],
 		['Browser.setWindowBounds', () => ({})],
 		// Target.* methods (https://chromedevtools.github.io/devtools-protocol/tot/Target/)
-		['Target.activateTarget', (p) => this.handleTargetActivateTarget(p as { targetId: string })],
+		['Target.activateTarget', p => this.handleTargetActivateTarget(p as { targetId: string })],
 		['Target.attachToTarget', (p, s) => this.handleTargetAttachToTarget(p as { targetId: string; flatten?: boolean }, s)],
-		['Target.closeTarget', (p) => this.handleTargetCloseTarget(p as { targetId: string })],
+		['Target.closeTarget', p => this.handleTargetCloseTarget(p as { targetId: string })],
 		['Target.createBrowserContext', () => this.handleTargetCreateBrowserContext()],
-		['Target.createTarget', (p) => this.handleTargetCreateTarget(p as { url?: string; browserContextId?: string })],
-		['Target.detachFromTarget', (p) => this.handleTargetDetachFromTarget(p as { sessionId: string })],
-		['Target.disposeBrowserContext', (p) => this.handleTargetDisposeBrowserContext(p as { browserContextId: string })],
+		['Target.createTarget', p => this.handleTargetCreateTarget(p as { url?: string; browserContextId?: string })],
+		['Target.detachFromTarget', p => this.handleTargetDetachFromTarget(p as { sessionId: string })],
+		['Target.disposeBrowserContext', p => this.handleTargetDisposeBrowserContext(p as { browserContextId: string })],
 		['Target.getBrowserContexts', () => this.handleTargetGetBrowserContexts()],
 		['Target.getTargets', () => this.handleTargetGetTargets()],
 		['Target.setAutoAttach', (p, s) => this.handleTargetSetAutoAttach(p as { autoAttach?: boolean; flatten?: boolean }, s)],
 		['Target.setDiscoverTargets', (p, s) => this.handleTargetSetDiscoverTargets(p as { discover?: boolean }, s)],
 		['Target.attachToBrowserTarget', (_p, s) => this.handleTargetAttachToBrowserTarget(s)],
-		['Target.getTargetInfo', (p, s) => this.handleTargetGetTargetInfo(p as { targetId?: string } | undefined, s)],
+		['Target.getTargetInfo', (p, s) => this.handleTargetGetTargetInfo(p as { targetId?: string } | undefined, s)]
 	]);
 
-	constructor(
-		private readonly browserTarget: ICDPBrowserTarget,
-	) {
+	constructor(private readonly browserTarget: ICDPBrowserTarget) {
 		super();
 	}
 
@@ -107,31 +117,37 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
 		const listeners = new DisposableStore();
 		this._targetListeners.set(targetInfo.targetId, listeners);
 
-		listeners.add(target.onClose(() => {
-			for (const [sessionId, state] of this._browserSessions) {
-				state.autoAttachments?.delete(target);
-				if (state.discover) {
-					this.sendEvent('Target.targetDestroyed', { targetId: targetInfo.targetId }, sessionId);
+		listeners.add(
+			target.onClose(() => {
+				for (const [sessionId, state] of this._browserSessions) {
+					state.autoAttachments?.delete(target);
+					if (state.discover) {
+						this.sendEvent('Target.targetDestroyed', { targetId: targetInfo.targetId }, sessionId);
+					}
 				}
-			}
-			this._targets.deleteAndDispose(targetInfo.targetId);
-			this._targetListeners.deleteAndDispose(targetInfo.targetId);
-		}));
+				this._targets.deleteAndDispose(targetInfo.targetId);
+				this._targetListeners.deleteAndDispose(targetInfo.targetId);
+			})
+		);
 
-		listeners.add(target.onTargetInfoChanged(info => {
-			for (const [sessionId, state] of this._browserSessions) {
-				if (state.discover) {
-					this.sendEvent('Target.targetInfoChanged', { targetInfo: info }, sessionId);
+		listeners.add(
+			target.onTargetInfoChanged(info => {
+				for (const [sessionId, state] of this._browserSessions) {
+					if (state.discover) {
+						this.sendEvent('Target.targetInfoChanged', { targetInfo: info }, sessionId);
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		for (const [, session] of target.sessions) {
 			this.registerSession(session, false);
 		}
-		listeners.add(target.onSessionCreated(({ session, waitingForDebugger, requesterSessionId }) => {
-			this.registerSession(session, waitingForDebugger, requesterSessionId);
-		}));
+		listeners.add(
+			target.onSessionCreated(({ session, waitingForDebugger, requesterSessionId }) => {
+				this.registerSession(session, waitingForDebugger, requesterSessionId);
+			})
+		);
 
 		// Announce and attach only once the listeners are in place, so a session
 		// created synchronously by the attach is still correlated to its requester.
@@ -140,7 +156,9 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
 				this.sendEvent('Target.targetCreated', { targetInfo: target.targetInfo }, sessionId);
 			}
 			if (state.autoAttachments) {
-				void this.autoAttachTarget(target, sessionId).catch(() => { /* surfaced to the client as a failed attach */ });
+				void this.autoAttachTarget(target, sessionId).catch(() => {
+					/* surfaced to the client as a failed attach */
+				});
 			}
 		}
 	}
@@ -184,29 +202,41 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
 		// Target domain events are suppressed — the proxy emits its own
 		// lifecycle events (attachedToTarget, detachedFromTarget, etc.)
 		// via registerSession / onClose / sendEvent.
-		listeners.add(session.onEvent(event => {
-			if (event.method.startsWith('Target.')) {
-				return;
-			}
-			this.sendEvent(event.method, event.params, event.sessionId || session.sessionId);
-		}));
+		listeners.add(
+			session.onEvent(event => {
+				if (event.method.startsWith('Target.')) {
+					return;
+				}
+				this.sendEvent(event.method, event.params, event.sessionId || session.sessionId);
+			})
+		);
 
-		listeners.add(session.onClose(() => {
-			this._browserSessions.get(ownerSessionId)?.sessionIds.delete(session.sessionId);
-			this._sessions.deleteAndDispose(session.sessionId);
+		listeners.add(
+			session.onClose(() => {
+				this._browserSessions.get(ownerSessionId)?.sessionIds.delete(session.sessionId);
+				this._sessions.deleteAndDispose(session.sessionId);
 
-			this.sendEvent('Target.detachedFromTarget', {
+				this.sendEvent(
+					'Target.detachedFromTarget',
+					{
+						sessionId: session.sessionId,
+						targetId: session.targetId
+					},
+					lifecycleSessionId
+				);
+				this._sessionListeners.deleteAndDispose(session.sessionId);
+			})
+		);
+
+		this.sendEvent(
+			'Target.attachedToTarget',
+			{
 				sessionId: session.sessionId,
-				targetId: session.targetId
-			}, lifecycleSessionId);
-			this._sessionListeners.deleteAndDispose(session.sessionId);
-		}));
-
-		this.sendEvent('Target.attachedToTarget', {
-			sessionId: session.sessionId,
-			targetInfo: target.targetInfo,
-			waitingForDebugger
-		}, lifecycleSessionId);
+				targetInfo: target.targetInfo,
+				waitingForDebugger
+			},
+			lifecycleSessionId
+		);
 	}
 
 	private resolveBrowserSessionId(sessionId: string | undefined): string {
@@ -258,11 +288,7 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
 			}
 
 			// Browser-level command handling
-			if (
-				this._browserSessions.has(sessionId ?? ROOT_SESSION_ID) ||
-				method.startsWith('Browser.') ||
-				method.startsWith('Target.')
-			) {
+			if (this._browserSessions.has(sessionId ?? ROOT_SESSION_ID) || method.startsWith('Browser.') || method.startsWith('Target.')) {
 				const handler = this._handlers.get(method);
 				if (!handler) {
 					throw new CDPMethodNotFoundError(method);
@@ -350,11 +376,15 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
 		this._browserSessions.set(browserSessionId, { lifecycleSessionId: sessionId, discover: false, autoAttachments: undefined, sessionIds: new Set() });
 
 		// Announce on the session that requested the attach, like any other attach.
-		this.sendEvent('Target.attachedToTarget', {
-			sessionId: browserSessionId,
-			targetInfo: this.browserTarget.targetInfo,
-			waitingForDebugger: false
-		}, sessionId);
+		this.sendEvent(
+			'Target.attachedToTarget',
+			{
+				sessionId: browserSessionId,
+				targetInfo: this.browserTarget.targetInfo,
+				waitingForDebugger: false
+			},
+			sessionId
+		);
 		return { sessionId: browserSessionId };
 	}
 
@@ -473,10 +503,14 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
 			for (const ownedSessionId of [...browserSession.sessionIds]) {
 				this._sessions.get(ownedSessionId)?.dispose();
 			}
-			this.sendEvent('Target.detachedFromTarget', {
-				sessionId,
-				targetId: this.targetId
-			}, browserSession.lifecycleSessionId);
+			this.sendEvent(
+				'Target.detachedFromTarget',
+				{
+					sessionId,
+					targetId: this.targetId
+				},
+				browserSession.lifecycleSessionId
+			);
 			this._browserSessions.delete(sessionId);
 			return {};
 		}
@@ -495,9 +529,9 @@ export class CDPBrowserProxy extends Disposable implements ICDPConnection {
 		this.registerTarget(target);
 
 		// Playwright expects the attachment to happen before createTarget returns.
-		await Promise.all([...this._browserSessions]
-			.filter(([, state]) => state.autoAttachments)
-			.map(([browserSessionId]) => this.autoAttachTarget(target, browserSessionId)));
+		await Promise.all(
+			[...this._browserSessions].filter(([, state]) => state.autoAttachments).map(([browserSessionId]) => this.autoAttachTarget(target, browserSessionId))
+		);
 
 		return { targetId: target.targetInfo.targetId };
 	}

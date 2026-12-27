@@ -7,46 +7,84 @@ import assert from 'assert';
 import { isWeb } from '../../../../../base/common/platform.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '../../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, EXTENSIONS_AGENTS_WINDOW_MANAGEMENT, ExtensionUntrustedWorkspaceSupportType, IExtensionContributions, IExtensionManifest } from '../../../../../platform/extensions/common/extensions.js';
+import {
+	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
+	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS,
+	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
+	ExtensionUntrustedWorkspaceSupportType,
+	IExtensionContributions,
+	IExtensionManifest
+} from '../../../../../platform/extensions/common/extensions.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { IWorkspaceTrustEnablementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
-import { EXTENSIONS_SUPPORT_AGENTS_WINDOW, ExtensionManifestPropertiesService, getSessionsWindowMissingFeatures, getSessionsWindowSuggestedContributions, SessionsWindowMissingFeature } from '../../common/extensionManifestPropertiesService.js';
+import {
+	EXTENSIONS_SUPPORT_AGENTS_WINDOW,
+	ExtensionManifestPropertiesService,
+	getSessionsWindowMissingFeatures,
+	getSessionsWindowSuggestedContributions,
+	SessionsWindowMissingFeature
+} from '../../common/extensionManifestPropertiesService.js';
 import { TestProductService, TestWorkspaceTrustEnablementService } from '../../../../test/common/workbenchTestServices.js';
 
 suite('ExtensionManifestPropertiesService - ExtensionKind', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let testObject: ExtensionManifestPropertiesService;
 
 	setup(() => {
-		testObject = disposables.add(new ExtensionManifestPropertiesService(TestProductService, new TestConfigurationService(), new TestWorkspaceTrustEnablementService(), new NullLogService()));
+		testObject = disposables.add(
+			new ExtensionManifestPropertiesService(
+				TestProductService,
+				new TestConfigurationService(),
+				new TestWorkspaceTrustEnablementService(),
+				new NullLogService()
+			)
+		);
 	});
 
 	test('declarative with extension dependencies', () => {
-		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ extensionDependencies: ['ext1'] }), isWeb ? ['workspace', 'web'] : ['workspace']);
+		assert.deepStrictEqual(
+			testObject.getExtensionKind(<IExtensionManifest>{ extensionDependencies: ['ext1'] }),
+			isWeb ? ['workspace', 'web'] : ['workspace']
+		);
 	});
 
 	test('declarative extension pack', () => {
-		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ extensionPack: ['ext1', 'ext2'] }), isWeb ? ['workspace', 'web'] : ['workspace']);
+		assert.deepStrictEqual(
+			testObject.getExtensionKind(<IExtensionManifest>{ extensionPack: ['ext1', 'ext2'] }),
+			isWeb ? ['workspace', 'web'] : ['workspace']
+		);
 	});
 
 	test('declarative extension pack and extension dependencies', () => {
-		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ extensionPack: ['ext1', 'ext2'], extensionDependencies: ['ext1', 'ext2'] }), isWeb ? ['workspace', 'web'] : ['workspace']);
+		assert.deepStrictEqual(
+			testObject.getExtensionKind(<IExtensionManifest>{ extensionPack: ['ext1', 'ext2'], extensionDependencies: ['ext1', 'ext2'] }),
+			isWeb ? ['workspace', 'web'] : ['workspace']
+		);
 	});
 
 	test('declarative with unknown contribution point => workspace, web in web and => workspace in desktop', () => {
-		// eslint-disable-next-line local/code-no-any-casts
-		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ contributes: <any>{ 'unknownPoint': { something: true } } }), isWeb ? ['workspace', 'web'] : ['workspace']);
+		assert.deepStrictEqual(
+			// eslint-disable-next-line local/code-no-any-casts
+			testObject.getExtensionKind(<IExtensionManifest>{ contributes: <any>{ 'unknownPoint': { something: true } } }),
+			isWeb ? ['workspace', 'web'] : ['workspace']
+		);
 	});
 
 	test('declarative extension pack with unknown contribution point', () => {
-		// eslint-disable-next-line local/code-no-any-casts
-		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ extensionPack: ['ext1', 'ext2'], contributes: <any>{ 'unknownPoint': { something: true } } }), isWeb ? ['workspace', 'web'] : ['workspace']);
+		assert.deepStrictEqual(
+			// eslint-disable-next-line local/code-no-any-casts
+			testObject.getExtensionKind(<IExtensionManifest>{ extensionPack: ['ext1', 'ext2'], contributes: <any>{ 'unknownPoint': { something: true } } }),
+			isWeb ? ['workspace', 'web'] : ['workspace']
+		);
 	});
 
 	test('simple declarative => ui, workspace, web', () => {
@@ -62,11 +100,17 @@ suite('ExtensionManifestPropertiesService - ExtensionKind', () => {
 	});
 
 	test('main and browser => workspace, web in web and workspace in desktop', () => {
-		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ main: 'main.js', browser: 'main.browser.js' }), isWeb ? ['workspace', 'web'] : ['workspace']);
+		assert.deepStrictEqual(
+			testObject.getExtensionKind(<IExtensionManifest>{ main: 'main.js', browser: 'main.browser.js' }),
+			isWeb ? ['workspace', 'web'] : ['workspace']
+		);
 	});
 
 	test('browser entry point with workspace extensionKind => workspace, web in web and workspace in desktop', () => {
-		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ main: 'main.js', browser: 'main.browser.js', extensionKind: ['workspace'] }), isWeb ? ['workspace', 'web'] : ['workspace']);
+		assert.deepStrictEqual(
+			testObject.getExtensionKind(<IExtensionManifest>{ main: 'main.js', browser: 'main.browser.js', extensionKind: ['workspace'] }),
+			isWeb ? ['workspace', 'web'] : ['workspace']
+		);
 	});
 
 	test('only browser entry point with out extensionKind => web', () => {
@@ -74,16 +118,36 @@ suite('ExtensionManifestPropertiesService - ExtensionKind', () => {
 	});
 
 	test('simple descriptive with workspace, ui extensionKind => workspace, ui, web in web and workspace, ui in desktop', () => {
-		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ extensionKind: ['workspace', 'ui'] }), isWeb ? ['workspace', 'ui', 'web'] : ['workspace', 'ui']);
+		assert.deepStrictEqual(
+			testObject.getExtensionKind(<IExtensionManifest>{ extensionKind: ['workspace', 'ui'] }),
+			isWeb ? ['workspace', 'ui', 'web'] : ['workspace', 'ui']
+		);
 	});
 
 	test('opt out from web through settings even if it can run in web', () => {
-		testObject = disposables.add(new ExtensionManifestPropertiesService(TestProductService, new TestConfigurationService({ remote: { extensionKind: { 'pub.a': ['-web'] } } }), new TestWorkspaceTrustEnablementService(), new NullLogService()));
-		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ browser: 'main.browser.js', publisher: 'pub', name: 'a' }), ['ui', 'workspace']);
+		testObject = disposables.add(
+			new ExtensionManifestPropertiesService(
+				TestProductService,
+				new TestConfigurationService({ remote: { extensionKind: { 'pub.a': ['-web'] } } }),
+				new TestWorkspaceTrustEnablementService(),
+				new NullLogService()
+			)
+		);
+		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ browser: 'main.browser.js', publisher: 'pub', name: 'a' }), [
+			'ui',
+			'workspace'
+		]);
 	});
 
 	test('opt out from web and include only workspace through settings even if it can run in web', () => {
-		testObject = disposables.add(new ExtensionManifestPropertiesService(TestProductService, new TestConfigurationService({ remote: { extensionKind: { 'pub.a': ['-web', 'workspace'] } } }), new TestWorkspaceTrustEnablementService(), new NullLogService()));
+		testObject = disposables.add(
+			new ExtensionManifestPropertiesService(
+				TestProductService,
+				new TestConfigurationService({ remote: { extensionKind: { 'pub.a': ['-web', 'workspace'] } } }),
+				new TestWorkspaceTrustEnablementService(),
+				new NullLogService()
+			)
+		);
 		assert.deepStrictEqual(testObject.getExtensionKind(<IExtensionManifest>{ browser: 'main.browser.js', publisher: 'pub', name: 'a' }), ['workspace']);
 	});
 
@@ -104,7 +168,6 @@ suite('ExtensionManifestPropertiesService - ExtensionKind', () => {
 });
 
 suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let testConfigurationService: TestConfigurationService;
 	let testObject: ExtensionManifestPropertiesService;
@@ -118,17 +181,27 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
 	}
 
 	function createTestObject(): ExtensionManifestPropertiesService {
-		return disposables.add(new ExtensionManifestPropertiesService(TestProductService, testConfigurationService, new TestWorkspaceTrustEnablementService(), new NullLogService()));
+		return disposables.add(
+			new ExtensionManifestPropertiesService(
+				TestProductService,
+				testConfigurationService,
+				new TestWorkspaceTrustEnablementService(),
+				new NullLogService()
+			)
+		);
 	}
 
 	test('defaults to declarative extensions without executable code and supported contributions', () => {
 		testObject = createTestObject();
 
-		assert.deepStrictEqual([
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { themes: [] } })),
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ main: './out/extension.js', contributes: { themes: [] } })),
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { commands: [] } })),
-		], [true, false, false]);
+		assert.deepStrictEqual(
+			[
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { themes: [] } })),
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ main: './out/extension.js', contributes: { themes: [] } })),
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { commands: [] } }))
+			],
+			[true, false, false]
+		);
 	});
 
 	test('supports user extensions without code while extensions are managed, unless their support is declared', async () => {
@@ -141,39 +214,45 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
 			extension('views', { views: { explorer: [{}] } }),
 			extension('withCode', { chatSkills: [{}] }, { main: './out/extension.js' }),
 			extension('declaredUnsupported', { chatSkills: [{}] }, { capabilities: { agentsWindow: { supported: false } } }),
-			extension('configuredUnsupported', { chatSkills: [{}] }),
+			extension('configuredUnsupported', { chatSkills: [{}] })
 		];
 		const supported = () => ({
 			user: Object.fromEntries(manifests.map(manifest => [manifest.name, testObject.canExecuteOnSessionsWindow(manifest)])),
-			builtinViews: testObject.canExecuteOnSessionsWindow(manifests[1], true),
+			builtinViews: testObject.canExecuteOnSessionsWindow(manifests[1], true)
 		});
 
 		const unmanaged = supported();
 		await testConfigurationService.setUserConfiguration(EXTENSIONS_AGENTS_WINDOW_MANAGEMENT, true);
 
-		assert.deepStrictEqual({ unmanaged, managed: supported() }, {
-			unmanaged: {
-				user: { skills: false, views: false, withCode: false, declaredUnsupported: false, configuredUnsupported: false },
-				builtinViews: false,
-			},
-			managed: {
-				user: { skills: true, views: true, withCode: false, declaredUnsupported: false, configuredUnsupported: false },
-				builtinViews: false,
-			},
-		});
+		assert.deepStrictEqual(
+			{ unmanaged, managed: supported() },
+			{
+				unmanaged: {
+					user: { skills: false, views: false, withCode: false, declaredUnsupported: false, configuredUnsupported: false },
+					builtinViews: false
+				},
+				managed: {
+					user: { skills: true, views: true, withCode: false, declaredUnsupported: false, configuredUnsupported: false },
+					builtinViews: false
+				}
+			}
+		);
 	});
 
 	test('preserves built-in defaults when no agents window support is declared', () => {
 		testObject = createTestObject();
 
-		assert.deepStrictEqual([
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ main: './out/extension.js' }), true),
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ browser: './out/extension.js' }), true),
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { views: {} } }), true),
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { viewsContainers: {} } }), true),
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { debuggers: [] } }), true),
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { walkthroughs: [] } }), true),
-		], [true, true, false, false, false, false]);
+		assert.deepStrictEqual(
+			[
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ main: './out/extension.js' }), true),
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ browser: './out/extension.js' }), true),
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { views: {} } }), true),
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { viewsContainers: {} } }), true),
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { debuggers: [] } }), true),
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { walkthroughs: [] } }), true)
+			],
+			[true, true, false, false, false, false]
+		);
 	});
 
 	for (const isBuiltin of [false, true]) {
@@ -181,67 +260,126 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
 			await testConfigurationService.setUserConfiguration(EXTENSIONS_SUPPORT_AGENTS_WINDOW, { 'pub.a': true, 'pub.b': false });
 			testObject = createTestObject();
 
-			assert.deepStrictEqual([
-				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ main: './out/extension.js', capabilities: { agentsWindow: { supported: false } }, contributes: { views: {} } }), isBuiltin),
-				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ name: 'b', capabilities: { agentsWindow: { supported: true } }, contributes: { themes: [] } }), isBuiltin),
-			], [true, false]);
+			assert.deepStrictEqual(
+				[
+					testObject.canExecuteOnSessionsWindow(
+						getExtensionManifest({ main: './out/extension.js', capabilities: { agentsWindow: { supported: false } }, contributes: { views: {} } }),
+						isBuiltin
+					),
+					testObject.canExecuteOnSessionsWindow(
+						getExtensionManifest({ name: 'b', capabilities: { agentsWindow: { supported: true } }, contributes: { themes: [] } }),
+						isBuiltin
+					)
+				],
+				[true, false]
+			);
 		});
 
 		test(`uses declared agents window support for ${isBuiltin ? 'built-in' : 'user'} extensions without the proposal`, () => {
 			testObject = createTestObject();
 
-			assert.deepStrictEqual([
-				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ main: './out/extension.js', capabilities: { agentsWindow: { supported: true } }, contributes: { commands: [] } }), isBuiltin),
-				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ browser: './out/extension.js', capabilities: { agentsWindow: { supported: true } }, contributes: { views: {} } }), isBuiltin),
-				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ capabilities: { agentsWindow: { supported: false } }, contributes: { themes: [] } }), isBuiltin),
-			], [true, true, false]);
+			assert.deepStrictEqual(
+				[
+					testObject.canExecuteOnSessionsWindow(
+						getExtensionManifest({
+							main: './out/extension.js',
+							capabilities: { agentsWindow: { supported: true } },
+							contributes: { commands: [] }
+						}),
+						isBuiltin
+					),
+					testObject.canExecuteOnSessionsWindow(
+						getExtensionManifest({
+							browser: './out/extension.js',
+							capabilities: { agentsWindow: { supported: true } },
+							contributes: { views: {} }
+						}),
+						isBuiltin
+					),
+					testObject.canExecuteOnSessionsWindow(
+						getExtensionManifest({ capabilities: { agentsWindow: { supported: false } }, contributes: { themes: [] } }),
+						isBuiltin
+					)
+				],
+				[true, true, false]
+			);
 		});
 	}
 
 	test('registers sessions window support configuration without editor window contributions', () => {
 		testObject = createTestObject();
-		const property = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[EXTENSIONS_SUPPORT_AGENTS_WINDOW];
+		const property = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationProperties()[
+			EXTENSIONS_SUPPORT_AGENTS_WINDOW
+		];
 
-		assert.deepStrictEqual({
-			type: property?.type,
-			scope: property?.scope,
-			default: property?.default,
-			additionalProperties: property?.additionalProperties,
-			valueTypes: Object.values(property?.patternProperties ?? {}).map(value => value.type),
-		}, {
-			type: 'object',
-			scope: ConfigurationScope.APPLICATION,
-			default: {},
-			additionalProperties: false,
-			valueTypes: ['boolean'],
-		});
+		assert.deepStrictEqual(
+			{
+				type: property?.type,
+				scope: property?.scope,
+				default: property?.default,
+				additionalProperties: property?.additionalProperties,
+				valueTypes: Object.values(property?.patternProperties ?? {}).map(value => value.type)
+			},
+			{
+				type: 'object',
+				scope: ConfigurationScope.APPLICATION,
+				default: {},
+				additionalProperties: false,
+				valueTypes: ['boolean']
+			}
+		);
 	});
 
 	test('supports product allow-listed extensions regardless of declarations when not configured', () => {
-		testObject = disposables.add(new ExtensionManifestPropertiesService({ ...TestProductService, sessionsWindowAllowedExtensions: ['Pub.A'] }, testConfigurationService, new TestWorkspaceTrustEnablementService(), new NullLogService()));
+		testObject = disposables.add(
+			new ExtensionManifestPropertiesService(
+				{ ...TestProductService, sessionsWindowAllowedExtensions: ['Pub.A'] },
+				testConfigurationService,
+				new TestWorkspaceTrustEnablementService(),
+				new NullLogService()
+			)
+		);
 
-		assert.deepStrictEqual([
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ main: './out/extension.js', capabilities: { agentsWindow: { supported: false } }, contributes: { commands: [] } })),
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ main: './out/extension.js', capabilities: { agentsWindow: { supported: false } }, contributes: { views: {} } }), true),
-			testObject.canExecuteOnSessionsWindow(getExtensionManifest({ name: 'b', main: './out/extension.js' })),
-		], [true, true, false]);
+		assert.deepStrictEqual(
+			[
+				testObject.canExecuteOnSessionsWindow(
+					getExtensionManifest({ main: './out/extension.js', capabilities: { agentsWindow: { supported: false } }, contributes: { commands: [] } })
+				),
+				testObject.canExecuteOnSessionsWindow(
+					getExtensionManifest({ main: './out/extension.js', capabilities: { agentsWindow: { supported: false } }, contributes: { views: {} } }),
+					true
+				),
+				testObject.canExecuteOnSessionsWindow(getExtensionManifest({ name: 'b', main: './out/extension.js' }))
+			],
+			[true, true, false]
+		);
 	});
 
 	for (const supported of [false, true]) {
 		test(`configured ${supported} overrides product allow-listed extensions`, async () => {
 			await testConfigurationService.setUserConfiguration(EXTENSIONS_SUPPORT_AGENTS_WINDOW, { 'PUB.a': supported });
-			testObject = disposables.add(new ExtensionManifestPropertiesService({ ...TestProductService, sessionsWindowAllowedExtensions: ['Pub.A'] }, testConfigurationService, new TestWorkspaceTrustEnablementService(), new NullLogService()));
+			testObject = disposables.add(
+				new ExtensionManifestPropertiesService(
+					{ ...TestProductService, sessionsWindowAllowedExtensions: ['Pub.A'] },
+					testConfigurationService,
+					new TestWorkspaceTrustEnablementService(),
+					new NullLogService()
+				)
+			);
 			const manifest = getExtensionManifest({ main: './out/extension.js', contributes: { grammars: [{ language: 'a' }] } });
 
-			assert.deepStrictEqual({
-				user: testObject.canExecuteOnSessionsWindow(manifest),
-				builtin: testObject.canExecuteOnSessionsWindow(manifest, true),
-				autoEnable: testObject.canAutoEnableOnSessionsWindow(manifest),
-			}, {
-				user: supported,
-				builtin: supported,
-				autoEnable: false,
-			});
+			assert.deepStrictEqual(
+				{
+					user: testObject.canExecuteOnSessionsWindow(manifest),
+					builtin: testObject.canExecuteOnSessionsWindow(manifest, true),
+					autoEnable: testObject.canAutoEnableOnSessionsWindow(manifest)
+				},
+				{
+					user: supported,
+					builtin: supported,
+					autoEnable: false
+				}
+			);
 		});
 	}
 
@@ -262,31 +400,34 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
 			extension('noTools', { languageModelTools: [] }),
 			extension('declaredUnsupported', { languageModelTools: [{}] }, { capabilities: { agentsWindow: { supported: false } } }),
 			extension('configuredUnsupported', { languageModelTools: [{}] }),
-			getExtensionManifest({ name: 'supported', contributes: { grammars: [{ language: 'a' }] } }),
+			getExtensionManifest({ name: 'supported', contributes: { grammars: [{ language: 'a' }] } })
 		];
 
-		assert.deepStrictEqual({
-			user: Object.fromEntries(manifests.map(manifest => [manifest.name, testObject.canAutoEnableOnSessionsWindow(manifest)])),
-			builtin: testObject.canAutoEnableOnSessionsWindow(manifests[0], true),
-			suggestedContributions: getSessionsWindowSuggestedContributions(manifests[1]),
-		}, {
-			user: {
-				tools: true,
-				mcp: true,
-				skills: true,
-				languageFeaturesOnly: false,
-				toolsWithViews: false,
-				promptsWithDebugger: false,
-				toolsWithStatusBarItem: false,
-				commandsOnly: false,
-				noTools: false,
-				declaredUnsupported: false,
-				configuredUnsupported: false,
-				supported: false,
+		assert.deepStrictEqual(
+			{
+				user: Object.fromEntries(manifests.map(manifest => [manifest.name, testObject.canAutoEnableOnSessionsWindow(manifest)])),
+				builtin: testObject.canAutoEnableOnSessionsWindow(manifests[0], true),
+				suggestedContributions: getSessionsWindowSuggestedContributions(manifests[1])
 			},
-			builtin: false,
-			suggestedContributions: ['mcpServerDefinitionProviders'],
-		});
+			{
+				user: {
+					tools: true,
+					mcp: true,
+					skills: true,
+					languageFeaturesOnly: false,
+					toolsWithViews: false,
+					promptsWithDebugger: false,
+					toolsWithStatusBarItem: false,
+					commandsOnly: false,
+					noTools: false,
+					declaredUnsupported: false,
+					configuredUnsupported: false,
+					supported: false
+				},
+				builtin: false,
+				suggestedContributions: ['mcpServerDefinitionProviders']
+			}
+		);
 	});
 
 	test('enables useful extensions automatically when the setting is true, and only listed extensions when it is a list', async () => {
@@ -300,7 +441,7 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
 			extension('commandsOnly', { commands: [{}] }),
 			extension('declaredUnsupported', { languageModelTools: [{}] }, { capabilities: { agentsWindow: { supported: false } } }),
 			extension('configuredUnsupported', { languageModelTools: [{}] }),
-			getExtensionManifest({ name: 'supported', contributes: { grammars: [{ language: 'a' }] } }),
+			getExtensionManifest({ name: 'supported', contributes: { grammars: [{ language: 'a' }] } })
 		];
 		const shouldAutoEnable = async (value: unknown, isBuiltin?: boolean) => {
 			await testConfigurationService.setUserConfiguration(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE, value);
@@ -308,28 +449,31 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
 		};
 		const list = ['PUB.toolsWithViews', 'pub.commandsOnly', 'pub.declaredUnsupported', 'pub.configuredUnsupported', 'pub.supported', 42];
 
-		assert.deepStrictEqual({
-			disabled: await shouldAutoEnable(false),
-			enabled: await shouldAutoEnable(true),
-			listed: await shouldAutoEnable(list),
-			listedBuiltin: await shouldAutoEnable(list, true),
-			empty: await shouldAutoEnable([]),
-		}, {
-			disabled: [],
-			enabled: ['tools'],
-			listed: ['toolsWithViews', 'commandsOnly'],
-			listedBuiltin: [],
-			empty: [],
-		});
+		assert.deepStrictEqual(
+			{
+				disabled: await shouldAutoEnable(false),
+				enabled: await shouldAutoEnable(true),
+				listed: await shouldAutoEnable(list),
+				listedBuiltin: await shouldAutoEnable(list, true),
+				empty: await shouldAutoEnable([])
+			},
+			{
+				disabled: [],
+				enabled: ['tools'],
+				listed: ['toolsWithViews', 'commandsOnly'],
+				listedBuiltin: [],
+				empty: []
+			}
+		);
 	});
 
 	test('enables extensions by what users set for them, then by their experiments unless users set the value for all extensions', async () => {
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			readonly defaults = new Map<string, unknown>();
 			override inspect<T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<T> {
 				return { ...super.inspect<T>(key, overrides), defaultValue: this.defaults.get(key) as T | undefined };
 			}
-		}();
+		})();
 		testConfigurationService = configurationService;
 		testObject = createTestObject();
 		const extension = (name: string, contributes: Record<string, unknown>, properties: Partial<IExtensionManifest> = {}) =>
@@ -337,45 +481,60 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
 		const manifests = [
 			extension('tools', { languageModelTools: [{}] }),
 			extension('toolsWithViews', { languageModelTools: [{}], views: { explorer: [{}] } }),
-			extension('declaredUnsupported', { languageModelTools: [{}] }, { capabilities: { agentsWindow: { supported: false } } }),
+			extension('declaredUnsupported', { languageModelTools: [{}] }, { capabilities: { agentsWindow: { supported: false } } })
 		];
-		configurationService.defaults.set(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, { 'pub.tools': false, 'pub.toolswithviews': true, 'pub.declaredunsupported': true });
+		configurationService.defaults.set(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, {
+			'pub.tools': false,
+			'pub.toolswithviews': true,
+			'pub.declaredunsupported': true
+		});
 		const shouldAutoEnable = async (autoEnable: unknown, autoEnableExtensions: unknown) => {
 			await configurationService.setUserConfiguration(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE, autoEnable);
 			await configurationService.setUserConfiguration(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, autoEnableExtensions);
 			return manifests.filter(manifest => testObject.shouldAutoEnableOnSessionsWindow(manifest)).map(manifest => manifest.name);
 		};
 
-		assert.deepStrictEqual({
-			experiments: await shouldAutoEnable(undefined, undefined),
-			setForExtensions: await shouldAutoEnable(undefined, { 'PUB.toolsWithViews': false, 'pub.tools': true }),
-			setForAll: await shouldAutoEnable(true, undefined),
-			setForBoth: await shouldAutoEnable(true, { 'pub.tools': false }),
-		}, {
-			experiments: ['toolsWithViews'],
-			setForExtensions: ['tools'],
-			setForAll: ['tools'],
-			setForBoth: [],
-		});
+		assert.deepStrictEqual(
+			{
+				experiments: await shouldAutoEnable(undefined, undefined),
+				setForExtensions: await shouldAutoEnable(undefined, { 'PUB.toolsWithViews': false, 'pub.tools': true }),
+				setForAll: await shouldAutoEnable(true, undefined),
+				setForBoth: await shouldAutoEnable(true, { 'pub.tools': false })
+			},
+			{
+				experiments: ['toolsWithViews'],
+				setForExtensions: ['tools'],
+				setForAll: ['tools'],
+				setForBoth: []
+			}
+		);
 	});
 
 	test('lists the features that the sessions window lacks and that contributions rely on', () => {
-		const features = (contributes: Record<string, unknown>) => getSessionsWindowMissingFeatures(getExtensionManifest({ contributes: contributes as IExtensionContributions }));
+		const features = (contributes: Record<string, unknown>) =>
+			getSessionsWindowMissingFeatures(getExtensionManifest({ contributes: contributes as IExtensionContributions }));
 
-		assert.deepStrictEqual({
-			none: features({ languageModelTools: [{}], commands: [{}] }),
-			empty: features({ views: {}, debuggers: [] }),
-			views: features({ viewsWelcome: [{}], viewsContainers: { activitybar: [{}] }, views: { explorer: [{}] } }),
-			all: features({ walkthroughs: [{}], statusBarItems: { item: {} }, breakpoints: [{}], views: { explorer: [{}] } }),
-		}, {
-			none: [],
-			empty: [],
-			views: [SessionsWindowMissingFeature.Views],
-			all: [SessionsWindowMissingFeature.Views, SessionsWindowMissingFeature.Debugging, SessionsWindowMissingFeature.StatusBar, SessionsWindowMissingFeature.Walkthroughs],
-		});
+		assert.deepStrictEqual(
+			{
+				none: features({ languageModelTools: [{}], commands: [{}] }),
+				empty: features({ views: {}, debuggers: [] }),
+				views: features({ viewsWelcome: [{}], viewsContainers: { activitybar: [{}] }, views: { explorer: [{}] } }),
+				all: features({ walkthroughs: [{}], statusBarItems: { item: {} }, breakpoints: [{}], views: { explorer: [{}] } })
+			},
+			{
+				none: [],
+				empty: [],
+				views: [SessionsWindowMissingFeature.Views],
+				all: [
+					SessionsWindowMissingFeature.Views,
+					SessionsWindowMissingFeature.Debugging,
+					SessionsWindowMissingFeature.StatusBar,
+					SessionsWindowMissingFeature.Walkthroughs
+				]
+			}
+		);
 	});
 });
-
 
 // Workspace Trust is disabled in web at the moment
 if (!isWeb) {
@@ -419,10 +578,13 @@ if (!isWeb) {
 			test(`browser-only extension honors its declared untrusted workspace support: ${supported}`, () => {
 				instantiationService.stub(IProductService, {});
 				instantiationService.stub(IWorkspaceTrustEnablementService, new TestWorkspaceTrustEnablementService());
-				assertUntrustedWorkspaceSupport(getExtensionManifest({
-					browser: './dist/browser/extension.js',
-					capabilities: { untrustedWorkspaces: { supported, description: 'Workspace trust support' } },
-				}), supported);
+				assertUntrustedWorkspaceSupport(
+					getExtensionManifest({
+						browser: './dist/browser/extension.js',
+						capabilities: { untrustedWorkspaces: { supported, description: 'Workspace trust support' } }
+					}),
+					supported
+				);
 			});
 		}
 
@@ -435,20 +597,26 @@ if (!isWeb) {
 		test('browser-only extensions still honor the disabled workspace trust feature', () => {
 			instantiationService.stub(IProductService, {});
 			instantiationService.stub(IWorkspaceTrustEnablementService, new TestWorkspaceTrustEnablementService(false));
-			assertUntrustedWorkspaceSupport(getExtensionManifest({
-				browser: './dist/browser/extension.js',
-				capabilities: { untrustedWorkspaces: { supported: false, description: 'Requires trust' } },
-			}), true);
+			assertUntrustedWorkspaceSupport(
+				getExtensionManifest({
+					browser: './dist/browser/extension.js',
+					capabilities: { untrustedWorkspaces: { supported: false, description: 'Requires trust' } }
+				}),
+				true
+			);
 		});
 
 		test('browser-only extensions honor an explicit user trust-support override', async () => {
 			instantiationService.stub(IProductService, {});
 			instantiationService.stub(IWorkspaceTrustEnablementService, new TestWorkspaceTrustEnablementService());
 			await testConfigurationService.setUserConfiguration('extensions', { supportUntrustedWorkspaces: { 'pub.a': { supported: true } } });
-			assertUntrustedWorkspaceSupport(getExtensionManifest({
-				browser: './dist/browser/extension.js',
-				capabilities: { untrustedWorkspaces: { supported: false, description: 'Requires trust' } },
-			}), true);
+			assertUntrustedWorkspaceSupport(
+				getExtensionManifest({
+					browser: './dist/browser/extension.js',
+					capabilities: { untrustedWorkspaces: { supported: false, description: 'Requires trust' } }
+				}),
+				true
+			);
 		});
 
 		test('test extension workspace trust request when workspace trust is disabled', async () => {
@@ -481,7 +649,9 @@ if (!isWeb) {
 			instantiationService.stub(IProductService, {});
 			instantiationService.stub(IWorkspaceTrustEnablementService, new TestWorkspaceTrustEnablementService());
 
-			await testConfigurationService.setUserConfiguration('extensions', { supportUntrustedWorkspaces: { 'pub.a': { supported: true, version: '1.0.0' } } });
+			await testConfigurationService.setUserConfiguration('extensions', {
+				supportUntrustedWorkspaces: { 'pub.a': { supported: true, version: '1.0.0' } }
+			});
 			const extensionManifest = getExtensionManifest({ main: './out/extension.js', capabilities: { untrustedWorkspaces: { supported: 'limited' } } });
 			assertUntrustedWorkspaceSupport(extensionManifest, true);
 		});
@@ -490,7 +660,9 @@ if (!isWeb) {
 			instantiationService.stub(IProductService, {});
 			instantiationService.stub(IWorkspaceTrustEnablementService, new TestWorkspaceTrustEnablementService());
 
-			await testConfigurationService.setUserConfiguration('extensions', { supportUntrustedWorkspaces: { 'pub.a': { supported: false, version: '1.0.0' } } });
+			await testConfigurationService.setUserConfiguration('extensions', {
+				supportUntrustedWorkspaces: { 'pub.a': { supported: false, version: '1.0.0' } }
+			});
 			const extensionManifest = getExtensionManifest({ main: './out/extension.js', capabilities: { untrustedWorkspaces: { supported: 'limited' } } });
 			assertUntrustedWorkspaceSupport(extensionManifest, false);
 		});
@@ -499,7 +671,9 @@ if (!isWeb) {
 			instantiationService.stub(IProductService, {});
 			instantiationService.stub(IWorkspaceTrustEnablementService, new TestWorkspaceTrustEnablementService());
 
-			await testConfigurationService.setUserConfiguration('extensions', { supportUntrustedWorkspaces: { 'pub.a': { supported: true, version: '2.0.0' } } });
+			await testConfigurationService.setUserConfiguration('extensions', {
+				supportUntrustedWorkspaces: { 'pub.a': { supported: true, version: '2.0.0' } }
+			});
 			const extensionManifest = getExtensionManifest({ main: './out/extension.js', capabilities: { untrustedWorkspaces: { supported: 'limited' } } });
 			assertUntrustedWorkspaceSupport(extensionManifest, 'limited');
 		});

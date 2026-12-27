@@ -20,11 +20,4 @@ function create(domElement: HTMLElement, options: IWorkbenchConstructionOptions)
 	return createWebWorkbench(domElement, options, createSessionsWorkbench);
 }
 
-export {
-	create,
-	URI,
-	Event,
-	Emitter,
-	Disposable,
-	LogLevel,
-};
+export { create, URI, Event, Emitter, Disposable, LogLevel };

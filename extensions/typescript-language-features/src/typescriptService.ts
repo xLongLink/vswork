@@ -15,17 +15,14 @@ import { TelemetryReporter } from './logging/telemetry';
 
 export enum ServerType {
 	Syntax = 'syntax',
-	Semantic = 'semantic',
+	Semantic = 'semantic'
 }
 
 export namespace ServerResponse {
-
 	export class Cancelled {
 		public readonly type = 'cancelled';
 
-		constructor(
-			public readonly reason: string
-		) { }
+		constructor(public readonly reason: string) {}
 	}
 
 	export const NoContent = { type: 'noContent' } as const;
@@ -119,7 +116,7 @@ export enum ClientCapability {
 	/**
 	 * Complete, multi-file semantic server
 	 */
-	Semantic,
+	Semantic
 }
 
 export class ClientCapabilities {
@@ -135,7 +132,6 @@ export class ClientCapabilities {
 }
 
 export interface ITypeScriptServiceClient {
-
 	/**
 	 * Convert a (VS Code) resource to a path that TypeScript server understands.
 	 */
@@ -151,9 +147,12 @@ export interface ITypeScriptServiceClient {
 	 *
 	 * @return The normalized path or `undefined` if the document is not open on the server.
 	 */
-	toOpenTsFilePath(document: vscode.TextDocument | vscode.Uri, options?: {
-		suppressAlertOnFailure?: boolean;
-	}): string | undefined;
+	toOpenTsFilePath(
+		document: vscode.TextDocument | vscode.Uri,
+		options?: {
+			suppressAlertOnFailure?: boolean;
+		}
+	): string | undefined;
 
 	/**
 	 * Checks if `resource` has a given capability.
@@ -189,10 +188,7 @@ export interface ITypeScriptServiceClient {
 		config?: ExecConfig
 	): Promise<ServerResponse.Response<StandardTsServerRequests[K][1]>>;
 
-	executeWithoutWaitingForResponse<K extends keyof NoResponseTsServerRequests>(
-		command: K,
-		args: NoResponseTsServerRequests[K][0]
-	): void;
+	executeWithoutWaitingForResponse<K extends keyof NoResponseTsServerRequests>(command: K, args: NoResponseTsServerRequests[K][0]): void;
 
 	executeAsync<K extends keyof AsyncTsServerRequests>(
 		command: K,

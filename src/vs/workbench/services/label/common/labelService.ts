@@ -10,10 +10,31 @@ import { posix, sep, win32 } from '../../../../base/common/path.js';
 import { Emitter } from '../../../../base/common/event.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { IWorkspaceContextService, IWorkspace, isWorkspace, ISingleFolderWorkspaceIdentifier, isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier, IWorkspaceIdentifier, toWorkspaceIdentifier, WORKSPACE_EXTENSION, isUntitledWorkspace, isTemporaryWorkspace, WorkbenchMode } from '../../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspaceContextService,
+	IWorkspace,
+	isWorkspace,
+	ISingleFolderWorkspaceIdentifier,
+	isSingleFolderWorkspaceIdentifier,
+	isWorkspaceIdentifier,
+	IWorkspaceIdentifier,
+	toWorkspaceIdentifier,
+	WORKSPACE_EXTENSION,
+	isUntitledWorkspace,
+	isTemporaryWorkspace,
+	WorkbenchMode
+} from '../../../../platform/workspace/common/workspace.js';
 import { basenameOrAuthority, basename, dirname, joinPath } from '../../../../base/common/resources.js';
 import { tildify, getPathLabel } from '../../../../base/common/labels.js';
-import { ILabelService, ResourceLabelFormatter, ResourceLabelFormatting, IFormatterChangeEvent, Verbosity, ResourceLabelTemplateFormatter, IWorkspaceLabelDecorator } from '../../../../platform/label/common/label.js';
+import {
+	ILabelService,
+	ResourceLabelFormatter,
+	ResourceLabelFormatting,
+	IFormatterChangeEvent,
+	Verbosity,
+	ResourceLabelTemplateFormatter,
+	IWorkspaceLabelDecorator
+} from '../../../../platform/label/common/label.js';
 import { ExtensionsRegistry } from '../../extensions/common/extensionsRegistry.js';
 import { match } from '../../../../base/common/glob.js';
 import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
@@ -39,35 +60,56 @@ const resourceLabelFormattersExtPoint = ExtensionsRegistry.registerExtensionPoin
 			properties: {
 				scheme: {
 					type: 'string',
-					description: localize('vscode.extension.contributes.resourceLabelFormatters.scheme', 'URI scheme on which to match the formatter on. For example "file". Simple glob patterns are supported.'),
+					description: localize(
+						'vscode.extension.contributes.resourceLabelFormatters.scheme',
+						'URI scheme on which to match the formatter on. For example "file". Simple glob patterns are supported.'
+					)
 				},
 				authority: {
 					type: 'string',
-					description: localize('vscode.extension.contributes.resourceLabelFormatters.authority', 'URI authority on which to match the formatter on. Simple glob patterns are supported.'),
+					description: localize(
+						'vscode.extension.contributes.resourceLabelFormatters.authority',
+						'URI authority on which to match the formatter on. Simple glob patterns are supported.'
+					)
 				},
 				formatting: {
-					description: localize('vscode.extension.contributes.resourceLabelFormatters.formatting', "Rules for formatting uri resource labels."),
+					description: localize('vscode.extension.contributes.resourceLabelFormatters.formatting', 'Rules for formatting uri resource labels.'),
 					type: 'object',
 					properties: {
 						label: {
 							type: 'string',
-							description: localize('vscode.extension.contributes.resourceLabelFormatters.label', "Label rules to display. For example: myLabel:/${path}. ${path}, ${scheme}, ${authority} and ${authoritySuffix} are supported as variables.")
+							description: localize(
+								'vscode.extension.contributes.resourceLabelFormatters.label',
+								'Label rules to display. For example: myLabel:/${path}. ${path}, ${scheme}, ${authority} and ${authoritySuffix} are supported as variables.'
+							)
 						},
 						separator: {
 							type: 'string',
-							description: localize('vscode.extension.contributes.resourceLabelFormatters.separator', "Separator to be used in the uri label display. '/' or '\' as an example.")
+							description: localize(
+								'vscode.extension.contributes.resourceLabelFormatters.separator',
+								"Separator to be used in the uri label display. '/' or '\' as an example."
+							)
 						},
 						stripPathStartingSeparator: {
 							type: 'boolean',
-							description: localize('vscode.extension.contributes.resourceLabelFormatters.stripPathStartingSeparator', "Controls whether `${path}` substitutions should have starting separator characters stripped.")
+							description: localize(
+								'vscode.extension.contributes.resourceLabelFormatters.stripPathStartingSeparator',
+								'Controls whether `${path}` substitutions should have starting separator characters stripped.'
+							)
 						},
 						tildify: {
 							type: 'boolean',
-							description: localize('vscode.extension.contributes.resourceLabelFormatters.tildify', "Controls if the start of the uri label should be tildified when possible.")
+							description: localize(
+								'vscode.extension.contributes.resourceLabelFormatters.tildify',
+								'Controls if the start of the uri label should be tildified when possible.'
+							)
 						},
 						workspaceSuffix: {
 							type: 'string',
-							description: localize('vscode.extension.contributes.resourceLabelFormatters.formatting.workspaceSuffix', "Suffix appended to the workspace label.")
+							description: localize(
+								'vscode.extension.contributes.resourceLabelFormatters.formatting.workspaceSuffix',
+								'Suffix appended to the workspace label.'
+							)
 						}
 					}
 				}
@@ -85,7 +127,6 @@ function hasDriveLetterIgnorePlatform(path: string): boolean {
 }
 
 class ResourceLabelFormattersHandler implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.resourceLabelFormattersHandler';
 
 	private readonly formattersDisposables = new Map<ResourceLabelFormatter, IDisposable>();
@@ -94,7 +135,6 @@ class ResourceLabelFormattersHandler implements IWorkbenchContribution {
 		resourceLabelFormattersExtPoint.setHandler((extensions, delta) => {
 			for (const added of delta.added) {
 				for (const untrustedFormatter of added.value) {
-
 					// We cannot trust that the formatter as it comes from an extension
 					// adheres to our interface, so for the required properties we fill
 					// in some defaults if missing.
@@ -150,13 +190,14 @@ function isTemplateFormatter(formatter: ResourceLabelFormatter | ResourceLabelTe
 }
 
 export class LabelService extends Disposable implements ILabelService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private formatters: ResourceLabelFormatter[];
 	private homeFormatters: IHomeFormatterRegistration[] = [];
 
-	private readonly _onDidChangeFormatters = this._register(new Emitter<IFormatterChangeEvent>({ leakWarningThreshold: 400, leakWarningName: 'LabelService._onDidChangeFormatters' }));
+	private readonly _onDidChangeFormatters = this._register(
+		new Emitter<IFormatterChangeEvent>({ leakWarningThreshold: 400, leakWarningName: 'LabelService._onDidChangeFormatters' })
+	);
 	readonly onDidChangeFormatters = this._onDidChangeFormatters.event;
 
 	private readonly workspaceLabelDecorators: IWorkspaceLabelDecorator[] = [];
@@ -173,7 +214,7 @@ export class LabelService extends Disposable implements ILabelService {
 		@IRemoteAgentService private readonly remoteAgentService: IRemoteAgentService,
 		@IStorageService storageService: IStorageService,
 		@ILifecycleService lifecycleService: ILifecycleService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
 
@@ -184,7 +225,7 @@ export class LabelService extends Disposable implements ILabelService {
 		this.os = OS;
 		this.userHome = pathService.defaultUriScheme === Schemas.file ? this.pathService.userHome({ preferLocal: true }) : undefined;
 
-		const memento = this.storedFormattersMemento = new Memento('cachedResourceLabelFormatters2', storageService);
+		const memento = (this.storedFormattersMemento = new Memento('cachedResourceLabelFormatters2', storageService));
 		this.storedFormatters = memento.getMemento(StorageScope.PROFILE, StorageTarget.MACHINE);
 		this.formatters = this.storedFormatters?.formatters?.slice() || [];
 
@@ -193,7 +234,6 @@ export class LabelService extends Disposable implements ILabelService {
 	}
 
 	private async resolveRemoteEnvironment(): Promise<void> {
-
 		// OS
 		const env = await this.remoteAgentService.getEnvironment();
 		this.os = env?.os ?? OS;
@@ -212,8 +252,10 @@ export class LabelService extends Disposable implements ILabelService {
 		let bestResultIsTemplate = false;
 		for (const registration of this.homeFormatters) {
 			const formatter = registration.formatter;
-			if (formatter.home.scheme !== resource.scheme ||
-				(formatter.home.authority && formatter.home.authority.toLowerCase() !== resource.authority.toLowerCase())) {
+			if (
+				formatter.home.scheme !== resource.scheme ||
+				(formatter.home.authority && formatter.home.authority.toLowerCase() !== resource.authority.toLowerCase())
+			) {
 				continue;
 			}
 			const templateMatch = registration.template.match(resource, this.uriIdentityService.extUri);
@@ -230,9 +272,10 @@ export class LabelService extends Disposable implements ILabelService {
 				formatting,
 				literalLabel: true,
 				homeLength: templateMatch.home.path.length,
-				authorityLength: formatter.home.authority.length,
+				authorityLength: formatter.home.authority.length
 			};
-			if (!bestResult ||
+			if (
+				!bestResult ||
 				result.homeLength > bestResult.homeLength ||
 				(result.homeLength === bestResult.homeLength && result.authorityLength > bestResult.authorityLength) ||
 				(result.homeLength === bestResult.homeLength && result.authorityLength === bestResult.authorityLength && !bestResultIsTemplate)
@@ -247,9 +290,12 @@ export class LabelService extends Disposable implements ILabelService {
 	private findStaticHomeFormatter(resource: URI): IResolvedHomeFormatter | undefined {
 		let bestResult: IResolvedHomeFormatter | undefined;
 		for (const formatter of this.formatters) {
-			if (!formatter.home || formatter.scheme !== resource.scheme ||
+			if (
+				!formatter.home ||
+				formatter.scheme !== resource.scheme ||
 				(formatter.authority && !match(formatter.authority, resource.authority, { ignoreCase: true })) ||
-				!this.uriIdentityService.extUri.isEqualOrParent(resource, resource.with({ path: formatter.home }))) {
+				!this.uriIdentityService.extUri.isEqualOrParent(resource, resource.with({ path: formatter.home }))
+			) {
 				continue;
 			}
 
@@ -258,9 +304,10 @@ export class LabelService extends Disposable implements ILabelService {
 				formatting: formatter.formatting,
 				literalLabel: false,
 				homeLength: formatter.home.length,
-				authorityLength: formatter.authority?.length ?? 0,
+				authorityLength: formatter.authority?.length ?? 0
 			};
-			if (!bestResult ||
+			if (
+				!bestResult ||
 				result.homeLength > bestResult.homeLength ||
 				(result.homeLength === bestResult.homeLength && result.authorityLength > bestResult.authorityLength) ||
 				(result.homeLength === bestResult.homeLength && result.authorityLength === bestResult.authorityLength && formatter.priority)
@@ -284,12 +331,11 @@ export class LabelService extends Disposable implements ILabelService {
 			if (!formatter.authority) {
 				continue;
 			}
-			if (match(formatter.authority, resource.authority, { ignoreCase: true }) &&
-				(
-					!bestResult?.authority ||
+			if (
+				match(formatter.authority, resource.authority, { ignoreCase: true }) &&
+				(!bestResult?.authority ||
 					formatter.authority.length > bestResult.authority.length ||
-					((formatter.authority.length === bestResult.authority.length) && formatter.priority)
-				)
+					(formatter.authority.length === bestResult.authority.length && formatter.priority))
 			) {
 				bestResult = formatter;
 			}
@@ -333,11 +379,13 @@ export class LabelService extends Disposable implements ILabelService {
 			return getPathLabel(resource, {
 				os: this.os,
 				tildify: this.userHome ? { userHome: this.userHome } : undefined,
-				relative: options.relative ? {
-					noPrefix: options.noPrefix,
-					getWorkspace: () => this.contextService.getWorkspace(),
-					getWorkspaceFolder: resource => this.contextService.getWorkspaceFolder(resource)
-				} : undefined
+				relative: options.relative
+					? {
+							noPrefix: options.noPrefix,
+							getWorkspace: () => this.contextService.getWorkspace(),
+							getWorkspaceFolder: resource => this.contextService.getWorkspaceFolder(resource)
+						}
+					: undefined
 			});
 		}
 
@@ -345,7 +393,6 @@ export class LabelService extends Disposable implements ILabelService {
 		if (options.relative && this.contextService) {
 			let folder = this.contextService.getWorkspaceFolder(resource);
 			if (!folder) {
-
 				// It is possible that the resource we want to resolve the
 				// workspace folder for is not using the same scheme as
 				// the folders in the workspace, so we help by trying again
@@ -399,13 +446,16 @@ export class LabelService extends Disposable implements ILabelService {
 		} else if (formatting?.separator === posix.sep) {
 			pathLib = posix;
 		} else {
-			pathLib = (this.os === OperatingSystem.Windows) ? win32 : posix;
+			pathLib = this.os === OperatingSystem.Windows ? win32 : posix;
 		}
 
 		return pathLib.basename(label);
 	}
 
-	getWorkspaceLabel(workspace: IWorkspace | IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | URI, options?: { verbose?: Verbosity; withLocation?: boolean }): string {
+	getWorkspaceLabel(
+		workspace: IWorkspace | IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | URI,
+		options?: { verbose?: Verbosity; withLocation?: boolean }
+	): string {
 		if (isWorkspace(workspace)) {
 			// The Agents window's workspace is labeled like a folder window when exactly one folder is mounted, and by its
 			// name otherwise, if it has one: its workspace file never names it. The name is the one the workspace was given
@@ -413,7 +463,10 @@ export class LabelService extends Disposable implements ILabelService {
 			// by the name the folder was mounted with. Re-mounting the folder with another name updates it and fires the
 			// workspace folders change event with the folder in `changed`. An editor window in Agents mode shows a real
 			// workspace, which is labeled as in any other window.
-			if (this.contextService.getWorkbenchMode() === WorkbenchMode.Agents && this.uriIdentityService.extUri.isEqual(workspace.configuration ?? undefined, this.environmentService.agentSessionsWorkspace)) {
+			if (
+				this.contextService.getWorkbenchMode() === WorkbenchMode.Agents &&
+				this.uriIdentityService.extUri.isEqual(workspace.configuration ?? undefined, this.environmentService.agentSessionsWorkspace)
+			) {
 				if (workspace.folders.length === 1) {
 					const folder = workspace.folders[0];
 					return this.withFolderLocation(folder.uri, this.doGetSingleFolderWorkspaceLabel(folder.uri, options, folder.name), options);
@@ -449,15 +502,14 @@ export class LabelService extends Disposable implements ILabelService {
 	}
 
 	private doGetWorkspaceLabel(workspaceUri: URI, options?: { verbose?: Verbosity }): string {
-
 		// Workspace: Untitled
 		if (isUntitledWorkspace(workspaceUri, this.environmentService)) {
-			return localize('untitledWorkspace', "Untitled (Workspace)");
+			return localize('untitledWorkspace', 'Untitled (Workspace)');
 		}
 
 		// Workspace: Temporary
 		if (isTemporaryWorkspace(workspaceUri)) {
-			return localize('temporaryWorkspace', "Workspace");
+			return localize('temporaryWorkspace', 'Workspace');
 		}
 
 		// Workspace: Saved
@@ -472,11 +524,11 @@ export class LabelService extends Disposable implements ILabelService {
 				label = filename; // skip suffix for short label
 				break;
 			case Verbosity.LONG:
-				label = localize('workspaceNameVerbose', "{0} (Workspace)", this.getUriLabel(joinPath(dirname(workspaceUri), filename)));
+				label = localize('workspaceNameVerbose', '{0} (Workspace)', this.getUriLabel(joinPath(dirname(workspaceUri), filename)));
 				break;
 			case Verbosity.MEDIUM:
 			default:
-				label = localize('workspaceName', "{0} (Workspace)", filename);
+				label = localize('workspaceName', '{0} (Workspace)', filename);
 				break;
 		}
 
@@ -489,7 +541,7 @@ export class LabelService extends Disposable implements ILabelService {
 
 	private withFolderLocation(folderUri: URI, label: string, options?: { withLocation?: boolean }): string {
 		const location = options?.withLocation ? this.getFolderLocationLabel(folderUri) : undefined;
-		return location ? localize('workspaceLabelWithLocation', "{0} ({1})", label, location) : label;
+		return location ? localize('workspaceLabelWithLocation', '{0} ({1})', label, location) : label;
 	}
 
 	getFolderLocationLabel(folder: URI): string | undefined {
@@ -553,7 +605,7 @@ export class LabelService extends Disposable implements ILabelService {
 	}
 
 	registerCachedFormatter(formatter: ResourceLabelFormatter): IDisposable {
-		const list = this.storedFormatters.formatters ??= [];
+		const list = (this.storedFormatters.formatters ??= []);
 
 		let replace = list.findIndex(f => f.scheme === formatter.scheme && f.authority === formatter.authority);
 		if (replace === -1 && list.length >= FORMATTER_CACHE_SIZE) {
@@ -603,15 +655,17 @@ export class LabelService extends Disposable implements ILabelService {
 	private createTemplateFormatterRegistration(formatter: ResourceLabelTemplateFormatter): IHomeFormatterRegistration {
 		return {
 			formatter,
-			template: new ResourceLabelTemplate(formatter.home),
+			template: new ResourceLabelTemplate(formatter.home)
 		};
 	}
 
 	private formatUri(resource: URI, formatting: ResourceLabelFormatting, forceNoTildify?: boolean): string {
 		let label = formatting.label.replace(labelMatchingRegexp, (match, token, qsToken, qsValue) => {
 			switch (token) {
-				case 'scheme': return resource.scheme;
-				case 'authority': return resource.authority;
+				case 'scheme':
+					return resource.scheme;
+				case 'authority':
+					return resource.authority;
 				case 'authoritySuffix': {
 					const i = resource.authority.indexOf('+');
 					return i === -1 ? resource.authority : resource.authority.slice(i + 1);
@@ -629,9 +683,7 @@ export class LabelService extends Disposable implements ILabelService {
 						}
 						pathValue = pathValue.substring(pos);
 					}
-					return formatting.stripPathStartingSeparator
-						? pathValue.slice(pathValue[0] === formatting.separator ? 1 : 0)
-						: pathValue;
+					return formatting.stripPathStartingSeparator ? pathValue.slice(pathValue[0] === formatting.separator ? 1 : 0) : pathValue;
 				}
 				default: {
 					if (qsToken === 'query') {
@@ -639,7 +691,7 @@ export class LabelService extends Disposable implements ILabelService {
 						if (query && query[0] === '{' && query[query.length - 1] === '}') {
 							try {
 								return JSON.parse(query)[qsValue] || '';
-							} catch { }
+							} catch {}
 						}
 					}
 
@@ -672,7 +724,7 @@ export class LabelService extends Disposable implements ILabelService {
 
 	private appendWorkspaceSuffix(label: string, uri: URI): string {
 		const formatting = this.findFormatting(uri);
-		const suffix = formatting && (typeof formatting.workspaceSuffix === 'string') ? formatting.workspaceSuffix : undefined;
+		const suffix = formatting && typeof formatting.workspaceSuffix === 'string' ? formatting.workspaceSuffix : undefined;
 
 		return suffix ? `${label} [${suffix}]` : label;
 	}

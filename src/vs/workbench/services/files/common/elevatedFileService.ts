@@ -11,7 +11,6 @@ import { IFileStatWithMetadata, IWriteFileOptions } from '../../../../platform/f
 export const IElevatedFileService = createDecorator<IElevatedFileService>('elevatedFileService');
 
 export interface IElevatedFileService {
-
 	readonly _serviceBrand: undefined;
 
 	/**

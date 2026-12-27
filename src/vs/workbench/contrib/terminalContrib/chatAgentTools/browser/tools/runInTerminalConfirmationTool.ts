@@ -7,7 +7,17 @@ import { CancellationToken } from '../../../../../../base/common/cancellation.js
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../../base/common/htmlContent.js';
 import { localize } from '../../../../../../nls.js';
-import { CountTokensCallback, IPreparedToolInvocation, IToolData, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolInvocationPresentation, ToolProgress } from '../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolInvocationPresentation,
+	ToolProgress
+} from '../../../../chat/common/tools/languageModelToolsService.js';
 import { RunInTerminalTool } from './runInTerminalTool.js';
 import { TerminalToolId } from './toolIds.js';
 
@@ -61,14 +71,9 @@ export const ConfirmTerminalCommandToolData: IToolData = {
 			sandboxBypassReason: {
 				type: 'string',
 				description: 'A short explanation of why the command needs to run outside the sandbox. Only meaningful when sandboxBypass is true.'
-			},
+			}
 		},
-		required: [
-			'command',
-			'explanation',
-			'goal',
-			'mode',
-		]
+		required: ['command', 'explanation', 'goal', 'mode']
 	}
 };
 
@@ -86,11 +91,17 @@ export class ConfirmTerminalCommandTool extends RunInTerminalTool {
 			// elevation of privilege the user must approve, even if the command would otherwise be auto-approved.
 			const params = context.parameters as { sandboxBypass?: boolean; sandboxBypassReason?: string };
 			if (params.sandboxBypass === true) {
-				const title = localize('confirmTerminalCommandTool.sandboxBypass.title', "Run in terminal outside the sandbox?");
+				const title = localize('confirmTerminalCommandTool.sandboxBypass.title', 'Run in terminal outside the sandbox?');
 				const reason = typeof params.sandboxBypassReason === 'string' ? escapeMarkdownSyntaxTokens(params.sandboxBypassReason.trim()) : '';
-				const message = new MarkdownString(reason
-					? localize('confirmTerminalCommandTool.sandboxBypass.message.reason', "This command will run outside the sandbox.\n\nReason: {0}", reason)
-					: localize('confirmTerminalCommandTool.sandboxBypass.message', "This command will run outside the sandbox."));
+				const message = new MarkdownString(
+					reason
+						? localize(
+								'confirmTerminalCommandTool.sandboxBypass.message.reason',
+								'This command will run outside the sandbox.\n\nReason: {0}',
+								reason
+							)
+						: localize('confirmTerminalCommandTool.sandboxBypass.message', 'This command will run outside the sandbox.')
+				);
 				if (preparedInvocation.confirmationMessages) {
 					preparedInvocation.confirmationMessages.title = title;
 					preparedInvocation.confirmationMessages.message = message;
@@ -101,13 +112,20 @@ export class ConfirmTerminalCommandTool extends RunInTerminalTool {
 		}
 		return preparedInvocation;
 	}
-	override async invoke(invocation: IToolInvocation, countTokens: CountTokensCallback, progress: ToolProgress, token: CancellationToken): Promise<IToolResult> {
+	override async invoke(
+		invocation: IToolInvocation,
+		countTokens: CountTokensCallback,
+		progress: ToolProgress,
+		token: CancellationToken
+	): Promise<IToolResult> {
 		// This is a confirmation-only tool - just return success
 		return {
-			content: [{
-				kind: 'text',
-				value: 'yes'
-			}]
+			content: [
+				{
+					kind: 'text',
+					value: 'yes'
+				}
+			]
 		};
 	}
 }

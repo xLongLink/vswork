@@ -11,7 +11,6 @@
  * consumers differ on wrapping, digit shortcuts, and what a selection change commits.
  */
 export class ChatCardListbox {
-
 	private readonly options: HTMLElement[] = [];
 	private _activeIndex = -1;
 
@@ -19,7 +18,7 @@ export class ChatCardListbox {
 		readonly domNode: HTMLElement,
 		ariaLabel: string,
 		/** Class toggled on the active row. */
-		private readonly activeClass: string,
+		private readonly activeClass: string
 	) {
 		this.domNode.setAttribute('role', 'listbox');
 		this.domNode.setAttribute('aria-label', ariaLabel);

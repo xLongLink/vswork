@@ -10,7 +10,12 @@ import { Action } from '../../../base/common/actions.js';
 import { isHighContrast } from '../../../platform/theme/common/theme.js';
 import { defaultMenuStyles } from '../../../platform/theme/browser/defaultStyles.js';
 import { ActionListItemKind, ActionListWidget, IActionListItem } from '../../../platform/actionWidget/browser/actionList.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup
+} from '../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 
 function renderPopupHover(context: ComponentFixtureContext): void {
 	const { container, disposableStore, theme } = context;
@@ -29,17 +34,19 @@ function renderPopupHover(context: ComponentFixtureContext): void {
 	const items: IActionListItem<string>[] = [
 		{ kind: ActionListItemKind.Action, item: 'interactive', label: 'Interactive', detail: 'Step-by-step collaboration' },
 		{ kind: ActionListItemKind.Action, item: 'plan', label: 'Plan', detail: 'Plan first, execute when ready' },
-		{ kind: ActionListItemKind.Action, item: 'autopilot', label: 'Autopilot', detail: 'Works autonomously' },
+		{ kind: ActionListItemKind.Action, item: 'autopilot', label: 'Autopilot', detail: 'Works autonomously' }
 	];
-	const actionList = disposableStore.add(instantiationService.createInstance(
-		ActionListWidget<string>,
-		'popupHoverActionList',
-		false,
-		items,
-		{ onHide: () => { }, onSelect: () => { } },
-		undefined,
-		{ showFilter: false, wrapDetails: true },
-	));
+	const actionList = disposableStore.add(
+		instantiationService.createInstance(
+			ActionListWidget<string>,
+			'popupHoverActionList',
+			false,
+			items,
+			{ onHide: () => {}, onSelect: () => {} },
+			undefined,
+			{ showFilter: false, wrapDetails: true }
+		)
+	);
 	actionListHost.appendChild(actionList.domNode);
 	actionList.layout(actionList.computeListHeight());
 	actionList.focus();
@@ -49,11 +56,18 @@ function renderPopupHover(context: ComponentFixtureContext): void {
 
 	const menuHost = DOM.append(container, DOM.$('.popup-hover-menu'));
 	menuHost.style.width = '300px';
-	const menu = disposableStore.add(new Menu(menuHost, [
-		disposableStore.add(new Action('ordering', 'Ordering')),
-		disposableStore.add(new Action('grouping', 'Grouping')),
-		disposableStore.add(new Action('show', 'Show')),
-	], {}, defaultMenuStyles));
+	const menu = disposableStore.add(
+		new Menu(
+			menuHost,
+			[
+				disposableStore.add(new Action('ordering', 'Ordering')),
+				disposableStore.add(new Action('grouping', 'Grouping')),
+				disposableStore.add(new Action('show', 'Show'))
+			],
+			{},
+			defaultMenuStyles
+		)
+	);
 	menu.focus(true);
 	const menuRow = menuHost.querySelectorAll<HTMLElement>('.action-item')[1];
 	menuRow.classList.add('hovered');
@@ -69,11 +83,16 @@ function renderPopupHover(context: ComponentFixtureContext): void {
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/popupHover/' }, {
-	ActionListAndMenu: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['The action-list Plan row and context-menu Grouping row are pointer-hovered. In high contrast themes, both use the same dashed active-contrast boundary.'],
-		render: renderPopupHover,
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/popupHover/' },
+	{
+		ActionListAndMenu: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'The action-list Plan row and context-menu Grouping row are pointer-hovered. In high contrast themes, both use the same dashed active-contrast boundary.'
+			],
+			render: renderPopupHover
+		})
+	}
+);

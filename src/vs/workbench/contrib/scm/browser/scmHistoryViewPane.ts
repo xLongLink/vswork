@@ -9,10 +9,29 @@ import { HoverStyle, IDelayedHoverOptions, IHoverLifecycleOptions } from '../../
 import { IconLabel } from '../../../../base/browser/ui/iconLabel/iconLabel.js';
 import { IIdentityProvider, IListVirtualDelegate } from '../../../../base/browser/ui/list/list.js';
 import { LabelFuzzyScore } from '../../../../base/browser/ui/tree/abstractTree.js';
-import { IAsyncDataSource, ITreeContextMenuEvent, ITreeDragAndDrop, ITreeElementRenderDetails, ITreeNode, ITreeSorter } from '../../../../base/browser/ui/tree/tree.js';
+import {
+	IAsyncDataSource,
+	ITreeContextMenuEvent,
+	ITreeDragAndDrop,
+	ITreeElementRenderDetails,
+	ITreeNode,
+	ITreeSorter
+} from '../../../../base/browser/ui/tree/tree.js';
 import { createMatches, FuzzyScore, IMatch } from '../../../../base/common/filters.js';
 import { combinedDisposable, Disposable, DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../base/common/lifecycle.js';
-import { autorun, derived, IObservable, observableValue, waitForState, constObservable, latestChangedValue, observableFromEvent, runOnChange, observableSignal, ISettableObservable } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	IObservable,
+	observableValue,
+	waitForState,
+	constObservable,
+	latestChangedValue,
+	observableFromEvent,
+	runOnChange,
+	observableSignal,
+	ISettableObservable
+} from '../../../../base/common/observable.js';
 import { ThemeIcon } from '../../../../base/common/themables.js';
 import { localize } from '../../../../nls.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -27,9 +46,39 @@ import { asCssVariable, ColorIdentifier } from '../../../../platform/theme/commo
 import { IFileIconTheme, IThemeService } from '../../../../platform/theme/common/themeService.js';
 import { IViewPaneOptions, ViewAction, ViewPane, ViewPaneShowActions } from '../../../browser/parts/views/viewPane.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../common/views.js';
-import { renderSCMHistoryItemGraph, toISCMHistoryItemViewModelArray, SWIMLANE_WIDTH, renderSCMHistoryGraphPlaceholder, historyItemHoverLabelForeground, historyItemHoverDefaultLabelForeground, historyItemHoverDefaultLabelBackground, getHistoryItemIndex, toHistoryItemHoverContent } from './scmHistory.js';
-import { getHistoryItemEditorTitle, getProviderKey, isSCMHistoryItemChangeNode, isSCMHistoryItemChangeViewModelTreeElement, isSCMHistoryItemLoadMoreTreeElement, isSCMHistoryItemViewModelTreeElement, isSCMRepository } from './util.js';
-import { ISCMHistoryItem, ISCMHistoryItemChange, ISCMHistoryItemGraphNode, ISCMHistoryItemRef, ISCMHistoryItemViewModel, ISCMHistoryProvider, SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemLoadMoreTreeElement, SCMHistoryItemViewModelTreeElement, SCMIncomingHistoryItemId, SCMOutgoingHistoryItemId } from '../common/history.js';
+import {
+	renderSCMHistoryItemGraph,
+	toISCMHistoryItemViewModelArray,
+	SWIMLANE_WIDTH,
+	renderSCMHistoryGraphPlaceholder,
+	historyItemHoverLabelForeground,
+	historyItemHoverDefaultLabelForeground,
+	historyItemHoverDefaultLabelBackground,
+	getHistoryItemIndex,
+	toHistoryItemHoverContent
+} from './scmHistory.js';
+import {
+	getHistoryItemEditorTitle,
+	getProviderKey,
+	isSCMHistoryItemChangeNode,
+	isSCMHistoryItemChangeViewModelTreeElement,
+	isSCMHistoryItemLoadMoreTreeElement,
+	isSCMHistoryItemViewModelTreeElement,
+	isSCMRepository
+} from './util.js';
+import {
+	ISCMHistoryItem,
+	ISCMHistoryItemChange,
+	ISCMHistoryItemGraphNode,
+	ISCMHistoryItemRef,
+	ISCMHistoryItemViewModel,
+	ISCMHistoryProvider,
+	SCMHistoryItemChangeViewModelTreeElement,
+	SCMHistoryItemLoadMoreTreeElement,
+	SCMHistoryItemViewModelTreeElement,
+	SCMIncomingHistoryItemId,
+	SCMOutgoingHistoryItemId
+} from '../common/history.js';
 import { HISTORY_VIEW_PANE_ID, ISCMProvider, ISCMRepository, ISCMService, ISCMViewService, ViewMode } from '../common/scm.js';
 import { IListAccessibilityProvider } from '../../../../base/browser/ui/list/listWidget.js';
 import { stripIcons } from '../../../../base/common/iconLabels.js';
@@ -81,7 +130,14 @@ import { Mutable } from '../../../../base/common/types.js';
 import { onUnexpectedError } from '../../../../base/common/errors.js';
 import { IResourceEditorInput } from '../../../../platform/editor/common/editor.js';
 import { IResourceDiffEditorInput, isResourceDiffEditorInput } from '../../../common/editor.js';
-import { getSCMStructuralDiffAriaLabel, getSCMStructuralDiffLabel, isSCMStructuralDiffElement, IStructuralDiffResourceAdapter, SCMStructuralDiffElement, StructuralDiffModel } from '../common/scmStructuralDiff.js';
+import {
+	getSCMStructuralDiffAriaLabel,
+	getSCMStructuralDiffLabel,
+	isSCMStructuralDiffElement,
+	IStructuralDiffResourceAdapter,
+	SCMStructuralDiffElement,
+	StructuralDiffModel
+} from '../common/scmStructuralDiff.js';
 import { openStructuralDiff, SCMStructuralDiffRenderer } from './scmStructuralDiffRenderer.js';
 
 const PICK_REPOSITORY_ACTION_ID = 'workbench.scm.action.graph.pickRepository';
@@ -89,7 +145,12 @@ const PICK_HISTORY_ITEM_REFS_ACTION_ID = 'workbench.scm.action.graph.pickHistory
 
 type HistoryItemStructuralChange = SCMStructuralDiffElement<SCMHistoryItemChangeViewModelTreeElement>;
 
-type TreeElement = SCMHistoryItemViewModelTreeElement | SCMHistoryItemLoadMoreTreeElement | SCMHistoryItemChangeViewModelTreeElement | IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement> | HistoryItemStructuralChange;
+type TreeElement =
+	| SCMHistoryItemViewModelTreeElement
+	| SCMHistoryItemLoadMoreTreeElement
+	| SCMHistoryItemChangeViewModelTreeElement
+	| IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>
+	| HistoryItemStructuralChange;
 
 function isHistoryItemStructuralChange(element: unknown): element is HistoryItemStructuralChange {
 	return isSCMStructuralDiffElement(element);
@@ -107,7 +168,7 @@ function getHistoryItemChangeId(repository: ISCMRepository, historyItem: ISCMHis
 const historyItemChangeStructuralDiffAdapter: IStructuralDiffResourceAdapter<SCMHistoryItemChangeViewModelTreeElement> = {
 	location: 'scmGraph',
 	getDocuments: element => ({ original: element.historyItemChange.originalUri, modified: element.historyItemChange.modifiedUri }),
-	getIdentity: element => [getHistoryItemChangeId(element.repository, element.historyItemViewModel.historyItem, element.historyItemChange)],
+	getIdentity: element => [getHistoryItemChangeId(element.repository, element.historyItemViewModel.historyItem, element.historyItemChange)]
 };
 
 /**
@@ -117,16 +178,16 @@ const historyItemChangeStructuralDiffAdapter: IStructuralDiffResourceAdapter<SCM
 function getHistoryItemChangeEditorInput(element: SCMHistoryItemChangeViewModelTreeElement): IResourceDiffEditorInput | IResourceEditorInput | undefined {
 	const historyItemChange = element.historyItemChange;
 	const historyItem = element.historyItemViewModel.historyItem;
-	const historyItemDisplayId = historyItem.id === SCMIncomingHistoryItemId
-		? localize('incomingChanges', "Incoming Changes")
-		: historyItem.id === SCMOutgoingHistoryItemId
-			? localize('outgoingChanges', "Outgoing Changes")
-			: historyItem.displayId ?? historyItem.id;
+	const historyItemDisplayId =
+		historyItem.id === SCMIncomingHistoryItemId
+			? localize('incomingChanges', 'Incoming Changes')
+			: historyItem.id === SCMOutgoingHistoryItemId
+				? localize('outgoingChanges', 'Outgoing Changes')
+				: (historyItem.displayId ?? historyItem.id);
 
 	const historyItemParentId = historyItem.parentIds.length > 0 ? historyItem.parentIds[0] : undefined;
-	const historyItemParentDisplayId = historyItemParentId && historyItem.displayId
-		? historyItemParentId.substring(0, historyItem.displayId.length)
-		: historyItemParentId;
+	const historyItemParentDisplayId =
+		historyItemParentId && historyItem.displayId ? historyItemParentId.substring(0, historyItem.displayId.length) : historyItemParentId;
 
 	if (historyItemChange.originalUri && historyItemChange.modifiedUri) {
 		// Diff Editor
@@ -155,7 +216,11 @@ function getHistoryItemChangeEditorInput(element: SCMHistoryItemChangeViewModelT
 }
 
 class SCMRepositoryActionViewItem extends ActionViewItem {
-	constructor(private readonly _repository: ISCMRepository, action: IAction, options?: IDropdownMenuActionViewItemOptions) {
+	constructor(
+		private readonly _repository: ISCMRepository,
+		action: IAction,
+		options?: IDropdownMenuActionViewItemOptions
+	) {
 		super(null, action, { ...options, icon: false, label: true });
 	}
 
@@ -171,7 +236,6 @@ class SCMRepositoryActionViewItem extends ActionViewItem {
 
 			const name = $('.name');
 			name.textContent = this._repository.provider.name;
-
 
 			reset(this.label, icon, name);
 		}
@@ -201,13 +265,13 @@ class SCMHistoryItemRefsActionViewItem extends ActionViewItem {
 
 			const name = $('.name');
 			if (this._historyItemsFilter === 'all') {
-				name.textContent = localize('all', "All");
+				name.textContent = localize('all', 'All');
 			} else if (this._historyItemsFilter === 'auto') {
-				name.textContent = localize('auto', "Auto");
+				name.textContent = localize('auto', 'Auto');
 			} else if (this._historyItemsFilter.length === 1) {
 				name.textContent = this._historyItemsFilter[0].name;
 			} else {
-				name.textContent = localize('items', "{0} Items", this._historyItemsFilter.length);
+				name.textContent = localize('items', '{0} Items', this._historyItemsFilter.length);
 			}
 
 			reset(this.label, icon, name);
@@ -216,7 +280,7 @@ class SCMHistoryItemRefsActionViewItem extends ActionViewItem {
 
 	protected override getTooltip(): string | undefined {
 		if (this._historyItemsFilter === 'all') {
-			return localize('allHistoryItemRefs', "All history item references");
+			return localize('allHistoryItemRefs', 'All history item references');
 		} else if (this._historyItemsFilter === 'auto') {
 			const historyProvider = this._repository.provider.historyProvider.get();
 
@@ -224,7 +288,9 @@ class SCMHistoryItemRefsActionViewItem extends ActionViewItem {
 				historyProvider?.historyItemRef.get()?.name,
 				historyProvider?.historyItemRemoteRef.get()?.name,
 				historyProvider?.historyItemBaseRef.get()?.name
-			].filter(ref => !!ref).join(', ');
+			]
+				.filter(ref => !!ref)
+				.join(', ');
 		} else if (this._historyItemsFilter.length === 1) {
 			return this._historyItemsFilter[0].name;
 		} else {
@@ -233,255 +299,263 @@ class SCMHistoryItemRefsActionViewItem extends ActionViewItem {
 	}
 }
 
-registerAction2(class extends ViewAction<SCMHistoryViewPane> {
-	constructor() {
-		super({
-			id: PICK_REPOSITORY_ACTION_ID,
-			title: localize('repositoryPicker', "Repository Picker"),
-			viewId: HISTORY_VIEW_PANE_ID,
-			f1: false,
-			menu: {
-				id: MenuId.SCMHistoryTitle,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.has('scm.providerCount'),
-					ContextKeyExpr.greater('scm.providerCount', 1),
-					ContextKeyExpr.equals('config.scm.repositories.selectionMode', 'multiple')),
-				group: 'navigation',
-				order: 0
-			}
-		});
-	}
+registerAction2(
+	class extends ViewAction<SCMHistoryViewPane> {
+		constructor() {
+			super({
+				id: PICK_REPOSITORY_ACTION_ID,
+				title: localize('repositoryPicker', 'Repository Picker'),
+				viewId: HISTORY_VIEW_PANE_ID,
+				f1: false,
+				menu: {
+					id: MenuId.SCMHistoryTitle,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.has('scm.providerCount'),
+						ContextKeyExpr.greater('scm.providerCount', 1),
+						ContextKeyExpr.equals('config.scm.repositories.selectionMode', 'multiple')
+					),
+					group: 'navigation',
+					order: 0
+				}
+			});
+		}
 
-	async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
-		view.pickRepository();
+		async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
+			view.pickRepository();
+		}
 	}
-});
+);
 
-registerAction2(class extends ViewAction<SCMHistoryViewPane> {
-	constructor() {
-		super({
-			id: PICK_HISTORY_ITEM_REFS_ACTION_ID,
-			title: localize('referencePicker', "History Item Reference Picker"),
-			icon: Codicon.gitBranch,
-			viewId: HISTORY_VIEW_PANE_ID,
-			precondition: ContextKeys.SCMHistoryItemCount.notEqualsTo(0),
-			f1: false,
-			menu: {
-				id: MenuId.SCMHistoryTitle,
-				group: 'navigation',
-				order: 1
-			}
-		});
-	}
-
-	async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
-		view.pickHistoryItemRef();
-	}
-});
-
-registerAction2(class extends ViewAction<SCMHistoryViewPane> {
-	constructor() {
-		super({
-			id: 'workbench.scm.action.graph.revealCurrentHistoryItem',
-			title: localize('goToCurrentHistoryItem', "Go to Current History Item"),
-			icon: Codicon.target,
-			viewId: HISTORY_VIEW_PANE_ID,
-			precondition: ContextKeyExpr.and(
-				ContextKeys.SCMHistoryItemCount.notEqualsTo(0),
-				ContextKeys.SCMCurrentHistoryItemRefInFilter.isEqualTo(true)),
-			f1: false,
-			menu: {
-				id: MenuId.SCMHistoryTitle,
-				group: 'navigation',
-				order: 2
-			}
-		});
-	}
-
-	async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
-		view.revealCurrentHistoryItem();
-	}
-});
-
-registerAction2(class extends ViewAction<SCMHistoryViewPane> {
-	constructor() {
-		super({
-			id: 'workbench.scm.action.graph.refresh',
-			title: localize('refreshGraph', "Refresh"),
-			viewId: HISTORY_VIEW_PANE_ID,
-			f1: false,
-			icon: Codicon.refresh,
-			menu: {
-				id: MenuId.SCMHistoryTitle,
-				group: 'navigation',
-				order: 1000
-			}
-		});
-	}
-
-	async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
-		view.refresh();
-	}
-});
-
-registerAction2(class extends ViewAction<SCMHistoryViewPane> {
-	constructor() {
-		super({
-			id: 'workbench.scm.action.graph.setListViewMode',
-			title: localize('setListViewMode', "View as List"),
-			viewId: HISTORY_VIEW_PANE_ID,
-			toggled: ContextKeys.SCMHistoryViewMode.isEqualTo(ViewMode.List),
-			menu: { id: MenuId.SCMHistoryTitle, group: '9_viewmode', order: 1 },
-			f1: false
-		});
-	}
-
-	async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
-		view.setViewMode(ViewMode.List);
-	}
-});
-
-registerAction2(class extends ViewAction<SCMHistoryViewPane> {
-	constructor() {
-		super({
-			id: 'workbench.scm.action.graph.setTreeViewMode',
-			title: localize('setTreeViewMode', "View as Tree"),
-			viewId: HISTORY_VIEW_PANE_ID,
-			toggled: ContextKeys.SCMHistoryViewMode.isEqualTo(ViewMode.Tree),
-			menu: { id: MenuId.SCMHistoryTitle, group: '9_viewmode', order: 2 },
-			f1: false
-		});
-	}
-
-	async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
-		view.setViewMode(ViewMode.Tree);
-	}
-});
-
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.scm.action.graph.viewChanges',
-			title: localize('openChanges', "Open Changes"),
-			icon: Codicon.diffMultiple,
-			f1: false,
-			menu: [
-				{
-					id: MenuId.SCMHistoryItemContext,
-					group: 'inline',
-					order: 1
-				},
-				{
-					id: MenuId.SCMHistoryItemContext,
-					group: '0_view',
+registerAction2(
+	class extends ViewAction<SCMHistoryViewPane> {
+		constructor() {
+			super({
+				id: PICK_HISTORY_ITEM_REFS_ACTION_ID,
+				title: localize('referencePicker', 'History Item Reference Picker'),
+				icon: Codicon.gitBranch,
+				viewId: HISTORY_VIEW_PANE_ID,
+				precondition: ContextKeys.SCMHistoryItemCount.notEqualsTo(0),
+				f1: false,
+				menu: {
+					id: MenuId.SCMHistoryTitle,
+					group: 'navigation',
 					order: 1
 				}
-			]
-		});
-	}
-
-	override async run(accessor: ServicesAccessor, provider: ISCMProvider, ...historyItems: ISCMHistoryItem[]) {
-		const commandService = accessor.get(ICommandService);
-		const historyProvider = provider.historyProvider.get();
-		const historyItemRef = historyProvider?.historyItemRef.get();
-		const historyItemRemoteRef = historyProvider?.historyItemRemoteRef.get();
-
-		if (!provider || !historyProvider || !historyItemRef || historyItems.length === 0) {
-			return;
+			});
 		}
 
-		const historyItem = historyItems[0];
-		let title: string | undefined, historyItemId: string | undefined, historyItemParentId: string | undefined;
+		async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
+			view.pickHistoryItemRef();
+		}
+	}
+);
 
-		if (historyItemRemoteRef && (historyItem.id === SCMIncomingHistoryItemId || historyItem.id === SCMOutgoingHistoryItemId)) {
-			// Incoming/Outgoing changes history item
-			const mergeBase = await historyProvider.resolveHistoryItemRefsCommonAncestor([
-				historyItemRef.name,
-				historyItemRemoteRef.name
-			]);
+registerAction2(
+	class extends ViewAction<SCMHistoryViewPane> {
+		constructor() {
+			super({
+				id: 'workbench.scm.action.graph.revealCurrentHistoryItem',
+				title: localize('goToCurrentHistoryItem', 'Go to Current History Item'),
+				icon: Codicon.target,
+				viewId: HISTORY_VIEW_PANE_ID,
+				precondition: ContextKeyExpr.and(ContextKeys.SCMHistoryItemCount.notEqualsTo(0), ContextKeys.SCMCurrentHistoryItemRefInFilter.isEqualTo(true)),
+				f1: false,
+				menu: {
+					id: MenuId.SCMHistoryTitle,
+					group: 'navigation',
+					order: 2
+				}
+			});
+		}
 
-			if (mergeBase && historyItem.id === SCMIncomingHistoryItemId) {
-				// Incoming changes history item
-				title = `${historyItem.subject} - ${historyItemRef.name} \u2194 ${historyItemRemoteRef.name}`;
-				historyItemId = historyItemRemoteRef.id;
-				historyItemParentId = mergeBase;
-			} else if (mergeBase && historyItem.id === SCMOutgoingHistoryItemId) {
-				// Outgoing changes history item
-				title = `${historyItem.subject} - ${historyItemRemoteRef.name} \u2194 ${historyItemRef.name}`;
-				historyItemId = historyItemRef.id;
-				historyItemParentId = mergeBase;
+		async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
+			view.revealCurrentHistoryItem();
+		}
+	}
+);
+
+registerAction2(
+	class extends ViewAction<SCMHistoryViewPane> {
+		constructor() {
+			super({
+				id: 'workbench.scm.action.graph.refresh',
+				title: localize('refreshGraph', 'Refresh'),
+				viewId: HISTORY_VIEW_PANE_ID,
+				f1: false,
+				icon: Codicon.refresh,
+				menu: {
+					id: MenuId.SCMHistoryTitle,
+					group: 'navigation',
+					order: 1000
+				}
+			});
+		}
+
+		async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
+			view.refresh();
+		}
+	}
+);
+
+registerAction2(
+	class extends ViewAction<SCMHistoryViewPane> {
+		constructor() {
+			super({
+				id: 'workbench.scm.action.graph.setListViewMode',
+				title: localize('setListViewMode', 'View as List'),
+				viewId: HISTORY_VIEW_PANE_ID,
+				toggled: ContextKeys.SCMHistoryViewMode.isEqualTo(ViewMode.List),
+				menu: { id: MenuId.SCMHistoryTitle, group: '9_viewmode', order: 1 },
+				f1: false
+			});
+		}
+
+		async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
+			view.setViewMode(ViewMode.List);
+		}
+	}
+);
+
+registerAction2(
+	class extends ViewAction<SCMHistoryViewPane> {
+		constructor() {
+			super({
+				id: 'workbench.scm.action.graph.setTreeViewMode',
+				title: localize('setTreeViewMode', 'View as Tree'),
+				viewId: HISTORY_VIEW_PANE_ID,
+				toggled: ContextKeys.SCMHistoryViewMode.isEqualTo(ViewMode.Tree),
+				menu: { id: MenuId.SCMHistoryTitle, group: '9_viewmode', order: 2 },
+				f1: false
+			});
+		}
+
+		async runInView(_: ServicesAccessor, view: SCMHistoryViewPane): Promise<void> {
+			view.setViewMode(ViewMode.Tree);
+		}
+	}
+);
+
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.scm.action.graph.viewChanges',
+				title: localize('openChanges', 'Open Changes'),
+				icon: Codicon.diffMultiple,
+				f1: false,
+				menu: [
+					{
+						id: MenuId.SCMHistoryItemContext,
+						group: 'inline',
+						order: 1
+					},
+					{
+						id: MenuId.SCMHistoryItemContext,
+						group: '0_view',
+						order: 1
+					}
+				]
+			});
+		}
+
+		override async run(accessor: ServicesAccessor, provider: ISCMProvider, ...historyItems: ISCMHistoryItem[]) {
+			const commandService = accessor.get(ICommandService);
+			const historyProvider = provider.historyProvider.get();
+			const historyItemRef = historyProvider?.historyItemRef.get();
+			const historyItemRemoteRef = historyProvider?.historyItemRemoteRef.get();
+
+			if (!provider || !historyProvider || !historyItemRef || historyItems.length === 0) {
+				return;
 			}
-		} else {
-			title = getHistoryItemEditorTitle(historyItem);
-			historyItemId = historyItem.id;
 
-			if (historyItem.parentIds.length > 0) {
-				// History item right above the incoming changes history item
-				if (historyItem.parentIds[0] === SCMIncomingHistoryItemId && historyItemRemoteRef) {
-					historyItemParentId = await historyProvider.resolveHistoryItemRefsCommonAncestor([
-						historyItemRef.name,
-						historyItemRemoteRef.name
-					]);
-				} else {
-					historyItemParentId = historyItem.parentIds[0];
+			const historyItem = historyItems[0];
+			let title: string | undefined, historyItemId: string | undefined, historyItemParentId: string | undefined;
+
+			if (historyItemRemoteRef && (historyItem.id === SCMIncomingHistoryItemId || historyItem.id === SCMOutgoingHistoryItemId)) {
+				// Incoming/Outgoing changes history item
+				const mergeBase = await historyProvider.resolveHistoryItemRefsCommonAncestor([historyItemRef.name, historyItemRemoteRef.name]);
+
+				if (mergeBase && historyItem.id === SCMIncomingHistoryItemId) {
+					// Incoming changes history item
+					title = `${historyItem.subject} - ${historyItemRef.name} \u2194 ${historyItemRemoteRef.name}`;
+					historyItemId = historyItemRemoteRef.id;
+					historyItemParentId = mergeBase;
+				} else if (mergeBase && historyItem.id === SCMOutgoingHistoryItemId) {
+					// Outgoing changes history item
+					title = `${historyItem.subject} - ${historyItemRemoteRef.name} \u2194 ${historyItemRef.name}`;
+					historyItemId = historyItemRef.id;
+					historyItemParentId = mergeBase;
+				}
+			} else {
+				title = getHistoryItemEditorTitle(historyItem);
+				historyItemId = historyItem.id;
+
+				if (historyItem.parentIds.length > 0) {
+					// History item right above the incoming changes history item
+					if (historyItem.parentIds[0] === SCMIncomingHistoryItemId && historyItemRemoteRef) {
+						historyItemParentId = await historyProvider.resolveHistoryItemRefsCommonAncestor([historyItemRef.name, historyItemRemoteRef.name]);
+					} else {
+						historyItemParentId = historyItem.parentIds[0];
+					}
 				}
 			}
-		}
 
-		if (!title || !historyItemId || !historyItemParentId) {
-			return;
-		}
+			if (!title || !historyItemId || !historyItemParentId) {
+				return;
+			}
 
-		const multiDiffSourceUri = ScmHistoryItemResolver.getMultiDiffSourceUri(provider, historyItemId, historyItemParentId, '');
-		commandService.executeCommand('_workbench.openMultiDiffEditor', { title, multiDiffSourceUri });
+			const multiDiffSourceUri = ScmHistoryItemResolver.getMultiDiffSourceUri(provider, historyItemId, historyItemParentId, '');
+			commandService.executeCommand('_workbench.openMultiDiffEditor', { title, multiDiffSourceUri });
+		}
 	}
-});
+);
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.scm.action.graph.openFile',
-			title: localize('openFile', "Open File"),
-			icon: Codicon.goToFile,
-			f1: false,
-			menu: [
-				{
-					id: MenuId.SCMHistoryItemChangeContext,
-					group: 'inline',
-					order: 1
-				},
-				{
-					id: MenuId.SCMHistoryItemChangeContext,
-					group: '0_view',
-					order: 1
-				}
-			]
-		});
-	}
-
-	override async run(accessor: ServicesAccessor, historyItem: ISCMHistoryItem, historyItemChange: ISCMHistoryItemChange) {
-		const editorService = accessor.get(IEditorService);
-
-		if (!historyItem || !historyItemChange.modifiedUri) {
-			return;
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.scm.action.graph.openFile',
+				title: localize('openFile', 'Open File'),
+				icon: Codicon.goToFile,
+				f1: false,
+				menu: [
+					{
+						id: MenuId.SCMHistoryItemChangeContext,
+						group: 'inline',
+						order: 1
+					},
+					{
+						id: MenuId.SCMHistoryItemChangeContext,
+						group: '0_view',
+						order: 1
+					}
+				]
+			});
 		}
 
-		let version: string;
-		if (historyItem.id === SCMIncomingHistoryItemId) {
-			version = localize('incomingChanges', "Incoming Changes");
-		} else if (historyItem.id === SCMOutgoingHistoryItemId) {
-			version = localize('outgoingChanges', "Outgoing Changes");
-		} else {
-			version = historyItem.displayId ?? historyItem.id;
-		}
+		override async run(accessor: ServicesAccessor, historyItem: ISCMHistoryItem, historyItemChange: ISCMHistoryItemChange) {
+			const editorService = accessor.get(IEditorService);
 
-		const name = basename(historyItemChange.modifiedUri.fsPath);
-		await editorService.openEditor({ resource: historyItemChange.modifiedUri, label: `${name} (${version})` });
+			if (!historyItem || !historyItemChange.modifiedUri) {
+				return;
+			}
+
+			let version: string;
+			if (historyItem.id === SCMIncomingHistoryItemId) {
+				version = localize('incomingChanges', 'Incoming Changes');
+			} else if (historyItem.id === SCMOutgoingHistoryItemId) {
+				version = localize('outgoingChanges', 'Outgoing Changes');
+			} else {
+				version = historyItem.displayId ?? historyItem.id;
+			}
+
+			const name = basename(historyItemChange.modifiedUri.fsPath);
+			await editorService.openEditor({ resource: historyItemChange.modifiedUri, label: `${name} (${version})` });
+		}
 	}
-});
+);
 
 class ListDelegate implements IListVirtualDelegate<TreeElement> {
-
 	getHeight(): number {
 		return 22;
 	}
@@ -512,9 +586,10 @@ interface HistoryItemTemplate {
 }
 
 class HistoryItemRenderer implements ICompressibleTreeRenderer<SCMHistoryItemViewModelTreeElement, LabelFuzzyScore, HistoryItemTemplate> {
-
 	static readonly TEMPLATE_ID = 'history-item';
-	get templateId(): string { return HistoryItemRenderer.TEMPLATE_ID; }
+	get templateId(): string {
+		return HistoryItemRenderer.TEMPLATE_ID;
+	}
 
 	private readonly _badgesConfig: IObservable<'all' | 'filter'>;
 
@@ -537,15 +612,34 @@ class HistoryItemRenderer implements ICompressibleTreeRenderer<SCMHistoryItemVie
 		const element = append(container, $('.history-item'));
 		const graphContainer = append(element, $('.graph-container'));
 		const iconLabel = new IconLabel(element, {
-			supportIcons: true, supportHighlights: true, supportDescriptionHighlights: true
+			supportIcons: true,
+			supportHighlights: true,
+			supportDescriptionHighlights: true
 		});
 
 		const labelContainer = append(element, $('.label-container'));
 
 		const actionsContainer = append(element, $('.actions'));
-		const actionBar = new WorkbenchToolBar(actionsContainer, undefined, this._menuService, this._contextKeyService, this._contextMenuService, this._keybindingService, this._commandService, this._telemetryService);
+		const actionBar = new WorkbenchToolBar(
+			actionsContainer,
+			undefined,
+			this._menuService,
+			this._contextKeyService,
+			this._contextMenuService,
+			this._keybindingService,
+			this._commandService,
+			this._telemetryService
+		);
 
-		return { element, graphContainer, label: iconLabel, labelContainer, actionBar, elementDisposables: new DisposableStore(), disposables: combinedDisposable(iconLabel, actionBar) };
+		return {
+			element,
+			graphContainer,
+			label: iconLabel,
+			labelContainer,
+			actionBar,
+			elementDisposables: new DisposableStore(),
+			disposables: combinedDisposable(iconLabel, actionBar)
+		};
 	}
 
 	renderElement(node: ITreeNode<SCMHistoryItemViewModelTreeElement, LabelFuzzyScore>, index: number, templateData: HistoryItemTemplate): void {
@@ -572,62 +666,64 @@ class HistoryItemRenderer implements ICompressibleTreeRenderer<SCMHistoryItemVie
 
 		this._renderBadges(historyItem, templateData);
 
-		const actions = this._menuService.getMenuActions(
-			MenuId.SCMHistoryItemContext,
-			this._contextKeyService,
-			{ arg: provider, shouldForwardArgs: true });
+		const actions = this._menuService.getMenuActions(MenuId.SCMHistoryItemContext, this._contextKeyService, { arg: provider, shouldForwardArgs: true });
 		templateData.actionBar.context = historyItem;
 		templateData.actionBar.setActions(getActionBarActions(actions, 'inline').primary);
 	}
 
-	renderCompressedElements(node: ITreeNode<ICompressedTreeNode<SCMHistoryItemViewModelTreeElement>, LabelFuzzyScore>, index: number, templateData: HistoryItemTemplate): void {
+	renderCompressedElements(
+		node: ITreeNode<ICompressedTreeNode<SCMHistoryItemViewModelTreeElement>, LabelFuzzyScore>,
+		index: number,
+		templateData: HistoryItemTemplate
+	): void {
 		throw new Error('Should never happen since node is incompressible');
 	}
 
 	private _renderBadges(historyItem: ISCMHistoryItem, templateData: HistoryItemTemplate): void {
-		templateData.elementDisposables.add(autorun(reader => {
-			const labelConfig = this._badgesConfig.read(reader);
+		templateData.elementDisposables.add(
+			autorun(reader => {
+				const labelConfig = this._badgesConfig.read(reader);
 
-			templateData.labelContainer.replaceChildren();
+				templateData.labelContainer.replaceChildren();
 
-			const references = historyItem.references ?
-				historyItem.references.slice(0) : [];
+				const references = historyItem.references ? historyItem.references.slice(0) : [];
 
-			// If the first reference is colored, we render it
-			// separately since we have to show the description
-			// for the first colored reference.
-			if (references.length > 0 && references[0].color) {
-				this._renderBadge([references[0]], true, templateData);
+				// If the first reference is colored, we render it
+				// separately since we have to show the description
+				// for the first colored reference.
+				if (references.length > 0 && references[0].color) {
+					this._renderBadge([references[0]], true, templateData);
 
-				// Remove the rendered reference from the collection
-				references.splice(0, 1);
-			}
-
-			// Group history item references by color
-			const historyItemRefsByColor = groupBy2(references, ref => ref.color ? ref.color : '');
-
-			for (const [key, historyItemRefs] of Object.entries(historyItemRefsByColor)) {
-				// If needed skip badges without a color
-				if (key === '' && labelConfig !== 'all') {
-					continue;
+					// Remove the rendered reference from the collection
+					references.splice(0, 1);
 				}
 
-				if (!historyItemRefs) {
-					continue;
-				}
+				// Group history item references by color
+				const historyItemRefsByColor = groupBy2(references, ref => (ref.color ? ref.color : ''));
 
-				// Group history item references by icon
-				const historyItemRefByIconId = groupBy2(historyItemRefs, ref => ThemeIcon.isThemeIcon(ref.icon) ? ref.icon.id : '');
-				for (const [key, historyItemRefs] of Object.entries(historyItemRefByIconId)) {
-					// Skip badges without an icon
-					if (key === '' || !historyItemRefs) {
+				for (const [key, historyItemRefs] of Object.entries(historyItemRefsByColor)) {
+					// If needed skip badges without a color
+					if (key === '' && labelConfig !== 'all') {
 						continue;
 					}
 
-					this._renderBadge(historyItemRefs, false, templateData);
+					if (!historyItemRefs) {
+						continue;
+					}
+
+					// Group history item references by icon
+					const historyItemRefByIconId = groupBy2(historyItemRefs, ref => (ThemeIcon.isThemeIcon(ref.icon) ? ref.icon.id : ''));
+					for (const [key, historyItemRefs] of Object.entries(historyItemRefByIconId)) {
+						// Skip badges without an icon
+						if (key === '' || !historyItemRefs) {
+							continue;
+						}
+
+						this._renderBadge(historyItemRefs, false, templateData);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	private _renderBadge(historyItemRefs: ISCMHistoryItemRef[], showDescription: boolean, templateData: HistoryItemTemplate): void {
@@ -635,24 +731,28 @@ class HistoryItemRenderer implements ICompressibleTreeRenderer<SCMHistoryItemVie
 			return;
 		}
 
-		const elements = h('div.label', {
-			style: {
-				color: historyItemRefs[0].color ? asCssVariable(historyItemHoverLabelForeground) : asCssVariable(historyItemHoverDefaultLabelForeground),
-				backgroundColor: historyItemRefs[0].color ? asCssVariable(historyItemRefs[0].color) : asCssVariable(historyItemHoverDefaultLabelBackground)
-			}
-		}, [
-			h('div.count@count', {
+		const elements = h(
+			'div.label',
+			{
 				style: {
-					display: historyItemRefs.length > 1 ? '' : 'none'
+					color: historyItemRefs[0].color ? asCssVariable(historyItemHoverLabelForeground) : asCssVariable(historyItemHoverDefaultLabelForeground),
+					backgroundColor: historyItemRefs[0].color ? asCssVariable(historyItemRefs[0].color) : asCssVariable(historyItemHoverDefaultLabelBackground)
 				}
-			}),
-			h('div.icon@icon'),
-			h('div.description@description', {
-				style: {
-					display: showDescription ? '' : 'none'
-				}
-			})
-		]);
+			},
+			[
+				h('div.count@count', {
+					style: {
+						display: historyItemRefs.length > 1 ? '' : 'none'
+					}
+				}),
+				h('div.icon@icon'),
+				h('div.description@description', {
+					style: {
+						display: showDescription ? '' : 'none'
+					}
+				})
+			]
+		);
 
 		elements.count.textContent = historyItemRefs.length > 1 ? historyItemRefs.length.toString() : '';
 		elements.icon.classList.add(...ThemeIcon.asClassNameArray(historyItemRefs[0].icon));
@@ -700,7 +800,10 @@ class HistoryItemRenderer implements ICompressibleTreeRenderer<SCMHistoryItemVie
 		};
 	}
 
-	private _processMatches(historyItemViewModel: ISCMHistoryItemViewModel, filterData: LabelFuzzyScore | undefined): [IMatch[] | undefined, IMatch[] | undefined] {
+	private _processMatches(
+		historyItemViewModel: ISCMHistoryItemViewModel,
+		filterData: LabelFuzzyScore | undefined
+	): [IMatch[] | undefined, IMatch[] | undefined] {
 		if (!filterData) {
 			return [undefined, undefined];
 		}
@@ -730,9 +833,15 @@ interface HistoryItemChangeTemplate {
 	readonly disposables: IDisposable;
 }
 
-class HistoryItemChangeRenderer implements ICompressibleTreeRenderer<SCMHistoryItemChangeViewModelTreeElement | IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>, void, HistoryItemChangeTemplate> {
+class HistoryItemChangeRenderer implements ICompressibleTreeRenderer<
+	SCMHistoryItemChangeViewModelTreeElement | IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>,
+	void,
+	HistoryItemChangeTemplate
+> {
 	static readonly TEMPLATE_ID = 'history-item-change';
-	get templateId(): string { return HistoryItemChangeRenderer.TEMPLATE_ID; }
+	get templateId(): string {
+		return HistoryItemChangeRenderer.TEMPLATE_ID;
+	}
 
 	constructor(
 		private readonly viewMode: () => ViewMode,
@@ -743,8 +852,8 @@ class HistoryItemChangeRenderer implements ICompressibleTreeRenderer<SCMHistoryI
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@ILabelService private readonly _labelService: ILabelService,
 		@IMenuService private readonly _menuService: IMenuService,
-		@ITelemetryService private readonly _telemetryService: ITelemetryService,
-	) { }
+		@ITelemetryService private readonly _telemetryService: ITelemetryService
+	) {}
 
 	renderTemplate(container: HTMLElement): HistoryItemChangeTemplate {
 		const rowElement = container.parentElement! as HTMLElement;
@@ -753,21 +862,45 @@ class HistoryItemChangeRenderer implements ICompressibleTreeRenderer<SCMHistoryI
 
 		const labelContainer = append(element, $('.label-container'));
 		const resourceLabel = this.resourceLabels.create(labelContainer, {
-			supportDescriptionHighlights: true, supportHighlights: true
+			supportDescriptionHighlights: true,
+			supportHighlights: true
 		});
 
 		const disposables = new DisposableStore();
 		const actionsContainer = append(resourceLabel.element, $('.actions'));
-		const actionBar = new WorkbenchToolBar(actionsContainer, undefined, this._menuService, this._contextKeyService, this._contextMenuService, this._keybindingService, this._commandService, this._telemetryService);
+		const actionBar = new WorkbenchToolBar(
+			actionsContainer,
+			undefined,
+			this._menuService,
+			this._contextKeyService,
+			this._contextMenuService,
+			this._keybindingService,
+			this._commandService,
+			this._telemetryService
+		);
 		disposables.add(actionBar);
 
 		return { rowElement, element, graphPlaceholder, resourceLabel, actionBar, disposables };
 	}
 
-	renderElement(elementOrNode: ITreeNode<SCMHistoryItemChangeViewModelTreeElement | IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>, void>, index: number, templateData: HistoryItemChangeTemplate, details?: ITreeElementRenderDetails | undefined): void {
-		const historyItemViewModel = isSCMHistoryItemChangeViewModelTreeElement(elementOrNode.element) ? elementOrNode.element.historyItemViewModel : elementOrNode.element.context.historyItemViewModel;
-		const historyItemChange = isSCMHistoryItemChangeViewModelTreeElement(elementOrNode.element) ? elementOrNode.element.historyItemChange : elementOrNode.element;
-		const graphColumns = isSCMHistoryItemChangeViewModelTreeElement(elementOrNode.element) ? elementOrNode.element.graphColumns : elementOrNode.element.context.historyItemViewModel.outputSwimlanes;
+	renderElement(
+		elementOrNode: ITreeNode<
+			SCMHistoryItemChangeViewModelTreeElement | IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>,
+			void
+		>,
+		index: number,
+		templateData: HistoryItemChangeTemplate,
+		details?: ITreeElementRenderDetails | undefined
+	): void {
+		const historyItemViewModel = isSCMHistoryItemChangeViewModelTreeElement(elementOrNode.element)
+			? elementOrNode.element.historyItemViewModel
+			: elementOrNode.element.context.historyItemViewModel;
+		const historyItemChange = isSCMHistoryItemChangeViewModelTreeElement(elementOrNode.element)
+			? elementOrNode.element.historyItemChange
+			: elementOrNode.element;
+		const graphColumns = isSCMHistoryItemChangeViewModelTreeElement(elementOrNode.element)
+			? elementOrNode.element.graphColumns
+			: elementOrNode.element.context.historyItemViewModel.outputSwimlanes;
 
 		renderHistoryItemChildGraphPlaceholder(templateData, historyItemViewModel, graphColumns);
 
@@ -776,10 +909,10 @@ class HistoryItemChangeRenderer implements ICompressibleTreeRenderer<SCMHistoryI
 		templateData.resourceLabel.setFile(historyItemChange.uri, { fileDecorations: { colors: false, badges: true }, fileKind, hidePath });
 
 		if (fileKind === FileKind.FILE) {
-			const actions = this._menuService.getMenuActions(
-				MenuId.SCMHistoryItemChangeContext,
-				this._contextKeyService,
-				{ arg: historyItemViewModel.historyItem, shouldForwardArgs: true });
+			const actions = this._menuService.getMenuActions(MenuId.SCMHistoryItemChangeContext, this._contextKeyService, {
+				arg: historyItemViewModel.historyItem,
+				shouldForwardArgs: true
+			});
 
 			templateData.actionBar.context = historyItemChange;
 			templateData.actionBar.setActions(getActionBarActions(actions, 'inline').primary);
@@ -789,7 +922,17 @@ class HistoryItemChangeRenderer implements ICompressibleTreeRenderer<SCMHistoryI
 		}
 	}
 
-	renderCompressedElements(node: ITreeNode<ICompressedTreeNode<SCMHistoryItemChangeViewModelTreeElement | IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>>, void>, index: number, templateData: HistoryItemChangeTemplate, details?: ITreeElementRenderDetails | undefined): void {
+	renderCompressedElements(
+		node: ITreeNode<
+			ICompressedTreeNode<
+				SCMHistoryItemChangeViewModelTreeElement | IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>
+			>,
+			void
+		>,
+		index: number,
+		templateData: HistoryItemChangeTemplate,
+		details?: ITreeElementRenderDetails | undefined
+	): void {
 		const compressed = node.element as ICompressedTreeNode<IResourceNode<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>>;
 		const historyItemViewModel = compressed.elements[0].context.historyItemViewModel;
 		const graphColumns = compressed.elements[0].context.historyItemViewModel.outputSwimlanes;
@@ -798,11 +941,14 @@ class HistoryItemChangeRenderer implements ICompressibleTreeRenderer<SCMHistoryI
 
 		const label = compressed.elements.map(e => e.name);
 		const folder = compressed.elements[compressed.elements.length - 1];
-		templateData.resourceLabel.setResource({ resource: folder.uri, name: label }, {
-			fileDecorations: { colors: false, badges: true },
-			fileKind: FileKind.FOLDER,
-			separator: this._labelService.getSeparator(folder.uri.scheme)
-		});
+		templateData.resourceLabel.setResource(
+			{ resource: folder.uri, name: label },
+			{
+				fileDecorations: { colors: false, badges: true },
+				fileKind: FileKind.FOLDER,
+				separator: this._labelService.getSeparator(folder.uri.scheme)
+			}
+		);
 
 		templateData.actionBar.context = undefined;
 		templateData.actionBar.setActions([]);
@@ -819,9 +965,13 @@ interface HistoryItemChildTemplate {
 }
 
 /** Continues the lanes of the graph next to a row below a history item, and indents the row after them. */
-function renderHistoryItemChildGraphPlaceholder(templateData: HistoryItemChildTemplate, historyItemViewModel: ISCMHistoryItemViewModel, graphColumns: ISCMHistoryItemGraphNode[]): void {
+function renderHistoryItemChildGraphPlaceholder(
+	templateData: HistoryItemChildTemplate,
+	historyItemViewModel: ISCMHistoryItemViewModel,
+	graphColumns: ISCMHistoryItemGraphNode[]
+): void {
 	const graphPlaceholderSvgWidth = SWIMLANE_WIDTH * (graphColumns.length + 1);
-	const marginLeft = graphPlaceholderSvgWidth - 16 /* .monaco-tl-indent left */;
+	const marginLeft = graphPlaceholderSvgWidth - 16; /* .monaco-tl-indent left */
 	templateData.rowElement.style.marginLeft = `${marginLeft}px`;
 
 	templateData.graphPlaceholder.textContent = '';
@@ -835,9 +985,15 @@ interface HistoryItemStructuralChangeTemplate extends HistoryItemChildTemplate {
 }
 
 /** Renders a structural change of a file of a history item like the Source Control view does, next to the lanes of the graph. */
-class HistoryItemStructuralChangeRenderer implements ICompressibleTreeRenderer<HistoryItemStructuralChange, FuzzyScore | void, HistoryItemStructuralChangeTemplate> {
+class HistoryItemStructuralChangeRenderer implements ICompressibleTreeRenderer<
+	HistoryItemStructuralChange,
+	FuzzyScore | void,
+	HistoryItemStructuralChangeTemplate
+> {
 	static readonly TEMPLATE_ID = 'history-item-structural-change';
-	get templateId(): string { return HistoryItemStructuralChangeRenderer.TEMPLATE_ID; }
+	get templateId(): string {
+		return HistoryItemStructuralChangeRenderer.TEMPLATE_ID;
+	}
 
 	private readonly _structuralChangeRenderer: SCMStructuralDiffRenderer;
 
@@ -883,15 +1039,16 @@ interface LoadMoreTemplate {
 }
 
 class HistoryItemLoadMoreRenderer implements ICompressibleTreeRenderer<SCMHistoryItemLoadMoreTreeElement, void, LoadMoreTemplate> {
-
 	static readonly TEMPLATE_ID = 'historyItemLoadMore';
-	get templateId(): string { return HistoryItemLoadMoreRenderer.TEMPLATE_ID; }
+	get templateId(): string {
+		return HistoryItemLoadMoreRenderer.TEMPLATE_ID;
+	}
 
 	constructor(
 		private readonly _isLoadingMore: IObservable<boolean>,
 		private readonly _loadMoreCallback: () => void,
 		@IConfigurationService private readonly _configurationService: IConfigurationService
-	) { }
+	) {}
 
 	renderTemplate(container: HTMLElement): LoadMoreTemplate {
 		const element = append(container, $('.history-item-load-more'));
@@ -899,7 +1056,14 @@ class HistoryItemLoadMoreRenderer implements ICompressibleTreeRenderer<SCMHistor
 		const historyItemPlaceholderContainer = append(element, $('.history-item-placeholder'));
 		const historyItemPlaceholderLabel = new IconLabel(historyItemPlaceholderContainer, { supportIcons: true });
 
-		return { element, graphPlaceholder, historyItemPlaceholderContainer, historyItemPlaceholderLabel, elementDisposables: new DisposableStore(), disposables: historyItemPlaceholderLabel };
+		return {
+			element,
+			graphPlaceholder,
+			historyItemPlaceholderContainer,
+			historyItemPlaceholderLabel,
+			elementDisposables: new DisposableStore(),
+			disposables: historyItemPlaceholderLabel
+		};
 	}
 
 	renderElement(element: ITreeNode<SCMHistoryItemLoadMoreTreeElement, void>, index: number, templateData: LoadMoreTemplate): void {
@@ -914,16 +1078,22 @@ class HistoryItemLoadMoreRenderer implements ICompressibleTreeRenderer<SCMHistor
 			templateData.historyItemPlaceholderLabel.setLabel('');
 			this._loadMoreCallback();
 		} else {
-			templateData.elementDisposables.add(autorun(reader => {
-				const isLoadingMore = this._isLoadingMore.read(reader);
-				const icon = `$(${isLoadingMore ? 'loading~spin' : 'fold-down'})`;
+			templateData.elementDisposables.add(
+				autorun(reader => {
+					const isLoadingMore = this._isLoadingMore.read(reader);
+					const icon = `$(${isLoadingMore ? 'loading~spin' : 'fold-down'})`;
 
-				templateData.historyItemPlaceholderLabel.setLabel(localize('loadMore', "{0} Load More...", icon));
-			}));
+					templateData.historyItemPlaceholderLabel.setLabel(localize('loadMore', '{0} Load More...', icon));
+				})
+			);
 		}
 	}
 
-	renderCompressedElements(node: ITreeNode<ICompressedTreeNode<SCMHistoryItemLoadMoreTreeElement>, void>, index: number, templateData: LoadMoreTemplate): void {
+	renderCompressedElements(
+		node: ITreeNode<ICompressedTreeNode<SCMHistoryItemLoadMoreTreeElement>, void>,
+		index: number,
+		templateData: LoadMoreTemplate
+	): void {
 		throw new Error('Should never happen since node is incompressible');
 	}
 
@@ -943,15 +1113,13 @@ class SCMHistoryViewPaneActionRunner extends ActionRunner {
 	}
 
 	protected override runAction(action: IAction, context?: unknown): Promise<void> {
-		return this._progressService.withProgress({ location: HISTORY_VIEW_PANE_ID },
-			async () => await super.runAction(action, context));
+		return this._progressService.withProgress({ location: HISTORY_VIEW_PANE_ID }, async () => await super.runAction(action, context));
 	}
 }
 
 class SCMHistoryTreeAccessibilityProvider implements IListAccessibilityProvider<TreeElement> {
-
 	getWidgetAriaLabel(): string {
-		return localize('scm history', "Source Control History");
+		return localize('scm history', 'Source Control History');
 	}
 
 	getAriaLabel(element: TreeElement): string {
@@ -969,7 +1137,6 @@ class SCMHistoryTreeAccessibilityProvider implements IListAccessibilityProvider<
 }
 
 export class SCMHistoryTreeIdentityProvider implements IIdentityProvider<TreeElement> {
-
 	getId(element: TreeElement): string {
 		if (isSCMRepository(element)) {
 			const provider = element.provider;
@@ -1023,7 +1190,6 @@ class SCMHistoryTreeKeyboardNavigationLabelProvider implements ICompressibleKeyb
 }
 
 class SCMHistoryTreeCompressionDelegate implements ITreeCompressionDelegate<TreeElement> {
-
 	isIncompressible(element: TreeElement): boolean {
 		if (ResourceTree.isResourceNode(element)) {
 			return element.childrenCount === 0 || !element.parent || !element.parent.parent;
@@ -1034,8 +1200,7 @@ class SCMHistoryTreeCompressionDelegate implements ITreeCompressionDelegate<Tree
 }
 
 export class SCMHistoryTreeSorter implements ITreeSorter<TreeElement> {
-
-	constructor(private readonly viewMode: () => ViewMode) { }
+	constructor(private readonly viewMode: () => ViewMode) {}
 
 	compare(one: TreeElement, other: TreeElement): number {
 		// History items and the load more element keep the order of the graph
@@ -1060,7 +1225,9 @@ export class SCMHistoryTreeSorter implements ITreeSorter<TreeElement> {
 		}
 
 		const oneName = ResourceTree.isResourceNode(one) ? one.name : basename((one as SCMHistoryItemChangeViewModelTreeElement).historyItemChange.uri.fsPath);
-		const otherName = ResourceTree.isResourceNode(other) ? other.name : basename((other as SCMHistoryItemChangeViewModelTreeElement).historyItemChange.uri.fsPath);
+		const otherName = ResourceTree.isResourceNode(other)
+			? other.name
+			: basename((other as SCMHistoryItemChangeViewModelTreeElement).historyItemChange.uri.fsPath);
 
 		return compareFileNames(oneName, otherName);
 	}
@@ -1078,7 +1245,13 @@ export class SCMHistoryTreeDataSource extends Disposable implements IAsyncDataSo
 	 * history item. So an expanded file keeps the structural changes that the model keeps for its element, also when its
 	 * folder was collapsed during a refresh and is expanded again.
 	 */
-	private readonly _changeElements = new Map<string, { readonly historyItemElement: SCMHistoryItemViewModelTreeElement; readonly changeElements: ReadonlyMap<string, Mutable<SCMHistoryItemChangeViewModelTreeElement>> }>();
+	private readonly _changeElements = new Map<
+		string,
+		{
+			readonly historyItemElement: SCMHistoryItemViewModelTreeElement;
+			readonly changeElements: ReadonlyMap<string, Mutable<SCMHistoryItemChangeViewModelTreeElement>>;
+		}
+	>();
 
 	constructor(
 		private readonly viewMode: () => ViewMode,
@@ -1113,10 +1286,7 @@ export class SCMHistoryTreeDataSource extends Disposable implements IAsyncDataSo
 
 			let historyItemId: string, historyItemParentId: string | undefined;
 
-			if (
-				historyItemViewModel.kind === 'incoming-changes' ||
-				historyItemViewModel.kind === 'outgoing-changes'
-			) {
+			if (historyItemViewModel.kind === 'incoming-changes' || historyItemViewModel.kind === 'outgoing-changes') {
 				// Incoming/Outgoing changes history item
 				const historyItemRef = historyProvider?.historyItemRef.get();
 				const historyItemRemoteRef = historyProvider?.historyItemRemoteRef.get();
@@ -1125,13 +1295,9 @@ export class SCMHistoryTreeDataSource extends Disposable implements IAsyncDataSo
 					return [];
 				}
 
-				historyItemId = historyItemViewModel.kind === 'incoming-changes'
-					? historyItemRemoteRef.id
-					: historyItemRef.id;
+				historyItemId = historyItemViewModel.kind === 'incoming-changes' ? historyItemRemoteRef.id : historyItemRef.id;
 
-				historyItemParentId = await historyProvider.resolveHistoryItemRefsCommonAncestor([
-					historyItemRef.name,
-					historyItemRemoteRef.name]);
+				historyItemParentId = await historyProvider.resolveHistoryItemRefsCommonAncestor([historyItemRef.name, historyItemRemoteRef.name]);
 			} else {
 				// History item
 				historyItemId = historyItem.id;
@@ -1146,16 +1312,14 @@ export class SCMHistoryTreeDataSource extends Disposable implements IAsyncDataSo
 							return [];
 						}
 
-						historyItemParentId = await historyProvider.resolveHistoryItemRefsCommonAncestor([
-							historyItemRef.name,
-							historyItemRemoteRef.name]);
+						historyItemParentId = await historyProvider.resolveHistoryItemRefsCommonAncestor([historyItemRef.name, historyItemRemoteRef.name]);
 					} else {
 						historyItemParentId = historyItem.parentIds[0];
 					}
 				}
 			}
 
-			const historyItemChanges = await historyProvider?.provideHistoryItemChanges(historyItemId, historyItemParentId) ?? [];
+			const historyItemChanges = (await historyProvider?.provideHistoryItemChanges(historyItemId, historyItemParentId)) ?? [];
 			const changeElements = this._getChangeElements(inputOrElement, historyItemChanges);
 
 			if (this.viewMode() === ViewMode.List) {
@@ -1164,7 +1328,10 @@ export class SCMHistoryTreeDataSource extends Disposable implements IAsyncDataSo
 			} else if (this.viewMode() === ViewMode.Tree) {
 				// Tree
 				const rootUri = inputOrElement.repository.provider.rootUri ?? URI.file('/');
-				const historyItemChangesTree = new ResourceTree<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>(inputOrElement, rootUri);
+				const historyItemChangesTree = new ResourceTree<SCMHistoryItemChangeViewModelTreeElement, SCMHistoryItemViewModelTreeElement>(
+					inputOrElement,
+					rootUri
+				);
 				for (const changeElement of changeElements) {
 					historyItemChangesTree.add(changeElement.historyItemChange.uri, changeElement);
 				}
@@ -1179,7 +1346,7 @@ export class SCMHistoryTreeDataSource extends Disposable implements IAsyncDataSo
 			}
 		} else if (isSCMHistoryItemChangeViewModelTreeElement(inputOrElement)) {
 			// Structural changes
-			children.push(...await this.structuralDiff.getChildren(inputOrElement));
+			children.push(...(await this.structuralDiff.getChildren(inputOrElement)));
 		} else if (isHistoryItemStructuralChange(inputOrElement)) {
 			// Structural changes
 			if (this.structuralDiff.enabled && inputOrElement.type === 'structuralDiff') {
@@ -1197,9 +1364,11 @@ export class SCMHistoryTreeDataSource extends Disposable implements IAsyncDataSo
 			return this.structuralDiff.enabled && inputOrElement.type === 'structuralDiff' && inputOrElement.children.length > 0;
 		}
 
-		return inputOrElement instanceof SCMHistoryViewModel ||
+		return (
+			inputOrElement instanceof SCMHistoryViewModel ||
 			isSCMHistoryItemViewModelTreeElement(inputOrElement) ||
-			(isSCMHistoryItemChangeNode(inputOrElement) && inputOrElement.childrenCount > 0);
+			(isSCMHistoryItemChangeNode(inputOrElement) && inputOrElement.childrenCount > 0)
+		);
 	}
 
 	/**
@@ -1220,7 +1389,10 @@ export class SCMHistoryTreeDataSource extends Disposable implements IAsyncDataSo
 	}
 
 	/** The elements of the files of a history item, which keep the elements of its previous files that compare the same documents. */
-	private _getChangeElements(historyItemElement: SCMHistoryItemViewModelTreeElement, historyItemChanges: readonly ISCMHistoryItemChange[]): SCMHistoryItemChangeViewModelTreeElement[] {
+	private _getChangeElements(
+		historyItemElement: SCMHistoryItemViewModelTreeElement,
+		historyItemChanges: readonly ISCMHistoryItemChange[]
+	): SCMHistoryItemChangeViewModelTreeElement[] {
 		const { repository, historyItemViewModel } = historyItemElement;
 		const historyItem = historyItemViewModel.historyItem;
 		const historyItemId = getHistoryItemId(repository, historyItem);
@@ -1231,7 +1403,11 @@ export class SCMHistoryTreeDataSource extends Disposable implements IAsyncDataSo
 		for (const historyItemChange of historyItemChanges) {
 			const id = getHistoryItemChangeId(repository, historyItem, historyItemChange);
 			let element = previousElements?.get(id);
-			if (element && isEqual(element.historyItemChange.originalUri, historyItemChange.originalUri) && isEqual(element.historyItemChange.modifiedUri, historyItemChange.modifiedUri)) {
+			if (
+				element &&
+				isEqual(element.historyItemChange.originalUri, historyItemChange.originalUri) &&
+				isEqual(element.historyItemChange.modifiedUri, historyItemChange.modifiedUri)
+			) {
 				element.repository = repository;
 				element.historyItemViewModel = historyItemViewModel;
 				element.historyItemChange = historyItemChange;
@@ -1282,15 +1458,27 @@ class SCMHistoryTreeDragAndDrop implements ITreeDragAndDrop<TreeElement> {
 		return String(elements.length);
 	}
 
-	onDragOver(data: IDragAndDropData, targetElement: TreeElement | undefined, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): boolean {
+	onDragOver(
+		data: IDragAndDropData,
+		targetElement: TreeElement | undefined,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): boolean {
 		return false;
 	}
 
-	drop(data: IDragAndDropData, targetElement: TreeElement | undefined, targetIndex: number | undefined, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): void { }
+	drop(
+		data: IDragAndDropData,
+		targetElement: TreeElement | undefined,
+		targetIndex: number | undefined,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): void {}
 
 	private _getDragAndDropData(data: ElementsDragAndDropData<TreeElement, TreeElement[]>): SCMHistoryItemTransferData[] {
 		const historyItems: SCMHistoryItemTransferData[] = [];
-		for (const element of [...data.context ?? [], ...data.elements]) {
+		for (const element of [...(data.context ?? []), ...data.elements]) {
 			if (!isSCMHistoryItemViewModelTreeElement(element)) {
 				continue;
 			}
@@ -1331,7 +1519,7 @@ class SCMHistoryTreeDragAndDrop implements ITreeDragAndDrop<TreeElement> {
 		return undefined;
 	}
 
-	dispose(): void { }
+	dispose(): void {}
 }
 
 type HistoryItemRefsFilter = 'all' | 'auto' | string[];
@@ -1382,11 +1570,10 @@ class SCMHistoryViewModel extends Disposable {
 		this._scmHistoryViewModeCtx = ContextKeys.SCMHistoryViewMode.bindTo(this._contextKeyService);
 		this._scmHistoryViewModeCtx.set(this.viewMode.get());
 
-		const firstRepository = this._scmService.repositoryCount > 0
-			? constObservable(Iterable.first(this._scmService.repositories))
-			: observableFromEvent(this,
-				Event.once(this._scmService.onDidAddRepository),
-				repository => repository);
+		const firstRepository =
+			this._scmService.repositoryCount > 0
+				? constObservable(Iterable.first(this._scmService.repositories))
+				: observableFromEvent(this, Event.once(this._scmService.onDidAddRepository), repository => repository);
 
 		const graphRepository = derived(reader => {
 			const selectedRepository = this._selectedRepository.read(reader);
@@ -1399,23 +1586,23 @@ class SCMHistoryViewModel extends Disposable {
 
 		this.repository = latestChangedValue(this, [firstRepository, graphRepository]);
 
-		const closedRepository = observableFromEvent(this,
-			this._scmService.onDidRemoveRepository,
-			repository => repository);
+		const closedRepository = observableFromEvent(this, this._scmService.onDidRemoveRepository, repository => repository);
 
 		// Closed repository cleanup
-		this._register(autorun(reader => {
-			const repository = closedRepository.read(reader);
-			if (!repository) {
-				return;
-			}
+		this._register(
+			autorun(reader => {
+				const repository = closedRepository.read(reader);
+				if (!repository) {
+					return;
+				}
 
-			if (this.repository.read(undefined) === repository) {
-				this._selectedRepository.set(Iterable.first(this._scmService.repositories) ?? 'auto', undefined);
-			}
+				if (this.repository.read(undefined) === repository) {
+					this._selectedRepository.set(Iterable.first(this._scmService.repositories) ?? 'auto', undefined);
+				}
 
-			this._repositoryState.delete(repository);
-		}));
+				this._repositoryState.delete(repository);
+			})
+		);
 	}
 
 	clearRepositoryState(): void {
@@ -1456,8 +1643,7 @@ class SCMHistoryViewModel extends Disposable {
 		const historyProvider = repository?.provider.historyProvider.get();
 		const historyItemRef = historyProvider?.historyItemRef.get();
 
-		return state.viewModels
-			.find(viewModel => viewModel.historyItemViewModel.historyItem.id === historyItemRef?.revision);
+		return state.viewModels.find(viewModel => viewModel.historyItemViewModel.historyItem.id === historyItemRef?.revision);
 	}
 
 	loadMore(cursor?: string): void {
@@ -1489,42 +1675,43 @@ class SCMHistoryViewModel extends Disposable {
 		let state = this._repositoryState.get(repository);
 
 		if (!state || state.loadMore !== false) {
-			const historyItems = state?.viewModels
-				.filter(vm =>
-					vm.historyItemViewModel.kind !== 'incoming-changes' &&
-					vm.historyItemViewModel.kind !== 'outgoing-changes')
-				.map(vm => vm.historyItemViewModel.historyItem) ?? [];
+			const historyItems =
+				state?.viewModels
+					.filter(vm => vm.historyItemViewModel.kind !== 'incoming-changes' && vm.historyItemViewModel.kind !== 'outgoing-changes')
+					.map(vm => vm.historyItemViewModel.historyItem) ?? [];
 
-			const historyItemRefs = state?.historyItemsFilter ??
-				await this._resolveHistoryItemFilter(repository, historyProvider);
+			const historyItemRefs = state?.historyItemsFilter ?? (await this._resolveHistoryItemFilter(repository, historyProvider));
 
 			const limit = clamp(this._configurationService.getValue<number>('scm.graph.pageSize'), 1, 1000);
 			const historyItemRefIds = historyItemRefs.map(ref => ref.revision ?? ref.id);
 
 			do {
 				// Fetch the next page of history items
-				historyItems.push(...(await historyProvider.provideHistoryItems({
-					historyItemRefs: historyItemRefIds, limit, skip: historyItems.length
-				}) ?? []));
+				historyItems.push(
+					...((await historyProvider.provideHistoryItems({
+						historyItemRefs: historyItemRefIds,
+						limit,
+						skip: historyItems.length
+					})) ?? [])
+				);
 			} while (typeof state?.loadMore === 'string' && !historyItems.find(item => item.id === state?.loadMore));
 
 			// Compute the merge base
-			const mergeBase = historyItemRef && historyItemRemoteRef && state?.mergeBase === undefined
-				? await historyProvider.resolveHistoryItemRefsCommonAncestor([
-					historyItemRef.name,
-					historyItemRemoteRef.name])
-				: state?.mergeBase;
+			const mergeBase =
+				historyItemRef && historyItemRemoteRef && state?.mergeBase === undefined
+					? await historyProvider.resolveHistoryItemRefsCommonAncestor([historyItemRef.name, historyItemRemoteRef.name])
+					: state?.mergeBase;
 
 			// Create the color map
 			const colorMap = this._getGraphColorMap(historyItemRefs);
 
 			// Only show incoming changes node if the remote history item reference is part of the graph
-			const addIncomingChangesNode = this._scmViewService.graphShowIncomingChangesConfig.get()
-				&& historyItemRefs.some(ref => ref.id === historyItemRemoteRef?.id);
+			const addIncomingChangesNode =
+				this._scmViewService.graphShowIncomingChangesConfig.get() && historyItemRefs.some(ref => ref.id === historyItemRemoteRef?.id);
 
 			// Only show outgoing changes node if the history item reference is part of the graph
-			const addOutgoingChangesNode = this._scmViewService.graphShowOutgoingChangesConfig.get()
-				&& historyItemRefs.some(ref => ref.id === historyItemRef?.id);
+			const addOutgoingChangesNode =
+				this._scmViewService.graphShowOutgoingChangesConfig.get() && historyItemRefs.some(ref => ref.id === historyItemRef?.id);
 
 			const viewModels = toISCMHistoryItemViewModelArray(
 				historyItems,
@@ -1534,12 +1721,15 @@ class SCMHistoryViewModel extends Disposable {
 				historyProvider.historyItemBaseRef.get(),
 				addIncomingChangesNode,
 				addOutgoingChangesNode,
-				mergeBase)
-				.map(historyItemViewModel => ({
-					repository,
-					historyItemViewModel,
-					type: 'historyItemViewModel'
-				}) satisfies SCMHistoryItemViewModelTreeElement);
+				mergeBase
+			).map(
+				historyItemViewModel =>
+					({
+						repository,
+						historyItemViewModel,
+						type: 'historyItemViewModel'
+					}) satisfies SCMHistoryItemViewModelTreeElement
+			);
 
 			state = { historyItemsFilter: historyItemRefs, viewModels, mergeBase, loadMore: false };
 			this._repositoryState.set(repository, state);
@@ -1630,32 +1820,36 @@ class SCMHistoryViewModel extends Disposable {
 
 		switch (historyItemsFilter) {
 			case 'all':
-				historyItemRefs.push(...(await historyProvider.provideHistoryItemRefs() ?? []));
+				historyItemRefs.push(...((await historyProvider.provideHistoryItemRefs()) ?? []));
 				break;
 			case 'auto':
-				historyItemRefs.push(...[
-					historyProvider.historyItemRef.get(),
-					historyProvider.historyItemRemoteRef.get(),
-					historyProvider.historyItemBaseRef.get(),
-				].filter(ref => !!ref));
+				historyItemRefs.push(
+					...[historyProvider.historyItemRef.get(), historyProvider.historyItemRemoteRef.get(), historyProvider.historyItemBaseRef.get()].filter(
+						ref => !!ref
+					)
+				);
 				break;
 			default: {
 				// Get the latest revisions for the history items references in the filer
-				const refs = (await historyProvider.provideHistoryItemRefs(historyItemsFilter) ?? [])
-					.filter(ref => historyItemsFilter.some(filter => filter === ref.id));
+				const refs = ((await historyProvider.provideHistoryItemRefs(historyItemsFilter)) ?? []).filter(ref =>
+					historyItemsFilter.some(filter => filter === ref.id)
+				);
 
 				if (refs.length === 0) {
 					// Reset the filter
-					historyItemRefs.push(...[
-						historyProvider.historyItemRef.get(),
-						historyProvider.historyItemRemoteRef.get(),
-						historyProvider.historyItemBaseRef.get(),
-					].filter(ref => !!ref));
+					historyItemRefs.push(
+						...[historyProvider.historyItemRef.get(), historyProvider.historyItemRemoteRef.get(), historyProvider.historyItemBaseRef.get()].filter(
+							ref => !!ref
+						)
+					);
 					this._repositoryFilterState.delete(getProviderKey(repository.provider));
 				} else {
 					// Update filter
 					historyItemRefs.push(...refs);
-					this._repositoryFilterState.set(getProviderKey(repository.provider), refs.map(ref => ref.id));
+					this._repositoryFilterState.set(
+						getProviderKey(repository.provider),
+						refs.map(ref => ref.id)
+					);
 				}
 
 				this._saveHistoryItemsFilterState();
@@ -1673,7 +1867,7 @@ class SCMHistoryViewModel extends Disposable {
 			if (filterData) {
 				return new Map<string, HistoryItemRefsFilter>(JSON.parse(filterData));
 			}
-		} catch { }
+		} catch {}
 
 		return new Map<string, HistoryItemRefsFilter>();
 	}
@@ -1693,32 +1887,30 @@ type RepositoryQuickPickItem = IQuickPickItem & { repository: 'auto' | ISCMRepos
 
 class RepositoryPicker {
 	private readonly _autoQuickPickItem: RepositoryQuickPickItem = {
-		label: localize('auto', "Auto"),
-		description: localize('activeRepository', "Show the source control graph for the active repository"),
+		label: localize('auto', 'Auto'),
+		description: localize('activeRepository', 'Show the source control graph for the active repository'),
 		repository: 'auto'
 	};
 
 	constructor(
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
 		@ISCMViewService private readonly _scmViewService: ISCMViewService
-	) { }
+	) {}
 
 	async pickRepository(): Promise<RepositoryQuickPickItem | undefined> {
-		const picks: (RepositoryQuickPickItem | IQuickPickSeparator)[] = [
-			this._autoQuickPickItem,
-			{ type: 'separator' }];
+		const picks: (RepositoryQuickPickItem | IQuickPickSeparator)[] = [this._autoQuickPickItem, { type: 'separator' }];
 
-		picks.push(...this._scmViewService.repositories.map(r => ({
-			label: r.provider.name,
-			description: r.provider.rootUri?.fsPath,
-			iconClass: ThemeIcon.isThemeIcon(r.provider.iconPath)
-				? ThemeIcon.asClassName(r.provider.iconPath)
-				: ThemeIcon.asClassName(Codicon.repo),
-			repository: r
-		})));
+		picks.push(
+			...this._scmViewService.repositories.map(r => ({
+				label: r.provider.name,
+				description: r.provider.rootUri?.fsPath,
+				iconClass: ThemeIcon.isThemeIcon(r.provider.iconPath) ? ThemeIcon.asClassName(r.provider.iconPath) : ThemeIcon.asClassName(Codicon.repo),
+				repository: r
+			}))
+		);
 
 		return this._quickInputService.pick(picks, {
-			placeHolder: localize('scmGraphRepository', "Select the repository to view, type to filter all repositories")
+			placeHolder: localize('scmGraphRepository', 'Select the repository to view, type to filter all repositories')
 		});
 	}
 }
@@ -1728,22 +1920,22 @@ type HistoryItemRefQuickPickItem = IQuickPickItem & { historyItemRef: 'all' | 'a
 class HistoryItemRefPicker extends Disposable {
 	private readonly _allQuickPickItem: HistoryItemRefQuickPickItem = {
 		id: 'all',
-		label: localize('all', "All"),
-		description: localize('allHistoryItemRefs', "All history item references"),
+		label: localize('all', 'All'),
+		description: localize('allHistoryItemRefs', 'All history item references'),
 		historyItemRef: 'all'
 	};
 
 	private readonly _autoQuickPickItem: HistoryItemRefQuickPickItem = {
 		id: 'auto',
-		label: localize('auto', "Auto"),
-		description: localize('currentHistoryItemRef', "Current history item reference(s)"),
+		label: localize('auto', 'Auto'),
+		description: localize('currentHistoryItemRef', 'Current history item reference(s)'),
 		historyItemRef: 'auto'
 	};
 
 	constructor(
 		private readonly _historyProvider: ISCMHistoryProvider,
 		private readonly _historyItemsFilter: 'all' | 'auto' | ISCMHistoryItemRef[],
-		@IQuickInputService private readonly _quickInputService: IQuickInputService,
+		@IQuickInputService private readonly _quickInputService: IQuickInputService
 	) {
 		super();
 	}
@@ -1752,7 +1944,7 @@ class HistoryItemRefPicker extends Disposable {
 		const quickPick = this._quickInputService.createQuickPick<HistoryItemRefQuickPickItem>({ useSeparators: true });
 		this._store.add(quickPick);
 
-		quickPick.placeholder = localize('scmGraphHistoryItemRef', "Select one/more history item references to view, type to filter");
+		quickPick.placeholder = localize('scmGraphHistoryItemRef', 'Select one/more history item references to view, type to filter');
 		quickPick.canSelectMany = true;
 		quickPick.hideCheckAll = true;
 		quickPick.busy = true;
@@ -1791,48 +1983,51 @@ class HistoryItemRefPicker extends Disposable {
 		quickPick.busy = false;
 
 		return new Promise<HistoryItemRefsFilter | undefined>(resolve => {
-			this._store.add(quickPick.onDidChangeSelection(items => {
-				const { added } = delta(selectedItems, items, (a, b) => compare(a.id ?? '', b.id ?? ''));
-				if (added.length > 0) {
-					if (added[0].historyItemRef === 'all' || added[0].historyItemRef === 'auto') {
-						quickPick.selectedItems = [added[0]];
-					} else {
-						// Remove 'all' and 'auto' items if present
-						quickPick.selectedItems = [...quickPick.selectedItems
-							.filter(i => i.historyItemRef !== 'all' && i.historyItemRef !== 'auto')];
+			this._store.add(
+				quickPick.onDidChangeSelection(items => {
+					const { added } = delta(selectedItems, items, (a, b) => compare(a.id ?? '', b.id ?? ''));
+					if (added.length > 0) {
+						if (added[0].historyItemRef === 'all' || added[0].historyItemRef === 'auto') {
+							quickPick.selectedItems = [added[0]];
+						} else {
+							// Remove 'all' and 'auto' items if present
+							quickPick.selectedItems = [...quickPick.selectedItems.filter(i => i.historyItemRef !== 'all' && i.historyItemRef !== 'auto')];
+						}
 					}
-				}
 
-				selectedItems = [...quickPick.selectedItems];
-			}));
+					selectedItems = [...quickPick.selectedItems];
+				})
+			);
 
-			this._store.add(quickPick.onDidAccept(() => {
-				if (selectedItems.length === 0) {
+			this._store.add(
+				quickPick.onDidAccept(() => {
+					if (selectedItems.length === 0) {
+						resolve(undefined);
+					} else if (selectedItems.length === 1 && selectedItems[0].historyItemRef === 'all') {
+						resolve('all');
+					} else if (selectedItems.length === 1 && selectedItems[0].historyItemRef === 'auto') {
+						resolve('auto');
+					} else {
+						resolve(selectedItems.map(item => (item.historyItemRef as ISCMHistoryItemRef).id));
+					}
+
+					quickPick.hide();
+				})
+			);
+
+			this._store.add(
+				quickPick.onDidHide(() => {
 					resolve(undefined);
-				} else if (selectedItems.length === 1 && selectedItems[0].historyItemRef === 'all') {
-					resolve('all');
-				} else if (selectedItems.length === 1 && selectedItems[0].historyItemRef === 'auto') {
-					resolve('auto');
-				} else {
-					resolve(selectedItems.map(item => (item.historyItemRef as ISCMHistoryItemRef).id));
-				}
-
-				quickPick.hide();
-			}));
-
-			this._store.add(quickPick.onDidHide(() => {
-				resolve(undefined);
-				this.dispose();
-			}));
+					this.dispose();
+				})
+			);
 		});
 	}
 
 	private async _createQuickPickItems(): Promise<(HistoryItemRefQuickPickItem | IQuickPickSeparator)[]> {
-		const picks: (HistoryItemRefQuickPickItem | IQuickPickSeparator)[] = [
-			this._allQuickPickItem, this._autoQuickPickItem
-		];
+		const picks: (HistoryItemRefQuickPickItem | IQuickPickSeparator)[] = [this._allQuickPickItem, this._autoQuickPickItem];
 
-		const historyItemRefs = await this._historyProvider.provideHistoryItemRefs() ?? [];
+		const historyItemRefs = (await this._historyProvider.provideHistoryItemRefs()) ?? [];
 		const historyItemRefsByCategory = groupBy(historyItemRefs, (a, b) => compare(a.category ?? '', b.category ?? ''));
 
 		for (const refs of historyItemRefsByCategory) {
@@ -1842,16 +2037,17 @@ class HistoryItemRefPicker extends Disposable {
 
 			picks.push({ type: 'separator', label: refs[0].category });
 
-			picks.push(...refs.map(ref => {
-				return {
-					id: ref.id,
-					label: ref.name,
-					description: ref.description,
-					iconClass: ThemeIcon.isThemeIcon(ref.icon) ?
-						ThemeIcon.asClassName(ref.icon) : undefined,
-					historyItemRef: ref
-				};
-			}));
+			picks.push(
+				...refs.map(ref => {
+					return {
+						id: ref.id,
+						label: ref.name,
+						description: ref.description,
+						iconClass: ThemeIcon.isThemeIcon(ref.icon) ? ThemeIcon.asClassName(ref.icon) : undefined,
+						historyItemRef: ref
+					};
+				})
+			);
 		}
 
 		return picks;
@@ -1859,7 +2055,6 @@ class HistoryItemRefPicker extends Disposable {
 }
 
 export class SCMHistoryViewPane extends ViewPane {
-
 	private _treeContainer!: HTMLElement;
 	private _tree!: WorkbenchCompressibleAsyncDataTree<SCMHistoryViewModel, TreeElement, FuzzyScore>;
 	private _treeViewModel!: SCMHistoryViewModel;
@@ -1903,11 +2098,22 @@ export class SCMHistoryViewPane extends ViewPane {
 		@IThemeService themeService: IThemeService,
 		@IHoverService hoverService: IHoverService
 	) {
-		super({
-			...options,
-			titleMenuId: MenuId.SCMHistoryTitle,
-			showActions: ViewPaneShowActions.WhenExpanded
-		}, keybindingService, contextMenuService, configurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			{
+				...options,
+				titleMenuId: MenuId.SCMHistoryTitle,
+				showActions: ViewPaneShowActions.WhenExpanded
+			},
+			keybindingService,
+			contextMenuService,
+			configurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 
 		this._scmProviderCtx = ContextKeys.SCMProvider.bindTo(this.scopedContextKeyService);
 		this._scmCurrentHistoryItemRefHasRemote = ContextKeys.SCMCurrentHistoryItemRefHasRemote.bindTo(this.scopedContextKeyService);
@@ -1920,37 +2126,44 @@ export class SCMHistoryViewPane extends ViewPane {
 		this._register(this._refreshThrottler);
 		this._register(this._updateChildrenThrottler);
 
-		this._structuralDiff = this._register(this.instantiationService.createInstance(StructuralDiffModel<SCMHistoryItemChangeViewModelTreeElement>, historyItemChangeStructuralDiffAdapter));
+		this._structuralDiff = this._register(
+			this.instantiationService.createInstance(StructuralDiffModel<SCMHistoryItemChangeViewModelTreeElement>, historyItemChangeStructuralDiffAdapter)
+		);
 		this._register(autorun(reader => this._updateStructuralDiffEnablement(this._scmViewService.showStructuralDiff.read(reader))));
 	}
 
 	protected override renderHeaderTitle(container: HTMLElement): void {
 		super.renderHeaderTitle(container, this.title);
 
-		const element = h('div.scm-graph-view-badge-container', [
-			h('div.scm-graph-view-badge.monaco-count-badge.long@badge')
-		]);
+		const element = h('div.scm-graph-view-badge-container', [h('div.scm-graph-view-badge.monaco-count-badge.long@badge')]);
 
 		element.badge.textContent = 'Outdated';
 		container.appendChild(element.root);
 
-		this._register(autorun(reader => {
-			const outdated = this._repositoryOutdated.read(reader);
-			element.root.style.display = outdated ? '' : 'none';
+		this._register(
+			autorun(reader => {
+				const outdated = this._repositoryOutdated.read(reader);
+				element.root.style.display = outdated ? '' : 'none';
 
-			if (outdated) {
-				reader.store.add(this.hoverService.setupDelayedHover(element.root, {
-					appearance: {
-						compact: true,
-						showPointer: true
-					},
-					content: new MarkdownString(localize('scmGraphViewOutdated', "Please refresh the graph using the refresh action ({0}).", '$(refresh)'), { supportThemeIcons: true }),
-					position: {
-						hoverPosition: HoverPosition.BELOW
-					}
-				}));
-			}
-		}));
+				if (outdated) {
+					reader.store.add(
+						this.hoverService.setupDelayedHover(element.root, {
+							appearance: {
+								compact: true,
+								showPointer: true
+							},
+							content: new MarkdownString(
+								localize('scmGraphViewOutdated', 'Please refresh the graph using the refresh action ({0}).', '$(refresh)'),
+								{ supportThemeIcons: true }
+							),
+							position: {
+								hoverPosition: HoverPosition.BELOW
+							}
+						})
+					);
+				}
+			})
+		);
 	}
 
 	protected override renderBody(container: HTMLElement): void {
@@ -1961,156 +2174,180 @@ export class SCMHistoryViewPane extends ViewPane {
 
 		this._createTree(this._treeContainer);
 
-		this.onDidChangeBodyVisibility(async visible => {
-			this._structuralDiff.setVisible(visible);
+		this.onDidChangeBodyVisibility(
+			async visible => {
+				this._structuralDiff.setVisible(visible);
 
-			if (!visible) {
-				this._visibilityDisposables.clear();
-				return;
-			}
-
-			// The view can be hidden or disposed while it waits below, which disposes the store of this visibility
-			const store = new DisposableStore();
-			this._visibilityDisposables.value = store;
-			const cts = new CancellationTokenSource();
-			store.add(toDisposable(() => cts.dispose(true)));
-
-			// Create view model
-			this._treeViewModel = this.instantiationService.createInstance(SCMHistoryViewModel);
-			store.add(this._treeViewModel);
-
-			// Wait for first repository to be initialized
-			const firstRepositoryInitialized = derived(this, reader => {
-				const repository = this._treeViewModel.repository.read(reader);
-				const historyProvider = repository?.provider.historyProvider.read(reader);
-				const historyItemRef = historyProvider?.historyItemRef.read(reader);
-
-				return historyItemRef !== undefined ? true : undefined;
-			});
-			try {
-				await waitForState(firstRepositoryInitialized, initialized => initialized === true, undefined, cts.token);
-			} catch {
-				return;
-			}
-
-			if (store.isDisposed) {
-				return;
-			}
-
-			// Initial rendering
-			await this._progressService.withProgress({ location: this.id }, async () => {
-				await this._treeOperationSequencer.queue(async () => {
-					await this._tree.setInput(this._treeViewModel);
-					this._tree.scrollTop = 0;
-					this._treeDataSource.releaseHiddenChanges(this._tree);
-				});
-			});
-
-			if (store.isDisposed) {
-				return;
-			}
-
-			store.add(autorun(reader => {
-				this._treeViewModel.isViewModelEmpty.read(reader);
-				this._onDidChangeViewWelcomeState.fire();
-			}));
-
-			// Settings change
-			store.add(runOnChange(this._scmViewService.graphShowIncomingChangesConfig, async () => {
-				await this.refresh();
-			}));
-			store.add(runOnChange(this._scmViewService.graphShowOutgoingChangesConfig, async () => {
-				await this.refresh();
-			}));
-
-			// Repository change
-			let isFirstRun = true;
-			store.add(autorun(reader => {
-				const repository = this._treeViewModel.repository.read(reader);
-				const historyProvider = repository?.provider.historyProvider.read(reader);
-				if (!repository || !historyProvider) {
+				if (!visible) {
+					this._visibilityDisposables.clear();
 					return;
 				}
 
-				// HistoryItemId changed (checkout)
-				const historyItemRefId = derived(reader => {
-					return historyProvider.historyItemRef.read(reader)?.id;
+				// The view can be hidden or disposed while it waits below, which disposes the store of this visibility
+				const store = new DisposableStore();
+				this._visibilityDisposables.value = store;
+				const cts = new CancellationTokenSource();
+				store.add(toDisposable(() => cts.dispose(true)));
+
+				// Create view model
+				this._treeViewModel = this.instantiationService.createInstance(SCMHistoryViewModel);
+				store.add(this._treeViewModel);
+
+				// Wait for first repository to be initialized
+				const firstRepositoryInitialized = derived(this, reader => {
+					const repository = this._treeViewModel.repository.read(reader);
+					const historyProvider = repository?.provider.historyProvider.read(reader);
+					const historyItemRef = historyProvider?.historyItemRef.read(reader);
+
+					return historyItemRef !== undefined ? true : undefined;
 				});
-				reader.store.add(runOnChange(historyItemRefId, async historyItemRefIdValue => {
-					await this.refresh();
+				try {
+					await waitForState(firstRepositoryInitialized, initialized => initialized === true, undefined, cts.token);
+				} catch {
+					return;
+				}
 
-					// Update context key (needs to be done after the refresh call)
-					this._scmCurrentHistoryItemRefInFilter.set(this._isCurrentHistoryItemInFilter(historyItemRefIdValue));
-				}));
+				if (store.isDisposed) {
+					return;
+				}
 
-				// HistoryItemRefs changed
-				reader.store.add(runOnChange(historyProvider.historyItemRefChanges, changes => {
-					if (changes.silent) {
-						// The history item reference changes occurred in the background (ex: Auto Fetch)
-						// If tree is scrolled to the top, we can safely refresh the tree, otherwise we
-						// will show a visual cue that the view is outdated.
-						if (this._tree.scrollTop === 0) {
-							this.refresh();
+				// Initial rendering
+				await this._progressService.withProgress({ location: this.id }, async () => {
+					await this._treeOperationSequencer.queue(async () => {
+						await this._tree.setInput(this._treeViewModel);
+						this._tree.scrollTop = 0;
+						this._treeDataSource.releaseHiddenChanges(this._tree);
+					});
+				});
+
+				if (store.isDisposed) {
+					return;
+				}
+
+				store.add(
+					autorun(reader => {
+						this._treeViewModel.isViewModelEmpty.read(reader);
+						this._onDidChangeViewWelcomeState.fire();
+					})
+				);
+
+				// Settings change
+				store.add(
+					runOnChange(this._scmViewService.graphShowIncomingChangesConfig, async () => {
+						await this.refresh();
+					})
+				);
+				store.add(
+					runOnChange(this._scmViewService.graphShowOutgoingChangesConfig, async () => {
+						await this.refresh();
+					})
+				);
+
+				// Repository change
+				let isFirstRun = true;
+				store.add(
+					autorun(reader => {
+						const repository = this._treeViewModel.repository.read(reader);
+						const historyProvider = repository?.provider.historyProvider.read(reader);
+						if (!repository || !historyProvider) {
 							return;
 						}
 
-						// Show the "Outdated" badge on the view
-						this._repositoryOutdated.set(true, undefined);
-						return;
-					}
+						// HistoryItemId changed (checkout)
+						const historyItemRefId = derived(reader => {
+							return historyProvider.historyItemRef.read(reader)?.id;
+						});
+						reader.store.add(
+							runOnChange(historyItemRefId, async historyItemRefIdValue => {
+								await this.refresh();
 
-					this.refresh();
-				}));
+								// Update context key (needs to be done after the refresh call)
+								this._scmCurrentHistoryItemRefInFilter.set(this._isCurrentHistoryItemInFilter(historyItemRefIdValue));
+							})
+						);
 
-				// HistoryItemRefs filter changed
-				reader.store.add(runOnChange(this._treeViewModel.onDidChangeHistoryItemsFilter, async () => {
-					await this.refresh();
+						// HistoryItemRefs changed
+						reader.store.add(
+							runOnChange(historyProvider.historyItemRefChanges, changes => {
+								if (changes.silent) {
+									// The history item reference changes occurred in the background (ex: Auto Fetch)
+									// If tree is scrolled to the top, we can safely refresh the tree, otherwise we
+									// will show a visual cue that the view is outdated.
+									if (this._tree.scrollTop === 0) {
+										this.refresh();
+										return;
+									}
 
-					// Update context key (needs to be done after the refresh call)
-					this._scmCurrentHistoryItemRefInFilter.set(this._isCurrentHistoryItemInFilter(historyItemRefId.read(undefined)));
-				}));
+									// Show the "Outdated" badge on the view
+									this._repositoryOutdated.set(true, undefined);
+									return;
+								}
 
-				// HistoryItemRemoteRef changed
-				reader.store.add(autorun(reader => {
-					this._scmCurrentHistoryItemRefHasRemote.set(!!historyProvider.historyItemRemoteRef.read(reader));
-				}));
+								this.refresh();
+							})
+						);
 
-				// HistoryItemBaseRef changed
-				reader.store.add(autorun(reader => {
-					this._scmCurrentHistoryItemRefHasBase.set(!!historyProvider.historyItemBaseRef.read(reader));
-				}));
+						// HistoryItemRefs filter changed
+						reader.store.add(
+							runOnChange(this._treeViewModel.onDidChangeHistoryItemsFilter, async () => {
+								await this.refresh();
 
-				// ViewMode changed
-				reader.store.add(runOnChange(this._treeViewModel.viewMode, async () => {
-					await this._updateChildren();
-				}));
+								// Update context key (needs to be done after the refresh call)
+								this._scmCurrentHistoryItemRefInFilter.set(this._isCurrentHistoryItemInFilter(historyItemRefId.read(undefined)));
+							})
+						);
 
-				// Update context
-				this._scmProviderCtx.set(repository.provider.providerId);
-				this._scmCurrentHistoryItemRefInFilter.set(this._isCurrentHistoryItemInFilter(historyItemRefId.read(undefined)));
+						// HistoryItemRemoteRef changed
+						reader.store.add(
+							autorun(reader => {
+								this._scmCurrentHistoryItemRefHasRemote.set(!!historyProvider.historyItemRemoteRef.read(reader));
+							})
+						);
 
-				// We skip refreshing the graph on the first execution of the autorun
-				// since the graph for the first repository is rendered when the tree
-				// input is set.
-				if (!isFirstRun) {
-					this.refresh();
-				}
-				isFirstRun = false;
-			}));
+						// HistoryItemBaseRef changed
+						reader.store.add(
+							autorun(reader => {
+								this._scmCurrentHistoryItemRefHasBase.set(!!historyProvider.historyItemBaseRef.read(reader));
+							})
+						);
 
-			// FileIconTheme, viewMode & structural diff change
-			const fileIconThemeObs = observableFromEvent(
-				this.themeService.onDidFileIconThemeChange,
-				() => this.themeService.getFileIconTheme());
+						// ViewMode changed
+						reader.store.add(
+							runOnChange(this._treeViewModel.viewMode, async () => {
+								await this._updateChildren();
+							})
+						);
 
-			store.add(autorun(reader => {
-				const fileIconTheme = fileIconThemeObs.read(reader);
-				const viewMode = this._treeViewModel.viewMode.read(reader);
-				const canExpandFiles = this._scmViewService.showStructuralDiff.read(reader) && this._structuralDiff.hasProvider.read(reader);
+						// Update context
+						this._scmProviderCtx.set(repository.provider.providerId);
+						this._scmCurrentHistoryItemRefInFilter.set(this._isCurrentHistoryItemInFilter(historyItemRefId.read(undefined)));
 
-				this._updateIndentStyles(fileIconTheme, viewMode, canExpandFiles);
-			}));
-		}, this, this._store);
+						// We skip refreshing the graph on the first execution of the autorun
+						// since the graph for the first repository is rendered when the tree
+						// input is set.
+						if (!isFirstRun) {
+							this.refresh();
+						}
+						isFirstRun = false;
+					})
+				);
+
+				// FileIconTheme, viewMode & structural diff change
+				const fileIconThemeObs = observableFromEvent(this.themeService.onDidFileIconThemeChange, () => this.themeService.getFileIconTheme());
+
+				store.add(
+					autorun(reader => {
+						const fileIconTheme = fileIconThemeObs.read(reader);
+						const viewMode = this._treeViewModel.viewMode.read(reader);
+						const canExpandFiles = this._scmViewService.showStructuralDiff.read(reader) && this._structuralDiff.hasProvider.read(reader);
+
+						this._updateIndentStyles(fileIconTheme, viewMode, canExpandFiles);
+					})
+				);
+			},
+			this,
+			this._store
+		);
 	}
 
 	protected override layoutBody(height: number, width: number): void {
@@ -2249,7 +2486,11 @@ export class SCMHistoryViewPane extends ViewPane {
 		const resourceLabels = this.instantiationService.createInstance(ResourceLabels, { onDidChangeVisibility: this.onDidChangeBodyVisibility });
 		this._register(resourceLabels);
 
-		this._treeDataSource = this.instantiationService.createInstance(SCMHistoryTreeDataSource, () => this._treeViewModel.viewMode.get(), this._structuralDiff);
+		this._treeDataSource = this.instantiationService.createInstance(
+			SCMHistoryTreeDataSource,
+			() => this._treeViewModel.viewMode.get(),
+			this._structuralDiff
+		);
 		this._register(this._treeDataSource);
 
 		const compressionEnabled = observableConfigValue('scm.compactFolders', true, this.configurationService);
@@ -2264,7 +2505,7 @@ export class SCMHistoryViewPane extends ViewPane {
 				this.instantiationService.createInstance(HistoryItemRenderer, this.viewDescriptorService.getViewLocationById(this.id)),
 				this.instantiationService.createInstance(HistoryItemChangeRenderer, () => this._treeViewModel.viewMode.get(), resourceLabels),
 				this.instantiationService.createInstance(HistoryItemLoadMoreRenderer, this._repositoryIsLoadingMore, () => this._loadMore()),
-				this.instantiationService.createInstance(HistoryItemStructuralChangeRenderer),
+				this.instantiationService.createInstance(HistoryItemStructuralChangeRenderer)
 			],
 			this._treeDataSource,
 			{
@@ -2279,8 +2520,10 @@ export class SCMHistoryViewPane extends ViewPane {
 				horizontalScrolling: false,
 				multipleSelectionSupport: false,
 				// Files and their structural changes open when clicked, so they only expand through their twistie
-				expandOnlyOnTwistieClick: (e: unknown) => isSCMHistoryItemChangeViewModelTreeElement(e) || isHistoryItemStructuralChange(e)
-					|| this.configurationService.getValue<string>('workbench.tree.expandMode') === 'doubleClick',
+				expandOnlyOnTwistieClick: (e: unknown) =>
+					isSCMHistoryItemChangeViewModelTreeElement(e) ||
+					isHistoryItemStructuralChange(e) ||
+					this.configurationService.getValue<string>('workbench.tree.expandMode') === 'doubleClick',
 				twistieAdditionalCssClass: (e: unknown) => this._getTwistieCssClass(e)
 			}
 		) as WorkbenchCompressibleAsyncDataTree<SCMHistoryViewModel, TreeElement, FuzzyScore>;
@@ -2288,13 +2531,17 @@ export class SCMHistoryViewPane extends ViewPane {
 
 		this._tree.onDidOpen(this._onDidOpen, this, this._store);
 		this._tree.onContextMenu(this._onContextMenu, this, this._store);
-		this._tree.onDidChangeCollapseState(e => {
-			const element = e.node.element?.element;
-			// Like in the Source Control view, a collapsed file keeps no structural changes, and loads them again when it is expanded
-			if (e.node.collapsed && element && isSCMHistoryItemChangeViewModelTreeElement(element)) {
-				this._structuralDiff.release(element);
-			}
-		}, this, this._store);
+		this._tree.onDidChangeCollapseState(
+			e => {
+				const element = e.node.element?.element;
+				// Like in the Source Control view, a collapsed file keeps no structural changes, and loads them again when it is expanded
+				if (e.node.collapsed && element && isSCMHistoryItemChangeViewModelTreeElement(element)) {
+					this._structuralDiff.release(element);
+				}
+			},
+			this,
+			this._store
+		);
 		this._structuralDiff.onDidChange(this._updateStructuralChanges, this, this._store);
 	}
 
@@ -2374,12 +2621,9 @@ export class SCMHistoryViewPane extends ViewPane {
 				const historyItemRefActions = new Map<string, ISCMHistoryItemRef[]>();
 
 				for (const ref of element.historyItemViewModel.historyItem.references) {
-					const contextKeyService = this.scopedContextKeyService.createOverlay([
-						['scmHistoryItemRef', ref.id]
-					]);
+					const contextKeyService = this.scopedContextKeyService.createOverlay([['scmHistoryItemRef', ref.id]]);
 
-					const menuActions = this._menuService.getMenuActions(
-						MenuId.SCMHistoryItemRefContext, contextKeyService);
+					const menuActions = this._menuService.getMenuActions(MenuId.SCMHistoryItemRefContext, contextKeyService);
 
 					for (const action of menuActions.flatMap(a => a[1])) {
 						if (!historyItemRefActions.has(action.id)) {
@@ -2399,31 +2643,37 @@ export class SCMHistoryViewPane extends ViewPane {
 					}
 
 					// Register the submenu for the original action
-					this._contextMenuDisposables.value.add(MenuRegistry.appendMenuItem(MenuId.SCMHistoryItemContext, {
-						title: historyItemRefMenuItem.command.title,
-						submenu: MenuId.for(actionId),
-						group: historyItemRefMenuItem?.group,
-						order: historyItemRefMenuItem?.order
-					}));
+					this._contextMenuDisposables.value.add(
+						MenuRegistry.appendMenuItem(MenuId.SCMHistoryItemContext, {
+							title: historyItemRefMenuItem.command.title,
+							submenu: MenuId.for(actionId),
+							group: historyItemRefMenuItem?.group,
+							order: historyItemRefMenuItem?.order
+						})
+					);
 
 					// Register the action for the history item ref
 					for (const historyItemRef of historyItemRefActions.get(actionId) ?? []) {
-						this._contextMenuDisposables.value.add(registerAction2(class extends Action2 {
-							constructor() {
-								super({
-									id: `${actionId}.${historyItemRef.id}`,
-									title: historyItemRef.name,
-									menu: {
-										id: MenuId.for(actionId),
-										group: historyItemRef.category
+						this._contextMenuDisposables.value.add(
+							registerAction2(
+								class extends Action2 {
+									constructor() {
+										super({
+											id: `${actionId}.${historyItemRef.id}`,
+											title: historyItemRef.name,
+											menu: {
+												id: MenuId.for(actionId),
+												group: historyItemRef.category
+											}
+										});
 									}
-								});
-							}
-							override run(accessor: ServicesAccessor, ...args: unknown[]): void {
-								const commandService = accessor.get(ICommandService);
-								commandService.executeCommand(actionId, ...args, historyItemRef.id);
-							}
-						}));
+									override run(accessor: ServicesAccessor, ...args: unknown[]): void {
+										const commandService = accessor.get(ICommandService);
+										commandService.executeCommand(actionId, ...args, historyItemRef.id);
+									}
+								}
+							)
+						);
 					}
 				}
 			}
@@ -2432,12 +2682,12 @@ export class SCMHistoryViewPane extends ViewPane {
 				['scmHistoryItemHasCurrentHistoryItemRef', historyItem.references?.find(ref => ref.id === historyItemRef?.id) !== undefined]
 			]);
 
-			const menuActions = this._menuService.getMenuActions(
-				MenuId.SCMHistoryItemContext,
-				contextKeyService, {
-				arg: element.repository.provider,
-				shouldForwardArgs: true
-			}).filter(group => group[0] !== 'inline');
+			const menuActions = this._menuService
+				.getMenuActions(MenuId.SCMHistoryItemContext, contextKeyService, {
+					arg: element.repository.provider,
+					shouldForwardArgs: true
+				})
+				.filter(group => group[0] !== 'inline');
 
 			this.contextMenuService.showContextMenu({
 				contextKeyService: this.scopedContextKeyService,
@@ -2447,12 +2697,12 @@ export class SCMHistoryViewPane extends ViewPane {
 			});
 		} else if (isSCMHistoryItemChangeViewModelTreeElement(element)) {
 			// HistoryItemChange
-			const menuActions = this._menuService.getMenuActions(
-				MenuId.SCMHistoryItemChangeContext,
-				this.scopedContextKeyService, {
-				arg: element.historyItemViewModel.historyItem,
-				shouldForwardArgs: true
-			}).filter(group => group[0] !== 'inline');
+			const menuActions = this._menuService
+				.getMenuActions(MenuId.SCMHistoryItemChangeContext, this.scopedContextKeyService, {
+					arg: element.historyItemViewModel.historyItem,
+					shouldForwardArgs: true
+				})
+				.filter(group => group[0] !== 'inline');
 
 			this.contextMenuService.showContextMenu({
 				contextKeyService: this.scopedContextKeyService,
@@ -2478,17 +2728,16 @@ export class SCMHistoryViewPane extends ViewPane {
 	}
 
 	private _updateChildren(): Promise<void> {
-		return this._updateChildrenThrottler.queue(
-			() => this._treeOperationSequencer.queue(
-				async () => {
-					await this._progressService.withProgress({ location: this.id, delay: 100 },
-						async () => {
-							await this._tree.updateChildren(undefined, undefined, undefined, {
-								// diffIdentityProvider: this._treeIdentityProvider
-							});
-						});
-					this._treeDataSource.releaseHiddenChanges(this._tree);
-				}));
+		return this._updateChildrenThrottler.queue(() =>
+			this._treeOperationSequencer.queue(async () => {
+				await this._progressService.withProgress({ location: this.id, delay: 100 }, async () => {
+					await this._tree.updateChildren(undefined, undefined, undefined, {
+						// diffIdentityProvider: this._treeIdentityProvider
+					});
+				});
+				this._treeDataSource.releaseHiddenChanges(this._tree);
+			})
+		);
 	}
 
 	private _updateStructuralDiffEnablement(enabled: boolean): void {
@@ -2497,7 +2746,7 @@ export class SCMHistoryViewPane extends ViewPane {
 		}
 		// Like in the Source Control view, the files of focused or selected structural changes take their place
 		if (!enabled && this._tree) {
-			const toHistoryItemChange = (element: TreeElement) => isHistoryItemStructuralChange(element) ? element.resource : element;
+			const toHistoryItemChange = (element: TreeElement) => (isHistoryItemStructuralChange(element) ? element.resource : element);
 			this._tree.setFocus([...new Set(this._tree.getFocus().map(toHistoryItemChange))]);
 			this._tree.setSelection([...new Set(this._tree.getSelection().map(toHistoryItemChange))]);
 		}
@@ -2515,11 +2764,13 @@ export class SCMHistoryViewPane extends ViewPane {
 			this._updateChildren().catch(onUnexpectedError);
 			return;
 		}
-		this._treeOperationSequencer.queue(async () => {
-			if (this._tree.hasNode(historyItemChange)) {
-				await this._tree.updateChildren(historyItemChange, true, true);
-			}
-		}).catch(onUnexpectedError);
+		this._treeOperationSequencer
+			.queue(async () => {
+				if (this._tree.hasNode(historyItemChange)) {
+					await this._tree.updateChildren(historyItemChange, true, true);
+				}
+			})
+			.catch(onUnexpectedError);
 	}
 
 	private _updateIndentStyles(theme: IFileIconTheme, viewMode: ViewMode, canExpandFiles: boolean): void {

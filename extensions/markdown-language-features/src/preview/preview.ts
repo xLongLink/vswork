@@ -20,7 +20,6 @@ import { getVisibleLine, LastScrollLocation, TopmostLineMonitor } from './topmos
 import type { DiffScrollSyncData, FromWebviewMessage, MarkdownPreviewLineChanges, ToWebviewMessage } from '../../types/previewMessaging';
 
 export class PreviewDocumentVersion {
-
 	public readonly resource: vscode.Uri;
 	readonly #version: number;
 
@@ -30,8 +29,7 @@ export class PreviewDocumentVersion {
 	}
 
 	public equals(other: PreviewDocumentVersion): boolean {
-		return areUrisEqual(this.resource, other.resource)
-			&& this.#version === other.#version;
+		return areUrisEqual(this.resource, other.resource) && this.#version === other.#version;
 	}
 }
 
@@ -46,7 +44,7 @@ interface MarkdownPreviewDelegate {
 export function getStylesLoadErrorMessage(unloadedStyles: readonly string[]): string {
 	return getSafeNotificationMessage(
 		vscode.l10n.t("Could not load 'markdown.styles': {0}", unloadedStyles.join(', ')),
-		vscode.l10n.t("Could not load the styles configured in 'markdown.styles'."),
+		vscode.l10n.t("Could not load the styles configured in 'markdown.styles'.")
 	);
 }
 
@@ -77,7 +75,6 @@ function getFirstChangedLine(lineChanges: MarkdownPreviewLineChanges): number | 
 }
 
 class MarkdownPreview extends Disposable implements WebviewResourceProvider {
-
 	static readonly #unwatchedImageSchemes = new Set(['https', 'http', 'data']);
 
 	#disposed: boolean = false;
@@ -131,7 +128,7 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 		previewConfigurations: MarkdownPreviewConfigurationManager,
 		logger: ILogger,
 		contributionProvider: MarkdownContributionProvider,
-		opener: MdLinkOpener,
+		opener: MdLinkOpener
 	) {
 		super();
 
@@ -160,74 +157,86 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 				break;
 		}
 
-		this._register(contributionProvider.onContributionsChanged(() => {
-			setTimeout(() => this.refresh(true), 0);
-		}));
+		this._register(
+			contributionProvider.onContributionsChanged(() => {
+				setTimeout(() => this.refresh(true), 0);
+			})
+		);
 
-		this._register(vscode.workspace.onDidChangeTextDocument(event => {
-			if (this.isPreviewOf(event.document.uri)) {
-				this.refresh();
-			}
-		}));
+		this._register(
+			vscode.workspace.onDidChangeTextDocument(event => {
+				if (this.isPreviewOf(event.document.uri)) {
+					this.refresh();
+				}
+			})
+		);
 
-		this._register(vscode.workspace.onDidOpenTextDocument(document => {
-			if (this.isPreviewOf(document.uri)) {
-				this.refresh();
-			}
-		}));
+		this._register(
+			vscode.workspace.onDidOpenTextDocument(document => {
+				if (this.isPreviewOf(document.uri)) {
+					this.refresh();
+				}
+			})
+		);
 
-		this._register(this.#webviewPanel.onDidChangeViewState(({ webviewPanel }) => {
-			if (!webviewPanel.visible && this.#webviewHtmlOutOfDate) {
-				this.refresh(true);
-			}
-		}));
+		this._register(
+			this.#webviewPanel.onDidChangeViewState(({ webviewPanel }) => {
+				if (!webviewPanel.visible && this.#webviewHtmlOutOfDate) {
+					this.refresh(true);
+				}
+			})
+		);
 
 		if (vscode.workspace.fs.isWritableFileSystem(resource.scheme)) {
 			const watcher = this._register(vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(resource, '*')));
-			this._register(watcher.onDidChange(uri => {
-				if (this.isPreviewOf(uri)) {
-					// Only use the file system event when VS Code does not already know about the file.
-					// This is needed to avoid duplicate refreshes
-					if (!vscode.workspace.textDocuments.some(doc => areUrisEqual(doc.uri, uri))) {
-						this.refresh();
+			this._register(
+				watcher.onDidChange(uri => {
+					if (this.isPreviewOf(uri)) {
+						// Only use the file system event when VS Code does not already know about the file.
+						// This is needed to avoid duplicate refreshes
+						if (!vscode.workspace.textDocuments.some(doc => areUrisEqual(doc.uri, uri))) {
+							this.refresh();
+						}
 					}
-				}
-			}));
+				})
+			);
 		}
 
-		this._register(this.#webviewPanel.webview.onDidReceiveMessage((e: FromWebviewMessage.Type) => {
-			if (e.source !== this.#resource.toString()) {
-				return;
-			}
-
-			switch (e.type) {
-				case 'cacheImageSizes':
-					this.#imageInfo = e.imageData;
-					break;
-
-				case 'revealLine':
-					this.#onDidScrollPreview(e.line);
-					break;
-
-				case 'didClick':
-					this.#onDidClickPreview(e.line);
-					break;
-
-				case 'openLink':
-					this.#onDidClickPreviewLink(e.href);
-					break;
-
-				case 'showPreviewSecuritySelector':
-					vscode.commands.executeCommand('markdown.showPreviewSecuritySelector', e.source);
-					break;
-
-				case 'previewStyleLoadError': {
-					this.#logger.trace('previewStyleLoadError', e.unloadedStyles.join(', '));
-					vscode.window.showWarningMessage(getStylesLoadErrorMessage(e.unloadedStyles));
-					break;
+		this._register(
+			this.#webviewPanel.webview.onDidReceiveMessage((e: FromWebviewMessage.Type) => {
+				if (e.source !== this.#resource.toString()) {
+					return;
 				}
-			}
-		}));
+
+				switch (e.type) {
+					case 'cacheImageSizes':
+						this.#imageInfo = e.imageData;
+						break;
+
+					case 'revealLine':
+						this.#onDidScrollPreview(e.line);
+						break;
+
+					case 'didClick':
+						this.#onDidClickPreview(e.line);
+						break;
+
+					case 'openLink':
+						this.#onDidClickPreviewLink(e.href);
+						break;
+
+					case 'showPreviewSecuritySelector':
+						vscode.commands.executeCommand('markdown.showPreviewSecuritySelector', e.source);
+						break;
+
+					case 'previewStyleLoadError': {
+						this.#logger.trace('previewStyleLoadError', e.unloadedStyles.join(', '));
+						vscode.window.showWarningMessage(getStylesLoadErrorMessage(e.unloadedStyles));
+						break;
+					}
+				}
+			})
+		);
 
 		this.refresh();
 	}
@@ -260,14 +269,14 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 			resource: this.#resource.toString(),
 			line: this.#line,
 			fragment: this.#scrollToFragment,
-			...this.#delegate.getAdditionalState(),
+			...this.#delegate.getAdditionalState()
 		};
 	}
 
 	/**
 	 * The first call immediately refreshes the preview,
 	 * calls happening shortly thereafter are debounced.
-	*/
+	 */
 	public refresh(forceUpdate: boolean = false) {
 		// Keep a requested full reload even when an update is already scheduled
 		if (forceUpdate) {
@@ -285,7 +294,6 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 
 		this.#firstUpdate = false;
 	}
-
 
 	public isPreviewOf(resource: vscode.Uri): boolean {
 		return areUrisEqual(this.#resource, resource);
@@ -350,7 +358,11 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 			return;
 		}
 
-		const shouldReloadPage = forceUpdate || !this.#currentVersion || this.#currentVersion.resource.toString() !== pendingVersion.resource.toString() || !this.#webviewPanel.visible;
+		const shouldReloadPage =
+			forceUpdate ||
+			!this.#currentVersion ||
+			this.#currentVersion.resource.toString() !== pendingVersion.resource.toString() ||
+			!this.#webviewPanel.visible;
 		this.#currentVersion = pendingVersion;
 
 		let selectedLine: number | undefined = undefined;
@@ -373,7 +385,18 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 		}
 
 		const content = await (shouldReloadPage
-			? this.#contentProvider.renderDocument(document, this, this.#previewConfigurations, this.#line, selectedLine, this.state, this.#imageInfo, lineChanges, diffScrollSync, this.#disposeCts.token)
+			? this.#contentProvider.renderDocument(
+					document,
+					this,
+					this.#previewConfigurations,
+					this.#line,
+					selectedLine,
+					this.state,
+					this.#imageInfo,
+					lineChanges,
+					diffScrollSync,
+					this.#disposeCts.token
+				)
 			: this.#contentProvider.renderBody(document, this, lineChanges));
 
 		// Another call to `doUpdate` may have happened.
@@ -427,20 +450,29 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 			}
 		}
 
-		await vscode.workspace.openTextDocument(this.#resource)
+		await vscode.workspace
+			.openTextDocument(this.#resource)
 			.then(vscode.window.showTextDocument)
-			.then((editor) => {
-				revealLineInEditor(editor);
-			}, () => {
-				vscode.window.showErrorMessage(vscode.l10n.t('Could not open {0}', this.#resource.toString()));
-			});
+			.then(
+				editor => {
+					revealLineInEditor(editor);
+				},
+				() => {
+					vscode.window.showErrorMessage(vscode.l10n.t('Could not open {0}', this.#resource.toString()));
+				}
+			);
 	}
 
 	async #showFileNotFoundError() {
 		this.#webviewPanel.webview.html = this.#contentProvider.renderFileNotFoundDocument(this.#resource);
 	}
 
-	#updateWebviewContent(html: string, reloadPage: boolean, lineChanges: MarkdownPreviewLineChanges | undefined, diffScrollSync: DiffScrollSyncData | undefined): void {
+	#updateWebviewContent(
+		html: string,
+		reloadPage: boolean,
+		lineChanges: MarkdownPreviewLineChanges | undefined,
+		diffScrollSync: DiffScrollSyncData | undefined
+	): void {
 		if (this.#disposed) {
 			return;
 		}
@@ -465,7 +497,7 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 				content: html,
 				lineChanges,
 				diffScrollSync,
-				source: this.#resource.toString(),
+				source: this.#resource.toString()
 			});
 		}
 	}
@@ -541,7 +573,7 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 				.map(root => {
 					const dirRoot = root.path.endsWith('/') ? root : root.with({ path: root.path + '/' });
 					return dirRoot.toString();
-				}),
+				})
 		].join(' ');
 	}
 
@@ -549,7 +581,6 @@ class MarkdownPreview extends Disposable implements WebviewResourceProvider {
 }
 
 export interface IManagedMarkdownPreview {
-
 	readonly resource: vscode.Uri;
 	readonly resourceColumn: vscode.ViewColumn;
 	readonly isDiffView: boolean;
@@ -562,15 +593,10 @@ export interface IManagedMarkdownPreview {
 	refresh(): void;
 	updateConfiguration(): void;
 
-	matchesResource(
-		otherResource: vscode.Uri,
-		otherPosition: vscode.ViewColumn | undefined,
-		otherLocked: boolean
-	): boolean;
+	matchesResource(otherResource: vscode.Uri, otherPosition: vscode.ViewColumn | undefined, otherLocked: boolean): boolean;
 }
 
 export class StaticMarkdownPreview extends Disposable implements IManagedMarkdownPreview {
-
 	public static readonly customEditorViewType = 'vscode.markdown.preview.editor';
 
 	public static revive(
@@ -584,11 +610,23 @@ export class StaticMarkdownPreview extends Disposable implements IManagedMarkdow
 		opener: MdLinkOpener,
 		scrollLine?: number,
 		getLineChanges?: () => MarkdownPreviewLineChanges | Promise<MarkdownPreviewLineChanges | undefined> | undefined,
-		getDiffScrollSync?: () => DiffScrollSyncData | Promise<DiffScrollSyncData | undefined> | undefined,
+		getDiffScrollSync?: () => DiffScrollSyncData | Promise<DiffScrollSyncData | undefined> | undefined
 	): StaticMarkdownPreview {
 		webview.iconPath = contentProvider.iconPath;
 
-		return new StaticMarkdownPreview(webview, resource, contentProvider, previewConfigurations, topmostLineMonitor, logger, contributionProvider, opener, scrollLine, getLineChanges, getDiffScrollSync);
+		return new StaticMarkdownPreview(
+			webview,
+			resource,
+			contentProvider,
+			previewConfigurations,
+			topmostLineMonitor,
+			logger,
+			contributionProvider,
+			opener,
+			scrollLine,
+			getLineChanges,
+			getDiffScrollSync
+		);
 	}
 
 	readonly #preview: MarkdownPreview;
@@ -607,7 +645,7 @@ export class StaticMarkdownPreview extends Disposable implements IManagedMarkdow
 		opener: MdLinkOpener,
 		scrollLine?: number,
 		getLineChanges?: () => MarkdownPreviewLineChanges | Promise<MarkdownPreviewLineChanges | undefined> | undefined,
-		getDiffScrollSync?: () => DiffScrollSyncData | Promise<DiffScrollSyncData | undefined> | undefined,
+		getDiffScrollSync?: () => DiffScrollSyncData | Promise<DiffScrollSyncData | undefined> | undefined
 	) {
 		super();
 
@@ -615,36 +653,63 @@ export class StaticMarkdownPreview extends Disposable implements IManagedMarkdow
 		this.#previewConfigurations = previewConfigurations;
 
 		const topScrollLocation = typeof scrollLine === 'number' ? new StartingScrollLine(scrollLine) : undefined;
-		this.#preview = this._register(new MarkdownPreview(this.#webviewPanel, resource, topScrollLocation, {
-			getAdditionalState: () => { return {}; },
-			getLineChanges,
-			getDiffScrollSync,
-			openPreviewLinkToMarkdownFile: (markdownLink, fragment) => {
-				return vscode.commands.executeCommand('vscode.openWith', markdownLink.with({
-					fragment
-				}), StaticMarkdownPreview.customEditorViewType, this.#webviewPanel.viewColumn);
-			}
-		}, contentProvider, previewConfigurations, logger, contributionProvider, opener));
+		this.#preview = this._register(
+			new MarkdownPreview(
+				this.#webviewPanel,
+				resource,
+				topScrollLocation,
+				{
+					getAdditionalState: () => {
+						return {};
+					},
+					getLineChanges,
+					getDiffScrollSync,
+					openPreviewLinkToMarkdownFile: (markdownLink, fragment) => {
+						return vscode.commands.executeCommand(
+							'vscode.openWith',
+							markdownLink.with({
+								fragment
+							}),
+							StaticMarkdownPreview.customEditorViewType,
+							this.#webviewPanel.viewColumn
+						);
+					}
+				},
+				contentProvider,
+				previewConfigurations,
+				logger,
+				contributionProvider,
+				opener
+			)
+		);
 
-		this._register(this.#webviewPanel.onDidDispose(() => {
-			this.dispose();
-		}));
+		this._register(
+			this.#webviewPanel.onDidDispose(() => {
+				this.dispose();
+			})
+		);
 
-		this._register(this.#webviewPanel.onDidChangeViewState(e => {
-			this.#onDidChangeViewState.fire(e);
-		}));
+		this._register(
+			this.#webviewPanel.onDidChangeViewState(e => {
+				this.#onDidChangeViewState.fire(e);
+			})
+		);
 
-		this._register(this.#preview.onScroll((scrollInfo) => {
-			topmostLineMonitor.setPreviousStaticEditorLine(scrollInfo);
-		}));
+		this._register(
+			this.#preview.onScroll(scrollInfo => {
+				topmostLineMonitor.setPreviousStaticEditorLine(scrollInfo);
+			})
+		);
 
-		this._register(topmostLineMonitor.onDidChanged(event => {
-			if (this.#preview.isPreviewOf(event.resource)) {
-				if (!this.#preview.isScrolling) {
-					this.#preview.scrollTo(event.line);
+		this._register(
+			topmostLineMonitor.onDidChanged(event => {
+				if (this.#preview.isPreviewOf(event.resource)) {
+					if (!this.#preview.isScrolling) {
+						this.#preview.scrollTo(event.line);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	copyImage(id: string) {
@@ -667,11 +732,7 @@ export class StaticMarkdownPreview extends Disposable implements IManagedMarkdow
 		super.dispose();
 	}
 
-	public matchesResource(
-		_otherResource: vscode.Uri,
-		_otherPosition: vscode.ViewColumn | undefined,
-		_otherLocked: boolean
-	): boolean {
+	public matchesResource(_otherResource: vscode.Uri, _otherPosition: vscode.ViewColumn | undefined, _otherLocked: boolean): boolean {
 		return false;
 	}
 
@@ -714,7 +775,6 @@ interface DynamicPreviewInput {
 }
 
 export class DynamicMarkdownPreview extends Disposable implements IManagedMarkdownPreview {
-
 	public static readonly viewType = 'markdown.preview';
 
 	readonly #resourceColumn: vscode.ViewColumn;
@@ -731,12 +791,11 @@ export class DynamicMarkdownPreview extends Disposable implements IManagedMarkdo
 		logger: ILogger,
 		topmostLineMonitor: TopmostLineMonitor,
 		contributionProvider: MarkdownContributionProvider,
-		opener: MdLinkOpener,
+		opener: MdLinkOpener
 	): DynamicMarkdownPreview {
 		webview.iconPath = contentProvider.iconPath;
 
-		return new DynamicMarkdownPreview(webview, input,
-			contentProvider, previewConfigurations, logger, topmostLineMonitor, contributionProvider, opener);
+		return new DynamicMarkdownPreview(webview, input, contentProvider, previewConfigurations, logger, topmostLineMonitor, contributionProvider, opener);
 	}
 
 	public static create(
@@ -747,17 +806,18 @@ export class DynamicMarkdownPreview extends Disposable implements IManagedMarkdo
 		logger: ILogger,
 		topmostLineMonitor: TopmostLineMonitor,
 		contributionProvider: MarkdownContributionProvider,
-		opener: MdLinkOpener,
+		opener: MdLinkOpener
 	): DynamicMarkdownPreview {
 		const webview = vscode.window.createWebviewPanel(
 			DynamicMarkdownPreview.viewType,
 			DynamicMarkdownPreview.#getPreviewTitle(input.resource, input.locked),
-			previewColumn, { enableFindWidget: true, });
+			previewColumn,
+			{ enableFindWidget: true }
+		);
 
 		webview.iconPath = contentProvider.iconPath;
 
-		return new DynamicMarkdownPreview(webview, input,
-			contentProvider, previewConfigurations, logger, topmostLineMonitor, contributionProvider, opener);
+		return new DynamicMarkdownPreview(webview, input, contentProvider, previewConfigurations, logger, topmostLineMonitor, contributionProvider, opener);
 	}
 
 	readonly #contentProvider: MdDocumentRenderer;
@@ -775,7 +835,7 @@ export class DynamicMarkdownPreview extends Disposable implements IManagedMarkdo
 		logger: ILogger,
 		topmostLineMonitor: TopmostLineMonitor,
 		contributionProvider: MarkdownContributionProvider,
-		opener: MdLinkOpener,
+		opener: MdLinkOpener
 	) {
 		super();
 
@@ -793,41 +853,53 @@ export class DynamicMarkdownPreview extends Disposable implements IManagedMarkdo
 
 		this.#preview = this.#createPreview(input.resource, typeof input.line === 'number' ? new StartingScrollLine(input.line) : undefined);
 
-		this._register(webview.onDidDispose(() => { this.dispose(); }));
+		this._register(
+			webview.onDidDispose(() => {
+				this.dispose();
+			})
+		);
 
-		this._register(this.#webviewPanel.onDidChangeViewState(e => {
-			this.#onDidChangeViewStateEmitter.fire(e);
-		}));
+		this._register(
+			this.#webviewPanel.onDidChangeViewState(e => {
+				this.#onDidChangeViewStateEmitter.fire(e);
+			})
+		);
 
-		this._register(this.#topmostLineMonitor.onDidChanged(event => {
-			if (this.#preview.isPreviewOf(event.resource)) {
-				if (!this.#preview.isScrolling) {
-					this.#preview.scrollTo(event.line);
+		this._register(
+			this.#topmostLineMonitor.onDidChanged(event => {
+				if (this.#preview.isPreviewOf(event.resource)) {
+					if (!this.#preview.isScrolling) {
+						this.#preview.scrollTo(event.line);
+					}
 				}
-			}
-		}));
+			})
+		);
 
-		this._register(vscode.window.onDidChangeTextEditorSelection(event => {
-			if (this.#preview.isPreviewOf(event.textEditor.document.uri)) {
-				this.#preview.postMessage({
-					type: 'onDidChangeTextEditorSelection',
-					line: event.selections[0].active.line,
-					source: this.#preview.resource.toString()
-				});
-			}
-		}));
+		this._register(
+			vscode.window.onDidChangeTextEditorSelection(event => {
+				if (this.#preview.isPreviewOf(event.textEditor.document.uri)) {
+					this.#preview.postMessage({
+						type: 'onDidChangeTextEditorSelection',
+						line: event.selections[0].active.line,
+						source: this.#preview.resource.toString()
+					});
+				}
+			})
+		);
 
-		this._register(vscode.window.onDidChangeActiveTextEditor(editor => {
-			// Only allow previewing normal text editors which have a viewColumn: See #101514
-			if (typeof editor?.viewColumn === 'undefined') {
-				return;
-			}
+		this._register(
+			vscode.window.onDidChangeActiveTextEditor(editor => {
+				// Only allow previewing normal text editors which have a viewColumn: See #101514
+				if (typeof editor?.viewColumn === 'undefined') {
+					return;
+				}
 
-			if (isMarkdownFile(editor.document) && !this.#locked && !this.#preview.isPreviewOf(editor.document.uri)) {
-				const line = getVisibleLine(editor);
-				this.update(editor.document.uri, line ? new StartingScrollLine(line) : undefined);
-			}
-		}));
+				if (isMarkdownFile(editor.document) && !this.#locked && !this.#preview.isPreviewOf(editor.document.uri)) {
+					const line = getVisibleLine(editor);
+					this.update(editor.document.uri, line ? new StartingScrollLine(line) : undefined);
+				}
+			})
+		);
 	}
 
 	copyImage(id: string) {
@@ -907,20 +979,14 @@ export class DynamicMarkdownPreview extends Disposable implements IManagedMarkdo
 
 	static #getPreviewTitle(resource: vscode.Uri, locked: boolean): string {
 		const resourceLabel = uri.Utils.basename(resource);
-		return locked
-			? vscode.l10n.t('[Preview] {0}', resourceLabel)
-			: vscode.l10n.t('Preview {0}', resourceLabel);
+		return locked ? vscode.l10n.t('[Preview] {0}', resourceLabel) : vscode.l10n.t('Preview {0}', resourceLabel);
 	}
 
 	public get position(): vscode.ViewColumn | undefined {
 		return this.#webviewPanel.viewColumn;
 	}
 
-	public matchesResource(
-		otherResource: vscode.Uri,
-		otherPosition: vscode.ViewColumn | undefined,
-		otherLocked: boolean
-	): boolean {
+	public matchesResource(otherResource: vscode.Uri, otherPosition: vscode.ViewColumn | undefined, otherLocked: boolean): boolean {
 		if (this.position !== otherPosition) {
 			return false;
 		}
@@ -937,22 +1003,27 @@ export class DynamicMarkdownPreview extends Disposable implements IManagedMarkdo
 	}
 
 	#createPreview(resource: vscode.Uri, startingScroll?: StartingScrollLocation): MarkdownPreview {
-		return new MarkdownPreview(this.#webviewPanel, resource, startingScroll, {
-			getTitle: (resource) => DynamicMarkdownPreview.#getPreviewTitle(resource, this.#locked),
-			getAdditionalState: () => {
-				return {
-					resourceColumn: this.resourceColumn,
-					locked: this.#locked,
-				};
+		return new MarkdownPreview(
+			this.#webviewPanel,
+			resource,
+			startingScroll,
+			{
+				getTitle: resource => DynamicMarkdownPreview.#getPreviewTitle(resource, this.#locked),
+				getAdditionalState: () => {
+					return {
+						resourceColumn: this.resourceColumn,
+						locked: this.#locked
+					};
+				},
+				openPreviewLinkToMarkdownFile: (link: vscode.Uri, fragment?: string) => {
+					this.update(link, fragment ? new StartingScrollFragment(fragment) : undefined);
+				}
 			},
-			openPreviewLinkToMarkdownFile: (link: vscode.Uri, fragment?: string) => {
-				this.update(link, fragment ? new StartingScrollFragment(fragment) : undefined);
-			}
-		},
 			this.#contentProvider,
 			this.#previewConfigurations,
 			this.#logger,
 			this.#contributionProvider,
-			this.#opener);
+			this.#opener
+		);
 	}
 }

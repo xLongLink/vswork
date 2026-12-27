@@ -17,8 +17,21 @@ import { CLOUD_SANDBOX_AGENT_PROVIDER } from '../../../../../../platform/agentHo
 import { LOCAL_MODEL_SENTINEL_PROVIDER_NAME } from '../../../../../../platform/agentHost/common/localModel.js';
 import { readLocalModelRowMeta } from '../../../../../../platform/agentHost/common/meta/localModelStatus.js';
 import { ConfigPropertySchema, ConfigSchema, SessionModelInfo } from '../../../../../../platform/agentHost/common/state/sessionState.js';
-import { readAgentModelRouterRoutesMeta, readAgentModelRouterSwitchingMeta, readAgentModelAutoTierPromotionsMeta, readAgentModelAutoTiersMeta, isAgentModelFusion, readAgentModelFusionInlineChatTier, readAgentModelPricingMeta, type IAgentModelAutoTierPromotion, type IAgentModelAutoTiersMeta } from '../../../../../../platform/agentHost/common/meta/agentModelMeta.js';
-import { readAgentManagedModelDefaults, readAgentModelConfigurationDefaults } from '../../../../../../platform/agentHost/common/meta/agentModelConfigurationMeta.js';
+import {
+	readAgentModelRouterRoutesMeta,
+	readAgentModelRouterSwitchingMeta,
+	readAgentModelAutoTierPromotionsMeta,
+	readAgentModelAutoTiersMeta,
+	isAgentModelFusion,
+	readAgentModelFusionInlineChatTier,
+	readAgentModelPricingMeta,
+	type IAgentModelAutoTierPromotion,
+	type IAgentModelAutoTiersMeta
+} from '../../../../../../platform/agentHost/common/meta/agentModelMeta.js';
+import {
+	readAgentManagedModelDefaults,
+	readAgentModelConfigurationDefaults
+} from '../../../../../../platform/agentHost/common/meta/agentModelConfigurationMeta.js';
 import { readAgentModelByokIdentifier } from '../../../../../../platform/agentHost/common/agentModelByokMeta.js';
 import { readAgentModelGroupId, readAgentModelSourceId } from '../../../../../../platform/agentHost/common/agentModelSource.js';
 import { parseByokModelSourceId } from '../../../../../../platform/agentHost/common/byokModelSource.js';
@@ -27,7 +40,15 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { isModelRouterRow, readModelRouterDescription, readModelRouterUri } from '../../../../../../platform/agentHost/common/modelRouter.js';
 import { nullExtensionDescription } from '../../../../../services/extensions/common/extensions.js';
 import type { IAgentHostModelRouterStatusService } from './agentHostModelRouterStatusService.js';
-import { AUTO_RAW_MODEL_ID, COPILOT_VENDOR_ID, ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier, ILanguageModelChatProvider, ILanguageModelConfigurationSchema, ILanguageModelsService } from '../../../common/languageModels.js';
+import {
+	AUTO_RAW_MODEL_ID,
+	COPILOT_VENDOR_ID,
+	ILanguageModelChatMetadata,
+	ILanguageModelChatMetadataAndIdentifier,
+	ILanguageModelChatProvider,
+	ILanguageModelConfigurationSchema,
+	ILanguageModelsService
+} from '../../../common/languageModels.js';
 
 /**
  * Returns whether an agent host provider exposes a synthetic "Auto" model to
@@ -80,17 +101,19 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 		/** Maps the agent host's files to URIs this window can open. */
 		private readonly _fromAgentHost: (uri: URI) => URI = uri => uri,
 		/** The files on this machine of the model routers that this window registers with the host. */
-		private readonly _registeredModelRouters?: Pick<IAgentHostModelRouterStatusService, 'onDidChange' | 'getFile'>,
+		private readonly _registeredModelRouters?: Pick<IAgentHostModelRouterStatusService, 'onDidChange' | 'getFile'>
 	) {
 		super();
 
 		// A registered router's row links to its file, which the user may add, move or remove.
 		if (this._registeredModelRouters) {
-			this._register(this._registeredModelRouters.onDidChange(() => {
-				if (this._models.some(model => model.modelSourceId !== undefined && isModelRouterRow(model))) {
-					this._onDidChange.fire();
-				}
-			}));
+			this._register(
+				this._registeredModelRouters.onDidChange(() => {
+					if (this._models.some(model => model.modelSourceId !== undefined && isModelRouterRow(model))) {
+						this._onDidChange.fire();
+					}
+				})
+			);
 		}
 
 		// The catalogue is populated independently of the host — a sandbox can advertise its models
@@ -101,11 +124,13 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 		// this event for every provider that publishes, including this one, but a host's vendor is
 		// always a session-type id (`agent-host-…`) and never `copilot`.
 		if (this._catalogue) {
-			this._register(this._catalogue.onDidChangeLanguageModels(vendor => {
-				if (vendor === COPILOT_VENDOR_ID) {
-					this._onDidChange.fire();
-				}
-			}));
+			this._register(
+				this._catalogue.onDidChangeLanguageModels(vendor => {
+					if (vendor === COPILOT_VENDOR_ID) {
+						this._onDidChange.fire();
+					}
+				})
+			);
 		}
 	}
 
@@ -125,15 +150,23 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 
 	private _schedulePromotionChange(): void {
 		const now = Date.now();
-		const next = Math.min(...this._models
-			.filter(model => model.id === AUTO_RAW_MODEL_ID)
-			.flatMap(model => readAgentModelAutoTierPromotionsMeta(model))
-			.flatMap(promotion => [promotion.startsAt, promotion.endsAt])
-			.map(date => date ? Date.parse(date) : NaN)
-			.filter(time => time > now));
+		const next = Math.min(
+			...this._models
+				.filter(model => model.id === AUTO_RAW_MODEL_ID)
+				.flatMap(model => readAgentModelAutoTierPromotionsMeta(model))
+				.flatMap(promotion => [promotion.startsAt, promotion.endsAt])
+				.map(date => (date ? Date.parse(date) : NaN))
+				.filter(time => time > now)
+		);
 		this._promotionChange.value = Number.isFinite(next)
-			// Timers cannot wait longer than about 24.8 days.
-			? disposableTimeout(() => { this._onDidChange.fire(); this._schedulePromotionChange(); }, Math.min(next - now, AgentHostLanguageModelProvider._maxPromotionWaitMs))
+			? // Timers cannot wait longer than about 24.8 days.
+				disposableTimeout(
+					() => {
+						this._onDidChange.fire();
+						this._schedulePromotionChange();
+					},
+					Math.min(next - now, AgentHostLanguageModelProvider._maxPromotionWaitMs)
+				)
 			: undefined;
 	}
 
@@ -146,7 +179,12 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 			return undefined;
 		}
 		const discounts = promotions
-			.filter(promotion => promotion.discountPercent > 0 && tiers.every(tier => promotion.tierIds.includes(tier)) && ILanguageModelChatMetadata.isAutoTierPromotionActive(promotion, now))
+			.filter(
+				promotion =>
+					promotion.discountPercent > 0 &&
+					tiers.every(tier => promotion.tierIds.includes(tier)) &&
+					ILanguageModelChatMetadata.isAutoTierPromotionActive(promotion, now)
+			)
 			.map(promotion => promotion.discountPercent);
 		return discounts.length ? Math.max(...discounts) : undefined;
 	}
@@ -165,13 +203,18 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 			.map(m => {
 				const modelGroup = this._modelGroupFor(m);
 				const additional = additionalModels.get(m.id);
-				const matchingAdditional = m.id !== AUTO_RAW_MODEL_ID && additional?.provider === m.provider
-					&& modelGroup?.id === COPILOT_VENDOR_ID && this._modelGroupFor(additional)?.id === COPILOT_VENDOR_ID
-					? additional : undefined;
-				const cloudContextTier = matchingAdditional?.provider === CLOUD_SANDBOX_AGENT_PROVIDER ? matchingAdditional.configSchema?.properties.contextTier : undefined;
+				const matchingAdditional =
+					m.id !== AUTO_RAW_MODEL_ID &&
+					additional?.provider === m.provider &&
+					modelGroup?.id === COPILOT_VENDOR_ID &&
+					this._modelGroupFor(additional)?.id === COPILOT_VENDOR_ID
+						? additional
+						: undefined;
+				const cloudContextTier =
+					matchingAdditional?.provider === CLOUD_SANDBOX_AGENT_PROVIDER ? matchingAdditional.configSchema?.properties.contextTier : undefined;
 				const pricing = {
 					...(matchingAdditional ? readAgentModelPricingMeta(matchingAdditional) : undefined),
-					...readAgentModelPricingMeta(m),
+					...readAgentModelPricingMeta(m)
 				};
 				const multiplierNumeric = pricing.multiplierNumeric;
 				// "Auto" advertises the auto-mode discount (detail) + description (tooltip). microsoft/vscode#321778, #321659.
@@ -195,7 +238,7 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 				const { detail, description } = this._routingPresentationFor(m, promotionDiscount ?? modelDiscount);
 				// A model router keeps its description, and its warning is shown beside it as one.
 				const routerWarning = isModelRouterRow(m) ? notices?.rowWarning : undefined;
-				const tooltip = routerWarning ? description : notices?.rowWarning ?? description;
+				const tooltip = routerWarning ? description : (notices?.rowWarning ?? description);
 				const warningText = routerWarning ? { modelRouter: routerWarning, ...notices?.warningText } : notices?.warningText;
 				const byokModelIdentifier = readAgentModelByokIdentifier(m);
 				// A host that derives its list from the Copilot SDK advertises no billing and no
@@ -204,9 +247,11 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 				const known = this._catalogueEntryFor(m, modelGroup);
 				const maxOutputTokens = m.maxOutputTokens ?? known?.maxOutputTokens ?? 0;
 				// BYOK models can advertise only a total window; the workbench expects separate input/output limits.
-				const maxInputTokens = m.maxPromptTokens
-					?? (m.maxContextWindow !== undefined ? Math.max(0, m.maxContextWindow - maxOutputTokens) : undefined)
-					?? known?.maxInputTokens ?? 0;
+				const maxInputTokens =
+					m.maxPromptTokens ??
+					(m.maxContextWindow !== undefined ? Math.max(0, m.maxContextWindow - maxOutputTokens) : undefined) ??
+					known?.maxInputTokens ??
+					0;
 				return {
 					identifier: `${this._vendor}:${m.id}`,
 					metadata: {
@@ -233,7 +278,7 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 						warningText,
 						infoText: notices?.infoText,
 						pricing: isAuto ? undefined : multiplierNumeric !== undefined ? `${multiplierNumeric}x` : known?.pricing,
-						multiplierNumeric: isAuto ? undefined : multiplierNumeric ?? known?.multiplierNumeric,
+						multiplierNumeric: isAuto ? undefined : (multiplierNumeric ?? known?.multiplierNumeric),
 						inputCost: pricing.inputCost ?? known?.inputCost,
 						cacheCost: pricing.cacheCost ?? known?.cacheCost,
 						cacheWriteCost: pricing.cacheWriteCost ?? known?.cacheWriteCost,
@@ -255,12 +300,16 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 						capabilities: {
 							vision: m.supportsVision ?? known?.capabilities?.vision ?? false,
 							toolCalling: true,
-							agentMode: true,
+							agentMode: true
 						},
-						configurationSchema: this._toLanguageModelConfigurationSchema(m.configSchema, isAuto ? readAgentModelAutoTiersMeta(m) : undefined, cloudContextTier),
+						configurationSchema: this._toLanguageModelConfigurationSchema(
+							m.configSchema,
+							isAuto ? readAgentModelAutoTiersMeta(m) : undefined,
+							cloudContextTier
+						),
 						...(configurationDefaultKeys !== undefined ? { configurationDefaultKeys } : {}),
-						managedModelDefaults: readAgentManagedModelDefaults(m),
-					},
+						managedModelDefaults: readAgentManagedModelDefaults(m)
+					}
 				};
 			});
 	}
@@ -270,19 +319,24 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 	 * picker show: the one it has on the agent host, or the one on this machine of a router that this window
 	 * registers with the host. Other models have none of these.
 	 */
-	private _modelRouterDetailsFor(model: SessionModelInfo): Pick<ILanguageModelChatMetadata, 'detailsResource' | 'modelRouterRoutes' | 'modelRouterSwitching'> {
+	private _modelRouterDetailsFor(
+		model: SessionModelInfo
+	): Pick<ILanguageModelChatMetadata, 'detailsResource' | 'modelRouterRoutes' | 'modelRouterSwitching'> {
 		if (!isModelRouterRow(model)) {
 			return {};
 		}
 		// A router a client registered with the host has no file there.
 		const routerUri = readModelRouterUri(model);
-		const file = routerUri ? this._fromAgentHost(URI.parse(routerUri))
-			: model.modelSourceId !== undefined ? this._registeredModelRouters?.getFile(model.modelSourceId) : undefined;
+		const file = routerUri
+			? this._fromAgentHost(URI.parse(routerUri))
+			: model.modelSourceId !== undefined
+				? this._registeredModelRouters?.getFile(model.modelSourceId)
+				: undefined;
 		const modelRouterSwitching = readAgentModelRouterSwitchingMeta(model);
 		return {
 			...(file ? { detailsResource: file } : {}),
 			modelRouterRoutes: readAgentModelRouterRoutesMeta(model),
-			...(modelRouterSwitching ? { modelRouterSwitching } : {}),
+			...(modelRouterSwitching ? { modelRouterSwitching } : {})
 		};
 	}
 
@@ -295,21 +349,19 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 		if (model.id === AUTO_RAW_MODEL_ID) {
 			const fusion = isAgentModelFusion(model);
 			return {
-				detail: discountPercent !== undefined
-					? localize('agentHost.auto.discount', "{0}% discount", discountPercent)
-					: undefined,
+				detail: discountPercent !== undefined ? localize('agentHost.auto.discount', '{0}% discount', discountPercent) : undefined,
 				// The discount is carried by `autoModelDiscountPercent` and described by the picker.
-				description: ILanguageModelChatMetadata.getAutoModelDescription(fusion),
+				description: ILanguageModelChatMetadata.getAutoModelDescription(fusion)
 			};
 		}
 		const routerDescription = readModelRouterDescription(model);
 		if (routerDescription !== undefined) {
-			return { detail: localize('agentHost.modelRouter.preview', "Model router"), description: routerDescription };
+			return { detail: localize('agentHost.modelRouter.preview', 'Model router'), description: routerDescription };
 		}
 		if (model.provider === COPILOT_CLI_AGENT_PROVIDER_ID && isCopilotHydraFusionModelId(model.id)) {
 			return {
-				detail: localize('agentHost.hydraFusion.researchPreview', "Research preview"),
-				description: localize('agentHost.hydraFusion.routingDescription', "{0} routes the first eligible turn and may use multiple models.", model.name),
+				detail: localize('agentHost.hydraFusion.researchPreview', 'Research preview'),
+				description: localize('agentHost.hydraFusion.routingDescription', '{0} routes the first eligible turn and may use multiple models.', model.name)
 			};
 		}
 		return {};
@@ -345,7 +397,11 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 	}
 
 	/** Adapts host configuration, enriching only display text from matching Cloud tiers or missing effort labels. */
-	private _toLanguageModelConfigurationSchema(schema: ConfigSchema | undefined, autoTiers?: IAgentModelAutoTiersMeta, cloudContextTier?: ConfigPropertySchema): ILanguageModelConfigurationSchema | undefined {
+	private _toLanguageModelConfigurationSchema(
+		schema: ConfigSchema | undefined,
+		autoTiers?: IAgentModelAutoTiersMeta,
+		cloudContextTier?: ConfigPropertySchema
+	): ILanguageModelConfigurationSchema | undefined {
 		if (!schema) {
 			return undefined;
 		}
@@ -355,9 +411,10 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 			// Only when the producer supplied no display text at all. Filling in half of it
 			// would mix sources and override a producer that deliberately labels its values
 			// without describing them.
-			const effortDisplay = property.enumLabels === undefined && property.enumDescriptions === undefined
-				? AgentHostLanguageModelProvider._reasoningEffortDisplay(key, property.enum)
-				: undefined;
+			const effortDisplay =
+				property.enumLabels === undefined && property.enumDescriptions === undefined
+					? AgentHostLanguageModelProvider._reasoningEffortDisplay(key, property.enum)
+					: undefined;
 			const contextLabels = key === 'contextTier' ? AgentHostLanguageModelProvider._cloudContextTierLabels(property, cloudContextTier) : undefined;
 
 			properties[key] = {
@@ -369,7 +426,7 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 				enumItemLabels: contextLabels ?? property.enumLabels ?? effortDisplay?.labels,
 				enumDescriptions: property.enumDescriptions ?? effortDisplay?.descriptions,
 				readOnly: property.readOnly,
-				group: AgentHostLanguageModelProvider._groupForConfigKey(key),
+				group: AgentHostLanguageModelProvider._groupForConfigKey(key)
 			};
 			if (key === 'tier' && autoTiers) {
 				properties[key] = AgentHostLanguageModelProvider._withUnavailableAutoTiers(properties[key], autoTiers);
@@ -379,7 +436,7 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 		return {
 			type: schema.type,
 			required: schema.required,
-			properties,
+			properties
 		};
 	}
 
@@ -403,7 +460,10 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 	}
 
 	/** Adds the provider's unavailable tiers as disabled entries; enabled tiers missing from `enum` stay out. */
-	private static _withUnavailableAutoTiers(property: NonNullable<ILanguageModelConfigurationSchema['properties']>[string], autoTiers: IAgentModelAutoTiersMeta): NonNullable<ILanguageModelConfigurationSchema['properties']>[string] {
+	private static _withUnavailableAutoTiers(
+		property: NonNullable<ILanguageModelConfigurationSchema['properties']>[string],
+		autoTiers: IAgentModelAutoTiersMeta
+	): NonNullable<ILanguageModelConfigurationSchema['properties']>[string] {
 		const selectable = property.enum ?? [];
 		if (!autoTiers.tiers.some(tier => !tier.enabled && !selectable.includes(tier.id))) {
 			return property;
@@ -434,7 +494,7 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 			enum: entries.map(entry => entry.value),
 			enumItemLabels: entries.map(entry => entry.label ?? String(entry.value)),
 			enumDescriptions: entries.map(entry => entry.description ?? ''),
-			enumItemDisabled: entries.map(entry => entry.disabled),
+			enumItemDisabled: entries.map(entry => entry.disabled)
 		};
 	}
 
@@ -457,7 +517,10 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 	 * (see `resolveModelConfiguration`), so inventing one would send an explicit effort where the
 	 * host expects the value omitted and the backend to choose.
 	 */
-	private static _reasoningEffortDisplay(key: string, values: readonly unknown[] | undefined): { readonly labels: string[]; readonly descriptions: string[] } | undefined {
+	private static _reasoningEffortDisplay(
+		key: string,
+		values: readonly unknown[] | undefined
+	): { readonly labels: string[]; readonly descriptions: string[] } | undefined {
 		if (!AgentHostLanguageModelProvider._reasoningEffortKeys.has(key) || !values?.length) {
 			return undefined;
 		}
@@ -467,7 +530,7 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 		}
 		return {
 			labels: levels.map(getReasoningEffortLabel),
-			descriptions: levels.map(level => getReasoningEffortDescription(level) ?? ''),
+			descriptions: levels.map(level => getReasoningEffortDescription(level) ?? '')
 		};
 	}
 
@@ -482,10 +545,13 @@ export class AgentHostLanguageModelProvider extends Disposable implements ILangu
 			// sandbox names the same two knobs. Without them the picker finds no property in
 			// either group and hides itself entirely, so a sandbox session offers no way to
 			// choose a thinking level or a context window.
-			case 'reasoningEffort': return 'navigation';
+			case 'reasoningEffort':
+				return 'navigation';
 			case 'contextSize':
-			case 'contextTier': return 'tokens';
-			default: return undefined;
+			case 'contextTier':
+				return 'tokens';
+			default:
+				return undefined;
 		}
 	}
 

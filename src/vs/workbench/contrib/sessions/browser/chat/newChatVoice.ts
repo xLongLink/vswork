@@ -86,13 +86,15 @@ export class NewChatVoiceTargetService extends Disposable implements INewChatVoi
 
 	constructor(
 		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService,
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService
 	) {
 		super();
 
-		this._focusedSessionResource = observableFromEvent(this,
+		this._focusedSessionResource = observableFromEvent(
+			this,
 			this.chatWidgetService.onDidChangeFocusedSession,
-			() => this.chatWidgetService.lastFocusedWidget?.viewModel?.sessionResource);
+			() => this.chatWidgetService.lastFocusedWidget?.viewModel?.sessionResource
+		);
 
 		this.currentVoiceInputResource = derivedOpts({ owner: this, equalsFn: isEqual }, reader => {
 			const composer = this._activeComposer.read(reader);
@@ -163,21 +165,26 @@ export class NewChatVoiceInputDecorations extends Disposable {
 		@IConfigurationService configurationService: IConfigurationService,
 		@IKeybindingService keybindingService: IKeybindingService,
 		@IThemeService themeService: IThemeService,
-		@IAccessibilityService accessibilityService: IAccessibilityService,
+		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
 		super();
-		this._register(setupVoiceInputDecorations({
-			voiceSessionController,
-			ttsPlaybackService,
-			micCaptureService,
-			configurationService,
-			keybindingService,
-			themeService,
-			accessibilityService,
-		}, {
-			inputContainer,
-			isActive: isVisible,
-			isOwner: derived(this, reader => voiceSessionController.hasDraftTarget.read(reader) && ownsDraftVoiceSession.read(reader)),
-		}));
+		this._register(
+			setupVoiceInputDecorations(
+				{
+					voiceSessionController,
+					ttsPlaybackService,
+					micCaptureService,
+					configurationService,
+					keybindingService,
+					themeService,
+					accessibilityService
+				},
+				{
+					inputContainer,
+					isActive: isVisible,
+					isOwner: derived(this, reader => voiceSessionController.hasDraftTarget.read(reader) && ownsDraftVoiceSession.read(reader))
+				}
+			)
+		);
 	}
 }

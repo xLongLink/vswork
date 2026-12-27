@@ -7,13 +7,33 @@ import * as DOM from '../../../../../base/browser/dom.js';
 import { DisposableStore, dispose, IDisposable } from '../../../../../base/common/lifecycle.js';
 import { IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { ICellViewModel, INotebookEditorDelegate, KERNEL_EXTENSIONS } from '../notebookBrowser.js';
-import { KERNEL_HAS_VARIABLE_PROVIDER, NOTEBOOK_CELL_TOOLBAR_LOCATION, NOTEBOOK_HAS_OUTPUTS, NOTEBOOK_HAS_RUNNING_CELL, NOTEBOOK_HAS_SOMETHING_RUNNING, NOTEBOOK_INTERRUPTIBLE_KERNEL, NOTEBOOK_KERNEL, NOTEBOOK_KERNEL_COUNT, NOTEBOOK_KERNEL_SELECTED, NOTEBOOK_KERNEL_SOURCE_COUNT, NOTEBOOK_LAST_CELL_FAILED, NOTEBOOK_MISSING_KERNEL_EXTENSION, NOTEBOOK_USE_CONSOLIDATED_OUTPUT_BUTTON, NOTEBOOK_VIEW_TYPE } from '../../common/notebookContextKeys.js';
-import { ICellExecutionStateChangedEvent, IExecutionStateChangedEvent, INotebookExecutionStateService, INotebookFailStateChangedEvent, NotebookExecutionType } from '../../common/notebookExecutionStateService.js';
+import {
+	KERNEL_HAS_VARIABLE_PROVIDER,
+	NOTEBOOK_CELL_TOOLBAR_LOCATION,
+	NOTEBOOK_HAS_OUTPUTS,
+	NOTEBOOK_HAS_RUNNING_CELL,
+	NOTEBOOK_HAS_SOMETHING_RUNNING,
+	NOTEBOOK_INTERRUPTIBLE_KERNEL,
+	NOTEBOOK_KERNEL,
+	NOTEBOOK_KERNEL_COUNT,
+	NOTEBOOK_KERNEL_SELECTED,
+	NOTEBOOK_KERNEL_SOURCE_COUNT,
+	NOTEBOOK_LAST_CELL_FAILED,
+	NOTEBOOK_MISSING_KERNEL_EXTENSION,
+	NOTEBOOK_USE_CONSOLIDATED_OUTPUT_BUTTON,
+	NOTEBOOK_VIEW_TYPE
+} from '../../common/notebookContextKeys.js';
+import {
+	ICellExecutionStateChangedEvent,
+	IExecutionStateChangedEvent,
+	INotebookExecutionStateService,
+	INotebookFailStateChangedEvent,
+	NotebookExecutionType
+} from '../../common/notebookExecutionStateService.js';
 import { INotebookKernelService } from '../../common/notebookKernelService.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
 
 export class NotebookEditorContextKeys {
-
 	private readonly _notebookKernel: IContextKey<string>;
 	private readonly _notebookKernelCount: IContextKey<number>;
 	private readonly _notebookKernelSourceCount: IContextKey<number>;
@@ -85,7 +105,6 @@ export class NotebookEditorContextKeys {
 	}
 
 	private _handleDidChangeModel(): void {
-
 		this._updateKernelContext();
 		this._updateForNotebookOptions();
 
@@ -117,9 +136,11 @@ export class NotebookEditorContextKeys {
 			return c.model.onDidChangeOutputs(() => {
 				layoutDisposable.clear();
 
-				layoutDisposable.add(DOM.scheduleAtNextAnimationFrame(DOM.getWindow(this._editor.getDomNode()), () => {
-					recomputeOutputsExistence();
-				}));
+				layoutDisposable.add(
+					DOM.scheduleAtNextAnimationFrame(DOM.getWindow(this._editor.getDomNode()), () => {
+						recomputeOutputsExistence();
+					})
+				);
 			});
 		};
 
@@ -131,13 +152,15 @@ export class NotebookEditorContextKeys {
 		recomputeOutputsExistence();
 		this._updateForInstalledExtension();
 
-		this._viewModelDisposables.add(this._editor.onDidChangeViewCells(e => {
-			[...e.splices].reverse().forEach(splice => {
-				const [start, deleted, newCells] = splice;
-				const deletedCellOutputStates = this._cellOutputsListeners.splice(start, deleted, ...newCells.map(addCellOutputsListener));
-				dispose(deletedCellOutputStates);
-			});
-		}));
+		this._viewModelDisposables.add(
+			this._editor.onDidChangeViewCells(e => {
+				[...e.splices].reverse().forEach(splice => {
+					const [start, deleted, newCells] = splice;
+					const deletedCellOutputStates = this._cellOutputsListeners.splice(start, deleted, ...newCells.map(addCellOutputsListener));
+					dispose(deletedCellOutputStates);
+				});
+			})
+		);
 		this._viewType.set(this._editor.textModel.viewType);
 	}
 	private _updateForExecution(e: ICellExecutionStateChangedEvent | IExecutionStateChangedEvent): void {
@@ -169,8 +192,7 @@ export class NotebookEditorContextKeys {
 
 		const viewType = this._editor.textModel.viewType;
 		const kernelExtensionId = KERNEL_EXTENSIONS.get(viewType);
-		this._missingKernelExtension.set(
-			!!kernelExtensionId && !(await this._extensionService.getExtension(kernelExtensionId)));
+		this._missingKernelExtension.set(!!kernelExtensionId && !(await this._extensionService.getExtension(kernelExtensionId)));
 	}
 
 	private _updateKernelContext(): void {
@@ -193,9 +215,11 @@ export class NotebookEditorContextKeys {
 
 		this._selectedKernelDisposables.clear();
 		if (selected) {
-			this._selectedKernelDisposables.add(selected.onDidChange(() => {
-				this._interruptibleKernel.set(selected?.implementsInterrupt ?? false);
-			}));
+			this._selectedKernelDisposables.add(
+				selected.onDidChange(() => {
+					this._interruptibleKernel.set(selected?.implementsInterrupt ?? false);
+				})
+			);
 		}
 	}
 

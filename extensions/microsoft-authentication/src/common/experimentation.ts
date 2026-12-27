@@ -8,7 +8,7 @@ import { getExperimentationService, IExperimentationService, IExperimentationTel
 export async function createExperimentationService(
 	context: vscode.ExtensionContext,
 	experimentationTelemetry: IExperimentationTelemetry,
-	isPreRelease: boolean,
+	isPreRelease: boolean
 ): Promise<IExperimentationService> {
 	const id = context.extension.id;
 	const version = context.extension.packageJSON.version;
@@ -18,7 +18,7 @@ export async function createExperimentationService(
 		version,
 		isPreRelease ? TargetPopulation.Insiders : TargetPopulation.Public,
 		experimentationTelemetry,
-		context.globalState,
+		context.globalState
 	) as unknown as IExperimentationService;
 	await service.initializePromise;
 	await service.initialFetch;

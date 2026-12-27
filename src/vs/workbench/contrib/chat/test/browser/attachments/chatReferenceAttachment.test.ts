@@ -13,12 +13,18 @@ import type { IActiveSubscriptionInfo, IAgentSubscription } from '../../../../..
 import { mock, upcastPartial } from '../../../../../../base/test/common/mock.js';
 import { AGENT_HOST_CHAT_OWNER_TIMEOUT_MS, resolveAgentHostChatOwner } from '../../../browser/agentSessions/agentHost/agentHostChatOwner.js';
 import { NullLogService } from '../../../../../../platform/log/common/log.js';
-import { buildChatUri, buildDefaultChatUri, SessionStatus, StateComponents, type ComponentToState, type SessionState } from '../../../../../../platform/agentHost/common/state/sessionState.js';
+import {
+	buildChatUri,
+	buildDefaultChatUri,
+	SessionStatus,
+	StateComponents,
+	type ComponentToState,
+	type SessionState
+} from '../../../../../../platform/agentHost/common/state/sessionState.js';
 import { ChatAttachmentWidgetRegistry, IChatAttachmentWidgetInstance } from '../../../browser/attachments/chatAttachmentWidgetRegistry.js';
 import { createChatReferenceVariableEntry, IChatRequestVariableEntry } from '../../../common/attachments/chatVariableEntries.js';
 
 suite('ChatReferenceAttachment', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	// A chat-reference entry's `value` is the opaque **backend** chat URI
@@ -32,7 +38,7 @@ suite('ChatReferenceAttachment', () => {
 			element: {} as HTMLElement,
 			onDidDelete: Event.None,
 			onDidOpen: Event.None,
-			dispose: () => { },
+			dispose: () => {}
 		};
 	}
 
@@ -46,12 +52,15 @@ suite('ChatReferenceAttachment', () => {
 
 		assert.deepStrictEqual(
 			{
-				chatReferenceMatched: registry.createWidget(chatReferenceEntry, { shouldFocusClearButton: false, supportsDeletion: false }, {} as HTMLElement, undefined) === fake,
-				genericMatched: registry.createWidget(genericEntry, { shouldFocusClearButton: false, supportsDeletion: false }, {} as HTMLElement, undefined) === fake,
+				chatReferenceMatched:
+					registry.createWidget(chatReferenceEntry, { shouldFocusClearButton: false, supportsDeletion: false }, {} as HTMLElement, undefined) ===
+					fake,
+				genericMatched:
+					registry.createWidget(genericEntry, { shouldFocusClearButton: false, supportsDeletion: false }, {} as HTMLElement, undefined) === fake
 			},
 			{
 				chatReferenceMatched: true,
-				genericMatched: false,
+				genericMatched: false
 			}
 		);
 
@@ -66,11 +75,16 @@ suite('ChatReferenceAttachment', () => {
 		const authority = 'remote.example__1';
 
 		class FakeConnection extends mock<IAgentConnection>() {
-			constructor(private readonly _sessions: readonly IAgentSessionMetadata[], private readonly _subscribed?: { readonly session: string; readonly state: SessionState }) {
+			constructor(
+				private readonly _sessions: readonly IAgentSessionMetadata[],
+				private readonly _subscribed?: { readonly session: string; readonly state: SessionState }
+			) {
 				super();
 			}
 			override getActiveSubscriptions(): readonly IActiveSubscriptionInfo[] {
-				return this._subscribed ? [{ resource: URI.parse(this._subscribed.session), kind: StateComponents.Session, refCount: 1, holders: [], status: 'snapshot' }] : [];
+				return this._subscribed
+					? [{ resource: URI.parse(this._subscribed.session), kind: StateComponents.Session, refCount: 1, holders: [], status: 'snapshot' }]
+					: [];
 			}
 			override getSubscriptionUnmanaged<T extends StateComponents>(): IAgentSubscription<ComponentToState[T]> | undefined {
 				const state = this._subscribed?.state;
@@ -88,47 +102,83 @@ suite('ChatReferenceAttachment', () => {
 		}
 
 		test('resolves owners on the given connection from held state, then its session records, never from the chat URI', async () => {
-			const connection = new FakeConnection([
-				{ session: URI.parse('copilotcli:/record-owner'), startTime: 0, modifiedTime: 0, chats: [{ chat: URI.parse(defaultChat), kind: 'default' }, { chat: URI.parse(peer), kind: 'peer' }] },
-			], { session: 'copilotcli:/subscribed-owner', state: upcastPartial<SessionState>({ defaultChat: buildDefaultChatUri('copilotcli:/subscribed-owner'), chats: [{ resource: subscribedChat, title: '', status: SessionStatus.Idle, modifiedAt: '' }] }) });
+			const connection = new FakeConnection(
+				[
+					{
+						session: URI.parse('copilotcli:/record-owner'),
+						startTime: 0,
+						modifiedTime: 0,
+						chats: [
+							{ chat: URI.parse(defaultChat), kind: 'default' },
+							{ chat: URI.parse(peer), kind: 'peer' }
+						]
+					}
+				],
+				{
+					session: 'copilotcli:/subscribed-owner',
+					state: upcastPartial<SessionState>({
+						defaultChat: buildDefaultChatUri('copilotcli:/subscribed-owner'),
+						chats: [{ resource: subscribedChat, title: '', status: SessionStatus.Idle, modifiedAt: '' }]
+					})
+				}
+			);
 			const owner = async (chat: string) => {
-				const resolved = await resolveAgentHostChatOwner(URI.parse(chat), connection, authority, new NullLogService(), AGENT_HOST_CHAT_OWNER_TIMEOUT_MS);
-				return resolved && { session: resolved.session.toString(), defaultChat: resolved.defaultChat, connectionAuthority: resolved.connectionAuthority };
+				const resolved = await resolveAgentHostChatOwner(
+					URI.parse(chat),
+					connection,
+					authority,
+					new NullLogService(),
+					AGENT_HOST_CHAT_OWNER_TIMEOUT_MS
+				);
+				return (
+					resolved && { session: resolved.session.toString(), defaultChat: resolved.defaultChat, connectionAuthority: resolved.connectionAuthority }
+				);
 			};
 
-			assert.deepStrictEqual({
-				peer: await owner(peer),
-				default: await owner(defaultChat),
-				subscribed: await owner(subscribedChat),
-				unknown: await owner(buildChatUri(encoded, 'unknown')),
-				// A legacy reference holding a bare session URI opens that session.
-				bareSession: await owner('copilotcli:/bare-session'),
-			}, {
-				peer: { session: 'copilotcli:/record-owner', defaultChat, connectionAuthority: authority },
-				default: { session: 'copilotcli:/record-owner', defaultChat, connectionAuthority: authority },
-				subscribed: { session: 'copilotcli:/subscribed-owner', defaultChat: buildDefaultChatUri('copilotcli:/subscribed-owner'), connectionAuthority: authority },
-				unknown: undefined,
-				bareSession: { session: 'copilotcli:/bare-session', defaultChat: undefined, connectionAuthority: authority },
-			});
+			assert.deepStrictEqual(
+				{
+					peer: await owner(peer),
+					default: await owner(defaultChat),
+					subscribed: await owner(subscribedChat),
+					unknown: await owner(buildChatUri(encoded, 'unknown')),
+					// A legacy reference holding a bare session URI opens that session.
+					bareSession: await owner('copilotcli:/bare-session')
+				},
+				{
+					peer: { session: 'copilotcli:/record-owner', defaultChat, connectionAuthority: authority },
+					default: { session: 'copilotcli:/record-owner', defaultChat, connectionAuthority: authority },
+					subscribed: {
+						session: 'copilotcli:/subscribed-owner',
+						defaultChat: buildDefaultChatUri('copilotcli:/subscribed-owner'),
+						connectionAuthority: authority
+					},
+					unknown: undefined,
+					bareSession: { session: 'copilotcli:/bare-session', defaultChat: undefined, connectionAuthority: authority }
+				}
+			);
 		});
 
 		test('gives up on a connection that fails or does not list its sessions in time', async () => {
 			const stalled = new FakeConnection([]);
-			stalled.listSessions = () => new Promise<IAgentSessionMetadata[]>(() => { });
+			stalled.listSessions = () => new Promise<IAgentSessionMetadata[]>(() => {});
 			const failing = new FakeConnection([]);
-			failing.listSessions = async () => { throw new Error('host unavailable'); };
+			failing.listSessions = async () => {
+				throw new Error('host unavailable');
+			};
 			const log = new TraceLog();
 
-			assert.deepStrictEqual({
-				stalled: await resolveAgentHostChatOwner(URI.parse(peer), stalled, 'stalled', log, 20),
-				failing: await resolveAgentHostChatOwner(URI.parse(peer), failing, 'failing', log, 20),
-				traces: log.traces.map(trace => trace.replace(/^\[AgentHostChatOwner\] (\S+) .*$/, '$1')),
-			}, {
-				stalled: undefined,
-				failing: undefined,
-				traces: ['stalled', 'failing'],
-			});
+			assert.deepStrictEqual(
+				{
+					stalled: await resolveAgentHostChatOwner(URI.parse(peer), stalled, 'stalled', log, 20),
+					failing: await resolveAgentHostChatOwner(URI.parse(peer), failing, 'failing', log, 20),
+					traces: log.traces.map(trace => trace.replace(/^\[AgentHostChatOwner\] (\S+) .*$/, '$1'))
+				},
+				{
+					stalled: undefined,
+					failing: undefined,
+					traces: ['stalled', 'failing']
+				}
+			);
 		});
 	});
-
 });

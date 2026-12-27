@@ -17,13 +17,25 @@ import { ServicesAccessor } from '../../../platform/instantiation/common/instant
 import { ContextKeyService } from '../../../platform/contextkey/browser/contextKeyService.js';
 import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
 import { TestConfigurationService } from '../../../platform/configuration/test/common/testConfigurationService.js';
-import { IWorkspaceContextService, toWorkspaceFolder, WorkbenchMode, WorkbenchState, type IWorkspaceFoldersChangeEvent } from '../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspaceContextService,
+	toWorkspaceFolder,
+	WorkbenchMode,
+	WorkbenchState,
+	type IWorkspaceFoldersChangeEvent
+} from '../../../platform/workspace/common/workspace.js';
 import { testIWorkspace } from '../../../platform/workspace/test/common/testWorkspace.js';
 import '../../browser/actions/layoutActions.js';
 import '../../browser/parts/auxiliarybar/auxiliaryBarActions.js';
 import { DEFAULT_EDITOR_PART_OPTIONS } from '../../browser/parts/editor/editor.js';
 import { WorkbenchContextKeysHandler } from '../../browser/contextkeys.js';
-import { canSwitchUntitledEditor, VirtualWorkspaceContext, WorkbenchModeContext, WorkbenchScopeContext, WorkspaceHasVirtualContentContext } from '../../common/contextkeys.js';
+import {
+	canSwitchUntitledEditor,
+	VirtualWorkspaceContext,
+	WorkbenchModeContext,
+	WorkbenchScopeContext,
+	WorkspaceHasVirtualContentContext
+} from '../../common/contextkeys.js';
 import { DEFAULT_EDITOR_ASSOCIATION, EditorInputCapabilities } from '../../common/editor.js';
 import { EditorInput } from '../../common/editor/editorInput.js';
 import { SideBySideEditorInput } from '../../common/editor/sideBySideEditorInput.js';
@@ -33,7 +45,6 @@ import { IEditorGroupsService } from '../../services/editor/common/editorGroupsS
 import { TestLayoutService, workbenchInstantiationService } from './workbenchTestServices.js';
 
 suite('Workbench Context Keys', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class ChatLayoutService extends TestLayoutService {
@@ -77,7 +88,7 @@ suite('Workbench Context Keys', () => {
 			onDidChangeWorkbenchScope: onDidChangeWorkbenchScope.event,
 			getWorkbenchMode: () => mode,
 			onDidChangeWorkbenchMode: onDidChangeWorkbenchMode.event,
-			onDidChangeWorkspaceFolders: onDidChangeWorkspaceFolders.event,
+			onDidChangeWorkspaceFolders: onDidChangeWorkspaceFolders.event
 		});
 		instantiationService.stub(IWorkbenchLayoutService, layoutService);
 		instantiationService.stub(IEditorGroupsService, 'partOptions', { ...DEFAULT_EDITOR_PART_OPTIONS });
@@ -97,20 +108,25 @@ suite('Workbench Context Keys', () => {
 		return { contextKeyService, setFolders, setScope, setMode };
 	}
 
-	const maximizeActionShown = (contextKeyService: ContextKeyService) => MenuRegistry.getMenuItems(MenuId.AuxiliaryBarTitle)
-		.some(item => isIMenuItem(item) && item.command.id === 'workbench.action.toggleMaximizedAuxiliaryBar' && (!item.when || item.when.evaluate(contextKeyService.getContext(null))));
+	const maximizeActionShown = (contextKeyService: ContextKeyService) =>
+		MenuRegistry.getMenuItems(MenuId.AuxiliaryBarTitle).some(
+			item =>
+				isIMenuItem(item) &&
+				item.command.id === 'workbench.action.toggleMaximizedAuxiliaryBar' &&
+				(!item.when || item.when.evaluate(contextKeyService.getContext(null)))
+		);
 
 	const snapshot = (contextKeyService: ContextKeyService) => ({
 		chatPartEnabled: contextKeyService.getContextKeyValue('chatPartEnabled'),
 		chatPartVisible: contextKeyService.getContextKeyValue('chatPartVisible'),
 		editorAreaHiddenByChat: contextKeyService.getContextKeyValue('editorAreaHiddenByChat'),
-		mainEditorAreaVisible: contextKeyService.getContextKeyValue('mainEditorAreaVisible'),
+		mainEditorAreaVisible: contextKeyService.getContextKeyValue('mainEditorAreaVisible')
 	});
 
 	test('the keys follow a chat part that the layout creates visible, without an event, once the window restored, and then follow it, and the virtual workspace keys follow folder changes', async () => {
 		const layoutService = new ChatLayoutService();
 		let restored!: () => void;
-		layoutService.whenRestored = new Promise<void>(resolve => restored = resolve);
+		layoutService.whenRestored = new Promise<void>(resolve => (restored = resolve));
 		layoutService.chatVisible = false;
 		layoutService.editorHidden = true;
 		const { contextKeyService, setFolders, setScope, setMode } = create(layoutService);
@@ -128,7 +144,7 @@ suite('Workbench Context Keys', () => {
 		assert.deepStrictEqual(modes, ['editor', 'agents', 'editor']);
 		const workspaceKeys = () => ({
 			scheme: VirtualWorkspaceContext.getValue(contextKeyService),
-			hasVirtualContent: WorkspaceHasVirtualContentContext.getValue(contextKeyService),
+			hasVirtualContent: WorkspaceHasVirtualContentContext.getValue(contextKeyService)
 		});
 		const mixed = workspaceKeys();
 		const atConstruction = { ...snapshot(contextKeyService), maximizeActionShown: maximizeActionShown(contextKeyService) };
@@ -157,29 +173,55 @@ suite('Workbench Context Keys', () => {
 		const local = workspaceKeys();
 		setFolders([virtualFolder], { added: [virtualFolder], removed: [localFolder], changed: [] });
 
-		assert.deepStrictEqual({ mixed, local, virtual: workspaceKeys() }, {
-			mixed: { scheme: '', hasVirtualContent: true },
-			local: { scheme: '', hasVirtualContent: false },
-			virtual: { scheme: 'test-vfs', hasVirtualContent: true },
-		});
-		assert.deepStrictEqual({ atConstruction, restoredKeys, paletteEnabled, hiddenChat, editorHidden: snapshot(contextKeyService) }, {
-			atConstruction: { chatPartEnabled: false, chatPartVisible: false, editorAreaHiddenByChat: true, mainEditorAreaVisible: false, maximizeActionShown: true },
-			restoredKeys: { chatPartEnabled: true, chatPartVisible: true, editorAreaHiddenByChat: false, mainEditorAreaVisible: true, maximizeActionShown: false },
-			paletteEnabled: true,
-			hiddenChat: { chatPartEnabled: true, chatPartVisible: false, editorAreaHiddenByChat: false, mainEditorAreaVisible: true },
-			editorHidden: { chatPartEnabled: true, chatPartVisible: true, editorAreaHiddenByChat: true, mainEditorAreaVisible: false },
-		});
+		assert.deepStrictEqual(
+			{ mixed, local, virtual: workspaceKeys() },
+			{
+				mixed: { scheme: '', hasVirtualContent: true },
+				local: { scheme: '', hasVirtualContent: false },
+				virtual: { scheme: 'test-vfs', hasVirtualContent: true }
+			}
+		);
+		assert.deepStrictEqual(
+			{ atConstruction, restoredKeys, paletteEnabled, hiddenChat, editorHidden: snapshot(contextKeyService) },
+			{
+				atConstruction: {
+					chatPartEnabled: false,
+					chatPartVisible: false,
+					editorAreaHiddenByChat: true,
+					mainEditorAreaVisible: false,
+					maximizeActionShown: true
+				},
+				restoredKeys: {
+					chatPartEnabled: true,
+					chatPartVisible: true,
+					editorAreaHiddenByChat: false,
+					mainEditorAreaVisible: true,
+					maximizeActionShown: false
+				},
+				paletteEnabled: true,
+				hiddenChat: { chatPartEnabled: true, chatPartVisible: false, editorAreaHiddenByChat: false, mainEditorAreaVisible: true },
+				editorHidden: { chatPartEnabled: true, chatPartVisible: true, editorAreaHiddenByChat: true, mainEditorAreaVisible: false }
+			}
+		);
 	});
 
 	test('the editor area toggle follows the layout', async () => {
 		const calls: string[] = [];
 		const state = { chatVisible: false, editorHidden: false };
-		const layoutService = new class extends TestLayoutService {
-			override isVisible(part: Parts): boolean { return part === Parts.CHAT_PART ? state.chatVisible : true; }
-			override isEditorHiddenByChat(): boolean { return state.editorHidden; }
-			override setEditorHiddenByChat(hidden: boolean): void { calls.push(`setEditorHiddenByChat(${hidden})`); }
-			override toggleMaximizedPanel(): void { calls.push('toggleMaximizedPanel'); }
-		};
+		const layoutService = new (class extends TestLayoutService {
+			override isVisible(part: Parts): boolean {
+				return part === Parts.CHAT_PART ? state.chatVisible : true;
+			}
+			override isEditorHiddenByChat(): boolean {
+				return state.editorHidden;
+			}
+			override setEditorHiddenByChat(hidden: boolean): void {
+				calls.push(`setEditorHiddenByChat(${hidden})`);
+			}
+			override toggleMaximizedPanel(): void {
+				calls.push('toggleMaximizedPanel');
+			}
+		})();
 		const accessor = { get: () => layoutService } as unknown as ServicesAccessor;
 		const run = (id: string) => CommandsRegistry.getCommand(id)!.handler(accessor);
 
@@ -189,41 +231,61 @@ suite('Workbench Context Keys', () => {
 		state.editorHidden = true;
 		await run('workbench.action.toggleEditorVisibility');
 
-		assert.deepStrictEqual(calls, [
-			'toggleMaximizedPanel',
-			'setEditorHiddenByChat(true)',
-			'setEditorHiddenByChat(false)',
-		]);
+		assert.deepStrictEqual(calls, ['toggleMaximizedPanel', 'setEditorHiddenByChat(true)', 'setEditorHiddenByChat(false)']);
 	});
 
 	test('the watermark of the empty editor group offers to hide the editor area only while the chat part shows, with that group alone, in the main window of an editor window, and not while the secondary side bar is maximized over it', () => {
-		const shown = (keys: { chatPartVisible?: boolean; isSessionsWindow?: boolean; isAuxiliaryWindow?: boolean; editorPartMultipleEditorGroups?: boolean; auxiliaryBarMaximized?: boolean }) => {
+		const shown = (keys: {
+			chatPartVisible?: boolean;
+			isSessionsWindow?: boolean;
+			isAuxiliaryWindow?: boolean;
+			editorPartMultipleEditorGroups?: boolean;
+			auxiliaryBarMaximized?: boolean;
+		}) => {
 			const contextKeyService = disposables.add(new ContextKeyService(new TestConfigurationService()));
 			for (const [key, value] of Object.entries(keys)) {
 				contextKeyService.createKey(key, value);
 			}
 			return MenuRegistry.getMenuItems(MenuId.EditorGroupWatermarkToolbar)
 				.filter(isIMenuItem)
-				.filter(item => item.command.id === 'workbench.action.hideEditorAreaForChat' && (!item.when || item.when.evaluate(contextKeyService.getContext(null))))
+				.filter(
+					item =>
+						item.command.id === 'workbench.action.hideEditorAreaForChat' && (!item.when || item.when.evaluate(contextKeyService.getContext(null)))
+				)
 				.map(item => ({ title: item.command.title, icon: (item.command.icon as { id: string } | undefined)?.id, group: item.group }));
 		};
 		const steps: string[] = [];
-		const layoutService = new class extends TestLayoutService {
-			override isVisible(part: Parts): boolean { return part === Parts.CHAT_PART; }
-			override setEditorHiddenByChat(hidden: boolean): void { steps.push(`setEditorHiddenByChat(${hidden})`); }
-		}();
+		const layoutService = new (class extends TestLayoutService {
+			override isVisible(part: Parts): boolean {
+				return part === Parts.CHAT_PART;
+			}
+			override setEditorHiddenByChat(hidden: boolean): void {
+				steps.push(`setEditorHiddenByChat(${hidden})`);
+			}
+		})();
 		CommandsRegistry.getCommand('workbench.action.hideEditorAreaForChat')!.handler({ get: () => layoutService } as unknown as ServicesAccessor);
 
 		const offered = [{ title: { value: 'Hide Editor Area', original: 'Hide Editor Area' }, icon: 'close', group: 'navigation' }];
-		assert.deepStrictEqual({
-			chatShows: shown({ chatPartVisible: true }),
-			chatHidden: shown({ chatPartVisible: false }),
-			agentsWindow: shown({ chatPartVisible: true, isSessionsWindow: true }),
-			auxiliaryWindow: shown({ chatPartVisible: true, isAuxiliaryWindow: true }),
-			otherGroups: shown({ chatPartVisible: true, editorPartMultipleEditorGroups: true }),
-			secondarySideBarMaximized: shown({ chatPartVisible: true, auxiliaryBarMaximized: true }),
-			steps,
-		}, { chatShows: offered, chatHidden: [], agentsWindow: [], auxiliaryWindow: [], otherGroups: [], secondarySideBarMaximized: [], steps: ['setEditorHiddenByChat(true)'] });
+		assert.deepStrictEqual(
+			{
+				chatShows: shown({ chatPartVisible: true }),
+				chatHidden: shown({ chatPartVisible: false }),
+				agentsWindow: shown({ chatPartVisible: true, isSessionsWindow: true }),
+				auxiliaryWindow: shown({ chatPartVisible: true, isAuxiliaryWindow: true }),
+				otherGroups: shown({ chatPartVisible: true, editorPartMultipleEditorGroups: true }),
+				secondarySideBarMaximized: shown({ chatPartVisible: true, auxiliaryBarMaximized: true }),
+				steps
+			},
+			{
+				chatShows: offered,
+				chatHidden: [],
+				agentsWindow: [],
+				auxiliaryWindow: [],
+				otherGroups: [],
+				secondarySideBarMaximized: [],
+				steps: ['setEditorHiddenByChat(true)']
+			}
+		);
 	});
 
 	test('canSwitchUntitledEditor distinguishes text-backed editors from binary custom editors', () => {
@@ -233,45 +295,60 @@ suite('Workbench Context Keys', () => {
 			constructor(
 				override readonly resource: URI,
 				private readonly id: string,
-				private readonly caps: EditorInputCapabilities = EditorInputCapabilities.None,
+				private readonly caps: EditorInputCapabilities = EditorInputCapabilities.None
 			) {
 				super();
 			}
 
-			override get typeId(): string { return 'test.editor'; }
-			override get editorId(): string { return this.id; }
-			override get capabilities(): EditorInputCapabilities { return this.caps; }
+			override get typeId(): string {
+				return 'test.editor';
+			}
+			override get editorId(): string {
+				return this.id;
+			}
+			override get capabilities(): EditorInputCapabilities {
+				return this.caps;
+			}
 		}
-		const noModels = new class extends mock<IModelService>() {
-			override getModel(): ITextModel | null { return null; }
-		};
-		const withModel = new class extends mock<IModelService>() {
-			override getModel(): ITextModel | null { return new class extends mock<ITextModel>() { }; }
-		};
+		const noModels = new (class extends mock<IModelService>() {
+			override getModel(): ITextModel | null {
+				return null;
+			}
+		})();
+		const withModel = new (class extends mock<IModelService>() {
+			override getModel(): ITextModel | null {
+				return new (class extends mock<ITextModel>() {})();
+			}
+		})();
 		const defaultUntitled = disposables.add(new TestEditorInput(untitled, DEFAULT_EDITOR_ASSOCIATION.id, EditorInputCapabilities.Untitled));
-		const textCustomUntitled = disposables.add(new TestEditorInput(untitled, 'vscode.markdown.editor', EditorInputCapabilities.Untitled | EditorInputCapabilities.UsesTextModel));
+		const textCustomUntitled = disposables.add(
+			new TestEditorInput(untitled, 'vscode.markdown.editor', EditorInputCapabilities.Untitled | EditorInputCapabilities.UsesTextModel)
+		);
 		const binaryCustomUntitled = disposables.add(new TestEditorInput(untitled, 'luna.editor', EditorInputCapabilities.Untitled));
 		const binaryCustomFile = disposables.add(new TestEditorInput(file, 'luna.editor'));
-		const editorService = new class extends mock<IEditorService>() { };
+		const editorService = new (class extends mock<IEditorService>() {})();
 		const splitDefaultUntitled = disposables.add(new SideBySideEditorInput(undefined, undefined, defaultUntitled, defaultUntitled, editorService));
 		const splitBinaryUntitled = disposables.add(new SideBySideEditorInput(undefined, undefined, binaryCustomUntitled, binaryCustomUntitled, editorService));
 
-		assert.deepStrictEqual({
-			defaultUntitled: canSwitchUntitledEditor(defaultUntitled, noModels),
-			splitDefaultUntitled: canSwitchUntitledEditor(splitDefaultUntitled, withModel),
-			splitBinaryUntitled: canSwitchUntitledEditor(splitBinaryUntitled, withModel),
-			textCustomWithModel: canSwitchUntitledEditor(textCustomUntitled, withModel),
-			textCustomWithoutModel: canSwitchUntitledEditor(textCustomUntitled, noModels),
-			binaryCustomWithStaleModel: canSwitchUntitledEditor(binaryCustomUntitled, withModel),
-			binaryCustomFile: canSwitchUntitledEditor(binaryCustomFile, noModels),
-		}, {
-			defaultUntitled: true,
-			splitDefaultUntitled: true,
-			splitBinaryUntitled: false,
-			textCustomWithModel: true,
-			textCustomWithoutModel: false,
-			binaryCustomWithStaleModel: false,
-			binaryCustomFile: true,
-		});
+		assert.deepStrictEqual(
+			{
+				defaultUntitled: canSwitchUntitledEditor(defaultUntitled, noModels),
+				splitDefaultUntitled: canSwitchUntitledEditor(splitDefaultUntitled, withModel),
+				splitBinaryUntitled: canSwitchUntitledEditor(splitBinaryUntitled, withModel),
+				textCustomWithModel: canSwitchUntitledEditor(textCustomUntitled, withModel),
+				textCustomWithoutModel: canSwitchUntitledEditor(textCustomUntitled, noModels),
+				binaryCustomWithStaleModel: canSwitchUntitledEditor(binaryCustomUntitled, withModel),
+				binaryCustomFile: canSwitchUntitledEditor(binaryCustomFile, noModels)
+			},
+			{
+				defaultUntitled: true,
+				splitDefaultUntitled: true,
+				splitBinaryUntitled: false,
+				textCustomWithModel: true,
+				textCustomWithoutModel: false,
+				binaryCustomWithStaleModel: false,
+				binaryCustomFile: true
+			}
+		);
 	});
 });

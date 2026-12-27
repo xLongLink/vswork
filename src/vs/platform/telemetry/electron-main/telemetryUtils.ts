@@ -7,7 +7,11 @@ import { getDevDeviceId } from '../../../base/node/id.js';
 import { ILogService } from '../../log/common/log.js';
 import { IStateService } from '../../state/node/state.js';
 import { machineIdKey, sqmIdKey, devDeviceIdKey } from '../common/telemetry.js';
-import { resolveMachineId as resolveNodeMachineId, resolveSqmId as resolveNodeSqmId, resolveDevDeviceId as resolveNodeDevDeviceId } from '../node/telemetryUtils.js';
+import {
+	resolveMachineId as resolveNodeMachineId,
+	resolveSqmId as resolveNodeSqmId,
+	resolveDevDeviceId as resolveNodeDevDeviceId
+} from '../node/telemetryUtils.js';
 
 export async function resolveMachineId(stateService: IStateService, logService: ILogService): Promise<string> {
 	logService.trace('Resolving machine identifier...');

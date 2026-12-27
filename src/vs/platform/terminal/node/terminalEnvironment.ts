@@ -95,7 +95,7 @@ export async function getShellIntegrationInjection(
 	const scopedDownShellEnvs = ['PATH', 'VIRTUAL_ENV', 'HOME', 'SHELL', 'PWD'];
 	if (shellLaunchConfig.shellIntegrationEnvironmentReporting) {
 		if (isWindows) {
-			const enableWindowsEnvReporting = options.windowsUseConptyDll || windowsBuildNumber >= 22631 && shell !== 'bash.exe';
+			const enableWindowsEnvReporting = options.windowsUseConptyDll || (windowsBuildNumber >= 22631 && shell !== 'bash.exe');
 			if (enableWindowsEnvReporting) {
 				envMixin.VSCODE_SHELL_ENV_REPORTING = scopedDownShellEnvs.join(',');
 			}
@@ -164,7 +164,10 @@ export async function getShellIntegrationInjection(
 				newArgs = shellIntegrationArgs.get(ShellIntegrationExecutable.Fish);
 			} else if (areZshBashFishLoginArgs(originalArgs)) {
 				newArgs = shellIntegrationArgs.get(ShellIntegrationExecutable.FishLogin);
-			} else if (originalArgs === shellIntegrationArgs.get(ShellIntegrationExecutable.Fish) || originalArgs === shellIntegrationArgs.get(ShellIntegrationExecutable.FishLogin)) {
+			} else if (
+				originalArgs === shellIntegrationArgs.get(ShellIntegrationExecutable.Fish) ||
+				originalArgs === shellIntegrationArgs.get(ShellIntegrationExecutable.FishLogin)
+			) {
 				newArgs = originalArgs;
 			}
 			if (!newArgs) {
@@ -199,7 +202,10 @@ export async function getShellIntegrationInjection(
 			} else if (areZshBashFishLoginArgs(originalArgs)) {
 				newArgs = shellIntegrationArgs.get(ShellIntegrationExecutable.ZshLogin);
 				addEnvMixinPathPrefix(options, envMixin, shell);
-			} else if (originalArgs === shellIntegrationArgs.get(ShellIntegrationExecutable.Zsh) || originalArgs === shellIntegrationArgs.get(ShellIntegrationExecutable.ZshLogin)) {
+			} else if (
+				originalArgs === shellIntegrationArgs.get(ShellIntegrationExecutable.Zsh) ||
+				originalArgs === shellIntegrationArgs.get(ShellIntegrationExecutable.ZshLogin)
+			) {
 				newArgs = originalArgs;
 			}
 			if (!newArgs) {
@@ -321,7 +327,7 @@ enum ShellIntegrationExecutable {
 	ZshLogin = 'zsh-login',
 	Bash = 'bash',
 	Fish = 'fish',
-	FishLogin = 'fish-login',
+	FishLogin = 'fish-login'
 }
 
 const shellIntegrationArgs: Map<ShellIntegrationExecutable, string[]> = new Map();
@@ -344,10 +350,12 @@ function arePwshLoginArgs(originalArgs: SingleOrMany<string>): boolean {
 	if (isString(originalArgs)) {
 		return pwshLoginArgs.includes(originalArgs.toLowerCase());
 	} else {
-		return originalArgs.length === 1 && pwshLoginArgs.includes(originalArgs[0].toLowerCase()) ||
+		return (
+			(originalArgs.length === 1 && pwshLoginArgs.includes(originalArgs[0].toLowerCase())) ||
 			(originalArgs.length === 2 &&
-				(((pwshLoginArgs.includes(originalArgs[0].toLowerCase())) || pwshLoginArgs.includes(originalArgs[1].toLowerCase())))
-				&& ((pwshImpliedArgs.includes(originalArgs[0].toLowerCase())) || pwshImpliedArgs.includes(originalArgs[1].toLowerCase())));
+				(pwshLoginArgs.includes(originalArgs[0].toLowerCase()) || pwshLoginArgs.includes(originalArgs[1].toLowerCase())) &&
+				(pwshImpliedArgs.includes(originalArgs[0].toLowerCase()) || pwshImpliedArgs.includes(originalArgs[1].toLowerCase())))
+		);
 	}
 }
 
@@ -355,7 +363,7 @@ function arePwshImpliedArgs(originalArgs: SingleOrMany<string>): boolean {
 	if (isString(originalArgs)) {
 		return pwshImpliedArgs.includes(originalArgs.toLowerCase());
 	} else {
-		return originalArgs.length === 0 || originalArgs?.length === 1 && pwshImpliedArgs.includes(originalArgs[0].toLowerCase());
+		return originalArgs.length === 0 || (originalArgs?.length === 1 && pwshImpliedArgs.includes(originalArgs[0].toLowerCase()));
 	}
 }
 
@@ -363,8 +371,10 @@ function areZshBashFishLoginArgs(originalArgs: SingleOrMany<string>): boolean {
 	if (!isString(originalArgs)) {
 		originalArgs = originalArgs.filter(arg => !shInteractiveArgs.includes(arg.toLowerCase()));
 	}
-	return isString(originalArgs) && shLoginArgs.includes(originalArgs.toLowerCase())
-		|| !isString(originalArgs) && originalArgs.length === 1 && shLoginArgs.includes(originalArgs[0].toLowerCase());
+	return (
+		(isString(originalArgs) && shLoginArgs.includes(originalArgs.toLowerCase())) ||
+		(!isString(originalArgs) && originalArgs.length === 1 && shLoginArgs.includes(originalArgs[0].toLowerCase()))
+	);
 }
 
 /**
@@ -386,7 +396,7 @@ const secretValuePatterns = [
 	// Slack tokens
 	/^xox[pbar]\-[A-Za-z0-9\-]+$/,
 	// Azure/MS tokens (common patterns)
-	/^[a-zA-Z0-9]{32,}$/,
+	/^[a-zA-Z0-9]{32,}$/
 ];
 
 /**

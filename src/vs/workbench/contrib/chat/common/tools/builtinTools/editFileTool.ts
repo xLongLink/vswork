@@ -14,7 +14,18 @@ import { INotebookService } from '../../../../notebook/common/notebookService.js
 import { ICodeMapperService } from '../../editing/chatCodeMapperService.js';
 import { ChatModel } from '../../model/chatModel.js';
 import { IChatService } from '../../chatService/chatService.js';
-import { CountTokensCallback, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolInvocationPresentation, ToolProgress } from '../languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolInvocationPresentation,
+	ToolProgress
+} from '../languageModelToolsService.js';
 
 export const ExtensionEditToolId = 'vscode_editFile';
 export const InternalEditToolId = 'vscode_editFile_internal';
@@ -22,7 +33,7 @@ export const EditToolData: IToolData = {
 	id: InternalEditToolId,
 	displayName: '', // not used
 	modelDescription: '', // Not used
-	source: ToolDataSource.Internal,
+	source: ToolDataSource.Internal
 };
 
 export interface EditToolParams {
@@ -32,12 +43,11 @@ export interface EditToolParams {
 }
 
 export class EditTool implements IToolImpl {
-
 	constructor(
 		@IChatService private readonly chatService: IChatService,
 		@ICodeMapperService private readonly codeMapperService: ICodeMapperService,
-		@INotebookService private readonly notebookService: INotebookService,
-	) { }
+		@INotebookService private readonly notebookService: INotebookService
+	) {}
 
 	async invoke(invocation: IToolInvocation, countTokens: CountTokensCallback, _progress: ToolProgress, token: CancellationToken): Promise<IToolResult> {
 		if (!invocation.context) {
@@ -65,7 +75,7 @@ export class EditTool implements IToolImpl {
 			content: new MarkdownString('\n````\n')
 		});
 		// Signal start.
-		if (this.notebookService.hasSupportedNotebooks(uri) && (this.notebookService.getNotebookTextModel(uri))) {
+		if (this.notebookService.hasSupportedNotebooks(uri) && this.notebookService.getNotebookTextModel(uri)) {
 			model.acceptResponseProgress(request, {
 				kind: 'notebookEdit',
 				edits: [],
@@ -84,23 +94,27 @@ export class EditTool implements IToolImpl {
 			throw new Error('This tool must be called from within an editing session');
 		}
 
-		const result = await this.codeMapperService.mapCode({
-			codeBlocks: [{ code: parameters.code, resource: uri, markdownBeforeBlock: parameters.explanation }],
-			location: 'tool',
-			chatRequestId: invocation.chatRequestId,
-			chatRequestModel: invocation.modelId,
-			chatSessionResource: invocation.context.sessionResource,
-		}, {
-			textEdit: (target, edits) => {
-				model.acceptResponseProgress(request, { kind: 'textEdit', uri: target, edits });
+		const result = await this.codeMapperService.mapCode(
+			{
+				codeBlocks: [{ code: parameters.code, resource: uri, markdownBeforeBlock: parameters.explanation }],
+				location: 'tool',
+				chatRequestId: invocation.chatRequestId,
+				chatRequestModel: invocation.modelId,
+				chatSessionResource: invocation.context.sessionResource
 			},
-			notebookEdit(target, edits) {
-				model.acceptResponseProgress(request, { kind: 'notebookEdit', uri: target, edits });
+			{
+				textEdit: (target, edits) => {
+					model.acceptResponseProgress(request, { kind: 'textEdit', uri: target, edits });
+				},
+				notebookEdit(target, edits) {
+					model.acceptResponseProgress(request, { kind: 'notebookEdit', uri: target, edits });
+				}
 			},
-		}, token);
+			token
+		);
 
 		// Signal end.
-		if (this.notebookService.hasSupportedNotebooks(uri) && (this.notebookService.getNotebookTextModel(uri))) {
+		if (this.notebookService.hasSupportedNotebooks(uri) && this.notebookService.getNotebookTextModel(uri)) {
 			model.acceptResponseProgress(request, { kind: 'notebookEdit', uri, edits: [], done: true });
 		} else {
 			model.acceptResponseProgress(request, { kind: 'textEdit', uri, edits: [], done: true });
@@ -111,15 +125,14 @@ export class EditTool implements IToolImpl {
 		}
 
 		let dispose: IDisposable;
-		await new Promise((resolve) => {
+		await new Promise(resolve => {
 			// The file will not be modified until the first edits start streaming in,
 			// so wait until we see that it _was_ modified before waiting for it to be done.
 			let wasFileBeingModified = false;
 
-			dispose = autorun((r) => {
-
+			dispose = autorun(r => {
 				const entries = editSession.entries.read(r);
-				const currentFile = entries?.find((e) => isEqual(e.modifiedURI, uri));
+				const currentFile = entries?.find(e => isEqual(e.modifiedURI, uri));
 				if (currentFile) {
 					if (currentFile.isCurrentlyBeingModifiedBy.read(r)) {
 						wasFileBeingModified = true;

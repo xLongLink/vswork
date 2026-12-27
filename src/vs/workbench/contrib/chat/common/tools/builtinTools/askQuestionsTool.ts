@@ -11,7 +11,15 @@ import { Disposable } from '../../../../../../base/common/lifecycle.js';
 import { hasKey } from '../../../../../../base/common/types.js';
 import { generateUuid } from '../../../../../../base/common/uuid.js';
 import { localize } from '../../../../../../nls.js';
-import { IChatQuestion, IChatQuestionAnswers, IChatQuestionAnswerValue, IChatMultiSelectAnswer, IChatService, IChatSingleSelectAnswer, IChatToolInvocation } from '../../chatService/chatService.js';
+import {
+	IChatQuestion,
+	IChatQuestionAnswers,
+	IChatQuestionAnswerValue,
+	IChatMultiSelectAnswer,
+	IChatService,
+	IChatSingleSelectAnswer,
+	IChatToolInvocation
+} from '../../chatService/chatService.js';
 import { ChatQuestionCarouselData } from '../../model/chatProgressTypes/chatQuestionCarouselData.js';
 import { IChatRequestModel } from '../../model/chatModel.js';
 import { ChatConfiguration, ChatPermissionLevel } from '../../constants.js';
@@ -19,7 +27,17 @@ import { IConfigurationService } from '../../../../../../platform/configuration/
 import { StopWatch } from '../../../../../../base/common/stopwatch.js';
 import { ILogService } from '../../../../../../platform/log/common/log.js';
 import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
-import { CountTokensCallback, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolProgress } from '../languageModelToolsService.js';
+import {
+	CountTokensCallback,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolProgress
+} from '../languageModelToolsService.js';
 import { ThemeIcon } from '../../../../../../base/common/themables.js';
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { raceCancellation } from '../../../../../../base/common/async.js';
@@ -29,8 +47,7 @@ import { TerminalToolId } from '../terminalToolIds.js';
 /**
  * Response returned to the model when the user is not available (autopilot mode).
  */
-export const AUTOPILOT_ASK_USER_RESPONSE =
-	'The user is not available to respond and will review your work later. Work autonomously and make good decisions.';
+export const AUTOPILOT_ASK_USER_RESPONSE = 'The user is not available to respond and will review your work later. Work autonomously and make good decisions.';
 
 // Use a distinct id to avoid clashing with extension-provided tools
 export const AskQuestionsToolId = 'vscode_askQuestions';
@@ -48,7 +65,7 @@ const SoftLimits = {
 } as const;
 
 const HardLimits = {
-	header: 75,
+	header: 75
 } as const;
 
 function truncateToLimit(value: string | undefined, limit: number): string | undefined {
@@ -110,7 +127,8 @@ export function createAskQuestionsToolData(): IToolData {
 			},
 			allowFreeformInput: {
 				type: 'boolean',
-				description: 'Allow freeform text answers in addition to option selection. Defaults to true; set to false to restrict to predefined options only.'
+				description:
+					'Allow freeform text answers in addition to option selection. Defaults to true; set to false to restrict to predefined options only.'
 			},
 			message: {
 				type: 'string',
@@ -162,8 +180,12 @@ export function createAskQuestionsToolData(): IToolData {
 		canBeReferencedInPrompt: false,
 		icon: ThemeIcon.fromId(Codicon.question.id),
 		displayName: localize('tool.askQuestions.displayName', 'Ask Clarifying Questions'),
-		userDescription: localize('tool.askQuestions.userDescription', 'Ask structured clarifying questions using single select, multi-select, or freeform inputs to collect task requirements before proceeding.'),
-		modelDescription: 'Use this tool to ask the user a small number of clarifying questions before proceeding. Provide the questions array with concise headers and prompts. Use options for fixed choices, set multiSelect when multiple selections are allowed. Users can always provide a freeform text answer alongside options unless you set allowFreeformInput to false.',
+		userDescription: localize(
+			'tool.askQuestions.userDescription',
+			'Ask structured clarifying questions using single select, multi-select, or freeform inputs to collect task requirements before proceeding.'
+		),
+		modelDescription:
+			'Use this tool to ask the user a small number of clarifying questions before proceeding. Provide the questions array with concise headers and prompts. Use options for fixed choices, set multiSelect when multiple selections are allowed. Users can always provide a freeform text answer alongside options unless you set allowFreeformInput to false.',
 		source: ToolDataSource.Internal,
 		inputSchema
 	};
@@ -172,12 +194,11 @@ export function createAskQuestionsToolData(): IToolData {
 export const AskQuestionsToolData: IToolData = createAskQuestionsToolData();
 
 export class AskQuestionsTool extends Disposable implements IToolImpl {
-
 	constructor(
 		@IChatService private readonly chatService: IChatService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@ILogService private readonly logService: ILogService,
-		@IConfigurationService private readonly configService: IConfigurationService,
+		@IConfigurationService private readonly configService: IConfigurationService
 	) {
 		super();
 	}
@@ -218,7 +239,9 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 
 		const { carousel, idToHeaderMap } = this.toQuestionCarousel(questions, resolveId);
 		carousel.terminalId = this.extractTerminalId(request);
-		this.logService.trace(`[AskQuestionsTool] request=${request.id} terminalExecutionId=${request.terminalExecutionId ?? 'undefined'} carousel.terminalId=${carousel.terminalId ?? 'undefined'}`);
+		this.logService.trace(
+			`[AskQuestionsTool] request=${request.id} terminalExecutionId=${request.terminalExecutionId ?? 'undefined'} carousel.terminalId=${carousel.terminalId ?? 'undefined'}`
+		);
 		this.chatService.appendProgress(request, carousel);
 		const externalAnswerListener = this.chatService.onDidReceiveQuestionCarouselAnswer(event => {
 			if (event.resolveId !== carousel.resolveId || carousel.isUsed) {
@@ -251,10 +274,12 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 		if (carousel.dismissedByTerminalInput && carousel.terminalId) {
 			this.logService.info(`[AskQuestionsTool] Carousel dismissed because user typed directly in terminal ${carousel.terminalId}`);
 			return {
-				content: [{
-					kind: 'text',
-					value: `The user is replying to the terminal prompts directly. Do not ask more questions or send input to the terminal. You will be automatically notified when the command in terminal ${carousel.terminalId} completes.`
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: `The user is replying to the terminal prompts directly. Do not ask more questions or send input to the terminal. You will be automatically notified when the command in terminal ${carousel.terminalId} completes.`
+					}
+				]
 			};
 		}
 
@@ -263,10 +288,21 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 		const converted = this.convertCarouselAnswers(questions, answerResult?.answers, idToHeaderMap);
 		const { answeredCount, skippedCount, freeTextCount, recommendedAvailableCount, recommendedSelectedCount } = this.collectMetrics(questions, converted);
 
-		this.sendTelemetry(invocation.chatRequestId, questions.length, answeredCount, skippedCount, freeTextCount, recommendedAvailableCount, recommendedSelectedCount, stopWatch.elapsed());
+		this.sendTelemetry(
+			invocation.chatRequestId,
+			questions.length,
+			answeredCount,
+			skippedCount,
+			freeTextCount,
+			recommendedAvailableCount,
+			recommendedSelectedCount,
+			stopWatch.elapsed()
+		);
 
 		const toolResultJson = JSON.stringify(converted);
-		this.logService.trace(`[AskQuestionsTool] Returning tool result with metrics: questions=${questions.length}, answered=${answeredCount}, skipped=${skippedCount}, freeText=${freeTextCount}, recommendedAvailable=${recommendedAvailableCount}, recommendedSelected=${recommendedSelectedCount}`);
+		this.logService.trace(
+			`[AskQuestionsTool] Returning tool result with metrics: questions=${questions.length}, answered=${answeredCount}, skipped=${skippedCount}, freeText=${freeTextCount}, recommendedAvailable=${recommendedAvailableCount}, recommendedSelected=${recommendedSelectedCount}`
+		);
 		return {
 			content: [{ kind: 'text', value: toolResultJson }]
 		};
@@ -282,18 +318,26 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 
 		for (const question of questions) {
 			if (question.options && question.options.length === 1 && !question.allowFreeformInput) {
-				throw new Error(localize('askQuestionsTool.invalidOptions', 'Question "{0}" must have at least two options, or set allowFreeformInput when providing a single option, or omit options for free text input.', question.header));
+				throw new Error(
+					localize(
+						'askQuestionsTool.invalidOptions',
+						'Question "{0}" must have at least two options, or set allowFreeformInput when providing a single option, or omit options for free text input.',
+						question.header
+					)
+				);
 			}
 		}
 
 		const questionCount = questions.length;
 		const headers = questions.map(q => q.header).join(', ');
-		const message = questionCount === 1
-			? localize('askQuestionsTool.invocation.single', 'Asking a question ({0})', headers)
-			: localize('askQuestionsTool.invocation.multiple', 'Asking {0} questions ({1})', questionCount, headers);
-		const pastMessage = questionCount === 1
-			? localize('askQuestionsTool.invocation.single.past', 'Asked a question ({0})', headers)
-			: localize('askQuestionsTool.invocation.multiple.past', 'Asked {0} questions ({1})', questionCount, headers);
+		const message =
+			questionCount === 1
+				? localize('askQuestionsTool.invocation.single', 'Asking a question ({0})', headers)
+				: localize('askQuestionsTool.invocation.multiple', 'Asking {0} questions ({1})', questionCount, headers);
+		const pastMessage =
+			questionCount === 1
+				? localize('askQuestionsTool.invocation.single.past', 'Asked a question ({0})', headers)
+				: localize('askQuestionsTool.invocation.multiple.past', 'Asked {0} questions ({1})', questionCount, headers);
 
 		return {
 			invocationMessage: new MarkdownString(message),
@@ -301,7 +345,10 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 		};
 	}
 
-	private getRequest(chatSessionResource: URI | undefined, chatRequestId: string | undefined): { request: IChatRequestModel | undefined; sessionResource: URI | undefined } {
+	private getRequest(
+		chatSessionResource: URI | undefined,
+		chatRequestId: string | undefined
+	): { request: IChatRequestModel | undefined; sessionResource: URI | undefined } {
 		if (!chatSessionResource) {
 			return { request: undefined, sessionResource: undefined };
 		}
@@ -427,7 +474,11 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 		};
 	}
 
-	protected convertCarouselAnswers(questions: IQuestion[], carouselAnswers: IChatQuestionAnswers | undefined, idToHeaderMap: Map<string, string>): IAnswerResult {
+	protected convertCarouselAnswers(
+		questions: IQuestion[],
+		carouselAnswers: IChatQuestionAnswers | undefined,
+		idToHeaderMap: Map<string, string>
+	): IAnswerResult {
 		const result: IAnswerResult = { answers: {} };
 
 		if (carouselAnswers) {
@@ -454,7 +505,9 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 			// Look up the answer using the internal ID that was used in the carousel
 			const internalId = headerToIdMap.get(question.header);
 			const answer: IChatQuestionAnswerValue | undefined = internalId ? carouselAnswers[internalId] : undefined;
-			this.logService.trace(`[AskQuestionsTool] Processing question "${question.header}" (internal ID: ${internalId}), raw answer: ${JSON.stringify(answer)}, type: ${typeof answer}`);
+			this.logService.trace(
+				`[AskQuestionsTool] Processing question "${question.header}" (internal ID: ${internalId}), raw answer: ${JSON.stringify(answer)}, type: ${typeof answer}`
+			);
 
 			if (answer === undefined) {
 				result.answers[question.header] = {
@@ -531,7 +584,10 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 		return result;
 	}
 
-	private collectMetrics(questions: IQuestion[], result: IAnswerResult): { answeredCount: number; skippedCount: number; freeTextCount: number; recommendedAvailableCount: number; recommendedSelectedCount: number } {
+	private collectMetrics(
+		questions: IQuestion[],
+		result: IAnswerResult
+	): { answeredCount: number; skippedCount: number; freeTextCount: number; recommendedAvailableCount: number; recommendedSelectedCount: number } {
 		const answers = Object.values(result.answers);
 		const answeredCount = answers.filter(a => !a.skipped).length;
 		const skippedCount = answers.filter(a => a.skipped).length;
@@ -564,7 +620,7 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 			answers[question.header] = {
 				selected: [],
 				freeText: AUTOPILOT_ASK_USER_RESPONSE,
-				skipped: false,
+				skipped: false
 			};
 		}
 		return {
@@ -576,7 +632,11 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 	 * Build carousel answer data keyed by carousel question IDs for rendering
 	 * the completed summary in the UI during autopilot mode.
 	 */
-	private buildAutopilotCarouselAnswers(questions: IQuestion[], carousel: ChatQuestionCarouselData, idToHeaderMap: Map<string, string>): IChatQuestionAnswers {
+	private buildAutopilotCarouselAnswers(
+		questions: IQuestion[],
+		carousel: ChatQuestionCarouselData,
+		idToHeaderMap: Map<string, string>
+	): IChatQuestionAnswers {
 		const data: IChatQuestionAnswers = {};
 		// Build reverse map: original header -> internal carousel question ID
 		const headerToIdMap = new Map<string, string>();
@@ -609,7 +669,16 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 		return data;
 	}
 
-	private sendTelemetry(requestId: string | undefined, questionCount: number, answeredCount: number, skippedCount: number, freeTextCount: number, recommendedAvailableCount: number, recommendedSelectedCount: number, duration: number): void {
+	private sendTelemetry(
+		requestId: string | undefined,
+		questionCount: number,
+		answeredCount: number,
+		skippedCount: number,
+		freeTextCount: number,
+		recommendedAvailableCount: number,
+		recommendedSelectedCount: number,
+		duration: number
+	): void {
 		this.telemetryService.publicLog2<AskQuestionsToolInvokedEvent, AskQuestionsToolInvokedClassification>('askQuestionsToolInvoked', {
 			requestId,
 			questionCount,
@@ -618,7 +687,7 @@ export class AskQuestionsTool extends Disposable implements IToolImpl {
 			freeTextCount,
 			recommendedAvailableCount,
 			recommendedSelectedCount,
-			duration,
+			duration
 		});
 	}
 }
@@ -639,10 +708,30 @@ type AskQuestionsToolInvokedClassification = {
 	questionCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The total number of questions asked' };
 	answeredCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of questions that were answered' };
 	skippedCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of questions that were skipped' };
-	freeTextCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of questions answered with free text input' };
-	recommendedAvailableCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of questions that had a recommended option' };
-	recommendedSelectedCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'The number of questions where the user selected the recommended option' };
-	duration: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'The total time in milliseconds to complete all questions' };
+	freeTextCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of questions answered with free text input';
+	};
+	recommendedAvailableCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of questions that had a recommended option';
+	};
+	recommendedSelectedCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'The number of questions where the user selected the recommended option';
+	};
+	duration: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'The total time in milliseconds to complete all questions';
+	};
 	owner: 'digitarald';
 	comment: 'Tracks usage of the AskQuestions tool for agent clarifications';
 };

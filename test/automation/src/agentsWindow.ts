@@ -6,7 +6,13 @@
 import type * as playwright from '@playwright/test';
 import { Code } from './code';
 import { acceptToolConfirmationIfPresent } from './chat';
-import { closeModelConfigDetails, IModelConfigSection, openModelConfigDetails, readModelConfigSections, selectModelConfigDetailsOption } from './modelConfigPicker';
+import {
+	closeModelConfigDetails,
+	IModelConfigSection,
+	openModelConfigDetails,
+	readModelConfigSections,
+	selectModelConfigDetailsOption
+} from './modelConfigPicker';
 import { QuickAccess } from './quickaccess';
 
 const AGENTS_WORKBENCH = '.agent-sessions-workbench';
@@ -53,8 +59,10 @@ const CONTEXT_USAGE_DETAILS = '.chat-context-usage-details';
 const CONTEXT_USAGE_TOKEN_LABEL = `${CONTEXT_USAGE_DETAILS} .quota-label span:not(.quota-value)`;
 
 export class AgentsWindow {
-
-	constructor(private code: Code, private quickaccess: QuickAccess) { }
+	constructor(
+		private code: Code,
+		private quickaccess: QuickAccess
+	) {}
 
 	private get newChatEditorInputSelector(): string {
 		return `${NEW_CHAT_EDITOR} ${this.code.editContextEnabled ? '.native-edit-context' : 'textarea'}`;
@@ -129,8 +137,13 @@ export class AgentsWindow {
 
 	async waitForSessionPreparation(prompt: string): Promise<void> {
 		const page = this.code.driver.currentPage;
-		const progress = page.locator(`${ACTIVE_SESSION} .interactive-response .progress-container`).filter({ has: page.getByRole('button', { name: 'Show Log', exact: true }) });
-		await page.locator(`${ACTIVE_SESSION} .interactive-response`).getByText('Starting Dev Container', { exact: false }).waitFor({ state: 'visible', timeout: 30_000 });
+		const progress = page
+			.locator(`${ACTIVE_SESSION} .interactive-response .progress-container`)
+			.filter({ has: page.getByRole('button', { name: 'Show Log', exact: true }) });
+		await page
+			.locator(`${ACTIVE_SESSION} .interactive-response`)
+			.getByText('Starting Dev Container', { exact: false })
+			.waitFor({ state: 'visible', timeout: 30_000 });
 		await page.locator(`${ACTIVE_SESSION} .interactive-request .rendered-markdown`).getByText(prompt, { exact: true }).waitFor({ state: 'visible' });
 		await progress.getByRole('button', { name: 'Show Log', exact: true }).waitFor({ state: 'visible' });
 		if (await progress.locator('.xterm-screen').count()) {
@@ -159,7 +172,7 @@ export class AgentsWindow {
 		const page = this.code.driver.currentPage;
 		const link = page.locator(`${ACTIVE_SESSION} .interactive-response a[data-href^="command:${commandId}"]`).first();
 		const deadline = Date.now() + timeoutMs;
-		while (!await link.isVisible()) {
+		while (!(await link.isVisible())) {
 			if (Date.now() > deadline) {
 				throw new Error(`Timed out waiting for a link that runs ${commandId}`);
 			}
@@ -174,7 +187,9 @@ export class AgentsWindow {
 		const page = this.code.driver.currentPage;
 		await page.locator('.output-view .monaco-editor').waitFor({ state: 'visible' });
 		// The log of a Dev Container environment starts with its Docker commands, before the Dev Containers CLI writes to it.
-		await this.code.waitForTextContent('.output-view .view-lines', undefined, text => /Starting Dev Container|Dev Containers|Start:|\$\s*docker/.test(text.replace(/\u00a0/g, ' ')));
+		await this.code.waitForTextContent('.output-view .view-lines', undefined, text =>
+			/Starting Dev Container|Dev Containers|Start:|\$\s*docker/.test(text.replace(/\u00a0/g, ' '))
+		);
 		await this.quickaccess.runCommand('workbench.action.closePanel');
 	}
 
@@ -203,11 +218,19 @@ export class AgentsWindow {
 		await this.code.driver.currentPage.locator(NEW_SESSION_VIEW).waitFor({ state: 'hidden' });
 	}
 
-	async connectSSHHost(options: { name: string; host: string; port: number; username: string; password: string; fingerprint: string }, workspacePath: string): Promise<void> {
+	async connectSSHHost(
+		options: { name: string; host: string; port: number; username: string; password: string; fingerprint: string },
+		workspacePath: string
+	): Promise<void> {
 		const page = this.code.driver.currentPage;
-		await this.fillQuickInputAfterCommand('workbench.action.sessions.connectViaSSH', 'Connect via SSH', `${options.username}@${options.host}:${options.port}`, 120_000);
+		await this.fillQuickInputAfterCommand(
+			'workbench.action.sessions.connectViaSSH',
+			'Connect via SSH',
+			`${options.username}@${options.host}:${options.port}`,
+			120_000
+		);
 		const authPicker = page.locator('.quick-input-widget:visible').filter({
-			has: page.locator('.quick-input-title', { hasText: 'Authentication Method' }),
+			has: page.locator('.quick-input-title', { hasText: 'Authentication Method' })
 		});
 		await authPicker.getByText('Password', { exact: true }).waitFor();
 		// Draft initialization can move focus back to the composer while authentication is open.
@@ -224,9 +247,12 @@ export class AgentsWindow {
 	async connectTunnelHost(name: string, workspacePath: string): Promise<void> {
 		const page = this.code.driver.currentPage;
 		await this.quickaccess.runCommand('workbench.action.sessions.connectViaTunnel', { keepOpen: true });
-		await page.locator('.quick-input-widget:visible .quick-input-list .monaco-list-row').filter({
-			has: page.getByText(name, { exact: true }),
-		}).click({ timeout: 120_000 });
+		await page
+			.locator('.quick-input-widget:visible .quick-input-list .monaco-list-row')
+			.filter({
+				has: page.getByText(name, { exact: true })
+			})
+			.click({ timeout: 120_000 });
 		await this.selectRemoteFolder(name, workspacePath);
 	}
 
@@ -237,14 +263,19 @@ export class AgentsWindow {
 		const page = this.code.driver.currentPage;
 		this.code.logger.log(`[agentsWindow] WSL connection: executing Connect via WSL for ${distro}`);
 		const distroPicker = page.locator('.quick-input-widget:visible').filter({ has: page.locator('.quick-input-title', { hasText: 'Connect via WSL' }) });
-		const folderPicker = page.locator('.quick-input-widget:visible').filter({ has: page.locator('.quick-input-title', { hasText: `Select Folder on ${distro}` }) });
+		const folderPicker = page
+			.locator('.quick-input-widget:visible')
+			.filter({ has: page.locator('.quick-input-title', { hasText: `Select Folder on ${distro}` }) });
 		await this.waitForQuickInputAfterCommand('workbench.action.sessions.connectViaWSL', () => distroPicker.or(folderPicker).first(), 120_000);
 		this.code.logger.log('[agentsWindow] WSL connection: command selected; distribution or folder picker opened');
 		if (await distroPicker.isVisible()) {
 			this.code.logger.log(`[agentsWindow] WSL connection: selecting distribution ${distro}`);
-			await distroPicker.locator('.quick-input-list .monaco-list-row').filter({
-				has: page.getByText(distro, { exact: true }),
-			}).click({ timeout: 30_000 });
+			await distroPicker
+				.locator('.quick-input-list .monaco-list-row')
+				.filter({
+					has: page.getByText(distro, { exact: true })
+				})
+				.click({ timeout: 30_000 });
 		}
 		this.code.logger.log(`[agentsWindow] WSL connection: selecting folder on ${distro}`);
 		await this.selectRemoteFolder(distro, workspacePath, expectedFolderEntry);
@@ -264,7 +295,9 @@ export class AgentsWindow {
 		// locators match within the row, so they must not repeat the widget scope.
 		const page = this.code.driver.currentPage;
 		// While it connects, the button's label is its progress, such as `Connecting: name`.
-		const rowButton = page.getByLabel(`Connect to ${name}`, { exact: true }).or(page.getByLabel(`Disconnect ${name}`, { exact: true }))
+		const rowButton = page
+			.getByLabel(`Connect to ${name}`, { exact: true })
+			.or(page.getByLabel(`Disconnect ${name}`, { exact: true }))
 			.or(page.locator(`.remotes-connect-action[aria-label$=${JSON.stringify(`: ${name}`)}]`));
 		const row = widget.locator('.monaco-list-row').filter({ has: rowButton }).first();
 		await row.waitFor({ timeout: 30_000 });
@@ -279,7 +312,7 @@ export class AgentsWindow {
 		}
 		// The menu keeps the items it opened with, so it is opened again until the action is enabled.
 		const deadline = Date.now() + timeoutMs;
-		while (!await this.isRemoteRowMenuActionEnabled(row, actionLabel)) {
+		while (!(await this.isRemoteRowMenuActionEnabled(row, actionLabel))) {
 			if (Date.now() > deadline) {
 				throw new Error(`The More Actions menu of ${name} did not offer an enabled '${actionLabel}' within ${timeoutMs} ms`);
 			}
@@ -289,7 +322,10 @@ export class AgentsWindow {
 
 	private remoteRowMenuItem(label: string, enabledOnly: boolean) {
 		const page = this.code.driver.currentPage;
-		return page.locator(`${OPEN_MENU} .action-menu-item${enabledOnly ? ':not(.disabled)' : ''}`).filter({ has: page.getByLabel(label, { exact: true }) }).first();
+		return page
+			.locator(`${OPEN_MENU} .action-menu-item${enabledOnly ? ':not(.disabled)' : ''}`)
+			.filter({ has: page.getByLabel(label, { exact: true }) })
+			.first();
 	}
 
 	private async openRemoteRowMenu(row: playwright.Locator): Promise<void> {
@@ -308,24 +344,38 @@ export class AgentsWindow {
 	}
 
 	async getRemoteConnectionDiagnostics(): Promise<string> {
-		return JSON.stringify(await this.code.driver.currentPage.evaluate(() => {
-			const activeElement = document.activeElement;
-			return {
-				windowFocused: document.hasFocus(),
-				activeElement: activeElement ? { tag: activeElement.tagName, id: activeElement.id, className: activeElement.getAttribute('class')?.slice(0, 500) } : undefined,
-				quickInputs: Array.from(document.querySelectorAll('.quick-input-widget')).filter(element => element.checkVisibility()).slice(0, 5).map(element => ({
-					title: element.querySelector('.quick-input-title')?.textContent?.slice(0, 500),
-					value: element.querySelector('input')?.value.slice(0, 500),
-					focusedRow: element.querySelector('.monaco-list-row.focused')?.textContent?.slice(0, 500),
-					rows: Array.from(element.querySelectorAll('.monaco-list-row')).slice(0, 10).map(row => row.textContent?.slice(0, 500)),
-				})),
-				notifications: Array.from(document.querySelectorAll('.notification-list-item')).slice(-10).map(element => ({
-					message: element.querySelector('.notification-list-item-message')?.textContent?.slice(0, 2000),
-					source: element.querySelector('.notification-list-item-source')?.textContent?.slice(0, 500),
-				})),
-				dialogs: Array.from(document.querySelectorAll('.monaco-dialog-box')).filter(element => element.checkVisibility()).slice(0, 5).map(element => element.textContent?.slice(0, 2000)),
-			};
-		}));
+		return JSON.stringify(
+			await this.code.driver.currentPage.evaluate(() => {
+				const activeElement = document.activeElement;
+				return {
+					windowFocused: document.hasFocus(),
+					activeElement: activeElement
+						? { tag: activeElement.tagName, id: activeElement.id, className: activeElement.getAttribute('class')?.slice(0, 500) }
+						: undefined,
+					quickInputs: Array.from(document.querySelectorAll('.quick-input-widget'))
+						.filter(element => element.checkVisibility())
+						.slice(0, 5)
+						.map(element => ({
+							title: element.querySelector('.quick-input-title')?.textContent?.slice(0, 500),
+							value: element.querySelector('input')?.value.slice(0, 500),
+							focusedRow: element.querySelector('.monaco-list-row.focused')?.textContent?.slice(0, 500),
+							rows: Array.from(element.querySelectorAll('.monaco-list-row'))
+								.slice(0, 10)
+								.map(row => row.textContent?.slice(0, 500))
+						})),
+					notifications: Array.from(document.querySelectorAll('.notification-list-item'))
+						.slice(-10)
+						.map(element => ({
+							message: element.querySelector('.notification-list-item-message')?.textContent?.slice(0, 2000),
+							source: element.querySelector('.notification-list-item-source')?.textContent?.slice(0, 500)
+						})),
+					dialogs: Array.from(document.querySelectorAll('.monaco-dialog-box'))
+						.filter(element => element.checkVisibility())
+						.slice(0, 5)
+						.map(element => element.textContent?.slice(0, 2000))
+				};
+			})
+		);
 	}
 
 	/**
@@ -369,7 +419,7 @@ export class AgentsWindow {
 			resolveIdleWaiters(Number.MAX_SAFE_INTEGER);
 		})();
 		return {
-			whenIdle: () => stopped ? Promise.resolve() : new Promise<void>(resolve => idleWaiters.push({ minPass: passesStarted, resolve })),
+			whenIdle: () => (stopped ? Promise.resolve() : new Promise<void>(resolve => idleWaiters.push({ minPass: passesStarted, resolve }))),
 			stop: async () => {
 				stopped = true;
 				await loop;
@@ -387,7 +437,7 @@ export class AgentsWindow {
 				continue;
 			}
 			const dialog = page.locator('.monaco-dialog-box').filter({ hasText: 'Proxy Authentication Required' });
-			if (!await dialog.isVisible().catch(() => false)) {
+			if (!(await dialog.isVisible().catch(() => false))) {
 				continue;
 			}
 			const detail = (await dialog.locator('.dialog-message-detail').textContent()) ?? '';
@@ -428,7 +478,11 @@ export class AgentsWindow {
 		throw lastError instanceof Error ? lastError : new Error(`Timed out waiting for quick input "${title}" after running ${commandId}`);
 	}
 
-	private async waitForQuickInputAfterCommand(commandId: string, getWidget: () => { waitFor: (options: { timeout: number }) => Promise<unknown> }, timeoutMs: number): Promise<void> {
+	private async waitForQuickInputAfterCommand(
+		commandId: string,
+		getWidget: () => { waitFor: (options: { timeout: number }) => Promise<unknown> },
+		timeoutMs: number
+	): Promise<void> {
 		let lastError: unknown;
 		for (let attempt = 0; attempt < 2; attempt++) {
 			await this.quickaccess.runCommand(commandId, { keepOpen: true });
@@ -446,7 +500,7 @@ export class AgentsWindow {
 	private async selectRemoteFolder(hostName: string, workspacePath: string, expectedFolderEntry = '.devcontainer'): Promise<void> {
 		const page = this.code.driver.currentPage;
 		const widget = page.locator('.quick-input-widget:visible').filter({
-			has: page.locator('.quick-input-title', { hasText: `Select Folder on ${hostName}` }),
+			has: page.locator('.quick-input-title', { hasText: `Select Folder on ${hostName}` })
 		});
 		const input = widget.locator('.quick-input-box input');
 		await widget.locator('.quick-input-list .monaco-list-row').first().waitFor({ timeout: 30_000 });
@@ -456,7 +510,7 @@ export class AgentsWindow {
 		await input.press('Enter');
 		await widget.waitFor({ state: 'hidden', timeout: 30_000 });
 		const environmentPicker = page.locator(ENVIRONMENT_PICKER);
-		const picker = await environmentPicker.isVisible() ? environmentPicker : page.locator(WORKSPACE_PICKER);
+		const picker = (await environmentPicker.isVisible()) ? environmentPicker : page.locator(WORKSPACE_PICKER);
 		await picker.filter({ hasText: hostName }).waitFor({ timeout: 30_000 });
 	}
 
@@ -466,14 +520,17 @@ export class AgentsWindow {
 		const usesEnvironmentPicker = await environmentPicker.isVisible();
 		const picker = usesEnvironmentPicker ? environmentPicker : page.locator(WORKSPACE_PICKER).first();
 		const devContainerRow = page.locator(WORKSPACE_PICKER_SUBMENU_ROW, { hasText: 'Use Dev Container' }).first();
-		const recentDevContainerRow = page.locator(WORKSPACE_PICKER_ROW).filter({
-			has: page.locator('.title', { hasText: / Dev Container$/ }),
-		}).first();
+		const recentDevContainerRow = page
+			.locator(WORKSPACE_PICKER_ROW)
+			.filter({
+				has: page.locator('.title', { hasText: / Dev Container$/ })
+			})
+			.first();
 		const deadline = Date.now() + 120_000;
 		let lastError: unknown;
 
 		while (Date.now() < deadline) {
-			if (await picker.getAttribute('aria-expanded') === 'true') {
+			if ((await picker.getAttribute('aria-expanded')) === 'true') {
 				await page.keyboard.press('Escape');
 			}
 			try {
@@ -490,7 +547,10 @@ export class AgentsWindow {
 						}
 					}
 					const workspaceRow = workspaceLabel
-						? page.locator('.action-widget .monaco-list-row.action, .action-list-submenu-panel .monaco-list-row.action').filter({ has: page.getByText(workspaceLabel, { exact: true }) }).first()
+						? page
+								.locator('.action-widget .monaco-list-row.action, .action-list-submenu-panel .monaco-list-row.action')
+								.filter({ has: page.getByText(workspaceLabel, { exact: true }) })
+								.first()
 						: page.locator(WORKSPACE_PICKER_DEV_CONTAINER_ROW).first();
 					try {
 						await workspaceRow.waitFor({ state: 'visible', timeout: 5_000 });
@@ -498,7 +558,7 @@ export class AgentsWindow {
 						await devContainerRow.waitFor({ state: 'visible', timeout: 5_000 });
 						await devContainerRow.click();
 					} catch (error) {
-						if (workspaceLabel || !await recentDevContainerRow.isVisible()) {
+						if (workspaceLabel || !(await recentDevContainerRow.isVisible())) {
 							throw error;
 						}
 						await recentDevContainerRow.click();
@@ -507,12 +567,12 @@ export class AgentsWindow {
 				await page.waitForFunction(
 					selector => document.querySelector(selector)?.textContent?.includes('Dev Container') === true,
 					usesEnvironmentPicker ? ENVIRONMENT_PICKER : WORKSPACE_PICKER,
-					{ timeout: 15_000 },
+					{ timeout: 15_000 }
 				);
 				return;
 			} catch (error) {
 				lastError = error;
-				if (await picker.getAttribute('aria-expanded') === 'true') {
+				if ((await picker.getAttribute('aria-expanded')) === 'true') {
 					await page.keyboard.press('Escape');
 				}
 				await new Promise(resolve => setTimeout(resolve, 500));
@@ -538,7 +598,9 @@ export class AgentsWindow {
 		let lastError: unknown;
 		while (await cloudEnvironment.isVisible()) {
 			if (Date.now() >= deadline) {
-				throw new Error(`Timed out selecting This Computer in the Environment picker. Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`);
+				throw new Error(
+					`Timed out selecting This Computer in the Environment picker. Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`
+				);
 			}
 			try {
 				await cloudEnvironment.click({ timeout: 5_000 });
@@ -551,7 +613,7 @@ export class AgentsWindow {
 			} catch (error) {
 				lastError = error;
 			}
-			if (await environmentPicker.getAttribute('aria-expanded', { timeout: 5_000 }).catch(() => undefined) === 'true') {
+			if ((await environmentPicker.getAttribute('aria-expanded', { timeout: 5_000 }).catch(() => undefined)) === 'true') {
 				await page.keyboard.press('Escape');
 			}
 			await new Promise(resolve => setTimeout(resolve, 500));
@@ -565,7 +627,7 @@ export class AgentsWindow {
 
 	private async isSessionTypePickerDisabled(): Promise<boolean> {
 		const picker = this.code.driver.currentPage.locator(SESSION_TYPE_PICKER_VISIBLE).first();
-		return await picker.getAttribute('aria-disabled') === 'true';
+		return (await picker.getAttribute('aria-disabled')) === 'true';
 	}
 
 	/**
@@ -622,8 +684,12 @@ export class AgentsWindow {
 			// a dismiss hiccup must never turn an availability check (and the
 			// graceful skip that may follow) into a test failure.
 			try {
-				await this.code.dispatchKeybinding('escape', async () => { await this.code.waitForElement(itemSel, el => !el, 20); });
-			} catch { /* dropdown already gone or slow to close — ignore */ }
+				await this.code.dispatchKeybinding('escape', async () => {
+					await this.code.waitForElement(itemSel, el => !el, 20);
+				});
+			} catch {
+				/* dropdown already gone or slow to close — ignore */
+			}
 
 			if (found) {
 				return true;
@@ -651,7 +717,7 @@ export class AgentsWindow {
 		}
 		await this.code.waitForElement(SESSION_TYPE_PICKER_VISIBLE);
 
-		if (await this.isSessionTypeSelected(label) && (!options?.providerLabel || await this.isSessionTypePickerDisabled())) {
+		if ((await this.isSessionTypeSelected(label)) && (!options?.providerLabel || (await this.isSessionTypePickerDisabled()))) {
 			return;
 		}
 
@@ -701,7 +767,7 @@ export class AgentsWindow {
 		// appears, instead of just waiting for "any item".
 		let lastSeen: string[] = [];
 		outer: for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-			if (await this.isSessionTypeSelected(label) && (!providerNeedle || await this.isSessionTypePickerDisabled())) {
+			if ((await this.isSessionTypeSelected(label)) && (!providerNeedle || (await this.isSessionTypePickerDisabled()))) {
 				return;
 			}
 
@@ -710,7 +776,10 @@ export class AgentsWindow {
 			while (Date.now() < deadline) {
 				const items = await this.code.getElements(itemSel, /* recursive */ true);
 				lastSeen = (items ?? []).map(i => (i.textContent ?? '').trim());
-				if (findMatchingActionIndex(items ?? []) >= 0 || (!providerNeedle && (items ?? []).some(item => !isActionRow(item) && rowText(item) === needle))) {
+				if (
+					findMatchingActionIndex(items ?? []) >= 0 ||
+					(!providerNeedle && (items ?? []).some(item => !isActionRow(item) && rowText(item) === needle))
+				) {
 					break outer;
 				}
 				await new Promise(r => setTimeout(r, 250));
@@ -775,7 +844,10 @@ export class AgentsWindow {
 				// effect and the view transition is merely lagging behind.
 				const sendButtonGone = await this.code
 					.waitForElement(SEND_BUTTON_ENABLED, result => !result, 1)
-					.then(() => true, () => false);
+					.then(
+						() => true,
+						() => false
+					);
 				if (sendButtonGone) {
 					return;
 				}
@@ -808,7 +880,12 @@ export class AgentsWindow {
 	 * both the first prompt and the response so row matching is robust against
 	 * the asynchronously generated session title (see that method's docs).
 	 */
-	async sendFollowUpMessage(prompt: string, sendButtonRetryCount: number = 600, expectedActiveLabel?: string, activeRowMatch?: string | string[]): Promise<void> {
+	async sendFollowUpMessage(
+		prompt: string,
+		sendButtonRetryCount: number = 600,
+		expectedActiveLabel?: string,
+		activeRowMatch?: string | string[]
+	): Promise<void> {
 		const typeAndSend = async () => {
 			await this.code.waitForElement(ACTIVE_SESSION_INPUT_EDITOR);
 			await this.code.waitAndClick(ACTIVE_SESSION_INPUT_EDITOR);
@@ -843,11 +920,16 @@ export class AgentsWindow {
 		for (let attempt = 1; ; attempt++) {
 			await modalDialog.waitFor({ state: 'hidden', timeout: 2 * 60_000 });
 			await this.code.waitAndClick(ACTIVE_SESSION_SEND_BUTTON_ENABLED);
-			if (attempt === 3 || !await modalDialog.isVisible().catch(() => false)) {
+			if (attempt === 3 || !(await modalDialog.isVisible().catch(() => false))) {
 				return;
 			}
 			await modalDialog.waitFor({ state: 'hidden', timeout: 2 * 60_000 });
-			if (await sendButton.waitFor({ state: 'detached', timeout: 5_000 }).then(() => true, () => false)) {
+			if (
+				await sendButton.waitFor({ state: 'detached', timeout: 5_000 }).then(
+					() => true,
+					() => false
+				)
+			) {
 				return;
 			}
 			this.code.logger.log('[agentsWindow] A modal dialog swallowed the click on the send button, clicking it again');
@@ -941,7 +1023,9 @@ export class AgentsWindow {
 			}
 			const summary = lastTexts.map((t, i) => `[${i}] ${JSON.stringify(t.slice(0, 120))}`).join('\n');
 			const rowSelector = `${SESSION_LIST_ROW}[data-index="${dataIndex}"]`;
-			console.log(`[agentsWindow] activateSessionByLabel(${JSON.stringify(rowMatches)}) clicking data-index ${dataIndex} (rendered index ${renderedIndex}); all rows:\n${summary}`);
+			console.log(
+				`[agentsWindow] activateSessionByLabel(${JSON.stringify(rowMatches)}) clicking data-index ${dataIndex} (rendered index ${renderedIndex}); all rows:\n${summary}`
+			);
 			try {
 				// data-index is assigned by the virtualized list and can change as
 				// sessions are inserted or retitled. Do not poll a stale selector:
@@ -979,7 +1063,9 @@ export class AgentsWindow {
 		const activeSummary = lastActiveTexts.length
 			? lastActiveTexts.map((t, i) => `  [${i}] ${JSON.stringify(t.slice(0, 120))}`).join('\n')
 			: '  (no response bubbles in active session view)';
-		throw new Error(`Timed out activating a settled session list row containing any of ${JSON.stringify(rowMatches)} (without "${workingStatus}"). Last-seen rows:\n${summary}\nActive view responses:\n${activeSummary}`);
+		throw new Error(
+			`Timed out activating a settled session list row containing any of ${JSON.stringify(rowMatches)} (without "${workingStatus}"). Last-seen rows:\n${summary}\nActive view responses:\n${activeSummary}`
+		);
 	}
 
 	/**
@@ -1060,8 +1146,12 @@ export class AgentsWindow {
 		const rowsAtFailure = await this.code.getElements(SESSION_LIST_ROW, /* recursive */ true);
 		const rowsSummary = (rowsAtFailure ?? []).map((r, i) => `  [${i}] ${JSON.stringify((r.textContent ?? '').trim().slice(0, 120))}`).join('\n');
 		const activeViews = await this.code.getElements(ACTIVE_SESSION, /* recursive */ false);
-		const activeSummary = (activeViews ?? []).map((v, i) => `  [${i}] class=${JSON.stringify(v.className)} text=${JSON.stringify((v.textContent ?? '').trim().slice(0, 200))}`).join('\n');
-		throw new Error(`Timed out waiting for assistant text matching ${predicate}\nLast-seen response text(s):\n${seen}\nSession list rows at failure:\n${rowsSummary}\nActive session views:\n${activeSummary}`);
+		const activeSummary = (activeViews ?? [])
+			.map((v, i) => `  [${i}] class=${JSON.stringify(v.className)} text=${JSON.stringify((v.textContent ?? '').trim().slice(0, 200))}`)
+			.join('\n');
+		throw new Error(
+			`Timed out waiting for assistant text matching ${predicate}\nLast-seen response text(s):\n${seen}\nSession list rows at failure:\n${rowsSummary}\nActive session views:\n${activeSummary}`
+		);
 	}
 
 	/**
@@ -1142,7 +1232,8 @@ export class AgentsWindow {
 				await row.waitFor({ state: 'visible', timeout: 5_000 });
 				await row.click();
 				// Match the accessible name because narrow inputs collapse the picker to an icon-only button.
-				await page.locator(`${ACTIVE_SESSION_MODEL_PICKER_NAME}[aria-label*="${modelName}"]:visible`)
+				await page
+					.locator(`${ACTIVE_SESSION_MODEL_PICKER_NAME}[aria-label*="${modelName}"]:visible`)
 					.first()
 					.waitFor({ state: 'visible', timeout: 15_000 });
 				return;
@@ -1152,11 +1243,15 @@ export class AgentsWindow {
 				// freshly-populated one.
 				try {
 					await page.keyboard.press('Escape');
-				} catch { /* dropdown already gone */ }
+				} catch {
+					/* dropdown already gone */
+				}
 				await new Promise(r => setTimeout(r, 500));
 			}
 		}
-		throw new Error(`Timed out selecting model "${modelName}" in the active session model picker. Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`);
+		throw new Error(
+			`Timed out selecting model "${modelName}" in the active session model picker. Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`
+		);
 	}
 
 	/**
@@ -1184,7 +1279,13 @@ export class AgentsWindow {
 	 * configuration write resolved.
 	 */
 	async selectModelConfigOption(label: string, timeoutMs: number = 30_000): Promise<void> {
-		await selectModelConfigDetailsOption(this.code.driver.currentPage, ACTIVE_SESSION_MODEL_PICKER_CONFIG, label, remaining => this.openModelConfig(remaining), timeoutMs);
+		await selectModelConfigDetailsOption(
+			this.code.driver.currentPage,
+			ACTIVE_SESSION_MODEL_PICKER_CONFIG,
+			label,
+			remaining => this.openModelConfig(remaining),
+			timeoutMs
+		);
 	}
 
 	/**
@@ -1278,7 +1379,9 @@ export class AgentsWindow {
 				await new Promise(r => setTimeout(r, 500));
 			}
 		}
-		throw new Error(`Timed out reading the context-usage details token label. Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`);
+		throw new Error(
+			`Timed out reading the context-usage details token label. Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`
+		);
 	}
 
 	/**
@@ -1296,8 +1399,12 @@ export class AgentsWindow {
 		while (Date.now() < deadline) {
 			// Park the pointer away from the gauge (and every other widget) so the
 			// hover hides and cannot be re-triggered by a lingering cursor.
-			try { await page.mouse.move(0, 0); } catch { /* no page */ }
-			if (await details.count() === 0) {
+			try {
+				await page.mouse.move(0, 0);
+			} catch {
+				/* no page */
+			}
+			if ((await details.count()) === 0) {
 				return;
 			}
 			await new Promise(r => setTimeout(r, 150));

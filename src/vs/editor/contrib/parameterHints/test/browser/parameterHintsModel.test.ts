@@ -25,19 +25,20 @@ import { NullTelemetryService } from '../../../../../platform/telemetry/common/t
 const mockFile = URI.parse('test:somefile.ttt');
 const mockFileSelector = { scheme: 'test' };
 
-
 const emptySigHelp: languages.SignatureHelp = {
-	signatures: [{
-		label: 'none',
-		parameters: []
-	}],
+	signatures: [
+		{
+			label: 'none',
+			parameters: []
+		}
+	],
 	activeParameter: 0,
 	activeSignature: 0
 };
 
 const emptySigHelpResult: languages.SignatureHelpResult = {
 	value: emptySigHelp,
-	dispose: () => { }
+	dispose: () => {}
 };
 
 suite('ParameterHintsModel', () => {
@@ -57,491 +58,609 @@ suite('ParameterHintsModel', () => {
 
 	function createMockEditor(fileContents: string) {
 		const textModel = disposables.add(createTextModel(fileContents, undefined, undefined, mockFile));
-		const editor = disposables.add(createTestCodeEditor(textModel, {
-			serviceCollection: new ServiceCollection(
-				[ITelemetryService, NullTelemetryService],
-				[IStorageService, disposables.add(new InMemoryStorageService())]
-			)
-		}));
+		const editor = disposables.add(
+			createTestCodeEditor(textModel, {
+				serviceCollection: new ServiceCollection(
+					[ITelemetryService, NullTelemetryService],
+					[IStorageService, disposables.add(new InMemoryStorageService())]
+				)
+			})
+		);
 		return editor;
 	}
 
 	function getNextHint(model: ParameterHintsModel) {
 		return new Promise<languages.SignatureHelpResult | undefined>(resolve => {
-			const sub = disposables.add(model.onChangedHints(e => {
-				sub.dispose();
-				return resolve(e ? { value: e, dispose: () => { } } : undefined);
-			}));
+			const sub = disposables.add(
+				model.onChangedHints(e => {
+					sub.dispose();
+					return resolve(e ? { value: e, dispose: () => {} } : undefined);
+				})
+			);
 		});
 	}
 
-	test('Provider should get trigger character on type', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
+	test('Provider should get trigger character on type', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
-		const triggerChar = '(';
+			const triggerChar = '(';
 
-		const editor = createMockEditor('');
-		disposables.add(new ParameterHintsModel(editor, registry));
+			const editor = createMockEditor('');
+			disposables.add(new ParameterHintsModel(editor, registry));
 
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = [triggerChar];
-			signatureHelpRetriggerCharacters = [];
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = [triggerChar];
+						signatureHelpRetriggerCharacters = [];
 
-			provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext) {
-				assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-				assert.strictEqual(context.triggerCharacter, triggerChar);
-				done();
-				return undefined;
-			}
+						provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext) {
+							assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+							assert.strictEqual(context.triggerCharacter, triggerChar);
+							done();
+							return undefined;
+						}
+					})()
+				)
+			);
+
+			editor.trigger('keyboard', Handler.Type, { text: triggerChar });
+			await donePromise;
 		}));
 
-		editor.trigger('keyboard', Handler.Type, { text: triggerChar });
-		await donePromise;
-	}));
+	test('Provider should be retriggered if already active', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
-	test('Provider should be retriggered if already active', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
+			const triggerChar = '(';
 
-		const triggerChar = '(';
+			const editor = createMockEditor('');
+			disposables.add(new ParameterHintsModel(editor, registry));
 
-		const editor = createMockEditor('');
-		disposables.add(new ParameterHintsModel(editor, registry));
+			let invokeCount = 0;
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = [triggerChar];
+						signatureHelpRetriggerCharacters = [];
 
-		let invokeCount = 0;
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = [triggerChar];
-			signatureHelpRetriggerCharacters = [];
+						provideSignatureHelp(
+							_model: ITextModel,
+							_position: Position,
+							_token: CancellationToken,
+							context: languages.SignatureHelpContext
+						): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
+							++invokeCount;
+							try {
+								if (invokeCount === 1) {
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.strictEqual(context.triggerCharacter, triggerChar);
+									assert.strictEqual(context.isRetrigger, false);
+									assert.strictEqual(context.activeSignatureHelp, undefined);
 
-			provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
-				++invokeCount;
-				try {
-					if (invokeCount === 1) {
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.strictEqual(context.triggerCharacter, triggerChar);
-						assert.strictEqual(context.isRetrigger, false);
-						assert.strictEqual(context.activeSignatureHelp, undefined);
+									// Retrigger
+									setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: triggerChar }), 0);
+								} else {
+									assert.strictEqual(invokeCount, 2);
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.strictEqual(context.isRetrigger, true);
+									assert.strictEqual(context.triggerCharacter, triggerChar);
+									assert.strictEqual(context.activeSignatureHelp, emptySigHelp);
 
-						// Retrigger
-						setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: triggerChar }), 0);
-					} else {
-						assert.strictEqual(invokeCount, 2);
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.strictEqual(context.isRetrigger, true);
-						assert.strictEqual(context.triggerCharacter, triggerChar);
-						assert.strictEqual(context.activeSignatureHelp, emptySigHelp);
+									done();
+								}
+								return emptySigHelpResult;
+							} catch (err) {
+								console.error(err);
+								throw err;
+							}
+						}
+					})()
+				)
+			);
 
-						done();
+			editor.trigger('keyboard', Handler.Type, { text: triggerChar });
+			await donePromise;
+		}));
+
+	test('Provider should not be retriggered if previous help is canceled first', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
+
+			const triggerChar = '(';
+
+			const editor = createMockEditor('');
+			const hintModel = disposables.add(new ParameterHintsModel(editor, registry));
+
+			let invokeCount = 0;
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = [triggerChar];
+						signatureHelpRetriggerCharacters = [];
+
+						provideSignatureHelp(
+							_model: ITextModel,
+							_position: Position,
+							_token: CancellationToken,
+							context: languages.SignatureHelpContext
+						): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
+							try {
+								++invokeCount;
+								if (invokeCount === 1) {
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.strictEqual(context.triggerCharacter, triggerChar);
+									assert.strictEqual(context.isRetrigger, false);
+									assert.strictEqual(context.activeSignatureHelp, undefined);
+
+									// Cancel and retrigger
+									hintModel.cancel();
+									editor.trigger('keyboard', Handler.Type, { text: triggerChar });
+								} else {
+									assert.strictEqual(invokeCount, 2);
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.strictEqual(context.triggerCharacter, triggerChar);
+									assert.strictEqual(context.isRetrigger, true);
+									assert.strictEqual(context.activeSignatureHelp, undefined);
+									done();
+								}
+								return emptySigHelpResult;
+							} catch (err) {
+								console.error(err);
+								throw err;
+							}
+						}
+					})()
+				)
+			);
+
+			editor.trigger('keyboard', Handler.Type, { text: triggerChar });
+			return donePromise;
+		}));
+
+	test('Provider should get last trigger character when triggered multiple times and only be invoked once', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
+
+			const editor = createMockEditor('');
+			disposables.add(new ParameterHintsModel(editor, registry, 5));
+
+			let invokeCount = 0;
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = ['a', 'b', 'c'];
+						signatureHelpRetriggerCharacters = [];
+
+						provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext) {
+							try {
+								++invokeCount;
+
+								assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+								assert.strictEqual(context.isRetrigger, false);
+								assert.strictEqual(context.triggerCharacter, 'c');
+
+								// Give some time to allow for later triggers
+								setTimeout(() => {
+									assert.strictEqual(invokeCount, 1);
+
+									done();
+								}, 50);
+								return undefined;
+							} catch (err) {
+								console.error(err);
+								throw err;
+							}
+						}
+					})()
+				)
+			);
+
+			editor.trigger('keyboard', Handler.Type, { text: 'a' });
+			editor.trigger('keyboard', Handler.Type, { text: 'b' });
+			editor.trigger('keyboard', Handler.Type, { text: 'c' });
+
+			await donePromise;
+		}));
+
+	test('Provider should be retriggered if already active', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
+
+			const editor = createMockEditor('');
+			disposables.add(new ParameterHintsModel(editor, registry, 5));
+
+			let invokeCount = 0;
+
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = ['a', 'b'];
+						signatureHelpRetriggerCharacters = [];
+
+						provideSignatureHelp(
+							_model: ITextModel,
+							_position: Position,
+							_token: CancellationToken,
+							context: languages.SignatureHelpContext
+						): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
+							try {
+								++invokeCount;
+								if (invokeCount === 1) {
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.strictEqual(context.triggerCharacter, 'a');
+
+									// retrigger after delay for widget to show up
+									setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: 'b' }), 50);
+								} else if (invokeCount === 2) {
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.ok(context.isRetrigger);
+									assert.strictEqual(context.triggerCharacter, 'b');
+									done();
+								} else {
+									assert.fail('Unexpected invoke');
+								}
+
+								return emptySigHelpResult;
+							} catch (err) {
+								console.error(err);
+								throw err;
+							}
+						}
+					})()
+				)
+			);
+
+			editor.trigger('keyboard', Handler.Type, { text: 'a' });
+			return donePromise;
+		}));
+
+	test('Should cancel existing request when new request comes in', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const editor = createMockEditor('abc def');
+			const hintsModel = disposables.add(new ParameterHintsModel(editor, registry));
+
+			let didRequestCancellationOf = -1;
+			let invokeCount = 0;
+			const longRunningProvider = new (class implements languages.SignatureHelpProvider {
+				signatureHelpTriggerCharacters = [];
+				signatureHelpRetriggerCharacters = [];
+
+				provideSignatureHelp(
+					_model: ITextModel,
+					_position: Position,
+					token: CancellationToken
+				): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
+					try {
+						const count = invokeCount++;
+						disposables.add(
+							token.onCancellationRequested(() => {
+								didRequestCancellationOf = count;
+							})
+						);
+
+						// retrigger on first request
+						if (count === 0) {
+							hintsModel.trigger({ triggerKind: languages.SignatureHelpTriggerKind.Invoke }, 0);
+						}
+
+						return new Promise<languages.SignatureHelpResult>(resolve => {
+							setTimeout(() => {
+								resolve({
+									value: {
+										signatures: [
+											{
+												label: '' + count,
+												parameters: []
+											}
+										],
+										activeParameter: 0,
+										activeSignature: 0
+									},
+									dispose: () => {}
+								});
+							}, 100);
+						});
+					} catch (err) {
+						console.error(err);
+						throw err;
 					}
-					return emptySigHelpResult;
-				} catch (err) {
-					console.error(err);
-					throw err;
 				}
-			}
+			})();
+
+			disposables.add(registry.register(mockFileSelector, longRunningProvider));
+
+			hintsModel.trigger({ triggerKind: languages.SignatureHelpTriggerKind.Invoke }, 0);
+			assert.strictEqual(-1, didRequestCancellationOf);
+
+			return new Promise<void>((resolve, reject) =>
+				disposables.add(
+					hintsModel.onChangedHints(newParamterHints => {
+						try {
+							assert.strictEqual(0, didRequestCancellationOf);
+							assert.strictEqual('1', newParamterHints!.signatures[0].label);
+							resolve();
+						} catch (e) {
+							reject(e);
+						}
+					})
+				)
+			);
 		}));
 
-		editor.trigger('keyboard', Handler.Type, { text: triggerChar });
-		await donePromise;
-	}));
+	test('Provider should be retriggered by retrigger character', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
-	test('Provider should not be retriggered if previous help is canceled first', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
+			const triggerChar = 'a';
+			const retriggerChar = 'b';
 
-		const triggerChar = '(';
+			const editor = createMockEditor('');
+			disposables.add(new ParameterHintsModel(editor, registry, 5));
 
-		const editor = createMockEditor('');
-		const hintModel = disposables.add(new ParameterHintsModel(editor, registry));
+			let invokeCount = 0;
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = [triggerChar];
+						signatureHelpRetriggerCharacters = [retriggerChar];
 
-		let invokeCount = 0;
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = [triggerChar];
-			signatureHelpRetriggerCharacters = [];
+						provideSignatureHelp(
+							_model: ITextModel,
+							_position: Position,
+							_token: CancellationToken,
+							context: languages.SignatureHelpContext
+						): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
+							try {
+								++invokeCount;
+								if (invokeCount === 1) {
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.strictEqual(context.triggerCharacter, triggerChar);
 
-			provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
-				try {
-					++invokeCount;
-					if (invokeCount === 1) {
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.strictEqual(context.triggerCharacter, triggerChar);
-						assert.strictEqual(context.isRetrigger, false);
-						assert.strictEqual(context.activeSignatureHelp, undefined);
+									// retrigger after delay for widget to show up
+									setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: retriggerChar }), 50);
+								} else if (invokeCount === 2) {
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.ok(context.isRetrigger);
+									assert.strictEqual(context.triggerCharacter, retriggerChar);
+									done();
+								} else {
+									assert.fail('Unexpected invoke');
+								}
 
-						// Cancel and retrigger
-						hintModel.cancel();
-						editor.trigger('keyboard', Handler.Type, { text: triggerChar });
-					} else {
-						assert.strictEqual(invokeCount, 2);
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.strictEqual(context.triggerCharacter, triggerChar);
-						assert.strictEqual(context.isRetrigger, true);
-						assert.strictEqual(context.activeSignatureHelp, undefined);
-						done();
-					}
-					return emptySigHelpResult;
-				} catch (err) {
-					console.error(err);
-					throw err;
-				}
-			}
+								return emptySigHelpResult;
+							} catch (err) {
+								console.error(err);
+								throw err;
+							}
+						}
+					})()
+				)
+			);
+
+			// This should not trigger anything
+			editor.trigger('keyboard', Handler.Type, { text: retriggerChar });
+
+			// But a trigger character should
+			editor.trigger('keyboard', Handler.Type, { text: triggerChar });
+
+			return donePromise;
 		}));
 
-		editor.trigger('keyboard', Handler.Type, { text: triggerChar });
-		return donePromise;
-	}));
+	test('should use first result from multiple providers', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const triggerChar = 'a';
+			const firstProviderId = 'firstProvider';
+			const secondProviderId = 'secondProvider';
+			const paramterLabel = 'parameter';
 
-	test('Provider should get last trigger character when triggered multiple times and only be invoked once', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
+			const editor = createMockEditor('');
+			const model = disposables.add(new ParameterHintsModel(editor, registry, 5));
 
-		const editor = createMockEditor('');
-		disposables.add(new ParameterHintsModel(editor, registry, 5));
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = [triggerChar];
+						signatureHelpRetriggerCharacters = [];
 
-		let invokeCount = 0;
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = ['a', 'b', 'c'];
-			signatureHelpRetriggerCharacters = [];
+						async provideSignatureHelp(
+							_model: ITextModel,
+							_position: Position,
+							_token: CancellationToken,
+							context: languages.SignatureHelpContext
+						): Promise<languages.SignatureHelpResult | undefined> {
+							try {
+								if (!context.isRetrigger) {
+									// retrigger after delay for widget to show up
+									setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: triggerChar }), 50);
 
-			provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext) {
-				try {
-					++invokeCount;
+									return {
+										value: {
+											activeParameter: 0,
+											activeSignature: 0,
+											signatures: [
+												{
+													label: firstProviderId,
+													parameters: [{ label: paramterLabel }]
+												}
+											]
+										},
+										dispose: () => {}
+									};
+								}
 
-					assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-					assert.strictEqual(context.isRetrigger, false);
-					assert.strictEqual(context.triggerCharacter, 'c');
+								return undefined;
+							} catch (err) {
+								console.error(err);
+								throw err;
+							}
+						}
+					})()
+				)
+			);
 
-					// Give some time to allow for later triggers
-					setTimeout(() => {
-						assert.strictEqual(invokeCount, 1);
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = [triggerChar];
+						signatureHelpRetriggerCharacters = [];
 
-						done();
-					}, 50);
-					return undefined;
-				} catch (err) {
-					console.error(err);
-					throw err;
-				}
-			}
+						async provideSignatureHelp(
+							_model: ITextModel,
+							_position: Position,
+							_token: CancellationToken,
+							context: languages.SignatureHelpContext
+						): Promise<languages.SignatureHelpResult | undefined> {
+							if (context.isRetrigger) {
+								return {
+									value: {
+										activeParameter: 0,
+										activeSignature: context.activeSignatureHelp ? context.activeSignatureHelp.activeSignature + 1 : 0,
+										signatures: [
+											{
+												label: secondProviderId,
+												parameters: context.activeSignatureHelp ? context.activeSignatureHelp.signatures[0].parameters : []
+											}
+										]
+									},
+									dispose: () => {}
+								};
+							}
+
+							return undefined;
+						}
+					})()
+				)
+			);
+
+			editor.trigger('keyboard', Handler.Type, { text: triggerChar });
+
+			const firstHint = (await getNextHint(model))!.value;
+			assert.strictEqual(firstHint.signatures[0].label, firstProviderId);
+			assert.strictEqual(firstHint.activeSignature, 0);
+			assert.strictEqual(firstHint.signatures[0].parameters[0].label, paramterLabel);
+
+			const secondHint = (await getNextHint(model))!.value;
+			assert.strictEqual(secondHint.signatures[0].label, secondProviderId);
+			assert.strictEqual(secondHint.activeSignature, 1);
+			assert.strictEqual(secondHint.signatures[0].parameters[0].label, paramterLabel);
 		}));
 
-		editor.trigger('keyboard', Handler.Type, { text: 'a' });
-		editor.trigger('keyboard', Handler.Type, { text: 'b' });
-		editor.trigger('keyboard', Handler.Type, { text: 'c' });
+	test('Quick typing should use the first trigger character', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const editor = createMockEditor('');
+			const model = disposables.add(new ParameterHintsModel(editor, registry, 50));
 
-		await donePromise;
-	}));
+			const triggerCharacter = 'a';
 
-	test('Provider should be retriggered if already active', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
+			let invokeCount = 0;
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = [triggerCharacter];
+						signatureHelpRetriggerCharacters = [];
 
-		const editor = createMockEditor('');
-		disposables.add(new ParameterHintsModel(editor, registry, 5));
+						provideSignatureHelp(
+							_model: ITextModel,
+							_position: Position,
+							_token: CancellationToken,
+							context: languages.SignatureHelpContext
+						): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
+							try {
+								++invokeCount;
 
-		let invokeCount = 0;
+								if (invokeCount === 1) {
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.strictEqual(context.triggerCharacter, triggerCharacter);
+								} else {
+									assert.fail('Unexpected invoke');
+								}
 
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = ['a', 'b'];
-			signatureHelpRetriggerCharacters = [];
+								return emptySigHelpResult;
+							} catch (err) {
+								console.error(err);
+								throw err;
+							}
+						}
+					})()
+				)
+			);
 
-			provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
-				try {
-					++invokeCount;
-					if (invokeCount === 1) {
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.strictEqual(context.triggerCharacter, 'a');
+			editor.trigger('keyboard', Handler.Type, { text: triggerCharacter });
+			editor.trigger('keyboard', Handler.Type, { text: 'x' });
 
-						// retrigger after delay for widget to show up
-						setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: 'b' }), 50);
-					} else if (invokeCount === 2) {
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.ok(context.isRetrigger);
-						assert.strictEqual(context.triggerCharacter, 'b');
-						done();
-					} else {
-						assert.fail('Unexpected invoke');
-					}
-
-					return emptySigHelpResult;
-				} catch (err) {
-					console.error(err);
-					throw err;
-				}
-			}
+			await getNextHint(model);
 		}));
 
-		editor.trigger('keyboard', Handler.Type, { text: 'a' });
-		return donePromise;
-	}));
+	test('Retrigger while a pending resolve is still going on should preserve last active signature #96702', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
 
-	test('Should cancel existing request when new request comes in', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const editor = createMockEditor('abc def');
-		const hintsModel = disposables.add(new ParameterHintsModel(editor, registry));
+			const editor = createMockEditor('');
+			const model = disposables.add(new ParameterHintsModel(editor, registry, 50));
 
-		let didRequestCancellationOf = -1;
-		let invokeCount = 0;
-		const longRunningProvider = new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = [];
-			signatureHelpRetriggerCharacters = [];
+			const triggerCharacter = 'a';
+			const retriggerCharacter = 'b';
 
+			let invokeCount = 0;
+			disposables.add(
+				registry.register(
+					mockFileSelector,
+					new (class implements languages.SignatureHelpProvider {
+						signatureHelpTriggerCharacters = [triggerCharacter];
+						signatureHelpRetriggerCharacters = [retriggerCharacter];
 
-			provideSignatureHelp(_model: ITextModel, _position: Position, token: CancellationToken): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
-				try {
-					const count = invokeCount++;
-					disposables.add(token.onCancellationRequested(() => { didRequestCancellationOf = count; }));
+						async provideSignatureHelp(
+							_model: ITextModel,
+							_position: Position,
+							_token: CancellationToken,
+							context: languages.SignatureHelpContext
+						): Promise<languages.SignatureHelpResult> {
+							try {
+								++invokeCount;
 
-					// retrigger on first request
-					if (count === 0) {
-						hintsModel.trigger({ triggerKind: languages.SignatureHelpTriggerKind.Invoke }, 0);
-					}
+								if (invokeCount === 1) {
+									assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
+									assert.strictEqual(context.triggerCharacter, triggerCharacter);
+									setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: retriggerCharacter }), 50);
+								} else if (invokeCount === 2) {
+									// Trigger again while we wait for resolve to take place
+									setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: retriggerCharacter }), 50);
+									await new Promise(resolve => setTimeout(resolve, 1000));
+								} else if (invokeCount === 3) {
+									// Make sure that in a retrigger during a pending resolve, we still have the old active signature.
+									assert.strictEqual(context.activeSignatureHelp, emptySigHelp);
+									done();
+								} else {
+									assert.fail('Unexpected invoke');
+								}
 
-					return new Promise<languages.SignatureHelpResult>(resolve => {
-						setTimeout(() => {
-							resolve({
-								value: {
-									signatures: [{
-										label: '' + count,
-										parameters: []
-									}],
-									activeParameter: 0,
-									activeSignature: 0
-								},
-								dispose: () => { }
-							});
-						}, 100);
-					});
-				} catch (err) {
-					console.error(err);
-					throw err;
-				}
-			}
-		};
+								return emptySigHelpResult;
+							} catch (err) {
+								console.error(err);
+								done(err);
+								throw err;
+							}
+						}
+					})()
+				)
+			);
 
-		disposables.add(registry.register(mockFileSelector, longRunningProvider));
+			editor.trigger('keyboard', Handler.Type, { text: triggerCharacter });
 
-		hintsModel.trigger({ triggerKind: languages.SignatureHelpTriggerKind.Invoke }, 0);
-		assert.strictEqual(-1, didRequestCancellationOf);
+			await getNextHint(model);
+			await getNextHint(model);
 
-		return new Promise<void>((resolve, reject) =>
-			disposables.add(hintsModel.onChangedHints(newParamterHints => {
-				try {
-					assert.strictEqual(0, didRequestCancellationOf);
-					assert.strictEqual('1', newParamterHints!.signatures[0].label);
-					resolve();
-				} catch (e) {
-					reject(e);
-				}
-			})));
-	}));
-
-	test('Provider should be retriggered by retrigger character', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
-
-		const triggerChar = 'a';
-		const retriggerChar = 'b';
-
-		const editor = createMockEditor('');
-		disposables.add(new ParameterHintsModel(editor, registry, 5));
-
-		let invokeCount = 0;
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = [triggerChar];
-			signatureHelpRetriggerCharacters = [retriggerChar];
-
-			provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
-				try {
-					++invokeCount;
-					if (invokeCount === 1) {
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.strictEqual(context.triggerCharacter, triggerChar);
-
-						// retrigger after delay for widget to show up
-						setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: retriggerChar }), 50);
-					} else if (invokeCount === 2) {
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.ok(context.isRetrigger);
-						assert.strictEqual(context.triggerCharacter, retriggerChar);
-						done();
-					} else {
-						assert.fail('Unexpected invoke');
-					}
-
-					return emptySigHelpResult;
-				} catch (err) {
-					console.error(err);
-					throw err;
-				}
-			}
+			await donePromise;
 		}));
-
-		// This should not trigger anything
-		editor.trigger('keyboard', Handler.Type, { text: retriggerChar });
-
-		// But a trigger character should
-		editor.trigger('keyboard', Handler.Type, { text: triggerChar });
-
-		return donePromise;
-	}));
-
-	test('should use first result from multiple providers', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const triggerChar = 'a';
-		const firstProviderId = 'firstProvider';
-		const secondProviderId = 'secondProvider';
-		const paramterLabel = 'parameter';
-
-		const editor = createMockEditor('');
-		const model = disposables.add(new ParameterHintsModel(editor, registry, 5));
-
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = [triggerChar];
-			signatureHelpRetriggerCharacters = [];
-
-			async provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext): Promise<languages.SignatureHelpResult | undefined> {
-				try {
-					if (!context.isRetrigger) {
-						// retrigger after delay for widget to show up
-						setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: triggerChar }), 50);
-
-						return {
-							value: {
-								activeParameter: 0,
-								activeSignature: 0,
-								signatures: [{
-									label: firstProviderId,
-									parameters: [
-										{ label: paramterLabel }
-									]
-								}]
-							},
-							dispose: () => { }
-						};
-					}
-
-					return undefined;
-				} catch (err) {
-					console.error(err);
-					throw err;
-				}
-			}
-		}));
-
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = [triggerChar];
-			signatureHelpRetriggerCharacters = [];
-
-			async provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext): Promise<languages.SignatureHelpResult | undefined> {
-				if (context.isRetrigger) {
-					return {
-						value: {
-							activeParameter: 0,
-							activeSignature: context.activeSignatureHelp ? context.activeSignatureHelp.activeSignature + 1 : 0,
-							signatures: [{
-								label: secondProviderId,
-								parameters: context.activeSignatureHelp ? context.activeSignatureHelp.signatures[0].parameters : []
-							}]
-						},
-						dispose: () => { }
-					};
-				}
-
-				return undefined;
-			}
-		}));
-
-		editor.trigger('keyboard', Handler.Type, { text: triggerChar });
-
-		const firstHint = (await getNextHint(model))!.value;
-		assert.strictEqual(firstHint.signatures[0].label, firstProviderId);
-		assert.strictEqual(firstHint.activeSignature, 0);
-		assert.strictEqual(firstHint.signatures[0].parameters[0].label, paramterLabel);
-
-		const secondHint = (await getNextHint(model))!.value;
-		assert.strictEqual(secondHint.signatures[0].label, secondProviderId);
-		assert.strictEqual(secondHint.activeSignature, 1);
-		assert.strictEqual(secondHint.signatures[0].parameters[0].label, paramterLabel);
-	}));
-
-	test('Quick typing should use the first trigger character', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const editor = createMockEditor('');
-		const model = disposables.add(new ParameterHintsModel(editor, registry, 50));
-
-		const triggerCharacter = 'a';
-
-		let invokeCount = 0;
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = [triggerCharacter];
-			signatureHelpRetriggerCharacters = [];
-
-			provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext): languages.SignatureHelpResult | Promise<languages.SignatureHelpResult> {
-				try {
-					++invokeCount;
-
-					if (invokeCount === 1) {
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.strictEqual(context.triggerCharacter, triggerCharacter);
-					} else {
-						assert.fail('Unexpected invoke');
-					}
-
-					return emptySigHelpResult;
-				} catch (err) {
-					console.error(err);
-					throw err;
-				}
-			}
-		}));
-
-		editor.trigger('keyboard', Handler.Type, { text: triggerCharacter });
-		editor.trigger('keyboard', Handler.Type, { text: 'x' });
-
-		await getNextHint(model);
-	}));
-
-	test('Retrigger while a pending resolve is still going on should preserve last active signature #96702', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { promise: donePromise, resolve: done } = Promise.withResolvers<void>();
-
-		const editor = createMockEditor('');
-		const model = disposables.add(new ParameterHintsModel(editor, registry, 50));
-
-		const triggerCharacter = 'a';
-		const retriggerCharacter = 'b';
-
-		let invokeCount = 0;
-		disposables.add(registry.register(mockFileSelector, new class implements languages.SignatureHelpProvider {
-			signatureHelpTriggerCharacters = [triggerCharacter];
-			signatureHelpRetriggerCharacters = [retriggerCharacter];
-
-			async provideSignatureHelp(_model: ITextModel, _position: Position, _token: CancellationToken, context: languages.SignatureHelpContext): Promise<languages.SignatureHelpResult> {
-				try {
-					++invokeCount;
-
-					if (invokeCount === 1) {
-						assert.strictEqual(context.triggerKind, languages.SignatureHelpTriggerKind.TriggerCharacter);
-						assert.strictEqual(context.triggerCharacter, triggerCharacter);
-						setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: retriggerCharacter }), 50);
-					} else if (invokeCount === 2) {
-						// Trigger again while we wait for resolve to take place
-						setTimeout(() => editor.trigger('keyboard', Handler.Type, { text: retriggerCharacter }), 50);
-						await new Promise(resolve => setTimeout(resolve, 1000));
-					} else if (invokeCount === 3) {
-						// Make sure that in a retrigger during a pending resolve, we still have the old active signature.
-						assert.strictEqual(context.activeSignatureHelp, emptySigHelp);
-						done();
-					} else {
-						assert.fail('Unexpected invoke');
-					}
-
-					return emptySigHelpResult;
-				} catch (err) {
-					console.error(err);
-					done(err);
-					throw err;
-				}
-			}
-		}));
-
-		editor.trigger('keyboard', Handler.Type, { text: triggerCharacter });
-
-		await getNextHint(model);
-		await getNextHint(model);
-
-		await donePromise;
-	}));
 });

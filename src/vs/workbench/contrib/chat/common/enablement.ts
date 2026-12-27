@@ -12,7 +12,7 @@ export const enum ContributionEnablementState {
 	DisabledProfile,
 	DisabledWorkspace,
 	EnabledProfile,
-	EnabledWorkspace,
+	EnabledWorkspace
 }
 
 export function isContributionEnabled(state: ContributionEnablementState): boolean {
@@ -78,26 +78,19 @@ export class EnablementModel extends Disposable implements IEnablementModel {
 	private readonly _workspaceState: ObservableMemento<EnablementMap>;
 	private readonly _defaultState = observableValue<EnablementMap>(this, new Map());
 
-	constructor(
-		storageKey: string,
-		@IStorageService storageService: IStorageService,
-	) {
+	constructor(storageKey: string, @IStorageService storageService: IStorageService) {
 		super();
 
 		const mapMemento = observableMemento<EnablementMap>({
 			key: storageKey,
 			defaultValue: new Map(),
 			toStorage: mapToStorage,
-			fromStorage: mapFromStorage,
+			fromStorage: mapFromStorage
 		});
 
-		this._globalState = this._register(
-			mapMemento(StorageScope.APPLICATION, StorageTarget.MACHINE, storageService)
-		);
+		this._globalState = this._register(mapMemento(StorageScope.APPLICATION, StorageTarget.MACHINE, storageService));
 
-		this._workspaceState = this._register(
-			mapMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE, storageService)
-		);
+		this._workspaceState = this._register(mapMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE, storageService));
 	}
 
 	readEnabled(key: string, reader?: IReader): ContributionEnablementState {
@@ -115,16 +108,12 @@ export class EnablementModel extends Disposable implements IEnablementModel {
 	readEnabledWithWorkspaceKey(profileKey: string, workspaceKey: string | undefined, reader?: IReader): ContributionEnablementState {
 		const wsMap = this._workspaceState.read(reader);
 		if (workspaceKey !== undefined && wsMap.has(workspaceKey)) {
-			return wsMap.get(workspaceKey)!
-				? ContributionEnablementState.EnabledWorkspace
-				: ContributionEnablementState.DisabledWorkspace;
+			return wsMap.get(workspaceKey)! ? ContributionEnablementState.EnabledWorkspace : ContributionEnablementState.DisabledWorkspace;
 		}
 
 		const profileMap = this._globalState.read(reader);
 		if (profileMap.has(profileKey)) {
-			return profileMap.get(profileKey)!
-				? ContributionEnablementState.EnabledProfile
-				: ContributionEnablementState.DisabledProfile;
+			return profileMap.get(profileKey)! ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile;
 		}
 
 		return (this._defaultState.read(reader).get(profileKey) ?? true)
@@ -170,7 +159,6 @@ export class EnablementModel extends Disposable implements IEnablementModel {
 				break;
 			}
 		}
-
 	}
 
 	setDefaultEnabled(key: string, enabled: boolean, tx?: ITransaction): void {
@@ -191,7 +179,13 @@ export class EnablementModel extends Disposable implements IEnablementModel {
 		this._deleteFromMap(this._defaultState, key);
 	}
 
-	private _setOrDeleteFromMap(memento: { get(): EnablementMap; set(value: EnablementMap, tx?: ITransaction): void }, key: string, value: boolean, defaultValue: boolean, tx?: ITransaction): void {
+	private _setOrDeleteFromMap(
+		memento: { get(): EnablementMap; set(value: EnablementMap, tx?: ITransaction): void },
+		key: string,
+		value: boolean,
+		defaultValue: boolean,
+		tx?: ITransaction
+	): void {
 		if (value === defaultValue) {
 			this._deleteFromMap(memento, key, tx);
 		} else {
@@ -199,7 +193,12 @@ export class EnablementModel extends Disposable implements IEnablementModel {
 		}
 	}
 
-	private _setInMap(memento: { get(): EnablementMap; set(value: EnablementMap, tx?: ITransaction): void }, key: string, value: boolean, tx?: ITransaction): void {
+	private _setInMap(
+		memento: { get(): EnablementMap; set(value: EnablementMap, tx?: ITransaction): void },
+		key: string,
+		value: boolean,
+		tx?: ITransaction
+	): void {
 		const current = memento.get();
 		if (current.get(key) === value) {
 			return;
@@ -221,11 +220,10 @@ export class EnablementModel extends Disposable implements IEnablementModel {
 }
 
 export class CollisionEnablementModel implements IEnablementModel {
-
 	constructor(
 		private readonly _base: IEnablementModel,
-		private readonly _collisionGroups: IObservable<ReadonlyMap<string, readonly string[]>>,
-	) { }
+		private readonly _collisionGroups: IObservable<ReadonlyMap<string, readonly string[]>>
+	) {}
 
 	readEnabled(key: string, reader?: IReader): ContributionEnablementState {
 		const baseState = this._base.readEnabled(key, reader);

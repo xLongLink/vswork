@@ -39,31 +39,30 @@ function getPendingActionPresentation(action: ConnectorDetailAction): IPendingCo
 	switch (action) {
 		case 'disconnect':
 			return {
-				actionLabel: localize('connectorDetailDisconnecting', "Disconnecting..."),
-				statusLabel: localize('connectorDetailDisconnectingStatus', "Disconnecting"),
+				actionLabel: localize('connectorDetailDisconnecting', 'Disconnecting...'),
+				statusLabel: localize('connectorDetailDisconnectingStatus', 'Disconnecting')
 			};
 		case 'reconnect':
 			return {
-				actionLabel: localize('connectorDetailReconnecting', "Reconnecting..."),
-				statusLabel: localize('connectorDetailReconnectingStatus', "Reconnecting"),
+				actionLabel: localize('connectorDetailReconnecting', 'Reconnecting...'),
+				statusLabel: localize('connectorDetailReconnectingStatus', 'Reconnecting')
 			};
 		case 'connect':
 		case 'sign_in':
 		case 'review':
 		case 'retry':
 			return {
-				actionLabel: localize('connectorDetailConnecting', "Connecting..."),
-				statusLabel: localize('connectorDetailConnectingStatus', "Connecting"),
+				actionLabel: localize('connectorDetailConnecting', 'Connecting...'),
+				statusLabel: localize('connectorDetailConnectingStatus', 'Connecting')
 			};
 		case 'check':
-			return { actionLabel: localize('connectorDetailChecking', "Checking...") };
+			return { actionLabel: localize('connectorDetailChecking', 'Checking...') };
 		case 'refresh':
-			return { actionLabel: localize('connectorDetailRefreshing', "Refreshing...") };
+			return { actionLabel: localize('connectorDetailRefreshing', 'Refreshing...') };
 	}
 }
 
 export class EmbeddedConnectorDetail extends Disposable {
-
 	private readonly root: HTMLElement;
 	private readonly leadingSlotEl: HTMLElement;
 	private readonly nameEl: HTMLElement;
@@ -92,25 +91,27 @@ export class EmbeddedConnectorDetail extends Disposable {
 		@ICopilotConnectorsService private readonly connectorsService: ICopilotConnectorsService,
 		@INotificationService private readonly notificationService: INotificationService,
 		@IOpenerService private readonly openerService: IOpenerService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 
 		this.root = DOM.append(parent, $('.ai-customization-embedded-detail.embedded-connector-detail'));
 		const targetWindow = DOM.getWindow(this.root);
-		const resizeObserver = this._register(new DOM.DisposableResizeObserver(
-			'EmbeddedConnectorDetail',
-			() => {
-				const narrow = this.root.offsetWidth < 520;
-				if (this.narrowLayout !== narrow) {
-					this.narrowLayoutUpdate.value = DOM.scheduleAtNextAnimationFrame(targetWindow, () => {
-						this.narrowLayout = narrow;
-						this.root.classList.toggle('narrow-layout', narrow);
-					});
-				}
-			},
-			targetWindow,
-		));
+		const resizeObserver = this._register(
+			new DOM.DisposableResizeObserver(
+				'EmbeddedConnectorDetail',
+				() => {
+					const narrow = this.root.offsetWidth < 520;
+					if (this.narrowLayout !== narrow) {
+						this.narrowLayoutUpdate.value = DOM.scheduleAtNextAnimationFrame(targetWindow, () => {
+							this.narrowLayout = narrow;
+							this.root.classList.toggle('narrow-layout', narrow);
+						});
+					}
+				},
+				targetWindow
+			)
+		);
 		this._register(resizeObserver.observe(this.root));
 
 		const header = DOM.append(this.root, $('.embedded-detail-header'));
@@ -124,26 +125,28 @@ export class EmbeddedConnectorDetail extends Disposable {
 		this.descriptionEl = DOM.append(this.root, $('.embedded-detail-description'));
 
 		this.detailsEl = DOM.append(this.root, $('.embedded-detail-section.connector-detail-facts'));
-		DOM.append(this.detailsEl, $('h3.embedded-detail-section-title')).textContent = localize('connectorDetailsTitle', "Details");
+		DOM.append(this.detailsEl, $('h3.embedded-detail-section-title')).textContent = localize('connectorDetailsTitle', 'Details');
 		this.factsEl = DOM.append(this.detailsEl, $('.embedded-detail-facts.plugin-detail-flat-list'));
 
 		this.containsEl = DOM.append(this.root, $('.embedded-detail-section.plugin-detail-contributions.connector-detail-contains'));
-		DOM.append(this.containsEl, $('h3.embedded-detail-section-title')).textContent = localize('connectorContainsTitle', "Contains");
+		DOM.append(this.containsEl, $('h3.embedded-detail-section-title')).textContent = localize('connectorContainsTitle', 'Contains');
 		this.containsListEl = DOM.append(this.containsEl, $('.embedded-detail-chip-list.plugin-detail-flat-list'));
 
 		this.otherInfoEl = DOM.append(this.root, $('.embedded-detail-section.connector-detail-facts.connector-detail-other-info'));
-		DOM.append(this.otherInfoEl, $('h3.embedded-detail-section-title')).textContent = localize('connectorOtherInformationTitle', "Other Information");
+		DOM.append(this.otherInfoEl, $('h3.embedded-detail-section-title')).textContent = localize('connectorOtherInformationTitle', 'Other Information');
 		this.otherInfoFactsEl = DOM.append(this.otherInfoEl, $('.embedded-detail-facts.plugin-detail-flat-list'));
 
 		this.emptyEl = DOM.append(this.root, $('.embedded-detail-empty'));
-		this.emptyEl.textContent = localize('connectorDetailEmpty', "No connector selected.");
+		this.emptyEl.textContent = localize('connectorDetailEmpty', 'No connector selected.');
 
-		this._register(this.connectorsService.onDidChange(() => {
-			const connectorName = this.current?.name;
-			if (connectorName) {
-				this.updateCurrent(this.connectorsService.connectors, connectorName);
-			}
-		}));
+		this._register(
+			this.connectorsService.onDidChange(() => {
+				const connectorName = this.current?.name;
+				if (connectorName) {
+					this.updateCurrent(this.connectorsService.connectors, connectorName);
+				}
+			})
+		);
 		this.renderItem();
 	}
 
@@ -222,7 +225,8 @@ export class EmbeddedConnectorDetail extends Disposable {
 		this.primaryActionButton = undefined;
 		const presentation = getConnectorRowPresentation(connector);
 		const pending = this.pendingAction?.connectorName === connector.name ? getPendingActionPresentation(this.pendingAction.action) : undefined;
-		const action = presentation.action === 'more' ? 'disconnect' : presentation.action ?? (connector.connectionStatus === 'pending' ? 'refresh' : undefined);
+		const action =
+			presentation.action === 'more' ? 'disconnect' : (presentation.action ?? (connector.connectionStatus === 'pending' ? 'refresh' : undefined));
 		if (pending) {
 			const actionButton = this.renderActionButton(connector, pending.actionLabel, actionHadFocus);
 			actionButton.enabled = false;
@@ -237,29 +241,50 @@ export class EmbeddedConnectorDetail extends Disposable {
 		DOM.clearNode(this.containsListEl);
 		DOM.clearNode(this.otherInfoFactsEl);
 		this.detailsEl.style.display = '';
-		this.appendFact(this.factsEl, localize('connectorStatusFact', "Status"), pending?.statusLabel ?? presentation.statusLabel);
-		this.appendFact(this.factsEl, localize('connectorIdentifierFact', "Identifier"), connector.name);
-		this.appendFact(this.factsEl, localize('connectorVersionFact', "Version"), connector.version);
-		this.appendFact(this.factsEl, localize('connectorAuthorFact', "Author"), this.formatAuthor(connector.author));
-		this.appendLinkFact(this.factsEl, localize('connectorSourceFact', "Source"), copilotConnectorsSourcePageUri, CustomizationMarketplaceSources.CopilotConnectors.displayName);
-		this.appendLinkFact(this.factsEl, localize('connectorHomepageFact', "Homepage"), connector.homepage ?? connector.documentation);
+		this.appendFact(this.factsEl, localize('connectorStatusFact', 'Status'), pending?.statusLabel ?? presentation.statusLabel);
+		this.appendFact(this.factsEl, localize('connectorIdentifierFact', 'Identifier'), connector.name);
+		this.appendFact(this.factsEl, localize('connectorVersionFact', 'Version'), connector.version);
+		this.appendFact(this.factsEl, localize('connectorAuthorFact', 'Author'), this.formatAuthor(connector.author));
+		this.appendLinkFact(
+			this.factsEl,
+			localize('connectorSourceFact', 'Source'),
+			copilotConnectorsSourcePageUri,
+			CustomizationMarketplaceSources.CopilotConnectors.displayName
+		);
+		this.appendLinkFact(this.factsEl, localize('connectorHomepageFact', 'Homepage'), connector.homepage ?? connector.documentation);
 		this.renderContains(connector);
 		let otherInformationCount = 0;
-		otherInformationCount += this.appendLinkFact(this.otherInfoFactsEl, localize('connectorAuthorWebsiteFact', "Author Website"), connector.author?.url) ? 1 : 0;
-		otherInformationCount += this.appendFact(this.otherInfoFactsEl, localize('connectorKeywordsFact', "Keywords"), this.formatList(connector.keywords)) ? 1 : 0;
-		otherInformationCount += this.appendFact(this.otherInfoFactsEl, localize('connectorLicenseFact', "License"), connector.license) ? 1 : 0;
-		otherInformationCount += this.appendLinkFact(this.otherInfoFactsEl, localize('connectorRepositoryFact', "Repository"), connector.repository) ? 1 : 0;
-		otherInformationCount += this.appendFact(this.otherInfoFactsEl, localize('connectorTierFact', "Tier"), connector.tier) ? 1 : 0;
-		otherInformationCount += this.appendFact(this.otherInfoFactsEl, localize('connectorExportSupportedFact', "Export Supported"), connector.isExportSupported === undefined ? undefined : connector.isExportSupported ? localize('connectorYes', "Yes") : localize('connectorNo', "No")) ? 1 : 0;
+		otherInformationCount += this.appendLinkFact(this.otherInfoFactsEl, localize('connectorAuthorWebsiteFact', 'Author Website'), connector.author?.url)
+			? 1
+			: 0;
+		otherInformationCount += this.appendFact(this.otherInfoFactsEl, localize('connectorKeywordsFact', 'Keywords'), this.formatList(connector.keywords))
+			? 1
+			: 0;
+		otherInformationCount += this.appendFact(this.otherInfoFactsEl, localize('connectorLicenseFact', 'License'), connector.license) ? 1 : 0;
+		otherInformationCount += this.appendLinkFact(this.otherInfoFactsEl, localize('connectorRepositoryFact', 'Repository'), connector.repository) ? 1 : 0;
+		otherInformationCount += this.appendFact(this.otherInfoFactsEl, localize('connectorTierFact', 'Tier'), connector.tier) ? 1 : 0;
+		otherInformationCount += this.appendFact(
+			this.otherInfoFactsEl,
+			localize('connectorExportSupportedFact', 'Export Supported'),
+			connector.isExportSupported === undefined
+				? undefined
+				: connector.isExportSupported
+					? localize('connectorYes', 'Yes')
+					: localize('connectorNo', 'No')
+		)
+			? 1
+			: 0;
 		this.otherInfoEl.style.display = otherInformationCount > 0 ? '' : 'none';
 	}
 
 	private renderActionButton(connector: ICopilotConnector, label: string, focus: boolean): Button {
-		const actionButton = this.renderDisposables.add(new Button(this.titleActionsEl, {
-			...defaultButtonStyles,
-			secondary: connector.connectionStatus === 'connected',
-			ariaLabel: localize('connectorDetailActionAriaLabel', "{0} {1}", label, connector.displayName),
-		}));
+		const actionButton = this.renderDisposables.add(
+			new Button(this.titleActionsEl, {
+				...defaultButtonStyles,
+				secondary: connector.connectionStatus === 'connected',
+				ariaLabel: localize('connectorDetailActionAriaLabel', '{0} {1}', label, connector.displayName)
+			})
+		);
 		actionButton.label = label;
 		if (connector.connectionStatus !== 'connected') {
 			this.primaryActionButton = actionButton;
@@ -291,13 +316,17 @@ export class EmbeddedConnectorDetail extends Disposable {
 		const value = this.appendFactRow(parent, label);
 		const link = DOM.append(value, $('a.embedded-detail-fact-link')) as HTMLAnchorElement;
 		const href = typeof uri === 'string' ? uri : uri.toString(true);
-		renderCustomizationDetailLink(link, {
-			label: linkLabel ?? href,
-			target: uri,
-			onOpen: target => void this.openExternal(target),
-			hoverService: this.hoverService,
-			hoverGroupId: this.factHoverGroupId,
-		}, this.renderDisposables);
+		renderCustomizationDetailLink(
+			link,
+			{
+				label: linkLabel ?? href,
+				target: uri,
+				onOpen: target => void this.openExternal(target),
+				hoverService: this.hoverService,
+				hoverGroupId: this.factHoverGroupId
+			},
+			this.renderDisposables
+		);
 		return true;
 	}
 
@@ -305,7 +334,7 @@ export class EmbeddedConnectorDetail extends Disposable {
 		try {
 			await this.openerService.open(uri, { openExternal: true, allowCommands: false, allowContributedOpeners: false });
 		} catch (error) {
-			this.notificationService.error(localize('connectorDetailOpenError', "Could not open the connector link. {0}", getErrorMessage(error)));
+			this.notificationService.error(localize('connectorDetailOpenError', 'Could not open the connector link. {0}', getErrorMessage(error)));
 		}
 	}
 
@@ -327,7 +356,7 @@ export class EmbeddedConnectorDetail extends Disposable {
 		}
 		const section = DOM.append(this.containsListEl, $('.plugin-detail-contribution-section'));
 		const header = DOM.append(section, $('.plugin-detail-contribution-group-title'));
-		DOM.append(header, $('span.plugin-detail-contribution-title-label')).textContent = localize('connectorMcpServersFact', "MCP Servers");
+		DOM.append(header, $('span.plugin-detail-contribution-title-label')).textContent = localize('connectorMcpServersFact', 'MCP Servers');
 		DOM.append(header, $('span.plugin-detail-contribution-title-count')).textContent = String(connector.mcpServers.length);
 		const group = DOM.append(section, $('.plugin-detail-contribution-group'));
 		const list = DOM.append(group, $('.plugin-detail-contribution-list'));
@@ -335,7 +364,7 @@ export class EmbeddedConnectorDetail extends Disposable {
 			const row = DOM.append(list, $('.plugin-detail-contribution-row'));
 			DOM.append(row, $('.plugin-detail-contribution-name')).textContent = server.name;
 			DOM.append(row, $('.plugin-detail-contribution-description')).textContent = server.url
-				? localize('connectorMcpServerWithUrl', "{0} · {1}", server.type, server.url.toString(true))
+				? localize('connectorMcpServerWithUrl', '{0} · {1}', server.type, server.url.toString(true))
 				: server.type;
 		}
 	}
@@ -368,11 +397,18 @@ export class EmbeddedConnectorDetail extends Disposable {
 			}
 			await this.refreshCurrent(cancellation.token);
 			if (!cancellation.token.isCancellationRequested) {
-				status(localize('connectorDetailActionComplete', "{0}: {1}", connector.displayName, actionLabel));
+				status(localize('connectorDetailActionComplete', '{0}: {1}', connector.displayName, actionLabel));
 			}
 		} catch (error) {
 			if (!cancellation.token.isCancellationRequested && !isCancellationError(error)) {
-				this.notificationService.error(localize('connectorDetailActionFailed', "Unable to update {0}: {1}", connector.displayName, error instanceof Error ? error.message : String(error)));
+				this.notificationService.error(
+					localize(
+						'connectorDetailActionFailed',
+						'Unable to update {0}: {1}',
+						connector.displayName,
+						error instanceof Error ? error.message : String(error)
+					)
+				);
 			}
 		} finally {
 			if (this.actionCancellation.value === cancellation) {
@@ -398,7 +434,9 @@ export class EmbeddedConnectorDetail extends Disposable {
 			this.updateCurrent(connectors, connectorName);
 		} catch (error) {
 			if (!token.isCancellationRequested && !isCancellationError(error)) {
-				this.notificationService.error(localize('connectorDetailRefreshFailed', "Unable to refresh connector details: {0}", error instanceof Error ? error.message : String(error)));
+				this.notificationService.error(
+					localize('connectorDetailRefreshFailed', 'Unable to refresh connector details: {0}', error instanceof Error ? error.message : String(error))
+				);
 			}
 		}
 	}

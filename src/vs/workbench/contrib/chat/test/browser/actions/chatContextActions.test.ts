@@ -18,7 +18,6 @@ import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
 import { CHAT_ATTACH_CONTEXT_ACTION_ID } from '../../../common/constants.js';
 
 suite('ChatContextActions', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Add File to Chat attaches the given file, and replaces any open quick input with the context picker when there is no file to attach', async () => {
@@ -26,30 +25,46 @@ suite('ChatContextActions', () => {
 
 		const log: string[] = [];
 		const widget = upcastPartial<IChatWidget>({
-			focusInput: () => { },
+			focusInput: () => {},
 			attachmentModel: upcastPartial<ChatAttachmentModel>({
-				addFile: async uri => { log.push(`attach ${uri.path}`); },
-			}),
+				addFile: async uri => {
+					log.push(`attach ${uri.path}`);
+				}
+			})
 		});
 
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			lastFocusedWidget: undefined,
-			revealWidget: async () => widget,
-		}));
-		instantiationService.stub(IEditorService, upcastPartial<IEditorService>({
-			activeTextEditorControl: undefined,
-			activeEditor: undefined,
-		}));
-		instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({
-			cancel: async () => { log.push('cancel the open quick input'); },
-		}));
-		instantiationService.stub(ICommandService, upcastPartial<ICommandService>({
-			executeCommand: async (id: string, context: IChatExecuteActionContext) => {
-				log.push(`run ${id} for ${context.widget === widget ? 'the revealed widget' : 'another widget'}`);
-				return undefined;
-			},
-		}));
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				lastFocusedWidget: undefined,
+				revealWidget: async () => widget
+			})
+		);
+		instantiationService.stub(
+			IEditorService,
+			upcastPartial<IEditorService>({
+				activeTextEditorControl: undefined,
+				activeEditor: undefined
+			})
+		);
+		instantiationService.stub(
+			IQuickInputService,
+			upcastPartial<IQuickInputService>({
+				cancel: async () => {
+					log.push('cancel the open quick input');
+				}
+			})
+		);
+		instantiationService.stub(
+			ICommandService,
+			upcastPartial<ICommandService>({
+				executeCommand: async (id: string, context: IChatExecuteActionContext) => {
+					log.push(`run ${id} for ${context.widget === widget ? 'the revealed widget' : 'another widget'}`);
+					return undefined;
+				}
+			})
+		);
 
 		const attachFile = CommandsRegistry.getCommand('workbench.action.chat.attachFile')!.handler;
 		await instantiationService.invokeFunction(attachFile, URI.file('/workspace/file.ts'));
@@ -58,7 +73,7 @@ suite('ChatContextActions', () => {
 		assert.deepStrictEqual(log, [
 			'attach /workspace/file.ts',
 			'cancel the open quick input',
-			`run ${CHAT_ATTACH_CONTEXT_ACTION_ID} for the revealed widget`,
+			`run ${CHAT_ATTACH_CONTEXT_ACTION_ID} for the revealed widget`
 		]);
 	});
 });

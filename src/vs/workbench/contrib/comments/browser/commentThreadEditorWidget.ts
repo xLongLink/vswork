@@ -69,18 +69,30 @@ export function commentThreadHasDraft(commentThread: languages.CommentThread): b
  * Creates the gutter glyph for a comment thread. The glyph tracks edits to the document, and the
  * thread's range is shifted to follow it.
  */
-export function createCommentThreadGlyph(editor: ICodeEditor, range: IRange, getCommentThread: () => languages.CommentThread<IRange>, store: DisposableStore): CommentGlyphWidget {
+export function createCommentThreadGlyph(
+	editor: ICodeEditor,
+	range: IRange,
+	getCommentThread: () => languages.CommentThread<IRange>,
+	store: DisposableStore
+): CommentGlyphWidget {
 	const glyph = new CommentGlyphWidget(editor, range.endLineNumber);
 	const commentThread = getCommentThread();
 	glyph.setThreadState(commentThread.state, commentThreadHasDraft(commentThread));
-	store.add(glyph.onDidChangeLineNumber(lineNumber => {
-		const thread = getCommentThread();
-		if (!thread.range) {
-			return;
-		}
-		const shift = lineNumber - thread.range.endLineNumber;
-		thread.range = new Range(thread.range.startLineNumber + shift, thread.range.startColumn, thread.range.endLineNumber + shift, thread.range.endColumn);
-	}));
+	store.add(
+		glyph.onDidChangeLineNumber(lineNumber => {
+			const thread = getCommentThread();
+			if (!thread.range) {
+				return;
+			}
+			const shift = lineNumber - thread.range.endLineNumber;
+			thread.range = new Range(
+				thread.range.startLineNumber + shift,
+				thread.range.startColumn,
+				thread.range.endLineNumber + shift,
+				thread.range.endColumn
+			);
+		})
+	);
 	return glyph;
 }
 
@@ -88,7 +100,12 @@ export function createCommentThreadGlyph(editor: ICodeEditor, range: IRange, get
  * Before a new comment is submitted, update the range of the thread template in case the
  * thread moved as a result of editor changes.
  */
-export async function updateCommentThreadTemplateRange(commentService: ICommentService, uniqueOwner: string, commentThread: languages.CommentThread<IRange>, newPosition: IPosition | undefined): Promise<void> {
+export async function updateCommentThreadTemplateRange(
+	commentService: ICommentService,
+	uniqueOwner: string,
+	commentThread: languages.CommentThread<IRange>,
+	newPosition: IPosition | undefined
+): Promise<void> {
 	if ((commentThread.comments && commentThread.comments.length) || !newPosition) {
 		return;
 	}
@@ -114,15 +131,22 @@ export async function updateCommentThreadTemplateRange(commentService: ICommentS
  * Asks the user to confirm collapsing a comment thread that has unsubmitted comments, as
  * configured by `comments.thread.confirmOnCollapse`.
  */
-export async function confirmCommentThreadCollapse(hasUnsubmittedComments: boolean, configurationService: IConfigurationService, dialogService: IDialogService): Promise<boolean> {
+export async function confirmCommentThreadCollapse(
+	hasUnsubmittedComments: boolean,
+	configurationService: IConfigurationService,
+	dialogService: IDialogService
+): Promise<boolean> {
 	const confirmSetting = configurationService.getValue<'whenHasUnsubmittedComments' | 'never'>('comments.thread.confirmOnCollapse');
 
 	if (confirmSetting === 'whenHasUnsubmittedComments' && hasUnsubmittedComments) {
 		const result = await dialogService.confirm({
-			message: nls.localize('confirmCollapse', "Collapsing this comment thread will discard unsubmitted comments. Are you sure you want to discard these comments?"),
-			primaryButton: nls.localize('discard', "Discard"),
+			message: nls.localize(
+				'confirmCollapse',
+				'Collapsing this comment thread will discard unsubmitted comments. Are you sure you want to discard these comments?'
+			),
+			primaryButton: nls.localize('discard', 'Discard'),
 			type: Severity.Warning,
-			checkbox: { label: nls.localize('neverAskAgain', "Never ask me again"), checked: false }
+			checkbox: { label: nls.localize('neverAskAgain', 'Never ask me again'), checked: false }
 		});
 		if (result.checkboxChecked) {
 			await configurationService.updateValue('comments.thread.confirmOnCollapse', 'never');

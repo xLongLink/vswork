@@ -16,13 +16,9 @@ import { WorkbenchSessionTaskRunner } from './workbenchSessionTaskRunner.js';
  * themselves separately from their own contributions.
  */
 export class RegisterDefaultSessionTaskRunnersContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.registerDefaultTaskRunners';
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@ISessionTaskRunnerRegistry registry: ISessionTaskRunnerRegistry,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @ISessionTaskRunnerRegistry registry: ISessionTaskRunnerRegistry) {
 		super();
 		const runner = instantiationService.createInstance(WorkbenchSessionTaskRunner);
 		this._register(registry.register(runner));

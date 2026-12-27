@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	//resolvers: @alexdima
 
 	export interface MessageOptions {
@@ -211,10 +210,7 @@ declare module 'vscode' {
 		 * @returns a duplex stream, and a promise the resolves when both sides
 		 * have closed.
 		 */
-		tcpConnect(
-			host: string,
-			port: number,
-		): Thenable<{ stream: WriteStream & ReadStream; done: Thenable<void> }>;
+		tcpConnect(host: string, port: number): Thenable<{ stream: WriteStream & ReadStream; done: Thenable<void> }>;
 
 		/**
 		 * Access to the file system of the remote.
@@ -459,7 +455,6 @@ declare module 'vscode' {
 	}
 
 	export namespace env {
-
 		/**
 		 * The authority part of the current opened `vscode-remote://` URI.
 		 * Defined by extensions, e.g. `ssh-remote+${host}` for remotes using a secure shell.
@@ -470,6 +465,5 @@ declare module 'vscode' {
 		 * a specific extension runs remote or not.
 		 */
 		export const remoteAuthority: string | undefined;
-
 	}
 }

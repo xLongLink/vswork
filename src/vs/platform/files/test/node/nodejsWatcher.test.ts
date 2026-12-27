@@ -73,11 +73,9 @@ suite('File Watcher (node.js) pending updates', () => {
 // whenever we update the watcher library.
 
 suite.skip('File Watcher (node.js)', function () {
-
 	this.timeout(10000);
 
 	class TestNodeJSWatcher extends NodeJSWatcher {
-
 		protected override readonly suspendedWatchRequestPollingInterval = 100;
 
 		private readonly _onDidWatch = this._register(new Emitter<void>());
@@ -158,13 +156,22 @@ suite.skip('File Watcher (node.js)', function () {
 
 	function toMsg(type: FileChangeType): string {
 		switch (type) {
-			case FileChangeType.ADDED: return 'added';
-			case FileChangeType.DELETED: return 'deleted';
-			default: return 'changed';
+			case FileChangeType.ADDED:
+				return 'added';
+			case FileChangeType.DELETED:
+				return 'deleted';
+			default:
+				return 'changed';
 		}
 	}
 
-	async function awaitEvent(service: TestNodeJSWatcher, path: string, type: FileChangeType, correlationId?: number | null, expectedCount?: number): Promise<void> {
+	async function awaitEvent(
+		service: TestNodeJSWatcher,
+		path: string,
+		type: FileChangeType,
+		correlationId?: number | null,
+		expectedCount?: number
+	): Promise<void> {
 		if (loggingEnabled) {
 			console.log(`Awaiting change type '${toMsg(type)}' on file '${path}'`);
 		}
@@ -174,7 +181,11 @@ suite.skip('File Watcher (node.js)', function () {
 			let counter = 0;
 			const disposable = service.onDidChangeFile(events => {
 				for (const event of events) {
-					if (extUriBiasedIgnorePathCase.isEqual(event.resource, URI.file(path)) && event.type === type && (correlationId === null || event.cId === correlationId)) {
+					if (
+						extUriBiasedIgnorePathCase.isEqual(event.resource, URI.file(path)) &&
+						event.type === type &&
+						(correlationId === null || event.cId === correlationId)
+					) {
 						counter++;
 						if (typeof expectedCount === 'number' && counter < expectedCount) {
 							continue; // not yet
@@ -212,19 +223,13 @@ suite.skip('File Watcher (node.js)', function () {
 
 		// Rename file
 		let renamedFilePath = join(testDir, 'renamedFile.txt');
-		changeFuture = Promise.all([
-			awaitEvent(watcher, newFilePath, FileChangeType.DELETED),
-			awaitEvent(watcher, renamedFilePath, FileChangeType.ADDED)
-		]);
+		changeFuture = Promise.all([awaitEvent(watcher, newFilePath, FileChangeType.DELETED), awaitEvent(watcher, renamedFilePath, FileChangeType.ADDED)]);
 		await Promises.rename(newFilePath, renamedFilePath);
 		await changeFuture;
 
 		// Rename folder
 		let renamedFolderPath = join(testDir, 'Renamed Folder');
-		changeFuture = Promise.all([
-			awaitEvent(watcher, newFolderPath, FileChangeType.DELETED),
-			awaitEvent(watcher, renamedFolderPath, FileChangeType.ADDED)
-		]);
+		changeFuture = Promise.all([awaitEvent(watcher, newFolderPath, FileChangeType.DELETED), awaitEvent(watcher, renamedFolderPath, FileChangeType.ADDED)]);
 		await Promises.rename(newFolderPath, renamedFolderPath);
 		await changeFuture;
 
@@ -250,10 +255,7 @@ suite.skip('File Watcher (node.js)', function () {
 
 		// Move file
 		const movedFilepath = join(testDir, 'movedFile.txt');
-		changeFuture = Promise.all([
-			awaitEvent(watcher, renamedFilePath, FileChangeType.DELETED),
-			awaitEvent(watcher, movedFilepath, FileChangeType.ADDED)
-		]);
+		changeFuture = Promise.all([awaitEvent(watcher, renamedFilePath, FileChangeType.DELETED), awaitEvent(watcher, movedFilepath, FileChangeType.ADDED)]);
 		await Promises.rename(renamedFilePath, movedFilepath);
 		await changeFuture;
 
@@ -379,7 +381,7 @@ suite.skip('File Watcher (node.js)', function () {
 		await Promise.all([
 			await Promises.writeFile(newFilePath1, 'Hello World 1'),
 			await Promises.writeFile(newFilePath2, 'Hello World 2'),
-			await Promises.writeFile(newFilePath3, 'Hello World 3'),
+			await Promises.writeFile(newFilePath3, 'Hello World 3')
 		]);
 
 		await Promise.all([addedFuture1, addedFuture2, addedFuture3]);
@@ -393,7 +395,7 @@ suite.skip('File Watcher (node.js)', function () {
 		await Promise.all([
 			await Promises.writeFile(newFilePath1, 'Hello Update 1'),
 			await Promises.writeFile(newFilePath2, 'Hello Update 2'),
-			await Promises.writeFile(newFilePath3, 'Hello Update 3'),
+			await Promises.writeFile(newFilePath3, 'Hello Update 3')
 		]);
 
 		await Promise.all([changeFuture1, changeFuture2, changeFuture3]);
@@ -418,11 +420,7 @@ suite.skip('File Watcher (node.js)', function () {
 		const deleteFuture2: Promise<unknown> = awaitEvent(watcher, newFilePath2, FileChangeType.DELETED);
 		const deleteFuture3: Promise<unknown> = awaitEvent(watcher, newFilePath3, FileChangeType.DELETED);
 
-		await Promise.all([
-			await fs.promises.unlink(newFilePath1),
-			await fs.promises.unlink(newFilePath2),
-			await fs.promises.unlink(newFilePath3)
-		]);
+		await Promise.all([await fs.promises.unlink(newFilePath1), await fs.promises.unlink(newFilePath2), await fs.promises.unlink(newFilePath3)]);
 
 		await Promise.all([deleteFuture1, deleteFuture2, deleteFuture3]);
 	});
@@ -438,7 +436,7 @@ suite.skip('File Watcher (node.js)', function () {
 		await Promise.all([
 			await Promises.writeFile(filePath, 'Hello Update 1'),
 			await Promises.writeFile(filePath, 'Hello Update 2'),
-			await Promises.writeFile(filePath, 'Hello Update 3'),
+			await Promises.writeFile(filePath, 'Hello Update 3')
 		]);
 
 		await Promise.all([changeFuture1]);
@@ -497,17 +495,26 @@ suite.skip('File Watcher (node.js)', function () {
 		return basicCrudTest(join(testDir, 'newFile.txt'), undefined, correlationId);
 	});
 
-	(isWindows /* windows: cannot create file symbolic link without elevated context */ ? test.skip : test)('symlink support (folder watch)', async function () {
-		const link = join(testDir, 'deep-linked');
-		const linkTarget = join(testDir, 'deep');
-		await fs.promises.symlink(linkTarget, link);
+	(isWindows /* windows: cannot create file symbolic link without elevated context */ ? test.skip : test)(
+		'symlink support (folder watch)',
+		async function () {
+			const link = join(testDir, 'deep-linked');
+			const linkTarget = join(testDir, 'deep');
+			await fs.promises.symlink(linkTarget, link);
 
-		await watcher.watch([{ path: link, excludes: [], recursive: false }]);
+			await watcher.watch([{ path: link, excludes: [], recursive: false }]);
 
-		return basicCrudTest(join(link, 'newFile.txt'));
-	});
+			return basicCrudTest(join(link, 'newFile.txt'));
+		}
+	);
 
-	async function basicCrudTest(filePath: string, skipAdd?: boolean, correlationId?: number | null, expectedCount?: number, awaitWatchAfterAdd?: boolean): Promise<void> {
+	async function basicCrudTest(
+		filePath: string,
+		skipAdd?: boolean,
+		correlationId?: number | null,
+		expectedCount?: number,
+		awaitWatchAfterAdd?: boolean
+	): Promise<void> {
 		let changeFuture: Promise<unknown>;
 
 		// New file
@@ -591,7 +598,12 @@ suite.skip('File Watcher (node.js)', function () {
 
 		const readyPromise = new DeferredPromise<void>();
 		const chunkPromise = new DeferredPromise<void>();
-		const watchPromise = watchFileContents(watchedPath, () => chunkPromise.complete(), () => readyPromise.complete(), cts.token);
+		const watchPromise = watchFileContents(
+			watchedPath,
+			() => chunkPromise.complete(),
+			() => readyPromise.complete(),
+			cts.token
+		);
 
 		await readyPromise.p;
 
@@ -605,15 +617,13 @@ suite.skip('File Watcher (node.js)', function () {
 	});
 
 	test('watching same or overlapping paths supported when correlation is applied', async function () {
-		await watcher.watch([
-			{ path: testDir, excludes: [], recursive: false, correlationId: 1 }
-		]);
+		await watcher.watch([{ path: testDir, excludes: [], recursive: false, correlationId: 1 }]);
 
 		await basicCrudTest(join(testDir, 'newFile_1.txt'), undefined, null, 1);
 
 		await watcher.watch([
 			{ path: testDir, excludes: [], recursive: false, correlationId: 1 },
-			{ path: testDir, excludes: [], recursive: false, correlationId: 2, },
+			{ path: testDir, excludes: [], recursive: false, correlationId: 2 },
 			{ path: testDir, excludes: [], recursive: false, correlationId: undefined }
 		]);
 
@@ -645,19 +655,22 @@ suite.skip('File Watcher (node.js)', function () {
 		assert.strictEqual(instance.failed, true);
 	});
 
-	(isMacintosh /* macOS: does not seem to report deletes on folders */ ? test.skip : test)('deleting watched path emits watcher fail and delete event when correlated (folder watch)', async function () {
-		const folderPath = join(testDir, 'deep');
+	(isMacintosh /* macOS: does not seem to report deletes on folders */ ? test.skip : test)(
+		'deleting watched path emits watcher fail and delete event when correlated (folder watch)',
+		async function () {
+			const folderPath = join(testDir, 'deep');
 
-		await watcher.watch([{ path: folderPath, excludes: [], recursive: false, correlationId: 1 }]);
+			await watcher.watch([{ path: folderPath, excludes: [], recursive: false, correlationId: 1 }]);
 
-		const instance = Array.from(watcher.watchers)[0].instance;
-		const onDidWatchFail = Event.toPromise(watcher.onWatchFail);
-		const changeFuture = awaitEvent(watcher, folderPath, FileChangeType.DELETED, 1);
-		Promises.rm(folderPath, RimRafMode.UNLINK);
-		await onDidWatchFail;
-		await changeFuture;
-		assert.strictEqual(instance.failed, true);
-	});
+			const instance = Array.from(watcher.watchers)[0].instance;
+			const onDidWatchFail = Event.toPromise(watcher.onWatchFail);
+			const changeFuture = awaitEvent(watcher, folderPath, FileChangeType.DELETED, 1);
+			Promises.rm(folderPath, RimRafMode.UNLINK);
+			await onDidWatchFail;
+			await changeFuture;
+			assert.strictEqual(instance.failed, true);
+		}
+	);
 
 	(isWindows ? test : test.skip)('recreating a deleted watched folder stops the stale watcher and reattaches', async function () {
 		const folderPath = join(testDir, 'recreated');
@@ -666,11 +679,13 @@ suite.skip('File Watcher (node.js)', function () {
 		const testDisposables = new DisposableStore();
 		watcher.setVerboseLogging(true);
 		let rawEventCount = 0;
-		testDisposables.add(watcher.onDidLogMessage(event => {
-			if (event.message.includes('[raw]')) {
-				rawEventCount++;
-			}
-		}));
+		testDisposables.add(
+			watcher.onDidLogMessage(event => {
+				if (event.message.includes('[raw]')) {
+					rawEventCount++;
+				}
+			})
+		);
 
 		try {
 			await watcher.watch([{ path: folderPath, excludes: [], recursive: false, correlationId: 1 }]);
@@ -688,13 +703,16 @@ suite.skip('File Watcher (node.js)', function () {
 				await basicCrudTest(join(folderPath, `newFile-${i}.txt`), undefined, 1);
 			}
 
-			assert.deepStrictEqual({
-				failed: instance.failed,
-				rawEventCountsStable,
-			}, {
-				failed: false,
-				rawEventCountsStable: [true, true, true],
-			});
+			assert.deepStrictEqual(
+				{
+					failed: instance.failed,
+					rawEventCountsStable
+				},
+				{
+					failed: false,
+					rawEventCountsStable: [true, true, true]
+				}
+			);
 		} finally {
 			testDisposables.dispose();
 		}
@@ -726,33 +744,62 @@ suite.skip('File Watcher (node.js)', function () {
 		await basicCrudTest(filePath, undefined, null, undefined, true);
 	});
 
-	(isWindows /* Windows: does not seem to report this */ ? test.skip : test)('watch requests support suspend/resume (folder, does not exist in beginning)', async function () {
-		let onDidWatchFail = Event.toPromise(watcher.onWatchFail);
+	(isWindows /* Windows: does not seem to report this */ ? test.skip : test)(
+		'watch requests support suspend/resume (folder, does not exist in beginning)',
+		async function () {
+			let onDidWatchFail = Event.toPromise(watcher.onWatchFail);
 
-		const folderPath = join(testDir, 'not-found');
-		const request = { path: folderPath, excludes: [], recursive: false };
-		await watcher.watch([request]);
-		await onDidWatchFail;
-		assert.strictEqual(watcher.isSuspended(request), 'polling');
+			const folderPath = join(testDir, 'not-found');
+			const request = { path: folderPath, excludes: [], recursive: false };
+			await watcher.watch([request]);
+			await onDidWatchFail;
+			assert.strictEqual(watcher.isSuspended(request), 'polling');
 
-		let changeFuture = awaitEvent(watcher, folderPath, FileChangeType.ADDED);
-		let onDidWatch = Event.toPromise(watcher.onDidWatch);
-		await fs.promises.mkdir(folderPath);
-		await changeFuture;
-		await onDidWatch;
+			let changeFuture = awaitEvent(watcher, folderPath, FileChangeType.ADDED);
+			let onDidWatch = Event.toPromise(watcher.onDidWatch);
+			await fs.promises.mkdir(folderPath);
+			await changeFuture;
+			await onDidWatch;
 
-		assert.strictEqual(watcher.isSuspended(request), false);
+			assert.strictEqual(watcher.isSuspended(request), false);
 
-		if (isWindows) { // somehow failing on macOS/Linux
+			if (isWindows) {
+				// somehow failing on macOS/Linux
+				const filePath = join(folderPath, 'newFile.txt');
+				await basicCrudTest(filePath);
+
+				onDidWatchFail = Event.toPromise(watcher.onWatchFail);
+				await fs.promises.rmdir(folderPath);
+				await onDidWatchFail;
+
+				changeFuture = awaitEvent(watcher, folderPath, FileChangeType.ADDED);
+				onDidWatch = Event.toPromise(watcher.onDidWatch);
+				await fs.promises.mkdir(folderPath);
+				await changeFuture;
+				await onDidWatch;
+
+				await timeout(500); // somehow needed on Linux
+
+				await basicCrudTest(filePath);
+			}
+		}
+	);
+
+	(isMacintosh /* macOS: does not seem to report this */ ? test.skip : test)(
+		'watch requests support suspend/resume (folder, exists in beginning)',
+		async function () {
+			const folderPath = join(testDir, 'deep');
+			await watcher.watch([{ path: folderPath, excludes: [], recursive: false }]);
+
 			const filePath = join(folderPath, 'newFile.txt');
 			await basicCrudTest(filePath);
 
-			onDidWatchFail = Event.toPromise(watcher.onWatchFail);
-			await fs.promises.rmdir(folderPath);
+			const onDidWatchFail = Event.toPromise(watcher.onWatchFail);
+			await Promises.rm(folderPath);
 			await onDidWatchFail;
 
-			changeFuture = awaitEvent(watcher, folderPath, FileChangeType.ADDED);
-			onDidWatch = Event.toPromise(watcher.onDidWatch);
+			const changeFuture = awaitEvent(watcher, folderPath, FileChangeType.ADDED);
+			const onDidWatch = Event.toPromise(watcher.onDidWatch);
 			await fs.promises.mkdir(folderPath);
 			await changeFuture;
 			await onDidWatch;
@@ -761,29 +808,7 @@ suite.skip('File Watcher (node.js)', function () {
 
 			await basicCrudTest(filePath);
 		}
-	});
-
-	(isMacintosh /* macOS: does not seem to report this */ ? test.skip : test)('watch requests support suspend/resume (folder, exists in beginning)', async function () {
-		const folderPath = join(testDir, 'deep');
-		await watcher.watch([{ path: folderPath, excludes: [], recursive: false }]);
-
-		const filePath = join(folderPath, 'newFile.txt');
-		await basicCrudTest(filePath);
-
-		const onDidWatchFail = Event.toPromise(watcher.onWatchFail);
-		await Promises.rm(folderPath);
-		await onDidWatchFail;
-
-		const changeFuture = awaitEvent(watcher, folderPath, FileChangeType.ADDED);
-		const onDidWatch = Event.toPromise(watcher.onDidWatch);
-		await fs.promises.mkdir(folderPath);
-		await changeFuture;
-		await onDidWatch;
-
-		await timeout(500); // somehow needed on Linux
-
-		await basicCrudTest(filePath);
-	});
+	);
 
 	test('parcel watcher reused when present for non-recursive file watching (uncorrelated)', function () {
 		return testParcelWatcherReused(undefined);
@@ -827,7 +852,12 @@ suite.skip('File Watcher (node.js)', function () {
 		assert.strictEqual(instance.isReusingRecursiveWatcher, true);
 		assert.strictEqual(recursiveInstance.subscriptionsCount, 1);
 
-		let changeFuture = awaitEvent(watcher, filePath, isMacintosh /* somehow fsevents seems to report still on the initial create from test setup */ ? FileChangeType.ADDED : FileChangeType.UPDATED, correlationId);
+		let changeFuture = awaitEvent(
+			watcher,
+			filePath,
+			isMacintosh /* somehow fsevents seems to report still on the initial create from test setup */ ? FileChangeType.ADDED : FileChangeType.UPDATED,
+			correlationId
+		);
 		await Promises.writeFile(filePath, 'Hello World');
 		await changeFuture;
 
@@ -910,10 +940,7 @@ suite.skip('File Watcher (node.js)', function () {
 		const changeFuture = awaitEvent(watcher, newFilePath, FileChangeType.ADDED);
 		await Promises.writeFile(newFilePath, 'Hello World');
 
-		const res = await Promise.any([
-			timeout(500).then(() => true),
-			changeFuture.then(() => false)
-		]);
+		const res = await Promise.any([timeout(500).then(() => true), changeFuture.then(() => false)]);
 
 		if (!res) {
 			assert.fail('Unexpected change event');
@@ -928,10 +955,7 @@ suite.skip('File Watcher (node.js)', function () {
 		const changeFuture = awaitEvent(watcher, newFilePath, FileChangeType.ADDED);
 		await Promises.writeFile(newFilePath, 'Hello World');
 
-		const res = await Promise.any([
-			timeout(500).then(() => true),
-			changeFuture.then(() => false)
-		]);
+		const res = await Promise.any([timeout(500).then(() => true), changeFuture.then(() => false)]);
 
 		if (!res) {
 			assert.fail('Unexpected change event');

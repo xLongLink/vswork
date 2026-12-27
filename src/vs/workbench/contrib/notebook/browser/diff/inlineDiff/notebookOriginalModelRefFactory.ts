@@ -11,7 +11,6 @@ import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { createDecorator, IInstantiationService } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { ITextModelService } from '../../../../../../editor/common/services/resolverService.js';
 
-
 export const INotebookOriginalModelReferenceFactory = createDecorator<INotebookOriginalModelReferenceFactory>('INotebookOriginalModelReferenceFactory');
 
 export interface INotebookOriginalModelReferenceFactory {
@@ -19,10 +18,10 @@ export interface INotebookOriginalModelReferenceFactory {
 	getOrCreate(fileEntry: IModifiedFileEntry, viewType: string): Promise<IReference<NotebookTextModel>>;
 }
 
-
 export class OriginalNotebookModelReferenceCollection extends ReferenceCollection<Promise<NotebookTextModel>> {
 	private readonly modelsToDispose = new Set<string>();
-	constructor(@INotebookService private readonly notebookService: INotebookService,
+	constructor(
+		@INotebookService private readonly notebookService: INotebookService,
 		@ITextModelService private readonly modelService: ITextModelService
 	) {
 		super();
@@ -67,7 +66,8 @@ export class OriginalNotebookModelReferenceCollection extends ReferenceCollectio
 
 export class NotebookOriginalModelReferenceFactory implements INotebookOriginalModelReferenceFactory {
 	readonly _serviceBrand: undefined;
-	private _resourceModelCollection: OriginalNotebookModelReferenceCollection & ReferenceCollection<Promise<NotebookTextModel>> /* TS Fail */ | undefined = undefined;
+	private _resourceModelCollection: (OriginalNotebookModelReferenceCollection & ReferenceCollection<Promise<NotebookTextModel>>) /* TS Fail */ | undefined =
+		undefined;
 	private get resourceModelCollection() {
 		if (!this._resourceModelCollection) {
 			this._resourceModelCollection = this.instantiationService.createInstance(OriginalNotebookModelReferenceCollection);
@@ -85,8 +85,7 @@ export class NotebookOriginalModelReferenceFactory implements INotebookOriginalM
 		return this._asyncModelCollection;
 	}
 
-	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {
-	}
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {}
 
 	getOrCreate(fileEntry: IModifiedFileEntry, viewType: string): Promise<IReference<NotebookTextModel>> {
 		return this.asyncModelCollection.acquire(fileEntry.originalURI.toString(), fileEntry, viewType);

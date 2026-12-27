@@ -12,7 +12,6 @@ import { IWebviewManagerService } from '../../../../platform/webview/common/webv
 import { hasNativeTitlebar } from '../../../../platform/window/common/window.js';
 
 export class WindowIgnoreMenuShortcutsManager {
-
 	private readonly _isUsingNativeTitleBars: boolean;
 
 	private readonly _webviewMainService: IWebviewManagerService;

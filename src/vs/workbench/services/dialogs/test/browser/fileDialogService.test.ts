@@ -28,10 +28,10 @@ suite('Browser FileDialogService', () => {
 	}
 
 	function fileHandle(name: string): FileSystemFileHandle {
-		return new class extends mock<FileSystemFileHandle>() {
+		return new (class extends mock<FileSystemFileHandle>() {
 			override readonly kind = 'file';
 			override readonly name = name;
-		}();
+		})();
 	}
 
 	function showOpenFilePicker(options?: OpenFilePickerOptions & { multiple?: false }): Promise<[FileSystemFileHandle]>;
@@ -55,21 +55,25 @@ suite('Browser FileDialogService', () => {
 		pickerError = undefined;
 		pickerWindow = upcastPartial<Window & typeof globalThis>({
 			showOpenFilePicker,
-			showDirectoryPicker: async () => new class extends mock<FileSystemDirectoryHandle>() {
-				override readonly kind = 'directory';
-				override readonly name = 'folder';
-			}(),
+			showDirectoryPicker: async () =>
+				new (class extends mock<FileSystemDirectoryHandle>() {
+					override readonly kind = 'directory';
+					override readonly name = 'folder';
+				})()
 		});
 	});
 
 	test('enables multiple selection and registers every selected file', async () => {
 		const result = await dialog.showOpenDialog({ canSelectFiles: true, canSelectMany: true });
 
-		assert.deepStrictEqual({ multiple: pickerOptions?.multiple, startIn: pickerOptions?.startIn, paths: result?.map(uri => uri.path) }, {
-			multiple: true,
-			startIn: 'documents',
-			paths: ['/notes.txt', '/screenshot.png'],
-		});
+		assert.deepStrictEqual(
+			{ multiple: pickerOptions?.multiple, startIn: pickerOptions?.startIn, paths: result?.map(uri => uri.path) },
+			{
+				multiple: true,
+				startIn: 'documents',
+				paths: ['/notes.txt', '/screenshot.png']
+			}
+		);
 	});
 
 	for (const canSelectMany of [false, undefined]) {
@@ -77,10 +81,13 @@ suite('Browser FileDialogService', () => {
 			handles = [fileHandle('notes.txt')];
 			const result = await dialog.showOpenDialog({ canSelectFiles: true, canSelectMany });
 
-			assert.deepStrictEqual({ multiple: pickerOptions?.multiple, paths: result?.map(uri => uri.path) }, {
-				multiple: false,
-				paths: ['/notes.txt'],
-			});
+			assert.deepStrictEqual(
+				{ multiple: pickerOptions?.multiple, paths: result?.map(uri => uri.path) },
+				{
+					multiple: false,
+					paths: ['/notes.txt']
+				}
+			);
 		});
 	}
 
@@ -93,9 +100,12 @@ suite('Browser FileDialogService', () => {
 	test('preserves directory selection', async () => {
 		const result = await dialog.showOpenDialog({ canSelectFiles: false, canSelectFolders: true });
 
-		assert.deepStrictEqual({ pickerOptions, paths: result?.map(uri => uri.path) }, {
-			pickerOptions: undefined,
-			paths: ['/folder'],
-		});
+		assert.deepStrictEqual(
+			{ pickerOptions, paths: result?.map(uri => uri.path) },
+			{
+				pickerOptions: undefined,
+				paths: ['/folder']
+			}
+		);
 	});
 });

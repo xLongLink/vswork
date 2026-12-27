@@ -7,7 +7,12 @@ import { Emitter } from '../../../../base/common/event.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { InstantiationType, registerSingleton } from '../../../../platform/instantiation/common/extensions.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
-import { AuthenticationSessionAccount, IAuthenticationService, IAuthenticationExtensionsService, INTERNAL_AUTH_PROVIDER_PREFIX } from '../common/authentication.js';
+import {
+	AuthenticationSessionAccount,
+	IAuthenticationService,
+	IAuthenticationExtensionsService,
+	INTERNAL_AUTH_PROVIDER_PREFIX
+} from '../common/authentication.js';
 import {
 	IAuthenticationQueryService,
 	IProviderQuery,
@@ -39,7 +44,7 @@ abstract class BaseQuery implements IBaseQuery {
 	constructor(
 		public readonly providerId: string,
 		protected readonly queryService: AuthenticationQueryService
-	) { }
+	) {}
 }
 
 /**
@@ -60,21 +65,13 @@ class AccountExtensionQuery extends BaseQuery implements IAccountExtensionQuery 
 	}
 
 	setAccessAllowed(allowed: boolean, extensionName?: string): void {
-		this.queryService.authenticationAccessService.updateAllowedExtensions(
-			this.providerId,
-			this.accountName,
-			[{ id: this.extensionId, name: extensionName || this.extensionId, allowed }]
-		);
+		this.queryService.authenticationAccessService.updateAllowedExtensions(this.providerId, this.accountName, [
+			{ id: this.extensionId, name: extensionName || this.extensionId, allowed }
+		]);
 	}
 
 	addUsage(scopes: readonly string[], extensionName: string): void {
-		this.queryService.authenticationUsageService.addAccountUsage(
-			this.providerId,
-			this.accountName,
-			scopes,
-			this.extensionId,
-			extensionName
-		);
+		this.queryService.authenticationUsageService.addAccountUsage(this.providerId, this.accountName, scopes, this.extensionId, extensionName);
 	}
 
 	getUsage(): {
@@ -113,11 +110,10 @@ class AccountExtensionQuery extends BaseQuery implements IAccountExtensionQuery 
 	}
 
 	setAsPreferred(): void {
-		this.queryService.authenticationExtensionsService.updateAccountPreference(
-			this.extensionId,
-			this.providerId,
-			{ label: this.accountName, id: this.accountName }
-		);
+		this.queryService.authenticationExtensionsService.updateAccountPreference(this.extensionId, this.providerId, {
+			label: this.accountName,
+			id: this.accountName
+		});
 	}
 
 	isPreferred(): boolean {
@@ -150,21 +146,13 @@ class AccountMcpServerQuery extends BaseQuery implements IAccountMcpServerQuery 
 	}
 
 	setAccessAllowed(allowed: boolean, mcpServerName?: string): void {
-		this.queryService.authenticationMcpAccessService.updateAllowedMcpServers(
-			this.providerId,
-			this.accountName,
-			[{ id: this.mcpServerId, name: mcpServerName || this.mcpServerId, allowed }]
-		);
+		this.queryService.authenticationMcpAccessService.updateAllowedMcpServers(this.providerId, this.accountName, [
+			{ id: this.mcpServerId, name: mcpServerName || this.mcpServerId, allowed }
+		]);
 	}
 
 	addUsage(scopes: readonly string[], mcpServerName: string): void {
-		this.queryService.authenticationMcpUsageService.addAccountUsage(
-			this.providerId,
-			this.accountName,
-			scopes,
-			this.mcpServerId,
-			mcpServerName
-		);
+		this.queryService.authenticationMcpUsageService.addAccountUsage(this.providerId, this.accountName, scopes, this.mcpServerId, mcpServerName);
 	}
 
 	getUsage(): {
@@ -203,11 +191,10 @@ class AccountMcpServerQuery extends BaseQuery implements IAccountMcpServerQuery 
 	}
 
 	setAsPreferred(): void {
-		this.queryService.authenticationMcpService.updateAccountPreference(
-			this.mcpServerId,
-			this.providerId,
-			{ label: this.accountName, id: this.accountName }
-		);
+		this.queryService.authenticationMcpService.updateAccountPreference(this.mcpServerId, this.providerId, {
+			label: this.accountName,
+			id: this.accountName
+		});
 	}
 
 	isPreferred(): boolean {
@@ -297,8 +284,17 @@ class AccountMcpServersQuery extends BaseQuery implements IAccountMcpServersQuer
 		super(providerId, queryService);
 	}
 
-	getAllowedMcpServers(): { id: string; name: string; allowed?: boolean; lastUsed?: number; trusted?: boolean; url?: string; agentHost?: { authority: string; label: string } }[] {
-		return this.queryService.authenticationMcpAccessService.readAllowedMcpServers(this.providerId, this.accountName)
+	getAllowedMcpServers(): {
+		id: string;
+		name: string;
+		allowed?: boolean;
+		lastUsed?: number;
+		trusted?: boolean;
+		url?: string;
+		agentHost?: { authority: string; label: string };
+	}[] {
+		return this.queryService.authenticationMcpAccessService
+			.readAllowedMcpServers(this.providerId, this.accountName)
 			.filter(server => server.allowed !== false);
 	}
 
@@ -371,13 +367,17 @@ class AccountEntitiesQuery extends BaseQuery implements IAccountEntitiesQuery {
 	getEntityCount(): { extensions: number; mcpServers: number; total: number } {
 		// Use the same logic as getAllEntities to count all entities with usage or access
 		const extensionUsages = this.queryService.authenticationUsageService.readAccountUsages(this.providerId, this.accountName);
-		const allowedExtensions = this.queryService.authenticationAccessService.readAllowedExtensions(this.providerId, this.accountName).filter(ext => ext.allowed);
+		const allowedExtensions = this.queryService.authenticationAccessService
+			.readAllowedExtensions(this.providerId, this.accountName)
+			.filter(ext => ext.allowed);
 		const extensionIds = new Set<string>();
 		extensionUsages.forEach(usage => extensionIds.add(usage.extensionId));
 		allowedExtensions.forEach(ext => extensionIds.add(ext.id));
 
 		const mcpUsages = this.queryService.authenticationMcpUsageService.readAccountUsages(this.providerId, this.accountName);
-		const allowedMcpServers = this.queryService.authenticationMcpAccessService.readAllowedMcpServers(this.providerId, this.accountName).filter(server => server.allowed);
+		const allowedMcpServers = this.queryService.authenticationMcpAccessService
+			.readAllowedMcpServers(this.providerId, this.accountName)
+			.filter(server => server.allowed);
 		const mcpServerIds = new Set<string>();
 		mcpUsages.forEach(usage => mcpServerIds.add(usage.mcpServerId));
 		allowedMcpServers.forEach(server => mcpServerIds.add(server.id));
@@ -564,10 +564,7 @@ class ProviderMcpServerQuery extends BaseQuery implements IProviderMcpServerQuer
  * Implementation of provider query operations
  */
 class ProviderQuery extends BaseQuery implements IProviderQuery {
-	constructor(
-		providerId: string,
-		queryService: AuthenticationQueryService
-	) {
+	constructor(providerId: string, queryService: AuthenticationQueryService) {
 		super(providerId, queryService);
 	}
 
@@ -677,7 +674,7 @@ class ExtensionQuery implements IExtensionQuery {
 	constructor(
 		public readonly extensionId: string,
 		private readonly queryService: AuthenticationQueryService
-	) { }
+	) {}
 
 	async getProvidersWithAccess(includeInternal?: boolean): Promise<string[]> {
 		const providersWithAccess: string[] = [];
@@ -738,7 +735,7 @@ class McpServerQuery implements IMcpServerQuery {
 	constructor(
 		public readonly mcpServerId: string,
 		private readonly queryService: AuthenticationQueryService
-	) { }
+	) {}
 
 	async getProvidersWithAccess(includeInternal?: boolean): Promise<string[]> {
 		const providersWithAccess: string[] = [];
@@ -798,17 +795,21 @@ class McpServerQuery implements IMcpServerQuery {
 export class AuthenticationQueryService extends Disposable implements IAuthenticationQueryService {
 	declare readonly _serviceBrand: undefined;
 
-	private readonly _onDidChangePreferences = this._register(new Emitter<{
-		readonly providerId: string;
-		readonly entityType: 'extension' | 'mcpServer';
-		readonly entityIds: string[];
-	}>());
+	private readonly _onDidChangePreferences = this._register(
+		new Emitter<{
+			readonly providerId: string;
+			readonly entityType: 'extension' | 'mcpServer';
+			readonly entityIds: string[];
+		}>()
+	);
 	readonly onDidChangePreferences = this._onDidChangePreferences.event;
 
-	private readonly _onDidChangeAccess = this._register(new Emitter<{
-		readonly providerId: string;
-		readonly accountName: string;
-	}>());
+	private readonly _onDidChangeAccess = this._register(
+		new Emitter<{
+			readonly providerId: string;
+			readonly accountName: string;
+		}>()
+	);
 	readonly onDidChangeAccess = this._onDidChangeAccess.event;
 
 	constructor(
@@ -824,35 +825,43 @@ export class AuthenticationQueryService extends Disposable implements IAuthentic
 		super();
 
 		// Forward events from underlying services
-		this._register(this.authenticationExtensionsService.onDidChangeAccountPreference(e => {
-			this._onDidChangePreferences.fire({
-				providerId: e.providerId,
-				entityType: 'extension',
-				entityIds: e.extensionIds
-			});
-		}));
+		this._register(
+			this.authenticationExtensionsService.onDidChangeAccountPreference(e => {
+				this._onDidChangePreferences.fire({
+					providerId: e.providerId,
+					entityType: 'extension',
+					entityIds: e.extensionIds
+				});
+			})
+		);
 
-		this._register(this.authenticationMcpService.onDidChangeAccountPreference(e => {
-			this._onDidChangePreferences.fire({
-				providerId: e.providerId,
-				entityType: 'mcpServer',
-				entityIds: e.mcpServerIds
-			});
-		}));
+		this._register(
+			this.authenticationMcpService.onDidChangeAccountPreference(e => {
+				this._onDidChangePreferences.fire({
+					providerId: e.providerId,
+					entityType: 'mcpServer',
+					entityIds: e.mcpServerIds
+				});
+			})
+		);
 
-		this._register(this.authenticationAccessService.onDidChangeExtensionSessionAccess(e => {
-			this._onDidChangeAccess.fire({
-				providerId: e.providerId,
-				accountName: e.accountName
-			});
-		}));
+		this._register(
+			this.authenticationAccessService.onDidChangeExtensionSessionAccess(e => {
+				this._onDidChangeAccess.fire({
+					providerId: e.providerId,
+					accountName: e.accountName
+				});
+			})
+		);
 
-		this._register(this.authenticationMcpAccessService.onDidChangeMcpSessionAccess(e => {
-			this._onDidChangeAccess.fire({
-				providerId: e.providerId,
-				accountName: e.accountName
-			});
-		}));
+		this._register(
+			this.authenticationMcpAccessService.onDidChangeMcpSessionAccess(e => {
+				this._onDidChangeAccess.fire({
+					providerId: e.providerId,
+					accountName: e.accountName
+				});
+			})
+		);
 	}
 
 	provider(providerId: string): IProviderQuery {

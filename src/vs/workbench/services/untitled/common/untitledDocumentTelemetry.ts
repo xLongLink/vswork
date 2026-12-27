@@ -14,7 +14,6 @@ export const IUntitledDocumentTelemetryService = createDecorator<IUntitledDocume
  * random `untitledDocumentId`, which survives window reloads through hot exit.
  */
 export interface IUntitledDocumentTelemetryService {
-
 	readonly _serviceBrand: undefined;
 
 	/**

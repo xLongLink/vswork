@@ -20,9 +20,29 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
-import { IGalleryMcpServer, IMcpGalleryService, IQueryOptions, IInstallableMcpServer, IGalleryMcpServerConfiguration, mcpAccessConfig, McpAccessValue, IAllowedMcpServersService, IMcpGalleryServerResolveResult, McpGalleryResolveStatus, replaceMcpServerVariableReferences } from '../../../../platform/mcp/common/mcpManagement.js';
+import {
+	IGalleryMcpServer,
+	IMcpGalleryService,
+	IQueryOptions,
+	IInstallableMcpServer,
+	IGalleryMcpServerConfiguration,
+	mcpAccessConfig,
+	McpAccessValue,
+	IAllowedMcpServersService,
+	IMcpGalleryServerResolveResult,
+	McpGalleryResolveStatus,
+	replaceMcpServerVariableReferences
+} from '../../../../platform/mcp/common/mcpManagement.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
-import { IMcpDevModeConfig, IMcpRemoteServerConfiguration, IMcpServerConfiguration, IMcpServerVariable, IMcpStdioServerConfiguration, McpServerType, McpServerVariableType } from '../../../../platform/mcp/common/mcpPlatformTypes.js';
+import {
+	IMcpDevModeConfig,
+	IMcpRemoteServerConfiguration,
+	IMcpServerConfiguration,
+	IMcpServerVariable,
+	IMcpStdioServerConfiguration,
+	McpServerType,
+	McpServerVariableType
+} from '../../../../platform/mcp/common/mcpPlatformTypes.js';
 import { IProductService } from '../../../../platform/product/common/productService.js';
 import { INotificationService } from '../../../../platform/notification/common/notification.js';
 import { StorageScope } from '../../../../platform/storage/common/storage.js';
@@ -38,17 +58,52 @@ import { parseCopilotGlobalMcpConfiguration } from '../../../../platform/mcp/com
 import { IMcpCopilotGlobalConfigurationService } from '../common/mcpCopilotGlobalConfigurationService.js';
 import { ACTIVE_GROUP, IEditorService, MODAL_GROUP } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { DidUninstallWorkbenchMcpServerEvent, IWorkbenchLocalMcpServer, IWorkbenchMcpManagementService, IWorkbenchMcpServerInstallResult, IWorkbencMcpServerInstallOptions, LocalMcpServerScope, REMOTE_USER_CONFIG_ID, USER_CONFIG_ID, WORKSPACE_CONFIG_ID, WORKSPACE_FOLDER_CONFIG_ID_PREFIX } from '../../../services/mcp/common/mcpWorkbenchManagementService.js';
+import {
+	DidUninstallWorkbenchMcpServerEvent,
+	IWorkbenchLocalMcpServer,
+	IWorkbenchMcpManagementService,
+	IWorkbenchMcpServerInstallResult,
+	IWorkbencMcpServerInstallOptions,
+	LocalMcpServerScope,
+	REMOTE_USER_CONFIG_ID,
+	USER_CONFIG_ID,
+	WORKSPACE_CONFIG_ID,
+	WORKSPACE_FOLDER_CONFIG_ID_PREFIX
+} from '../../../services/mcp/common/mcpWorkbenchManagementService.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { mcpConfigurationSection } from '../common/mcpConfiguration.js';
 import { getMcpServerInstallErrorCategory, hashMcpTelemetryValue, McpServerInstallClassification, McpServerInstallData } from '../common/mcpTelemetry.js';
-import { HasInstalledMcpServersContext, IEditableMcpServerConfiguration, IMcpConfigPath, IMcpServerEditorOptions, IMcpService, IMcpWorkbenchService, IWorkbenchMcpServer, McpCollectionProvenance, McpCollectionSortOrder, McpServerEditorTab, McpServerEnablementState, McpServerInstallState, McpServerEnablementStatus, McpServerLaunch, McpServersGalleryStatusContext } from '../common/mcpTypes.js';
-import { McpResourceFormat, WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX, WORKSPACE_ROOT_MCP_CONFIG_FILE } from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
+import {
+	HasInstalledMcpServersContext,
+	IEditableMcpServerConfiguration,
+	IMcpConfigPath,
+	IMcpServerEditorOptions,
+	IMcpService,
+	IMcpWorkbenchService,
+	IWorkbenchMcpServer,
+	McpCollectionProvenance,
+	McpCollectionSortOrder,
+	McpServerEditorTab,
+	McpServerEnablementState,
+	McpServerInstallState,
+	McpServerEnablementStatus,
+	McpServerLaunch,
+	McpServersGalleryStatusContext
+} from '../common/mcpTypes.js';
+import {
+	McpResourceFormat,
+	WORKSPACE_ROOT_MCP_COLLECTION_ID_PREFIX,
+	WORKSPACE_ROOT_MCP_CONFIG_FILE
+} from '../../../../platform/mcp/common/mcpWorkspaceConfiguration.js';
 import { ContributionEnablementState } from '../../chat/common/enablement.js';
 import { McpServerEditorInput } from './mcpServerEditorInput.js';
 import { IMcpGalleryManifest, IMcpGalleryManifestService } from '../../../../platform/mcp/common/mcpGalleryManifest.js';
 import { IIterativePager, IIterativePage } from '../../../../base/common/paging.js';
-import { AICustomizationManagementCommands, AICustomizationManagementSection, IAICustomizationMarketplaceOpenTarget } from '../../chat/common/aiCustomizationWorkspaceService.js';
+import {
+	AICustomizationManagementCommands,
+	AICustomizationManagementSection,
+	IAICustomizationMarketplaceOpenTarget
+} from '../../chat/common/aiCustomizationWorkspaceService.js';
 import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import { autorun } from '../../../../base/common/observable.js';
 import Severity from '../../../../base/common/severity.js';
@@ -87,9 +142,7 @@ function parseMcpInstallUriPayload(query: string): IMcpInstallUriPayload | undef
 		return undefined;
 	}
 
-	const inputs = payload.inputs === undefined
-		? undefined
-		: sanitizeMcpServerVariables(payload.inputs);
+	const inputs = payload.inputs === undefined ? undefined : sanitizeMcpServerVariables(payload.inputs);
 	if (payload.inputs !== undefined && !inputs) {
 		return undefined;
 	}
@@ -101,7 +154,7 @@ function parseMcpInstallUriPayload(query: string): IMcpInstallUriPayload | undef
 	return {
 		name: payload.name,
 		config,
-		inputs,
+		inputs
 	};
 }
 
@@ -136,7 +189,7 @@ function sanitizeMcpServerVariables(value: unknown): IMcpServerVariable[] | unde
 				type: payload.type,
 				description: payload.description,
 				password: payload.password === true,
-				...(payload.default === undefined ? {} : { default: payload.default }),
+				...(payload.default === undefined ? {} : { default: payload.default })
 			};
 		} else if (payload.type === McpServerVariableType.PICK) {
 			const allowedProperties = ['id', 'type', 'description', 'default', 'options'];
@@ -150,7 +203,7 @@ function sanitizeMcpServerVariables(value: unknown): IMcpServerVariable[] | unde
 				description: payload.description,
 				password: false,
 				...(payload.default === undefined ? {} : { default: payload.default }),
-				options,
+				options
 			};
 		} else {
 			return undefined;
@@ -179,12 +232,16 @@ function sanitizeMcpServerVariableOptions(value: unknown): IMcpServerVariable['o
 		}
 
 		const payload = item as Record<string, unknown>;
-		if (!isString(payload.value) || (payload.label !== undefined && !isString(payload.label)) || Object.keys(payload).some(key => key !== 'value' && key !== 'label')) {
+		if (
+			!isString(payload.value) ||
+			(payload.label !== undefined && !isString(payload.label)) ||
+			Object.keys(payload).some(key => key !== 'value' && key !== 'label')
+		) {
 			return undefined;
 		}
 		result.push({
 			value: payload.value,
-			...(payload.label === undefined ? {} : { label: payload.label }),
+			...(payload.label === undefined ? {} : { label: payload.label })
 		});
 	}
 	return result;
@@ -210,17 +267,18 @@ function containsCommandVariable(value: unknown): boolean {
 }
 
 function sanitizeMcpServerConfiguration(payload: Record<string, unknown>): IMcpServerConfiguration | undefined {
-	const type = payload.type === McpServerType.LOCAL || payload.type === McpServerType.REMOTE
-		? payload.type
-		: isString(payload.command)
-			? McpServerType.LOCAL
-			: McpServerType.REMOTE;
+	const type =
+		payload.type === McpServerType.LOCAL || payload.type === McpServerType.REMOTE
+			? payload.type
+			: isString(payload.command)
+				? McpServerType.LOCAL
+				: McpServerType.REMOTE;
 	const dev = sanitizeMcpDevModeConfig(payload.dev);
 
 	const common = {
 		...(isString(payload.version) ? { version: payload.version } : {}),
 		...(isBoolean(payload.gallery) || isString(payload.gallery) ? { gallery: payload.gallery } : {}),
-		...(dev ? { dev } : {}),
+		...(dev ? { dev } : {})
 	};
 
 	if (type === McpServerType.LOCAL) {
@@ -237,7 +295,7 @@ function sanitizeMcpServerConfiguration(payload: Record<string, unknown>): IMcpS
 			...(env ? { env } : {}),
 			...(isString(payload.envFile) ? { envFile: payload.envFile } : {}),
 			...(isString(payload.cwd) ? { cwd: payload.cwd } : {}),
-			...(isBoolean(payload.sandboxEnabled) ? { sandboxEnabled: payload.sandboxEnabled } : {}),
+			...(isBoolean(payload.sandboxEnabled) ? { sandboxEnabled: payload.sandboxEnabled } : {})
 		} satisfies IMcpStdioServerConfiguration;
 	}
 
@@ -253,7 +311,7 @@ function sanitizeMcpServerConfiguration(payload: Record<string, unknown>): IMcpS
 		...common,
 		...(payload.transport === 'http' || payload.transport === 'sse' ? { transport: payload.transport } : {}),
 		...(headers ? { headers } : {}),
-		...(oauth ? { oauth } : {}),
+		...(oauth ? { oauth } : {})
 	} satisfies IMcpRemoteServerConfiguration;
 }
 
@@ -270,7 +328,7 @@ function sanitizeMcpDevModeConfig(value: unknown): IMcpDevModeConfig | undefined
 
 	return {
 		...(isString(payload.watch) || isStringArray(payload.watch) ? { watch: payload.watch } : {}),
-		...(debug ? { debug } : {}),
+		...(debug ? { debug } : {})
 	};
 }
 
@@ -286,7 +344,7 @@ function sanitizeMcpDevModeDebugConfiguration(value: unknown): IMcpDevModeConfig
 	if (payload.type === 'debugpy') {
 		return {
 			type: 'debugpy',
-			...(isString(payload.debugpyPath) ? { debugpyPath: payload.debugpyPath } : {}),
+			...(isString(payload.debugpyPath) ? { debugpyPath: payload.debugpyPath } : {})
 		};
 	}
 	return undefined;
@@ -318,7 +376,6 @@ function sanitizeMcpOAuthConfiguration(value: unknown): IMcpRemoteServerConfigur
 }
 
 class McpWorkbenchServer implements IWorkbenchMcpServer {
-
 	constructor(
 		private installStateProvider: IMcpServerStateProvider<McpServerInstallState>,
 		private runtimeStateProvider: IMcpServerStateProvider<McpServerEnablementStatus | undefined>,
@@ -326,7 +383,7 @@ class McpWorkbenchServer implements IWorkbenchMcpServer {
 		public gallery: IGalleryMcpServer | undefined,
 		public readonly installable: IInstallableMcpServer | undefined,
 		@IMcpGalleryService private readonly mcpGalleryService: IMcpGalleryService,
-		@IFileService private readonly fileService: IFileService,
+		@IFileService private readonly fileService: IFileService
 	) {
 		this.local = local;
 	}
@@ -343,10 +400,12 @@ class McpWorkbenchServer implements IWorkbenchMcpServer {
 		return this.gallery?.displayName ?? this.local?.displayName ?? this.local?.name ?? this.installable?.name ?? '';
 	}
 
-	get icon(): {
-		readonly dark: string;
-		readonly light: string;
-	} | undefined {
+	get icon():
+		| {
+				readonly dark: string;
+				readonly light: string;
+		  }
+		| undefined {
 		return this.gallery?.icon ?? this.local?.icon;
 	}
 
@@ -422,11 +481,9 @@ class McpWorkbenchServer implements IWorkbenchMcpServer {
 
 		throw new Error('No manifest available');
 	}
-
 }
 
 export class McpWorkbenchService extends Disposable implements IMcpWorkbenchService {
-
 	_serviceBrand: undefined;
 
 	private installing: McpWorkbenchServer[] = [];
@@ -441,7 +498,9 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 	private readonly gallerySourceGenerations = new WeakMap<IGalleryMcpServer, number>();
 	private readonly registrySyncDelayer = this._register(new ThrottledDelayer<void>(0));
 	readonly whenInitialLocalMcpServersLoaded: Promise<void>;
-	get local(): readonly McpWorkbenchServer[] { return [...this._local]; }
+	get local(): readonly McpWorkbenchServer[] {
+		return [...this._local];
+	}
 
 	private readonly _onChange = this._register(new Emitter<IWorkbenchMcpServer | undefined>());
 	readonly onChange = this._onChange.event;
@@ -473,35 +532,46 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		@IMcpResourceScannerService private readonly mcpResourceScannerService: IMcpResourceScannerService,
 		@IMcpCopilotGlobalConfigurationService private readonly copilotGlobalConfigurationService: IMcpCopilotGlobalConfigurationService,
 		@IFileService private readonly fileService: IFileService,
-		@IURLService urlService: IURLService,
+		@IURLService urlService: IURLService
 	) {
 		super();
 		this._register(this.mcpManagementService.onDidInstallMcpServersInCurrentProfile(e => this.onDidInstallMcpServers(e)));
 		this._register(this.mcpManagementService.onDidUpdateMcpServersInCurrentProfile(e => this.onDidUpdateMcpServers(e)));
 		this._register(this.mcpManagementService.onDidUninstallMcpServerInCurrentProfile(e => this.onDidUninstallMcpServer(e)));
 		this._register(this.mcpManagementService.onDidChangeProfile(e => this.onDidChangeProfile()));
-		this._register(mcpGalleryManifestService.onDidChangeMcpGalleryManifest(() => {
-			this.invalidateRegistryVerification();
-			this.scheduleRegistrySync();
-		}));
-		this.whenInitialLocalMcpServersLoaded = this.queryLocal().then(() => undefined, error => this.logService.error(error));
+		this._register(
+			mcpGalleryManifestService.onDidChangeMcpGalleryManifest(() => {
+				this.invalidateRegistryVerification();
+				this.scheduleRegistrySync();
+			})
+		);
+		this.whenInitialLocalMcpServersLoaded = this.queryLocal().then(
+			() => undefined,
+			error => this.logService.error(error)
+		);
 		urlService.registerHandler(this);
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(mcpAccessConfig)) {
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(mcpAccessConfig)) {
+					this._onChange.fire(undefined);
+				}
+			})
+		);
+		this._register(
+			this.allowedMcpServersService.onDidChangeAllowedMcpServers(() => {
+				this._local = this.sort(this._local);
 				this._onChange.fire(undefined);
-			}
-		}));
-		this._register(this.allowedMcpServersService.onDidChangeAllowedMcpServers(() => {
-			this._local = this.sort(this._local);
-			this._onChange.fire(undefined);
-		}));
-		this._register(autorun(reader => {
-			for (const server of mcpService.servers.read(reader)) {
-				server.enablement.read(reader);
-			}
-			this._local = this.sort(this._local);
-			this._onChange.fire(undefined);
-		}));
+			})
+		);
+		this._register(
+			autorun(reader => {
+				for (const server of mcpService.servers.read(reader)) {
+					server.enablement.read(reader);
+				}
+				this._local = this.sort(this._local);
+				this._onChange.fire(undefined);
+			})
+		);
 	}
 
 	private async onDidChangeProfile() {
@@ -524,7 +594,10 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		this._onChange.fire(undefined);
 	}
 
-	private areSameMcpServers(a: { name: string; scope: LocalMcpServerScope; mcpResource: URI } | undefined, b: { name: string; scope: LocalMcpServerScope; mcpResource: URI } | undefined): boolean {
+	private areSameMcpServers(
+		a: { name: string; scope: LocalMcpServerScope; mcpResource: URI } | undefined,
+		b: { name: string; scope: LocalMcpServerScope; mcpResource: URI } | undefined
+	): boolean {
 		if (a === b) {
 			return true;
 		}
@@ -555,7 +628,14 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 				if (server) {
 					server.local = local;
 				} else {
-					server = this.instantiationService.createInstance(McpWorkbenchServer, e => this.getInstallState(e), e => this.getRuntimeStatus(e), local, undefined, undefined);
+					server = this.instantiationService.createInstance(
+						McpWorkbenchServer,
+						e => this.getInstallState(e),
+						e => this.getRuntimeStatus(e),
+						local,
+						undefined,
+						undefined
+					);
 				}
 				server.gallery = trustedGallery?.name === local.name ? trustedGallery : undefined;
 				needsRegistrySync = true;
@@ -581,7 +661,14 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 				this._local[serverIndex].local = result.local;
 				server = this._local[serverIndex];
 			} else {
-				server = this.instantiationService.createInstance(McpWorkbenchServer, e => this.getInstallState(e), e => this.getRuntimeStatus(e), result.local, undefined, undefined);
+				server = this.instantiationService.createInstance(
+					McpWorkbenchServer,
+					e => this.getInstallState(e),
+					e => this.getRuntimeStatus(e),
+					result.local,
+					undefined,
+					undefined
+				);
 				this.addServer(server);
 			}
 			const trustedGallery = this.getTrustedGallerySource(result.source, result.local) ?? this.getTrustedGallerySource(server.gallery, result.local);
@@ -605,8 +692,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 
 	private scheduleRegistrySync(): void {
 		const generation = ++this.registrySyncGeneration;
-		void this.registrySyncDelayer.trigger(() => this.syncInstalledMcpServers(generation))
-			.catch(error => this.logService.error(error));
+		void this.registrySyncDelayer.trigger(() => this.syncInstalledMcpServers(generation)).catch(error => this.logService.error(error));
 	}
 
 	private async syncInstalledMcpServers(generation: number): Promise<void> {
@@ -614,7 +700,9 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 			return;
 		}
 
-		const servers = this.local.flatMap(server => server.local && server.local.format !== McpResourceFormat.WorkspaceRoot ? [{ server, local: server.local }] : []);
+		const servers = this.local.flatMap(server =>
+			server.local && server.local.format !== McpResourceFormat.WorkspaceRoot ? [{ server, local: server.local }] : []
+		);
 		const infosByName = new Map<string, { name: string; id?: string }>();
 		for (const { local } of servers) {
 			const existing = infosByName.get(local.name);
@@ -638,7 +726,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 	private syncInstalledMcpServersWithGallery(
 		resolved: Map<string, IMcpGalleryServerResolveResult>,
 		servers: readonly { server: McpWorkbenchServer; local: IWorkbenchLocalMcpServer }[],
-		generation: number,
+		generation: number
 	): void {
 		for (const { server: mcpServer, local } of servers) {
 			if (generation !== this.registrySyncGeneration || !this._local.includes(mcpServer) || mcpServer.local !== local) {
@@ -681,13 +769,24 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		const registryGeneration = this.registryGeneration;
 		const pager = await this.mcpGalleryService.query(options, token, manifest);
 		const mapPage = (page: IIterativePage<IGalleryMcpServer>): IIterativePage<IWorkbenchMcpServer> => ({
-			items: page.items.map(gallery => this.fromGallery(gallery, registryGeneration) ?? this.instantiationService.createInstance(McpWorkbenchServer, e => this.getInstallState(e), e => this.getRuntimeStatus(e), undefined, gallery, undefined)),
+			items: page.items.map(
+				gallery =>
+					this.fromGallery(gallery, registryGeneration) ??
+					this.instantiationService.createInstance(
+						McpWorkbenchServer,
+						e => this.getInstallState(e),
+						e => this.getRuntimeStatus(e),
+						undefined,
+						gallery,
+						undefined
+					)
+			),
 			hasMore: page.hasMore
 		});
 
 		return {
 			firstPage: mapPage(pager.firstPage),
-			getNextPage: async (ct) => {
+			getNextPage: async ct => {
 				const nextPage = await pager.getNextPage(ct);
 				return mapPage(nextPage);
 			}
@@ -704,12 +803,23 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		if (generation !== this.localQueryGeneration) {
 			return false;
 		}
-		this._local = this.sort(installed.map(i => {
-			const existing = this._local.find(local => local.id === i.id);
-			const local = existing ?? this.instantiationService.createInstance(McpWorkbenchServer, e => this.getInstallState(e), e => this.getRuntimeStatus(e), undefined, undefined, undefined);
-			local.local = i;
-			return local;
-		}));
+		this._local = this.sort(
+			installed.map(i => {
+				const existing = this._local.find(local => local.id === i.id);
+				const local =
+					existing ??
+					this.instantiationService.createInstance(
+						McpWorkbenchServer,
+						e => this.getInstallState(e),
+						e => this.getRuntimeStatus(e),
+						undefined,
+						undefined,
+						undefined
+					);
+				local.local = i;
+				return local;
+			})
+		);
 		this._onChange.fire(undefined);
 		this.scheduleRegistrySync();
 		return true;
@@ -722,7 +832,9 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 	}
 
 	private getTrustedGallerySource(gallery: IGalleryMcpServer | undefined, local?: IWorkbenchLocalMcpServer): IGalleryMcpServer | undefined {
-		return local?.format !== McpResourceFormat.WorkspaceRoot && gallery && this.gallerySourceGenerations.get(gallery) === this.registryGeneration ? gallery : undefined;
+		return local?.format !== McpResourceFormat.WorkspaceRoot && gallery && this.gallerySourceGenerations.get(gallery) === this.registryGeneration
+			? gallery
+			: undefined;
 	}
 
 	private addServer(server: McpWorkbenchServer): void {
@@ -772,7 +884,9 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		for (const server of userRemote) {
 			const existing = result.get(server.name);
 			if (existing) {
-				this.logService.warn(localize('overwriting', "Overwriting mcp server '{0}' from {1} with {2}.", server.name, server.mcpResource.path, existing.mcpResource.path));
+				this.logService.warn(
+					localize('overwriting', "Overwriting mcp server '{0}' from {1} with {2}.", server.name, server.mcpResource.path, existing.mcpResource.path)
+				);
 			}
 			result.set(server.name, server);
 		}
@@ -780,7 +894,9 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		for (const server of workspace) {
 			const existing = result.get(server.name);
 			if (existing) {
-				this.logService.warn(localize('overwriting', "Overwriting mcp server '{0}' from {1} with {2}.", server.name, server.mcpResource.path, existing.mcpResource.path));
+				this.logService.warn(
+					localize('overwriting', "Overwriting mcp server '{0}' from {1} with {2}.", server.name, server.mcpResource.path, existing.mcpResource.path)
+				);
 			}
 			result.set(server.name, server);
 		}
@@ -792,7 +908,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		const registryGeneration = this.registryGeneration;
 		const servers = await this.mcpGalleryService.getMcpServersFromGallery([{ name }], manifest);
 		if (registryGeneration !== this.registryGeneration) {
-			throw new Error(localize('mcpRegistryChangedDuringLookup', "The MCP registry changed. Try installing the server again."));
+			throw new Error(localize('mcpRegistryChangedDuringLookup', 'The MCP registry changed. Try installing the server again.'));
 		}
 		const gallery = servers.find(server => server.name === name);
 		if (!gallery) {
@@ -802,12 +918,19 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		const installed = this.getInstalledGalleryServer(gallery.name);
 		return gallery.galleryUrl && installed?.local?.galleryUrl === gallery.galleryUrl && installed.gallery?.name === gallery.name
 			? installed
-			: this.instantiationService.createInstance(McpWorkbenchServer, e => this.getInstallState(e), e => this.getRuntimeStatus(e), undefined, gallery, undefined);
+			: this.instantiationService.createInstance(
+					McpWorkbenchServer,
+					e => this.getInstallState(e),
+					e => this.getRuntimeStatus(e),
+					undefined,
+					gallery,
+					undefined
+				);
 	}
 
 	canInstall(mcpServer: IWorkbenchMcpServer): true | IMarkdownString {
 		if (!(mcpServer instanceof McpWorkbenchServer)) {
-			return new MarkdownString().appendText(localize('not an extension', "The provided object is not an mcp server."));
+			return new MarkdownString().appendText(localize('not an extension', 'The provided object is not an mcp server.'));
 		}
 
 		if (mcpServer.gallery) {
@@ -828,8 +951,9 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 			return result;
 		}
 
-
-		return new MarkdownString().appendText(localize('cannot be installed', "Cannot install the '{0}' MCP Server because it is not available in this setup.", mcpServer.label));
+		return new MarkdownString().appendText(
+			localize('cannot be installed', "Cannot install the '{0}' MCP Server because it is not available in this setup.", mcpServer.label)
+		);
 	}
 
 	async install(server: IWorkbenchMcpServer, installOptions?: IWorkbencMcpServerInstallOptions): Promise<IWorkbenchMcpServer> {
@@ -858,12 +982,25 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 	}
 
 	async resolveEditableMcpServerConfiguration(source: URI, name: string): Promise<IEditableMcpServerConfiguration | undefined> {
-		const root = this._local.find(server => server.local?.format === McpResourceFormat.WorkspaceRoot && server.local.name === name && this.uriIdentityService.extUri.isEqual(server.local.mcpResource, source))?.local;
+		const root = this._local.find(
+			server =>
+				server.local?.format === McpResourceFormat.WorkspaceRoot &&
+				server.local.name === name &&
+				this.uriIdentityService.extUri.isEqual(server.local.mcpResource, source)
+		)?.local;
 		if (root) {
 			return {
 				config: root.config,
 				format: McpResourceFormat.WorkspaceRoot,
-				save: (previous, next) => this.mcpResourceScannerService.updateMcpServer(name, previous, next, root.mcpResource, ConfigurationTarget.WORKSPACE_FOLDER, McpResourceFormat.WorkspaceRoot),
+				save: (previous, next) =>
+					this.mcpResourceScannerService.updateMcpServer(
+						name,
+						previous,
+						next,
+						root.mcpResource,
+						ConfigurationTarget.WORKSPACE_FOLDER,
+						McpResourceFormat.WorkspaceRoot
+					)
 			};
 		}
 
@@ -879,7 +1016,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		return {
 			config,
 			format: McpResourceFormat.CopilotGlobal,
-			save: (previous, next) => this.mcpResourceScannerService.updateMcpServer(name, previous, next, resource, undefined, McpResourceFormat.CopilotGlobal),
+			save: (previous, next) => this.mcpResourceScannerService.updateMcpServer(name, previous, next, resource, undefined, McpResourceFormat.CopilotGlobal)
 		};
 	}
 
@@ -903,7 +1040,14 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 					server.gallery = gallery;
 					result = server;
 				} else {
-					result = this.instantiationService.createInstance(McpWorkbenchServer, e => this.getInstallState(e), e => this.getRuntimeStatus(e), local, this.getTrustedGallerySource(server.gallery, local), undefined);
+					result = this.instantiationService.createInstance(
+						McpWorkbenchServer,
+						e => this.getInstallState(e),
+						e => this.getRuntimeStatus(e),
+						local,
+						this.getTrustedGallerySource(server.gallery, local),
+						undefined
+					);
 				}
 				this.addServer(result);
 				this._onChange.fire(result);
@@ -983,7 +1127,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 			scope: StorageScope.PROFILE,
 			order: McpCollectionSortOrder.User,
 			uri: mcpResource,
-			section: [],
+			section: []
 		};
 	}
 
@@ -992,12 +1136,14 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 			id: REMOTE_USER_CONFIG_ID,
 			key: 'userRemoteValue',
 			target: ConfigurationTarget.USER_REMOTE,
-			label: this.environmentService.remoteAuthority ? this.labelService.getHostLabel(Schemas.vscodeRemote, this.environmentService.remoteAuthority) : 'Remote',
+			label: this.environmentService.remoteAuthority
+				? this.labelService.getHostLabel(Schemas.vscodeRemote, this.environmentService.remoteAuthority)
+				: 'Remote',
 			scope: StorageScope.PROFILE,
 			order: McpCollectionSortOrder.User + McpCollectionSortOrder.RemoteBoost,
 			remoteAuthority: this.environmentService.remoteAuthority,
 			uri: mcpResource,
-			section: [],
+			section: []
 		};
 	}
 
@@ -1013,7 +1159,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 				order: McpCollectionSortOrder.Workspace,
 				remoteAuthority: this.environmentService.remoteAuthority,
 				uri: mcpResource,
-				section: ['settings', mcpConfigurationSection],
+				section: ['settings', mcpConfigurationSection]
 			};
 		}
 
@@ -1034,10 +1180,15 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 					remoteAuthority: this.environmentService.remoteAuthority,
 					order: McpCollectionSortOrder.WorkspaceFolder + 1,
 					uri: mcpResource,
-					workspaceFolder,
+					workspaceFolder
 				};
 			}
-			if (this.uriIdentityService.extUri.isEqual(this.uriIdentityService.extUri.joinPath(workspaceFolder.uri, WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]), mcpResource)) {
+			if (
+				this.uriIdentityService.extUri.isEqual(
+					this.uriIdentityService.extUri.joinPath(workspaceFolder.uri, WORKSPACE_STANDALONE_CONFIGURATIONS[MCP_CONFIGURATION_KEY]),
+					mcpResource
+				)
+			) {
 				return {
 					id: `${WORKSPACE_FOLDER_CONFIG_ID_PREFIX}${index}`,
 					key: 'workspaceFolderValue',
@@ -1047,7 +1198,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 					remoteAuthority: this.environmentService.remoteAuthority,
 					order: McpCollectionSortOrder.WorkspaceFolder,
 					uri: mcpResource,
-					workspaceFolder,
+					workspaceFolder
 				};
 			}
 		}
@@ -1064,7 +1215,9 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 			if (mcpServerName) {
 				return this.handleMcpServerByName(mcpServerName);
 			}
-			this.notificationService.warn(localize('mcpLinkMissingName', "This MCP link does not specify a server. Browse MCP servers to find an available server."));
+			this.notificationService.warn(
+				localize('mcpLinkMissingName', 'This MCP link does not specify a server. Browse MCP servers to find an available server.')
+			);
 			await this.openSearch('');
 			return true;
 		}
@@ -1080,7 +1233,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 	private async handleMcpInstallUri(uri: URI): Promise<boolean> {
 		const parsed = parseMcpInstallUriPayload(uri.query);
 		if (!parsed) {
-			this.notificationService.warn(localize('mcpInstallLinkInvalid', "This MCP install link is invalid or contains unsupported options."));
+			this.notificationService.warn(localize('mcpInstallLinkInvalid', 'This MCP install link is invalid or contains unsupported options.'));
 			return true;
 		}
 
@@ -1108,7 +1261,16 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 				this.logService.info(`MCP server '${name}' not found in gallery, opening its local configuration`);
 			}
 
-			await this.open(this.instantiationService.createInstance(McpWorkbenchServer, e => this.getInstallState(e), e => this.getRuntimeStatus(e), undefined, undefined, { name, config, inputs }));
+			await this.open(
+				this.instantiationService.createInstance(
+					McpWorkbenchServer,
+					e => this.getInstallState(e),
+					e => this.getRuntimeStatus(e),
+					undefined,
+					undefined,
+					{ name, config, inputs }
+				)
+			);
 		} catch (e) {
 			this.logService.error(e);
 			throw e;
@@ -1121,7 +1283,12 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 			const gallery = await this.mcpGalleryService.getMcpServer(url);
 			if (!gallery) {
 				this.logService.info(`MCP server '${url}' not found`);
-				this.notificationService.warn(localize('mcpLinkUnavailable', "This MCP link is no longer available in the configured registry. Browse MCP servers to find an available server."));
+				this.notificationService.warn(
+					localize(
+						'mcpLinkUnavailable',
+						'This MCP link is no longer available in the configured registry. Browse MCP servers to find an available server.'
+					)
+				);
 				await this.openSearch('');
 				return true;
 			}
@@ -1129,7 +1296,9 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 		} catch (e) {
 			this.logService.error(e);
 			if (e instanceof McpGalleryServerUrlError && this.isMarketplaceEnabled) {
-				this.notificationService.warn(localize('mcpLinkOutsideGallery', "This MCP link is not part of the configured registry. Browse MCP servers to find an available server."));
+				this.notificationService.warn(
+					localize('mcpLinkOutsideGallery', 'This MCP link is not part of the configured registry. Browse MCP servers to find an available server.')
+				);
 				await this.openSearch('');
 			} else {
 				this.notificationService.error(e);
@@ -1146,7 +1315,12 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 				await this.openMarketplace({ section: AICustomizationManagementSection.McpServers, mcpServer: { name } });
 			} else {
 				this.logService.info(`Cannot open MCP server '${name}': no MCP gallery configured`);
-				this.notificationService.warn(localize('mcpLinkGalleryNotConfigured', "The MCP gallery is not configured. Configure 'chat.mcp.gallery.serviceUrl' to open MCP server details."));
+				this.notificationService.warn(
+					localize(
+						'mcpLinkGalleryNotConfigured',
+						"The MCP gallery is not configured. Configure 'chat.mcp.gallery.serviceUrl' to open MCP server details."
+					)
+				);
 			}
 			return true;
 		}
@@ -1158,10 +1332,14 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 			await this.openGallery(gallery);
 		} else if (result?.status === McpGalleryResolveStatus.Failed && !this.isMarketplaceEnabled) {
 			this.logService.info(`Cannot determine whether MCP server '${name}' is available: the configured registry could not be reached`);
-			this.notificationService.warn(localize('mcpLinkLookupRetry', "The MCP registry could not be reached. Check your connection or sign-in, then try this link again."));
+			this.notificationService.warn(
+				localize('mcpLinkLookupRetry', 'The MCP registry could not be reached. Check your connection or sign-in, then try this link again.')
+			);
 		} else if (this.isMarketplaceEnabled) {
 			if (result?.status === McpGalleryResolveStatus.Failed) {
-				this.notificationService.warn(localize('mcpLegacyGalleryUnavailable', "The MCP registry could not be reached. Looking for this server in Customizations."));
+				this.notificationService.warn(
+					localize('mcpLegacyGalleryUnavailable', 'The MCP registry could not be reached. Looking for this server in Customizations.')
+				);
 			}
 			await this.openMarketplace({ section: AICustomizationManagementSection.McpServers, mcpServer: { name, registryUrl: manifest?.url } });
 		} else {
@@ -1176,7 +1354,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 			await this.openMarketplace({
 				section: AICustomizationManagementSection.McpServers,
 				searchQuery: searchValue ? `@type:mcp ${searchValue}` : '@type:mcp',
-				preserveFocus,
+				preserveFocus
 			});
 		} else {
 			await this.extensionsWorkbenchService.openSearch(`@mcp ${searchValue}`, preserveFocus);
@@ -1193,14 +1371,23 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 
 	private async openGallery(gallery: IGalleryMcpServer, options?: IMcpServerEditorOptions): Promise<void> {
 		if (!this.isMarketplaceEnabled) {
-			const server = this.getInstalledGalleryServer(gallery.name) ?? this.instantiationService.createInstance(McpWorkbenchServer, e => this.getInstallState(e), e => this.getRuntimeStatus(e), undefined, gallery, undefined);
+			const server =
+				this.getInstalledGalleryServer(gallery.name) ??
+				this.instantiationService.createInstance(
+					McpWorkbenchServer,
+					e => this.getInstallState(e),
+					e => this.getRuntimeStatus(e),
+					undefined,
+					gallery,
+					undefined
+				);
 			await this.open(server, options);
 			return;
 		}
 		await this.openMarketplace({
 			section: AICustomizationManagementSection.McpServers,
 			mcpServer: { name: gallery.name, registryUrl: gallery.galleryUrl },
-			preserveFocus: options?.preserveFocus,
+			preserveFocus: options?.preserveFocus
 		});
 	}
 
@@ -1210,14 +1397,22 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 			return;
 		}
 		const useModal = this.configurationService.getValue<boolean>('extensions.allowOpenInModalEditor');
-		await this.editorService.openEditor(this.instantiationService.createInstance(McpServerEditorInput, extension), options, useModal ? MODAL_GROUP : ACTIVE_GROUP);
+		await this.editorService.openEditor(
+			this.instantiationService.createInstance(McpServerEditorInput, extension),
+			options,
+			useModal ? MODAL_GROUP : ACTIVE_GROUP
+		);
 	}
 
 	private getInstallState(extension: McpWorkbenchServer): McpServerInstallState {
-		if (this.installing.some(server => server === extension || server.local && extension.local && this.areSameMcpServers(server.local, extension.local))) {
+		if (
+			this.installing.some(server => server === extension || (server.local && extension.local && this.areSameMcpServers(server.local, extension.local)))
+		) {
 			return McpServerInstallState.Installing;
 		}
-		if (this.uninstalling.some(server => server === extension || server.local && extension.local && this.areSameMcpServers(server.local, extension.local))) {
+		if (
+			this.uninstalling.some(server => server === extension || (server.local && extension.local && this.areSameMcpServers(server.local, extension.local)))
+		) {
 			return McpServerInstallState.Uninstalling;
 		}
 		const local = this.local.find(e => e === extension);
@@ -1242,7 +1437,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 				state: McpServerEnablementState.DisabledProfile,
 				message: {
 					severity: Severity.Info,
-					text: new MarkdownString(localize('disabled globally', "This MCP server is disabled."))
+					text: new MarkdownString(localize('disabled globally', 'This MCP server is disabled.'))
 				}
 			};
 		}
@@ -1251,7 +1446,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 				state: McpServerEnablementState.DisabledWorkspace,
 				message: {
 					severity: Severity.Info,
-					text: new MarkdownString(localize('disabled in workspace', "This MCP server is disabled for this workspace."))
+					text: new MarkdownString(localize('disabled in workspace', 'This MCP server is disabled for this workspace.'))
 				}
 			};
 		}
@@ -1272,10 +1467,15 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 				state: McpServerEnablementState.DisabledByAccess,
 				message: {
 					severity: Severity.Warning,
-					text: new MarkdownString(localize('disabled - all not allowed', "This MCP Server is disabled because MCP servers are configured to be disabled in the Editor. Please check your [settings]({0}).", settingsCommandLink))
+					text: new MarkdownString(
+						localize(
+							'disabled - all not allowed',
+							'This MCP Server is disabled because MCP servers are configured to be disabled in the Editor. Please check your [settings]({0}).',
+							settingsCommandLink
+						)
+					)
 				}
 			};
-
 		}
 
 		const allowed = this.allowedMcpServersService.isAllowed(mcpServer.local);
@@ -1292,19 +1492,36 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 					state: McpServerEnablementState.DisabledByAccess,
 					message: {
 						severity: Severity.Warning,
-						text: new MarkdownString(localize('disabled - some not allowed', "This MCP Server is disabled because it is configured to be disabled in the Editor. Please check your [settings]({0}).", settingsCommandLink))
+						text: new MarkdownString(
+							localize(
+								'disabled - some not allowed',
+								'This MCP Server is disabled because it is configured to be disabled in the Editor. Please check your [settings]({0}).',
+								settingsCommandLink
+							)
+						)
 					}
 				};
 			}
 
 			// Registry membership is name-based for local configurations; remote URLs must match the raw or converted template.
 			const remoteUrl = mcpServer.local.config.type === McpServerType.REMOTE && mcpServer.local.config.url;
-			if (remoteUrl && !mcpServer.gallery.configuration.remotes?.some(remote => remote.url === remoteUrl || replaceMcpServerVariableReferences(remote.url, remote.variables) === remoteUrl)) {
+			if (
+				remoteUrl &&
+				!mcpServer.gallery.configuration.remotes?.some(
+					remote => remote.url === remoteUrl || replaceMcpServerVariableReferences(remote.url, remote.variables) === remoteUrl
+				)
+			) {
 				return {
 					state: McpServerEnablementState.DisabledByAccess,
 					message: {
 						severity: Severity.Warning,
-						text: new MarkdownString(localize('disabled - some not allowed', "This MCP Server is disabled because it is configured to be disabled in the Editor. Please check your [settings]({0}).", settingsCommandLink))
+						text: new MarkdownString(
+							localize(
+								'disabled - some not allowed',
+								'This MCP Server is disabled because it is configured to be disabled in the Editor. Please check your [settings]({0}).',
+								settingsCommandLink
+							)
+						)
 					}
 				};
 			}
@@ -1312,17 +1529,15 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
 
 		return undefined;
 	}
-
 }
 
 export class MCPContextsInitialisation extends Disposable implements IWorkbenchContribution {
-
 	static ID = 'workbench.mcp.contexts.initialisation';
 
 	constructor(
 		@IMcpWorkbenchService mcpWorkbenchService: IMcpWorkbenchService,
 		@IMcpGalleryManifestService mcpGalleryManifestService: IMcpGalleryManifestService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 

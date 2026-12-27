@@ -13,7 +13,6 @@ class NotebookLogger {
 	private _domFrameLog() {
 		// DOM.scheduleAtNextAnimationFrame(() => {
 		// 	this._frameId++;
-
 		// 	this._domFrameLog();
 		// }, 1000000);
 	}
@@ -28,4 +27,3 @@ const instance = new NotebookLogger();
 export function notebookDebug(...args: unknown[]) {
 	instance.debug(...args);
 }
-

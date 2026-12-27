@@ -197,7 +197,7 @@ function layoutGroups(
 	result: { nodes: LayoutNode[]; edges: LayoutEdge[]; subgraphs: SubgraphRect[] },
 	collapsedIds?: ReadonlySet<string>,
 	expandedMergedIds?: ReadonlySet<string>,
-	pendingExpansions?: PendingExpansion[],
+	pendingExpansions?: PendingExpansion[]
 ): { exitNodes: LayoutNode[]; maxWidth: number; endY: number } {
 	let currentY = startY;
 	let maxWidth = 0;
@@ -244,7 +244,7 @@ function makeEdge(from: LayoutNode, to: LayoutNode): LayoutEdge {
 		fromX: from.x + from.width / 2,
 		fromY: from.y + from.height,
 		toX: to.x + to.width / 2,
-		toY: to.y,
+		toY: to.y
 	};
 }
 
@@ -264,7 +264,7 @@ export function layoutFlowGraph(roots: FlowNode[], options?: { collapsedIds?: Re
 	const result: { nodes: LayoutNode[]; edges: LayoutEdge[]; subgraphs: SubgraphRect[] } = {
 		nodes: [],
 		edges: [],
-		subgraphs: [],
+		subgraphs: []
 	};
 
 	// Pass 1: layout the main vertical flow; expanded merged nodes only
@@ -297,7 +297,7 @@ export function layoutFlowGraph(roots: FlowNode[], options?: { collapsedIds?: Re
  */
 function resolvePendingExpansions(
 	pendingExpansions: PendingExpansion[],
-	result: { nodes: LayoutNode[]; edges: LayoutEdge[]; subgraphs: SubgraphRect[] },
+	result: { nodes: LayoutNode[]; edges: LayoutEdge[]; subgraphs: SubgraphRect[] }
 ): void {
 	for (const expansion of pendingExpansions) {
 		const { mergedNode, children } = expansion;
@@ -338,7 +338,7 @@ function resolvePendingExpansions(
 				x: expandX,
 				y: expandY,
 				width: childWidth,
-				height: NODE_HEIGHT,
+				height: NODE_HEIGHT
 			};
 			childNodes.push(childNode);
 			result.nodes.push(childNode);
@@ -356,7 +356,7 @@ function resolvePendingExpansions(
 			fromX: mergedNode.x + mergedNode.width,
 			fromY: edgeY,
 			toX: expandX,
-			toY: edgeY,
+			toY: edgeY
 		});
 
 		// Vertical edges between consecutive children
@@ -366,7 +366,15 @@ function resolvePendingExpansions(
 	}
 }
 
-function layoutSubtree(node: FlowNode, startX: number, y: number, depth: number, collapsedIds?: ReadonlySet<string>, expandedMergedIds?: ReadonlySet<string>, pendingExpansions?: PendingExpansion[]): SubtreeLayout {
+function layoutSubtree(
+	node: FlowNode,
+	startX: number,
+	y: number,
+	depth: number,
+	collapsedIds?: ReadonlySet<string>,
+	expandedMergedIds?: ReadonlySet<string>,
+	pendingExpansions?: PendingExpansion[]
+): SubtreeLayout {
 	const isMerged = (node.mergedNodes?.length ?? 0) >= 2;
 	const isMergedExpanded = isMerged && expandedMergedIds?.has(node.id);
 	const mergedExtra = isMerged ? MERGED_TOGGLE_WIDTH : 0;
@@ -387,7 +395,7 @@ function layoutSubtree(node: FlowNode, startX: number, y: number, depth: number,
 		width: nodeWidth,
 		height: nodeHeight,
 		mergedCount: isMerged ? node.mergedNodes!.length : undefined,
-		isMergedExpanded,
+		isMergedExpanded
 	};
 
 	const result: SubtreeLayout = {
@@ -397,7 +405,7 @@ function layoutSubtree(node: FlowNode, startX: number, y: number, depth: number,
 		width: nodeWidth,
 		height: nodeHeight,
 		entryNode: layoutNode,
-		exitNodes: [layoutNode],
+		exitNodes: [layoutNode]
 	};
 
 	// Expanded merged discovery: defer child placement to pass 2.
@@ -416,7 +424,7 @@ function layoutSubtree(node: FlowNode, startX: number, y: number, depth: number,
 	if (isCollapsed) {
 		const collapsedHeight = SUBGRAPH_HEADER_HEIGHT + SUBGRAPH_PADDING * 2;
 		const totalChildCount = countDescendants(node);
-		const sgY = (y + nodeHeight + NODE_GAP_Y) - NODE_GAP_Y / 2;
+		const sgY = y + nodeHeight + NODE_GAP_Y - NODE_GAP_Y / 2;
 		const headerLabel = subgraphHeaderLabel(node);
 		const sgWidth = Math.max(NODE_MIN_WIDTH, measureSubgraphHeaderWidth(headerLabel)) + SUBGRAPH_PADDING * 2;
 		result.subgraphs.push({
@@ -427,14 +435,14 @@ function layoutSubtree(node: FlowNode, startX: number, y: number, depth: number,
 			height: collapsedHeight,
 			depth,
 			nodeId: node.id,
-			collapsedChildCount: totalChildCount,
+			collapsedChildCount: totalChildCount
 		});
 		// Draw a connecting edge from the node to the collapsed subgraph
 		result.edges.push({
 			fromX: startX + nodeWidth / 2,
 			fromY: y + nodeHeight,
 			toX: startX - SUBGRAPH_PADDING + sgWidth / 2,
-			toY: sgY,
+			toY: sgY
 		});
 		result.width = Math.max(nodeWidth, sgWidth);
 		result.height = nodeHeight + NODE_GAP_Y + collapsedHeight;
@@ -455,7 +463,15 @@ function layoutSubtree(node: FlowNode, startX: number, y: number, depth: number,
 	}
 
 	const { exitNodes, maxWidth, endY } = layoutGroups(
-		groups, startX + indentX, childStartY, childDepth, [layoutNode], result, collapsedIds, expandedMergedIds, pendingExpansions,
+		groups,
+		startX + indentX,
+		childStartY,
+		childDepth,
+		[layoutNode],
+		result,
+		collapsedIds,
+		expandedMergedIds,
+		pendingExpansions
 	);
 
 	const totalChildrenHeight = endY - childStartY - NODE_GAP_Y;
@@ -467,11 +483,11 @@ function layoutSubtree(node: FlowNode, startX: number, y: number, depth: number,
 		result.subgraphs.push({
 			label: headerLabel,
 			x: startX - SUBGRAPH_PADDING,
-			y: (y + nodeHeight + NODE_GAP_Y) - NODE_GAP_Y / 2,
+			y: y + nodeHeight + NODE_GAP_Y - NODE_GAP_Y / 2,
 			width: sgContentWidth + SUBGRAPH_PADDING * 2,
 			height: totalChildrenHeight + SUBGRAPH_HEADER_HEIGHT + NODE_GAP_Y,
 			depth,
-			nodeId: node.id,
+			nodeId: node.id
 		});
 	}
 
@@ -482,7 +498,15 @@ function layoutSubtree(node: FlowNode, startX: number, y: number, depth: number,
 	return result;
 }
 
-function layoutParallelGroup(children: FlowNode[], startX: number, y: number, depth: number, collapsedIds?: ReadonlySet<string>, expandedMergedIds?: ReadonlySet<string>, pendingExpansions?: PendingExpansion[]): {
+function layoutParallelGroup(
+	children: FlowNode[],
+	startX: number,
+	y: number,
+	depth: number,
+	collapsedIds?: ReadonlySet<string>,
+	expandedMergedIds?: ReadonlySet<string>,
+	pendingExpansions?: PendingExpansion[]
+): {
 	nodes: LayoutNode[];
 	edges: LayoutEdge[];
 	subgraphs: SubgraphRect[];
@@ -514,9 +538,12 @@ function layoutParallelGroup(children: FlowNode[], startX: number, y: number, de
 		const dx = currentX;
 		const offsetNodes = subtree.nodes.map(n => ({ ...n, x: n.x + dx }));
 		const offsetEdges = subtree.edges.map(e => ({
-			fromId: e.fromId, toId: e.toId,
-			fromX: e.fromX + dx, fromY: e.fromY,
-			toX: e.toX + dx, toY: e.toY,
+			fromId: e.fromId,
+			toId: e.toId,
+			fromX: e.fromX + dx,
+			fromY: e.fromY,
+			toX: e.toX + dx,
+			toY: e.toY
 		}));
 		const offsetSubgraphs = subtree.subgraphs.map(s => ({ ...s, x: s.x + dx }));
 
@@ -596,7 +623,7 @@ const SUBGRAPH_COLORS = [
 	'var(--vscode-charts-purple, #b267e6)',
 	'var(--vscode-charts-blue, #3dc9b0)',
 	'var(--vscode-charts-yellow, #e5c07b)',
-	'var(--vscode-charts-orange, #d19a66)',
+	'var(--vscode-charts-orange, #d19a66)'
 ];
 
 export function renderFlowChartSVG(layout: FlowLayout): FlowChartRenderResult {
@@ -606,7 +633,7 @@ export function renderFlowChartSVG(layout: FlowLayout): FlowChartRenderResult {
 		height: layout.height,
 		viewBox: `0 0 ${layout.width} ${layout.height}`,
 		role: 'img',
-		'aria-label': `Agent flow chart with ${layout.nodes.length} nodes`,
+		'aria-label': `Agent flow chart with ${layout.nodes.length} nodes`
 	});
 	svg.classList.add('chat-debug-flowchart-svg');
 
@@ -690,9 +717,20 @@ function renderSubgraphs(svg: SVGElement, subgraphs: readonly SubgraphRect[], fo
 		headerGroup.setAttribute('tabindex', '0');
 		headerGroup.setAttribute('role', 'button');
 		headerGroup.setAttribute('aria-expanded', String(!isCollapsed));
-		headerGroup.setAttribute('aria-label', `${sg.label}: ${isCollapsed ? 'collapsed' : 'expanded'}${isCollapsed && sg.collapsedChildCount !== undefined ? `, ${sg.collapsedChildCount} items hidden` : ''}`);
+		headerGroup.setAttribute(
+			'aria-label',
+			`${sg.label}: ${isCollapsed ? 'collapsed' : 'expanded'}${isCollapsed && sg.collapsedChildCount !== undefined ? `, ${sg.collapsedChildCount} items hidden` : ''}`
+		);
 
-		const headerBar = svgEl('rect', { x: sg.x, y: sg.y, width: sg.width, height: SUBGRAPH_HEADER_HEIGHT, fill: color, opacity: 0.15, 'clip-path': `url(#${clipId})` });
+		const headerBar = svgEl('rect', {
+			x: sg.x,
+			y: sg.y,
+			width: sg.width,
+			height: SUBGRAPH_HEADER_HEIGHT,
+			fill: color,
+			opacity: 0.15,
+			'clip-path': `url(#${clipId})`
+		});
 		headerGroup.appendChild(headerBar);
 
 		// Chevron + header label
@@ -703,7 +741,7 @@ function renderSubgraphs(svg: SVGElement, subgraphs: readonly SubgraphRect[], fo
 			'font-size': SUBLABEL_FONT_SIZE,
 			fill: color,
 			'font-family': 'var(--vscode-font-family, sans-serif)',
-			'font-weight': '600',
+			'font-weight': '600'
 		});
 		headerText.textContent = `${chevron} ${sg.label}`;
 		headerGroup.appendChild(headerText);
@@ -719,7 +757,7 @@ function renderSubgraphs(svg: SVGElement, subgraphs: readonly SubgraphRect[], fo
 				fill: 'var(--vscode-descriptionForeground)',
 				'font-family': 'var(--vscode-font-family, sans-serif)',
 				'font-style': 'italic',
-				'text-anchor': 'middle',
+				'text-anchor': 'middle'
 			});
 			badgeText.textContent = `+${sg.collapsedChildCount} items`;
 			g.appendChild(badgeText);
@@ -753,19 +791,20 @@ function renderEdges(svg: SVGElement, edges: readonly LayoutEdge[]): void {
 			const absDx = Math.abs(dx);
 			const cr = Math.min(r, absDx / 2, (edge.toY - edge.fromY) / 4);
 
-			d = `M ${edge.fromX} ${edge.fromY}`
+			d =
+				`M ${edge.fromX} ${edge.fromY}` +
 				// Down to first bend
-				+ ` L ${edge.fromX} ${midY - cr}`
+				` L ${edge.fromX} ${midY - cr}` +
 				// allow-any-unicode-next-line
 				// 90° arc turning horizontal
-				+ ` Q ${edge.fromX} ${midY}, ${edge.fromX + signX * cr} ${midY}`
+				` Q ${edge.fromX} ${midY}, ${edge.fromX + signX * cr} ${midY}` +
 				// Horizontal to second bend
-				+ ` L ${edge.toX - signX * cr} ${midY}`
+				` L ${edge.toX - signX * cr} ${midY}` +
 				// allow-any-unicode-next-line
 				// 90° arc turning down
-				+ ` Q ${edge.toX} ${midY}, ${edge.toX} ${midY + cr}`
+				` Q ${edge.toX} ${midY}, ${edge.toX} ${midY + cr}` +
 				// Down to target
-				+ ` L ${edge.toX} ${edge.toY}`;
+				` L ${edge.toX} ${edge.toY}`;
 		}
 
 		svg.appendChild(svgEl('path', { ...strokeAttrs, d }));
@@ -779,11 +818,13 @@ function renderEdges(svg: SVGElement, edges: readonly LayoutEdge[]): void {
 		} else {
 			arrowD = `M ${edge.toX - a} ${edge.toY - a * 1.5} L ${edge.toX} ${edge.toY} L ${edge.toX + a} ${edge.toY - a * 1.5}`;
 		}
-		svg.appendChild(svgEl('path', {
-			...strokeAttrs,
-			'stroke-linejoin': 'round',
-			d: arrowD,
-		}));
+		svg.appendChild(
+			svgEl('path', {
+				...strokeAttrs,
+				'stroke-linejoin': 'round',
+				d: arrowD
+			})
+		);
 	}
 }
 
@@ -820,18 +861,20 @@ function renderNodes(svg: SVGElement, nodes: readonly LayoutNode[], focusableEle
 
 		// Focus ring (hidden by default, shown on :focus via CSS)
 		const focusOffset = 3;
-		g.appendChild(svgEl('rect', {
-			class: 'chat-debug-flowchart-focus-ring',
-			x: node.x - focusOffset,
-			y: node.y - focusOffset,
-			width: node.width + focusOffset * 2,
-			height: node.height + focusOffset * 2,
-			rx: NODE_BORDER_RADIUS + focusOffset,
-			ry: NODE_BORDER_RADIUS + focusOffset,
-			fill: 'none',
-			stroke: 'var(--vscode-focusBorder)',
-			'stroke-width': 2,
-		}));
+		g.appendChild(
+			svgEl('rect', {
+				class: 'chat-debug-flowchart-focus-ring',
+				x: node.x - focusOffset,
+				y: node.y - focusOffset,
+				width: node.width + focusOffset * 2,
+				height: node.height + focusOffset * 2,
+				rx: NODE_BORDER_RADIUS + focusOffset,
+				ry: NODE_BORDER_RADIUS + focusOffset,
+				fill: 'none',
+				stroke: 'var(--vscode-focusBorder)',
+				'stroke-width': 2
+			})
+		);
 
 		// Node rectangle
 		g.appendChild(svgEl('rect', { ...rectAttrs, fill: nodeFill, stroke: color, 'stroke-width': node.isError ? 2 : 1.5 }));
@@ -844,23 +887,58 @@ function renderNodes(svg: SVGElement, nodes: readonly LayoutNode[], focusableEle
 		const isMessage = isMessageKind(node.kind);
 		if (isMessage && node.sublabel) {
 			// Message nodes: small header label + larger message text
-			const header = svgEl('text', { x: textX, y: node.y + NODE_PADDING_V + SUBLABEL_FONT_SIZE, 'font-size': SUBLABEL_FONT_SIZE, fill: 'var(--vscode-descriptionForeground)', 'font-family': fontFamily, 'clip-path': `url(#${clipId})` });
+			const header = svgEl('text', {
+				x: textX,
+				y: node.y + NODE_PADDING_V + SUBLABEL_FONT_SIZE,
+				'font-size': SUBLABEL_FONT_SIZE,
+				fill: 'var(--vscode-descriptionForeground)',
+				'font-family': fontFamily,
+				'clip-path': `url(#${clipId})`
+			});
 			header.textContent = node.label;
 			g.appendChild(header);
 
-			const msg = svgEl('text', { x: textX, y: node.y + node.height - NODE_PADDING_V - 2, 'font-size': FONT_SIZE, fill: 'var(--vscode-foreground)', 'font-family': fontFamily, 'clip-path': `url(#${clipId})` });
+			const msg = svgEl('text', {
+				x: textX,
+				y: node.y + node.height - NODE_PADDING_V - 2,
+				'font-size': FONT_SIZE,
+				fill: 'var(--vscode-foreground)',
+				'font-family': fontFamily,
+				'clip-path': `url(#${clipId})`
+			});
 			msg.textContent = node.sublabel;
 			g.appendChild(msg);
 		} else if (node.sublabel) {
-			const label = svgEl('text', { x: textX, y: node.y + NODE_PADDING_V + FONT_SIZE, 'font-size': FONT_SIZE, fill: 'var(--vscode-foreground)', 'font-family': fontFamily, 'clip-path': `url(#${clipId})` });
+			const label = svgEl('text', {
+				x: textX,
+				y: node.y + NODE_PADDING_V + FONT_SIZE,
+				'font-size': FONT_SIZE,
+				fill: 'var(--vscode-foreground)',
+				'font-family': fontFamily,
+				'clip-path': `url(#${clipId})`
+			});
 			label.textContent = node.label;
 			g.appendChild(label);
 
-			const sub = svgEl('text', { x: textX, y: node.y + node.height - NODE_PADDING_V, 'font-size': SUBLABEL_FONT_SIZE, fill: 'var(--vscode-descriptionForeground)', 'font-family': fontFamily, 'clip-path': `url(#${clipId})` });
+			const sub = svgEl('text', {
+				x: textX,
+				y: node.y + node.height - NODE_PADDING_V,
+				'font-size': SUBLABEL_FONT_SIZE,
+				fill: 'var(--vscode-descriptionForeground)',
+				'font-family': fontFamily,
+				'clip-path': `url(#${clipId})`
+			});
 			sub.textContent = node.sublabel;
 			g.appendChild(sub);
 		} else {
-			const label = svgEl('text', { x: textX, y: node.y + node.height / 2 + FONT_SIZE / 2 - 1, 'font-size': FONT_SIZE, fill: 'var(--vscode-foreground)', 'font-family': fontFamily, 'clip-path': `url(#${clipId})` });
+			const label = svgEl('text', {
+				x: textX,
+				y: node.y + node.height / 2 + FONT_SIZE / 2 - 1,
+				'font-size': FONT_SIZE,
+				fill: 'var(--vscode-foreground)',
+				'font-family': fontFamily,
+				'clip-path': `url(#${clipId})`
+			});
 			label.textContent = node.label;
 			g.appendChild(label);
 		}
@@ -882,13 +960,17 @@ function renderMergedToggle(g: Element, node: LayoutNode, color: string, fontFam
 	toggleGroup.setAttribute('data-merged-id', node.id);
 
 	// Separator line
-	toggleGroup.appendChild(svgEl('line', {
-		x1: toggleX, y1: node.y + 4,
-		x2: toggleX, y2: node.y + node.height - 4,
-		stroke: 'var(--vscode-descriptionForeground)',
-		'stroke-width': 0.5,
-		opacity: 0.4,
-	}));
+	toggleGroup.appendChild(
+		svgEl('line', {
+			x1: toggleX,
+			y1: node.y + 4,
+			x2: toggleX,
+			y2: node.y + node.height - 4,
+			stroke: 'var(--vscode-descriptionForeground)',
+			'stroke-width': 0.5,
+			opacity: 0.4
+		})
+	);
 
 	// allow-any-unicode-next-line
 	// Expand chevron (▶ collapsed, ◀ expanded)
@@ -901,21 +983,23 @@ function renderMergedToggle(g: Element, node: LayoutNode, color: string, fontFam
 		fill: color,
 		'font-family': fontFamily,
 		'text-anchor': 'middle',
-		cursor: 'pointer',
+		cursor: 'pointer'
 	});
 	// allow-any-unicode-next-line
 	chevron.textContent = node.isMergedExpanded ? '\u25C0' : '\u25B6'; // ◀ or ▶
 	toggleGroup.appendChild(chevron);
 
 	// Hit area for the toggle — invisible rect covering the toggle zone
-	toggleGroup.appendChild(svgEl('rect', {
-		x: toggleX,
-		y: node.y,
-		width: MERGED_TOGGLE_WIDTH,
-		height: node.height,
-		fill: 'transparent',
-		cursor: 'pointer',
-	}));
+	toggleGroup.appendChild(
+		svgEl('rect', {
+			x: toggleX,
+			y: node.y,
+			width: MERGED_TOGGLE_WIDTH,
+			height: node.height,
+			fill: 'transparent',
+			cursor: 'pointer'
+		})
+	);
 
 	g.appendChild(toggleGroup);
 }

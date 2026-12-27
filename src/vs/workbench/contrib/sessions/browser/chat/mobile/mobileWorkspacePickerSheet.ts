@@ -6,7 +6,14 @@
 import { ActionListItemKind, IActionListItem } from '../../../../../../platform/actionWidget/browser/actionList.js';
 import { IWorkbenchLayoutService } from '../../../../../services/layout/browser/layoutService.js';
 import { isPhoneLayout } from '../../../../../browser/parts/sessions/mobileLayout.js';
-import { IMobilePickerSheetHeaderAction, IMobilePickerSheetItem, IMobilePickerSheetSearchSource, MOBILE_PICKER_SHEET_CONFIRM, MOBILE_PICKER_SHEET_HEADER_ACTION_PREFIX, showMobilePickerSheet } from '../../mobile/mobilePickerSheet.js';
+import {
+	IMobilePickerSheetHeaderAction,
+	IMobilePickerSheetItem,
+	IMobilePickerSheetSearchSource,
+	MOBILE_PICKER_SHEET_CONFIRM,
+	MOBILE_PICKER_SHEET_HEADER_ACTION_PREFIX,
+	showMobilePickerSheet
+} from '../../mobile/mobilePickerSheet.js';
 import { localize } from '../../../../../../nls.js';
 import { IWorkspacePickerItem } from '../sessionWorkspacePicker.js';
 import { SubmenuAction, IAction } from '../../../../../../base/common/actions.js';
@@ -44,7 +51,7 @@ type BrowsedFolder = {
  */
 export function buildMobileWorkspacePickerRows(
 	items: readonly IActionListItem<IWorkspacePickerItem>[],
-	dispatch: (item: IWorkspacePickerItem) => void,
+	dispatch: (item: IWorkspacePickerItem) => void
 ): MobilePickerRow[] {
 	const rows: MobilePickerRow[] = [];
 	let pendingSeparator = false;
@@ -76,9 +83,9 @@ export function buildMobileWorkspacePickerRows(
 						label: child.label,
 						icon: childIcon,
 						disabled: !child.enabled,
-						sectionTitle: isFirst ? (sectionTitle ?? item.label ?? '') : undefined,
+						sectionTitle: isFirst ? (sectionTitle ?? item.label ?? '') : undefined
 					},
-					run: () => child.run(),
+					run: () => child.run()
 				});
 				isFirst = false;
 			}
@@ -104,13 +111,13 @@ export function buildMobileWorkspacePickerRows(
 				icon,
 				checked: !!data?.checked,
 				disabled: item.disabled,
-				sectionTitle,
+				sectionTitle
 			},
 			run: () => {
 				if (data) {
 					dispatch(data);
 				}
-			},
+			}
 		});
 	}
 
@@ -171,7 +178,7 @@ export async function showMobileWorkspacePickerSheet(
 		readonly getItems: (query: string) => readonly IActionListItem<IWorkspacePickerItem>[];
 		readonly onDidChange: Event<void>;
 	},
-	foldersOnly = false,
+	foldersOnly = false
 ): Promise<void> {
 	if (cancellationToken.isCancellationRequested) {
 		return;
@@ -184,8 +191,9 @@ export async function showMobileWorkspacePickerSheet(
 	// keeps the search results to that host's folders rather than
 	// every registered provider's folders.
 	const surfacedProviderIds = collectSurfacedBrowseProviderIds(items, browseActions);
-	const inlineFolderActions = browseActions.filter((b): b is ISessionWorkspaceBrowseAction & Required<Pick<ISessionWorkspaceBrowseAction, 'listFolders'>> =>
-		typeof b.listFolders === 'function' && surfacedProviderIds.has(b.providerId)
+	const inlineFolderActions = browseActions.filter(
+		(b): b is ISessionWorkspaceBrowseAction & Required<Pick<ISessionWorkspaceBrowseAction, 'listFolders'>> =>
+			typeof b.listFolders === 'function' && surfacedProviderIds.has(b.providerId)
 	);
 
 	// Search only filters existing workspaces, so it adds nothing when the list is empty.
@@ -204,7 +212,13 @@ export async function showMobileWorkspacePickerSheet(
 	const browseRows: IMobilePickerSheetItem[] = [];
 	for (const [index, action] of headerBrowseActions.entries()) {
 		if (headerBrowseActions.some(other => other !== action && other.icon.id === action.icon.id)) {
-			browseRows.push({ id: MOBILE_PICKER_SHEET_HEADER_ACTION_PREFIX + index, label: action.label, description: action.description, icon: action.icon, navigates: true });
+			browseRows.push({
+				id: MOBILE_PICKER_SHEET_HEADER_ACTION_PREFIX + index,
+				label: action.label,
+				description: action.description,
+				icon: action.icon,
+				navigates: true
+			});
 		} else {
 			headerActions.push({ id: String(index), label: action.label, icon: action.icon });
 		}
@@ -217,81 +231,87 @@ export async function showMobileWorkspacePickerSheet(
 	let currentFolder: BrowsedFolder | undefined;
 	// Track the current search query so drill-down can append to it.
 	let currentSearchQuery = '';
-	const search: IMobilePickerSheetSearchSource | undefined = inlineFolderActions.length > 0 || showSearch
-		? {
-			placeholder: showSearch && !foldersOnly
-				? localize('mobileWorkspacePicker.searchWorkspaces', "Search Workspaces...")
-				: localize('mobileWorkspacePicker.searchFolders', "Search folders…"),
-			resultsSectionTitle: showSearch ? undefined : localize('mobileWorkspacePicker.foldersSection', "Folders"),
-			emptyMessage: showSearch && !foldersOnly
-				? localize('mobileWorkspacePicker.noWorkspaces', "No workspaces match")
-				: localize('mobileWorkspacePicker.noFolders', "No folders match"),
-			onDidChangeItems: liveItems?.onDidChange,
-			loadItems: async (query, token) => {
-				currentSearchQuery = query;
-				if (liveItems) {
-					rows = buildMobileWorkspacePickerRows(partitionItems(liveItems.getItems(query), dispatch, browseActions).rowItems, dispatch);
-				}
-				folderRunById.clear();
-				folderLabelById.clear();
-				const normalizedQuery = query.trim().toLocaleLowerCase();
-				const candidates = showSearch ? rows.map(row => row.sheetItem) : [];
-				const filteredRows = candidates.filter(item => !normalizedQuery
-					|| item.label.toLocaleLowerCase().includes(normalizedQuery)
-					|| item.description?.toLocaleLowerCase().includes(normalizedQuery));
-				const results = await Promise.all(
-					inlineFolderActions.map(async action => {
-						try {
-							const folders = await action.listFolders(query, token);
-							return folders.map(workspace => ({ workspace, providerId: action.providerId }));
-						} catch {
+	const search: IMobilePickerSheetSearchSource | undefined =
+		inlineFolderActions.length > 0 || showSearch
+			? {
+					placeholder:
+						showSearch && !foldersOnly
+							? localize('mobileWorkspacePicker.searchWorkspaces', 'Search Workspaces...')
+							: localize('mobileWorkspacePicker.searchFolders', 'Search folders…'),
+					resultsSectionTitle: showSearch ? undefined : localize('mobileWorkspacePicker.foldersSection', 'Folders'),
+					emptyMessage:
+						showSearch && !foldersOnly
+							? localize('mobileWorkspacePicker.noWorkspaces', 'No workspaces match')
+							: localize('mobileWorkspacePicker.noFolders', 'No folders match'),
+					onDidChangeItems: liveItems?.onDidChange,
+					loadItems: async (query, token) => {
+						currentSearchQuery = query;
+						if (liveItems) {
+							rows = buildMobileWorkspacePickerRows(partitionItems(liveItems.getItems(query), dispatch, browseActions).rowItems, dispatch);
+						}
+						folderRunById.clear();
+						folderLabelById.clear();
+						const normalizedQuery = query.trim().toLocaleLowerCase();
+						const candidates = showSearch ? rows.map(row => row.sheetItem) : [];
+						const filteredRows = candidates.filter(
+							item =>
+								!normalizedQuery ||
+								item.label.toLocaleLowerCase().includes(normalizedQuery) ||
+								item.description?.toLocaleLowerCase().includes(normalizedQuery)
+						);
+						const results = await Promise.all(
+							inlineFolderActions.map(async action => {
+								try {
+									const folders = await action.listFolders(query, token);
+									return folders.map(workspace => ({ workspace, providerId: action.providerId }));
+								} catch {
+									return [];
+								}
+							})
+						);
+						if (token.isCancellationRequested) {
 							return [];
 						}
-					}),
-				);
-				if (token.isCancellationRequested) {
-					return [];
-				}
-				const flattened = results.flat();
-				const sheetItems: IMobilePickerSheetItem[] = [...browseRows, ...filteredRows];
-				if (foldersOnly && sheetItems.length) {
-					sheetItems[0] = { ...sheetItems[0], sectionTitle: localize('mobileWorkspacePicker.recentFolders', "Recent folders") };
-				}
-				flattened.forEach((entry, idx) => {
-					const id = `${SEARCH_RESULT_ID_PREFIX}${idx}`;
-					const folderUri = entry.workspace.folders[0]?.root;
-					if (!folderUri) {
-						return;
+						const flattened = results.flat();
+						const sheetItems: IMobilePickerSheetItem[] = [...browseRows, ...filteredRows];
+						if (foldersOnly && sheetItems.length) {
+							sheetItems[0] = { ...sheetItems[0], sectionTitle: localize('mobileWorkspacePicker.recentFolders', 'Recent folders') };
+						}
+						flattened.forEach((entry, idx) => {
+							const id = `${SEARCH_RESULT_ID_PREFIX}${idx}`;
+							const folderUri = entry.workspace.folders[0]?.root;
+							if (!folderUri) {
+								return;
+							}
+							folderRunById.set(id, () => dispatch({ folderUri, providerId: entry.providerId }));
+							folderLabelById.set(id, entry.workspace.label);
+							sheetItems.push({
+								id,
+								label: entry.workspace.label,
+								description: entry.workspace.description,
+								icon: entry.workspace.icon,
+								sectionTitle: foldersOnly && idx === 0 ? localize('mobileWorkspacePicker.foldersSection', 'Folders') : undefined,
+								navigates: true
+							});
+						});
+						return sheetItems;
+					},
+					// The pinned "Select this folder" action follows the folder
+					// we drilled into (when the live query still matches it),
+					// instead of mixing a confirm row into the navigable list.
+					getPrimaryAction: query => {
+						if (currentFolder?.query !== query) {
+							return undefined;
+						}
+						const folder = currentFolder;
+						return {
+							label: localize('mobileWorkspacePicker.selectCurrentFolder', "Select '{0}'", folder.label),
+							icon: Codicon.arrowRight,
+							run: folder.run
+						};
 					}
-					folderRunById.set(id, () => dispatch({ folderUri, providerId: entry.providerId }));
-					folderLabelById.set(id, entry.workspace.label);
-					sheetItems.push({
-						id,
-						label: entry.workspace.label,
-						description: entry.workspace.description,
-						icon: entry.workspace.icon,
-						sectionTitle: foldersOnly && idx === 0 ? localize('mobileWorkspacePicker.foldersSection', "Folders") : undefined,
-						navigates: true,
-					});
-				});
-				return sheetItems;
-			},
-			// The pinned "Select this folder" action follows the folder
-			// we drilled into (when the live query still matches it),
-			// instead of mixing a confirm row into the navigable list.
-			getPrimaryAction: (query) => {
-				if (currentFolder?.query !== query) {
-					return undefined;
 				}
-				const folder = currentFolder;
-				return {
-					label: localize('mobileWorkspacePicker.selectCurrentFolder', "Select '{0}'", folder.label),
-					icon: Codicon.arrowRight,
-					run: folder.run,
-				};
-			},
-		}
-		: undefined;
+			: undefined;
 
 	triggerElement.setAttribute('aria-expanded', 'true');
 
@@ -299,18 +319,17 @@ export async function showMobileWorkspacePickerSheet(
 	try {
 		result = await showMobilePickerSheet(
 			layoutService.mainContainer,
-			foldersOnly ? localize('mobileWorkspacePicker.folderTitle', "Choose folder") : localize('mobileWorkspacePicker.title', "Choose Workspace"),
+			foldersOnly ? localize('mobileWorkspacePicker.folderTitle', 'Choose folder') : localize('mobileWorkspacePicker.title', 'Choose Workspace'),
 			[...(search ? [] : browseRows), ...(showSearch ? [] : rows.map(r => r.sheetItem))],
 			{
 				cancellationToken,
 				headerActions,
 				search,
-				caption: caption ?? (inlineFolderActions.length > 0
-					? localize('mobileWorkspacePicker.caption', "Search to browse folders on the host")
-					: undefined),
+				caption:
+					caption ?? (inlineFolderActions.length > 0 ? localize('mobileWorkspacePicker.caption', 'Search to browse folders on the host') : undefined),
 				stayOpenOnSelect: true,
-				doneLabel: localize('mobileWorkspacePicker.cancel', "Cancel"),
-				onDidSelect: (id) => {
+				doneLabel: localize('mobileWorkspacePicker.cancel', 'Cancel'),
+				onDidSelect: id => {
 					if (id.startsWith(MOBILE_PICKER_SHEET_HEADER_ACTION_PREFIX)) {
 						return MOBILE_PICKER_SHEET_CONFIRM;
 					}
@@ -345,8 +364,8 @@ export async function showMobileWorkspacePickerSheet(
 						return MOBILE_PICKER_SHEET_CONFIRM;
 					}
 					return;
-				},
-			},
+				}
+			}
 		);
 	} finally {
 		triggerElement.setAttribute('aria-expanded', 'false');
@@ -389,7 +408,7 @@ interface IBrowseHeaderAction {
 function partitionItems(
 	items: readonly IActionListItem<IWorkspacePickerItem>[],
 	dispatch: (item: IWorkspacePickerItem) => void,
-	browseActions: readonly ISessionWorkspaceBrowseAction[],
+	browseActions: readonly ISessionWorkspaceBrowseAction[]
 ): IPartitionedItems {
 	const rowItems: IActionListItem<IWorkspacePickerItem>[] = [];
 	const headerBrowseActions: IBrowseHeaderAction[] = [];
@@ -412,7 +431,7 @@ function partitionItems(
 				headerBrowseActions.push({
 					label: child.label || item.label || '',
 					icon: (child as IAction & { icon?: ThemeIcon }).icon ?? item.group?.icon ?? Codicon.folderOpened,
-					invoke: () => child.run(),
+					invoke: () => child.run()
 				});
 				promoted = true;
 			}
@@ -433,7 +452,7 @@ function partitionItems(
 				label: item.label ?? '',
 				description: descriptionToString(item.description),
 				icon: item.group?.icon ?? Codicon.folderOpened,
-				invoke: () => dispatch(data),
+				invoke: () => dispatch(data)
 			});
 			continue;
 		}
@@ -477,7 +496,7 @@ export function shouldUseMobileWorkspacePickerSheet(layoutService: IWorkbenchLay
  */
 function collectSurfacedBrowseProviderIds(
 	items: readonly IActionListItem<IWorkspacePickerItem>[],
-	browseActions: readonly ISessionWorkspaceBrowseAction[],
+	browseActions: readonly ISessionWorkspaceBrowseAction[]
 ): ReadonlySet<string> {
 	const ids = new Set<string>();
 	for (const item of items) {

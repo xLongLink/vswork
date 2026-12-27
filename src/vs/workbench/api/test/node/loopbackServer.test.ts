@@ -16,11 +16,16 @@ import { LoopbackAuthServer } from '../../node/loopbackServer.js';
 function decodeHtmlAttribute(value: string): string {
 	return value.replace(/&(lt|gt|quot|apos|amp);/g, (_, entity) => {
 		switch (entity) {
-			case 'lt': return '<';
-			case 'gt': return '>';
-			case 'quot': return '"';
-			case 'apos': return '\'';
-			case 'amp': return '&';
+			case 'lt':
+				return '<';
+			case 'gt':
+				return '>';
+			case 'quot':
+				return '"';
+			case 'apos':
+				return `'`;
+			case 'amp':
+				return '&';
 		}
 		return _;
 	});
@@ -83,7 +88,7 @@ suite('LoopbackAuthServer - getHtml', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('does not interpolate the app URI into the inline script', () => {
-		const appUri = appUriForAuthority('x\';alert(1)//@evil.example');
+		const appUri = appUriForAuthority(`x';alert(1)//@evil.example`);
 
 		assert.deepStrictEqual(
 			{
@@ -112,7 +117,7 @@ suite('LoopbackAuthServer - getHtml', () => {
 		// byte-exact. Production reads `getAttribute`, not `.href`, which normalizes the URL.
 		const uris = [
 			appUriForAuthority('login.microsoftonline.com'),
-			appUriForAuthority('x\';alert(1)//@evil.example'),
+			appUriForAuthority(`x';alert(1)//@evil.example`),
 			URI.from({
 				scheme: 'vscode',
 				authority: 'dynamicauthprovider',

@@ -98,7 +98,7 @@ export const HOOK_COMMAND_FIELD_DESCRIPTIONS: Record<string, string> = {
 	url: nls.localize('hook.url', 'HTTP or HTTPS URL invoked by the hook.'),
 	headers: nls.localize('hook.headers', 'HTTP headers sent with the request.'),
 	allowedEnvVars: nls.localize('hook.allowedEnvVars', 'Environment variable names whose values may be exposed to the HTTP hook.'),
-	prompt: nls.localize('hook.prompt', 'Prompt text added when the session starts.'),
+	prompt: nls.localize('hook.prompt', 'Prompt text added when the session starts.')
 };
 
 /**
@@ -168,10 +168,7 @@ const hookArraySchema: IJSONSchema = {
  */
 function buildHookProperties(target: Target, arraySchema: IJSONSchema): Record<string, IJSONSchema> {
 	return Object.fromEntries(
-		Object.entries(HOOKS_BY_TARGET[target]).map(([key, hookType]) => [
-			key,
-			{ ...arraySchema, description: HOOK_METADATA[hookType]?.description }
-		])
+		Object.entries(HOOKS_BY_TARGET[target]).map(([key, hookType]) => [key, { ...arraySchema, description: HOOK_METADATA[hookType]?.description }])
 	);
 }
 
@@ -183,11 +180,7 @@ const copilotCliHookCommandSchema: IJSONSchema = {
 	type: 'object',
 	additionalProperties: true,
 	required: ['type'],
-	anyOf: [
-		{ required: ['command'] },
-		{ required: ['bash'] },
-		{ required: ['powershell'] }
-	],
+	anyOf: [{ required: ['command'] }, { required: ['bash'] }, { required: ['powershell'] }],
 	errorMessage: nls.localize('hook.cliCommandRequired', 'At least one of "command", "bash", or "powershell" must be specified.'),
 	properties: {
 		type: {
@@ -234,7 +227,10 @@ const copilotCliHookArraySchema: IJSONSchema = {
  */
 const copilotCliHookProperties: Record<string, IJSONSchema> = buildHookProperties(Target.GitHubCopilot, copilotCliHookArraySchema);
 
-const localFormatDeprecationMessage = nls.localize('hookFile.localFormatDeprecated', 'This event name uses the deprecated Local hook format, so this hook may not work in Copilot sessions. Migrate the hook file and its scripts with the agent: open Chat Customizations and select Migrations.');
+const localFormatDeprecationMessage = nls.localize(
+	'hookFile.localFormatDeprecated',
+	'This event name uses the deprecated Local hook format, so this hook may not work in Copilot sessions. Migrate the hook file and its scripts with the agent: open Chat Customizations and select Migrations.'
+);
 
 /**
  * Capitalised (Local format) event names, each marked as deprecated, whether or not the file has a "version".
@@ -242,27 +238,35 @@ const localFormatDeprecationMessage = nls.localize('hookFile.localFormatDeprecat
  * Elsewhere, capitalised entries are only marked, so valid Claude-style nested entries do not gain new errors.
  */
 function buildLocalFormatHookProperties(validateLocalCommands: boolean): Record<string, IJSONSchema> {
-	return Object.fromEntries(getLocalFormatHookEventNames().map(name => {
-		const localHookType = HOOKS_BY_TARGET[Target.VSCode][name];
-		return [name, {
-			...(validateLocalCommands && localHookType ? hookArraySchema : {}),
-			description: localHookType ? HOOK_METADATA[localHookType]?.description : getAgentHookMetadata(Target.GitHubCopilot, name)?.description,
-			deprecationMessage: localFormatDeprecationMessage,
-		}];
-	}));
+	return Object.fromEntries(
+		getLocalFormatHookEventNames().map(name => {
+			const localHookType = HOOKS_BY_TARGET[Target.VSCode][name];
+			return [
+				name,
+				{
+					...(validateLocalCommands && localHookType ? hookArraySchema : {}),
+					description: localHookType ? HOOK_METADATA[localHookType]?.description : getAgentHookMetadata(Target.GitHubCopilot, name)?.description,
+					deprecationMessage: localFormatDeprecationMessage
+				}
+			];
+		})
+	);
 }
 
 export const hookFileSchema: IJSONSchema = {
 	$schema: 'http://json-schema.org/draft-07/schema#',
 	type: 'object',
-	description: nls.localize('hookFile.description', 'GitHub Copilot hook configuration file. Hooks enable executing custom shell commands at strategic points in an agent\'s workflow.'),
+	description: nls.localize(
+		'hookFile.description',
+		"GitHub Copilot hook configuration file. Hooks enable executing custom shell commands at strategic points in an agent's workflow."
+	),
 	additionalProperties: true,
 	required: ['hooks'],
 	properties: {
 		hooks: {
 			type: 'object',
 			description: nls.localize('hookFile.hooks', 'Hook definitions organized by type.'),
-			additionalProperties: true,
+			additionalProperties: true
 		}
 	},
 	// Conditionally apply PascalCase or camelCase hook properties based on
@@ -278,7 +282,7 @@ export const hookFileSchema: IJSONSchema = {
 		properties: {
 			version: {
 				type: 'number',
-				description: nls.localize('hookFile.version', 'Hook configuration format version.'),
+				description: nls.localize('hookFile.version', 'Hook configuration format version.')
 			},
 			hooks: {
 				properties: { ...copilotCliHookProperties, ...buildLocalFormatHookProperties(false) }
@@ -303,7 +307,7 @@ export const hookFileSchema: IJSONSchema = {
 					sessionStart: [
 						{
 							type: 'command',
-							command: '${1:echo "Session started" >> session.log}',
+							command: '${1:echo "Session started" >> session.log}'
 						}
 					],
 					preToolUse: [
@@ -343,7 +347,9 @@ export function toHookType(rawHookTypeId: string): HookType | undefined {
  * - powershell -> windows
  * This is an internal helper - use resolveHookCommand for the full resolution.
  */
-function normalizeHookCommand(raw: Record<string, unknown>): { command?: string; windows?: string; linux?: string; osx?: string; cwd?: string; env?: Record<string, string>; timeout?: number } | undefined {
+function normalizeHookCommand(
+	raw: Record<string, unknown>
+): { command?: string; windows?: string; linux?: string; osx?: string; cwd?: string; env?: Record<string, string>; timeout?: number } | undefined {
 	if (raw.type !== 'command') {
 		return undefined;
 	}
@@ -359,9 +365,9 @@ function normalizeHookCommand(raw: Record<string, unknown>): { command?: string;
 
 	// Map bash -> linux + osx (if not already specified)
 	// Map powershell -> windows (if not already specified)
-	const windows = hasWindows ? raw.windows as string : (hasPowerShell ? raw.powershell as string : undefined);
-	const linux = hasLinux ? raw.linux as string : (hasBash ? raw.bash as string : undefined);
-	const osx = hasOsx ? raw.osx as string : (hasBash ? raw.bash as string : undefined);
+	const windows = hasWindows ? (raw.windows as string) : hasPowerShell ? (raw.powershell as string) : undefined;
+	const linux = hasLinux ? (raw.linux as string) : hasBash ? (raw.bash as string) : undefined;
+	const osx = hasOsx ? (raw.osx as string) : hasBash ? (raw.bash as string) : undefined;
 
 	return {
 		...(hasCommand && { command: raw.command as string }),
@@ -371,7 +377,7 @@ function normalizeHookCommand(raw: Record<string, unknown>): { command?: string;
 		...(typeof raw.cwd === 'string' && { cwd: raw.cwd }),
 		...(typeof raw.env === 'object' && raw.env !== null && { env: raw.env as Record<string, string> }),
 		...(typeof raw.timeout !== 'number' && typeof raw.timeoutSec === 'number' && { timeout: raw.timeoutSec }),
-		...(typeof raw.timeout === 'number' && { timeout: raw.timeout }),
+		...(typeof raw.timeout === 'number' && { timeout: raw.timeout })
 	};
 }
 
@@ -443,7 +449,7 @@ export function resolveHookCommand(raw: Record<string, unknown>, workspaceRootUr
 		...(normalized.osx && { osx: normalized.osx }),
 		...(cwdUri && { cwd: cwdUri }),
 		...(normalized.env && { env: normalized.env }),
-		...(normalized.timeout !== undefined && { timeout: normalized.timeout }),
+		...(normalized.timeout !== undefined && { timeout: normalized.timeout })
 	};
 }
 
@@ -459,7 +465,7 @@ export function extractHookCommandsFromItem(
 	item: unknown,
 	workspaceRootUri: URI | undefined,
 	userHome: string,
-	plugin?: { readonly uri: URI; readonly format: PluginFormat; readonly targetOs?: OperatingSystem },
+	plugin?: { readonly uri: URI; readonly format: PluginFormat; readonly targetOs?: OperatingSystem }
 ): IHookCommand[] {
 	if (!item || typeof item !== 'object') {
 		return [];
@@ -562,7 +568,7 @@ export function parseSubagentHooksFromYaml(
 	workspaceRootUri: URI | undefined,
 	userHome: string,
 	target: Target = Target.Undefined,
-	plugin?: { readonly uri: URI; readonly format: PluginFormat; readonly targetOs?: OperatingSystem },
+	plugin?: { readonly uri: URI; readonly format: PluginFormat; readonly targetOs?: OperatingSystem }
 ): ChatRequestHooks {
 	const result: Record<string, IHookCommand[]> = {};
 	const targetHookMap = HOOKS_BY_TARGET[target] ?? HOOKS_BY_TARGET[Target.Undefined];

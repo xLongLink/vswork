@@ -18,9 +18,7 @@ export const enum RemoteConnectionType {
 export class ManagedRemoteConnection {
 	public readonly type = RemoteConnectionType.Managed;
 
-	constructor(
-		public readonly id: number
-	) { }
+	constructor(public readonly id: number) {}
 
 	public toString(): string {
 		return `Managed(${this.id})`;
@@ -32,8 +30,8 @@ export class WebSocketRemoteConnection {
 
 	constructor(
 		public readonly host: string,
-		public readonly port: number,
-	) { }
+		public readonly port: number
+	) {}
 
 	public toString(): string {
 		return `WebSocket(${this.host}:${this.port})`;
@@ -97,25 +95,24 @@ export enum RemoteAuthorityResolverErrorCode {
 }
 
 export class RemoteAuthorityResolverError extends ErrorNoTelemetry {
-
 	public static isNotAvailable(err: any): boolean {
-		return (err instanceof RemoteAuthorityResolverError) && err._code === RemoteAuthorityResolverErrorCode.NotAvailable;
+		return err instanceof RemoteAuthorityResolverError && err._code === RemoteAuthorityResolverErrorCode.NotAvailable;
 	}
 
 	public static isTemporarilyNotAvailable(err: any): boolean {
-		return (err instanceof RemoteAuthorityResolverError) && err._code === RemoteAuthorityResolverErrorCode.TemporarilyNotAvailable;
+		return err instanceof RemoteAuthorityResolverError && err._code === RemoteAuthorityResolverErrorCode.TemporarilyNotAvailable;
 	}
 
 	public static isNoResolverFound(err: any): err is RemoteAuthorityResolverError {
-		return (err instanceof RemoteAuthorityResolverError) && err._code === RemoteAuthorityResolverErrorCode.NoResolverFound;
+		return err instanceof RemoteAuthorityResolverError && err._code === RemoteAuthorityResolverErrorCode.NoResolverFound;
 	}
 
 	public static isInvalidAuthority(err: any): boolean {
-		return (err instanceof RemoteAuthorityResolverError) && err._code === RemoteAuthorityResolverErrorCode.InvalidAuthority;
+		return err instanceof RemoteAuthorityResolverError && err._code === RemoteAuthorityResolverErrorCode.InvalidAuthority;
 	}
 
 	public static isHandled(err: any): boolean {
-		return (err instanceof RemoteAuthorityResolverError) && err.isHandled;
+		return err instanceof RemoteAuthorityResolverError && err.isHandled;
 	}
 
 	public readonly _message: string | undefined;
@@ -131,7 +128,7 @@ export class RemoteAuthorityResolverError extends ErrorNoTelemetry {
 		this._code = code;
 		this._detail = detail;
 
-		this.isHandled = (code === RemoteAuthorityResolverErrorCode.NotAvailable) && detail === true;
+		this.isHandled = code === RemoteAuthorityResolverErrorCode.NotAvailable && detail === true;
 
 		// workaround when extending builtin objects and when compiling to ES5, see:
 		// https://github.com/microsoft/TypeScript-wiki/blob/master/Breaking-Changes.md#extending-built-ins-like-error-array-and-map-may-no-longer-work
@@ -140,7 +137,6 @@ export class RemoteAuthorityResolverError extends ErrorNoTelemetry {
 }
 
 export interface IRemoteAuthorityResolverService {
-
 	readonly _serviceBrand: undefined;
 
 	readonly onDidChangeConnectionData: Event<void>;

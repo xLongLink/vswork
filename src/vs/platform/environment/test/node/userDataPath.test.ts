@@ -11,7 +11,6 @@ import { getUserDataPath } from '../../node/userDataPath.js';
 import product from '../../../product/common/product.js';
 
 suite('User data path', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('getUserDataPath - default', () => {
@@ -21,13 +20,15 @@ suite('User data path', () => {
 
 	test('getUserDataPath - portable mode', () => {
 		const origPortable = process.env['VSCODE_PORTABLE'];
-		store.add(toDisposable(() => {
-			if (typeof origPortable === 'string') {
-				process.env['VSCODE_PORTABLE'] = origPortable;
-			} else {
-				delete process.env['VSCODE_PORTABLE'];
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				if (typeof origPortable === 'string') {
+					process.env['VSCODE_PORTABLE'] = origPortable;
+				} else {
+					delete process.env['VSCODE_PORTABLE'];
+				}
+			})
+		);
 		const portableDir = 'portable-dir';
 		process.env['VSCODE_PORTABLE'] = portableDir;
 
@@ -46,13 +47,15 @@ suite('User data path', () => {
 
 	test('getUserDataPath - VSCODE_APPDATA', () => {
 		const origAppData = process.env['VSCODE_APPDATA'];
-		store.add(toDisposable(() => {
-			if (typeof origAppData === 'string') {
-				process.env['VSCODE_APPDATA'] = origAppData;
-			} else {
-				delete process.env['VSCODE_APPDATA'];
-			}
-		}));
+		store.add(
+			toDisposable(() => {
+				if (typeof origAppData === 'string') {
+					process.env['VSCODE_APPDATA'] = origAppData;
+				} else {
+					delete process.env['VSCODE_APPDATA'];
+				}
+			})
+		);
 		const appDataDir = 'appdata-dir';
 		process.env['VSCODE_APPDATA'] = appDataDir;
 

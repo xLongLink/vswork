@@ -17,10 +17,18 @@ import { GroupDirection, IEditorGroup, IEditorGroupsService } from '../../../edi
 import { ACTIVE_GROUP } from '../../../editor/common/editorService.js';
 import { getDefaultSettingsResource, ISettingsEditorOptions } from '../../common/preferences.js';
 import { SplitSettingsEditorInput } from '../../common/preferencesEditorInput.js';
-import { createEditorPart, ITestInstantiationService, registerTestEditor, registerTestSideBySideEditor, TestEditorPart, TestFileEditorInput, workbenchInstantiationService, workbenchTeardown } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	createEditorPart,
+	ITestInstantiationService,
+	registerTestEditor,
+	registerTestSideBySideEditor,
+	TestEditorPart,
+	TestFileEditorInput,
+	workbenchInstantiationService,
+	workbenchTeardown
+} from '../../../../test/browser/workbenchTestServices.js';
 
 suite('SplitSettingsEditorInput', () => {
-
 	const TEST_EDITOR_ID = 'MyTestEditorForSplitSettingsEditorInput';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForSplitSettingsEditorInput';
 
@@ -72,23 +80,26 @@ suite('SplitSettingsEditorInput', () => {
 	test('matches untyped requests for the same settings file and configuration target', () => {
 		const input = createSplitSettingsEditorInput(ConfigurationTarget.USER_LOCAL);
 
-		assert.deepStrictEqual({
-			sameTarget: input.matches(splitSettingsRequest(ConfigurationTarget.USER_LOCAL)),
-			targetWithSameDefaultSettings: input.matches(splitSettingsRequest(ConfigurationTarget.USER_REMOTE)),
-			targetWithOtherDefaultSettings: input.matches(splitSettingsRequest(ConfigurationTarget.WORKSPACE)),
-			withoutTarget: input.matches(splitSettingsRequest(undefined)),
-			withoutOverride: input.matches({ resource: settingsResource }),
-			otherEditor: input.matches(splitSettingsRequest(ConfigurationTarget.USER_LOCAL, { override: DEFAULT_EDITOR_ASSOCIATION.id })),
-			otherResource: input.matches({ ...splitSettingsRequest(ConfigurationTarget.USER_LOCAL), resource: URI.file('/other/settings.json') })
-		}, {
-			sameTarget: true,
-			targetWithSameDefaultSettings: true,
-			targetWithOtherDefaultSettings: false,
-			withoutTarget: false,
-			withoutOverride: false,
-			otherEditor: false,
-			otherResource: false
-		});
+		assert.deepStrictEqual(
+			{
+				sameTarget: input.matches(splitSettingsRequest(ConfigurationTarget.USER_LOCAL)),
+				targetWithSameDefaultSettings: input.matches(splitSettingsRequest(ConfigurationTarget.USER_REMOTE)),
+				targetWithOtherDefaultSettings: input.matches(splitSettingsRequest(ConfigurationTarget.WORKSPACE)),
+				withoutTarget: input.matches(splitSettingsRequest(undefined)),
+				withoutOverride: input.matches({ resource: settingsResource }),
+				otherEditor: input.matches(splitSettingsRequest(ConfigurationTarget.USER_LOCAL, { override: DEFAULT_EDITOR_ASSOCIATION.id })),
+				otherResource: input.matches({ ...splitSettingsRequest(ConfigurationTarget.USER_LOCAL), resource: URI.file('/other/settings.json') })
+			},
+			{
+				sameTarget: true,
+				targetWithSameDefaultSettings: true,
+				targetWithOtherDefaultSettings: false,
+				withoutTarget: false,
+				withoutOverride: false,
+				otherEditor: false,
+				otherResource: false
+			}
+		);
 	});
 
 	test('reveals the split settings editor that is opened in another group', async () => {

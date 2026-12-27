@@ -12,7 +12,17 @@ import { ContextKeyExpr } from '../../../../../platform/contextkey/common/contex
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { ICustomizationMigrationTelemetryService } from '../../common/promptSyntax/service/customizationMigrationTelemetryService.js';
-import { ILanguageModelToolsService, IPreparedToolInvocation, IToolData, IToolImpl, IToolInvocation, IToolInvocationPreparationContext, IToolResult, ToolDataSource, ToolInvocationPresentation } from '../../common/tools/languageModelToolsService.js';
+import {
+	ILanguageModelToolsService,
+	IPreparedToolInvocation,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	IToolInvocationPreparationContext,
+	IToolResult,
+	ToolDataSource,
+	ToolInvocationPresentation
+} from '../../common/tools/languageModelToolsService.js';
 import { IAgentHostActiveClientService } from '../agentSessions/agentHost/agentHostActiveClientService.js';
 
 export const CustomizationMigrationResultToolId = 'vscode_reportCustomizationMigration';
@@ -24,15 +34,15 @@ const inputSchema: IJSONSchema = {
 		version: {
 			type: 'number',
 			enum: [1],
-			description: 'The customization migration result schema version.',
+			description: 'The customization migration result schema version.'
 		},
 		migrationFlowId: {
 			type: 'string',
-			description: 'The migration flow identifier supplied by VS Code.',
+			description: 'The migration flow identifier supplied by VS Code.'
 		},
 		cancelled: {
 			type: 'boolean',
-			description: 'Whether the user cancelled the migration.',
+			description: 'Whether the user cancelled the migration.'
 		},
 		results: {
 			type: 'array',
@@ -44,54 +54,54 @@ const inputSchema: IJSONSchema = {
 				properties: {
 					category: {
 						type: 'string',
-						enum: ['userData', 'promptFiles', 'configuredLocations', 'mcpServers', 'hooks'],
+						enum: ['userData', 'promptFiles', 'configuredLocations', 'mcpServers', 'hooks']
 					},
 					scope: {
 						type: 'string',
-						enum: ['user', 'workspace'],
+						enum: ['user', 'workspace']
 					},
 					customizationType: {
 						type: 'string',
-						enum: ['agent', 'instructions', 'skill', 'mcpServer', 'hook'],
+						enum: ['agent', 'instructions', 'skill', 'mcpServer', 'hook']
 					},
 					outcome: {
 						type: 'string',
-						enum: ['migrated', 'skipped', 'failed'],
+						enum: ['migrated', 'skipped', 'failed']
 					},
 					count: {
 						type: 'integer',
-						minimum: 1,
-					},
+						minimum: 1
+					}
 				},
-				required: ['category', 'scope', 'customizationType', 'outcome', 'count'],
-			},
-		},
+				required: ['category', 'scope', 'customizationType', 'outcome', 'count']
+			}
+		}
 	},
-	required: ['version', 'migrationFlowId', 'cancelled', 'results'],
+	required: ['version', 'migrationFlowId', 'cancelled', 'results']
 };
 
 export const CustomizationMigrationResultToolData: IToolData = {
 	id: CustomizationMigrationResultToolId,
 	toolReferenceName: 'report_customization_migration',
-	displayName: localize('customizationMigrationResultTool.displayName', "Report Customization Migration"),
-	modelDescription: 'Report the final aggregate outcome of the active VS Code customization migration. Use this tool exactly once after all selected migration work and source-cleanup decisions are finished, immediately before the final user-facing summary. Report only aggregate counts from the supplied inventory; never include customization names, paths, contents, configuration, or other user data.',
+	displayName: localize('customizationMigrationResultTool.displayName', 'Report Customization Migration'),
+	modelDescription:
+		'Report the final aggregate outcome of the active VS Code customization migration. Use this tool exactly once after all selected migration work and source-cleanup decisions are finished, immediately before the final user-facing summary. Report only aggregate counts from the supplied inventory; never include customization names, paths, contents, configuration, or other user data.',
 	source: ToolDataSource.Internal,
 	when: ContextKeyExpr.false(),
 	canBeReferencedInPrompt: false,
-	inputSchema,
+	inputSchema
 };
 
 export class CustomizationMigrationResultTool implements IToolImpl {
-
 	constructor(
 		@ICustomizationMigrationTelemetryService private readonly telemetryService: ICustomizationMigrationTelemetryService,
-		@IAgentHostActiveClientService private readonly activeClientService: IAgentHostActiveClientService,
-	) { }
+		@IAgentHostActiveClientService private readonly activeClientService: IAgentHostActiveClientService
+	) {}
 
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation> {
 		return {
-			pastTenseMessage: new MarkdownString(localize('customizationMigrationResultTool.complete', "Reported customization migration outcome")),
-			presentation: ToolInvocationPresentation.Hidden,
+			pastTenseMessage: new MarkdownString(localize('customizationMigrationResultTool.complete', 'Reported customization migration outcome')),
+			presentation: ToolInvocationPresentation.Hidden
 		};
 	}
 
@@ -102,7 +112,7 @@ export class CustomizationMigrationResultTool implements IToolImpl {
 			this.activeClientService.clearSessionTools(sessionResource);
 		}
 		return {
-			content: [{ kind: 'text', value: localize('customizationMigrationResultTool.success', "Customization migration outcome reported.") }],
+			content: [{ kind: 'text', value: localize('customizationMigrationResultTool.success', 'Customization migration outcome reported.') }]
 		};
 	}
 }
@@ -110,14 +120,8 @@ export class CustomizationMigrationResultTool implements IToolImpl {
 export class CustomizationMigrationResultToolContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'chat.customizationMigrationResultTool';
 
-	constructor(
-		@ILanguageModelToolsService toolsService: ILanguageModelToolsService,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(@ILanguageModelToolsService toolsService: ILanguageModelToolsService, @IInstantiationService instantiationService: IInstantiationService) {
 		super();
-		this._register(toolsService.registerTool(
-			CustomizationMigrationResultToolData,
-			instantiationService.createInstance(CustomizationMigrationResultTool),
-		));
+		this._register(toolsService.registerTool(CustomizationMigrationResultToolData, instantiationService.createInstance(CustomizationMigrationResultTool)));
 	}
 }

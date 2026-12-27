@@ -74,8 +74,12 @@ export class TtsPlaybackService extends Disposable implements ITtsPlaybackServic
 	private readonly _onPlaybackStopped = this._register(new Emitter<void>());
 	readonly onPlaybackStopped: Event<void> = this._onPlaybackStopped.event;
 
-	get isPlaying(): boolean { return this._isPlaying; }
-	get analyserNode(): AnalyserNode | undefined { return this._analyserNode; }
+	get isPlaying(): boolean {
+		return this._isPlaying;
+	}
+	get analyserNode(): AnalyserNode | undefined {
+		return this._analyserNode;
+	}
 
 	getLastPlayedSamples(): Float32Array | null {
 		return this._lastPlayedSamples;
@@ -89,7 +93,9 @@ export class TtsPlaybackService extends Disposable implements ITtsPlaybackServic
 		// AudioContext may be suspended if no user gesture occurred on this window yet.
 		// Resume it to ensure playback works regardless of which window initiated the action.
 		if (this._playbackCtx.state === 'suspended') {
-			this._playbackCtx.resume().catch(() => { /* ignore - best effort */ });
+			this._playbackCtx.resume().catch(() => {
+				/* ignore - best effort */
+			});
 		}
 		return this._playbackCtx;
 	}
@@ -101,25 +107,35 @@ export class TtsPlaybackService extends Disposable implements ITtsPlaybackServic
 			turn.writeChain = turn.writeChain.then(() => this._schedulePlayStop());
 			return;
 		}
-		if (!audio) { return; }
+		if (!audio) {
+			return;
+		}
 
 		const turn = this._ensurePlayTurn(window);
 		const gen = this._playbackGen;
 		const binary = window.atob(audio);
 		const bytes = new Uint8Array(binary.length);
-		for (let i = 0; i < binary.length; i++) { bytes[i] = binary.charCodeAt(i); }
+		for (let i = 0; i < binary.length; i++) {
+			bytes[i] = binary.charCodeAt(i);
+		}
 		const arrayBuf = bytes.buffer;
 		turn.writeChain = turn.writeChain.then(async () => {
-			if (gen !== this._playbackGen) { return; }
+			if (gen !== this._playbackGen) {
+				return;
+			}
 			try {
 				const ctx = this.ensureContext(this._window!);
 				const decoded = await ctx.decodeAudioData(arrayBuf);
-				if (gen !== this._playbackGen) { return; }
+				if (gen !== this._playbackGen) {
+					return;
+				}
 				this._writeToPlayBuffer(decoded);
 				if (!this._playbackTurn?.started) {
 					this._startPlayback();
 				}
-			} catch (err) { this.logService.error('[voice] TTS decode error', err); }
+			} catch (err) {
+				this.logService.error('[voice] TTS decode error', err);
+			}
 		});
 		if (isFinal) {
 			turn.writeChain = turn.writeChain.then(() => this._schedulePlayStop());
@@ -131,7 +147,11 @@ export class TtsPlaybackService extends Disposable implements ITtsPlaybackServic
 		if (this._playbackTurn) {
 			this._captureSamples(this._playbackTurn);
 		}
-		try { this._playbackTurn?.sourceNode?.stop(); } catch { /* already stopped */ }
+		try {
+			this._playbackTurn?.sourceNode?.stop();
+		} catch {
+			/* already stopped */
+		}
 		this._playbackTurn = null;
 		this._analyserNode = undefined;
 		if (this._isPlaying) {
@@ -151,21 +171,25 @@ export class TtsPlaybackService extends Disposable implements ITtsPlaybackServic
 
 	private _ensurePlayTurn(window: Window & typeof globalThis): PlaybackTurn {
 		const ctx = this.ensureContext(window);
-		if (this._playbackTurn) { return this._playbackTurn; }
+		if (this._playbackTurn) {
+			return this._playbackTurn;
+		}
 		const turn: PlaybackTurn = {
 			buffer: ctx.createBuffer(1, MAX_PLAYBACK_SAMPLES, PLAYBACK_SAMPLE_RATE),
 			sourceNode: null,
 			writeOffset: 0,
 			startCtxTime: 0,
 			started: false,
-			writeChain: Promise.resolve(),
+			writeChain: Promise.resolve()
 		};
 		this._playbackTurn = turn;
 		return turn;
 	}
 
 	private _writeToPlayBuffer(decoded: AudioBuffer): void {
-		if (!this._playbackTurn) { return; }
+		if (!this._playbackTurn) {
+			return;
+		}
 		const src = decoded.getChannelData(0);
 		const dst = this._playbackTurn.buffer.getChannelData(0);
 		const toWrite = Math.min(src.length, MAX_PLAYBACK_SAMPLES - this._playbackTurn.writeOffset);
@@ -178,7 +202,9 @@ export class TtsPlaybackService extends Disposable implements ITtsPlaybackServic
 	private _startPlayback(): void {
 		const ctx = this._playbackCtx;
 		const turn = this._playbackTurn;
-		if (!ctx || !turn || turn.started) { return; }
+		if (!ctx || !turn || turn.started) {
+			return;
+		}
 		turn.started = true;
 		const node = ctx.createBufferSource();
 		node.buffer = turn.buffer;
@@ -202,15 +228,23 @@ export class TtsPlaybackService extends Disposable implements ITtsPlaybackServic
 	private _schedulePlayStop(): void {
 		const ctx = this._playbackCtx;
 		const turn = this._playbackTurn;
-		if (!ctx || !turn) { return; }
-		if (!turn.started) { this._startPlayback(); }
+		if (!ctx || !turn) {
+			return;
+		}
+		if (!turn.started) {
+			this._startPlayback();
+		}
 		const node = turn.sourceNode;
-		if (!node) { return; }
+		if (!node) {
+			return;
+		}
 		const stopAt = turn.startCtxTime + turn.writeOffset / PLAYBACK_SAMPLE_RATE;
 		const endedTurn = turn;
 		node.stop(Math.max(stopAt, ctx.currentTime));
 		node.onended = () => {
-			if (this._playbackTurn !== endedTurn) { return; }
+			if (this._playbackTurn !== endedTurn) {
+				return;
+			}
 			this._captureSamples(endedTurn);
 			this._playbackTurn = null;
 			this._analyserNode = undefined;

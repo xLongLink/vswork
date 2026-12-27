@@ -15,8 +15,20 @@ import { IContextMenuService } from '../../../platform/contextview/browser/conte
 import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { IThemeService } from '../../../platform/theme/common/themeService.js';
-import { PANEL_TITLE_BORDER, PANEL_ACTIVE_TITLE_FOREGROUND, PANEL_INACTIVE_TITLE_FOREGROUND, PANEL_ACTIVE_TITLE_BORDER, PANEL_DRAG_AND_DROP_BORDER } from '../../../workbench/common/theme.js';
-import { agentsBadgeBackground, agentsBadgeForeground, agentsBottomPanelBorder, agentsPanelBackground, agentsPanelForeground } from '../../../workbench/contrib/sessions/common/theme.js';
+import {
+	PANEL_TITLE_BORDER,
+	PANEL_ACTIVE_TITLE_FOREGROUND,
+	PANEL_INACTIVE_TITLE_FOREGROUND,
+	PANEL_ACTIVE_TITLE_BORDER,
+	PANEL_DRAG_AND_DROP_BORDER
+} from '../../../workbench/common/theme.js';
+import {
+	agentsBadgeBackground,
+	agentsBadgeForeground,
+	agentsBottomPanelBorder,
+	agentsPanelBackground,
+	agentsPanelForeground
+} from '../../../workbench/contrib/sessions/common/theme.js';
 import { AGENTS_FLOATING_PANEL_GAP } from '../../../workbench/contrib/sessions/common/layoutConstants.js';
 import { INotificationService } from '../../../platform/notification/common/notification.js';
 import { IContextKeyService } from '../../../platform/contextkey/common/contextkey.js';
@@ -51,7 +63,6 @@ function getPanelTabBarHeight(showLabels: boolean, compact: boolean): number | u
  * This is a simplified version of the PanelPart for agent session contexts.
  */
 export class PanelPart extends AbstractPaneCompositePart {
-
 	//#region IView
 
 	readonly minimumWidth: number = 300;
@@ -104,10 +115,11 @@ export class PanelPart extends AbstractPaneCompositePart {
 			{
 				hasTitle: true,
 				trailingSeparator: true,
-				titleHeight: () => getPanelTabBarHeight(
-					configurationService.getValue('workbench.panel.showLabels') !== false,
-					configurationService.getValue<'default' | 'compact'>('window.density.editorTabHeight') === 'compact'
-				)
+				titleHeight: () =>
+					getPanelTabBarHeight(
+						configurationService.getValue('workbench.panel.showLabels') !== false,
+						configurationService.getValue<'default' | 'compact'>('window.density.editorTabHeight') === 'compact'
+					)
 			},
 			PanelPart.activePanelSettingsKey,
 			ActivePanelContext.bindTo(contextKeyService),
@@ -131,26 +143,35 @@ export class PanelPart extends AbstractPaneCompositePart {
 			contextKeyService,
 			extensionService,
 			menuService,
-			configurationService,
+			configurationService
 		);
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			const panelLabelsChanged = e.affectsConfiguration('workbench.panel.showLabels');
-			const editorTabHeightChanged = e.affectsConfiguration('window.density.editorTabHeight');
-			if (panelLabelsChanged || editorTabHeightChanged) {
-				this.updatePanelTabBarStyles();
-				if (panelLabelsChanged) {
-					this.updateCompositeBar(true);
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				const panelLabelsChanged = e.affectsConfiguration('workbench.panel.showLabels');
+				const editorTabHeightChanged = e.affectsConfiguration('window.density.editorTabHeight');
+				if (panelLabelsChanged || editorTabHeightChanged) {
+					this.updatePanelTabBarStyles();
+					if (panelLabelsChanged) {
+						this.updateCompositeBar(true);
+					}
+					this.relayoutForInsets();
 				}
-				this.relayoutForInsets();
-			}
-		}));
+			})
+		);
 		this._register(this.layoutService.onDidChangePanelAlignment(() => this.relayoutForInsets()));
-		this._register(this.layoutService.onDidChangePartVisibility(e => {
-			if (e.partId === Parts.SIDEBAR_PART || e.partId === Parts.EDITOR_PART || e.partId === Parts.AUXILIARYBAR_PART || e.partId === Parts.SESSIONS_PART) {
-				this.relayoutForInsets();
-			}
-		}));
+		this._register(
+			this.layoutService.onDidChangePartVisibility(e => {
+				if (
+					e.partId === Parts.SIDEBAR_PART ||
+					e.partId === Parts.EDITOR_PART ||
+					e.partId === Parts.AUXILIARYBAR_PART ||
+					e.partId === Parts.SESSIONS_PART
+				) {
+					this.relayoutForInsets();
+				}
+			})
+		);
 	}
 
 	override updateStyles(): void {
@@ -176,7 +197,10 @@ export class PanelPart extends AbstractPaneCompositePart {
 		const showLabels = this.configurationService.getValue('workbench.panel.showLabels') !== false;
 		container?.classList.toggle('panel-labels', showLabels);
 
-		const tabBarHeight = getPanelTabBarHeight(showLabels, this.configurationService.getValue<'default' | 'compact'>('window.density.editorTabHeight') === 'compact');
+		const tabBarHeight = getPanelTabBarHeight(
+			showLabels,
+			this.configurationService.getValue<'default' | 'compact'>('window.density.editorTabHeight') === 'compact'
+		);
 		if (tabBarHeight === undefined) {
 			this.titleArea?.style.removeProperty('height');
 		} else {
@@ -194,7 +218,10 @@ export class PanelPart extends AbstractPaneCompositePart {
 			orientation: ActionsOrientation.HORIZONTAL,
 			recomputeSizes: true,
 			activityHoverOptions: {
-				position: () => this.layoutService.getPanelPosition() === Position.BOTTOM && !this.layoutService.isPanelMaximized() ? HoverPosition.ABOVE : HoverPosition.BELOW,
+				position: () =>
+					this.layoutService.getPanelPosition() === Position.BOTTOM && !this.layoutService.isPanelMaximized()
+						? HoverPosition.ABOVE
+						: HoverPosition.BELOW
 			},
 			transformContextMenuActionsForComposite: actions => this.transformContextMenuActionsForComposite(actions),
 			fillExtraContextMenuActions: actions => this.fillExtraContextMenuActions(actions),
@@ -224,12 +251,12 @@ export class PanelPart extends AbstractPaneCompositePart {
 			this.menuService.getMenuActions(MenuId.PanelAlignmentMenu, this.contextKeyService, { shouldForwardArgs: true })
 		).secondary.filter(action => action.id === 'workbench.action.alignPanelCenter' || action.id === 'workbench.action.alignPanelJustify');
 
-		return actions.map(action => action.id === 'moveToMenu'
-			? new SubmenuAction('workbench.action.panel.align', localize('alignPanel', "Align Panel"), alignmentActions)
-			: action);
+		return actions.map(action =>
+			action.id === 'moveToMenu' ? new SubmenuAction('workbench.action.panel.align', localize('alignPanel', 'Align Panel'), alignmentActions) : action
+		);
 	}
 
-	private fillExtraContextMenuActions(_actions: IAction[]): void { }
+	private fillExtraContextMenuActions(_actions: IAction[]): void {}
 
 	override layout(width: number, height: number, top: number, left: number): void {
 		if (!this.layoutService.isVisible(Parts.PANEL_PART)) {
@@ -240,22 +267,12 @@ export class PanelPart extends AbstractPaneCompositePart {
 		const compact = this.layoutService.isModernUICompact();
 		const spacing = this.layoutService.getPanelSpacing();
 		const borderTotal = compact ? 0 : 2;
-		const sessionFrameInset = this.layoutService.isVisible(Parts.SESSIONS_PART)
-			? getSessionsPartFrameInset(this.layoutService.mainContainer, spacing)
-			: 0;
+		const sessionFrameInset = this.layoutService.isVisible(Parts.SESSIONS_PART) ? getSessionsPartFrameInset(this.layoutService.mainContainer, spacing) : 0;
 		const marginTop = compact ? 0 : Math.max(0, spacing - sessionFrameInset);
-		const marginLeft = !compact && !isPhoneLayout(this.layoutService) && !this.layoutService.isVisible(Parts.SIDEBAR_PART)
-			? AGENTS_FLOATING_PANEL_GAP
-			: 0;
+		const marginLeft = !compact && !isPhoneLayout(this.layoutService) && !this.layoutService.isVisible(Parts.SIDEBAR_PART) ? AGENTS_FLOATING_PANEL_GAP : 0;
 		const editorPaneVisible = this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow) || this.layoutService.isVisible(Parts.AUXILIARYBAR_PART);
-		const marginRight = !compact && this.layoutService.getPanelAlignment() === 'center' && editorPaneVisible
-			? spacing
-			: 0;
-		super.layout(
-			width - marginLeft - marginRight - borderTotal,
-			height - marginTop - borderTotal,
-			top, left
-		);
+		const marginRight = !compact && this.layoutService.getPanelAlignment() === 'center' && editorPaneVisible ? spacing : 0;
+		super.layout(width - marginLeft - marginRight - borderTotal, height - marginTop - borderTotal, top, left);
 
 		// Restore the full grid-allocated dimensions so that Part.relayout() works correctly.
 		Part.prototype.layout.call(this, width, height, top, left);

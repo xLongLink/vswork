@@ -38,7 +38,7 @@ suite('UrlFinder', () => {
 		return {
 			instances,
 			onDidCreateInstance: onDidCreateInstance.event,
-			onDidDisposeInstance: onDidDisposeInstance.event,
+			onDidDisposeInstance: onDidDisposeInstance.event
 		} as unknown as ITerminalService;
 	}
 
@@ -47,7 +47,7 @@ suite('UrlFinder', () => {
 		const onDidEndSession = localStore.add(new Emitter<never>());
 		return {
 			onDidNewSession: onDidNewSession.event,
-			onDidEndSession: onDidEndSession.event,
+			onDidEndSession: onDidEndSession.event
 		} as unknown as IDebugService;
 	}
 

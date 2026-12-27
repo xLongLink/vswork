@@ -16,7 +16,7 @@ export function focusFirstCustomizationTreeItem<T>(
 	list: { getFocus(): readonly (T | null)[]; setFocus(elements: T[]): void },
 	entries: readonly T[],
 	isItem: (entry: T) => boolean,
-	isVisible: (entry: T) => boolean = () => true,
+	isVisible: (entry: T) => boolean = () => true
 ): void {
 	if (!list.getFocus().some(entry => entry !== null && isVisible(entry))) {
 		const firstItem = entries.find(entry => isItem(entry) && isVisible(entry)) ?? entries[0];
@@ -38,14 +38,15 @@ export function setVirtualizedRowActionsTabbable(container: HTMLElement, tabbabl
 	const visit = (element: Element): void => {
 		if (DOM.isHTMLElement(element)) {
 			const role = element.getAttribute('role');
-			const isAction = DOM.isHTMLButtonElement(element)
-				|| DOM.isHTMLAnchorElement(element) && element.hasAttribute('href')
-				|| role === 'button'
-				|| role === 'switch'
-				|| role === 'checkbox'
-				|| role === 'menuitem';
+			const isAction =
+				DOM.isHTMLButtonElement(element) ||
+				(DOM.isHTMLAnchorElement(element) && element.hasAttribute('href')) ||
+				role === 'button' ||
+				role === 'switch' ||
+				role === 'checkbox' ||
+				role === 'menuitem';
 			if (isAction) {
-				const disabled = DOM.isHTMLButtonElement(element) && element.disabled || element.getAttribute('aria-disabled') === 'true';
+				const disabled = (DOM.isHTMLButtonElement(element) && element.disabled) || element.getAttribute('aria-disabled') === 'true';
 				const tabIndex = tabbable && !disabled ? 0 : -1;
 				if (element.tabIndex !== tabIndex) {
 					element.tabIndex = tabIndex;

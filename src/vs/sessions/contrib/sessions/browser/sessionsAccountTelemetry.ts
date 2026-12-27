@@ -9,7 +9,13 @@ import { IDefaultAccountService } from '../../../../platform/defaultAccount/comm
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { IWorkbenchContribution } from '../../../../workbench/common/contributions.js';
-import { ChatEntitlement, getQuotaUsage, IChatEntitlementService, IQuotaSnapshot, QuotaUsageKind } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
+import {
+	ChatEntitlement,
+	getQuotaUsage,
+	IChatEntitlementService,
+	IQuotaSnapshot,
+	QuotaUsageKind
+} from '../../../../workbench/services/chat/common/chatEntitlementService.js';
 
 const STARTUP_ACCOUNT_TIMEOUT_MS = 30_000;
 
@@ -22,9 +28,22 @@ interface ISessionsAccountTelemetryData {
 type SessionsAccountStateClassification = {
 	owner: 'benibenj';
 	comment: 'Reports account and quota context once per Agents window after startup data resolves, waiting at most 30 seconds before reporting available fields.';
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU at startup, including anonymous access, or signedOut or unknown when no SKU is available.' };
-	copilotAccountState: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot account state at startup: signedIn, signedOut, or unknown while resolving entitlement.' };
-	copilotQuotaPercentRemaining: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Remaining percentage (0-100) of the monthly premium chat quota, falling back to the monthly chat quota if absent. Omitted for unresolved, unlimited, invalid, or expired quotas.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU at startup, including anonymous access, or signedOut or unknown when no SKU is available.';
+	};
+	copilotAccountState: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot account state at startup: signedIn, signedOut, or unknown while resolving entitlement.';
+	};
+	copilotQuotaPercentRemaining: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Remaining percentage (0-100) of the monthly premium chat quota, falling back to the monthly chat quota if absent. Omitted for unresolved, unlimited, invalid, or expired quotas.';
+	};
 };
 
 type SessionsAccountStateChangedEvent = ISessionsAccountTelemetryData & {
@@ -36,11 +55,32 @@ type SessionsAccountStateChangedEvent = ISessionsAccountTelemetryData & {
 type SessionsAccountStateChangedClassification = {
 	owner: 'benibenj';
 	comment: 'Reports Agents window sign-in, sign-out, and Copilot SKU changes, and quotas first becoming available after startup or an account change. Routine quota consumption does not emit an event.';
-	copilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Current Copilot entitlement SKU, including anonymous access, or signedOut or unknown when no SKU is available.' };
-	copilotAccountState: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot account state: signedIn, signedOut, or unknown while resolving entitlement.' };
-	copilotQuotaPercentRemaining: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Remaining percentage (0-100) of the monthly premium chat quota, falling back to the monthly chat quota if absent. Omitted for unresolved, unlimited, invalid, or expired quotas.' };
-	changeReason: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether an account state or Copilot SKU changed, or a previously unavailable quota resolved.' };
-	previousCopilotSku: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot entitlement SKU before the change, or signedOut or unknown.' };
+	copilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Current Copilot entitlement SKU, including anonymous access, or signedOut or unknown when no SKU is available.';
+	};
+	copilotAccountState: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot account state: signedIn, signedOut, or unknown while resolving entitlement.';
+	};
+	copilotQuotaPercentRemaining: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Remaining percentage (0-100) of the monthly premium chat quota, falling back to the monthly chat quota if absent. Omitted for unresolved, unlimited, invalid, or expired quotas.';
+	};
+	changeReason: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether an account state or Copilot SKU changed, or a previously unavailable quota resolved.';
+	};
+	previousCopilotSku: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Copilot entitlement SKU before the change, or signedOut or unknown.';
+	};
 	previousCopilotAccountState: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Copilot account state before the change.' };
 };
 
@@ -56,7 +96,7 @@ export class SessionsAccountTelemetryContribution extends Disposable implements 
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
 		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
 		@ILogService private readonly logService: ILogService,
-		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService,
+		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService
 	) {
 		super();
 
@@ -67,7 +107,9 @@ export class SessionsAccountTelemetryContribution extends Disposable implements 
 		this._register(chatEntitlementService.onDidChangeQuotaRemaining(() => update.schedule()));
 		this._register(defaultAccountService.onDidChangeDefaultAccount(() => update.schedule()));
 		this.startupDeadline.schedule();
-		void this.waitForInitialAccount(update).catch(error => this.logService.error('[SessionsAccountTelemetry] Failed to resolve the initial account.', error));
+		void this.waitForInitialAccount(update).catch(error =>
+			this.logService.error('[SessionsAccountTelemetry] Failed to resolve the initial account.', error)
+		);
 	}
 
 	private async waitForInitialAccount(update: RunOnceScheduler): Promise<void> {
@@ -80,8 +122,7 @@ export class SessionsAccountTelemetryContribution extends Disposable implements 
 
 	private get copilotEntitlement(): ChatEntitlement {
 		const entitlement = this.chatEntitlementService.entitlement;
-		if (!this.initialDefaultAccountResolved
-			|| (entitlement === ChatEntitlement.Unknown && this.defaultAccountService.currentDefaultAccount !== null)) {
+		if (!this.initialDefaultAccountResolved || (entitlement === ChatEntitlement.Unknown && this.defaultAccountService.currentDefaultAccount !== null)) {
 			return ChatEntitlement.Unresolved;
 		}
 		return entitlement;
@@ -93,8 +134,12 @@ export class SessionsAccountTelemetryContribution extends Disposable implements 
 			return false;
 		}
 		const { sku, quotas } = this.chatEntitlementService;
-		if (entitlement !== ChatEntitlement.Unknown && entitlement !== ChatEntitlement.Available && entitlement !== ChatEntitlement.Unavailable
-			&& (sku === undefined || (quotas.premiumChat === undefined && quotas.chat === undefined))) {
+		if (
+			entitlement !== ChatEntitlement.Unknown &&
+			entitlement !== ChatEntitlement.Available &&
+			entitlement !== ChatEntitlement.Unavailable &&
+			(sku === undefined || (quotas.premiumChat === undefined && quotas.chat === undefined))
+		) {
 			return false;
 		}
 		return true;
@@ -102,15 +147,19 @@ export class SessionsAccountTelemetryContribution extends Disposable implements 
 
 	private get snapshot(): ISessionsAccountTelemetryData {
 		const entitlement = this.copilotEntitlement;
-		const copilotAccountState = entitlement === ChatEntitlement.Unknown ? 'signedOut'
-			: entitlement === ChatEntitlement.Unresolved ? 'unknown' : 'signedIn';
+		const copilotAccountState = entitlement === ChatEntitlement.Unknown ? 'signedOut' : entitlement === ChatEntitlement.Unresolved ? 'unknown' : 'signedIn';
 		const now = Date.now();
 		return {
 			copilotSku: entitlement === ChatEntitlement.Unresolved ? 'unknown' : getSessionsTelemetryCopilotSku(this.chatEntitlementService),
 			copilotAccountState,
-			copilotQuotaPercentRemaining: copilotAccountState === 'signedIn'
-				? getCopilotQuotaPercentRemaining(this.chatEntitlementService.quotas.premiumChat ?? this.chatEntitlementService.quotas.chat, now, this.logService)
-				: undefined,
+			copilotQuotaPercentRemaining:
+				copilotAccountState === 'signedIn'
+					? getCopilotQuotaPercentRemaining(
+							this.chatEntitlementService.quotas.premiumChat ?? this.chatEntitlementService.quotas.chat,
+							now,
+							this.logService
+						)
+					: undefined
 		};
 	}
 
@@ -127,8 +176,7 @@ export class SessionsAccountTelemetryContribution extends Disposable implements 
 			return;
 		}
 
-		const accountChanged = previous.copilotSku !== current.copilotSku
-			|| previous.copilotAccountState !== current.copilotAccountState;
+		const accountChanged = previous.copilotSku !== current.copilotSku || previous.copilotAccountState !== current.copilotAccountState;
 		const quotaResolved = previous.copilotQuotaPercentRemaining === undefined && current.copilotQuotaPercentRemaining !== undefined;
 		if (!accountChanged && !quotaResolved) {
 			return;
@@ -138,7 +186,7 @@ export class SessionsAccountTelemetryContribution extends Disposable implements 
 			...current,
 			changeReason: accountChanged ? 'accountChanged' : 'quotaResolved',
 			previousCopilotSku: previous.copilotSku,
-			previousCopilotAccountState: previous.copilotAccountState,
+			previousCopilotAccountState: previous.copilotAccountState
 		});
 	}
 }

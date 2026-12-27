@@ -12,7 +12,6 @@ import { INotebookVariableElement, NotebookVariableDataSource } from '../../brow
 import { NotebookTextModel } from '../../common/model/notebookTextModel.js';
 import { INotebookKernel, INotebookKernelService, VariablesResult } from '../../common/notebookKernelService.js';
 
-
 suite('NotebookVariableDataSource', () => {
 	let dataSource: NotebookVariableDataSource;
 	const notebookModel = { uri: 'one.ipynb', languages: ['python'] } as unknown as NotebookTextModel;
@@ -21,7 +20,7 @@ suite('NotebookVariableDataSource', () => {
 	type VariablesResultWithAction = VariablesResult & { action?: () => void };
 	let results: VariablesResultWithAction[];
 
-	const kernel = new class extends mock<INotebookKernel>() {
+	const kernel = new (class extends mock<INotebookKernel>() {
 		override hasVariableProvider = true;
 		override provideVariables(
 			notebookUri: URI,
@@ -31,7 +30,7 @@ suite('NotebookVariableDataSource', () => {
 			token: CancellationToken
 		): AsyncIterableProducer<VariablesResult> {
 			provideVariablesCalled = true;
-			return new AsyncIterableProducer<VariablesResult>((emitter) => {
+			return new AsyncIterableProducer<VariablesResult>(emitter => {
 				for (let i = 0; i < results.length; i++) {
 					if (token.isCancellationRequested) {
 						break;
@@ -43,22 +42,20 @@ suite('NotebookVariableDataSource', () => {
 				}
 			});
 		}
-	};
+	})();
 
-	const kernelService = new class extends mock<INotebookKernelService>() {
+	const kernelService = new (class extends mock<INotebookKernelService>() {
 		override getMatchingKernel(notebook: NotebookTextModel) {
 			return { selected: kernel, all: [], suggestions: [], hidden: [] };
 		}
-	};
+	})();
 
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	setup(() => {
 		provideVariablesCalled = false;
 		dataSource = new NotebookVariableDataSource(kernelService);
-		results = [
-			{ id: 1, name: 'a', value: '1', hasNamedChildren: false, indexedChildrenCount: 0 },
-		];
+		results = [{ id: 1, name: 'a', value: '1', hasNamedChildren: false, indexedChildrenCount: 0 }];
 	});
 
 	test('Root element should return children', async () => {
@@ -68,13 +65,22 @@ suite('NotebookVariableDataSource', () => {
 	});
 
 	test('Get children of list element', async () => {
-		const parent = { kind: 'variable', notebook: notebookModel, id: '1', extHostId: 1, name: 'list', value: '[...]', hasNamedChildren: false, indexedChildrenCount: 5 } as INotebookVariableElement;
+		const parent = {
+			kind: 'variable',
+			notebook: notebookModel,
+			id: '1',
+			extHostId: 1,
+			name: 'list',
+			value: '[...]',
+			hasNamedChildren: false,
+			indexedChildrenCount: 5
+		} as INotebookVariableElement;
 		results = [
 			{ id: 2, name: 'first', value: '1', hasNamedChildren: false, indexedChildrenCount: 0 },
 			{ id: 3, name: 'second', value: '2', hasNamedChildren: false, indexedChildrenCount: 0 },
 			{ id: 4, name: 'third', value: '3', hasNamedChildren: false, indexedChildrenCount: 0 },
 			{ id: 5, name: 'fourth', value: '4', hasNamedChildren: false, indexedChildrenCount: 0 },
-			{ id: 6, name: 'fifth', value: '5', hasNamedChildren: false, indexedChildrenCount: 0 },
+			{ id: 6, name: 'fifth', value: '5', hasNamedChildren: false, indexedChildrenCount: 0 }
 		];
 
 		const variables = await dataSource.getChildren(parent);
@@ -83,7 +89,16 @@ suite('NotebookVariableDataSource', () => {
 	});
 
 	test('Get children for large list', async () => {
-		const parent = { kind: 'variable', notebook: notebookModel, id: '1', extHostId: 1, name: 'list', value: '[...]', hasNamedChildren: false, indexedChildrenCount: 2000 } as INotebookVariableElement;
+		const parent = {
+			kind: 'variable',
+			notebook: notebookModel,
+			id: '1',
+			extHostId: 1,
+			name: 'list',
+			value: '[...]',
+			hasNamedChildren: false,
+			indexedChildrenCount: 2000
+		} as INotebookVariableElement;
 		results = [];
 
 		const variables = await dataSource.getChildren(parent);
@@ -94,7 +109,16 @@ suite('NotebookVariableDataSource', () => {
 	});
 
 	test('Get children for very large list', async () => {
-		const parent = { kind: 'variable', notebook: notebookModel, id: '1', extHostId: 1, name: 'list', value: '[...]', hasNamedChildren: false, indexedChildrenCount: 1_000_000 } as INotebookVariableElement;
+		const parent = {
+			kind: 'variable',
+			notebook: notebookModel,
+			id: '1',
+			extHostId: 1,
+			name: 'list',
+			value: '[...]',
+			hasNamedChildren: false,
+			indexedChildrenCount: 1_000_000
+		} as INotebookVariableElement;
 		results = [];
 
 		const groups = await dataSource.getChildren(parent);
@@ -106,7 +130,16 @@ suite('NotebookVariableDataSource', () => {
 	});
 
 	test('Cancel while enumerating through children', async () => {
-		const parent = { kind: 'variable', notebook: notebookModel, id: '1', extHostId: 1, name: 'list', value: '[...]', hasNamedChildren: false, indexedChildrenCount: 10 } as INotebookVariableElement;
+		const parent = {
+			kind: 'variable',
+			notebook: notebookModel,
+			id: '1',
+			extHostId: 1,
+			name: 'list',
+			value: '[...]',
+			hasNamedChildren: false,
+			indexedChildrenCount: 10
+		} as INotebookVariableElement;
 		results = [
 			{ id: 2, name: 'first', value: '1', hasNamedChildren: false, indexedChildrenCount: 0 },
 			{ id: 3, name: 'second', value: '2', hasNamedChildren: false, indexedChildrenCount: 0 },
@@ -117,7 +150,7 @@ suite('NotebookVariableDataSource', () => {
 			{ id: 8, name: 'seventh', value: '7', hasNamedChildren: false, indexedChildrenCount: 0 },
 			{ id: 9, name: 'eighth', value: '8', hasNamedChildren: false, indexedChildrenCount: 0 },
 			{ id: 10, name: 'ninth', value: '9', hasNamedChildren: false, indexedChildrenCount: 0 },
-			{ id: 11, name: 'tenth', value: '10', hasNamedChildren: false, indexedChildrenCount: 0 },
+			{ id: 11, name: 'tenth', value: '10', hasNamedChildren: false, indexedChildrenCount: 0 }
 		];
 
 		const variables = await dataSource.getChildren(parent);

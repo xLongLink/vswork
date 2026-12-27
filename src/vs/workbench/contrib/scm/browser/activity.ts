@@ -25,11 +25,10 @@ import { Command } from '../../../../editor/common/languages.js';
 
 const ActiveRepositoryContextKeys = {
 	ActiveRepositoryName: new RawContextKey<string>('scmActiveRepositoryName', ''),
-	ActiveRepositoryBranchName: new RawContextKey<string>('scmActiveRepositoryBranchName', ''),
+	ActiveRepositoryBranchName: new RawContextKey<string>('scmActiveRepositoryBranchName', '')
 };
 
 export class SCMActiveRepositoryController extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.scmActiveRepositoryController';
 
 	private readonly _repositories: IObservable<readonly ISCMRepository[]>;
@@ -56,15 +55,13 @@ export class SCMActiveRepositoryController extends Disposable implements IWorkbe
 
 		this.titleService.registerVariables([
 			{ name: 'activeRepositoryName', contextKey: ActiveRepositoryContextKeys.ActiveRepositoryName.key },
-			{ name: 'activeRepositoryBranchName', contextKey: ActiveRepositoryContextKeys.ActiveRepositoryBranchName.key, }
+			{ name: 'activeRepositoryBranchName', contextKey: ActiveRepositoryContextKeys.ActiveRepositoryBranchName.key }
 		]);
 
 		this._countBadgeConfig = observableConfigValue<'all' | 'focused' | 'off'>('scm.countBadge', 'all', this.configurationService);
 
 		// All repositories, whether selected in the Repositories view or not, except the hidden ones
-		this._repositories = observableFromEvent(this,
-			this.scmViewService.onDidChangeRepositories,
-			() => this.scmViewService.repositories);
+		this._repositories = observableFromEvent(this, this.scmViewService.onDidChangeRepositories, () => this.scmViewService.repositories);
 
 		this._activeRepositoryHistoryItemRefName = derived(reader => {
 			const activeRepository = this.scmViewService.activeRepository.read(reader);
@@ -82,7 +79,9 @@ export class SCMActiveRepositoryController extends Disposable implements IWorkbe
 				}
 				case 'focused': {
 					const activeRepository = this.scmViewService.activeRepository.read(reader);
-					return activeRepository ? [{ provider: activeRepository.repository.provider, resourceCount: this._getRepositoryResourceCount(activeRepository.repository) }] : [];
+					return activeRepository
+						? [{ provider: activeRepository.repository.provider, resourceCount: this._getRepositoryResourceCount(activeRepository.repository) }]
+						: [];
 				}
 				case 'off':
 					return [];
@@ -104,30 +103,38 @@ export class SCMActiveRepositoryController extends Disposable implements IWorkbe
 			return total;
 		});
 
-		this._register(autorun(reader => {
-			const countBadge = this._countBadge.read(reader);
-			this._updateActivityCountBadge(countBadge, reader.store);
-		}));
+		this._register(
+			autorun(reader => {
+				const countBadge = this._countBadge.read(reader);
+				this._updateActivityCountBadge(countBadge, reader.store);
+			})
+		);
 
-		this._register(autorun(reader => {
-			const activeRepository = this.scmViewService.activeRepository.read(reader);
-			const commands = activeRepository?.repository.provider.statusBarCommands.read(reader);
+		this._register(
+			autorun(reader => {
+				const activeRepository = this.scmViewService.activeRepository.read(reader);
+				const commands = activeRepository?.repository.provider.statusBarCommands.read(reader);
 
-			this._updateStatusBar(activeRepository, commands ?? [], reader.store);
-		}));
+				this._updateStatusBar(activeRepository, commands ?? [], reader.store);
+			})
+		);
 
-		this._register(autorun(reader => {
-			const activeRepository = this.scmViewService.activeRepository.read(reader);
-			const historyItemRefName = this._activeRepositoryHistoryItemRefName.read(reader);
-			const provider = activeRepository?.repository.provider;
-			const repositoryName = provider?.activeRepositoryName.read(reader) ?? provider?.name;
+		this._register(
+			autorun(reader => {
+				const activeRepository = this.scmViewService.activeRepository.read(reader);
+				const historyItemRefName = this._activeRepositoryHistoryItemRefName.read(reader);
+				const provider = activeRepository?.repository.provider;
+				const repositoryName = provider?.activeRepositoryName.read(reader) ?? provider?.name;
 
-			this._updateActiveRepositoryContextKeys(repositoryName, historyItemRefName);
-		}));
+				this._updateActiveRepositoryContextKeys(repositoryName, historyItemRefName);
+			})
+		);
 	}
 
 	private _getRepositoryResourceCount(repository: ISCMRepository): IObservable<number> {
-		return observableFromEvent(this, repository.provider.onDidChangeResources, () => /** @description repositoryResourceCount */ getRepositoryResourceCount(repository.provider));
+		return observableFromEvent(this, repository.provider.onDidChangeResources, () =>
+			/** @description repositoryResourceCount */ getRepositoryResourceCount(repository.provider)
+		);
 	}
 
 	private _updateActivityCountBadge(count: number, store: DisposableStore): void {
@@ -139,7 +146,11 @@ export class SCMActiveRepositoryController extends Disposable implements IWorkbe
 		store.add(this.activityService.showViewActivity(VIEW_PANE_ID, { badge }));
 	}
 
-	private _updateStatusBar(activeRepository: { repository: ISCMRepository; pinned: boolean } | undefined, commands: readonly Command[], store: DisposableStore): void {
+	private _updateStatusBar(
+		activeRepository: { repository: ISCMRepository; pinned: boolean } | undefined,
+		commands: readonly Command[],
+		store: DisposableStore
+	): void {
 		if (!activeRepository) {
 			return;
 		}
@@ -154,16 +165,21 @@ export class SCMActiveRepositoryController extends Disposable implements IWorkbe
 			const genericCommandName = getStatusBarCommandGenericName(command);
 
 			const statusbarEntry: IStatusbarEntry = {
-				name: localize('status.scm', "Source Control") + (genericCommandName ? ` ${genericCommandName}` : ''),
+				name: localize('status.scm', 'Source Control') + (genericCommandName ? ` ${genericCommandName}` : ''),
 				text: command.title,
 				ariaLabel: tooltip,
 				tooltip,
 				command: command.id ? command : undefined
 			};
 
-			store.add(index === 0 ?
-				this.statusbarService.addEntry(statusbarEntry, `status.scm.${index}`, MainThreadStatusBarAlignment.LEFT, 10000) :
-				this.statusbarService.addEntry(statusbarEntry, `status.scm.${index}`, MainThreadStatusBarAlignment.LEFT, { location: { id: `status.scm.${index - 1}`, priority: 10000 }, alignment: MainThreadStatusBarAlignment.RIGHT, compact: true })
+			store.add(
+				index === 0
+					? this.statusbarService.addEntry(statusbarEntry, `status.scm.${index}`, MainThreadStatusBarAlignment.LEFT, 10000)
+					: this.statusbarService.addEntry(statusbarEntry, `status.scm.${index}`, MainThreadStatusBarAlignment.LEFT, {
+							location: { id: `status.scm.${index - 1}`, priority: 10000 },
+							alignment: MainThreadStatusBarAlignment.RIGHT,
+							compact: true
+						})
 			);
 		}
 
@@ -171,14 +187,20 @@ export class SCMActiveRepositoryController extends Disposable implements IWorkbe
 		if (this.scmViewService.repositories.length > 1) {
 			const icon = getSCMRepositoryIcon(activeRepository, activeRepository.repository);
 			const repositoryStatusbarEntry: IStatusbarEntry = {
-				name: localize('status.scm.provider', "Source Control Provider"),
+				name: localize('status.scm.provider', 'Source Control Provider'),
 				text: `$(${icon.id}) ${activeRepository.repository.provider.name}`,
 				ariaLabel: label,
 				tooltip: label,
 				command: 'scm.setActiveProvider'
 			};
 
-			store.add(this.statusbarService.addEntry(repositoryStatusbarEntry, 'status.scm.provider', MainThreadStatusBarAlignment.LEFT, { location: { id: `status.scm.0`, priority: 10000 }, alignment: MainThreadStatusBarAlignment.LEFT, compact: true }));
+			store.add(
+				this.statusbarService.addEntry(repositoryStatusbarEntry, 'status.scm.provider', MainThreadStatusBarAlignment.LEFT, {
+					location: { id: `status.scm.0`, priority: 10000 },
+					alignment: MainThreadStatusBarAlignment.LEFT,
+					compact: true
+				})
+			);
 		}
 	}
 
@@ -189,7 +211,6 @@ export class SCMActiveRepositoryController extends Disposable implements IWorkbe
 }
 
 export class SCMActiveResourceContextKeyController extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.scmActiveResourceContextKeyController';
 
 	private readonly _repositories: IObservable<Iterable<ISCMRepository>>;
@@ -203,31 +224,45 @@ export class SCMActiveResourceContextKeyController extends Disposable implements
 	) {
 		super();
 
-		const activeResourceHasChangesContextKey = new RawContextKey<boolean>('scmActiveResourceHasChanges', false, localize('scmActiveResourceHasChanges', "Whether the active resource has changes"));
-		const activeResourceRepositoryContextKey = new RawContextKey<string | undefined>('scmActiveResourceRepository', undefined, localize('scmActiveResourceRepository', "The active resource's repository"));
+		const activeResourceHasChangesContextKey = new RawContextKey<boolean>(
+			'scmActiveResourceHasChanges',
+			false,
+			localize('scmActiveResourceHasChanges', 'Whether the active resource has changes')
+		);
+		const activeResourceRepositoryContextKey = new RawContextKey<string | undefined>(
+			'scmActiveResourceRepository',
+			undefined,
+			localize('scmActiveResourceRepository', "The active resource's repository")
+		);
 
-		this._repositories = observableFromEvent(this,
+		this._repositories = observableFromEvent(
+			this,
 			Event.any(this.scmService.onDidAddRepository, this.scmService.onDidRemoveRepository),
-			() => this.scmService.repositories);
+			() => this.scmService.repositories
+		);
 
-		this._register(autorun((reader) => {
-			for (const repository of this._repositories.read(reader)) {
-				reader.store.add(Event.runAndSubscribe(repository.provider.onDidChangeResources, () => {
-					this._onDidRepositoryChange.fire();
-				}));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				for (const repository of this._repositories.read(reader)) {
+					reader.store.add(
+						Event.runAndSubscribe(repository.provider.onDidChangeResources, () => {
+							this._onDidRepositoryChange.fire();
+						})
+					);
+				}
+			})
+		);
 
 		// Create context key providers which will update the context keys based on each groups active editor
 		const hasChangesContextKeyProvider: IEditorGroupContextKeyProvider<boolean> = {
 			contextKey: activeResourceHasChangesContextKey,
-			getGroupContextKeyValue: (group) => this._getEditorHasChanges(group.activeEditor),
+			getGroupContextKeyValue: group => this._getEditorHasChanges(group.activeEditor),
 			onDidChange: this._onDidRepositoryChange.event
 		};
 
 		const repositoryContextKeyProvider: IEditorGroupContextKeyProvider<string | undefined> = {
 			contextKey: activeResourceRepositoryContextKey,
-			getGroupContextKeyValue: (group) => this._getEditorRepositoryId(group.activeEditor),
+			getGroupContextKeyValue: group => this._getEditorRepositoryId(group.activeEditor),
 			onDidChange: this._onDidRepositoryChange.event
 		};
 
@@ -243,9 +278,7 @@ export class SCMActiveResourceContextKeyController extends Disposable implements
 
 		const activeResourceRepository = this.scmService.getRepository(activeResource);
 		for (const resourceGroup of activeResourceRepository?.provider.groups ?? []) {
-			if (resourceGroup.resources
-				.some(scmResource =>
-					this.uriIdentityService.extUri.isEqual(activeResource, scmResource.sourceUri))) {
+			if (resourceGroup.resources.some(scmResource => this.uriIdentityService.extUri.isEqual(activeResource, scmResource.sourceUri))) {
 				return true;
 			}
 		}

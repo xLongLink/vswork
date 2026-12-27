@@ -8,10 +8,24 @@ import { workbenchInstantiationService } from '../../../../test/browser/workbenc
 import { IRange, Range } from '../../../../../editor/common/core/range.js';
 import { CommentsPanel } from '../../browser/commentsView.js';
 import { CommentService, ICommentController, ICommentInfo, ICommentService, INotebookCommentInfo } from '../../browser/commentService.js';
-import { Comment, CommentInput, CommentReaction, CommentThread, CommentThreadCollapsibleState, CommentThreadState } from '../../../../../editor/common/languages.js';
+import {
+	Comment,
+	CommentInput,
+	CommentReaction,
+	CommentThread,
+	CommentThreadCollapsibleState,
+	CommentThreadState
+} from '../../../../../editor/common/languages.js';
 import { Emitter, Event } from '../../../../../base/common/event.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { IViewContainerModel, IViewDescriptor, IViewDescriptorService, IViewPaneContainer, ViewContainer, ViewContainerLocation } from '../../../../common/views.js';
+import {
+	IViewContainerModel,
+	IViewDescriptor,
+	IViewDescriptorService,
+	IViewPaneContainer,
+	ViewContainer,
+	ViewContainerLocation
+} from '../../../../common/views.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { IContextViewService } from '../../../../../platform/contextview/browser/contextView.js';
@@ -29,15 +43,18 @@ class TestCommentThread implements CommentThread<IRange> {
 	isDocumentCommentThread(): this is CommentThread<IRange> {
 		return true;
 	}
-	constructor(public readonly commentThreadHandle: number,
+	constructor(
+		public readonly commentThreadHandle: number,
 		public readonly controllerHandle: number,
 		public readonly threadId: string,
 		public readonly resource: string,
 		public readonly range: IRange,
-		public readonly comments: Comment[]) { }
+		public readonly comments: Comment[]
+	) {}
 
 	readonly onDidChangeComments: Event<readonly Comment[] | undefined> = new Emitter<readonly Comment[] | undefined>().event;
-	readonly onDidChangeInitialCollapsibleState: Event<CommentThreadCollapsibleState | undefined> = new Emitter<CommentThreadCollapsibleState | undefined>().event;
+	readonly onDidChangeInitialCollapsibleState: Event<CommentThreadCollapsibleState | undefined> = new Emitter<CommentThreadCollapsibleState | undefined>()
+		.event;
 	canReply: boolean = false;
 	readonly onDidChangeInput: Event<CommentInput | undefined> = new Emitter<CommentInput | undefined>().event;
 	readonly onDidChangeRange: Event<IRange> = new Emitter<IRange>().event;
@@ -78,14 +95,17 @@ class TestCommentController implements ICommentController {
 	setActiveCommentAndThread(commentInfo: { thread: CommentThread; comment: Comment } | undefined): Promise<void> {
 		throw new Error('Method not implemented.');
 	}
-
 }
 
 export class TestViewDescriptorService implements Partial<IViewDescriptorService> {
 	getViewLocationById(id: string): ViewContainerLocation | null {
 		return ViewContainerLocation.Panel;
 	}
-	readonly onDidChangeLocation: Event<{ views: IViewDescriptor[]; from: ViewContainerLocation; to: ViewContainerLocation }> = new Emitter<{ views: IViewDescriptor[]; from: ViewContainerLocation; to: ViewContainerLocation }>().event;
+	readonly onDidChangeLocation: Event<{ views: IViewDescriptor[]; from: ViewContainerLocation; to: ViewContainerLocation }> = new Emitter<{
+		views: IViewDescriptor[];
+		from: ViewContainerLocation;
+		to: ViewContainerLocation;
+	}>().event;
 	getViewDescriptorById(id: string): IViewDescriptor | null {
 		return null;
 	}
@@ -132,14 +152,12 @@ suite('Comments View', function () {
 		commentService.registerCommentController('test', new TestCommentController());
 	});
 
-
-
 	test('collapse all', async function () {
 		const view = instantiationService.createInstance(CommentsPanel, { id: 'comments', title: 'Comments' });
 		view.render();
 		commentService.setWorkspaceComments('test', [
 			new TestCommentThread(1, 1, '1', 'test1', new Range(1, 1, 1, 1), [{ body: 'test', uniqueIdInThread: 1, userName: 'alex' }]),
-			new TestCommentThread(2, 1, '1', 'test2', new Range(1, 1, 1, 1), [{ body: 'test', uniqueIdInThread: 1, userName: 'alex' }]),
+			new TestCommentThread(2, 1, '1', 'test2', new Range(1, 1, 1, 1), [{ body: 'test', uniqueIdInThread: 1, userName: 'alex' }])
 		]);
 		assert.strictEqual(view.getFilterStats().total, 2);
 		assert.strictEqual(view.areAllCommentsExpanded(), true);
@@ -153,7 +171,7 @@ suite('Comments View', function () {
 		view.render();
 		commentService.setWorkspaceComments('test', [
 			new TestCommentThread(1, 1, '1', 'test1', new Range(1, 1, 1, 1), [{ body: 'test', uniqueIdInThread: 1, userName: 'alex' }]),
-			new TestCommentThread(2, 1, '1', 'test2', new Range(1, 1, 1, 1), [{ body: 'test', uniqueIdInThread: 1, userName: 'alex' }]),
+			new TestCommentThread(2, 1, '1', 'test2', new Range(1, 1, 1, 1), [{ body: 'test', uniqueIdInThread: 1, userName: 'alex' }])
 		]);
 		assert.strictEqual(view.getFilterStats().total, 2);
 		view.collapseAll();
@@ -169,7 +187,7 @@ suite('Comments View', function () {
 		view.render();
 		commentService.setWorkspaceComments('test', [
 			new TestCommentThread(1, 1, '1', 'test1', new Range(1, 1, 1, 1), [{ body: 'This comment is a cat.', uniqueIdInThread: 1, userName: 'alex' }]),
-			new TestCommentThread(2, 1, '1', 'test2', new Range(1, 1, 1, 1), [{ body: 'This comment is a dog.', uniqueIdInThread: 1, userName: 'alex' }]),
+			new TestCommentThread(2, 1, '1', 'test2', new Range(1, 1, 1, 1), [{ body: 'This comment is a dog.', uniqueIdInThread: 1, userName: 'alex' }])
 		]);
 		assert.strictEqual(view.getFilterStats().total, 2);
 		assert.strictEqual(view.getFilterStats().filtered, 2);
@@ -190,19 +208,22 @@ suite('Comments View', function () {
 	test('resource commenting ranges event fires once per resource', async function () {
 		const resource = URI.parse('file:///test.ts');
 		commentService.unregisterCommentController('test');
-		commentService.registerCommentController('test', new class extends TestCommentController {
-			override getDocumentComments(): Promise<ICommentInfo> {
-				return Promise.resolve({
-					uniqueOwner: 'test',
-					threads: [new TestCommentThread(1, 1, '1', resource.toString(), new Range(1, 1, 1, 1), [])],
-					commentingRanges: {
-						resource,
-						ranges: [],
-						fileComments: false,
-					},
-				});
-			}
-		}());
+		commentService.registerCommentController(
+			'test',
+			new (class extends TestCommentController {
+				override getDocumentComments(): Promise<ICommentInfo> {
+					return Promise.resolve({
+						uniqueOwner: 'test',
+						threads: [new TestCommentThread(1, 1, '1', resource.toString(), new Range(1, 1, 1, 1), [])],
+						commentingRanges: {
+							resource,
+							ranges: [],
+							fileComments: false
+						}
+					});
+				}
+			})()
+		);
 		let eventCount = 0;
 		disposables.add(commentService.onResourceHasCommentingRanges(() => eventCount++));
 
@@ -215,17 +236,26 @@ suite('Comments View', function () {
 	test('does not query providers for comment input models', function () {
 		let requestCount = 0;
 		commentService.unregisterCommentController('test');
-		commentService.registerCommentController('test', new class extends TestCommentController {
-			override getDocumentComments(): Promise<ICommentInfo> {
-				requestCount++;
-				return Promise.reject(new Error('Comment input models must not reach comment providers'));
-			}
-		}());
+		commentService.registerCommentController(
+			'test',
+			new (class extends TestCommentController {
+				override getDocumentComments(): Promise<ICommentInfo> {
+					requestCount++;
+					return Promise.reject(new Error('Comment input models must not reach comment providers'));
+				}
+			})()
+		);
 
-		disposables.add(instantiationService.get(IModelService).createModel('', null, URI.from({
-			scheme: Schemas.commentsInput,
-			path: '/test/comment.md',
-		})));
+		disposables.add(
+			instantiationService.get(IModelService).createModel(
+				'',
+				null,
+				URI.from({
+					scheme: Schemas.commentsInput,
+					path: '/test/comment.md'
+				})
+			)
+		);
 
 		assert.strictEqual(requestCount, 0);
 	});

@@ -32,7 +32,6 @@ const TOGGLE_DICTATION_COMMAND_ID = 'workbench.action.chat.toggleSpeechToText';
  * it shows a plain spinner.
  */
 export class DictationDownloadActionViewItem extends MenuEntryActionViewItem {
-
 	private readonly _ring = this._register(new MutableDisposable<DictationDownloadRing>());
 
 	constructor(
@@ -46,7 +45,7 @@ export class DictationDownloadActionViewItem extends MenuEntryActionViewItem {
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IThemeService themeService: IThemeService,
 		@IContextMenuService contextMenuService: IContextMenuService,
-		@IAccessibilityService accessibilityService: IAccessibilityService,
+		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
 		super(action, options, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService);
 	}
@@ -65,11 +64,13 @@ export class DictationDownloadActionViewItem extends MenuEntryActionViewItem {
 		// Keep the mic context menu available while the model prepares so the
 		// affordance doesn't lose Select Microphone / Disable Dictation during
 		// first-use download.
-		this._register(addMicButtonContextMenuListener(
-			container,
-			() => getDictationContextMenuActions(this._commandService, this._configurationService, this._keybindingService, TOGGLE_DICTATION_COMMAND_ID),
-			this._contextMenuService,
-		));
+		this._register(
+			addMicButtonContextMenuListener(
+				container,
+				() => getDictationContextMenuActions(this._commandService, this._configurationService, this._keybindingService, TOGGLE_DICTATION_COMMAND_ID),
+				this._contextMenuService
+			)
+		);
 	}
 
 	protected override updateClass(): void {

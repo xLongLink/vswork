@@ -76,7 +76,6 @@ export interface IEmptyEditorHintActionsSize {
  * cursor stays on line 1 and typing dismisses the hint.
  */
 export class EmptyEditorHintActionsWidget extends Disposable implements IOverlayWidget {
-
 	private static readonly ID = 'editor.widget.emptyHintActions';
 
 	private readonly _domNode = $('.empty-editor-hint-actions');
@@ -109,7 +108,7 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 		@IUntitledDocumentTelemetryService private readonly _untitledDocumentTelemetryService: IUntitledDocumentTelemetryService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IHoverService private readonly _hoverService: IHoverService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -119,32 +118,38 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 		this._renderRows();
 
 		const chatEnabledKeys = new Set([ChatContextKeys.enabled.key]);
-		this._register(Event.any(
-			this._keybindingService.onDidUpdateKeybindings,
-			this._chatAgentService.onDidChangeAgents,
-			this._editorResolverService.onDidChangeEditorRegistrations,
-			// The editors that can open the file depend on its language
-			this._editor.onDidChangeModelLanguage,
-			Event.filter(this._contextKeyService.onDidChangeContext, e => e.affectsSome(chatEnabledKeys)),
-		)(() => {
-			this._renderRows();
-			this._layoutAndNotifyFit();
-		}));
+		this._register(
+			Event.any(
+				this._keybindingService.onDidUpdateKeybindings,
+				this._chatAgentService.onDidChangeAgents,
+				this._editorResolverService.onDidChangeEditorRegistrations,
+				// The editors that can open the file depend on its language
+				this._editor.onDidChangeModelLanguage,
+				Event.filter(this._contextKeyService.onDidChangeContext, e => e.affectsSome(chatEnabledKeys))
+			)(() => {
+				this._renderRows();
+				this._layoutAndNotifyFit();
+			})
+		);
 
-		this._register(addDisposableListener(this._domNode, EventType.KEY_DOWN, e => {
-			if (new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
-				e.preventDefault();
-				e.stopPropagation();
-				this.close('closeEscape');
-			}
-		}));
+		this._register(
+			addDisposableListener(this._domNode, EventType.KEY_DOWN, e => {
+				if (new StandardKeyboardEvent(e).equals(KeyCode.Escape)) {
+					e.preventDefault();
+					e.stopPropagation();
+					this.close('closeEscape');
+				}
+			})
+		);
 
 		const onDidFocusEditorText = Event.debounce(this._editor.onDidFocusEditorText, () => undefined, 500);
-		this._register(onDidFocusEditorText(() => {
-			if (this._editor.hasTextFocus() && this._configurationService.getValue(AccessibilityVerbositySettingId.EmptyEditorHint)) {
-				status(this._ariaLabel);
-			}
-		}));
+		this._register(
+			onDidFocusEditorText(() => {
+				if (this._editor.hasTextFocus() && this._configurationService.getValue(AccessibilityVerbositySettingId.EmptyEditorHint)) {
+					status(this._ariaLabel);
+				}
+			})
+		);
 
 		this._register(this._editor.onDidLayoutChange(() => this._layoutAndNotifyFit()));
 		this._editor.addOverlayWidget(this);
@@ -215,12 +220,16 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 		const contentHeight = this._domNode.offsetHeight;
 		const minTop = 3 * lineHeight;
 		this._top = Math.max(minTop, Math.min(Math.round(layoutInfo.height / 4), layoutInfo.height - contentHeight));
-		const fits = layoutInfo.height === 0 || contentHeight === 0 // not laid out yet
-			|| (availableWidth >= EmptyEditorHintActionsWidget._minWidth && this._top + contentHeight <= layoutInfo.height);
-		this._requiredSize = fits ? undefined : {
-			width: EmptyEditorHintActionsWidget._minWidth + 2 * EmptyEditorHintActionsWidget._margin,
-			height: minTop + contentHeight,
-		};
+		const fits =
+			layoutInfo.height === 0 ||
+			contentHeight === 0 || // not laid out yet
+			(availableWidth >= EmptyEditorHintActionsWidget._minWidth && this._top + contentHeight <= layoutInfo.height);
+		this._requiredSize = fits
+			? undefined
+			: {
+					width: EmptyEditorHintActionsWidget._minWidth + 2 * EmptyEditorHintActionsWidget._margin,
+					height: minTop + contentHeight
+				};
 		this._editor.layoutOverlayWidget(this);
 	}
 
@@ -233,44 +242,53 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 		const primaryEditor = this._reopener.getPrimaryEditor();
 		const openWithAnotherEditor: IEmptyEditorHintActionEntry = {
 			action: 'openWith',
-			label: localize('emptyEditorHintActions.openWith', "Open With Another Editor..."),
+			label: localize('emptyEditorHintActions.openWith', 'Open With Another Editor...'),
 			icon: Codicon.files,
-			run: () => this._reopener.showEditorPicker(),
+			run: () => this._reopener.showEditorPicker()
 		};
 
-		const groups: (IEmptyEditorHintActionEntry | undefined)[][] = [[
-			hasInlineChat ? {
-				action: 'generateCode',
-				label: localize('emptyEditorHintActions.generateCode', "Generate Code"),
-				icon: Codicon.sparkle,
-				keybindingCommandId: inlineChatStartCommandId,
-				run: () => this._runCommand(inlineChatStartCommandId, { from: 'hint' }),
-			} : undefined,
-			{
-				action: 'selectLanguage',
-				label: localize('emptyEditorHintActions.selectLanguage', "Select a Language"),
-				icon: Codicon.json,
-				keybindingCommandId: ChangeLanguageAction.ID,
-				run: async () => {
-					await this._runCommand(ChangeLanguageAction.ID);
-					this._editor.focus();
-				},
-			},
-		], [
-			primaryEditor ? {
-				action: primaryEditor.id === markdownEditorId ? 'openMarkdownEditor' : 'openEditor',
-				label: localize('emptyEditorHintActions.openInEditor', "Open in {0}", primaryEditor.label),
-				icon: primaryEditor.id === markdownEditorId ? Codicon.markdown : Codicon.files,
-				run: () => this._reopener.reopenWith(primaryEditor.id),
-				hasEditorPicker: true,
-			} : openWithAnotherEditor,
-			chatEnabled ? {
-				action: 'newChatEditor',
-				label: localize('emptyEditorHintActions.newChatEditor', "New Chat Editor"),
-				icon: Codicon.chatSparkle,
-				run: () => this._replaceWithNewChatEditor(),
-			} : undefined,
-		]];
+		const groups: (IEmptyEditorHintActionEntry | undefined)[][] = [
+			[
+				hasInlineChat
+					? {
+							action: 'generateCode',
+							label: localize('emptyEditorHintActions.generateCode', 'Generate Code'),
+							icon: Codicon.sparkle,
+							keybindingCommandId: inlineChatStartCommandId,
+							run: () => this._runCommand(inlineChatStartCommandId, { from: 'hint' })
+						}
+					: undefined,
+				{
+					action: 'selectLanguage',
+					label: localize('emptyEditorHintActions.selectLanguage', 'Select a Language'),
+					icon: Codicon.json,
+					keybindingCommandId: ChangeLanguageAction.ID,
+					run: async () => {
+						await this._runCommand(ChangeLanguageAction.ID);
+						this._editor.focus();
+					}
+				}
+			],
+			[
+				primaryEditor
+					? {
+							action: primaryEditor.id === markdownEditorId ? 'openMarkdownEditor' : 'openEditor',
+							label: localize('emptyEditorHintActions.openInEditor', 'Open in {0}', primaryEditor.label),
+							icon: primaryEditor.id === markdownEditorId ? Codicon.markdown : Codicon.files,
+							run: () => this._reopener.reopenWith(primaryEditor.id),
+							hasEditorPicker: true
+						}
+					: openWithAnotherEditor,
+				chatEnabled
+					? {
+							action: 'newChatEditor',
+							label: localize('emptyEditorHintActions.newChatEditor', 'New Chat Editor'),
+							icon: Codicon.chatSparkle,
+							run: () => this._replaceWithNewChatEditor()
+						}
+					: undefined
+			]
+		];
 		return groups.map(group => coalesce(group)).filter(group => group.length > 0);
 	}
 
@@ -281,49 +299,55 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 		const groups = this._getEntryGroups();
 
 		const entriesById = new Map<string, IEmptyEditorHintActionEntry>();
-		const actionBar = this._rowsDisposables.add(new ActionBar(this._rows, {
-			orientation: ActionsOrientation.VERTICAL,
-			ariaLabel: localize('emptyEditorHintActions.ariaLabel', "Empty Editor Actions"),
-			actionViewItemProvider: action => {
-				const entry = entriesById.get(action.id);
-				if (!entry) {
-					return undefined;
+		const actionBar = this._rowsDisposables.add(
+			new ActionBar(this._rows, {
+				orientation: ActionsOrientation.VERTICAL,
+				ariaLabel: localize('emptyEditorHintActions.ariaLabel', 'Empty Editor Actions'),
+				actionViewItemProvider: action => {
+					const entry = entriesById.get(action.id);
+					if (!entry) {
+						return undefined;
+					}
+					if (entry.hasEditorPicker) {
+						return this._instantiationService.createInstance(EmptyEditorHintSplitActionViewItem, action, entry.icon, () => {
+							this._logEvent('action', 'openWith');
+							this._editor.focus();
+							void this._reopener.showEditorPicker();
+						});
+					}
+					const keybinding = entry.keybindingCommandId ? this._keybindingService.lookupKeybinding(entry.keybindingCommandId) : undefined;
+					return this._instantiationService.createInstance(WatermarkActionViewItem, action, entry.icon, keybinding);
 				}
-				if (entry.hasEditorPicker) {
-					return this._instantiationService.createInstance(EmptyEditorHintSplitActionViewItem, action, entry.icon, () => {
-						this._logEvent('action', 'openWith');
-						this._editor.focus();
-						void this._reopener.showEditorPicker();
-					});
+			})
+		);
+		this._rowsDisposables.add(
+			actionBar.onDidRun(e => {
+				if (e.error && !isCancellationError(e.error)) {
+					this._notificationService.error(e.error);
 				}
-				const keybinding = entry.keybindingCommandId ? this._keybindingService.lookupKeybinding(entry.keybindingCommandId) : undefined;
-				return this._instantiationService.createInstance(WatermarkActionViewItem, action, entry.icon, keybinding);
-			},
-		}));
-		this._rowsDisposables.add(actionBar.onDidRun(e => {
-			if (e.error && !isCancellationError(e.error)) {
-				this._notificationService.error(e.error);
-			}
-		}));
+			})
+		);
 
 		const toAction = (entry: IEmptyEditorHintActionEntry) => {
 			entriesById.set(entry.action, entry);
-			return this._rowsDisposables.add(new Action(entry.action, entry.label, undefined, true, async () => {
-				this._logEvent('action', entry.action);
-				// The commands work on the active editor, so make this editor the active one first
-				this._editor.focus();
-				await entry.run();
-			}));
+			return this._rowsDisposables.add(
+				new Action(entry.action, entry.label, undefined, true, async () => {
+					this._logEvent('action', entry.action);
+					// The commands work on the active editor, so make this editor the active one first
+					this._editor.focus();
+					await entry.run();
+				})
+			);
 		};
 		actionBar.push(Separator.join(...groups.map(group => group.map(toAction))));
 
 		const labels = groups.flat().map(entry => {
 			const keybinding = entry.keybindingCommandId ? this._keybindingService.lookupKeybinding(entry.keybindingCommandId)?.getAriaLabel() : undefined;
-			return keybinding ? localize('emptyEditorHintActions.entryAriaLabel', "{0} ({1})", entry.label, keybinding) : entry.label;
+			return keybinding ? localize('emptyEditorHintActions.entryAriaLabel', '{0} ({1})', entry.label, keybinding) : entry.label;
 		});
 		this._ariaLabel = localize(
 			'emptyEditorHintActions.hintAriaLabel',
-			"Empty editor actions: {0}. Start typing to dismiss. Toggle {1} in settings to disable this hint.",
+			'Empty editor actions: {0}. Start typing to dismiss. Toggle {1} in settings to disable this hint.',
 			labels.join(', '),
 			AccessibilityVerbositySettingId.EmptyEditorHint
 		);
@@ -333,15 +357,15 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 	private _renderFooter(): void {
 		const footer = append(this._domNode, $('.empty-editor-hint-actions-footer'));
 		const dismiss = this._createFooterLink(
-			localize('emptyEditorHintActions.dismiss', "dismiss"),
-			localize('emptyEditorHintActions.dismissHover', "Hide for this editor"),
-			() => this.close('close'),
+			localize('emptyEditorHintActions.dismiss', 'dismiss'),
+			localize('emptyEditorHintActions.dismissHover', 'Hide for this editor'),
+			() => this.close('close')
 		);
 		const startTyping = append(footer, $('span'));
 		const [before, after] = localize(
 			{ key: 'emptyEditorHintActions.startTypingToDismiss', comment: ['{0} is the clickable "dismiss" link'] },
-			"Start typing to {0}",
-			'\0',
+			'Start typing to {0}',
+			'\0'
 		).split('\0');
 		if (before) {
 			startTyping.append(before);
@@ -352,15 +376,18 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 		}
 
 		append(footer, $('span.empty-editor-hint-actions-footer-separator')).textContent = '\u00b7';
-		append(footer, this._createFooterLink(
-			localize('emptyEditorHintActions.dontShowAgain', "Don't Show Again"),
-			localize('emptyEditorHintActions.dontShowAgainHover', "Disable the empty editor hint"),
-			() => {
-				this._logEvent('action', 'dontShowAgain');
-				this._editor.focus();
-				this._options.dontShowAgain();
-			},
-		));
+		append(
+			footer,
+			this._createFooterLink(
+				localize('emptyEditorHintActions.dontShowAgain', "Don't Show Again"),
+				localize('emptyEditorHintActions.dontShowAgainHover', 'Disable the empty editor hint'),
+				() => {
+					this._logEvent('action', 'dontShowAgain');
+					this._editor.focus();
+					this._options.dontShowAgain();
+				}
+			)
+		);
 	}
 
 	private _createFooterLink(label: string, hoverContent: string, run: () => void): HTMLElement {
@@ -369,22 +396,29 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 		link.tabIndex = 0;
 		link.textContent = label;
 		this._register(this._hoverService.setupDelayedHover(link, { content: hoverContent }));
-		this._register(addDisposableListener(link, EventType.CLICK, e => {
-			e.preventDefault();
-			run();
-		}));
-		this._register(addDisposableListener(link, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
-				event.preventDefault();
+		this._register(
+			addDisposableListener(link, EventType.CLICK, e => {
+				e.preventDefault();
 				run();
-			}
-		}));
+			})
+		);
+		this._register(
+			addDisposableListener(link, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.equals(KeyCode.Enter) || event.equals(KeyCode.Space)) {
+					event.preventDefault();
+					run();
+				}
+			})
+		);
 		return link;
 	}
 
 	private async _runCommand(commandId: string, ...args: unknown[]): Promise<void> {
-		this._telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: commandId, from: 'hint' });
+		this._telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+			id: commandId,
+			from: 'hint'
+		});
 		await this._commandService.executeCommand(commandId, ...args);
 	}
 
@@ -393,7 +427,9 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
 	 */
 	private async _replaceWithNewChatEditor(): Promise<void> {
 		const resource = this._editor.getModel()?.uri;
-		const untitledEditor = resource ? this._editorService.findEditors(resource).find(({ groupId }) => this._editorService.activeEditorPane?.group.id === groupId) : undefined;
+		const untitledEditor = resource
+			? this._editorService.findEditors(resource).find(({ groupId }) => this._editorService.activeEditorPane?.group.id === groupId)
+			: undefined;
 		await this._runCommand(ACTION_ID_OPEN_CHAT);
 		if (untitledEditor && !untitledEditor.editor.isDirty()) {
 			await this._editorService.closeEditor(untitledEditor, { preserveFocus: true });
@@ -410,12 +446,11 @@ export class EmptyEditorHintActionsWidget extends Disposable implements IOverlay
  * Right Arrow or Alt+Down opens the dropdown from the keyboard.
  */
 class EmptyEditorHintSplitActionViewItem extends WatermarkActionViewItem {
-
 	constructor(
 		action: IAction,
 		icon: ThemeIcon,
 		private readonly _showPicker: () => void,
-		@IHoverService private readonly _dropdownHoverService: IHoverService,
+		@IHoverService private readonly _dropdownHoverService: IHoverService
 	) {
 		super(action, icon, undefined, _dropdownHoverService);
 	}
@@ -427,25 +462,29 @@ class EmptyEditorHintSplitActionViewItem extends WatermarkActionViewItem {
 		const dropdown = append(container, $('a.empty-editor-hint-actions-dropdown'));
 		dropdown.setAttribute('role', 'button');
 		dropdown.setAttribute('aria-haspopup', 'dialog');
-		const label = localize('emptyEditorHintActions.otherEditors', "Open With Another Editor...");
+		const label = localize('emptyEditorHintActions.otherEditors', 'Open With Another Editor...');
 		dropdown.setAttribute('aria-label', label);
 		append(dropdown, renderIcon(Codicon.chevronDown)).setAttribute('aria-hidden', 'true');
 		this._register(this._dropdownHoverService.setupDelayedHover(dropdown, { content: label }));
 
 		this._register(addDisposableListener(dropdown, EventType.MOUSE_DOWN, e => EventHelper.stop(e, true)));
-		this._register(addDisposableListener(dropdown, EventType.CLICK, e => {
-			EventHelper.stop(e, true);
-			this._showPicker();
-		}));
+		this._register(
+			addDisposableListener(dropdown, EventType.CLICK, e => {
+				EventHelper.stop(e, true);
+				this._showPicker();
+			})
+		);
 		if (this.element) {
-			this._register(addDisposableListener(this.element, EventType.KEY_DOWN, e => {
-				const event = new StandardKeyboardEvent(e);
-				if (event.equals(KeyCode.RightArrow) || event.equals(KeyMod.Alt | KeyCode.DownArrow)) {
-					event.preventDefault();
-					event.stopPropagation();
-					this._showPicker();
-				}
-			}));
+			this._register(
+				addDisposableListener(this.element, EventType.KEY_DOWN, e => {
+					const event = new StandardKeyboardEvent(e);
+					if (event.equals(KeyCode.RightArrow) || event.equals(KeyMod.Alt | KeyCode.DownArrow)) {
+						event.preventDefault();
+						event.stopPropagation();
+						this._showPicker();
+					}
+				})
+			);
 		}
 	}
 }

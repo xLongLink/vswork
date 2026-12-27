@@ -59,7 +59,6 @@ export interface AccessibilityScanOptions {
 }
 
 export class PlaywrightDriver {
-
 	private static traceCounter = 1;
 	private static screenShotCounter = 1;
 	private static reloadMarkerCounter = 1;
@@ -102,8 +101,7 @@ export class PlaywrightDriver {
 		 * Kept compressed in the logs folder only when the workbench did not restore.
 		 */
 		private readonly netLogPath?: string
-	) {
-	}
+	) {}
 
 	private workbenchRestored = false;
 
@@ -133,7 +131,7 @@ export class PlaywrightDriver {
 				await window.dispose();
 			}
 		}
-		const previous = this.page.viewportSize() ?? await this.page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
+		const previous = this.page.viewportSize() ?? (await this.page.evaluate(() => ({ width: window.innerWidth, height: window.innerHeight })));
 		await this.page.setViewportSize(size);
 		return previous;
 	}
@@ -206,11 +204,11 @@ export class PlaywrightDriver {
 	}
 
 	async evaluateCDPTarget<T>(targetId: string, expression: string): Promise<T> {
-		const response = await this.sendCDPTargetCommand(targetId, 'Runtime.evaluate', {
+		const response = (await this.sendCDPTargetCommand(targetId, 'Runtime.evaluate', {
 			expression,
 			awaitPromise: true,
 			returnByValue: true
-		}) as Protocol.Runtime.evaluateReturnValue;
+		})) as Protocol.Runtime.evaluateReturnValue;
 		if (response.exceptionDetails) {
 			throw new Error(response.exceptionDetails.exception?.description ?? response.exceptionDetails.text);
 		}
@@ -218,30 +216,30 @@ export class PlaywrightDriver {
 	}
 
 	async evaluateCDPTargetFrame<T>(targetId: string, frameUrlPattern: string, expression: string): Promise<T> {
-		const { frameTree } = await this.sendCDPTargetCommand(targetId, 'Page.getFrameTree', {}) as Protocol.Page.getFrameTreeReturnValue;
+		const { frameTree } = (await this.sendCDPTargetCommand(targetId, 'Page.getFrameTree', {})) as Protocol.Page.getFrameTreeReturnValue;
 		const frame = findFrame(frameTree, frameUrlPattern);
 		let frameId = frame?.id;
 		if (!frameId) {
-			const { root } = await this.sendCDPTargetCommand(targetId, 'DOM.getDocument', {
+			const { root } = (await this.sendCDPTargetCommand(targetId, 'DOM.getDocument', {
 				depth: -1,
 				pierce: true
-			}) as Protocol.DOM.getDocumentReturnValue;
+			})) as Protocol.DOM.getDocumentReturnValue;
 			frameId = findDOMFrameId(root, frameUrlPattern);
 		}
 		if (!frameId) {
 			throw new Error(`Frame not found for URL pattern '${frameUrlPattern}'.`);
 		}
-		const { executionContextId } = await this.sendCDPTargetCommand(targetId, 'Page.createIsolatedWorld', {
+		const { executionContextId } = (await this.sendCDPTargetCommand(targetId, 'Page.createIsolatedWorld', {
 			frameId,
 			worldName: 'vscodeAutomation',
 			grantUniveralAccess: true
-		}) as Protocol.Page.createIsolatedWorldReturnValue;
-		const response = await this.sendCDPTargetCommand(targetId, 'Runtime.evaluate', {
+		})) as Protocol.Page.createIsolatedWorldReturnValue;
+		const response = (await this.sendCDPTargetCommand(targetId, 'Runtime.evaluate', {
 			expression,
 			contextId: executionContextId,
 			awaitPromise: true,
 			returnByValue: true
-		}) as Protocol.Runtime.evaluateReturnValue;
+		})) as Protocol.Runtime.evaluateReturnValue;
 		if (response.exceptionDetails) {
 			throw new Error(response.exceptionDetails.exception?.description ?? response.exceptionDetails.text);
 		}
@@ -318,7 +316,9 @@ export class PlaywrightDriver {
 		} while (Date.now() < deadline);
 
 		const openUrls = this.getAllWindows().map(page => page.url());
-		throw new Error(`Timed out waiting for page matching '${urlPattern}' after ${timeoutMs}ms. Open pages: ${JSON.stringify(openUrls)}. Page targets: ${await this.describePageTargets()}`);
+		throw new Error(
+			`Timed out waiting for page matching '${urlPattern}' after ${timeoutMs}ms. Open pages: ${JSON.stringify(openUrls)}. Page targets: ${await this.describePageTargets()}`
+		);
 	}
 
 	/**
@@ -338,7 +338,9 @@ export class PlaywrightDriver {
 		} while (Date.now() < deadline);
 
 		const openUrls = this.getAllWindows().map(page => page.url());
-		throw new Error(`Timed out waiting for new page matching '${urlPattern}' after ${timeoutMs}ms. Open pages: ${JSON.stringify(openUrls)}. Page targets: ${await this.describePageTargets()}`);
+		throw new Error(
+			`Timed out waiting for new page matching '${urlPattern}' after ${timeoutMs}ms. Open pages: ${JSON.stringify(openUrls)}. Page targets: ${await this.describePageTargets()}`
+		);
 	}
 
 	/**
@@ -350,7 +352,9 @@ export class PlaywrightDriver {
 		try {
 			const targets = await Promise.race([
 				this.getCDPTargets(),
-				wait(5_000).then(() => { throw new Error('Target.getTargets timed out'); })
+				wait(5_000).then(() => {
+					throw new Error('Target.getTargets timed out');
+				})
 			]);
 			return JSON.stringify(targets.filter(target => target.type === 'page').map(({ url, title }) => ({ url, title })));
 		} catch (error) {
@@ -405,15 +409,16 @@ export class PlaywrightDriver {
 	 * Evaluate a JavaScript expression in the current window.
 	 */
 	async evaluateExpression<T = unknown>(expression: string): Promise<T> {
-		return await this.page.evaluate(expression) as T;
+		return (await this.page.evaluate(expression)) as T;
 	}
 
 	/**
 	 * Get information about elements matching a selector.
 	 */
-	async getLocatorInfo(selector: string, action?: 'count' | 'textContent' | 'innerHTML' | 'boundingBox' | 'isVisible'): Promise<
-		number | string[] | { x: number; y: number; width: number; height: number } | null | boolean | { count: number; firstVisible: boolean }
-	> {
+	async getLocatorInfo(
+		selector: string,
+		action?: 'count' | 'textContent' | 'innerHTML' | 'boundingBox' | 'isVisible'
+	): Promise<number | string[] | { x: number; y: number; width: number; height: number } | null | boolean | { count: number; firstVisible: boolean }> {
 		const locator = this.page.locator(selector);
 
 		switch (action) {
@@ -430,7 +435,10 @@ export class PlaywrightDriver {
 			default:
 				return {
 					count: await locator.count(),
-					firstVisible: await locator.first().isVisible().catch(() => false)
+					firstVisible: await locator
+						.first()
+						.isVisible()
+						.catch(() => false)
 				};
 		}
 	}
@@ -620,7 +628,9 @@ export class PlaywrightDriver {
 	 */
 	async markWindowForReload(): Promise<string> {
 		const marker = `vscodeSmokeTestReloadMarker${PlaywrightDriver.reloadMarkerCounter++}`;
-		await this.page.evaluate(m => { (window as unknown as Record<string, boolean>)[m] = true; }, marker);
+		await this.page.evaluate(m => {
+			(window as unknown as Record<string, boolean>)[m] = true;
+		}, marker);
 
 		return marker;
 	}
@@ -725,7 +735,6 @@ export class PlaywrightDriver {
 	}
 
 	async close() {
-
 		// Electron: ask the application to quit right away. Playwright's `close()`
 		// below only quits the application after all pending trace writes have been
 		// flushed to disk, which can take tens of seconds on slow disks. By then
@@ -777,7 +786,11 @@ export class PlaywrightDriver {
 		// Chromium writes the network log when it closes
 		if (this.netLogPath) {
 			try {
-				await measureAndLog(() => saveOrDeleteNetLog(this.netLogPath!, this.options.logsPath, !this.workbenchRestored, this.options.logger), 'saveOrDeleteNetLog()', this.options.logger);
+				await measureAndLog(
+					() => saveOrDeleteNetLog(this.netLogPath!, this.options.logsPath, !this.workbenchRestored, this.options.logger),
+					'saveOrDeleteNetLog()',
+					this.options.logger
+				);
 			} catch (error) {
 				this.options.logger.log(`Error saving network log (${error})`);
 			}
@@ -920,11 +933,20 @@ export class PlaywrightDriver {
 	}
 
 	async getElements(selector: string, recursive: boolean = false) {
-		return this.page.evaluate(([driver, selector, recursive]) => driver.getElements(selector, recursive), [await this.getDriverHandle(), selector, recursive] as const);
+		return this.page.evaluate(([driver, selector, recursive]) => driver.getElements(selector, recursive), [
+			await this.getDriverHandle(),
+			selector,
+			recursive
+		] as const);
 	}
 
 	async getElementXY(selector: string, xoffset?: number, yoffset?: number) {
-		return this.page.evaluate(([driver, selector, xoffset, yoffset]) => driver.getElementXY(selector, xoffset, yoffset), [await this.getDriverHandle(), selector, xoffset, yoffset] as const);
+		return this.page.evaluate(([driver, selector, xoffset, yoffset]) => driver.getElementXY(selector, xoffset, yoffset), [
+			await this.getDriverHandle(),
+			selector,
+			xoffset,
+			yoffset
+		] as const);
 	}
 
 	async typeInEditor(selector: string, text: string) {
@@ -940,7 +962,11 @@ export class PlaywrightDriver {
 	}
 
 	async writeInTerminal(selector: string, text: string) {
-		return this.page.evaluate(([driver, selector, text]) => driver.writeInTerminal(selector, text), [await this.getDriverHandle(), selector, text] as const);
+		return this.page.evaluate(([driver, selector, text]) => driver.writeInTerminal(selector, text), [
+			await this.getDriverHandle(),
+			selector,
+			text
+		] as const);
 	}
 
 	async getLocaleInfo() {
@@ -1015,20 +1041,18 @@ export class PlaywrightDriver {
 		}
 
 		// Exclude known problematic areas
-		context.exclude = [
-			['.monaco-editor .view-lines'],
-			['.xterm-screen canvas']
-		];
+		context.exclude = [['.monaco-editor .view-lines'], ['.xterm-screen canvas']];
 
 		// Run axe-core analysis
 		const results = await measureAndLog(
-			() => this.page.evaluate(
-				([ctx, opts]) => {
-					// @ts-expect-error axe is injected globally
-					return window.axe.run(ctx, opts);
-				},
-				[context, runOptions] as const
-			),
+			() =>
+				this.page.evaluate(
+					([ctx, opts]) => {
+						// @ts-expect-error axe is injected globally
+						return window.axe.run(ctx, opts);
+					},
+					[context, runOptions] as const
+				),
 			'runAccessibilityScan',
 			this.options.logger
 		);
@@ -1047,47 +1071,44 @@ export class PlaywrightDriver {
 		// Filter out violations for specific elements based on excludeRules
 		let filteredViolations = results.violations;
 		if (options?.excludeRules) {
-			filteredViolations = results.violations.map((violation: AxeResults['violations'][number]) => {
-				const excludePatterns = options.excludeRules![violation.id];
-				if (!excludePatterns) {
-					return violation;
-				}
-				// Filter out nodes that match any of the exclude patterns
-				const filteredNodes = violation.nodes.filter((node: AxeResults['violations'][number]['nodes'][number]) => {
-					const target = node.target.join(' ');
-					const html = node.html || '';
-					// Check if any exclude pattern appears in target or HTML
-					return !excludePatterns.some(pattern => target.includes(pattern) || html.includes(pattern));
-				});
-				return { ...violation, nodes: filteredNodes };
-			}).filter((violation: AxeResults['violations'][number]) => violation.nodes.length > 0);
+			filteredViolations = results.violations
+				.map((violation: AxeResults['violations'][number]) => {
+					const excludePatterns = options.excludeRules![violation.id];
+					if (!excludePatterns) {
+						return violation;
+					}
+					// Filter out nodes that match any of the exclude patterns
+					const filteredNodes = violation.nodes.filter((node: AxeResults['violations'][number]['nodes'][number]) => {
+						const target = node.target.join(' ');
+						const html = node.html || '';
+						// Check if any exclude pattern appears in target or HTML
+						return !excludePatterns.some(pattern => target.includes(pattern) || html.includes(pattern));
+					});
+					return { ...violation, nodes: filteredNodes };
+				})
+				.filter((violation: AxeResults['violations'][number]) => violation.nodes.length > 0);
 		}
 
 		if (filteredViolations.length > 0) {
-			const violationMessages = filteredViolations.map((violation: AxeResults['violations'][number]) => {
-				const nodes = violation.nodes.map((node: AxeResults['violations'][number]['nodes'][number]) => {
-					const target = node.target.join(' > ');
-					const html = node.html || 'N/A';
-					// Extract class from HTML for easier identification
-					const classMatch = html.match(/class="([^"]+)"/);
-					const className = classMatch ? classMatch[1] : 'no class';
-					return [
-						`  Element: ${target}`,
-						`    Class: ${className}`,
-						`    HTML: ${html}`,
-						`    Issue: ${node.failureSummary}`
-					].join('\n');
-				}).join('\n\n');
-				return [
-					`[${violation.id}] ${violation.help} (${violation.impact})`,
-					`  Help URL: ${violation.helpUrl}`,
-					nodes
-				].join('\n');
-			}).join('\n\n---\n\n');
+			const violationMessages = filteredViolations
+				.map((violation: AxeResults['violations'][number]) => {
+					const nodes = violation.nodes
+						.map((node: AxeResults['violations'][number]['nodes'][number]) => {
+							const target = node.target.join(' > ');
+							const html = node.html || 'N/A';
+							// Extract class from HTML for easier identification
+							const classMatch = html.match(/class="([^"]+)"/);
+							const className = classMatch ? classMatch[1] : 'no class';
+							return [`  Element: ${target}`, `    Class: ${className}`, `    HTML: ${html}`, `    Issue: ${node.failureSummary}`].join('\n');
+						})
+						.join('\n\n');
+					return [`[${violation.id}] ${violation.help} (${violation.impact})`, `  Help URL: ${violation.helpUrl}`, nodes].join('\n');
+				})
+				.join('\n\n---\n\n');
 
 			throw new Error(
 				`Accessibility violations found:\n\n${violationMessages}\n\n` +
-				`Total: ${filteredViolations.length} violation(s) affecting ${filteredViolations.reduce((sum: number, v: AxeResults['violations'][number]) => sum + v.nodes.length, 0)} element(s)`
+					`Total: ${filteredViolations.length} violation(s) affecting ${filteredViolations.reduce((sum: number, v: AxeResults['violations'][number]) => sum + v.nodes.length, 0)} element(s)`
 			);
 		}
 	}

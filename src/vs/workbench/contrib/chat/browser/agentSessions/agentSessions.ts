@@ -34,7 +34,7 @@ export enum AgentSessionProviders {
 	Growth = SessionType.Growth,
 	AgentHostCopilot = SessionType.AgentHostCopilot,
 	AgentHostClaude = SessionType.AgentHostClaude,
-	AgentHostCodex = SessionType.AgentHostCodex,
+	AgentHostCodex = SessionType.AgentHostCodex
 }
 
 /**
@@ -46,8 +46,7 @@ export enum AgentSessionProviders {
 export type AgentSessionTarget = AgentSessionProviders | (string & {});
 
 export function isBuiltInAgentSessionProvider(provider: AgentSessionTarget): boolean {
-	return provider === AgentSessionProviders.Local ||
-		provider === AgentSessionProviders.Cloud;
+	return provider === AgentSessionProviders.Local || provider === AgentSessionProviders.Cloud;
 }
 
 export function getAgentSessionProvider(sessionResource: URI | string): AgentSessionProviders | undefined {
@@ -69,11 +68,11 @@ export function getAgentSessionProvider(sessionResource: URI | string): AgentSes
 export function getAgentSessionProviderName(provider: AgentSessionTarget): string {
 	switch (provider) {
 		case AgentSessionProviders.Local:
-			return localize('chat.session.providerLabel.local', "Local");
+			return localize('chat.session.providerLabel.local', 'Local');
 		case AgentSessionProviders.Background:
-			return localize('chat.session.providerLabel.background', "Copilot CLI");
+			return localize('chat.session.providerLabel.background', 'Copilot CLI');
 		case AgentSessionProviders.Cloud:
-			return localize('chat.session.providerLabel.cloud', "Cloud");
+			return localize('chat.session.providerLabel.cloud', 'Cloud');
 		case AgentSessionProviders.AgentHostClaude:
 			return 'Claude';
 		case AgentSessionProviders.Codex:
@@ -82,7 +81,7 @@ export function getAgentSessionProviderName(provider: AgentSessionTarget): strin
 		case AgentSessionProviders.Growth:
 			return 'Growth';
 		case AgentSessionProviders.AgentHostCopilot:
-			return localize('chat.session.providerLabel.agentHostCopilot', "Copilot");
+			return localize('chat.session.providerLabel.agentHostCopilot', 'Copilot');
 		default:
 			return provider;
 	}
@@ -143,21 +142,42 @@ export function getAgentCanContinueIn(provider: AgentSessionTarget): boolean {
 export function getAgentSessionProviderDescription(provider: AgentSessionTarget): string {
 	switch (provider) {
 		case AgentSessionProviders.Local:
-			return localize('chat.session.providerDescription.local', "Run tasks within VS Code's long-standing proprietary agent harness. The agent works in VS Code's extension host, iterates via chat, and works interactively to implement changes on your main workspace.");
+			return localize(
+				'chat.session.providerDescription.local',
+				"Run tasks within VS Code's long-standing proprietary agent harness. The agent works in VS Code's extension host, iterates via chat, and works interactively to implement changes on your main workspace."
+			);
 		case AgentSessionProviders.Background:
-			return localize('chat.session.providerDescription.background', "Delegate tasks to a background agent running locally on your machine. The agent iterates via chat and works asynchronously in a Git worktree to implement changes isolated from your main workspace using the GitHub Copilot CLI.");
+			return localize(
+				'chat.session.providerDescription.background',
+				'Delegate tasks to a background agent running locally on your machine. The agent iterates via chat and works asynchronously in a Git worktree to implement changes isolated from your main workspace using the GitHub Copilot CLI.'
+			);
 		case AgentSessionProviders.Cloud:
-			return localize('chat.session.providerDescription.cloud', "Delegate tasks to the GitHub Copilot coding agent. The agent iterates via chat and works asynchronously in the cloud to implement changes and pull requests as needed.");
+			return localize(
+				'chat.session.providerDescription.cloud',
+				'Delegate tasks to the GitHub Copilot coding agent. The agent iterates via chat and works asynchronously in the cloud to implement changes and pull requests as needed.'
+			);
 		case AgentSessionProviders.AgentHostClaude:
-			return localize('chat.session.providerDescription.claude', "Delegate tasks to the Claude Agent SDK using the Claude models included in your GitHub Copilot subscription. The agent iterates via chat and works interactively to implement changes on your main workspace.");
+			return localize(
+				'chat.session.providerDescription.claude',
+				'Delegate tasks to the Claude Agent SDK using the Claude models included in your GitHub Copilot subscription. The agent iterates via chat and works interactively to implement changes on your main workspace.'
+			);
 		case AgentSessionProviders.Codex:
-			return localize('chat.session.providerDescription.codex', "Open a new Codex session using the Codex extension from OpenAI. Codex sessions can be managed from the chat sessions view.");
+			return localize(
+				'chat.session.providerDescription.codex',
+				'Open a new Codex session using the Codex extension from OpenAI. Codex sessions can be managed from the chat sessions view.'
+			);
 		case AgentSessionProviders.AgentHostCodex:
-			return localize('chat.session.providerDescription.agentHostCodex', "Work with OpenAI's Codex agent using your ChatGPT or GitHub Copilot subscription.");
+			return localize(
+				'chat.session.providerDescription.agentHostCodex',
+				"Work with OpenAI's Codex agent using your ChatGPT or GitHub Copilot subscription."
+			);
 		case AgentSessionProviders.Growth:
-			return localize('chat.session.providerDescription.growth', "Learn about Copilot features.");
+			return localize('chat.session.providerDescription.growth', 'Learn about Copilot features.');
 		case AgentSessionProviders.AgentHostCopilot:
-			return localize('chat.session.providerDescription.agentHostCopilot', "Run tasks using the Copilot SDK, which is the agent experience shared consistently across GitHub Copilot products. The agent works in the Agent Host, which lets sessions continue in the background, independently of an editor window.");
+			return localize(
+				'chat.session.providerDescription.agentHostCopilot',
+				'Run tasks using the Copilot SDK, which is the agent experience shared consistently across GitHub Copilot products. The agent works in the Agent Host, which lets sessions continue in the background, independently of an editor window.'
+			);
 		default:
 			return '';
 	}
@@ -165,16 +185,15 @@ export function getAgentSessionProviderDescription(provider: AgentSessionTarget)
 
 export enum AgentSessionsViewerOrientation {
 	Stacked = 1,
-	SideBySide,
+	SideBySide
 }
 
 export enum AgentSessionsViewerPosition {
 	Left = 1,
-	Right,
+	Right
 }
 
 export interface IAgentSessionsControl {
-
 	readonly element: HTMLElement | undefined;
 
 	refresh(reason?: AgentSessionRefreshReason): void;
@@ -192,19 +211,19 @@ export interface IAgentSessionsControl {
 export const agentSessionReadIndicatorForeground = registerColor(
 	'agentSessionReadIndicator.foreground',
 	{ dark: transparent(foreground, 0.2), light: transparent(foreground, 0.2), hcDark: null, hcLight: null },
-	localize('agentSessionReadIndicatorForeground', "Foreground color for the read indicator in an agent session.")
+	localize('agentSessionReadIndicatorForeground', 'Foreground color for the read indicator in an agent session.')
 );
 
 export const agentSessionSelectedBadgeBorder = registerColor(
 	'agentSessionSelectedBadge.border',
 	{ dark: transparent(listActiveSelectionForeground, 0.3), light: transparent(listActiveSelectionForeground, 0.3), hcDark: foreground, hcLight: foreground },
-	localize('agentSessionSelectedBadgeBorder', "Border color for the badges in selected agent session items.")
+	localize('agentSessionSelectedBadgeBorder', 'Border color for the badges in selected agent session items.')
 );
 
 export const agentSessionSelectedUnfocusedBadgeBorder = registerColor(
 	'agentSessionSelectedUnfocusedBadge.border',
 	{ dark: transparent(foreground, 0.3), light: transparent(foreground, 0.3), hcDark: foreground, hcLight: foreground },
-	localize('agentSessionSelectedUnfocusedBadgeBorder', "Border color for the badges in selected agent session items when the view is unfocused.")
+	localize('agentSessionSelectedUnfocusedBadgeBorder', 'Border color for the badges in selected agent session items when the view is unfocused.')
 );
 
 export const AGENT_SESSION_RENAME_ACTION_ID = 'agentSession.rename';

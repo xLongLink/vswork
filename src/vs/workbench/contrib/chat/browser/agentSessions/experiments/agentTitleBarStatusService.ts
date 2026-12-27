@@ -16,7 +16,7 @@ export enum AgentStatusMode {
 	/** Session ready mode showing session title + Enter button (before entering projection) */
 	SessionReady = 'sessionReady',
 	/** Session mode showing session title + Esc button (inside projection) */
-	Session = 'session',
+	Session = 'session'
 }
 
 export interface IAgentStatusSessionInfo {
@@ -88,14 +88,17 @@ export const IAgentTitleBarStatusService = createDecorator<IAgentTitleBarStatusS
 //#region Agent Status Service Implementation
 
 export class AgentTitleBarStatusService extends Disposable implements IAgentTitleBarStatusService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private _mode: AgentStatusMode = AgentStatusMode.Default;
-	get mode(): AgentStatusMode { return this._mode; }
+	get mode(): AgentStatusMode {
+		return this._mode;
+	}
 
 	private _sessionInfo: IAgentStatusSessionInfo | undefined;
-	get sessionInfo(): IAgentStatusSessionInfo | undefined { return this._sessionInfo; }
+	get sessionInfo(): IAgentStatusSessionInfo | undefined {
+		return this._sessionInfo;
+	}
 
 	private readonly _onDidChangeMode = this._register(new Emitter<AgentStatusMode>());
 	readonly onDidChangeMode = this._onDidChangeMode.event;

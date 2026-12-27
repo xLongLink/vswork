@@ -16,7 +16,6 @@ import { IPointerHandlerHelper } from './mouseHandler.js';
 import { MouseTarget, MouseTargetFactory } from './mouseTarget.js';
 
 export abstract class DragScrolling extends Disposable {
-
 	private _operation: DragScrollingOperation | null;
 
 	constructor(
@@ -53,7 +52,6 @@ export abstract class DragScrolling extends Disposable {
 }
 
 export abstract class DragScrollingOperation extends Disposable {
-
 	protected _position: IMouseTargetOutsideEditor;
 	protected _mouseEvent: EditorMouseEvent;
 	private _lastTime: number;
@@ -95,7 +93,6 @@ export abstract class DragScrollingOperation extends Disposable {
 	}
 
 	protected abstract _execute(): void;
-
 }
 
 export class TopBottomDragScrolling extends DragScrolling {
@@ -105,7 +102,6 @@ export class TopBottomDragScrolling extends DragScrolling {
 }
 
 export class TopBottomDragScrollingOperation extends DragScrollingOperation {
-
 	/**
 	 * get the number of lines per second to auto-scroll
 	 */
@@ -128,14 +124,17 @@ export class TopBottomDragScrollingOperation extends DragScrollingOperation {
 		const scrollSpeedInLines = this._getScrollSpeed();
 		const elapsed = this._tick();
 		const scrollInPixels = scrollSpeedInLines * (elapsed / 1000) * lineHeight;
-		const scrollValue = (this._position.outsidePosition === 'above' ? -scrollInPixels : scrollInPixels);
+		const scrollValue = this._position.outsidePosition === 'above' ? -scrollInPixels : scrollInPixels;
 
 		this._context.viewModel.viewLayout.deltaScrollNow(0, scrollValue);
 		this._viewHelper.renderNow();
 
 		const viewportData = this._context.viewLayout.getLinesViewportData();
-		const edgeLineNumber = (this._position.outsidePosition === 'above' ? viewportData.startLineNumber : viewportData.endLineNumber);
-		const cannotScrollAnymore = (this._position.outsidePosition === 'above' ? viewportData.startLineNumber === 1 : viewportData.endLineNumber === this._context.viewModel.getLineCount());
+		const edgeLineNumber = this._position.outsidePosition === 'above' ? viewportData.startLineNumber : viewportData.endLineNumber;
+		const cannotScrollAnymore =
+			this._position.outsidePosition === 'above'
+				? viewportData.startLineNumber === 1
+				: viewportData.endLineNumber === this._context.viewModel.getLineCount();
 
 		// First, try to find a position that matches the horizontal position of the mouse
 		let mouseTarget: IMouseTarget;
@@ -148,9 +147,19 @@ export class TopBottomDragScrollingOperation extends DragScrollingOperation {
 		}
 		if (!mouseTarget.position || mouseTarget.position.lineNumber !== edgeLineNumber || cannotScrollAnymore) {
 			if (this._position.outsidePosition === 'above') {
-				mouseTarget = MouseTarget.createOutsideEditor(this._position.mouseColumn, new Position(edgeLineNumber, 1), 'above', this._position.outsideDistance);
+				mouseTarget = MouseTarget.createOutsideEditor(
+					this._position.mouseColumn,
+					new Position(edgeLineNumber, 1),
+					'above',
+					this._position.outsideDistance
+				);
 			} else {
-				mouseTarget = MouseTarget.createOutsideEditor(this._position.mouseColumn, new Position(edgeLineNumber, this._context.viewModel.getLineMaxColumn(edgeLineNumber)), 'below', this._position.outsideDistance);
+				mouseTarget = MouseTarget.createOutsideEditor(
+					this._position.mouseColumn,
+					new Position(edgeLineNumber, this._context.viewModel.getLineMaxColumn(edgeLineNumber)),
+					'below',
+					this._position.outsideDistance
+				);
 			}
 		}
 
@@ -166,7 +175,6 @@ export class LeftRightDragScrolling extends DragScrolling {
 }
 
 export class LeftRightDragScrollingOperation extends DragScrollingOperation {
-
 	/**
 	 * get the number of cols per second to auto-scroll
 	 */
@@ -188,7 +196,7 @@ export class LeftRightDragScrollingOperation extends DragScrollingOperation {
 		const scrollSpeedInChars = this._getScrollSpeed();
 		const elapsed = this._tick();
 		const scrollInPixels = scrollSpeedInChars * (elapsed / 1000) * charWidth * 0.5;
-		const scrollValue = (this._position.outsidePosition === 'left' ? -scrollInPixels : scrollInPixels);
+		const scrollValue = this._position.outsidePosition === 'left' ? -scrollInPixels : scrollInPixels;
 
 		this._context.viewModel.viewLayout.deltaScrollNow(scrollValue, 0);
 		this._viewHelper.renderNow();

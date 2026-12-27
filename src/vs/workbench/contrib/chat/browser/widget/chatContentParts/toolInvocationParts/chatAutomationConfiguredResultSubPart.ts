@@ -21,7 +21,6 @@ import '../media/chatSessionCreatedResult.css';
  * Renders an Automation create/update result, with navigation where the Automations view is available.
  */
 export class ChatAutomationConfiguredResultSubPart extends BaseChatToolInvocationSubPart {
-
 	public readonly domNode: HTMLElement;
 	public readonly codeblocks: IChatCodeBlockInfo[] = [];
 
@@ -31,29 +30,30 @@ export class ChatAutomationConfiguredResultSubPart extends BaseChatToolInvocatio
 		_context: IChatContentPartRenderContext,
 		_renderer: IMarkdownRenderer,
 		@ICommandService private readonly commandService: ICommandService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super(toolInvocation);
 
 		this.domNode = dom.$('.chat-open-session-result');
-		const label = data.operation === 'created'
-			? localize('automationConfigured.created', "Created an automation: {0}", data.automationName)
-			: localize('automationConfigured.updated', "Edited an automation: {0}", data.automationName);
+		const label =
+			data.operation === 'created'
+				? localize('automationConfigured.created', 'Created an automation: {0}', data.automationName)
+				: localize('automationConfigured.updated', 'Edited an automation: {0}', data.automationName);
 		if (!environmentService.isSessionsWindow) {
 			this.domNode.textContent = label;
 			return;
 		}
 		// `ButtonWithIcon` keeps the `codicon-*` classes off the button root, where they would restyle the label text.
-		const button = this._register(new ButtonWithIcon(this.domNode, {
-			...defaultButtonStyles,
-			secondary: true,
-			title: localize('automationConfigured.open', "Open automation {0}", data.automationName),
-		}));
+		const button = this._register(
+			new ButtonWithIcon(this.domNode, {
+				...defaultButtonStyles,
+				secondary: true,
+				title: localize('automationConfigured.open', 'Open automation {0}', data.automationName)
+			})
+		);
 		button.element.classList.add('chat-open-session-button');
 		button.label = label;
 		button.icon = Codicon.calendar;
-		this._register(button.onDidClick(() => this.commandService.executeCommand(
-			'sessionsView.manageAutomations',
-		)));
+		this._register(button.onDidClick(() => this.commandService.executeCommand('sessionsView.manageAutomations')));
 	}
 }

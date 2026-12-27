@@ -16,7 +16,13 @@ import { TestConfigurationService } from '../../../../../../platform/configurati
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { IChatModelReference, IChatService } from '../../../../chat/common/chatService/chatService.js';
 import { ChatAgentLocation, ChatConfiguration } from '../../../../chat/common/constants.js';
-import { IChatNewSessionRequest, IChatSessionItem, IChatSessionsService, ResolvedChatSessionsExtensionPoint, SessionType } from '../../../../chat/common/chatSessionsService.js';
+import {
+	IChatNewSessionRequest,
+	IChatSessionItem,
+	IChatSessionsService,
+	ResolvedChatSessionsExtensionPoint,
+	SessionType
+} from '../../../../chat/common/chatSessionsService.js';
 import { getTerminalChatSessionMeta, TerminalChatSessionResolver } from '../../browser/terminalChatSessionResolver.js';
 
 const terminalContribution: ResolvedChatSessionsExtensionPoint = {
@@ -25,13 +31,13 @@ const terminalContribution: ResolvedChatSessionsExtensionPoint = {
 	displayName: 'Agent Host Copilot',
 	description: 'Test contribution',
 	icon: undefined,
-	locations: [ChatAgentLocation.Terminal],
+	locations: [ChatAgentLocation.Terminal]
 };
 
 const agentHostItem: IChatSessionItem = {
 	resource: URI.from({ scheme: SessionType.AgentHostCopilot, path: '/terminal-session' }),
 	label: 'Terminal session',
-	timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: 0 },
+	timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: 0 }
 };
 
 const terminalShellType = 'pwsh';
@@ -115,26 +121,29 @@ suite('TerminalChatSessionResolver', () => {
 
 		const result = await resolver.resolve(CancellationToken.None, terminalShellType, terminalOperatingSystem);
 
-		assert.deepStrictEqual({
-			usesAgentHostReference: result?.modelRef === agentHostReference,
-			lockToAgent: result?.lockToAgent?.type,
-			request: chatSessionsService.request,
-			creationCalls: chatSessionsService.creationCalls,
-			agentHostAcquisitions: chatService.agentHostAcquisitions,
-			localSessionStarts: chatService.localSessionStarts,
-		}, {
-			usesAgentHostReference: true,
-			lockToAgent: SessionType.AgentHostCopilot,
-			request: { prompt: '', isEphemeral: true, _meta: meta },
-			creationCalls: 1,
-			agentHostAcquisitions: 1,
-			localSessionStarts: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				usesAgentHostReference: result?.modelRef === agentHostReference,
+				lockToAgent: result?.lockToAgent?.type,
+				request: chatSessionsService.request,
+				creationCalls: chatSessionsService.creationCalls,
+				agentHostAcquisitions: chatService.agentHostAcquisitions,
+				localSessionStarts: chatService.localSessionStarts
+			},
+			{
+				usesAgentHostReference: true,
+				lockToAgent: SessionType.AgentHostCopilot,
+				request: { prompt: '', isEphemeral: true, _meta: meta },
+				creationCalls: 1,
+				agentHostAcquisitions: 1,
+				localSessionStarts: 0
+			}
+		);
 	});
 
 	test('produces terminal surface metadata when the shell is not yet known', () => {
 		assert.deepStrictEqual(getTerminalChatSessionMeta(undefined, OperatingSystem.Linux), {
-			'vscode.chat.surface': { surface: 'terminal', osName: 'Linux' },
+			'vscode.chat.surface': { surface: 'terminal', osName: 'Linux' }
 		});
 	});
 
@@ -143,21 +152,24 @@ suite('TerminalChatSessionResolver', () => {
 
 		const result = await resolver.resolve(CancellationToken.None, terminalShellType, terminalOperatingSystem);
 
-		assert.deepStrictEqual({
-			usesLocalReference: result?.modelRef === chatService.localReference,
-			lockToAgent: result?.lockToAgent?.type,
-			contributionLookups: chatSessionsService.contributionLookups,
-			creationCalls: chatSessionsService.creationCalls,
-			agentHostAcquisitions: chatService.agentHostAcquisitions,
-			localSessionStarts: chatService.localSessionStarts,
-		}, {
-			usesLocalReference: true,
-			lockToAgent: undefined,
-			contributionLookups: 0,
-			creationCalls: 0,
-			agentHostAcquisitions: 0,
-			localSessionStarts: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				usesLocalReference: result?.modelRef === chatService.localReference,
+				lockToAgent: result?.lockToAgent?.type,
+				contributionLookups: chatSessionsService.contributionLookups,
+				creationCalls: chatSessionsService.creationCalls,
+				agentHostAcquisitions: chatService.agentHostAcquisitions,
+				localSessionStarts: chatService.localSessionStarts
+			},
+			{
+				usesLocalReference: true,
+				lockToAgent: undefined,
+				contributionLookups: 0,
+				creationCalls: 0,
+				agentHostAcquisitions: 0,
+				localSessionStarts: 1
+			}
+		);
 	});
 
 	test('falls back to a local session when Agent Host returns undefined', async () => {
@@ -165,19 +177,22 @@ suite('TerminalChatSessionResolver', () => {
 
 		const result = await resolver.resolve(CancellationToken.None, terminalShellType, terminalOperatingSystem);
 
-		assert.deepStrictEqual({
-			usesLocalReference: result?.modelRef === chatService.localReference,
-			lockToAgent: result?.lockToAgent?.type,
-			creationCalls: chatSessionsService.creationCalls,
-			agentHostAcquisitions: chatService.agentHostAcquisitions,
-			localSessionStarts: chatService.localSessionStarts,
-		}, {
-			usesLocalReference: true,
-			lockToAgent: undefined,
-			creationCalls: 1,
-			agentHostAcquisitions: 1,
-			localSessionStarts: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				usesLocalReference: result?.modelRef === chatService.localReference,
+				lockToAgent: result?.lockToAgent?.type,
+				creationCalls: chatSessionsService.creationCalls,
+				agentHostAcquisitions: chatService.agentHostAcquisitions,
+				localSessionStarts: chatService.localSessionStarts
+			},
+			{
+				usesLocalReference: true,
+				lockToAgent: undefined,
+				creationCalls: 1,
+				agentHostAcquisitions: 1,
+				localSessionStarts: 1
+			}
+		);
 	});
 
 	test('falls back to a local session and reports Agent Host failures', async () => {
@@ -188,19 +203,22 @@ suite('TerminalChatSessionResolver', () => {
 		try {
 			const result = await resolver.resolve(CancellationToken.None, terminalShellType, terminalOperatingSystem);
 
-			assert.deepStrictEqual({
-				usesLocalReference: result?.modelRef === chatService.localReference,
-				lockToAgent: result?.lockToAgent?.type,
-				creationCalls: chatSessionsService.creationCalls,
-				localSessionStarts: chatService.localSessionStarts,
-				reportedErrors,
-			}, {
-				usesLocalReference: true,
-				lockToAgent: undefined,
-				creationCalls: 1,
-				localSessionStarts: 1,
-				reportedErrors: ['Agent Host unavailable'],
-			});
+			assert.deepStrictEqual(
+				{
+					usesLocalReference: result?.modelRef === chatService.localReference,
+					lockToAgent: result?.lockToAgent?.type,
+					creationCalls: chatSessionsService.creationCalls,
+					localSessionStarts: chatService.localSessionStarts,
+					reportedErrors
+				},
+				{
+					usesLocalReference: true,
+					lockToAgent: undefined,
+					creationCalls: 1,
+					localSessionStarts: 1,
+					reportedErrors: ['Agent Host unavailable']
+				}
+			);
 		} finally {
 			setUnexpectedErrorHandler(originalErrorHandler);
 		}
@@ -215,15 +233,18 @@ suite('TerminalChatSessionResolver', () => {
 			cancellationPropagated = isCancellationError(error);
 		}
 
-		assert.deepStrictEqual({
-			cancellationPropagated,
-			creationCalls: chatSessionsService.creationCalls,
-			localSessionStarts: chatService.localSessionStarts,
-		}, {
-			cancellationPropagated: true,
-			creationCalls: 1,
-			localSessionStarts: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				cancellationPropagated,
+				creationCalls: chatSessionsService.creationCalls,
+				localSessionStarts: chatService.localSessionStarts
+			},
+			{
+				cancellationPropagated: true,
+				creationCalls: 1,
+				localSessionStarts: 0
+			}
+		);
 	});
 
 	test('disposes an Agent Host session acquired after cancellation', async () => {
@@ -238,15 +259,18 @@ suite('TerminalChatSessionResolver', () => {
 		pendingAcquisition.complete(agentHostReference);
 		const result = await resolving;
 
-		assert.deepStrictEqual({
-			result,
-			localSessionStarts: chatService.localSessionStarts,
-			disposeCalls: agentHostReference.disposeCalls,
-		}, {
-			result: undefined,
-			localSessionStarts: 0,
-			disposeCalls: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				result,
+				localSessionStarts: chatService.localSessionStarts,
+				disposeCalls: agentHostReference.disposeCalls
+			},
+			{
+				result: undefined,
+				localSessionStarts: 0,
+				disposeCalls: 1
+			}
+		);
 	});
 
 	test('reports the contribution to lock to, and none for local fallbacks', async () => {
@@ -255,14 +279,17 @@ suite('TerminalChatSessionResolver', () => {
 		chatService.agentHostReference = undefined;
 		const localResolution = await resolver.resolve(CancellationToken.None, terminalShellType, terminalOperatingSystem);
 
-		assert.deepStrictEqual({
-			agentHostLocksToContribution: agentHostResolution?.lockToAgent === terminalContribution,
-			agentHostLockAgentId: agentHostResolution?.lockToAgent?.type,
-			localLockToAgent: localResolution?.lockToAgent,
-		}, {
-			agentHostLocksToContribution: true,
-			agentHostLockAgentId: SessionType.AgentHostCopilot,
-			localLockToAgent: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				agentHostLocksToContribution: agentHostResolution?.lockToAgent === terminalContribution,
+				agentHostLockAgentId: agentHostResolution?.lockToAgent?.type,
+				localLockToAgent: localResolution?.lockToAgent
+			},
+			{
+				agentHostLocksToContribution: true,
+				agentHostLockAgentId: SessionType.AgentHostCopilot,
+				localLockToAgent: undefined
+			}
+		);
 	});
 });

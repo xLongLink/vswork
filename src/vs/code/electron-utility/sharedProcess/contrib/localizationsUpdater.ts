@@ -8,10 +8,7 @@ import { ILanguagePackService } from '../../../../platform/languagePacks/common/
 import { NativeLanguagePackService } from '../../../../platform/languagePacks/node/languagePacks.js';
 
 export class LocalizationsUpdater extends Disposable {
-
-	constructor(
-		@ILanguagePackService private readonly localizationsService: NativeLanguagePackService
-	) {
+	constructor(@ILanguagePackService private readonly localizationsService: NativeLanguagePackService) {
 		super();
 
 		this.updateLocalizations();

@@ -14,9 +14,9 @@ const cdSpec: Fig.Spec = {
 			{
 				name: '-',
 				description: 'Switch to the last used folder',
-				hidden: true,
-			},
-		],
+				hidden: true
+			}
+		]
 	}
 };
 

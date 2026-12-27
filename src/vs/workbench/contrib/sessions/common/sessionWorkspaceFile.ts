@@ -14,7 +14,12 @@ import { hasKey, isObject } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
 import { WORKSPACE_SUFFIX } from '../../../../platform/workspace/common/workspace.js';
-import { getStoredWorkspaceFolder, IStoredWorkspaceFolder, isStoredWorkspaceFolder, toWorkspaceFolders } from '../../../../platform/workspaces/common/workspaces.js';
+import {
+	getStoredWorkspaceFolder,
+	IStoredWorkspaceFolder,
+	isStoredWorkspaceFolder,
+	toWorkspaceFolders
+} from '../../../../platform/workspaces/common/workspaces.js';
 
 /** The name, icon and color stored in a `.code-workspace` file. */
 export interface ISessionWorkspaceFileMetadata {
@@ -57,12 +62,15 @@ interface IParsedWorkspaceFile {
 
 /** Reads and edits the workspace-file format shared by the Agents window's workspace services. */
 export class SessionWorkspaceFile {
-
-	constructor(private readonly extUri: IExtUri) { }
+	constructor(private readonly extUri: IExtUri) {}
 
 	/** A file name for an owned workspace file, so that VS Code names its window after the workspace. */
 	toFileName(name: string, isWindowsOS: boolean = isWindows): string {
-		const sanitized = name.trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-').replace(/^[.\s]+/, '').trim();
+		const sanitized = name
+			.trim()
+			.replace(/[\\/:*?"<>|\u0000-\u001f]/g, '-')
+			.replace(/^[.\s]+/, '')
+			.trim();
 		const fileName = `${sanitized}${WORKSPACE_SUFFIX}`;
 		// Names that the file system reserves, such as `CON` on Windows
 		return sanitized && isValidBasename(fileName, isWindowsOS) ? fileName : `workspace${WORKSPACE_SUFFIX}`;
@@ -80,7 +88,11 @@ export class SessionWorkspaceFile {
 	 */
 	parse(content: string, uri: URI, options?: { readonly remoteAuthority?: string }): ISessionWorkspaceFileContent {
 		const { stored, folders, skipped } = this._readWorkspaceFile(content, uri, options?.remoteAuthority);
-		return { ...this._readWorkspaceFileMetadata(stored, uri), folders: toWorkspaceFolders(folders, uri, this.extUri).map(folder => folder.uri), hasErrors: skipped.length > 0 };
+		return {
+			...this._readWorkspaceFileMetadata(stored, uri),
+			folders: toWorkspaceFolders(folders, uri, this.extUri).map(folder => folder.uri),
+			hasErrors: skipped.length > 0
+		};
 	}
 
 	/**
@@ -89,7 +101,11 @@ export class SessionWorkspaceFile {
 	 * Local files use URIs for remote folders. `remoteAuthority`, when set, is the remote VS Code opened the file in
 	 * and takes precedence over the file's own `remoteAuthority`.
 	 */
-	stringify(uri: URI, edit: ISessionWorkspaceFileEdit, options?: { readonly existing?: string; readonly forceAbsolute?: boolean; readonly remoteAuthority?: string }): string {
+	stringify(
+		uri: URI,
+		edit: ISessionWorkspaceFileEdit,
+		options?: { readonly existing?: string; readonly forceAbsolute?: boolean; readonly remoteAuthority?: string }
+	): string {
 		const existing = options?.existing !== undefined ? this._readWorkspaceFile(options.existing, uri, options.remoteAuthority) : undefined;
 		let content = options?.existing ?? '{}';
 		if (edit.folders) {
@@ -113,9 +129,11 @@ export class SessionWorkspaceFile {
 				}
 				seen.add(key);
 				const name = names.get(key);
-				folders.push(existing?.remotePaths || (!existing && uri.scheme === Schemas.file && options?.remoteAuthority)
-					? { ...(name ? { name } : {}), uri: folder.toString(true) }
-					: getStoredWorkspaceFolder(folder, !!options?.forceAbsolute, name, configFolder, this.extUri));
+				folders.push(
+					existing?.remotePaths || (!existing && uri.scheme === Schemas.file && options?.remoteAuthority)
+						? { ...(name ? { name } : {}), uri: folder.toString(true) }
+						: getStoredWorkspaceFolder(folder, !!options?.forceAbsolute, name, configFolder, this.extUri)
+				);
 			}
 			if (existing) {
 				folders.push(...existing.skipped);

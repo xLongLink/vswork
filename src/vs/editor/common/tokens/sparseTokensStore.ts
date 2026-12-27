@@ -15,7 +15,6 @@ import { ITextModel } from '../model.js';
  * Represents sparse tokens in a text model.
  */
 export class SparseTokensStore {
-
 	private _pieces: SparseMultilineTokens[];
 	private _isComplete: boolean;
 	private readonly _languageIdCodec: ILanguageIdCodec;
@@ -32,7 +31,7 @@ export class SparseTokensStore {
 	}
 
 	public isEmpty(): boolean {
-		return (this._pieces.length === 0);
+		return this._pieces.length === 0;
 	}
 
 	public set(pieces: SparseMultilineTokens[] | null, isComplete: boolean, textModel: ITextModel | undefined = undefined): void {
@@ -173,15 +172,15 @@ export class SparseTokensStore {
 			const bEndCharacter = Math.min(bTokens.getEndCharacter(bIndex), aTokens.getTextLength());
 			const bMetadata = bTokens.getMetadata(bIndex);
 
-			const bMask = (
-				((bMetadata & MetadataConsts.SEMANTIC_USE_ITALIC) ? MetadataConsts.ITALIC_MASK : 0)
-				| ((bMetadata & MetadataConsts.SEMANTIC_USE_BOLD) ? MetadataConsts.BOLD_MASK : 0)
-				| ((bMetadata & MetadataConsts.SEMANTIC_USE_UNDERLINE) ? MetadataConsts.UNDERLINE_MASK : 0)
-				| ((bMetadata & MetadataConsts.SEMANTIC_USE_STRIKETHROUGH) ? MetadataConsts.STRIKETHROUGH_MASK : 0)
-				| ((bMetadata & MetadataConsts.SEMANTIC_USE_FOREGROUND) ? MetadataConsts.FOREGROUND_MASK : 0)
-				| ((bMetadata & MetadataConsts.SEMANTIC_USE_BACKGROUND) ? MetadataConsts.BACKGROUND_MASK : 0)
-			) >>> 0;
-			const aMask = (~bMask) >>> 0;
+			const bMask =
+				((bMetadata & MetadataConsts.SEMANTIC_USE_ITALIC ? MetadataConsts.ITALIC_MASK : 0) |
+					(bMetadata & MetadataConsts.SEMANTIC_USE_BOLD ? MetadataConsts.BOLD_MASK : 0) |
+					(bMetadata & MetadataConsts.SEMANTIC_USE_UNDERLINE ? MetadataConsts.UNDERLINE_MASK : 0) |
+					(bMetadata & MetadataConsts.SEMANTIC_USE_STRIKETHROUGH ? MetadataConsts.STRIKETHROUGH_MASK : 0) |
+					(bMetadata & MetadataConsts.SEMANTIC_USE_FOREGROUND ? MetadataConsts.FOREGROUND_MASK : 0) |
+					(bMetadata & MetadataConsts.SEMANTIC_USE_BACKGROUND ? MetadataConsts.BACKGROUND_MASK : 0)) >>>
+				0;
+			const aMask = ~bMask >>> 0;
 
 			// push any token from `a` that is before `b`
 			while (aIndex < aLen && aTokens.getEndOffset(aIndex) <= bStartCharacter) {

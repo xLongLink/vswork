@@ -19,7 +19,7 @@ export interface INormalizedSessionModelPickerOptions extends ISessionModelPicke
 const DEFAULT_MODEL_PICKER_OPTIONS: INormalizedSessionModelPickerOptions = {
 	showUnavailableFeatured: false,
 	showManageModelsAction: false,
-	showAutoModel: true,
+	showAutoModel: true
 };
 
 export interface ISessionModelSelectionState {
@@ -36,14 +36,11 @@ export function normalizeModelPickerOptions(options: ISessionModelPickerOptions 
 	return {
 		...DEFAULT_MODEL_PICKER_OPTIONS,
 		...options,
-		showAutoModel: options?.showAutoModel ?? true,
+		showAutoModel: options?.showAutoModel ?? true
 	};
 }
 
-export function hasSelectableModel(
-	models: readonly ILanguageModelChatMetadataAndIdentifier[],
-	options: INormalizedSessionModelPickerOptions,
-): boolean {
+export function hasSelectableModel(models: readonly ILanguageModelChatMetadataAndIdentifier[], options: INormalizedSessionModelPickerOptions): boolean {
 	return models.length > 0 || options.showAutoModel;
 }
 
@@ -56,7 +53,7 @@ export const EMPTY_MODEL_SELECTION_STATE: ISessionModelSelectionState = {
 	pendingSelection: undefined,
 	models: [],
 	options: normalizeModelPickerOptions(undefined),
-	hasSelectableModel: false,
+	hasSelectableModel: false
 };
 
 /**
@@ -67,17 +64,15 @@ export function createModelSelectionState(
 	models: readonly ILanguageModelChatMetadataAndIdentifier[],
 	options: INormalizedSessionModelPickerOptions,
 	currentModel: ILanguageModelChatMetadataAndIdentifier | undefined,
-	pendingSelection: IPendingModelSelection | undefined,
+	pendingSelection: IPendingModelSelection | undefined
 ): ISessionModelSelectionState {
-	const displayedModel = currentModel && models.some(model => model.identifier === currentModel.identifier)
-		? currentModel
-		: undefined;
+	const displayedModel = currentModel && models.some(model => model.identifier === currentModel.identifier) ? currentModel : undefined;
 	return {
 		models,
 		options,
 		hasSelectableModel: hasSelectableModel(models, options),
 		// Nothing is shown while pending: the only correct answer is not available yet.
 		currentModel: pendingSelection ? undefined : displayedModel,
-		pendingSelection,
+		pendingSelection
 	};
 }

@@ -32,7 +32,8 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	id: 'workbench.action.closeQuickOpen',
 	weight: KeybindingWeight.WorkbenchContrib,
 	when: inQuickPickContext,
-	primary: KeyCode.Escape, secondary: [KeyMod.Shift | KeyCode.Escape],
+	primary: KeyCode.Escape,
+	secondary: [KeyMod.Shift | KeyCode.Escape],
 	handler: accessor => {
 		const quickInputService = accessor.get(IQuickInputService);
 		return quickInputService.cancel(QuickInputHideReason.Gesture);
@@ -122,78 +123,86 @@ KeybindingsRegistry.registerCommandAndKeybindingRule({
 	}
 });
 
-registerAction2(class QuickAccessAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.quickOpen',
-			title: localize2('quickOpen', "Go to File..."),
-			metadata: {
-				description: `Quick access`,
-				args: [{
-					name: 'prefix',
-					schema: {
-						'type': 'string'
-					}
-				}]
-			},
-			keybinding: {
-				weight: KeybindingWeight.WorkbenchContrib,
-				primary: globalQuickAccessKeybinding.primary,
-				secondary: globalQuickAccessKeybinding.secondary,
-				mac: globalQuickAccessKeybinding.mac
-			},
-			f1: true
-		});
-	}
-
-	run(accessor: ServicesAccessor, prefix: undefined): void {
-		const quickInputService = accessor.get(IQuickInputService);
-		quickInputService.quickAccess.show(typeof prefix === 'string' ? prefix : undefined, { preserveValue: typeof prefix === 'string' /* preserve as is if provided */ });
-	}
-});
-
-registerAction2(class QuickAccessAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.quickOpenWithModes',
-			title: localize('quickOpenWithModes', "Quick Open"),
-			icon: Codicon.search,
-			menu: {
-				id: MenuId.CommandCenterCenter,
-				order: 100
-			}
-		});
-	}
-
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const openClassicQuickAccess = (): void => {
-			const quickInputService = accessor.get(IQuickInputService);
-			const providerOptions: AnythingQuickAccessProviderRunOptions = {
-				includeHelp: true,
-				from: 'commandCenter',
-			};
-			quickInputService.quickAccess.show(undefined, {
-				preserveValue: true,
-				providerOptions
+registerAction2(
+	class QuickAccessAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.quickOpen',
+				title: localize2('quickOpen', 'Go to File...'),
+				metadata: {
+					description: `Quick access`,
+					args: [
+						{
+							name: 'prefix',
+							schema: {
+								'type': 'string'
+							}
+						}
+					]
+				},
+				keybinding: {
+					weight: KeybindingWeight.WorkbenchContrib,
+					primary: globalQuickAccessKeybinding.primary,
+					secondary: globalQuickAccessKeybinding.secondary,
+					mac: globalQuickAccessKeybinding.mac
+				},
+				f1: true
 			});
-		};
-
-		const configurationService = accessor.get(IConfigurationService);
-		const commandService = accessor.get(ICommandService);
-		const aiFeaturesDisabled = configurationService.getValue<boolean>(ChatAIDisabledSettingId) === true;
-		const useUnifiedQuickAccess = !aiFeaturesDisabled && configurationService.getValue<boolean>(UNIFIED_AGENTS_BAR_SETTING) === true;
-		if (useUnifiedQuickAccess) {
-			try {
-				await commandService.executeCommand('workbench.action.unifiedQuickAccess');
-			} catch {
-				openClassicQuickAccess();
-			}
-			return;
 		}
 
-		openClassicQuickAccess();
+		run(accessor: ServicesAccessor, prefix: undefined): void {
+			const quickInputService = accessor.get(IQuickInputService);
+			quickInputService.quickAccess.show(typeof prefix === 'string' ? prefix : undefined, {
+				preserveValue: typeof prefix === 'string' /* preserve as is if provided */
+			});
+		}
 	}
-});
+);
+
+registerAction2(
+	class QuickAccessAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.quickOpenWithModes',
+				title: localize('quickOpenWithModes', 'Quick Open'),
+				icon: Codicon.search,
+				menu: {
+					id: MenuId.CommandCenterCenter,
+					order: 100
+				}
+			});
+		}
+
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const openClassicQuickAccess = (): void => {
+				const quickInputService = accessor.get(IQuickInputService);
+				const providerOptions: AnythingQuickAccessProviderRunOptions = {
+					includeHelp: true,
+					from: 'commandCenter'
+				};
+				quickInputService.quickAccess.show(undefined, {
+					preserveValue: true,
+					providerOptions
+				});
+			};
+
+			const configurationService = accessor.get(IConfigurationService);
+			const commandService = accessor.get(ICommandService);
+			const aiFeaturesDisabled = configurationService.getValue<boolean>(ChatAIDisabledSettingId) === true;
+			const useUnifiedQuickAccess = !aiFeaturesDisabled && configurationService.getValue<boolean>(UNIFIED_AGENTS_BAR_SETTING) === true;
+			if (useUnifiedQuickAccess) {
+				try {
+					await commandService.executeCommand('workbench.action.unifiedQuickAccess');
+				} catch {
+					openClassicQuickAccess();
+				}
+				return;
+			}
+
+			openClassicQuickAccess();
+		}
+	}
+);
 
 CommandsRegistry.registerCommand('workbench.action.quickOpenPreviousEditor', async accessor => {
 	const quickInputService = accessor.get(IQuickInputService);
@@ -206,7 +215,6 @@ CommandsRegistry.registerCommand('workbench.action.quickOpenPreviousEditor', asy
 //#region Workbench actions
 
 class BaseQuickAccessNavigateAction extends Action2 {
-
 	constructor(
 		private id: string,
 		title: ILocalizedString,
@@ -229,52 +237,36 @@ class BaseQuickAccessNavigateAction extends Action2 {
 }
 
 class QuickAccessNavigateNextAction extends BaseQuickAccessNavigateAction {
-
 	constructor() {
 		super('workbench.action.quickOpenNavigateNext', localize2('quickNavigateNext', 'Navigate Next in Quick Open'), true, true);
 	}
 }
 
 class QuickAccessNavigatePreviousAction extends BaseQuickAccessNavigateAction {
-
 	constructor() {
 		super('workbench.action.quickOpenNavigatePrevious', localize2('quickNavigatePrevious', 'Navigate Previous in Quick Open'), false, true);
 	}
 }
 
 class QuickAccessSelectNextAction extends BaseQuickAccessNavigateAction {
-
 	constructor() {
-		super(
-			'workbench.action.quickOpenSelectNext',
-			localize2('quickSelectNext', 'Select Next in Quick Open'),
-			true,
-			false,
-			{
-				weight: KeybindingWeight.WorkbenchContrib + 50,
-				when: inQuickPickContext,
-				primary: 0,
-				mac: { primary: KeyMod.WinCtrl | KeyCode.KeyN }
-			}
-		);
+		super('workbench.action.quickOpenSelectNext', localize2('quickSelectNext', 'Select Next in Quick Open'), true, false, {
+			weight: KeybindingWeight.WorkbenchContrib + 50,
+			when: inQuickPickContext,
+			primary: 0,
+			mac: { primary: KeyMod.WinCtrl | KeyCode.KeyN }
+		});
 	}
 }
 
 class QuickAccessSelectPreviousAction extends BaseQuickAccessNavigateAction {
-
 	constructor() {
-		super(
-			'workbench.action.quickOpenSelectPrevious',
-			localize2('quickSelectPrevious', 'Select Previous in Quick Open'),
-			false,
-			false,
-			{
-				weight: KeybindingWeight.WorkbenchContrib + 50,
-				when: inQuickPickContext,
-				primary: 0,
-				mac: { primary: KeyMod.WinCtrl | KeyCode.KeyP }
-			}
-		);
+		super('workbench.action.quickOpenSelectPrevious', localize2('quickSelectPrevious', 'Select Previous in Quick Open'), false, false, {
+			weight: KeybindingWeight.WorkbenchContrib + 50,
+			when: inQuickPickContext,
+			primary: 0,
+			mac: { primary: KeyMod.WinCtrl | KeyCode.KeyP }
+		});
 	}
 }
 

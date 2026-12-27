@@ -4,7 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { IAuthenticationProvider, SyncStatus, SyncResource, IUserDataSyncResource, IResourcePreview } from '../../../../platform/userDataSync/common/userDataSync.js';
+import {
+	IAuthenticationProvider,
+	SyncStatus,
+	SyncResource,
+	IUserDataSyncResource,
+	IResourcePreview
+} from '../../../../platform/userDataSync/common/userDataSync.js';
 import { Event } from '../../../../base/common/event.js';
 import { ContextKeyExpr, RawContextKey } from '../../../../platform/contextkey/common/contextkey.js';
 import { localize, localize2 } from '../../../../nls.js';
@@ -55,30 +61,40 @@ export interface IUserDataSyncWorkbenchService {
 
 export function getSyncAreaLabel(source: SyncResource): string {
 	switch (source) {
-		case SyncResource.Settings: return localize('settings', "Settings");
-		case SyncResource.Keybindings: return localize('keybindings', "Keyboard Shortcuts");
-		case SyncResource.Snippets: return localize('snippets', "Snippets");
-		case SyncResource.Prompts: return localize('prompts', "Prompts and Instructions");
-		case SyncResource.Tasks: return localize('tasks', "Tasks");
-		case SyncResource.Mcp: return localize('mcp', "MCP Servers");
-		case SyncResource.Extensions: return localize('extensions', "Extensions");
-		case SyncResource.GlobalState: return localize('ui state label', "UI State");
-		case SyncResource.Profiles: return localize('profiles', "Profiles");
-		case SyncResource.WorkspaceState: return localize('workspace state label', "Workspace State");
+		case SyncResource.Settings:
+			return localize('settings', 'Settings');
+		case SyncResource.Keybindings:
+			return localize('keybindings', 'Keyboard Shortcuts');
+		case SyncResource.Snippets:
+			return localize('snippets', 'Snippets');
+		case SyncResource.Prompts:
+			return localize('prompts', 'Prompts and Instructions');
+		case SyncResource.Tasks:
+			return localize('tasks', 'Tasks');
+		case SyncResource.Mcp:
+			return localize('mcp', 'MCP Servers');
+		case SyncResource.Extensions:
+			return localize('extensions', 'Extensions');
+		case SyncResource.GlobalState:
+			return localize('ui state label', 'UI State');
+		case SyncResource.Profiles:
+			return localize('profiles', 'Profiles');
+		case SyncResource.WorkspaceState:
+			return localize('workspace state label', 'Workspace State');
 	}
 }
 
 export const enum AccountStatus {
 	Uninitialized = 'uninitialized',
 	Unavailable = 'unavailable',
-	Available = 'available',
+	Available = 'available'
 }
 
 export interface IUserDataSyncConflictsView extends IView {
 	open(conflict: IResourcePreview): Promise<void>;
 }
 
-export const SYNC_TITLE: ILocalizedString = localize2('sync category', "Settings Sync");
+export const SYNC_TITLE: ILocalizedString = localize2('sync category', 'Settings Sync');
 
 export const SYNC_VIEW_ICON = registerIcon('settings-sync-view-icon', Codicon.sync, localize('syncViewIcon', 'View icon of the Settings Sync view.'));
 
@@ -100,7 +116,7 @@ export const SYNC_CONFLICTS_VIEW_ID = 'workbench.views.sync.conflicts';
 
 export const DOWNLOAD_ACTIVITY_ACTION_DESCRIPTOR: Readonly<IAction2Options> = {
 	id: 'workbench.userDataSync.actions.downloadSyncActivity',
-	title: localize2('download sync activity title', "Download Settings Sync Activity"),
+	title: localize2('download sync activity title', 'Download Settings Sync Activity'),
 	category: Categories.Developer,
 	f1: true,
 	precondition: ContextKeyExpr.and(CONTEXT_ACCOUNT_STATE.isEqualTo(AccountStatus.Available), CONTEXT_SYNC_STATE.notEqualsTo(SyncStatus.Uninitialized))

@@ -13,7 +13,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 import { flakySuite, getRandomTestPath } from './testUtils.js';
 
 flakySuite('Crypto', () => {
-
 	let testDir: string;
 
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -39,9 +38,6 @@ flakySuite('Crypto', () => {
 		const testFile = join(testDir, 'checksum-mismatch.txt');
 		await Promises.writeFile(testFile, 'Hello World');
 
-		await assert.rejects(
-			() => checksum(testFile, 'wrong-hash'),
-			/Hash mismatch/
-		);
+		await assert.rejects(() => checksum(testFile, 'wrong-hash'), /Hash mismatch/);
 	});
 });

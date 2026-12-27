@@ -13,17 +13,30 @@ import { autorun } from '../../../../../base/common/observable.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { localize } from '../../../../../nls.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
-import { IQuickInputButton, IQuickInputButtonWithToggle, IQuickInputService, IQuickTreeItem, QuickInputButtonLocation } from '../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputButton,
+	IQuickInputButtonWithToggle,
+	IQuickInputService,
+	IQuickTreeItem,
+	QuickInputButtonLocation
+} from '../../../../../platform/quickinput/common/quickInput.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
 import { ConfirmedReason, ToolConfirmKind } from '../../common/chatService/chatService.js';
 import { isAutoApprovePolicyRestricted } from '../../common/agentHostConfigPolicy.js';
-import { ILanguageModelToolConfirmationActions, ILanguageModelToolConfirmationContribution, ILanguageModelToolConfirmationContributionQuickTreeItem, ILanguageModelToolConfirmationRef, ILanguageModelToolsConfirmationService, IToolPreApprovalStore } from '../../common/tools/languageModelToolsConfirmationService.js';
+import {
+	ILanguageModelToolConfirmationActions,
+	ILanguageModelToolConfirmationContribution,
+	ILanguageModelToolConfirmationContributionQuickTreeItem,
+	ILanguageModelToolConfirmationRef,
+	ILanguageModelToolsConfirmationService,
+	IToolPreApprovalStore
+} from '../../common/tools/languageModelToolsConfirmationService.js';
 import { IToolData, ToolDataSource } from '../../common/tools/languageModelToolsService.js';
 
-const RUN_WITHOUT_APPROVAL = localize('runWithoutApproval', "without approval");
-const CONTINUE_WITHOUT_REVIEWING_RESULTS = localize('continueWithoutReviewingResults', "without reviewing result");
+const RUN_WITHOUT_APPROVAL = localize('runWithoutApproval', 'without approval');
+const CONTINUE_WITHOUT_REVIEWING_RESULTS = localize('continueWithoutReviewingResults', 'without reviewing result');
 
 /**
  * Represents an auto-confirmation entry in the confirm store.
@@ -37,7 +50,6 @@ interface IAutoConfirmEntry {
 	readonly arguments?: string;
 }
 
-
 class GenericConfirmStore extends Disposable {
 	private _workspaceStore: Lazy<ToolConfirmStore>;
 	private _profileStore: Lazy<ToolConfirmStore>;
@@ -45,11 +57,15 @@ class GenericConfirmStore extends Disposable {
 
 	constructor(
 		private readonly _storageKey: string,
-		private readonly _instantiationService: IInstantiationService,
+		private readonly _instantiationService: IInstantiationService
 	) {
 		super();
-		this._workspaceStore = new Lazy(() => this._register(this._instantiationService.createInstance(ToolConfirmStore, StorageScope.WORKSPACE, this._storageKey)));
-		this._profileStore = new Lazy(() => this._register(this._instantiationService.createInstance(ToolConfirmStore, StorageScope.PROFILE, this._storageKey)));
+		this._workspaceStore = new Lazy(() =>
+			this._register(this._instantiationService.createInstance(ToolConfirmStore, StorageScope.WORKSPACE, this._storageKey))
+		);
+		this._profileStore = new Lazy(() =>
+			this._register(this._instantiationService.createInstance(ToolConfirmStore, StorageScope.PROFILE, this._storageKey))
+		);
 	}
 
 	public setAutoConfirmation(id: string, scope: 'workspace' | 'profile' | 'session' | 'never', label?: string, args?: string): void {
@@ -80,15 +96,15 @@ class GenericConfirmStore extends Disposable {
 	}
 
 	public getLabel(id: string): string | undefined {
-		return this._workspaceStore.value.getAutoConfirm(id)?.label
-			?? this._profileStore.value.getAutoConfirm(id)?.label
-			?? this._memoryStore.get(id)?.label;
+		return this._workspaceStore.value.getAutoConfirm(id)?.label ?? this._profileStore.value.getAutoConfirm(id)?.label ?? this._memoryStore.get(id)?.label;
 	}
 
 	public getArguments(id: string): string | undefined {
-		return this._workspaceStore.value.getAutoConfirm(id)?.arguments
-			?? this._profileStore.value.getAutoConfirm(id)?.arguments
-			?? this._memoryStore.get(id)?.arguments;
+		return (
+			this._workspaceStore.value.getAutoConfirm(id)?.arguments ??
+			this._profileStore.value.getAutoConfirm(id)?.arguments ??
+			this._memoryStore.get(id)?.arguments
+		);
 	}
 
 	public reset(): void {
@@ -132,7 +148,7 @@ class ToolConfirmStore extends Disposable {
 	constructor(
 		private readonly _scope: StorageScope,
 		private readonly _storageKey: string,
-		@IStorageService private readonly storageService: IStorageService,
+		@IStorageService private readonly storageService: IStorageService
 	) {
 		super();
 
@@ -163,20 +179,22 @@ class ToolConfirmStore extends Disposable {
 			}
 		}
 
-		this._register(storageService.onWillSaveState(() => {
-			if (this._didChange) {
-				const data: Record<string, string | boolean | { label?: string; arguments?: string }> = {};
-				for (const [key, entry] of this._autoConfirmTools) {
-					if (entry.arguments) {
-						data[key] = { label: entry.label, arguments: entry.arguments };
-					} else {
-						data[key] = entry.label ?? true;
+		this._register(
+			storageService.onWillSaveState(() => {
+				if (this._didChange) {
+					const data: Record<string, string | boolean | { label?: string; arguments?: string }> = {};
+					for (const [key, entry] of this._autoConfirmTools) {
+						if (entry.arguments) {
+							data[key] = { label: entry.label, arguments: entry.arguments };
+						} else {
+							data[key] = entry.label ?? true;
+						}
 					}
+					this.storageService.store(this._storageKey, JSON.stringify(data), this._scope, StorageTarget.MACHINE);
+					this._didChange = false;
 				}
-				this.storageService.store(this._storageKey, JSON.stringify(data), this._scope, StorageTarget.MACHINE);
-				this._didChange = false;
-			}
-		}));
+			})
+		);
 	}
 
 	public reset() {
@@ -222,7 +240,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
 		@IQuickInputService private readonly _quickInputService: IQuickInputService,
 		@IDialogService private readonly _dialogService: IDialogService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 
@@ -337,7 +355,10 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 			actions.push(
 				{
 					label: localize('allowCombinationSession', '{0} in this Session', combinationLabel),
-					detail: localize('allowCombinationSessionTooltip', 'Allow this particular combination of tool and arguments in this session without confirmation.'),
+					detail: localize(
+						'allowCombinationSessionTooltip',
+						'Allow this particular combination of tool and arguments in this session without confirmation.'
+					),
 					divider: !!actions.length,
 					scope: 'session',
 					select: async () => {
@@ -347,7 +368,10 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 				},
 				{
 					label: localize('allowCombinationWorkspace', '{0} in this Workspace', combinationLabel),
-					detail: localize('allowCombinationWorkspaceTooltip', 'Allow this particular combination of tool and arguments in this workspace without confirmation.'),
+					detail: localize(
+						'allowCombinationWorkspaceTooltip',
+						'Allow this particular combination of tool and arguments in this workspace without confirmation.'
+					),
 					scope: 'workspace',
 					select: async () => {
 						this._combinationConfirmStore.setAutoConfirmation(combinationKey, 'workspace', combinationLabel, combinationArgs);
@@ -362,7 +386,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 						this._combinationConfirmStore.setAutoConfirmation(combinationKey, 'profile', combinationLabel, combinationArgs);
 						return true;
 					}
-				},
+				}
 			);
 		}
 
@@ -492,7 +516,10 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 			actions.push(
 				{
 					label: localize('allowServerSessionPost', 'Allow Tools from {0} Without Review in this Session', serverLabel),
-					detail: localize('allowServerSessionPostTooltip', 'Allow results from all tools from this server to be sent without confirmation in this session.'),
+					detail: localize(
+						'allowServerSessionPostTooltip',
+						'Allow results from all tools from this server to be sent without confirmation in this session.'
+					),
 					divider: true,
 					scope: 'session',
 					select: async () => {
@@ -502,7 +529,10 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 				},
 				{
 					label: localize('allowServerWorkspacePost', 'Allow Tools from {0} Without Review in this Workspace', serverLabel),
-					detail: localize('allowServerWorkspacePostTooltip', 'Allow results from all tools from this server to be sent without confirmation in this workspace.'),
+					detail: localize(
+						'allowServerWorkspacePostTooltip',
+						'Allow results from all tools from this server to be sent without confirmation in this workspace.'
+					),
 					scope: 'workspace',
 					select: async () => {
 						this._postExecutionServerConfirmStore.setAutoConfirmation(definitionId, 'workspace');
@@ -534,12 +564,14 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 	}
 
 	toolCanManageConfirmation(tool: IToolData): boolean {
-		return !!tool.canRequestPreApproval
-			|| !!tool.canRequestPostApproval
-			|| this._contributions.has(tool.id)
-			|| !!this._preExecutionToolConfirmStore.checkAutoConfirmation(tool.id)
-			|| !!this._postExecutionToolConfirmStore.checkAutoConfirmation(tool.id)
-			|| this._hasCombinationApprovalsForTool(tool.id);
+		return (
+			!!tool.canRequestPreApproval ||
+			!!tool.canRequestPostApproval ||
+			this._contributions.has(tool.id) ||
+			!!this._preExecutionToolConfirmStore.checkAutoConfirmation(tool.id) ||
+			!!this._postExecutionToolConfirmStore.checkAutoConfirmation(tool.id) ||
+			this._hasCombinationApprovalsForTool(tool.id)
+		);
 	}
 
 	private _hasCombinationApprovalsForTool(toolId: string): boolean {
@@ -565,7 +597,10 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 		return results;
 	}
 
-	manageConfirmationPreferences(tools: readonly IToolData[], options?: { defaultScope?: 'workspace' | 'profile' | 'session'; focusToolId?: string; preApprovalStore?: IToolPreApprovalStore }): void {
+	manageConfirmationPreferences(
+		tools: readonly IToolData[],
+		options?: { defaultScope?: 'workspace' | 'profile' | 'session'; focusToolId?: string; preApprovalStore?: IToolPreApprovalStore }
+	): void {
 		interface IToolTreeItem extends IQuickTreeItem {
 			type: 'tool' | 'server' | 'tool-pre' | 'tool-post' | 'server-pre' | 'server-post' | 'manage' | 'combination';
 			toolId?: string;
@@ -582,7 +617,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 
 		const viewArgsButton: IQuickInputButton = {
 			iconClass: ThemeIcon.asClassName(Codicon.info),
-			tooltip: localize('viewCombinationArguments', "View Arguments"),
+			tooltip: localize('viewCombinationArguments', 'View Arguments')
 		};
 
 		// Helper to track tools under servers
@@ -614,9 +649,11 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 				serversWithTools.set(server.id, { label: server.label, tools: new Set() });
 			}
 			for (const tool of allTools) {
-				if (preApprovalStore
-					? (tool.source.type === 'mcp' && tool.canRequestPreApproval) || this._contributions.has(tool.id)
-					: tool.canRequestPreApproval || tool.canRequestPostApproval || this._contributions.has(tool.id)) {
+				if (
+					preApprovalStore
+						? (tool.source.type === 'mcp' && tool.canRequestPreApproval) || this._contributions.has(tool.id)
+						: tool.canRequestPreApproval || tool.canRequestPostApproval || this._contributions.has(tool.id)
+				) {
 					relevantTools.add(tool.id);
 					addServerToolFromSource(tool.source, tool.id, serversWithTools);
 				}
@@ -662,12 +699,10 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 
 		// Determine initial scope from options
 		let currentScope = options?.defaultScope ?? 'workspace';
-		const isServerPreApproved = (serverId: string) => preApprovalStore
-			? preApprovalStore.isServerApproved(serverId)
-			: this._preExecutionServerConfirmStore.getAutoConfirmationIn(serverId, currentScope);
-		const isToolPreApproved = (tool: IToolData) => preApprovalStore
-			? preApprovalStore.isToolApproved(tool)
-			: this._preExecutionToolConfirmStore.getAutoConfirmationIn(tool.id, currentScope);
+		const isServerPreApproved = (serverId: string) =>
+			preApprovalStore ? preApprovalStore.isServerApproved(serverId) : this._preExecutionServerConfirmStore.getAutoConfirmationIn(serverId, currentScope);
+		const isToolPreApproved = (tool: IToolData) =>
+			preApprovalStore ? preApprovalStore.isToolApproved(tool) : this._preExecutionToolConfirmStore.getAutoConfirmationIn(tool.id, currentScope);
 
 		// Helper function to build tree items based on current scope
 		const buildTreeItems = (): IToolTreeItem[] => {
@@ -679,14 +714,18 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 				const serverChildren: IToolTreeItem[] = [];
 
 				// Add server-level controls as first children
-				const hasAnyPre = !!preApprovalStore || Array.from(serverInfo.tools).some(toolId => {
-					const tool = allTools.find(t => t.id === toolId);
-					return tool?.canRequestPreApproval;
-				});
-				const hasAnyPost = !preApprovalStore && Array.from(serverInfo.tools).some(toolId => {
-					const tool = allTools.find(t => t.id === toolId);
-					return tool?.canRequestPostApproval;
-				});
+				const hasAnyPre =
+					!!preApprovalStore ||
+					Array.from(serverInfo.tools).some(toolId => {
+						const tool = allTools.find(t => t.id === toolId);
+						return tool?.canRequestPreApproval;
+					});
+				const hasAnyPost =
+					!preApprovalStore &&
+					Array.from(serverInfo.tools).some(toolId => {
+						const tool = allTools.find(t => t.id === toolId);
+						return tool?.canRequestPostApproval;
+					});
 
 				const serverPreConfirmed = isServerPreApproved(serverId);
 				const serverPostConfirmed = !preApprovalStore && this._postExecutionServerConfirmStore.getAutoConfirmationIn(serverId, currentScope);
@@ -700,7 +739,10 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 
 					const toolChildren: IToolTreeItem[] = [];
 					const hasPre = !serverPreConfirmed && (tool.canRequestPreApproval || isToolPreApproved(tool));
-					const hasPost = !preApprovalStore && !serverPostConfirmed && (tool.canRequestPostApproval || this._postExecutionToolConfirmStore.getAutoConfirmationIn(tool.id, currentScope));
+					const hasPost =
+						!preApprovalStore &&
+						!serverPostConfirmed &&
+						(tool.canRequestPostApproval || this._postExecutionToolConfirmStore.getAutoConfirmationIn(tool.id, currentScope));
 
 					// Add child items for granular control when both approval types exist
 					if (hasPre && hasPost) {
@@ -734,7 +776,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 							label,
 							disabled: defaultApprovalsDisabled,
 							checked: true,
-							buttons: args ? [viewArgsButton] : undefined,
+							buttons: args ? [viewArgsButton] : undefined
 						});
 					}
 
@@ -746,7 +788,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 
 					if (hasPre && hasPost) {
 						// Both: checkbox is mixed if only one is enabled
-						checked = preApproval && postApproval ? true : (!preApproval && !postApproval ? false : 'mixed');
+						checked = preApproval && postApproval ? true : !preApproval && !postApproval ? false : 'mixed';
 					} else if (hasPre) {
 						checked = preApproval;
 						description = RUN_WITHOUT_APPROVAL;
@@ -787,7 +829,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 						type: 'server-post',
 						serverId,
 						iconClass: ThemeIcon.asClassName(Codicon.play),
-						label: localize('continueWithoutReviewing', "Continue without reviewing any tool results"),
+						label: localize('continueWithoutReviewing', 'Continue without reviewing any tool results'),
 						disabled: defaultApprovalsDisabled,
 						checked: serverPostConfirmed
 					});
@@ -798,7 +840,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 						type: 'server-pre',
 						serverId,
 						iconClass: ThemeIcon.asClassName(Codicon.play),
-						label: localize('runToolsWithoutApproval', "Run any tool without approval"),
+						label: localize('runToolsWithoutApproval', 'Run any tool without approval'),
 						disabled: defaultApprovalsDisabled,
 						checked: serverPreConfirmed
 					});
@@ -809,7 +851,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 				const serverHasPost = !preApprovalStore && this._postExecutionServerConfirmStore.getAutoConfirmationIn(serverId, currentScope);
 				let serverChecked: boolean | 'mixed';
 				if (hasAnyPre && hasAnyPost) {
-					serverChecked = serverHasPre && serverHasPost ? true : (!serverHasPre && !serverHasPost ? false : 'mixed');
+					serverChecked = serverHasPre && serverHasPost ? true : !serverHasPre && !serverHasPost ? false : 'mixed';
 				} else if (hasAnyPre) {
 					serverChecked = serverHasPre;
 				} else if (hasAnyPost) {
@@ -850,7 +892,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 					type: 'manage',
 					...action,
 					id: `manage/${tool.id}/${action.id ?? action.label}`,
-					toolId: tool.id,
+					toolId: tool.id
 				}));
 				for (const [id, retained] of [...uncheckedManageActions].sort((a, b) => a[1].index - b[1].index)) {
 					if (retained.item.toolId !== tool.id) {
@@ -910,7 +952,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 							label,
 							disabled: defaultApprovalsDisabled,
 							checked: true,
-							buttons: args ? [viewArgsButton] : undefined,
+							buttons: args ? [viewArgsButton] : undefined
 						});
 					}
 
@@ -920,7 +962,7 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 
 					if (hasPre && hasPost) {
 						// Both: checkbox is mixed if only one is enabled
-						checked = preApproval && postApproval ? true : (!preApproval && !postApproval ? false : 'mixed');
+						checked = preApproval && postApproval ? true : !preApproval && !postApproval ? false : 'mixed';
 					} else if (hasPre) {
 						checked = preApproval;
 						description = RUN_WITHOUT_APPROVAL;
@@ -935,7 +977,13 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 
 				// Skip tools with no active approvals, no children, and no approval capabilities.
 				// Tools that can request pre/post approval should always remain visible.
-				if (checked === false && toolChildren.length === 0 && !tool.canRequestPreApproval && !tool.canRequestPostApproval && !this._contributions.has(tool.id)) {
+				if (
+					checked === false &&
+					toolChildren.length === 0 &&
+					!tool.canRequestPreApproval &&
+					!tool.canRequestPostApproval &&
+					!this._contributions.has(tool.id)
+				) {
 					continue;
 				}
 
@@ -965,29 +1013,32 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 		if (!preApprovalStore && currentScope !== 'session') {
 			const scopeButton: IQuickInputButtonWithToggle = {
 				iconClass: ThemeIcon.asClassName(Codicon.folder),
-				tooltip: localize('workspaceScope', "Configure for this workspace only"),
+				tooltip: localize('workspaceScope', 'Configure for this workspace only'),
 				toggle: { checked: currentScope === 'workspace' },
 				location: QuickInputButtonLocation.Input
 			};
 			quickTree.buttons = [scopeButton];
-			disposables.add(quickTree.onDidTriggerButton(button => {
-				if (button === scopeButton) {
-					currentScope = currentScope === 'workspace' ? 'profile' : 'workspace';
-					updatePlaceholder();
-					quickTree.setItemTree(buildTreeItems());
-				}
-			}));
+			disposables.add(
+				quickTree.onDidTriggerButton(button => {
+					if (button === scopeButton) {
+						currentScope = currentScope === 'workspace' ? 'profile' : 'workspace';
+						updatePlaceholder();
+						quickTree.setItemTree(buildTreeItems());
+					}
+				})
+			);
 		}
 
 		const updatePlaceholder = () => {
 			if (preApprovalStore) {
 				quickTree.placeholder = preApprovalStore.placeholder;
 			} else if (currentScope === 'session') {
-				quickTree.placeholder = localize('configureSessionToolApprovals', "Configure session tool approvals");
+				quickTree.placeholder = localize('configureSessionToolApprovals', 'Configure session tool approvals');
 			} else {
-				quickTree.placeholder = currentScope === 'workspace'
-					? localize('configureWorkspaceToolApprovals', "Configure workspace tool approvals")
-					: localize('configureGlobalToolApprovals', "Configure global tool approvals");
+				quickTree.placeholder =
+					currentScope === 'workspace'
+						? localize('configureWorkspaceToolApprovals', 'Configure workspace tool approvals')
+						: localize('configureGlobalToolApprovals', 'Configure global tool approvals');
 			}
 		};
 		updatePlaceholder();
@@ -998,115 +1049,126 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 		}
 
 		// Serialize contributed edits, including their settings reads, before rebuilding.
-		const runManageAction = (action: () => void | Promise<void>) => manageActionSequencer.queue(async () => {
-			await action();
-			if (!disposables.isDisposed) {
-				quickTree.setItemTree(buildTreeItems());
-			}
-		});
-
-		disposables.add(quickTree.onDidChangeCheckboxState(item => {
-			if (isAutoApprovePolicyRestricted(this._configurationService) && item.type !== 'manage') {
-				quickTree.setItemTree(buildTreeItems());
-				return;
-			}
-
-			if (preApprovalStore && item.type !== 'manage') {
-				if ((item.type === 'server' || item.type === 'server-pre') && item.serverId) {
-					preApprovalStore.setServerApproved(item.serverId, !!item.checked);
-				} else if ((item.type === 'tool' || item.type === 'tool-pre') && item.toolId) {
-					const tool = allTools.find(t => t.id === item.toolId);
-					if (tool?.source.type === 'mcp') {
-						preApprovalStore.setToolApproved(tool, !!item.checked);
-					}
+		const runManageAction = (action: () => void | Promise<void>) =>
+			manageActionSequencer.queue(async () => {
+				await action();
+				if (!disposables.isDisposed) {
+					quickTree.setItemTree(buildTreeItems());
 				}
-				quickTree.setItemTree(buildTreeItems());
-				return;
-			}
+			});
 
-			const newState = item.checked ? currentScope : 'never';
+		disposables.add(
+			quickTree.onDidChangeCheckboxState(item => {
+				if (isAutoApprovePolicyRestricted(this._configurationService) && item.type !== 'manage') {
+					quickTree.setItemTree(buildTreeItems());
+					return;
+				}
 
-			if (item.type === 'server' && item.serverId) {
-				// Server-level checkbox: update both pre and post based on server capabilities
-				const serverInfo = serversWithTools.get(item.serverId);
-				if (serverInfo) {
-					this._preExecutionServerConfirmStore.setAutoConfirmation(item.serverId, newState);
-					this._postExecutionServerConfirmStore.setAutoConfirmation(item.serverId, newState);
-				}
-			} else if (item.type === 'tool' && item.toolId) {
-				const tool = allTools.find(t => t.id === item.toolId);
-				if (tool?.canRequestPostApproval || newState === 'never') {
-					this._postExecutionToolConfirmStore.setAutoConfirmation(item.toolId, newState);
-				}
-				if (tool?.canRequestPreApproval || newState === 'never') {
-					this._preExecutionToolConfirmStore.setAutoConfirmation(item.toolId, newState);
-				}
-				// Also clear combination approvals when unchecking the tool
-				if (newState === 'never') {
-					for (const key of this._combinationConfirmStore.getAllConfirmed()) {
-						if (key.startsWith(item.toolId + ':combination:')) {
-							this._combinationConfirmStore.setAutoConfirmation(key, 'never');
+				if (preApprovalStore && item.type !== 'manage') {
+					if ((item.type === 'server' || item.type === 'server-pre') && item.serverId) {
+						preApprovalStore.setServerApproved(item.serverId, !!item.checked);
+					} else if ((item.type === 'tool' || item.type === 'tool-pre') && item.toolId) {
+						const tool = allTools.find(t => t.id === item.toolId);
+						if (tool?.source.type === 'mcp') {
+							preApprovalStore.setToolApproved(tool, !!item.checked);
 						}
 					}
+					quickTree.setItemTree(buildTreeItems());
+					return;
 				}
-				quickTree.setItemTree(buildTreeItems());
-			} else if (item.type === 'tool-pre' && item.toolId) {
-				this._preExecutionToolConfirmStore.setAutoConfirmation(item.toolId, newState);
-			} else if (item.type === 'tool-post' && item.toolId) {
-				this._postExecutionToolConfirmStore.setAutoConfirmation(item.toolId, newState);
-			} else if (item.type === 'server-pre' && item.serverId) {
-				this._preExecutionServerConfirmStore.setAutoConfirmation(item.serverId, newState);
-				quickTree.setItemTree(buildTreeItems());
-			} else if (item.type === 'server-post' && item.serverId) {
-				this._postExecutionServerConfirmStore.setAutoConfirmation(item.serverId, newState);
-				quickTree.setItemTree(buildTreeItems());
-			} else if (item.type === 'manage') {
-				const checked = !!item.checked;
-				if (!checked && item.id && item.manageActionIndex !== undefined) {
-					uncheckedManageActions.set(item.id, { item, index: item.manageActionIndex });
-				}
-				void runManageAction(() => (item as ILanguageModelToolConfirmationContributionQuickTreeItem).onDidChangeChecked?.(checked));
-			} else if (item.type === 'combination' && item.combinationKey) {
-				this._combinationConfirmStore.setAutoConfirmation(item.combinationKey, newState, item.label, item.combinationArgs);
-				quickTree.setItemTree(buildTreeItems());
-			}
-		}));
 
-		disposables.add(quickTree.onDidTriggerItemButton(i => {
-			if (i.item.type === 'manage') {
-				if (i.item.id) {
-					uncheckedManageActions.delete(i.item.id);
-				}
-				void runManageAction(() => (i.item as ILanguageModelToolConfirmationContributionQuickTreeItem).onDidTriggerItemButton?.(i.button));
-			} else if (i.item.type === 'combination' && i.button === viewArgsButton && i.item.combinationArgs) {
-				this._dialogService.prompt({
-					message: localize('combinationArguments', "Arguments"),
-					buttons: [],
-					custom: {
-						markdownDetails: [{
-							markdown: new MarkdownString().appendCodeblock('json', i.item.combinationArgs),
-						}],
-					},
-				});
-			}
-		}));
+				const newState = item.checked ? currentScope : 'never';
 
-		disposables.add(quickTree.onDidAccept(async () => {
-			const manageItem = quickTree.activeItems.find(i => i.type === 'manage') as ILanguageModelToolConfirmationContributionQuickTreeItem | undefined;
-			if (manageItem) {
-				quickTree.hide();
-				await manageItem.onDidOpen?.();
-				if (!manageItem.closesPicker) {
-					this.manageConfirmationPreferences(tools, options);
+				if (item.type === 'server' && item.serverId) {
+					// Server-level checkbox: update both pre and post based on server capabilities
+					const serverInfo = serversWithTools.get(item.serverId);
+					if (serverInfo) {
+						this._preExecutionServerConfirmStore.setAutoConfirmation(item.serverId, newState);
+						this._postExecutionServerConfirmStore.setAutoConfirmation(item.serverId, newState);
+					}
+				} else if (item.type === 'tool' && item.toolId) {
+					const tool = allTools.find(t => t.id === item.toolId);
+					if (tool?.canRequestPostApproval || newState === 'never') {
+						this._postExecutionToolConfirmStore.setAutoConfirmation(item.toolId, newState);
+					}
+					if (tool?.canRequestPreApproval || newState === 'never') {
+						this._preExecutionToolConfirmStore.setAutoConfirmation(item.toolId, newState);
+					}
+					// Also clear combination approvals when unchecking the tool
+					if (newState === 'never') {
+						for (const key of this._combinationConfirmStore.getAllConfirmed()) {
+							if (key.startsWith(item.toolId + ':combination:')) {
+								this._combinationConfirmStore.setAutoConfirmation(key, 'never');
+							}
+						}
+					}
+					quickTree.setItemTree(buildTreeItems());
+				} else if (item.type === 'tool-pre' && item.toolId) {
+					this._preExecutionToolConfirmStore.setAutoConfirmation(item.toolId, newState);
+				} else if (item.type === 'tool-post' && item.toolId) {
+					this._postExecutionToolConfirmStore.setAutoConfirmation(item.toolId, newState);
+				} else if (item.type === 'server-pre' && item.serverId) {
+					this._preExecutionServerConfirmStore.setAutoConfirmation(item.serverId, newState);
+					quickTree.setItemTree(buildTreeItems());
+				} else if (item.type === 'server-post' && item.serverId) {
+					this._postExecutionServerConfirmStore.setAutoConfirmation(item.serverId, newState);
+					quickTree.setItemTree(buildTreeItems());
+				} else if (item.type === 'manage') {
+					const checked = !!item.checked;
+					if (!checked && item.id && item.manageActionIndex !== undefined) {
+						uncheckedManageActions.set(item.id, { item, index: item.manageActionIndex });
+					}
+					void runManageAction(() => (item as ILanguageModelToolConfirmationContributionQuickTreeItem).onDidChangeChecked?.(checked));
+				} else if (item.type === 'combination' && item.combinationKey) {
+					this._combinationConfirmStore.setAutoConfirmation(item.combinationKey, newState, item.label, item.combinationArgs);
+					quickTree.setItemTree(buildTreeItems());
 				}
-			} else {
-				quickTree.hide();
-			}
-		}));
+			})
+		);
 
-		disposables.add(quickTree.onDidHide(() => {
-			disposables.dispose();
-		}));
+		disposables.add(
+			quickTree.onDidTriggerItemButton(i => {
+				if (i.item.type === 'manage') {
+					if (i.item.id) {
+						uncheckedManageActions.delete(i.item.id);
+					}
+					void runManageAction(() => (i.item as ILanguageModelToolConfirmationContributionQuickTreeItem).onDidTriggerItemButton?.(i.button));
+				} else if (i.item.type === 'combination' && i.button === viewArgsButton && i.item.combinationArgs) {
+					this._dialogService.prompt({
+						message: localize('combinationArguments', 'Arguments'),
+						buttons: [],
+						custom: {
+							markdownDetails: [
+								{
+									markdown: new MarkdownString().appendCodeblock('json', i.item.combinationArgs)
+								}
+							]
+						}
+					});
+				}
+			})
+		);
+
+		disposables.add(
+			quickTree.onDidAccept(async () => {
+				const manageItem = quickTree.activeItems.find(i => i.type === 'manage') as ILanguageModelToolConfirmationContributionQuickTreeItem | undefined;
+				if (manageItem) {
+					quickTree.hide();
+					await manageItem.onDidOpen?.();
+					if (!manageItem.closesPicker) {
+						this.manageConfirmationPreferences(tools, options);
+					}
+				} else {
+					quickTree.hide();
+				}
+			})
+		);
+
+		disposables.add(
+			quickTree.onDidHide(() => {
+				disposables.dispose();
+			})
+		);
 
 		let focusToolId = options?.focusToolId;
 		const focusTool = () => {
@@ -1114,7 +1176,9 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 				return;
 			}
 			for (const serverItem of quickTree.itemTree) {
-				const toolItem = (serverItem.children as readonly IToolTreeItem[] | undefined)?.find(child => child.type === 'tool' && child.toolId === focusToolId);
+				const toolItem = (serverItem.children as readonly IToolTreeItem[] | undefined)?.find(
+					child => child.type === 'tool' && child.toolId === focusToolId
+				);
 				if (toolItem) {
 					quickTree.expand(serverItem);
 					quickTree.reveal(toolItem);
@@ -1126,12 +1190,14 @@ export class LanguageModelToolsConfirmationService extends Disposable implements
 
 		quickTree.show();
 		if (preApprovalStore) {
-			disposables.add(autorun(reader => {
-				updateTools(preApprovalStore.discoveredTools?.read(reader) ?? []);
-				quickTree.busy = preApprovalStore.isDiscovering?.read(reader) ?? false;
-				quickTree.setItemTree(buildTreeItems());
-				focusTool();
-			}));
+			disposables.add(
+				autorun(reader => {
+					updateTools(preApprovalStore.discoveredTools?.read(reader) ?? []);
+					quickTree.busy = preApprovalStore.isDiscovering?.read(reader) ?? false;
+					quickTree.setItemTree(buildTreeItems());
+					focusTool();
+				})
+			);
 		} else {
 			focusTool();
 		}

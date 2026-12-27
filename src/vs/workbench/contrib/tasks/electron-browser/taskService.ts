@@ -60,7 +60,8 @@ interface IWorkspaceFolderConfigurationResult {
 }
 
 export class TaskService extends AbstractTaskService {
-	constructor(@IConfigurationService configurationService: IConfigurationService,
+	constructor(
+		@IConfigurationService configurationService: IConfigurationService,
 		@IMarkerService markerService: IMarkerService,
 		@IOutputService outputService: IOutputService,
 		@IPaneCompositePartService paneCompositeService: IPaneCompositePartService,
@@ -102,7 +103,8 @@ export class TaskService extends AbstractTaskService {
 		@IHostService _hostService: IHostService,
 		@IWorkspaceEditingService workspaceEditingService: IWorkspaceEditingService
 	) {
-		super(configurationService,
+		super(
+			configurationService,
 			markerService,
 			outputService,
 			paneCompositeService,
@@ -152,13 +154,12 @@ export class TaskService extends AbstractTaskService {
 		}
 		const taskSystem = this._createTerminalTaskSystem();
 		this._taskSystem = taskSystem;
-		this._taskSystemListeners =
-			[
-				this._taskSystem.onDidStateChange((event) => {
-					this._taskRunningState.set(this._taskSystem!.isActiveSync());
-					this._onDidStateChange.fire(event);
-				})
-			];
+		this._taskSystemListeners = [
+			this._taskSystem.onDidStateChange(event => {
+				this._taskRunningState.set(this._taskSystem!.isActiveSync());
+				this._onDidStateChange.fire(event);
+			})
+		];
 		return this._taskSystem;
 	}
 
@@ -178,7 +179,11 @@ export class TaskService extends AbstractTaskService {
 		const range = filter && filter.version ? filter.version : undefined;
 		const engine = this.executionEngine;
 
-		return (range === undefined) || ((semver.satisfies('0.1.0', range) && engine === ExecutionEngine.Process) || (semver.satisfies('2.0.0', range) && engine === ExecutionEngine.Terminal));
+		return (
+			range === undefined ||
+			(semver.satisfies('0.1.0', range) && engine === ExecutionEngine.Process) ||
+			(semver.satisfies('2.0.0', range) && engine === ExecutionEngine.Terminal)
+		);
 	}
 
 	public beforeShutdown(): boolean | Promise<boolean> {
@@ -200,38 +205,46 @@ export class TaskService extends AbstractTaskService {
 		} else {
 			terminatePromise = this._dialogService.confirm({
 				message: nls.localize('TaskSystem.runningTask', 'There is a task running. Do you want to terminate it?'),
-				primaryButton: nls.localize({ key: 'TaskSystem.terminateTask', comment: ['&& denotes a mnemonic'] }, "&&Terminate Task")
+				primaryButton: nls.localize({ key: 'TaskSystem.terminateTask', comment: ['&& denotes a mnemonic'] }, '&&Terminate Task')
 			});
 		}
 
 		return terminatePromise.then(res => {
 			if (res.confirmed) {
-				return this._taskSystem!.terminateAll().then((responses) => {
-					let success = true;
-					let code: number | undefined = undefined;
-					for (const response of responses) {
-						success = success && response.success;
-						// We only have a code in the old output runner which only has one task
-						// So we can use the first code.
-						if (code === undefined && response.code !== undefined) {
-							code = response.code;
+				return this._taskSystem!.terminateAll().then(
+					responses => {
+						let success = true;
+						let code: number | undefined = undefined;
+						for (const response of responses) {
+							success = success && response.success;
+							// We only have a code in the old output runner which only has one task
+							// So we can use the first code.
+							if (code === undefined && response.code !== undefined) {
+								code = response.code;
+							}
 						}
+						if (success) {
+							this._taskSystem = undefined;
+							this._disposeTaskSystemListeners();
+							return false; // no veto
+						} else if (code && code === TerminateResponseCode.ProcessNotFound) {
+							return this._dialogService
+								.confirm({
+									message: nls.localize(
+										'TaskSystem.noProcess',
+										"The launched task doesn't exist anymore. If the task spawned background processes exiting VS Code might result in orphaned processes. To avoid this start the last background process with a wait flag."
+									),
+									primaryButton: nls.localize({ key: 'TaskSystem.exitAnyways', comment: ['&& denotes a mnemonic'] }, '&&Exit Anyways'),
+									type: 'info'
+								})
+								.then(res => !res.confirmed);
+						}
+						return true; // veto
+					},
+					err => {
+						return true; // veto
 					}
-					if (success) {
-						this._taskSystem = undefined;
-						this._disposeTaskSystemListeners();
-						return false; // no veto
-					} else if (code && code === TerminateResponseCode.ProcessNotFound) {
-						return this._dialogService.confirm({
-							message: nls.localize('TaskSystem.noProcess', 'The launched task doesn\'t exist anymore. If the task spawned background processes exiting VS Code might result in orphaned processes. To avoid this start the last background process with a wait flag.'),
-							primaryButton: nls.localize({ key: 'TaskSystem.exitAnyways', comment: ['&& denotes a mnemonic'] }, "&&Exit Anyways"),
-							type: 'info'
-						}).then(res => !res.confirmed);
-					}
-					return true; // veto
-				}, (err) => {
-					return true; // veto
-				});
+				);
 			}
 
 			return true; // veto

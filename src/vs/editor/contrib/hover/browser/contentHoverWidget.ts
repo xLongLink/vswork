@@ -21,7 +21,6 @@ import { RenderedContentHover } from './contentHoverRendered.js';
 const HORIZONTAL_SCROLLING_BY = 30;
 
 export class ContentHoverWidget extends ResizableContentWidget {
-
 	public static ID = 'editor.contrib.resizableContentHoverWidget';
 	private static _lastDimensions: dom.Dimension = new dom.Dimension(0, 0);
 
@@ -41,7 +40,7 @@ export class ContentHoverWidget extends ResizableContentWidget {
 	public readonly onContentsChanged = this._onContentsChanged.event;
 
 	public get isVisibleFromKeyboard(): boolean {
-		return (this._renderedHover?.source === HoverStartSource.Keyboard);
+		return this._renderedHover?.source === HoverStartSource.Keyboard;
 	}
 
 	public get isVisible(): boolean {
@@ -74,23 +73,31 @@ export class ContentHoverWidget extends ResizableContentWidget {
 		this._resizableNode.domNode.style.zIndex = '50';
 		this._resizableNode.domNode.className = 'monaco-resizable-hover';
 
-		this._register(this._editor.onDidLayoutChange(() => {
-			if (this.isVisible) {
-				this._updateMaxDimensions();
-			}
-		}));
-		this._register(this._editor.onDidChangeConfiguration((e: ConfigurationChangedEvent) => {
-			if (e.hasChanged(EditorOption.fontInfo)) {
-				this._updateFont();
-			}
-		}));
+		this._register(
+			this._editor.onDidLayoutChange(() => {
+				if (this.isVisible) {
+					this._updateMaxDimensions();
+				}
+			})
+		);
+		this._register(
+			this._editor.onDidChangeConfiguration((e: ConfigurationChangedEvent) => {
+				if (e.hasChanged(EditorOption.fontInfo)) {
+					this._updateFont();
+				}
+			})
+		);
 		const focusTracker = this._register(dom.trackFocus(this._resizableNode.domNode));
-		this._register(focusTracker.onDidFocus(() => {
-			this._hoverFocusedKey.set(true);
-		}));
-		this._register(focusTracker.onDidBlur(() => {
-			this._hoverFocusedKey.set(false);
-		}));
+		this._register(
+			focusTracker.onDidFocus(() => {
+				this._hoverFocusedKey.set(true);
+			})
+		);
+		this._register(
+			focusTracker.onDidBlur(() => {
+				this._hoverFocusedKey.set(false);
+			})
+		);
 		this._setRenderedHover(undefined);
 		this._editor.addContentWidget(this);
 	}
@@ -176,8 +183,8 @@ export class ContentHoverWidget extends ResizableContentWidget {
 		if (!position) {
 			return;
 		}
-		return this._positionPreference === ContentWidgetPositionPreference.ABOVE ?
-			this._availableVerticalSpaceAbove(position)
+		return this._positionPreference === ContentWidgetPositionPreference.ABOVE
+			? this._availableVerticalSpaceAbove(position)
 			: this._availableVerticalSpaceBelow(position);
 	}
 
@@ -188,7 +195,7 @@ export class ContentHoverWidget extends ResizableContentWidget {
 		}
 		const children = this._hover.contentsDomNode.children;
 		let maximumHeight = children.length - 1;
-		Array.from(this._hover.contentsDomNode.children).forEach((hoverPart) => {
+		Array.from(this._hover.contentsDomNode.children).forEach(hoverPart => {
 			maximumHeight += hoverPart.clientHeight;
 		});
 		return Math.min(availableSpace, maximumHeight);
@@ -199,7 +206,7 @@ export class ContentHoverWidget extends ResizableContentWidget {
 		this._hover.containerDomNode.style.setProperty('--vscode-hover-whiteSpace', 'nowrap');
 		this._hover.containerDomNode.style.setProperty('--vscode-hover-sourceWhiteSpace', 'nowrap');
 
-		const overflowing = Array.from(this._hover.contentsDomNode.children).some((hoverElement) => {
+		const overflowing = Array.from(this._hover.contentsDomNode.children).some(hoverElement => {
 			return hoverElement.scrollWidth > hoverElement.clientWidth;
 		});
 
@@ -215,11 +222,7 @@ export class ContentHoverWidget extends ResizableContentWidget {
 		}
 
 		const overflowing = this._isHoverTextOverflowing();
-		const initialWidth = (
-			typeof this._contentWidth === 'undefined'
-				? 0
-				: this._contentWidth
-		);
+		const initialWidth = typeof this._contentWidth === 'undefined' ? 0 : this._contentWidth;
 
 		if (overflowing || this._hover.containerDomNode.clientWidth < initialWidth) {
 			const bodyBoxWidth = dom.getClientArea(this._hover.containerDomNode.ownerDocument.body).width;
@@ -231,7 +234,6 @@ export class ContentHoverWidget extends ResizableContentWidget {
 	}
 
 	public isMouseGettingCloser(posx: number, posy: number): boolean {
-
 		if (!this._renderedHover) {
 			return false;
 		}
@@ -253,14 +255,7 @@ export class ContentHoverWidget extends ResizableContentWidget {
 			);
 		}
 
-		const distance = computeDistanceFromPointToRectangle(
-			posx,
-			posy,
-			widgetRect.left,
-			widgetRect.top,
-			widgetRect.width,
-			widgetRect.height
-		);
+		const distance = computeDistanceFromPointToRectangle(posx, posy, widgetRect.left, widgetRect.top, widgetRect.width, widgetRect.height);
 		if (distance > this._renderedHover.closestMouseDistance + 4 /* tolerance of 4 pixels */) {
 			// The mouse is getting farther away
 			return false;
@@ -346,10 +341,12 @@ export class ContentHoverWidget extends ResizableContentWidget {
 		this._onDidResize.fire();
 		// The aria label overrides the label, so if we add to it, add the contents of the hover
 		const hoverFocused = this._hover.containerDomNode.ownerDocument.activeElement === this._hover.containerDomNode;
-		const accessibleViewHint = hoverFocused && getHoverAccessibleViewHint(
-			this._configurationService.getValue('accessibility.verbosity.hover') === true && this._accessibilityService.isScreenReaderOptimized(),
-			this._keybindingService.lookupKeybinding('editor.action.accessibleView')?.getAriaLabel() ?? ''
-		);
+		const accessibleViewHint =
+			hoverFocused &&
+			getHoverAccessibleViewHint(
+				this._configurationService.getValue('accessibility.verbosity.hover') === true && this._accessibilityService.isScreenReaderOptimized(),
+				this._keybindingService.lookupKeybinding('editor.action.accessibleView')?.getAriaLabel() ?? ''
+			);
 
 		if (accessibleViewHint) {
 			this._hover.contentsDomNode.ariaLabel = this._hover.contentsDomNode.textContent + ', ' + accessibleViewHint;
@@ -381,19 +378,12 @@ export class ContentHoverWidget extends ResizableContentWidget {
 
 	public setMinimumDimensions(dimensions: dom.Dimension): void {
 		// We combine the new minimum dimensions with the previous ones
-		this._minimumSize = new dom.Dimension(
-			Math.max(this._minimumSize.width, dimensions.width),
-			Math.max(this._minimumSize.height, dimensions.height)
-		);
+		this._minimumSize = new dom.Dimension(Math.max(this._minimumSize.width, dimensions.width), Math.max(this._minimumSize.height, dimensions.height));
 		this._updateMinimumWidth();
 	}
 
 	private _updateMinimumWidth(): void {
-		const width = (
-			typeof this._contentWidth === 'undefined'
-				? this._minimumSize.width
-				: Math.min(this._contentWidth, this._minimumSize.width)
-		);
+		const width = typeof this._contentWidth === 'undefined' ? this._minimumSize.width : Math.min(this._contentWidth, this._minimumSize.width);
 		// We want to avoid that the hover is artificially large, so we use the content width as minimum width
 		this._resizableNode.minSize = new dom.Dimension(width, this._minimumSize.height);
 	}
@@ -470,8 +460,8 @@ export class ContentHoverWidget extends ResizableContentWidget {
 }
 
 function computeDistanceFromPointToRectangle(pointX: number, pointY: number, left: number, top: number, width: number, height: number): number {
-	const x = (left + width / 2); // x center of rectangle
-	const y = (top + height / 2); // y center of rectangle
+	const x = left + width / 2; // x center of rectangle
+	const y = top + height / 2; // y center of rectangle
 	const dx = Math.max(Math.abs(pointX - x) - width / 2, 0);
 	const dy = Math.max(Math.abs(pointY - y) - height / 2, 0);
 	return Math.sqrt(dx * dx + dy * dy);

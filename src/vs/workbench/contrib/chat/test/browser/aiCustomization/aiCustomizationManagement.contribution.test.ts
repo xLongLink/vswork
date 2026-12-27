@@ -15,10 +15,16 @@ import { isIMenuItem, MenuRegistry } from '../../../../../../platform/actions/co
 import { CommandsRegistry, ICommandService } from '../../../../../../platform/commands/common/commands.js';
 import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
 import { testWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
-import { CustomizationMarketplaceMediaType, ICustomizationMarketplaceResource } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	CustomizationMarketplaceMediaType,
+	ICustomizationMarketplaceResource
+} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { AGENT_BUILTIN_CUSTOMIZATION_SCHEME } from '../../../../../../platform/agentHost/common/agentHostCustomizationUri.js';
 import { toAgentHostUri } from '../../../../../../platform/agentHost/common/agentHostUri.js';
-import { AICustomizationManagementActionsContribution, AICustomizationManagementEditorInputSerializer } from '../../../browser/aiCustomization/aiCustomizationManagement.contribution.js';
+import {
+	AICustomizationManagementActionsContribution,
+	AICustomizationManagementEditorInputSerializer
+} from '../../../browser/aiCustomization/aiCustomizationManagement.contribution.js';
 import {
 	AI_CUSTOMIZATION_ITEM_PLUGIN_REQUIRED_KEY,
 	AI_CUSTOMIZATION_ITEM_PLUGIN_URI_KEY,
@@ -26,13 +32,22 @@ import {
 	AICustomizationManagementItemMenuId,
 	AICustomizationManagementSyntheticItemMenuId,
 	DELETE_AI_CUSTOMIZATION_ID,
-	getAICustomizationManagementItemMenuId,
+	getAICustomizationManagementItemMenuId
 } from '../../../browser/aiCustomization/aiCustomizationManagement.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { aiCustomizationManagementSectionRegistry } from '../../../browser/aiCustomization/aiCustomizationManagementSectionRegistry.js';
-import { AICustomizationManagementCommands, AICustomizationManagementSection, AICustomizationSources, IAICustomizationWorkspaceService } from '../../../common/aiCustomizationWorkspaceService.js';
-import { createCustomizationMarketplaceInstallationSnapshot, ICustomizationMarketplaceInstallService, RecordedCustomizationMarketplaceInstallState } from '../../../common/customizationMarketplaceInstallService.js';
+import {
+	AICustomizationManagementCommands,
+	AICustomizationManagementSection,
+	AICustomizationSources,
+	IAICustomizationWorkspaceService
+} from '../../../common/aiCustomizationWorkspaceService.js';
+import {
+	createCustomizationMarketplaceInstallationSnapshot,
+	ICustomizationMarketplaceInstallService,
+	RecordedCustomizationMarketplaceInstallState
+} from '../../../common/customizationMarketplaceInstallService.js';
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import { IPromptsService, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
 import { IAgentPlugin, IAgentPluginService } from '../../../common/plugins/agentPluginService.js';
@@ -59,7 +74,7 @@ suite('AI customization management contribution', () => {
 		'aiCustomizationManagement.runPrompt',
 		'aiCustomizationManagement.copyPath',
 		'aiCustomizationManagement.delete',
-		'aiCustomizationManagement.installChatCustomizationExtension',
+		'aiCustomizationManagement.installChatCustomizationExtension'
 	]);
 
 	test('Marketplace is not registered as a separate management section', () => {
@@ -81,10 +96,15 @@ suite('AI customization management contribution', () => {
 		const retargeted = harness.activeSessionResource.get();
 		context.set({ sessionResource: first }, undefined);
 		input.dispose();
-		assert.deepStrictEqual({ pinned, retargeted, released: harness.activeSessionResource.get(), workspaceTargets }, {
-			pinned: first, retargeted: second, released: first,
-			workspaceTargets: [first, undefined, second, undefined],
-		});
+		assert.deepStrictEqual(
+			{ pinned, retargeted, released: harness.activeSessionResource.get(), workspaceTargets },
+			{
+				pinned: first,
+				retargeted: second,
+				released: first,
+				workspaceTargets: [first, undefined, second, undefined]
+			}
+		);
 	});
 
 	test('phone entry points reject before constructing a desktop customization editor', async () => {
@@ -92,40 +112,52 @@ suite('AI customization management contribution', () => {
 		const container = mainWindow.document.createElement('div');
 		container.classList.add('phone-layout');
 		instantiationService.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({ mainContainer: container }));
-		instantiationService.stub(IWorkbenchExtensionManagementService, upcastPartial<IWorkbenchExtensionManagementService>({
-			onProfileAwareDidInstallExtensions: Event.None,
-			onProfileAwareDidUninstallExtension: Event.None,
-			onDidChangeProfile: Event.None,
-			getInstalled: async () => [],
-		}));
+		instantiationService.stub(
+			IWorkbenchExtensionManagementService,
+			upcastPartial<IWorkbenchExtensionManagementService>({
+				onProfileAwareDidInstallExtensions: Event.None,
+				onProfileAwareDidUninstallExtension: Event.None,
+				onDidChangeProfile: Event.None,
+				getInstalled: async () => []
+			})
+		);
 		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({ lastFocusedWidget: undefined }));
-		instantiationService.stub(ICustomizationHarnessService, upcastPartial<ICustomizationHarnessService>({
-			getActiveDescriptor: () => ({ id: 'vscode', label: 'VS Code', icon: Codicon.copilot }),
-		}));
-		instantiationService.stub(IAICustomizationWorkspaceService, upcastPartial<IAICustomizationWorkspaceService>({
-			activeProjectLabel: constObservable(undefined),
-		}));
+		instantiationService.stub(
+			ICustomizationHarnessService,
+			upcastPartial<ICustomizationHarnessService>({
+				getActiveDescriptor: () => ({ id: 'vscode', label: 'VS Code', icon: Codicon.copilot })
+			})
+		);
+		instantiationService.stub(
+			IAICustomizationWorkspaceService,
+			upcastPartial<IAICustomizationWorkspaceService>({
+				activeProjectLabel: constObservable(undefined)
+			})
+		);
 		let opened = 0;
-		instantiationService.stub(IEditorService, upcastPartial<IEditorService>({
-			openEditor: async input => {
-				if (input instanceof AICustomizationManagementEditorInput) {
-					store.add(input);
+		instantiationService.stub(
+			IEditorService,
+			upcastPartial<IEditorService>({
+				openEditor: async input => {
+					if (input instanceof AICustomizationManagementEditorInput) {
+						store.add(input);
+					}
+					opened++;
+					return undefined;
 				}
-				opened++;
-				return undefined;
-			},
-		}));
+			})
+		);
 		store.add(instantiationService.createInstance(AICustomizationManagementActionsContribution));
 		for (const id of [
 			AICustomizationManagementCommands.OpenEditor,
 			AICustomizationManagementCommands.OpenMarketplace,
 			AICustomizationManagementCommands.ShowPlugin,
-			AICustomizationManagementCommands.GenerateDebugReport,
+			AICustomizationManagementCommands.GenerateDebugReport
 		]) {
 			await assert.rejects(
 				async () => instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(id)!.handler(accessor)),
 				/not available in the phone layout/,
-				id,
+				id
 			);
 		}
 		assert.strictEqual(opened, 0);
@@ -138,21 +170,32 @@ suite('AI customization management contribution', () => {
 		const stale = URI.parse('vscode-chat-session://local/stale');
 		const activeContext = observableValue<IChatSessionContext | undefined>(store, { sessionResource: undefined, labels: { environment: 'Remote Host' } });
 		instantiationService.stub(IActiveChatSessionService, { activeContext });
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			lastFocusedWidget: upcastPartial<IChatWidget>({
-				input: upcastPartial<IChatWidget['input']>({}),
-				viewModel: upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource: stale }),
-			}),
-		}));
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				lastFocusedWidget: upcastPartial<IChatWidget>({
+					input: upcastPartial<IChatWidget['input']>({}),
+					viewModel: upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource: stale })
+				})
+			})
+		);
 		instantiationService.stub(ICustomizationHarnessService, {
-			bindSession: () => { effects.push('harness'); return toDisposable(() => { }); },
+			bindSession: () => {
+				effects.push('harness');
+				return toDisposable(() => {});
+			}
 		});
-		instantiationService.stub(IEditorService, { openEditor: async () => { effects.push('editor'); return undefined; } });
+		instantiationService.stub(IEditorService, {
+			openEditor: async () => {
+				effects.push('editor');
+				return undefined;
+			}
+		});
 		instantiationService.stub(IAICustomizationWorkspaceService, {
 			ensureCustomizationTarget: resource => {
 				rejectedTargets.push(resource);
 				return false;
-			},
+			}
 		});
 		const command = CommandsRegistry.getCommand(AICustomizationManagementCommands.OpenEditor)!;
 		const explicit = URI.parse('remote-host-copilotcli:/stale');
@@ -190,56 +233,73 @@ suite('AI customization management contribution', () => {
 		const instantiationService = workbenchInstantiationService({}, store);
 		const activeChatSessionService = upcastPartial<IActiveChatSessionService>({ activeContext: constObservable(undefined) });
 		instantiationService.stub(IActiveChatSessionService, activeChatSessionService);
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			lastFocusedWidget: upcastPartial<IChatWidget>({
-				input: upcastPartial<IChatWidget['input']>({ pendingDelegationTarget: 'agent-host-claude' }),
-				viewModel: upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource: URI.parse('local:/focused-session') }),
-			}),
-		}));
-		instantiationService.stub(ICustomizationHarnessService, new class extends mock<ICustomizationHarnessService>() {
-			override bindSession(target: URI) { harnessTargets.push(target); return toDisposable(() => { }); }
-			override getActiveDescriptor() { return { id: 'agent-host-copilot', label: 'Copilot', icon: Codicon.copilot }; }
-		}());
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				lastFocusedWidget: upcastPartial<IChatWidget>({
+					input: upcastPartial<IChatWidget['input']>({ pendingDelegationTarget: 'agent-host-claude' }),
+					viewModel: upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource: URI.parse('local:/focused-session') })
+				})
+			})
+		);
+		instantiationService.stub(
+			ICustomizationHarnessService,
+			new (class extends mock<ICustomizationHarnessService>() {
+				override bindSession(target: URI) {
+					harnessTargets.push(target);
+					return toDisposable(() => {});
+				}
+				override getActiveDescriptor() {
+					return { id: 'agent-host-copilot', label: 'Copilot', icon: Codicon.copilot };
+				}
+			})()
+		);
 		const command = CommandsRegistry.getCommand(AICustomizationManagementCommands.OpenEditor)!;
 		for (const windowRoots of [[URI.file('/window-project')], []]) {
 			const workspaceService = new AICustomizationWorkspaceService(
 				upcastPartial<IWorkspaceContextService>({
 					onDidChangeWorkspaceFolders: Event.None,
-					getWorkspace: () => testWorkspace(...windowRoots),
+					getWorkspace: () => testWorkspace(...windowRoots)
 				}),
 				upcastPartial<ICommandService>({}),
 				upcastPartial<IPromptsService>({}),
 				upcastPartial<IAgentHostCustomizationService>({
 					onDidChangeCustomizations: Event.None,
-					getClientWorkingDirectoryUris: target => target.toString() === resource.toString() ? [URI.file('/target-project')] : [],
+					getClientWorkingDirectoryUris: target => (target.toString() === resource.toString() ? [URI.file('/target-project')] : [])
 				}),
-				activeChatSessionService,
+				activeChatSessionService
 			);
 			instantiationService.stub(IAICustomizationWorkspaceService, workspaceService);
-			instantiationService.stub(IEditorService, upcastPartial<IEditorService>({
-				openEditor: async input => {
-					assert.ok(input instanceof AICustomizationManagementEditorInput);
-					store.add(input);
-					opened.push({
-						description: input.getDescription(),
-						project: workspaceService.activeProjectLabel.get(),
-						root: workspaceService.getActiveProjectRoot()?.path,
-						creationDirectory: resolveWorkspaceTargetDirectory(workspaceService, PromptsType.skill)?.path,
-					});
-					return undefined;
-				},
-			}));
+			instantiationService.stub(
+				IEditorService,
+				upcastPartial<IEditorService>({
+					openEditor: async input => {
+						assert.ok(input instanceof AICustomizationManagementEditorInput);
+						store.add(input);
+						opened.push({
+							description: input.getDescription(),
+							project: workspaceService.activeProjectLabel.get(),
+							root: workspaceService.getActiveProjectRoot()?.path,
+							creationDirectory: resolveWorkspaceTargetDirectory(workspaceService, PromptsType.skill)?.path
+						});
+						return undefined;
+					}
+				})
+			);
 			await instantiationService.invokeFunction(accessor => command.handler(accessor, { sessionResource: resource }));
 		}
-		assert.deepStrictEqual({ harnessTargets, opened }, {
-			harnessTargets: [resource, resource],
-			opened: Array(2).fill({
-				description: '(Copilot · target-project)',
-				project: 'target-project',
-				root: '/target-project',
-				creationDirectory: '/target-project/.agents/skills',
-			}),
-		});
+		assert.deepStrictEqual(
+			{ harnessTargets, opened },
+			{
+				harnessTargets: [resource, resource],
+				opened: Array(2).fill({
+					description: '(Copilot · target-project)',
+					project: 'target-project',
+					root: '/target-project',
+					creationDirectory: '/target-project/.agents/skills'
+				})
+			}
+		);
 	});
 
 	test('session workspace hydration updates the target and clearing it restores the window workspace', () => {
@@ -250,20 +310,22 @@ suite('AI customization management contribution', () => {
 		const service = new AICustomizationWorkspaceService(
 			upcastPartial<IWorkspaceContextService>({
 				onDidChangeWorkspaceFolders: Event.None,
-				getWorkspace: () => testWorkspace(URI.file('/window-project')),
+				getWorkspace: () => testWorkspace(URI.file('/window-project'))
 			}),
 			upcastPartial<ICommandService>({}),
 			upcastPartial<IPromptsService>({}),
 			upcastPartial<IAgentHostCustomizationService>({
 				onDidChangeCustomizations: changed.event,
-				getClientWorkingDirectoryUris: () => roots,
+				getClientWorkingDirectoryUris: () => roots
 			}),
-			upcastPartial<IActiveChatSessionService>({ activeContext: constObservable(undefined) }),
+			upcastPartial<IActiveChatSessionService>({ activeContext: constObservable(undefined) })
 		);
 		const observed: { root: string | undefined; label: string | undefined }[] = [];
-		store.add(autorun(reader => {
-			observed.push({ root: service.activeProjectRoot.read(reader)?.toString(), label: service.activeProjectLabel.read(reader) });
-		}));
+		store.add(
+			autorun(reader => {
+				observed.push({ root: service.activeProjectRoot.read(reader)?.toString(), label: service.activeProjectLabel.read(reader) });
+			})
+		);
 		service.setActiveSessionResource(resource);
 		roots = [targetRoot];
 		changed.fire();
@@ -273,7 +335,7 @@ suite('AI customization management contribution', () => {
 			{ root: URI.file('/window-project').toString(), label: 'window-project' },
 			{ root: undefined, label: undefined },
 			{ root: targetRoot.toString(), label: 'target-project' },
-			{ root: URI.file('/window-project').toString(), label: 'window-project' },
+			{ root: URI.file('/window-project').toString(), label: 'window-project' }
 		]);
 	});
 
@@ -287,26 +349,30 @@ suite('AI customization management contribution', () => {
 			mediaType: CustomizationMarketplaceMediaType.Skill,
 			tags: [],
 			capabilities: [],
-			representativeQueries: [],
+			representativeQueries: []
 		};
 		const uninstallCalls: ICustomizationMarketplaceResource[] = [];
 		const state: RecordedCustomizationMarketplaceInstallState = { kind: 'installed', target: { kind: 'skill', uri } };
-		const installService = new class extends mock<ICustomizationMarketplaceInstallService>() {
+		const installService = new (class extends mock<ICustomizationMarketplaceInstallService>() {
 			override readonly onDidChange = Event.None;
 			override readonly installations = constObservable(createCustomizationMarketplaceInstallationSnapshot([{ resource, state }]));
-			override async uninstall(candidate: ICustomizationMarketplaceResource): Promise<void> { uninstallCalls.push(candidate); }
-		}();
+			override async uninstall(candidate: ICustomizationMarketplaceResource): Promise<void> {
+				uninstallCalls.push(candidate);
+			}
+		})();
 		const instantiationService = workbenchInstantiationService({}, store);
 		instantiationService.stub(ICustomizationMarketplaceInstallService, installService);
 		const command = CommandsRegistry.getCommand(DELETE_AI_CUSTOMIZATION_ID);
 		assert.ok(command);
 
-		await instantiationService.invokeFunction(accessor => command.handler(accessor, {
-			uri,
-			name: 'Review',
-			promptType: PromptsType.skill,
-			storage: PromptsStorage.local,
-		}));
+		await instantiationService.invokeFunction(accessor =>
+			command.handler(accessor, {
+				uri,
+				name: 'Review',
+				promptType: PromptsType.skill,
+				storage: PromptsStorage.local
+			})
+		);
 
 		assert.deepStrictEqual(uninstallCalls, [resource]);
 	});
@@ -314,7 +380,7 @@ suite('AI customization management contribution', () => {
 	test('keeps Uninstall Plugin visible but disabled for items of a plugin the organization requires', async () => {
 		const pluginUri = URI.file('/plugins/handy-commands');
 		const removals: string[] = [];
-		const plugin = new class extends mock<IAgentPlugin>() {
+		const plugin = new (class extends mock<IAgentPlugin>() {
 			override readonly uri = pluginUri;
 			override readonly label = 'handy-commands';
 			override readonly policyEnablement = constObservable<boolean | undefined>(true);
@@ -322,20 +388,33 @@ suite('AI customization management contribution', () => {
 				removals.push(this.label);
 				return true;
 			}
-		}();
+		})();
 		const dialogs: string[] = [];
 		const instantiationService = workbenchInstantiationService({}, store);
-		instantiationService.stub(IAgentPluginService, new class extends mock<IAgentPluginService>() {
-			override readonly plugins = constObservable([plugin]);
-		}());
-		instantiationService.stub(IDialogService, new class extends mock<IDialogService>() {
-			override async info(message: string): Promise<void> { dialogs.push(message); }
-			override async confirm(): Promise<IConfirmationResult> {
-				dialogs.push('confirm');
-				return { confirmed: true };
-			}
-		}());
-		const context = { uri: URI.joinPath(pluginUri, 'commands', 'fix-issue.md'), name: 'fix-issue', promptType: PromptsType.prompt, storage: AICustomizationSources.plugin };
+		instantiationService.stub(
+			IAgentPluginService,
+			new (class extends mock<IAgentPluginService>() {
+				override readonly plugins = constObservable([plugin]);
+			})()
+		);
+		instantiationService.stub(
+			IDialogService,
+			new (class extends mock<IDialogService>() {
+				override async info(message: string): Promise<void> {
+					dialogs.push(message);
+				}
+				override async confirm(): Promise<IConfirmationResult> {
+					dialogs.push('confirm');
+					return { confirmed: true };
+				}
+			})()
+		);
+		const context = {
+			uri: URI.joinPath(pluginUri, 'commands', 'fix-issue.md'),
+			name: 'fix-issue',
+			promptType: PromptsType.prompt,
+			storage: AICustomizationSources.plugin
+		};
 		for (const id of [DELETE_AI_CUSTOMIZATION_ID, 'aiCustomizationManagement.uninstallPlugin']) {
 			await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(id)!.handler(accessor, context));
 		}
@@ -343,7 +422,7 @@ suite('AI customization management contribution', () => {
 			const values: Record<string, string | boolean> = {
 				[AI_CUSTOMIZATION_ITEM_STORAGE_KEY]: AICustomizationSources.plugin,
 				[AI_CUSTOMIZATION_ITEM_PLUGIN_URI_KEY]: pluginUri.toString(),
-				[AI_CUSTOMIZATION_ITEM_PLUGIN_REQUIRED_KEY]: required,
+				[AI_CUSTOMIZATION_ITEM_PLUGIN_REQUIRED_KEY]: required
 			};
 			const itemContext = { getValue: <T>(key: string) => values[key] as T };
 			return MenuRegistry.getMenuItems(AICustomizationManagementItemMenuId)
@@ -352,33 +431,35 @@ suite('AI customization management contribution', () => {
 				.map(item => ({ group: item.group, enabled: item.command.precondition?.evaluate(itemContext) ?? true, tooltip: item.command.tooltip }));
 		};
 
-		assert.deepStrictEqual({ dialogs, removals, unmanaged: menuItems(false), required: menuItems(true) }, {
-			dialogs: ['This plugin is managed by your organization.', 'This plugin is managed by your organization.'],
-			removals: [],
-			unmanaged: [
-				{ group: 'inline', enabled: true, tooltip: undefined },
-				{ group: '4_modify', enabled: true, tooltip: undefined },
-			],
-			required: [
-				{ group: 'inline', enabled: false, tooltip: 'This plugin is managed by your organization.' },
-				{ group: '4_modify', enabled: false, tooltip: undefined },
-			],
-		});
+		assert.deepStrictEqual(
+			{ dialogs, removals, unmanaged: menuItems(false), required: menuItems(true) },
+			{
+				dialogs: ['This plugin is managed by your organization.', 'This plugin is managed by your organization.'],
+				removals: [],
+				unmanaged: [
+					{ group: 'inline', enabled: true, tooltip: undefined },
+					{ group: '4_modify', enabled: true, tooltip: undefined }
+				],
+				required: [
+					{ group: 'inline', enabled: false, tooltip: 'This plugin is managed by your organization.' },
+					{ group: '4_modify', enabled: false, tooltip: undefined }
+				]
+			}
+		);
 	});
 
 	test('isolates synthetic items from extension-contributed item actions', () => {
 		const disposables = store.add(new DisposableStore());
-		disposables.add(MenuRegistry.appendMenuItem(AICustomizationManagementItemMenuId, {
-			command: {
-				id: 'test.extensionContributedAction',
-				title: 'Extension Action',
-			},
-		}));
-
-		const syntheticUri = toAgentHostUri(
-			URI.from({ scheme: AGENT_BUILTIN_CUSTOMIZATION_SCHEME, path: '/skill/code-review' }),
-			'remote'
+		disposables.add(
+			MenuRegistry.appendMenuItem(AICustomizationManagementItemMenuId, {
+				command: {
+					id: 'test.extensionContributedAction',
+					title: 'Extension Action'
+				}
+			})
 		);
+
+		const syntheticUri = toAgentHostUri(URI.from({ scheme: AGENT_BUILTIN_CUSTOMIZATION_SCHEME, path: '/skill/code-review' }), 'remote');
 		const selectedMenuId = getAICustomizationManagementItemMenuId(syntheticUri);
 		const syntheticActionIds = MenuRegistry.getMenuItems(selectedMenuId)
 			.filter(isIMenuItem)
@@ -387,18 +468,21 @@ suite('AI customization management contribution', () => {
 			.filter(isIMenuItem)
 			.map(item => item.command.id);
 
-		assert.deepStrictEqual({
-			usesSyntheticMenu: selectedMenuId === AICustomizationManagementSyntheticItemMenuId,
-			syntheticFileActions: syntheticActionIds.filter(id => fileActionIds.has(id)),
-			syntheticExtensionActions: syntheticActionIds.filter(id => id === 'test.extensionContributedAction'),
-			regularHasFileActions: [...fileActionIds].every(id => regularActionIds.includes(id)),
-			readableUsesExtensibleMenu: getAICustomizationManagementItemMenuId(URI.file('/workspace/SKILL.md')) === AICustomizationManagementItemMenuId,
-		}, {
-			usesSyntheticMenu: true,
-			syntheticFileActions: [],
-			syntheticExtensionActions: [],
-			regularHasFileActions: true,
-			readableUsesExtensibleMenu: true,
-		});
+		assert.deepStrictEqual(
+			{
+				usesSyntheticMenu: selectedMenuId === AICustomizationManagementSyntheticItemMenuId,
+				syntheticFileActions: syntheticActionIds.filter(id => fileActionIds.has(id)),
+				syntheticExtensionActions: syntheticActionIds.filter(id => id === 'test.extensionContributedAction'),
+				regularHasFileActions: [...fileActionIds].every(id => regularActionIds.includes(id)),
+				readableUsesExtensibleMenu: getAICustomizationManagementItemMenuId(URI.file('/workspace/SKILL.md')) === AICustomizationManagementItemMenuId
+			},
+			{
+				usesSyntheticMenu: true,
+				syntheticFileActions: [],
+				syntheticExtensionActions: [],
+				regularHasFileActions: true,
+				readableUsesExtensibleMenu: true
+			}
+		);
 	});
 });

@@ -17,8 +17,8 @@ export class EditorChatFollowUp implements Command {
 
 	constructor(
 		private readonly client: ITypeScriptServiceClient,
-		private readonly telemetryReporter: TelemetryReporter,
-	) { }
+		private readonly telemetryReporter: TelemetryReporter
+	) {}
 
 	async execute({ message, document, expand, action }: EditorChatFollowUp_Args) {
 		if (action.type === 'quickfix') {
@@ -32,7 +32,7 @@ export class EditorChatFollowUp implements Command {
 				}
 			*/
 			this.telemetryReporter.logTelemetry('aiQuickfix.execute', {
-				action: action.quickfix.fixName,
+				action: action.quickfix.fixName
 			});
 		} else {
 			/* __GDPR__
@@ -45,36 +45,32 @@ export class EditorChatFollowUp implements Command {
 				}
 			*/
 			this.telemetryReporter.logTelemetry('aiRefactor.execute', {
-				action: action.refactor.name,
+				action: action.refactor.name
 			});
 		}
 
 		const initialRange =
 			expand.kind === 'navtree-function'
-				? await findScopeEndLineFromNavTree(
-					this.client,
-					document,
-					expand.pos.line
-				)
+				? await findScopeEndLineFromNavTree(this.client, document, expand.pos.line)
 				: expand.kind === 'refactor-info'
 					? await findEditScope(
-						this.client,
-						document,
-						expand.refactor.edits.flatMap((e) => e.textChanges)
-					)
-					: expand.kind === 'code-action'
-						? await findEditScope(
 							this.client,
 							document,
-							expand.action.changes.flatMap((c) => c.textChanges)
+							expand.refactor.edits.flatMap(e => e.textChanges)
 						)
+					: expand.kind === 'code-action'
+						? await findEditScope(
+								this.client,
+								document,
+								expand.action.changes.flatMap(c => c.textChanges)
+							)
 						: expand.range;
 		const initialSelection = initialRange ? new vscode.Selection(initialRange.start, initialRange.end) : undefined;
 		await vscode.commands.executeCommand('vscode.editorChat.start', {
 			initialRange,
 			initialSelection,
 			message,
-			autoSend: true,
+			autoSend: true
 		});
 	}
 }
@@ -82,13 +78,15 @@ export interface EditorChatFollowUp_Args {
 	readonly message: string;
 	readonly document: vscode.TextDocument;
 	readonly expand: Expand;
-	readonly action: {
-		readonly type: 'refactor';
-		readonly refactor: Proto.RefactorActionInfo;
-	} | {
-		readonly type: 'quickfix';
-		readonly quickfix: Proto.CodeFixAction;
-	};
+	readonly action:
+		| {
+				readonly type: 'refactor';
+				readonly refactor: Proto.RefactorActionInfo;
+		  }
+		| {
+				readonly type: 'quickfix';
+				readonly quickfix: Proto.CodeFixAction;
+		  };
 }
 
 export class CompositeCommand implements Command {
@@ -97,10 +95,7 @@ export class CompositeCommand implements Command {
 
 	public async execute(...commands: vscode.Command[]): Promise<void> {
 		for (const command of commands) {
-			await vscode.commands.executeCommand(
-				command.command,
-				...(command.arguments ?? [])
-			);
+			await vscode.commands.executeCommand(command.command, ...(command.arguments ?? []));
 		}
 	}
 }
@@ -111,50 +106,31 @@ export type Expand =
 	| { kind: 'refactor-info'; readonly refactor: Proto.RefactorEditInfo }
 	| { kind: 'code-action'; readonly action: Proto.CodeAction };
 
-function findScopeEndLineFromNavTreeWorker(
-	startLine: number,
-	navigationTree: Proto.NavigationTree[]
-): vscode.Range | undefined {
+function findScopeEndLineFromNavTreeWorker(startLine: number, navigationTree: Proto.NavigationTree[]): vscode.Range | undefined {
 	for (const node of navigationTree) {
 		const range = typeConverters.Range.fromTextSpan(node.spans[0]);
 		if (startLine === range.start.line) {
 			return range;
-		} else if (
-			startLine > range.start.line &&
-			startLine <= range.end.line &&
-			node.childItems
-		) {
+		} else if (startLine > range.start.line && startLine <= range.end.line && node.childItems) {
 			return findScopeEndLineFromNavTreeWorker(startLine, node.childItems);
 		}
 	}
 	return undefined;
 }
 
-async function findScopeEndLineFromNavTree(
-	client: ITypeScriptServiceClient,
-	document: vscode.TextDocument,
-	startLine: number
-) {
+async function findScopeEndLineFromNavTree(client: ITypeScriptServiceClient, document: vscode.TextDocument, startLine: number) {
 	const filepath = client.toOpenTsFilePath(document);
 	if (!filepath) {
 		return;
 	}
-	const response = await client.execute(
-		'navtree',
-		{ file: filepath },
-		nulToken
-	);
+	const response = await client.execute('navtree', { file: filepath }, nulToken);
 	if (response.type !== 'response' || !response.body?.childItems) {
 		return;
 	}
 	return findScopeEndLineFromNavTreeWorker(startLine, response.body.childItems);
 }
 
-async function findEditScope(
-	client: ITypeScriptServiceClient,
-	document: vscode.TextDocument,
-	edits: Proto.CodeEdit[]
-): Promise<vscode.Range> {
+async function findEditScope(client: ITypeScriptServiceClient, document: vscode.TextDocument, edits: Proto.CodeEdit[]): Promise<vscode.Range> {
 	let first = typeConverters.Position.fromLocation(edits[0].start);
 	let firstEdit = edits[0];
 	let lastEdit = edits[0];
@@ -175,14 +151,7 @@ async function findEditScope(
 	const startIndex = text.indexOf(firstEdit.newText);
 	const start = startIndex > -1 ? document.positionAt(startIndex) : first;
 	const endIndex = text.lastIndexOf(lastEdit.newText);
-	const end =
-		endIndex > -1
-			? document.positionAt(endIndex + lastEdit.newText.length)
-			: last;
-	const expandEnd = await findScopeEndLineFromNavTree(
-		client,
-		document,
-		end.line
-	);
+	const end = endIndex > -1 ? document.positionAt(endIndex + lastEdit.newText.length) : last;
+	const expandEnd = await findScopeEndLineFromNavTree(client, document, end.line);
 	return new vscode.Range(start, expandEnd?.end ?? end);
 }

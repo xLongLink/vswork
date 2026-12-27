@@ -17,7 +17,13 @@ import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.j
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ILogService, NullLogService } from '../../../../../platform/log/common/log.js';
-import { INotificationHandle, INotificationService, IPromptChoice, NoOpNotification, NotificationMessage } from '../../../../../platform/notification/common/notification.js';
+import {
+	INotificationHandle,
+	INotificationService,
+	IPromptChoice,
+	NoOpNotification,
+	NotificationMessage
+} from '../../../../../platform/notification/common/notification.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IAutomationDialogService } from '../../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
@@ -35,25 +41,36 @@ suite('AutomationImportDropTarget', () => {
 		const notifications: { severity: Severity; message: string; choices: IPromptChoice[] }[] = [];
 		const dialogErrors: string[] = [];
 		const commands: string[] = [];
-		instantiationService.stub(INotificationService, new class extends mock<INotificationService>() {
-			override prompt(severity: Severity, message: NotificationMessage, choices: IPromptChoice[]): INotificationHandle {
-				notifications.push({ severity, message: String(message), choices });
-				return new NoOpNotification();
-			}
-		}());
-		instantiationService.stub(IDialogService, new class extends mock<IDialogService>() {
-			override async error(message: string): Promise<void> { dialogErrors.push(message); }
-		}());
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-			override async executeCommand<T>(id: string): Promise<T> {
-				commands.push(id);
-				return undefined as T;
-			}
-		}());
-		instantiationService.stub(IAutomationDialogService, new class extends mock<IAutomationDialogService>() { }());
-		instantiationService.stub(IAutomationService, new class extends mock<IAutomationService>() { }());
+		instantiationService.stub(
+			INotificationService,
+			new (class extends mock<INotificationService>() {
+				override prompt(severity: Severity, message: NotificationMessage, choices: IPromptChoice[]): INotificationHandle {
+					notifications.push({ severity, message: String(message), choices });
+					return new NoOpNotification();
+				}
+			})()
+		);
+		instantiationService.stub(
+			IDialogService,
+			new (class extends mock<IDialogService>() {
+				override async error(message: string): Promise<void> {
+					dialogErrors.push(message);
+				}
+			})()
+		);
+		instantiationService.stub(
+			ICommandService,
+			new (class extends mock<ICommandService>() {
+				override async executeCommand<T>(id: string): Promise<T> {
+					commands.push(id);
+					return undefined as T;
+				}
+			})()
+		);
+		instantiationService.stub(IAutomationDialogService, new (class extends mock<IAutomationDialogService>() {})());
+		instantiationService.stub(IAutomationService, new (class extends mock<IAutomationService>() {})());
 		instantiationService.stub(IConfigurationService, new TestConfigurationService({ chat: { automations: { enabled: true } } }));
-		instantiationService.stub(IFileService, new class extends mock<IFileService>() { }());
+		instantiationService.stub(IFileService, new (class extends mock<IFileService>() {})());
 		instantiationService.stub(ILogService, new NullLogService());
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
 		const root = parent.appendChild($('div'));
@@ -68,7 +85,7 @@ suite('AutomationImportDropTarget', () => {
 		return {
 			state: !overlay.classList.contains('visible') ? 'hidden' : overlay.classList.contains('accept') ? 'accept' : 'reject',
 			label: label.textContent,
-			icon: [...label.querySelector('.codicon')?.classList ?? []].find(className => className.startsWith('codicon-')),
+			icon: [...(label.querySelector('.codicon')?.classList ?? [])].find(className => className.startsWith('codicon-'))
 		};
 	}
 
@@ -88,29 +105,40 @@ suite('AutomationImportDropTarget', () => {
 		resources.setData(DataTransfers.RESOURCES, JSON.stringify(['file:///shared/review.automation.md']));
 		const accepted = { state: 'accept', label: 'Import Automation File', icon: 'codicon-cloud-upload-compact', dropEffect: 'copy' };
 
-		assert.deepStrictEqual({
-			markdown: hover(root, new ProtectedModeDataTransfer(fileDataTransfer(markdown('review.automation.md')))),
-			untyped: hover(root, new ProtectedModeDataTransfer(fileDataTransfer(new File(['x'], 'review.automation.md')))),
-			resource: hover(root, new ProtectedModeDataTransfer(resources)),
-			afterLeave: describeOverlay(root),
-		}, {
-			markdown: accepted,
-			untyped: accepted,
-			resource: accepted,
-			afterLeave: { state: 'hidden', label: '', icon: undefined },
-		});
+		assert.deepStrictEqual(
+			{
+				markdown: hover(root, new ProtectedModeDataTransfer(fileDataTransfer(markdown('review.automation.md')))),
+				untyped: hover(root, new ProtectedModeDataTransfer(fileDataTransfer(new File(['x'], 'review.automation.md')))),
+				resource: hover(root, new ProtectedModeDataTransfer(resources)),
+				afterLeave: describeOverlay(root)
+			},
+			{
+				markdown: accepted,
+				untyped: accepted,
+				resource: accepted,
+				afterLeave: { state: 'hidden', label: '', icon: undefined }
+			}
+		);
 	});
 
 	test('rejects several files or a non-text file without the import tint', () => {
 		const { root } = setup();
 
-		assert.deepStrictEqual({
-			several: hover(root, new ProtectedModeDataTransfer(fileDataTransfer(markdown('a.automation.md'), markdown('b.automation.md')))),
-			image: hover(root, new ProtectedModeDataTransfer(fileDataTransfer(new File(['x'], 'photo.png', { type: 'image/png' })))),
-		}, {
-			several: { state: 'reject', label: 'Can\'t import 2 files. Drop one at a time.', icon: 'codicon-error-compact', dropEffect: 'none' },
-			image: { state: 'reject', label: 'Can\'t import this file. Only .automation.md files can be imported.', icon: 'codicon-error-compact', dropEffect: 'none' },
-		});
+		assert.deepStrictEqual(
+			{
+				several: hover(root, new ProtectedModeDataTransfer(fileDataTransfer(markdown('a.automation.md'), markdown('b.automation.md')))),
+				image: hover(root, new ProtectedModeDataTransfer(fileDataTransfer(new File(['x'], 'photo.png', { type: 'image/png' }))))
+			},
+			{
+				several: { state: 'reject', label: `Can't import 2 files. Drop one at a time.`, icon: 'codicon-error-compact', dropEffect: 'none' },
+				image: {
+					state: 'reject',
+					label: `Can't import this file. Only .automation.md files can be imported.`,
+					icon: 'codicon-error-compact',
+					dropEffect: 'none'
+				}
+			}
+		);
 	});
 
 	test('ignores drags that carry no file', () => {
@@ -125,10 +153,13 @@ suite('AutomationImportDropTarget', () => {
 			return hover(root, transfer);
 		};
 
-		assert.deepStrictEqual({ text: ignored(text), session: ignored(session) }, {
-			text: { state: 'hidden', label: '', icon: undefined, dropEffect: 'move' },
-			session: { state: 'hidden', label: '', icon: undefined, dropEffect: 'move' },
-		});
+		assert.deepStrictEqual(
+			{ text: ignored(text), session: ignored(session) },
+			{
+				text: { state: 'hidden', label: '', icon: undefined, dropEffect: 'move' },
+				session: { state: 'hidden', label: '', icon: undefined, dropEffect: 'move' }
+			}
+		);
 	});
 
 	test('reports a drop it cannot import in a notification that offers Import Automation', () => {
@@ -142,20 +173,27 @@ suite('AutomationImportDropTarget', () => {
 		root.dispatchEvent(createDragEvent(EventType.DROP, resources));
 		notifications[0]?.choices[0]?.run();
 
-		assert.deepStrictEqual({
-			overlay: describeOverlay(root).state,
-			notifications: notifications.map(({ severity, message, choices }) => ({ severity, message, choices: choices.map(choice => choice.label) })),
-			dialogErrors,
-			commands,
-		}, {
-			overlay: 'hidden',
-			notifications: [
-				{ severity: Severity.Error, message: 'notes.md isn\'t an automation file. Only .automation.md files can be imported.', choices: ['Import Automation...'] },
-				{ severity: Severity.Error, message: 'Drop one automation file at a time.', choices: ['Import Automation...'] },
-			],
-			dialogErrors: [],
-			commands: [AutomationCommands.import.id],
-		});
+		assert.deepStrictEqual(
+			{
+				overlay: describeOverlay(root).state,
+				notifications: notifications.map(({ severity, message, choices }) => ({ severity, message, choices: choices.map(choice => choice.label) })),
+				dialogErrors,
+				commands
+			},
+			{
+				overlay: 'hidden',
+				notifications: [
+					{
+						severity: Severity.Error,
+						message: `notes.md isn't an automation file. Only .automation.md files can be imported.`,
+						choices: ['Import Automation...']
+					},
+					{ severity: Severity.Error, message: 'Drop one automation file at a time.', choices: ['Import Automation...'] }
+				],
+				dialogErrors: [],
+				commands: [AutomationCommands.import.id]
+			}
+		);
 	});
 
 	test('covers the part of the target on screen, whether an ancestor or the target scrolls', () => {
@@ -169,7 +207,11 @@ suite('AutomationImportDropTarget', () => {
 		 * content in, its padding box less any classic scrollbar, without making the scroller overflow.
 		 */
 		const hoverScrolled = (scrolls: 'ancestor' | 'target') => {
-			const frame = document.body.appendChild($('div', { style: `position: fixed; top: 0; left: 0; width: 300px; height: 200px; overflow: ${scrolls === 'ancestor' ? 'hidden' : 'visible'};` }));
+			const frame = document.body.appendChild(
+				$('div', {
+					style: `position: fixed; top: 0; left: 0; width: 300px; height: 200px; overflow: ${scrolls === 'ancestor' ? 'hidden' : 'visible'};`
+				})
+			);
 			store.add(toDisposable(() => frame.remove()));
 			const { root } = setup(frame);
 			if (scrolls === 'ancestor') {
@@ -191,13 +233,13 @@ suite('AutomationImportDropTarget', () => {
 				actual: {
 					overlay: rect(overlay),
 					labelCentered: { x: isNear(label.left + label.width / 2, width / 2), y: isNear(label.top + label.height / 2, height / 2) },
-					scrollSize: { width: scroller.scrollWidth, height: scroller.scrollHeight },
+					scrollSize: { width: scroller.scrollWidth, height: scroller.scrollHeight }
 				},
 				expected: {
 					overlay: { top: 0, left: 0, width, height },
 					labelCentered: { x: true, y: true },
-					scrollSize: { width, height: 1000 },
-				},
+					scrollSize: { width, height: 1000 }
+				}
 			};
 		};
 		const ancestor = hoverScrolled('ancestor');

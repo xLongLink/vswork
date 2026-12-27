@@ -25,7 +25,7 @@ export enum SessionTypeAvailability {
 	/** Unusable with no upgrade path — no models target it and the user is already on a paid plan. */
 	NoModels,
 	/** Unusable because enterprise policy prohibits the harness. */
-	DisabledByPolicy,
+	DisabledByPolicy
 }
 
 /**
@@ -34,7 +34,11 @@ export enum SessionTypeAvailability {
  * discovery is intentionally demand-driven, so an advertised setup path must be
  * allowed to cross that activation boundary before it has published any models.
  */
-export function getSessionTypePickerAvailability(type: string, availability: SessionTypeAvailability, canInitializeOnSelection: boolean): SessionTypeAvailability {
+export function getSessionTypePickerAvailability(
+	type: string,
+	availability: SessionTypeAvailability,
+	canInitializeOnSelection: boolean
+): SessionTypeAvailability {
 	if (availability === SessionTypeAvailability.DisabledByPolicy) {
 		return availability;
 	}
@@ -79,7 +83,7 @@ export function getSessionTypeAvailability(
 	chatSessionsService: IChatSessionsService,
 	chatEntitlementService: IChatEntitlementService,
 	languageModelsService: ILanguageModelsService,
-	type: string,
+	type: string
 ): SessionTypeAvailability {
 	// Contribution loads asynchronously; while missing (e.g. during a reload) we
 	// can't judge the type, so stay selectable to avoid locking it prematurely.
@@ -90,7 +94,12 @@ export function getSessionTypeAvailability(
 	const hasTargetedModels = hasAnyModelTargetingSessionType(languageModelsService, type);
 	const hasVisibleByokModels = chatEntitlementService.clientByokEnabled && hasVisibleByokModelsTargetingSessionType(languageModelsService, type);
 	// A visible Agent Host BYOK model can run without a Copilot account.
-	if (entitlement === ChatEntitlement.Unknown && !chatEntitlementService.anonymous && chatSessionsService.requiresCopilotSignInForSessionType(type) && !hasVisibleByokModels) {
+	if (
+		entitlement === ChatEntitlement.Unknown &&
+		!chatEntitlementService.anonymous &&
+		chatSessionsService.requiresCopilotSignInForSessionType(type) &&
+		!hasVisibleByokModels
+	) {
 		return SessionTypeAvailability.SignInRequired;
 	}
 	// Signed in: a model targeting the type (e.g. BYOK) or an "Auto" fallback
@@ -106,9 +115,7 @@ export function getSessionTypeAvailability(
 	}
 	// On a paid plan only types that genuinely need their own models are unusable.
 	// A type not requiring custom models (e.g. the remote cloud agent) stays usable.
-	return chatSessionsService.requiresCustomModelsForSessionType(type)
-		? SessionTypeAvailability.NoModels
-		: SessionTypeAvailability.Available;
+	return chatSessionsService.requiresCustomModelsForSessionType(type) ? SessionTypeAvailability.NoModels : SessionTypeAvailability.Available;
 }
 
 /**
@@ -128,11 +135,13 @@ export function hasVisibleByokModelsTargetingSessionType(languageModelsService: 
 		const metadata = languageModelsService.lookupLanguageModel(id);
 		const byokIdentifier = metadata?.byokModelIdentifier;
 		const byokSource = byokIdentifier ? languageModelsService.lookupLanguageModel(byokIdentifier) : undefined;
-		return metadata?.targetChatSessionType === type
-			&& byokIdentifier !== undefined
-			&& byokSource?.isBYOK === true
-			&& !languageModelsService.isModelHidden(id)
-			&& !languageModelsService.isModelHidden(byokIdentifier);
+		return (
+			metadata?.targetChatSessionType === type &&
+			byokIdentifier !== undefined &&
+			byokSource?.isBYOK === true &&
+			!languageModelsService.isModelHidden(id) &&
+			!languageModelsService.isModelHidden(byokIdentifier)
+		);
 	});
 }
 
@@ -144,19 +153,19 @@ export function hasVisibleByokModelsTargetingSessionType(languageModelsService: 
 export function getSessionTypeUnavailableDescription(availability: SessionTypeAvailability): IMarkdownString | undefined {
 	switch (availability) {
 		case SessionTypeAvailability.SignInRequired:
-			return new MarkdownString(
-				localize('chat.sessionType.signInLink', "[Sign in](command:workbench.action.chat.triggerSetup)"),
-				{ isTrusted: { enabledCommands: ['workbench.action.chat.triggerSetup'] } }
-			);
+			return new MarkdownString(localize('chat.sessionType.signInLink', '[Sign in](command:workbench.action.chat.triggerSetup)'), {
+				isTrusted: { enabledCommands: ['workbench.action.chat.triggerSetup'] }
+			});
 		case SessionTypeAvailability.UpgradeRequired:
-			return new MarkdownString(
-				localize('chat.sessionType.upgradeLink', "[Upgrade](command:workbench.action.chat.upgradePlan)"),
-				{ isTrusted: { enabledCommands: ['workbench.action.chat.upgradePlan'] } }
-			);
+			return new MarkdownString(localize('chat.sessionType.upgradeLink', '[Upgrade](command:workbench.action.chat.upgradePlan)'), {
+				isTrusted: { enabledCommands: ['workbench.action.chat.upgradePlan'] }
+			});
 		case SessionTypeAvailability.NoModels:
-			return new MarkdownString(localize('chat.sessionType.noModels', "No models available"));
+			return new MarkdownString(localize('chat.sessionType.noModels', 'No models available'));
 		case SessionTypeAvailability.DisabledByPolicy:
-			return new MarkdownString('$(briefcase) ', { supportThemeIcons: true }).appendMarkdown(localize('chat.sessionType.disabledByPolicyLink', "Disabled by your organization · [Learn why]({0})", copilotHarnessPolicyUrl));
+			return new MarkdownString('$(briefcase) ', { supportThemeIcons: true }).appendMarkdown(
+				localize('chat.sessionType.disabledByPolicyLink', 'Disabled by your organization · [Learn why]({0})', copilotHarnessPolicyUrl)
+			);
 		default:
 			return undefined;
 	}
@@ -171,18 +180,28 @@ export function getSessionTypeUnavailableHover(availability: SessionTypeAvailabi
 	switch (availability) {
 		case SessionTypeAvailability.SignInRequired: {
 			const hover = new MarkdownString('', { isTrusted: { enabledCommands: ['workbench.action.chat.triggerSetup'] }, supportThemeIcons: true });
-			hover.appendMarkdown(localize('chat.sessionType.signInHover', "[Sign in to GitHub Copilot](command:workbench.action.chat.triggerSetup) to use this agent."));
+			hover.appendMarkdown(
+				localize('chat.sessionType.signInHover', '[Sign in to GitHub Copilot](command:workbench.action.chat.triggerSetup) to use this agent.')
+			);
 			return hover;
 		}
 		case SessionTypeAvailability.UpgradeRequired: {
 			const hover = new MarkdownString('', { isTrusted: { enabledCommands: ['workbench.action.chat.upgradePlan'] }, supportThemeIcons: true });
-			hover.appendMarkdown(localize('chat.sessionType.upgradeHover', "[Upgrade to GitHub Copilot Pro](command:workbench.action.chat.upgradePlan) to use this agent."));
+			hover.appendMarkdown(
+				localize('chat.sessionType.upgradeHover', '[Upgrade to GitHub Copilot Pro](command:workbench.action.chat.upgradePlan) to use this agent.')
+			);
 			return hover;
 		}
 		case SessionTypeAvailability.NoModels:
-			return new MarkdownString(localize('chat.sessionType.noModelsHover', "No models are available for this agent."));
+			return new MarkdownString(localize('chat.sessionType.noModelsHover', 'No models are available for this agent.'));
 		case SessionTypeAvailability.DisabledByPolicy:
-			return new MarkdownString(localize('chat.sessionType.disabledByPolicyHover', "Your organization requires the Copilot harness. [Learn why Local is disabled]({0}).", copilotHarnessPolicyUrl));
+			return new MarkdownString(
+				localize(
+					'chat.sessionType.disabledByPolicyHover',
+					'Your organization requires the Copilot harness. [Learn why Local is disabled]({0}).',
+					copilotHarnessPolicyUrl
+				)
+			);
 		default:
 			return undefined;
 	}
@@ -195,13 +214,13 @@ export function getSessionTypeUnavailableHover(availability: SessionTypeAvailabi
 export function getSessionTypeUnavailableLabel(availability: SessionTypeAvailability): string | undefined {
 	switch (availability) {
 		case SessionTypeAvailability.SignInRequired:
-			return localize('chat.sessionType.signInMobile', "Requires sign in");
+			return localize('chat.sessionType.signInMobile', 'Requires sign in');
 		case SessionTypeAvailability.UpgradeRequired:
-			return localize('chat.sessionType.upgradeMobile', "Requires GitHub Copilot Pro");
+			return localize('chat.sessionType.upgradeMobile', 'Requires GitHub Copilot Pro');
 		case SessionTypeAvailability.NoModels:
-			return localize('chat.sessionType.noModels', "No models available");
+			return localize('chat.sessionType.noModels', 'No models available');
 		case SessionTypeAvailability.DisabledByPolicy:
-			return localize('chat.sessionType.disabledByPolicy', "Disabled by your organization");
+			return localize('chat.sessionType.disabledByPolicy', 'Disabled by your organization');
 		default:
 			return undefined;
 	}

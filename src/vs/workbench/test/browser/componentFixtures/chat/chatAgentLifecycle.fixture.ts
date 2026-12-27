@@ -30,10 +30,22 @@ import { AgentHostSubagentProgress } from '../../../../contrib/chat/browser/agen
 import { getLocalAgentHostSessionProvider } from '../../../../contrib/chat/browser/agentSessions/agentHost/agentHostSessionUri.js';
 import { ISessionSummaryHoverService, SessionSummaryHoverService } from '../../../../contrib/chat/browser/agentSessions/sessionSummaryHoverService.js';
 import { IChatWidgetService } from '../../../../contrib/chat/browser/chat.js';
-import { AcceptToolConfirmationActionId, registerChatToolActions, SkipToolConfirmationActionId } from '../../../../contrib/chat/browser/actions/chatToolActions.js';
+import {
+	AcceptToolConfirmationActionId,
+	registerChatToolActions,
+	SkipToolConfirmationActionId
+} from '../../../../contrib/chat/browser/actions/chatToolActions.js';
 import { getSubagentEditorResource, OpenSubagentChatActionViewItem } from '../../../../contrib/chat/browser/widget/chatContentParts/chatSubagentOpenChat.js';
 import { IChatProgress, IChatSubagentToolInvocationData, IChatToolInvocation } from '../../../../contrib/chat/common/chatService/chatService.js';
-import { CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID, ChatAgentLocation, ChatConfiguration, ChatProgressAnimation, ChatProgressVerbosity, CollapsedToolsDisplayMode, ThinkingDisplayMode } from '../../../../contrib/chat/common/constants.js';
+import {
+	CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID,
+	ChatAgentLocation,
+	ChatConfiguration,
+	ChatProgressAnimation,
+	ChatProgressVerbosity,
+	CollapsedToolsDisplayMode,
+	ThinkingDisplayMode
+} from '../../../../contrib/chat/common/constants.js';
 import { ILanguageModelChatMetadata, ILanguageModelsService } from '../../../../contrib/chat/common/languageModels.js';
 import { ChatModel, ChatRequestModel } from '../../../../contrib/chat/common/model/chatModel.js';
 import { ChatViewModel } from '../../../../contrib/chat/common/model/chatViewModel.js';
@@ -44,7 +56,22 @@ import { IExtensionsWorkbenchService } from '../../../../contrib/extensions/comm
 import { ComponentFixtureContext, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import { IChatWidgetFixtureHandle, renderChatWidget } from './chatWidget.fixture.js';
 
-type Phase = 'queued' | 'running' | 'parentComplete' | 'lateStart' | 'lateClassification' | 'childComplete' | 'followUp' | 'resumedFollowUp' | 'notified' | 'idleNotice' | 'failed' | 'nested' | 'parallel' | 'peerChat' | 'independentSession';
+type Phase =
+	| 'queued'
+	| 'running'
+	| 'parentComplete'
+	| 'lateStart'
+	| 'lateClassification'
+	| 'childComplete'
+	| 'followUp'
+	| 'resumedFollowUp'
+	| 'notified'
+	| 'idleNotice'
+	| 'failed'
+	| 'nested'
+	| 'parallel'
+	| 'peerChat'
+	| 'independentSession';
 
 interface Scenario {
 	readonly phase: Phase;
@@ -79,40 +106,187 @@ interface Child {
 }
 
 const scenarios: Record<string, Scenario> = {
-	SynchronousRunning: { phase: 'running', synchronous: true, description: 'The launch tool is still executing. The child has its own rich pill and the parent waits for its result.' },
-	BackgroundQueued: { phase: 'queued', description: 'The launch returned, but no child turn exists yet. There is no premature pill; this is distinct from a running child hidden in older history.' },
-	BackgroundRunning: { phase: 'running', description: 'The launch tool has completed, but its background child is running. The same subagent pill shows its model and latest tool.' },
-	SynchronousAgentChat: { phase: 'running', synchronous: true, openChild: true, description: 'Opened by clicking the synchronous subagent pill. This read-only chat uses the same real list renderer; advance progress here or return to the parent.' },
-	BackgroundAgentChat: { phase: 'parentComplete', openChild: true, description: 'Opened by clicking a background-agent pill after the parent finished. Its live transcript remains available and continues to update independently.' },
-	NestedBackgroundChat: { phase: 'nested', openChild: true, description: 'The completed direct child has a running nested background agent. Click its pill to inspect the nested worker rather than hiding it behind the completed parent.' },
-	ParentCompleteChildRunning: { phase: 'parentComplete', description: 'The parent finished after the child started. The running pill stays before the final answer and outside completed-step disclosure.' },
-	ChildStartsAfterParentComplete: { phase: 'lateStart', description: 'The child starts after the parent finished. Its pill is appended after the original answer, not into the newer response below it.' },
-	LateSubagentClassification: { phase: 'lateClassification', description: 'A completed generic task is identified as a running background agent after the parent finishes. It becomes a rich pill at its original position, before the final answer.' },
-	ChildCompletesAfterParent: { phase: 'childComplete', description: 'The child completes after its parent. The existing pill settles in place and completed earlier work can fold again.' },
-	RetainedFollowUpFullConversation: { phase: 'followUp', description: 'Log-derived case: a later write_agent sends a follow-up to an older, already-running background worker. Its original pill is active above, and the newest parent response reports that it is waiting for the retained subagent. No new child turn starts.' },
-	RetainedFollowUpLatestTurn: { phase: 'followUp', latestTurnOnly: true, description: 'This viewport shows only the latest turn while the active worker pill belongs to an earlier response. Persistent progress still reports that the parent is waiting for the retained subagent.' },
-	ResumedIdleBackgroundAgent: { phase: 'resumedFollowUp', description: 'The older background worker completed before the follow-up. Resuming it reactivates its original pill and the latest parent response reports the retained wait, without adding a launch to that response.' },
-	OffscreenSubagentApprovals: { phase: 'resumedFollowUp', latestTurnOnly: true, confirmations: true, description: 'Request approvals from two retained agents while their original launch response is virtualized away. The real input carousel must expose both commands; Allow or the Accept/Skip commands act only on the selected mock agent.' },
-	BackgroundCompletionNotification: { phase: 'notified', description: 'The retained worker finishes while the latest parent is waiting. The old pill settles, and the current response receives the background-completion notice.' },
-	CompletionWakesIdleParent: { phase: 'idleNotice', description: 'A background-completion notification starts a new system-initiated turn. The old parent response remains complete; it is not reopened.' },
-	BackgroundFailureNotification: { phase: 'failed', description: 'A failed background task stops running and its failure notice appears in a new system-initiated turn. The original child pill is retained.' },
-	NestedBackgroundRunning: { phase: 'nested', description: 'A direct child finishes while its nested background worker continues. The containing root card must not be folded into completed steps.' },
-	ParallelBackgroundAgents: { phase: 'parallel', description: 'Two background workers are active with different tasks. A third is queued and does not reserve an earlier empty slot.' },
-	CompletedSectionBeforeSubagents: { phase: 'parallel', sectionTail: 'subagents', persistentProgress: ChatProgressAnimation.Off, description: 'With persistent progress Off, four subagents remain working after the parent finishes its section. Their pills are the last visible content, so there is no redundant Working shimmer below them.' },
-	CompletedThinkingAfterSubagents: { phase: 'parallel', sectionTail: 'thinking', persistentProgress: ChatProgressAnimation.Off, description: 'With persistent progress Off, the parent finishes a thinking section after four subagent pills. Thinking is no longer active, and the ordinary Working shimmer appears below the intervening content.' },
-	CompletedAgentReadAfterSubagents: { phase: 'parallel', sectionTail: 'tool', persistentProgress: ChatProgressAnimation.Off, description: 'With persistent progress Off, a completed Read agent row displays a canonical agent name supplied by the agent host. Its tool section finishes, and ordinary Working shimmer remains because the last visible content is not a subagent pill.' },
-	PersistentCompletedSectionBeforeSubagents: { phase: 'parallel', sectionTail: 'subagents', persistentProgress: ChatProgressAnimation.Draw, description: 'Draw/Compact keeps four active subagent pills after the finished parent section, followed by one persistent footer saying 4 subagents running.' },
-	PersistentCompletedThinkingAfterSubagents: { phase: 'parallel', sectionTail: 'thinking', persistentProgress: ChatProgressAnimation.Draw, description: 'Draw/Compact keeps the finished parent reasoning inactive after four active subagent pills, with one persistent footer saying 4 subagents running.' },
-	PersistentCompletedAgentReadAfterSubagents: { phase: 'parallel', sectionTail: 'tool', persistentProgress: ChatProgressAnimation.Draw, description: 'Draw/Compact keeps the completed Read agent row after four active subagent pills, with one persistent footer saying 4 subagents running.' },
-	UnknownModel: { phase: 'running', model: 'unknown', description: 'The child is known to be running, but its model is not known yet. Do not invent a model name.' },
-	LateModelDiscovery: { phase: 'running', model: 'late', description: 'The worker starts without model metadata. Show Model publishes its identity while it is still running; the existing pill must update without waiting for completion.' },
-	MatchingParentModel: { phase: 'running', model: 'same', description: 'The child and parent have the same canonical model. The redundant inline model label is hidden.' },
-	AutoParentConcreteChild: { phase: 'running', model: 'autoParent', description: 'The parent selected Auto. The known concrete child model remains useful information and is shown.' },
-	MatchingByokModel: { phase: 'running', model: 'byokSame', description: 'The child display name includes its provider, but its canonical model matches the parent. The inline label stays hidden.' },
-	CreatedPeerChat: { phase: 'peerChat', description: 'create_session(currentSession) creates a peer chat, not a child task. Its structured result is a chat link after the final answer.' },
-	CreatedIndependentSession: { phase: 'independentSession', description: 'create_session(independent) creates a separate session. Its structured result is a session link, not a subagent progress pill.' },
-	NarrowBackgroundRunning: { phase: 'running', narrow: true, description: 'The same live child pill in a narrow pane: task, model, and latest tool must remain usable without horizontal overflow.' },
-	InteractiveLifecycle: { phase: 'queued', interactive: true, description: 'Step through queued -> running -> parent complete -> child complete -> retained follow-up -> notification. These controls feed real chat models; no real agent or session is started.' },
+	SynchronousRunning: {
+		phase: 'running',
+		synchronous: true,
+		description: 'The launch tool is still executing. The child has its own rich pill and the parent waits for its result.'
+	},
+	BackgroundQueued: {
+		phase: 'queued',
+		description:
+			'The launch returned, but no child turn exists yet. There is no premature pill; this is distinct from a running child hidden in older history.'
+	},
+	BackgroundRunning: {
+		phase: 'running',
+		description: 'The launch tool has completed, but its background child is running. The same subagent pill shows its model and latest tool.'
+	},
+	SynchronousAgentChat: {
+		phase: 'running',
+		synchronous: true,
+		openChild: true,
+		description:
+			'Opened by clicking the synchronous subagent pill. This read-only chat uses the same real list renderer; advance progress here or return to the parent.'
+	},
+	BackgroundAgentChat: {
+		phase: 'parentComplete',
+		openChild: true,
+		description:
+			'Opened by clicking a background-agent pill after the parent finished. Its live transcript remains available and continues to update independently.'
+	},
+	NestedBackgroundChat: {
+		phase: 'nested',
+		openChild: true,
+		description:
+			'The completed direct child has a running nested background agent. Click its pill to inspect the nested worker rather than hiding it behind the completed parent.'
+	},
+	ParentCompleteChildRunning: {
+		phase: 'parentComplete',
+		description: 'The parent finished after the child started. The running pill stays before the final answer and outside completed-step disclosure.'
+	},
+	ChildStartsAfterParentComplete: {
+		phase: 'lateStart',
+		description: 'The child starts after the parent finished. Its pill is appended after the original answer, not into the newer response below it.'
+	},
+	LateSubagentClassification: {
+		phase: 'lateClassification',
+		description:
+			'A completed generic task is identified as a running background agent after the parent finishes. It becomes a rich pill at its original position, before the final answer.'
+	},
+	ChildCompletesAfterParent: {
+		phase: 'childComplete',
+		description: 'The child completes after its parent. The existing pill settles in place and completed earlier work can fold again.'
+	},
+	RetainedFollowUpFullConversation: {
+		phase: 'followUp',
+		description:
+			'Log-derived case: a later write_agent sends a follow-up to an older, already-running background worker. Its original pill is active above, and the newest parent response reports that it is waiting for the retained subagent. No new child turn starts.'
+	},
+	RetainedFollowUpLatestTurn: {
+		phase: 'followUp',
+		latestTurnOnly: true,
+		description:
+			'This viewport shows only the latest turn while the active worker pill belongs to an earlier response. Persistent progress still reports that the parent is waiting for the retained subagent.'
+	},
+	ResumedIdleBackgroundAgent: {
+		phase: 'resumedFollowUp',
+		description:
+			'The older background worker completed before the follow-up. Resuming it reactivates its original pill and the latest parent response reports the retained wait, without adding a launch to that response.'
+	},
+	OffscreenSubagentApprovals: {
+		phase: 'resumedFollowUp',
+		latestTurnOnly: true,
+		confirmations: true,
+		description:
+			'Request approvals from two retained agents while their original launch response is virtualized away. The real input carousel must expose both commands; Allow or the Accept/Skip commands act only on the selected mock agent.'
+	},
+	BackgroundCompletionNotification: {
+		phase: 'notified',
+		description:
+			'The retained worker finishes while the latest parent is waiting. The old pill settles, and the current response receives the background-completion notice.'
+	},
+	CompletionWakesIdleParent: {
+		phase: 'idleNotice',
+		description: 'A background-completion notification starts a new system-initiated turn. The old parent response remains complete; it is not reopened.'
+	},
+	BackgroundFailureNotification: {
+		phase: 'failed',
+		description:
+			'A failed background task stops running and its failure notice appears in a new system-initiated turn. The original child pill is retained.'
+	},
+	NestedBackgroundRunning: {
+		phase: 'nested',
+		description: 'A direct child finishes while its nested background worker continues. The containing root card must not be folded into completed steps.'
+	},
+	ParallelBackgroundAgents: {
+		phase: 'parallel',
+		description: 'Two background workers are active with different tasks. A third is queued and does not reserve an earlier empty slot.'
+	},
+	CompletedSectionBeforeSubagents: {
+		phase: 'parallel',
+		sectionTail: 'subagents',
+		persistentProgress: ChatProgressAnimation.Off,
+		description:
+			'With persistent progress Off, four subagents remain working after the parent finishes its section. Their pills are the last visible content, so there is no redundant Working shimmer below them.'
+	},
+	CompletedThinkingAfterSubagents: {
+		phase: 'parallel',
+		sectionTail: 'thinking',
+		persistentProgress: ChatProgressAnimation.Off,
+		description:
+			'With persistent progress Off, the parent finishes a thinking section after four subagent pills. Thinking is no longer active, and the ordinary Working shimmer appears below the intervening content.'
+	},
+	CompletedAgentReadAfterSubagents: {
+		phase: 'parallel',
+		sectionTail: 'tool',
+		persistentProgress: ChatProgressAnimation.Off,
+		description:
+			'With persistent progress Off, a completed Read agent row displays a canonical agent name supplied by the agent host. Its tool section finishes, and ordinary Working shimmer remains because the last visible content is not a subagent pill.'
+	},
+	PersistentCompletedSectionBeforeSubagents: {
+		phase: 'parallel',
+		sectionTail: 'subagents',
+		persistentProgress: ChatProgressAnimation.Draw,
+		description:
+			'Draw/Compact keeps four active subagent pills after the finished parent section, followed by one persistent footer saying 4 subagents running.'
+	},
+	PersistentCompletedThinkingAfterSubagents: {
+		phase: 'parallel',
+		sectionTail: 'thinking',
+		persistentProgress: ChatProgressAnimation.Draw,
+		description:
+			'Draw/Compact keeps the finished parent reasoning inactive after four active subagent pills, with one persistent footer saying 4 subagents running.'
+	},
+	PersistentCompletedAgentReadAfterSubagents: {
+		phase: 'parallel',
+		sectionTail: 'tool',
+		persistentProgress: ChatProgressAnimation.Draw,
+		description: 'Draw/Compact keeps the completed Read agent row after four active subagent pills, with one persistent footer saying 4 subagents running.'
+	},
+	UnknownModel: {
+		phase: 'running',
+		model: 'unknown',
+		description: 'The child is known to be running, but its model is not known yet. Do not invent a model name.'
+	},
+	LateModelDiscovery: {
+		phase: 'running',
+		model: 'late',
+		description:
+			'The worker starts without model metadata. Show Model publishes its identity while it is still running; the existing pill must update without waiting for completion.'
+	},
+	MatchingParentModel: {
+		phase: 'running',
+		model: 'same',
+		description: 'The child and parent have the same canonical model. The redundant inline model label is hidden.'
+	},
+	AutoParentConcreteChild: {
+		phase: 'running',
+		model: 'autoParent',
+		description: 'The parent selected Auto. The known concrete child model remains useful information and is shown.'
+	},
+	MatchingByokModel: {
+		phase: 'running',
+		model: 'byokSame',
+		description: 'The child display name includes its provider, but its canonical model matches the parent. The inline label stays hidden.'
+	},
+	CreatedPeerChat: {
+		phase: 'peerChat',
+		description: 'create_session(currentSession) creates a peer chat, not a child task. Its structured result is a chat link after the final answer.'
+	},
+	CreatedIndependentSession: {
+		phase: 'independentSession',
+		description: 'create_session(independent) creates a separate session. Its structured result is a session link, not a subagent progress pill.'
+	},
+	NarrowBackgroundRunning: {
+		phase: 'running',
+		narrow: true,
+		description: 'The same live child pill in a narrow pane: task, model, and latest tool must remain usable without horizontal overflow.'
+	},
+	InteractiveLifecycle: {
+		phase: 'queued',
+		interactive: true,
+		description:
+			'Step through queued -> running -> parent complete -> child complete -> retained follow-up -> notification. These controls feed real chat models; no real agent or session is started.'
+	}
 };
 
 async function renderLifecycle(context: ComponentFixtureContext, name: string, scenario: Scenario): Promise<void> {
@@ -151,67 +325,111 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 		maxInputTokens: 128000,
 		maxOutputTokens: 16000,
 		isDefaultForLocation: { panel: true },
-		capabilities: { toolCalling: true, agentMode: true },
+		capabilities: { toolCalling: true, agentMode: true }
 	};
 	let handle: IChatWidgetFixtureHandle | undefined;
-	await renderChatWidget({ ...context, container: preview }, {
-		messages: [],
-		persistentProgress,
-		persistentProgressVerbosity: ChatProgressVerbosity.Compact,
-		agentHostSession: true,
-		inputVisible: scenario.confirmations === true,
-		width,
-		height,
-		listHeight: height,
-		hostLayoutMode: scenario.confirmations ? 'listOnly' : undefined,
-		stickyScroll: false,
-		additionalServices: reg => {
-			reg.define(ISessionSummaryHoverService, SessionSummaryHoverService);
-			reg.defineInstance(IExtensionsWorkbenchService, new class extends mock<IExtensionsWorkbenchService>() {
-				override async getExtensions() { return []; }
-			}());
-			reg.defineInstance(IActionViewItemService, new class extends mock<IActionViewItemService>() {
-				override readonly onDidChange = Event.None;
-				override lookUp(menu: MenuId, command: string | MenuId): IActionViewItemFactory | undefined {
-					return menu === MenuId.ChatSubagentContent && command === CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID
-						? (action, options, service) => service.createInstance(OpenSubagentChatActionViewItem, undefined, action, options, true)
+	await renderChatWidget(
+		{ ...context, container: preview },
+		{
+			messages: [],
+			persistentProgress,
+			persistentProgressVerbosity: ChatProgressVerbosity.Compact,
+			agentHostSession: true,
+			inputVisible: scenario.confirmations === true,
+			width,
+			height,
+			listHeight: height,
+			hostLayoutMode: scenario.confirmations ? 'listOnly' : undefined,
+			stickyScroll: false,
+			additionalServices: reg => {
+				reg.define(ISessionSummaryHoverService, SessionSummaryHoverService);
+				reg.defineInstance(
+					IExtensionsWorkbenchService,
+					new (class extends mock<IExtensionsWorkbenchService>() {
+						override async getExtensions() {
+							return [];
+						}
+					})()
+				);
+				reg.defineInstance(
+					IActionViewItemService,
+					new (class extends mock<IActionViewItemService>() {
+						override readonly onDidChange = Event.None;
+						override lookUp(menu: MenuId, command: string | MenuId): IActionViewItemFactory | undefined {
+							return menu === MenuId.ChatSubagentContent && command === CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID
+								? (action, options, service) => service.createInstance(OpenSubagentChatActionViewItem, undefined, action, options, true)
+								: undefined;
+						}
+					})()
+				);
+				reg.defineInstance(
+					ILanguageModelsService,
+					new (class extends mock<ILanguageModelsService>() {
+						override readonly onDidChangeLanguageModels = Event.None;
+						override readonly onDidChangeModelVisibility = Event.None;
+						override getLanguageModelIds() {
+							return [parentModelId];
+						}
+						override lookupLanguageModel(id: string) {
+							return id === parentModelId ? parentMetadata : undefined;
+						}
+						override getVendors() {
+							return [];
+						}
+						override getLanguageModelGroups() {
+							return [];
+						}
+						override getHiddenModelIds() {
+							return [];
+						}
+						override isModelHidden() {
+							return false;
+						}
+						override hasResolvedVendor() {
+							return true;
+						}
+						override getModelConfiguration() {
+							return undefined;
+						}
+						override getModelConfigurationActions() {
+							return [];
+						}
+					})()
+				);
+				reg.defineInstance(
+					IOpenerService,
+					new (class extends mock<IOpenerService>() {
+						override async open(resource: URI | string) {
+							feedback.textContent = `Would open ${resource.toString()}`;
+							return true;
+						}
+					})()
+				);
+			},
+			linkPresentationService: new (class extends mock<ILinkPresentationService>() {
+				override getLinkPresentationRule(resource: URI) {
+					return resource.scheme === 'agent-host-session'
+						? { id: 'fixture-created-work', uriPattern: /^agent-host-session:/, kind: 'session' as const }
 						: undefined;
 				}
-			}());
-			reg.defineInstance(ILanguageModelsService, new class extends mock<ILanguageModelsService>() {
-				override readonly onDidChangeLanguageModels = Event.None;
-				override readonly onDidChangeModelVisibility = Event.None;
-				override getLanguageModelIds() { return [parentModelId]; }
-				override lookupLanguageModel(id: string) { return id === parentModelId ? parentMetadata : undefined; }
-				override getVendors() { return []; }
-				override getLanguageModelGroups() { return []; }
-				override getHiddenModelIds() { return []; }
-				override isModelHidden() { return false; }
-				override hasResolvedVendor() { return true; }
-				override getModelConfiguration() { return undefined; }
-				override getModelConfigurationActions() { return []; }
-			}());
-			reg.defineInstance(IOpenerService, new class extends mock<IOpenerService>() {
-				override async open(resource: URI | string) {
-					feedback.textContent = `Would open ${resource.toString()}`;
-					return true;
+				override createLinkPresentationWatcher() {
+					const peer = scenario.phase === 'peerChat';
+					return {
+						presentation: constObservable(
+							buildAgentSessionLinkPresentation(
+								peer ? 'Fixture review chat' : 'Fixture validation session',
+								undefined,
+								'inProgress',
+								peer ? 'chat' : 'session'
+							)
+						),
+						dispose() {}
+					};
 				}
-			}());
-		},
-		linkPresentationService: new class extends mock<ILinkPresentationService>() {
-			override getLinkPresentationRule(resource: URI) {
-				return resource.scheme === 'agent-host-session' ? { id: 'fixture-created-work', uriPattern: /^agent-host-session:/, kind: 'session' as const } : undefined;
-			}
-			override createLinkPresentationWatcher() {
-				const peer = scenario.phase === 'peerChat';
-				return {
-					presentation: constObservable(buildAgentSessionLinkPresentation(peer ? 'Fixture review chat' : 'Fixture validation session', undefined, 'inProgress', peer ? 'chat' : 'session')),
-					dispose() { },
-				};
-			}
-		}(),
-		onRendered: value => handle = value,
-	});
+			})(),
+			onRendered: value => (handle = value)
+		}
+	);
 	if (!handle) {
 		throw new Error('Agent lifecycle fixture did not initialize');
 	}
@@ -228,16 +446,50 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 	config.setUserConfiguration(ChatConfiguration.CheckpointsEnabled, false);
 	config.setUserConfiguration(ChatConfiguration.Verbose, false);
 	config.setUserConfiguration(ChatConfiguration.RichLinks, true);
-	const openAction = instantiationService.createInstance(MenuItemAction, { id: CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID, title: 'Open Subagent' }, undefined, { shouldForwardArgs: true }, undefined, undefined);
-	instantiationService.stub(IMenuService, instantiationService.get(IMenuService), 'getMenuActions', (menu: MenuId): ReturnType<IMenuService['getMenuActions']> =>
-		menu === MenuId.ChatSubagentContent ? [['navigation', [openAction]]] : []);
+	const openAction = instantiationService.createInstance(
+		MenuItemAction,
+		{ id: CHAT_OPEN_AGENT_HOST_CHAT_COMMAND_ID, title: 'Open Subagent' },
+		undefined,
+		{ shouldForwardArgs: true },
+		undefined,
+		undefined
+	);
+	instantiationService.stub(
+		IMenuService,
+		instantiationService.get(IMenuService),
+		'getMenuActions',
+		(menu: MenuId): ReturnType<IMenuService['getMenuActions']> => (menu === MenuId.ChatSubagentContent ? [['navigation', [openAction]]] : [])
+	);
 	model.inputModel.setState({ selectedModel: { identifier: parentModelId, metadata: parentMetadata } });
 	disposableStore.add(viewModel.onDidChange(() => listWidget.refresh()));
 
-	const request = (text: string, systemInitiated = false, targetModel = model, modelId = parentModelId) => targetModel.addRequest({
-		text, parts: [new ChatRequestTextPart(new OffsetRange(0, text.length), new Range(1, 1, 1, text.length + 1), text)],
-	}, { variables: [] }, 0, undefined, undefined, undefined, undefined, undefined, undefined, undefined, modelId,
-		undefined, undefined, systemInitiated, undefined, undefined, undefined, undefined, undefined, undefined, systemInitiated);
+	const request = (text: string, systemInitiated = false, targetModel = model, modelId = parentModelId) =>
+		targetModel.addRequest(
+			{
+				text,
+				parts: [new ChatRequestTextPart(new OffsetRange(0, text.length), new Range(1, 1, 1, text.length + 1), text)]
+			},
+			{ variables: [] },
+			0,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			modelId,
+			undefined,
+			undefined,
+			systemInitiated,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			systemInitiated
+		);
 	const publish = (target: ChatRequestModel, parts: IChatProgress[], targetModel = model) => {
 		for (const part of parts) {
 			if (target.response?.isComplete && (part.kind === 'toolInvocation' || part.kind === 'markdownContent')) {
@@ -269,32 +521,55 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 			throw new Error(`Cannot build the child editor resource for ${id}`);
 		}
 		const data: IChatSubagentToolInvocationData = {
-			kind: 'subagent', description: title, agentName: 'general-purpose',
-			hasStarted: false, isActive: false, isChatAvailable: false,
-			chatResource,
+			kind: 'subagent',
+			description: title,
+			agentName: 'general-purpose',
+			hasStarted: false,
+			isActive: false,
+			isChatAvailable: false,
+			chatResource
 		};
-		const createInvocation = (parentId?: string) => new ChatToolInvocation(
-			{ invocationMessage: title, toolSpecificData: lateClassification ? undefined : data },
-			{ id: 'task', displayName: 'Task', modelDescription: 'Delegate work', source: ToolDataSource.Internal },
-			id, parentId, { mode: scenario.synchronous ? 'sync' : 'background' },
-		);
+		const createInvocation = (parentId?: string) =>
+			new ChatToolInvocation(
+				{ invocationMessage: title, toolSpecificData: lateClassification ? undefined : data },
+				{ id: 'task', displayName: 'Task', modelDescription: 'Delegate work', source: ToolDataSource.Internal },
+				id,
+				parentId,
+				{ mode: scenario.synchronous ? 'sync' : 'background' }
+			);
 		const invocation = createInvocation(parent);
-		const childModel = disposableStore.add(instantiationService.createInstance(ChatModel, undefined, {
-			initialLocation: ChatAgentLocation.Chat, canUseTools: false, resource: editorResource, isReadOnly: constObservable(true),
-		}));
+		const childModel = disposableStore.add(
+			instantiationService.createInstance(ChatModel, undefined, {
+				initialLocation: ChatAgentLocation.Chat,
+				canUseTools: false,
+				resource: editorResource,
+				isReadOnly: constObservable(true)
+			})
+		);
 		const childViewModel = disposableStore.add(instantiationService.createInstance(ChatViewModel, childModel, undefined));
 		const parentChild = [...children.values()].find(child => child.invocation.toolCallId === parent);
 		const parentInvocation = parentChild ? createInvocation() : undefined;
 		const child: Child = {
-			title, invocation, data, publisher, background: !scenario.synchronous,
-			model: childModel, viewModel: childViewModel, parent: parentChild, parentInvocation, turns: 0, steps: 0,
+			title,
+			invocation,
+			data,
+			publisher,
+			background: !scenario.synchronous,
+			model: childModel,
+			viewModel: childViewModel,
+			parent: parentChild,
+			parentInvocation,
+			turns: 0,
+			steps: 0
 		};
 		children.set(editorResource, child);
-		disposableStore.add(childViewModel.onDidChange(() => {
-			if (inspectedChild === child) {
-				listWidget.refresh();
-			}
-		}));
+		disposableStore.add(
+			childViewModel.onDidChange(() => {
+				if (inspectedChild === child) {
+					listWidget.refresh();
+				}
+			})
+		);
 		if (parentChild?.request && parentInvocation) {
 			publish(parentChild.request, [parentInvocation], parentChild.model);
 		}
@@ -311,7 +586,8 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 	};
 	const setChildModel = (child: Child) => {
 		child.data.modelId = scenario.model === 'same' || scenario.model === 'byokSame' ? parentModelId : 'agent-host-copilotcli:gpt-5.6-sol';
-		child.data.modelName = scenario.model === 'byokSame' ? 'OpenRouter/Amazon: Nova Micro 1.0' : scenario.model === 'same' ? parentModelName : 'GPT-5.6 Sol';
+		child.data.modelName =
+			scenario.model === 'byokSame' ? 'OpenRouter/Amazon: Nova Micro 1.0' : scenario.model === 'same' ? parentModelName : 'GPT-5.6 Sol';
 	};
 	const notifyChild = (child: Child) => {
 		child.invocation.notifyToolSpecificDataChanged();
@@ -323,11 +599,14 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 			throw new Error('Cannot publish child progress before a child turn starts');
 		}
 		const label = childToolLabels[child.steps++ % childToolLabels.length];
-		const createTool = (parent?: string) => new ChatToolInvocation(
-			{ invocationMessage: label, icon: Codicon.search },
-			{ id: 'fixture_review_step', displayName: 'Review Step', modelDescription: 'Review fixture behavior', source: ToolDataSource.Internal },
-			`${child.invocation.toolCallId}-tool-${child.turns}-${child.steps}`, parent, {},
-		);
+		const createTool = (parent?: string) =>
+			new ChatToolInvocation(
+				{ invocationMessage: label, icon: Codicon.search },
+				{ id: 'fixture_review_step', displayName: 'Review Step', modelDescription: 'Review fixture behavior', source: ToolDataSource.Internal },
+				`${child.invocation.toolCallId}-tool-${child.turns}-${child.steps}`,
+				parent,
+				{}
+			);
 		child.activeTool = createTool(child.invocation.subAgentInvocationId ?? child.invocation.toolCallId);
 		child.transcriptTool = createTool();
 		child.publisher.publish([child.activeTool]);
@@ -354,10 +633,16 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 		}
 		notifyChild(child);
 		child.request = request(child.turns === 1 ? child.title : 'Continue the delegated review', false, child.model, child.data.modelId);
-		publish(child.request, [{
-			kind: 'markdownContent',
-			content: new MarkdownString('I am checking the shared agent rendering and progress updates.\n\n'),
-		}], child.model);
+		publish(
+			child.request,
+			[
+				{
+					kind: 'markdownContent',
+					content: new MarkdownString('I am checking the shared agent rendering and progress updates.\n\n')
+				}
+			],
+			child.model
+		);
 		startChildTool(child);
 	};
 	const finish = async (child: Child) => {
@@ -377,7 +662,9 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 		const write = new ChatToolInvocation(
 			{ invocationMessage: 'Write to agent', pastTenseMessage: 'Wrote to the retained background agent' },
 			{ id: 'write_agent', displayName: 'Write to Agent', modelDescription: 'Send a follow-up', source: ToolDataSource.Internal },
-			`write-${child.turns}`, undefined, { agent_id: 'fixture-background-agent' },
+			`write-${child.turns}`,
+			undefined,
+			{ agent_id: 'fixture-background-agent' }
 		);
 		publish(current, [write]);
 		await write.didExecuteTool(undefined);
@@ -399,14 +686,21 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 	let first: Child | undefined;
 	if (scenario.phase === 'peerChat' || scenario.phase === 'independentSession') {
 		const peer = scenario.phase === 'peerChat';
-		const invocation = new ChatToolInvocation({
-			invocationMessage: peer ? 'Creating a peer chat' : 'Creating a separate session',
-			toolSpecificData: {
-				kind: 'sessionCreated', isChat: peer,
-				label: peer ? 'Fixture review chat' : 'Fixture validation session',
-				openLink: peer ? 'agent-host-session://copilotcli/session?chat=fixture-review' : 'agent-host-session://copilotcli/fixture-session',
+		const invocation = new ChatToolInvocation(
+			{
+				invocationMessage: peer ? 'Creating a peer chat' : 'Creating a separate session',
+				toolSpecificData: {
+					kind: 'sessionCreated',
+					isChat: peer,
+					label: peer ? 'Fixture review chat' : 'Fixture validation session',
+					openLink: peer ? 'agent-host-session://copilotcli/session?chat=fixture-review' : 'agent-host-session://copilotcli/fixture-session'
+				}
 			},
-		}, { id: 'create_session', displayName: 'Create Session', modelDescription: 'Create delegated work', source: ToolDataSource.Internal }, 'create-work', undefined, { relationship: peer ? 'currentSession' : 'independent' });
+			{ id: 'create_session', displayName: 'Create Session', modelDescription: 'Create delegated work', source: ToolDataSource.Internal },
+			'create-work',
+			undefined,
+			{ relationship: peer ? 'currentSession' : 'independent' }
+		);
 		publish(root, [invocation]);
 		await invocation.didExecuteTool({ content: [{ kind: 'text', value: 'Created work.' }] });
 		completeParent(root);
@@ -459,7 +753,10 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 				if (scenario.confirmations) {
 					for (let i = 1; i <= 12; i++) {
 						const earlier = request(`Follow-up review ${i}`);
-						markdown(earlier, `Review ${i} is complete.\n\n- Checked the fixture inputs.\n- Preserved the original background agents.\n- Continued the parent conversation.`);
+						markdown(
+							earlier,
+							`Review ${i} is complete.\n\n- Checked the fixture inputs.\n- Preserved the original background agents.\n- Continued the parent conversation.`
+						);
 						earlier.response?.complete();
 					}
 				}
@@ -474,7 +771,12 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 				const message = scenario.phase === 'failed' ? 'Background agent `Fixture reviewer` failed' : 'Background agent `Fixture reviewer` is complete';
 				current = request(message, true);
 				publish(current, [{ kind: 'systemNotification', content: new MarkdownString(message) }]);
-				markdown(current, scenario.phase === 'failed' ? 'The delegated review failed. I will inspect the error before retrying.' : 'The delegated review finished. I will inspect its results.');
+				markdown(
+					current,
+					scenario.phase === 'failed'
+						? 'The delegated review failed. I will inspect the error before retrying.'
+						: 'The delegated review finished. I will inspect its results.'
+				);
 			}
 		}
 	}
@@ -486,7 +788,9 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 			const read = new ChatToolInvocation(
 				{ invocationMessage: new MarkdownString('Read agent `catalog-perf`') },
 				{ id: 'read_agent', displayName: 'Read Agent', modelDescription: 'Read agent results', source: ToolDataSource.Internal },
-				'read-catalog-perf', undefined, { agent_id: '37241a58-7d95-4763-a3fb-2494dcfcf540', wait: false },
+				'read-catalog-perf',
+				undefined,
+				{ agent_id: '37241a58-7d95-4763-a3fb-2494dcfcf540', wait: false }
 			);
 			publish(current, [read]);
 			await read.didExecuteTool(undefined);
@@ -509,12 +813,14 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 		const button = disposableStore.add(new Button(controls, { ...defaultButtonStyles, secondary: true }));
 		button.label = label;
 		button.element.style.width = 'auto';
-		disposableStore.add(button.onDidClick(() => {
-			void (async () => action())().catch(error => {
-				feedback.textContent = `Scenario failed: ${String(error)}`;
-				throw error;
-			});
-		}));
+		disposableStore.add(
+			button.onDidClick(() => {
+				void (async () => action())().catch(error => {
+					feedback.textContent = `Scenario failed: ${String(error)}`;
+					throw error;
+				});
+			})
+		);
 		return button;
 	};
 	let parentScrollTop = 0;
@@ -584,9 +890,14 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 			const states = approvals.map(tool => ({ id: tool.toolCallId, state: tool.state.get().type }));
 			container.dataset.approvalStates = JSON.stringify(states);
 			container.dataset.resumedAgents = String(resumed.size);
-			const stateName = (state: IChatToolInvocation.StateKind) => state === IChatToolInvocation.StateKind.WaitingForConfirmation ? 'awaiting approval'
-				: state === IChatToolInvocation.StateKind.Completed ? 'completed'
-					: state === IChatToolInvocation.StateKind.Cancelled ? 'skipped' : 'running';
+			const stateName = (state: IChatToolInvocation.StateKind) =>
+				state === IChatToolInvocation.StateKind.WaitingForConfirmation
+					? 'awaiting approval'
+					: state === IChatToolInvocation.StateKind.Completed
+						? 'completed'
+						: state === IChatToolInvocation.StateKind.Cancelled
+							? 'skipped'
+							: 'running';
 			feedback.textContent = `${resumed.size}/${approvals.length} mock agents resumed. ${states.map(tool => `${tool.id}: ${stateName(tool.state)}`).join('; ')}`;
 		};
 		const trigger = addControl('Request Offscreen Approvals', async () => {
@@ -602,33 +913,44 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 				}
 				await finishChildTool(child);
 				const command = index === 0 ? 'node_modules/.bin/tsc --version' : 'node --test dist/test/helpers.test.js';
-				const tool = new ChatToolInvocation({
-					invocationMessage: index === 0 ? 'Check the compiler version' : 'Run the helper tests',
-					confirmationMessages: { title: 'Run in terminal?', message: new MarkdownString(command) },
-					toolSpecificData: { kind: 'terminal', commandLine: { original: command }, language: 'shellscript', editable: false },
-				}, { id: 'bash', displayName: 'Run Shell Command', modelDescription: 'Mock shell execution', source: ToolDataSource.Internal },
-					index === 0 ? 'compiler-check' : 'helper-tests', child.invocation.toolCallId, {});
+				const tool = new ChatToolInvocation(
+					{
+						invocationMessage: index === 0 ? 'Check the compiler version' : 'Run the helper tests',
+						confirmationMessages: { title: 'Run in terminal?', message: new MarkdownString(command) },
+						toolSpecificData: { kind: 'terminal', commandLine: { original: command }, language: 'shellscript', editable: false }
+					},
+					{ id: 'bash', displayName: 'Run Shell Command', modelDescription: 'Mock shell execution', source: ToolDataSource.Internal },
+					index === 0 ? 'compiler-check' : 'helper-tests',
+					child.invocation.toolCallId,
+					{}
+				);
 				approvals.push(tool);
 				publisher.publish([tool]);
-				disposableStore.add(autorun(reader => {
-					const state = tool.state.read(reader);
-					if (state.type === IChatToolInvocation.StateKind.Executing && !resumed.has(tool.toolCallId)) {
-						resumed.add(tool.toolCallId);
-						markdown(current, `Approval received: ${child.title} resumed and completed its mock check. No command was executed.`);
-						void tool.didExecuteTool({ content: [{ kind: 'text', value: 'Mock check completed after approval.' }] });
-					}
-					if (state.type === IChatToolInvocation.StateKind.Completed) {
-						child.data.isActive = false;
-						child.data.duration = 65000;
-						notifyChild(child);
-						child.request?.response?.complete();
-						if (approvals.length === children.size && approvals.every(approval => approval.state.read(undefined).type === IChatToolInvocation.StateKind.Completed) && !current.response?.isComplete) {
-							markdown(current, '**All mock checks completed.** Both agents continued after approval.');
-							current.response?.complete();
+				disposableStore.add(
+					autorun(reader => {
+						const state = tool.state.read(reader);
+						if (state.type === IChatToolInvocation.StateKind.Executing && !resumed.has(tool.toolCallId)) {
+							resumed.add(tool.toolCallId);
+							markdown(current, `Approval received: ${child.title} resumed and completed its mock check. No command was executed.`);
+							void tool.didExecuteTool({ content: [{ kind: 'text', value: 'Mock check completed after approval.' }] });
 						}
-					}
-					summarizeApprovals();
-				}));
+						if (state.type === IChatToolInvocation.StateKind.Completed) {
+							child.data.isActive = false;
+							child.data.duration = 65000;
+							notifyChild(child);
+							child.request?.response?.complete();
+							if (
+								approvals.length === children.size &&
+								approvals.every(approval => approval.state.read(undefined).type === IChatToolInvocation.StateKind.Completed) &&
+								!current.response?.isComplete
+							) {
+								markdown(current, '**All mock checks completed.** Both agents continued after approval.');
+								current.response?.complete();
+							}
+						}
+						summarizeApprovals();
+					})
+				);
 			}
 			summarizeApprovals();
 		});
@@ -642,13 +964,15 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 		addControl('Accept Selected', () => runApprovalCommand(AcceptToolConfirmationActionId));
 		addControl('Skip Selected', () => runApprovalCommand(SkipToolConfirmationActionId));
 		// The fixture keybinding service only supplies labels, so dispatch the real commands for this shortcut.
-		disposableStore.add(dom.addDisposableListener(preview, dom.EventType.KEY_DOWN, event => {
-			if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
-				event.preventDefault();
-				event.stopPropagation();
-				runApprovalCommand(event.altKey ? SkipToolConfirmationActionId : AcceptToolConfirmationActionId);
-			}
-		}));
+		disposableStore.add(
+			dom.addDisposableListener(preview, dom.EventType.KEY_DOWN, event => {
+				if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+					event.preventDefault();
+					event.stopPropagation();
+					runApprovalCommand(event.altKey ? SkipToolConfirmationActionId : AcceptToolConfirmationActionId);
+				}
+			})
+		);
 	}
 	if (scenario.model === 'late' && first) {
 		const child = first;
@@ -666,7 +990,7 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 			{ label: 'Finish Parent', run: async () => completeParent(root) },
 			{ label: 'Finish Child', run: async () => finish(child) },
 			{ label: 'Send Follow-up', run: async () => followUp(child) },
-			{ label: 'Complete Follow-up', run: async () => notice(child) },
+			{ label: 'Complete Follow-up', run: async () => notice(child) }
 		];
 		let step = 0;
 		const next = addControl(steps[0].label, async () => {
@@ -684,13 +1008,28 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 	if (scenario.latestTurnOnly) {
 		revealLatest();
 	}
-	const rootLaunches = root.response?.response.value.filter(part => (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && part.toolSpecificData?.kind === 'subagent' && !part.subAgentInvocationId) ?? [];
-	const expectedLaunches = scenario.sectionTail ? 4 : scenario.phase === 'queued' || scenario.phase === 'peerChat' || scenario.phase === 'independentSession' ? 0 : scenario.phase === 'parallel' || scenario.confirmations ? 2 : 1;
+	const rootLaunches =
+		root.response?.response.value.filter(
+			part =>
+				(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') &&
+				part.toolSpecificData?.kind === 'subagent' &&
+				!part.subAgentInvocationId
+		) ?? [];
+	const expectedLaunches = scenario.sectionTail
+		? 4
+		: scenario.phase === 'queued' || scenario.phase === 'peerChat' || scenario.phase === 'independentSession'
+			? 0
+			: scenario.phase === 'parallel' || scenario.confirmations
+				? 2
+				: 1;
 	if (rootLaunches.length !== expectedLaunches) {
 		throw new Error(`${name}: expected ${expectedLaunches} published child launches, got ${rootLaunches.length}`);
 	}
 	if (isFollowUp) {
-		const currentLaunches = current.response?.response.value.filter(part => (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && part.toolSpecificData?.kind === 'subagent') ?? [];
+		const currentLaunches =
+			current.response?.response.value.filter(
+				part => (part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && part.toolSpecificData?.kind === 'subagent'
+			) ?? [];
 		const expectedChildTurns = scenario.phase === 'resumedFollowUp' ? 2 : 1;
 		if (currentLaunches.length !== 0 || !root.response?.isComplete || current.response?.isComplete || first?.turns !== expectedChildTurns) {
 			throw new Error(`${name}: retained child must stay owned by the completed original response`);
@@ -705,13 +1044,16 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 	}
 	const pill = preview.querySelector<HTMLElement>('.chat-subagent-pill-widget');
 	if (pill) {
-		const expectedModel = scenario.model === 'unknown' || scenario.model === 'late' || scenario.model === 'same' || scenario.model === 'byokSame' ? '' : 'GPT-5.6 Sol';
+		const expectedModel =
+			scenario.model === 'unknown' || scenario.model === 'late' || scenario.model === 'same' || scenario.model === 'byokSame' ? '' : 'GPT-5.6 Sol';
 		const displayedModel = pill.querySelector('.chat-subagent-pill-model')?.textContent ?? '';
 		if (displayedModel !== expectedModel) {
 			throw new Error(`${name}: expected inline model "${expectedModel}", got "${displayedModel}"`);
 		}
 		if (scenario.phase === 'lateStart' || scenario.phase === 'lateClassification' || scenario.phase === 'parentComplete') {
-			const answer = [...(pill.closest('[role="listitem"]')?.querySelectorAll('p') ?? [])].find(paragraph => paragraph.textContent?.includes('Parent work is finished'));
+			const answer = [...(pill.closest('[role="listitem"]')?.querySelectorAll('p') ?? [])].find(paragraph =>
+				paragraph.textContent?.includes('Parent work is finished')
+			);
 			const pillFollowsAnswer = answer && (answer.compareDocumentPosition(pill) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 			if (!answer || pillFollowsAnswer !== (scenario.phase === 'lateStart')) {
 				throw new Error(`${name}: the pill must keep its position relative to the original final answer`);
@@ -720,7 +1062,10 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 	}
 	if ((scenario.phase === 'followUp' || scenario.phase === 'resumedFollowUp') && !scenario.confirmations) {
 		const latestResponse = preview.querySelector('.chat-most-recent-response');
-		const progress = latestResponse?.querySelector('.chat-working-progress')?.textContent?.replace(/\u00a0/g, ' ').trim();
+		const progress = latestResponse
+			?.querySelector('.chat-working-progress')
+			?.textContent?.replace(/\u00a0/g, ' ')
+			.trim();
 		if (latestResponse?.querySelector('.chat-subagent-pill-widget') || progress !== '1 subagent running') {
 			throw new Error(`${name}: the latest turn must report the retained subagent activity, got ${JSON.stringify(progress)}`);
 		}
@@ -734,9 +1079,8 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 			throw new Error(`${name}: finished parent sections must no longer be active`);
 		}
 		const shimmers = [...response.querySelectorAll('.shimmer-progress')].map(element => element.textContent?.replace(/\u00a0/g, ' '));
-		const expectedShimmers = persistentProgress === ChatProgressAnimation.Off
-			? scenario.sectionTail === 'subagents' ? [] : ['Working']
-			: ['4 subagents running'];
+		const expectedShimmers =
+			persistentProgress === ChatProgressAnimation.Off ? (scenario.sectionTail === 'subagents' ? [] : ['Working']) : ['4 subagents running'];
 		if (shimmers.length !== expectedShimmers.length || shimmers.some((text, index) => text !== expectedShimmers[index])) {
 			throw new Error(`${name}: expected progress labels ${JSON.stringify(expectedShimmers)}, got ${JSON.stringify(shimmers)}`);
 		}
@@ -746,9 +1090,12 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 			}
 		} else {
 			const footer = response.querySelector(':scope > .value > .chat-working-progress');
-			if (!footer || response.querySelectorAll('.chat-working-progress').length !== 1
-				|| footer.parentElement?.lastElementChild !== footer
-				|| !footer.querySelector('.chat-working-logo[data-animation="draw"]')) {
+			if (
+				!footer ||
+				response.querySelectorAll('.chat-working-progress').length !== 1 ||
+				footer.parentElement?.lastElementChild !== footer ||
+				!footer.querySelector('.chat-working-logo[data-animation="draw"]')
+			) {
 				throw new Error(`${name}: Draw must render exactly one persistent footer after the parent content`);
 			}
 		}
@@ -772,13 +1119,20 @@ async function renderLifecycle(context: ComponentFixtureContext, name: string, s
 	container.dataset.validation = 'passed';
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/agent-lifecycle/' }, Object.fromEntries(
-	Object.entries(scenarios).map(([name, scenario]) => [name, defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		// Section handoffs must allow real CSS collapse transitions to finish.
-		virtualTime: { enabled: !scenario.confirmations && !scenario.sectionTail, durationMs: 2000 },
-		additionalThemes: name === 'RetainedFollowUpLatestTurn' || name === 'ParentCompleteChildRunning' ? ['darkHighContrast', 'lightHighContrast'] : [],
-		expectedVisualDescriptions: [scenario.description],
-		render: context => renderLifecycle(context, name, scenario),
-	})]),
-));
+export default defineThemedFixtureGroup(
+	{ path: 'chat/agent-lifecycle/' },
+	Object.fromEntries(
+		Object.entries(scenarios).map(([name, scenario]) => [
+			name,
+			defineComponentFixture({
+				labels: { kind: 'screenshot' },
+				// Section handoffs must allow real CSS collapse transitions to finish.
+				virtualTime: { enabled: !scenario.confirmations && !scenario.sectionTail, durationMs: 2000 },
+				additionalThemes:
+					name === 'RetainedFollowUpLatestTurn' || name === 'ParentCompleteChildRunning' ? ['darkHighContrast', 'lightHighContrast'] : [],
+				expectedVisualDescriptions: [scenario.description],
+				render: context => renderLifecycle(context, name, scenario)
+			})
+		])
+	)
+);

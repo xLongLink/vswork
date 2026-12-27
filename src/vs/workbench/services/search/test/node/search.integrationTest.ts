@@ -20,21 +20,15 @@ const TEST_FIXTURES = path.normalize(FileAccess.asFileUri('vs/workbench/services
 const EXAMPLES_FIXTURES = URI.file(path.join(TEST_FIXTURES, 'examples'));
 const MORE_FIXTURES = URI.file(path.join(TEST_FIXTURES, 'more'));
 const TEST_ROOT_FOLDER: IFolderQuery = { folder: URI.file(TEST_FIXTURES) };
-const ROOT_FOLDER_QUERY: IFolderQuery[] = [
-	TEST_ROOT_FOLDER
-];
+const ROOT_FOLDER_QUERY: IFolderQuery[] = [TEST_ROOT_FOLDER];
 
 const ROOT_FOLDER_QUERY_36438: IFolderQuery[] = [
 	{ folder: URI.file(path.normalize(FileAccess.asFileUri('vs/workbench/services/search/test/node/fixtures2/36438').fsPath)) }
 ];
 
-const MULTIROOT_QUERIES: IFolderQuery[] = [
-	{ folder: EXAMPLES_FIXTURES },
-	{ folder: MORE_FIXTURES }
-];
+const MULTIROOT_QUERIES: IFolderQuery[] = [{ folder: EXAMPLES_FIXTURES }, { folder: MORE_FIXTURES }];
 
 flakySuite('FileSearchEngine', () => {
-
 	test('Files: *.js', function (done: () => void) {
 		const engine = new FileSearchEngine({
 			type: QueryType.File,
@@ -43,15 +37,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 4);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 4);
-			done();
-		});
+		);
 	});
 
 	test('Files: maxResults', function (done: () => void) {
@@ -62,34 +60,42 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			done();
-		});
+		);
 	});
 
 	test('Files: maxResults without Ripgrep', function (done: () => void) {
 		const engine = new FileSearchEngine({
 			type: QueryType.File,
 			folderQueries: ROOT_FOLDER_QUERY,
-			maxResults: 1,
+			maxResults: 1
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			done();
-		});
+		);
 	});
 
 	test('Files: exists', function (done: () => void) {
@@ -101,16 +107,20 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			(error, complete) => {
+				assert.ok(!error);
+				assert.strictEqual(count, 0);
+				assert.ok(complete.limitHit);
+				done();
 			}
-		}, () => { }, (error, complete) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 0);
-			assert.ok(complete.limitHit);
-			done();
-		});
+		);
 	});
 
 	test('Files: not exists', function (done: () => void) {
@@ -122,16 +132,20 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			(error, complete) => {
+				assert.ok(!error);
+				assert.strictEqual(count, 0);
+				assert.ok(!complete.limitHit);
+				done();
 			}
-		}, () => { }, (error, complete) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 0);
-			assert.ok(!complete.limitHit);
-			done();
-		});
+		);
 	});
 
 	test('Files: exists without Ripgrep', function (done: () => void) {
@@ -139,20 +153,24 @@ flakySuite('FileSearchEngine', () => {
 			type: QueryType.File,
 			folderQueries: ROOT_FOLDER_QUERY,
 			includePattern: { '**/file.txt': true },
-			exists: true,
+			exists: true
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			(error, complete) => {
+				assert.ok(!error);
+				assert.strictEqual(count, 0);
+				assert.ok(complete.limitHit);
+				done();
 			}
-		}, () => { }, (error, complete) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 0);
-			assert.ok(complete.limitHit);
-			done();
-		});
+		);
 	});
 
 	test('Files: not exists without Ripgrep', function (done: () => void) {
@@ -160,20 +178,24 @@ flakySuite('FileSearchEngine', () => {
 			type: QueryType.File,
 			folderQueries: ROOT_FOLDER_QUERY,
 			includePattern: { '**/nofile.txt': true },
-			exists: true,
+			exists: true
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			(error, complete) => {
+				assert.ok(!error);
+				assert.strictEqual(count, 0);
+				assert.ok(!complete.limitHit);
+				done();
 			}
-		}, () => { }, (error, complete) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 0);
-			assert.ok(!complete.limitHit);
-			done();
-		});
+		);
 	});
 
 	test('Files: examples/com*', function (done: () => void) {
@@ -184,15 +206,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			done();
-		});
+		);
 	});
 
 	test('Files: examples (fuzzy)', function (done: () => void) {
@@ -203,15 +229,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 7);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 7);
-			done();
-		});
+		);
 	});
 
 	test('Files: multiroot', function (done: () => void) {
@@ -222,15 +252,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 3);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 3);
-			done();
-		});
+		);
 	});
 
 	test('Files: multiroot with includePattern and maxResults', function (done: () => void) {
@@ -241,19 +275,23 @@ flakySuite('FileSearchEngine', () => {
 			includePattern: {
 				'*.txt': true,
 				'*.js': true
-			},
+			}
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			(error, complete) => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				done();
 			}
-		}, () => { }, (error, complete) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			done();
-		});
+		);
 	});
 
 	test('Files: multiroot with includePattern and exists', function (done: () => void) {
@@ -264,20 +302,24 @@ flakySuite('FileSearchEngine', () => {
 			includePattern: {
 				'*.txt': true,
 				'*.js': true
-			},
+			}
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			(error, complete) => {
+				assert.ok(!error);
+				assert.strictEqual(count, 0);
+				assert.ok(complete.limitHit);
+				done();
 			}
-		}, () => { }, (error, complete) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 0);
-			assert.ok(complete.limitHit);
-			done();
-		});
+		);
 	});
 
 	test('Files: NPE (CamelCase)', function (done: () => void) {
@@ -288,15 +330,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			done();
-		});
+		);
 	});
 
 	test('Files: *.*', function (done: () => void) {
@@ -307,15 +353,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 14);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 14);
-			done();
-		});
+		);
 	});
 
 	test('Files: *.as', function (done: () => void) {
@@ -326,15 +376,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 0);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 0);
-			done();
-		});
+		);
 	});
 
 	test('Files: *.* without derived', function (done: () => void) {
@@ -347,17 +401,21 @@ flakySuite('FileSearchEngine', () => {
 
 		let count = 0;
 		let res: IRawFileMatch;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+				res = result;
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				assert.strictEqual(path.basename(res.relativePath), 'site.less');
+				done();
 			}
-			res = result;
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			assert.strictEqual(path.basename(res.relativePath), 'site.less');
-			done();
-		});
+		);
 	});
 
 	test('Files: *.* exclude folder without wildcard', function (done: () => void) {
@@ -369,15 +427,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 8);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 8);
-			done();
-		});
+		);
 	});
 
 	test('Files: exclude folder without wildcard #36438', function (done: () => void) {
@@ -388,15 +450,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			done();
-		});
+		);
 	});
 
 	test('Files: include folder without wildcard #36438', function (done: () => void) {
@@ -407,15 +473,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			done();
-		});
+		);
 	});
 
 	// Creating symbolic links requires elevated privileges on Windows
@@ -429,15 +499,24 @@ flakySuite('FileSearchEngine', () => {
 			});
 
 			const paths: string[] = [];
-			await new Promise<void>((resolve, reject) => engine.search(result => paths.push(path.join(root, result.relativePath)), () => { }, error => error ? reject(error) : resolve()));
+			await new Promise<void>((resolve, reject) =>
+				engine.search(
+					result => paths.push(path.join(root, result.relativePath)),
+					() => {},
+					error => (error ? reject(error) : resolve())
+				)
+			);
 
-			assert.deepStrictEqual({
-				hasDuplicates: new Set(paths).size !== paths.length,
-				missingFiles: files.filter(file => !paths.includes(file))
-			}, {
-				hasDuplicates: false,
-				missingFiles: []
-			});
+			assert.deepStrictEqual(
+				{
+					hasDuplicates: new Set(paths).size !== paths.length,
+					missingFiles: files.filter(file => !paths.includes(file))
+				},
+				{
+					hasDuplicates: false,
+					missingFiles: []
+				}
+			);
 		} finally {
 			await fs.promises.rm(root, { recursive: true, force: true });
 		}
@@ -452,15 +531,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 8);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 8);
-			done();
-		});
+		);
 	});
 
 	test('Files: *.* exclude folder with trailing wildcard', function (done: () => void) {
@@ -472,15 +555,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 8);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 8);
-			done();
-		});
+		);
 	});
 
 	test('Files: *.* exclude with unicode', function (done: () => void) {
@@ -492,15 +579,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 13);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 13);
-			done();
-		});
+		);
 	});
 
 	test('Files: *.* include with unicode', function (done: () => void) {
@@ -512,32 +603,40 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			done();
-		});
+		);
 	});
 
 	test('Files: multiroot with exclude', function (done: () => void) {
 		const folderQueries: IFolderQuery[] = [
 			{
 				folder: EXAMPLES_FIXTURES,
-				excludePattern: [{
-					pattern: { '**/anotherfile.txt': true }
-				}]
+				excludePattern: [
+					{
+						pattern: { '**/anotherfile.txt': true }
+					}
+				]
 			},
 			{
 				folder: MORE_FIXTURES,
-				excludePattern: [{
-					pattern: {
-						'**/file.txt': true
+				excludePattern: [
+					{
+						pattern: {
+							'**/file.txt': true
+						}
 					}
-				}]
+				]
 			}
 		];
 
@@ -548,15 +647,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 5);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 5);
-			done();
-		});
+		);
 	});
 
 	test('Files: Unicode and Spaces', function (done: () => void) {
@@ -568,17 +671,21 @@ flakySuite('FileSearchEngine', () => {
 
 		let count = 0;
 		let res: IRawFileMatch;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+				res = result;
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				assert.strictEqual(path.basename(res.relativePath), '汉语.txt');
+				done();
 			}
-			res = result;
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			assert.strictEqual(path.basename(res.relativePath), '汉语.txt');
-			done();
-		});
+		);
 	});
 
 	test('Files: no results', function (done: () => void) {
@@ -589,15 +696,19 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 0);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 0);
-			done();
-		});
+		);
 	});
 
 	test('Files: relative path matched once', function (done: () => void) {
@@ -609,17 +720,21 @@ flakySuite('FileSearchEngine', () => {
 
 		let count = 0;
 		let res: IRawFileMatch;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+				res = result;
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				assert.strictEqual(path.basename(res.relativePath), 'company.js');
+				done();
 			}
-			res = result;
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			assert.strictEqual(path.basename(res.relativePath), 'company.js');
-			done();
-		});
+		);
 	});
 
 	test('Files: Include pattern, single files', function (done: () => void) {
@@ -634,16 +749,20 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		const res: IRawFileMatch[] = [];
-		engine.search((result) => {
-			res.push(result);
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			const basenames = res.map(r => path.basename(r.relativePath));
-			assert.ok(basenames.indexOf('site.css') !== -1, `site.css missing in ${JSON.stringify(basenames)}`);
-			assert.ok(basenames.indexOf('company.js') !== -1, `company.js missing in ${JSON.stringify(basenames)}`);
-			assert.ok(basenames.indexOf('subfile.txt') !== -1, `subfile.txt missing in ${JSON.stringify(basenames)}`);
-			done();
-		});
+		engine.search(
+			result => {
+				res.push(result);
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				const basenames = res.map(r => path.basename(r.relativePath));
+				assert.ok(basenames.indexOf('site.css') !== -1, `site.css missing in ${JSON.stringify(basenames)}`);
+				assert.ok(basenames.indexOf('company.js') !== -1, `company.js missing in ${JSON.stringify(basenames)}`);
+				assert.ok(basenames.indexOf('subfile.txt') !== -1, `subfile.txt missing in ${JSON.stringify(basenames)}`);
+				done();
+			}
+		);
 	});
 
 	test('Files: extraFiles only', function (done: () => void) {
@@ -660,17 +779,21 @@ flakySuite('FileSearchEngine', () => {
 
 		let count = 0;
 		let res: IRawFileMatch;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+				res = result;
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				assert.strictEqual(path.basename(res.relativePath), 'company.js');
+				done();
 			}
-			res = result;
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			assert.strictEqual(path.basename(res.relativePath), 'company.js');
-			done();
-		});
+		);
 	});
 
 	test('Files: extraFiles only (with include)', function (done: () => void) {
@@ -688,17 +811,21 @@ flakySuite('FileSearchEngine', () => {
 
 		let count = 0;
 		let res: IRawFileMatch;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+				res = result;
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				assert.strictEqual(path.basename(res.relativePath), 'site.css');
+				done();
 			}
-			res = result;
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			assert.strictEqual(path.basename(res.relativePath), 'site.css');
-			done();
-		});
+		);
 	});
 
 	test('Files: extraFiles only (with exclude)', function (done: () => void) {
@@ -715,42 +842,46 @@ flakySuite('FileSearchEngine', () => {
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 2);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 2);
-			done();
-		});
+		);
 	});
 
 	test('Files: no dupes in nested folders', function (done: () => void) {
 		const engine = new FileSearchEngine({
 			type: QueryType.File,
-			folderQueries: [
-				{ folder: EXAMPLES_FIXTURES },
-				{ folder: joinPath(EXAMPLES_FIXTURES, 'subfolder') }
-			],
+			folderQueries: [{ folder: EXAMPLES_FIXTURES }, { folder: joinPath(EXAMPLES_FIXTURES, 'subfolder') }],
 			filePattern: 'subfile.txt'
 		});
 
 		let count = 0;
-		engine.search((result) => {
-			if (result) {
-				count++;
+		engine.search(
+			result => {
+				if (result) {
+					count++;
+				}
+			},
+			() => {},
+			error => {
+				assert.ok(!error);
+				assert.strictEqual(count, 1);
+				done();
 			}
-		}, () => { }, (error) => {
-			assert.ok(!error);
-			assert.strictEqual(count, 1);
-			done();
-		});
+		);
 	});
 });
 
 flakySuite('FileWalker', () => {
-
 	(platform.isWindows ? test.skip : test)('Find: exclude subfolder', function (done: () => void) {
 		const file0 = './more/file.txt';
 		const file1 = './examples/subfolder/subfile.txt';
@@ -785,9 +916,11 @@ flakySuite('FileWalker', () => {
 		const folderQueries: IFolderQuery[] = [
 			{
 				folder: URI.file(TEST_FIXTURES),
-				excludePattern: [{
-					pattern: { '**/subfolder': true }
-				}]
+				excludePattern: [
+					{
+						pattern: { '**/subfolder': true }
+					}
+				]
 			}
 		];
 
@@ -896,15 +1029,8 @@ flakySuite('FileWalker', () => {
 	});
 
 	(platform.isWindows ? test.skip : test)('Find: exclude combination of paths', function (done: () => void) {
-		const filesIn = [
-			'./examples/subfolder/subfile.txt',
-			'./examples/company.js',
-			'./index.html'
-		];
-		const filesOut = [
-			'./examples/subfolder/anotherfolder/anotherfile.txt',
-			'./more/file.txt'
-		];
+		const filesIn = ['./examples/subfolder/subfile.txt', './examples/company.js', './index.html'];
+		const filesOut = ['./examples/subfolder/anotherfolder/anotherfile.txt', './more/file.txt'];
 
 		const walker = new FileWalker({
 			type: QueryType.File,

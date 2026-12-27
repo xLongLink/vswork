@@ -12,8 +12,7 @@ import { Range } from '../../../../../editor/common/core/range.js';
 import { PositionOffsetTransformer } from '../../../../../editor/common/core/text/positionToOffsetImpl.js';
 
 export class PromptFileParser {
-	constructor() {
-	}
+	constructor() {}
 
 	public parse(uri: URI, content: string): ParsedPromptFile {
 		const linesWithEOL = splitLinesIncludeSeparators(content);
@@ -44,10 +43,12 @@ export class PromptFileParser {
 	}
 }
 
-
 export class ParsedPromptFile {
-	constructor(public readonly uri: URI, public readonly header?: PromptHeader, public readonly body?: PromptBody) {
-	}
+	constructor(
+		public readonly uri: URI,
+		public readonly header?: PromptHeader,
+		public readonly body?: PromptBody
+	) {}
 }
 
 export function isPromptFileTildePath(path: string): boolean {
@@ -107,8 +108,11 @@ export namespace VSCodeAgentAttributes {
 export class PromptHeader {
 	private _parsed: ParsedHeader | undefined;
 
-	constructor(public readonly range: Range, public readonly uri: URI, private readonly linesWithEOL: string[]) {
-	}
+	constructor(
+		public readonly range: Range,
+		public readonly uri: URI,
+		private readonly linesWithEOL: string[]
+	) {}
 
 	private get _parsedHeader(): ParsedHeader {
 		if (this._parsed === undefined) {
@@ -117,7 +121,8 @@ export class PromptHeader {
 			const node = parse(headerContent, yamlErrors);
 			const transformer = new PositionOffsetTransformer(headerContent);
 			const asRange = ({ startOffset, endOffset }: { startOffset: number; endOffset: number }): Range => {
-				const startPos = transformer.getPosition(startOffset), endPos = transformer.getPosition(endOffset);
+				const startPos = transformer.getPosition(startOffset),
+					endPos = transformer.getPosition(endOffset);
 				const headerDelta = this.range.startLineNumber - 1;
 				return new Range(startPos.lineNumber + headerDelta, startPos.column, endPos.lineNumber + headerDelta, endPos.column);
 			};
@@ -218,7 +223,8 @@ export class PromptHeader {
 
 	public get welcomeMessage(): string | undefined {
 		const options = this.getAttribute(PromptHeaderAttributes.vscode)?.value;
-		const value = options?.type === 'map' ? options.properties.find(property => property.key.value === VSCodeAgentAttributes.welcomeMessage)?.value : undefined;
+		const value =
+			options?.type === 'map' ? options.properties.find(property => property.key.value === VSCodeAgentAttributes.welcomeMessage)?.value : undefined;
 		return value?.type === 'scalar' && value.value.trim() ? value.value : undefined;
 	}
 
@@ -421,7 +427,6 @@ export interface IMapValue {
 
 export type IValue = IScalarValue | ISequenceValue | IMapValue;
 
-
 interface ParsedBody {
 	readonly fileReferences: readonly IBodyFileReference[];
 	readonly variableReferences: readonly IBodyVariableReference[];
@@ -432,8 +437,11 @@ interface ParsedBody {
 export class PromptBody {
 	private _parsed: ParsedBody | undefined;
 
-	constructor(public readonly range: Range, private readonly linesWithEOL: string[], public readonly uri: URI) {
-	}
+	constructor(
+		public readonly range: Range,
+		private readonly linesWithEOL: string[],
+		public readonly uri: URI
+	) {}
 
 	public get fileReferences(): readonly IBodyFileReference[] {
 		return this.getParsedBody().fileReferences;
@@ -556,12 +564,17 @@ export class PromptBody {
 					}
 					placeholderReferences.push({
 						name: match.groups!.placeholder,
-						range: new Range(i + 1, match.index + 1, i + 1, match.index + match[0].length + 1),
+						range: new Range(i + 1, match.index + 1, i + 1, match.index + match[0].length + 1)
 					});
 				}
 				lineStartOffset += line.length;
 			}
-			this._parsed = { fileReferences: fileReferences.sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range)), variableReferences, placeholderReferences, bodyOffset };
+			this._parsed = {
+				fileReferences: fileReferences.sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range)),
+				variableReferences,
+				placeholderReferences,
+				bodyOffset
+			};
 		}
 		return this._parsed;
 	}
@@ -643,7 +656,7 @@ export function parseCommaSeparatedList(stringValue: IScalarValue): ISequenceVal
 
 			while (pos < input.length) {
 				if (input[pos] === quote) {
-					if (quote === '\'' && input[pos + 1] === quote) {
+					if (quote === `'` && input[pos + 1] === quote) {
 						value += quote;
 						pos += 2;
 						continue;
@@ -674,7 +687,12 @@ export function parseCommaSeparatedList(stringValue: IScalarValue): ISequenceVal
 			quoteStyle = 'none';
 		}
 
-		result.push({ type: 'scalar', value: value, range: new Range(positionOffset.lineNumber, positionOffset.column + startPos, positionOffset.lineNumber, positionOffset.column + endPos), format: quoteStyle });
+		result.push({
+			type: 'scalar',
+			value: value,
+			range: new Range(positionOffset.lineNumber, positionOffset.column + startPos, positionOffset.lineNumber, positionOffset.column + endPos),
+			format: quoteStyle
+		});
 
 		// Skip whitespace after value
 		while (pos < input.length && isWhitespace(input[pos])) {

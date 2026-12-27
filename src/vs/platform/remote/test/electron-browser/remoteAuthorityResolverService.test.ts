@@ -11,7 +11,6 @@ import { RemoteAuthorityResolverError, RemoteAuthorityResolverErrorCode, WebSock
 import { RemoteAuthorityResolverService } from '../../electron-browser/remoteAuthorityResolverService.js';
 
 suite('RemoteAuthorityResolverService', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('issue #147318: RemoteAuthorityResolverError keeps the same type', async () => {

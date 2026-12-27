@@ -39,9 +39,9 @@ export interface IEntitlementsData extends ILegacyQuotaSnapshotData {
 	readonly organization_login_list: string[];
 	readonly is_staff?: boolean;
 	readonly analytics_tracking_id: string;
-	readonly limited_user_reset_date?: string; 	// for Copilot Free
-	readonly quota_reset_date?: string; 		// for all other Copilot SKUs
-	readonly quota_reset_date_utc?: string; 	// for all other Copilot SKUs (includes time)
+	readonly limited_user_reset_date?: string; // for Copilot Free
+	readonly quota_reset_date?: string; // for all other Copilot SKUs
+	readonly quota_reset_date_utc?: string; // for all other Copilot SKUs (includes time)
 	readonly token_based_billing?: boolean;
 	readonly can_upgrade_plan?: boolean;
 	readonly cloud_sessions_enabled?: boolean;
@@ -143,7 +143,9 @@ export function asGitHubAccount(account: IDefaultAccount | null | undefined): IG
  * Returns the account to show to a person for the default account: its GitHub account when it has one (see {@link asGitHubAccount}), otherwise the account itself.
  * For display only: code that compares, looks up or stores an account reads the default account's own fields.
  */
-export function asShownAccount(account: IDefaultAccount | null | undefined): Pick<IDefaultAccount, 'authenticationProvider' | 'accountName' | 'sessionId'> | undefined {
+export function asShownAccount(
+	account: IDefaultAccount | null | undefined
+): Pick<IDefaultAccount, 'authenticationProvider' | 'accountName' | 'sessionId'> | undefined {
 	return asGitHubAccount(account) ?? account ?? undefined;
 }
 

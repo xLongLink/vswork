@@ -137,7 +137,7 @@ function groupFuzzyBrackets(brackets: readonly CharacterPair[]): InternalBracket
 	const areOverlapping = (a: CharacterPair, b: CharacterPair) => {
 		const [aOpen, aClose] = a;
 		const [bOpen, bClose] = b;
-		return (aOpen === bOpen || aOpen === bClose || aClose === bOpen || aClose === bClose);
+		return aOpen === bOpen || aOpen === bClose || aClose === bOpen || aClose === bClose;
 	};
 
 	const mergeGroups = (g1: number, g2: number) => {
@@ -403,9 +403,9 @@ function getReversedRegexForBrackets(brackets: RichEditBracket[]): RegExp {
 
 function prepareBracketForRegExp(str: string): string {
 	// This bracket pair uses letters like e.g. "begin" - "end"
-	const insertWordBoundaries = (/^[\w ]+$/.test(str));
+	const insertWordBoundaries = /^[\w ]+$/.test(str);
 	str = strings.escapeRegExpCharacters(str);
-	return (insertWordBoundaries ? `\\b${str}\\b` : str);
+	return insertWordBoundaries ? `\\b${str}\\b` : str;
 }
 
 export function createBracketOrRegExp(pieces: string[], options?: strings.RegExpOptions): RegExp {
@@ -414,7 +414,6 @@ export function createBracketOrRegExp(pieces: string[], options?: strings.RegExp
 }
 
 const toReversedString = (function () {
-
 	function reverse(str: string): string {
 		// create a Uint16Array and then use a TextDecoder to create a string
 		const arr = new Uint16Array(str.length);
@@ -437,7 +436,6 @@ const toReversedString = (function () {
 })();
 
 export class BracketsUtils {
-
 	private static _findPrevBracketInText(reversedBracketRegex: RegExp, lineNumber: number, reversedText: string, offset: number): Range | null {
 		const m = reversedText.match(reversedBracketRegex);
 
@@ -452,7 +450,13 @@ export class BracketsUtils {
 		return new Range(lineNumber, absoluteMatchOffset - matchLength + 1, lineNumber, absoluteMatchOffset + 1);
 	}
 
-	public static findPrevBracketInRange(reversedBracketRegex: RegExp, lineNumber: number, lineText: string, startOffset: number, endOffset: number): Range | null {
+	public static findPrevBracketInRange(
+		reversedBracketRegex: RegExp,
+		lineNumber: number,
+		lineText: string,
+		startOffset: number,
+		endOffset: number
+	): Range | null {
 		// Because JS does not support backwards regex search, we search forwards in a reversed string with a reversed regex ;)
 		const reversedLineText = toReversedString(lineText);
 		const reversedSubstr = reversedLineText.substring(lineText.length - endOffset, lineText.length - startOffset);

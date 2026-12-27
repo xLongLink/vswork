@@ -5,7 +5,7 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { GlyphMarginLanesModel, } from '../../../common/viewModel/glyphLanesModel.js';
+import { GlyphMarginLanesModel } from '../../../common/viewModel/glyphLanesModel.js';
 import { Range } from '../../../common/core/range.js';
 import { GlyphMarginLane } from '../../../common/model.js';
 
@@ -29,9 +29,7 @@ suite('GlyphLanesModel', () => {
 
 	test('handles empty', () => {
 		assert.equal(model.requiredLanes, 1);
-		assertLines(1, 1, [
-			[GlyphMarginLane.Center],
-		]);
+		assertLines(1, 1, [[GlyphMarginLane.Center]]);
 	});
 
 	test('works with a single line range', () => {
@@ -42,7 +40,7 @@ suite('GlyphLanesModel', () => {
 			[GlyphMarginLane.Left], // 2
 			[GlyphMarginLane.Left], // 3
 			[GlyphMarginLane.Center], // 4
-			[GlyphMarginLane.Center], // 5
+			[GlyphMarginLane.Center] // 5
 		]);
 	});
 
@@ -54,7 +52,7 @@ suite('GlyphLanesModel', () => {
 			[GlyphMarginLane.Left], // 2
 			[GlyphMarginLane.Left], // 3
 			[GlyphMarginLane.Left], // 4
-			[GlyphMarginLane.Left], // 5
+			[GlyphMarginLane.Left] // 5
 		]);
 	});
 
@@ -69,7 +67,7 @@ suite('GlyphLanesModel', () => {
 			[GlyphMarginLane.Left, GlyphMarginLane.Center, GlyphMarginLane.Right], // 7
 			[GlyphMarginLane.Left, GlyphMarginLane.Center], // 8
 			[GlyphMarginLane.Left], // 9
-			[GlyphMarginLane.Center], // 10
+			[GlyphMarginLane.Center] // 10
 		]);
 	});
 });

@@ -36,27 +36,29 @@ const $ = dom.$;
 
 const FOCUS_PLAN_CARD_COMMAND_ID = '_chat.planAwareness.focusCard';
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: FOCUS_PLAN_MOMENT_COMMAND_ID,
-			title: localize2('planAwareness.moment.focus', "Focus Copilot Plan Suggestion"),
-			category: CHAT_CATEGORY,
-			f1: true,
-			precondition: ChatPlanAwarenessContextKeys.momentVisible,
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: FOCUS_PLAN_MOMENT_COMMAND_ID,
+				title: localize2('planAwareness.moment.focus', 'Focus Copilot Plan Suggestion'),
+				category: CHAT_CATEGORY,
+				f1: true,
+				precondition: ChatPlanAwarenessContextKeys.momentVisible
+			});
+		}
 
-	run(accessor: ServicesAccessor): void {
-		const configurationService = accessor.get(IConfigurationService);
-		const keybindingService = accessor.get(IKeybindingService);
-		accessor.get(ICommandService).executeCommand(FOCUS_PLAN_CARD_COMMAND_ID);
-		const helpKeybinding = keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getAriaLabel();
-		if (helpKeybinding && configurationService.getValue(AccessibilityVerbositySettingId.ChatPlanNudge)) {
-			status(localize('planAwareness.moment.focus.help', "Press {0} for accessibility help.", helpKeybinding));
+		run(accessor: ServicesAccessor): void {
+			const configurationService = accessor.get(IConfigurationService);
+			const keybindingService = accessor.get(IKeybindingService);
+			accessor.get(ICommandService).executeCommand(FOCUS_PLAN_CARD_COMMAND_ID);
+			const helpKeybinding = keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getAriaLabel();
+			if (helpKeybinding && configurationService.getValue(AccessibilityVerbositySettingId.ChatPlanNudge)) {
+				status(localize('planAwareness.moment.focus.help', 'Press {0} for accessibility help.', helpKeybinding));
+			}
 		}
 	}
-});
+);
 
 interface IPlanCardDelegate {
 	run(): void;
@@ -78,27 +80,24 @@ function appendIcon(container: HTMLElement, icon: ThemeIcon): void {
  * over, and lists what the plan includes. It never takes focus by itself.
  */
 class ChatPlanCardWidget extends Disposable {
-
 	private readonly element: HTMLElement;
 	private readonly primaryButton: Button;
 	private previouslyFocused: HTMLElement | undefined;
 
-	constructor(
-		container: HTMLElement,
-		moment: IPlanMoment,
-		facts: readonly IPlanFact[],
-		delegate: IPlanCardDelegate,
-	) {
+	constructor(container: HTMLElement, moment: IPlanMoment, facts: readonly IPlanFact[], delegate: IPlanCardDelegate) {
 		super();
 
 		const id = `chat-plan-card-${++cardCount}`;
-		this.element = dom.append(container, $('div.chat-plan-card', {
-			role: 'dialog',
-			'aria-modal': 'false',
-			'aria-labelledby': `${id}-title`,
-			'aria-describedby': `${id}-body`,
-			tabindex: '-1',
-		}));
+		this.element = dom.append(
+			container,
+			$('div.chat-plan-card', {
+				role: 'dialog',
+				'aria-modal': 'false',
+				'aria-labelledby': `${id}-title`,
+				'aria-describedby': `${id}-body`,
+				tabindex: '-1'
+			})
+		);
 		this._register({
 			dispose: () => {
 				// Give focus back to where the user was when they focused the card
@@ -113,16 +112,33 @@ class ChatPlanCardWidget extends Disposable {
 		const header = dom.append(this.element, $('div.chat-plan-card-header'));
 		appendIcon(header, Codicon.copilot);
 		dom.append(header, $('span.chat-plan-card-title', { id: `${id}-title` }, moment.title));
-		const toolbar = this._register(new ActionBar(dom.append(header, $('div.chat-plan-card-toolbar')), { hoverDelegate: getDefaultHoverDelegate('element') }));
-		toolbar.push([
-			this._register(new Action('chatPlanCard.dismiss', localize('planAwareness.card.dismiss', "Don't Show Again"), ThemeIcon.asClassName(Codicon.bellSlash), true, async () => delegate.dismiss())),
-			this._register(new Action('chatPlanCard.close', localize('planAwareness.card.close', "Close"), ThemeIcon.asClassName(Codicon.close), true, async () => delegate.close())),
-		], { icon: true, label: false });
+		const toolbar = this._register(
+			new ActionBar(dom.append(header, $('div.chat-plan-card-toolbar')), { hoverDelegate: getDefaultHoverDelegate('element') })
+		);
+		toolbar.push(
+			[
+				this._register(
+					new Action(
+						'chatPlanCard.dismiss',
+						localize('planAwareness.card.dismiss', "Don't Show Again"),
+						ThemeIcon.asClassName(Codicon.bellSlash),
+						true,
+						async () => delegate.dismiss()
+					)
+				),
+				this._register(
+					new Action('chatPlanCard.close', localize('planAwareness.card.close', 'Close'), ThemeIcon.asClassName(Codicon.close), true, async () =>
+						delegate.close()
+					)
+				)
+			],
+			{ icon: true, label: false }
+		);
 
 		const body = dom.append(this.element, $('div.chat-plan-card-body', { id: `${id}-body` }));
 		dom.append(body, $('p.chat-plan-card-message', undefined, moment.message));
 		if (facts.length > 0) {
-			const list = dom.append(body, $('ul.chat-plan-card-facts', { 'aria-label': localize('planAwareness.card.plan', "Your Copilot plan") }));
+			const list = dom.append(body, $('ul.chat-plan-card-facts', { 'aria-label': localize('planAwareness.card.plan', 'Your Copilot plan') }));
 			for (const fact of facts) {
 				const item = dom.append(list, $('li'));
 				appendIcon(item, Codicon.check);
@@ -135,14 +151,16 @@ class ChatPlanCardWidget extends Disposable {
 		this.primaryButton.label = moment.primary.label;
 		this._register(this.primaryButton.onDidClick(() => delegate.run()));
 
-		this._register(dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.equals(KeyCode.Escape)) {
-				event.preventDefault();
-				event.stopPropagation();
-				delegate.close();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.equals(KeyCode.Escape)) {
+					event.preventDefault();
+					event.stopPropagation();
+					delegate.close();
+				}
+			})
+		);
 
 		const focusTracker = this._register(dom.trackFocus(this.element));
 		this._register(focusTracker.onDidFocus(() => delegate.onFocusChange(true)));
@@ -166,7 +184,6 @@ class ChatPlanCardWidget extends Disposable {
  * Shows the offered moment as a card in the bottom right corner of the window.
  */
 export class ChatPlanCardContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatPlanCard';
 
 	private readonly card = this._register(new MutableDisposable<ChatPlanCardWidget>());
@@ -174,30 +191,32 @@ export class ChatPlanCardContribution extends Disposable implements IWorkbenchCo
 	constructor(
 		@IChatPlanAwarenessService planAwarenessService: IChatPlanAwarenessService,
 		@ILayoutService layoutService: ILayoutService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
 		const focusedContext = ChatPlanAwarenessContextKeys.momentFocused.bindTo(contextKeyService);
-		this._register(autorun(reader => {
-			const moment = planAwarenessService.moment.read(reader);
-			// A moment that changes in place, like a usage limit that is reached after it was close, keeps the focus
-			const hadFocus = !!this.card.value?.hasFocus();
-			this.card.clear();
-			focusedContext.set(false);
-			if (!moment) {
-				return;
-			}
-			this.card.value = new ChatPlanCardWidget(layoutService.mainContainer, moment, moment.showPlan ? planAwarenessService.getPlanFacts() : [], {
-				run: () => planAwarenessService.runMoment(),
-				close: () => planAwarenessService.closeMoment(false),
-				dismiss: () => planAwarenessService.closeMoment(true),
-				onFocusChange: focused => focusedContext.set(focused),
-			});
-			if (hadFocus) {
-				this.card.value.focus();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const moment = planAwarenessService.moment.read(reader);
+				// A moment that changes in place, like a usage limit that is reached after it was close, keeps the focus
+				const hadFocus = !!this.card.value?.hasFocus();
+				this.card.clear();
+				focusedContext.set(false);
+				if (!moment) {
+					return;
+				}
+				this.card.value = new ChatPlanCardWidget(layoutService.mainContainer, moment, moment.showPlan ? planAwarenessService.getPlanFacts() : [], {
+					run: () => planAwarenessService.runMoment(),
+					close: () => planAwarenessService.closeMoment(false),
+					dismiss: () => planAwarenessService.closeMoment(true),
+					onFocusChange: focused => focusedContext.set(focused)
+				});
+				if (hadFocus) {
+					this.card.value.focus();
+				}
+			})
+		);
 
 		this._register(CommandsRegistry.registerCommand(FOCUS_PLAN_CARD_COMMAND_ID, () => this.card.value?.focus()));
 	}

@@ -27,7 +27,7 @@ export class NotebookEditorWorkerServiceImpl extends Disposable implements INote
 	constructor(
 		@INotebookService notebookService: INotebookService,
 		@IModelService modelService: IModelService,
-		@IWebWorkerService webWorkerService: IWebWorkerService,
+		@IWebWorkerService webWorkerService: IWebWorkerService
 	) {
 		super();
 
@@ -57,7 +57,7 @@ class WorkerManager extends Disposable {
 	constructor(
 		private readonly _notebookService: INotebookService,
 		private readonly _modelService: IModelService,
-		private readonly _webWorkerService: IWebWorkerService,
+		private readonly _webWorkerService: IWebWorkerService
 	) {
 		super();
 		this._editorWorkerClient = null;
@@ -81,7 +81,7 @@ class NotebookEditorModelManager extends Disposable {
 	constructor(
 		private readonly _proxy: Proxied<NotebookWorker>,
 		private readonly _notebookService: INotebookService,
-		private readonly _modelService: IModelService,
+		private readonly _modelService: IModelService
 	) {
 		super();
 	}
@@ -94,7 +94,7 @@ class NotebookEditorModelManager extends Disposable {
 				this._beginModelSync(resource);
 			}
 			if (this._syncedModels[resourceStr]) {
-				this._syncedModelsLastUsedTime[resourceStr] = (new Date()).getTime();
+				this._syncedModelsLastUsedTime[resourceStr] = new Date().getTime();
 			}
 		}
 	}
@@ -122,7 +122,7 @@ class NotebookEditorModelManager extends Disposable {
 				cellKind: cell.cellKind,
 				outputs: cell.outputs.map(op => ({ outputId: op.outputId, outputs: op.outputs })),
 				metadata: cell.metadata,
-				internalMetadata: cell.internalMetadata,
+				internalMetadata: cell.internalMetadata
 			}))
 		);
 
@@ -139,49 +139,56 @@ class NotebookEditorModelManager extends Disposable {
 				cellKind: cell.cellKind,
 				outputs: cell.outputs.map(op => ({ outputId: op.outputId, outputs: op.outputs })),
 				metadata: cell.metadata,
-				internalMetadata: cell.internalMetadata,
+				internalMetadata: cell.internalMetadata
 			};
 		};
 
 		const cellHandlers = new Set<NotebookCellTextModel>();
 		const addCellContentChangeHandler = (cell: NotebookCellTextModel) => {
 			cellHandlers.add(cell);
-			toDispose.add(cell.onDidChangeContent((e) => {
-				if (typeof e === 'object' && e.type === 'model') {
-					this._proxy.$acceptCellModelChanged(modelUrl, cell.handle, e.event);
-				}
-			}));
+			toDispose.add(
+				cell.onDidChangeContent(e => {
+					if (typeof e === 'object' && e.type === 'model') {
+						this._proxy.$acceptCellModelChanged(modelUrl, cell.handle, e.event);
+					}
+				})
+			);
 		};
 
 		model.cells.forEach(cell => addCellContentChangeHandler(cell));
 		// Possible some of the models have not yet been loaded.
 		// If all have been loaded, for all cells, then no need to listen to model add events.
 		if (model.cells.length !== cellHandlers.size) {
-			toDispose.add(this._modelService.onModelAdded((textModel: ITextModel) => {
-				if (textModel.uri.scheme !== Schemas.vscodeNotebookCell || !(textModel instanceof TextModel)) {
-					return;
-				}
-				const cellUri = CellUri.parse(textModel.uri);
-				if (!cellUri || !isEqual(cellUri.notebook, model.uri)) {
-					return;
-				}
-				const cell = model.cells.find(cell => cell.handle === cellUri.handle);
-				if (cell) {
-					addCellContentChangeHandler(cell);
-				}
-			}));
+			toDispose.add(
+				this._modelService.onModelAdded((textModel: ITextModel) => {
+					if (textModel.uri.scheme !== Schemas.vscodeNotebookCell || !(textModel instanceof TextModel)) {
+						return;
+					}
+					const cellUri = CellUri.parse(textModel.uri);
+					if (!cellUri || !isEqual(cellUri.notebook, model.uri)) {
+						return;
+					}
+					const cell = model.cells.find(cell => cell.handle === cellUri.handle);
+					if (cell) {
+						addCellContentChangeHandler(cell);
+					}
+				})
+			);
 		}
 
-		toDispose.add(model.onDidChangeContent((event) => {
-			const dto: NotebookRawContentEventDto[] = [];
-			event.rawEvents
-				.forEach(e => {
+		toDispose.add(
+			model.onDidChangeContent(event => {
+				const dto: NotebookRawContentEventDto[] = [];
+				event.rawEvents.forEach(e => {
 					switch (e.kind) {
 						case NotebookCellsChangeType.ModelChange:
 						case NotebookCellsChangeType.Initialize: {
 							dto.push({
 								kind: e.kind,
-								changes: e.changes.map(diff => [diff[0], diff[1], diff[2].map(cell => cellToDto(cell as NotebookCellTextModel))] as [number, number, IMainCellDto[]])
+								changes: e.changes.map(
+									diff =>
+										[diff[0], diff[1], diff[2].map(cell => cellToDto(cell as NotebookCellTextModel))] as [number, number, IMainCellDto[]]
+								)
 							});
 
 							for (const change of e.changes) {
@@ -214,18 +221,23 @@ class NotebookEditorModelManager extends Disposable {
 					}
 				});
 
-			this._proxy.$acceptModelChanged(modelUrl.toString(), {
-				rawEvents: dto,
-				versionId: event.versionId
-			});
-		}));
+				this._proxy.$acceptModelChanged(modelUrl.toString(), {
+					rawEvents: dto,
+					versionId: event.versionId
+				});
+			})
+		);
 
-		toDispose.add(model.onWillDispose(() => {
-			this._stopModelSync(modelUrl);
-		}));
-		toDispose.add(toDisposable(() => {
-			this._proxy.$acceptRemovedModel(modelUrl);
-		}));
+		toDispose.add(
+			model.onWillDispose(() => {
+				this._stopModelSync(modelUrl);
+			})
+		);
+		toDispose.add(
+			toDisposable(() => {
+				this._proxy.$acceptRemovedModel(modelUrl);
+			})
+		);
 
 		this._syncedModels[modelUrl] = toDispose;
 	}
@@ -242,16 +254,14 @@ class NotebookWorkerClient extends Disposable {
 	private _worker: IWebWorkerClient<NotebookWorker> | null;
 	private _modelManager: NotebookEditorModelManager | null;
 
-
 	constructor(
 		private readonly _notebookService: INotebookService,
 		private readonly _modelService: IModelService,
-		private readonly _webWorkerService: IWebWorkerService,
+		private readonly _webWorkerService: IWebWorkerService
 	) {
 		super();
 		this._worker = null;
 		this._modelManager = null;
-
 	}
 
 	computeDiff(original: URI, modified: URI) {
@@ -280,14 +290,16 @@ class NotebookWorkerClient extends Disposable {
 	private _getOrCreateWorker(): IWebWorkerClient<NotebookWorker> {
 		if (!this._worker) {
 			try {
-				this._worker = this._register(this._webWorkerService.createWorkerClient<NotebookWorker>(
-					new WebWorkerDescriptor({
-						esmModuleLocation: FileAccess.asBrowserUri('vs/workbench/contrib/notebook/common/services/notebookWebWorkerMain.js'),
-						label: 'NotebookEditorWorker'
-					})
-				));
+				this._worker = this._register(
+					this._webWorkerService.createWorkerClient<NotebookWorker>(
+						new WebWorkerDescriptor({
+							esmModuleLocation: FileAccess.asBrowserUri('vs/workbench/contrib/notebook/common/services/notebookWebWorkerMain.js'),
+							label: 'NotebookEditorWorker'
+						})
+					)
+				);
 			} catch (err) {
-				throw (err);
+				throw err;
 			}
 		}
 		return this._worker;

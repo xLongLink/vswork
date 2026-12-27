@@ -10,9 +10,7 @@ import * as typeConverters from '../typeConverters';
 import { ITypeScriptServiceClient } from '../typescriptService';
 
 class TypeScriptDocumentHighlightProvider implements vscode.DocumentHighlightProvider, vscode.MultiDocumentHighlightProvider {
-	public constructor(
-		private readonly client: ITypeScriptServiceClient
-	) { }
+	public constructor(private readonly client: ITypeScriptServiceClient) {}
 
 	public async provideMultiDocumentHighlights(
 		document: vscode.TextDocument,
@@ -36,11 +34,8 @@ class TypeScriptDocumentHighlightProvider implements vscode.DocumentHighlightPro
 			return [];
 		}
 
-		const result = response.body.map(highlightItem =>
-			new vscode.MultiDocumentHighlight(
-				vscode.Uri.file(highlightItem.file),
-				[...convertDocumentHighlight(highlightItem)]
-			)
+		const result = response.body.map(
+			highlightItem => new vscode.MultiDocumentHighlight(vscode.Uri.file(highlightItem.file), [...convertDocumentHighlight(highlightItem)])
 		);
 
 		return result;
@@ -70,16 +65,16 @@ class TypeScriptDocumentHighlightProvider implements vscode.DocumentHighlightPro
 }
 
 function convertDocumentHighlight(highlight: Proto.DocumentHighlightsItem): ReadonlyArray<vscode.DocumentHighlight> {
-	return highlight.highlightSpans.map(span =>
-		new vscode.DocumentHighlight(
-			typeConverters.Range.fromTextSpan(span),
-			span.kind === 'writtenReference' ? vscode.DocumentHighlightKind.Write : vscode.DocumentHighlightKind.Read));
+	return highlight.highlightSpans.map(
+		span =>
+			new vscode.DocumentHighlight(
+				typeConverters.Range.fromTextSpan(span),
+				span.kind === 'writtenReference' ? vscode.DocumentHighlightKind.Write : vscode.DocumentHighlightKind.Read
+			)
+	);
 }
 
-export function register(
-	selector: DocumentSelector,
-	client: ITypeScriptServiceClient,
-) {
+export function register(selector: DocumentSelector, client: ITypeScriptServiceClient) {
 	const provider = new TypeScriptDocumentHighlightProvider(client);
 
 	return vscode.Disposable.from(

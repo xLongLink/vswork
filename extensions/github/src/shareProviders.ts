@@ -13,7 +13,6 @@ export class VscodeDevShareProvider implements vscode.ShareProvider, vscode.Disp
 	readonly label: string = vscode.l10n.t('Copy vscode.dev Link');
 	readonly priority: number = 10;
 
-
 	private _hasGitHubRepositories: boolean = false;
 	private set hasGitHubRepositories(value: boolean) {
 		vscode.commands.executeCommand('setContext', 'github.hasGitHubRepo', value);
@@ -37,19 +36,23 @@ export class VscodeDevShareProvider implements vscode.ShareProvider, vscode.Disp
 			this.hasGitHubRepositories = true;
 			vscode.commands.executeCommand('setContext', 'github.hasGitHubRepo', true);
 		} else {
-			this.disposables.push(this.gitAPI.onDidOpenRepository(async e => {
-				await e.status();
-				if (repositoryHasGitHubRemote(e)) {
-					vscode.commands.executeCommand('setContext', 'github.hasGitHubRepo', true);
-					this.hasGitHubRepositories = true;
-				}
-			}));
+			this.disposables.push(
+				this.gitAPI.onDidOpenRepository(async e => {
+					await e.status();
+					if (repositoryHasGitHubRemote(e)) {
+						vscode.commands.executeCommand('setContext', 'github.hasGitHubRepo', true);
+						this.hasGitHubRepositories = true;
+					}
+				})
+			);
 		}
-		this.disposables.push(this.gitAPI.onDidCloseRepository(() => {
-			if (!this.gitAPI.repositories.find(repo => repositoryHasGitHubRemote(repo))) {
-				this.hasGitHubRepositories = false;
-			}
-		}));
+		this.disposables.push(
+			this.gitAPI.onDidCloseRepository(() => {
+				if (!this.gitAPI.repositories.find(repo => repositoryHasGitHubRemote(repo))) {
+					this.hasGitHubRepositories = false;
+				}
+			})
+		);
 	}
 
 	private ensureShareProviderRegistration() {
@@ -75,7 +78,7 @@ export class VscodeDevShareProvider implements vscode.ShareProvider, vscode.Disp
 		repository.state.remotes.find(remote => {
 			if (remote.fetchUrl) {
 				const foundRepo = getRepositoryFromUrl(remote.fetchUrl);
-				if (foundRepo && (remote.name === repository.state.HEAD?.upstream?.remote)) {
+				if (foundRepo && remote.name === repository.state.HEAD?.upstream?.remote) {
 					repo = foundRepo;
 					return;
 				} else if (foundRepo && !repo) {
@@ -93,7 +96,6 @@ export class VscodeDevShareProvider implements vscode.ShareProvider, vscode.Disp
 		const filepathSegment = encodeURIComponentExceptSlashes(item.resourceUri.path.substring(repository?.rootUri.path.length));
 		const rangeSegment = getRangeSegment(item);
 		return vscode.Uri.parse(`${this.getVscodeDevHost()}/${repo.owner}/${repo.repo}/blob/${blobSegment}${filepathSegment}${rangeSegment}`);
-
 	}
 
 	private getVscodeDevHost(): string {

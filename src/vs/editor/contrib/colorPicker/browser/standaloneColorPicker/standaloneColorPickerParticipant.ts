@@ -26,7 +26,7 @@ export class StandaloneColorPickerHover implements BaseColor {
 		public readonly range: Range,
 		public readonly model: ColorPickerModel,
 		public readonly provider: DocumentColorProvider
-	) { }
+	) {}
 
 	public static fromBaseColor(owner: StandaloneColorPickerParticipant, color: BaseColor) {
 		return new StandaloneColorPickerHover(owner, color.range, color.model, color.provider);
@@ -34,7 +34,6 @@ export class StandaloneColorPickerHover implements BaseColor {
 }
 
 export class StandaloneColorPickerRenderedParts extends Disposable {
-
 	public color: Color;
 
 	public colorPicker: ColorPickerWidget;
@@ -45,44 +44,49 @@ export class StandaloneColorPickerRenderedParts extends Disposable {
 		const colorPickerModel = colorHover.model;
 
 		this.color = colorHover.model.color;
-		this.colorPicker = this._register(new ColorPickerWidget(
-			context.fragment,
-			colorPickerModel,
-			editor.getOption(EditorOption.pixelRatio),
-			themeService,
-			ColorPickerWidgetType.Standalone
-		));
+		this.colorPicker = this._register(
+			new ColorPickerWidget(context.fragment, colorPickerModel, editor.getOption(EditorOption.pixelRatio), themeService, ColorPickerWidgetType.Standalone)
+		);
 
-		this._register(colorPickerModel.onColorFlushed((color: Color) => {
-			this.color = color;
-		}));
-		this._register(colorPickerModel.onDidChangeColor((color: Color) => {
-			updateColorPresentations(editorModel, colorPickerModel, color, colorHover.range, colorHover);
-		}));
+		this._register(
+			colorPickerModel.onColorFlushed((color: Color) => {
+				this.color = color;
+			})
+		);
+		this._register(
+			colorPickerModel.onDidChangeColor((color: Color) => {
+				updateColorPresentations(editorModel, colorPickerModel, color, colorHover.range, colorHover);
+			})
+		);
 		let editorUpdatedByColorPicker = false;
-		this._register(editor.onDidChangeModelContent((e) => {
-			if (editorUpdatedByColorPicker) {
-				editorUpdatedByColorPicker = false;
-			} else {
-				context.hide();
-				editor.focus();
-			}
-		}));
+		this._register(
+			editor.onDidChangeModelContent(e => {
+				if (editorUpdatedByColorPicker) {
+					editorUpdatedByColorPicker = false;
+				} else {
+					context.hide();
+					editor.focus();
+				}
+			})
+		);
 		updateColorPresentations(editorModel, colorPickerModel, this.color, colorHover.range, colorHover);
 	}
 }
 
 export class StandaloneColorPickerParticipant {
-
 	public readonly hoverOrdinal: number = 2;
 	private _renderedParts: StandaloneColorPickerRenderedParts | undefined;
 
 	constructor(
 		private readonly _editor: ICodeEditor,
-		@IThemeService private readonly _themeService: IThemeService,
-	) { }
+		@IThemeService private readonly _themeService: IThemeService
+	) {}
 
-	public async createColorHover(defaultColorInfo: IColorInformation, defaultColorProvider: DocumentColorProvider, colorProviderRegistry: LanguageFeatureRegistry<DocumentColorProvider>): Promise<{ colorHover: StandaloneColorPickerHover; foundInEditor: boolean } | null> {
+	public async createColorHover(
+		defaultColorInfo: IColorInformation,
+		defaultColorProvider: DocumentColorProvider,
+		colorProviderRegistry: LanguageFeatureRegistry<DocumentColorProvider>
+	): Promise<{ colorHover: StandaloneColorPickerHover; foundInEditor: boolean } | null> {
 		if (!this._editor.hasModel()) {
 			return null;
 		}
@@ -112,7 +116,12 @@ export class StandaloneColorPickerParticipant {
 			return;
 		}
 		const colorPickerModel = colorHoverData.model;
-		let range = new Range(colorHoverData.range.startLineNumber, colorHoverData.range.startColumn, colorHoverData.range.endLineNumber, colorHoverData.range.endColumn);
+		let range = new Range(
+			colorHoverData.range.startLineNumber,
+			colorHoverData.range.startColumn,
+			colorHoverData.range.endLineNumber,
+			colorHoverData.range.endColumn
+		);
 		if (this._color) {
 			await updateColorPresentations(this._editor.getModel(), colorPickerModel, this._color, range, colorHoverData);
 			range = updateEditorModel(this._editor, range, colorPickerModel, insertionRanges);

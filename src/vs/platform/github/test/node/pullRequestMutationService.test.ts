@@ -19,7 +19,7 @@ import {
 	PullRequestResource,
 	PullRequestSnapshot,
 	PullRequestSubscription,
-	PullRequestSubscriptionOptions,
+	PullRequestSubscriptionOptions
 } from '../../common/githubPullRequestService.js';
 import { FetchFunction, GitHubRequestError, GitHubTransport } from '../../common/githubTransport.js';
 import { PullRequestMutationService } from '../../common/pullRequestMutationService.js';
@@ -35,19 +35,17 @@ import {
 	gitHubJsonResponse,
 	gitHubRawResponse,
 	gitHubRedirectResponse,
-	gitHubRestStep,
+	gitHubRestStep
 } from './programmableGitHubServer.js';
-
 
 const operationMarker = '<!-- vscode-agent-host-operation:operation-1 -->';
 
 class TestCredentialService implements IGitHubCredentials, IDisposable {
-
 	private readonly _onDidInvalidate = new Emitter<GitHubCredentialInvalidation>();
 	readonly onDidInvalidate = this._onDidInvalidate.event;
 	private readonly _controller = new CancellationTokenSource();
 
-	constructor(private readonly _account: { readonly host: string; readonly accountId: string }) { }
+	constructor(private readonly _account: { readonly host: string; readonly accountId: string }) {}
 
 	getCredential(cancellationToken: CancellationToken): Promise<GitHubCredential> {
 		if (cancellationToken.isCancellationRequested) {
@@ -57,11 +55,11 @@ class TestCredentialService implements IGitHubCredentials, IDisposable {
 			account: this._account,
 			token: 'token',
 			generation: 1,
-			cancellationToken: this._controller.token,
+			cancellationToken: this._controller.token
 		});
 	}
 
-	handleRequestError(): void { }
+	handleRequestError(): void {}
 
 	dispose(): void {
 		this._controller.cancel();
@@ -70,7 +68,6 @@ class TestCredentialService implements IGitHubCredentials, IDisposable {
 }
 
 class TestResourceService implements IPullRequestResources {
-
 	readonly invalidations: { readonly fragments: readonly PullRequestFragment[] }[] = [];
 	readonly snapshot;
 	readonly resource: PullRequestResource;
@@ -85,7 +82,7 @@ class TestResourceService implements IPullRequestResources {
 		let disposed = false;
 		return {
 			resource: this.resource,
-			update: () => { },
+			update: () => {},
 			refresh: async (fragment?: PullRequestFragment, token: CancellationToken = CancellationToken.None) => {
 				if (disposed) {
 					throw new Error('subscription disposed');
@@ -97,7 +94,7 @@ class TestResourceService implements IPullRequestResources {
 			},
 			dispose: () => {
 				disposed = true;
-			},
+			}
 		};
 	}
 
@@ -113,9 +110,7 @@ class TestResourceService implements IPullRequestResources {
 suite('PullRequestMutationService', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-	async function withServers(
-		fn: (api: ProgrammableGitHubServer, download: ProgrammableGitHubServer) => Promise<void>,
-	): Promise<void> {
+	async function withServers(fn: (api: ProgrammableGitHubServer, download: ProgrammableGitHubServer) => Promise<void>): Promise<void> {
 		const api = await ProgrammableGitHubServer.start();
 		const download = await ProgrammableGitHubServer.start();
 		try {
@@ -126,7 +121,12 @@ suite('PullRequestMutationService', () => {
 		}
 	}
 
-	function setup(server: ProgrammableGitHubServer, snapshot = completeSnapshot(server), scheduler?: FakeScheduler, fetch: FetchFunction = nodeFetch): {
+	function setup(
+		server: ProgrammableGitHubServer,
+		snapshot = completeSnapshot(server),
+		scheduler?: FakeScheduler,
+		fetch: FetchFunction = nodeFetch
+	): {
 		readonly ref: PullRequestRef;
 		readonly resources: TestResourceService;
 		readonly service: PullRequestMutationService;
@@ -146,9 +146,19 @@ suite('PullRequestMutationService', () => {
 		const scheduler = disposables.add(new FakeScheduler());
 		const credentials = disposables.add(new TestCredentialService(account));
 		const transport = disposables.add(new GitHubTransport(nodeFetch, scheduler, true));
-		const query = new PullRequestQueryService(transport, {
-			getCapabilities: async () => ({ graphql: true, reviewThreads: true, mergeQueue: false, mergeQueueRemovals: false, checkContextRequiredness: false }),
-		}, server.createEndpointService());
+		const query = new PullRequestQueryService(
+			transport,
+			{
+				getCapabilities: async () => ({
+					graphql: true,
+					reviewThreads: true,
+					mergeQueue: false,
+					mergeQueueRemovals: false,
+					checkContextRequiredness: false
+				})
+			},
+			server.createEndpointService()
+		);
 		const resources = disposables.add(new PullRequestResourceService(scheduler, undefined, credentials, query, new NullLogService()));
 		const service = disposables.add(new PullRequestMutationService(scheduler, credentials, transport, resources, server.createEndpointService()));
 		return { ref, service };
@@ -158,20 +168,35 @@ suite('PullRequestMutationService', () => {
 		test(`surfaces GraphQL ${type} without replaying or accepting a refused mutation`, async () => {
 			await withServers(async server => {
 				const errors = [{ type, message: 'Mutation rate limited', path: ['addPullRequestReviewThreadReply'] }];
-				server.enqueue(gitHubGraphQLStep({
-					queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
-					response: gitHubGraphQLResponse({ addPullRequestReviewThreadReply: null }, errors),
-				}));
+				server.enqueue(
+					gitHubGraphQLStep({
+						queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
+						response: gitHubGraphQLResponse({ addPullRequestReviewThreadReply: null }, errors)
+					})
+				);
 				const { ref, resources, service } = setup(server);
 				let refreshes = 0;
-				resources.refreshHandler = () => { refreshes++; };
+				resources.refreshHandler = () => {
+					refreshes++;
+				};
 
-				await assert.rejects(() => service.replyAndResolveThread(ref, { operationId: 'operation-1', threadId: 'T1', body: 'reply', resolve: true }, cancellationToken()), {
-					name: 'GitHubRequestError', kind: 'rateLimit', statusCode: 200, graphQLErrors: errors,
-				});
-				assert.deepStrictEqual({ requests: server.requests.length, refreshes, invalidations: resources.invalidations }, {
-					requests: 1, refreshes: 0, invalidations: [],
-				});
+				await assert.rejects(
+					() => service.replyAndResolveThread(ref, { operationId: 'operation-1', threadId: 'T1', body: 'reply', resolve: true }, cancellationToken()),
+					{
+						name: 'GitHubRequestError',
+						kind: 'rateLimit',
+						statusCode: 200,
+						graphQLErrors: errors
+					}
+				);
+				assert.deepStrictEqual(
+					{ requests: server.requests.length, refreshes, invalidations: resources.invalidations },
+					{
+						requests: 1,
+						refreshes: 0,
+						invalidations: []
+					}
+				);
 				server.assertSatisfied();
 			});
 		});
@@ -183,17 +208,25 @@ suite('PullRequestMutationService', () => {
 				let writes = 0;
 				const { ref, resources, service } = setup(server, completeSnapshot(server), undefined, async () => {
 					writes++;
-					return new Response(new ReadableStream<Uint8Array>({
-						start(controller) { controller.error(new GitHubRequestError('Response unavailable', kind, 200)); },
-					}));
+					return new Response(
+						new ReadableStream<Uint8Array>({
+							start(controller) {
+								controller.error(new GitHubRequestError('Response unavailable', kind, 200));
+							}
+						})
+					);
 				});
 				resources.refreshHandler = () => {
 					resources.setSnapshot({
 						...resources.snapshot.get(),
-						reviewThreads: { status: 'ready', complete: false, value: [] },
+						reviewThreads: { status: 'ready', complete: false, value: [] }
 					});
 				};
-				const result = await service.replyAndResolveThread(ref, { operationId: 'operation-1', body: 'hello', threadId: 'T1', resolve: true }, cancellationToken());
+				const result = await service.replyAndResolveThread(
+					ref,
+					{ operationId: 'operation-1', body: 'hello', threadId: 'T1', resolve: true },
+					cancellationToken()
+				);
 				assert.deepStrictEqual({ result, writes }, { result: { reply: { outcome: 'indeterminate' }, resolved: false }, writes: 1 });
 			});
 		});
@@ -208,16 +241,29 @@ suite('PullRequestMutationService', () => {
 				const credentials = disposables.add(new TestCredentialService(account));
 				let writes = 0;
 				let refreshes = 0;
-				const transport = disposables.add(new GitHubTransport(async () => {
-					writes++;
-					return new Response('{}');
-				}, scheduler, false, undefined, { requestTimeout: 10 }));
+				const transport = disposables.add(
+					new GitHubTransport(
+						async () => {
+							writes++;
+							return new Response('{}');
+						},
+						scheduler,
+						false,
+						undefined,
+						{ requestTimeout: 10 }
+					)
+				);
 				for (const resource of ['core', 'graphql']) {
-					transport.rateLimits.updateFromResponse(account, new Response(null, {
-						status: 429, headers: {
-							'retry-after': '1', 'x-ratelimit-resource': resource,
-						}
-					}));
+					transport.rateLimits.updateFromResponse(
+						account,
+						new Response(null, {
+							status: 429,
+							headers: {
+								'retry-after': '1',
+								'x-ratelimit-resource': resource
+							}
+						})
+					);
 				}
 				const resources = new TestResourceService(ref, completeSnapshot(server));
 				resources.refreshHandler = () => {
@@ -237,20 +283,27 @@ suite('PullRequestMutationService', () => {
 
 	test('never resolves a review thread when the reply fails', async () => {
 		await withServers(async server => {
-			server.enqueue(gitHubGraphQLStep({
-				queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
-				response: gitHubGraphQLResponse(undefined, [{ message: 'reply rejected', type: 'FORBIDDEN' }]),
-			}));
+			server.enqueue(
+				gitHubGraphQLStep({
+					queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
+					response: gitHubGraphQLResponse(undefined, [{ message: 'reply rejected', type: 'FORBIDDEN' }])
+				})
+			);
 			const { ref, service } = setup(server);
 
 			await assert.rejects(
-				() => service.replyAndResolveThread(ref, {
-					operationId: 'operation-1',
-					threadId: 'T1',
-					body: 'reply',
-					resolve: true,
-				}, cancellationToken()),
-				/reply rejected/,
+				() =>
+					service.replyAndResolveThread(
+						ref,
+						{
+							operationId: 'operation-1',
+							threadId: 'T1',
+							body: 'reply',
+							resolve: true
+						},
+						cancellationToken()
+					),
+				/reply rejected/
 			);
 
 			assert.strictEqual(server.requests.length, 1);
@@ -263,41 +316,56 @@ suite('PullRequestMutationService', () => {
 			const humanComment = { id: 'C1', body: 'Unrelated human feedback', state: 'PENDING' };
 			const pendingReview = { id: 'R1', state: 'PENDING', comments: [humanComment] };
 			const reply = { id: 'C2', databaseId: 2, body: `reply\n\n${operationMarker}`, state: 'PENDING' };
-			server.enqueue(gitHubGraphQLStep({
-				queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
-				assert: request => {
-					assert.deepStrictEqual({
-						variables: request.graphQl?.variables,
-						selectsState: /\bstate\b/.test(request.graphQl?.query ?? ''),
-						changesReview: /submit|delete|dismiss|pullRequestReviewId/i.test(request.graphQl?.query ?? ''),
-					}, {
-						variables: { threadId: 'T1', body: reply.body },
-						selectsState: true,
-						changesReview: false,
-					});
-					pendingReview.comments.push(reply);
-				},
-				response: gitHubGraphQLResponse({ addPullRequestReviewThreadReply: { comment: reply } }),
-			}));
+			server.enqueue(
+				gitHubGraphQLStep({
+					queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
+					assert: request => {
+						assert.deepStrictEqual(
+							{
+								variables: request.graphQl?.variables,
+								selectsState: /\bstate\b/.test(request.graphQl?.query ?? ''),
+								changesReview: /submit|delete|dismiss|pullRequestReviewId/i.test(request.graphQl?.query ?? '')
+							},
+							{
+								variables: { threadId: 'T1', body: reply.body },
+								selectsState: true,
+								changesReview: false
+							}
+						);
+						pendingReview.comments.push(reply);
+					},
+					response: gitHubGraphQLResponse({ addPullRequestReviewThreadReply: { comment: reply } })
+				})
+			);
 			const { ref, service } = setup(server);
 
-			const result = await service.replyAndResolveThread(ref, {
-				operationId: 'operation-1', threadId: 'T1', body: 'reply', resolve: true,
-			}, cancellationToken());
+			const result = await service.replyAndResolveThread(
+				ref,
+				{
+					operationId: 'operation-1',
+					threadId: 'T1',
+					body: 'reply',
+					resolve: true
+				},
+				cancellationToken()
+			);
 
-			assert.deepStrictEqual({
-				reply: result.reply.outcome,
-				commentId: result.reply.value?.id,
-				resolved: result.resolved,
-				review: pendingReview,
-				requestCount: server.requests.length,
-			}, {
-				reply: 'pending',
-				commentId: '2',
-				resolved: false,
-				review: { id: 'R1', state: 'PENDING', comments: [humanComment, reply] },
-				requestCount: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					reply: result.reply.outcome,
+					commentId: result.reply.value?.id,
+					resolved: result.resolved,
+					review: pendingReview,
+					requestCount: server.requests.length
+				},
+				{
+					reply: 'pending',
+					commentId: '2',
+					resolved: false,
+					review: { id: 'R1', state: 'PENDING', comments: [humanComment, reply] },
+					requestCount: 1
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -305,29 +373,43 @@ suite('PullRequestMutationService', () => {
 	for (const resolve of [true, false]) {
 		test(`reports a published reply and respects resolve=${resolve}`, async () => {
 			await withServers(async server => {
-				server.enqueue(gitHubGraphQLStep({
-					queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
-					response: gitHubGraphQLResponse({
-						addPullRequestReviewThreadReply: { comment: { id: 'C2', state: 'SUBMITTED' } },
-					}),
-				}));
+				server.enqueue(
+					gitHubGraphQLStep({
+						queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
+						response: gitHubGraphQLResponse({
+							addPullRequestReviewThreadReply: { comment: { id: 'C2', state: 'SUBMITTED' } }
+						})
+					})
+				);
 				if (resolve) {
-					server.enqueue(gitHubGraphQLStep({
-						queryIncludes: 'AgentHostResolvePullRequestReviewThread',
-						response: gitHubGraphQLResponse({ resolveReviewThread: { thread: { id: 'T1', isResolved: true } } }),
-					}));
+					server.enqueue(
+						gitHubGraphQLStep({
+							queryIncludes: 'AgentHostResolvePullRequestReviewThread',
+							response: gitHubGraphQLResponse({ resolveReviewThread: { thread: { id: 'T1', isResolved: true } } })
+						})
+					);
 				}
 				const { ref, service } = setup(server);
 
-				const result = await service.replyAndResolveThread(ref, {
-					operationId: 'operation-1', threadId: 'T1', body: 'reply', resolve,
-				}, cancellationToken());
+				const result = await service.replyAndResolveThread(
+					ref,
+					{
+						operationId: 'operation-1',
+						threadId: 'T1',
+						body: 'reply',
+						resolve
+					},
+					cancellationToken()
+				);
 
-				assert.deepStrictEqual({
-					reply: result.reply.outcome,
-					resolved: result.resolved,
-					requestCount: server.requests.length,
-				}, { reply: 'succeeded', resolved: resolve, requestCount: resolve ? 2 : 1 });
+				assert.deepStrictEqual(
+					{
+						reply: result.reply.outcome,
+						resolved: result.resolved,
+						requestCount: server.requests.length
+					},
+					{ reply: 'succeeded', resolved: resolve, requestCount: resolve ? 2 : 1 }
+				);
 				server.assertSatisfied();
 			});
 		});
@@ -336,24 +418,36 @@ suite('PullRequestMutationService', () => {
 	for (const state of [undefined, null, 'UNKNOWN', 'submitted', 1, { state: 'SUBMITTED' }]) {
 		test(`does not resolve or replay a reply with unconfirmed publication state ${JSON.stringify(state)}`, async () => {
 			await withServers(async server => {
-				server.enqueue(gitHubGraphQLStep({
-					queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
-					response: gitHubGraphQLResponse({
-						addPullRequestReviewThreadReply: { comment: { id: 'C2', state } },
-					}),
-				}));
+				server.enqueue(
+					gitHubGraphQLStep({
+						queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
+						response: gitHubGraphQLResponse({
+							addPullRequestReviewThreadReply: { comment: { id: 'C2', state } }
+						})
+					})
+				);
 				const { ref, service } = setup(server);
 
-				const result = await service.replyAndResolveThread(ref, {
-					operationId: 'operation-1', threadId: 'T1', body: 'reply', resolve: true,
-				}, cancellationToken());
+				const result = await service.replyAndResolveThread(
+					ref,
+					{
+						operationId: 'operation-1',
+						threadId: 'T1',
+						body: 'reply',
+						resolve: true
+					},
+					cancellationToken()
+				);
 
-				assert.deepStrictEqual({
-					reply: result.reply.outcome,
-					commentId: result.reply.value?.id,
-					resolved: result.resolved,
-					requestCount: server.requests.length,
-				}, { reply: 'indeterminate', commentId: 'C2', resolved: false, requestCount: 1 });
+				assert.deepStrictEqual(
+					{
+						reply: result.reply.outcome,
+						commentId: result.reply.value?.id,
+						resolved: result.resolved,
+						requestCount: server.requests.length
+					},
+					{ reply: 'indeterminate', commentId: 'C2', resolved: false, requestCount: 1 }
+				);
 				server.assertSatisfied();
 			});
 		});
@@ -366,22 +460,26 @@ suite('PullRequestMutationService', () => {
 		{ name: 'null state', state: null, outcome: 'indeterminate' },
 		{ name: 'unknown state', state: 'UNKNOWN', outcome: 'indeterminate' },
 		{ name: 'malformed state', state: true, outcome: 'indeterminate' },
-		{ name: 'duplicate marker', state: 'PENDING', outcome: 'indeterminate', duplicateMarker: true },
+		{ name: 'duplicate marker', state: 'PENDING', outcome: 'indeterminate', duplicateMarker: true }
 	]) {
 		test(`reconciles an ambiguous reply through paginated queries as ${scenario.name} without replay`, async () => {
 			await withServers(async server => {
 				server.enqueue(
 					gitHubGraphQLStep({
 						queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
-						response: gitHubDisconnectResponse(),
+						response: gitHubDisconnectResponse()
 					}),
 					gitHubRestStep({
 						path: '/repos/octo/repo/pulls/7',
 						response: gitHubJsonResponse({
-							node_id: 'PR7', number: 7, title: 'PR', html_url: 'https://example.test/pr/7', state: 'open',
+							node_id: 'PR7',
+							number: 7,
+							title: 'PR',
+							html_url: 'https://example.test/pr/7',
+							state: 'open',
 							head: { sha: 'head-1', ref: 'feature' },
-							base: { sha: 'base-1', ref: 'main', repo: { full_name: 'octo/repo' } },
-						}),
+							base: { sha: 'base-1', ref: 'main', repo: { full_name: 'octo/repo' } }
+						})
 					}),
 					gitHubGraphQLStep({
 						queryIncludes: ['AgentHostPullRequestReviewThreads', 'state'],
@@ -390,18 +488,23 @@ suite('PullRequestMutationService', () => {
 								pullRequest: {
 									headRefOid: 'head-1',
 									reviewThreads: {
-										nodes: [{
-											id: 'T1', isResolved: false,
-											comments: {
-												nodes: [{ id: 'C1', body: scenario.duplicateMarker ? operationMarker : 'Original feedback', state: 'SUBMITTED' }],
-												pageInfo: { hasNextPage: true, endCursor: 'comments-1' },
-											},
-										}],
-										pageInfo: { hasNextPage: false, endCursor: null },
-									},
-								},
-							},
-						}),
+										nodes: [
+											{
+												id: 'T1',
+												isResolved: false,
+												comments: {
+													nodes: [
+														{ id: 'C1', body: scenario.duplicateMarker ? operationMarker : 'Original feedback', state: 'SUBMITTED' }
+													],
+													pageInfo: { hasNextPage: true, endCursor: 'comments-1' }
+												}
+											}
+										],
+										pageInfo: { hasNextPage: false, endCursor: null }
+									}
+								}
+							}
+						})
 					}),
 					gitHubGraphQLStep({
 						queryIncludes: ['AgentHostPullRequestReviewThreadComments', 'state'],
@@ -410,38 +513,50 @@ suite('PullRequestMutationService', () => {
 							node: {
 								comments: {
 									nodes: [{ id: 'C2', body: `reply\n\n${operationMarker}`, state: scenario.state }],
-									pageInfo: { hasNextPage: false, endCursor: null },
-								},
-							},
-						}),
-					}),
+									pageInfo: { hasNextPage: false, endCursor: null }
+								}
+							}
+						})
+					})
 				);
 				const published = scenario.outcome === 'reconciled';
 				if (published) {
-					server.enqueue(gitHubGraphQLStep({
-						queryIncludes: 'AgentHostResolvePullRequestReviewThread',
-						response: gitHubGraphQLResponse({ resolveReviewThread: { thread: { id: 'T1', isResolved: true } } }),
-					}));
+					server.enqueue(
+						gitHubGraphQLStep({
+							queryIncludes: 'AgentHostResolvePullRequestReviewThread',
+							response: gitHubGraphQLResponse({ resolveReviewThread: { thread: { id: 'T1', isResolved: true } } })
+						})
+					);
 				}
 				const { ref, service } = setupWithQuery(server);
 
-				const result = await service.replyAndResolveThread(ref, {
-					operationId: 'operation-1', threadId: 'T1', body: 'reply', resolve: true,
-				}, cancellationToken());
+				const result = await service.replyAndResolveThread(
+					ref,
+					{
+						operationId: 'operation-1',
+						threadId: 'T1',
+						body: 'reply',
+						resolve: true
+					},
+					cancellationToken()
+				);
 
-				assert.deepStrictEqual({
-					reply: result.reply.outcome,
-					commentId: result.reply.value?.id,
-					resolved: result.resolved,
-					requestCount: server.requests.length,
-					replies: server.requests.filter(request => request.graphQl?.query?.includes('AgentHostAddPullRequestReviewThreadReply')).length,
-				}, {
-					reply: scenario.outcome,
-					commentId: scenario.duplicateMarker ? undefined : 'C2',
-					resolved: published,
-					requestCount: published ? 5 : 4,
-					replies: 1,
-				});
+				assert.deepStrictEqual(
+					{
+						reply: result.reply.outcome,
+						commentId: result.reply.value?.id,
+						resolved: result.resolved,
+						requestCount: server.requests.length,
+						replies: server.requests.filter(request => request.graphQl?.query?.includes('AgentHostAddPullRequestReviewThreadReply')).length
+					},
+					{
+						reply: scenario.outcome,
+						commentId: scenario.duplicateMarker ? undefined : 'C2',
+						resolved: published,
+						requestCount: published ? 5 : 4,
+						replies: 1
+					}
+				);
 				server.assertSatisfied();
 			});
 		});
@@ -452,14 +567,14 @@ suite('PullRequestMutationService', () => {
 			server.enqueue(
 				gitHubGraphQLStep({
 					queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
-					response: gitHubDisconnectResponse(),
+					response: gitHubDisconnectResponse()
 				}),
 				gitHubGraphQLStep({
 					queryIncludes: 'AgentHostResolvePullRequestReviewThread',
 					response: gitHubGraphQLResponse({
-						resolveReviewThread: { thread: { id: 'T1', isResolved: true } },
-					}),
-				}),
+						resolveReviewThread: { thread: { id: 'T1', isResolved: true } }
+					})
+				})
 			);
 			const { ref, resources, service } = setup(server);
 			resources.refreshHandler = () => {
@@ -470,42 +585,49 @@ suite('PullRequestMutationService', () => {
 						status: 'ready',
 						complete: true,
 						headSha: 'head-1',
-						value: [{
-							id: 'T1',
-							isResolved: false,
-							comments: [{ id: '2', body: `reply\n\n${operationMarker}`, state: 'SUBMITTED' }],
-						}],
-					},
+						value: [
+							{
+								id: 'T1',
+								isResolved: false,
+								comments: [{ id: '2', body: `reply\n\n${operationMarker}`, state: 'SUBMITTED' }]
+							}
+						]
+					}
 				});
 			};
 
-			const result = await service.replyAndResolveThread(ref, {
-				operationId: 'operation-1',
-				threadId: 'T1',
-				body: 'reply',
-				resolve: true,
-			}, cancellationToken());
-
-			assert.deepStrictEqual({
-				result,
-				operations: server.requests.map(request => ({
-					reply: request.graphQl?.query?.includes('AgentHostAddPullRequestReviewThreadReply'),
-					resolve: request.graphQl?.query?.includes('AgentHostResolvePullRequestReviewThread'),
-				})),
-				invalidations: resources.invalidations,
-			}, {
-				result: {
-					reply: { outcome: 'reconciled', value: { id: '2', body: `reply\n\n${operationMarker}`, state: 'SUBMITTED' } },
-					resolved: true,
+			const result = await service.replyAndResolveThread(
+				ref,
+				{
+					operationId: 'operation-1',
+					threadId: 'T1',
+					body: 'reply',
+					resolve: true
 				},
-				operations: [
-					{ reply: true, resolve: false },
-					{ reply: false, resolve: true },
-				],
-				invalidations: [
-					{ fragments: ['reviewThreads'] },
-				],
-			});
+				cancellationToken()
+			);
+
+			assert.deepStrictEqual(
+				{
+					result,
+					operations: server.requests.map(request => ({
+						reply: request.graphQl?.query?.includes('AgentHostAddPullRequestReviewThreadReply'),
+						resolve: request.graphQl?.query?.includes('AgentHostResolvePullRequestReviewThread')
+					})),
+					invalidations: resources.invalidations
+				},
+				{
+					result: {
+						reply: { outcome: 'reconciled', value: { id: '2', body: `reply\n\n${operationMarker}`, state: 'SUBMITTED' } },
+						resolved: true
+					},
+					operations: [
+						{ reply: true, resolve: false },
+						{ reply: false, resolve: true }
+					],
+					invalidations: [{ fragments: ['reviewThreads'] }]
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -517,10 +639,20 @@ suite('PullRequestMutationService', () => {
 					gitHubGraphQLStep({ queryIncludes: 'AgentHostAddPullRequestReviewThreadReply', response: gitHubDisconnectResponse() }),
 					gitHubGraphQLStep({
 						queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
-						response: outcome === 'indeterminate'
-							? gitHubDisconnectResponse()
-							: gitHubGraphQLResponse({ addPullRequestReviewThreadReply: { comment: { id: 'C2', databaseId: 2, body: `reply\n\n${operationMarker}`, state: outcome === 'pending' ? 'PENDING' : 'SUBMITTED' } } }),
-					}),
+						response:
+							outcome === 'indeterminate'
+								? gitHubDisconnectResponse()
+								: gitHubGraphQLResponse({
+										addPullRequestReviewThreadReply: {
+											comment: {
+												id: 'C2',
+												databaseId: 2,
+												body: `reply\n\n${operationMarker}`,
+												state: outcome === 'pending' ? 'PENDING' : 'SUBMITTED'
+											}
+										}
+									})
+					})
 				);
 				const { ref, resources, service } = setup(server);
 				let refreshes = 0;
@@ -529,22 +661,37 @@ suite('PullRequestMutationService', () => {
 					resources.setSnapshot({
 						...resources.snapshot.get(),
 						reviewThreads: {
-							status: 'ready', complete: true, headSha: 'head-1',
-							value: [{ id: 'T1', isResolved: false, comments: [] }],
-						},
+							status: 'ready',
+							complete: true,
+							headSha: 'head-1',
+							value: [{ id: 'T1', isResolved: false, comments: [] }]
+						}
 					});
 				};
-				const { reply, resolved } = await service.replyAndResolveThread(ref, { operationId: 'operation-1', threadId: 'T1', body: 'reply', resolve: false }, cancellationToken());
-				assert.deepStrictEqual({
-					outcome: reply.outcome, commentId: reply.value?.id, resolved, refreshes,
-					requests: server.requests.map(request => request.graphQl?.variables),
-				}, {
-					outcome, commentId: outcome === 'indeterminate' ? undefined : '2', resolved: false, refreshes: 1,
-					requests: [
-						{ threadId: 'T1', body: `reply\n\n${operationMarker}` },
-						{ threadId: 'T1', body: `reply\n\n${operationMarker}` },
-					],
-				});
+				const { reply, resolved } = await service.replyAndResolveThread(
+					ref,
+					{ operationId: 'operation-1', threadId: 'T1', body: 'reply', resolve: false },
+					cancellationToken()
+				);
+				assert.deepStrictEqual(
+					{
+						outcome: reply.outcome,
+						commentId: reply.value?.id,
+						resolved,
+						refreshes,
+						requests: server.requests.map(request => request.graphQl?.variables)
+					},
+					{
+						outcome,
+						commentId: outcome === 'indeterminate' ? undefined : '2',
+						resolved: false,
+						refreshes: 1,
+						requests: [
+							{ threadId: 'T1', body: `reply\n\n${operationMarker}` },
+							{ threadId: 'T1', body: `reply\n\n${operationMarker}` }
+						]
+					}
+				);
 				server.assertSatisfied();
 			});
 		});
@@ -557,14 +704,14 @@ suite('PullRequestMutationService', () => {
 					queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
 					response: gitHubGraphQLResponse({
 						addPullRequestReviewThreadReply: {
-							comment: { id: 'C2', databaseId: 2, body: `reply\n\n${operationMarker}`, state: 'SUBMITTED' },
-						},
-					}),
+							comment: { id: 'C2', databaseId: 2, body: `reply\n\n${operationMarker}`, state: 'SUBMITTED' }
+						}
+					})
 				}),
 				gitHubGraphQLStep({
 					queryIncludes: 'AgentHostResolvePullRequestReviewThread',
-					response: gitHubGraphQLResponse(undefined, [{ message: 'resolve rejected', type: 'FORBIDDEN' }]),
-				}),
+					response: gitHubGraphQLResponse(undefined, [{ message: 'resolve rejected', type: 'FORBIDDEN' }])
+				})
 			);
 			const snapshot = completeSnapshot(server);
 			const { ref, resources, service } = setup(server, {
@@ -573,60 +720,69 @@ suite('PullRequestMutationService', () => {
 					status: 'ready',
 					complete: true,
 					headSha: 'head-1',
-					value: [{ id: 'T1', isResolved: false, comments: [] }],
-				},
+					value: [{ id: 'T1', isResolved: false, comments: [] }]
+				}
 			});
 
-			const result = await service.replyAndResolveThread(ref, {
-				operationId: 'operation-1',
-				threadId: 'T1',
-				body: 'reply',
-				resolve: true,
-			}, cancellationToken());
+			const result = await service.replyAndResolveThread(
+				ref,
+				{
+					operationId: 'operation-1',
+					threadId: 'T1',
+					body: 'reply',
+					resolve: true
+				},
+				cancellationToken()
+			);
 
-			assert.deepStrictEqual({
-				result,
-				threadOpen: resources.snapshot.get().reviewThreads.value?.[0].isResolved === false,
-				invalidations: resources.invalidations,
-			}, {
-				result: {
-					reply: {
-						outcome: 'succeeded',
-						value: {
-							id: '2',
-							nodeId: 'C2',
-							body: `reply\n\n${operationMarker}`,
-							url: undefined,
-							createdAt: undefined,
-							updatedAt: undefined,
-							author: undefined,
-							state: 'SUBMITTED',
+			assert.deepStrictEqual(
+				{
+					result,
+					threadOpen: resources.snapshot.get().reviewThreads.value?.[0].isResolved === false,
+					invalidations: resources.invalidations
+				},
+				{
+					result: {
+						reply: {
+							outcome: 'succeeded',
+							value: {
+								id: '2',
+								nodeId: 'C2',
+								body: `reply\n\n${operationMarker}`,
+								url: undefined,
+								createdAt: undefined,
+								updatedAt: undefined,
+								author: undefined,
+								state: 'SUBMITTED'
+							}
 						},
+						resolved: false,
+						resolveError: {
+							message: 'GitHub GraphQL mutation failed: resolve rejected',
+							kind: 'authorization',
+							statusCode: 200
+						}
 					},
-					resolved: false,
-					resolveError: {
-						message: 'GitHub GraphQL mutation failed: resolve rejected',
-						kind: 'authorization',
-						statusCode: 200,
-					},
-				},
-				threadOpen: true,
-				invalidations: [{ fragments: ['reviewThreads'] }],
-			});
-			assert.deepStrictEqual(server.requests.map(request => request.graphQl?.query?.includes('AgentHostAddPullRequestReviewThreadReply')), [
-				true,
-				false,
-			]);
+					threadOpen: true,
+					invalidations: [{ fragments: ['reviewThreads'] }]
+				}
+			);
+			assert.deepStrictEqual(
+				server.requests.map(request => request.graphQl?.query?.includes('AgentHostAddPullRequestReviewThreadReply')),
+				[true, false]
+			);
 			server.assertSatisfied();
 		});
 	});
 
 	test('does not reconcile or retry deterministic GraphQL mutation errors', async () => {
 		await withServers(async server => {
-			server.enqueue(gitHubGraphQLStep({
-				queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
-				response: gitHubGraphQLResponse(undefined, [{ message: 'thread missing', type: 'NOT_FOUND' }]),
-			}));
+			server.enqueue(
+				gitHubGraphQLStep({
+					queryIncludes: 'AgentHostAddPullRequestReviewThreadReply',
+					response: gitHubGraphQLResponse(undefined, [{ message: 'thread missing', type: 'NOT_FOUND' }])
+				})
+			);
 			const { ref, resources, service } = setup(server);
 			let refreshCount = 0;
 			resources.refreshHandler = () => {
@@ -634,19 +790,27 @@ suite('PullRequestMutationService', () => {
 			};
 
 			await assert.rejects(
-				() => service.replyAndResolveThread(ref, {
-					operationId: 'operation-1',
-					threadId: 'T1',
-					body: 'reply',
-					resolve: true,
-				}, cancellationToken()),
-				error => error instanceof Error && error.message.includes('thread missing'),
+				() =>
+					service.replyAndResolveThread(
+						ref,
+						{
+							operationId: 'operation-1',
+							threadId: 'T1',
+							body: 'reply',
+							resolve: true
+						},
+						cancellationToken()
+					),
+				error => error instanceof Error && error.message.includes('thread missing')
 			);
 
-			assert.deepStrictEqual({ requestCount: server.requests.length, refreshCount }, {
-				requestCount: 1,
-				refreshCount: 0,
-			});
+			assert.deepStrictEqual(
+				{ requestCount: server.requests.length, refreshCount },
+				{
+					requestCount: 1,
+					refreshCount: 0
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -657,44 +821,47 @@ suite('PullRequestMutationService', () => {
 				gitHubRestStep({
 					method: 'POST',
 					path: '/repos/octo/repo/actions/runs/10/rerun-failed-jobs',
-					response: gitHubDisconnectResponse(),
+					response: gitHubDisconnectResponse()
 				}),
 				gitHubRestStep({
 					method: 'GET',
 					path: '/repos/octo/repo/actions/runs/10',
-					response: gitHubJsonResponse(workflowRun(10, 1, 'completed')),
+					response: gitHubJsonResponse(workflowRun(10, 1, 'completed'))
 				}),
 				gitHubRestStep({
 					method: 'GET',
 					path: '/repos/octo/repo/actions/runs/10',
-					response: gitHubJsonResponse(workflowRun(10, 1, 'completed')),
+					response: gitHubJsonResponse(workflowRun(10, 1, 'completed'))
 				}),
 				gitHubRestStep({
 					method: 'POST',
 					path: '/repos/octo/repo/actions/runs/10/rerun-failed-jobs',
-					response: gitHubJsonResponse({}, { status: 201 }),
-				}),
+					response: gitHubJsonResponse({}, { status: 201 })
+				})
 			);
 			const { ref, service } = setup(server);
 			const options = {
 				operationId: 'operation-1',
 				runId: '10',
 				expectedRunAttempt: 1,
-				failedJobsOnly: true,
+				failedJobsOnly: true
 			};
 
 			const first = await service.rerunWorkflow(ref, options, cancellationToken());
 			const second = await service.rerunWorkflow(ref, options, cancellationToken());
 
-			assert.deepStrictEqual({
-				first,
-				second,
-				methods: server.requests.map(request => request.method),
-			}, {
-				first: { outcome: 'indeterminate', value: workflowRunNormalized('10', 1, 'COMPLETED') },
-				second: { outcome: 'succeeded' },
-				methods: ['POST', 'GET', 'GET', 'POST'],
-			});
+			assert.deepStrictEqual(
+				{
+					first,
+					second,
+					methods: server.requests.map(request => request.method)
+				},
+				{
+					first: { outcome: 'indeterminate', value: workflowRunNormalized('10', 1, 'COMPLETED') },
+					second: { outcome: 'succeeded' },
+					methods: ['POST', 'GET', 'GET', 'POST']
+				}
+			);
 			server.assertSatisfied();
 		});
 	});
@@ -705,14 +872,16 @@ suite('PullRequestMutationService', () => {
 				server.enqueue(
 					gitHubRestStep({ method: 'POST', path: '/repos/octo/repo/actions/runs/10/rerun', response: gitHubDisconnectResponse() }),
 					gitHubRestStep({
-						method: 'GET', path: '/repos/octo/repo/actions/runs/10',
-						response: gitHubJsonResponse({ ...workflowRun(10, 2, 'queued'), name }),
-					}),
+						method: 'GET',
+						path: '/repos/octo/repo/actions/runs/10',
+						response: gitHubJsonResponse({ ...workflowRun(10, 2, 'queued'), name })
+					})
 				);
 				const { ref, service } = setup(server);
 				const result = await service.rerunWorkflow(ref, { runId: '10', operationId: 'operation-1', expectedRunAttempt: 1 }, cancellationToken());
 				assert.deepStrictEqual(result, {
-					outcome: 'reconciled', value: { ...workflowRunNormalized('10', 2, 'QUEUED'), name },
+					outcome: 'reconciled',
+					value: { ...workflowRunNormalized('10', 2, 'QUEUED'), name }
 				});
 				server.assertSatisfied();
 			});
@@ -726,35 +895,44 @@ suite('PullRequestMutationService', () => {
 					method: 'GET',
 					path: '/repos/octo/repo/actions/jobs/20/logs',
 					assert: request => assert.strictEqual(request.headers.accept, 'application/vnd.github+json'),
-					response: gitHubRedirectResponse(`${download.apiBaseUrl}/signed/log`),
-				}),
+					response: gitHubRedirectResponse(`${download.apiBaseUrl}/signed/log`)
+				})
 			);
-			download.enqueue(gitHubRestStep({
-				method: 'GET',
-				path: '/signed/log',
-				assert: request => assert.deepStrictEqual({
-					accept: request.headers.accept,
-					authorization: request.headers.authorization,
-				}, {
-					accept: 'text/plain, application/octet-stream',
-					authorization: undefined,
-				}),
-				response: gitHubRawResponse('::add-mask::supersecret\nsupersecret\ntoken=visible\nghp_1234567890123456'),
-			}));
+			download.enqueue(
+				gitHubRestStep({
+					method: 'GET',
+					path: '/signed/log',
+					assert: request =>
+						assert.deepStrictEqual(
+							{
+								accept: request.headers.accept,
+								authorization: request.headers.authorization
+							},
+							{
+								accept: 'text/plain, application/octet-stream',
+								authorization: undefined
+							}
+						),
+					response: gitHubRawResponse('::add-mask::supersecret\nsupersecret\ntoken=visible\nghp_1234567890123456')
+				})
+			);
 			const { ref, service } = setup(server);
 
 			const log = await service.downloadWorkflowJobLog(ref, '20', cancellationToken());
 
-			assert.deepStrictEqual({
-				log,
-			}, {
-				log: {
-					text: '::add-mask::***\n***\ntoken=***\n***',
-					truncated: false,
-					bytesRead: Buffer.byteLength('::add-mask::supersecret\nsupersecret\ntoken=visible\nghp_1234567890123456'),
-					maximumBytes: 16 * 1024 * 1024,
+			assert.deepStrictEqual(
+				{
+					log
 				},
-			});
+				{
+					log: {
+						text: '::add-mask::***\n***\ntoken=***\n***',
+						truncated: false,
+						bytesRead: Buffer.byteLength('::add-mask::supersecret\nsupersecret\ntoken=visible\nghp_1234567890123456'),
+						maximumBytes: 16 * 1024 * 1024
+					}
+				}
+			);
 			server.assertSatisfied();
 			download.assertSatisfied();
 		});
@@ -770,9 +948,10 @@ suite('PullRequestMutationService', () => {
 				server.enqueue(
 					gitHubRestStep({ method: 'POST', path: `/repos/octo/repo/actions/runs/${runId}/rerun`, response: gitHubDisconnectResponse() }),
 					gitHubRestStep({
-						method: 'GET', path: `/repos/octo/repo/actions/runs/${runId}`,
-						response: gitHubJsonResponse({ ...workflowRun(index + 10, 1, 'completed'), run_attempt: attempt }),
-					}),
+						method: 'GET',
+						path: `/repos/octo/repo/actions/runs/${runId}`,
+						response: gitHubJsonResponse({ ...workflowRun(index + 10, 1, 'completed'), run_attempt: attempt })
+					})
 				);
 				const result = await service.rerunWorkflow(ref, { runId, operationId: `operation-${index}`, expectedRunAttempt: 1 }, cancellationToken());
 				assert.ok(result.value);
@@ -787,7 +966,7 @@ suite('PullRequestMutationService', () => {
 				{ runAttempt: 1.5, runAttemptKnown: false },
 				{ runAttempt: Number.MAX_SAFE_INTEGER + 1, runAttemptKnown: false },
 				{ runAttempt: 1, runAttemptKnown: true },
-				{ runAttempt: 3, runAttemptKnown: true },
+				{ runAttempt: 3, runAttemptKnown: true }
 			]);
 			server.assertSatisfied();
 		});
@@ -801,24 +980,41 @@ suite('PullRequestMutationService', () => {
 			const raw = `${prefix}${secret}\nghp_1234567890123456\n${summary}::add-mask::${secret}\n`;
 			const bytes = new TextEncoder().encode(raw);
 			const split = prefix.length + 5;
-			const { ref, service } = setup(server, undefined, undefined, async () => new Response(new ReadableStream<Uint8Array>({
-				start(controller) {
-					controller.enqueue(bytes.slice(0, split));
-					controller.enqueue(bytes.slice(split, split + 19));
-					controller.enqueue(bytes.slice(split + 19));
-					controller.close();
-				},
-			})));
+			const { ref, service } = setup(
+				server,
+				undefined,
+				undefined,
+				async () =>
+					new Response(
+						new ReadableStream<Uint8Array>({
+							start(controller) {
+								controller.enqueue(bytes.slice(0, split));
+								controller.enqueue(bytes.slice(split, split + 19));
+								controller.enqueue(bytes.slice(split + 19));
+								controller.close();
+							}
+						})
+					)
+			);
 			const log = await service.downloadWorkflowJobLog(ref, '20', cancellationToken());
-			assert.deepStrictEqual({
-				beyondOldLimit: prefix.length > 2 * 1024 * 1024,
-				text: log.text.slice(prefix.length), length: log.text.length,
-				truncated: log.truncated, bytesRead: log.bytesRead, maximumBytes: log.maximumBytes,
-			}, {
-				beyondOldLimit: true,
-				text: `***\n***\n${summary}::add-mask::***\n`, length: prefix.length + `***\n***\n${summary}::add-mask::***\n`.length,
-				truncated: false, bytesRead: bytes.length, maximumBytes: 16 * 1024 * 1024,
-			});
+			assert.deepStrictEqual(
+				{
+					beyondOldLimit: prefix.length > 2 * 1024 * 1024,
+					text: log.text.slice(prefix.length),
+					length: log.text.length,
+					truncated: log.truncated,
+					bytesRead: log.bytesRead,
+					maximumBytes: log.maximumBytes
+				},
+				{
+					beyondOldLimit: true,
+					text: `***\n***\n${summary}::add-mask::***\n`,
+					length: prefix.length + `***\n***\n${summary}::add-mask::***\n`.length,
+					truncated: false,
+					bytesRead: bytes.length,
+					maximumBytes: 16 * 1024 * 1024
+				}
+			);
 		});
 	});
 
@@ -832,17 +1028,30 @@ suite('PullRequestMutationService', () => {
 				start(controller) {
 					controller.enqueue(new TextEncoder().encode(raw));
 				},
-				cancel() { cancelled = true; },
+				cancel() {
+					cancelled = true;
+				}
 			});
 			const { ref, service } = setup(server, undefined, undefined, async () => new Response(stream));
 			const log = await service.downloadWorkflowJobLog(ref, '20', cancellationToken());
-			assert.deepStrictEqual({
-				textIsSafePrefix: log.text === prefix, truncated: log.truncated,
-				bytesRead: log.bytesRead, maximumBytes: log.maximumBytes, cancelled, locked: stream.locked,
-			}, {
-				textIsSafePrefix: true, truncated: true,
-				bytesRead: maximumBytes, maximumBytes, cancelled: true, locked: false,
-			});
+			assert.deepStrictEqual(
+				{
+					textIsSafePrefix: log.text === prefix,
+					truncated: log.truncated,
+					bytesRead: log.bytesRead,
+					maximumBytes: log.maximumBytes,
+					cancelled,
+					locked: stream.locked
+				},
+				{
+					textIsSafePrefix: true,
+					truncated: true,
+					bytesRead: maximumBytes,
+					maximumBytes,
+					cancelled: true,
+					locked: false
+				}
+			);
 		});
 	});
 
@@ -853,9 +1062,15 @@ suite('PullRequestMutationService', () => {
 			const raw = `${'x'.repeat(maximumBytes - summary.length)}${summary}`;
 			const { ref, service } = setup(server, undefined, undefined, async () => new Response(raw));
 			const log = await service.downloadWorkflowJobLog(ref, '20', cancellationToken());
-			assert.deepStrictEqual({
-				textMatches: log.text === raw, truncated: log.truncated, bytesRead: log.bytesRead, maximumBytes: log.maximumBytes,
-			}, { textMatches: true, truncated: false, bytesRead: maximumBytes, maximumBytes });
+			assert.deepStrictEqual(
+				{
+					textMatches: log.text === raw,
+					truncated: log.truncated,
+					bytesRead: log.bytesRead,
+					maximumBytes: log.maximumBytes
+				},
+				{ textMatches: true, truncated: false, bytesRead: maximumBytes, maximumBytes }
+			);
 		});
 	});
 
@@ -864,29 +1079,38 @@ suite('PullRequestMutationService', () => {
 			const raw = Array.from({ length: 129 }, (_, index) => `::add-mask::private-${index}\n`).join('');
 			const { ref, service } = setup(server, undefined, undefined, async () => new Response(raw));
 			await assert.rejects(() => service.downloadWorkflowJobLog(ref, '20', cancellationToken()), {
-				name: 'GitHubRequestError', kind: 'validation', message: 'GitHub workflow log exceeded redaction safety limits',
+				name: 'GitHubRequestError',
+				kind: 'validation',
+				message: 'GitHub workflow log exceeded redaction safety limits'
 			});
 		});
 	});
 
 	test('prepares and directly merges only with complete generation-anchored state', async () => {
 		await withServers(async server => {
-			server.enqueue(gitHubRestStep({
-				method: 'PUT',
-				path: '/repos/octo/repo/pulls/7/merge',
-				assert: request => assert.deepStrictEqual(request.bodyJson, {
-					sha: 'head-1',
-					merge_method: 'squash',
-				}),
-				response: gitHubJsonResponse({ merged: true, sha: 'merge-sha', message: 'merged' }),
-			}));
+			server.enqueue(
+				gitHubRestStep({
+					method: 'PUT',
+					path: '/repos/octo/repo/pulls/7/merge',
+					assert: request =>
+						assert.deepStrictEqual(request.bodyJson, {
+							sha: 'head-1',
+							merge_method: 'squash'
+						}),
+					response: gitHubJsonResponse({ merged: true, sha: 'merge-sha', message: 'merged' })
+				})
+			);
 			const { ref, service } = setup(server);
 			const preparation = await service.prepareMerge(ref, 'head-1', cancellationToken());
 
-			const result = await service.merge(preparation, {
-				method: 'SQUASH',
-				authorization: { confirmed: true, authorizationId: 'approval-1' },
-			}, cancellationToken());
+			const result = await service.merge(
+				preparation,
+				{
+					method: 'SQUASH',
+					authorization: { confirmed: true, authorizationId: 'approval-1' }
+				},
+				cancellationToken()
+			);
 
 			assert.deepStrictEqual(result, { outcome: 'succeeded', sha: 'merge-sha', message: 'merged' });
 			server.assertSatisfied();
@@ -900,11 +1124,16 @@ suite('PullRequestMutationService', () => {
 			resources.setSnapshot({ ...resources.snapshot.get(), headGeneration: preparation.headGeneration + 1 });
 
 			await assert.rejects(
-				() => service.merge(preparation, {
-					method: 'SQUASH',
-					authorization: { confirmed: true, authorizationId: 'approval-1' },
-				}, cancellationToken()),
-				/invalidated/,
+				() =>
+					service.merge(
+						preparation,
+						{
+							method: 'SQUASH',
+							authorization: { confirmed: true, authorizationId: 'approval-1' }
+						},
+						cancellationToken()
+					),
+				/invalidated/
 			);
 			assert.strictEqual(server.requests.length, 0);
 		});
@@ -918,11 +1147,16 @@ suite('PullRequestMutationService', () => {
 			scheduler.advanceBy(5 * 60_000);
 
 			await assert.rejects(
-				() => service.merge(preparation, {
-					method: 'SQUASH',
-					authorization: { confirmed: true, authorizationId: 'approval-1' },
-				}, cancellationToken()),
-				/invalid or has already been consumed/,
+				() =>
+					service.merge(
+						preparation,
+						{
+							method: 'SQUASH',
+							authorization: { confirmed: true, authorizationId: 'approval-1' }
+						},
+						cancellationToken()
+					),
+				/invalid or has already been consumed/
 			);
 			assert.strictEqual(server.requests.length, 0);
 		});
@@ -950,11 +1184,13 @@ suite('PullRequestMutationService', () => {
 
 	test('reconciles an ambiguous merge after core proves the pull request merged', async () => {
 		await withServers(async server => {
-			server.enqueue(gitHubRestStep({
-				method: 'PUT',
-				path: '/repos/octo/repo/pulls/7/merge',
-				response: gitHubDisconnectResponse(),
-			}));
+			server.enqueue(
+				gitHubRestStep({
+					method: 'PUT',
+					path: '/repos/octo/repo/pulls/7/merge',
+					response: gitHubDisconnectResponse()
+				})
+			);
 			const { ref, resources, service } = setup(server);
 			const preparation = await service.prepareMerge(ref, 'head-1', cancellationToken());
 			resources.refreshHandler = fragment => {
@@ -962,15 +1198,19 @@ suite('PullRequestMutationService', () => {
 					const snapshot = resources.snapshot.get();
 					resources.setSnapshot({
 						...snapshot,
-						core: { ...snapshot.core, value: { ...snapshot.core.value!, state: 'merged' } },
+						core: { ...snapshot.core, value: { ...snapshot.core.value!, state: 'merged' } }
 					});
 				}
 			};
 
-			const result = await service.merge(preparation, {
-				method: 'SQUASH',
-				authorization: { confirmed: true, authorizationId: 'approval-1' },
-			}, cancellationToken());
+			const result = await service.merge(
+				preparation,
+				{
+					method: 'SQUASH',
+					authorization: { confirmed: true, authorizationId: 'approval-1' }
+				},
+				cancellationToken()
+			);
 
 			assert.deepStrictEqual(result, { outcome: 'reconciled', message: 'Pull request was merged' });
 			server.assertSatisfied();
@@ -980,9 +1220,11 @@ suite('PullRequestMutationService', () => {
 	for (const operation of ['merge', 'enqueue'] as const) {
 		test(`keeps an ambiguous ${operation} uncertain when its reconciliation read is refused`, async () => {
 			await withServers(async server => {
-				server.enqueue(operation === 'merge'
-					? gitHubRestStep({ method: 'PUT', path: '/repos/octo/repo/pulls/7/merge', response: gitHubDisconnectResponse() })
-					: gitHubGraphQLStep({ queryIncludes: 'AgentHostEnqueuePullRequest', response: gitHubDisconnectResponse() }));
+				server.enqueue(
+					operation === 'merge'
+						? gitHubRestStep({ method: 'PUT', path: '/repos/octo/repo/pulls/7/merge', response: gitHubDisconnectResponse() })
+						: gitHubGraphQLStep({ queryIncludes: 'AgentHostEnqueuePullRequest', response: gitHubDisconnectResponse() })
+				);
 				const { ref, resources, service } = setup(server, completeSnapshot(server, operation === 'enqueue'));
 				const preparation = await service.prepareMerge(ref, 'head-1', cancellationToken());
 				const refreshes: (PullRequestFragment | undefined)[] = [];
@@ -991,9 +1233,10 @@ suite('PullRequestMutationService', () => {
 					throw new GitHubRequestError('Rate limit exceeded', 'rateLimit', 429);
 				};
 				const authorization = { confirmed: true as const, authorizationId: 'approval-1' };
-				const mutation = operation === 'merge'
-					? service.merge(preparation, { method: 'SQUASH', authorization }, cancellationToken())
-					: service.enqueue(preparation, authorization, cancellationToken());
+				const mutation =
+					operation === 'merge'
+						? service.merge(preparation, { method: 'SQUASH', authorization }, cancellationToken())
+						: service.enqueue(preparation, authorization, cancellationToken());
 
 				await assert.rejects(mutation, { kind: 'network', statusCode: undefined });
 				assert.deepStrictEqual(refreshes, [operation === 'merge' ? 'core' : 'mergeability']);
@@ -1008,11 +1251,7 @@ suite('PullRequestMutationService', () => {
 			const { ref, service } = setup(server, snapshot);
 			const preparation = await service.prepareMerge(ref, 'head-1', cancellationToken());
 
-			const result = await service.enqueue(
-				preparation,
-				{ confirmed: true, authorizationId: 'approval-1' },
-				cancellationToken(),
-			);
+			const result = await service.enqueue(preparation, { confirmed: true, authorizationId: 'approval-1' }, cancellationToken());
 
 			assert.deepStrictEqual(result, { outcome: 'alreadyQueued', mergeQueueEntryId: 'MQE1' });
 			assert.strictEqual(server.requests.length, 0);
@@ -1021,24 +1260,23 @@ suite('PullRequestMutationService', () => {
 
 	test('enqueues with the pull request node ID and expected head OID', async () => {
 		await withServers(async server => {
-			server.enqueue(gitHubGraphQLStep({
-				queryIncludes: 'AgentHostEnqueuePullRequest',
-				assert: request => assert.deepStrictEqual(request.graphQl?.variables, {
-					pullRequestId: 'PR7',
-					expectedHeadOid: 'head-1',
-				}),
-				response: gitHubGraphQLResponse({
-					enqueuePullRequest: { mergeQueueEntry: { id: 'MQE2' } },
-				}),
-			}));
+			server.enqueue(
+				gitHubGraphQLStep({
+					queryIncludes: 'AgentHostEnqueuePullRequest',
+					assert: request =>
+						assert.deepStrictEqual(request.graphQl?.variables, {
+							pullRequestId: 'PR7',
+							expectedHeadOid: 'head-1'
+						}),
+					response: gitHubGraphQLResponse({
+						enqueuePullRequest: { mergeQueueEntry: { id: 'MQE2' } }
+					})
+				})
+			);
 			const { ref, service } = setup(server, completeSnapshot(server, true));
 			const preparation = await service.prepareMerge(ref, 'head-1', cancellationToken());
 
-			const result = await service.enqueue(
-				preparation,
-				{ confirmed: true, authorizationId: 'approval-1' },
-				cancellationToken(),
-			);
+			const result = await service.enqueue(preparation, { confirmed: true, authorizationId: 'approval-1' }, cancellationToken());
 
 			assert.deepStrictEqual(result, { outcome: 'succeeded', mergeQueueEntryId: 'MQE2' });
 			server.assertSatisfied();
@@ -1071,8 +1309,8 @@ function completeSnapshot(server: ProgrammableGitHubServer, mergeQueueRequired =
 				headSha: 'head-1',
 				headRef: 'feature',
 				baseSha: 'base-1',
-				baseRef: 'main',
-			},
+				baseRef: 'main'
+			}
 		},
 		topLevelComments: { status: 'missing', complete: false },
 		submittedReviews: { status: 'ready', complete: true, value: [] },
@@ -1086,8 +1324,8 @@ function completeSnapshot(server: ProgrammableGitHubServer, mergeQueueRequired =
 				checks: [],
 				requirednessComplete: true,
 				expectedSuites: [],
-				expectedSuitesComplete: true,
-			},
+				expectedSuitesComplete: true
+			}
 		},
 		mergeability: {
 			status: 'ready',
@@ -1104,9 +1342,9 @@ function completeSnapshot(server: ProgrammableGitHubServer, mergeQueueRequired =
 				autoMergeEnabled: false,
 				mergeQueueRequired,
 				queueRequirementKnown: true,
-				mergeQueueEntryId,
-			},
-		},
+				mergeQueueEntryId
+			}
+		}
 	};
 }
 
@@ -1117,7 +1355,7 @@ function workflowRun(id: number, attempt: number, status: string): object {
 		status,
 		conclusion: status === 'completed' ? 'failure' : null,
 		head_sha: 'head-1',
-		run_attempt: attempt,
+		run_attempt: attempt
 	};
 }
 
@@ -1133,6 +1371,6 @@ function workflowRunNormalized(id: string, attempt: number, status: string): obj
 		runAttemptKnown: true,
 		url: undefined,
 		createdAt: undefined,
-		updatedAt: undefined,
+		updatedAt: undefined
 	};
 }

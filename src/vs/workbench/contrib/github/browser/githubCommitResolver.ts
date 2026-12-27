@@ -11,7 +11,6 @@ import { IGitHubCommitTarget } from '../../../../platform/github/common/githubUr
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IWorkbenchGitHubService } from '../../../services/github/common/githubService.js';
 
-
 interface IGitHubCommitEntry {
 	readonly target: IGitHubCommitTarget;
 	readonly value: ReturnType<typeof observableValue<GitHubCommit | undefined>>;
@@ -20,19 +19,20 @@ interface IGitHubCommitEntry {
 }
 
 export class GitHubCommitResolver extends Disposable {
-
 	private readonly _entries = new Map<string, IGitHubCommitEntry>();
 
 	constructor(
 		@IWorkbenchGitHubService private readonly _gitHubService: IWorkbenchGitHubService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
-		this._register(this._gitHubService.onDidChangeDefaultClient(() => {
-			for (const entry of this._entries.values()) {
-				this._initialize(entry);
-			}
-		}));
+		this._register(
+			this._gitHubService.onDidChangeDefaultClient(() => {
+				for (const entry of this._entries.values()) {
+					this._initialize(entry);
+				}
+			})
+		);
 	}
 
 	get(target: IGitHubCommitTarget): IObservable<GitHubCommit | undefined> {
@@ -43,7 +43,7 @@ export class GitHubCommitResolver extends Disposable {
 				target,
 				value: observableValue<GitHubCommit | undefined>(this, undefined),
 				subscription: this._register(new MutableDisposable<DisposableStore>()),
-				generation: 0,
+				generation: 0
 			};
 			this._entries.set(key, entry);
 		}
@@ -70,30 +70,38 @@ export class GitHubCommitResolver extends Disposable {
 		entry.value.set(undefined, undefined);
 		const controller = new CancellationTokenSource();
 		store.add(toDisposable(() => controller.dispose(true)));
-		void this._gitHubService.acquireDefaultAccountClient(controller.token).then(async reference => {
-			if (store.isDisposed) {
-				reference.dispose();
-				return;
-			}
-			const client = store.add(reference).object;
-			const credential = await client.credentials.getCredential(controller.token);
-			if (controller.token.isCancellationRequested || generation !== entry.generation) {
-				return;
-			}
-			const subscription = store.add(client.query.subscribeCommit({
-				...credential.account,
-				owner: entry.target.owner,
-				repo: entry.target.repo,
-				sha: entry.target.sha,
-			}, { priority: 'visible' }));
-			store.add(autorun(reader => entry.value.set(subscription.resource.state.read(reader).value, undefined)));
-			void subscription.refresh().catch(error => this._logService.warn('[GitHubCommitResolver] Failed to refresh GitHub commit', error));
-		}).catch(error => {
-			if (!controller.token.isCancellationRequested && generation === entry.generation) {
-				this._logService.warn('[GitHubCommitResolver] Failed to resolve GitHub credentials', error);
-				entry.subscription.clear();
-			}
-		});
+		void this._gitHubService
+			.acquireDefaultAccountClient(controller.token)
+			.then(async reference => {
+				if (store.isDisposed) {
+					reference.dispose();
+					return;
+				}
+				const client = store.add(reference).object;
+				const credential = await client.credentials.getCredential(controller.token);
+				if (controller.token.isCancellationRequested || generation !== entry.generation) {
+					return;
+				}
+				const subscription = store.add(
+					client.query.subscribeCommit(
+						{
+							...credential.account,
+							owner: entry.target.owner,
+							repo: entry.target.repo,
+							sha: entry.target.sha
+						},
+						{ priority: 'visible' }
+					)
+				);
+				store.add(autorun(reader => entry.value.set(subscription.resource.state.read(reader).value, undefined)));
+				void subscription.refresh().catch(error => this._logService.warn('[GitHubCommitResolver] Failed to refresh GitHub commit', error));
+			})
+			.catch(error => {
+				if (!controller.token.isCancellationRequested && generation === entry.generation) {
+					this._logService.warn('[GitHubCommitResolver] Failed to resolve GitHub credentials', error);
+					entry.subscription.clear();
+				}
+			});
 	}
 }
 

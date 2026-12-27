@@ -27,7 +27,7 @@ export const NAVIGATE_VIEW_COMMANDS = {
 	left: 'workbench.action.navigateLeft',
 	right: 'workbench.action.navigateRight',
 	up: 'workbench.action.navigateUp',
-	down: 'workbench.action.navigateDown',
+	down: 'workbench.action.navigateDown'
 } as const;
 
 interface IViewNavigationCommand {
@@ -50,7 +50,6 @@ export function registerViewNavigationCommand(direction: Direction, commandId: s
 }
 
 abstract class BaseNavigationAction extends Action2 {
-
 	constructor(
 		options: IAction2Options,
 		protected direction: Direction
@@ -60,8 +59,9 @@ abstract class BaseNavigationAction extends Action2 {
 
 	run(accessor: ServicesAccessor): void | Promise<unknown> {
 		const contextKeyService = accessor.get(IContextKeyService);
-		const viewNavigationCommand = viewNavigationCommands.find(command =>
-			command.direction === this.direction && contextKeyService.contextMatchesRules(command.when));
+		const viewNavigationCommand = viewNavigationCommands.find(
+			command => command.direction === this.direction && contextKeyService.contextMatchesRules(command.when)
+		);
 		if (viewNavigationCommand) {
 			return accessor.get(ICommandService).executeCommand(viewNavigationCommand.commandId);
 		}
@@ -141,7 +141,10 @@ abstract class BaseNavigationAction extends Action2 {
 		return res;
 	}
 
-	private async navigateToSidebar(layoutService: IWorkbenchLayoutService, paneCompositeService: IPaneCompositePartService): Promise<IPaneComposite | boolean> {
+	private async navigateToSidebar(
+		layoutService: IWorkbenchLayoutService,
+		paneCompositeService: IPaneCompositePartService
+	): Promise<IPaneComposite | boolean> {
 		if (!layoutService.isVisible(Parts.SIDEBAR_PART)) {
 			return false;
 		}
@@ -156,7 +159,10 @@ abstract class BaseNavigationAction extends Action2 {
 		return !!viewlet;
 	}
 
-	private async navigateToAuxiliaryBar(layoutService: IWorkbenchLayoutService, paneCompositeService: IPaneCompositePartService): Promise<IComposite | boolean> {
+	private async navigateToAuxiliaryBar(
+		layoutService: IWorkbenchLayoutService,
+		paneCompositeService: IPaneCompositePartService
+	): Promise<IComposite | boolean> {
 		if (!layoutService.isVisible(Parts.AUXILIARYBAR_PART)) {
 			return false;
 		}
@@ -196,7 +202,6 @@ abstract class BaseNavigationAction extends Action2 {
 
 		const groupInBetween = editorGroupService.findGroup({ direction: oppositeDirection }, editorGroupService.activeGroup);
 		if (!groupInBetween) {
-
 			// No group in between means we can return
 			// focus to the last active editor group
 
@@ -209,19 +214,27 @@ abstract class BaseNavigationAction extends Action2 {
 
 	private toGroupDirection(direction: Direction): GroupDirection {
 		switch (direction) {
-			case Direction.Down: return GroupDirection.DOWN;
-			case Direction.Left: return GroupDirection.LEFT;
-			case Direction.Right: return GroupDirection.RIGHT;
-			case Direction.Up: return GroupDirection.UP;
+			case Direction.Down:
+				return GroupDirection.DOWN;
+			case Direction.Left:
+				return GroupDirection.LEFT;
+			case Direction.Right:
+				return GroupDirection.RIGHT;
+			case Direction.Up:
+				return GroupDirection.UP;
 		}
 	}
 
 	private toOppositeDirection(direction: GroupDirection): GroupDirection {
 		switch (direction) {
-			case GroupDirection.UP: return GroupDirection.DOWN;
-			case GroupDirection.RIGHT: return GroupDirection.LEFT;
-			case GroupDirection.LEFT: return GroupDirection.RIGHT;
-			case GroupDirection.DOWN: return GroupDirection.UP;
+			case GroupDirection.UP:
+				return GroupDirection.DOWN;
+			case GroupDirection.RIGHT:
+				return GroupDirection.LEFT;
+			case GroupDirection.LEFT:
+				return GroupDirection.RIGHT;
+			case GroupDirection.DOWN:
+				return GroupDirection.UP;
 		}
 	}
 
@@ -237,56 +250,71 @@ abstract class BaseNavigationAction extends Action2 {
 	}
 }
 
-registerAction2(class extends BaseNavigationAction {
-
-	constructor() {
-		super({
-			id: NAVIGATE_VIEW_COMMANDS.left,
-			title: localize2('navigateLeft', 'Navigate to the View on the Left'),
-			category: Categories.View,
-			f1: true
-		}, Direction.Left);
+registerAction2(
+	class extends BaseNavigationAction {
+		constructor() {
+			super(
+				{
+					id: NAVIGATE_VIEW_COMMANDS.left,
+					title: localize2('navigateLeft', 'Navigate to the View on the Left'),
+					category: Categories.View,
+					f1: true
+				},
+				Direction.Left
+			);
+		}
 	}
-});
+);
 
-registerAction2(class extends BaseNavigationAction {
-
-	constructor() {
-		super({
-			id: NAVIGATE_VIEW_COMMANDS.right,
-			title: localize2('navigateRight', 'Navigate to the View on the Right'),
-			category: Categories.View,
-			f1: true
-		}, Direction.Right);
+registerAction2(
+	class extends BaseNavigationAction {
+		constructor() {
+			super(
+				{
+					id: NAVIGATE_VIEW_COMMANDS.right,
+					title: localize2('navigateRight', 'Navigate to the View on the Right'),
+					category: Categories.View,
+					f1: true
+				},
+				Direction.Right
+			);
+		}
 	}
-});
+);
 
-registerAction2(class extends BaseNavigationAction {
-
-	constructor() {
-		super({
-			id: NAVIGATE_VIEW_COMMANDS.up,
-			title: localize2('navigateUp', 'Navigate to the View Above'),
-			category: Categories.View,
-			f1: true
-		}, Direction.Up);
+registerAction2(
+	class extends BaseNavigationAction {
+		constructor() {
+			super(
+				{
+					id: NAVIGATE_VIEW_COMMANDS.up,
+					title: localize2('navigateUp', 'Navigate to the View Above'),
+					category: Categories.View,
+					f1: true
+				},
+				Direction.Up
+			);
+		}
 	}
-});
+);
 
-registerAction2(class extends BaseNavigationAction {
-
-	constructor() {
-		super({
-			id: NAVIGATE_VIEW_COMMANDS.down,
-			title: localize2('navigateDown', 'Navigate to the View Below'),
-			category: Categories.View,
-			f1: true
-		}, Direction.Down);
+registerAction2(
+	class extends BaseNavigationAction {
+		constructor() {
+			super(
+				{
+					id: NAVIGATE_VIEW_COMMANDS.down,
+					title: localize2('navigateDown', 'Navigate to the View Below'),
+					category: Categories.View,
+					f1: true
+				},
+				Direction.Down
+			);
+		}
 	}
-});
+);
 
 abstract class BaseFocusAction extends Action2 {
-
 	constructor(
 		options: IAction2Options,
 		private readonly focusNext: boolean
@@ -368,38 +396,49 @@ abstract class BaseFocusAction extends Action2 {
 			currentlyFocusedPart = Parts.PANEL_PART;
 		}
 
-		layoutService.focusPart(currentlyFocusedPart ? this.findVisibleNeighbour(layoutService, currentlyFocusedPart, next) : Parts.EDITOR_PART, getActiveWindow());
+		layoutService.focusPart(
+			currentlyFocusedPart ? this.findVisibleNeighbour(layoutService, currentlyFocusedPart, next) : Parts.EDITOR_PART,
+			getActiveWindow()
+		);
 	}
 }
 
-registerAction2(class extends BaseFocusAction {
-
-	constructor() {
-		super({
-			id: 'workbench.action.focusNextPart',
-			title: localize2('focusNextPart', 'Focus Next Part'),
-			category: Categories.View,
-			f1: true,
-			keybinding: {
-				primary: KeyCode.F6,
-				weight: KeybindingWeight.WorkbenchContrib
-			}
-		}, true);
+registerAction2(
+	class extends BaseFocusAction {
+		constructor() {
+			super(
+				{
+					id: 'workbench.action.focusNextPart',
+					title: localize2('focusNextPart', 'Focus Next Part'),
+					category: Categories.View,
+					f1: true,
+					keybinding: {
+						primary: KeyCode.F6,
+						weight: KeybindingWeight.WorkbenchContrib
+					}
+				},
+				true
+			);
+		}
 	}
-});
+);
 
-registerAction2(class extends BaseFocusAction {
-
-	constructor() {
-		super({
-			id: 'workbench.action.focusPreviousPart',
-			title: localize2('focusPreviousPart', 'Focus Previous Part'),
-			category: Categories.View,
-			f1: true,
-			keybinding: {
-				primary: KeyMod.Shift | KeyCode.F6,
-				weight: KeybindingWeight.WorkbenchContrib
-			}
-		}, false);
+registerAction2(
+	class extends BaseFocusAction {
+		constructor() {
+			super(
+				{
+					id: 'workbench.action.focusPreviousPart',
+					title: localize2('focusPreviousPart', 'Focus Previous Part'),
+					category: Categories.View,
+					f1: true,
+					keybinding: {
+						primary: KeyMod.Shift | KeyCode.F6,
+						weight: KeybindingWeight.WorkbenchContrib
+					}
+				},
+				false
+			);
+		}
 	}
-});
+);

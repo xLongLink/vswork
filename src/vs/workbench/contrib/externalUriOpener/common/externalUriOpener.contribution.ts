@@ -11,5 +11,4 @@ import { ExternalUriOpenerService, IExternalUriOpenerService } from './externalU
 
 registerSingleton(IExternalUriOpenerService, ExternalUriOpenerService, InstantiationType.Delayed);
 
-Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration)
-	.registerConfiguration(externalUriOpenersConfigurationNode);
+Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration(externalUriOpenersConfigurationNode);

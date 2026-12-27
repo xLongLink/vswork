@@ -24,7 +24,7 @@ export class MarkdownEditorNavigation implements vscode.CustomTextEditorNavigati
 		document: vscode.TextDocument,
 		text: MarkdownEditorText,
 		renderer: () => Pick<MarkdownEditorRenderer, 'captureNavigationState' | 'revealRange' | 'restoreNavigationState'>,
-		waitUntilReady: (token: vscode.CancellationToken) => Promise<void>,
+		waitUntilReady: (token: vscode.CancellationToken) => Promise<void>
 	) {
 		this.#document = document;
 		this.#text = text;
@@ -32,7 +32,9 @@ export class MarkdownEditorNavigation implements vscode.CustomTextEditorNavigati
 		this.#waitUntilReady = waitUntilReady;
 	}
 
-	get selection(): vscode.Selection | undefined { return this.#selection; }
+	get selection(): vscode.Selection | undefined {
+		return this.#selection;
+	}
 
 	async acceptSelection(message: Parameters<MarkdownEditorHost['selectionChanged']>[0]): Promise<void> {
 		const request = ++this.#selectionRequest;
@@ -48,9 +50,8 @@ export class MarkdownEditorNavigation implements vscode.CustomTextEditorNavigati
 			if (this.#disposed || request !== this.#selectionRequest) {
 				return;
 			}
-			this.#selection = anchor && active ? new vscode.Selection(
-				this.#document.positionAt(anchor.offset), this.#document.positionAt(active.offset),
-			) : undefined;
+			this.#selection =
+				anchor && active ? new vscode.Selection(this.#document.positionAt(anchor.offset), this.#document.positionAt(active.offset)) : undefined;
 			this.#onDidChangeSelection.fire(this.#selection);
 		} finally {
 			anchor?.dispose();
@@ -71,8 +72,10 @@ export class MarkdownEditorNavigation implements vscode.CustomTextEditorNavigati
 		if (version !== this.#document.version || generation !== this.#generation || !sameVersion(state.version, this.#text.version)) {
 			throw new vscode.CancellationError();
 		}
-		if (!this.#document.validateRange(range).isEqual(range)
-			|| options.selection && !this.#document.validateRange(options.selection).isEqual(options.selection)) {
+		if (
+			!this.#document.validateRange(range).isEqual(range) ||
+			(options.selection && !this.#document.validateRange(options.selection).isEqual(options.selection))
+		) {
 			throw new Error('Invalid Markdown editor navigation range');
 		}
 		await renderer.revealRange({
@@ -80,11 +83,13 @@ export class MarkdownEditorNavigation implements vscode.CustomTextEditorNavigati
 			endExclusive: this.#document.offsetAt(range.end),
 			version: state.version,
 			revision: state.revision,
-			selection: options.selection ? {
-				anchor: this.#document.offsetAt(options.selection.anchor),
-				active: this.#document.offsetAt(options.selection.active),
-			} : undefined,
-			preserveFocus: options.preserveFocus ?? false,
+			selection: options.selection
+				? {
+						anchor: this.#document.offsetAt(options.selection.anchor),
+						active: this.#document.offsetAt(options.selection.active)
+					}
+				: undefined,
+			preserveFocus: options.preserveFocus ?? false
 		});
 	}
 
@@ -116,14 +121,15 @@ export class MarkdownEditorNavigation implements vscode.CustomTextEditorNavigati
 	}
 
 	dispose(): void {
-		if (this.#disposed) { return; }
+		if (this.#disposed) {
+			return;
+		}
 		this.#disposed = true;
 		this.#lifetime.cancel();
 		this.#lifetime.dispose();
 		this.reset();
 		this.#onDidChangeSelection.dispose();
 	}
-
 
 	#checkCurrent(token: vscode.CancellationToken): void {
 		if (this.#disposed || token.isCancellationRequested || this.#document.isClosed) {
@@ -136,8 +142,8 @@ class MarkdownEditorViewState {
 	constructor(
 		readonly generation: number,
 		readonly version: number,
-		readonly state: MarkdownNavigationState,
-	) { }
+		readonly state: MarkdownNavigationState
+	) {}
 }
 
 function sameVersion(a: MarkdownEditorVersion, b: MarkdownEditorVersion | undefined): boolean {

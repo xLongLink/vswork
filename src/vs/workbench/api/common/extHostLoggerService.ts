@@ -11,15 +11,15 @@ import { URI, UriComponents } from '../../../base/common/uri.js';
 import { revive } from '../../../base/common/marshalling.js';
 
 export class ExtHostLoggerService extends AbstractLoggerService implements ExtHostLogLevelServiceShape {
-
 	declare readonly _serviceBrand: undefined;
 	protected readonly _proxy: MainThreadLoggerShape;
 
-	constructor(
-		@IExtHostRpcService rpc: IExtHostRpcService,
-		@IExtHostInitDataService initData: IExtHostInitDataService,
-	) {
-		super(initData.logLevel, initData.logsLocation, initData.loggers.map(logger => revive(logger)));
+	constructor(@IExtHostRpcService rpc: IExtHostRpcService, @IExtHostInitDataService initData: IExtHostInitDataService) {
+		super(
+			initData.logLevel,
+			initData.logsLocation,
+			initData.loggers.map(logger => revive(logger))
+		);
 		this._proxy = rpc.getProxy(MainContext.MainThreadLogger);
 	}
 
@@ -42,7 +42,6 @@ export class ExtHostLoggerService extends AbstractLoggerService implements ExtHo
 }
 
 class Logger extends AbstractMessageLogger {
-
 	private isLoggerCreated: boolean = false;
 	private buffer: [LogLevel, string][] = [];
 
@@ -50,15 +49,14 @@ class Logger extends AbstractMessageLogger {
 		private readonly proxy: MainThreadLoggerShape,
 		private readonly file: URI,
 		logLevel: LogLevel,
-		loggerOptions?: ILoggerOptions,
+		loggerOptions?: ILoggerOptions
 	) {
 		super(loggerOptions?.logLevel === 'always');
 		this.setLevel(logLevel);
-		this.proxy.$createLogger(file, loggerOptions)
-			.then(() => {
-				this.doLog(this.buffer);
-				this.isLoggerCreated = true;
-			});
+		this.proxy.$createLogger(file, loggerOptions).then(() => {
+			this.doLog(this.buffer);
+			this.isLoggerCreated = true;
+		});
 	}
 
 	protected log(level: LogLevel, message: string) {

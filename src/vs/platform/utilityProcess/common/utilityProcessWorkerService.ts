@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 export interface IUtilityProcessWorkerProcess {
-
 	/**
 	 * The module to load as child process into the worker.
 	 */
@@ -32,7 +31,6 @@ export interface IUtilityProcessWorkerProcess {
 }
 
 export interface IOnDidTerminateUtilityrocessWorkerProcess {
-
 	/**
 	 * More information around how the utility process worker
 	 * process terminated. Will be `undefined` in case the
@@ -45,7 +43,6 @@ export interface IOnDidTerminateUtilityrocessWorkerProcess {
 }
 
 export interface IUtilityProcessWorkerProcessExit {
-
 	/**
 	 * The utility process worker process exit code if known.
 	 */
@@ -58,7 +55,6 @@ export interface IUtilityProcessWorkerProcessExit {
 }
 
 export interface IUtilityProcessWorkerConfiguration {
-
 	/**
 	 * Configuration specific to the process to fork.
 	 */
@@ -86,7 +82,6 @@ export interface IUtilityProcessWorkerCreateConfiguration extends IUtilityProces
 export const ipcUtilityProcessWorkerChannelName = 'utilityProcessWorker';
 
 export interface IUtilityProcessWorkerService {
-
 	readonly _serviceBrand: undefined;
 
 	/**

@@ -54,7 +54,7 @@ export function asWebviewUri(resource: URI, remoteInfo?: WebviewRemoteInfo): URI
 		resource = URI.from({
 			scheme: Schemas.vscodeRemote,
 			authority: remoteInfo.authority,
-			path: resource.path,
+			path: resource.path
 		});
 	}
 
@@ -63,18 +63,14 @@ export function asWebviewUri(resource: URI, remoteInfo?: WebviewRemoteInfo): URI
 		authority: `${resource.scheme}+${encodeAuthority(resource.authority)}.${webviewRootResourceAuthority}`,
 		path: resource.path,
 		fragment: resource.fragment,
-		query: resource.query,
+		query: resource.query
 	});
 }
 
 function encodeAuthority(authority: string): string {
 	return authority.replace(/./g, char => {
 		const code = char.charCodeAt(0);
-		if (
-			(code >= CharCode.a && code <= CharCode.z)
-			|| (code >= CharCode.A && code <= CharCode.Z)
-			|| (code >= CharCode.Digit0 && code <= CharCode.Digit9)
-		) {
+		if ((code >= CharCode.a && code <= CharCode.z) || (code >= CharCode.A && code <= CharCode.Z) || (code >= CharCode.Digit0 && code <= CharCode.Digit9)) {
 			return char;
 		}
 		return '-' + code.toString(16).padStart(4, '0');

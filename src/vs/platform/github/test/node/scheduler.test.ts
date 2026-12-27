@@ -13,7 +13,6 @@ import { GitHubRateLimitCoordinator } from '../../common/githubRateLimitCoordina
 import { GitHubTransport } from '../../common/githubTransport.js';
 import { schedulerDelay, systemRequestScheduler } from '../../common/scheduler.js';
 
-
 suite('GitHub system scheduler', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const account = { host: 'api.example.test', accountId: '1' };
@@ -25,7 +24,7 @@ suite('GitHub system scheduler', () => {
 
 	test('splits server delays above the native timer maximum into bounded chunks', async () => {
 		let times: readonly number[] = [];
-		await runWithFakedTimers({ onHistory: history => times = history.map(event => event.time) }, async () => {
+		await runWithFakedTimers({ onHistory: history => (times = history.map(event => event.time)) }, async () => {
 			await schedulerDelay(systemRequestScheduler, MAX_TIMEOUT_DELAY + 1_000, CancellationToken.None);
 		});
 		assert.deepStrictEqual(times, [MAX_TIMEOUT_DELAY, MAX_TIMEOUT_DELAY + 1_000]);
@@ -33,7 +32,7 @@ suite('GitHub system scheduler', () => {
 
 	test('identity backoff serves the full server delay across multiple native timer chunks', async () => {
 		let times: readonly number[] = [];
-		await runWithFakedTimers({ onHistory: history => times = history.map(event => event.time) }, async () => {
+		await runWithFakedTimers({ onHistory: history => (times = history.map(event => event.time)) }, async () => {
 			const gate = disposables.add(new BackoffGate('identity', { immediateRetries: 1, base: 1, maximum: 10, jitter: 0 }, systemRequestScheduler));
 			gate.fail('credential', MAX_TIMEOUT_DELAY * 2 + 1_000);
 			await gate.wait('credential', CancellationToken.None);
@@ -44,27 +43,39 @@ suite('GitHub system scheduler', () => {
 	test('queue cooldown wakes are chunked without dispatching before the server deadline', async () => {
 		let firstWake: number | undefined;
 		const dispatchTimes: number[] = [];
-		await runWithFakedTimers({ onHistory: history => firstWake = history[0]?.time }, async () => {
-			const transport = disposables.add(new GitHubTransport(async () => {
-				dispatchTimes.push(systemRequestScheduler.now());
-				return new Response('{}');
-			}, systemRequestScheduler, false, undefined, { requestTimeout: serverDelay + 1_000 }));
+		await runWithFakedTimers({ onHistory: history => (firstWake = history[0]?.time) }, async () => {
+			const transport = disposables.add(
+				new GitHubTransport(
+					async () => {
+						dispatchTimes.push(systemRequestScheduler.now());
+						return new Response('{}');
+					},
+					systemRequestScheduler,
+					false,
+					undefined,
+					{ requestTimeout: serverDelay + 1_000 }
+				)
+			);
 			transport.rateLimits.updateFromResponse(account, limitedResponse());
 			await transport.rest(account, 'token', { method: 'GET', url: 'https://api.example.test/resource' }, CancellationToken.None);
 		});
 		assert.deepStrictEqual({ firstWake, dispatchTimes }, { firstWake: MAX_TIMEOUT_DELAY, dispatchTimes: [serverDelay] });
 	});
 
-	test('inactive-account cleanup retains the full cooldown beyond the native timer maximum', () => runWithFakedTimers({}, async () => {
-		const observations: { delay: number; retained: boolean }[] = [];
-		const coordinator = disposables.add(new GitHubRateLimitCoordinator(systemRequestScheduler));
-		coordinator.updateFromResponse(account, limitedResponse());
-		coordinator.releaseAccount(account);
-		const cancellationToken = CancellationToken.None;
-		await schedulerDelay(systemRequestScheduler, MAX_TIMEOUT_DELAY, cancellationToken);
-		observations.push({ delay: coordinator.getDelay(account, 'core'), retained: coordinator.getState(account, 'core') !== undefined });
-		await schedulerDelay(systemRequestScheduler, serverDelay - MAX_TIMEOUT_DELAY, cancellationToken);
-		observations.push({ delay: coordinator.getDelay(account, 'core'), retained: coordinator.getState(account, 'core') !== undefined });
-		assert.deepStrictEqual(observations, [{ delay: serverDelay - MAX_TIMEOUT_DELAY, retained: true }, { delay: 0, retained: false }]);
-	}));
+	test('inactive-account cleanup retains the full cooldown beyond the native timer maximum', () =>
+		runWithFakedTimers({}, async () => {
+			const observations: { delay: number; retained: boolean }[] = [];
+			const coordinator = disposables.add(new GitHubRateLimitCoordinator(systemRequestScheduler));
+			coordinator.updateFromResponse(account, limitedResponse());
+			coordinator.releaseAccount(account);
+			const cancellationToken = CancellationToken.None;
+			await schedulerDelay(systemRequestScheduler, MAX_TIMEOUT_DELAY, cancellationToken);
+			observations.push({ delay: coordinator.getDelay(account, 'core'), retained: coordinator.getState(account, 'core') !== undefined });
+			await schedulerDelay(systemRequestScheduler, serverDelay - MAX_TIMEOUT_DELAY, cancellationToken);
+			observations.push({ delay: coordinator.getDelay(account, 'core'), retained: coordinator.getState(account, 'core') !== undefined });
+			assert.deepStrictEqual(observations, [
+				{ delay: serverDelay - MAX_TIMEOUT_DELAY, retained: true },
+				{ delay: 0, retained: false }
+			]);
+		}));
 });

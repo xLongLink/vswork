@@ -20,10 +20,14 @@ export class ManagedSettingsUpdateService extends Disposable implements IManaged
 	constructor(
 		@IDefaultAccountService defaultAccountService: IDefaultAccountService,
 		@IProductService productService: IProductService,
-		@IUpdateService updateService: IUpdateService,
+		@IUpdateService updateService: IUpdateService
 	) {
 		super();
-		const compatibilityError = observableFromEvent(this, defaultAccountService.onDidChangeManagedSettingsCompatibilityError, () => defaultAccountService.managedSettingsCompatibilityError);
+		const compatibilityError = observableFromEvent(
+			this,
+			defaultAccountService.onDidChangeManagedSettingsCompatibilityError,
+			() => defaultAccountService.managedSettingsCompatibilityError
+		);
 		const updateState = observableFromEvent(this, updateService.onStateChange, () => updateService.state);
 		this.updateInfo = derivedOpts({ owner: this, equalsFn: equals }, reader => {
 			const error = compatibilityError.read(reader);

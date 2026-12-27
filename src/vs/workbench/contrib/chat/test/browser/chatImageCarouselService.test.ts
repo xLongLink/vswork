@@ -15,13 +15,29 @@ import { URI } from '../../../../../base/common/uri.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { NullLogService } from '../../../../../platform/log/common/log.js';
-import { createScreenshotToolImage, getScreenshotToolImageData, IScreenshotToolEdit, IScreenshotToolEditable, IScreenshotToolMarkUp, IScreenshotToolService, ScreenshotToolSurface } from '../../../screenshotTool/browser/screenshotTool.js';
+import {
+	createScreenshotToolImage,
+	getScreenshotToolImageData,
+	IScreenshotToolEdit,
+	IScreenshotToolEditable,
+	IScreenshotToolMarkUp,
+	IScreenshotToolService,
+	ScreenshotToolSurface
+} from '../../../screenshotTool/browser/screenshotTool.js';
 import { createTestScreenshotToolService } from '../../../screenshotTool/test/browser/screenshotToolTestUtils.js';
 import { IChatWidget, IChatWidgetService } from '../../browser/chat.js';
 import { ChatAttachmentModel } from '../../browser/attachments/chatAttachmentModel.js';
 import { ChatAttachmentWidgetRegistry } from '../../browser/attachments/chatAttachmentWidgetRegistry.js';
 import { DefaultChatAttachmentWidgetRegistry } from '../../browser/attachments/defaultChatAttachmentWidgetRegistry.js';
-import { buildCollectionArgs, buildSingleImageArgs, ChatImageCarouselService, collectCarouselSections, findClickedImageIndex, ICarouselCollectionArgs, ICarouselSection } from '../../browser/chatImageCarouselService.js';
+import {
+	buildCollectionArgs,
+	buildSingleImageArgs,
+	ChatImageCarouselService,
+	collectCarouselSections,
+	findClickedImageIndex,
+	ICarouselCollectionArgs,
+	ICarouselSection
+} from '../../browser/chatImageCarouselService.js';
 import { IChatToolInvocationSerialized } from '../../common/chatService/chatService.js';
 import { getChatMarkdownImageId } from '../../common/chatImageExtraction.js';
 import { IChatSessionsService } from '../../common/chatSessionsService.js';
@@ -36,9 +52,15 @@ suite('ChatImageCarouselService helpers', () => {
 	teardown(() => sinon.restore());
 
 	function createAttachmentRegistry(screenshotTool: IScreenshotToolService): DefaultChatAttachmentWidgetRegistry {
-		return new DefaultChatAttachmentWidgetRegistry(screenshotTool, upcastPartial<IFileService>({
-			readFile: async () => { throw new Error('Attached images are in memory'); },
-		}), store.add(new NullLogService()));
+		return new DefaultChatAttachmentWidgetRegistry(
+			screenshotTool,
+			upcastPartial<IFileService>({
+				readFile: async () => {
+					throw new Error('Attached images are in memory');
+				}
+			}),
+			store.add(new NullLogService())
+		);
 	}
 
 	function makeRequest(id: string, variables: IChatRequestViewModel['variables'], messageText: string = 'Request'): IChatRequestViewModel {
@@ -58,7 +80,7 @@ suite('ChatImageCarouselService helpers', () => {
 			slashCommand: undefined,
 			agentOrSlashCommandDetected: false,
 			shouldBeBlocked: undefined!,
-			timestamp: 0,
+			timestamp: 0
 		} as unknown as IChatRequestViewModel;
 	}
 
@@ -69,7 +91,7 @@ suite('ChatImageCarouselService helpers', () => {
 			sessionResource: URI.parse('chat-session://test/session'),
 			response: { value: responseValue },
 			session: { getItems: () => [] },
-			setVote: () => { },
+			setVote: () => {}
 		} as unknown as IChatResponseViewModel;
 	}
 
@@ -81,7 +103,7 @@ suite('ChatImageCarouselService helpers', () => {
 			name: 'cat.png',
 			value,
 			mimeType: 'image/png',
-			...rest,
+			...rest
 		};
 	}
 
@@ -94,7 +116,7 @@ suite('ChatImageCarouselService helpers', () => {
 			title: `Section ${sectionIdx}`,
 			images: Array.from({ length: count }, (_, imgIdx) =>
 				makeImage(URI.file(`/image_s${sectionIdx}_i${imgIdx}.png`).toString(), `image_s${sectionIdx}_i${imgIdx}.png`)
-			),
+			)
 		}));
 	}
 
@@ -115,23 +137,24 @@ suite('ChatImageCarouselService helpers', () => {
 				input: '',
 				output: [
 					{ type: 'embed', value: 'AQID', mimeType: 'image/png' },
-					{ type: 'ref', uri, mimeType: 'image/png' },
-				],
-			},
+					{ type: 'ref', uri, mimeType: 'image/png' }
+				]
+			}
 		};
 	}
 
 	suite('findClickedImageIndex', () => {
-
 		test('matches embedded generated images independently of gallery display names', () => {
 			const sessionResource = URI.parse('chat-session://test/session');
-			const sections: ICarouselSection[] = [{
-				title: 'Images',
-				images: [
-					makeImage(ChatResponseResource.createUri(sessionResource, 'first-tool', 0, 'file.png').toString()),
-					makeImage(ChatResponseResource.createUri(sessionResource, 'second-tool', 2, 'file.png').toString()),
-				],
-			}];
+			const sections: ICarouselSection[] = [
+				{
+					title: 'Images',
+					images: [
+						makeImage(ChatResponseResource.createUri(sessionResource, 'first-tool', 0, 'file.png').toString()),
+						makeImage(ChatResponseResource.createUri(sessionResource, 'second-tool', 2, 'file.png').toString())
+					]
+				}
+			];
 			const clicked = ChatResponseResource.createUri(sessionResource, 'second-tool', 2, 'generated-image-2.png');
 
 			assert.strictEqual(findClickedImageIndex(sections, clicked), 1);
@@ -157,13 +180,15 @@ suite('ChatImageCarouselService helpers', () => {
 		});
 
 		test('falls back to data buffer match', () => {
-			const sections: ICarouselSection[] = [{
-				title: 'Section',
-				images: [
-					{ id: 'custom-id-1', name: 'a.png', mimeType: 'image/png', data: new Uint8Array([10, 20]) },
-					{ id: 'custom-id-2', name: 'b.png', mimeType: 'image/png', data: new Uint8Array([30, 40]) },
-				],
-			}];
+			const sections: ICarouselSection[] = [
+				{
+					title: 'Section',
+					images: [
+						{ id: 'custom-id-1', name: 'a.png', mimeType: 'image/png', data: new Uint8Array([10, 20]) },
+						{ id: 'custom-id-2', name: 'b.png', mimeType: 'image/png', data: new Uint8Array([30, 40]) }
+					]
+				}
+			];
 			const unknownUri = URI.from({ scheme: 'data', path: 'b.png' });
 			assert.strictEqual(findClickedImageIndex(sections, unknownUri, new Uint8Array([30, 40])), 1);
 		});
@@ -175,16 +200,12 @@ suite('ChatImageCarouselService helpers', () => {
 			const sections: ICarouselSection[] = [
 				{
 					title: 'Earlier',
-					images: [
-						{ id: firstUri.toString(), name: 'first.png', mimeType: 'image/png', data: identicalData },
-					],
+					images: [{ id: firstUri.toString(), name: 'first.png', mimeType: 'image/png', data: identicalData }]
 				},
 				{
 					title: 'Later',
-					images: [
-						{ id: secondUri.toString(), name: 'second.png', mimeType: 'image/png', data: identicalData },
-					],
-				},
+					images: [{ id: secondUri.toString(), name: 'second.png', mimeType: 'image/png', data: identicalData }]
+				}
 			];
 
 			assert.strictEqual(findClickedImageIndex(sections, secondUri, identicalData), 1);
@@ -194,7 +215,7 @@ suite('ChatImageCarouselService helpers', () => {
 			const repeatedUri = URI.file('/repeated.png');
 			const sections: ICarouselSection[] = [
 				{ title: 'History', images: [{ id: repeatedUri.toString(), name: 'historical.png', mimeType: 'image/png', data: new Uint8Array([1]) }] },
-				{ title: 'Current Input', images: [{ id: repeatedUri.toString(), name: 'current.png', mimeType: 'image/png', data: new Uint8Array([1]) }] },
+				{ title: 'Current Input', images: [{ id: repeatedUri.toString(), name: 'current.png', mimeType: 'image/png', data: new Uint8Array([1]) }] }
 			];
 
 			assert.strictEqual(findClickedImageIndex(sections, repeatedUri, new Uint8Array([1]), 1), 1);
@@ -206,7 +227,6 @@ suite('ChatImageCarouselService helpers', () => {
 	});
 
 	suite('buildCollectionArgs', () => {
-
 		test('uses section title when single section', () => {
 			const sections = makeSections(2);
 			const result = buildCollectionArgs(sections, 0, URI.file('/session'));
@@ -214,9 +234,9 @@ suite('ChatImageCarouselService helpers', () => {
 				collection: {
 					id: URI.file('/session').toString() + '_carousel',
 					title: 'Section 0',
-					sections,
+					sections
 				},
-				startIndex: 0,
+				startIndex: 0
 			});
 		});
 
@@ -228,17 +248,18 @@ suite('ChatImageCarouselService helpers', () => {
 		});
 
 		test('falls back to default title when single section has empty title', () => {
-			const sections: ICarouselSection[] = [{
-				title: '',
-				images: [makeImage(URI.file('/img.png').toString())],
-			}];
+			const sections: ICarouselSection[] = [
+				{
+					title: '',
+					images: [makeImage(URI.file('/img.png').toString())]
+				}
+			];
 			const result = buildCollectionArgs(sections, 0, URI.file('/session'));
 			assert.strictEqual(result.collection.title, 'Conversation Images');
 		});
 	});
 
 	suite('buildSingleImageArgs', () => {
-
 		test('extracts name and mime from URI path', () => {
 			const uri = URI.file('/path/to/photo.jpg');
 			const data = new Uint8Array([1, 2, 3]);
@@ -246,7 +267,7 @@ suite('ChatImageCarouselService helpers', () => {
 				name: 'photo.jpg',
 				mimeType: 'image/jpg',
 				data,
-				title: 'photo.jpg',
+				title: 'photo.jpg'
 			});
 		});
 
@@ -263,13 +284,12 @@ suite('ChatImageCarouselService helpers', () => {
 				name: 'Element Screenshot.png',
 				mimeType: 'image/png',
 				data,
-				title: 'Element Screenshot.png',
+				title: 'Element Screenshot.png'
 			});
 		});
 	});
 
 	suite('collectCarouselSections', () => {
-
 		test('combines attached and generated images across turns, including URI-backed attachments', async () => {
 			const generatedUri = URI.parse('vscode-agent-host://remote/generated-images/image?version=1');
 			const attachmentUri = URI.file('/attached.png');
@@ -280,71 +300,90 @@ suite('ChatImageCarouselService helpers', () => {
 				throw new Error('Referenced images should be loaded lazily');
 			});
 
-			assert.deepStrictEqual(result.map(section => ({
-				title: section.title,
-				images: section.images.map(image => ({ id: image.id, uri: image.uri, data: image.data && [...image.data] })),
-			})), [{
-				title: 'Generate images',
-				images: [
-					{ id: URI.from({ scheme: 'data', path: 'img-1/cat.png' }).toString(), uri: undefined, data: [4, 5, 6] },
-					{ id: ChatResponseResource.createUri(firstResponse.sessionResource, 'generated', 0, 'generated-image-e38b1aae6592.png').toString(), uri: undefined, data: [1, 2, 3] },
-					{ id: generatedUri.toString(), uri: generatedUri, data: undefined },
-				],
-			}, {
-				title: 'Another image',
-				images: [{ id: attachmentUri.toString(), uri: attachmentUri, data: undefined }],
-			}]);
+			assert.deepStrictEqual(
+				result.map(section => ({
+					title: section.title,
+					images: section.images.map(image => ({ id: image.id, uri: image.uri, data: image.data && [...image.data] }))
+				})),
+				[
+					{
+						title: 'Generate images',
+						images: [
+							{ id: URI.from({ scheme: 'data', path: 'img-1/cat.png' }).toString(), uri: undefined, data: [4, 5, 6] },
+							{
+								id: ChatResponseResource.createUri(
+									firstResponse.sessionResource,
+									'generated',
+									0,
+									'generated-image-e38b1aae6592.png'
+								).toString(),
+								uri: undefined,
+								data: [1, 2, 3]
+							},
+							{ id: generatedUri.toString(), uri: generatedUri, data: undefined }
+						]
+					},
+					{
+						title: 'Another image',
+						images: [{ id: attachmentUri.toString(), uri: attachmentUri, data: undefined }]
+					}
+				]
+			);
 		});
 
 		test('collects request attachment images for pending requests', async () => {
-			const request = makeRequest('req-1', [
-				makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) }),
-			], 'Pending request');
+			const request = makeRequest('req-1', [makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) })], 'Pending request');
 
 			const result = await collectCarouselSections([request], async () => new Uint8Array());
 
 			assert.strictEqual(result.length, 1);
 			assert.strictEqual(result[0].title, 'Pending request');
 			assert.strictEqual(result[0].images.length, 1);
-			assert.deepStrictEqual({
-				id: result[0].images[0].id,
-				name: result[0].images[0].name,
-				mimeType: result[0].images[0].mimeType,
-				data: result[0].images[0].data && [...result[0].images[0].data],
-			}, {
-				id: URI.from({ scheme: 'data', path: 'img-1/cat.png' }).toString(),
-				name: 'cat.png',
-				mimeType: 'image/png',
-				data: [1, 2, 3],
-			});
+			assert.deepStrictEqual(
+				{
+					id: result[0].images[0].id,
+					name: result[0].images[0].name,
+					mimeType: result[0].images[0].mimeType,
+					data: result[0].images[0].data && [...result[0].images[0].data]
+				},
+				{
+					id: URI.from({ scheme: 'data', path: 'img-1/cat.png' }).toString(),
+					name: 'cat.png',
+					mimeType: 'image/png',
+					data: [1, 2, 3]
+				}
+			);
 		});
 
 		test('collects all current input image attachments', async () => {
 			const attachments = [
 				makeImageVariableEntry({ id: 'img-1', name: 'first.png', value: new Uint8Array([1]) }),
 				makeImageVariableEntry({ id: 'img-2', name: 'second.png', value: new Uint8Array([2]) }),
-				makeImageVariableEntry({ id: 'img-3', name: 'third.png', value: new Uint8Array([3]) }),
+				makeImageVariableEntry({ id: 'img-3', name: 'third.png', value: new Uint8Array([3]) })
 			];
 
 			const result = await collectCarouselSections([], async () => new Uint8Array(), { text: '', attachments });
 
-			assert.deepStrictEqual(result.map(section => ({
-				...section,
-				images: section.images.map(image => ({ ...image, data: image.data && [...image.data] })),
-			})), [{
-				title: 'Current Input',
-				images: [
-					{ id: 'data:img-1/first.png', name: 'first.png', mimeType: 'image/png', data: [1], caption: undefined },
-					{ id: 'data:img-2/second.png', name: 'second.png', mimeType: 'image/png', data: [2], caption: undefined },
-					{ id: 'data:img-3/third.png', name: 'third.png', mimeType: 'image/png', data: [3], caption: undefined },
-				],
-			}]);
+			assert.deepStrictEqual(
+				result.map(section => ({
+					...section,
+					images: section.images.map(image => ({ ...image, data: image.data && [...image.data] }))
+				})),
+				[
+					{
+						title: 'Current Input',
+						images: [
+							{ id: 'data:img-1/first.png', name: 'first.png', mimeType: 'image/png', data: [1], caption: undefined },
+							{ id: 'data:img-2/second.png', name: 'second.png', mimeType: 'image/png', data: [2], caption: undefined },
+							{ id: 'data:img-3/third.png', name: 'third.png', mimeType: 'image/png', data: [3], caption: undefined }
+						]
+					}
+				]
+			);
 		});
 
 		test('collects request attachment images restored as plain objects', async () => {
-			const request = makeRequest('req-1', [
-				makeImageVariableEntry({ value: { 0: 4, 1: 5, 2: 6 } }),
-			], 'Pending request');
+			const request = makeRequest('req-1', [makeImageVariableEntry({ value: { 0: 4, 1: 5, 2: 6 } })], 'Pending request');
 
 			const result = await collectCarouselSections([request], async () => new Uint8Array());
 
@@ -352,9 +391,7 @@ suite('ChatImageCarouselService helpers', () => {
 		});
 
 		test('merges request images into matching response section', async () => {
-			const request = makeRequest('req-1', [
-				makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) }),
-			], 'Show me images');
+			const request = makeRequest('req-1', [makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) })], 'Show me images');
 			const response = makeResponse('req-1');
 
 			const result = await collectCarouselSections([request, response], async uri => VSBuffer.fromString(`data-for-${uri.path}`).buffer);
@@ -366,9 +403,7 @@ suite('ChatImageCarouselService helpers', () => {
 		});
 
 		test('prefers paired request message text over extracted response title', async () => {
-			const request = makeRequest('req-1', [
-				makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) }),
-			], 'Request title wins');
+			const request = makeRequest('req-1', [makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) })], 'Request title wins');
 			const response = makeResponse('req-1');
 
 			const result = await collectCarouselSections([request, response], async () => new Uint8Array());
@@ -378,9 +413,7 @@ suite('ChatImageCarouselService helpers', () => {
 		});
 
 		test('does not duplicate request images when response exists', async () => {
-			const request = makeRequest('req-1', [
-				makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) }),
-			], 'Show me images');
+			const request = makeRequest('req-1', [makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) })], 'Show me images');
 			const response = makeResponse('req-1');
 
 			const result = await collectCarouselSections([request, response], async () => new Uint8Array());
@@ -391,17 +424,21 @@ suite('ChatImageCarouselService helpers', () => {
 
 		test('deduplicates consecutive images with the same URI', async () => {
 			const uri = URI.file('/screenshot.png');
-			const request = makeRequest('req-1', [
-				makeImageVariableEntry({
-					value: new Uint8Array([1, 2, 3]),
-					references: [{ reference: uri, kind: 'reference' }],
-				}),
-				makeImageVariableEntry({
-					id: 'img-2',
-					value: new Uint8Array([1, 2, 3]),
-					references: [{ reference: uri, kind: 'reference' }],
-				}),
-			], 'Two same images');
+			const request = makeRequest(
+				'req-1',
+				[
+					makeImageVariableEntry({
+						value: new Uint8Array([1, 2, 3]),
+						references: [{ reference: uri, kind: 'reference' }]
+					}),
+					makeImageVariableEntry({
+						id: 'img-2',
+						value: new Uint8Array([1, 2, 3]),
+						references: [{ reference: uri, kind: 'reference' }]
+					})
+				],
+				'Two same images'
+			);
 			const response = makeResponse('req-1');
 
 			const result = await collectCarouselSections([request, response], async () => new Uint8Array());
@@ -413,23 +450,27 @@ suite('ChatImageCarouselService helpers', () => {
 		test('keeps non-consecutive images with the same URI', async () => {
 			const uri = URI.file('/screenshot.png');
 			const otherUri = URI.file('/other.png');
-			const request = makeRequest('req-1', [
-				makeImageVariableEntry({
-					value: new Uint8Array([1, 2, 3]),
-					references: [{ reference: uri, kind: 'reference' }],
-				}),
-				makeImageVariableEntry({
-					id: 'img-2',
-					name: 'other.png',
-					value: new Uint8Array([4, 5, 6]),
-					references: [{ reference: otherUri, kind: 'reference' }],
-				}),
-				makeImageVariableEntry({
-					id: 'img-3',
-					value: new Uint8Array([1, 2, 3]),
-					references: [{ reference: uri, kind: 'reference' }],
-				}),
-			], 'Non-consecutive duplicates');
+			const request = makeRequest(
+				'req-1',
+				[
+					makeImageVariableEntry({
+						value: new Uint8Array([1, 2, 3]),
+						references: [{ reference: uri, kind: 'reference' }]
+					}),
+					makeImageVariableEntry({
+						id: 'img-2',
+						name: 'other.png',
+						value: new Uint8Array([4, 5, 6]),
+						references: [{ reference: otherUri, kind: 'reference' }]
+					}),
+					makeImageVariableEntry({
+						id: 'img-3',
+						value: new Uint8Array([1, 2, 3]),
+						references: [{ reference: uri, kind: 'reference' }]
+					})
+				],
+				'Non-consecutive duplicates'
+			);
 			const response = makeResponse('req-1');
 
 			const result = await collectCarouselSections([request, response], async () => new Uint8Array());
@@ -463,8 +504,8 @@ suite('ChatImageCarouselService helpers', () => {
 					isComplete: true,
 					source: ToolDataSource.Internal,
 					generatedTitle: undefined,
-					isAttachedToThinking: false,
-				} as unknown as IChatToolInvocationSerialized,
+					isAttachedToThinking: false
+				} as unknown as IChatToolInvocationSerialized
 			]);
 
 			const result = await collectCarouselSections([request, response], async () => new Uint8Array());
@@ -492,8 +533,8 @@ suite('ChatImageCarouselService helpers', () => {
 					isComplete: true,
 					source: ToolDataSource.Internal,
 					generatedTitle: undefined,
-					isAttachedToThinking: false,
-				} as unknown as IChatToolInvocationSerialized,
+					isAttachedToThinking: false
+				} as unknown as IChatToolInvocationSerialized
 			]);
 
 			const result = await collectCarouselSections([request, response], async () => new Uint8Array([1, 2, 3]));
@@ -504,9 +545,7 @@ suite('ChatImageCarouselService helpers', () => {
 		});
 
 		test('image data is a plain Uint8Array usable by Blob constructor', async () => {
-			const request = makeRequest('req-1', [
-				makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) }),
-			], 'Screenshot request');
+			const request = makeRequest('req-1', [makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) })], 'Screenshot request');
 			const response = makeResponse('req-1');
 
 			const result = await collectCarouselSections([request, response], async () => new Uint8Array());
@@ -522,23 +561,29 @@ suite('ChatImageCarouselService helpers', () => {
 		test('retains the original file alongside resized attachment data for downloads', async () => {
 			const resource = URI.file('/original.jpg');
 			const preview = new Uint8Array([1, 2, 3]);
-			const request = makeRequest('request', [makeImageVariableEntry({
-				name: 'original.jpg',
-				mimeType: 'image/jpeg',
-				value: preview,
-				references: [{ kind: 'reference', reference: resource }],
-			})]);
+			const request = makeRequest('request', [
+				makeImageVariableEntry({
+					name: 'original.jpg',
+					mimeType: 'image/jpeg',
+					value: preview,
+					references: [{ kind: 'reference', reference: resource }]
+				})
+			]);
 
-			const sections = await collectCarouselSections([request], async () => { throw new Error('Images should load lazily'); });
+			const sections = await collectCarouselSections([request], async () => {
+				throw new Error('Images should load lazily');
+			});
 
-			assert.deepStrictEqual(sections[0].images, [{
-				id: resource.toString(),
-				name: 'original.jpg',
-				mimeType: 'image/jpeg',
-				data: VSBuffer.wrap(preview).buffer,
-				uri: resource,
-				caption: undefined,
-			}]);
+			assert.deepStrictEqual(sections[0].images, [
+				{
+					id: resource.toString(),
+					name: 'original.jpg',
+					mimeType: 'image/jpeg',
+					data: VSBuffer.wrap(preview).buffer,
+					uri: resource,
+					caption: undefined
+				}
+			]);
 		});
 	});
 
@@ -549,7 +594,12 @@ suite('ChatImageCarouselService helpers', () => {
 				const first = makeImageVariableEntry({ id: 'first', name: 'image.png', value: data });
 				const second = makeImageVariableEntry({ id: 'second', name: 'image.png', value: data });
 				const restoredUri = URI.file('/restored.png');
-				const restored = makeImageVariableEntry({ id: 'restored', name: 'restored.png', value: undefined, references: [{ reference: restoredUri, kind: 'reference' }] });
+				const restored = makeImageVariableEntry({
+					id: 'restored',
+					name: 'restored.png',
+					value: undefined,
+					references: [{ reference: restoredUri, kind: 'reference' }]
+				});
 				const firstUri = URI.from({ scheme: Schemas.data, path: 'first/image.png' });
 				const clickedUri = URI.from({ scheme: Schemas.data, path: 'second/image.png' });
 				const getItems = sinon.stub().returns([makeRequest('previous', [makeImageVariableEntry({ value: new Uint8Array([4]) })])]);
@@ -557,39 +607,73 @@ suite('ChatImageCarouselService helpers', () => {
 				const readFile = sinon.stub().rejects(new Error('Images should load lazily'));
 				const service = new ChatImageCarouselService(
 					upcastPartial<IChatWidgetService>({
-						lastFocusedWidget: hasFocusedWidget ? upcastDeepPartial<IChatWidget>({
-							viewModel: { getItems },
-							getInput: () => 'Previous chat',
-							attachmentModel: { attachments: [] },
-						}) : undefined,
+						lastFocusedWidget: hasFocusedWidget
+							? upcastDeepPartial<IChatWidget>({
+									viewModel: { getItems },
+									getInput: () => 'Previous chat',
+									attachmentModel: { attachments: [] }
+								})
+							: undefined
 					}),
 					upcastPartial<ICommandService>({ executeCommand }),
 					upcastPartial<IFileService>({ readFile }),
 					upcastPartial<IChatSessionsService>({}),
-					new ChatAttachmentWidgetRegistry(),
+					new ChatAttachmentWidgetRegistry()
 				);
 
 				await service.openCarouselAtResource(clickedUri, data, {
 					preferCurrentInput: true,
-					currentInput: { text: '', attachments: [first, second, restored] },
+					currentInput: { text: '', attachments: [first, second, restored] }
 				});
 
-				assert.deepStrictEqual({
-					commands: executeCommand.args,
-					previousChatReads: getItems.callCount,
-					fileReads: readFile.callCount,
-				}, {
-					commands: [['workbench.action.chat.openImageInCarousel', buildCollectionArgs([{
-						title: 'Current Input',
-						images: [
-							{ id: firstUri.toString(), name: 'image.png', mimeType: 'image/png', data: VSBuffer.wrap(data).buffer, caption: undefined },
-							{ id: clickedUri.toString(), name: 'image.png', mimeType: 'image/png', data: VSBuffer.wrap(data).buffer, caption: undefined },
-							{ id: restoredUri.toString(), name: 'restored.png', mimeType: 'image/png', uri: restoredUri, caption: undefined },
+				assert.deepStrictEqual(
+					{
+						commands: executeCommand.args,
+						previousChatReads: getItems.callCount,
+						fileReads: readFile.callCount
+					},
+					{
+						commands: [
+							[
+								'workbench.action.chat.openImageInCarousel',
+								buildCollectionArgs(
+									[
+										{
+											title: 'Current Input',
+											images: [
+												{
+													id: firstUri.toString(),
+													name: 'image.png',
+													mimeType: 'image/png',
+													data: VSBuffer.wrap(data).buffer,
+													caption: undefined
+												},
+												{
+													id: clickedUri.toString(),
+													name: 'image.png',
+													mimeType: 'image/png',
+													data: VSBuffer.wrap(data).buffer,
+													caption: undefined
+												},
+												{
+													id: restoredUri.toString(),
+													name: 'restored.png',
+													mimeType: 'image/png',
+													uri: restoredUri,
+													caption: undefined
+												}
+											]
+										}
+									],
+									1,
+									clickedUri
+								)
+							]
 						],
-					}], 1, clickedUri)]],
-					previousChatReads: 0,
-					fileReads: 0,
-				});
+						previousChatReads: 0,
+						fileReads: 0
+					}
+				);
 			});
 		}
 
@@ -612,23 +696,41 @@ suite('ChatImageCarouselService helpers', () => {
 							getInput: () => 'Look at this',
 							attachmentModel: upcastPartial<ChatAttachmentModel>({
 								attachments: [pasted],
-								updateContext: (_toDelete, upsert) => updates.push([...upsert]),
-							}),
-						}),
+								updateContext: (_toDelete, upsert) => updates.push([...upsert])
+							})
+						})
 					}),
 					upcastPartial<ICommandService>({ executeCommand }),
-					upcastPartial<IFileService>({ readFile: async () => { throw new Error('Attached images are in memory'); } }),
+					upcastPartial<IFileService>({
+						readFile: async () => {
+							throw new Error('Attached images are in memory');
+						}
+					}),
 					upcastPartial<IChatSessionsService>({}),
-					createAttachmentRegistry(upcastPartial<IScreenshotToolService>({
-						isSupported: supported,
-						getEditableAttachment: () => undefined,
-						registerEditableAttachment: (attachment, screenshot) => registered.push([attachment, screenshot]),
-						markUp: (_container, screenshot, surface): IScreenshotToolMarkUp => {
-							markUps.push({ screenshot, surface });
-							const edit: IScreenshotToolEdit = { original: marked, annotationState: { actions: [], undoneActions: [], crop: null }, image: marked, annotated: true };
-							return { result: Promise.resolve(edit), hasChanges: false, focus: () => { }, finish: () => { }, cancel: async () => true, dispose: () => { } };
-						},
-					})),
+					createAttachmentRegistry(
+						upcastPartial<IScreenshotToolService>({
+							isSupported: supported,
+							getEditableAttachment: () => undefined,
+							registerEditableAttachment: (attachment, screenshot) => registered.push([attachment, screenshot]),
+							markUp: (_container, screenshot, surface): IScreenshotToolMarkUp => {
+								markUps.push({ screenshot, surface });
+								const edit: IScreenshotToolEdit = {
+									original: marked,
+									annotationState: { actions: [], undoneActions: [], crop: null },
+									image: marked,
+									annotated: true
+								};
+								return {
+									result: Promise.resolve(edit),
+									hasChanges: false,
+									focus: () => {},
+									finish: () => {},
+									cancel: async () => true,
+									dispose: () => {}
+								};
+							}
+						})
+					)
 				);
 
 				await service.openCarouselAtResource(URI.from({ scheme: Schemas.data, path: 'pasted/pasted.png' }), png, { preferCurrentInput: true });
@@ -636,29 +738,40 @@ suite('ChatImageCarouselService helpers', () => {
 				const [image] = collection.sections.flatMap(section => section.images);
 				const shown = await image.markUp?.(mainWindow.document.createElement('div')).result;
 				const original = await markUps[0]?.screenshot;
-				assert.deepStrictEqual({
-					canMarkUp: !!image.markUp,
-					markUps: markUps.map(({ surface }) => surface),
-					original: original?.original.dataUrl === `data:image/png;base64,${encodeBase64(VSBuffer.wrap(png))}`,
-					shown: shown && { mimeType: shown.mimeType, matches: shown.data.byteLength === getScreenshotToolImageData(marked).data.byteLength },
-					// The markup is remembered for the attachment that it changed.
-					registered: registered.map(([attachment, screenshot]) => [attachment === updates[0]?.[0], screenshot.original === marked]),
-					updates: updates.map(entries => entries.map(entry => ({ id: entry.id, mimeType: entry.kind === 'image' ? entry.mimeType : undefined, value: entry.value instanceof Uint8Array && entry.value.byteLength === getScreenshotToolImageData(marked).data.byteLength }))),
-				}, supported ? {
-					canMarkUp: true,
-					markUps: ['chat'],
-					original: true,
-					shown: { mimeType: 'image/jpeg', matches: true },
-					registered: [[true, true]],
-					updates: [[{ id: 'pasted', mimeType: 'image/jpeg', value: true }]],
-				} : {
-					canMarkUp: false,
-					markUps: [],
-					original: false,
-					shown: undefined,
-					registered: [],
-					updates: [],
-				});
+				assert.deepStrictEqual(
+					{
+						canMarkUp: !!image.markUp,
+						markUps: markUps.map(({ surface }) => surface),
+						original: original?.original.dataUrl === `data:image/png;base64,${encodeBase64(VSBuffer.wrap(png))}`,
+						shown: shown && { mimeType: shown.mimeType, matches: shown.data.byteLength === getScreenshotToolImageData(marked).data.byteLength },
+						// The markup is remembered for the attachment that it changed.
+						registered: registered.map(([attachment, screenshot]) => [attachment === updates[0]?.[0], screenshot.original === marked]),
+						updates: updates.map(entries =>
+							entries.map(entry => ({
+								id: entry.id,
+								mimeType: entry.kind === 'image' ? entry.mimeType : undefined,
+								value: entry.value instanceof Uint8Array && entry.value.byteLength === getScreenshotToolImageData(marked).data.byteLength
+							}))
+						)
+					},
+					supported
+						? {
+								canMarkUp: true,
+								markUps: ['chat'],
+								original: true,
+								shown: { mimeType: 'image/jpeg', matches: true },
+								registered: [[true, true]],
+								updates: [[{ id: 'pasted', mimeType: 'image/jpeg', value: true }]]
+							}
+						: {
+								canMarkUp: false,
+								markUps: [],
+								original: false,
+								shown: undefined,
+								registered: [],
+								updates: []
+							}
+				);
 			});
 		}
 
@@ -670,14 +783,17 @@ suite('ChatImageCarouselService helpers', () => {
 			const marked = await createScreenshotToolImage(VSBuffer.wrap(png), 'image/jpeg');
 			const annotationState = { actions: [], undoneActions: [], crop: null };
 			const file = URI.file('/workspace/image.png');
-			const attachFile = () => makeImageVariableEntry({ id: file.toString(), name: 'image.png', value: png, references: [{ reference: file, kind: 'reference' }] });
+			const attachFile = () =>
+				makeImageVariableEntry({ id: file.toString(), name: 'image.png', value: png, references: [{ reference: file, kind: 'reference' }] });
 			const screenshotTool = createTestScreenshotToolService(store, true).service;
 			const editableWhenShown: boolean[] = [];
 			// Keeps its entries, like the attachment model of a chat input, which shows them again as soon as they change.
 			const createAttachmentModel = (...initial: IChatRequestVariableEntry[]) => {
 				const attachments = new Map(initial.map(entry => [entry.id, entry]));
 				return upcastPartial<ChatAttachmentModel>({
-					get attachments() { return [...attachments.values()]; },
+					get attachments() {
+						return [...attachments.values()];
+					},
 					updateContext: (toDelete, upsert) => {
 						for (const id of toDelete) {
 							attachments.delete(id);
@@ -686,7 +802,7 @@ suite('ChatImageCarouselService helpers', () => {
 							attachments.set(entry.id, entry);
 							editableWhenShown.push(!!screenshotTool.getEditableAttachment(entry));
 						}
-					},
+					}
 				});
 			};
 			const restored: boolean[] = [];
@@ -696,21 +812,29 @@ suite('ChatImageCarouselService helpers', () => {
 					return { original, annotationState, image: marked, annotated: true };
 				}),
 				hasChanges: false,
-				focus: () => { },
-				finish: () => { },
+				focus: () => {},
+				finish: () => {},
 				cancel: async () => true,
-				dispose: () => { },
+				dispose: () => {}
 			}));
 			const markUp = async (attachmentModel: ChatAttachmentModel) => {
 				const executeCommand = sinon.stub().resolves();
 				const service = new ChatImageCarouselService(
 					upcastPartial<IChatWidgetService>({
-						lastFocusedWidget: upcastPartial<IChatWidget>({ viewModel: upcastPartial<IChatViewModel>({ getItems: () => [] }), getInput: () => '', attachmentModel }),
+						lastFocusedWidget: upcastPartial<IChatWidget>({
+							viewModel: upcastPartial<IChatViewModel>({ getItems: () => [] }),
+							getInput: () => '',
+							attachmentModel
+						})
 					}),
 					upcastPartial<ICommandService>({ executeCommand }),
-					upcastPartial<IFileService>({ readFile: async () => { throw new Error('Attached images are in memory'); } }),
+					upcastPartial<IFileService>({
+						readFile: async () => {
+							throw new Error('Attached images are in memory');
+						}
+					}),
 					upcastPartial<IChatSessionsService>({}),
-					createAttachmentRegistry(screenshotTool),
+					createAttachmentRegistry(screenshotTool)
 				);
 				await service.openCarouselAtResource(file, png, { preferCurrentInput: true });
 				const [[, { collection }]] = executeCommand.args as [string, ICarouselCollectionArgs][];
@@ -730,19 +854,25 @@ suite('ChatImageCarouselService helpers', () => {
 			first.updateContext([file.toString()], [attachFile()]);
 			await markUp(first);
 
-			assert.deepStrictEqual({
-				restored,
-				// A marked up image can be edited again as soon as the input shows it; a file attached again cannot until it is marked up.
-				editableWhenShown,
-				markedUp: { references: markedUp.references, value: markedUp.value instanceof Uint8Array && markedUp.value.byteLength === getScreenshotToolImageData(marked).data.byteLength },
-				// Downloads from the Images Preview, and the input history, use the marked up image rather than the file.
-				downloadsFile: shownAfterMarkUp.uri !== undefined,
-			}, {
-				restored: [false, false, true, false],
-				editableWhenShown: [true, true, true, false, true],
-				markedUp: { references: [], value: true },
-				downloadsFile: false,
-			});
+			assert.deepStrictEqual(
+				{
+					restored,
+					// A marked up image can be edited again as soon as the input shows it; a file attached again cannot until it is marked up.
+					editableWhenShown,
+					markedUp: {
+						references: markedUp.references,
+						value: markedUp.value instanceof Uint8Array && markedUp.value.byteLength === getScreenshotToolImageData(marked).data.byteLength
+					},
+					// Downloads from the Images Preview, and the input history, use the marked up image rather than the file.
+					downloadsFile: shownAfterMarkUp.uri !== undefined
+				},
+				{
+					restored: [false, false, true, false],
+					editableWhenShown: [true, true, true, false, true],
+					markedUp: { references: [], value: true },
+					downloadsFile: false
+				}
+			);
 		});
 
 		test('uses the originating chat and retains additional artifact images without duplicating generated images', async () => {
@@ -754,35 +884,49 @@ suite('ChatImageCarouselService helpers', () => {
 			const widget = upcastDeepPartial<IChatWidget>({
 				viewModel: { sessionResource, getItems: () => [request, response] },
 				attachmentModel: { attachments: [] },
-				getInput: () => '',
+				getInput: () => ''
 			});
 			const executeCommand = sinon.stub().resolves();
 			const getWidgetBySessionResource = sinon.stub().returns(widget);
 			const service = new ChatImageCarouselService(
 				upcastPartial<IChatWidgetService>({
 					lastFocusedWidget: upcastDeepPartial<IChatWidget>({ viewModel: { getItems: () => [] } }),
-					getWidgetBySessionResource,
+					getWidgetBySessionResource
 				}),
 				upcastPartial<ICommandService>({ executeCommand }),
-				upcastPartial<IFileService>({ readFile: async () => { throw new Error('Images should load lazily'); } }),
+				upcastPartial<IFileService>({
+					readFile: async () => {
+						throw new Error('Images should load lazily');
+					}
+				}),
 				upcastPartial<IChatSessionsService>({}),
-				new ChatAttachmentWidgetRegistry(),
+				new ChatAttachmentWidgetRegistry()
 			);
 			const clicked = ChatResponseResource.createUri(sessionResource, 'generated', 0, 'generated-image-1.png');
 			await service.openCarouselAtResource(clicked, undefined, {
 				sessionResource,
-				additionalImages: [{ uri: clicked, mimeType: 'image/png' }, { uri: generatedUri, mimeType: 'image/png' }, { uri: artifactUri, mimeType: 'image/png' }],
+				additionalImages: [
+					{ uri: clicked, mimeType: 'image/png' },
+					{ uri: generatedUri, mimeType: 'image/png' },
+					{ uri: artifactUri, mimeType: 'image/png' }
+				]
 			});
 
 			const sections = await collectCarouselSections([request, response], async () => new Uint8Array());
-			sections.push({ title: 'Artifact Images', images: [{ id: artifactUri.toString(), name: 'artifact.png', mimeType: 'image/png', uri: artifactUri }] });
-			assert.deepStrictEqual({
-				requestedChats: getWidgetBySessionResource.args,
-				commands: executeCommand.args,
-			}, {
-				requestedChats: [[sessionResource]],
-				commands: [['workbench.action.chat.openImageInCarousel', buildCollectionArgs(sections, 1, sessionResource)]],
+			sections.push({
+				title: 'Artifact Images',
+				images: [{ id: artifactUri.toString(), name: 'artifact.png', mimeType: 'image/png', uri: artifactUri }]
 			});
+			assert.deepStrictEqual(
+				{
+					requestedChats: getWidgetBySessionResource.args,
+					commands: executeCommand.args
+				},
+				{
+					requestedChats: [[sessionResource]],
+					commands: [['workbench.action.chat.openImageInCarousel', buildCollectionArgs(sections, 1, sessionResource)]]
+				}
+			);
 		});
 
 		test('keeps the artifact gallery when its chat widget is not available', async () => {
@@ -792,15 +936,26 @@ suite('ChatImageCarouselService helpers', () => {
 			const service = new ChatImageCarouselService(
 				upcastPartial<IChatWidgetService>({ getWidgetBySessionResource: () => undefined }),
 				upcastPartial<ICommandService>({ executeCommand }),
-				upcastPartial<IFileService>({ readFile: async () => { throw new Error('Images should load lazily'); } }),
+				upcastPartial<IFileService>({
+					readFile: async () => {
+						throw new Error('Images should load lazily');
+					}
+				}),
 				upcastPartial<IChatSessionsService>({}),
-				new ChatAttachmentWidgetRegistry(),
+				new ChatAttachmentWidgetRegistry()
 			);
 			await service.openCarouselAtResource(uri, undefined, { sessionResource, additionalImages: [{ uri, mimeType: 'image/png' }] });
 
-			assert.deepStrictEqual(executeCommand.args, [['workbench.action.chat.openImageInCarousel', buildCollectionArgs([
-				{ title: 'Artifact Images', images: [{ id: uri.toString(), name: 'artifact.png', mimeType: 'image/png', uri }] },
-			], 0, sessionResource)]]);
+			assert.deepStrictEqual(executeCommand.args, [
+				[
+					'workbench.action.chat.openImageInCarousel',
+					buildCollectionArgs(
+						[{ title: 'Artifact Images', images: [{ id: uri.toString(), name: 'artifact.png', mimeType: 'image/png', uri }] }],
+						0,
+						sessionResource
+					)
+				]
+			]);
 		});
 
 		test('keeps an explicit image collection isolated from chat history and composer attachments', async () => {
@@ -811,18 +966,30 @@ suite('ChatImageCarouselService helpers', () => {
 			const service = new ChatImageCarouselService(
 				upcastPartial<IChatWidgetService>({ getWidgetBySessionResource }),
 				upcastPartial<ICommandService>({ executeCommand }),
-				upcastPartial<IFileService>({ readFile: async () => { throw new Error('Images should load lazily'); } }),
+				upcastPartial<IFileService>({
+					readFile: async () => {
+						throw new Error('Images should load lazily');
+					}
+				}),
 				upcastPartial<IChatSessionsService>({}),
-				new ChatAttachmentWidgetRegistry(),
+				new ChatAttachmentWidgetRegistry()
 			);
 			await service.openCarouselAtResource(uri, undefined, {
-				sessionResource, includeChatImages: false,
+				sessionResource,
+				includeChatImages: false,
 				currentInput: { text: 'Unrelated attachment', attachments: [makeImageVariableEntry({ value: new Uint8Array([1, 2, 3]) })] },
-				additionalImages: [{ uri, mimeType: 'image/png' }],
+				additionalImages: [{ uri, mimeType: 'image/png' }]
 			});
-			assert.deepStrictEqual(executeCommand.args, [['workbench.action.chat.openImageInCarousel', buildCollectionArgs([
-				{ title: 'Artifact Images', images: [{ id: uri.toString(), name: 'artifact.png', mimeType: 'image/png', uri }] },
-			], 0, sessionResource)]]);
+			assert.deepStrictEqual(executeCommand.args, [
+				[
+					'workbench.action.chat.openImageInCarousel',
+					buildCollectionArgs(
+						[{ title: 'Artifact Images', images: [{ id: uri.toString(), name: 'artifact.png', mimeType: 'image/png', uri }] }],
+						0,
+						sessionResource
+					)
+				]
+			]);
 		});
 
 		test('opens a response Markdown image among the conversation images', async () => {
@@ -831,62 +998,83 @@ suite('ChatImageCarouselService helpers', () => {
 			const dark = URI.file('/shots/dark.png');
 			const light = URI.file('/shots/light.png');
 			const request = makeRequest('req-1', [makeImageVariableEntry({ value: data })], 'Compare designs');
-			const response = makeResponse('req-1', 'response-1', [{
-				kind: 'markdownContent',
-				content: new MarkdownString('| Dark | Light |\n| --- | --- |\n| ![](/shots/dark.png) | ![](/shots/light.png) |'),
-			}]);
+			const response = makeResponse('req-1', 'response-1', [
+				{
+					kind: 'markdownContent',
+					content: new MarkdownString('| Dark | Light |\n| --- | --- |\n| ![](/shots/dark.png) | ![](/shots/light.png) |')
+				}
+			]);
 			const executeCommand = sinon.stub().resolves();
 			const service = new ChatImageCarouselService(
 				upcastPartial<IChatWidgetService>({
-					getWidgetBySessionResource: () => upcastDeepPartial<IChatWidget>({
-						viewModel: { sessionResource, getItems: () => [request, response] },
-						attachmentModel: { attachments: [] },
-						getInput: () => '',
-					}),
+					getWidgetBySessionResource: () =>
+						upcastDeepPartial<IChatWidget>({
+							viewModel: { sessionResource, getItems: () => [request, response] },
+							attachmentModel: { attachments: [] },
+							getInput: () => ''
+						})
 				}),
 				upcastPartial<ICommandService>({ executeCommand }),
-				upcastPartial<IFileService>({ readFile: async () => { throw new Error('Images should load lazily'); } }),
+				upcastPartial<IFileService>({
+					readFile: async () => {
+						throw new Error('Images should load lazily');
+					}
+				}),
 				upcastPartial<IChatSessionsService>({ resolveChatResponseUri: (_sessionResource, href) => URI.file(href).toString() }),
-				new ChatAttachmentWidgetRegistry(),
+				new ChatAttachmentWidgetRegistry()
 			);
 
 			await service.openCarouselAtResource(light, undefined, { sessionResource, imageId: getChatMarkdownImageId(response.id, light) });
 
 			const [[command, { collection, startIndex }]] = executeCommand.args as [string, ICarouselCollectionArgs][];
-			assert.deepStrictEqual({
-				command,
-				startIndex,
-				images: collection.sections.flatMap(section => section.images.map(image => ({ name: image.name, uri: image.uri?.toString(), data: image.data && [...image.data] }))),
-			}, {
-				command: 'workbench.action.chat.openImageInCarousel',
-				startIndex: 2,
-				images: [
-					{ name: 'cat.png', uri: undefined, data: [...data] },
-					{ name: 'dark.png', uri: dark.toString(), data: undefined },
-					{ name: 'light.png', uri: light.toString(), data: undefined },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					command,
+					startIndex,
+					images: collection.sections.flatMap(section =>
+						section.images.map(image => ({ name: image.name, uri: image.uri?.toString(), data: image.data && [...image.data] }))
+					)
+				},
+				{
+					command: 'workbench.action.chat.openImageInCarousel',
+					startIndex: 2,
+					images: [
+						{ name: 'cat.png', uri: undefined, data: [...data] },
+						{ name: 'dark.png', uri: dark.toString(), data: undefined },
+						{ name: 'light.png', uri: light.toString(), data: undefined }
+					]
+				}
+			);
 		});
 
 		test('keeps an attachment snapshot apart from a later response image of the same file', async () => {
 			const sessionResource = URI.parse('chat-session://test/session');
 			const resource = URI.file('/shots/design.png');
 			const snapshot = new Uint8Array([1, 2, 3]);
-			const request = makeRequest('req-1', [makeImageVariableEntry({ name: 'design.png', value: snapshot, references: [{ kind: 'reference', reference: resource }] })], 'Update the design');
+			const request = makeRequest(
+				'req-1',
+				[makeImageVariableEntry({ name: 'design.png', value: snapshot, references: [{ kind: 'reference', reference: resource }] })],
+				'Update the design'
+			);
 			const response = makeResponse('req-1', 'response-1', [{ kind: 'markdownContent', content: new MarkdownString(`![](${resource.toString()})`) }]);
 			const executeCommand = sinon.stub().resolves();
 			const service = new ChatImageCarouselService(
 				upcastPartial<IChatWidgetService>({
-					getWidgetBySessionResource: () => upcastDeepPartial<IChatWidget>({
-						viewModel: { sessionResource, getItems: () => [request, response] },
-						attachmentModel: { attachments: [] },
-						getInput: () => '',
-					}),
+					getWidgetBySessionResource: () =>
+						upcastDeepPartial<IChatWidget>({
+							viewModel: { sessionResource, getItems: () => [request, response] },
+							attachmentModel: { attachments: [] },
+							getInput: () => ''
+						})
 				}),
 				upcastPartial<ICommandService>({ executeCommand }),
-				upcastPartial<IFileService>({ readFile: async () => { throw new Error('Images should load lazily'); } }),
+				upcastPartial<IFileService>({
+					readFile: async () => {
+						throw new Error('Images should load lazily');
+					}
+				}),
 				upcastPartial<IChatSessionsService>({ resolveChatResponseUri: (_sessionResource, href) => href }),
-				new ChatAttachmentWidgetRegistry(),
+				new ChatAttachmentWidgetRegistry()
 			);
 
 			// The response image shows the file's current contents, the attachment pill its snapshot
@@ -895,13 +1083,20 @@ suite('ChatImageCarouselService helpers', () => {
 
 			const images = [
 				{ id: resource.toString(), uri: resource.toString(), data: [...snapshot] },
-				{ id: getChatMarkdownImageId(response.id, resource), uri: resource.toString(), data: undefined },
+				{ id: getChatMarkdownImageId(response.id, resource), uri: resource.toString(), data: undefined }
 			];
-			assert.deepStrictEqual((executeCommand.args as [string, ICarouselCollectionArgs][]).map(([, { collection, startIndex }]) => ({
-				startIndex,
-				images: collection.sections.flatMap(section => section.images.map(image => ({ id: image.id, uri: image.uri?.toString(), data: image.data && [...image.data] }))),
-			})), [{ startIndex: 1, images }, { startIndex: 0, images }]);
+			assert.deepStrictEqual(
+				(executeCommand.args as [string, ICarouselCollectionArgs][]).map(([, { collection, startIndex }]) => ({
+					startIndex,
+					images: collection.sections.flatMap(section =>
+						section.images.map(image => ({ id: image.id, uri: image.uri?.toString(), data: image.data && [...image.data] }))
+					)
+				})),
+				[
+					{ startIndex: 1, images },
+					{ startIndex: 0, images }
+				]
+			);
 		});
 	});
-
 });

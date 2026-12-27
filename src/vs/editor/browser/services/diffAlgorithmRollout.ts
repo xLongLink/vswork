@@ -15,7 +15,7 @@ import { ITextResourceConfigurationService } from '../../common/services/textRes
  */
 export const diffPackageSettingIds: Readonly<Record<DiffCaller, string>> = {
 	dirtyDiff: 'editor.dirtyDiff.useDiffPackage',
-	minimalEdits: 'editor.minimalEdits.useDiffPackage',
+	minimalEdits: 'editor.minimalEdits.useDiffPackage'
 };
 
 export interface IDiffTimingSamplingOptions {
@@ -34,7 +34,7 @@ export interface IDiffTimingSamplingOptions {
 export const defaultDiffTimingSamplingOptions: IDiffTimingSamplingOptions = {
 	sampleRate: { dirtyDiff: 0.2, minimalEdits: 0.01 },
 	maxPerSession: 10,
-	minIntervalMs: 30_000,
+	minIntervalMs: 30_000
 };
 
 /**
@@ -48,8 +48,8 @@ export class DiffTimingSampler {
 	constructor(
 		private readonly _options: IDiffTimingSamplingOptions = defaultDiffTimingSamplingOptions,
 		private readonly _random: () => number = Math.random,
-		private readonly _now: () => number = Date.now,
-	) { }
+		private readonly _now: () => number = Date.now
+	) {}
 
 	/**
 	 * Returns a measure id if the call should be measured.
@@ -77,19 +77,72 @@ type DiffTimingEvent = IDiffTiming & { totalMs: number };
 type DiffTimingClassification = {
 	owner: 'hediet';
 	comment: 'Timing of a sample of diffs of callers that an experiment switches from their old diff algorithm to @vscode/diff, to decide whether they can switch.';
-	caller: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Which diff caller was measured: dirtyDiff (Format Modified Lines) or minimalEdits (formatting and other edits).' };
-	algorithm: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'The algorithm that computed the diff: legacy or package (@vscode/diff).' };
-	totalMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time from the request on the main thread until the worker returned the result, in milliseconds.' };
-	computeMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time of the diff computation in the worker, in milliseconds.' };
-	loadMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time waiting for @vscode/diff to load, in milliseconds. 0 if it was loaded already or not used.' };
-	originalLength: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Length of the original text in characters.' };
-	modifiedLength: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Length of the modified text in characters.' };
-	diffCount: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Number of diffs computed in this call (edits for minimalEdits).' };
+	caller: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Which diff caller was measured: dirtyDiff (Format Modified Lines) or minimalEdits (formatting and other edits).';
+	};
+	algorithm: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'The algorithm that computed the diff: legacy or package (@vscode/diff).';
+	};
+	totalMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Time from the request on the main thread until the worker returned the result, in milliseconds.';
+	};
+	computeMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Time of the diff computation in the worker, in milliseconds.';
+	};
+	loadMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Time waiting for @vscode/diff to load, in milliseconds. 0 if it was loaded already or not used.';
+	};
+	originalLength: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Length of the original text in characters.';
+	};
+	modifiedLength: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Length of the modified text in characters.';
+	};
+	diffCount: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Number of diffs computed in this call (edits for minimalEdits).';
+	};
 	changes: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Number of changes found.' };
-	changedChars: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Removed plus inserted characters of the changes (characters of changed lines for dirtyDiff).' };
+	changedChars: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Removed plus inserted characters of the changes (characters of changed lines for dirtyDiff).';
+	};
 	timedOut: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the diff hit its time limit.' };
-	packageFailed: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether @vscode/diff was requested but failed to load or compute, so the old algorithm was used.' };
-	wasm: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the diff used the wasm backend of @vscode/diff.' };
+	packageFailed: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether @vscode/diff was requested but failed to load or compute, so the old algorithm was used.';
+	};
+	wasm: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the diff used the wasm backend of @vscode/diff.';
+	};
 };
 
 /**
@@ -99,8 +152,8 @@ export class DiffAlgorithmRollout {
 	constructor(
 		private readonly _configurationService: ITextResourceConfigurationService,
 		private readonly _telemetryService: ITelemetryService,
-		private readonly _sampler: DiffTimingSampler = new DiffTimingSampler(),
-	) { }
+		private readonly _sampler: DiffTimingSampler = new DiffTimingSampler()
+	) {}
 
 	start(caller: DiffCaller, resource: URI): IDiffAlgorithmOptions {
 		const settingId = diffPackageSettingIds[caller];
@@ -128,7 +181,7 @@ export class DiffAlgorithmRollout {
 			changedChars: timing.changedChars,
 			timedOut: timing.timedOut,
 			packageFailed: timing.packageFailed,
-			wasm: timing.wasm,
+			wasm: timing.wasm
 		});
 	}
 }

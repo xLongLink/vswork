@@ -28,25 +28,30 @@ suite('Sessions sidebar separate navigation', () => {
 		if (!alreadyRegistered) {
 			registry.registerConfiguration(sessionsConfiguration);
 		}
-		disposables.add(toDisposable(() => {
-			if (!alreadyRegistered) {
-				registry.deregisterConfigurations([sessionsConfiguration]);
-			}
-		}));
+		disposables.add(
+			toDisposable(() => {
+				if (!alreadyRegistered) {
+					registry.deregisterConfigurations([sessionsConfiguration]);
+				}
+			})
+		);
 		const property = registry.getConfigurationProperties()[SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING];
-		assert.deepStrictEqual({
-			type: property.type,
-			default: property.default,
-			scope: property.scope,
-			experiment: property.experiment,
-			included: property.included,
-		}, {
-			type: 'boolean',
-			default: false,
-			scope: ConfigurationScope.WINDOW,
-			experiment: { mode: 'auto', name: 'sessions.list.rearrage' },
-			included: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				type: property.type,
+				default: property.default,
+				scope: property.scope,
+				experiment: property.experiment,
+				included: property.included
+			},
+			{
+				type: 'boolean',
+				default: false,
+				scope: ConfigurationScope.WINDOW,
+				experiment: { mode: 'auto', name: 'sessions.list.rearrage' },
+				included: undefined
+			}
+		);
 	});
 
 	test('explicit user values override experiment defaults and resetting restores the default', () => {
@@ -57,8 +62,16 @@ suite('Sessions sidebar separate navigation', () => {
 		const user = emptyModel();
 		user.setValue(SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING, false);
 		const configuration = new Configuration(
-			defaults, emptyModel(), emptyModel(), user, emptyModel(), emptyModel(),
-			new ResourceMap(), emptyModel(), new ResourceMap(), logService,
+			defaults,
+			emptyModel(),
+			emptyModel(),
+			user,
+			emptyModel(),
+			emptyModel(),
+			new ResourceMap(),
+			emptyModel(),
+			new ResourceMap(),
+			logService
 		);
 		const userDisabled = configuration.getValue(SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING, {}, undefined);
 
@@ -71,15 +84,18 @@ suite('Sessions sidebar separate navigation', () => {
 		const userEnabled = configuration.getValue(SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING, {}, undefined);
 		configuration.compareAndUpdateLocalUserConfiguration(emptyModel());
 
-		assert.deepStrictEqual({
-			userDisabled,
-			userEnabled,
-			reset: configuration.getValue(SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING, {}, undefined),
-		}, {
-			userDisabled: false,
-			userEnabled: true,
-			reset: false,
-		});
+		assert.deepStrictEqual(
+			{
+				userDisabled,
+				userEnabled,
+				reset: configuration.getValue(SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING, {}, undefined)
+			},
+			{
+				userDisabled: false,
+				userEnabled: true,
+				reset: false
+			}
+		);
 	});
 
 	test('updates the navigation presentation when the setting changes', async () => {
@@ -87,9 +103,11 @@ suite('Sessions sidebar separate navigation', () => {
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		const separateNavigation = observableConfigValue(SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING, false, configurationService);
 		const presentations: string[] = [];
-		disposables.add(autorun(reader => {
-			presentations.push(getCustomizationsPresentation(false, true, false, separateNavigation.read(reader)));
-		}));
+		disposables.add(
+			autorun(reader => {
+				presentations.push(getCustomizationsPresentation(false, true, false, separateNavigation.read(reader)));
+			})
+		);
 
 		for (const value of [true, false]) {
 			await configurationService.setUserConfiguration(SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING, value);
@@ -97,7 +115,7 @@ suite('Sessions sidebar separate navigation', () => {
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set([SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING]),
 				change: { keys: [SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING], overrides: [] },
-				affectsConfiguration: key => key === SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING,
+				affectsConfiguration: key => key === SESSIONS_SIDEBAR_SEPARATE_NAVIGATION_SETTING
 			});
 		}
 

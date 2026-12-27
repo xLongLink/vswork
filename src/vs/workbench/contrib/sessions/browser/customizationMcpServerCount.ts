@@ -27,7 +27,7 @@ export class AICustomizationMcpServerCountService extends Disposable implements 
 	constructor(
 		@IMcpService private readonly mcpService: IMcpService,
 		@IAgentHostCustomizationService private readonly agentHostCustomizationService: IAgentHostCustomizationService,
-		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
+		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService
 	) {
 		super();
 		this.agentHostCustomizationsChanged = observableSignalFromEvent(this, this.agentHostCustomizationService.onDidChangeCustomizations);
@@ -40,7 +40,7 @@ export class AICustomizationMcpServerCountService extends Disposable implements 
 				this.mcpService.servers.read(reader),
 				this.agentHostCustomizationService.getMcpServers(sessionResource),
 				reader,
-				this.customizationHarnessService.getActiveDescriptor().hiddenMcpServerCollectionIds,
+				this.customizationHarnessService.getActiveDescriptor().hiddenMcpServerCollectionIds
 			);
 		});
 	}

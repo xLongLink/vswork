@@ -14,7 +14,10 @@ export const issueReporterAdditionalRepositoriesSettingId = 'issueReporter.addit
 export const issueReporterRepositoryPattern = '^[a-zA-Z0-9](?:[a-zA-Z0-9]|-(?=[a-zA-Z0-9])){0,38}/(?!\\.{1,2}$)[a-zA-Z0-9_.-]{1,100}$(?![\\r\\n])';
 export const internalIssueReporterUrl = 'https://github.com/microsoft/vscode-internalbacklog';
 
-type IssueTargetData = Pick<IssueReporterData, 'issueSource' | 'extensionId' | 'enabledExtensions' | 'uri' | 'privateUri' | 'additionalRepositories' | 'issueRepository'>;
+type IssueTargetData = Pick<
+	IssueReporterData,
+	'issueSource' | 'extensionId' | 'enabledExtensions' | 'uri' | 'privateUri' | 'additionalRepositories' | 'issueRepository'
+>;
 type IssueProduct = Pick<IProductConfiguration, 'reportIssueUrl' | 'reportMarketplaceIssueUrl'>;
 
 export interface IssueReporterTarget {
@@ -83,13 +86,17 @@ function createIssueReporterTarget(url: string | undefined, privateUrl?: string)
 	if (parsed.hostname.toLowerCase() === 'github.com' && !repository) {
 		return undefined;
 	}
-	const isPublic = isPublicVSCodeIssueUrl(url)
-		|| (repository?.owner.toLowerCase() === 'microsoft' && repository.repositoryName.toLowerCase() === 'vsmarketplace');
+	const isPublic =
+		isPublicVSCodeIssueUrl(url) || (repository?.owner.toLowerCase() === 'microsoft' && repository.repositoryName.toLowerCase() === 'vsmarketplace');
 	const privateRepository = privateUrl ? parseGitHubRepository(privateUrl) : undefined;
-	const isPrivate = !isPublic && ((repository?.owner.toLowerCase() === 'microsoft' && repository.repositoryName.toLowerCase() === 'vscode-internalbacklog')
-		|| (!!privateUrl && (repository && privateRepository
-			? repository.owner.toLowerCase() === privateRepository.owner.toLowerCase() && repository.repositoryName.toLowerCase() === privateRepository.repositoryName.toLowerCase()
-			: isEqual(URI.parse(url), URI.parse(privateUrl)))));
+	const isPrivate =
+		!isPublic &&
+		((repository?.owner.toLowerCase() === 'microsoft' && repository.repositoryName.toLowerCase() === 'vscode-internalbacklog') ||
+			(!!privateUrl &&
+				(repository && privateRepository
+					? repository.owner.toLowerCase() === privateRepository.owner.toLowerCase() &&
+						repository.repositoryName.toLowerCase() === privateRepository.repositoryName.toLowerCase()
+					: isEqual(URI.parse(url), URI.parse(privateUrl)))));
 	return { url, repository, isPrivate, isPublic, external: !repository };
 }
 
@@ -110,10 +117,12 @@ function getDefaultIssueReporterTarget(data: IssueTargetData, product: IssueProd
 		url = URI.revive(data.uri)?.toString(true) ?? product.reportIssueUrl;
 	}
 	const target = createIssueReporterTarget(url, privateUrl);
-	return target && {
-		...target,
-		external: target.external && (data.issueSource === IssueSource.Extension || (data.issueSource !== IssueSource.Marketplace && !!data.uri)),
-	};
+	return (
+		target && {
+			...target,
+			external: target.external && (data.issueSource === IssueSource.Extension || (data.issueSource !== IssueSource.Marketplace && !!data.uri))
+		}
+	);
 }
 
 function supportsRepositorySelection(data: IssueTargetData, target: IssueReporterTarget | undefined): boolean {
@@ -154,8 +163,9 @@ export function resolveIssueReporterTarget(data: IssueTargetData, product: Issue
 	if (!repositoryNameRegex.test(data.issueRepository)) {
 		return undefined;
 	}
-	return getIssueReporterRepositoryChoices(data, product).find(target =>
-		`${target.repository?.owner}/${target.repository?.repositoryName}`.toLowerCase() === data.issueRepository!.toLowerCase());
+	return getIssueReporterRepositoryChoices(data, product).find(
+		target => `${target.repository?.owner}/${target.repository?.repositoryName}`.toLowerCase() === data.issueRepository!.toLowerCase()
+	);
 }
 
 export function getIssueReporterUrlWithTitle(issueTitle: string, issueUrl: string): string {

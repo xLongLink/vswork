@@ -21,7 +21,7 @@ export function createOnboardingClickStep(options: IOnboardingClickStepOptions):
 		...options,
 		allowTargetInteraction: options.allowTargetInteraction ?? true,
 		advanceOnTargetClick: true,
-		missingTarget: options.missingTarget ?? { kind: 'wait', timeoutMs: DEFAULT_TARGET_WAIT_TIMEOUT },
+		missingTarget: options.missingTarget ?? { kind: 'wait', timeoutMs: DEFAULT_TARGET_WAIT_TIMEOUT }
 	});
 }
 
@@ -32,7 +32,7 @@ export function createOnboardingContextStep(options: IOnboardingContextStepOptio
 		openTarget: step.openTarget ?? true,
 		allowTargetInteraction: step.allowTargetInteraction ?? true,
 		advanceWhen: completeWhen,
-		missingTarget: step.missingTarget ?? { kind: 'wait', timeoutMs: DEFAULT_TARGET_WAIT_TIMEOUT },
+		missingTarget: step.missingTarget ?? { kind: 'wait', timeoutMs: DEFAULT_TARGET_WAIT_TIMEOUT }
 	});
 }
 
@@ -40,6 +40,6 @@ function createStep(step: ISpotlightStep): IOnboardingSequenceStep<ISpotlightSte
 	return {
 		id: step.id,
 		kind: SPOTLIGHT_PRESENTATION_KIND,
-		payload: step,
+		payload: step
 	};
 }

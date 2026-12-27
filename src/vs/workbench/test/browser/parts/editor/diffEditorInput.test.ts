@@ -7,22 +7,36 @@ import assert from 'assert';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { DiffEditorInput } from '../../../../common/editor/diffEditorInput.js';
 import { workbenchInstantiationService } from '../../workbenchTestServices.js';
-import { EditorInputCapabilities, EditorResourceAccessor, isDiffEditorInput, isResourceDiffEditorInput, isResourceSideBySideEditorInput, IUntypedEditorInput } from '../../../../common/editor.js';
+import {
+	EditorInputCapabilities,
+	EditorResourceAccessor,
+	isDiffEditorInput,
+	isResourceDiffEditorInput,
+	isResourceSideBySideEditorInput,
+	IUntypedEditorInput
+} from '../../../../common/editor.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('Diff editor input', () => {
-
 	class MyEditorInput extends EditorInput {
-
-		constructor(public resource: URI | undefined = undefined, private readonly _description?: string) {
+		constructor(
+			public resource: URI | undefined = undefined,
+			private readonly _description?: string
+		) {
 			super();
 		}
 
-		override get typeId(): string { return 'myEditorInput'; }
-		override resolve(): any { return null; }
-		override getDescription(): string | undefined { return this._description; }
+		override get typeId(): string {
+			return 'myEditorInput';
+		}
+		override resolve(): any {
+			return null;
+		}
+		override getDescription(): string | undefined {
+			return this._description;
+		}
 
 		override toUntyped() {
 			return { resource: this.resource, options: { override: this.typeId } };
@@ -49,16 +63,20 @@ suite('Diff editor input', () => {
 
 		let counter = 0;
 		const input = disposables.add(new MyEditorInput());
-		disposables.add(input.onWillDispose(() => {
-			assert(true);
-			counter++;
-		}));
+		disposables.add(
+			input.onWillDispose(() => {
+				assert(true);
+				counter++;
+			})
+		);
 
 		const otherInput = disposables.add(new MyEditorInput());
-		disposables.add(otherInput.onWillDispose(() => {
-			assert(true);
-			counter++;
-		}));
+		disposables.add(
+			otherInput.onWillDispose(() => {
+				assert(true);
+				counter++;
+			})
+		);
 
 		const diffInput = instantiationService.createInstance(DiffEditorInput, 'name', 'description', input, otherInput, undefined);
 
@@ -83,15 +101,18 @@ suite('Diff editor input', () => {
 			return diffInput.hasCapability(EditorInputCapabilities.ForceDescription);
 		};
 
-		assert.deepStrictEqual({
-			identical: hasForceDescription('folder', 'folder'),
-			different: hasForceDescription('folder-a', 'folder-b'),
-			missing: hasForceDescription(undefined, undefined),
-		}, {
-			identical: false,
-			different: true,
-			missing: false,
-		});
+		assert.deepStrictEqual(
+			{
+				identical: hasForceDescription('folder', 'folder'),
+				different: hasForceDescription('folder-a', 'folder-b'),
+				missing: hasForceDescription(undefined, undefined)
+			},
+			{
+				identical: false,
+				different: true,
+				missing: false
+			}
+		);
 	});
 
 	test('toUntyped', () => {
@@ -116,10 +137,12 @@ suite('Diff editor input', () => {
 		let otherInput = disposables.add(new MyEditorInput());
 
 		const diffInput = disposables.add(instantiationService.createInstance(DiffEditorInput, 'name', 'description', input, otherInput, undefined));
-		disposables.add(diffInput.onWillDispose(() => {
-			counter++;
-			assert(true);
-		}));
+		disposables.add(
+			diffInput.onWillDispose(() => {
+				counter++;
+				assert(true);
+			})
+		);
 
 		input.dispose();
 
@@ -127,10 +150,12 @@ suite('Diff editor input', () => {
 		otherInput = disposables.add(new MyEditorInput());
 
 		const diffInput2 = disposables.add(instantiationService.createInstance(DiffEditorInput, 'name', 'description', input, otherInput, undefined));
-		disposables.add(diffInput2.onWillDispose(() => {
-			counter++;
-			assert(true);
-		}));
+		disposables.add(
+			diffInput2.onWillDispose(() => {
+				counter++;
+				assert(true);
+			})
+		);
 
 		otherInput.dispose();
 		assert.strictEqual(counter, 2);

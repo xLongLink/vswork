@@ -15,7 +15,6 @@ import { IChatWidget, IChatWidgetService } from '../chat.js';
 
 /** The chat sessions this window shows, and whether its window and their inputs have focus. */
 export class ChatSessionObserver extends Disposable {
-
 	private _active: readonly IActiveChatSession[] = [];
 	private readonly _onDidChangeActiveSessions = this._register(new Emitter<readonly IActiveChatSession[]>());
 	readonly onDidChangeActiveSessions = this._onDidChangeActiveSessions.event;
@@ -24,23 +23,36 @@ export class ChatSessionObserver extends Disposable {
 
 	constructor(
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@IHostService private readonly hostService: IHostService,
+		@IHostService private readonly hostService: IHostService
 	) {
 		super();
 		const watch = (w: IChatWidget) => {
 			if (w.location === ChatAgentLocation.Chat && !this._widgets.has(w)) {
-				this._widgets.set(w, Event.any<unknown>(w.onDidChangeViewModel, w.onDidShow, w.onDidHide, w.inputEditor.onDidFocusEditorText, w.inputEditor.onDidBlurEditorText)(() => this.update()));
+				this._widgets.set(
+					w,
+					Event.any<unknown>(
+						w.onDidChangeViewModel,
+						w.onDidShow,
+						w.onDidHide,
+						w.inputEditor.onDidFocusEditorText,
+						w.inputEditor.onDidBlurEditorText
+					)(() => this.update())
+				);
 			}
 		};
 		this.chatWidgetService.getAllWidgets().forEach(watch);
-		this._register(this.chatWidgetService.onDidAddWidget(w => {
-			watch(w);
-			this.update();
-		}));
-		this._register(this.chatWidgetService.onDidRemoveWidget(w => {
-			this._widgets.deleteAndDispose(w);
-			this.update();
-		}));
+		this._register(
+			this.chatWidgetService.onDidAddWidget(w => {
+				watch(w);
+				this.update();
+			})
+		);
+		this._register(
+			this.chatWidgetService.onDidRemoveWidget(w => {
+				this._widgets.deleteAndDispose(w);
+				this.update();
+			})
+		);
 		this._register(this.chatWidgetService.onDidChangeFocusedWidget(() => this.update()));
 		this._register(this.chatWidgetService.onDidChangeFocusedSession(() => this.update()));
 		this._register(this.hostService.onDidChangeFocus(() => this.update()));
@@ -68,11 +80,13 @@ export class ChatSessionObserver extends Disposable {
 			bySession.set(resource, {
 				resource,
 				windowFocused: (focused && w === last) || !!other?.windowFocused,
-				inputFocused: (focused && w.inputEditor.hasTextFocus()) || !!other?.inputFocused,
+				inputFocused: (focused && w.inputEditor.hasTextFocus()) || !!other?.inputFocused
 			});
 		}
 		const active = [...bySession.values()].sort((a, b) => Number(b.windowFocused) - Number(a.windowFocused));
-		if (!equals(active, this._active, (a, b) => isEqual(a.resource, b.resource) && a.windowFocused === b.windowFocused && a.inputFocused === b.inputFocused)) {
+		if (
+			!equals(active, this._active, (a, b) => isEqual(a.resource, b.resource) && a.windowFocused === b.windowFocused && a.inputFocused === b.inputFocused)
+		) {
 			this._active = active;
 			this._onDidChangeActiveSessions.fire(active);
 		}

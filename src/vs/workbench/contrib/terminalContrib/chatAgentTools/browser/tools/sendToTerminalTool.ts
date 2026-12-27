@@ -13,8 +13,24 @@ import { CommandsRegistry } from '../../../../../../platform/commands/common/com
 import { IConfigurationService } from '../../../../../../platform/configuration/common/configuration.js';
 import { hasKey } from '../../../../../../base/common/types.js';
 import { IChatWidgetService } from '../../../../chat/browser/chat.js';
-import { IChatService, IChatMultiSelectAnswer, IChatQuestionAnswerValue, IChatQuestionCarousel, IChatSingleSelectAnswer } from '../../../../chat/common/chatService/chatService.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../../chat/common/tools/languageModelToolsService.js';
+import {
+	IChatService,
+	IChatMultiSelectAnswer,
+	IChatQuestionAnswerValue,
+	IChatQuestionCarousel,
+	IChatSingleSelectAnswer
+} from '../../../../chat/common/chatService/chatService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../../chat/common/tools/languageModelToolsService.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { ITerminalChatService, ITerminalInstance, ITerminalService } from '../../../../terminal/browser/terminal.js';
 import { getOutput } from '../outputHelpers.js';
@@ -40,17 +56,16 @@ export const SendToTerminalToolData: IToolData = {
 			},
 			command: {
 				type: 'string',
-				description: 'The input text to send to the terminal. The text is sent followed by Enter. Provide an empty or whitespace string to send just Enter (for interactive prompts).'
+				description:
+					'The input text to send to the terminal. The text is sent followed by Enter. Provide an empty or whitespace string to send just Enter (for interactive prompts).'
 			},
 			waitForOutput: {
 				type: 'boolean',
-				description: 'When true, waits for the terminal to become idle (no new output for a short period) before returning, instead of returning immediately. Use this for interactive programs where you need to see the full response to your input. Defaults to false.'
-			},
+				description:
+					'When true, waits for the terminal to become idle (no new output for a short period) before returning, instead of returning immediately. Use this for interactive programs where you need to see the full response to your input. Defaults to false.'
+			}
 		},
-		required: [
-			'id',
-			'command',
-		]
+		required: ['id', 'command']
 	}
 };
 
@@ -92,12 +107,11 @@ CommandsRegistry.registerCommand(FocusTerminalByExecutionIdCommandId, async (acc
 });
 
 export class SendToTerminalTool extends Disposable implements IToolImpl {
-
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IChatService private readonly _chatService: IChatService,
 		@IChatWidgetService private readonly _chatWidgetService: IChatWidgetService,
-		@ITerminalChatService private readonly _terminalChatService: ITerminalChatService,
+		@ITerminalChatService private readonly _terminalChatService: ITerminalChatService
 	) {
 		super();
 	}
@@ -116,17 +130,17 @@ export class SendToTerminalTool extends Disposable implements IToolImpl {
 		const questionText = this._getQuestionContextForTerminal(context.chatSessionResource, args);
 
 		if (isEmptyInput) {
-			invocationMessage.appendMarkdown(localize('send.progressive.enter', "Pressing `Enter` in terminal"));
-			pastTenseMessage.appendMarkdown(localize('send.past.enter', "Pressed `Enter` in terminal"));
+			invocationMessage.appendMarkdown(localize('send.progressive.enter', 'Pressing `Enter` in terminal'));
+			pastTenseMessage.appendMarkdown(localize('send.past.enter', 'Pressed `Enter` in terminal'));
 		} else {
 			const displayCommand = buildCommandDisplayText(args.command);
 			const safeInlineCode = appendEscapedMarkdownInlineCode(displayCommand);
-			invocationMessage.appendMarkdown(localize('send.progressive', "Sending {0} to terminal", safeInlineCode));
-			pastTenseMessage.appendMarkdown(localize('send.past', "Sent {0} to terminal", safeInlineCode));
+			invocationMessage.appendMarkdown(localize('send.progressive', 'Sending {0} to terminal', safeInlineCode));
+			pastTenseMessage.appendMarkdown(localize('send.past', 'Sent {0} to terminal', safeInlineCode));
 		}
 
 		if (questionText) {
-			const replyPrefix = ` (${localize('send.replyingTo', "replying to: ")}`;
+			const replyPrefix = ` (${localize('send.replyingTo', 'replying to: ')}`;
 			invocationMessage.appendMarkdown(replyPrefix);
 			invocationMessage.appendText(questionText);
 			invocationMessage.appendMarkdown(')');
@@ -140,21 +154,26 @@ export class SendToTerminalTool extends Disposable implements IToolImpl {
 		const confirmationMessage = new MarkdownString('', { isTrusted: { enabledCommands: [FocusTerminalByIdCommandId] } });
 		const safeTerminalLabel = appendEscapedMarkdownInlineCode(terminalLabel);
 		const baseMessage = isEmptyInput
-			? localize('send.confirm.message.enter', "Press `Enter` in terminal {0}", safeTerminalLabel)
-			: localize('send.confirm.message', "Run {0} in terminal {1}", appendEscapedMarkdownInlineCode(buildCommandDisplayText(args.command)), safeTerminalLabel);
+			? localize('send.confirm.message.enter', 'Press `Enter` in terminal {0}', safeTerminalLabel)
+			: localize(
+					'send.confirm.message',
+					'Run {0} in terminal {1}',
+					appendEscapedMarkdownInlineCode(buildCommandDisplayText(args.command)),
+					safeTerminalLabel
+				);
 		if (instanceId !== undefined) {
 			const focusUri = createCommandUri(FocusTerminalByIdCommandId, instanceId);
-			confirmationMessage.appendMarkdown(`${baseMessage} — [${localize('focusTerminal', "Focus Terminal")}](${focusUri})`);
+			confirmationMessage.appendMarkdown(`${baseMessage} — [${localize('focusTerminal', 'Focus Terminal')}](${focusUri})`);
 		} else {
 			confirmationMessage.appendMarkdown(baseMessage);
 		}
 
 		// Determine auto-approval, aligned with runInTerminal
 		const chatSessionResource = context.chatSessionResource;
-		const isSessionAutoApproved = chatSessionResource && (
-			isSessionAutoApproveLevel(chatSessionResource, this._configurationService, this._chatWidgetService, this._chatService) ||
-			this._terminalChatService.hasChatSessionAutoApproval(chatSessionResource)
-		);
+		const isSessionAutoApproved =
+			chatSessionResource &&
+			(isSessionAutoApproveLevel(chatSessionResource, this._configurationService, this._chatWidgetService, this._chatService) ||
+				this._terminalChatService.hasChatSessionAutoApproval(chatSessionResource));
 
 		// send_to_terminal normally requires confirmation in default permissions mode
 		// because the text may be arbitrary input (passwords, confirmations, etc.)
@@ -164,16 +183,18 @@ export class SendToTerminalTool extends Disposable implements IToolImpl {
 		// confirmation is redundant.
 		const isAnsweringQuestion = questionText !== undefined;
 		const shouldShowConfirmation = (!isSessionAutoApproved && !isAnsweringQuestion) || context.forceConfirmationReason !== undefined;
-		const confirmationMessages = shouldShowConfirmation ? {
-			title: localize('send.confirm.title', "Send to Terminal"),
-			message: confirmationMessage,
-			allowAutoConfirm: undefined,
-		} : undefined;
+		const confirmationMessages = shouldShowConfirmation
+			? {
+					title: localize('send.confirm.title', 'Send to Terminal'),
+					message: confirmationMessage,
+					allowAutoConfirm: undefined
+				}
+			: undefined;
 
 		return {
 			invocationMessage,
 			pastTenseMessage,
-			confirmationMessages,
+			confirmationMessages
 		};
 	}
 
@@ -339,20 +360,24 @@ export class SendToTerminalTool extends Disposable implements IToolImpl {
 
 		if (!args.id) {
 			return {
-				content: [{
-					kind: 'text',
-					value: `Error: 'id' (the active terminal execution UUID returned by ${TerminalToolId.RunInTerminal}) must be provided.`
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: `Error: 'id' (the active terminal execution UUID returned by ${TerminalToolId.RunInTerminal}) must be provided.`
+					}
+				]
 			};
 		}
 
 		const execution = RunInTerminalTool.getExecution(args.id);
 		if (!execution) {
 			return {
-				content: [{
-					kind: 'text',
-					value: `Error: No active terminal execution found with ID ${args.id}. The terminal may have already been killed or the ID is invalid. The ID must be the exact value returned by ${TerminalToolId.RunInTerminal}.`
-				}]
+				content: [
+					{
+						kind: 'text',
+						value: `Error: No active terminal execution found with ID ${args.id}. The terminal may have already been killed or the ID is invalid. The ID must be the exact value returned by ${TerminalToolId.RunInTerminal}.`
+					}
+				]
 			};
 		}
 
@@ -386,10 +411,12 @@ export class SendToTerminalTool extends Disposable implements IToolImpl {
 			: '';
 
 		return {
-			content: [{
-				kind: 'text',
-				value: `Successfully sent command to terminal ${args.id}.${recentOutput ? `\n\nTerminal output:\n${recentOutput}` : ''}${steering}`
-			}]
+			content: [
+				{
+					kind: 'text',
+					value: `Successfully sent command to terminal ${args.id}.${recentOutput ? `\n\nTerminal output:\n${recentOutput}` : ''}${steering}`
+				}
+			]
 		};
 	}
 
@@ -400,7 +427,7 @@ export class SendToTerminalTool extends Disposable implements IToolImpl {
 	private async _waitForIdleOutput(
 		execution: ReturnType<typeof RunInTerminalTool.getExecution> & {},
 		startMarker: ReturnType<ITerminalInstance['registerMarker']> | undefined,
-		token: CancellationToken,
+		token: CancellationToken
 	): Promise<string> {
 		const maxWaitMs = 30_000; // 30 seconds maximum wait
 		const idleThresholdMs = 2_000; // Consider idle after 2s of no data

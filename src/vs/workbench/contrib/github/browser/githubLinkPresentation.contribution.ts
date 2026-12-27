@@ -8,9 +8,22 @@ import { Disposable, DisposableStore, MutableDisposable, toDisposable } from '..
 import { IObservable, autorun, observableValue } from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
-import { ILinkPresentation, ILinkPresentationProvider, ILinkPresentationService, ILinkPresentationStatus, ILinkPresentationWatcher, LinkPresentationKind } from '../../../../platform/dataChannel/common/dataChannel.js';
+import {
+	ILinkPresentation,
+	ILinkPresentationProvider,
+	ILinkPresentationService,
+	ILinkPresentationStatus,
+	ILinkPresentationWatcher,
+	LinkPresentationKind
+} from '../../../../platform/dataChannel/common/dataChannel.js';
 import { IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
-import { FragmentState, PullRequestChecks, PullRequestCore, PullRequestRef, PullRequestSnapshot } from '../../../../platform/github/common/githubPullRequestService.js';
+import {
+	FragmentState,
+	PullRequestChecks,
+	PullRequestCore,
+	PullRequestRef,
+	PullRequestSnapshot
+} from '../../../../platform/github/common/githubPullRequestService.js';
 import { GitHubHydratableResourceRef, GitHubIssue, GitHubIssueRef, GitHubRepository } from '../../../../platform/github/common/githubQueryService.js';
 import { IGitHubClient } from '../../../../platform/github/common/githubService.js';
 import { GitHubRequestError } from '../../../../platform/github/common/githubTransport.js';
@@ -22,13 +35,11 @@ import { INotificationService, NeverShowAgainScope, Severity } from '../../../..
 import { IWorkbenchContribution, WorkbenchPhase, registerWorkbenchContribution2 } from '../../../common/contributions.js';
 import { IWorkbenchGitHubService } from '../../../services/github/common/githubService.js';
 
-
 const githubRepositoryProviderId = 'workbench.github.repositoryLinkPresentation';
 const githubIssueProviderId = 'workbench.github.issueLinkPresentation';
 const githubPullRequestProviderId = 'workbench.github.pullRequestLinkPresentation';
 
 export class GitHubLinkPresentationContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.githubLinkPresentations';
 
 	private readonly _registrations = this._register(new MutableDisposable<DisposableStore>());
@@ -40,14 +51,16 @@ export class GitHubLinkPresentationContribution extends Disposable implements IW
 		@ILinkPresentationService private readonly _linkPresentationService: ILinkPresentationService,
 		@IDefaultAccountService private readonly _defaultAccountService: IDefaultAccountService,
 		@ILogService logService: ILogService,
-		@INotificationService private readonly _notificationService: INotificationService,
+		@INotificationService private readonly _notificationService: INotificationService
 	) {
 		super();
 		this._provider = this._register(new GitHubLinkPresentationProvider(gitHubService, logService, () => this._showAuthenticationRequiredNotification()));
-		this._register(_defaultAccountService.onDidChangeDefaultAccount(() => {
-			this._authenticationNotification.clear();
-			this._registerProviders();
-		}));
+		this._register(
+			_defaultAccountService.onDidChangeDefaultAccount(() => {
+				this._authenticationNotification.clear();
+				this._registerProviders();
+			})
+		);
 		this._registerProviders();
 	}
 
@@ -59,21 +72,23 @@ export class GitHubLinkPresentationContribution extends Disposable implements IW
 		const handleDisposables = new DisposableStore();
 		const handle = this._notificationService.prompt(
 			Severity.Info,
-			localize('github.authenticationRequired', "Sign in to GitHub to load pull request status and other GitHub link details."),
-			[{
-				label: localize('github.authenticationRequired.signIn', "Sign In"),
-				run: async () => {
-					await this._defaultAccountService.signIn({ additionalScopes: ['repo'] });
-				},
-			}],
+			localize('github.authenticationRequired', 'Sign in to GitHub to load pull request status and other GitHub link details.'),
+			[
+				{
+					label: localize('github.authenticationRequired.signIn', 'Sign In'),
+					run: async () => {
+						await this._defaultAccountService.signIn({ additionalScopes: ['repo'] });
+					}
+				}
+			],
 			{
 				sticky: true,
 				neverShowAgain: {
 					id: 'github.linkPresentation.authenticationRequired',
 					isSecondary: true,
-					scope: NeverShowAgainScope.PROFILE,
-				},
-			},
+					scope: NeverShowAgainScope.PROFILE
+				}
+			}
 		);
 		handleDisposables.add(handle.onDidClose(() => this._authenticationNotification.clear()));
 		handleDisposables.add({ dispose: () => handle.close() });
@@ -92,33 +107,47 @@ export class GitHubLinkPresentationContribution extends Disposable implements IW
 		const ownerAndRepo = `[^/?#]+/[^/?#]+`;
 		const suffix = '(?:[?#].*)?$';
 		const registrations = new DisposableStore();
-		registrations.add(this._linkPresentationService.registerLinkPresentationProvider({
-			id: githubIssueProviderId,
-			uriPattern: new RegExp(`^https://${escapedAuthority}/${ownerAndRepo}/issues/[1-9]\\d*${suffix}`),
-			kind: 'issue',
-		}, this._provider));
-		registrations.add(this._linkPresentationService.registerLinkPresentationProvider({
-			id: githubPullRequestProviderId,
-			uriPattern: new RegExp(`^https://${escapedAuthority}/${ownerAndRepo}/pull/[1-9]\\d*${suffix}`),
-			kind: 'pullRequest',
-		}, this._provider));
-		registrations.add(this._linkPresentationService.registerLinkPresentationProvider({
-			id: githubRepositoryProviderId,
-			uriPattern: new RegExp(`^https://${escapedAuthority}/${ownerAndRepo}/?${suffix}`),
-			kind: 'repository',
-		}, this._provider));
+		registrations.add(
+			this._linkPresentationService.registerLinkPresentationProvider(
+				{
+					id: githubIssueProviderId,
+					uriPattern: new RegExp(`^https://${escapedAuthority}/${ownerAndRepo}/issues/[1-9]\\d*${suffix}`),
+					kind: 'issue'
+				},
+				this._provider
+			)
+		);
+		registrations.add(
+			this._linkPresentationService.registerLinkPresentationProvider(
+				{
+					id: githubPullRequestProviderId,
+					uriPattern: new RegExp(`^https://${escapedAuthority}/${ownerAndRepo}/pull/[1-9]\\d*${suffix}`),
+					kind: 'pullRequest'
+				},
+				this._provider
+			)
+		);
+		registrations.add(
+			this._linkPresentationService.registerLinkPresentationProvider(
+				{
+					id: githubRepositoryProviderId,
+					uriPattern: new RegExp(`^https://${escapedAuthority}/${ownerAndRepo}/?${suffix}`),
+					kind: 'repository'
+				},
+				this._provider
+			)
+		);
 		this._registrations.value = registrations;
 	}
 }
 
 class GitHubLinkPresentationProvider extends Disposable implements ILinkPresentationProvider {
-
 	private readonly _hydrator: GitHubLinkPresentationHydrator;
 
 	constructor(
 		private readonly _gitHubService: IWorkbenchGitHubService,
 		private readonly _logService: ILogService,
-		private readonly _onAuthenticationRequired: () => void,
+		private readonly _onAuthenticationRequired: () => void
 	) {
 		super();
 		this._hydrator = this._register(new GitHubLinkPresentationHydrator(_logService));
@@ -134,7 +163,6 @@ class GitHubLinkPresentationProvider extends Disposable implements ILinkPresenta
 }
 
 class GitHubLinkPresentationHydrator extends Disposable {
-
 	private readonly _disposeToken = cancelOnDispose(this._store);
 	private _pending: {
 		readonly client: IGitHubClient;
@@ -144,9 +172,7 @@ class GitHubLinkPresentationHydrator extends Disposable {
 	}[] = [];
 	private _scheduled = false;
 
-	constructor(
-		private readonly _logService: ILogService,
-	) {
+	constructor(private readonly _logService: ILogService) {
 		super();
 	}
 
@@ -154,9 +180,10 @@ class GitHubLinkPresentationHydrator extends Disposable {
 		if (target.kind === 'pullRequest') {
 			return Promise.resolve();
 		}
-		const resource: GitHubHydratableResourceRef = target.kind === 'repository'
-			? { kind: 'repository', ref: { ...account, owner: target.owner, repo: target.repo } }
-			: { kind: 'issue', ref: { ...account, owner: target.owner, repo: target.repo, number: target.number } };
+		const resource: GitHubHydratableResourceRef =
+			target.kind === 'repository'
+				? { kind: 'repository', ref: { ...account, owner: target.owner, repo: target.repo } }
+				: { kind: 'issue', ref: { ...account, owner: target.owner, repo: target.repo, number: target.number } };
 		const promise = new Promise<void>((resolve, reject) => this._pending.push({ client, resource, resolve, reject }));
 		if (!this._scheduled) {
 			this._scheduled = true;
@@ -184,23 +211,22 @@ class GitHubLinkPresentationHydrator extends Disposable {
 			}
 		}
 
-		await Promise.all([...groups.values()].map(async group => {
-			const resources = [...new Map(group.map(item => [
-				hydrationResourceKey(item.resource),
-				item.resource,
-			])).values()];
-			try {
-				await group[0].client.query.hydrateResources(resources, this._disposeToken);
-				this._logService.trace(`[GitHubLinkPresentation] Hydrated ${resources.length} resource(s) in one request`);
-				for (const item of group) {
-					item.resolve();
+		await Promise.all(
+			[...groups.values()].map(async group => {
+				const resources = [...new Map(group.map(item => [hydrationResourceKey(item.resource), item.resource])).values()];
+				try {
+					await group[0].client.query.hydrateResources(resources, this._disposeToken);
+					this._logService.trace(`[GitHubLinkPresentation] Hydrated ${resources.length} resource(s) in one request`);
+					for (const item of group) {
+						item.resolve();
+					}
+				} catch (error) {
+					for (const item of group) {
+						item.reject(error);
+					}
 				}
-			} catch (error) {
-				for (const item of group) {
-					item.reject(error);
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	override dispose(): void {
@@ -213,7 +239,6 @@ class GitHubLinkPresentationHydrator extends Disposable {
 }
 
 class GitHubLinkPresentationWatcher extends Disposable implements ILinkPresentationWatcher {
-
 	private readonly _presentation = observableValue<ILinkPresentation | undefined>(this, undefined);
 	readonly presentation: IObservable<ILinkPresentation | undefined> = this._presentation;
 
@@ -225,7 +250,7 @@ class GitHubLinkPresentationWatcher extends Disposable implements ILinkPresentat
 		private readonly _gitHubService: IWorkbenchGitHubService,
 		private readonly _hydrator: GitHubLinkPresentationHydrator,
 		private readonly _logService: ILogService,
-		private readonly _onAuthenticationRequired: () => void,
+		private readonly _onAuthenticationRequired: () => void
 	) {
 		super();
 		this._register(_gitHubService.onDidChangeDefaultClient(() => this._initialize()));
@@ -244,7 +269,12 @@ class GitHubLinkPresentationWatcher extends Disposable implements ILinkPresentat
 		void this._initializeSubscription(target, generation, controller, store);
 	}
 
-	private async _initializeSubscription(target: GitHubLinkTarget, generation: number, controller: CancellationTokenSource, store: DisposableStore): Promise<void> {
+	private async _initializeSubscription(
+		target: GitHubLinkTarget,
+		generation: number,
+		controller: CancellationTokenSource,
+		store: DisposableStore
+	): Promise<void> {
 		try {
 			const reference = await this._gitHubService.acquireDefaultAccountClient(controller.token);
 			if (store.isDisposed) {
@@ -262,37 +292,53 @@ class GitHubLinkPresentationWatcher extends Disposable implements ILinkPresentat
 			});
 			switch (target.kind) {
 				case 'repository': {
-					const subscription = store.add(client.query.subscribeRepository({
-						...account,
-						owner: target.owner,
-						repo: target.repo,
-					}, { priority: 'visible' }));
-					store.add(autorun(reader => {
-						const state = subscription.resource.state.read(reader);
-						this._setPresentation(repositoryPresentation(target, state), state.status === 'error' ? state.error : undefined);
-					}));
+					const subscription = store.add(
+						client.query.subscribeRepository(
+							{
+								...account,
+								owner: target.owner,
+								repo: target.repo
+							},
+							{ priority: 'visible' }
+						)
+					);
+					store.add(
+						autorun(reader => {
+							const state = subscription.resource.state.read(reader);
+							this._setPresentation(repositoryPresentation(target, state), state.status === 'error' ? state.error : undefined);
+						})
+					);
 					break;
 				}
 				case 'issue': {
 					const ref: GitHubIssueRef = { ...account, owner: target.owner, repo: target.repo, number: target.number };
 					const subscription = store.add(client.query.subscribeIssue(ref, { priority: 'visible' }));
-					store.add(autorun(reader => {
-						const state = subscription.resource.state.read(reader);
-						this._setPresentation(issuePresentation(target, state), state.status === 'error' ? state.error : undefined);
-					}));
+					store.add(
+						autorun(reader => {
+							const state = subscription.resource.state.read(reader);
+							this._setPresentation(issuePresentation(target, state), state.status === 'error' ? state.error : undefined);
+						})
+					);
 					break;
 				}
 				case 'pullRequest': {
 					const ref: PullRequestRef = { ...account, owner: target.owner, repo: target.repo, number: target.number };
-					const subscription = store.add(client.pullRequests.subscribePullRequest(ref, {
-						priority: 'visible',
-						core: true,
-						checks: { required: true, includeOptional: true },
-					}));
-					store.add(autorun(reader => {
-						const snapshot = subscription.resource.snapshot.read(reader);
-						this._setPresentation(pullRequestPresentation(target, snapshot), snapshot.core.status === 'error' ? snapshot.core.error : undefined);
-					}));
+					const subscription = store.add(
+						client.pullRequests.subscribePullRequest(ref, {
+							priority: 'visible',
+							core: true,
+							checks: { required: true, includeOptional: true }
+						})
+					);
+					store.add(
+						autorun(reader => {
+							const snapshot = subscription.resource.snapshot.read(reader);
+							this._setPresentation(
+								pullRequestPresentation(target, snapshot),
+								snapshot.core.status === 'error' ? snapshot.core.error : undefined
+							);
+						})
+					);
 					break;
 				}
 			}
@@ -304,12 +350,15 @@ class GitHubLinkPresentationWatcher extends Disposable implements ILinkPresentat
 			const errorKind = error instanceof GitHubRequestError ? error.kind : undefined;
 			this._setPresentation(failurePresentation(this._target.kind, errorKind), {
 				kind: errorKind ?? 'unknown',
-				message: error instanceof Error ? error.message : String(error),
+				message: error instanceof Error ? error.message : String(error)
 			});
 		}
 	}
 
-	private _setPresentation(presentation: ILinkPresentation | undefined, error: { readonly kind: RequestErrorKind; readonly message: string } | undefined): void {
+	private _setPresentation(
+		presentation: ILinkPresentation | undefined,
+		error: { readonly kind: RequestErrorKind; readonly message: string } | undefined
+	): void {
 		if (error) {
 			this._logService.warn(`[GitHubLinkPresentation] ${formatTarget(this._target)} failed with '${error.kind}': ${error.message}`);
 		}
@@ -320,20 +369,23 @@ class GitHubLinkPresentationWatcher extends Disposable implements ILinkPresentat
 	}
 }
 
-function repositoryPresentation(target: Extract<GitHubLinkTarget, { kind: 'repository' }>, state: FragmentState<GitHubRepository>): ILinkPresentation | undefined {
+function repositoryPresentation(
+	target: Extract<GitHubLinkTarget, { kind: 'repository' }>,
+	state: FragmentState<GitHubRepository>
+): ILinkPresentation | undefined {
 	if (!state.value) {
 		return state.status === 'error' ? failurePresentation(target.kind, state.error?.kind) : undefined;
 	}
 	const details = [
 		state.value.language,
-		state.value.stars === undefined ? undefined : localize('github.repository.stars', "{0} stars", formatCount(state.value.stars)),
+		state.value.stars === undefined ? undefined : localize('github.repository.stars', '{0} stars', formatCount(state.value.stars))
 	].filter((value): value is string => !!value);
 	return {
 		kind: 'repository',
 		detail: details.length ? details.join(' · ') : undefined,
 		tooltip: `${target.owner}/${target.repo}`,
-		ariaLabel: localize('github.repository.ariaLabel', "GitHub repository {0} slash {1}", target.owner, target.repo),
-		...(state.status !== 'ready' ? { isLoading: true } : {}),
+		ariaLabel: localize('github.repository.ariaLabel', 'GitHub repository {0} slash {1}', target.owner, target.repo),
+		...(state.status !== 'ready' ? { isLoading: true } : {})
 	};
 }
 
@@ -348,8 +400,16 @@ function issuePresentation(target: Extract<GitHubLinkTarget, { kind: 'issue' }>,
 		reference: `#${target.number}`,
 		status,
 		tooltip: `${target.owner}/${target.repo}#${target.number} · ${status.label}`,
-		ariaLabel: localize('github.issue.ariaLabel', "Issue {0} slash {1} number {2}, {3}: {4}", target.owner, target.repo, target.number, status.label, state.value.title),
-		...(state.status !== 'ready' ? { isLoading: true } : {}),
+		ariaLabel: localize(
+			'github.issue.ariaLabel',
+			'Issue {0} slash {1} number {2}, {3}: {4}',
+			target.owner,
+			target.repo,
+			target.number,
+			status.label,
+			state.value.title
+		),
+		...(state.status !== 'ready' ? { isLoading: true } : {})
 	};
 }
 
@@ -359,9 +419,7 @@ function pullRequestPresentation(target: Extract<GitHubLinkTarget, { kind: 'pull
 		return core.status === 'error' ? failurePresentation(target.kind, core.error?.kind) : undefined;
 	}
 	const status = pullRequestStatus(core.value);
-	const checksStatus = status.kind === 'open' || status.kind === 'draft'
-		? pullRequestChecksStatus(snapshot.checks.value)
-		: undefined;
+	const checksStatus = status.kind === 'open' || status.kind === 'draft' ? pullRequestChecksStatus(snapshot.checks.value) : undefined;
 	return {
 		kind: 'pullRequest',
 		title: core.value.title,
@@ -370,69 +428,85 @@ function pullRequestPresentation(target: Extract<GitHubLinkTarget, { kind: 'pull
 		secondaryStatus: checksStatus,
 		tooltip: [target.owner + '/' + target.repo + '#' + target.number, status.label, checksStatus?.label].filter(Boolean).join(' · '),
 		ariaLabel: checksStatus
-			? localize('github.pullRequest.ariaLabelWithChecks', "Pull request {0} slash {1} number {2}, {3}, {4}: {5}", target.owner, target.repo, target.number, status.label, checksStatus.label, core.value.title)
-			: localize('github.pullRequest.ariaLabel', "Pull request {0} slash {1} number {2}, {3}: {4}", target.owner, target.repo, target.number, status.label, core.value.title),
-		...(core.status !== 'ready' ? { isLoading: true } : {}),
+			? localize(
+					'github.pullRequest.ariaLabelWithChecks',
+					'Pull request {0} slash {1} number {2}, {3}, {4}: {5}',
+					target.owner,
+					target.repo,
+					target.number,
+					status.label,
+					checksStatus.label,
+					core.value.title
+				)
+			: localize(
+					'github.pullRequest.ariaLabel',
+					'Pull request {0} slash {1} number {2}, {3}: {4}',
+					target.owner,
+					target.repo,
+					target.number,
+					status.label,
+					core.value.title
+				),
+		...(core.status !== 'ready' ? { isLoading: true } : {})
 	};
 }
 
 function issueStatus(issue: GitHubIssue): ILinkPresentationStatus {
 	if (issue.state === 'open') {
-		return { kind: 'open', label: localize('github.status.open', "Open") };
+		return { kind: 'open', label: localize('github.status.open', 'Open') };
 	}
 	return issue.stateReason === 'not_planned'
-		? { kind: 'notPlanned', label: localize('github.status.notPlanned', "Not planned") }
-		: { kind: 'closed', label: localize('github.status.closed', "Closed") };
+		? { kind: 'notPlanned', label: localize('github.status.notPlanned', 'Not planned') }
+		: { kind: 'closed', label: localize('github.status.closed', 'Closed') };
 }
 
 function pullRequestStatus(pullRequest: PullRequestCore): ILinkPresentationStatus {
 	if (pullRequest.state === 'merged') {
-		return { kind: 'merged', label: localize('github.status.merged', "Merged") };
+		return { kind: 'merged', label: localize('github.status.merged', 'Merged') };
 	}
 	if (pullRequest.state === 'closed') {
-		return { kind: 'closed', label: localize('github.status.closed', "Closed") };
+		return { kind: 'closed', label: localize('github.status.closed', 'Closed') };
 	}
 	return pullRequest.draft
-		? { kind: 'draft', label: localize('github.status.draft', "Draft") }
-		: { kind: 'open', label: localize('github.status.open', "Open") };
+		? { kind: 'draft', label: localize('github.status.draft', 'Draft') }
+		: { kind: 'open', label: localize('github.status.open', 'Open') };
 }
 
 /** Presents the checks that count; see {@link getRequiredPullRequestChecksStatus}. */
 function pullRequestChecksStatus(checks: PullRequestChecks | undefined): ILinkPresentationStatus | undefined {
 	switch (checks ? getRequiredPullRequestChecksStatus(checks) : undefined) {
 		case 'failure':
-			return { kind: 'error', label: localize('github.checks.failed', "Checks failed") };
+			return { kind: 'error', label: localize('github.checks.failed', 'Checks failed') };
 		case 'pending':
-			return { kind: 'pending', label: localize('github.checks.running', "Checks running") };
+			return { kind: 'pending', label: localize('github.checks.running', 'Checks running') };
 		case 'success':
-			return { kind: 'success', label: localize('github.checks.passed', "Checks passed") };
+			return { kind: 'success', label: localize('github.checks.passed', 'Checks passed') };
 		default:
 			return undefined;
 	}
 }
 
 function failurePresentation(kind: LinkPresentationKind, errorKind: RequestErrorKind | undefined): ILinkPresentation {
-	const label = errorKind === 'rateLimit'
-		? localize('github.failure.rateLimited', "Rate limited")
-		: errorKind === 'authentication'
-			? localize('github.failure.authenticationRequired', "Authentication required")
-			: errorKind === 'authorization'
-				? localize('github.failure.accessDenied', "Access denied")
-				: errorKind === 'notFound'
-					? localize('github.failure.notFound', "Not found")
-					: localize('github.failure.unavailable', "Not available");
+	const label =
+		errorKind === 'rateLimit'
+			? localize('github.failure.rateLimited', 'Rate limited')
+			: errorKind === 'authentication'
+				? localize('github.failure.authenticationRequired', 'Authentication required')
+				: errorKind === 'authorization'
+					? localize('github.failure.accessDenied', 'Access denied')
+					: errorKind === 'notFound'
+						? localize('github.failure.notFound', 'Not found')
+						: localize('github.failure.unavailable', 'Not available');
 	return {
 		kind,
 		status: { kind: 'error', label },
-		tooltip: localize('github.failure.tooltip', "GitHub could not load this resource: {0}", label),
-		ariaLabel: localize('github.failure.ariaLabel', "GitHub {0} lookup failed: {1}", kind, label),
+		tooltip: localize('github.failure.tooltip', 'GitHub could not load this resource: {0}', label),
+		ariaLabel: localize('github.failure.ariaLabel', 'GitHub {0} lookup failed: {1}', kind, label)
 	};
 }
 
 function formatTarget(target: GitHubLinkTarget): string {
-	return target.kind === 'repository'
-		? `${target.owner}/${target.repo}`
-		: `${target.owner}/${target.repo}#${target.number}`;
+	return target.kind === 'repository' ? `${target.owner}/${target.repo}` : `${target.owner}/${target.repo}#${target.number}`;
 }
 
 function hydrationResourceKey(resource: GitHubHydratableResourceRef): string {

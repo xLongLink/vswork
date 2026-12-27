@@ -21,15 +21,15 @@ export const PLAYBACK_ROW_HEIGHT = 28;
 export function renderIllustration(illustration: ILevelUpIllustration, altText: string): string {
 	const nonce = generateUuid();
 	const labels = {
-		playing: localize('levelUp.illustration.pause', "Pause Animation"),
-		paused: localize('levelUp.illustration.play', "Play Animation"),
-		ended: localize('levelUp.illustration.restart', "Restart Animation"),
+		playing: localize('levelUp.illustration.pause', 'Pause Animation'),
+		paused: localize('levelUp.illustration.play', 'Play Animation'),
+		ended: localize('levelUp.illustration.restart', 'Restart Animation')
 	};
 	// Shown next to the icon. Each is part of the matching label, so that both name the button alike.
 	const texts = {
-		playing: localize('levelUp.illustration.pauseText', "Pause"),
-		paused: localize('levelUp.illustration.playText', "Play"),
-		ended: localize('levelUp.illustration.restartText', "Restart"),
+		playing: localize('levelUp.illustration.pauseText', 'Pause'),
+		paused: localize('levelUp.illustration.playText', 'Play'),
+		ended: localize('levelUp.illustration.restartText', 'Restart')
 	};
 	const toScript = (value: object) => JSON.stringify(value).replace(/</g, '\\u003c');
 

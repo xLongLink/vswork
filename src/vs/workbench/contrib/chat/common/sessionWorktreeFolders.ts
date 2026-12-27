@@ -77,7 +77,7 @@ export function getWorktreeFilterOptions(folders: Iterable<ISessionWorktreeFolde
 	}
 	const sameName = new Map<string, URI[]>();
 	for (const { folder } of entries) {
-		sameName.set(basename(folder), [...sameName.get(basename(folder)) ?? [], folder]);
+		sameName.set(basename(folder), [...(sameName.get(basename(folder)) ?? []), folder]);
 	}
 	const parents = new Map<URI, string>();
 	for (const folders of sameName.values()) {
@@ -87,7 +87,7 @@ export function getWorktreeFilterOptions(folders: Iterable<ISessionWorktreeFolde
 	}
 	return entries.map(({ key, folder, isRepository }) => {
 		const parent = parents.get(folder);
-		return { key, isRepository, label: parent ? localize('worktreeFilter.labelWithParent', "{0} ({1})", basename(folder), parent) : basename(folder) };
+		return { key, isRepository, label: parent ? localize('worktreeFilter.labelWithParent', '{0} ({1})', basename(folder), parent) : basename(folder) };
 	});
 }
 
@@ -96,7 +96,11 @@ export function getWorktreeFilterOptions(folders: Iterable<ISessionWorktreeFolde
  * and `two/repo.worktrees`; else their whole parent paths, with their authorities.
  */
 function getDistinguishingParents(folders: readonly URI[]): string[] {
-	const segments = folders.map(folder => dirname(folder).path.split('/').filter(segment => segment.length > 0));
+	const segments = folders.map(folder =>
+		dirname(folder)
+			.path.split('/')
+			.filter(segment => segment.length > 0)
+	);
 	const depth = Math.max(...segments.map(parent => parent.length));
 	for (let count = 1; count <= depth; count++) {
 		const parents = segments.map(parent => parent.slice(-count).join('/'));
@@ -123,10 +127,9 @@ export interface IWorktreeFilterSession {
  * folders only, the most recent last. A session is the last one of one folder only, the one it was last shown in.
  */
 export class WorktreeLastSessions {
-
 	private readonly _sessions = new Map<string, string>();
 
-	constructor(private readonly _limit = 50) { }
+	constructor(private readonly _limit = 50) {}
 
 	/** Remembers `session` as the last one of `worktree`, and returns whether that changed anything. */
 	remember(worktree: string, session: string): boolean {
@@ -189,11 +192,18 @@ export class WorktreeLastSessions {
  * works in it already; else the one last shown of it, while it still works there and is not archived; else its most recent
  * session not archived. Archived sessions are never picked.
  */
-export function getWorktreeSessionToOpen(worktree: string, shown: IWorktreeFilterSession | undefined, sessions: readonly IWorktreeFilterSession[], last: string | undefined): IWorktreeFilterSession | undefined {
+export function getWorktreeSessionToOpen(
+	worktree: string,
+	shown: IWorktreeFilterSession | undefined,
+	sessions: readonly IWorktreeFilterSession[],
+	last: string | undefined
+): IWorktreeFilterSession | undefined {
 	if (shown?.worktree === worktree) {
 		return undefined;
 	}
 	const candidates = sessions.filter(session => session.worktree === worktree && !session.isArchived);
-	return candidates.find(session => session.id === last)
-		?? candidates.reduce<IWorktreeFilterSession | undefined>((latest, session) => !latest || session.time > latest.time ? session : latest, undefined);
+	return (
+		candidates.find(session => session.id === last) ??
+		candidates.reduce<IWorktreeFilterSession | undefined>((latest, session) => (!latest || session.time > latest.time ? session : latest), undefined)
+	);
 }

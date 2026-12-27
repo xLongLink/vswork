@@ -10,12 +10,11 @@ import { IUserDataSyncUtilService } from '../../../../platform/userDataSync/comm
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 
 export class UserDataSyncUtilChannelContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.userDataSyncServices';
 
 	constructor(
 		@IUserDataSyncUtilService userDataSyncUtilService: IUserDataSyncUtilService,
-		@ISharedProcessService sharedProcessService: ISharedProcessService,
+		@ISharedProcessService sharedProcessService: ISharedProcessService
 	) {
 		super();
 		sharedProcessService.registerChannel('userDataSyncUtil', ProxyChannel.fromService(userDataSyncUtilService, this._store));

@@ -13,8 +13,11 @@ const labelKey = 'vscode.chat.systemInitiatedLabel';
 const replacedTurnKey = 'vscode.chat.replacedTurn';
 
 export function hasMessagePresentation(message: Message): boolean {
-	return [hiddenKey, requestHiddenKey, labelKey].some(key => !!message._meta && Object.hasOwn(message._meta, key))
-		|| message.text.startsWith(hiddenPrefix) || message.text.startsWith(requestHiddenPrefix);
+	return (
+		[hiddenKey, requestHiddenKey, labelKey].some(key => !!message._meta && Object.hasOwn(message._meta, key)) ||
+		message.text.startsWith(hiddenPrefix) ||
+		message.text.startsWith(requestHiddenPrefix)
+	);
 }
 
 export function readMessagePresentation(message: Message) {
@@ -22,24 +25,28 @@ export function readMessagePresentation(message: Message) {
 	return {
 		hiddenFromTranscript: message._meta?.[hiddenKey] === true || message.text.startsWith(hiddenPrefix),
 		requestHiddenFromTranscript: message._meta?.[requestHiddenKey] === true || message.text.startsWith(requestHiddenPrefix),
-		systemInitiatedLabel: typeof label === 'string' ? label : undefined,
+		systemInitiatedLabel: typeof label === 'string' ? label : undefined
 	};
 }
 
 export function withMessageHiddenFromTranscript(message: Message, hidden: boolean | undefined): Message {
-	return hidden ? {
-		...message,
-		text: message.text.startsWith(hiddenPrefix) ? message.text : hiddenPrefix + message.text,
-		_meta: { ...message._meta, [hiddenKey]: true },
-	} : message;
+	return hidden
+		? {
+				...message,
+				text: message.text.startsWith(hiddenPrefix) ? message.text : hiddenPrefix + message.text,
+				_meta: { ...message._meta, [hiddenKey]: true }
+			}
+		: message;
 }
 
 export function withMessageRequestHiddenFromTranscript(message: Message, hidden: boolean | undefined): Message {
-	return hidden && !readMessagePresentation(message).hiddenFromTranscript ? {
-		...message,
-		text: message.text.startsWith(requestHiddenPrefix) ? message.text : requestHiddenPrefix + message.text,
-		_meta: { ...message._meta, [requestHiddenKey]: true },
-	} : message;
+	return hidden && !readMessagePresentation(message).hiddenFromTranscript
+		? {
+				...message,
+				text: message.text.startsWith(requestHiddenPrefix) ? message.text : requestHiddenPrefix + message.text,
+				_meta: { ...message._meta, [requestHiddenKey]: true }
+			}
+		: message;
 }
 
 export function withMessageSystemInitiatedLabel(message: Message, label: string): Message {

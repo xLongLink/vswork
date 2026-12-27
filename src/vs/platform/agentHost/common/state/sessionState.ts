@@ -27,7 +27,14 @@ import { isMessageHiddenFromTranscript, isMessageRequestHiddenFromTranscript } f
 import { readWorkingDirectoryKeyPolicy } from '../meta/agentWorkingDirectoryKeyPolicyMeta.js';
 export { readUsageInfoMeta, type UsageInfoMeta } from '../meta/agentUsageMeta.js';
 export { getInlineToolInput } from '../partialToolInput.js';
-export { isMessageHiddenFromTranscript, isMessageRequestHiddenFromTranscript, readMessageSystemInitiatedLabel, withMessageHiddenFromTranscript, withMessageRequestHiddenFromTranscript, withMessageSystemInitiatedLabel } from '../meta/agentMessageMeta.js';
+export {
+	isMessageHiddenFromTranscript,
+	isMessageRequestHiddenFromTranscript,
+	readMessageSystemInitiatedLabel,
+	withMessageHiddenFromTranscript,
+	withMessageRequestHiddenFromTranscript,
+	withMessageSystemInitiatedLabel
+} from '../meta/agentMessageMeta.js';
 import { readLegacyTurnError } from './legacyProtocolCompatibility.js';
 import {
 	MessageKind,
@@ -68,35 +75,99 @@ import {
 	type ToolResultSubagentContent,
 	type ToolResultTextContent,
 	type UsageInfo,
-	type Message,
+	type Message
 } from './protocol/state.js';
 
 // Re-export everything from the protocol state module
 export {
-	ChangesetFileStatus, ChangesetOperationScope, ChangesetOperationStatus, ChangesetStatus, CustomizationLoadStatus,
-	CustomizationType, MessageAttachmentKind, MessageKind,
+	ChangesetFileStatus,
+	ChangesetOperationScope,
+	ChangesetOperationStatus,
+	ChangesetStatus,
+	CustomizationLoadStatus,
+	CustomizationType,
+	MessageAttachmentKind,
+	MessageKind,
 	PendingMessageKind,
 	PolicyState,
 	ResponsePartKind,
 	ChatInteractivity,
 	ChatOriginKind,
 	SessionLifecycle,
-	SessionStatus, ToolCallCancellationReason, ToolCallConfirmationReason, ToolCallContributorKind, ToolCallRiskAssessmentKind, ToolCallRiskAssessmentStatus, ToolCallStatus,
+	SessionStatus,
+	ToolCallCancellationReason,
+	ToolCallConfirmationReason,
+	ToolCallContributorKind,
+	ToolCallRiskAssessmentKind,
+	ToolCallRiskAssessmentStatus,
+	ToolCallStatus,
 	ToolResultContentType,
-	TurnState, type ActiveTurn, type AgentCustomization, type AgentCapabilities, type AgentInfo, type AgentSelection, type Annotation, type AnnotationEntry, type AnnotationOrigin, type AnnotationsState, type AnnotationsSummary, type Changeset, type ChangesetFile,
-	type ChangesetOperation, type ChangesetState, type ChatState, type ChatSummary, type ChatOrigin, type CanvasReference, type CanvasState, type ChildCustomization, type ClientPluginCustomization, type ConfigPropertySchema,
+	TurnState,
+	type ActiveTurn,
+	type AgentCustomization,
+	type AgentCapabilities,
+	type AgentInfo,
+	type AgentSelection,
+	type Annotation,
+	type AnnotationEntry,
+	type AnnotationOrigin,
+	type AnnotationsState,
+	type AnnotationsSummary,
+	type Changeset,
+	type ChangesetFile,
+	type ChangesetOperation,
+	type ChangesetState,
+	type ChatState,
+	type ChatSummary,
+	type ChatOrigin,
+	type CanvasReference,
+	type CanvasState,
+	type ChildCustomization,
+	type ClientPluginCustomization,
+	type ConfigPropertySchema,
 	type ConfigSchema,
-	type ContentRef, type Customization, type CustomizationDegradedState,
-	type CustomizationErrorState, type CustomizationLoadedState, type CustomizationLoadingState, type CustomizationLoadState, type DirectoryCustomization, type ErrorInfo, type HookCustomization, type FileEdit as ISessionFileDiff, type ToolResultEmbeddedResourceContent as IToolResultBinaryContent, type MarkdownResponsePart, type McpServerCustomization, type MessageAttachment,
-	type MessageResourceAttachment, type MessageEmbeddedResourceAttachment, type MessageAnnotationsAttachment, type MessageChatAttachment, type ModelSelection, type PendingMessage, type PluginCustomization, type ProjectInfo, type PromptCustomization, type ReasoningResponsePart,
-	type ErrorResponsePart, type ResponsePart,
-	type RootState, type RuleCustomization, type SessionActiveClient,
-	type AutomationState, type AutomationRunState,
+	type ContentRef,
+	type Customization,
+	type CustomizationDegradedState,
+	type CustomizationErrorState,
+	type CustomizationLoadedState,
+	type CustomizationLoadingState,
+	type CustomizationLoadState,
+	type DirectoryCustomization,
+	type ErrorInfo,
+	type HookCustomization,
+	type FileEdit as ISessionFileDiff,
+	type ToolResultEmbeddedResourceContent as IToolResultBinaryContent,
+	type MarkdownResponsePart,
+	type McpServerCustomization,
+	type MessageAttachment,
+	type MessageResourceAttachment,
+	type MessageEmbeddedResourceAttachment,
+	type MessageAnnotationsAttachment,
+	type MessageChatAttachment,
+	type ModelSelection,
+	type PendingMessage,
+	type PluginCustomization,
+	type ProjectInfo,
+	type PromptCustomization,
+	type ReasoningResponsePart,
+	type ErrorResponsePart,
+	type ResponsePart,
+	type RootState,
+	type RuleCustomization,
+	type SessionActiveClient,
+	type AutomationState,
+	type AutomationRunState,
 	type SessionConfigState,
 	type ChatConfigState,
 	type SessionModelInfo,
 	type SessionState,
-	type SessionSummary, type SkillCustomization, type Snapshot, type StringOrMarkdown, type TerminalState, type TextRange,
+	type SessionSummary,
+	type SkillCustomization,
+	type Snapshot,
+	type StringOrMarkdown,
+	type TerminalState,
+	type TextRange,
 	type ToolAnnotations,
 	type ToolCallCancelledState,
 	type ToolCallCompletedState,
@@ -111,13 +182,17 @@ export {
 	type ToolCallState,
 	type ToolCallStreamingState,
 	type ToolCallContributor,
-	type ToolDefinition, type ToolInput, type ToolResultContent,
+	type ToolDefinition,
+	type ToolInput,
+	type ToolResultContent,
 	type ToolResultFileEditContent,
 	type TerminalCommandResult,
 	type ToolResultSubagentContent,
 	type ToolResultTerminalContent,
 	type ToolResultTextContent,
-	type Turn, type URI, type UsageInfo,
+	type Turn,
+	type URI,
+	type UsageInfo,
 	type Message
 } from './protocol/state.js';
 
@@ -133,7 +208,7 @@ export function createErrorResponsePart(error: ErrorInfo, resumable = false): Er
 	return {
 		kind: ResponsePartKind.Error,
 		error,
-		...(resumable ? { resumable: true } : {}),
+		...(resumable ? { resumable: true } : {})
 	};
 }
 
@@ -152,27 +227,32 @@ export function mergeLogicalTurnUsage(previous: UsageInfo | undefined, current: 
 	const turnTokenTotals = mergeTurnTokenTotals(previousMeta.turnTokenTotals, currentMeta.turnTokenTotals);
 	const directTotalNanoAiu = sumDefined(previousMeta.directCopilotUsage?.totalNanoAiu, currentMeta.directCopilotUsage?.totalNanoAiu);
 	const directTurnTokenTotals = mergeTurnTokenTotals(previousMeta.directTurnTokenTotals, currentMeta.directTurnTokenTotals);
-	const meta = previous._meta !== undefined || current._meta !== undefined ? {
-		...previous._meta,
-		...current._meta,
-		...(cost !== undefined ? { cost } : {}),
-		...(previousMeta.copilotUsage || currentMeta.copilotUsage ? {
-			copilotUsage: {
-				...previousMeta.copilotUsage,
-				...currentMeta.copilotUsage,
-				...(totalNanoAiu !== undefined ? { totalNanoAiu } : {}),
-			},
-		} : {}),
-		...(turnTokenTotals ? { turnTokenTotals } : {}),
-		...(directTotalNanoAiu !== undefined ? { directCopilotUsage: { totalNanoAiu: directTotalNanoAiu } } : {}),
-		...(directTurnTokenTotals ? { directTurnTokenTotals } : {}),
-	} : undefined;
+	const meta =
+		previous._meta !== undefined || current._meta !== undefined
+			? {
+					...previous._meta,
+					...current._meta,
+					...(cost !== undefined ? { cost } : {}),
+					...(previousMeta.copilotUsage || currentMeta.copilotUsage
+						? {
+								copilotUsage: {
+									...previousMeta.copilotUsage,
+									...currentMeta.copilotUsage,
+									...(totalNanoAiu !== undefined ? { totalNanoAiu } : {})
+								}
+							}
+						: {}),
+					...(turnTokenTotals ? { turnTokenTotals } : {}),
+					...(directTotalNanoAiu !== undefined ? { directCopilotUsage: { totalNanoAiu: directTotalNanoAiu } } : {}),
+					...(directTurnTokenTotals ? { directTurnTokenTotals } : {})
+				}
+			: undefined;
 
 	return {
 		...previous,
 		...current,
 		model: current.model ?? previous.model,
-		...(meta ? { _meta: meta } : {}),
+		...(meta ? { _meta: meta } : {})
 	};
 }
 
@@ -185,14 +265,19 @@ function mergeTurnTokenTotals(previous: UsageInfoMeta['turnTokenTotals'], curren
 		return undefined;
 	}
 	const totals = new Map<string, ITurnTokenTotal>();
-	for (const total of [...previous ?? [], ...current ?? []]) {
+	for (const total of [...(previous ?? []), ...(current ?? [])]) {
 		const existing = totals.get(total.model);
-		totals.set(total.model, existing ? {
-			model: total.model,
-			inputTokens: existing.inputTokens + total.inputTokens,
-			cachedTokens: existing.cachedTokens + total.cachedTokens,
-			outputTokens: existing.outputTokens + total.outputTokens,
-		} : { ...total });
+		totals.set(
+			total.model,
+			existing
+				? {
+						model: total.model,
+						inputTokens: existing.inputTokens + total.inputTokens,
+						cachedTokens: existing.cachedTokens + total.cachedTokens,
+						outputTokens: existing.outputTokens + total.outputTokens
+					}
+				: { ...total }
+		);
 	}
 	return [...totals.values()];
 }
@@ -238,9 +323,11 @@ export function isAhpAutomationRunChannel(uri: string): boolean {
  * A hidden workspace-continuation request is also a real provider turn.
  */
 export function isHostNoticeTurn(turn: { readonly message: Message }): boolean {
-	return turn.message.origin.kind === MessageKind.SystemNotification
-		&& (isMessageHiddenFromTranscript(turn.message) || isMessageRequestHiddenFromTranscript(turn.message))
-		&& !isAgentWorkspaceContinuationMessage(turn.message);
+	return (
+		turn.message.origin.kind === MessageKind.SystemNotification &&
+		(isMessageHiddenFromTranscript(turn.message) || isMessageRequestHiddenFromTranscript(turn.message)) &&
+		!isAgentWorkspaceContinuationMessage(turn.message)
+	);
 }
 
 /** Returns the last turn id that can own file changes, or `undefined` if there is none. */
@@ -352,17 +439,17 @@ export function hasReportedUsage(usage: UsageInfo | undefined): boolean {
 	}
 	const meta = readUsageInfoMeta(usage);
 	// Negative totals are treated as absent, matching how credits are read for display.
-	return (typeof meta.copilotUsage?.totalNanoAiu === 'number' && meta.copilotUsage.totalNanoAiu >= 0)
+	return (
+		(typeof meta.copilotUsage?.totalNanoAiu === 'number' && meta.copilotUsage.totalNanoAiu >= 0) ||
 		// A report can carry only the session total — a compaction billed while no turn
 		// was active advances it without any per-event billing payload — and that is
 		// still consumption worth showing.
-		|| (typeof meta.copilotUsage?.sessionTotalNanoAiu === 'number' && meta.copilotUsage.sessionTotalNanoAiu >= 0)
-		|| (typeof meta.cost === 'number' && meta.cost >= 0);
+		(typeof meta.copilotUsage?.sessionTotalNanoAiu === 'number' && meta.copilotUsage.sessionTotalNanoAiu >= 0) ||
+		(typeof meta.cost === 'number' && meta.cost >= 0)
+	);
 }
 
-export {
-	ChangesetOperationTargetKind, type ChangesetOperationFollowUp, type ChangesetOperationTarget
-} from './protocol/commands.js';
+export { ChangesetOperationTargetKind, type ChangesetOperationFollowUp, type ChangesetOperationTarget } from './protocol/commands.js';
 
 // Canonical chat-input type names (the protocol renamed the former
 // `SessionInput*` types to `ChatInput*` when input requests moved onto the
@@ -377,7 +464,7 @@ export {
 	type ChatInputOption,
 	type ChatInputQuestion,
 	type ChatInputRequest,
-	type InputRequestResponsePart,
+	type InputRequestResponsePart
 } from './protocol/state.js';
 
 // ---- File edit kind ---------------------------------------------------------
@@ -394,7 +481,7 @@ export const enum FileEditKind {
 	/** File deletion (no after state). */
 	Delete = 'delete',
 	/** File rename/move (different before and after URIs). */
-	Rename = 'rename',
+	Rename = 'rename'
 }
 
 // ---- Well-known URIs --------------------------------------------------------
@@ -423,7 +510,9 @@ export function buildResourceWatchChannelUri(descriptor: {
 	readonly includes?: { items: readonly string[] };
 }): string {
 	const payload: Record<string, unknown> = { root: descriptor.root };
-	if (descriptor.recursive) { payload.recursive = true; }
+	if (descriptor.recursive) {
+		payload.recursive = true;
+	}
 	if (descriptor.excludes && descriptor.excludes.items.length > 0) {
 		payload.excludes = [...descriptor.excludes.items];
 	}
@@ -440,12 +529,14 @@ export function buildResourceWatchChannelUri(descriptor: {
  * `uri` is not a well-formed `ahp-resource-watch:` URI — callers should
  * surface that as a not-found error to the client.
  */
-export function parseResourceWatchChannelUri(uri: string): {
-	root: string;
-	recursive: boolean;
-	excludes?: { items: string[] };
-	includes?: { items: string[] };
-} | undefined {
+export function parseResourceWatchChannelUri(uri: string):
+	| {
+			root: string;
+			recursive: boolean;
+			excludes?: { items: string[] };
+			includes?: { items: string[] };
+	  }
+	| undefined {
 	let parsed: ResourceURI;
 	try {
 		parsed = ResourceURI.parse(uri);
@@ -469,7 +560,7 @@ export function parseResourceWatchChannelUri(uri: string): {
 			root: payload.root,
 			recursive: payload.recursive === true,
 			...(Array.isArray(payload.excludes) ? { excludes: { items: payload.excludes.filter((x): x is string => typeof x === 'string') } } : {}),
-			...(Array.isArray(payload.includes) ? { includes: { items: payload.includes.filter((x): x is string => typeof x === 'string') } } : {}),
+			...(Array.isArray(payload.includes) ? { includes: { items: payload.includes.filter((x): x is string => typeof x === 'string') } } : {})
 		};
 	} catch {
 		return undefined;
@@ -626,15 +717,20 @@ export function parseSubagentSessionUri(uri: ProtocolURI | ResourceURI): { paren
 	if (match?.groups) {
 		return {
 			parentSession: resource.with({ path: match.groups.parentPath }),
-			toolCallId: match.groups.toolCallId,
+			toolCallId: match.groups.toolCallId
 		};
 	}
 	const legacyPrefix = `${SUBAGENT_URI_SEGMENT}/`;
-	if (resource.scheme === 'copilotcli' && !resource.authority && !resource.query
-		&& resource.fragment.startsWith(legacyPrefix) && resource.fragment.length > legacyPrefix.length) {
+	if (
+		resource.scheme === 'copilotcli' &&
+		!resource.authority &&
+		!resource.query &&
+		resource.fragment.startsWith(legacyPrefix) &&
+		resource.fragment.length > legacyPrefix.length
+	) {
 		return {
 			parentSession: resource.with({ fragment: '' }),
-			toolCallId: resource.fragment.slice(legacyPrefix.length),
+			toolCallId: resource.fragment.slice(legacyPrefix.length)
 		};
 	}
 	return undefined;
@@ -660,7 +756,7 @@ export function buildSubagentSessionUriPrefix(parentSession: ProtocolURI | Resou
 export function createRootState(): RootState {
 	return {
 		agents: [],
-		activeSessions: 0,
+		activeSessions: 0
 	};
 }
 
@@ -678,14 +774,26 @@ export function createSessionState(summary: SessionSummary): SessionState {
 		lifecycle: SessionLifecycle.Creating,
 		activeClients: [],
 		chats: [],
-		defaultChat: undefined,
+		defaultChat: undefined
 	};
-	if (summary.activity !== undefined) { state.activity = summary.activity; }
-	if (summary.project !== undefined) { state.project = summary.project; }
-	if (summary.workingDirectories !== undefined) { state.workingDirectories = summary.workingDirectories; }
-	if (summary.annotations !== undefined) { state.annotations = summary.annotations; }
-	if (summary._meta !== undefined) { state._meta = summary._meta; }
-	if (summary.origin !== undefined) { state.origin = summary.origin; }
+	if (summary.activity !== undefined) {
+		state.activity = summary.activity;
+	}
+	if (summary.project !== undefined) {
+		state.project = summary.project;
+	}
+	if (summary.workingDirectories !== undefined) {
+		state.workingDirectories = summary.workingDirectories;
+	}
+	if (summary.annotations !== undefined) {
+		state.annotations = summary.annotations;
+	}
+	if (summary._meta !== undefined) {
+		state._meta = summary._meta;
+	}
+	if (summary.origin !== undefined) {
+		state.origin = summary.origin;
+	}
 	return state;
 }
 
@@ -708,7 +816,7 @@ export function createChatState(summary: ChatSummary): ChatState {
 		...(summary.movable !== undefined ? { movable: summary.movable } : {}),
 		...(summary.provider !== undefined ? { provider: summary.provider } : {}),
 		turns: [],
-		activeTurn: undefined,
+		activeTurn: undefined
 	};
 }
 
@@ -725,9 +833,11 @@ export function createDefaultChatSummary(session: SessionSummary, chatUri: Proto
 		title: session.title,
 		status: session.status & STATUS_ACTIVITY_MASK,
 		modifiedAt: session.modifiedAt,
-		origin: { kind: ChatOriginKind.User },
+		origin: { kind: ChatOriginKind.User }
 	};
-	if (session.activity !== undefined) { summary.activity = session.activity; }
+	if (session.activity !== undefined) {
+		summary.activity = session.activity;
+	}
 	// `workingDirectories` is deliberately NOT copied: per the protocol it is a
 	// per-chat SUBSET override and, when absent, the chat inherits the session's
 	// full set of working directories (see `mergeSessionWithDefaultChat`).
@@ -743,10 +853,11 @@ const STATUS_ACTIVITY_MASK = (1 << 5) - 1;
 
 /** Whether the active turn has a `PendingConfirmation` tool call auto-approved by the session's bypass setting. */
 function hasAutoApprovedPendingConfirmation(state: ChatState): boolean {
-	return !!state.activeTurn?.responseParts.some(part =>
-		part.kind === ResponsePartKind.ToolCall
-		&& part.toolCall.status === ToolCallStatus.PendingConfirmation
-		&& readToolCallMeta(part.toolCall).autoApproveBySetting === true,
+	return !!state.activeTurn?.responseParts.some(
+		part =>
+			part.kind === ResponsePartKind.ToolCall &&
+			part.toolCall.status === ToolCallStatus.PendingConfirmation &&
+			readToolCallMeta(part.toolCall).autoApproveBySetting === true
 	);
 }
 
@@ -766,8 +877,7 @@ function chatAwaitsUserInput(state: ChatState): boolean {
 		if (status === ToolCallStatus.PendingResultConfirmation || status === ToolCallStatus.AuthRequired) {
 			return true;
 		}
-		return status === ToolCallStatus.PendingConfirmation
-			&& readToolCallMeta(part.toolCall).autoApproveBySetting !== true;
+		return status === ToolCallStatus.PendingConfirmation && readToolCallMeta(part.toolCall).autoApproveBySetting !== true;
 	});
 }
 
@@ -801,15 +911,29 @@ export function chatSummaryFromState(state: ChatState): ChatSummary {
 		resource: state.resource,
 		title: state.title,
 		status: chatSummaryStatus(state),
-		modifiedAt: state.modifiedAt,
+		modifiedAt: state.modifiedAt
 	};
-	if (state.activity !== undefined) { summary.activity = state.activity; }
-	if (state.origin !== undefined) { summary.origin = state.origin; }
-	if (state.interactivity !== undefined) { summary.interactivity = state.interactivity; }
-	if (state.workingDirectories !== undefined) { summary.workingDirectories = state.workingDirectories; }
-	if (state.changes !== undefined) { summary.changes = state.changes; }
-	if (state.movable !== undefined) { summary.movable = state.movable; }
-	if (state.provider !== undefined) { summary.provider = state.provider; }
+	if (state.activity !== undefined) {
+		summary.activity = state.activity;
+	}
+	if (state.origin !== undefined) {
+		summary.origin = state.origin;
+	}
+	if (state.interactivity !== undefined) {
+		summary.interactivity = state.interactivity;
+	}
+	if (state.workingDirectories !== undefined) {
+		summary.workingDirectories = state.workingDirectories;
+	}
+	if (state.changes !== undefined) {
+		summary.changes = state.changes;
+	}
+	if (state.movable !== undefined) {
+		summary.movable = state.movable;
+	}
+	if (state.provider !== undefined) {
+		summary.provider = state.provider;
+	}
 	return summary;
 }
 
@@ -851,7 +975,7 @@ export function createActiveTurn(id: string, message: Message, startedAt: string
 		startedAt,
 		message,
 		responseParts: [],
-		usage: undefined,
+		usage: undefined
 	};
 }
 
@@ -872,7 +996,7 @@ export const enum StateComponents {
 	Annotations,
 	AutomationCatalog,
 	AutomationRun,
-	Canvas,
+	Canvas
 }
 
 export type ComponentToState = {
@@ -996,13 +1120,20 @@ export function getAgentHostChatId(resource: ResourceURI | string): string {
 	return chatId !== undefined && chatId !== DEFAULT_CHAT_ID ? chatId : resource.toString();
 }
 
-const sessionChatResourceIndexes = new WeakMap<readonly Pick<ChatSummary, 'resource'>[], {
-	readonly byResource: ReadonlyMap<string, ProtocolURI>;
-	readonly byId: ReadonlyMap<string, ProtocolURI>;
-}>();
+const sessionChatResourceIndexes = new WeakMap<
+	readonly Pick<ChatSummary, 'resource'>[],
+	{
+		readonly byResource: ReadonlyMap<string, ProtocolURI>;
+		readonly byId: ReadonlyMap<string, ProtocolURI>;
+	}
+>();
 
 /** Resolves a client chat id against the immutable catalog, preferring exact resources over short ids. */
-export function getSessionChatResource(state: { readonly chats: readonly Pick<ChatSummary, 'resource'>[] }, chatId: string, defaultChat: ProtocolURI | undefined): ProtocolURI | undefined {
+export function getSessionChatResource(
+	state: { readonly chats: readonly Pick<ChatSummary, 'resource'>[] },
+	chatId: string,
+	defaultChat: ProtocolURI | undefined
+): ProtocolURI | undefined {
 	if (chatId === DEFAULT_CHAT_ID) {
 		return defaultChat;
 	}
@@ -1028,7 +1159,11 @@ export function getSessionChatResource(state: { readonly chats: readonly Pick<Ch
 }
 
 /** Returns `true` when `chatId` addresses the session's advertised `defaultChat` (rule 7 matching, exact URI first). */
-export function isSessionDefaultChatId(state: { readonly chats: readonly Pick<ChatSummary, 'resource'>[] }, chatId: string, defaultChat: ProtocolURI | undefined): boolean {
+export function isSessionDefaultChatId(
+	state: { readonly chats: readonly Pick<ChatSummary, 'resource'>[] },
+	chatId: string,
+	defaultChat: ProtocolURI | undefined
+): boolean {
 	return defaultChat !== undefined && getSessionChatResource(state, chatId, defaultChat)?.toString() === defaultChat.toString();
 }
 
@@ -1087,7 +1222,7 @@ export function mergeSessionWithDefaultChat(session: SessionState, chat: ChatSta
 		activeTurn: chat?.activeTurn,
 		steeringMessage: chat?.steeringMessage,
 		queuedMessages: chat?.queuedMessages,
-		draft: chat?.draft,
+		draft: chat?.draft
 	};
 }
 
@@ -1134,9 +1269,12 @@ const fileMatchCaseUriComparer = new ExtUri(uri => uri.scheme !== Schemas.file);
 /** The comparer that derives working-directory keys the way the session's host does. */
 function getHostWorkingDirectoryUriComparer(meta: SessionSummaryMeta | undefined): IExtUri {
 	switch (readWorkingDirectoryKeyPolicy(meta)) {
-		case 'ignoreCase': return extUriIgnorePathCase;
-		case 'matchCase': return fileMatchCaseUriComparer;
-		default: return extUriBiasedIgnorePathCase;
+		case 'ignoreCase':
+			return extUriIgnorePathCase;
+		case 'matchCase':
+			return fileMatchCaseUriComparer;
+		default:
+			return extUriBiasedIgnorePathCase;
 	}
 }
 
@@ -1228,9 +1366,7 @@ export function readSessionPromptCacheState(meta: SessionMeta | undefined): ISes
 		return undefined;
 	}
 	const raw = value as Record<string, unknown>;
-	return typeof raw.modelId === 'string' && typeof raw.cacheExpiresAt === 'string'
-		? { modelId: raw.modelId, cacheExpiresAt: raw.cacheExpiresAt }
-		: undefined;
+	return typeof raw.modelId === 'string' && typeof raw.cacheExpiresAt === 'string' ? { modelId: raw.modelId, cacheExpiresAt: raw.cacheExpiresAt } : undefined;
 }
 
 /** Returns session metadata with the prompt-cache slot updated or removed. */
@@ -1312,9 +1448,8 @@ function validateSessionFolderPickerDecision(value: unknown): ISessionFolderPick
 export function withSessionFolderPickerDecision(meta: SessionMeta | undefined, decision: ISessionFolderPickerDecision | undefined): SessionMeta | undefined {
 	const next: SessionMeta = { ...meta };
 	if (decision) {
-		next[SESSION_META_FOLDER_PICKER_KEY] = decision.primary !== undefined
-			? { hidden: decision.hidden, primary: decision.primary }
-			: { hidden: decision.hidden };
+		next[SESSION_META_FOLDER_PICKER_KEY] =
+			decision.primary !== undefined ? { hidden: decision.hidden, primary: decision.primary } : { hidden: decision.hidden };
 	} else {
 		delete next[SESSION_META_FOLDER_PICKER_KEY];
 	}
@@ -1381,7 +1516,7 @@ export interface ISessionGitState {
 
 export const enum SessionSourceControlOutcome {
 	Merge = 'merge',
-	PullRequest = 'pullRequest',
+	PullRequest = 'pullRequest'
 }
 
 /** Durable source-control workflow provenance for a session. */
@@ -1409,9 +1544,8 @@ export function readSessionSourceControlState(meta: SessionMeta | undefined): IS
 	}
 
 	const rawLatestOutcome = raw.latestOutcome;
-	const latestOutcome = rawLatestOutcome === SessionSourceControlOutcome.Merge || rawLatestOutcome === SessionSourceControlOutcome.PullRequest
-		? rawLatestOutcome
-		: undefined;
+	const latestOutcome =
+		rawLatestOutcome === SessionSourceControlOutcome.Merge || rawLatestOutcome === SessionSourceControlOutcome.PullRequest ? rawLatestOutcome : undefined;
 	if (!merge && (!latestOutcome || latestOutcome === SessionSourceControlOutcome.Merge)) {
 		return undefined;
 	}
@@ -1494,19 +1628,18 @@ function normalizeSessionPullRequestUrls(urls: readonly string[]): string[] {
 	const normalizedUrls = urls.map(url => {
 		const match = /^https:\/\/(?<host>[^/]+)\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/pull\/(?<number>\d+)\/?$/.exec(url);
 		const groups = match?.groups;
-		return groups
-			? `https://${groups.host.toLowerCase()}/${groups.owner}/${groups.repo}/pull/${groups.number}`
-			: url;
+		return groups ? `https://${groups.host.toLowerCase()}/${groups.owner}/${groups.repo}/pull/${groups.number}` : url;
 	});
 	return distinct(normalizedUrls, getPullRequestUrlKey).slice(0, MAX_SESSION_PULL_REQUEST_REFERENCES);
 }
 
 /** Returns GitHub state with `pullRequestUrl` moved to the front of its bounded history. */
-export function withMostRecentSessionPullRequest(gitHubState: ISessionGitHubState | undefined, pullRequestUrl: string, branchName: string): ISessionGitHubState {
-	const pullRequestUrls = normalizeSessionPullRequestUrls([
-		pullRequestUrl,
-		...(gitHubState?.pullRequestUrls ?? [])
-	]);
+export function withMostRecentSessionPullRequest(
+	gitHubState: ISessionGitHubState | undefined,
+	pullRequestUrl: string,
+	branchName: string
+): ISessionGitHubState {
+	const pullRequestUrls = normalizeSessionPullRequestUrls([pullRequestUrl, ...(gitHubState?.pullRequestUrls ?? [])]);
 	const normalizedPullRequestUrl = pullRequestUrls[0]?.toLowerCase();
 	const stateApplies = gitHubState?.pullRequestStateUrl?.toLowerCase() === normalizedPullRequestUrl;
 
@@ -1515,35 +1648,35 @@ export function withMostRecentSessionPullRequest(gitHubState: ISessionGitHubStat
 		pullRequestBranchName: branchName,
 		...(stateApplies && gitHubState?.pullRequestState && gitHubState.pullRequestStateUrl
 			? { pullRequestState: gitHubState.pullRequestState, pullRequestStateUrl: gitHubState.pullRequestStateUrl }
-			: {}),
+			: {})
 	};
 }
 
 /** Returns state that promotes a pull request from the folder baseline into the session. */
-export function withMostRecentRelatedSessionPullRequest(gitHubState: ISessionGitHubState | undefined, pullRequestUrl: string, branchName: string): ISessionGitHubState {
+export function withMostRecentRelatedSessionPullRequest(
+	gitHubState: ISessionGitHubState | undefined,
+	pullRequestUrl: string,
+	branchName: string
+): ISessionGitHubState {
 	const next = withMostRecentSessionPullRequest(gitHubState, pullRequestUrl, branchName);
 	const promotedUrl = normalizeSessionPullRequestUrls([pullRequestUrl])[0]?.toLowerCase();
 	const initialPullRequestUrls = gitHubState?.initialPullRequestUrls;
-	const associatedPullRequestUrls = normalizeSessionPullRequestUrls([
-		pullRequestUrl,
-		...(gitHubState?.associatedPullRequestUrls ?? [])
-	]);
+	const associatedPullRequestUrls = normalizeSessionPullRequestUrls([pullRequestUrl, ...(gitHubState?.associatedPullRequestUrls ?? [])]);
 	return {
 		...next,
 		associatedPullRequestUrls,
-		...(initialPullRequestUrls !== undefined ? {
-			initialPullRequestUrls: initialPullRequestUrls.filter(url => url.toLowerCase() !== promotedUrl)
-		} : {}),
+		...(initialPullRequestUrls !== undefined
+			? {
+					initialPullRequestUrls: initialPullRequestUrls.filter(url => url.toLowerCase() !== promotedUrl)
+				}
+			: {})
 	};
 }
 
 /** Returns state that records a pull request in the folder-session baseline. */
 export function withInitialSessionPullRequest(gitHubState: ISessionGitHubState | undefined, pullRequestUrl?: string): ISessionGitHubState {
 	return {
-		initialPullRequestUrls: normalizeSessionPullRequestUrls([
-			...(pullRequestUrl ? [pullRequestUrl] : []),
-			...(gitHubState?.initialPullRequestUrls ?? [])
-		])
+		initialPullRequestUrls: normalizeSessionPullRequestUrls([...(pullRequestUrl ? [pullRequestUrl] : []), ...(gitHubState?.initialPullRequestUrls ?? [])])
 	};
 }
 
@@ -1571,22 +1704,54 @@ export function parseSessionGitState(value: unknown): ISessionGitState | undefin
 		githubHeadOwner?: string;
 		githubRepo?: string;
 	} = {};
-	if (typeof raw.hasGitRemote === 'boolean') { result.hasGitRemote = raw.hasGitRemote; }
-	if (typeof raw.hasGitHubRemote === 'boolean') { result.hasGitHubRemote = raw.hasGitHubRemote; }
-	if (typeof raw.branchName === 'string') { result.branchName = raw.branchName; }
-	if (typeof raw.isDetachedHead === 'boolean') { result.isDetachedHead = raw.isDetachedHead; }
-	if (typeof raw.baseBranchName === 'string') { result.baseBranchName = raw.baseBranchName; }
-	if (typeof raw.baseBranchRef === 'string') { result.baseBranchRef = raw.baseBranchRef; }
-	if (typeof raw.upstreamBranchName === 'string') { result.upstreamBranchName = raw.upstreamBranchName; }
-	if (typeof raw.defaultBranchName === 'string') { result.defaultBranchName = raw.defaultBranchName; }
-	if (typeof raw.defaultRemoteBranchName === 'string') { result.defaultRemoteBranchName = raw.defaultRemoteBranchName; }
-	if (typeof raw.incomingChanges === 'number') { result.incomingChanges = raw.incomingChanges; }
-	if (typeof raw.outgoingChanges === 'number') { result.outgoingChanges = raw.outgoingChanges; }
-	if (typeof raw.uncommittedChanges === 'number') { result.uncommittedChanges = raw.uncommittedChanges; }
-	if (typeof raw.hasBaseBranchChanges === 'boolean') { result.hasBaseBranchChanges = raw.hasBaseBranchChanges; }
-	if (typeof raw.githubOwner === 'string') { result.githubOwner = raw.githubOwner; }
-	if (typeof raw.githubHeadOwner === 'string') { result.githubHeadOwner = raw.githubHeadOwner; }
-	if (typeof raw.githubRepo === 'string') { result.githubRepo = raw.githubRepo; }
+	if (typeof raw.hasGitRemote === 'boolean') {
+		result.hasGitRemote = raw.hasGitRemote;
+	}
+	if (typeof raw.hasGitHubRemote === 'boolean') {
+		result.hasGitHubRemote = raw.hasGitHubRemote;
+	}
+	if (typeof raw.branchName === 'string') {
+		result.branchName = raw.branchName;
+	}
+	if (typeof raw.isDetachedHead === 'boolean') {
+		result.isDetachedHead = raw.isDetachedHead;
+	}
+	if (typeof raw.baseBranchName === 'string') {
+		result.baseBranchName = raw.baseBranchName;
+	}
+	if (typeof raw.baseBranchRef === 'string') {
+		result.baseBranchRef = raw.baseBranchRef;
+	}
+	if (typeof raw.upstreamBranchName === 'string') {
+		result.upstreamBranchName = raw.upstreamBranchName;
+	}
+	if (typeof raw.defaultBranchName === 'string') {
+		result.defaultBranchName = raw.defaultBranchName;
+	}
+	if (typeof raw.defaultRemoteBranchName === 'string') {
+		result.defaultRemoteBranchName = raw.defaultRemoteBranchName;
+	}
+	if (typeof raw.incomingChanges === 'number') {
+		result.incomingChanges = raw.incomingChanges;
+	}
+	if (typeof raw.outgoingChanges === 'number') {
+		result.outgoingChanges = raw.outgoingChanges;
+	}
+	if (typeof raw.uncommittedChanges === 'number') {
+		result.uncommittedChanges = raw.uncommittedChanges;
+	}
+	if (typeof raw.hasBaseBranchChanges === 'boolean') {
+		result.hasBaseBranchChanges = raw.hasBaseBranchChanges;
+	}
+	if (typeof raw.githubOwner === 'string') {
+		result.githubOwner = raw.githubOwner;
+	}
+	if (typeof raw.githubHeadOwner === 'string') {
+		result.githubHeadOwner = raw.githubHeadOwner;
+	}
+	if (typeof raw.githubRepo === 'string') {
+		result.githubRepo = raw.githubRepo;
+	}
 	return result;
 }
 
@@ -1670,10 +1835,17 @@ function workingDirectoryScopeKey(workingDirectories: readonly string[]): string
 }
 
 export function readWorkingDirectoryScopeId(meta: SessionSummaryMeta | undefined, workingDirectories: readonly string[]): string {
-	return readWorkingDirectoryScopeIds(meta).get(workingDirectoryScopeKey(workingDirectories)) ?? getWorkingDirectoryScopeId(workingDirectories, getHostWorkingDirectoryUriComparer(meta));
+	return (
+		readWorkingDirectoryScopeIds(meta).get(workingDirectoryScopeKey(workingDirectories)) ??
+		getWorkingDirectoryScopeId(workingDirectories, getHostWorkingDirectoryUriComparer(meta))
+	);
 }
 
-export function withWorkingDirectoryScopeId(meta: SessionSummaryMeta | undefined, workingDirectories: readonly string[], scopeId = getWorkingDirectoryScopeId(workingDirectories)): SessionSummaryMeta | undefined {
+export function withWorkingDirectoryScopeId(
+	meta: SessionSummaryMeta | undefined,
+	workingDirectories: readonly string[],
+	scopeId = getWorkingDirectoryScopeId(workingDirectories)
+): SessionSummaryMeta | undefined {
 	const scopes = new Map(readWorkingDirectoryScopeIds(meta));
 	scopes.set(workingDirectoryScopeKey(workingDirectories), scopeId);
 	const next: SessionSummaryMeta = { ...meta };
@@ -1687,7 +1859,12 @@ export function readFolderScopeGitState(meta: SessionSummaryMeta | undefined, sc
 }
 
 /** Returns `meta` with the Git state for one normalized working-directory scope replaced. */
-export function withFolderScopeGitState(meta: SessionSummaryMeta | undefined, scopeId: string, gitState: ISessionGitState | undefined, workingDirectories?: readonly string[]): SessionSummaryMeta | undefined {
+export function withFolderScopeGitState(
+	meta: SessionSummaryMeta | undefined,
+	scopeId: string,
+	gitState: ISessionGitState | undefined,
+	workingDirectories?: readonly string[]
+): SessionSummaryMeta | undefined {
 	const scopes = new Map(readSessionGitData(meta));
 	if (gitState !== undefined) {
 		scopes.set(scopeId, gitState);
@@ -1742,8 +1919,12 @@ export function parseSessionGitHubState(value: unknown): ISessionGitHubState | u
 		pullRequestBranchName?: string;
 	} = {};
 
-	if (typeof raw.owner === 'string') { result.owner = raw.owner; }
-	if (typeof raw.repo === 'string') { result.repo = raw.repo; }
+	if (typeof raw.owner === 'string') {
+		result.owner = raw.owner;
+	}
+	if (typeof raw.repo === 'string') {
+		result.repo = raw.repo;
+	}
 	const pullRequestUrls = Array.isArray(raw.pullRequestUrls)
 		? raw.pullRequestUrls.filter((url): url is string => typeof url === 'string')
 		: typeof raw.pullRequestUrl === 'string'
@@ -1756,7 +1937,9 @@ export function parseSessionGitHubState(value: unknown): ISessionGitHubState | u
 		result.initialPullRequestUrls = normalizeSessionPullRequestUrls(raw.initialPullRequestUrls.filter((url): url is string => typeof url === 'string'));
 	}
 	if (Array.isArray(raw.associatedPullRequestUrls)) {
-		const associatedPullRequestUrls = normalizeSessionPullRequestUrls(raw.associatedPullRequestUrls.filter((url): url is string => typeof url === 'string'));
+		const associatedPullRequestUrls = normalizeSessionPullRequestUrls(
+			raw.associatedPullRequestUrls.filter((url): url is string => typeof url === 'string')
+		);
 		if (associatedPullRequestUrls.length > 0) {
 			result.associatedPullRequestUrls = associatedPullRequestUrls;
 		}
@@ -1764,8 +1947,12 @@ export function parseSessionGitHubState(value: unknown): ISessionGitHubState | u
 	if (raw.pullRequestState === 'open' || raw.pullRequestState === 'closed' || raw.pullRequestState === 'merged') {
 		result.pullRequestState = raw.pullRequestState;
 	}
-	if (typeof raw.pullRequestStateUrl === 'string') { result.pullRequestStateUrl = raw.pullRequestStateUrl; }
-	if (typeof raw.pullRequestBranchName === 'string') { result.pullRequestBranchName = raw.pullRequestBranchName; }
+	if (typeof raw.pullRequestStateUrl === 'string') {
+		result.pullRequestStateUrl = raw.pullRequestStateUrl;
+	}
+	if (typeof raw.pullRequestBranchName === 'string') {
+		result.pullRequestBranchName = raw.pullRequestBranchName;
+	}
 	return result;
 }
 
@@ -1803,7 +1990,11 @@ export function readWorkingDirectoryKey(meta: SessionSummaryMeta | undefined, wo
 	return readWorkingDirectoryKeys(meta).get(workingDirectory) ?? getWorkingDirectoryKey(workingDirectory, getHostWorkingDirectoryUriComparer(meta));
 }
 
-export function withWorkingDirectoryKey(meta: SessionSummaryMeta | undefined, workingDirectory: string, folderKey = getWorkingDirectoryKey(workingDirectory)): SessionSummaryMeta | undefined {
+export function withWorkingDirectoryKey(
+	meta: SessionSummaryMeta | undefined,
+	workingDirectory: string,
+	folderKey = getWorkingDirectoryKey(workingDirectory)
+): SessionSummaryMeta | undefined {
 	const folders = new Map(readWorkingDirectoryKeys(meta));
 	folders.set(workingDirectory, folderKey);
 	const next: SessionSummaryMeta = { ...meta };
@@ -1827,7 +2018,12 @@ export function readSessionGitHubState(meta: SessionSummaryMeta | undefined, ses
  * Returns `meta` unchanged when `folderKey` is `undefined`, and `undefined` if
  * the result would be empty.
  */
-export function withFolderGitHubState(meta: SessionSummaryMeta | undefined, folderKey: string | undefined, gitHubState: ISessionGitHubState | undefined, workingDirectory?: string): SessionSummaryMeta | undefined {
+export function withFolderGitHubState(
+	meta: SessionSummaryMeta | undefined,
+	folderKey: string | undefined,
+	gitHubState: ISessionGitHubState | undefined,
+	workingDirectory?: string
+): SessionSummaryMeta | undefined {
 	if (folderKey === undefined) {
 		return meta;
 	}
@@ -1846,12 +2042,18 @@ export function withFolderGitHubState(meta: SessionSummaryMeta | undefined, fold
  * its first working directory. Agent Merge and the pull request lifecycle
  * follow this folder's pull request.
  */
-export function readSessionFolderGitHubState(session: { readonly _meta?: SessionSummaryMeta; readonly workingDirectories?: readonly string[] } | undefined): ISessionGitHubState | undefined {
+export function readSessionFolderGitHubState(
+	session: { readonly _meta?: SessionSummaryMeta; readonly workingDirectories?: readonly string[] } | undefined
+): ISessionGitHubState | undefined {
 	return readSessionGitHubState(session?._meta, session?.workingDirectories?.[0]);
 }
 
 /** Returns `meta` with the GitHub state of the session folder, the session's first working directory, replaced. */
-export function withSessionGitHubState(meta: SessionSummaryMeta | undefined, sessionWorkingDirectory: string | undefined, gitHubState: ISessionGitHubState | undefined): SessionSummaryMeta | undefined {
+export function withSessionGitHubState(
+	meta: SessionSummaryMeta | undefined,
+	sessionWorkingDirectory: string | undefined,
+	gitHubState: ISessionGitHubState | undefined
+): SessionSummaryMeta | undefined {
 	return withFolderGitHubState(meta, sessionWorkingDirectory === undefined ? undefined : getWorkingDirectoryKey(sessionWorkingDirectory), gitHubState);
 }
 
@@ -1882,7 +2084,10 @@ export function readSessionGitHubStateInput(meta: SessionSummaryMeta | undefined
  * {@link readSessionGitHubStateInput}), or with it removed if `gitHubState` is
  * `undefined`. Returns `undefined` if the result would be empty.
  */
-export function withSessionGitHubStateInput(meta: SessionSummaryMeta | undefined, gitHubState: ISessionGitHubState | undefined): SessionSummaryMeta | undefined {
+export function withSessionGitHubStateInput(
+	meta: SessionSummaryMeta | undefined,
+	gitHubState: ISessionGitHubState | undefined
+): SessionSummaryMeta | undefined {
 	const next: { [key: string]: unknown } = { ...meta };
 	if (gitHubState !== undefined) {
 		next[SESSION_META_GITHUB_KEY] = gitHubState;
@@ -1899,7 +2104,11 @@ export function withSessionGitHubStateInput(meta: SessionSummaryMeta | undefined
  * unless that folder already has one, and removes the original entry. The state
  * is dropped for a session without working directories.
  */
-export function withMigratedSessionGitHubState(meta: SessionSummaryMeta | undefined, sessionWorkingDirectory: string | undefined, legacyState = readSessionGitHubStateInput(meta)): SessionSummaryMeta | undefined {
+export function withMigratedSessionGitHubState(
+	meta: SessionSummaryMeta | undefined,
+	sessionWorkingDirectory: string | undefined,
+	legacyState = readSessionGitHubStateInput(meta)
+): SessionSummaryMeta | undefined {
 	const next: { [key: string]: unknown } = { ...meta };
 	delete next[SESSION_META_GITHUB_KEY];
 	const folderKey = sessionWorkingDirectory === undefined ? undefined : getWorkingDirectoryKey(sessionWorkingDirectory);
@@ -1998,7 +2207,7 @@ function parseSessionCreationReferenceValue(value: unknown): ISessionCreationRef
 	return {
 		session: candidate.session,
 		...(typeof candidate.chat === 'string' ? { chat: candidate.chat } : {}),
-		...(typeof candidate.turnId === 'string' ? { turnId: candidate.turnId } : {}),
+		...(typeof candidate.turnId === 'string' ? { turnId: candidate.turnId } : {})
 	};
 }
 
@@ -2034,11 +2243,18 @@ export function readSessionComparisonMetadata(meta: SessionSummaryMeta | undefin
 		return undefined;
 	}
 	const candidate = value as { [key: string]: unknown };
-	if (typeof candidate.id !== 'string' || candidate.id.length === 0 || candidate.id.length > 128
-		|| (candidate.role !== 'attempt' && candidate.role !== 'judge' && candidate.role !== 'synthesis')
-		|| !Number.isInteger(candidate.attemptCount) || (candidate.attemptCount as number) < 2
-		|| (candidate.attemptIndex !== undefined && (!Number.isInteger(candidate.attemptIndex) || (candidate.attemptIndex as number) < 0 || (candidate.attemptIndex as number) >= (candidate.attemptCount as number)))
-		|| (candidate.role === 'attempt') !== (candidate.attemptIndex !== undefined)
+	if (
+		typeof candidate.id !== 'string' ||
+		candidate.id.length === 0 ||
+		candidate.id.length > 128 ||
+		(candidate.role !== 'attempt' && candidate.role !== 'judge' && candidate.role !== 'synthesis') ||
+		!Number.isInteger(candidate.attemptCount) ||
+		(candidate.attemptCount as number) < 2 ||
+		(candidate.attemptIndex !== undefined &&
+			(!Number.isInteger(candidate.attemptIndex) ||
+				(candidate.attemptIndex as number) < 0 ||
+				(candidate.attemptIndex as number) >= (candidate.attemptCount as number))) ||
+		(candidate.role === 'attempt') !== (candidate.attemptIndex !== undefined)
 	) {
 		return undefined;
 	}
@@ -2046,7 +2262,7 @@ export function readSessionComparisonMetadata(meta: SessionSummaryMeta | undefin
 		id: candidate.id,
 		role: candidate.role,
 		attemptIndex: candidate.attemptIndex as number | undefined,
-		attemptCount: candidate.attemptCount as number,
+		attemptCount: candidate.attemptCount as number
 	};
 }
 
@@ -2109,7 +2325,7 @@ export const AH_META_DEFAULT_CHAT_IS_READ_DB_KEY = 'defaultChatIsRead';
 
 /** Returns `status` with `flag` set or cleared. */
 export function withSessionStatusFlag(status: SessionStatus, flag: SessionStatus, set: boolean): SessionStatus {
-	return set ? (status | flag) : (status & ~flag);
+	return set ? status | flag : status & ~flag;
 }
 
 /** Whether the {@link SessionStatus.IsRead} flag bit is set. */
@@ -2122,8 +2338,7 @@ export function isSessionStatusRead(status: SessionStatus | undefined): boolean 
  * Tool/subagent/hidden chats retain exact per-chat state without making the session unread.
  */
 export function isChatInSessionReadAggregate(resource: ProtocolURI, origin?: ChatOrigin, interactivity?: ChatInteractivity): boolean {
-	return origin?.kind !== ChatOriginKind.Tool
-		&& interactivity !== ChatInteractivity.Hidden;
+	return origin?.kind !== ChatOriginKind.Tool && interactivity !== ChatInteractivity.Hidden;
 }
 
 /** Whether the {@link SessionStatus.IsArchived} flag bit is set. */
@@ -2365,7 +2580,7 @@ export function hostBuildInfoFromProduct(productService: IProductService): IHost
 		version: productService.version,
 		commit: productService.commit,
 		date: productService.date,
-		quality: productService.quality,
+		quality: productService.quality
 	};
 }
 
@@ -2386,11 +2601,17 @@ export function readHostBuildInfo(state: RootState | undefined): IHostBuildInfo 
 		return undefined;
 	}
 	const result: { version: string; commit?: string; date?: string; quality?: string } = {
-		version: raw.version,
+		version: raw.version
 	};
-	if (typeof raw.commit === 'string') { result.commit = raw.commit; }
-	if (typeof raw.date === 'string') { result.date = raw.date; }
-	if (typeof raw.quality === 'string') { result.quality = raw.quality; }
+	if (typeof raw.commit === 'string') {
+		result.commit = raw.commit;
+	}
+	if (typeof raw.date === 'string') {
+		result.date = raw.date;
+	}
+	if (typeof raw.quality === 'string') {
+		result.quality = raw.quality;
+	}
 	return result;
 }
 
@@ -2415,8 +2636,14 @@ export function withHostBuildInfo(meta: RootMeta | undefined, buildInfo: IHostBu
  */
 export function formatHostBuildInfo(info: IHostBuildInfo): string {
 	const details: string[] = [];
-	if (info.commit) { details.push(`commit ${info.commit}`); }
-	if (info.date) { details.push(info.date); }
-	if (info.quality) { details.push(info.quality); }
+	if (info.commit) {
+		details.push(`commit ${info.commit}`);
+	}
+	if (info.date) {
+		details.push(info.date);
+	}
+	if (info.quality) {
+		details.push(info.quality);
+	}
 	return details.length > 0 ? `${info.version} (${details.join(', ')})` : info.version;
 }

@@ -42,39 +42,32 @@ function renderRenameWidget(options: RenameFixtureOptions): void {
 
 	const instantiationService = createEditorServices(disposableStore, { colorTheme: theme });
 
-	const textModel = disposableStore.add(createTextModel(
-		instantiationService,
-		SAMPLE_CODE,
-		URI.parse('inmemory://rename-fixture.ts'),
-		'typescript'
-	));
+	const textModel = disposableStore.add(createTextModel(instantiationService, SAMPLE_CODE, URI.parse('inmemory://rename-fixture.ts'), 'typescript'));
 
 	const editorWidgetOptions: ICodeEditorWidgetOptions = {
 		contributions: []
 	};
 
-	const editor = disposableStore.add(instantiationService.createInstance(
-		CodeEditorWidget,
-		container,
-		{
-			automaticLayout: true,
-			minimap: { enabled: false },
-			lineNumbers: 'on',
-			scrollBeyondLastLine: false,
-			fontSize: 14,
-			cursorBlinking: 'solid',
-		},
-		editorWidgetOptions
-	));
+	const editor = disposableStore.add(
+		instantiationService.createInstance(
+			CodeEditorWidget,
+			container,
+			{
+				automaticLayout: true,
+				minimap: { enabled: false },
+				lineNumbers: 'on',
+				scrollBeyondLastLine: false,
+				fontSize: 14,
+				cursorBlinking: 'solid'
+			},
+			editorWidgetOptions
+		)
+	);
 
 	editor.setModel(textModel);
 	editor.setPosition({ lineNumber: options.cursorLine, column: options.cursorColumn });
 
-	const renameWidget = instantiationService.createInstance(
-		RenameWidget,
-		editor,
-		['editor.action.rename', 'editor.action.rename'],
-	);
+	const renameWidget = instantiationService.createInstance(RenameWidget, editor, ['editor.action.rename', 'editor.action.rename']);
 	disposableStore.add(renameWidget);
 
 	const cts = new CancellationTokenSource();
@@ -85,7 +78,7 @@ function renderRenameWidget(options: RenameFixtureOptions): void {
 			startLineNumber: options.cursorLine,
 			startColumn: options.rangeStartColumn,
 			endLineNumber: options.cursorLine,
-			endColumn: options.rangeEndColumn,
+			endColumn: options.rangeEndColumn
 		},
 		options.currentName,
 		false,
@@ -95,27 +88,32 @@ function renderRenameWidget(options: RenameFixtureOptions): void {
 	disposableStore.add(toDisposable(() => renameWidget.cancelInput(false, 'fixture-teardown')));
 }
 
-export default defineThemedFixtureGroup({ path: 'editor/' }, {
-	RenameVariable: defineComponentFixture({
-		labels: { kind: 'animated' },
-		render: (context) => renderRenameWidget({
-			...context,
-			cursorLine: 4,
-			cursorColumn: 2,
-			currentName: 'getUser',
-			rangeStartColumn: 2,
-			rangeEndColumn: 9,
+export default defineThemedFixtureGroup(
+	{ path: 'editor/' },
+	{
+		RenameVariable: defineComponentFixture({
+			labels: { kind: 'animated' },
+			render: context =>
+				renderRenameWidget({
+					...context,
+					cursorLine: 4,
+					cursorColumn: 2,
+					currentName: 'getUser',
+					rangeStartColumn: 2,
+					rangeEndColumn: 9
+				})
 		}),
-	}),
-	RenameClass: defineComponentFixture({
-		labels: { kind: 'animated' },
-		render: (context) => renderRenameWidget({
-			...context,
-			cursorLine: 1,
-			cursorColumn: 7,
-			currentName: 'UserService',
-			rangeStartColumn: 7,
-			rangeEndColumn: 18,
-		}),
-	}),
-});
+		RenameClass: defineComponentFixture({
+			labels: { kind: 'animated' },
+			render: context =>
+				renderRenameWidget({
+					...context,
+					cursorLine: 1,
+					cursorColumn: 7,
+					currentName: 'UserService',
+					rangeStartColumn: 7,
+					rangeEndColumn: 18
+				})
+		})
+	}
+);

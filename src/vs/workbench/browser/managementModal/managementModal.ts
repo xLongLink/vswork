@@ -39,7 +39,12 @@ import { ServiceCollection } from '../../../platform/instantiation/common/servic
 import { IKeybindingService } from '../../../platform/keybinding/common/keybinding.js';
 import { ResultKind } from '../../../platform/keybinding/common/keybindingResolver.js';
 import { KeybindingWeight } from '../../../platform/keybinding/common/keybindingsRegistry.js';
-import { RawWorkbenchListFocusContextKey, WorkbenchTable, WorkbenchTreeFindOpen, WorkbenchTreeStickyScrollFocused } from '../../../platform/list/browser/listService.js';
+import {
+	RawWorkbenchListFocusContextKey,
+	WorkbenchTable,
+	WorkbenchTreeFindOpen,
+	WorkbenchTreeStickyScrollFocused
+} from '../../../platform/list/browser/listService.js';
 import { inQuickInputContext } from '../../../platform/quickinput/browser/quickInput.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../platform/storage/common/storage.js';
 import { defaultButtonStyles, defaultInputBoxStyles } from '../../../platform/theme/browser/defaultStyles.js';
@@ -56,7 +61,14 @@ const HEADER_ROW_HEIGHT = 28;
 const DEFAULT_ROW_HEIGHT = 32;
 
 /** Borderless icon buttons for panel headers and filter bars; CSS supplies hover and focus. */
-export const managementModalIconButtonStyles = { ...defaultButtonStyles, secondary: true, buttonSecondaryBorder: undefined, buttonSecondaryBackground: undefined, buttonSecondaryHoverBackground: undefined, buttonSecondaryForeground: undefined };
+export const managementModalIconButtonStyles = {
+	...defaultButtonStyles,
+	secondary: true,
+	buttonSecondaryBorder: undefined,
+	buttonSecondaryBackground: undefined,
+	buttonSecondaryHoverBackground: undefined,
+	buttonSecondaryForeground: undefined
+};
 
 /** A destination in the navigation: a scope of the collection, which shows the table, or a page the consumer renders. */
 export interface IManagementModalNavigationItem {
@@ -106,10 +118,10 @@ export type ManagementModalFilterBarItem =
 	| { readonly kind: 'notices' }
 	| { readonly kind: 'search'; readonly placeholder: string; readonly ariaLabel: string }
 	| {
-		readonly kind: 'custom';
-		/** Each element this adds to the filter bar is one control, which leaves the tab order while the details cover all of it. */
-		render(container: HTMLElement, instantiationService: IInstantiationService): IDisposable | void;
-	};
+			readonly kind: 'custom';
+			/** Each element this adds to the filter bar is one control, which leaves the tab order while the details cover all of it. */
+			render(container: HTMLElement, instantiationService: IInstantiationService): IDisposable | void;
+	  };
 
 export interface IManagementModalTableOptions<T> {
 	/** The table's accessible name, such as "Automations. Columns: Name, Schedule." */
@@ -158,7 +170,11 @@ export interface IManagementModalOptions<T> {
 		readonly ariaLabel: string;
 		readonly actionRunner?: IActionRunner;
 		readonly menuOptions?: IMenuActionOptions;
-		readonly actionViewItemProvider?: (action: IAction, options: IActionViewItemOptions, instantiationService: IInstantiationService) => IActionViewItem | undefined;
+		readonly actionViewItemProvider?: (
+			action: IAction,
+			options: IActionViewItemOptions,
+			instantiationService: IInstantiationService
+		) => IActionViewItem | undefined;
 	};
 	readonly table: IManagementModalTableOptions<T>;
 	readonly details: IManagementModalDetailsOptions<T>;
@@ -277,38 +293,61 @@ interface ILiveWidget {
 
 const liveWidgets = new Set<ILiveWidget>();
 
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: CLOSE_PANEL_COMMAND_ID,
-			title: localize2('managementModal.closePanel', "Close Details"),
-			precondition: ManagementModalPanelOpenContext,
-			// One step above each Close Modal Editor binding, yielding to the same widgets and pickers it yields to.
-			keybinding: [{
-				primary: KeyCode.Escape,
-				weight: KeybindingWeight.WorkbenchContrib + 11,
-				when: ContextKeyExpr.and(ManagementModalPanelOpenContext, EditorContextKeys.focus.toNegated(), RawWorkbenchListFocusContextKey.negate(), inQuickInputContext.negate()),
-			}, {
-				primary: KeyCode.Escape,
-				weight: KeybindingWeight.EditorContrib,
-				when: ContextKeyExpr.and(ManagementModalPanelOpenContext, EditorContextKeys.focus),
-			}, {
-				primary: KeyCode.Escape,
-				weight: KeybindingWeight.WorkbenchContrib + 2,
-				when: ContextKeyExpr.and(ManagementModalPanelOpenContext, RawWorkbenchListFocusContextKey, WorkbenchTreeFindOpen.negate(), WorkbenchTreeStickyScrollFocused.negate()),
-			}],
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: CLOSE_PANEL_COMMAND_ID,
+				title: localize2('managementModal.closePanel', 'Close Details'),
+				precondition: ManagementModalPanelOpenContext,
+				// One step above each Close Modal Editor binding, yielding to the same widgets and pickers it yields to.
+				keybinding: [
+					{
+						primary: KeyCode.Escape,
+						weight: KeybindingWeight.WorkbenchContrib + 11,
+						when: ContextKeyExpr.and(
+							ManagementModalPanelOpenContext,
+							EditorContextKeys.focus.toNegated(),
+							RawWorkbenchListFocusContextKey.negate(),
+							inQuickInputContext.negate()
+						)
+					},
+					{
+						primary: KeyCode.Escape,
+						weight: KeybindingWeight.EditorContrib,
+						when: ContextKeyExpr.and(ManagementModalPanelOpenContext, EditorContextKeys.focus)
+					},
+					{
+						primary: KeyCode.Escape,
+						weight: KeybindingWeight.WorkbenchContrib + 2,
+						when: ContextKeyExpr.and(
+							ManagementModalPanelOpenContext,
+							RawWorkbenchListFocusContextKey,
+							WorkbenchTreeFindOpen.negate(),
+							WorkbenchTreeStickyScrollFocused.negate()
+						)
+					}
+				]
+			});
+		}
 
-	run(): void {
-		const active = dom.getActiveElement();
-		const widgets = [...liveWidgets];
-		(widgets.find(widget => !!active && widget.domNode.contains(active)) ?? widgets.at(-1))?.closeTopLayer();
+		run(): void {
+			const active = dom.getActiveElement();
+			const widgets = [...liveWidgets];
+			(widgets.find(widget => !!active && widget.domNode.contains(active)) ?? widgets.at(-1))?.closeTopLayer();
+		}
 	}
-});
+);
 
 /** Creates a borderless icon button with a hover, styled like the modal's other icon buttons. */
-export function createManagementModalIconButton(container: HTMLElement, hoverService: IHoverService, label: string, icon: ThemeIcon, store: DisposableStore, hoverLifecycleOptions?: IHoverLifecycleOptions): Button {
+export function createManagementModalIconButton(
+	container: HTMLElement,
+	hoverService: IHoverService,
+	label: string,
+	icon: ThemeIcon,
+	store: DisposableStore,
+	hoverLifecycleOptions?: IHoverLifecycleOptions
+): Button {
 	const button = store.add(new Button(container, { ...managementModalIconButtonStyles, supportIcons: true, ariaLabel: label }));
 	button.element.classList.add('management-modal-icon-button');
 	button.label = `$(${icon.id})`;
@@ -319,8 +358,15 @@ export function createManagementModalIconButton(container: HTMLElement, hoverSer
 /** The accessibility help every management modal shares. Consumers add lines about their own content. */
 export function getManagementModalAccessibilityHelp(): string[] {
 	return [
-		localize('managementModal.help.keyboard', "Use Tab and Shift+Tab to move between the navigation, the filters, search, the page actions, the column headers and the table. In the column headers, use Left and Right Arrow to move between columns, and Enter or Space to sort by one; choose it again to reverse the order. Use Down Arrow from search or a column header to enter the table, then Up and Down Arrow to move between rows."),
-		localize('managementModal.help.details', "Enter opens the focused row's details beside the table, and Shift+F10 opens its context menu, which offers the same actions as the row's buttons. {0} closes a form first, then the details, then the modal.", '<keybinding:workbench.action.managementModal.closePanel>'),
+		localize(
+			'managementModal.help.keyboard',
+			'Use Tab and Shift+Tab to move between the navigation, the filters, search, the page actions, the column headers and the table. In the column headers, use Left and Right Arrow to move between columns, and Enter or Space to sort by one; choose it again to reverse the order. Use Down Arrow from search or a column header to enter the table, then Up and Down Arrow to move between rows.'
+		),
+		localize(
+			'managementModal.help.details',
+			"Enter opens the focused row's details beside the table, and Shift+F10 opens its context menu, which offers the same actions as the row's buttons. {0} closes a form first, then the details, then the modal.",
+			'<keybinding:workbench.action.managementModal.closePanel>'
+		)
 	];
 }
 
@@ -384,7 +430,10 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 	private readonly collectionMessage: HTMLElement;
 	private readonly collectionMessageRender = this._register(new DisposableStore());
 	private readonly tableMinWidth: number;
-	private readonly navigationItems = new Map<string, { readonly item: IManagementModalNavigationItem; readonly element: HTMLButtonElement; readonly count: HTMLElement | undefined }>();
+	private readonly navigationItems = new Map<
+		string,
+		{ readonly item: IManagementModalNavigationItem; readonly element: HTMLButtonElement; readonly count: HTMLElement | undefined }
+	>();
 	private readonly pages = new Map<string, HTMLElement>();
 	private readonly pageRender = this._register(new MutableDisposable());
 	private renderedPage: string | undefined;
@@ -435,7 +484,7 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IHoverService private readonly hoverService: IHoverService,
 		@IKeybindingService keybindingService: IKeybindingService,
-		@IStorageService private readonly storageService: IStorageService,
+		@IStorageService private readonly storageService: IStorageService
 	) {
 		super();
 		this.options = options;
@@ -450,25 +499,36 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		this.coverStyle = createStyleSheet(this.domNode);
 		liveWidgets.add(this);
 		this._register(toDisposable(() => liveWidgets.delete(this)));
-		this._register(toDisposable(() => {
-			if (this.form) {
-				this.discardForm(this.form);
-			}
-		}));
-		// Focused buttons swallow Escape, so take the close-panel keybinding before they see it, as the modal part does for its own.
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			const resolved = keybindingService.softDispatch(keyboardEvent, keyboardEvent.target);
-			if (resolved.kind === ResultKind.KbFound && resolved.commandId === CLOSE_PANEL_COMMAND_ID && !resolved.isBubble) {
-				const shouldPreventDefault = keybindingService.dispatchEvent(keyboardEvent, keyboardEvent.target);
-				keyboardEvent.stopPropagation();
-				if (shouldPreventDefault) {
-					keyboardEvent.preventDefault();
+		this._register(
+			toDisposable(() => {
+				if (this.form) {
+					this.discardForm(this.form);
 				}
-			}
-		}, true));
-		const scopedContextKeyService = this.scopedContextKeyService = this._register(contextKeyService.createScoped(this.domNode));
-		const scopedInstantiationService = this.scopedInstantiationService = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService])));
+			})
+		);
+		// Focused buttons swallow Escape, so take the close-panel keybinding before they see it, as the modal part does for its own.
+		this._register(
+			dom.addDisposableListener(
+				this.domNode,
+				dom.EventType.KEY_DOWN,
+				event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					const resolved = keybindingService.softDispatch(keyboardEvent, keyboardEvent.target);
+					if (resolved.kind === ResultKind.KbFound && resolved.commandId === CLOSE_PANEL_COMMAND_ID && !resolved.isBubble) {
+						const shouldPreventDefault = keybindingService.dispatchEvent(keyboardEvent, keyboardEvent.target);
+						keyboardEvent.stopPropagation();
+						if (shouldPreventDefault) {
+							keyboardEvent.preventDefault();
+						}
+					}
+				},
+				true
+			)
+		);
+		const scopedContextKeyService = (this.scopedContextKeyService = this._register(contextKeyService.createScoped(this.domNode)));
+		const scopedInstantiationService = (this.scopedInstantiationService = this._register(
+			instantiationService.createChild(new ServiceCollection([IContextKeyService, scopedContextKeyService]))
+		));
 		this.panelOpenContext = ManagementModalPanelOpenContext.bindTo(scopedContextKeyService);
 		options.initializeContext?.(scopedContextKeyService);
 		const storedWidth = storageService.getNumber(options.panelWidthStorageKey, StorageScope.PROFILE);
@@ -511,23 +571,33 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 				case 'notices':
 					this.noticesContainer = dom.append(this.filterBar, dom.$('.management-modal-notices.empty'));
 					this.noticeItems = dom.append(this.noticesContainer, dom.$('.management-modal-notice-items', { role: 'status', 'aria-live': 'polite' }));
-					this._register(this.hoverService.setupDelayedHover(this.noticeItems, () => ({ content: this.noticesText, style: HoverStyle.Pointer }), this.filterHovers));
+					this._register(
+						this.hoverService.setupDelayedHover(
+							this.noticeItems,
+							() => ({ content: this.noticesText, style: HoverStyle.Pointer }),
+							this.filterHovers
+						)
+					);
 					break;
 				case 'search': {
 					const searchContainer = dom.append(this.filterBar, dom.$('.management-modal-search'));
-					const search = this.search = this._register(new InputBox(searchContainer, contextViewService, {
-						placeholder: item.placeholder,
-						ariaLabel: item.ariaLabel,
-						inputBoxStyles: defaultInputBoxStyles,
-					}));
+					const search = (this.search = this._register(
+						new InputBox(searchContainer, contextViewService, {
+							placeholder: item.placeholder,
+							ariaLabel: item.ariaLabel,
+							inputBoxStyles: defaultInputBoxStyles
+						})
+					));
 					this._register(search.onDidChange(() => this._onDidChangeFilter.fire({ kind: 'search' })));
-					this._register(dom.addDisposableListener(search.inputElement, dom.EventType.KEY_DOWN, event => {
-						if (new StandardKeyboardEvent(event).keyCode === KeyCode.DownArrow) {
-							dom.EventHelper.stop(event, true);
-							this.table.domFocus();
-							this.table.focusFirst();
-						}
-					}));
+					this._register(
+						dom.addDisposableListener(search.inputElement, dom.EventType.KEY_DOWN, event => {
+							if (new StandardKeyboardEvent(event).keyCode === KeyCode.DownArrow) {
+								dom.EventHelper.stop(event, true);
+								this.table.domFocus();
+								this.table.focusFirst();
+							}
+						})
+					);
 					break;
 				}
 				case 'custom': {
@@ -548,38 +618,48 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		const actions = options.actions;
 		if (actions) {
 			this.headerActions = dom.append(header, dom.$('.management-modal-actions'));
-			this.headerToolBar = this._register(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, this.headerActions, actions.menuId, {
-				ariaLabel: actions.ariaLabel,
-				actionRunner: actions.actionRunner,
-				menuOptions: actions.menuOptions,
-				actionViewItemProvider: actions.actionViewItemProvider && ((action, itemOptions) => actions.actionViewItemProvider!(action, itemOptions, scopedInstantiationService)),
-			}));
+			this.headerToolBar = this._register(
+				scopedInstantiationService.createInstance(MenuWorkbenchToolBar, this.headerActions, actions.menuId, {
+					ariaLabel: actions.ariaLabel,
+					actionRunner: actions.actionRunner,
+					menuOptions: actions.menuOptions,
+					actionViewItemProvider:
+						actions.actionViewItemProvider &&
+						((action, itemOptions) => actions.actionViewItemProvider!(action, itemOptions, scopedInstantiationService))
+				})
+			);
 		}
 		// The count and the collection's state, for screen readers; the filter bar shows notices visually.
 		this.collectionStatus = dom.append(this.content, dom.$('.management-modal-collection-status', { role: 'status' }));
 		this.collection = dom.append(this.content, dom.$('.management-modal-collection'));
 		const viewport = dom.$('.management-modal-collection-viewport');
 		this.collectionInner = dom.append(viewport, dom.$('.management-modal-collection-inner'));
-		this.collectionScrollable = this._register(new DomScrollableElement(viewport, {
-			horizontal: ScrollbarVisibility.Auto,
-			vertical: ScrollbarVisibility.Hidden,
-			useShadows: false,
-			scrollYToX: true,
-			horizontalScrollbarSize: 10,
-		}));
+		this.collectionScrollable = this._register(
+			new DomScrollableElement(viewport, {
+				horizontal: ScrollbarVisibility.Auto,
+				vertical: ScrollbarVisibility.Hidden,
+				useShadows: false,
+				scrollYToX: true,
+				horizontalScrollbarSize: 10
+			})
+		);
 		this.collection.appendChild(this.collectionScrollable.getDomNode());
 		// Focus moving to a cell scrolls a table wider than the modal sideways on its own, so the scrollbar follows it.
-		this._register(dom.addDisposableListener(viewport, dom.EventType.SCROLL, () => {
-			if (this.collectionScrollable.getScrollPosition().scrollLeft !== viewport.scrollLeft) {
-				this.collectionScrollable.setScrollPosition({ scrollLeft: viewport.scrollLeft });
-			}
-			this.updateCoveredControls();
-		}));
-		this._register(this.collectionScrollable.onScroll(event => {
-			if (event.scrollLeftChanged) {
+		this._register(
+			dom.addDisposableListener(viewport, dom.EventType.SCROLL, () => {
+				if (this.collectionScrollable.getScrollPosition().scrollLeft !== viewport.scrollLeft) {
+					this.collectionScrollable.setScrollPosition({ scrollLeft: viewport.scrollLeft });
+				}
 				this.updateCoveredControls();
-			}
-		}));
+			})
+		);
+		this._register(
+			this.collectionScrollable.onScroll(event => {
+				if (event.scrollLeftChanged) {
+					this.updateCoveredControls();
+				}
+			})
+		);
 		this.collectionMessage = dom.append(this.content, dom.$('.management-modal-collection-message'));
 		this.collectionMessage.hidden = true;
 		for (const { item } of this.navigationItems.values()) {
@@ -595,29 +675,61 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 
 		const table = options.table;
 		const rowActions = table.rowActions;
-		const actionsRenderer = rowActions && new ManagementModalRowActionsRenderer<T>(row => rowActions.getActions(row), row => this.focusRow(row), hoverService, this.tableHovers);
+		const actionsRenderer =
+			rowActions &&
+			new ManagementModalRowActionsRenderer<T>(
+				row => rowActions.getActions(row),
+				row => this.focusRow(row),
+				hoverService,
+				this.tableHovers
+			);
 		const columns = [
 			...table.columns.map(column => ({
-				id: column.id, label: column.label, weight: column.weight, minimumWidth: column.minimumWidth, maximumWidth: column.maximumWidth,
-				templateId: column.renderer.templateId, project: (row: T) => row,
+				id: column.id,
+				label: column.label,
+				weight: column.weight,
+				minimumWidth: column.minimumWidth,
+				maximumWidth: column.maximumWidth,
+				templateId: column.renderer.templateId,
+				project: (row: T) => row
 			})),
-			...(rowActions && actionsRenderer ? [{
-				id: 'actions', label: '', weight: 0, minimumWidth: rowActions.width, maximumWidth: rowActions.width,
-				templateId: actionsRenderer.templateId, project: (row: T) => row,
-			}] : []),
+			...(rowActions && actionsRenderer
+				? [
+						{
+							id: 'actions',
+							label: '',
+							weight: 0,
+							minimumWidth: rowActions.width,
+							maximumWidth: rowActions.width,
+							templateId: actionsRenderer.templateId,
+							project: (row: T) => row
+						}
+					]
+				: [])
 		];
 		this.tableMinWidth = columns.reduce((width, column) => width + column.minimumWidth, 0);
-		this.table = this._register(scopedInstantiationService.createInstance(WorkbenchTable<T>, 'ManagementModalTable', this.collectionInner, {
-			headerRowHeight: HEADER_ROW_HEIGHT, getHeight: () => table.rowHeight ?? DEFAULT_ROW_HEIGHT,
-		}, columns, [...table.columns.map(column => column.renderer), ...(actionsRenderer ? [actionsRenderer] : [])], {
-			identityProvider: { getId: row => table.getId(row) },
-			accessibilityProvider: { getWidgetAriaLabel: () => table.ariaLabel, getAriaLabel: row => table.getAriaLabel(row) },
-			keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: row => table.getKeyboardNavigationLabel(row) },
-			multipleSelectionSupport: false,
-			openOnSingleClick: true,
-			horizontalScrolling: false,
-			alwaysConsumeMouseWheel: false,
-		}));
+		this.table = this._register(
+			scopedInstantiationService.createInstance(
+				WorkbenchTable<T>,
+				'ManagementModalTable',
+				this.collectionInner,
+				{
+					headerRowHeight: HEADER_ROW_HEIGHT,
+					getHeight: () => table.rowHeight ?? DEFAULT_ROW_HEIGHT
+				},
+				columns,
+				[...table.columns.map(column => column.renderer), ...(actionsRenderer ? [actionsRenderer] : [])],
+				{
+					identityProvider: { getId: row => table.getId(row) },
+					accessibilityProvider: { getWidgetAriaLabel: () => table.ariaLabel, getAriaLabel: row => table.getAriaLabel(row) },
+					keyboardNavigationLabelProvider: { getKeyboardNavigationLabel: row => table.getKeyboardNavigationLabel(row) },
+					multipleSelectionSupport: false,
+					openOnSingleClick: true,
+					horizontalScrolling: false,
+					alwaysConsumeMouseWheel: false
+				}
+			)
+		);
 		this.createSortHeaders();
 
 		// Details: over the table instead of narrowing it, with a draft form stacked on top.
@@ -625,31 +737,52 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		this.detail.hidden = true;
 		// Clicking outside the details closes them, and what was clicked takes focus; selecting another row opens its
 		// details instead. Details a filter hides stay, so they come back with their row.
-		this._register(dom.addDisposableListener(this.main, dom.EventType.MOUSE_DOWN, event => {
-			const target = event.target;
-			if (this.selected && !this.detail.hidden && !this.form && dom.isHTMLElement(target) && !this.detail.contains(target) && !target.closest('.monaco-list-row, .monaco-sash')) {
-				this.closeDetails(false);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this.main, dom.EventType.MOUSE_DOWN, event => {
+				const target = event.target;
+				if (
+					this.selected &&
+					!this.detail.hidden &&
+					!this.form &&
+					dom.isHTMLElement(target) &&
+					!this.detail.contains(target) &&
+					!target.closest('.monaco-list-row, .monaco-sash')
+				) {
+					this.closeDetails(false);
+				}
+			})
+		);
 		// A covered control that had focus leaves the tab order once focus moves on, to another control or out of the widget.
 		for (const type of [dom.EventType.FOCUS_IN, dom.EventType.FOCUS_OUT]) {
-			this._register(dom.addDisposableListener(this.domNode, type, () => {
-				if (this.coverPending) {
-					this.updateCoveredControls();
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(this.domNode, type, () => {
+					if (this.coverPending) {
+						this.updateCoveredControls();
+					}
+				})
+			);
 		}
 		this.detailLayer = dom.append(this.detail, dom.$('.management-modal-panel-layer.details'));
 		this.detailHeader = dom.append(this.detailLayer, dom.$('.management-modal-panel-header'));
 		this.detailIcon = dom.append(this.detailHeader, dom.$('span.management-modal-panel-icon'));
 		this.detailTitle = dom.append(this.detailHeader, dom.$('h3.management-modal-panel-title'));
-		const closeDetailsLabel = localize('managementModal.closeDetails', "Close Details");
-		this.closeDetailButton = this._register(new Button(this.detailHeader, { ...managementModalIconButtonStyles, supportIcons: true, ariaLabel: closeDetailsLabel }));
+		const closeDetailsLabel = localize('managementModal.closeDetails', 'Close Details');
+		this.closeDetailButton = this._register(
+			new Button(this.detailHeader, { ...managementModalIconButtonStyles, supportIcons: true, ariaLabel: closeDetailsLabel })
+		);
 		this.closeDetailButton.element.classList.add('management-modal-icon-button');
 		this.closeDetailButton.label = `$(${Codicon.close.id})`;
-		this._register(this.hoverService.setupDelayedHover(this.closeDetailButton.element, { content: closeDetailsLabel, style: HoverStyle.Pointer }, this.panelHovers));
+		this._register(
+			this.hoverService.setupDelayedHover(this.closeDetailButton.element, { content: closeDetailsLabel, style: HoverStyle.Pointer }, this.panelHovers)
+		);
 		this._register(this.closeDetailButton.onDidClick(() => this.closeDetails()));
-		this.detailsContent = dom.append(this.detailLayer, dom.$('.management-modal-detail-content', { role: 'region', 'aria-label': localize('managementModal.detailsContent', "{0} content", options.details.ariaLabel) }));
+		this.detailsContent = dom.append(
+			this.detailLayer,
+			dom.$('.management-modal-detail-content', {
+				role: 'region',
+				'aria-label': localize('managementModal.detailsContent', '{0} content', options.details.ariaLabel)
+			})
+		);
 		const detailScrollUpdate = this._register(new MutableDisposable());
 		const updateDetailScrollability = () => {
 			detailScrollUpdate.value = disposableTimeout(() => {
@@ -662,17 +795,23 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 				}
 			}, 0);
 		};
-		this._register(dom.addDisposableListener(this.detailsContent, dom.EventType.BLUR, event => {
-			if (event.relatedTarget && this.detailsContent.tabIndex === -1) {
-				this.detailsContent.removeAttribute('tabindex');
-			}
-		}));
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.FOCUS_IN, event => {
-			if (event.target !== this.detailsContent && this.detailsContent.getAttribute('tabindex') === '-1') {
-				this.detailsContent.removeAttribute('tabindex');
-			}
-		}));
-		const detailResizeObserver = this._register(new dom.DisposableResizeObserver('ManagementModalDetails', updateDetailScrollability, dom.getWindow(this.domNode)));
+		this._register(
+			dom.addDisposableListener(this.detailsContent, dom.EventType.BLUR, event => {
+				if (event.relatedTarget && this.detailsContent.tabIndex === -1) {
+					this.detailsContent.removeAttribute('tabindex');
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this.domNode, dom.EventType.FOCUS_IN, event => {
+				if (event.target !== this.detailsContent && this.detailsContent.getAttribute('tabindex') === '-1') {
+					this.detailsContent.removeAttribute('tabindex');
+				}
+			})
+		);
+		const detailResizeObserver = this._register(
+			new dom.DisposableResizeObserver('ManagementModalDetails', updateDetailScrollability, dom.getWindow(this.domNode))
+		);
 		this._register(detailResizeObserver.observe(this.detailsContent));
 		const detailChildren = this._register(new DisposableStore());
 		const observeDetailChildren = () => {
@@ -682,69 +821,111 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 			}
 			updateDetailScrollability();
 		};
-		this._register(dom.sharedMutationObserver.observe(this.detailsContent, this._store, { childList: true, subtree: true, characterData: true })(observeDetailChildren));
+		this._register(
+			dom.sharedMutationObserver.observe(this.detailsContent, this._store, { childList: true, subtree: true, characterData: true })(observeDetailChildren)
+		);
 		observeDetailChildren();
 		this.formLayer = dom.append(this.detail, dom.$('.management-modal-panel-layer.form'));
 		const formHeader = dom.append(this.formLayer, dom.$('.management-modal-panel-header'));
 		dom.append(formHeader, renderIcon(options.form.icon ?? Codicon.edit)).classList.add('management-modal-panel-icon');
 		this.formTitle = dom.append(formHeader, dom.$('h3.management-modal-panel-title'));
-		const cancelForm = this._register(new Button(formHeader, { ...managementModalIconButtonStyles, supportIcons: true, ariaLabel: options.form.cancelLabel }));
+		const cancelForm = this._register(
+			new Button(formHeader, { ...managementModalIconButtonStyles, supportIcons: true, ariaLabel: options.form.cancelLabel })
+		);
 		cancelForm.element.classList.add('management-modal-icon-button');
 		cancelForm.label = `$(${Codicon.close.id})`;
-		this._register(this.hoverService.setupDelayedHover(cancelForm.element, { content: options.form.cancelLabel, style: HoverStyle.Pointer }, this.panelHovers));
+		this._register(
+			this.hoverService.setupDelayedHover(cancelForm.element, { content: options.form.cancelLabel, style: HoverStyle.Pointer }, this.panelHovers)
+		);
 		this._register(cancelForm.onDidClick(() => void this.closeForm()));
 		this.formHost = dom.append(this.formLayer, dom.$('.management-modal-form-host'));
 		this.sash = this._register(new Sash(this.main, this, { orientation: Orientation.VERTICAL }));
 		this.sash.state = SashState.Disabled;
-		this._register(this.sash.onDidStart(() => { this.sashStartWidth = this.currentPanelWidth(); }));
-		this._register(this.sash.onDidChange(event => {
-			this.panelWidth = this.clampPanelWidth(this.sashStartWidth + event.startX - event.currentX);
-			this.layoutPanel();
-		}));
-		this._register(this.sash.onDidEnd(() => {
-			if (this.panelWidth !== undefined) {
-				this.storageService.store(options.panelWidthStorageKey, this.panelWidth, StorageScope.PROFILE, StorageTarget.USER);
-			}
-		}));
-		this._register(this.sash.onDidReset(() => {
-			this.panelWidth = undefined;
-			this.storageService.remove(options.panelWidthStorageKey, StorageScope.PROFILE);
-			this.layoutPanel();
-		}));
+		this._register(
+			this.sash.onDidStart(() => {
+				this.sashStartWidth = this.currentPanelWidth();
+			})
+		);
+		this._register(
+			this.sash.onDidChange(event => {
+				this.panelWidth = this.clampPanelWidth(this.sashStartWidth + event.startX - event.currentX);
+				this.layoutPanel();
+			})
+		);
+		this._register(
+			this.sash.onDidEnd(() => {
+				if (this.panelWidth !== undefined) {
+					this.storageService.store(options.panelWidthStorageKey, this.panelWidth, StorageScope.PROFILE, StorageTarget.USER);
+				}
+			})
+		);
+		this._register(
+			this.sash.onDidReset(() => {
+				this.panelWidth = undefined;
+				this.storageService.remove(options.panelWidthStorageKey, StorageScope.PROFILE);
+				this.layoutPanel();
+			})
+		);
 
-		this._register(this.table.onDidOpen(event => {
-			if (event.element) {
-				this.openDetails(table.getId(event.element));
-			}
-		}));
+		this._register(
+			this.table.onDidOpen(event => {
+				if (event.element) {
+					this.openDetails(table.getId(event.element));
+				}
+			})
+		);
 		// Tab can reach a control in a row the table has scrolled partly out of view, so that row scrolls fully into view.
 		// Pointer focus leaves the table where it is, so a row never moves under a click.
 		const targetWindow = dom.getWindow(this.domNode);
-		this._register(dom.addDisposableListener(targetWindow, dom.EventType.KEY_DOWN, () => { this.focusFromKeyboard = true; }, true));
-		this._register(dom.addDisposableListener(targetWindow, dom.EventType.POINTER_DOWN, () => { this.focusFromKeyboard = false; }, true));
-		this._register(dom.addDisposableListener(this.table.getHTMLElement(), dom.EventType.FOCUS_IN, event => {
-			const target = event.target;
-			const row = dom.isHTMLElement(target) ? target.closest<HTMLElement>('.monaco-list-row') : null;
-			const index = row && row !== target ? Number(row.dataset.index) : NaN;
-			if (this.focusFromKeyboard && Number.isInteger(index)) {
-				this.table.reveal(index);
-			}
-		}));
-		this._register(this.table.onContextMenu(event => {
-			const row = event.element;
-			if (row === undefined || !table.showContextMenu) {
-				return;
-			}
-			const index = this.rows.indexOf(row);
-			this.table.setFocus([index]);
-			this.table.setSelection([index]);
-			table.showContextMenu(row, event.anchor, () => this.table.domFocus());
-		}));
+		this._register(
+			dom.addDisposableListener(
+				targetWindow,
+				dom.EventType.KEY_DOWN,
+				() => {
+					this.focusFromKeyboard = true;
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				targetWindow,
+				dom.EventType.POINTER_DOWN,
+				() => {
+					this.focusFromKeyboard = false;
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(this.table.getHTMLElement(), dom.EventType.FOCUS_IN, event => {
+				const target = event.target;
+				const row = dom.isHTMLElement(target) ? target.closest<HTMLElement>('.monaco-list-row') : null;
+				const index = row && row !== target ? Number(row.dataset.index) : NaN;
+				if (this.focusFromKeyboard && Number.isInteger(index)) {
+					this.table.reveal(index);
+				}
+			})
+		);
+		this._register(
+			this.table.onContextMenu(event => {
+				const row = event.element;
+				if (row === undefined || !table.showContextMenu) {
+					return;
+				}
+				const index = this.rows.indexOf(row);
+				this.table.setFocus([index]);
+				this.table.setSelection([index]);
+				table.showContextMenu(row, event.anchor, () => this.table.domFocus());
+			})
+		);
 		const resizeObserver = this._register(new dom.DisposableResizeObserver('ManagementModal', () => this.layout(), dom.getWindow(this.domNode)));
 		this._register(resizeObserver.observe(this.domNode));
 		// What the details cover changes as columns and controls change size, such as with a new count or label, since each
 		// moves the ones after it, and as menus and their actions render again.
-		this.coverResizeObserver = this._register(new dom.DisposableResizeObserver('ManagementModalCover', () => this.updateCoveredControls(), dom.getWindow(this.domNode)));
+		this.coverResizeObserver = this._register(
+			new dom.DisposableResizeObserver('ManagementModalCover', () => this.updateCoveredControls(), dom.getWindow(this.domNode))
+		);
 		for (const header of this.headerCells) {
 			this._register(this.coverResizeObserver.observe(header));
 		}
@@ -888,19 +1069,25 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 			this.segments.push({ id: segment.id, element, count });
 			this._register(this.hoverService.setupDelayedHover(element, { content: segment.description, style: HoverStyle.Pointer }, this.filterHovers));
 			this._register(dom.addDisposableListener(element, dom.EventType.CLICK, () => this.setSegment(segment.id)));
-			this._register(dom.addDisposableListener(element, dom.EventType.KEY_DOWN, event => {
-				const keyboardEvent = new StandardKeyboardEvent(event);
-				const step = keyboardEvent.keyCode === KeyCode.RightArrow || keyboardEvent.keyCode === KeyCode.DownArrow ? 1
-					: keyboardEvent.keyCode === KeyCode.LeftArrow || keyboardEvent.keyCode === KeyCode.UpArrow ? -1 : 0;
-				if (step) {
-					dom.EventHelper.stop(event, true);
-					// Segments under the details are out of reach until they close.
-					const reachable = this.segments.filter(candidate => candidate.element === element || !this.coveredControls.has(candidate.element));
-					const next = reachable[(reachable.findIndex(candidate => candidate.element === element) + step + reachable.length) % reachable.length];
-					this.setSegment(next.id);
-					next.element.focus();
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(element, dom.EventType.KEY_DOWN, event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					const step =
+						keyboardEvent.keyCode === KeyCode.RightArrow || keyboardEvent.keyCode === KeyCode.DownArrow
+							? 1
+							: keyboardEvent.keyCode === KeyCode.LeftArrow || keyboardEvent.keyCode === KeyCode.UpArrow
+								? -1
+								: 0;
+					if (step) {
+						dom.EventHelper.stop(event, true);
+						// Segments under the details are out of reach until they close.
+						const reachable = this.segments.filter(candidate => candidate.element === element || !this.coveredControls.has(candidate.element));
+						const next = reachable[(reachable.findIndex(candidate => candidate.element === element) + step + reachable.length) % reachable.length];
+						this.setSegment(next.id);
+						next.element.focus();
+					}
+				})
+			);
 		}
 		this.updateSegments();
 	}
@@ -976,7 +1163,12 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		this.renderFacet(facet);
 	}
 
-	private renderFacet(facet: { readonly button: Button; readonly allLabel: string; readonly values: readonly string[]; readonly value: string | undefined }): void {
+	private renderFacet(facet: {
+		readonly button: Button;
+		readonly allLabel: string;
+		readonly values: readonly string[];
+		readonly value: string | undefined;
+	}): void {
 		const label = facet.value ?? facet.allLabel;
 		const hidden = facet.values.length < 2;
 		if (facet.button.element.hidden !== hidden) {
@@ -987,7 +1179,7 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		// Values are data, such as a folder name, so icon syntax in them stays text.
 		facet.button.label = `${escapeIcons(label)} $(${Codicon.chevronDown.id})`;
 		facet.button.element.classList.toggle('active', facet.value !== undefined);
-		facet.button.element.setAttribute('aria-label', localize('managementModal.facetFilter', "Filter: {0}", label));
+		facet.button.element.setAttribute('aria-label', localize('managementModal.facetFilter', 'Filter: {0}', label));
 	}
 
 	private showFacetMenu(id: string): void {
@@ -999,10 +1191,17 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		this.contextMenuService.showContextMenu({
 			getAnchor: () => facet.button.element,
 			getActions: () => [
-				toAction({ id: `managementModal.facet.${id}.all`, label: facet.allLabel, checked: current === undefined, run: () => this.setFacet(id, undefined) }),
+				toAction({
+					id: `managementModal.facet.${id}.all`,
+					label: facet.allLabel,
+					checked: current === undefined,
+					run: () => this.setFacet(id, undefined)
+				}),
 				new Separator(),
-				...facet.values.map(value => toAction({ id: `managementModal.facet.${id}.${value}`, label: value, checked: current === value, run: () => this.setFacet(id, value) })),
-			],
+				...facet.values.map(value =>
+					toAction({ id: `managementModal.facet.${id}.${value}`, label: value, checked: current === value, run: () => this.setFacet(id, value) })
+				)
+			]
 		});
 	}
 
@@ -1020,7 +1219,14 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		dom.clearNode(this.noticeItems);
 		for (const notice of notices) {
 			const element = dom.append(this.noticeItems, dom.$(`span.management-modal-notice.${notice.severity}`));
-			const icon = notice.severity === 'progress' ? ThemeIcon.modify(Codicon.loading, 'spin') : notice.severity === 'error' ? Codicon.error : notice.severity === 'warning' ? Codicon.warning : Codicon.info;
+			const icon =
+				notice.severity === 'progress'
+					? ThemeIcon.modify(Codicon.loading, 'spin')
+					: notice.severity === 'error'
+						? Codicon.error
+						: notice.severity === 'warning'
+							? Codicon.warning
+							: Codicon.info;
 			dom.append(element, renderIcon(icon)).setAttribute('aria-hidden', 'true');
 			dom.append(element, dom.$('span.management-modal-notice-text')).textContent = notice.text;
 		}
@@ -1184,7 +1390,7 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		this.sortDescending = this.sortColumn === columnId ? !this.sortDescending : !!column.sort.defaultDescending;
 		this.sortColumn = columnId;
 		this.setRows(this.allRows);
-		status(localize('managementModal.sortChanged', "Sorted by {0}, {1}.", column.label, this.sortDirectionLabel(column, this.sortDescending)));
+		status(localize('managementModal.sortChanged', 'Sorted by {0}, {1}.', column.label, this.sortDirectionLabel(column, this.sortDescending)));
 	}
 
 	private sortDirectionLabel(column: IManagementModalColumn<T>, descending: boolean): string {
@@ -1193,8 +1399,14 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 
 	private sortHeaderDescription(column: IManagementModalColumn<T>): string {
 		return column.id === this.sortColumn
-			? localize('managementModal.sortedBy', "Sorted by {0}, {1}. Select to sort {2}.", column.label, this.sortDirectionLabel(column, this.sortDescending), this.sortDirectionLabel(column, !this.sortDescending))
-			: localize('managementModal.sortBy', "Sort by {0}, {1}", column.label, this.sortDirectionLabel(column, !!column.sort!.defaultDescending));
+			? localize(
+					'managementModal.sortedBy',
+					'Sorted by {0}, {1}. Select to sort {2}.',
+					column.label,
+					this.sortDirectionLabel(column, this.sortDescending),
+					this.sortDirectionLabel(column, !this.sortDescending)
+				)
+			: localize('managementModal.sortBy', 'Sort by {0}, {1}', column.label, this.sortDirectionLabel(column, !!column.sort!.defaultDescending));
 	}
 
 	/** Turns the base table's column headers into buttons that sort by that column. */
@@ -1215,7 +1427,7 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 			if (!column) {
 				// The row actions column has no visible title.
 				header.setAttribute('role', 'columnheader');
-				header.setAttribute('aria-label', localize('managementModal.actionsColumn', "Actions"));
+				header.setAttribute('aria-label', localize('managementModal.actionsColumn', 'Actions'));
 				continue;
 			}
 			dom.clearNode(header);
@@ -1231,32 +1443,46 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 			icon.setAttribute('aria-hidden', 'true');
 			const entry: ISortHeader = { column: column.id, header, button, icon };
 			this.sortHeaders.push(entry);
-			this._register(this.hoverService.setupDelayedHover(button, () => ({ content: this.sortHeaderDescription(column), style: HoverStyle.Pointer }), this.tableHovers));
+			this._register(
+				this.hoverService.setupDelayedHover(
+					button,
+					() => ({ content: this.sortHeaderDescription(column), style: HoverStyle.Pointer }),
+					this.tableHovers
+				)
+			);
 			this._register(dom.addDisposableListener(button, dom.EventType.CLICK, () => this.sortBy(column.id)));
-			this._register(dom.addDisposableListener(button, dom.EventType.KEY_DOWN, event => {
-				const keyboardEvent = new StandardKeyboardEvent(event);
-				// Headers under the details are out of reach until they close.
-				const reachable = this.sortHeaders.filter(candidate => candidate === entry || !this.coveredControls.has(candidate.header));
-				const position = reachable.indexOf(entry);
-				const target = keyboardEvent.keyCode === KeyCode.RightArrow ? position + 1
-					: keyboardEvent.keyCode === KeyCode.LeftArrow ? position - 1
-						: keyboardEvent.keyCode === KeyCode.Home ? 0
-							: keyboardEvent.keyCode === KeyCode.End ? reachable.length - 1 : undefined;
-				if (target !== undefined) {
-					dom.EventHelper.stop(event, true);
-					reachable[(target + reachable.length) % reachable.length].button.focus();
-				} else if (keyboardEvent.keyCode === KeyCode.Enter || keyboardEvent.keyCode === KeyCode.Space) {
-					// The table's list keybindings would otherwise take Enter and Space from its header.
-					dom.EventHelper.stop(event, true);
-					this.sortBy(column.id);
-				} else if (keyboardEvent.keyCode === KeyCode.DownArrow) {
-					dom.EventHelper.stop(event, true);
-					this.table.domFocus();
-					if (!this.table.getFocus().length) {
-						this.table.focusFirst();
+			this._register(
+				dom.addDisposableListener(button, dom.EventType.KEY_DOWN, event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					// Headers under the details are out of reach until they close.
+					const reachable = this.sortHeaders.filter(candidate => candidate === entry || !this.coveredControls.has(candidate.header));
+					const position = reachable.indexOf(entry);
+					const target =
+						keyboardEvent.keyCode === KeyCode.RightArrow
+							? position + 1
+							: keyboardEvent.keyCode === KeyCode.LeftArrow
+								? position - 1
+								: keyboardEvent.keyCode === KeyCode.Home
+									? 0
+									: keyboardEvent.keyCode === KeyCode.End
+										? reachable.length - 1
+										: undefined;
+					if (target !== undefined) {
+						dom.EventHelper.stop(event, true);
+						reachable[(target + reachable.length) % reachable.length].button.focus();
+					} else if (keyboardEvent.keyCode === KeyCode.Enter || keyboardEvent.keyCode === KeyCode.Space) {
+						// The table's list keybindings would otherwise take Enter and Space from its header.
+						dom.EventHelper.stop(event, true);
+						this.sortBy(column.id);
+					} else if (keyboardEvent.keyCode === KeyCode.DownArrow) {
+						dom.EventHelper.stop(event, true);
+						this.table.domFocus();
+						if (!this.table.getFocus().length) {
+							this.table.focusFirst();
+						}
 					}
-				}
-			}));
+				})
+			);
 		}
 		this.updateSortHeaders();
 	}
@@ -1278,8 +1504,9 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 	}
 
 	private updateSortHeaderTabStop(): void {
-		const tabStop = this.sortHeaders.find(entry => entry.column === this.sortColumn && !this.coveredControls.has(entry.header))
-			?? this.sortHeaders.find(entry => !this.coveredControls.has(entry.header));
+		const tabStop =
+			this.sortHeaders.find(entry => entry.column === this.sortColumn && !this.coveredControls.has(entry.header)) ??
+			this.sortHeaders.find(entry => !this.coveredControls.has(entry.header));
 		for (const entry of this.sortHeaders) {
 			const tabIndex = entry === tabStop ? 0 : -1;
 			if (entry.button.tabIndex !== tabIndex) {
@@ -1456,7 +1683,7 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 					form.cancellation.dispose();
 				}
 				this.finishForm(form, saved);
-			},
+			}
 		};
 	}
 
@@ -1523,7 +1750,7 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		if (!form) {
 			return true;
 		}
-		if (form.options?.canClose && !await form.options.canClose()) {
+		if (form.options?.canClose && !(await form.options.canClose())) {
 			return false;
 		}
 		if (this.form === form) {
@@ -1568,8 +1795,13 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 			facets[id] = facet.value;
 		}
 		return {
-			navigation: this.navigation, segment: this.segment, facets, sort: this.sortColumn, descending: this.sortDescending,
-			search: this.searchValue, selectedId: this.selected,
+			navigation: this.navigation,
+			segment: this.segment,
+			facets,
+			sort: this.sortColumn,
+			descending: this.sortDescending,
+			search: this.searchValue,
+			selectedId: this.selected
 		};
 	}
 
@@ -1715,12 +1947,18 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 		for (const child of this.filterBar.children) {
 			// The notices are a live region, so they stay in the accessibility tree to keep announcing.
 			if (dom.isHTMLElement(child) && child !== this.noticesContainer) {
-				cover(child, this.segments.filter(segment => segment.element.parentElement === child).map(segment => segment.element));
+				cover(
+					child,
+					this.segments.filter(segment => segment.element.parentElement === child).map(segment => segment.element)
+				);
 			}
 		}
 		if (this.headerActions) {
 			// Each action is one control, so a split button stays in reach while any of it shows.
-			cover(this.headerActions, this.getHeaderActionItems().map(item => item.element));
+			cover(
+				this.headerActions,
+				this.getHeaderActionItems().map(item => item.element)
+			);
 		}
 		for (const { header } of this.sortHeaders) {
 			cover(header);
@@ -1798,7 +2036,11 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 
 	/** Watches the size of the controls the details can cover, and of the page actions as they render again. */
 	private observeCoverTargets(): void {
-		const targets = new Set<Element>([...this.filterBar.children, ...this.segments.map(segment => segment.element), ...this.getHeaderActionItems().map(item => item.element)]);
+		const targets = new Set<Element>([
+			...this.filterBar.children,
+			...this.segments.map(segment => segment.element),
+			...this.getHeaderActionItems().map(item => item.element)
+		]);
 		for (const element of [...this.coverObservations.keys()]) {
 			if (!targets.has(element)) {
 				this.coverObservations.deleteAndDispose(element);
@@ -1813,7 +2055,9 @@ export class ManagementModalWidget<T> extends Disposable implements IVerticalSas
 
 	/** Hides the table cells of the given columns, which sit fully under the details. */
 	private setCoveredColumns(columns: readonly string[]): void {
-		const rules = columns.length ? `${columns.map(column => `.monaco-table.${this.table.domId} .monaco-table-td[data-col-index="${column}"]`).join(',\n')} { visibility: hidden; }` : '';
+		const rules = columns.length
+			? `${columns.map(column => `.monaco-table.${this.table.domId} .monaco-table-td[data-col-index="${column}"]`).join(',\n')} { visibility: hidden; }`
+			: '';
 		if (this.coverStyle.textContent !== rules) {
 			this.coverStyle.textContent = rules;
 		}

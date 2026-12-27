@@ -10,9 +10,7 @@ export function hasArgument(args: readonly string[], name: string): boolean {
 
 export function findArgument(args: readonly string[], name: string): string | undefined {
 	const index = args.indexOf(name);
-	return 0 <= index && index < args.length - 1
-		? args[index + 1]
-		: undefined;
+	return 0 <= index && index < args.length - 1 ? args[index + 1] : undefined;
 }
 
 export function findArgumentStringArray(args: readonly string[], name: string): readonly string[] {
@@ -26,17 +24,23 @@ export function findArgumentStringArray(args: readonly string[], name: string): 
 export enum LanguageServiceMode {
 	Semantic = 0,
 	PartialSemantic = 1,
-	Syntactic = 2,
+	Syntactic = 2
 }
 
 export function parseServerMode(args: readonly string[]): ts.LanguageServiceMode | string | undefined {
 	const mode = findArgument(args, '--serverMode');
-	if (!mode) { return undefined; }
+	if (!mode) {
+		return undefined;
+	}
 
 	switch (mode.toLowerCase()) {
-		case 'semantic': return LanguageServiceMode.Semantic;
-		case 'partialsemantic': return LanguageServiceMode.PartialSemantic;
-		case 'syntactic': return LanguageServiceMode.Syntactic;
-		default: return mode;
+		case 'semantic':
+			return LanguageServiceMode.Semantic;
+		case 'partialsemantic':
+			return LanguageServiceMode.PartialSemantic;
+		case 'syntactic':
+			return LanguageServiceMode.Syntactic;
+		default:
+			return mode;
 	}
 }

@@ -40,13 +40,15 @@ export interface ICheckboxChipState {
  * {@link ICheckboxChipState.disabledReason}.
  */
 export class CheckboxChip extends Disposable {
-
 	private readonly _renderDisposables = this._register(new DisposableStore());
 	private _slot: HTMLElement | undefined;
 	private _checkbox: Checkbox | undefined;
 	private _state: ICheckboxChipState = { checked: false, state: 'disabled' };
 
-	constructor(private readonly _options: ICheckboxChipOptions, private readonly _hoverService: IHoverService) {
+	constructor(
+		private readonly _options: ICheckboxChipOptions,
+		private readonly _hoverService: IHoverService
+	) {
 		super();
 	}
 
@@ -63,20 +65,25 @@ export class CheckboxChip extends Disposable {
 			slot.classList.add(this._options.slotClassName);
 		}
 		this._slot = slot;
-		this._renderDisposables.add(toDisposable(() => {
-			slot.remove();
-			if (this._slot === slot) {
-				this._slot = undefined;
-			}
-		}));
+		this._renderDisposables.add(
+			toDisposable(() => {
+				slot.remove();
+				if (this._slot === slot) {
+					this._slot = undefined;
+				}
+			})
+		);
 		if (this._options.markTarget) {
 			this._renderDisposables.add(this._options.markTarget(slot));
 		}
 
 		const row = dom.append(slot, dom.$('.action-label'));
 		row.setAttribute('aria-label', this._options.ariaLabel);
-		this._renderDisposables.add(this._hoverService.setupManagedHover(this._options.hoverDelegate ?? getDefaultHoverDelegate('element'), row, () =>
-			this._state.state === 'disabled' ? this._state.disabledReason ?? this._options.label : this._options.label));
+		this._renderDisposables.add(
+			this._hoverService.setupManagedHover(this._options.hoverDelegate ?? getDefaultHoverDelegate('element'), row, () =>
+				this._state.state === 'disabled' ? (this._state.disabledReason ?? this._options.label) : this._options.label
+			)
+		);
 
 		// The chip owns the hover, so the nested checkbox must not open a competing one.
 		const checkbox = this._renderDisposables.add(new Checkbox('', this._state.checked, { ...defaultCheckboxStyles, size: 14 }));
@@ -89,14 +96,16 @@ export class CheckboxChip extends Disposable {
 		this._renderDisposables.add(checkbox.onChange(() => this._options.onToggle(checkbox.checked)));
 		this._renderDisposables.add(Gesture.addTarget(row));
 		for (const eventType of [dom.EventType.CLICK, TouchEventType.Tap]) {
-			this._renderDisposables.add(dom.addDisposableListener(row, eventType, e => {
-				if (!checkbox.enabled) {
-					return;
-				}
-				dom.EventHelper.stop(e, true);
-				checkbox.checked = !checkbox.checked;
-				this._options.onToggle(checkbox.checked);
-			}));
+			this._renderDisposables.add(
+				dom.addDisposableListener(row, eventType, e => {
+					if (!checkbox.enabled) {
+						return;
+					}
+					dom.EventHelper.stop(e, true);
+					checkbox.checked = !checkbox.checked;
+					this._options.onToggle(checkbox.checked);
+				})
+			);
 		}
 
 		this._apply();

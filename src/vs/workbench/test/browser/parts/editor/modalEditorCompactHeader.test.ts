@@ -6,7 +6,12 @@
 import assert from 'assert';
 import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
-import { canMoveModalEditorToEditorArea, IModalEditorOptions, IModalEditorOptionsProvider, isModalEditorOptionsProvider } from '../../../../../platform/editor/common/editor.js';
+import {
+	canMoveModalEditorToEditorArea,
+	IModalEditorOptions,
+	IModalEditorOptionsProvider,
+	isModalEditorOptionsProvider
+} from '../../../../../platform/editor/common/editor.js';
 
 const MODAL_HEADER_HEIGHT = 33; // matches fallback in modalEditorPart.ts
 
@@ -31,12 +36,13 @@ function resolveHeaderHeight(headerElement: { offsetHeight: number }): number {
 }
 
 class TestEditor implements IModalEditorOptionsProvider {
-	constructor(private readonly options: IModalEditorOptions | undefined) { }
-	getModalEditorOptions(): IModalEditorOptions | undefined { return this.options; }
+	constructor(private readonly options: IModalEditorOptions | undefined) {}
+	getModalEditorOptions(): IModalEditorOptions | undefined {
+		return this.options;
+	}
 }
 
 suite('Modal Editor Compact Header', () => {
-
 	const disposables = new DisposableStore();
 
 	teardown(() => disposables.clear());
@@ -59,7 +65,7 @@ suite('Modal Editor Compact Header', () => {
 		assert.strictEqual(modalElement.classList.contains('compact-header'), false);
 
 		// Editor that doesn't implement the provider → class not set
-		applyCompactHeaderClass(modalElement, { /* not a provider */ });
+		applyCompactHeaderClass(modalElement, {/* not a provider */});
 		assert.strictEqual(modalElement.classList.contains('compact-header'), false);
 
 		// Provider returning undefined → class not set
@@ -80,14 +86,17 @@ suite('Modal Editor Compact Header', () => {
 	});
 
 	test('moving to an editor area defaults to enabled and supports opt out', () => {
-		assert.deepStrictEqual([
-			canMoveModalEditorToEditorArea(undefined),
-			canMoveModalEditorToEditorArea({}),
-			canMoveModalEditorToEditorArea(new TestEditor(undefined)),
-			canMoveModalEditorToEditorArea(new TestEditor({})),
-			canMoveModalEditorToEditorArea(new TestEditor({ canMoveToEditorArea: true })),
-			canMoveModalEditorToEditorArea(new TestEditor({ canMoveToEditorArea: false })),
-		], [true, true, true, true, true, false]);
+		assert.deepStrictEqual(
+			[
+				canMoveModalEditorToEditorArea(undefined),
+				canMoveModalEditorToEditorArea({}),
+				canMoveModalEditorToEditorArea(new TestEditor(undefined)),
+				canMoveModalEditorToEditorArea(new TestEditor({})),
+				canMoveModalEditorToEditorArea(new TestEditor({ canMoveToEditorArea: true })),
+				canMoveModalEditorToEditorArea(new TestEditor({ canMoveToEditorArea: false }))
+			],
+			[true, true, true, true, true, false]
+		);
 	});
 
 	test('header height prefers measured offsetHeight over fallback constant', () => {

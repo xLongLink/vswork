@@ -19,6 +19,6 @@ export const getTestItemContextOverlay = (test: InternalTestItem | undefined, ca
 		[TestingContextKeys.testItemExtId.key, testId.localId],
 		[TestingContextKeys.controllerId.key, test.controllerId],
 		[TestingContextKeys.testItemHasUri.key, !!test.item.uri],
-		...capabilityContextKeys(capabilities),
+		...capabilityContextKeys(capabilities)
 	];
 };

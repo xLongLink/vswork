@@ -40,7 +40,6 @@ function isExtensionId(value: string): boolean {
 }
 
 class UserTrustedExtensionIdStorage {
-
 	get extensions(): string[] {
 		const userTrustedExtensionIdsJson = this.storageService.get(USER_TRUSTED_EXTENSIONS_STORAGE_KEY, StorageScope.PROFILE, '[]');
 
@@ -51,7 +50,7 @@ class UserTrustedExtensionIdStorage {
 		}
 	}
 
-	constructor(private storageService: IStorageService) { }
+	constructor(private storageService: IStorageService) {}
 
 	has(id: string): boolean {
 		return this.extensions.indexOf(id) > -1;
@@ -84,7 +83,6 @@ export interface IExtensionUrlHandlerOverride {
 }
 
 export class ExtensionUrlHandlerOverrideRegistry {
-
 	private static readonly handlers = new Set<IExtensionUrlHandlerOverride>();
 
 	static registerHandler(handler: IExtensionUrlHandlerOverride): IDisposable {
@@ -114,7 +112,6 @@ export class ExtensionUrlHandlerOverrideRegistry {
  * It also makes sure the user confirms opening URLs directed towards extensions.
  */
 class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
-
 	readonly _serviceBrand: undefined;
 
 	private extensionHandlers = new Map<string, IExtensionContributedURLHandler>();
@@ -131,7 +128,7 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
 		@IStorageService private readonly storageService: IStorageService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IProductService private readonly productService: IProductService,
+		@IProductService private readonly productService: IProductService
 	) {
 		this.userTrustedExtensionsStorage = new UserTrustedExtensionIdStorage(storageService);
 
@@ -177,9 +174,10 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
 			extensionDisplayName = initialHandler.extensionDisplayName;
 		}
 
-		const trusted = options?.trusted
-			|| this.productService.trustedExtensionProtocolHandlers?.some(value => equalsIgnoreCase(value, extensionId))
-			|| this.didUserTrustExtension(ExtensionIdentifier.toKey(extensionId));
+		const trusted =
+			options?.trusted ||
+			this.productService.trustedExtensionProtocolHandlers?.some(value => equalsIgnoreCase(value, extensionId)) ||
+			this.didUserTrustExtension(ExtensionIdentifier.toKey(extensionId));
 
 		if (!trusted) {
 			const uriString = uri.toString(false);
@@ -192,13 +190,15 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
 			const result = await this.dialogService.confirm({
 				message: localize('confirmUrl', "Allow '{0}' extension to open this URI?", extensionDisplayName),
 				checkbox: {
-					label: localize('rememberConfirmUrl', "Do not ask me again for this extension"),
+					label: localize('rememberConfirmUrl', 'Do not ask me again for this extension')
 				},
-				primaryButton: localize({ key: 'open', comment: ['&& denotes a mnemonic'] }, "&&Open"),
+				primaryButton: localize({ key: 'open', comment: ['&& denotes a mnemonic'] }, '&&Open'),
 				custom: {
-					markdownDetails: [{
-						markdown: new MarkdownString(`<div title="${uriString}" aria-label='${uriString}'>${uriLabel}</div>`, { supportHtml: true }),
-					}]
+					markdownDetails: [
+						{
+							markdown: new MarkdownString(`<div title="${uriString}" aria-label='${uriString}'>${uriLabel}</div>`, { supportHtml: true })
+						}
+					]
 				}
 			});
 
@@ -283,8 +283,8 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
 
 			await this.commandService.executeCommand(INSTALL_EXTENSION_COMMAND_ID, extensionId, {
 				justification: {
-					reason: `${localize('installDetail', "This extension wants to open a URI:")}\n${uri.toString()}`,
-					action: localize('openUri', "Open URI")
+					reason: `${localize('installDetail', 'This extension wants to open a URI:')}\n${uri.toString()}`,
+					action: localize('openUri', 'Open URI')
 				},
 				enable: true,
 				installPreReleaseVersion: this.productService.quality !== 'stable'
@@ -305,8 +305,12 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
 		/* Extension cannot be added and require window reload */
 		else {
 			const result = await this.dialogService.confirm({
-				message: localize('reloadAndHandle', "Extension '{0}' is not loaded. Would you like to reload the window to load the extension and open the URL?", extensionId),
-				primaryButton: localize({ key: 'reloadAndOpen', comment: ['&& denotes a mnemonic'] }, "&&Reload Window and Open")
+				message: localize(
+					'reloadAndHandle',
+					"Extension '{0}' is not loaded. Would you like to reload the window to load the extension and open the URL?",
+					extensionId
+				),
+				primaryButton: localize({ key: 'reloadAndOpen', comment: ['&& denotes a mnemonic'] }, '&&Reload Window and Open')
 			});
 
 			if (!result.confirmed) {
@@ -366,7 +370,6 @@ registerSingleton(IExtensionUrlHandler, ExtensionUrlHandler, InstantiationType.E
  * More info: https://github.com/microsoft/vscode/issues/73101
  */
 class ExtensionUrlBootstrapHandler implements IWorkbenchContribution, IURLHandler {
-
 	static readonly ID = 'workbench.contrib.extensionUrlBootstrapHandler';
 
 	private static _cache: [URI, IOpenURLOptions | undefined][] = [];
@@ -397,7 +400,6 @@ class ExtensionUrlBootstrapHandler implements IWorkbenchContribution, IURLHandle
 registerWorkbenchContribution2(ExtensionUrlBootstrapHandler.ID, ExtensionUrlBootstrapHandler, WorkbenchPhase.BlockRestore /* registration only */);
 
 class ManageAuthorizedExtensionURIsAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'workbench.extensions.action.manageAuthorizedExtensionURIs',

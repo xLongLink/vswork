@@ -14,7 +14,6 @@ const NODE_WIDTH = 720;
 const NODE_HEIGHT = 320;
 
 class FixtureCustomView extends AbstractCustomView {
-
 	readonly title: IObservable<string>;
 	override readonly description: IObservable<string | undefined>;
 	override readonly maxWidth: number | undefined;
@@ -23,7 +22,7 @@ class FixtureCustomView extends AbstractCustomView {
 		title: string,
 		description: string | undefined,
 		private readonly _itemCount: number,
-		maxWidth?: number,
+		maxWidth?: number
 	) {
 		super();
 		this.title = constObservable(title);
@@ -37,24 +36,28 @@ class FixtureCustomView extends AbstractCustomView {
 		}
 	}
 
-	layout(): void { }
+	layout(): void {}
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/' }, {
-	CustomViewNodeTitleOnly: defineComponentFixture({
-		render: ctx => renderNode(ctx, { title: 'Automations', itemCount: 4 }),
-	}),
-	CustomViewNodeWithDescription: defineComponentFixture({
-		render: ctx => renderNode(ctx, {
-			title: 'Automations',
-			description: 'Scheduled agents that run on a trigger, defined in this workspace.',
-			itemCount: 40,
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/' },
+	{
+		CustomViewNodeTitleOnly: defineComponentFixture({
+			render: ctx => renderNode(ctx, { title: 'Automations', itemCount: 4 })
 		}),
-	}),
-	CustomViewNodeNarrowMaxWidth: defineComponentFixture({
-		render: ctx => renderNode(ctx, { title: 'Automations', itemCount: 4, maxWidth: 360 }),
-	}),
-});
+		CustomViewNodeWithDescription: defineComponentFixture({
+			render: ctx =>
+				renderNode(ctx, {
+					title: 'Automations',
+					description: 'Scheduled agents that run on a trigger, defined in this workspace.',
+					itemCount: 40
+				})
+		}),
+		CustomViewNodeNarrowMaxWidth: defineComponentFixture({
+			render: ctx => renderNode(ctx, { title: 'Automations', itemCount: 4, maxWidth: 360 })
+		})
+	}
+);
 
 interface IFixtureOptions {
 	readonly title: string;
@@ -68,7 +71,7 @@ function renderNode(ctx: ComponentFixtureContext, options: IFixtureOptions): voi
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: ctx.theme,
-		additionalServices: reg => registerWorkbenchServices(reg),
+		additionalServices: reg => registerWorkbenchServices(reg)
 	});
 
 	// The node reads the session-view surface colors that the hosting part sets.
@@ -80,7 +83,7 @@ function renderNode(ctx: ComponentFixtureContext, options: IFixtureOptions): voi
 
 	const descriptor: ICustomViewDescriptor = {
 		id: 'fixture.customView',
-		ctor: new SyncDescriptor(FixtureCustomView, [options.title, options.description, options.itemCount, options.maxWidth]),
+		ctor: new SyncDescriptor(FixtureCustomView, [options.title, options.description, options.itemCount, options.maxWidth])
 	};
 
 	const node = disposableStore.add(instantiationService.createInstance(CustomViewNode, descriptor));

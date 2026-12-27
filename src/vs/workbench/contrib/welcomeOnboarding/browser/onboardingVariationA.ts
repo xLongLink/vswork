@@ -22,7 +22,11 @@ import { ThemeIcon } from '../../../../base/common/themables.js';
 import { renderIcon } from '../../../../base/browser/ui/iconLabel/iconLabels.js';
 import { Action } from '../../../../base/common/actions.js';
 import { IWorkbenchThemeService } from '../../../services/themes/common/workbenchThemeService.js';
-import { EXTENSION_INSTALL_SKIP_WALKTHROUGH_CONTEXT, IExtensionGalleryService, IExtensionManagementService } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	EXTENSION_INSTALL_SKIP_WALKTHROUGH_CONTEXT,
+	IExtensionGalleryService,
+	IExtensionManagementService
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { GitHubPaths, IDefaultAccountService } from '../../../../platform/defaultAccount/common/defaultAccount.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
@@ -44,10 +48,16 @@ import {
 	AiCollaborationMode,
 	IOnboardingThemeOption,
 	getOnboardingStepTitle,
-	getOnboardingStepSubtitle,
+	getOnboardingStepSubtitle
 } from '../common/onboardingTypes.js';
 import { IOnboardingService } from '../common/onboardingService.js';
-import { addGitHubEnterpriseUri, getConfiguredGitHubEnterpriseUris, GheParseResultKind, isValidGitHubEnterpriseUri, parseGheInstanceInput } from '../../../services/accounts/common/githubEnterprise.js';
+import {
+	addGitHubEnterpriseUri,
+	getConfiguredGitHubEnterpriseUris,
+	GheParseResultKind,
+	isValidGitHubEnterpriseUri,
+	parseGheInstanceInput
+} from '../../../services/accounts/common/githubEnterprise.js';
 import { IWorkspaceTrustManagementService } from '../../../../platform/workspace/common/workspaceTrust.js';
 
 type OnboardingStepViewClassification = {
@@ -67,7 +77,11 @@ type OnboardingActionClassification = {
 	comment: 'Tracks actions taken on the onboarding wizard.';
 	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The action performed.' };
 	step: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The step the action was performed on.' };
-	argument: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Optional context such as theme id, extension id, provider, or Copilot service.' };
+	argument: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Optional context such as theme id, extension id, provider, or Copilot service.';
+	};
 };
 
 type OnboardingActionEvent = {
@@ -77,9 +91,7 @@ type OnboardingActionEvent = {
 };
 
 /** What stands in place of the row of sign-in buttons. */
-type SignInUiState =
-	| { readonly kind: 'options' | 'instance' }
-	| { readonly kind: 'progress'; readonly providerName: string };
+type SignInUiState = { readonly kind: 'options' | 'instance' } | { readonly kind: 'progress'; readonly providerName: string };
 
 assertDefined(product.defaultChatAgent, 'Onboarding requires a default chat agent product configuration.');
 const defaultChat = product.defaultChatAgent;
@@ -96,7 +108,6 @@ const defaultChat = product.defaultChatAgent;
  * 2. Personalize — Theme selection grid + keymap pills
  */
 export class OnboardingVariationA extends Disposable implements IOnboardingService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidComplete = this._register(new Emitter<void>());
@@ -151,7 +162,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		@ICommandService private readonly commandService: ICommandService,
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IChatMicrosoftSignInProbeService private readonly microsoftSignInProbeService: IChatMicrosoftSignInProbeService,
-		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
+		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService
 	) {
 		super();
 
@@ -164,7 +175,9 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		}
 
 		// Start detecting installed editors early so results are ready by the Personalize step
-		this._detectInstalledEditors().then(ids => { this._detectedEditorIds = ids; });
+		this._detectInstalledEditors().then(ids => {
+			this._detectedEditorIds = ids;
+		});
 	}
 
 	get isShowing(): boolean {
@@ -185,7 +198,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		this.overlay = append(container, $('.onboarding-a-overlay'));
 		this.overlay.setAttribute('role', 'dialog');
 		this.overlay.setAttribute('aria-modal', 'true');
-		this.overlay.setAttribute('aria-label', localize('onboarding.a.aria', "Welcome to Visual Studio Code"));
+		this.overlay.setAttribute('aria-label', localize('onboarding.a.aria', 'Welcome to Visual Studio Code'));
 
 		// Card
 		this.card = append(this.overlay, $('.onboarding-a-card'));
@@ -193,7 +206,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		// Close button (upper-right corner of card)
 		this.closeButton = append(this.card, $<HTMLButtonElement>('button.onboarding-a-close-btn'));
 		this.closeButton.type = 'button';
-		this.closeButton.setAttribute('aria-label', localize('onboarding.close', "Close"));
+		this.closeButton.setAttribute('aria-label', localize('onboarding.close', 'Close'));
 		this.closeButton.appendChild(renderIcon(Codicon.close));
 
 		// Header with progress
@@ -218,7 +231,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		const footerRight = append(footer, $('.onboarding-a-footer-right'));
 
 		this.backButton = append(footerRight, $<HTMLButtonElement>('button.onboarding-a-btn.onboarding-a-btn-secondary'));
-		this.backButton.textContent = localize('onboarding.back', "Back");
+		this.backButton.textContent = localize('onboarding.back', 'Back');
 		this.backButton.type = 'button';
 		this.footerFocusableElements.push(this.backButton);
 
@@ -228,57 +241,67 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		this._updateButtonStates();
 
 		// Event handlers
-		this.disposables.add(addDisposableListener(this.closeButton, EventType.CLICK, () => {
-			this._logAction('skip');
-			this._dismiss('skip');
-		}));
-		this.disposables.add(addDisposableListener(this.backButton, EventType.CLICK, () => {
-			if (this.currentStepIndex === 0 && this.signInUiState.kind === 'instance') {
-				this._logAction('cancelEnterpriseInstancePrompt');
-				this.enterpriseSignInWatch = undefined;
-				this._setSignInUiState({ kind: 'options' });
-				return;
-			}
-
-			this._logAction('back');
-			this._prevStep();
-		}));
-		this.disposables.add(addDisposableListener(this.nextButton, EventType.CLICK, () => {
-			if (this._isLastStep()) {
-				this._applyStepSelections(this.steps[this.currentStepIndex]);
-				this._logAction('complete');
-				this._dismiss('complete');
-			} else if (this.currentStepIndex === 0) {
-				this._logAction('continueWithoutSignIn');
-				this._nextStep();
-			} else {
-				this._logAction('next');
-				this._nextStep();
-			}
-		}));
-
-		this.disposables.add(addDisposableListener(this.overlay, EventType.MOUSE_DOWN, (e: MouseEvent) => {
-			if (e.target === this.overlay) {
+		this.disposables.add(
+			addDisposableListener(this.closeButton, EventType.CLICK, () => {
+				this._logAction('skip');
 				this._dismiss('skip');
-			}
-		}));
+			})
+		);
+		this.disposables.add(
+			addDisposableListener(this.backButton, EventType.CLICK, () => {
+				if (this.currentStepIndex === 0 && this.signInUiState.kind === 'instance') {
+					this._logAction('cancelEnterpriseInstancePrompt');
+					this.enterpriseSignInWatch = undefined;
+					this._setSignInUiState({ kind: 'options' });
+					return;
+				}
 
-		this.disposables.add(addDisposableListener(this.overlay, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			const event = new StandardKeyboardEvent(e);
+				this._logAction('back');
+				this._prevStep();
+			})
+		);
+		this.disposables.add(
+			addDisposableListener(this.nextButton, EventType.CLICK, () => {
+				if (this._isLastStep()) {
+					this._applyStepSelections(this.steps[this.currentStepIndex]);
+					this._logAction('complete');
+					this._dismiss('complete');
+				} else if (this.currentStepIndex === 0) {
+					this._logAction('continueWithoutSignIn');
+					this._nextStep();
+				} else {
+					this._logAction('next');
+					this._nextStep();
+				}
+			})
+		);
 
-			// Prevent all keyboard shortcuts from reaching the keybinding service
-			e.stopPropagation();
+		this.disposables.add(
+			addDisposableListener(this.overlay, EventType.MOUSE_DOWN, (e: MouseEvent) => {
+				if (e.target === this.overlay) {
+					this._dismiss('skip');
+				}
+			})
+		);
 
-			if (event.keyCode === KeyCode.Escape) {
-				e.preventDefault();
-				this._dismiss('skip');
-				return;
-			}
+		this.disposables.add(
+			addDisposableListener(this.overlay, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				const event = new StandardKeyboardEvent(e);
 
-			if (event.keyCode === KeyCode.Tab) {
-				this._trapTab(e, event.shiftKey);
-			}
-		}));
+				// Prevent all keyboard shortcuts from reaching the keybinding service
+				e.stopPropagation();
+
+				if (event.keyCode === KeyCode.Escape) {
+					e.preventDefault();
+					this._dismiss('skip');
+					return;
+				}
+
+				if (event.keyCode === KeyCode.Tab) {
+					this._trapTab(e, event.shiftKey);
+				}
+			})
+		);
 
 		// Entrance animation
 		this.overlay.classList.add('entering');
@@ -377,12 +400,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		}
 
 		this.progressContainer.appendChild(this.stepLabelEl);
-		this.stepLabelEl.textContent = localize(
-			'onboarding.stepOf',
-			"{0} of {1}",
-			this.currentStepIndex + 1,
-			this.steps.length
-		);
+		this.stepLabelEl.textContent = localize('onboarding.stepOf', '{0} of {1}', this.currentStepIndex + 1, this.steps.length);
 	}
 
 	private _renderStep(): void {
@@ -418,36 +436,33 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 				break;
 		}
 
-		this.bodyEl?.setAttribute('aria-label', localize(
-			'onboarding.step.aria',
-			"Step {0} of {1}: {2}",
-			this.currentStepIndex + 1,
-			this.steps.length,
-			getOnboardingStepTitle(stepId)
-		));
+		this.bodyEl?.setAttribute(
+			'aria-label',
+			localize('onboarding.step.aria', 'Step {0} of {1}: {2}', this.currentStepIndex + 1, this.steps.length, getOnboardingStepTitle(stepId))
+		);
 	}
 
 	private _updateButtonStates(): void {
 		if (this.backButton) {
 			const showEnterpriseBack = this.currentStepIndex === 0 && this.signInUiState.kind === 'instance';
-			this.backButton.style.display = (this.currentStepIndex === 0 && !showEnterpriseBack) ? 'none' : '';
+			this.backButton.style.display = this.currentStepIndex === 0 && !showEnterpriseBack ? 'none' : '';
 		}
 		if (this.nextButton) {
 			if (this.currentStepIndex === 0) {
 				if (this._userSignedIn) {
 					this.nextButton.className = 'onboarding-a-btn onboarding-a-btn-primary';
-					this.nextButton.textContent = localize('onboarding.continue', "Continue");
+					this.nextButton.textContent = localize('onboarding.continue', 'Continue');
 				} else {
 					// Sign-in step: secondary "Continue without Signing In"
 					this.nextButton.className = 'onboarding-a-btn onboarding-a-btn-secondary';
-					this.nextButton.textContent = localize('onboarding.continueWithoutSignIn', "Continue without Signing In");
+					this.nextButton.textContent = localize('onboarding.continueWithoutSignIn', 'Continue without Signing In');
 				}
 			} else if (this._isLastStep()) {
 				this.nextButton.className = 'onboarding-a-btn onboarding-a-btn-primary';
-				this.nextButton.textContent = localize('onboarding.getStarted', "Get Started");
+				this.nextButton.textContent = localize('onboarding.getStarted', 'Get Started');
 			} else {
 				this.nextButton.className = 'onboarding-a-btn onboarding-a-btn-primary';
-				this.nextButton.textContent = localize('onboarding.next', "Continue");
+				this.nextButton.textContent = localize('onboarding.next', 'Continue');
 			}
 		}
 		if (this.footerLeft) {
@@ -456,14 +471,16 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 				if (!this._footerSignInBtn && !this._userSignedIn) {
 					this._footerSignInBtn = append(this.footerLeft, $<HTMLButtonElement>('button.onboarding-a-signin-nudge-btn'));
 					this._footerSignInBtn.type = 'button';
-					this._footerSignInBtn.textContent = localize('onboarding.sessions.signInNudge', "Sign in to use GitHub Copilot");
-					this.stepDisposables.add(addDisposableListener(this._footerSignInBtn, EventType.CLICK, async () => {
-						this._logAction('signInNudge');
-						await this._handleSignIn();
-						if (this._userSignedIn && this._footerSignInBtn) {
-							this._footerSignInBtn.style.display = 'none';
-						}
-					}));
+					this._footerSignInBtn.textContent = localize('onboarding.sessions.signInNudge', 'Sign in to use GitHub Copilot');
+					this.stepDisposables.add(
+						addDisposableListener(this._footerSignInBtn, EventType.CLICK, async () => {
+							this._logAction('signInNudge');
+							await this._handleSignIn();
+							if (this._userSignedIn && this._footerSignInBtn) {
+								this._footerSignInBtn.style.display = 'none';
+							}
+						})
+					);
 				}
 			} else {
 				if (this._footerSignInBtn) {
@@ -488,10 +505,10 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		const content = append(wrapper, $('.onboarding-a-signin-content'));
 		const contentMain = append(content, $('.onboarding-a-signin-content-main'));
 		const title = append(contentMain, $('h2.onboarding-a-signin-title'));
-		title.textContent = localize('onboarding.signIn.heroTitle', "Welcome to VS Code");
+		title.textContent = localize('onboarding.signIn.heroTitle', 'Welcome to VS Code');
 
 		const subtitle = append(contentMain, $('p.onboarding-a-signin-subtitle'));
-		subtitle.textContent = localize('onboarding.signIn.heroSubtitle', "Sign in to use GitHub Copilot.");
+		subtitle.textContent = localize('onboarding.signIn.heroSubtitle', 'Sign in to use GitHub Copilot.');
 
 		const actions = append(contentMain, $('.onboarding-a-signin-actions'));
 
@@ -523,90 +540,124 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		// GitHub Copilot disclaimer
 		const copilotDisclaimer = append(disclaimerCol, $('.onboarding-a-signin-disclaimer'));
 		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.prefix', "By signing in, you agree to {0}'s ", defaultChat.provider.default.name));
-		this._createInlineLink(copilotDisclaimer, localize('onboarding.signIn.disclaimer.terms', "Terms"), defaultChat.termsStatementUrl);
-		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.middle', " and "));
-		this._createInlineLink(copilotDisclaimer, localize('onboarding.signIn.disclaimer.privacy', "Privacy Statement"), defaultChat.privacyStatementUrl);
-		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.copilotPrefix', ". {0} Copilot may show ", defaultChat.provider.default.name));
-		this._createInlineLink(copilotDisclaimer, localize('onboarding.signIn.disclaimer.publicCode', "public code"), defaultChat.publicCodeMatchesUrl);
-		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.improveSuffix', " suggestions and use your data to improve the product."));
+		this._createInlineLink(copilotDisclaimer, localize('onboarding.signIn.disclaimer.terms', 'Terms'), defaultChat.termsStatementUrl);
+		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.middle', ' and '));
+		this._createInlineLink(copilotDisclaimer, localize('onboarding.signIn.disclaimer.privacy', 'Privacy Statement'), defaultChat.privacyStatementUrl);
+		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.copilotPrefix', '. {0} Copilot may show ', defaultChat.provider.default.name));
+		this._createInlineLink(copilotDisclaimer, localize('onboarding.signIn.disclaimer.publicCode', 'public code'), defaultChat.publicCodeMatchesUrl);
+		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.improveSuffix', ' suggestions and use your data to improve the product.'));
 		copilotDisclaimer.append(' ');
-		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.settingsPrefix', "You can change these "));
-		this._createInlineLink(copilotDisclaimer, localize('onboarding.signIn.disclaimer.settings', "settings"), this.defaultAccountService.resolveGitHubUrl(GitHubPaths.copilotSettings));
-		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.suffix', " anytime."));
+		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.settingsPrefix', 'You can change these '));
+		this._createInlineLink(
+			copilotDisclaimer,
+			localize('onboarding.signIn.disclaimer.settings', 'settings'),
+			this.defaultAccountService.resolveGitHubUrl(GitHubPaths.copilotSettings)
+		);
+		copilotDisclaimer.append(localize('onboarding.signIn.disclaimer.suffix', ' anytime.'));
 	}
 
 	private _renderDefaultSignInActions(actions: HTMLElement): void {
-		const githubBtn = this._registerStepFocusable(this._createSignInButton(actions, 'github', localize('onboarding.signIn.github', "Continue with GitHub"), {
-			emphasized: true,
-			label: localize('onboarding.signIn.github.aria', "Continue with GitHub")
-		}));
-		this.stepDisposables.add(addDisposableListener(githubBtn, EventType.CLICK, () => {
-			this._logAction('signIn', undefined, 'github');
-			this._handleSignIn();
-		}));
+		const githubBtn = this._registerStepFocusable(
+			this._createSignInButton(actions, 'github', localize('onboarding.signIn.github', 'Continue with GitHub'), {
+				emphasized: true,
+				label: localize('onboarding.signIn.github.aria', 'Continue with GitHub')
+			})
+		);
+		this.stepDisposables.add(
+			addDisposableListener(githubBtn, EventType.CLICK, () => {
+				this._logAction('signIn', undefined, 'github');
+				this._handleSignIn();
+			})
+		);
 
-		const googleBtn = this._registerStepFocusable(this._createSignInButton(actions, 'google', localize('onboarding.signIn.google', "Continue with Google"), {
-			iconOnly: true,
-			label: localize('onboarding.signIn.google', "Continue with Google")
-		}));
-		this.stepDisposables.add(addDisposableListener(googleBtn, EventType.CLICK, () => {
-			this._logAction('signIn', undefined, 'google');
-			this._handleSignIn('google');
-		}));
+		const googleBtn = this._registerStepFocusable(
+			this._createSignInButton(actions, 'google', localize('onboarding.signIn.google', 'Continue with Google'), {
+				iconOnly: true,
+				label: localize('onboarding.signIn.google', 'Continue with Google')
+			})
+		);
+		this.stepDisposables.add(
+			addDisposableListener(googleBtn, EventType.CLICK, () => {
+				this._logAction('signIn', undefined, 'google');
+				this._handleSignIn('google');
+			})
+		);
 
-		const appleBtn = this._registerStepFocusable(this._createSignInButton(actions, 'apple', localize('onboarding.signIn.apple', "Continue with Apple"), {
-			iconOnly: true,
-			label: localize('onboarding.signIn.apple', "Continue with Apple")
-		}));
-		this.stepDisposables.add(addDisposableListener(appleBtn, EventType.CLICK, () => {
-			this._logAction('signIn', undefined, 'apple');
-			this._handleSignIn('apple');
-		}));
+		const appleBtn = this._registerStepFocusable(
+			this._createSignInButton(actions, 'apple', localize('onboarding.signIn.apple', 'Continue with Apple'), {
+				iconOnly: true,
+				label: localize('onboarding.signIn.apple', 'Continue with Apple')
+			})
+		);
+		this.stepDisposables.add(
+			addDisposableListener(appleBtn, EventType.CLICK, () => {
+				this._logAction('signIn', undefined, 'apple');
+				this._handleSignIn('apple');
+			})
+		);
 
-		const microsoftBtn = this._registerStepFocusable(this._createSignInButton(actions, 'microsoft', localize('onboarding.signIn.microsoft', "Continue with Microsoft"), {
-			iconOnly: true,
-			label: localize('onboarding.signIn.microsoft', "Continue with Microsoft")
-		}));
-		this.stepDisposables.add(addDisposableListener(microsoftBtn, EventType.CLICK, () => {
-			this._logAction('signIn', undefined, 'microsoft');
-			this._handleSignIn('microsoft');
-		}));
+		const microsoftBtn = this._registerStepFocusable(
+			this._createSignInButton(actions, 'microsoft', localize('onboarding.signIn.microsoft', 'Continue with Microsoft'), {
+				iconOnly: true,
+				label: localize('onboarding.signIn.microsoft', 'Continue with Microsoft')
+			})
+		);
+		this.stepDisposables.add(
+			addDisposableListener(microsoftBtn, EventType.CLICK, () => {
+				this._logAction('signIn', undefined, 'microsoft');
+				this._handleSignIn('microsoft');
+			})
+		);
 		this.microsoftSignInProbeService.notifySignInShown();
-		this.stepDisposables.add(autorun(reader => {
-			microsoftBtn.style.display = this.microsoftSignInProbeService.offerMicrosoftSignIn.read(reader) ? '' : 'none';
-		}));
+		this.stepDisposables.add(
+			autorun(reader => {
+				microsoftBtn.style.display = this.microsoftSignInProbeService.offerMicrosoftSignIn.read(reader) ? '' : 'none';
+			})
+		);
 
-		const gheBtn = this._registerStepFocusable(this._createSignInButton(actions, 'github-enterprise', localize('onboarding.signIn.ghe', "GHE"), {
-			textOnly: true,
-			label: localize('onboarding.signIn.ghe.aria', "Continue with GitHub Enterprise")
-		}));
-		this.stepDisposables.add(addDisposableListener(gheBtn, EventType.CLICK, () => {
-			this._logAction('signIn', undefined, 'github-enterprise');
-			void this._handleEnterpriseSignIn();
-		}));
+		const gheBtn = this._registerStepFocusable(
+			this._createSignInButton(actions, 'github-enterprise', localize('onboarding.signIn.ghe', 'GHE'), {
+				textOnly: true,
+				label: localize('onboarding.signIn.ghe.aria', 'Continue with GitHub Enterprise')
+			})
+		);
+		this.stepDisposables.add(
+			addDisposableListener(gheBtn, EventType.CLICK, () => {
+				this._logAction('signIn', undefined, 'github-enterprise');
+				void this._handleEnterpriseSignIn();
+			})
+		);
 	}
 
 	private static readonly GHE_INPUT_ACTION_PADDING = 28;
 
 	private _renderEnterpriseInstanceForm(actions: HTMLElement): void {
 		const enterprisePromptLabel = this._getEnterpriseInstancePromptLabel();
-		const replacedUri = getConfiguredGitHubEnterpriseUris(this.configurationService, this.workspaceTrustManagementService.isWorkspaceTrusted(), defaultChat.providerUriSetting).find(uri => !isValidGitHubEnterpriseUri(uri));
+		const replacedUri = getConfiguredGitHubEnterpriseUris(
+			this.configurationService,
+			this.workspaceTrustManagementService.isWorkspaceTrusted(),
+			defaultChat.providerUriSetting
+		).find(uri => !isValidGitHubEnterpriseUri(uri));
 
 		const container = append(actions, $('.onboarding-a-signin-ghe-input'));
 
-		const submitAction = this.stepDisposables.add(new Action(
-			'onboarding.signIn.enterprise.submit',
-			localize('onboarding.signIn.enterprise.continue', "Continue"),
-			ThemeIcon.asClassName(Codicon.arrowRight),
-			false,
-		));
+		const submitAction = this.stepDisposables.add(
+			new Action(
+				'onboarding.signIn.enterprise.submit',
+				localize('onboarding.signIn.enterprise.continue', 'Continue'),
+				ThemeIcon.asClassName(Codicon.arrowRight),
+				false
+			)
+		);
 
-		const inputBox = this.stepDisposables.add(new InputBox(container, undefined, {
-			placeholder: localize('onboarding.signIn.enterprise.placeholder', 'i.e. "octocat" or "https://octocat.ghe.com"...'),
-			ariaLabel: enterprisePromptLabel,
-			actions: [submitAction],
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
+		const inputBox = this.stepDisposables.add(
+			new InputBox(container, undefined, {
+				placeholder: localize('onboarding.signIn.enterprise.placeholder', 'i.e. "octocat" or "https://octocat.ghe.com"...'),
+				ariaLabel: enterprisePromptLabel,
+				actions: [submitAction],
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
 		inputBox.value = this.enterpriseInstanceValue;
 		inputBox.paddingRight = OnboardingVariationA.GHE_INPUT_ACTION_PADDING;
 		const input = this._registerStepFocusable(inputBox.inputElement);
@@ -636,7 +687,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 					return false;
 				case GheParseResultKind.SingleWord:
 					message.classList.add('info');
-					message.textContent = localize('onboarding.signIn.enterprise.resolve', "Will resolve to {0}", result.resolvedUri);
+					message.textContent = localize('onboarding.signIn.enterprise.resolve', 'Will resolve to {0}', result.resolvedUri);
 					submitAction.enabled = true;
 					return true;
 				case GheParseResultKind.FullUri:
@@ -646,32 +697,36 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 				case GheParseResultKind.Invalid:
 					inputBox.element.classList.add('error');
 					message.classList.add('error');
-					message.textContent = localize('onboarding.signIn.enterprise.invalid2', "Enter a GHE.com instance name or HTTPS URL.");
+					message.textContent = localize('onboarding.signIn.enterprise.invalid2', 'Enter a GHE.com instance name or HTTPS URL.');
 					submitAction.enabled = false;
 					return false;
 			}
 		};
 
-		this.stepDisposables.add(inputBox.onDidChange(() => {
-			validate();
-		}));
+		this.stepDisposables.add(
+			inputBox.onDidChange(() => {
+				validate();
+			})
+		);
 
-		this.stepDisposables.add(addDisposableListener(input, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.keyCode === KeyCode.Enter) {
-				e.preventDefault();
-				void submitAction.run();
-				return;
-			}
+		this.stepDisposables.add(
+			addDisposableListener(input, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.keyCode === KeyCode.Enter) {
+					e.preventDefault();
+					void submitAction.run();
+					return;
+				}
 
-			if (event.keyCode === KeyCode.Escape) {
-				e.preventDefault();
-				e.stopPropagation();
-				this._logAction('cancelEnterpriseInstancePrompt');
-				this.enterpriseSignInWatch = undefined;
-				this._setSignInUiState({ kind: 'options' });
-			}
-		}));
+				if (event.keyCode === KeyCode.Escape) {
+					e.preventDefault();
+					e.stopPropagation();
+					this._logAction('cancelEnterpriseInstancePrompt');
+					this.enterpriseSignInWatch = undefined;
+					this._setSignInUiState({ kind: 'options' });
+				}
+			})
+		);
 
 		validate();
 	}
@@ -685,11 +740,11 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		spinner.classList.add(...ThemeIcon.asClassNameArray(Codicon.loading), 'codicon-modifier-spin');
 		spinner.setAttribute('aria-hidden', 'true');
 		const message = append(container, $('.onboarding-a-signin-ghe-progress-message'));
-		message.textContent = localize('onboarding.signIn.enterprise.progress', "Waiting for {0} sign-in to complete...", providerName);
+		message.textContent = localize('onboarding.signIn.enterprise.progress', 'Waiting for {0} sign-in to complete...', providerName);
 	}
 
 	private _getEnterpriseInstancePromptLabel(): string {
-		return localize('onboarding.signIn.enterprise.prompt', "What is your {0} instance?", defaultChat.provider.enterprise.name);
+		return localize('onboarding.signIn.enterprise.prompt', 'What is your {0} instance?', defaultChat.provider.enterprise.name);
 	}
 
 	private _setSignInUiState(state: SignInUiState): void {
@@ -701,7 +756,12 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		}
 	}
 
-	private _createSignInButton(parent: HTMLElement, providerClass: 'github' | 'github-enterprise' | 'google' | 'apple' | 'microsoft', label: string, options?: { emphasized?: boolean; iconOnly?: boolean; textOnly?: boolean; label?: string }): HTMLButtonElement {
+	private _createSignInButton(
+		parent: HTMLElement,
+		providerClass: 'github' | 'github-enterprise' | 'google' | 'apple' | 'microsoft',
+		label: string,
+		options?: { emphasized?: boolean; iconOnly?: boolean; textOnly?: boolean; label?: string }
+	): HTMLButtonElement {
 		const isCompact = options?.iconOnly || options?.textOnly;
 		const btn = append(parent, $<HTMLButtonElement>(isCompact ? 'button.onboarding-a-signin-icon-btn' : 'button.onboarding-a-signin-btn'));
 		btn.type = 'button';
@@ -735,27 +795,42 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 			const strategies: Record<string, ChatSetupStrategy> = {
 				microsoft: ChatSetupStrategy.SetupWithMicrosoftProvider,
 				google: ChatSetupStrategy.SetupWithGoogleProvider,
-				apple: ChatSetupStrategy.SetupWithAppleProvider,
+				apple: ChatSetupStrategy.SetupWithAppleProvider
 			};
 			const success = await this.commandService.executeCommand<boolean>('workbench.action.chat.triggerSetup', undefined, {
 				disableChatViewReveal: true,
-				setupStrategy: strategies[provider] ?? ChatSetupStrategy.SetupWithoutEnterpriseProvider,
+				setupStrategy: strategies[provider] ?? ChatSetupStrategy.SetupWithoutEnterpriseProvider
 			});
 			if (success && this._isShowing) {
 				this._userSignedIn = true;
-				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'installed', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+					installResult: 'installed',
+					installDuration: watch.elapsed(),
+					signUpErrorCode: undefined,
+					provider
+				});
 				this._nextStep();
 			}
 		} catch (error) {
 			if (isCancellationError(error)) {
-				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'cancelled', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+					installResult: 'cancelled',
+					installDuration: watch.elapsed(),
+					signUpErrorCode: undefined,
+					provider
+				});
 				return;
 			}
 
-			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'failedNotSignedIn', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+				installResult: 'failedNotSignedIn',
+				installDuration: watch.elapsed(),
+				signUpErrorCode: undefined,
+				provider
+			});
 			this.notificationService.notify({
 				severity: Severity.Error,
-				message: localize('onboarding.signIn.error', "Sign-in failed. You can try again later from the Accounts menu."),
+				message: localize('onboarding.signIn.error', 'Sign-in failed. You can try again later from the Accounts menu.')
 			});
 		}
 	}
@@ -763,7 +838,11 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 	private async _handleEnterpriseSignIn(): Promise<void> {
 		let uris: readonly string[];
 		try {
-			uris = getConfiguredGitHubEnterpriseUris(this.configurationService, this.workspaceTrustManagementService.isWorkspaceTrusted(), defaultChat.providerUriSetting);
+			uris = getConfiguredGitHubEnterpriseUris(
+				this.configurationService,
+				this.workspaceTrustManagementService.isWorkspaceTrusted(),
+				defaultChat.providerUriSetting
+			);
 		} catch {
 			this._notifyEnterpriseSignInError();
 			return;
@@ -782,7 +861,13 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 
 	private async _submitEnterpriseInstance(resolvedUri: string, replacedUri?: string): Promise<void> {
 		try {
-			await addGitHubEnterpriseUri(this.configurationService, resolvedUri, this.workspaceTrustManagementService.isWorkspaceTrusted(), defaultChat.providerUriSetting, replacedUri);
+			await addGitHubEnterpriseUri(
+				this.configurationService,
+				resolvedUri,
+				this.workspaceTrustManagementService.isWorkspaceTrusted(),
+				defaultChat.providerUriSetting,
+				replacedUri
+			);
 			this.enterpriseInstanceValue = resolvedUri;
 			await this._handleEnterpriseSignIn();
 		} catch {
@@ -800,12 +885,17 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		try {
 			const success = await this.commandService.executeCommand<boolean>('workbench.action.chat.triggerSetup', undefined, {
 				disableChatViewReveal: true,
-				setupStrategy: ChatSetupStrategy.SetupWithEnterpriseProvider,
+				setupStrategy: ChatSetupStrategy.SetupWithEnterpriseProvider
 			});
 
 			if (success) {
 				this._userSignedIn = true;
-				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'installed', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+					installResult: 'installed',
+					installDuration: watch.elapsed(),
+					signUpErrorCode: undefined,
+					provider
+				});
 				this._nextStep();
 			} else {
 				this._setSignInUiState({ kind: 'options' });
@@ -813,12 +903,22 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		} catch (error) {
 			if (isCancellationError(error)) {
 				this._setSignInUiState({ kind: 'options' });
-				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'cancelled', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+					installResult: 'cancelled',
+					installDuration: watch.elapsed(),
+					signUpErrorCode: undefined,
+					provider
+				});
 				return;
 			}
 
 			this._setSignInUiState({ kind: 'instance' });
-			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'failedNotSignedIn', installDuration: watch.elapsed(), signUpErrorCode: undefined, provider });
+			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+				installResult: 'failedNotSignedIn',
+				installDuration: watch.elapsed(),
+				signUpErrorCode: undefined,
+				provider
+			});
 			this._notifyEnterpriseSignInError();
 		} finally {
 			this.enterpriseSignInWatch = undefined;
@@ -828,7 +928,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 	private _notifyEnterpriseSignInError(): void {
 		this.notificationService.notify({
 			severity: Severity.Error,
-			message: localize('onboarding.signIn.enterprise.error', "GitHub Enterprise sign-in failed. Check your instance URL and try again."),
+			message: localize('onboarding.signIn.enterprise.error', 'GitHub Enterprise sign-in failed. Check your instance URL and try again.')
 		});
 	}
 
@@ -841,21 +941,19 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 
 		// Theme section
 		const themeLabel = append(wrapper, $('div.onboarding-a-section-label'));
-		themeLabel.textContent = localize('onboarding.personalize.theme', "Color Theme");
+		themeLabel.textContent = localize('onboarding.personalize.theme', 'Color Theme');
 
 		const themeHint = append(wrapper, $('div.onboarding-a-theme-hint'));
-		themeHint.textContent = localize('onboarding.personalize.themeHint', "You can browse and install more themes later from the Extensions view.");
+		themeHint.textContent = localize('onboarding.personalize.themeHint', 'You can browse and install more themes later from the Extensions view.');
 
 		const themeGrid = append(wrapper, $('.onboarding-a-theme-grid'));
 		themeGrid.setAttribute('role', 'radiogroup');
-		themeGrid.setAttribute('aria-label', localize('onboarding.personalize.themeLabel', "Choose a color theme"));
+		themeGrid.setAttribute('aria-label', localize('onboarding.personalize.themeLabel', 'Choose a color theme'));
 
 		const hasOtherEditors = this._hasOtherEditors();
 		const allThemes = product.onboardingThemes ?? [];
 		// When other editors are detected, show a compact set (exclude solarized variants).
-		const themes: readonly IOnboardingThemeOption[] = hasOtherEditors
-			? allThemes.filter(t => !t.id.startsWith('solarized'))
-			: allThemes;
+		const themes: readonly IOnboardingThemeOption[] = hasOtherEditors ? allThemes.filter(t => !t.id.startsWith('solarized')) : allThemes;
 
 		if (!hasOtherEditors) {
 			themeGrid.classList.add('theme-grid-expanded');
@@ -871,20 +969,21 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		}
 
 		// Keyboard Mapping section — only shown when another editor is detected
-		const keymapOptions = this._detectedEditorIds
-			? (product.onboardingKeymaps ?? []).filter(k => this._detectedEditorIds!.has(k.id))
-			: [];
+		const keymapOptions = this._detectedEditorIds ? (product.onboardingKeymaps ?? []).filter(k => this._detectedEditorIds!.has(k.id)) : [];
 
 		if (hasOtherEditors) {
 			const keymapLabel = append(wrapper, $('div.onboarding-a-section-label.onboarding-a-section-label-keymap'));
-			keymapLabel.textContent = localize('onboarding.personalize.keymap', "Keyboard Mapping");
+			keymapLabel.textContent = localize('onboarding.personalize.keymap', 'Keyboard Mapping');
 
 			const keymapHint = append(wrapper, $('div.onboarding-a-theme-hint'));
-			keymapHint.textContent = localize('onboarding.personalize.keymapHint', "Coming from another editor? Import your keyboard mapping to feel right at home.");
+			keymapHint.textContent = localize(
+				'onboarding.personalize.keymapHint',
+				'Coming from another editor? Import your keyboard mapping to feel right at home.'
+			);
 
 			const keymapList = append(wrapper, $('.onboarding-a-keymap-list'));
 			keymapList.setAttribute('role', 'radiogroup');
-			keymapList.setAttribute('aria-label', localize('onboarding.personalize.keymapLabel', "Choose a keyboard mapping"));
+			keymapList.setAttribute('aria-label', localize('onboarding.personalize.keymapLabel', 'Choose a keyboard mapping'));
 
 			const keymapPills: HTMLButtonElement[] = [];
 			for (const keymap of keymapOptions) {
@@ -902,36 +1001,43 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 					pill.classList.add('selected');
 				}
 
-				this.stepDisposables.add(addDisposableListener(pill, EventType.CLICK, () => {
-					this._logAction('selectKeymap', undefined, keymap.id);
-					this.selectedKeymapId = keymap.id;
+				this.stepDisposables.add(
+					addDisposableListener(pill, EventType.CLICK, () => {
+						this._logAction('selectKeymap', undefined, keymap.id);
+						this.selectedKeymapId = keymap.id;
 
-					for (const p of keymapPills) {
-						p.classList.remove('selected');
-						p.setAttribute('aria-checked', 'false');
-					}
-					pill.classList.add('selected');
-					pill.setAttribute('aria-checked', 'true');
-					this.accessibilityService.alert(localize('onboarding.keymap.selected.alert', "{0} keyboard mapping selected", keymap.label));
-				}));
+						for (const p of keymapPills) {
+							p.classList.remove('selected');
+							p.setAttribute('aria-checked', 'false');
+						}
+						pill.classList.add('selected');
+						pill.setAttribute('aria-checked', 'true');
+						this.accessibilityService.alert(localize('onboarding.keymap.selected.alert', '{0} keyboard mapping selected', keymap.label));
+					})
+				);
 			}
 			const selectedKeymapIndex = keymapOptions.findIndex(k => k.id === this.selectedKeymapId);
 			this._setupRadioGroupNavigation(keymapPills, Math.max(0, selectedKeymapIndex));
 		}
-
 	}
 
 	private _renderPersonalizeSubtitle(container: HTMLElement): void {
 		clearNode(container);
 		const modifier = isMacintosh ? 'Cmd' : 'Ctrl';
 		container.append(
-			localize('onboarding.personalize.tip.prefix', "Tip: Press "),
-			this._createKbd(localize({ key: 'onboarding.personalize.tip.modifier', comment: ['This is a keyboard modifier key, Ctrl on Windows/Linux or Cmd on Mac'] }, "{0}", modifier)),
+			localize('onboarding.personalize.tip.prefix', 'Tip: Press '),
+			this._createKbd(
+				localize(
+					{ key: 'onboarding.personalize.tip.modifier', comment: ['This is a keyboard modifier key, Ctrl on Windows/Linux or Cmd on Mac'] },
+					'{0}',
+					modifier
+				)
+			),
 			'+',
-			this._createKbd(localize('onboarding.personalize.tip.shift', "Shift")),
+			this._createKbd(localize('onboarding.personalize.tip.shift', 'Shift')),
 			'+',
-			this._createKbd(localize('onboarding.personalize.tip.p', "P")),
-			localize('onboarding.personalize.tip.suffix', " to access all VS Code commands."),
+			this._createKbd(localize('onboarding.personalize.tip.p', 'P')),
+			localize('onboarding.personalize.tip.suffix', ' to access all VS Code commands.')
 		);
 	}
 
@@ -956,24 +1062,28 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		const label = append(card, $('div.onboarding-a-theme-label'));
 		label.textContent = theme.label;
 
-		this.stepDisposables.add(addDisposableListener(card, EventType.CLICK, () => {
-			this._logAction('selectTheme', undefined, theme.id);
-			this._selectTheme(theme);
-			for (const c of allCards) {
-				c.classList.remove('selected');
-				c.setAttribute('aria-checked', 'false');
-			}
-			card.classList.add('selected');
-			card.setAttribute('aria-checked', 'true');
-			this.accessibilityService.alert(localize('onboarding.theme.selected.alert', "{0} theme selected", theme.label));
-		}));
+		this.stepDisposables.add(
+			addDisposableListener(card, EventType.CLICK, () => {
+				this._logAction('selectTheme', undefined, theme.id);
+				this._selectTheme(theme);
+				for (const c of allCards) {
+					c.classList.remove('selected');
+					c.setAttribute('aria-checked', 'false');
+				}
+				card.classList.add('selected');
+				card.setAttribute('aria-checked', 'true');
+				this.accessibilityService.alert(localize('onboarding.theme.selected.alert', '{0} theme selected', theme.label));
+			})
+		);
 
-		this.stepDisposables.add(addDisposableListener(card, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				e.preventDefault();
-				card.click();
-			}
-		}));
+		this.stepDisposables.add(
+			addDisposableListener(card, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					e.preventDefault();
+					card.click();
+				}
+			})
+		);
 	}
 
 	// =====================================================================
@@ -1003,15 +1113,13 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		} catch {
 			this.notificationService.notify({
 				severity: Severity.Warning,
-				message: localize('onboarding.keymap.installError', "Could not install {0} keymap. You can install it later from Extensions.", keymap.label),
+				message: localize('onboarding.keymap.installError', 'Could not install {0} keymap. You can install it later from Extensions.', keymap.label)
 			});
 		}
 	}
 
 	private _hasOtherEditors(): boolean {
-		const keymapOptions = this._detectedEditorIds
-			? (product.onboardingKeymaps ?? []).filter(k => this._detectedEditorIds!.has(k.id))
-			: [];
+		const keymapOptions = this._detectedEditorIds ? (product.onboardingKeymaps ?? []).filter(k => this._detectedEditorIds!.has(k.id)) : [];
 		return keymapOptions.some(k => k.id !== 'vscode');
 	}
 
@@ -1025,48 +1133,68 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		const detected = new Set<string>(['vscode']);
 		const home = this.pathService.userHome({ preferLocal: true });
 
-		interface EditorCheck { id: string; paths: URI[] }
+		interface EditorCheck {
+			id: string;
+			paths: URI[];
+		}
 		const checks: EditorCheck[] = [];
 
 		if (isWindows) {
 			const localAppData = URI.joinPath(home, 'AppData', 'Local');
 			checks.push(
-				{ id: 'sublime', paths: [URI.file('C:\\Program Files\\Sublime Text\\sublime_text.exe'), URI.file('C:\\Program Files\\Sublime Text 3\\sublime_text.exe')] },
+				{
+					id: 'sublime',
+					paths: [URI.file('C:\\Program Files\\Sublime Text\\sublime_text.exe'), URI.file('C:\\Program Files\\Sublime Text 3\\sublime_text.exe')]
+				},
 				{ id: 'intellij', paths: [URI.joinPath(localAppData, 'JetBrains', 'Toolbox')] },
-				{ id: 'vim', paths: [URI.joinPath(home, '_vimrc'), URI.joinPath(localAppData, 'nvim', 'init.vim'), URI.joinPath(localAppData, 'nvim', 'init.lua')] },
+				{
+					id: 'vim',
+					paths: [URI.joinPath(home, '_vimrc'), URI.joinPath(localAppData, 'nvim', 'init.vim'), URI.joinPath(localAppData, 'nvim', 'init.lua')]
+				},
 				{ id: 'eclipse', paths: [URI.file('C:\\Program Files\\Eclipse\\eclipse.exe'), URI.file('C:\\Program Files\\eclipse\\eclipse.exe')] },
-				{ id: 'notepadpp', paths: [URI.file('C:\\Program Files\\Notepad++\\notepad++.exe'), URI.file('C:\\Program Files (x86)\\Notepad++\\notepad++.exe')] },
+				{
+					id: 'notepadpp',
+					paths: [URI.file('C:\\Program Files\\Notepad++\\notepad++.exe'), URI.file('C:\\Program Files (x86)\\Notepad++\\notepad++.exe')]
+				}
 			);
 		} else if (isMacintosh) {
 			checks.push(
 				{ id: 'sublime', paths: [URI.file('/Applications/Sublime Text.app')] },
 				{ id: 'intellij', paths: [URI.file('/Applications/IntelliJ IDEA.app'), URI.file('/Applications/IntelliJ IDEA CE.app')] },
-				{ id: 'vim', paths: [URI.joinPath(home, '.vimrc'), URI.joinPath(home, '.config', 'nvim', 'init.vim'), URI.joinPath(home, '.config', 'nvim', 'init.lua')] },
+				{
+					id: 'vim',
+					paths: [URI.joinPath(home, '.vimrc'), URI.joinPath(home, '.config', 'nvim', 'init.vim'), URI.joinPath(home, '.config', 'nvim', 'init.lua')]
+				},
 				{ id: 'eclipse', paths: [URI.file('/Applications/Eclipse.app'), URI.file('/Applications/Eclipse IDE.app')] },
-				{ id: 'notepadpp', paths: [URI.file('/Applications/Notepad++.app')] },
+				{ id: 'notepadpp', paths: [URI.file('/Applications/Notepad++.app')] }
 			);
 		} else if (isLinux) {
 			checks.push(
 				{ id: 'sublime', paths: [URI.file('/usr/bin/subl'), URI.file('/opt/sublime_text/sublime_text')] },
 				{ id: 'intellij', paths: [URI.joinPath(home, '.local', 'share', 'JetBrains', 'Toolbox'), URI.file('/opt/idea')] },
-				{ id: 'vim', paths: [URI.joinPath(home, '.vimrc'), URI.joinPath(home, '.config', 'nvim', 'init.vim'), URI.joinPath(home, '.config', 'nvim', 'init.lua')] },
+				{
+					id: 'vim',
+					paths: [URI.joinPath(home, '.vimrc'), URI.joinPath(home, '.config', 'nvim', 'init.vim'), URI.joinPath(home, '.config', 'nvim', 'init.lua')]
+				},
 				{ id: 'eclipse', paths: [URI.file('/usr/bin/eclipse'), URI.file('/opt/eclipse/eclipse'), URI.joinPath(home, 'eclipse', 'eclipse')] },
-				{ id: 'notepadpp', paths: [URI.file('/usr/bin/notepadqq'), URI.file('/snap/notepad-plus-plus/current')] },
+				{ id: 'notepadpp', paths: [URI.file('/usr/bin/notepadqq'), URI.file('/snap/notepad-plus-plus/current')] }
 			);
 		}
 
-		await Promise.all(checks.map(async check => {
-			for (const path of check.paths) {
-				try {
-					if (await this.fileService.exists(path)) {
-						detected.add(check.id);
-						return;
+		await Promise.all(
+			checks.map(async check => {
+				for (const path of check.paths) {
+					try {
+						if (await this.fileService.exists(path)) {
+							detected.add(check.id);
+							return;
+						}
+					} catch {
+						// Path not accessible — skip
 					}
-				} catch {
-					// Path not accessible — skip
 				}
-			}
-		}));
+			})
+		);
 
 		return detected;
 	}
@@ -1080,7 +1208,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 
 		const cards = append(wrapper, $('.onboarding-a-ai-pref-cards'));
 		cards.setAttribute('role', 'radiogroup');
-		cards.setAttribute('aria-label', localize('onboarding.aiPref.label', "Choose your AI collaboration style"));
+		cards.setAttribute('aria-label', localize('onboarding.aiPref.label', 'Choose your AI collaboration style'));
 
 		const allCards: HTMLButtonElement[] = [];
 		for (const option of ONBOARDING_AI_PREFERENCE_OPTIONS) {
@@ -1106,22 +1234,24 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 			const descEl = append(card, $('div.onboarding-a-ai-pref-card-desc'));
 			descEl.textContent = option.description;
 
-			this.stepDisposables.add(addDisposableListener(card, EventType.CLICK, () => {
-				this._logAction('selectAiMode', undefined, option.id);
-				this.selectedAiMode = option.id;
-				for (const c of allCards) {
-					c.classList.toggle('selected', c.dataset.id === option.id);
-					c.setAttribute('aria-checked', c.dataset.id === option.id ? 'true' : 'false');
-				}
-				this._applyAiPreference(option.id);
-				this.accessibilityService.alert(localize('onboarding.aiPref.selected.alert', "{0} selected", option.label));
-			}));
+			this.stepDisposables.add(
+				addDisposableListener(card, EventType.CLICK, () => {
+					this._logAction('selectAiMode', undefined, option.id);
+					this.selectedAiMode = option.id;
+					for (const c of allCards) {
+						c.classList.toggle('selected', c.dataset.id === option.id);
+						c.setAttribute('aria-checked', c.dataset.id === option.id ? 'true' : 'false');
+					}
+					this._applyAiPreference(option.id);
+					this.accessibilityService.alert(localize('onboarding.aiPref.selected.alert', '{0} selected', option.label));
+				})
+			);
 		}
 		const selectedAiIndex = ONBOARDING_AI_PREFERENCE_OPTIONS.findIndex(o => o.id === this.selectedAiMode);
 		this._setupRadioGroupNavigation(allCards, Math.max(0, selectedAiIndex));
 
 		const hint = append(wrapper, $('div.onboarding-a-ai-pref-hint'));
-		hint.textContent = localize('onboarding.aiPref.hint', "You can change this anytime in Settings.");
+		hint.textContent = localize('onboarding.aiPref.hint', 'You can change this anytime in Settings.');
 	}
 
 	private _applyAiPreference(mode: AiCollaborationMode): void {
@@ -1174,29 +1304,31 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		}
 
 		for (let i = 0; i < items.length; i++) {
-			this.stepDisposables.add(addDisposableListener(items[i], EventType.KEY_DOWN, (e: KeyboardEvent) => {
-				const event = new StandardKeyboardEvent(e);
-				let newIndex: number | undefined;
+			this.stepDisposables.add(
+				addDisposableListener(items[i], EventType.KEY_DOWN, (e: KeyboardEvent) => {
+					const event = new StandardKeyboardEvent(e);
+					let newIndex: number | undefined;
 
-				if (event.keyCode === KeyCode.RightArrow || event.keyCode === KeyCode.DownArrow) {
-					newIndex = (i + 1) % items.length;
-				} else if (event.keyCode === KeyCode.LeftArrow || event.keyCode === KeyCode.UpArrow) {
-					newIndex = (i - 1 + items.length) % items.length;
-				} else if (event.keyCode === KeyCode.Home) {
-					newIndex = 0;
-				} else if (event.keyCode === KeyCode.End) {
-					newIndex = items.length - 1;
-				}
+					if (event.keyCode === KeyCode.RightArrow || event.keyCode === KeyCode.DownArrow) {
+						newIndex = (i + 1) % items.length;
+					} else if (event.keyCode === KeyCode.LeftArrow || event.keyCode === KeyCode.UpArrow) {
+						newIndex = (i - 1 + items.length) % items.length;
+					} else if (event.keyCode === KeyCode.Home) {
+						newIndex = 0;
+					} else if (event.keyCode === KeyCode.End) {
+						newIndex = items.length - 1;
+					}
 
-				if (newIndex !== undefined) {
-					e.preventDefault();
-					e.stopPropagation();
-					items[i].setAttribute('tabindex', '-1');
-					items[newIndex].setAttribute('tabindex', '0');
-					items[newIndex].focus();
-					items[newIndex].click();
-				}
-			}));
+					if (newIndex !== undefined) {
+						e.preventDefault();
+						e.stopPropagation();
+						items[i].setAttribute('tabindex', '-1');
+						items[newIndex].setAttribute('tabindex', '0');
+						items[newIndex].focus();
+						items[newIndex].click();
+					}
+				})
+			);
 		}
 	}
 
@@ -1229,7 +1361,9 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 	}
 
 	private _getFocusableElements(): HTMLElement[] {
-		return [...(this.closeButton ? [this.closeButton] : []), ...this.stepFocusableElements, ...this.footerFocusableElements].filter(element => this._isTabbable(element));
+		return [...(this.closeButton ? [this.closeButton] : []), ...this.stepFocusableElements, ...this.footerFocusableElements].filter(element =>
+			this._isTabbable(element)
+		);
 	}
 
 	private _focusCurrentStepElement(): void {
@@ -1259,7 +1393,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		const stepId = this.steps[this.currentStepIndex];
 		this.telemetryService.publicLog2<OnboardingStepViewEvent, OnboardingStepViewClassification>('welcomeOnboarding.stepView', {
 			step: stepId,
-			stepNumber: this.currentStepIndex + 1,
+			stepNumber: this.currentStepIndex + 1
 		});
 	}
 
@@ -1267,7 +1401,7 @@ export class OnboardingVariationA extends Disposable implements IOnboardingServi
 		this.telemetryService.publicLog2<OnboardingActionEvent, OnboardingActionClassification>('welcomeOnboarding.actionExecuted', {
 			action,
 			step: stepOverride ?? this.steps[this.currentStepIndex],
-			argument: argument ?? undefined,
+			argument: argument ?? undefined
 		});
 	}
 

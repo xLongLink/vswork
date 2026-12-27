@@ -27,31 +27,64 @@ import { IChatWidget, IChatWidgetService } from '../../../chat/browser/chat.js';
 import { IChatService } from '../../../chat/common/chatService/chatService.js';
 import { IChatRequestVariableEntry } from '../../../chat/common/attachments/chatVariableEntries.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
-import { BrowserElementSelectionMode, IBrowserElementSelectionOptions, IElementData, IElementAncestor, BrowserViewCommandId } from '../../../../../platform/browserView/common/browserView.js';
+import {
+	BrowserElementSelectionMode,
+	IBrowserElementSelectionOptions,
+	IElementData,
+	IElementAncestor,
+	BrowserViewCommandId
+} from '../../../../../platform/browserView/common/browserView.js';
 import { IBrowserViewModel, BrowserViewSharingState } from '../../../browserView/common/browserView.js';
 import { BrowserEditorInput } from '../../common/browserEditorInput.js';
 import { Button } from '../../../../../base/browser/ui/button/button.js';
 import { WorkbenchHoverDelegate } from '../../../../../platform/hover/browser/hover.js';
 import { HoverPosition } from '../../../../../base/browser/ui/hover/hoverWidget.js';
-import { BrowserEditor, BrowserEditorContribution, BrowserWidgetLocation, IBrowserEditorWidget, BrowserActionCategory, CONTEXT_BROWSER_HAS_ERROR, CONTEXT_BROWSER_HAS_URL, BrowserActionGroup } from '../browserEditor.js';
+import {
+	BrowserEditor,
+	BrowserEditorContribution,
+	BrowserWidgetLocation,
+	IBrowserEditorWidget,
+	BrowserActionCategory,
+	CONTEXT_BROWSER_HAS_ERROR,
+	CONTEXT_BROWSER_HAS_URL,
+	BrowserActionGroup
+} from '../browserEditor.js';
 import { IAccessibilityService } from '../../../../../platform/accessibility/common/accessibility.js';
 import { IConfigurationRegistry, Extensions as ConfigurationExtensions } from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
 import { PolicyCategory } from '../../../../../base/common/policy.js';
-import { Extensions as ConfigurationMigrationExtensions, IConfigurationMigrationRegistry, workbenchConfigurationNodeBase } from '../../../../common/configuration.js';
+import {
+	Extensions as ConfigurationMigrationExtensions,
+	IConfigurationMigrationRegistry,
+	workbenchConfigurationNodeBase
+} from '../../../../common/configuration.js';
 import { safeSetInnerHtml } from '../../../../../base/browser/domSanitize.js';
 import { Range } from '../../../../../editor/common/core/range.js';
 import { ChatDynamicVariableModel } from '../../../chat/browser/attachments/chatDynamicVariables.js';
 import { IDynamicVariable, toAttachedContextDynamicVariable } from '../../../chat/common/attachments/chatVariables.js';
 import { isEqual } from '../../../../../base/common/resources.js';
-import { AccessibleContentProvider, AccessibleViewProviderId, AccessibleViewType, IAccessibleViewService } from '../../../../../platform/accessibility/browser/accessibleView.js';
+import {
+	AccessibleContentProvider,
+	AccessibleViewProviderId,
+	AccessibleViewType,
+	IAccessibleViewService
+} from '../../../../../platform/accessibility/browser/accessibleView.js';
 import { AccessibleViewRegistry, IAccessibleViewImplementation } from '../../../../../platform/accessibility/browser/accessibleViewRegistry.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { ChatPetAchievementIds, shouldUnlockChatPetIntegratedBrowserShare } from '../../../chat/browser/chatPetAchievements.js';
 import { IChatPetService } from '../../../chat/browser/chatPetService.js';
 import { StopWatch } from '../../../../../base/common/stopwatch.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
-import { createScreenshotToolImage, getScreenshotToolImageData, IScreenshotToolCapture, IScreenshotToolService, ScreenshotToolEntryPoint, ScreenshotToolMode, ScreenshotToolOutcome, ScreenshotToolResult } from '../../../screenshotTool/browser/screenshotTool.js';
+import {
+	createScreenshotToolImage,
+	getScreenshotToolImageData,
+	IScreenshotToolCapture,
+	IScreenshotToolService,
+	ScreenshotToolEntryPoint,
+	ScreenshotToolMode,
+	ScreenshotToolOutcome,
+	ScreenshotToolResult
+} from '../../../screenshotTool/browser/screenshotTool.js';
 
 // Register tools
 import '../tools/browserTools.contribution.js';
@@ -111,17 +144,29 @@ function createElementContextValue(elementData: IElementData, displayName: strin
  * The reference in the chat input to the element that a comment is about. It is
  * text, or a pill when attachments are shown inline, whose range is its anchor.
  */
-function findCommentReference(widget: IChatWidget, dynamicVariableModel: ChatDynamicVariableModel | undefined, attachmentId: string): IDynamicVariable | undefined {
+function findCommentReference(
+	widget: IChatWidget,
+	dynamicVariableModel: ChatDynamicVariableModel | undefined,
+	attachmentId: string
+): IDynamicVariable | undefined {
 	const isCommentReference = (candidate: IDynamicVariable) => candidate.id === attachmentId && !!candidate.isAttachmentReference;
 	return dynamicVariableModel?.variables.find(isCommentReference) ?? widget.input.inlineAttachments?.getPillReferences().find(isCommentReference);
 }
 
 // Context key expression to check if browser editor is active
 const BROWSER_EDITOR_ACTIVE = ContextKeyExpr.equals('activeEditor', BrowserEditorInput.EDITOR_ID);
-const BrowserCategory = localize2('browserCategory', "Browser");
+const BrowserCategory = localize2('browserCategory', 'Browser');
 
-const CONTEXT_BROWSER_ELEMENT_SELECTION_MODE = new RawContextKey<BrowserElementSelectionMode | undefined>('browserElementSelectionMode', undefined, localize('browser.elementSelectionMode', "The active element selection mode"));
-const CONTEXT_BROWSER_AREA_SELECTION_ACTIVE = new RawContextKey<boolean>('browserAreaSelectionActive', false, localize('browser.areaSelectionActive', "Whether area selection is currently active"));
+const CONTEXT_BROWSER_ELEMENT_SELECTION_MODE = new RawContextKey<BrowserElementSelectionMode | undefined>(
+	'browserElementSelectionMode',
+	undefined,
+	localize('browser.elementSelectionMode', 'The active element selection mode')
+);
+const CONTEXT_BROWSER_AREA_SELECTION_ACTIVE = new RawContextKey<boolean>(
+	'browserAreaSelectionActive',
+	false,
+	localize('browser.areaSelectionActive', 'Whether area selection is currently active')
+);
 
 class BrowserElementCommentingAccessibilityHelp implements IAccessibleViewImplementation {
 	readonly type = AccessibleViewType.Help;
@@ -137,13 +182,26 @@ class BrowserElementCommentingAccessibilityHelp implements IAccessibleViewImplem
 		return new AccessibleContentProvider(
 			AccessibleViewProviderId.BrowserElementCommenting,
 			{ type: AccessibleViewType.Help },
-			() => [
-				localize('browser.elementCommentingAccessibilityHelp.overview', "You are in Integrated Browser element commenting mode."),
-				localize('browser.elementCommentingAccessibilityHelp.navigation', "Use Tab and Shift+Tab to move through focusable page elements. Press Enter to comment on the focused element."),
-				localize('browser.elementCommentingAccessibilityHelp.composer', "In the comment input, press Enter to add the comment or Escape to cancel it."),
-				localize('browser.elementCommentingAccessibilityHelp.continuous', "Commenting mode remains active after adding a comment. Press Escape outside the comment input to stop commenting."),
-				localize('browser.elementCommentingAccessibilityHelp.pins', "Numbered comment pins are in the page tab order. Focus a pin to preview its comment, then Tab to its Remove Comment button."),
-			].join('\n'),
+			() =>
+				[
+					localize('browser.elementCommentingAccessibilityHelp.overview', 'You are in Integrated Browser element commenting mode.'),
+					localize(
+						'browser.elementCommentingAccessibilityHelp.navigation',
+						'Use Tab and Shift+Tab to move through focusable page elements. Press Enter to comment on the focused element.'
+					),
+					localize(
+						'browser.elementCommentingAccessibilityHelp.composer',
+						'In the comment input, press Enter to add the comment or Escape to cancel it.'
+					),
+					localize(
+						'browser.elementCommentingAccessibilityHelp.continuous',
+						'Commenting mode remains active after adding a comment. Press Escape outside the comment input to stop commenting.'
+					),
+					localize(
+						'browser.elementCommentingAccessibilityHelp.pins',
+						'Numbered comment pins are in the page tab order. Focus a pin to preview its comment, then Tab to its Remove Comment button.'
+					)
+				].join('\n'),
 			() => editorPane.focus(),
 			AccessibilityVerbositySettingId.BrowserElementCommenting
 		);
@@ -157,11 +215,14 @@ type IntegratedBrowserAddScreenshotToChatAddedEvent = {
 };
 
 type IntegratedBrowserAddScreenshotToChatAddedClassification = {
-	screenshotType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What kind of screenshot was captured (viewport, area, or fullPage).' };
+	screenshotType: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What kind of screenshot was captured (viewport, area, or fullPage).';
+	};
 	owner: 'jruales';
 	comment: 'A screenshot was successfully added to chat from Integrated Browser.';
 };
-
 
 /**
  * Contribution that manages element selection, element attachment to chat,
@@ -171,7 +232,10 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 	private readonly _elementSelectionModeContext: IContextKey<BrowserElementSelectionMode | undefined>;
 	private readonly _areaSelectionActiveContext: IContextKey<boolean>;
 	private _elementSelectionMode: BrowserElementSelectionMode | undefined;
-	private readonly _commentReferences = new Map<string, { elementId: string; attachmentIds: readonly string[]; widget: IChatWidget; browserModel: IBrowserViewModel }>();
+	private readonly _commentReferences = new Map<
+		string,
+		{ elementId: string; attachmentIds: readonly string[]; widget: IChatWidget; browserModel: IBrowserViewModel }
+	>();
 	private readonly _commentReferenceListeners = this._register(new DisposableMap<IChatWidget, DisposableStore>());
 	private readonly _commentModelListeners = this._register(new DisposableMap<IBrowserViewModel, DisposableStore>());
 	private readonly _disposedCommentModels = new WeakSet<IBrowserViewModel>();
@@ -196,56 +260,60 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IAccessibleViewService private readonly accessibleViewService: IAccessibleViewService,
 		@IChatPetService private readonly chatPetService: IChatPetService,
-		@IScreenshotToolService private readonly screenshotToolService: IScreenshotToolService,
+		@IScreenshotToolService private readonly screenshotToolService: IScreenshotToolService
 	) {
 		super(editor);
 		this._elementSelectionModeContext = CONTEXT_BROWSER_ELEMENT_SELECTION_MODE.bindTo(contextKeyService);
 		this._areaSelectionActiveContext = CONTEXT_BROWSER_AREA_SELECTION_ACTIVE.bindTo(contextKeyService);
 
 		// Build share toggle button
-		const hoverDelegate = this._register(instantiationService.createInstance(
-			WorkbenchHoverDelegate,
-			'element',
-			undefined,
-			{ position: { hoverPosition: HoverPosition.ABOVE } }
-		));
+		const hoverDelegate = this._register(
+			instantiationService.createInstance(WorkbenchHoverDelegate, 'element', undefined, { position: { hoverPosition: HoverPosition.ABOVE } })
+		);
 
 		this._shareButtonContainer = $('.browser-share-toggle-container');
-		this._shareButton = this._register(new Button(this._shareButtonContainer, {
-			supportIcons: true,
-			title: localize('browser.shareWithAgent', "Share with Agent"),
-			small: true,
-			hoverDelegate
-		}));
+		this._shareButton = this._register(
+			new Button(this._shareButtonContainer, {
+				supportIcons: true,
+				title: localize('browser.shareWithAgent', 'Share with Agent'),
+				small: true,
+				hoverDelegate
+			})
+		);
 		this._shareButton.element.classList.add('browser-share-toggle');
 		this._shareButton.label = '$(share-window)';
 
-		this._register(this._shareButton.onDidClick(() => {
-			void this._toggleShareWithAgent();
-		}));
+		this._register(
+			this._shareButton.onDidClick(() => {
+				void this._toggleShareWithAgent();
+			})
+		);
 
 		// Auto-disable element selection when the user sends a chat request.
-		this._register(this.chatService.onDidSubmitRequest(event => {
-			if (this.editor.model?.elementSelectionState.active) {
-				void this.editor.model.toggleElementSelection(false);
-			}
-			const submittedComments = [...this._commentReferences]
-				.filter(([, reference]) => reference.widget.viewModel && isEqual(reference.widget.viewModel.sessionResource, event.chatSessionResource));
-			if (submittedComments.length > 0) {
-				const browserModels = new Set(submittedComments.map(([, reference]) => reference.browserModel));
-				const widgets = new Set(submittedComments.map(([, reference]) => reference.widget));
-				for (const [attachmentId] of submittedComments) {
-					this._commentReferences.delete(attachmentId);
+		this._register(
+			this.chatService.onDidSubmitRequest(event => {
+				if (this.editor.model?.elementSelectionState.active) {
+					void this.editor.model.toggleElementSelection(false);
 				}
-				for (const widget of widgets) {
-					this._disposeCommentReferenceListenerIfUnused(widget);
+				const submittedComments = [...this._commentReferences].filter(
+					([, reference]) => reference.widget.viewModel && isEqual(reference.widget.viewModel.sessionResource, event.chatSessionResource)
+				);
+				if (submittedComments.length > 0) {
+					const browserModels = new Set(submittedComments.map(([, reference]) => reference.browserModel));
+					const widgets = new Set(submittedComments.map(([, reference]) => reference.widget));
+					for (const [attachmentId] of submittedComments) {
+						this._commentReferences.delete(attachmentId);
+					}
+					for (const widget of widgets) {
+						this._disposeCommentReferenceListenerIfUnused(widget);
+					}
+					for (const browserModel of browserModels) {
+						this._syncElementComments(browserModel);
+						this._disposeCommentModelListenerIfUnused(browserModel);
+					}
 				}
-				for (const browserModel of browserModels) {
-					this._syncElementComments(browserModel);
-					this._disposeCommentModelListenerIfUnused(browserModel);
-				}
-			}
-		}));
+			})
+		);
 	}
 
 	override get widgets(): readonly IBrowserEditorWidget[] {
@@ -255,58 +323,73 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 	protected override onModelAttached(model: IBrowserViewModel, store: DisposableStore): void {
 		// Manage sharing state
 		this._updateSharingState(true);
-		store.add(model.onDidChangeSharingState(() => {
-			this._updateSharingState(false);
-		}));
-		store.add(model.onDidSelectElement(async data => {
-			const tracksComment = data.comment !== undefined && data.elementId !== undefined;
-			if (tracksComment) {
-				this._ensureCommentModelListeners(model);
-			}
-			let attached = false;
-			try {
-				attached = await this._attachElementDataToChat(data, model);
-			} catch (error) {
-				this.logService.error('BrowserEditor.addElementToChat: Failed to attach element', error);
-			}
-			if (!attached && data.comment !== undefined && data.elementId && !this._disposedCommentModels.has(model)) {
-				this._syncElementComments(model, [data.elementId]);
-			}
-			if (tracksComment) {
-				this._disposeCommentModelListenerIfUnused(model);
-			}
-		}));
+		store.add(
+			model.onDidChangeSharingState(() => {
+				this._updateSharingState(false);
+			})
+		);
+		store.add(
+			model.onDidSelectElement(async data => {
+				const tracksComment = data.comment !== undefined && data.elementId !== undefined;
+				if (tracksComment) {
+					this._ensureCommentModelListeners(model);
+				}
+				let attached = false;
+				try {
+					attached = await this._attachElementDataToChat(data, model);
+				} catch (error) {
+					this.logService.error('BrowserEditor.addElementToChat: Failed to attach element', error);
+				}
+				if (!attached && data.comment !== undefined && data.elementId && !this._disposedCommentModels.has(model)) {
+					this._syncElementComments(model, [data.elementId]);
+				}
+				if (tracksComment) {
+					this._disposeCommentModelListenerIfUnused(model);
+				}
+			})
+		);
 
 		// Sync context key with model state
 		this._elementSelectionMode = model.elementSelectionState.active ? model.elementSelectionState.options.mode : undefined;
 		this._elementSelectionModeContext.set(this._elementSelectionMode);
-		store.add(model.onDidChangeElementSelectionState(state => {
-			const wasCommenting = this._elementSelectionMode === BrowserElementSelectionMode.Comment;
-			this._elementSelectionMode = state.active ? state.options.mode : undefined;
-			this._elementSelectionModeContext.set(this._elementSelectionMode);
-			const isCommenting = this._elementSelectionMode === BrowserElementSelectionMode.Comment;
-			const accessibilityHelpHint = isCommenting && state.active
-				? this.accessibleViewService.getOpenAriaHint(AccessibilityVerbositySettingId.BrowserElementCommenting)
-				: undefined;
-			this.accessibilityService.status(isCommenting
-				? state.active
-					? accessibilityHelpHint
-						? localize('browser.elementCommentingEnabledWithAccessibilityHelp', "Element commenting enabled. Press Enter to comment on the focused element. {0}", accessibilityHelpHint)
-						: localize('browser.elementCommentingEnabled', "Element commenting enabled. Press Enter to comment on the focused element.")
-					: localize('browser.elementCommentingDisabled', "Element commenting disabled.")
-				: state.active
-					? localize('browser.elementSelectionEnabled', "Element selection enabled. Press Enter to add the focused element to chat.")
-					: localize('browser.elementSelectionDisabled', "Element selection disabled."));
-			if (isCommenting && !wasCommenting) {
-				this._commentSessionsWithComments.delete(model);
-			} else if (wasCommenting && !isCommenting && this._commentSessionsWithComments.delete(model)) {
-				this._focusChatInputForComments(model);
-			}
-		}));
+		store.add(
+			model.onDidChangeElementSelectionState(state => {
+				const wasCommenting = this._elementSelectionMode === BrowserElementSelectionMode.Comment;
+				this._elementSelectionMode = state.active ? state.options.mode : undefined;
+				this._elementSelectionModeContext.set(this._elementSelectionMode);
+				const isCommenting = this._elementSelectionMode === BrowserElementSelectionMode.Comment;
+				const accessibilityHelpHint =
+					isCommenting && state.active
+						? this.accessibleViewService.getOpenAriaHint(AccessibilityVerbositySettingId.BrowserElementCommenting)
+						: undefined;
+				this.accessibilityService.status(
+					isCommenting
+						? state.active
+							? accessibilityHelpHint
+								? localize(
+										'browser.elementCommentingEnabledWithAccessibilityHelp',
+										'Element commenting enabled. Press Enter to comment on the focused element. {0}',
+										accessibilityHelpHint
+									)
+								: localize('browser.elementCommentingEnabled', 'Element commenting enabled. Press Enter to comment on the focused element.')
+							: localize('browser.elementCommentingDisabled', 'Element commenting disabled.')
+						: state.active
+							? localize('browser.elementSelectionEnabled', 'Element selection enabled. Press Enter to add the focused element to chat.')
+							: localize('browser.elementSelectionDisabled', 'Element selection disabled.')
+				);
+				if (isCommenting && !wasCommenting) {
+					this._commentSessionsWithComments.delete(model);
+				} else if (wasCommenting && !isCommenting && this._commentSessionsWithComments.delete(model)) {
+					this._focusChatInputForComments(model);
+				}
+			})
+		);
 		this._areaSelectionActiveContext.set(model.isAreaSelectionActive);
-		store.add(model.onDidChangeAreaSelectionActive(active => {
-			this._areaSelectionActiveContext.set(active);
-		}));
+		store.add(
+			model.onDidChangeAreaSelectionActive(active => {
+				this._areaSelectionActiveContext.set(active);
+			})
+		);
 	}
 
 	override onModelDetached(): void {
@@ -328,13 +411,10 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 		const shared = model.sharingState !== BrowserViewSharingState.Shared;
 		let succeeded: boolean;
 		try {
-			succeeded = !!await model.setSharedWithAgent(shared);
+			succeeded = !!(await model.setSharedWithAgent(shared));
 		} catch (error) {
 			this.logService.error('BrowserEditor.toggleShareWithAgent: Failed to update sharing state', error);
-			await this.dialogService.error(
-				localize('browser.shareWithAgent.failed', "Unable to Share Browser Tab"),
-				getErrorMessage(error)
-			);
+			await this.dialogService.error(localize('browser.shareWithAgent.failed', 'Unable to Share Browser Tab'), getErrorMessage(error));
 			return;
 		}
 		if (shouldUnlockChatPetIntegratedBrowserShare(shared, succeeded)) {
@@ -354,20 +434,16 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 		this._shareButtonContainer.style.display = isUnavailable ? 'none' : '';
 		this._shareButton.enabled = !isBlockedByNetworkPolicy;
 		this._shareButton.checked = isShared;
-		this._shareButton.label = isShared
-			? localize('browser.sharingWithAgent', "Sharing with Agent") + ' $(share-window)'
-			: '$(share-window)';
+		this._shareButton.label = isShared ? localize('browser.sharingWithAgent', 'Sharing with Agent') + ' $(share-window)' : '$(share-window)';
 
-		const opensShareableCopy = !isShared
-			&& !!model
-			&& !model.isDirectlyShareable;
+		const opensShareableCopy = !isShared && !!model && !model.isDirectlyShareable;
 		const title = isShared
-			? localize('browser.unshareWithAgent', "Stop Sharing with Agent")
+			? localize('browser.unshareWithAgent', 'Stop Sharing with Agent')
 			: isBlockedByNetworkPolicy
-				? localize('browser.shareWithAgent.blockedByNetworkPolicy', "Cannot share with agents due to network domain policy.")
+				? localize('browser.shareWithAgent.blockedByNetworkPolicy', 'Cannot share with agents due to network domain policy.')
 				: opensShareableCopy
-					? localize('browser.shareWithAgent.isolated', "Share with Agent (Opens Isolated Tab)")
-					: localize('browser.shareWithAgent', "Share with Agent");
+					? localize('browser.shareWithAgent.isolated', 'Share with Agent (Opens Isolated Tab)')
+					: localize('browser.shareWithAgent', 'Share with Agent');
 		this._shareButton.setTitle(title);
 		this._shareButton.element.setAttribute('aria-label', title);
 	}
@@ -403,10 +479,13 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 
 		const result = await this.dialogService.confirm({
 			type: 'warning',
-			message: localize('browser.agentSharingContentWarning.message', "Use caution when attaching content from untrusted sources."),
-			detail: localize('browser.agentSharingContentWarning.detail', "Pages may contain hidden prompts that can influence agent behavior. Double-check the attached contents before sending."),
-			primaryButton: localize('browser.agentSharingContentWarning.ok', "&&OK"),
-			checkbox: { label: localize('browser.agentSharingContentWarning.dontShowAgain', "Don't show again"), checked: false },
+			message: localize('browser.agentSharingContentWarning.message', 'Use caution when attaching content from untrusted sources.'),
+			detail: localize(
+				'browser.agentSharingContentWarning.detail',
+				'Pages may contain hidden prompts that can influence agent behavior. Double-check the attached contents before sending.'
+			),
+			primaryButton: localize('browser.agentSharingContentWarning.ok', '&&OK'),
+			checkbox: { label: localize('browser.agentSharingContentWarning.dontShowAgain', "Don't show again"), checked: false }
 		});
 
 		if (result.confirmed && result.checkboxChecked) {
@@ -428,7 +507,7 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 	 * not silently discarded.
 	 */
 	private async _revealChatWidgetForAttachment(preserveFocus = false): Promise<IChatWidget | undefined> {
-		const widget = await this.chatWidgetService.revealWidget(preserveFocus) ?? this.chatWidgetService.lastFocusedWidget;
+		const widget = (await this.chatWidgetService.revealWidget(preserveFocus)) ?? this.chatWidgetService.lastFocusedWidget;
 		if (widget && !widget.viewModel) {
 			await Event.toPromise(widget.onDidChangeViewModel);
 		}
@@ -476,10 +555,10 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 		const attachImages = this.configurationService.getValue<boolean>(BrowserSendElementsToChatAttachImagesSettingId);
 		const screenshotBuffer = attachImages
 			? await model.captureScreenshot({
-				quality: 90,
-				pageRect: bounds,
-				awaitNextPaint: true
-			})
+					quality: 90,
+					pageRect: bounds,
+					awaitNextPaint: true
+				})
 			: undefined;
 
 		const elementEntry: IChatRequestVariableEntry = {
@@ -496,11 +575,11 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 			dimensions: elementData.dimensions,
 			innerText,
 			imageData: screenshotBuffer?.buffer,
-			imageMimeType: screenshotBuffer ? 'image/jpeg' : undefined,
+			imageMimeType: screenshotBuffer ? 'image/jpeg' : undefined
 		};
 		toAttach.push(elementEntry);
 
-		if (!await this._confirmContentAttachmentRisk(elementData.url ?? model.url)) {
+		if (!(await this._confirmContentAttachmentRisk(elementData.url ?? model.url))) {
 			return false;
 		}
 		const widget = await this._revealChatWidgetForAttachment(elementData.comment !== undefined);
@@ -509,7 +588,16 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 		}
 		widget.attachmentModel.addContext(...toAttach);
 		if (elementData.comment !== undefined && elementData.elementId) {
-			if (!this._insertElementCommentReference(widget, model, elementEntry, toAttach.map(attachment => attachment.id), elementData.elementId, elementData.comment)) {
+			if (
+				!this._insertElementCommentReference(
+					widget,
+					model,
+					elementEntry,
+					toAttach.map(attachment => attachment.id),
+					elementData.elementId,
+					elementData.comment
+				)
+			) {
 				widget.attachmentModel.delete(...toAttach.map(attachment => attachment.id));
 				return false;
 			}
@@ -525,18 +613,33 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 		};
 
 		type IntegratedBrowserAddElementToChatAddedClassification = {
-			attachImages: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether workbench.browser.sendElementsToChat.attachImages was enabled.' };
+			attachImages: {
+				classification: 'SystemMetaData';
+				purpose: 'FeatureInsight';
+				isMeasurement: true;
+				comment: 'Whether workbench.browser.sendElementsToChat.attachImages was enabled.';
+			};
 			owner: 'jruales';
 			comment: 'An element was successfully added to chat from Integrated Browser.';
 		};
 
-		this.telemetryService.publicLog2<IntegratedBrowserAddElementToChatAddedEvent, IntegratedBrowserAddElementToChatAddedClassification>('integratedBrowser.addElementToChat.added', {
-			attachImages
-		});
+		this.telemetryService.publicLog2<IntegratedBrowserAddElementToChatAddedEvent, IntegratedBrowserAddElementToChatAddedClassification>(
+			'integratedBrowser.addElementToChat.added',
+			{
+				attachImages
+			}
+		);
 		return true;
 	}
 
-	private _insertElementCommentReference(widget: IChatWidget, browserModel: IBrowserViewModel, attachment: IChatRequestVariableEntry, attachmentIds: readonly string[], elementId: string, comment: string): boolean {
+	private _insertElementCommentReference(
+		widget: IChatWidget,
+		browserModel: IBrowserViewModel,
+		attachment: IChatRequestVariableEntry,
+		attachmentIds: readonly string[],
+		elementId: string,
+		comment: string
+	): boolean {
 		const inputModel = widget.inputEditor.getModel();
 		const dynamicVariableModel = widget.getContrib<ChatDynamicVariableModel>(ChatDynamicVariableModel.ID);
 		if (!inputModel || !dynamicVariableModel) {
@@ -574,13 +677,15 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 		const store = new DisposableStore();
 		store.add(dynamicVariableModel.onDidChangeReferences(() => this._syncElementCommentsForWidget(widget)));
 		store.add(widget.inputEditor.onDidChangeModelContent(() => this._syncElementCommentsForWidget(widget)));
-		store.add(widget.attachmentModel.onDidChange(event => {
-			for (const [attachmentId, tracked] of this._commentReferences) {
-				if (tracked.widget === widget && event.deleted.includes(attachmentId)) {
-					this._removeElementCommentReference(tracked.browserModel, tracked.elementId);
+		store.add(
+			widget.attachmentModel.onDidChange(event => {
+				for (const [attachmentId, tracked] of this._commentReferences) {
+					if (tracked.widget === widget && event.deleted.includes(attachmentId)) {
+						this._removeElementCommentReference(tracked.browserModel, tracked.elementId);
+					}
 				}
-			}
-		}));
+			})
+		);
 		this._commentReferenceListeners.set(widget, store);
 	}
 
@@ -591,10 +696,12 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 		const store = new DisposableStore();
 		store.add(browserModel.onDidRemoveElementComment(elementId => this._removeElementCommentReference(browserModel, elementId)));
 		store.add(browserModel.onDidNavigate(() => this._detachElementCommentReferences(browserModel)));
-		store.add(browserModel.onWillDispose(() => {
-			this._disposedCommentModels.add(browserModel);
-			this._detachElementCommentReferences(browserModel, false);
-		}));
+		store.add(
+			browserModel.onWillDispose(() => {
+				this._disposedCommentModels.add(browserModel);
+				this._detachElementCommentReferences(browserModel, false);
+			})
+		);
 		this._commentModelListeners.set(browserModel, store);
 	}
 
@@ -646,15 +753,18 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 			const inputModel = tracked.widget.inputEditor.getModel();
 			if (variable && inputModel) {
 				const lineNumber = variable.range.startLineNumber;
-				const lineRange = lineNumber < inputModel.getLineCount()
-					? new Range(lineNumber, 1, lineNumber + 1, 1)
-					: lineNumber > 1
-						? new Range(lineNumber - 1, inputModel.getLineMaxColumn(lineNumber - 1), lineNumber, inputModel.getLineMaxColumn(lineNumber))
-						: inputModel.getFullModelRange();
-				tracked.widget.inputEditor.executeEdits('browserElementComment', [{
-					range: lineRange,
-					text: ''
-				}]);
+				const lineRange =
+					lineNumber < inputModel.getLineCount()
+						? new Range(lineNumber, 1, lineNumber + 1, 1)
+						: lineNumber > 1
+							? new Range(lineNumber - 1, inputModel.getLineMaxColumn(lineNumber - 1), lineNumber, inputModel.getLineMaxColumn(lineNumber))
+							: inputModel.getFullModelRange();
+				tracked.widget.inputEditor.executeEdits('browserElementComment', [
+					{
+						range: lineRange,
+						text: ''
+					}
+				]);
 			}
 			this._deleteCommentAttachments(attachmentId, tracked);
 		}
@@ -687,7 +797,10 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 		}
 	}
 
-	private _deleteCommentAttachments(elementAttachmentId: string, tracked: { attachmentIds: readonly string[]; widget: IChatWidget; browserModel: IBrowserViewModel }): void {
+	private _deleteCommentAttachments(
+		elementAttachmentId: string,
+		tracked: { attachmentIds: readonly string[]; widget: IChatWidget; browserModel: IBrowserViewModel }
+	): void {
 		this._commentReferences.delete(elementAttachmentId);
 		tracked.widget.attachmentModel.delete(...tracked.attachmentIds);
 		this._disposeCommentReferenceListenerIfUnused(tracked.widget);
@@ -729,7 +842,7 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 				return;
 			}
 
-			if (!await this._confirmContentAttachmentRisk(model.url)) {
+			if (!(await this._confirmContentAttachmentRisk(model.url))) {
 				return;
 			}
 
@@ -741,7 +854,7 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 				value: logs,
 				modelDescription: 'Console logs captured from Integrated Browser.',
 				kind: 'element',
-				icon: ThemeIcon.fromId(Codicon.terminal.id),
+				icon: ThemeIcon.fromId(Codicon.terminal.id)
 			});
 
 			await this._attachToChat(toAttach);
@@ -841,28 +954,43 @@ export class BrowserEditorChatIntegration extends BrowserEditorContribution {
 	 * Attaches a capture of the page at `url`, after confirming the risk of its content. The attached screenshot can be
 	 * marked up from chat.
 	 */
-	private async _attachScreenshotToolResult(entryPoint: ScreenshotToolEntryPoint, result: ScreenshotToolResult, url: string, stopWatch: StopWatch): Promise<void> {
+	private async _attachScreenshotToolResult(
+		entryPoint: ScreenshotToolEntryPoint,
+		result: ScreenshotToolResult,
+		url: string,
+		stopWatch: StopWatch
+	): Promise<void> {
 		let outcome: ScreenshotToolOutcome = result.kind === 'captured' ? 'failed' : result.kind;
 		try {
 			if (result.kind !== 'captured') {
 				return;
 			}
-			if (!await this._confirmContentAttachmentRisk(url)) {
+			if (!(await this._confirmContentAttachmentRisk(url))) {
 				outcome = 'cancelled';
 				return;
 			}
 			const name = getScreenshotToolAttachmentName(result);
 			const { data, mimeType } = getScreenshotToolImageData(result.image);
-			const entry: IChatRequestVariableEntry = { id: `browser-screenshot-${generateUuid()}`, name, fullName: name, kind: 'image', value: data.buffer, mimeType };
+			const entry: IChatRequestVariableEntry = {
+				id: `browser-screenshot-${generateUuid()}`,
+				name,
+				fullName: name,
+				kind: 'image',
+				value: data.buffer,
+				mimeType
+			};
 			this.screenshotToolService.registerEditableAttachment(entry, { original: result.image, annotationState: undefined });
-			if (!await this._attachToChat([entry])) {
+			if (!(await this._attachToChat([entry]))) {
 				return;
 			}
 			outcome = 'attached';
 
-			this.telemetryService.publicLog2<IntegratedBrowserAddScreenshotToChatAddedEvent, IntegratedBrowserAddScreenshotToChatAddedClassification>('integratedBrowser.addScreenshotToChat.added', {
-				screenshotType: result.mode === 'page' ? 'viewport' : result.mode === 'fullPage' ? 'fullPage' : 'area'
-			});
+			this.telemetryService.publicLog2<IntegratedBrowserAddScreenshotToChatAddedEvent, IntegratedBrowserAddScreenshotToChatAddedClassification>(
+				'integratedBrowser.addScreenshotToChat.added',
+				{
+					screenshotType: result.mode === 'page' ? 'viewport' : result.mode === 'fullPage' ? 'fullPage' : 'area'
+				}
+			);
 		} catch (error) {
 			this.logService.error('BrowserEditor: Failed to attach a screenshot', error);
 		} finally {
@@ -911,11 +1039,13 @@ class AddElementToChatAction extends Action2 {
 				order: 1,
 				when: ChatContextKeys.enabled
 			},
-			keybinding: [{
-				weight: KeybindingWeight.WorkbenchContrib + 50, // Priority over terminal
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyC,
-				args: { highlightFocusedElement: true },
-			}]
+			keybinding: [
+				{
+					weight: KeybindingWeight.WorkbenchContrib + 50, // Priority over terminal
+					primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyC,
+					args: { highlightFocusedElement: true }
+				}
+			]
 		});
 	}
 
@@ -951,11 +1081,13 @@ class AddElementCommentToChatAction extends Action2 {
 				order: 2,
 				when: ChatContextKeys.enabled
 			},
-			keybinding: [{
-				weight: KeybindingWeight.WorkbenchContrib + 50,
-				primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyC,
-				args: { continuous: true, mode: BrowserElementSelectionMode.Comment, highlightFocusedElement: true }
-			}],
+			keybinding: [
+				{
+					weight: KeybindingWeight.WorkbenchContrib + 50,
+					primary: KeyMod.CtrlCmd | KeyMod.Alt | KeyCode.KeyC,
+					args: { continuous: true, mode: BrowserElementSelectionMode.Comment, highlightFocusedElement: true }
+				}
+			]
 		});
 	}
 
@@ -1088,7 +1220,13 @@ class AddFullPageScreenshotToChatAction extends Action2 {
 			category: BrowserActionCategory,
 			icon: Codicon.deviceCamera,
 			f1: true,
-			precondition: ContextKeyExpr.and(BROWSER_EDITOR_ACTIVE, CONTEXT_BROWSER_HAS_URL, CONTEXT_BROWSER_HAS_ERROR.negate(), ChatContextKeys.enabled, enabledSetting),
+			precondition: ContextKeyExpr.and(
+				BROWSER_EDITOR_ACTIVE,
+				CONTEXT_BROWSER_HAS_URL,
+				CONTEXT_BROWSER_HAS_ERROR.negate(),
+				ChatContextKeys.enabled,
+				enabledSetting
+			),
 			menu: {
 				id: MenuId.BrowserChatActionsMenu,
 				group: '3_screenshots',
@@ -1117,7 +1255,7 @@ registerAction2(AddFullPageScreenshotToChatAction);
 // The primary action (chevron's left side) is the first item in the submenu.
 MenuRegistry.appendMenuItem(MenuId.BrowserActionsToolbar, {
 	submenu: MenuId.BrowserChatActionsMenu,
-	title: localize2('browser.chatActionsSubmenu', "Add to Chat"),
+	title: localize2('browser.chatActionsSubmenu', 'Add to Chat'),
 	icon: Codicon.inspect,
 	group: BrowserActionGroup.Tools,
 	order: 1,
@@ -1145,11 +1283,14 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 				localization: {
 					description: {
 						key: 'browser.enableChatTools',
-						value: localize('browser.enableChatTools', 'When enabled, chat agents can use browser tools to open and interact with pages in the Integrated Browser.')
+						value: localize(
+							'browser.enableChatTools',
+							'When enabled, chat agents can use browser tools to open and interact with pages in the Integrated Browser.'
+						)
 					}
-				},
+				}
 			},
-			agentsWindow: { default: true },
+			agentsWindow: { default: true }
 		},
 		'workbench.browser.experimentalUserTools.enabled': {
 			type: 'boolean',
@@ -1159,12 +1300,15 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			markdownDescription: localize(
 				{ comment: ['This is the description for a setting.'], key: 'browser.experimentalUserTools.enabled' },
 				"When enabled, experimental user-facing tools are available in the Integrated Browser's Add to Chat menu."
-			),
+			)
 		},
 		[BrowserSendElementsToChatAttachImagesSettingId]: {
 			type: 'boolean',
 			default: true,
-			markdownDescription: localize('workbench.browser.sendElementsToChat.attachImages', "Controls whether a screenshot of the selected element will be added to the chat."),
+			markdownDescription: localize(
+				'workbench.browser.sendElementsToChat.attachImages',
+				'Controls whether a screenshot of the selected element will be added to the chat.'
+			)
 		}
 	}
 });
@@ -1173,9 +1317,7 @@ Registry.as<IConfigurationMigrationRegistry>(ConfigurationMigrationExtensions.Co
 	{
 		key: 'chat.sendElementsToChat.attachImages',
 		migrateFn: value => {
-			const result: [string, { value: unknown | undefined }][] = [
-				['chat.sendElementsToChat.attachImages', { value: undefined }],
-			];
+			const result: [string, { value: unknown | undefined }][] = [['chat.sendElementsToChat.attachImages', { value: undefined }]];
 			if (typeof value === 'boolean') {
 				result.push([BrowserSendElementsToChatAttachImagesSettingId, { value }]);
 			}

@@ -35,7 +35,7 @@ export class ScopedAccountAccess implements IAccountAccess, Disposable {
 		secretStorage: SecretStorage,
 		cloudName: string,
 		logger: LogOutputChannel,
-		migrations: { clientId: string; authority: string }[] | undefined,
+		migrations: { clientId: string; authority: string }[] | undefined
 	): Promise<ScopedAccountAccess> {
 		const storage = await AccountAccessSecretStorage.create(secretStorage, cloudName, logger, migrations);
 		const access = new ScopedAccountAccess(storage, [storage]);
@@ -96,7 +96,7 @@ class AccountAccessSecretStorage implements IAccountAccessSecretStorage, Disposa
 		private readonly _secretStorage: SecretStorage,
 		private readonly _cloudName: string,
 		private readonly _logger: LogOutputChannel,
-		private readonly _migrations?: { clientId: string; authority: string }[],
+		private readonly _migrations?: { clientId: string; authority: string }[]
 	) {
 		this._key = `accounts-${this._cloudName}`;
 
@@ -114,7 +114,7 @@ class AccountAccessSecretStorage implements IAccountAccessSecretStorage, Disposa
 		secretStorage: SecretStorage,
 		cloudName: string,
 		logger: LogOutputChannel,
-		migrations?: { clientId: string; authority: string }[],
+		migrations?: { clientId: string; authority: string }[]
 	): Promise<AccountAccessSecretStorage> {
 		const storage = new AccountAccessSecretStorage(secretStorage, cloudName, logger, migrations);
 		await storage.initialize();

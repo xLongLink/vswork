@@ -49,9 +49,21 @@ function enableASARSupport(): void {
 		// Known truthy values trace to stderr; any other value is a file path.
 		const prefix = '[asar-resolve] ';
 		if (traceSink === '1' || traceSink === 'true' || traceSink === 'on' || traceSink === 'stderr') {
-			trace = message => { try { process.stderr.write(`${prefix}${message}\n`); } catch { /* ignore */ } };
+			trace = message => {
+				try {
+					process.stderr.write(`${prefix}${message}\n`);
+				} catch {
+					/* ignore */
+				}
+			};
 		} else {
-			trace = message => { try { fs.appendFileSync(traceSink, `${prefix}${message}\n`); } catch { /* ignore */ } };
+			trace = message => {
+				try {
+					fs.appendFileSync(traceSink, `${prefix}${message}\n`);
+				} catch {
+					/* ignore */
+				}
+			};
 		}
 	}
 
@@ -59,7 +71,7 @@ function enableASARSupport(): void {
 		if (
 			process.platform === 'win32' &&
 			path.length >= 2 &&
-			(path.charCodeAt(0) >= 65 && path.charCodeAt(0) <= 90 || path.charCodeAt(0) >= 97 && path.charCodeAt(0) <= 122) &&
+			((path.charCodeAt(0) >= 65 && path.charCodeAt(0) <= 90) || (path.charCodeAt(0) >= 97 && path.charCodeAt(0) <= 122)) &&
 			path.charCodeAt(1) === 58
 		) {
 			return path[0].toLowerCase() + path.slice(1);
@@ -68,16 +80,22 @@ function enableASARSupport(): void {
 	};
 
 	const isBarePackageSpecifier = (specifier: string): boolean => {
-		if (specifier === '') { return false; }
+		if (specifier === '') {
+			return false;
+		}
 		const c = specifier[0];
-		if (c === '.' || c === '/' || c === '#') { return false; }
+		if (c === '.' || c === '/' || c === '#') {
+			return false;
+		}
 		return !URL.canParse(specifier);
 	};
 
 	const packageNameOf = (specifier: string): string => {
 		if (specifier[0] === '@') {
 			const firstSlash = specifier.indexOf('/');
-			if (firstSlash === -1) { return specifier; }
+			if (firstSlash === -1) {
+				return specifier;
+			}
 			const secondSlash = specifier.indexOf('/', firstSlash + 1);
 			return secondSlash === -1 ? specifier : specifier.slice(0, secondSlash);
 		}
@@ -110,11 +128,11 @@ function enableASARSupport(): void {
 
 			// Node 24 omits CJS import attributes; calibrated conditions avoid user-spoofable "require" membership.
 			const cjsConditions = commonJSConditions;
-			const isCommonJS = context.importAttributes === undefined || (
-				cjsConditions !== undefined &&
-				context.conditions.length === cjsConditions.length &&
-				context.conditions.every((condition, index) => condition === cjsConditions[index])
-			);
+			const isCommonJS =
+				context.importAttributes === undefined ||
+				(cjsConditions !== undefined &&
+					context.conditions.length === cjsConditions.length &&
+					context.conditions.every((condition, index) => condition === cjsConditions[index]));
 			if (isCommonJS) {
 				return nextResolve(specifier, context);
 			}
@@ -127,9 +145,21 @@ function enableASARSupport(): void {
 				};
 			}
 
-			if (asarRequire && resourcesPath && context.parentURL && isBarePackageSpecifier(specifier) && !isBuiltin(specifier) && specifier !== 'electron' && !specifier.startsWith('electron/')) {
+			if (
+				asarRequire &&
+				resourcesPath &&
+				context.parentURL &&
+				isBarePackageSpecifier(specifier) &&
+				!isBuiltin(specifier) &&
+				specifier !== 'electron' &&
+				!specifier.startsWith('electron/')
+			) {
 				let parentPath: string | undefined;
-				try { parentPath = normalizeDriveLetter(fileURLToPath(context.parentURL)); } catch { parentPath = undefined; }
+				try {
+					parentPath = normalizeDriveLetter(fileURLToPath(context.parentURL));
+				} catch {
+					parentPath = undefined;
+				}
 				if (parentPath && parentPath.startsWith(resourcesPath)) {
 					trace?.(`resolve "${specifier}" from "${context.parentURL}"`);
 					const cacheKey = resolutionCacheKey(specifier, parentPath, context);
@@ -150,7 +180,11 @@ function enableASARSupport(): void {
 
 					if (defaultResult) {
 						let resolvedPath: string | undefined;
-						try { resolvedPath = normalizeDriveLetter(fileURLToPath(defaultResult.url)); } catch { resolvedPath = undefined; }
+						try {
+							resolvedPath = normalizeDriveLetter(fileURLToPath(defaultResult.url));
+						} catch {
+							resolvedPath = undefined;
+						}
 						// Reject a default resolution that escaped into an outer checkout's node_modules.
 						if (!resolvedPath || resolvedPath.startsWith(resourcesPath)) {
 							trace?.(`  default -> ${defaultResult.url} (in app, ACCEPT)`);
@@ -175,7 +209,11 @@ function enableASARSupport(): void {
 						// Re-run ESM resolution as a package self-reference to honor exports and import conditions.
 						const selfRef = nextResolve(specifier, { ...context, parentURL: pathToFileURL(packageJsonPath).href });
 						let selfRefPath: string | undefined;
-						try { selfRefPath = normalizeDriveLetter(fileURLToPath(selfRef.url)); } catch { selfRefPath = undefined; }
+						try {
+							selfRefPath = normalizeDriveLetter(fileURLToPath(selfRef.url));
+						} catch {
+							selfRefPath = undefined;
+						}
 						if (selfRefPath && selfRefPath.startsWith(resourcesPath)) {
 							trace?.(`  self-ref -> ${selfRef.url} (in app, ACCEPT)`);
 							resolutionCache.set(cacheKey, { ...selfRef, shortCircuit: true });
@@ -246,8 +284,8 @@ async function doSetupNLS(): Promise<INLSConfiguration | undefined> {
 	}
 
 	if (
-		process.env['VSCODE_DEV'] ||	// no NLS support in dev mode
-		!messagesFile					// no NLS messages file
+		process.env['VSCODE_DEV'] || // no NLS support in dev mode
+		!messagesFile // no NLS messages file
 	) {
 		return undefined;
 	}
@@ -284,7 +322,6 @@ async function doSetupNLS(): Promise<INLSConfiguration | undefined> {
 //#endregion
 
 export async function bootstrapESM(): Promise<void> {
-
 	// NLS
 	await setupNLS();
 }

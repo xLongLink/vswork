@@ -37,31 +37,42 @@ export interface ICustomizationsPanelRow extends ICustomizationsPanelMcpServer {
 
 function getToggleTitle(on: boolean): string {
 	return on
-		? localize('customizationsPanel.turnOffInSession', "Turn Off for This Session")
-		: localize('customizationsPanel.turnOnInSession', "Turn On for This Session");
+		? localize('customizationsPanel.turnOffInSession', 'Turn Off for This Session')
+		: localize('customizationsPanel.turnOnInSession', 'Turn On for This Session');
 }
 
 /** Lists all of the active session's MCP servers, including plugin-provided servers, sorted by name. */
 export function getCustomizationsPanelRows(input: ICustomizationsPanelInput): ICustomizationsPanelRow[] {
-	return input.mcpServers.map((server): ICustomizationsPanelRow => {
-		const readOnlyReason = server.readOnlyReason;
-		const attention = server.enabled && !server.readOnlyReason
-			? server.state === 'signInRequired' ? 'signIn' : server.state === 'failed' ? 'failed' : undefined
-			: undefined;
-		// The switch shows whether a server is on, so only a row's own restriction or a problem needs words.
-		const status = server.readOnlyReason ?? (attention === 'signIn'
-			? localize('customizationsPanel.notSignedIn', "Not signed in")
-			: attention === 'failed' ? localize('customizationsPanel.couldNotStart', "Couldn't start") : undefined);
-		return {
-			...server,
-			sessionResource: input.sessionResource,
-			description: [server.source, attention ? undefined : status].filter(Boolean).join(' \u00b7 '),
-			status,
-			toggleable: !readOnlyReason,
-			toggleTitle: readOnlyReason ?? getToggleTitle(server.enabled),
-			attention,
-		};
-	}).sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
+	return input.mcpServers
+		.map((server): ICustomizationsPanelRow => {
+			const readOnlyReason = server.readOnlyReason;
+			const attention =
+				server.enabled && !server.readOnlyReason
+					? server.state === 'signInRequired'
+						? 'signIn'
+						: server.state === 'failed'
+							? 'failed'
+							: undefined
+					: undefined;
+			// The switch shows whether a server is on, so only a row's own restriction or a problem needs words.
+			const status =
+				server.readOnlyReason ??
+				(attention === 'signIn'
+					? localize('customizationsPanel.notSignedIn', 'Not signed in')
+					: attention === 'failed'
+						? localize('customizationsPanel.couldNotStart', "Couldn't start")
+						: undefined);
+			return {
+				...server,
+				sessionResource: input.sessionResource,
+				description: [server.source, attention ? undefined : status].filter(Boolean).join(' \u00b7 '),
+				status,
+				toggleable: !readOnlyReason,
+				toggleTitle: readOnlyReason ?? getToggleTitle(server.enabled),
+				attention
+			};
+		})
+		.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }));
 }
 
 export type CustomizationsPanelMenuAction =
@@ -79,15 +90,17 @@ export interface ICustomizationsPanelMenuItem {
 
 /** Returns a row's menu as groups to separate. */
 export function getCustomizationsPanelMenu(row: ICustomizationsPanelRow): ICustomizationsPanelMenuItem[][] {
-	const open: ICustomizationsPanelMenuItem[] = [{ label: localize('customizationsPanel.showDetails', "Show Details"), enabled: true, action: { kind: 'showDetails' } }];
+	const open: ICustomizationsPanelMenuItem[] = [
+		{ label: localize('customizationsPanel.showDetails', 'Show Details'), enabled: true, action: { kind: 'showDetails' } }
+	];
 	if (row.attention === 'signIn') {
-		open.push({ label: localize('customizationsPanel.signIn', "Sign In"), enabled: true, action: { kind: 'signIn' } });
+		open.push({ label: localize('customizationsPanel.signIn', 'Sign In'), enabled: true, action: { kind: 'signIn' } });
 	} else if (row.attention === 'failed') {
-		open.push({ label: localize('customizationsPanel.showOutput', "Show Output"), enabled: true, action: { kind: 'showOutput' } });
+		open.push({ label: localize('customizationsPanel.showOutput', 'Show Output'), enabled: true, action: { kind: 'showOutput' } });
 	}
 	return [
 		open,
 		[{ label: getToggleTitle(row.enabled), enabled: row.toggleable, action: { kind: 'setEnabled', enabled: !row.enabled } }],
-		[{ label: localize('customizationsPanel.manage', "Manage in Customizations..."), enabled: true, action: { kind: 'manage' } }],
+		[{ label: localize('customizationsPanel.manage', 'Manage in Customizations...'), enabled: true, action: { kind: 'manage' } }]
 	];
 }

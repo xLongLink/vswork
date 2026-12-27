@@ -21,7 +21,6 @@ export interface IAuxiliaryWindow extends IBaseWindow {
 }
 
 export class AuxiliaryWindow extends BaseWindow implements IAuxiliaryWindow {
-
 	readonly id: number;
 	parentId = -1;
 
@@ -95,7 +94,10 @@ export class AuxiliaryWindow extends BaseWindow implements IAuxiliaryWindow {
 
 			// Disable Menu
 			window.setMenu(null);
-			if ((isWindows || isLinux) && hasNativeTitlebar(this.configurationService, options?.titleBarStyle === 'hidden' ? TitlebarStyle.CUSTOM : undefined /* unknown */)) {
+			if (
+				(isWindows || isLinux) &&
+				hasNativeTitlebar(this.configurationService, options?.titleBarStyle === 'hidden' ? TitlebarStyle.CUSTOM : undefined /* unknown */)
+			) {
 				window.setAutoHideMenuBar(true); // Fix for https://github.com/microsoft/vscode/issues/200615
 			}
 

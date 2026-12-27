@@ -21,22 +21,23 @@ import { ColorScheme } from '../../../../platform/theme/common/theme.js';
 import { IColorTheme, IFileIconTheme, IProductIconTheme, ITokenStyle } from '../../../../platform/theme/common/themeService.js';
 
 suite('LanguageSelector', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('score', () => {
 		const uri = URI.parse('file:///test/file.ts');
 
-		assert.deepStrictEqual([
-			score('typescript', uri, 'typescript'),
-			score({ language: 'typescript', scheme: 'file', pattern: '**/*.ts' }, uri, 'typescript'),
-			score('javascript', uri, 'typescript')
-		], [10, 10, 0]);
+		assert.deepStrictEqual(
+			[
+				score('typescript', uri, 'typescript'),
+				score({ language: 'typescript', scheme: 'file', pattern: '**/*.ts' }, uri, 'typescript'),
+				score('javascript', uri, 'typescript')
+			],
+			[10, 10, 0]
+		);
 	});
 });
 
 suite('TokenizationSupport2Adapter', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const languageId = 'tttt';
@@ -48,10 +49,7 @@ suite('TokenizationSupport2Adapter', () => {
 			super(null!, null!);
 		}
 		public override match(languageId: LanguageId, token: string): number {
-			return (
-				((this.counter++) << MetadataConsts.FOREGROUND_OFFSET)
-				| (languageId << MetadataConsts.LANGUAGEID_OFFSET)
-			) >>> 0;
+			return ((this.counter++ << MetadataConsts.FOREGROUND_OFFSET) | (languageId << MetadataConsts.LANGUAGEID_OFFSET)) >>> 0;
 		}
 	}
 
@@ -95,8 +93,7 @@ suite('TokenizationSupport2Adapter', () => {
 				tokenFontMap: []
 			};
 		}
-		setColorMapOverride(colorMapOverride: Color[] | null): void {
-		}
+		setColorMapOverride(colorMapOverride: Color[] | null): void {}
 		public getFileIconTheme(): IFileIconTheme {
 			return {
 				hasFileIcons: false,
@@ -117,7 +114,7 @@ suite('TokenizationSupport2Adapter', () => {
 
 	class MockState implements IState {
 		public static readonly INSTANCE = new MockState();
-		private constructor() { }
+		private constructor() {}
 		public clone(): IState {
 			return this;
 		}
@@ -127,7 +124,6 @@ suite('TokenizationSupport2Adapter', () => {
 	}
 
 	function testBadTokensProvider(providerTokens: IToken[], expectedClassicTokens: Token[], expectedModernTokens: number[]): void {
-
 		class BadTokensProvider implements TokensProvider {
 			public getInitialState(): IState {
 				return MockState.INSTANCE;
@@ -143,12 +139,7 @@ suite('TokenizationSupport2Adapter', () => {
 		const disposables = new DisposableStore();
 		const languageService = disposables.add(new LanguageService());
 		disposables.add(languageService.registerLanguage({ id: languageId }));
-		const adapter = new TokenizationSupportAdapter(
-			languageId,
-			new BadTokensProvider(),
-			languageService,
-			new MockThemeService()
-		);
+		const adapter = new TokenizationSupportAdapter(languageId, new BadTokensProvider(), languageService, new MockThemeService());
 
 		const actualClassicTokens = adapter.tokenize('whatever', true, MockState.INSTANCE);
 		assert.deepStrictEqual(actualClassicTokens.tokens, expectedClassicTokens);
@@ -161,7 +152,7 @@ suite('TokenizationSupport2Adapter', () => {
 
 		// Add the encoded language id to the expected tokens
 		const encodedLanguageId = languageService.languageIdCodec.encodeLanguageId(languageId);
-		const tokenLanguageMetadata = (encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET);
+		const tokenLanguageMetadata = encodedLanguageId << MetadataConsts.LANGUAGEID_OFFSET;
 		for (let i = 1; i < expectedModernTokens.length; i += 2) {
 			expectedModernTokens[i] |= tokenLanguageMetadata;
 		}
@@ -176,13 +167,12 @@ suite('TokenizationSupport2Adapter', () => {
 				{ startIndex: 7, scopes: 'foo' },
 				{ startIndex: 0, scopes: 'bar' }
 			],
+			[new Token(0, 'foo', languageId), new Token(0, 'bar', languageId)],
 			[
-				new Token(0, 'foo', languageId),
-				new Token(0, 'bar', languageId),
-			],
-			[
-				0, (0 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK,
-				0, (1 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK
+				0,
+				(0 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK,
+				0,
+				(1 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK
 			]
 		);
 	});
@@ -192,17 +182,16 @@ suite('TokenizationSupport2Adapter', () => {
 			[
 				{ startIndex: 0, scopes: 'foo' },
 				{ startIndex: 5, scopes: 'bar' },
-				{ startIndex: 3, scopes: 'foo' },
+				{ startIndex: 3, scopes: 'foo' }
 			],
+			[new Token(0, 'foo', languageId), new Token(5, 'bar', languageId), new Token(5, 'foo', languageId)],
 			[
-				new Token(0, 'foo', languageId),
-				new Token(5, 'bar', languageId),
-				new Token(5, 'foo', languageId),
-			],
-			[
-				0, (0 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK,
-				5, (1 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK,
-				5, (2 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK
+				0,
+				(0 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK,
+				5,
+				(1 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK,
+				5,
+				(2 << MetadataConsts.FOREGROUND_OFFSET) | MetadataConsts.BALANCED_BRACKETS_MASK
 			]
 		);
 	});

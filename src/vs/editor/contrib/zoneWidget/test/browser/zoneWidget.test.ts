@@ -9,11 +9,10 @@ import { withTestCodeEditor } from '../../../../test/browser/testCodeEditor.js';
 import { ZoneWidget } from '../../browser/zoneWidget.js';
 
 class TestZoneWidget extends ZoneWidget {
-	protected _fillContainer(container: HTMLElement): void { }
+	protected _fillContainer(container: HTMLElement): void {}
 }
 
 suite('ZoneWidget', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('issue #343610: sash top is a number before the widget is shown', () => {

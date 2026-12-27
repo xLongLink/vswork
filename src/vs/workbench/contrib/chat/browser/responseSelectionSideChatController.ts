@@ -94,7 +94,7 @@ function getVisibleFocusRect(range: Range, focusEdge: IResolvedResponseSelection
 	return {
 		top: characterRect.top,
 		bottom: characterRect.bottom,
-		left: focusEdge === 'left' ? characterRect.left : characterRect.right,
+		left: focusEdge === 'left' ? characterRect.left : characterRect.right
 	};
 }
 
@@ -102,7 +102,6 @@ function getVisibleFocusRect(range: Range, focusEdge: IResolvedResponseSelection
  * Owns actions and an anchored question input for text selected within one assistant response.
  */
 export class ResponseSelectionSideChatController extends Disposable {
-
 	private readonly _input: FeedbackInputWidget;
 	private readonly _menuDomNode: HTMLElement;
 	private readonly _menu: Menu;
@@ -138,22 +137,24 @@ export class ResponseSelectionSideChatController extends Disposable {
 		@ILogService private readonly _logService: ILogService,
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IClipboardService private readonly _clipboardService: IClipboardService,
-		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService
 	) {
 		super();
 
 		this._showOnSelection = this._options.showOnSelection ?? true;
 		this._selectionChangeScheduler = this._register(new dom.AnimationFrameScheduler(this._widget.domNode, () => this._applySelectionChange()));
-		this._input = this._register(new FeedbackInputWidget({
-			placeholder: localize('sessions.selectionSideChat.placeholder', "Ask Question"),
-			ariaLabel: localize('sessions.selectionSideChat.ariaLabel', "Ask a question about the selected response text"),
-			getMaxContentWidth: () => this._widget.domNode.clientWidth,
-			primaryAction: {
-				label: localize('sessions.selectionSideChat.ask', "Ask Question"),
-				icon: Codicon.arrowUpCompact,
-				keybindingLabel: localize('sessions.selectionSideChat.enter', "Enter"),
-			},
-		}));
+		this._input = this._register(
+			new FeedbackInputWidget({
+				placeholder: localize('sessions.selectionSideChat.placeholder', 'Ask Question'),
+				ariaLabel: localize('sessions.selectionSideChat.ariaLabel', 'Ask a question about the selected response text'),
+				getMaxContentWidth: () => this._widget.domNode.clientWidth,
+				primaryAction: {
+					label: localize('sessions.selectionSideChat.ask', 'Ask Question'),
+					icon: Codicon.arrowUpCompact,
+					keybindingLabel: localize('sessions.selectionSideChat.enter', 'Enter')
+				}
+			})
+		);
 		this._widget.domNode.appendChild(this._input.domNode);
 
 		this._menuDomNode = dom.$('.context-view.chat-response-selection-menu');
@@ -162,73 +163,90 @@ export class ResponseSelectionSideChatController extends Disposable {
 		this._menuDomNode.style.display = 'none';
 		this._widget.domNode.appendChild(this._menuDomNode);
 
-		this._askQuestionAction = this._register(new Action(
-			'sessions.responseSelection.askWithBtw',
-			localize('sessions.responseSelection.askWithBtw', "Ask in a Side Chat"),
-			ThemeIcon.asClassName(Codicon.commentDiscussion),
-			true,
-			() => this._openQuestionInput(),
-		));
-		this._quoteAction = this._register(new Action(
-			'sessions.responseSelection.quote',
-			localize('sessions.responseSelection.quote', "Quote"),
-			ThemeIcon.asClassName(Codicon.quote),
-			false,
-			() => this._quoteSelection(),
-		));
-		const copyAction = this._register(new Action(
-			'sessions.responseSelection.copy',
-			localize('sessions.responseSelection.copy', "Copy"),
-			ThemeIcon.asClassName(Codicon.copy),
-			true,
-			() => this._copySelection(),
-		));
-		this._menu = this._register(new Menu(this._menuDomNode, [
-			this._askQuestionAction,
-			this._quoteAction,
-			new Separator(),
-			copyAction,
-		], {
-			ariaLabel: localize('sessions.responseSelection.menuAriaLabel', "Selected response text actions"),
-		}, defaultMenuStyles));
+		this._askQuestionAction = this._register(
+			new Action(
+				'sessions.responseSelection.askWithBtw',
+				localize('sessions.responseSelection.askWithBtw', 'Ask in a Side Chat'),
+				ThemeIcon.asClassName(Codicon.commentDiscussion),
+				true,
+				() => this._openQuestionInput()
+			)
+		);
+		this._quoteAction = this._register(
+			new Action(
+				'sessions.responseSelection.quote',
+				localize('sessions.responseSelection.quote', 'Quote'),
+				ThemeIcon.asClassName(Codicon.quote),
+				false,
+				() => this._quoteSelection()
+			)
+		);
+		const copyAction = this._register(
+			new Action('sessions.responseSelection.copy', localize('sessions.responseSelection.copy', 'Copy'), ThemeIcon.asClassName(Codicon.copy), true, () =>
+				this._copySelection()
+			)
+		);
+		this._menu = this._register(
+			new Menu(
+				this._menuDomNode,
+				[this._askQuestionAction, this._quoteAction, new Separator(), copyAction],
+				{
+					ariaLabel: localize('sessions.responseSelection.menuAriaLabel', 'Selected response text actions')
+				},
+				defaultMenuStyles
+			)
+		);
 		this._register(this._menu.onDidCancel(() => this._dismiss()));
 		this._register(dom.addStandardDisposableListener(this._menuDomNode, 'mousedown', e => e.preventDefault()));
 
 		this._register(this._input.onDidTriggerPrimary(() => this._submit()));
-		this._register(dom.addStandardDisposableListener(this._input.inputElement, 'keydown', e => {
-			if (e.keyCode === KeyCode.Escape) {
-				e.preventDefault();
-				e.stopPropagation();
-				this._dismiss();
-				return;
-			}
-			if (e.keyCode === KeyCode.Enter) {
-				if (e.browserEvent.isComposing || e.shiftKey) {
-					// Let IME composition finish, or Shift+Enter insert a newline.
+		this._register(
+			dom.addStandardDisposableListener(this._input.inputElement, 'keydown', e => {
+				if (e.keyCode === KeyCode.Escape) {
+					e.preventDefault();
+					e.stopPropagation();
+					this._dismiss();
 					return;
 				}
-				e.preventDefault();
+				if (e.keyCode === KeyCode.Enter) {
+					if (e.browserEvent.isComposing || e.shiftKey) {
+						// Let IME composition finish, or Shift+Enter insert a newline.
+						return;
+					}
+					e.preventDefault();
+					e.stopPropagation();
+					this._submit();
+				}
+			})
+		);
+		this._register(
+			dom.addStandardDisposableListener(this._input.inputElement, 'keypress', e => {
 				e.stopPropagation();
-				this._submit();
-			}
-		}));
-		this._register(dom.addStandardDisposableListener(this._input.inputElement, 'keypress', e => {
-			e.stopPropagation();
-		}));
-		this._register(dom.addStandardDisposableListener(this._input.inputElement, 'input', () => {
-			this._input.autoSize();
-			this._input.updateActionEnabled();
-			this._reposition(true, false);
-		}));
+			})
+		);
+		this._register(
+			dom.addStandardDisposableListener(this._input.inputElement, 'input', () => {
+				this._input.autoSize();
+				this._input.updateActionEnabled();
+				this._reposition(true, false);
+			})
+		);
 
 		// The widget can be created before it shows in its window, such as in an auxiliary window: the selection is
 		// followed in the window it shows in, once the user selects in it with the pointer or the keyboard.
 		this._bindWindow();
 		this._register(dom.addDisposableListener(this._widget.domNode, 'focusin', () => this._bindWindow(), true));
-		this._register(dom.addDisposableListener(this._widget.transcriptDomNode, 'pointerdown', e => {
-			this._bindWindow();
-			this._beginPointerSelection(e);
-		}, true));
+		this._register(
+			dom.addDisposableListener(
+				this._widget.transcriptDomNode,
+				'pointerdown',
+				e => {
+					this._bindWindow();
+					this._beginPointerSelection(e);
+				},
+				true
+			)
+		);
 		// The transcript is a virtualized list that scrolls by transform, so it
 		// never fires a DOM scroll event; follow its own scroll event instead.
 		// The capture-phase DOM listener additionally covers nested scrollers
@@ -236,16 +254,20 @@ export class ResponseSelectionSideChatController extends Disposable {
 		this._register(this._widget.onDidScroll(() => this._reposition(true)));
 		this._register(dom.addDisposableListener(this._widget.domNode, 'scroll', () => this._reposition(true), true));
 		this._register(toDisposable(() => this._paintHighlight(undefined)));
-		this._register(toDisposable(() => {
-			this._generation++;
-			this._input.domNode.remove();
-			this._menuDomNode.remove();
-		}));
-		this._register(this._chatEntitlementService.onDidChangeSentiment(() => {
-			if (this._chatEntitlementService.sentiment.hidden) {
-				this._dismiss(true);
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				this._generation++;
+				this._input.domNode.remove();
+				this._menuDomNode.remove();
+			})
+		);
+		this._register(
+			this._chatEntitlementService.onDidChangeSentiment(() => {
+				if (this._chatEntitlementService.sentiment.hidden) {
+					this._dismiss(true);
+				}
+			})
+		);
 	}
 
 	/**
@@ -287,7 +309,7 @@ export class ResponseSelectionSideChatController extends Disposable {
 			return;
 		}
 		this._boundWindow = window;
-		const store = this._windowListeners.value = new DisposableStore();
+		const store = (this._windowListeners.value = new DisposableStore());
 		store.add(dom.addDisposableListener(window.document, 'selectionchange', () => this._onSelectionChange()));
 		store.add(dom.addDisposableListener(window, 'pointerup', e => this._finishPointerSelection(e.pointerId), true));
 		store.add(dom.addDisposableListener(window, 'pointercancel', e => this._finishPointerSelection(e.pointerId), true));
@@ -295,9 +317,7 @@ export class ResponseSelectionSideChatController extends Disposable {
 	}
 
 	private _beginPointerSelection(event: PointerEvent): void {
-		if (event.button !== 0
-			|| event.isPrimary === false
-			|| this._input.isBusy) {
+		if (event.button !== 0 || event.isPrimary === false || this._input.isBusy) {
 			return;
 		}
 		this._selectionChangeScheduler.cancel();
@@ -306,8 +326,7 @@ export class ResponseSelectionSideChatController extends Disposable {
 	}
 
 	private _finishPointerSelection(pointerId?: number): void {
-		if (this._pointerSelectionId === undefined
-			|| (pointerId !== undefined && this._pointerSelectionId !== pointerId)) {
+		if (this._pointerSelectionId === undefined || (pointerId !== undefined && this._pointerSelectionId !== pointerId)) {
 			return;
 		}
 		this._pointerSelectionId = undefined;
@@ -463,8 +482,13 @@ export class ResponseSelectionSideChatController extends Disposable {
 	}
 
 	openQuestionInput(selection: IResolvedResponseSelection): void {
-		if (!this._responseSelectionSupported || !this._canAskInSideChat() || this._input.isBusy
-			|| !isEqual(selection.response.sessionResource, this._chatResource) || !selection.range.startContainer.isConnected) {
+		if (
+			!this._responseSelectionSupported ||
+			!this._canAskInSideChat() ||
+			this._input.isBusy ||
+			!isEqual(selection.response.sessionResource, this._chatResource) ||
+			!selection.range.startContainer.isConnected
+		) {
 			return;
 		}
 		this._resolved = selection;
@@ -484,7 +508,7 @@ export class ResponseSelectionSideChatController extends Disposable {
 		this._dismiss();
 		this._widget.setInput(`${existingInput}${separator}${formatBlockquote(resolved.text)}`);
 		this._widget.focusInput();
-		status(localize('sessions.responseSelection.quoted', "Quoted selection inserted."));
+		status(localize('sessions.responseSelection.quoted', 'Quoted selection inserted.'));
 	}
 
 	private async _copySelection(): Promise<void> {
@@ -497,10 +521,10 @@ export class ResponseSelectionSideChatController extends Disposable {
 		this._dismiss();
 		try {
 			await this._clipboardService.writeText(resolved.text);
-			status(localize('sessions.responseSelection.copied', "Selected response text copied."));
+			status(localize('sessions.responseSelection.copied', 'Selected response text copied.'));
 		} catch (err) {
 			this._logService.error('[responseSelection] Failed to copy selected response text', err);
-			this._notificationService.error(localize('sessions.responseSelection.copyFailed', "The selected response text could not be copied."));
+			this._notificationService.error(localize('sessions.responseSelection.copyFailed', 'The selected response text could not be copied.'));
 		}
 	}
 
@@ -509,9 +533,12 @@ export class ResponseSelectionSideChatController extends Disposable {
 	}
 
 	private _canAskInSideChat(): boolean {
-		return !!this._chatResource && !this._isReadOnly.get()
-			&& !this._chatEntitlementService.sentiment.hidden
-			&& this._sideChatService.canAskInSideChat(this._chatResource);
+		return (
+			!!this._chatResource &&
+			!this._isReadOnly.get() &&
+			!this._chatEntitlementService.sentiment.hidden &&
+			this._sideChatService.canAskInSideChat(this._chatResource)
+		);
 	}
 
 	private _hasAffordanceFocus(): boolean {
@@ -575,19 +602,18 @@ export class ResponseSelectionSideChatController extends Disposable {
 		const aboveFits = aboveTop >= minTop;
 		const belowFits = belowTop <= maxTop;
 		let placement = preservePlacement ? this._verticalPlacement : undefined;
-		const focusMoved = !!this._lastFocusRect
-			&& (Math.abs(this._lastFocusRect.top - focusRect.top) > 0.5
-				|| Math.abs(this._lastFocusRect.bottom - focusRect.bottom) > 0.5
-				|| Math.abs(this._lastFocusRect.left - focusRect.left) > 0.5);
-		const transcriptBoundsMoved = !!this._lastTranscriptBounds
-			&& (Math.abs(this._lastTranscriptBounds.top - minTop) > 0.5
-				|| Math.abs(this._lastTranscriptBounds.bottom - transcriptBottom) > 0.5);
+		const focusMoved =
+			!!this._lastFocusRect &&
+			(Math.abs(this._lastFocusRect.top - focusRect.top) > 0.5 ||
+				Math.abs(this._lastFocusRect.bottom - focusRect.bottom) > 0.5 ||
+				Math.abs(this._lastFocusRect.left - focusRect.left) > 0.5);
+		const transcriptBoundsMoved =
+			!!this._lastTranscriptBounds &&
+			(Math.abs(this._lastTranscriptBounds.top - minTop) > 0.5 || Math.abs(this._lastTranscriptBounds.bottom - transcriptBottom) > 0.5);
 		if (preservePlacement && (focusMoved || transcriptBoundsMoved)) {
 			placement = undefined;
 		}
-		placement ??= preferBelow
-			? (belowFits || !aboveFits ? 'below' : 'above')
-			: (aboveFits || !belowFits ? 'above' : 'below');
+		placement ??= preferBelow ? (belowFits || !aboveFits ? 'below' : 'above') : aboveFits || !belowFits ? 'above' : 'below';
 		this._verticalPlacement = placement;
 		this._lastFocusRect = focusRect;
 		this._lastTranscriptBounds = { top: minTop, bottom: transcriptBottom };
@@ -659,7 +685,7 @@ export class ResponseSelectionSideChatController extends Disposable {
 		this._options.onAction?.(this._visibleVariant ?? this._getConfiguredVariant(), 'askQuestionSubmitted');
 
 		if (!this._canAskInSideChat()) {
-			this._notificationService.warn(localize('sessions.selectionSideChat.unsupported', "This conversation does not support side chats."));
+			this._notificationService.warn(localize('sessions.selectionSideChat.unsupported', 'This conversation does not support side chats.'));
 			return;
 		}
 
@@ -667,10 +693,11 @@ export class ResponseSelectionSideChatController extends Disposable {
 		// dismissing: opening the created side chat naturally dismisses it via
 		// `setChat`; on failure the question and normal controls are restored
 		// below so the user can retry.
-		this._input.setBusy(true, localize('sessions.selectionSideChat.busy', "Asking question…"));
+		this._input.setBusy(true, localize('sessions.selectionSideChat.busy', 'Asking question…'));
 		this._reposition(true, false);
 		const generation = this._generation;
-		this._sideChatService.askInSideChat(resource, query, { text: resolved.text }, { sourceTurnId: resolved.response.requestId })
+		this._sideChatService
+			.askInSideChat(resource, query, { text: resolved.text }, { sourceTurnId: resolved.response.requestId })
 			.then(() => {
 				// A stale completion after a genuine navigation force-dismissed this overlay must no-op.
 				if (this._generation !== generation) {
@@ -683,7 +710,7 @@ export class ResponseSelectionSideChatController extends Disposable {
 				if (this._generation !== generation) {
 					return;
 				}
-				this._notificationService.error(localize('sessions.selectionSideChat.createFailed', "The side chat could not be created."));
+				this._notificationService.error(localize('sessions.selectionSideChat.createFailed', 'The side chat could not be created.'));
 				this._input.setBusy(false);
 				this._input.inputElement.value = query;
 				this._input.autoSize();
@@ -703,14 +730,22 @@ export class EditorResponseSelectionSideChatContribution extends Disposable impl
 	constructor(
 		widget: IChatWidget,
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
-		if (environmentService.isSessionsWindow || widget.location !== ChatAgentLocation.Chat
-			|| (isIChatResourceViewContext(widget.viewContext) && (widget.viewContext.isQuickChat || widget.viewContext.isInlineChat))) {
+		if (
+			environmentService.isSessionsWindow ||
+			widget.location !== ChatAgentLocation.Chat ||
+			(isIChatResourceViewContext(widget.viewContext) && (widget.viewContext.isQuickChat || widget.viewContext.isInlineChat))
+		) {
 			return;
 		}
-		const controller = this._controller = this._register(instantiationService.createInstance(ResponseSelectionSideChatController, widget, isResponseSelectionSupported(), { useActionMenu: () => true, showOnSelection: false }));
+		const controller = (this._controller = this._register(
+			instantiationService.createInstance(ResponseSelectionSideChatController, widget, isResponseSelectionSupported(), {
+				useActionMenu: () => true,
+				showOnSelection: false
+			})
+		));
 		const bindModel = () => controller.setChat(widget.viewModel?.sessionResource, widget.viewModel?.model.isReadOnly ?? constObservable(true));
 		this._register(widget.onDidChangeViewModel(bindModel));
 		bindModel();
@@ -725,13 +760,13 @@ export class AskSelectionInSideChatAction extends Action2 {
 	constructor() {
 		super({
 			id: 'workbench.action.chat.askSelectionInSideChat',
-			title: localize2('chat.askInSideChat', "Ask in Side Chat..."),
+			title: localize2('chat.askInSideChat', 'Ask in Side Chat...'),
 			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, ChatContextKeys.readOnly.negate(), ChatContextKeys.chatSessionSupportsSideChat),
 			menu: {
 				id: MenuId.ChatContext,
 				group: 'chat',
-				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.isResponse, ChatContextKeys.contextMenuHasResponseSelection),
-			},
+				when: ContextKeyExpr.and(IsSessionsWindowContext.negate(), ChatContextKeys.isResponse, ChatContextKeys.contextMenuHasResponseSelection)
+			}
 		});
 	}
 
@@ -746,5 +781,8 @@ export class AskSelectionInSideChatAction extends Action2 {
 }
 
 function formatBlockquote(text: string): string {
-	return `${text.split('\n').map(line => `> ${line}`).join('\n')}\n\n`;
+	return `${text
+		.split('\n')
+		.map(line => `> ${line}`)
+		.join('\n')}\n\n`;
 }

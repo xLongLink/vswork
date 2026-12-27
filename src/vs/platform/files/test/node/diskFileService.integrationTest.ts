@@ -7,7 +7,15 @@ import assert from 'assert';
 import { createReadStream, existsSync, readdirSync, readFileSync, statSync, writeFileSync, promises } from 'fs';
 import { tmpdir } from 'os';
 import { timeout } from '../../../../base/common/async.js';
-import { bufferToReadable, bufferToStream, streamToBuffer, streamToBufferReadableStream, VSBuffer, VSBufferReadable, VSBufferReadableStream } from '../../../../base/common/buffer.js';
+import {
+	bufferToReadable,
+	bufferToStream,
+	streamToBuffer,
+	streamToBufferReadableStream,
+	VSBuffer,
+	VSBufferReadable,
+	VSBufferReadableStream
+} from '../../../../base/common/buffer.js';
 import { DisposableStore } from '../../../../base/common/lifecycle.js';
 import { FileAccess, Schemas } from '../../../../base/common/network.js';
 import { basename, dirname, join, posix } from '../../../../base/common/path.js';
@@ -16,7 +24,25 @@ import { joinPath } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { Promises } from '../../../../base/node/pfs.js';
 import { flakySuite, getRandomTestPath } from '../../../../base/test/node/testUtils.js';
-import { etag, IFileAtomicReadOptions, FileOperation, FileOperationError, FileOperationEvent, FileOperationResult, FilePermission, FileSystemProviderCapabilities, hasFileAtomicReadCapability, hasOpenReadWriteCloseCapability, IFileStat, IFileStatWithMetadata, IReadFileOptions, IStat, NotModifiedSinceFileOperationError, TooLargeFileOperationError, IFileAtomicOptions } from '../../common/files.js';
+import {
+	etag,
+	IFileAtomicReadOptions,
+	FileOperation,
+	FileOperationError,
+	FileOperationEvent,
+	FileOperationResult,
+	FilePermission,
+	FileSystemProviderCapabilities,
+	hasFileAtomicReadCapability,
+	hasOpenReadWriteCloseCapability,
+	IFileStat,
+	IFileStatWithMetadata,
+	IReadFileOptions,
+	IStat,
+	NotModifiedSinceFileOperationError,
+	TooLargeFileOperationError,
+	IFileAtomicOptions
+} from '../../common/files.js';
 import { FileService } from '../../common/fileService.js';
 import { DiskFileSystemProvider } from '../../node/diskFileSystemProvider.js';
 import { NullLogService } from '../../../log/common/log.js';
@@ -52,7 +78,6 @@ function toLineByLineReadable(content: string): VSBufferReadable {
 }
 
 export class TestDiskFileSystemProvider extends DiskFileSystemProvider {
-
 	totalBytesRead: number = 0;
 
 	private invalidStatSize: boolean = false;
@@ -137,7 +162,6 @@ export class TestDiskFileSystemProvider extends DiskFileSystemProvider {
 DiskFileSystemProvider.configureFlushOnWrite(false); // speed up all unit tests by disabling flush on write
 
 flakySuite('Disk File Service', function () {
-
 	const testSchema = 'test';
 
 	let service: FileService;
@@ -174,7 +198,7 @@ flakySuite('Disk File Service', function () {
 
 	test('createFolder', async () => {
 		let event: FileOperationEvent | undefined;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const parent = await service.resolve(URI.file(testDir));
 
@@ -194,7 +218,7 @@ flakySuite('Disk File Service', function () {
 
 	test('createFolder: creating multiple folders at once', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const multiFolderPaths = ['a', 'couple', 'of', 'folders'];
 		const parent = await service.resolve(URI.file(testDir));
@@ -255,11 +279,13 @@ flakySuite('Disk File Service', function () {
 		assert.ok(result.ctime! > 0);
 		assert.strictEqual(result.children.length, testsElements.length);
 
-		assert.ok(result.children.every(entry => {
-			return testsElements.some(name => {
-				return basename(entry.resource.fsPath) === name;
-			});
-		}));
+		assert.ok(
+			result.children.every(entry => {
+				return testsElements.some(name => {
+					return basename(entry.resource.fsPath) === name;
+				});
+			})
+		);
 
 		result.children.forEach(value => {
 			assert.ok(basename(value.resource.fsPath));
@@ -297,11 +323,13 @@ flakySuite('Disk File Service', function () {
 		assert.ok(result.ctime > 0);
 		assert.strictEqual(result.children.length, testsElements.length);
 
-		assert.ok(result.children.every(entry => {
-			return testsElements.some(name => {
-				return basename(entry.resource.fsPath) === name;
-			});
-		}));
+		assert.ok(
+			result.children.every(entry => {
+				return testsElements.some(name => {
+					return basename(entry.resource.fsPath) === name;
+				});
+			})
+		);
 
 		assert.ok(result.children.every(entry => entry.etag.length > 0));
 
@@ -331,7 +359,7 @@ flakySuite('Disk File Service', function () {
 		const resolved = await service.resolve(URI.file(testDir), { resolveTo: [URI.file(join(testDir, 'deep'))] });
 		assert.strictEqual(resolved.children!.length, 8);
 
-		const deep = (getByName(resolved, 'deep')!);
+		const deep = getByName(resolved, 'deep')!;
 		assert.strictEqual(deep.children!.length, 4);
 	});
 
@@ -421,13 +449,13 @@ flakySuite('Disk File Service', function () {
 			{ resource: URI.file(join(testDir, 'deep')) }
 		]);
 
-		const r1 = (res[0].stat!);
+		const r1 = res[0].stat!;
 		assert.strictEqual(r1.children!.length, 8);
 
-		const deep = (getByName(r1, 'deep')!);
+		const deep = getByName(r1, 'deep')!;
 		assert.strictEqual(deep.children!.length, 4);
 
-		const r2 = (res[1].stat!);
+		const r2 = res[1].stat!;
 		assert.strictEqual(r2.children!.length, 4);
 		assert.strictEqual(r2.name, 'deep');
 	});
@@ -526,7 +554,7 @@ flakySuite('Disk File Service', function () {
 
 	async function testDeleteFile(useTrash: boolean, recursive: boolean): Promise<void> {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const resource = URI.file(join(testDir, 'deep', 'conway.js'));
 		const source = await service.resolve(resource);
@@ -559,7 +587,7 @@ flakySuite('Disk File Service', function () {
 		const source = await service.resolve(link);
 
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		assert.strictEqual(await service.canDelete(source.resource), true);
 		await service.del(source.resource);
@@ -573,23 +601,26 @@ flakySuite('Disk File Service', function () {
 		assert.strictEqual(existsSync(target.fsPath), true); // target the link pointed to is never deleted
 	});
 
-	(isWindows ? test.skip /* windows: cannot create file symbolic link without elevated context */ : test)('deleteFile - symbolic link (pointing to nonexistent file)', async () => {
-		const target = URI.file(join(testDir, 'foo'));
-		const link = URI.file(join(testDir, 'bar'));
-		await promises.symlink(target.fsPath, link.fsPath);
+	(isWindows ? test.skip /* windows: cannot create file symbolic link without elevated context */ : test)(
+		'deleteFile - symbolic link (pointing to nonexistent file)',
+		async () => {
+			const target = URI.file(join(testDir, 'foo'));
+			const link = URI.file(join(testDir, 'bar'));
+			await promises.symlink(target.fsPath, link.fsPath);
 
-		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+			let event: FileOperationEvent;
+			disposables.add(service.onDidRunOperation(e => (event = e)));
 
-		assert.strictEqual(await service.canDelete(link), true);
-		await service.del(link);
+			assert.strictEqual(await service.canDelete(link), true);
+			await service.del(link);
 
-		assert.strictEqual(existsSync(link.fsPath), false);
+			assert.strictEqual(existsSync(link.fsPath), false);
 
-		assert.ok(event!);
-		assert.strictEqual(event!.resource.fsPath, link.fsPath);
-		assert.strictEqual(event!.operation, FileOperation.DELETE);
-	});
+			assert.ok(event!);
+			assert.strictEqual(event!.resource.fsPath, link.fsPath);
+			assert.strictEqual(event!.operation, FileOperation.DELETE);
+		}
+	);
 
 	test('deleteFolder (recursive)', async () => {
 		return testDeleteFolderRecursive(false, false);
@@ -605,7 +636,7 @@ flakySuite('Disk File Service', function () {
 
 	async function testDeleteFolderRecursive(useTrash: boolean, atomic: IFileAtomicOptions | false): Promise<void> {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const resource = URI.file(join(testDir, 'deep'));
 		const source = await service.resolve(resource);
@@ -653,7 +684,7 @@ flakySuite('Disk File Service', function () {
 
 	test('move', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = URI.file(join(testDir, 'index.html'));
 		const sourceContents = readFileSync(source.fsPath);
@@ -734,7 +765,7 @@ flakySuite('Disk File Service', function () {
 
 	async function testMoveAcrossProviders(sourceFile = 'index.html'): Promise<void> {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = URI.file(join(testDir, sourceFile));
 		const sourceContents = readFileSync(source.fsPath);
@@ -759,7 +790,7 @@ flakySuite('Disk File Service', function () {
 
 	test('move - multi folder', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const multiFolderPaths = ['a', 'couple', 'of', 'folders'];
 		const renameToPath = join(...multiFolderPaths, 'other.html');
@@ -779,7 +810,7 @@ flakySuite('Disk File Service', function () {
 
 	test('move - directory', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = URI.file(join(testDir, 'deep'));
 
@@ -824,7 +855,7 @@ flakySuite('Disk File Service', function () {
 
 	async function testMoveFolderAcrossProviders(): Promise<void> {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = URI.file(join(testDir, 'deep'));
 		const sourceChildren = readdirSync(source.fsPath);
@@ -850,7 +881,7 @@ flakySuite('Disk File Service', function () {
 
 	test('move - MIX CASE', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = await service.resolve(URI.file(join(testDir, 'index.html')), { resolveMetadata: true });
 		assert.ok(source.size > 0);
@@ -872,7 +903,7 @@ flakySuite('Disk File Service', function () {
 
 	test('move - same file', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = await service.resolve(URI.file(join(testDir, 'index.html')), { resolveMetadata: true });
 		assert.ok(source.size > 0);
@@ -893,7 +924,7 @@ flakySuite('Disk File Service', function () {
 
 	test('move - same file #2', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = await service.resolve(URI.file(join(testDir, 'index.html')), { resolveMetadata: true });
 		assert.ok(source.size > 0);
@@ -917,13 +948,13 @@ flakySuite('Disk File Service', function () {
 
 	test('move - source parent of target', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		let source = await service.resolve(URI.file(join(testDir, 'index.html')), { resolveMetadata: true });
 		const originalSize = source.size;
 		assert.ok(originalSize > 0);
 
-		assert.ok((await service.canMove(URI.file(testDir), URI.file(join(testDir, 'binary.txt'))) instanceof Error));
+		assert.ok((await service.canMove(URI.file(testDir), URI.file(join(testDir, 'binary.txt')))) instanceof Error);
 
 		let error;
 		try {
@@ -941,13 +972,13 @@ flakySuite('Disk File Service', function () {
 
 	test('move - FILE_MOVE_CONFLICT', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		let source = await service.resolve(URI.file(join(testDir, 'index.html')), { resolveMetadata: true });
 		const originalSize = source.size;
 		assert.ok(originalSize > 0);
 
-		assert.ok((await service.canMove(source.resource, URI.file(join(testDir, 'binary.txt'))) instanceof Error));
+		assert.ok((await service.canMove(source.resource, URI.file(join(testDir, 'binary.txt')))) instanceof Error);
 
 		let error;
 		try {
@@ -967,15 +998,17 @@ flakySuite('Disk File Service', function () {
 		let createEvent: FileOperationEvent;
 		let moveEvent: FileOperationEvent;
 		let deleteEvent: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => {
-			if (e.operation === FileOperation.CREATE) {
-				createEvent = e;
-			} else if (e.operation === FileOperation.DELETE) {
-				deleteEvent = e;
-			} else if (e.operation === FileOperation.MOVE) {
-				moveEvent = e;
-			}
-		}));
+		disposables.add(
+			service.onDidRunOperation(e => {
+				if (e.operation === FileOperation.CREATE) {
+					createEvent = e;
+				} else if (e.operation === FileOperation.DELETE) {
+					deleteEvent = e;
+				} else if (e.operation === FileOperation.MOVE) {
+					moveEvent = e;
+				}
+			})
+		);
 
 		const parent = await service.resolve(URI.file(testDir));
 		const folderResource = URI.file(join(parent.resource.fsPath, 'conway.js'));
@@ -1049,7 +1082,7 @@ flakySuite('Disk File Service', function () {
 
 	async function doTestCopy(sourceName: string = 'index.html') {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = await service.resolve(URI.file(join(testDir, sourceName)));
 		const target = URI.file(join(testDir, 'other.html'));
@@ -1075,15 +1108,17 @@ flakySuite('Disk File Service', function () {
 		let createEvent: FileOperationEvent;
 		let copyEvent: FileOperationEvent;
 		let deleteEvent: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => {
-			if (e.operation === FileOperation.CREATE) {
-				createEvent = e;
-			} else if (e.operation === FileOperation.DELETE) {
-				deleteEvent = e;
-			} else if (e.operation === FileOperation.COPY) {
-				copyEvent = e;
-			}
-		}));
+		disposables.add(
+			service.onDidRunOperation(e => {
+				if (e.operation === FileOperation.CREATE) {
+					createEvent = e;
+				} else if (e.operation === FileOperation.DELETE) {
+					deleteEvent = e;
+				} else if (e.operation === FileOperation.COPY) {
+					copyEvent = e;
+				}
+			})
+		);
 
 		const parent = await service.resolve(URI.file(testDir));
 		const folderResource = URI.file(join(parent.resource.fsPath, 'conway.js'));
@@ -1190,7 +1225,7 @@ flakySuite('Disk File Service', function () {
 
 	test('copy - same file', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = await service.resolve(URI.file(join(testDir, 'index.html')), { resolveMetadata: true });
 		assert.ok(source.size > 0);
@@ -1211,7 +1246,7 @@ flakySuite('Disk File Service', function () {
 
 	test('copy - same file #2', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const source = await service.resolve(URI.file(join(testDir, 'index.html')), { resolveMetadata: true });
 		assert.ok(source.size > 0);
@@ -1433,10 +1468,7 @@ flakySuite('Disk File Service', function () {
 		const value2 = await service.readFile(resource2);
 
 		// load in parallel in expect the same result
-		const result = await Promise.all([
-			service.readFile(resource1),
-			service.readFile(resource2)
-		]);
+		const result = await Promise.all([service.readFile(resource1), service.readFile(resource2)]);
 
 		assert.strictEqual(result[0].value.toString(), value1.value.toString());
 		assert.strictEqual(result[1].value.toString(), value2.value.toString());
@@ -1753,19 +1785,22 @@ flakySuite('Disk File Service', function () {
 		assert.strictEqual(error!.fileOperationResult, FileOperationResult.FILE_TOO_LARGE);
 	}
 
-	(isWindows ? test.skip /* windows: cannot create file symbolic link without elevated context */ : test)('readFile - dangling symbolic link - https://github.com/microsoft/vscode/issues/116049', async () => {
-		const link = URI.file(join(testDir, 'small.js-link'));
-		await promises.symlink(join(testDir, 'small.js'), link.fsPath);
+	(isWindows ? test.skip /* windows: cannot create file symbolic link without elevated context */ : test)(
+		'readFile - dangling symbolic link - https://github.com/microsoft/vscode/issues/116049',
+		async () => {
+			const link = URI.file(join(testDir, 'small.js-link'));
+			await promises.symlink(join(testDir, 'small.js'), link.fsPath);
 
-		let error: FileOperationError | undefined = undefined;
-		try {
-			await service.readFile(link);
-		} catch (err) {
-			error = err;
+			let error: FileOperationError | undefined = undefined;
+			try {
+				await service.readFile(link);
+			} catch (err) {
+				error = err;
+			}
+
+			assert.ok(error);
 		}
-
-		assert.ok(error);
-	});
+	);
 
 	test('createFile', async () => {
 		return assertCreateFile(contents => VSBuffer.fromString(contents));
@@ -1781,7 +1816,7 @@ flakySuite('Disk File Service', function () {
 
 	async function assertCreateFile(converter: (content: string) => VSBuffer | VSBufferReadable | VSBufferReadableStream): Promise<void> {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const contents = 'Hello World';
 		const resource = URI.file(join(testDir, 'test.txt'));
@@ -1818,7 +1853,7 @@ flakySuite('Disk File Service', function () {
 
 	test('createFile (allows to overwrite existing)', async () => {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const contents = 'Hello World';
 		const resource = URI.file(join(testDir, 'test.txt'));
@@ -1894,21 +1929,24 @@ flakySuite('Disk File Service', function () {
 		return testWriteFile(true);
 	});
 
-	(isWindows ? test.skip /* windows: cannot create file symbolic link without elevated context */ : test)('writeFile - atomic writing does not break symlinks', async () => {
-		const link = URI.file(join(testDir, 'lorem.txt-linked'));
-		await promises.symlink(join(testDir, 'lorem.txt'), link.fsPath);
+	(isWindows ? test.skip /* windows: cannot create file symbolic link without elevated context */ : test)(
+		'writeFile - atomic writing does not break symlinks',
+		async () => {
+			const link = URI.file(join(testDir, 'lorem.txt-linked'));
+			await promises.symlink(join(testDir, 'lorem.txt'), link.fsPath);
 
-		const content = 'Updates to the lorem file';
-		await service.writeFile(link, VSBuffer.fromString(content), { atomic: { postfix: '.vsctmp' } });
-		assert.strictEqual(readFileSync(link.fsPath).toString(), content);
+			const content = 'Updates to the lorem file';
+			await service.writeFile(link, VSBuffer.fromString(content), { atomic: { postfix: '.vsctmp' } });
+			assert.strictEqual(readFileSync(link.fsPath).toString(), content);
 
-		const resolved = await service.resolve(link);
-		assert.strictEqual(resolved.isSymbolicLink, true);
-	});
+			const resolved = await service.resolve(link);
+			assert.strictEqual(resolved.isSymbolicLink, true);
+		}
+	);
 
 	async function testWriteFile(atomic: boolean) {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const resource = URI.file(join(testDir, 'small.txt'));
 
@@ -2035,15 +2073,19 @@ flakySuite('Disk File Service', function () {
 		const content = readFileSync(resource.fsPath);
 		const newContent = content.toString() + content.toString();
 
-		const writePromises = Promise.all(['0', '00', '000', '0000', '00000'].map(async offset => {
-			const fileStat = await service.writeFile(resource, VSBuffer.fromString(offset + newContent));
-			assert.strictEqual(fileStat.name, 'lorem.txt');
-		}));
+		const writePromises = Promise.all(
+			['0', '00', '000', '0000', '00000'].map(async offset => {
+				const fileStat = await service.writeFile(resource, VSBuffer.fromString(offset + newContent));
+				assert.strictEqual(fileStat.name, 'lorem.txt');
+			})
+		);
 
-		const readPromises = Promise.all(['0', '00', '000', '0000', '00000'].map(async () => {
-			const fileContent = await service.readFile(resource, { atomic: true });
-			assert.ok(fileContent.value.byteLength > 0); // `atomic: true` ensures we never read a truncated file
-		}));
+		const readPromises = Promise.all(
+			['0', '00', '000', '0000', '00000'].map(async () => {
+				const fileContent = await service.readFile(resource, { atomic: true });
+				assert.ok(fileContent.value.byteLength > 0); // `atomic: true` ensures we never read a truncated file
+			})
+		);
 
 		await Promise.all([writePromises, readPromises]);
 	});
@@ -2058,22 +2100,24 @@ flakySuite('Disk File Service', function () {
 		assert.ok(provider);
 		assert.ok(hasOpenReadWriteCloseCapability(provider));
 
-		const writePromises = Promise.all(['0', '00', '000', '0000', '00000'].map(async offset => {
-			const content = offset + newContent;
-			const contentBuffer = VSBuffer.fromString(content).buffer;
+		const writePromises = Promise.all(
+			['0', '00', '000', '0000', '00000'].map(async offset => {
+				const content = offset + newContent;
+				const contentBuffer = VSBuffer.fromString(content).buffer;
 
-			const fd = await provider.open(resource, { create: true, unlock: false });
-			try {
-				await provider.write(fd, 0, VSBuffer.fromString(content).buffer, 0, contentBuffer.byteLength);
+				const fd = await provider.open(resource, { create: true, unlock: false });
+				try {
+					await provider.write(fd, 0, VSBuffer.fromString(content).buffer, 0, contentBuffer.byteLength);
 
-				// Here since `close` is not called, all other writes are
-				// waiting on the barrier to release, so doing a readFile
-				// should give us a consistent view of the file contents
-				assert.strictEqual((await promises.readFile(resource.fsPath)).toString(), content);
-			} finally {
-				await provider.close(fd);
-			}
-		}));
+					// Here since `close` is not called, all other writes are
+					// waiting on the barrier to release, so doing a readFile
+					// should give us a consistent view of the file contents
+					assert.strictEqual((await promises.readFile(resource.fsPath)).toString(), content);
+				} finally {
+					await provider.close(fd);
+				}
+			})
+		);
 
 		await Promise.all([writePromises]);
 	});
@@ -2098,10 +2142,7 @@ flakySuite('Disk File Service', function () {
 			await provider.write(fd2, 0, VSBuffer.fromString(newContent).buffer, 0, VSBuffer.fromString(newContent).buffer.byteLength);
 			assert.strictEqual((await promises.readFile(resource2.fsPath)).toString(), newContent);
 		} finally {
-			await Promise.allSettled([
-				await provider.close(fd1),
-				await provider.close(fd2)
-			]);
+			await Promise.allSettled([await provider.close(fd1), await provider.close(fd2)]);
 		}
 	});
 
@@ -2153,7 +2194,6 @@ flakySuite('Disk File Service', function () {
 		let atomicReadPromise: Promise<Uint8Array> | undefined = undefined;
 		const fd = await provider.open(resource, { create: true, unlock: false });
 		try {
-
 			// Start reading while write is pending
 			atomicReadPromise = provider.readFile(resource, { atomic: true });
 
@@ -2433,7 +2473,10 @@ flakySuite('Disk File Service', function () {
 
 		let error: FileOperationError | undefined = undefined;
 		try {
-			await service.writeFile(resource, VSBuffer.fromString(newContentLeadingToError), { etag: etag({ mtime: fakeMtime, size: fakeSize }), mtime: fakeMtime });
+			await service.writeFile(resource, VSBuffer.fromString(newContentLeadingToError), {
+				etag: etag({ mtime: fakeMtime, size: fakeSize }),
+				mtime: fakeMtime
+			});
 		} catch (err) {
 			error = err;
 		}
@@ -2461,7 +2504,10 @@ flakySuite('Disk File Service', function () {
 
 		let error: FileOperationError | undefined = undefined;
 		try {
-			await service.writeFile(resource, VSBuffer.fromString(newContentLeadingToNoError), { etag: etag({ mtime: fakeMtime, size: actualSize }), mtime: fakeMtime });
+			await service.writeFile(resource, VSBuffer.fromString(newContentLeadingToNoError), {
+				etag: etag({ mtime: fakeMtime, size: actualSize }),
+				mtime: fakeMtime
+			});
 		} catch (err) {
 			error = err;
 		}
@@ -2564,7 +2610,7 @@ flakySuite('Disk File Service', function () {
 
 	async function testAppendFile() {
 		let event: FileOperationEvent;
-		disposables.add(service.onDidRunOperation(e => event = e));
+		disposables.add(service.onDidRunOperation(e => (event = e)));
 
 		const resource = URI.file(join(testDir, 'small.txt'));
 

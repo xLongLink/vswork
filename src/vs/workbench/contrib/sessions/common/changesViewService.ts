@@ -6,7 +6,18 @@
 import { constObservable, IObservable, IReader } from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { BRANCH_CHANGES_CHANGESET_ID, IChat, ISession, ISessionChangeset, ISessionChangesetFolderFailure, ISessionChangesetOperation, ISessionChangesSummary, ISessionFileChange, ISessionWorkspace, UNCOMMITTED_CHANGES_CHANGESET_ID } from '../../../services/sessions/common/session.js';
+import {
+	BRANCH_CHANGES_CHANGESET_ID,
+	IChat,
+	ISession,
+	ISessionChangeset,
+	ISessionChangesetFolderFailure,
+	ISessionChangesetOperation,
+	ISessionChangesSummary,
+	ISessionFileChange,
+	ISessionWorkspace,
+	UNCOMMITTED_CHANGES_CHANGESET_ID
+} from '../../../services/sessions/common/session.js';
 import { ChangesViewMode, IsolationMode } from './changes.js';
 import type { IChangesRepository, IChangesRepositoryGroup } from './changesRepositories.js';
 
@@ -33,8 +44,7 @@ export const IChangesViewService = createDecorator<IChangesViewService>('changes
  * changeset marked as default, otherwise the first enabled changeset.
  */
 export function findDefaultChangeset(changesets: readonly ISessionChangeset[], reader: IReader | undefined): ISessionChangeset | undefined {
-	return changesets.find(c => c.isDefault.read(reader))
-		?? changesets.find(c => c.isEnabled.read(reader));
+	return changesets.find(c => c.isDefault.read(reader)) ?? changesets.find(c => c.isEnabled.read(reader));
 }
 
 /**
@@ -157,7 +167,7 @@ export function getActiveSessionChanges(service: IChangesViewService): IChangesS
 		baseBranchRefObs: service.activeSessionBaseBranchRefObs,
 		repositoriesObs: service.activeSessionRepositoriesObs,
 		repositoryObs: service.activeSessionRepositoryObs,
-		operationsChangesetObs: service.activeSessionOperationsChangesetObs,
+		operationsChangesetObs: service.activeSessionOperationsChangesetObs
 	};
 }
 
@@ -165,7 +175,12 @@ export function getActiveSessionChanges(service: IChangesViewService): IChangesS
  * The changes observables of `chat` of `session`, else of its main chat, using the cheaper ones of the active session when
  * `active`, the session and chat they are of, shows them: the same session, and the same chat unless none is given.
  */
-export function getChangesOfSession(service: IChangesViewService, active: { readonly session: ISession | undefined; readonly chat: IChat | undefined }, session: ISession, chat?: IChat): IChangesSessionObservables {
+export function getChangesOfSession(
+	service: IChangesViewService,
+	active: { readonly session: ISession | undefined; readonly chat: IChat | undefined },
+	session: ISession,
+	chat?: IChat
+): IChangesSessionObservables {
 	return session === active.session && (!chat || chat === active.chat)
 		? getActiveSessionChanges(service)
 		: service.getSessionChanges(constObservable(session), constObservable(chat ?? session.mainChat.get()));
@@ -217,7 +232,12 @@ export interface IChangesViewService {
 	 * Groups items by the repositories of a session's Changes, in repository order, with those outside every repository last.
 	 * A repository whose changes failed is listed with its failure, also without items; one without items otherwise is left out.
 	 */
-	groupByRepository<T>(items: readonly T[], getResource: (item: T) => URI, repositories: readonly IChangesRepository[], failures?: readonly ISessionChangesetFolderFailure[]): IChangesRepositoryGroup<T>[];
+	groupByRepository<T>(
+		items: readonly T[],
+		getResource: (item: T) => URI,
+		repositories: readonly IChangesRepository[],
+		failures?: readonly ISessionChangesetFolderFailure[]
+	): IChangesRepositoryGroup<T>[];
 
 	/**
 	 * The root of the one repository that all of the several folders of `workspace` are in, whose Changes are not grouped,

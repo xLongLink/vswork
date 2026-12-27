@@ -404,27 +404,27 @@ export interface UpdateTaskRequest {
 /** User input or an abort command for an existing task. */
 export type SteerTaskRequest =
 	| {
-		/** Stop the currently running session. */
-		readonly type: 'abort';
-	}
+			/** Stop the currently running session. */
+			readonly type: 'abort';
+	  }
 	| {
-		/** The command type, defaulting to user_message. */
-		readonly type?: 'user_message' | 'ask_user_response' | 'plan_approval_response' | 'permission_response' | 'elicitation_response' | 'mode_switch';
-		/** The user's message, required for every non-abort command. */
-		readonly content: string;
-		/** Additional prompting for the agent. */
-		readonly problem_statement?: string;
-		/** The model identifier for the request. */
-		readonly model?: string;
-		/** The reasoning-effort override, omitted or empty for no override. */
-		readonly reasoning_effort?: string;
-		/** The custom-agent identifier. */
-		readonly custom_agent?: string;
-		/** The type of event originating this command. */
-		readonly event_type?: string;
-		/** Tracking identifiers, including plan_approved or plan_dismissed for plan decisions. */
-		readonly event_identifiers?: readonly string[];
-	};
+			/** The command type, defaulting to user_message. */
+			readonly type?: 'user_message' | 'ask_user_response' | 'plan_approval_response' | 'permission_response' | 'elicitation_response' | 'mode_switch';
+			/** The user's message, required for every non-abort command. */
+			readonly content: string;
+			/** Additional prompting for the agent. */
+			readonly problem_statement?: string;
+			/** The model identifier for the request. */
+			readonly model?: string;
+			/** The reasoning-effort override, omitted or empty for no override. */
+			readonly reasoning_effort?: string;
+			/** The custom-agent identifier. */
+			readonly custom_agent?: string;
+			/** The type of event originating this command. */
+			readonly event_type?: string;
+			/** Tracking identifiers, including plan_approved or plan_dismissed for plan decisions. */
+			readonly event_identifiers?: readonly string[];
+	  };
 
 /** Filters and ordering options for task collections. */
 interface TaskListQuery extends PageOptions {
@@ -445,45 +445,48 @@ export type TaskListOptions = ApiPaginationOptions<TaskListQuery>;
 
 type TaskListPagination =
 	| {
-		/** Page number; cannot be combined with cursor. */
-		readonly page?: number;
-		readonly cursor?: never;
-	}
+			/** Page number; cannot be combined with cursor. */
+			readonly page?: number;
+			readonly cursor?: never;
+	  }
 	| {
-		readonly page?: never;
-		/** Opaque continuation advertised by the service; cannot be combined with page. */
-		readonly cursor: string;
-	};
+			readonly page?: never;
+			/** Opaque continuation advertised by the service; cannot be combined with page. */
+			readonly cursor: string;
+	  };
 
 /** Additional query filters for the authenticated user's task list. */
-export type ListTasksOptions = ApiPaginationOptions<Omit<TaskListQuery, 'page'> & TaskListPagination & {
-	/** Include tasks updated at or after this ISO 8601 timestamp. */
-	readonly since?: string;
-	/** Filter by artifact type. */
-	readonly artifact_type?: 'pull';
-	/** Filter by the numeric identifier of an artifact. */
-	readonly artifact_id?: number;
-	/** Artifact states to match, requiring artifact_type and combined with task state using OR. */
-	readonly artifact_state?: readonly ('open' | 'draft' | 'closed' | 'merged')[];
-	/** Select review tasks or repository-less persisted sandbox chat tasks. */
-	readonly type?: 'review' | 'chat';
-	/** Custom-agent names to include, combined with agent IDs using OR. */
-	readonly custom_agent_name?: readonly string[];
-	/** Explicitly select tasks with or without a repository, including repo-less chat tasks when false. */
-	readonly with_repo?: boolean;
-	/** Creator user IDs to include. */
-	readonly creator_id?: readonly number[];
-	/** Comma-separated agent integration IDs to include. */
-	readonly include_agent_ids?: string;
-	/** Comma-separated environment kinds, combined with agent and custom-agent filters using OR. */
-	readonly include_environment_kinds?: string;
-	/** Case-insensitive task-name search requiring every whitespace-separated word to match. */
-	readonly q?: string;
-	/** Comma-separated task identifiers to include. */
-	readonly task_ids?: string;
-	/** Filter by the numeric repository identifier. */
-	readonly repository_id?: number;
-}>;
+export type ListTasksOptions = ApiPaginationOptions<
+	Omit<TaskListQuery, 'page'> &
+		TaskListPagination & {
+			/** Include tasks updated at or after this ISO 8601 timestamp. */
+			readonly since?: string;
+			/** Filter by artifact type. */
+			readonly artifact_type?: 'pull';
+			/** Filter by the numeric identifier of an artifact. */
+			readonly artifact_id?: number;
+			/** Artifact states to match, requiring artifact_type and combined with task state using OR. */
+			readonly artifact_state?: readonly ('open' | 'draft' | 'closed' | 'merged')[];
+			/** Select review tasks or repository-less persisted sandbox chat tasks. */
+			readonly type?: 'review' | 'chat';
+			/** Custom-agent names to include, combined with agent IDs using OR. */
+			readonly custom_agent_name?: readonly string[];
+			/** Explicitly select tasks with or without a repository, including repo-less chat tasks when false. */
+			readonly with_repo?: boolean;
+			/** Creator user IDs to include. */
+			readonly creator_id?: readonly number[];
+			/** Comma-separated agent integration IDs to include. */
+			readonly include_agent_ids?: string;
+			/** Comma-separated environment kinds, combined with agent and custom-agent filters using OR. */
+			readonly include_environment_kinds?: string;
+			/** Case-insensitive task-name search requiring every whitespace-separated word to match. */
+			readonly q?: string;
+			/** Comma-separated task identifiers to include. */
+			readonly task_ids?: string;
+			/** Filter by the numeric repository identifier. */
+			readonly repository_id?: number;
+		}
+>;
 
 /** One page of tasks with optional aggregate counts. */
 export interface ListTasksResponse {
@@ -548,23 +551,23 @@ export interface AhpActionEnvelope {
 /** A complete AHP message or an unreassembled base64 fragment of a larger message. */
 export type AhpPayload =
 	| {
-		/** This payload contains one complete action envelope. */
-		readonly kind: 'message';
-		/** The complete inner AHP action envelope. */
-		readonly data: AhpActionEnvelope;
-	}
+			/** This payload contains one complete action envelope. */
+			readonly kind: 'message';
+			/** The complete inner AHP action envelope. */
+			readonly data: AhpActionEnvelope;
+	  }
 	| {
-		/** This payload contains one segment of a split action envelope. */
-		readonly kind: 'chunk';
-		/** The opaque identifier correlating all segments of one logical message. */
-		readonly group_id: string;
-		/** The zero-based index of this segment. */
-		readonly seq: number;
-		/** The total number of segments in the group. */
-		readonly total: number;
-		/** This segment's bytes, encoded as standard padded base64. */
-		readonly bytes: string;
-	};
+			/** This payload contains one segment of a split action envelope. */
+			readonly kind: 'chunk';
+			/** The opaque identifier correlating all segments of one logical message. */
+			readonly group_id: string;
+			/** The zero-based index of this segment. */
+			readonly seq: number;
+			/** The total number of segments in the group. */
+			readonly total: number;
+			/** This segment's bytes, encoded as standard padded base64. */
+			readonly bytes: string;
+	  };
 
 /** A host-generated replication frame. */
 export interface AhpEvent {
@@ -624,7 +627,6 @@ export interface ITasksClient {
 	/** Negotiate a receive-only task feed through the approved GitHub gateway. */
 	connectFeed(cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<SessionFeedConnection>;
 
-
 	/** GET /agents/tasks: list one page of the authenticated user's tasks. */
 	list(cancellationToken: CancellationToken, options?: ListTasksOptions): Promise<PaginatedResponse<ListTasksResponse>>;
 
@@ -653,7 +655,11 @@ export interface ITasksClient {
 	abort(taskId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<void>;
 
 	/** GET /agents/tasks/{task_id}/events as application/json: read one page of session events. */
-	getEvents(taskId: string, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<PaginatedResponse<ListTaskEventsResponse>>;
+	getEvents(
+		taskId: string,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<PaginatedResponse<ListTaskEventsResponse>>;
 
 	/** GET /agents/tasks/{task_id}/events as application/vnd.github.ahp+json: read the complete AHP event stream. */
 	getAhpEvents(taskId: string, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<TaskAHPEventsResponse>;

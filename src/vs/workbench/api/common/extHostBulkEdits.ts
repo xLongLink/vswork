@@ -13,14 +13,10 @@ import { SerializableObjectWithBuffers } from '../../services/extensions/common/
 import type * as vscode from 'vscode';
 
 export class ExtHostBulkEdits {
-
 	private readonly _proxy: MainThreadBulkEditsShape;
 	private readonly _versionInformationProvider: WorkspaceEdit.IVersionInformationProvider;
 
-	constructor(
-		@IExtHostRpcService extHostRpc: IExtHostRpcService,
-		extHostDocumentsAndEditors: ExtHostDocumentsAndEditors,
-	) {
+	constructor(@IExtHostRpcService extHostRpc: IExtHostRpcService, extHostDocumentsAndEditors: ExtHostDocumentsAndEditors) {
 		this._proxy = extHostRpc.getProxy(MainContext.MainThreadBulkEdits);
 
 		this._versionInformationProvider = {
@@ -51,7 +47,7 @@ export class ExtHostBulkEdits {
 			// execute synchronously in the same atomic workbench transaction.
 			edit: WorkspaceEdit.from(step.edit, index === 0 ? this._versionInformationProvider : undefined),
 			undoStopBefore: step.metadata?.undoStopBefore,
-			undoStopAfter: step.metadata?.undoStopAfter,
+			undoStopAfter: step.metadata?.undoStopAfter
 		}));
 		return this._proxy.$tryApplyWorkspaceEditSequence(new SerializableObjectWithBuffers(dtoSteps));
 	}

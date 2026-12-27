@@ -20,7 +20,6 @@ import { ILogService } from '../../../platform/log/common/log.js';
 import { ExtHostGitHub, InternalGitHubModuleFactory } from './extHostGitHub.js';
 import { escapeRegExpCharacters } from '../../../base/common/strings.js';
 
-
 interface LoadFunction {
 	(request: string): any;
 }
@@ -35,7 +34,6 @@ export interface INodeModuleFactory extends Partial<IAlternativeModuleProvider> 
 }
 
 export abstract class RequireInterceptor {
-
 	protected readonly _factories: Map<string, INodeModuleFactory>;
 	protected readonly _alternatives: ((moduleName: string) => string | undefined)[];
 
@@ -47,14 +45,13 @@ export abstract class RequireInterceptor {
 		@IExtHostExtensionService private readonly _extHostExtensionService: IExtHostExtensionService,
 		@IExtHostInitDataService private readonly _initData: IExtHostInitDataService,
 		@ILogService private readonly _logService: ILogService,
-		@IExtHostRpcService private readonly _rpcService: IExtHostRpcService,
+		@IExtHostRpcService private readonly _rpcService: IExtHostRpcService
 	) {
 		this._factories = new Map<string, INodeModuleFactory>();
 		this._alternatives = [];
 	}
 
 	async install(): Promise<void> {
-
 		this._installInterceptor();
 
 		performance.mark('code/extHost/willWaitForConfig');
@@ -84,7 +81,7 @@ export abstract class RequireInterceptor {
 		}
 
 		if (typeof interceptor.alternativeModuleName === 'function') {
-			this._alternatives.push((moduleName) => {
+			this._alternatives.push(moduleName => {
 				return interceptor.alternativeModuleName!(moduleName);
 			});
 		}
@@ -101,7 +98,7 @@ class NodeModuleAliasingModuleFactory implements IAlternativeModuleProvider {
 	private static readonly aliased: ReadonlyMap<string, string> = new Map([
 		['vscode-ripgrep', '@vscode/ripgrep-universal'],
 		['@vscode/ripgrep', '@vscode/ripgrep-universal'],
-		['vscode-windows-registry', '@vscode/windows-registry'],
+		['vscode-windows-registry', '@vscode/windows-registry']
 	]);
 
 	private readonly re?: RegExp;
@@ -160,12 +157,10 @@ class VSCodeNodeModuleFactory implements INodeModuleFactory {
 		private readonly _extensionPaths: ExtensionPaths,
 		private readonly _extensionRegistry: IExtensionRegistries,
 		private readonly _configProvider: ExtHostConfigProvider,
-		private readonly _logService: ILogService,
-	) {
-	}
+		private readonly _logService: ILogService
+	) {}
 
 	public load(_request: string, parent: URI): any {
-
 		// get extension id from filename and api for extension
 		const ext = this._extensionPaths.findSubstr(parent);
 		if (ext) {
@@ -180,8 +175,10 @@ class VSCodeNodeModuleFactory implements INodeModuleFactory {
 		// fall back to a default implementation
 		if (!this._defaultApiImpl) {
 			let extensionPathsPretty = '';
-			this._extensionPaths.forEach((value, index) => extensionPathsPretty += `\t${index} -> ${value.identifier.value}\n`);
-			this._logService.warn(`Could not identify extension for 'vscode' require call from ${parent}. These are the extension path mappings: \n${extensionPathsPretty}`);
+			this._extensionPaths.forEach((value, index) => (extensionPathsPretty += `\t${index} -> ${value.identifier.value}\n`));
+			this._logService.warn(
+				`Could not identify extension for 'vscode' require call from ${parent}. These are the extension path mappings: \n${extensionPathsPretty}`
+			);
 			this._defaultApiImpl = this._apiFactory(nullExtensionDescription, this._extensionRegistry, this._configProvider);
 		}
 		return this._defaultApiImpl;
@@ -206,7 +203,6 @@ interface IOpenModule {
 }
 
 class OpenNodeModuleFactory implements INodeModuleFactory {
-
 	public readonly nodeModuleName: string[] = ['open', 'opn'];
 
 	private _extensionId: string | undefined;
@@ -217,9 +213,8 @@ class OpenNodeModuleFactory implements INodeModuleFactory {
 	constructor(
 		private readonly _extensionPaths: ExtensionPaths,
 		private readonly _appUriScheme: string,
-		@IExtHostRpcService rpcService: IExtHostRpcService,
+		@IExtHostRpcService rpcService: IExtHostRpcService
 	) {
-
 		this._mainThreadTelemetry = rpcService.getProxy(MainContext.MainThreadTelemetry);
 		const mainThreadWindow = rpcService.getProxy(MainContext.MainThreadWindow);
 
@@ -276,7 +271,9 @@ class OpenNodeModuleFactory implements INodeModuleFactory {
 			comment: 'Know when the open-shim was used';
 			extension: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The extension is question' };
 		};
-		this._mainThreadTelemetry.$publicLog2<{ extension: string }, ShimmingOpenCallNoForwardClassification>('shimming.open.call.noForward', { extension: this._extensionId });
+		this._mainThreadTelemetry.$publicLog2<{ extension: string }, ShimmingOpenCallNoForwardClassification>('shimming.open.call.noForward', {
+			extension: this._extensionId
+		});
 	}
 }
 

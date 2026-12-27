@@ -25,8 +25,22 @@ import { IThemeService } from '../../../../platform/theme/common/themeService.js
 import { getLocationBasedViewColors } from '../../../browser/parts/views/viewPane.js';
 import { IViewletViewOptions } from '../../../browser/parts/views/viewsViewlet.js';
 import { IViewDescriptorService, IViewsRegistry, ViewContainerLocation, Extensions as ViewExtensions } from '../../../common/views.js';
-import { HasInstalledMcpServersContext, IMcpWorkbenchService, InstalledMcpServersViewId, IWorkbenchMcpServer, McpServerContainers, McpServerEnablementState } from '../common/mcpTypes.js';
-import { DropDownAction, getContextMenuActions, InstallAction, InstallingLabelAction, ManageMcpServerAction, McpServerStatusAction } from './mcpServerActions.js';
+import {
+	HasInstalledMcpServersContext,
+	IMcpWorkbenchService,
+	InstalledMcpServersViewId,
+	IWorkbenchMcpServer,
+	McpServerContainers,
+	McpServerEnablementState
+} from '../common/mcpTypes.js';
+import {
+	DropDownAction,
+	getContextMenuActions,
+	InstallAction,
+	InstallingLabelAction,
+	ManageMcpServerAction,
+	McpServerStatusAction
+} from './mcpServerActions.js';
 import { PublisherWidget, StarredWidget, McpServerIconWidget, McpServerHoverWidget, McpServerScopeBadgeWidget } from './mcpServerWidgets.js';
 import { ActionRunner, IAction, Separator } from '../../../../base/common/actions.js';
 import { IActionViewItemOptions } from '../../../../base/browser/ui/actionbar/actionViewItems.js';
@@ -65,16 +79,17 @@ type Message = {
 };
 
 export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcpServer> {
-
 	private list: WorkbenchPagedList<IWorkbenchMcpServer> | null = null;
 	private listContainer: HTMLElement | null = null;
 	private welcomeContainer: HTMLElement | null = null;
-	private bodyTemplate: {
-		messageContainer: HTMLElement;
-		messageSeverityIcon: HTMLElement;
-		messageBox: HTMLElement;
-		mcpServersList: HTMLElement;
-	} | undefined;
+	private bodyTemplate:
+		| {
+				messageContainer: HTMLElement;
+				messageSeverityIcon: HTMLElement;
+				messageBox: HTMLElement;
+				mcpServersList: HTMLElement;
+		  }
+		| undefined;
 	private readonly contextMenuActionRunner = this._register(new ActionRunner());
 	private readonly modalNavigationDisposable = this._register(new MutableDisposable());
 	private input: IQueryResult | undefined;
@@ -96,15 +111,28 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
 		@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
 		@ILogService private readonly logService: ILogService,
-		@IMcpGalleryManifestService mcpGalleryManifestService: IMcpGalleryManifestService,
+		@IMcpGalleryManifestService mcpGalleryManifestService: IMcpGalleryManifestService
 	) {
-		super(options, keybindingService, contextMenuService, marketplaceConfigurationService, contextKeyService, viewDescriptorService, instantiationService, openerService, themeService, hoverService);
+		super(
+			options,
+			keybindingService,
+			contextMenuService,
+			marketplaceConfigurationService,
+			contextKeyService,
+			viewDescriptorService,
+			instantiationService,
+			openerService,
+			themeService,
+			hoverService
+		);
 
-		this._register(this.marketplaceConfigurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(CustomizationMarketplaceConfiguration.MarketplaceEnabled)) {
-				this.refreshCurrentQuery();
-			}
-		}));
+		this._register(
+			this.marketplaceConfigurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(CustomizationMarketplaceConfiguration.MarketplaceEnabled)) {
+					this.refreshCurrentQuery();
+				}
+			})
+		);
 		this._register(mcpGalleryManifestService.onDidChangeMcpGalleryManifest(() => this.refreshCurrentQuery()));
 	}
 
@@ -128,55 +156,72 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
 		};
 
 		this.listContainer = dom.append(container, mcpServersList);
-		this.list = this._register(this.instantiationService.createInstance(WorkbenchPagedList,
-			`${this.id}-MCP-Servers`,
-			this.listContainer,
-			{
-				getHeight() { return 72; },
-				getTemplateId: () => McpServerRenderer.templateId,
-			},
-			[this.instantiationService.createInstance(McpServerRenderer, {
-				hoverOptions: {
-					position: () => {
-						const viewLocation = this.viewDescriptorService.getViewLocationById(this.id);
-						if (viewLocation === ViewContainerLocation.Sidebar) {
-							return this.layoutService.getSideBarPosition() === Position.LEFT ? HoverPosition.RIGHT : HoverPosition.LEFT;
-						}
-						if (viewLocation === ViewContainerLocation.AuxiliaryBar) {
-							return this.layoutService.getSideBarPosition() === Position.LEFT ? HoverPosition.LEFT : HoverPosition.RIGHT;
-						}
-						return HoverPosition.RIGHT;
-					}
-				}
-			})],
-			{
-				multipleSelectionSupport: false,
-				setRowLineHeight: false,
-				horizontalScrolling: false,
-				accessibilityProvider: {
-					getAriaLabel(mcpServer: IWorkbenchMcpServer | null): string {
-						return mcpServer?.label ?? '';
+		this.list = this._register(
+			this.instantiationService.createInstance(
+				WorkbenchPagedList,
+				`${this.id}-MCP-Servers`,
+				this.listContainer,
+				{
+					getHeight() {
+						return 72;
 					},
-					getWidgetAriaLabel(): string {
-						return localize('mcp servers', "MCP Servers");
-					}
+					getTemplateId: () => McpServerRenderer.templateId
 				},
-				overrideStyles: getLocationBasedViewColors(this.viewDescriptorService.getViewLocationById(this.id)).listOverrideStyles,
-				openOnSingleClick: true,
-			}) as WorkbenchPagedList<IWorkbenchMcpServer>);
-		this._register(Event.debounce(Event.filter(this.list.onDidOpen, e => e.element !== null), (_, event) => event, 75, true)(options => {
-			this.mcpWorkbenchService.open(options.element!, {
-				...options.editorOptions,
-				modal: options.sideBySide ? undefined : buildModalNavigationForPagedList(
-					options.element!,
-					() => this.list?.model,
-					(serverA, serverB) => serverA.id === serverB.id,
-					(server, modal) => this.mcpWorkbenchService.open(server, { pinned: false, modal }),
-					this.modalNavigationDisposable,
-					this.logService
-				),
-			});
-		}));
+				[
+					this.instantiationService.createInstance(McpServerRenderer, {
+						hoverOptions: {
+							position: () => {
+								const viewLocation = this.viewDescriptorService.getViewLocationById(this.id);
+								if (viewLocation === ViewContainerLocation.Sidebar) {
+									return this.layoutService.getSideBarPosition() === Position.LEFT ? HoverPosition.RIGHT : HoverPosition.LEFT;
+								}
+								if (viewLocation === ViewContainerLocation.AuxiliaryBar) {
+									return this.layoutService.getSideBarPosition() === Position.LEFT ? HoverPosition.LEFT : HoverPosition.RIGHT;
+								}
+								return HoverPosition.RIGHT;
+							}
+						}
+					})
+				],
+				{
+					multipleSelectionSupport: false,
+					setRowLineHeight: false,
+					horizontalScrolling: false,
+					accessibilityProvider: {
+						getAriaLabel(mcpServer: IWorkbenchMcpServer | null): string {
+							return mcpServer?.label ?? '';
+						},
+						getWidgetAriaLabel(): string {
+							return localize('mcp servers', 'MCP Servers');
+						}
+					},
+					overrideStyles: getLocationBasedViewColors(this.viewDescriptorService.getViewLocationById(this.id)).listOverrideStyles,
+					openOnSingleClick: true
+				}
+			) as WorkbenchPagedList<IWorkbenchMcpServer>
+		);
+		this._register(
+			Event.debounce(
+				Event.filter(this.list.onDidOpen, e => e.element !== null),
+				(_, event) => event,
+				75,
+				true
+			)(options => {
+				this.mcpWorkbenchService.open(options.element!, {
+					...options.editorOptions,
+					modal: options.sideBySide
+						? undefined
+						: buildModalNavigationForPagedList(
+								options.element!,
+								() => this.list?.model,
+								(serverA, serverB) => serverA.id === serverB.id,
+								(server, modal) => this.mcpWorkbenchService.open(server, { pinned: false, modal }),
+								this.modalNavigationDisposable,
+								this.logService
+							)
+				});
+			})
+		);
 		this._register(this.list.onContextMenu(e => this.onContextMenu(e), this));
 
 		if (this.input) {
@@ -187,8 +232,7 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
 	private async onContextMenu(e: IListContextMenuEvent<IWorkbenchMcpServer>): Promise<void> {
 		if (e.element) {
 			const disposables = new DisposableStore();
-			const mcpServer = e.element ? this.mcpWorkbenchService.local.find(local => local.id === e.element!.id) || e.element
-				: e.element;
+			const mcpServer = e.element ? this.mcpWorkbenchService.local.find(local => local.id === e.element!.id) || e.element : e.element;
 			const groups: IAction[][] = getContextMenuActions(mcpServer, false, this.instantiationService);
 			const actions: IAction[] = [];
 			for (const menuActions of groups) {
@@ -244,13 +288,15 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
 		this.renderInput(announce);
 
 		if (input.onDidChangeModel) {
-			input.disposables.add(input.onDidChangeModel(model => {
-				if (this.input !== input) {
-					return;
-				}
-				input.model = model;
-				this.renderInput();
-			}));
+			input.disposables.add(
+				input.onDidChangeModel(model => {
+					if (this.input !== input) {
+						return;
+					}
+					input.model = model;
+					this.renderInput();
+				})
+			);
 		}
 	}
 
@@ -261,7 +307,10 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
 		if (this.list) {
 			this.list.model = new DelayedPagedModel(this.input.model);
 		}
-		this.showMarketplaceWelcome(this.mpcViewOptions.showMarketplaceWelcome === true && this.marketplaceConfigurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.MarketplaceEnabled) === true);
+		this.showMarketplaceWelcome(
+			this.mpcViewOptions.showMarketplaceWelcome === true &&
+				this.marketplaceConfigurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.MarketplaceEnabled) === true
+		);
 		this.updateBody(undefined, announce);
 	}
 
@@ -270,17 +319,18 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
 	}
 
 	private createWelcomeContent(welcomeContainer: HTMLElement): void {
-		this._register(this.instantiationService.createInstance(CustomizationMarketplaceWelcome, welcomeContainer, {
-			title: localize('mcp.welcome.title', "MCP Servers have moved"),
-			description: new MarkdownString(localize('mcp.welcome.description', "Browse and manage MCP servers in Customizations")),
-			buttonLabel: localize('mcp.welcome.openCustomizationsButton', "Browse"),
-			section: AICustomizationManagementSection.McpServers,
-		}));
+		this._register(
+			this.instantiationService.createInstance(CustomizationMarketplaceWelcome, welcomeContainer, {
+				title: localize('mcp.welcome.title', 'MCP Servers have moved'),
+				description: new MarkdownString(localize('mcp.welcome.description', 'Browse and manage MCP servers in Customizations')),
+				buttonLabel: localize('mcp.welcome.openCustomizationsButton', 'Browse'),
+				section: AICustomizationManagementSection.McpServers
+			})
+		);
 	}
 
 	private updateBody(message?: Message, announce = true): void {
 		if (this.bodyTemplate) {
-
 			const count = this.input?.model.length ?? 0;
 			this.bodyTemplate.mcpServersList.classList.toggle('hidden', count === 0);
 			this.bodyTemplate.messageContainer.classList.toggle('hidden', !message && count > 0);
@@ -291,7 +341,7 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
 					this.bodyTemplate.messageBox.textContent = message.text;
 				} else if (count === 0) {
 					this.bodyTemplate.messageSeverityIcon.className = '';
-					this.bodyTemplate.messageBox.textContent = localize('no extensions found', "No MCP Servers found.");
+					this.bodyTemplate.messageBox.textContent = localize('no extensions found', 'No MCP Servers found.');
 				}
 				if (announce && this.bodyTemplate.messageBox.textContent) {
 					alert(this.bodyTemplate.messageBox.textContent);
@@ -310,13 +360,18 @@ export class McpServersListView extends AbstractExtensionsListView<IWorkbenchMcp
 
 		const onDidChangeModel = disposables.add(new Emitter<IPagedModel<IWorkbenchMcpServer>>());
 		let servers = await this.mcpWorkbenchService.queryLocal();
-		disposables.add(Event.debounce(this.mcpWorkbenchService.onChange, () => undefined)(() => {
-			const mergedMcpServers = this.mergeChangedMcpServers(servers, [...this.mcpWorkbenchService.local]);
-			if (mergedMcpServers) {
-				servers = mergedMcpServers;
-				onDidChangeModel.fire(new PagedModel(servers));
-			}
-		}));
+		disposables.add(
+			Event.debounce(
+				this.mcpWorkbenchService.onChange,
+				() => undefined
+			)(() => {
+				const mergedMcpServers = this.mergeChangedMcpServers(servers, [...this.mcpWorkbenchService.local]);
+				if (mergedMcpServers) {
+					servers = mergedMcpServers;
+					onDidChangeModel.fire(new PagedModel(servers));
+				}
+			})
+		);
 		disposables.add(this.mcpWorkbenchService.onReset(() => onDidChangeModel.fire(new PagedModel([...this.mcpWorkbenchService.local]))));
 		return { model: new PagedModel(servers), onDidChangeModel: onDidChangeModel.event, disposables };
 	}
@@ -381,7 +436,6 @@ interface IMcpServerTemplateData {
 }
 
 class McpServerRenderer implements IPagedRenderer<IWorkbenchMcpServer, IMcpServerTemplateData> {
-
 	static readonly templateId = 'mcpServer';
 	readonly templateId = McpServerRenderer.templateId;
 
@@ -389,8 +443,8 @@ class McpServerRenderer implements IPagedRenderer<IWorkbenchMcpServer, IMcpServe
 		private readonly options: ExtensionListRendererOptions,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IMcpWorkbenchService private readonly mcpWorkbenchService: IMcpWorkbenchService,
-		@INotificationService private readonly notificationService: INotificationService,
-	) { }
+		@INotificationService private readonly notificationService: INotificationService
+	) {}
 
 	renderTemplate(root: HTMLElement): IMcpServerTemplateData {
 		const element = dom.append(root, dom.$('.mcp-server-item.extension-list-item'));
@@ -430,7 +484,11 @@ class McpServerRenderer implements IPagedRenderer<IWorkbenchMcpServer, IMcpServe
 			publisherWidget,
 			this.instantiationService.createInstance(StarredWidget, starred, true),
 			this.instantiationService.createInstance(McpServerScopeBadgeWidget, iconContainer),
-			this.instantiationService.createInstance(McpServerHoverWidget, { target: root, position: this.options.hoverOptions.position }, mcpServerStatusAction)
+			this.instantiationService.createInstance(
+				McpServerHoverWidget,
+				{ target: root, position: this.options.hoverOptions.position },
+				mcpServerStatusAction
+			)
 		];
 		const extensionContainers: McpServerContainers = this.instantiationService.createInstance(McpServerContainers, [...actions, ...widgets]);
 
@@ -438,7 +496,13 @@ class McpServerRenderer implements IPagedRenderer<IWorkbenchMcpServer, IMcpServe
 		const disposable = combinedDisposable(...actions, ...widgets, actionbar, actionBarListener, extensionContainers);
 
 		return {
-			root, element, name, description, starred, disposables: [disposable], actionbar,
+			root,
+			element,
+			name,
+			description,
+			starred,
+			disposables: [disposable],
+			actionbar,
 			mcpServerDisposables: [],
 			set mcpServer(mcpServer: IWorkbenchMcpServer) {
 				extensionContainers.mcpServer = mcpServer;
@@ -466,13 +530,16 @@ class McpServerRenderer implements IPagedRenderer<IWorkbenchMcpServer, IMcpServe
 		data.starred.style.display = '';
 		data.mcpServer = mcpServer;
 
-		const updateEnablement = () => data.root.classList.toggle('disabled', !!mcpServer.runtimeStatus?.state && mcpServer.runtimeStatus.state !== McpServerEnablementState.Enabled);
+		const updateEnablement = () =>
+			data.root.classList.toggle('disabled', !!mcpServer.runtimeStatus?.state && mcpServer.runtimeStatus.state !== McpServerEnablementState.Enabled);
 		updateEnablement();
-		data.mcpServerDisposables.push(this.mcpWorkbenchService.onChange(e => {
-			if (!e || e.id === mcpServer.id) {
-				updateEnablement();
-			}
-		}));
+		data.mcpServerDisposables.push(
+			this.mcpWorkbenchService.onChange(e => {
+				if (!e || e.id === mcpServer.id) {
+					updateEnablement();
+				}
+			})
+		);
 	}
 
 	disposeElement(mcpServer: IWorkbenchMcpServer, index: number, data: IMcpServerTemplateData): void {
@@ -485,30 +552,36 @@ class McpServerRenderer implements IPagedRenderer<IWorkbenchMcpServer, IMcpServe
 	}
 }
 
-
 export class McpServersViewsContribution extends Disposable implements IWorkbenchContribution {
-
 	static ID = 'workbench.mcp.servers.views.contribution';
 
 	constructor() {
 		super();
 
-		Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews([
-			{
-				id: InstalledMcpServersViewId,
-				name: localize2('mcp-installed', "MCP Servers - Installed"),
-				ctorDescriptor: new SyncDescriptor(McpServersListView, [{ showMarketplaceWelcome: true }]),
-				when: ContextKeyExpr.and(DefaultViewsContext, HasInstalledMcpServersContext, ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-				weight: 40,
-				order: 4,
-				canToggleVisibility: true
-			},
-			{
-				id: 'workbench.views.mcp.marketplace',
-				name: localize2('mcp', "MCP Servers"),
-				ctorDescriptor: new SyncDescriptor(McpServersListView, [{ showMarketplaceWelcome: true }]),
-				when: ContextKeyExpr.and(SearchMcpServersContext, ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate()),
-			}
-		], VIEW_CONTAINER);
+		Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry).registerViews(
+			[
+				{
+					id: InstalledMcpServersViewId,
+					name: localize2('mcp-installed', 'MCP Servers - Installed'),
+					ctorDescriptor: new SyncDescriptor(McpServersListView, [{ showMarketplaceWelcome: true }]),
+					when: ContextKeyExpr.and(
+						DefaultViewsContext,
+						HasInstalledMcpServersContext,
+						ChatContextKeys.Setup.hidden.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate()
+					),
+					weight: 40,
+					order: 4,
+					canToggleVisibility: true
+				},
+				{
+					id: 'workbench.views.mcp.marketplace',
+					name: localize2('mcp', 'MCP Servers'),
+					ctorDescriptor: new SyncDescriptor(McpServersListView, [{ showMarketplaceWelcome: true }]),
+					when: ContextKeyExpr.and(SearchMcpServersContext, ChatContextKeys.Setup.hidden.negate(), ChatContextKeys.Setup.disabledInWorkspace.negate())
+				}
+			],
+			VIEW_CONTAINER
+		);
 	}
 }

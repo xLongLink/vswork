@@ -7,7 +7,19 @@ import { NotSupportedError } from '../../../../base/common/errors.js';
 import { IDisposable, Disposable } from '../../../../base/common/lifecycle.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { URI } from '../../../../base/common/uri.js';
-import { FileChangeType, FilePermission, FileSystemProviderCapabilities, FileSystemProviderErrorCode, FileType, IFileChange, IFileDeleteOptions, IFileOverwriteOptions, IFileSystemProviderWithFileReadWriteCapability, IStat, IWatchOptions } from '../../../../platform/files/common/files.js';
+import {
+	FileChangeType,
+	FilePermission,
+	FileSystemProviderCapabilities,
+	FileSystemProviderErrorCode,
+	FileType,
+	IFileChange,
+	IFileDeleteOptions,
+	IFileOverwriteOptions,
+	IFileSystemProviderWithFileReadWriteCapability,
+	IStat,
+	IWatchOptions
+} from '../../../../platform/files/common/files.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { Event, Emitter } from '../../../../base/common/event.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
@@ -18,9 +30,7 @@ import { isEqual } from '../../../../base/common/resources.js';
 
 const schemaRegistry = Registry.as<JSONContributionRegistry.IJSONContributionRegistry>(JSONContributionRegistry.Extensions.JSONContribution);
 
-
 export class SettingsFileSystemProvider extends Disposable implements IFileSystemProviderWithFileReadWriteCapability {
-
 	static readonly SCHEMA = Schemas.vscode;
 
 	protected readonly _onDidChangeFile = this._register(new Emitter<readonly IFileChange[]>());
@@ -33,15 +43,21 @@ export class SettingsFileSystemProvider extends Disposable implements IFileSyste
 		@ILogService private readonly logService: ILogService
 	) {
 		super();
-		this._register(schemaRegistry.onDidChangeSchema(schemaUri => {
-			this._onDidChangeFile.fire([{ resource: URI.parse(schemaUri), type: FileChangeType.UPDATED }]);
-		}));
-		this._register(schemaRegistry.onDidChangeSchemaAssociations(() => {
-			this._onDidChangeFile.fire([{ resource: SettingsFileSystemProvider.SCHEMA_ASSOCIATIONS, type: FileChangeType.UPDATED }]);
-		}));
-		this._register(preferencesService.onDidDefaultSettingsContentChanged(uri => {
-			this._onDidChangeFile.fire([{ resource: uri, type: FileChangeType.UPDATED }]);
-		}));
+		this._register(
+			schemaRegistry.onDidChangeSchema(schemaUri => {
+				this._onDidChangeFile.fire([{ resource: URI.parse(schemaUri), type: FileChangeType.UPDATED }]);
+			})
+		);
+		this._register(
+			schemaRegistry.onDidChangeSchemaAssociations(() => {
+				this._onDidChangeFile.fire([{ resource: SettingsFileSystemProvider.SCHEMA_ASSOCIATIONS, type: FileChangeType.UPDATED }]);
+			})
+		);
+		this._register(
+			preferencesService.onDidDefaultSettingsContentChanged(uri => {
+				this._onDidChangeFile.fire([{ resource: uri, type: FileChangeType.UPDATED }]);
+			})
+		);
 	}
 
 	readonly capabilities: FileSystemProviderCapabilities = FileSystemProviderCapabilities.Readonly + FileSystemProviderCapabilities.FileReadWrite;
@@ -91,13 +107,17 @@ export class SettingsFileSystemProvider extends Disposable implements IFileSyste
 
 	readonly onDidChangeCapabilities = Event.None;
 
-	watch(resource: URI, opts: IWatchOptions): IDisposable { return Disposable.None; }
+	watch(resource: URI, opts: IWatchOptions): IDisposable {
+		return Disposable.None;
+	}
 
-	async mkdir(resource: URI): Promise<void> { }
-	async readdir(resource: URI): Promise<[string, FileType][]> { return []; }
+	async mkdir(resource: URI): Promise<void> {}
+	async readdir(resource: URI): Promise<[string, FileType][]> {
+		return [];
+	}
 
-	async rename(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> { }
-	async delete(resource: URI, opts: IFileDeleteOptions): Promise<void> { }
+	async rename(from: URI, to: URI, opts: IFileOverwriteOptions): Promise<void> {}
+	async delete(resource: URI, opts: IFileDeleteOptions): Promise<void> {}
 
 	async writeFile() {
 		throw new NotSupportedError();
@@ -105,12 +125,14 @@ export class SettingsFileSystemProvider extends Disposable implements IFileSyste
 
 	private getSchemaContent(uri: URI): string {
 		const startTime = Date.now();
-		const content = schemaRegistry.getSchemaContent(uri.toString()) ?? '{}' /* Use empty schema if not yet registered */;
+		const content = schemaRegistry.getSchemaContent(uri.toString()) ?? '{}'; /* Use empty schema if not yet registered */
 		const logLevel = this.logService.getLevel();
 		if (logLevel === LogLevel.Debug || logLevel === LogLevel.Trace) {
 			const endTime = Date.now();
 			const uncompressed = JSON.stringify(schemaRegistry.getSchemaContributions().schemas[uri.toString()]);
-			this.logService.debug(`${uri.toString()}: ${uncompressed.length} -> ${content.length} (${Math.round((uncompressed.length - content.length) / uncompressed.length * 100)}%) Took ${endTime - startTime}ms`);
+			this.logService.debug(
+				`${uri.toString()}: ${uncompressed.length} -> ${content.length} (${Math.round(((uncompressed.length - content.length) / uncompressed.length) * 100)}%) Took ${endTime - startTime}ms`
+			);
 		}
 		return content;
 	}

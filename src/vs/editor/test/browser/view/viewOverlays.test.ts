@@ -20,7 +20,7 @@ const LINE_HEIGHT = 19;
 class FakeOverlay extends DynamicViewOverlay {
 	public readonly content = new Map<number, string>();
 
-	public prepareRender(): void { }
+	public prepareRender(): void {}
 
 	public render(_startLineNumber: number, lineNumber: number): string {
 		return this.content.get(lineNumber) ?? '';
@@ -42,16 +42,21 @@ function withOverlays(omitEmptyLines: boolean, callback: (render: () => HTMLElem
 		const viewLines: IViewLines = { linesVisibleRangesForRange: () => null, visibleRangeForPosition: () => null };
 		try {
 			callback(() => {
-				const viewportData = new ViewportData([new Selection(1, 1, 1, 1)], {
-					bigNumbersDelta: 0,
-					startLineNumber: 1,
-					endLineNumber: 3,
-					relativeVerticalOffset: [0, LINE_HEIGHT, 2 * LINE_HEIGHT],
-					centeredLineNumber: 2,
-					completelyVisibleStartLineNumber: 1,
-					completelyVisibleEndLineNumber: 3,
-					lineHeight: LINE_HEIGHT,
-				}, [], viewModel);
+				const viewportData = new ViewportData(
+					[new Selection(1, 1, 1, 1)],
+					{
+						bigNumbersDelta: 0,
+						startLineNumber: 1,
+						endLineNumber: 3,
+						relativeVerticalOffset: [0, LINE_HEIGHT, 2 * LINE_HEIGHT],
+						centeredLineNumber: 2,
+						completelyVisibleStartLineNumber: 1,
+						completelyVisibleEndLineNumber: 3,
+						lineHeight: LINE_HEIGHT
+					},
+					[],
+					viewModel
+				);
 				const ctx = new RenderingContext(viewModel.viewLayout, viewportData, viewLines);
 				overlays.prepareRender(ctx);
 				overlays.render(ctx);
@@ -71,22 +76,31 @@ suite('ViewOverlays', () => {
 			assert.strictEqual(render().length, 0);
 
 			overlay.content.set(2, '<i>x</i>');
-			assert.deepStrictEqual(render().map(line => [line.style.top, line.innerHTML]), [
-				['0px', ''],
-				[`${LINE_HEIGHT}px`, '<i>x</i>'],
-				[`${2 * LINE_HEIGHT}px`, ''],
-			]);
+			assert.deepStrictEqual(
+				render().map(line => [line.style.top, line.innerHTML]),
+				[
+					['0px', ''],
+					[`${LINE_HEIGHT}px`, '<i>x</i>'],
+					[`${2 * LINE_HEIGHT}px`, '']
+				]
+			);
 
 			overlay.content.clear();
 			assert.strictEqual(render().length, 0);
 			overlay.content.set(3, '<b>y</b>');
-			assert.deepStrictEqual(render().map(line => line.innerHTML), ['', '', '<b>y</b>']);
+			assert.deepStrictEqual(
+				render().map(line => line.innerHTML),
+				['', '', '<b>y</b>']
+			);
 		});
 	});
 
 	test('other layers keep a node for every visible line', () => {
 		withOverlays(false, render => {
-			assert.deepStrictEqual(render().map(line => line.innerHTML), ['', '', '']);
+			assert.deepStrictEqual(
+				render().map(line => line.innerHTML),
+				['', '', '']
+			);
 		});
 	});
 });

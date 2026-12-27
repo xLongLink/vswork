@@ -22,65 +22,65 @@ suite('Edit Telemetry Source Categories', () => {
 				languageId: 'typescript',
 				mode: 'agent',
 				extensionId: undefined,
-				codeBlockSuggestionId: undefined,
+				codeBlockSuggestionId: undefined
 			}),
 			copilotCompletion: EditSources.inlineCompletionAccept({
 				nes: false,
 				requestUuid: 'request-1',
 				languageId: 'typescript',
 				providerId: new ProviderId('github.copilot', '1.0.0', 'completions'),
-				correlationId: undefined,
+				correlationId: undefined
 			}),
 			copilotChatCompletion: EditSources.inlineCompletionAccept({
 				nes: false,
 				requestUuid: 'request-2',
 				languageId: 'typescript',
 				providerId: new ProviderId('github.copilot-chat', '1.0.0', 'completions'),
-				correlationId: undefined,
+				correlationId: undefined
 			}),
 			nes: EditSources.inlineCompletionAccept({
 				nes: true,
 				requestUuid: 'request-3',
 				languageId: 'typescript',
 				providerId: new ProviderId('github.copilot-chat', '1.0.0', 'nes'),
-				correlationId: undefined,
+				correlationId: undefined
 			}),
 			inlineNesProvider: EditSources.inlineCompletionAccept({
 				nes: false,
 				requestUuid: 'request-4',
 				languageId: 'typescript',
 				providerId: new ProviderId('github.copilot-chat', '1.0.0', 'nes'),
-				correlationId: undefined,
+				correlationId: undefined
 			}),
 			otherCompletion: EditSources.inlineCompletionAccept({
 				nes: false,
 				requestUuid: 'request-5',
 				languageId: 'typescript',
 				providerId: new ProviderId('other.extension', '1.0.0', 'other'),
-				correlationId: undefined,
+				correlationId: undefined
 			}),
 			user: EditSources.cursor({ kind: 'type' }),
 			snippet: EditSources.snippet(),
 			format: EditSources.unknown({ name: 'formatEditsCommand' }),
 			external: EditSources.reloadFromDisk(),
-			unknown: EditSources.unknown({}),
+			unknown: EditSources.unknown({})
 		};
 
-		assert.deepStrictEqual(Object.fromEntries(Object.entries(sources).map(([key, source]) => [
-			key,
-			getEditTelemetryCategory(EditSourceBase.create(source)),
-		])), {
-			chat: 'otherAI',
-			copilotCompletion: 'inlineCompletionsCopilot',
-			copilotChatCompletion: 'inlineCompletionsCopilot',
-			nes: 'nes',
-			inlineNesProvider: 'inlineCompletionsNES',
-			otherCompletion: 'inlineCompletionsOther',
-			user: 'user',
-			snippet: 'ide',
-			format: 'ide',
-			external: 'external',
-			unknown: 'unknown',
-		});
+		assert.deepStrictEqual(
+			Object.fromEntries(Object.entries(sources).map(([key, source]) => [key, getEditTelemetryCategory(EditSourceBase.create(source))])),
+			{
+				chat: 'otherAI',
+				copilotCompletion: 'inlineCompletionsCopilot',
+				copilotChatCompletion: 'inlineCompletionsCopilot',
+				nes: 'nes',
+				inlineNesProvider: 'inlineCompletionsNES',
+				otherCompletion: 'inlineCompletionsOther',
+				user: 'user',
+				snippet: 'ide',
+				format: 'ide',
+				external: 'external',
+				unknown: 'unknown'
+			}
+		);
 	});
 });

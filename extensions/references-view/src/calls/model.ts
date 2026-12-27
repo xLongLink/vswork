@@ -8,22 +8,20 @@ import { SymbolItemDragAndDrop, SymbolItemEditorHighlights, SymbolItemNavigation
 import { asResourceUrl, del, getThemeIcon, tail } from '../utils';
 
 export class CallsTreeInput implements SymbolTreeInput<CallItem> {
-
 	readonly title: string;
 	readonly contextValue: string = 'callHierarchy';
 
 	constructor(
 		readonly location: vscode.Location,
-		readonly direction: CallsDirection,
+		readonly direction: CallsDirection
 	) {
-		this.title = direction === CallsDirection.Incoming
-			? vscode.l10n.t('Callers Of')
-			: vscode.l10n.t('Calls From');
+		this.title = direction === CallsDirection.Incoming ? vscode.l10n.t('Callers Of') : vscode.l10n.t('Calls From');
 	}
 
 	async resolve() {
-
-		const items = await Promise.resolve(vscode.commands.executeCommand<vscode.CallHierarchyItem[]>('vscode.prepareCallHierarchy', this.location.uri, this.location.range.start));
+		const items = await Promise.resolve(
+			vscode.commands.executeCommand<vscode.CallHierarchyItem[]>('vscode.prepareCallHierarchy', this.location.uri, this.location.range.start)
+		);
 		const model = new CallsModel(this.direction, items ?? []);
 		const provider = new CallItemDataProvider(model);
 
@@ -33,7 +31,9 @@ export class CallsTreeInput implements SymbolTreeInput<CallItem> {
 
 		return {
 			provider,
-			get message() { return model.roots.length === 0 ? vscode.l10n.t('No results.') : undefined; },
+			get message() {
+				return model.roots.length === 0 ? vscode.l10n.t('No results.') : undefined;
+			},
 			navigation: model,
 			highlights: model,
 			dnd: model,
@@ -48,16 +48,12 @@ export class CallsTreeInput implements SymbolTreeInput<CallItem> {
 	}
 }
 
-
 export const enum CallsDirection {
 	Incoming,
 	Outgoing
 }
 
-
-
 export class CallItem {
-
 	children?: CallItem[];
 
 	constructor(
@@ -65,7 +61,7 @@ export class CallItem {
 		readonly item: vscode.CallHierarchyItem,
 		readonly parent: CallItem | undefined,
 		readonly locations: vscode.Location[] | undefined
-	) { }
+	) {}
 
 	remove(): void {
 		this.model.remove(this);
@@ -73,23 +69,45 @@ export class CallItem {
 }
 
 class CallsModel implements SymbolItemNavigation<CallItem>, SymbolItemEditorHighlights<CallItem>, SymbolItemDragAndDrop<CallItem> {
-
 	readonly roots: CallItem[] = [];
 
 	private readonly _onDidChange = new vscode.EventEmitter<CallsModel>();
 	readonly onDidChange = this._onDidChange.event;
 
-	constructor(readonly direction: CallsDirection, items: vscode.CallHierarchyItem[]) {
+	constructor(
+		readonly direction: CallsDirection,
+		items: vscode.CallHierarchyItem[]
+	) {
 		this.roots = items.map(item => new CallItem(this, item, undefined, undefined));
 	}
 
 	private async _resolveCalls(call: CallItem): Promise<CallItem[]> {
 		if (this.direction === CallsDirection.Incoming) {
 			const calls = await vscode.commands.executeCommand<vscode.CallHierarchyIncomingCall[]>('vscode.provideIncomingCalls', call.item);
-			return calls ? calls.map(item => new CallItem(this, item.from, call, item.fromRanges.map(range => new vscode.Location(item.from.uri, range)))) : [];
+			return calls
+				? calls.map(
+						item =>
+							new CallItem(
+								this,
+								item.from,
+								call,
+								item.fromRanges.map(range => new vscode.Location(item.from.uri, range))
+							)
+					)
+				: [];
 		} else {
 			const calls = await vscode.commands.executeCommand<vscode.CallHierarchyOutgoingCall[]>('vscode.provideOutgoingCalls', call.item);
-			return calls ? calls.map(item => new CallItem(this, item.to, call, item.fromRanges.map(range => new vscode.Location(call.item.uri, range)))) : [];
+			return calls
+				? calls.map(
+						item =>
+							new CallItem(
+								this,
+								item.to,
+								call,
+								item.fromRanges.map(range => new vscode.Location(call.item.uri, range))
+							)
+					)
+				: [];
 		}
 	}
 
@@ -126,7 +144,7 @@ class CallsModel implements SymbolItemNavigation<CallItem>, SymbolItemEditorHigh
 		if (array?.length) {
 			const idx = array.indexOf(item);
 			const delta = fwd ? 1 : -1;
-			return array[idx + delta + array.length % array.length];
+			return array[idx + delta + (array.length % array.length)];
 		}
 	}
 
@@ -142,9 +160,7 @@ class CallsModel implements SymbolItemNavigation<CallItem>, SymbolItemEditorHigh
 		if (!item.locations) {
 			return item.item.uri.toString() === uri.toString() ? [item.item.selectionRange] : undefined;
 		}
-		return item.locations
-			.filter(loc => loc.uri.toString() === uri.toString())
-			.map(loc => loc.range);
+		return item.locations.filter(loc => loc.uri.toString() === uri.toString()).map(loc => loc.range);
 	}
 
 	remove(item: CallItem) {
@@ -158,7 +174,6 @@ class CallsModel implements SymbolItemNavigation<CallItem>, SymbolItemEditorHigh
 }
 
 class CallItemDataProvider implements vscode.TreeDataProvider<CallItem> {
-
 	private readonly _emitter = new vscode.EventEmitter<CallItem | undefined>();
 	readonly onDidChangeTreeData = this._emitter.event;
 
@@ -174,7 +189,6 @@ class CallItemDataProvider implements vscode.TreeDataProvider<CallItem> {
 	}
 
 	getTreeItem(element: CallItem): vscode.TreeItem {
-
 		const item = new vscode.TreeItem(element.item.name);
 		item.description = element.item.detail;
 		item.tooltip = item.label && element.item.detail ? `${item.label} - ${element.item.detail}` : item.label ? `${item.label}` : element.item.detail;
@@ -185,9 +199,7 @@ class CallItemDataProvider implements vscode.TreeDataProvider<CallItem> {
 		let openArgs: OpenArgs;
 
 		if (element.model.direction === CallsDirection.Outgoing) {
-
 			openArgs = [element.item.uri, { selection: element.item.selectionRange.with({ end: element.item.selectionRange.start }) }];
-
 		} else {
 			// incoming call -> reveal first call instead of caller
 			let firstLoctionStart: vscode.Position | undefined;
@@ -214,9 +226,7 @@ class CallItemDataProvider implements vscode.TreeDataProvider<CallItem> {
 	}
 
 	getChildren(element?: CallItem | undefined) {
-		return element
-			? this._model.getCallChildren(element)
-			: this._model.roots;
+		return element ? this._model.getCallChildren(element) : this._model.roots;
 	}
 
 	getParent(element: CallItem) {

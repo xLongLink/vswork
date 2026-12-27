@@ -63,7 +63,7 @@ export function takeRegistrySnapshot(): IRegistrySnapshot {
 		menuCommands: new Map(MenuRegistry.getCommands()),
 		menuItems,
 		keybindings: countRegistrations(KeybindingsRegistry.getDefaultKeybindings()),
-		keybindingRules: countRegistrations(getKeybindingRules()),
+		keybindingRules: countRegistrations(getKeybindingRules())
 	};
 }
 
@@ -83,8 +83,13 @@ function diffMaps<V>(kind: string, before: ReadonlyMap<string, V>, after: Readon
 	}
 }
 
-function diffCounts<T>(before: ReadonlyMap<T, number> | undefined, after: ReadonlyMap<T, number> | undefined, describe: (item: T) => string, changes: string[]): void {
-	for (const item of new Set([...before?.keys() ?? [], ...after?.keys() ?? []])) {
+function diffCounts<T>(
+	before: ReadonlyMap<T, number> | undefined,
+	after: ReadonlyMap<T, number> | undefined,
+	describe: (item: T) => string,
+	changes: string[]
+): void {
+	for (const item of new Set([...(before?.keys() ?? []), ...(after?.keys() ?? [])])) {
 		const delta = (after?.get(item) ?? 0) - (before?.get(item) ?? 0);
 		for (let i = 0; i < Math.abs(delta); i++) {
 			changes.push(`${delta > 0 ? 'registered' : 'unregistered'} ${describe(item)}`);
@@ -156,10 +161,12 @@ export function installRegistryLeakCheck(root: Mocha.Suite): void {
 					if (changes.length > reported.length) {
 						reported.push(`... and ${changes.length - reported.length} more`);
 					}
-					throw new Error([
-						`Suite '${suite.title}' changed global registries that other test files share. Dispose what the suite registers, for example in suiteTeardown:`,
-						...reported.map(change => `  - ${change}`),
-					].join('\n'));
+					throw new Error(
+						[
+							`Suite '${suite.title}' changed global registries that other test files share. Dispose what the suite registers, for example in suiteTeardown:`,
+							...reported.map(change => `  - ${change}`)
+						].join('\n')
+					);
 				}
 			});
 		}

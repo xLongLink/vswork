@@ -11,24 +11,17 @@ import { IFileChange } from '../../common/files.js';
 import { AbstractUniversalWatcherClient, ILogMessage, IUniversalWatcher } from '../../common/watcher.js';
 
 export class UniversalWatcherClient extends AbstractUniversalWatcherClient {
-
-	constructor(
-		onFileChanges: (changes: IFileChange[]) => void,
-		onLogMessage: (msg: ILogMessage) => void,
-		verboseLogging: boolean
-	) {
+	constructor(onFileChanges: (changes: IFileChange[]) => void, onLogMessage: (msg: ILogMessage) => void, verboseLogging: boolean) {
 		super(onFileChanges, onLogMessage, verboseLogging);
 
 		this.init();
 	}
 
 	protected override createWatcher(disposables: DisposableStore): IUniversalWatcher {
-
 		// Fork the universal file watcher and build a client around
 		// its server for passing over requests and receiving events.
-		const client = disposables.add(new Client(
-			FileAccess.asFileUri('bootstrap-fork').fsPath,
-			{
+		const client = disposables.add(
+			new Client(FileAccess.asFileUri('bootstrap-fork').fsPath, {
 				serverName: 'File Watcher',
 				args: ['--type=fileWatcher'],
 				env: {
@@ -36,8 +29,8 @@ export class UniversalWatcherClient extends AbstractUniversalWatcherClient {
 					VSCODE_PIPE_LOGGING: 'true',
 					VSCODE_VERBOSE_LOGGING: 'true' // transmit console logs from server to client
 				}
-			}
-		));
+			})
+		);
 
 		// React on unexpected termination of the watcher process
 		disposables.add(client.onDidProcessExit(({ code, signal }) => this.onError(`terminated by itself with code ${code}, signal: ${signal} (ETERM)`)));

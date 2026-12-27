@@ -20,6 +20,6 @@ export function getVSCodeSandboxReadRoots(options: IVSCodeSandboxReadRoots): URI
 		...(options.applicationReadRoots ?? []),
 		...(options.sessionDataDirectories ?? []).map(directory => URI.joinPath(directory, SESSION_ATTACHMENTS_DIRNAME)),
 		...(options.terminalOutputDirectory ? [options.terminalOutputDirectory] : []),
-		...(options.shellInitDirectory ? [options.shellInitDirectory] : []),
+		...(options.shellInitDirectory ? [options.shellInitDirectory] : [])
 	];
 }

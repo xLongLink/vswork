@@ -16,14 +16,37 @@ import { IChatModeService, isBuiltinChatMode } from '../../chatModes.js';
 import { getPromptsTypeForLanguageId, PromptsType, Target } from '../promptTypes.js';
 import { IPromptsService } from '../service/promptsService.js';
 import { IHeaderAttribute, IMapValue, ISequenceValue, parseCommaSeparatedList, PromptBody, PromptHeader, PromptHeaderAttributes } from '../promptFileParser.js';
-import { ClaudeHeaderAttributes, getAttributeDefinition, getTarget, GithubPromptHeaderAttributes, githubCopilotBodyPlaceholders, githubCopilotGithubProperties, githubCopilotMcpLocalServerProperties, githubCopilotMcpRemoteServerProperties, IAttributeDefinition, isVSCodeOrDefaultTarget, knownClaudeModels, knownClaudeTools } from './promptFileAttributes.js';
+import {
+	ClaudeHeaderAttributes,
+	getAttributeDefinition,
+	getTarget,
+	GithubPromptHeaderAttributes,
+	githubCopilotBodyPlaceholders,
+	githubCopilotGithubProperties,
+	githubCopilotMcpLocalServerProperties,
+	githubCopilotMcpRemoteServerProperties,
+	IAttributeDefinition,
+	isVSCodeOrDefaultTarget,
+	knownClaudeModels,
+	knownClaudeTools
+} from './promptFileAttributes.js';
 import { getAgentHookMetadata } from '../hookTypes.js';
 import { HOOK_COMMAND_FIELD_DESCRIPTIONS } from '../hookSchema.js';
 import { ICustomizationHarnessService } from '../../customizationHarnessService.js';
 import { ILogService } from '../../../../../../platform/log/common/log.js';
-import { getAgentFileModelReasoningEfforts, resolveAgentFileModelIdentifier, resolveAgentFileModelIdentifiers, resolveAgentFileModels } from './promptModelResolver.js';
+import {
+	getAgentFileModelReasoningEfforts,
+	resolveAgentFileModelIdentifier,
+	resolveAgentFileModelIdentifiers,
+	resolveAgentFileModels
+} from './promptModelResolver.js';
 import { getEffectiveAgentFileToolAvailability, resolveAgentFileToolIdentifiers, resolveAgentFileTools } from './promptToolResolver.js';
-import { getAgentFileSkillDetails, getEffectiveAgentFileSkillAvailability, resolveAgentFileSkillIdentifiers, resolveAgentFileSkills } from './promptSkillResolver.js';
+import {
+	getAgentFileSkillDetails,
+	getEffectiveAgentFileSkillAvailability,
+	resolveAgentFileSkillIdentifiers,
+	resolveAgentFileSkills
+} from './promptSkillResolver.js';
 
 export class PromptHoverProvider implements HoverProvider {
 	/**
@@ -37,9 +60,8 @@ export class PromptHoverProvider implements HoverProvider {
 		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
 		@IChatModeService private readonly chatModeService: IChatModeService,
 		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
-		@ILogService private readonly logService: ILogService,
-	) {
-	}
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	private createHover(contents: string, range: Range): Hover {
 		return {
@@ -49,7 +71,6 @@ export class PromptHoverProvider implements HoverProvider {
 	}
 
 	public async provideHover(model: ITextModel, position: Position, token: CancellationToken, _context?: HoverContext): Promise<Hover | undefined> {
-
 		const promptType = getPromptsTypeForLanguageId(model.getLanguageId());
 		if (!promptType) {
 			// if the model is not a prompt, we don't provide any hovers
@@ -81,15 +102,28 @@ export class PromptHoverProvider implements HoverProvider {
 			for (const ref of body.variableReferences) {
 				if (ref.range.containsPosition(position)) {
 					const tool = this.languageModelToolsService.getToolByFullReferenceName(ref.name);
-					const message = tool && isToolSet(tool)
-						? localize('promptBody.githubCopilot.toolSetUnsupported', 'Tool sets are not supported by the GitHub Copilot harness. List individual tools in the `tools` frontmatter attribute.')
-						: localize('promptBody.githubCopilot.localReferenceUnsupported', 'Local `#tool:` references are not expanded by the GitHub Copilot harness.');
+					const message =
+						tool && isToolSet(tool)
+							? localize(
+									'promptBody.githubCopilot.toolSetUnsupported',
+									'Tool sets are not supported by the GitHub Copilot harness. List individual tools in the `tools` frontmatter attribute.'
+								)
+							: localize(
+									'promptBody.githubCopilot.localReferenceUnsupported',
+									'Local `#tool:` references are not expanded by the GitHub Copilot harness.'
+								);
 					return this.createHover(message, ref.range);
 				}
 			}
 			for (const ref of body.fileReferences) {
 				if (!ref.isMarkdownLink && ref.range.containsPosition(position)) {
-					return this.createHover(localize('promptBody.githubCopilot.fileReferenceUnsupported', 'Local `#file:` references are not expanded by the GitHub Copilot harness.'), ref.range);
+					return this.createHover(
+						localize(
+							'promptBody.githubCopilot.fileReferenceUnsupported',
+							'Local `#file:` references are not expanded by the GitHub Copilot harness.'
+						),
+						ref.range
+					);
 				}
 			}
 			return undefined;
@@ -104,7 +138,13 @@ export class PromptHoverProvider implements HoverProvider {
 		return undefined;
 	}
 
-	private async provideHeaderHover(position: Position, promptType: PromptsType, header: PromptHeader, target: Target, token: CancellationToken): Promise<Hover | undefined> {
+	private async provideHeaderHover(
+		position: Position,
+		promptType: PromptsType,
+		header: PromptHeader,
+		target: Target,
+		token: CancellationToken
+	): Promise<Hover | undefined> {
 		for (const attribute of header.attributes) {
 			if (attribute.range.containsPosition(position)) {
 				const description = getAttributeDefinition(attribute.key, promptType, target)?.description;
@@ -137,9 +177,17 @@ export class PromptHoverProvider implements HoverProvider {
 								? this.getMcpServersHover(attribute, position, description)
 								: this.createHover(description, attribute.range);
 						case PromptHeaderAttributes.infer:
-							return this.createHover(description + '\n\n' + (target === Target.GitHubCopilot
-								? localize('promptHeader.attribute.infer.githubCopilot.hover', 'Legacy: Use `disable-model-invocation` instead.')
-								: localize('promptHeader.attribute.infer.hover', 'Deprecated: Use `user-invocable` and `disable-model-invocation` instead.')), attribute.range);
+							return this.createHover(
+								description +
+									'\n\n' +
+									(target === Target.GitHubCopilot
+										? localize('promptHeader.attribute.infer.githubCopilot.hover', 'Legacy: Use `disable-model-invocation` instead.')
+										: localize(
+												'promptHeader.attribute.infer.hover',
+												'Deprecated: Use `user-invocable` and `disable-model-invocation` instead.'
+											)),
+								attribute.range
+							);
 						default:
 							return this.createHover(description, attribute.range);
 					}
@@ -147,7 +195,12 @@ export class PromptHoverProvider implements HoverProvider {
 				if (promptType === PromptsType.agent && target === Target.GitHubCopilot) {
 					const localDescription = getAttributeDefinition(attribute.key, promptType, Target.Undefined)?.description;
 					if (localDescription) {
-						return this.createHover(localDescription + '\n\n' + localize('promptHeader.attribute.notUsedByCopilot', 'Note: This attribute is not used by the GitHub Copilot harness.'), attribute.range);
+						return this.createHover(
+							localDescription +
+								'\n\n' +
+								localize('promptHeader.attribute.notUsedByCopilot', 'Note: This attribute is not used by the GitHub Copilot harness.'),
+							attribute.range
+						);
 					}
 				}
 			}
@@ -155,7 +208,13 @@ export class PromptHoverProvider implements HoverProvider {
 		return undefined;
 	}
 
-	private async getToolHover(node: IHeaderAttribute, position: Position, baseMessage: string, target: Target, token: CancellationToken): Promise<Hover | undefined> {
+	private async getToolHover(
+		node: IHeaderAttribute,
+		position: Position,
+		baseMessage: string,
+		target: Target,
+		token: CancellationToken
+	): Promise<Hover | undefined> {
 		let value = node.value;
 		if (value.type === 'scalar') {
 			value = parseCommaSeparatedList(value);
@@ -173,7 +232,13 @@ export class PromptHoverProvider implements HoverProvider {
 		return this.createHover(baseMessage, node.range);
 	}
 
-	private async getSkillHover(node: IHeaderAttribute, position: Position, baseMessage: string, target: Target, token: CancellationToken): Promise<Hover | undefined> {
+	private async getSkillHover(
+		node: IHeaderAttribute,
+		position: Position,
+		baseMessage: string,
+		target: Target,
+		token: CancellationToken
+	): Promise<Hover | undefined> {
 		if (node.value.type === 'sequence') {
 			for (const skillName of node.value.items) {
 				if (skillName.type === 'scalar' && skillName.range.containsPosition(position)) {
@@ -183,9 +248,19 @@ export class PromptHoverProvider implements HoverProvider {
 						const lines = [...getAgentFileSkillDetails(matches)];
 						const availability = getEffectiveAgentFileSkillAvailability(matches);
 						if (availability === 'disabled') {
-							lines.push(localize('promptHeader.githubCopilot.skillDisabled', 'This skill is recognized but disabled for the matching GitHub Copilot harness.'));
+							lines.push(
+								localize(
+									'promptHeader.githubCopilot.skillDisabled',
+									'This skill is recognized but disabled for the matching GitHub Copilot harness.'
+								)
+							);
 						} else if (availability === 'unavailable') {
-							lines.push(localize('promptHeader.githubCopilot.skillUnavailable', 'This skill is recognized but currently unavailable for the matching GitHub Copilot harness.'));
+							lines.push(
+								localize(
+									'promptHeader.githubCopilot.skillUnavailable',
+									'This skill is recognized but currently unavailable for the matching GitHub Copilot harness.'
+								)
+							);
 						}
 						return this.createHover(lines.join('\n\n') || skillName.value, skillName.range);
 					}
@@ -211,14 +286,27 @@ export class PromptHoverProvider implements HoverProvider {
 			if (matches.length > 0) {
 				const lines = [...new Set(matches.map(match => match.description).filter((description): description is string => !!description))];
 				if (availability === 'disabled') {
-					lines.push(localize('promptHeader.githubCopilot.toolDisabled', 'This tool is recognized but disabled for the matching GitHub Copilot harness.'));
+					lines.push(
+						localize('promptHeader.githubCopilot.toolDisabled', 'This tool is recognized but disabled for the matching GitHub Copilot harness.')
+					);
 				} else if (availability === 'unavailable') {
-					lines.push(localize('promptHeader.githubCopilot.toolUnavailable', 'This tool is recognized but currently unavailable for the matching GitHub Copilot harness.'));
+					lines.push(
+						localize(
+							'promptHeader.githubCopilot.toolUnavailable',
+							'This tool is recognized but currently unavailable for the matching GitHub Copilot harness.'
+						)
+					);
 				}
 				return this.createHover(lines.join('\n\n') || toolName, range);
 			}
 			if (catalogue.isResolved && tool && isToolSet(tool)) {
-				return this.createHover(localize('promptHeader.githubCopilot.toolSetUnsupported', 'Tool sets are not supported by the GitHub Copilot harness. List individual tools in the `tools` frontmatter attribute.'), range);
+				return this.createHover(
+					localize(
+						'promptHeader.githubCopilot.toolSetUnsupported',
+						'Tool sets are not supported by the GitHub Copilot harness. List individual tools in the `tools` frontmatter attribute.'
+					),
+					range
+				);
 			}
 			return undefined;
 		}
@@ -263,12 +351,19 @@ export class PromptHoverProvider implements HoverProvider {
 				}
 			}
 
-			const agentFileModel = target === Target.GitHubCopilot
-				? resolveAgentFileModelIdentifier(modelName, resolveAgentFileModels(target, this.customizationHarnessService, this.languageModelsService).models)
-				: undefined;
-			const result = target === Target.GitHubCopilot
-				? agentFileModel ? { metadata: agentFileModel.metadata } : undefined
-				: this.languageModelsService.lookupLanguageModelByQualifiedName(modelName);
+			const agentFileModel =
+				target === Target.GitHubCopilot
+					? resolveAgentFileModelIdentifier(
+							modelName,
+							resolveAgentFileModels(target, this.customizationHarnessService, this.languageModelsService).models
+						)
+					: undefined;
+			const result =
+				target === Target.GitHubCopilot
+					? agentFileModel
+						? { metadata: agentFileModel.metadata }
+						: undefined
+					: this.languageModelsService.lookupLanguageModelByQualifiedName(modelName);
 			if (result) {
 				const meta = result.metadata;
 				lines.push(localize('modelName', '- Name: {0}', meta.name));
@@ -309,9 +404,10 @@ export class PromptHoverProvider implements HoverProvider {
 			.flatMap(model => resolveAgentFileModelIdentifiers(model, catalogue.models))
 			.filter(model => getAgentFileModelReasoningEfforts(model).includes(effort))
 			.map(model => `\`${model.id}\` (${model.harnessId})`);
-		const contents = supportingModels.length > 0
-			? localize('promptHeader.agent.reasoningEffort.supportedModels', '{0}\n\nSupported by: {1}.', baseMessage, supportingModels.join(', '))
-			: baseMessage;
+		const contents =
+			supportingModels.length > 0
+				? localize('promptHeader.agent.reasoningEffort.supportedModels', '{0}\n\nSupported by: {1}.', baseMessage, supportingModels.join(', '))
+				: baseMessage;
 		return this.createHover(contents, node.range);
 	}
 
@@ -321,7 +417,11 @@ export class PromptHoverProvider implements HoverProvider {
 		if (value.type === 'scalar' && value.range.containsPosition(position)) {
 			const agent = (await this.chatModeService.getLocalModes()).findModeByName(value.value);
 			if (agent) {
-				const description = agent.description.get() || (isBuiltinChatMode(agent) ? localize('promptHeader.prompt.agent.builtInDesc', 'Built-in agent') : localize('promptHeader.prompt.agent.customDesc', 'Custom agent'));
+				const description =
+					agent.description.get() ||
+					(isBuiltinChatMode(agent)
+						? localize('promptHeader.prompt.agent.builtInDesc', 'Built-in agent')
+						: localize('promptHeader.prompt.agent.customDesc', 'Custom agent'));
 				lines.push(`\`${agent.name.get()}\`: ${description}`);
 			}
 		} else {
@@ -375,7 +475,7 @@ export class PromptHoverProvider implements HoverProvider {
 		attribute: IHeaderAttribute,
 		position: Position,
 		baseMessage: string,
-		definitions: Record<string, IAttributeDefinition>,
+		definitions: Record<string, IAttributeDefinition>
 	): Hover | undefined {
 		if (attribute.value.type === 'map') {
 			const hover = this.getMapPropertyHover(attribute.value, position, definitions);
@@ -406,11 +506,7 @@ export class PromptHoverProvider implements HoverProvider {
 		return this.createHover(baseMessage, attribute.range);
 	}
 
-	private getMapPropertyHover(
-		map: IMapValue,
-		position: Position,
-		definitions: Record<string, IAttributeDefinition>,
-	): Hover | undefined {
+	private getMapPropertyHover(map: IMapValue, position: Position, definitions: Record<string, IAttributeDefinition>): Hover | undefined {
 		for (const property of map.properties) {
 			if (!property.key.range.containsPosition(position) && !property.value.range.containsPosition(position)) {
 				continue;
@@ -420,7 +516,12 @@ export class PromptHoverProvider implements HoverProvider {
 			}
 			const definition = definitions[property.key.value];
 			const contents = definition.enums
-				? localize('promptHeader.attribute.allowedValues.hover', '{0}\n\nAllowed values: {1}.', definition.description, definition.enums.map(entry => `\`${entry.name}\``).join(', '))
+				? localize(
+						'promptHeader.attribute.allowedValues.hover',
+						'{0}\n\nAllowed values: {1}.',
+						definition.description,
+						definition.enums.map(entry => `\`${entry.name}\``).join(', ')
+					)
 				: definition.description;
 			return this.createHover(contents, property.key.range);
 		}
@@ -461,9 +562,13 @@ export class PromptHoverProvider implements HoverProvider {
 	private getHandsOffHover(attribute: IHeaderAttribute, position: Position, target: Target): Hover | undefined {
 		const handoffsBaseMessage = getAttributeDefinition(PromptHeaderAttributes.handOffs, PromptsType.agent, target)?.description!;
 		if (!isVSCodeOrDefaultTarget(target)) {
-			return this.createHover(handoffsBaseMessage + '\n\n' + localize('promptHeader.agent.handoffs.githubCopilot', 'Note: This attribute is not used in GitHub Copilot or Claude targets.'), attribute.range);
+			return this.createHover(
+				handoffsBaseMessage +
+					'\n\n' +
+					localize('promptHeader.agent.handoffs.githubCopilot', 'Note: This attribute is not used in GitHub Copilot or Claude targets.'),
+				attribute.range
+			);
 		}
 		return this.createHover(handoffsBaseMessage, attribute.range);
-
 	}
 }

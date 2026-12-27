@@ -34,21 +34,24 @@ export class WelcomeName extends Disposable {
 		@IDefaultAccountService private readonly defaultAccountService: IDefaultAccountService,
 		@IAuthenticationService private readonly authenticationService: IAuthenticationService,
 		@IWorkbenchGitHubService private readonly gitHubService: IWorkbenchGitHubService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
-		const configuredNameChanged = observableSignalFromEvent(this, Event.filter(
-			this.configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(NEW_SESSION_WELCOME_NAME_SETTING),
-		));
+		const configuredNameChanged = observableSignalFromEvent(
+			this,
+			Event.filter(this.configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(NEW_SESSION_WELCOME_NAME_SETTING))
+		);
 		this.name = derived(this, reader => {
 			configuredNameChanged.read(reader);
 			return this._getWelcomeName(this._githubProfileName.read(reader));
 		});
-		this._register(autorun(reader => {
-			configuredNameChanged.read(reader);
-			this.enabled.read(reader);
-			void this._refreshGitHubProfileName();
-		}));
+		this._register(
+			autorun(reader => {
+				configuredNameChanged.read(reader);
+				this.enabled.read(reader);
+				void this._refreshGitHubProfileName();
+			})
+		);
 		this._register(this.defaultAccountService.onDidChangeDefaultAccount(() => void this._refreshGitHubProfileName()));
 	}
 
@@ -67,7 +70,7 @@ export class WelcomeName extends Disposable {
 			return;
 		}
 
-		const account = asGitHubAccount(this.defaultAccountService.currentDefaultAccount ?? await this.defaultAccountService.getDefaultAccount());
+		const account = asGitHubAccount(this.defaultAccountService.currentDefaultAccount ?? (await this.defaultAccountService.getDefaultAccount()));
 		if (!this.enabled.get() || getConfiguredWelcomeName(this.configurationService)) {
 			this._githubProfileAccountKey = undefined;
 			this._githubProfileName.set(undefined, undefined);
@@ -87,22 +90,24 @@ export class WelcomeName extends Disposable {
 
 		let profileName = githubProfileNames.get(accountKey);
 		if (!profileName) {
-			profileName = this._fetchGitHubProfileName(account.authenticationProvider.id, account.authenticationProvider.enterprise, account.sessionId).catch(() => {
-				githubProfileNames.delete(accountKey);
-				this.logService.warn('Failed to fetch GitHub profile name.');
-				return undefined;
-			});
+			profileName = this._fetchGitHubProfileName(account.authenticationProvider.id, account.authenticationProvider.enterprise, account.sessionId).catch(
+				() => {
+					githubProfileNames.delete(accountKey);
+					this.logService.warn('Failed to fetch GitHub profile name.');
+					return undefined;
+				}
+			);
 			githubProfileNames.set(accountKey, profileName);
 		}
 		const resolvedProfileName = await profileName;
 		const currentAccount = asGitHubAccount(this.defaultAccountService.currentDefaultAccount);
 		if (
-			!this._store.isDisposed
-			&& this._githubProfileAccountKey === accountKey
-			&& currentAccount?.authenticationProvider.id === account.authenticationProvider.id
-			&& currentAccount.sessionId === account.sessionId
-			&& this.enabled.get()
-			&& !getConfiguredWelcomeName(this.configurationService)
+			!this._store.isDisposed &&
+			this._githubProfileAccountKey === accountKey &&
+			currentAccount?.authenticationProvider.id === account.authenticationProvider.id &&
+			currentAccount.sessionId === account.sessionId &&
+			this.enabled.get() &&
+			!getConfiguredWelcomeName(this.configurationService)
 		) {
 			this._githubProfileName.set(resolvedProfileName, undefined);
 		}

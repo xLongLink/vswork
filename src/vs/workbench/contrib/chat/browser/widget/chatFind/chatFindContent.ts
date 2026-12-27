@@ -44,9 +44,7 @@ function isErrorDetailsRendered(item: IChatResponseViewModel): boolean {
 	if (!errorDetails?.message || errorDetails.isQuotaExceeded || errorDetails.isRateLimited) {
 		return false;
 	}
-	return item.model.response === item.model.entireResponse
-		&& !item.isCanceled
-		&& errorDetails.message !== canceledName;
+	return item.model.response === item.model.entireResponse && !item.isCanceled && errorDetails.message !== canceledName;
 }
 
 /**
@@ -66,7 +64,7 @@ const FIND_PLAINTEXT_OPTIONS = { omitMarkdownSyntax: true } as const;
  * separates blocks; otherwise a single space.
  */
 function withSourceEdgeWhitespace(source: string, text: string): string {
-	const edge = (whitespace: string | undefined) => whitespace ? (whitespace.includes('\n') ? '\n' : ' ') : '';
+	const edge = (whitespace: string | undefined) => (whitespace ? (whitespace.includes('\n') ? '\n' : ' ') : '');
 	return edge(/^\s+/.exec(source)?.[0]) + text + edge(/\s+$/.exec(source)?.[0]);
 }
 
@@ -130,7 +128,10 @@ export function getChatFindTextParts(item: IChatResponseViewModel): IChatFindTex
 				// A model router's decision drawn as a card stands in for the text of its response, so what
 				// the card shows is indexed. No other notification is.
 				if (part.presentation === 'modelRouterDecision' && part.modelRouterDecision) {
-					parts.push({ partIndex, text: getChatModelRouterDecisionCardFindText(part.modelRouterDecision, markdown => renderAsPlaintext(markdown, FIND_PLAINTEXT_OPTIONS)) });
+					parts.push({
+						partIndex,
+						text: getChatModelRouterDecisionCardFindText(part.modelRouterDecision, markdown => renderAsPlaintext(markdown, FIND_PLAINTEXT_OPTIONS))
+					});
 				}
 				break;
 			}

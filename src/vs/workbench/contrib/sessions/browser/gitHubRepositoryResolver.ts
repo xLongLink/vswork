@@ -15,18 +15,26 @@ export interface IResolvedGitRepository {
 	readonly gitHub: IGitHubRemoteInfo | undefined;
 }
 
-export async function resolveGitRepositoryFromGitConfig(fileService: IFileService, workspaceUri: URI, supportedHosts?: readonly string[]): Promise<IResolvedGitRepository | undefined> {
+export async function resolveGitRepositoryFromGitConfig(
+	fileService: IFileService,
+	workspaceUri: URI,
+	supportedHosts?: readonly string[]
+): Promise<IResolvedGitRepository | undefined> {
 	const configUri = await findGitConfig(fileService, workspaceUri);
 	if (!configUri) {
 		return undefined;
 	}
 	const content = await readFileIfExists(fileService, configUri);
 	return {
-		gitHub: content === undefined ? undefined : parseGitHubRepositoryFromGitConfig(content, supportedHosts),
+		gitHub: content === undefined ? undefined : parseGitHubRepositoryFromGitConfig(content, supportedHosts)
 	};
 }
 
-export async function resolveGitHubRepositoryFromGitConfig(fileService: IFileService, workspaceUri: URI, supportedHosts?: readonly string[]): Promise<IGitHubRemoteInfo | undefined> {
+export async function resolveGitHubRepositoryFromGitConfig(
+	fileService: IFileService,
+	workspaceUri: URI,
+	supportedHosts?: readonly string[]
+): Promise<IGitHubRemoteInfo | undefined> {
 	return (await resolveGitRepositoryFromGitConfig(fileService, workspaceUri, supportedHosts))?.gitHub;
 }
 
@@ -128,9 +136,7 @@ async function readFileIfExists(fileService: IFileService, resource: URI): Promi
 }
 
 function stripQuotes(value: string): string {
-	return value.length >= 2 && value.startsWith('"') && value.endsWith('"')
-		? value.slice(1, -1)
-		: value;
+	return value.length >= 2 && value.startsWith('"') && value.endsWith('"') ? value.slice(1, -1) : value;
 }
 
 /** The value of a git `config` entry: without its quotes and its inline comment (`#` or `;` outside quotes). */

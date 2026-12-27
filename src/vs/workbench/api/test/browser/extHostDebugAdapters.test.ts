@@ -26,33 +26,37 @@ suite('Extension host inline debug adapters', () => {
 	const message: DebugProtocol.ProtocolMessage = { type: 'event', seq: 1 };
 
 	function createAdapter(implementation: vscode.DebugAdapter) {
-		const proxy = new class extends mock<MainThreadDebugServiceShape>() {
-			override $registerDebugTypes(): void { }
-		};
-		const service = store.add(new class extends ExtHostDebugServiceBase {
-			createInlineAdapter() {
-				return this.createDebugAdapter(
-					new DebugAdapterInlineImplementation(implementation),
-					new ExtHostDebugSession(proxy, 'test', 'test', 'test', undefined, { type: 'test', request: 'launch', name: 'test' }, undefined)
-				);
-			}
-		}(
-			SingleProxyRPCProtocol(proxy),
-			new class extends mock<IExtHostWorkspace>() { },
-			upcastPartial<IExtHostExtensionService>({
-				async getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
-					return new class extends mock<ExtensionDescriptionRegistry>() {
-						override readonly onDidChange = Event.None;
-						override getAllExtensionDescriptions() { return []; }
-					};
+		const proxy = new (class extends mock<MainThreadDebugServiceShape>() {
+			override $registerDebugTypes(): void {}
+		})();
+		const service = store.add(
+			new (class extends ExtHostDebugServiceBase {
+				createInlineAdapter() {
+					return this.createDebugAdapter(
+						new DebugAdapterInlineImplementation(implementation),
+						new ExtHostDebugSession(proxy, 'test', 'test', 'test', undefined, { type: 'test', request: 'launch', name: 'test' }, undefined)
+					);
 				}
-			}),
-			new class extends mock<IExtHostConfiguration>() { },
-			new class extends mock<IExtHostEditorTabs>() { },
-			new class extends mock<IExtHostVariableResolverProvider>() { },
-			new class extends mock<IExtHostCommands>() { },
-			new class extends mock<IExtHostTesting>() { }
-		));
+			})(
+				SingleProxyRPCProtocol(proxy),
+				new (class extends mock<IExtHostWorkspace>() {})(),
+				upcastPartial<IExtHostExtensionService>({
+					async getExtensionRegistry(): Promise<ExtensionDescriptionRegistry> {
+						return new (class extends mock<ExtensionDescriptionRegistry>() {
+							override readonly onDidChange = Event.None;
+							override getAllExtensionDescriptions() {
+								return [];
+							}
+						})();
+					}
+				}),
+				new (class extends mock<IExtHostConfiguration>() {})(),
+				new (class extends mock<IExtHostEditorTabs>() {})(),
+				new (class extends mock<IExtHostVariableResolverProvider>() {})(),
+				new (class extends mock<IExtHostCommands>() {})(),
+				new (class extends mock<IExtHostTesting>() {})()
+			)
+		);
 		const adapter = service.createInlineAdapter();
 		assert.ok(adapter);
 		return store.add(adapter);
@@ -63,8 +67,10 @@ suite('Extension host inline debug adapters', () => {
 		let disposed = 0;
 		const adapter = createAdapter({
 			onDidSendMessage: emitter.event,
-			handleMessage() { },
-			dispose() { disposed++; }
+			handleMessage() {},
+			dispose() {
+				disposed++;
+			}
 		});
 		await adapter.startSession();
 		await adapter.stopSession();
@@ -75,8 +81,8 @@ suite('Extension host inline debug adapters', () => {
 		const emitter = store.add(new Emitter<vscode.DebugProtocolMessage>());
 		const adapter = createAdapter({
 			onDidSendMessage: emitter.event,
-			handleMessage() { },
-			dispose() { }
+			handleMessage() {},
+			dispose() {}
 		});
 		adapter.dispose();
 		assert.strictEqual(emitter.hasListeners(), false);
@@ -90,7 +96,9 @@ suite('Extension host inline debug adapters', () => {
 			const adapter = createAdapter({
 				onDidSendMessage: emitter.event,
 				handleMessage: message => sent.push(message),
-				dispose() { emitter.fire(message); }
+				dispose() {
+					emitter.fire(message);
+				}
 			});
 			adapter.onMessage(() => received.push(name));
 			return adapter;
@@ -103,11 +111,14 @@ suite('Extension host inline debug adapters', () => {
 		second.sendMessage(message);
 		emitter.fire(message);
 		await second.stopSession();
-		assert.deepStrictEqual({ received, sent, hasListeners: emitter.hasListeners() }, {
-			received: ['first', 'second', 'second', 'second'],
-			sent: [message, message],
-			hasListeners: false
-		});
+		assert.deepStrictEqual(
+			{ received, sent, hasListeners: emitter.hasListeners() },
+			{
+				received: ['first', 'second', 'second', 'second'],
+				sent: [message, message],
+				hasListeners: false
+			}
+		);
 	});
 
 	test('stopping releases the subscription when implementation disposal throws', () => {
@@ -115,8 +126,10 @@ suite('Extension host inline debug adapters', () => {
 		const error = new Error('implementation disposal failed');
 		const adapter = createAdapter({
 			onDidSendMessage: emitter.event,
-			handleMessage() { },
-			dispose() { throw error; }
+			handleMessage() {},
+			dispose() {
+				throw error;
+			}
 		});
 		assert.throws(() => adapter.stopSession(), /^Error: implementation disposal failed$/);
 		assert.strictEqual(emitter.hasListeners(), false);

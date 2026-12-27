@@ -26,9 +26,25 @@ import { Workbench } from '../../../../browser/workbench.js';
 import { ISession, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionComparison, SessionComparisonParticipantRole } from '../../../../../workbench/contrib/sessions/common/sessionComparison.js';
 import { AICustomizationShortcutsWidget } from '../../../../../workbench/contrib/sessions/browser/aiCustomizationShortcutsWidget.js';
-import { DEFAULT_SESSIONS_GROUPINGS, getCustomizationsPresentation, getStoredSessionsGrouping, ISessionsViewGroupings, SessionsView, SessionsViewGroupingContext, SessionsViewGroupingState, sessionsViewOffersGrouping, SessionsViewSeparateGroupsAndWorkspacesContext, SessionsViewSortingContext } from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
+import {
+	DEFAULT_SESSIONS_GROUPINGS,
+	getCustomizationsPresentation,
+	getStoredSessionsGrouping,
+	ISessionsViewGroupings,
+	SessionsView,
+	SessionsViewGroupingContext,
+	SessionsViewGroupingState,
+	sessionsViewOffersGrouping,
+	SessionsViewSeparateGroupsAndWorkspacesContext,
+	SessionsViewSortingContext
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsView.js';
 import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
-import { AGENTS_MODE_SESSIONS_GROUPINGS, CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS, ChatViewSessionsGroupingState, EDITOR_WINDOW_SESSIONS_GROUPINGS } from '../../../../../workbench/contrib/sessions/browser/agentsView/editorWindowSessionsList.js';
+import {
+	AGENTS_MODE_SESSIONS_GROUPINGS,
+	CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS,
+	ChatViewSessionsGroupingState,
+	EDITOR_WINDOW_SESSIONS_GROUPINGS
+} from '../../../../../workbench/contrib/sessions/browser/agentsView/editorWindowSessionsList.js';
 import { SessionsGrouping, SessionsSorting } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { SESSIONS_LIST_INBOX_ENABLED_SETTING } from '../../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { workbenchInstantiationService } from '../../../../../workbench/test/browser/workbenchTestServices.js';
@@ -44,7 +60,11 @@ import '../../../../../workbench/contrib/sessions/browser/media/sessionsViewPane
 
 const CHAT_GROUPINGS = { offered: [...EDITOR_WINDOW_SESSIONS_GROUPINGS.offered, SessionsGrouping.Inbox], default: SessionsGrouping.Date };
 // The private keys under which the Chat view's list stores its grouping, which these tests write as another window would
-const CHAT_KEYS = { grouping: 'chatViewSessionsList.grouping', nonInboxGrouping: 'chatViewSessionsList.nonInboxGrouping', inboxLeft: { key: 'chatViewSessionsList.inboxLeft', keptBy: 'chat.viewSessions.sessionsList.enabled' } };
+const CHAT_KEYS = {
+	grouping: 'chatViewSessionsList.grouping',
+	nonInboxGrouping: 'chatViewSessionsList.nonInboxGrouping',
+	inboxLeft: { key: 'chatViewSessionsList.inboxLeft', keptBy: 'chat.viewSessions.sessionsList.enabled' }
+};
 
 const registerEditorTabHeightClass = Reflect.get(Workbench.prototype, 'registerEditorTabHeightClass') as (this: {
 	readonly mainContainer: HTMLElement;
@@ -54,12 +74,15 @@ const registerEditorTabHeightClass = Reflect.get(Workbench.prototype, 'registerE
 	};
 	_register<T extends IDisposable>(disposable: T): T;
 }) => void;
-const handleSessionOpened = Reflect.get(SessionsView.prototype, '_handleSessionOpened') as (this: {
-	readonly sessionComparisonService: { getComparisonForSession(resource: URI): ISessionComparison | undefined };
-	readonly sessionsService: { readonly slotPanes: IObservable<readonly ISessionGridPane[]> };
-	readonly layoutService: { mainContainer: HTMLElement; setPartHidden(hidden: boolean, part: string): void };
-	readonly hostLayoutService: { readonly sidePane?: { hideSidePane(): void } };
-}, session: ISession) => void;
+const handleSessionOpened = Reflect.get(SessionsView.prototype, '_handleSessionOpened') as (
+	this: {
+		readonly sessionComparisonService: { getComparisonForSession(resource: URI): ISessionComparison | undefined };
+		readonly sessionsService: { readonly slotPanes: IObservable<readonly ISessionGridPane[]> };
+		readonly layoutService: { mainContainer: HTMLElement; setPartHidden(hidden: boolean, part: string): void };
+		readonly hostLayoutService: { readonly sidePane?: { hideSidePane(): void } };
+	},
+	session: ISession
+) => void;
 const updateHeaderLayout = Reflect.get(SessionsView.prototype, 'updateHeaderLayout') as (this: {
 	readonly sessionsHeaders: ReadonlySet<{
 		readonly row: HTMLElement;
@@ -76,28 +99,41 @@ suite('Sessions - SessionsViewPane', () => {
 	test('keeps global customization actions operable before a draft session is bound', async () => {
 		const configurationService = new TestConfigurationService();
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService,
-			contextKeyService: () => disposables.add(new ContextKeyService(configurationService)),
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService,
+				contextKeyService: () => disposables.add(new ContextKeyService(configurationService))
+			},
+			disposables
+		);
 		instantiationService.stub(ISessionHost, upcastPartial<ISessionHost>({}));
 		const calls: string[] = [];
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-			override async executeCommand<T>(id: string): Promise<T | undefined> { calls.push(id); return undefined; }
-		});
+		instantiationService.stub(
+			ICommandService,
+			new (class extends mock<ICommandService>() {
+				override async executeCommand<T>(id: string): Promise<T | undefined> {
+					calls.push(id);
+					return undefined;
+				}
+			})()
+		);
 		instantiationService.stub(IMenuService, disposables.add(instantiationService.createInstance(MenuService)));
 		for (const menu of [Menus.NewSessionGlobalToolbar, Menus.SessionBarToolbar]) {
-			disposables.add(MenuRegistry.appendMenuItem(menu, {
-				command: { id: 'test.globalCustomization', title: 'Customizations', icon: Codicon.extensions },
-				group: 'navigation',
-			}));
+			disposables.add(
+				MenuRegistry.appendMenuItem(menu, {
+					command: { id: 'test.globalCustomization', title: 'Customizations', icon: Codicon.extensions },
+					group: 'navigation'
+				})
+			);
 		}
 		const toolbar = disposables.add(instantiationService.createInstance(SessionViewFloatingToolbar));
 		mainWindow.document.body.appendChild(toolbar.element);
 		disposables.add(toDisposable(() => toolbar.element.remove()));
 		toolbar.setSession(undefined);
-		const visibleButtons = () => [...toolbar.element.querySelectorAll<HTMLElement>('.codicon-extensions')]
-			.filter(button => button.closest<HTMLElement>('.chat-composite-bar-toolbar')!.style.display !== 'none');
+		const visibleButtons = () =>
+			[...toolbar.element.querySelectorAll<HTMLElement>('.codicon-extensions')].filter(
+				button => button.closest<HTMLElement>('.chat-composite-bar-toolbar')!.style.display !== 'none'
+			);
 		const button = visibleButtons()[0];
 		assert.ok(button, toolbar.element.outerHTML);
 		button.click();
@@ -108,9 +144,15 @@ suite('Sessions - SessionsViewPane', () => {
 		visibleButtons()[0].click();
 		await timeout(0);
 		toolbar.setSession(undefined);
-		assert.deepStrictEqual({ calls, unbound, bound, unboundAgain: visibleButtons().length }, {
-			calls: ['test.globalCustomization', 'test.globalCustomization'], unbound: 1, bound: 1, unboundAgain: 1,
-		});
+		assert.deepStrictEqual(
+			{ calls, unbound, bound, unboundAgain: visibleButtons().length },
+			{
+				calls: ['test.globalCustomization', 'test.globalCustomization'],
+				unbound: 1,
+				bound: 1,
+				unboundAgain: 1
+			}
+		);
 	});
 
 	test('layout refresh places Customizations in the navigation only when separate navigation keeps it at the top', () => {
@@ -124,7 +166,7 @@ suite('Sessions - SessionsViewPane', () => {
 			chatEntitlementService: { sentimentObs: constObservable({ hidden: false }) },
 			separateNavigation: navigation,
 			customizationsAtBottom,
-			updateCustomizationsPresentation: (presentation: string, shortcuts: boolean) => calls.push([presentation, shortcuts]),
+			updateCustomizationsPresentation: (presentation: string, shortcuts: boolean) => calls.push([presentation, shortcuts])
 		};
 		const refresh = Reflect.get(SessionsView.prototype, 'refreshCustomizationsPresentation') as (this: typeof host) => void;
 		refresh.call(host);
@@ -142,7 +184,16 @@ suite('Sessions - SessionsViewPane', () => {
 		refresh.call(host);
 		customizationsAtBottom.set(false, undefined);
 		refresh.call(host);
-		assert.deepStrictEqual(calls, [['treatment', true], ['hidden', false], ['treatment', true], ['control', false], ['treatment', true], ['control', true], ['control', false], ['control', false]]);
+		assert.deepStrictEqual(calls, [
+			['treatment', true],
+			['hidden', false],
+			['treatment', true],
+			['control', false],
+			['treatment', true],
+			['control', true],
+			['control', false],
+			['control', false]
+		]);
 	});
 
 	test('floating toolbar view items follow their own draft rather than the focused session', () => {
@@ -154,7 +205,7 @@ suite('Sessions - SessionsViewPane', () => {
 			_toolbar: { context: undefined as ISession | undefined },
 			_toolbarContainer: { style: { display: '' } },
 			_globalToolbarContainer: { style: { display: '' } },
-			_setVisible: () => { },
+			_setVisible: () => {}
 		};
 		const setSession = SessionViewFloatingToolbar.prototype.setSession as (this: typeof host, session: ISession | undefined) => void;
 		const contexts: Array<string | undefined> = [];
@@ -177,12 +228,13 @@ suite('Sessions - SessionsViewPane', () => {
 			configurationService,
 			chatEntitlementService: { sentiment: { hidden: false } },
 			setGrouping: (grouping: SessionsGrouping) => selected.complete(grouping),
-			setSorting: () => assert.fail('Expected grouping selection'),
+			setSorting: () => assert.fail('Expected grouping selection')
 		};
 		const openSheet = Reflect.get(SessionsView.prototype, 'openSortGroupSheet') as (this: typeof host) => void;
 		openSheet.call(host);
-		const option = [...container.querySelectorAll<HTMLButtonElement>('.mobile-sort-group-sheet-item')]
-			.find(row => row.textContent?.trim() === 'Group by Environment');
+		const option = [...container.querySelectorAll<HTMLButtonElement>('.mobile-sort-group-sheet-item')].find(
+			row => row.textContent?.trim() === 'Group by Environment'
+		);
 		assert.ok(option);
 		const checked = option.getAttribute('aria-selected');
 		option.click();
@@ -197,7 +249,7 @@ suite('Sessions - SessionsViewPane', () => {
 		hidden = false,
 		chatList = false,
 		leaveInboxWithoutChat = false,
-		chatEnabledAtStart = true,
+		chatEnabledAtStart = true
 	) {
 		const sentimentChanged = disposables.add(new Emitter<void>());
 		const profileChange = disposables.add(new Emitter<DidChangeUserDataProfileEvent>());
@@ -210,7 +262,9 @@ suite('Sessions - SessionsViewPane', () => {
 			chatEnabled,
 			currentGrouping: undefined as SessionsGrouping | undefined,
 			groupings,
-			groupingState: chatList ? new ChatViewSessionsGroupingState(storageService, configurationService) : new SessionsViewGroupingState(undefined, storageService, configurationService),
+			groupingState: chatList
+				? new ChatViewSessionsGroupingState(storageService, configurationService)
+				: new SessionsViewGroupingState(undefined, storageService, configurationService),
 			leaveInboxWithoutChat,
 			configurationService,
 			storageService,
@@ -220,24 +274,44 @@ suite('Sessions - SessionsViewPane', () => {
 			currentSorting: SessionsSorting.Created,
 			currentInboxSorting: SessionsSorting.Updated,
 			sortingContextKey: SessionsViewSortingContext.bindTo(contextKeyService),
-			get sorting(): SessionsSorting { return Reflect.get(SessionsView.prototype, 'sorting', this); },
+			get sorting(): SessionsSorting {
+				return Reflect.get(SessionsView.prototype, 'sorting', this);
+			},
 			restoreSorting: Reflect.get(SessionsView.prototype, 'restoreSorting') as () => void,
 			readStoredSorting: Reflect.get(SessionsView.prototype, 'readStoredSorting') as (key: string) => SessionsSorting | undefined,
 			setSorting: SessionsView.prototype.setSorting,
 			_register: <T extends IDisposable>(disposable: T): T => disposables.add(disposable),
-			get grouping(): SessionsGrouping { return Reflect.get(SessionsView.prototype, 'grouping', this); },
-			get offeredGroupings(): readonly SessionsGrouping[] { return Reflect.get(SessionsView.prototype, 'offeredGroupings', this); },
-			get nonInboxGrouping(): SessionsGrouping { return Reflect.get(SessionsView.prototype, 'nonInboxGrouping', this); },
-			get storedNonInboxGrouping(): SessionsGrouping { return Reflect.get(SessionsView.prototype, 'storedNonInboxGrouping', this); },
+			get grouping(): SessionsGrouping {
+				return Reflect.get(SessionsView.prototype, 'grouping', this);
+			},
+			get offeredGroupings(): readonly SessionsGrouping[] {
+				return Reflect.get(SessionsView.prototype, 'offeredGroupings', this);
+			},
+			get nonInboxGrouping(): SessionsGrouping {
+				return Reflect.get(SessionsView.prototype, 'nonInboxGrouping', this);
+			},
+			get storedNonInboxGrouping(): SessionsGrouping {
+				return Reflect.get(SessionsView.prototype, 'storedNonInboxGrouping', this);
+			},
 			mountedNonInboxGrouping: undefined as SessionsGrouping | undefined,
 			inProfileTransition: false,
-			get inboxAvailable(): boolean { return Reflect.get(SessionsView.prototype, 'inboxAvailable', this); },
-			get canEnterInbox(): boolean { return Reflect.get(SessionsView.prototype, 'canEnterInbox', this); },
+			get inboxAvailable(): boolean {
+				return Reflect.get(SessionsView.prototype, 'inboxAvailable', this);
+			},
+			get canEnterInbox(): boolean {
+				return Reflect.get(SessionsView.prototype, 'canEnterInbox', this);
+			},
 			profileChange,
-			userDataProfileService: { currentProfile: toUserDataProfile('a', 'A', URI.file('/profiles/a'), URI.file('/cache')), onDidChangeCurrentProfile: profileChange.event },
+			userDataProfileService: {
+				currentProfile: toUserDataProfile('a', 'A', URI.file('/profiles/a'), URI.file('/cache')),
+				onDidChangeCurrentProfile: profileChange.event
+			},
 			sessionsControl: undefined as { readonly filters: { reload(): void }; resetSectionCollapseState(): void; update(): void } | undefined,
 			_store: disposables.add(new DisposableStore()),
-			readStoredGrouping: Reflect.get(SessionsView.prototype, 'readStoredGrouping') as () => { readonly grouping: SessionsGrouping | undefined; readonly seed: boolean },
+			readStoredGrouping: Reflect.get(SessionsView.prototype, 'readStoredGrouping') as () => {
+				readonly grouping: SessionsGrouping | undefined;
+				readonly seed: boolean;
+			},
 			initializeGrouping: Reflect.get(SessionsView.prototype, 'initializeGrouping') as () => void,
 			followProfileSwitches: Reflect.get(SessionsView.prototype, 'followProfileSwitches') as () => void,
 			restoreStoredGrouping: Reflect.get(SessionsView.prototype, 'restoreStoredGrouping') as () => void,
@@ -247,7 +321,7 @@ suite('Sessions - SessionsViewPane', () => {
 			leaveInbox: Reflect.get(SessionsView.prototype, 'leaveInbox') as () => void,
 			setGrouping: SessionsView.prototype.setGrouping,
 			toggleInbox: SessionsView.prototype.toggleInbox,
-			updateHeaderLayout: () => { },
+			updateHeaderLayout: () => {}
 		};
 		host.initializeGrouping();
 		host.restoreSorting();
@@ -272,16 +346,19 @@ suite('Sessions - SessionsViewPane', () => {
 		host.toggleInbox();
 		const backInInbox = shown();
 		const reloaded = createGroupingHost(configurationService, host.storageService);
-		assert.deepStrictEqual({ defaults, inboxChosen, ordinaryChosen, backInInbox, reloaded: { grouping: reloaded.grouping, sorting: reloaded.sorting } }, {
-			defaults: [
-				{ grouping: SessionsGrouping.Workspace, sorting: SessionsSorting.Created, checked: SessionsSorting.Created },
-				{ grouping: SessionsGrouping.Inbox, sorting: SessionsSorting.Updated, checked: SessionsSorting.Updated },
-			],
-			inboxChosen: { grouping: SessionsGrouping.Inbox, sorting: SessionsSorting.Created, checked: SessionsSorting.Created },
-			ordinaryChosen: { grouping: SessionsGrouping.Workspace, sorting: SessionsSorting.Updated, checked: SessionsSorting.Updated },
-			backInInbox: { grouping: SessionsGrouping.Inbox, sorting: SessionsSorting.Created, checked: SessionsSorting.Created },
-			reloaded: { grouping: SessionsGrouping.Inbox, sorting: SessionsSorting.Created },
-		});
+		assert.deepStrictEqual(
+			{ defaults, inboxChosen, ordinaryChosen, backInInbox, reloaded: { grouping: reloaded.grouping, sorting: reloaded.sorting } },
+			{
+				defaults: [
+					{ grouping: SessionsGrouping.Workspace, sorting: SessionsSorting.Created, checked: SessionsSorting.Created },
+					{ grouping: SessionsGrouping.Inbox, sorting: SessionsSorting.Updated, checked: SessionsSorting.Updated }
+				],
+				inboxChosen: { grouping: SessionsGrouping.Inbox, sorting: SessionsSorting.Created, checked: SessionsSorting.Created },
+				ordinaryChosen: { grouping: SessionsGrouping.Workspace, sorting: SessionsSorting.Updated, checked: SessionsSorting.Updated },
+				backInInbox: { grouping: SessionsGrouping.Inbox, sorting: SessionsSorting.Created, checked: SessionsSorting.Created },
+				reloaded: { grouping: SessionsGrouping.Inbox, sorting: SessionsSorting.Created }
+			}
+		);
 	});
 
 	test('enabling Inbox leaves the current mode unchanged and disabling it restores the previous grouping', async () => {
@@ -300,14 +377,17 @@ suite('Sessions - SessionsViewPane', () => {
 		const disabled = host.grouping;
 		await configurationService.setUserConfiguration(SESSIONS_LIST_INBOX_ENABLED_SETTING, true);
 		host.updateInboxAvailability();
-		assert.deepStrictEqual({ initial, enabled, opened, disabled, reenabled: host.grouping, reloaded: createGroupingHost(configurationService, host.storageService).grouping }, {
-			initial: SessionsGrouping.Workspace,
-			enabled: SessionsGrouping.Workspace,
-			opened: SessionsGrouping.Inbox,
-			disabled: SessionsGrouping.Repository,
-			reenabled: SessionsGrouping.Repository,
-			reloaded: SessionsGrouping.Repository,
-		});
+		assert.deepStrictEqual(
+			{ initial, enabled, opened, disabled, reenabled: host.grouping, reloaded: createGroupingHost(configurationService, host.storageService).grouping },
+			{
+				initial: SessionsGrouping.Workspace,
+				enabled: SessionsGrouping.Workspace,
+				opened: SessionsGrouping.Inbox,
+				disabled: SessionsGrouping.Repository,
+				reenabled: SessionsGrouping.Repository,
+				reloaded: SessionsGrouping.Repository
+			}
+		);
 	});
 
 	test('Inbox restores each ordinary grouping across reloads without resetting section collapse state', () => {
@@ -317,7 +397,7 @@ suite('Sessions - SessionsViewPane', () => {
 			const host = createGroupingHost(configurationService);
 			host.setGrouping(grouping);
 			let resets = 0;
-			const control = { resetSectionCollapseState: () => resets++, update: () => { } };
+			const control = { resetSectionCollapseState: () => resets++, update: () => {} };
 			const initial = Object.assign(host, { sessionsControl: control });
 			initial.toggleInbox();
 			const restored = Object.assign(createGroupingHost(configurationService, host.storageService), { sessionsControl: control });
@@ -325,8 +405,14 @@ suite('Sessions - SessionsViewPane', () => {
 			restored.toggleInbox();
 			return { reloaded, restored: restored.grouping, resets };
 		});
-		assert.deepStrictEqual(results, [SessionsGrouping.Workspace, SessionsGrouping.Repository, SessionsGrouping.Environment, SessionsGrouping.Date]
-			.map(grouping => ({ reloaded: SessionsGrouping.Inbox, restored: grouping, resets: 0 })));
+		assert.deepStrictEqual(
+			results,
+			[SessionsGrouping.Workspace, SessionsGrouping.Repository, SessionsGrouping.Environment, SessionsGrouping.Date].map(grouping => ({
+				reloaded: SessionsGrouping.Inbox,
+				restored: grouping,
+				resets: 0
+			}))
+		);
 	});
 
 	test('selecting an ordinary grouping in Inbox updates the next toggle round trip', () => {
@@ -355,9 +441,15 @@ suite('Sessions - SessionsViewPane', () => {
 		await configurationService.setUserConfiguration(SESSIONS_LIST_INBOX_ENABLED_SETTING, false);
 		const disabled = createGroupingHost(configurationService, storageService).grouping;
 		await configurationService.setUserConfiguration(SESSIONS_LIST_INBOX_ENABLED_SETTING, true);
-		assert.deepStrictEqual({ enabled, fallback, disabled, reenabled: createGroupingHost(configurationService, storageService).grouping }, {
-			enabled: SessionsGrouping.Inbox, fallback: SessionsGrouping.Workspace, disabled: SessionsGrouping.Workspace, reenabled: SessionsGrouping.Workspace,
-		});
+		assert.deepStrictEqual(
+			{ enabled, fallback, disabled, reenabled: createGroupingHost(configurationService, storageService).grouping },
+			{
+				enabled: SessionsGrouping.Inbox,
+				fallback: SessionsGrouping.Workspace,
+				disabled: SessionsGrouping.Workspace,
+				reenabled: SessionsGrouping.Workspace
+			}
+		);
 	});
 
 	test('programmatic Inbox requests reject disabled Inbox and hidden AI', async () => {
@@ -375,18 +467,21 @@ suite('Sessions - SessionsViewPane', () => {
 		test(`restoring Inbox while AI is hidden by ${source} preserves the previous ordinary grouping`, () => {
 			const configurationService = new TestConfigurationService({
 				[SESSIONS_LIST_INBOX_ENABLED_SETTING]: true,
-				'chat.disableAIFeatures': source === 'configuration',
+				'chat.disableAIFeatures': source === 'configuration'
 			});
 			disposables.add(configurationService.onDidChangeConfigurationEmitter);
 			const storageService = disposables.add(new InMemoryStorageService());
 			storageService.store('sessionsViewPane.grouping', SessionsGrouping.Inbox, StorageScope.PROFILE, StorageTarget.USER);
 			storageService.store('sessionsViewPane.nonInboxGrouping', SessionsGrouping.Environment, StorageScope.PROFILE, StorageTarget.USER);
 			const host = createGroupingHost(configurationService, storageService, undefined, source === 'sentiment');
-			assert.deepStrictEqual({
-				grouping: host.grouping,
-				context: host.groupingContextKey.get(),
-				saved: storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE),
-			}, { grouping: SessionsGrouping.Environment, context: SessionsGrouping.Environment, saved: SessionsGrouping.Environment });
+			assert.deepStrictEqual(
+				{
+					grouping: host.grouping,
+					context: host.groupingContextKey.get(),
+					saved: storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE)
+				},
+				{ grouping: SessionsGrouping.Environment, context: SessionsGrouping.Environment, saved: SessionsGrouping.Environment }
+			);
 		});
 
 		test(`hiding AI through ${source} leaves Inbox and showing AI again does not reopen it`, async () => {
@@ -405,7 +500,7 @@ suite('Sessions - SessionsViewPane', () => {
 						affectsConfiguration: section => section === key,
 						affectedKeys: new Set([key]),
 						change: { keys: [key], overrides: [] },
-						source: ConfigurationTarget.USER,
+						source: ConfigurationTarget.USER
 					});
 				} else {
 					host.chatEntitlementService.sentiment.hidden = hidden;
@@ -417,13 +512,18 @@ suite('Sessions - SessionsViewPane', () => {
 				grouping: host.grouping,
 				context: host.groupingContextKey.get(),
 				saved: host.storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE),
-				updates,
+				updates
 			};
 			await setHidden(false);
-			assert.deepStrictEqual({ hidden, visibleAgain: host.grouping, reloaded: createGroupingHost(configurationService, host.storageService).grouping, updates }, {
-				hidden: { grouping: SessionsGrouping.Repository, context: SessionsGrouping.Repository, saved: SessionsGrouping.Repository, updates: 1 },
-				visibleAgain: SessionsGrouping.Repository, reloaded: SessionsGrouping.Repository, updates: 1,
-			});
+			assert.deepStrictEqual(
+				{ hidden, visibleAgain: host.grouping, reloaded: createGroupingHost(configurationService, host.storageService).grouping, updates },
+				{
+					hidden: { grouping: SessionsGrouping.Repository, context: SessionsGrouping.Repository, saved: SessionsGrouping.Repository, updates: 1 },
+					visibleAgain: SessionsGrouping.Repository,
+					reloaded: SessionsGrouping.Repository,
+					updates: 1
+				}
+			);
 		});
 	}
 
@@ -432,13 +532,20 @@ suite('Sessions - SessionsViewPane', () => {
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		const storageService = disposables.add(new InMemoryStorageService());
 		const createHost = (groupings: ISessionsViewGroupings | undefined) => ({
-			currentGrouping: getStoredSessionsGrouping(storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE), groupings?.offered ?? DEFAULT_SESSIONS_GROUPINGS),
+			currentGrouping: getStoredSessionsGrouping(
+				storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE),
+				groupings?.offered ?? DEFAULT_SESSIONS_GROUPINGS
+			),
 			groupings,
 			configurationService,
 			groupingState: new SessionsViewGroupingState(undefined, storageService, configurationService),
-			get grouping(): SessionsGrouping { return Reflect.get(SessionsView.prototype, 'grouping', this); },
-			get offeredGroupings(): readonly SessionsGrouping[] { return Reflect.get(SessionsView.prototype, 'offeredGroupings', this); },
-			updateHeaderLayout: () => { },
+			get grouping(): SessionsGrouping {
+				return Reflect.get(SessionsView.prototype, 'grouping', this);
+			},
+			get offeredGroupings(): readonly SessionsGrouping[] {
+				return Reflect.get(SessionsView.prototype, 'offeredGroupings', this);
+			},
+			updateHeaderLayout: () => {}
 		});
 		const setGrouping = SessionsView.prototype.setGrouping as (this: ReturnType<typeof createHost>, grouping: SessionsGrouping) => void;
 		const saved = () => storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE);
@@ -457,13 +564,16 @@ suite('Sessions - SessionsViewPane', () => {
 		const editorWindowGrouping = createGroupingHost(configurationService, storageService, EDITOR_WINDOW_SESSIONS_GROUPINGS).grouping;
 		const worktree = { agentsWindow: agentsWindowGrouping, editorWindow: editorWindowGrouping, saved: saved() };
 
-		assert.deepStrictEqual({ editorWindowDefault, fallback, notOffered, worktree, unknown: getStoredSessionsGrouping('unknown-grouping', DEFAULT_SESSIONS_GROUPINGS) }, {
-			editorWindowDefault: SessionsGrouping.Date,
-			fallback: { shown: SessionsGrouping.Date, saved: SessionsGrouping.Repository },
-			notOffered: { shown: SessionsGrouping.Date, saved: SessionsGrouping.Repository },
-			worktree: { agentsWindow: SessionsGrouping.Workspace, editorWindow: SessionsGrouping.Date, saved: 'worktree' },
-			unknown: undefined,
-		});
+		assert.deepStrictEqual(
+			{ editorWindowDefault, fallback, notOffered, worktree, unknown: getStoredSessionsGrouping('unknown-grouping', DEFAULT_SESSIONS_GROUPINGS) },
+			{
+				editorWindowDefault: SessionsGrouping.Date,
+				fallback: { shown: SessionsGrouping.Date, saved: SessionsGrouping.Repository },
+				notOffered: { shown: SessionsGrouping.Date, saved: SessionsGrouping.Repository },
+				worktree: { agentsWindow: SessionsGrouping.Workspace, editorWindow: SessionsGrouping.Date, saved: 'worktree' },
+				unknown: undefined
+			}
+		);
 	});
 
 	test('a stored choice of the former Workspaces & Groups grouping opens as Group by Workspace with groups and workspaces separate, also as the grouping Inbox returns to and while workspaces are off, and an explicit off stays otherwise, with a missing or invalid choice taken as the default', () => {
@@ -471,8 +581,17 @@ suite('Sessions - SessionsViewPane', () => {
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		// Workspaces are off: the host's context has no workspaces enabled
 		// `separate` is the stored choice, or null for none
-		const open = (grouping: string | undefined, nonInboxGrouping?: string, separate: string | null = 'false', storageService = disposables.add(new InMemoryStorageService())) => {
-			for (const [key, value] of [['sessionsViewPane.grouping', grouping], ['sessionsViewPane.nonInboxGrouping', nonInboxGrouping], ['sessionsViewPane.separateGroupsAndWorkspaces', separate]] as const) {
+		const open = (
+			grouping: string | undefined,
+			nonInboxGrouping?: string,
+			separate: string | null = 'false',
+			storageService = disposables.add(new InMemoryStorageService())
+		) => {
+			for (const [key, value] of [
+				['sessionsViewPane.grouping', grouping],
+				['sessionsViewPane.nonInboxGrouping', nonInboxGrouping],
+				['sessionsViewPane.separateGroupsAndWorkspaces', separate]
+			] as const) {
 				if (value !== undefined && value !== null) {
 					storageService.store(key, value, StorageScope.PROFILE, StorageTarget.USER);
 				}
@@ -482,39 +601,46 @@ suite('Sessions - SessionsViewPane', () => {
 				shown: host.grouping,
 				stored: storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE),
 				nonInbox: storageService.get('sessionsViewPane.nonInboxGrouping', StorageScope.PROFILE),
-				separate: host.groupingState.separateGroupsAndWorkspaces,
+				separate: host.groupingState.separateGroupsAndWorkspaces
 			};
 		};
 
 		const migratedStorage = disposables.add(new InMemoryStorageService());
 		const migrated = open('workspacesAndGroups', undefined, 'false', migratedStorage);
 
-		assert.deepStrictEqual({
-			migrated,
-			// Once migrated, opening again changes nothing
-			reopened: open(undefined, undefined, null, migratedStorage),
-			inInbox: open(SessionsGrouping.Inbox, 'workspacesAndGroups'),
-			explicitOff: open(SessionsGrouping.Workspace),
-			offWithoutGrouping: open(undefined),
-			unset: open(SessionsGrouping.Workspace, undefined, null),
-			invalid: open(SessionsGrouping.Workspace, undefined, 'maybe'),
-		}, {
-			migrated: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: true },
-			inInbox: { shown: SessionsGrouping.Inbox, stored: SessionsGrouping.Inbox, nonInbox: SessionsGrouping.Workspace, separate: true },
-			reopened: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: true },
-			explicitOff: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: false },
-			offWithoutGrouping: { shown: SessionsGrouping.Workspace, stored: undefined, nonInbox: undefined, separate: false },
-			unset: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: false },
-			invalid: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: false },
-		});
+		assert.deepStrictEqual(
+			{
+				migrated,
+				// Once migrated, opening again changes nothing
+				reopened: open(undefined, undefined, null, migratedStorage),
+				inInbox: open(SessionsGrouping.Inbox, 'workspacesAndGroups'),
+				explicitOff: open(SessionsGrouping.Workspace),
+				offWithoutGrouping: open(undefined),
+				unset: open(SessionsGrouping.Workspace, undefined, null),
+				invalid: open(SessionsGrouping.Workspace, undefined, 'maybe')
+			},
+			{
+				migrated: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: true },
+				inInbox: { shown: SessionsGrouping.Inbox, stored: SessionsGrouping.Inbox, nonInbox: SessionsGrouping.Workspace, separate: true },
+				reopened: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: true },
+				explicitOff: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: false },
+				offWithoutGrouping: { shown: SessionsGrouping.Workspace, stored: undefined, nonInbox: undefined, separate: false },
+				unset: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: false },
+				invalid: { shown: SessionsGrouping.Workspace, stored: SessionsGrouping.Workspace, nonInbox: undefined, separate: false }
+			}
+		);
 	});
 
-	test('two views of one profile, such as in two windows, show the same choice to separate groups and workspaces: the checkmark and the list follow the other view\'s toggle, and each toggle is reported', () => {
+	test(`two views of one profile, such as in two windows, show the same choice to separate groups and workspaces: the checkmark and the list follow the other view's toggle, and each toggle is reported`, () => {
 		const configurationService = new TestConfigurationService();
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		const storageService = disposables.add(new InMemoryStorageService());
 		const logged: { readonly name: string; readonly data: unknown }[] = [];
-		const telemetryService = upcastPartial<ITelemetryService>({ publicLog2: (name: string, data?: unknown) => { logged.push({ name, data }); } });
+		const telemetryService = upcastPartial<ITelemetryService>({
+			publicLog2: (name: string, data?: unknown) => {
+				logged.push({ name, data });
+			}
+		});
 		const createView = () => {
 			const contextKeyService = disposables.add(new ContextKeyService(configurationService));
 			const view = {
@@ -529,7 +655,7 @@ suite('Sessions - SessionsViewPane', () => {
 				followSeparateGroupsAndWorkspaces: Reflect.get(SessionsView.prototype, 'followSeparateGroupsAndWorkspaces') as () => void,
 				setSeparateGroupsAndWorkspaces: SessionsView.prototype.setSeparateGroupsAndWorkspaces,
 				toggleSeparateGroupsAndWorkspaces: SessionsView.prototype.toggleSeparateGroupsAndWorkspaces,
-				telemetryService,
+				telemetryService
 			};
 			view.separateGroupsAndWorkspacesContextKey.set(view.groupingState.separateGroupsAndWorkspaces);
 			view.followSeparateGroupsAndWorkspaces();
@@ -541,15 +667,24 @@ suite('Sessions - SessionsViewPane', () => {
 		const onInA = state();
 		b.toggleSeparateGroupsAndWorkspaces();
 
-		assert.deepStrictEqual({ onInA, offInB: state(), stored: a.groupingState.separateGroupsAndWorkspaces, logged }, {
-			onInA: [{ checked: true, updates: 1 }, { checked: true, updates: 1 }],
-			offInB: [{ checked: false, updates: 2 }, { checked: false, updates: 2 }],
-			stored: false,
-			logged: [
-				{ name: 'vscodeAgents.sessionsList/separateGroupsAndWorkspacesToggled', data: { enabled: true } },
-				{ name: 'vscodeAgents.sessionsList/separateGroupsAndWorkspacesToggled', data: { enabled: false } },
-			],
-		});
+		assert.deepStrictEqual(
+			{ onInA, offInB: state(), stored: a.groupingState.separateGroupsAndWorkspaces, logged },
+			{
+				onInA: [
+					{ checked: true, updates: 1 },
+					{ checked: true, updates: 1 }
+				],
+				offInB: [
+					{ checked: false, updates: 2 },
+					{ checked: false, updates: 2 }
+				],
+				stored: false,
+				logged: [
+					{ name: 'vscodeAgents.sessionsList/separateGroupsAndWorkspacesToggled', data: { enabled: true } },
+					{ name: 'vscodeAgents.sessionsList/separateGroupsAndWorkspacesToggled', data: { enabled: false } }
+				]
+			}
+		);
 	});
 
 	test('the phone sheet offers Separate Groups and Workspaces, checked as stored, only while grouped by workspace with workspaces on, and toggles it', async () => {
@@ -568,26 +703,31 @@ suite('Sessions - SessionsViewPane', () => {
 				chatEntitlementService: { sentiment: { hidden: false } },
 				toggleSeparateGroupsAndWorkspaces: () => chosen.complete('toggled'),
 				setGrouping: () => chosen.complete('grouping'),
-				setSorting: () => chosen.complete('sorting'),
+				setSorting: () => chosen.complete('sorting')
 			};
 			const openSheet = Reflect.get(SessionsView.prototype, 'openSortGroupSheet') as (this: typeof host) => void;
 			openSheet.call(host);
-			const row = [...container.querySelectorAll<HTMLButtonElement>('.mobile-sort-group-sheet-item')].find(candidate => candidate.textContent?.trim() === 'Separate Groups and Workspaces');
+			const row = [...container.querySelectorAll<HTMLButtonElement>('.mobile-sort-group-sheet-item')].find(
+				candidate => candidate.textContent?.trim() === 'Separate Groups and Workspaces'
+			);
 			const checked = row?.getAttribute('aria-selected');
 			// Without the row, the first row, a sorting, closes the sheet
 			(row ?? container.querySelector<HTMLButtonElement>('.mobile-sort-group-sheet-item'))!.click();
 			return { checked, chosen: await chosen.p };
 		};
 
-		assert.deepStrictEqual({
-			workspace: await offered(SessionsGrouping.Workspace, true),
-			workspacesOff: await offered(SessionsGrouping.Workspace, false),
-			byRepository: await offered(SessionsGrouping.Repository, true),
-		}, {
-			workspace: { checked: 'true', chosen: 'toggled' },
-			workspacesOff: { checked: undefined, chosen: 'sorting' },
-			byRepository: { checked: undefined, chosen: 'sorting' },
-		});
+		assert.deepStrictEqual(
+			{
+				workspace: await offered(SessionsGrouping.Workspace, true),
+				workspacesOff: await offered(SessionsGrouping.Workspace, false),
+				byRepository: await offered(SessionsGrouping.Repository, true)
+			},
+			{
+				workspace: { checked: 'true', chosen: 'toggled' },
+				workspacesOff: { checked: undefined, chosen: 'sorting' },
+				byRepository: { checked: undefined, chosen: 'sorting' }
+			}
+		);
 	});
 
 	test('the Chat view and the Agents window each remember their own grouping and Inbox Mode, across reloads', () => {
@@ -606,26 +746,33 @@ suite('Sessions - SessionsViewPane', () => {
 		agentsWindow.toggleInbox();
 		chatView.toggleInbox();
 		const afterAgentsInbox = { chat: chat().grouping, agents: agents().grouping };
-		assert.deepStrictEqual({ chatInitially, afterChatInbox, afterAgentsInbox, agentsSaved: storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE) }, {
-			chatInitially: SessionsGrouping.Date,
-			afterChatInbox: { chat: SessionsGrouping.Inbox, agents: SessionsGrouping.Repository },
-			afterAgentsInbox: { chat: SessionsGrouping.Environment, agents: SessionsGrouping.Inbox },
-			agentsSaved: SessionsGrouping.Inbox,
-		});
+		assert.deepStrictEqual(
+			{ chatInitially, afterChatInbox, afterAgentsInbox, agentsSaved: storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE) },
+			{
+				chatInitially: SessionsGrouping.Date,
+				afterChatInbox: { chat: SessionsGrouping.Inbox, agents: SessionsGrouping.Repository },
+				afterAgentsInbox: { chat: SessionsGrouping.Environment, agents: SessionsGrouping.Inbox },
+				agentsSaved: SessionsGrouping.Inbox
+			}
+		);
 	});
 
 	test('as the window switches to another profile, the Chat view shows the mode and filters that profile remembers without storing them, once the extension host is back, even where no value differs; the Agents window does not follow', () => {
 		const configurationService = new TestConfigurationService({ [SESSIONS_LIST_INBOX_ENABLED_SETTING]: true });
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		// One storage for both profiles: it holds the current profile's values, as a window's storage does
-		const storageService = disposables.add(new class extends InMemoryStorageService {
-			profile = 'a';
-			override hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean { return (scope as IUserDataProfile).id === this.profile; }
-		});
+		const storageService = disposables.add(
+			new (class extends InMemoryStorageService {
+				profile = 'a';
+				override hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean {
+					return (scope as IUserDataProfile).id === this.profile;
+				}
+			})()
+		);
 		const chatView = createGroupingHost(configurationService, storageService, CHAT_GROUPINGS, false, true, true);
 		const agentsWindow = createGroupingHost(configurationService, storageService);
 		let reloads = 0;
-		chatView.sessionsControl = { filters: { reload: () => reloads++ }, resetSectionCollapseState: () => { }, update: () => { } };
+		chatView.sessionsControl = { filters: { reload: () => reloads++ }, resetSectionCollapseState: () => {}, update: () => {} };
 		chatView.followProfileSwitches();
 		agentsWindow.followProfileSwitches();
 		chatView.setGrouping(SessionsGrouping.Environment);
@@ -637,8 +784,13 @@ suite('Sessions - SessionsViewPane', () => {
 			agentsWindow.chatEnabled.set(false);
 			const left = storageService.get(CHAT_KEYS.grouping, StorageScope.PROFILE);
 			const previous = chatView.userDataProfileService.currentProfile;
-			chatView.userDataProfileService.currentProfile = toUserDataProfile(profile, profile.toUpperCase(), URI.file(`/profiles/${profile}`), URI.file('/cache'));
-			chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => { } });
+			chatView.userDataProfileService.currentProfile = toUserDataProfile(
+				profile,
+				profile.toUpperCase(),
+				URI.file(`/profiles/${profile}`),
+				URI.file('/cache')
+			);
+			chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => {} });
 			storageService.profile = profile;
 			const written: string[] = [];
 			const listener = storageService.onDidChangeValue(StorageScope.PROFILE, undefined, disposables.add(new DisposableStore()))(e => written.push(e.key));
@@ -655,23 +807,30 @@ suite('Sessions - SessionsViewPane', () => {
 		storageService.store(CHAT_KEYS.grouping, SessionsGrouping.Environment, StorageScope.PROFILE, StorageTarget.MACHINE);
 		chatView.setGrouping(SessionsGrouping.Environment);
 		const noDelta = switchTo('a', SessionsGrouping.Environment);
-		assert.deepStrictEqual({ toB, noDelta, agents: agentsWindow.grouping }, {
-			toB: { whileChatStarts: SessionsGrouping.Inbox, grouping: SessionsGrouping.Inbox, written: [], reloads: 2 },
-			noDelta: { whileChatStarts: SessionsGrouping.Environment, grouping: SessionsGrouping.Environment, written: [], reloads: 3 },
-			agents: SessionsGrouping.Inbox,
-		});
+		assert.deepStrictEqual(
+			{ toB, noDelta, agents: agentsWindow.grouping },
+			{
+				toB: { whileChatStarts: SessionsGrouping.Inbox, grouping: SessionsGrouping.Inbox, written: [], reloads: 2 },
+				noDelta: { whileChatStarts: SessionsGrouping.Environment, grouping: SessionsGrouping.Environment, written: [], reloads: 3 },
+				agents: SessionsGrouping.Inbox
+			}
+		);
 	});
 
-	test('as the window switches to a profile in the same grouping, the Chat view shows the sorting that profile remembers, else the default rather than the previous profile\'s, without storing it', () => {
+	test(`as the window switches to a profile in the same grouping, the Chat view shows the sorting that profile remembers, else the default rather than the previous profile's, without storing it`, () => {
 		const configurationService = new TestConfigurationService({ [SESSIONS_LIST_INBOX_ENABLED_SETTING]: true });
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
-		const storageService = disposables.add(new class extends InMemoryStorageService {
-			profile = 'a';
-			override hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean { return (scope as IUserDataProfile).id === this.profile; }
-		});
+		const storageService = disposables.add(
+			new (class extends InMemoryStorageService {
+				profile = 'a';
+				override hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean {
+					return (scope as IUserDataProfile).id === this.profile;
+				}
+			})()
+		);
 		const chatView = createGroupingHost(configurationService, storageService, CHAT_GROUPINGS, false, true, true);
 		let updates = 0;
-		chatView.sessionsControl = { filters: { reload: () => { } }, resetSectionCollapseState: () => { }, update: () => updates++ };
+		chatView.sessionsControl = { filters: { reload: () => {} }, resetSectionCollapseState: () => {}, update: () => updates++ };
 		chatView.followProfileSwitches();
 		chatView.setSorting(SessionsSorting.Updated);
 		const before = { grouping: chatView.grouping, sorting: chatView.sorting, checked: chatView.sortingContextKey.get(), updates };
@@ -679,28 +838,35 @@ suite('Sessions - SessionsViewPane', () => {
 		chatView.chatEnabled.set(false);
 		const previous = chatView.userDataProfileService.currentProfile;
 		chatView.userDataProfileService.currentProfile = toUserDataProfile('b', 'B', URI.file('/profiles/b'), URI.file('/cache'));
-		chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => { } });
+		chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => {} });
 		storageService.profile = 'b';
 		storageService.remove('sessionsViewPane.sorting', StorageScope.PROFILE);
 		const written: string[] = [];
 		const listener = storageService.onDidChangeValue(StorageScope.PROFILE, undefined, disposables.add(new DisposableStore()))(e => written.push(e.key));
 		chatView.chatEnabled.set(true);
 		listener.dispose();
-		assert.deepStrictEqual({ before, after: { grouping: chatView.grouping, sorting: chatView.sorting, checked: chatView.sortingContextKey.get(), updates }, written }, {
-			before: { grouping: SessionsGrouping.Date, sorting: SessionsSorting.Updated, checked: SessionsSorting.Updated, updates: before.updates },
-			after: { grouping: SessionsGrouping.Date, sorting: SessionsSorting.Created, checked: SessionsSorting.Created, updates: before.updates + 1 },
-			written: [],
-		});
+		assert.deepStrictEqual(
+			{ before, after: { grouping: chatView.grouping, sorting: chatView.sorting, checked: chatView.sortingContextKey.get(), updates }, written },
+			{
+				before: { grouping: SessionsGrouping.Date, sorting: SessionsSorting.Updated, checked: SessionsSorting.Updated, updates: before.updates },
+				after: { grouping: SessionsGrouping.Date, sorting: SessionsSorting.Created, checked: SessionsSorting.Created, updates: before.updates + 1 },
+				written: []
+			}
+		);
 	});
 
 	test('as the window switches to a profile with Inbox off, the Chat view shows what that profile remembers, whichever of its settings and its storage arrives first, and stores nothing, so that profile keeps its Inbox; renaming the profile does not follow', async () => {
 		const switchToB = async (storageFirst: boolean) => {
 			const configurationService = new TestConfigurationService({ [SESSIONS_LIST_INBOX_ENABLED_SETTING]: true });
 			disposables.add(configurationService.onDidChangeConfigurationEmitter);
-			const storageService = disposables.add(new class extends InMemoryStorageService {
-				profile = 'a';
-				override hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean { return (scope as IUserDataProfile).id === this.profile; }
-			});
+			const storageService = disposables.add(
+				new (class extends InMemoryStorageService {
+					profile = 'a';
+					override hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean {
+						return (scope as IUserDataProfile).id === this.profile;
+					}
+				})()
+			);
 			const keys = CHAT_KEYS;
 			const chatView = createGroupingHost(configurationService, storageService, CHAT_GROUPINGS, false, true, true);
 			chatView.followProfileSwitches();
@@ -709,10 +875,20 @@ suite('Sessions - SessionsViewPane', () => {
 			// The extension host stops before the profile changes
 			chatView.chatEnabled.set(false);
 			const written: string[] = [];
-			disposables.add(storageService.onDidChangeValue(StorageScope.PROFILE, undefined, disposables.add(new DisposableStore()))(e => { if (!e.external) { written.push(e.key); } }));
+			disposables.add(
+				storageService.onDidChangeValue(
+					StorageScope.PROFILE,
+					undefined,
+					disposables.add(new DisposableStore())
+				)(e => {
+					if (!e.external) {
+						written.push(e.key);
+					}
+				})
+			);
 			const previous = chatView.userDataProfileService.currentProfile;
 			chatView.userDataProfileService.currentProfile = toUserDataProfile('b', 'B', URI.file('/profiles/b'), URI.file('/cache'));
-			chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => { } });
+			chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => {} });
 			const storage = () => {
 				storageService.profile = 'b';
 				storageService.store(keys.nonInboxGrouping, SessionsGrouping.Date, StorageScope.PROFILE, StorageTarget.MACHINE, true);
@@ -741,33 +917,40 @@ suite('Sessions - SessionsViewPane', () => {
 			chatView.toggleInbox();
 			const previous = chatView.userDataProfileService.currentProfile;
 			chatView.userDataProfileService.currentProfile = toUserDataProfile(previous.id, 'Renamed', previous.location, URI.file('/cache'));
-			chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => { } });
+			chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => {} });
 			// Another window stores another grouping
 			storageService.store(CHAT_KEYS.grouping, SessionsGrouping.Environment, StorageScope.PROFILE, StorageTarget.MACHINE, true);
 			return chatView.grouping;
 		};
 		const shown = { grouping: SessionsGrouping.Date, written: [], stored: SessionsGrouping.Inbox };
-		assert.deepStrictEqual({ settingsFirst: await switchToB(false), storageFirst: await switchToB(true), renamed: renamed() }, { settingsFirst: shown, storageFirst: shown, renamed: SessionsGrouping.Inbox });
+		assert.deepStrictEqual(
+			{ settingsFirst: await switchToB(false), storageFirst: await switchToB(true), renamed: renamed() },
+			{ settingsFirst: shown, storageFirst: shown, renamed: SessionsGrouping.Inbox }
+		);
 	});
 
-	test('as the window switches to a profile that groups the Chat view otherwise, outside Inbox, the view shows that grouping without resetting either profile\'s collapsed sections, whichever of its settings and its storage arrives first', async () => {
+	test(`as the window switches to a profile that groups the Chat view otherwise, outside Inbox, the view shows that grouping without resetting either profile's collapsed sections, whichever of its settings and its storage arrives first`, async () => {
 		const switchToB = async (storageFirst: boolean) => {
 			const configurationService = new TestConfigurationService({ [SESSIONS_LIST_INBOX_ENABLED_SETTING]: true });
 			disposables.add(configurationService.onDidChangeConfigurationEmitter);
-			const storageService = disposables.add(new class extends InMemoryStorageService {
-				profile = 'a';
-				override hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean { return (scope as IUserDataProfile).id === this.profile; }
-			});
+			const storageService = disposables.add(
+				new (class extends InMemoryStorageService {
+					profile = 'a';
+					override hasScope(scope: IAnyWorkspaceIdentifier | IUserDataProfile): boolean {
+						return (scope as IUserDataProfile).id === this.profile;
+					}
+				})()
+			);
 			const keys = CHAT_KEYS;
 			const chatView = createGroupingHost(configurationService, storageService, CHAT_GROUPINGS, false, true, true);
 			chatView.followProfileSwitches();
 			chatView.setGrouping(SessionsGrouping.Environment);
 			let resets = 0;
-			chatView.sessionsControl = { filters: { reload: () => { } }, resetSectionCollapseState: () => resets++, update: () => { } };
+			chatView.sessionsControl = { filters: { reload: () => {} }, resetSectionCollapseState: () => resets++, update: () => {} };
 			chatView.chatEnabled.set(false);
 			const previous = chatView.userDataProfileService.currentProfile;
 			chatView.userDataProfileService.currentProfile = toUserDataProfile('b', 'B', URI.file('/profiles/b'), URI.file('/cache'));
-			chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => { } });
+			chatView.profileChange.fire({ previous, profile: chatView.userDataProfileService.currentProfile, join: () => {} });
 			const storage = () => {
 				storageService.profile = 'b';
 				storageService.store(keys.grouping, SessionsGrouping.Date, StorageScope.PROFILE, StorageTarget.MACHINE, true);
@@ -790,15 +973,17 @@ suite('Sessions - SessionsViewPane', () => {
 		assert.deepStrictEqual({ settingsFirst: await switchToB(false), storageFirst: await switchToB(true) }, { settingsFirst: shown, storageFirst: shown });
 	});
 
-	test('where the user turning the list off left the Chat view\'s Inbox, a window whose workspace keeps the list on opens in Inbox, others open at the grouping Inbox returns to, and choosing a grouping forgets it', () => {
+	test(`where the user turning the list off left the Chat view's Inbox, a window whose workspace keeps the list on opens in Inbox, others open at the grouping Inbox returns to, and choosing a grouping forgets it`, () => {
 		const keys = CHAT_KEYS;
 		const storageService = disposables.add(new InMemoryStorageService());
 		const window = (workspaceKeepsList: boolean) => {
-			const configurationService = new class extends TestConfigurationService {
+			const configurationService = new (class extends TestConfigurationService {
 				override inspect<T>(key: string): IConfigurationValue<T> {
-					return key === keys.inboxLeft.keptBy && workspaceKeepsList ? { ...super.inspect<T>(key), workspaceValue: true as T } : super.inspect<T>(key);
+					return key === keys.inboxLeft.keptBy && workspaceKeepsList
+						? { ...super.inspect<T>(key), workspaceValue: true as T }
+						: super.inspect<T>(key);
 				}
-			}({ [SESSIONS_LIST_INBOX_ENABLED_SETTING]: true });
+			})({ [SESSIONS_LIST_INBOX_ENABLED_SETTING]: true });
 			disposables.add(configurationService.onDidChangeConfigurationEmitter);
 			return createGroupingHost(configurationService, storageService, CHAT_GROUPINGS, false, true, true);
 		};
@@ -809,10 +994,13 @@ suite('Sessions - SessionsViewPane', () => {
 		storageService.store(keys.inboxLeft.key, true, StorageScope.PROFILE, StorageTarget.MACHINE);
 		const reopened = { kept: window(true).grouping, other: window(false).grouping };
 		window(false).setGrouping(SessionsGrouping.Date);
-		assert.deepStrictEqual({ reopened, afterChoosing: { left: storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false), kept: window(true).grouping } }, {
-			reopened: { kept: SessionsGrouping.Inbox, other: SessionsGrouping.Environment },
-			afterChoosing: { left: false, kept: SessionsGrouping.Date },
-		});
+		assert.deepStrictEqual(
+			{ reopened, afterChoosing: { left: storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false), kept: window(true).grouping } },
+			{
+				reopened: { kept: SessionsGrouping.Inbox, other: SessionsGrouping.Environment },
+				afterChoosing: { left: false, kept: SessionsGrouping.Date }
+			}
+		);
 	});
 
 	test('each Chat view returns from Inbox to the grouping it left for Inbox, even where another window entered Inbox from another one since, and the next Chat view opens with the one stored last', () => {
@@ -827,13 +1015,16 @@ suite('Sessions - SessionsViewPane', () => {
 		windowB.setGrouping(SessionsGrouping.Environment);
 		windowB.toggleInbox();
 		windowA.toggleInbox();
-		assert.deepStrictEqual({ windowA: windowA.grouping, next: chat().grouping }, {
-			windowA: SessionsGrouping.Date,
-			next: SessionsGrouping.Date,
-		});
+		assert.deepStrictEqual(
+			{ windowA: windowA.grouping, next: chat().grouping },
+			{
+				windowA: SessionsGrouping.Date,
+				next: SessionsGrouping.Date
+			}
+		);
 	});
 
-	test('the Chat view leaves Inbox for its own previous grouping when the setting or AI turns off, and the Agents window\'s Inbox stays', async () => {
+	test(`the Chat view leaves Inbox for its own previous grouping when the setting or AI turns off, and the Agents window's Inbox stays`, async () => {
 		const configurationService = new TestConfigurationService({ [SESSIONS_LIST_INBOX_ENABLED_SETTING]: true });
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		const storageService = disposables.add(new InMemoryStorageService());
@@ -849,18 +1040,26 @@ suite('Sessions - SessionsViewPane', () => {
 		chatView.toggleInbox();
 		chatView.chatEntitlementService.sentiment.hidden = true;
 		chatView.sentimentChanged.fire();
-		assert.deepStrictEqual({ settingOff, aiHidden: chatView.grouping, reloaded: createGroupingHost(configurationService, storageService, CHAT_GROUPINGS, false, true).grouping }, {
-			settingOff: { chat: SessionsGrouping.Environment, agentsSaved: SessionsGrouping.Inbox },
-			aiHidden: SessionsGrouping.Environment,
-			reloaded: SessionsGrouping.Environment,
-		});
+		assert.deepStrictEqual(
+			{
+				settingOff,
+				aiHidden: chatView.grouping,
+				reloaded: createGroupingHost(configurationService, storageService, CHAT_GROUPINGS, false, true).grouping
+			},
+			{
+				settingOff: { chat: SessionsGrouping.Environment, agentsSaved: SessionsGrouping.Inbox },
+				aiHidden: SessionsGrouping.Environment,
+				reloaded: SessionsGrouping.Environment
+			}
+		);
 	});
 
-	test('the Chat view leaves Inbox as Chat goes, such as as its participant deactivates, and does not come back in it, but keeps the Inbox it restores while Chat starts; the Agents window\'s Inbox stays', () => {
+	test(`the Chat view leaves Inbox as Chat goes, such as as its participant deactivates, and does not come back in it, but keeps the Inbox it restores while Chat starts; the Agents window's Inbox stays`, () => {
 		const configurationService = new TestConfigurationService({ [SESSIONS_LIST_INBOX_ENABLED_SETTING]: true });
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		const storageService = disposables.add(new InMemoryStorageService());
-		const chat = (chatEnabledAtStart = true) => createGroupingHost(configurationService, storageService, CHAT_GROUPINGS, false, true, true, chatEnabledAtStart);
+		const chat = (chatEnabledAtStart = true) =>
+			createGroupingHost(configurationService, storageService, CHAT_GROUPINGS, false, true, true, chatEnabledAtStart);
 		const agentsWindow = createGroupingHost(configurationService, storageService);
 		agentsWindow.toggleInbox();
 		const chatView = chat();
@@ -871,12 +1070,15 @@ suite('Sessions - SessionsViewPane', () => {
 		agentsWindow.chatEnabled.set(false);
 		const chatGone = { chat: chatView.grouping, agents: agentsWindow.grouping };
 		chatView.chatEnabled.set(true);
-		assert.deepStrictEqual({ restoredWhileStarting, chatGone, chatBack: chatView.grouping, reloaded: chat().grouping }, {
-			restoredWhileStarting: SessionsGrouping.Inbox,
-			chatGone: { chat: SessionsGrouping.Environment, agents: SessionsGrouping.Inbox },
-			chatBack: SessionsGrouping.Environment,
-			reloaded: SessionsGrouping.Environment,
-		});
+		assert.deepStrictEqual(
+			{ restoredWhileStarting, chatGone, chatBack: chatView.grouping, reloaded: chat().grouping },
+			{
+				restoredWhileStarting: SessionsGrouping.Inbox,
+				chatGone: { chat: SessionsGrouping.Environment, agents: SessionsGrouping.Inbox },
+				chatBack: SessionsGrouping.Environment,
+				reloaded: SessionsGrouping.Environment
+			}
+		);
 	});
 
 	test('the Chat view stores its Inbox Mode on this machine, and starts from the grouping it shared with the Agents window, unless that is Inbox or one it does not offer', () => {
@@ -897,17 +1099,20 @@ suite('Sessions - SessionsViewPane', () => {
 		const chatView = chat(storageService);
 		chatView.setGrouping(SessionsGrouping.Environment);
 		chatView.toggleInbox();
-		assert.deepStrictEqual({
-			seeded,
-			reopenedAfterSharedChange,
-			machine: storageService.keys(StorageScope.PROFILE, StorageTarget.MACHINE).sort(),
-			user: storageService.keys(StorageScope.PROFILE, StorageTarget.USER),
-		}, {
-			seeded: [SessionsGrouping.Environment, SessionsGrouping.Date, SessionsGrouping.Date],
-			reopenedAfterSharedChange: SessionsGrouping.Environment,
-			machine: ['chatViewSessionsList.grouping', 'chatViewSessionsList.nonInboxGrouping'],
-			user: [],
-		});
+		assert.deepStrictEqual(
+			{
+				seeded,
+				reopenedAfterSharedChange,
+				machine: storageService.keys(StorageScope.PROFILE, StorageTarget.MACHINE).sort(),
+				user: storageService.keys(StorageScope.PROFILE, StorageTarget.USER)
+			},
+			{
+				seeded: [SessionsGrouping.Environment, SessionsGrouping.Date, SessionsGrouping.Date],
+				reopenedAfterSharedChange: SessionsGrouping.Environment,
+				machine: ['chatViewSessionsList.grouping', 'chatViewSessionsList.nonInboxGrouping'],
+				user: []
+			}
+		);
 	});
 
 	test('without Chat, the Chat view cannot enter Inbox, while the Agents window takes programmatic requests as before, the same mode too', () => {
@@ -927,10 +1132,16 @@ suite('Sessions - SessionsViewPane', () => {
 		const storageService = disposables.add(new InMemoryStorageService());
 		const host = createGroupingHost(configurationService, storageService, EDITOR_WINDOW_SESSIONS_GROUPINGS);
 		const updates: string[] = [];
-		host.sessionsControl = { filters: { reload: () => { } }, resetSectionCollapseState: () => updates.push('reset'), update: () => updates.push('update') };
+		host.sessionsControl = { filters: { reload: () => {} }, resetSectionCollapseState: () => updates.push('reset'), update: () => updates.push('update') };
 		host.updateHeaderLayout = () => updates.push('layout');
 		const offered = () => host.contextKeyService.contextMatchesRules(sessionsViewOffersGrouping(SessionsGrouping.Workspace));
-		const state = () => ({ shown: host.grouping, context: host.groupingContextKey.get(), saved: storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE), offered: offered(), updates: updates.splice(0) });
+		const state = () => ({
+			shown: host.grouping,
+			context: host.groupingContextKey.get(),
+			saved: storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE),
+			offered: offered(),
+			updates: updates.splice(0)
+		});
 
 		host.setGroupings(AGENTS_MODE_SESSIONS_GROUPINGS);
 		const entered = state();
@@ -945,12 +1156,39 @@ suite('Sessions - SessionsViewPane', () => {
 		host.setGroupings(EDITOR_WINDOW_SESSIONS_GROUPINGS);
 		const chosenInMode = state();
 
-		assert.deepStrictEqual({ entered, left, reentered, chosenInMode }, {
-			entered: { shown: SessionsGrouping.Workspace, context: SessionsGrouping.Workspace, saved: undefined, offered: true, updates: ['reset', 'update', 'layout'] },
-			left: { shown: SessionsGrouping.Date, context: SessionsGrouping.Date, saved: SessionsGrouping.Workspace, offered: false, updates: ['reset', 'update', 'layout'] },
-			reentered: { shown: SessionsGrouping.Workspace, context: SessionsGrouping.Workspace, saved: SessionsGrouping.Workspace, offered: true, updates: ['reset', 'update', 'layout'] },
-			chosenInMode: { shown: SessionsGrouping.Environment, context: SessionsGrouping.Environment, saved: SessionsGrouping.Environment, offered: false, updates: [] },
-		});
+		assert.deepStrictEqual(
+			{ entered, left, reentered, chosenInMode },
+			{
+				entered: {
+					shown: SessionsGrouping.Workspace,
+					context: SessionsGrouping.Workspace,
+					saved: undefined,
+					offered: true,
+					updates: ['reset', 'update', 'layout']
+				},
+				left: {
+					shown: SessionsGrouping.Date,
+					context: SessionsGrouping.Date,
+					saved: SessionsGrouping.Workspace,
+					offered: false,
+					updates: ['reset', 'update', 'layout']
+				},
+				reentered: {
+					shown: SessionsGrouping.Workspace,
+					context: SessionsGrouping.Workspace,
+					saved: SessionsGrouping.Workspace,
+					offered: true,
+					updates: ['reset', 'update', 'layout']
+				},
+				chosenInMode: {
+					shown: SessionsGrouping.Environment,
+					context: SessionsGrouping.Environment,
+					saved: SessionsGrouping.Environment,
+					offered: false,
+					updates: []
+				}
+			}
+		);
 	});
 
 	test('the Chat view, with no grouping of its own or shared with the Agents window, shows Workspace by default in Agents mode and Time outside it, storing neither', () => {
@@ -965,11 +1203,14 @@ suite('Sessions - SessionsViewPane', () => {
 		const entered = state();
 		host.setGroupings(CHAT_GROUPINGS);
 
-		assert.deepStrictEqual({ opened, entered, left: state() }, {
-			opened: { shown: SessionsGrouping.Date, saved: undefined },
-			entered: { shown: SessionsGrouping.Workspace, saved: undefined },
-			left: { shown: SessionsGrouping.Date, saved: undefined },
-		});
+		assert.deepStrictEqual(
+			{ opened, entered, left: state() },
+			{
+				opened: { shown: SessionsGrouping.Date, saved: undefined },
+				entered: { shown: SessionsGrouping.Workspace, saved: undefined },
+				left: { shown: SessionsGrouping.Date, saved: undefined }
+			}
+		);
 	});
 
 	test('a regular editor list keeps Time as its default and restores its chosen Workspace grouping after its scope narrows and widens', () => {
@@ -985,11 +1226,14 @@ suite('Sessions - SessionsViewPane', () => {
 		const narrowed = state();
 		host.setGroupings(allSessions);
 
-		assert.deepStrictEqual({ opened, narrowed, widened: state() }, {
-			opened: { shown: SessionsGrouping.Date, saved: undefined },
-			narrowed: { shown: SessionsGrouping.Date, saved: SessionsGrouping.Workspace },
-			widened: { shown: SessionsGrouping.Workspace, saved: SessionsGrouping.Workspace },
-		});
+		assert.deepStrictEqual(
+			{ opened, narrowed, widened: state() },
+			{
+				opened: { shown: SessionsGrouping.Date, saved: undefined },
+				narrowed: { shown: SessionsGrouping.Date, saved: SessionsGrouping.Workspace },
+				widened: { shown: SessionsGrouping.Workspace, saved: SessionsGrouping.Workspace }
+			}
+		);
 	});
 
 	test('the Chat view, in Inbox after leaving Agents mode from Workspace, leaves Inbox for a grouping it offers, by the toggle or as Inbox turns off', async () => {
@@ -997,7 +1241,7 @@ suite('Sessions - SessionsViewPane', () => {
 		disposables.add(configurationService.onDidChangeConfigurationEmitter);
 		const inInboxAfterLeavingMode = () => {
 			const host = createGroupingHost(configurationService, undefined, CHAT_GROUPINGS, false, true, true);
-			host.sessionsControl = { filters: { reload: () => { } }, resetSectionCollapseState: () => { }, update: () => { } };
+			host.sessionsControl = { filters: { reload: () => {} }, resetSectionCollapseState: () => {}, update: () => {} };
 			host.setGroupings(CHAT_VIEW_AGENTS_MODE_SESSIONS_GROUPINGS);
 			host.setGrouping(SessionsGrouping.Workspace);
 			host.toggleInbox();
@@ -1011,11 +1255,14 @@ suite('Sessions - SessionsViewPane', () => {
 		await configurationService.setUserConfiguration(SESSIONS_LIST_INBOX_ENABLED_SETTING, false);
 		inboxOff.updateInboxAvailability();
 
-		assert.deepStrictEqual({ leftMode, toggled: toggled.grouping, inboxOff: inboxOff.grouping }, {
-			leftMode: SessionsGrouping.Inbox,
-			toggled: SessionsGrouping.Date,
-			inboxOff: SessionsGrouping.Date,
-		});
+		assert.deepStrictEqual(
+			{ leftMode, toggled: toggled.grouping, inboxOff: inboxOff.grouping },
+			{
+				leftMode: SessionsGrouping.Inbox,
+				toggled: SessionsGrouping.Date,
+				inboxOff: SessionsGrouping.Date
+			}
+		);
 	});
 
 	for (const enabled of [false, true]) {
@@ -1027,23 +1274,34 @@ suite('Sessions - SessionsViewPane', () => {
 				currentGrouping: undefined as SessionsGrouping | undefined,
 				configurationService,
 				groupingState: new SessionsViewGroupingState(undefined, storageService, configurationService),
-				get grouping(): SessionsGrouping { return Reflect.get(SessionsView.prototype, 'grouping', this); },
-				get offeredGroupings(): readonly SessionsGrouping[] { return Reflect.get(SessionsView.prototype, 'offeredGroupings', this); },
-				updateHeaderLayout: () => { },
+				get grouping(): SessionsGrouping {
+					return Reflect.get(SessionsView.prototype, 'grouping', this);
+				},
+				get offeredGroupings(): readonly SessionsGrouping[] {
+					return Reflect.get(SessionsView.prototype, 'offeredGroupings', this);
+				},
+				updateHeaderLayout: () => {}
 			};
 			const initial = host.grouping;
 			const setGrouping = SessionsView.prototype.setGrouping as (this: typeof host, grouping: SessionsGrouping) => void;
 			setGrouping.call(host, initial);
 			await configurationService.setUserConfiguration(SESSIONS_LIST_INBOX_ENABLED_SETTING, !enabled);
 			const saved = storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE);
-			assert.deepStrictEqual({ selected: host.grouping, saved }, {
-				selected: SessionsGrouping.Workspace,
-				saved: SessionsGrouping.Workspace,
-			});
+			assert.deepStrictEqual(
+				{ selected: host.grouping, saved },
+				{
+					selected: SessionsGrouping.Workspace,
+					saved: SessionsGrouping.Workspace
+				}
+			);
 		});
 	}
 
-	for (const { enabled, hidden } of [{ enabled: false, hidden: false }, { enabled: true, hidden: false }, { enabled: true, hidden: true }]) {
+	for (const { enabled, hidden } of [
+		{ enabled: false, hidden: false },
+		{ enabled: true, hidden: false },
+		{ enabled: true, hidden: true }
+	]) {
 		test(`mobile grouping sheet excludes Inbox (${enabled}, hidden AI ${hidden})`, async () => {
 			const container = mainWindow.document.createElement('div');
 			const selected = new DeferredPromise<SessionsGrouping>();
@@ -1056,7 +1314,7 @@ suite('Sessions - SessionsViewPane', () => {
 				configurationService,
 				chatEntitlementService: { sentiment: { hidden } },
 				setGrouping: (grouping: SessionsGrouping) => selected.complete(grouping),
-				setSorting: () => assert.fail('Expected grouping selection'),
+				setSorting: () => assert.fail('Expected grouping selection')
 			};
 			const openSheet = Reflect.get(SessionsView.prototype, 'openSortGroupSheet') as (this: typeof host) => void;
 			openSheet.call(host);
@@ -1064,41 +1322,46 @@ suite('Sessions - SessionsViewPane', () => {
 			const inbox = options.find(row => row.textContent?.trim() === 'Inbox Mode');
 			const workspace = options.find(row => row.textContent?.trim() === 'Group by Workspace')!;
 			(inbox ?? workspace).click();
-			assert.deepStrictEqual({ offered: !!inbox, selected: await selected.p }, {
-				offered: false,
-				selected: SessionsGrouping.Workspace,
-			});
+			assert.deepStrictEqual(
+				{ offered: !!inbox, selected: await selected.p },
+				{
+					offered: false,
+					selected: SessionsGrouping.Workspace
+				}
+			);
 		});
 	}
 
 	test('selects control and treatment presentations only when AI UI is visible on desktop', () => {
-		assert.deepStrictEqual({
-			control: getCustomizationsPresentation(false, true, false, false),
-			treatment: getCustomizationsPresentation(false, true, false, true),
-			phone: getCustomizationsPresentation(true, true, false, true),
-			aiDisabled: getCustomizationsPresentation(false, false, false, true),
-			aiHidden: getCustomizationsPresentation(false, true, true, true),
-		}, {
-			control: 'control',
-			treatment: 'treatment',
-			phone: 'hidden',
-			aiDisabled: 'hidden',
-			aiHidden: 'hidden',
-		});
+		assert.deepStrictEqual(
+			{
+				control: getCustomizationsPresentation(false, true, false, false),
+				treatment: getCustomizationsPresentation(false, true, false, true),
+				phone: getCustomizationsPresentation(true, true, false, true),
+				aiDisabled: getCustomizationsPresentation(false, false, false, true),
+				aiHidden: getCustomizationsPresentation(false, true, true, true)
+			},
+			{
+				control: 'control',
+				treatment: 'treatment',
+				phone: 'hidden',
+				aiDisabled: 'hidden',
+				aiHidden: 'hidden'
+			}
+		);
 	});
 
 	test('preserves Customizations and Automations focus while switching presentations', () => {
-		const updatePresentation = Reflect.get(SessionsView.prototype, 'updateCustomizationsPresentation') as
-			(this: ReturnType<typeof createHost>, presentation: 'hidden' | 'control' | 'treatment') => void;
+		const updatePresentation = Reflect.get(SessionsView.prototype, 'updateCustomizationsPresentation') as (
+			this: ReturnType<typeof createHost>,
+			presentation: 'hidden' | 'control' | 'treatment'
+		) => void;
 
-		function createHost(
-			presentation: 'hidden' | 'control' | 'treatment',
-			focused: 'customizations' | 'automations',
-		) {
+		function createHost(presentation: 'hidden' | 'control' | 'treatment', focused: 'customizations' | 'automations') {
 			const calls: string[] = [];
 			const widget = {
 				hasFocus: () => presentation === 'control' && focused === 'customizations',
-				focus: () => calls.push('focusControlCustomizations'),
+				focus: () => calls.push('focusControlCustomizations')
 			};
 			const sessionsControl = {
 				isCustomizationsFocused: () => presentation === 'treatment' && focused === 'customizations',
@@ -1106,13 +1369,13 @@ suite('Sessions - SessionsViewPane', () => {
 				updateNavigationVisibility: () => calls.push('updateTreeNavigation'),
 				focusCustomizations: () => calls.push('focusTreatmentCustomizations'),
 				focusAutomations: () => calls.push('focusControlAutomations'),
-				focus: () => calls.push('focusSessions'),
+				focus: () => calls.push('focusSessions')
 			};
 			const rearrangeContextValues: boolean[] = [];
 			const host = {
 				configurationService: new TestConfigurationService(),
 				customizationsPresentation: presentation,
-				customizationsNavigationVisible: { set: () => { } },
+				customizationsNavigationVisible: { set: () => {} },
 				sessionsListRearrangeContext: { set: (value: boolean) => rearrangeContextValues.push(value) },
 				_customizationsWidget: presentation === 'control' ? widget : undefined,
 				sessionsControl,
@@ -1127,7 +1390,7 @@ suite('Sessions - SessionsViewPane', () => {
 				},
 				layoutSidebarSplitView: () => calls.push('layout'),
 				calls,
-				rearrangeContextValues,
+				rearrangeContextValues
 			};
 			return host;
 		}
@@ -1139,40 +1402,24 @@ suite('Sessions - SessionsViewPane', () => {
 		const hiddenCustomizations = createHost('treatment', 'customizations');
 		updatePresentation.call(hiddenCustomizations, 'hidden');
 
-		assert.deepStrictEqual({
-			controlCustomizations: controlCustomizations.calls,
-			treatmentAutomations: treatmentAutomations.calls,
-			hiddenCustomizations: hiddenCustomizations.calls,
-			rearrangeContextValues: [
-				controlCustomizations.rearrangeContextValues,
-				treatmentAutomations.rearrangeContextValues,
-				hiddenCustomizations.rearrangeContextValues,
-			],
-		}, {
-			controlCustomizations: [
-				'updateHeader',
-				'updateTreeNavigation',
-				'removePane',
-				'focusTreatmentCustomizations',
-				'layout',
-			],
-			treatmentAutomations: [
-				'updateHeader',
-				'updateTreeNavigation',
-				'removePane',
-				'createPane',
-				'focusControlAutomations',
-				'layout',
-			],
-			hiddenCustomizations: [
-				'updateHeader',
-				'updateTreeNavigation',
-				'removePane',
-				'focusSessions',
-				'layout',
-			],
-			rearrangeContextValues: [[true], [false], [false]],
-		});
+		assert.deepStrictEqual(
+			{
+				controlCustomizations: controlCustomizations.calls,
+				treatmentAutomations: treatmentAutomations.calls,
+				hiddenCustomizations: hiddenCustomizations.calls,
+				rearrangeContextValues: [
+					controlCustomizations.rearrangeContextValues,
+					treatmentAutomations.rearrangeContextValues,
+					hiddenCustomizations.rearrangeContextValues
+				]
+			},
+			{
+				controlCustomizations: ['updateHeader', 'updateTreeNavigation', 'removePane', 'focusTreatmentCustomizations', 'layout'],
+				treatmentAutomations: ['updateHeader', 'updateTreeNavigation', 'removePane', 'createPane', 'focusControlAutomations', 'layout'],
+				hiddenCustomizations: ['updateHeader', 'updateTreeNavigation', 'removePane', 'focusSessions', 'layout'],
+				rearrangeContextValues: [[true], [false], [false]]
+			}
+		);
 	});
 
 	test('does not reserve customization space on phones and restores the pane on desktop', () => {
@@ -1182,13 +1429,16 @@ suite('Sessions - SessionsViewPane', () => {
 		const instantiationService = disposables.add(new TestInstantiationService());
 		const customizationsPaneDisposables = disposables.add(new MutableDisposable<DisposableStore>());
 		const splitView = disposables.add(new SplitView(container));
-		splitView.addView({
-			element: mainWindow.document.createElement('div'),
-			minimumSize: 120,
-			maximumSize: Number.POSITIVE_INFINITY,
-			onDidChange: Event.None,
-			layout: () => { },
-		}, Sizing.Distribute);
+		splitView.addView(
+			{
+				element: mainWindow.document.createElement('div'),
+				minimumSize: 120,
+				maximumSize: Number.POSITIVE_INFINITY,
+				onDidChange: Event.None,
+				layout: () => {}
+			},
+			Sizing.Distribute
+		);
 		splitView.layout(600);
 		let disposedWidgets = 0;
 		let focusCalls = 0;
@@ -1198,9 +1448,9 @@ suite('Sessions - SessionsViewPane', () => {
 			desiredHeight: 200,
 			onDidChangeHeight: Event.None,
 			onDidToggleCollapsed: Event.None,
-			layout: () => { },
+			layout: () => {},
 			focus: () => focusCalls++,
-			dispose: () => disposedWidgets++,
+			dispose: () => disposedWidgets++
 		});
 		const host = {
 			layoutService: { mainContainer },
@@ -1224,7 +1474,7 @@ suite('Sessions - SessionsViewPane', () => {
 				host._customizationsWidget = undefined;
 				customizationsPaneDisposables.clear();
 				host.didInitializePaneSizes = false;
-			},
+			}
 		};
 		const updatePane = Reflect.get(SessionsView.prototype, 'updateCustomizationsPane') as (this: typeof host) => void;
 		const layoutPane = Reflect.get(SessionsView.prototype, 'layoutSidebarSplitView') as (this: typeof host) => void;
@@ -1235,7 +1485,7 @@ suite('Sessions - SessionsViewPane', () => {
 			customizations: container.querySelectorAll('.agent-sessions-customizations-section').length,
 			hasWidget: !!host._customizationsWidget,
 			disposedWidgets,
-			focusCalls,
+			focusCalls
 		});
 
 		updatePane.call(host);
@@ -1258,12 +1508,15 @@ suite('Sessions - SessionsViewPane', () => {
 		host.layoutSidebarSplitView();
 		focusCustomizations.call(host);
 
-		assert.deepStrictEqual({ phone, desktop, phoneAgain, desktopAgain: snapshot() }, {
-			phone: { panes: 1, sessionsHeight: 600, customizations: 0, hasWidget: false, disposedWidgets: 0, focusCalls: 0 },
-			desktop: { panes: 2, sessionsHeight: 400, customizations: 1, hasWidget: true, disposedWidgets: 0, focusCalls: 1 },
-			phoneAgain: { panes: 1, sessionsHeight: 600, customizations: 0, hasWidget: false, disposedWidgets: 1, focusCalls: 1 },
-			desktopAgain: { panes: 2, sessionsHeight: 400, customizations: 1, hasWidget: true, disposedWidgets: 1, focusCalls: 2 },
-		});
+		assert.deepStrictEqual(
+			{ phone, desktop, phoneAgain, desktopAgain: snapshot() },
+			{
+				phone: { panes: 1, sessionsHeight: 600, customizations: 0, hasWidget: false, disposedWidgets: 0, focusCalls: 0 },
+				desktop: { panes: 2, sessionsHeight: 400, customizations: 1, hasWidget: true, disposedWidgets: 0, focusCalls: 1 },
+				phoneAgain: { panes: 1, sessionsHeight: 600, customizations: 0, hasWidget: false, disposedWidgets: 1, focusCalls: 1 },
+				desktopAgain: { panes: 2, sessionsHeight: 400, customizations: 1, hasWidget: true, disposedWidgets: 1, focusCalls: 2 }
+			}
+		);
 	});
 
 	test('matches the default and compact editor tab heights', () => {
@@ -1284,10 +1537,12 @@ suite('Sessions - SessionsViewPane', () => {
 		const host = {
 			mainContainer: workbench,
 			editorGroupService: {
-				get partOptions() { return { tabHeight }; },
-				onDidChangeEditorPartOptions: editorPartOptionsChanged.event,
+				get partOptions() {
+					return { tabHeight };
+				},
+				onDidChangeEditorPartOptions: editorPartOptionsChanged.event
 			},
-			_register: <T extends IDisposable>(disposable: T) => disposables.add(disposable),
+			_register: <T extends IDisposable>(disposable: T) => disposables.add(disposable)
 		};
 
 		disposables.add(toDisposable(() => workbench.remove()));
@@ -1302,19 +1557,22 @@ suite('Sessions - SessionsViewPane', () => {
 		editorPartOptionsChanged.fire();
 		const restoredHeight = mainWindow.getComputedStyle(headerRow).height;
 
-		assert.deepStrictEqual({
-			defaultHeight,
-			compactHeight,
-			restoredHeight,
-			flexShrink: mainWindow.getComputedStyle(headerRow).flexShrink,
-			hasCompactClass: workbench.classList.contains('editor-tabs-compact-height'),
-		}, {
-			defaultHeight: '32px',
-			compactHeight: '28px',
-			restoredHeight: '32px',
-			flexShrink: '0',
-			hasCompactClass: false,
-		});
+		assert.deepStrictEqual(
+			{
+				defaultHeight,
+				compactHeight,
+				restoredHeight,
+				flexShrink: mainWindow.getComputedStyle(headerRow).flexShrink,
+				hasCompactClass: workbench.classList.contains('editor-tabs-compact-height')
+			},
+			{
+				defaultHeight: '32px',
+				compactHeight: '28px',
+				restoredHeight: '32px',
+				flexShrink: '0',
+				hasCompactClass: false
+			}
+		);
 	});
 
 	test('hides session details only when an active comparison participant is opened', () => {
@@ -1332,31 +1590,33 @@ suite('Sessions - SessionsViewPane', () => {
 					id: 'attempt',
 					role: SessionComparisonParticipantRole.Attempt,
 					harness: { providerId: 'test', sessionTypeId: 'test', label: 'Test' },
-					sessionResource: attempt.resource,
+					sessionResource: attempt.resource
 				},
 				{
 					id: 'judge',
 					role: SessionComparisonParticipantRole.Judge,
 					harness: { providerId: 'test', sessionTypeId: 'test', label: 'Test' },
-					sessionResource: judge.resource,
-				},
-			],
+					sessionResource: judge.resource
+				}
+			]
 		};
 		let hideSidePaneCalls = 0;
 		let currentComparison: ISessionComparison | undefined = comparison;
 		const visibleSessions = observableValue<readonly ISession[]>('visibleSessions', [attempt, judge]);
 		const host = {
 			sessionComparisonService: {
-				getComparisonForSession: () => currentComparison,
+				getComparisonForSession: () => currentComparison
 			},
-			sessionsService: { slotPanes: visibleSessions.map(sessions => sessions.map(session => upcastPartial<ISessionGridPane>({ session: constObservable(session) }))) },
+			sessionsService: {
+				slotPanes: visibleSessions.map(sessions => sessions.map(session => upcastPartial<ISessionGridPane>({ session: constObservable(session) })))
+			},
 			layoutService: {
 				mainContainer: mainWindow.document.createElement('div'),
-				setPartHidden: () => { },
+				setPartHidden: () => {}
 			},
 			hostLayoutService: {
-				sidePane: { hideSidePane: () => hideSidePaneCalls++ },
-			},
+				sidePane: { hideSidePane: () => hideSidePaneCalls++ }
+			}
 		};
 
 		handleSessionOpened.call(host, attempt);
@@ -1383,14 +1643,16 @@ suite('Sessions - SessionsViewPane', () => {
 		Object.defineProperty(headerRow, 'clientWidth', { configurable: true, value: 0 });
 		Object.defineProperty(headerLabel, 'clientWidth', { configurable: true, value: 0 });
 		const host = {
-			sessionsHeaders: new Set([{
-				row: headerRow,
-				label: headerLabel,
-				actions: headerActions,
-				toolbar: undefined,
-			}]),
+			sessionsHeaders: new Set([
+				{
+					row: headerRow,
+					label: headerLabel,
+					actions: headerActions,
+					toolbar: undefined
+				}
+			]),
 			layoutService: { mainContainer },
-			isFindWidgetOpen: false,
+			isFindWidgetOpen: false
 		};
 
 		updateHeaderLayout.call(host);
@@ -1398,12 +1660,15 @@ suite('Sessions - SessionsViewPane', () => {
 		Object.defineProperty(headerRow, 'clientWidth', { configurable: true, value: 200 });
 		updateHeaderLayout.call(host);
 
-		assert.deepStrictEqual({
-			transientDisplay,
-			narrowDisplay: headerLabel.style.display,
-		}, {
-			transientDisplay: '',
-			narrowDisplay: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				transientDisplay,
+				narrowDisplay: headerLabel.style.display
+			},
+			{
+				transientDisplay: '',
+				narrowDisplay: 'none'
+			}
+		);
 	});
 });

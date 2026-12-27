@@ -27,14 +27,14 @@ export class EnterAgentSessionProjectionAction extends Action2 {
 	constructor() {
 		super({
 			id: EnterAgentSessionProjectionAction.ID,
-			title: localize2('enterAgentSessionProjection', "Enter Agent Session Projection"),
+			title: localize2('enterAgentSessionProjection', 'Enter Agent Session Projection'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			precondition: ContextKeyExpr.and(
 				ChatContextKeys.enabled,
 				ContextKeyExpr.has(`config.${ChatConfiguration.AgentSessionProjectionEnabled}`),
 				inAgentSessionProjection.negate()
-			),
+			)
 		});
 	}
 
@@ -67,18 +67,15 @@ export class ExitAgentSessionProjectionAction extends Action2 {
 	constructor() {
 		super({
 			id: ExitAgentSessionProjectionAction.ID,
-			title: localize2('exitAgentSessionProjection', "Exit Agent Session Projection"),
+			title: localize2('exitAgentSessionProjection', 'Exit Agent Session Projection'),
 			category: CHAT_CATEGORY,
 			f1: true,
-			precondition: ContextKeyExpr.and(
-				ChatContextKeys.enabled,
-				inAgentSessionProjection
-			),
+			precondition: ContextKeyExpr.and(ChatContextKeys.enabled, inAgentSessionProjection),
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				primary: KeyCode.Escape,
-				when: inAgentSessionProjection,
-			},
+				when: inAgentSessionProjection
+			}
 		});
 	}
 
@@ -97,12 +94,13 @@ export class ToggleUnifiedAgentsBarAction extends ToggleTitleBarConfigAction {
 		super(
 			ChatConfiguration.UnifiedAgentsBar,
 			localize('toggle.agentQuickInput', 'Agent Quick Input'),
-			localize('toggle.agentQuickInputDescription', "Toggle Agent Quick Input, replacing the classic command center search box."), 7,
+			localize('toggle.agentQuickInputDescription', 'Toggle Agent Quick Input, replacing the classic command center search box.'),
+			7,
 			ContextKeyExpr.and(
 				ChatContextKeys.enabled,
 				IsCompactTitleBarContext.negate(),
 				ChatContextKeys.supported,
-				ContextKeyExpr.has('config.window.commandCenter'),
+				ContextKeyExpr.has('config.window.commandCenter')
 			)
 		);
 	}

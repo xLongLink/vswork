@@ -18,7 +18,7 @@ export class AiRelatedInformationService implements IAiRelatedInformationService
 
 	private readonly _providers: Map<RelatedInformationType, IAiRelatedInformationProvider[]> = new Map();
 
-	constructor(@ILogService private readonly logService: ILogService) { }
+	constructor(@ILogService private readonly logService: ILogService) {}
 
 	isEnabled(): boolean {
 		return this._providers.size > 0;
@@ -28,7 +28,6 @@ export class AiRelatedInformationService implements IAiRelatedInformationService
 		const providers = this._providers.get(type) ?? [];
 		providers.push(provider);
 		this._providers.set(type, providers);
-
 
 		return {
 			dispose: () => {
@@ -64,7 +63,7 @@ export class AiRelatedInformationService implements IAiRelatedInformationService
 
 		const stopwatch = StopWatch.create();
 
-		const cancellablePromises: Array<CancelablePromise<RelatedInformationResult[]>> = providers.map((provider) => {
+		const cancellablePromises: Array<CancelablePromise<RelatedInformationResult[]>> = providers.map(provider => {
 			return createCancelablePromise(async t => {
 				try {
 					const result = await provider.provideAiRelatedInformation(query, t);
@@ -78,20 +77,14 @@ export class AiRelatedInformationService implements IAiRelatedInformationService
 		});
 
 		try {
-			const results = await raceTimeout(
-				Promise.allSettled(cancellablePromises),
-				AiRelatedInformationService.DEFAULT_TIMEOUT,
-				() => {
-					cancellablePromises.forEach(p => p.cancel());
-					this.logService.warn('[AiRelatedInformationService]: Related information provider timed out');
-				}
-			);
+			const results = await raceTimeout(Promise.allSettled(cancellablePromises), AiRelatedInformationService.DEFAULT_TIMEOUT, () => {
+				cancellablePromises.forEach(p => p.cancel());
+				this.logService.warn('[AiRelatedInformationService]: Related information provider timed out');
+			});
 			if (!results) {
 				return [];
 			}
-			const result = results
-				.filter(r => r.status === 'fulfilled')
-				.flatMap(r => (r as PromiseFulfilledResult<RelatedInformationResult[]>).value);
+			const result = results.filter(r => r.status === 'fulfilled').flatMap(r => (r as PromiseFulfilledResult<RelatedInformationResult[]>).value);
 			return result;
 		} finally {
 			stopwatch.stop();

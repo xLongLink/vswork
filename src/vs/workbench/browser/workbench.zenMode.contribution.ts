@@ -24,54 +24,66 @@ import { ZenHideEditorTabsAction, ZenShowMultipleEditorTabsAction, ZenShowSingle
 	registry.registerConfiguration({
 		'id': 'zenMode',
 		'order': 9,
-		'title': localize('zenModeConfigurationTitle', "Zen Mode"),
+		'title': localize('zenModeConfigurationTitle', 'Zen Mode'),
 		'type': 'object',
 		'properties': {
 			'zenMode.fullScreen': {
 				'type': 'boolean',
 				'default': true,
-				'description': localize('zenMode.fullScreen', "Controls whether turning on Zen Mode also puts the workbench into full screen mode.")
+				'description': localize('zenMode.fullScreen', 'Controls whether turning on Zen Mode also puts the workbench into full screen mode.')
 			},
 			'zenMode.centerLayout': {
 				'type': 'boolean',
 				'default': true,
-				'description': localize('zenMode.centerLayout', "Controls whether turning on Zen Mode also centers the layout.")
+				'description': localize('zenMode.centerLayout', 'Controls whether turning on Zen Mode also centers the layout.')
 			},
 			'zenMode.showTabs': {
 				'type': 'string',
 				'enum': ['multiple', 'single', 'none'],
-				'description': localize('zenMode.showTabs', "Controls whether turning on Zen Mode should show multiple editor tabs, a single editor tab, or hide the editor title area completely."),
+				'description': localize(
+					'zenMode.showTabs',
+					'Controls whether turning on Zen Mode should show multiple editor tabs, a single editor tab, or hide the editor title area completely.'
+				),
 				'enumDescriptions': [
-					localize('zenMode.showTabs.multiple', "Each editor is displayed as a tab in the editor title area."),
-					localize('zenMode.showTabs.single', "The active editor is displayed as a single large tab in the editor title area."),
-					localize('zenMode.showTabs.none', "The editor title area is not displayed."),
+					localize('zenMode.showTabs.multiple', 'Each editor is displayed as a tab in the editor title area.'),
+					localize('zenMode.showTabs.single', 'The active editor is displayed as a single large tab in the editor title area.'),
+					localize('zenMode.showTabs.none', 'The editor title area is not displayed.')
 				],
 				'default': 'multiple'
 			},
 			'zenMode.hideStatusBar': {
 				'type': 'boolean',
 				'default': true,
-				'description': localize('zenMode.hideStatusBar', "Controls whether turning on Zen Mode also hides the status bar at the bottom of the workbench.")
+				'description': localize(
+					'zenMode.hideStatusBar',
+					'Controls whether turning on Zen Mode also hides the status bar at the bottom of the workbench.'
+				)
 			},
 			'zenMode.hideActivityBar': {
 				'type': 'boolean',
 				'default': true,
-				'description': localize('zenMode.hideActivityBar', "Controls whether turning on Zen Mode also hides the activity bar either at the left or right of the workbench.")
+				'description': localize(
+					'zenMode.hideActivityBar',
+					'Controls whether turning on Zen Mode also hides the activity bar either at the left or right of the workbench.'
+				)
 			},
 			'zenMode.hideLineNumbers': {
 				'type': 'boolean',
 				'default': true,
-				'description': localize('zenMode.hideLineNumbers', "Controls whether turning on Zen Mode also hides the editor line numbers.")
+				'description': localize('zenMode.hideLineNumbers', 'Controls whether turning on Zen Mode also hides the editor line numbers.')
 			},
 			'zenMode.restore': {
 				'type': 'boolean',
 				'default': true,
-				'description': localize('zenMode.restore', "Controls whether a window should restore to Zen Mode if it was exited in Zen Mode.")
+				'description': localize('zenMode.restore', 'Controls whether a window should restore to Zen Mode if it was exited in Zen Mode.')
 			},
 			'zenMode.silentNotifications': {
 				'type': 'boolean',
 				'default': true,
-				'description': localize('zenMode.silentNotifications', "Controls whether notifications do not disturb mode should be enabled while in Zen Mode. If true, only error notifications will pop out.")
+				'description': localize(
+					'zenMode.silentNotifications',
+					'Controls whether notifications do not disturb mode should be enabled while in Zen Mode. If true, only error notifications will pop out.'
+				)
 			}
 		}
 	});
@@ -87,7 +99,7 @@ registerAction2(ZenShowSingleEditorTabAction);
 
 MenuRegistry.appendMenuItem(MenuId.MenubarAppearanceMenu, {
 	submenu: MenuId.EditorTabsBarShowTabsZenModeSubmenu,
-	title: localize('tabBar', "Tab Bar"),
+	title: localize('tabBar', 'Tab Bar'),
 	group: '3_workbench_layout_move',
 	order: 10,
 	when: InEditorZenModeContext
@@ -95,36 +107,39 @@ MenuRegistry.appendMenuItem(MenuId.MenubarAppearanceMenu, {
 
 // --- Toggle Zen Mode
 
-registerAction2(class extends Action2 {
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.toggleZenMode',
+				title: {
+					...localize2('toggleZenMode', 'Toggle Zen Mode'),
+					mnemonicTitle: localize({ key: 'miToggleZenMode', comment: ['&& denotes a mnemonic'] }, 'Zen Mode')
+				},
+				precondition: IsAuxiliaryWindowFocusedContext.toNegated(),
+				category: Categories.View,
+				f1: true,
+				keybinding: {
+					weight: KeybindingWeight.WorkbenchContrib,
+					primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyZ)
+				},
+				toggled: InEditorZenModeContext,
+				menu: [
+					{
+						id: MenuId.MenubarAppearanceMenu,
+						group: '1_toggle_view',
+						order: 2,
+						when: IsSessionsWindowContext.negate()
+					}
+				]
+			});
+		}
 
-	constructor() {
-		super({
-			id: 'workbench.action.toggleZenMode',
-			title: {
-				...localize2('toggleZenMode', "Toggle Zen Mode"),
-				mnemonicTitle: localize({ key: 'miToggleZenMode', comment: ['&& denotes a mnemonic'] }, "Zen Mode"),
-			},
-			precondition: IsAuxiliaryWindowFocusedContext.toNegated(),
-			category: Categories.View,
-			f1: true,
-			keybinding: {
-				weight: KeybindingWeight.WorkbenchContrib,
-				primary: KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyCode.KeyZ)
-			},
-			toggled: InEditorZenModeContext,
-			menu: [{
-				id: MenuId.MenubarAppearanceMenu,
-				group: '1_toggle_view',
-				order: 2,
-				when: IsSessionsWindowContext.negate()
-			}]
-		});
+		run(accessor: ServicesAccessor): void {
+			return accessor.get(IWorkbenchLayoutService).toggleZenMode();
+		}
 	}
-
-	run(accessor: ServicesAccessor): void {
-		return accessor.get(IWorkbenchLayoutService).toggleZenMode();
-	}
-});
+);
 
 // --- Exit Zen Mode
 

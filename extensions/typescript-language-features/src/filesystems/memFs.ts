@@ -8,17 +8,12 @@ import * as vscode from 'vscode';
 import { Logger } from '../logging/logger';
 
 export class MemFs implements vscode.FileSystemProvider {
-
-	private readonly root = new FsDirectoryEntry(
-		new Map(),
-		0,
-		0,
-	);
+	private readonly root = new FsDirectoryEntry(new Map(), 0, 0);
 
 	constructor(
 		private readonly id: string,
-		private readonly logger: Logger,
-	) { }
+		private readonly logger: Logger
+	) {}
 
 	stat(uri: vscode.Uri): vscode.FileStat {
 		this.logger.trace(`MemFs.stat ${this.id}. uri: ${uri}`);
@@ -100,7 +95,7 @@ export class MemFs implements vscode.FileSystemProvider {
 			const dir = this.getParent(uri);
 			dir.contents.delete(basename(uri.path));
 			this._emitter.fire([{ type: vscode.FileChangeType.Deleted, uri }]);
-		} catch (e) { }
+		} catch (e) {}
 	}
 
 	createDirectory(uri: vscode.Uri): void {
@@ -154,7 +149,7 @@ export class MemFs implements vscode.FileSystemProvider {
 	private readonly _emitter = new vscode.EventEmitter<vscode.FileChangeEvent[]>();
 
 	readonly onDidChangeFile: vscode.Event<vscode.FileChangeEvent[]> = this._emitter.event;
-	private readonly watchers = new Map<string, Set<Symbol>>;
+	private readonly watchers = new Map<string, Set<Symbol>>();
 
 	watch(resource: vscode.Uri): vscode.Disposable {
 		if (!this.watchers.has(resource.path)) {
@@ -183,8 +178,8 @@ class FsFileEntry {
 	constructor(
 		public data: Uint8Array,
 		public readonly ctime: number,
-		public mtime: number,
-	) { }
+		public mtime: number
+	) {}
 }
 
 class FsDirectoryEntry {
@@ -197,8 +192,8 @@ class FsDirectoryEntry {
 	constructor(
 		public readonly contents: Map<string, FsEntry>,
 		public readonly ctime: number,
-		public readonly mtime: number,
-	) { }
+		public readonly mtime: number
+	) {}
 }
 
 type FsEntry = FsFileEntry | FsDirectoryEntry;

@@ -14,7 +14,6 @@ import { Barrier, timeout } from '../../../../base/common/async.js';
 import { acquirePort } from '../../../../base/parts/ipc/electron-browser/ipc.mp.js';
 
 export class SharedProcessService extends Disposable implements ISharedProcessService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly withSharedProcessConnection: Promise<MessagePortClient>;
@@ -67,7 +66,6 @@ export class SharedProcessService extends Disposable implements ISharedProcessSe
 	}
 
 	async createRawConnection(): Promise<MessagePort> {
-
 		// Await initialization of the shared process
 		await this.withSharedProcessConnection;
 

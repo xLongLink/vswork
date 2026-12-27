@@ -29,7 +29,7 @@ export const enum PlanNudgeId {
 	/** What the plan includes, in the center of the empty Chat view. */
 	ChatWelcome = 'chatWelcome',
 	/** Asking Copilot when a search finds nothing. */
-	SearchFallback = 'searchFallback',
+	SearchFallback = 'searchFallback'
 }
 
 /** Every suggestion, in the order they are listed for developer mode. */
@@ -38,7 +38,7 @@ export const PLAN_NUDGE_IDS: readonly PlanNudgeId[] = [
 	PlanNudgeId.AgentUsageLimit,
 	PlanNudgeId.ReviewChanges,
 	PlanNudgeId.SearchFallback,
-	PlanNudgeId.ChatWelcome,
+	PlanNudgeId.ChatWelcome
 ];
 
 /**
@@ -47,11 +47,7 @@ export const PLAN_NUDGE_IDS: readonly PlanNudgeId[] = [
  * entry points, such as a search fallback, do not count, so that they cannot use
  * up the budget, but they stop with the rest.
  */
-export const COUNTED_PLAN_NUDGES: readonly PlanNudgeId[] = [
-	PlanNudgeId.CustomizationFile,
-	PlanNudgeId.AgentUsageLimit,
-	PlanNudgeId.ReviewChanges,
-];
+export const COUNTED_PLAN_NUDGES: readonly PlanNudgeId[] = [PlanNudgeId.CustomizationFile, PlanNudgeId.AgentUsageLimit, PlanNudgeId.ReviewChanges];
 
 /** Suggestions in Chat, where the user already is, which the budget does not stop. */
 const IN_CHAT_PLAN_NUDGES: readonly PlanNudgeId[] = [PlanNudgeId.ChatWelcome];
@@ -88,7 +84,7 @@ export const enum PlanNudgeSurface {
 	/** A small inline hint in an editor, the Source Control view or a search. */
 	Hint = 'hint',
 	/** The center of the empty Chat view. */
-	ChatWelcome = 'chatWelcome',
+	ChatWelcome = 'chatWelcome'
 }
 
 export type PlanCredits =
@@ -127,7 +123,11 @@ const MIN_ADVERTISED_PERCENT_REMAINING = 20;
  * Describes the AI credits the user can still spend, or `undefined` when they
  * should not be advertised.
  */
-export function getPlanCredits(premium: IQuotaSnapshot | undefined, usageBasedBilling: boolean | undefined, resetDate: string | undefined): PlanCredits | undefined {
+export function getPlanCredits(
+	premium: IQuotaSnapshot | undefined,
+	usageBasedBilling: boolean | undefined,
+	resetDate: string | undefined
+): PlanCredits | undefined {
 	if (!premium || premium.hasQuota === false) {
 		return undefined;
 	}
@@ -141,7 +141,7 @@ export function getPlanCredits(premium: IQuotaSnapshot | undefined, usageBasedBi
 		return undefined;
 	}
 
-	const remaining = premium.quotaRemaining ?? (premium.entitlement ? premium.entitlement * premium.percentRemaining / 100 : undefined);
+	const remaining = premium.quotaRemaining ?? (premium.entitlement ? (premium.entitlement * premium.percentRemaining) / 100 : undefined);
 	if (remaining === undefined || remaining <= 0) {
 		return undefined;
 	}
@@ -182,7 +182,7 @@ const MODEL_FAMILIES: readonly { readonly name: string; readonly pattern: RegExp
 	{ name: 'Claude', pattern: /claude|anthropic/i },
 	{ name: 'GPT', pattern: /gpt|openai|codex|\bo[134]\b/i },
 	{ name: 'Gemini', pattern: /gemini|google/i },
-	{ name: 'Grok', pattern: /grok|xai/i },
+	{ name: 'Grok', pattern: /grok|xai/i }
 ];
 
 /**
@@ -192,9 +192,13 @@ const MODEL_FAMILIES: readonly { readonly name: string; readonly pattern: RegExp
  */
 function isPickableCopilotModel(model: IPlanModelInfo, copilotVendor: string | undefined): boolean {
 	// Auto picks a model for each request, so it does not stand for a model family
-	return (copilotVendor === undefined || model.vendor === copilotVendor)
-		&& !model.isBYOK && model.byokModelIdentifier === undefined
-		&& !!model.isUserSelectable && model.id !== AUTO_RAW_MODEL_ID;
+	return (
+		(copilotVendor === undefined || model.vendor === copilotVendor) &&
+		!model.isBYOK &&
+		model.byokModelIdentifier === undefined &&
+		!!model.isUserSelectable &&
+		model.id !== AUTO_RAW_MODEL_ID
+	);
 }
 
 /**
@@ -247,13 +251,15 @@ function compareVersions(a: readonly number[], b: readonly number[]): number {
  * as `Fast` or `(Preview)`, whose names are longer.
  */
 function compareModelCapability(a: IPlanModelInfo, b: IPlanModelInfo): number {
-	return (MODEL_CATEGORY_RANK[b.category ?? ''] ?? 0) - (MODEL_CATEGORY_RANK[a.category ?? ''] ?? 0)
-		|| (b.outputCost ?? 0) - (a.outputCost ?? 0)
-		|| (b.inputCost ?? 0) - (a.inputCost ?? 0)
-		|| (b.multiplierNumeric ?? 0) - (a.multiplierNumeric ?? 0)
-		|| compareVersions(getModelVersion(b.name), getModelVersion(a.name))
-		|| a.name.length - b.name.length
-		|| a.name.localeCompare(b.name);
+	return (
+		(MODEL_CATEGORY_RANK[b.category ?? ''] ?? 0) - (MODEL_CATEGORY_RANK[a.category ?? ''] ?? 0) ||
+		(b.outputCost ?? 0) - (a.outputCost ?? 0) ||
+		(b.inputCost ?? 0) - (a.inputCost ?? 0) ||
+		(b.multiplierNumeric ?? 0) - (a.multiplierNumeric ?? 0) ||
+		compareVersions(getModelVersion(b.name), getModelVersion(a.name)) ||
+		a.name.length - b.name.length ||
+		a.name.localeCompare(b.name)
+	);
 }
 
 /**
@@ -261,7 +267,12 @@ function compareModelCapability(a: IPlanModelInfo, b: IPlanModelInfo): number {
  * `claude opus` for `Claude Opus 5.5` and `Claude Opus 4.8 (fast mode) (preview)`.
  */
 function getModelLine(name: string): string {
-	return name.replace(/\([^)]*\)/g, '').replace(/\d+(?:\.\d+)*/g, '').replace(/[\s-]+/g, ' ').trim().toLowerCase();
+	return name
+		.replace(/\([^)]*\)/g, '')
+		.replace(/\d+(?:\.\d+)*/g, '')
+		.replace(/[\s-]+/g, ' ')
+		.trim()
+		.toLowerCase();
 }
 
 /**
@@ -269,8 +280,7 @@ function getModelLine(name: string): string {
  * base model before its variants, such as `(fast mode)`, whose names are longer.
  */
 function compareLineVersions(a: IPlanModelInfo, b: IPlanModelInfo): number {
-	return compareVersions(getModelVersion(a.name), getModelVersion(b.name))
-		|| b.name.length - a.name.length;
+	return compareVersions(getModelVersion(a.name), getModelVersion(b.name)) || b.name.length - a.name.length;
 }
 
 /**
@@ -301,7 +311,10 @@ function getMostCapableModel<T extends IPlanModelInfo>(models: readonly T[]): T 
  */
 export function findModelOfFamily<T extends IPlanModelInfo>(models: readonly T[], family: string, copilotVendor?: string): T | undefined {
 	const pattern = MODEL_FAMILIES.find(candidate => candidate.name === family)?.pattern;
-	return pattern && getMostCapableModel(models.filter(model => isPickableCopilotModel(model, copilotVendor) && pattern.test(`${model.family} ${model.id} ${model.name}`)));
+	return (
+		pattern &&
+		getMostCapableModel(models.filter(model => isPickableCopilotModel(model, copilotVendor) && pattern.test(`${model.family} ${model.id} ${model.name}`)))
+	);
 }
 
 /**
@@ -311,7 +324,11 @@ export function findModelOfFamily<T extends IPlanModelInfo>(models: readonly T[]
  * family that the organization disables makes room for the next one. It never
  * names models the user brought, so their ids can be logged.
  */
-export function getFlagshipModels(models: readonly IPlanModelInfo[], copilotVendor: string, max = 3): { readonly names: string[]; readonly ids: string[]; readonly hasMore: boolean } {
+export function getFlagshipModels(
+	models: readonly IPlanModelInfo[],
+	copilotVendor: string,
+	max = 3
+): { readonly names: string[]; readonly ids: string[]; readonly hasMore: boolean } {
 	const pickable = models.filter(model => isPickableCopilotModel(model, copilotVendor));
 	const names: string[] = [];
 	const ids: string[] = [];
@@ -344,11 +361,22 @@ export function formatPlanList(items: readonly string[], language: string, type:
  * The parts of a list as {@link formatPlanList} formats it, so that its items
  * can render differently from the separators between them.
  */
-export function getPlanListParts(items: readonly string[], language: string, type: PlanListType = 'conjunction'): { readonly value: string; readonly isItem: boolean }[] {
+export function getPlanListParts(
+	items: readonly string[],
+	language: string,
+	type: PlanListType = 'conjunction'
+): { readonly value: string; readonly isItem: boolean }[] {
 	try {
 		return new Intl.ListFormat(language, { type }).formatToParts(items).map(part => ({ value: part.value, isItem: part.type === 'element' }));
 	} catch {
-		return items.flatMap((item, index) => index ? [{ value: ', ', isItem: false }, { value: item, isItem: true }] : [{ value: item, isItem: true }]);
+		return items.flatMap((item, index) =>
+			index
+				? [
+						{ value: ', ', isItem: false },
+						{ value: item, isItem: true }
+					]
+				: [{ value: item, isItem: true }]
+		);
 	}
 }
 
@@ -403,8 +431,8 @@ export function getPlanCreditsAmount(credits: PlanCredits | undefined, language:
 	}
 	const amount = credits.remaining.toLocaleString(language);
 	return credits.unit === 'credits'
-		? localize('planAwareness.credits.amount', "{0} AI credits", amount)
-		: localize('planAwareness.premium.amount', "{0} premium requests", amount);
+		? localize('planAwareness.credits.amount', '{0} AI credits', amount)
+		: localize('planAwareness.premium.amount', '{0} premium requests', amount);
 }
 
 /**
@@ -417,29 +445,68 @@ export function getPlanFacts(summary: IPlanSummary, language: string): IPlanFact
 
 	const amount = getPlanCreditsAmount(summary.credits, language);
 	if (amount) {
-		facts.push(paidByOrganization
-			? planFact(localize('planAwareness.fact.credits.organization', "{0} available, paid by your organization", EMPHASIS), amount)
-			: planFact(localize('planAwareness.fact.credits.plan', "{0} available in your {1} plan", EMPHASIS, summary.planName), amount));
+		facts.push(
+			paidByOrganization
+				? planFact(localize('planAwareness.fact.credits.organization', '{0} available, paid by your organization', EMPHASIS), amount)
+				: planFact(localize('planAwareness.fact.credits.plan', '{0} available in your {1} plan', EMPHASIS, summary.planName), amount)
+		);
 	} else if (summary.credits?.kind === 'unlimited') {
-		facts.push(planFact(localize('planAwareness.fact.unlimited', "{0} in your {1} plan", EMPHASIS, summary.planName), localize('planAwareness.fact.unlimited.emphasis', "Unlimited Copilot usage")));
+		facts.push(
+			planFact(
+				localize('planAwareness.fact.unlimited', '{0} in your {1} plan', EMPHASIS, summary.planName),
+				localize('planAwareness.fact.unlimited.emphasis', 'Unlimited Copilot usage')
+			)
+		);
 	} else if (summary.credits?.kind === 'organizationCovered') {
-		facts.push(planFact(localize('planAwareness.fact.organizationCovered', "Copilot usage is {0}", EMPHASIS), localize('planAwareness.fact.organizationCovered.emphasis', "paid by your organization")));
+		facts.push(
+			planFact(
+				localize('planAwareness.fact.organizationCovered', 'Copilot usage is {0}', EMPHASIS),
+				localize('planAwareness.fact.organizationCovered.emphasis', 'paid by your organization')
+			)
+		);
 	} else {
-		facts.push(planFact(localize('planAwareness.fact.plan', "Included in your {0}", EMPHASIS), paidByOrganization
-			? localize('planAwareness.fact.plan.seat', "{0} seat", summary.planName)
-			: localize('planAwareness.fact.plan.individual', "{0} plan", summary.planName)));
+		facts.push(
+			planFact(
+				localize('planAwareness.fact.plan', 'Included in your {0}', EMPHASIS),
+				paidByOrganization
+					? localize('planAwareness.fact.plan.seat', '{0} seat', summary.planName)
+					: localize('planAwareness.fact.plan.individual', '{0} plan', summary.planName)
+			)
+		);
 	}
 
 	if (summary.models.length > 0) {
-		facts.push(summary.hasMoreModels
-			? planListFact(localize('planAwareness.fact.models.more', "{0}, …", EMPHASIS), { kind: 'model', names: summary.models, listType: 'unit' }, language)
-			: planListFact(localize('planAwareness.fact.models', "{0} models", EMPHASIS), { kind: 'model', names: summary.models, listType: 'conjunction' }, language));
+		facts.push(
+			summary.hasMoreModels
+				? planListFact(
+						localize('planAwareness.fact.models.more', '{0}, …', EMPHASIS),
+						{ kind: 'model', names: summary.models, listType: 'unit' },
+						language
+					)
+				: planListFact(
+						localize('planAwareness.fact.models', '{0} models', EMPHASIS),
+						{ kind: 'model', names: summary.models, listType: 'conjunction' },
+						language
+					)
+		);
 	} else if (summary.modelFamilies.length > 0) {
-		facts.push(planListFact(localize('planAwareness.fact.models', "{0} models", EMPHASIS), { kind: 'model', names: summary.modelFamilies, listType: 'conjunction' }, language));
+		facts.push(
+			planListFact(
+				localize('planAwareness.fact.models', '{0} models', EMPHASIS),
+				{ kind: 'model', names: summary.modelFamilies, listType: 'conjunction' },
+				language
+			)
+		);
 	}
 
 	if (summary.harnesses.length > 0) {
-		facts.push(planListFact(localize('planAwareness.fact.harnesses', "Use the {0} harness", EMPHASIS), { kind: 'harness', names: ['Copilot', ...summary.harnesses], listType: 'disjunction' }, language));
+		facts.push(
+			planListFact(
+				localize('planAwareness.fact.harnesses', 'Use the {0} harness', EMPHASIS),
+				{ kind: 'harness', names: ['Copilot', ...summary.harnesses], listType: 'disjunction' },
+				language
+			)
+		);
 	}
 
 	return facts;
@@ -455,15 +522,18 @@ export function getPlanCreditsSentence(summary: IPlanSummary, language: string):
 	const paidByOrganization = summary.paidByOrganization;
 	if (amount) {
 		return paidByOrganization
-			? planFact(localize('planAwareness.sentence.credits.organization', "You have {0} available, paid by your organization.", EMPHASIS), amount)
-			: planFact(localize('planAwareness.sentence.credits.plan', "You have {0} available in your {1} plan.", EMPHASIS, summary.planName), amount);
+			? planFact(localize('planAwareness.sentence.credits.organization', 'You have {0} available, paid by your organization.', EMPHASIS), amount)
+			: planFact(localize('planAwareness.sentence.credits.plan', 'You have {0} available in your {1} plan.', EMPHASIS, summary.planName), amount);
 	}
 	if (summary.credits?.kind === 'organizationCovered') {
-		return planFact(localize('planAwareness.sentence.organizationCovered', "Your organization pays for your Copilot usage."), '');
+		return planFact(localize('planAwareness.sentence.organizationCovered', 'Your organization pays for your Copilot usage.'), '');
 	}
-	return planFact(paidByOrganization
-		? localize('planAwareness.sentence.seat', "Included in your {0} seat.", summary.planName)
-		: localize('planAwareness.sentence.plan', "Included in your {0} plan.", summary.planName), '');
+	return planFact(
+		paidByOrganization
+			? localize('planAwareness.sentence.seat', 'Included in your {0} seat.', summary.planName)
+			: localize('planAwareness.sentence.plan', 'Included in your {0} plan.', summary.planName),
+		''
+	);
 }
 
 /**
@@ -473,7 +543,7 @@ export function getPlanCreditsSentence(summary: IPlanSummary, language: string):
 export function getPlanCreditsAvailableFact(summary: IPlanSummary, language: string): IPlanFact {
 	const amount = getPlanCreditsAmount(summary.credits, language);
 	return amount
-		? planFact(localize('planAwareness.fact.creditsAvailable', "You have {0} available.", EMPHASIS), amount)
+		? planFact(localize('planAwareness.fact.creditsAvailable', 'You have {0} available.', EMPHASIS), amount)
 		: getPlanCreditsSentence(summary, language);
 }
 
@@ -485,12 +555,12 @@ export function getPlanCreditsPhrase(summary: IPlanSummary, language: string): I
 	const amount = getPlanCreditsAmount(summary.credits, language);
 	if (amount) {
 		return summary.paidByOrganization
-			? planFact(localize('planAwareness.phrase.credits.organization', "{0} available, paid by your organization", EMPHASIS), amount)
-			: planFact(localize('planAwareness.phrase.credits.plan', "{0} available in your {1} plan", EMPHASIS, summary.planName), amount);
+			? planFact(localize('planAwareness.phrase.credits.organization', '{0} available, paid by your organization', EMPHASIS), amount)
+			: planFact(localize('planAwareness.phrase.credits.plan', '{0} available in your {1} plan', EMPHASIS, summary.planName), amount);
 	}
 	return summary.paidByOrganization
-		? planFact(localize('planAwareness.phrase.organization', "Paid by your organization"), '')
-		: planFact(localize('planAwareness.phrase.plan', "Included in your {0} plan", summary.planName), '');
+		? planFact(localize('planAwareness.phrase.organization', 'Paid by your organization'), '')
+		: planFact(localize('planAwareness.phrase.plan', 'Included in your {0} plan', summary.planName), '');
 }
 
 export interface IPlanNudgeState {
@@ -526,7 +596,7 @@ export const DEFAULT_PLAN_NUDGE_LIMITS: IPlanNudgeLimits = {
 	momentRepeatIntervalMs: 7 * 24 * 60 * 60 * 1000,
 	maxMomentShows: 3,
 	maxHintShows: 3,
-	maxSeenNudges: 2,
+	maxSeenNudges: 2
 };
 
 /**
@@ -549,7 +619,13 @@ export function isPlanNudgeBudgetUsed(state: IPlanNudgeState, limits: IPlanNudge
  * has seen a few different ones, moments are spaced out and shown a few times
  * each, and hints are shown a few times.
  */
-export function canShowPlanNudge(state: IPlanNudgeState, id: PlanNudgeId, surface: PlanNudgeSurface, now: number, limits: IPlanNudgeLimits = DEFAULT_PLAN_NUDGE_LIMITS): boolean {
+export function canShowPlanNudge(
+	state: IPlanNudgeState,
+	id: PlanNudgeId,
+	surface: PlanNudgeSurface,
+	now: number,
+	limits: IPlanNudgeLimits = DEFAULT_PLAN_NUDGE_LIMITS
+): boolean {
 	if (state.dismissed.includes(id)) {
 		return false;
 	}
@@ -582,7 +658,7 @@ export function recordPlanNudgeShown(state: IPlanNudgeState, id: PlanNudgeId, su
 		lastMomentShownAt: surface === PlanNudgeSurface.Moment ? now : state.lastMomentShownAt,
 		lastShownAt: { ...state.lastShownAt, [id]: now },
 		shownCounts: { ...state.shownCounts, [id]: (state.shownCounts[id] ?? 0) + 1 },
-		dismissed: state.dismissed,
+		dismissed: state.dismissed
 	};
 }
 
@@ -623,7 +699,7 @@ export function parsePlanNudgeState(raw: string | undefined): IPlanNudgeState {
 		lastMomentShownAt: typeof value.lastMomentShownAt === 'number' ? value.lastMomentShownAt : undefined,
 		lastShownAt: numbers(value.lastShownAt),
 		shownCounts: numbers(value.shownCounts),
-		dismissed: Array.isArray(value.dismissed) ? value.dismissed.filter((id): id is string => typeof id === 'string') : [],
+		dismissed: Array.isArray(value.dismissed) ? value.dismissed.filter((id): id is string => typeof id === 'string') : []
 	};
 }
 
@@ -682,7 +758,7 @@ export function parseTerminalAgents(configuration: readonly IChatPlanAwarenessTe
 			promptArguments: toStrings(entry.promptArguments),
 			modelFamily: typeof entry.modelFamily === 'string' ? getModelFamilyName(entry.modelFamily) : undefined,
 			limitReached,
-			limitApproaching: compilePatterns(entry.limitApproachingOutput),
+			limitApproaching: compilePatterns(entry.limitApproachingOutput)
 		});
 	}
 	return agents;
@@ -718,8 +794,8 @@ function splitCommandLine(commandLine: string): ICommandLineWord[] {
 		const char = commandLine[i];
 		if (/\s/.test(char)) {
 			endWord();
-		} else if (char === '\'') {
-			const end = commandLine.indexOf('\'', i + 1);
+		} else if (char === `'`) {
+			const end = commandLine.indexOf(`'`, i + 1);
 			value += commandLine.slice(i + 1, end === -1 ? undefined : end);
 			quoted = inWord = true;
 			i = end === -1 ? commandLine.length : end;
@@ -778,10 +854,15 @@ function findAgentPrompt(args: readonly ICommandLineWord[], promptArguments: rea
  * Detects a terminal command line that starts one of the given agents, and the
  * prompt it gives the agent.
  */
-export function parseAgentCommandLine(commandLine: string, agents: readonly ITerminalAgent[]): { readonly agent: ITerminalAgent; readonly prompt: string | undefined } | undefined {
+export function parseAgentCommandLine(
+	commandLine: string,
+	agents: readonly ITerminalAgent[]
+): { readonly agent: ITerminalAgent; readonly prompt: string | undefined } | undefined {
 	const words = splitCommandLine(commandLine);
 	for (const agent of agents) {
-		const command = agent.commands.find(command => command.length <= words.length && command.every((part, index) => !words[index].quoted && words[index].value === part));
+		const command = agent.commands.find(
+			command => command.length <= words.length && command.every((part, index) => !words[index].quoted && words[index].value === part)
+		);
 		if (command) {
 			return { agent, prompt: findAgentPrompt(words.slice(command.length), agent.promptArguments) };
 		}
@@ -826,7 +907,7 @@ export const enum CustomizationHintTreatment {
 	/** A string that replaces the text of the hint. `{credits}` and `{plan}` stand for the AI credits and the plan name. */
 	Text = 'chatPlanCustomizationHintText',
 	/** A string that replaces the label of the action that opens Copilot. */
-	Action = 'chatPlanCustomizationHintAction',
+	Action = 'chatPlanCustomizationHintAction'
 }
 
 /** The one line above the first line of a customization file. */
@@ -861,11 +942,16 @@ export function getCustomizationFileKind(uri: URI): CustomizationFileKind | unde
 		return 'instructions';
 	}
 	switch (getPromptFileType(uri)) {
-		case PromptsType.instructions: return 'instructions';
-		case PromptsType.skill: return 'skill';
-		case PromptsType.agent: return 'agent';
-		case PromptsType.prompt: return 'prompt';
-		default: return undefined;
+		case PromptsType.instructions:
+			return 'instructions';
+		case PromptsType.skill:
+			return 'skill';
+		case PromptsType.agent:
+			return 'agent';
+		case PromptsType.prompt:
+			return 'prompt';
+		default:
+			return undefined;
 	}
 }
 
@@ -881,7 +967,10 @@ export const MAX_RECENT_CHAT_REQUESTS = 4;
  * window stored too.
  */
 export function addRecentChatRequests(recentChatRequests: readonly number[], ...times: number[]): number[] {
-	return [...new Set([...recentChatRequests, ...times])].filter(time => time > 0).sort((a, b) => b - a).slice(0, MAX_RECENT_CHAT_REQUESTS);
+	return [...new Set([...recentChatRequests, ...times])]
+		.filter(time => time > 0)
+		.sort((a, b) => b - a)
+		.slice(0, MAX_RECENT_CHAT_REQUESTS);
 }
 
 /**
@@ -934,8 +1023,9 @@ export interface ICustomizationHintContext {
  */
 export function shouldShowCustomizationHint(context: ICustomizationHintContext, telemetryService: ITelemetryService): boolean {
 	const days = getInactiveDays(context.inactiveDays, DEFAULT_CUSTOMIZATION_HINT_INACTIVE_DAYS);
-	const inactive = isCopilotHardlyUsed(context.recentChatRequests, context.now, days, 1)
-		&& isCopilotHardlyUsed(context.recentChatRequests, context.now, CUSTOMIZATION_HINT_ACTIVE_PERIOD_DAYS, CUSTOMIZATION_HINT_ACTIVE_REQUESTS);
+	const inactive =
+		isCopilotHardlyUsed(context.recentChatRequests, context.now, days, 1) &&
+		isCopilotHardlyUsed(context.recentChatRequests, context.now, CUSTOMIZATION_HINT_ACTIVE_PERIOD_DAYS, CUSTOMIZATION_HINT_ACTIVE_REQUESTS);
 	if (inactive) {
 		logSettingExperimentTrigger(telemetryService, CUSTOMIZATION_HINT_SETTING_ID);
 	}
@@ -948,9 +1038,7 @@ export function shouldShowCustomizationHint(context: ICustomizationHintContext, 
 }
 
 function getInactiveDays(value: unknown, defaultDays: number): number {
-	return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_INACTIVE_DAYS
-		? value
-		: defaultDays;
+	return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= MAX_INACTIVE_DAYS ? value : defaultDays;
 }
 
 /**
@@ -979,19 +1067,22 @@ export function getCustomizationHintPresentation(
 	treatments: { readonly text: unknown; readonly action: unknown },
 	defaults: { readonly text: string; readonly credits: IPlanFact; readonly action: string },
 	values: { readonly credits: string | undefined; readonly plan: string },
-	telemetryService: ITelemetryService | undefined,
+	telemetryService: ITelemetryService | undefined
 ): ICustomizationHintPresentation {
 	if (telemetryService) {
 		logExperimentTrigger(telemetryService, CustomizationHintTreatment.Text);
 		logExperimentTrigger(telemetryService, CustomizationHintTreatment.Action);
 	}
 	const text = formatCustomizationHintText(treatments.text, values);
-	const action = typeof treatments.action === 'string' && treatments.action.trim() && treatments.action.length <= MAX_CUSTOMIZATION_HINT_ACTION_LENGTH ? treatments.action.trim() : undefined;
+	const action =
+		typeof treatments.action === 'string' && treatments.action.trim() && treatments.action.length <= MAX_CUSTOMIZATION_HINT_ACTION_LENGTH
+			? treatments.action.trim()
+			: undefined;
 	return {
 		// A text treatment replaces the whole text, so it decides what the hint says
 		text: text ? emphasize(text, values.credits) : emphasize(defaults.text, undefined),
 		credits: text ? undefined : defaults.credits,
-		action: action ?? defaults.action,
+		action: action ?? defaults.action
 	};
 }
 
@@ -1032,7 +1123,7 @@ export const enum ChatWelcomeTreatment {
 	 * without a budget per user. `{organization}`, which it requires, stands for
 	 * the emphasized organization, and `{plan}` for the plan name.
 	 */
-	OrganizationCoveredText = 'chatPlanChatWelcomeOrganizationCoveredText',
+	OrganizationCoveredText = 'chatPlanChatWelcomeOrganizationCoveredText'
 }
 
 export const DEFAULT_CHAT_WELCOME_INACTIVE_DAYS = 14;
@@ -1121,7 +1212,12 @@ const MAX_CHAT_WELCOME_FACT_LENGTH = 120;
  * than `maxLength`, without the emphasized placeholder or with another placeholder
  * that has no value.
  */
-export function formatPlanTextTreatment(template: unknown, values: { readonly [name: string]: string | undefined }, emphasized: string | undefined, maxLength: number): IPlanFact | undefined {
+export function formatPlanTextTreatment(
+	template: unknown,
+	values: { readonly [name: string]: string | undefined },
+	emphasized: string | undefined,
+	maxLength: number
+): IPlanFact | undefined {
 	if (typeof template !== 'string' || !template.trim() || template.length > maxLength) {
 		return undefined;
 	}
@@ -1175,7 +1271,7 @@ export function getChatWelcomePresentation(
 	treatments: IChatWelcomeTextTreatments,
 	defaultTitle: string,
 	organizationName: string | undefined,
-	telemetryService: ITelemetryService | undefined,
+	telemetryService: ITelemetryService | undefined
 ): IChatWelcomePresentation {
 	const facts = getPlanFacts(summary, language);
 	if (!summary.paidByOrganization) {
@@ -1184,7 +1280,7 @@ export function getChatWelcomePresentation(
 
 	const values = {
 		plan: summary.planName,
-		organization: summary.organization && organizationName ? organizationName : localize('planAwareness.welcome.yourOrganization', "your organization"),
+		organization: summary.organization && organizationName ? organizationName : localize('planAwareness.welcome.yourOrganization', 'your organization')
 	};
 	const names = (template: unknown) => typeof template === 'string' && template.includes('{organization}');
 	let namesOrganization = false;
@@ -1215,7 +1311,7 @@ export function getChatWelcomePresentation(
 	return {
 		title: title ? getPlanFactText(title) : defaultTitle,
 		facts: fact ? [fact, ...facts.slice(1)] : facts,
-		namesOrganization: namesOrganization && !!summary.organization,
+		namesOrganization: namesOrganization && !!summary.organization
 	};
 }
 
@@ -1274,11 +1370,7 @@ export function shouldShowPlanSuggestions(context: IPlanSuggestionsContext, tele
 export const PLAN_SUGGESTION_KINDS_SETTING_ID = 'chat.planAwareness.suggestions';
 
 /** The suggestions that {@link PLAN_SUGGESTION_KINDS_SETTING_ID} turns on and off. */
-export const PLAN_SUGGESTION_IDS: readonly PlanNudgeId[] = [
-	PlanNudgeId.AgentUsageLimit,
-	PlanNudgeId.ReviewChanges,
-	PlanNudgeId.SearchFallback,
-];
+export const PLAN_SUGGESTION_IDS: readonly PlanNudgeId[] = [PlanNudgeId.AgentUsageLimit, PlanNudgeId.ReviewChanges, PlanNudgeId.SearchFallback];
 
 /**
  * The suggestions that are turned on, from the value of {@link PLAN_SUGGESTION_KINDS_SETTING_ID}.
@@ -1286,7 +1378,7 @@ export const PLAN_SUGGESTION_IDS: readonly PlanNudgeId[] = [
  * invalid value doesn't hide it.
  */
 export function parsePlanSuggestionKinds(value: unknown): ReadonlySet<PlanNudgeId> {
-	const map = typeof value === 'object' && value !== null ? value as { readonly [id: string]: unknown } : {};
+	const map = typeof value === 'object' && value !== null ? (value as { readonly [id: string]: unknown }) : {};
 	return new Set(PLAN_SUGGESTION_IDS.filter(id => map[id] !== false));
 }
 

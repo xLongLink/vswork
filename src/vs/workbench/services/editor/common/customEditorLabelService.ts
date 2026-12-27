@@ -28,13 +28,17 @@ interface ICustomEditorLabelPattern {
 }
 
 export class CustomEditorLabelService extends Disposable implements ICustomEditorLabelService {
-
 	readonly _serviceBrand: undefined;
 
 	static readonly SETTING_ID_PATTERNS = 'workbench.editor.customLabels.patterns';
 	static readonly SETTING_ID_ENABLED = 'workbench.editor.customLabels.enabled';
 
-	private readonly _onDidChange = this._register(new Emitter<void>({ leakWarningThreshold: 500, leakWarningName: 'CustomEditorLabelService._onDidChange' /* increased for users with hundreds of inputs opened */ }));
+	private readonly _onDidChange = this._register(
+		new Emitter<void>({
+			leakWarningThreshold: 500,
+			leakWarningName: 'CustomEditorLabelService._onDidChange' /* increased for users with hundreds of inputs opened */
+		})
+	);
 	readonly onDidChange = this._onDidChange.event;
 
 	private patterns: ICustomEditorLabelPattern[] = [];
@@ -44,7 +48,7 @@ export class CustomEditorLabelService extends Disposable implements ICustomEdito
 
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService
 	) {
 		super();
 
@@ -55,23 +59,25 @@ export class CustomEditorLabelService extends Disposable implements ICustomEdito
 	}
 
 	private registerListeners(): void {
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			// Cache the enabled state
-			if (e.affectsConfiguration(CustomEditorLabelService.SETTING_ID_ENABLED)) {
-				const oldEnablement = this.enabled;
-				this.storeEnablementState();
-				if (oldEnablement !== this.enabled && this.patterns.length > 0) {
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				// Cache the enabled state
+				if (e.affectsConfiguration(CustomEditorLabelService.SETTING_ID_ENABLED)) {
+					const oldEnablement = this.enabled;
+					this.storeEnablementState();
+					if (oldEnablement !== this.enabled && this.patterns.length > 0) {
+						this._onDidChange.fire();
+					}
+				}
+
+				// Cache the patterns
+				else if (e.affectsConfiguration(CustomEditorLabelService.SETTING_ID_PATTERNS)) {
+					this.cache.clear();
+					this.storeCustomPatterns();
 					this._onDidChange.fire();
 				}
-			}
-
-			// Cache the patterns
-			else if (e.affectsConfiguration(CustomEditorLabelService.SETTING_ID_PATTERNS)) {
-				this.cache.clear();
-				this.storeCustomPatterns();
-				this._onDidChange.fire();
-			}
-		}));
+			})
+		);
 	}
 
 	private storeEnablementState(): void {

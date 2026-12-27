@@ -16,8 +16,11 @@ import { Action, IAction, Separator, SubmenuAction } from '../../../../common/ac
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 class FixedWidthActionViewItem extends BaseActionViewItem {
-
-	constructor(action: IAction, private readonly width: number, private readonly visible = true) {
+	constructor(
+		action: IAction,
+		private readonly width: number,
+		private readonly visible = true
+	) {
 		super(undefined, action);
 	}
 
@@ -39,7 +42,7 @@ class TestToolBar extends ToolBar {
 }
 
 const contextMenuProvider: IContextMenuProvider = {
-	showContextMenu: () => { }
+	showContextMenu: () => {}
 };
 
 suite('ToolBar', () => {
@@ -65,7 +68,7 @@ suite('ToolBar', () => {
 				store.add(new Action('first', 'First', undefined, false)),
 				store.add(new Action('second', 'Second')),
 				store.add(new Action('third', 'Third', undefined, false)),
-				store.add(new Action('fourth', 'Fourth')),
+				store.add(new Action('fourth', 'Fourth'))
 			];
 			toolbar.setActions(actions);
 			const labels = [...toolbar.getElement().querySelectorAll<HTMLElement>('.action-label')];
@@ -76,19 +79,18 @@ suite('ToolBar', () => {
 		});
 		assert.deepStrictEqual(results, [
 			{ tabStops: [0, -1, -1, -1], focused: 2 },
-			{ tabStops: [-1, 0, -1, -1], focused: 3 },
+			{ tabStops: [-1, 0, -1, -1], focused: 3 }
 		]);
 	});
 
 	test('only updates current dropdown contexts after repeated responsive overflow', () => {
 		let availableWidth = 400;
-		const actions = [
-			store.add(new Action('first', 'First')),
-			new SubmenuAction('submenu', 'Submenu', [store.add(new Action('child', 'Child'))]),
-		];
-		const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-			responsiveBehavior: { enabled: true, kind: 'all', actionMinWidth: 24, reserveMinWidth: false, getAvailableWidth: () => availableWidth },
-		}));
+		const actions = [store.add(new Action('first', 'First')), new SubmenuAction('submenu', 'Submenu', [store.add(new Action('child', 'Child'))])];
+		const toolbar = store.add(
+			new ToolBar(container, contextMenuProvider, {
+				responsiveBehavior: { enabled: true, kind: 'all', actionMinWidth: 24, reserveMinWidth: false, getAvailableWidth: () => availableWidth }
+			})
+		);
 		toolbar.setActions(actions);
 		const removedViewItems: sinon.SinonSpy[] = [];
 		for (let index = 0; index < 5; index++) {
@@ -109,15 +111,18 @@ suite('ToolBar', () => {
 		const currentContext = sinon.spy(current, 'setActionContext');
 		const context = { response: 'current' };
 		toolbar.context = context;
-		assert.deepStrictEqual({
-			removedContextUpdates: removedViewItems.map(spy => spy.callCount),
-			currentContextUpdates: currentContext.args,
-			renderedActions: [toolbar.getItemAction(0)?.id, toolbar.getItemAction(1)?.id],
-		}, {
-			removedContextUpdates: new Array(10).fill(0),
-			currentContextUpdates: [[context]],
-			renderedActions: ['first', 'submenu'],
-		});
+		assert.deepStrictEqual(
+			{
+				removedContextUpdates: removedViewItems.map(spy => spy.callCount),
+				currentContextUpdates: currentContext.args,
+				renderedActions: [toolbar.getItemAction(0)?.id, toolbar.getItemAction(1)?.id]
+			},
+			{
+				removedContextUpdates: new Array(10).fill(0),
+				currentContextUpdates: [[context]],
+				renderedActions: ['first', 'submenu']
+			}
+		);
 	});
 
 	test('clears removed overflow context and actions when replacing the toolbar actions', () => {
@@ -131,39 +136,40 @@ suite('ToolBar', () => {
 		const setContext = sinon.spy(overflow, 'setActionContext');
 		toolbar.setActions([store.add(new Action('replacement', 'Replacement'))]);
 		toolbar.context = { response: 'next' };
-		assert.deepStrictEqual({
-			removedContextUpdates: setContext.callCount,
-			removedMenuActions: action.menuActions,
-			renderedActions: toolbar.getItemsLength(),
-			hasOverflow: toolbar.hasOverflow(),
-		}, { removedContextUpdates: 0, removedMenuActions: [], renderedActions: 1, hasOverflow: false });
+		assert.deepStrictEqual(
+			{
+				removedContextUpdates: setContext.callCount,
+				removedMenuActions: action.menuActions,
+				renderedActions: toolbar.getItemsLength(),
+				hasOverflow: toolbar.hasOverflow()
+			},
+			{ removedContextUpdates: 0, removedMenuActions: [], renderedActions: 1, hasOverflow: false }
+		);
 	});
 
 	test('preserves the secondary-actions trigger position through responsive relayouts', () => {
 		let availableWidth = 300;
-		const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-			getSecondaryActionsPosition: primaryActions => primaryActions.findIndex(action => action.id === 'close'),
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 0,
-				getAvailableWidth: () => availableWidth,
-			},
-		}));
-		toolbar.setActions([
-			store.add(new Action('pin', 'Pin')),
-			store.add(new Action('close', 'Close')),
-		], [
-			store.add(new Action('rename', 'Rename')),
-		]);
+		const toolbar = store.add(
+			new ToolBar(container, contextMenuProvider, {
+				getSecondaryActionsPosition: primaryActions => primaryActions.findIndex(action => action.id === 'close'),
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 0,
+					getAvailableWidth: () => availableWidth
+				}
+			})
+		);
+		toolbar.setActions([store.add(new Action('pin', 'Pin')), store.add(new Action('close', 'Close'))], [store.add(new Action('rename', 'Rename'))]);
 
 		const snapshot = () => {
 			const items = Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id);
-			const shrinkableIndex = Array.from({ length: toolbar.getItemsLength() }, (_, index) => index)
-				.find(index => toolbar.getItemElement(index)?.classList.contains('toolbar-shrinkable-item'));
+			const shrinkableIndex = Array.from({ length: toolbar.getItemsLength() }, (_, index) => index).find(index =>
+				toolbar.getItemElement(index)?.classList.contains('toolbar-shrinkable-item')
+			);
 			return {
 				items,
-				shrinkable: shrinkableIndex === undefined ? undefined : toolbar.getItemAction(shrinkableIndex)?.id,
+				shrinkable: shrinkableIndex === undefined ? undefined : toolbar.getItemAction(shrinkableIndex)?.id
 			};
 		};
 		const initial = snapshot();
@@ -173,11 +179,14 @@ suite('ToolBar', () => {
 		availableWidth = 300;
 		toolbar.relayout();
 
-		assert.deepStrictEqual({ initial, collapsed, restored: snapshot() }, {
-			initial: { items: ['pin', ToggleMenuAction.ID, 'close'], shrinkable: 'close' },
-			collapsed: { items: [ToggleMenuAction.ID], shrinkable: undefined },
-			restored: { items: ['pin', ToggleMenuAction.ID, 'close'], shrinkable: 'close' },
-		});
+		assert.deepStrictEqual(
+			{ initial, collapsed, restored: snapshot() },
+			{
+				initial: { items: ['pin', ToggleMenuAction.ID, 'close'], shrinkable: 'close' },
+				collapsed: { items: [ToggleMenuAction.ID], shrinkable: undefined },
+				restored: { items: ['pin', ToggleMenuAction.ID, 'close'], shrinkable: 'close' }
+			}
+		);
 	});
 
 	test('keeps the last primary action shrinkable when overflow is inserted', () => {
@@ -186,21 +195,23 @@ suite('ToolBar', () => {
 			['workbench.action.chat.openModePicker', 75],
 			['workbench.action.chat.openModelPicker', 271],
 			['workbench.action.chat.configureTools', 22],
-			[ToggleMenuAction.ID, 22],
+			[ToggleMenuAction.ID, 22]
 		]);
 
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 1,
-				actionMinWidth: 22,
-			},
-			actionViewItemProvider: action => {
-				const width = widths.get(action.id);
-				return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
-			}
-		}));
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 1,
+					actionMinWidth: 22
+				},
+				actionViewItemProvider: action => {
+					const width = widths.get(action.id);
+					return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
+				}
+			})
+		);
 		const actionBar = toolbar.actionBarForTest;
 		const originalGetWidth = actionBar.getWidth.bind(actionBar);
 		actionBar.getWidth = (index: number) => {
@@ -228,7 +239,7 @@ suite('ToolBar', () => {
 			store.add(new Action('workbench.action.chat.attachContext', 'Add Context...')),
 			store.add(new Action('workbench.action.chat.openModePicker', 'Open Agent Picker')),
 			store.add(new Action('workbench.action.chat.openModelPicker', 'Open Model Picker')),
-			store.add(new Action('workbench.action.chat.configureTools', 'Configure Tools...')),
+			store.add(new Action('workbench.action.chat.configureTools', 'Configure Tools...'))
 		];
 
 		toolbar.setActions(actions);
@@ -242,21 +253,23 @@ suite('ToolBar', () => {
 	});
 
 	test('applies per-action responsive min widths', () => {
-		const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 1,
-				actionMinWidth: 22,
-				getActionMinWidth: action => action.id === 'workbench.action.chat.openModelPicker' ? 28 : undefined,
-			},
-			actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22)
-		}));
+		const toolbar = store.add(
+			new ToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 1,
+					actionMinWidth: 22,
+					getActionMinWidth: action => (action.id === 'workbench.action.chat.openModelPicker' ? 28 : undefined)
+				},
+				actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22)
+			})
+		);
 
 		const actions = [
 			store.add(new Action('workbench.action.chat.attachContext', 'Add Context...')),
 			store.add(new Action('workbench.action.chat.openModePicker', 'Open Agent Picker')),
-			store.add(new Action('workbench.action.chat.openModelPicker', 'Open Model Picker')),
+			store.add(new Action('workbench.action.chat.openModelPicker', 'Open Model Picker'))
 		];
 
 		toolbar.setActions(actions);
@@ -269,21 +282,23 @@ suite('ToolBar', () => {
 			['workbench.action.chat.attachContext', 22],
 			['workbench.action.chat.openModePicker', 22],
 			['workbench.action.chat.openModelPicker', 50],
-			[ToggleMenuAction.ID, 22],
+			[ToggleMenuAction.ID, 22]
 		]);
 
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 1,
-				actionMinWidth: 22,
-			},
-			actionViewItemProvider: action => {
-				const width = widths.get(action.id);
-				return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
-			}
-		}));
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 1,
+					actionMinWidth: 22
+				},
+				actionViewItemProvider: action => {
+					const width = widths.get(action.id);
+					return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
+				}
+			})
+		);
 		const actionBar = toolbar.actionBarForTest;
 		const originalGetWidth = actionBar.getWidth.bind(actionBar);
 		actionBar.getWidth = (index: number) => {
@@ -310,7 +325,7 @@ suite('ToolBar', () => {
 		const actions = [
 			store.add(new Action('workbench.action.chat.attachContext', 'Add Context...')),
 			store.add(new Action('workbench.action.chat.openModePicker', 'Open Mode Picker')),
-			store.add(new Action('workbench.action.chat.openModelPicker', 'Open Model Picker')),
+			store.add(new Action('workbench.action.chat.openModelPicker', 'Open Model Picker'))
 		];
 
 		toolbar.setActions(actions);
@@ -332,29 +347,28 @@ suite('ToolBar', () => {
 	test('does not repeatedly restore an action below its required width', () => {
 		const widths = new Map<string, number>([
 			['primary.a', 56],
-			['primary.b', 48],
+			['primary.b', 48]
 		]);
 		const renderCounts = new Map<string, number>();
 		let availableWidth = 128;
 
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 1,
-				actionMinWidth: 48,
-				getAvailableWidth: () => availableWidth,
-			},
-			actionViewItemProvider: action => {
-				renderCounts.set(action.id, (renderCounts.get(action.id) ?? 0) + 1);
-				const width = widths.get(action.id);
-				return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
-			}
-		}));
-		const primaryActions = [
-			store.add(new Action('primary.a', 'Primary A')),
-			store.add(new Action('primary.b', 'Primary B')),
-		];
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 1,
+					actionMinWidth: 48,
+					getAvailableWidth: () => availableWidth
+				},
+				actionViewItemProvider: action => {
+					renderCounts.set(action.id, (renderCounts.get(action.id) ?? 0) + 1);
+					const width = widths.get(action.id);
+					return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
+				}
+			})
+		);
+		const primaryActions = [store.add(new Action('primary.a', 'Primary A')), store.add(new Action('primary.b', 'Primary B'))];
 		const secondaryActions = [store.add(new Action('secondary', 'Secondary'))];
 		const getActionIds = () => Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id);
 
@@ -372,45 +386,47 @@ suite('ToolBar', () => {
 		toolbar.relayout();
 		const afterShrinkingAgain = getActionIds();
 
-		assert.deepStrictEqual({
-			afterInitialLayout,
-			afterRepeatedLayout,
-			afterGrowing,
-			afterShrinkingAgain,
-			primaryBRenderCount: renderCounts.get('primary.b'),
-		}, {
-			afterInitialLayout: ['primary.a', ToggleMenuAction.ID],
-			afterRepeatedLayout: ['primary.a', ToggleMenuAction.ID],
-			afterGrowing: ['primary.a', 'primary.b', ToggleMenuAction.ID],
-			afterShrinkingAgain: ['primary.a', ToggleMenuAction.ID],
-			primaryBRenderCount: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				afterInitialLayout,
+				afterRepeatedLayout,
+				afterGrowing,
+				afterShrinkingAgain,
+				primaryBRenderCount: renderCounts.get('primary.b')
+			},
+			{
+				afterInitialLayout: ['primary.a', ToggleMenuAction.ID],
+				afterRepeatedLayout: ['primary.a', ToggleMenuAction.ID],
+				afterGrowing: ['primary.a', 'primary.b', ToggleMenuAction.ID],
+				afterShrinkingAgain: ['primary.a', ToggleMenuAction.ID],
+				primaryBRenderCount: 2
+			}
+		);
 	});
 
 	test('ignores the responsive minimum when measuring an action that will stop shrinking', () => {
 		const widths = new Map<string, number>([
 			['primary.a', 22],
-			['primary.b', 48],
+			['primary.b', 48]
 		]);
 		let availableWidth = 90;
 
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 1,
-				actionMinWidth: 48,
-				getAvailableWidth: () => availableWidth,
-			},
-			actionViewItemProvider: action => {
-				const width = widths.get(action.id);
-				return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
-			}
-		}));
-		const primaryActions = [
-			store.add(new Action('primary.a', 'Primary A')),
-			store.add(new Action('primary.b', 'Primary B')),
-		];
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 1,
+					actionMinWidth: 48,
+					getAvailableWidth: () => availableWidth
+				},
+				actionViewItemProvider: action => {
+					const width = widths.get(action.id);
+					return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
+				}
+			})
+		);
+		const primaryActions = [store.add(new Action('primary.a', 'Primary A')), store.add(new Action('primary.b', 'Primary B'))];
 		const secondaryActions = [store.add(new Action('secondary', 'Secondary'))];
 		const getActionIds = () => Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id);
 
@@ -421,38 +437,43 @@ suite('ToolBar', () => {
 		toolbar.relayout();
 		const afterGrowing = getActionIds();
 
-		assert.deepStrictEqual({
-			beforeGrowing,
-			afterGrowing,
-		}, {
-			beforeGrowing: ['primary.a', ToggleMenuAction.ID],
-			afterGrowing: ['primary.a', 'primary.b', ToggleMenuAction.ID],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeGrowing,
+				afterGrowing
+			},
+			{
+				beforeGrowing: ['primary.a', ToggleMenuAction.ID],
+				afterGrowing: ['primary.a', 'primary.b', ToggleMenuAction.ID]
+			}
+		);
 	});
 
 	test('restores a hidden action after a visible action shrinks', () => {
 		const availableWidth = 128;
 
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 1,
-				actionMinWidth: 48,
-				getAvailableWidth: () => availableWidth,
-			},
-			actionViewItemProvider: action => {
-				switch (action.id) {
-					case 'primary.a': return new FixedWidthActionViewItem(action, 100);
-					case 'primary.b': return new FixedWidthActionViewItem(action, 48);
-					default: return undefined;
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 1,
+					actionMinWidth: 48,
+					getAvailableWidth: () => availableWidth
+				},
+				actionViewItemProvider: action => {
+					switch (action.id) {
+						case 'primary.a':
+							return new FixedWidthActionViewItem(action, 100);
+						case 'primary.b':
+							return new FixedWidthActionViewItem(action, 48);
+						default:
+							return undefined;
+					}
 				}
-			}
-		}));
-		const primaryActions = [
-			store.add(new Action('primary.a', 'Primary A')),
-			store.add(new Action('primary.b', 'Primary B')),
-		];
+			})
+		);
+		const primaryActions = [store.add(new Action('primary.a', 'Primary A')), store.add(new Action('primary.b', 'Primary B'))];
 		const secondaryActions = [store.add(new Action('secondary', 'Secondary'))];
 		const getActionIds = () => Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id);
 
@@ -465,13 +486,16 @@ suite('ToolBar', () => {
 		toolbar.relayout();
 		const afterShrinking = getActionIds();
 
-		assert.deepStrictEqual({
-			beforeShrinking,
-			afterShrinking,
-		}, {
-			beforeShrinking: ['primary.a', ToggleMenuAction.ID],
-			afterShrinking: ['primary.a', 'primary.b', ToggleMenuAction.ID],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeShrinking,
+				afterShrinking
+			},
+			{
+				beforeShrinking: ['primary.a', ToggleMenuAction.ID],
+				afterShrinking: ['primary.a', 'primary.b', ToggleMenuAction.ID]
+			}
+		);
 	});
 
 	test('uses getAvailableWidth override instead of the element width', () => {
@@ -479,24 +503,26 @@ suite('ToolBar', () => {
 			['a', 50],
 			['b', 50],
 			['c', 50],
-			[ToggleMenuAction.ID, 22],
+			[ToggleMenuAction.ID, 22]
 		]);
 
 		let availableWidth = 200;
 
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 1,
-				actionMinWidth: 22,
-				getAvailableWidth: () => availableWidth,
-			},
-			actionViewItemProvider: action => {
-				const width = widths.get(action.id);
-				return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
-			}
-		}));
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 1,
+					actionMinWidth: 22,
+					getAvailableWidth: () => availableWidth
+				},
+				actionViewItemProvider: action => {
+					const width = widths.get(action.id);
+					return typeof width === 'number' ? new FixedWidthActionViewItem(action, width) : undefined;
+				}
+			})
+		);
 		const actionBar = toolbar.actionBarForTest;
 		const originalGetWidth = actionBar.getWidth.bind(actionBar);
 		actionBar.getWidth = (index: number) => {
@@ -522,11 +548,7 @@ suite('ToolBar', () => {
 			}
 		});
 
-		const actions = [
-			store.add(new Action('a', 'A')),
-			store.add(new Action('b', 'B')),
-			store.add(new Action('c', 'C')),
-		];
+		const actions = [store.add(new Action('a', 'A')), store.add(new Action('b', 'B')), store.add(new Action('c', 'C'))];
 
 		toolbar.setActions(actions);
 
@@ -550,84 +572,90 @@ suite('ToolBar', () => {
 
 	test('ignores non-rendered actions when deciding to overflow', () => {
 		const hiddenActionIds = new Set(['hidden.a', 'hidden.b', 'hidden.c']);
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'all',
-				minItems: 1,
-				actionMinWidth: 48,
-				getActionMinWidth: () => 22,
-				getAvailableWidth: () => 60,
-			},
-			actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22, !hiddenActionIds.has(action.id)),
-		}));
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'all',
+					minItems: 1,
+					actionMinWidth: 48,
+					getActionMinWidth: () => 22,
+					getAvailableWidth: () => 60
+				},
+				actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22, !hiddenActionIds.has(action.id))
+			})
+		);
 		toolbar.setActions([
 			store.add(new Action('hidden.a', 'Hidden A')),
 			store.add(new Action('hidden.b', 'Hidden B')),
 			store.add(new Action('visible.a', 'Visible A')),
 			store.add(new Action('hidden.c', 'Hidden C')),
-			store.add(new Action('visible.b', 'Visible B')),
+			store.add(new Action('visible.b', 'Visible B'))
 		]);
 
-		assert.deepStrictEqual({
-			visibleActions: Array.from({ length: toolbar.getItemsLength() }, (_, index) => ({
-				id: toolbar.getItemAction(index)?.id,
-				display: toolbar.getItemElement(index)?.style.display,
-			})).filter(item => item.display !== 'none').map(item => item.id),
-			overflow: toolbar.hasOverflow(),
-		}, {
-			visibleActions: ['visible.a', 'visible.b'],
-			overflow: false,
-		});
+		assert.deepStrictEqual(
+			{
+				visibleActions: Array.from({ length: toolbar.getItemsLength() }, (_, index) => ({
+					id: toolbar.getItemAction(index)?.id,
+					display: toolbar.getItemElement(index)?.style.display
+				}))
+					.filter(item => item.display !== 'none')
+					.map(item => item.id),
+				overflow: toolbar.hasOverflow()
+			},
+			{
+				visibleActions: ['visible.a', 'visible.b'],
+				overflow: false
+			}
+		);
 	});
 
 	test('can keep compact actions visible instead of overflowing', () => {
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'all',
-				minItems: 1,
-				actionMinWidth: 22,
-				getAvailableWidth: () => 50,
-				allowOverflow: false,
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'all',
+					minItems: 1,
+					actionMinWidth: 22,
+					getAvailableWidth: () => 50,
+					allowOverflow: false
+				},
+				actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22)
+			})
+		);
+
+		toolbar.setActions([store.add(new Action('a', 'A')), store.add(new Action('b', 'B')), store.add(new Action('c', 'C'))]);
+
+		assert.deepStrictEqual(
+			{
+				items: Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id),
+				overflow: toolbar.hasOverflow()
 			},
-			actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22),
-		}));
-
-		toolbar.setActions([
-			store.add(new Action('a', 'A')),
-			store.add(new Action('b', 'B')),
-			store.add(new Action('c', 'C')),
-		]);
-
-		assert.deepStrictEqual({
-			items: Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id),
-			overflow: toolbar.hasOverflow(),
-		}, {
-			items: ['a', 'b', 'c'],
-			overflow: false,
-		});
+			{
+				items: ['a', 'b', 'c'],
+				overflow: false
+			}
+		);
 	});
 
 	test('allows overflow only after compact actions still exceed the width', () => {
 		let availableWidth = 100;
 		let allCompact = false;
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'all',
-				minItems: 1,
-				actionMinWidth: 22,
-				getAvailableWidth: () => availableWidth,
-				allowOverflow: () => allCompact,
-			},
-			actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22),
-		}));
-		toolbar.setActions([
-			store.add(new Action('a', 'A')),
-			store.add(new Action('b', 'B')),
-			store.add(new Action('c', 'C')),
-		]);
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'all',
+					minItems: 1,
+					actionMinWidth: 22,
+					getAvailableWidth: () => availableWidth,
+					allowOverflow: () => allCompact
+				},
+				actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22)
+			})
+		);
+		toolbar.setActions([store.add(new Action('a', 'A')), store.add(new Action('b', 'B')), store.add(new Action('c', 'C'))]);
 
 		availableWidth = 50;
 		toolbar.relayout();
@@ -637,29 +665,34 @@ suite('ToolBar', () => {
 		toolbar.relayout();
 		const afterCompact = toolbar.hasOverflow();
 
-		assert.deepStrictEqual({ beforeCompact, afterCompact }, {
-			beforeCompact: false,
-			afterCompact: true,
-		});
+		assert.deepStrictEqual(
+			{ beforeCompact, afterCompact },
+			{
+				beforeCompact: false,
+				afterCompact: true
+			}
+		);
 	});
 
 	test('keeps the configured minimum actions visible across repeated relayouts', () => {
 		let availableWidth = 300;
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 2,
-				actionMinWidth: 22,
-				getAvailableWidth: () => availableWidth,
-			},
-			actionViewItemProvider: action => new FixedWidthActionViewItem(action, 60),
-		}));
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 2,
+					actionMinWidth: 22,
+					getAvailableWidth: () => availableWidth
+				},
+				actionViewItemProvider: action => new FixedWidthActionViewItem(action, 60)
+			})
+		);
 		toolbar.setActions([
 			store.add(new Action('attach', 'Attach')),
 			store.add(new Action('agent', 'Agent')),
 			store.add(new Action('model', 'Model')),
-			store.add(new Action('settings', 'Settings')),
+			store.add(new Action('settings', 'Settings'))
 		]);
 
 		const states: string[][] = [];
@@ -675,28 +708,30 @@ suite('ToolBar', () => {
 			['attach', 'agent', ToggleMenuAction.ID],
 			['attach', 'agent', 'model', 'settings'],
 			['attach', 'agent', ToggleMenuAction.ID],
-			['attach', 'agent', 'model', 'settings'],
+			['attach', 'agent', 'model', 'settings']
 		]);
 	});
 
 	test('overflows the minimum actions when their width is not reserved and does not fit', () => {
 		let availableWidth = 300;
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'last',
-				minItems: 2,
-				actionMinWidth: 22,
-				reserveMinWidth: false,
-				getAvailableWidth: () => availableWidth,
-			},
-			actionViewItemProvider: action => new FixedWidthActionViewItem(action, 60),
-		}));
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'last',
+					minItems: 2,
+					actionMinWidth: 22,
+					reserveMinWidth: false,
+					getAvailableWidth: () => availableWidth
+				},
+				actionViewItemProvider: action => new FixedWidthActionViewItem(action, 60)
+			})
+		);
 		toolbar.setActions([
 			store.add(new Action('attach', 'Attach')),
 			store.add(new Action('agent', 'Agent')),
 			store.add(new Action('model', 'Model')),
-			store.add(new Action('settings', 'Settings')),
+			store.add(new Action('settings', 'Settings'))
 		]);
 
 		const states: string[][] = [];
@@ -706,44 +741,49 @@ suite('ToolBar', () => {
 			states.push(Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id ?? ''));
 		}
 
-		assert.deepStrictEqual({
-			states,
-			minWidths: [container.style.minWidth, toolbar.getElement().style.minWidth],
-		}, {
-			states: [
-				['attach', 'agent', ToggleMenuAction.ID],
-				[ToggleMenuAction.ID],
-				['attach', 'agent', ToggleMenuAction.ID],
-				['attach', 'agent', 'model', 'settings'],
-			],
-			minWidths: ['', ''],
-		});
+		assert.deepStrictEqual(
+			{
+				states,
+				minWidths: [container.style.minWidth, toolbar.getElement().style.minWidth]
+			},
+			{
+				states: [
+					['attach', 'agent', ToggleMenuAction.ID],
+					[ToggleMenuAction.ID],
+					['attach', 'agent', ToggleMenuAction.ID],
+					['attach', 'agent', 'model', 'settings']
+				],
+				minWidths: ['', '']
+			}
+		);
 	});
 
 	test('uses overflow-specific proxy actions', async () => {
 		const runs: string[] = [];
 		let overflowAnchor: HTMLElement | undefined;
-		const toolbar = store.add(new TestToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'all',
-				minItems: 1,
-				actionMinWidth: 22,
-				getAvailableWidth: () => 50,
-				getOverflowAction: (action, getAnchor) => ({
-					...action,
-					run: () => {
-						overflowAnchor = getAnchor();
-						runs.push(`overflow:${action.id}`);
-					},
-				}),
-			},
-			actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22),
-		}));
+		const toolbar = store.add(
+			new TestToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'all',
+					minItems: 1,
+					actionMinWidth: 22,
+					getAvailableWidth: () => 50,
+					getOverflowAction: (action, getAnchor) => ({
+						...action,
+						run: () => {
+							overflowAnchor = getAnchor();
+							runs.push(`overflow:${action.id}`);
+						}
+					})
+				},
+				actionViewItemProvider: action => new FixedWidthActionViewItem(action, 22)
+			})
+		);
 		toolbar.setActions([
 			store.add(new Action('a', 'A', undefined, true, () => runs.push('original:a'))),
 			store.add(new Action('b', 'B', undefined, true, () => runs.push('original:b'))),
-			store.add(new Action('c', 'C', undefined, true, () => runs.push('original:c'))),
+			store.add(new Action('c', 'C', undefined, true, () => runs.push('original:c')))
 		]);
 
 		const overflowAction = toolbar.getItemAction(toolbar.getItemsLength() - 1);
@@ -752,13 +792,16 @@ suite('ToolBar', () => {
 		const overflowViewItem = toolbar.getItemViewItem(toolbar.getItemsLength() - 1);
 		const overflowButton = overflowViewItem instanceof BaseActionViewItem ? overflowViewItem.element : undefined;
 
-		assert.deepStrictEqual({
-			runs,
-			usesOverflowButton: overflowAnchor === overflowButton,
-		}, {
-			runs: ['overflow:b'],
-			usesOverflowButton: true,
-		});
+		assert.deepStrictEqual(
+			{
+				runs,
+				usesOverflowButton: overflowAnchor === overflowButton
+			},
+			{
+				runs: ['overflow:b'],
+				usesOverflowButton: true
+			}
+		);
 	});
 
 	test('keeps the trailing separator after overflow while resizing', () => {
@@ -766,48 +809,54 @@ suite('ToolBar', () => {
 		baseline.setActions([store.add(new Action('baseline', 'Baseline'))]);
 		const separatorWidth = baseline.getItemWidth(1);
 		let availableWidth = 300;
-		const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-			trailingSeparator: true,
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'all',
-				minItems: 0,
-				getAvailableWidth: () => availableWidth,
-			},
-		}));
-		toolbar.setActions([
-			store.add(new Action('new', 'New Chat')),
-			store.add(new Action('settings', 'Open Customizations')),
-		], [store.add(new Action('history', 'History'))]);
+		const toolbar = store.add(
+			new ToolBar(container, contextMenuProvider, {
+				trailingSeparator: true,
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'all',
+					minItems: 0,
+					getAvailableWidth: () => availableWidth
+				}
+			})
+		);
+		toolbar.setActions(
+			[store.add(new Action('new', 'New Chat')), store.add(new Action('settings', 'Open Customizations'))],
+			[store.add(new Action('history', 'History'))]
+		);
 
 		const states = [];
 		for (const width of [24, 300, 24]) {
 			availableWidth = width;
 			toolbar.relayout();
-			const overflow = Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)).find(action => action instanceof ToggleMenuAction);
+			const overflow = Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)).find(
+				action => action instanceof ToggleMenuAction
+			);
 			states.push({
 				items: Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id),
 				overflow: overflow?.menuActions.map(action => action.id),
-				separatorWidth: toolbar.getItemWidth(toolbar.getItemsLength() - 1),
+				separatorWidth: toolbar.getItemWidth(toolbar.getItemsLength() - 1)
 			});
 		}
 		assert.deepStrictEqual(states, [
 			{ items: [ToggleMenuAction.ID, Separator.ID], overflow: ['new', 'settings', Separator.ID, 'history'], separatorWidth },
 			{ items: ['new', 'settings', ToggleMenuAction.ID, Separator.ID], overflow: ['history'], separatorWidth },
-			{ items: [ToggleMenuAction.ID, Separator.ID], overflow: ['new', 'settings', Separator.ID, 'history'], separatorWidth },
+			{ items: [ToggleMenuAction.ID, Separator.ID], overflow: ['new', 'settings', Separator.ID, 'history'], separatorWidth }
 		]);
 	});
 
 	test('keeps overflow keyboard reachable when every primary action moves into it', () => {
 		let availableWidth = 300;
-		const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'all',
-				minItems: 0,
-				getAvailableWidth: () => availableWidth,
-			},
-		}));
+		const toolbar = store.add(
+			new ToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'all',
+					minItems: 0,
+					getAvailableWidth: () => availableWidth
+				}
+			})
+		);
 		toolbar.setActions([store.add(new Action('new', 'New Chat'))], [store.add(new Action('history', 'History'))]);
 		availableWidth = 24;
 		toolbar.relayout();
@@ -816,72 +865,86 @@ suite('ToolBar', () => {
 
 	test('moves focus to overflow when the focused primary action no longer fits', () => {
 		let availableWidth = 300;
-		const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'all',
-				minItems: 0,
-				overflowFrom: 'start',
-				getAvailableWidth: () => availableWidth,
-			},
-		}));
-		toolbar.setActions([store.add(new Action('new', 'New Chat')), store.add(new Action('settings', 'Settings'))], [store.add(new Action('history', 'History'))]);
+		const toolbar = store.add(
+			new ToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'all',
+					minItems: 0,
+					overflowFrom: 'start',
+					getAvailableWidth: () => availableWidth
+				}
+			})
+		);
+		toolbar.setActions(
+			[store.add(new Action('new', 'New Chat')), store.add(new Action('settings', 'Settings'))],
+			[store.add(new Action('history', 'History'))]
+		);
 		toolbar.focus();
 		availableWidth = 24;
 		toolbar.relayout();
 		assert.strictEqual(document.activeElement, toolbar.getElement().querySelector('[aria-haspopup="true"]'));
 		availableWidth = 300;
 		toolbar.relayout();
-		assert.deepStrictEqual({
-			focusOnOverflow: document.activeElement === toolbar.getElement().querySelector('[aria-haspopup="true"]'),
-			tabStops: toolbar.getElement().querySelectorAll('[tabindex="0"]').length,
-		}, {
-			focusOnOverflow: true,
-			tabStops: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				focusOnOverflow: document.activeElement === toolbar.getElement().querySelector('[aria-haspopup="true"]'),
+				tabStops: toolbar.getElement().querySelectorAll('[tabindex="0"]').length
+			},
+			{
+				focusOnOverflow: true,
+				tabStops: 1
+			}
+		);
 	});
 
 	test('reserves minimum items at the retained end when overflowing from the start', () => {
-		const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-			responsiveBehavior: {
-				enabled: true,
-				kind: 'all',
-				overflowFrom: 'start',
-				minItems: 1,
-				getActionMinWidth: action => action.id === 'new' ? 36 : 10,
-				getAvailableWidth: () => 1,
-			},
-		}));
+		const toolbar = store.add(
+			new ToolBar(container, contextMenuProvider, {
+				responsiveBehavior: {
+					enabled: true,
+					kind: 'all',
+					overflowFrom: 'start',
+					minItems: 1,
+					getActionMinWidth: action => (action.id === 'new' ? 36 : 10),
+					getAvailableWidth: () => 1
+				}
+			})
+		);
 		toolbar.setActions([store.add(new Action('new', 'New Chat')), store.add(new Action('settings', 'Settings'))]);
-		assert.deepStrictEqual({
-			items: Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id),
-			minWidth: toolbar.getElement().style.minWidth,
-		}, {
-			items: ['settings', ToggleMenuAction.ID],
-			minWidth: '38px',
-		});
+		assert.deepStrictEqual(
+			{
+				items: Array.from({ length: toolbar.getItemsLength() }, (_, index) => toolbar.getItemAction(index)?.id),
+				minWidth: toolbar.getElement().style.minWidth
+			},
+			{
+				items: ['settings', ToggleMenuAction.ID],
+				minWidth: '38px'
+			}
+		);
 	});
 
 	for (const overflowFrom of ['start', 'end'] as const) {
 		for (const secondary of [false, true]) {
 			test(`restores grouped actions without confusing the trailing separator (overflowFrom: ${overflowFrom}, secondary: ${secondary})`, () => {
 				let availableWidth = 300;
-				const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-					trailingSeparator: true,
-					responsiveBehavior: {
-						enabled: true,
-						kind: 'all',
-						minItems: 0,
-						overflowFrom,
-						getAvailableWidth: () => availableWidth,
-					},
-				}));
+				const toolbar = store.add(
+					new ToolBar(container, contextMenuProvider, {
+						trailingSeparator: true,
+						responsiveBehavior: {
+							enabled: true,
+							kind: 'all',
+							minItems: 0,
+							overflowFrom,
+							getAvailableWidth: () => availableWidth
+						}
+					})
+				);
 				const separator = new Separator();
-				toolbar.setActions([
-					store.add(new Action('a', 'A')),
-					separator,
-					store.add(new Action('b', 'B')),
-				], secondary ? [store.add(new Action('history', 'History'))] : []);
+				toolbar.setActions(
+					[store.add(new Action('a', 'A')), separator, store.add(new Action('b', 'B'))],
+					secondary ? [store.add(new Action('history', 'History'))] : []
+				);
 
 				const states = [];
 				for (const width of [300, 48, 61, 72, 300, 48, 300]) {
@@ -891,7 +954,7 @@ suite('ToolBar', () => {
 					const overflow = items.find(action => action instanceof ToggleMenuAction);
 					states.push({
 						items: items.map(action => action.id),
-						overflow: overflow?.menuActions.map(action => action.id) ?? [],
+						overflow: overflow?.menuActions.map(action => action.id) ?? []
 					});
 				}
 				const divider = [Separator.ID];
@@ -900,15 +963,15 @@ suite('ToolBar', () => {
 				const hiddenAction = overflowFrom === 'start' ? 'a' : 'b';
 				const expanded = {
 					items: ['a', Separator.ID, 'b', ...(secondary ? [ToggleMenuAction.ID] : []), ...divider],
-					overflow: secondary ? ['history'] : [],
+					overflow: secondary ? ['history'] : []
 				};
 				const partial = {
 					items: [visibleAction, ToggleMenuAction.ID, ...divider],
-					overflow: [hiddenAction, ...overflowTail],
+					overflow: [hiddenAction, ...overflowTail]
 				};
 				const collapsed = {
 					items: [ToggleMenuAction.ID, ...divider],
-					overflow: ['a', Separator.ID, 'b', ...overflowTail],
+					overflow: ['a', Separator.ID, 'b', ...overflowTail]
 				};
 				assert.deepStrictEqual(states, [expanded, collapsed, partial, partial, expanded, collapsed, expanded]);
 			});
@@ -918,24 +981,32 @@ suite('ToolBar', () => {
 	for (const responsive of [
 		{ kind: 'all', overflowFrom: 'start' },
 		{ kind: 'all', overflowFrom: 'end' },
-		{ kind: 'last', overflowFrom: 'end' },
+		{ kind: 'last', overflowFrom: 'end' }
 	] as const) {
 		test(`preserves split-button dropdown focus across responsive relayouts (${responsive.kind}, ${responsive.overflowFrom})`, () => {
 			let availableWidth = 300;
 			const splitAction = store.add(new Action('split', 'Split Button'));
 			const dropdownAction = store.add(new Action('dropdown', 'Dropdown Action'));
-			const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-				responsiveBehavior: {
-					enabled: true,
-					...responsive,
-					minItems: 2,
-					getActionMinWidth: action => action === splitAction ? 36 : 22,
-					getAvailableWidth: () => availableWidth,
-				},
-				actionViewItemProvider: action => action === splitAction
-					? new ActionWithDropdownActionViewItem(undefined, action, { icon: true, label: false, menuActionsOrProvider: [dropdownAction] }, contextMenuProvider)
-					: new FixedWidthActionViewItem(action, 22),
-			}));
+			const toolbar = store.add(
+				new ToolBar(container, contextMenuProvider, {
+					responsiveBehavior: {
+						enabled: true,
+						...responsive,
+						minItems: 2,
+						getActionMinWidth: action => (action === splitAction ? 36 : 22),
+						getAvailableWidth: () => availableWidth
+					},
+					actionViewItemProvider: action =>
+						action === splitAction
+							? new ActionWithDropdownActionViewItem(
+									undefined,
+									action,
+									{ icon: true, label: false, menuActionsOrProvider: [dropdownAction] },
+									contextMenuProvider
+								)
+							: new FixedWidthActionViewItem(action, 22)
+				})
+			);
 			const actions = ['a', 'b', 'c'].map(id => store.add(new Action(id, id)));
 			actions.splice(responsive.overflowFrom === 'start' ? 2 : 1, 0, splitAction);
 			toolbar.setActions(actions);
@@ -958,7 +1029,7 @@ suite('ToolBar', () => {
 					dropdownFocused: document.activeElement === dropdown,
 					tabStops: toolbar.getElement().querySelectorAll('[tabindex="0"]').length,
 					items: toolbar.getItemsLength(),
-					noOpFocusEvents: unchangedWidth ? focusEvents - previousFocusEvents : 0,
+					noOpFocusEvents: unchangedWidth ? focusEvents - previousFocusEvents : 0
 				});
 			}
 			const collapsed = { dropdownConnected: true, dropdownFocused: true, tabStops: 1, items: 3, noOpFocusEvents: 0 };
@@ -971,17 +1042,19 @@ suite('ToolBar', () => {
 		for (const trailingSeparator of [false, true]) {
 			test(`progressively overflows from the start and restores in reverse order (secondary: ${secondary}, divider: ${trailingSeparator})`, () => {
 				let availableWidth = 300;
-				const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-					trailingSeparator,
-					responsiveBehavior: {
-						enabled: true,
-						kind: 'all',
-						minItems: 0,
-						overflowFrom: 'start',
-						getActionMinWidth: action => action.id === 'new' ? 36 : 22,
-						getAvailableWidth: () => availableWidth,
-					},
-				}));
+				const toolbar = store.add(
+					new ToolBar(container, contextMenuProvider, {
+						trailingSeparator,
+						responsiveBehavior: {
+							enabled: true,
+							kind: 'all',
+							minItems: 0,
+							overflowFrom: 'start',
+							getActionMinWidth: action => (action.id === 'new' ? 36 : 22),
+							getAvailableWidth: () => availableWidth
+						}
+					})
+				);
 				const actions = ['new', 'settings', 'extra'].map(id => store.add(new Action(id, id)));
 				const secondaryActions = secondary ? [store.add(new Action('history', 'History'))] : [];
 				toolbar.setActions(actions, secondaryActions);
@@ -991,7 +1064,7 @@ suite('ToolBar', () => {
 					return {
 						items: items.map(action => action?.id),
 						overflow: overflow?.menuActions.map(action => action.id) ?? [],
-						tabStops: toolbar.getElement().querySelectorAll('[tabindex="0"]').length,
+						tabStops: toolbar.getElement().querySelectorAll('[tabindex="0"]').length
 					};
 				};
 				const states = [];
@@ -1007,33 +1080,48 @@ suite('ToolBar', () => {
 				const overflowTail = secondary ? [Separator.ID, 'history'] : [];
 				const collapsed = { items: [ToggleMenuAction.ID, ...divider], overflow: ['new', 'settings', 'extra', ...overflowTail], tabStops: 1 };
 				const partial = { items: ['settings', 'extra', ToggleMenuAction.ID, ...divider], overflow: ['new', ...overflowTail], tabStops: 1 };
-				const expanded = { items: ['new', 'settings', 'extra', ...(secondary ? [ToggleMenuAction.ID] : []), ...divider], overflow: secondary ? ['history'] : [], tabStops: 1 };
+				const expanded = {
+					items: ['new', 'settings', 'extra', ...(secondary ? [ToggleMenuAction.ID] : []), ...divider],
+					overflow: secondary ? ['history'] : [],
+					tabStops: 1
+				};
 				assert.deepStrictEqual(states, [
-					partial, collapsed,
+					partial,
+					collapsed,
 					{ items: ['extra', ToggleMenuAction.ID, ...divider], overflow: ['new', 'settings', ...overflowTail], tabStops: 1 },
-					partial, expanded, collapsed, expanded,
-					{ items: [ToggleMenuAction.ID, ...divider], overflow: ['new', 'settings', ...overflowTail], tabStops: 1 },
+					partial,
+					expanded,
+					collapsed,
+					expanded,
+					{ items: [ToggleMenuAction.ID, ...divider], overflow: ['new', 'settings', ...overflowTail], tabStops: 1 }
 				]);
 			});
 		}
 	}
 
 	suite('overflowsLast', () => {
-
-		function createToolBar(ids: readonly string[], getAvailableWidth: () => number, overflowFrom: 'start' | 'end' = 'start', minItems = 0, overflowsLast = true): ToolBar {
-			const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-				actionViewItemProvider: action => new FixedWidthActionViewItem(action, action instanceof Separator ? 10 : 20, action.id !== 'cssHidden'),
-				responsiveBehavior: {
-					enabled: true,
-					kind: 'all',
-					minItems,
-					overflowFrom,
-					overflowsLast: overflowsLast ? action => action.id === 'new' : undefined,
-					getActionMinWidth: action => action.id === 'new' ? 36 : 22,
-					getAvailableWidth,
-				},
-			}));
-			toolbar.setActions(ids.map(id => id === Separator.ID ? new Separator() : store.add(new Action(id, id))));
+		function createToolBar(
+			ids: readonly string[],
+			getAvailableWidth: () => number,
+			overflowFrom: 'start' | 'end' = 'start',
+			minItems = 0,
+			overflowsLast = true
+		): ToolBar {
+			const toolbar = store.add(
+				new ToolBar(container, contextMenuProvider, {
+					actionViewItemProvider: action => new FixedWidthActionViewItem(action, action instanceof Separator ? 10 : 20, action.id !== 'cssHidden'),
+					responsiveBehavior: {
+						enabled: true,
+						kind: 'all',
+						minItems,
+						overflowFrom,
+						overflowsLast: overflowsLast ? action => action.id === 'new' : undefined,
+						getActionMinWidth: action => (action.id === 'new' ? 36 : 22),
+						getAvailableWidth
+					}
+				})
+			);
+			toolbar.setActions(ids.map(id => (id === Separator.ID ? new Separator() : store.add(new Action(id, id)))));
 			return toolbar;
 		}
 
@@ -1044,7 +1132,7 @@ suite('ToolBar', () => {
 			const overflow = items.find(action => action instanceof ToggleMenuAction);
 			return {
 				items: items.map(action => action.id),
-				overflow: overflow?.menuActions.map(action => action.id) ?? [],
+				overflow: overflow?.menuActions.map(action => action.id) ?? []
 			};
 		}
 
@@ -1075,15 +1163,18 @@ suite('ToolBar', () => {
 				const all = { items: ['new', Separator.ID, 'other'], overflow: [] };
 				const newOnly = { items: ['new', ToggleMenuAction.ID], overflow: ['other'] };
 				const collapsed = { items: [ToggleMenuAction.ID], overflow: ['new', Separator.ID, 'other'] };
-				assert.deepStrictEqual(relayoutAt(toolbar, width => availableWidth = width, [300, 79, 64, 63, 64, 79, 80]), [
-					{ width: 300, ...all },
-					{ width: 79, ...newOnly },
-					{ width: 64, ...newOnly },
-					{ width: 63, ...collapsed },
-					{ width: 64, ...newOnly },
-					{ width: 79, ...newOnly },
-					{ width: 80, ...all },
-				]);
+				assert.deepStrictEqual(
+					relayoutAt(toolbar, width => (availableWidth = width), [300, 79, 64, 63, 64, 79, 80]),
+					[
+						{ width: 300, ...all },
+						{ width: 79, ...newOnly },
+						{ width: 64, ...newOnly },
+						{ width: 63, ...collapsed },
+						{ width: 64, ...newOnly },
+						{ width: 79, ...newOnly },
+						{ width: 80, ...all }
+					]
+				);
 			});
 
 			test(`hides the separator before the protected action while the group before it is hidden (overflowFrom: ${overflowFrom})`, () => {
@@ -1092,15 +1183,18 @@ suite('ToolBar', () => {
 				const all = { items: ['other', Separator.ID, 'new'], overflow: [] };
 				const newOnly = { items: ['new', ToggleMenuAction.ID], overflow: ['other'] };
 				const collapsed = { items: [ToggleMenuAction.ID], overflow: ['other', Separator.ID, 'new'] };
-				assert.deepStrictEqual(relayoutAt(toolbar, width => availableWidth = width, [300, 79, 64, 63, 64, 79, 80]), [
-					{ width: 300, ...all },
-					{ width: 79, ...newOnly },
-					{ width: 64, ...newOnly },
-					{ width: 63, ...collapsed },
-					{ width: 64, ...newOnly },
-					{ width: 79, ...newOnly },
-					{ width: 80, ...all },
-				]);
+				assert.deepStrictEqual(
+					relayoutAt(toolbar, width => (availableWidth = width), [300, 79, 64, 63, 64, 79, 80]),
+					[
+						{ width: 300, ...all },
+						{ width: 79, ...newOnly },
+						{ width: 64, ...newOnly },
+						{ width: 63, ...collapsed },
+						{ width: 64, ...newOnly },
+						{ width: 79, ...newOnly },
+						{ width: 80, ...all }
+					]
+				);
 			});
 		}
 
@@ -1111,27 +1205,36 @@ suite('ToolBar', () => {
 			const withoutA = { items: ['new', 'b', ToggleMenuAction.ID], overflow: ['a'] };
 			const newOnly = { items: ['new', ToggleMenuAction.ID], overflow: ['a', Separator.ID, 'b'] };
 			const collapsed = { items: [ToggleMenuAction.ID], overflow: ['a', Separator.ID, 'new', 'b'] };
-			assert.deepStrictEqual(relayoutAt(toolbar, width => availableWidth = width, [300, 105, 90, 89, 64, 63, 64, 89, 90, 105, 106]), [
-				{ width: 300, ...all },
-				{ width: 105, ...withoutA },
-				{ width: 90, ...withoutA },
-				{ width: 89, ...newOnly },
-				{ width: 64, ...newOnly },
-				{ width: 63, ...collapsed },
-				{ width: 64, ...newOnly },
-				{ width: 89, ...newOnly },
-				{ width: 90, ...withoutA },
-				{ width: 105, ...withoutA },
-				{ width: 106, ...all },
-			]);
+			assert.deepStrictEqual(
+				relayoutAt(toolbar, width => (availableWidth = width), [300, 105, 90, 89, 64, 63, 64, 89, 90, 105, 106]),
+				[
+					{ width: 300, ...all },
+					{ width: 105, ...withoutA },
+					{ width: 90, ...withoutA },
+					{ width: 89, ...newOnly },
+					{ width: 64, ...newOnly },
+					{ width: 63, ...collapsed },
+					{ width: 64, ...newOnly },
+					{ width: 89, ...newOnly },
+					{ width: 90, ...withoutA },
+					{ width: 105, ...withoutA },
+					{ width: 106, ...all }
+				]
+			);
 		});
 
 		test('keeps the stock behavior while no protected action is shown', () => {
 			let availableWidth = 120;
-			const setWidth = (width: number) => availableWidth = width;
+			const setWidth = (width: number) => (availableWidth = width);
 			const ids = ['a', Separator.ID, 'b'];
-			const withOption = sweep(createToolBar(ids, () => availableWidth, 'start', 0, true), setWidth);
-			const withoutOption = sweep(createToolBar(ids, () => availableWidth, 'start', 0, false), setWidth);
+			const withOption = sweep(
+				createToolBar(ids, () => availableWidth, 'start', 0, true),
+				setWidth
+			);
+			const withoutOption = sweep(
+				createToolBar(ids, () => availableWidth, 'start', 0, false),
+				setWidth
+			);
 			assert.deepStrictEqual(withOption, withoutOption);
 		});
 
@@ -1141,30 +1244,35 @@ suite('ToolBar', () => {
 			const all = { items: ['new', 'b'], overflow: [] };
 			const newOnly = { items: ['new', ToggleMenuAction.ID], overflow: ['b'] };
 			const collapsed = { items: [ToggleMenuAction.ID], overflow: ['new', 'b'] };
-			assert.deepStrictEqual(sweep(toolbar, width => availableWidth = width), [
-				{ width: 120, ...all },
-				{ width: 65, ...newOnly },
-				{ width: 63, ...collapsed },
-				{ width: 64, ...newOnly },
-				{ width: 66, ...all },
-			]);
+			assert.deepStrictEqual(
+				sweep(toolbar, width => (availableWidth = width)),
+				[
+					{ width: 120, ...all },
+					{ width: 65, ...newOnly },
+					{ width: 63, ...collapsed },
+					{ width: 64, ...newOnly },
+					{ width: 66, ...all }
+				]
+			);
 		});
 
 		test('passes separators to getOverflowAction in stock mode', () => {
 			const overflowActionIds: string[] = [];
-			const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-				actionViewItemProvider: action => new FixedWidthActionViewItem(action, action instanceof Separator ? 10 : 20),
-				responsiveBehavior: {
-					enabled: true,
-					kind: 'all',
-					minItems: 0,
-					getAvailableWidth: () => 1,
-					getOverflowAction: action => {
-						overflowActionIds.push(action.id);
-						return action;
-					},
-				},
-			}));
+			const toolbar = store.add(
+				new ToolBar(container, contextMenuProvider, {
+					actionViewItemProvider: action => new FixedWidthActionViewItem(action, action instanceof Separator ? 10 : 20),
+					responsiveBehavior: {
+						enabled: true,
+						kind: 'all',
+						minItems: 0,
+						getAvailableWidth: () => 1,
+						getOverflowAction: action => {
+							overflowActionIds.push(action.id);
+							return action;
+						}
+					}
+				})
+			);
 			toolbar.setActions([store.add(new Action('a', 'a')), new Separator(), store.add(new Action('b', 'b'))]);
 			toolbar.relayout();
 			assert.deepStrictEqual(overflowActionIds.includes(Separator.ID), true);
@@ -1172,70 +1280,83 @@ suite('ToolBar', () => {
 
 		test('is ignored with a positive minItems', () => {
 			let availableWidth = 1;
-			const setWidth = (width: number) => availableWidth = width;
+			const setWidth = (width: number) => (availableWidth = width);
 			const ids = ['new', 'other'];
 			const states = (toolbar: ToolBar) => ({
 				minWidth: toolbar.getElement().style.minWidth,
-				states: relayoutAt(toolbar, setWidth, [1, 50, 300]),
+				states: relayoutAt(toolbar, setWidth, [1, 50, 300])
 			});
 			const withOption = states(createToolBar(ids, () => availableWidth, 'start', 1, true));
 			const withoutOption = states(createToolBar(ids, () => availableWidth, 'start', 1, false));
-			assert.deepStrictEqual({ withOption, withoutOption }, {
-				withOption: withoutOption,
-				withoutOption: {
-					minWidth: '50px',
-					states: [
-						{ width: 1, items: ['other', ToggleMenuAction.ID], overflow: ['new'] },
-						{ width: 50, items: ['other', ToggleMenuAction.ID], overflow: ['new'] },
-						{ width: 300, items: ['new', 'other'], overflow: [] },
-					],
-				},
-			});
+			assert.deepStrictEqual(
+				{ withOption, withoutOption },
+				{
+					withOption: withoutOption,
+					withoutOption: {
+						minWidth: '50px',
+						states: [
+							{ width: 1, items: ['other', ToggleMenuAction.ID], overflow: ['new'] },
+							{ width: 50, items: ['other', ToggleMenuAction.ID], overflow: ['new'] },
+							{ width: 300, items: ['new', 'other'], overflow: [] }
+						]
+					}
+				}
+			);
 		});
 
 		test('keeps a separator at a custom overflow menu position while the menu is not shown', () => {
 			let availableWidth = 300;
-			const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-				actionViewItemProvider: action => new FixedWidthActionViewItem(action, action instanceof Separator ? 10 : 20),
-				getSecondaryActionsPosition: () => 1,
-				responsiveBehavior: {
-					enabled: true,
-					kind: 'all',
-					minItems: 0,
-					overflowFrom: 'start',
-					overflowsLast: action => action.id === 'new',
-					getActionMinWidth: action => action.id === 'new' ? 36 : 22,
-					getAvailableWidth: () => availableWidth,
-				},
-			}));
+			const toolbar = store.add(
+				new ToolBar(container, contextMenuProvider, {
+					actionViewItemProvider: action => new FixedWidthActionViewItem(action, action instanceof Separator ? 10 : 20),
+					getSecondaryActionsPosition: () => 1,
+					responsiveBehavior: {
+						enabled: true,
+						kind: 'all',
+						minItems: 0,
+						overflowFrom: 'start',
+						overflowsLast: action => action.id === 'new',
+						getActionMinWidth: action => (action.id === 'new' ? 36 : 22),
+						getAvailableWidth: () => availableWidth
+					}
+				})
+			);
 			toolbar.setActions([store.add(new Action('other', 'other')), new Separator(), store.add(new Action('new', 'new'))]);
-			assert.deepStrictEqual(relayoutAt(toolbar, width => availableWidth = width, [300, 79, 300]), [
-				{ width: 300, items: ['other', Separator.ID, 'new'], overflow: [] },
-				{ width: 79, items: [ToggleMenuAction.ID, 'new'], overflow: ['other'] },
-				{ width: 300, items: ['other', Separator.ID, 'new'], overflow: [] },
-			]);
+			assert.deepStrictEqual(
+				relayoutAt(toolbar, width => (availableWidth = width), [300, 79, 300]),
+				[
+					{ width: 300, items: ['other', Separator.ID, 'new'], overflow: [] },
+					{ width: 79, items: [ToggleMenuAction.ID, 'new'], overflow: ['other'] },
+					{ width: 300, items: ['other', Separator.ID, 'new'], overflow: [] }
+				]
+			);
 		});
 
 		test('restores the action before a separator at a custom overflow menu position exactly when the separator fits again', () => {
 			let availableWidth = 300;
-			const toolbar = store.add(new ToolBar(container, contextMenuProvider, {
-				actionViewItemProvider: action => new FixedWidthActionViewItem(action, action instanceof Separator ? 10 : 20),
-				getSecondaryActionsPosition: () => 1,
-				responsiveBehavior: {
-					enabled: true,
-					kind: 'all',
-					minItems: 0,
-					overflowFrom: 'start',
-					overflowsLast: action => action.id === 'new',
-					getActionMinWidth: action => action.id === 'new' ? 36 : 22,
-					getAvailableWidth: () => availableWidth,
-				},
-			}));
+			const toolbar = store.add(
+				new ToolBar(container, contextMenuProvider, {
+					actionViewItemProvider: action => new FixedWidthActionViewItem(action, action instanceof Separator ? 10 : 20),
+					getSecondaryActionsPosition: () => 1,
+					responsiveBehavior: {
+						enabled: true,
+						kind: 'all',
+						minItems: 0,
+						overflowFrom: 'start',
+						overflowsLast: action => action.id === 'new',
+						getActionMinWidth: action => (action.id === 'new' ? 36 : 22),
+						getAvailableWidth: () => availableWidth
+					}
+				})
+			);
 			toolbar.setActions([store.add(new Action('other', 'other')), new Separator(), store.add(new Action('new', 'new'))]);
-			assert.deepStrictEqual(relayoutAt(toolbar, width => availableWidth = width, [79, 80]), [
-				{ width: 79, items: [ToggleMenuAction.ID, 'new'], overflow: ['other'] },
-				{ width: 80, items: ['other', Separator.ID, 'new'], overflow: [] },
-			]);
+			assert.deepStrictEqual(
+				relayoutAt(toolbar, width => (availableWidth = width), [79, 80]),
+				[
+					{ width: 79, items: [ToggleMenuAction.ID, 'new'], overflow: ['other'] },
+					{ width: 80, items: ['other', Separator.ID, 'new'], overflow: [] }
+				]
+			);
 		});
 	});
 });

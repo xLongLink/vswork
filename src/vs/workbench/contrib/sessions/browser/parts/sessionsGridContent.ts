@@ -10,7 +10,15 @@ import { IColorTheme, IThemeService } from '../../../../../platform/theme/common
 import { agentsPanelBorder } from '../../common/theme.js';
 import { Direction, ISerializedGrid, Sizing } from '../../../../../base/browser/ui/grid/grid.js';
 import { ActiveSessionsContext, MultipleSessionsVisibleContext, SessionsFocusContext } from '../../common/contextkeys.js';
-import { addDisposableGenericMouseDownListener, addDisposableListener, EventType, isAncestor, isAncestorOfActiveElement, isHTMLElement, trackFocus } from '../../../../../base/browser/dom.js';
+import {
+	addDisposableGenericMouseDownListener,
+	addDisposableListener,
+	EventType,
+	isAncestor,
+	isAncestorOfActiveElement,
+	isHTMLElement,
+	trackFocus
+} from '../../../../../base/browser/dom.js';
 import { SessionView } from './sessionView.js';
 import { Disposable, DisposableStore, MutableDisposable } from '../../../../../base/common/lifecycle.js';
 import { autorun, derived, observableSignal } from '../../../../../base/common/observable.js';
@@ -54,7 +62,6 @@ function detachedChatOf(slot: IGridSlot): URI | undefined {
  * the new-session placeholder. A passive renderer driven through the Sessions part service.
  */
 export class SessionsGridContent extends Disposable implements ISessionsPartContent {
-
 	static readonly ID = 'agents.sessionsGrid';
 
 	/** Internal grid that hosts the session views. */
@@ -95,7 +102,7 @@ export class SessionsGridContent extends Disposable implements ISessionsPartCont
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IThemeService private readonly themeService: IThemeService,
 		@IChatViewFactory private readonly chatViewFactory: IChatViewFactory,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 
@@ -130,27 +137,33 @@ export class SessionsGridContent extends Disposable implements ISessionsPartCont
 		this._slotsChanged.trigger(undefined);
 		contentArea.appendChild(this._gridWidget.element);
 
-		this._register(autorun(reader => {
-			this._gridWidget?.element.classList.toggle('single-chat', this.shownChatCount.read(reader) <= 1);
-		}));
+		this._register(
+			autorun(reader => {
+				this._gridWidget?.element.classList.toggle('single-chat', this.shownChatCount.read(reader) <= 1);
+			})
+		);
 
 		// Propagate the grid's maximized-view state to each session view so the
 		// per-view toolbars can render the maximize action in its toggled state.
 		this._register(this._gridWidget.onDidChangeMaximized(() => this._updateMaximizedState()));
-		this._register(addDisposableListener(this._gridWidget.element, EventType.POINTER_DOWN, event => {
-			if (isHTMLElement(event.target) && event.target.closest('.monaco-sash')) {
-				this._onDidInteractWithGrid.fire();
-			}
-		}));
+		this._register(
+			addDisposableListener(this._gridWidget.element, EventType.POINTER_DOWN, event => {
+				if (isHTMLElement(event.target) && event.target.closest('.monaco-sash')) {
+					this._onDidInteractWithGrid.fire();
+				}
+			})
+		);
 
 		// Drop target for receiving sessions dragged from the sessions list.
 		const dropDelegate: ISessionDropTargetDelegate = {
-			findTargetView: (child: HTMLElement) => this._findTargetView(child),
+			findTargetView: (child: HTMLElement) => this._findTargetView(child)
 		};
 		this._register(this.instantiationService.createInstance(SessionDropTarget, contentArea, dropDelegate));
 	}
 
-	private _findTargetView(child: HTMLElement): { readonly sessionId: string | undefined; readonly gridSlotId: string; readonly chatResource?: URI; readonly element: HTMLElement } | undefined {
+	private _findTargetView(
+		child: HTMLElement
+	): { readonly sessionId: string | undefined; readonly gridSlotId: string; readonly chatResource?: URI; readonly element: HTMLElement } | undefined {
 		for (const slot of this._slots) {
 			if (isAncestor(child, slot.view.element)) {
 				return { sessionId: slot.boundSessionId, gridSlotId: slot.id, chatResource: detachedChatOf(slot), element: slot.view.element };
@@ -163,16 +176,36 @@ export class SessionsGridContent extends Disposable implements ISessionsPartCont
 	 * Renders the panes of the grid, in the order of `gridSlots`, with `activePane` active: the view of each pane's grid slot
 	 * shows that pane, and binds again to its session as the pane shows another, such as a replacement of it.
 	 */
-	updatePanes(panes: readonly ISessionGridPane[], activePane: ISessionGridPane | undefined, gridSlots?: readonly ISessionGridSlot[], request?: SessionGridRequest): void {
-		this._reconcile(panes.map(pane => ({
-			id: pane.id,
-			sessionId: pane.session.get()?.sessionId,
-			pane,
-			open: view => view.openPane(pane, {}),
-		})), slots => slots.find(slot => slot.pane === activePane), gridSlots, request);
+	updatePanes(
+		panes: readonly ISessionGridPane[],
+		activePane: ISessionGridPane | undefined,
+		gridSlots?: readonly ISessionGridSlot[],
+		request?: SessionGridRequest
+	): void {
+		this._reconcile(
+			panes.map(pane => ({
+				id: pane.id,
+				sessionId: pane.session.get()?.sessionId,
+				pane,
+				open: view => view.openPane(pane, {})
+			})),
+			slots => slots.find(slot => slot.pane === activePane),
+			gridSlots,
+			request
+		);
 	}
 
-	private _reconcile(entries: readonly { readonly id: string; readonly sessionId: string | undefined; readonly pane?: ISessionGridPane; readonly open: (view: SessionView) => void }[], findActive: (slots: readonly IGridSlot[]) => IGridSlot | undefined, gridSlots: readonly ISessionGridSlot[] | undefined, request: SessionGridRequest | undefined): void {
+	private _reconcile(
+		entries: readonly {
+			readonly id: string;
+			readonly sessionId: string | undefined;
+			readonly pane?: ISessionGridPane;
+			readonly open: (view: SessionView) => void;
+		}[],
+		findActive: (slots: readonly IGridSlot[]) => IGridSlot | undefined,
+		gridSlots: readonly ISessionGridSlot[] | undefined,
+		request: SessionGridRequest | undefined
+	): void {
 		if (!this._gridWidget) {
 			return;
 		}
@@ -217,7 +250,11 @@ export class SessionsGridContent extends Disposable implements ISessionsPartCont
 			this._gridWidget.swap(newRequest.first, newRequest.second, newRequest.reordered);
 		}
 		const sizing = this.configurationService.getValue(SESSIONS_SPLIT_SIZING_SETTING) === 'distribute' ? Sizing.Distribute : Sizing.Split;
-		this._gridWidget.reconcile(next.map((slot, index) => ({ id: slot.id, view: slot.view, placement: gridSlots?.[index].placement })), activeSlot?.id ?? next[0].id, sizing);
+		this._gridWidget.reconcile(
+			next.map((slot, index) => ({ id: slot.id, view: slot.view, placement: gridSlots?.[index].placement })),
+			activeSlot?.id ?? next[0].id,
+			sizing
+		);
 		for (const slot of oldSlots.values()) {
 			slot.disposables.dispose();
 		}
@@ -281,7 +318,9 @@ export class SessionsGridContent extends Disposable implements ISessionsPartCont
 		return maximized;
 	}
 
-	getGridLayout(): ISerializedGrid | undefined { return this._gridWidget?.serialize(); }
+	getGridLayout(): ISerializedGrid | undefined {
+		return this._gridWidget?.serialize();
+	}
 
 	/** The pane at `index` in visual grid order (`-1` for the last), or `undefined` if there is none. */
 	getPaneAtPosition(index: number): ISessionGridPane | undefined {
@@ -318,7 +357,11 @@ export class SessionsGridContent extends Disposable implements ISessionsPartCont
 
 	/** Resizes the view of `pane` by `amount` in `direction`. */
 	resizePane(pane: ISessionGridPane, direction: Direction, amount: number): void {
-		this._resize(this._slots.find(slot => slot.id === pane.id), direction, amount);
+		this._resize(
+			this._slots.find(slot => slot.id === pane.id),
+			direction,
+			amount
+		);
 	}
 
 	private _resize(slot: IGridSlot | undefined, direction: Direction, amount: number): void {
@@ -341,8 +384,10 @@ export class SessionsGridContent extends Disposable implements ISessionsPartCont
 	}
 
 	private _findSessionSlot(sessionId: string | undefined): IGridSlot | undefined {
-		return this._slots.find(slot => slot.boundSessionId === sessionId && slot.view.element.classList.contains('is-active'))
-			?? this._slots.find(slot => slot.boundSessionId === sessionId && !isDetachedSlot(slot));
+		return (
+			this._slots.find(slot => slot.boundSessionId === sessionId && slot.view.element.classList.contains('is-active')) ??
+			this._slots.find(slot => slot.boundSessionId === sessionId && !isDetachedSlot(slot))
+		);
 	}
 
 	getFocusedSessionView(): SessionView | undefined {
@@ -409,8 +454,11 @@ export class SessionsGridContent extends Disposable implements ISessionsPartCont
 		}
 		const containerRect = this._gridWidget.element.getBoundingClientRect();
 		const viewRect = view.element.getBoundingClientRect();
-		const isFullyVisible = viewRect.left >= containerRect.left - 1 && viewRect.right <= containerRect.right + 1
-			&& viewRect.top >= containerRect.top - 1 && viewRect.bottom <= containerRect.bottom + 1;
+		const isFullyVisible =
+			viewRect.left >= containerRect.left - 1 &&
+			viewRect.right <= containerRect.right + 1 &&
+			viewRect.top >= containerRect.top - 1 &&
+			viewRect.bottom <= containerRect.bottom + 1;
 		if (!isFullyVisible) {
 			view.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 		}

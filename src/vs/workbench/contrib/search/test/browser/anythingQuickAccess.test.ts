@@ -70,8 +70,12 @@ suite('AnythingQuickAccess - links', () => {
 		allowActiveGroupAccess = true;
 		supportsSplitting = true;
 		linkHandlers = [];
-		sourceGroup = new class extends mock<IEditorGroup>() { override readonly id = 1; };
-		otherGroup = new class extends mock<IEditorGroup>() { override readonly id = 2; };
+		sourceGroup = new (class extends mock<IEditorGroup>() {
+			override readonly id = 1;
+		})();
+		otherGroup = new (class extends mock<IEditorGroup>() {
+			override readonly id = 2;
+		})();
 		activeGroup = sourceGroup;
 		instantiationService = workbenchInstantiationService(undefined, store);
 		instantiationService.stub(IEditorGroupsService, {
@@ -82,7 +86,7 @@ suite('AnythingQuickAccess - links', () => {
 			get supportsSplitting() {
 				return supportsSplitting;
 			},
-			getGroup: id => id === sourceGroup.id ? sourceGroup : otherGroup,
+			getGroup: id => (id === sourceGroup.id ? sourceGroup : otherGroup),
 			activateGroup: group => {
 				const id = typeof group === 'number' ? group : group.id;
 				activatedGroups.push(id);
@@ -91,7 +95,7 @@ suite('AnythingQuickAccess - links', () => {
 			}
 		});
 		instantiationService.stub(IExternalUriOpenerService, {
-			getLinkHandlers: async () => linkHandlers,
+			getLinkHandlers: async () => linkHandlers
 		});
 		instantiationService.stub(IOpenerService, {
 			open: async (resource, options) => {
@@ -103,12 +107,16 @@ suite('AnythingQuickAccess - links', () => {
 			}
 		});
 		instantiationService.stub(INotificationService, {
-			warn: message => { notifications.push(...Array.isArray(message) ? message : [message]); },
-			error: message => { notifications.push(...Array.isArray(message) ? message : [message]); }
+			warn: message => {
+				notifications.push(...(Array.isArray(message) ? message : [message]));
+			},
+			error: message => {
+				notifications.push(...(Array.isArray(message) ? message : [message]));
+			}
 		});
 		instantiationService.stub(ISearchService, {
 			fileSearch: async () => ({ results: [], messages: [] }),
-			clearCache: async () => { }
+			clearCache: async () => {}
 		});
 		instantiationService.stub(IQuickChatService, {});
 		instantiationService.stub(IOutlineService, {});
@@ -128,7 +136,10 @@ suite('AnythingQuickAccess - links', () => {
 		return getLinkPicksWith(filter);
 	}
 
-	async function getLinkPicksWith(filter: string, options?: IAnythingQuickAccessProviderRunOptions): Promise<(IAnythingQuickPickItem | IQuickPickSeparator)[]> {
+	async function getLinkPicksWith(
+		filter: string,
+		options?: IAnythingQuickAccessProviderRunOptions
+	): Promise<(IAnythingQuickPickItem | IQuickPickSeparator)[]> {
 		const picks = await provider.getPicks(filter, options);
 		assert.ok(Array.isArray(picks));
 		return picks;
@@ -149,7 +160,7 @@ suite('AnythingQuickAccess - links', () => {
 			open: async options => {
 				calls.push({ open: id, options });
 				return true;
-			},
+			}
 		};
 	}
 
@@ -163,29 +174,38 @@ suite('AnythingQuickAccess - links', () => {
 		const sideAction = await otherPick.trigger?.(0, NO_KEY_MODS);
 		const openOptions = (openToSide: boolean) => ({ fromUserGesture: true, openToSide, editorOptions: { preserveFocus: false, pinned: false } });
 
-		assert.deepStrictEqual({
-			picks: picks.map(pick => pick.type === 'separator' ? { separator: pick.label } : { label: pick.label, description: pick.description, buttons: pick.buttons?.map(button => button.tooltip) }),
-			opened,
-			calls,
-			activatedGroups,
-			sideAction,
-			filtered: (await getLinkPicksWith('https://example.com/a?q=a%26b', { filter: pick => !!pick.label?.includes('browser') })).map(pick => pick.label),
-		}, {
-			picks: [
-				{ separator: 'open link' },
-				{ label: '$(link-external) Label preview', description: 'Default', buttons: [openToSideTooltip] },
-				{ label: '$(link-external) Label browser', description: undefined, buttons: [openToSideTooltip] },
-			],
-			opened: [],
-			calls: [
-				{ open: 'preview', options: openOptions(false) },
-				{ open: 'browser', options: openOptions(true) },
-				{ open: 'browser', options: openOptions(true) },
-			],
-			activatedGroups: [1, 1],
-			sideAction: TriggerAction.CLOSE_PICKER,
-			filtered: ['$(link-external) Label browser'],
-		});
+		assert.deepStrictEqual(
+			{
+				picks: picks.map(pick =>
+					pick.type === 'separator'
+						? { separator: pick.label }
+						: { label: pick.label, description: pick.description, buttons: pick.buttons?.map(button => button.tooltip) }
+				),
+				opened,
+				calls,
+				activatedGroups,
+				sideAction,
+				filtered: (await getLinkPicksWith('https://example.com/a?q=a%26b', { filter: pick => !!pick.label?.includes('browser') })).map(
+					pick => pick.label
+				)
+			},
+			{
+				picks: [
+					{ separator: 'open link' },
+					{ label: '$(link-external) Label preview', description: 'Default', buttons: [openToSideTooltip] },
+					{ label: '$(link-external) Label browser', description: undefined, buttons: [openToSideTooltip] }
+				],
+				opened: [],
+				calls: [
+					{ open: 'preview', options: openOptions(false) },
+					{ open: 'browser', options: openOptions(true) },
+					{ open: 'browser', options: openOptions(true) }
+				],
+				activatedGroups: [1, 1],
+				sideAction: TriggerAction.CLOSE_PICKER,
+				filtered: ['$(link-external) Label browser']
+			}
+		);
 	});
 
 	for (const link of [
@@ -199,15 +219,17 @@ suite('AnythingQuickAccess - links', () => {
 		test(`opens through shared handlers without changing the link: ${link}`, async () => {
 			const pick = await getLinkPick(link);
 			await pick.accept?.(NO_KEY_MODS, { inBackground: false });
-			assert.deepStrictEqual(opened, [{
-				resource: link,
-				options: {
-					fromUserGesture: true,
-					allowContributedOpeners: true,
-					openToSide: false,
-					editorOptions: { preserveFocus: false, pinned: false }
+			assert.deepStrictEqual(opened, [
+				{
+					resource: link,
+					options: {
+						fromUserGesture: true,
+						allowContributedOpeners: true,
+						openToSide: false,
+						editorOptions: { preserveFocus: false, pinned: false }
+					}
 				}
-			}]);
+			]);
 		});
 	}
 
@@ -215,29 +237,35 @@ suite('AnythingQuickAccess - links', () => {
 		const pick = await getLinkPick('https://example.com');
 		activeGroup = otherGroup;
 		await pick.accept?.({ ...NO_KEY_MODS, alt: true }, { inBackground: false });
-		assert.deepStrictEqual({
-			activatedGroups,
-			options: opened[0].options,
-			button: pick.buttons?.[0].tooltip
-		}, {
-			activatedGroups: [1],
-			options: {
-				fromUserGesture: true,
-				allowContributedOpeners: true,
-				openToSide: true,
-				editorOptions: { preserveFocus: false, pinned: false }
+		assert.deepStrictEqual(
+			{
+				activatedGroups,
+				options: opened[0].options,
+				button: pick.buttons?.[0].tooltip
 			},
-			button: openToSideTooltip
-		});
+			{
+				activatedGroups: [1],
+				options: {
+					fromUserGesture: true,
+					allowContributedOpeners: true,
+					openToSide: true,
+					editorOptions: { preserveFocus: false, pinned: false }
+				},
+				button: openToSideTooltip
+			}
+		);
 	});
 
 	test('side button uses shared handlers and closes the picker', async () => {
 		const pick = await getLinkPick('https://example.com');
 		const action = await pick.trigger?.(0, NO_KEY_MODS);
-		assert.deepStrictEqual({ action, side: opened[0].options?.openToSide }, {
-			action: TriggerAction.CLOSE_PICKER,
-			side: true
-		});
+		assert.deepStrictEqual(
+			{ action, side: opened[0].options?.openToSide },
+			{
+				action: TriggerAction.CLOSE_PICKER,
+				side: true
+			}
+		);
 	});
 
 	test('side button follows the configured side-by-side direction', async () => {
@@ -254,43 +282,53 @@ suite('AnythingQuickAccess - links', () => {
 		const pick = await getLinkPick('https://example.com');
 		await pick.accept?.({ ...NO_KEY_MODS, alt: true }, { inBackground: false });
 		await pick.trigger?.(0, NO_KEY_MODS);
-		assert.deepStrictEqual({
-			buttons: pick.buttons,
-			activatedGroups,
-			openToSide: opened.map(entry => entry.options?.openToSide)
-		}, {
-			buttons: undefined,
-			activatedGroups: [],
-			openToSide: [false, false]
-		});
+		assert.deepStrictEqual(
+			{
+				buttons: pick.buttons,
+				activatedGroups,
+				openToSide: opened.map(entry => entry.options?.openToSide)
+			},
+			{
+				buttons: undefined,
+				activatedGroups: [],
+				openToSide: [false, false]
+			}
+		);
 	});
 
 	test('renders the link icon inline rather than applying icon font classes to the row', async () => {
 		const pick = await getLinkPick('https://example.com');
-		assert.deepStrictEqual({ label: pick.label, iconClasses: pick.iconClasses }, {
-			label: '$(link-external) Open Link',
-			iconClasses: undefined
-		});
+		assert.deepStrictEqual(
+			{ label: pick.label, iconClasses: pick.iconClasses },
+			{
+				label: '$(link-external) Open Link',
+				iconClasses: undefined
+			}
+		);
 	});
 
 	test('side-opening intent reaches a contributed external URI handler', async () => {
 		const openerService = store.add(new OpenerService(instantiationService.get(ICodeEditorService), NullCommandService));
 		const targets: { href: string; sourceUri: string; viewColumn: ViewColumn | undefined }[] = [];
-		store.add(openerService.registerExternalOpener({
-			openExternal: async (href, context) => {
-				targets.push({ href, sourceUri: context.sourceUri.toString(), viewColumn: context.viewColumn });
-				return true;
-			}
-		}));
+		store.add(
+			openerService.registerExternalOpener({
+				openExternal: async (href, context) => {
+					targets.push({ href, sourceUri: context.sourceUri.toString(), viewColumn: context.viewColumn });
+					return true;
+				}
+			})
+		);
 		instantiationService.stub(IOpenerService, openerService);
 		provider = store.add(instantiationService.createInstance(TestAnythingQuickAccessProvider));
 		const link = 'https://github.com/microsoft/vscode/pull/123?view=files#diff-123';
 		await (await getLinkPick(link)).accept?.({ ...NO_KEY_MODS, alt: true }, { inBackground: false });
-		assert.deepStrictEqual(targets, [{
-			href: link,
-			sourceUri: URI.parse(link).toString(),
-			viewColumn: ViewColumn.Beside
-		}]);
+		assert.deepStrictEqual(targets, [
+			{
+				href: link,
+				sourceUri: URI.parse(link).toString(),
+				viewColumn: ViewColumn.Beside
+			}
+		]);
 	});
 
 	test('respects preview configuration and the existing Ctrl/Cmd side-opening gesture', async () => {
@@ -311,21 +349,43 @@ suite('AnythingQuickAccess - links', () => {
 		assert.deepStrictEqual(opened[0].options?.editorOptions, { preserveFocus: true, pinned: true });
 	});
 
-	for (const filter of ['readme.md', 'src/file.ts:12:3', 'file.ts@symbol', 'C:/src/file.ts', 'C:\\src\\file.ts', '>command', '@symbol', ':12', 'example.com']) {
+	for (const filter of [
+		'readme.md',
+		'src/file.ts:12:3',
+		'file.ts@symbol',
+		'C:/src/file.ts',
+		'C:\\src\\file.ts',
+		'>command',
+		'@symbol',
+		':12',
+		'example.com'
+	]) {
 		test(`preserves file queries and Quick Access prefixes: ${filter}`, () => {
 			const picks = provider.getPicks(filter);
 			assert.ok(!Array.isArray(picks));
 		});
 	}
 
-	for (const link of ['https://', 'https:///path', 'https://[invalid', 'https://example.com/not a link', 'command://run', 'javascript://run', 'data://payload', `${Schemas.internal}://target`]) {
+	for (const link of [
+		'https://',
+		'https:///path',
+		'https://[invalid',
+		'https://example.com/not a link',
+		'command://run',
+		'javascript://run',
+		'data://payload',
+		`${Schemas.internal}://target`
+	]) {
 		test(`reports an invalid or disallowed link without an open action: ${link}`, async () => {
 			const pick = await getLinkPick(link);
-			assert.deepStrictEqual({ label: pick.label, accept: pick.accept, trigger: pick.trigger }, {
-				label: 'Invalid Link',
-				accept: undefined,
-				trigger: undefined
-			});
+			assert.deepStrictEqual(
+				{ label: pick.label, accept: pick.accept, trigger: pick.trigger },
+				{
+					label: 'Invalid Link',
+					accept: undefined,
+					trigger: undefined
+				}
+			);
 		});
 	}
 
@@ -338,10 +398,13 @@ suite('AnythingQuickAccess - links', () => {
 		const delegated = provider.getPicks('https://example.com', {
 			fileSearchDelegate: { search: async () => ({ results: [], messages: [] }) }
 		});
-		assert.deepStrictEqual({ filesOnly, delegatedIsFileSearch: !Array.isArray(delegated) }, {
-			filesOnly: [],
-			delegatedIsFileSearch: true
-		});
+		assert.deepStrictEqual(
+			{ filesOnly, delegatedIsFileSearch: !Array.isArray(delegated) },
+			{
+				filesOnly: [],
+				delegatedIsFileSearch: true
+			}
+		);
 	});
 
 	for (const [before, after] of [
@@ -370,7 +433,7 @@ suite('AnythingQuickAccess - links', () => {
 	for (const options of [
 		{ filesOnly: true },
 		{ fileSearchDelegate: { search: async () => ({ results: [], messages: [] }) } },
-		{ handleAccept: () => { } }
+		{ handleAccept: () => {} }
 	] satisfies IAnythingQuickAccessProviderRunOptions[]) {
 		test(`does not require an active editor group for a specialized picker: ${Object.keys(options)[0]}`, () => {
 			const picker = store.add(instantiationService.get(IQuickInputService).createQuickPick<IAnythingQuickPickItem>({ useSeparators: true }));

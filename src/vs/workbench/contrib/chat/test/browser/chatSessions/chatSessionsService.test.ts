@@ -20,10 +20,29 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { runWithFakedTimers } from '../../../../../../base/test/common/timeTravelScheduler.js';
 import { ChatSessionsService } from '../../../browser/chatSessions/chatSessions.contribution.js';
 import { commitChatSession } from '../../../browser/chatSessions/chatSessionCommit.js';
-import { ChatSessionOptionsMap, ChatSessionRefreshReason, ChatSessionStatus, ChatSessionsExtensions, IAsyncChatSessionActivationRegistry, IChatSession, IChatSessionHistoryItem, IChatSessionItem, IChatSessionItemController, IChatSessionItemsDelta, IChatSessionOptionsChangeEvent, IChatSessionsExtensionPoint, IChatSessionsService, ReadonlyChatSessionOptionsMap } from '../../../common/chatSessionsService.js';
+import {
+	ChatSessionOptionsMap,
+	ChatSessionRefreshReason,
+	ChatSessionStatus,
+	ChatSessionsExtensions,
+	IAsyncChatSessionActivationRegistry,
+	IChatSession,
+	IChatSessionHistoryItem,
+	IChatSessionItem,
+	IChatSessionItemController,
+	IChatSessionItemsDelta,
+	IChatSessionOptionsChangeEvent,
+	IChatSessionsExtensionPoint,
+	IChatSessionsService,
+	ReadonlyChatSessionOptionsMap
+} from '../../../common/chatSessionsService.js';
 import { IChatSideChatOrigin } from '../../../common/chatSideChatService.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
-import { GITHUB_COPILOT_PROTECTED_RESOURCE, GITHUB_REPO_PROTECTED_RESOURCE, protectedResourcesRequireGitHubCopilotSignIn } from '../../../../../../platform/agentHost/common/agent.js';
+import {
+	GITHUB_COPILOT_PROTECTED_RESOURCE,
+	GITHUB_REPO_PROTECTED_RESOURCE,
+	protectedResourcesRequireGitHubCopilotSignIn
+} from '../../../../../../platform/agentHost/common/agent.js';
 import { ProtectedResourceMetadata } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { IChatService } from '../../../common/chatService/chatService.js';
 import { IChatWidget, IChatWidgetService } from '../../../browser/chat.js';
@@ -45,7 +64,6 @@ suite.skip('ChatSessionsService', () => {
 	});
 
 	suite('extractFileNameFromLink', () => {
-
 		function callExtractFileNameFromLink(filePath: string): string {
 			// Access the private method using bracket notation with proper typing
 			type ServiceWithPrivateMethod = Record<'extractFileNameFromLink', (filePath: string) => string>;
@@ -133,7 +151,6 @@ suite.skip('ChatSessionsService', () => {
 });
 
 suite('ChatSessionsService - async activation', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	const sessionType = 'test-activation-order';
 	const registry = Registry.as<IAsyncChatSessionActivationRegistry>(ChatSessionsExtensions.AsyncActivation);
@@ -146,23 +163,27 @@ suite('ChatSessionsService - async activation', () => {
 
 	function registerProvider(type = sessionType): IDisposable {
 		const provider = service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async () => { throw new Error('Content is not requested during activation'); },
+			provideChatSessionContent: async () => {
+				throw new Error('Content is not requested during activation');
+			}
 		});
 		return store.add(toDisposable(() => provider.dispose()));
 	}
 
 	test('does not wait after an opted-in activation lifetime ends before activation resolves', async () => {
 		const lifetime = store.add(new CancellationTokenSource());
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			getActivationToken: () => lifetime.token,
-			waitForActivation: async () => {
-				const provider = registerProvider();
-				provider.dispose();
-				lifetime.cancel();
-				return true;
-			},
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				getActivationToken: () => lifetime.token,
+				waitForActivation: async () => {
+					const provider = registerProvider();
+					provider.dispose();
+					lifetime.cancel();
+					return true;
+				}
+			})
+		);
 		assert.strictEqual(await service.canResolveChatSession(sessionType), false);
 	});
 
@@ -170,14 +191,16 @@ suite('ChatSessionsService - async activation', () => {
 		const lifetime = store.add(new CancellationTokenSource());
 		const started = new DeferredPromise<IDisposable>();
 		const activation = new DeferredPromise<boolean>();
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			getActivationToken: () => lifetime.token,
-			waitForActivation: () => {
-				void started.complete(registerProvider());
-				return activation.p;
-			},
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				getActivationToken: () => lifetime.token,
+				waitForActivation: () => {
+					void started.complete(registerProvider());
+					return activation.p;
+				}
+			})
+		);
 		const pending = service.canResolveChatSession(sessionType);
 		(await started.p).dispose();
 		lifetime.cancel();
@@ -190,27 +213,34 @@ suite('ChatSessionsService - async activation', () => {
 		const first = store.add(new CancellationTokenSource());
 		const second = store.add(new CancellationTokenSource());
 		let current = first;
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			getActivationToken: () => current.token,
-			waitForActivation: async () => {
-				first.cancel();
-				current = second;
-				registerProvider();
-				return true;
-			},
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				getActivationToken: () => current.token,
+				waitForActivation: async () => {
+					first.cancel();
+					current = second;
+					registerProvider();
+					return true;
+				}
+			})
+		);
 		assert.strictEqual(await service.canResolveChatSession(sessionType), false);
 	});
 
 	test('an opted-in lifetime releases the provider-registration wait after successful activation', async () => {
 		const lifetime = store.add(new CancellationTokenSource());
 		const started = new DeferredPromise<void>();
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			getActivationToken: () => lifetime.token,
-			waitForActivation: async () => { void started.complete(); return true; },
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				getActivationToken: () => lifetime.token,
+				waitForActivation: async () => {
+					void started.complete();
+					return true;
+				}
+			})
+		);
 		const pending = service.canResolveChatSession(sessionType);
 		await started.p;
 		await timeout(0);
@@ -220,20 +250,30 @@ suite('ChatSessionsService - async activation', () => {
 
 	test('does not activate an already cancelled owner', async () => {
 		let activated = false;
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			getActivationToken: () => CancellationToken.Cancelled,
-			waitForActivation: async () => { activated = true; return true; },
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				getActivationToken: () => CancellationToken.Cancelled,
+				waitForActivation: async () => {
+					activated = true;
+					return true;
+				}
+			})
+		);
 		assert.deepStrictEqual({ resolved: await service.canResolveChatSession(sessionType), activated }, { resolved: false, activated: false });
 	});
 
 	test('still waits for asynchronous registration and ignores unrelated provider removal', async () => {
 		const started = new DeferredPromise<void>();
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			waitForActivation: async () => { void started.complete(); return true; },
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				waitForActivation: async () => {
+					void started.complete();
+					return true;
+				}
+			})
+		);
 		const pending = service.canResolveChatSession(sessionType);
 		await started.p;
 		registerProvider('unrelated-activation').dispose();
@@ -242,25 +282,35 @@ suite('ChatSessionsService - async activation', () => {
 	});
 
 	test('accepts a replacement already registered when the original provider is removed during activation', async () => {
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			waitForActivation: async () => {
-				registerProvider().dispose();
-				registerProvider();
-				return true;
-			},
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				waitForActivation: async () => {
+					registerProvider().dispose();
+					registerProvider();
+					return true;
+				}
+			})
+		);
 		assert.strictEqual(await service.canResolveChatSession(sessionType), true);
 	});
 
 	test('ordinary activation waits for delayed replacement after a registration is retired before consumption', async () => {
 		const started = new DeferredPromise<void>();
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			waitForActivation: async () => { void started.complete(); return true; },
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				waitForActivation: async () => {
+					void started.complete();
+					return true;
+				}
+			})
+		);
 		let resolved = false;
-		const pending = service.canResolveChatSession(sessionType).then(value => { resolved = true; return value; });
+		const pending = service.canResolveChatSession(sessionType).then(value => {
+			resolved = true;
+			return value;
+		});
 		await started.p;
 		await timeout(0);
 		registerProvider().dispose();
@@ -273,15 +323,20 @@ suite('ChatSessionsService - async activation', () => {
 	test('ordinary activation waits for a replacement when a provider is removed during activation', async () => {
 		const activation = new DeferredPromise<boolean>();
 		const started = new DeferredPromise<IDisposable>();
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			waitForActivation: () => {
-				void started.complete(registerProvider());
-				return activation.p;
-			},
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				waitForActivation: () => {
+					void started.complete(registerProvider());
+					return activation.p;
+				}
+			})
+		);
 		let resolved = false;
-		const pending = service.canResolveChatSession(sessionType).then(value => { resolved = true; return value; });
+		const pending = service.canResolveChatSession(sessionType).then(value => {
+			resolved = true;
+			return value;
+		});
 		(await started.p).dispose();
 		await timeout(0);
 		const duringActivation = resolved;
@@ -289,9 +344,14 @@ suite('ChatSessionsService - async activation', () => {
 		await timeout(0);
 		const awaitingReplacement = resolved;
 		registerProvider();
-		assert.deepStrictEqual({ duringActivation, awaitingReplacement, result: await pending }, {
-			duringActivation: false, awaitingReplacement: false, result: true,
-		});
+		assert.deepStrictEqual(
+			{ duringActivation, awaitingReplacement, result: await pending },
+			{
+				duringActivation: false,
+				awaitingReplacement: false,
+				result: true
+			}
+		);
 	});
 
 	test('preserves registration order for default and equal priorities, ignoring unmatched and disposed activators', async () => {
@@ -300,56 +360,80 @@ suite('ChatSessionsService - async activation', () => {
 			calls.push(name);
 			return false;
 		};
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			waitForActivation: () => activate('first'),
-		}));
-		store.add(registry.register({
-			priority: 0,
-			matchSessionType: type => type === sessionType,
-			waitForActivation: () => activate('second'),
-		}));
-		store.add(registry.register({
-			priority: 1,
-			matchSessionType: () => false,
-			waitForActivation: () => activate('unmatched'),
-		}));
-		const removed = store.add(registry.register({
-			priority: 2,
-			matchSessionType: type => type === sessionType,
-			waitForActivation: () => activate('removed'),
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				waitForActivation: () => activate('first')
+			})
+		);
+		store.add(
+			registry.register({
+				priority: 0,
+				matchSessionType: type => type === sessionType,
+				waitForActivation: () => activate('second')
+			})
+		);
+		store.add(
+			registry.register({
+				priority: 1,
+				matchSessionType: () => false,
+				waitForActivation: () => activate('unmatched')
+			})
+		);
+		const removed = store.add(
+			registry.register({
+				priority: 2,
+				matchSessionType: type => type === sessionType,
+				waitForActivation: () => activate('removed')
+			})
+		);
 		removed.dispose();
 
-		assert.deepStrictEqual({ resolved: await service.canResolveChatSession(sessionType), calls }, {
-			resolved: false, calls: ['first', 'second'],
-		});
+		assert.deepStrictEqual(
+			{ resolved: await service.canResolveChatSession(sessionType), calls },
+			{
+				resolved: false,
+				calls: ['first', 'second']
+			}
+		);
 	});
 
 	test('tries a higher-priority activator first and falls back when it declines', async () => {
 		const calls: string[] = [];
-		store.add(registry.register({
-			matchSessionType: type => type === sessionType,
-			waitForActivation: async () => {
-				calls.push('fallback');
-				store.add(service.registerChatSessionContentProvider(sessionType, {
-					provideChatSessionContent: async () => { throw new Error('Content is not requested during activation'); },
-				}));
-				return true;
-			},
-		}));
-		store.add(registry.register({
-			priority: 1,
-			matchSessionType: type => type === sessionType,
-			waitForActivation: async () => {
-				calls.push('specialized');
-				return false;
-			},
-		}));
+		store.add(
+			registry.register({
+				matchSessionType: type => type === sessionType,
+				waitForActivation: async () => {
+					calls.push('fallback');
+					store.add(
+						service.registerChatSessionContentProvider(sessionType, {
+							provideChatSessionContent: async () => {
+								throw new Error('Content is not requested during activation');
+							}
+						})
+					);
+					return true;
+				}
+			})
+		);
+		store.add(
+			registry.register({
+				priority: 1,
+				matchSessionType: type => type === sessionType,
+				waitForActivation: async () => {
+					calls.push('specialized');
+					return false;
+				}
+			})
+		);
 
-		assert.deepStrictEqual({ resolved: await service.canResolveChatSession(sessionType), calls }, {
-			resolved: true, calls: ['specialized', 'fallback'],
-		});
+		assert.deepStrictEqual(
+			{ resolved: await service.canResolveChatSession(sessionType), calls },
+			{
+				resolved: true,
+				calls: ['specialized', 'fallback']
+			}
+		);
 	});
 });
 
@@ -361,13 +445,15 @@ suite('ChatSessionsService - refresh reasons', () => {
 		const service = store.add(instantiationService.createInstance(ChatSessionsService));
 		const reasons: (ChatSessionRefreshReason | undefined)[] = [];
 		const sessionType = 'test-refresh-reasons';
-		store.add(service.registerChatSessionItemController(sessionType, {
-			onDidChangeChatSessionItems: Event.None,
-			items: [],
-			async refresh(_token, reason) {
-				reasons.push(reason);
-			},
-		}));
+		store.add(
+			service.registerChatSessionItemController(sessionType, {
+				onDidChangeChatSessionItems: Event.None,
+				items: [],
+				async refresh(_token, reason) {
+					reasons.push(reason);
+				}
+			})
+		);
 
 		await service.refreshChatSessionItems([sessionType], CancellationToken.None, undefined, 'automatic');
 		await service.refreshChatSessionItems([sessionType], CancellationToken.None);
@@ -377,7 +463,6 @@ suite('ChatSessionsService - refresh reasons', () => {
 });
 
 suite('ChatSessionsService - getChatSessionItems availability', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const GATED_TYPE = 'gated-type';
@@ -397,17 +482,19 @@ suite('ChatSessionsService - getChatSessionItems availability', () => {
 		private readonly _onDidChange = store.add(new Emitter<IChatSessionItemsDelta>());
 		readonly onDidChangeChatSessionItems: Event<IChatSessionItemsDelta> = this._onDidChange.event;
 
-		constructor(private readonly _type: string) { }
+		constructor(private readonly _type: string) {}
 
 		get items(): readonly IChatSessionItem[] {
-			return [{
-				resource: URI.from({ scheme: this._type, path: `/session-1` }),
-				label: `${this._type} session`,
-				timing: { created: 0, lastRequestStarted: undefined, lastRequestEnded: undefined },
-			}];
+			return [
+				{
+					resource: URI.from({ scheme: this._type, path: `/session-1` }),
+					label: `${this._type} session`,
+					timing: { created: 0, lastRequestStarted: undefined, lastRequestEnded: undefined }
+				}
+			];
 		}
 
-		async refresh(): Promise<void> { }
+		async refresh(): Promise<void> {}
 	}
 
 	function registerType(type: string, when: string | undefined): void {
@@ -431,10 +518,15 @@ suite('ChatSessionsService - getChatSessionItems availability', () => {
 		contextKeyService = store.add(new ContextKeyService(configurationService));
 		gatedEnabled = gatedKey.bindTo(contextKeyService);
 
-		const instantiationService = store.add(workbenchInstantiationService({
-			contextKeyService: () => contextKeyService,
-			configurationService: () => configurationService,
-		}, store));
+		const instantiationService = store.add(
+			workbenchInstantiationService(
+				{
+					contextKeyService: () => contextKeyService,
+					configurationService: () => configurationService
+				},
+				store
+			)
+		);
 		service = store.add(instantiationService.createInstance(ChatSessionsService));
 
 		registerType(GATED_TYPE, `${gatedKey.key}`);
@@ -461,7 +553,6 @@ suite('ChatSessionsService - getChatSessionItems availability', () => {
 });
 
 suite('ChatSessionsService - in-progress lifecycle', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('removes in-progress state when its controller is disposed', async () => {
@@ -469,13 +560,15 @@ suite('ChatSessionsService - in-progress lifecycle', () => {
 		const sessionType = 'test-provider';
 		const controller: IChatSessionItemController = {
 			onDidChangeChatSessionItems: changed.event,
-			items: [{
-				resource: URI.from({ scheme: sessionType, path: '/session-1' }),
-				label: 'In-progress session',
-				status: ChatSessionStatus.InProgress,
-				timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: undefined },
-			}],
-			async refresh(): Promise<void> { },
+			items: [
+				{
+					resource: URI.from({ scheme: sessionType, path: '/session-1' }),
+					label: 'In-progress session',
+					status: ChatSessionStatus.InProgress,
+					timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: undefined }
+				}
+			],
+			async refresh(): Promise<void> {}
 		};
 		const instantiationService = store.add(workbenchInstantiationService(undefined, store));
 		const service = store.add(instantiationService.createInstance(ChatSessionsService));
@@ -497,18 +590,20 @@ suite('ChatSessionsService - in-progress lifecycle', () => {
 		const sessionType = 'test-provider';
 		const firstController: IChatSessionItemController = {
 			onDidChangeChatSessionItems: Event.None,
-			items: [{
-				resource: URI.from({ scheme: sessionType, path: '/session-1' }),
-				label: 'In-progress session',
-				status: ChatSessionStatus.InProgress,
-				timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: undefined },
-			}],
-			refresh: () => firstRefresh.p,
+			items: [
+				{
+					resource: URI.from({ scheme: sessionType, path: '/session-1' }),
+					label: 'In-progress session',
+					status: ChatSessionStatus.InProgress,
+					timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: undefined }
+				}
+			],
+			refresh: () => firstRefresh.p
 		};
 		const replacementController: IChatSessionItemController = {
 			onDidChangeChatSessionItems: Event.None,
 			items: [],
-			async refresh(): Promise<void> { },
+			async refresh(): Promise<void> {}
 		};
 		const instantiationService = store.add(workbenchInstantiationService(undefined, store));
 		const service = store.add(instantiationService.createInstance(ChatSessionsService));
@@ -523,13 +618,16 @@ suite('ChatSessionsService - in-progress lifecycle', () => {
 		await firstRefresh.complete();
 		await staleUpdate;
 
-		assert.deepStrictEqual({
-			registeredProviders: service.getRegisteredChatSessionItemProviders(),
-			inProgress: service.getInProgress(),
-		}, {
-			registeredProviders: [sessionType],
-			inProgress: [],
-		});
+		assert.deepStrictEqual(
+			{
+				registeredProviders: service.getRegisteredChatSessionItemProviders(),
+				inProgress: service.getInProgress()
+			},
+			{
+				registeredProviders: [sessionType],
+				inProgress: []
+			}
+		);
 	});
 
 	test('coalesces a burst of item changes into one notification and one re-read', async () => {
@@ -540,7 +638,7 @@ suite('ChatSessionsService - in-progress lifecycle', () => {
 				resource: URI.from({ scheme: sessionType, path: `/session-${i}` }),
 				label: `Session ${i}`,
 				status: i === 0 ? ChatSessionStatus.InProgress : ChatSessionStatus.Completed,
-				timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: undefined },
+				timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: undefined }
 			}));
 			let itemReads = 0;
 			const controller: IChatSessionItemController = {
@@ -549,7 +647,7 @@ suite('ChatSessionsService - in-progress lifecycle', () => {
 					itemReads++;
 					return items;
 				},
-				async refresh(): Promise<void> { },
+				async refresh(): Promise<void> {}
 			};
 			const instantiationService = store.add(workbenchInstantiationService(undefined, store));
 			const service = store.add(instantiationService.createInstance(ChatSessionsService));
@@ -563,17 +661,20 @@ suite('ChatSessionsService - in-progress lifecycle', () => {
 			}
 			await timeout(1000);
 
-			assert.deepStrictEqual({
-				notifications: notified.length,
-				updatedResources: notified.flatMap(e => e.addedOrUpdated ?? []).length,
-				itemReads,
-				inProgress: service.getInProgress(),
-			}, {
-				notifications: 1,
-				updatedResources: 50,
-				itemReads: 1,
-				inProgress: [{ chatSessionType: sessionType, count: 1 }],
-			});
+			assert.deepStrictEqual(
+				{
+					notifications: notified.length,
+					updatedResources: notified.flatMap(e => e.addedOrUpdated ?? []).length,
+					itemReads,
+					inProgress: service.getInProgress()
+				},
+				{
+					notifications: 1,
+					updatedResources: 50,
+					itemReads: 1,
+					inProgress: [{ chatSessionType: sessionType, count: 1 }]
+				}
+			);
 		});
 	});
 
@@ -585,7 +686,7 @@ suite('ChatSessionsService - in-progress lifecycle', () => {
 				resource: URI.from({ scheme: sessionType, path: `/${name}` }),
 				label: name,
 				status: ChatSessionStatus.Completed,
-				timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: undefined },
+				timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: undefined }
 			});
 			const readded = makeItem('readded');
 			const removed = makeItem('removed');
@@ -596,7 +697,7 @@ suite('ChatSessionsService - in-progress lifecycle', () => {
 					itemReads++;
 					return [];
 				},
-				async refresh(): Promise<void> { },
+				async refresh(): Promise<void> {}
 			};
 			const instantiationService = store.add(workbenchInstantiationService(undefined, store));
 			const service = store.add(instantiationService.createInstance(ChatSessionsService));
@@ -612,22 +713,24 @@ suite('ChatSessionsService - in-progress lifecycle', () => {
 			changed.fire({ removed: [removed.resource] });
 			await timeout(1000);
 
-			assert.deepStrictEqual({
-				deltas: notified.map(e => ({
-					addedOrUpdated: e.addedOrUpdated?.map(i => i.label),
-					removed: e.removed?.map(r => r.path),
-				})),
-				itemReads: itemReads - readsBefore,
-			}, {
-				deltas: [{ addedOrUpdated: ['readded'], removed: ['/removed'] }],
-				itemReads: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					deltas: notified.map(e => ({
+						addedOrUpdated: e.addedOrUpdated?.map(i => i.label),
+						removed: e.removed?.map(r => r.path)
+					})),
+					itemReads: itemReads - readsBefore
+				},
+				{
+					deltas: [{ addedOrUpdated: ['readded'], removed: ['/removed'] }],
+					itemReads: 1
+				}
+			);
 		});
 	});
 });
 
 suite('ChatSessionsService - deletion lifecycle', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let service: ChatSessionsService;
@@ -643,37 +746,45 @@ suite('ChatSessionsService - deletion lifecycle', () => {
 		const counters = { deleted: 0, provided: 0, disposed: 0 };
 		let deletionError: Error | undefined = new Error('delete failed');
 
-		store.add(service.registerChatSessionContribution({
-			type: sessionType,
-			name: sessionType,
-			displayName: sessionType,
-			description: '',
-		}));
-		store.add(service.registerChatSessionItemController(sessionType, {
-			onDidChangeChatSessionItems: Event.None,
-			items: [],
-			async refresh(): Promise<void> { },
-			async deleteChatSessionItem(): Promise<void> {
-				counters.deleted++;
-				if (deletionError) {
-					throw deletionError;
+		store.add(
+			service.registerChatSessionContribution({
+				type: sessionType,
+				name: sessionType,
+				displayName: sessionType,
+				description: ''
+			})
+		);
+		store.add(
+			service.registerChatSessionItemController(sessionType, {
+				onDidChangeChatSessionItems: Event.None,
+				items: [],
+				async refresh(): Promise<void> {},
+				async deleteChatSessionItem(): Promise<void> {
+					counters.deleted++;
+					if (deletionError) {
+						throw deletionError;
+					}
 				}
-			},
-		}));
-		store.add(service.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: async sessionResource => {
-				counters.provided++;
-				const disposable = store.add(toDisposable(() => {
-					counters.disposed++;
-				}));
-				return {
-					sessionResource,
-					history: [],
-					onWillDispose: Event.None,
-					dispose: () => disposable.dispose(),
-				};
-			},
-		}));
+			})
+		);
+		store.add(
+			service.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: async sessionResource => {
+					counters.provided++;
+					const disposable = store.add(
+						toDisposable(() => {
+							counters.disposed++;
+						})
+					);
+					return {
+						sessionResource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => disposable.dispose()
+					};
+				}
+			})
+		);
 
 		const initialSession = await service.getOrCreateChatSession(resource, CancellationToken.None);
 		await assert.rejects(service.deleteChatSessionItem(resource, CancellationToken.None), deletionError);
@@ -683,15 +794,18 @@ suite('ChatSessionsService - deletion lifecycle', () => {
 		await service.deleteChatSessionItem(resource, CancellationToken.None);
 		const sessionAfterSuccess = await service.getOrCreateChatSession(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			counters,
-			cachedAfterFailure: sessionAfterFailure === initialSession,
-			recreatedAfterSuccess: sessionAfterSuccess !== initialSession,
-		}, {
-			counters: { deleted: 2, provided: 2, disposed: 1 },
-			cachedAfterFailure: true,
-			recreatedAfterSuccess: true,
-		});
+		assert.deepStrictEqual(
+			{
+				counters,
+				cachedAfterFailure: sessionAfterFailure === initialSession,
+				recreatedAfterSuccess: sessionAfterSuccess !== initialSession
+			},
+			{
+				counters: { deleted: 2, provided: 2, disposed: 1 },
+				cachedAfterFailure: true,
+				recreatedAfterSuccess: true
+			}
+		);
 	});
 
 	test('disposes cached content when the controller removes a session', async () => {
@@ -700,43 +814,54 @@ suite('ChatSessionsService - deletion lifecycle', () => {
 		const changed = store.add(new Emitter<IChatSessionItemsDelta>());
 		const counters = { provided: 0, disposed: 0 };
 
-		store.add(service.registerChatSessionContribution({
-			type: sessionType,
-			name: sessionType,
-			displayName: sessionType,
-			description: '',
-		}));
-		store.add(service.registerChatSessionItemController(sessionType, {
-			onDidChangeChatSessionItems: changed.event,
-			items: [],
-			async refresh(): Promise<void> { },
-		}));
-		store.add(service.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: async sessionResource => {
-				counters.provided++;
-				const disposable = store.add(toDisposable(() => {
-					counters.disposed++;
-				}));
-				return {
-					sessionResource,
-					history: [],
-					onWillDispose: Event.None,
-					dispose: () => disposable.dispose(),
-				};
-			},
-		}));
+		store.add(
+			service.registerChatSessionContribution({
+				type: sessionType,
+				name: sessionType,
+				displayName: sessionType,
+				description: ''
+			})
+		);
+		store.add(
+			service.registerChatSessionItemController(sessionType, {
+				onDidChangeChatSessionItems: changed.event,
+				items: [],
+				async refresh(): Promise<void> {}
+			})
+		);
+		store.add(
+			service.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: async sessionResource => {
+					counters.provided++;
+					const disposable = store.add(
+						toDisposable(() => {
+							counters.disposed++;
+						})
+					);
+					return {
+						sessionResource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => disposable.dispose()
+					};
+				}
+			})
+		);
 
 		const initialSession = await service.getOrCreateChatSession(resource, CancellationToken.None);
 		changed.fire({ removed: [resource] });
 		const sessionAfterRemoval = await service.getOrCreateChatSession(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			counters,
-			recreatedAfterRemoval: sessionAfterRemoval !== initialSession,
-		}, {
-			counters: { provided: 2, disposed: 1 },
-			recreatedAfterRemoval: true,
-		});
+		assert.deepStrictEqual(
+			{
+				counters,
+				recreatedAfterRemoval: sessionAfterRemoval !== initialSession
+			},
+			{
+				counters: { provided: 2, disposed: 1 },
+				recreatedAfterRemoval: true
+			}
+		);
 	});
 
 	test('cancels pending content resolution when the controller removes a session', async () => {
@@ -747,38 +872,46 @@ suite('ChatSessionsService - deletion lifecycle', () => {
 		const firstResult = new DeferredPromise<IChatSession>();
 		const counters = { provided: 0, disposed: 0 };
 		const createSession = (): IChatSession => {
-			const disposable = store.add(toDisposable(() => {
-				counters.disposed++;
-			}));
+			const disposable = store.add(
+				toDisposable(() => {
+					counters.disposed++;
+				})
+			);
 			return {
 				sessionResource: resource,
 				history: [],
 				onWillDispose: Event.None,
-				dispose: () => disposable.dispose(),
+				dispose: () => disposable.dispose()
 			};
 		};
 
-		store.add(service.registerChatSessionContribution({
-			type: sessionType,
-			name: sessionType,
-			displayName: sessionType,
-			description: '',
-		}));
-		store.add(service.registerChatSessionItemController(sessionType, {
-			onDidChangeChatSessionItems: changed.event,
-			items: [],
-			async refresh(): Promise<void> { },
-		}));
-		store.add(service.registerChatSessionContentProvider(sessionType, {
-			provideChatSessionContent: async () => {
-				counters.provided++;
-				if (counters.provided === 1) {
-					providerStarted.complete();
-					return firstResult.p;
+		store.add(
+			service.registerChatSessionContribution({
+				type: sessionType,
+				name: sessionType,
+				displayName: sessionType,
+				description: ''
+			})
+		);
+		store.add(
+			service.registerChatSessionItemController(sessionType, {
+				onDidChangeChatSessionItems: changed.event,
+				items: [],
+				async refresh(): Promise<void> {}
+			})
+		);
+		store.add(
+			service.registerChatSessionContentProvider(sessionType, {
+				provideChatSessionContent: async () => {
+					counters.provided++;
+					if (counters.provided === 1) {
+						providerStarted.complete();
+						return firstResult.p;
+					}
+					return createSession();
 				}
-				return createSession();
-			},
-		}));
+			})
+		);
 
 		const pendingSession = service.getOrCreateChatSession(resource, CancellationToken.None);
 		await providerStarted.p;
@@ -790,13 +923,16 @@ suite('ChatSessionsService - deletion lifecycle', () => {
 		await firstResult.p;
 		const sessionAfterRemoval = await service.getOrCreateChatSession(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			counters,
-			recreatedAfterRemoval: sessionAfterRemoval !== abandonedSession,
-		}, {
-			counters: { provided: 2, disposed: 1 },
-			recreatedAfterRemoval: true,
-		});
+		assert.deepStrictEqual(
+			{
+				counters,
+				recreatedAfterRemoval: sessionAfterRemoval !== abandonedSession
+			},
+			{
+				counters: { provided: 2, disposed: 1 },
+				recreatedAfterRemoval: true
+			}
+		);
 	});
 });
 
@@ -808,7 +944,7 @@ suite('ChatSessionsService - side chats', () => {
 		sourceSessionResource: resource.with({ fragment: '' }),
 		sourceTurnId: 'source-turn',
 		sourceTitle: 'Source',
-		selection: { text: 'Selected transcript' },
+		selection: { text: 'Selected transcript' }
 	};
 	let service: ChatSessionsService;
 
@@ -820,22 +956,32 @@ suite('ChatSessionsService - side chats', () => {
 
 	test('reports unsupported side chats without exposing the session resource', async () => {
 		await assert.rejects(service.createSideChat(resource, origin.sourceTurnId, CancellationToken.None), {
-			message: 'This conversation does not support side chats.',
+			message: 'This conversation does not support side chats.'
 		});
 	});
 
 	test('preserves the source-context choice when creating side chats through the loaded session', async () => {
 		const calls: Parameters<NonNullable<IChatSession['createSideChat']>>[] = [];
-		const target = { resource: resource.with({ fragment: 'new-side' }), label: 'Side Chat', timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: 0 } };
+		const target = {
+			resource: resource.with({ fragment: 'new-side' }),
+			label: 'Side Chat',
+			timing: { created: 0, lastRequestStarted: 0, lastRequestEnded: 0 }
+		};
 		const createSideChat: NonNullable<IChatSession['createSideChat']> = async (...args) => {
 			calls.push(args);
 			return target;
 		};
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async sessionResource => ({
-				sessionResource, history: [], createSideChat, onWillDispose: Event.None, dispose: () => { },
-			}),
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async sessionResource => ({
+					sessionResource,
+					history: [],
+					createSideChat,
+					onWillDispose: Event.None,
+					dispose: () => {}
+				})
+			})
+		);
 		await service.getOrCreateChatSession(resource, CancellationToken.None);
 
 		await service.createSideChat(resource, origin.sourceTurnId, CancellationToken.None, origin.selection);
@@ -843,19 +989,21 @@ suite('ChatSessionsService - side chats', () => {
 
 		assert.deepStrictEqual(calls, [
 			[origin.sourceTurnId, CancellationToken.None, origin.selection, undefined],
-			[origin.sourceTurnId, CancellationToken.None, undefined, false],
+			[origin.sourceTurnId, CancellationToken.None, undefined, false]
 		]);
 	});
 
 	test('observes late loading, title hydration, disposal, reloading and provider removal', async () => {
 		const metadata = observableValue<IChatSideChatOrigin | undefined>('origin', { ...origin, sourceTitle: undefined });
-		const provider = store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async sessionResource => {
-				const onWillDispose = store.add(new Emitter<void>());
-				const disposable = store.add(toDisposable(() => onWillDispose.fire()));
-				return { sessionResource, history: [], sideChatOrigin: metadata, onWillDispose: onWillDispose.event, dispose: () => disposable.dispose() };
-			},
-		}));
+		const provider = store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async sessionResource => {
+					const onWillDispose = store.add(new Emitter<void>());
+					const disposable = store.add(toDisposable(() => onWillDispose.fire()));
+					return { sessionResource, history: [], sideChatOrigin: metadata, onWillDispose: onWillDispose.event, dispose: () => disposable.dispose() };
+				}
+			})
+		);
 		const observed = service.observeSideChatOrigin(resource);
 		const origins: (IChatSideChatOrigin | undefined)[] = [];
 		store.add(autorun(reader => origins.push(observed.read(reader))));
@@ -870,11 +1018,17 @@ suite('ChatSessionsService - side chats', () => {
 	});
 
 	test('resolves a late materialized-resource alias without loading another session', async () => {
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async sessionResource => ({
-				sessionResource, history: [], sideChatOrigin: constObservable(origin), onWillDispose: Event.None, dispose: () => { },
-			}),
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async sessionResource => ({
+					sessionResource,
+					history: [],
+					sideChatOrigin: constObservable(origin),
+					onWillDispose: Event.None,
+					dispose: () => {}
+				})
+			})
+		);
 		const alias = resource.with({ path: '/materialized' });
 		const observed = service.observeSideChatOrigin(alias);
 		const origins: (IChatSideChatOrigin | undefined)[] = [];
@@ -885,18 +1039,22 @@ suite('ChatSessionsService - side chats', () => {
 	});
 
 	test('does not invent an origin for a loaded provider without side-chat metadata', async () => {
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async sessionResource => ({
-				sessionResource, history: [], onWillDispose: Event.None, dispose: () => { },
-			}),
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async sessionResource => ({
+					sessionResource,
+					history: [],
+					onWillDispose: Event.None,
+					dispose: () => {}
+				})
+			})
+		);
 		await service.getOrCreateChatSession(resource, CancellationToken.None);
 		assert.strictEqual(service.observeSideChatOrigin(resource).get(), undefined);
 	});
 });
 
 suite('ChatSessionsService - session resolution', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let service: ChatSessionsService;
@@ -916,17 +1074,19 @@ suite('ChatSessionsService - session resolution', () => {
 			sessionResource: resource,
 			history: [],
 			onWillDispose: Event.None,
-			dispose: () => { },
+			dispose: () => {}
 		};
 		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async () => {
-				provideCalls++;
-				providerStarted.complete();
-				await completeProvider.p;
-				return session;
-			},
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async () => {
+					provideCalls++;
+					providerStarted.complete();
+					await completeProvider.p;
+					return session;
+				}
+			})
+		);
 
 		const first = service.getOrCreateChatSession(resource, CancellationToken.None);
 		const second = service.getOrCreateChatSession(resource, CancellationToken.None);
@@ -934,13 +1094,16 @@ suite('ChatSessionsService - session resolution', () => {
 		await completeProvider.complete();
 		const [firstSession, secondSession] = await Promise.all([first, second]);
 
-		assert.deepStrictEqual({
-			provideCalls,
-			sameSession: firstSession === secondSession,
-		}, {
-			provideCalls: 1,
-			sameSession: true,
-		});
+		assert.deepStrictEqual(
+			{
+				provideCalls,
+				sameSession: firstSession === secondSession
+			},
+			{
+				provideCalls: 1,
+				sameSession: true
+			}
+		);
 	});
 
 	test('retries after a failed session content resolution', async () => {
@@ -948,31 +1111,36 @@ suite('ChatSessionsService - session resolution', () => {
 		const resource = URI.from({ scheme: type, path: '/session-1' });
 		let provideCalls = 0;
 		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async sessionResource => {
-				provideCalls++;
-				if (provideCalls === 1) {
-					throw new Error('temporary failure');
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async sessionResource => {
+					provideCalls++;
+					if (provideCalls === 1) {
+						throw new Error('temporary failure');
+					}
+					return {
+						sessionResource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					};
 				}
-				return {
-					sessionResource,
-					history: [],
-					onWillDispose: Event.None,
-					dispose: () => { },
-				};
-			},
-		}));
+			})
+		);
 
 		await assert.rejects(service.getOrCreateChatSession(resource, CancellationToken.None), /temporary failure/);
 		const session = await service.getOrCreateChatSession(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			provideCalls,
-			resource: session.sessionResource.toString(),
-		}, {
-			provideCalls: 2,
-			resource: resource.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				provideCalls,
+				resource: session.sessionResource.toString()
+			},
+			{
+				provideCalls: 2,
+				resource: resource.toString()
+			}
+		);
 	});
 
 	test('keeps original callers through repeated provider replacement and disposes late content', async () => {
@@ -985,55 +1153,91 @@ suite('ChatSessionsService - session resolution', () => {
 		const callerCancellation = store.add(new CancellationTokenSource());
 		const calls: string[] = [];
 		const disposed: string[] = [];
-		const firstRegistration = store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: () => {
-				calls.push('first');
-				firstStarted.complete();
-				return firstContent.p;
-			},
-		}));
+		const firstRegistration = store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: () => {
+					calls.push('first');
+					firstStarted.complete();
+					return firstContent.p;
+				}
+			})
+		);
 		const originalCallers = Promise.all([
 			service.getOrCreateChatSession(resource, callerCancellation.token),
-			service.getOrCreateChatSession(resource, CancellationToken.None),
+			service.getOrCreateChatSession(resource, CancellationToken.None)
 		]);
 		await firstStarted.p;
 		firstRegistration.dispose();
-		const secondRegistration = store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: () => {
-				calls.push('second');
-				secondStarted.complete();
-				return secondContent.p;
-			},
-		}));
+		const secondRegistration = store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: () => {
+					calls.push('second');
+					secondStarted.complete();
+					return secondContent.p;
+				}
+			})
+		);
 		// Surface a rejected original caller rather than timing out waiting for the replacement.
 		await Promise.race([secondStarted.p, originalCallers]);
 		const joinedDuringReplacement = service.getOrCreateChatSession(resource, CancellationToken.None);
 		secondRegistration.dispose();
 		const replacementSession: IChatSession = {
-			sessionResource: resource, history: [], isReadOnly: constObservable(true),
-			options: new Map([['model', 'replacement-model']]), onWillDispose: Event.None, dispose: () => { },
+			sessionResource: resource,
+			history: [],
+			isReadOnly: constObservable(true),
+			options: new Map([['model', 'replacement-model']]),
+			onWillDispose: Event.None,
+			dispose: () => {}
 		};
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async () => {
-				calls.push('third');
-				return replacementSession;
-			},
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async () => {
+					calls.push('third');
+					return replacementSession;
+				}
+			})
+		);
 		const [sessions, joinedSession] = await Promise.all([originalCallers, joinedDuringReplacement]);
-		await firstContent.complete({ sessionResource: resource, history: [], options: new Map([['model', 'first-model']]), onWillDispose: Event.None, dispose: () => { disposed.push('first'); } });
-		await secondContent.complete({ sessionResource: resource, history: [], options: new Map([['model', 'second-model']]), onWillDispose: Event.None, dispose: () => { disposed.push('second'); } });
+		await firstContent.complete({
+			sessionResource: resource,
+			history: [],
+			options: new Map([['model', 'first-model']]),
+			onWillDispose: Event.None,
+			dispose: () => {
+				disposed.push('first');
+			}
+		});
+		await secondContent.complete({
+			sessionResource: resource,
+			history: [],
+			options: new Map([['model', 'second-model']]),
+			onWillDispose: Event.None,
+			dispose: () => {
+				disposed.push('second');
+			}
+		});
 		const cached = await service.getOrCreateChatSession(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			calls, disposed, callerCancelled: callerCancellation.token.isCancellationRequested,
-			originalCallersReceivedReplacement: sessions.map(session => session === replacementSession),
-			joinedCallerReceivedReplacement: joinedSession === replacementSession,
-			cachedReplacement: cached === replacementSession,
-			model: service.getSessionOption(resource, 'model'),
-		}, {
-			calls: ['first', 'second', 'third'], disposed: ['first', 'second'], callerCancelled: false,
-			originalCallersReceivedReplacement: [true, true], joinedCallerReceivedReplacement: true, cachedReplacement: true, model: 'replacement-model',
-		});
+		assert.deepStrictEqual(
+			{
+				calls,
+				disposed,
+				callerCancelled: callerCancellation.token.isCancellationRequested,
+				originalCallersReceivedReplacement: sessions.map(session => session === replacementSession),
+				joinedCallerReceivedReplacement: joinedSession === replacementSession,
+				cachedReplacement: cached === replacementSession,
+				model: service.getSessionOption(resource, 'model')
+			},
+			{
+				calls: ['first', 'second', 'third'],
+				disposed: ['first', 'second'],
+				callerCancelled: false,
+				originalCallersReceivedReplacement: [true, true],
+				joinedCallerReceivedReplacement: true,
+				cachedReplacement: true,
+				model: 'replacement-model'
+			}
+		);
 	});
 
 	test('disposes content resolved just before provider replacement without publishing its options', async () => {
@@ -1045,40 +1249,65 @@ suite('ChatSessionsService - session resolution', () => {
 		const calls: string[] = [];
 		let retiredContentDisposed = 0;
 		store.add(service.onDidChangeSessionOptions(event => publishedOptions.push(event.updates)));
-		const registration = store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: () => {
-				calls.push('retired');
-				started.complete();
-				return content.p;
-			},
-		}));
+		const registration = store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: () => {
+					calls.push('retired');
+					started.complete();
+					return content.p;
+				}
+			})
+		);
 		const replacementSession: IChatSession = {
-			sessionResource: resource, history: [], options: new Map([['model', 'replacement-model']]),
-			onWillDispose: Event.None, dispose: () => { },
+			sessionResource: resource,
+			history: [],
+			options: new Map([['model', 'replacement-model']]),
+			onWillDispose: Event.None,
+			dispose: () => {}
 		};
 		const pending = service.getOrCreateChatSession(resource, CancellationToken.None);
 		await started.p;
 		// Retire after the content promise resolves but before its awaiting continuation runs.
 		const replaced = content.p.then(() => {
 			registration.dispose();
-			store.add(service.registerChatSessionContentProvider(type, {
-				provideChatSessionContent: async () => {
-					calls.push('replacement');
-					return replacementSession;
-				},
-			}));
+			store.add(
+				service.registerChatSessionContentProvider(type, {
+					provideChatSessionContent: async () => {
+						calls.push('replacement');
+						return replacementSession;
+					}
+				})
+			);
 		});
 		await content.complete({
-			sessionResource: resource, history: [], options: new Map([['model', 'retired-model']]),
-			onWillDispose: Event.None, dispose: () => { retiredContentDisposed++; },
+			sessionResource: resource,
+			history: [],
+			options: new Map([['model', 'retired-model']]),
+			onWillDispose: Event.None,
+			dispose: () => {
+				retiredContentDisposed++;
+			}
 		});
 		await replaced;
 		const session = await pending;
 		const cached = await service.getOrCreateChatSession(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({ calls, retiredContentDisposed, publishedOptions, receivedReplacement: session === replacementSession, cachedReplacement: cached === replacementSession }, {
-			calls: ['retired', 'replacement'], retiredContentDisposed: 1, publishedOptions: [replacementSession.options], receivedReplacement: true, cachedReplacement: true,
-		});
+		assert.deepStrictEqual(
+			{
+				calls,
+				retiredContentDisposed,
+				publishedOptions,
+				receivedReplacement: session === replacementSession,
+				cachedReplacement: cached === replacementSession
+			},
+			{
+				calls: ['retired', 'replacement'],
+				retiredContentDisposed: 1,
+				publishedOptions: [replacementSession.options],
+				receivedReplacement: true,
+				cachedReplacement: true
+			}
+		);
 	});
 
 	test('replaces cached content retired before the shared resolution returns', async () => {
@@ -1089,48 +1318,82 @@ suite('ChatSessionsService - session resolution', () => {
 		const retiredWillDispose = store.add(new Emitter<void>());
 		let retiredContentDisposed = 0;
 		let cachedModelAtRetirement: ReturnType<ChatSessionsService['getSessionOption']>;
-		const retiredContent = store.add(toDisposable(() => { retiredContentDisposed++; retiredWillDispose.fire(); }));
+		const retiredContent = store.add(
+			toDisposable(() => {
+				retiredContentDisposed++;
+				retiredWillDispose.fire();
+			})
+		);
 		const retiredSession: IChatSession = {
-			sessionResource: resource, history: [], options: new Map([['model', 'retired-model']]),
-			onWillDispose: retiredWillDispose.event, dispose: () => retiredContent.dispose(),
+			sessionResource: resource,
+			history: [],
+			options: new Map([['model', 'retired-model']]),
+			onWillDispose: retiredWillDispose.event,
+			dispose: () => retiredContent.dispose()
 		};
 		const replacementSession: IChatSession = {
-			sessionResource: resource, history: [], options: new Map([['model', 'replacement-model']]),
-			onWillDispose: Event.None, dispose: () => { },
+			sessionResource: resource,
+			history: [],
+			options: new Map([['model', 'replacement-model']]),
+			onWillDispose: Event.None,
+			dispose: () => {}
 		};
-		const registration = store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async () => { calls.push('retired'); return retiredSession; },
-		}));
-		store.add(service.onDidChangeSessionOptions(event => {
-			if (event.updates === retiredSession.options) {
-				// The cache exists now; this runs before the outer resolution's await resumes.
-				queueMicrotask(() => {
-					cachedModelAtRetirement = service.getSessionOption(resource, 'model');
-					registration.dispose();
-					store.add(service.registerChatSessionContentProvider(type, {
-						provideChatSessionContent: async () => { calls.push('replacement'); return replacementSession; },
-					}));
-					void joined.settleWith(service.getOrCreateChatSession(resource, CancellationToken.None));
-				});
-			}
-		}));
+		const registration = store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async () => {
+					calls.push('retired');
+					return retiredSession;
+				}
+			})
+		);
+		store.add(
+			service.onDidChangeSessionOptions(event => {
+				if (event.updates === retiredSession.options) {
+					// The cache exists now; this runs before the outer resolution's await resumes.
+					queueMicrotask(() => {
+						cachedModelAtRetirement = service.getSessionOption(resource, 'model');
+						registration.dispose();
+						store.add(
+							service.registerChatSessionContentProvider(type, {
+								provideChatSessionContent: async () => {
+									calls.push('replacement');
+									return replacementSession;
+								}
+							})
+						);
+						void joined.settleWith(service.getOrCreateChatSession(resource, CancellationToken.None));
+					});
+				}
+			})
+		);
 		const originalCallers = Promise.all([
 			service.getOrCreateChatSession(resource, CancellationToken.None),
-			service.getOrCreateChatSession(resource, CancellationToken.None),
+			service.getOrCreateChatSession(resource, CancellationToken.None)
 		]);
 		const [sessions, joinedSession] = await Promise.all([originalCallers, joined.p]);
 		const cachedModelAfterResolution = service.getSessionOption(resource, 'model');
 		const cached = await service.getOrCreateChatSession(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			calls, cachedModelAtRetirement, retiredContentDisposed, cachedModelAfterResolution,
-			originalCallersReceivedReplacement: sessions.map(session => session === replacementSession),
-			joinedCallerReceivedReplacement: joinedSession === replacementSession,
-			cachedReplacement: cached === replacementSession,
-		}, {
-			calls: ['retired', 'replacement'], cachedModelAtRetirement: 'retired-model', retiredContentDisposed: 1, cachedModelAfterResolution: 'replacement-model',
-			originalCallersReceivedReplacement: [true, true], joinedCallerReceivedReplacement: true, cachedReplacement: true,
-		});
+		assert.deepStrictEqual(
+			{
+				calls,
+				cachedModelAtRetirement,
+				retiredContentDisposed,
+				cachedModelAfterResolution,
+				originalCallersReceivedReplacement: sessions.map(session => session === replacementSession),
+				joinedCallerReceivedReplacement: joinedSession === replacementSession,
+				cachedReplacement: cached === replacementSession
+			},
+			{
+				calls: ['retired', 'replacement'],
+				cachedModelAtRetirement: 'retired-model',
+				retiredContentDisposed: 1,
+				cachedModelAfterResolution: 'replacement-model',
+				originalCallersReceivedReplacement: [true, true],
+				joinedCallerReceivedReplacement: true,
+				cachedReplacement: true
+			}
+		);
 	});
 
 	test('keeps cached content alive for a joining caller when the original caller cancels', async () => {
@@ -1141,29 +1404,53 @@ suite('ChatSessionsService - session resolution', () => {
 		const willDispose = store.add(new Emitter<void>());
 		let disposed = 0;
 		let provideCalls = 0;
-		const content = store.add(toDisposable(() => { disposed++; willDispose.fire(); }));
+		const content = store.add(
+			toDisposable(() => {
+				disposed++;
+				willDispose.fire();
+			})
+		);
 		const session: IChatSession = {
-			sessionResource: resource, history: [], options: new Map([['model', 'live-model']]),
-			onWillDispose: willDispose.event, dispose: () => content.dispose(),
+			sessionResource: resource,
+			history: [],
+			options: new Map([['model', 'live-model']]),
+			onWillDispose: willDispose.event,
+			dispose: () => content.dispose()
 		};
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async () => { provideCalls++; return session; },
-		}));
-		store.add(Event.once(service.onDidChangeSessionOptions)(() => {
-			queueMicrotask(() => {
-				void joined.settleWith(service.getOrCreateChatSession(resource, CancellationToken.None));
-				cancellation.cancel();
-			});
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async () => {
+					provideCalls++;
+					return session;
+				}
+			})
+		);
+		store.add(
+			Event.once(service.onDidChangeSessionOptions)(() => {
+				queueMicrotask(() => {
+					void joined.settleWith(service.getOrCreateChatSession(resource, CancellationToken.None));
+					cancellation.cancel();
+				});
+			})
+		);
 		const cancelled = assert.rejects(service.getOrCreateChatSession(resource, cancellation.token), isCancellationError);
 		const joinedSession = await joined.p;
 		await cancelled;
 
-		assert.deepStrictEqual({
-			provideCalls, disposed, joinedSameSession: joinedSession === session, cachedModel: service.getSessionOption(resource, 'model'),
-		}, {
-			provideCalls: 1, disposed: 0, joinedSameSession: true, cachedModel: 'live-model',
-		});
+		assert.deepStrictEqual(
+			{
+				provideCalls,
+				disposed,
+				joinedSameSession: joinedSession === session,
+				cachedModel: service.getSessionOption(resource, 'model')
+			},
+			{
+				provideCalls: 1,
+				disposed: 0,
+				joinedSameSession: true,
+				cachedModel: 'live-model'
+			}
+		);
 	});
 
 	test('acquires fresh content when a new caller arrives after cached resolution was cancelled', async () => {
@@ -1174,33 +1461,57 @@ suite('ChatSessionsService - session resolution', () => {
 		const willDispose = store.add(new Emitter<void>());
 		let disposed = 0;
 		let provideCalls = 0;
-		const content = store.add(toDisposable(() => { disposed++; willDispose.fire(); }));
+		const content = store.add(
+			toDisposable(() => {
+				disposed++;
+				willDispose.fire();
+			})
+		);
 		const cancelledSession: IChatSession = {
-			sessionResource: resource, history: [], options: new Map([['model', 'cancelled-model']]),
-			onWillDispose: willDispose.event, dispose: () => content.dispose(),
+			sessionResource: resource,
+			history: [],
+			options: new Map([['model', 'cancelled-model']]),
+			onWillDispose: willDispose.event,
+			dispose: () => content.dispose()
 		};
 		const currentSession: IChatSession = {
-			sessionResource: resource, history: [], options: new Map([['model', 'current-model']]),
-			onWillDispose: Event.None, dispose: () => { },
+			sessionResource: resource,
+			history: [],
+			options: new Map([['model', 'current-model']]),
+			onWillDispose: Event.None,
+			dispose: () => {}
 		};
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async () => ++provideCalls === 1 ? cancelledSession : currentSession,
-		}));
-		store.add(Event.once(service.onDidChangeSessionOptions)(() => {
-			queueMicrotask(() => {
-				cancellation.cancel();
-				void joined.settleWith(service.getOrCreateChatSession(resource, CancellationToken.None));
-			});
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async () => (++provideCalls === 1 ? cancelledSession : currentSession)
+			})
+		);
+		store.add(
+			Event.once(service.onDidChangeSessionOptions)(() => {
+				queueMicrotask(() => {
+					cancellation.cancel();
+					void joined.settleWith(service.getOrCreateChatSession(resource, CancellationToken.None));
+				});
+			})
+		);
 		const cancelled = assert.rejects(service.getOrCreateChatSession(resource, cancellation.token), isCancellationError);
 		const joinedSession = await joined.p;
 		await cancelled;
 
-		assert.deepStrictEqual({
-			provideCalls, disposed, joinedCurrentSession: joinedSession === currentSession, cachedModel: service.getSessionOption(resource, 'model'),
-		}, {
-			provideCalls: 2, disposed: 1, joinedCurrentSession: true, cachedModel: 'current-model',
-		});
+		assert.deepStrictEqual(
+			{
+				provideCalls,
+				disposed,
+				joinedCurrentSession: joinedSession === currentSession,
+				cachedModel: service.getSessionOption(resource, 'model')
+			},
+			{
+				provideCalls: 2,
+				disposed: 1,
+				joinedCurrentSession: true,
+				cachedModel: 'current-model'
+			}
+		);
 	});
 
 	test('a cancelled newcomer does not acquire content while the previous resolution settles', async () => {
@@ -1211,30 +1522,47 @@ suite('ChatSessionsService - session resolution', () => {
 		const willDispose = store.add(new Emitter<void>());
 		let disposed = 0;
 		let provideCalls = 0;
-		const content = store.add(toDisposable(() => { disposed++; willDispose.fire(); }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async () => {
-				provideCalls++;
-				return {
-					sessionResource: resource, history: [], options: new Map([['model', 'cancelled-model']]),
-					onWillDispose: willDispose.event, dispose: () => content.dispose(),
-				};
-			},
-		}));
-		store.add(Event.once(service.onDidChangeSessionOptions)(() => {
-			queueMicrotask(() => {
-				cancellation.cancel();
-				void joined.settleWith(service.getOrCreateChatSession(resource, CancellationToken.Cancelled));
-			});
-		}));
+		const content = store.add(
+			toDisposable(() => {
+				disposed++;
+				willDispose.fire();
+			})
+		);
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async () => {
+					provideCalls++;
+					return {
+						sessionResource: resource,
+						history: [],
+						options: new Map([['model', 'cancelled-model']]),
+						onWillDispose: willDispose.event,
+						dispose: () => content.dispose()
+					};
+				}
+			})
+		);
+		store.add(
+			Event.once(service.onDidChangeSessionOptions)(() => {
+				queueMicrotask(() => {
+					cancellation.cancel();
+					void joined.settleWith(service.getOrCreateChatSession(resource, CancellationToken.Cancelled));
+				});
+			})
+		);
 		await Promise.all([
 			assert.rejects(service.getOrCreateChatSession(resource, cancellation.token), isCancellationError),
-			assert.rejects(joined.p, isCancellationError),
+			assert.rejects(joined.p, isCancellationError)
 		]);
 
-		assert.deepStrictEqual({ provideCalls, disposed, cachedModel: service.getSessionOption(resource, 'model') }, {
-			provideCalls: 1, disposed: 1, cachedModel: undefined,
-		});
+		assert.deepStrictEqual(
+			{ provideCalls, disposed, cachedModel: service.getSessionOption(resource, 'model') },
+			{
+				provideCalls: 1,
+				disposed: 1,
+				cachedModel: undefined
+			}
+		);
 	});
 
 	test('reacquires an untitled session while cancelled input-state resolution is still pending', async () => {
@@ -1244,28 +1572,39 @@ suite('ChatSessionsService - session resolution', () => {
 		const started = new DeferredPromise<void>();
 		const stalled = new DeferredPromise<undefined>();
 		let optionCalls = 0;
-		store.add(service.registerChatSessionItemController(type, {
-			onDidChangeChatSessionItems: Event.None, items: [], refresh: async () => { },
-			getNewChatSessionInputState: async () => {
-				if (++optionCalls === 1) {
-					started.complete();
-					return stalled.p;
+		store.add(
+			service.registerChatSessionItemController(type, {
+				onDidChangeChatSessionItems: Event.None,
+				items: [],
+				refresh: async () => {},
+				getNewChatSessionInputState: async () => {
+					if (++optionCalls === 1) {
+						started.complete();
+						return stalled.p;
+					}
+					return [{ id: 'model', name: 'Model', items: [{ id: 'current-model', name: 'Current model' }] }];
 				}
-				return [{ id: 'model', name: 'Model', items: [{ id: 'current-model', name: 'Current model' }] }];
-			},
-		}));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async () => ({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => { } }),
-		}));
+			})
+		);
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async () => ({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => {} })
+			})
+		);
 		const cancelled = assert.rejects(service.getOrCreateChatSession(resource, cancellation.token), isCancellationError);
 		await started.p;
 		cancellation.cancel();
 		await cancelled;
 		try {
 			const current = await service.getOrCreateChatSession(resource, CancellationToken.None);
-			assert.deepStrictEqual({ optionCalls, oldOptionsSettled: stalled.isSettled, model: current.options?.get('model') }, {
-				optionCalls: 2, oldOptionsSettled: false, model: { id: 'current-model', name: 'Current model' },
-			});
+			assert.deepStrictEqual(
+				{ optionCalls, oldOptionsSettled: stalled.isSettled, model: current.options?.get('model') },
+				{
+					optionCalls: 2,
+					oldOptionsSettled: false,
+					model: { id: 'current-model', name: 'Current model' }
+				}
+			);
 		} finally {
 			await stalled.complete(undefined);
 		}
@@ -1281,43 +1620,68 @@ suite('ChatSessionsService - session resolution', () => {
 			let disposed = 0;
 			let provideCalls = 0;
 			let cachedModelBeforeCancellation: ReturnType<ChatSessionsService['getSessionOption']>;
-			const content = store.add(toDisposable(() => { disposed++; willDispose.fire(); }));
-			store.add(service.registerChatSessionItemController(type, {
-				onDidChangeChatSessionItems: changed.event, items: [], refresh: async () => { },
-			}));
-			const registration = store.add(service.registerChatSessionContentProvider(type, {
-				provideChatSessionContent: async () => {
-					provideCalls++;
-					return {
-						sessionResource: resource, history: [], options: new Map([['model', 'cancelled-model']]),
-						onWillDispose: willDispose.event, dispose: () => content.dispose(),
-					};
-				},
-			}));
-			store.add(service.onDidChangeSessionOptions(() => {
-				queueMicrotask(() => {
-					cachedModelBeforeCancellation = service.getSessionOption(resource, 'model');
-					if (terminalAction === 'provider removal') {
-						registration.dispose();
-					} else if (terminalAction === 'session deletion') {
-						changed.fire({ removed: [resource] });
-					} else {
-						cancellation.cancel();
+			const content = store.add(
+				toDisposable(() => {
+					disposed++;
+					willDispose.fire();
+				})
+			);
+			store.add(
+				service.registerChatSessionItemController(type, {
+					onDidChangeChatSessionItems: changed.event,
+					items: [],
+					refresh: async () => {}
+				})
+			);
+			const registration = store.add(
+				service.registerChatSessionContentProvider(type, {
+					provideChatSessionContent: async () => {
+						provideCalls++;
+						return {
+							sessionResource: resource,
+							history: [],
+							options: new Map([['model', 'cancelled-model']]),
+							onWillDispose: willDispose.event,
+							dispose: () => content.dispose()
+						};
 					}
-				});
-			}));
+				})
+			);
+			store.add(
+				service.onDidChangeSessionOptions(() => {
+					queueMicrotask(() => {
+						cachedModelBeforeCancellation = service.getSessionOption(resource, 'model');
+						if (terminalAction === 'provider removal') {
+							registration.dispose();
+						} else if (terminalAction === 'session deletion') {
+							changed.fire({ removed: [resource] });
+						} else {
+							cancellation.cancel();
+						}
+					});
+				})
+			);
 			const callers = await Promise.allSettled([
 				service.getOrCreateChatSession(resource, cancellation.token),
-				service.getOrCreateChatSession(resource, cancellation.token),
+				service.getOrCreateChatSession(resource, cancellation.token)
 			]);
 
-			assert.deepStrictEqual({
-				provideCalls, disposed, cachedModelBeforeCancellation,
-				cancelled: callers.map(result => result.status === 'rejected' && isCancellationError(result.reason)),
-				cachedModel: service.getSessionOption(resource, 'model'),
-			}, {
-				provideCalls: 1, disposed: 1, cachedModelBeforeCancellation: 'cancelled-model', cancelled: [true, true], cachedModel: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					provideCalls,
+					disposed,
+					cachedModelBeforeCancellation,
+					cancelled: callers.map(result => result.status === 'rejected' && isCancellationError(result.reason)),
+					cachedModel: service.getSessionOption(resource, 'model')
+				},
+				{
+					provideCalls: 1,
+					disposed: 1,
+					cachedModelBeforeCancellation: 'cancelled-model',
+					cancelled: [true, true],
+					cachedModel: undefined
+				}
+			);
 		});
 	}
 
@@ -1332,24 +1696,35 @@ suite('ChatSessionsService - session resolution', () => {
 			const secondCancellation = store.add(new CancellationTokenSource());
 			let replacementCalls = 0;
 			let lateDisposed = 0;
-			store.add(service.registerChatSessionItemController(type, {
-				onDidChangeChatSessionItems: changed.event, items: [], refresh: async () => { },
-			}));
-			const registration = store.add(service.registerChatSessionContentProvider(type, {
-				provideChatSessionContent: () => { started.complete(); return delayed.p; },
-			}));
+			store.add(
+				service.registerChatSessionItemController(type, {
+					onDidChangeChatSessionItems: changed.event,
+					items: [],
+					refresh: async () => {}
+				})
+			);
+			const registration = store.add(
+				service.registerChatSessionContentProvider(type, {
+					provideChatSessionContent: () => {
+						started.complete();
+						return delayed.p;
+					}
+				})
+			);
 			const callers = Promise.all([
 				assert.rejects(service.getOrCreateChatSession(resource, firstCancellation.token), isCancellationError),
-				assert.rejects(service.getOrCreateChatSession(resource, secondCancellation.token), isCancellationError),
+				assert.rejects(service.getOrCreateChatSession(resource, secondCancellation.token), isCancellationError)
 			]);
 			await started.p;
 			registration.dispose();
-			store.add(service.registerChatSessionContentProvider(type, {
-				provideChatSessionContent: async () => {
-					replacementCalls++;
-					return { sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => { } };
-				},
-			}));
+			store.add(
+				service.registerChatSessionContentProvider(type, {
+					provideChatSessionContent: async () => {
+						replacementCalls++;
+						return { sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => {} };
+					}
+				})
+			);
 			if (terminalAction === 'session deletion') {
 				changed.fire({ removed: [resource] });
 			} else {
@@ -1357,11 +1732,24 @@ suite('ChatSessionsService - session resolution', () => {
 				secondCancellation.cancel();
 			}
 			await callers;
-			await delayed.complete({ sessionResource: resource, history: [], options: new Map([['model', 'retired-model']]), onWillDispose: Event.None, dispose: () => { lateDisposed++; } });
-
-			assert.deepStrictEqual({ replacementCalls, lateDisposed, model: service.getSessionOption(resource, 'model') }, {
-				replacementCalls: 0, lateDisposed: 1, model: undefined,
+			await delayed.complete({
+				sessionResource: resource,
+				history: [],
+				options: new Map([['model', 'retired-model']]),
+				onWillDispose: Event.None,
+				dispose: () => {
+					lateDisposed++;
+				}
 			});
+
+			assert.deepStrictEqual(
+				{ replacementCalls, lateDisposed, model: service.getSessionOption(resource, 'model') },
+				{
+					replacementCalls: 0,
+					lateDisposed: 1,
+					model: undefined
+				}
+			);
 		});
 	}
 
@@ -1371,17 +1759,29 @@ suite('ChatSessionsService - session resolution', () => {
 		const started = new DeferredPromise<void>();
 		const delayed = new DeferredPromise<IChatSession>();
 		let lateDisposed = 0;
-		const registration = store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: () => { started.complete(); return delayed.p; },
-		}));
+		const registration = store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: () => {
+					started.complete();
+					return delayed.p;
+				}
+			})
+		);
 		const callers = Promise.all([
 			assert.rejects(service.getOrCreateChatSession(resource, CancellationToken.None), isCancellationError),
-			assert.rejects(service.getOrCreateChatSession(resource, CancellationToken.None), isCancellationError),
+			assert.rejects(service.getOrCreateChatSession(resource, CancellationToken.None), isCancellationError)
 		]);
 		await started.p;
 		registration.dispose();
 		await callers;
-		await delayed.complete({ sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => { lateDisposed++; } });
+		await delayed.complete({
+			sessionResource: resource,
+			history: [],
+			onWillDispose: Event.None,
+			dispose: () => {
+				lateDisposed++;
+			}
+		});
 		assert.strictEqual(lateDisposed, 1);
 	});
 
@@ -1389,22 +1789,29 @@ suite('ChatSessionsService - session resolution', () => {
 		const type = 'provider-cancelled-content';
 		const resource = URI.from({ scheme: type, path: '/saved' });
 		let provideCalls = 0;
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async () => {
-				provideCalls++;
-				if (provideCalls === 1) {
-					throw new CancellationError();
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async () => {
+					provideCalls++;
+					if (provideCalls === 1) {
+						throw new CancellationError();
+					}
+					return { sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => {} };
 				}
-				return { sessionResource: resource, history: [], onWillDispose: Event.None, dispose: () => { } };
-			},
-		}));
+			})
+		);
 
 		await assert.rejects(service.getOrCreateChatSession(resource, CancellationToken.None), isCancellationError);
 		const callsBeforeExplicitAcquire = provideCalls;
 		const session = await service.getOrCreateChatSession(resource, CancellationToken.None);
-		assert.deepStrictEqual({ callsBeforeExplicitAcquire, provideCalls, resource: session.sessionResource }, {
-			callsBeforeExplicitAcquire: 1, provideCalls: 2, resource,
-		});
+		assert.deepStrictEqual(
+			{ callsBeforeExplicitAcquire, provideCalls, resource: session.sessionResource },
+			{
+				callsBeforeExplicitAcquire: 1,
+				provideCalls: 2,
+				resource
+			}
+		);
 	});
 
 	test('does not let one caller cancellation cancel the shared resolution', async () => {
@@ -1415,19 +1822,21 @@ suite('ChatSessionsService - session resolution', () => {
 		const cancellationTokenSource = store.add(new CancellationTokenSource());
 		let provideCalls = 0;
 		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async sessionResource => {
-				provideCalls++;
-				providerStarted.complete();
-				await completeProvider.p;
-				return {
-					sessionResource,
-					history: [],
-					onWillDispose: Event.None,
-					dispose: () => { },
-				};
-			},
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async sessionResource => {
+					provideCalls++;
+					providerStarted.complete();
+					await completeProvider.p;
+					return {
+						sessionResource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					};
+				}
+			})
+		);
 
 		const cancelled = service.getOrCreateChatSession(resource, cancellationTokenSource.token);
 		const retained = service.getOrCreateChatSession(resource, CancellationToken.None);
@@ -1437,13 +1846,16 @@ suite('ChatSessionsService - session resolution', () => {
 		await completeProvider.complete();
 		const session = await retained;
 
-		assert.deepStrictEqual({
-			provideCalls,
-			resource: session.sessionResource.toString(),
-		}, {
-			provideCalls: 1,
-			resource: resource.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				provideCalls,
+				resource: session.sessionResource.toString()
+			},
+			{
+				provideCalls: 1,
+				resource: resource.toString()
+			}
+		);
 	});
 
 	test('cancels resolution when every caller has cancelled', async () => {
@@ -1454,24 +1866,26 @@ suite('ChatSessionsService - session resolution', () => {
 		const cancellationTokenSource = store.add(new CancellationTokenSource());
 		let provideCalls = 0;
 		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async (_sessionResource, token) => {
-				provideCalls++;
-				if (provideCalls === 1) {
-					providerStarted.complete();
-					const cancellationListener = token.onCancellationRequested(() => cancellationObserved.complete());
-					await cancellationObserved.p;
-					cancellationListener.dispose();
-					throw new Error('cancelled');
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async (_sessionResource, token) => {
+					provideCalls++;
+					if (provideCalls === 1) {
+						providerStarted.complete();
+						const cancellationListener = token.onCancellationRequested(() => cancellationObserved.complete());
+						await cancellationObserved.p;
+						cancellationListener.dispose();
+						throw new Error('cancelled');
+					}
+					return {
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					};
 				}
-				return {
-					sessionResource: resource,
-					history: [],
-					onWillDispose: Event.None,
-					dispose: () => { },
-				};
-			},
-		}));
+			})
+		);
 
 		const cancelled = service.getOrCreateChatSession(resource, cancellationTokenSource.token);
 		await providerStarted.p;
@@ -1480,13 +1894,16 @@ suite('ChatSessionsService - session resolution', () => {
 		await assert.rejects(cancelled);
 		const retried = await service.getOrCreateChatSession(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			provideCalls,
-			retriedResource: retried.sessionResource.toString(),
-		}, {
-			provideCalls: 2,
-			retriedResource: resource.toString(),
-		});
+		assert.deepStrictEqual(
+			{
+				provideCalls,
+				retriedResource: retried.sessionResource.toString()
+			},
+			{
+				provideCalls: 2,
+				retriedResource: resource.toString()
+			}
+		);
 	});
 
 	test('disposes a session returned after every caller has cancelled', async () => {
@@ -1497,18 +1914,20 @@ suite('ChatSessionsService - session resolution', () => {
 		const sessionDisposed = new DeferredPromise<void>();
 		const cancellationTokenSource = store.add(new CancellationTokenSource());
 		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async sessionResource => {
-				providerStarted.complete();
-				await completeProvider.p;
-				return {
-					sessionResource,
-					history: [],
-					onWillDispose: Event.None,
-					dispose: () => sessionDisposed.complete(),
-				};
-			},
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async sessionResource => {
+					providerStarted.complete();
+					await completeProvider.p;
+					return {
+						sessionResource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => sessionDisposed.complete()
+					};
+				}
+			})
+		);
 
 		const cancelled = service.getOrCreateChatSession(resource, cancellationTokenSource.token);
 		await providerStarted.p;
@@ -1522,7 +1941,6 @@ suite('ChatSessionsService - session resolution', () => {
 });
 
 suite('ChatSessionsService - requiresCopilotSignInForSessionType', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let service: ChatSessionsService;
@@ -1550,7 +1968,7 @@ suite('ChatSessionsService - requiresCopilotSignInForSessionType', () => {
 			proxy: [GITHUB_COPILOT_PROTECTED_RESOURCE, GITHUB_REPO_PROTECTED_RESOURCE],
 			native: [{ ...GITHUB_COPILOT_PROTECTED_RESOURCE, required: false }, GITHUB_REPO_PROTECTED_RESOURCE],
 			'codex-openai': [{ ...GITHUB_COPILOT_PROTECTED_RESOURCE, required: false }],
-			unresolved: undefined,
+			unresolved: undefined
 		};
 		const derive = (provider: string) => () => {
 			const resources = resourcesByProvider[provider];
@@ -1561,23 +1979,26 @@ suite('ChatSessionsService - requiresCopilotSignInForSessionType', () => {
 		register('ah-codex-openai', { agentHostProviderId: 'codex-openai', requiresCopilotSignIn: derive('codex-openai') });
 		register('ah-unresolved', { agentHostProviderId: 'unresolved', requiresCopilotSignIn: derive('unresolved') });
 
-		assert.deepStrictEqual({
-			staticRequired: service.requiresCopilotSignInForSessionType('static-required'),
-			staticNotRequired: service.requiresCopilotSignInForSessionType('static-not-required'),
-			ahProxy: service.requiresCopilotSignInForSessionType('ah-proxy'),
-			ahNative: service.requiresCopilotSignInForSessionType('ah-native'),
-			ahCodexOpenai: service.requiresCopilotSignInForSessionType('ah-codex-openai'),
-			ahUnresolved: service.requiresCopilotSignInForSessionType('ah-unresolved'),
-			unknownType: service.requiresCopilotSignInForSessionType('never-registered'),
-		}, {
-			staticRequired: true,
-			staticNotRequired: false,
-			ahProxy: true,
-			ahNative: false,
-			ahCodexOpenai: false,
-			ahUnresolved: true,
-			unknownType: false,
-		});
+		assert.deepStrictEqual(
+			{
+				staticRequired: service.requiresCopilotSignInForSessionType('static-required'),
+				staticNotRequired: service.requiresCopilotSignInForSessionType('static-not-required'),
+				ahProxy: service.requiresCopilotSignInForSessionType('ah-proxy'),
+				ahNative: service.requiresCopilotSignInForSessionType('ah-native'),
+				ahCodexOpenai: service.requiresCopilotSignInForSessionType('ah-codex-openai'),
+				ahUnresolved: service.requiresCopilotSignInForSessionType('ah-unresolved'),
+				unknownType: service.requiresCopilotSignInForSessionType('never-registered')
+			},
+			{
+				staticRequired: true,
+				staticNotRequired: false,
+				ahProxy: true,
+				ahNative: false,
+				ahCodexOpenai: false,
+				ahUnresolved: true,
+				unknownType: false
+			}
+		);
 	});
 
 	test('a contribution change event re-fires onDidChangeAvailability until it is unregistered', () => {
@@ -1587,11 +2008,16 @@ suite('ChatSessionsService - requiresCopilotSignInForSessionType', () => {
 
 		// Registering the contribution fires availability once (a type appeared);
 		// its onDidChangeRequiresCopilotSignIn is wired generically.
-		const registration = store.add(service.registerChatSessionContribution({
-			type: 'dyn', name: 'dyn', displayName: 'dyn', description: '',
-			requiresCopilotSignIn: () => true,
-			onDidChangeRequiresCopilotSignIn: changed.event,
-		}));
+		const registration = store.add(
+			service.registerChatSessionContribution({
+				type: 'dyn',
+				name: 'dyn',
+				displayName: 'dyn',
+				description: '',
+				requiresCopilotSignIn: () => true,
+				onDidChangeRequiresCopilotSignIn: changed.event
+			})
+		);
 		const afterRegister = availabilityFires;
 
 		changed.fire();
@@ -1606,7 +2032,7 @@ suite('ChatSessionsService - requiresCopilotSignInForSessionType', () => {
 
 		assert.deepStrictEqual(
 			{ afterRegister, afterChange, afterDispose, afterChangePostDispose },
-			{ afterRegister: 1, afterChange: 2, afterDispose: 3, afterChangePostDispose: 3 },
+			{ afterRegister: 1, afterChange: 2, afterDispose: 3, afterChangePostDispose: 3 }
 		);
 	});
 
@@ -1614,14 +2040,23 @@ suite('ChatSessionsService - requiresCopilotSignInForSessionType', () => {
 		const changed = store.add(new Emitter<void>());
 		let hidden = false;
 		const availability: (boolean | undefined)[] = [];
-		const registration = store.add(service.registerChatSessionContribution({
-			type: 'dyn', name: 'dyn', displayName: 'dyn', description: '',
-			get hideFromSessionTypePicker() { return hidden; },
-			onDidChangeAvailability: changed.event,
-		}));
-		store.add(service.onDidChangeAvailability(() => {
-			availability.push(service.getChatSessionContribution('dyn')?.hideFromSessionTypePicker);
-		}));
+		const registration = store.add(
+			service.registerChatSessionContribution({
+				type: 'dyn',
+				name: 'dyn',
+				displayName: 'dyn',
+				description: '',
+				get hideFromSessionTypePicker() {
+					return hidden;
+				},
+				onDidChangeAvailability: changed.event
+			})
+		);
+		store.add(
+			service.onDidChangeAvailability(() => {
+				availability.push(service.getChatSessionContribution('dyn')?.hideFromSessionTypePicker);
+			})
+		);
 
 		hidden = true;
 		changed.fire();
@@ -1635,19 +2070,16 @@ suite('ChatSessionsService - requiresCopilotSignInForSessionType', () => {
 });
 
 suite('ChatSessionsService - archive capability', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class TestItemController implements IChatSessionItemController {
 		readonly onDidChangeChatSessionItems = Event.None;
 
-		constructor(
-			readonly setChatSessionItemArchived?: (resource: URI, archived: boolean) => void,
-		) { }
+		constructor(readonly setChatSessionItemArchived?: (resource: URI, archived: boolean) => void) {}
 
 		readonly items: readonly IChatSessionItem[] = [];
 
-		async refresh(): Promise<void> { }
+		async refresh(): Promise<void> {}
 	}
 
 	let service: ChatSessionsService;
@@ -1660,9 +2092,12 @@ suite('ChatSessionsService - archive capability', () => {
 	test('archive discovery is opt-in and demand is shared across surfaces and provider lifetimes', () => {
 		const calls: { provider: string; requested: boolean }[] = [];
 		const state = observableValue<'idle' | 'loading' | 'loaded' | 'error'>('archive', 'idle');
-		const registration = store.add(service.registerChatSessionItemArchiveProvider({
-			state, setRequested: requested => calls.push({ provider: 'first', requested }),
-		}));
+		const registration = store.add(
+			service.registerChatSessionItemArchiveProvider({
+				state,
+				setRequested: requested => calls.push({ provider: 'first', requested })
+			})
+		);
 		const before = [...calls];
 		const first = store.add(service.acquireArchivedSessionItems());
 		const second = store.add(service.acquireArchivedSessionItems());
@@ -1670,52 +2105,67 @@ suite('ChatSessionsService - archive capability', () => {
 		const loading = service.archivedSessionItems.get();
 		first.dispose();
 		registration.dispose();
-		store.add(service.registerChatSessionItemArchiveProvider({
-			state: constObservable('loaded'),
-			setRequested: requested => calls.push({ provider: 'replacement', requested }),
-		}));
+		store.add(
+			service.registerChatSessionItemArchiveProvider({
+				state: constObservable('loaded'),
+				setRequested: requested => calls.push({ provider: 'replacement', requested })
+			})
+		);
 		second.dispose();
-		assert.deepStrictEqual({ before, loading, calls }, {
-			before: [], loading: { available: true, state: 'loading' },
-			calls: [
-				{ provider: 'first', requested: true }, { provider: 'first', requested: false },
-				{ provider: 'replacement', requested: true }, { provider: 'replacement', requested: false },
-			],
-		});
+		assert.deepStrictEqual(
+			{ before, loading, calls },
+			{
+				before: [],
+				loading: { available: true, state: 'loading' },
+				calls: [
+					{ provider: 'first', requested: true },
+					{ provider: 'first', requested: false },
+					{ provider: 'replacement', requested: true },
+					{ provider: 'replacement', requested: false }
+				]
+			}
+		);
 	});
 
 	test('delegates to the registered controller', () => {
 		const sessionType = 'supported-type';
 		const updates: { resource: string; archived: boolean }[] = [];
 		const controller = new TestItemController((resource, archived) => updates.push({ resource: resource.toString(), archived }));
-		store.add(service.registerChatSessionContribution({
-			type: sessionType,
-			name: sessionType,
-			displayName: sessionType,
-			description: '',
-		}));
+		store.add(
+			service.registerChatSessionContribution({
+				type: sessionType,
+				name: sessionType,
+				displayName: sessionType,
+				description: ''
+			})
+		);
 		store.add(service.registerChatSessionItemController(sessionType, controller));
 
 		const resource = URI.from({ scheme: sessionType, path: '/session-1' });
 		service.setChatSessionItemArchived(resource, true);
 
-		assert.deepStrictEqual({
-			canSetArchived: service.canSetChatSessionItemArchived(resource),
-			updates,
-		}, {
-			canSetArchived: true,
-			updates: [{ resource: resource.toString(), archived: true }],
-		});
+		assert.deepStrictEqual(
+			{
+				canSetArchived: service.canSetChatSessionItemArchived(resource),
+				updates
+			},
+			{
+				canSetArchived: true,
+				updates: [{ resource: resource.toString(), archived: true }]
+			}
+		);
 	});
 
 	test('reports and rejects an unsupported controller', () => {
 		const sessionType = 'unsupported-type';
-		store.add(service.registerChatSessionContribution({
-			type: sessionType,
-			name: sessionType,
-			displayName: sessionType,
-			description: '',
-		}));
+		store.add(
+			service.registerChatSessionContribution({
+				type: sessionType,
+				name: sessionType,
+				displayName: sessionType,
+				description: ''
+			})
+		);
 		store.add(service.registerChatSessionItemController(sessionType, new TestItemController()));
 
 		const resource = URI.from({ scheme: sessionType, path: '/session-1' });
@@ -1725,19 +2175,16 @@ suite('ChatSessionsService - archive capability', () => {
 });
 
 suite('ChatSessionsService - read capability', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	class TestItemController implements IChatSessionItemController {
 		readonly onDidChangeChatSessionItems = Event.None;
 
-		constructor(
-			readonly setChatSessionItemRead?: (resource: URI, isRead: boolean) => void,
-		) { }
+		constructor(readonly setChatSessionItemRead?: (resource: URI, isRead: boolean) => void) {}
 
 		readonly items: readonly IChatSessionItem[] = [];
 
-		async refresh(): Promise<void> { }
+		async refresh(): Promise<void> {}
 	}
 
 	let service: ChatSessionsService;
@@ -1751,38 +2198,45 @@ suite('ChatSessionsService - read capability', () => {
 		const sessionType = 'read-supported-type';
 		const updates: { resource: string; isRead: boolean }[] = [];
 		const controller = new TestItemController((resource, isRead) => updates.push({ resource: resource.toString(), isRead }));
-		store.add(service.registerChatSessionContribution({
-			type: sessionType,
-			name: sessionType,
-			displayName: sessionType,
-			description: '',
-		}));
+		store.add(
+			service.registerChatSessionContribution({
+				type: sessionType,
+				name: sessionType,
+				displayName: sessionType,
+				description: ''
+			})
+		);
 		store.add(service.registerChatSessionItemController(sessionType, controller));
 
 		const resource = URI.from({ scheme: sessionType, path: '/session-1' });
 		service.setChatSessionItemRead(resource, true);
 		service.setChatSessionItemRead(resource, false);
 
-		assert.deepStrictEqual({
-			canSetRead: service.canSetChatSessionItemRead(resource),
-			updates,
-		}, {
-			canSetRead: true,
-			updates: [
-				{ resource: resource.toString(), isRead: true },
-				{ resource: resource.toString(), isRead: false },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				canSetRead: service.canSetChatSessionItemRead(resource),
+				updates
+			},
+			{
+				canSetRead: true,
+				updates: [
+					{ resource: resource.toString(), isRead: true },
+					{ resource: resource.toString(), isRead: false }
+				]
+			}
+		);
 	});
 
 	test('reports and rejects an unsupported controller', () => {
 		const sessionType = 'read-unsupported-type';
-		store.add(service.registerChatSessionContribution({
-			type: sessionType,
-			name: sessionType,
-			displayName: sessionType,
-			description: '',
-		}));
+		store.add(
+			service.registerChatSessionContribution({
+				type: sessionType,
+				name: sessionType,
+				displayName: sessionType,
+				description: ''
+			})
+		);
 		store.add(service.registerChatSessionItemController(sessionType, new TestItemController()));
 
 		const resource = URI.from({ scheme: sessionType, path: '/session-1' });
@@ -1799,8 +2253,13 @@ suite('commitChatSession', () => {
 		const original = URI.parse('test-chat:/untitled-draft');
 		const committed = URI.parse('test-chat:/committed');
 		const provided: IChatSession = {
-			sessionResource: committed, history: [], onWillDispose: Event.None, dispose: () => { },
-			get transferredState() { return undefined; },
+			sessionResource: committed,
+			history: [],
+			onWillDispose: Event.None,
+			dispose: () => {},
+			get transferredState() {
+				return undefined;
+			}
 		};
 		const editingSession = upcastPartial<IChatEditingSession>({});
 		const inputState = upcastPartial<ISerializableChatModelInputState>({ inputText: 'unsent follow-up' });
@@ -1808,16 +2267,27 @@ suite('commitChatSession', () => {
 		const widget = upcastPartial<IChatWidget>({ viewContext: { viewId: 'test-view' } });
 		let transfer: Parameters<IChatService['setSessionCommitState']> | undefined;
 		let opened: URI | undefined;
-		services.stub(IChatSessionsService, { getAllChatSessionContributions: () => [], getOrCreateChatSession: async () => provided, fireSessionCommitted: () => { } });
+		services.stub(IChatSessionsService, {
+			getAllChatSessionContributions: () => [],
+			getOrCreateChatSession: async () => provided,
+			fireSessionCommitted: () => {}
+		});
 		services.stub(IChatService, {
-			acquireExistingSession: () => ({ object: model, dispose: () => { } }),
-			setSessionCommitState: (...args) => { transfer = args; },
-			migrateRequests: () => { },
+			acquireExistingSession: () => ({ object: model, dispose: () => {} }),
+			setSessionCommitState: (...args) => {
+				transfer = args;
+			},
+			migrateRequests: () => {}
 		});
 		services.stub(IChatWidgetService, { getWidgetBySessionResource: () => widget });
-		services.stub(IChatViewHostService, { openSession: async resource => { opened = resource; return widget; } });
-		services.stub(IChatTodoListService, { migrateTodos: () => { } });
-		services.stub(IChatArtifactsService, { getArtifacts: () => upcastPartial<IChatArtifacts>({ migrate: () => { } }) });
+		services.stub(IChatViewHostService, {
+			openSession: async resource => {
+				opened = resource;
+				return widget;
+			}
+		});
+		services.stub(IChatTodoListService, { migrateTodos: () => {} });
+		services.stub(IChatArtifactsService, { getArtifacts: () => upcastPartial<IChatArtifacts>({ migrate: () => {} }) });
 		services.stub(IChatDebugService, {});
 
 		await services.invokeFunction(commitChatSession, original.scheme, original, committed);
@@ -1826,7 +2296,6 @@ suite('commitChatSession', () => {
 });
 
 suite('ChatSessionsService - untitled↔real session aliases', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let service: ChatSessionsService;
@@ -1844,7 +2313,11 @@ suite('ChatSessionsService - untitled↔real session aliases', () => {
 		// The inverse alias alone must not publish the forward mapping (it is only
 		// published once the real session has loaded).
 		service.registerSessionResourceAlias(untitled, real);
-		assert.strictEqual(service.getMaterializedSessionResource(untitled), undefined, 'registerSessionResourceAlias alone does not publish the forward mapping');
+		assert.strictEqual(
+			service.getMaterializedSessionResource(untitled),
+			undefined,
+			'registerSessionResourceAlias alone does not publish the forward mapping'
+		);
 		service.setMaterializedSessionResource(untitled, real);
 		assert.strictEqual(service.getMaterializedSessionResource(untitled)?.toString(), real.toString());
 	});
@@ -1866,14 +2339,17 @@ suite('ChatSessionsService - untitled↔real session aliases', () => {
 	test('options selected before first send survive disposal of the untitled session', async () => {
 		const type = untitled.scheme;
 		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: (resource: URI) => Promise.resolve({
-				sessionResource: resource,
-				history: [],
-				onWillDispose: Event.None,
-				dispose: () => { },
-			}),
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: (resource: URI) =>
+					Promise.resolve({
+						sessionResource: resource,
+						history: [],
+						onWillDispose: Event.None,
+						dispose: () => {}
+					})
+			})
+		);
 
 		// Create the untitled session entry and record a user option selection on it.
 		await service.getOrCreateChatSession(untitled, CancellationToken.None);
@@ -1897,7 +2373,6 @@ suite('ChatSessionsService - untitled↔real session aliases', () => {
 });
 
 suite('ChatSessionsService - lightweight history reads', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let service: ChatSessionsService;
@@ -1910,17 +2385,19 @@ suite('ChatSessionsService - lightweight history reads', () => {
 
 	function registerHistoryProvider(type: string, history: readonly IChatSessionHistoryItem[], counters: { provided: number; disposed: number }): void {
 		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async resource => {
-				counters.provided++;
-				return {
-					sessionResource: resource,
-					history,
-					onWillDispose: Event.None,
-					dispose: () => counters.disposed++,
-				};
-			},
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async resource => {
+					counters.provided++;
+					return {
+						sessionResource: resource,
+						history,
+						onWillDispose: Event.None,
+						dispose: () => counters.disposed++
+					};
+				}
+			})
+		);
 	}
 
 	test('loads and disposes uncached sessions without retaining them', async () => {
@@ -1933,11 +2410,14 @@ suite('ChatSessionsService - lightweight history reads', () => {
 		const first = await service.getChatSessionHistory(resource, CancellationToken.None);
 		const second = await service.getChatSessionHistory(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({ first, second, counters }, {
-			first: history,
-			second: history,
-			counters: { provided: 2, disposed: 2 },
-		});
+		assert.deepStrictEqual(
+			{ first, second, counters },
+			{
+				first: history,
+				second: history,
+				counters: { provided: 2, disposed: 2 }
+			}
+		);
 	});
 
 	test('disposes a late history session when its reader cancels before the provider returns', async () => {
@@ -1948,9 +2428,14 @@ suite('ChatSessionsService - lightweight history reads', () => {
 		const cancellation = store.add(new CancellationTokenSource());
 		let disposed = 0;
 		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '' }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: () => { void started.complete(); return response.p; },
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: () => {
+					void started.complete();
+					return response.p;
+				}
+			})
+		);
 		const history = service.getChatSessionHistory(resource, cancellation.token);
 		await started.p;
 		const cancelled = assert.rejects(history, isCancellationError);
@@ -1971,10 +2456,13 @@ suite('ChatSessionsService - lightweight history reads', () => {
 		await service.getOrCreateChatSession(resource, CancellationToken.None);
 		const result = await service.getChatSessionHistory(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({ result, counters }, {
-			result: history,
-			counters: { provided: 1, disposed: 0 },
-		});
+		assert.deepStrictEqual(
+			{ result, counters },
+			{
+				result: history,
+				counters: { provided: 1, disposed: 0 }
+			}
+		);
 	});
 
 	test('reads an aliased retained session without resolving it again', async () => {
@@ -1989,10 +2477,13 @@ suite('ChatSessionsService - lightweight history reads', () => {
 		service.registerSessionResourceAlias(resource, alias);
 		const result = await service.getChatSessionHistory(alias, CancellationToken.None);
 
-		assert.deepStrictEqual({ result, counters }, {
-			result: history,
-			counters: { provided: 1, disposed: 0 },
-		});
+		assert.deepStrictEqual(
+			{ result, counters },
+			{
+				result: history,
+				counters: { provided: 1, disposed: 0 }
+			}
+		);
 	});
 
 	test('resolves alternative session types through their primary provider', async () => {
@@ -2002,24 +2493,29 @@ suite('ChatSessionsService - lightweight history reads', () => {
 		const history: readonly IChatSessionHistoryItem[] = [{ type: 'request', prompt: 'Read through the primary provider', participant: 'test' }];
 		const counters = { provided: 0, disposed: 0 };
 		store.add(service.registerChatSessionContribution({ type, name: type, displayName: type, description: '', alternativeIds: [alternativeType] }));
-		store.add(service.registerChatSessionContentProvider(type, {
-			provideChatSessionContent: async sessionResource => {
-				counters.provided++;
-				return {
-					sessionResource,
-					history,
-					onWillDispose: Event.None,
-					dispose: () => counters.disposed++,
-				};
-			},
-		}));
+		store.add(
+			service.registerChatSessionContentProvider(type, {
+				provideChatSessionContent: async sessionResource => {
+					counters.provided++;
+					return {
+						sessionResource,
+						history,
+						onWillDispose: Event.None,
+						dispose: () => counters.disposed++
+					};
+				}
+			})
+		);
 
 		const result = await service.getChatSessionHistory(resource, CancellationToken.None);
 
-		assert.deepStrictEqual({ result, counters }, {
-			result: history,
-			counters: { provided: 1, disposed: 1 },
-		});
+		assert.deepStrictEqual(
+			{ result, counters },
+			{
+				result: history,
+				counters: { provided: 1, disposed: 1 }
+			}
+		);
 	});
 
 	test('returns empty history for an unretained untitled session', async () => {
@@ -2038,30 +2534,27 @@ suite('ChatSessionsService - lightweight history reads', () => {
 });
 
 suite('ChatSessionOptionsMap', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('toStrValueArray', () => {
-
 		test('should return undefined for undefined input', () => {
 			assert.strictEqual(ChatSessionOptionsMap.toStrValueArray(undefined), undefined);
 		});
 
 		test('should convert a Map to an array of {optionId, value}', () => {
-			const map = new Map([['models', 'gpt-4'], ['repo', 'my-repo']]);
+			const map = new Map([
+				['models', 'gpt-4'],
+				['repo', 'my-repo']
+			]);
 			assert.deepStrictEqual(ChatSessionOptionsMap.toStrValueArray(map), [
 				{ optionId: 'models', value: 'gpt-4' },
-				{ optionId: 'repo', value: 'my-repo' },
+				{ optionId: 'repo', value: 'my-repo' }
 			]);
 		});
 
 		test('should extract .id from IChatSessionProviderOptionItem values', () => {
-			const map: ReadonlyChatSessionOptionsMap = new Map([
-				['agent', { id: 'copilot', name: 'Copilot' }],
-			]);
-			assert.deepStrictEqual(ChatSessionOptionsMap.toStrValueArray(map), [
-				{ optionId: 'agent', value: 'copilot' },
-			]);
+			const map: ReadonlyChatSessionOptionsMap = new Map([['agent', { id: 'copilot', name: 'Copilot' }]]);
+			assert.deepStrictEqual(ChatSessionOptionsMap.toStrValueArray(map), [{ optionId: 'agent', value: 'copilot' }]);
 		});
 
 		test('should handle a plain object as if it were a record (defensive fallback)', () => {
@@ -2069,13 +2562,12 @@ suite('ChatSessionOptionsMap', () => {
 			const plainObject = { models: 'gpt-4', repo: 'my-repo' } as unknown as ReadonlyChatSessionOptionsMap;
 			assert.deepStrictEqual(ChatSessionOptionsMap.toStrValueArray(plainObject), [
 				{ optionId: 'models', value: 'gpt-4' },
-				{ optionId: 'repo', value: 'my-repo' },
+				{ optionId: 'repo', value: 'my-repo' }
 			]);
 		});
 	});
 
 	suite('toRecord', () => {
-
 		test('should convert a Map to a record', () => {
 			const map = new Map([['models', 'gpt-4']]);
 			const record = ChatSessionOptionsMap.toRecord(map);
@@ -2090,7 +2582,6 @@ suite('ChatSessionOptionsMap', () => {
 	});
 
 	suite('fromRecord', () => {
-
 		test('should convert a record to a Map', () => {
 			const map = ChatSessionOptionsMap.fromRecord({ models: 'gpt-4', repo: 'my-repo' });
 			assert.strictEqual(map.get('models'), 'gpt-4');

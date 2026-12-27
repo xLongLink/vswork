@@ -63,7 +63,11 @@ export class MultiDiffEditorLogger extends Disposable {
 		if (!this.isEnabled) {
 			return;
 		}
-		const formattedData = data ? Object.entries(data).map(([key, value]) => `${key}: ${formatValue(value)}`).join(', ') : undefined;
+		const formattedData = data
+			? Object.entries(data)
+					.map(([key, value]) => `${key}: ${formatValue(value)}`)
+					.join(', ')
+			: undefined;
 		this._logService.trace(`[MultiDiffEditor] ${message}${formattedData ? ` (${formattedData})` : ''}`);
 	}
 
@@ -78,66 +82,76 @@ export class MultiDiffEditorLogger extends Disposable {
 	 * log level is raised to trace again.
 	 */
 	public logStateChanges(state: ILoggedEditorState): void {
-		this._register(autorunWithStore((reader, store) => {
-			if (!this._isEnabled.read(reader)) {
-				return;
-			}
-
-			// Reset the tracked state when tracing is turned off, so the first logs
-			// after re-enabling report the current state instead of a diff against
-			// stale values.
-			store.add(toDisposable(() => {
-				this._lastLoggedCollapsed.clear();
-				this._lastLoggedContentHeight.clear();
-			}));
-
-			store.add(autorun(reader => {
-				const viewModel = state.viewModel.read(reader);
-				this.log('view model changed', {
-					hasViewModel: !!viewModel,
-					isLoading: viewModel?.isLoading.read(reader),
-					preserveFocusOnLoad: state.isPreserveFocusOnLoad(),
-				});
-			}));
-
-			store.add(autorun(reader => {
-				const changed: string[] = [];
-				for (const item of state.items.read(reader)) {
-					const collapsed = item.collapsed.read(reader);
-					const key = item.getKey();
-					if (this._lastLoggedCollapsed.get(key) !== collapsed) {
-						this._lastLoggedCollapsed.set(key, collapsed);
-						changed.push(`${item.getLabel()}=${collapsed}`);
-					}
+		this._register(
+			autorunWithStore((reader, store) => {
+				if (!this._isEnabled.read(reader)) {
+					return;
 				}
-				if (changed.length > 0) {
-					this.log('collapsed state changed', { changed });
-				}
-			}));
 
-			store.add(autorun(reader => {
-				// Not read via the reader: this must not re-run on every scroll event.
-				const scrollTop = state.getScrollTop();
-				const changed: string[] = [];
-				let totalHeight = 0;
-				for (const item of state.items.read(reader)) {
-					const contentHeight = item.contentHeight.read(reader);
-					const key = item.getKey();
-					const lastContentHeight = this._lastLoggedContentHeight.get(key);
-					if (lastContentHeight !== contentHeight) {
-						// A height change above the current scroll offset shifts
-						// everything below it and makes the view jump.
-						const abovePosition = totalHeight < scrollTop ? ' (above scroll offset)' : '';
-						changed.push(`${item.getLabel()}: ${lastContentHeight ?? '?'} -> ${contentHeight}${abovePosition}`);
-						this._lastLoggedContentHeight.set(key, contentHeight);
-					}
-					totalHeight += contentHeight + state.spaceBetweenPx;
-				}
-				if (changed.length > 0) {
-					this.log('content height changed', { changed, totalHeight, scrollTop });
-				}
-			}));
-		}));
+				// Reset the tracked state when tracing is turned off, so the first logs
+				// after re-enabling report the current state instead of a diff against
+				// stale values.
+				store.add(
+					toDisposable(() => {
+						this._lastLoggedCollapsed.clear();
+						this._lastLoggedContentHeight.clear();
+					})
+				);
+
+				store.add(
+					autorun(reader => {
+						const viewModel = state.viewModel.read(reader);
+						this.log('view model changed', {
+							hasViewModel: !!viewModel,
+							isLoading: viewModel?.isLoading.read(reader),
+							preserveFocusOnLoad: state.isPreserveFocusOnLoad()
+						});
+					})
+				);
+
+				store.add(
+					autorun(reader => {
+						const changed: string[] = [];
+						for (const item of state.items.read(reader)) {
+							const collapsed = item.collapsed.read(reader);
+							const key = item.getKey();
+							if (this._lastLoggedCollapsed.get(key) !== collapsed) {
+								this._lastLoggedCollapsed.set(key, collapsed);
+								changed.push(`${item.getLabel()}=${collapsed}`);
+							}
+						}
+						if (changed.length > 0) {
+							this.log('collapsed state changed', { changed });
+						}
+					})
+				);
+
+				store.add(
+					autorun(reader => {
+						// Not read via the reader: this must not re-run on every scroll event.
+						const scrollTop = state.getScrollTop();
+						const changed: string[] = [];
+						let totalHeight = 0;
+						for (const item of state.items.read(reader)) {
+							const contentHeight = item.contentHeight.read(reader);
+							const key = item.getKey();
+							const lastContentHeight = this._lastLoggedContentHeight.get(key);
+							if (lastContentHeight !== contentHeight) {
+								// A height change above the current scroll offset shifts
+								// everything below it and makes the view jump.
+								const abovePosition = totalHeight < scrollTop ? ' (above scroll offset)' : '';
+								changed.push(`${item.getLabel()}: ${lastContentHeight ?? '?'} -> ${contentHeight}${abovePosition}`);
+								this._lastLoggedContentHeight.set(key, contentHeight);
+							}
+							totalHeight += contentHeight + state.spaceBetweenPx;
+						}
+						if (changed.length > 0) {
+							this.log('content height changed', { changed, totalHeight, scrollTop });
+						}
+					})
+				);
+			})
+		);
 	}
 }
 

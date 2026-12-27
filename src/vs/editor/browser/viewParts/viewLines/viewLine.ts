@@ -12,7 +12,14 @@ import { RangeUtil } from './rangeUtil.js';
 import { StringBuilder } from '../../../common/core/stringBuilder.js';
 import { FloatHorizontalRange, VisibleRanges } from '../../view/renderingContext.js';
 import { LineDecoration } from '../../../common/viewLayout/lineDecorations.js';
-import { CharacterMapping, ForeignElementType, RenderLineInput, renderViewLine, DomPosition, RenderWhitespace } from '../../../common/viewLayout/viewLineRenderer.js';
+import {
+	CharacterMapping,
+	ForeignElementType,
+	RenderLineInput,
+	renderViewLine,
+	DomPosition,
+	RenderWhitespace
+} from '../../../common/viewLayout/viewLineRenderer.js';
 import { ViewportData } from '../../../common/viewLayout/viewLinesViewportData.js';
 import { isHighContrast } from '../../../../platform/theme/common/theme.js';
 import { EditorFontLigatures } from '../../../common/config/editorOptions.js';
@@ -50,14 +57,16 @@ const canUseFastRenderedViewLine = (function () {
 let monospaceAssumptionsAreValid = true;
 
 export class ViewLine implements IVisibleLine {
-
 	public static readonly CLASS_NAME = 'view-line';
 
 	private _options: ViewLineOptions;
 	private _isMaybeInvalid: boolean;
 	private _renderedViewLine: IRenderedViewLine | null;
 
-	constructor(private readonly _viewGpuContext: ViewGpuContext | undefined, options: ViewLineOptions) {
+	constructor(
+		private readonly _viewGpuContext: ViewGpuContext | undefined,
+		options: ViewLineOptions
+	) {
 		this._options = options;
 		this._isMaybeInvalid = true;
 		this._renderedViewLine = null;
@@ -125,14 +134,13 @@ export class ViewLine implements IVisibleLine {
 		if (isHighContrast(options.themeType) || renderWhitespace === 'selection') {
 			const selections = viewportData.selections;
 			for (const selection of selections) {
-
 				if (selection.endLineNumber < lineNumber || selection.startLineNumber > lineNumber) {
 					// Selection does not intersect line
 					continue;
 				}
 
-				const startColumn = (selection.startLineNumber === lineNumber ? selection.startColumn : lineData.minColumn);
-				const endColumn = (selection.endLineNumber === lineNumber ? selection.endColumn : lineData.maxColumn);
+				const startColumn = selection.startLineNumber === lineNumber ? selection.startColumn : lineData.minColumn;
+				const endColumn = selection.endLineNumber === lineNumber ? selection.endColumn : lineData.maxColumn;
 
 				if (startColumn < endColumn) {
 					if (isHighContrast(options.themeType)) {
@@ -206,13 +214,13 @@ export class ViewLine implements IVisibleLine {
 
 		let renderedViewLine: IRenderedViewLine | null = null;
 		if (
-			allowFastRendering
-			&& monospaceAssumptionsAreValid
-			&& canUseFastRenderedViewLine
-			&& lineData.isBasicASCII
-			&& renderLineInput.isLTR
-			&& options.useMonospaceOptimizations
-			&& output.containsForeignElements === ForeignElementType.None
+			allowFastRendering &&
+			monospaceAssumptionsAreValid &&
+			canUseFastRenderedViewLine &&
+			lineData.isBasicASCII &&
+			renderLineInput.isLTR &&
+			options.useMonospaceOptimizations &&
+			output.containsForeignElements === ForeignElementType.None
 		) {
 			renderedViewLine = new FastRenderedViewLine(
 				this._renderedViewLine ? this._renderedViewLine.domNode : null,
@@ -270,7 +278,7 @@ export class ViewLine implements IVisibleLine {
 		if (!this._renderedViewLine) {
 			return false;
 		}
-		return (this._renderedViewLine instanceof FastRenderedViewLine);
+		return this._renderedViewLine instanceof FastRenderedViewLine;
 	}
 
 	public monospaceAssumptionsAreValid(): boolean {
@@ -357,7 +365,6 @@ const enum Constants {
  * A rendered line which is guaranteed to contain only regular ASCII and is rendered with a monospace font.
  */
 class FastRenderedViewLine implements IRenderedViewLine {
-
 	public domNode: FastDomNode<HTMLElement> | null;
 	public readonly input: RenderLineInput;
 
@@ -396,7 +403,7 @@ class FastRenderedViewLine implements IRenderedViewLine {
 	}
 
 	public getWidthIsFast(): boolean {
-		return (this.input.lineContent.length < Constants.MaxMonospaceDistance) || this._cachedWidth !== -1;
+		return this.input.lineContent.length < Constants.MaxMonospaceDistance || this._cachedWidth !== -1;
 	}
 
 	public resetCachedWidth(): void {
@@ -466,7 +473,14 @@ class FastRenderedViewLine implements IRenderedViewLine {
 			return -1;
 		}
 		const domPosition = this._characterMapping.getDomPosition(column);
-		const r = RangeUtil.readHorizontalRanges(this._getReadingTarget(this.domNode), domPosition.partIndex, domPosition.charIndex, domPosition.partIndex, domPosition.charIndex, context);
+		const r = RangeUtil.readHorizontalRanges(
+			this._getReadingTarget(this.domNode),
+			domPosition.partIndex,
+			domPosition.charIndex,
+			domPosition.partIndex,
+			domPosition.charIndex,
+			context
+		);
 		if (!r || r.length === 0) {
 			return -1;
 		}
@@ -482,7 +496,6 @@ class FastRenderedViewLine implements IRenderedViewLine {
  * Every time we render a line, we save what we have rendered in an instance of this class.
  */
 class RenderedViewLine implements IRenderedViewLine {
-
 	public domNode: FastDomNode<HTMLElement> | null;
 	public readonly input: RenderLineInput;
 
@@ -496,7 +509,12 @@ class RenderedViewLine implements IRenderedViewLine {
 	 */
 	private readonly _pixelOffsetCache: Float32Array | null;
 
-	constructor(domNode: FastDomNode<HTMLElement> | null, renderLineInput: RenderLineInput, characterMapping: CharacterMapping, containsForeignElements: ForeignElementType) {
+	constructor(
+		domNode: FastDomNode<HTMLElement> | null,
+		renderLineInput: RenderLineInput,
+		characterMapping: CharacterMapping,
+		containsForeignElements: ForeignElementType
+	) {
 		this.domNode = domNode;
 		this.input = renderLineInput;
 		this._characterMapping = characterMapping;
@@ -574,7 +592,13 @@ class RenderedViewLine implements IRenderedViewLine {
 		return this._readVisibleRangesForRange(this.domNode, lineNumber, startColumn, endColumn, context);
 	}
 
-	protected _readVisibleRangesForRange(domNode: FastDomNode<HTMLElement>, lineNumber: number, startColumn: number, endColumn: number, context: DomReadingContext): FloatHorizontalRange[] | null {
+	protected _readVisibleRangesForRange(
+		domNode: FastDomNode<HTMLElement>,
+		lineNumber: number,
+		startColumn: number,
+		endColumn: number,
+		context: DomReadingContext
+	): FloatHorizontalRange[] | null {
 		if (startColumn === endColumn) {
 			const pixelOffset = this._readPixelOffset(domNode, lineNumber, startColumn, context);
 			if (pixelOffset === -1) {
@@ -635,7 +659,12 @@ class RenderedViewLine implements IRenderedViewLine {
 			return r[0].left;
 		}
 
-		if (this.input.isLTR && column === this._characterMapping.length && this._isWhitespaceOnly && this._containsForeignElements === ForeignElementType.None) {
+		if (
+			this.input.isLTR &&
+			column === this._characterMapping.length &&
+			this._isWhitespaceOnly &&
+			this._containsForeignElements === ForeignElementType.None
+		) {
 			// This branch helps in the case of whitespace only lines which have a width set
 			return this.getWidth(context);
 		}
@@ -661,7 +690,14 @@ class RenderedViewLine implements IRenderedViewLine {
 			}
 		}
 
-		const r = RangeUtil.readHorizontalRanges(this._getReadingTarget(domNode), domPosition.partIndex, domPosition.charIndex, domPosition.partIndex, domPosition.charIndex, context);
+		const r = RangeUtil.readHorizontalRanges(
+			this._getReadingTarget(domNode),
+			domPosition.partIndex,
+			domPosition.charIndex,
+			domPosition.partIndex,
+			domPosition.charIndex,
+			context
+		);
 		if (!r || r.length === 0) {
 			return -1;
 		}
@@ -676,8 +712,12 @@ class RenderedViewLine implements IRenderedViewLine {
 		return result;
 	}
 
-	private _readRawVisibleRangesForRange(domNode: FastDomNode<HTMLElement>, startColumn: number, endColumn: number, context: DomReadingContext): FloatHorizontalRange[] | null {
-
+	private _readRawVisibleRangesForRange(
+		domNode: FastDomNode<HTMLElement>,
+		startColumn: number,
+		endColumn: number,
+		context: DomReadingContext
+	): FloatHorizontalRange[] | null {
 		if (this.input.isLTR && startColumn === 1 && endColumn === this._characterMapping.length) {
 			// This branch helps IE with bidi text & gives a performance boost to other browsers when reading visible ranges for an entire line
 
@@ -687,7 +727,14 @@ class RenderedViewLine implements IRenderedViewLine {
 		const startDomPosition = this._characterMapping.getDomPosition(startColumn);
 		const endDomPosition = this._characterMapping.getDomPosition(endColumn);
 
-		return RangeUtil.readHorizontalRanges(this._getReadingTarget(domNode), startDomPosition.partIndex, startDomPosition.charIndex, endDomPosition.partIndex, endDomPosition.charIndex, context);
+		return RangeUtil.readHorizontalRanges(
+			this._getReadingTarget(domNode),
+			startDomPosition.partIndex,
+			startDomPosition.charIndex,
+			endDomPosition.partIndex,
+			endDomPosition.charIndex,
+			context
+		);
 	}
 
 	/**
@@ -699,7 +746,13 @@ class RenderedViewLine implements IRenderedViewLine {
 }
 
 class WebKitRenderedViewLine extends RenderedViewLine {
-	protected override _readVisibleRangesForRange(domNode: FastDomNode<HTMLElement>, lineNumber: number, startColumn: number, endColumn: number, context: DomReadingContext): FloatHorizontalRange[] | null {
+	protected override _readVisibleRangesForRange(
+		domNode: FastDomNode<HTMLElement>,
+		lineNumber: number,
+		startColumn: number,
+		endColumn: number,
+		context: DomReadingContext
+	): FloatHorizontalRange[] | null {
 		const output = super._readVisibleRangesForRange(domNode, lineNumber, startColumn, endColumn, context);
 
 		if (!output || output.length === 0 || startColumn === endColumn || (startColumn === 1 && endColumn === this._characterMapping.length)) {
@@ -725,18 +778,33 @@ class WebKitRenderedViewLine extends RenderedViewLine {
 	}
 }
 
-const createRenderedLine: (domNode: FastDomNode<HTMLElement> | null, renderLineInput: RenderLineInput, characterMapping: CharacterMapping, containsForeignElements: ForeignElementType) => RenderedViewLine = (function () {
+const createRenderedLine: (
+	domNode: FastDomNode<HTMLElement> | null,
+	renderLineInput: RenderLineInput,
+	characterMapping: CharacterMapping,
+	containsForeignElements: ForeignElementType
+) => RenderedViewLine = (function () {
 	if (browser.isWebKit) {
 		return createWebKitRenderedLine;
 	}
 	return createNormalRenderedLine;
 })();
 
-function createWebKitRenderedLine(domNode: FastDomNode<HTMLElement> | null, renderLineInput: RenderLineInput, characterMapping: CharacterMapping, containsForeignElements: ForeignElementType): RenderedViewLine {
+function createWebKitRenderedLine(
+	domNode: FastDomNode<HTMLElement> | null,
+	renderLineInput: RenderLineInput,
+	characterMapping: CharacterMapping,
+	containsForeignElements: ForeignElementType
+): RenderedViewLine {
 	return new WebKitRenderedViewLine(domNode, renderLineInput, characterMapping, containsForeignElements);
 }
 
-function createNormalRenderedLine(domNode: FastDomNode<HTMLElement> | null, renderLineInput: RenderLineInput, characterMapping: CharacterMapping, containsForeignElements: ForeignElementType): RenderedViewLine {
+function createNormalRenderedLine(
+	domNode: FastDomNode<HTMLElement> | null,
+	renderLineInput: RenderLineInput,
+	characterMapping: CharacterMapping,
+	containsForeignElements: ForeignElementType
+): RenderedViewLine {
 	return new RenderedViewLine(domNode, renderLineInput, characterMapping, containsForeignElements);
 }
 

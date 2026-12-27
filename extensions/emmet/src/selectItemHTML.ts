@@ -7,7 +7,12 @@ import * as vscode from 'vscode';
 import { getDeepestFlatNode, findNextWord, findPrevWord, getHtmlFlatNode, offsetRangeToSelection } from './util';
 import { HtmlNode } from 'EmmetFlatNode';
 
-export function nextItemHTML(document: vscode.TextDocument, selectionStart: vscode.Position, selectionEnd: vscode.Position, rootNode: HtmlNode): vscode.Selection | undefined {
+export function nextItemHTML(
+	document: vscode.TextDocument,
+	selectionStart: vscode.Position,
+	selectionEnd: vscode.Position,
+	rootNode: HtmlNode
+): vscode.Selection | undefined {
 	const selectionEndOffset = document.offsetAt(selectionEnd);
 	let currentNode = getHtmlFlatNode(document.getText(), rootNode, selectionEndOffset, false);
 	let nextNode: HtmlNode | undefined = undefined;
@@ -18,14 +23,12 @@ export function nextItemHTML(document: vscode.TextDocument, selectionStart: vsco
 
 	if (currentNode.type !== 'comment') {
 		// If cursor is in the tag name, select tag
-		if (currentNode.open &&
-			selectionEndOffset <= currentNode.open.start + currentNode.name.length) {
+		if (currentNode.open && selectionEndOffset <= currentNode.open.start + currentNode.name.length) {
 			return getSelectionFromNode(document, currentNode);
 		}
 
 		// If cursor is in the open tag, look for attributes
-		if (currentNode.open &&
-			selectionEndOffset < currentNode.open.end) {
+		if (currentNode.open && selectionEndOffset < currentNode.open.end) {
 			const selectionStartOffset = document.offsetAt(selectionStart);
 			const attrSelection = getNextAttribute(document, selectionStartOffset, selectionEndOffset, currentNode);
 			if (attrSelection) {
@@ -56,7 +59,12 @@ export function nextItemHTML(document: vscode.TextDocument, selectionStart: vsco
 	return nextNode && getSelectionFromNode(document, nextNode);
 }
 
-export function prevItemHTML(document: vscode.TextDocument, selectionStart: vscode.Position, selectionEnd: vscode.Position, rootNode: HtmlNode): vscode.Selection | undefined {
+export function prevItemHTML(
+	document: vscode.TextDocument,
+	selectionStart: vscode.Position,
+	selectionEnd: vscode.Position,
+	rootNode: HtmlNode
+): vscode.Selection | undefined {
 	const selectionStartOffset = document.offsetAt(selectionStart);
 	let currentNode = getHtmlFlatNode(document.getText(), rootNode, selectionStartOffset, false);
 	let prevNode: HtmlNode | undefined = undefined;
@@ -66,9 +74,7 @@ export function prevItemHTML(document: vscode.TextDocument, selectionStart: vsco
 	}
 
 	const selectionEndOffset = document.offsetAt(selectionEnd);
-	if (currentNode.open &&
-		currentNode.type !== 'comment' &&
-		selectionStartOffset - 1 > currentNode.open.start) {
+	if (currentNode.open && currentNode.type !== 'comment' && selectionStartOffset - 1 > currentNode.open.start) {
 		if (selectionStartOffset < currentNode.open.end || !currentNode.firstChild || selectionEndOffset <= currentNode.firstChild.start) {
 			prevNode = currentNode;
 		} else {
@@ -82,7 +88,7 @@ export function prevItemHTML(document: vscode.TextDocument, selectionStart: vsco
 				prevNode = prevNode.nextSibling;
 			}
 
-			prevNode = <HtmlNode>getDeepestFlatNode((prevNode && prevNode.type !== 'comment') ? prevNode : oldOption);
+			prevNode = <HtmlNode>getDeepestFlatNode(prevNode && prevNode.type !== 'comment' ? prevNode : oldOption);
 		}
 	}
 
@@ -97,7 +103,6 @@ export function prevItemHTML(document: vscode.TextDocument, selectionStart: vsco
 		} else {
 			prevNode = currentNode.parent;
 		}
-
 	}
 
 	if (!prevNode) {
@@ -133,8 +138,7 @@ function getNextAttribute(document: vscode.TextDocument, selectionStart: number,
 			continue;
 		}
 
-		if ((selectionStart === attr.start && selectionEnd === attr.end) ||
-			selectionEnd < attr.value.start) {
+		if ((selectionStart === attr.start && selectionEnd === attr.end) || selectionEnd < attr.value.start) {
 			// cursor is in attr name,  so select full attr value
 			return offsetRangeToSelection(document, attr.value.start, attr.value.end);
 		}
@@ -166,7 +170,6 @@ function getNextAttribute(document: vscode.TextDocument, selectionStart: number,
 				return offsetRangeToSelection(document, newSelectionStart, newSelectionEnd);
 			}
 		}
-
 	}
 
 	return;
@@ -200,8 +203,7 @@ function getPrevAttribute(document: vscode.TextDocument, selectionStart: number,
 		// Fetch the prev word in the attr value
 		const selectionStartCharacter = document.positionAt(selectionStart).character;
 		const attrValueStartCharacter = document.positionAt(attr.value.start).character;
-		const pos = selectionStart > attr.value.end ? attr.value.toString().length :
-			selectionStartCharacter - attrValueStartCharacter;
+		const pos = selectionStart > attr.value.end ? attr.value.toString().length : selectionStartCharacter - attrValueStartCharacter;
 		const [newSelectionStartOffset, newSelectionEndOffset] = findPrevWord(attr.value.toString(), pos);
 		if (newSelectionStartOffset === undefined || newSelectionEndOffset === undefined) {
 			return;

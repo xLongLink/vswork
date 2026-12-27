@@ -15,7 +15,6 @@ const hardScrollableLineLimit = 8000;
  * Output is Truncated. View as a [scrollable element] or open in a [text editor]. Adjust cell output [settings...]
  */
 function generateViewMoreElement(outputId: string) {
-
 	const container = document.createElement('div');
 	container.classList.add('truncation-message');
 	const first = document.createElement('span');
@@ -71,11 +70,14 @@ function generateNestedViewAllElement(outputId: string) {
 
 function truncatedArrayOfString(id: string, buffer: string[], linesLimit: number, linkOptions: LinkOptions) {
 	const container = document.createElement('div');
-	container.setAttribute('data-vscode-context', JSON.stringify({
-		webviewSection: 'text',
-		outputId: id,
-		'preventDefaultContextMenuItems': true
-	}));
+	container.setAttribute(
+		'data-vscode-context',
+		JSON.stringify({
+			webviewSection: 'text',
+			outputId: id,
+			'preventDefaultContextMenuItems': true
+		})
+	);
 	const lineCount = buffer.length;
 
 	if (lineCount <= linesLimit) {
@@ -100,11 +102,14 @@ function truncatedArrayOfString(id: string, buffer: string[], linesLimit: number
 
 function scrollableArrayOfString(id: string, buffer: string[], linkOptions: LinkOptions) {
 	const element = document.createElement('div');
-	element.setAttribute('data-vscode-context', JSON.stringify({
-		webviewSection: 'text',
-		outputId: id,
-		'preventDefaultContextMenuItems': true
-	}));
+	element.setAttribute(
+		'data-vscode-context',
+		JSON.stringify({
+			webviewSection: 'text',
+			outputId: id,
+			'preventDefaultContextMenuItems': true
+		})
+	);
 	if (buffer.length > softScrollableLineLimit) {
 		element.appendChild(generateNestedViewAllElement(id));
 	}
@@ -126,8 +131,7 @@ function appendScrollableOutput(element: HTMLElement, id: string, appended: stri
 	// Only append outputs up to the hard limit of lines, then replace it with the last softLimit number of lines
 	if (appendedLength > hardScrollableLineLimit) {
 		return false;
-	}
-	else {
+	} else {
 		element.appendChild(handleANSIOutput(buffer.join('\n'), linkOptions));
 		outputLengths[id] = appendedLength;
 	}
@@ -171,6 +175,4 @@ export function appendOutput(outputInfo: OutputWithAppend, existingContent: HTML
 		// clear out any stale content if we had previously combined streaming outputs into this one
 		newContent.nextSibling.remove();
 	}
-
 }
-

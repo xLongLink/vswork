@@ -19,7 +19,6 @@ import { Event } from '../../../base/common/event.js';
 import '../../../base/browser/ui/sash/sash.css';
 
 suite('Workbench parts', () => {
-
 	const disposables = new DisposableStore();
 
 	for (const gap of [0, 1, 4, 7, 16]) {
@@ -57,31 +56,44 @@ suite('Workbench parts', () => {
 					const hover = mainWindow.getComputedStyle(junction === 'horizontal' ? horizontal : vertical, '::before');
 					const endpoint = junction === 'horizontal' ? horizontalBounds.left : junction === 'start' ? verticalBounds.top : verticalBounds.bottom;
 					const crossing = junction === 'horizontal' ? verticalBounds.left + verticalBounds.width / 2 : horizontalCenter;
-					const hoverEndpoint = junction === 'horizontal' ? horizontalBounds.left + parseFloat(hover.left)
-						: junction === 'start' ? verticalBounds.top + parseFloat(hover.top) : verticalBounds.bottom - parseFloat(hover.bottom);
+					const hoverEndpoint =
+						junction === 'horizontal'
+							? horizontalBounds.left + parseFloat(hover.left)
+							: junction === 'start'
+								? verticalBounds.top + parseFloat(hover.top)
+								: verticalBounds.bottom - parseFloat(hover.bottom);
 					const actual = {
 						beforeThickness,
 						thickness: [verticalBounds.width, horizontalBounds.height],
 						hoverThickness: Number.parseFloat(junction === 'horizontal' ? hover.height : hover.width),
 						endpointOffset: endpoint - crossing,
 						hoverEndpointOffset: hoverEndpoint - crossing,
-						trailingOffset: trailing ? horizontalBounds.right - (trailing.getBoundingClientRect().left + trailing.getBoundingClientRect().width / 2) : 0,
+						trailingOffset: trailing
+							? horizontalBounds.right - (trailing.getBoundingClientRect().left + trailing.getBoundingClientRect().width / 2)
+							: 0
 					};
 					updateSashEndpoints(grid, false);
-					assert.deepStrictEqual({
-						...actual,
-						cleared: Array.from(grid.querySelectorAll<HTMLElement>('.monaco-sash')).every(sash => !sash.classList.contains('workbench-sash-start-at-gap')
-							&& !sash.classList.contains('workbench-sash-end-at-gap')
-							&& sash.style.getPropertyValue('--workbench-sash-start') === '' && sash.style.getPropertyValue('--workbench-sash-end') === ''),
-					}, {
-						beforeThickness: [4, 4],
-						thickness: [4, 4],
-						hoverThickness: 4,
-						endpointOffset: 0,
-						hoverEndpointOffset: 0,
-						trailingOffset: 0,
-						cleared: true,
-					});
+					assert.deepStrictEqual(
+						{
+							...actual,
+							cleared: Array.from(grid.querySelectorAll<HTMLElement>('.monaco-sash')).every(
+								sash =>
+									!sash.classList.contains('workbench-sash-start-at-gap') &&
+									!sash.classList.contains('workbench-sash-end-at-gap') &&
+									sash.style.getPropertyValue('--workbench-sash-start') === '' &&
+									sash.style.getPropertyValue('--workbench-sash-end') === ''
+							)
+						},
+						{
+							beforeThickness: [4, 4],
+							thickness: [4, 4],
+							hoverThickness: 4,
+							endpointOffset: 0,
+							hoverEndpointOffset: 0,
+							trailingOffset: 0,
+							cleared: true
+						}
+					);
 				} finally {
 					root.remove();
 				}
@@ -100,7 +112,7 @@ suite('Workbench parts', () => {
 			maximumHeight: Number.POSITIVE_INFINITY,
 			onDidChange: Event.None,
 			layout: (width, height, top, left) => layouts.push({ width, height, top, left, contentWidth: width - spacing }),
-			toJSON: () => ({}),
+			toJSON: () => ({})
 		};
 		const grid = disposables.add(new Grid(view));
 		grid.layout(800, 600);
@@ -109,14 +121,16 @@ suite('Workbench parts', () => {
 		grid.layout(800, 600);
 		const cachedLayouts = layouts.length;
 		relayoutWorkbenchParts(grid);
-		assert.deepStrictEqual({ cachedLayouts, layouts }, {
-			cachedLayouts: 0,
-			layouts: [{ width: 800, height: 600, top: 0, left: 0, contentWidth: 784 }],
-		});
+		assert.deepStrictEqual(
+			{ cachedLayouts, layouts },
+			{
+				cachedLayouts: 0,
+				layouts: [{ width: 800, height: 600, top: 0, left: 0, contentWidth: 784 }]
+			}
+		);
 	});
 
 	class SimplePart extends Part {
-
 		minimumWidth: number = 50;
 		maximumWidth: number = 50;
 		minimumHeight: number = 50;
@@ -132,7 +146,6 @@ suite('Workbench parts', () => {
 	}
 
 	class MyPart extends SimplePart {
-
 		constructor(private expectedParent: HTMLElement) {
 			super('myPart', { hasTitle: true }, new TestThemeService(), disposables.add(new TestStorageService()), new TestLayoutService());
 		}
@@ -157,7 +170,6 @@ suite('Workbench parts', () => {
 	}
 
 	class MyPart2 extends SimplePart {
-
 		constructor(layoutService = new TestLayoutService(), titleHeight?: () => number | undefined) {
 			super('myPart2', { hasTitle: true, titleHeight }, new TestThemeService(), disposables.add(new TestStorageService()), layoutService);
 		}
@@ -200,12 +212,15 @@ suite('Workbench parts', () => {
 	class ModernUITestLayoutService extends TestLayoutService {
 		modernUI = false;
 		modernUICompact = false;
-		override isFloatingPanelsEnabled(): boolean { return this.modernUI; }
-		override isModernUICompact(): boolean { return this.modernUICompact; }
+		override isFloatingPanelsEnabled(): boolean {
+			return this.modernUI;
+		}
+		override isModernUICompact(): boolean {
+			return this.modernUICompact;
+		}
 	}
 
 	class MyPart3 extends SimplePart {
-
 		constructor() {
 			super('myPart2', { hasTitle: false }, new TestThemeService(), disposables.add(new TestStorageService()), new TestLayoutService());
 		}
@@ -301,26 +316,29 @@ suite('Workbench parts', () => {
 		layoutService.modernUICompact = true;
 		const compactModernUILayout = part.testLayoutContents(100, 200);
 
-		assert.deepStrictEqual({ classicLayout, modernUILayout, compactModernUILayout }, {
-			classicLayout: {
-				headerSize: new Dimension(100, 35),
-				titleSize: new Dimension(100, 35),
-				contentSize: new Dimension(100, 95),
-				footerSize: new Dimension(100, 35),
-			},
-			modernUILayout: {
-				headerSize: new Dimension(100, 32),
-				titleSize: new Dimension(100, 32),
-				contentSize: new Dimension(100, 104),
-				footerSize: new Dimension(100, 32),
-			},
-			compactModernUILayout: {
-				headerSize: new Dimension(100, 32),
-				titleSize: new Dimension(100, 32),
-				contentSize: new Dimension(100, 104),
-				footerSize: new Dimension(100, 32),
-			},
-		});
+		assert.deepStrictEqual(
+			{ classicLayout, modernUILayout, compactModernUILayout },
+			{
+				classicLayout: {
+					headerSize: new Dimension(100, 35),
+					titleSize: new Dimension(100, 35),
+					contentSize: new Dimension(100, 95),
+					footerSize: new Dimension(100, 35)
+				},
+				modernUILayout: {
+					headerSize: new Dimension(100, 32),
+					titleSize: new Dimension(100, 32),
+					contentSize: new Dimension(100, 104),
+					footerSize: new Dimension(100, 32)
+				},
+				compactModernUILayout: {
+					headerSize: new Dimension(100, 32),
+					titleSize: new Dimension(100, 32),
+					contentSize: new Dimension(100, 104),
+					footerSize: new Dimension(100, 32)
+				}
+			}
+		);
 	});
 
 	test('Part reflects footer presence on its container', () => {
@@ -331,20 +349,23 @@ suite('Workbench parts', () => {
 		part.testSetFooterArea(footer);
 		const withFooter = {
 			hasClass: fixture.classList.contains('has-footer'),
-			footerClass: footer.classList.contains('footer'),
+			footerClass: footer.classList.contains('footer')
 		};
 		part.testRemoveFooterArea();
 
-		assert.deepStrictEqual({
-			withFooter,
-			afterRemoval: {
-				hasClass: fixture.classList.contains('has-footer'),
-				footerConnected: footer.isConnected,
+		assert.deepStrictEqual(
+			{
+				withFooter,
+				afterRemoval: {
+					hasClass: fixture.classList.contains('has-footer'),
+					footerConnected: footer.isConnected
+				}
 			},
-		}, {
-			withFooter: { hasClass: true, footerClass: true },
-			afterRemoval: { hasClass: false, footerConnected: false },
-		});
+			{
+				withFooter: { hasClass: true, footerClass: true },
+				afterRemoval: { hasClass: false, footerConnected: false }
+			}
+		);
 	});
 
 	test('Part Layout supports a custom title height', () => {
@@ -356,20 +377,23 @@ suite('Workbench parts', () => {
 		titleHeight = undefined;
 		const defaultLayout = part.testLayoutContents(100, 200);
 
-		assert.deepStrictEqual({ customLayout, defaultLayout }, {
-			customLayout: {
-				headerSize: Dimension.None,
-				titleSize: new Dimension(100, 28),
-				contentSize: new Dimension(100, 172),
-				footerSize: Dimension.None,
-			},
-			defaultLayout: {
-				headerSize: Dimension.None,
-				titleSize: new Dimension(100, 35),
-				contentSize: new Dimension(100, 165),
-				footerSize: Dimension.None,
-			},
-		});
+		assert.deepStrictEqual(
+			{ customLayout, defaultLayout },
+			{
+				customLayout: {
+					headerSize: Dimension.None,
+					titleSize: new Dimension(100, 28),
+					contentSize: new Dimension(100, 172),
+					footerSize: Dimension.None
+				},
+				defaultLayout: {
+					headerSize: Dimension.None,
+					titleSize: new Dimension(100, 35),
+					contentSize: new Dimension(100, 165),
+					footerSize: Dimension.None
+				}
+			}
+		);
 	});
 
 	test('Part Layout with Content only', function () {

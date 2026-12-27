@@ -44,11 +44,7 @@ let INMEM_MODEL_ID = 0;
 const FORM_ACTION_PROGRESS_DELAY = 200;
 
 function isCommentThreadReplyContext(context: unknown): context is { thread: languages.CommentThread; text: string } {
-	return typeof context === 'object'
-		&& context !== null
-		&& 'thread' in context
-		&& 'text' in context
-		&& typeof context.text === 'string';
+	return typeof context === 'object' && context !== null && 'thread' in context && 'text' in context && typeof context.text === 'string';
 }
 
 export const COMMENTEDITOR_DECORATION_KEY = 'commenteditordecoration';
@@ -111,7 +107,15 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
 		super();
 		this._container = dom.append(container, dom.$('.comment-form-container'));
 		this._form = dom.append(this._container, dom.$('.comment-form'));
-		this.commentEditor = this._register(this._scopedInstatiationService.createInstance(SimpleCommentEditor, this._form, SimpleCommentEditor.getEditorOptions(configurationService), _contextKeyService, this._parentThread));
+		this.commentEditor = this._register(
+			this._scopedInstatiationService.createInstance(
+				SimpleCommentEditor,
+				this._form,
+				SimpleCommentEditor.getEditorOptions(configurationService),
+				_contextKeyService,
+				this._parentThread
+			)
+		);
 		this._progressBar = this._register(new ProgressBar(dom.append(this._container, dom.$('.comment-form-progress')), defaultProgressBarStyles));
 		this._progressBar.hide();
 		if (container.closest('.comment-thread-floating-widget')) {
@@ -157,15 +161,17 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
 		}
 		this.calculateEditorHeight();
 
-		this._register(model.object.textEditorModel.onDidChangeContent(() => {
-			this.setCommentEditorDecorations();
-			this.commentEditorIsEmpty?.set(!this.commentEditor.getValue());
-			if (this.calculateEditorHeight()) {
-				this.commentEditor.layout({ height: this._editorHeight, width: this.commentEditor.getLayoutInfo().width });
-				this.commentEditor.render(true);
-				this._onDidChangeHeight.fire();
-			}
-		}));
+		this._register(
+			model.object.textEditorModel.onDidChangeContent(() => {
+				this.setCommentEditorDecorations();
+				this.commentEditorIsEmpty?.set(!this.commentEditor.getValue());
+				if (this.calculateEditorHeight()) {
+					this.commentEditor.layout({ height: this._editorHeight, width: this.commentEditor.getLayoutInfo().width });
+					this.commentEditor.render(true);
+					this._onDidChangeHeight.fire();
+				}
+			})
+		);
 
 		this.createTextModelListener(this.commentEditor);
 
@@ -239,7 +245,12 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
 
 		// A thread that is created without comments expands its reply area for the first comment. Once its comments
 		// arrive, an untouched reply area collapses to the reply button, as it does when it loses focus.
-		if (commentThread.comments?.length && this.isReplyExpanded && !this.commentEditor.hasWidgetFocus() && !this.commentEditor.getModel()?.getValueLength()) {
+		if (
+			commentThread.comments?.length &&
+			this.isReplyExpanded &&
+			!this.commentEditor.hasWidgetFocus() &&
+			!this.commentEditor.getModel()?.getValueLength()
+		) {
 			this.collapseReplyArea();
 		}
 
@@ -261,7 +272,8 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
 			return this._pendingComment?.body ? this._pendingComment : undefined;
 		}
 
-		if (model.getValueLength() > 0) { // checking length is cheap
+		if (model.getValueLength() > 0) {
+			// checking length is cheap
 			return { body: model.getValue(), cursor: this.commentEditor.getPosition() ?? new Position(1, 1) };
 		}
 
@@ -371,56 +383,66 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
 	setCommentEditorDecorations() {
 		const hasExistingComments = this._commentThread.comments && this._commentThread.comments.length > 0;
 		const placeholder = hasExistingComments
-			? (this._commentOptions?.placeHolder || nls.localize('reply', "Reply..."))
-			: (this._commentOptions?.placeHolder || nls.localize('newComment', "Type a new comment"));
+			? this._commentOptions?.placeHolder || nls.localize('reply', 'Reply...')
+			: this._commentOptions?.placeHolder || nls.localize('newComment', 'Type a new comment');
 
 		this.commentEditor.updateOptions({ placeholder });
 	}
 
 	private createTextModelListener(commentEditor: ICodeEditor) {
-		this._commentThreadDisposables.push(commentEditor.onDidFocusEditorWidget(() => {
-			this._commentThread.input = {
-				uri: commentEditor.getModel()!.uri,
-				value: commentEditor.getValue()
-			};
-			this.commentService.setActiveEditingCommentThread(this._commentThread);
-			this.commentService.setActiveCommentAndThread(this.owner, { thread: this._commentThread });
-		}));
+		this._commentThreadDisposables.push(
+			commentEditor.onDidFocusEditorWidget(() => {
+				this._commentThread.input = {
+					uri: commentEditor.getModel()!.uri,
+					value: commentEditor.getValue()
+				};
+				this.commentService.setActiveEditingCommentThread(this._commentThread);
+				this.commentService.setActiveCommentAndThread(this.owner, { thread: this._commentThread });
+			})
+		);
 
-		this._commentThreadDisposables.push(commentEditor.getModel()!.onDidChangeContent(() => {
-			const modelContent = commentEditor.getValue();
-			if (this._commentThread.input && this._commentThread.input.uri === commentEditor.getModel()!.uri && this._commentThread.input.value !== modelContent) {
-				const newInput: languages.CommentInput = this._commentThread.input;
-				newInput.value = modelContent;
-				this._commentThread.input = newInput;
-			}
-			this.commentService.setActiveEditingCommentThread(this._commentThread);
-		}));
+		this._commentThreadDisposables.push(
+			commentEditor.getModel()!.onDidChangeContent(() => {
+				const modelContent = commentEditor.getValue();
+				if (
+					this._commentThread.input &&
+					this._commentThread.input.uri === commentEditor.getModel()!.uri &&
+					this._commentThread.input.value !== modelContent
+				) {
+					const newInput: languages.CommentInput = this._commentThread.input;
+					newInput.value = modelContent;
+					this._commentThread.input = newInput;
+				}
+				this.commentService.setActiveEditingCommentThread(this._commentThread);
+			})
+		);
 
-		this._commentThreadDisposables.push(this._commentThread.onDidChangeInput(input => {
-			const thread = this._commentThread;
-			const model = commentEditor.getModel();
-			if (thread.input && model && (thread.input.uri !== model.uri)) {
-				return;
-			}
-			if (!input) {
-				return;
-			}
+		this._commentThreadDisposables.push(
+			this._commentThread.onDidChangeInput(input => {
+				const thread = this._commentThread;
+				const model = commentEditor.getModel();
+				if (thread.input && model && thread.input.uri !== model.uri) {
+					return;
+				}
+				if (!input) {
+					return;
+				}
 
-			if (commentEditor.getValue() !== input.value) {
-				commentEditor.setValue(input.value);
+				if (commentEditor.getValue() !== input.value) {
+					commentEditor.setValue(input.value);
 
-				if (input.value === '') {
-					this._pendingComment = { body: '', cursor: new Position(1, 1) };
-					commentEditor.getDomNode()!.style.outline = '';
-					this._error.textContent = '';
-					this._error.classList.add('hidden');
-					if (this.isReply) {
-						this.collapseReplyArea();
+					if (input.value === '') {
+						this._pendingComment = { body: '', cursor: new Position(1, 1) };
+						commentEditor.getDomNode()!.style.outline = '';
+						this._error.textContent = '';
+						this._error.classList.add('hidden');
+						if (this.isReply) {
+							this.collapseReplyArea();
+						}
 					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	/**
@@ -430,78 +452,91 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
 		const menu = this._commentMenus.getCommentThreadActions(this._contextKeyService);
 		const controller = this.commentService.getCommentController(this.owner);
 		const submitLabel = controller?.submitCommentThread ? controller.getSubmitCommentThreadLabel?.(this._commentThread) : undefined;
-		const submitAction = controller?.submitCommentThread && submitLabel
-			? this._register(new Action(
-				`${controller.id}.submitCommentThread`,
-				submitLabel,
-				undefined,
-				model.getValueLength() > 0,
-				context => isCommentThreadReplyContext(context)
-					? controller.submitCommentThread!(context.thread, context.text)
-					: undefined,
-			))
-			: undefined;
+		const submitAction =
+			controller?.submitCommentThread && submitLabel
+				? this._register(
+						new Action(`${controller.id}.submitCommentThread`, submitLabel, undefined, model.getValueLength() > 0, context =>
+							isCommentThreadReplyContext(context) ? controller.submitCommentThread!(context.thread, context.text) : undefined
+						)
+					)
+				: undefined;
 		const setActions = () => this._commentFormActions.setActions(menu, false, submitAction ? [submitAction] : []);
 
 		this._register(menu);
 		this._register(menu.onDidChange(setActions));
 
-		this._commentFormActions = new CommentFormActions(this.keybindingService, this._contextKeyService, this.contextMenuService, container, async (action: IAction) => {
-			if (this._isRunningFormAction) {
-				return;
-			}
-			this.setFormBusy(true);
-			try {
-				await this._actionRunDelegate?.();
+		this._commentFormActions = new CommentFormActions(
+			this.keybindingService,
+			this._contextKeyService,
+			this.contextMenuService,
+			container,
+			async (action: IAction) => {
+				if (this._isRunningFormAction) {
+					return;
+				}
+				this.setFormBusy(true);
+				try {
+					await this._actionRunDelegate?.();
 
-				const commentCount = this._commentThread.comments?.length ?? 0;
-				await action.run({
-					thread: this._commentThread,
-					text: this.commentEditor.getValue(),
-					$mid: MarshalledId.CommentThreadReply
-				});
-				this.commentService.logCommentAction(this.owner, 'submit', commentCount);
+					const commentCount = this._commentThread.comments?.length ?? 0;
+					await action.run({
+						thread: this._commentThread,
+						text: this.commentEditor.getValue(),
+						$mid: MarshalledId.CommentThreadReply
+					});
+					this.commentService.logCommentAction(this.owner, 'submit', commentCount);
 
-				this.hideReplyArea();
-			} finally {
-				this.setFormBusy(false);
+					this.hideReplyArea();
+				} finally {
+					this.setFormBusy(false);
+				}
 			}
-		});
+		);
 
 		this._register(this._commentFormActions);
 		setActions();
 		if (submitAction) {
-			this._register(model.onDidChangeContent(() => {
-				submitAction.enabled = model.getValueLength() > 0;
-				this._commentFormActions.updateAction(submitAction);
-			}));
+			this._register(
+				model.onDidChangeContent(() => {
+					submitAction.enabled = model.getValueLength() > 0;
+					this._commentFormActions.updateAction(submitAction);
+				})
+			);
 		}
 	}
 
 	private createCommentWidgetEditorActions(container: HTMLElement, model: ITextModel) {
 		const editorMenu = this._commentMenus.getCommentEditorActions(this._contextKeyService);
 		this._register(editorMenu);
-		this._register(editorMenu.onDidChange(() => {
-			this._commentEditorActions.setActions(editorMenu, true);
-		}));
+		this._register(
+			editorMenu.onDidChange(() => {
+				this._commentEditorActions.setActions(editorMenu, true);
+			})
+		);
 
-		this._commentEditorActions = new CommentFormActions(this.keybindingService, this._contextKeyService, this.contextMenuService, container, async (action: IAction) => {
-			this._actionRunDelegate?.();
+		this._commentEditorActions = new CommentFormActions(
+			this.keybindingService,
+			this._contextKeyService,
+			this.contextMenuService,
+			container,
+			async (action: IAction) => {
+				this._actionRunDelegate?.();
 
-			const result = action.run({
-				thread: this._commentThread,
-				text: this.commentEditor.getValue(),
-				$mid: MarshalledId.CommentThreadReply
-			});
+				const result = action.run({
+					thread: this._commentThread,
+					text: this.commentEditor.getValue(),
+					$mid: MarshalledId.CommentThreadReply
+				});
 
-			this.focusCommentEditor();
-			this._runningEditorActions++;
-			try {
-				await result;
-			} finally {
-				this._runningEditorActions--;
+				this.focusCommentEditor();
+				this._runningEditorActions++;
+				try {
+					await result;
+				} finally {
+					this._runningEditorActions--;
+				}
 			}
-		});
+		);
 
 		this._register(this._commentEditorActions);
 		this._commentEditorActions.setActions(editorMenu, true);
@@ -538,8 +573,11 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
 			const range = this._reviewThreadReplyButton.ownerDocument.createRange();
 			range.selectNodeContents(this._reviewThreadReplyButton);
 			const buttonStyle = targetWindow.getComputedStyle(this._reviewThreadReplyButton);
-			buttonWidth = range.getBoundingClientRect().width + (this._reviewThreadReplyButton.offsetWidth - this._reviewThreadReplyButton.clientWidth)
-				+ (parseFloat(buttonStyle.paddingLeft) || 0) + (parseFloat(buttonStyle.paddingRight) || 0);
+			buttonWidth =
+				range.getBoundingClientRect().width +
+				(this._reviewThreadReplyButton.offsetWidth - this._reviewThreadReplyButton.clientWidth) +
+				(parseFloat(buttonStyle.paddingLeft) || 0) +
+				(parseFloat(buttonStyle.paddingRight) || 0);
 		}
 		let actionsWidth = 0;
 		for (const actions of [this._formActions, this._editorActions]) {
@@ -628,21 +666,31 @@ export class CommentReply<T extends IRange | ICellRange> extends Disposable {
 	}
 
 	private createReplyButton(commentEditor: ICodeEditor, commentForm: HTMLElement) {
-		this._reviewThreadReplyButton = <HTMLButtonElement>dom.append(commentForm, dom.$(`button.review-thread-reply-button.${MOUSE_CURSOR_TEXT_CSS_CLASS_NAME}`));
-		this._register(this.hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), this._reviewThreadReplyButton, this._commentOptions?.prompt || nls.localize('reply', "Reply...")));
+		this._reviewThreadReplyButton = <HTMLButtonElement>(
+			dom.append(commentForm, dom.$(`button.review-thread-reply-button.${MOUSE_CURSOR_TEXT_CSS_CLASS_NAME}`))
+		);
+		this._register(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('mouse'),
+				this._reviewThreadReplyButton,
+				this._commentOptions?.prompt || nls.localize('reply', 'Reply...')
+			)
+		);
 
-		this._reviewThreadReplyButton.textContent = this._commentOptions?.prompt || nls.localize('reply', "Reply...");
+		this._reviewThreadReplyButton.textContent = this._commentOptions?.prompt || nls.localize('reply', 'Reply...');
 		// bind click/escape actions for reviewThreadReplyButton and textArea
 		this._register(dom.addDisposableListener(this._reviewThreadReplyButton, 'click', _ => this.clearAndExpandReplyArea()));
 		this._register(dom.addDisposableListener(this._reviewThreadReplyButton, 'focus', _ => this.clearAndExpandReplyArea()));
 
 		// Focus moving to the reply's actions, or to a dialog that one of them shows, doesn't leave the reply.
 		const focusTracker = this._register(dom.trackFocus(this._container));
-		this._register(focusTracker.onDidBlur(() => {
-			if (this.isReply && !this._runningEditorActions && commentEditor.getModel()!.getValueLength() === 0 && this.isReplyExpanded) {
-				this.collapseReplyArea();
-			}
-		}));
+		this._register(
+			focusTracker.onDidBlur(() => {
+				if (this.isReply && !this._runningEditorActions && commentEditor.getModel()!.getValueLength() === 0 && this.isReplyExpanded) {
+					this.collapseReplyArea();
+				}
+			})
+		);
 	}
 
 	override dispose(): void {

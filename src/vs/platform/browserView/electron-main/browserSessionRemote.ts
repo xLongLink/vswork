@@ -56,17 +56,13 @@ export interface IBrowserSessionRemote {
  * proxy without closing, so the session never falls back to the local network.
  */
 export class BrowserSessionRemote implements IBrowserSessionRemote {
-
 	private _proxy: ITunnelProxyInfo | undefined;
 	private _readyPromise: Promise<void> = Promise.resolve();
 
 	/** Proxy and host window of each live view; the proxy is cleared when this is empty. */
 	private readonly _views = new Map<string, { readonly proxyInfo: ITunnelProxyInfo; readonly windowId: number }>();
 
-	constructor(
-		private readonly _session: BrowserSession,
-	) {
-	}
+	constructor(private readonly _session: BrowserSession) {}
 
 	get proxy(): ITunnelProxyInfo | undefined {
 		return this._proxy;
@@ -129,8 +125,10 @@ function sameProxyInfo(a: ITunnelProxyInfo | undefined, b: ITunnelProxyInfo | un
 	if (!a || !b) {
 		return false;
 	}
-	return a.url === b.url
-		&& a.certFingerprint === b.certFingerprint
-		&& a.credentials.username === b.credentials.username
-		&& a.credentials.password === b.credentials.password;
+	return (
+		a.url === b.url &&
+		a.certFingerprint === b.certFingerprint &&
+		a.credentials.username === b.credentials.username &&
+		a.credentials.password === b.credentials.password
+	);
 }

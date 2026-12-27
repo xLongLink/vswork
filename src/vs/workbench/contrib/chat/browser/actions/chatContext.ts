@@ -25,9 +25,22 @@ import { IWorkbenchEnvironmentService } from '../../../../services/environment/c
 import { UntitledTextEditorInput } from '../../../../services/untitled/common/untitledTextEditorInput.js';
 import { FileEditorInput } from '../../../files/browser/editors/fileEditorInput.js';
 import { NotebookEditorInput } from '../../../notebook/common/notebookEditorInput.js';
-import { IChatContextPickService, IChatContextValueItem, IChatContextPickerItem, IChatContextPickerPickItem, IChatContextPicker } from '../attachments/chatContextPickService.js';
+import {
+	IChatContextPickService,
+	IChatContextValueItem,
+	IChatContextPickerItem,
+	IChatContextPickerPickItem,
+	IChatContextPicker
+} from '../attachments/chatContextPickService.js';
 import { IChatAttachmentResolveService } from '../attachments/chatAttachmentResolveService.js';
-import { IChatRequestToolEntry, IChatRequestToolSetEntry, IChatRequestVariableEntry, IImageVariableEntry, toToolSetVariableEntry, toToolVariableEntry } from '../../common/attachments/chatVariableEntries.js';
+import {
+	IChatRequestToolEntry,
+	IChatRequestToolSetEntry,
+	IChatRequestVariableEntry,
+	IImageVariableEntry,
+	toToolSetVariableEntry,
+	toToolVariableEntry
+} from '../../common/attachments/chatVariableEntries.js';
 import { isToolSet, ToolDataSource } from '../../common/tools/languageModelToolsService.js';
 import { CHAT_ATTACHABLE_IMAGE_MIME_TYPES } from '../../common/model/chatModel.js';
 import { ChatAgentLocation } from '../../common/constants.js';
@@ -78,13 +91,12 @@ export function shouldShowOpenEditorsContext(widget: Pick<IChatWidget, 'viewMode
 }
 
 export class ChatContextContributions extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.contextContributions';
 
 	constructor(
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IChatContextPickService contextPickService: IChatContextPickService,
-		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -111,7 +123,7 @@ export class ChatContextContributions extends Disposable implements IWorkbenchCo
 
 export class AgentContextValuePick implements IChatContextValueItem {
 	readonly type = 'valuePick';
-	readonly label = localize('chatContext.agent', "Agent...");
+	readonly label = localize('chatContext.agent', 'Agent...');
 	readonly icon = Codicon.agent;
 	readonly ordinal = 1000;
 
@@ -127,15 +139,15 @@ export class AgentContextValuePick implements IChatContextValueItem {
 
 export class FileContextValuePick implements IChatContextValueItem {
 	readonly type = 'valuePick';
-	readonly label = localize('chatContext.files', "Files...");
+	readonly label = localize('chatContext.files', 'Files...');
 	readonly icon = Codicon.file;
 	readonly ordinal = 900;
 
 	constructor(
 		@IFileDialogService private readonly fileDialogService: IFileDialogService,
 		@IChatAttachmentResolveService private readonly attachmentResolveService: IChatAttachmentResolveService,
-		@INotificationService private readonly notificationService: INotificationService,
-	) { }
+		@INotificationService private readonly notificationService: INotificationService
+	) {}
 
 	isEnabled(widget: IChatWidget): boolean {
 		return !!(widget.attachmentCapabilities.supportsFileAttachments || widget.attachmentCapabilities.supportsImageAttachments);
@@ -144,20 +156,22 @@ export class FileContextValuePick implements IChatContextValueItem {
 	async asAttachment(widget: IChatWidget): Promise<IChatRequestVariableEntry[] | undefined> {
 		try {
 			const resources = await this.fileDialogService.showOpenDialog({
-				title: localize('chatContext.attachFiles.title', "Attach Files"),
-				openLabel: localize('chatContext.attachFiles.openLabel', "Attach"),
+				title: localize('chatContext.attachFiles.title', 'Attach Files'),
+				openLabel: localize('chatContext.attachFiles.openLabel', 'Attach'),
 				canSelectFiles: true,
 				canSelectFolders: false,
 				canSelectMany: true,
-				...(!widget.attachmentCapabilities.supportsFileAttachments ? {
-					filters: [{ name: localize('chatContext.attachFiles.images', "Images"), extensions: Object.keys(CHAT_ATTACHABLE_IMAGE_MIME_TYPES) }],
-				} : {}),
+				...(!widget.attachmentCapabilities.supportsFileAttachments
+					? {
+							filters: [{ name: localize('chatContext.attachFiles.images', 'Images'), extensions: Object.keys(CHAT_ATTACHABLE_IMAGE_MIME_TYPES) }]
+						}
+					: {})
 			});
 			if (!resources?.length) {
 				return undefined;
 			}
 			if (!this.isEnabled(widget)) {
-				this.notificationService.warn(localize('chatContext.attachFiles.unsupported', "File and image attachments are not supported in this chat."));
+				this.notificationService.warn(localize('chatContext.attachFiles.unsupported', 'File and image attachments are not supported in this chat.'));
 				return undefined;
 			}
 
@@ -166,25 +180,39 @@ export class FileContextValuePick implements IChatContextValueItem {
 				try {
 					const attachment = await this.attachmentResolveService.resolveEditorAttachContext({ resource });
 					if (!attachment) {
-						this.notificationService.warn(localize('chatContext.attachFiles.unresolved', "Could not attach {0}.", basename(resource)));
+						this.notificationService.warn(localize('chatContext.attachFiles.unresolved', 'Could not attach {0}.', basename(resource)));
 						continue;
 					}
 					if (attachment.kind === 'image' && !widget.attachmentCapabilities.supportsImageAttachments) {
-						this.notificationService.warn(localize('chatContext.attachFiles.imageUnsupported', "Could not attach {0}. Image attachments are not supported in this chat.", basename(resource)));
+						this.notificationService.warn(
+							localize(
+								'chatContext.attachFiles.imageUnsupported',
+								'Could not attach {0}. Image attachments are not supported in this chat.',
+								basename(resource)
+							)
+						);
 						continue;
 					}
 					if (attachment.kind !== 'image' && !widget.attachmentCapabilities.supportsFileAttachments) {
-						this.notificationService.warn(localize('chatContext.attachFiles.fileUnsupported', "Could not attach {0}. File attachments are not supported in this chat.", basename(resource)));
+						this.notificationService.warn(
+							localize(
+								'chatContext.attachFiles.fileUnsupported',
+								'Could not attach {0}. File attachments are not supported in this chat.',
+								basename(resource)
+							)
+						);
 						continue;
 					}
 					attachments.push(attachment);
 				} catch (error) {
-					this.notificationService.error(localize('chatContext.attachFiles.failed', "Could not attach {0}: {1}", basename(resource), toErrorMessage(error)));
+					this.notificationService.error(
+						localize('chatContext.attachFiles.failed', 'Could not attach {0}: {1}', basename(resource), toErrorMessage(error))
+					);
 				}
 			}
 			return attachments;
 		} catch (error) {
-			this.notificationService.error(localize('chatContext.attachFiles.dialogFailed', "Could not open the file dialog: {0}", toErrorMessage(error)));
+			this.notificationService.error(localize('chatContext.attachFiles.dialogFailed', 'Could not open the file dialog: {0}', toErrorMessage(error)));
 			return undefined;
 		} finally {
 			widget.focusInput();
@@ -193,7 +221,6 @@ export class FileContextValuePick implements IChatContextValueItem {
 }
 
 export class GitHubContextValuePick implements IChatContextValueItem {
-
 	readonly type = 'valuePick';
 	readonly label: string;
 	readonly icon: ThemeIcon;
@@ -206,14 +233,14 @@ export class GitHubContextValuePick implements IChatContextValueItem {
 		@IGitService private readonly gitService: IGitService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@ICommandService private readonly commandService: ICommandService,
-		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService
 	) {
 		if (kind === 'issue') {
-			this.label = localize('chatContext.githubIssue', "Issue...");
+			this.label = localize('chatContext.githubIssue', 'Issue...');
 			this.icon = Codicon.issues;
 			this._commandId = OPEN_GITHUB_ISSUE_COMMAND;
 		} else {
-			this.label = localize('chatContext.githubPullRequest', "Pull Request...");
+			this.label = localize('chatContext.githubPullRequest', 'Pull Request...');
 			this.icon = Codicon.gitPullRequest;
 			this._commandId = OPEN_GITHUB_PULL_REQUEST_COMMAND;
 		}
@@ -251,18 +278,15 @@ export class GitHubContextValuePick implements IChatContextValueItem {
 			name: selection.label,
 			value: resource,
 			icon: this.icon,
-			references: [{ reference: resource, kind: 'reference' }],
+			references: [{ reference: resource, kind: 'reference' }]
 		};
 	}
 
 	protected async pickRepository(repositories: readonly IGitHubRepositoryPick[]): Promise<IGitHubRepositoryPick | undefined> {
-		return this.quickInputService.pick<IGitHubRepositoryPick>(
-			[...repositories],
-			{
-				canPickMany: false,
-				placeHolder: localize('chatContext.githubRepository.placeholder', "Select a repository"),
-			}
-		);
+		return this.quickInputService.pick<IGitHubRepositoryPick>([...repositories], {
+			canPickMany: false,
+			placeHolder: localize('chatContext.githubRepository.placeholder', 'Select a repository')
+		});
 	}
 
 	private async getRepositoryPicks(): Promise<readonly IGitHubRepositoryPick[]> {
@@ -274,15 +298,17 @@ export class GitHubContextValuePick implements IChatContextValueItem {
 					isEqual(this.workspaceContextService.getWorkspaceFolder(repository.rootUri)?.uri, folder.uri)
 				);
 				const info = repository && getGitHubRemoteInfo(repository.state.get());
-				return info ? {
-					label: folder.name,
-					description: `${info.owner}/${info.repo}`,
-					repoId: `${info.owner}/${info.repo}`,
-					folderUri: folder.uri,
-				} : {
-					label: folder.name,
-					folderUri: folder.uri,
-				};
+				return info
+					? {
+							label: folder.name,
+							description: `${info.owner}/${info.repo}`,
+							repoId: `${info.owner}/${info.repo}`,
+							folderUri: folder.uri
+						}
+					: {
+							label: folder.name,
+							folderUri: folder.uri
+						};
 			});
 		}
 
@@ -314,7 +340,6 @@ export class GitHubContextValuePick implements IChatContextValueItem {
 }
 
 class ToolsContextPickerPick implements IChatContextPickerItem {
-
 	readonly type = 'pickerPick';
 	readonly label: string = localize('chatContext.tools', 'Tools...');
 	readonly icon: ThemeIcon = Codicon.tools;
@@ -325,7 +350,6 @@ class ToolsContextPickerPick implements IChatContextPickerItem {
 	}
 
 	asPicker(widget: IChatWidget): IChatContextPicker {
-
 		type Pick = IChatContextPickerPickItem & { toolInfo: { ordinal: number; label: string } };
 		const items: Pick[] = [];
 
@@ -376,11 +400,9 @@ class ToolsContextPickerPick implements IChatContextPickerItem {
 			picks: Promise.resolve(picks)
 		};
 	}
-
 }
 
 class OpenEditorContextValuePick implements IChatContextValueItem {
-
 	readonly type = 'valuePick';
 	readonly label: string = localize('chatContext.editors', 'Open Editors');
 	readonly icon: ThemeIcon = Codicon.file;
@@ -388,18 +410,25 @@ class OpenEditorContextValuePick implements IChatContextValueItem {
 
 	constructor(
 		@IEditorService private _editorService: IEditorService,
-		@ILabelService private _labelService: ILabelService,
-	) { }
+		@ILabelService private _labelService: ILabelService
+	) {}
 
 	isEnabled(widget: IChatWidget): Promise<boolean> | boolean {
-		const hasEligibleOpenEditors = this._editorService.editors.some(e => e instanceof FileEditorInput || e instanceof DiffEditorInput || e instanceof UntitledTextEditorInput);
+		const hasEligibleOpenEditors = this._editorService.editors.some(
+			e => e instanceof FileEditorInput || e instanceof DiffEditorInput || e instanceof UntitledTextEditorInput
+		);
 		return shouldShowOpenEditorsContext(widget, hasEligibleOpenEditors);
 	}
 
 	async asAttachment(): Promise<IChatRequestVariableEntry[]> {
 		const result: IChatRequestVariableEntry[] = [];
 		for (const editor of this._editorService.editors) {
-			if (!(editor instanceof FileEditorInput || editor instanceof DiffEditorInput || editor instanceof UntitledTextEditorInput || editor instanceof NotebookEditorInput)) {
+			if (!(
+				editor instanceof FileEditorInput ||
+				editor instanceof DiffEditorInput ||
+				editor instanceof UntitledTextEditorInput ||
+				editor instanceof NotebookEditorInput
+			)) {
 				continue;
 			}
 			const uri = EditorResourceAccessor.getOriginalUri(editor, { supportSideBySide: SideBySideEditor.PRIMARY });
@@ -410,12 +439,11 @@ class OpenEditorContextValuePick implements IChatContextValueItem {
 				kind: 'file',
 				id: uri.toString(),
 				value: uri,
-				name: this._labelService.getUriBasenameLabel(uri),
+				name: this._labelService.getUriBasenameLabel(uri)
 			});
 		}
 		return result;
 	}
-
 }
 
 export class ClipboardImageContextValuePick implements IChatContextValueItem {
@@ -426,8 +454,8 @@ export class ClipboardImageContextValuePick implements IChatContextValueItem {
 	constructor(
 		private readonly readImageOnEnable: boolean,
 		@IClipboardService private readonly _clipboardService: IClipboardService,
-		@INotificationService private readonly _notificationService: INotificationService,
-	) { }
+		@INotificationService private readonly _notificationService: INotificationService
+	) {}
 
 	async isEnabled(widget: IChatWidget) {
 		if (!widget.attachmentCapabilities.supportsImageAttachments) {
@@ -446,7 +474,7 @@ export class ClipboardImageContextValuePick implements IChatContextValueItem {
 	async asAttachment(): Promise<IImageVariableEntry | undefined> {
 		const fileBuffer = await this._clipboardService.readImage();
 		if (!isImage(fileBuffer)) {
-			this._notificationService.warn(localize('clipboardHasNoImage', "The clipboard does not contain an image."));
+			this._notificationService.warn(localize('clipboardHasNoImage', 'The clipboard does not contain an image.'));
 			return undefined;
 		}
 		return {
@@ -454,19 +482,19 @@ export class ClipboardImageContextValuePick implements IChatContextValueItem {
 			name: localize('pastedImage', 'Pasted Image'),
 			fullName: localize('pastedImage', 'Pasted Image'),
 			value: fileBuffer,
-			kind: 'image',
+			kind: 'image'
 		};
 	}
 }
 
 export class TerminalContext implements IChatContextValueItem {
-
 	readonly type = 'valuePick';
 	readonly icon = Codicon.terminal;
 	readonly label = localize('terminal', 'Terminal');
-	constructor(private readonly _resource: URI, @ITerminalService private readonly _terminalService: ITerminalService) {
-
-	}
+	constructor(
+		private readonly _resource: URI,
+		@ITerminalService private readonly _terminalService: ITerminalService
+	) {}
 	isEnabled(widget: IChatWidget) {
 		const terminal = this._terminalService.getInstanceFromResource(this._resource);
 		return !!widget.attachmentCapabilities.supportsTerminalAttachments && terminal?.isDisposed === false;
@@ -500,16 +528,20 @@ export class TerminalContext implements IChatContextValueItem {
 			disposed = true;
 			cleanup.dispose();
 		};
-		cleanup.add(widget.attachmentModel.onDidChange(e => {
-			if (e.deleted.includes(attachment.id)) {
+		cleanup.add(
+			widget.attachmentModel.onDidChange(e => {
+				if (e.deleted.includes(attachment.id)) {
+					disposeCleanup();
+				}
+			})
+		);
+		cleanup.add(
+			terminal.onDisposed(() => {
+				widget.attachmentModel.delete(attachment.id);
+				widget.refreshParsedInput();
 				disposeCleanup();
-			}
-		}));
-		cleanup.add(terminal.onDisposed(() => {
-			widget.attachmentModel.delete(attachment.id);
-			widget.refreshParsedInput();
-			disposeCleanup();
-		}));
+			})
+		);
 		return attachment;
 	}
 
@@ -527,16 +559,13 @@ export class TerminalContext implements IChatContextValueItem {
 }
 
 export class ScreenshotContextValuePick implements IChatContextValueItem {
-
 	readonly type = 'valuePick';
 	readonly icon = Codicon.deviceCamera;
-	readonly label = (isElectron
+	readonly label = isElectron
 		? localize('chatContext.attachScreenshot.labelElectron.Window', 'Screenshot Window')
-		: localize('chatContext.attachScreenshot.labelWeb', 'Screenshot'));
+		: localize('chatContext.attachScreenshot.labelWeb', 'Screenshot');
 
-	constructor(
-		@IHostService private readonly _hostService: IHostService,
-	) { }
+	constructor(@IHostService private readonly _hostService: IHostService) {}
 
 	async isEnabled(widget: IChatWidget) {
 		return !!widget.attachmentCapabilities.supportsImageAttachments && !!widget.input.selectedLanguageModel.get()?.metadata.capabilities?.vision;
@@ -549,25 +578,19 @@ export class ScreenshotContextValuePick implements IChatContextValueItem {
 }
 
 export class BrowserScreenshotContextContribution extends Disposable {
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@IChatContextPickService contextPickService: IChatContextPickService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @IChatContextPickService contextPickService: IChatContextPickService) {
 		super();
 		this._register(contextPickService.registerChatContextItem(instantiationService.createInstance(ScreenshotContextValuePick)));
 	}
 }
 
 class SessionReferenceContextPickerPick implements IChatContextPickerItem {
-
 	readonly type = 'pickerPick';
 	readonly icon = Codicon.comment;
 	readonly label = localize('chatContext.sessions', 'Sessions...');
 	readonly ordinal = -400;
 
-	constructor(
-		@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService,
-	) { }
+	constructor(@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService) {}
 
 	isEnabled(widget: IChatWidget): boolean {
 		return widget.location === ChatAgentLocation.Chat;
@@ -599,7 +622,7 @@ class SessionReferenceContextPickerPick implements IChatContextPickerItem {
 									id: sessionResource.toString(),
 									name: item.label,
 									value: sessionResource,
-									icon,
+									icon
 								})
 							}
 						});
@@ -610,5 +633,4 @@ class SessionReferenceContextPickerPick implements IChatContextPickerItem {
 			})()
 		};
 	}
-
 }

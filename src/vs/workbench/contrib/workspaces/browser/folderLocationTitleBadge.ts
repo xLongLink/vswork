@@ -21,7 +21,6 @@ const FOLDER_VIEW_IDS = [VIEW_ID, SESSIONS_FILES_VIEW_ID];
  * single-folder workspace is at an alternate location, such as a worktree.
  */
 export class FolderLocationTitleBadgeContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.folderLocationTitleBadge';
 
 	private readonly badges = this._register(new MutableDisposable<DisposableStore>());
@@ -68,7 +67,7 @@ export class FolderLocationTitleBadgeContribution extends Disposable implements 
 			icon: location.icon,
 			label: location.label,
 			tooltip: localize('folderLocationTitleBadgeTooltip', "{0} (alternate location of '{1}')", locationLabel, primaryName),
-			ariaLabel: localize('folderLocationTitleBadgeAria', "Folder Location, {0}", locationLabel)
+			ariaLabel: localize('folderLocationTitleBadgeAria', 'Folder Location, {0}', locationLabel)
 		};
 	}
 }

@@ -26,7 +26,7 @@ const MODIFIER_KEYS: readonly (readonly [keysym: number, code: string])[] = [
 	[0xff7e, 'AltLeft'],
 	[0xfe03, 'AltRight'],
 	[0xffeb, 'MetaLeft'],
-	[0xffec, 'MetaRight'],
+	[0xffec, 'MetaRight']
 ];
 
 interface IRfb {
@@ -41,7 +41,7 @@ interface IRfb {
 }
 
 interface IRfbConstructor {
-	new(container: HTMLElement, url: string, options: { readonly shared: boolean; readonly wsProtocols: readonly string[] }): IRfb;
+	new (container: HTMLElement, url: string, options: { readonly shared: boolean; readonly wsProtocols: readonly string[] }): IRfb;
 }
 
 type SessionDesktopRfbLoader = () => Promise<IRfbConstructor>;
@@ -69,7 +69,18 @@ const RFB_PROTOCOLS: readonly string[] = ['binary'];
  * - `credentialsRequired`, `serverVerification`: the VNC server requires a step this preview doesn't support.
  * - `securityFailure`: the VNC server rejected the connection.
  */
-export type SessionDesktopErrorReason = 'invalidAddress' | 'viewerUnavailable' | 'connectionFailed' | 'signInRequired' | 'unauthorized' | 'notForwarded' | 'notListening' | 'unsupported' | 'credentialsRequired' | 'serverVerification' | 'securityFailure';
+export type SessionDesktopErrorReason =
+	| 'invalidAddress'
+	| 'viewerUnavailable'
+	| 'connectionFailed'
+	| 'signInRequired'
+	| 'unauthorized'
+	| 'notForwarded'
+	| 'notListening'
+	| 'unsupported'
+	| 'credentialsRequired'
+	| 'serverVerification'
+	| 'securityFailure';
 
 export type SessionDesktopViewerState =
 	| { readonly kind: 'connecting' }
@@ -80,7 +91,7 @@ export type SessionDesktopViewerState =
 
 async function loadNoVncRfb(): Promise<IRfbConstructor> {
 	const url = resolveAmdNodeModulePath('@novnc/novnc', 'core/rfb.js');
-	const module = await import(/* webpackIgnore: true */ /* @vite-ignore */ `${url}`) as { default: IRfbConstructor };
+	const module = (await import(/* webpackIgnore: true */ /* @vite-ignore */ `${url}`)) as { default: IRfbConstructor };
 	return module.default;
 }
 
@@ -128,7 +139,6 @@ export function getSessionDesktopWebSocketUrl(item: ISessionPortItem, interactiv
  * {@link ISessionDesktopViewerOptions.interactive interactive}, and only once it is shown.
  */
 export class SessionDesktopViewer extends Disposable {
-
 	private disposed = false;
 	private ended = false;
 	/** The viewer, once the desktop is shown. */
@@ -138,7 +148,7 @@ export class SessionDesktopViewer extends Disposable {
 		private readonly container: HTMLElement,
 		private readonly item: ISessionPortItem,
 		private readonly onDidChangeState: (state: SessionDesktopViewerState) => void,
-		private readonly options: ISessionDesktopViewerOptions = {},
+		private readonly options: ISessionDesktopViewerOptions = {}
 	) {
 		super();
 	}
@@ -205,20 +215,22 @@ export class SessionDesktopViewer extends Disposable {
 		let closed = false;
 		let connected = false;
 		let connectedRelay: ISessionPortWebSocket | undefined;
-		this._register(toDisposable(() => {
-			this.shown = undefined;
-			if (!closed) {
-				closed = true;
-				// Keys that are down when control ends, such as Shift of Shift+Escape, are never released otherwise, as the
-				// viewer only sends input while connected.
-				if (interactive && connected) {
-					for (const [keysym, code] of MODIFIER_KEYS) {
-						rfb.sendKey(keysym, code, false);
+		this._register(
+			toDisposable(() => {
+				this.shown = undefined;
+				if (!closed) {
+					closed = true;
+					// Keys that are down when control ends, such as Shift of Shift+Escape, are never released otherwise, as the
+					// viewer only sends input while connected.
+					if (interactive && connected) {
+						for (const [keysym, code] of MODIFIER_KEYS) {
+							rfb.sendKey(keysym, code, false);
+						}
 					}
+					rfb.disconnect();
 				}
-				rfb.disconnect();
-			}
-		}));
+			})
+		);
 		// Input is sent only once the desktop is shown.
 		rfb.viewOnly = true;
 		rfb.focusOnClick = false;

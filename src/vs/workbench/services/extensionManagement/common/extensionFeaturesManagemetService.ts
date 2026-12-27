@@ -33,7 +33,9 @@ class ExtensionFeaturesManagementService extends Disposable implements IExtensio
 	private readonly _onDidChangeEnablement = this._register(new Emitter<{ extension: ExtensionIdentifier; featureId: string; enabled: boolean }>());
 	readonly onDidChangeEnablement = this._onDidChangeEnablement.event;
 
-	private readonly _onDidChangeAccessData = this._register(new Emitter<{ extension: ExtensionIdentifier; featureId: string; accessData: IExtensionFeatureAccessData }>());
+	private readonly _onDidChangeAccessData = this._register(
+		new Emitter<{ extension: ExtensionIdentifier; featureId: string; accessData: IExtensionFeatureAccessData }>()
+	);
 	readonly onDidChangeAccessData = this._onDidChangeAccessData.event;
 
 	private readonly registry: IExtensionFeaturesRegistry;
@@ -42,7 +44,7 @@ class ExtensionFeaturesManagementService extends Disposable implements IExtensio
 	constructor(
 		@IStorageService private readonly storageService: IStorageService,
 		@IDialogService private readonly dialogService: IDialogService,
-		@IExtensionService private readonly extensionService: IExtensionService,
+		@IExtensionService private readonly extensionService: IExtensionService
 	) {
 		super();
 		this.registry = Registry.as<IExtensionFeaturesRegistry>(Extensions.ExtensionFeaturesRegistry);
@@ -110,11 +112,16 @@ class ExtensionFeaturesManagementService extends Disposable implements IExtensio
 				const extensionDescription = this.extensionService.extensions.find(e => ExtensionIdentifier.equals(e.identifier, extension));
 				const confirmationResult = await this.dialogService.confirm({
 					title: localize('accessExtensionFeature', "Access '{0}' Feature", feature.label),
-					message: localize('accessExtensionFeatureMessage', "'{0}' extension would like to access the '{1}' feature.", extensionDescription?.displayName ?? extension._lower, feature.label),
+					message: localize(
+						'accessExtensionFeatureMessage',
+						"'{0}' extension would like to access the '{1}' feature.",
+						extensionDescription?.displayName ?? extension._lower,
+						feature.label
+					),
 					detail: justification ?? feature.description,
 					custom: true,
-					primaryButton: localize('allow', "Allow"),
-					cancelButton: localize('disallow', "Don't Allow"),
+					primaryButton: localize('allow', 'Allow'),
+					cancelButton: localize('disallow', "Don't Allow")
 				});
 				enabled = confirmationResult.confirmed;
 			}
@@ -195,7 +202,7 @@ class ExtensionFeaturesManagementService extends Disposable implements IExtensio
 				const extension = new ExtensionIdentifier(extensionId);
 				const oldExtensionFeaturesState = oldState.get(extensionId);
 				const newExtensionFeaturesState = this.extensionFeaturesState.get(extensionId);
-				for (const featureId of distinct([...oldExtensionFeaturesState?.keys() ?? [], ...newExtensionFeaturesState?.keys() ?? []])) {
+				for (const featureId of distinct([...(oldExtensionFeaturesState?.keys() ?? []), ...(newExtensionFeaturesState?.keys() ?? [])])) {
 					const isEnabled = this.isEnabled(extension, featureId);
 					const wasEnabled = !oldExtensionFeaturesState?.get(featureId)?.disabled;
 					if (isEnabled !== wasEnabled) {
@@ -228,7 +235,7 @@ class ExtensionFeaturesManagementService extends Disposable implements IExtensio
 				extensionFeatureState.set(featureId, {
 					disabled: extensionFeature.disabled,
 					accessData: {
-						accessTimes: (extensionFeature.accessTimes ?? []).map(time => new Date(time)),
+						accessTimes: (extensionFeature.accessTimes ?? []).map(time => new Date(time))
 					}
 				});
 			}
@@ -244,7 +251,7 @@ class ExtensionFeaturesManagementService extends Disposable implements IExtensio
 			extensionState.forEach((featureState, featureId) => {
 				extensionFeatures[featureId] = {
 					disabled: featureState.disabled,
-					accessTimes: featureState.accessData.accessTimes.map(time => time.getTime()),
+					accessTimes: featureState.accessData.accessTimes.map(time => time.getTime())
 				};
 			});
 			data[extensionId] = extensionFeatures;

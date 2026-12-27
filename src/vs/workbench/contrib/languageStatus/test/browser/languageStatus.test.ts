@@ -32,13 +32,21 @@ suite('LanguageStatus - detail rendering', () => {
 		const entries = new Map<string, IStatusbarEntry>();
 		const opened: string[] = [];
 		const model = store.add(createTextModel('value'));
-		const editor = new class extends mock<ICodeEditor>() {
+		const editor = new (class extends mock<ICodeEditor>() {
 			override readonly onDidChangeModelLanguage = Event.None;
-			override getEditorType() { return EditorType.ICodeEditor; }
-			override hasModel(): this is IActiveCodeEditor { return true; }
-			override getModel() { return model; }
-			override getContainerDomNode() { return document.body; }
-		};
+			override getEditorType() {
+				return EditorType.ICodeEditor;
+			}
+			override hasModel(): this is IActiveCodeEditor {
+				return true;
+			}
+			override getModel() {
+				return model;
+			}
+			override getContainerDomNode() {
+				return document.body;
+			}
+		})();
 		const status: ILanguageStatus = {
 			id: 'test.status',
 			name: 'Test',
@@ -49,45 +57,57 @@ suite('LanguageStatus - detail rendering', () => {
 			busy: false,
 			source: '',
 			command: undefined,
-			accessibilityInfo: undefined,
+			accessibilityInfo: undefined
 		};
 		const onWillDispose = new Emitter<void>();
-		contributionStore.add(toDisposable(() => {
-			onWillDispose.fire();
-			onWillDispose.dispose();
-		}));
-		const part = new class extends mock<IEditorPart>() {
+		contributionStore.add(
+			toDisposable(() => {
+				onWillDispose.fire();
+				onWillDispose.dispose();
+			})
+		);
+		const part = new (class extends mock<IEditorPart>() {
 			override readonly onWillDispose = onWillDispose.event;
-		};
+		})();
 
 		instantiationService.stub(ILanguageStatusService, {
 			onDidChange: Event.None,
-			getLanguageStatus: () => [status],
+			getLanguageStatus: () => [status]
 		});
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override readonly onDidActiveEditorChange = Event.None;
-			override get activeTextEditorControl() { return editor; }
-		});
-		instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-			override readonly parts = [part];
-			override readonly onDidCreateAuxiliaryEditorPart = Event.None;
-			override getScopedInstantiationService() { return instantiationService; }
-		});
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override readonly onDidActiveEditorChange = Event.None;
+				override get activeTextEditorControl() {
+					return editor;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IEditorGroupsService,
+			new (class extends mock<IEditorGroupsService>() {
+				override readonly parts = [part];
+				override readonly onDidCreateAuxiliaryEditorPart = Event.None;
+				override getScopedInstantiationService() {
+					return instantiationService;
+				}
+			})()
+		);
 		instantiationService.stub(IStatusbarService, {
 			onDidChangeEntryVisibility: Event.None,
 			addEntry: (entry, id) => {
 				entries.set(id, entry);
 				return {
 					update: entry => entries.set(id, entry),
-					dispose: () => entries.delete(id),
+					dispose: () => entries.delete(id)
 				};
-			},
+			}
 		});
 		instantiationService.stub(IOpenerService, {
 			open: async target => {
 				opened.push(target.toString());
 				return true;
-			},
+			}
 		});
 		instantiationService.get(IStorageService).store('languageStatus.dedicated', JSON.stringify([status.id]), StorageScope.PROFILE, StorageTarget.USER);
 		contributionStore.add(instantiationService.createInstance(LanguageStatusContribution));
@@ -103,41 +123,59 @@ suite('LanguageStatus - detail rendering', () => {
 	}
 
 	for (const detail of [
-		'Extension \'[Configure](command:test.command?%5B%22argument%22%5D)\' is not available.',
+		`Extension '[Configure](command:test.command?%5B%22argument%22%5D)' is not available.`,
 		'[Website](https://example.com) <a href="command:test.command">Command</a>',
-		'**bold** `code` $(sync)',
+		'**bold** `code` $(sync)'
 	]) {
 		test(`renders literal detail without links: ${detail}`, () => {
 			const { left, dedicated } = render(detail);
 			assert.ok(dom.isHTMLElement(dedicated));
-			assert.deepStrictEqual({
-				combinedLinks: left.querySelectorAll('a').length,
-				dedicatedLinks: dedicated.querySelectorAll('a').length,
-				combinedText: left.textContent?.replace(/^Ready/, ''),
-				dedicatedText: dedicated.textContent,
-			}, {
-				combinedLinks: 0,
-				dedicatedLinks: 0,
-				combinedText: detail.replace('$(sync)', ''),
-				dedicatedText: detail.replace('$(sync)', ''),
-			});
+			assert.deepStrictEqual(
+				{
+					combinedLinks: left.querySelectorAll('a').length,
+					dedicatedLinks: dedicated.querySelectorAll('a').length,
+					combinedText: left.textContent?.replace(/^Ready/, ''),
+					dedicatedText: dedicated.textContent
+				},
+				{
+					combinedLinks: 0,
+					dedicatedLinks: 0,
+					combinedText: detail.replace('$(sync)', ''),
+					dedicatedText: detail.replace('$(sync)', '')
+				}
+			);
 		});
 	}
 
 	test('preserves explicit links without parsing adjacent text or link labels', () => {
 		const literal = '[Not a link](command:test.injected)';
-		const detail = new LinkedText([literal, ' ', { label: 'Show Log', href: 'command:test.showLog?%5B1%5D' }, ' ', { label: literal, href: 'https://example.com' }]);
+		const detail = new LinkedText([
+			literal,
+			' ',
+			{ label: 'Show Log', href: 'command:test.showLog?%5B1%5D' },
+			' ',
+			{ label: literal, href: 'https://example.com' }
+		]);
 		const { left, dedicated, dedicatedEntry } = render(detail);
 		assert.ok(dom.isHTMLElement(dedicated));
-		assert.deepStrictEqual({
-			combined: Array.from(left.querySelectorAll('a'), link => ({ text: link.textContent, href: link.getAttribute('href') })),
-			dedicated: Array.from(dedicated.querySelectorAll('a'), link => ({ text: link.textContent, href: link.getAttribute('href') })),
-			ariaLabel: dedicatedEntry?.ariaLabel,
-		}, {
-			combined: [{ text: 'Show Log', href: 'command:test.showLog?%5B1%5D' }, { text: literal, href: 'https://example.com' }],
-			dedicated: [{ text: 'Show Log', href: 'command:test.showLog?%5B1%5D' }, { text: literal, href: 'https://example.com' }],
-			ariaLabel: `Ready, ${literal} Show Log ${literal}`,
-		});
+		assert.deepStrictEqual(
+			{
+				combined: Array.from(left.querySelectorAll('a'), link => ({ text: link.textContent, href: link.getAttribute('href') })),
+				dedicated: Array.from(dedicated.querySelectorAll('a'), link => ({ text: link.textContent, href: link.getAttribute('href') })),
+				ariaLabel: dedicatedEntry?.ariaLabel
+			},
+			{
+				combined: [
+					{ text: 'Show Log', href: 'command:test.showLog?%5B1%5D' },
+					{ text: literal, href: 'https://example.com' }
+				],
+				dedicated: [
+					{ text: 'Show Log', href: 'command:test.showLog?%5B1%5D' },
+					{ text: literal, href: 'https://example.com' }
+				],
+				ariaLabel: `Ready, ${literal} Show Log ${literal}`
+			}
+		);
 	});
 
 	test('explicit links support pointer and keyboard activation on both surfaces', () => {
@@ -160,7 +198,7 @@ suite('LanguageStatus - detail rendering', () => {
 			return {
 				separators: left.querySelectorAll('.separator').length,
 				tooltip: dedicatedEntry?.tooltip,
-				ariaLabel: dedicatedEntry?.ariaLabel,
+				ariaLabel: dedicatedEntry?.ariaLabel
 			};
 		});
 		assert.deepStrictEqual(result, Array(2).fill({ separators: 0, tooltip: undefined, ariaLabel: 'Ready' }));

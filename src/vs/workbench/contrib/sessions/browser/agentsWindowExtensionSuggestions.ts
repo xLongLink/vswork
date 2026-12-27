@@ -16,7 +16,10 @@ import { logSettingExperimentTrigger } from '../../../../platform/telemetry/comm
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import { EnablementState } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { getSessionsWindowSuggestedContributions, IExtensionManifestPropertiesService } from '../../../services/extensions/common/extensionManifestPropertiesService.js';
+import {
+	getSessionsWindowSuggestedContributions,
+	IExtensionManifestPropertiesService
+} from '../../../services/extensions/common/extensionManifestPropertiesService.js';
 
 /**
  * Suggests installed extensions that could be useful in the Agents window: entry points to the Extensions section of
@@ -30,14 +33,14 @@ const BADGE_DISMISSED_STORAGE_KEY = 'agentsWindow.extensionSuggestions.badgeDism
  * Describes the badge that entry points to the Extensions section show for suggested extensions.
  */
 export function getExtensionSuggestionsBadgeDescription(): string {
-	return localize('agentsWindowExtensionSuggestions.badge', "Some installed extensions can be enabled in the Agents window.");
+	return localize('agentsWindowExtensionSuggestions.badge', 'Some installed extensions can be enabled in the Agents window.');
 }
 
 /**
  * The badge of the Extensions section of Agent Customizations, which signals suggested extensions.
  */
 export function getExtensionSuggestionsSectionBadge(accessor: ServicesAccessor): IObservable<string | undefined> {
-	return accessor.get(IAgentsWindowExtensionSuggestionsService).showBadge.map(show => show ? getExtensionSuggestionsBadgeDescription() : undefined);
+	return accessor.get(IAgentsWindowExtensionSuggestionsService).showBadge.map(show => (show ? getExtensionSuggestionsBadgeDescription() : undefined));
 }
 
 /**
@@ -87,7 +90,6 @@ export interface IAgentsWindowExtensionSuggestionsService {
 }
 
 export class AgentsWindowExtensionSuggestionsService extends Disposable implements IAgentsWindowExtensionSuggestionsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly showBadge: IObservable<boolean>;
@@ -101,7 +103,7 @@ export class AgentsWindowExtensionSuggestionsService extends Disposable implemen
 		@IExtensionManifestPropertiesService extensionManifestPropertiesService: IExtensionManifestPropertiesService,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IStorageService private readonly storageService: IStorageService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -109,7 +111,8 @@ export class AgentsWindowExtensionSuggestionsService extends Disposable implemen
 		const managementEnabled = observableConfigValue(EXTENSIONS_AGENTS_WINDOW_MANAGEMENT, false, configurationService);
 		const suggestionsEnabled = observableConfigValue(AGENTS_WINDOW_EXTENSION_SUGGESTIONS_SETTING, false, configurationService);
 		const extensionsChanged = observableSignalFromEvent(this, extensionsWorkbenchService.onChange);
-		const supportsAgentsWindow = (extension: IExtension) => !!extension.local && extensionManifestPropertiesService.canExecuteOnSessionsWindow(extension.local.manifest, extension.isBuiltin);
+		const supportsAgentsWindow = (extension: IExtension) =>
+			!!extension.local && extensionManifestPropertiesService.canExecuteOnSessionsWindow(extension.local.manifest, extension.isBuiltin);
 
 		// Suggestions are computed, and the badge is dismissed, in every experiment arm, so the trigger does not depend on the assigned treatment.
 		this.suggestions = derived(this, reader => {
@@ -121,7 +124,15 @@ export class AgentsWindowExtensionSuggestionsService extends Disposable implemen
 		});
 		this.showBadge = derived(this, reader => {
 			const dismissed = this.dismissedExtensions.read(reader);
-			if (!this.suggestions.read(reader).some(extension => extension.enablementState === EnablementState.DisabledWorkspace && !dismissed.has(ExtensionIdentifier.toKey(extension.identifier.id)))) {
+			if (
+				!this.suggestions
+					.read(reader)
+					.some(
+						extension =>
+							extension.enablementState === EnablementState.DisabledWorkspace &&
+							!dismissed.has(ExtensionIdentifier.toKey(extension.identifier.id))
+					)
+			) {
 				return false;
 			}
 			logSettingExperimentTrigger(telemetryService, AGENTS_WINDOW_EXTENSION_SUGGESTIONS_SETTING);

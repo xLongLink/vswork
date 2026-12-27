@@ -16,14 +16,21 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 class NotebookDiffEditorModel extends EditorModel implements INotebookDiffEditorModel {
 	constructor(
 		readonly original: IResolvedNotebookEditorModel,
-		readonly modified: IResolvedNotebookEditorModel,
+		readonly modified: IResolvedNotebookEditorModel
 	) {
 		super();
 	}
 }
 
 export class NotebookDiffEditorInput extends DiffEditorInput {
-	static create(instantiationService: IInstantiationService, resource: URI, name: string | undefined, description: string | undefined, originalResource: URI, viewType: string) {
+	static create(
+		instantiationService: IInstantiationService,
+		resource: URI,
+		name: string | undefined,
+		description: string | undefined,
+		originalResource: URI,
+		viewType: string
+	) {
 		const original = NotebookEditorInput.getOrCreate(instantiationService, originalResource, undefined, viewType);
 		const modified = NotebookEditorInput.getOrCreate(instantiationService, resource, undefined, viewType);
 		return instantiationService.createInstance(NotebookDiffEditorInput, name, description, original, modified, viewType);
@@ -52,14 +59,7 @@ export class NotebookDiffEditorInput extends DiffEditorInput {
 		public readonly viewType: string,
 		@IEditorService editorService: IEditorService
 	) {
-		super(
-			name,
-			description,
-			original,
-			modified,
-			undefined,
-			editorService
-		);
+		super(name, description, original, modified, undefined, editorService);
 	}
 
 	override get typeId(): string {
@@ -67,10 +67,7 @@ export class NotebookDiffEditorInput extends DiffEditorInput {
 	}
 
 	override async resolve(): Promise<NotebookDiffEditorModel> {
-		const [originalEditorModel, modifiedEditorModel] = await Promise.all([
-			this.original.resolve(),
-			this.modified.resolve(),
-		]);
+		const [originalEditorModel, modifiedEditorModel] = await Promise.all([this.original.resolve(), this.modified.resolve()]);
 
 		this._cachedModel?.dispose();
 
@@ -109,16 +106,16 @@ export class NotebookDiffEditorInput extends DiffEditorInput {
 		}
 
 		if (otherInput instanceof NotebookDiffEditorInput) {
-			return this.modified.matches(otherInput.modified)
-				&& this.original.matches(otherInput.original)
-				&& this.viewType === otherInput.viewType;
+			return this.modified.matches(otherInput.modified) && this.original.matches(otherInput.original) && this.viewType === otherInput.viewType;
 		}
 
 		if (isResourceDiffEditorInput(otherInput)) {
-			return this.modified.matches(otherInput.modified)
-				&& this.original.matches(otherInput.original)
-				&& this.editorId !== undefined
-				&& (this.editorId === otherInput.options?.override || otherInput.options?.override === undefined);
+			return (
+				this.modified.matches(otherInput.modified) &&
+				this.original.matches(otherInput.original) &&
+				this.editorId !== undefined &&
+				(this.editorId === otherInput.options?.override || otherInput.options?.override === undefined)
+			);
 		}
 
 		return false;

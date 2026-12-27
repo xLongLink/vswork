@@ -11,10 +11,7 @@ import { ITypeScriptServiceClient } from '../typescriptService';
 import { coalesce } from '../utils/arrays';
 
 class TypeScriptFoldingProvider implements vscode.FoldingRangeProvider {
-
-	public constructor(
-		private readonly client: ITypeScriptServiceClient
-	) { }
+	public constructor(private readonly client: ITypeScriptServiceClient) {}
 
 	async provideFoldingRanges(
 		document: vscode.TextDocument,
@@ -35,10 +32,7 @@ class TypeScriptFoldingProvider implements vscode.FoldingRangeProvider {
 		return coalesce(response.body.map(span => this.convertOutliningSpan(span, document)));
 	}
 
-	private convertOutliningSpan(
-		span: Proto.OutliningSpan,
-		document: vscode.TextDocument
-	): vscode.FoldingRange | undefined {
+	private convertOutliningSpan(span: Proto.OutliningSpan, document: vscode.TextDocument): vscode.FoldingRange | undefined {
 		const range = typeConverters.Range.fromTextSpan(span.textSpan);
 		const kind = TypeScriptFoldingProvider.getFoldingRangeKind(span);
 
@@ -71,19 +65,19 @@ class TypeScriptFoldingProvider implements vscode.FoldingRangeProvider {
 
 	private static getFoldingRangeKind(span: Proto.OutliningSpan): vscode.FoldingRangeKind | undefined {
 		switch (span.kind) {
-			case 'comment': return vscode.FoldingRangeKind.Comment;
-			case 'region': return vscode.FoldingRangeKind.Region;
-			case 'imports': return vscode.FoldingRangeKind.Imports;
+			case 'comment':
+				return vscode.FoldingRangeKind.Comment;
+			case 'region':
+				return vscode.FoldingRangeKind.Region;
+			case 'imports':
+				return vscode.FoldingRangeKind.Imports;
 			case 'code':
-			default: return undefined;
+			default:
+				return undefined;
 		}
 	}
 }
 
-export function register(
-	selector: DocumentSelector,
-	client: ITypeScriptServiceClient,
-): vscode.Disposable {
-	return vscode.languages.registerFoldingRangeProvider(selector.syntax,
-		new TypeScriptFoldingProvider(client));
+export function register(selector: DocumentSelector, client: ITypeScriptServiceClient): vscode.Disposable {
+	return vscode.languages.registerFoldingRangeProvider(selector.syntax, new TypeScriptFoldingProvider(client));
 }

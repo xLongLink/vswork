@@ -24,8 +24,8 @@ class CommentThreadRangeDecoration implements IModelDeltaDecoration {
 
 	constructor(
 		public readonly range: IRange,
-		public readonly options: ModelDecorationOptions) {
-	}
+		public readonly options: ModelDecorationOptions
+	) {}
 }
 
 export class CommentThreadRangeDecorator extends Disposable {
@@ -44,51 +44,61 @@ export class CommentThreadRangeDecorator extends Disposable {
 	 * @param fillsEditorWidth Whether the backgrounds of ranges that span several lines extend to the full width
 	 * of the editor, rather than ending with the code on each line.
 	 */
-	constructor(commentService: ICommentService, private readonly fillsEditorWidth: () => boolean = () => true) {
+	constructor(
+		commentService: ICommentService,
+		private readonly fillsEditorWidth: () => boolean = () => true
+	) {
 		super();
-		const createOptions = (className: string, shouldFillLineOnLineBreak: boolean) => ModelDecorationOptions.createDynamic({
-			description: CommentThreadRangeDecorator.description,
-			isWholeLine: false,
-			zIndex: 20,
-			className,
-			shouldFillLineOnLineBreak
-		});
+		const createOptions = (className: string, shouldFillLineOnLineBreak: boolean) =>
+			ModelDecorationOptions.createDynamic({
+				description: CommentThreadRangeDecorator.description,
+				isWholeLine: false,
+				zIndex: 20,
+				className,
+				shouldFillLineOnLineBreak
+			});
 
 		this.decorationOptions = createOptions('comment-thread-range', true);
 		this.activeDecorationOptions = createOptions('comment-thread-range-current', true);
 		this.lineEndDecorationOptions = createOptions('comment-thread-range', false);
 		this.activeLineEndDecorationOptions = createOptions('comment-thread-range-current', false);
 
-		this._register(commentService.onDidChangeCurrentCommentThread(thread => {
-			this.updateCurrent(thread);
-		}));
-		this._register(commentService.onDidUpdateCommentThreads(() => {
-			this.updateCurrent(undefined);
-		}));
+		this._register(
+			commentService.onDidChangeCurrentCommentThread(thread => {
+				this.updateCurrent(thread);
+			})
+		);
+		this._register(
+			commentService.onDidUpdateCommentThreads(() => {
+				this.updateCurrent(undefined);
+			})
+		);
 	}
 
 	private updateCurrent(thread: CommentThread<IRange> | undefined) {
-		if (!this.editor || (thread?.resource && (thread.resource?.toString() !== this.editor.getModel()?.uri.toString()))) {
+		if (!this.editor || (thread?.resource && thread.resource?.toString() !== this.editor.getModel()?.uri.toString())) {
 			return;
 		}
 		this.currentThreadCollapseStateListener?.dispose();
 		const newDecoration: CommentThreadRangeDecoration[] = [];
 		if (thread) {
 			const range = thread.range;
-			if (range && !((range.startLineNumber === range.endLineNumber) && (range.startColumn === range.endColumn))) {
+			if (range && !(range.startLineNumber === range.endLineNumber && range.startColumn === range.endColumn)) {
 				if (thread.collapsibleState === CommentThreadCollapsibleState.Expanded) {
 					this.currentThreadCollapseStateListener = thread.onDidChangeCollapsibleState(state => {
 						if (state === CommentThreadCollapsibleState.Collapsed) {
 							this.updateCurrent(undefined);
 						}
 					});
-					newDecoration.push(new CommentThreadRangeDecoration(range, this.fillsEditorWidth() ? this.activeDecorationOptions : this.activeLineEndDecorationOptions));
+					newDecoration.push(
+						new CommentThreadRangeDecoration(range, this.fillsEditorWidth() ? this.activeDecorationOptions : this.activeLineEndDecorationOptions)
+					);
 				}
 			}
 		}
-		this.editor.changeDecorations((changeAccessor) => {
+		this.editor.changeDecorations(changeAccessor => {
 			this.activeDecorationIds = changeAccessor.deltaDecorations(this.activeDecorationIds, newDecoration);
-			newDecoration.forEach((decoration, index) => decoration.id = this.decorationIds[index]);
+			newDecoration.forEach((decoration, index) => (decoration.id = this.decorationIds[index]));
 		});
 	}
 
@@ -111,13 +121,15 @@ export class CommentThreadRangeDecorator extends Disposable {
 				const range = thread.range;
 				// We only want to show a range decoration when there's the range spans either multiple lines
 				// or, when is spans multiple characters on the sample line
-				if (!range || (range.startLineNumber === range.endLineNumber) && (range.startColumn === range.endColumn)) {
+				if (!range || (range.startLineNumber === range.endLineNumber && range.startColumn === range.endColumn)) {
 					return;
 				}
 
-				this.threadCollapseStateListeners.push(thread.onDidChangeCollapsibleState(() => {
-					this.update(editor, commentInfos);
-				}));
+				this.threadCollapseStateListeners.push(
+					thread.onDidChangeCollapsibleState(() => {
+						this.update(editor, commentInfos);
+					})
+				);
 
 				if (thread.collapsibleState === CommentThreadCollapsibleState.Collapsed) {
 					return;
@@ -127,9 +139,9 @@ export class CommentThreadRangeDecorator extends Disposable {
 			});
 		}
 
-		editor.changeDecorations((changeAccessor) => {
+		editor.changeDecorations(changeAccessor => {
 			this.decorationIds = changeAccessor.deltaDecorations(this.decorationIds, commentThreadRangeDecorations);
-			commentThreadRangeDecorations.forEach((decoration, index) => decoration.id = this.decorationIds[index]);
+			commentThreadRangeDecorations.forEach((decoration, index) => (decoration.id = this.decorationIds[index]));
 		});
 	}
 

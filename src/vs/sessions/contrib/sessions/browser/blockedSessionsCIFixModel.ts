@@ -31,7 +31,6 @@ import { ISessionCIFixModel, ISessionCIFixState } from '../../../../workbench/co
  * blocked, keeping it out of the list without a flicker.
  */
 export class BlockedSessionsCIFixModel extends Disposable implements ISessionCIFixModel {
-
 	/** Cached CI-state observables, keyed by session, to keep references stable and GC-friendly. */
 	private readonly _states = new WeakMap<ISession, IObservable<ISessionCIFixState | undefined>>();
 
@@ -47,7 +46,7 @@ export class BlockedSessionsCIFixModel extends Disposable implements ISessionCIF
 		@IGitHubService private readonly _gitHubService: IGitHubService,
 		@IChatService private readonly _chatService: IChatService,
 		@ILogService private readonly _logService: ILogService,
-		@ISessionAgentMergeService private readonly _sessionAgentMergeService: ISessionAgentMergeService,
+		@ISessionAgentMergeService private readonly _sessionAgentMergeService: ISessionAgentMergeService
 	) {
 		super();
 	}
@@ -74,13 +73,26 @@ export class BlockedSessionsCIFixModel extends Disposable implements ISessionCIF
 	 * that are not drafts and whose CI Agent Merge does not fix. Once a fix has been requested for a pull request's
 	 * current head commit, it is skipped until a new commit lands (mirrors the chat input CI banner).
 	 */
-	private _findFailingCIModel(session: ISession, reader: IReader | undefined, acquire: <T extends IDisposable>(reference: T) => T): GitHubPullRequestCIModel | undefined {
+	private _findFailingCIModel(
+		session: ISession,
+		reader: IReader | undefined,
+		acquire: <T extends IDisposable>(reference: T) => T
+	): GitHubPullRequestCIModel | undefined {
 		for (const pullRequest of getSessionPullRequests(session, reader)) {
-			const livePR = acquire(this._gitHubService.createPullRequestModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number)).object.pullRequest.read(reader);
-			if (!livePR || livePR.isDraft || livePR.state !== GitHubPullRequestState.Open || isPullRequestCIFixedByAgentMerge(session, pullRequest, this._sessionAgentMergeService, reader)) {
+			const livePR = acquire(
+				this._gitHubService.createPullRequestModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number)
+			).object.pullRequest.read(reader);
+			if (
+				!livePR ||
+				livePR.isDraft ||
+				livePR.state !== GitHubPullRequestState.Open ||
+				isPullRequestCIFixedByAgentMerge(session, pullRequest, this._sessionAgentMergeService, reader)
+			) {
 				continue;
 			}
-			const ciModel = acquire(this._gitHubService.createPullRequestCIModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number, livePR.headSha)).object;
+			const ciModel = acquire(
+				this._gitHubService.createPullRequestCIModelReference(pullRequest.owner, pullRequest.repo, pullRequest.number, livePR.headSha)
+			).object;
 			if (!ciModel.fixRequested.read(reader) && ciModel.requiredChecks.read(reader)?.failed.length) {
 				return ciModel;
 			}

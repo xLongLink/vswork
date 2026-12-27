@@ -694,13 +694,26 @@ declare module 'vscode' {
 	 * {@link ChatDebugAgentResponseEvent} from resolve, which will be
 	 * automatically converted to structured message content.
 	 */
-	export type ChatDebugResolvedEventContent = ChatDebugEventTextContent | ChatDebugEventMessageContent | ChatDebugEventToolCallContent | ChatDebugEventModelTurnContent | ChatDebugEventHookContent | ChatDebugUserMessageEvent | ChatDebugAgentResponseEvent;
+	export type ChatDebugResolvedEventContent =
+		| ChatDebugEventTextContent
+		| ChatDebugEventMessageContent
+		| ChatDebugEventToolCallContent
+		| ChatDebugEventModelTurnContent
+		| ChatDebugEventHookContent
+		| ChatDebugUserMessageEvent
+		| ChatDebugAgentResponseEvent;
 
 	/**
 	 * Union of all chat debug event types. Each type is a class,
 	 * following the same pattern as {@link ChatResponsePart}.
 	 */
-	export type ChatDebugEvent = ChatDebugToolCallEvent | ChatDebugModelTurnEvent | ChatDebugGenericEvent | ChatDebugSubagentInvocationEvent | ChatDebugUserMessageEvent | ChatDebugAgentResponseEvent;
+	export type ChatDebugEvent =
+		| ChatDebugToolCallEvent
+		| ChatDebugModelTurnEvent
+		| ChatDebugGenericEvent
+		| ChatDebugSubagentInvocationEvent
+		| ChatDebugUserMessageEvent
+		| ChatDebugAgentResponseEvent;
 
 	/**
 	 * A provider that supplies debug events for a chat session.
@@ -716,11 +729,7 @@ declare module 'vscode' {
 		 * @param token A cancellation token.
 		 * @returns Initial events, if any.
 		 */
-		provideChatDebugLog(
-			sessionResource: Uri,
-			progress: Progress<ChatDebugEvent>,
-			token: CancellationToken
-		): ProviderResult<ChatDebugEvent[]>;
+		provideChatDebugLog(sessionResource: Uri, progress: Progress<ChatDebugEvent>, token: CancellationToken): ProviderResult<ChatDebugEvent[]>;
 
 		/**
 		 * Optionally resolve the full contents of a debug event by its id.
@@ -731,10 +740,7 @@ declare module 'vscode' {
 		 * @param token A cancellation token.
 		 * @returns The resolved event content to be displayed in the debug detail view.
 		 */
-		resolveChatDebugLogEvent?(
-			eventId: string,
-			token: CancellationToken
-		): ProviderResult<ChatDebugResolvedEventContent>;
+		resolveChatDebugLogEvent?(eventId: string, token: CancellationToken): ProviderResult<ChatDebugResolvedEventContent>;
 
 		/**
 		 * Export the debug log for a chat session as a serialized byte array.
@@ -746,11 +752,7 @@ declare module 'vscode' {
 		 * @param token A cancellation token.
 		 * @returns The serialized debug log data, or undefined if export is not available.
 		 */
-		provideChatDebugLogExport?(
-			sessionResource: Uri,
-			options: ChatDebugLogExportOptions,
-			token: CancellationToken
-		): ProviderResult<Uint8Array>;
+		provideChatDebugLogExport?(sessionResource: Uri, options: ChatDebugLogExportOptions, token: CancellationToken): ProviderResult<Uint8Array>;
 
 		/**
 		 * Import a previously exported debug log from a serialized byte array.
@@ -762,10 +764,7 @@ declare module 'vscode' {
 		 * @param token A cancellation token.
 		 * @returns The imported session info, or undefined if import failed.
 		 */
-		resolveChatDebugLogImport?(
-			data: Uint8Array,
-			token: CancellationToken
-		): ProviderResult<ChatDebugLogImportResult>;
+		resolveChatDebugLogImport?(data: Uint8Array, token: CancellationToken): ProviderResult<ChatDebugLogImportResult>;
 
 		/**
 		 * Return session resource URIs that have debug log data available,
@@ -774,9 +773,7 @@ declare module 'vscode' {
 		 * @param token A cancellation token.
 		 * @returns Session URIs with available debug data and optional titles.
 		 */
-		provideAvailableDebugSessionResources?(
-			token: CancellationToken
-		): ProviderResult<{ uri: Uri; title?: string }[]>;
+		provideAvailableDebugSessionResources?(token: CancellationToken): ProviderResult<{ uri: Uri; title?: string }[]>;
 	}
 
 	export namespace chat {

@@ -10,56 +10,65 @@ import { escapeModelIdForTelemetry, normalizeModelRouterTelemetryId, TelemetryCo
 import { cleanData, cleanRemoteAuthority, getTelemetryLevel } from '../../common/telemetryUtils.js';
 
 suite('TelemetryUtils', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('getTelemetryLevel fails closed for invalid configuration', () => {
-		assert.deepStrictEqual([
-			getTelemetryLevel(new TestConfigurationService()),
-			getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': TelemetryConfiguration.ON })),
-			getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': TelemetryConfiguration.ERROR })),
-			getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': TelemetryConfiguration.CRASH })),
-			getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': TelemetryConfiguration.OFF })),
-			getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': 'invalid' })),
-			getTelemetryLevel(new class extends TestConfigurationService {
-				override getValue<T>(): T {
-					return null!;
-				}
-			}()),
-		], [
-			TelemetryLevel.USAGE,
-			TelemetryLevel.USAGE,
-			TelemetryLevel.ERROR,
-			TelemetryLevel.CRASH,
-			TelemetryLevel.NONE,
-			TelemetryLevel.NONE,
-			TelemetryLevel.NONE,
-		]);
+		assert.deepStrictEqual(
+			[
+				getTelemetryLevel(new TestConfigurationService()),
+				getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': TelemetryConfiguration.ON })),
+				getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': TelemetryConfiguration.ERROR })),
+				getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': TelemetryConfiguration.CRASH })),
+				getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': TelemetryConfiguration.OFF })),
+				getTelemetryLevel(new TestConfigurationService({ 'telemetry.telemetryLevel': 'invalid' })),
+				getTelemetryLevel(
+					new (class extends TestConfigurationService {
+						override getValue<T>(): T {
+							return null!;
+						}
+					})()
+				)
+			],
+			[
+				TelemetryLevel.USAGE,
+				TelemetryLevel.USAGE,
+				TelemetryLevel.ERROR,
+				TelemetryLevel.CRASH,
+				TelemetryLevel.NONE,
+				TelemetryLevel.NONE,
+				TelemetryLevel.NONE
+			]
+		);
 	});
 
 	suite('cleanData', () => {
-
 		test('redacts command-line credentials and shortened API keys', () => {
 			const placeholder = 'PLACEHOLDER';
-			assert.deepStrictEqual(cleanData({
-				shortenedGoogleApiKey: `"maps": "AIza${'A1b2C3d4E5'.repeat(3)}",`,
-				plinkPassword: `plink.exe -ssh -batch -l some-user -pw '${placeholder}' build-host "uptime"`,
-				openSslPassword: `openssl enc -aes-256-cbc -pass pass:${placeholder} -in notes.txt`,
-				windowsPassword: `runas /user:admin /pass:${placeholder} app.exe`,
-				sshpassPassword: `sshpass -p ${placeholder} ssh deploy@buildbox`,
-				curlBasicAuth: `curl -sS -u admin:${placeholder} api.internal:8080`,
-				curlAttachedBasicAuth: `curl -sS -uadmin:${placeholder} api.internal:8080`,
-				curlShortPassword: 'curl -sS -u admin:x api.internal:8080',
-			}, []), {
-				shortenedGoogleApiKey: '<REDACTED: Google API Key>',
-				plinkPassword: '<REDACTED: CLI Password Flag>',
-				openSslPassword: '<REDACTED: CLI Password Flag>',
-				windowsPassword: '<REDACTED: CLI Password Flag>',
-				sshpassPassword: '<REDACTED: CLI Password Flag>',
-				curlBasicAuth: '<REDACTED: CLI Basic Auth>',
-				curlAttachedBasicAuth: '<REDACTED: CLI Basic Auth>',
-				curlShortPassword: '<REDACTED: CLI Basic Auth>',
-			});
+			assert.deepStrictEqual(
+				cleanData(
+					{
+						shortenedGoogleApiKey: `"maps": "AIza${'A1b2C3d4E5'.repeat(3)}",`,
+						plinkPassword: `plink.exe -ssh -batch -l some-user -pw '${placeholder}' build-host "uptime"`,
+						openSslPassword: `openssl enc -aes-256-cbc -pass pass:${placeholder} -in notes.txt`,
+						windowsPassword: `runas /user:admin /pass:${placeholder} app.exe`,
+						sshpassPassword: `sshpass -p ${placeholder} ssh deploy@buildbox`,
+						curlBasicAuth: `curl -sS -u admin:${placeholder} api.internal:8080`,
+						curlAttachedBasicAuth: `curl -sS -uadmin:${placeholder} api.internal:8080`,
+						curlShortPassword: 'curl -sS -u admin:x api.internal:8080'
+					},
+					[]
+				),
+				{
+					shortenedGoogleApiKey: '<REDACTED: Google API Key>',
+					plinkPassword: '<REDACTED: CLI Password Flag>',
+					openSslPassword: '<REDACTED: CLI Password Flag>',
+					windowsPassword: '<REDACTED: CLI Password Flag>',
+					sshpassPassword: '<REDACTED: CLI Password Flag>',
+					curlBasicAuth: '<REDACTED: CLI Basic Auth>',
+					curlAttachedBasicAuth: '<REDACTED: CLI Basic Auth>',
+					curlShortPassword: '<REDACTED: CLI Basic Auth>'
+				}
+			);
 		});
 
 		test('does not redact common command-line flags', () => {
@@ -70,26 +79,31 @@ suite('TelemetryUtils', () => {
 				dockerAttached: 'docker exec -u0:0 container sh',
 				msbuild: 'dotnet build /p:Configuration=Release /p:Platform=x64',
 				jest: 'npx jest --passWithNoTests --ci',
-				git: 'git push -u origin main',
+				git: 'git push -u origin main'
 			};
 			assert.deepStrictEqual(cleanData(commands, []), commands);
 		});
 
 		test('removes OneDrive organization names from paths', () => {
-			assert.deepStrictEqual(cleanData({
-				path: `Set-Location 'C:\\Users\\someone\\OneDrive - Contoso Corporation\\Documents\\repo'; git status`,
-				pathWithApostrophe: `Set-Location 'C:\\Users\\someone\\OneDrive - O'Brien Holdings\\Documents\\repo'; git status`,
-				text: 'Could not sync "OneDrive - Contoso Corporation" folder',
-			}, []), {
-				path: `Set-Location '<REDACTED: user-file-path>'; git status`,
-				pathWithApostrophe: `Set-Location '<REDACTED: user-file-path>'; git status`,
-				text: 'Could not sync "OneDrive" folder',
-			});
+			assert.deepStrictEqual(
+				cleanData(
+					{
+						path: `Set-Location 'C:\\Users\\someone\\OneDrive - Contoso Corporation\\Documents\\repo'; git status`,
+						pathWithApostrophe: `Set-Location 'C:\\Users\\someone\\OneDrive - O'Brien Holdings\\Documents\\repo'; git status`,
+						text: 'Could not sync "OneDrive - Contoso Corporation" folder'
+					},
+					[]
+				),
+				{
+					path: `Set-Location '<REDACTED: user-file-path>'; git status`,
+					pathWithApostrophe: `Set-Location '<REDACTED: user-file-path>'; git status`,
+					text: 'Could not sync "OneDrive" folder'
+				}
+			);
 		});
 	});
 
 	suite('cleanRemoteAuthority', () => {
-
 		test('returns "none" when remoteAuthority is undefined', () => {
 			const config = {
 				remoteExtensionTips: { 'ssh-remote': {} },
@@ -201,14 +215,17 @@ suite('TelemetryUtils', () => {
 
 	suite('model ids', () => {
 		test('model routers report as modelRouter, since their names are written by users', () => {
-			assert.deepStrictEqual([
-				normalizeModelRouterTelemetryId('model-router:secret'),
-				normalizeModelRouterTelemetryId('copilotcli:model-router:secret'),
-				normalizeModelRouterTelemetryId('claude-opus-5'),
-				normalizeModelRouterTelemetryId(undefined),
-				escapeModelIdForTelemetry('copilot/model-router:secret'),
-				escapeModelIdForTelemetry('azure/gpt-5'),
-			], ['modelRouter', 'modelRouter', 'claude-opus-5', undefined, 'modelRouter', 'azure|gpt-5']);
+			assert.deepStrictEqual(
+				[
+					normalizeModelRouterTelemetryId('model-router:secret'),
+					normalizeModelRouterTelemetryId('copilotcli:model-router:secret'),
+					normalizeModelRouterTelemetryId('claude-opus-5'),
+					normalizeModelRouterTelemetryId(undefined),
+					escapeModelIdForTelemetry('copilot/model-router:secret'),
+					escapeModelIdForTelemetry('azure/gpt-5')
+				],
+				['modelRouter', 'modelRouter', 'claude-opus-5', undefined, 'modelRouter', 'azure|gpt-5']
+			);
 		});
 	});
 });

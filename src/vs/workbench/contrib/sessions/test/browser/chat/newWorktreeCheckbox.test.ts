@@ -13,7 +13,6 @@ import { NullHoverService } from '../../../../../../platform/hover/test/browser/
 import { NewWorktreeCheckbox } from '../../../browser/chat/newWorktreeCheckbox.js';
 
 suite('NewWorktreeCheckbox', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** A workspace picker row with a dropdown chip, as the picker renders its triggers, and New Worktree beside it. */
@@ -24,13 +23,21 @@ suite('NewWorktreeCheckbox', () => {
 		append(sibling, $('span.sessions-chat-dropdown-label', undefined, 'Workspace'));
 		const visible = observableValue('visible', true);
 		const changed = observableSignal('changed');
-		const checkbox = disposables.add(new NewWorktreeCheckbox(row, {
-			isSelected: () => choice.selected,
-			setSelected: value => {
-				choice.choices.push(value);
-				return Promise.resolve(true);
-			},
-		}, visible, reader => changed.read(reader), NullHoverService));
+		const checkbox = disposables.add(
+			new NewWorktreeCheckbox(
+				row,
+				{
+					isSelected: () => choice.selected,
+					setSelected: value => {
+						choice.choices.push(value);
+						return Promise.resolve(true);
+					}
+				},
+				visible,
+				reader => changed.read(reader),
+				NullHoverService
+			)
+		);
 		return { checkbox, sibling, visible, changed };
 	}
 
@@ -51,18 +58,21 @@ suite('NewWorktreeCheckbox', () => {
 		visible.set(false, undefined);
 		const hidden = state();
 
-		assert.deepStrictEqual({ label: label.textContent, ariaLabel: box.getAttribute('aria-label'), initial, clicked, choices: choice.choices, configured, hidden }, {
-			label: 'New Worktree',
-			ariaLabel: 'New Worktree',
-			initial: { checked: 'false', shown: true },
-			clicked: { checked: 'true', shown: true },
-			choices: [true],
-			configured: { checked: 'true', shown: true },
-			hidden: { checked: 'true', shown: false },
-		});
+		assert.deepStrictEqual(
+			{ label: label.textContent, ariaLabel: box.getAttribute('aria-label'), initial, clicked, choices: choice.choices, configured, hidden },
+			{
+				label: 'New Worktree',
+				ariaLabel: 'New Worktree',
+				initial: { checked: 'false', shown: true },
+				clicked: { checked: 'true', shown: true },
+				choices: [true],
+				configured: { checked: 'true', shown: true },
+				hidden: { checked: 'true', shown: false }
+			}
+		);
 	});
 
-	test('is a chip of the picker\'s row, as its dropdown chips are: a 14px box, and its label and row as theirs', () => {
+	test(`is a chip of the picker's row, as its dropdown chips are: a 14px box, and its label and row as theirs`, () => {
 		const { checkbox, sibling } = render({ selected: false, choices: [] });
 		const box = checkbox.element.querySelector<HTMLElement>('[role="checkbox"]')!;
 		const row = box.parentElement!;
@@ -70,18 +80,21 @@ suite('NewWorktreeCheckbox', () => {
 		const siblingLabel = sibling.querySelector<HTMLElement>('span')!;
 		const fontSize = (element: HTMLElement) => mainWindow.getComputedStyle(element).fontSize;
 
-		assert.deepStrictEqual({
-			box: { width: box.offsetWidth, height: box.offsetHeight },
-			slot: checkbox.element.classList.contains('sessions-chat-picker-slot'),
-			row: row.className === sibling.className,
-			label: label.className === siblingLabel.className,
-			labelFontAsSibling: fontSize(label) === fontSize(siblingLabel),
-		}, {
-			box: { width: 14, height: 14 },
-			slot: true,
-			row: true,
-			label: true,
-			labelFontAsSibling: true,
-		});
+		assert.deepStrictEqual(
+			{
+				box: { width: box.offsetWidth, height: box.offsetHeight },
+				slot: checkbox.element.classList.contains('sessions-chat-picker-slot'),
+				row: row.className === sibling.className,
+				label: label.className === siblingLabel.className,
+				labelFontAsSibling: fontSize(label) === fontSize(siblingLabel)
+			},
+			{
+				box: { width: 14, height: 14 },
+				slot: true,
+				row: true,
+				label: true,
+				labelFontAsSibling: true
+			}
+		);
 	});
 });

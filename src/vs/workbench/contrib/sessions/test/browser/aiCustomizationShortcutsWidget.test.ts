@@ -25,7 +25,10 @@ import { ILanguageModelToolsService, IToolSet } from '../../../chat/common/tools
 import { workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
 import { AICustomizationShortcutsWidget } from '../../browser/aiCustomizationShortcutsWidget.js';
 import { IAICustomizationMcpServerCountService } from '../../browser/customizationMcpServerCount.js';
-import { IAgentHostCustomizationService, NullAgentHostCustomizationService } from '../../../chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
+import {
+	IAgentHostCustomizationService,
+	NullAgentHostCustomizationService
+} from '../../../chat/browser/agentSessions/agentHost/agentHostCustomizationService.js';
 
 function createInstantiationService(disposables: Pick<DisposableStore, 'add'>): TestInstantiationService {
 	const instantiationService = workbenchInstantiationService({}, disposables);
@@ -33,20 +36,20 @@ function createInstantiationService(disposables: Pick<DisposableStore, 'add'>): 
 	instantiationService.stub(IAICustomizationItemsModel, {
 		getCount: () => constObservable(1),
 		getPluginCount: () => constObservable(1),
-		whenSectionLoaded: async () => { },
+		whenSectionLoaded: async () => {}
 	});
 	instantiationService.stub(IAICustomizationMcpServerCountService, { count: constObservable(1) });
 	instantiationService.stub(IAgentHostCustomizationService, new NullAgentHostCustomizationService());
 	instantiationService.stub(ILanguageModelToolsService, { toolSets: constObservable<readonly IToolSet[]>([]) });
 	instantiationService.stub(IAgentHostToolSetEnablementService, {
-		observe: () => constObservable({ toolSets: new Map<string, boolean>(), tools: new Map<string, boolean>() }),
+		observe: () => constObservable({ toolSets: new Map<string, boolean>(), tools: new Map<string, boolean>() })
 	});
 	const descriptor = upcastPartial<IHarnessDescriptor>({ id: 'test', label: 'Test', icon: Codicon.extensions });
 	instantiationService.stub(ICustomizationHarnessService, {
 		activeHarness: constObservable('test'),
 		activeSessionResource: constObservable(URI.parse('test:/session')),
 		availableHarnesses: constObservable([descriptor]),
-		getActiveDescriptor: () => descriptor,
+		getActiveDescriptor: () => descriptor
 	});
 	instantiationService.stub(IAICustomizationWorkspaceService, { managementSections: [] });
 	return instantiationService;
@@ -97,21 +100,30 @@ suite('AI customization shortcuts header', () => {
 		const clicks = [bounds.left + 1, bounds.right - 1, labelBounds.left + labelBounds.width / 2].map(clickAt);
 		const hoverStyle = mainWindow.getComputedStyle(header, '::before');
 
-		assert.deepStrictEqual({
-			insideHeader: clicks.map(({ target }) => header.contains(target)),
-			lastHitIsDescendant: clicks[2].target !== header,
-			expanded: clicks.map(({ expanded }) => expanded),
-			hoverInsets: [hoverStyle.left, hoverStyle.right],
-		}, {
-			insideHeader: [true, true, true],
-			lastHitIsDescendant: true,
-			expanded: ['false', 'true', 'false'],
-			hoverInsets: ['4px', '4px'],
-		});
+		assert.deepStrictEqual(
+			{
+				insideHeader: clicks.map(({ target }) => header.contains(target)),
+				lastHitIsDescendant: clicks[2].target !== header,
+				expanded: clicks.map(({ expanded }) => expanded),
+				hoverInsets: [hoverStyle.left, hoverStyle.right]
+			},
+			{
+				insideHeader: [true, true, true],
+				lastHitIsDescendant: true,
+				expanded: ['false', 'true', 'false'],
+				hoverInsets: ['4px', '4px']
+			}
+		);
 	});
 
 	test('keeps the hover geometry when size tokens are unavailable', () => {
-		for (const token of ['--vscode-spacing-size40', '--vscode-spacing-size60', '--vscode-spacing-size100', '--vscode-cornerRadius-small', '--vscode-strokeThickness']) {
+		for (const token of [
+			'--vscode-spacing-size40',
+			'--vscode-spacing-size60',
+			'--vscode-spacing-size100',
+			'--vscode-cornerRadius-small',
+			'--vscode-strokeThickness'
+		]) {
 			invalidateToken(token);
 		}
 		header.click();
@@ -119,19 +131,22 @@ suite('AI customization shortcuts header', () => {
 		const headerStyle = mainWindow.getComputedStyle(header);
 		const hoverStyle = mainWindow.getComputedStyle(header, '::before');
 
-		assert.deepStrictEqual({
-			padding: [headerStyle.paddingTop, headerStyle.paddingRight],
-			insets: [hoverStyle.left, hoverStyle.right],
-			radius: hoverStyle.borderTopLeftRadius,
-			outline: [headerStyle.outlineStyle, headerStyle.outlineWidth, headerStyle.outlineOffset],
-			fillOutline: hoverStyle.outlineStyle,
-		}, {
-			padding: ['6px', '10px'],
-			insets: ['4px', '4px'],
-			radius: '4px',
-			outline: ['dashed', '1px', '-1px'],
-			fillOutline: 'none',
-		});
+		assert.deepStrictEqual(
+			{
+				padding: [headerStyle.paddingTop, headerStyle.paddingRight],
+				insets: [hoverStyle.left, hoverStyle.right],
+				radius: hoverStyle.borderTopLeftRadius,
+				outline: [headerStyle.outlineStyle, headerStyle.outlineWidth, headerStyle.outlineOffset],
+				fillOutline: hoverStyle.outlineStyle
+			},
+			{
+				padding: ['6px', '10px'],
+				insets: ['4px', '4px'],
+				radius: '4px',
+				outline: ['dashed', '1px', '-1px'],
+				fillOutline: 'none'
+			}
+		);
 	});
 
 	test('pairs the hover background with themed text and a contrast outline', () => {
@@ -145,7 +160,7 @@ suite('AI customization shortcuts header', () => {
 			label: mainWindow.getComputedStyle(label).color,
 			count: mainWindow.getComputedStyle(count).color,
 			chevron: mainWindow.getComputedStyle(chevron).color,
-			chevronOpacity: mainWindow.getComputedStyle(chevron).opacity,
+			chevronOpacity: mainWindow.getComputedStyle(chevron).opacity
 		});
 		const hoverStyle = mainWindow.getComputedStyle(header, '::before');
 		const themed = colors();
@@ -156,13 +171,16 @@ suite('AI customization shortcuts header', () => {
 		invalidateToken('--vscode-list-hoverForeground');
 		const fallback = colors();
 
-		assert.deepStrictEqual({ background, outline, fillOutline, themed, fallback }, {
-			background: 'rgb(240, 240, 240)',
-			outline: ['dashed', 'rgb(255, 0, 0)'],
-			fillOutline: 'none',
-			themed: { label: 'rgb(0, 0, 0)', count: 'rgb(0, 0, 0)', chevron: 'rgb(0, 0, 0)', chevronOpacity: '1' },
-			fallback: { label: 'rgb(255, 255, 255)', count: 'rgb(200, 200, 200)', chevron: 'rgb(200, 200, 200)', chevronOpacity: '1' },
-		});
+		assert.deepStrictEqual(
+			{ background, outline, fillOutline, themed, fallback },
+			{
+				background: 'rgb(240, 240, 240)',
+				outline: ['dashed', 'rgb(255, 0, 0)'],
+				fillOutline: 'none',
+				themed: { label: 'rgb(0, 0, 0)', count: 'rgb(0, 0, 0)', chevron: 'rgb(0, 0, 0)', chevronOpacity: '1' },
+				fallback: { label: 'rgb(255, 255, 255)', count: 'rgb(200, 200, 200)', chevron: 'rgb(200, 200, 200)', chevronOpacity: '1' }
+			}
+		);
 	});
 
 	test('preserves the hover outline after pointer focus and the keyboard focus ring', function () {
@@ -194,13 +212,13 @@ suite('AI customization shortcuts header', () => {
 				focused: mainWindow.document.activeElement === header,
 				focusVisible: header.matches(':focus-visible'),
 				outline: [mainWindow.getComputedStyle(header).outlineStyle, mainWindow.getComputedStyle(header).outlineColor],
-				fillOutline: mainWindow.getComputedStyle(header, '::before').outlineStyle,
+				fillOutline: mainWindow.getComputedStyle(header, '::before').outlineStyle
 			};
 
 			header.click();
 			const expanded = {
 				outline: [mainWindow.getComputedStyle(header).outlineStyle, mainWindow.getComputedStyle(header).outlineColor],
-				fillOutline: mainWindow.getComputedStyle(header, '::before').outlineStyle,
+				fillOutline: mainWindow.getComputedStyle(header, '::before').outlineStyle
 			};
 			header.blur();
 			const keyboardFocus = { preventScroll: true, focusVisible: true };
@@ -209,15 +227,19 @@ suite('AI customization shortcuts header', () => {
 				focused: mainWindow.document.activeElement === header,
 				focusVisible: header.matches(':focus-visible'),
 				outline: [mainWindow.getComputedStyle(header).outlineStyle, mainWindow.getComputedStyle(header).outlineColor],
-				fillOutline: mainWindow.getComputedStyle(header, '::before').outlineStyle,
+				fillOutline: mainWindow.getComputedStyle(header, '::before').outlineStyle
 			};
 
-			assert.deepStrictEqual({ unhoveredBoundary, pointer, expanded, keyboard }, {
-				unhoveredBoundary: 'none',
-				pointer: { focused: true, focusVisible: false, outline: ['dashed', 'rgb(255, 0, 0)'], fillOutline: 'none' },
-				expanded: { outline: ['solid', 'rgb(255, 0, 0)'], fillOutline: 'none' },
-				keyboard: { focused: true, focusVisible: true, outline: ['solid', 'rgb(0, 0, 255)'], fillOutline: 'none' },
-			}, theme);
+			assert.deepStrictEqual(
+				{ unhoveredBoundary, pointer, expanded, keyboard },
+				{
+					unhoveredBoundary: 'none',
+					pointer: { focused: true, focusVisible: false, outline: ['dashed', 'rgb(255, 0, 0)'], fillOutline: 'none' },
+					expanded: { outline: ['solid', 'rgb(255, 0, 0)'], fillOutline: 'none' },
+					keyboard: { focused: true, focusVisible: true, outline: ['solid', 'rgb(0, 0, 255)'], fillOutline: 'none' }
+				},
+				theme
+			);
 		}
 	});
 });
@@ -233,13 +255,22 @@ suite('AI customization shortcuts list', () => {
 		let labels = ['Overview', 'Skills', 'More'];
 		const onDidChange = disposables.add(new Emitter<IMenuChangeEvent>());
 		const instantiationService = createInstantiationService(disposables);
-		instantiationService.stub(IMenuService, upcastPartial<IMenuService>({
-			createMenu: () => upcastPartial<IMenu>({
-				onDidChange: onDidChange.event,
-				getActions: () => [['navigation', labels.map(label => upcastPartial<MenuItemAction>({ id: label, label, tooltip: '', enabled: true, run: async () => { } }))]],
-				dispose: () => { },
-			}),
-		}));
+		instantiationService.stub(
+			IMenuService,
+			upcastPartial<IMenuService>({
+				createMenu: () =>
+					upcastPartial<IMenu>({
+						onDidChange: onDidChange.event,
+						getActions: () => [
+							[
+								'navigation',
+								labels.map(label => upcastPartial<MenuItemAction>({ id: label, label, tooltip: '', enabled: true, run: async () => {} }))
+							]
+						],
+						dispose: () => {}
+					})
+			})
+		);
 		disposables.add(instantiationService.createInstance(AICustomizationShortcutsWidget, container, undefined));
 		const items = () => [...container.querySelectorAll<HTMLElement>('.actions-container > .action-item')];
 		// Hidden Electron windows move focus without dispatching focus events, so dispatch them like a focused window.
@@ -268,7 +299,7 @@ suite('AI customization shortcuts list', () => {
 		};
 		const focused = () => {
 			const active = DOM.getActiveElement();
-			return active === outside ? 'outside' : labels[items().findIndex(item => item.contains(active))] ?? 'none';
+			return active === outside ? 'outside' : (labels[items().findIndex(item => item.contains(active))] ?? 'none');
 		};
 		const update = async (next: string[]) => {
 			// A focused window moves focus out of the focused item before updating the items removes it.
@@ -279,7 +310,7 @@ suite('AI customization shortcuts list', () => {
 			onDidChange.fire(upcastPartial<IMenuChangeEvent>({}));
 			await Promise.resolve();
 			// Tab and Shift+Tab move between tab stops, so they leave the list when it has only the focused one.
-			const tabStops = items().flatMap((item, index) => item.querySelector<HTMLElement>('.action-label')?.tabIndex === 0 ? [labels[index]] : []);
+			const tabStops = items().flatMap((item, index) => (item.querySelector<HTMLElement>('.action-label')?.tabIndex === 0 ? [labels[index]] : []));
 			return { focused: focused(), tabStops };
 		};
 
@@ -295,11 +326,14 @@ suite('AI customization shortcuts list', () => {
 		moveFocus(outside);
 		const focusLeftToOutside = await update(['Overview', 'Skills', 'More']);
 
-		assert.deepStrictEqual({ more, less, focusLeftToNothing, focusLeftToOutside }, {
-			more: { focused: 'Agents', tabStops: ['Agents'] },
-			less: { focused: 'More', tabStops: ['More'] },
-			focusLeftToNothing: { focused: 'none', tabStops: ['Overview'] },
-			focusLeftToOutside: { focused: 'outside', tabStops: ['Overview'] },
-		});
+		assert.deepStrictEqual(
+			{ more, less, focusLeftToNothing, focusLeftToOutside },
+			{
+				more: { focused: 'Agents', tabStops: ['Agents'] },
+				less: { focused: 'More', tabStops: ['More'] },
+				focusLeftToNothing: { focused: 'none', tabStops: ['Overview'] },
+				focusLeftToOutside: { focused: 'outside', tabStops: ['Overview'] }
+			}
+		);
 	});
 });

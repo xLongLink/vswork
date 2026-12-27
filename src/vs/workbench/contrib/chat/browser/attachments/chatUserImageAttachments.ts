@@ -43,7 +43,6 @@ export function getAddedImageIds(before: readonly IChatRequestVariableEntry[], a
 }
 
 class ChatUserImageAttachmentService extends Disposable implements IChatUserImageAttachmentService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidAttachImages = this._register(new Emitter<IChatUserImageAttachmentEvent>());

@@ -16,7 +16,13 @@ import { computeStringDiffWithMetadata } from '../../../../../editor/common/serv
 import { EditSources, TextModelEditSource } from '../../../../../editor/common/textModelEditSource.js';
 import { ServiceCollection } from '../../../../../platform/instantiation/common/serviceCollection.js';
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
-import { CombineStreamedChanges, DiffService, EditSourceData, IDocumentWithAnnotatedEdits, MinimizeEditsProcessor } from '../../browser/helpers/documentWithAnnotatedEdits.js';
+import {
+	CombineStreamedChanges,
+	DiffService,
+	EditSourceData,
+	IDocumentWithAnnotatedEdits,
+	MinimizeEditsProcessor
+} from '../../browser/helpers/documentWithAnnotatedEdits.js';
 
 suite('Documents with Annotated Edits', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -40,78 +46,86 @@ suite('Documents with Annotated Edits', () => {
 			await timeout(0);
 			await globalThis.gc!({ type: 'major', execution: 'async' });
 
-			assert.deepStrictEqual({
-				retainedSnapshots: snapshots.filter(snapshot => snapshot.deref() !== undefined).length,
-				publishedChanges: context.changes.length,
-				value: context.combined.value.get().value,
-			}, {
-				retainedSnapshots: 0,
-				publishedChanges: 81,
-				value: 'lastoriginal',
-			});
+			assert.deepStrictEqual(
+				{
+					retainedSnapshots: snapshots.filter(snapshot => snapshot.deref() !== undefined).length,
+					publishedChanges: context.changes.length,
+					value: context.combined.value.get().value
+				},
+				{
+					retainedSnapshots: 0,
+					publishedChanges: 81,
+					value: 'lastoriginal'
+				}
+			);
 		} finally {
 			context.disposables.dispose();
 		}
 	});
 
-	test('collapses streamed chat edits into one diff', () => runWithFakedTimers({}, async () => {
-		const context = setup('');
-		const source = chatEdit();
-		await timeout(0);
-
-		context.document.apply(StringEdit.insert(0, 'a'), source);
-		await timeout(500);
-		context.document.apply(StringEdit.insert(1, 'b'), source);
-		await timeout(1100);
-
-		assert.deepStrictEqual(context.changes, [{
-			value: 'ab',
-			source: 'ai/chat/sidebar',
-			replacements: [{ start: 0, endExclusive: 0, newText: 'ab' }],
-		}]);
-		context.disposables.dispose();
-	}));
-
-	test('keeps chat revisions separate after a one-second quiet gap', () => runWithFakedTimers({}, async () => {
-		const context = setup('original');
-		try {
+	test('collapses streamed chat edits into one diff', () =>
+		runWithFakedTimers({}, async () => {
+			const context = setup('');
+			const source = chatEdit();
 			await timeout(0);
-			context.document.apply(StringEdit.replace(OffsetRange.ofLength(8), 'A'.repeat(100)), chatEdit());
-			await timeout(1500);
-			context.document.apply(StringEdit.replace(OffsetRange.ofLength(100), 'B'.repeat(100)), chatEdit());
-			await timeout(1500);
-			assert.deepStrictEqual(context.changes.map(change => change.replacements), [
-				[{ start: 0, endExclusive: 8, newText: 'A'.repeat(100) }],
-				[{ start: 0, endExclusive: 100, newText: 'B'.repeat(100) }],
+
+			context.document.apply(StringEdit.insert(0, 'a'), source);
+			await timeout(500);
+			context.document.apply(StringEdit.insert(1, 'b'), source);
+			await timeout(1100);
+
+			assert.deepStrictEqual(context.changes, [
+				{
+					value: 'ab',
+					source: 'ai/chat/sidebar',
+					replacements: [{ start: 0, endExclusive: 0, newText: 'ab' }]
+				}
 			]);
-		} finally {
 			context.disposables.dispose();
-		}
-	}));
+		}));
 
-	test('preserves ordering when a user edit interrupts streamed chat edits', () => runWithFakedTimers({}, async () => {
-		const context = setup('');
-		await timeout(0);
+	test('keeps chat revisions separate after a one-second quiet gap', () =>
+		runWithFakedTimers({}, async () => {
+			const context = setup('original');
+			try {
+				await timeout(0);
+				context.document.apply(StringEdit.replace(OffsetRange.ofLength(8), 'A'.repeat(100)), chatEdit());
+				await timeout(1500);
+				context.document.apply(StringEdit.replace(OffsetRange.ofLength(100), 'B'.repeat(100)), chatEdit());
+				await timeout(1500);
+				assert.deepStrictEqual(
+					context.changes.map(change => change.replacements),
+					[[{ start: 0, endExclusive: 8, newText: 'A'.repeat(100) }], [{ start: 0, endExclusive: 100, newText: 'B'.repeat(100) }]]
+				);
+			} finally {
+				context.disposables.dispose();
+			}
+		}));
 
-		context.document.apply(StringEdit.insert(0, 'a'), chatEdit());
-		await timeout(500);
-		context.document.apply(StringEdit.insert(1, 'U'), EditSources.cursor({ kind: 'type' }));
-		await timeout(1100);
+	test('preserves ordering when a user edit interrupts streamed chat edits', () =>
+		runWithFakedTimers({}, async () => {
+			const context = setup('');
+			await timeout(0);
 
-		assert.deepStrictEqual(context.changes, [
-			{
-				value: 'a',
-				source: 'ai/chat/sidebar',
-				replacements: [{ start: 0, endExclusive: 0, newText: 'a' }],
-			},
-			{
-				value: 'aU',
-				source: 'user',
-				replacements: [{ start: 1, endExclusive: 1, newText: 'U' }],
-			},
-		]);
-		context.disposables.dispose();
-	}));
+			context.document.apply(StringEdit.insert(0, 'a'), chatEdit());
+			await timeout(500);
+			context.document.apply(StringEdit.insert(1, 'U'), EditSources.cursor({ kind: 'type' }));
+			await timeout(1100);
+
+			assert.deepStrictEqual(context.changes, [
+				{
+					value: 'a',
+					source: 'ai/chat/sidebar',
+					replacements: [{ start: 0, endExclusive: 0, newText: 'a' }]
+				},
+				{
+					value: 'aU',
+					source: 'user',
+					replacements: [{ start: 1, endExclusive: 1, newText: 'U' }]
+				}
+			]);
+			context.disposables.dispose();
+		}));
 
 	test('diffs disk reloads without counting unchanged text between hunks', async () => {
 		const context = setup('aaa\nuntouched\nzzz');
@@ -120,14 +134,16 @@ suite('Documents with Annotated Edits', () => {
 			context.document.apply(StringEdit.replace(OffsetRange.ofLength(17), 'AAA\nuntouched\nZZZ'), EditSources.reloadFromDisk());
 			await context.combined.waitForQueue();
 
-			assert.deepStrictEqual(context.changes, [{
-				value: 'AAA\nuntouched\nZZZ',
-				source: 'external',
-				replacements: [
-					{ start: 0, endExclusive: 3, newText: 'AAA' },
-					{ start: 14, endExclusive: 17, newText: 'ZZZ' },
-				],
-			}]);
+			assert.deepStrictEqual(context.changes, [
+				{
+					value: 'AAA\nuntouched\nZZZ',
+					source: 'external',
+					replacements: [
+						{ start: 0, endExclusive: 3, newText: 'AAA' },
+						{ start: 14, endExclusive: 17, newText: 'ZZZ' }
+					]
+				}
+			]);
 		} finally {
 			context.disposables.dispose();
 		}
@@ -146,18 +162,18 @@ suite('Documents with Annotated Edits', () => {
 				{
 					value: 'AAA\nmiddle\nzzz',
 					source: 'external',
-					replacements: [{ start: 0, endExclusive: 3, newText: 'AAA' }],
+					replacements: [{ start: 0, endExclusive: 3, newText: 'AAA' }]
 				},
 				{
 					value: 'AAA\nmiddle\nZZZ',
 					source: 'external',
-					replacements: [{ start: 11, endExclusive: 14, newText: 'ZZZ' }],
+					replacements: [{ start: 11, endExclusive: 14, newText: 'ZZZ' }]
 				},
 				{
 					value: 'AAA\nuser middle\nZZZ',
 					source: 'user',
-					replacements: [{ start: 4, endExclusive: 4, newText: 'user ' }],
-				},
+					replacements: [{ start: 4, endExclusive: 4, newText: 'user ' }]
+				}
 			]);
 		} finally {
 			context.disposables.dispose();
@@ -173,14 +189,16 @@ suite('Documents with Annotated Edits', () => {
 			context.document.apply(StringEdit.replace(OffsetRange.ofLength(before.length), after), EditSources.reloadFromDisk());
 			await context.combined.waitForQueue();
 
-			assert.deepStrictEqual(context.changes, [{
-				value: after,
-				source: 'external',
-				replacements: [
-					{ start: 0, endExclusive: 0, newText: '\t' },
-					{ start: before.indexOf('2'), endExclusive: before.indexOf('2') + 1, newText: '3' },
-				],
-			}]);
+			assert.deepStrictEqual(context.changes, [
+				{
+					value: after,
+					source: 'external',
+					replacements: [
+						{ start: 0, endExclusive: 0, newText: '\t' },
+						{ start: before.indexOf('2'), endExclusive: before.indexOf('2') + 1, newText: '3' }
+					]
+				}
+			]);
 		} finally {
 			context.disposables.dispose();
 		}
@@ -207,13 +225,16 @@ suite('Documents with Annotated Edits', () => {
 			await drained;
 			await context.combined.waitForQueue();
 
-			assert.deepStrictEqual({
-				boundaryValue,
-				publishedValues: context.changes.map(change => change.value),
-			}, {
-				boundaryValue: 'AAA\nuserZZZ',
-				publishedValues: ['AAA\nZZZ', 'AAA\nuserZZZ', 'AAA\nuserlaterZZZ'],
-			});
+			assert.deepStrictEqual(
+				{
+					boundaryValue,
+					publishedValues: context.changes.map(change => change.value)
+				},
+				{
+					boundaryValue: 'AAA\nuserZZZ',
+					publishedValues: ['AAA\nZZZ', 'AAA\nuserZZZ', 'AAA\nuserlaterZZZ']
+				}
+			);
 		} finally {
 			release.complete();
 			context.disposables.dispose();
@@ -225,47 +246,57 @@ suite('Documents with Annotated Edits', () => {
 		const document = disposables.add(new TestSourceDocument('hello world'));
 		const minimized = disposables.add(new MinimizeEditsProcessor(document));
 		const changes: Array<{ value: string; replacements: Array<{ start: number; endExclusive: number; newText: string }> }> = [];
-		disposables.add(runOnChange(minimized.value, (value, _previous, edits) => {
-			const edit = AnnotatedStringEdit.compose(edits.map(change => change.edit));
-			changes.push({
-				value: value.value,
-				replacements: edit.replacements.map(replacement => ({
-					start: replacement.replaceRange.start,
-					endExclusive: replacement.replaceRange.endExclusive,
-					newText: replacement.newText,
-				})),
-			});
-		}));
+		disposables.add(
+			runOnChange(minimized.value, (value, _previous, edits) => {
+				const edit = AnnotatedStringEdit.compose(edits.map(change => change.edit));
+				changes.push({
+					value: value.value,
+					replacements: edit.replacements.map(replacement => ({
+						start: replacement.replaceRange.start,
+						endExclusive: replacement.replaceRange.endExclusive,
+						newText: replacement.newText
+					}))
+				});
+			})
+		);
 
 		document.apply(StringEdit.replace(OffsetRange.ofLength(11), 'hello brave world'), chatEdit());
 
-		assert.deepStrictEqual(changes, [{
-			value: 'hello brave world',
-			replacements: [{ start: 5, endExclusive: 5, newText: ' brave' }],
-		}]);
+		assert.deepStrictEqual(changes, [
+			{
+				value: 'hello brave world',
+				replacements: [{ start: 5, endExclusive: 5, newText: ' brave' }]
+			}
+		]);
 		disposables.dispose();
 	});
 });
 
-function setup(initialValue: string, computeDiff: DiffService['computeDiff'] = async (original, modified) => computeStringDiffWithMetadata(original, modified, { maxComputationTimeMs: 500 }, 'advanced')) {
+function setup(
+	initialValue: string,
+	computeDiff: DiffService['computeDiff'] = async (original, modified) =>
+		computeStringDiffWithMetadata(original, modified, { maxComputationTimeMs: 500 }, 'advanced')
+) {
 	const disposables = new DisposableStore();
 	const instantiationService = disposables.add(new TestInstantiationService(new ServiceCollection(), false, undefined, true));
 	instantiationService.stubInstance(DiffService, { computeDiff });
 	const document = disposables.add(new TestSourceDocument(initialValue));
 	const combined = disposables.add(instantiationService.createInstance(CombineStreamedChanges<EditSourceData>, document));
 	const changes: Array<{ value: string; source: string; replacements: Array<{ start: number; endExclusive: number; newText: string }> }> = [];
-	disposables.add(runOnChange(combined.value, (value, _previous, edits) => {
-		const edit = AnnotatedStringEdit.compose(edits.map(change => change.edit));
-		changes.push({
-			value: value.value,
-			source: edit.replacements[0]?.data.source.toString(),
-			replacements: edit.replacements.map(replacement => ({
-				start: replacement.replaceRange.start,
-				endExclusive: replacement.replaceRange.endExclusive,
-				newText: replacement.newText,
-			})),
-		});
-	}));
+	disposables.add(
+		runOnChange(combined.value, (value, _previous, edits) => {
+			const edit = AnnotatedStringEdit.compose(edits.map(change => change.edit));
+			changes.push({
+				value: value.value,
+				source: edit.replacements[0]?.data.source.toString(),
+				replacements: edit.replacements.map(replacement => ({
+					start: replacement.replaceRange.start,
+					endExclusive: replacement.replaceRange.endExclusive,
+					newText: replacement.newText
+				}))
+			});
+		})
+	);
 	return { disposables, document, combined, changes };
 }
 
@@ -296,6 +327,6 @@ function chatEdit(): TextModelEditSource {
 		languageId: 'typescript',
 		mode: 'agent',
 		extensionId: undefined,
-		codeBlockSuggestionId: undefined,
+		codeBlockSuggestionId: undefined
 	});
 }

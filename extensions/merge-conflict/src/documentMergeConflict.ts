@@ -7,7 +7,6 @@ import * as vscode from 'vscode';
 import type TelemetryReporter from '@vscode/extension-telemetry';
 
 export class DocumentMergeConflict implements interfaces.IDocumentMergeConflict {
-
 	public range: vscode.Range;
 	public current: interfaces.IMergeRegion;
 	public incoming: interfaces.IMergeRegion;
@@ -15,7 +14,10 @@ export class DocumentMergeConflict implements interfaces.IDocumentMergeConflict 
 	public splitter: vscode.Range;
 	private applied = false;
 
-	constructor(descriptor: interfaces.IDocumentMergeConflictDescriptor, private readonly telemetryReporter: TelemetryReporter) {
+	constructor(
+		descriptor: interfaces.IDocumentMergeConflictDescriptor,
+		private readonly telemetryReporter: TelemetryReporter
+	) {
 		this.range = descriptor.range;
 		this.current = descriptor.current;
 		this.incoming = descriptor.incoming;
@@ -45,12 +47,11 @@ export class DocumentMergeConflict implements interfaces.IDocumentMergeConflict 
 		this.telemetryReporter.sendTelemetryEvent('mergeMarkers.accept', { resolution: commitTypeToString(type) });
 
 		if (edit) {
-
 			this.applyEdit(type, editor.document, edit);
 			return Promise.resolve(true);
 		}
 
-		return editor.edit((edit) => this.applyEdit(type, editor.document, edit));
+		return editor.edit(edit => this.applyEdit(type, editor.document, edit));
 	}
 
 	public applyEdit(type: interfaces.CommitType, document: vscode.TextDocument, edit: { replace(range: vscode.Range, newText: string): void }): void {
@@ -72,12 +73,10 @@ export class DocumentMergeConflict implements interfaces.IDocumentMergeConflict 
 			// Replace [ Conflict Range ] with [ Current Content ]
 			const content = document.getText(this.current.content);
 			this.replaceRangeWithContent(content, edit);
-		}
-		else if (type === interfaces.CommitType.Incoming) {
+		} else if (type === interfaces.CommitType.Incoming) {
 			const content = document.getText(this.incoming.content);
 			this.replaceRangeWithContent(content, edit);
-		}
-		else if (type === interfaces.CommitType.Both) {
+		} else if (type === interfaces.CommitType.Both) {
 			// Replace [ Conflict Range ] with [ Current Content ] + \n + [ Incoming Content ]
 
 			const currentContent = document.getText(this.current.content);

@@ -11,7 +11,6 @@ import { URI } from '../../common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from './utils.js';
 
 suite('Glob', () => {
-
 	// test('perf', () => {
 
 	// 	let patterns = [
@@ -481,8 +480,14 @@ suite('Glob', () => {
 		};
 
 		assert.strictEqual('**/*.js', glob.parse(expression)('test.js', undefined, hasSibling));
-		assert.strictEqual(glob.parse(expression)('test.js', undefined, () => false), null);
-		assert.strictEqual(glob.parse(expression)('test.js', undefined, name => name === 'te.ts'), null);
+		assert.strictEqual(
+			glob.parse(expression)('test.js', undefined, () => false),
+			null
+		);
+		assert.strictEqual(
+			glob.parse(expression)('test.js', undefined, name => name === 'te.ts'),
+			null
+		);
 		assert.strictEqual(glob.parse(expression)('test.js', undefined), null);
 
 		expression = {
@@ -495,8 +500,7 @@ suite('Glob', () => {
 
 		expression = {
 			// eslint-disable-next-line local/code-no-any-casts
-			'**/*.js': {
-			} as any
+			'**/*.js': {} as any
 		};
 
 		assert.strictEqual('**/*.js', glob.parse(expression)('test.js', undefined, hasSibling));
@@ -891,16 +895,26 @@ suite('Glob', () => {
 		assert.deepStrictEqual(glob.getBasenameTerms(glob.parse('{**/baz,**/foo}')), ['baz', 'foo']);
 		assert.deepStrictEqual(glob.getBasenameTerms(glob.parse('{**/baz/,**/foo/}')), ['baz', 'foo']);
 
-		assert.deepStrictEqual(glob.getBasenameTerms(glob.parse({
-			'**/foo': true,
-			'{**/bar,**/baz}': true,
-			'{**/bar2/,**/baz2/}': true,
-			'**/bulb': false
-		})), ['foo', 'bar', 'baz', 'bar2', 'baz2']);
-		assert.deepStrictEqual(glob.getBasenameTerms(glob.parse({
-			'**/foo': { when: '$(basename).zip' },
-			'**/bar': true
-		})), ['bar']);
+		assert.deepStrictEqual(
+			glob.getBasenameTerms(
+				glob.parse({
+					'**/foo': true,
+					'{**/bar,**/baz}': true,
+					'{**/bar2/,**/baz2/}': true,
+					'**/bulb': false
+				})
+			),
+			['foo', 'bar', 'baz', 'bar2', 'baz2']
+		);
+		assert.deepStrictEqual(
+			glob.getBasenameTerms(
+				glob.parse({
+					'**/foo': { when: '$(basename).zip' },
+					'**/bar': true
+				})
+			),
+			['bar']
+		);
 	});
 
 	test('expression/pattern optimization for basenames', function () {
@@ -908,37 +922,61 @@ suite('Glob', () => {
 		assert.deepStrictEqual(glob.getBasenameTerms(glob.parse('**/foo/**', { trimForExclusions: true })), ['foo']);
 
 		testOptimizationForBasenames('**/*.foo/**', [], [['baz/bar.foo/bar/baz', true]]);
-		testOptimizationForBasenames('**/foo/**', ['foo'], [['bar/foo', true], ['bar/foo/baz', false]]);
-		testOptimizationForBasenames('{**/baz/**,**/foo/**}', ['baz', 'foo'], [['bar/baz', true], ['bar/foo', true]]);
+		testOptimizationForBasenames(
+			'**/foo/**',
+			['foo'],
+			[
+				['bar/foo', true],
+				['bar/foo/baz', false]
+			]
+		);
+		testOptimizationForBasenames(
+			'{**/baz/**,**/foo/**}',
+			['baz', 'foo'],
+			[
+				['bar/baz', true],
+				['bar/foo', true]
+			]
+		);
 
-		testOptimizationForBasenames({
-			'**/foo/**': true,
-			'{**/bar/**,**/baz/**}': true,
-			'**/bulb/**': false
-		}, ['foo', 'bar', 'baz'], [
-			['bar/foo', '**/foo/**'],
-			['foo/bar', '{**/bar/**,**/baz/**}'],
-			['bar/nope', null!]
-		]);
+		testOptimizationForBasenames(
+			{
+				'**/foo/**': true,
+				'{**/bar/**,**/baz/**}': true,
+				'**/bulb/**': false
+			},
+			['foo', 'bar', 'baz'],
+			[
+				['bar/foo', '**/foo/**'],
+				['foo/bar', '{**/bar/**,**/baz/**}'],
+				['bar/nope', null!]
+			]
+		);
 
 		const siblings = ['baz', 'baz.zip', 'nope'];
 		const hasSibling = (name: string) => siblings.indexOf(name) !== -1;
-		testOptimizationForBasenames({
-			'**/foo/**': { when: '$(basename).zip' },
-			'**/bar/**': true
-		}, ['bar'], [
-			['bar/foo', null!],
-			['bar/foo/baz', null!],
-			['bar/foo/nope', null!],
-			['foo/bar', '**/bar/**'],
-		], [
-			null!,
-			hasSibling,
-			hasSibling
-		]);
+		testOptimizationForBasenames(
+			{
+				'**/foo/**': { when: '$(basename).zip' },
+				'**/bar/**': true
+			},
+			['bar'],
+			[
+				['bar/foo', null!],
+				['bar/foo/baz', null!],
+				['bar/foo/nope', null!],
+				['foo/bar', '**/bar/**']
+			],
+			[null!, hasSibling, hasSibling]
+		);
 	});
 
-	function testOptimizationForBasenames(pattern: string | glob.IExpression, basenameTerms: string[], matches: [string, string | boolean][], siblingsFns: ((name: string) => boolean)[] = []) {
+	function testOptimizationForBasenames(
+		pattern: string | glob.IExpression,
+		basenameTerms: string[],
+		matches: [string, string | boolean][],
+		siblingsFns: ((name: string) => boolean)[] = []
+	) {
 		const parsed = glob.parse(<glob.IExpression>pattern, { trimForExclusions: true });
 		assert.deepStrictEqual(glob.getBasenameTerms(parsed), basenameTerms);
 		matches.forEach(([text, result], i) => {
@@ -999,11 +1037,16 @@ suite('Glob', () => {
 		});
 		assert.deepStrictEqual(glob.getPathTerms(parsed), ['*/foo/bar', '*/foo2/bar2']);
 		assert.deepStrictEqual(glob.getBasenameTerms(parsed), ['bulb', 'bulb2']);
-		assert.deepStrictEqual(glob.getPathTerms(glob.parse({
-			'**/foo/bar': { when: '$(basename).zip' },
-			'**/bar/foo': true,
-			'**/bar2/foo2': true
-		})), ['*/bar/foo', '*/bar2/foo2']);
+		assert.deepStrictEqual(
+			glob.getPathTerms(
+				glob.parse({
+					'**/foo/bar': { when: '$(basename).zip' },
+					'**/bar/foo': true,
+					'**/bar2/foo2': true
+				})
+			),
+			['*/bar/foo', '*/bar2/foo2']
+		);
 	});
 
 	test('expression/pattern optimization for paths', function () {
@@ -1011,40 +1054,57 @@ suite('Glob', () => {
 		assert.deepStrictEqual(glob.getPathTerms(glob.parse('**/foo/bar/**', { trimForExclusions: true })), ['*/foo/bar']);
 
 		testOptimizationForPaths('**/*.foo/bar/**', [], [[nativeSep('baz/bar.foo/bar/baz'), true]]);
-		testOptimizationForPaths('**/foo/bar/**', ['*/foo/bar'], [[nativeSep('bar/foo/bar'), true], [nativeSep('bar/foo/bar/baz'), false]]);
+		testOptimizationForPaths(
+			'**/foo/bar/**',
+			['*/foo/bar'],
+			[
+				[nativeSep('bar/foo/bar'), true],
+				[nativeSep('bar/foo/bar/baz'), false]
+			]
+		);
 		// Not supported
 		// testOptimizationForPaths('{**/baz/bar/**,**/foo/bar/**}', ['*/baz/bar', '*/foo/bar'], [[nativeSep('bar/baz/bar'), true], [nativeSep('bar/foo/bar'), true]]);
 
-		testOptimizationForPaths({
-			'**/foo/bar/**': true,
-			// Not supported
-			// '{**/bar/bar/**,**/baz/bar/**}': true,
-			'**/bulb/bar/**': false
-		}, ['*/foo/bar'], [
-			[nativeSep('bar/foo/bar'), '**/foo/bar/**'],
-			// Not supported
-			// [nativeSep('foo/bar/bar'), '{**/bar/bar/**,**/baz/bar/**}'],
-			[nativeSep('/foo/bar/nope'), null!]
-		]);
+		testOptimizationForPaths(
+			{
+				'**/foo/bar/**': true,
+				// Not supported
+				// '{**/bar/bar/**,**/baz/bar/**}': true,
+				'**/bulb/bar/**': false
+			},
+			['*/foo/bar'],
+			[
+				[nativeSep('bar/foo/bar'), '**/foo/bar/**'],
+				// Not supported
+				// [nativeSep('foo/bar/bar'), '{**/bar/bar/**,**/baz/bar/**}'],
+				[nativeSep('/foo/bar/nope'), null!]
+			]
+		);
 
 		const siblings = ['baz', 'baz.zip', 'nope'];
 		const hasSibling = (name: string) => siblings.indexOf(name) !== -1;
-		testOptimizationForPaths({
-			'**/foo/123/**': { when: '$(basename).zip' },
-			'**/bar/123/**': true
-		}, ['*/bar/123'], [
-			[nativeSep('bar/foo/123'), null!],
-			[nativeSep('bar/foo/123/baz'), null!],
-			[nativeSep('bar/foo/123/nope'), null!],
-			[nativeSep('foo/bar/123'), '**/bar/123/**'],
-		], [
-			null!,
-			hasSibling,
-			hasSibling
-		]);
+		testOptimizationForPaths(
+			{
+				'**/foo/123/**': { when: '$(basename).zip' },
+				'**/bar/123/**': true
+			},
+			['*/bar/123'],
+			[
+				[nativeSep('bar/foo/123'), null!],
+				[nativeSep('bar/foo/123/baz'), null!],
+				[nativeSep('bar/foo/123/nope'), null!],
+				[nativeSep('foo/bar/123'), '**/bar/123/**']
+			],
+			[null!, hasSibling, hasSibling]
+		);
 	});
 
-	function testOptimizationForPaths(pattern: string | glob.IExpression, pathTerms: string[], matches: [string, string | boolean][], siblingsFns: ((name: string) => boolean)[] = []) {
+	function testOptimizationForPaths(
+		pattern: string | glob.IExpression,
+		pathTerms: string[],
+		matches: [string, string | boolean][],
+		siblingsFns: ((name: string) => boolean)[] = []
+	) {
 		const parsed = glob.parse(<glob.IExpression>pattern, { trimForExclusions: true });
 		assert.deepStrictEqual(glob.getPathTerms(parsed), pathTerms);
 		matches.forEach(([text, result], i) => {
@@ -1234,71 +1294,77 @@ suite('Glob', () => {
 
 	test('literal patterns without glob metacharacters', () => {
 		const longLiteral = '/users/userx/' + 'segment/'.repeat(5000) + 'file (1).go';
-		assert.deepStrictEqual({
-			absPosix: glob.match('/users/userx/my app (1)/file.go', '/users/userx/my app (1)/file.go'),
-			absBackslash: glob.match('/users/userx/my app (1)/file.go', '\\users\\userx\\my app (1)\\file.go'),
-			absMismatch: glob.match('/users/userx/my app (1)/file.go', '/users/userx/my app (1)/other.go'),
-			trailingSlash: glob.match('/users/userx/dir/', '/users/userx/dir'),
-			doubleTrailingSlash: glob.match('a//', 'a\\'),
-			rootSlashEmpty: glob.match('/', ''),
-			rootSlashSelf: glob.match('/', '/'),
-			backslashLiteral: glob.match('a\\b', 'a\\b'),
-			backslashNoSlash: glob.match('a\\b', 'a/b'),
-			ignoreCaseAscii: glob.match('/Users/UserX/File (1).GO', '/users/userx/file (1).go', { ignoreCase: true }),
-			caseSensitiveAscii: glob.match('/Users/UserX/File (1).GO', '/users/userx/file (1).go', { ignoreCase: false }),
-			ignoreCaseUnicode: glob.match('/Users/CAFÉ/File.go', '\\users\\café\\file.go', { ignoreCase: true }),
-			ignoreCaseSigma: glob.match('/Σ/file.go', '/ς/file.go', { ignoreCase: true }),
-			ignoreCaseSigmaBackslash: glob.match('/Σ/file.go', '\\ς\\file.go', { ignoreCase: true }),
-			ignoreCaseKelvin: glob.match('/\u212A/file.go', '/k/file.go', { ignoreCase: true }),
-			ignoreCaseLongS: glob.match('/\u017F/file.go', '/s/file.go', { ignoreCase: true }),
-			noSepIgnoreCaseAscii: glob.match('file (1).GO', 'FILE (1).go', { ignoreCase: true }),
-			noSepIgnoreCaseSigma: glob.match('Σ.go', 'ς.go', { ignoreCase: true }),
-			noSepIgnoreCaseKelvin: glob.match('\u212A.go', 'k.go', { ignoreCase: true }),
-			noSepIgnoreCaseLongS: glob.match('\u017F.go', 's.go', { ignoreCase: true }),
-			noSepCaseSensitiveSigma: glob.match('Σ.go', 'ς.go', { ignoreCase: false }),
-			longLiteralSelf: glob.match(longLiteral, longLiteral),
-			longLiteralOther: glob.match(longLiteral, '/users/userx/some/file.go'),
-		}, {
-			absPosix: true,
-			absBackslash: true,
-			absMismatch: false,
-			trailingSlash: true,
-			doubleTrailingSlash: true,
-			rootSlashEmpty: true,
-			rootSlashSelf: false,
-			backslashLiteral: true,
-			backslashNoSlash: false,
-			ignoreCaseAscii: true,
-			caseSensitiveAscii: false,
-			ignoreCaseUnicode: true,
-			ignoreCaseSigma: true,
-			ignoreCaseSigmaBackslash: true,
-			ignoreCaseKelvin: false,
-			ignoreCaseLongS: false,
-			noSepIgnoreCaseAscii: true,
-			noSepIgnoreCaseSigma: true,
-			noSepIgnoreCaseKelvin: false,
-			noSepIgnoreCaseLongS: false,
-			noSepCaseSensitiveSigma: false,
-			longLiteralSelf: true,
-			longLiteralOther: false,
-		});
+		assert.deepStrictEqual(
+			{
+				absPosix: glob.match('/users/userx/my app (1)/file.go', '/users/userx/my app (1)/file.go'),
+				absBackslash: glob.match('/users/userx/my app (1)/file.go', '\\users\\userx\\my app (1)\\file.go'),
+				absMismatch: glob.match('/users/userx/my app (1)/file.go', '/users/userx/my app (1)/other.go'),
+				trailingSlash: glob.match('/users/userx/dir/', '/users/userx/dir'),
+				doubleTrailingSlash: glob.match('a//', 'a\\'),
+				rootSlashEmpty: glob.match('/', ''),
+				rootSlashSelf: glob.match('/', '/'),
+				backslashLiteral: glob.match('a\\b', 'a\\b'),
+				backslashNoSlash: glob.match('a\\b', 'a/b'),
+				ignoreCaseAscii: glob.match('/Users/UserX/File (1).GO', '/users/userx/file (1).go', { ignoreCase: true }),
+				caseSensitiveAscii: glob.match('/Users/UserX/File (1).GO', '/users/userx/file (1).go', { ignoreCase: false }),
+				ignoreCaseUnicode: glob.match('/Users/CAFÉ/File.go', '\\users\\café\\file.go', { ignoreCase: true }),
+				ignoreCaseSigma: glob.match('/Σ/file.go', '/ς/file.go', { ignoreCase: true }),
+				ignoreCaseSigmaBackslash: glob.match('/Σ/file.go', '\\ς\\file.go', { ignoreCase: true }),
+				ignoreCaseKelvin: glob.match('/\u212A/file.go', '/k/file.go', { ignoreCase: true }),
+				ignoreCaseLongS: glob.match('/\u017F/file.go', '/s/file.go', { ignoreCase: true }),
+				noSepIgnoreCaseAscii: glob.match('file (1).GO', 'FILE (1).go', { ignoreCase: true }),
+				noSepIgnoreCaseSigma: glob.match('Σ.go', 'ς.go', { ignoreCase: true }),
+				noSepIgnoreCaseKelvin: glob.match('\u212A.go', 'k.go', { ignoreCase: true }),
+				noSepIgnoreCaseLongS: glob.match('\u017F.go', 's.go', { ignoreCase: true }),
+				noSepCaseSensitiveSigma: glob.match('Σ.go', 'ς.go', { ignoreCase: false }),
+				longLiteralSelf: glob.match(longLiteral, longLiteral),
+				longLiteralOther: glob.match(longLiteral, '/users/userx/some/file.go')
+			},
+			{
+				absPosix: true,
+				absBackslash: true,
+				absMismatch: false,
+				trailingSlash: true,
+				doubleTrailingSlash: true,
+				rootSlashEmpty: true,
+				rootSlashSelf: false,
+				backslashLiteral: true,
+				backslashNoSlash: false,
+				ignoreCaseAscii: true,
+				caseSensitiveAscii: false,
+				ignoreCaseUnicode: true,
+				ignoreCaseSigma: true,
+				ignoreCaseSigmaBackslash: true,
+				ignoreCaseKelvin: false,
+				ignoreCaseLongS: false,
+				noSepIgnoreCaseAscii: true,
+				noSepIgnoreCaseSigma: true,
+				noSepIgnoreCaseKelvin: false,
+				noSepIgnoreCaseLongS: false,
+				noSepCaseSensitiveSigma: false,
+				longLiteralSelf: true,
+				longLiteralOther: false
+			}
+		);
 
 		// Cache keys for ignoreCase must not collide between ASCII 'k' and Kelvin sign '\u212A',
 		// or between character ranges whose canonicalized endpoints define different code-unit ranges
 		glob.parse('/k/cache-probe.go', { ignoreCase: true });
 		glob.parse('[µ-π]', { ignoreCase: true });
-		assert.deepStrictEqual({
-			kelvinAfterCachedK: glob.match('/\u212A/cache-probe.go', '/k/cache-probe.go', { ignoreCase: true }),
-			kelvinSelf: glob.match('/\u212A/cache-probe.go', '/\u212A/cache-probe.go', { ignoreCase: true }),
-			microRangeMatchesMultiply: glob.match('[µ-π]', '×', { ignoreCase: true }),
-			muRangeRejectsMultiplyAfterMicro: glob.match('[Μ-Π]', '×', { ignoreCase: true }),
-		}, {
-			kelvinAfterCachedK: false,
-			kelvinSelf: true,
-			microRangeMatchesMultiply: true,
-			muRangeRejectsMultiplyAfterMicro: false,
-		});
+		assert.deepStrictEqual(
+			{
+				kelvinAfterCachedK: glob.match('/\u212A/cache-probe.go', '/k/cache-probe.go', { ignoreCase: true }),
+				kelvinSelf: glob.match('/\u212A/cache-probe.go', '/\u212A/cache-probe.go', { ignoreCase: true }),
+				microRangeMatchesMultiply: glob.match('[µ-π]', '×', { ignoreCase: true }),
+				muRangeRejectsMultiplyAfterMicro: glob.match('[Μ-Π]', '×', { ignoreCase: true })
+			},
+			{
+				kelvinAfterCachedK: false,
+				kelvinSelf: true,
+				microRangeMatchesMultiply: true,
+				muRangeRejectsMultiplyAfterMicro: false
+			}
+		);
 	});
 
 	test('literal brace groups match large path lists without regex limits', () => {
@@ -1306,53 +1372,56 @@ suite('Glob', () => {
 		const largeBracePattern = `{${manyPaths.join(',')}}`;
 		const parsedLarge = glob.parse({ [largeBracePattern]: true });
 
-		assert.deepStrictEqual({
-			exceedsRegexCap: largeBracePattern.length > 8192,
-			firstMatch: !!parsedLarge(manyPaths[0]),
-			lastMatch: !!parsedLarge(manyPaths[manyPaths.length - 1]),
-			backslashMatch: !!parsedLarge(manyPaths[42].replace(/\//g, '\\')),
-			miss: !!parsedLarge('src/vs/workbench/contrib/chat/browser/tools/other.ts'),
-			emptyBraceMatchesEmpty: glob.match('{}', ''),
-			emptyBraceMissesChar: glob.match('{}', 'a'),
-			trailingCommaDropsEmpty: glob.match('{a,}', ''),
-			leadingCommaMatchesEmpty: glob.match('{,a}', ''),
-			trailingSlashNormalized: glob.match('{a/b/,c/d}', 'a\\b'),
-			backslashExact: glob.match('{a\\b,c/d}', 'a\\b'),
-			backslashNoSlash: glob.match('{a\\b,c/d}', 'a/b'),
-			ignoreCaseSigma: glob.match('{Σ/file.go,\u212A/file.go}', 'ς\\file.go', { ignoreCase: true }),
-			ignoreCaseKelvin: glob.match('{Σ/file.go,\u212A/file.go}', 'k/file.go', { ignoreCase: true }),
-			ignoreCaseBackslashSigma: glob.match('{Σ\\file.go,\u212A/file.go}', 'ς\\file.go', { ignoreCase: true }),
-			ignoreCaseBackslashNoSlash: glob.match('{Σ\\file.go,\u212A/file.go}', 'ς/file.go', { ignoreCase: true }),
-			asciiIgnoreCaseDifferentCase: glob.match('{src/App.ts,src/Index.ts}', 'SRC\\app.ts', { ignoreCase: true }),
-			asciiIgnoreCaseRejectsLongS: glob.match('{s/file.go,i/file.go,k/file.go}', '\u017F/file.go', { ignoreCase: true }),
-			asciiIgnoreCaseRejectsDotlessI: glob.match('{s/file.go,i/file.go,k/file.go}', '\u0131/file.go', { ignoreCase: true }),
-			asciiIgnoreCaseRejectsKelvin: glob.match('{s/file.go,i/file.go,k/file.go}', '\u212A/file.go', { ignoreCase: true }),
-			asciiBackslashIgnoreCaseRejectsLongS: glob.match('{s\\file.go,i/file.go}', '\u017F\\file.go', { ignoreCase: true }),
-			asciiBackslashIgnoreCaseMatchesUpper: glob.match('{s\\file.go,i/file.go}', 'S\\FILE.GO', { ignoreCase: true }),
-		}, {
-			exceedsRegexCap: true,
-			firstMatch: true,
-			lastMatch: true,
-			backslashMatch: true,
-			miss: false,
-			emptyBraceMatchesEmpty: true,
-			emptyBraceMissesChar: false,
-			trailingCommaDropsEmpty: false,
-			leadingCommaMatchesEmpty: true,
-			trailingSlashNormalized: true,
-			backslashExact: true,
-			backslashNoSlash: false,
-			ignoreCaseSigma: true,
-			ignoreCaseKelvin: false,
-			ignoreCaseBackslashSigma: true,
-			ignoreCaseBackslashNoSlash: false,
-			asciiIgnoreCaseDifferentCase: true,
-			asciiIgnoreCaseRejectsLongS: false,
-			asciiIgnoreCaseRejectsDotlessI: false,
-			asciiIgnoreCaseRejectsKelvin: false,
-			asciiBackslashIgnoreCaseRejectsLongS: false,
-			asciiBackslashIgnoreCaseMatchesUpper: true,
-		});
+		assert.deepStrictEqual(
+			{
+				exceedsRegexCap: largeBracePattern.length > 8192,
+				firstMatch: !!parsedLarge(manyPaths[0]),
+				lastMatch: !!parsedLarge(manyPaths[manyPaths.length - 1]),
+				backslashMatch: !!parsedLarge(manyPaths[42].replace(/\//g, '\\')),
+				miss: !!parsedLarge('src/vs/workbench/contrib/chat/browser/tools/other.ts'),
+				emptyBraceMatchesEmpty: glob.match('{}', ''),
+				emptyBraceMissesChar: glob.match('{}', 'a'),
+				trailingCommaDropsEmpty: glob.match('{a,}', ''),
+				leadingCommaMatchesEmpty: glob.match('{,a}', ''),
+				trailingSlashNormalized: glob.match('{a/b/,c/d}', 'a\\b'),
+				backslashExact: glob.match('{a\\b,c/d}', 'a\\b'),
+				backslashNoSlash: glob.match('{a\\b,c/d}', 'a/b'),
+				ignoreCaseSigma: glob.match('{Σ/file.go,\u212A/file.go}', 'ς\\file.go', { ignoreCase: true }),
+				ignoreCaseKelvin: glob.match('{Σ/file.go,\u212A/file.go}', 'k/file.go', { ignoreCase: true }),
+				ignoreCaseBackslashSigma: glob.match('{Σ\\file.go,\u212A/file.go}', 'ς\\file.go', { ignoreCase: true }),
+				ignoreCaseBackslashNoSlash: glob.match('{Σ\\file.go,\u212A/file.go}', 'ς/file.go', { ignoreCase: true }),
+				asciiIgnoreCaseDifferentCase: glob.match('{src/App.ts,src/Index.ts}', 'SRC\\app.ts', { ignoreCase: true }),
+				asciiIgnoreCaseRejectsLongS: glob.match('{s/file.go,i/file.go,k/file.go}', '\u017F/file.go', { ignoreCase: true }),
+				asciiIgnoreCaseRejectsDotlessI: glob.match('{s/file.go,i/file.go,k/file.go}', '\u0131/file.go', { ignoreCase: true }),
+				asciiIgnoreCaseRejectsKelvin: glob.match('{s/file.go,i/file.go,k/file.go}', '\u212A/file.go', { ignoreCase: true }),
+				asciiBackslashIgnoreCaseRejectsLongS: glob.match('{s\\file.go,i/file.go}', '\u017F\\file.go', { ignoreCase: true }),
+				asciiBackslashIgnoreCaseMatchesUpper: glob.match('{s\\file.go,i/file.go}', 'S\\FILE.GO', { ignoreCase: true })
+			},
+			{
+				exceedsRegexCap: true,
+				firstMatch: true,
+				lastMatch: true,
+				backslashMatch: true,
+				miss: false,
+				emptyBraceMatchesEmpty: true,
+				emptyBraceMissesChar: false,
+				trailingCommaDropsEmpty: false,
+				leadingCommaMatchesEmpty: true,
+				trailingSlashNormalized: true,
+				backslashExact: true,
+				backslashNoSlash: false,
+				ignoreCaseSigma: true,
+				ignoreCaseKelvin: false,
+				ignoreCaseBackslashSigma: true,
+				ignoreCaseBackslashNoSlash: false,
+				asciiIgnoreCaseDifferentCase: true,
+				asciiIgnoreCaseRejectsLongS: false,
+				asciiIgnoreCaseRejectsDotlessI: false,
+				asciiIgnoreCaseRejectsKelvin: false,
+				asciiBackslashIgnoreCaseRejectsLongS: false,
+				asciiBackslashIgnoreCaseMatchesUpper: true
+			}
+		);
 	});
 
 	test('oversized wildcard patterns fail safe without throwing', () => {
@@ -1383,47 +1452,50 @@ suite('Glob', () => {
 		// Valid wildcard pattern well within limit still works
 		const validWildcard = 'a/'.repeat(20) + '*.go';
 
-		assert.deepStrictEqual({
-			longEmpty: glob.isEmptyPattern(parsedLong),
-			longMatches: parsedLong('a/'.repeat(5000) + 'main.go'),
-			expandedEmpty: glob.isEmptyPattern(parsedExpanded),
-			expandedMatches: parsedExpanded('a/'.repeat(1800) + 'main.go'),
-			bracesInputUnderLimit: longWildcardBraces.length <= 8192,
-			bracesEmpty: glob.isEmptyPattern(parsedBraces),
-			bracesMatches: parsedBraces('pkg0/main.go'),
-			relativeEmpty: glob.isEmptyPattern(parsedRelative),
-			relativeMatches: parsedRelative('/workspace/' + 'a/'.repeat(5000) + 'main.go'),
-			paddedExpressionMatches: glob.match({ [paddedKey]: true }, 'src/app.js'),
-			oversizedExceptionsList: oversizedException.exceptions,
-			globstarExceptionsList: oversizedAfterGlobstar.exceptions,
-			mixedExceptionsList: mixedExceptions.exceptions,
-			exceptionBeneath: oversizedException.couldExceptionMatchBeneath('a'),
-			globstarExceptionBeneath: oversizedAfterGlobstar.couldExceptionMatchBeneath('node_modules/react'),
-			expandedGlobstarExceptionBeneath: expandedAfterGlobstar.couldExceptionMatchBeneath('node_modules/react'),
-			mixedValidBeneath: mixedExceptions.couldExceptionMatchBeneath('node_modules'),
-			mixedUnrelatedBeneath: mixedExceptions.couldExceptionMatchBeneath('node_modules/react'),
-			validMatches: glob.match(validWildcard, 'a/'.repeat(20) + 'main.go'),
-		}, {
-			longEmpty: true,
-			longMatches: false,
-			expandedEmpty: true,
-			expandedMatches: false,
-			bracesInputUnderLimit: true,
-			bracesEmpty: true,
-			bracesMatches: false,
-			relativeEmpty: true,
-			relativeMatches: false,
-			paddedExpressionMatches: 'src/*.js',
-			oversizedExceptionsList: [],
-			globstarExceptionsList: [],
-			mixedExceptionsList: ['node_modules/@types'],
-			exceptionBeneath: false,
-			globstarExceptionBeneath: false,
-			expandedGlobstarExceptionBeneath: false,
-			mixedValidBeneath: true,
-			mixedUnrelatedBeneath: false,
-			validMatches: true,
-		});
+		assert.deepStrictEqual(
+			{
+				longEmpty: glob.isEmptyPattern(parsedLong),
+				longMatches: parsedLong('a/'.repeat(5000) + 'main.go'),
+				expandedEmpty: glob.isEmptyPattern(parsedExpanded),
+				expandedMatches: parsedExpanded('a/'.repeat(1800) + 'main.go'),
+				bracesInputUnderLimit: longWildcardBraces.length <= 8192,
+				bracesEmpty: glob.isEmptyPattern(parsedBraces),
+				bracesMatches: parsedBraces('pkg0/main.go'),
+				relativeEmpty: glob.isEmptyPattern(parsedRelative),
+				relativeMatches: parsedRelative('/workspace/' + 'a/'.repeat(5000) + 'main.go'),
+				paddedExpressionMatches: glob.match({ [paddedKey]: true }, 'src/app.js'),
+				oversizedExceptionsList: oversizedException.exceptions,
+				globstarExceptionsList: oversizedAfterGlobstar.exceptions,
+				mixedExceptionsList: mixedExceptions.exceptions,
+				exceptionBeneath: oversizedException.couldExceptionMatchBeneath('a'),
+				globstarExceptionBeneath: oversizedAfterGlobstar.couldExceptionMatchBeneath('node_modules/react'),
+				expandedGlobstarExceptionBeneath: expandedAfterGlobstar.couldExceptionMatchBeneath('node_modules/react'),
+				mixedValidBeneath: mixedExceptions.couldExceptionMatchBeneath('node_modules'),
+				mixedUnrelatedBeneath: mixedExceptions.couldExceptionMatchBeneath('node_modules/react'),
+				validMatches: glob.match(validWildcard, 'a/'.repeat(20) + 'main.go')
+			},
+			{
+				longEmpty: true,
+				longMatches: false,
+				expandedEmpty: true,
+				expandedMatches: false,
+				bracesInputUnderLimit: true,
+				bracesEmpty: true,
+				bracesMatches: false,
+				relativeEmpty: true,
+				relativeMatches: false,
+				paddedExpressionMatches: 'src/*.js',
+				oversizedExceptionsList: [],
+				globstarExceptionsList: [],
+				mixedExceptionsList: ['node_modules/@types'],
+				exceptionBeneath: false,
+				globstarExceptionBeneath: false,
+				expandedGlobstarExceptionBeneath: false,
+				mixedValidBeneath: true,
+				mixedUnrelatedBeneath: false,
+				validMatches: true
+			}
+		);
 	});
 
 	test('accepted exclude exceptions preserve descendant coverage when subpath glob exceeds regex limit', () => {
@@ -1435,62 +1507,67 @@ suite('Glob', () => {
 		const matchingDir = 'src/' + 'a/'.repeat(1360) + 'pkg1';
 		const siblingDir = 'src/' + 'a/'.repeat(1360) + 'other';
 
-		assert.deepStrictEqual({
-			braceDirectAccepted: !glob.isEmptyPattern(glob.parse(largeBraceException)),
-			braceSubpathOverLimit: glob.isEmptyPattern(glob.parse(`${largeBraceException}/**`)),
-			braceDirExcluded: !!braceParsed.matches('group000/ok'),
-			braceChildExcluded: !!braceParsed.matches('group000/ok/index.js'),
-			braceBackslashChildExcluded: !!braceParsed.matches('group000\\ok\\nested\\index.js'),
-			braceSiblingExcluded: !!braceParsed.matches('group000/other/index.js'),
-			braceGitSkipped: !!braceParsed.matches('group000/ok/.git/config'),
-			boundaryDirectAccepted: !glob.isEmptyPattern(glob.parse(boundaryException)),
-			boundarySubpathOverLimit: glob.isEmptyPattern(glob.parse(`${boundaryException}/**`)),
-			boundaryDirExcluded: !!boundaryParsed.matches(matchingDir),
-			boundaryChildExcluded: !!boundaryParsed.matches(`${matchingDir}/index.js`),
-			boundarySiblingExcluded: !!boundaryParsed.matches(`${siblingDir}/index.js`),
-			boundaryExceptions: boundaryParsed.exceptions,
-		}, {
-			braceDirectAccepted: true,
-			braceSubpathOverLimit: true,
-			braceDirExcluded: false,
-			braceChildExcluded: false,
-			braceBackslashChildExcluded: false,
-			braceSiblingExcluded: true,
-			braceGitSkipped: true,
-			boundaryDirectAccepted: true,
-			boundarySubpathOverLimit: true,
-			boundaryDirExcluded: false,
-			boundaryChildExcluded: false,
-			boundarySiblingExcluded: true,
-			boundaryExceptions: [boundaryException],
-		});
+		assert.deepStrictEqual(
+			{
+				braceDirectAccepted: !glob.isEmptyPattern(glob.parse(largeBraceException)),
+				braceSubpathOverLimit: glob.isEmptyPattern(glob.parse(`${largeBraceException}/**`)),
+				braceDirExcluded: !!braceParsed.matches('group000/ok'),
+				braceChildExcluded: !!braceParsed.matches('group000/ok/index.js'),
+				braceBackslashChildExcluded: !!braceParsed.matches('group000\\ok\\nested\\index.js'),
+				braceSiblingExcluded: !!braceParsed.matches('group000/other/index.js'),
+				braceGitSkipped: !!braceParsed.matches('group000/ok/.git/config'),
+				boundaryDirectAccepted: !glob.isEmptyPattern(glob.parse(boundaryException)),
+				boundarySubpathOverLimit: glob.isEmptyPattern(glob.parse(`${boundaryException}/**`)),
+				boundaryDirExcluded: !!boundaryParsed.matches(matchingDir),
+				boundaryChildExcluded: !!boundaryParsed.matches(`${matchingDir}/index.js`),
+				boundarySiblingExcluded: !!boundaryParsed.matches(`${siblingDir}/index.js`),
+				boundaryExceptions: boundaryParsed.exceptions
+			},
+			{
+				braceDirectAccepted: true,
+				braceSubpathOverLimit: true,
+				braceDirExcluded: false,
+				braceChildExcluded: false,
+				braceBackslashChildExcluded: false,
+				braceSiblingExcluded: true,
+				braceGitSkipped: true,
+				boundaryDirectAccepted: true,
+				boundarySubpathOverLimit: true,
+				boundaryDirExcluded: false,
+				boundaryChildExcluded: false,
+				boundarySiblingExcluded: true,
+				boundaryExceptions: [boundaryException]
+			}
+		);
 	});
 
 	test('consecutive stars in a segment collapse without backtracking', () => {
 		const manyStars = 'a' + '*'.repeat(25) + 'z';
-		assert.deepStrictEqual({
-			matchesExact: glob.match(manyStars, 'az'),
-			matchesMiddle: glob.match(manyStars, 'a_middle_z'),
-			doesNotCrossSlash: glob.match(manyStars, 'a/z'),
-			mismatchFast: glob.match(manyStars, 'a'.repeat(40)),
-			starQuestion: glob.match('a*?b', 'ab'),
-			starQuestionMatch: glob.match('a*?b', 'axb'),
-			starBracketsStar: glob.match('a*[*]*', 'a1*2'),
-			starBracketsNoStar: glob.match('a*[*]*', 'a12'),
-		}, {
-			matchesExact: true,
-			matchesMiddle: true,
-			doesNotCrossSlash: false,
-			mismatchFast: false,
-			starQuestion: false,
-			starQuestionMatch: true,
-			starBracketsStar: true,
-			starBracketsNoStar: false,
-		});
+		assert.deepStrictEqual(
+			{
+				matchesExact: glob.match(manyStars, 'az'),
+				matchesMiddle: glob.match(manyStars, 'a_middle_z'),
+				doesNotCrossSlash: glob.match(manyStars, 'a/z'),
+				mismatchFast: glob.match(manyStars, 'a'.repeat(40)),
+				starQuestion: glob.match('a*?b', 'ab'),
+				starQuestionMatch: glob.match('a*?b', 'axb'),
+				starBracketsStar: glob.match('a*[*]*', 'a1*2'),
+				starBracketsNoStar: glob.match('a*[*]*', 'a12')
+			},
+			{
+				matchesExact: true,
+				matchesMiddle: true,
+				doesNotCrossSlash: false,
+				mismatchFast: false,
+				starQuestion: false,
+				starQuestionMatch: true,
+				starBracketsStar: true,
+				starBracketsNoStar: false
+			}
+		);
 	});
 
 	suite('exclude exceptions', () => {
-
 		function excluded(expression: glob.IExpression, paths: string[], options?: glob.IGlobOptions): Record<string, boolean> {
 			const parsed = glob.parseExcludeExpression(expression, options);
 			const result: Record<string, boolean> = {};
@@ -1512,12 +1589,20 @@ suite('Glob', () => {
 		}
 
 		test('exceptions carve paths and their children out of excludes', () => {
-			assert.deepStrictEqual(excluded({ 'node_modules/*': true, '!node_modules/susa': true }, ['node_modules/a', 'node_modules/susa', 'node_modules/susa/index.js', 'src/a.js']), {
-				'node_modules/a': true,
-				'node_modules/susa': false,
-				'node_modules/susa/index.js': false,
-				'src/a.js': false
-			});
+			assert.deepStrictEqual(
+				excluded({ 'node_modules/*': true, '!node_modules/susa': true }, [
+					'node_modules/a',
+					'node_modules/susa',
+					'node_modules/susa/index.js',
+					'src/a.js'
+				]),
+				{
+					'node_modules/a': true,
+					'node_modules/susa': false,
+					'node_modules/susa/index.js': false,
+					'src/a.js': false
+				}
+			);
 			assert.deepStrictEqual(excluded({ '*.js': true, '!gulpfile.js': true }, ['a.js', 'gulpfile.js']), {
 				'a.js': true,
 				'gulpfile.js': false
@@ -1527,11 +1612,18 @@ suite('Glob', () => {
 				'.editorconfig': false,
 				'.gitignore': false
 			});
-			assert.deepStrictEqual(excluded({ '**/.vscode': true, '**/.vscode/*': true, '!**/.vscode/launch.json': true }, ['a/.vscode', 'a/.vscode/settings.json', 'a/.vscode/launch.json']), {
-				'a/.vscode': true,
-				'a/.vscode/settings.json': true,
-				'a/.vscode/launch.json': false
-			});
+			assert.deepStrictEqual(
+				excluded({ '**/.vscode': true, '**/.vscode/*': true, '!**/.vscode/launch.json': true }, [
+					'a/.vscode',
+					'a/.vscode/settings.json',
+					'a/.vscode/launch.json'
+				]),
+				{
+					'a/.vscode': true,
+					'a/.vscode/settings.json': true,
+					'a/.vscode/launch.json': false
+				}
+			);
 		});
 
 		test('exceptions on their own exclude nothing', () => {
@@ -1543,10 +1635,16 @@ suite('Glob', () => {
 		});
 
 		test('exceptions win over excludes beneath them', () => {
-			assert.deepStrictEqual(excluded({ 'node_modules/*': true, '!node_modules/@types': true, 'node_modules/@types/*': true }, ['node_modules/a', 'node_modules/@types/node']), {
-				'node_modules/a': true,
-				'node_modules/@types/node': false
-			});
+			assert.deepStrictEqual(
+				excluded({ 'node_modules/*': true, '!node_modules/@types': true, 'node_modules/@types/*': true }, [
+					'node_modules/a',
+					'node_modules/@types/node'
+				]),
+				{
+					'node_modules/a': true,
+					'node_modules/@types/node': false
+				}
+			);
 		});
 
 		test('disabled and escaped exception keys', () => {
@@ -1557,42 +1655,61 @@ suite('Glob', () => {
 		});
 
 		test('exceptions respect ignoreCase', () => {
-			assert.deepStrictEqual(excluded({ 'node_modules': true, 'node_modules/*': true, '!node_modules/@Types': true }, ['node_modules/@types'], { ignoreCase: true }), { 'node_modules/@types': false });
-			assert.deepStrictEqual(excluded({ 'node_modules': true, 'node_modules/*': true, '!node_modules/@Types': true }, ['node_modules/@types']), { 'node_modules/@types': true });
+			assert.deepStrictEqual(
+				excluded({ 'node_modules': true, 'node_modules/*': true, '!node_modules/@Types': true }, ['node_modules/@types'], { ignoreCase: true }),
+				{ 'node_modules/@types': false }
+			);
+			assert.deepStrictEqual(excluded({ 'node_modules': true, 'node_modules/*': true, '!node_modules/@Types': true }, ['node_modules/@types']), {
+				'node_modules/@types': true
+			});
 		});
 
 		test('sibling clauses are subject to exceptions', async () => {
 			const parsed = glob.parseExcludeExpression({ '**/*.js': { when: '$(basename).ts' }, '!keep.js': true });
 			const hasSibling = (name: string) => Promise.resolve(name === 'keep.ts' || name === 'drop.ts');
-			assert.deepStrictEqual([await parsed.matches('keep.js', 'keep.js', hasSibling), await parsed.matches('drop.js', 'drop.js', hasSibling)], [null, '**/*.js']);
+			assert.deepStrictEqual(
+				[await parsed.matches('keep.js', 'keep.js', hasSibling), await parsed.matches('drop.js', 'drop.js', hasSibling)],
+				[null, '**/*.js']
+			);
 		});
 
 		test('getExcludeExceptions ignores disabled, empty and absolute exceptions', () => {
-			assert.deepStrictEqual(glob.getExcludeExceptions({ 'a': true, '!node_modules/@types/**': true, '!**/Scripts/': true, '!src/*.js': true, '!off': false, '!': true, '!/workspace/keep.js': true }), [
-				'node_modules/@types/**',
-				'**/Scripts',
-				'src/*.js'
-			]);
+			assert.deepStrictEqual(
+				glob.getExcludeExceptions({
+					'a': true,
+					'!node_modules/@types/**': true,
+					'!**/Scripts/': true,
+					'!src/*.js': true,
+					'!off': false,
+					'!': true,
+					'!/workspace/keep.js': true
+				}),
+				['node_modules/@types/**', '**/Scripts', 'src/*.js']
+			);
 		});
 
 		test('evaluateExcludeTreeEntry', () => {
 			const parsed = glob.parseExcludeExpression({ 'node_modules': true, '!node_modules/@types': true });
-			const evaluate = (path: string, isDirectory: boolean, isParentExcluded: boolean, isHidden = false) => glob.evaluateExcludeTreeEntry(parsed, { path, isDirectory, isParentExcluded, isHidden: () => isHidden });
-			assert.deepStrictEqual({
-				excludedFolderLeadingToException: evaluate('node_modules', true, false),
-				excludedFolder: evaluate('node_modules/react', true, true),
-				excludedFile: evaluate('node_modules/a.js', false, true),
-				exceptedFolder: evaluate('node_modules/@types', true, true),
-				hiddenFile: evaluate('dist/a.js', false, false, true),
-				includedFile: evaluate('src/a.js', false, false),
-			}, {
-				excludedFolderLeadingToException: { isExcluded: true, isVisited: true },
-				excludedFolder: { isExcluded: true, isVisited: false },
-				excludedFile: { isExcluded: true, isVisited: false },
-				exceptedFolder: { isExcluded: false, isVisited: true },
-				hiddenFile: { isExcluded: true, isVisited: false },
-				includedFile: { isExcluded: false, isVisited: true },
-			});
+			const evaluate = (path: string, isDirectory: boolean, isParentExcluded: boolean, isHidden = false) =>
+				glob.evaluateExcludeTreeEntry(parsed, { path, isDirectory, isParentExcluded, isHidden: () => isHidden });
+			assert.deepStrictEqual(
+				{
+					excludedFolderLeadingToException: evaluate('node_modules', true, false),
+					excludedFolder: evaluate('node_modules/react', true, true),
+					excludedFile: evaluate('node_modules/a.js', false, true),
+					exceptedFolder: evaluate('node_modules/@types', true, true),
+					hiddenFile: evaluate('dist/a.js', false, false, true),
+					includedFile: evaluate('src/a.js', false, false)
+				},
+				{
+					excludedFolderLeadingToException: { isExcluded: true, isVisited: true },
+					excludedFolder: { isExcluded: true, isVisited: false },
+					excludedFile: { isExcluded: true, isVisited: false },
+					exceptedFolder: { isExcluded: false, isVisited: true },
+					hiddenFile: { isExcluded: true, isVisited: false },
+					includedFile: { isExcluded: false, isVisited: true }
+				}
+			);
 		});
 
 		test('expressions without exceptions parse unchanged', () => {
@@ -1603,12 +1720,15 @@ suite('Glob', () => {
 		});
 
 		test('couldExceptionMatchBeneath', () => {
-			assert.deepStrictEqual(beneath({ 'node_modules': true, '!node_modules/@types': true }, ['node_modules', 'node_modules/@types', 'node_modules/react', 'src']), {
-				'node_modules': true,
-				'node_modules/@types': true,
-				'node_modules/react': false,
-				'src': false
-			});
+			assert.deepStrictEqual(
+				beneath({ 'node_modules': true, '!node_modules/@types': true }, ['node_modules', 'node_modules/@types', 'node_modules/react', 'src']),
+				{
+					'node_modules': true,
+					'node_modules/@types': true,
+					'node_modules/react': false,
+					'src': false
+				}
+			);
 			assert.deepStrictEqual(beneath({ '**/*': true, '!**/Scripts': true }, ['a', 'a/b/c']), { 'a': true, 'a/b/c': true });
 			assert.deepStrictEqual(beneath({ '*.js': true, '!*.ts': true }, ['src']), { 'src': false });
 			assert.deepStrictEqual(beneath({ 'a': true, '!a/*/c/**/d.txt': true }, ['a', 'a/b', 'a/b/c', 'a/b/x', 'a/b/c/e/f']), {
@@ -1622,22 +1742,28 @@ suite('Glob', () => {
 			assert.deepStrictEqual(beneath({ 'a': true, '!{a/b,c}/keep.txt': true }, ['a', 'a/b', 'c']), { 'a': true, 'a/b': true, 'c': true });
 			assert.deepStrictEqual(beneath({ 'a': true, '!a/{b/c,d}/keep': true }, ['a/b', 'a/b/c']), { 'a/b': true, 'a/b/c': true });
 			assert.deepStrictEqual(beneath({ '**': true, '!{**,foo}/keep.txt': true }, ['a', 'a/b']), { 'a': true, 'a/b': true });
-			assert.deepStrictEqual(beneath({ 'node_modules': true, '!**.js': true }, ['node_modules', 'node_modules/a/b']), { 'node_modules': false, 'node_modules/a/b': false });
+			assert.deepStrictEqual(beneath({ 'node_modules': true, '!**.js': true }, ['node_modules', 'node_modules/a/b']), {
+				'node_modules': false,
+				'node_modules/a/b': false
+			});
 			assert.deepStrictEqual(beneath({ 'src': true, '!src/**.keep': true }, ['src', 'src/a']), { 'src': true, 'src/a': false });
 		});
 
 		test('exceptions do not re-include version control folders unless an exception names them', () => {
 			const unnamed = glob.parseExcludeExpression({ '**/.git': true, 'third_party': true, '!third_party/lib': true });
 			const named = glob.parseExcludeExpression({ '**/.git': true, '!.git/hooks': true });
-			assert.deepStrictEqual({
-				unnamed: ['third_party/lib/a.js', 'third_party/lib/.git', 'third_party/lib/.git/config'].map(path => unnamed.isExcepted(path)),
-				named: ['.git/hooks/pre-commit', '.git/config'].map(path => named.isExcepted(path)),
-				gitFolder: glob.evaluateExcludeTreeEntry(unnamed, { path: 'third_party/lib/.git', isDirectory: true, isParentExcluded: false }),
-			}, {
-				unnamed: [true, false, false],
-				named: [true, false],
-				gitFolder: { isExcluded: true, isVisited: false },
-			});
+			assert.deepStrictEqual(
+				{
+					unnamed: ['third_party/lib/a.js', 'third_party/lib/.git', 'third_party/lib/.git/config'].map(path => unnamed.isExcepted(path)),
+					named: ['.git/hooks/pre-commit', '.git/config'].map(path => named.isExcepted(path)),
+					gitFolder: glob.evaluateExcludeTreeEntry(unnamed, { path: 'third_party/lib/.git', isDirectory: true, isParentExcluded: false })
+				},
+				{
+					unnamed: [true, false, false],
+					named: [true, false],
+					gitFolder: { isExcluded: true, isVisited: false }
+				}
+			);
 		});
 
 		test('version control exception guards follow the glob casing', () => {
@@ -1647,31 +1773,37 @@ suite('Glob', () => {
 				const parsed = glob.parseExcludeExpression(expression, { ignoreCase });
 				return [parsed.couldExceptionMatchBeneath(folder), parsed.isExcepted(`${folder}/hooks/pre-commit`)];
 			}
-			assert.deepStrictEqual({
-				named: check(named, '.git', true),
-				unnamed: check(unnamed, 'src/.GiT', true),
-				caseSensitiveNamed: check(named, '.git', false),
-				caseSensitiveUnnamed: check(unnamed, 'src/.GiT', false),
-			}, {
-				named: [true, true],
-				unnamed: [false, false],
-				caseSensitiveNamed: [false, false],
-				caseSensitiveUnnamed: [true, true],
-			});
+			assert.deepStrictEqual(
+				{
+					named: check(named, '.git', true),
+					unnamed: check(unnamed, 'src/.GiT', true),
+					caseSensitiveNamed: check(named, '.git', false),
+					caseSensitiveUnnamed: check(unnamed, 'src/.GiT', false)
+				},
+				{
+					named: [true, true],
+					unnamed: [false, false],
+					caseSensitiveNamed: [false, false],
+					caseSensitiveUnnamed: [true, true]
+				}
+			);
 		});
 
 		test('couldExceptionMatchBeneath skips version control folders unless an exception names them', () => {
-			assert.deepStrictEqual({
-				unnamed: beneath({ '**/*': true, '!**/Scripts': true }, ['.git', 'a/.hg/b', 'a']),
-				named: beneath({ '**/*': true, '!**/Scripts': true, '!.git/hooks': true }, ['.git', 'a/.hg/b']),
-				namedInBraces: beneath({ '**/*': true, '!{.git,.hg}/hooks': true }, ['.git', '.hg', '.svn']),
-				wildcard: beneath({ '**/*': true, '!{*,src}/hooks': true }, ['.git', 'src']),
-			}, {
-				unnamed: { '.git': false, 'a/.hg/b': false, 'a': true },
-				named: { '.git': true, 'a/.hg/b': false },
-				namedInBraces: { '.git': true, '.hg': true, '.svn': false },
-				wildcard: { '.git': false, 'src': true },
-			});
+			assert.deepStrictEqual(
+				{
+					unnamed: beneath({ '**/*': true, '!**/Scripts': true }, ['.git', 'a/.hg/b', 'a']),
+					named: beneath({ '**/*': true, '!**/Scripts': true, '!.git/hooks': true }, ['.git', 'a/.hg/b']),
+					namedInBraces: beneath({ '**/*': true, '!{.git,.hg}/hooks': true }, ['.git', '.hg', '.svn']),
+					wildcard: beneath({ '**/*': true, '!{*,src}/hooks': true }, ['.git', 'src'])
+				},
+				{
+					unnamed: { '.git': false, 'a/.hg/b': false, 'a': true },
+					named: { '.git': true, 'a/.hg/b': false },
+					namedInBraces: { '.git': true, '.hg': true, '.svn': false },
+					wildcard: { '.git': false, 'src': true }
+				}
+			);
 		});
 	});
 

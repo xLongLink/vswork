@@ -22,7 +22,12 @@ import { isBuiltinAgent } from '../common/promptSyntax/utils/promptsServiceUtils
  * Whether a request ran a custom agent rather than an agent built into the product, such as Agent, Ask, or an
  * agent of the built-in chat extension. Matches the custom agents the agent picker spotlight points to.
  */
-async function isCustomAgentRequest(modeInfo: IChatRequestModeInfo | undefined, sessionResource: URI, customizationHarnessService: ICustomizationHarnessService, productService: IProductService): Promise<boolean> {
+async function isCustomAgentRequest(
+	modeInfo: IChatRequestModeInfo | undefined,
+	sessionResource: URI,
+	customizationHarnessService: ICustomizationHarnessService,
+	productService: IProductService
+): Promise<boolean> {
 	if (!modeInfo || modeInfo.isBuiltin) {
 		return false;
 	}
@@ -37,7 +42,6 @@ async function isCustomAgentRequest(modeInfo: IChatRequestModeInfo | undefined, 
 
 /** Records each request the user submits with a custom agent in any window. */
 export class CustomAgentUsageContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.customAgentUsage';
 
 	private readonly usage: CustomAgentUsage;
@@ -47,7 +51,7 @@ export class CustomAgentUsageContribution extends Disposable implements IWorkben
 		@ICustomizationHarnessService private readonly customizationHarnessService: ICustomizationHarnessService,
 		@IProductService private readonly productService: IProductService,
 		@IStorageService storageService: IStorageService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this.usage = new CustomAgentUsage(storageService);

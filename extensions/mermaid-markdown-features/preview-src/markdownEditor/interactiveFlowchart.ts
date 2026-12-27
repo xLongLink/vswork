@@ -16,14 +16,12 @@ import {
 	retargetEdgeSource,
 	type EdgeOperator,
 	type FlowchartDocument,
-	type StringEdit,
+	type StringEdit
 } from './flowchartAst';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
-export type SelectionTarget =
-	| { readonly kind: 'node'; readonly id: string }
-	| { readonly kind: 'edge'; readonly index: number };
+export type SelectionTarget = { readonly kind: 'node'; readonly id: string } | { readonly kind: 'edge'; readonly index: number };
 
 export interface InteractiveFlowchartHost {
 	applyEdits(edits: readonly StringEdit[]): void;
@@ -46,34 +44,34 @@ interface BoundEdge {
 
 type DragState =
 	| {
-		readonly kind: 'connect';
-		readonly fromId: string;
-		readonly startX: number;
-		readonly startY: number;
-		readonly currentX: number;
-		readonly currentY: number;
-		readonly targetNodeId?: string;
-	}
+			readonly kind: 'connect';
+			readonly fromId: string;
+			readonly startX: number;
+			readonly startY: number;
+			readonly currentX: number;
+			readonly currentY: number;
+			readonly targetNodeId?: string;
+	  }
 	| {
-		readonly kind: 'retarget';
-		readonly edgeIndex: number;
-		readonly fromId: string;
-		readonly startX: number;
-		readonly startY: number;
-		readonly currentX: number;
-		readonly currentY: number;
-		readonly targetNodeId?: string;
-	}
+			readonly kind: 'retarget';
+			readonly edgeIndex: number;
+			readonly fromId: string;
+			readonly startX: number;
+			readonly startY: number;
+			readonly currentX: number;
+			readonly currentY: number;
+			readonly targetNodeId?: string;
+	  }
 	| {
-		readonly kind: 'retarget-source';
-		readonly edgeIndex: number;
-		readonly toId: string;
-		readonly startX: number;
-		readonly startY: number;
-		readonly currentX: number;
-		readonly currentY: number;
-		readonly targetNodeId?: string;
-	};
+			readonly kind: 'retarget-source';
+			readonly edgeIndex: number;
+			readonly toId: string;
+			readonly startX: number;
+			readonly startY: number;
+			readonly currentX: number;
+			readonly currentY: number;
+			readonly targetNodeId?: string;
+	  };
 
 /**
  * Adds calm, direct-manipulation editing on top of a rendered Mermaid flowchart SVG.
@@ -126,7 +124,10 @@ export class InteractiveFlowchartController {
 		container.classList.add('mme-interactive-root');
 		container.tabIndex = 0;
 		container.setAttribute('role', 'application');
-		container.setAttribute('aria-label', 'Interactive Mermaid flowchart. Use arrow keys to navigate nodes and edges, Enter to edit label, Shift+N to add a connected node, Delete to remove.');
+		container.setAttribute(
+			'aria-label',
+			'Interactive Mermaid flowchart. Use arrow keys to navigate nodes and edges, Enter to edit label, Shift+N to add a connected node, Delete to remove.'
+		);
 		document.documentElement.classList.add('mme-interactive-doc');
 
 		// Bind SVG nodes and edges to the parsed flowchart AST.
@@ -296,7 +297,7 @@ export class InteractiveFlowchartController {
 				fromId: edgeAst.fromId,
 				toId: edgeAst.toId,
 				pathEl,
-				labelEl,
+				labelEl
 			});
 		}
 
@@ -304,11 +305,7 @@ export class InteractiveFlowchartController {
 	}
 
 	private _wireEvents(svg: SVGSVGElement): void {
-		const add = <K extends keyof SVGElementEventMap>(
-			target: EventTarget,
-			type: K | string,
-			handler: EventListener,
-		) => {
+		const add = <K extends keyof SVGElementEventMap>(target: EventTarget, type: K | string, handler: EventListener) => {
 			target.addEventListener(type, handler);
 			this._boundCleanups.push(() => target.removeEventListener(type, handler));
 		};
@@ -324,13 +321,13 @@ export class InteractiveFlowchartController {
 				return;
 			}
 			if (
-				target.closest('[data-mme-node-id]')
-				|| target.closest('[data-mme-edge-index]')
-				|| target.closest('[data-mme-port-node]')
-				|| target.closest('[data-mme-retarget-edge]')
-				|| target.closest('[data-mme-retarget-source-edge]')
-				|| target.closest('.mme-inline-input')
-				|| target.closest('.mme-edge-pill')
+				target.closest('[data-mme-node-id]') ||
+				target.closest('[data-mme-edge-index]') ||
+				target.closest('[data-mme-port-node]') ||
+				target.closest('[data-mme-retarget-edge]') ||
+				target.closest('[data-mme-retarget-source-edge]') ||
+				target.closest('.mme-inline-input') ||
+				target.closest('.mme-edge-pill')
 			) {
 				return;
 			}
@@ -364,7 +361,7 @@ export class InteractiveFlowchartController {
 					startX: pt.x,
 					startY: pt.y,
 					currentX: pt.x,
-					currentY: pt.y,
+					currentY: pt.y
 				};
 				this._startPointerDrag(svg, e.pointerId);
 				this._renderOverlay();
@@ -389,7 +386,7 @@ export class InteractiveFlowchartController {
 						startX: startPt.x,
 						startY: startPt.y,
 						currentX: pt.x,
-						currentY: pt.y,
+						currentY: pt.y
 					};
 					this._startPointerDrag(svg, e.pointerId);
 					this._renderOverlay();
@@ -416,7 +413,7 @@ export class InteractiveFlowchartController {
 						startX: endPt.x,
 						startY: endPt.y,
 						currentX: pt.x,
-						currentY: pt.y,
+						currentY: pt.y
 					};
 					this._startPointerDrag(svg, e.pointerId);
 					this._renderOverlay();
@@ -530,7 +527,7 @@ export class InteractiveFlowchartController {
 				...this._drag,
 				currentX: pt.x,
 				currentY: pt.y,
-				targetNodeId,
+				targetNodeId
 			};
 			this._renderOverlay();
 		};
@@ -539,7 +536,11 @@ export class InteractiveFlowchartController {
 			window.removeEventListener('pointermove', onMove);
 			window.removeEventListener('pointerup', onUp);
 			window.removeEventListener('pointercancel', onCancel);
-			try { svg.releasePointerCapture(pointerId); } catch { /* ignore */ }
+			try {
+				svg.releasePointerCapture(pointerId);
+			} catch {
+				/* ignore */
+			}
 			if (this._dragCleanup === cleanup) {
 				this._dragCleanup = undefined;
 			}
@@ -605,7 +606,11 @@ export class InteractiveFlowchartController {
 		};
 
 		this._dragCleanup = cleanup;
-		try { svg.setPointerCapture(pointerId); } catch { /* ignore */ }
+		try {
+			svg.setPointerCapture(pointerId);
+		} catch {
+			/* ignore */
+		}
 		window.addEventListener('pointermove', onMove);
 		window.addEventListener('pointerup', onUp);
 		window.addEventListener('pointercancel', onCancel);
@@ -702,18 +707,21 @@ export class InteractiveFlowchartController {
 	private _stepSelection(delta: 1 | -1): void {
 		const items: SelectionTarget[] = [
 			...[...this._nodes.keys()].map(id => ({ kind: 'node' as const, id })),
-			...[...this._edges.keys()].map(index => ({ kind: 'edge' as const, index })),
+			...[...this._edges.keys()].map(index => ({ kind: 'edge' as const, index }))
 		];
 		if (items.length === 0) {
 			return;
 		}
 		const currentIdx = this._selection
-			? items.findIndex(item => item.kind === this._selection!.kind
-				&& (item.kind === 'node' ? item.id === (this._selection as { id: string }).id : item.index === (this._selection as { index: number }).index))
+			? items.findIndex(
+					item =>
+						item.kind === this._selection!.kind &&
+						(item.kind === 'node'
+							? item.id === (this._selection as { id: string }).id
+							: item.index === (this._selection as { index: number }).index)
+				)
 			: -1;
-		const nextIdx = currentIdx === -1
-			? (delta > 0 ? 0 : items.length - 1)
-			: (currentIdx + delta + items.length) % items.length;
+		const nextIdx = currentIdx === -1 ? (delta > 0 ? 0 : items.length - 1) : (currentIdx + delta + items.length) % items.length;
 		this._selection = items[nextIdx];
 		this._renderOverlay();
 		this._announceSelection();
@@ -729,9 +737,7 @@ export class InteractiveFlowchartController {
 		}
 		if (this._selection.kind === 'node') {
 			const node = this._doc.nodes.get(this._selection.id);
-			this._liveRegion.textContent = node
-				? `Node ${node.label}. Press Enter to edit label, Shift+N to add connected node, Delete to remove.`
-				: '';
+			this._liveRegion.textContent = node ? `Node ${node.label}. Press Enter to edit label, Shift+N to add connected node, Delete to remove.` : '';
 		} else {
 			const edge = this._doc.edges[this._selection.index];
 			if (edge) {
@@ -767,7 +773,7 @@ export class InteractiveFlowchartController {
 				if (edits.length > 0) {
 					this._host.applyEdits(edits);
 				}
-			},
+			}
 		);
 	}
 
@@ -801,7 +807,7 @@ export class InteractiveFlowchartController {
 					this._host.applyEdits(edits);
 				}
 			},
-			'Edge label…',
+			'Edge label…'
 		);
 	}
 
@@ -812,7 +818,7 @@ export class InteractiveFlowchartController {
 		width: number,
 		ariaLabel: string,
 		onCommit: (value: string) => void,
-		placeholder?: string,
+		placeholder?: string
 	): void {
 		this._closeInlineEditor(false);
 		if (!this._floatingLayer) {
@@ -908,9 +914,7 @@ export class InteractiveFlowchartController {
 		}
 
 		// 2. Connection ports on hovered or selected node (when not dragging).
-		const portNodeId = !this._drag
-			? (this._hoveredNodeId ?? (this._selection?.kind === 'node' ? this._selection.id : undefined))
-			: undefined;
+		const portNodeId = !this._drag ? (this._hoveredNodeId ?? (this._selection?.kind === 'node' ? this._selection.id : undefined)) : undefined;
 		if (portNodeId && !this._isReadOnly()) {
 			const node = this._nodes.get(portNodeId);
 			if (node) {
@@ -1021,7 +1025,7 @@ export class InteractiveFlowchartController {
 			[b.x + b.width / 2, b.y],
 			[b.x + b.width, b.y + b.height / 2],
 			[b.x + b.width / 2, b.y + b.height],
-			[b.x, b.y + b.height / 2],
+			[b.x, b.y + b.height / 2]
 		];
 		for (const [cx, cy] of ports) {
 			const circle = document.createElementNS(SVG_NS, 'circle');
@@ -1068,16 +1072,24 @@ export class InteractiveFlowchartController {
 		const operators: readonly { op: EdgeOperator; symbol: string; title: string }[] = [
 			{ op: '-->', symbol: '\u2192', title: 'Solid arrow (-->)' },
 			{ op: '-.->', symbol: '\u21e2', title: 'Dotted arrow (-.->)' },
-			{ op: '==>', symbol: '\u21d2', title: 'Thick arrow (==>)' },
+			{ op: '==>', symbol: '\u21d2', title: 'Thick arrow (==>)' }
 		];
 		for (const { op, symbol, title } of operators) {
-			addBtn(symbol, title, astEdge.operator === op, () => {
-				if (!this._doc) { return; }
-				const edits = changeEdgeOperator(this._doc, edge.index, op);
-				if (edits.length > 0) {
-					this._host.applyEdits(edits);
-				}
-			}, { toggle: true });
+			addBtn(
+				symbol,
+				title,
+				astEdge.operator === op,
+				() => {
+					if (!this._doc) {
+						return;
+					}
+					const edits = changeEdgeOperator(this._doc, edge.index, op);
+					if (edits.length > 0) {
+						this._host.applyEdits(edits);
+					}
+				},
+				{ toggle: true }
+			);
 		}
 
 		addBtn('Aa', 'Edit edge label (Double-click)', Boolean(astEdge.label), () => {
@@ -1085,14 +1097,22 @@ export class InteractiveFlowchartController {
 		});
 
 		if (!astEdge.isChained) {
-			addBtn('×', 'Delete edge (Delete)', false, () => {
-				if (!this._doc) { return; }
-				const edits = removeEdge(this._doc, edge.index);
-				if (edits.length > 0) {
-					this._selection = undefined;
-					this._host.applyEdits(edits);
-				}
-			}, { danger: true });
+			addBtn(
+				'×',
+				'Delete edge (Delete)',
+				false,
+				() => {
+					if (!this._doc) {
+						return;
+					}
+					const edits = removeEdge(this._doc, edge.index);
+					if (edits.length > 0) {
+						this._selection = undefined;
+						this._host.applyEdits(edits);
+					}
+				},
+				{ danger: true }
+			);
 		}
 
 		this._floatingLayer.appendChild(pill);
@@ -1109,9 +1129,7 @@ export class InteractiveFlowchartController {
 		const clampedLeft = Math.max(margin + pillW / 2, Math.min(viewW - margin - pillW / 2, relX));
 		const aboveTop = relY - gap - pillH;
 		const belowTop = relY + gap;
-		const clampedTop = aboveTop >= margin
-			? aboveTop
-			: Math.min(Math.max(margin, belowTop), Math.max(margin, viewH - margin - pillH));
+		const clampedTop = aboveTop >= margin ? aboveTop : Math.min(Math.max(margin, belowTop), Math.max(margin, viewH - margin - pillH));
 		pill.style.left = `${Math.round(clampedLeft)}px`;
 		pill.style.top = `${Math.round(clampedTop)}px`;
 

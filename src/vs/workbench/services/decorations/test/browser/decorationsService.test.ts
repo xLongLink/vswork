@@ -19,14 +19,13 @@ import * as DOM from '../../../../../base/browser/dom.js';
 import { Codicon } from '../../../../../base/common/codicons.js';
 
 suite('DecorationsService', function () {
-
 	let service: DecorationsService;
 
 	setup(function () {
 		service = new DecorationsService(
-			new class extends mock<IUriIdentityService>() {
+			new (class extends mock<IUriIdentityService>() {
 				override extUri = resources.extUri;
-			},
+			})(),
 			new TestThemeService()
 		);
 	});
@@ -37,28 +36,29 @@ suite('DecorationsService', function () {
 
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-
 	test('Async provider, async/evented result', function () {
-
 		return runWithFakedTimers({}, async function () {
-
 			const uri = URI.parse('foo:bar');
 			let callCounter = 0;
 
-			const reg = service.registerDecorationsProvider(new class implements IDecorationsProvider {
-				readonly label: string = 'Test';
-				readonly onDidChange: Event<readonly URI[]> = Event.None;
-				provideDecorations(uri: URI) {
-					callCounter += 1;
-					return new Promise<IDecorationData>(resolve => {
-						setTimeout(() => resolve({
-							color: 'someBlue',
-							tooltip: 'T',
-							strikethrough: true
-						}));
-					});
-				}
-			});
+			const reg = service.registerDecorationsProvider(
+				new (class implements IDecorationsProvider {
+					readonly label: string = 'Test';
+					readonly onDidChange: Event<readonly URI[]> = Event.None;
+					provideDecorations(uri: URI) {
+						callCounter += 1;
+						return new Promise<IDecorationData>(resolve => {
+							setTimeout(() =>
+								resolve({
+									color: 'someBlue',
+									tooltip: 'T',
+									strikethrough: true
+								})
+							);
+						});
+					}
+				})()
+			);
 
 			// trigger -> async
 			assert.strictEqual(service.getDecoration(uri, false), undefined);
@@ -77,18 +77,19 @@ suite('DecorationsService', function () {
 	});
 
 	test('Sync provider, sync result', function () {
-
 		const uri = URI.parse('foo:bar');
 		let callCounter = 0;
 
-		const reg = service.registerDecorationsProvider(new class implements IDecorationsProvider {
-			readonly label: string = 'Test';
-			readonly onDidChange: Event<readonly URI[]> = Event.None;
-			provideDecorations(uri: URI) {
-				callCounter += 1;
-				return { color: 'someBlue', tooltip: 'Z' };
-			}
-		});
+		const reg = service.registerDecorationsProvider(
+			new (class implements IDecorationsProvider {
+				readonly label: string = 'Test';
+				readonly onDidChange: Event<readonly URI[]> = Event.None;
+				provideDecorations(uri: URI) {
+					callCounter += 1;
+					return { color: 'someBlue', tooltip: 'Z' };
+				}
+			})()
+		);
 
 		// trigger -> sync
 		assert.deepStrictEqual(service.getDecoration(uri, false)!.tooltip, 'Z');
@@ -106,17 +107,17 @@ suite('DecorationsService', function () {
 		const decorationData = new Map<string, IDecorationData>([
 			[textUri.toString(), { letter: 'M' }],
 			[iconUri.toString(), { letter: Codicon.lockSmall }],
-			[childUri.toString(), { letter: 'M', bubble: true }],
+			[childUri.toString(), { letter: 'M', bubble: true }]
 		]);
 		const registration = service.registerDecorationsProvider({
 			label: 'Badge types',
 			onDidChange: Event.None,
-			provideDecorations: resource => decorationData.get(resource.toString()),
+			provideDecorations: resource => decorationData.get(resource.toString())
 		});
 		const problems = service.registerDecorationsProvider({
 			label: 'Problems',
 			onDidChange: Event.None,
-			provideDecorations: resource => resource.toString() === textUri.toString() ? { letter: '2', weight: 10 } : undefined,
+			provideDecorations: resource => (resource.toString() === textUri.toString() ? { letter: '2', weight: 10 } : undefined)
 		});
 
 		const textDecoration = service.getDecoration(textUri, false)!;
@@ -126,7 +127,11 @@ suite('DecorationsService', function () {
 
 		assert.deepStrictEqual(
 			[textDecoration, iconDecoration, bubbleDecoration].map(({ isTextBadge, badgeText }) => ({ isTextBadge, badgeText })),
-			[{ isTextBadge: true, badgeText: '2, M' }, { isTextBadge: false, badgeText: undefined }, { isTextBadge: false, badgeText: undefined }]
+			[
+				{ isTextBadge: true, badgeText: '2, M' },
+				{ isTextBadge: false, badgeText: undefined },
+				{ isTextBadge: false, badgeText: undefined }
+			]
 		);
 
 		textDecoration.dispose();
@@ -137,18 +142,19 @@ suite('DecorationsService', function () {
 	});
 
 	test('Falls back to lower-weight decoration color when a theme color is undefined', function () {
-
 		const uri = URI.parse('foo:/folder/file');
 		const parentUri = URI.parse('foo:/folder/');
 		const highPriority = service.registerDecorationsProvider({
 			label: 'High priority',
 			onDidChange: Event.None,
-			provideDecorations: resource => resource.toString() === uri.toString() ? { color: 'highPriorityColor', weight: 10, letter: 'H', bubble: true } : undefined
+			provideDecorations: resource =>
+				resource.toString() === uri.toString() ? { color: 'highPriorityColor', weight: 10, letter: 'H', bubble: true } : undefined
 		});
 		const lowPriority = service.registerDecorationsProvider({
 			label: 'Low priority',
 			onDidChange: Event.None,
-			provideDecorations: resource => resource.toString() === uri.toString() ? { color: 'lowPriorityColor', weight: 5, letter: 'L', bubble: true } : undefined
+			provideDecorations: resource =>
+				resource.toString() === uri.toString() ? { color: 'lowPriorityColor', weight: 5, letter: 'L', bubble: true } : undefined
 		});
 
 		const decoration = service.getDecoration(uri, false)!;
@@ -175,18 +181,19 @@ suite('DecorationsService', function () {
 
 	test('Clear decorations on provider dispose', async function () {
 		return runWithFakedTimers({}, async function () {
-
 			const uri = URI.parse('foo:bar');
 			let callCounter = 0;
 
-			const reg = service.registerDecorationsProvider(new class implements IDecorationsProvider {
-				readonly label: string = 'Test';
-				readonly onDidChange: Event<readonly URI[]> = Event.None;
-				provideDecorations(uri: URI) {
-					callCounter += 1;
-					return { color: 'someBlue', tooltip: 'J' };
-				}
-			});
+			const reg = service.registerDecorationsProvider(
+				new (class implements IDecorationsProvider {
+					readonly label: string = 'Test';
+					readonly onDidChange: Event<readonly URI[]> = Event.None;
+					provideDecorations(uri: URI) {
+						callCounter += 1;
+						return { color: 'someBlue', tooltip: 'J' };
+					}
+				})()
+			);
 
 			// trigger -> sync
 			assert.deepStrictEqual(service.getDecoration(uri, false)!.tooltip, 'J');
@@ -207,19 +214,15 @@ suite('DecorationsService', function () {
 			reg.dispose(); // will clear all data
 			await p;
 			assert.strictEqual(didSeeEvent, true);
-
 		});
 	});
 
 	test('No default bubbling', function () {
-
 		let reg = service.registerDecorationsProvider({
 			label: 'Test',
 			onDidChange: Event.None,
 			provideDecorations(uri: URI) {
-				return uri.path.match(/\.txt/)
-					? { tooltip: '.txt', weight: 17 }
-					: undefined;
+				return uri.path.match(/\.txt/) ? { tooltip: '.txt', weight: 17 } : undefined;
 			}
 		});
 
@@ -237,9 +240,7 @@ suite('DecorationsService', function () {
 			label: 'Test',
 			onDidChange: Event.None,
 			provideDecorations(uri: URI) {
-				return uri.path.match(/\.txt/)
-					? { tooltip: '.txt.bubble', weight: 71, bubble: true }
-					: undefined;
+				return uri.path.match(/\.txt/) ? { tooltip: '.txt.bubble', weight: 71, bubble: true } : undefined;
 			}
 		});
 
@@ -252,22 +253,21 @@ suite('DecorationsService', function () {
 	});
 
 	test('Decorations not showing up for second root folder #48502', async function () {
-
 		let cancelCount = 0;
 		let callCount = 0;
 
-		const provider = new class implements IDecorationsProvider {
-
+		const provider = new (class implements IDecorationsProvider {
 			_onDidChange = new Emitter<URI[]>();
 			readonly onDidChange: Event<readonly URI[]> = this._onDidChange.event;
 
 			label: string = 'foo';
 
 			provideDecorations(uri: URI, token: CancellationToken): Promise<IDecorationData> {
-
-				store.add(token.onCancellationRequested(() => {
-					cancelCount += 1;
-				}));
+				store.add(
+					token.onCancellationRequested(() => {
+						cancelCount += 1;
+					})
+				);
 
 				return new Promise(resolve => {
 					callCount += 1;
@@ -276,7 +276,7 @@ suite('DecorationsService', function () {
 					}, 10);
 				});
 			}
-		};
+		})();
 
 		const reg = service.registerDecorationsProvider(provider);
 
@@ -295,7 +295,6 @@ suite('DecorationsService', function () {
 	});
 
 	test('Decorations not bubbling... #48745', function () {
-
 		const reg = service.registerDecorationsProvider({
 			label: 'Test',
 			onDidChange: Event.None,
@@ -303,7 +302,7 @@ suite('DecorationsService', function () {
 				if (uri.path.match(/hello$/)) {
 					return { tooltip: 'FOO', weight: 17, bubble: true };
 				} else {
-					return new Promise<IDecorationData>(_resolve => { });
+					return new Promise<IDecorationData>(_resolve => {});
 				}
 			}
 		});
@@ -317,12 +316,10 @@ suite('DecorationsService', function () {
 		const data3 = service.getDecoration(URI.parse('a:b/'), true);
 		assert.ok(data3);
 
-
 		reg.dispose();
 	});
 
-	test('Folder decorations don\'t go away when file with problems is deleted #61919 (part1)', function () {
-
+	test(`Folder decorations don't go away when file with problems is deleted #61919 (part1)`, function () {
 		const emitter = new Emitter<URI[]>();
 		let gone = false;
 		const reg = service.registerDecorationsProvider({
@@ -356,10 +353,8 @@ suite('DecorationsService', function () {
 		reg.dispose();
 	});
 
-	test('Folder decorations don\'t go away when file with problems is deleted #61919 (part2)', function () {
-
+	test(`Folder decorations don't go away when file with problems is deleted #61919 (part2)`, function () {
 		return runWithFakedTimers({}, async function () {
-
 			const emitter = new Emitter<URI[]>();
 			let gone = false;
 			const reg = service.registerDecorationsProvider({
@@ -401,26 +396,33 @@ suite('DecorationsService', function () {
 	});
 
 	test('FileDecorationProvider intermittently fails #133210', async function () {
-
 		const invokeOrder: string[] = [];
 
-		store.add(service.registerDecorationsProvider(new class {
-			label = 'Provider-1';
-			onDidChange = Event.None;
-			provideDecorations() {
-				invokeOrder.push(this.label);
-				return undefined;
-			}
-		}));
+		store.add(
+			service.registerDecorationsProvider(
+				new (class {
+					label = 'Provider-1';
+					onDidChange = Event.None;
+					provideDecorations() {
+						invokeOrder.push(this.label);
+						return undefined;
+					}
+				})()
+			)
+		);
 
-		store.add(service.registerDecorationsProvider(new class {
-			label = 'Provider-2';
-			onDidChange = Event.None;
-			provideDecorations() {
-				invokeOrder.push(this.label);
-				return undefined;
-			}
-		}));
+		store.add(
+			service.registerDecorationsProvider(
+				new (class {
+					label = 'Provider-2';
+					onDidChange = Event.None;
+					provideDecorations() {
+						invokeOrder.push(this.label);
+						return undefined;
+					}
+				})()
+			)
+		);
 
 		service.getDecoration(URI.parse('test://me/path'), false);
 

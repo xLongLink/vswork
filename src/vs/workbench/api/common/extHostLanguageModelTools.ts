@@ -11,21 +11,37 @@ import { IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
 import { revive } from '../../../base/common/marshalling.js';
 import { generateUuid } from '../../../base/common/uuid.js';
 import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { IPreparedToolInvocation, IStreamedToolInvocation, isToolInvocationContext, IToolInvocation, IToolInvocationContext, IToolInvocationPreparationContext, IToolInvocationStreamContext, IToolResult, ToolInvocationPresentation } from '../../contrib/chat/common/tools/languageModelToolsService.js';
+import {
+	IPreparedToolInvocation,
+	IStreamedToolInvocation,
+	isToolInvocationContext,
+	IToolInvocation,
+	IToolInvocationContext,
+	IToolInvocationPreparationContext,
+	IToolInvocationStreamContext,
+	IToolResult,
+	ToolInvocationPresentation
+} from '../../contrib/chat/common/tools/languageModelToolsService.js';
 import { computeCombinationKey } from '../../contrib/chat/common/tools/languageModelToolsConfirmationService.js';
 import { ExtensionEditToolId, InternalEditToolId } from '../../contrib/chat/common/tools/builtinTools/editFileTool.js';
 import { InternalFetchWebPageToolId } from '../../contrib/chat/common/tools/builtinTools/tools.js';
 import { SearchExtensionsToolId } from '../../contrib/extensions/common/searchExtensionsTool.js';
 import { checkProposedApiEnabled, isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import { Dto, SerializableObjectWithBuffers } from '../../services/extensions/common/proxyIdentifier.js';
-import { ExtHostLanguageModelToolsShape, IMainContext, IToolDataDto, IToolDefinitionDto, MainContext, MainThreadLanguageModelToolsShape } from './extHost.protocol.js';
+import {
+	ExtHostLanguageModelToolsShape,
+	IMainContext,
+	IToolDataDto,
+	IToolDefinitionDto,
+	MainContext,
+	MainThreadLanguageModelToolsShape
+} from './extHost.protocol.js';
 import { ExtHostLanguageModels } from './extHostLanguageModels.js';
 import { LanguageModelError } from './extHostTypes.js';
 import * as typeConvert from './extHostTypeConverters.js';
 import { URI } from '../../../base/common/uri.js';
 
 class Tool {
-
 	private _data: IToolDataDto;
 	private _apiObject: vscode.LanguageModelToolInformation | undefined;
 	private _apiObjectWithChatParticipantAdditions: vscode.LanguageModelToolInformation | undefined;
@@ -77,14 +93,14 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 	/** A map of tools that were registered in this EH */
 	private readonly _registeredTools = new Map<string, { extension: IExtensionDescription; tool: vscode.LanguageModelTool<Object> }>();
 	private readonly _proxy: MainThreadLanguageModelToolsShape;
-	private readonly _tokenCountFuncs = new Map</* call ID */string, (text: string, token?: vscode.CancellationToken) => Thenable<number>>();
+	private readonly _tokenCountFuncs = new Map</* call ID */ string, (text: string, token?: vscode.CancellationToken) => Thenable<number>>();
 
 	/** A map of all known tools, from other EHs or registered in vscode core */
 	private readonly _allTools = new Map<string, Tool>();
 
 	constructor(
 		mainContext: IMainContext,
-		private readonly _languageModels: ExtHostLanguageModels,
+		private readonly _languageModels: ExtHostLanguageModels
 	) {
 		this._proxy = mainContext.getProxy(MainContext.MainThreadLanguageModelTools);
 
@@ -104,7 +120,12 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 		return await fn(input, token);
 	}
 
-	async invokeTool(extension: IExtensionDescription, toolIdOrInfo: string | vscode.LanguageModelToolInformation, options: vscode.LanguageModelToolInvocationOptions<any>, token?: CancellationToken): Promise<vscode.LanguageModelToolResult> {
+	async invokeTool(
+		extension: IExtensionDescription,
+		toolIdOrInfo: string | vscode.LanguageModelToolInformation,
+		options: vscode.LanguageModelToolInvocationOptions<any>,
+		token?: CancellationToken
+	): Promise<vscode.LanguageModelToolResult> {
 		const toolId = typeof toolIdOrInfo === 'string' ? toolIdOrInfo : toolIdOrInfo.name;
 		const callId = generateUuid();
 		if (options.tokenizationOptions) {
@@ -121,20 +142,23 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 			}
 
 			// Making the round trip here because not all tools were necessarily registered in this EH
-			const result = await this._proxy.$invokeTool({
-				toolId,
-				callId,
-				parameters: options.input,
-				tokenBudget: options.tokenizationOptions?.tokenBudget,
-				context: options.toolInvocationToken as IToolInvocationContext | undefined,
-				chatRequestId: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.chatRequestId : undefined,
-				chatInteractionId: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.chatInteractionId : undefined,
-				subAgentInvocationId: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.subAgentInvocationId : undefined,
-				chatStreamToolCallId: isProposedApiEnabled(extension, 'chatParticipantAdditions') ? options.chatStreamToolCallId : undefined,
-				preToolUseResult: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.preToolUseResult : undefined,
-				traceparent: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.traceparent : undefined,
-				tracestate: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.tracestate : undefined,
-			}, token);
+			const result = await this._proxy.$invokeTool(
+				{
+					toolId,
+					callId,
+					parameters: options.input,
+					tokenBudget: options.tokenizationOptions?.tokenBudget,
+					context: options.toolInvocationToken as IToolInvocationContext | undefined,
+					chatRequestId: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.chatRequestId : undefined,
+					chatInteractionId: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.chatInteractionId : undefined,
+					subAgentInvocationId: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.subAgentInvocationId : undefined,
+					chatStreamToolCallId: isProposedApiEnabled(extension, 'chatParticipantAdditions') ? options.chatStreamToolCallId : undefined,
+					preToolUseResult: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.preToolUseResult : undefined,
+					traceparent: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.traceparent : undefined,
+					tracestate: isProposedApiEnabled(extension, 'chatParticipantPrivate') ? options.tracestate : undefined
+				},
+				token
+			);
 
 			const dto: Dto<IToolResult> = result instanceof SerializableObjectWithBuffers ? result.value : result;
 			return typeConvert.LanguageModelToolResult.to(revive(dto));
@@ -144,7 +168,6 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 	}
 
 	$onDidChangeTools(tools: IToolDataDto[]): void {
-
 		const oldTools = new Set(this._allTools.keys());
 
 		for (const tool of tools) {
@@ -166,7 +189,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 		const hasParticipantAdditions = isProposedApiEnabled(extension, 'chatParticipantPrivate');
 
 		return Array.from(this._allTools.values())
-			.map(tool => hasParticipantAdditions ? tool.apiObjectWithChatParticipantAdditions : tool.apiObject)
+			.map(tool => (hasParticipantAdditions ? tool.apiObjectWithChatParticipantAdditions : tool.apiObject))
 			.filter(tool => {
 				switch (tool.name) {
 					case InternalEditToolId:
@@ -188,7 +211,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 
 		const options: vscode.LanguageModelToolInvocationOptions<Object> = {
 			input: dto.parameters,
-			toolInvocationToken: revive(dto.context) as unknown as vscode.ChatParticipantToolToken | undefined,
+			toolInvocationToken: revive(dto.context) as unknown as vscode.ChatParticipantToolToken | undefined
 		};
 		if (isProposedApiEnabled(item.extension, 'chatParticipantPrivate')) {
 			options.chatRequestId = dto.chatRequestId;
@@ -210,7 +233,9 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 				// Model-independent tools can run even when the selected model belongs to an external agent runtime.
 				Object.defineProperty(options, 'model', {
 					enumerable: true,
-					get: () => { throw error; },
+					get: () => {
+						throw error;
+					}
 				});
 			}
 		}
@@ -221,8 +246,9 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 		if (dto.tokenBudget !== undefined) {
 			options.tokenizationOptions = {
 				tokenBudget: dto.tokenBudget,
-				countTokens: this._tokenCountFuncs.get(dto.callId) || ((value, token = CancellationToken.None) =>
-					this._proxy.$countTokensForInvocation(dto.callId, value, token))
+				countTokens:
+					this._tokenCountFuncs.get(dto.callId) ||
+					((value, token = CancellationToken.None) => this._proxy.$countTokensForInvocation(dto.callId, value, token))
 			};
 		}
 
@@ -237,7 +263,7 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 
 					this._proxy.$acceptToolProgress(dto.callId, {
 						message: typeConvert.MarkdownString.fromStrict(value.message),
-						progress: lastProgress === undefined ? undefined : lastProgress / 100,
+						progress: lastProgress === undefined ? undefined : lastProgress / 100
 					});
 				}
 			};
@@ -284,7 +310,11 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 		};
 	}
 
-	async $prepareToolInvocation(toolId: string, context: IToolInvocationPreparationContext, token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
+	async $prepareToolInvocation(
+		toolId: string,
+		context: IToolInvocationPreparationContext,
+		token: CancellationToken
+	): Promise<IPreparedToolInvocation | undefined> {
 		const item = this._registeredTools.get(toolId);
 		if (!item) {
 			throw new Error(`Unknown tool ${toolId}`);
@@ -316,22 +346,29 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 			}
 
 			const approveCombination = result.confirmationMessages?.approveCombination;
-			const approveCombinationLabel = approveCombination
-				? typeConvert.MarkdownString.fromStrict(approveCombination.message)
-				: undefined;
-			const approveCombinationKey = approveCombinationLabel
-				? await computeCombinationKey(toolId, context.parameters)
-				: undefined;
+			const approveCombinationLabel = approveCombination ? typeConvert.MarkdownString.fromStrict(approveCombination.message) : undefined;
+			const approveCombinationKey = approveCombinationLabel ? await computeCombinationKey(toolId, context.parameters) : undefined;
 
 			return {
-				confirmationMessages: result.confirmationMessages ? {
-					title: typeof result.confirmationMessages.title === 'string' ? result.confirmationMessages.title : typeConvert.MarkdownString.from(result.confirmationMessages.title),
-					message: typeof result.confirmationMessages.message === 'string' ? result.confirmationMessages.message : typeConvert.MarkdownString.from(result.confirmationMessages.message),
-					approveCombination: approveCombinationLabel && approveCombinationKey ? { label: approveCombinationLabel, key: approveCombinationKey, arguments: approveCombination!.arguments } : undefined,
-				} : undefined,
+				confirmationMessages: result.confirmationMessages
+					? {
+							title:
+								typeof result.confirmationMessages.title === 'string'
+									? result.confirmationMessages.title
+									: typeConvert.MarkdownString.from(result.confirmationMessages.title),
+							message:
+								typeof result.confirmationMessages.message === 'string'
+									? result.confirmationMessages.message
+									: typeConvert.MarkdownString.from(result.confirmationMessages.message),
+							approveCombination:
+								approveCombinationLabel && approveCombinationKey
+									? { label: approveCombinationLabel, key: approveCombinationKey, arguments: approveCombination!.arguments }
+									: undefined
+						}
+					: undefined,
 				invocationMessage: typeConvert.MarkdownString.fromStrict(result.invocationMessage),
 				pastTenseMessage: typeConvert.MarkdownString.fromStrict(result.pastTenseMessage),
-				presentation: result.presentation as ToolInvocationPresentation | undefined,
+				presentation: result.presentation as ToolInvocationPresentation | undefined
 			};
 		}
 
@@ -364,13 +401,13 @@ export class ExtHostLanguageModelTools implements ExtHostLanguageModelToolsShape
 			source: {
 				type: 'extension',
 				label: extension.displayName ?? extension.name,
-				extensionId: extension.identifier,
+				extensionId: extension.identifier
 			},
 			icon: typeConvert.IconPath.from(definition.icon),
 			models: definition.models,
 			toolSet: definition.toolSet,
 			tags: definition.tags,
-			fullReferenceName: undefined, // will be filled in on the main thread based on the extension ID and tool reference name
+			fullReferenceName: undefined // will be filled in on the main thread based on the extension ID and tool reference name
 		};
 
 		this._registeredTools.set(id, { extension, tool });

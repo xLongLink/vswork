@@ -89,7 +89,12 @@ export interface ProvidedPortAttributes {
 }
 
 export interface PortAttributesProvider {
-	providePortAttributes(ports: number[], pid: number | undefined, commandLine: string | undefined, token: CancellationToken): Promise<ProvidedPortAttributes[]>;
+	providePortAttributes(
+		ports: number[],
+		pid: number | undefined,
+		commandLine: string | undefined,
+		token: CancellationToken
+	): Promise<ProvidedPortAttributes[]>;
 }
 
 export interface ITunnel {
@@ -120,7 +125,17 @@ export interface ITunnel {
 export interface ISharedTunnelsService {
 	readonly _serviceBrand: undefined;
 
-	openTunnel(authority: string, addressProvider: IAddressProvider | undefined, remoteHost: string | undefined, remotePort: number, localHost: string, localPort?: number, elevateIfNeeded?: boolean, privacy?: string, protocol?: string): Promise<RemoteTunnel | string | undefined> | undefined;
+	openTunnel(
+		authority: string,
+		addressProvider: IAddressProvider | undefined,
+		remoteHost: string | undefined,
+		remotePort: number,
+		localHost: string,
+		localPort?: number,
+		elevateIfNeeded?: boolean,
+		privacy?: string,
+		protocol?: string
+	): Promise<RemoteTunnel | string | undefined> | undefined;
 }
 
 export interface ITunnelService {
@@ -137,7 +152,16 @@ export interface ITunnelService {
 	readonly onAddedTunnelProvider: Event<void>;
 
 	canTunnel(uri: URI): boolean;
-	openTunnel(addressProvider: IAddressProvider | undefined, remoteHost: string | undefined, remotePort: number, localHost?: string, localPort?: number, elevateIfNeeded?: boolean, privacy?: string, protocol?: string): Promise<RemoteTunnel | string | undefined> | undefined;
+	openTunnel(
+		addressProvider: IAddressProvider | undefined,
+		remoteHost: string | undefined,
+		remotePort: number,
+		localHost?: string,
+		localPort?: number,
+		elevateIfNeeded?: boolean,
+		privacy?: string,
+		protocol?: string
+	): Promise<RemoteTunnel | string | undefined> | undefined;
 	getExistingTunnel(remoteHost: string, remotePort: number): Promise<RemoteTunnel | string | undefined>;
 	setEnvironmentTunnel(remoteHost: string, remotePort: number, localAddress: string, privacy: string, protocol: string): void;
 	closeTunnel(remoteHost: string, remotePort: number): Promise<void>;
@@ -156,12 +180,12 @@ export function extractLocalHostUriMetaDataForPortMapping(uri: URI): { address: 
 	}
 	return {
 		address: localhostMatch[1],
-		port: +localhostMatch[2],
+		port: +localhostMatch[2]
 	};
 }
 
 export function extractQueryLocalHostUriMetaDataForPortMapping(uri: URI): { address: string; port: number } | undefined {
-	if (uri.scheme !== 'http' && uri.scheme !== 'https' || !uri.query) {
+	if ((uri.scheme !== 'http' && uri.scheme !== 'https') || !uri.query) {
 		return undefined;
 	}
 	const keyvalues = uri.query.split('&');
@@ -193,7 +217,7 @@ export function isPortPrivileged(port: number, host: string, os: OperatingSystem
 	}
 	if (os === OperatingSystem.Macintosh) {
 		if (isAllInterfaces(host)) {
-			const osVersion = (/(\d+)\.(\d+)\.(\d+)/g).exec(osRelease);
+			const osVersion = /(\d+)\.(\d+)\.(\d+)/g.exec(osRelease);
 			if (osVersion?.length === 4) {
 				const major = parseInt(osVersion[1]);
 				if (major >= 18 /* since macOS Mojave, darwin version 18.0.0 */) {
@@ -212,7 +236,8 @@ export class DisposableTunnel {
 	constructor(
 		public readonly remoteAddress: { port: number; host: string },
 		public readonly localAddress: { port: number; host: string } | string,
-		private readonly _dispose: () => Promise<void>) { }
+		private readonly _dispose: () => Promise<void>
+	) {}
 
 	dispose(): Promise<void> {
 		this._onDispose.fire();
@@ -230,17 +255,22 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 	public onTunnelClosed: Event<{ host: string; port: number }> = this._onTunnelClosed.event;
 	private _onAddedTunnelProvider = this._register(new Emitter<void>());
 	public onAddedTunnelProvider: Event<void> = this._onAddedTunnelProvider.event;
-	protected readonly _tunnels = new Map</*host*/ string, Map</* port */ number, { refcount: number; readonly value: Promise<RemoteTunnel | string | undefined> }>>();
+	protected readonly _tunnels = new Map<
+		/*host*/ string,
+		Map</* port */ number, { refcount: number; readonly value: Promise<RemoteTunnel | string | undefined> }>
+	>();
 	protected _tunnelProvider: ITunnelProvider | undefined;
 	protected _canElevate: boolean = false;
 	private _canChangeProtocol: boolean = true;
 	private _privacyOptions: TunnelPrivacy[] = [];
-	private _factoryInProgress: Set<number/*port*/> = new Set();
+	private _factoryInProgress: Set<number /*port*/> = new Set();
 
 	public constructor(
 		@ILogService protected readonly logService: ILogService,
 		@IConfigurationService protected readonly configurationService: IConfigurationService
-	) { super(); }
+	) {
+		super();
+	}
 
 	get hasTunnelProvider(): boolean {
 		return !!this._tunnelProvider;
@@ -248,7 +278,7 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 
 	protected get defaultTunnelHost(): string {
 		const settingValue = this.configurationService.getValue('remote.localPortHost');
-		return (!settingValue || settingValue === 'localhost') ? '127.0.0.1' : '0.0.0.0';
+		return !settingValue || settingValue === 'localhost' ? '127.0.0.1' : '0.0.0.0';
 	}
 
 	setTunnelProvider(provider: ITunnelProvider | undefined): IDisposable {
@@ -259,7 +289,7 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 			this._privacyOptions = [];
 			this._onAddedTunnelProvider.fire();
 			return {
-				dispose: () => { }
+				dispose: () => {}
 			};
 		}
 
@@ -306,7 +336,7 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 			const portArray = Array.from(portMap.values());
 			for (const x of portArray) {
 				const tunnelValue = await x.value;
-				if (tunnelValue && (typeof tunnelValue !== 'string')) {
+				if (tunnelValue && typeof tunnelValue !== 'string') {
 					tunnels.push(tunnelValue);
 				}
 			}
@@ -318,7 +348,7 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 		super.dispose();
 		for (const portMap of this._tunnels.values()) {
 			for (const { value } of portMap.values()) {
-				await value.then(tunnel => typeof tunnel !== 'string' ? tunnel?.dispose() : undefined);
+				await value.then(tunnel => (typeof tunnel !== 'string' ? tunnel?.dispose() : undefined));
 			}
 			portMap.clear();
 		}
@@ -326,14 +356,18 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 	}
 
 	setEnvironmentTunnel(remoteHost: string, remotePort: number, localAddress: string, privacy: string, protocol: string): void {
-		this.addTunnelToMap(remoteHost, remotePort, Promise.resolve({
-			tunnelRemoteHost: remoteHost,
-			tunnelRemotePort: remotePort,
-			localAddress,
-			privacy,
-			protocol,
-			dispose: () => Promise.resolve()
-		}));
+		this.addTunnelToMap(
+			remoteHost,
+			remotePort,
+			Promise.resolve({
+				tunnelRemoteHost: remoteHost,
+				tunnelRemotePort: remotePort,
+				localAddress,
+				privacy,
+				protocol,
+				dispose: () => Promise.resolve()
+			})
+		);
 	}
 
 	async getExistingTunnel(remoteHost: string, remotePort: number): Promise<RemoteTunnel | string | undefined> {
@@ -349,7 +383,16 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 		return undefined;
 	}
 
-	openTunnel(addressProvider: IAddressProvider | undefined, remoteHost: string | undefined, remotePort: number, localHost?: string, localPort?: number, elevateIfNeeded: boolean = false, privacy?: string, protocol?: string): Promise<RemoteTunnel | string | undefined> | undefined {
+	openTunnel(
+		addressProvider: IAddressProvider | undefined,
+		remoteHost: string | undefined,
+		remotePort: number,
+		localHost?: string,
+		localPort?: number,
+		elevateIfNeeded: boolean = false,
+		privacy?: string,
+		protocol?: string
+	): Promise<RemoteTunnel | string | undefined> | undefined {
 		this.logService.trace(`ForwardedPorts: (TunnelService) openTunnel request for ${remoteHost}:${remotePort} on local port ${localPort}.`);
 		const addressOrTunnelProvider = this._tunnelProvider ?? addressProvider;
 		if (!addressOrTunnelProvider) {
@@ -365,11 +408,22 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 
 		// Prevent tunnel factories from calling openTunnel from within the factory
 		if (this._tunnelProvider && this._factoryInProgress.has(remotePort)) {
-			this.logService.debug(`ForwardedPorts: (TunnelService) Another call to create a tunnel with the same address has occurred before the last one completed. This call will be ignored.`);
+			this.logService.debug(
+				`ForwardedPorts: (TunnelService) Another call to create a tunnel with the same address has occurred before the last one completed. This call will be ignored.`
+			);
 			return;
 		}
 
-		const resolvedTunnel = this.retainOrCreateTunnel(addressOrTunnelProvider, remoteHost, remotePort, localHost, localPort, elevateIfNeeded, privacy, protocol);
+		const resolvedTunnel = this.retainOrCreateTunnel(
+			addressOrTunnelProvider,
+			remoteHost,
+			remotePort,
+			localHost,
+			localPort,
+			elevateIfNeeded,
+			privacy,
+			protocol
+		);
 		if (!resolvedTunnel) {
 			this.logService.trace(`ForwardedPorts: (TunnelService) Tunnel was not created.`);
 			return resolvedTunnel;
@@ -418,11 +472,15 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 		};
 	}
 
-	private async tryDisposeTunnel(remoteHost: string, remotePort: number, tunnel: { refcount: number; readonly value: Promise<RemoteTunnel | string | undefined> }): Promise<void> {
+	private async tryDisposeTunnel(
+		remoteHost: string,
+		remotePort: number,
+		tunnel: { refcount: number; readonly value: Promise<RemoteTunnel | string | undefined> }
+	): Promise<void> {
 		if (tunnel.refcount <= 0) {
 			this.logService.trace(`ForwardedPorts: (TunnelService) Tunnel is being disposed ${remoteHost}:${remotePort}.`);
-			const disposePromise: Promise<void> = tunnel.value.then(async (tunnel) => {
-				if (tunnel && (typeof tunnel !== 'string')) {
+			const disposePromise: Promise<void> = tunnel.value.then(async tunnel => {
+				if (tunnel && typeof tunnel !== 'string') {
 					await tunnel.dispose(true);
 					this._onTunnelClosed.fire({ host: tunnel.tunnelRemoteHost, port: tunnel.tunnelRemotePort });
 				}
@@ -449,17 +507,24 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 	 * That promise does not reject: a failure is reported as an error message instead. A tunnel that could not
 	 * be created is removed before anything waiting for it sees that, so that the port can be forwarded again.
 	 */
-	protected addTunnelToMap(remoteHost: string, remotePort: number, tunnel: Promise<RemoteTunnel | string | undefined>): Promise<RemoteTunnel | string | undefined> {
-		const value: Promise<RemoteTunnel | string | undefined> = tunnel.then(result => {
-			if (!result || (typeof result === 'string')) {
+	protected addTunnelToMap(
+		remoteHost: string,
+		remotePort: number,
+		tunnel: Promise<RemoteTunnel | string | undefined>
+	): Promise<RemoteTunnel | string | undefined> {
+		const value: Promise<RemoteTunnel | string | undefined> = tunnel.then(
+			result => {
+				if (!result || typeof result === 'string') {
+					this.removeTunnelFromMap(remoteHost, remotePort, value);
+				}
+				return result;
+			},
+			error => {
+				this.logService.error(`ForwardedPorts: (TunnelService) Failed to create the tunnel for ${remoteHost}:${remotePort}.`, error);
 				this.removeTunnelFromMap(remoteHost, remotePort, value);
+				return error instanceof Error ? error.message : undefined;
 			}
-			return result;
-		}, error => {
-			this.logService.error(`ForwardedPorts: (TunnelService) Failed to create the tunnel for ${remoteHost}:${remotePort}.`, error);
-			this.removeTunnelFromMap(remoteHost, remotePort, value);
-			return error instanceof Error ? error.message : undefined;
-		});
+		);
 		if (!this._tunnels.has(remoteHost)) {
 			this._tunnels.set(remoteHost, new Map());
 		}
@@ -478,7 +543,10 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 		}
 	}
 
-	protected getTunnelFromMap(remoteHost: string, remotePort: number): { refcount: number; readonly value: Promise<RemoteTunnel | string | undefined> } | undefined {
+	protected getTunnelFromMap(
+		remoteHost: string,
+		remotePort: number
+	): { refcount: number; readonly value: Promise<RemoteTunnel | string | undefined> } | undefined {
 		const hosts = [remoteHost];
 		// Order matters. We want the original host to be first.
 		if (isLocalhost(remoteHost)) {
@@ -506,15 +574,38 @@ export abstract class AbstractTunnelService extends Disposable implements ITunne
 
 	public abstract isPortPrivileged(port: number): boolean;
 
-	protected abstract retainOrCreateTunnel(addressProvider: IAddressProvider | ITunnelProvider, remoteHost: string, remotePort: number, localHost: string, localPort: number | undefined, elevateIfNeeded: boolean, privacy?: string, protocol?: string): Promise<RemoteTunnel | string | undefined> | undefined;
+	protected abstract retainOrCreateTunnel(
+		addressProvider: IAddressProvider | ITunnelProvider,
+		remoteHost: string,
+		remotePort: number,
+		localHost: string,
+		localPort: number | undefined,
+		elevateIfNeeded: boolean,
+		privacy?: string,
+		protocol?: string
+	): Promise<RemoteTunnel | string | undefined> | undefined;
 
-	protected createWithProvider(tunnelProvider: ITunnelProvider, remoteHost: string, remotePort: number, localPort: number | undefined, elevateIfNeeded: boolean, privacy?: string, protocol?: string): Promise<RemoteTunnel | string | undefined> | undefined {
+	protected createWithProvider(
+		tunnelProvider: ITunnelProvider,
+		remoteHost: string,
+		remotePort: number,
+		localPort: number | undefined,
+		elevateIfNeeded: boolean,
+		privacy?: string,
+		protocol?: string
+	): Promise<RemoteTunnel | string | undefined> | undefined {
 		this.logService.trace(`ForwardedPorts: (TunnelService) Creating tunnel with provider ${remoteHost}:${remotePort} on local port ${localPort}.`);
 		const key = remotePort;
 		this._factoryInProgress.add(key);
 		const preferredLocalPort = localPort === undefined ? remotePort : localPort;
 		const creationInfo = { elevationRequired: elevateIfNeeded ? this.isPortPrivileged(preferredLocalPort) : false };
-		const tunnelOptions: TunnelOptions = { remoteAddress: { host: remoteHost, port: remotePort }, localAddressPort: localPort, privacy, public: privacy ? (privacy !== TunnelPrivacyId.Private) : undefined, protocol };
+		const tunnelOptions: TunnelOptions = {
+			remoteAddress: { host: remoteHost, port: remotePort },
+			localAddressPort: localPort,
+			privacy,
+			public: privacy ? privacy !== TunnelPrivacyId.Private : undefined,
+			protocol
+		};
 		const tunnel = tunnelProvider.forwardPort(tunnelOptions, creationInfo);
 		if (tunnel) {
 			const value = this.addTunnelToMap(remoteHost, remotePort, tunnel);

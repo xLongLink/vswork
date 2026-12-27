@@ -5,7 +5,13 @@
 
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
-import { getAppearanceColorKind, getAppearanceIconKind, isSingleEmoji, normalizeHexColor, toSingleEmoji } from '../../common/appearanceCustomization/appearanceValue.js';
+import {
+	getAppearanceColorKind,
+	getAppearanceIconKind,
+	isSingleEmoji,
+	normalizeHexColor,
+	toSingleEmoji
+} from '../../common/appearanceCustomization/appearanceValue.js';
 
 suite('Appearance values', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
@@ -18,18 +24,49 @@ suite('Appearance values', () => {
 
 	test('reads one typed emoji leniently and returns its fully-qualified form', () => {
 		const typed = [' 🚀 ', '❤', '❤\uFE0F', '🚀\uFE0F', '❤\u200D🔥', '1\u20E3', '☝🏽', '\n🇨🇦\t', '', ' ', '\uFE0F', '1', '#', 'rocket', '🚀🚀', 'A🚀'];
-		assert.deepStrictEqual(typed.map(toSingleEmoji), ['🚀', '❤\uFE0F', '❤\uFE0F', '🚀', '❤\uFE0F\u200D🔥', '1\uFE0F\u20E3', '☝🏽', '🇨🇦', undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined]);
+		assert.deepStrictEqual(typed.map(toSingleEmoji), [
+			'🚀',
+			'❤\uFE0F',
+			'❤\uFE0F',
+			'🚀',
+			'❤\uFE0F\u200D🔥',
+			'1\uFE0F\u20E3',
+			'☝🏽',
+			'🇨🇦',
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined,
+			undefined
+		]);
 	});
 
 	test('classifies stored icon ids rather than CSS classes or inline markdown', () => {
-		assert.deepStrictEqual([undefined, 'rocket', 'git-pull-request', '🚀', '$(rocket)', 'future-icon', 'constructor'].map(getAppearanceIconKind),
-			['default', 'codicon', 'codicon', 'emoji', 'other', 'other', 'other']);
+		assert.deepStrictEqual([undefined, 'rocket', 'git-pull-request', '🚀', '$(rocket)', 'future-icon', 'constructor'].map(getAppearanceIconKind), [
+			'default',
+			'codicon',
+			'codicon',
+			'emoji',
+			'other',
+			'other',
+			'other'
+		]);
 	});
 
 	test('recognizes ANSI theme ids and normalizes only complete opaque hex colors', () => {
-		assert.deepStrictEqual([undefined, 'terminal.ansiRed', 'terminal.ansiBrightBlue', '#aB45Ef', 'terminal.ansiFuture', 'editor.foreground'].map(getAppearanceColorKind),
-			['default', 'ansi', 'ansi', 'hex', 'other', 'other']);
-		assert.deepStrictEqual(['#aB45Ef', '#abc', 'abcdef', '#abcdef00', '#abcdef\n'].map(normalizeHexColor),
-			['#ab45ef', undefined, undefined, undefined, undefined]);
+		assert.deepStrictEqual(
+			[undefined, 'terminal.ansiRed', 'terminal.ansiBrightBlue', '#aB45Ef', 'terminal.ansiFuture', 'editor.foreground'].map(getAppearanceColorKind),
+			['default', 'ansi', 'ansi', 'hex', 'other', 'other']
+		);
+		assert.deepStrictEqual(['#aB45Ef', '#abc', 'abcdef', '#abcdef00', '#abcdef\n'].map(normalizeHexColor), [
+			'#ab45ef',
+			undefined,
+			undefined,
+			undefined,
+			undefined
+		]);
 	});
 });

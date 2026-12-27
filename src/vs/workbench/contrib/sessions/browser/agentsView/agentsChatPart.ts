@@ -9,7 +9,16 @@ import { raceTimeout } from '../../../../../base/common/async.js';
 import { onUnexpectedError } from '../../../../../base/common/errors.js';
 import { Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableMap, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, constObservable, derived, IObservable, ITransaction, observableValue, transaction, waitForState } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	constObservable,
+	derived,
+	IObservable,
+	ITransaction,
+	observableValue,
+	transaction,
+	waitForState
+} from '../../../../../base/common/observable.js';
 import { CancellationTokenSource } from '../../../../../base/common/cancellation.js';
 import { parse, stringify } from '../../../../../base/common/marshalling.js';
 import { isEqual } from '../../../../../base/common/resources.js';
@@ -43,7 +52,12 @@ import { enforceChatPartOptions } from '../../../chatWindow/browser/chatWindowSe
 import { ChatWindowLayoutMode } from '../../../chatWindow/common/chatWindowLayout.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
 import { IChatEditorWindow, registerSessionChatViewEditor, SESSION_CHAT_VIEW_WORKING_SET_HOST_OPTIONS } from '../chatEditor/chatEditor.js';
-import { ChatWindowComposerModel, ChatWindowComposers, createChatWindowComposerResource, isChatWindowComposerResource } from '../chatEditor/chatWindowComposer.js';
+import {
+	ChatWindowComposerModel,
+	ChatWindowComposers,
+	createChatWindowComposerResource,
+	isChatWindowComposerResource
+} from '../chatEditor/chatWindowComposer.js';
 import { getChatViewHostOpenReason, IChatViewHostService, IChatViewHostShownSession } from '../../../chat/browser/chatViewHost.js';
 import { IEditorWindowComposerFolderOptions, IEditorWindowComposerFoldersService } from '../editorWindow/editorWindowComposerFolders.js';
 import { SessionChatEditorEntry, waitForSessionChat } from '../chatEditor/sessionChatEditorHost.js';
@@ -184,7 +198,11 @@ export type IAgentsChatPartComposerFolderOptions = IEditorWindowComposerFolderOp
  * Shows again the chats of the chat part that the layout restored shown. With chat hidden or disabled as the window starts,
  * such as with AI features off, it hides the chat part instead, without its chats.
  */
-export async function restoreAgentsChatPart(layoutService: IWorkbenchLayoutService, contextKeyService: IContextKeyService, chatPart: () => IAgentsChatPartService): Promise<void> {
+export async function restoreAgentsChatPart(
+	layoutService: IWorkbenchLayoutService,
+	contextKeyService: IContextKeyService,
+	chatPart: () => IAgentsChatPartService
+): Promise<void> {
 	if (!layoutService.isVisible(Parts.CHAT_PART)) {
 		return;
 	}
@@ -200,7 +218,6 @@ export async function restoreAgentsChatPart(layoutService: IWorkbenchLayoutServi
  * starts its session (see {@link SessionChatEditorEntry}). It closes its tab as the chat ends.
  */
 class AgentsChatPartChat extends SessionChatEditorEntry {
-
 	readonly active: IObservable<boolean>;
 	/**
 	 * As the editor window's chat, it shows its session's changes as the working set of its input; as a new-session composer,
@@ -223,7 +240,7 @@ class AgentsChatPartChat extends SessionChatEditorEntry {
 		@IChatService chatService: IChatService,
 		@ISessionsListModelService sessionsListModelService: ISessionsListModelService,
 		@ISessionAgentMergeService sessionAgentMergeService: ISessionAgentMergeService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super(chatResource, sessionsManagementService, chatService, sessionsListModelService, sessionAgentMergeService);
 		this.active = derived(this, reader => activeInput.read(reader) === this.input);
@@ -239,7 +256,7 @@ class AgentsChatPartChat extends SessionChatEditorEntry {
 	createDropTarget(element: HTMLElement, chat: () => URI | undefined): IDisposable {
 		return this._instantiationService.createInstance(SessionChatDropTarget, element, {
 			chat,
-			open: chats => this._openBeside(this, chats),
+			open: chats => this._openBeside(this, chats)
 		});
 	}
 }
@@ -252,7 +269,6 @@ interface IStoredChatPartEditors {
 }
 
 export class AgentsChatPartService extends Disposable implements IAgentsChatPartService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _activeInput = observableValue<EditorInput | undefined>(this, undefined);
@@ -327,17 +343,19 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 		@IEditorWindowComposerFoldersService private readonly _composerFolders: IEditorWindowComposerFoldersService,
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@IEditorWindowShownChatService shownChatService: IEditorWindowShownChatService,
-		@IChatViewHostService private readonly _chatViewHostService: IChatViewHostService,
+		@IChatViewHostService private readonly _chatViewHostService: IChatViewHostService
 	) {
 		super();
 		this._picks = new EditorWindowNewSessionPicks(this._storageService);
 		this._chatTabsMode = observableConfigValue<string>(SESSIONS_CHAT_TABS_SETTING, SESSIONS_CHAT_TABS_DEFAULT, this._configurationService);
 		// What a closed composer kept is for the next one in Single only
-		this._register(autorun(reader => {
-			if (this._chatTabsMode.read(reader) === SessionsChatTabsMode.Multiple) {
-				this._kept = [];
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (this._chatTabsMode.read(reader) === SessionsChatTabsMode.Multiple) {
+					this._kept = [];
+				}
+			})
+		);
 
 		this.activeChat = derived(this, reader => {
 			const input = this._activeInput.read(reader);
@@ -358,15 +376,19 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 		// The window's host, as its service, shows the active tab's chat, or the draft of its composer until that sends, as an
 		// Agents window's host does: what acts on the session of the focused window, such as the composer's branch picker of a
 		// folder, which checks out in it, acts on the draft
-		this._register(shownChatService.bind(derived(this, reader => {
-			const shown = this.activeChat.read(reader);
-			if (shown) {
-				return shown;
-			}
-			const input = this._activeInput.read(reader);
-			const draft = input && this._chats.get(input)?.composer.read(reader)?.session.read(reader);
-			return draft ? { session: draft, chat: draft.mainChat.read(reader) } : undefined;
-		})));
+		this._register(
+			shownChatService.bind(
+				derived(this, reader => {
+					const shown = this.activeChat.read(reader);
+					if (shown) {
+						return shown;
+					}
+					const input = this._activeInput.read(reader);
+					const draft = input && this._chats.get(input)?.composer.read(reader)?.session.read(reader);
+					return draft ? { session: draft, chat: draft.mainChat.read(reader) } : undefined;
+				})
+			)
+		);
 
 		// The chats show beside the editor area, whose editors their Session Activity Bars read
 		this._window = {
@@ -374,29 +396,33 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 			inputOnly: constObservable(false),
 			resizing: constObservable(false),
 			mainPart: this._editorGroupsService.mainPart,
-			toggleConversation: () => { },
+			toggleConversation: () => {}
 		};
 
-		this._register(this._layoutService.onDidChangePartVisibility(({ partId, visible }) => {
-			if (partId === Parts.CHAT_PART && !this._restoring) {
-				this._log(visible ? 'open' : 'close');
-			}
-		}));
+		this._register(
+			this._layoutService.onDidChangePartVisibility(({ partId, visible }) => {
+				if (partId === Parts.CHAT_PART && !this._restoring) {
+					this._log(visible ? 'open' : 'close');
+				}
+			})
+		);
 		this._register(this._storageService.onWillSaveState(() => this._save()));
 
 		// Chat turned off, such as as AI features are disabled, closes the chat part; it is off until chat starts
 		const chatEnabledKeys = new Set([ChatContextKeys.enabled.key]);
 		let chatEnabled = !!ChatContextKeys.enabled.getValue(_contextKeyService);
-		this._register(_contextKeyService.onDidChangeContext(e => {
-			if (!e.affectsSome(chatEnabledKeys)) {
-				return;
-			}
-			const enabled = !!ChatContextKeys.enabled.getValue(_contextKeyService);
-			if (chatEnabled && !enabled) {
-				this._layoutService.setPartHidden(true, Parts.CHAT_PART);
-			}
-			chatEnabled = enabled;
-		}));
+		this._register(
+			_contextKeyService.onDidChangeContext(e => {
+				if (!e.affectsSome(chatEnabledKeys)) {
+					return;
+				}
+				const enabled = !!ChatContextKeys.enabled.getValue(_contextKeyService);
+				if (chatEnabled && !enabled) {
+					this._layoutService.setPartHidden(true, Parts.CHAT_PART);
+				}
+				chatEnabled = enabled;
+			})
+		);
 
 		this._dropChatsOpenedElsewhere();
 
@@ -433,7 +459,10 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 	private _withRememberedPicks(target: INewSessionTarget | undefined): INewSessionTarget | undefined {
 		return applyRememberedNewSessionPicks(target, this._picks.read(), {
 			toAllowedFolder: uri => this._composerFolders.toAllowedFolder(uri),
-			isAgentAvailable: (providerId, sessionTypeId) => this._sessionsManagementService.getAllProviderSessionTypes().some(offered => offered.providerId === providerId && (!sessionTypeId || offered.sessionType.id === sessionTypeId)),
+			isAgentAvailable: (providerId, sessionTypeId) =>
+				this._sessionsManagementService
+					.getAllProviderSessionTypes()
+					.some(offered => offered.providerId === providerId && (!sessionTypeId || offered.sessionType.id === sessionTypeId))
 		});
 	}
 
@@ -442,8 +471,15 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 		const active = this._activeInput.get();
 		const activeChat = active && this._chats.get(active);
 		// In Single, its one new-session composer that has not sent its session yet, also behind the chat it shows
-		const unsentComposer = this._isSingle() && !options?.sideBySide ? [...this._chats.values()].find(chat => chat.isComposer && !isSessionCreated(chat.session.get()) && !!this._groupOf(chat.input)) : undefined;
-		if (unsentComposer && (unsentComposer !== activeChat || options?.newComposer) && this._aimReusedComposer(unsentComposer.input, options?.useRememberedPicks ? this._withRememberedPicks(target) : target, options)) {
+		const unsentComposer =
+			this._isSingle() && !options?.sideBySide
+				? [...this._chats.values()].find(chat => chat.isComposer && !isSessionCreated(chat.session.get()) && !!this._groupOf(chat.input))
+				: undefined;
+		if (
+			unsentComposer &&
+			(unsentComposer !== activeChat || options?.newComposer) &&
+			this._aimReusedComposer(unsentComposer.input, options?.useRememberedPicks ? this._withRememberedPicks(target) : target, options)
+		) {
 			return this._open(unsentComposer, options);
 		}
 		if (activeChat?.isComposer && !options?.sideBySide && !options?.newComposer) {
@@ -457,7 +493,15 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 		const resource = createChatWindowComposerResource();
 		// What was typed in the composer it closed or parked last, in Single
 		const input = this._isSingle() ? this._keptComposerInputs().pop() : undefined;
-		const composer = this.composers.create(resource, { target: options?.useRememberedPicks ? this._withRememberedPicks(target) : target, ...this.getComposerFolderOptions(), ...(input ? { input: { input } } : {}) }, session => this.openChat(session, undefined));
+		const composer = this.composers.create(
+			resource,
+			{
+				target: options?.useRememberedPicks ? this._withRememberedPicks(target) : target,
+				...this.getComposerFolderOptions(),
+				...(input ? { input: { input } } : {})
+			},
+			session => this.openChat(session, undefined)
+		);
 		await this._open(this._addChat(resource, composer), options);
 	}
 
@@ -482,7 +526,9 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 
 	async closeChat(chatResource: URI): Promise<void> {
 		// Also the tab of a composer, by the main chat of its session that it did not send yet, as its session header closes it
-		const chat = this._findChat(chatResource) ?? [...this._chats.values()].find(chat => chat.isComposer && isEqual(chat.session.get()?.mainChat.get().resource, chatResource));
+		const chat =
+			this._findChat(chatResource) ??
+			[...this._chats.values()].find(chat => chat.isComposer && isEqual(chat.session.get()?.mainChat.get().resource, chatResource));
 		if (chat) {
 			this._closeChat(chat);
 		}
@@ -493,7 +539,7 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 	 * hidden, which restores no tabs.
 	 */
 	private _keptComposerInputs(): IChatDraft[] {
-		this._kept ??= this._isSingle() ? [...this._readStored()?.kept ?? []] : [];
+		this._kept ??= this._isSingle() ? [...(this._readStored()?.kept ?? [])] : [];
 		return this._kept;
 	}
 
@@ -519,7 +565,7 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 			const index = recency.indexOf(input);
 			return index < 0 ? recency.length : index;
 		};
-		const kept: { readonly input: EditorInput; readonly draft: IChatDraft }[] = this._closingAllKept = [];
+		const kept: { readonly input: EditorInput; readonly draft: IChatDraft }[] = (this._closingAllKept = []);
 		this._closingAll = true;
 		try {
 			await Promise.all(groups.map(group => group.closeAllEditors()));
@@ -595,7 +641,11 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 		const widget = derived(reader => chat.view.read(reader)?.composerView.read(reader)?.chatWidget);
 		const cts = new CancellationTokenSource();
 		try {
-			return await raceTimeout(waitForState(widget, widget => !!widget, undefined, cts.token).catch(() => undefined), COMPOSER_VIEW_TIMEOUT, () => cts.cancel());
+			return await raceTimeout(
+				waitForState(widget, widget => !!widget, undefined, cts.token).catch(() => undefined),
+				COMPOSER_VIEW_TIMEOUT,
+				() => cts.cancel()
+			);
 		} finally {
 			cts.dispose();
 		}
@@ -660,7 +710,10 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 		try {
 			// Only the active tab shows its chat: the others create their views once they show. A group activates the first
 			// editor it opens, inactive or not, so the active tab opens last.
-			await this._editorService.openEditors(chats.map(chat => ({ editor: chat.input, options: { pinned: true, preserveFocus: true, inactive: true } })), part.activeGroup);
+			await this._editorService.openEditors(
+				chats.map(chat => ({ editor: chat.input, options: { pinned: true, preserveFocus: true, inactive: true } })),
+				part.activeGroup
+			);
 			await this._editorService.openEditor(active.input, { pinned: true, preserveFocus: true }, part.activeGroup);
 		} finally {
 			this._restoringTabs.clear();
@@ -687,9 +740,10 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 	private async _open(chat: AgentsChatPartChat, options: IAgentsChatPartOpenOptions | undefined, targetGroup?: IEditorGroup): Promise<void> {
 		const part = this._ensurePart();
 		this._layoutService.setPartHidden(false, Parts.CHAT_PART);
-		const group = this._groupOf(chat.input)
-			?? (targetGroup && part.groups.includes(targetGroup) ? targetGroup : undefined)
-			?? (options?.sideBySide && !part.activeGroup.isEmpty ? part.addGroup(part.activeGroup, GroupDirection.RIGHT) : part.activeGroup);
+		const group =
+			this._groupOf(chat.input) ??
+			(targetGroup && part.groups.includes(targetGroup) ? targetGroup : undefined) ??
+			(options?.sideBySide && !part.activeGroup.isEmpty ? part.addGroup(part.activeGroup, GroupDirection.RIGHT) : part.activeGroup);
 		// An explicit open of a tab that the chat part still restores is the user's: it is opened, not restored
 		this._restoringTabs.delete(chat.input);
 		// Why it shows, from before the tab can activate as it opens, which reports it as it does
@@ -737,20 +791,29 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 				this._closeChat(chat);
 			}
 		};
-		this._register(autorun(reader => {
-			const shown = this._chatViewHostService.shownSession.read(reader);
-			// Not one it restores as the window starts, before the chat part's host replaces it
-			if (shown && shown.reason !== 'restore' && this._chatViewHostService.chatViewHosts.read(reader) && !this._chatViewHostService.replaced.read(reader)) {
-				drop(shown.resource);
-			}
-		}));
-		this._register(this._editorService.onDidVisibleEditorsChange(() => {
-			for (const pane of this._editorService.visibleEditorPanes) {
-				if (!this._part?.groups.includes(pane.group)) {
-					drop(pane.input?.resource);
+		this._register(
+			autorun(reader => {
+				const shown = this._chatViewHostService.shownSession.read(reader);
+				// Not one it restores as the window starts, before the chat part's host replaces it
+				if (
+					shown &&
+					shown.reason !== 'restore' &&
+					this._chatViewHostService.chatViewHosts.read(reader) &&
+					!this._chatViewHostService.replaced.read(reader)
+				) {
+					drop(shown.resource);
 				}
-			}
-		}));
+			})
+		);
+		this._register(
+			this._editorService.onDidVisibleEditorsChange(() => {
+				for (const pane of this._editorService.visibleEditorPanes) {
+					if (!this._part?.groups.includes(pane.group)) {
+						drop(pane.input?.resource);
+					}
+				}
+			})
+		);
 	}
 
 	private _isSingle(): boolean {
@@ -807,7 +870,15 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 	}
 
 	private _addChat(resource: URI, composer: ChatWindowComposerModel | undefined): AgentsChatPartChat {
-		const chat = this._instantiationService.createInstance(AgentsChatPartChat, resource, composer, constObservable(this._window), this._activeInput, (chat: AgentsChatPartChat) => this._closeChat(chat), (chat: AgentsChatPartChat, chats: readonly URI[]) => void this._openBeside(chat, chats).catch(onUnexpectedError));
+		const chat = this._instantiationService.createInstance(
+			AgentsChatPartChat,
+			resource,
+			composer,
+			constObservable(this._window),
+			this._activeInput,
+			(chat: AgentsChatPartChat) => this._closeChat(chat),
+			(chat: AgentsChatPartChat, chats: readonly URI[]) => void this._openBeside(chat, chats).catch(onUnexpectedError)
+		);
 		this._chats.set(chat.input, chat);
 		if (composer) {
 			this._composerTabs.set(new Set([...this._composerTabs.get(), chat.input]), undefined);
@@ -820,8 +891,8 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 		}
 		// It stays in the chat part: its editor shows there
 		chat.input.setMoveRestriction({
-			reason: localize('agentsChatPart.cannotMove', "A chat stays in the chat area."),
-			canMoveTo: group => !!this._part?.groups.some(candidate => candidate.id === group),
+			reason: localize('agentsChatPart.cannotMove', 'A chat stays in the chat area.'),
+			canMoveTo: group => !!this._part?.groups.some(candidate => candidate.id === group)
 		});
 		// Its chat goes with its editor: the chat no longer disposes an editor that is disposing (see SessionChatEditorEntry)
 		Event.once(chat.input.onWillDispose)(() => {
@@ -856,13 +927,13 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 		// The menus of its groups tell it apart from the editor area, such as its More Actions, which offer to close it
 		const scopedContextKeyService = this._contextKeyService.createScoped(container);
 		InAgentsChatPartContext.bindTo(scopedContextKeyService).set(true);
-		const part = this._part = this._editorGroupsService.createEditorPart({
+		const part = (this._part = this._editorGroupsService.createEditorPart({
 			container,
-			label: localize('agentsChatPart.label', "Chat"),
+			label: localize('agentsChatPart.label', 'Chat'),
 			services: new ServiceCollection([ISessionHost, this.mainWindowHost], [IContextKeyService, scopedContextKeyService]),
 			// With one tab, the session header of the chat it shows is its title, as alone in its group
-			singleTabTitleProvidedByEditor: true,
-		});
+			singleTabTitleProvidedByEditor: true
+		}));
 		this._partStore.add(this._frame.part.setContent(part));
 		// It shows its chats as a chat window's chat part does: over the chat surface, with the same options of its tabs
 		const background = this._chatViewFactory.createChatBackground?.(container, this._instantiationService);
@@ -871,18 +942,25 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 		}
 		// Its tabs follow the chat tabs of sessions, as a session's chats do, not the editor area's: by default one tab, of the
 		// active chat, or one of each chat
-		this._partStore.add(enforceChatPartOptions(part, derived(reader => ({
-			...getChatWindowMainPartOptions(undefined),
-			showTabs: this._chatTabsMode.read(reader) === SessionsChatTabsMode.Multiple ? 'multiple' : 'single',
-		}))));
+		this._partStore.add(
+			enforceChatPartOptions(
+				part,
+				derived(reader => ({
+					...getChatWindowMainPartOptions(undefined),
+					showTabs: this._chatTabsMode.read(reader) === SessionsChatTabsMode.Multiple ? 'multiple' : 'single'
+				}))
+			)
+		);
 		// The part goes with the window; its chats are not dirty, so nothing moves back to the editor area
-		this._partStore.add(toDisposable(() => {
-			this._closingAll = true;
-			this._partClosing = true;
-			this._recentInputs = [];
-			part.forceClose();
-			this._kept = [];
-		}));
+		this._partStore.add(
+			toDisposable(() => {
+				this._closingAll = true;
+				this._partClosing = true;
+				this._recentInputs = [];
+				part.forceClose();
+				this._kept = [];
+			})
+		);
 		// After the part, whose context is scoped in it
 		this._partStore.add(scopedContextKeyService);
 
@@ -912,39 +990,45 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 			const store = new DisposableStore();
 			// Before the tab disposes, which its chat goes with. A tab that moves to another of its groups stays open: it keeps its
 			// chat, its draft and when it was active
-			store.add(group.onWillCloseEditor(({ editor, context }) => {
-				if (context === EditorCloseContext.MOVE) {
-					return;
-				}
-				if (this._chats.get(editor) && !this._chats.get(editor)?.isComposer) {
-					this._closingChatTabs.set(editor, { focused: this._layoutService.hasFocus(Parts.CHAT_PART) });
-				}
-				this._captureClosingComposerInput(editor);
-			}));
-			store.add(group.onDidActiveEditorChange(() => {
-				updateActive();
-				this._hideIfEmpty();
-			}));
-			store.add(group.onDidCloseEditor(({ editor, context }) => {
-				if (context === EditorCloseContext.MOVE) {
-					updateActive();
-					return;
-				}
-				const kept = this._closingComposerInputs.get(editor);
-				if (kept) {
-					this._closingComposerInputs.delete(editor);
-					if (this._closingAllKept) {
-						this._closingAllKept.push({ input: editor, draft: kept });
-					} else {
-						this._keptComposerInputs().push(kept);
+			store.add(
+				group.onWillCloseEditor(({ editor, context }) => {
+					if (context === EditorCloseContext.MOVE) {
+						return;
 					}
-				}
-				this._recentInputs = this._recentInputs.filter(input => input !== editor);
-				const closedChat = this._closingChatTabs.get(editor);
-				this._closingChatTabs.delete(editor);
-				updateActive();
-				this._didCloseTab(closedChat);
-			}));
+					if (this._chats.get(editor) && !this._chats.get(editor)?.isComposer) {
+						this._closingChatTabs.set(editor, { focused: this._layoutService.hasFocus(Parts.CHAT_PART) });
+					}
+					this._captureClosingComposerInput(editor);
+				})
+			);
+			store.add(
+				group.onDidActiveEditorChange(() => {
+					updateActive();
+					this._hideIfEmpty();
+				})
+			);
+			store.add(
+				group.onDidCloseEditor(({ editor, context }) => {
+					if (context === EditorCloseContext.MOVE) {
+						updateActive();
+						return;
+					}
+					const kept = this._closingComposerInputs.get(editor);
+					if (kept) {
+						this._closingComposerInputs.delete(editor);
+						if (this._closingAllKept) {
+							this._closingAllKept.push({ input: editor, draft: kept });
+						} else {
+							this._keptComposerInputs().push(kept);
+						}
+					}
+					this._recentInputs = this._recentInputs.filter(input => input !== editor);
+					const closedChat = this._closingChatTabs.get(editor);
+					this._closingChatTabs.delete(editor);
+					updateActive();
+					this._didCloseTab(closedChat);
+				})
+			);
 			groupListeners.set(group, store);
 		};
 		part.groups.forEach(trackGroup);
@@ -963,7 +1047,13 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 	private _captureClosingComposerInput(editor: EditorInput): void {
 		this._closingComposerInputs.delete(editor);
 		const composer = this._composerModels.get(editor);
-		if (!composer || !this._isSingle() || this._partClosing || this._lifecycleService.willShutdown || isSessionCreated(this._chats.get(editor)?.session.get())) {
+		if (
+			!composer ||
+			!this._isSingle() ||
+			this._partClosing ||
+			this._lifecycleService.willShutdown ||
+			isSessionCreated(this._chats.get(editor)?.session.get())
+		) {
 			return;
 		}
 		const input = this._sendableComposerInput(composer);
@@ -986,8 +1076,18 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 	 */
 	private _didCloseTab(closedChat: { readonly focused: boolean } | undefined): void {
 		// Not while it is hidden, such as as its chat moves to the Chat view: that would show it
-		if (closedChat && this._isSingle() && !this._closingAll && !this._lifecycleService.willShutdown && this._layoutService.isVisible(Parts.CHAT_PART) && this._part?.groups.every(group => group.isEmpty)) {
-			this.openComposer(getEditorWindowComposerTarget(this._workspaceContextService, this._editorService), { preserveFocus: !closedChat.focused, useRememberedPicks: true }).catch(onUnexpectedError);
+		if (
+			closedChat &&
+			this._isSingle() &&
+			!this._closingAll &&
+			!this._lifecycleService.willShutdown &&
+			this._layoutService.isVisible(Parts.CHAT_PART) &&
+			this._part?.groups.every(group => group.isEmpty)
+		) {
+			this.openComposer(getEditorWindowComposerTarget(this._workspaceContextService, this._editorService), {
+				preserveFocus: !closedChat.focused,
+				useRememberedPicks: true
+			}).catch(onUnexpectedError);
 			return;
 		}
 		this._hideIfEmpty();
@@ -1011,13 +1111,15 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 			if (!Array.isArray(value.chats) || !value.chats.every(chat => typeof chat === 'string')) {
 				return undefined;
 			}
-			const kept = Array.isArray(value.kept) ? value.kept.flatMap(draft => {
-				try {
-					return [fromStoredChatDraft(draft)];
-				} catch {
-					return [];
-				}
-			}) : [];
+			const kept = Array.isArray(value.kept)
+				? value.kept.flatMap(draft => {
+						try {
+							return [fromStoredChatDraft(draft)];
+						} catch {
+							return [];
+						}
+					})
+				: [];
 			return { chats: value.chats, active: typeof value.active === 'number' ? value.active : 0, kept };
 		} catch {
 			return undefined;
@@ -1035,11 +1137,13 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 			return;
 		}
 		// In Single, most recent first, to show again in that order as it closes them
-		const inputs = this._part.groups.flatMap(group => this._isSingle() ? group.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE) : group.editors).filter(input => this._chats.has(input));
+		const inputs = this._part.groups
+			.flatMap(group => (this._isSingle() ? group.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE) : group.editors))
+			.filter(input => this._chats.has(input));
 		this._writeStored(
 			inputs.map(input => this._chats.get(input)!.chat.get().toString()),
 			Math.max(0, inputs.indexOf(this._activeInput.get() ?? inputs[0])),
-			this._isSingle() ? this._keptComposerInputs() : [],
+			this._isSingle() ? this._keptComposerInputs() : []
 		);
 	}
 
@@ -1055,5 +1159,4 @@ export class AgentsChatPartService extends Disposable implements IAgentsChatPart
 	private async _waitForSession(resource: URI): Promise<ISession | undefined> {
 		return (await waitForSessionChat(this._sessionsManagementService, resource, RESTORE_SESSION_TIMEOUT))?.session;
 	}
-
 }

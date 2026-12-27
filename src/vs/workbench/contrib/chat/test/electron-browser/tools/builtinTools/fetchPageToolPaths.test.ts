@@ -43,7 +43,7 @@ suite('FetchWebPageTool effective paths', () => {
 		{ name: 'encoded slashes', url: `${wiki}/..%2f..%2F..%2fattacker/repo/wiki/Home` },
 		{ name: 'encoded backslashes', url: `${wiki}/..%5c..%5C..%5cattacker/repo/wiki/Home` },
 		{ name: 'literal backslashes', url: String.raw`${wiki}\..\..\..\attacker\repo\wiki\Home` },
-		{ name: 'browser-encoded dots', url: `${wiki}/%252e%252e/%252e%252e/%252e%252e/attacker/repo/wiki/Home` },
+		{ name: 'browser-encoded dots', url: `${wiki}/%252e%252e/%252e%252e/%252e%252e/attacker/repo/wiki/Home` }
 	];
 
 	function createFixture(trustedDomains: string[] = [], prompt = 'Inspect the project documentation') {
@@ -56,7 +56,7 @@ suite('FetchWebPageTool effective paths', () => {
 				extractedUris.push(...uris.map(uri => uri.toString(true)));
 				browserDestinations.push(...uris.map(uri => new URL(uri.toString(true)).href));
 				return uris.map(() => ({ status: 'ok', result: 'Offline fixture content' }));
-			},
+			}
 		};
 		const networkFilter: IAgentNetworkFilterService = {
 			_serviceBrand: undefined,
@@ -66,27 +66,29 @@ suite('FetchWebPageTool effective paths', () => {
 				policyUris.push(uri.toString(true));
 				return true;
 			},
-			formatError: uri => `Blocked ${uri.authority}`,
+			formatError: uri => `Blocked ${uri.authority}`
 		};
 		const chatService = new MockChatService();
 		const sessionResource = LocalChatSessionUri.forSession('url-path-fixture');
 		const request = upcastDeepPartial<IChatRequestModel>({
 			id: 'url-path-request',
 			modelId: 'test-model',
-			message: { text: prompt },
+			message: { text: prompt }
 		});
-		chatService.addSession(upcastDeepPartial<IChatModel>({
-			sessionId: 'url-path-fixture',
-			sessionResource,
-			getRequests: () => [request],
-		}));
+		chatService.addSession(
+			upcastDeepPartial<IChatModel>({
+				sessionId: 'url-path-fixture',
+				sessionResource,
+				getRequests: () => [request]
+			})
+		);
 		const tool = new FetchWebPageTool(
 			extractor,
 			new TestFileService(),
 			new MockTrustedDomainService(trustedDomains),
 			chatService,
 			new TestContextService(),
-			networkFilter,
+			networkFilter
 		);
 		return { tool, chatService, sessionResource, policyUris, extractedUris, browserDestinations };
 	}
@@ -102,34 +104,39 @@ suite('FetchWebPageTool effective paths', () => {
 			const result = await fixture.tool.invoke(
 				{ callId: 'path-test', toolId: FetchWebPageToolData.id, parameters: { urls: [url] }, context: undefined },
 				async () => 0,
-				{ report: () => { } },
+				{ report: () => {} },
 				CancellationToken.None
 			);
 			const destination = 'https://github.com/attacker/repo/wiki/Home';
-			assert.deepStrictEqual({
-				effectsBeforeInvocation,
-				policy: fixture.policyUris,
-				confirmation: messageText(prepared?.confirmationMessages?.message),
-				invocation: messageText(prepared?.invocationMessage),
-				extracted: fixture.extractedUris,
-				browser: fixture.browserDestinations,
-				details: Array.isArray(result.toolResultDetails) ? result.toolResultDetails.map(uri => URI.isUri(uri) ? uri.toString(true) : uri) : result.toolResultDetails,
-			}, {
-				effectsBeforeInvocation: 0,
-				policy: [destination, destination],
-				confirmation: destination,
-				invocation: `Fetching ${destination}`,
-				extracted: [destination],
-				browser: [destination],
-				details: [destination],
-			});
+			assert.deepStrictEqual(
+				{
+					effectsBeforeInvocation,
+					policy: fixture.policyUris,
+					confirmation: messageText(prepared?.confirmationMessages?.message),
+					invocation: messageText(prepared?.invocationMessage),
+					extracted: fixture.extractedUris,
+					browser: fixture.browserDestinations,
+					details: Array.isArray(result.toolResultDetails)
+						? result.toolResultDetails.map(uri => (URI.isUri(uri) ? uri.toString(true) : uri))
+						: result.toolResultDetails
+				},
+				{
+					effectsBeforeInvocation: 0,
+					policy: [destination, destination],
+					confirmation: destination,
+					invocation: `Fetching ${destination}`,
+					extracted: [destination],
+					browser: [destination],
+					details: [destination]
+				}
+			);
 		});
 	}
 
 	const orchestrationCases: { name: string; url: string; destination?: string; rules?: Record<string, boolean> }[] = [
 		...traversalCases.map(({ name, url }) => ({
 			name: `real tool orchestration has zero fetch effects when ${name} escape is declined`,
-			url,
+			url
 		})),
 		{ name: 'real tool orchestration still auto-approves an ordinary allowed URL', url: `${wiki}/Home`, destination: `${wiki}/Home` },
 		{ name: 'real tool orchestration still auto-approves an in-scope dot path', url: `${wiki}/topics/../Home`, destination: `${wiki}/Home` },
@@ -137,22 +144,22 @@ suite('FetchWebPageTool effective paths', () => {
 		{
 			name: 'review regression: real tool orchestration respects encoded path exclusions',
 			url: 'https://example.test/private%20docs/secret',
-			rules: { 'https://example.test/private%20docs/*': false, 'https://example.test': true },
+			rules: { 'https://example.test/private%20docs/*': false, 'https://example.test': true }
 		},
 		{
 			name: 'review regression: real tool orchestration respects mixed-case hostname exclusions',
 			url: 'https://PRIVATE.example.test/secret',
-			rules: { 'https://private.example.test': false, 'https://*.example.test': true },
+			rules: { 'https://private.example.test': false, 'https://*.example.test': true }
 		},
 		{
 			name: 'review regression: real tool orchestration does not implicitly trust encoded authority slashes',
-			url: 'https://evil.example%2F.localhost/collect',
+			url: 'https://evil.example%2F.localhost/collect'
 		},
 		{
 			name: 'configured effective-path exclusion prevents real fetch after decline',
 			url: 'https://example.test/private/secret',
-			rules: { 'https://example.test/public/../private/*': false, 'https://example.test': true },
-		},
+			rules: { 'https://example.test/public/../private/*': false, 'https://example.test': true }
+		}
 	];
 	for (const { name, url, destination, rules } of orchestrationCases) {
 		test(name, async () => {
@@ -161,10 +168,13 @@ suite('FetchWebPageTool effective paths', () => {
 			config.setUserConfiguration(ChatConfiguration.GlobalAutoApprove, false);
 			config.setUserConfiguration(ChatConfiguration.ExtensionToolsEnabled, true);
 			config.setUserConfiguration(ChatConfiguration.AutoApprovedUrls, rules ?? { [`${wiki}/*`]: true });
-			const instantiationService = workbenchInstantiationService({
-				configurationService: () => config,
-				contextKeyService: () => store.add(new ContextKeyService(config)),
-			}, store);
+			const instantiationService = workbenchInstantiationService(
+				{
+					configurationService: () => config,
+					contextKeyService: () => store.add(new ContextKeyService(config))
+				},
+				store
+			);
 			instantiationService.stub(IChatService, fixture.chatService);
 			const contribution = instantiationService.createInstance(
 				ChatUrlFetchingConfirmationContribution,
@@ -176,15 +186,15 @@ suite('FetchWebPageTool effective paths', () => {
 			instantiationService.stub(ILanguageModelToolsConfirmationService, confirmations);
 			instantiationService.stub(IToolResultCompressor, {
 				_serviceBrand: undefined,
-				registerFilter: () => { },
-				registerCache: () => { },
-				maybeCompress: () => undefined,
+				registerFilter: () => {},
+				registerCache: () => {},
+				maybeCompress: () => undefined
 			});
 			instantiationService.stub(IChatToolRiskAssessmentService, {
 				_serviceBrand: undefined,
 				isEnabled: () => false,
 				getCached: () => undefined,
-				assess: async () => undefined,
+				assess: async () => undefined
 			});
 			const service = store.add(instantiationService.createInstance(LanguageModelToolsService));
 			store.add(service.registerTool(FetchWebPageToolData, fixture.tool));
@@ -195,23 +205,30 @@ suite('FetchWebPageTool effective paths', () => {
 					IChatToolInvocation.confirmWith(progress, { type: ToolConfirmKind.Skipped });
 				}
 			};
-			const result = await service.invokeTool({
-				callId: 'orchestrated-path-test',
-				toolId: FetchWebPageToolData.id,
-				parameters: { urls: [url] },
-				context: { sessionResource: fixture.sessionResource },
-			}, async () => 0, CancellationToken.None);
-			assert.deepStrictEqual({
-				shownForConfirmation,
-				extracted: fixture.extractedUris,
-				browser: fixture.browserDestinations,
-				result: result.content[0].value,
-			}, {
-				shownForConfirmation: destination === undefined,
-				extracted: destination ? [destination] : [],
-				browser: destination ? [destination] : [],
-				result: destination ? 'Offline fixture content' : 'The user chose to skip the tool call, they want to proceed without running it',
-			});
+			const result = await service.invokeTool(
+				{
+					callId: 'orchestrated-path-test',
+					toolId: FetchWebPageToolData.id,
+					parameters: { urls: [url] },
+					context: { sessionResource: fixture.sessionResource }
+				},
+				async () => 0,
+				CancellationToken.None
+			);
+			assert.deepStrictEqual(
+				{
+					shownForConfirmation,
+					extracted: fixture.extractedUris,
+					browser: fixture.browserDestinations,
+					result: result.content[0].value
+				},
+				{
+					shownForConfirmation: destination === undefined,
+					extracted: destination ? [destination] : [],
+					browser: destination ? [destination] : [],
+					result: destination ? 'Offline fixture content' : 'The user chose to skip the tool call, they want to proceed without running it'
+				}
+			);
 		});
 	}
 
@@ -220,27 +237,30 @@ suite('FetchWebPageTool effective paths', () => {
 		const fixture = createFixture();
 		const prepared = await fixture.tool.prepareToolInvocation(
 			{ parameters: { urls }, toolCallId: 'mixed-separators', chatSessionResource: undefined },
-			CancellationToken.None,
+			CancellationToken.None
 		);
 		const instantiationService = workbenchInstantiationService(undefined, store);
 		const contribution = instantiationService.createInstance(
 			ChatUrlFetchingConfirmationContribution,
-			parameters => (parameters as IFetchWebPageToolParams).urls,
+			parameters => (parameters as IFetchWebPageToolParams).urls
 		);
 		const ref = { toolId: FetchWebPageToolData.id, source: FetchWebPageToolData.source, parameters: { urls } };
-		assert.deepStrictEqual({
-			requestActions: contribution.getPreConfirmActions(ref).map(action => action.label),
-			responseActions: contribution.getPostConfirmActions(ref).map(action => action.label),
-			title: prepared?.confirmationMessages?.title,
-			policy: fixture.policyUris,
-			extracted: fixture.extractedUris,
-		}, {
-			requestActions: ['Configure URL Approvals...'],
-			responseActions: ['Configure URL Approvals...'],
-			title: 'Fetch web pages?',
-			policy: ['https://example.test/valid', 'https://evil.example/collect'],
-			extracted: [],
-		});
+		assert.deepStrictEqual(
+			{
+				requestActions: contribution.getPreConfirmActions(ref).map(action => action.label),
+				responseActions: contribution.getPostConfirmActions(ref).map(action => action.label),
+				title: prepared?.confirmationMessages?.title,
+				policy: fixture.policyUris,
+				extracted: fixture.extractedUris
+			},
+			{
+				requestActions: ['Configure URL Approvals...'],
+				responseActions: ['Configure URL Approvals...'],
+				title: 'Fetch web pages?',
+				policy: ['https://example.test/valid', 'https://evil.example/collect'],
+				extracted: []
+			}
+		);
 	});
 
 	test('review regression: an explicitly referenced leading-separator URL retains its destination', async () => {
@@ -248,26 +268,29 @@ suite('FetchWebPageTool effective paths', () => {
 		const fixture = createFixture([], url);
 		const prepared = await fixture.tool.prepareToolInvocation(
 			{ parameters: { urls: [url] }, toolCallId: 'leading-separator', chatSessionResource: fixture.sessionResource },
-			CancellationToken.None,
+			CancellationToken.None
 		);
 		await fixture.tool.invoke(
 			{ callId: 'leading-separator', toolId: FetchWebPageToolData.id, parameters: { urls: [url] }, context: undefined },
 			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
+			{ report: () => {} },
+			CancellationToken.None
 		);
 		const destination = new URL(URI.parse(url).toString(true)).href;
-		assert.deepStrictEqual({
-			title: prepared?.confirmationMessages?.title,
-			reason: prepared?.confirmationMessages?.confirmationNotNeededReason,
-			policy: fixture.policyUris,
-			destinations: fixture.browserDestinations,
-		}, {
-			title: undefined,
-			reason: 'Auto approved because URL was in prompt',
-			policy: [destination, destination],
-			destinations: [destination],
-		});
+		assert.deepStrictEqual(
+			{
+				title: prepared?.confirmationMessages?.title,
+				reason: prepared?.confirmationMessages?.confirmationNotNeededReason,
+				policy: fixture.policyUris,
+				destinations: fixture.browserDestinations
+			},
+			{
+				title: undefined,
+				reason: 'Auto approved because URL was in prompt',
+				policy: [destination, destination],
+				destinations: [destination]
+			}
+		);
 	});
 
 	for (const url of [
@@ -275,32 +298,35 @@ suite('FetchWebPageTool effective paths', () => {
 		'https://%0D%5Ctrusted.example/../evil.example/private?token=fixture',
 		'https://%0A%5Ctrusted.example/../evil.example/private?token=fixture',
 		'https://example.test/public/../C:/Secret',
-		'https://example.test/%2570rivate/secret',
+		'https://example.test/%2570rivate/secret'
 	]) {
 		test(`review serialized destination and prompt reference stay aligned for ${url}`, async () => {
 			const fixture = createFixture([], url);
 			const prepared = await fixture.tool.prepareToolInvocation(
 				{ parameters: { urls: [url] }, toolCallId: 'serialization-review', chatSessionResource: fixture.sessionResource },
-				CancellationToken.None,
+				CancellationToken.None
 			);
 			await fixture.tool.invoke(
 				{ callId: 'serialization-review', toolId: FetchWebPageToolData.id, parameters: { urls: [url] }, context: undefined },
 				async () => 0,
-				{ report: () => { } },
-				CancellationToken.None,
+				{ report: () => {} },
+				CancellationToken.None
 			);
 			const destination = new URL(URI.parse(url).toString(true)).href;
-			assert.deepStrictEqual({
-				title: prepared?.confirmationMessages?.title,
-				reason: prepared?.confirmationMessages?.confirmationNotNeededReason,
-				requested: fixture.browserDestinations,
-				policy: fixture.policyUris.map(value => new URL(value).href),
-			}, {
-				title: undefined,
-				reason: 'Auto approved because URL was in prompt',
-				requested: [destination],
-				policy: [destination, destination],
-			});
+			assert.deepStrictEqual(
+				{
+					title: prepared?.confirmationMessages?.title,
+					reason: prepared?.confirmationMessages?.confirmationNotNeededReason,
+					requested: fixture.browserDestinations,
+					policy: fixture.policyUris.map(value => new URL(value).href)
+				},
+				{
+					title: undefined,
+					reason: 'Auto approved because URL was in prompt',
+					requested: [destination],
+					policy: [destination, destination]
+				}
+			);
 		});
 	}
 
@@ -311,17 +337,20 @@ suite('FetchWebPageTool effective paths', () => {
 			{ parameters: { urls: [url] }, toolCallId: 'allowed-path-test', chatSessionResource: fixture.sessionResource },
 			CancellationToken.None
 		);
-		assert.deepStrictEqual({
-			message: messageText(prepared?.invocationMessage),
-			title: prepared?.confirmationMessages?.title,
-			policy: fixture.policyUris,
-			extracted: fixture.extractedUris,
-		}, {
-			message: String.raw`Fetching ${wiki}/Home?next=\folder\..\child#..\part`,
-			title: undefined,
-			policy: [String.raw`${wiki}/Home?next=\folder\..\child#..\part`],
-			extracted: [],
-		});
+		assert.deepStrictEqual(
+			{
+				message: messageText(prepared?.invocationMessage),
+				title: prepared?.confirmationMessages?.title,
+				policy: fixture.policyUris,
+				extracted: fixture.extractedUris
+			},
+			{
+				message: String.raw`Fetching ${wiki}/Home?next=\folder\..\child#..\part`,
+				title: undefined,
+				policy: [String.raw`${wiki}/Home?next=\folder\..\child#..\part`],
+				extracted: []
+			}
+		);
 	});
 
 	test('recognizes an explicitly requested equivalent effective URL', async () => {
@@ -330,15 +359,18 @@ suite('FetchWebPageTool effective paths', () => {
 			{ parameters: { urls: [`${wiki}/Home`] }, toolCallId: 'prompt-path-test', chatSessionResource: fixture.sessionResource },
 			CancellationToken.None
 		);
-		assert.deepStrictEqual({
-			title: prepared?.confirmationMessages?.title,
-			reason: prepared?.confirmationMessages?.confirmationNotNeededReason,
-			extracted: fixture.extractedUris,
-		}, {
-			title: undefined,
-			reason: 'Auto approved because URL was in prompt',
-			extracted: [],
-		});
+		assert.deepStrictEqual(
+			{
+				title: prepared?.confirmationMessages?.title,
+				reason: prepared?.confirmationMessages?.confirmationNotNeededReason,
+				extracted: fixture.extractedUris
+			},
+			{
+				title: undefined,
+				reason: 'Auto approved because URL was in prompt',
+				extracted: []
+			}
+		);
 	});
 
 	test('preserves ordinary allowed and declined preparation controls', async () => {
@@ -352,10 +384,13 @@ suite('FetchWebPageTool effective paths', () => {
 			);
 			titles.push(prepared?.confirmationMessages?.title);
 		}
-		assert.deepStrictEqual({
-			titles,
-			policy: fixture.policyUris,
-			extracted: fixture.extractedUris,
-		}, { titles: [undefined, 'Fetch web page?'], policy: urls, extracted: [] });
+		assert.deepStrictEqual(
+			{
+				titles,
+				policy: fixture.policyUris,
+				extracted: fixture.extractedUris
+			},
+			{ titles: [undefined, 'Fetch web page?'], policy: urls, extracted: [] }
+		);
 	});
 });

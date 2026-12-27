@@ -28,8 +28,10 @@ class ScanTask {
 }
 
 class OriginDocumentMergeConflictTracker implements interfaces.IDocumentMergeConflictTracker {
-	constructor(private parent: DocumentMergeConflictTracker, private origin: string) {
-	}
+	constructor(
+		private parent: DocumentMergeConflictTracker,
+		private origin: string
+	) {}
 
 	getConflicts(document: vscode.TextDocument): PromiseLike<interfaces.IDocumentMergeConflict[]> {
 		return this.parent.getConflicts(document, this.origin);
@@ -72,8 +74,7 @@ export default class DocumentMergeConflictTracker implements vscode.Disposable, 
 		if (!cacheItem) {
 			cacheItem = new ScanTask(this.delayExpireTime, origin);
 			this.cache.set(key, cacheItem);
-		}
-		else {
+		} else {
 			cacheItem.addOrigin(origin);
 		}
 
@@ -151,9 +152,13 @@ export default class DocumentMergeConflictTracker implements vscode.Disposable, 
 					"conflictCount": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true, "comment": "Total number of conflict counts" }
 				}
 			*/
-			this.telemetryReporter.sendTelemetryEvent('mergeMarkers.documentWithConflictMarkersOpened', {}, {
-				conflictCount: conflicts.length,
-			});
+			this.telemetryReporter.sendTelemetryEvent(
+				'mergeMarkers.documentWithConflictMarkersOpened',
+				{},
+				{
+					conflictCount: conflicts.length
+				}
+			);
 		}
 
 		return conflicts;
@@ -167,4 +172,3 @@ export default class DocumentMergeConflictTracker implements vscode.Disposable, 
 		return null;
 	}
 }
-

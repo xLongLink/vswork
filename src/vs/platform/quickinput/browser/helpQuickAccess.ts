@@ -16,7 +16,6 @@ interface IHelpQuickAccessPickItem extends IQuickPickItem {
 }
 
 export class HelpQuickAccessProvider implements IQuickAccessProvider {
-
 	static PREFIX = '?';
 
 	private readonly registry = Registry.as<IQuickAccessRegistry>(Extensions.Quickaccess);
@@ -25,27 +24,31 @@ export class HelpQuickAccessProvider implements IQuickAccessProvider {
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService
-	) { }
+	) {}
 
 	provide(picker: IQuickPick<IHelpQuickAccessPickItem, { useSeparators: true }>): IDisposable {
 		const disposables = new DisposableStore();
 
 		// Open a picker with the selected value if picked
-		disposables.add(picker.onDidAccept(() => {
-			const [item] = picker.selectedItems;
-			if (item) {
-				this.quickInputService.quickAccess.show(item.prefix, { preserveValue: true });
-			}
-		}));
+		disposables.add(
+			picker.onDidAccept(() => {
+				const [item] = picker.selectedItems;
+				if (item) {
+					this.quickInputService.quickAccess.show(item.prefix, { preserveValue: true });
+				}
+			})
+		);
 
 		// Also open a picker when we detect the user typed the exact
 		// name of a provider (e.g. `?term` for terminals)
-		disposables.add(picker.onDidChangeValue(value => {
-			const providerDescriptor = this.registry.getQuickAccessProvider(value.substr(HelpQuickAccessProvider.PREFIX.length), this.contextKeyService);
-			if (providerDescriptor?.prefix && providerDescriptor.prefix !== HelpQuickAccessProvider.PREFIX) {
-				this.quickInputService.quickAccess.show(providerDescriptor.prefix, { preserveValue: true });
-			}
-		}));
+		disposables.add(
+			picker.onDidChangeValue(value => {
+				const providerDescriptor = this.registry.getQuickAccessProvider(value.substr(HelpQuickAccessProvider.PREFIX.length), this.contextKeyService);
+				if (providerDescriptor?.prefix && providerDescriptor.prefix !== HelpQuickAccessProvider.PREFIX) {
+					this.quickInputService.quickAccess.show(providerDescriptor.prefix, { preserveValue: true });
+				}
+			})
+		);
 
 		// Fill in all providers
 		picker.items = this.getQuickAccessProviders().filter(p => p.prefix !== HelpQuickAccessProvider.PREFIX);
@@ -65,13 +68,13 @@ export class HelpQuickAccessProvider implements IQuickAccessProvider {
 	private createPicks(provider: IQuickAccessProviderDescriptor): IHelpQuickAccessPickItem[] {
 		return provider.helpEntries.map(helpEntry => {
 			const prefix = helpEntry.prefix || provider.prefix;
-			const label = prefix || '\u2026' /* ... */;
+			const label = prefix || '\u2026'; /* ... */
 
 			return {
 				prefix,
 				label,
 				keybinding: helpEntry.commandId ? this.keybindingService.lookupKeybinding(helpEntry.commandId) : undefined,
-				ariaLabel: localize('helpPickAriaLabel', "{0}, {1}", label, helpEntry.description),
+				ariaLabel: localize('helpPickAriaLabel', '{0}, {1}', label, helpEntry.description),
 				description: helpEntry.description
 			};
 		});

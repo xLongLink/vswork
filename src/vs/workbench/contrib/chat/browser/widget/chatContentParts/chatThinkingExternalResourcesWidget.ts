@@ -11,7 +11,6 @@ import { ChatResourceGroupWidget } from './chatResourceGroupWidget.js';
 import { IChatCollapsibleIODataPart } from './chatToolInputOutputContentPart.js';
 
 export class ChatThinkingExternalResourceWidget extends Disposable {
-
 	public readonly domNode: HTMLElement;
 	private readonly _onDidChangeHeight = this._register(new Emitter<void>());
 	public readonly onDidChangeHeight = this._onDidChangeHeight.event;
@@ -21,9 +20,7 @@ export class ChatThinkingExternalResourceWidget extends Disposable {
 	private readonly resourceGroupWidgetHeightListener = this._register(new MutableDisposable<IDisposable>());
 	private isCollapsed = true;
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
-	) {
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {
 		super();
 		this.domNode = $('.chat-thinking-external-resources');
 		hide(this.domNode);

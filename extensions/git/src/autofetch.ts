@@ -9,7 +9,6 @@ import { eventToPromise, filterEvent, onceEvent } from './util';
 import { GitErrorCodes } from './api/git.constants';
 
 export class AutoFetcher {
-
 	private static DidInformUser = 'autofetch.didInformUser';
 
 	private _onDidChange = new EventEmitter<boolean>();
@@ -17,12 +16,20 @@ export class AutoFetcher {
 
 	private _enabled: boolean = false;
 	private _fetchAll: boolean = false;
-	get enabled(): boolean { return this._enabled; }
-	set enabled(enabled: boolean) { this._enabled = enabled; this._onDidChange.fire(enabled); }
+	get enabled(): boolean {
+		return this._enabled;
+	}
+	set enabled(enabled: boolean) {
+		this._enabled = enabled;
+		this._onDidChange.fire(enabled);
+	}
 
 	private disposables: Disposable[] = [];
 
-	constructor(private repository: Repository, private globalState: Memento) {
+	constructor(
+		private repository: Repository,
+		private globalState: Memento
+	) {
 		workspace.onDidChangeConfiguration(this.onConfiguration, this, this.disposables);
 		this.onConfiguration();
 
@@ -49,7 +56,13 @@ export class AutoFetcher {
 		const yes: MessageItem = { title: l10n.t('Yes') };
 		const no: MessageItem = { isCloseAffordance: true, title: l10n.t('No') };
 		const askLater: MessageItem = { title: l10n.t('Ask Me Later') };
-		const result = await window.showInformationMessage(l10n.t('Would you like {0} to [periodically run "git fetch"]({1})?', env.appName, 'https://go.microsoft.com/fwlink/?linkid=865294'), { notificationId: 'git.autoFetch' }, yes, no, askLater);
+		const result = await window.showInformationMessage(
+			l10n.t('Would you like {0} to [periodically run "git fetch"]({1})?', env.appName, 'https://go.microsoft.com/fwlink/?linkid=865294'),
+			{ notificationId: 'git.autoFetch' },
+			yes,
+			no,
+			askLater
+		);
 
 		if (result === askLater) {
 			return;

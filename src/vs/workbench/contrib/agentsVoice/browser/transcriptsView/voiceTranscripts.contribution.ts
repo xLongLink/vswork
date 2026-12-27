@@ -21,7 +21,7 @@ import {
 	IViewContainersRegistry,
 	IViewDescriptor,
 	IViewsRegistry,
-	ViewContainerLocation,
+	ViewContainerLocation
 } from '../../../../common/views.js';
 import { IViewsService } from '../../../../services/views/common/viewsService.js';
 import { VoiceTranscriptsViewPane } from './voiceTranscriptsView.js';
@@ -34,7 +34,7 @@ const SHOW_VIEW_CONTEXT_KEY = new RawContextKey<boolean>('voiceTranscripts.showV
 const voiceTranscriptsIcon = registerIcon(
 	'voice-transcripts-view-icon',
 	Codicon.history,
-	localize('voiceTranscriptsViewIcon', "View icon of the Voice Transcripts view."),
+	localize('voiceTranscriptsViewIcon', 'View icon of the Voice Transcripts view.')
 );
 
 // --- Container ---
@@ -45,21 +45,21 @@ const viewsRegistry = Registry.as<IViewsRegistry>(ViewContainerExtensions.ViewsR
 const container = viewContainersRegistry.registerViewContainer(
 	{
 		id: CONTAINER_ID,
-		title: localize2('voiceTranscriptsContainer', "Voice Transcripts"),
+		title: localize2('voiceTranscriptsContainer', 'Voice Transcripts'),
 		icon: voiceTranscriptsIcon,
 		ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [CONTAINER_ID, { mergeViewWithContainerWhenSingleView: true }]),
 		storageId: CONTAINER_ID,
 		hideIfEmpty: true,
-		order: 10,
+		order: 10
 	},
-	ViewContainerLocation.Sidebar,
+	ViewContainerLocation.Sidebar
 );
 
 // --- View ---
 
 const viewDescriptor: IViewDescriptor = {
 	id: VIEW_ID,
-	name: localize2('voiceTranscriptsView', "Voice Transcripts"),
+	name: localize2('voiceTranscriptsView', 'Voice Transcripts'),
 	containerIcon: voiceTranscriptsIcon,
 	ctorDescriptor: new SyncDescriptor(VoiceTranscriptsViewPane),
 	canToggleVisibility: true,
@@ -67,8 +67,8 @@ const viewDescriptor: IViewDescriptor = {
 	when: SHOW_VIEW_CONTEXT_KEY,
 	openCommandActionDescriptor: {
 		id: 'voiceTranscripts.focus',
-		title: localize2('voiceTranscripts.focus', "Focus Voice Transcripts View"),
-	},
+		title: localize2('voiceTranscripts.focus', 'Focus Voice Transcripts View')
+	}
 };
 
 viewsRegistry.registerViews([viewDescriptor], container);
@@ -81,10 +81,10 @@ class ShowVoiceTranscriptsAction extends Action2 {
 	constructor() {
 		super({
 			id: SHOW_VIEW_COMMAND_ID,
-			title: localize2('agentsVoice.showTranscripts', "Show Voice Transcripts"),
+			title: localize2('agentsVoice.showTranscripts', 'Show Voice Transcripts'),
 			f1: true,
-			category: localize2('agentsVoiceCategory', "Agents Voice"),
-			precondition: ChatContextKeys.enabled,
+			category: localize2('agentsVoiceCategory', 'Agents Voice'),
+			precondition: ChatContextKeys.enabled
 		});
 	}
 
@@ -108,14 +108,16 @@ class RefreshVoiceTranscriptsAction extends Action2 {
 	constructor() {
 		super({
 			id: RefreshVoiceTranscriptsAction.ID,
-			title: localize2('voiceTranscripts.refresh', "Refresh"),
+			title: localize2('voiceTranscripts.refresh', 'Refresh'),
 			icon: Codicon.refresh,
-			menu: [{
-				id: MenuId.ViewTitle,
-				when: VIEW_TITLE_WHEN,
-				group: 'navigation',
-				order: 1,
-			}],
+			menu: [
+				{
+					id: MenuId.ViewTitle,
+					when: VIEW_TITLE_WHEN,
+					group: 'navigation',
+					order: 1
+				}
+			]
 		});
 	}
 	async run(accessor: ServicesAccessor): Promise<void> {
@@ -130,14 +132,16 @@ class ArchiveAllVoiceTranscriptsAction extends Action2 {
 	constructor() {
 		super({
 			id: ArchiveAllVoiceTranscriptsAction.ID,
-			title: localize2('voiceTranscripts.archiveAll', "Archive All"),
+			title: localize2('voiceTranscripts.archiveAll', 'Archive All'),
 			icon: Codicon.archive,
-			menu: [{
-				id: MenuId.ViewTitle,
-				when: VIEW_TITLE_WHEN,
-				group: '1_actions',
-				order: 1,
-			}],
+			menu: [
+				{
+					id: MenuId.ViewTitle,
+					when: VIEW_TITLE_WHEN,
+					group: '1_actions',
+					order: 1
+				}
+			]
 		});
 	}
 	async run(accessor: ServicesAccessor): Promise<void> {
@@ -152,14 +156,16 @@ class DeleteAllVoiceTranscriptsAction extends Action2 {
 	constructor() {
 		super({
 			id: DeleteAllVoiceTranscriptsAction.ID,
-			title: localize2('voiceTranscripts.deleteAll', "Delete All"),
+			title: localize2('voiceTranscripts.deleteAll', 'Delete All'),
 			icon: Codicon.trash,
-			menu: [{
-				id: MenuId.ViewTitle,
-				when: VIEW_TITLE_WHEN,
-				group: '1_actions',
-				order: 2,
-			}],
+			menu: [
+				{
+					id: MenuId.ViewTitle,
+					when: VIEW_TITLE_WHEN,
+					group: '1_actions',
+					order: 2
+				}
+			]
 		});
 	}
 	async run(accessor: ServicesAccessor): Promise<void> {
@@ -171,12 +177,12 @@ class DeleteAllVoiceTranscriptsAction extends Action2 {
 		}
 		const result = await dialogService.confirm({
 			type: 'warning',
-			message: localize('voiceTranscripts.deleteAllConfirm', "Delete all voice transcripts?"),
+			message: localize('voiceTranscripts.deleteAllConfirm', 'Delete all voice transcripts?'),
 			detail: localize(
 				'voiceTranscripts.deleteAllDetail',
-				"This permanently deletes the local transcript file for your user. There is no server-side copy."
+				'This permanently deletes the local transcript file for your user. There is no server-side copy.'
 			),
-			primaryButton: localize('voiceTranscripts.deleteAllConfirmButton', "Delete"),
+			primaryButton: localize('voiceTranscripts.deleteAllConfirmButton', 'Delete')
 		});
 		if (result.confirmed) {
 			await view.deleteAll();
@@ -195,11 +201,11 @@ registerAction2(DeleteAllVoiceTranscriptsAction);
 MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
 	command: {
 		id: SHOW_VIEW_COMMAND_ID,
-		title: localize('agentsVoice.showTranscripts.menu', "Show Voice Transcripts"),
+		title: localize('agentsVoice.showTranscripts.menu', 'Show Voice Transcripts')
 	},
 	when: ContextKeyExpr.equals('view', 'workbench.panel.chat.view.copilot'),
 	group: '3_show',
-	order: 2,
+	order: 2
 });
 
 // --- Workbench contribution placeholder ---

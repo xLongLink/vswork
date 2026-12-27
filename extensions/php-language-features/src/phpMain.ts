@@ -11,7 +11,6 @@ import PHPSignatureHelpProvider from './features/signatureHelpProvider';
 import PHPValidationProvider from './features/validationProvider';
 
 export function activate(context: vscode.ExtensionContext): any {
-
 	const validator = new PHPValidationProvider();
 	validator.activate(context.subscriptions);
 

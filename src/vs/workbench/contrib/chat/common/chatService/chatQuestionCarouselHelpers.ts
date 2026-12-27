@@ -17,10 +17,7 @@ export interface IOrderedQuestionOption {
  */
 export function isBooleanQuestion(question: IChatQuestion): boolean {
 	const options = question.options;
-	return question.type === 'singleSelect'
-		&& options?.length === 2
-		&& options.some(opt => opt.value === 'true')
-		&& options.some(opt => opt.value === 'false');
+	return question.type === 'singleSelect' && options?.length === 2 && options.some(opt => opt.value === 'true') && options.some(opt => opt.value === 'false');
 }
 
 /**
@@ -39,7 +36,9 @@ export function getOptionsWithDefaultsFirst(question: IChatQuestion): IOrderedQu
 	}
 	const defaultOptionIds = Array.isArray(question.defaultValue)
 		? question.defaultValue
-		: (typeof question.defaultValue === 'string' ? [question.defaultValue] : []);
+		: typeof question.defaultValue === 'string'
+			? [question.defaultValue]
+			: [];
 
 	if (defaultOptionIds.length === 0) {
 		return orderedOptions;

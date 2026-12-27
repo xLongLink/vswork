@@ -8,7 +8,8 @@ import MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token.mjs';
 import type { ActivationFunction } from 'vscode-notebook-renderer';
 
-const allowedHtmlTags = Object.freeze(['a',
+const allowedHtmlTags = Object.freeze([
+	'a',
 	'abbr',
 	'b',
 	'bdo',
@@ -73,7 +74,7 @@ const allowedHtmlTags = Object.freeze(['a',
 	'ul',
 	'var',
 	'video',
-	'wbr',
+	'wbr'
 ]);
 
 const allowedSvgTags = Object.freeze([
@@ -119,17 +120,14 @@ const allowedSvgTags = Object.freeze([
 	'tref',
 	'tspan',
 	'view',
-	'vkern',
+	'vkern'
 ]);
 
 const sanitizerOptions: DOMPurifyConfig = {
-	ALLOWED_TAGS: [
-		...allowedHtmlTags,
-		...allowedSvgTags,
-	],
+	ALLOWED_TAGS: [...allowedHtmlTags, ...allowedSvgTags]
 };
 
-export const activate: ActivationFunction<void> = (ctx) => {
+export const activate: ActivationFunction<void> = ctx => {
 	const markdownIt: MarkdownIt = new MarkdownIt({
 		html: true,
 		linkify: true,
@@ -331,14 +329,17 @@ export const activate: ActivationFunction<void> = (ctx) => {
 				previewNode.classList.add('emptyMarkdownCell');
 			} else {
 				previewNode.classList.remove('emptyMarkdownCell');
-				const markdownText = outputInfo.mime.startsWith('text/x-') ? `\`\`\`${outputInfo.mime.substr(7)}\n${text}\n\`\`\``
-					: (outputInfo.mime.startsWith('application/') ? `\`\`\`${outputInfo.mime.substr(12)}\n${text}\n\`\`\`` : text);
+				const markdownText = outputInfo.mime.startsWith('text/x-')
+					? `\`\`\`${outputInfo.mime.substr(7)}\n${text}\n\`\`\``
+					: outputInfo.mime.startsWith('application/')
+						? `\`\`\`${outputInfo.mime.substr(12)}\n${text}\n\`\`\``
+						: text;
 				const unsanitizedRenderedMarkdown = markdownIt.render(markdownText, {
-					outputItem: outputInfo,
+					outputItem: outputInfo
 				});
-				previewNode.innerHTML = (ctx.workspace.isTrusted
-					? unsanitizedRenderedMarkdown
-					: DOMPurify.sanitize(unsanitizedRenderedMarkdown, sanitizerOptions)) as string;
+				previewNode.innerHTML = (
+					ctx.workspace.isTrusted ? unsanitizedRenderedMarkdown : DOMPurify.sanitize(unsanitizedRenderedMarkdown, sanitizerOptions)
+				) as string;
 			}
 		},
 		extendMarkdownIt: (f: (md: typeof markdownIt) => void) => {
@@ -350,7 +351,6 @@ export const activate: ActivationFunction<void> = (ctx) => {
 		}
 	};
 };
-
 
 function addNamedHeaderRendering(md: MarkdownIt): void {
 	const slugCounter = new Map<string, number>();
@@ -403,10 +403,14 @@ function addLinkRenderer(md: MarkdownIt): void {
 
 function slugify(text: string): string {
 	const slugifiedHeading = encodeURI(
-		text.trim()
+		text
+			.trim()
 			.toLowerCase()
 			.replace(/\s+/g, '-') // Replace whitespace with -
-			.replace(/[\]\[\!\/\'\"\#\$\%\&\(\)\*\+\,\.\/\:\;\<\=\>\?\@\\\^\{\|\}\~\`\u3002\uff0c\u3001\uff1b\uff1a\uff1f\uff01\u2026\u2014\u00b7\u02c9\u00a8\u2018\u2019\u201c\u201d\u3005\uff5e\u2016\u2236\uff02\uff07\uff40\uff5c\u3003\u3014\u3015\u3008\u3009\u300a\u300b\u300c\u300d\u300e\u300f\uff0e\u3016\u3017\u3010\u3011\uff08\uff09\uff3b\uff3d\uff5b\uff5d]/g, '') // Remove known punctuators
+			.replace(
+				/[\]\[\!\/\'\"\#\$\%\&\(\)\*\+\,\.\/\:\;\<\=\>\?\@\\\^\{\|\}\~\`\u3002\uff0c\u3001\uff1b\uff1a\uff1f\uff01\u2026\u2014\u00b7\u02c9\u00a8\u2018\u2019\u201c\u201d\u3005\uff5e\u2016\u2236\uff02\uff07\uff40\uff5c\u3003\u3014\u3015\u3008\u3009\u300a\u300b\u300c\u300d\u300e\u300f\uff0e\u3016\u3017\u3010\u3011\uff08\uff09\uff3b\uff3d\uff5b\uff5d]/g,
+				''
+			) // Remove known punctuators
 			.replace(/^\-+/, '') // Remove leading -
 			.replace(/\-+$/, '') // Remove trailing -
 	);

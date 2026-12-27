@@ -14,10 +14,7 @@ import { ExtensionHostDebugBroadcastChannel } from '../common/extensionHostDebug
 import { createRendererDebugBridge } from '../node/rendererDebugBridge.js';
 
 export class ElectronExtensionHostDebugBroadcastChannel<TContext> extends ExtensionHostDebugBroadcastChannel<TContext> {
-
-	constructor(
-		private windowsMainService: IWindowsMainService
-	) {
+	constructor(private windowsMainService: IWindowsMainService) {
 		super();
 	}
 
@@ -83,7 +80,8 @@ export class ElectronExtensionHostDebugBroadcastChannel<TContext> extends Extens
 			store.add(listener);
 
 			const writeMessage = (message: object) => {
-				if (!store.isDisposed) { // in case sendCommand promises settle after closed
+				if (!store.isDisposed) {
+					// in case sendCommand promises settle after closed
 					listener.write(VSBuffer.fromString(JSON.stringify(message))); // null-delimited, CDP-compatible
 				}
 			};
@@ -102,51 +100,71 @@ export class ElectronExtensionHostDebugBroadcastChannel<TContext> extends Extens
 			debug.addListener('message', onMessage);
 			store.add(toDisposable(() => debug.removeListener('message', onMessage)));
 
-			store.add(listener.onData(rawData => {
-				let data: { id: number; sessionId?: string; method: string; params: Record<string, unknown> };
-				try {
-					data = JSON.parse(rawData.toString());
-				} catch (e) {
-					console.error('error reading cdp line', e);
-					return;
-				}
-
-				if (debugRenderer) {
-					// Emulate Target.* methods that js-debug expects but Electron's debugger doesn't support
-					const targetInfo = { targetId: ident, type: 'page', title: 'VS Code Renderer', url: 'vscode://renderer' };
-					if (data.method === 'Target.setDiscoverTargets') {
-						writeMessage({ id: data.id, sessionId: data.sessionId, result: {} });
-						writeMessage({ method: 'Target.targetCreated', sessionId: data.sessionId, params: { targetInfo: { ...targetInfo, attached: false, canAccessOpener: false } } });
+			store.add(
+				listener.onData(rawData => {
+					let data: { id: number; sessionId?: string; method: string; params: Record<string, unknown> };
+					try {
+						data = JSON.parse(rawData.toString());
+					} catch (e) {
+						console.error('error reading cdp line', e);
 						return;
 					}
-					if (data.method === 'Target.attachToTarget') {
-						writeMessage({ id: data.id, sessionId: data.sessionId, result: { sessionId: pageSessionId } });
-						writeMessage({ method: 'Target.attachedToTarget', params: { sessionId: pageSessionId, targetInfo: { ...targetInfo, attached: true, canAccessOpener: false }, waitingForDebugger: false } });
-						return;
-					}
-					if (data.method === 'Target.setAutoAttach' || data.method === 'Target.attachToBrowserTarget') {
-						writeMessage({ id: data.id, sessionId: data.sessionId, result: data.method === 'Target.attachToBrowserTarget' ? { sessionId: 'browser' } : {} });
-						return;
-					}
-					if (data.method === 'Target.getTargets') {
-						writeMessage({ id: data.id, sessionId: data.sessionId, result: { targetInfos: [{ ...targetInfo, attached: true }] } });
-						return;
-					}
-				}
 
-				// Forward to Electron's debugger, stripping our synthetic page sessionId
-				const forwardSessionId = data.sessionId === pageSessionId ? undefined : data.sessionId;
+					if (debugRenderer) {
+						// Emulate Target.* methods that js-debug expects but Electron's debugger doesn't support
+						const targetInfo = { targetId: ident, type: 'page', title: 'VS Code Renderer', url: 'vscode://renderer' };
+						if (data.method === 'Target.setDiscoverTargets') {
+							writeMessage({ id: data.id, sessionId: data.sessionId, result: {} });
+							writeMessage({
+								method: 'Target.targetCreated',
+								sessionId: data.sessionId,
+								params: { targetInfo: { ...targetInfo, attached: false, canAccessOpener: false } }
+							});
+							return;
+						}
+						if (data.method === 'Target.attachToTarget') {
+							writeMessage({ id: data.id, sessionId: data.sessionId, result: { sessionId: pageSessionId } });
+							writeMessage({
+								method: 'Target.attachedToTarget',
+								params: {
+									sessionId: pageSessionId,
+									targetInfo: { ...targetInfo, attached: true, canAccessOpener: false },
+									waitingForDebugger: false
+								}
+							});
+							return;
+						}
+						if (data.method === 'Target.setAutoAttach' || data.method === 'Target.attachToBrowserTarget') {
+							writeMessage({
+								id: data.id,
+								sessionId: data.sessionId,
+								result: data.method === 'Target.attachToBrowserTarget' ? { sessionId: 'browser' } : {}
+							});
+							return;
+						}
+						if (data.method === 'Target.getTargets') {
+							writeMessage({ id: data.id, sessionId: data.sessionId, result: { targetInfos: [{ ...targetInfo, attached: true }] } });
+							return;
+						}
+					}
 
-				debug.sendCommand(data.method, data.params, forwardSessionId)
-					.then((result: object) => writeMessage({ id: data.id, sessionId: data.sessionId, result }))
-					.catch((error: Error) => writeMessage({ id: data.id, sessionId: data.sessionId, error: { code: 0, message: error.message } }));
-			}));
+					// Forward to Electron's debugger, stripping our synthetic page sessionId
+					const forwardSessionId = data.sessionId === pageSessionId ? undefined : data.sessionId;
 
-			store.add(listener.onClose(() => {
-				if (--listeners === 0) {
-					debug.detach();
-				}
-			}));
+					debug
+						.sendCommand(data.method, data.params, forwardSessionId)
+						.then((result: object) => writeMessage({ id: data.id, sessionId: data.sessionId, result }))
+						.catch((error: Error) => writeMessage({ id: data.id, sessionId: data.sessionId, error: { code: 0, message: error.message } }));
+				})
+			);
+
+			store.add(
+				listener.onClose(() => {
+					if (--listeners === 0) {
+						debug.detach();
+					}
+				})
+			);
 		});
 
 		win.on('close', () => server.close());

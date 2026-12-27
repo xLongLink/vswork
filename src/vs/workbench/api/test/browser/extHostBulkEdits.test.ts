@@ -16,7 +16,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/c
 import { SerializableObjectWithBuffers } from '../../../services/extensions/common/proxyIdentifier.js';
 
 suite('ExtHostBulkEdits.applyWorkspaceEdit', () => {
-
 	const resource = URI.parse('foo:bar');
 	let bulkEdits: ExtHostBulkEdits;
 	let workspaceResourceEdits: IWorkspaceEditDto;
@@ -31,29 +30,40 @@ suite('ExtHostBulkEdits.applyWorkspaceEdit', () => {
 		lastUndoStopAfter = undefined;
 
 		const rpcProtocol = new TestRPCProtocol();
-		rpcProtocol.set(MainContext.MainThreadBulkEdits, new class extends mock<MainThreadBulkEditsShape>() {
-			override $tryApplyWorkspaceEdit(_workspaceResourceEdits: SerializableObjectWithBuffers<IWorkspaceEditDto>, _undoRedoGroupId?: number, _isRefactoring?: boolean, undoStopBefore?: boolean, undoStopAfter?: boolean): Promise<boolean> {
-				workspaceResourceEdits = _workspaceResourceEdits.value;
-				lastUndoStopBefore = undoStopBefore;
-				lastUndoStopAfter = undoStopAfter;
-				return Promise.resolve(true);
-			}
-			override $tryApplyWorkspaceEditSequence(stepsDto: SerializableObjectWithBuffers<IWorkspaceEditStepDto[]>): Promise<boolean> {
-				workspaceEditSequence = stepsDto.value;
-				return Promise.resolve(true);
-			}
-		});
+		rpcProtocol.set(
+			MainContext.MainThreadBulkEdits,
+			new (class extends mock<MainThreadBulkEditsShape>() {
+				override $tryApplyWorkspaceEdit(
+					_workspaceResourceEdits: SerializableObjectWithBuffers<IWorkspaceEditDto>,
+					_undoRedoGroupId?: number,
+					_isRefactoring?: boolean,
+					undoStopBefore?: boolean,
+					undoStopAfter?: boolean
+				): Promise<boolean> {
+					workspaceResourceEdits = _workspaceResourceEdits.value;
+					lastUndoStopBefore = undoStopBefore;
+					lastUndoStopAfter = undoStopAfter;
+					return Promise.resolve(true);
+				}
+				override $tryApplyWorkspaceEditSequence(stepsDto: SerializableObjectWithBuffers<IWorkspaceEditStepDto[]>): Promise<boolean> {
+					workspaceEditSequence = stepsDto.value;
+					return Promise.resolve(true);
+				}
+			})()
+		);
 		const documentsAndEditors = new ExtHostDocumentsAndEditors(SingleProxyRPCProtocol(null), new NullLogService());
 		documentsAndEditors.$acceptDocumentsAndEditorsDelta({
-			addedDocuments: [{
-				isDirty: false,
-				languageId: 'foo',
-				uri: resource,
-				versionId: 1337,
-				lines: ['foo'],
-				EOL: '\n',
-				encoding: 'utf8'
-			}]
+			addedDocuments: [
+				{
+					isDirty: false,
+					languageId: 'foo',
+					uri: resource,
+					versionId: 1337,
+					lines: ['foo'],
+					EOL: '\n',
+					encoding: 'utf8'
+				}
+			]
 		});
 		bulkEdits = new ExtHostBulkEdits(rpcProtocol, documentsAndEditors);
 	});
@@ -102,21 +112,20 @@ suite('ExtHostBulkEdits.applyWorkspaceEdit', () => {
 		const edit2 = new extHostTypes.WorkspaceEdit();
 		edit2.replace(resource, new extHostTypes.Range(0, 1, 0, 1), ' ');
 
-		assert.throws(
-			() => bulkEdits.applyWorkspaceEditSequence([{ edit: edit1 }], nullExtensionDescription),
-			/workspaceEditUndoStops/
-		);
+		assert.throws(() => bulkEdits.applyWorkspaceEditSequence([{ edit: edit1 }], nullExtensionDescription), /workspaceEditUndoStops/);
 
 		const extension = { ...nullExtensionDescription, enabledApiProposals: ['workspaceEditUndoStops'] };
-		await bulkEdits.applyWorkspaceEditSequence([
-			{ edit: edit1, metadata: { undoStopBefore: false, undoStopAfter: false } },
-			{ edit: edit2, metadata: { undoStopBefore: true, undoStopAfter: false } },
-		], extension);
+		await bulkEdits.applyWorkspaceEditSequence(
+			[
+				{ edit: edit1, metadata: { undoStopBefore: false, undoStopAfter: false } },
+				{ edit: edit2, metadata: { undoStopBefore: true, undoStopAfter: false } }
+			],
+			extension
+		);
 		assert.strictEqual(workspaceEditSequence?.length, 2);
 		assert.strictEqual((<IWorkspaceTextEditDto>workspaceEditSequence![0].edit.edits[0]).versionId, 1337);
 		assert.strictEqual((<IWorkspaceTextEditDto>workspaceEditSequence![1].edit.edits[0]).versionId, undefined);
 		assert.strictEqual(workspaceEditSequence![0].undoStopBefore, false);
 		assert.strictEqual(workspaceEditSequence![1].undoStopBefore, true);
 	});
-
 });

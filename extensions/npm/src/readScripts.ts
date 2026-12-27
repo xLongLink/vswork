@@ -45,7 +45,7 @@ export const readScripts = (document: TextDocument, buffer = document.getText())
 				scripts.push({
 					...buildingScript,
 					value,
-					valueRange: new Range(document.positionAt(offset), document.positionAt(offset + length)),
+					valueRange: new Range(document.positionAt(offset), document.positionAt(offset + length))
 				});
 				buildingScript = undefined;
 			}
@@ -60,7 +60,7 @@ export const readScripts = (document: TextDocument, buffer = document.getText())
 					nameRange: new Range(document.positionAt(offset), document.positionAt(offset + length))
 				};
 			}
-		},
+		}
 	};
 
 	visit(buffer, visitor);

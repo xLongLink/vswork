@@ -12,8 +12,8 @@ export class InterceptingTelemetryService implements ITelemetryService {
 
 	constructor(
 		private readonly _baseService: ITelemetryService,
-		private readonly _intercept: (eventName: string, data?: ITelemetryData) => void,
-	) { }
+		private readonly _intercept: (eventName: string, data?: ITelemetryData) => void
+	) {}
 
 	get telemetryLevel(): TelemetryLevel {
 		return this._baseService.telemetryLevel;
@@ -62,7 +62,10 @@ export class InterceptingTelemetryService implements ITelemetryService {
 		this._baseService.publicLogError(errorEventName, data);
 	}
 
-	publicLogError2<E extends ClassifiedEvent<OmitMetadata<T>> = never, T extends IGDPRProperty = never>(eventName: string, data?: StrictPropertyCheck<T, E>): void {
+	publicLogError2<E extends ClassifiedEvent<OmitMetadata<T>> = never, T extends IGDPRProperty = never>(
+		eventName: string,
+		data?: StrictPropertyCheck<T, E>
+	): void {
 		this._intercept(eventName, data);
 		this._baseService.publicLogError2(eventName, data);
 	}
@@ -82,10 +85,7 @@ export interface IEditTelemetryData {
 }
 
 export class DataChannelForwardingTelemetryService extends InterceptingTelemetryService {
-	constructor(
-		@ITelemetryService telemetryService: ITelemetryService,
-		@IDataChannelService dataChannelService: IDataChannelService,
-	) {
+	constructor(@ITelemetryService telemetryService: ITelemetryService, @IDataChannelService dataChannelService: IDataChannelService) {
 		super(telemetryService, (eventName, data) => {
 			// filter for extension
 			let forward = true;

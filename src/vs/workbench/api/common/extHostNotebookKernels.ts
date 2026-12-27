@@ -12,7 +12,16 @@ import { ResourceMap } from '../../../base/common/map.js';
 import { URI, UriComponents } from '../../../base/common/uri.js';
 import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
 import { ILogService } from '../../../platform/log/common/log.js';
-import { ExtHostNotebookKernelsShape, ICellExecuteUpdateDto, IMainContext, INotebookKernelDto2, MainContext, MainThreadNotebookKernelsShape, NotebookOutputDto, VariablesResult } from './extHost.protocol.js';
+import {
+	ExtHostNotebookKernelsShape,
+	ICellExecuteUpdateDto,
+	IMainContext,
+	INotebookKernelDto2,
+	MainContext,
+	MainThreadNotebookKernelsShape,
+	NotebookOutputDto,
+	VariablesResult
+} from './extHost.protocol.js';
 import { ApiCommand, ApiCommandArgument, ApiCommandResult, ExtHostCommands } from './extHostCommands.js';
 import { IExtHostInitDataService } from './extHostInitDataService.js';
 import { ExtHostNotebookController } from './extHostNotebook.js';
@@ -35,13 +44,12 @@ interface IKernelData {
 	associatedNotebooks: ResourceMap<boolean>;
 }
 
-type ExtHostSelectKernelArgs = ControllerInfo | { notebookEditor: vscode.NotebookEditor } | ControllerInfo & { notebookEditor: vscode.NotebookEditor } | undefined;
-type SelectKernelReturnArgs = ControllerInfo | { notebookEditorId: string } | ControllerInfo & { notebookEditorId: string } | undefined;
+type ExtHostSelectKernelArgs =
+	ControllerInfo | { notebookEditor: vscode.NotebookEditor } | (ControllerInfo & { notebookEditor: vscode.NotebookEditor }) | undefined;
+type SelectKernelReturnArgs = ControllerInfo | { notebookEditorId: string } | (ControllerInfo & { notebookEditorId: string }) | undefined;
 type ControllerInfo = { id: string; extension: string };
 
-
 export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
-
 	private readonly _proxy: MainThreadNotebookKernelsShape;
 	private readonly _activeExecutions = new ResourceMap<NotebookCellExecutionTask>();
 	private readonly _activeNotebookExecutions = new ResourceMap<[NotebookExecutionTask, IDisposable]>();
@@ -60,7 +68,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 		private readonly _initData: IExtHostInitDataService,
 		private readonly _extHostNotebook: ExtHostNotebookController,
 		private _commands: ExtHostCommands,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		this._proxy = mainContext.getProxy(MainContext.MainThreadNotebookKernels);
 
@@ -70,26 +78,36 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 			'_notebook.selectKernel',
 			'Trigger kernel picker for specified notebook editor widget',
 			[
-				new ApiCommandArgument<ExtHostSelectKernelArgs, SelectKernelReturnArgs>('options', 'Select kernel options', v => true, (v: ExtHostSelectKernelArgs) => {
-					if (v && 'notebookEditor' in v && 'id' in v) {
-						const notebookEditorId = this._extHostNotebook.getIdByEditor(v.notebookEditor);
-						return {
-							id: v.id, extension: v.extension, notebookEditorId
-						};
-					} else if (v && 'notebookEditor' in v) {
-						const notebookEditorId = this._extHostNotebook.getIdByEditor(v.notebookEditor);
-						if (notebookEditorId === undefined) {
-							throw new Error(`Cannot invoke 'notebook.selectKernel' for unrecognized notebook editor ${v.notebookEditor.notebook.uri.toString()}`);
+				new ApiCommandArgument<ExtHostSelectKernelArgs, SelectKernelReturnArgs>(
+					'options',
+					'Select kernel options',
+					v => true,
+					(v: ExtHostSelectKernelArgs) => {
+						if (v && 'notebookEditor' in v && 'id' in v) {
+							const notebookEditorId = this._extHostNotebook.getIdByEditor(v.notebookEditor);
+							return {
+								id: v.id,
+								extension: v.extension,
+								notebookEditorId
+							};
+						} else if (v && 'notebookEditor' in v) {
+							const notebookEditorId = this._extHostNotebook.getIdByEditor(v.notebookEditor);
+							if (notebookEditorId === undefined) {
+								throw new Error(
+									`Cannot invoke 'notebook.selectKernel' for unrecognized notebook editor ${v.notebookEditor.notebook.uri.toString()}`
+								);
+							}
+							if ('skipIfAlreadySelected' in v) {
+								return { notebookEditorId, skipIfAlreadySelected: v.skipIfAlreadySelected };
+							}
+							return { notebookEditorId };
 						}
-						if ('skipIfAlreadySelected' in v) {
-							return { notebookEditorId, skipIfAlreadySelected: v.skipIfAlreadySelected };
-						}
-						return { notebookEditorId };
+						return v;
 					}
-					return v;
-				})
+				)
 			],
-			ApiCommandResult.Void);
+			ApiCommandResult.Void
+		);
 
 		const requestKernelVariablesApiCommand = new ApiCommand(
 			'vscode.executeNotebookVariableProvider',
@@ -116,14 +134,19 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 		this._commands.registerApiCommand(requestKernelVariablesApiCommand);
 	}
 
-	createNotebookController(extension: IExtensionDescription, id: string, viewType: string, label: string, handler?: (cells: vscode.NotebookCell[], notebook: vscode.NotebookDocument, controller: vscode.NotebookController) => void | Thenable<void>, preloads?: vscode.NotebookRendererScript[]): vscode.NotebookController {
-
+	createNotebookController(
+		extension: IExtensionDescription,
+		id: string,
+		viewType: string,
+		label: string,
+		handler?: (cells: vscode.NotebookCell[], notebook: vscode.NotebookDocument, controller: vscode.NotebookController) => void | Thenable<void>,
+		preloads?: vscode.NotebookRendererScript[]
+	): vscode.NotebookController {
 		for (const data of this._kernelData.values()) {
 			if (data.controller.id === id && ExtensionIdentifier.equals(extension.identifier, data.extensionId)) {
 				throw new Error(`notebook controller with id '${id}' ALREADY exist`);
 			}
 		}
-
 
 		const handle = this._handlePool++;
 		const that = this;
@@ -178,8 +201,12 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 		const associatedNotebooks = new ResourceMap<boolean>();
 
 		const controller: vscode.NotebookController = {
-			get id() { return id; },
-			get notebookType() { return data.notebookType; },
+			get id() {
+				return id;
+			},
+			get notebookType() {
+				return data.notebookType;
+			},
 			onDidChangeSelectedNotebooks: onDidChangeSelection.event,
 			get label() {
 				return data.label;
@@ -249,7 +276,10 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 					throw new Error('notebook controller is DISPOSED');
 				}
 				if (!associatedNotebooks.has(cell.notebook.uri)) {
-					that._logService.trace(`NotebookController[${handle}] NOT associated to notebook, associated to THESE notebooks:`, Array.from(associatedNotebooks.keys()).map(u => u.toString()));
+					that._logService.trace(
+						`NotebookController[${handle}] NOT associated to notebook, associated to THESE notebooks:`,
+						Array.from(associatedNotebooks.keys()).map(u => u.toString())
+					);
 					throw new Error(`notebook controller is NOT associated to notebook: ${cell.notebook.uri.toString()}`);
 				}
 				return that._createNotebookCellExecution(cell, createKernelId(extension.identifier, this.id));
@@ -260,7 +290,10 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 					throw new Error('notebook controller is DISPOSED');
 				}
 				if (!associatedNotebooks.has(notebook.uri)) {
-					that._logService.trace(`NotebookController[${handle}] NOT associated to notebook, associated to THESE notebooks:`, Array.from(associatedNotebooks.keys()).map(u => u.toString()));
+					that._logService.trace(
+						`NotebookController[${handle}] NOT associated to notebook, associated to THESE notebooks:`,
+						Array.from(associatedNotebooks.keys()).map(u => u.toString())
+					);
 					throw new Error(`notebook controller is NOT associated to notebook: ${notebook.uri.toString()}`);
 				}
 				return that._createNotebookExecution(notebook, createKernelId(extension.identifier, this.id));
@@ -294,7 +327,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 			asWebviewUri(uri: URI) {
 				checkProposedApiEnabled(extension, 'notebookMessaging');
 				return asWebviewUri(uri, that._initData.remote);
-			},
+			}
 		};
 
 		this._kernelData.set(handle, {
@@ -423,7 +456,6 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 		const document = this._extHostNotebook.getNotebookDocument(URI.revive(uri));
 		if (obj.controller.interruptHandler) {
 			await obj.controller.interruptHandler.call(obj.controller, document.apiNotebook);
-
 		} else {
 			for (const cellHandle of handles) {
 				const cell = document.getCell(cellHandle);
@@ -446,7 +478,15 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 	private id = 0;
 	private variableStore: Record<string, vscode.Variable> = {};
 
-	async $provideVariables(handle: number, requestId: string, notebookUri: UriComponents, parentId: number | undefined, kind: 'named' | 'indexed', start: number, token: CancellationToken): Promise<void> {
+	async $provideVariables(
+		handle: number,
+		requestId: string,
+		notebookUri: UriComponents,
+		parentId: number | undefined,
+		kind: 'named' | 'indexed',
+		start: number,
+		token: CancellationToken
+	): Promise<void> {
 		const obj = this._kernelData.get(handle);
 		if (!obj) {
 			return;
@@ -470,7 +510,6 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 			this.variableStore = {};
 		}
 
-
 		const requestKind = kind === 'named' ? NotebookVariablesRequestKind.Named : NotebookVariablesRequestKind.Indexed;
 		const variableResults = variableProvider.provideVariables(document.apiNotebook, parent, requestKind, start, token);
 
@@ -489,7 +528,7 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 				expression: result.variable.expression,
 				hasNamedChildren: result.hasNamedChildren,
 				indexedChildrenCount: result.indexedChildrenCount,
-				extensionId: obj.extensionId.value,
+				extensionId: obj.extensionId.value
 			};
 			this.variableStore[variable.id] = result.variable;
 			this._proxy.$receiveVariable(requestId, variable);
@@ -510,7 +549,6 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 		const editor = this._extHostNotebook.getEditorById(editorId);
 		obj.onDidReceiveMessage.fire(Object.freeze({ editor: editor.apiEditor, message }));
 	}
-
 
 	// ---
 
@@ -565,7 +603,6 @@ export class ExtHostNotebookKernels implements ExtHostNotebookKernelsShape {
 	}
 }
 
-
 enum NotebookCellExecutionTaskState {
 	Init,
 	Started,
@@ -580,7 +617,9 @@ class NotebookCellExecutionTask extends Disposable {
 	readonly onDidChangeState = this._onDidChangeState.event;
 
 	private _state = NotebookCellExecutionTaskState.Init;
-	get state(): NotebookCellExecutionTaskState { return this._state; }
+	get state(): NotebookCellExecutionTaskState {
+		return this._state;
+	}
 
 	private readonly _tokenSource = this._register(new CancellationTokenSource());
 
@@ -649,19 +688,26 @@ class NotebookCellExecutionTask extends Disposable {
 		});
 	}
 
-	private async updateOutputs(outputs: vscode.NotebookCellOutput | vscode.NotebookCellOutput[], cell: vscode.NotebookCell | undefined, append: boolean): Promise<void> {
+	private async updateOutputs(
+		outputs: vscode.NotebookCellOutput | vscode.NotebookCellOutput[],
+		cell: vscode.NotebookCell | undefined,
+		append: boolean
+	): Promise<void> {
 		const handle = this.cellIndexToHandle(cell);
 		const outputDtos = this.validateAndConvertOutputs(asArray(outputs));
-		return this.updateSoon(
-			{
-				editType: CellExecutionUpdateType.Output,
-				cellHandle: handle,
-				append,
-				outputs: outputDtos
-			});
+		return this.updateSoon({
+			editType: CellExecutionUpdateType.Output,
+			cellHandle: handle,
+			append,
+			outputs: outputDtos
+		});
 	}
 
-	private async updateOutputItems(items: vscode.NotebookCellOutputItem | vscode.NotebookCellOutputItem[], output: vscode.NotebookCellOutput, append: boolean): Promise<void> {
+	private async updateOutputItems(
+		items: vscode.NotebookCellOutputItem | vscode.NotebookCellOutputItem[],
+		output: vscode.NotebookCellOutput,
+		append: boolean
+	): Promise<void> {
 		items = NotebookCellOutput.ensureUniqueMimeTypes(asArray(items), true);
 		return this.updateSoon({
 			editType: CellExecutionUpdateType.OutputItems,
@@ -674,15 +720,23 @@ class NotebookCellExecutionTask extends Disposable {
 	asApiObject(): vscode.NotebookCellExecution {
 		const that = this;
 		const result: vscode.NotebookCellExecution = {
-			get token() { return that._tokenSource.token; },
-			get cell() { return that._cell.apiCell; },
-			get executionOrder() { return that._executionOrder; },
+			get token() {
+				return that._tokenSource.token;
+			},
+			get cell() {
+				return that._cell.apiCell;
+			},
+			get executionOrder() {
+				return that._executionOrder;
+			},
 			set executionOrder(v: number | undefined) {
 				that._executionOrder = v;
-				that.update([{
-					editType: CellExecutionUpdateType.ExecutionState,
-					executionOrder: that._executionOrder
-				}]);
+				that.update([
+					{
+						editType: CellExecutionUpdateType.ExecutionState,
+						executionOrder: that._executionOrder
+					}
+				]);
 			},
 
 			start(startTime?: number): void {
@@ -713,11 +767,14 @@ class NotebookCellExecutionTask extends Disposable {
 
 				const error = createSerializeableError(executionError);
 
-				that._proxy.$completeExecution(that._handle, new SerializableObjectWithBuffers({
-					runEndTime: endTime,
-					lastRunSuccess: success,
-					error
-				}));
+				that._proxy.$completeExecution(
+					that._handle,
+					new SerializableObjectWithBuffers({
+						runEndTime: endTime,
+						lastRunSuccess: success,
+						error
+					})
+				);
 			},
 
 			clearOutput(cell?: vscode.NotebookCell): Thenable<void> {
@@ -750,12 +807,15 @@ class NotebookCellExecutionTask extends Disposable {
 }
 
 function createSerializeableError(executionError: vscode.CellExecutionError | undefined) {
-	const convertRange = (range: vscode.Range | undefined) => (range ? {
-		startLineNumber: range.start.line,
-		startColumn: range.start.character,
-		endLineNumber: range.end.line,
-		endColumn: range.end.character
-	} : undefined);
+	const convertRange = (range: vscode.Range | undefined) =>
+		range
+			? {
+					startLineNumber: range.start.line,
+					startColumn: range.start.character,
+					endLineNumber: range.end.line,
+					endColumn: range.end.character
+				}
+			: undefined;
 
 	const convertStackFrame = (frame: vscode.CellErrorStackFrame) => ({
 		uri: frame.uri,
@@ -763,15 +823,15 @@ function createSerializeableError(executionError: vscode.CellExecutionError | un
 		label: frame.label
 	});
 
-	const error = executionError ? {
-		name: executionError.name,
-		message: executionError.message,
-		stack: executionError.stack instanceof Array
-			? executionError.stack.map(frame => convertStackFrame(frame))
-			: executionError.stack,
-		location: convertRange(executionError.location),
-		uri: executionError.uri
-	} : undefined;
+	const error = executionError
+		? {
+				name: executionError.name,
+				message: executionError.message,
+				stack: executionError.stack instanceof Array ? executionError.stack.map(frame => convertStackFrame(frame)) : executionError.stack,
+				location: convertRange(executionError.location),
+				uri: executionError.uri
+			}
+		: undefined;
 	return error;
 }
 
@@ -781,7 +841,6 @@ enum NotebookExecutionTaskState {
 	Resolved
 }
 
-
 class NotebookExecutionTask extends Disposable {
 	private static HANDLE = 0;
 	private _handle = NotebookExecutionTask.HANDLE++;
@@ -790,7 +849,9 @@ class NotebookExecutionTask extends Disposable {
 	readonly onDidChangeState = this._onDidChangeState.event;
 
 	private _state = NotebookExecutionTaskState.Init;
-	get state(): NotebookExecutionTaskState { return this._state; }
+	get state(): NotebookExecutionTaskState {
+		return this._state;
+	}
 
 	private readonly _tokenSource = this._register(new CancellationTokenSource());
 
@@ -829,8 +890,7 @@ class NotebookExecutionTask extends Disposable {
 				this._onDidChangeState.fire();
 
 				this._proxy.$completeNotebookExecution(this._handle);
-			},
-
+			}
 		};
 		return Object.freeze(result);
 	}
@@ -843,7 +903,8 @@ class TimeoutBasedCollector<T> {
 
 	constructor(
 		private readonly delay: number,
-		private readonly callback: (items: T[]) => Promise<void>) { }
+		private readonly callback: (items: T[]) => Promise<void>
+	) {}
 
 	addItem(item: T): Promise<void> {
 		this.batch.push(item);
@@ -873,8 +934,7 @@ class TimeoutBasedCollector<T> {
 		this.currentDeferred = undefined;
 		const batch = this.batch;
 		this.batch = [];
-		return this.callback(batch)
-			.finally(() => deferred.complete());
+		return this.callback(batch).finally(() => deferred.complete());
 	}
 }
 

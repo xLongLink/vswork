@@ -27,11 +27,11 @@ if (!workerData) {
 
 			const fd = fs.openSync(file, 'w');
 			await new Promise<void>((resolve, reject) => {
-				session.on('HeapProfiler.addHeapSnapshotChunk', (m) => {
+				session.on('HeapProfiler.addHeapSnapshotChunk', m => {
 					fs.writeSync(fd, m.params.chunk);
 				});
 
-				session.post('HeapProfiler.takeHeapSnapshot', (err) => {
+				session.post('HeapProfiler.takeHeapSnapshot', err => {
 					session.disconnect();
 					fs.closeSync(fd);
 					if (err) {
@@ -51,7 +51,7 @@ if (!workerData) {
 				...process.env,
 				SNAPSHOT_WORKER_DATA: JSON.stringify({
 					path: file,
-					classes,
+					classes
 				})
 			}
 		});
@@ -73,12 +73,12 @@ if (!workerData) {
 	const { path, classes } = JSON.parse(workerData);
 	const { decode_bytes } = require('@vscode/v8-heap-parser');
 
-	fs.promises.readFile(path)
+	fs.promises
+		.readFile(path)
 		.then(buf => decode_bytes(buf))
 		.then((graph: { get_class_counts(names: string[]): Uint32Array }) => graph.get_class_counts(classes))
 		.then(
 			counts => process.send?.({ counts: Array.from(counts) }),
 			err => process.send?.({ err: String(err.stack || err) })
 		);
-
 }

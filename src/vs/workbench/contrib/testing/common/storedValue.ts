@@ -14,7 +14,7 @@ export interface IStoredValueSerialization<T> {
 
 const defaultSerialization: IStoredValueSerialization<any> = {
 	deserialize: d => JSON.parse(d),
-	serialize: d => JSON.stringify(d),
+	serialize: d => JSON.stringify(d)
 };
 
 interface IStoredValueOptions<T> {
@@ -41,7 +41,7 @@ export class StoredValue<T> extends Disposable {
 
 	constructor(
 		options: IStoredValueOptions<T>,
-		@IStorageService private readonly storage: IStorageService,
+		@IStorageService private readonly storage: IStorageService
 	) {
 		super();
 

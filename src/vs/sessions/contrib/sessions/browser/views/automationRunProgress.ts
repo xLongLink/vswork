@@ -9,7 +9,11 @@ import { URI } from '../../../../../base/common/uri.js';
 import { IAutomationRun } from '../../../../../workbench/contrib/chat/common/automations/automation.js';
 import { IChatModel } from '../../../../../workbench/contrib/chat/common/model/chatModel.js';
 
-export function isLocalAutomationRunStarting(run: IAutomationRun, hasPresentedSession: (resource: URI) => boolean, hasSession: (resource: URI) => boolean): boolean {
+export function isLocalAutomationRunStarting(
+	run: IAutomationRun,
+	hasPresentedSession: (resource: URI) => boolean,
+	hasSession: (resource: URI) => boolean
+): boolean {
 	if (run.externalResource || run.status === 'failed') {
 		return false;
 	}
@@ -32,8 +36,12 @@ export function automationRunWithLocalProgress(run: IAutomationRun, models: Iter
 		if (model.requestInProgress.read(reader) || needsInput) {
 			const request = model.lastRequestObs.read(reader);
 			return {
-				...run, status: 'running', needsInput: !!needsInput, statusDescription: undefined, errorMessage: undefined,
-				...(request ? { updatedAt: new Date(request.timestamp).toISOString() } : {}),
+				...run,
+				status: 'running',
+				needsInput: !!needsInput,
+				statusDescription: undefined,
+				errorMessage: undefined,
+				...(request ? { updatedAt: new Date(request.timestamp).toISOString() } : {})
 			};
 		}
 		// A finished local stream does not establish the remote task's outcome.

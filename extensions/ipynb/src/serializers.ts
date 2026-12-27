@@ -12,7 +12,7 @@ const textDecoder = new TextDecoder();
 
 export function createJupyterCellFromNotebookCell(
 	vscCell: NotebookCellData,
-	preferredLanguage: string | undefined,
+	preferredLanguage: string | undefined
 ): nbformat.IRawCell | nbformat.IMarkdownCell | nbformat.ICodeCell {
 	let cell: nbformat.IRawCell | nbformat.IMarkdownCell | nbformat.ICodeCell;
 	if (vscCell.kind === NotebookCellKindMarkup) {
@@ -25,7 +25,6 @@ export function createJupyterCellFromNotebookCell(
 	return cell;
 }
 
-
 /**
  * Sort the JSON to minimize unnecessary SCM changes.
  * Jupyter notbeooks/labs sorts the JSON keys in alphabetical order.
@@ -36,14 +35,12 @@ export function sortObjectPropertiesRecursively(obj: any): any {
 		return obj.map(sortObjectPropertiesRecursively);
 	}
 	if (obj !== undefined && obj !== null && typeof obj === 'object' && Object.keys(obj).length > 0) {
-		return (
-			Object.keys(obj)
-				.sort()
-				.reduce<Record<string, unknown>>((sortedObj, prop) => {
-					sortedObj[prop] = sortObjectPropertiesRecursively(obj[prop]);
-					return sortedObj;
-				}, {})
-		);
+		return Object.keys(obj)
+			.sort()
+			.reduce<Record<string, unknown>>((sortedObj, prop) => {
+				sortedObj[prop] = sortObjectPropertiesRecursively(obj[prop]);
+				return sortedObj;
+			}, {});
 	}
 	return obj;
 }
@@ -192,8 +189,7 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
 					return prev;
 				}, {}),
 				metadata: customMetadata?.metadata || {}, // This can never be undefined.
-				execution_count:
-					typeof customMetadata?.executionCount === 'number' ? customMetadata?.executionCount : null // This can never be undefined, only a number or `null`.
+				execution_count: typeof customMetadata?.executionCount === 'number' ? customMetadata?.executionCount : null // This can never be undefined, only a number or `null`.
 			};
 			break;
 		}
@@ -209,11 +205,8 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
 			break;
 		}
 		default: {
-			const isError =
-				output.items.length === 1 && output.items.every((item) => item.mime === CellOutputMimeTypes.error);
-			const isStream = output.items.every(
-				(item) => item.mime === CellOutputMimeTypes.stderr || item.mime === CellOutputMimeTypes.stdout
-			);
+			const isError = output.items.length === 1 && output.items.every(item => item.mime === CellOutputMimeTypes.error);
+			const isStream = output.items.every(item => item.mime === CellOutputMimeTypes.stderr || item.mime === CellOutputMimeTypes.stdout);
 
 			if (isError) {
 				return translateCellErrorOutput(output);
@@ -222,8 +215,7 @@ function translateCellDisplayOutput(output: NotebookCellOutput): JupyterOutput {
 			// In the case of .NET & other kernels, we need to ensure we save ipynb correctly.
 			// Hence if we have stream output, save the output as Jupyter `stream` else `display_data`
 			// Unless we already know its an unknown output type.
-			const outputType: nbformat.OutputType =
-				<nbformat.OutputType>customMetadata?.outputType || (isStream ? 'stream' : 'display_data');
+			const outputType: nbformat.OutputType = <nbformat.OutputType>customMetadata?.outputType || (isStream ? 'stream' : 'display_data');
 			let unknownOutput: nbformat.IUnrecognizedOutput | nbformat.IDisplayData | nbformat.IStream;
 			if (outputType === 'stream') {
 				// If saving as `stream` ensure the mandatory properties are set.
@@ -289,7 +281,6 @@ function translateCellErrorOutput(output: NotebookCellOutput): nbformat.IError {
 	};
 }
 
-
 function getOutputStreamType(output: NotebookCellOutput): string | undefined {
 	if (output.items.length > 0) {
 		return output.items[0].mime === CellOutputMimeTypes.stderr ? 'stderr' : 'stdout';
@@ -298,18 +289,13 @@ function getOutputStreamType(output: NotebookCellOutput): string | undefined {
 	return;
 }
 
-type JupyterOutput =
-	| nbformat.IUnrecognizedOutput
-	| nbformat.IExecuteResult
-	| nbformat.IDisplayData
-	| nbformat.IStream
-	| nbformat.IError;
+type JupyterOutput = nbformat.IUnrecognizedOutput | nbformat.IExecuteResult | nbformat.IDisplayData | nbformat.IStream | nbformat.IError;
 
 function convertStreamOutput(output: NotebookCellOutput): JupyterOutput {
 	const outputs: string[] = [];
 	output.items
-		.filter((opit) => opit.mime === CellOutputMimeTypes.stderr || opit.mime === CellOutputMimeTypes.stdout)
-		.map((opit) => textDecoder.decode(opit.data))
+		.filter(opit => opit.mime === CellOutputMimeTypes.stderr || opit.mime === CellOutputMimeTypes.stdout)
+		.map(opit => textDecoder.decode(opit.data))
 		.forEach(value => {
 			// Ensure each line is a separate entry in an array (ending with \n).
 			const lines = value.split('\n');
@@ -323,7 +309,7 @@ function convertStreamOutput(output: NotebookCellOutput): JupyterOutput {
 			}
 		});
 
-	for (let index = 0; index < (outputs.length - 1); index++) {
+	for (let index = 0; index < outputs.length - 1; index++) {
 		outputs[index] = `${outputs[index]}\n`;
 	}
 
@@ -458,19 +444,14 @@ function fixupOutput(output: nbformat.IOutput): nbformat.IOutput {
 	return result;
 }
 
-
 export function serializeNotebookToString(data: NotebookData): string {
 	const notebookContent = getNotebookMetadata(data);
 	// use the preferred language from document metadata or the first cell language as the notebook preferred cell language
 	const preferredCellLanguage = notebookContent.metadata?.language_info?.name ?? data.cells.find(cell => cell.kind === 2)?.languageId;
 
-	notebookContent.cells = data.cells
-		.map(cell => createJupyterCellFromNotebookCell(cell, preferredCellLanguage))
-		.map(pruneCell);
+	notebookContent.cells = data.cells.map(cell => createJupyterCellFromNotebookCell(cell, preferredCellLanguage)).map(pruneCell);
 
-	const indentAmount = data.metadata && typeof data.metadata.indentAmount === 'string' ?
-		data.metadata.indentAmount :
-		' ';
+	const indentAmount = data.metadata && typeof data.metadata.indentAmount === 'string' ? data.metadata.indentAmount : ' ';
 
 	return serializeNotebookToJSON(notebookContent, indentAmount);
 }

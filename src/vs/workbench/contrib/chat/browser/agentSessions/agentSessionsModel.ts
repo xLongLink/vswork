@@ -28,11 +28,25 @@ import { IWorkspaceTrustManagementService } from '../../../../../platform/worksp
 import { IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
 import { ILifecycleService } from '../../../../services/lifecycle/common/lifecycle.js';
 import { Extensions, IOutputChannelRegistry, IOutputService } from '../../../../services/output/common/output.js';
-import { ChatSessionRefreshReason, ChatSessionStatus as AgentSessionStatus, IChatSessionItem, IChatSessionsService, isSessionInProgressStatus, ResolvedChatSessionsExtensionPoint } from '../../common/chatSessionsService.js';
+import {
+	ChatSessionRefreshReason,
+	ChatSessionStatus as AgentSessionStatus,
+	IChatSessionItem,
+	IChatSessionsService,
+	isSessionInProgressStatus,
+	ResolvedChatSessionsExtensionPoint
+} from '../../common/chatSessionsService.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { IChatWidgetService } from '../chat.js';
 import { dedupeMigratedCopilotCliSessions, legacyCopilotCliResource } from '../copilotCliEventsUri.js';
-import { AgentSessionProviders, getAgentSessionProvider, getAgentSessionProviderIcon, getAgentSessionProviderName, isAgentHostTarget, isBuiltInAgentSessionProvider } from './agentSessions.js';
+import {
+	AgentSessionProviders,
+	getAgentSessionProvider,
+	getAgentSessionProviderIcon,
+	getAgentSessionProviderName,
+	isAgentHostTarget,
+	isBuiltInAgentSessionProvider
+} from './agentSessions.js';
 import { IChatSessionFileChange, IChatSessionFileChange2 } from '../../../../common/chatSessionFileChange.js';
 
 //#region Interfaces, Types
@@ -49,7 +63,6 @@ interface IProviderResolution {
 }
 
 export interface IAgentSessionsModel {
-
 	readonly onWillResolve: Event<string /* provider */>;
 	readonly onDidResolve: Event<string /* provider */>;
 
@@ -80,7 +93,6 @@ export interface IAgentSessionsModel {
 }
 
 interface IAgentSessionData extends Omit<IChatSessionItem, 'archived' | 'children' | 'iconPath' | 'isRead'> {
-
 	readonly providerType: string;
 	readonly providerLabel: string;
 
@@ -156,7 +168,6 @@ export interface IAgentSession extends IAgentSessionData {
 }
 
 interface IInternalAgentSessionData extends Omit<IAgentSessionData, 'children'> {
-
 	readonly children?: readonly IInternalAgentSessionData[];
 
 	/**
@@ -229,17 +240,21 @@ export function isAgentHostAgentSessionItem(session: IAgentSession): boolean {
 export function isAgentSession(obj: unknown): obj is IAgentSession {
 	const session = obj as IAgentSession | undefined;
 
-	return URI.isUri(session?.resource)
-		&& typeof session.isArchived === 'function'
-		&& typeof session.setArchived === 'function'
-		&& typeof session.isPinned === 'function'
-		&& typeof session.setPinned === 'function'
-		&& typeof session.isRead === 'function'
-		&& typeof session.isMarkedUnread === 'function'
-		&& typeof session.setRead === 'function';
+	return (
+		URI.isUri(session?.resource) &&
+		typeof session.isArchived === 'function' &&
+		typeof session.setArchived === 'function' &&
+		typeof session.isPinned === 'function' &&
+		typeof session.setPinned === 'function' &&
+		typeof session.isRead === 'function' &&
+		typeof session.isMarkedUnread === 'function' &&
+		typeof session.setRead === 'function'
+	);
 }
 
-export function isAgentSessionChild(session: IAgentSession): session is IAgentSession & { readonly parentSession: NonNullable<IAgentSession['parentSession']> } {
+export function isAgentSessionChild(
+	session: IAgentSession
+): session is IAgentSession & { readonly parentSession: NonNullable<IAgentSession['parentSession']> } {
 	return session.parentSession !== undefined;
 }
 
@@ -256,7 +271,6 @@ interface IAgentSessionState {
 }
 
 export const enum AgentSessionSection {
-
 	// Pinned Grouping
 	Pinned = 'pinned',
 
@@ -271,7 +285,7 @@ export const enum AgentSessionSection {
 	More = 'more',
 
 	// Repository Grouping
-	Repository = 'repository',
+	Repository = 'repository'
 }
 
 export interface IAgentSessionSection {
@@ -336,7 +350,10 @@ export function isMarshalledAgentSessionContext(thing: unknown): thing is IMarsh
  * session actions expect. Any other context is returned unchanged. Returns `undefined`
  * when none of the selected sessions is a known agent session.
  */
-export function toAgentSessionContext(context: IAgentSession | IMarshalledAgentSessionContext | readonly { readonly resource: URI }[] | undefined, getSession: (resource: URI) => IAgentSession | undefined): IAgentSession | IMarshalledAgentSessionContext | undefined {
+export function toAgentSessionContext(
+	context: IAgentSession | IMarshalledAgentSessionContext | readonly { readonly resource: URI }[] | undefined,
+	getSession: (resource: URI) => IAgentSession | undefined
+): IAgentSession | IMarshalledAgentSessionContext | undefined {
 	if (!Array.isArray(context)) {
 		return context as IAgentSession | IMarshalledAgentSessionContext | undefined;
 	}
@@ -357,20 +374,24 @@ export function toAgentSessionContext(context: IAgentSession | IMarshalledAgentS
 //#region Sessions Logger
 
 const agentSessionsOutputChannelId = 'agentSessionsOutput';
-const agentSessionsOutputChannelLabel = localize('agentSessionsOutput', "Agent Sessions");
+const agentSessionsOutputChannelLabel = localize('agentSessionsOutput', 'Agent Sessions');
 
 function statusToString(status: AgentSessionStatus): string {
 	switch (status) {
-		case AgentSessionStatus.Failed: return 'Failed';
-		case AgentSessionStatus.Completed: return 'Completed';
-		case AgentSessionStatus.InProgress: return 'InProgress';
-		case AgentSessionStatus.NeedsInput: return 'NeedsInput';
-		default: return `Unknown(${status})`;
+		case AgentSessionStatus.Failed:
+			return 'Failed';
+		case AgentSessionStatus.Completed:
+			return 'Completed';
+		case AgentSessionStatus.InProgress:
+			return 'InProgress';
+		case AgentSessionStatus.NeedsInput:
+			return 'NeedsInput';
+		default:
+			return `Unknown(${status})`;
 	}
 }
 
 class AgentSessionsLogger extends Disposable {
-
 	private isChannelRegistered = false;
 
 	constructor(
@@ -405,15 +426,19 @@ class AgentSessionsLogger extends Disposable {
 	}
 
 	private registerListeners(): void {
-		this._register(this.logService.onDidChangeLogLevel(level => {
-			if (level === LogLevel.Trace) {
-				this.logAllStatsIfTrace('Log level changed to trace');
-			}
-		}));
+		this._register(
+			this.logService.onDidChangeLogLevel(level => {
+				if (level === LogLevel.Trace) {
+					this.logAllStatsIfTrace('Log level changed to trace');
+				}
+			})
+		);
 
-		this._register(this.chatEntitlementService.onDidChangeSentiment(() => {
-			this.updateChannelRegistration();
-		}));
+		this._register(
+			this.chatEntitlementService.onDidChangeSentiment(() => {
+				this.updateChannelRegistration();
+			})
+		);
 	}
 
 	logIfTrace(msg: string): void {
@@ -538,7 +563,6 @@ class AgentSessionsLogger extends Disposable {
 //#endregion
 
 export class AgentSessionsModel extends Disposable implements IAgentSessionsModel {
-
 	private readonly _onWillResolve = this._register(new Emitter<string>());
 	readonly onWillResolve = this._onWillResolve.event;
 
@@ -552,7 +576,9 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 	readonly onDidChangeSessionArchivedState = this._onDidChangeSessionArchivedState.event;
 
 	private _resolved = false;
-	get resolved(): boolean { return this._resolved; }
+	get resolved(): boolean {
+		return this._resolved;
+	}
 
 	private _sessions: ResourceMap<IInternalAgentSession>;
 	get sessions(): IAgentSession[] {
@@ -578,7 +604,7 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
 		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
-		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService
 	) {
 		super();
 
@@ -591,13 +617,12 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 		}
 		this.sessionStates = this.cache.loadSessionStates();
 
-		this.logger = this._register(this.instantiationService.createInstance(
-			AgentSessionsLogger,
-			() => ({
+		this.logger = this._register(
+			this.instantiationService.createInstance(AgentSessionsLogger, () => ({
 				sessions: this._sessions.values(),
-				sessionStates: this.sessionStates,
-			})
-		));
+				sessionStates: this.sessionStates
+			}))
+		);
 		this.logger.logAllStatsIfTrace('Loaded cached sessions');
 
 		this.readDateBaseline = this.resolveReadDateBaseline(); // we use this to account for bugfixes in the read/unread tracking
@@ -607,34 +632,39 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 	}
 
 	private registerListeners(): void {
-
 		// Sessions updates
 		// Registration already refreshes the controller; reading its items waits for that refresh.
-		this._register(this.chatSessionsService.onDidChangeItemsProviders(({ chatSessionType }) => this.resolveProvider(chatSessionType, { resolveItems: true })));
+		this._register(
+			this.chatSessionsService.onDidChangeItemsProviders(({ chatSessionType }) => this.resolveProvider(chatSessionType, { resolveItems: true }))
+		);
 		this._register(this.chatSessionsService.onDidChangeAvailability(() => this.resolve(undefined, undefined, 'automatic')));
-		this._register(this.chatSessionsService.onDidChangeSessionItems((delta) => {
-			const changedChatSessionTypes = new Set<string>();
+		this._register(
+			this.chatSessionsService.onDidChangeSessionItems(delta => {
+				const changedChatSessionTypes = new Set<string>();
 
-			for (const resource of delta.addedOrUpdated ?? []) {
-				changedChatSessionTypes.add(getChatSessionType(resource.resource));
-			}
+				for (const resource of delta.addedOrUpdated ?? []) {
+					changedChatSessionTypes.add(getChatSessionType(resource.resource));
+				}
 
-			for (const resource of delta.removed ?? []) {
-				changedChatSessionTypes.add(getChatSessionType(resource));
-			}
+				for (const resource of delta.removed ?? []) {
+					changedChatSessionTypes.add(getChatSessionType(resource));
+				}
 
-			for (const chatSessionType of changedChatSessionTypes) {
-				this.resolveProvider(chatSessionType, {});
-			}
-		}));
+				for (const chatSessionType of changedChatSessionTypes) {
+					this.resolveProvider(chatSessionType, {});
+				}
+			})
+		);
 		this._register(this.workspaceContextService.onDidChangeWorkspaceFolders(() => this.resolve(undefined, undefined, 'automatic')));
 		this._register(this.workspaceTrustManagementService.onDidChangeTrust(() => this.resolve(undefined, undefined, 'automatic')));
 
 		// State
-		this._register(this.storageService.onWillSaveState(() => {
-			this.cache.saveCachedSessions(Array.from(this._sessions.values()));
-			this.cache.saveSessionStates(this.sessionStates);
-		}));
+		this._register(
+			this.storageService.onWillSaveState(() => {
+				this.cache.saveCachedSessions(Array.from(this._sessions.values()));
+				this.cache.saveSessionStates(this.sessionStates);
+			})
+		);
 	}
 
 	getSession(resource: URI): IAgentSession | undefined {
@@ -664,7 +694,11 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 	 * Only display is deduped; {@link getSession} and the cache use the full map.
 	 */
 	private _dedupeMigratedCopilotCliSessions(sessions: IAgentSession[]): IAgentSession[] {
-		return dedupeMigratedCopilotCliSessions(sessions, session => session.resource, session => session.metadata?.[SESSION_META_EHCLI_ADOPTABLE_KEY] === true);
+		return dedupeMigratedCopilotCliSessions(
+			sessions,
+			session => session.resource,
+			session => session.metadata?.[SESSION_META_EHCLI_ADOPTABLE_KEY] === true
+		);
 	}
 
 	private _changedSignal: IObservable<void> | undefined;
@@ -680,8 +714,13 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 		if (!this._resolvedResources.has(resource)) {
 			this._resolvedResources.add(resource);
 			const sessionType = getChatSessionType(resource);
-			this.chatSessionsService.resolveChatSessionItem(sessionType, resource, CancellationToken.None)
-				.catch(error => this.logger.logIfTrace(`observeSession: resolve failed for ${resource.toString()}: ${error instanceof Error ? error.message : String(error)}`));
+			this.chatSessionsService
+				.resolveChatSessionItem(sessionType, resource, CancellationToken.None)
+				.catch(error =>
+					this.logger.logIfTrace(
+						`observeSession: resolve failed for ${resource.toString()}: ${error instanceof Error ? error.message : String(error)}`
+					)
+				);
 		}
 
 		let observable = this._sessionObservables.get(resource);
@@ -712,7 +751,10 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 		}
 	}
 
-	private async resolveProvider(provider: string, options: { refreshReason?: AgentSessionRefreshReason; resolveItems?: boolean }): Promise<readonly unknown[]> {
+	private async resolveProvider(
+		provider: string,
+		options: { refreshReason?: AgentSessionRefreshReason; resolveItems?: boolean }
+	): Promise<readonly unknown[]> {
 		if (this.chatEntitlementService.sentiment.hidden) {
 			return []; // don't resolve if AI features are disabled
 		}
@@ -757,7 +799,12 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 		return resolution.errors;
 	}
 
-	private async doResolveProvider(provider: string, options: { refreshReason: AgentSessionRefreshReason | undefined; resolveItems: boolean }, token: CancellationToken, onError: (error: unknown) => void): Promise<void> {
+	private async doResolveProvider(
+		provider: string,
+		options: { refreshReason: AgentSessionRefreshReason | undefined; resolveItems: boolean },
+		token: CancellationToken,
+		onError: (error: unknown) => void
+	): Promise<void> {
 		if (options.refreshReason !== undefined) {
 			await this.chatSessionsService.refreshChatSessionItems([provider], token, onError, options.refreshReason);
 			this.resolveObservedSessionItems(provider);
@@ -787,18 +834,21 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 					icon = session.iconPath ?? Codicon.terminal;
 				}
 
-				const toInternalSession = (item: IChatSessionItem, parentSession?: { readonly resource: URI; readonly label: string }): IInternalAgentSessionData => {
-					const previous = parentSession
-						? this.getSession(item.resource)
-						: this._sessions.get(item.resource);
+				const toInternalSession = (
+					item: IChatSessionItem,
+					parentSession?: { readonly resource: URI; readonly label: string }
+				): IInternalAgentSessionData => {
+					const previous = parentSession ? this.getSession(item.resource) : this._sessions.get(item.resource);
 					const changes = item.changes ?? getAgentChangesSummary(previous?.changes);
-					const normalizedChanges = changes && !(changes instanceof Array)
-						? { files: changes.files, insertions: changes.insertions, deletions: changes.deletions }
-						: changes;
-					const shouldKeepOpenSessionRead = item.isRead === false
-						&& this.chatSessionsService.canSetChatSessionItemRead(item.resource)
-						&& !this.explicitlyMarkedUnreadSessions.has(item.resource)
-						&& !!this.chatWidgetService.getWidgetBySessionResource(item.resource);
+					const normalizedChanges =
+						changes && !(changes instanceof Array)
+							? { files: changes.files, insertions: changes.insertions, deletions: changes.deletions }
+							: changes;
+					const shouldKeepOpenSessionRead =
+						item.isRead === false &&
+						this.chatSessionsService.canSetChatSessionItemRead(item.resource) &&
+						!this.explicitlyMarkedUnreadSessions.has(item.resource) &&
+						!!this.chatWidgetService.getWidgetBySessionResource(item.resource);
 					if (shouldKeepOpenSessionRead) {
 						this.chatSessionsService.setChatSessionItemRead(item.resource, true);
 					}
@@ -826,10 +876,12 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 						metadata: item.metadata,
 						legacyResource: item.legacyResource,
 						parentSession,
-						children: item.children?.map(child => toInternalSession(child, {
-							resource: item.resource,
-							label,
-						})),
+						children: item.children?.map(child =>
+							toInternalSession(child, {
+								resource: item.resource,
+								label
+							})
+						)
 					};
 				};
 
@@ -869,7 +921,9 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 			}
 		}
 		if (preservedViaRegistration > 0) {
-			this.logger.logIfTrace(`doResolveProvider(${provider}): preserved ${preservedViaRegistration} live-registered session(s) across a sibling refresh (would have dropped before the preservation fix)`);
+			this.logger.logIfTrace(
+				`doResolveProvider(${provider}): preserved ${preservedViaRegistration} live-registered session(s) across a sibling refresh (would have dropped before the preservation fix)`
+			);
 		}
 		for (const resource of this.explicitlyMarkedUnreadSessions) {
 			if (!sessions.has(resource)) {
@@ -920,7 +974,7 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 			setPinned: (pinned: boolean) => this.setPinned(data, pinned),
 			isRead: () => this.isRead(data),
 			isMarkedUnread: () => this.isMarkedUnread(data),
-			setRead: (read: boolean) => this.setRead(data, read),
+			setRead: (read: boolean) => this.setRead(data, read)
 		};
 	}
 
@@ -955,7 +1009,7 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 		if (migratedState && (migratedState.pinned || migratedState.read !== undefined)) {
 			this.sessionStates.set(session.resource, {
 				...(migratedState.pinned ? { pinned: true } : {}),
-				...(migratedState.read !== undefined ? { read: migratedState.read } : {}),
+				...(migratedState.read !== undefined ? { read: migratedState.read } : {})
 			});
 			return this.sessionStates.get(session.resource);
 		}
@@ -1193,7 +1247,8 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 				AgentSessionsModel.READ_MIGRATION_DONE_KEY,
 				JSON.stringify(Array.from(this.migratedReadResources).map(resource => resource.toString())),
 				StorageScope.APPLICATION,
-				StorageTarget.MACHINE);
+				StorageTarget.MACHINE
+			);
 		}
 	}
 
@@ -1233,9 +1288,7 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 
 		// For stable, preserve unread state for sessions from the last 7 days
 		// For other qualities, mark all sessions as read
-		readDateBaseline = this.productService.quality === 'stable'
-			? Date.now() - (7 * 24 * 60 * 60 * 1000)
-			: Date.now();
+		readDateBaseline = this.productService.quality === 'stable' ? Date.now() - 7 * 24 * 60 * 60 * 1000 : Date.now();
 
 		this.storageService.store(AgentSessionsModel.READ_DATE_BASELINE_KEY, readDateBaseline, StorageScope.WORKSPACE, StorageTarget.MACHINE);
 
@@ -1248,7 +1301,6 @@ export class AgentSessionsModel extends Disposable implements IAgentSessionsMode
 //#region Sessions Cache
 
 interface ISerializedAgentSession {
-
 	readonly providerType: string;
 	readonly providerLabel: string;
 
@@ -1278,11 +1330,14 @@ interface ISerializedAgentSession {
 		readonly lastRequestEnded?: number;
 	};
 
-	readonly changes?: readonly IChatSessionFileChange[] | readonly IChatSessionFileChange2[] | {
-		readonly files: number;
-		readonly insertions: number;
-		readonly deletions: number;
-	};
+	readonly changes?:
+		| readonly IChatSessionFileChange[]
+		| readonly IChatSessionFileChange2[]
+		| {
+				readonly files: number;
+				readonly insertions: number;
+				readonly deletions: number;
+		  };
 
 	readonly children?: readonly ISerializedAgentSession[];
 }
@@ -1292,13 +1347,10 @@ interface ISerializedAgentSessionState extends IAgentSessionState {
 }
 
 export class AgentSessionsCache {
-
 	private static readonly SESSIONS_STORAGE_KEY = 'agentSessions.model.cache';
 	private static readonly STATE_STORAGE_KEY = 'agentSessions.state.cache';
 
-	constructor(
-		@IStorageService private readonly storageService: IStorageService
-	) { }
+	constructor(@IStorageService private readonly storageService: IStorageService) {}
 
 	//#region Sessions
 
@@ -1325,7 +1377,7 @@ export class AgentSessionsCache {
 			changes: getAgentChangesSummary(session.changes),
 			metadata: session.metadata,
 			legacyResource: session.legacyResource?.toString(),
-			children: session.children?.map(serialize),
+			children: session.children?.map(serialize)
 		});
 		const serialized = sessions.map(serialize);
 
@@ -1340,7 +1392,10 @@ export class AgentSessionsCache {
 
 		try {
 			const cached = JSON.parse(sessionsCache) as ISerializedAgentSession[];
-			const deserialize = (session: ISerializedAgentSession, parentSession?: { readonly resource: URI; readonly label: string }): IInternalAgentSessionData => {
+			const deserialize = (
+				session: ISerializedAgentSession,
+				parentSession?: { readonly resource: URI; readonly label: string }
+			): IInternalAgentSessionData => {
 				const resource = typeof session.resource === 'string' ? URI.parse(session.resource) : URI.revive(session.resource);
 				return {
 					providerType: session.providerType,
@@ -1362,17 +1417,19 @@ export class AgentSessionsCache {
 					timing: {
 						created: session.timing.created ?? 0,
 						lastRequestStarted: session.timing.lastRequestStarted,
-						lastRequestEnded: session.timing.lastRequestEnded,
+						lastRequestEnded: session.timing.lastRequestEnded
 					},
 
 					changes: getAgentChangesSummary(session.changes),
 					metadata: session.metadata,
 					legacyResource: session.legacyResource ? URI.parse(session.legacyResource) : undefined,
 					parentSession,
-					children: session.children?.map(child => deserialize(child, {
-						resource,
-						label: session.label,
-					})),
+					children: session.children?.map(child =>
+						deserialize(child, {
+							resource,
+							label: session.label
+						})
+					)
 				};
 			};
 			return cached.map(session => deserialize(session));

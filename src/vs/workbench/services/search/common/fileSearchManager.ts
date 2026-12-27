@@ -11,7 +11,19 @@ import * as glob from '../../../../base/common/glob.js';
 import * as resources from '../../../../base/common/resources.js';
 import { StopWatch } from '../../../../base/common/stopwatch.js';
 import { URI } from '../../../../base/common/uri.js';
-import { IFileMatch, IFileSearchProviderStats, IFolderQuery, ISearchCompleteStats, IFileQuery, QueryGlobTester, resolvePatternsForProvider, resolveExcludePatternsForProvider, hasSiblingFn, excludeToGlobPattern, DEFAULT_MAX_SEARCH_RESULTS } from './search.js';
+import {
+	IFileMatch,
+	IFileSearchProviderStats,
+	IFolderQuery,
+	ISearchCompleteStats,
+	IFileQuery,
+	QueryGlobTester,
+	resolvePatternsForProvider,
+	resolveExcludePatternsForProvider,
+	hasSiblingFn,
+	excludeToGlobPattern,
+	DEFAULT_MAX_SEARCH_RESULTS
+} from './search.js';
 import { FileSearchProviderFolderOptions, FileSearchProvider2, FileSearchProviderOptions } from './searchExtTypes.js';
 import { OldFileSearchProviderConverter } from './searchExtConversionTypes.js';
 import { FolderQuerySearchTree } from './folderQuerySearchTree.js';
@@ -55,7 +67,11 @@ class FileSearchEngine {
 
 	private globalExcludePattern?: glob.ParsedExpression;
 
-	constructor(private config: IFileQuery, private provider: FileSearchProvider2, private sessionLifecycle?: SessionLifecycle) {
+	constructor(
+		private config: IFileQuery,
+		private provider: FileSearchProvider2,
+		private sessionLifecycle?: SessionLifecycle
+	) {
 		this.filePattern = config.filePattern;
 		const globOptions = config.ignoreGlobCase ? { ignoreCase: true } : undefined;
 		this.includePattern = config.includePattern && glob.parse(config.includePattern, globOptions);
@@ -88,33 +104,34 @@ class FileSearchEngine {
 
 			// For each extra file
 			if (this.config.extraFileResources) {
-				this.config.extraFileResources
-					.forEach(extraFile => {
-						const extraFileStr = extraFile.toString(); // ?
-						const basename = path.basename(extraFileStr);
-						if (this.globalExcludePattern && this.globalExcludePattern(extraFileStr, basename)) {
-							return; // excluded
-						}
+				this.config.extraFileResources.forEach(extraFile => {
+					const extraFileStr = extraFile.toString(); // ?
+					const basename = path.basename(extraFileStr);
+					if (this.globalExcludePattern && this.globalExcludePattern(extraFileStr, basename)) {
+						return; // excluded
+					}
 
-						// File: Check for match on file pattern and include pattern
-						this.matchFile(onResult, { base: extraFile, basename });
-					});
+					// File: Check for match on file pattern and include pattern
+					this.matchFile(onResult, { base: extraFile, basename });
+				});
 			}
 
 			// For each root folder'
 
 			// NEW: can just call with an array of folder info
-			this.doSearch(folderQueries, onResult).then(stats => {
-				resolve({
-					limitHit: this.isLimitHit,
-					stats: stats || undefined // Only looking at single-folder workspace stats...
-				});
-			}, (err: Error) => {
-				reject(new Error(toErrorMessage(err)));
-			});
+			this.doSearch(folderQueries, onResult).then(
+				stats => {
+					resolve({
+						limitHit: this.isLimitHit,
+						stats: stats || undefined // Only looking at single-folder workspace stats...
+					});
+				},
+				(err: Error) => {
+					reject(new Error(toErrorMessage(err)));
+				}
+			);
 		});
 	}
-
 
 	private async doSearch(fqs: IFolderQuery<URI>[], onResult: (match: IInternalFileMatch) => void): Promise<IFileSearchProviderStats | null> {
 		const cancellation = new CancellationTokenSource();
@@ -125,7 +142,6 @@ class FileSearchEngine {
 			maxResults: this.config.maxResults ?? DEFAULT_MAX_SEARCH_RESULTS,
 			session
 		};
-
 
 		const getFolderQueryInfo = (fq: IFolderQuery) => {
 			const queryTester = new QueryGlobTester(this.config, fq);
@@ -141,17 +157,13 @@ class FileSearchEngine {
 			this.activeCancellationTokens.add(cancellation);
 
 			providerSW = StopWatch.create();
-			const results = await this.provider.provideFileSearchResults(
-				this.config.filePattern || '',
-				options,
-				cancellation.token);
+			const results = await this.provider.provideFileSearchResults(this.config.filePattern || '', options, cancellation.token);
 			const providerTime = providerSW.elapsed();
 			const postProcessSW = StopWatch.create();
 
 			if (this.isCanceled && !this.isLimitHit) {
 				return null;
 			}
-
 
 			if (results) {
 				results.forEach(result => {
@@ -195,10 +207,12 @@ class FileSearchEngine {
 			patterns: resolveExcludePatternsForProvider(this.config.excludePattern, e.pattern)
 		}));
 		if (!excludePattern?.length) {
-			excludePattern = [{
-				folder: undefined,
-				patterns: resolveExcludePatternsForProvider(this.config.excludePattern, undefined)
-			}];
+			excludePattern = [
+				{
+					folder: undefined,
+					patterns: resolveExcludePatternsForProvider(this.config.excludePattern, undefined)
+				}
+			];
 		}
 		const excludes = excludeToGlobPattern(excludePattern);
 
@@ -211,7 +225,7 @@ class FileSearchEngine {
 				parent: !fq.disregardParentIgnoreFiles,
 				global: !fq.disregardGlobalIgnoreFiles
 			},
-			followSymlinks: !fq.ignoreSymlinks,
+			followSymlinks: !fq.ignoreSymlinks
 		};
 	}
 
@@ -269,7 +283,7 @@ class FileSearchEngine {
 					basename,
 					isDirectory: !!sub,
 					isParentExcluded,
-					hasSibling: !strings.equals(filePattern, basename, ignoreGlobCase) ? hasSibling : undefined,
+					hasSibling: !strings.equals(filePattern, basename, ignoreGlobCase) ? hasSibling : undefined
 				});
 				if (!isVisited) {
 					continue;
@@ -339,12 +353,16 @@ class SessionLifecycle {
 }
 
 export class FileSearchManager {
-
 	private static readonly BATCH_SIZE = 512;
 
 	private readonly sessions = new Map<string, SessionLifecycle>();
 
-	fileSearch(config: IFileQuery, provider: FileSearchProvider2, onBatch: (matches: IFileMatch[]) => void, token: CancellationToken): Promise<ISearchCompleteStats> {
+	fileSearch(
+		config: IFileQuery,
+		provider: FileSearchProvider2,
+		onBatch: (matches: IFileMatch[]) => void,
+		token: CancellationToken
+	): Promise<ISearchCompleteStats> {
 		const sessionTokenSource = this.getSessionTokenSource(config.cacheKey);
 		const engine = new FileSearchEngine(config, provider, sessionTokenSource);
 
@@ -354,19 +372,20 @@ export class FileSearchManager {
 			onBatch(batch.map(m => this.rawMatchToSearchItem(m)));
 		};
 
-		return this.doSearch(engine, FileSearchManager.BATCH_SIZE, onInternalResult, token).then(
-			result => {
-				return {
-					limitHit: result.limitHit,
-					stats: result.stats ? {
-						fromCache: false,
-						type: 'fileSearchProvider',
-						resultCount,
-						detailStats: result.stats
-					} : undefined,
-					messages: []
-				};
-			});
+		return this.doSearch(engine, FileSearchManager.BATCH_SIZE, onInternalResult, token).then(result => {
+			return {
+				limitHit: result.limitHit,
+				stats: result.stats
+					? {
+							fromCache: false,
+							type: 'fileSearchProvider',
+							resultCount,
+							detailStats: result.stats
+						}
+					: undefined,
+				messages: []
+			};
+		});
 	}
 
 	clearCache(cacheKey: string): void {
@@ -401,7 +420,12 @@ export class FileSearchManager {
 		}
 	}
 
-	private doSearch(engine: FileSearchEngine, batchSize: number, onResultBatch: (matches: IInternalFileMatch[]) => void, token: CancellationToken): Promise<IInternalSearchComplete> {
+	private doSearch(
+		engine: FileSearchEngine,
+		batchSize: number,
+		onResultBatch: (matches: IInternalFileMatch[]) => void,
+		token: CancellationToken
+	): Promise<IInternalSearchComplete> {
 		const listener = token.onCancellationRequested(() => {
 			engine.cancel();
 		});
@@ -417,20 +441,23 @@ export class FileSearchManager {
 		};
 
 		let batch: IInternalFileMatch[] = [];
-		return engine.search(_onResult).then(result => {
-			if (batch.length) {
-				onResultBatch(batch);
-			}
+		return engine.search(_onResult).then(
+			result => {
+				if (batch.length) {
+					onResultBatch(batch);
+				}
 
-			listener.dispose();
-			return result;
-		}, error => {
-			if (batch.length) {
-				onResultBatch(batch);
-			}
+				listener.dispose();
+				return result;
+			},
+			error => {
+				if (batch.length) {
+					onResultBatch(batch);
+				}
 
-			listener.dispose();
-			return Promise.reject(error);
-		});
+				listener.dispose();
+				return Promise.reject(error);
+			}
+		);
 	}
 }

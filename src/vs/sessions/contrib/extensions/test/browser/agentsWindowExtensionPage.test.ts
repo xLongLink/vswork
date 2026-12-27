@@ -9,20 +9,25 @@ import { URI } from '../../../../../base/common/uri.js';
 import { mock } from '../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { IExtensionInfo } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionEditorTab, ExtensionState, IExtension, IExtensionsWorkbenchService, InstallExtensionOptions } from '../../../../../workbench/contrib/extensions/common/extensions.js';
+import {
+	ExtensionEditorTab,
+	ExtensionState,
+	IExtension,
+	IExtensionsWorkbenchService,
+	InstallExtensionOptions
+} from '../../../../../workbench/contrib/extensions/common/extensions.js';
 import { IExtensionEditorOptions } from '../../../../../workbench/contrib/extensions/common/extensionsInput.js';
 import { EnablementState } from '../../../../../workbench/services/extensionManagement/common/extensionManagement.js';
 import { AgentsWindowExtensionPageWorkbenchService } from '../../browser/agentsWindowExtensionPage.js';
 
 function anExtension(id: string, state: ExtensionState): IExtension {
-	return new class extends mock<IExtension>() {
+	return new (class extends mock<IExtension>() {
 		override readonly identifier = { id };
 		override readonly state = state;
-	}();
+	})();
 }
 
 suite('AgentsWindowExtensionPageWorkbenchService', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const installedTools = anExtension('pub.tools', ExtensionState.Installed);
@@ -39,7 +44,7 @@ suite('AgentsWindowExtensionPageWorkbenchService', () => {
 			const set = flags.filter(flag => !!flag);
 			return set.length ? `${extension.identifier.id} (${set.join(', ')})` : extension.identifier.id;
 		};
-		const delegate = new class extends mock<IExtensionsWorkbenchService>() {
+		const delegate = new (class extends mock<IExtensionsWorkbenchService>() {
 			override readonly installed = [installedTools];
 			override async getExtensions(extensionInfos: IExtensionInfo[]) {
 				calls.push(`query ${extensionInfos.map(info => info.id).join(', ')}`);
@@ -56,9 +61,10 @@ suite('AgentsWindowExtensionPageWorkbenchService', () => {
 			override async setEnablement(extensions: IExtension | IExtension[], enablementState: EnablementState) {
 				enablements.push(enablementState);
 			}
-		};
+		})();
 		const service = new AgentsWindowExtensionPageWorkbenchService(delegate, {
-			openExtensionPage: (extension, options: IExtensionEditorOptions | undefined) => calls.push(`open page ${describe(extension, [options?.tab && `tab ${options.tab}`])}`),
+			openExtensionPage: (extension, options: IExtensionEditorOptions | undefined) =>
+				calls.push(`open page ${describe(extension, [options?.tab && `tab ${options.tab}`])}`),
 			search: text => calls.push(`search ${text}`),
 			uninstall: async (extension, uninstall) => {
 				calls.push(`confirm uninstalling ${extension.identifier.id}`);
@@ -67,7 +73,7 @@ suite('AgentsWindowExtensionPageWorkbenchService', () => {
 				}
 				return confirmsUninstall;
 			},
-			didInstall: extension => calls.push(`installed ${extension.identifier.id}`),
+			didInstall: extension => calls.push(`installed ${extension.identifier.id}`)
 		});
 		return { service, calls, enablements };
 	}
@@ -88,7 +94,7 @@ suite('AgentsWindowExtensionPageWorkbenchService', () => {
 			'open page pub.formatter',
 			'search publisher:"Publisher"',
 			// Like the Marketplace filters categories.
-			'search category:"Programming Languages"',
+			'search category:"Programming Languages"'
 		]);
 	});
 
@@ -98,21 +104,27 @@ suite('AgentsWindowExtensionPageWorkbenchService', () => {
 		await service.install(marketplaceFormatter, { installPreReleaseVersion: true });
 		await service.install(installedTools);
 
-		assert.deepStrictEqual(calls, [
-			'install pub.formatter (enable, pre-release)',
-			'installed pub.formatter',
-			'install pub.tools',
-		]);
+		assert.deepStrictEqual(calls, ['install pub.formatter (enable, pre-release)', 'installed pub.formatter', 'install pub.tools']);
 	});
 
 	test('enables and disables extensions only in the Agents window, like the section, which uses its dedicated workspace', async () => {
 		const { service, enablements } = createService();
 
-		for (const state of [EnablementState.EnabledGlobally, EnablementState.DisabledGlobally, EnablementState.EnabledWorkspace, EnablementState.DisabledWorkspace]) {
+		for (const state of [
+			EnablementState.EnabledGlobally,
+			EnablementState.DisabledGlobally,
+			EnablementState.EnabledWorkspace,
+			EnablementState.DisabledWorkspace
+		]) {
 			await service.setEnablement(installedTools, state);
 		}
 
-		assert.deepStrictEqual(enablements, [EnablementState.EnabledWorkspace, EnablementState.DisabledWorkspace, EnablementState.EnabledWorkspace, EnablementState.DisabledWorkspace]);
+		assert.deepStrictEqual(enablements, [
+			EnablementState.EnabledWorkspace,
+			EnablementState.DisabledWorkspace,
+			EnablementState.EnabledWorkspace,
+			EnablementState.DisabledWorkspace
+		]);
 	});
 
 	test('uninstalls extensions once users confirm it, and cancels uninstalling them otherwise', async () => {
@@ -120,12 +132,18 @@ suite('AgentsWindowExtensionPageWorkbenchService', () => {
 		const cancelled = createService(false);
 
 		await confirmed.service.uninstall(installedTools);
-		const error = await cancelled.service.uninstall(installedTools).then(() => undefined, error => error);
+		const error = await cancelled.service.uninstall(installedTools).then(
+			() => undefined,
+			error => error
+		);
 
-		assert.deepStrictEqual({ confirmed: confirmed.calls, cancelled: cancelled.calls, cancellation: isCancellationError(error) }, {
-			confirmed: ['confirm uninstalling pub.tools', 'uninstall pub.tools'],
-			cancelled: ['confirm uninstalling pub.tools'],
-			cancellation: true,
-		});
+		assert.deepStrictEqual(
+			{ confirmed: confirmed.calls, cancelled: cancelled.calls, cancellation: isCancellationError(error) },
+			{
+				confirmed: ['confirm uninstalling pub.tools', 'uninstall pub.tools'],
+				cancelled: ['confirm uninstalling pub.tools'],
+				cancellation: true
+			}
+		);
 	});
 });

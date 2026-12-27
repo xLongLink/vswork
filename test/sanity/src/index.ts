@@ -12,7 +12,7 @@ import { fileURLToPath } from 'url';
 const options = minimist(process.argv.slice(2), {
 	string: ['fgrep', 'grep', 'test-results', 'timeout', 'screenshots-dir', 'crash-dumps-dir'],
 	boolean: ['help'],
-	alias: { fgrep: 'f', grep: 'g', help: 'h', 'test-results': 't', 'screenshots-dir': 's', 'crash-dumps-dir': 'd' },
+	alias: { fgrep: 'f', grep: 'g', help: 'h', 'test-results': 't', 'screenshots-dir': 's', 'crash-dumps-dir': 'd' }
 });
 
 if (options.help) {
@@ -44,7 +44,7 @@ const mochaOptions: MochaOptions = {
 	slow: 3 * 60 * 1000,
 	grep: options.grep,
 	fgrep: options.fgrep,
-	retries: 1,
+	retries: 1
 };
 
 if (testResults) {
@@ -79,7 +79,7 @@ if (testResults) {
 runner.on('retry', (test, err) => console.log(`Retrying: ${test.fullTitle()} after attempt ${test.currentRetry() + 1} failed - ${err?.message ?? err}`));
 
 if (options.verbose) {
-	runner.on('test', (test) => console.log(`Starting: ${test.fullTitle()}`));
-	runner.on('pass', (test) => console.log(`Passed: ${test.fullTitle()}`));
+	runner.on('test', test => console.log(`Starting: ${test.fullTitle()}`));
+	runner.on('pass', test => console.log(`Passed: ${test.fullTitle()}`));
 	runner.on('fail', (test, err) => console.log(`Failed: ${test.fullTitle()} - ${err.message}`));
 }

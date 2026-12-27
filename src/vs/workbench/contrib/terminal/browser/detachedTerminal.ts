@@ -38,7 +38,7 @@ export class DetachedTerminal extends Disposable implements IDetachedTerminalIns
 	constructor(
 		private readonly _xterm: XtermTerminal,
 		options: IDetachedXTermOptions,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		this.onData = this._xterm.raw.onData;

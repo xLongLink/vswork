@@ -35,7 +35,7 @@ import { ModelRoutersEditorInput } from './modelRoutersEditorInput.js';
 // Model routers are read by this window's own Copilot agent, which only a desktop window has. The editor
 // pane registered here is what makes the Language Models command open the Model Routers editor beside it.
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(ModelRoutersEditor, ModelRoutersEditor.ID, localize('modelRoutersEditor', "Model Routers Editor")),
+	EditorPaneDescriptor.create(ModelRoutersEditor, ModelRoutersEditor.ID, localize('modelRoutersEditor', 'Model Routers Editor')),
 	[new SyncDescriptor(ModelRoutersEditorInput)]
 );
 
@@ -48,12 +48,11 @@ function areModelRoutersOffered(configurationService: IConfigurationService, cha
 function onDidChangeModelRoutersOffered(configurationService: IConfigurationService, chatEntitlementService: IChatEntitlementService): Event<void> {
 	return Event.any(
 		Event.signal(Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ModelRouterEnabledSettingId))),
-		chatEntitlementService.onDidChangeSentiment,
+		chatEntitlementService.onDidChangeSentiment
 	);
 }
 
 class ModelRoutersEditorInputSerializer implements IEditorSerializer {
-
 	canSerialize(): boolean {
 		return true;
 	}
@@ -63,7 +62,11 @@ class ModelRoutersEditorInputSerializer implements IEditorSerializer {
 	}
 
 	deserialize(instantiationService: IInstantiationService): ModelRoutersEditorInput | undefined {
-		return instantiationService.invokeFunction(accessor => areModelRoutersOffered(accessor.get(IConfigurationService), accessor.get(IChatEntitlementService))) ? new ModelRoutersEditorInput() : undefined;
+		return instantiationService.invokeFunction(accessor =>
+			areModelRoutersOffered(accessor.get(IConfigurationService), accessor.get(IChatEntitlementService))
+		)
+			? new ModelRoutersEditorInput()
+			: undefined;
 	}
 }
 
@@ -71,18 +74,19 @@ Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).registerEdit
 
 /** Closes the Model Routers editors when model routers are turned off or AI features are hidden. */
 class ModelRoutersEditorEnablement extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.modelRoutersEditorEnablement';
 
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
-		@IEditorService editorService: IEditorService,
+		@IEditorService editorService: IEditorService
 	) {
 		super();
 		const closeUnlessOffered = () => {
 			if (!areModelRoutersOffered(configurationService, chatEntitlementService)) {
-				editorService.closeEditors(editorService.getEditors(EditorsOrder.SEQUENTIAL).filter(({ editor }) => editor instanceof ModelRoutersEditorInput)).catch(onUnexpectedError);
+				editorService
+					.closeEditors(editorService.getEditors(EditorsOrder.SEQUENTIAL).filter(({ editor }) => editor instanceof ModelRoutersEditorInput))
+					.catch(onUnexpectedError);
 			}
 		};
 		this._register(onDidChangeModelRoutersOffered(configurationService, chatEntitlementService)(closeUnlessOffered));
@@ -93,13 +97,12 @@ registerWorkbenchContribution2(ModelRoutersEditorEnablement.ID, ModelRoutersEdit
 
 /** Completion and problems for router files, while model routers are offered. */
 class ModelRouterLanguageFeaturesEnablement extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.modelRouterLanguageFeaturesEnablement';
 
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		const features = this._register(new MutableDisposable());
@@ -122,7 +125,7 @@ class ModelRoutersAccessibility implements IAccessibleViewImplementation {
 	readonly name = 'model-routers';
 	readonly when = ContextKeyExpr.and(ChatContextKeys.enabled, ActiveEditorContext.isEqualTo(ModelRoutersEditor.ID));
 
-	constructor(readonly type: AccessibleViewType) { }
+	constructor(readonly type: AccessibleViewType) {}
 
 	getProvider(accessor: ServicesAccessor): AccessibleContentProvider | undefined {
 		const editor = accessor.get(IEditorService).activeEditorPane;
@@ -132,16 +135,36 @@ class ModelRoutersAccessibility implements IAccessibleViewImplementation {
 		// The form for a router has its own help, and its fields read as they are.
 		const routers = editor.getAccessibilityContent();
 		if (editor.isShowingForm) {
-			return this.type === AccessibleViewType.Help ? this.provide(editor, localize('modelRouters.help.form', "Give the router a name and say what it is for, then for each route choose its model and say when to use it. Use Tab and Shift+Tab to move between the fields. Add Route adds a route, and a route's Remove button takes it out. Create or Save writes the router's file, and Cancel goes back to the routers without writing it. Once a field has changed, Escape does not close the editor, so that nothing entered is lost. What is wrong with the router is said above those buttons.")) : undefined;
+			return this.type === AccessibleViewType.Help
+				? this.provide(
+						editor,
+						localize(
+							'modelRouters.help.form',
+							"Give the router a name and say what it is for, then for each route choose its model and say when to use it. Use Tab and Shift+Tab to move between the fields. Add Route adds a route, and a route's Remove button takes it out. Create or Save writes the router's file, and Cancel goes back to the routers without writing it. Once a field has changed, Escape does not close the editor, so that nothing entered is lost. What is wrong with the router is said above those buttons."
+						)
+					)
+				: undefined;
 		}
 		if (!routers) {
 			return undefined;
 		}
-		const content = this.type === AccessibleViewType.Help ? [
-			localize('modelRouters.help.overview', "A model router sends each chat to the route that best matches your request. The tree lists each router with its routes as children: a route's name, its model and settings, and when it is used. The first route is used when no route clearly fits."),
-			localize('modelRouters.help.navigation', "Use Tab and Shift+Tab to move between search, Add Router, the tree, and the actions of the focused router. Use the Up Arrow, Down Arrow, Home, and End keys to navigate, and the Left Arrow and Right Arrow keys to collapse or expand a router. Press Enter on a router or a route to edit the router in a form."),
-			localize('modelRouters.help.actions', "On a router, Tab to the Route Switching switch and press Space to change whether a chat can move to another route after its first message, or to More Actions to edit the router, open its file, or edit it with AI. Press Enter on Add Router to enter a new router in a form."),
-		].join('\n\n') : routers;
+		const content =
+			this.type === AccessibleViewType.Help
+				? [
+						localize(
+							'modelRouters.help.overview',
+							"A model router sends each chat to the route that best matches your request. The tree lists each router with its routes as children: a route's name, its model and settings, and when it is used. The first route is used when no route clearly fits."
+						),
+						localize(
+							'modelRouters.help.navigation',
+							'Use Tab and Shift+Tab to move between search, Add Router, the tree, and the actions of the focused router. Use the Up Arrow, Down Arrow, Home, and End keys to navigate, and the Left Arrow and Right Arrow keys to collapse or expand a router. Press Enter on a router or a route to edit the router in a form.'
+						),
+						localize(
+							'modelRouters.help.actions',
+							'On a router, Tab to the Route Switching switch and press Space to change whether a chat can move to another route after its first message, or to More Actions to edit the router, open its file, or edit it with AI. Press Enter on Add Router to enter a new router in a form.'
+						)
+					].join('\n\n')
+				: routers;
 		return this.provide(editor, content);
 	}
 
@@ -151,31 +174,33 @@ class ModelRoutersAccessibility implements IAccessibleViewImplementation {
 			AccessibleViewProviderId.ModelRouters,
 			{ type: this.type, language: 'plaintext' },
 			() => content,
-			() => DOM.isHTMLElement(focused) && focused.isConnected ? focused.focus() : editor.focus(),
+			() => (DOM.isHTMLElement(focused) && focused.isConnected ? focused.focus() : editor.focus()),
 			// Routers are a customization of the agent, so they follow the hint setting of the other customization pages.
-			AccessibilityVerbositySettingId.CustomizationDiscovery,
+			AccessibilityVerbositySettingId.CustomizationDiscovery
 		);
 	}
 }
 
 // Escape closes the modal editor the form is in, and with it the form. Once the form has changes, Escape keeps it open: Cancel discards them.
-registerAction2(class extends Action2 {
-	constructor() {
-		super({
-			id: 'modelRouterForm.keepChanges',
-			title: localize2('modelRouterForm.keepChanges', "Keep Model Router Form Open"),
-			precondition: ModelRouterFormChangedContext,
-			keybinding: {
-				primary: KeyCode.Escape,
-				// Above Close Modal Editor's Escape.
-				weight: KeybindingWeight.WorkbenchContrib + 20,
-				when: ModelRouterFormChangedContext,
-			},
-		});
-	}
+registerAction2(
+	class extends Action2 {
+		constructor() {
+			super({
+				id: 'modelRouterForm.keepChanges',
+				title: localize2('modelRouterForm.keepChanges', 'Keep Model Router Form Open'),
+				precondition: ModelRouterFormChangedContext,
+				keybinding: {
+					primary: KeyCode.Escape,
+					// Above Close Modal Editor's Escape.
+					weight: KeybindingWeight.WorkbenchContrib + 20,
+					when: ModelRouterFormChangedContext
+				}
+			});
+		}
 
-	run(): void { }
-});
+		run(): void {}
+	}
+);
 
 AccessibleViewRegistry.register(new ModelRoutersAccessibility(AccessibleViewType.Help));
 AccessibleViewRegistry.register(new ModelRoutersAccessibility(AccessibleViewType.View));

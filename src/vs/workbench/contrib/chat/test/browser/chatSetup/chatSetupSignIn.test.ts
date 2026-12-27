@@ -29,17 +29,20 @@ import { IChatMicrosoftSignInProbeService } from '../../../browser/chatSetup/cha
 import { constObservable } from '../../../../../../base/common/observable.js';
 
 suite('Chat setup dialog external sign-in', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const account: IDefaultAccount = {
 		accountName: 'test-account',
 		sessionId: 'test-session',
 		authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
-		enterprise: false,
+		enterprise: false
 	};
 
-	function createSetup(allowContinueWithoutSignIn = false, initialAccount: IDefaultAccount | null = null, setupResult: Promise<boolean> = Promise.resolve(true)) {
+	function createSetup(
+		allowContinueWithoutSignIn = false,
+		initialAccount: IDefaultAccount | null = null,
+		setupResult: Promise<boolean> = Promise.resolve(true)
+	) {
 		const instantiationService = store.add(new TestInstantiationService());
 		const accountChanged = store.add(new Emitter<IDefaultAccount | null>());
 		const cancellation = store.add(new CancellationTokenSource());
@@ -57,7 +60,7 @@ suite('Chat setup dialog external sign-in', () => {
 			sku: undefined,
 			organisations: undefined,
 			isStaff: undefined,
-			copilotTrackingId: undefined,
+			copilotTrackingId: undefined
 		};
 		const setAccount = (value: IDefaultAccount | null) => {
 			currentAccount = value;
@@ -70,36 +73,40 @@ suite('Chat setup dialog external sign-in', () => {
 				if (hasKey(update, { completed: true })) {
 					completed = update.completed;
 				}
-			},
+			}
 		});
-		const controller = new Lazy(() => upcastPartial<ChatSetupController>({
-			setup: async options => {
-				setupCalls.push(options?.useEnterpriseProvider ? 'default (enterprise)' : 'default');
-				void setupStarted.complete();
-				return setupResult;
-			},
-			setupWithProvider: async () => {
-				setupCalls.push('provider');
-				listeningDuringProviderSetup = accountChanged.hasListeners();
-				setAccount(account);
-				void setupStarted.complete();
-				return setupResult;
-			},
-		}));
-		instantiationService.stub(ITelemetryService, { telemetryLevel: TelemetryLevel.USAGE, publicLog2() { } });
+		const controller = new Lazy(() =>
+			upcastPartial<ChatSetupController>({
+				setup: async options => {
+					setupCalls.push(options?.useEnterpriseProvider ? 'default (enterprise)' : 'default');
+					void setupStarted.complete();
+					return setupResult;
+				},
+				setupWithProvider: async () => {
+					setupCalls.push('provider');
+					listeningDuringProviderSetup = accountChanged.hasListeners();
+					setAccount(account);
+					void setupStarted.complete();
+					return setupResult;
+				}
+			})
+		);
+		instantiationService.stub(ITelemetryService, { telemetryLevel: TelemetryLevel.USAGE, publicLog2() {} });
 		instantiationService.stub(ILogService, { error: message => assert.fail(message) });
 		instantiationService.stub(IChatEntitlementService, { entitlement: state.entitlement, anonymous: false });
 		instantiationService.stub(IChatWidgetService, { revealWidget: async () => undefined });
 		instantiationService.stub(IWorkspaceTrustManagementService, { isWorkspaceTrusted: () => true });
 		instantiationService.stub(IWorkspaceTrustRequestService, { requestWorkspaceTrust: async () => true });
 		instantiationService.stub(IDefaultAccountService, {
-			get currentDefaultAccount() { return currentAccount; },
+			get currentDefaultAccount() {
+				return currentAccount;
+			},
 			onDidChangeDefaultAccount: accountChanged.event,
 			getDefaultAccountAuthenticationProvider: () => currentAccount?.authenticationProvider ?? account.authenticationProvider,
-			resolveGitHubUrl: path => `https://github.com/${path}`,
+			resolveGitHubUrl: path => `https://github.com/${path}`
 		});
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
-		instantiationService.stub(IChatMicrosoftSignInProbeService, { offerMicrosoftSignIn: constObservable(false), notifySignInShown() { } });
+		instantiationService.stub(IChatMicrosoftSignInProbeService, { offerMicrosoftSignIn: constObservable(false), notifySignInShown() {} });
 		instantiationService.stub(ILayoutService, {});
 		instantiationService.stubInstance(ChatSetupDialog, {
 			show: () => {
@@ -111,7 +118,7 @@ suite('Chat setup dialog external sign-in', () => {
 				if (!dialogResult.isSettled) {
 					void dialogResult.complete(ChatSetupStrategy.Canceled);
 				}
-			},
+			}
 		});
 		const setup = instantiationService.createInstance(ChatSetup, context, controller);
 		const options: IChatSetupRunOptions = {
@@ -119,7 +126,7 @@ suite('Chat setup dialog external sign-in', () => {
 			autoDismissOnSignIn: true,
 			allowContinueWithoutSignIn,
 			disableCloseButton: !allowContinueWithoutSignIn,
-			onDidDismissDialog: allowContinueWithoutSignIn ? () => dismissed = true : undefined,
+			onDidDismissDialog: allowContinueWithoutSignIn ? () => (dismissed = true) : undefined
 		};
 		return {
 			dialogShown,
@@ -127,13 +134,14 @@ suite('Chat setup dialog external sign-in', () => {
 			setupStarted,
 			setAccount,
 			cancel: () => cancellation.cancel(),
-			run: (overrides?: IChatSetupRunOptions) => setup.run({
-				...options,
-				telemetrySource: ChatSetupSource.SessionsSetup,
-				cancellationToken: cancellation.token,
-				...overrides,
-			}),
-			snapshot: () => ({ dialogDisposed, completed, dismissed, setupCalls, listening: accountChanged.hasListeners(), listeningDuringProviderSetup }),
+			run: (overrides?: IChatSetupRunOptions) =>
+				setup.run({
+					...options,
+					telemetrySource: ChatSetupSource.SessionsSetup,
+					cancellationToken: cancellation.token,
+					...overrides
+				}),
+			snapshot: () => ({ dialogDisposed, completed, dismissed, setupCalls, listening: accountChanged.hasListeners(), listeningDuringProviderSetup })
 		};
 	}
 
@@ -145,18 +153,21 @@ suite('Chat setup dialog external sign-in', () => {
 				await fixture.dialogShown.p;
 				fixture.setAccount(account);
 
-				assert.deepStrictEqual({
-					success: (await raceTimeout(result, 100))?.success,
-					...fixture.snapshot(),
-				}, {
-					success: true,
-					dialogDisposed: true,
-					completed: true,
-					dismissed: false,
-					setupCalls: ['default'],
-					listening: false,
-					listeningDuringProviderSetup: false,
-				});
+				assert.deepStrictEqual(
+					{
+						success: (await raceTimeout(result, 100))?.success,
+						...fixture.snapshot()
+					},
+					{
+						success: true,
+						dialogDisposed: true,
+						completed: true,
+						dismissed: false,
+						setupCalls: ['default'],
+						listening: false,
+						listeningDuringProviderSetup: false
+					}
+				);
 			} finally {
 				fixture.cancel();
 				await result;
@@ -169,24 +180,27 @@ suite('Chat setup dialog external sign-in', () => {
 			const fixture = createSetup(false, {
 				...account,
 				enterprise,
-				authenticationProvider: { ...account.authenticationProvider, enterprise },
+				authenticationProvider: { ...account.authenticationProvider, enterprise }
 			});
 			const result = fixture.run();
 			try {
-				assert.deepStrictEqual({
-					success: (await raceTimeout(result, 100))?.success,
-					shown: fixture.dialogShown.isSettled,
-					...fixture.snapshot(),
-				}, {
-					success: true,
-					shown: false,
-					dialogDisposed: true,
-					completed: true,
-					dismissed: false,
-					setupCalls: [enterprise ? 'default (enterprise)' : 'default'],
-					listening: false,
-					listeningDuringProviderSetup: false,
-				});
+				assert.deepStrictEqual(
+					{
+						success: (await raceTimeout(result, 100))?.success,
+						shown: fixture.dialogShown.isSettled,
+						...fixture.snapshot()
+					},
+					{
+						success: true,
+						shown: false,
+						dialogDisposed: true,
+						completed: true,
+						dismissed: false,
+						setupCalls: [enterprise ? 'default (enterprise)' : 'default'],
+						listening: false,
+						listeningDuringProviderSetup: false
+					}
+				);
 			} finally {
 				fixture.cancel();
 				await result;
@@ -209,14 +223,17 @@ suite('Chat setup dialog external sign-in', () => {
 				const duringSetup = {
 					signInNotifications,
 					dialogDisposed: fixture.snapshot().dialogDisposed,
-					completed: fixture.snapshot().completed,
+					completed: fixture.snapshot().completed
 				};
 				await setupResult.complete(true);
 
-				assert.deepStrictEqual({ duringSetup, success: (await result).success }, {
-					duringSetup: { signInNotifications: 0, dialogDisposed: true, completed: false },
-					success: true,
-				});
+				assert.deepStrictEqual(
+					{ duringSetup, success: (await result).success },
+					{
+						duringSetup: { signInNotifications: 0, dialogDisposed: true, completed: false },
+						success: true
+					}
+				);
 			} finally {
 				fixture.cancel();
 				if (!setupResult.isSettled) {
@@ -233,17 +250,20 @@ suite('Chat setup dialog external sign-in', () => {
 		let signInNotifications = 0;
 		const result = fixture.run({
 			setupStrategy: ChatSetupStrategy.SetupWithoutEnterpriseProvider,
-			onSignInStarted: () => signInNotifications++,
+			onSignInStarted: () => signInNotifications++
 		});
 		try {
 			await fixture.setupStarted.p;
 			const duringSetup = { signInNotifications, completed: fixture.snapshot().completed };
 			await setupResult.complete(true);
 
-			assert.deepStrictEqual({ duringSetup, success: (await result).success }, {
-				duringSetup: { signInNotifications: 1, completed: false },
-				success: true,
-			});
+			assert.deepStrictEqual(
+				{ duringSetup, success: (await result).success },
+				{
+					duringSetup: { signInNotifications: 1, completed: false },
+					success: true
+				}
+			);
 		} finally {
 			fixture.cancel();
 			if (!setupResult.isSettled) {
@@ -262,20 +282,23 @@ suite('Chat setup dialog external sign-in', () => {
 			const disposedAfterSignedOutUpdate = fixture.snapshot().dialogDisposed;
 			await fixture.dialogResult.complete(ChatSetupStrategy.Canceled);
 
-			assert.deepStrictEqual({
-				disposedAfterSignedOutUpdate,
-				success: (await result).success,
-				...fixture.snapshot(),
-			}, {
-				disposedAfterSignedOutUpdate: false,
-				success: undefined,
-				dialogDisposed: true,
-				completed: false,
-				dismissed: true,
-				setupCalls: [],
-				listening: false,
-				listeningDuringProviderSetup: false,
-			});
+			assert.deepStrictEqual(
+				{
+					disposedAfterSignedOutUpdate,
+					success: (await result).success,
+					...fixture.snapshot()
+				},
+				{
+					disposedAfterSignedOutUpdate: false,
+					success: undefined,
+					dialogDisposed: true,
+					completed: false,
+					dismissed: true,
+					setupCalls: [],
+					listening: false,
+					listeningDuringProviderSetup: false
+				}
+			);
 		} finally {
 			fixture.cancel();
 			await result;
@@ -290,18 +313,21 @@ suite('Chat setup dialog external sign-in', () => {
 			fixture.setAccount(account);
 			fixture.cancel();
 
-			assert.deepStrictEqual({
-				success: (await result).success,
-				...fixture.snapshot(),
-			}, {
-				success: undefined,
-				dialogDisposed: true,
-				completed: false,
-				dismissed: false,
-				setupCalls: [],
-				listening: false,
-				listeningDuringProviderSetup: false,
-			});
+			assert.deepStrictEqual(
+				{
+					success: (await result).success,
+					...fixture.snapshot()
+				},
+				{
+					success: undefined,
+					dialogDisposed: true,
+					completed: false,
+					dismissed: false,
+					setupCalls: [],
+					listening: false,
+					listeningDuringProviderSetup: false
+				}
+			);
 		} finally {
 			fixture.cancel();
 			await result;
@@ -317,20 +343,23 @@ suite('Chat setup dialog external sign-in', () => {
 			const disposedAfterSignIn = fixture.snapshot().dialogDisposed;
 			await fixture.dialogResult.complete(ChatSetupStrategy.SetupWithoutEnterpriseProvider);
 
-			assert.deepStrictEqual({
-				disposedAfterSignIn,
-				success: (await result).success,
-				...fixture.snapshot(),
-			}, {
-				disposedAfterSignIn: false,
-				success: true,
-				dialogDisposed: true,
-				completed: true,
-				dismissed: false,
-				setupCalls: ['provider'],
-				listening: false,
-				listeningDuringProviderSetup: false,
-			});
+			assert.deepStrictEqual(
+				{
+					disposedAfterSignIn,
+					success: (await result).success,
+					...fixture.snapshot()
+				},
+				{
+					disposedAfterSignIn: false,
+					success: true,
+					dialogDisposed: true,
+					completed: true,
+					dismissed: false,
+					setupCalls: ['provider'],
+					listening: false,
+					listeningDuringProviderSetup: false
+				}
+			);
 		} finally {
 			fixture.cancel();
 			await result;
@@ -344,18 +373,21 @@ suite('Chat setup dialog external sign-in', () => {
 			await fixture.dialogShown.p;
 			await fixture.dialogResult.complete(ChatSetupStrategy.SetupWithoutEnterpriseProvider);
 
-			assert.deepStrictEqual({
-				success: (await result).success,
-				...fixture.snapshot(),
-			}, {
-				success: true,
-				dialogDisposed: true,
-				completed: true,
-				dismissed: false,
-				setupCalls: ['provider'],
-				listening: false,
-				listeningDuringProviderSetup: false,
-			});
+			assert.deepStrictEqual(
+				{
+					success: (await result).success,
+					...fixture.snapshot()
+				},
+				{
+					success: true,
+					dialogDisposed: true,
+					completed: true,
+					dismissed: false,
+					setupCalls: ['provider'],
+					listening: false,
+					listeningDuringProviderSetup: false
+				}
+			);
 		} finally {
 			fixture.cancel();
 			await result;

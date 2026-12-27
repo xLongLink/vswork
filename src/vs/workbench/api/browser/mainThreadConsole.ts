@@ -13,14 +13,13 @@ import { ILogService, isDevConsoleLogForwardingEnabled } from '../../../platform
 
 @extHostNamedCustomer(MainContext.MainThreadConsole)
 export class MainThreadConsole implements MainThreadConsoleShape {
-
 	private readonly _logAllExtensionHostConsole: boolean;
 	private readonly _logExtensionHostConsoleToLocalConsole: boolean;
 
 	constructor(
 		_extHostContext: IExtHostContext,
 		@IEnvironmentService private readonly _environmentService: IEnvironmentService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		const devOpts = parseExtensionDevOptions(this._environmentService);
 		const isDevConsoleLogForwardingActive = !this._environmentService.isBuilt && isDevConsoleLogForwardingEnabled;

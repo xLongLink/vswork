@@ -11,15 +11,16 @@ import { IChannel, IServerChannel } from '../../../base/parts/ipc/common/ipc.js'
 import { IFileManagedSettingsService, RawManagedSettingsData } from './copilotManagedSettings.js';
 
 export class FileManagedSettingsChannel implements IServerChannel {
-
 	private readonly disposables = new DisposableStore();
 
-	constructor(private readonly service: IFileManagedSettingsService) { }
+	constructor(private readonly service: IFileManagedSettingsService) {}
 
 	listen<T>(_: unknown, event: string): Event<T> {
 		switch (event) {
-			case 'onDidChangeRawManagedSettings': return this.service.onDidChangeRawManagedSettings as Event<T>;
-			case 'onDidChangeManagedSettings': return this.service.onDidChangeManagedSettings as Event<T>;
+			case 'onDidChangeRawManagedSettings':
+				return this.service.onDidChangeRawManagedSettings as Event<T>;
+			case 'onDidChangeManagedSettings':
+				return this.service.onDidChangeManagedSettings as Event<T>;
 		}
 
 		throw new Error(`Event not found: ${event}`);
@@ -27,8 +28,10 @@ export class FileManagedSettingsChannel implements IServerChannel {
 
 	call<T>(_: unknown, command: string): Promise<T> {
 		switch (command) {
-			case 'getRawManagedSettings': return this.service.initialize().then(() => this.service.rawManagedSettings as T);
-			case 'getManagedSettings': return this.service.initialize().then(() => this.service.managedSettings as T);
+			case 'getRawManagedSettings':
+				return this.service.initialize().then(() => this.service.rawManagedSettings as T);
+			case 'getManagedSettings':
+				return this.service.initialize().then(() => this.service.managedSettings as T);
 		}
 
 		throw new Error(`Call not found: ${command}`);
@@ -40,15 +43,18 @@ export class FileManagedSettingsChannel implements IServerChannel {
 }
 
 export class FileManagedSettingsChannelClient extends Disposable implements IFileManagedSettingsService {
-
 	readonly _serviceBrand: undefined;
 
 	private _rawManagedSettings: RawManagedSettingsData = {};
-	get rawManagedSettings(): RawManagedSettingsData { return this._rawManagedSettings; }
+	get rawManagedSettings(): RawManagedSettingsData {
+		return this._rawManagedSettings;
+	}
 	private hasReceivedRawManagedSettings = false;
 
 	private _managedSettings: ManagedSettingsData = {};
-	get managedSettings(): ManagedSettingsData { return this._managedSettings; }
+	get managedSettings(): ManagedSettingsData {
+		return this._managedSettings;
+	}
 	private hasReceivedManagedSettings = false;
 
 	private readonly _onDidChangeRawManagedSettings = this._register(new Emitter<RawManagedSettingsData>());
@@ -61,7 +67,9 @@ export class FileManagedSettingsChannelClient extends Disposable implements IFil
 
 	constructor(channel: IChannel) {
 		super();
-		this._register(channel.listen<RawManagedSettingsData>('onDidChangeRawManagedSettings')(managedSettings => this.updateRawManagedSettings(managedSettings, true)));
+		this._register(
+			channel.listen<RawManagedSettingsData>('onDidChangeRawManagedSettings')(managedSettings => this.updateRawManagedSettings(managedSettings, true))
+		);
 		this._register(channel.listen<ManagedSettingsData>('onDidChangeManagedSettings')(managedSettings => this.updateManagedSettings(managedSettings, true)));
 		const rawSnapshot = channel.call<RawManagedSettingsData>('getRawManagedSettings').then(managedSettings => {
 			if (!this.hasReceivedRawManagedSettings) {

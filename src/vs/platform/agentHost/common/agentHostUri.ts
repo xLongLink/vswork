@@ -50,7 +50,7 @@ export interface IAgentHostResourceUriMapper {
 
 export const identityAgentHostResourceUriMapper: IAgentHostResourceUriMapper = {
 	fromAgentHost: resource => resource,
-	toAgentHost: resource => resource,
+	toAgentHost: resource => resource
 };
 
 /**
@@ -143,8 +143,8 @@ function wrapAgentHostUri(originalUri: URI, connectionAuthority: string, content
 		...(originalUri.authority ? { authority: originalUri.authority } : {}),
 		...(path !== originalUri.path ? { path: originalUri.path } : {}),
 		...(originalUri.query ? { query: originalUri.query } : {}),
-		...(contentRef ? { contentRef: true } as const : {}),
-		...(fileUri ? { fileUri: fileUri.toString() } : {}),
+		...(contentRef ? ({ contentRef: true } as const) : {}),
+		...(fileUri ? { fileUri: fileUri.toString() } : {})
 	};
 	const params = new URLSearchParams();
 	params.set(AGENT_HOST_META_PARAM, encodeBase64(VSBuffer.fromString(JSON.stringify(meta)), false, true));
@@ -153,7 +153,7 @@ function wrapAgentHostUri(originalUri: URI, connectionAuthority: string, content
 		authority: connectionAuthority,
 		path: path || '/',
 		query: params.toString(),
-		fragment: originalUri.fragment,
+		fragment: originalUri.fragment
 	});
 }
 
@@ -226,7 +226,7 @@ export function fromAgentHostUri(agentHostUri: URI): URI {
 		authority: meta.authority || undefined,
 		path: typeof meta.path === 'string' ? meta.path : agentHostUri.path,
 		query: meta.query || '',
-		fragment: agentHostUri.fragment,
+		fragment: agentHostUri.fragment
 	});
 }
 
@@ -234,7 +234,7 @@ export function createAgentHostResourceUriMapper(connectionAuthority: string): I
 	return {
 		connectionAuthority,
 		fromAgentHost: resource => toAgentHostUri(resource, connectionAuthority),
-		toAgentHost: resource => unwrapOwnAgentHostUri(resource, connectionAuthority),
+		toAgentHost: resource => unwrapOwnAgentHostUri(resource, connectionAuthority)
 	};
 }
 
@@ -250,15 +250,16 @@ export function createEditorRemoteAgentHostResourceUriMapper(remoteAuthority: st
 	const transformer = createURITransformer(remoteAuthority);
 	return {
 		connectionAuthority,
-		toAgentHost: resource => resource.scheme === Schemas.vscodeRemote && isEqualAuthority(resource.authority, remoteAuthority)
-			? URI.revive(transformer.transformIncoming(resource))
-			: unwrapOwnAgentHostUri(resource, connectionAuthority),
+		toAgentHost: resource =>
+			resource.scheme === Schemas.vscodeRemote && isEqualAuthority(resource.authority, remoteAuthority)
+				? URI.revive(transformer.transformIncoming(resource))
+				: unwrapOwnAgentHostUri(resource, connectionAuthority),
 		fromAgentHost: resource => {
 			if (resource.scheme === Schemas.file) {
 				return URI.revive(transformer.transformOutgoing(resource));
 			}
 			return resource.scheme === Schemas.vscodeRemote ? resource : toAgentHostUri(resource, connectionAuthority);
-		},
+		}
 	};
 }
 
@@ -331,8 +332,8 @@ export const AGENT_HOST_LABEL_FORMATTER: ResourceLabelFormatter = {
 	scheme: AGENT_HOST_SCHEME,
 	formatting: {
 		label: '${path}',
-		separator: '/',
-	},
+		separator: '/'
+	}
 };
 
 /**
@@ -353,7 +354,7 @@ export function agentHostLabelFormatter(authority: string, pathStyle: PathStyle)
 		formatting: {
 			label: '${path}',
 			separator: isWindows ? '\\' : '/',
-			normalizeDriveLetter: isWindows,
-		},
+			normalizeDriveLetter: isWindows
+		}
 	};
 }

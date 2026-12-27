@@ -5,7 +5,17 @@
 
 import { coalesce } from '../../../base/common/arrays.js';
 import { Promises, ResourceQueue } from '../../../base/common/async.js';
-import { bufferedStreamToBuffer, bufferToReadable, newWriteableBufferStream, readableToBuffer, streamToBuffer, VSBuffer, VSBufferReadable, VSBufferReadableBufferedStream, VSBufferReadableStream } from '../../../base/common/buffer.js';
+import {
+	bufferedStreamToBuffer,
+	bufferToReadable,
+	newWriteableBufferStream,
+	readableToBuffer,
+	streamToBuffer,
+	VSBuffer,
+	VSBufferReadable,
+	VSBufferReadableBufferedStream,
+	VSBufferReadableStream
+} from '../../../base/common/buffer.js';
 import { CancellationToken, CancellationTokenSource } from '../../../base/common/cancellation.js';
 import { Emitter } from '../../../base/common/event.js';
 import { hash } from '../../../base/common/hash.js';
@@ -15,16 +25,80 @@ import { TernarySearchTree } from '../../../base/common/ternarySearchTree.js';
 import { Schemas } from '../../../base/common/network.js';
 import { mark } from '../../../base/common/performance.js';
 import { extUri, extUriIgnorePathCase, IExtUri, isAbsolutePath } from '../../../base/common/resources.js';
-import { consumeStream, isReadableBufferedStream, isReadableStream, listenStream, newWriteableStream, peekReadable, peekStream, transform } from '../../../base/common/stream.js';
+import {
+	consumeStream,
+	isReadableBufferedStream,
+	isReadableStream,
+	listenStream,
+	newWriteableStream,
+	peekReadable,
+	peekStream,
+	transform
+} from '../../../base/common/stream.js';
 import { URI } from '../../../base/common/uri.js';
 import { localize } from '../../../nls.js';
-import { ensureFileSystemProviderError, etag, ETAG_DISABLED, FileChangesEvent, IFileDeleteOptions, FileOperation, FileOperationError, FileOperationEvent, FileOperationResult, FilePermission, FileSystemProviderCapabilities, FileSystemProviderErrorCode, FileType, hasFileAppendCapability, hasFileAtomicReadCapability, hasFileFolderCopyCapability, hasFileReadStreamCapability, hasOpenReadWriteCloseCapability, hasReadWriteCapability, ICreateFileOptions, IFileContent, IFileService, IFileStat, IFileStatWithMetadata, IFileStreamContent, IFileSystemProvider, IFileSystemProviderActivationEvent, IFileSystemProviderCapabilitiesChangeEvent, IFileSystemProviderRegistrationEvent, IFileSystemProviderWithFileAtomicReadCapability, IFileSystemProviderWithFileReadStreamCapability, IFileSystemProviderWithFileReadWriteCapability, IFileSystemProviderWithOpenReadWriteCloseCapability, IReadFileOptions, IReadFileStreamOptions, IResolveFileOptions, IFileStatResult, IFileStatResultWithMetadata, IResolveMetadataFileOptions, IStat, IFileStatWithPartialMetadata, IWatchOptions, IWriteFileOptions, NotModifiedSinceFileOperationError, toFileOperationResult, toFileSystemProviderErrorCode, hasFileCloneCapability, TooLargeFileOperationError, hasFileAtomicDeleteCapability, hasFileAtomicWriteCapability, IWatchOptionsWithCorrelation, IFileSystemWatcher, IWatchOptionsWithoutCorrelation, hasFileRealpathCapability, hasFileAtomicRenameCapability } from './files.js';
+import {
+	ensureFileSystemProviderError,
+	etag,
+	ETAG_DISABLED,
+	FileChangesEvent,
+	IFileDeleteOptions,
+	FileOperation,
+	FileOperationError,
+	FileOperationEvent,
+	FileOperationResult,
+	FilePermission,
+	FileSystemProviderCapabilities,
+	FileSystemProviderErrorCode,
+	FileType,
+	hasFileAppendCapability,
+	hasFileAtomicReadCapability,
+	hasFileFolderCopyCapability,
+	hasFileReadStreamCapability,
+	hasOpenReadWriteCloseCapability,
+	hasReadWriteCapability,
+	ICreateFileOptions,
+	IFileContent,
+	IFileService,
+	IFileStat,
+	IFileStatWithMetadata,
+	IFileStreamContent,
+	IFileSystemProvider,
+	IFileSystemProviderActivationEvent,
+	IFileSystemProviderCapabilitiesChangeEvent,
+	IFileSystemProviderRegistrationEvent,
+	IFileSystemProviderWithFileAtomicReadCapability,
+	IFileSystemProviderWithFileReadStreamCapability,
+	IFileSystemProviderWithFileReadWriteCapability,
+	IFileSystemProviderWithOpenReadWriteCloseCapability,
+	IReadFileOptions,
+	IReadFileStreamOptions,
+	IResolveFileOptions,
+	IFileStatResult,
+	IFileStatResultWithMetadata,
+	IResolveMetadataFileOptions,
+	IStat,
+	IFileStatWithPartialMetadata,
+	IWatchOptions,
+	IWriteFileOptions,
+	NotModifiedSinceFileOperationError,
+	toFileOperationResult,
+	toFileSystemProviderErrorCode,
+	hasFileCloneCapability,
+	TooLargeFileOperationError,
+	hasFileAtomicDeleteCapability,
+	hasFileAtomicWriteCapability,
+	IWatchOptionsWithCorrelation,
+	IFileSystemWatcher,
+	IWatchOptionsWithoutCorrelation,
+	hasFileRealpathCapability,
+	hasFileAtomicRenameCapability
+} from './files.js';
 import { readFileIntoStream } from './io.js';
 import { ILogService } from '../../log/common/log.js';
 import { CancellationError, ErrorNoTelemetry } from '../../../base/common/errors.js';
 
 export class FileService extends Disposable implements IFileService {
-
 	declare readonly _serviceBrand: undefined;
 
 	// Choose a buffer size that is a balance between memory needs and
@@ -63,17 +137,19 @@ export class FileService extends Disposable implements IFileService {
 		this._onDidChangeFileSystemProviderRegistrations.fire({ added: true, scheme, provider });
 
 		// Forward events from provider
-		providerDisposables.add(provider.onDidChangeFile(changes => {
-			const event = new FileChangesEvent(changes, !this.isPathCaseSensitive(provider));
+		providerDisposables.add(
+			provider.onDidChangeFile(changes => {
+				const event = new FileChangesEvent(changes, !this.isPathCaseSensitive(provider));
 
-			// Always emit any event internally
-			this.internalOnDidFilesChange.fire(event);
+				// Always emit any event internally
+				this.internalOnDidFilesChange.fire(event);
 
-			// Only emit uncorrelated events in the global `onDidFilesChange` event
-			if (!event.hasCorrelation()) {
-				this._onDidUncorrelatedFilesChange.fire(event);
-			}
-		}));
+				// Only emit uncorrelated events in the global `onDidFilesChange` event
+				if (!event.hasCorrelation()) {
+					this._onDidUncorrelatedFilesChange.fire(event);
+				}
+			})
+		);
 		if (typeof provider.onDidWatchError === 'function') {
 			providerDisposables.add(provider.onDidWatchError(error => this._onDidWatchError.fire(new Error(error))));
 		}
@@ -92,7 +168,6 @@ export class FileService extends Disposable implements IFileService {
 	}
 
 	async activateProvider(scheme: string): Promise<void> {
-
 		// Emit an event that we are about to activate a provider with the given scheme.
 		// Listeners can participate in the activation by registering a provider for it.
 		const joiners: Promise<void>[] = [];
@@ -100,7 +175,7 @@ export class FileService extends Disposable implements IFileService {
 			scheme,
 			join(promise) {
 				joiners.push(promise);
-			},
+			}
 		});
 
 		if (this.provider.has(scheme)) {
@@ -113,7 +188,6 @@ export class FileService extends Disposable implements IFileService {
 	}
 
 	async canHandleResource(resource: URI): Promise<boolean> {
-
 		// Await activation of potentially extension contributed providers
 		await this.activateProvider(resource.scheme);
 
@@ -127,7 +201,7 @@ export class FileService extends Disposable implements IFileService {
 	hasCapability(resource: URI, capability: FileSystemProviderCapabilities): boolean {
 		const provider = this.provider.get(resource.scheme);
 
-		return !!(provider && (provider.capabilities & capability));
+		return !!(provider && provider.capabilities & capability);
 	}
 
 	listCapabilities(): Iterable<{ scheme: string; capabilities: FileSystemProviderCapabilities }> {
@@ -135,10 +209,12 @@ export class FileService extends Disposable implements IFileService {
 	}
 
 	protected async withProvider(resource: URI): Promise<IFileSystemProvider> {
-
 		// Assert path is absolute
 		if (!isAbsolutePath(resource)) {
-			throw new FileOperationError(localize('invalidPath', "Unable to resolve filesystem provider with relative file path '{0}'", this.resourceForError(resource)), FileOperationResult.FILE_INVALID_PATH);
+			throw new FileOperationError(
+				localize('invalidPath', "Unable to resolve filesystem provider with relative file path '{0}'", this.resourceForError(resource)),
+				FileOperationResult.FILE_INVALID_PATH
+			);
 		}
 
 		// Activate provider
@@ -156,24 +232,34 @@ export class FileService extends Disposable implements IFileService {
 		return provider;
 	}
 
-	private async withReadProvider(resource: URI): Promise<IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability | IFileSystemProviderWithFileReadStreamCapability> {
+	private async withReadProvider(
+		resource: URI
+	): Promise<
+		IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability | IFileSystemProviderWithFileReadStreamCapability
+	> {
 		const provider = await this.withProvider(resource);
 
 		if (hasOpenReadWriteCloseCapability(provider) || hasReadWriteCapability(provider) || hasFileReadStreamCapability(provider)) {
 			return provider;
 		}
 
-		throw new Error(`Filesystem provider for scheme '${resource.scheme}' neither has FileReadWrite, FileReadStream nor FileOpenReadWriteClose capability which is needed for the read operation.`);
+		throw new Error(
+			`Filesystem provider for scheme '${resource.scheme}' neither has FileReadWrite, FileReadStream nor FileOpenReadWriteClose capability which is needed for the read operation.`
+		);
 	}
 
-	private async withWriteProvider(resource: URI): Promise<IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability> {
+	private async withWriteProvider(
+		resource: URI
+	): Promise<IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability> {
 		const provider = await this.withProvider(resource);
 
 		if (hasOpenReadWriteCloseCapability(provider) || hasReadWriteCapability(provider)) {
 			return provider;
 		}
 
-		throw new Error(`Filesystem provider for scheme '${resource.scheme}' neither has FileReadWrite nor FileOpenReadWriteClose capability which is needed for the write operation.`);
+		throw new Error(
+			`Filesystem provider for scheme '${resource.scheme}' neither has FileReadWrite nor FileOpenReadWriteClose capability which is needed for the write operation.`
+		);
 	}
 
 	//#endregion
@@ -193,10 +279,12 @@ export class FileService extends Disposable implements IFileService {
 		try {
 			return await this.doResolveFile(resource, options);
 		} catch (error) {
-
 			// Specially handle file not found case as file operation result
 			if (toFileSystemProviderErrorCode(error) === FileSystemProviderErrorCode.FileNotFound) {
-				throw new FileOperationError(localize('fileNotFoundError', "Unable to resolve nonexistent file '{0}'", this.resourceForError(resource)), FileOperationResult.FILE_NOT_FOUND);
+				throw new FileOperationError(
+					localize('fileNotFoundError', "Unable to resolve nonexistent file '{0}'", this.resourceForError(resource)),
+					FileOperationResult.FILE_NOT_FOUND
+				);
 			}
 
 			// Bubble up any other error as is
@@ -219,7 +307,6 @@ export class FileService extends Disposable implements IFileService {
 		let trie: TernarySearchTree<URI, boolean> | undefined;
 
 		return this.toFileStat(provider, resource, stat, undefined, !!resolveMetadata, (stat, siblings) => {
-
 			// lazy trie to check for recursive resolving
 			if (!trie) {
 				trie = TernarySearchTree.forUris<true>(() => !isPathCaseSensitive);
@@ -230,7 +317,10 @@ export class FileService extends Disposable implements IFileService {
 			}
 
 			// check for recursive resolving
-			if (trie.get(stat.resource) || trie.findSuperstr(stat.resource.with({ query: null, fragment: null } /* required for https://github.com/microsoft/vscode/issues/128151 */))) {
+			if (
+				trie.get(stat.resource) ||
+				trie.findSuperstr(stat.resource.with({ query: null, fragment: null } /* required for https://github.com/microsoft/vscode/issues/128151 */))
+			) {
 				return true;
 			}
 
@@ -243,9 +333,30 @@ export class FileService extends Disposable implements IFileService {
 		});
 	}
 
-	private async toFileStat(provider: IFileSystemProvider, resource: URI, stat: IStat | { type: FileType } & Partial<IStat>, siblings: number | undefined, resolveMetadata: boolean, recurse: (stat: IFileStat, siblings?: number) => boolean): Promise<IFileStat>;
-	private async toFileStat(provider: IFileSystemProvider, resource: URI, stat: IStat, siblings: number | undefined, resolveMetadata: true, recurse: (stat: IFileStat, siblings?: number) => boolean): Promise<IFileStatWithMetadata>;
-	private async toFileStat(provider: IFileSystemProvider, resource: URI, stat: IStat | { type: FileType } & Partial<IStat>, siblings: number | undefined, resolveMetadata: boolean, recurse: (stat: IFileStat, siblings?: number) => boolean): Promise<IFileStat> {
+	private async toFileStat(
+		provider: IFileSystemProvider,
+		resource: URI,
+		stat: IStat | ({ type: FileType } & Partial<IStat>),
+		siblings: number | undefined,
+		resolveMetadata: boolean,
+		recurse: (stat: IFileStat, siblings?: number) => boolean
+	): Promise<IFileStat>;
+	private async toFileStat(
+		provider: IFileSystemProvider,
+		resource: URI,
+		stat: IStat,
+		siblings: number | undefined,
+		resolveMetadata: true,
+		recurse: (stat: IFileStat, siblings?: number) => boolean
+	): Promise<IFileStatWithMetadata>;
+	private async toFileStat(
+		provider: IFileSystemProvider,
+		resource: URI,
+		stat: IStat | ({ type: FileType } & Partial<IStat>),
+		siblings: number | undefined,
+		resolveMetadata: boolean,
+		recurse: (stat: IFileStat, siblings?: number) => boolean
+	): Promise<IFileStat> {
 		const { providerExtUri } = this.getExtUri(provider);
 
 		// convert to file stat
@@ -269,18 +380,20 @@ export class FileService extends Disposable implements IFileService {
 		if (fileStat.isDirectory && recurse(fileStat, siblings)) {
 			try {
 				const entries = await provider.readdir(resource);
-				const resolvedEntries = await Promises.settled(entries.map(async ([name, type]) => {
-					try {
-						const childResource = providerExtUri.joinPath(resource, name);
-						const childStat = resolveMetadata ? await provider.stat(childResource) : { type };
+				const resolvedEntries = await Promises.settled(
+					entries.map(async ([name, type]) => {
+						try {
+							const childResource = providerExtUri.joinPath(resource, name);
+							const childStat = resolveMetadata ? await provider.stat(childResource) : { type };
 
-						return await this.toFileStat(provider, childResource, childStat, entries.length, resolveMetadata, recurse);
-					} catch (error) {
-						this.logService.trace(error);
+							return await this.toFileStat(provider, childResource, childStat, entries.length, resolveMetadata, recurse);
+						} catch (error) {
+							this.logService.trace(error);
 
-						return null; // can happen e.g. due to permission errors
-					}
-				}));
+							return null; // can happen e.g. due to permission errors
+						}
+					})
+				);
 
 				// make sure to get rid of null values that signal a failure to resolve a particular entry
 				fileStat.children = coalesce(resolvedEntries);
@@ -299,17 +412,19 @@ export class FileService extends Disposable implements IFileService {
 	async resolveAll(toResolve: { resource: URI; options?: IResolveFileOptions }[]): Promise<IFileStatResult[]>;
 	async resolveAll(toResolve: { resource: URI; options: IResolveMetadataFileOptions }[]): Promise<IFileStatResultWithMetadata[]>;
 	async resolveAll(toResolve: { resource: URI; options?: IResolveFileOptions }[]): Promise<IFileStatResult[]> {
-		return Promises.settled(toResolve.map(async entry => {
-			try {
-				return { stat: await this.doResolveFile(entry.resource, entry.options), success: true };
-			} catch (error) {
-				if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
-					this.logService.trace(error);
-				}
+		return Promises.settled(
+			toResolve.map(async entry => {
+				try {
+					return { stat: await this.doResolveFile(entry.resource, entry.options), success: true };
+				} catch (error) {
+					if (toFileOperationResult(error) !== FileOperationResult.FILE_NOT_FOUND) {
+						this.logService.trace(error);
+					}
 
-				return { stat: undefined, success: false };
-			}
-		}));
+					return { stat: undefined, success: false };
+				}
+			})
+		);
 	}
 
 	async stat(resource: URI): Promise<IFileStatWithPartialMetadata> {
@@ -359,15 +474,21 @@ export class FileService extends Disposable implements IFileService {
 	}
 
 	private async doValidateCreateFile(resource: URI, options?: ICreateFileOptions): Promise<void> {
-
 		// validate overwrite
-		if (!options?.overwrite && await this.exists(resource)) {
-			throw new FileOperationError(localize('fileExists', "Unable to create file '{0}' that already exists when overwrite flag is not set", this.resourceForError(resource)), FileOperationResult.FILE_MODIFIED_SINCE, options);
+		if (!options?.overwrite && (await this.exists(resource))) {
+			throw new FileOperationError(
+				localize('fileExists', "Unable to create file '{0}' that already exists when overwrite flag is not set", this.resourceForError(resource)),
+				FileOperationResult.FILE_MODIFIED_SINCE,
+				options
+			);
 		}
 	}
 
-	async createFile(resource: URI, bufferOrReadableOrStream: VSBuffer | VSBufferReadable | VSBufferReadableStream = VSBuffer.fromString(''), options?: ICreateFileOptions): Promise<IFileStatWithMetadata> {
-
+	async createFile(
+		resource: URI,
+		bufferOrReadableOrStream: VSBuffer | VSBufferReadable | VSBufferReadableStream = VSBuffer.fromString(''),
+		options?: ICreateFileOptions
+	): Promise<IFileStatWithMetadata> {
 		// validate
 		await this.doValidateCreateFile(resource, options);
 
@@ -380,7 +501,11 @@ export class FileService extends Disposable implements IFileService {
 		return fileStat;
 	}
 
-	async writeFile(resource: URI, bufferOrReadableOrStream: VSBuffer | VSBufferReadable | VSBufferReadableStream, options?: IWriteFileOptions): Promise<IFileStatWithMetadata> {
+	async writeFile(
+		resource: URI,
+		bufferOrReadableOrStream: VSBuffer | VSBufferReadable | VSBufferReadableStream,
+		options?: IWriteFileOptions
+	): Promise<IFileStatWithMetadata> {
 		const provider = this.throwIfFileSystemIsReadonly(await this.withWriteProvider(resource), resource);
 		const { providerExtUri } = this.getExtUri(provider);
 
@@ -393,9 +518,13 @@ export class FileService extends Disposable implements IFileService {
 		}
 
 		try {
-
 			// validate write (this may already return a peeked-at buffer)
-			let { stat, buffer: bufferOrReadableOrStreamOrBufferedStream } = await this.validateWriteFile(provider, resource, bufferOrReadableOrStream, writeFileOptions);
+			let { stat, buffer: bufferOrReadableOrStreamOrBufferedStream } = await this.validateWriteFile(
+				provider,
+				resource,
+				bufferOrReadableOrStream,
+				writeFileOptions
+			);
 
 			// mkdir recursively as needed
 			if (!stat) {
@@ -412,29 +541,42 @@ export class FileService extends Disposable implements IFileService {
 
 			// write file: unbuffered
 			if (
-				!hasOpenReadWriteCloseCapability(provider) ||																// buffered writing is unsupported
-				(hasReadWriteCapability(provider) && bufferOrReadableOrStreamOrBufferedStream instanceof VSBuffer) ||		// data is a full buffer already
-				(hasReadWriteCapability(provider) && hasFileAtomicWriteCapability(provider) && writeFileOptions?.atomic)	// atomic write forces unbuffered write if the provider supports it
+				!hasOpenReadWriteCloseCapability(provider) || // buffered writing is unsupported
+				(hasReadWriteCapability(provider) && bufferOrReadableOrStreamOrBufferedStream instanceof VSBuffer) || // data is a full buffer already
+				(hasReadWriteCapability(provider) && hasFileAtomicWriteCapability(provider) && writeFileOptions?.atomic) // atomic write forces unbuffered write if the provider supports it
 			) {
 				await this.doWriteUnbuffered(provider, resource, writeFileOptions, bufferOrReadableOrStreamOrBufferedStream);
 			}
 
 			// write file: buffered
 			else {
-				await this.doWriteBuffered(provider, resource, writeFileOptions, bufferOrReadableOrStreamOrBufferedStream instanceof VSBuffer ? bufferToReadable(bufferOrReadableOrStreamOrBufferedStream) : bufferOrReadableOrStreamOrBufferedStream);
+				await this.doWriteBuffered(
+					provider,
+					resource,
+					writeFileOptions,
+					bufferOrReadableOrStreamOrBufferedStream instanceof VSBuffer
+						? bufferToReadable(bufferOrReadableOrStreamOrBufferedStream)
+						: bufferOrReadableOrStreamOrBufferedStream
+				);
 			}
 
 			// events
 			this._onDidRunOperation.fire(new FileOperationEvent(resource, FileOperation.WRITE));
 		} catch (error) {
-			throw new FileOperationError(localize('err.write', "Unable to write file '{0}' ({1})", this.resourceForError(resource), ensureFileSystemProviderError(error).toString()), toFileOperationResult(error), writeFileOptions);
+			throw new FileOperationError(
+				localize('err.write', "Unable to write file '{0}' ({1})", this.resourceForError(resource), ensureFileSystemProviderError(error).toString()),
+				toFileOperationResult(error),
+				writeFileOptions
+			);
 		}
 
 		return this.resolve(resource, { resolveMetadata: true });
 	}
 
-
-	private async peekBufferForWriting(provider: IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability, bufferOrReadableOrStream: VSBuffer | VSBufferReadable | VSBufferReadableStream): Promise<VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream> {
+	private async peekBufferForWriting(
+		provider: IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability,
+		bufferOrReadableOrStream: VSBuffer | VSBufferReadable | VSBufferReadableStream
+	): Promise<VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream> {
 		let peekResult: VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream;
 		if (hasReadWriteCapability(provider) && !(bufferOrReadableOrStream instanceof VSBuffer)) {
 			if (isReadableStream(bufferOrReadableOrStream)) {
@@ -454,32 +596,55 @@ export class FileService extends Disposable implements IFileService {
 		return peekResult;
 	}
 
-	private async validateWriteFile(provider: IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability, resource: URI, bufferOrReadableOrStream: VSBuffer | VSBufferReadable | VSBufferReadableStream, options?: IWriteFileOptions): Promise<{ stat: IStat | undefined; buffer: VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream | undefined }> {
-
+	private async validateWriteFile(
+		provider: IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability,
+		resource: URI,
+		bufferOrReadableOrStream: VSBuffer | VSBufferReadable | VSBufferReadableStream,
+		options?: IWriteFileOptions
+	): Promise<{ stat: IStat | undefined; buffer: VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream | undefined }> {
 		// Validate unlock support
 		const unlock = !!options?.unlock;
 		if (unlock && !(provider.capabilities & FileSystemProviderCapabilities.FileWriteUnlock)) {
-			throw new Error(localize('writeFailedUnlockUnsupported', "Unable to unlock file '{0}' because provider does not support it.", this.resourceForError(resource)));
+			throw new Error(
+				localize('writeFailedUnlockUnsupported', "Unable to unlock file '{0}' because provider does not support it.", this.resourceForError(resource))
+			);
 		}
 
 		// Validate append support
 		if (options?.append && !hasFileAppendCapability(provider)) {
-			throw new FileOperationError(localize('err.noAppend', "Filesystem provider for scheme '{0}' does not does not support append", this.resourceForError(resource)), FileOperationResult.FILE_PERMISSION_DENIED);
+			throw new FileOperationError(
+				localize('err.noAppend', "Filesystem provider for scheme '{0}' does not does not support append", this.resourceForError(resource)),
+				FileOperationResult.FILE_PERMISSION_DENIED
+			);
 		}
 
 		// Validate atomic support
 		const atomic = !!options?.atomic;
 		if (atomic) {
 			if (!(provider.capabilities & FileSystemProviderCapabilities.FileAtomicWrite)) {
-				throw new Error(localize('writeFailedAtomicUnsupported1', "Unable to atomically write file '{0}' because provider does not support it.", this.resourceForError(resource)));
+				throw new Error(
+					localize(
+						'writeFailedAtomicUnsupported1',
+						"Unable to atomically write file '{0}' because provider does not support it.",
+						this.resourceForError(resource)
+					)
+				);
 			}
 
 			if (!(provider.capabilities & FileSystemProviderCapabilities.FileReadWrite)) {
-				throw new Error(localize('writeFailedAtomicUnsupported2', "Unable to atomically write file '{0}' because provider does not support unbuffered writes.", this.resourceForError(resource)));
+				throw new Error(
+					localize(
+						'writeFailedAtomicUnsupported2',
+						"Unable to atomically write file '{0}' because provider does not support unbuffered writes.",
+						this.resourceForError(resource)
+					)
+				);
 			}
 
 			if (unlock) {
-				throw new Error(localize('writeFailedAtomicUnlock', "Unable to unlock file '{0}' because atomic write is enabled.", this.resourceForError(resource)));
+				throw new Error(
+					localize('writeFailedAtomicUnlock', "Unable to unlock file '{0}' because atomic write is enabled.", this.resourceForError(resource))
+				);
 			}
 		}
 
@@ -493,7 +658,11 @@ export class FileService extends Disposable implements IFileService {
 
 		// File cannot be directory
 		if ((stat.type & FileType.Directory) !== 0) {
-			throw new FileOperationError(localize('fileIsDirectoryWriteError', "Unable to write file '{0}' that is actually a directory", this.resourceForError(resource)), FileOperationResult.FILE_IS_DIRECTORY, options);
+			throw new FileOperationError(
+				localize('fileIsDirectoryWriteError', "Unable to write file '{0}' that is actually a directory", this.resourceForError(resource)),
+				FileOperationResult.FILE_IS_DIRECTORY,
+				options
+			);
 		}
 
 		// File cannot be readonly
@@ -517,9 +686,13 @@ export class FileService extends Disposable implements IFileService {
 		// In that case we allow the writing as it would result in the same contents in the file.
 		let buffer: VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream | undefined;
 		if (
-			typeof options?.mtime === 'number' && typeof options.etag === 'string' && options.etag !== ETAG_DISABLED &&
-			typeof stat.mtime === 'number' && typeof stat.size === 'number' &&
-			options.mtime < stat.mtime && options.etag !== etag({ mtime: options.mtime /* not using stat.mtime for a reason, see above */, size: stat.size })
+			typeof options?.mtime === 'number' &&
+			typeof options.etag === 'string' &&
+			options.etag !== ETAG_DISABLED &&
+			typeof stat.mtime === 'number' &&
+			typeof stat.size === 'number' &&
+			options.mtime < stat.mtime &&
+			options.etag !== etag({ mtime: options.mtime /* not using stat.mtime for a reason, see above */, size: stat.size })
 		) {
 			buffer = await this.peekBufferForWriting(provider, bufferOrReadableOrStream);
 			if (buffer instanceof VSBuffer && buffer.byteLength === stat.size) {
@@ -533,7 +706,7 @@ export class FileService extends Disposable implements IFileService {
 				}
 			}
 
-			throw new FileOperationError(localize('fileModifiedError', "File Modified Since"), FileOperationResult.FILE_MODIFIED_SINCE, options);
+			throw new FileOperationError(localize('fileModifiedError', 'File Modified Since'), FileOperationResult.FILE_MODIFIED_SINCE, options);
 		}
 
 		return { stat, buffer };
@@ -549,29 +722,54 @@ export class FileService extends Disposable implements IFileService {
 		return this.doReadFile(provider, resource, options, token);
 	}
 
-	private async doReadFileAtomic(provider: IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability | IFileSystemProviderWithFileReadStreamCapability, resource: URI, options?: IReadFileOptions, token?: CancellationToken): Promise<IFileContent> {
+	private async doReadFileAtomic(
+		provider:
+			| IFileSystemProviderWithFileReadWriteCapability
+			| IFileSystemProviderWithOpenReadWriteCloseCapability
+			| IFileSystemProviderWithFileReadStreamCapability,
+		resource: URI,
+		options?: IReadFileOptions,
+		token?: CancellationToken
+	): Promise<IFileContent> {
 		return new Promise<IFileContent>((resolve, reject) => {
-			this.writeQueue.queueFor(resource, async () => {
-				try {
-					const content = await this.doReadFile(provider, resource, options, token);
-					resolve(content);
-				} catch (error) {
-					reject(error);
-				}
-			}, this.getExtUri(provider).providerExtUri);
+			this.writeQueue.queueFor(
+				resource,
+				async () => {
+					try {
+						const content = await this.doReadFile(provider, resource, options, token);
+						resolve(content);
+					} catch (error) {
+						reject(error);
+					}
+				},
+				this.getExtUri(provider).providerExtUri
+			);
 		});
 	}
 
-	private async doReadFile(provider: IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability | IFileSystemProviderWithFileReadStreamCapability, resource: URI, options?: IReadFileOptions, token?: CancellationToken): Promise<IFileContent> {
-		const stream = await this.doReadFileStream(provider, resource, {
-			...options,
-			// optimization: since we know that the caller does not
-			// care about buffering, we indicate this to the reader.
-			// this reduces all the overhead the buffered reading
-			// has (open, read, close) if the provider supports
-			// unbuffered reading.
-			preferUnbuffered: true
-		}, token);
+	private async doReadFile(
+		provider:
+			| IFileSystemProviderWithFileReadWriteCapability
+			| IFileSystemProviderWithOpenReadWriteCloseCapability
+			| IFileSystemProviderWithFileReadStreamCapability,
+		resource: URI,
+		options?: IReadFileOptions,
+		token?: CancellationToken
+	): Promise<IFileContent> {
+		const stream = await this.doReadFileStream(
+			provider,
+			resource,
+			{
+				...options,
+				// optimization: since we know that the caller does not
+				// care about buffering, we indicate this to the reader.
+				// this reduces all the overhead the buffered reading
+				// has (open, read, close) if the provider supports
+				// unbuffered reading.
+				preferUnbuffered: true
+			},
+			token
+		);
 
 		return {
 			...stream,
@@ -585,8 +783,15 @@ export class FileService extends Disposable implements IFileService {
 		return this.doReadFileStream(provider, resource, options, token);
 	}
 
-	private async doReadFileStream(provider: IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithOpenReadWriteCloseCapability | IFileSystemProviderWithFileReadStreamCapability, resource: URI, options?: IReadFileOptions & IReadFileStreamOptions & { preferUnbuffered?: boolean }, token?: CancellationToken): Promise<IFileStreamContent> {
-
+	private async doReadFileStream(
+		provider:
+			| IFileSystemProviderWithFileReadWriteCapability
+			| IFileSystemProviderWithOpenReadWriteCloseCapability
+			| IFileSystemProviderWithFileReadStreamCapability,
+		resource: URI,
+		options?: IReadFileOptions & IReadFileStreamOptions & { preferUnbuffered?: boolean },
+		token?: CancellationToken
+	): Promise<IFileStreamContent> {
 		// install a cancellation token that gets cancelled
 		// when any error occurs. this allows us to resolve
 		// the content of the file while resolving metadata
@@ -603,15 +808,17 @@ export class FileService extends Disposable implements IFileService {
 		}
 
 		// validate read operation
-		const statPromise = this.validateReadFile(resource, readFileOptions).then(stat => stat, error => {
-			cancellableSource.dispose(true);
+		const statPromise = this.validateReadFile(resource, readFileOptions).then(
+			stat => stat,
+			error => {
+				cancellableSource.dispose(true);
 
-			throw error;
-		});
+				throw error;
+			}
+		);
 
 		let fileStream: VSBufferReadableStream | undefined = undefined;
 		try {
-
 			// if the etag is provided, we await the result of the validation
 			// due to the likelihood of hitting a NOT_MODIFIED_SINCE result.
 			// otherwise, we let it run in parallel to the file reading for
@@ -622,9 +829,9 @@ export class FileService extends Disposable implements IFileService {
 
 			// read unbuffered
 			if (
-				(readFileOptions?.atomic && hasFileAtomicReadCapability(provider)) ||								// atomic reads are always unbuffered
-				!(hasOpenReadWriteCloseCapability(provider) || hasFileReadStreamCapability(provider)) ||	// provider has no buffered capability
-				(hasReadWriteCapability(provider) && readFileOptions?.preferUnbuffered)								// unbuffered read is preferred
+				(readFileOptions?.atomic && hasFileAtomicReadCapability(provider)) || // atomic reads are always unbuffered
+				!(hasOpenReadWriteCloseCapability(provider) || hasFileReadStreamCapability(provider)) || // provider has no buffered capability
+				(hasReadWriteCapability(provider) && readFileOptions?.preferUnbuffered) // unbuffered read is preferred
 			) {
 				fileStream = this.readFileUnbuffered(provider, resource, cancellableSource.token, readFileOptions);
 			}
@@ -665,7 +872,12 @@ export class FileService extends Disposable implements IFileService {
 	}
 
 	private restoreReadError(error: Error, resource: URI, options?: IReadFileStreamOptions): FileOperationError {
-		const message = localize('err.read', "Unable to read file '{0}' ({1})", this.resourceForError(resource), ensureFileSystemProviderError(error).toString());
+		const message = localize(
+			'err.read',
+			"Unable to read file '{0}' ({1})",
+			this.resourceForError(resource),
+			ensureFileSystemProviderError(error).toString()
+		);
 
 		if (error instanceof NotModifiedSinceFileOperationError) {
 			return new NotModifiedSinceFileOperationError(message, error.stat, options);
@@ -678,28 +890,54 @@ export class FileService extends Disposable implements IFileService {
 		return new FileOperationError(message, toFileOperationResult(error), options);
 	}
 
-	private readFileStreamed(provider: IFileSystemProviderWithFileReadStreamCapability, resource: URI, token: CancellationToken, options: IReadFileStreamOptions = Object.create(null)): VSBufferReadableStream {
+	private readFileStreamed(
+		provider: IFileSystemProviderWithFileReadStreamCapability,
+		resource: URI,
+		token: CancellationToken,
+		options: IReadFileStreamOptions = Object.create(null)
+	): VSBufferReadableStream {
 		const fileStream = provider.readFileStream(resource, options, token);
 
-		return transform(fileStream, {
-			data: data => data instanceof VSBuffer ? data : VSBuffer.wrap(data),
-			error: error => this.restoreReadError(error, resource, options)
-		}, data => VSBuffer.concat(data));
+		return transform(
+			fileStream,
+			{
+				data: data => (data instanceof VSBuffer ? data : VSBuffer.wrap(data)),
+				error: error => this.restoreReadError(error, resource, options)
+			},
+			data => VSBuffer.concat(data)
+		);
 	}
 
-	private readFileBuffered(provider: IFileSystemProviderWithOpenReadWriteCloseCapability, resource: URI, token: CancellationToken, options: IReadFileStreamOptions = Object.create(null)): VSBufferReadableStream {
+	private readFileBuffered(
+		provider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		resource: URI,
+		token: CancellationToken,
+		options: IReadFileStreamOptions = Object.create(null)
+	): VSBufferReadableStream {
 		const stream = newWriteableBufferStream();
 
-		readFileIntoStream(provider, resource, stream, data => data, {
-			...options,
-			bufferSize: this.BUFFER_SIZE,
-			errorTransformer: error => this.restoreReadError(error, resource, options)
-		}, token);
+		readFileIntoStream(
+			provider,
+			resource,
+			stream,
+			data => data,
+			{
+				...options,
+				bufferSize: this.BUFFER_SIZE,
+				errorTransformer: error => this.restoreReadError(error, resource, options)
+			},
+			token
+		);
 
 		return stream;
 	}
 
-	private readFileUnbuffered(provider: IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithFileAtomicReadCapability, resource: URI, token: CancellationToken, options?: IReadFileOptions & IReadFileStreamOptions): VSBufferReadableStream {
+	private readFileUnbuffered(
+		provider: IFileSystemProviderWithFileReadWriteCapability | IFileSystemProviderWithFileAtomicReadCapability,
+		resource: URI,
+		token: CancellationToken,
+		options?: IReadFileOptions & IReadFileStreamOptions
+	): VSBufferReadableStream {
 		const stream = newWriteableStream<VSBuffer>(data => VSBuffer.concat(data));
 
 		// Read the file into the stream async but do not wait for
@@ -742,12 +980,16 @@ export class FileService extends Disposable implements IFileService {
 
 		// Throw if resource is a directory
 		if (stat.isDirectory) {
-			throw new FileOperationError(localize('fileIsDirectoryReadError', "Unable to read file '{0}' that is actually a directory", this.resourceForError(resource)), FileOperationResult.FILE_IS_DIRECTORY, options);
+			throw new FileOperationError(
+				localize('fileIsDirectoryReadError', "Unable to read file '{0}' that is actually a directory", this.resourceForError(resource)),
+				FileOperationResult.FILE_IS_DIRECTORY,
+				options
+			);
 		}
 
 		// Throw if file not modified since (unless disabled)
 		if (typeof options?.etag === 'string' && options.etag !== ETAG_DISABLED && options.etag === stat.etag) {
-			throw new NotModifiedSinceFileOperationError(localize('fileNotModifiedError', "File not modified since"), stat, options);
+			throw new NotModifiedSinceFileOperationError(localize('fileNotModifiedError', 'File not modified since'), stat, options);
 		}
 
 		// Throw if file is too large to load
@@ -758,7 +1000,12 @@ export class FileService extends Disposable implements IFileService {
 
 	private validateReadFileLimits(resource: URI, size: number, options?: IReadFileStreamOptions): void {
 		if (typeof options?.limits?.size === 'number' && size > options.limits.size) {
-			throw new TooLargeFileOperationError(localize('fileTooLargeError', "Unable to read file '{0}' that is too large to open", this.resourceForError(resource)), FileOperationResult.FILE_TOO_LARGE, size, options);
+			throw new TooLargeFileOperationError(
+				localize('fileTooLargeError', "Unable to read file '{0}' that is too large to open", this.resourceForError(resource)),
+				FileOperationResult.FILE_TOO_LARGE,
+				size,
+				options
+			);
 		}
 	}
 
@@ -777,7 +1024,8 @@ export class FileService extends Disposable implements IFileService {
 	private async doCanMoveCopy(source: URI, target: URI, mode: 'move' | 'copy', overwrite?: boolean): Promise<Error | true> {
 		if (source.toString() !== target.toString()) {
 			try {
-				const sourceProvider = mode === 'move' ? this.throwIfFileSystemIsReadonly(await this.withWriteProvider(source), source) : await this.withReadProvider(source);
+				const sourceProvider =
+					mode === 'move' ? this.throwIfFileSystemIsReadonly(await this.withWriteProvider(source), source) : await this.withReadProvider(source);
 				const targetProvider = this.throwIfFileSystemIsReadonly(await this.withWriteProvider(target), target);
 
 				await this.doValidateMoveCopy(sourceProvider, source, targetProvider, target, mode, overwrite);
@@ -789,7 +1037,13 @@ export class FileService extends Disposable implements IFileService {
 		return true;
 	}
 
-	async move(source: URI, target: URI, overwrite?: boolean, options?: { readonly atomic?: boolean }, token = CancellationToken.None): Promise<IFileStatWithMetadata> {
+	async move(
+		source: URI,
+		target: URI,
+		overwrite?: boolean,
+		options?: { readonly atomic?: boolean },
+		token = CancellationToken.None
+	): Promise<IFileStatWithMetadata> {
 		const sourceProvider = this.throwIfFileSystemIsReadonly(await this.withWriteProvider(source), source);
 		const targetProvider = this.throwIfFileSystemIsReadonly(await this.withWriteProvider(target), target);
 
@@ -817,28 +1071,45 @@ export class FileService extends Disposable implements IFileService {
 		return fileStat;
 	}
 
-	private async doMoveCopy(sourceProvider: IFileSystemProvider, source: URI, targetProvider: IFileSystemProvider, target: URI, mode: 'move' | 'copy', overwrite: boolean, atomic = false, token = CancellationToken.None): Promise<'move' | 'copy'> {
+	private async doMoveCopy(
+		sourceProvider: IFileSystemProvider,
+		source: URI,
+		targetProvider: IFileSystemProvider,
+		target: URI,
+		mode: 'move' | 'copy',
+		overwrite: boolean,
+		atomic = false,
+		token = CancellationToken.None
+	): Promise<'move' | 'copy'> {
 		if (source.toString() === target.toString()) {
 			return mode; // simulate node.js behaviour here and do a no-op if paths match
 		}
 
 		if (atomic && sourceProvider !== targetProvider) {
-			throw new Error(localize('atomicMoveProvider', "Atomic moves require the same file system provider."));
+			throw new Error(localize('atomicMoveProvider', 'Atomic moves require the same file system provider.'));
 		}
 		const atomicProvider = atomic && hasFileAtomicRenameCapability(sourceProvider) ? sourceProvider : undefined;
 		if (atomic && !atomicProvider) {
-			throw new Error(localize('atomicMoveUnsupported', "The file system provider does not support atomic rename."));
+			throw new Error(localize('atomicMoveUnsupported', 'The file system provider does not support atomic rename.'));
 		}
 
 		// validation
-		const { exists, isSameResourceWithDifferentPathCase, targetStat } = await this.doValidateMoveCopy(sourceProvider, source, targetProvider, target, mode, overwrite, atomic);
+		const { exists, isSameResourceWithDifferentPathCase, targetStat } = await this.doValidateMoveCopy(
+			sourceProvider,
+			source,
+			targetProvider,
+			target,
+			mode,
+			overwrite,
+			atomic
+		);
 
 		if (atomic) {
 			if (!((await sourceProvider.stat(source)).type & FileType.File)) {
-				throw new Error(localize('atomicMoveSource', "Atomic moves only support files."));
+				throw new Error(localize('atomicMoveSource', 'Atomic moves only support files.'));
 			}
 			if (targetStat && !(targetStat.type & FileType.File)) {
-				throw new Error(localize('atomicMoveTarget', "Atomic moves only support replacing files."));
+				throw new Error(localize('atomicMoveTarget', 'Atomic moves only support replacing files.'));
 			}
 		}
 
@@ -859,7 +1130,6 @@ export class FileService extends Disposable implements IFileService {
 
 		// copy source => target
 		if (mode === 'copy') {
-
 			// same provider with fast copy: leverage copy() functionality
 			if (sourceProvider === targetProvider && hasFileFolderCopyCapability(sourceProvider)) {
 				await sourceProvider.copy(source, target, { overwrite });
@@ -876,7 +1146,6 @@ export class FileService extends Disposable implements IFileService {
 						await this.doCopyFile(sourceProvider, source, targetProvider, target, token);
 					}
 				} catch (error) {
-
 					// Report a cancellation consistently, even when the provider reported
 					// it differently. The copy already removed what it created.
 					if (token.isCancellationRequested) {
@@ -892,7 +1161,6 @@ export class FileService extends Disposable implements IFileService {
 
 		// move source => target
 		else {
-
 			// same provider: leverage rename() functionality
 			if (sourceProvider === targetProvider) {
 				if (atomicProvider) {
@@ -916,8 +1184,13 @@ export class FileService extends Disposable implements IFileService {
 		}
 	}
 
-	private async doCopyFile(sourceProvider: IFileSystemProvider, source: URI, targetProvider: IFileSystemProvider, target: URI, token: CancellationToken): Promise<void> {
-
+	private async doCopyFile(
+		sourceProvider: IFileSystemProvider,
+		source: URI,
+		targetProvider: IFileSystemProvider,
+		target: URI,
+		token: CancellationToken
+	): Promise<void> {
 		// copy: source (buffered) => target (buffered)
 		if (hasOpenReadWriteCloseCapability(sourceProvider) && hasOpenReadWriteCloseCapability(targetProvider)) {
 			return this.doPipeBuffered(sourceProvider, source, targetProvider, target, token);
@@ -939,7 +1212,13 @@ export class FileService extends Disposable implements IFileService {
 		}
 	}
 
-	private async doCopyFolder(sourceProvider: IFileSystemProvider, sourceFolder: IFileStat, targetProvider: IFileSystemProvider, targetFolder: URI, token: CancellationToken): Promise<void> {
+	private async doCopyFolder(
+		sourceProvider: IFileSystemProvider,
+		sourceFolder: IFileStat,
+		targetProvider: IFileSystemProvider,
+		targetFolder: URI,
+		token: CancellationToken
+	): Promise<void> {
 		throwIfCancelled(token);
 
 		// create folder in target
@@ -948,16 +1227,17 @@ export class FileService extends Disposable implements IFileService {
 		// create children in target
 		if (Array.isArray(sourceFolder.children)) {
 			try {
-				await Promises.settled(sourceFolder.children.map(async sourceChild => {
-					const targetChild = this.getExtUri(targetProvider).providerExtUri.joinPath(targetFolder, sourceChild.name);
-					if (sourceChild.isDirectory) {
-						return this.doCopyFolder(sourceProvider, await this.resolve(sourceChild.resource), targetProvider, targetChild, token);
-					} else {
-						return this.doCopyFile(sourceProvider, sourceChild.resource, targetProvider, targetChild, token);
-					}
-				}));
+				await Promises.settled(
+					sourceFolder.children.map(async sourceChild => {
+						const targetChild = this.getExtUri(targetProvider).providerExtUri.joinPath(targetFolder, sourceChild.name);
+						if (sourceChild.isDirectory) {
+							return this.doCopyFolder(sourceProvider, await this.resolve(sourceChild.resource), targetProvider, targetChild, token);
+						} else {
+							return this.doCopyFile(sourceProvider, sourceChild.resource, targetProvider, targetChild, token);
+						}
+					})
+				);
 			} catch (error) {
-
 				// Creating the folder above fails when it exists, so this copy created
 				// it. Once all children settled, remove it with what was copied so far.
 				if (token.isCancellationRequested) {
@@ -982,7 +1262,15 @@ export class FileService extends Disposable implements IFileService {
 		}
 	}
 
-	private async doValidateMoveCopy(sourceProvider: IFileSystemProvider, source: URI, targetProvider: IFileSystemProvider, target: URI, mode: 'move' | 'copy', overwrite?: boolean, atomic = false): Promise<{ exists: boolean; isSameResourceWithDifferentPathCase: boolean; targetStat: IStat | undefined }> {
+	private async doValidateMoveCopy(
+		sourceProvider: IFileSystemProvider,
+		source: URI,
+		targetProvider: IFileSystemProvider,
+		target: URI,
+		mode: 'move' | 'copy',
+		overwrite?: boolean,
+		atomic = false
+	): Promise<{ exists: boolean; isSameResourceWithDifferentPathCase: boolean; targetStat: IStat | undefined }> {
 		let isSameResourceWithDifferentPathCase = false;
 
 		// Check if source is equal or parent to target (requires providers to be the same)
@@ -993,11 +1281,25 @@ export class FileService extends Disposable implements IFileService {
 			}
 
 			if (isSameResourceWithDifferentPathCase && mode === 'copy') {
-				throw new Error(localize('unableToMoveCopyError1', "Unable to copy when source '{0}' is same as target '{1}' with different path case on a case insensitive file system", this.resourceForError(source), this.resourceForError(target)));
+				throw new Error(
+					localize(
+						'unableToMoveCopyError1',
+						"Unable to copy when source '{0}' is same as target '{1}' with different path case on a case insensitive file system",
+						this.resourceForError(source),
+						this.resourceForError(target)
+					)
+				);
 			}
 
 			if (!isSameResourceWithDifferentPathCase && providerExtUri.isEqualOrParent(target, source)) {
-				throw new Error(localize('unableToMoveCopyError2', "Unable to move/copy when source '{0}' is parent of target '{1}'.", this.resourceForError(source), this.resourceForError(target)));
+				throw new Error(
+					localize(
+						'unableToMoveCopyError2',
+						"Unable to move/copy when source '{0}' is parent of target '{1}'.",
+						this.resourceForError(source),
+						this.resourceForError(target)
+					)
+				);
 			}
 		}
 
@@ -1014,10 +1316,17 @@ export class FileService extends Disposable implements IFileService {
 		}
 		const exists = atomic ? !!targetStat : await this.exists(target);
 		if (exists && !isSameResourceWithDifferentPathCase) {
-
 			// Bail out if target exists and we are not about to overwrite
 			if (!overwrite) {
-				throw new FileOperationError(localize('unableToMoveCopyError3', "Unable to move/copy '{0}' because target '{1}' already exists at destination.", this.resourceForError(source), this.resourceForError(target)), FileOperationResult.FILE_MOVE_CONFLICT);
+				throw new FileOperationError(
+					localize(
+						'unableToMoveCopyError3',
+						"Unable to move/copy '{0}' because target '{1}' already exists at destination.",
+						this.resourceForError(source),
+						this.resourceForError(target)
+					),
+					FileOperationResult.FILE_MOVE_CONFLICT
+				);
 			}
 
 			// Special case: if the target is a parent of the source, we cannot delete
@@ -1025,7 +1334,14 @@ export class FileService extends Disposable implements IFileService {
 			if (sourceProvider === targetProvider) {
 				const { providerExtUri } = this.getExtUri(sourceProvider);
 				if (providerExtUri.isEqualOrParent(source, target)) {
-					throw new Error(localize('unableToMoveCopyError4', "Unable to move/copy '{0}' into '{1}' since a file would replace the folder it is contained in.", this.resourceForError(source), this.resourceForError(target)));
+					throw new Error(
+						localize(
+							'unableToMoveCopyError4',
+							"Unable to move/copy '{0}' into '{1}' since a file would replace the folder it is contained in.",
+							this.resourceForError(source),
+							this.resourceForError(target)
+						)
+					);
 				}
 			}
 		}
@@ -1068,12 +1384,17 @@ export class FileService extends Disposable implements IFileService {
 			try {
 				const stat = await provider.stat(directory);
 				if ((stat.type & FileType.Directory) === 0) {
-					throw new Error(localize('mkdirExistsError', "Unable to create folder '{0}' that already exists but is not a directory", this.resourceForError(directory)));
+					throw new Error(
+						localize(
+							'mkdirExistsError',
+							"Unable to create folder '{0}' that already exists but is not a directory",
+							this.resourceForError(directory)
+						)
+					);
 				}
 
 				break; // we have hit a directory that exists -> good
 			} catch (error) {
-
 				// Bubble up any other error that is not file not found
 				if (toFileSystemProviderErrorCode(error) !== FileSystemProviderErrorCode.FileNotFound) {
 					throw error;
@@ -1125,17 +1446,35 @@ export class FileService extends Disposable implements IFileService {
 		// Validate trash support
 		const useTrash = !!options?.useTrash;
 		if (useTrash && !(provider.capabilities & FileSystemProviderCapabilities.Trash)) {
-			throw new Error(localize('deleteFailedTrashUnsupported', "Unable to delete file '{0}' via trash because provider does not support it.", this.resourceForError(resource)));
+			throw new Error(
+				localize(
+					'deleteFailedTrashUnsupported',
+					"Unable to delete file '{0}' via trash because provider does not support it.",
+					this.resourceForError(resource)
+				)
+			);
 		}
 
 		// Validate atomic support
 		const atomic = options?.atomic;
 		if (atomic && !(provider.capabilities & FileSystemProviderCapabilities.FileAtomicDelete)) {
-			throw new Error(localize('deleteFailedAtomicUnsupported', "Unable to delete file '{0}' atomically because provider does not support it.", this.resourceForError(resource)));
+			throw new Error(
+				localize(
+					'deleteFailedAtomicUnsupported',
+					"Unable to delete file '{0}' atomically because provider does not support it.",
+					this.resourceForError(resource)
+				)
+			);
 		}
 
 		if (useTrash && atomic) {
-			throw new Error(localize('deleteFailedTrashAndAtomicUnsupported', "Unable to atomically delete file '{0}' because using trash is enabled.", this.resourceForError(resource)));
+			throw new Error(
+				localize(
+					'deleteFailedTrashAndAtomicUnsupported',
+					"Unable to atomically delete file '{0}' because using trash is enabled.",
+					this.resourceForError(resource)
+				)
+			);
 		}
 
 		// Validate delete
@@ -1149,7 +1488,10 @@ export class FileService extends Disposable implements IFileService {
 		if (stat) {
 			this.throwIfFileIsReadonly(resource, stat);
 		} else {
-			throw new FileOperationError(localize('deleteFailedNotFound', "Unable to delete nonexistent file '{0}'", this.resourceForError(resource)), FileOperationResult.FILE_NOT_FOUND);
+			throw new FileOperationError(
+				localize('deleteFailedNotFound', "Unable to delete nonexistent file '{0}'", this.resourceForError(resource)),
+				FileOperationResult.FILE_NOT_FOUND
+			);
 		}
 
 		// Validate recursive
@@ -1213,12 +1555,20 @@ export class FileService extends Disposable implements IFileService {
 		// leverage `copy` method if provided and providers are identical
 		// queue on the source to ensure atomic read
 		if (sourceProvider === targetProvider && hasFileFolderCopyCapability(sourceProvider)) {
-			return this.writeQueue.queueFor(source, () => sourceProvider.copy(source, target, { overwrite: true }), this.getExtUri(sourceProvider).providerExtUri);
+			return this.writeQueue.queueFor(
+				source,
+				() => sourceProvider.copy(source, target, { overwrite: true }),
+				this.getExtUri(sourceProvider).providerExtUri
+			);
 		}
 
 		// otherwise copy via buffer/unbuffered and use a write queue
 		// on the source to ensure atomic operation as much as possible
-		return this.writeQueue.queueFor(source, () => this.doCopyFile(sourceProvider, source, targetProvider, target, CancellationToken.None), this.getExtUri(sourceProvider).providerExtUri);
+		return this.writeQueue.queueFor(
+			source,
+			() => this.doCopyFile(sourceProvider, source, targetProvider, target, CancellationToken.None),
+			this.getExtUri(sourceProvider).providerExtUri
+		);
 	}
 
 	//#endregion
@@ -1254,7 +1604,9 @@ export class FileService extends Disposable implements IFileService {
 
 		// Forward watch request to provider and wire in disposables
 		let watchDisposed = false;
-		let disposeWatch = () => { watchDisposed = true; };
+		let disposeWatch = () => {
+			watchDisposed = true;
+		};
 		disposables.add(toDisposable(() => disposeWatch()));
 
 		// Watch and wire in disposable which is async but
@@ -1277,11 +1629,13 @@ export class FileService extends Disposable implements IFileService {
 		const correlationId = options.correlationId;
 		if (typeof correlationId === 'number') {
 			const fileChangeEmitter = disposables.add(new Emitter<FileChangesEvent>());
-			disposables.add(this.internalOnDidFilesChange.event(e => {
-				if (e.correlates(correlationId)) {
-					fileChangeEmitter.fire(e);
-				}
-			}));
+			disposables.add(
+				this.internalOnDidFilesChange.event(e => {
+					if (e.correlates(correlationId)) {
+						fileChangeEmitter.fire(e);
+					}
+				})
+			);
 
 			const watcher: IFileSystemWatcher = {
 				onDidChange: fileChangeEmitter.event,
@@ -1314,7 +1668,6 @@ export class FileService extends Disposable implements IFileService {
 
 		return toDisposable(() => {
 			if (watcher) {
-
 				// Unref
 				watcher.count--;
 
@@ -1343,30 +1696,41 @@ export class FileService extends Disposable implements IFileService {
 
 	private readonly writeQueue = this._register(new ResourceQueue());
 
-	private async doWriteBuffered(provider: IFileSystemProviderWithOpenReadWriteCloseCapability, resource: URI, options: IWriteFileOptions | undefined, readableOrStreamOrBufferedStream: VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream): Promise<void> {
-		return this.writeQueue.queueFor(resource, async () => {
+	private async doWriteBuffered(
+		provider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		resource: URI,
+		options: IWriteFileOptions | undefined,
+		readableOrStreamOrBufferedStream: VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream
+	): Promise<void> {
+		return this.writeQueue.queueFor(
+			resource,
+			async () => {
+				// open handle
+				const handle = await provider.open(resource, { create: true, unlock: options?.unlock ?? false, append: options?.append ?? false });
 
-			// open handle
-			const handle = await provider.open(resource, { create: true, unlock: options?.unlock ?? false, append: options?.append ?? false });
-
-			// write into handle until all bytes from buffer have been written
-			try {
-				if (isReadableStream(readableOrStreamOrBufferedStream) || isReadableBufferedStream(readableOrStreamOrBufferedStream)) {
-					await this.doWriteStreamBufferedQueued(provider, handle, readableOrStreamOrBufferedStream);
-				} else {
-					await this.doWriteReadableBufferedQueued(provider, handle, readableOrStreamOrBufferedStream);
+				// write into handle until all bytes from buffer have been written
+				try {
+					if (isReadableStream(readableOrStreamOrBufferedStream) || isReadableBufferedStream(readableOrStreamOrBufferedStream)) {
+						await this.doWriteStreamBufferedQueued(provider, handle, readableOrStreamOrBufferedStream);
+					} else {
+						await this.doWriteReadableBufferedQueued(provider, handle, readableOrStreamOrBufferedStream);
+					}
+				} catch (error) {
+					throw ensureFileSystemProviderError(error);
+				} finally {
+					// close handle always
+					await provider.close(handle);
 				}
-			} catch (error) {
-				throw ensureFileSystemProviderError(error);
-			} finally {
-
-				// close handle always
-				await provider.close(handle);
-			}
-		}, this.getExtUri(provider).providerExtUri);
+			},
+			this.getExtUri(provider).providerExtUri
+		);
 	}
 
-	private async doWriteStreamBufferedQueued(provider: IFileSystemProviderWithOpenReadWriteCloseCapability, handle: number, streamOrBufferedStream: VSBufferReadableStream | VSBufferReadableBufferedStream): Promise<void> {
+	private async doWriteStreamBufferedQueued(
+		provider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		handle: number,
+		streamOrBufferedStream: VSBufferReadableStream | VSBufferReadableBufferedStream
+	): Promise<void> {
 		let posInFile = 0;
 		let stream: VSBufferReadableStream;
 
@@ -1403,7 +1767,7 @@ export class FileService extends Disposable implements IFileService {
 				firstError ??= error;
 				// The stream can finish before its last asynchronous write settles.
 				pendingWrite.then(
-					() => firstError ? reject(firstError) : resolve(),
+					() => (firstError ? reject(firstError) : resolve()),
 					error => reject(firstError ?? error)
 				);
 			};
@@ -1436,7 +1800,11 @@ export class FileService extends Disposable implements IFileService {
 		});
 	}
 
-	private async doWriteReadableBufferedQueued(provider: IFileSystemProviderWithOpenReadWriteCloseCapability, handle: number, readable: VSBufferReadable): Promise<void> {
+	private async doWriteReadableBufferedQueued(
+		provider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		handle: number,
+		readable: VSBufferReadable
+	): Promise<void> {
 		let posInFile = 0;
 
 		let chunk: VSBuffer | null;
@@ -1447,21 +1815,47 @@ export class FileService extends Disposable implements IFileService {
 		}
 	}
 
-	private async doWriteBuffer(provider: IFileSystemProviderWithOpenReadWriteCloseCapability, handle: number, buffer: VSBuffer, length: number, posInFile: number, posInBuffer: number): Promise<void> {
+	private async doWriteBuffer(
+		provider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		handle: number,
+		buffer: VSBuffer,
+		length: number,
+		posInFile: number,
+		posInBuffer: number
+	): Promise<void> {
 		let totalBytesWritten = 0;
 		while (totalBytesWritten < length) {
-
 			// Write through the provider
-			const bytesWritten = await provider.write(handle, posInFile + totalBytesWritten, buffer.buffer, posInBuffer + totalBytesWritten, length - totalBytesWritten);
+			const bytesWritten = await provider.write(
+				handle,
+				posInFile + totalBytesWritten,
+				buffer.buffer,
+				posInBuffer + totalBytesWritten,
+				length - totalBytesWritten
+			);
 			totalBytesWritten += bytesWritten;
 		}
 	}
 
-	private async doWriteUnbuffered(provider: IFileSystemProviderWithFileReadWriteCapability, resource: URI, options: IWriteFileOptions | undefined, bufferOrReadableOrStreamOrBufferedStream: VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream): Promise<void> {
-		return this.writeQueue.queueFor(resource, () => this.doWriteUnbufferedQueued(provider, resource, options, bufferOrReadableOrStreamOrBufferedStream), this.getExtUri(provider).providerExtUri);
+	private async doWriteUnbuffered(
+		provider: IFileSystemProviderWithFileReadWriteCapability,
+		resource: URI,
+		options: IWriteFileOptions | undefined,
+		bufferOrReadableOrStreamOrBufferedStream: VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream
+	): Promise<void> {
+		return this.writeQueue.queueFor(
+			resource,
+			() => this.doWriteUnbufferedQueued(provider, resource, options, bufferOrReadableOrStreamOrBufferedStream),
+			this.getExtUri(provider).providerExtUri
+		);
 	}
 
-	private async doWriteUnbufferedQueued(provider: IFileSystemProviderWithFileReadWriteCapability, resource: URI, options: IWriteFileOptions | undefined, bufferOrReadableOrStreamOrBufferedStream: VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream): Promise<void> {
+	private async doWriteUnbufferedQueued(
+		provider: IFileSystemProviderWithFileReadWriteCapability,
+		resource: URI,
+		options: IWriteFileOptions | undefined,
+		bufferOrReadableOrStreamOrBufferedStream: VSBuffer | VSBufferReadable | VSBufferReadableStream | VSBufferReadableBufferedStream
+	): Promise<void> {
 		let buffer: VSBuffer;
 		if (bufferOrReadableOrStreamOrBufferedStream instanceof VSBuffer) {
 			buffer = bufferOrReadableOrStreamOrBufferedStream;
@@ -1474,14 +1868,36 @@ export class FileService extends Disposable implements IFileService {
 		}
 
 		// Write through the provider
-		await provider.writeFile(resource, buffer.buffer, { create: true, overwrite: true, unlock: options?.unlock ?? false, atomic: options?.atomic ?? false, append: options?.append ?? false });
+		await provider.writeFile(resource, buffer.buffer, {
+			create: true,
+			overwrite: true,
+			unlock: options?.unlock ?? false,
+			atomic: options?.atomic ?? false,
+			append: options?.append ?? false
+		});
 	}
 
-	private async doPipeBuffered(sourceProvider: IFileSystemProviderWithOpenReadWriteCloseCapability, source: URI, targetProvider: IFileSystemProviderWithOpenReadWriteCloseCapability, target: URI, token: CancellationToken): Promise<void> {
-		return this.writeQueue.queueFor(target, () => this.doPipeBufferedQueued(sourceProvider, source, targetProvider, target, token), this.getExtUri(targetProvider).providerExtUri);
+	private async doPipeBuffered(
+		sourceProvider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		source: URI,
+		targetProvider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		target: URI,
+		token: CancellationToken
+	): Promise<void> {
+		return this.writeQueue.queueFor(
+			target,
+			() => this.doPipeBufferedQueued(sourceProvider, source, targetProvider, target, token),
+			this.getExtUri(targetProvider).providerExtUri
+		);
 	}
 
-	private async doPipeBufferedQueued(sourceProvider: IFileSystemProviderWithOpenReadWriteCloseCapability, source: URI, targetProvider: IFileSystemProviderWithOpenReadWriteCloseCapability, target: URI, token: CancellationToken): Promise<void> {
+	private async doPipeBufferedQueued(
+		sourceProvider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		source: URI,
+		targetProvider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		target: URI,
+		token: CancellationToken
+	): Promise<void> {
 		throwIfCancelled(token);
 
 		let sourceHandle: number | undefined = undefined;
@@ -1489,7 +1905,6 @@ export class FileService extends Disposable implements IFileService {
 		let cancelled = false;
 
 		try {
-
 			// Open handles
 			sourceHandle = await sourceProvider.open(source, { create: false });
 			targetHandle = await targetProvider.open(target, { create: true, unlock: false });
@@ -1526,10 +1941,9 @@ export class FileService extends Disposable implements IFileService {
 			try {
 				await Promises.settled([
 					typeof sourceHandle === 'number' ? sourceProvider.close(sourceHandle) : Promise.resolve(),
-					typeof targetHandle === 'number' ? targetProvider.close(targetHandle) : Promise.resolve(),
+					typeof targetHandle === 'number' ? targetProvider.close(targetHandle) : Promise.resolve()
 				]);
 			} finally {
-
 				// Remove the partial target this copy created while still holding
 				// the write queue of the target, so that no queued write is affected
 				if (cancelled && typeof targetHandle === 'number') {
@@ -1539,11 +1953,27 @@ export class FileService extends Disposable implements IFileService {
 		}
 	}
 
-	private async doPipeUnbuffered(sourceProvider: IFileSystemProviderWithFileReadWriteCapability, source: URI, targetProvider: IFileSystemProviderWithFileReadWriteCapability, target: URI, token: CancellationToken): Promise<void> {
-		return this.writeQueue.queueFor(target, () => this.doPipeUnbufferedQueued(sourceProvider, source, targetProvider, target, token), this.getExtUri(targetProvider).providerExtUri);
+	private async doPipeUnbuffered(
+		sourceProvider: IFileSystemProviderWithFileReadWriteCapability,
+		source: URI,
+		targetProvider: IFileSystemProviderWithFileReadWriteCapability,
+		target: URI,
+		token: CancellationToken
+	): Promise<void> {
+		return this.writeQueue.queueFor(
+			target,
+			() => this.doPipeUnbufferedQueued(sourceProvider, source, targetProvider, target, token),
+			this.getExtUri(targetProvider).providerExtUri
+		);
 	}
 
-	private async doPipeUnbufferedQueued(sourceProvider: IFileSystemProviderWithFileReadWriteCapability, source: URI, targetProvider: IFileSystemProviderWithFileReadWriteCapability, target: URI, token: CancellationToken): Promise<void> {
+	private async doPipeUnbufferedQueued(
+		sourceProvider: IFileSystemProviderWithFileReadWriteCapability,
+		source: URI,
+		targetProvider: IFileSystemProviderWithFileReadWriteCapability,
+		target: URI,
+		token: CancellationToken
+	): Promise<void> {
 		throwIfCancelled(token);
 
 		const buffer = await sourceProvider.readFile(source, undefined, token);
@@ -1552,11 +1982,27 @@ export class FileService extends Disposable implements IFileService {
 		return targetProvider.writeFile(target, buffer, { create: true, overwrite: true, unlock: false, atomic: false });
 	}
 
-	private async doPipeUnbufferedToBuffered(sourceProvider: IFileSystemProviderWithFileReadWriteCapability, source: URI, targetProvider: IFileSystemProviderWithOpenReadWriteCloseCapability, target: URI, token: CancellationToken): Promise<void> {
-		return this.writeQueue.queueFor(target, () => this.doPipeUnbufferedToBufferedQueued(sourceProvider, source, targetProvider, target, token), this.getExtUri(targetProvider).providerExtUri);
+	private async doPipeUnbufferedToBuffered(
+		sourceProvider: IFileSystemProviderWithFileReadWriteCapability,
+		source: URI,
+		targetProvider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		target: URI,
+		token: CancellationToken
+	): Promise<void> {
+		return this.writeQueue.queueFor(
+			target,
+			() => this.doPipeUnbufferedToBufferedQueued(sourceProvider, source, targetProvider, target, token),
+			this.getExtUri(targetProvider).providerExtUri
+		);
 	}
 
-	private async doPipeUnbufferedToBufferedQueued(sourceProvider: IFileSystemProviderWithFileReadWriteCapability, source: URI, targetProvider: IFileSystemProviderWithOpenReadWriteCloseCapability, target: URI, token: CancellationToken): Promise<void> {
+	private async doPipeUnbufferedToBufferedQueued(
+		sourceProvider: IFileSystemProviderWithFileReadWriteCapability,
+		source: URI,
+		targetProvider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		target: URI,
+		token: CancellationToken
+	): Promise<void> {
 		throwIfCancelled(token);
 
 		// Open handle
@@ -1577,7 +2023,6 @@ export class FileService extends Disposable implements IFileService {
 			try {
 				await targetProvider.close(targetHandle);
 			} finally {
-
 				// Remove the partial target this copy created while still holding
 				// the write queue of the target, so that no queued write is affected
 				if (cancelled) {
@@ -1587,8 +2032,13 @@ export class FileService extends Disposable implements IFileService {
 		}
 	}
 
-	private async doPipeBufferedToUnbuffered(sourceProvider: IFileSystemProviderWithOpenReadWriteCloseCapability, source: URI, targetProvider: IFileSystemProviderWithFileReadWriteCapability, target: URI, token: CancellationToken): Promise<void> {
-
+	private async doPipeBufferedToUnbuffered(
+		sourceProvider: IFileSystemProviderWithOpenReadWriteCloseCapability,
+		source: URI,
+		targetProvider: IFileSystemProviderWithFileReadWriteCapability,
+		target: URI,
+		token: CancellationToken
+	): Promise<void> {
 		// Read buffer via stream buffered
 		const buffer = await streamToBuffer(this.readFileBuffered(sourceProvider, source, token));
 		throwIfCancelled(token);
@@ -1599,7 +2049,10 @@ export class FileService extends Disposable implements IFileService {
 
 	protected throwIfFileSystemIsReadonly<T extends IFileSystemProvider>(provider: T, resource: URI): T {
 		if (provider.capabilities & FileSystemProviderCapabilities.Readonly) {
-			throw new FileOperationError(localize('err.readonly', "Unable to modify read-only file '{0}'", this.resourceForError(resource)), FileOperationResult.FILE_PERMISSION_DENIED);
+			throw new FileOperationError(
+				localize('err.readonly', "Unable to modify read-only file '{0}'", this.resourceForError(resource)),
+				FileOperationResult.FILE_PERMISSION_DENIED
+			);
 		}
 
 		return provider;
@@ -1607,7 +2060,10 @@ export class FileService extends Disposable implements IFileService {
 
 	private throwIfFileIsReadonly(resource: URI, stat: IStat): void {
 		if ((stat.permissions ?? 0) & FilePermission.Readonly) {
-			throw new FileOperationError(localize('err.readonly', "Unable to modify read-only file '{0}'", this.resourceForError(resource)), FileOperationResult.FILE_PERMISSION_DENIED);
+			throw new FileOperationError(
+				localize('err.readonly', "Unable to modify read-only file '{0}'", this.resourceForError(resource)),
+				FileOperationResult.FILE_PERMISSION_DENIED
+			);
 		}
 	}
 

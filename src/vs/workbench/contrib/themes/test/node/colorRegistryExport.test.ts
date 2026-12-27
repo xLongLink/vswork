@@ -13,8 +13,7 @@ suite('ColorRegistry', () => {
 		test('exports', () => {
 			const themingRegistry = Registry.as<IColorRegistry>(Extensions.ColorContribution);
 			const colors = themingRegistry.getColors();
-			const replacer = (_key: string, value: unknown) =>
-				value instanceof Color ? Color.Format.CSS.formatHexA(value) : value;
+			const replacer = (_key: string, value: unknown) => (value instanceof Color ? Color.Format.CSS.formatHexA(value) : value);
 			console.log(`#colors:${JSON.stringify(colors, replacer)}\n`);
 		});
 	}

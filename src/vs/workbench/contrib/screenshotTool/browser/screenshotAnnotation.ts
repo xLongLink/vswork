@@ -25,7 +25,7 @@ const enum AnnotationTool {
 	Eraser = 'eraser',
 	Pan = 'pan',
 	Crop = 'crop',
-	Move = 'move',
+	Move = 'move'
 }
 
 const COLORS = [
@@ -34,7 +34,7 @@ const COLORS = [
 	'#34c759', // green
 	'#ffcc00', // yellow
 	'#000000', // black
-	'#ffffff', // white
+	'#ffffff' // white
 ];
 
 const LIGHT_SWATCH_COLORS = new Set(['#34c759', '#ffcc00', '#ffffff', 'transparent']);
@@ -42,7 +42,7 @@ const LIGHT_SWATCH_COLORS = new Set(['#34c759', '#ffcc00', '#ffffff', 'transpare
 const FONT_FAMILIES = [
 	{ label: 'Sans-serif', value: '-apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif' },
 	{ label: 'Monospace', value: '"Cascadia Code", "Fira Code", Consolas, monospace' },
-	{ label: 'Serif', value: 'Georgia, "Times New Roman", serif' },
+	{ label: 'Serif', value: 'Georgia, "Times New Roman", serif' }
 ];
 
 const DEFAULT_TEXT_BOX_WIDTH = 240;
@@ -140,7 +140,7 @@ function cloneDrawAction(action: IAnnotationDrawAction, identityMap: Map<IAnnota
 		cropFrom: action.cropFrom === undefined ? undefined : action.cropFrom === null ? null : { ...action.cropFrom },
 		cropTo: action.cropTo === undefined ? undefined : action.cropTo === null ? null : { ...action.cropTo },
 		moveBefore: action.moveBefore ? cloneMoveSnapshot(action.moveBefore) : undefined,
-		moveAfter: action.moveAfter ? cloneMoveSnapshot(action.moveAfter) : undefined,
+		moveAfter: action.moveAfter ? cloneMoveSnapshot(action.moveAfter) : undefined
 	};
 	identityMap.set(action, clone);
 	// Resolve references after registering self so cyclic structures don't recurse forever.
@@ -158,7 +158,7 @@ function cloneMoveSnapshot(s: IAnnotationMoveSnapshot): IAnnotationMoveSnapshot 
 		arrowStart: s.arrowStart ? { ...s.arrowStart } : undefined,
 		arrowEnd: s.arrowEnd ? { ...s.arrowEnd } : undefined,
 		textPos: s.textPos ? { ...s.textPos } : undefined,
-		textWidth: s.textWidth,
+		textWidth: s.textWidth
 	};
 }
 
@@ -170,7 +170,7 @@ function captureMoveSnapshot(action: IAnnotationDrawAction): IAnnotationMoveSnap
 		arrowStart: action.arrowStart,
 		arrowEnd: action.arrowEnd,
 		textPos: action.textPos,
-		textWidth: action.textWidth,
+		textWidth: action.textWidth
 	});
 }
 
@@ -190,7 +190,6 @@ function moveSnapshotsEqual(a: IAnnotationMoveSnapshot, b: IAnnotationMoveSnapsh
 }
 
 export class ScreenshotAnnotationEditor {
-
 	private static hintIds = 0;
 
 	private readonly disposables = new DisposableStore();
@@ -250,15 +249,24 @@ export class ScreenshotAnnotationEditor {
 	// Current crop region in original-image coords (null = no crop applied)
 	private currentCrop: { x: number; y: number; width: number; height: number } | null = null;
 	// Pre-crop state restored on Cancel
-	private preCropState: { element: HTMLImageElement; width: number; height: number; currentCrop: { x: number; y: number; width: number; height: number } | null } | null = null;
+	private preCropState: {
+		element: HTMLImageElement;
+		width: number;
+		height: number;
+		currentCrop: { x: number; y: number; width: number; height: number } | null;
+	} | null = null;
 	private mainToolbar: HTMLElement | null = null;
 	private cropToolbar: HTMLElement | null = null;
 	/** Holds Cancel and Done while marking up, which hide with the main toolbar while cropping. */
 	private doneContainer: HTMLElement | null = null;
 
 	/** Annotations are stored in original-image coords. While in crop mode the canvas already shows the original image, so the offset is 0. */
-	private get cropOffsetX(): number { return this.cropMode ? 0 : (this.currentCrop?.x ?? 0); }
-	private get cropOffsetY(): number { return this.cropMode ? 0 : (this.currentCrop?.y ?? 0); }
+	private get cropOffsetX(): number {
+		return this.cropMode ? 0 : (this.currentCrop?.x ?? 0);
+	}
+	private get cropOffsetY(): number {
+		return this.cropMode ? 0 : (this.currentCrop?.y ?? 0);
+	}
 
 	// Selection (Select tool)
 	private selectedActionIndex = -1;
@@ -299,7 +307,6 @@ export class ScreenshotAnnotationEditor {
 	private redoBtn: HTMLButtonElement | null = null;
 	private toolOptionsPopover: HTMLElement | null = null;
 
-
 	/**
 	 * @param confirmDiscard Asks the user whether to discard the changes of a markup that is cancelled.
 	 */
@@ -307,7 +314,7 @@ export class ScreenshotAnnotationEditor {
 		private readonly screenshot: { readonly dataUrl: string },
 		private readonly parentElement: HTMLElement,
 		private readonly confirmDiscard: () => Promise<boolean>,
-		private readonly initialState?: IAnnotationEditorState,
+		private readonly initialState?: IAnnotationEditorState
 	) {
 		this.createUI();
 		this.loadImage();
@@ -324,10 +331,12 @@ export class ScreenshotAnnotationEditor {
 
 	/** Whether typed text or a gesture that the pointer has not released yet, such as a stroke, changes the image. */
 	private get hasPendingChange(): boolean {
-		return !!this.textEditState?.text.trim()
-			|| (this.isDrawing && !!this.currentAction)
-			|| this.pendingEraseActions.length > 0
-			|| (!!this.pendingMove && !moveSnapshotsEqual(this.pendingMove.before, captureMoveSnapshot(this.pendingMove.target)));
+		return (
+			!!this.textEditState?.text.trim() ||
+			(this.isDrawing && !!this.currentAction) ||
+			this.pendingEraseActions.length > 0 ||
+			(!!this.pendingMove && !moveSnapshotsEqual(this.pendingMove.before, captureMoveSnapshot(this.pendingMove.target)))
+		);
 	}
 
 	focus(): void {
@@ -339,7 +348,7 @@ export class ScreenshotAnnotationEditor {
 		this.container.tabIndex = -1;
 		// The markup is part of whatever hosts it, such as a modal editor that already is a dialog.
 		this.container.setAttribute('role', 'group');
-		this.container.setAttribute('aria-label', localize('markUpImage', "Mark Up Image"));
+		this.container.setAttribute('aria-label', localize('markUpImage', 'Mark Up Image'));
 
 		// The tools are centered in a header row that ends with Done.
 		const toolbarParent = append(this.container, $('div.annotation-mark-up-header'));
@@ -351,8 +360,8 @@ export class ScreenshotAnnotationEditor {
 
 		// 1. Drawing tools: Select, Pan, Crop, Draw, Rectangle, Ellipse, Arrow
 		const drawingTools: { tool: AnnotationTool; label: string; icon: HTMLSpanElement }[] = [
-			{ tool: AnnotationTool.Select, label: localize('select', "Select / Move"), icon: renderIcon(Codicon.inspect) },
-			{ tool: AnnotationTool.Pan, label: localize('pan', "Pan"), icon: renderIcon(Codicon.move) },
+			{ tool: AnnotationTool.Select, label: localize('select', 'Select / Move'), icon: renderIcon(Codicon.inspect) },
+			{ tool: AnnotationTool.Pan, label: localize('pan', 'Pan'), icon: renderIcon(Codicon.move) }
 		];
 		for (const { tool, label, icon } of drawingTools) {
 			this.addToolButton(toolbar, tool, label, icon);
@@ -361,39 +370,43 @@ export class ScreenshotAnnotationEditor {
 		// 2. Crop tool
 		const cropBtn = append(toolbar, $('button.tool-btn.crop-btn'));
 		cropBtn.appendChild(renderIcon(Codicon.screenCut));
-		cropBtn.title = localize('crop', "Crop");
-		cropBtn.setAttribute('aria-label', localize('crop', "Crop"));
+		cropBtn.title = localize('crop', 'Crop');
+		cropBtn.setAttribute('aria-label', localize('crop', 'Crop'));
 		this.toolButtons.push({ element: cropBtn, tool: AnnotationTool.Crop });
-		this.disposables.add(addDisposableListener(cropBtn, EventType.CLICK, () => {
-			this.setActiveTool(AnnotationTool.Crop);
-		}));
+		this.disposables.add(
+			addDisposableListener(cropBtn, EventType.CLICK, () => {
+				this.setActiveTool(AnnotationTool.Crop);
+			})
+		);
 
 		// 3. More drawing tools
 		const moreDrawingTools: { tool: AnnotationTool; label: string; icon: HTMLSpanElement }[] = [
-			{ tool: AnnotationTool.Freehand, label: localize('freehand', "Draw"), icon: renderIcon(Codicon.edit) },
-			{ tool: AnnotationTool.Rectangle, label: localize('rectangle', "Rectangle"), icon: renderIcon(Codicon.primitiveSquare) },
-			{ tool: AnnotationTool.Ellipse, label: localize('ellipse', "Ellipse"), icon: renderIcon(Codicon.circle) },
-			{ tool: AnnotationTool.Arrow, label: localize('arrow', "Arrow"), icon: renderIcon(Codicon.arrowRight) },
-			{ tool: AnnotationTool.Eraser, label: localize('eraser', "Eraser"), icon: renderIcon(Codicon.eraser) },
+			{ tool: AnnotationTool.Freehand, label: localize('freehand', 'Draw'), icon: renderIcon(Codicon.edit) },
+			{ tool: AnnotationTool.Rectangle, label: localize('rectangle', 'Rectangle'), icon: renderIcon(Codicon.primitiveSquare) },
+			{ tool: AnnotationTool.Ellipse, label: localize('ellipse', 'Ellipse'), icon: renderIcon(Codicon.circle) },
+			{ tool: AnnotationTool.Arrow, label: localize('arrow', 'Arrow'), icon: renderIcon(Codicon.arrowRight) },
+			{ tool: AnnotationTool.Eraser, label: localize('eraser', 'Eraser'), icon: renderIcon(Codicon.eraser) }
 		];
 		for (const { tool, label, icon } of moreDrawingTools) {
 			this.addToolButton(toolbar, tool, label, icon);
 		}
 
 		// 4. Text tool
-		this.addToolButton(toolbar, AnnotationTool.Text, localize('text', "Text"), renderIcon(Codicon.symbolString));
+		this.addToolButton(toolbar, AnnotationTool.Text, localize('text', 'Text'), renderIcon(Codicon.symbolString));
 
 		this.toolOptionsPopover = append(this.container, $('div.annotation-tool-options-popover'));
 		this.toolOptionsPopover.style.display = 'none';
-		this.disposables.add(addDisposableListener(this.container, EventType.CLICK, e => {
-			if (!this.toolOptionsPopover || this.toolOptionsPopover.style.display === 'none') {
-				return;
-			}
-			const target = e.target as Node;
-			if (!this.toolOptionsPopover.contains(target) && !this.toolButtons.some(button => button.element.contains(target))) {
-				this.hideToolOptions();
-			}
-		}));
+		this.disposables.add(
+			addDisposableListener(this.container, EventType.CLICK, e => {
+				if (!this.toolOptionsPopover || this.toolOptionsPopover.style.display === 'none') {
+					return;
+				}
+				const target = e.target as Node;
+				if (!this.toolOptionsPopover.contains(target) && !this.toolButtons.some(button => button.element.contains(target))) {
+					this.hideToolOptions();
+				}
+			})
+		);
 		this.renderToolOptions();
 
 		// 5. Separator
@@ -402,16 +415,16 @@ export class ScreenshotAnnotationEditor {
 		// 6. Undo button
 		const undoBtn = append(toolbar, $('button.tool-btn')) as HTMLButtonElement;
 		undoBtn.appendChild(renderIcon(Codicon.discard));
-		undoBtn.title = localize('undo', "Undo");
-		undoBtn.setAttribute('aria-label', localize('undo', "Undo"));
+		undoBtn.title = localize('undo', 'Undo');
+		undoBtn.setAttribute('aria-label', localize('undo', 'Undo'));
 		this.disposables.add(addDisposableListener(undoBtn, EventType.CLICK, () => this.undo()));
 		this.undoBtn = undoBtn;
 
 		// 7. Redo button
 		const redoBtn = append(toolbar, $('button.tool-btn')) as HTMLButtonElement;
 		redoBtn.appendChild(renderIcon(Codicon.redo));
-		redoBtn.title = localize('redo', "Redo");
-		redoBtn.setAttribute('aria-label', localize('redo', "Redo"));
+		redoBtn.title = localize('redo', 'Redo');
+		redoBtn.setAttribute('aria-label', localize('redo', 'Redo'));
 		this.disposables.add(addDisposableListener(redoBtn, EventType.CLICK, () => this.redo()));
 		this.redoBtn = redoBtn;
 		this.updateUndoRedoState();
@@ -421,30 +434,34 @@ export class ScreenshotAnnotationEditor {
 		cropToolbar.style.display = 'none';
 		this.cropToolbar = cropToolbar;
 
-		const cancelLabel = localize('cancel', "Cancel");
+		const cancelLabel = localize('cancel', 'Cancel');
 		const cropCancelBtn = this.disposables.add(new Button(cropToolbar, { ...defaultButtonStyles, secondary: true }));
 		cropCancelBtn.label = cancelLabel;
-		this.disposables.add(cropCancelBtn.onDidClick(() => {
-			this.cancelCrop();
-		}));
+		this.disposables.add(
+			cropCancelBtn.onDidClick(() => {
+				this.cancelCrop();
+			})
+		);
 
 		const cropApplyBtn = this.disposables.add(new Button(cropToolbar, defaultButtonStyles));
-		cropApplyBtn.label = localize('apply', "Apply");
-		this.disposables.add(cropApplyBtn.onDidClick(() => {
-			this.commitCrop();
-		}));
+		cropApplyBtn.label = localize('apply', 'Apply');
+		this.disposables.add(
+			cropApplyBtn.onDidClick(() => {
+				this.commitCrop();
+			})
+		);
 
 		this.doneContainer = append(toolbarParent, $('div.annotation-mark-up-header-end'));
 		const cancelBtn = this.disposables.add(new Button(this.doneContainer, { ...defaultButtonStyles, secondary: true }));
 		cancelBtn.label = cancelLabel;
 		this.disposables.add(cancelBtn.onDidClick(() => void this.cancel()));
 		const doneBtn = this.disposables.add(new Button(this.doneContainer, defaultButtonStyles));
-		doneBtn.label = localize('done', "Done");
+		doneBtn.label = localize('done', 'Done');
 		this.disposables.add(doneBtn.onDidClick(() => this.finish()));
 
 		// Hint label
 		const hint = append(this.container, $('div.annotation-hint'));
-		hint.textContent = localize('markUpHint', "Draw on the image or crop it, then select Done to apply your changes.");
+		hint.textContent = localize('markUpHint', 'Draw on the image or crop it, then select Done to apply your changes.');
 		hint.id = `screenshot-annotation-hint-${ScreenshotAnnotationEditor.hintIds++}`;
 		this.container.setAttribute('aria-describedby', hint.id);
 
@@ -463,118 +480,135 @@ export class ScreenshotAnnotationEditor {
 		this.disposables.add(addDisposableListener(this.canvas, EventType.POINTER_UP, e => this.onPointerUp(e)));
 
 		// Double-click to apply crop
-		this.disposables.add(addDisposableListener(this.canvas, EventType.DBLCLICK, () => {
-			this.commitCrop();
-		}));
+		this.disposables.add(
+			addDisposableListener(this.canvas, EventType.DBLCLICK, () => {
+				this.commitCrop();
+			})
+		);
 
 		// Wheel: touchpad two-finger scroll → pan; Ctrl+wheel or pinch → zoom around cursor
-		this.disposables.add(addDisposableListener(canvasContainer, EventType.WHEEL, (e: WheelEvent) => {
-			e.preventDefault();
-			if (e.ctrlKey) {
-				// Pinch-to-zoom on touchpad (browser synthesises ctrlKey) or Ctrl+scroll.
-				// Wheel events can fire faster than we can redraw at high zoom levels,
-				// so we coalesce the deltas and flush once per animation frame. This keeps
-				// the canvas reallocation/redraw cost bounded and lets other input (like
-				// drawing) interleave responsively.
-				const delta = e.deltaY !== 0 ? e.deltaY : e.deltaX;
-				const factor = delta < 0 ? 1.1 : 0.9;
-				const containerRect = canvasContainer.getBoundingClientRect();
-				const cx = e.clientX - (containerRect.left + containerRect.width / 2);
-				const cy = e.clientY - (containerRect.top + containerRect.height / 2);
-				if (this.pendingZoom) {
-					this.pendingZoom.factor *= factor;
-					this.pendingZoom.cx = cx;
-					this.pendingZoom.cy = cy;
-				} else {
-					this.pendingZoom = { factor, cx, cy };
-				}
-				if (!this.pendingZoomRaf) {
-					const targetWindow = getWindow(this.canvas);
-					this.pendingZoomRaf = targetWindow.requestAnimationFrame(() => {
-						this.pendingZoomRaf = 0;
-						this.flushPendingZoom();
-					});
-				}
-			} else {
-				// Two-finger scroll on touchpad (or plain scroll wheel) → pan
-				this.panX -= e.deltaX;
-				this.panY -= e.deltaY;
-				this.clampPan();
-				this.canvas.style.transform = `translate(${this.panX}px, ${this.panY}px)`;
-			}
-		}, { passive: false }));
+		this.disposables.add(
+			addDisposableListener(
+				canvasContainer,
+				EventType.WHEEL,
+				(e: WheelEvent) => {
+					e.preventDefault();
+					if (e.ctrlKey) {
+						// Pinch-to-zoom on touchpad (browser synthesises ctrlKey) or Ctrl+scroll.
+						// Wheel events can fire faster than we can redraw at high zoom levels,
+						// so we coalesce the deltas and flush once per animation frame. This keeps
+						// the canvas reallocation/redraw cost bounded and lets other input (like
+						// drawing) interleave responsively.
+						const delta = e.deltaY !== 0 ? e.deltaY : e.deltaX;
+						const factor = delta < 0 ? 1.1 : 0.9;
+						const containerRect = canvasContainer.getBoundingClientRect();
+						const cx = e.clientX - (containerRect.left + containerRect.width / 2);
+						const cy = e.clientY - (containerRect.top + containerRect.height / 2);
+						if (this.pendingZoom) {
+							this.pendingZoom.factor *= factor;
+							this.pendingZoom.cx = cx;
+							this.pendingZoom.cy = cy;
+						} else {
+							this.pendingZoom = { factor, cx, cy };
+						}
+						if (!this.pendingZoomRaf) {
+							const targetWindow = getWindow(this.canvas);
+							this.pendingZoomRaf = targetWindow.requestAnimationFrame(() => {
+								this.pendingZoomRaf = 0;
+								this.flushPendingZoom();
+							});
+						}
+					} else {
+						// Two-finger scroll on touchpad (or plain scroll wheel) → pan
+						this.panX -= e.deltaX;
+						this.panY -= e.deltaY;
+						this.clampPan();
+						this.canvas.style.transform = `translate(${this.panX}px, ${this.panY}px)`;
+					}
+				},
+				{ passive: false }
+			)
+		);
 
 		// Keyboard shortcuts
-		this.disposables.add(addDisposableListener(this.container, EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (this.textEditState) {
-				return;
-			}
-			if (this.textPlacementState && e.key === 'Escape') {
-				e.preventDefault();
-				e.stopPropagation();
-				this.cancelTextPlacement();
-				return;
-			}
-			if (e.key === 'Escape') {
-				if (this.cropMode) {
-					e.preventDefault();
-					e.stopPropagation();
-					this.cancelCrop();
+		this.disposables.add(
+			addDisposableListener(this.container, EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (this.textEditState) {
 					return;
 				}
-				if (this.selectedActionIndex >= 0) {
-					// Whoever hosts the markup cancels it on Escape, which must only clear the selection here.
+				if (this.textPlacementState && e.key === 'Escape') {
 					e.preventDefault();
 					e.stopPropagation();
+					this.cancelTextPlacement();
+					return;
+				}
+				if (e.key === 'Escape') {
+					if (this.cropMode) {
+						e.preventDefault();
+						e.stopPropagation();
+						this.cancelCrop();
+						return;
+					}
+					if (this.selectedActionIndex >= 0) {
+						// Whoever hosts the markup cancels it on Escape, which must only clear the selection here.
+						e.preventDefault();
+						e.stopPropagation();
+						this.selectedActionIndex = -1;
+						this.redraw();
+						return;
+					}
+					e.preventDefault();
+					e.stopPropagation();
+					void this.cancel();
+				} else if (e.key === 'Enter' && this.cropMode) {
+					e.preventDefault();
+					this.commitCrop();
+				} else if ((e.key === 'Delete' || e.key === 'Backspace') && this.selectedActionIndex >= 0) {
+					e.preventDefault();
+					const removedIndex = this.selectedActionIndex;
+					const [removed] = this.actions.splice(removedIndex, 1);
 					this.selectedActionIndex = -1;
+					// Record the deletion as an Eraser sentinel so undo/redo works just
+					// like the eraser tool.
+					this.actions.push({
+						type: AnnotationTool.Eraser,
+						strokeColor: '',
+						opacity: 1,
+						lineWidth: 0,
+						erasedActions: [removed],
+						erasedIndices: [removedIndex]
+					});
+					this.undoneActions.length = 0;
+					this.updateUndoRedoState();
 					this.redraw();
-					return;
 				}
-				e.preventDefault();
-				e.stopPropagation();
-				void this.cancel();
-			} else if (e.key === 'Enter' && this.cropMode) {
-				e.preventDefault();
-				this.commitCrop();
-			} else if ((e.key === 'Delete' || e.key === 'Backspace') && this.selectedActionIndex >= 0) {
-				e.preventDefault();
-				const removedIndex = this.selectedActionIndex;
-				const [removed] = this.actions.splice(removedIndex, 1);
-				this.selectedActionIndex = -1;
-				// Record the deletion as an Eraser sentinel so undo/redo works just
-				// like the eraser tool.
-				this.actions.push({
-					type: AnnotationTool.Eraser,
-					strokeColor: '',
-					opacity: 1,
-					lineWidth: 0,
-					erasedActions: [removed],
-					erasedIndices: [removedIndex],
-				});
-				this.undoneActions.length = 0;
-				this.updateUndoRedoState();
-				this.redraw();
-			}
-		}));
+			})
+		);
 
 		// Re-fit canvas when container resizes. The editor can be in any window, so observe with that window's observer.
-		const resizeObserver = this.disposables.add(new DisposableResizeObserver('screenshotAnnotationEditor', () => {
-			if (this.imageElement) {
-				// On resize, ensure the user's current zoom is still at least the new fit-to-window
-				// scale. Without this, growing the window after zooming out could leave the image
-				// orphaned in the centre with empty space around it that can't be filled.
-				if (this.hasUserZoomed) {
-					const minScale = this.getFitScale();
-					if (this.scale < minScale) {
-						this.scale = minScale;
+		const resizeObserver = this.disposables.add(
+			new DisposableResizeObserver(
+				'screenshotAnnotationEditor',
+				() => {
+					if (this.imageElement) {
+						// On resize, ensure the user's current zoom is still at least the new fit-to-window
+						// scale. Without this, growing the window after zooming out could leave the image
+						// orphaned in the centre with empty space around it that can't be filled.
+						if (this.hasUserZoomed) {
+							const minScale = this.getFitScale();
+							if (this.scale < minScale) {
+								this.scale = minScale;
+							}
+						}
+						this.sizeCanvas();
+						this.clampPan();
+						this.canvas.style.transform = `translate(${this.panX}px, ${this.panY}px)`;
+						this.redraw();
 					}
-				}
-				this.sizeCanvas();
-				this.clampPan();
-				this.canvas.style.transform = `translate(${this.panX}px, ${this.panY}px)`;
-				this.redraw();
-			}
-		}, getWindow(this.parentElement)));
+				},
+				getWindow(this.parentElement)
+			)
+		);
 		this.disposables.add(resizeObserver.observe(canvasContainer));
 	}
 
@@ -588,10 +622,12 @@ export class ScreenshotAnnotationEditor {
 			btn.classList.add('active');
 		}
 		this.toolButtons.push({ element: btn, tool });
-		this.disposables.add(addDisposableListener(btn, EventType.CLICK, e => {
-			e.stopPropagation();
-			this.setActiveTool(tool);
-		}));
+		this.disposables.add(
+			addDisposableListener(btn, EventType.CLICK, e => {
+				e.stopPropagation();
+				this.setActiveTool(tool);
+			})
+		);
 	}
 
 	private renderToolOptions(): void {
@@ -601,14 +637,14 @@ export class ScreenshotAnnotationEditor {
 		this.toolOptionsDisposables.clear();
 		this.toolOptionsPopover.textContent = '';
 		this.toolOptionsPopover.setAttribute('role', 'group');
-		this.toolOptionsPopover.setAttribute('aria-label', localize('toolOptions', "Tool Options"));
+		this.toolOptionsPopover.setAttribute('aria-label', localize('toolOptions', 'Tool Options'));
 
 		this.appendColorOptions(
 			this.toolOptionsPopover,
-			this.activeTool === AnnotationTool.Text ? localize('textColor', "Text Color") : localize('strokeColor', "Stroke Color"),
+			this.activeTool === AnnotationTool.Text ? localize('textColor', 'Text Color') : localize('strokeColor', 'Stroke Color'),
 			COLORS,
 			this.activeStrokeColor,
-			localize('setStrokeColor', "Set Stroke Color"),
+			localize('setStrokeColor', 'Set Stroke Color'),
 			color => {
 				this.activeStrokeColor = color;
 				this.applyToolOptionsToTextEdit();
@@ -618,10 +654,10 @@ export class ScreenshotAnnotationEditor {
 		if (this.activeTool !== AnnotationTool.Freehand && this.activeTool !== AnnotationTool.Arrow) {
 			this.appendColorOptions(
 				this.toolOptionsPopover,
-				this.activeTool === AnnotationTool.Text ? localize('textBackgroundColor', "Background Color") : localize('fillColor', "Fill Color"),
+				this.activeTool === AnnotationTool.Text ? localize('textBackgroundColor', 'Background Color') : localize('fillColor', 'Fill Color'),
 				FILL_COLORS,
 				this.activeFillColor,
-				localize('setFillColor', "Set Fill Color"),
+				localize('setFillColor', 'Set Fill Color'),
 				color => {
 					this.activeFillColor = color;
 					this.applyToolOptionsToTextEdit();
@@ -633,7 +669,14 @@ export class ScreenshotAnnotationEditor {
 		this.appendOpacityOptions(this.toolOptionsPopover);
 	}
 
-	private appendColorOptions(container: HTMLElement, label: string, colors: string[], selectedColor: string, ariaLabelPrefix: string, onSelect: (color: string) => void): void {
+	private appendColorOptions(
+		container: HTMLElement,
+		label: string,
+		colors: string[],
+		selectedColor: string,
+		ariaLabelPrefix: string,
+		onSelect: (color: string) => void
+	): void {
 		const group = append(container, $('div.annotation-tool-options-group'));
 		append(group, $('span.annotation-tool-options-label')).textContent = label;
 		const swatches = append(group, $('div.annotation-color-swatches'));
@@ -643,15 +686,20 @@ export class ScreenshotAnnotationEditor {
 			swatch.classList.toggle('transparent', isTransparent);
 			swatch.classList.toggle('light-swatch', LIGHT_SWATCH_COLORS.has(color));
 			swatch.style.backgroundColor = isTransparent ? 'transparent' : color;
-			swatch.setAttribute('aria-label', isTransparent ? localize('transparentColor', "{0}: Transparent", ariaLabelPrefix) : localize('colorValue', "{0}: {1}", ariaLabelPrefix, color));
+			swatch.setAttribute(
+				'aria-label',
+				isTransparent ? localize('transparentColor', '{0}: Transparent', ariaLabelPrefix) : localize('colorValue', '{0}: {1}', ariaLabelPrefix, color)
+			);
 			swatch.setAttribute('aria-pressed', String(color === selectedColor));
 			swatch.classList.toggle('active', color === selectedColor);
-			this.toolOptionsDisposables.add(addDisposableListener(swatch, EventType.CLICK, e => {
-				e.stopPropagation();
-				onSelect(color);
-				this.renderToolOptions();
-				this.redraw();
-			}));
+			this.toolOptionsDisposables.add(
+				addDisposableListener(swatch, EventType.CLICK, e => {
+					e.stopPropagation();
+					onSelect(color);
+					this.renderToolOptions();
+					this.redraw();
+				})
+			);
 		}
 	}
 
@@ -660,48 +708,57 @@ export class ScreenshotAnnotationEditor {
 		const values = isText ? TEXT_SIZES : STROKE_WIDTHS;
 		const selectedValue = isText ? this.activeFontSize : this.activeLineWidth;
 		const group = append(container, $('div.annotation-tool-options-group'));
-		append(group, $('span.annotation-tool-options-label')).textContent = isText ? localize('textSize', "Text Size") : localize('strokeWidth', "Stroke Width");
+		append(group, $('span.annotation-tool-options-label')).textContent = isText
+			? localize('textSize', 'Text Size')
+			: localize('strokeWidth', 'Stroke Width');
 		const buttons = append(group, $('div.annotation-size-buttons'));
 		for (const value of values) {
 			const button = append(buttons, $('button.annotation-size-button')) as HTMLButtonElement;
 			button.textContent = `${value}`;
-			button.setAttribute('aria-label', isText ? localize('setTextSize', "Set Text Size to {0}px", value) : localize('setStrokeWidth', "Set Stroke Width to {0}px", value));
+			button.setAttribute(
+				'aria-label',
+				isText ? localize('setTextSize', 'Set Text Size to {0}px', value) : localize('setStrokeWidth', 'Set Stroke Width to {0}px', value)
+			);
 			button.setAttribute('aria-pressed', String(value === selectedValue));
 			button.classList.toggle('active', value === selectedValue);
-			this.toolOptionsDisposables.add(addDisposableListener(button, EventType.CLICK, e => {
-				e.stopPropagation();
-				if (isText) {
-					this.activeFontSize = value;
-				} else {
-					this.activeLineWidth = value;
-				}
-				this.applyToolOptionsToTextEdit();
-				this.renderToolOptions();
-				this.redraw();
-			}));
+			this.toolOptionsDisposables.add(
+				addDisposableListener(button, EventType.CLICK, e => {
+					e.stopPropagation();
+					if (isText) {
+						this.activeFontSize = value;
+					} else {
+						this.activeLineWidth = value;
+					}
+					this.applyToolOptionsToTextEdit();
+					this.renderToolOptions();
+					this.redraw();
+				})
+			);
 		}
 	}
 
 	private appendOpacityOptions(container: HTMLElement): void {
 		const group = append(container, $('div.annotation-tool-options-group.annotation-opacity-options'));
 		const label = append(group, $('label.annotation-tool-options-label'));
-		label.textContent = localize('opacity', "Opacity");
+		label.textContent = localize('opacity', 'Opacity');
 		const input = append(group, $('input.annotation-opacity-slider')) as HTMLInputElement;
 		input.type = 'range';
 		input.min = '20';
 		input.max = '100';
 		input.step = '10';
 		input.value = `${Math.round(this.activeOpacity * 100)}`;
-		input.setAttribute('aria-label', localize('setOpacity', "Set Opacity"));
+		input.setAttribute('aria-label', localize('setOpacity', 'Set Opacity'));
 		const value = append(group, $('span.annotation-opacity-value'));
 		value.textContent = `${input.value}%`;
-		this.toolOptionsDisposables.add(addDisposableListener(input, EventType.INPUT, e => {
-			e.stopPropagation();
-			this.activeOpacity = Number(input.value) / 100;
-			value.textContent = `${input.value}%`;
-			this.applyToolOptionsToTextEdit();
-			this.redraw();
-		}));
+		this.toolOptionsDisposables.add(
+			addDisposableListener(input, EventType.INPUT, e => {
+				e.stopPropagation();
+				this.activeOpacity = Number(input.value) / 100;
+				value.textContent = `${input.value}%`;
+				this.applyToolOptionsToTextEdit();
+				this.redraw();
+			})
+		);
 	}
 
 	private applyToolOptionsToTextEdit(): void {
@@ -738,11 +795,13 @@ export class ScreenshotAnnotationEditor {
 	}
 
 	private hasToolOptions(tool: AnnotationTool): boolean {
-		return tool === AnnotationTool.Freehand
-			|| tool === AnnotationTool.Rectangle
-			|| tool === AnnotationTool.Ellipse
-			|| tool === AnnotationTool.Arrow
-			|| tool === AnnotationTool.Text;
+		return (
+			tool === AnnotationTool.Freehand ||
+			tool === AnnotationTool.Rectangle ||
+			tool === AnnotationTool.Ellipse ||
+			tool === AnnotationTool.Arrow ||
+			tool === AnnotationTool.Text
+		);
 	}
 
 	private setActiveTool(tool: AnnotationTool): void {
@@ -772,9 +831,14 @@ export class ScreenshotAnnotationEditor {
 		} else {
 			this.hideToolOptions();
 		}
-		this.canvas.style.cursor = tool === AnnotationTool.Select ? 'default' :
-			tool === AnnotationTool.Pan ? 'grab' :
-				tool === AnnotationTool.Eraser ? 'url("data:image/svg+xml,<svg xmlns=\'http://www.w3.org/2000/svg\' width=\'24\' height=\'24\' viewport=\'0 0 24 24\'><circle cx=\'12\' cy=\'12\' r=\'9\' fill=\'none\' stroke=\'%23fff\' stroke-width=\'2\'/><circle cx=\'12\' cy=\'12\' r=\'9\' fill=\'none\' stroke=\'%23000\' stroke-width=\'1\' stroke-dasharray=\'2 2\'/></svg>") 12 12, cell' : 'crosshair';
+		this.canvas.style.cursor =
+			tool === AnnotationTool.Select
+				? 'default'
+				: tool === AnnotationTool.Pan
+					? 'grab'
+					: tool === AnnotationTool.Eraser
+						? `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewport='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='%23fff' stroke-width='2'/><circle cx='12' cy='12' r='9' fill='none' stroke='%23000' stroke-width='1' stroke-dasharray='2 2'/></svg>") 12 12, cell`
+						: 'crosshair';
 		this.redraw();
 	}
 
@@ -787,25 +851,29 @@ export class ScreenshotAnnotationEditor {
 			element: this.imageElement!,
 			width: this.imageWidth,
 			height: this.imageHeight,
-			currentCrop: this.currentCrop,
+			currentCrop: this.currentCrop
 		};
 		// Switch to original image so user can expand crop region
 		this.imageElement = this.originalImage.element;
 		this.imageWidth = this.originalImage.width;
 		this.imageHeight = this.originalImage.height;
 		// Initial crop region = current crop (or full original)
-		this.cropRegion = this.currentCrop
-			? { ...this.currentCrop }
-			: { x: 0, y: 0, width: this.originalImage.width, height: this.originalImage.height };
+		this.cropRegion = this.currentCrop ? { ...this.currentCrop } : { x: 0, y: 0, width: this.originalImage.width, height: this.originalImage.height };
 		this.cropMode = true;
 		// Mark crop tool button active
 		for (const tb of this.toolButtons) {
 			tb.element.classList.toggle('active', tb.tool === AnnotationTool.Crop);
 		}
 		// Toggle toolbars
-		if (this.mainToolbar) { this.mainToolbar.style.display = 'none'; }
-		if (this.doneContainer) { this.doneContainer.style.visibility = 'hidden'; }
-		if (this.cropToolbar) { this.cropToolbar.style.display = ''; }
+		if (this.mainToolbar) {
+			this.mainToolbar.style.display = 'none';
+		}
+		if (this.doneContainer) {
+			this.doneContainer.style.visibility = 'hidden';
+		}
+		if (this.cropToolbar) {
+			this.cropToolbar.style.display = '';
+		}
 		// Reset zoom/pan to fit original
 		this.hasUserZoomed = false;
 		this.panX = 0;
@@ -823,9 +891,15 @@ export class ScreenshotAnnotationEditor {
 		this.cropRegionStart = null;
 		this.preCropState = null;
 		// Restore main toolbar
-		if (this.mainToolbar) { this.mainToolbar.style.display = ''; }
-		if (this.doneContainer) { this.doneContainer.style.visibility = ''; }
-		if (this.cropToolbar) { this.cropToolbar.style.display = 'none'; }
+		if (this.mainToolbar) {
+			this.mainToolbar.style.display = '';
+		}
+		if (this.doneContainer) {
+			this.doneContainer.style.visibility = '';
+		}
+		if (this.cropToolbar) {
+			this.cropToolbar.style.display = 'none';
+		}
 		// Reactivate previous tool
 		this.setActiveTool(this.activeTool);
 	}
@@ -847,7 +921,7 @@ export class ScreenshotAnnotationEditor {
 			opacity: 1,
 			lineWidth: 0,
 			cropFrom,
-			cropTo: cr,
+			cropTo: cr
 		};
 		this.actions.push(cropAction);
 		this.undoneActions.length = 0;
@@ -932,7 +1006,7 @@ export class ScreenshotAnnotationEditor {
 			x: Math.max(0, Math.min(this.originalImage.width, crop.x)),
 			y: Math.max(0, Math.min(this.originalImage.height, crop.y)),
 			width: Math.max(1, Math.min(this.originalImage.width - Math.max(0, crop.x), crop.width)),
-			height: Math.max(1, Math.min(this.originalImage.height - Math.max(0, crop.y), crop.height)),
+			height: Math.max(1, Math.min(this.originalImage.height - Math.max(0, crop.y), crop.height))
 		};
 		const cropCanvas = mainWindow.document.createElement('canvas');
 		cropCanvas.width = cr.width;
@@ -957,7 +1031,7 @@ export class ScreenshotAnnotationEditor {
 		return {
 			actions: this.actions.map(a => cloneDrawAction(a, identityMap)),
 			undoneActions: this.undoneActions.map(a => cloneDrawAction(a, identityMap)),
-			crop: this.currentCrop ? { ...this.currentCrop } : null,
+			crop: this.currentCrop ? { ...this.currentCrop } : null
 		};
 	}
 
@@ -1004,7 +1078,7 @@ export class ScreenshotAnnotationEditor {
 		const rect = this.canvas.getBoundingClientRect();
 		return {
 			x: (e.clientX - rect.left) / this.scale + this.cropOffsetX,
-			y: (e.clientY - rect.top) / this.scale + this.cropOffsetY,
+			y: (e.clientY - rect.top) / this.scale + this.cropOffsetY
 		};
 	}
 
@@ -1056,7 +1130,7 @@ export class ScreenshotAnnotationEditor {
 			this.textPlacementState = {
 				start: pos,
 				current: pos,
-				pointerId: e.pointerId,
+				pointerId: e.pointerId
 			};
 			this.canvas.setPointerCapture(e.pointerId);
 			this.redraw();
@@ -1090,7 +1164,7 @@ export class ScreenshotAnnotationEditor {
 					strokeColor: this.activeStrokeColor,
 					opacity: this.activeOpacity,
 					lineWidth: this.activeLineWidth,
-					points: [pos],
+					points: [pos]
 				};
 				break;
 			case AnnotationTool.Rectangle:
@@ -1100,7 +1174,7 @@ export class ScreenshotAnnotationEditor {
 					fillColor: this.activeFillColor,
 					opacity: this.activeOpacity,
 					lineWidth: this.activeLineWidth,
-					rect: { x: pos.x, y: pos.y, width: 0, height: 0 },
+					rect: { x: pos.x, y: pos.y, width: 0, height: 0 }
 				};
 				break;
 			case AnnotationTool.Ellipse:
@@ -1110,7 +1184,7 @@ export class ScreenshotAnnotationEditor {
 					fillColor: this.activeFillColor,
 					opacity: this.activeOpacity,
 					lineWidth: this.activeLineWidth,
-					ellipseRect: { x: pos.x, y: pos.y, width: 0, height: 0 },
+					ellipseRect: { x: pos.x, y: pos.y, width: 0, height: 0 }
 				};
 				break;
 			case AnnotationTool.Arrow:
@@ -1120,7 +1194,7 @@ export class ScreenshotAnnotationEditor {
 					opacity: this.activeOpacity,
 					lineWidth: this.activeLineWidth,
 					arrowStart: pos,
-					arrowEnd: pos,
+					arrowEnd: pos
 				};
 				break;
 		}
@@ -1218,7 +1292,7 @@ export class ScreenshotAnnotationEditor {
 				(this.currentAction as { rect: { x: number; y: number; width: number; height: number } }).rect = {
 					...rect,
 					width: pos.x - rect.x,
-					height: pos.y - rect.y,
+					height: pos.y - rect.y
 				};
 				break;
 			}
@@ -1253,9 +1327,7 @@ export class ScreenshotAnnotationEditor {
 			const didDrag = Math.abs(dx) >= TEXT_DRAG_THRESHOLD;
 			const x = didDrag ? Math.min(start.x, current.x) : start.x;
 			const rawWidth = didDrag ? Math.abs(dx) : this.getMaxTextWidthFrom(start.x);
-			const width = didDrag
-				? Math.max(1, Math.min(rawWidth, this.getTextImageRight() - x))
-				: rawWidth;
+			const width = didDrag ? Math.max(1, Math.min(rawWidth, this.getTextImageRight() - x)) : rawWidth;
 			const y = start.y;
 			this.textPlacementState = null;
 			this.startTextEdit({ x, y }, width, didDrag);
@@ -1308,7 +1380,7 @@ export class ScreenshotAnnotationEditor {
 					opacity: 1,
 					lineWidth: 0,
 					erasedActions: this.pendingEraseActions.slice(),
-					erasedIndices: this.pendingEraseIndices.slice(),
+					erasedIndices: this.pendingEraseIndices.slice()
 				});
 				this.pendingEraseActions = [];
 				this.pendingEraseIndices = [];
@@ -1362,7 +1434,7 @@ export class ScreenshotAnnotationEditor {
 			lineWidth: 0,
 			moveTarget: pending.target,
 			moveBefore: pending.before,
-			moveAfter: after,
+			moveAfter: after
 		});
 		this.undoneActions.length = 0;
 		this.updateUndoRedoState();
@@ -1478,7 +1550,7 @@ export class ScreenshotAnnotationEditor {
 			{ name: 'se', x: r.x + r.width, y: r.y + r.height },
 			{ name: 's', x: cx, y: r.y + r.height },
 			{ name: 'sw', x: r.x, y: r.y + r.height },
-			{ name: 'w', x: r.x, y: cy },
+			{ name: 'w', x: r.x, y: cy }
 		];
 		for (const h of handles) {
 			if (Math.abs(pos.x - h.x) <= tol && Math.abs(pos.y - h.y) <= tol) {
@@ -1495,15 +1567,21 @@ export class ScreenshotAnnotationEditor {
 	private cropCursorFor(handle: 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w' | 'move' | null): string {
 		switch (handle) {
 			case 'nw':
-			case 'se': return 'nwse-resize';
+			case 'se':
+				return 'nwse-resize';
 			case 'ne':
-			case 'sw': return 'nesw-resize';
+			case 'sw':
+				return 'nesw-resize';
 			case 'n':
-			case 's': return 'ns-resize';
+			case 's':
+				return 'ns-resize';
 			case 'e':
-			case 'w': return 'ew-resize';
-			case 'move': return 'move';
-			default: return 'default';
+			case 'w':
+				return 'ew-resize';
+			case 'move':
+				return 'move';
+			default:
+				return 'default';
 		}
 	}
 
@@ -1526,28 +1604,38 @@ export class ScreenshotAnnotationEditor {
 		let { x, y, width, height } = start;
 		switch (this.cropDragHandle) {
 			case 'nw':
-				x += dx; y += dy; width -= dx; height -= dy;
+				x += dx;
+				y += dy;
+				width -= dx;
+				height -= dy;
 				break;
 			case 'n':
-				y += dy; height -= dy;
+				y += dy;
+				height -= dy;
 				break;
 			case 'ne':
-				y += dy; width += dx; height -= dy;
+				y += dy;
+				width += dx;
+				height -= dy;
 				break;
 			case 'e':
 				width += dx;
 				break;
 			case 'se':
-				width += dx; height += dy;
+				width += dx;
+				height += dy;
 				break;
 			case 's':
 				height += dy;
 				break;
 			case 'sw':
-				x += dx; width -= dx; height += dy;
+				x += dx;
+				width -= dx;
+				height += dy;
 				break;
 			case 'w':
-				x += dx; width -= dx;
+				x += dx;
+				width -= dx;
 				break;
 		}
 		// Clamp to image bounds
@@ -1563,7 +1651,7 @@ export class ScreenshotAnnotationEditor {
 			x: r.width < 0 ? r.x + r.width : r.x,
 			y: r.height < 0 ? r.y + r.height : r.y,
 			width: Math.abs(r.width),
-			height: Math.abs(r.height),
+			height: Math.abs(r.height)
 		};
 	}
 
@@ -1571,7 +1659,7 @@ export class ScreenshotAnnotationEditor {
 		this.commitTextEdit();
 
 		const editor = mainWindow.document.createElement('textarea');
-		editor.setAttribute('aria-label', localize('typeText', "Type text"));
+		editor.setAttribute('aria-label', localize('typeText', 'Type text'));
 		editor.setAttribute('wrap', 'off');
 		editor.style.position = 'fixed';
 		editor.style.left = '-10000px';
@@ -1597,7 +1685,7 @@ export class ScreenshotAnnotationEditor {
 			fontSize: this.activeFontSize,
 			fontFamily: this.activeFontFamily,
 			width,
-			showBoxOutline,
+			showBoxOutline
 		};
 		this.textEditor = editor;
 		this.startTextCaretBlink();
@@ -1682,7 +1770,7 @@ export class ScreenshotAnnotationEditor {
 				fontFamily,
 				text,
 				textPos: pos,
-				textWidth: width,
+				textWidth: width
 			});
 			this.undoneActions.length = 0;
 			this.updateUndoRedoState();
@@ -1779,10 +1867,10 @@ export class ScreenshotAnnotationEditor {
 			this.ctx.save();
 			// Dim area outside crop
 			this.ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
-			this.ctx.fillRect(0, 0, cw, ry);                            // top
-			this.ctx.fillRect(0, ry + rh, cw, ch - (ry + rh));          // bottom
-			this.ctx.fillRect(0, ry, rx, rh);                           // left
-			this.ctx.fillRect(rx + rw, ry, cw - (rx + rw), rh);         // right
+			this.ctx.fillRect(0, 0, cw, ry); // top
+			this.ctx.fillRect(0, ry + rh, cw, ch - (ry + rh)); // bottom
+			this.ctx.fillRect(0, ry, rx, rh); // left
+			this.ctx.fillRect(rx + rw, ry, cw - (rx + rw), rh); // right
 
 			// Draw crop border
 			this.ctx.strokeStyle = '#ffffff';
@@ -1793,14 +1881,14 @@ export class ScreenshotAnnotationEditor {
 			const handleSize = 10;
 			const half = handleSize / 2;
 			const handles: { x: number; y: number }[] = [
-				{ x: rx, y: ry },                 // nw
-				{ x: rx + rw / 2, y: ry },        // n
-				{ x: rx + rw, y: ry },            // ne
-				{ x: rx + rw, y: ry + rh / 2 },   // e
-				{ x: rx + rw, y: ry + rh },       // se
-				{ x: rx + rw / 2, y: ry + rh },   // s
-				{ x: rx, y: ry + rh },            // sw
-				{ x: rx, y: ry + rh / 2 },        // w
+				{ x: rx, y: ry }, // nw
+				{ x: rx + rw / 2, y: ry }, // n
+				{ x: rx + rw, y: ry }, // ne
+				{ x: rx + rw, y: ry + rh / 2 }, // e
+				{ x: rx + rw, y: ry + rh }, // se
+				{ x: rx + rw / 2, y: ry + rh }, // s
+				{ x: rx, y: ry + rh }, // sw
+				{ x: rx, y: ry + rh / 2 } // w
 			];
 			this.ctx.fillStyle = '#ffffff';
 			this.ctx.strokeStyle = '#000000';
@@ -1846,14 +1934,14 @@ export class ScreenshotAnnotationEditor {
 							action.rect.x * this.scale,
 							action.rect.y * this.scale,
 							action.rect.width * this.scale,
-							action.rect.height * this.scale,
+							action.rect.height * this.scale
 						);
 					}
 					this.ctx.strokeRect(
 						action.rect.x * this.scale,
 						action.rect.y * this.scale,
 						action.rect.width * this.scale,
-						action.rect.height * this.scale,
+						action.rect.height * this.scale
 					);
 				}
 				break;
@@ -1880,7 +1968,7 @@ export class ScreenshotAnnotationEditor {
 						action.arrowStart.x * this.scale,
 						action.arrowStart.y * this.scale,
 						action.arrowEnd.x * this.scale,
-						action.arrowEnd.y * this.scale,
+						action.arrowEnd.y * this.scale
 					);
 				}
 				break;
@@ -1898,7 +1986,7 @@ export class ScreenshotAnnotationEditor {
 							action.textPos.x * this.scale,
 							action.textPos.y * this.scale - fontSize,
 							width,
-							Math.max(layout.height, fontSize * 1.2),
+							Math.max(layout.height, fontSize * 1.2)
 						);
 					}
 					this.ctx.fillStyle = action.strokeColor;
@@ -1928,12 +2016,7 @@ export class ScreenshotAnnotationEditor {
 		if (!this.isTransparent(fillColor)) {
 			const layout = this.measureWrappedText(text, scaledWidth, scaledFontSize, fontFamily);
 			this.ctx.fillStyle = fillColor;
-			this.ctx.fillRect(
-				pos.x * this.scale,
-				pos.y * this.scale - scaledFontSize,
-				scaledWidth,
-				Math.max(layout.height, scaledFontSize * 1.2),
-			);
+			this.ctx.fillRect(pos.x * this.scale, pos.y * this.scale - scaledFontSize, scaledWidth, Math.max(layout.height, scaledFontSize * 1.2));
 			this.ctx.fillStyle = strokeColor;
 		}
 		const layout = this.drawWrappedText(text, pos.x * this.scale, pos.y * this.scale, scaledWidth, scaledFontSize, fontFamily);
@@ -1941,12 +2024,7 @@ export class ScreenshotAnnotationEditor {
 		if (showBoxOutline) {
 			this.ctx.setLineDash([4, 4]);
 			this.ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
-			this.ctx.strokeRect(
-				pos.x * this.scale,
-				pos.y * this.scale - scaledFontSize,
-				scaledWidth,
-				Math.max(layout.height, scaledFontSize * 1.2),
-			);
+			this.ctx.strokeRect(pos.x * this.scale, pos.y * this.scale - scaledFontSize, scaledWidth, Math.max(layout.height, scaledFontSize * 1.2));
 			this.ctx.setLineDash([]);
 		}
 
@@ -1989,7 +2067,14 @@ export class ScreenshotAnnotationEditor {
 		this.ctx.restore();
 	}
 
-	private drawWrappedText(text: string, x: number, baselineY: number, maxWidth: number, fontSize: number, fontFamily: string): { width: number; height: number; lineHeight: number } {
+	private drawWrappedText(
+		text: string,
+		x: number,
+		baselineY: number,
+		maxWidth: number,
+		fontSize: number,
+		fontFamily: string
+	): { width: number; height: number; lineHeight: number } {
 		const layout = this.measureWrappedText(text, maxWidth, fontSize, fontFamily);
 		const lineHeight = layout.lineHeight;
 		for (let i = 0; i < layout.lines.length; i++) {
@@ -1999,11 +2084,17 @@ export class ScreenshotAnnotationEditor {
 		return {
 			width: layout.width,
 			height: layout.height,
-			lineHeight,
+			lineHeight
 		};
 	}
 
-	private getTextCaretMetrics(text: string, caretIndex: number, maxWidth: number, fontSize: number, fontFamily: string): { x: number; baselineOffsetY: number } {
+	private getTextCaretMetrics(
+		text: string,
+		caretIndex: number,
+		maxWidth: number,
+		fontSize: number,
+		fontFamily: string
+	): { x: number; baselineOffsetY: number } {
 		const layout = this.measureWrappedText(text, maxWidth, fontSize, fontFamily);
 		const line = [...layout.lines].reverse().find(candidate => candidate.startIndex <= caretIndex) ?? layout.lines[0];
 		const safeCaretIndex = Math.min(Math.max(caretIndex, line.startIndex), line.endIndex);
@@ -2014,11 +2105,16 @@ export class ScreenshotAnnotationEditor {
 		this.ctx.restore();
 		return {
 			x,
-			baselineOffsetY: line.lineIndex * layout.lineHeight,
+			baselineOffsetY: line.lineIndex * layout.lineHeight
 		};
 	}
 
-	private measureWrappedText(text: string, maxWidth: number, fontSize: number, fontFamily: string): { lines: { text: string; startIndex: number; endIndex: number; lineIndex: number }[]; width: number; height: number; lineHeight: number } {
+	private measureWrappedText(
+		text: string,
+		maxWidth: number,
+		fontSize: number,
+		fontFamily: string
+	): { lines: { text: string; startIndex: number; endIndex: number; lineIndex: number }[]; width: number; height: number; lineHeight: number } {
 		this.ctx.save();
 		this.ctx.font = `${fontSize}px ${fontFamily}`;
 		const lineHeight = fontSize * 1.2;
@@ -2091,7 +2187,7 @@ export class ScreenshotAnnotationEditor {
 			lines,
 			width: Math.max(maxLineWidth, maxWidth),
 			height: lines.length * lineHeight,
-			lineHeight,
+			lineHeight
 		};
 	}
 
@@ -2123,8 +2219,7 @@ export class ScreenshotAnnotationEditor {
 					const ny = Math.min(r.y, r.y + r.height);
 					const nw = Math.abs(r.width);
 					const nh = Math.abs(r.height);
-					return pos.x >= nx - threshold && pos.x <= nx + nw + threshold &&
-						pos.y >= ny - threshold && pos.y <= ny + nh + threshold;
+					return pos.x >= nx - threshold && pos.x <= nx + nw + threshold && pos.y >= ny - threshold && pos.y <= ny + nh + threshold;
 				}
 				return false;
 			case AnnotationTool.Ellipse:
@@ -2160,10 +2255,12 @@ export class ScreenshotAnnotationEditor {
 					if (!bounds) {
 						return false;
 					}
-					return pos.x >= action.textPos.x - threshold &&
+					return (
+						pos.x >= action.textPos.x - threshold &&
 						pos.x <= bounds.x + bounds.width + threshold &&
 						pos.y >= bounds.y - threshold &&
-						pos.y <= bounds.y + bounds.height + threshold;
+						pos.y <= bounds.y + bounds.height + threshold
+					);
 				}
 				return false;
 		}
@@ -2237,7 +2334,7 @@ export class ScreenshotAnnotationEditor {
 				(bounds.x - pad) * this.scale,
 				(bounds.y - pad) * this.scale,
 				(bounds.width + pad * 2) * this.scale,
-				(bounds.height + pad * 2) * this.scale,
+				(bounds.height + pad * 2) * this.scale
 			);
 			if (action.type === AnnotationTool.Text) {
 				const handleSize = 8;
@@ -2269,7 +2366,10 @@ export class ScreenshotAnnotationEditor {
 		switch (action.type) {
 			case AnnotationTool.Freehand:
 				if (action.points && action.points.length > 0) {
-					let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+					let minX = Infinity,
+						minY = Infinity,
+						maxX = -Infinity,
+						maxY = -Infinity;
 					for (const pt of action.points) {
 						minX = Math.min(minX, pt.x);
 						minY = Math.min(minY, pt.y);
@@ -2286,7 +2386,7 @@ export class ScreenshotAnnotationEditor {
 						x: Math.min(r.x, r.x + r.width),
 						y: Math.min(r.y, r.y + r.height),
 						width: Math.abs(r.width),
-						height: Math.abs(r.height),
+						height: Math.abs(r.height)
 					};
 				}
 				return null;
@@ -2297,7 +2397,7 @@ export class ScreenshotAnnotationEditor {
 						x: Math.min(er.x, er.x + er.width),
 						y: Math.min(er.y, er.y + er.height),
 						width: Math.abs(er.width),
-						height: Math.abs(er.height),
+						height: Math.abs(er.height)
 					};
 				}
 				return null;
@@ -2320,7 +2420,7 @@ export class ScreenshotAnnotationEditor {
 						x: action.textPos.x,
 						y: action.textPos.y - fontSize,
 						width: textWidth,
-						height: layout.height,
+						height: layout.height
 					};
 				}
 				return null;
@@ -2353,8 +2453,8 @@ export class ScreenshotAnnotationEditor {
 
 		this.ctx.beginPath();
 		this.ctx.moveTo(toX, toY);
-		this.ctx.lineTo(baseX + normalX * headWidth / 2, baseY + normalY * headWidth / 2);
-		this.ctx.lineTo(baseX - normalX * headWidth / 2, baseY - normalY * headWidth / 2);
+		this.ctx.lineTo(baseX + (normalX * headWidth) / 2, baseY + (normalY * headWidth) / 2);
+		this.ctx.lineTo(baseX - (normalX * headWidth) / 2, baseY - (normalY * headWidth) / 2);
 		this.ctx.closePath();
 		this.ctx.fillStyle = this.ctx.strokeStyle;
 		this.ctx.fill();
@@ -2490,7 +2590,7 @@ export class ScreenshotAnnotationEditor {
 				width: this.imageWidth,
 				height: this.imageHeight,
 				state: this.captureState(),
-				annotated,
+				annotated
 			});
 		}
 		this.dispose();
@@ -2513,7 +2613,7 @@ export class ScreenshotAnnotationEditor {
 		}
 		// The user may keep the markup, which then must not keep drawing behind the confirmation.
 		this.endPointerGesture();
-		if (this.hasChanges && !await this.confirmDiscard()) {
+		if (this.hasChanges && !(await this.confirmDiscard())) {
 			return false;
 		}
 		if (!this.disposed) {

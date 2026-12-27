@@ -48,7 +48,6 @@ export interface IErrorEditorPlaceholderOptions extends IEditorOptions {
 }
 
 export abstract class EditorPlaceholder extends EditorPane {
-
 	private static readonly PLACEHOLDER_LABEL_MAX_LENGTH = 1024;
 
 	private container: HTMLElement | undefined;
@@ -66,7 +65,6 @@ export abstract class EditorPlaceholder extends EditorPane {
 	}
 
 	protected createEditor(parent: HTMLElement): void {
-
 		// Container
 		this.container = $('.monaco-editor-pane-placeholder', {
 			tabIndex: 0 // enable focus support from the editor part (do not remove)
@@ -121,19 +119,23 @@ export abstract class EditorPlaceholder extends EditorPane {
 			const buttons = disposables.add(new ButtonBar(actionsContainer));
 
 			for (let i = 0; i < actions.length; i++) {
-				const button = disposables.add(buttons.addButton({
-					...defaultButtonStyles,
-					secondary: i !== 0
-				}));
+				const button = disposables.add(
+					buttons.addButton({
+						...defaultButtonStyles,
+						secondary: i !== 0
+					})
+				);
 
 				button.label = actions[i].label;
-				disposables.add(button.onDidClick(e => {
-					if (e) {
-						EventHelper.stop(e, true);
-					}
+				disposables.add(
+					button.onDidClick(e => {
+						if (e) {
+							EventHelper.stop(e, true);
+						}
 
-					actions[i].run();
-				}));
+						actions[i].run();
+					})
+				);
 			}
 		}
 
@@ -182,9 +184,8 @@ export abstract class EditorPlaceholder extends EditorPane {
 }
 
 export class WorkspaceTrustRequiredPlaceholderEditor extends EditorPlaceholder {
-
 	static readonly ID = 'workbench.editors.workspaceTrustRequiredEditor';
-	private static readonly LABEL = localize('trustRequiredEditor', "Workspace Trust Required");
+	private static readonly LABEL = localize('trustRequiredEditor', 'Workspace Trust Required');
 
 	static readonly DESCRIPTOR = EditorPaneDescriptor.create(this, this.ID, this.LABEL);
 
@@ -206,12 +207,12 @@ export class WorkspaceTrustRequiredPlaceholderEditor extends EditorPlaceholder {
 	protected async getContents(): Promise<IEditorPlaceholderContents> {
 		return {
 			icon: '$(workspace-untrusted)',
-			label: isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(this.workspaceService.getWorkspace())) ?
-				localize('requiresFolderTrustText', "The file is not displayed in the editor because trust has not been granted to the folder.") :
-				localize('requiresWorkspaceTrustText', "The file is not displayed in the editor because trust has not been granted to the workspace."),
+			label: isSingleFolderWorkspaceIdentifier(toWorkspaceIdentifier(this.workspaceService.getWorkspace()))
+				? localize('requiresFolderTrustText', 'The file is not displayed in the editor because trust has not been granted to the folder.')
+				: localize('requiresWorkspaceTrustText', 'The file is not displayed in the editor because trust has not been granted to the workspace.'),
 			actions: [
 				{
-					label: localize('manageTrust', "Manage Workspace Trust"),
+					label: localize('manageTrust', 'Manage Workspace Trust'),
 					run: () => this.commandService.executeCommand('workbench.trust.manage')
 				}
 			]
@@ -220,9 +221,8 @@ export class WorkspaceTrustRequiredPlaceholderEditor extends EditorPlaceholder {
 }
 
 export class ErrorPlaceholderEditor extends EditorPlaceholder {
-
 	private static readonly ID = 'workbench.editors.errorEditor';
-	private static readonly LABEL = localize('errorEditor', "Error Editor");
+	private static readonly LABEL = localize('errorEditor', 'Error Editor');
 
 	static readonly DESCRIPTOR = EditorPaneDescriptor.create(this, this.ID, this.LABEL);
 
@@ -238,7 +238,11 @@ export class ErrorPlaceholderEditor extends EditorPlaceholder {
 		super(ErrorPlaceholderEditor.ID, group, telemetryService, themeService, storageService);
 	}
 
-	protected async getContents(input: EditorInput, options: IErrorEditorPlaceholderOptions, disposables: DisposableStore): Promise<IEditorPlaceholderContents> {
+	protected async getContents(
+		input: EditorInput,
+		options: IErrorEditorPlaceholderOptions,
+		disposables: DisposableStore
+	): Promise<IEditorPlaceholderContents> {
 		const resource = input.resource;
 		const error = options.error;
 		const isFileNotFound = (<FileOperationError | undefined>error)?.fileOperationResult === FileOperationResult.FILE_NOT_FOUND;
@@ -246,13 +250,16 @@ export class ErrorPlaceholderEditor extends EditorPlaceholder {
 		// Error Label
 		let label: string;
 		if (isFileNotFound) {
-			label = localize('unavailableResourceErrorEditorText', "The editor could not be opened because the file was not found.");
+			label = localize('unavailableResourceErrorEditorText', 'The editor could not be opened because the file was not found.');
 		} else if (isEditorOpenError(error) && error.forceMessage) {
 			label = error.message;
 		} else if (error) {
-			label = localize('unknownErrorEditorTextWithError', "The editor could not be opened due to an unexpected error. Please consult the log for more details.");
+			label = localize(
+				'unknownErrorEditorTextWithError',
+				'The editor could not be opened due to an unexpected error. Please consult the log for more details.'
+			);
 		} else {
-			label = localize('unknownErrorEditorTextWithoutError', "The editor could not be opened due to an unexpected error.");
+			label = localize('unknownErrorEditorTextWithoutError', 'The editor could not be opened due to an unexpected error.');
 		}
 
 		// Error Icon
@@ -282,11 +289,11 @@ export class ErrorPlaceholderEditor extends EditorPlaceholder {
 		} else {
 			actions = [
 				{
-					label: localize('retry', "Try Again"),
+					label: localize('retry', 'Try Again'),
 					run: () => this.group.openEditor(input, { ...options, source: EditorOpenSource.USER /* explicit user gesture */ })
 				},
 				{
-					label: localize('showLogs', "Show Logs"),
+					label: localize('showLogs', 'Show Logs'),
 					run: () => this.commandService.executeCommand(showWindowLogActionId)
 				}
 			];
@@ -294,11 +301,13 @@ export class ErrorPlaceholderEditor extends EditorPlaceholder {
 
 		// Auto-reload when file is added
 		if (isFileNotFound && resource && this.fileService.hasProvider(resource)) {
-			disposables.add(this.fileService.onDidFilesChange(e => {
-				if (e.contains(resource, FileChangeType.ADDED, FileChangeType.UPDATED)) {
-					this.group.openEditor(input, options);
-				}
-			}));
+			disposables.add(
+				this.fileService.onDidFilesChange(e => {
+					if (e.contains(resource, FileChangeType.ADDED, FileChangeType.UPDATED)) {
+						this.group.openEditor(input, options);
+					}
+				})
+			);
 		}
 
 		return { icon, label, actions: actions ?? [] };

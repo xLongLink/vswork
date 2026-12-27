@@ -3,10 +3,35 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, append, EventHelper, EventType, getActiveElement, getWindow, isActiveElement, isHTMLElement } from '../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	append,
+	EventHelper,
+	EventType,
+	getActiveElement,
+	getWindow,
+	isActiveElement,
+	isHTMLElement
+} from '../../../../base/browser/dom.js';
 import { findOverlayAnchorAt, findOverlayAnchorOf, findOverlayAnchorUnderPointer } from '../../../../base/browser/overlayLayoutElement.js';
 import { status } from '../../../../base/browser/ui/aria/aria.js';
-import { Direction, Grid, GridBranchNode, GridNode, isGridBranchNode, ISerializableView, IView, ISerializedGrid, ISerializedNode, IViewSize, Orientation, orthogonal, SerializableGrid, Sizing } from '../../../../base/browser/ui/grid/grid.js';
+import {
+	Direction,
+	Grid,
+	GridBranchNode,
+	GridNode,
+	isGridBranchNode,
+	ISerializableView,
+	IView,
+	ISerializedGrid,
+	ISerializedNode,
+	IViewSize,
+	Orientation,
+	orthogonal,
+	SerializableGrid,
+	Sizing
+} from '../../../../base/browser/ui/grid/grid.js';
 import { GridLocation, GridView } from '../../../../base/browser/ui/grid/gridview.js';
 import { equals } from '../../../../base/common/arrays.js';
 import { RunOnceScheduler } from '../../../../base/common/async.js';
@@ -77,9 +102,7 @@ export interface IPartGridView {
  * of the window, keeps spanning the window beside the parts and the cell (see
  * {@link IPartGridViewOptions.edgeChrome}).
  */
-export type PartGridLocation =
-	{ readonly reference: string; readonly direction: Direction } |
-	{ readonly edge: Direction };
+export type PartGridLocation = { readonly reference: string; readonly direction: Direction } | { readonly edge: Direction };
 
 /**
  * The state of a {@link PartGrid}: its topology and sizes, the cells hidden
@@ -109,7 +132,8 @@ export interface IPartGridPartFactory {
  * What {@link PartGrid.restore} needs for a cell: the part, created from its
  * state, or the view.
  */
-export type PartGridCellContent = { readonly part: IContentPart; readonly options?: IPartGridPartOptions } | { readonly view: IPartGridView; readonly options?: IPartGridViewOptions };
+export type PartGridCellContent =
+	{ readonly part: IContentPart; readonly options?: IPartGridPartOptions } | { readonly view: IPartGridView; readonly options?: IPartGridViewOptions };
 
 /**
  * How a cell shows its view.
@@ -153,8 +177,11 @@ export interface IPartGridPartOptions {
  * resizes along its parent.
  */
 class PartGridLayout extends SerializableGrid<PartGridCell> {
-
-	static fromState(state: ISerializedGrid, deserializer: { fromJSON(data: { id: string }): PartGridCell }, options: { proportionalLayout: boolean }): PartGridLayout {
+	static fromState(
+		state: ISerializedGrid,
+		deserializer: { fromJSON(data: { id: string }): PartGridCell },
+		options: { proportionalLayout: boolean }
+	): PartGridLayout {
 		return new PartGridLayout(GridView.deserialize(state, deserializer, options), options);
 	}
 
@@ -179,14 +206,15 @@ interface ICardFrame {
 }
 
 class PartGridCell implements ISerializableView {
-
 	readonly element: HTMLElement;
 	private readonly card: HTMLElement;
 
 	/**
 	 * The card of the cell, whose look the preview of where it goes takes.
 	 */
-	get cardElement(): HTMLElement { return this.card; }
+	get cardElement(): HTMLElement {
+		return this.card;
+	}
 
 	private insets: IGridEdgeInsets = NO_GRID_EDGE_INSETS;
 	private lastLayout: { readonly width: number; readonly height: number; readonly top: number; readonly left: number } | undefined;
@@ -198,15 +226,31 @@ class PartGridCell implements ISerializableView {
 	 * is laid out (see `PartGrid.keepSizes`): opting out of the proportional
 	 * layout would keep the size of the row or column around them too.
 	 */
-	get keepsSize(): boolean { return !this.part || !!this.options.keepsSize; }
+	get keepsSize(): boolean {
+		return !this.part || !!this.options.keepsSize;
+	}
 
-	get minimumWidth(): number { return this.view.minimumWidth + this.horizontalFrame; }
-	get maximumWidth(): number { return this.view.maximumWidth + this.horizontalFrame; }
-	get minimumHeight(): number { return this.view.minimumHeight + this.verticalFrame; }
-	get maximumHeight(): number { return this.view.maximumHeight + this.verticalFrame; }
+	get minimumWidth(): number {
+		return this.view.minimumWidth + this.horizontalFrame;
+	}
+	get maximumWidth(): number {
+		return this.view.maximumWidth + this.horizontalFrame;
+	}
+	get minimumHeight(): number {
+		return this.view.minimumHeight + this.verticalFrame;
+	}
+	get maximumHeight(): number {
+		return this.view.maximumHeight + this.verticalFrame;
+	}
 
-	private get horizontalFrame(): number { const insets = this.cardInsets; return insets.left + insets.right + this.border.left + this.border.right; }
-	private get verticalFrame(): number { const insets = this.cardInsets; return insets.top + insets.bottom + this.border.top + this.border.bottom; }
+	private get horizontalFrame(): number {
+		const insets = this.cardInsets;
+		return insets.left + insets.right + this.border.left + this.border.right;
+	}
+	private get verticalFrame(): number {
+		const insets = this.cardInsets;
+		return insets.top + insets.bottom + this.border.top + this.border.bottom;
+	}
 
 	/**
 	 * The insets of the card. Where its content draws its own frame
@@ -227,8 +271,13 @@ class PartGridCell implements ISerializableView {
 			return insets;
 		}
 
-		const inset = (gap: number, frame: number) => gap > 0 ? Math.max(0, gap - frame) : gap;
-		return { top: inset(insets.top, this.border.top), right: inset(insets.right, this.border.right), bottom: inset(insets.bottom, this.border.bottom), left: inset(insets.left, this.border.left) };
+		const inset = (gap: number, frame: number) => (gap > 0 ? Math.max(0, gap - frame) : gap);
+		return {
+			top: inset(insets.top, this.border.top),
+			right: inset(insets.right, this.border.right),
+			bottom: inset(insets.bottom, this.border.bottom),
+			left: inset(insets.left, this.border.left)
+		};
 	}
 
 	private border: IGridEdgeInsets = NO_GRID_EDGE_INSETS;
@@ -241,7 +290,12 @@ class PartGridCell implements ISerializableView {
 	 */
 	readonly dragHandle: HTMLElement | undefined;
 
-	constructor(readonly id: string, readonly view: IPartGridView, readonly part: IContentPart | undefined, readonly options: IPartGridPartOptions & IPartGridViewOptions = {}) {
+	constructor(
+		readonly id: string,
+		readonly view: IPartGridView,
+		readonly part: IContentPart | undefined,
+		readonly options: IPartGridPartOptions & IPartGridViewOptions = {}
+	) {
 		this.element = $('.part-grid-cell');
 		this.element.dataset.partGridCell = id;
 		this.card = append(this.element, $('.part-grid-card'));
@@ -266,7 +320,12 @@ class PartGridCell implements ISerializableView {
 		const style = getWindow(this.card).getComputedStyle(this.card);
 		const width = (value: string) => parseFloat(value) || 0;
 		return {
-			border: { top: width(style.borderTopWidth), right: width(style.borderRightWidth), bottom: width(style.borderBottomWidth), left: width(style.borderLeftWidth) },
+			border: {
+				top: width(style.borderTopWidth),
+				right: width(style.borderRightWidth),
+				bottom: width(style.borderBottomWidth),
+				left: width(style.borderLeftWidth)
+			},
 			contentOwnsFrame: style.getPropertyValue('--part-grid-card-frame-owner').trim() === 'content'
 		};
 	}
@@ -358,16 +417,29 @@ function createCell(id: string, content: PartGridCellContent): PartGridCell {
 	}
 
 	const part = content.part;
-	return new PartGridCell(id, {
-		element: part.element as HTMLElement,
-		get minimumWidth() { return part.minimumWidth; },
-		get maximumWidth() { return part.maximumWidth; },
-		get minimumHeight() { return part.minimumHeight; },
-		get maximumHeight() { return part.maximumHeight; },
-		onDidChange: part.onDidChange,
-		layout: (width, height, top, left) => part.layout(width, height, top, left),
-		setVisible: visible => part.setVisible(visible)
-	}, part, content.options);
+	return new PartGridCell(
+		id,
+		{
+			element: part.element as HTMLElement,
+			get minimumWidth() {
+				return part.minimumWidth;
+			},
+			get maximumWidth() {
+				return part.maximumWidth;
+			},
+			get minimumHeight() {
+				return part.minimumHeight;
+			},
+			get maximumHeight() {
+				return part.maximumHeight;
+			},
+			onDidChange: part.onDidChange,
+			layout: (width, height, top, left) => part.layout(width, height, top, left),
+			setVisible: visible => part.setVisible(visible)
+		},
+		part,
+		content.options
+	);
 }
 
 /**
@@ -418,7 +490,6 @@ const PART_GRID_IMMOVABLE_CLASS = 'part-grid-cell-immovable';
 const PART_GRID_GAPLESS_CLASS = 'part-grid-gapless';
 
 export class PartGrid extends Disposable {
-
 	private readonly gridDisposables = this._register(new MutableDisposable<DisposableStore>());
 	private grid: PartGridLayout | undefined;
 
@@ -482,69 +553,95 @@ export class PartGrid extends Disposable {
 		container.classList.add(PART_GRID_GAPLESS_CLASS);
 		this._register(toDisposable(() => PartGrid.grids.delete(this)));
 
-		this.motion = this._register(new PartGridMotion({
-			container,
-			getCellElement: id => this.cells.get(id)?.element,
-			getCard: id => this.cells.get(id)?.cardElement
-		}));
+		this.motion = this._register(
+			new PartGridMotion({
+				container,
+				getCellElement: id => this.cells.get(id)?.element,
+				getCard: id => this.cells.get(id)?.cardElement
+			})
+		);
 
-		this._register(new PartGridDropTarget({
-			container,
-			isMotionEnabled: () => this.motion.isMotionEnabled(),
-			getVisibleCells: () => this.getReflowCells(),
-			canCreateParts: () => !!this.partFactory,
-			getSourceCell: editors => this.getSourceCell(editors)?.id,
-			previewNewPart: (editors, location) => {
-				const source = this.getSourceCell(editors);
-				const remaining = source?.part ? source.part.groups.reduce((count, group) => count + group.count, 0) - editors.length : 1;
-				return this.previewNewPart(PART_GRID_NEW_PART_ID, location, source?.id, remaining <= 0, true);
-			},
-			moveEditorsIntoNewPart: (editors, location, copy) => this.moveEditorsIntoNewPart(editors, location, { copy, dropped: true }),
-			splitsOnDragAndDrop: () => !!this.editorGroupsService.partOptions.splitOnDragAndDrop
-		}));
+		this._register(
+			new PartGridDropTarget({
+				container,
+				isMotionEnabled: () => this.motion.isMotionEnabled(),
+				getVisibleCells: () => this.getReflowCells(),
+				canCreateParts: () => !!this.partFactory,
+				getSourceCell: editors => this.getSourceCell(editors)?.id,
+				previewNewPart: (editors, location) => {
+					const source = this.getSourceCell(editors);
+					const remaining = source?.part ? source.part.groups.reduce((count, group) => count + group.count, 0) - editors.length : 1;
+					return this.previewNewPart(PART_GRID_NEW_PART_ID, location, source?.id, remaining <= 0, true);
+				},
+				moveEditorsIntoNewPart: (editors, location, copy) => this.moveEditorsIntoNewPart(editors, location, { copy, dropped: true }),
+				splitsOnDragAndDrop: () => !!this.editorGroupsService.partOptions.splitOnDragAndDrop
+			})
+		);
 
-		this.cardDrag = this._register(new PartGridCardDrag({
-			container,
-			isMotionEnabled: () => this.motion.isMotionEnabled(),
-			getVisibleCells: () => this.getReflowCells(),
-			canMerge: (id, targetId) => this.canMergeCell(id, targetId),
-			previewArrangement: (id, drop) => this.previewArrangement(id, drop),
-			drop: (id, drop) => this.dropCell(id, drop)
-		}));
+		this.cardDrag = this._register(
+			new PartGridCardDrag({
+				container,
+				isMotionEnabled: () => this.motion.isMotionEnabled(),
+				getVisibleCells: () => this.getReflowCells(),
+				canMerge: (id, targetId) => this.canMergeCell(id, targetId),
+				previewArrangement: (id, drop) => this.previewArrangement(id, drop),
+				drop: (id, drop) => this.dropCell(id, drop)
+			})
+		);
 
 		// The grabber of a part shows while the pointer is over the part, also over what draws over it outside its card,
 		// such as a webview, which the card's own hover does not see
 		const targetWindow = getWindow(container);
-		this._register(addDisposableListener(targetWindow.document, 'pointerover', e => {
-			this.pointerInOverlay = false;
-			this.overlayPointerCheck.schedule(PART_GRID_OVERLAY_POINTER_QUIET);
-			const target = isHTMLElement(e.target) ? e.target : undefined;
-			this.setPointerOverCellOrChrome(target ? this.findCellAt(target) : undefined);
-			this.markPointerTarget(target);
-		}, true));
+		this._register(
+			addDisposableListener(
+				targetWindow.document,
+				'pointerover',
+				e => {
+					this.pointerInOverlay = false;
+					this.overlayPointerCheck.schedule(PART_GRID_OVERLAY_POINTER_QUIET);
+					const target = isHTMLElement(e.target) ? e.target : undefined;
+					this.setPointerOverCellOrChrome(target ? this.findCellAt(target) : undefined);
+					this.markPointerTarget(target);
+				},
+				true
+			)
+		);
 		// Into the frame of a webview the window may have no event at all: once its events stop, the grid looks for what
 		// draws over a part that the pointer is over
-		this._register(addDisposableListener(targetWindow.document, 'pointermove', () => this.overlayPointerCheck.schedule(PART_GRID_OVERLAY_POINTER_QUIET), true));
+		this._register(
+			addDisposableListener(targetWindow.document, 'pointermove', () => this.overlayPointerCheck.schedule(PART_GRID_OVERLAY_POINTER_QUIET), true)
+		);
 		// Into what takes the pointer from the window while it is still over it, the window has a pointerout to nothing and
 		// no event after it: into the frame of a webview, or into a region that moves the window, such as a title row. The
 		// pointer is then where it was heading, unless that is outside the window
-		this._register(addDisposableListener(targetWindow.document, 'pointerout', e => {
-			this.overlayPointerCheck.schedule(PART_GRID_OVERLAY_POINTER_QUIET);
-			if (isHTMLElement(e.relatedTarget)) {
-				this.setPointerOverCellOrChrome(this.findCellAt(e.relatedTarget));
-				this.markPointerTarget(e.relatedTarget);
-				return;
-			}
-			this.setPointerOverCellAt(e.clientX + e.movementX, e.clientY + e.movementY);
-		}, true));
+		this._register(
+			addDisposableListener(
+				targetWindow.document,
+				'pointerout',
+				e => {
+					this.overlayPointerCheck.schedule(PART_GRID_OVERLAY_POINTER_QUIET);
+					if (isHTMLElement(e.relatedTarget)) {
+						this.setPointerOverCellOrChrome(this.findCellAt(e.relatedTarget));
+						this.markPointerTarget(e.relatedTarget);
+						return;
+					}
+					this.setPointerOverCellAt(e.clientX + e.movementX, e.clientY + e.movementY);
+				},
+				true
+			)
+		);
 		// Out of the window from inside a webview, whose frame keeps its pointer events, the window has no pointerout
-		this._register(addDisposableListener(targetWindow.document.documentElement, EventType.MOUSE_LEAVE, e => this.setPointerOverCellAt(e.clientX, e.clientY)));
+		this._register(
+			addDisposableListener(targetWindow.document.documentElement, EventType.MOUSE_LEAVE, e => this.setPointerOverCellAt(e.clientX, e.clientY))
+		);
 		// Without focus, the window does not look for the pointer over a webview, until it has focus or a pointer event again
-		this._register(addDisposableListener(targetWindow, EventType.BLUR, () => {
-			this.overlayPointerCheck.cancel();
-			this.pointerInOverlay = false;
-			this.setPointerOverCell(undefined);
-		}));
+		this._register(
+			addDisposableListener(targetWindow, EventType.BLUR, () => {
+				this.overlayPointerCheck.cancel();
+				this.pointerInOverlay = false;
+				this.setPointerOverCell(undefined);
+			})
+		);
 		this._register(addDisposableListener(targetWindow, EventType.FOCUS, () => this.overlayPointerCheck.schedule(PART_GRID_OVERLAY_POINTER_QUIET)));
 	}
 
@@ -572,10 +669,12 @@ export class PartGrid extends Disposable {
 		}
 
 		const anchor = findOverlayAnchorAt(targetWindow.document, x, y, PART_GRID_OVERLAY_ENTRY_TOLERANCE);
-		const cell = anchor ? this.findCellAt(anchor) : Array.from(this.cells.values()).find(candidate => {
-			const rect = candidate.element.getBoundingClientRect();
-			return rect.width > 0 && rect.height > 0 && x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
-		});
+		const cell = anchor
+			? this.findCellAt(anchor)
+			: Array.from(this.cells.values()).find(candidate => {
+					const rect = candidate.element.getBoundingClientRect();
+					return rect.width > 0 && rect.height > 0 && x >= rect.left && x < rect.right && y >= rect.top && y < rect.bottom;
+				});
 		this.setPointerOverCellOrChrome(cell);
 		this.markPointerTarget(undefined);
 	}
@@ -656,7 +755,11 @@ export class PartGrid extends Disposable {
 		return Array.from(this.cells.values())
 			.filter(cell => this.grid?.isViewVisible(cell) && this.isCellVisible(cell.id))
 			.map(cell => ({
-				id: cell.id, element: cell.element, card: cell.cardElement, isPart: !!cell.part, describeOverlay: anchor => describeEditorAt(cell.part, anchor),
+				id: cell.id,
+				element: cell.element,
+				card: cell.cardElement,
+				isPart: !!cell.part,
+				describeOverlay: anchor => describeEditorAt(cell.part, anchor),
 				// A part that does not lay out in previews only shows clipped, laid out once the grid lays it out
 				layoutPreview: preview => {
 					if (!cell.part || this.previewLayoutAllowed(cell.id, cell.part)) {
@@ -704,7 +807,7 @@ export class PartGrid extends Disposable {
 
 		placeInArrangement(this.arrangement(), this.getCell(id), cellId => this.getCell(cellId), drop.location, false, true);
 		this.updateAllVisibility();
-		status(localize('movedPart', "Moved {0}", getPartName(part)));
+		status(localize('movedPart', 'Moved {0}', getPartName(part)));
 	}
 
 	private mergeAllowed: (id: string, targetId: string) => boolean = () => true;
@@ -809,12 +912,15 @@ export class PartGrid extends Disposable {
 		const targetGroup = target.activeGroup;
 		for (const group of source.getGroups(GroupsOrder.GRID_APPEARANCE)) {
 			if (!group.isEmpty) {
-				group.moveEditors(group.getEditors(EditorsOrder.SEQUENTIAL).map(editor => ({ editor, options: { pinned: true } })), targetGroup);
+				group.moveEditors(
+					group.getEditors(EditorsOrder.SEQUENTIAL).map(editor => ({ editor, options: { pinned: true } })),
+					targetGroup
+				);
 			}
 		}
 
 		targetGroup.focus();
-		status(localize('mergedPart', "Merged {0} into {1}", getPartName(source), getPartName(target)));
+		status(localize('mergedPart', 'Merged {0} into {1}', getPartName(source), getPartName(target)));
 
 		return true;
 	}
@@ -856,18 +962,27 @@ export class PartGrid extends Disposable {
 	 * `sourceId`; under `newId`. `sourceEmpties`: the source part has no
 	 * editors left, and hides.
 	 */
-	previewNewPart(newId: string, location: PartGridLocation, sourceId: string | undefined, sourceEmpties: boolean, dropped = false): Map<string, IPartGridRect> | undefined {
+	previewNewPart(
+		newId: string,
+		location: PartGridLocation,
+		sourceId: string | undefined,
+		sourceEmpties: boolean,
+		dropped = false
+	): Map<string, IPartGridRect> | undefined {
 		const like = sourceId !== undefined ? this.cells.get(sourceId) : Array.from(this.cells.values()).find(cell => cell.part);
 		if (!like || (hasKey(location, { reference: true }) && !this.cells.has(location.reference))) {
 			return undefined;
 		}
 
-		return this.preview((arrangement, stubOf) => {
-			placeInArrangement(arrangement, stubOf(newId), stubOf, location, true, dropped);
-			if (sourceEmpties && sourceId !== undefined && this.cells.get(sourceId)?.part && !this.cells.get(sourceId)?.options.showWhileEmpty) {
-				arrangement.grid.setViewVisible(stubOf(sourceId), false);
-			}
-		}, { id: newId, like });
+		return this.preview(
+			(arrangement, stubOf) => {
+				placeInArrangement(arrangement, stubOf(newId), stubOf, location, true, dropped);
+				if (sourceEmpties && sourceId !== undefined && this.cells.get(sourceId)?.part && !this.cells.get(sourceId)?.options.showWhileEmpty) {
+					arrangement.grid.setViewVisible(stubOf(sourceId), false);
+				}
+			},
+			{ id: newId, like }
+		);
 	}
 
 	/**
@@ -875,7 +990,10 @@ export class PartGrid extends Disposable {
 	 * what stands in for its cells (and for a new cell, like another), laid
 	 * out as the grid is: where the cards of the cells that show would be.
 	 */
-	private preview(change: (arrangement: IArrangement<PreviewView>, stubOf: (id: string) => PreviewView) => void, added?: { readonly id: string; readonly like: PartGridCell }): Map<string, IPartGridRect> | undefined {
+	private preview(
+		change: (arrangement: IArrangement<PreviewView>, stubOf: (id: string) => PreviewView) => void,
+		added?: { readonly id: string; readonly like: PartGridCell }
+	): Map<string, IPartGridRect> | undefined {
 		const current = this.grid;
 		if (!current || !this.dimension || this.cells.size < (added ? 1 : 2)) {
 			return undefined;
@@ -891,10 +1009,14 @@ export class PartGrid extends Disposable {
 			}
 			return stub;
 		};
-		const cellOf = (stub: PreviewView) => stub.id === added?.id ? added.like : this.getCell(stub.id);
+		const cellOf = (stub: PreviewView) => (stub.id === added?.id ? added.like : this.getCell(stub.id));
 		// Laid out as the grid is, before the change, which changes the cells as the grid would
 		const deserialize = (serialized: ISerializedGrid) => {
-			const deserialized = SerializableGrid.deserialize<PreviewView>(serialized, { fromJSON: (data: { id: string }) => stubOf(data.id) }, { proportionalLayout: true });
+			const deserialized = SerializableGrid.deserialize<PreviewView>(
+				serialized,
+				{ fromJSON: (data: { id: string }) => stubOf(data.id) },
+				{ proportionalLayout: true }
+			);
 			deserialized.layout(state.width, state.height);
 			return deserialized;
 		};
@@ -902,7 +1024,9 @@ export class PartGrid extends Disposable {
 		let grid = deserialize(state);
 		try {
 			const arrangement: IArrangement<PreviewView> = {
-				get grid() { return grid; },
+				get grid() {
+					return grid;
+				},
 				isPart: cellId => cellId === added?.id || !!this.cells.get(cellId)?.part,
 				edgeChromeOf: cellId => this.cells.get(cellId)?.options.edgeChrome,
 				keepsSize: cellId => cellId !== added?.id && this.keepsSize(cellId),
@@ -930,7 +1054,10 @@ export class PartGrid extends Disposable {
 				}
 
 				// The card inside the cell, inset by its share of the gaps to the cells beside it, as the grid's look insets it
-				const gapInsets = stub.keepsNoGap || visibleStubs.length < 2 ? NO_GRID_EDGE_INSETS : getGridEdgeInsets(grid, stub, this.gap, neighbor => grid.isViewVisible(neighbor) && !neighbor.keepsNoGap);
+				const gapInsets =
+					stub.keepsNoGap || visibleStubs.length < 2
+						? NO_GRID_EDGE_INSETS
+						: getGridEdgeInsets(grid, stub, this.gap, neighbor => grid.isViewVisible(neighbor) && !neighbor.keepsNoGap);
 				const insets = cellOf(stub).getCardInsets(gapInsets);
 				rects.set(stub.id, {
 					left: origin.left + box.left + insets.left,
@@ -994,7 +1121,11 @@ export class PartGrid extends Disposable {
 	 * Moves editors into a new part at a location, created by the part
 	 * factory. Returns the id of the new part's cell, if it got the editors.
 	 */
-	moveEditorsIntoNewPart(editors: readonly IEditorIdentifier[], location: PartGridLocation, options?: { readonly copy?: boolean; readonly dropped?: boolean }): string | undefined {
+	moveEditorsIntoNewPart(
+		editors: readonly IEditorIdentifier[],
+		location: PartGridLocation,
+		options?: { readonly copy?: boolean; readonly dropped?: boolean }
+	): string | undefined {
 		const sourceGroup = editors.length ? this.editorGroupsService.getGroup(editors[0].groupId) : undefined;
 		if (!this.partFactory || !sourceGroup) {
 			return undefined;
@@ -1024,9 +1155,11 @@ export class PartGrid extends Disposable {
 		}
 
 		targetGroup.focus();
-		status(options?.copy
-			? localize('copiedEditorsIntoNewPart', "Copied {0} into a new part", editors[0].editor.getName())
-			: localize('movedEditorsIntoNewPart', "Moved {0} into a new part", editors[0].editor.getName()));
+		status(
+			options?.copy
+				? localize('copiedEditorsIntoNewPart', 'Copied {0} into a new part', editors[0].editor.getName())
+				: localize('movedEditorsIntoNewPart', 'Moved {0} into a new part', editors[0].editor.getName())
+		);
 
 		return id;
 	}
@@ -1071,7 +1204,9 @@ export class PartGrid extends Disposable {
 
 			// For what acts on the parts of the grid, such as Move Part
 			const part = cell.part;
-			const inPartGrid = this.editorGroupsService.getScopedInstantiationService(part).invokeFunction(accessor => EditorPartInPartGridContext.bindTo(accessor.get(IContextKeyService)));
+			const inPartGrid = this.editorGroupsService
+				.getScopedInstantiationService(part)
+				.invokeFunction(accessor => EditorPartInPartGridContext.bindTo(accessor.get(IContextKeyService)));
 			inPartGrid.set(true);
 			disposables.add(toDisposable(() => inPartGrid.reset()));
 		}
@@ -1079,17 +1214,31 @@ export class PartGrid extends Disposable {
 		if (cell.part && cell.dragHandle) {
 			disposables.add(addDisposableListener(cell.dragHandle, EventType.POINTER_DOWN, e => this.startPartDrag(id, e)));
 			// The empty space of the title of a group drags the part too
-			disposables.add(addDisposableListener(cell.element, EventType.POINTER_DOWN, e => {
-				if (getPartTitleDragSource(e.target, cell.element)) {
-					this.startPartDrag(id, e);
-				}
-			}, true));
+			disposables.add(
+				addDisposableListener(
+					cell.element,
+					EventType.POINTER_DOWN,
+					e => {
+						if (getPartTitleDragSource(e.target, cell.element)) {
+							this.startPartDrag(id, e);
+						}
+					},
+					true
+				)
+			);
 			// While its card drags, the title does not start a drag of its group
-			disposables.add(addDisposableListener(cell.element, EventType.DRAG_START, e => {
-				if (this.cardDrag.isActive) {
-					EventHelper.stop(e, true);
-				}
-			}, true));
+			disposables.add(
+				addDisposableListener(
+					cell.element,
+					EventType.DRAG_START,
+					e => {
+						if (this.cardDrag.isActive) {
+							EventHelper.stop(e, true);
+						}
+					},
+					true
+				)
+			);
 		}
 
 		return cell;
@@ -1108,10 +1257,17 @@ export class PartGrid extends Disposable {
 		} else if (hasKey(location, { reference: true })) {
 			const reference = this.getCell(location.reference);
 			const referenceSize = this.grid.getViewSize(reference);
-			const half = Math.round((location.direction === Direction.Up || location.direction === Direction.Down ? referenceSize.height : referenceSize.width) / 2);
+			const half = Math.round(
+				(location.direction === Direction.Up || location.direction === Direction.Down ? referenceSize.height : referenceSize.width) / 2
+			);
 			// Beside a cell that does not show either, it shows in the row or column they then share as before: that would
 			// have nothing to show
-			this.grid.addView(cell, invisible && this.grid.isViewVisible(reference) ? Sizing.Invisible(size ?? half) : size ?? Sizing.Split, reference, location.direction);
+			this.grid.addView(
+				cell,
+				invisible && this.grid.isViewVisible(reference) ? Sizing.Invisible(size ?? half) : (size ?? Sizing.Split),
+				reference,
+				location.direction
+			);
 		} else {
 			this.addAtEdge(cell, location.edge, size, donorId, invisible);
 		}
@@ -1122,11 +1278,27 @@ export class PartGrid extends Disposable {
 	private trackEditors(id: string, part: IContentPart, disposables: DisposableStore): void {
 		const groupListeners = disposables.add(new DisposableMap<IEditorGroup>());
 		const update = () => this.updateEmpty(id, part);
-		const trackGroup = (group: IEditorGroup) => groupListeners.set(group, group.onDidModelChange(() => update()));
+		const trackGroup = (group: IEditorGroup) =>
+			groupListeners.set(
+				group,
+				group.onDidModelChange(() => update())
+			);
 
 		part.groups.forEach(trackGroup);
-		disposables.add(part.onDidAddGroup(group => { trackGroup(group); update(); this.updateSplit(id, part); }));
-		disposables.add(part.onDidRemoveGroup(group => { groupListeners.deleteAndDispose(group); update(); this.updateSplit(id, part); }));
+		disposables.add(
+			part.onDidAddGroup(group => {
+				trackGroup(group);
+				update();
+				this.updateSplit(id, part);
+			})
+		);
+		disposables.add(
+			part.onDidRemoveGroup(group => {
+				groupListeners.deleteAndDispose(group);
+				update();
+				this.updateSplit(id, part);
+			})
+		);
 		this.updateSplit(id, part);
 		disposables.add(part.onWillClose(() => this.removeCell(id)));
 
@@ -1223,7 +1395,9 @@ export class PartGrid extends Disposable {
 		const partGrid = this;
 		return {
 			// The grid as it is now: a change can replace it
-			get grid() { return partGrid.grid!; },
+			get grid() {
+				return partGrid.grid!;
+			},
 			isPart: id => !!this.cells.get(id)?.part,
 			edgeChromeOf: id => this.cells.get(id)?.options.edgeChrome,
 			keepsSize: id => this.keepsSize(id),
@@ -1327,7 +1501,9 @@ export class PartGrid extends Disposable {
 		}
 
 		const before = this.describe();
-		const neighbor = this.dimension ? this.grid.getNeighborViews(cell, direction).find(candidate => candidate.part && this.isCellVisible(candidate.id)) : undefined;
+		const neighbor = this.dimension
+			? this.grid.getNeighborViews(cell, direction).find(candidate => candidate.part && this.isCellVisible(candidate.id))
+			: undefined;
 		const grid = this.grid;
 		// At that edge already, the cells keep their places, sizes and focus
 		const state = neighbor ? undefined : grid.serialize();
@@ -1336,7 +1512,14 @@ export class PartGrid extends Disposable {
 		// The cells glide to where they end up, with their sizes
 		this.arrange(() => {
 			// Past the part beside it, or to the edge: as every part put somewhere, with an even share of where it goes
-			placeInArrangement(this.arrangement(), cell, cellId => this.getCell(cellId), neighbor ? { reference: neighbor.id, direction } : { edge: direction }, false, false);
+			placeInArrangement(
+				this.arrangement(),
+				cell,
+				cellId => this.getCell(cellId),
+				neighbor ? { reference: neighbor.id, direction } : { edge: direction },
+				false,
+				false
+			);
 			this.updateAllVisibility();
 
 			if (state && this.describe() === before) {
@@ -1481,7 +1664,9 @@ export class PartGrid extends Disposable {
 				return node.view.id;
 			}
 
-			const children = node.children.map(child => describe(child, orientation === Orientation.HORIZONTAL ? Orientation.VERTICAL : Orientation.HORIZONTAL));
+			const children = node.children.map(child =>
+				describe(child, orientation === Orientation.HORIZONTAL ? Orientation.VERTICAL : Orientation.HORIZONTAL)
+			);
 			return `${orientation === Orientation.HORIZONTAL ? 'row' : 'column'}(${children.join(', ')})`;
 		};
 
@@ -1555,7 +1740,10 @@ export class PartGrid extends Disposable {
 	 * the user dragging a sash or the grid arranged again, they keep these
 	 * shares, so that resizing the grid back and forth gives the sizes back.
 	 */
-	private readonly keptShares = new WeakMap<PartGridCell, { readonly views: readonly (PartGridCell | undefined)[]; readonly sizes: readonly number[]; readonly shares: readonly number[] }>();
+	private readonly keptShares = new WeakMap<
+		PartGridCell,
+		{ readonly views: readonly (PartGridCell | undefined)[]; readonly sizes: readonly number[]; readonly shares: readonly number[] }
+	>();
 
 	/**
 	 * The sizes of the cells that keep their sizes (see
@@ -1575,7 +1763,10 @@ export class PartGrid extends Disposable {
 			const remembered = this.keptShares.get(cell);
 			const views = others.map(firstViewOf);
 			const unchanged = remembered && equals(remembered.views, views) && equals(remembered.sizes, sizes);
-			kept.set(cell, { size: sizeAlong(line.branch.children[line.index], line.orientation), shares: unchanged ? remembered.shares : sizes.map(size => total > 0 ? size / total : 1 / sizes.length) });
+			kept.set(cell, {
+				size: sizeAlong(line.branch.children[line.index], line.orientation),
+				shares: unchanged ? remembered.shares : sizes.map(size => (total > 0 ? size / total : 1 / sizes.length))
+			});
 		}
 
 		return kept;
@@ -1620,7 +1811,9 @@ export class PartGrid extends Disposable {
 			// The last of the others takes what the rest leaves: each resize goes to the last flexible view of the line
 			// that is not resized. The order keeps that view from going below the size it ends with: it grows first.
 			const steps = others.slice(0, -1).map((node, index) => () => {
-				const target = isGridBranchNode(node) ? targets[index] : Math.min(Math.max(targets[index], minimumAlong(node.view, line.orientation)), maximumAlong(node.view, line.orientation));
+				const target = isGridBranchNode(node)
+					? targets[index]
+					: Math.min(Math.max(targets[index], minimumAlong(node.view, line.orientation)), maximumAlong(node.view, line.orientation));
 				resize(indexes[index], target);
 			});
 			const keep = () => resize(line.index, size);
@@ -1668,7 +1861,9 @@ export class PartGrid extends Disposable {
 
 		let changed = false;
 		cells.forEach((cell, index) => {
-			const insets = cell.options.keepsNoGap ? NO_GRID_EDGE_INSETS : getGridEdgeInsets(grid, cell, this.gap, neighbor => grid.isViewVisible(neighbor) && !neighbor.options.keepsNoGap);
+			const insets = cell.options.keepsNoGap
+				? NO_GRID_EDGE_INSETS
+				: getGridEdgeInsets(grid, cell, this.gap, neighbor => grid.isViewVisible(neighbor) && !neighbor.options.keepsNoGap);
 			changed = cell.setLook(insets, frames[index]) || changed;
 		});
 
@@ -1707,7 +1902,12 @@ export class PartGrid extends Disposable {
 	 * Restores a grid from {@link createState}. `createContent` creates the
 	 * part (from its state) or the view of each cell.
 	 */
-	static restore(container: HTMLElement, state: IPartGridState, createContent: (id: string, partState: unknown | undefined) => PartGridCellContent, editorGroupsService: IEditorGroupsService): PartGrid {
+	static restore(
+		container: HTMLElement,
+		state: IPartGridState,
+		createContent: (id: string, partState: unknown | undefined) => PartGridCellContent,
+		editorGroupsService: IEditorGroupsService
+	): PartGrid {
 		const partGrid = new PartGrid(container, editorGroupsService);
 		if (!state.grid) {
 			return partGrid;
@@ -1840,7 +2040,7 @@ export function getGridWithViewOnTop(state: ISerializedGrid, id: string): ISeria
 	let below: ISerializedNode[];
 	if (orientation === Orientation.VERTICAL) {
 		const total = rest.reduce((sum, node) => sum + (node.visible === false ? 0 : node.size), 0) || 1;
-		below = rest.map(node => node.visible === false ? node : scaleAlong(node, Math.round(node.size * height / total)));
+		below = rest.map(node => (node.visible === false ? node : scaleAlong(node, Math.round((node.size * height) / total))));
 		const lastVisible = below.map(node => node.visible !== false).lastIndexOf(true);
 		if (lastVisible >= 0) {
 			const sum = below.reduce((value, node) => value + (node.visible === false ? 0 : node.size), 0);
@@ -1849,10 +2049,22 @@ export function getGridWithViewOnTop(state: ISerializedGrid, id: string): ISeria
 	} else {
 		below = [scaleAlong({ type: 'branch', data: rest, size: state.height }, height)];
 	}
-	return { root: { type: 'branch', data: [pinned, ...below], size: state.width }, orientation: Orientation.VERTICAL, width: state.width, height: state.height };
+	return {
+		root: { type: 'branch', data: [pinned, ...below], size: state.width },
+		orientation: Orientation.VERTICAL,
+		width: state.width,
+		height: state.height
+	};
 }
 
-function addAtEdge<T extends IArrangedView>(arrangement: IArrangement<T>, cell: T, edge: Direction, size: number | undefined, donorId?: string, invisible = false): void {
+function addAtEdge<T extends IArrangedView>(
+	arrangement: IArrangement<T>,
+	cell: T,
+	edge: Direction,
+	size: number | undefined,
+	donorId?: string,
+	invisible = false
+): void {
 	const grid = arrangement.grid;
 	const orientation = edge === Direction.Up || edge === Direction.Down ? Orientation.VERTICAL : Orientation.HORIZONTAL;
 	const atEnd = edge === Direction.Right || edge === Direction.Down;
@@ -1870,7 +2082,12 @@ function addAtEdge<T extends IArrangedView>(arrangement: IArrangement<T>, cell: 
 	// Beside the only cell, or beside a cell at that edge of the root
 	// along the grid's orientation, the grid adds it in place
 	if (!isGridBranchNode(edgeChild) && (root.children.length === 1 || (grid.orientation === orientation && donorId === undefined))) {
-		grid.addView(cell, invisible ? Sizing.Invisible(size ?? Math.round(extent / (root.children.length + 1))) : size ?? Sizing.Distribute, edgeChild.view, edge);
+		grid.addView(
+			cell,
+			invisible ? Sizing.Invisible(size ?? Math.round(extent / (root.children.length + 1))) : (size ?? Sizing.Distribute),
+			edgeChild.view,
+			edge
+		);
 		return;
 	}
 
@@ -1899,7 +2116,14 @@ function addAtEdge<T extends IArrangedView>(arrangement: IArrangement<T>, cell: 
  * spanning past the cell. Returns whether it added the cell: not without such
  * chrome there.
  */
-function addBesideSpanningViews<T extends IArrangedView>(arrangement: IArrangement<T>, cell: T, orientation: Orientation, atEnd: boolean, size: number | undefined, invisible: boolean): boolean {
+function addBesideSpanningViews<T extends IArrangedView>(
+	arrangement: IArrangement<T>,
+	cell: T,
+	orientation: Orientation,
+	atEnd: boolean,
+	size: number | undefined,
+	invisible: boolean
+): boolean {
 	const state = arrangement.grid.serialize();
 	// Chrome along the left or right edge spans the window from top to bottom, beside cells at its top or bottom edge
 	const spansAlongEdge = (id: string) => {
@@ -1952,9 +2176,9 @@ function addBesideSpanningViews<T extends IArrangedView>(arrangement: IArrangeme
 	if (parts.length === 1 && only.type === 'branch') {
 		// A column (or row) along the edge already: the cell joins it at that end, and what shows in it makes room. Hidden
 		// children take no room: they keep the size they had, to show at again.
-		const total = only.data.reduce((sum, child) => sum + (shows(child) ? child.size ?? 0 : 0), 0);
+		const total = only.data.reduce((sum, child) => sum + (shows(child) ? (child.size ?? 0) : 0), 0);
 		const factor = total ? rest / total : 1;
-		const data = only.data.map(child => shows(child) ? { ...child, size: Math.round((child.size ?? 0) * factor) } : child);
+		const data = only.data.map(child => (shows(child) ? { ...child, size: Math.round((child.size ?? 0) * factor) } : child));
 		beside = { ...only, data: atEnd ? [...data, added] : [added, ...data] };
 	} else {
 		const inner: ISerializedNode = parts.length === 1 ? { ...only, size: rest } : { type: 'branch', data: parts, size: rest };
@@ -1962,9 +2186,10 @@ function addBesideSpanningViews<T extends IArrangedView>(arrangement: IArrangeme
 	}
 	const replacement: ISerializedNode = { ...node, data: [...node.data.slice(0, start), beside, ...node.data.slice(end)] };
 
-	const replace = (current: ISerializedNode, depth: number): ISerializedNode => depth === path.length || current.type !== 'branch'
-		? replacement
-		: { ...current, data: current.data.map((child, childIndex) => childIndex === path[depth] ? replace(child, depth + 1) : child) };
+	const replace = (current: ISerializedNode, depth: number): ISerializedNode =>
+		depth === path.length || current.type !== 'branch'
+			? replacement
+			: { ...current, data: current.data.map((child, childIndex) => (childIndex === path[depth] ? replace(child, depth + 1) : child)) };
 	arrangement.replace({ ...state, root: replace(state.root, 0) });
 
 	return true;
@@ -1976,7 +2201,15 @@ function addBesideSpanningViews<T extends IArrangedView>(arrangement: IArrangeme
  * holds the parts: a cell added there goes beside the parts, and the
  * views keep spanning the window. Returns whether it added the cell.
  */
-function addAtEdgeOfParts<T extends IArrangedView>(arrangement: IArrangement<T>, cell: T, orientation: Orientation, atEnd: boolean, size: number | undefined, donorId: string | undefined, invisible: boolean): boolean {
+function addAtEdgeOfParts<T extends IArrangedView>(
+	arrangement: IArrangement<T>,
+	cell: T,
+	orientation: Orientation,
+	atEnd: boolean,
+	size: number | undefined,
+	donorId: string | undefined,
+	invisible: boolean
+): boolean {
 	const state = arrangement.grid.serialize();
 	const isView = (child: ISerializedNode) => child.type === 'leaf' && !arrangement.isPart((child.data as { id: string }).id);
 	const path: number[] = [];
@@ -2016,13 +2249,18 @@ function addAtEdgeOfParts<T extends IArrangedView>(arrangement: IArrangement<T>,
 		replacement = { ...node, data: [...donated.children.slice(0, index), added, ...donated.children.slice(index)] };
 	} else {
 		const added: ISerializedNode = { type: 'leaf', data: cell.toJSON(), size: cellSize, ...hidden };
-		const rest: ISerializedNode = { type: 'branch', data: node.data, size: invisible ? node.size ?? extent : Math.max(0, (node.size ?? extent) - cellSize) };
+		const rest: ISerializedNode = {
+			type: 'branch',
+			data: node.data,
+			size: invisible ? (node.size ?? extent) : Math.max(0, (node.size ?? extent) - cellSize)
+		};
 		replacement = { type: 'branch', data: atEnd ? [rest, added] : [added, rest], size: node.size };
 	}
 
-	const replace = (current: ISerializedNode, depth: number): ISerializedNode => depth === path.length || current.type !== 'branch'
-		? replacement
-		: { ...current, data: current.data.map((child, childIndex) => childIndex === path[depth] ? replace(child, depth + 1) : child) };
+	const replace = (current: ISerializedNode, depth: number): ISerializedNode =>
+		depth === path.length || current.type !== 'branch'
+			? replacement
+			: { ...current, data: current.data.map((child, childIndex) => (childIndex === path[depth] ? replace(child, depth + 1) : child)) };
 	arrangement.replace({ ...state, root: replace(state.root, 0) });
 
 	return true;
@@ -2037,11 +2275,18 @@ function addAtEdgeOfParts<T extends IArrangedView>(arrangement: IArrangement<T>,
  * The row or column that a cell is in, where it is in the grid, the index
  * of the cell in it, and whether it is a row or a column.
  */
-function findLineOf(grid: Grid<PartGridCell>, cell: PartGridCell): { readonly branch: GridBranchNode<PartGridCell>; readonly location: GridLocation; readonly index: number; readonly orientation: Orientation } | undefined {
+function findLineOf(
+	grid: Grid<PartGridCell>,
+	cell: PartGridCell
+): { readonly branch: GridBranchNode<PartGridCell>; readonly location: GridLocation; readonly index: number; readonly orientation: Orientation } | undefined {
 	const find = (branch: GridBranchNode<PartGridCell>, location: GridLocation, orientation: Orientation): ReturnType<typeof findLineOf> => {
 		for (let index = 0; index < branch.children.length; index++) {
 			const child = branch.children[index];
-			const found = isGridBranchNode(child) ? find(child, [...location, index], orthogonal(orientation)) : child.view === cell ? { branch, location, index, orientation } : undefined;
+			const found = isGridBranchNode(child)
+				? find(child, [...location, index], orthogonal(orientation))
+				: child.view === cell
+					? { branch, location, index, orientation }
+					: undefined;
 			if (found) {
 				return found;
 			}
@@ -2058,8 +2303,19 @@ function findLineOf(grid: Grid<PartGridCell>, cell: PartGridCell): { readonly br
  * make room for it: rows or columns across it, and parts that show, can be
  * resized and do not keep their sizes either.
  */
-function othersInLine(line: { readonly branch: GridBranchNode<PartGridCell>; readonly index: number; readonly orientation: Orientation }): GridNode<PartGridCell>[] {
-	return line.branch.children.filter((node, index) => index !== line.index && (isGridBranchNode(node) || (!node.view.keepsSize && node.cachedVisibleSize === undefined && maximumAlong(node.view, line.orientation) > minimumAlong(node.view, line.orientation))));
+function othersInLine(line: {
+	readonly branch: GridBranchNode<PartGridCell>;
+	readonly index: number;
+	readonly orientation: Orientation;
+}): GridNode<PartGridCell>[] {
+	return line.branch.children.filter(
+		(node, index) =>
+			index !== line.index &&
+			(isGridBranchNode(node) ||
+				(!node.view.keepsSize &&
+					node.cachedVisibleSize === undefined &&
+					maximumAlong(node.view, line.orientation) > minimumAlong(node.view, line.orientation)))
+	);
 }
 
 /**
@@ -2089,13 +2345,13 @@ function scaleAlong(node: ISerializedNode, size: number): ISerializedNode {
 		if (inner.type !== 'branch') {
 			return { ...inner, size: scaled };
 		}
-		return { ...inner, size: scaled, data: inner.data.map(child => child.type === 'branch' ? { ...child, data: child.data.map(scale) } : child) };
+		return { ...inner, size: scaled, data: inner.data.map(child => (child.type === 'branch' ? { ...child, data: child.data.map(scale) } : child)) };
 	};
 	if (node.type !== 'branch') {
 		return { ...node, size };
 	}
 
-	return { ...node, size, data: node.data.map(child => child.type === 'branch' ? { ...child, data: child.data.map(scale) } : child) };
+	return { ...node, size, data: node.data.map(child => (child.type === 'branch' ? { ...child, data: child.data.map(scale) } : child)) };
 }
 
 /**
@@ -2104,22 +2360,32 @@ function scaleAlong(node: ISerializedNode, size: number): ISerializedNode {
  * and the other children keep their sizes. Without one, the children
  * share the room, as they make way for the given size.
  */
-function takeRoom<T extends IArrangedView>(arrangement: IArrangement<T>, children: readonly ISerializedNode[], size: number, requested: number | undefined, donorId: string | undefined): { readonly children: readonly ISerializedNode[]; readonly size: number } {
+function takeRoom<T extends IArrangedView>(
+	arrangement: IArrangement<T>,
+	children: readonly ISerializedNode[],
+	size: number,
+	requested: number | undefined,
+	donorId: string | undefined
+): { readonly children: readonly ISerializedNode[]; readonly size: number } {
 	if (donorId === undefined) {
 		return { children, size };
 	}
 
-	const contains = (node: ISerializedNode, id: string): boolean => node.type === 'leaf' ? (node.data as { id: string }).id === id : node.data.some(child => contains(child, id));
+	const contains = (node: ISerializedNode, id: string): boolean =>
+		node.type === 'leaf' ? (node.data as { id: string }).id === id : node.data.some(child => contains(child, id));
 	const isPart = (node: ISerializedNode): boolean => node.type === 'branch' || arrangement.isPart((node.data as { id: string }).id);
 	const sizeOf = (node: ISerializedNode) => node.size ?? 0;
-	const donor = children.find(child => contains(child, donorId))
-		?? children.filter(isPart).reduce<ISerializedNode | undefined>((largest, child) => !largest || sizeOf(child) > sizeOf(largest) ? child : largest, undefined);
+	const donor =
+		children.find(child => contains(child, donorId)) ??
+		children
+			.filter(isPart)
+			.reduce<ISerializedNode | undefined>((largest, child) => (!largest || sizeOf(child) > sizeOf(largest) ? child : largest), undefined);
 	if (!donor) {
 		return { children, size };
 	}
 
 	const room = Math.min(requested ?? Math.round(sizeOf(donor) / 2), sizeOf(donor));
-	return { children: children.map(child => child === donor ? { ...child, size: sizeOf(child) - room } : child), size: room };
+	return { children: children.map(child => (child === donor ? { ...child, size: sizeOf(child) - room } : child)), size: room };
 }
 
 /**
@@ -2146,7 +2412,14 @@ function moveInArrangement<T extends IArrangedView>(arrangement: IArrangement<T>
  * column it joins (see {@link giveEvenShare}), or, for a part that keeps its
  * size dropped into a row or column as the one it was in, that size.
  */
-function placeInArrangement<T extends IArrangedView>(arrangement: IArrangement<T>, view: T, getView: (id: string) => T, location: PartGridLocation, adding: boolean, dropped: boolean): void {
+function placeInArrangement<T extends IArrangedView>(
+	arrangement: IArrangement<T>,
+	view: T,
+	getView: (id: string) => T,
+	location: PartGridLocation,
+	adding: boolean,
+	dropped: boolean
+): void {
 	const resolved = dropped ? toEdgeIfNotSplit(arrangement, view, getView, location) : location;
 	// The sizes before, which the other parts make room in proportion to
 	const before = getViewSizes(arrangement.grid);
@@ -2184,14 +2457,21 @@ function getViewSizes<T extends IArrangedView>(grid: SerializableGrid<T>): Map<s
  * Beside a part that takes no part beside it on that side, with no other
  * part beyond it on that side, the edge of the window on that side.
  */
-function toEdgeIfNotSplit<T extends IArrangedView>(arrangement: IArrangement<T>, view: T, getView: (id: string) => T, location: PartGridLocation): PartGridLocation {
+function toEdgeIfNotSplit<T extends IArrangedView>(
+	arrangement: IArrangement<T>,
+	view: T,
+	getView: (id: string) => T,
+	location: PartGridLocation
+): PartGridLocation {
 	if (!hasKey(location, { reference: true }) || arrangement.splits(location.reference, location.direction)) {
 		return location;
 	}
 
 	const grid = arrangement.grid;
 	const reference = getView(location.reference);
-	const beyond = grid.getNeighborViews(reference, location.direction).filter(neighbor => neighbor !== view && arrangement.isPart(neighbor.id) && grid.isViewVisible(neighbor));
+	const beyond = grid
+		.getNeighborViews(reference, location.direction)
+		.filter(neighbor => neighbor !== view && arrangement.isPart(neighbor.id) && grid.isViewVisible(neighbor));
 	return beyond.length ? location : { edge: location.direction };
 }
 
@@ -2201,7 +2481,11 @@ function toEdgeIfNotSplit<T extends IArrangedView>(arrangement: IArrangement<T>,
  */
 function findLineOfView(state: ISerializedGrid, id: string): { readonly path: number[]; readonly orientation: Orientation } | undefined {
 	const isView = (node: ISerializedNode) => node.type === 'leaf' && (node.data as { id: string }).id === id;
-	const findLine = (node: ISerializedNode, orientation: Orientation, path: number[]): { readonly path: number[]; readonly orientation: Orientation } | undefined => {
+	const findLine = (
+		node: ISerializedNode,
+		orientation: Orientation,
+		path: number[]
+	): { readonly path: number[]; readonly orientation: Orientation } | undefined => {
 		if (node.type !== 'branch') {
 			return undefined;
 		}
@@ -2227,7 +2511,13 @@ function findLineOfView(state: ISerializedGrid, id: string): { readonly path: nu
  * the one it was in, keeps the size it had along it instead. Its least and
  * most sizes hold.
  */
-function giveEvenShare<T extends IArrangedView>(arrangement: IArrangement<T>, view: T, before: ReadonlyMap<string, IViewSize>, getView: (id: string) => T, keptAlong?: Orientation): void {
+function giveEvenShare<T extends IArrangedView>(
+	arrangement: IArrangement<T>,
+	view: T,
+	before: ReadonlyMap<string, IViewSize>,
+	getView: (id: string) => T,
+	keptAlong?: Orientation
+): void {
 	const state = arrangement.grid.serialize();
 	const id = view.id;
 	const isView = (node: ISerializedNode) => node.type === 'leaf' && (node.data as { id: string }).id === id;
@@ -2236,7 +2526,8 @@ function giveEvenShare<T extends IArrangedView>(arrangement: IArrangement<T>, vi
 		return;
 	}
 
-	const nodeAt = (path: number[]) => path.reduce<ISerializedNode>((node, index) => (node as Extract<ISerializedNode, { type: 'branch' }>).data[index], state.root);
+	const nodeAt = (path: number[]) =>
+		path.reduce<ISerializedNode>((node, index) => (node as Extract<ISerializedNode, { type: 'branch' }>).data[index], state.root);
 	const branch = nodeAt(line.path) as Extract<ISerializedNode, { type: 'branch' }>;
 	const shows = (node: ISerializedNode) => node.type === 'branch' || node.visible !== false;
 	const isPart = (node: ISerializedNode) => node.type === 'branch' || arrangement.isPart((node.data as { id: string }).id);
@@ -2293,7 +2584,7 @@ function giveEvenShare<T extends IArrangedView>(arrangement: IArrangement<T>, vi
 		const room = total - share - Array.from(fixed).reduce((sum, index) => sum + minimums[index], 0);
 		const weightTotal = free.reduce((sum, index) => sum + weights[index], 0);
 		for (const index of free) {
-			sizes[index] = weightTotal > 0 ? weights[index] * room / weightTotal : room / free.length;
+			sizes[index] = weightTotal > 0 ? (weights[index] * room) / weightTotal : room / free.length;
 			if (sizes[index] < minimums[index]) {
 				sizes[index] = minimums[index];
 				fixed.add(index);
@@ -2313,9 +2604,10 @@ function giveEvenShare<T extends IArrangedView>(arrangement: IArrangement<T>, vi
 	}
 	const resized: ISerializedNode = { ...branch, data: branch.data.map(node => resizedNodes.get(node) ?? node) };
 
-	const replace = (node: ISerializedNode, depth: number): ISerializedNode => depth === line.path.length || node.type !== 'branch'
-		? resized
-		: { ...node, data: node.data.map((child, index) => index === line.path[depth] ? replace(child, depth + 1) : child) };
+	const replace = (node: ISerializedNode, depth: number): ISerializedNode =>
+		depth === line.path.length || node.type !== 'branch'
+			? resized
+			: { ...node, data: node.data.map((child, index) => (index === line.path[depth] ? replace(child, depth + 1) : child)) };
 	arrangement.replace({ ...state, root: replace(state.root, 0) });
 }
 
@@ -2334,7 +2626,6 @@ export interface IPartGridRect {
  * constraints of the cell, and remembers where it was laid out.
  */
 class PreviewView implements IArrangedView {
-
 	readonly element: HTMLElement;
 	readonly minimumWidth: number;
 	readonly maximumWidth: number;

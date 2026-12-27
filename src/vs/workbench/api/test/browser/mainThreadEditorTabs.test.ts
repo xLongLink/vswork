@@ -40,18 +40,17 @@ import { CustomEditorTabInput } from '../../common/extHostTypes.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadEditorTabs', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('ignores only missing modal editor label changes', async () => {
-		const modalGroup = new class extends mock<IEditorGroup>() {
+		const modalGroup = new (class extends mock<IEditorGroup>() {
 			override readonly id = 2;
-		}();
-		const modalEditorPart = new class extends mock<IModalEditorPart>() {
+		})();
+		const modalEditorPart = new (class extends mock<IModalEditorPart>() {
 			override readonly groups = [modalGroup];
-		}();
+		})();
 		let groupsReadCount = 0;
-		const editorGroupsService = new class extends mock<IEditorGroupsService>() {
+		const editorGroupsService = new (class extends mock<IEditorGroupsService>() {
 			override readonly activeModalEditorPart = modalEditorPart;
 			override readonly onDidAddGroup = Event.None;
 			override readonly onDidRemoveGroup = Event.None;
@@ -64,19 +63,15 @@ suite('MainThreadEditorTabs', () => {
 				groupsReadCount++;
 				return [];
 			}
-		}();
+		})();
 		const editorChanges = disposables.add(new Emitter<IEditorsChangeEvent>());
-		const editorService = new class extends mock<IEditorService>() {
+		const editorService = new (class extends mock<IEditorService>() {
 			override readonly onDidEditorsChange = editorChanges.event;
-		}();
+		})();
 		const input = disposables.add(new TestEditorInput(URI.parse('test:modal'), 'testEditor'));
-		disposables.add(new MainThreadEditorTabs(
-			SingleProxyRPCProtocol({}),
-			editorGroupsService,
-			new TestConfigurationService(),
-			new NullLogService(),
-			editorService,
-		));
+		disposables.add(
+			new MainThreadEditorTabs(SingleProxyRPCProtocol({}), editorGroupsService, new TestConfigurationService(), new NullLogService(), editorService)
+		);
 		await Promise.resolve();
 		groupsReadCount = 0;
 
@@ -85,8 +80,8 @@ suite('MainThreadEditorTabs', () => {
 			event: {
 				kind: GroupModelChangeKind.EDITOR_LABEL,
 				editor: input,
-				editorIndex: 0,
-			},
+				editorIndex: 0
+			}
 		});
 		const rebuildsAfterLabelChange = groupsReadCount;
 		editorChanges.fire({
@@ -94,29 +89,44 @@ suite('MainThreadEditorTabs', () => {
 			event: {
 				kind: GroupModelChangeKind.EDITOR_OPEN,
 				editor: input,
-				editorIndex: 0,
-			},
+				editorIndex: 0
+			}
 		});
 
-		assert.deepStrictEqual({
-			rebuildsAfterLabelChange,
-			rebuildsAfterOpen: groupsReadCount,
-		}, {
-			rebuildsAfterLabelChange: 0,
-			rebuildsAfterOpen: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				rebuildsAfterLabelChange,
+				rebuildsAfterOpen: groupsReadCount
+			},
+			{
+				rebuildsAfterLabelChange: 0,
+				rebuildsAfterOpen: 1
+			}
+		);
 	});
 
 	test('updating a background tab does not make it the active tab', async () => {
 		class NamedEditorInput extends TestEditorInput {
 			private _dirty = false;
-			constructor(resource: URI, typeId: string, private _name: string) {
+			constructor(
+				resource: URI,
+				typeId: string,
+				private _name: string
+			) {
 				super(resource, typeId);
 			}
-			override getName(): string { return this._name; }
-			setName(name: string): void { this._name = name; }
-			override isDirty(): boolean { return this._dirty; }
-			setDirty(dirty: boolean): void { this._dirty = dirty; }
+			override getName(): string {
+				return this._name;
+			}
+			setName(name: string): void {
+				this._name = name;
+			}
+			override isDirty(): boolean {
+				return this._dirty;
+			}
+			setDirty(dirty: boolean): void {
+				this._dirty = dirty;
+			}
 		}
 
 		const inputA = disposables.add(new NamedEditorInput(URI.parse('test:a'), 'testEditor', 'Panel A'));
@@ -125,40 +135,56 @@ suite('MainThreadEditorTabs', () => {
 		let sticky = false;
 		let pinned = true;
 
-		const group = new class extends mock<IEditorGroup>() {
+		const group = new (class extends mock<IEditorGroup>() {
 			override readonly id = 1;
-			override get editors() { return [inputA, inputB]; }
-			override isSticky() { return sticky; }
-			override isPinned() { return pinned; }
-			override isActive(editor: EditorInput) { return editor === activeEditor; }
-		}();
-		const editorGroupsService = new class extends mock<IEditorGroupsService>() {
+			override get editors() {
+				return [inputA, inputB];
+			}
+			override isSticky() {
+				return sticky;
+			}
+			override isPinned() {
+				return pinned;
+			}
+			override isActive(editor: EditorInput) {
+				return editor === activeEditor;
+			}
+		})();
+		const editorGroupsService = new (class extends mock<IEditorGroupsService>() {
 			override readonly onDidAddGroup = Event.None;
 			override readonly onDidRemoveGroup = Event.None;
 			override readonly onDidChangeActiveGroup = Event.None;
 			override readonly whenReady = Promise.resolve();
 			override readonly activeModalEditorPart = undefined;
-			override get groups(): readonly IEditorGroup[] { return [group]; }
-			override getGroups(): readonly IEditorGroup[] { return [group]; }
-			override get activeGroup(): IEditorGroup { return group; }
-			override getGroup(): IEditorGroup | undefined { return group; }
-		}();
+			override get groups(): readonly IEditorGroup[] {
+				return [group];
+			}
+			override getGroups(): readonly IEditorGroup[] {
+				return [group];
+			}
+			override get activeGroup(): IEditorGroup {
+				return group;
+			}
+			override getGroup(): IEditorGroup | undefined {
+				return group;
+			}
+		})();
 		const editorChanges = disposables.add(new Emitter<IEditorsChangeEvent>());
-		const editorService = new class extends mock<IEditorService>() {
+		const editorService = new (class extends mock<IEditorService>() {
 			override readonly onDidEditorsChange = editorChanges.event;
-		}();
+		})();
 
 		// Drive a real ext host so the assertions are made against the actual API surface
-		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() { })
+		const extHostEditorTabs = new ExtHostEditorTabs(SingleProxyRPCProtocol(new (class extends mock<MainThreadEditorTabsShape>() {})()));
+		disposables.add(
+			new MainThreadEditorTabs(
+				SingleProxyRPCProtocol(extHostEditorTabs),
+				editorGroupsService,
+				new TestConfigurationService(),
+				new NullLogService(),
+				editorService
+			)
 		);
-		disposables.add(new MainThreadEditorTabs(
-			SingleProxyRPCProtocol(extHostEditorTabs),
-			editorGroupsService,
-			new TestConfigurationService(),
-			new NullLogService(),
-			editorService,
-		));
 		await Promise.resolve();
 
 		const activeTabLabel = () => extHostEditorTabs.tabGroups.activeTabGroup.activeTab?.label;
@@ -201,146 +227,189 @@ suite('MainThreadEditorTabs', () => {
 		});
 		const afterPreviewChange = activeTabLabel();
 
-		assert.deepStrictEqual({
-			initial,
-			afterActivatingB,
-			afterLabelChange,
-			afterDirtyChange,
-			afterStickyChange,
-			afterPreviewChange,
-		}, {
-			initial: 'Panel A',
-			afterActivatingB: 'Panel B',
-			afterLabelChange: 'Panel B',
-			afterDirtyChange: 'Panel B',
-			afterStickyChange: 'Panel B',
-			afterPreviewChange: 'Panel B',
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				afterActivatingB,
+				afterLabelChange,
+				afterDirtyChange,
+				afterStickyChange,
+				afterPreviewChange
+			},
+			{
+				initial: 'Panel A',
+				afterActivatingB: 'Panel B',
+				afterLabelChange: 'Panel B',
+				afterDirtyChange: 'Panel B',
+				afterStickyChange: 'Panel B',
+				afterPreviewChange: 'Panel B'
+			}
+		);
 	});
 
 	test('media preview tabs report the custom editor they replaced', async () => {
 		const instantiationService = workbenchInstantiationService(undefined, disposables);
-		const createWebview = () => new class extends mock<IOverlayWebview>() {
-			override readonly onMessage = Event.None;
-			override dispose() { }
-		}();
+		const createWebview = () =>
+			new (class extends mock<IOverlayWebview>() {
+				override readonly onMessage = Event.None;
+				override dispose() {}
+			})();
 		const image = URI.file('/media/pic.png');
 		const video = URI.file('/media/clip.mp4');
 		const audio = URI.file('/media/tone.wav');
 		const editors: EditorInput[] = [
 			disposables.add(instantiationService.createInstance(ImagePreviewEditorInput, image, undefined)),
 			disposables.add(instantiationService.createInstance(MediaPlayerEditorInput, 'video', video, createWebview())),
-			disposables.add(instantiationService.createInstance(MediaPlayerEditorInput, 'audio', audio, createWebview())),
+			disposables.add(instantiationService.createInstance(MediaPlayerEditorInput, 'audio', audio, createWebview()))
 		];
 
-		const group = new class extends mock<IEditorGroup>() {
+		const group = new (class extends mock<IEditorGroup>() {
 			override readonly id = 1;
-			override get editors() { return editors; }
-			override isSticky() { return false; }
-			override isPinned() { return true; }
-			override isActive(editor: EditorInput) { return editor === editors[0]; }
-		}();
-		const editorGroupsService = new class extends mock<IEditorGroupsService>() {
+			override get editors() {
+				return editors;
+			}
+			override isSticky() {
+				return false;
+			}
+			override isPinned() {
+				return true;
+			}
+			override isActive(editor: EditorInput) {
+				return editor === editors[0];
+			}
+		})();
+		const editorGroupsService = new (class extends mock<IEditorGroupsService>() {
 			override readonly onDidAddGroup = Event.None;
 			override readonly onDidRemoveGroup = Event.None;
 			override readonly onDidChangeActiveGroup = Event.None;
 			override readonly whenReady = Promise.resolve();
 			override readonly activeModalEditorPart = undefined;
-			override get groups(): readonly IEditorGroup[] { return [group]; }
-			override getGroups(): readonly IEditorGroup[] { return [group]; }
-			override get activeGroup(): IEditorGroup { return group; }
-			override getGroup(): IEditorGroup | undefined { return group; }
-		}();
-		const editorService = new class extends mock<IEditorService>() {
+			override get groups(): readonly IEditorGroup[] {
+				return [group];
+			}
+			override getGroups(): readonly IEditorGroup[] {
+				return [group];
+			}
+			override get activeGroup(): IEditorGroup {
+				return group;
+			}
+			override getGroup(): IEditorGroup | undefined {
+				return group;
+			}
+		})();
+		const editorService = new (class extends mock<IEditorService>() {
 			override readonly onDidEditorsChange = Event.None;
-		}();
+		})();
 
-		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() { })
+		const extHostEditorTabs = new ExtHostEditorTabs(SingleProxyRPCProtocol(new (class extends mock<MainThreadEditorTabsShape>() {})()));
+		disposables.add(
+			new MainThreadEditorTabs(
+				SingleProxyRPCProtocol(extHostEditorTabs),
+				editorGroupsService,
+				new TestConfigurationService(),
+				new NullLogService(),
+				editorService
+			)
 		);
-		disposables.add(new MainThreadEditorTabs(
-			SingleProxyRPCProtocol(extHostEditorTabs),
-			editorGroupsService,
-			new TestConfigurationService(),
-			new NullLogService(),
-			editorService,
-		));
 		await Promise.resolve();
 
-		const tabInputs = extHostEditorTabs.tabGroups.all.flatMap(g => g.tabs).map(tab => tab.input instanceof CustomEditorTabInput
-			? { uri: tab.input.uri.toString(), viewType: tab.input.viewType }
-			: tab.input
-		);
+		const tabInputs = extHostEditorTabs.tabGroups.all
+			.flatMap(g => g.tabs)
+			.map(tab => (tab.input instanceof CustomEditorTabInput ? { uri: tab.input.uri.toString(), viewType: tab.input.viewType } : tab.input));
 		assert.deepStrictEqual(tabInputs, [
 			{ uri: image.toString(), viewType: IMAGE_PREVIEW_EDITOR_ID },
 			{ uri: video.toString(), viewType: VIDEO_PREVIEW_EDITOR_ID },
-			{ uri: audio.toString(), viewType: AUDIO_PREVIEW_EDITOR_ID },
+			{ uri: audio.toString(), viewType: AUDIO_PREVIEW_EDITOR_ID }
 		]);
 	});
 
 	test('multi diff tab whose resources changed does not become the active tab', async () => {
 		const resources = observableValue<readonly MultiDiffEditorItem[]>('resources', []);
-		const sourceResolverService = new class extends mock<IMultiDiffSourceResolverService>() {
+		const sourceResolverService = new (class extends mock<IMultiDiffSourceResolverService>() {
 			override resolve() {
 				return Promise.resolve({ resources: new ValueWithChangeEventFromObservable(resources) });
 			}
-		}();
-		const textFileService = new class extends mock<ITextFileService>() {
-			override readonly files = new class extends mock<ITextFileEditorModelManager>() {
+		})();
+		const textFileService = new (class extends mock<ITextFileService>() {
+			override readonly files = new (class extends mock<ITextFileEditorModelManager>() {
 				override readonly onDidChangeDirty = Event.None;
-			}();
-		}();
-		const multiDiffInput = disposables.add(new MultiDiffEditorInput(
-			URI.parse('multi-diff-editor:test'),
-			'Multi Diff',
-			undefined,
-			false,
-			new class extends mock<ITextModelService>() { }(),
-			new class extends mock<ITextResourceConfigurationService>() { }(),
-			createCodeEditorServices(disposables),
-			sourceResolverService,
-			textFileService,
-		));
+			})();
+		})();
+		const multiDiffInput = disposables.add(
+			new MultiDiffEditorInput(
+				URI.parse('multi-diff-editor:test'),
+				'Multi Diff',
+				undefined,
+				false,
+				new (class extends mock<ITextModelService>() {})(),
+				new (class extends mock<ITextResourceConfigurationService>() {})(),
+				createCodeEditorServices(disposables),
+				sourceResolverService,
+				textFileService
+			)
+		);
 		await multiDiffInput.getViewModel();
 
 		const other = disposables.add(new TestEditorInput(URI.parse('test:other'), 'testEditor'));
 		const editors: EditorInput[] = [other];
 		let activeEditor: EditorInput = other;
 
-		const group = new class extends mock<IEditorGroup>() {
+		const group = new (class extends mock<IEditorGroup>() {
 			override readonly id = 1;
-			override get editors() { return editors; }
-			override isSticky() { return false; }
-			override isPinned() { return true; }
-			override isActive(editor: EditorInput) { return editor === activeEditor; }
-		}();
+			override get editors() {
+				return editors;
+			}
+			override isSticky() {
+				return false;
+			}
+			override isPinned() {
+				return true;
+			}
+			override isActive(editor: EditorInput) {
+				return editor === activeEditor;
+			}
+		})();
 		const otherGroupEditors: EditorInput[] = [];
-		const otherGroup = new class extends mock<IEditorGroup>() {
+		const otherGroup = new (class extends mock<IEditorGroup>() {
 			override readonly id = 2;
-			override get editors() { return otherGroupEditors; }
-			override isSticky() { return false; }
-			override isPinned() { return true; }
-			override isActive() { return false; }
-		}();
-		const editorGroupsService = new class extends mock<IEditorGroupsService>() {
+			override get editors() {
+				return otherGroupEditors;
+			}
+			override isSticky() {
+				return false;
+			}
+			override isPinned() {
+				return true;
+			}
+			override isActive() {
+				return false;
+			}
+		})();
+		const editorGroupsService = new (class extends mock<IEditorGroupsService>() {
 			override readonly onDidAddGroup = Event.None;
 			override readonly onDidRemoveGroup = Event.None;
 			override readonly onDidChangeActiveGroup = Event.None;
 			override readonly whenReady = Promise.resolve();
 			override readonly activeModalEditorPart = undefined;
-			override get groups(): readonly IEditorGroup[] { return [group, otherGroup]; }
-			override getGroups(): readonly IEditorGroup[] { return [group, otherGroup]; }
-			override get activeGroup(): IEditorGroup { return group; }
-			override getGroup(id: number): IEditorGroup | undefined { return id === group.id ? group : id === otherGroup.id ? otherGroup : undefined; }
-		}();
+			override get groups(): readonly IEditorGroup[] {
+				return [group, otherGroup];
+			}
+			override getGroups(): readonly IEditorGroup[] {
+				return [group, otherGroup];
+			}
+			override get activeGroup(): IEditorGroup {
+				return group;
+			}
+			override getGroup(id: number): IEditorGroup | undefined {
+				return id === group.id ? group : id === otherGroup.id ? otherGroup : undefined;
+			}
+		})();
 		const editorChanges = disposables.add(new Emitter<IEditorsChangeEvent>());
-		const editorService = new class extends mock<IEditorService>() {
+		const editorService = new (class extends mock<IEditorService>() {
 			override readonly onDidEditorsChange = editorChanges.event;
-		}();
+		})();
 
-		const extHostEditorTabs = new ExtHostEditorTabs(
-			SingleProxyRPCProtocol(new class extends mock<MainThreadEditorTabsShape>() { })
-		);
+		const extHostEditorTabs = new ExtHostEditorTabs(SingleProxyRPCProtocol(new (class extends mock<MainThreadEditorTabsShape>() {})()));
 		let tabUpdateCount = 0;
 		const acceptTabOperation = extHostEditorTabs.$acceptTabOperation.bind(extHostEditorTabs);
 		extHostEditorTabs.$acceptTabOperation = operation => {
@@ -349,13 +418,15 @@ suite('MainThreadEditorTabs', () => {
 			}
 			acceptTabOperation(operation);
 		};
-		const mainThreadEditorTabs = disposables.add(new MainThreadEditorTabs(
-			SingleProxyRPCProtocol(extHostEditorTabs),
-			editorGroupsService,
-			new TestConfigurationService(),
-			new NullLogService(),
-			editorService,
-		));
+		const mainThreadEditorTabs = disposables.add(
+			new MainThreadEditorTabs(
+				SingleProxyRPCProtocol(extHostEditorTabs),
+				editorGroupsService,
+				new TestConfigurationService(),
+				new NullLogService(),
+				editorService
+			)
+		);
 		// eslint-disable-next-line local/code-no-bracket-notation-for-identifiers -- Inspect listener ownership without exposing a test-only API.
 		const multiDiffEditorInputListeners = mainThreadEditorTabs['_multiDiffEditorInputListeners'];
 		await Promise.resolve();
@@ -390,10 +461,13 @@ suite('MainThreadEditorTabs', () => {
 		});
 		const afterLabelChange = extHostEditorTabs.tabGroups.activeTabGroup.activeTab?.label;
 
-		assert.deepStrictEqual({ afterActivatingOther, afterLabelChange }, {
-			afterActivatingOther: other.getName(),
-			afterLabelChange: other.getName(),
-		});
+		assert.deepStrictEqual(
+			{ afterActivatingOther, afterLabelChange },
+			{
+				afterActivatingOther: other.getName(),
+				afterLabelChange: other.getName()
+			}
+		);
 
 		otherGroupEditors.push(multiDiffInput);
 		editorChanges.fire({
@@ -423,7 +497,10 @@ suite('MainThreadEditorTabs', () => {
 
 	test('focus moving to the editor part of another window makes its group the active tab group', async () => {
 		const store = disposables.add(new DisposableStore());
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, store);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			store
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		// The parts resolve the focused window from a test-local source rather than the global document focus
 		class FocusTestEditorParts extends TestEditorParts {
@@ -442,18 +519,26 @@ suite('MainThreadEditorTabs', () => {
 		// The active tab group as the extension host knows it, and the group updates it receives
 		let activeGroupId: number | undefined;
 		const updates: number[] = [];
-		store.add(new MainThreadEditorTabs(SingleProxyRPCProtocol({
-			$acceptEditorTabModel(groups: IEditorTabGroupDto[]) {
-				activeGroupId = groups.find(group => group.isActive)?.groupId ?? activeGroupId;
-			},
-			$acceptTabGroupUpdate(group: IEditorTabGroupDto) {
-				updates.push(group.groupId);
-				if (group.isActive) {
-					activeGroupId = group.groupId;
-				}
-			},
-			$acceptTabOperation() { }
-		}), parts, new TestConfigurationService(), new NullLogService(), editorService));
+		store.add(
+			new MainThreadEditorTabs(
+				SingleProxyRPCProtocol({
+					$acceptEditorTabModel(groups: IEditorTabGroupDto[]) {
+						activeGroupId = groups.find(group => group.isActive)?.groupId ?? activeGroupId;
+					},
+					$acceptTabGroupUpdate(group: IEditorTabGroupDto) {
+						updates.push(group.groupId);
+						if (group.isActive) {
+							activeGroupId = group.groupId;
+						}
+					},
+					$acceptTabOperation() {}
+				}),
+				parts,
+				new TestConfigurationService(),
+				new NullLogService(),
+				editorService
+			)
+		);
 		await Promise.resolve();
 
 		// The editor part of an auxiliary window, created while the main window has focus
@@ -462,7 +547,9 @@ suite('MainThreadEditorTabs', () => {
 		const auxiliaryWindow = iframe.contentWindow!;
 		ensureCodeWindow(auxiliaryWindow, 4749);
 		store.add(registerWindow(auxiliaryWindow));
-		const auxiliaryPart = store.add(instantiationService.createInstance(EditorPart, parts, 'workbench.parts.auxiliaryEditor.test', 'Window 2', auxiliaryWindow.vscodeWindowId));
+		const auxiliaryPart = store.add(
+			instantiationService.createInstance(EditorPart, parts, 'workbench.parts.auxiliaryEditor.test', 'Window 2', auxiliaryWindow.vscodeWindowId)
+		);
 		store.add(parts.registerPart(auxiliaryPart));
 		auxiliaryPart.create(auxiliaryWindow.document.body.appendChild(mainWindow.document.createElement('div')));
 		auxiliaryPart.layout(400, 300, 0, 0);
@@ -481,11 +568,14 @@ suite('MainThreadEditorTabs', () => {
 		updates.length = 0;
 		auxiliaryPart.activateGroup(secondGroupId);
 
-		assert.deepStrictEqual({ knownBeforeFocus, knownAfterFocus, updatesOnFocus, updatesOnActivate: updates }, {
-			knownBeforeFocus: parts.mainPart.activeGroup.id,
-			knownAfterFocus: auxiliaryGroupId,
-			updatesOnFocus: [auxiliaryGroupId],
-			updatesOnActivate: [secondGroupId],
-		});
+		assert.deepStrictEqual(
+			{ knownBeforeFocus, knownAfterFocus, updatesOnFocus, updatesOnActivate: updates },
+			{
+				knownBeforeFocus: parts.mainPart.activeGroup.id,
+				knownAfterFocus: auxiliaryGroupId,
+				updatesOnFocus: [auxiliaryGroupId],
+				updatesOnActivate: [secondGroupId]
+			}
+		);
 	});
 });

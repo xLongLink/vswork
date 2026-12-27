@@ -13,7 +13,15 @@ import { IWorkbenchAssignmentService } from '../../../services/assignment/common
 import { ChatEntitlement, IChatEntitlementService, IQuotaSnapshot, IRateLimitSnapshot } from '../../../services/chat/common/chatEntitlementService.js';
 import { isByokModel } from '../common/chatSelectedModel.js';
 import { isAutoLanguageModel } from '../common/languageModels.js';
-import { ChatInputNotificationActionKind, ChatInputNotificationSeverity, IChatInputNotification, IChatInputNotificationBody, IChatInputNotificationCommandAction, IChatInputNotificationContext, IChatInputNotificationService } from './widget/input/chatInputNotificationService.js';
+import {
+	ChatInputNotificationActionKind,
+	ChatInputNotificationSeverity,
+	IChatInputNotification,
+	IChatInputNotificationBody,
+	IChatInputNotificationCommandAction,
+	IChatInputNotificationContext,
+	IChatInputNotificationService
+} from './widget/input/chatInputNotificationService.js';
 
 const QUOTA_NOTIFICATION_ID = 'copilot.quotaStatus';
 const THRESHOLDS = [50, 75, 90, 95];
@@ -48,7 +56,6 @@ const QUOTA_EXHAUSTED_DISMISSED_STORAGE_KEY = 'chat.quotaNotification.exhaustedD
  * 3. **Rate-limit warning** — info, auto-dismissed on next message.
  */
 export class ChatQuotaNotificationContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.chatQuotaNotification';
 
 	/** Tracks whether the current notification is the quota-exhausted variant. */
@@ -72,7 +79,7 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 		@IChatInputNotificationService private readonly _chatInputNotificationService: IChatInputNotificationService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@IWorkbenchAssignmentService private readonly _assignmentService: IWorkbenchAssignmentService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 
@@ -83,11 +90,13 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 		// Remember when the user dismisses the quota-exceeded notification so it
 		// does not re-appear on the next window reload while quota is still
 		// exhausted. The flag is cleared from `_update` once quota recovers.
-		this._register(this._chatInputNotificationService.onDidDismiss(id => {
-			if (id === QUOTA_NOTIFICATION_ID && this._showingExhausted) {
-				this._setExhaustedDismissed();
-			}
-		}));
+		this._register(
+			this._chatInputNotificationService.onDidDismiss(id => {
+				if (id === QUOTA_NOTIFICATION_ID && this._showingExhausted) {
+					this._setExhaustedDismissed();
+				}
+			})
+		);
 
 		// Check initial state in case quota is already exhausted at startup
 		this._update();
@@ -263,31 +272,47 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 		let actions: IChatInputNotification['actions'];
 
 		if (entitlement === ChatEntitlement.Unknown) {
-			description = localize('quota.exhausted.anonymous', "Sign in to keep going.");
-			actions = [{ kind: ChatInputNotificationActionKind.Command, label: localize('signIn', "Sign In"), commandId: 'workbench.action.chat.triggerSetup' }];
+			description = localize('quota.exhausted.anonymous', 'Sign in to keep going.');
+			actions = [
+				{ kind: ChatInputNotificationActionKind.Command, label: localize('signIn', 'Sign In'), commandId: 'workbench.action.chat.triggerSetup' }
+			];
 		} else if (entitlement === ChatEntitlement.Free) {
-			description = localize('quota.exhausted.free', "Upgrade to keep going.");
-			actions = [{ kind: ChatInputNotificationActionKind.Command, label: localize('upgrade', "Upgrade"), commandId: 'workbench.action.chat.upgradePlan' }];
+			description = localize('quota.exhausted.free', 'Upgrade to keep going.');
+			actions = [
+				{ kind: ChatInputNotificationActionKind.Command, label: localize('upgrade', 'Upgrade'), commandId: 'workbench.action.chat.upgradePlan' }
+			];
 		} else if (this._isManagedPlan(entitlement)) {
-			description = localize('quota.exhausted.managed', "Contact your admin to increase your limits.");
+			description = localize('quota.exhausted.managed', 'Contact your admin to increase your limits.');
 			actions = [];
 		} else if (hadOverage) {
-			description = localize('quota.exhausted.hadOverage', "Increase your budget to keep building.");
-			actions = [{ kind: ChatInputNotificationActionKind.Command, label: localize('manageBudget', "Manage Budget"), commandId: 'workbench.action.chat.manageAdditionalSpend' }];
+			description = localize('quota.exhausted.hadOverage', 'Increase your budget to keep building.');
+			actions = [
+				{
+					kind: ChatInputNotificationActionKind.Command,
+					label: localize('manageBudget', 'Manage Budget'),
+					commandId: 'workbench.action.chat.manageAdditionalSpend'
+				}
+			];
 		} else {
-			description = localize('quota.exhausted.default', "Manage your budget to keep building.");
-			actions = [{ kind: ChatInputNotificationActionKind.Command, label: localize('manageBudget2', "Manage Budget"), commandId: 'workbench.action.chat.manageAdditionalSpend' }];
+			description = localize('quota.exhausted.default', 'Manage your budget to keep building.');
+			actions = [
+				{
+					kind: ChatInputNotificationActionKind.Command,
+					label: localize('manageBudget2', 'Manage Budget'),
+					commandId: 'workbench.action.chat.manageAdditionalSpend'
+				}
+			];
 		}
 
 		this._setNotification({
 			id: QUOTA_NOTIFICATION_ID,
 			telemetryId: 'quotaExhausted',
 			severity: ChatInputNotificationSeverity.Info,
-			message: localize('quota.exhausted.title', "Credit Limit Reached"),
+			message: localize('quota.exhausted.title', 'Credit Limit Reached'),
 			description,
 			actions,
 			dismissible: true,
-			autoDismissOnMessage: true,
+			autoDismissOnMessage: true
 		});
 	}
 
@@ -300,11 +325,11 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 			id: QUOTA_NOTIFICATION_ID,
 			telemetryId: 'overageActivation',
 			severity: ChatInputNotificationSeverity.Info,
-			message: localize('quota.overage.title', "Credit Limit Reached"),
-			description: localize('quota.overage.desc', "Additional budget is now covering extra usage."),
+			message: localize('quota.overage.title', 'Credit Limit Reached'),
+			description: localize('quota.overage.desc', 'Additional budget is now covering extra usage.'),
 			actions: [],
 			dismissible: true,
-			autoDismissOnMessage: true,
+			autoDismissOnMessage: true
 		});
 	}
 
@@ -321,30 +346,44 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 		let actions: IChatInputNotification['actions'];
 
 		if (entitlement === ChatEntitlement.Unknown || entitlement === ChatEntitlement.Free) {
-			description = localize('quota.approaching.free', "Upgrade to continue past the limit.");
-			actions = [{ kind: ChatInputNotificationActionKind.Command, label: localize('upgrade2', "Upgrade"), commandId: 'workbench.action.chat.upgradePlan' }];
+			description = localize('quota.approaching.free', 'Upgrade to continue past the limit.');
+			actions = [
+				{ kind: ChatInputNotificationActionKind.Command, label: localize('upgrade2', 'Upgrade'), commandId: 'workbench.action.chat.upgradePlan' }
+			];
 		} else if (this._isManagedPlan(entitlement)) {
-			description = localize('quota.approaching.managed', "Contact your admin to increase your limits.");
+			description = localize('quota.approaching.managed', 'Contact your admin to increase your limits.');
 			actions = [];
 		} else if (quotas.additionalUsageEnabled) {
-			description = localize('quota.approaching.overageEnabled', "Additional budget is enabled to cover extra usage.");
+			description = localize('quota.approaching.overageEnabled', 'Additional budget is enabled to cover extra usage.');
 			actions = [];
 		} else {
-			description = localize('quota.approaching.default', "Set additional budget to cover extra usage.");
+			description = localize('quota.approaching.default', 'Set additional budget to cover extra usage.');
 			const manageBudgetAction: IChatInputNotificationCommandAction = {
 				kind: ChatInputNotificationActionKind.Command,
-				label: localize('manageBudget3', "Manage Budget"),
-				commandId: 'workbench.action.chat.manageAdditionalSpend',
+				label: localize('manageBudget3', 'Manage Budget'),
+				commandId: 'workbench.action.chat.manageAdditionalSpend'
 			};
 			actions = [manageBudgetAction];
 			const defaultBody: IChatInputNotificationBody = { description, actions };
 			const autoBody: IChatInputNotificationBody = {
-				description: localize('quota.approaching.switchToAuto', "Switch to Auto to reduce credit usage."),
-				actions: [{ kind: ChatInputNotificationActionKind.SwitchToModel, label: localize('switchToAuto', "Switch to Auto"), matchesModel: isAutoLanguageModel }],
+				description: localize('quota.approaching.switchToAuto', 'Switch to Auto to reduce credit usage.'),
+				actions: [
+					{
+						kind: ChatInputNotificationActionKind.SwitchToModel,
+						label: localize('switchToAuto', 'Switch to Auto'),
+						matchesModel: isAutoLanguageModel
+					}
+				]
 			};
 			const fusionBody: IChatInputNotificationBody = {
-				description: localize('quota.approaching.switchToFusion', "Switch to Copilot Fusion to reduce credit usage."),
-				actions: [{ kind: ChatInputNotificationActionKind.SwitchToModel, label: localize('switchToFusion', "Switch to Copilot Fusion"), matchesModel: isAutoLanguageModel }],
+				description: localize('quota.approaching.switchToFusion', 'Switch to Copilot Fusion to reduce credit usage.'),
+				actions: [
+					{
+						kind: ChatInputNotificationActionKind.SwitchToModel,
+						label: localize('switchToFusion', 'Switch to Copilot Fusion'),
+						matchesModel: isAutoLanguageModel
+					}
+				]
 			};
 			const resolveBody: IChatInputNotification['resolveBody'] = context => {
 				if (!isAutoEligible(context)) {
@@ -369,18 +408,18 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 		warning: { percentUsed: number; threshold: number },
 		description: string,
 		actions: IChatInputNotification['actions'],
-		resolveBody?: IChatInputNotification['resolveBody'],
+		resolveBody?: IChatInputNotification['resolveBody']
 	): void {
 		this._setNotification({
 			id: QUOTA_NOTIFICATION_ID,
 			telemetryId: `quotaApproaching${warning.threshold}`,
 			severity: ChatInputNotificationSeverity.Info,
-			message: localize('quota.approaching.title', "Credits at {0}%", warning.percentUsed),
+			message: localize('quota.approaching.title', 'Credits at {0}%', warning.percentUsed),
 			description,
 			actions,
 			resolveBody,
 			dismissible: true,
-			autoDismissOnMessage: true,
+			autoDismissOnMessage: true
 		});
 	}
 
@@ -406,7 +445,7 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 
 	private _checkRateLimitCrossing(
 		snapshot: IRateLimitSnapshot | undefined,
-		prevPercentUsed: number | undefined,
+		prevPercentUsed: number | undefined
 	): { newPrev: number | undefined; warning?: { percentUsed: number; resetDate: string | undefined } } {
 		if (!snapshot || snapshot.unlimited) {
 			return { newPrev: undefined };
@@ -415,22 +454,19 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 		const crossed = this._findCrossedThreshold(percentUsed, prevPercentUsed);
 		return {
 			newPrev: percentUsed,
-			warning: crossed !== undefined
-				? { percentUsed: Math.floor(percentUsed), resetDate: snapshot.resetDate }
-				: undefined,
+			warning: crossed !== undefined ? { percentUsed: Math.floor(percentUsed), resetDate: snapshot.resetDate } : undefined
 		};
 	}
 
 	private _showRateLimitWarning(warning: { percentUsed: number; type: 'session' | 'weekly'; resetDate: string | undefined }): void {
 		this._showingExhausted = false;
 
-		const message = warning.type === 'session'
-			? localize('rateLimit.session', "You've used {0}% of your session rate limit.", warning.percentUsed)
-			: localize('rateLimit.weekly', "You've used {0}% of your weekly rate limit.", warning.percentUsed);
+		const message =
+			warning.type === 'session'
+				? localize('rateLimit.session', "You've used {0}% of your session rate limit.", warning.percentUsed)
+				: localize('rateLimit.weekly', "You've used {0}% of your weekly rate limit.", warning.percentUsed);
 
-		const description = warning.resetDate
-			? localize('rateLimit.resets', "Resets on {0}.", this._formatResetDate(warning.resetDate))
-			: undefined;
+		const description = warning.resetDate ? localize('rateLimit.resets', 'Resets on {0}.', this._formatResetDate(warning.resetDate)) : undefined;
 
 		this._setNotification({
 			id: QUOTA_NOTIFICATION_ID,
@@ -440,7 +476,7 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 			description,
 			actions: [],
 			dismissible: true,
-			autoDismissOnMessage: true,
+			autoDismissOnMessage: true
 		});
 	}
 
@@ -476,11 +512,14 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 			id: QUOTA_NOTIFICATION_ID,
 			telemetryId: 'managedPlanBlocked',
 			severity: ChatInputNotificationSeverity.Info,
-			message: localize('quota.blocked.managed.title', "Usage Blocked"),
-			description: localize('quota.blocked.managed', "Your organization or enterprise has exceeded its Copilot budget. Contact your admin to resume usage."),
+			message: localize('quota.blocked.managed.title', 'Usage Blocked'),
+			description: localize(
+				'quota.blocked.managed',
+				'Your organization or enterprise has exceeded its Copilot budget. Contact your admin to resume usage.'
+			),
 			actions: [],
 			dismissible: true,
-			autoDismissOnMessage: true,
+			autoDismissOnMessage: true
 		});
 	}
 
@@ -488,10 +527,14 @@ export class ChatQuotaNotificationContribution extends Disposable implements IWo
 		const resetDate = new Date(isoDate);
 		const now = new Date();
 		const includeYear = resetDate.getFullYear() !== now.getFullYear();
-		return safeIntl.DateTimeFormat(undefined, includeYear
-			? { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }
-			: { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }
-		).value.format(resetDate);
+		return safeIntl
+			.DateTimeFormat(
+				undefined,
+				includeYear
+					? { month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }
+					: { month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit' }
+			)
+			.value.format(resetDate);
 	}
 
 	private _setNotification(notification: IChatInputNotification): void {

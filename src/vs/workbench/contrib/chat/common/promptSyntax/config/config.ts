@@ -158,7 +158,7 @@ export namespace PromptsConfig {
 
 				// if value can be mapped to a boolean, and the clean
 				// path is not empty, add it to the map
-				if ((booleanValue !== undefined) && cleanPath) {
+				if (booleanValue !== undefined && cleanPath) {
 					paths[cleanPath] = booleanValue;
 				}
 			}
@@ -178,7 +178,7 @@ export namespace PromptsConfig {
 		const defaultSourceFolders = getPromptFileDefaultLocations(type);
 
 		// note! the `value &&` part handles the `undefined`, `null`, and `false` cases
-		if (value && (typeof value === 'object')) {
+		if (value && typeof value === 'object') {
 			const paths: IPromptSourceFolder[] = [];
 			const defaultFolderPathsSet = new Set(defaultSourceFolders.map(f => f.path));
 
@@ -192,7 +192,7 @@ export namespace PromptsConfig {
 			// copy all the enabled paths to the result list
 			for (const [path, enabledValue] of Object.entries(value)) {
 				// we already added the default source folders, so skip them
-				if ((enabledValue === false) || defaultFolderPathsSet.has(path)) {
+				if (enabledValue === false || defaultFolderPathsSet.has(path)) {
 					continue;
 				}
 
@@ -257,7 +257,6 @@ export namespace PromptsConfig {
 		// Return undefined if no valid suggestions were found
 		return Object.keys(suggestions).length > 0 ? suggestions : undefined;
 	}
-
 }
 
 export function getPromptFileLocationsConfigKey(type: PromptsType): string {

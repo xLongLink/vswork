@@ -11,7 +11,6 @@ import { SymbolsTree } from './tree';
 import * as types from './types';
 
 export function activate(context: vscode.ExtensionContext): SymbolTree {
-
 	const tree = new SymbolsTree();
 
 	references.register(tree, context);

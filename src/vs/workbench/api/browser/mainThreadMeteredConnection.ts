@@ -10,7 +10,6 @@ import { ExtHostContext, ExtHostMeteredConnectionShape, MainContext, MainThreadM
 
 @extHostNamedCustomer(MainContext.MainThreadMeteredConnection)
 export class MainThreadMeteredConnection extends Disposable implements MainThreadMeteredConnectionShape {
-
 	private readonly _proxy: ExtHostMeteredConnectionShape;
 
 	constructor(
@@ -25,8 +24,10 @@ export class MainThreadMeteredConnection extends Disposable implements MainThrea
 		this._proxy.$initializeIsConnectionMetered(this.meteredConnectionService.isConnectionMetered);
 
 		// Listen for changes and forward to extension host
-		this._register(this.meteredConnectionService.onDidChangeIsConnectionMetered(isMetered => {
-			this._proxy.$onDidChangeIsConnectionMetered(isMetered);
-		}));
+		this._register(
+			this.meteredConnectionService.onDidChangeIsConnectionMetered(isMetered => {
+				this._proxy.$onDidChangeIsConnectionMetered(isMetered);
+			})
+		);
 	}
 }

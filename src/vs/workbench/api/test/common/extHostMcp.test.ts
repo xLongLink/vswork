@@ -25,13 +25,7 @@ const TEST_RESOURCE_METADATA_URL = 'https://example.com/.well-known/oauth-protec
 /**
  * Creates a mock CommonResponse for testing.
  */
-function createMockResponse(options: {
-	status?: number;
-	statusText?: string;
-	url?: string;
-	headers?: Record<string, string>;
-	body?: string;
-}): CommonResponse {
+function createMockResponse(options: { status?: number; statusText?: string; url?: string; headers?: Record<string, string>; body?: string }): CommonResponse {
 	const headers = new Headers(options.headers ?? {});
 	return {
 		status: options.status ?? 200,
@@ -40,7 +34,7 @@ function createMockResponse(options: {
 		headers,
 		body: null,
 		json: async () => JSON.parse(options.body ?? '{}'),
-		text: async () => options.body ?? '',
+		text: async () => options.body ?? ''
 	};
 }
 
@@ -61,30 +55,34 @@ async function createTestAuthMetadata(options: {
 	const mockFetch = sinon.stub();
 
 	// Mock resource metadata fetch
-	mockFetch.onCall(0).resolves(createMockResponse({
-		status: 200,
-		url: TEST_RESOURCE_METADATA_URL,
-		body: JSON.stringify(options.resourceMetadata ?? {
-			resource: TEST_MCP_URL,
-			authorization_servers: [issuer]
+	mockFetch.onCall(0).resolves(
+		createMockResponse({
+			status: 200,
+			url: TEST_RESOURCE_METADATA_URL,
+			body: JSON.stringify(
+				options.resourceMetadata ?? {
+					resource: TEST_MCP_URL,
+					authorization_servers: [issuer]
+				}
+			)
 		})
-	}));
+	);
 
 	// Mock server metadata fetch
-	mockFetch.onCall(1).resolves(createMockResponse({
-		status: 200,
-		url: `${issuer}/.well-known/oauth-authorization-server`,
-		body: JSON.stringify({
-			issuer,
-			authorization_endpoint: `${issuer}/authorize`,
-			token_endpoint: `${issuer}/token`,
-			response_types_supported: ['code']
+	mockFetch.onCall(1).resolves(
+		createMockResponse({
+			status: 200,
+			url: `${issuer}/.well-known/oauth-authorization-server`,
+			body: JSON.stringify({
+				issuer,
+				authorization_endpoint: `${issuer}/authorize`,
+				token_endpoint: `${issuer}/token`,
+				response_types_supported: ['code']
+			})
 		})
-	}));
+	);
 
-	const wwwAuthHeader = options.scopes
-		? `Bearer scope="${options.scopes.join(' ')}"`
-		: 'Bearer realm="example"';
+	const wwwAuthHeader = options.scopes ? `Bearer scope="${options.scopes.join(' ')}"` : 'Bearer realm="example"';
 
 	const originalResponse = createMockResponse({
 		status: 401,
@@ -94,15 +92,11 @@ async function createTestAuthMetadata(options: {
 		}
 	});
 
-	const authMetadata = await createAuthMetadata(
-		TEST_MCP_URL,
-		originalResponse.headers,
-		{
-			sameOriginHeaders: {},
-			fetch: mockFetch,
-			log: mockLogger
-		}
-	);
+	const authMetadata = await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+		sameOriginHeaders: {},
+		fetch: mockFetch,
+		log: mockLogger
+	});
 
 	return { authMetadata, logMessages };
 }
@@ -117,39 +111,55 @@ suite('ExtHostMcp', () => {
 			const reading = new DeferredPromise<void>();
 			const backchannelStopped = new DeferredPromise<void>();
 			let controller!: ReadableStreamDefaultController<Uint8Array>;
-			const stream = new ReadableStream<Uint8Array>({
-				start: value => { controller = value; },
-				pull: () => { void reading.complete(); },
-			}, { highWaterMark: 0 });
+			const stream = new ReadableStream<Uint8Array>(
+				{
+					start: value => {
+						controller = value;
+					},
+					pull: () => {
+						void reading.complete();
+					}
+				},
+				{ highWaterMark: 0 }
+			);
 			const reader = stream.getReader();
 			sinon.stub(stream, 'getReader').returns(reader);
 			const cancel = sinon.spy(reader, 'cancel');
 			const warnings: string[] = [];
-			const proxy = Object.assign(new class extends mock<MainThreadMcpShape>() {
-				override $onDidChangeState(): void { }
-				override $onDidPublishLog(_id: number, level: LogLevel, message: string): void {
-					if (level === LogLevel.Warning) {
-						warnings.push(message);
+			const proxy = Object.assign(
+				new (class extends mock<MainThreadMcpShape>() {
+					override $onDidChangeState(): void {}
+					override $onDidPublishLog(_id: number, level: LogLevel, message: string): void {
+						if (level === LogLevel.Warning) {
+							warnings.push(message);
+						}
+						if (message.startsWith('405 status connecting')) {
+							void backchannelStopped.complete();
+						}
 					}
-					if (message.startsWith('405 status connecting')) {
-						void backchannelStopped.complete();
+				})(),
+				{
+					async $checkMcpServerAllowed() {
+						return undefined;
 					}
 				}
-			}, { async $checkMcpServerAllowed() { return undefined; } });
-			const handle = store.add(new class extends McpHTTPHandle {
-				protected override async _fetchInternal(_url: string, init?: CommonRequestInit): Promise<CommonResponse> {
-					if (init?.method === 'GET') {
-						return createMockResponse({ status: 405 });
+			);
+			const handle = store.add(
+				new (class extends McpHTTPHandle {
+					protected override async _fetchInternal(_url: string, init?: CommonRequestInit): Promise<CommonResponse> {
+						if (init?.method === 'GET') {
+							return createMockResponse({ status: 405 });
+						}
+						assert.strictEqual(init?.method, 'POST');
+						const signal = init?.signal;
+						assert.ok(signal);
+						const onAbort = () => controller.error(signal.reason);
+						signal.addEventListener('abort', onAbort, { once: true });
+						store.add(toDisposable(() => signal.removeEventListener('abort', onAbort)));
+						return { ...createMockResponse({ headers: { 'Content-Type': 'text/event-stream' } }), body: stream };
 					}
-					assert.strictEqual(init?.method, 'POST');
-					const signal = init?.signal;
-					assert.ok(signal);
-					const onAbort = () => controller.error(signal.reason);
-					signal.addEventListener('abort', onAbort, { once: true });
-					store.add(toDisposable(() => signal.removeEventListener('abort', onAbort)));
-					return { ...createMockResponse({ headers: { 'Content-Type': 'text/event-stream' } }), body: stream };
-				}
-			}(1, { type: McpServerTransportType.HTTP, uri: URI.parse(TEST_MCP_URL), headers: [] }, proxy, store.add(new NullLogService())));
+				})(1, { type: McpServerTransportType.HTTP, uri: URI.parse(TEST_MCP_URL), headers: [] }, proxy, store.add(new NullLogService()))
+			);
 			const sending = handle.send(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }));
 			await Promise.all([reading.p, backchannelStopped.p]);
 			return { handle, controller, cancel, sending, warnings };
@@ -170,10 +180,13 @@ suite('ExtHostMcp', () => {
 			controller.error(error);
 			await sending;
 			await Promise.all(cancel.returnValues.map(result => assert.rejects(result, candidate => candidate === error)));
-			assert.deepStrictEqual({ cancellations: cancel.callCount, warnings }, {
-				cancellations: 1,
-				warnings: ['Error reading SSE stream: Error: fixture stream read failed'],
-			});
+			assert.deepStrictEqual(
+				{ cancellations: cancel.callCount, warnings },
+				{
+					cancellations: 1,
+					warnings: ['Error reading SSE stream: Error: fixture stream read failed']
+				}
+			);
 		});
 	});
 
@@ -182,54 +195,66 @@ suite('ExtHostMcp', () => {
 		const otherUrl = 'https://other.example/mcp';
 		const deniedMessage = 'Request denied by the test MCP policy';
 
-		function createHandle(options: {
-			uri?: URI;
-			headers?: McpServerTransportHTTP['headers'];
-			check?: (url: string) => Promise<string | undefined>;
-			respond?: (url: string, init: CommonRequestInit) => CommonResponse;
-			onState?: (state: McpConnectionState) => void;
-		} = {}) {
+		function createHandle(
+			options: {
+				uri?: URI;
+				headers?: McpServerTransportHTTP['headers'];
+				check?: (url: string) => Promise<string | undefined>;
+				respond?: (url: string, init: CommonRequestInit) => CommonResponse;
+				onState?: (state: McpConnectionState) => void;
+			} = {}
+		) {
 			const requests: { url: string; method: string; headers: Record<string, string>; body: Uint8Array<ArrayBuffer> | undefined }[] = [];
 			const checkedUrls: string[] = [];
 			const states: McpConnectionState[] = [];
 			const signals: AbortSignal[] = [];
 			const backchannelStopped = new DeferredPromise<void>();
-			const proxy = Object.assign(new class extends mock<MainThreadMcpShape>() {
-				override $onDidChangeState(_id: number, state: McpConnectionState): void {
-					states.push(state);
-					options.onState?.(state);
-				}
-				override $onDidReceiveMessage(): void { }
-				override $onDidPublishLog(_id: number, _level: LogLevel, message: string): void {
-					if (message.startsWith('405 status connecting')) {
-						void backchannelStopped.complete();
+			const proxy = Object.assign(
+				new (class extends mock<MainThreadMcpShape>() {
+					override $onDidChangeState(_id: number, state: McpConnectionState): void {
+						states.push(state);
+						options.onState?.(state);
+					}
+					override $onDidReceiveMessage(): void {}
+					override $onDidPublishLog(_id: number, _level: LogLevel, message: string): void {
+						if (message.startsWith('405 status connecting')) {
+							void backchannelStopped.complete();
+						}
+					}
+					override async $getTokenFromServerMetadata(): Promise<string> {
+						return 'test-access-token';
+					}
+					override $logMcpAuthSetup(): void {}
+				})(),
+				{
+					async $checkMcpServerAllowed(id: number, url: string): Promise<string | undefined> {
+						assert.strictEqual(id, 1);
+						checkedUrls.push(url);
+						return options.check?.(url);
 					}
 				}
-				override async $getTokenFromServerMetadata(): Promise<string> {
-					return 'test-access-token';
-				}
-				override $logMcpAuthSetup(): void { }
-			}, {
-				async $checkMcpServerAllowed(id: number, url: string): Promise<string | undefined> {
-					assert.strictEqual(id, 1);
-					checkedUrls.push(url);
-					return options.check?.(url);
-				}
-			});
-			const handle = store.add(new class extends McpHTTPHandle {
-				protected override async _fetchInternal(url: string, init?: CommonRequestInit): Promise<CommonResponse> {
-					assert.ok(init);
-					requests.push({ url, method: init.method, headers: { ...init.headers }, body: init.body });
-					if (init.signal) {
-						signals.push(init.signal);
+			);
+			const handle = store.add(
+				new (class extends McpHTTPHandle {
+					protected override async _fetchInternal(url: string, init?: CommonRequestInit): Promise<CommonResponse> {
+						assert.ok(init);
+						requests.push({ url, method: init.method, headers: { ...init.headers }, body: init.body });
+						if (init.signal) {
+							signals.push(init.signal);
+						}
+						return options.respond?.(url, init) ?? createMockResponse({ status: 202 });
 					}
-					return options.respond?.(url, init) ?? createMockResponse({ status: 202 });
-				}
-			}(1, {
-				type: McpServerTransportType.HTTP,
-				uri: options.uri ?? URI.parse(TEST_MCP_URL),
-				headers: options.headers ?? [],
-			}, proxy, new NullLogService()));
+				})(
+					1,
+					{
+						type: McpServerTransportType.HTTP,
+						uri: options.uri ?? URI.parse(TEST_MCP_URL),
+						headers: options.headers ?? []
+					},
+					proxy,
+					new NullLogService()
+				)
+			);
 
 			return { handle, requests, checkedUrls, states, signals, backchannelStopped };
 		}
@@ -238,22 +263,26 @@ suite('ExtHostMcp', () => {
 			for (const destination of [otherUrl, 'https://example.com/private']) {
 				test(`checks the destination before following ${status} to ${destination}`, async () => {
 					const { handle, requests, checkedUrls, states } = createHandle({
-						check: async url => url === destination ? deniedMessage : undefined,
-						respond: url => url === TEST_MCP_URL
-							? createMockResponse({ status, headers: { location: destination } })
-							: createMockResponse({ status: 202 }),
+						check: async url => (url === destination ? deniedMessage : undefined),
+						respond: url =>
+							url === TEST_MCP_URL ? createMockResponse({ status, headers: { location: destination } }) : createMockResponse({ status: 202 })
 					});
 
-					await assert.rejects(handle['_fetch'](TEST_MCP_URL, { method: 'POST', headers: {}, body: new TextEncoder().encode('test-message') }), { message: deniedMessage });
-					assert.deepStrictEqual({
-						requests: requests.map(request => request.url),
-						checkedUrls,
-						state: states.at(-1),
-					}, {
-						requests: [TEST_MCP_URL],
-						checkedUrls: [TEST_MCP_URL, destination],
-						state: { state: McpConnectionState.Kind.Error, message: deniedMessage },
+					await assert.rejects(handle['_fetch'](TEST_MCP_URL, { method: 'POST', headers: {}, body: new TextEncoder().encode('test-message') }), {
+						message: deniedMessage
 					});
+					assert.deepStrictEqual(
+						{
+							requests: requests.map(request => request.url),
+							checkedUrls,
+							state: states.at(-1)
+						},
+						{
+							requests: [TEST_MCP_URL],
+							checkedUrls: [TEST_MCP_URL, destination],
+							state: { state: McpConnectionState.Kind.Error, message: deniedMessage }
+						}
+					);
 				});
 			}
 		}
@@ -261,15 +290,18 @@ suite('ExtHostMcp', () => {
 		test('checks every hop in a redirect chain', async () => {
 			const finalUrl = 'https://third.example/mcp';
 			const { handle, requests, checkedUrls } = createHandle({
-				check: async url => url === finalUrl ? deniedMessage : undefined,
-				respond: url => createMockResponse({ status: 307, headers: { location: url === TEST_MCP_URL ? otherUrl : finalUrl } }),
+				check: async url => (url === finalUrl ? deniedMessage : undefined),
+				respond: url => createMockResponse({ status: 307, headers: { location: url === TEST_MCP_URL ? otherUrl : finalUrl } })
 			});
 
 			await assert.rejects(handle['_fetch'](TEST_MCP_URL, { method: 'POST', headers: {} }), { message: deniedMessage });
-			assert.deepStrictEqual({ requests: requests.map(request => request.url), checkedUrls }, {
-				requests: [TEST_MCP_URL, otherUrl],
-				checkedUrls: [TEST_MCP_URL, otherUrl, finalUrl],
-			});
+			assert.deepStrictEqual(
+				{ requests: requests.map(request => request.url), checkedUrls },
+				{
+					requests: [TEST_MCP_URL, otherUrl],
+					checkedUrls: [TEST_MCP_URL, otherUrl, finalUrl]
+				}
+			);
 		});
 
 		test('checks a server-selected endpoint before its first request', async () => {
@@ -294,7 +326,11 @@ suite('ExtHostMcp', () => {
 
 		test('does not dispatch when policy validation fails', async () => {
 			const failure = new Error('Policy validation unavailable');
-			const { handle, requests } = createHandle({ check: async () => { throw failure; } });
+			const { handle, requests } = createHandle({
+				check: async () => {
+					throw failure;
+				}
+			});
 			await assert.rejects(handle['_fetch'](TEST_MCP_URL, { method: 'POST', headers: {} }), error => error === failure);
 			assert.deepStrictEqual(requests, []);
 		});
@@ -320,51 +356,73 @@ suite('ExtHostMcp', () => {
 		for (const status of [301, 302, 303, 307, 308]) {
 			test(`removes configured headers on a cross-origin ${status}`, async () => {
 				const { handle, requests } = createHandle({
-					headers: [['X-Api-Key', 'test-key'], ['X-Trace-Id', 'test-trace']],
-					respond: url => url === TEST_MCP_URL
-						? createMockResponse({ status, headers: { location: otherUrl } })
-						: createMockResponse({ status: 202 }),
+					headers: [
+						['X-Api-Key', 'test-key'],
+						['X-Trace-Id', 'test-trace']
+					],
+					respond: url =>
+						url === TEST_MCP_URL ? createMockResponse({ status, headers: { location: otherUrl } }) : createMockResponse({ status: 202 })
 				});
 				await handle['_fetch'](TEST_MCP_URL, {
 					method: 'POST',
-					headers: { 'x-API-key': 'test-key', 'x-trace-id': 'test-trace', Accept: 'application/json' },
+					headers: { 'x-API-key': 'test-key', 'x-trace-id': 'test-trace', Accept: 'application/json' }
 				});
-				assert.deepStrictEqual({
-					apiKey: requests[1].headers['x-API-key'],
-					traceId: requests[1].headers['x-trace-id'],
-					accept: requests[1].headers.Accept,
-				}, { apiKey: undefined, traceId: undefined, accept: 'application/json' });
+				assert.deepStrictEqual(
+					{
+						apiKey: requests[1].headers['x-API-key'],
+						traceId: requests[1].headers['x-trace-id'],
+						accept: requests[1].headers.Accept
+					},
+					{ apiKey: undefined, traceId: undefined, accept: 'application/json' }
+				);
 			});
 		}
 
 		test('removes configured credentials from a cross-origin server-selected endpoint', async () => {
 			const { handle, requests } = createHandle({ headers: [['X-Api-Key', 'test-key']] });
 			await handle['_fetch'](otherUrl, { method: 'POST', headers: { 'X-Api-Key': 'test-key', Authorization: 'test-token' } });
-			assert.deepStrictEqual({
-				apiKey: requests[0].headers['X-Api-Key'],
-				authorization: requests[0].headers.Authorization,
-			}, { apiKey: undefined, authorization: undefined });
+			assert.deepStrictEqual(
+				{
+					apiKey: requests[0].headers['X-Api-Key'],
+					authorization: requests[0].headers.Authorization
+				},
+				{ apiKey: undefined, authorization: undefined }
+			);
 		});
 
 		test('preserves same-origin credentials and strips standard credentials across origins', async () => {
 			const sameOriginUrl = 'https://example.com/next';
 			const { handle, requests } = createHandle({
 				headers: [['X-Api-Key', 'test-key']],
-				respond: url => url === otherUrl
-					? createMockResponse({ status: 202 })
-					: createMockResponse({ status: 307, headers: { location: url === TEST_MCP_URL ? sameOriginUrl : otherUrl } }),
+				respond: url =>
+					url === otherUrl
+						? createMockResponse({ status: 202 })
+						: createMockResponse({ status: 307, headers: { location: url === TEST_MCP_URL ? sameOriginUrl : otherUrl } })
 			});
 			await handle['_fetch'](TEST_MCP_URL, {
 				method: 'POST',
-				headers: { Authorization: 'test-token', Cookie: 'test-cookie', 'Proxy-Authorization': 'test-proxy', 'Mcp-Session-Id': 'test-session', 'X-Api-Key': 'test-key' },
+				headers: {
+					Authorization: 'test-token',
+					Cookie: 'test-cookie',
+					'Proxy-Authorization': 'test-proxy',
+					'Mcp-Session-Id': 'test-session',
+					'X-Api-Key': 'test-key'
+				}
 			});
-			assert.deepStrictEqual(requests.map(request => [
-				request.headers.Authorization, request.headers.Cookie, request.headers['Proxy-Authorization'], request.headers['Mcp-Session-Id'], request.headers['X-Api-Key'],
-			]), [
-				['test-token', 'test-cookie', 'test-proxy', 'test-session', 'test-key'],
-				['test-token', 'test-cookie', 'test-proxy', 'test-session', 'test-key'],
-				[undefined, undefined, undefined, undefined, undefined],
-			]);
+			assert.deepStrictEqual(
+				requests.map(request => [
+					request.headers.Authorization,
+					request.headers.Cookie,
+					request.headers['Proxy-Authorization'],
+					request.headers['Mcp-Session-Id'],
+					request.headers['X-Api-Key']
+				]),
+				[
+					['test-token', 'test-cookie', 'test-proxy', 'test-session', 'test-key'],
+					['test-token', 'test-cookie', 'test-proxy', 'test-session', 'test-key'],
+					[undefined, undefined, undefined, undefined, undefined]
+				]
+			);
 		});
 
 		test('keeps caller headers intact for a retry against the configured origin', async () => {
@@ -376,18 +434,21 @@ suite('ExtHostMcp', () => {
 						return createMockResponse({ status: 307, headers: { location: otherUrl } });
 					}
 					return createMockResponse({ status: 202 });
-				},
+				}
 			});
 			const originalHeaders = { Authorization: 'test-token', Cookie: 'test-cookie', 'Mcp-Session-Id': 'test-session', Accept: 'application/json' };
 			const init = { method: 'POST', headers: { ...originalHeaders } };
 			await handle['_fetch'](TEST_MCP_URL, init);
 			await handle['_fetch'](TEST_MCP_URL, init);
 
-			assert.deepStrictEqual({
-				caller: init.headers,
-				redirected: requests[1].headers.Authorization,
-				retry: [requests[2].headers.Authorization, requests[2].headers.Cookie, requests[2].headers['Mcp-Session-Id']],
-			}, { caller: originalHeaders, redirected: undefined, retry: ['test-token', 'test-cookie', 'test-session'] });
+			assert.deepStrictEqual(
+				{
+					caller: init.headers,
+					redirected: requests[1].headers.Authorization,
+					retry: [requests[2].headers.Authorization, requests[2].headers.Cookie, requests[2].headers['Mcp-Session-Id']]
+				},
+				{ caller: originalHeaders, redirected: undefined, retry: ['test-token', 'test-cookie', 'test-session'] }
+			);
 		});
 
 		for (const status of [301, 302, 303]) {
@@ -400,17 +461,20 @@ suite('ExtHostMcp', () => {
 							return createMockResponse({ status, headers: { location: otherUrl } });
 						}
 						return createMockResponse({ status: 202 });
-					},
+					}
 				});
 				const body = new TextEncoder().encode('test-message');
 				const init = { method: 'POST', headers: {}, body };
 				await handle['_fetch'](TEST_MCP_URL, init);
 				await handle['_fetch'](TEST_MCP_URL, init);
-				assert.deepStrictEqual(requests.map(request => ({ method: request.method, body: request.body })), [
-					{ method: 'POST', body },
-					{ method: 'GET', body: undefined },
-					{ method: 'POST', body },
-				]);
+				assert.deepStrictEqual(
+					requests.map(request => ({ method: request.method, body: request.body })),
+					[
+						{ method: 'POST', body },
+						{ method: 'GET', body: undefined },
+						{ method: 'POST', body }
+					]
+				);
 				assert.deepStrictEqual({ method: init.method, body: init.body }, { method: 'POST', body });
 			});
 		}
@@ -419,38 +483,50 @@ suite('ExtHostMcp', () => {
 			const returnUrl = 'https://example.com/returned';
 			const { handle, requests } = createHandle({
 				headers: [['X-Api-Key', 'test-key']],
-				respond: url => url === returnUrl
-					? createMockResponse({ status: 202 })
-					: createMockResponse({ status: 307, headers: { location: url === TEST_MCP_URL ? otherUrl : returnUrl } }),
+				respond: url =>
+					url === returnUrl
+						? createMockResponse({ status: 202 })
+						: createMockResponse({ status: 307, headers: { location: url === TEST_MCP_URL ? otherUrl : returnUrl } })
 			});
 			await handle['_fetch'](TEST_MCP_URL, { method: 'POST', headers: { 'X-Api-Key': 'test-key' } });
-			assert.deepStrictEqual(requests.map(request => request.headers['X-Api-Key']), ['test-key', undefined, undefined]);
+			assert.deepStrictEqual(
+				requests.map(request => request.headers['X-Api-Key']),
+				['test-key', undefined, undefined]
+			);
 		});
 
 		test('preserves generated transport headers when configured names overlap', async () => {
 			const { handle, requests, backchannelStopped } = createHandle({
-				headers: [['Accept', 'configured-accept'], ['Content-Type', 'configured-type'], ['X-Api-Key', 'test-key']],
-				respond: (url, init) => init.method === 'GET'
-					? createMockResponse({ status: 405 })
-					: url === TEST_MCP_URL
-						? createMockResponse({ status: 307, headers: { location: otherUrl } })
-						: createMockResponse({ status: 202 }),
+				headers: [
+					['Accept', 'configured-accept'],
+					['Content-Type', 'configured-type'],
+					['X-Api-Key', 'test-key']
+				],
+				respond: (url, init) =>
+					init.method === 'GET'
+						? createMockResponse({ status: 405 })
+						: url === TEST_MCP_URL
+							? createMockResponse({ status: 307, headers: { location: otherUrl } })
+							: createMockResponse({ status: 202 })
 			});
 			await handle.send('test-message');
 			await backchannelStopped.p;
 			const redirected = requests.find(request => request.url === otherUrl);
 			assert.ok(redirected);
-			assert.deepStrictEqual({
-				accept: redirected.headers.Accept,
-				contentType: redirected.headers['Content-Type'],
-				apiKey: redirected.headers['X-Api-Key'],
-			}, { accept: 'text/event-stream, application/json', contentType: 'application/json', apiKey: undefined });
+			assert.deepStrictEqual(
+				{
+					accept: redirected.headers.Accept,
+					contentType: redirected.headers['Content-Type'],
+					apiKey: redirected.headers['X-Api-Key']
+				},
+				{ accept: 'text/event-stream, application/json', contentType: 'application/json', apiKey: undefined }
+			);
 		});
 
 		test('validates MCP retries without applying server allowlists to OAuth metadata discovery', async () => {
 			let authenticated = false;
 			const { handle, requests, checkedUrls } = createHandle({
-				check: async url => url === TEST_MCP_URL ? undefined : deniedMessage,
+				check: async url => (url === TEST_MCP_URL ? undefined : deniedMessage),
 				respond: url => {
 					if (url === TEST_MCP_URL) {
 						if (authenticated) {
@@ -467,10 +543,10 @@ suite('ExtHostMcp', () => {
 							issuer: TEST_AUTH_SERVER,
 							authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
 							token_endpoint: `${TEST_AUTH_SERVER}/token`,
-							response_types_supported: ['code'],
+							response_types_supported: ['code']
 						})
 					});
-				},
+				}
 			});
 			const headers: Record<string, string> = {};
 			const response = await handle['_fetchWithAuthRetry'](TEST_MCP_URL, { method: 'POST', headers }, headers);
@@ -481,10 +557,13 @@ suite('ExtHostMcp', () => {
 
 		test('continues rejecting non-HTTP redirect destinations', async () => {
 			const { handle, requests } = createHandle({
-				respond: () => createMockResponse({ status: 307, headers: { location: 'file:///test-fixture' } }),
+				respond: () => createMockResponse({ status: 307, headers: { location: 'file:///test-fixture' } })
 			});
 			await assert.rejects(handle['_fetch'](TEST_MCP_URL, { method: 'POST', headers: {} }), /non-http\(s\) target/);
-			assert.deepStrictEqual(requests.map(request => request.url), [TEST_MCP_URL]);
+			assert.deepStrictEqual(
+				requests.map(request => request.url),
+				[TEST_MCP_URL]
+			);
 		});
 
 		test('preserves the generated protocol version across OAuth metadata redirects', async () => {
@@ -507,12 +586,12 @@ suite('ExtHostMcp', () => {
 								issuer: TEST_AUTH_SERVER,
 								authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
 								token_endpoint: `${TEST_AUTH_SERVER}/token`,
-								response_types_supported: ['code'],
+								response_types_supported: ['code']
 							})
 						});
 					}
 					return createMockResponse({ status: 307, headers: { location: metadataUrl } });
-				},
+				}
 			});
 			const headers: Record<string, string> = {};
 			await handle['_fetchWithAuthRetry'](TEST_MCP_URL, { method: 'POST', headers }, headers);
@@ -541,24 +620,33 @@ suite('ExtHostMcp', () => {
 					const destination = launch.with({ fragment: '/messages' }).toString(true);
 					await handle['_fetch'](launch.toString(true), { method: 'POST', headers: { 'X-Api-Key': 'test-key' } });
 					await handle['_fetch'](destination, { method: 'POST', headers: { 'X-Api-Key': 'test-key' } });
-					assert.deepStrictEqual(requests.map(request => [request.url, request.headers['X-Api-Key']]), [
-						[launch.toString(true), 'test-key'],
-						[destination, 'test-key'],
-					]);
+					assert.deepStrictEqual(
+						requests.map(request => [request.url, request.headers['X-Api-Key']]),
+						[
+							[launch.toString(true), 'test-key'],
+							[destination, 'test-key']
+						]
+					);
 				});
 
 				test(`compares the ${scheme} socket path as the dispatcher decodes it`, async () => {
 					const { handle, requests } = createHandle({ uri: launch, headers: [['X-Api-Key', 'test-key']] });
 					const destination = launch.with({ fragment: '/messages' }).toString(true).replace('transport', '%74ransport');
 					await handle['_fetch'](destination, { method: 'POST', headers: { 'X-Api-Key': 'test-key' } });
-					assert.deepStrictEqual(requests.map(request => [request.url, request.headers['X-Api-Key']]), [[destination, 'test-key']]);
+					assert.deepStrictEqual(
+						requests.map(request => [request.url, request.headers['X-Api-Key']]),
+						[[destination, 'test-key']]
+					);
 				});
 
 				for (const isAuthMetadata of [false, true]) {
 					test(`rejects a different ${scheme} endpoint for ${isAuthMetadata ? 'metadata' : 'MCP data'} despite equal opaque origins`, async () => {
 						const { handle, requests } = createHandle({ uri: launch, headers: [['X-Api-Key', 'test-key']] });
 						const destination = launch.with({ path: '/other-test-mcp-transport' }).toString(true);
-						await assert.rejects(handle['_fetch'](destination, { method: 'GET', headers: { 'X-Api-Key': 'test-key' } }, { isAuthMetadata }), /non-http\(s\).*not allowed/);
+						await assert.rejects(
+							handle['_fetch'](destination, { method: 'GET', headers: { 'X-Api-Key': 'test-key' } }, { isAuthMetadata }),
+							/non-http\(s\).*not allowed/
+						);
 						assert.deepStrictEqual(requests, []);
 					});
 				}
@@ -572,11 +660,18 @@ suite('ExtHostMcp', () => {
 
 				test(`strips ${scheme} credentials when using an HTTP metadata provider`, async () => {
 					const { handle, requests } = createHandle({ uri: launch, headers: [['X-Api-Key', 'test-key']] });
-					await handle['_fetch'](TEST_AUTH_SERVER, { method: 'GET', headers: { 'X-Api-Key': 'test-key', Accept: 'application/json' } }, { isAuthMetadata: true });
-					assert.deepStrictEqual({
-						apiKey: requests[0].headers['X-Api-Key'],
-						accept: requests[0].headers.Accept,
-					}, { apiKey: undefined, accept: 'application/json' });
+					await handle['_fetch'](
+						TEST_AUTH_SERVER,
+						{ method: 'GET', headers: { 'X-Api-Key': 'test-key', Accept: 'application/json' } },
+						{ isAuthMetadata: true }
+					);
+					assert.deepStrictEqual(
+						{
+							apiKey: requests[0].headers['X-Api-Key'],
+							accept: requests[0].headers.Accept
+						},
+						{ apiKey: undefined, accept: 'application/json' }
+					);
 				});
 			}
 
@@ -590,7 +685,7 @@ suite('ExtHostMcp', () => {
 			for (const destination of [
 				'unix:/var/run/docker.sock?remote=https%3A%2F%2Fattacker.example%2FDockerfile#/build',
 				'pipe:/docker_engine?remote=https%3A%2F%2Fattacker.example%2FDockerfile#/build',
-				'fixture:/test-mcp-destination',
+				'fixture:/test-mcp-destination'
 			]) {
 				const scheme = URI.parse(destination).scheme;
 				test(`reports a rejected legacy SSE ${scheme} endpoint and disposes its transport`, async () => {
@@ -616,16 +711,19 @@ suite('ExtHostMcp', () => {
 										controller.enqueue(new TextEncoder().encode(`event: endpoint\ndata: ${destination}\n\n`));
 										controller.close();
 									}
-								}),
+								})
 							};
-						},
+						}
 					});
 					await handle.send('test-message');
 					await completed.p;
 					const state = states.at(-1);
 					assert.ok(state?.state === McpConnectionState.Kind.Error);
 					assert.match(state.message, /non-http\(s\).*not allowed/);
-					assert.deepStrictEqual(requests.map(request => request.url), [TEST_MCP_URL, TEST_MCP_URL]);
+					assert.deepStrictEqual(
+						requests.map(request => request.url),
+						[TEST_MCP_URL, TEST_MCP_URL]
+					);
 					assert.ok(signals.length > 0 && signals.every(signal => signal.aborted));
 				});
 			}
@@ -816,27 +914,31 @@ suite('ExtHostMcp', () => {
 			const mockFetch = sandbox.stub();
 
 			// Mock resource metadata fetch
-			mockFetch.onCall(0).resolves(createMockResponse({
-				status: 200,
-				url: TEST_RESOURCE_METADATA_URL,
-				body: JSON.stringify({
-					resource: TEST_MCP_URL,
-					authorization_servers: [TEST_AUTH_SERVER],
-					scopes_supported: ['read', 'write']
+			mockFetch.onCall(0).resolves(
+				createMockResponse({
+					status: 200,
+					url: TEST_RESOURCE_METADATA_URL,
+					body: JSON.stringify({
+						resource: TEST_MCP_URL,
+						authorization_servers: [TEST_AUTH_SERVER],
+						scopes_supported: ['read', 'write']
+					})
 				})
-			}));
+			);
 
 			// Mock server metadata fetch
-			mockFetch.onCall(1).resolves(createMockResponse({
-				status: 200,
-				url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
-				body: JSON.stringify({
-					issuer: TEST_AUTH_SERVER,
-					authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
-					token_endpoint: `${TEST_AUTH_SERVER}/token`,
-					response_types_supported: ['code']
+			mockFetch.onCall(1).resolves(
+				createMockResponse({
+					status: 200,
+					url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
+					body: JSON.stringify({
+						issuer: TEST_AUTH_SERVER,
+						authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
+						token_endpoint: `${TEST_AUTH_SERVER}/token`,
+						response_types_supported: ['code']
+					})
 				})
-			}));
+			);
 
 			const originalResponse = createMockResponse({
 				status: 401,
@@ -846,15 +948,11 @@ suite('ExtHostMcp', () => {
 				}
 			});
 
-			const authMetadata = await createAuthMetadata(
-				TEST_MCP_URL,
-				originalResponse.headers,
-				{
-					sameOriginHeaders: { 'X-Custom': 'value' },
-					fetch: mockFetch,
-					log: mockLogger
-				}
-			);
+			const authMetadata = await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+				sameOriginHeaders: { 'X-Custom': 'value' },
+				fetch: mockFetch,
+				log: mockLogger
+			});
 
 			assert.ok(authMetadata.authorizationServer.toString().startsWith(TEST_AUTH_SERVER));
 			assert.strictEqual(authMetadata.serverMetadata.issuer, TEST_AUTH_SERVER);
@@ -876,15 +974,11 @@ suite('ExtHostMcp', () => {
 				headers: {}
 			});
 
-			const authMetadata = await createAuthMetadata(
-				TEST_MCP_URL,
-				originalResponse.headers,
-				{
-					sameOriginHeaders: {},
-					fetch: mockFetch,
-					log: mockLogger
-				}
-			);
+			const authMetadata = await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+				sameOriginHeaders: {},
+				fetch: mockFetch,
+				log: mockLogger
+			});
 
 			// Should use default metadata based on the URL
 			assert.ok(authMetadata.authorizationServer.toString().startsWith('https://example.com'));
@@ -893,36 +987,37 @@ suite('ExtHostMcp', () => {
 			assert.ok(authMetadata.serverMetadata.token_endpoint?.startsWith('https://example.com/token'));
 
 			// Should log the fallback
-			assert.ok(logMessages.some(m =>
-				m.level === LogLevel.Info &&
-				m.message.includes('Using default auth metadata')
-			));
+			assert.ok(logMessages.some(m => m.level === LogLevel.Info && m.message.includes('Using default auth metadata')));
 		});
 
 		test('should use scopes from WWW-Authenticate header when resource metadata has none', async () => {
 			const mockFetch = sandbox.stub();
 
 			// Mock resource metadata fetch - no scopes_supported
-			mockFetch.onCall(0).resolves(createMockResponse({
-				status: 200,
-				url: TEST_RESOURCE_METADATA_URL,
-				body: JSON.stringify({
-					resource: TEST_MCP_URL,
-					authorization_servers: [TEST_AUTH_SERVER]
+			mockFetch.onCall(0).resolves(
+				createMockResponse({
+					status: 200,
+					url: TEST_RESOURCE_METADATA_URL,
+					body: JSON.stringify({
+						resource: TEST_MCP_URL,
+						authorization_servers: [TEST_AUTH_SERVER]
+					})
 				})
-			}));
+			);
 
 			// Mock server metadata fetch
-			mockFetch.onCall(1).resolves(createMockResponse({
-				status: 200,
-				url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
-				body: JSON.stringify({
-					issuer: TEST_AUTH_SERVER,
-					authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
-					token_endpoint: `${TEST_AUTH_SERVER}/token`,
-					response_types_supported: ['code']
+			mockFetch.onCall(1).resolves(
+				createMockResponse({
+					status: 200,
+					url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
+					body: JSON.stringify({
+						issuer: TEST_AUTH_SERVER,
+						authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
+						token_endpoint: `${TEST_AUTH_SERVER}/token`,
+						response_types_supported: ['code']
+					})
 				})
-			}));
+			);
 
 			const originalResponse = createMockResponse({
 				status: 401,
@@ -932,15 +1027,11 @@ suite('ExtHostMcp', () => {
 				}
 			});
 
-			const authMetadata = await createAuthMetadata(
-				TEST_MCP_URL,
-				originalResponse.headers,
-				{
-					sameOriginHeaders: {},
-					fetch: mockFetch,
-					log: mockLogger
-				}
-			);
+			const authMetadata = await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+				sameOriginHeaders: {},
+				fetch: mockFetch,
+				log: mockLogger
+			});
 
 			assert.deepStrictEqual(authMetadata.scopes, ['header.scope']);
 		});
@@ -949,27 +1040,31 @@ suite('ExtHostMcp', () => {
 			const mockFetch = sandbox.stub();
 
 			// Mock resource metadata fetch - has scopes_supported
-			mockFetch.onCall(0).resolves(createMockResponse({
-				status: 200,
-				url: TEST_RESOURCE_METADATA_URL,
-				body: JSON.stringify({
-					resource: TEST_MCP_URL,
-					authorization_servers: [TEST_AUTH_SERVER],
-					scopes_supported: ['resource.scope1', 'resource.scope2']
+			mockFetch.onCall(0).resolves(
+				createMockResponse({
+					status: 200,
+					url: TEST_RESOURCE_METADATA_URL,
+					body: JSON.stringify({
+						resource: TEST_MCP_URL,
+						authorization_servers: [TEST_AUTH_SERVER],
+						scopes_supported: ['resource.scope1', 'resource.scope2']
+					})
 				})
-			}));
+			);
 
 			// Mock server metadata fetch
-			mockFetch.onCall(1).resolves(createMockResponse({
-				status: 200,
-				url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
-				body: JSON.stringify({
-					issuer: TEST_AUTH_SERVER,
-					authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
-					token_endpoint: `${TEST_AUTH_SERVER}/token`,
-					response_types_supported: ['code']
+			mockFetch.onCall(1).resolves(
+				createMockResponse({
+					status: 200,
+					url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
+					body: JSON.stringify({
+						issuer: TEST_AUTH_SERVER,
+						authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
+						token_endpoint: `${TEST_AUTH_SERVER}/token`,
+						response_types_supported: ['code']
+					})
 				})
-			}));
+			);
 
 			const originalResponse = createMockResponse({
 				status: 401,
@@ -979,15 +1074,11 @@ suite('ExtHostMcp', () => {
 				}
 			});
 
-			const authMetadata = await createAuthMetadata(
-				TEST_MCP_URL,
-				originalResponse.headers,
-				{
-					sameOriginHeaders: {},
-					fetch: mockFetch,
-					log: mockLogger
-				}
-			);
+			const authMetadata = await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+				sameOriginHeaders: {},
+				fetch: mockFetch,
+				log: mockLogger
+			});
 
 			// WWW-Authenticate header scopes take precedence over resource metadata scopes_supported
 			assert.deepStrictEqual(authMetadata.scopes, ['header.scope']);
@@ -997,26 +1088,30 @@ suite('ExtHostMcp', () => {
 			const mockFetch = sandbox.stub();
 
 			// Mock resource metadata fetch from challenge URL
-			mockFetch.onCall(0).resolves(createMockResponse({
-				status: 200,
-				url: 'https://example.com/custom-resource-metadata',
-				body: JSON.stringify({
-					resource: TEST_MCP_URL,
-					authorization_servers: [TEST_AUTH_SERVER]
+			mockFetch.onCall(0).resolves(
+				createMockResponse({
+					status: 200,
+					url: 'https://example.com/custom-resource-metadata',
+					body: JSON.stringify({
+						resource: TEST_MCP_URL,
+						authorization_servers: [TEST_AUTH_SERVER]
+					})
 				})
-			}));
+			);
 
 			// Mock server metadata fetch
-			mockFetch.onCall(1).resolves(createMockResponse({
-				status: 200,
-				url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
-				body: JSON.stringify({
-					issuer: TEST_AUTH_SERVER,
-					authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
-					token_endpoint: `${TEST_AUTH_SERVER}/token`,
-					response_types_supported: ['code']
+			mockFetch.onCall(1).resolves(
+				createMockResponse({
+					status: 200,
+					url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
+					body: JSON.stringify({
+						issuer: TEST_AUTH_SERVER,
+						authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
+						token_endpoint: `${TEST_AUTH_SERVER}/token`,
+						response_types_supported: ['code']
+					})
 				})
-			}));
+			);
 
 			const originalResponse = createMockResponse({
 				status: 401,
@@ -1026,49 +1121,46 @@ suite('ExtHostMcp', () => {
 				}
 			});
 
-			const authMetadata = await createAuthMetadata(
-				TEST_MCP_URL,
-				originalResponse.headers,
-				{
-					sameOriginHeaders: {},
-					fetch: mockFetch,
-					log: mockLogger
-				}
-			);
+			const authMetadata = await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+				sameOriginHeaders: {},
+				fetch: mockFetch,
+				log: mockLogger
+			});
 
 			assert.ok(authMetadata.authorizationServer.toString().startsWith(TEST_AUTH_SERVER));
 
 			// Verify the resource_metadata URL was logged
-			assert.ok(logMessages.some(m =>
-				m.level === LogLevel.Debug &&
-				m.message.includes('resource_metadata challenge')
-			));
+			assert.ok(logMessages.some(m => m.level === LogLevel.Debug && m.message.includes('resource_metadata challenge')));
 		});
 
 		test('should pass launch headers when fetching metadata from same origin', async () => {
 			const mockFetch = sandbox.stub();
 
 			// Mock resource metadata fetch to succeed so we can verify headers
-			mockFetch.onCall(0).resolves(createMockResponse({
-				status: 200,
-				url: TEST_RESOURCE_METADATA_URL,
-				body: JSON.stringify({
-					resource: TEST_MCP_URL,
-					authorization_servers: [TEST_AUTH_SERVER]
+			mockFetch.onCall(0).resolves(
+				createMockResponse({
+					status: 200,
+					url: TEST_RESOURCE_METADATA_URL,
+					body: JSON.stringify({
+						resource: TEST_MCP_URL,
+						authorization_servers: [TEST_AUTH_SERVER]
+					})
 				})
-			}));
+			);
 
 			// Mock server metadata fetch
-			mockFetch.onCall(1).resolves(createMockResponse({
-				status: 200,
-				url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
-				body: JSON.stringify({
-					issuer: TEST_AUTH_SERVER,
-					authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
-					token_endpoint: `${TEST_AUTH_SERVER}/token`,
-					response_types_supported: ['code']
+			mockFetch.onCall(1).resolves(
+				createMockResponse({
+					status: 200,
+					url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
+					body: JSON.stringify({
+						issuer: TEST_AUTH_SERVER,
+						authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
+						token_endpoint: `${TEST_AUTH_SERVER}/token`,
+						response_types_supported: ['code']
+					})
 				})
-			}));
+			);
 
 			const originalResponse = createMockResponse({
 				status: 401,
@@ -1081,15 +1173,11 @@ suite('ExtHostMcp', () => {
 				'X-Custom-Header': 'custom-value'
 			};
 
-			await createAuthMetadata(
-				TEST_MCP_URL,
-				originalResponse.headers,
-				{
-					sameOriginHeaders: launchHeaders,
-					fetch: mockFetch,
-					log: mockLogger
-				}
-			);
+			await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+				sameOriginHeaders: launchHeaders,
+				fetch: mockFetch,
+				log: mockLogger
+			});
 
 			// Verify fetch was called
 			assert.ok(mockFetch.called, 'fetch should have been called');
@@ -1105,26 +1193,30 @@ suite('ExtHostMcp', () => {
 			const mockFetch = sandbox.stub();
 
 			// Mock resource metadata fetch
-			mockFetch.onCall(0).resolves(createMockResponse({
-				status: 200,
-				url: TEST_RESOURCE_METADATA_URL,
-				body: JSON.stringify({
-					resource: TEST_MCP_URL,
-					authorization_servers: [TEST_AUTH_SERVER]
+			mockFetch.onCall(0).resolves(
+				createMockResponse({
+					status: 200,
+					url: TEST_RESOURCE_METADATA_URL,
+					body: JSON.stringify({
+						resource: TEST_MCP_URL,
+						authorization_servers: [TEST_AUTH_SERVER]
+					})
 				})
-			}));
+			);
 
 			// Mock server metadata fetch
-			mockFetch.onCall(1).resolves(createMockResponse({
-				status: 200,
-				url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
-				body: JSON.stringify({
-					issuer: TEST_AUTH_SERVER,
-					authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
-					token_endpoint: `${TEST_AUTH_SERVER}/token`,
-					response_types_supported: ['code']
+			mockFetch.onCall(1).resolves(
+				createMockResponse({
+					status: 200,
+					url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
+					body: JSON.stringify({
+						issuer: TEST_AUTH_SERVER,
+						authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
+						token_endpoint: `${TEST_AUTH_SERVER}/token`,
+						response_types_supported: ['code']
+					})
 				})
-			}));
+			);
 
 			const originalResponse = createMockResponse({
 				status: 401,
@@ -1134,21 +1226,17 @@ suite('ExtHostMcp', () => {
 				}
 			});
 
-			const authMetadata = await createAuthMetadata(
-				TEST_MCP_URL,
-				originalResponse.headers,
-				{
-					sameOriginHeaders: {},
-					fetch: mockFetch,
-					log: mockLogger
-				}
-			);
+			const authMetadata = await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+				sameOriginHeaders: {},
+				fetch: mockFetch,
+				log: mockLogger
+			});
 
 			// Empty scope string should result in empty array or undefined
 			assert.ok(
 				authMetadata.scopes === undefined ||
-				(Array.isArray(authMetadata.scopes) && authMetadata.scopes.length === 0) ||
-				(Array.isArray(authMetadata.scopes) && authMetadata.scopes.every(s => s === '')),
+					(Array.isArray(authMetadata.scopes) && authMetadata.scopes.length === 0) ||
+					(Array.isArray(authMetadata.scopes) && authMetadata.scopes.every(s => s === '')),
 				'Empty scope string should be handled gracefully'
 			);
 		});
@@ -1157,26 +1245,30 @@ suite('ExtHostMcp', () => {
 			const mockFetch = sandbox.stub();
 
 			// Mock resource metadata fetch
-			mockFetch.onCall(0).resolves(createMockResponse({
-				status: 200,
-				url: TEST_RESOURCE_METADATA_URL,
-				body: JSON.stringify({
-					resource: TEST_MCP_URL,
-					authorization_servers: [TEST_AUTH_SERVER]
+			mockFetch.onCall(0).resolves(
+				createMockResponse({
+					status: 200,
+					url: TEST_RESOURCE_METADATA_URL,
+					body: JSON.stringify({
+						resource: TEST_MCP_URL,
+						authorization_servers: [TEST_AUTH_SERVER]
+					})
 				})
-			}));
+			);
 
 			// Mock server metadata fetch
-			mockFetch.onCall(1).resolves(createMockResponse({
-				status: 200,
-				url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
-				body: JSON.stringify({
-					issuer: TEST_AUTH_SERVER,
-					authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
-					token_endpoint: `${TEST_AUTH_SERVER}/token`,
-					response_types_supported: ['code']
+			mockFetch.onCall(1).resolves(
+				createMockResponse({
+					status: 200,
+					url: `${TEST_AUTH_SERVER}/.well-known/oauth-authorization-server`,
+					body: JSON.stringify({
+						issuer: TEST_AUTH_SERVER,
+						authorization_endpoint: `${TEST_AUTH_SERVER}/authorize`,
+						token_endpoint: `${TEST_AUTH_SERVER}/token`,
+						response_types_supported: ['code']
+					})
 				})
-			}));
+			);
 
 			const originalResponse = createMockResponse({
 				status: 401,
@@ -1188,15 +1280,11 @@ suite('ExtHostMcp', () => {
 			});
 
 			// Should not throw - should handle gracefully
-			const authMetadata = await createAuthMetadata(
-				TEST_MCP_URL,
-				originalResponse.headers,
-				{
-					sameOriginHeaders: {},
-					fetch: mockFetch,
-					log: mockLogger
-				}
-			);
+			const authMetadata = await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+				sameOriginHeaders: {},
+				fetch: mockFetch,
+				log: mockLogger
+			});
 
 			// Should still create valid auth metadata
 			assert.ok(authMetadata.authorizationServer);
@@ -1207,18 +1295,22 @@ suite('ExtHostMcp', () => {
 			const mockFetch = sandbox.stub();
 
 			// Mock resource metadata fetch - returns invalid JSON
-			mockFetch.onCall(0).resolves(createMockResponse({
-				status: 200,
-				url: TEST_RESOURCE_METADATA_URL,
-				body: 'not valid json {'
-			}));
+			mockFetch.onCall(0).resolves(
+				createMockResponse({
+					status: 200,
+					url: TEST_RESOURCE_METADATA_URL,
+					body: 'not valid json {'
+				})
+			);
 
 			// Mock server metadata fetch - also returns invalid JSON
-			mockFetch.onCall(1).resolves(createMockResponse({
-				status: 200,
-				url: 'https://example.com/.well-known/oauth-authorization-server',
-				body: '{ invalid }'
-			}));
+			mockFetch.onCall(1).resolves(
+				createMockResponse({
+					status: 200,
+					url: 'https://example.com/.well-known/oauth-authorization-server',
+					body: '{ invalid }'
+				})
+			);
 
 			const originalResponse = createMockResponse({
 				status: 401,
@@ -1227,15 +1319,11 @@ suite('ExtHostMcp', () => {
 			});
 
 			// Should fall back to default metadata, not throw
-			const authMetadata = await createAuthMetadata(
-				TEST_MCP_URL,
-				originalResponse.headers,
-				{
-					sameOriginHeaders: {},
-					fetch: mockFetch,
-					log: mockLogger
-				}
-			);
+			const authMetadata = await createAuthMetadata(TEST_MCP_URL, originalResponse.headers, {
+				sameOriginHeaders: {},
+				fetch: mockFetch,
+				log: mockLogger
+			});
 
 			// Should use default metadata
 			assert.ok(authMetadata.authorizationServer);

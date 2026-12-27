@@ -31,14 +31,37 @@ import { AutomationDisableConditionKind } from '../../../../platform/agentHost/c
 import { defaultButtonStyles, defaultProgressBarStyles } from '../../../../platform/theme/browser/defaultStyles.js';
 import { IAutomationDescriptor, IAutomationSchedule } from '../../../../workbench/contrib/chat/common/automations/automation.js';
 import { automationScheduleToLocal, automationScheduleToUTC } from '../../../../workbench/contrib/chat/common/automations/schedule.js';
-import { IAutomationDialogResult, IAutomationDialogService, IShowAutomationDialogOptions } from '../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
-import { AutomationRepositoryOwnershipUnavailableError, IAutomationService, ICreateAutomationOptions, IUpdateAutomationOptions } from '../../../../workbench/contrib/chat/common/automations/automationService.js';
+import {
+	IAutomationDialogResult,
+	IAutomationDialogService,
+	IShowAutomationDialogOptions
+} from '../../../../workbench/contrib/chat/common/automations/automationDialogService.js';
+import {
+	AutomationRepositoryOwnershipUnavailableError,
+	IAutomationService,
+	ICreateAutomationOptions,
+	IUpdateAutomationOptions
+} from '../../../../workbench/contrib/chat/common/automations/automationService.js';
 import { IHostService } from '../../../../workbench/services/host/browser/host.js';
 import { IWorkbenchLayoutService } from '../../../../workbench/services/layout/browser/layoutService.js';
 import { ISessionsManagementService } from '../../../../workbench/contrib/sessions/common/sessionsManagement.js';
 import { IChatViewFactory } from '../../../../workbench/contrib/sessions/browser/chatViewFactory.js';
 import { IAutomationSessionConfiguration } from '../../../../workbench/contrib/sessions/common/sessionsProvider.js';
-import { AutomationDialogMessageSource, AutomationSessionConfigurationCapture, buildAutomationDisableConditions, createAutomationTarget, getAutomationDialogProviders, IAutomationDialogMessage, IAutomationFormPresentation, IFormState, IValidationState, isAutomationDialogPopupTarget, registerAutomationDialogKeyboardNavigation, renderForm, updateSaveButtonState } from './automationDialog.js';
+import {
+	AutomationDialogMessageSource,
+	AutomationSessionConfigurationCapture,
+	buildAutomationDisableConditions,
+	createAutomationTarget,
+	getAutomationDialogProviders,
+	IAutomationDialogMessage,
+	IAutomationFormPresentation,
+	IFormState,
+	IValidationState,
+	isAutomationDialogPopupTarget,
+	registerAutomationDialogKeyboardNavigation,
+	renderForm,
+	updateSaveButtonState
+} from './automationDialog.js';
 import { AutomationDialogTelemetry } from './automationTelemetry.js';
 
 const $ = DOM.$;
@@ -67,7 +90,7 @@ export const automationDialogAllowableCommands = new Set([
 	'quickInput.previous',
 	'quickInput.accept',
 	'quickInput.hide',
-	'workbench.action.closeQuickOpen',
+	'workbench.action.closeQuickOpen'
 ]);
 
 /** Where a surface that is already modal shows the form, instead of a second dialog on top of it. */
@@ -180,7 +203,6 @@ export interface IAutomationDialogShownContext {
  * and how form fields are presented.
  */
 export abstract class AutomationDialogService implements IAutomationDialogService {
-
 	declare readonly _serviceBrand: undefined;
 
 	protected abstract readonly formPresentation: IAutomationFormPresentation;
@@ -201,8 +223,8 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 		@IHoverService private readonly hoverService: IHoverService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@IChatViewFactory private readonly chatViewFactory: IChatViewFactory,
-		@INotificationService private readonly notificationService: INotificationService,
-	) { }
+		@INotificationService private readonly notificationService: INotificationService
+	) {}
 
 	/** Creates and shows the surface that hosts the form. */
 	protected abstract createSurface(options: IAutomationDialogSurfaceOptions): IAutomationDialogSurface;
@@ -211,7 +233,11 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 	protected abstract showOneTimeAutomation(title: string, details: readonly string[]): Promise<void>;
 
 	/** Renders actions beside the notification center. Returns Save and Cancel if this presentation puts them there. */
-	protected abstract renderFooterActions(container: HTMLElement, controls: IAutomationDialogControls, store: DisposableStore): IAutomationDialogButtons | undefined;
+	protected abstract renderFooterActions(
+		container: HTMLElement,
+		controls: IAutomationDialogControls,
+		store: DisposableStore
+	): IAutomationDialogButtons | undefined;
 
 	/** Renders the area above the form. Returns Save and Cancel if this presentation puts them there. */
 	protected abstract renderHeader(container: HTMLElement, controls: IAutomationDialogControls, store: DisposableStore): IAutomationDialogButtons | undefined;
@@ -226,10 +252,13 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 		const initialDefinition = options.existing ?? options.initialValues;
 		if (initialDefinition?.schedule.interval === 'once') {
 			await this.showOneTimeAutomation(initialDefinition.name, [
-				localize('automation.dialog.oneTimeReadOnly', "This one-time automation preserves a captured request and cannot be edited or duplicated in this dialog. Use the available run or removal actions in Automations. Disabling a scheduled chat cancels it permanently."),
-				localize('automation.dialog.oneTimeSchedule', "Scheduled for: {0}", initialDefinition.schedule.runAt ?? ''),
+				localize(
+					'automation.dialog.oneTimeReadOnly',
+					'This one-time automation preserves a captured request and cannot be edited or duplicated in this dialog. Use the available run or removal actions in Automations. Disabling a scheduled chat cancels it permanently.'
+				),
+				localize('automation.dialog.oneTimeSchedule', 'Scheduled for: {0}', initialDefinition.schedule.runAt ?? ''),
 				initialDefinition.prompt,
-				...(options.existing?.request?.attachments?.map(attachment => attachment.label) ?? []),
+				...(options.existing?.request?.attachments?.map(attachment => attachment.label) ?? [])
 			]);
 			return undefined;
 		}
@@ -242,12 +271,14 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 		const isEdit = !!existing;
 		const initialTarget = initial?.target;
 		const initialWorkspaceTarget = initialTarget?.kind === 'workspace' ? initialTarget : undefined;
-		const initialSessionConfiguration: IAutomationSessionConfiguration | undefined = initial ? {
-			sessionTemplate: initial.sessionTemplate,
-			modelId: initial.modelId,
-			mode: initial.mode,
-			permissionLevel: initial.permissionLevel,
-		} : undefined;
+		const initialSessionConfiguration: IAutomationSessionConfiguration | undefined = initial
+			? {
+					sessionTemplate: initial.sessionTemplate,
+					modelId: initial.modelId,
+					mode: initial.mode,
+					permissionLevel: initial.permissionLevel
+				}
+			: undefined;
 
 		const state: IFormState = {
 			name: initial?.name ?? '',
@@ -262,9 +293,12 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 			folderUri: initialWorkspaceTarget?.folderUri,
 			providerId: initialTarget?.providerId,
 			sessionTypeId: initialTarget?.sessionTypeId,
-			isolationMode: initialWorkspaceTarget?.isolation.kind === 'default'
-				? undefined
-				: initialWorkspaceTarget?.isolation.kind === 'worktree' ? 'worktree' : 'workspace',
+			isolationMode:
+				initialWorkspaceTarget?.isolation.kind === 'default'
+					? undefined
+					: initialWorkspaceTarget?.isolation.kind === 'worktree'
+						? 'worktree'
+						: 'workspace',
 			branch: initialWorkspaceTarget?.isolation.kind === 'worktree' ? initialWorkspaceTarget.isolation.branch : undefined,
 			enabled: initial?.enabled ?? true,
 			endDate: getAutomationAfterDate(initial?.disableConditions),
@@ -273,37 +307,63 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 			timezoneOffset,
 			cloudTrigger: existing?.schedule.interval === 'custom' ? existing.cloudTrigger : undefined,
 			initialActorWritePermission: existing?.cloudTrigger?.requireActorWritePermission,
-			triggerExternalResource: existing?.externalResource,
+			triggerExternalResource: existing?.externalResource
 		};
 
-		const validation: IValidationState = { nameError: undefined, promptError: undefined, folderError: undefined, sessionTypeError: undefined, branchError: undefined };
+		const validation: IValidationState = {
+			nameError: undefined,
+			promptError: undefined,
+			folderError: undefined,
+			sessionTypeError: undefined,
+			branchError: undefined
+		};
 
 		let saveButton: IButton | undefined;
 		let cancelButton: IButton | undefined;
-		let revalidate: () => void = () => { };
+		let revalidate: () => void = () => {};
 		let getPrompt: () => string = () => initial?.prompt ?? '';
-		let getSessionConfiguration: (token: CancellationToken) => Promise<AutomationSessionConfigurationCapture> = async () => ({ kind: 'preserved', configuration: initialSessionConfiguration });
-		let getBranch: () => string | undefined = () => initialWorkspaceTarget?.isolation.kind === 'worktree' ? initialWorkspaceTarget.isolation.branch : undefined;
-		let waitForAutomationSessionSync: (token: CancellationToken) => Promise<void> = async () => { };
-		let setSaving: (saving: boolean, committing?: boolean) => void = () => { };
-		let setOwnership: (ownership: IFormState['ownership']) => void = () => { };
+		let getSessionConfiguration: (token: CancellationToken) => Promise<AutomationSessionConfigurationCapture> = async () => ({
+			kind: 'preserved',
+			configuration: initialSessionConfiguration
+		});
+		let getBranch: () => string | undefined = () =>
+			initialWorkspaceTarget?.isolation.kind === 'worktree' ? initialWorkspaceTarget.isolation.branch : undefined;
+		let waitForAutomationSessionSync: (token: CancellationToken) => Promise<void> = async () => {};
+		let setSaving: (saving: boolean, committing?: boolean) => void = () => {};
+		let setOwnership: (ownership: IFormState['ownership']) => void = () => {};
 		let getCustomizationIds: () => readonly string[] | undefined = () => undefined;
-		let waitForCustomizationChoices: (token: CancellationToken) => Promise<void> = async () => { };
+		let waitForCustomizationChoices: (token: CancellationToken) => Promise<void> = async () => {};
 		let progressBar: ProgressBar | undefined;
 		let commitInProgress = false;
-		let showSaveError: (message: string | undefined) => void = () => { };
-		let focusSaveError: () => void = () => { };
+		let showSaveError: (message: string | undefined) => void = () => {};
+		let focusSaveError: () => void = () => {};
 		let getFocusableElements: () => readonly HTMLElement[] = () => [];
-		let focusFirst: () => void = () => { };
-		let setRepositoryWarningVisible: (visible: boolean) => void = () => { };
+		let focusFirst: () => void = () => {};
+		let setRepositoryWarningVisible: (visible: boolean) => void = () => {};
 		const dialogMessages = new Map<AutomationDialogMessageSource, IAutomationDialogMessage>();
 		let notificationCenter: HTMLElement | undefined;
 		let notificationIcon: HTMLElement | undefined;
 		let notificationText: HTMLElement | undefined;
 		let notificationAction: Button | undefined;
 		let activeNotificationAction: IAutomationDialogMessage['action'];
-		let renderedNotification: { readonly source: AutomationDialogMessageSource; readonly severity: IAutomationDialogMessage['severity']; readonly text: string; readonly actionLabel: string | undefined } | undefined;
-		const messagePriority: readonly AutomationDialogMessageSource[] = ['operationError', 'saveError', 'targetValidation', 'scheduleValidation', 'toolCatalogError', 'customizationsError', 'immutableSettings', 'repositoryWarning'];
+		let renderedNotification:
+			| {
+					readonly source: AutomationDialogMessageSource;
+					readonly severity: IAutomationDialogMessage['severity'];
+					readonly text: string;
+					readonly actionLabel: string | undefined;
+			  }
+			| undefined;
+		const messagePriority: readonly AutomationDialogMessageSource[] = [
+			'operationError',
+			'saveError',
+			'targetValidation',
+			'scheduleValidation',
+			'toolCatalogError',
+			'customizationsError',
+			'immutableSettings',
+			'repositoryWarning'
+		];
 		const updateNotificationCenter = () => {
 			const candidate = messagePriority
 				.map(source => ({ source, message: dialogMessages.get(source) }))
@@ -313,11 +373,16 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 				return;
 			}
 			activeNotificationAction = message?.action;
-			const next = candidate && message ? { source: candidate.source, severity: message.severity, text: message.text, actionLabel: message.action?.label } : undefined;
-			if (renderedNotification?.source === next?.source
-				&& renderedNotification?.severity === next?.severity
-				&& renderedNotification?.text === next?.text
-				&& renderedNotification?.actionLabel === next?.actionLabel) {
+			const next =
+				candidate && message
+					? { source: candidate.source, severity: message.severity, text: message.text, actionLabel: message.action?.label }
+					: undefined;
+			if (
+				renderedNotification?.source === next?.source &&
+				renderedNotification?.severity === next?.severity &&
+				renderedNotification?.text === next?.text &&
+				renderedNotification?.actionLabel === next?.actionLabel
+			) {
 				return;
 			}
 			renderedNotification = next;
@@ -340,7 +405,10 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 			}
 			notificationCenter.setAttribute('role', message.severity === 'error' ? 'alert' : 'status');
 			DOM.clearNode(notificationIcon);
-			DOM.append(notificationIcon, renderIcon(message.severity === 'error' ? Codicon.error : message.severity === 'warning' ? Codicon.warning : Codicon.info)).setAttribute('aria-hidden', 'true');
+			DOM.append(
+				notificationIcon,
+				renderIcon(message.severity === 'error' ? Codicon.error : message.severity === 'warning' ? Codicon.warning : Codicon.info)
+			).setAttribute('aria-hidden', 'true');
 			notificationText.textContent = message.text;
 		};
 		const setDialogMessage = (source: AutomationDialogMessageSource, message: IAutomationDialogMessage | undefined) => {
@@ -355,16 +423,16 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 		const saveCancellation = disposables.add(new MutableDisposable<CancellationTokenSource>());
 		const completion = new DeferredPromise<IAutomationDialogResult | undefined>();
 
-		const title = isEdit
-			? localize('automation.dialog.editTitle', "Edit automation")
-			: localize('automation.dialog.createTitle', "New automation");
+		const title = isEdit ? localize('automation.dialog.editTitle', 'Edit automation') : localize('automation.dialog.createTitle', 'New automation');
 		let created: IAutomationDescriptor | undefined;
 		const inline = inlineHost?.acquire(title, {
 			tryClose: () => {
 				closeDialog(undefined);
 				return completion.isSettled;
 			},
-			get created() { return created; },
+			get created() {
+				return created;
+			}
 		});
 		if (inline === 'busy') {
 			disposables.dispose();
@@ -372,17 +440,22 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 		}
 		const dialogTelemetry = new AutomationDialogTelemetry(this.telemetryService, isEdit ? 'update' : 'create');
 
-		const saveButtonLabel = isEdit ? localize('automation.dialog.save', "Save") : localize('automation.dialog.create', "Create");
-		const cancelButtonLabel = localize('automation.dialog.cancel', "Cancel");
-		const savingButtonLabel = localize('automation.dialog.saving', "Saving…");
-		const captureErrorMessage = localize('automation.dialog.captureError', "The automation wasn't saved because its session configuration couldn't be captured. Check the provider connection and try again.");
-		const buildResult = (sessionConfigurationCapture: Exclude<AutomationSessionConfigurationCapture, { readonly kind: 'failed' }>): IAutomationDialogResult | undefined => {
+		const saveButtonLabel = isEdit ? localize('automation.dialog.save', 'Save') : localize('automation.dialog.create', 'Create');
+		const cancelButtonLabel = localize('automation.dialog.cancel', 'Cancel');
+		const savingButtonLabel = localize('automation.dialog.saving', 'Saving…');
+		const captureErrorMessage = localize(
+			'automation.dialog.captureError',
+			"The automation wasn't saved because its session configuration couldn't be captured. Check the provider connection and try again."
+		);
+		const buildResult = (
+			sessionConfigurationCapture: Exclude<AutomationSessionConfigurationCapture, { readonly kind: 'failed' }>
+		): IAutomationDialogResult | undefined => {
 			const localSchedule: IAutomationSchedule = {
 				interval: state.interval,
 				scheduleHour: state.hour,
 				scheduleMinute: state.minute,
 				scheduleDay: state.day,
-				...(state.interval === 'cron' ? { cronExpression: state.cronExpression, cronTimeZone: state.cronTimeZone } : {}),
+				...(state.interval === 'cron' ? { cronExpression: state.cronExpression, cronTimeZone: state.cronTimeZone } : {})
 			};
 			const schedule = state.timeZone === 'UTC' ? automationScheduleToUTC(localSchedule, timezoneOffset) : localSchedule;
 			const prompt = getPrompt();
@@ -394,30 +467,45 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 				return undefined;
 			}
 			const disableConditions = buildAutomationDisableConditions(state.endDate);
-			const continueSession = target.providerId && this.automationService.supportsContinueSession?.(target.providerId) ? { continueSession: state.continueSession === true } : {};
+			const continueSession =
+				target.providerId && this.automationService.supportsContinueSession?.(target.providerId)
+					? { continueSession: state.continueSession === true }
+					: {};
 			if (existing) {
 				const patch: IUpdateAutomationOptions = {
 					name: state.name,
 					prompt,
-					...(!state.cloudTrigger && (existing.schedule.timeZone !== 'UTC' || state.interval !== initialSchedule?.interval || state.hour !== initialSchedule?.scheduleHour
-						|| state.minute !== initialSchedule?.scheduleMinute || state.day !== initialSchedule?.scheduleDay) ? { schedule } : {}),
-					...(state.cloudTrigger && !state.triggerReadOnly && !equals(state.cloudTrigger, existing.cloudTrigger) ? { cloudTrigger: state.cloudTrigger } : {}),
+					...(!state.cloudTrigger &&
+					(existing.schedule.timeZone !== 'UTC' ||
+						state.interval !== initialSchedule?.interval ||
+						state.hour !== initialSchedule?.scheduleHour ||
+						state.minute !== initialSchedule?.scheduleMinute ||
+						state.day !== initialSchedule?.scheduleDay)
+						? { schedule }
+						: {}),
+					...(state.cloudTrigger && !state.triggerReadOnly && !equals(state.cloudTrigger, existing.cloudTrigger)
+						? { cloudTrigger: state.cloudTrigger }
+						: {}),
 					target,
-					...(sessionConfigurationCapture.kind === 'captured' ? {
-						sessionTemplate: sessionTemplate ?? null,
-					} : {}),
+					...(sessionConfigurationCapture.kind === 'captured'
+						? {
+								sessionTemplate: sessionTemplate ?? null
+							}
+						: {}),
 					...(state.endDate !== getAutomationAfterDate(existing.disableConditions) ? { disableConditions } : {}),
 					...continueSession,
-					...(customizationIds !== undefined ? { customizationIds } : {}),
+					...(customizationIds !== undefined ? { customizationIds } : {})
 				};
 				return { kind: 'update', id: existing.id, value: patch };
 			}
 			const createDisableConditions = [
-				...initial?.disableConditions?.filter(condition => condition.kind !== AutomationDisableConditionKind.AfterDate) ?? [],
-				...disableConditions,
+				...(initial?.disableConditions?.filter(condition => condition.kind !== AutomationDisableConditionKind.AfterDate) ?? []),
+				...disableConditions
 			];
 			const create: ICreateAutomationOptions = {
-				...(this.automationService.getProviderConfiguration?.(state.providerId) && state.ownership === 'repository' ? { ownership: state.ownership } : {}),
+				...(this.automationService.getProviderConfiguration?.(state.providerId) && state.ownership === 'repository'
+					? { ownership: state.ownership }
+					: {}),
 				name: state.name.trim() ? state.name : deriveAutomationName(prompt),
 				prompt,
 				schedule,
@@ -425,15 +513,17 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 				target,
 				...(sessionTemplate
 					? { sessionTemplate }
-					: sessionConfiguration ? {
-						...(sessionConfiguration.modelId !== undefined ? { modelId: sessionConfiguration.modelId } : {}),
-						...(sessionConfiguration.mode !== undefined ? { mode: sessionConfiguration.mode } : {}),
-						...(sessionConfiguration.permissionLevel !== undefined ? { permissionLevel: sessionConfiguration.permissionLevel } : {}),
-					} : {}),
+					: sessionConfiguration
+						? {
+								...(sessionConfiguration.modelId !== undefined ? { modelId: sessionConfiguration.modelId } : {}),
+								...(sessionConfiguration.mode !== undefined ? { mode: sessionConfiguration.mode } : {}),
+								...(sessionConfiguration.permissionLevel !== undefined ? { permissionLevel: sessionConfiguration.permissionLevel } : {})
+							}
+						: {}),
 				enabled: state.enabled,
 				...(createDisableConditions.length > 0 ? { disableConditions: createDisableConditions } : {}),
 				...continueSession,
-				...(customizationIds !== undefined ? { customizationIds } : {}),
+				...(customizationIds !== undefined ? { customizationIds } : {})
 			};
 			return { kind: 'create', value: create };
 		};
@@ -457,8 +547,17 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 			if (state.targetPending) {
 				return;
 			}
-			if (validation.nameError || validation.promptError || validation.folderError || validation.sessionTypeError || validation.branchError || validation.scheduleError || validation.cronError || validation.endDateError
-				|| (state.interval === 'cron' && !state.cronExpression?.trim())) {
+			if (
+				validation.nameError ||
+				validation.promptError ||
+				validation.folderError ||
+				validation.sessionTypeError ||
+				validation.branchError ||
+				validation.scheduleError ||
+				validation.cronError ||
+				validation.endDateError ||
+				(state.interval === 'cron' && !state.cronExpression?.trim())
+			) {
 				dialogTelemetry.validationFailed();
 				return;
 			}
@@ -530,7 +629,9 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 					}
 					if (commitInProgress && inline?.token.isCancellationRequested) {
 						// The surface closed while the save committed, so the form can't show the error.
-						this.notificationService.error(localize('automation.dialog.saveFailedAfterClose', "Automation '{0}' wasn't saved. {1}", state.name.trim(), message));
+						this.notificationService.error(
+							localize('automation.dialog.saveFailedAfterClose', "Automation '{0}' wasn't saved. {1}", state.name.trim(), message)
+						);
 					} else {
 						showSaveError(message);
 						shouldFocusError = true;
@@ -569,7 +670,7 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 			saveLabel: saveButtonLabel,
 			cancelLabel: cancelButtonLabel,
 			save: () => void save(),
-			cancel: () => closeDialog(undefined),
+			cancel: () => closeDialog(undefined)
 		};
 		const adoptButtons = (buttons: IAutomationDialogButtons | undefined) => {
 			if (buttons) {
@@ -585,27 +686,38 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 			isCommitting: () => commitInProgress,
 			onDidDismiss: () => closeDialog(undefined),
 			renderFooter: container => {
-				notificationCenter = DOM.append(container, $('.automation-dialog-notification-center', {
-					id: 'automation-dialog-notification-center',
-					'aria-live': 'polite',
-					'aria-atomic': 'true',
-					tabindex: '-1',
-				}));
+				notificationCenter = DOM.append(
+					container,
+					$('.automation-dialog-notification-center', {
+						id: 'automation-dialog-notification-center',
+						'aria-live': 'polite',
+						'aria-atomic': 'true',
+						tabindex: '-1'
+					})
+				);
 				notificationIcon = DOM.append(notificationCenter, $('span.automation-dialog-notification-icon'));
 				notificationText = DOM.append(notificationCenter, $('span.automation-dialog-notification-text'));
 				notificationAction = disposables.add(new Button(notificationCenter, { ...defaultButtonStyles, secondary: true }));
 				disposables.add(notificationAction.onDidClick(() => activeNotificationAction?.run()));
-				disposables.add(DOM.addDisposableListener(notificationCenter, DOM.EventType.MOUSE_DOWN, event => {
-					if (!notificationAction?.element.contains(event.target as Node)) {
-						event.preventDefault();
-					}
-				}));
+				disposables.add(
+					DOM.addDisposableListener(notificationCenter, DOM.EventType.MOUSE_DOWN, event => {
+						if (!notificationAction?.element.contains(event.target as Node)) {
+							event.preventDefault();
+						}
+					})
+				);
 				DOM.hide(notificationAction.element);
 				DOM.hide(notificationCenter);
 				if (!isEdit || state.ownership === 'repository') {
 					const repositoryWarning = isEdit
-						? localize('automation.owner.repositoryEditWarning', "This automation is visible to everyone with repository access, and can be edited by anyone with write access.")
-						: localize('automation.owner.repositoryCreateWarning', "This automation will be visible to everyone with repository access, and can be edited by anyone with write access.");
+						? localize(
+								'automation.owner.repositoryEditWarning',
+								'This automation is visible to everyone with repository access, and can be edited by anyone with write access.'
+							)
+						: localize(
+								'automation.owner.repositoryCreateWarning',
+								'This automation will be visible to everyone with repository access, and can be edited by anyone with write access.'
+							);
 					setRepositoryWarningVisible = visible => {
 						setDialogMessage('repositoryWarning', visible ? { severity: 'warning', text: repositoryWarning } : undefined);
 					};
@@ -623,7 +735,35 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 				const scrollable = DOM.append(container, $('.automation-dialog-scrollable'));
 				const formPane = DOM.append(scrollable, $('.automation-form-pane'));
 				const form = DOM.append(formPane, $('.automation-form'));
-				const handle = renderForm(form, state, disposables, validation, () => revalidate(), this.instantiationService, inline?.contextKeyService ?? this.contextKeyService, this.contextViewService, this.configurationService, this.layoutService, this.logService, this.sessionsManagementService, this.workspaceTrustRequestService, initial?.prompt ?? '', initialTarget, initialSessionConfiguration, allowedProviders, providerId => this.automationService.getProviderConfiguration?.(providerId), isEdit, { service: this.automationService, hoverService: this.hoverService, existingId: existing?.id }, error => setDialogMessage('operationError', { severity: 'error', text: getErrorMessage(error) }), this.quickInputService, setRepositoryWarningVisible, setDialogMessage, () => notificationCenter?.focus(), this.chatViewFactory.inputEditorOptions, this.formPresentation);
+				const handle = renderForm(
+					form,
+					state,
+					disposables,
+					validation,
+					() => revalidate(),
+					this.instantiationService,
+					inline?.contextKeyService ?? this.contextKeyService,
+					this.contextViewService,
+					this.configurationService,
+					this.layoutService,
+					this.logService,
+					this.sessionsManagementService,
+					this.workspaceTrustRequestService,
+					initial?.prompt ?? '',
+					initialTarget,
+					initialSessionConfiguration,
+					allowedProviders,
+					providerId => this.automationService.getProviderConfiguration?.(providerId),
+					isEdit,
+					{ service: this.automationService, hoverService: this.hoverService, existingId: existing?.id },
+					error => setDialogMessage('operationError', { severity: 'error', text: getErrorMessage(error) }),
+					this.quickInputService,
+					setRepositoryWarningVisible,
+					setDialogMessage,
+					() => notificationCenter?.focus(),
+					this.chatViewFactory.inputEditorOptions,
+					this.formPresentation
+				);
 				getPrompt = handle.getPrompt;
 				getSessionConfiguration = handle.getSessionConfiguration;
 				getBranch = handle.getBranch;
@@ -635,42 +775,65 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 				showSaveError = handle.showSaveError;
 				focusSaveError = handle.focusSaveError;
 				getFocusableElements = handle.getFocusableElements;
-				const keyboardNavigation = disposables.add(registerAutomationDialogKeyboardNavigation(
-					DOM.getWindow(container),
-					() => this.getFocusOrder({
-						fields: getFocusableElements(),
-						notificationAction: notificationAction?.element,
-						save: saveButton?.element,
-						cancel: cancelButton?.element,
-					}),
-					isAutomationDialogPopupTarget,
-					() => !saveInProgress && handle.acceptPromptSuggestion(),
-					() => !saveInProgress && handle.cancelInputPopup(),
-					// Inline, the rest of the surface stays usable: only keys from inside the form are handled, and Tab past
-					// the form's first or last control continues in the surface's order.
-					inline ? target => surface.element.contains(target) : undefined,
-				));
+				const keyboardNavigation = disposables.add(
+					registerAutomationDialogKeyboardNavigation(
+						DOM.getWindow(container),
+						() =>
+							this.getFocusOrder({
+								fields: getFocusableElements(),
+								notificationAction: notificationAction?.element,
+								save: saveButton?.element,
+								cancel: cancelButton?.element
+							}),
+						isAutomationDialogPopupTarget,
+						() => !saveInProgress && handle.acceptPromptSuggestion(),
+						() => !saveInProgress && handle.cancelInputPopup(),
+						// Inline, the rest of the surface stays usable: only keys from inside the form are handled, and Tab past
+						// the form's first or last control continues in the surface's order.
+						inline ? target => surface.element.contains(target) : undefined
+					)
+				);
 				focusFirst = keyboardNavigation.focusFirst;
 				for (const type of [DOM.EventType.KEY_DOWN, DOM.EventType.KEY_UP]) {
-					disposables.add(DOM.addDisposableListener(DOM.getWindow(container), type, (event: KeyboardEvent) => {
-						if (commitInProgress && event.key === 'Escape') {
-							DOM.EventHelper.stop(event, true);
-							event.stopImmediatePropagation();
-						}
-					}, true));
+					disposables.add(
+						DOM.addDisposableListener(
+							DOM.getWindow(container),
+							type,
+							(event: KeyboardEvent) => {
+								if (commitInProgress && event.key === 'Escape') {
+									DOM.EventHelper.stop(event, true);
+									event.stopImmediatePropagation();
+								}
+							},
+							true
+						)
+					);
 				}
 				const saveBlockedHover = disposables.add(new MutableDisposable());
 				let saveBlockedMessage: string | undefined;
 				revalidate = () => {
 					handle.refreshDisableConditionsWarning();
 					const providerAvailable = state.providerId !== undefined && allowedProviders.get().includes(state.providerId);
-					updateSaveButtonState(saveButton, state, validation, form, getPrompt, getBranch, this.sessionsManagementService, providerAvailable, existing?.target.providerId, isEdit);
+					updateSaveButtonState(
+						saveButton,
+						state,
+						validation,
+						form,
+						getPrompt,
+						getBranch,
+						this.sessionsManagementService,
+						providerAvailable,
+						existing?.target.providerId,
+						isEdit
+					);
 					handle.showTargetValidationError(validation.sessionTypeError);
 					handle.showScheduleValidationError(validation.scheduleError);
 					const blocked = handle.getSaveBlockedReason(validation.sessionTypeError, validation.scheduleError);
 					if (saveButton && blocked?.message !== saveBlockedMessage) {
 						saveBlockedMessage = blocked?.message;
-						saveBlockedHover.value = blocked ? this.hoverService.setupDelayedHover(saveButton.element, { content: blocked.message, appearance: { showPointer: true } }) : undefined;
+						saveBlockedHover.value = blocked
+							? this.hoverService.setupDelayedHover(saveButton.element, { content: blocked.message, appearance: { showPointer: true } })
+							: undefined;
 						if (blocked) {
 							saveButton.element.setAttribute('aria-describedby', blocked.elementId);
 						} else {
@@ -682,7 +845,7 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 					}
 				};
 				revalidate();
-			},
+			}
 		};
 		const surface = disposables.add(inline ? createInlineAutomationDialogSurface(inline.container, surfaceOptions) : this.createSurface(surfaceOptions));
 		if (inline) {
@@ -696,7 +859,7 @@ export abstract class AutomationDialogService implements IAutomationDialogServic
 				store: disposables,
 				isCommitting: () => commitInProgress,
 				focusFirst: () => focusFirst(),
-				close: () => closeDialog(undefined),
+				close: () => closeDialog(undefined)
 			});
 			return await completion.p;
 		} finally {
@@ -719,7 +882,7 @@ function createInlineAutomationDialogSurface(host: HTMLElement, options: IAutoma
 	return {
 		element,
 		setCommitting: committing => element.classList.toggle('committing', committing),
-		dispose: () => element.remove(),
+		dispose: () => element.remove()
 	};
 }
 

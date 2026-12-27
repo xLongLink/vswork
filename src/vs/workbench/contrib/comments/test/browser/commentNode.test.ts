@@ -35,20 +35,31 @@ suite('CommentNode', () => {
 			// Renders the text with a link after it.
 			render: (markdown: IMarkdownString) => {
 				const element = dom.$('div', { style: 'white-space: pre-wrap' }, markdown.value, dom.$('a', { href: '#' }, 'Link'));
-				return { element, dispose: () => { } };
+				return { element, dispose: () => {} };
 			}
 		});
 		const commentMenus = store.add(instantiationService.createInstance(CommentMenus));
 		instantiationService.stub(ICommentService, {
 			getCommentMenus: () => commentMenus,
 			hasReactionHandler: () => false,
-			setActiveCommentAndThread: async () => { }
+			setActiveCommentAndThread: async () => {}
 		});
 		const comment: Comment = { body, uniqueIdInThread: 1, userName: 'Reviewer' };
-		const node = store.add(instantiationService.createInstance(
-			CommentNode<IRange>, { getLayoutInfo: () => ({ height: 500 }) }, new class extends mock<CommentThread<IRange>>() { }, comment,
-			undefined, 'test', URI.file('/file.ts'), new class extends mock<ICommentThreadWidget>() { }, {}, false, collapsibleBody
-		));
+		const node = store.add(
+			instantiationService.createInstance(
+				CommentNode<IRange>,
+				{ getLayoutInfo: () => ({ height: 500 }) },
+				new (class extends mock<CommentThread<IRange>>() {})(),
+				comment,
+				undefined,
+				'test',
+				URI.file('/file.ts'),
+				new (class extends mock<ICommentThreadWidget>() {})(),
+				{},
+				false,
+				collapsibleBody
+			)
+		);
 		const container = dom.$('div');
 		container.style.width = '300px';
 		container.appendChild(node.domNode);
@@ -79,19 +90,22 @@ suite('CommentNode', () => {
 		toggle!.click();
 		states.push(getState());
 
-		assert.deepStrictEqual({
-			scrollsBody: [!!scrolled.node.domNode.querySelector('.monaco-scrollable-element'), !!node.domNode.querySelector('.monaco-scrollable-element')],
-			states,
-			collapseCount
-		}, {
-			scrollsBody: [true, false],
-			states: [
-				{ collapsed: false, toggle: { hidden: false, label: 'Show Less', expanded: 'true' } },
-				{ collapsed: true, toggle: { hidden: false, label: 'Show More', expanded: 'false' } },
-				{ collapsed: false, toggle: { hidden: false, label: 'Show Less', expanded: 'true' } },
-			],
-			collapseCount: 1
-		});
+		assert.deepStrictEqual(
+			{
+				scrollsBody: [!!scrolled.node.domNode.querySelector('.monaco-scrollable-element'), !!node.domNode.querySelector('.monaco-scrollable-element')],
+				states,
+				collapseCount
+			},
+			{
+				scrollsBody: [true, false],
+				states: [
+					{ collapsed: false, toggle: { hidden: false, label: 'Show Less', expanded: 'true' } },
+					{ collapsed: true, toggle: { hidden: false, label: 'Show More', expanded: 'false' } },
+					{ collapsed: false, toggle: { hidden: false, label: 'Show Less', expanded: 'true' } }
+				],
+				collapseCount: 1
+			}
+		);
 	});
 
 	test('only offers to collapse a comment that is taller than a comment that scrolls within its own height', async () => {
@@ -101,11 +115,14 @@ suite('CommentNode', () => {
 		const collapsed = getState();
 		await node.update({ ...comment, body: 'Now a short comment' });
 
-		assert.deepStrictEqual({ short: short.getState(), collapsed, shortened: getState() }, {
-			short: { collapsed: false, toggle: { hidden: true, label: 'Show Less', expanded: 'true' } },
-			collapsed: { collapsed: true, toggle: { hidden: false, label: 'Show More', expanded: 'false' } },
-			shortened: { collapsed: false, toggle: { hidden: true, label: 'Show Less', expanded: 'true' } }
-		});
+		assert.deepStrictEqual(
+			{ short: short.getState(), collapsed, shortened: getState() },
+			{
+				short: { collapsed: false, toggle: { hidden: true, label: 'Show Less', expanded: 'true' } },
+				collapsed: { collapsed: true, toggle: { hidden: false, label: 'Show More', expanded: 'false' } },
+				shortened: { collapsed: false, toggle: { hidden: true, label: 'Show Less', expanded: 'true' } }
+			}
+		);
 	});
 
 	test('expands a collapsed comment when focus moves into it, such as to a link that it clips', () => {
@@ -115,9 +132,12 @@ suite('CommentNode', () => {
 		// The test window may not have focus, in which case focusing the link wouldn't dispatch its focus events.
 		node.domNode.querySelector('.comment-body a')!.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
 
-		assert.deepStrictEqual({ collapsed, focused: getState() }, {
-			collapsed: { collapsed: true, toggle: { hidden: false, label: 'Show More', expanded: 'false' } },
-			focused: { collapsed: false, toggle: { hidden: false, label: 'Show Less', expanded: 'true' } }
-		});
+		assert.deepStrictEqual(
+			{ collapsed, focused: getState() },
+			{
+				collapsed: { collapsed: true, toggle: { hidden: false, label: 'Show More', expanded: 'false' } },
+				focused: { collapsed: false, toggle: { hidden: false, label: 'Show Less', expanded: 'true' } }
+			}
+		);
 	});
 });

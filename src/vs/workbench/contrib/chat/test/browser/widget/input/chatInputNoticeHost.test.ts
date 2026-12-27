@@ -9,20 +9,20 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../../ba
 import { ChatInputNoticeHost, ChatInputNoticeLane } from '../../../../browser/widget/input/chatInputNoticeHost.js';
 
 suite('ChatInputNoticeHost', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/** Records every leadership announcement as `name:leading`. */
 	function recorder(host: ChatInputNoticeHost) {
 		const events: string[] = [];
-		const claim = (name: string, lane: ChatInputNoticeLane) => host.occupy(lane, {
-			onDidChangeLeading: leading => events.push(`${name}:${leading}`),
-		});
+		const claim = (name: string, lane: ChatInputNoticeLane) =>
+			host.occupy(lane, {
+				onDidChangeLeading: leading => events.push(`${name}:${leading}`)
+			});
 		return { events, claim };
 	}
 
 	test('leads the lowest lane, and the newest claim within it', () => {
-		const host = disposables.add(new ChatInputNoticeHost(() => { }));
+		const host = disposables.add(new ChatInputNoticeHost(() => {}));
 		const store = disposables.add(new DisposableStore());
 		const { events, claim } = recorder(host);
 
@@ -36,15 +36,19 @@ suite('ChatInputNoticeHost', () => {
 
 		assert.deepStrictEqual(events, [
 			'voice:true',
-			'voice:false', 'dictation:true',
-			'dictation:false', 'notification:true',
-			'notification:false', 'dictation:true',
-			'dictation:false', 'voice:true',
+			'voice:false',
+			'dictation:true',
+			'dictation:false',
+			'notification:true',
+			'notification:false',
+			'dictation:true',
+			'dictation:false',
+			'voice:true'
 		]);
 	});
 
 	test('does not put a notice away for an equal or lower-precedence claim', () => {
-		const host = disposables.add(new ChatInputNoticeHost(() => { }));
+		const host = disposables.add(new ChatInputNoticeHost(() => {}));
 		const store = disposables.add(new DisposableStore());
 		const { events, claim } = recorder(host);
 
@@ -55,14 +59,14 @@ suite('ChatInputNoticeHost', () => {
 	});
 
 	test('keeps a lane claimed while the notice in it is swapped', () => {
-		const host = disposables.add(new ChatInputNoticeHost(() => { }));
+		const host = disposables.add(new ChatInputNoticeHost(() => {}));
 		const store = disposables.add(new DisposableStore());
 		const { events, claim } = recorder(host);
 		store.add(claim('tip', ChatInputNoticeLane.Tip));
 
 		// Voice hands the onboarding lane over to dictation. The tip must not get
 		// a window to lead in between the two claims.
-		const target = { hasFocus: () => false, focus: () => { } };
+		const target = { hasFocus: () => false, focus: () => {} };
 		host.setOccupied(ChatInputNoticeLane.Onboarding, true, target);
 		host.setOccupied(ChatInputNoticeLane.Onboarding, true, target);
 		host.setOccupied(ChatInputNoticeLane.Onboarding, false);
@@ -71,26 +75,32 @@ suite('ChatInputNoticeHost', () => {
 	});
 
 	test('does not announce a leader that a re-entrant claim already replaced', () => {
-		const host = disposables.add(new ChatInputNoticeHost(() => { }));
+		const host = disposables.add(new ChatInputNoticeHost(() => {}));
 		const store = disposables.add(new DisposableStore());
 		const events: string[] = [];
 		let notification: IDisposable | undefined;
 
 		// Standing down is a real side effect (it moves focus), so a callback can
 		// change who owns the space while the host is still announcing.
-		store.add(host.occupy(ChatInputNoticeLane.Onboarding, {
-			onDidChangeLeading: leading => {
-				events.push(`voice:${leading}`);
-				if (!leading && !notification) {
-					notification = store.add(host.occupy(ChatInputNoticeLane.Notification, {
-						onDidChangeLeading: it => events.push(`notification:${it}`),
-					}));
+		store.add(
+			host.occupy(ChatInputNoticeLane.Onboarding, {
+				onDidChangeLeading: leading => {
+					events.push(`voice:${leading}`);
+					if (!leading && !notification) {
+						notification = store.add(
+							host.occupy(ChatInputNoticeLane.Notification, {
+								onDidChangeLeading: it => events.push(`notification:${it}`)
+							})
+						);
+					}
 				}
-			},
-		}));
-		store.add(host.occupy(ChatInputNoticeLane.Onboarding, {
-			onDidChangeLeading: leading => events.push(`dictation:${leading}`),
-		}));
+			})
+		);
+		store.add(
+			host.occupy(ChatInputNoticeLane.Onboarding, {
+				onDidChangeLeading: leading => events.push(`dictation:${leading}`)
+			})
+		);
 
 		// Dictation must never be told it leads: by the time voice had stood down,
 		// a notification owned the space.
@@ -98,7 +108,7 @@ suite('ChatInputNoticeHost', () => {
 	});
 
 	test('does not strand a lane when a re-entrant release beats the new lease', () => {
-		const host = disposables.add(new ChatInputNoticeHost(() => { }));
+		const host = disposables.add(new ChatInputNoticeHost(() => {}));
 		const store = disposables.add(new DisposableStore());
 		const events: string[] = [];
 		let released = false;
@@ -107,20 +117,20 @@ suite('ChatInputNoticeHost', () => {
 		// down. That release happens before the notification's lease is stored, so
 		// storing it afterwards would leave lane 0 held by a notification the widget
 		// already considers hidden - and the card below it never comes back.
-		store.add(host.occupy(ChatInputNoticeLane.Onboarding, {
-			onDidChangeLeading: leading => {
-				events.push(`onboarding:${leading}`);
-				if (!leading && !released) {
-					released = true;
-					host.setOccupied(ChatInputNoticeLane.Notification, false);
+		store.add(
+			host.occupy(ChatInputNoticeLane.Onboarding, {
+				onDidChangeLeading: leading => {
+					events.push(`onboarding:${leading}`);
+					if (!leading && !released) {
+						released = true;
+						host.setOccupied(ChatInputNoticeLane.Notification, false);
+					}
 				}
-			},
-		}));
-		host.setOccupied(ChatInputNoticeLane.Notification, true, { hasFocus: () => false, focus: () => { } });
+			})
+		);
+		host.setOccupied(ChatInputNoticeLane.Notification, true, { hasFocus: () => false, focus: () => {} });
 
-		assert.deepStrictEqual(
-			{ released, events },
-			{ released: true, events: ['onboarding:true', 'onboarding:false', 'onboarding:true'] });
+		assert.deepStrictEqual({ released, events }, { released: true, events: ['onboarding:true', 'onboarding:false', 'onboarding:true'] });
 	});
 
 	test('hands focus back to the input only when the notice standing down held it', () => {
@@ -132,9 +142,11 @@ suite('ChatInputNoticeHost', () => {
 		// Standing down is not the producer's decision, so the host - not every
 		// producer that can be displaced - keeps focus out of <body>. Content
 		// displaced while the user is typing in the input must not move it.
-		store.add(host.occupy(ChatInputNoticeLane.Tip, {
-			focusTarget: { hasFocus: () => noticeHasFocus, focus: () => { } },
-		}));
+		store.add(
+			host.occupy(ChatInputNoticeLane.Tip, {
+				focusTarget: { hasFocus: () => noticeHasFocus, focus: () => {} }
+			})
+		);
 		const notification = host.occupy(ChatInputNoticeLane.Notification);
 		const afterFocusedStandDown = inputFocusCount;
 		// Coming back is not a stand-down: the notice is announced, not focused.
@@ -146,7 +158,8 @@ suite('ChatInputNoticeHost', () => {
 
 		assert.deepStrictEqual(
 			{ afterFocusedStandDown, afterReturning, afterUnfocusedStandDown: inputFocusCount },
-			{ afterFocusedStandDown: 1, afterReturning: 1, afterUnfocusedStandDown: 1 });
+			{ afterFocusedStandDown: 1, afterReturning: 1, afterUnfocusedStandDown: 1 }
+		);
 	});
 
 	test('toggles focus between the leading notice and the input', () => {
@@ -156,25 +169,37 @@ suite('ChatInputNoticeHost', () => {
 		const store = disposables.add(new DisposableStore());
 
 		const withNothingShowing = host.toggleFocus();
-		store.add(host.occupy(ChatInputNoticeLane.Tip, {
-			focusTarget: {
-				hasFocus: () => noticeFocused,
-				focus: () => { noticeFocused = true; },
-			},
-		}));
+		store.add(
+			host.occupy(ChatInputNoticeLane.Tip, {
+				focusTarget: {
+					hasFocus: () => noticeFocused,
+					focus: () => {
+						noticeFocused = true;
+					}
+				}
+			})
+		);
 		const movedIntoNotice = host.toggleFocus();
 		const wentBackToInput = host.toggleFocus();
 
 		assert.deepStrictEqual(
 			{ withNothingShowing, movedIntoNotice, noticeFocused, wentBackToInput, inputFocusCount },
-			{ withNothingShowing: false, movedIntoNotice: true, noticeFocused: true, wentBackToInput: true, inputFocusCount: 1 });
+			{ withNothingShowing: false, movedIntoNotice: true, noticeFocused: true, wentBackToInput: true, inputFocusCount: 1 }
+		);
 	});
 
 	test('focuses the leading lane, not whichever notice registered last', () => {
 		const focused: string[] = [];
-		const host = disposables.add(new ChatInputNoticeHost(() => { }));
+		const host = disposables.add(new ChatInputNoticeHost(() => {}));
 		const store = disposables.add(new DisposableStore());
-		const target = (name: string) => ({ focusTarget: { hasFocus: () => false, focus: () => { focused.push(name); } } });
+		const target = (name: string) => ({
+			focusTarget: {
+				hasFocus: () => false,
+				focus: () => {
+					focused.push(name);
+				}
+			}
+		});
 
 		const notification = host.occupy(ChatInputNoticeLane.Notification, target('notification'));
 		// A tip claiming afterwards must not steal focus from the notification.
@@ -187,16 +212,18 @@ suite('ChatInputNoticeHost', () => {
 	});
 
 	test('reports no focusable notice while the leading claim has nothing to focus yet', () => {
-		const host = disposables.add(new ChatInputNoticeHost(() => { }));
+		const host = disposables.add(new ChatInputNoticeHost(() => {}));
 		const store = disposables.add(new DisposableStore());
 		let built = false;
 
 		// A claim is held from the moment content is wanted, but the card behind it
 		// is only built once it leads. Focus must not be reported as handled - and
 		// the "no notice" announcement suppressed - during that window.
-		store.add(host.occupy(ChatInputNoticeLane.Onboarding, {
-			focusTarget: { hasFocus: () => false, focus: () => { }, canFocus: () => built },
-		}));
+		store.add(
+			host.occupy(ChatInputNoticeLane.Onboarding, {
+				focusTarget: { hasFocus: () => false, focus: () => {}, canFocus: () => built }
+			})
+		);
 		const whileUnbuilt = host.toggleFocus();
 		built = true;
 		const onceBuilt = host.toggleFocus();
@@ -205,7 +232,7 @@ suite('ChatInputNoticeHost', () => {
 	});
 
 	test('disposal stands the leader down and refuses further claims', () => {
-		const host = new ChatInputNoticeHost(() => { });
+		const host = new ChatInputNoticeHost(() => {});
 		const { events, claim } = recorder(host);
 		const notification = claim('notification', ChatInputNoticeLane.Notification);
 

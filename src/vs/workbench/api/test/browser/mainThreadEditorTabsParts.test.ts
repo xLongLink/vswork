@@ -28,14 +28,15 @@ import { IEditorTabGroupDto, TabOperation } from '../../common/extHost.protocol.
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadEditorTabs with several editor parts', () => {
-
 	const TEST_EDITOR_ID = 'MyFileEditorForMainThreadEditorTabsParts';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForMainThreadEditorTabsParts';
 
 	const disposables = new DisposableStore();
 
 	setup(() => {
-		disposables.add(registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID));
+		disposables.add(
+			registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID)
+		);
 	});
 
 	teardown(() => {
@@ -45,12 +46,29 @@ suite('MainThreadEditorTabs with several editor parts', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	async function createServices() {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
-		instantiationService.stub(IAuxiliaryWindowService, new class extends mock<IAuxiliaryWindowService>() { override getWindow() { return undefined; } }());
+		instantiationService.stub(
+			IAuxiliaryWindowService,
+			new (class extends mock<IAuxiliaryWindowService>() {
+				override getWindow() {
+					return undefined;
+				}
+			})()
+		);
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
-		instantiationService.stub(IStatusbarService, new class extends mock<IStatusbarService>() { override createScoped() { return this; } }());
+		instantiationService.stub(
+			IStatusbarService,
+			new (class extends mock<IStatusbarService>() {
+				override createScoped() {
+					return this;
+				}
+			})()
+		);
 		const editorService = disposables.add(instantiationService.createInstance(EditorService, undefined));
 		instantiationService.stub(IEditorService, editorService);
 
@@ -68,7 +86,7 @@ suite('MainThreadEditorTabs with several editor parts', () => {
 		const mainHasFocus = mainWindow.document.hasFocus;
 		mainWindow.document.hasFocus = () => false;
 		otherWindow.document.hasFocus = () => true;
-		disposables.add({ dispose: () => mainWindow.document.hasFocus = mainHasFocus });
+		disposables.add({ dispose: () => (mainWindow.document.hasFocus = mainHasFocus) });
 
 		const focusIn = (element: HTMLElement) => {
 			const inMainWindow = element.ownerDocument === mainWindow.document;
@@ -98,32 +116,40 @@ suite('MainThreadEditorTabs with several editor parts', () => {
 				problems.push(`${what}: active ${activeGroupId} not in [${groupIds.join(', ')}]`);
 			}
 		};
-		disposables.add(new MainThreadEditorTabs(SingleProxyRPCProtocol({
-			$acceptEditorTabModel(groups: IEditorTabGroupDto[]) {
-				groupIds = groups.map(group => group.groupId);
-				const active = groups.filter(group => group.isActive);
-				if (active.length !== 1) {
-					problems.push(`model with ${active.length} active groups`);
-				}
-				activeGroupId = active[0]?.groupId ?? activeGroupId;
-				check('model');
-			},
-			$acceptTabGroupUpdate(group: IEditorTabGroupDto) {
-				if (!groupIds.includes(group.groupId)) {
-					problems.push(`update of unknown group ${group.groupId}`);
-				}
-				if (group.isActive) {
-					activeGroupId = group.groupId;
-				}
-				check('group update');
-			},
-			$acceptTabOperation(operation: TabOperation) {
-				if (!groupIds.includes(operation.groupId)) {
-					problems.push(`tab operation in unknown group ${operation.groupId}`);
-				}
-				check('tab operation');
-			}
-		}), parts, new TestConfigurationService(), new NullLogService(), editorService));
+		disposables.add(
+			new MainThreadEditorTabs(
+				SingleProxyRPCProtocol({
+					$acceptEditorTabModel(groups: IEditorTabGroupDto[]) {
+						groupIds = groups.map(group => group.groupId);
+						const active = groups.filter(group => group.isActive);
+						if (active.length !== 1) {
+							problems.push(`model with ${active.length} active groups`);
+						}
+						activeGroupId = active[0]?.groupId ?? activeGroupId;
+						check('model');
+					},
+					$acceptTabGroupUpdate(group: IEditorTabGroupDto) {
+						if (!groupIds.includes(group.groupId)) {
+							problems.push(`update of unknown group ${group.groupId}`);
+						}
+						if (group.isActive) {
+							activeGroupId = group.groupId;
+						}
+						check('group update');
+					},
+					$acceptTabOperation(operation: TabOperation) {
+						if (!groupIds.includes(operation.groupId)) {
+							problems.push(`tab operation in unknown group ${operation.groupId}`);
+						}
+						check('tab operation');
+					}
+				}),
+				parts,
+				new TestConfigurationService(),
+				new NullLogService(),
+				editorService
+			)
+		);
 		await parts.whenReady;
 		await Promise.resolve();
 
@@ -160,17 +186,25 @@ suite('MainThreadEditorTabs with several editor parts', () => {
 		const { parts, editorService } = await createServices();
 
 		let activeGroupId: number | undefined;
-		disposables.add(new MainThreadEditorTabs(SingleProxyRPCProtocol({
-			$acceptEditorTabModel(groups: IEditorTabGroupDto[]) {
-				activeGroupId = groups.find(group => group.isActive)?.groupId ?? activeGroupId;
-			},
-			$acceptTabGroupUpdate(group: IEditorTabGroupDto) {
-				if (group.isActive) {
-					activeGroupId = group.groupId;
-				}
-			},
-			$acceptTabOperation() { }
-		}), parts, new TestConfigurationService(), new NullLogService(), editorService));
+		disposables.add(
+			new MainThreadEditorTabs(
+				SingleProxyRPCProtocol({
+					$acceptEditorTabModel(groups: IEditorTabGroupDto[]) {
+						activeGroupId = groups.find(group => group.isActive)?.groupId ?? activeGroupId;
+					},
+					$acceptTabGroupUpdate(group: IEditorTabGroupDto) {
+						if (group.isActive) {
+							activeGroupId = group.groupId;
+						}
+					},
+					$acceptTabOperation() {}
+				}),
+				parts,
+				new TestConfigurationService(),
+				new NullLogService(),
+				editorService
+			)
+		);
 		await parts.whenReady;
 		await Promise.resolve();
 
@@ -238,7 +272,11 @@ suite('MainThreadEditorTabs with several editor parts', () => {
 		parts.activateGroup(chatWindow.activeGroup.id);
 
 		const announced: string[] = [];
-		disposables.add(parts.onDidChangeActiveGroup(group => announced.push(group === parts.mainPart.activeGroup ? 'main' : group === chatWindow.activeGroup ? 'chat' : 'other')));
+		disposables.add(
+			parts.onDidChangeActiveGroup(group =>
+				announced.push(group === parts.mainPart.activeGroup ? 'main' : group === chatWindow.activeGroup ? 'chat' : 'other')
+			)
+		);
 		const chatOfMainWindow = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		disposables.add({ dispose: () => chatOfMainWindow.remove() });
 		const titleOfChatWindow = containerIn();

@@ -21,9 +21,8 @@ export class PromptHeaderDefinitionProvider implements DefinitionProvider {
 
 	constructor(
 		@IPromptsService private readonly promptsService: IPromptsService,
-		@IChatModeService private readonly chatModeService: IChatModeService,
-	) {
-	}
+		@IChatModeService private readonly chatModeService: IChatModeService
+	) {}
 
 	async provideDefinition(model: ITextModel, position: Position, token: CancellationToken): Promise<Definition | undefined> {
 		const promptType = getPromptsTypeForLanguageId(model.getLanguageId());
@@ -50,5 +49,4 @@ export class PromptHeaderDefinitionProvider implements DefinitionProvider {
 		}
 		return undefined;
 	}
-
 }

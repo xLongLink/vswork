@@ -49,7 +49,7 @@ suite('CompareAgentsSpotlight', () => {
 				shown = true;
 				runs.push({ id, token, payload: onboardingScenarioRegistry.getScenario(id)!.presentation.payload as ISpotlightPayload });
 				return OnboardingOutcome.Completed;
-			},
+			}
 		});
 		const entitlement = upcastPartial<IChatEntitlementService>({ sentiment: { hidden: !!options.hidden } });
 		const render = (reviewAvailable = true) => store.add(new CompareAgentsSpotlight(button, reviewAvailable, configuration, onboarding, entitlement));
@@ -65,7 +65,10 @@ suite('CompareAgentsSpotlight', () => {
 			instantiationService.set(IOnboardingScenarioService, onboarding);
 			instantiationService.set(IChatEntitlementService, entitlement);
 			instantiationService.set(IStorageService, store.add(new InMemoryStorageService()));
-			const createSelection = () => store.add(instantiationService.createInstance(SessionComparisonModelSelection, constObservable(true), undefined, undefined, undefined, undefined));
+			const createSelection = () =>
+				store.add(
+					instantiationService.createInstance(SessionComparisonModelSelection, constObservable(true), undefined, undefined, undefined, undefined)
+				);
 			const selection = createSelection();
 			if (previouslyOpened) {
 				selection.start();
@@ -76,7 +79,10 @@ suite('CompareAgentsSpotlight', () => {
 			const recreated = createSelection();
 			store.add(recreated.renderToggle(button));
 			await frame();
-			assert.deepStrictEqual(runs.map(run => run.id), previouslyOpened ? [] : [COMPARE_AGENTS_SPOTLIGHT_ID]);
+			assert.deepStrictEqual(
+				runs.map(run => run.id),
+				previouslyOpened ? [] : [COMPARE_AGENTS_SPOTLIGHT_ID]
+			);
 		});
 	}
 
@@ -100,24 +106,42 @@ suite('CompareAgentsSpotlight', () => {
 		const registrationAfterClose = onboardingScenarioRegistry.getScenario(COMPARE_AGENTS_SPOTLIGHT_ID);
 		render();
 		await frame();
-		assert.deepStrictEqual({
-			beforeLayout, runs: runs.length, cancelled: runs[0].token.isCancellationRequested,
-			targetAfterClose, registrationAfterClose,
-			target: step.targetId, interactive: step.allowTargetInteraction, advance: step.advanceOnTargetClick, hideNext: step.hideNext,
-			describesReview: typeof step.description === 'string' && step.description.includes('judge') && step.description.includes('synthesizer'),
-		}, {
-			beforeLayout: 0, runs: 1, cancelled: true,
-			targetAfterClose: null, registrationAfterClose: undefined,
-			target: COMPARE_AGENTS_SPOTLIGHT_ID, interactive: true, advance: true, hideNext: false,
-			describesReview: true,
-		});
+		assert.deepStrictEqual(
+			{
+				beforeLayout,
+				runs: runs.length,
+				cancelled: runs[0].token.isCancellationRequested,
+				targetAfterClose,
+				registrationAfterClose,
+				target: step.targetId,
+				interactive: step.allowTargetInteraction,
+				advance: step.advanceOnTargetClick,
+				hideNext: step.hideNext,
+				describesReview: typeof step.description === 'string' && step.description.includes('judge') && step.description.includes('synthesizer')
+			},
+			{
+				beforeLayout: 0,
+				runs: 1,
+				cancelled: true,
+				targetAfterClose: null,
+				registrationAfterClose: undefined,
+				target: COMPARE_AGENTS_SPOTLIGHT_ID,
+				interactive: true,
+				advance: true,
+				hideNext: false,
+				describesReview: true
+			}
+		);
 	});
 
 	test('does not advertise judging and synthesis for workspace-less chats', async () => {
 		const { render, frame, runs } = createHarness({ enabled: true });
 		render(false);
 		await frame();
-		assert.strictEqual(runs[0].payload.steps[0].description, 'Run your prompt across multiple models and agent harnesses in parallel and compare their responses side by side.');
+		assert.strictEqual(
+			runs[0].payload.steps[0].description,
+			'Run your prompt across multiple models and agent harnesses in parallel and compare their responses side by side.'
+		);
 	});
 
 	test('closing the picker before layout does not consume the introduction', async () => {
@@ -137,13 +161,29 @@ suite('CompareAgentsSpotlight', () => {
 			await frame();
 			button.focus();
 			const contextKeys = store.add(new ContextKeyService(new TestConfigurationService()));
-			const layout = new class extends TestLayoutService {
-				override getContainer() { return mainWindow.document.body; }
-			}();
-			const presentation = store.add(new SpotlightPresentation(layout, new TestHostService(), contextKeys, new TestConfigurationService(), NullTelemetryService, new TestDialogService(), new TestQuickInputService()));
+			const layout = new (class extends TestLayoutService {
+				override getContainer() {
+					return mainWindow.document.body;
+				}
+			})();
+			const presentation = store.add(
+				new SpotlightPresentation(
+					layout,
+					new TestHostService(),
+					contextKeys,
+					new TestConfigurationService(),
+					NullTelemetryService,
+					new TestDialogService(),
+					new TestQuickInputService()
+				)
+			);
 			const shown = new DeferredPromise<void>();
 			const result = presentation.run(onboardingScenarioRegistry.getScenario(COMPARE_AGENTS_SPOTLIGHT_ID)!, {
-				targetWindow: mainWindow, onAbort: Event.None, onDidShow: () => { void shown.complete(); },
+				targetWindow: mainWindow,
+				onAbort: Event.None,
+				onDidShow: () => {
+					void shown.complete();
+				}
 			});
 			await shown.p;
 			const callout = mainWindow.document.querySelector<HTMLElement>('.spotlight-callout')!;
@@ -152,7 +192,7 @@ suite('CompareAgentsSpotlight', () => {
 			const beforeDismiss = {
 				role: callout.getAttribute('role'),
 				description: description?.textContent?.includes('judge'),
-				focused: mainWindow.document.activeElement === next,
+				focused: mainWindow.document.activeElement === next
 			};
 			if (dismiss === 'understood') {
 				next.click();
@@ -160,14 +200,20 @@ suite('CompareAgentsSpotlight', () => {
 				next.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
 			}
 			const outcome = (await result).outcome;
-			assert.deepStrictEqual({
-				beforeDismiss, outcome, restored: mainWindow.document.activeElement === button,
-				remaining: !!mainWindow.document.querySelector('.spotlight-callout'),
-			}, {
-				beforeDismiss: { role: 'dialog', description: true, focused: true },
-				outcome: dismiss === 'understood' ? OnboardingOutcome.Completed : OnboardingOutcome.Skipped,
-				restored: true, remaining: false,
-			});
+			assert.deepStrictEqual(
+				{
+					beforeDismiss,
+					outcome,
+					restored: mainWindow.document.activeElement === button,
+					remaining: !!mainWindow.document.querySelector('.spotlight-callout')
+				},
+				{
+					beforeDismiss: { role: 'dialog', description: true, focused: true },
+					outcome: dismiss === 'understood' ? OnboardingOutcome.Completed : OnboardingOutcome.Skipped,
+					restored: true,
+					remaining: false
+				}
+			);
 		});
 	}
 });

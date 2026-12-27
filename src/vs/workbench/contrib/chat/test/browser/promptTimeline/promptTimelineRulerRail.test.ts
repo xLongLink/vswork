@@ -23,7 +23,7 @@ suite('PromptTimelineRulerRail', () => {
 			ariaLabel: `Prompt ${index}`,
 			timestamp: index,
 			count: 1,
-			stat: { added: 3, removed: 1, fileCount: 1 },
+			stat: { added: 3, removed: 1, fileCount: 1 }
 		}));
 		rail.setTicks(ticks);
 		const marks = [...rail.domNode.querySelectorAll<HTMLButtonElement>('.prompt-timeline-ruler-mark')];
@@ -34,25 +34,28 @@ suite('PromptTimelineRulerRail', () => {
 		rail.setTicks([ticks[0], { ...ticks[1], ariaLabel: 'Updated', stat: { added: 7, removed: 0, fileCount: 1 } }]);
 		rail.setActive('1');
 
-		assert.deepStrictEqual({
-			unchangedMarkPreserved,
-			firstMarkPreserved: marks[0].querySelector('.seg-add') === bar,
-			focused: document.activeElement === marks[0],
-			tabbable: marks.filter(mark => mark.tabIndex === 0).length,
-			ariaLabel: marks[1].getAttribute('aria-label'),
-			added: marks[1].querySelector<HTMLElement>('.seg-add')?.style.flexGrow,
-			removed: !!marks[1].querySelector('.seg-del'),
-			active: marks[1].getAttribute('aria-current'),
-		}, {
-			unchangedMarkPreserved: true,
-			firstMarkPreserved: true,
-			focused: true,
-			tabbable: 1,
-			ariaLabel: 'Updated',
-			added: '7',
-			removed: false,
-			active: 'location',
-		});
+		assert.deepStrictEqual(
+			{
+				unchangedMarkPreserved,
+				firstMarkPreserved: marks[0].querySelector('.seg-add') === bar,
+				focused: document.activeElement === marks[0],
+				tabbable: marks.filter(mark => mark.tabIndex === 0).length,
+				ariaLabel: marks[1].getAttribute('aria-label'),
+				added: marks[1].querySelector<HTMLElement>('.seg-add')?.style.flexGrow,
+				removed: !!marks[1].querySelector('.seg-del'),
+				active: marks[1].getAttribute('aria-current')
+			},
+			{
+				unchangedMarkPreserved: true,
+				firstMarkPreserved: true,
+				focused: true,
+				tabbable: 1,
+				ariaLabel: 'Updated',
+				added: '7',
+				removed: false,
+				active: 'location'
+			}
+		);
 
 		const selected: string[] = [];
 		store.add(rail.onDidSelect(id => selected.push(id)));
@@ -60,10 +63,13 @@ suite('PromptTimelineRulerRail', () => {
 		marks[1].click();
 		rail.setTicks([ticks[0], { ...ticks[1], stat: undefined }]);
 
-		assert.deepStrictEqual({
-			selected,
-			focused: document.activeElement === marks[1],
-			edited: marks[1].querySelector('.prompt-timeline-ruler-bar')?.classList.contains('edited'),
-		}, { selected: ['1'], focused: true, edited: false });
+		assert.deepStrictEqual(
+			{
+				selected,
+				focused: document.activeElement === marks[1],
+				edited: marks[1].querySelector('.prompt-timeline-ruler-bar')?.classList.contains('edited')
+			},
+			{ selected: ['1'], focused: true, edited: false }
+		);
 	});
 });

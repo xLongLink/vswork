@@ -11,7 +11,7 @@ import { splitNewLines } from './split';
 
 export const enum TunnelPrivacyId {
 	Private = 'private',
-	Public = 'public',
+	Public = 'public'
 }
 
 /**
@@ -49,8 +49,8 @@ class Tunnel implements vscode.Tunnel {
 	constructor(
 		public readonly remoteAddress: { port: number; host: string },
 		public readonly privacy: TunnelPrivacyId,
-		public readonly protocol: 'http' | 'https',
-	) { }
+		public readonly protocol: 'http' | 'https'
+	) {}
 
 	public setPortFormat(formatString: string) {
 		this.localAddress = formatString.replace('{port}', String(this.remoteAddress.port));
@@ -65,7 +65,7 @@ const enum State {
 	Starting,
 	Active,
 	Inactive,
-	Error,
+	Error
 }
 
 type StateT =
@@ -90,28 +90,25 @@ export async function activate(context: vscode.ExtensionContext) {
 			vscode.commands.executeCommand('setContext', 'tunnelForwardingIsRunning', s.state !== State.Inactive);
 		}),
 
-		await vscode.workspace.registerTunnelProvider(
-			provider,
-			{
-				tunnelFeatures: {
-					elevation: false,
-					protocol: true,
-					privacyOptions: [
-						{ themeIcon: 'globe', id: TunnelPrivacyId.Public, label: vscode.l10n.t('Public') },
-						{ themeIcon: 'lock', id: TunnelPrivacyId.Private, label: vscode.l10n.t('Private') },
-					],
-				},
-			},
-		),
+		await vscode.workspace.registerTunnelProvider(provider, {
+			tunnelFeatures: {
+				elevation: false,
+				protocol: true,
+				privacyOptions: [
+					{ themeIcon: 'globe', id: TunnelPrivacyId.Public, label: vscode.l10n.t('Public') },
+					{ themeIcon: 'lock', id: TunnelPrivacyId.Private, label: vscode.l10n.t('Private') }
+				]
+			}
+		})
 	);
 }
 
-export function deactivate() { }
+export function deactivate() {}
 
 class Logger {
 	private outputChannel?: vscode.LogOutputChannel;
 
-	constructor(private readonly label: string) { }
+	constructor(private readonly label: string) {}
 
 	public show(): void {
 		return this.outputChannel?.show();
@@ -121,11 +118,7 @@ class Logger {
 		this.outputChannel?.clear();
 	}
 
-	public log(
-		logLevel: 'trace' | 'debug' | 'info' | 'warn' | 'error',
-		message: string,
-		...args: unknown[]
-	) {
+	public log(logLevel: 'trace' | 'debug' | 'info' | 'warn' | 'error', message: string, ...args: unknown[]) {
 		if (!this.outputChannel) {
 			this.outputChannel = vscode.window.createOutputChannel(this.label, { log: true });
 			vscode.commands.executeCommand('setContext', 'tunnelForwardingHasLog', true);
@@ -152,7 +145,10 @@ class TunnelProvider implements vscode.TunnelProvider {
 
 	public readonly onDidStateChange = this.stateChange.event;
 
-	constructor(private readonly logger: Logger, private readonly context: vscode.ExtensionContext) { }
+	constructor(
+		private readonly logger: Logger,
+		private readonly context: vscode.ExtensionContext
+	) {}
 
 	/** @inheritdoc */
 	public async provideTunnel(tunnelOptions: vscode.TunnelOptions): Promise<vscode.Tunnel | undefined> {
@@ -165,7 +161,7 @@ class TunnelProvider implements vscode.TunnelProvider {
 		const tunnel = new Tunnel(
 			tunnelOptions.remoteAddress,
 			(tunnelOptions.privacy as TunnelPrivacyId) || TunnelPrivacyId.Private,
-			tunnelOptions.protocol === 'https' ? 'https' : 'http',
+			tunnelOptions.protocol === 'https' ? 'https' : 'http'
 		);
 
 		this.tunnels.add(tunnel);
@@ -216,10 +212,13 @@ class TunnelProvider implements vscode.TunnelProvider {
 		const continueOpt = vscode.l10n.t('Continue');
 		const dontShowAgain = vscode.l10n.t("Don't show again");
 		const r = await vscode.window.showWarningMessage(
-			vscode.l10n.t("You're about to create a publicly forwarded port. Anyone on the internet will be able to connect to the service listening on port {0}. You should only proceed if this service is secure and non-sensitive.", portNumber),
+			vscode.l10n.t(
+				"You're about to create a publicly forwarded port. Anyone on the internet will be able to connect to the service listening on port {0}. You should only proceed if this service is secure and non-sensitive.",
+				portNumber
+			),
 			{ modal: true },
 			continueOpt,
-			dontShowAgain,
+			dontShowAgain
 		);
 		if (r === continueOpt) {
 			// continue
@@ -233,10 +232,7 @@ class TunnelProvider implements vscode.TunnelProvider {
 	}
 
 	private isInStateWithProcess(process: ChildProcessWithoutNullStreams) {
-		return (
-			(this.state.state === State.Starting || this.state.state === State.Active) &&
-			this.state.process === process
-		);
+		return (this.state.state === State.Starting || this.state.state === State.Active) && this.state.process === process;
 	}
 
 	private killRunningProcess() {
@@ -265,16 +261,10 @@ class TunnelProvider implements vscode.TunnelProvider {
 
 	private async setupPortForwardingProcess() {
 		const session = await vscode.authentication.getSession('github', ['user:email', 'read:org'], {
-			createIfNone: true,
+			createIfNone: true
 		});
 
-		const args = [
-			'--verbose',
-			'tunnel',
-			'forward-internal',
-			'--provider',
-			'github',
-		];
+		const args = ['--verbose', 'tunnel', 'forward-internal', '--provider', 'github'];
 
 		this.logger.log('info', '[forwarding] starting CLI');
 		const child = spawn(cliPath, args, { stdio: 'pipe', env: { ...process.env, NO_COLOR: '1', VSCODE_CLI_ACCESS_TOKEN: session.accessToken } });
@@ -288,9 +278,9 @@ class TunnelProvider implements vscode.TunnelProvider {
 					comment: ['do not change link format [Show Log](command), only change the text "Show Log"'],
 					message: 'Starting port forwarding system ([Show Log]({0}))',
 					args: ['command:tunnel-forwarding.showLog']
-				}),
+				})
 			},
-			() => progressP.p,
+			() => progressP.p
 		);
 
 		let lastPortFormat: string | undefined;
@@ -324,8 +314,9 @@ class TunnelProvider implements vscode.TunnelProvider {
 					if (l.port_format && l.port_format !== lastPortFormat) {
 						this.state = {
 							state: State.Active,
-							portFormat: l.port_format, process: child,
-							cleanupTimeout: this.state.state === State.Starting || this.state.state === State.Active ? this.state.cleanupTimeout : undefined,
+							portFormat: l.port_format,
+							process: child,
+							cleanupTimeout: this.state.state === State.Starting || this.state.state === State.Active ? this.state.cleanupTimeout : undefined
 						};
 						progressP.complete();
 					}

@@ -28,14 +28,16 @@ export class StickyScrollWidgetState {
 		readonly endLineNumbers: number[],
 		readonly lastLineRelativePosition: number,
 		readonly showEndForLine: number | null = null
-	) { }
+	) {}
 
 	equals(other: StickyScrollWidgetState | undefined): boolean {
-		return !!other
-			&& this.lastLineRelativePosition === other.lastLineRelativePosition
-			&& this.showEndForLine === other.showEndForLine
-			&& equals(this.startLineNumbers, other.startLineNumbers)
-			&& equals(this.endLineNumbers, other.endLineNumbers);
+		return (
+			!!other &&
+			this.lastLineRelativePosition === other.lastLineRelativePosition &&
+			this.showEndForLine === other.showEndForLine &&
+			equals(this.startLineNumbers, other.startLineNumbers) &&
+			equals(this.endLineNumbers, other.endLineNumbers)
+		);
 	}
 
 	static get Empty() {
@@ -50,7 +52,6 @@ const STICKY_IS_LINE_NUMBER_ATTR = 'data-sticky-is-line-number';
 const STICKY_IS_FOLDING_ICON_ATTR = 'data-sticky-is-folding-icon';
 
 export class StickyScrollWidget extends Disposable implements IOverlayWidget {
-
 	private readonly _foldingIconStore = this._register(new DisposableStore());
 	private readonly _rootDomNode: HTMLElement = document.createElement('div');
 	private readonly _lineNumbersDomNode: HTMLElement = document.createElement('div');
@@ -67,14 +68,14 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
 	private _isOnGlyphMargin: boolean = false;
 	private _height: number = -1;
 
-	public get height(): number { return this._height; }
+	public get height(): number {
+		return this._height;
+	}
 
 	private readonly _onDidChangeStickyScrollHeight = this._register(new Emitter<{ height: number }>());
 	public readonly onDidChangeStickyScrollHeight = this._onDidChangeStickyScrollHeight.event;
 
-	constructor(
-		editor: ICodeEditor
-	) {
+	constructor(editor: ICodeEditor) {
 		super();
 
 		this._editor = editor;
@@ -96,28 +97,36 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
 		const updateScrollLeftPosition = () => {
 			this._linesDomNode.style.left = this._editor.getOption(EditorOption.stickyScroll).scrollWithEditor ? `-${this._editor.getScrollLeft()}px` : '0px';
 		};
-		this._register(this._editor.onDidChangeConfiguration((e) => {
-			if (e.hasChanged(EditorOption.stickyScroll)) {
+		this._register(
+			this._editor.onDidChangeConfiguration(e => {
+				if (e.hasChanged(EditorOption.stickyScroll)) {
+					updateScrollLeftPosition();
+				}
+			})
+		);
+		this._register(
+			this._editor.onDidScrollChange(e => {
+				if (e.scrollLeftChanged) {
+					updateScrollLeftPosition();
+				}
+				if (e.scrollWidthChanged) {
+					this._updateWidgetWidth();
+				}
+			})
+		);
+		this._register(
+			this._editor.onDidChangeModel(() => {
 				updateScrollLeftPosition();
-			}
-		}));
-		this._register(this._editor.onDidScrollChange((e) => {
-			if (e.scrollLeftChanged) {
-				updateScrollLeftPosition();
-			}
-			if (e.scrollWidthChanged) {
 				this._updateWidgetWidth();
-			}
-		}));
-		this._register(this._editor.onDidChangeModel(() => {
-			updateScrollLeftPosition();
-			this._updateWidgetWidth();
-		}));
+			})
+		);
 		updateScrollLeftPosition();
 
-		this._register(this._editor.onDidLayoutChange((e) => {
-			this._updateWidgetWidth();
-		}));
+		this._register(
+			this._editor.onDidLayoutChange(e => {
+				this._updateWidgetWidth();
+			})
+		);
 		this._updateWidgetWidth();
 	}
 
@@ -189,7 +198,10 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
 		const layoutInfo = this._editor.getLayoutInfo();
 		const lineNumbersWidth = layoutInfo.contentLeft;
 		this._lineNumbersDomNode.style.width = `${lineNumbersWidth}px`;
-		this._linesDomNodeScrollable.style.setProperty('--vscode-editorStickyScroll-scrollableWidth', `${this._editor.getScrollWidth() - layoutInfo.verticalScrollbarWidth}px`);
+		this._linesDomNodeScrollable.style.setProperty(
+			'--vscode-editorStickyScroll-scrollableWidth',
+			`${this._editor.getScrollWidth() - layoutInfo.verticalScrollbarWidth}px`
+		);
 		this._rootDomNode.style.width = `${layoutInfo.width - layoutInfo.verticalScrollbarWidth}px`;
 	}
 
@@ -207,7 +219,12 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
 		}
 	}
 
-	private async _renderRootNode(lineNumbers: number[], lastLineRelativePosition: number, foldingModel: FoldingModel | undefined, rebuildFromIndex: number): Promise<void> {
+	private async _renderRootNode(
+		lineNumbers: number[],
+		lastLineRelativePosition: number,
+		foldingModel: FoldingModel | undefined,
+		rebuildFromIndex: number
+	): Promise<void> {
 		const viewModel = this._editor._getViewModel();
 		if (!viewModel) {
 			this._clearWidget();
@@ -287,28 +304,31 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
 			return;
 		}
 		this._foldingIconStore.clear();
-		this._foldingIconStore.add(dom.addDisposableListener(this._lineNumbersDomNode, dom.EventType.MOUSE_ENTER, () => {
-			this._isOnGlyphMargin = true;
-			this._setFoldingIconsVisibility(true);
-		}));
-		this._foldingIconStore.add(dom.addDisposableListener(this._lineNumbersDomNode, dom.EventType.MOUSE_LEAVE, () => {
-			this._isOnGlyphMargin = false;
-			this._useFoldingOpacityTransition(true);
-			this._setFoldingIconsVisibility(false);
-		}));
+		this._foldingIconStore.add(
+			dom.addDisposableListener(this._lineNumbersDomNode, dom.EventType.MOUSE_ENTER, () => {
+				this._isOnGlyphMargin = true;
+				this._setFoldingIconsVisibility(true);
+			})
+		);
+		this._foldingIconStore.add(
+			dom.addDisposableListener(this._lineNumbersDomNode, dom.EventType.MOUSE_LEAVE, () => {
+				this._isOnGlyphMargin = false;
+				this._useFoldingOpacityTransition(true);
+				this._setFoldingIconsVisibility(false);
+			})
+		);
 	}
 
-	private _renderChildNode(viewModel: IViewModel, index: number, line: number, top: number, isLastLine: boolean, foldingModel: FoldingModel | undefined, layoutInfo: EditorLayoutInfo): RenderedStickyLine {
-
-		const renderedLine = new RenderedStickyLine(
-			this._editor,
-			viewModel,
-			layoutInfo,
-			foldingModel,
-			this._isOnGlyphMargin,
-			index,
-			line
-		);
+	private _renderChildNode(
+		viewModel: IViewModel,
+		index: number,
+		line: number,
+		top: number,
+		isLastLine: boolean,
+		foldingModel: FoldingModel | undefined,
+		layoutInfo: EditorLayoutInfo
+	): RenderedStickyLine {
+		const renderedLine = new RenderedStickyLine(this._editor, viewModel, layoutInfo, foldingModel, this._isOnGlyphMargin, index, line);
 		return this._updatePosition(renderedLine, top, isLastLine);
 	}
 
@@ -343,7 +363,7 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
 	getPosition(): IOverlayWidgetPosition | null {
 		return {
 			preference: OverlayWidgetPositionPreference.TOP_CENTER,
-			stackOrdinal: 10,
+			stackOrdinal: 10
 		};
 	}
 
@@ -429,7 +449,6 @@ export class StickyScrollWidget extends Disposable implements IOverlayWidget {
 }
 
 class RenderedStickyLine {
-
 	public readonly lineDomNode: HTMLElement;
 	public readonly lineNumberDomNode: HTMLElement;
 
@@ -446,7 +465,7 @@ class RenderedStickyLine {
 		foldingModel: FoldingModel | undefined,
 		isOnGlyphMargin: boolean,
 		public readonly index: number,
-		public readonly lineNumber: number,
+		public readonly lineNumber: number
 	) {
 		const viewLineNumber = viewModel.coordinatesConverter.convertModelPositionToViewPosition(new Position(lineNumber, 1)).lineNumber;
 		const lineRenderingData = viewModel.getViewLineRenderingData(viewLineNumber);
@@ -455,7 +474,12 @@ class RenderedStickyLine {
 
 		let actualInlineDecorations: LineDecoration[];
 		try {
-			actualInlineDecorations = LineDecoration.filter(lineRenderingData.inlineDecorations, viewLineNumber, lineRenderingData.minColumn, lineRenderingData.maxColumn);
+			actualInlineDecorations = LineDecoration.filter(
+				lineRenderingData.inlineDecorations,
+				viewLineNumber,
+				lineRenderingData.minColumn,
+				lineRenderingData.maxColumn
+			);
 		} catch (err) {
 			actualInlineDecorations = [];
 		}
@@ -463,13 +487,29 @@ class RenderedStickyLine {
 		const lineHeight = editor.getLineHeightForPosition(new Position(lineNumber, 1));
 		const textDirection = viewModel.getTextDirection(lineNumber);
 		const fontInfo = editor.getOption(EditorOption.fontInfo);
-		const renderLineInput: RenderLineInput = new RenderLineInput(true, true, lineRenderingData.content,
+		const renderLineInput: RenderLineInput = new RenderLineInput(
+			true,
+			true,
+			lineRenderingData.content,
 			lineRenderingData.continuesWithWrappedLine,
-			lineRenderingData.isBasicASCII, lineRenderingData.containsRTL, 0,
-			lineRenderingData.tokens, actualInlineDecorations,
-			lineRenderingData.tabSize, lineRenderingData.startVisibleColumn,
-			fontInfo.spaceWidth, 1, 1, 500, 'none', true, true, null,
-			textDirection, verticalScrollbarSize, false,
+			lineRenderingData.isBasicASCII,
+			lineRenderingData.containsRTL,
+			0,
+			lineRenderingData.tokens,
+			actualInlineDecorations,
+			lineRenderingData.tabSize,
+			lineRenderingData.startVisibleColumn,
+			fontInfo.spaceWidth,
+			1,
+			1,
+			500,
+			'none',
+			true,
+			true,
+			null,
+			textDirection,
+			verticalScrollbarSize,
+			false,
 			editor.getOption(EditorOption.effectiveFullwidthCharacterWidth) === 'twoCells'
 		);
 
@@ -503,7 +543,10 @@ class RenderedStickyLine {
 		lineNumberHTMLNode.style.width = `${lineNumbersWidth}px`;
 
 		const innerLineNumberHTML = document.createElement('span');
-		if (lineNumberOption.renderType === RenderLineNumbersType.On || lineNumberOption.renderType === RenderLineNumbersType.Interval && lineNumber % 10 === 0) {
+		if (
+			lineNumberOption.renderType === RenderLineNumbersType.On ||
+			(lineNumberOption.renderType === RenderLineNumbersType.Interval && lineNumber % 10 === 0)
+		) {
 			innerLineNumberHTML.innerText = lineNumber.toString();
 		} else if (lineNumberOption.renderType === RenderLineNumbersType.Relative) {
 			innerLineNumberHTML.innerText = Math.abs(lineNumber - editor.getPosition()!.lineNumber).toString();
@@ -534,7 +577,13 @@ class RenderedStickyLine {
 		this.height = lineHeight;
 	}
 
-	private _renderFoldingIconForLine(editor: ICodeEditor, foldingModel: FoldingModel | undefined, line: number, lineHeight: number, isOnGlyphMargin: boolean): StickyFoldingIcon | undefined {
+	private _renderFoldingIconForLine(
+		editor: ICodeEditor,
+		foldingModel: FoldingModel | undefined,
+		line: number,
+		lineHeight: number,
+		isOnGlyphMargin: boolean
+	): StickyFoldingIcon | undefined {
 		const showFoldingControls: 'mouseover' | 'always' | 'never' = editor.getOption(EditorOption.showFoldingControls);
 		if (!foldingModel || showFoldingControls === 'never') {
 			return;
@@ -548,14 +597,13 @@ class RenderedStickyLine {
 		}
 		const isCollapsed = foldingRegions.isCollapsed(indexOfFoldingRegion);
 		const foldingIcon = new StickyFoldingIcon(isCollapsed, startLineNumber, foldingRegions.getEndLineNumber(indexOfFoldingRegion), lineHeight);
-		foldingIcon.setVisible(isOnGlyphMargin ? true : (isCollapsed || showFoldingControls === 'always'));
+		foldingIcon.setVisible(isOnGlyphMargin ? true : isCollapsed || showFoldingControls === 'always');
 		foldingIcon.domNode.setAttribute(STICKY_IS_FOLDING_ICON_ATTR, '');
 		return foldingIcon;
 	}
 }
 
 class StickyFoldingIcon {
-
 	public domNode: HTMLElement;
 
 	constructor(

@@ -7,7 +7,15 @@ import { Disposable, IDisposable, toDisposable } from '../../../../base/common/l
 import { IObservable, observableValue } from '../../../../base/common/observable.js';
 import { IContextKey, IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
-import { SessionBranchPickerVisibleContext, SessionEnvironmentPickerVisibleContext, SessionHarnessPickerVisibleContext, SessionIsolationPickerVisibleContext, SessionSyncActionVisibleContext, SessionWorkspacePickerVisibleContext, SessionWorktreePickerVisibleContext } from './contextkeys.js';
+import {
+	SessionBranchPickerVisibleContext,
+	SessionEnvironmentPickerVisibleContext,
+	SessionHarnessPickerVisibleContext,
+	SessionIsolationPickerVisibleContext,
+	SessionSyncActionVisibleContext,
+	SessionWorkspacePickerVisibleContext,
+	SessionWorktreePickerVisibleContext
+} from './contextkeys.js';
 
 export interface ISessionPickerVisibility {
 	readonly workspace: boolean;
@@ -19,7 +27,15 @@ export interface ISessionPickerVisibility {
 	readonly sync: boolean;
 }
 
-export const noSessionPickerVisibility: ISessionPickerVisibility = { workspace: false, harness: false, isolation: false, environment: false, branch: false, worktree: false, sync: false };
+export const noSessionPickerVisibility: ISessionPickerVisibility = {
+	workspace: false,
+	harness: false,
+	isolation: false,
+	environment: false,
+	branch: false,
+	worktree: false,
+	sync: false
+};
 
 export const ISessionInputPickerVisibility = createDecorator<ISessionInputPickerVisibility>('sessionInputPickerVisibility');
 

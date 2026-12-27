@@ -15,26 +15,27 @@ import { WebviewInput } from '../../browser/webviewEditorInput.js';
 import { IWebviewWorkbenchService, LazilyResolvedWebviewEditorInput } from '../../browser/webviewWorkbenchService.js';
 
 suite('LazilyResolvedWebviewEditorInput', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createInput(resolveWebview: (attempt: number) => Promise<void>) {
-		const webviewWorkbenchService = new class extends mock<IWebviewWorkbenchService>() {
+		const webviewWorkbenchService = new (class extends mock<IWebviewWorkbenchService>() {
 			resolveCount = 0;
 
 			override resolveWebview(_webview: WebviewInput, _token: CancellationToken): Promise<void> {
 				return resolveWebview(++this.resolveCount);
 			}
-		};
+		})();
 
-		const input = store.add(new LazilyResolvedWebviewEditorInput(
-			{ viewType: 'test.webview', providedId: undefined, name: 'Test', iconPath: undefined },
-			new class extends mock<IOverlayWebview>() {
-				override dispose() { }
-			},
-			new TestThemeService(),
-			webviewWorkbenchService,
-		));
+		const input = store.add(
+			new LazilyResolvedWebviewEditorInput(
+				{ viewType: 'test.webview', providedId: undefined, name: 'Test', iconPath: undefined },
+				new (class extends mock<IOverlayWebview>() {
+					override dispose() {}
+				})(),
+				new TestThemeService(),
+				webviewWorkbenchService
+			)
+		);
 
 		return { input, webviewWorkbenchService };
 	}
@@ -52,7 +53,7 @@ suite('LazilyResolvedWebviewEditorInput', () => {
 	});
 
 	test('ignores the cancellation when disposed while resolving', async () => {
-		const { input } = createInput(() => new Promise<void>(() => { }));
+		const { input } = createInput(() => new Promise<void>(() => {}));
 
 		const resolve = input.resolve();
 		input.dispose();
@@ -62,7 +63,7 @@ suite('LazilyResolvedWebviewEditorInput', () => {
 
 	test('resolves the webview again after resolving it failed (#250622)', async () => {
 		const failure = new DeferredPromise<void>();
-		const { input, webviewWorkbenchService } = createInput(attempt => attempt === 1 ? failure.p : Promise.resolve());
+		const { input, webviewWorkbenchService } = createInput(attempt => (attempt === 1 ? failure.p : Promise.resolve()));
 
 		const concurrent = [input.resolve(), input.resolve()];
 		failure.error(new Error('Could not resolve'));
@@ -70,13 +71,16 @@ suite('LazilyResolvedWebviewEditorInput', () => {
 		await input.resolve();
 		await input.resolve();
 
-		assert.deepStrictEqual({
-			results: results.map(result => result.status === 'rejected' ? (result.reason as Error).message : result.status),
-			resolveCount: webviewWorkbenchService.resolveCount,
-		}, {
-			results: ['Could not resolve', 'Could not resolve'],
-			resolveCount: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				results: results.map(result => (result.status === 'rejected' ? (result.reason as Error).message : result.status)),
+				resolveCount: webviewWorkbenchService.resolveCount
+			},
+			{
+				results: ['Could not resolve', 'Could not resolve'],
+				resolveCount: 2
+			}
+		);
 	});
 
 	test('resolves the webview again after a cancellation that did not come from disposing the input', async () => {

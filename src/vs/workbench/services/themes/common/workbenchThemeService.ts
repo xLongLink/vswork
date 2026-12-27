@@ -31,7 +31,7 @@ export enum ThemeSettings {
 
 	PREFERRED_DARK_THEME = 'workbench.preferredDarkColorTheme',
 	PREFERRED_LIGHT_THEME = 'workbench.preferredLightColorTheme',
-	PREFERRED_HC_DARK_THEME = 'workbench.preferredHighContrastColorTheme', /* id kept for compatibility reasons */
+	PREFERRED_HC_DARK_THEME = 'workbench.preferredHighContrastColorTheme' /* id kept for compatibility reasons */,
 	PREFERRED_HC_LIGHT_THEME = 'workbench.preferredHighContrastLightColorTheme',
 	DETECT_COLOR_SCHEME = 'window.autoDetectColorScheme',
 	DETECT_HC = 'window.autoDetectHighContrast',
@@ -56,10 +56,14 @@ export namespace ThemeSettingDefaults {
  */
 export function migrateThemeSettingsId(settingsId: string): string {
 	switch (settingsId) {
-		case 'Default Dark Modern': return 'Dark Modern';
-		case 'Default Light Modern': return 'Light Modern';
-		case 'Default Dark+': return 'Dark+';
-		case 'Default Light+': return 'Light+';
+		case 'Default Dark Modern':
+			return 'Dark Modern';
+		case 'Default Light Modern':
+			return 'Light Modern';
+		case 'Default Dark+':
+			return 'Dark+';
+		case 'Default Light+':
+			return 'Light+';
 		case 'Experimental Dark':
 		case 'VS Code Dark':
 			return ThemeSettingDefaults.COLOR_THEME_DARK;
@@ -381,8 +385,7 @@ export interface IColorMap {
 	[id: string]: Color;
 }
 
-export interface IWorkbenchFileIconTheme extends IWorkbenchTheme, IFileIconTheme {
-}
+export interface IWorkbenchFileIconTheme extends IWorkbenchTheme, IFileIconTheme {}
 
 export interface IWorkbenchProductIconTheme extends IWorkbenchTheme, IProductIconTheme {
 	readonly settingsId: string;
@@ -391,7 +394,6 @@ export interface IWorkbenchProductIconTheme extends IWorkbenchTheme, IProductIco
 }
 
 export type ThemeSettingTarget = ConfigurationTarget | undefined | 'auto' | 'preview';
-
 
 export interface IWorkbenchThemeService extends IThemeService {
 	readonly _serviceBrand: undefined;
@@ -476,16 +478,13 @@ export interface IExperimentalSemanticTokenColorCustomizations {
 }
 
 export type IThemeScopedCustomizations =
-	IThemeScopedColorCustomizations
+	| IThemeScopedColorCustomizations
 	| IThemeScopedTokenColorCustomizations
 	| IThemeScopedExperimentalSemanticTokenColorCustomizations
 	| IThemeScopedSemanticTokenColorCustomizations;
 
 export type IThemeScopableCustomizations =
-	IColorCustomizations
-	| ITokenColorCustomizations
-	| IExperimentalSemanticTokenColorCustomizations
-	| ISemanticTokenColorCustomizations;
+	IColorCustomizations | ITokenColorCustomizations | IExperimentalSemanticTokenColorCustomizations | ISemanticTokenColorCustomizations;
 
 export interface ISemanticTokenRules {
 	[selector: string]: string | ISemanticTokenColorizationSetting | undefined;
@@ -524,11 +523,23 @@ export interface ExtensionData {
 
 export namespace ExtensionData {
 	export function toJSONObject(d: ExtensionData | undefined): any {
-		return d && { _extensionId: d.extensionId, _extensionIsBuiltin: d.extensionIsBuiltin, _extensionName: d.extensionName, _extensionPublisher: d.extensionPublisher };
+		return (
+			d && {
+				_extensionId: d.extensionId,
+				_extensionIsBuiltin: d.extensionIsBuiltin,
+				_extensionName: d.extensionName,
+				_extensionPublisher: d.extensionPublisher
+			}
+		);
 	}
 	export function fromJSONObject(o: any): ExtensionData | undefined {
 		if (o && isString(o._extensionId) && isBoolean(o._extensionIsBuiltin) && isString(o._extensionName) && isString(o._extensionPublisher)) {
-			return { extensionId: o._extensionId, extensionIsBuiltin: o._extensionIsBuiltin, extensionName: o._extensionName, extensionPublisher: o._extensionPublisher };
+			return {
+				extensionId: o._extensionId,
+				extensionIsBuiltin: o._extensionIsBuiltin,
+				extensionName: o._extensionName,
+				extensionPublisher: o._extensionPublisher
+			};
 		}
 		return undefined;
 	}

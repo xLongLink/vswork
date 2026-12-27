@@ -24,7 +24,6 @@ import { saveMediaFileAs } from './mediaPreviewSaveAs.js';
  * Editor input for previewing an image file.
  */
 export class ImagePreviewEditorInput extends AbstractResourceEditorInput implements ICustomEditorCompatibleInput {
-
 	static readonly ID = 'workbench.input.imagePreview';
 
 	readonly customEditorViewType = IMAGE_PREVIEW_EDITOR_ID;
@@ -38,7 +37,7 @@ export class ImagePreviewEditorInput extends AbstractResourceEditorInput impleme
 		@ITextResourceConfigurationService textResourceConfigurationService: ITextResourceConfigurationService,
 		@ICustomEditorLabelService customEditorLabelService: ICustomEditorLabelService,
 		@IEditorService private readonly _editorService: IEditorService,
-		@IFileDialogService private readonly _fileDialogService: IFileDialogService,
+		@IFileDialogService private readonly _fileDialogService: IFileDialogService
 	) {
 		super(resource, preferredResource, labelService, fileService, filesConfigurationService, textResourceConfigurationService, customEditorLabelService);
 	}
@@ -68,9 +67,9 @@ export class ImagePreviewEditorInput extends AbstractResourceEditorInput impleme
 			editor: {
 				resource: target,
 				options: {
-					viewState: findViewStateForEditor(this, group, this._editorService),
-				},
-			},
+					viewState: findViewStateForEditor(this, group, this._editorService)
+				}
+			}
 		};
 	}
 
@@ -83,8 +82,8 @@ export class ImagePreviewEditorInput extends AbstractResourceEditorInput impleme
 		return {
 			resource: this.preferredResource,
 			options: {
-				override: this.editorId,
-			},
+				override: this.editorId
+			}
 		};
 	}
 }

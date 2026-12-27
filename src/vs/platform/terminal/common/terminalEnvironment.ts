@@ -34,34 +34,34 @@ export function escapeNonWindowsPath(path: string, shellType?: TerminalShellType
 		case PosixShellType.Zsh:
 		case WindowsShellType.GitBash:
 			escapeConfig = {
-				bothQuotes: (path) => `$'${path.replace(/'/g, '\\\'')}'`,
+				bothQuotes: path => `$'${path.replace(/'/g, `\\'`)}'`,
 				// A backslash does not escape inside single quotes, so close, escape, and reopen them
-				singleQuotes: (path) => `'${path.replace(/'/g, '\'\\\'\'')}'`,
-				noSingleQuotes: (path) => `'${path}'`
+				singleQuotes: path => `'${path.replace(/'/g, `'\\''`)}'`,
+				noSingleQuotes: path => `'${path}'`
 			};
 			break;
 		case PosixShellType.Fish:
 			escapeConfig = {
-				bothQuotes: (path) => `"${path.replace(/"/g, '\\"')}"`,
-				singleQuotes: (path) => `'${path.replace(/'/g, '\\\'')}'`,
-				noSingleQuotes: (path) => `'${path}'`
+				bothQuotes: path => `"${path.replace(/"/g, '\\"')}"`,
+				singleQuotes: path => `'${path.replace(/'/g, `\\'`)}'`,
+				noSingleQuotes: path => `'${path}'`
 			};
 			break;
 		case GeneralShellType.PowerShell:
 			// PowerShell should be handled separately in preparePathForShell
 			// but if we get here, use PowerShell escaping
 			escapeConfig = {
-				bothQuotes: (path) => `"${path.replace(/"/g, '`"')}"`,
-				singleQuotes: (path) => `'${path.replace(/'/g, '\'\'')}'`,
-				noSingleQuotes: (path) => `'${path}'`
+				bothQuotes: path => `"${path.replace(/"/g, '`"')}"`,
+				singleQuotes: path => `'${path.replace(/'/g, `''`)}'`,
+				noSingleQuotes: path => `'${path}'`
 			};
 			break;
 		default:
 			// Default to POSIX shell escaping for unknown shells
 			escapeConfig = {
-				bothQuotes: (path) => `$'${path.replace(/'/g, '\\\'')}'`,
-				singleQuotes: (path) => `'${path.replace(/'/g, '\'\\\'\'')}'`,
-				noSingleQuotes: (path) => `'${path}'`
+				bothQuotes: path => `$'${path.replace(/'/g, `\\'`)}'`,
+				singleQuotes: path => `'${path.replace(/'/g, `'\\''`)}'`,
+				noSingleQuotes: path => `'${path}'`
 			};
 			break;
 	}
@@ -71,9 +71,9 @@ export function escapeNonWindowsPath(path: string, shellType?: TerminalShellType
 	newPath = newPath.replace(bannedChars, '');
 
 	// Apply shell-specific escaping based on quote content
-	if (newPath.includes('\'') && newPath.includes('"')) {
+	if (newPath.includes(`'`) && newPath.includes('"')) {
 		return escapeConfig.bothQuotes(newPath);
-	} else if (newPath.includes('\'')) {
+	} else if (newPath.includes(`'`)) {
 		return escapeConfig.singleQuotes(newPath);
 	} else {
 		return escapeConfig.noSingleQuotes(newPath);

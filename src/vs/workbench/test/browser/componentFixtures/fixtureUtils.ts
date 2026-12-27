@@ -8,7 +8,15 @@
 import { defineFixture, defineFixtureGroup, defineFixtureVariants, FixtureInputControlOptions } from '@vscode/component-explorer';
 // eslint-disable-next-line local/code-import-patterns, local/code-amd-node-module
 import { z } from 'zod';
-import { DisposableStore, DisposableTracker, IDisposable, IReference, MutableDisposable, setDisposableTracker, toDisposable } from '../../../../base/common/lifecycle.js';
+import {
+	DisposableStore,
+	DisposableTracker,
+	IDisposable,
+	IReference,
+	MutableDisposable,
+	setDisposableTracker,
+	toDisposable
+} from '../../../../base/common/lifecycle.js';
 import { URI } from '../../../../base/common/uri.js';
 import { $, ModifierKeyEmitter } from '../../../../base/browser/dom.js';
 import { getBaseLayerHoverDelegate, setBaseLayerHoverDelegate } from '../../../../base/browser/ui/hover/hoverDelegate2.js';
@@ -65,8 +73,14 @@ import { IAccessibilityService } from '../../../../platform/accessibility/common
 import { TestAccessibilityService } from '../../../../platform/accessibility/test/common/testAccessibilityService.js';
 import { IActionViewItemService, NullActionViewItemService } from '../../../../platform/actions/browser/actionViewItemService.js';
 import { IChatPhoneInputPresenter } from '../../../contrib/chat/browser/widget/input/chatPhoneInputPresenter.js';
-import { AgentHostModelRouterStatusService, IAgentHostModelRouterStatusService } from '../../../contrib/chat/browser/agentSessions/agentHost/agentHostModelRouterStatusService.js';
-import { AgentHostModelSourceStatusService, IAgentHostModelSourceStatusService } from '../../../contrib/chat/browser/agentSessions/agentHost/agentHostModelSourceStatusService.js';
+import {
+	AgentHostModelRouterStatusService,
+	IAgentHostModelRouterStatusService
+} from '../../../contrib/chat/browser/agentSessions/agentHost/agentHostModelRouterStatusService.js';
+import {
+	AgentHostModelSourceStatusService,
+	IAgentHostModelSourceStatusService
+} from '../../../contrib/chat/browser/agentSessions/agentHost/agentHostModelSourceStatusService.js';
 import { IChatPasteTargetService } from '../../../contrib/chat/browser/chat.js';
 import { IChatWindowService } from '../../../contrib/chatWindow/browser/chatWindow.js';
 import { ChatPasteTargetService } from '../../../contrib/chat/browser/attachments/chatPasteTargetService.js';
@@ -94,7 +108,20 @@ import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { NullOpenerService } from '../../../../platform/opener/test/common/nullOpenerService.js';
 import { IManagedSettingsService, NullManagedSettingsService } from '../../../../platform/policy/common/copilotManagedSettings.js';
 import { AccountPolicyGateState, IAccountPolicyGateService } from '../../../services/policies/common/accountPolicyService.js';
-import { IApplicationSharedStorageValueChangeEvent, IApplicationStorageValueChangeEvent, IProfileStorageValueChangeEvent, IStorageEntry, IStorageService, IStorageTargetChangeEvent, IStorageValueChangeEvent, IWillSaveStateEvent, IWorkspaceStorageValueChangeEvent, StorageScope, StorageTarget, WillSaveStateReason } from '../../../../platform/storage/common/storage.js';
+import {
+	IApplicationSharedStorageValueChangeEvent,
+	IApplicationStorageValueChangeEvent,
+	IProfileStorageValueChangeEvent,
+	IStorageEntry,
+	IStorageService,
+	IStorageTargetChangeEvent,
+	IStorageValueChangeEvent,
+	IWillSaveStateEvent,
+	IWorkspaceStorageValueChangeEvent,
+	StorageScope,
+	StorageTarget,
+	WillSaveStateReason
+} from '../../../../platform/storage/common/storage.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryServiceShape } from '../../../../platform/telemetry/common/telemetryUtils.js';
 import { TestThemeService } from '../../../../platform/theme/test/common/testThemeService.js';
@@ -147,7 +174,7 @@ import {
 	TraceContext,
 	untilTime,
 	VirtualClock,
-	VirtualTimeProcessor,
+	VirtualTimeProcessor
 } from '../../../../base/test/common/virtualScheduling/index.js';
 import '../../../../platform/theme/common/colors/baseColors.js';
 import '../../../../platform/theme/common/colors/editorColors.js';
@@ -169,9 +196,9 @@ sourceMapSupport.install({
 			if (xhr.status === 200) {
 				return { url: null as never, map: xhr.responseText };
 			}
-		} catch { }
+		} catch {}
 		return null;
-	},
+	}
 });
 
 // Parsing a source map sorts with Math.random, millions of times for a large bundle. Format stacks
@@ -196,9 +223,12 @@ if (sourceMappedPrepareStackTrace) {
  * This is useful for fixtures where we want consistent behavior without persisted state.
  */
 class NullStorageService implements IStorageService {
-
-	async readApplicationSharedValue(): Promise<string | undefined> { return undefined; }
-	async compareAndSwapApplicationSharedValue(): Promise<{ swapped: boolean; currentValue: string | undefined }> { return { swapped: false, currentValue: undefined }; }
+	async readApplicationSharedValue(): Promise<string | undefined> {
+		return undefined;
+	}
+	async compareAndSwapApplicationSharedValue(): Promise<{ swapped: boolean; currentValue: string | undefined }> {
+		return { swapped: false, currentValue: undefined };
+	}
 
 	declare readonly _serviceBrand: undefined;
 
@@ -206,7 +236,11 @@ class NullStorageService implements IStorageService {
 	onDidChangeValue(scope: StorageScope.WORKSPACE, key: string | undefined, disposable: DisposableStore): Event<IWorkspaceStorageValueChangeEvent>;
 	onDidChangeValue(scope: StorageScope.PROFILE, key: string | undefined, disposable: DisposableStore): Event<IProfileStorageValueChangeEvent>;
 	onDidChangeValue(scope: StorageScope.APPLICATION, key: string | undefined, disposable: DisposableStore): Event<IApplicationStorageValueChangeEvent>;
-	onDidChangeValue(scope: StorageScope.APPLICATION_SHARED, key: string | undefined, disposable: DisposableStore): Event<IApplicationSharedStorageValueChangeEvent>;
+	onDidChangeValue(
+		scope: StorageScope.APPLICATION_SHARED,
+		key: string | undefined,
+		disposable: DisposableStore
+	): Event<IApplicationSharedStorageValueChangeEvent>;
 	onDidChangeValue(scope: StorageScope, key: string | undefined, disposable: DisposableStore): Event<IStorageValueChangeEvent> {
 		return Event.filter(this._onDidChangeValue.event, e => e.scope === scope && (key === undefined || e.key === key), disposable);
 	}
@@ -321,7 +355,9 @@ const fileIconThemeResources = {
 	'vs-seti': URI.parse(new URL('./extensions/theme-seti/icons/vs-seti-icon-theme.json', document.baseURI).href),
 	'vs-minimal': URI.parse(new URL('./extensions/theme-defaults/fileicons/vs_minimal-icon-theme.json', document.baseURI).href),
 	'vscode-modern-icons': URI.parse(new URL('./extensions/theme-modern-icons/fileicons/vscode-modern-icons-icon-theme.json', document.baseURI).href),
-	'vscode-modern-color-icons': URI.parse(new URL('./extensions/theme-modern-icons/fileicons/vscode-modern-color-icons-icon-theme.json', document.baseURI).href),
+	'vscode-modern-color-icons': URI.parse(
+		new URL('./extensions/theme-modern-icons/fileicons/vscode-modern-color-icons-icon-theme.json', document.baseURI).href
+	)
 } satisfies Record<BuiltInComponentFixtureFileIconTheme, URI>;
 const fileIconThemeResourceUrls = new Set(Object.values(fileIconThemeResources).map(resource => resource.toString(true)));
 
@@ -340,10 +376,10 @@ const themeJsonModules: Record<string, string> = {
 	'/extensions/theme-monokai/themes/monokai-color-theme.json': toThemeJsonText(monokai),
 	'/extensions/theme-quietlight/themes/quietlight-color-theme.json': toThemeJsonText(quietlight),
 	'/extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json': toThemeJsonText(solarized_dark),
-	'/extensions/theme-solarized-light/themes/solarized-light-color-theme.json': toThemeJsonText(solarized_light),
+	'/extensions/theme-solarized-light/themes/solarized-light-color-theme.json': toThemeJsonText(solarized_light)
 };
 
-const fixtureExtensionResourceLoaderService = new class implements IExtensionResourceLoaderService {
+const fixtureExtensionResourceLoaderService = new (class implements IExtensionResourceLoaderService {
 	declare readonly _serviceBrand: undefined;
 	async readExtensionResource(uri: URI): Promise<string> {
 		const content = themeJsonModules[uri.path];
@@ -362,10 +398,16 @@ const fixtureExtensionResourceLoaderService = new class implements IExtensionRes
 
 		throw new Error(`Fixture extension resource not found: ${uri.toString()}`);
 	}
-	supportsExtensionGalleryResources(): Promise<boolean> { return Promise.resolve(false); }
-	isExtensionGalleryResource(): Promise<boolean> { return Promise.resolve(false); }
-	getExtensionGalleryResourceURL(): Promise<URI | undefined> { return Promise.resolve(undefined); }
-};
+	supportsExtensionGalleryResources(): Promise<boolean> {
+		return Promise.resolve(false);
+	}
+	isExtensionGalleryResource(): Promise<boolean> {
+		return Promise.resolve(false);
+	}
+	getExtensionGalleryResourceURL(): Promise<URI | undefined> {
+		return Promise.resolve(undefined);
+	}
+})();
 
 function createBuiltInTheme(themePath: string, uiTheme: ThemeTypeSelector, extensionName = 'theme-defaults'): ColorThemeData {
 	const location = URI.parse(`file://${themePath}`);
@@ -383,11 +425,7 @@ const lightHighContrastTheme = createBuiltInTheme('/extensions/theme-defaults/th
 
 function createBuiltInFileIconTheme(id: BuiltInComponentFixtureFileIconTheme, extensionName: string): FileIconThemeData {
 	const location = fileIconThemeResources[id];
-	return FileIconThemeData.fromExtensionTheme(
-		{ id, path: location.path, _watch: false },
-		location,
-		ExtensionData.fromName('vscode', extensionName, true)
-	);
+	return FileIconThemeData.fromExtensionTheme({ id, path: location.path, _watch: false }, location, ExtensionData.fromName('vscode', extensionName, true));
 }
 
 const fileIconThemes = {
@@ -395,7 +433,7 @@ const fileIconThemes = {
 	'vs-seti': createBuiltInFileIconTheme('vs-seti', 'vscode-theme-seti'),
 	'vs-minimal': createBuiltInFileIconTheme('vs-minimal', 'theme-defaults'),
 	'vscode-modern-icons': createBuiltInFileIconTheme('vscode-modern-icons', 'vscode-modern-icons'),
-	'vscode-modern-color-icons': createBuiltInFileIconTheme('vscode-modern-color-icons', 'vscode-modern-icons'),
+	'vscode-modern-color-icons': createBuiltInFileIconTheme('vscode-modern-color-icons', 'vscode-modern-icons')
 } satisfies Record<ComponentFixtureFileIconTheme, FileIconThemeData>;
 const defaultFileIconTheme = fileIconThemes['vs-seti'];
 
@@ -408,19 +446,63 @@ type ComponentFixtureThemeVariant = {
 const darkThemeVariant = { label: 'Dark', background: 'dark', theme: darkTheme } as const satisfies ComponentFixtureThemeVariant;
 const lightThemeVariant = { label: 'Light', background: 'light', theme: lightTheme } as const satisfies ComponentFixtureThemeVariant;
 const additionalThemeVariants = {
-	darkModern: { label: 'DarkModern', background: 'dark', theme: createBuiltInTheme('/extensions/theme-defaults/themes/dark_modern.json', ThemeTypeSelector.VS_DARK) },
-	light2026: { label: 'Light2026', background: 'light', theme: createBuiltInTheme('/extensions/theme-defaults/themes/2026-light.json', ThemeTypeSelector.VS) },
-	darkPlus: { label: 'DarkPlus', background: 'dark', theme: createBuiltInTheme('/extensions/theme-defaults/themes/dark_plus.json', ThemeTypeSelector.VS_DARK) },
-	lightPlus: { label: 'LightPlus', background: 'light', theme: createBuiltInTheme('/extensions/theme-defaults/themes/light_plus.json', ThemeTypeSelector.VS) },
-	visualStudioDark: { label: 'VisualStudioDark', background: 'dark', theme: createBuiltInTheme('/extensions/theme-defaults/themes/dark_vs.json', ThemeTypeSelector.VS_DARK) },
-	visualStudioLight: { label: 'VisualStudioLight', background: 'light', theme: createBuiltInTheme('/extensions/theme-defaults/themes/light_vs.json', ThemeTypeSelector.VS) },
+	darkModern: {
+		label: 'DarkModern',
+		background: 'dark',
+		theme: createBuiltInTheme('/extensions/theme-defaults/themes/dark_modern.json', ThemeTypeSelector.VS_DARK)
+	},
+	light2026: {
+		label: 'Light2026',
+		background: 'light',
+		theme: createBuiltInTheme('/extensions/theme-defaults/themes/2026-light.json', ThemeTypeSelector.VS)
+	},
+	darkPlus: {
+		label: 'DarkPlus',
+		background: 'dark',
+		theme: createBuiltInTheme('/extensions/theme-defaults/themes/dark_plus.json', ThemeTypeSelector.VS_DARK)
+	},
+	lightPlus: {
+		label: 'LightPlus',
+		background: 'light',
+		theme: createBuiltInTheme('/extensions/theme-defaults/themes/light_plus.json', ThemeTypeSelector.VS)
+	},
+	visualStudioDark: {
+		label: 'VisualStudioDark',
+		background: 'dark',
+		theme: createBuiltInTheme('/extensions/theme-defaults/themes/dark_vs.json', ThemeTypeSelector.VS_DARK)
+	},
+	visualStudioLight: {
+		label: 'VisualStudioLight',
+		background: 'light',
+		theme: createBuiltInTheme('/extensions/theme-defaults/themes/light_vs.json', ThemeTypeSelector.VS)
+	},
 	darkHighContrast: { label: 'DarkHighContrast', background: 'dark', theme: darkHighContrastTheme },
 	lightHighContrast: { label: 'LightHighContrast', background: 'light', theme: lightHighContrastTheme },
-	abyss: { label: 'Abyss', background: 'dark', theme: createBuiltInTheme('/extensions/theme-abyss/themes/abyss-color-theme.json', ThemeTypeSelector.VS_DARK, 'theme-abyss') },
-	monokai: { label: 'Monokai', background: 'dark', theme: createBuiltInTheme('/extensions/theme-monokai/themes/monokai-color-theme.json', ThemeTypeSelector.VS_DARK, 'theme-monokai') },
-	quietLight: { label: 'QuietLight', background: 'light', theme: createBuiltInTheme('/extensions/theme-quietlight/themes/quietlight-color-theme.json', ThemeTypeSelector.VS, 'theme-quietlight') },
-	solarizedDark: { label: 'SolarizedDark', background: 'dark', theme: createBuiltInTheme('/extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json', ThemeTypeSelector.VS_DARK, 'theme-solarized-dark') },
-	solarizedLight: { label: 'SolarizedLight', background: 'light', theme: createBuiltInTheme('/extensions/theme-solarized-light/themes/solarized-light-color-theme.json', ThemeTypeSelector.VS, 'theme-solarized-light') },
+	abyss: {
+		label: 'Abyss',
+		background: 'dark',
+		theme: createBuiltInTheme('/extensions/theme-abyss/themes/abyss-color-theme.json', ThemeTypeSelector.VS_DARK, 'theme-abyss')
+	},
+	monokai: {
+		label: 'Monokai',
+		background: 'dark',
+		theme: createBuiltInTheme('/extensions/theme-monokai/themes/monokai-color-theme.json', ThemeTypeSelector.VS_DARK, 'theme-monokai')
+	},
+	quietLight: {
+		label: 'QuietLight',
+		background: 'light',
+		theme: createBuiltInTheme('/extensions/theme-quietlight/themes/quietlight-color-theme.json', ThemeTypeSelector.VS, 'theme-quietlight')
+	},
+	solarizedDark: {
+		label: 'SolarizedDark',
+		background: 'dark',
+		theme: createBuiltInTheme('/extensions/theme-solarized-dark/themes/solarized-dark-color-theme.json', ThemeTypeSelector.VS_DARK, 'theme-solarized-dark')
+	},
+	solarizedLight: {
+		label: 'SolarizedLight',
+		background: 'light',
+		theme: createBuiltInTheme('/extensions/theme-solarized-light/themes/solarized-light-color-theme.json', ThemeTypeSelector.VS, 'theme-solarized-light')
+	}
 } as const satisfies Record<string, ComponentFixtureThemeVariant>;
 export type ComponentFixtureAdditionalTheme = keyof typeof additionalThemeVariants;
 
@@ -461,19 +543,21 @@ export async function setupTheme(
 	fileIconThemeScope: HTMLElement = container
 ): Promise<IFileIconTheme> {
 	const fileIconTheme = fileIconThemes[fileIconThemeId];
-	const [, fileIconThemeStyleSheetContent] = await Promise.all([
-		ensureThemeLoaded(theme),
-		ensureFileIconThemeLoaded(fileIconTheme),
-	]);
+	const [, fileIconThemeStyleSheetContent] = await Promise.all([ensureThemeLoaded(theme), ensureFileIconThemeLoaded(fileIconTheme)]);
 	const fileIconThemeClassName = fileIconThemeId === 'none' ? undefined : `component-fixture-file-icon-theme-${fileIconThemeId}`;
 	if (fileIconThemeClassName && fileIconThemeStyleSheetContent === undefined) {
 		throw new Error(`Fixture file icon theme '${fileIconThemeId}' did not produce a stylesheet.`);
 	}
 
-	await ensureGlobalStylesInstalled(theme, fileIconThemeClassName && fileIconThemeStyleSheetContent !== undefined ? {
-		scopeSelector: `.${fileIconThemeClassName}`,
-		styleSheetContent: fileIconThemeStyleSheetContent,
-	} : undefined);
+	await ensureGlobalStylesInstalled(
+		theme,
+		fileIconThemeClassName && fileIconThemeStyleSheetContent !== undefined
+			? {
+					scopeSelector: `.${fileIconThemeClassName}`,
+					styleSheetContent: fileIconThemeStyleSheetContent
+				}
+			: undefined
+	);
 	container.classList.add('component-fixture', 'monaco-workbench', getPlatformClass(), 'disable-animations', ...theme.classNames);
 	fileIconThemeScope.classList.toggle('component-fixture-file-icon-theme-vs-seti', fileIconThemeId === 'vs-seti');
 	fileIconThemeScope.classList.toggle('component-fixture-file-icon-theme-vs-minimal', fileIconThemeId === 'vs-minimal');
@@ -510,7 +594,14 @@ interface FixtureRenderInput {
  */
 function parseFixtureInput(input: unknown): FixtureRenderInput {
 	if (!input || typeof input !== 'object') {
-		return { reverseStylesheets: false, reverseStylesheetsRange: undefined, enableAnimations: false, overrideFocus: true, outputTimeTrace: false, outputStylesheetFiles: false };
+		return {
+			reverseStylesheets: false,
+			reverseStylesheetsRange: undefined,
+			enableAnimations: false,
+			overrideFocus: true,
+			outputTimeTrace: false,
+			outputStylesheetFiles: false
+		};
 	}
 	const record = input as Record<string, unknown>;
 	return {
@@ -519,7 +610,7 @@ function parseFixtureInput(input: unknown): FixtureRenderInput {
 		enableAnimations: record.enableAnimations === true,
 		overrideFocus: record.overrideFocus !== false,
 		outputTimeTrace: !!record.outputTimeTrace,
-		outputStylesheetFiles: !!record.outputStylesheetFiles,
+		outputStylesheetFiles: !!record.outputStylesheetFiles
 	};
 }
 
@@ -541,14 +632,20 @@ function getReverseStylesheetsOption(input: unknown): ReverseStylesheetsOption {
 /** Inputs exposed as Component Explorer controls. */
 const fixtureInputSchema = z.object({
 	reverseStylesheets: z.boolean().default(false).describe('Reverse the order of the bundled CSS documents to surface cascade-order dependencies.'),
-	reverseStylesheetsRange: z.object({
-		fromIndex: z.number(),
-		toIndex: z.number(),
-	}).optional().describe('Reverse the bundled CSS documents in this half-open index range.'),
+	reverseStylesheetsRange: z
+		.object({
+			fromIndex: z.number(),
+			toIndex: z.number()
+		})
+		.optional()
+		.describe('Reverse the bundled CSS documents in this half-open index range.'),
 	enableAnimations: z.boolean().default(false).describe('Enable CSS animations and transitions.'),
-	overrideFocus: z.boolean().default(true).describe('Override focus for deterministic screenshots. Turn off to use natural browser and DOM focus while exploring interactively.'),
-	outputTimeTrace: z.boolean().default(false).describe('Return the render\'s virtual-time trace as its output.'),
-	outputStylesheetFiles: z.boolean().default(false).describe('Return the bundled stylesheet files as the render output.'),
+	overrideFocus: z
+		.boolean()
+		.default(true)
+		.describe('Override focus for deterministic screenshots. Turn off to use natural browser and DOM focus while exploring interactively.'),
+	outputTimeTrace: z.boolean().default(false).describe(`Return the render's virtual-time trace as its output.`),
+	outputStylesheetFiles: z.boolean().default(false).describe('Return the bundled stylesheet files as the render output.')
 });
 
 function getPlatformClass(): string {
@@ -707,11 +804,14 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 	define(ITelemetryService, NullTelemetryServiceShape);
 	define(ILoggerService, NullLoggerService);
 	define(IDataChannelService, NullDataChannelService);
-	define(IEnvironmentService, class extends mock<IEnvironmentService>() {
-		declare readonly _serviceBrand: undefined;
-		override isBuilt: boolean = true;
-		override isExtensionDevelopment: boolean = false;
-	});
+	define(
+		IEnvironmentService,
+		class extends mock<IEnvironmentService>() {
+			declare readonly _serviceBrand: undefined;
+			override isBuilt: boolean = true;
+			override isExtensionDevelopment: boolean = false;
+		}
+	);
 	define(ILanguageFeatureDebounceService, LanguageFeatureDebounceService);
 	define(ILanguageFeaturesService, LanguageFeaturesService);
 	define(IOutlineModelService, OutlineModelService);
@@ -719,21 +819,21 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 	define(IInlineCompletionsService, InlineCompletionsService);
 	defineInstance(ICodeLensCache, {
 		_serviceBrand: undefined,
-		put: () => { },
+		put: () => {},
 		get: () => undefined,
-		delete: () => { },
+		delete: () => {}
 	});
 	defineInstance(IHoverService, {
 		_serviceBrand: undefined,
 		getStickyHover: () => undefined,
 		showDelayedHover: () => undefined,
-		setupDelayedHover: () => ({ dispose: () => { } }),
-		setupDelayedHoverAtMouse: () => ({ dispose: () => { } }),
+		setupDelayedHover: () => ({ dispose: () => {} }),
+		setupDelayedHoverAtMouse: () => ({ dispose: () => {} }),
 		showInstantHover: () => undefined,
-		hideHover: () => { },
-		showAndFocusLastHover: () => { },
-		setupManagedHover: () => ({ dispose: () => { }, show: () => { }, hide: () => { }, update: () => { } }),
-		showManagedHover: () => { },
+		hideHover: () => {},
+		showAndFocusLastHover: () => {},
+		setupManagedHover: () => ({ dispose: () => {}, show: () => {}, hide: () => {}, update: () => {} }),
+		showManagedHover: () => {}
 	});
 	defineInstance(IDefaultAccountService, {
 		_serviceBrand: undefined,
@@ -753,10 +853,10 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 		getDefaultAccount: async () => null,
 		getDefaultAccountAuthenticationProvider: () => ({ id: 'test', name: 'Test', scopes: [], enterprise: false }),
 		resolveGitHubUrl: (path: string) => `https://github.com/${path}`,
-		setDefaultAccountProvider: () => { },
+		setDefaultAccountProvider: () => {},
 		refresh: async () => null,
 		signIn: async () => null,
-		signOut: async () => { },
+		signOut: async () => {}
 	});
 
 	const overrideFocus = disposables instanceof FixtureDisposableStore ? disposables.overrideFocus : true;
@@ -764,22 +864,24 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 
 	definePartialInstance(IActionWidgetService, {
 		_serviceBrand: undefined,
-		show: () => { },
-		hide: () => { },
-		get isVisible() { return false; },
+		show: () => {},
+		hide: () => {},
+		get isVisible() {
+			return false;
+		}
 	});
 
 	defineInstance(IAccessibilitySignalService, {
 		_serviceBrand: undefined,
-		playSignal: async () => { },
-		playSignals: async () => { },
-		playSignalLoop: () => ({ dispose: () => { } }),
-		getEnabledState: () => ({ value: false, onDidChange: Event.None, onChange: () => ({ dispose: () => { } }) }),
+		playSignal: async () => {},
+		playSignals: async () => {},
+		playSignalLoop: () => ({ dispose: () => {} }),
+		getEnabledState: () => ({ value: false, onDidChange: Event.None, onChange: () => ({ dispose: () => {} }) }),
 		getDelayMs: () => 0,
-		playSound: async () => { },
+		playSound: async () => {},
 		isSoundEnabled: () => false,
 		isAnnouncementEnabled: () => false,
-		onSoundEnabledChanged: () => Event.None,
+		onSoundEnabledChanged: () => Event.None
 	});
 
 	define(ITextModelService, FixtureTextModelService);
@@ -797,46 +899,46 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 		onDidSubmitFeedback: Event.None,
 		onDidRevealSessionComment: Event.None,
 		addFeedback: () => undefined!,
-		removeFeedback: () => { },
-		updateFeedback: () => { },
-		updateFeedbackSourcePullRequest: () => { },
-		acceptFeedback: () => { },
-		addReply: () => { },
+		removeFeedback: () => {},
+		updateFeedback: () => {},
+		updateFeedbackSourcePullRequest: () => {},
+		acceptFeedback: () => {},
+		addReply: () => {},
 		getFeedback: () => [],
 		isAgentHostSession: () => false,
-		showFeedbackInEditor: () => { },
-		hideFeedbackInEditor: () => { },
+		showFeedbackInEditor: () => {},
+		hideFeedbackInEditor: () => {},
 		getVisibleResolvedFeedbackIds: () => new Set(),
 		hasLoadedFeedback: () => true,
 		getSessionForFile: () => undefined,
 		getChatChanges: () => [],
 		getFeedbackSessionResource: () => undefined,
-		registerFeedbackResourceScope: () => toDisposable(() => { }),
+		registerFeedbackResourceScope: () => toDisposable(() => {}),
 		getMostRecentSessionForResource: () => undefined,
-		revealFeedback: async () => { },
-		revealSessionComment: async () => { },
+		revealFeedback: async () => {},
+		revealSessionComment: async () => {},
 		getNextFeedback: () => undefined,
 		getNextNavigableItem: () => undefined,
-		setNavigationAnchor: () => { },
+		setNavigationAnchor: () => {},
 		getNavigationBearing: () => ({ activeIdx: -1, totalCount: 0 }),
-		clearFeedback: () => { },
-		markFeedbackSubmitted: () => { },
+		clearFeedback: () => {},
+		markFeedbackSubmitted: () => {},
 		submitFeedback: async () => false,
-		addFeedbackAndSubmit: async () => { },
-		setFeedbackResolved: async () => { },
+		addFeedbackAndSubmit: async () => {},
+		setFeedbackResolved: async () => {}
 	});
 
 	definePartialInstance(IChatEditingService, {
 		_serviceBrand: undefined,
 		editingSessionsObs: constObservable([]),
 		startOrContinueGlobalEditingSession: () => undefined!,
-		getEditingSession: () => undefined,
+		getEditingSession: () => undefined
 	});
 
 	definePartialInstance(ISessionsManagementService, {
 		_serviceBrand: undefined,
 		getSession: () => undefined,
-		getSessions: () => [],
+		getSessions: () => []
 	});
 
 	definePartialInstance(ISessionsService, {
@@ -845,10 +947,13 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 		gridHost: new SessionHost({
 			kind: SessionHostKind.MainWindow,
 			parent: undefined,
-			session: constObservable(undefined), chat: constObservable(undefined),
-			contextKeyService: () => { throw new Error('The fixture grid host binds no context keys'); },
-			windowId: constObservable(mainWindow.vscodeWindowId),
-		}),
+			session: constObservable(undefined),
+			chat: constObservable(undefined),
+			contextKeyService: () => {
+				throw new Error('The fixture grid host binds no context keys');
+			},
+			windowId: constObservable(mainWindow.vscodeWindowId)
+		})
 	});
 
 	// The real cache: it only reads and writes the (null) storage service, and
@@ -858,13 +963,13 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 	definePartialInstance(ICodeReviewService, {
 		_serviceBrand: undefined,
 		getPRReviewState: () => constObservable({ kind: PRReviewStateKind.None }),
-		resolvePRReviewThread: async () => { },
-		markPRReviewCommentConverted: () => { },
+		resolvePRReviewThread: async () => {},
+		markPRReviewCommentConverted: () => {}
 	});
 
 	definePartialInstance(IPreferencesService, {
 		_serviceBrand: undefined,
-		openSettings: async () => undefined,
+		openSettings: async () => undefined
 	});
 
 	// Allow additional services to override defaults
@@ -881,18 +986,24 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 		definePartialInstance: <T>(id: ServiceIdentifier<T>, instance: Partial<T>) => {
 			services.set(id, instance as T);
 			serviceIdentifiers.push(id);
-		},
+		}
 	});
 
 	// The Agents workbench is its own session host layout, with itself as the docked side pane. Unless a fixture defines
 	// one, resolve the host layout to the fixture's workbench layout service the same way, when it is first used.
 	if (!services.has(ISessionsHostLayoutService)) {
-		services.set(ISessionsHostLayoutService, new Proxy({}, {
-			get: (_target, property) => {
-				const layout = instantiationService.get(IWorkbenchLayoutService);
-				return property === 'sidePane' ? layout : Reflect.get(layout, property);
-			}
-		}) as ISessionsHostLayoutService);
+		services.set(
+			ISessionsHostLayoutService,
+			new Proxy(
+				{},
+				{
+					get: (_target, property) => {
+						const layout = instantiationService.get(IWorkbenchLayoutService);
+						return property === 'sidePane' ? layout : Reflect.get(layout, property);
+					}
+				}
+			) as ISessionsHostLayoutService
+		);
 	}
 
 	// Pass `_properDispose: true` so the underlying `InstantiationService`'s
@@ -906,14 +1017,16 @@ export function createEditorServices(disposables: DisposableStore, options?: Cre
 	// production services with internal Disposables leak past the fixture.
 	const instantiationService = disposables.add(new TestInstantiationService(services, true, undefined, true));
 
-	disposables.add(toDisposable(() => {
-		for (const id of serviceIdentifiers) {
-			const instanceOrDescriptor = services.get(id);
-			if (typeof instanceOrDescriptor?.dispose === 'function') {
-				instanceOrDescriptor.dispose();
+	disposables.add(
+		toDisposable(() => {
+			for (const id of serviceIdentifiers) {
+				const instanceOrDescriptor = services.get(id);
+				if (typeof instanceOrDescriptor?.dispose === 'function') {
+					instanceOrDescriptor.dispose();
+				}
 			}
-		}
-	}));
+		})
+	);
 
 	return instantiationService;
 }
@@ -930,26 +1043,31 @@ export function registerWorkbenchServices(registration: ServiceRegistration): vo
 		_serviceBrand: undefined,
 		gateInfo: { state: AccountPolicyGateState.Inactive },
 		onDidChangeGateInfo: Event.None,
-		async whenInitialized(): Promise<void> { },
+		async whenInitialized(): Promise<void> {}
 	};
 	registration.defineInstance(IAccountPolicyGateService, accountPolicyGateService);
 	// No chat windows: the command center's session widget asks for one only as the user picks a session
 	registration.definePartialInstance(IChatWindowService, { getWindow: () => undefined });
-	registration.definePartialInstance(IUserDataProfileService, { currentProfile: toUserDataProfile('default', 'Default', URI.file('/fixture/profile'), URI.file('/fixture/cache')), onDidChangeCurrentProfile: Event.None });
+	registration.definePartialInstance(IUserDataProfileService, {
+		currentProfile: toUserDataProfile('default', 'Default', URI.file('/fixture/profile'), URI.file('/fixture/cache')),
+		onDidChangeCurrentProfile: Event.None
+	});
 	registration.defineInstance(IContextMenuService, {
-		showContextMenu: () => { },
-		onDidShowContextMenu: () => ({ dispose: () => { } }),
-		onDidHideContextMenu: () => ({ dispose: () => { } }),
-		_serviceBrand: undefined,
+		showContextMenu: () => {},
+		onDidShowContextMenu: () => ({ dispose: () => {} }),
+		onDidHideContextMenu: () => ({ dispose: () => {} }),
+		_serviceBrand: undefined
 	});
 
 	registration.defineInstance(IContextViewService, {
-		showContextView: () => ({ close: () => { } }),
-		hideContextView: () => { },
-		getContextViewElement: () => { throw new Error('Not implemented'); },
-		layout: () => { },
+		showContextView: () => ({ close: () => {} }),
+		hideContextView: () => {},
+		getContextViewElement: () => {
+			throw new Error('Not implemented');
+		},
+		layout: () => {},
 		anchorAlignment: 0,
-		_serviceBrand: undefined,
+		_serviceBrand: undefined
 	});
 
 	registration.defineInstance(ILabelService, {
@@ -957,15 +1075,15 @@ export function registerWorkbenchServices(registration: ServiceRegistration): vo
 		getUriBasenameLabel: (uri: URI) => uri.path.split('/').pop() ?? '',
 		getWorkspaceLabel: () => '',
 		getFolderLocationLabel: () => undefined,
-		registerWorkspaceLabelDecorator: () => ({ dispose: () => { } }),
+		registerWorkspaceLabelDecorator: () => ({ dispose: () => {} }),
 		getHostLabel: () => '',
 		getSeparator: () => '/',
-		registerFormatter: () => ({ dispose: () => { } }),
-		onDidChangeFormatters: () => ({ dispose: () => { } }),
+		registerFormatter: () => ({ dispose: () => {} }),
+		onDidChangeFormatters: () => ({ dispose: () => {} }),
 		getUriHome: () => undefined,
-		registerCachedFormatter: () => ({ dispose: () => { } }),
+		registerCachedFormatter: () => ({ dispose: () => {} }),
 		_serviceBrand: undefined,
-		getHostTooltip: () => '',
+		getHostTooltip: () => ''
 	});
 
 	// A single-folder workspace, so components that render paths relative to a
@@ -984,23 +1102,35 @@ export function registerWorkbenchServices(registration: ServiceRegistration): vo
 	registration.defineInstance(IChatPhoneInputPresenter, {
 		_serviceBrand: undefined,
 		enabled: constObservable(false),
-		registerSessionModelPicker: () => ({ dispose: () => { } }),
+		registerSessionModelPicker: () => ({ dispose: () => {} }),
 		getSessionModelPicker: () => undefined,
 		showCombinedModeAndModelSheet: () => Promise.resolve(),
-		setImpl: () => ({ dispose: () => { } }),
+		setImpl: () => ({ dispose: () => {} })
 	});
 
 	// Chat-input fixtures use trusted workspace and folder state.
-	registration.defineInstance(IWorkspaceTrustManagementService, new class extends mock<IWorkspaceTrustManagementService>() {
-		override onDidChangeTrust = Event.None;
-		override onDidChangeTrustedFolders = Event.None;
-		override readonly workspaceTrustInitialized = Promise.resolve();
-		override isWorkspaceTrusted() { return true; }
-		override async getUriTrustInfo(uri: URI) { return { uri, trusted: true }; }
-	}());
-	registration.defineInstance(IWorkspaceTrustRequestService, new class extends mock<IWorkspaceTrustRequestService>() {
-		override async requestWorkspaceTrust() { return true; }
-	}());
+	registration.defineInstance(
+		IWorkspaceTrustManagementService,
+		new (class extends mock<IWorkspaceTrustManagementService>() {
+			override onDidChangeTrust = Event.None;
+			override onDidChangeTrustedFolders = Event.None;
+			override readonly workspaceTrustInitialized = Promise.resolve();
+			override isWorkspaceTrusted() {
+				return true;
+			}
+			override async getUriTrustInfo(uri: URI) {
+				return { uri, trusted: true };
+			}
+		})()
+	);
+	registration.defineInstance(
+		IWorkspaceTrustRequestService,
+		new (class extends mock<IWorkspaceTrustRequestService>() {
+			override async requestWorkspaceTrust() {
+				return true;
+			}
+		})()
+	);
 
 	// Chat inputs register themselves as paste targets while rendering; the real
 	// service is a plain registry with no dependencies, so use it directly.
@@ -1014,12 +1144,7 @@ export function registerWorkbenchServices(registration: ServiceRegistration): vo
 /**
  * Creates a text model using the ModelService.
  */
-export function createTextModel(
-	instantiationService: TestInstantiationService,
-	text: string,
-	uri: URI,
-	languageId?: string
-): ITextModel {
+export function createTextModel(instantiationService: TestInstantiationService, text: string, uri: URI, languageId?: string): ITextModel {
 	const modelService = instantiationService.get(IModelService);
 	const languageService = instantiationService.get(ILanguageService);
 	const languageSelection = languageId ? languageService.createById(languageId) : null;
@@ -1100,7 +1225,7 @@ export function registerFixtureHoverService(container: HTMLElement, service: IHo
 					}
 				}
 				return (constructingFixtureHoverService ?? fallback).setupManagedHover(options, target, content, hoverOptions);
-			},
+			}
 		};
 		setBaseLayerHoverDelegate(delegate);
 		restoreFixtureHoverDelegate = () => {
@@ -1110,16 +1235,20 @@ export function registerFixtureHoverService(container: HTMLElement, service: IHo
 		};
 	}
 	fixtureHoverServices.set(container, service);
-	store.add(toDisposable(() => {
-		fixtureHoverServices.delete(container);
-		if (fixtureHoverServices.size === 0) {
-			restoreFixtureHoverDelegate?.();
-			restoreFixtureHoverDelegate = undefined;
-		}
-	}));
+	store.add(
+		toDisposable(() => {
+			fixtureHoverServices.delete(container);
+			if (fixtureHoverServices.size === 0) {
+				restoreFixtureHoverDelegate?.();
+				restoreFixtureHoverDelegate = undefined;
+			}
+		})
+	);
 	const previous = constructingFixtureHoverService;
 	constructingFixtureHoverService = service;
-	return () => { constructingFixtureHoverService = previous; };
+	return () => {
+		constructingFixtureHoverService = previous;
+	};
 }
 
 export interface ComponentFixtureContext {
@@ -1213,276 +1342,276 @@ let sourceMapsInitialized = false;
 
 /** Creates themed fixtures, awaiting the render promise and virtual-time layout before reporting readiness. */
 export function defineComponentFixture(options: ComponentFixtureOptions): ThemedFixtures {
-	const createFixture = (themeVariant: ComponentFixtureThemeVariant) => defineFixture({
-		isolation: 'none',
-		displayMode: { type: 'component' },
-		background: themeVariant.background,
-		expectedVisualDescriptions: options.expectedVisualDescriptions,
-		inputSchema: fixtureInputSchema.extend(options.inputSchema?.shape ?? {}),
-		inputControls: {
-			reverseStylesheets: { placement: 'sidebar', label: 'Reverse Stylesheets' },
-			enableAnimations: { placement: 'sidebar', label: 'Enable Animations' },
-			overrideFocus: { placement: 'sidebar', label: 'Override Focus' },
-			...options.inputControls,
-		},
-		render: async (fixtureHost: HTMLElement, context) => {
-			const container = $('.component-fixture-container');
-			fixtureHost.appendChild(container);
-			const input = parseFixtureInput(context.input);
-			const disposableStore = new FixtureDisposableStore(input.overrideFocus);
-			const { label: themeLabel, theme } = themeVariant;
+	const createFixture = (themeVariant: ComponentFixtureThemeVariant) =>
+		defineFixture({
+			isolation: 'none',
+			displayMode: { type: 'component' },
+			background: themeVariant.background,
+			expectedVisualDescriptions: options.expectedVisualDescriptions,
+			inputSchema: fixtureInputSchema.extend(options.inputSchema?.shape ?? {}),
+			inputControls: {
+				reverseStylesheets: { placement: 'sidebar', label: 'Reverse Stylesheets' },
+				enableAnimations: { placement: 'sidebar', label: 'Enable Animations' },
+				overrideFocus: { placement: 'sidebar', label: 'Override Focus' },
+				...options.inputControls
+			},
+			render: async (fixtureHost: HTMLElement, context) => {
+				const container = $('.component-fixture-container');
+				fixtureHost.appendChild(container);
+				const input = parseFixtureInput(context.input);
+				const disposableStore = new FixtureDisposableStore(input.overrideFocus);
+				const { label: themeLabel, theme } = themeVariant;
 
-			// Replace Math.random with a seeded PRNG so fixtures render deterministically.
-			disposableStore.add(pushRandomOverwrite(42));
+				// Replace Math.random with a seeded PRNG so fixtures render deterministically.
+				disposableStore.add(pushRandomOverwrite(42));
 
-			// Auto-hiding scrollbars would otherwise flash on layout changes and race the screenshot.
-			if (context.host.kind === 'headless') {
-				context.addDisposable(disableScrollbarRevealOnScroll());
-			}
+				// Auto-hiding scrollbars would otherwise flash on layout changes and race the screenshot.
+				if (context.host.kind === 'headless') {
+					context.addDisposable(disableScrollbarRevealOnScroll());
+				}
 
-			// Do not enable virtual time in explorer ui, as multiple fixtures are rendered in parallel.
-			const virtualTimeEnabled = (options.virtualTime?.enabled ?? true) && context.host.kind !== 'explorer-ui';
-			// Detect disposable leaks the same way unit tests do (`ensureNoDisposablesAreLeakedInTestSuite`).
-			// The tracker is global and therefore unsafe when fixtures render in parallel,
-			// so it is only enabled outside the explorer UI (e.g. in screenshot/CI mode).
-			const leakDetectionEnabled = true && context.host.kind !== 'explorer-ui';
-			if (leakDetectionEnabled && !sourceMapsInitialized) {
-				// Initialize source maps before async render timeouts start, not on the first fixture error.
-				void new Error().stack;
-				sourceMapsInitialized = true;
-			}
-			// Warm up the `ModifierKeyEmitter` singleton before the leak tracker
-			// starts so its long-lived `DisposableStore` (created on first
-			// `MenuEntryActionViewItem.render`) doesn't show up as a leak in
-			// the first fixture that uses a menu toolbar.
-			if (leakDetectionEnabled) {
-				ModifierKeyEmitter.getInstance();
-			}
-			const tracker = leakDetectionEnabled ? new DisposableTracker() : undefined;
-			if (tracker) {
-				setDisposableTracker(tracker);
-			}
+				// Do not enable virtual time in explorer ui, as multiple fixtures are rendered in parallel.
+				const virtualTimeEnabled = (options.virtualTime?.enabled ?? true) && context.host.kind !== 'explorer-ui';
+				// Detect disposable leaks the same way unit tests do (`ensureNoDisposablesAreLeakedInTestSuite`).
+				// The tracker is global and therefore unsafe when fixtures render in parallel,
+				// so it is only enabled outside the explorer UI (e.g. in screenshot/CI mode).
+				const leakDetectionEnabled = true && context.host.kind !== 'explorer-ui';
+				if (leakDetectionEnabled && !sourceMapsInitialized) {
+					// Initialize source maps before async render timeouts start, not on the first fixture error.
+					void new Error().stack;
+					sourceMapsInitialized = true;
+				}
+				// Warm up the `ModifierKeyEmitter` singleton before the leak tracker
+				// starts so its long-lived `DisposableStore` (created on first
+				// `MenuEntryActionViewItem.render`) doesn't show up as a leak in
+				// the first fixture that uses a menu toolbar.
+				if (leakDetectionEnabled) {
+					ModifierKeyEmitter.getInstance();
+				}
+				const tracker = leakDetectionEnabled ? new DisposableTracker() : undefined;
+				if (tracker) {
+					setDisposableTracker(tracker);
+				}
 
-			// Virtual time infrastructure lives across the whole fixture
-			// lifetime (render + dispose). This lets us advance virtual time
-			// during dispose to drain async cleanup work (e.g. `Promise.race`
-			// guards behind `timeout(1000)` that hold references until they
-			// settle) before the leak tracker checks for undisposed objects.
-			//
-			// Seed the clock with a fixed wall-clock time so any code under
-			// test that reads `Date.now()` / `new Date()` produces the same
-			// values run after run. Real time would otherwise leak in
-			// through this seed and make screenshots that include
-			// time-derived labels (e.g. "1 hour ago", "Today") drift
-			// across days, hour boundaries, and DST changes.
-			const clock = new VirtualClock(new Date('2026-05-14T12:00:00Z').getTime());
-			const p = new VirtualTimeProcessor(
-				clock,
-				drainMicrotasksEmbedding(realTimeApi),
-				realTimeApi,
-				{ defaultMaxEvents: 100 },
-			);
-			const virtualTimeApi = createVirtualTimeApi(clock, { fakeRequestAnimationFrame: true });
-			const teardownDrainMs = options.virtualTime?.teardownDrainMs ?? 1100;
-			// Installed while the render is pending. A render that outlives the explorer's
-			// timeout must not keep its virtual clock global, or the explorer's dispose and the
-			// next fixture would schedule work on a clock that nothing advances.
-			let renderTimeApi: IDisposable | undefined;
-			const uninstallRenderTimeApi = () => {
-				renderTimeApi?.dispose();
-				renderTimeApi = undefined;
-			};
+				// Virtual time infrastructure lives across the whole fixture
+				// lifetime (render + dispose). This lets us advance virtual time
+				// during dispose to drain async cleanup work (e.g. `Promise.race`
+				// guards behind `timeout(1000)` that hold references until they
+				// settle) before the leak tracker checks for undisposed objects.
+				//
+				// Seed the clock with a fixed wall-clock time so any code under
+				// test that reads `Date.now()` / `new Date()` produces the same
+				// values run after run. Real time would otherwise leak in
+				// through this seed and make screenshots that include
+				// time-derived labels (e.g. "1 hour ago", "Today") drift
+				// across days, hour boundaries, and DST changes.
+				const clock = new VirtualClock(new Date('2026-05-14T12:00:00Z').getTime());
+				const p = new VirtualTimeProcessor(clock, drainMicrotasksEmbedding(realTimeApi), realTimeApi, { defaultMaxEvents: 100 });
+				const virtualTimeApi = createVirtualTimeApi(clock, { fakeRequestAnimationFrame: true });
+				const teardownDrainMs = options.virtualTime?.teardownDrainMs ?? 1100;
+				// Installed while the render is pending. A render that outlives the explorer's
+				// timeout must not keep its virtual clock global, or the explorer's dispose and the
+				// next fixture would schedule work on a clock that nothing advances.
+				let renderTimeApi: IDisposable | undefined;
+				const uninstallRenderTimeApi = () => {
+					renderTimeApi?.dispose();
+					renderTimeApi = undefined;
+				};
 
-			// Single async dispose orchestrates teardown order:
-			//   1. dispose user disposables (synchronous part)
-			//   2. drain virtual time (so timers scheduled during dispose
-			//      — like `Promise.race([..., timeout(1000)])` — settle and
-			//      release their captured references)
-			//   3. tear down virtual time (uninstall global API, dispose `p`)
-			//   4. stop tracker and check for leaks
-			// All on one disposable so the steps run in order.
-			context.addDisposable({
-				dispose: async () => {
-					// Re-push virtual time so any `setTimeout`/`setInterval`
-					// calls made by `dispose()` of fixture-owned objects
-					// land in `p` and can be drained below. Render unpushes
-					// virtual time when it completes (so screenshot capture
-					// etc. can use real timers), so we have to push again.
-					uninstallRenderTimeApi();
-					let teardownTimeApi: IDisposable | undefined;
+				// Single async dispose orchestrates teardown order:
+				//   1. dispose user disposables (synchronous part)
+				//   2. drain virtual time (so timers scheduled during dispose
+				//      — like `Promise.race([..., timeout(1000)])` — settle and
+				//      release their captured references)
+				//   3. tear down virtual time (uninstall global API, dispose `p`)
+				//   4. stop tracker and check for leaks
+				// All on one disposable so the steps run in order.
+				context.addDisposable({
+					dispose: async () => {
+						// Re-push virtual time so any `setTimeout`/`setInterval`
+						// calls made by `dispose()` of fixture-owned objects
+						// land in `p` and can be drained below. Render unpushes
+						// virtual time when it completes (so screenshot capture
+						// etc. can use real timers), so we have to push again.
+						uninstallRenderTimeApi();
+						let teardownTimeApi: IDisposable | undefined;
+						if (virtualTimeEnabled) {
+							teardownTimeApi = pushGlobalTimeApi(virtualTimeApi);
+						}
+
+						try {
+							disposableStore.dispose();
+						} catch (e) {
+							console.error(`[ComponentFixture] error disposing fixture: ${e instanceof Error ? e.stack : e}`);
+						}
+
+						if (virtualTimeEnabled) {
+							try {
+								await p.run({
+									until: untilTime(clock.now + teardownDrainMs),
+									maxEvents: 1000
+								});
+							} catch (e) {
+								console.error(`[ComponentFixture] error draining virtual time during teardown: ${e instanceof Error ? e.stack : e}`);
+							}
+						}
+
+						teardownTimeApi?.dispose();
+						p.dispose();
+
+						if (tracker) {
+							setDisposableTracker(null);
+							const result = tracker.computeLeakingDisposables();
+							if (result) {
+								throw new Error(`There are ${result.leaks.length} undisposed disposables!${result.details}`);
+							}
+						}
+					}
+				});
+
+				async function actualRender() {
+					const [fileIconTheme] = await Promise.all([setupTheme(container, theme, options.fileIconTheme, fixtureHost), ensureThemeLoaded(darkTheme)]);
+					await registerFixtureSyntaxHighlighting(disposableStore, fixtureHost, darkTheme, theme);
+
+					const stylesheetOrderOverride = disposableStore.add(new MutableDisposable<IDisposable>());
+					const onDidChangeEnableAnimations = disposableStore.add(new Emitter<boolean>());
+					const updateStylesheetOrder = (input: unknown) => {
+						const option = getReverseStylesheetsOption(input);
+						stylesheetOrderOverride.clear();
+						if (option !== false) {
+							stylesheetOrderOverride.value = overrideStylesheetOrder(option);
+						}
+					};
+					context.watchInput('reverseStylesheets', (_value, input) => updateStylesheetOrder(input));
+					context.watchInput('reverseStylesheetsRange', (_value, input) => updateStylesheetOrder(input));
+					context.watchInput('enableAnimations', value => {
+						const enabled = value === true;
+						container.classList.toggle('disable-animations', !enabled);
+						onDidChangeEnableAnimations.fire(enabled);
+					});
+
 					if (virtualTimeEnabled) {
-						teardownTimeApi = pushGlobalTimeApi(virtualTimeApi);
+						renderTimeApi = pushGlobalTimeApi(virtualTimeApi);
+
+						disposableStore.add(
+							installFakeRunWhenIdle((_targetWindow, callback, _timeout?) => {
+								const stackTrace = new Error();
+								const trace = TraceContext.instance.currentTrace().child('runWhenIdle', stackTrace);
+								return clock.schedule({
+									time: clock.now,
+									run: () => {
+										const deadline: IdleDeadline = {
+											didTimeout: true,
+											timeRemaining: () => 50
+										};
+										callback(deadline);
+									},
+									source: {
+										toString() {
+											return 'runWhenIdle';
+										},
+										get stackTrace() {
+											return stackTrace.stack;
+										}
+									},
+									trace
+								});
+							})
+						);
 					}
 
 					try {
-						disposableStore.dispose();
-					} catch (e) {
-						console.error(`[ComponentFixture] error disposing fixture: ${e instanceof Error ? e.stack : e}`);
-					}
-
-					if (virtualTimeEnabled) {
-						try {
-							await p.run({
-								until: untilTime(clock.now + teardownDrainMs),
-								maxEvents: 1000,
-							});
-						} catch (e) {
-							console.error(`[ComponentFixture] error draining virtual time during teardown: ${e instanceof Error ? e.stack : e}`);
-						}
-					}
-
-					teardownTimeApi?.dispose();
-					p.dispose();
-
-					if (tracker) {
-						setDisposableTracker(null);
-						const result = tracker.computeLeakingDisposables();
-						if (result) {
-							throw new Error(`There are ${result.leaks.length} undisposed disposables!${result.details}`);
-						}
-					}
-				},
-			});
-
-			async function actualRender() {
-				const [fileIconTheme] = await Promise.all([
-					setupTheme(container, theme, options.fileIconTheme, fixtureHost),
-					ensureThemeLoaded(darkTheme),
-				]);
-				await registerFixtureSyntaxHighlighting(disposableStore, fixtureHost, darkTheme, theme);
-
-				const stylesheetOrderOverride = disposableStore.add(new MutableDisposable<IDisposable>());
-				const onDidChangeEnableAnimations = disposableStore.add(new Emitter<boolean>());
-				const updateStylesheetOrder = (input: unknown) => {
-					const option = getReverseStylesheetsOption(input);
-					stylesheetOrderOverride.clear();
-					if (option !== false) {
-						stylesheetOrderOverride.value = overrideStylesheetOrder(option);
-					}
-				};
-				context.watchInput('reverseStylesheets', (_value, input) => updateStylesheetOrder(input));
-				context.watchInput('reverseStylesheetsRange', (_value, input) => updateStylesheetOrder(input));
-				context.watchInput('enableAnimations', value => {
-					const enabled = value === true;
-					container.classList.toggle('disable-animations', !enabled);
-					onDidChangeEnableAnimations.fire(enabled);
-				});
-
-				if (virtualTimeEnabled) {
-					renderTimeApi = pushGlobalTimeApi(virtualTimeApi);
-
-					disposableStore.add(installFakeRunWhenIdle((_targetWindow, callback, _timeout?) => {
-						const stackTrace = new Error();
-						const trace = TraceContext.instance.currentTrace().child('runWhenIdle', stackTrace);
-						return clock.schedule({
-							time: clock.now,
-							run: () => {
-								const deadline: IdleDeadline = {
-									didTimeout: true,
-									timeRemaining: () => 50,
-								};
-								callback(deadline);
-							},
-							source: {
-								toString() { return 'runWhenIdle'; },
-								get stackTrace() { return stackTrace.stack; },
-							},
-							trace,
+						const disposableStackStore = disposableStore.add(new DisposableStackStore());
+						const result = options.render({
+							container,
+							disposableStore,
+							disposableStackStore,
+							theme,
+							fileIconTheme,
+							input: context.input,
+							overrideFocus: input.overrideFocus,
+							isInteractive: context.host.kind !== 'headless',
+							onDidChangeEnableAnimations: onDidChangeEnableAnimations.event,
+							focus: target => applyFixtureFocus(input.overrideFocus, target)
 						});
-					}));
-				}
 
-				try {
-					const disposableStackStore = disposableStore.add(new DisposableStackStore());
-					const result = options.render({
-						container,
-						disposableStore,
-						disposableStackStore,
-						theme,
-						fileIconTheme,
-						input: context.input,
-						overrideFocus: input.overrideFocus,
-						isInteractive: context.host.kind !== 'headless',
-						onDidChangeEnableAnimations: onDidChangeEnableAnimations.event,
-						focus: target => applyFixtureFocus(input.overrideFocus, target),
-					});
+						const p2 = virtualTimeEnabled
+							? p.run({
+									until: untilTime(clock.now + (options.virtualTime?.durationMs ?? 1000)),
+									maxEvents: 200
+								})
+							: Promise.resolve();
 
-					const p2 = virtualTimeEnabled
-						? p.run({
-							until: untilTime(clock.now + (options.virtualTime?.durationMs ?? 1000)),
-							maxEvents: 200,
-						})
-						: Promise.resolve();
-
-					await Promise.all([
-						result instanceof Promise ? result : Promise.resolve(),
-						p2,
-					]);
-				} catch (e) {
-					if (virtualTimeEnabled && p.history.length > 0) {
-						const startTime = p.history[0].time;
-						const history = buildHistoryFromTasks(p.history, startTime);
-						console.error(`[ComponentFixture] ${themeLabel} virtual-time history (${p.history.length} tasks):\n${renderSwimlanes(history)}`);
+						await Promise.all([result instanceof Promise ? result : Promise.resolve(), p2]);
+					} catch (e) {
+						if (virtualTimeEnabled && p.history.length > 0) {
+							const startTime = p.history[0].time;
+							const history = buildHistoryFromTasks(p.history, startTime);
+							console.error(`[ComponentFixture] ${themeLabel} virtual-time history (${p.history.length} tasks):\n${renderSwimlanes(history)}`);
+						}
+						throw e;
+					} finally {
+						// Unpush virtual time so the post-render flow (screenshot
+						// capture, stability checks, …) runs with real timers.
+						uninstallRenderTimeApi();
 					}
-					throw e;
-				} finally {
-					// Unpush virtual time so the post-render flow (screenshot
-					// capture, stability checks, …) runs with real timers.
-					uninstallRenderTimeApi();
 				}
-			}
 
-			// Every render gets its own trace root so that any diagnostics
-			// output by the scheduler / processor shows exactly which fixture
-			// caused each queued or historical timer, plus the full chain of
-			// setTimeout/rAF calls that led to it.
-			const fixtureRoot = createTraceRoot(`render#${++fixtureRenderCounter}(${themeLabel})`);
+				// Every render gets its own trace root so that any diagnostics
+				// output by the scheduler / processor shows exactly which fixture
+				// caused each queued or historical timer, plus the full chain of
+				// setTimeout/rAF calls that led to it.
+				const fixtureRoot = createTraceRoot(`render#${++fixtureRenderCounter}(${themeLabel})`);
 
-			const deferPaint = options.deferPaint === true && context.host.kind === 'headless';
-			const originalOpacity = fixtureHost.style.opacity;
-			if (deferPaint) {
-				fixtureHost.style.opacity = '0';
-			}
-			try {
-				await TraceContext.instance.runAsHandler(fixtureRoot, actualRender, {
-					// Trace-reset escapes virtual time so it actually fires.
-					afterMicrotaskClosure: cb => nextMacrotask(realTimeApi, cb),
-				});
-			} finally {
+				const deferPaint = options.deferPaint === true && context.host.kind === 'headless';
+				const originalOpacity = fixtureHost.style.opacity;
 				if (deferPaint) {
-					fixtureHost.style.opacity = originalOpacity;
+					fixtureHost.style.opacity = '0';
 				}
-			}
+				try {
+					await TraceContext.instance.runAsHandler(fixtureRoot, actualRender, {
+						// Trace-reset escapes virtual time so it actually fires.
+						afterMicrotaskClosure: cb => nextMacrotask(realTimeApi, cb)
+					});
+				} finally {
+					if (deferPaint) {
+						fixtureHost.style.opacity = originalOpacity;
+					}
+				}
 
-			if (input.outputTimeTrace && virtualTimeEnabled && p.history.length > 0) {
-				const startTime = p.history[0].time;
-				const history = buildHistoryFromTasks(p.history, startTime);
-				return { output: renderSwimlanes(history) };
-			}
+				if (input.outputTimeTrace && virtualTimeEnabled && p.history.length > 0) {
+					const startTime = p.history[0].time;
+					const history = buildHistoryFromTasks(p.history, startTime);
+					return { output: renderSwimlanes(history) };
+				}
 
-			// The order-dependency bisection driver asks for the list of bundled
-			// stylesheet documents so it can name a conflicting document by index
-			// without itself parsing the bundle. Keeping this knowledge in the
-			// runtime means the driver only deals in indices and image hashes.
-			if (input.outputStylesheetFiles) {
-				return { output: { stylesheetFiles: await getStylesheetDocumentFiles() } };
+				// The order-dependency bisection driver asks for the list of bundled
+				// stylesheet documents so it can name a conflicting document by index
+				// without itself parsing the bundle. Keeping this knowledge in the
+				// runtime means the driver only deals in indices and image hashes.
+				if (input.outputStylesheetFiles) {
+					return { output: { stylesheetFiles: await getStylesheetDocumentFiles() } };
+				}
+				return undefined;
 			}
-			return undefined;
-		},
-	});
+		});
 
 	const labels = resolveLabels(options.labels);
-	const baseFixtures = Object.fromEntries((options.themes ?? ['dark', 'light']).map(theme => {
-		const themeVariant = theme === 'dark' ? darkThemeVariant : lightThemeVariant;
-		return [themeVariant.label, createFixture(themeVariant)];
-	}));
-	const additionalFixtures = Object.fromEntries((options.additionalThemes ?? []).map(additionalTheme => {
-		const themeVariant = additionalThemeVariants[additionalTheme];
-		return [themeVariant.label, createFixture(themeVariant)];
-	}));
+	const baseFixtures = Object.fromEntries(
+		(options.themes ?? ['dark', 'light']).map(theme => {
+			const themeVariant = theme === 'dark' ? darkThemeVariant : lightThemeVariant;
+			return [themeVariant.label, createFixture(themeVariant)];
+		})
+	);
+	const additionalFixtures = Object.fromEntries(
+		(options.additionalThemes ?? []).map(additionalTheme => {
+			const themeVariant = additionalThemeVariants[additionalTheme];
+			return [themeVariant.label, createFixture(themeVariant)];
+		})
+	);
 	return defineFixtureVariants(labels.length > 0 ? { labels } : {}, {
 		...baseFixtures,
-		...additionalFixtures,
+		...additionalFixtures
 	});
 }
 
@@ -1499,13 +1628,19 @@ type ThemedFixtureGroupFixtures = Record<string, ThemedFixtures | ReturnType<typ
  */
 export function defineThemedFixtureGroup(options: ThemedFixtureGroupOptions, fixtures: ThemedFixtureGroupFixtures): ReturnType<typeof defineFixtureGroup>;
 export function defineThemedFixtureGroup(fixtures: ThemedFixtureGroupFixtures): ReturnType<typeof defineFixtureGroup>;
-export function defineThemedFixtureGroup(optionsOrFixtures: ThemedFixtureGroupOptions | ThemedFixtureGroupFixtures, fixtures?: ThemedFixtureGroupFixtures): ReturnType<typeof defineFixtureGroup> {
+export function defineThemedFixtureGroup(
+	optionsOrFixtures: ThemedFixtureGroupOptions | ThemedFixtureGroupFixtures,
+	fixtures?: ThemedFixtureGroupFixtures
+): ReturnType<typeof defineFixtureGroup> {
 	if (fixtures) {
 		const options = optionsOrFixtures as ThemedFixtureGroupOptions;
-		return defineFixtureGroup({
-			labels: resolveLabels(options.labels),
-			path: options.path,
-		}, fixtures as ThemedFixtureGroupFixtures);
+		return defineFixtureGroup(
+			{
+				labels: resolveLabels(options.labels),
+				path: options.path
+			},
+			fixtures as ThemedFixtureGroupFixtures
+		);
 	}
 	return defineFixtureGroup(optionsOrFixtures as ThemedFixtureGroupFixtures);
 }

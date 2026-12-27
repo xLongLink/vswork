@@ -28,7 +28,6 @@ import { TerminalCommandId } from '../../../terminal/common/terminal.js';
 import { TerminalContextKeys } from '../../../terminal/common/terminalContextKey.js';
 import { TerminalInitialHintContribution } from '../../inlineHint/browser/terminal.initialHint.contribution.js';
 
-
 /**
  * Spoken-word to symbol substitutions applied to terminal dictation. Ordered so
  * that multi-word phrases (e.g. "dollar sign") are matched before their single
@@ -75,7 +74,7 @@ const symbolMap: [spoken: string, symbol: string][] = [
 	['dash', '-'],
 	['dot', '.'],
 	['period', '.'],
-	['quote', '\''],
+	['quote', `'`]
 ];
 
 /** Applies terminal-specific normalization to dictated text. */
@@ -122,7 +121,7 @@ export class TerminalVoiceSession extends Disposable {
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IHoverService private readonly _hoverService: IHoverService,
-		@IKeybindingService private readonly _keybindingService: IKeybindingService,
+		@IKeybindingService private readonly _keybindingService: IKeybindingService
 	) {
 		super();
 		this._disposables = this._register(new DisposableStore());
@@ -135,17 +134,21 @@ export class TerminalVoiceSession extends Disposable {
 		const activeInstance = this._terminalService.activeInstance;
 		this._sessionTerminalInstanceId = activeInstance?.instanceId;
 		this._sessionTerminalDisposed = false;
-		this._disposables.add(this._terminalService.onDidChangeActiveInstance(instance => {
-			if (instance?.instanceId !== this._sessionTerminalInstanceId) {
-				this.stop();
-			}
-		}));
-		this._disposables.add(this._terminalService.onDidDisposeInstance(instance => {
-			if (instance.instanceId === this._sessionTerminalInstanceId) {
-				this._sessionTerminalDisposed = true;
-				this.stop();
-			}
-		}));
+		this._disposables.add(
+			this._terminalService.onDidChangeActiveInstance(instance => {
+				if (instance?.instanceId !== this._sessionTerminalInstanceId) {
+					this.stop();
+				}
+			})
+		);
+		this._disposables.add(
+			this._terminalService.onDidDisposeInstance(instance => {
+				if (instance.instanceId === this._sessionTerminalInstanceId) {
+					this._sessionTerminalDisposed = true;
+					this.stop();
+				}
+			})
+		);
 		if (activeInstance) {
 			TerminalInitialHintContribution.get(activeInstance)?.dispose();
 		}
@@ -153,17 +156,19 @@ export class TerminalVoiceSession extends Disposable {
 		if (!isNumber(voiceTimeout) || voiceTimeout < 0) {
 			voiceTimeout = SpeechTimeoutDefault;
 		}
-		this._acceptTranscriptionScheduler = this._disposables.add(new RunOnceScheduler(() => {
-			// The built-in engine returns its final utterance only from
-			// stopAndTranscribe(), so accept through stop(true) rather than
-			// sending the interim text and discarding the recording.
-			if (this._usingBuiltin) {
-				this.stop(true);
-				return;
-			}
-			this._sendText();
-			this.stop();
-		}, voiceTimeout));
+		this._acceptTranscriptionScheduler = this._disposables.add(
+			new RunOnceScheduler(() => {
+				// The built-in engine returns its final utterance only from
+				// stopAndTranscribe(), so accept through stop(true) rather than
+				// sending the interim text and discarding the recording.
+				if (this._usingBuiltin) {
+					this.stop(true);
+					return;
+				}
+				this._sendText();
+				this.stop();
+			}, voiceTimeout)
+		);
 		this._cancellationTokenSource = new CancellationTokenSource();
 		this._register(toDisposable(() => this._cancellationTokenSource?.dispose(true)));
 
@@ -175,44 +180,46 @@ export class TerminalVoiceSession extends Disposable {
 
 		const session = await this._speechService.createSpeechToTextSession(this._cancellationTokenSource?.token, 'terminal');
 
-		this._disposables.add(session.onDidChange((e) => {
-			if (this._cancellationTokenSource?.token.isCancellationRequested) {
-				return;
-			}
-			switch (e.status) {
-				case SpeechToTextStatus.Started:
-					this._terminalDictationInProgress.set(true);
-					if (!this._decoration) {
-						this._createDecoration();
-					}
-					break;
-				case SpeechToTextStatus.Recognizing: {
-					this._updateInput(e);
-					this._renderGhostText(e);
-					this._updateDecoration();
-					if (voiceTimeout > 0) {
-						this._acceptTranscriptionScheduler!.cancel();
-					}
-					break;
+		this._disposables.add(
+			session.onDidChange(e => {
+				if (this._cancellationTokenSource?.token.isCancellationRequested) {
+					return;
 				}
-				case SpeechToTextStatus.Recognized:
-					this._updateInput(e);
-					// Send text immediately like editor dictation
-					this._sendText();
-					// Clear ghost text and input for next recognition
-					this._ghostText?.dispose();
-					this._ghostText = undefined;
-					this._ghostTextMarker?.dispose();
-					this._ghostTextMarker = undefined;
-					// Update decoration position for next recognition
-					this._updateDecoration();
-					this._input = '';
-					break;
-				case SpeechToTextStatus.Stopped:
-					this.stop();
-					break;
-			}
-		}));
+				switch (e.status) {
+					case SpeechToTextStatus.Started:
+						this._terminalDictationInProgress.set(true);
+						if (!this._decoration) {
+							this._createDecoration();
+						}
+						break;
+					case SpeechToTextStatus.Recognizing: {
+						this._updateInput(e);
+						this._renderGhostText(e);
+						this._updateDecoration();
+						if (voiceTimeout > 0) {
+							this._acceptTranscriptionScheduler!.cancel();
+						}
+						break;
+					}
+					case SpeechToTextStatus.Recognized:
+						this._updateInput(e);
+						// Send text immediately like editor dictation
+						this._sendText();
+						// Clear ghost text and input for next recognition
+						this._ghostText?.dispose();
+						this._ghostText = undefined;
+						this._ghostTextMarker?.dispose();
+						this._ghostTextMarker = undefined;
+						// Update decoration position for next recognition
+						this._updateDecoration();
+						this._input = '';
+						break;
+					case SpeechToTextStatus.Stopped:
+						this.stop();
+						break;
+				}
+			})
+		);
 	}
 
 	/**
@@ -263,33 +270,37 @@ export class TerminalVoiceSession extends Disposable {
 		this._disposables.add(service.onDidChangePreparingModel(() => renderPreparing()));
 		this._disposables.add(service.onDidChangeModelDownloadProgress(() => renderPreparing()));
 
-		this._disposables.add(service.onDidUpdateTranscript(update => {
-			if (this._cancellationTokenSource?.token.isCancellationRequested || this._builtinFinalizing) {
-				return;
-			}
-			// Reuse the provider-path rendering by shaping the cumulative
-			// transcript as a recognizing event. The staged text is only sent
-			// once accepted (silence timeout or Stop Dictation), which fetches
-			// the engine's final transcript. The first real transcript replaces
-			// any lingering "Preparing…" hint.
-			const event: ISpeechToTextEvent = { status: SpeechToTextStatus.Recognizing, text: update.text };
-			this._updateInput(event);
-			this._renderGhostText(event);
-			this._updateDecoration();
-			if (voiceTimeout > 0) {
-				this._acceptTranscriptionScheduler!.cancel();
-				this._acceptTranscriptionScheduler!.schedule();
-			}
-		}));
+		this._disposables.add(
+			service.onDidUpdateTranscript(update => {
+				if (this._cancellationTokenSource?.token.isCancellationRequested || this._builtinFinalizing) {
+					return;
+				}
+				// Reuse the provider-path rendering by shaping the cumulative
+				// transcript as a recognizing event. The staged text is only sent
+				// once accepted (silence timeout or Stop Dictation), which fetches
+				// the engine's final transcript. The first real transcript replaces
+				// any lingering "Preparing…" hint.
+				const event: ISpeechToTextEvent = { status: SpeechToTextStatus.Recognizing, text: update.text };
+				this._updateInput(event);
+				this._renderGhostText(event);
+				this._updateDecoration();
+				if (voiceTimeout > 0) {
+					this._acceptTranscriptionScheduler!.cancel();
+					this._acceptTranscriptionScheduler!.schedule();
+				}
+			})
+		);
 
 		// If the engine ends the session on its own (e.g. the model failed to
 		// load), abort the terminal-side rendering. Guarded so neither the
 		// accept-triggered nor the abort-triggered Idle transition re-enters.
-		this._disposables.add(service.onDidChangeState(state => {
-			if (state === ChatSpeechToTextState.Idle && !this._builtinFinalizing && !this._cancellationTokenSource?.token.isCancellationRequested) {
-				this.stop();
-			}
-		}));
+		this._disposables.add(
+			service.onDidChangeState(state => {
+				if (state === ChatSpeechToTextState.Idle && !this._builtinFinalizing && !this._cancellationTokenSource?.token.isCancellationRequested) {
+					this.stop();
+				}
+			})
+		);
 
 		try {
 			await service.start(getActiveWindow(), 'terminal');
@@ -332,9 +343,12 @@ export class TerminalVoiceSession extends Disposable {
 			this._finalizeBuiltinThenStop();
 			return;
 		}
-		if (this._builtinFinalizing && !send
-			&& !this._sessionTerminalDisposed
-			&& this._terminalService.activeInstance?.instanceId === this._sessionTerminalInstanceId) {
+		if (
+			this._builtinFinalizing &&
+			!send &&
+			!this._sessionTerminalDisposed &&
+			this._terminalService.activeInstance?.instanceId === this._sessionTerminalInstanceId
+		) {
 			return;
 		}
 		this._setInactive();
@@ -393,7 +407,7 @@ export class TerminalVoiceSession extends Disposable {
 		this._decoration = xterm.registerDecoration({
 			marker: this._marker,
 			layer: 'top',
-			x: xPosition,
+			x: xPosition
 		});
 		if (!this._decoration) {
 			this._marker.dispose();
@@ -421,17 +435,19 @@ export class TerminalVoiceSession extends Disposable {
 		}
 		element.dataset.terminalVoiceInteractive = 'true';
 		element.style.cursor = 'pointer';
-		this._decorationDisposables.add(addDisposableListener(element, EventType.CLICK, e => {
-			e.preventDefault();
-			e.stopPropagation();
-			if (!this._builtinFinalizing) {
-				this.stop(true);
-			}
-		}));
+		this._decorationDisposables.add(
+			addDisposableListener(element, EventType.CLICK, e => {
+				e.preventDefault();
+				e.stopPropagation();
+				if (!this._builtinFinalizing) {
+					this.stop(true);
+				}
+			})
+		);
 		const keybindingLabel = this._keybindingService.lookupKeybinding(TerminalCommandId.StopVoice)?.getLabel();
 		const title = keybindingLabel
-			? localize('terminalVoice.stopDictationHover', "Stop Dictation ({0})", keybindingLabel)
-			: localize('terminalVoice.stopDictationHoverNoKeybinding', "Stop Dictation");
+			? localize('terminalVoice.stopDictationHover', 'Stop Dictation ({0})', keybindingLabel)
+			: localize('terminalVoice.stopDictationHoverNoKeybinding', 'Stop Dictation');
 		this._decorationDisposables.add(this._hoverService.setupManagedHover(getDefaultHoverDelegate('mouse'), element, title));
 	}
 
@@ -481,7 +497,7 @@ export class TerminalVoiceSession extends Disposable {
 		this._ghostText = xterm.registerDecoration({
 			marker: this._ghostTextMarker,
 			layer: 'top',
-			x: onFirstLine ? xterm.buffer.active.cursorX + 4 : xterm.buffer.active.cursorX + 1,
+			x: onFirstLine ? xterm.buffer.active.cursorX + 4 : xterm.buffer.active.cursorX + 1
 		});
 		if (this._ghostText) {
 			this._disposables.add(this._ghostText);
@@ -489,7 +505,7 @@ export class TerminalVoiceSession extends Disposable {
 		this._ghostText?.onRender((e: HTMLElement) => {
 			e.classList.add(className);
 			e.textContent = text;
-			e.style.width = (xterm.cols - xterm.buffer.active.cursorX) / xterm.cols * 100 + '%';
+			e.style.width = ((xterm.cols - xterm.buffer.active.cursorX) / xterm.cols) * 100 + '%';
 		});
 	}
 }

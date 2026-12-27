@@ -16,8 +16,7 @@ export const ISessionChangesService = createDecorator<ISessionChangesService>('s
 /** Options for opening a session Changes editor with an optional changeset selection. */
 export interface ISessionChangesEditorOptions extends IMultiDiffEditorOptions {
 	readonly changesetSelection?:
-	| { readonly kind: 'id'; readonly id: string | undefined }
-	| { readonly kind: 'transient'; readonly changeset: ISessionChangeset };
+		{ readonly kind: 'id'; readonly id: string | undefined } | { readonly kind: 'transient'; readonly changeset: ISessionChangeset };
 	/**
 	 * The chat whose changes the editor shows, whichever chat or session is active. Without it, the editor is the main
 	 * window's, which shows the changes of the chat the main window shows for the session.

@@ -50,7 +50,7 @@ export function conformanceInputs(scenario: IModelSelectionConformanceScenario):
 		chatModelSource: scenario.chatModelSource,
 		rememberedModel: scenario.rememberedModel,
 		configuredModel: scenario.configuredModel,
-		catalogResolved: scenario.catalogResolved ?? true,
+		catalogResolved: scenario.catalogResolved ?? true
 	};
 }
 
@@ -77,20 +77,20 @@ export const modelSelectionConformanceScenarios: readonly IModelSelectionConform
 		models: ['first', 'second'],
 		rememberedModel: 'first',
 		configuredModel: 'second',
-		expected: { currentModel: 'second', conversationModel: 'second' },
+		expected: { currentModel: 'second', conversationModel: 'second' }
 	},
 	{
 		name: 'remembered preference seeds an empty conversation without a configured default',
 		isEmpty: true,
 		models: ['first', 'second'],
 		rememberedModel: 'second',
-		expected: { currentModel: 'second', conversationModel: 'second' },
+		expected: { currentModel: 'second', conversationModel: 'second' }
 	},
 	{
 		name: 'first available model seeds an empty conversation without another preference',
 		isEmpty: true,
 		models: ['first', 'second'],
-		expected: { currentModel: 'first', conversationModel: 'first' },
+		expected: { currentModel: 'first', conversationModel: 'first' }
 	},
 	{
 		name: 'conversation choice blocks the configured default even while empty',
@@ -99,7 +99,7 @@ export const modelSelectionConformanceScenarios: readonly IModelSelectionConform
 		chatModel: 'first',
 		chatModelSource: 'chosen',
 		configuredModel: 'second',
-		expected: { currentModel: 'first', conversationModel: 'first' },
+		expected: { currentModel: 'first', conversationModel: 'first' }
 	},
 	{
 		// The case the two surfaces used to answer differently: Sessions knew the model was a
@@ -111,7 +111,7 @@ export const modelSelectionConformanceScenarios: readonly IModelSelectionConform
 		chatModelSource: 'chosen',
 		rememberedModel: 'first',
 		configuredModel: 'first',
-		expected: { currentModel: 'second', conversationModel: 'second' },
+		expected: { currentModel: 'second', conversationModel: 'second' }
 	},
 	{
 		name: 'a carried-over model yields to the configured default on an empty conversation',
@@ -120,7 +120,7 @@ export const modelSelectionConformanceScenarios: readonly IModelSelectionConform
 		chatModel: 'first',
 		chatModelSource: 'carriedOver',
 		configuredModel: 'second',
-		expected: { currentModel: 'second', conversationModel: 'second' },
+		expected: { currentModel: 'second', conversationModel: 'second' }
 	},
 	{
 		name: 'a carried-over model remains selected when no configured default exists',
@@ -128,7 +128,7 @@ export const modelSelectionConformanceScenarios: readonly IModelSelectionConform
 		models: ['first', 'second'],
 		chatModel: 'first',
 		chatModelSource: 'carriedOver',
-		expected: { currentModel: 'first', conversationModel: 'first' },
+		expected: { currentModel: 'first', conversationModel: 'first' }
 	},
 	{
 		name: 'configured default does not reseed a non-empty conversation choice',
@@ -137,7 +137,7 @@ export const modelSelectionConformanceScenarios: readonly IModelSelectionConform
 		chatModel: 'first',
 		chatModelSource: 'chosen',
 		configuredModel: 'second',
-		expected: { currentModel: 'first', conversationModel: 'first' },
+		expected: { currentModel: 'first', conversationModel: 'first' }
 	},
 	{
 		name: 'configured default does not reseed a non-empty carried-over model',
@@ -146,7 +146,7 @@ export const modelSelectionConformanceScenarios: readonly IModelSelectionConform
 		chatModel: 'first',
 		chatModelSource: 'carriedOver',
 		configuredModel: 'second',
-		expected: { currentModel: 'first', conversationModel: 'first' },
+		expected: { currentModel: 'first', conversationModel: 'first' }
 	},
 	{
 		name: 'unresolvable configured value falls through to the remembered preference',
@@ -154,7 +154,7 @@ export const modelSelectionConformanceScenarios: readonly IModelSelectionConform
 		models: ['first', 'second'],
 		rememberedModel: 'second',
 		configuredModel: 'missing',
-		expected: { currentModel: 'second', conversationModel: 'second' },
+		expected: { currentModel: 'second', conversationModel: 'second' }
 	},
 	{
 		name: 'available configured default supersedes a remembered model while its vendor is unresolved',
@@ -163,12 +163,12 @@ export const modelSelectionConformanceScenarios: readonly IModelSelectionConform
 		rememberedModel: 'missing',
 		configuredModel: 'second',
 		catalogResolved: false,
-		expected: { currentModel: 'second', conversationModel: 'second' },
+		expected: { currentModel: 'second', conversationModel: 'second' }
 	},
 	{
 		name: 'empty catalog leaves the conversation without a model',
 		isEmpty: true,
 		models: [],
-		expected: { currentModel: undefined, conversationModel: undefined },
-	},
+		expected: { currentModel: undefined, conversationModel: undefined }
+	}
 ];

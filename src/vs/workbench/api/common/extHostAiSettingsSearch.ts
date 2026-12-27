@@ -32,7 +32,7 @@ export class ExtHostAiSettingsSearch implements ExtHostAiSettingsSearchShape {
 			throw new Error('Settings search provider not found');
 		}
 
-		const progressReporter = new Progress<SettingsSearchResult>((data) => {
+		const progressReporter = new Progress<SettingsSearchResult>(data => {
 			this._proxy.$handleSearchResult(handle, AiSettingsSearch.fromSettingsSearchResult(data));
 		});
 

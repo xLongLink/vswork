@@ -36,21 +36,24 @@ suite('TerminalLinkContribution', () => {
 		instantiationService = store.add(new TestInstantiationService());
 		onDidAddLinkProvider = store.add(new Emitter<ITerminalExternalLinkProvider>());
 		onDidRemoveLinkProvider = store.add(new Emitter<ITerminalExternalLinkProvider>());
-		instantiationService.stub(ITerminalLinkProviderService, new class extends mock<ITerminalLinkProviderService>() {
-			override readonly linkProviders = new Set<ITerminalExternalLinkProvider>();
-			override readonly onDidAddLinkProvider = onDidAddLinkProvider.event;
-			override readonly onDidRemoveLinkProvider = onDidRemoveLinkProvider.event;
-		}());
+		instantiationService.stub(
+			ITerminalLinkProviderService,
+			new (class extends mock<ITerminalLinkProviderService>() {
+				override readonly linkProviders = new Set<ITerminalExternalLinkProvider>();
+				override readonly onDidAddLinkProvider = onDidAddLinkProvider.event;
+				override readonly onDidRemoveLinkProvider = onDidRemoveLinkProvider.event;
+			})()
+		);
 		instantiationService.stubInstance(TerminalLinkResolver, {});
 
 		const linkManagerStore = store.add(new DisposableStore());
 		instantiationService.stubInstance(TerminalLinkManager, {
 			add: <T extends IDisposable>(disposable: T) => linkManagerStore.add(disposable),
-			setWidgetManager: () => { },
-			dispose: () => linkManagerStore.dispose(),
+			setWidgetManager: () => {},
+			dispose: () => linkManagerStore.dispose()
 		});
 		xterm = Object.assign(Object.create(null) as IXtermTerminal & { raw: RawXtermTerminal }, {
-			raw: Object.create(null) as RawXtermTerminal,
+			raw: Object.create(null) as RawXtermTerminal
 		});
 	});
 
@@ -59,15 +62,15 @@ suite('TerminalLinkContribution', () => {
 		const widgetManager = Object.create(TerminalWidgetManager.prototype) as TerminalWidgetManager;
 		const context: IDetachedCompatibleTerminalContributionContext | ITerminalContributionContext = detached
 			? {
-				instance: Object.assign(Object.create(null) as IDetachedTerminalInstance, { capabilities }),
-				processManager: Object.create(null) as ITerminalProcessInfo,
-				widgetManager,
-			}
+					instance: Object.assign(Object.create(null) as IDetachedTerminalInstance, { capabilities }),
+					processManager: Object.create(null) as ITerminalProcessInfo,
+					widgetManager
+				}
 			: {
-				instance: Object.assign(Object.create(null) as ITerminalInstance, { capabilities, instanceId: 1 }),
-				processManager: Object.create(null) as ITerminalProcessManager,
-				widgetManager,
-			};
+					instance: Object.assign(Object.create(null) as ITerminalInstance, { capabilities, instanceId: 1 }),
+					processManager: Object.create(null) as ITerminalProcessManager,
+					widgetManager
+				};
 		const contribution = store.add(instantiationService.createInstance(TerminalLinkContribution, context));
 		contribution.xtermReady?.(xterm);
 		return contribution;
@@ -78,39 +81,45 @@ suite('TerminalLinkContribution', () => {
 			createContribution(true);
 		}
 
-		assert.deepStrictEqual({
-			addedListeners: listenerCount(onDidAddLinkProvider),
-			removedListeners: listenerCount(onDidRemoveLinkProvider),
-		}, {
-			addedListeners: 0,
-			removedListeners: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				addedListeners: listenerCount(onDidAddLinkProvider),
+				removedListeners: listenerCount(onDidRemoveLinkProvider)
+			},
+			{
+				addedListeners: 0,
+				removedListeners: 0
+			}
+		);
 	});
 
 	test('registers and disposes external link provider listeners for regular terminals', () => {
 		const contribution = createContribution(false);
 		const countsAfterRegistration = {
 			addedListeners: listenerCount(onDidAddLinkProvider),
-			removedListeners: listenerCount(onDidRemoveLinkProvider),
+			removedListeners: listenerCount(onDidRemoveLinkProvider)
 		};
 
 		contribution.dispose();
 
-		assert.deepStrictEqual({
-			countsAfterRegistration,
-			countsAfterDispose: {
-				addedListeners: listenerCount(onDidAddLinkProvider),
-				removedListeners: listenerCount(onDidRemoveLinkProvider),
+		assert.deepStrictEqual(
+			{
+				countsAfterRegistration,
+				countsAfterDispose: {
+					addedListeners: listenerCount(onDidAddLinkProvider),
+					removedListeners: listenerCount(onDidRemoveLinkProvider)
+				}
 			},
-		}, {
-			countsAfterRegistration: {
-				addedListeners: 1,
-				removedListeners: 1,
-			},
-			countsAfterDispose: {
-				addedListeners: 0,
-				removedListeners: 0,
-			},
-		});
+			{
+				countsAfterRegistration: {
+					addedListeners: 1,
+					removedListeners: 1
+				},
+				countsAfterDispose: {
+					addedListeners: 0,
+					removedListeners: 0
+				}
+			}
+		);
 	});
 });

@@ -6,7 +6,6 @@
 // https://github.com/microsoft/vscode/issues/85682
 
 declare module 'vscode' {
-
 	export interface WebviewEditorInset {
 		readonly editor: TextEditor;
 		readonly line: number;

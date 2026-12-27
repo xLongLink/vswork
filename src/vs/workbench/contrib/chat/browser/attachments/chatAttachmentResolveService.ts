@@ -13,7 +13,12 @@ import { IRange } from '../../../../../editor/common/core/range.js';
 import { SymbolKinds } from '../../../../../editor/common/languages.js';
 import { localize } from '../../../../../nls.js';
 import { IDialogService } from '../../../../../platform/dialogs/common/dialogs.js';
-import { IDraggedResourceEditorInput, MarkerTransferData, DocumentSymbolTransferData, NotebookCellOutputTransferData } from '../../../../../platform/dnd/browser/dnd.js';
+import {
+	IDraggedResourceEditorInput,
+	MarkerTransferData,
+	DocumentSymbolTransferData,
+	NotebookCellOutputTransferData
+} from '../../../../../platform/dnd/browser/dnd.js';
 import { IFileService } from '../../../../../platform/files/common/files.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ILogService } from '../../../../../platform/log/common/log.js';
@@ -23,12 +28,24 @@ import { EditorInput } from '../../../../common/editor/editorInput.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { IExtensionService, isProposedApiEnabled } from '../../../../services/extensions/common/extensions.js';
 import { UntitledTextEditorInput } from '../../../../services/untitled/common/untitledTextEditorInput.js';
-import { createNotebookOutputVariableEntry, NOTEBOOK_CELL_OUTPUT_MIME_TYPE_LIST_FOR_CHAT_CONST } from '../../../notebook/browser/contrib/chat/notebookChatUtils.js';
+import {
+	createNotebookOutputVariableEntry,
+	NOTEBOOK_CELL_OUTPUT_MIME_TYPE_LIST_FOR_CHAT_CONST
+} from '../../../notebook/browser/contrib/chat/notebookChatUtils.js';
 import { getOutputViewModelFromId } from '../../../notebook/browser/controller/cellOutputActions.js';
 import { getNotebookEditorFromEditorPane } from '../../../notebook/browser/notebookBrowser.js';
 import { SCMHistoryItemTransferData } from '../../../scm/browser/scmHistoryChatContext.js';
 import { CHAT_ATTACHABLE_IMAGE_MIME_TYPES, getAttachableImageExtension } from '../../common/model/chatModel.js';
-import { IBrowserViewVariableEntry, IChatRequestVariableEntry, OmittedState, IDiagnosticVariableEntry, IDiagnosticVariableEntryFilterData, ISymbolVariableEntry, ISCMHistoryItemVariableEntry, MAX_IMAGE_ATTACHMENT_LIMIT } from '../../common/attachments/chatVariableEntries.js';
+import {
+	IBrowserViewVariableEntry,
+	IChatRequestVariableEntry,
+	OmittedState,
+	IDiagnosticVariableEntry,
+	IDiagnosticVariableEntryFilterData,
+	ISymbolVariableEntry,
+	ISCMHistoryItemVariableEntry,
+	MAX_IMAGE_ATTACHMENT_LIMIT
+} from '../../common/attachments/chatVariableEntries.js';
 import { imageToHash } from '../widget/input/editor/chatPasteProviders.js';
 import { resizeImage } from '../chatImageUtils.js';
 import { BrowserViewUri } from '../../../../../platform/browserView/common/browserViewUri.js';
@@ -66,8 +83,8 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 		@IExtensionService private extensionService: IExtensionService,
 		@IDialogService private dialogService: IDialogService,
 		@IBrowserViewWorkbenchService private browserViewService: IBrowserViewWorkbenchService,
-		@ILogService private readonly logService: ILogService,
-	) { }
+		@ILogService private readonly logService: ILogService
+	) {}
 
 	// --- EDITORS ---
 
@@ -217,7 +234,6 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 		if (data) {
 			dataBuffer = data;
 		} else {
-
 			let stat;
 			try {
 				stat = await this.fileService.stat(resource);
@@ -227,8 +243,12 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 
 			const readFile = await this.fileService.readFile(resource);
 
-			if (stat.size > 30 * 1024 * 1024) { // 30 MB
-				this.dialogService.error(localize('imageTooLarge', 'Image is too large'), localize('imageTooLargeMessage', 'The image {0} is too large to be attached.', fileName));
+			if (stat.size > 30 * 1024 * 1024) {
+				// 30 MB
+				this.dialogService.error(
+					localize('imageTooLarge', 'Image is too large'),
+					localize('imageTooLargeMessage', 'The image {0} is too large to be attached.', fileName)
+				);
 				throw new Error('Image is too large');
 			}
 
@@ -236,32 +256,36 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 		}
 
 		const isPartiallyOmitted = /\.gif$/i.test(resource.path);
-		const imageFileContext = await this.resolveImageAttachContext([{
-			id: resource.toString(),
-			name: fileName,
-			data: dataBuffer.buffer,
-			icon: Codicon.fileMedia,
-			resource: resource,
-			mimeType: mimeType,
-			omittedState: isPartiallyOmitted ? OmittedState.Partial : OmittedState.NotOmitted
-		}]);
+		const imageFileContext = await this.resolveImageAttachContext([
+			{
+				id: resource.toString(),
+				name: fileName,
+				data: dataBuffer.buffer,
+				icon: Codicon.fileMedia,
+				resource: resource,
+				mimeType: mimeType,
+				omittedState: isPartiallyOmitted ? OmittedState.Partial : OmittedState.NotOmitted
+			}
+		]);
 
 		return imageFileContext[0];
 	}
 
 	public resolveImageAttachContext(images: ImageTransferData[]): Promise<IChatRequestVariableEntry[]> {
-		return Promise.all(images.map(async image => ({
-			id: image.id || await imageToHash(image.data),
-			name: image.name,
-			fullName: image.resource ? image.resource.path : undefined,
-			value: await resizeImage(image.data, image.mimeType),
-			icon: image.icon,
-			kind: 'image',
-			isFile: false,
-			isDirectory: false,
-			omittedState: image.omittedState || OmittedState.NotOmitted,
-			references: image.resource ? [{ reference: image.resource, kind: 'reference' }] : []
-		})));
+		return Promise.all(
+			images.map(async image => ({
+				id: image.id || (await imageToHash(image.data)),
+				name: image.name,
+				fullName: image.resource ? image.resource.path : undefined,
+				value: await resizeImage(image.data, image.mimeType),
+				icon: image.icon,
+				kind: 'image',
+				isFile: false,
+				isDirectory: false,
+				omittedState: image.omittedState || OmittedState.NotOmitted,
+				references: image.resource ? [{ reference: image.resource, kind: 'reference' }] : []
+			}))
+		);
 	}
 
 	// --- MARKERS ---
@@ -291,7 +315,7 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 				symbolKind: symbol.kind,
 				icon: SymbolKinds.toIcon(symbol.kind),
 				fullName: symbol.name,
-				name: symbol.name,
+				name: symbol.name
 			};
 		});
 	}
@@ -311,7 +335,6 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 
 		const mimeType = outputViewModel.pickedMimeType?.mimeType;
 		if (mimeType && NOTEBOOK_CELL_OUTPUT_MIME_TYPE_LIST_FOR_CHAT_CONST.includes(mimeType)) {
-
 			const entry = createNotebookOutputVariableEntry(outputViewModel, mimeType, notebookEditor);
 			if (!entry) {
 				return [];
@@ -391,11 +414,15 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 				childPromises.push(this._collectDirectoryImages(child.resource, results));
 			} else if (child.isFile && !child.isSymbolicLink && SUPPORTED_IMAGE_EXTENSIONS_REGEX.test(child.resource.path)) {
 				childPromises.push(
-					this.resolveImageEditorAttachContext(child.resource).then(entry => {
-						if (entry) {
-							results.push(entry);
-						}
-					}).catch(() => { /* skip unreadable images */ })
+					this.resolveImageEditorAttachContext(child.resource)
+						.then(entry => {
+							if (entry) {
+								results.push(entry);
+							}
+						})
+						.catch(() => {
+							/* skip unreadable images */
+						})
 				);
 			}
 		}
@@ -406,16 +433,19 @@ export class ChatAttachmentResolveService implements IChatAttachmentResolveServi
 	// --- SOURCE CONTROL ---
 
 	public resolveSourceControlHistoryItemAttachContext(data: SCMHistoryItemTransferData[]): ISCMHistoryItemVariableEntry[] {
-		return data.map(d => ({
-			id: d.historyItem.id,
-			name: d.name,
-			value: URI.revive(d.resource),
-			historyItem: {
-				...d.historyItem,
-				references: []
-			},
-			kind: 'scmHistoryItem'
-		} satisfies ISCMHistoryItemVariableEntry));
+		return data.map(
+			d =>
+				({
+					id: d.historyItem.id,
+					name: d.name,
+					value: URI.revive(d.resource),
+					historyItem: {
+						...d.historyItem,
+						references: []
+					},
+					kind: 'scmHistoryItem'
+				}) satisfies ISCMHistoryItemVariableEntry
+		);
 	}
 }
 

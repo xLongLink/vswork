@@ -25,7 +25,6 @@ const overviewRulerAgentFeedbackForeground = registerColor(
 );
 
 export class AgentFeedbackOverviewRulerContribution extends Disposable implements IEditorContribution {
-
 	static readonly ID = 'agentFeedback.overviewRulerContribution';
 
 	private readonly _decorations: IEditorDecorationsCollection;
@@ -34,7 +33,7 @@ export class AgentFeedbackOverviewRulerContribution extends Disposable implement
 	constructor(
 		private readonly _editor: ICodeEditor,
 		@IAgentFeedbackService private readonly _agentFeedbackService: IAgentFeedbackService,
-		@IConfigurationService private readonly _configurationService: IConfigurationService,
+		@IConfigurationService private readonly _configurationService: IConfigurationService
 	) {
 		super();
 
@@ -42,20 +41,26 @@ export class AgentFeedbackOverviewRulerContribution extends Disposable implement
 
 		this._store.add(this._agentFeedbackService.onDidChangeFeedback(() => this._updateDecorations()));
 		this._store.add(this._agentFeedbackService.onDidChangeFeedbackVisibility(() => this._updateDecorations()));
-		this._store.add(this._agentFeedbackService.onDidChangeFeedbackScope(() => {
-			this._resolveSession();
-			this._updateDecorations();
-		}));
-		this._store.add(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)) {
+		this._store.add(
+			this._agentFeedbackService.onDidChangeFeedbackScope(() => {
 				this._resolveSession();
 				this._updateDecorations();
-			}
-		}));
-		this._store.add(this._editor.onDidChangeModel(() => {
-			this._resolveSession();
-			this._updateDecorations();
-		}));
+			})
+		);
+		this._store.add(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)) {
+					this._resolveSession();
+					this._updateDecorations();
+				}
+			})
+		);
+		this._store.add(
+			this._editor.onDidChangeModel(() => {
+				this._resolveSession();
+				this._updateDecorations();
+			})
+		);
 
 		this._resolveSession();
 		this._updateDecorations();
@@ -94,7 +99,7 @@ export class AgentFeedbackOverviewRulerContribution extends Disposable implement
 						description: 'agent-feedback-overview-ruler',
 						overviewRuler: {
 							color: themeColorFromId(overviewRulerAgentFeedbackForeground),
-							position: OverviewRulerLane.Center,
+							position: OverviewRulerLane.Center
 						}
 					}
 				}))

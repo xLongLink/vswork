@@ -8,7 +8,6 @@ import { TypeScriptServiceConfiguration } from '../configuration/configuration';
 import { setImmediate } from '../utils/async';
 import { Disposable } from '../utils/dispose';
 
-
 const useWorkspaceNodeStorageKey = 'typescript.useWorkspaceNode';
 const lastKnownWorkspaceNodeStorageKey = 'typescript.lastKnownWorkspaceNode';
 type UseWorkspaceNodeState = undefined | boolean;
@@ -32,27 +31,26 @@ export class NodeVersionManager extends Disposable {
 					setImmediate(() => {
 						this.promptAndSetWorkspaceNode();
 					});
-				}
-				else if (useWorkspaceNode) {
+				} else if (useWorkspaceNode) {
 					this._currentVersion = workspaceVersion;
 				}
 			}
-		}
-		else {
-			this._disposables.push(vscode.workspace.onDidGrantWorkspaceTrust(() => {
-				const workspaceVersion = this.configuration.localNodePath;
-				if (workspaceVersion) {
-					const useWorkspaceNode = this.canUseWorkspaceNode(workspaceVersion);
-					if (useWorkspaceNode === undefined) {
-						setImmediate(() => {
-							this.promptAndSetWorkspaceNode();
-						});
+		} else {
+			this._disposables.push(
+				vscode.workspace.onDidGrantWorkspaceTrust(() => {
+					const workspaceVersion = this.configuration.localNodePath;
+					if (workspaceVersion) {
+						const useWorkspaceNode = this.canUseWorkspaceNode(workspaceVersion);
+						if (useWorkspaceNode === undefined) {
+							setImmediate(() => {
+								this.promptAndSetWorkspaceNode();
+							});
+						} else if (useWorkspaceNode) {
+							this.updateActiveVersion(workspaceVersion);
+						}
 					}
-					else if (useWorkspaceNode) {
-						this.updateActiveVersion(workspaceVersion);
-					}
-				}
-			}));
+				})
+			);
 		}
 	}
 
@@ -66,8 +64,7 @@ export class NodeVersionManager extends Disposable {
 	public async updateConfiguration(nextConfiguration: TypeScriptServiceConfiguration) {
 		const oldConfiguration = this.configuration;
 		this.configuration = nextConfiguration;
-		if (oldConfiguration.globalNodePath !== nextConfiguration.globalNodePath
-			|| oldConfiguration.localNodePath !== nextConfiguration.localNodePath) {
+		if (oldConfiguration.globalNodePath !== nextConfiguration.globalNodePath || oldConfiguration.localNodePath !== nextConfiguration.localNodePath) {
 			await this.computeNewVersion();
 		}
 	}
@@ -78,9 +75,8 @@ export class NodeVersionManager extends Disposable {
 		if (vscode.workspace.isTrusted && workspaceVersion) {
 			const useWorkspaceNode = this.canUseWorkspaceNode(workspaceVersion);
 			if (useWorkspaceNode === undefined) {
-				version = await this.promptUseWorkspaceNode() || version;
-			}
-			else if (useWorkspaceNode) {
+				version = (await this.promptUseWorkspaceNode()) || version;
+			} else if (useWorkspaceNode) {
 				version = workspaceVersion;
 			}
 		}
@@ -93,15 +89,16 @@ export class NodeVersionManager extends Disposable {
 			throw new Error('Could not prompt to use workspace Node installation because no workspace Node installation is specified');
 		}
 
-		const allow = vscode.l10n.t("Yes");
-		const disallow = vscode.l10n.t("No");
-		const dismiss = vscode.l10n.t("Not now");
+		const allow = vscode.l10n.t('Yes');
+		const disallow = vscode.l10n.t('No');
+		const dismiss = vscode.l10n.t('Not now');
 
-		const result = await vscode.window.showInformationMessage(vscode.l10n.t("This workspace wants to use the Node installation at '{0}' to run TS Server. Would you like to use it?", workspaceVersion),
+		const result = await vscode.window.showInformationMessage(
+			vscode.l10n.t("This workspace wants to use the Node installation at '{0}' to run TS Server. Would you like to use it?", workspaceVersion),
 			{ notificationId: 'typescript.workspaceNode' },
 			allow,
 			disallow,
-			dismiss,
+			dismiss
 		);
 
 		let version = undefined;

@@ -16,7 +16,6 @@ export interface IViewMenuActionsOptions {
 }
 
 export class ViewMenuActions extends Disposable {
-
 	private readonly menu: IMenu;
 
 	private readonly _onDidChange = this._register(new Emitter<void>());
@@ -28,14 +27,16 @@ export class ViewMenuActions extends Disposable {
 		private readonly options: IMenuActionOptions | undefined,
 		private readonly menuActionsOptions: IViewMenuActionsOptions | undefined,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IMenuService private readonly menuService: IMenuService,
+		@IMenuService private readonly menuService: IMenuService
 	) {
 		super();
 		this.menu = this._register(menuService.createMenu(menuId, contextKeyService, { emitEventsForSubmenuChanges: true }));
-		this._register(this.menu.onDidChange(() => {
-			this.actions = undefined;
-			this._onDidChange.fire();
-		}));
+		this._register(
+			this.menu.onDidChange(() => {
+				this.actions = undefined;
+				this._onDidChange.fire();
+			})
+		);
 	}
 
 	private actions: PrimaryAndSecondaryActions | undefined;
@@ -82,13 +83,28 @@ export class ViewContainerMenuActions extends ViewMenuActions {
 		menuActionsOptions: IViewMenuActionsOptions | undefined,
 		@IViewDescriptorService viewDescriptorService: IViewDescriptorService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IMenuService menuService: IMenuService,
+		@IMenuService menuService: IMenuService
 	) {
 		const scopedContextKeyService = contextKeyService.createScoped(element);
 		scopedContextKeyService.createKey('viewContainer', viewContainer.id);
-		const viewContainerLocationKey = scopedContextKeyService.createKey('viewContainerLocation', ViewContainerLocationToString(viewDescriptorService.getViewContainerLocation(viewContainer)!));
-		super(MenuId.ViewContainerTitle, MenuId.ViewContainerTitleContext, { shouldForwardArgs: true, renderShortTitle: true }, menuActionsOptions, scopedContextKeyService, menuService);
+		const viewContainerLocationKey = scopedContextKeyService.createKey(
+			'viewContainerLocation',
+			ViewContainerLocationToString(viewDescriptorService.getViewContainerLocation(viewContainer)!)
+		);
+		super(
+			MenuId.ViewContainerTitle,
+			MenuId.ViewContainerTitleContext,
+			{ shouldForwardArgs: true, renderShortTitle: true },
+			menuActionsOptions,
+			scopedContextKeyService,
+			menuService
+		);
 		this._register(scopedContextKeyService);
-		this._register(Event.filter(viewDescriptorService.onDidChangeContainerLocation, e => e.viewContainer === viewContainer)(() => viewContainerLocationKey.set(ViewContainerLocationToString(viewDescriptorService.getViewContainerLocation(viewContainer)!))));
+		this._register(
+			Event.filter(
+				viewDescriptorService.onDidChangeContainerLocation,
+				e => e.viewContainer === viewContainer
+			)(() => viewContainerLocationKey.set(ViewContainerLocationToString(viewDescriptorService.getViewContainerLocation(viewContainer)!)))
+		);
 	}
 }

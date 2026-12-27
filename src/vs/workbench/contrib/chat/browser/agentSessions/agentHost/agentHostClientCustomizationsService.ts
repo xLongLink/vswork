@@ -41,12 +41,7 @@ export const IAgentHostClientCustomizationsService = createDecorator<IAgentHostC
  * Hooks are intentionally excluded — bundling hooks requires merging into
  * `hooks/hooks.json`.
  */
-const SYNCABLE_PROMPT_TYPES: readonly PromptsType[] = [
-	PromptsType.agent,
-	PromptsType.skill,
-	PromptsType.instructions,
-	PromptsType.prompt,
-];
+const SYNCABLE_PROMPT_TYPES: readonly PromptsType[] = [PromptsType.agent, PromptsType.skill, PromptsType.instructions, PromptsType.prompt];
 
 export interface IClientCustomizationCollectOptions {
 	/** The session's working directories, against which workspace MCP servers are resolved. */
@@ -139,7 +134,7 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
 		@IConfigurationResolverService private readonly _configurationResolverService: IConfigurationResolverService,
 		@IWorkbenchEnvironmentService private readonly _environmentService: IWorkbenchEnvironmentService,
 		@IAllowedMcpServersService private readonly _allowedMcpServersService: IAllowedMcpServersService,
-		@IExtensionService private readonly _extensionService: IExtensionService,
+		@IExtensionService private readonly _extensionService: IExtensionService
 	) {
 		// Each recomputation returns a new object, so any change of a read observable fires the event.
 		// Plugins and MCP servers are published with their global decision, which a workspace override
@@ -170,15 +165,12 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
 			this._extensionCustomizations.onDidChange,
 			this._agenticSkills.onDidChange,
 			this._allowedMcpServersService.onDidChangeAllowedMcpServers,
-			Event.fromObservableLight(pluginsAndMcpServers),
+			Event.fromObservableLight(pluginsAndMcpServers)
 		) as Event<void>;
 	}
 
 	async collect(sessionType: string, options: IClientCustomizationCollectOptions, token: CancellationToken): Promise<IClientCustomizationSnapshot> {
-		const [files, mcpServers] = await Promise.all([
-			this._collectFiles(sessionType, options, token),
-			this._collectMcpServers(sessionType, options.roots),
-		]);
+		const [files, mcpServers] = await Promise.all([this._collectFiles(sessionType, options, token), this._collectMcpServers(sessionType, options.roots)]);
 		return { files, plugins: this._collectPlugins(sessionType, options.syncProvider), mcpServers };
 	}
 
@@ -193,10 +185,10 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
 			setEnabled: async enabled => {
 				const current = this._findForwardedPlugin(pluginUri);
 				if (!current) {
-					throw new Error(localize('agentHostClientPlugin.unavailable', "The plugin is no longer installed."));
+					throw new Error(localize('agentHostClientPlugin.unavailable', 'The plugin is no longer installed.'));
 				}
 				await setAgentPluginGlobalEnablement(current, this._agentPluginService.enablementModel, enabled);
-			},
+			}
 		};
 	}
 
@@ -228,13 +220,15 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
 				} else {
 					model.setEnabled(current.definition.id, enabled ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile);
 				}
-			},
+			}
 		};
 	}
 
 	/** Servers are bundled by their label, and never from plugins, see {@link _collectMcpServers}. */
 	private _findBundledMcpServer(name: string): IMcpServer | undefined {
-		return this._mcpService.servers.get().find(server => server.definition.label === name && !server.collection.id.startsWith(MCP_PLUGIN_COLLECTION_ID_PREFIX));
+		return this._mcpService.servers
+			.get()
+			.find(server => server.definition.label === name && !server.collection.id.startsWith(MCP_PLUGIN_COLLECTION_ID_PREFIX));
 	}
 
 	/**
@@ -242,7 +236,11 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
 	 * app, files in non-default configured locations, and, for remote hosts, user prompt files. Default locations
 	 * remain host-discovered.
 	 */
-	private async _collectFiles(sessionType: string, options: IClientCustomizationCollectOptions, token: CancellationToken): Promise<readonly ILocalCustomizationFile[]> {
+	private async _collectFiles(
+		sessionType: string,
+		options: IClientCustomizationCollectOptions,
+		token: CancellationToken
+	): Promise<readonly ILocalCustomizationFile[]> {
 		const result: ILocalCustomizationFile[] = [];
 		const seenUris = new ResourceSet();
 		const harnessSessionType = parseAgentHostHarness(sessionType) ?? sessionType;
@@ -250,16 +248,19 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
 		const disabledBuiltinSkills = this._agenticSkills.getDisabledSkills();
 		for (const type of SYNCABLE_PROMPT_TYPES) {
 			// Standalone files are forwarded from configured locations, and remote hosts also get all user files.
-			const standaloneStorages = type === PromptsType.prompt
-				? (options.includeUserStorage ? [PromptsStorage.user] : [])
-				: [PromptsStorage.local, PromptsStorage.user];
+			const standaloneStorages =
+				type === PromptsType.prompt ? (options.includeUserStorage ? [PromptsStorage.user] : []) : [PromptsStorage.local, PromptsStorage.user];
 			const lists = await Promise.all([
-				...standaloneStorages.map(async storage => (await this._promptsService.listPromptFilesForStorage(type, storage, token))
-					.filter(file => (storage === PromptsStorage.user && options.includeUserStorage)
-						|| file.source === PromptFileSource.ConfigWorkspace
-						|| file.source === PromptFileSource.ConfigPersonal)),
+				...standaloneStorages.map(async storage =>
+					(await this._promptsService.listPromptFilesForStorage(type, storage, token)).filter(
+						file =>
+							(storage === PromptsStorage.user && options.includeUserStorage) ||
+							file.source === PromptFileSource.ConfigWorkspace ||
+							file.source === PromptFileSource.ConfigPersonal
+					)
+				),
 				this._extensionCustomizations.getExtensionPromptFiles(type, token),
-				type === PromptsType.skill ? this._agenticSkills.getSkills(token) : Promise.resolve([]),
+				type === PromptsType.skill ? this._agenticSkills.getSkills(token) : Promise.resolve([])
 			]);
 			for (const file of lists.flat() as IPromptPath[]) {
 				if (!matchesSessionType(file.sessionTypes, harnessSessionType) || seenUris.has(file.uri)) {
@@ -272,8 +273,7 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
 					source: file.storage,
 					extensionId: file.extension?.identifier.value,
 					extensionLabel: file.extension ? file.extension.displayName || file.extension.identifier.value : undefined,
-					disabled: options.syncProvider.isDisabled(file.uri)
-						|| (file.storage === PromptsStorage.builtIn && disabledBuiltinSkills.has(file.uri)),
+					disabled: options.syncProvider.isDisabled(file.uri) || (file.storage === PromptsStorage.builtIn && disabledBuiltinSkills.has(file.uri))
 				});
 			}
 		}
@@ -291,14 +291,16 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
 			if (harnessOwned && !nativeHarnessPlugins) {
 				return [];
 			}
-			return [{
-				selectableAgents: isContributionEnabled(plugin.enablement.get())
-					? plugin.agents.get().filter(agent => !syncProvider.isDisabled(agent.uri))
-					: [],
-				plugin,
-				enabled: this._agentPluginService.enablementModel.readProfileEnabled(plugin.uri.toString()),
-				forwarded: !harnessOwned,
-			}];
+			return [
+				{
+					selectableAgents: isContributionEnabled(plugin.enablement.get())
+						? plugin.agents.get().filter(agent => !syncProvider.isDisabled(agent.uri))
+						: [],
+					plugin,
+					enabled: this._agentPluginService.enablementModel.readProfileEnabled(plugin.uri.toString()),
+					forwarded: !harnessOwned
+				}
+			];
 		});
 	}
 
@@ -307,20 +309,29 @@ export class AgentHostClientCustomizationsService implements IAgentHostClientCus
 	 * Copilot-home `mcp-config.json` (`COPILOT_HOME`, otherwise `~/.copilot`) is runtime-discovered only by the window's own Copilot host on the same machine and is never forwarded.
 	 */
 	private async _collectMcpServers(sessionType: string, roots: readonly URI[]): Promise<ISyncableMcpServer[]> {
-		const resolved = await resolveMcpServersForAgentHostDelivery(this._mcpService.servers.get(), this._configurationResolverService, this._allowedMcpServersService, sessionType, roots, this._environmentService.remoteAuthority ?? null);
+		const resolved = await resolveMcpServersForAgentHostDelivery(
+			this._mcpService.servers.get(),
+			this._configurationResolverService,
+			this._allowedMcpServersService,
+			sessionType,
+			roots,
+			this._environmentService.remoteAuthority ?? null
+		);
 		return resolved.flatMap(({ server, definition, delivery, projectedConfiguration }) => {
 			if (delivery !== AgentHostMcpServerDelivery.ClientForwarded || !definition || !projectedConfiguration) {
 				return [];
 			}
-			return [{
-				name: server.definition.label,
-				configuration: projectedConfiguration,
-				...(definition.defaultCwd && { defaultCwd: definition.defaultCwd }),
-				enablement: withCustomizationEnablement(undefined, CustomizationEnablementKind.Global, {
-					kind: CustomizationEnablementKind.Global,
-					enabled: this._mcpService.enablementModel.readProfileEnabled(server.definition.id),
-				}),
-			} satisfies ISyncableMcpServer];
+			return [
+				{
+					name: server.definition.label,
+					configuration: projectedConfiguration,
+					...(definition.defaultCwd && { defaultCwd: definition.defaultCwd }),
+					enablement: withCustomizationEnablement(undefined, CustomizationEnablementKind.Global, {
+						kind: CustomizationEnablementKind.Global,
+						enabled: this._mcpService.enablementModel.readProfileEnabled(server.definition.id)
+					})
+				} satisfies ISyncableMcpServer
+			];
 		});
 	}
 }

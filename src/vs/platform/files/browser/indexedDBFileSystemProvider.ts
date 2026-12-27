@@ -11,33 +11,53 @@ import { ExtUri } from '../../../base/common/resources.js';
 import { isString } from '../../../base/common/types.js';
 import { URI, UriDto } from '../../../base/common/uri.js';
 import { localize } from '../../../nls.js';
-import { createFileSystemProviderError, FileChangeType, IFileDeleteOptions, IFileOverwriteOptions, FileSystemProviderCapabilities, FileSystemProviderErrorCode, FileType, IFileWriteOptions, IFileChange, IFileSystemProviderWithFileReadWriteCapability, IStat, IWatchOptions } from '../common/files.js';
+import {
+	createFileSystemProviderError,
+	FileChangeType,
+	IFileDeleteOptions,
+	IFileOverwriteOptions,
+	FileSystemProviderCapabilities,
+	FileSystemProviderErrorCode,
+	FileType,
+	IFileWriteOptions,
+	IFileChange,
+	IFileSystemProviderWithFileReadWriteCapability,
+	IStat,
+	IWatchOptions
+} from '../common/files.js';
 import { IndexedDB } from '../../../base/browser/indexedDB.js';
 import { BroadcastDataChannel } from '../../../base/browser/broadcast.js';
 
 // Standard FS Errors (expected to be thrown in production when invalid FS operations are requested)
-const ERR_FILE_NOT_FOUND = createFileSystemProviderError(localize('fileNotExists', "File does not exist"), FileSystemProviderErrorCode.FileNotFound);
-const ERR_FILE_IS_DIR = createFileSystemProviderError(localize('fileIsDirectory', "File is Directory"), FileSystemProviderErrorCode.FileIsADirectory);
-const ERR_FILE_NOT_DIR = createFileSystemProviderError(localize('fileNotDirectory', "File is not a directory"), FileSystemProviderErrorCode.FileNotADirectory);
-const ERR_DIR_NOT_EMPTY = createFileSystemProviderError(localize('dirIsNotEmpty', "Directory is not empty"), FileSystemProviderErrorCode.Unknown);
-const ERR_FILE_EXCEEDS_STORAGE_QUOTA = createFileSystemProviderError(localize('fileExceedsStorageQuota', "File exceeds available storage quota"), FileSystemProviderErrorCode.FileExceedsStorageQuota);
+const ERR_FILE_NOT_FOUND = createFileSystemProviderError(localize('fileNotExists', 'File does not exist'), FileSystemProviderErrorCode.FileNotFound);
+const ERR_FILE_IS_DIR = createFileSystemProviderError(localize('fileIsDirectory', 'File is Directory'), FileSystemProviderErrorCode.FileIsADirectory);
+const ERR_FILE_NOT_DIR = createFileSystemProviderError(localize('fileNotDirectory', 'File is not a directory'), FileSystemProviderErrorCode.FileNotADirectory);
+const ERR_DIR_NOT_EMPTY = createFileSystemProviderError(localize('dirIsNotEmpty', 'Directory is not empty'), FileSystemProviderErrorCode.Unknown);
+const ERR_FILE_EXCEEDS_STORAGE_QUOTA = createFileSystemProviderError(
+	localize('fileExceedsStorageQuota', 'File exceeds available storage quota'),
+	FileSystemProviderErrorCode.FileExceedsStorageQuota
+);
 
 // Arbitrary Internal Errors
-const ERR_UNKNOWN_INTERNAL = (message: string) => createFileSystemProviderError(localize('internal', "Internal error occurred in IndexedDB File System Provider. ({0})", message), FileSystemProviderErrorCode.Unknown);
+const ERR_UNKNOWN_INTERNAL = (message: string) =>
+	createFileSystemProviderError(
+		localize('internal', 'Internal error occurred in IndexedDB File System Provider. ({0})', message),
+		FileSystemProviderErrorCode.Unknown
+	);
 
 type DirEntry = [string, FileType];
 
 type IndexedDBFileSystemEntry =
 	| {
-		path: string;
-		type: FileType.Directory;
-		children: Map<string, IndexedDBFileSystemNode>;
-	}
+			path: string;
+			type: FileType.Directory;
+			children: Map<string, IndexedDBFileSystemNode>;
+	  }
 	| {
-		path: string;
-		type: FileType.File;
-		size: number | undefined;
-	};
+			path: string;
+			type: FileType.File;
+			size: number | undefined;
+	  };
 
 class IndexedDBFileSystemNode {
 	public type: FileType;
@@ -51,13 +71,17 @@ class IndexedDBFileSystemNode {
 	}
 
 	private doRead(pathParts: string[]): IndexedDBFileSystemEntry | undefined {
-		if (pathParts.length === 0) { return this.entry; }
+		if (pathParts.length === 0) {
+			return this.entry;
+		}
 		if (this.entry.type !== FileType.Directory) {
 			throw ERR_UNKNOWN_INTERNAL('Internal error reading from IndexedDBFSNode -- expected directory at ' + this.entry.path);
 		}
 		const next = this.entry.children.get(pathParts[0]);
 
-		if (!next) { return undefined; }
+		if (!next) {
+			return undefined;
+		}
 		return next.doRead(pathParts.slice(1));
 	}
 
@@ -75,15 +99,14 @@ class IndexedDBFileSystemNode {
 
 	private doDelete(pathParts: string[], originalPath: string): void {
 		if (pathParts.length === 0) {
-			throw ERR_UNKNOWN_INTERNAL(`Internal error deleting from IndexedDBFSNode -- got no deletion path parts (encountered while deleting ${originalPath})`);
-		}
-		else if (this.entry.type !== FileType.Directory) {
+			throw ERR_UNKNOWN_INTERNAL(
+				`Internal error deleting from IndexedDBFSNode -- got no deletion path parts (encountered while deleting ${originalPath})`
+			);
+		} else if (this.entry.type !== FileType.Directory) {
 			throw ERR_UNKNOWN_INTERNAL('Internal error deleting from IndexedDBFSNode -- expected directory at ' + this.entry.path);
-		}
-		else if (pathParts.length === 1) {
+		} else if (pathParts.length === 1) {
 			this.entry.children.delete(pathParts[0]);
-		}
-		else {
+		} else {
 			const next = this.entry.children.get(pathParts[0]);
 			if (!next) {
 				throw ERR_UNKNOWN_INTERNAL('Internal error deleting from IndexedDBFSNode -- expected entry at ' + this.entry.path + '/' + next);
@@ -93,40 +116,52 @@ class IndexedDBFileSystemNode {
 	}
 
 	add(path: string, entry: { type: 'file'; size?: number } | { type: 'dir' }) {
-		this.doAdd(path.split('/').filter(p => p.length), entry, path);
+		this.doAdd(
+			path.split('/').filter(p => p.length),
+			entry,
+			path
+		);
 	}
 
 	private doAdd(pathParts: string[], entry: { type: 'file'; size?: number } | { type: 'dir' }, originalPath: string) {
 		if (pathParts.length === 0) {
 			throw ERR_UNKNOWN_INTERNAL(`Internal error creating IndexedDBFSNode -- adding empty path (encountered while adding ${originalPath})`);
-		}
-		else if (this.entry.type !== FileType.Directory) {
+		} else if (this.entry.type !== FileType.Directory) {
 			throw ERR_UNKNOWN_INTERNAL(`Internal error creating IndexedDBFSNode -- parent is not a directory (encountered while adding ${originalPath})`);
-		}
-		else if (pathParts.length === 1) {
+		} else if (pathParts.length === 1) {
 			const next = pathParts[0];
 			const existing = this.entry.children.get(next);
 			if (entry.type === 'dir') {
 				if (existing?.entry.type === FileType.File) {
-					throw ERR_UNKNOWN_INTERNAL(`Internal error creating IndexedDBFSNode -- overwriting file with directory: ${this.entry.path}/${next} (encountered while adding ${originalPath})`);
+					throw ERR_UNKNOWN_INTERNAL(
+						`Internal error creating IndexedDBFSNode -- overwriting file with directory: ${this.entry.path}/${next} (encountered while adding ${originalPath})`
+					);
 				}
-				this.entry.children.set(next, existing ?? new IndexedDBFileSystemNode({
-					type: FileType.Directory,
-					path: this.entry.path + '/' + next,
-					children: new Map(),
-				}));
+				this.entry.children.set(
+					next,
+					existing ??
+						new IndexedDBFileSystemNode({
+							type: FileType.Directory,
+							path: this.entry.path + '/' + next,
+							children: new Map()
+						})
+				);
 			} else {
 				if (existing?.entry.type === FileType.Directory) {
-					throw ERR_UNKNOWN_INTERNAL(`Internal error creating IndexedDBFSNode -- overwriting directory with file: ${this.entry.path}/${next} (encountered while adding ${originalPath})`);
+					throw ERR_UNKNOWN_INTERNAL(
+						`Internal error creating IndexedDBFSNode -- overwriting directory with file: ${this.entry.path}/${next} (encountered while adding ${originalPath})`
+					);
 				}
-				this.entry.children.set(next, new IndexedDBFileSystemNode({
-					type: FileType.File,
-					path: this.entry.path + '/' + next,
-					size: entry.size,
-				}));
+				this.entry.children.set(
+					next,
+					new IndexedDBFileSystemNode({
+						type: FileType.File,
+						path: this.entry.path + '/' + next,
+						size: entry.size
+					})
+				);
 			}
-		}
-		else if (pathParts.length > 1) {
+		} else if (pathParts.length > 1) {
 			const next = pathParts[0];
 			let childNode = this.entry.children.get(next);
 			if (!childNode) {
@@ -136,9 +171,10 @@ class IndexedDBFileSystemNode {
 					type: FileType.Directory
 				});
 				this.entry.children.set(next, childNode);
-			}
-			else if (childNode.type === FileType.File) {
-				throw ERR_UNKNOWN_INTERNAL(`Internal error creating IndexedDBFSNode -- overwriting file entry with directory: ${this.entry.path}/${next} (encountered while adding ${originalPath})`);
+			} else if (childNode.type === FileType.File) {
+				throw ERR_UNKNOWN_INTERNAL(
+					`Internal error creating IndexedDBFSNode -- overwriting file entry with directory: ${this.entry.path}/${next} (encountered while adding ${originalPath})`
+				);
 			}
 			childNode.doAdd(pathParts.slice(1), entry, originalPath);
 		}
@@ -153,14 +189,11 @@ class IndexedDBFileSystemNode {
 }
 
 export class IndexedDBFileSystemProvider extends Disposable implements IFileSystemProviderWithFileReadWriteCapability {
-
 	readonly capabilities: FileSystemProviderCapabilities =
-		FileSystemProviderCapabilities.FileReadWrite
-		| FileSystemProviderCapabilities.FileAppend
-		| FileSystemProviderCapabilities.PathCaseSensitive;
+		FileSystemProviderCapabilities.FileReadWrite | FileSystemProviderCapabilities.FileAppend | FileSystemProviderCapabilities.PathCaseSensitive;
 	readonly onDidChangeCapabilities: Event<void> = Event.None;
 
-	private readonly extUri = new ExtUri(() => false) /* Case Sensitive */;
+	private readonly extUri = new ExtUri(() => false); /* Case Sensitive */
 
 	private readonly changesBroadcastChannel: BroadcastDataChannel<UriDto<IFileChange>[]> | undefined;
 	private readonly _onDidChangeFile = this._register(new Emitter<readonly IFileChange[]>());
@@ -171,15 +204,22 @@ export class IndexedDBFileSystemProvider extends Disposable implements IFileSyst
 	private cachedFiletree: Promise<IndexedDBFileSystemNode> | undefined;
 	private writeManyThrottler: Throttler;
 
-	constructor(readonly scheme: string, private indexedDB: IndexedDB, private readonly store: string, watchCrossWindowChanges: boolean) {
+	constructor(
+		readonly scheme: string,
+		private indexedDB: IndexedDB,
+		private readonly store: string,
+		watchCrossWindowChanges: boolean
+	) {
 		super();
 		this.writeManyThrottler = new Throttler();
 
 		if (watchCrossWindowChanges) {
 			this.changesBroadcastChannel = this._register(new BroadcastDataChannel<UriDto<IFileChange>[]>(`vscode.indexedDB.${scheme}.changes`));
-			this._register(this.changesBroadcastChannel.onDidReceiveData(changes => {
-				this._onDidChangeFile.fire(changes.map(c => ({ type: c.type, resource: URI.revive(c.resource) })));
-			}));
+			this._register(
+				this.changesBroadcastChannel.onDidReceiveData(changes => {
+					this._onDidChangeFile.fire(changes.map(c => ({ type: c.type, resource: URI.revive(c.resource) })));
+				})
+			);
 		}
 	}
 
@@ -193,7 +233,9 @@ export class IndexedDBFileSystemProvider extends Disposable implements IFileSyst
 			if (resourceStat.type === FileType.File) {
 				throw ERR_FILE_NOT_DIR;
 			}
-		} catch (error) { /* Ignore */ }
+		} catch (error) {
+			/* Ignore */
+		}
 		(await this.getFiletree()).add(resource.path, { type: 'dir' });
 	}
 
@@ -233,8 +275,7 @@ export class IndexedDBFileSystemProvider extends Disposable implements IFileSyst
 		}
 		if (entry.type !== FileType.Directory) {
 			throw ERR_FILE_NOT_DIR;
-		}
-		else {
+		} else {
 			return [...entry.children.entries()].map(([name, node]) => [name, node.type]);
 		}
 	}
@@ -309,9 +350,16 @@ export class IndexedDBFileSystemProvider extends Disposable implements IFileSyst
 
 		if (sourceFiles.length) {
 			const targetFiles: [URI, Uint8Array][] = [];
-			const sourceFilesContents = await this.indexedDB.runInTransaction(this.store, 'readonly', objectStore => sourceFiles.map(([path]) => objectStore.get(path)));
+			const sourceFilesContents = await this.indexedDB.runInTransaction(this.store, 'readonly', objectStore =>
+				sourceFiles.map(([path]) => objectStore.get(path))
+			);
 			for (let index = 0; index < sourceFiles.length; index++) {
-				const content = sourceFilesContents[index] instanceof Uint8Array ? sourceFilesContents[index] : isString(sourceFilesContents[index]) ? VSBuffer.fromString(sourceFilesContents[index]).buffer : undefined;
+				const content =
+					sourceFilesContents[index] instanceof Uint8Array
+						? sourceFilesContents[index]
+						: isString(sourceFilesContents[index])
+							? VSBuffer.fromString(sourceFilesContents[index]).buffer
+							: undefined;
 				if (content) {
 					targetFiles.push([toTargetResource(sourceFiles[index][0]), content]);
 				}
@@ -409,9 +457,11 @@ export class IndexedDBFileSystemProvider extends Disposable implements IFileSyst
 		if (this.fileWriteBatch.length) {
 			const fileBatch = this.fileWriteBatch.splice(0, this.fileWriteBatch.length);
 			try {
-				await this.indexedDB.runInTransaction(this.store, 'readwrite', objectStore => fileBatch.map(entry => {
-					return objectStore.put(entry.content, entry.resource.path);
-				}));
+				await this.indexedDB.runInTransaction(this.store, 'readwrite', objectStore =>
+					fileBatch.map(entry => {
+						return objectStore.put(entry.content, entry.resource.path);
+					})
+				);
 			} catch (ex) {
 				if (ex instanceof DOMException && ex.name === 'QuotaExceededError') {
 					throw ERR_FILE_EXCEEDS_STORAGE_QUOTA;
@@ -431,5 +481,4 @@ export class IndexedDBFileSystemProvider extends Disposable implements IFileSyst
 	async reset(): Promise<void> {
 		await this.indexedDB.runInTransaction(this.store, 'readwrite', objectStore => objectStore.clear());
 	}
-
 }

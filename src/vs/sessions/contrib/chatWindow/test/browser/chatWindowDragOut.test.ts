@@ -15,13 +15,12 @@ import { ISession } from '../../../../../workbench/services/sessions/common/sess
 import { openChatWindowAtDragEnd } from '../../browser/chatWindowDragOut.js';
 
 suite('Chat Window Drag Out', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const chat = URI.parse('test-chat:/a');
-	const session = new class extends mock<ISession>() {
+	const session = new (class extends mock<ISession>() {
 		override readonly sessionId = 'session';
-	}();
+	})();
 	const outside = mainWindow.screenX + mainWindow.outerWidth + 5000;
 
 	function setup(options: { readonly enabled: boolean; readonly hasProvider?: boolean; readonly dragToOpenWindow?: boolean }) {
@@ -29,15 +28,19 @@ suite('Chat Window Drag Out', () => {
 		mainWindow.dispatchEvent(new DragEvent('dragleave'));
 
 		const opened: { session: string; chat: string; bounds: Partial<IRectangle> }[] = [];
-		const hostService = new class extends mock<IHostService>() {
-			override async getCursorScreenPoint() { return { point: { x: outside + 500, y: 500 }, display: { x: outside, y: 0, width: 2000, height: 2000 } }; }
-		}();
+		const hostService = new (class extends mock<IHostService>() {
+			override async getCursorScreenPoint() {
+				return { point: { x: outside + 500, y: 500 }, display: { x: outside, y: 0, width: 2000, height: 2000 } };
+			}
+		})();
 		const context = {
 			hostService,
 			isEnabled: () => options.enabled,
 			dragToOpenWindow: () => options.dragToOpenWindow ?? true,
 			hasProvider: observableValue('hasProvider', options.hasProvider ?? true),
-			open: async (session: ISession, chat: URI, openOptions: { readonly bounds: Partial<IRectangle> }) => { opened.push({ session: session.sessionId, chat: chat.toString(), bounds: openOptions.bounds }); }
+			open: async (session: ISession, chat: URI, openOptions: { readonly bounds: Partial<IRectangle> }) => {
+				opened.push({ session: session.sessionId, chat: chat.toString(), bounds: openOptions.bounds });
+			}
 		};
 		const element = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		element.style.cssText = 'width: 200px; height: 100px;';
@@ -61,7 +64,10 @@ suite('Chat Window Drag Out', () => {
 	test('a chat dragged out of the windows opens in a chat window where the drag ended', async () => {
 		const { opened, dragEnd } = setup({ enabled: true });
 
-		assert.deepStrictEqual({ result: await dragEnd(), opened }, { result: true, opened: [{ session: 'session', chat: chat.toString(), bounds: { x: outside + 400, y: 420 } }] });
+		assert.deepStrictEqual(
+			{ result: await dragEnd(), opened },
+			{ result: true, opened: [{ session: 'session', chat: chat.toString(), bounds: { x: outside + 400, y: 420 } }] }
+		);
 	});
 
 	test('a chat drag that ends over a window, with chat windows not enabled, or without a provider, opens nothing', async () => {
@@ -73,15 +79,18 @@ suite('Chat Window Drag Out', () => {
 		const disabled = setup({ enabled: false });
 		const withoutProvider = setup({ enabled: true, hasProvider: false });
 
-		assert.deepStrictEqual({
-			overWindow: { result: overWindowResult, opened: overWindow.opened.length },
-			disabled: { result: await disabled.dragEnd(), opened: disabled.opened.length },
-			withoutProvider: { result: await withoutProvider.dragEnd(), opened: withoutProvider.opened.length }
-		}, {
-			overWindow: { result: false, opened: 0 },
-			disabled: { result: false, opened: 0 },
-			withoutProvider: { result: false, opened: 0 }
-		});
+		assert.deepStrictEqual(
+			{
+				overWindow: { result: overWindowResult, opened: overWindow.opened.length },
+				disabled: { result: await disabled.dragEnd(), opened: disabled.opened.length },
+				withoutProvider: { result: await withoutProvider.dragEnd(), opened: withoutProvider.opened.length }
+			},
+			{
+				overWindow: { result: false, opened: 0 },
+				disabled: { result: false, opened: 0 },
+				withoutProvider: { result: false, opened: 0 }
+			}
+		);
 	});
 
 	test('a chat drag out of the window follows the setting and the Alt key of tabs, and opens nothing when dropped into another app', async () => {
@@ -90,11 +99,14 @@ suite('Chat Window Drag Out', () => {
 		const settingOffWithAlt = setup({ enabled: true, dragToOpenWindow: false });
 		const intoAnotherApp = setup({ enabled: true });
 
-		assert.deepStrictEqual({
-			withAlt: await withAlt.dragEnd({ altKey: true }),
-			settingOff: await settingOff.dragEnd(),
-			settingOffWithAlt: await settingOffWithAlt.dragEnd({ altKey: true }),
-			intoAnotherApp: await intoAnotherApp.dragEnd(undefined, 'copy'),
-		}, { withAlt: false, settingOff: false, settingOffWithAlt: true, intoAnotherApp: false });
+		assert.deepStrictEqual(
+			{
+				withAlt: await withAlt.dragEnd({ altKey: true }),
+				settingOff: await settingOff.dragEnd(),
+				settingOffWithAlt: await settingOffWithAlt.dragEnd({ altKey: true }),
+				intoAnotherApp: await intoAnotherApp.dragEnd(undefined, 'copy')
+			},
+			{ withAlt: false, settingOff: false, settingOffWithAlt: true, intoAnotherApp: false }
+		);
 	});
 });

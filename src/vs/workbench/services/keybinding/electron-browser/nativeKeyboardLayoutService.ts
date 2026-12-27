@@ -5,11 +5,22 @@
 
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { onUnexpectedError } from '../../../../base/common/errors.js';
-import { IKeyboardLayoutInfo, IKeyboardMapping, ILinuxKeyboardMapping, IMacLinuxKeyboardMapping, IWindowsKeyboardMapping, macLinuxKeyboardMappingEquals, windowsKeyboardMappingEquals } from '../../../../platform/keyboardLayout/common/keyboardLayout.js';
+import {
+	IKeyboardLayoutInfo,
+	IKeyboardMapping,
+	ILinuxKeyboardMapping,
+	IMacLinuxKeyboardMapping,
+	IWindowsKeyboardMapping,
+	macLinuxKeyboardMappingEquals,
+	windowsKeyboardMappingEquals
+} from '../../../../platform/keyboardLayout/common/keyboardLayout.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { OperatingSystem, OS } from '../../../../base/common/platform.js';
 import { IMainProcessService } from '../../../../platform/ipc/common/mainProcessService.js';
-import { IKeyboardLayoutData, INativeKeyboardLayoutService as IBaseNativeKeyboardLayoutService } from '../../../../platform/keyboardLayout/common/keyboardLayoutService.js';
+import {
+	IKeyboardLayoutData,
+	INativeKeyboardLayoutService as IBaseNativeKeyboardLayoutService
+} from '../../../../platform/keyboardLayout/common/keyboardLayoutService.js';
 import { ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { findKeyboardLayoutOfKeyPress, IKeyPress } from '../common/keyboardLayoutOfKeyPress.js';
@@ -34,7 +45,6 @@ export interface INativeKeyboardLayoutService {
 }
 
 export class NativeKeyboardLayoutService extends Disposable implements INativeKeyboardLayoutService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeKeyboardLayout = this._register(new Emitter<void>());
@@ -46,9 +56,7 @@ export class NativeKeyboardLayoutService extends Disposable implements INativeKe
 	private _keyboardLayoutInfo: IKeyboardLayoutInfo | null;
 	private _keyboardLayouts: IKeyboardLayoutData[] | undefined;
 
-	constructor(
-		@IMainProcessService mainProcessService: IMainProcessService
-	) {
+	constructor(@IMainProcessService mainProcessService: IMainProcessService) {
 		super();
 		this._keyboardLayoutService = ProxyChannel.toService<IBaseNativeKeyboardLayoutService>(mainProcessService.getChannel('keyboardLayout'));
 		this._initPromise = null;
@@ -56,18 +64,20 @@ export class NativeKeyboardLayoutService extends Disposable implements INativeKe
 		this._keyboardLayoutInfo = null;
 		this._keyboardLayouts = undefined;
 
-		this._register(this._keyboardLayoutService.onDidChangeKeyboardLayout(async ({ keyboardLayoutInfo, keyboardMapping, keyboardLayouts }) => {
-			await this.initialize();
-			this._keyboardLayouts = keyboardLayouts;
-			if (keyboardMappingEquals(this._keyboardMapping, keyboardMapping)) {
-				// the mappings are equal
-				return;
-			}
+		this._register(
+			this._keyboardLayoutService.onDidChangeKeyboardLayout(async ({ keyboardLayoutInfo, keyboardMapping, keyboardLayouts }) => {
+				await this.initialize();
+				this._keyboardLayouts = keyboardLayouts;
+				if (keyboardMappingEquals(this._keyboardMapping, keyboardMapping)) {
+					// the mappings are equal
+					return;
+				}
 
-			this._keyboardMapping = keyboardMapping;
-			this._keyboardLayoutInfo = keyboardLayoutInfo;
-			this._onDidChangeKeyboardLayout.fire();
-		}));
+				this._keyboardMapping = keyboardMapping;
+				this._keyboardLayoutInfo = keyboardLayoutInfo;
+				this._onDidChangeKeyboardLayout.fire();
+			})
+		);
 	}
 
 	public initialize(): Promise<void> {

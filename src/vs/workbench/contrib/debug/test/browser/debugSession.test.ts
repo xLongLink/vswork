@@ -13,7 +13,6 @@ import { ExceptionBreakpoint } from '../../common/debugModel.js';
 import { createTestSession } from './callStack.test.js';
 import { createMockDebugModel } from './mockDebugModel.js';
 
-
 suite('DebugSession - ThreadStatusScheduler', () => {
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -62,9 +61,14 @@ suite('DebugSession - ThreadStatusScheduler', () => {
 		const innerCalled2: number[] = [];
 
 		await Promise.all([
-			scheduler.run(Promise.resolve().then(() => { }).then(() => [1, 3]), async threadId => {
-				innerCalled1.push(threadId);
-			}),
+			scheduler.run(
+				Promise.resolve()
+					.then(() => {})
+					.then(() => [1, 3]),
+				async threadId => {
+					innerCalled1.push(threadId);
+				}
+			),
 			scheduler.run(Promise.resolve([1, 2]), async threadId => {
 				innerCalled2.push(threadId);
 			})
@@ -95,9 +99,14 @@ suite('DebugSession - ThreadStatusScheduler', () => {
 		const scheduler = ds.add(new ThreadStatusScheduler());
 		let innerCalled = false;
 
-		await scheduler.run(Promise.resolve().then(() => scheduler.cancel([1])).then(() => [1]), async () => {
-			innerCalled = true;
-		});
+		await scheduler.run(
+			Promise.resolve()
+				.then(() => scheduler.cancel([1]))
+				.then(() => [1]),
+			async () => {
+				innerCalled = true;
+			}
+		);
 
 		assert.strictEqual(innerCalled, false);
 	});
@@ -106,14 +115,18 @@ suite('DebugSession - ThreadStatusScheduler', () => {
 		const scheduler = ds.add(new ThreadStatusScheduler());
 		let innerCalled = false;
 
-		await scheduler.run(Promise.resolve().then(() => scheduler.cancel(undefined)).then(() => [1]), async () => {
-			innerCalled = true;
-		});
+		await scheduler.run(
+			Promise.resolve()
+				.then(() => scheduler.cancel(undefined))
+				.then(() => [1]),
+			async () => {
+				innerCalled = true;
+			}
+		);
 
 		assert.strictEqual(innerCalled, false);
 	});
 });
-
 
 suite('DebugSession - continued events', () => {
 	let session: DebugSession | undefined;
@@ -129,22 +142,29 @@ suite('DebugSession - continued events', () => {
 		const model = createMockDebugModel(ds);
 		session = ds.add(createTestSession(model));
 		model.addSession(session);
-		const adapter = ds.add(new class extends MockDebugAdapter {
-			override sendMessage(message: DebugProtocol.ProtocolMessage): void {
-				if (message.type === 'request') {
-					const request = message as DebugProtocol.Request;
-					if (request.command === 'threads') {
-						this.sendResponseBody(request, { threads: [{ id: 1, name: 'first' }, { id: 2, name: 'second' }] });
-						return;
+		const adapter = ds.add(
+			new (class extends MockDebugAdapter {
+				override sendMessage(message: DebugProtocol.ProtocolMessage): void {
+					if (message.type === 'request') {
+						const request = message as DebugProtocol.Request;
+						if (request.command === 'threads') {
+							this.sendResponseBody(request, {
+								threads: [
+									{ id: 1, name: 'first' },
+									{ id: 2, name: 'second' }
+								]
+							});
+							return;
+						}
+						if (request.command === 'stackTrace') {
+							this.sendResponseBody(request, { stackFrames: [], totalFrames: 0 });
+							return;
+						}
 					}
-					if (request.command === 'stackTrace') {
-						this.sendResponseBody(request, { stackFrames: [], totalFrames: 0 });
-						return;
-					}
+					super.sendMessage(message);
 				}
-				super.sendMessage(message);
-			}
-		});
+			})()
+		);
 		const raw = ds.add(new RawDebugSession(adapter, undefined!, '', '', undefined!, undefined!, undefined!, undefined!));
 		session.initializeForTest(raw);
 		return { session, adapter };
@@ -225,17 +245,19 @@ suite('DebugSession - exception breakpoints', () => {
 		session = ds.add(createTestSession(model));
 		model.addSession(session);
 		const exceptionFilterOptions: DebugProtocol.ExceptionFilterOptions[][] = [];
-		const adapter = ds.add(new class extends MockDebugAdapter {
-			override sendMessage(message: DebugProtocol.ProtocolMessage): void {
-				if (message.type === 'request') {
-					const request = message as DebugProtocol.Request;
-					if (request.command === 'setExceptionBreakpoints') {
-						exceptionFilterOptions.push((request.arguments as DebugProtocol.SetExceptionBreakpointsArguments).filterOptions ?? []);
+		const adapter = ds.add(
+			new (class extends MockDebugAdapter {
+				override sendMessage(message: DebugProtocol.ProtocolMessage): void {
+					if (message.type === 'request') {
+						const request = message as DebugProtocol.Request;
+						if (request.command === 'setExceptionBreakpoints') {
+							exceptionFilterOptions.push((request.arguments as DebugProtocol.SetExceptionBreakpointsArguments).filterOptions ?? []);
+						}
 					}
+					super.sendMessage(message);
 				}
-				super.sendMessage(message);
-			}
-		});
+			})()
+		);
 		const raw = ds.add(new RawDebugSession(adapter, undefined!, '', '', undefined!, undefined!, undefined!, undefined!));
 		const initialized = Event.toPromise(raw.onDidInitialize);
 		adapter.sendEventBody('capabilities', { capabilities: { supportsExceptionFilterOptions: true } });
@@ -253,14 +275,16 @@ suite('DebugSession - exception breakpoints', () => {
 			new ExceptionBreakpoint({ ...options, filter: 'plain' }),
 			new ExceptionBreakpoint({ ...options, filter: 'conditional', condition: 'x > 1' }),
 			new ExceptionBreakpoint({ ...options, filter: 'moded', mode: 'userUnhandled' }),
-			new ExceptionBreakpoint({ ...options, filter: 'both', condition: 'y', mode: 'always' }),
+			new ExceptionBreakpoint({ ...options, filter: 'both', condition: 'y', mode: 'always' })
 		]);
 
-		assert.deepStrictEqual(exceptionFilterOptions, [[
-			{ filterId: 'plain' },
-			{ filterId: 'conditional', condition: 'x > 1' },
-			{ filterId: 'moded', mode: 'userUnhandled' },
-			{ filterId: 'both', condition: 'y', mode: 'always' },
-		]]);
+		assert.deepStrictEqual(exceptionFilterOptions, [
+			[
+				{ filterId: 'plain' },
+				{ filterId: 'conditional', condition: 'x > 1' },
+				{ filterId: 'moded', mode: 'userUnhandled' },
+				{ filterId: 'both', condition: 'y', mode: 'always' }
+			]
+		]);
 	});
 });

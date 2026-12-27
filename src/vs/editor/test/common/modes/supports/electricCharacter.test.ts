@@ -13,10 +13,14 @@ import { TokenText, createFakeScopedLineTokens } from '../../modesTestUtils.js';
 const fakeLanguageId = 'test';
 
 suite('Editor Modes - Auto Indentation', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	function _testOnElectricCharacter(electricCharacterSupport: BracketElectricCharacterSupport, line: TokenText[], character: string, offset: number): IElectricAction | null {
+	function _testOnElectricCharacter(
+		electricCharacterSupport: BracketElectricCharacterSupport,
+		line: TokenText[],
+		character: string,
+		offset: number
+	): IElectricAction | null {
 		return electricCharacterSupport.onElectricCharacter(character, createFakeScopedLineTokens(line), offset);
 	}
 
@@ -25,7 +29,13 @@ suite('Editor Modes - Auto Indentation', () => {
 		assert.deepStrictEqual(actual, null);
 	}
 
-	function testMatchBracket(electricCharacterSupport: BracketElectricCharacterSupport, line: TokenText[], character: string, offset: number, matchOpenBracket: string): void {
+	function testMatchBracket(
+		electricCharacterSupport: BracketElectricCharacterSupport,
+		line: TokenText[],
+		character: string,
+		offset: number,
+		matchOpenBracket: string
+	): void {
 		const actual = _testOnElectricCharacter(electricCharacterSupport, line, character, offset);
 		assert.deepStrictEqual(actual, { matchOpenBracket: matchOpenBracket });
 	}

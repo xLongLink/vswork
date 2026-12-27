@@ -11,21 +11,30 @@ import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions
 
 @extHostNamedCustomer(MainContext.MainThreadDocumentDiff)
 export class MainThreadDocumentDiff implements MainThreadDocumentDiffShape {
-
 	constructor(
 		_extHostContext: IExtHostContext,
-		@IEditorWorkerService private readonly _editorWorkerService: IEditorWorkerService,
-	) {
-	}
+		@IEditorWorkerService private readonly _editorWorkerService: IEditorWorkerService
+	) {}
 
-	async $computeDocumentDiff(originalUri: UriComponents, modifiedUri: UriComponents, ignoreTrimWhitespace: boolean, maxComputationTimeMs: number, computeMoves: boolean): Promise<IDocumentDiffResultDto | null> {
+	async $computeDocumentDiff(
+		originalUri: UriComponents,
+		modifiedUri: UriComponents,
+		ignoreTrimWhitespace: boolean,
+		maxComputationTimeMs: number,
+		computeMoves: boolean
+	): Promise<IDocumentDiffResultDto | null> {
 		const original = URI.revive(originalUri);
 		const modified = URI.revive(modifiedUri);
-		const result = await this._editorWorkerService.computeDiff(original, modified, {
-			ignoreTrimWhitespace,
-			maxComputationTimeMs,
-			computeMoves,
-		}, 'advanced');
+		const result = await this._editorWorkerService.computeDiff(
+			original,
+			modified,
+			{
+				ignoreTrimWhitespace,
+				maxComputationTimeMs,
+				computeMoves
+			},
+			'advanced'
+		);
 		if (!result) {
 			return null;
 		}
@@ -33,16 +42,16 @@ export class MainThreadDocumentDiff implements MainThreadDocumentDiffShape {
 			startLineNumber: r.startLineNumber,
 			startColumn: 1,
 			endLineNumber: r.endLineNumberExclusive,
-			endColumn: 1,
+			endColumn: 1
 		});
 
-		const mapChange = (c: typeof result.changes[0]): IDocumentDiffLineChangeDto => ({
+		const mapChange = (c: (typeof result.changes)[0]): IDocumentDiffLineChangeDto => ({
 			originalRange: toLineRange(c.original),
 			modifiedRange: toLineRange(c.modified),
 			innerChanges: c.innerChanges?.map(ic => ({
 				originalRange: ic.originalRange,
-				modifiedRange: ic.modifiedRange,
-			})),
+				modifiedRange: ic.modifiedRange
+			}))
 		});
 
 		return {
@@ -52,8 +61,8 @@ export class MainThreadDocumentDiff implements MainThreadDocumentDiffShape {
 			moves: result.moves.map(m => ({
 				originalRange: toLineRange(m.lineRangeMapping.original),
 				modifiedRange: toLineRange(m.lineRangeMapping.modified),
-				changes: m.changes.map(mapChange),
-			})),
+				changes: m.changes.map(mapChange)
+			}))
 		};
 	}
 

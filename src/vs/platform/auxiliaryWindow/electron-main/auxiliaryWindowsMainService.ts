@@ -13,10 +13,15 @@ import { IAuxiliaryWindowsMainService } from './auxiliaryWindows.js';
 import { IInstantiationService } from '../../instantiation/common/instantiation.js';
 import { ILogService } from '../../log/common/log.js';
 import { IWindowState, WindowMode, defaultAuxWindowState } from '../../window/electron-main/window.js';
-import { IDefaultBrowserWindowOptionsOverrides, WindowStateValidator, defaultBrowserWindowOptions, getAuxiliaryWindowRestoreMode, getLastFocused } from '../../windows/electron-main/windows.js';
+import {
+	IDefaultBrowserWindowOptionsOverrides,
+	WindowStateValidator,
+	defaultBrowserWindowOptions,
+	getAuxiliaryWindowRestoreMode,
+	getLastFocused
+} from '../../windows/electron-main/windows.js';
 
 export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliaryWindowsMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidMaximizeWindow = this._register(new Emitter<IAuxiliaryWindow>());
@@ -36,7 +41,11 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
 
 	private readonly windows = new Map<number /* webContents ID */, AuxiliaryWindow>();
 
-	private readonly pendingWindowOptionsQueue: { readonly options: BrowserWindowConstructorOptions; readonly mode: WindowMode; readonly disableMaximize: boolean }[] = [];
+	private readonly pendingWindowOptionsQueue: {
+		readonly options: BrowserWindowConstructorOptions;
+		readonly mode: WindowMode;
+		readonly disableMaximize: boolean;
+	}[] = [];
 
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
@@ -48,7 +57,6 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
 	}
 
 	private registerListeners(): void {
-
 		// We have to ensure that an auxiliary window gets to know its
 		// containing `BrowserWindow` so that it can apply listeners to it
 		// Unfortunately we cannot rely on static `BrowserWindow` methods
@@ -56,7 +64,6 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
 		// is created.
 
 		app.on('browser-window-created', (_event, browserWindow) => {
-
 			// This is an auxiliary window, try to claim it
 			const auxiliaryWindow = this.getWindowByWebContents(browserWindow.webContents);
 			if (auxiliaryWindow) {
@@ -68,14 +75,18 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
 			// This is a main window, listen to child windows getting created to claim it
 			else {
 				const disposables = new DisposableStore();
-				disposables.add(Event.fromNodeEventEmitter(browserWindow.webContents, 'did-create-window', (browserWindow, details) => ({ browserWindow, details }))(({ browserWindow, details }) => {
-					const auxiliaryWindow = this.getWindowByWebContents(browserWindow.webContents);
-					if (auxiliaryWindow) {
-						this.logService.trace('[aux window] window.on("did-create-window"): Trying to claim auxiliary window');
+				disposables.add(
+					Event.fromNodeEventEmitter(browserWindow.webContents, 'did-create-window', (browserWindow, details) => ({ browserWindow, details }))(
+						({ browserWindow, details }) => {
+							const auxiliaryWindow = this.getWindowByWebContents(browserWindow.webContents);
+							if (auxiliaryWindow) {
+								this.logService.trace('[aux window] window.on("did-create-window"): Trying to claim auxiliary window');
 
-						auxiliaryWindow.tryClaimWindow(details.options);
-					}
-				}));
+								auxiliaryWindow.tryClaimWindow(details.options);
+							}
+						}
+					)
+				);
 				disposables.add(Event.fromNodeEventEmitter(browserWindow, 'closed')(() => disposables.dispose()));
 			}
 		});
@@ -101,7 +112,11 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
 		return options;
 	}
 
-	private computeWindowStateAndOverrides(details: HandlerDetails): { readonly state: IWindowState; readonly overrides: IDefaultBrowserWindowOptionsOverrides; readonly disableMaximize: boolean } {
+	private computeWindowStateAndOverrides(details: HandlerDetails): {
+		readonly state: IWindowState;
+		readonly overrides: IDefaultBrowserWindowOptionsOverrides;
+		readonly disableMaximize: boolean;
+	} {
 		const windowState: IWindowState = {};
 		const overrides: IDefaultBrowserWindowOptionsOverrides = {};
 		let disableMaximize = false;
@@ -182,7 +197,13 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
 
 		const pendingWindowOptions = this.pendingWindowOptionsQueue.shift();
 
-		const auxiliaryWindow = this.instantiationService.createInstance(AuxiliaryWindow, webContents, pendingWindowOptions?.options, pendingWindowOptions?.mode, pendingWindowOptions?.disableMaximize ?? false);
+		const auxiliaryWindow = this.instantiationService.createInstance(
+			AuxiliaryWindow,
+			webContents,
+			pendingWindowOptions?.options,
+			pendingWindowOptions?.mode,
+			pendingWindowOptions?.disableMaximize ?? false
+		);
 
 		this.windows.set(auxiliaryWindow.id, auxiliaryWindow);
 		disposables.add(toDisposable(() => this.windows.delete(auxiliaryWindow.id)));
@@ -192,7 +213,9 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
 		disposables.add(auxiliaryWindow.onDidEnterFullScreen(() => this._onDidChangeFullScreen.fire({ window: auxiliaryWindow, fullscreen: true })));
 		disposables.add(auxiliaryWindow.onDidLeaveFullScreen(() => this._onDidChangeFullScreen.fire({ window: auxiliaryWindow, fullscreen: false })));
 		disposables.add(auxiliaryWindow.onDidChangeAlwaysOnTop(alwaysOnTop => this._onDidChangeAlwaysOnTop.fire({ window: auxiliaryWindow, alwaysOnTop })));
-		disposables.add(auxiliaryWindow.onDidTriggerSystemContextMenu(({ x, y }) => this._onDidTriggerSystemContextMenu.fire({ window: auxiliaryWindow, x, y })));
+		disposables.add(
+			auxiliaryWindow.onDidTriggerSystemContextMenu(({ x, y }) => this._onDidTriggerSystemContextMenu.fire({ window: auxiliaryWindow, x, y }))
+		);
 
 		Event.once(auxiliaryWindow.onDidClose)(() => disposables.dispose());
 	}

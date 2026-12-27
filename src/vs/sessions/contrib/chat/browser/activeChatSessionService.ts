@@ -33,7 +33,7 @@ export class SessionsActiveChatSessionService implements IActiveChatSessionServi
 			sessionResource: undefined,
 			projectRoot: labels?.projectRoot,
 			repositoryRoot: labels?.repositoryRoot,
-			labels: { harness: labels?.harness, workspace: labels?.workspace, environment: labels?.environment },
+			labels: { harness: labels?.harness, workspace: labels?.workspace, environment: labels?.environment }
 		};
 	});
 
@@ -42,8 +42,8 @@ export class SessionsActiveChatSessionService implements IActiveChatSessionServi
 		@INewSessionComposerService private readonly newSessionComposerService: INewSessionComposerService,
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@ISessionsProvidersService private readonly sessionsProvidersService: ISessionsProvidersService,
-		@ISessionHostService private readonly sessionHostService: ISessionHostService,
-	) { }
+		@ISessionHostService private readonly sessionHostService: ISessionHostService
+	) {}
 
 	getContext(resource: URI, reader?: IReader): IChatSessionContext | undefined {
 		const focusedHost = this.focusedSessionHostService.focusedHost.read(reader);
@@ -83,8 +83,8 @@ export class SessionsActiveChatSessionService implements IActiveChatSessionServi
 			labels: {
 				harness: getHarnessPresentationOrDefault(provider, getChatHarness(session, chat), reader).label,
 				workspace: workspace?.isVirtualWorkspace ? workspace.label : folder?.name,
-				environment: provider?.environment.label ?? session.environment,
-			},
+				environment: provider?.environment.label ?? session.environment
+			}
 		};
 	}
 }

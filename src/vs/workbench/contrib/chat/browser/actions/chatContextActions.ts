@@ -80,7 +80,6 @@ async function withChatView(accessor: ServicesAccessor): Promise<IChatWidget | u
 }
 
 abstract class AttachResourceAction extends Action2 {
-
 	override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
 		const instaService = accessor.get(IInstantiationService);
 		const widget = await instaService.invokeFunction(withChatView);
@@ -128,70 +127,70 @@ abstract class AttachResourceAction extends Action2 {
 }
 
 class AttachFileToChatAction extends AttachResourceAction {
-
 	static readonly ID = 'workbench.action.chat.attachFile';
 
 	constructor() {
 		super({
 			id: AttachFileToChatAction.ID,
-			title: localize2('workbench.action.chat.attachFile.label', "Add File to Chat"),
+			title: localize2('workbench.action.chat.attachFile.label', 'Add File to Chat'),
 			category: CHAT_CATEGORY,
 			icon: Codicon.attach,
 			precondition: ChatContextKeys.enabled,
 			f1: true,
-			menu: [{
-				id: MenuId.SearchContext,
-				group: 'z_chat',
-				order: 1,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, SearchContext.FileMatchOrMatchFocusKey, SearchContext.SearchResultHeaderFocused.negate()),
-			}, {
-				id: MenuId.ExplorerContext,
-				group: '5_chat',
-				order: 1,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.enabled,
-					ExplorerFolderContext.negate(),
-					ContextKeyExpr.or(
-						ResourceContextKey.Scheme.isEqualTo(Schemas.file),
-						ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote)
+			menu: [
+				{
+					id: MenuId.SearchContext,
+					group: 'z_chat',
+					order: 1,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, SearchContext.FileMatchOrMatchFocusKey, SearchContext.SearchResultHeaderFocused.negate())
+				},
+				{
+					id: MenuId.ExplorerContext,
+					group: '5_chat',
+					order: 1,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.enabled,
+						ExplorerFolderContext.negate(),
+						ContextKeyExpr.or(ResourceContextKey.Scheme.isEqualTo(Schemas.file), ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote))
 					)
-				),
-			}, {
-				id: MenuId.EditorTitleContext,
-				group: '2_chat',
-				order: 1,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.enabled,
-					ContextKeyExpr.or(
-						ResourceContextKey.Scheme.isEqualTo(Schemas.file),
-						ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote)
+				},
+				{
+					id: MenuId.EditorTitleContext,
+					group: '2_chat',
+					order: 1,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.enabled,
+						ContextKeyExpr.or(ResourceContextKey.Scheme.isEqualTo(Schemas.file), ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote))
 					)
-				),
-			}, {
-				id: MenuId.EditorContext,
-				group: '1_chat',
-				order: 2,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.enabled,
-					EditorContextKeys.hasNonEmptySelection.negate(),
-					ContextKeyExpr.or(
-						ResourceContextKey.Scheme.isEqualTo(Schemas.file),
-						ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote),
-						ResourceContextKey.Scheme.isEqualTo(Schemas.untitled),
-						ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeUserData)
+				},
+				{
+					id: MenuId.EditorContext,
+					group: '1_chat',
+					order: 2,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.enabled,
+						EditorContextKeys.hasNonEmptySelection.negate(),
+						ContextKeyExpr.or(
+							ResourceContextKey.Scheme.isEqualTo(Schemas.file),
+							ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote),
+							ResourceContextKey.Scheme.isEqualTo(Schemas.untitled),
+							ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeUserData)
+						)
 					)
-				)
-			}, {
-				id: MenuId.InlineChatEditorAffordance,
-				group: '0_chat',
-				order: 3,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection.negate())
-			}, {
-				id: MenuId.ChatEditorInlineMenu,
-				group: '0_chat',
-				order: 3,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection.negate())
-			}]
+				},
+				{
+					id: MenuId.InlineChatEditorAffordance,
+					group: '0_chat',
+					order: 3,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection.negate())
+				},
+				{
+					id: MenuId.ChatEditorInlineMenu,
+					group: '0_chat',
+					order: 3,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection.negate())
+				}
+			]
 		});
 	}
 
@@ -216,13 +215,12 @@ class AttachFileToChatAction extends AttachResourceAction {
 }
 
 class AttachFolderToChatAction extends AttachResourceAction {
-
 	static readonly ID = 'workbench.action.chat.attachFolder';
 
 	constructor() {
 		super({
 			id: AttachFolderToChatAction.ID,
-			title: localize2('workbench.action.chat.attachFolder.label', "Add Folder to Chat"),
+			title: localize2('workbench.action.chat.attachFolder.label', 'Add Folder to Chat'),
 			category: CHAT_CATEGORY,
 			f1: false,
 			menu: {
@@ -232,10 +230,7 @@ class AttachFolderToChatAction extends AttachResourceAction {
 				when: ContextKeyExpr.and(
 					ChatContextKeys.enabled,
 					ExplorerFolderContext,
-					ContextKeyExpr.or(
-						ResourceContextKey.Scheme.isEqualTo(Schemas.file),
-						ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote)
-					)
+					ContextKeyExpr.or(ResourceContextKey.Scheme.isEqualTo(Schemas.file), ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote))
 				)
 			}
 		});
@@ -256,16 +251,15 @@ class AttachFolderToChatAction extends AttachResourceAction {
 }
 
 class AttachPinnedEditorsToChatAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.attachPinnedEditors';
 
 	constructor() {
 		super({
 			id: AttachPinnedEditorsToChatAction.ID,
-			title: localize2('workbench.action.chat.attachPinnedEditors.label', "Add Pinned Editors to Chat"),
+			title: localize2('workbench.action.chat.attachPinnedEditors.label', 'Add Pinned Editors to Chat'),
 			category: CHAT_CATEGORY,
 			precondition: ChatContextKeys.enabled,
-			f1: true,
+			f1: true
 		});
 	}
 
@@ -302,42 +296,45 @@ class AttachPinnedEditorsToChatAction extends Action2 {
 }
 
 class AttachSelectionToChatAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.attachSelection';
 
 	constructor() {
 		super({
 			id: AttachSelectionToChatAction.ID,
-			title: localize2('workbench.action.chat.attachSelection.label', "Add Selection to Chat"),
+			title: localize2('workbench.action.chat.attachSelection.label', 'Add Selection to Chat'),
 			category: CHAT_CATEGORY,
 			icon: Codicon.attach,
 			f1: true,
 			precondition: ChatContextKeys.enabled,
-			menu: [{
-				id: MenuId.EditorContext,
-				group: '1_chat',
-				order: 1,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.enabled,
-					EditorContextKeys.hasNonEmptySelection,
-					ContextKeyExpr.or(
-						ResourceContextKey.Scheme.isEqualTo(Schemas.file),
-						ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote),
-						ResourceContextKey.Scheme.isEqualTo(Schemas.untitled),
-						ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeUserData)
+			menu: [
+				{
+					id: MenuId.EditorContext,
+					group: '1_chat',
+					order: 1,
+					when: ContextKeyExpr.and(
+						ChatContextKeys.enabled,
+						EditorContextKeys.hasNonEmptySelection,
+						ContextKeyExpr.or(
+							ResourceContextKey.Scheme.isEqualTo(Schemas.file),
+							ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeRemote),
+							ResourceContextKey.Scheme.isEqualTo(Schemas.untitled),
+							ResourceContextKey.Scheme.isEqualTo(Schemas.vscodeUserData)
+						)
 					)
-				)
-			}, {
-				id: MenuId.InlineChatEditorAffordance,
-				group: '0_chat',
-				order: 2,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection)
-			}, {
-				id: MenuId.ChatEditorInlineMenu,
-				group: '0_chat',
-				order: 2,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection)
-			}]
+				},
+				{
+					id: MenuId.InlineChatEditorAffordance,
+					group: '0_chat',
+					order: 2,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection)
+				},
+				{
+					id: MenuId.ChatEditorInlineMenu,
+					group: '0_chat',
+					order: 2,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, EditorContextKeys.hasNonEmptySelection)
+				}
+			]
 		});
 	}
 
@@ -360,8 +357,7 @@ class AttachSelectionToChatAction extends Action2 {
 				} else {
 					const context = { uri: match._parent.resource, range: match._range };
 					const range = uris.get(context.uri);
-					if (!range ||
-						range.startLineNumber !== context.range.startLineNumber && range.endLineNumber !== context.range.endLineNumber) {
+					if (!range || (range.startLineNumber !== context.range.startLineNumber && range.endLineNumber !== context.range.endLineNumber)) {
 						uris.set(context.uri, context.range);
 						widget.attachmentModel.addFile(context.uri, context.range);
 					}
@@ -390,7 +386,6 @@ class AttachSelectionToChatAction extends Action2 {
 }
 
 export class AttachSearchResultAction extends Action2 {
-
 	private static readonly Name = 'searchResults';
 
 	constructor() {
@@ -399,14 +394,14 @@ export class AttachSearchResultAction extends Action2 {
 			title: localize2('chat.insertSearchResults', 'Add Search Results to Chat'),
 			category: CHAT_CATEGORY,
 			f1: false,
-			menu: [{
-				id: MenuId.SearchContext,
-				group: 'z_chat',
-				order: 3,
-				when: ContextKeyExpr.and(
-					ChatContextKeys.enabled,
-					SearchContext.SearchResultHeaderFocused),
-			}]
+			menu: [
+				{
+					id: MenuId.SearchContext,
+					group: 'z_chat',
+					order: 3,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, SearchContext.SearchResultHeaderFocused)
+				}
+			]
 		});
 	}
 	async run(accessor: ServicesAccessor) {
@@ -427,10 +422,20 @@ export class AttachSearchResultAction extends Action2 {
 		}
 
 		let insertText = `#${AttachSearchResultAction.Name}`;
-		const varRange = new Range(originalRange.startLineNumber, originalRange.startColumn, originalRange.endLineNumber, originalRange.startLineNumber + insertText.length);
+		const varRange = new Range(
+			originalRange.startLineNumber,
+			originalRange.startColumn,
+			originalRange.endLineNumber,
+			originalRange.startLineNumber + insertText.length
+		);
 		// check character before the start of the range. If it's not a space, add a space
 		const model = editor.getModel();
-		if (model && model.getValueInRange(new Range(originalRange.startLineNumber, originalRange.startColumn - 1, originalRange.startLineNumber, originalRange.startColumn)) !== ' ') {
+		if (
+			model &&
+			model.getValueInRange(
+				new Range(originalRange.startLineNumber, originalRange.startColumn - 1, originalRange.startLineNumber, originalRange.startColumn)
+			) !== ' '
+		) {
 			insertText = ' ' + insertText;
 		}
 		const success = editor.executeEdits('chatInsertSearch', [{ range: varRange, text: insertText + ' ' }]);
@@ -451,39 +456,34 @@ interface IContextPickItemItem extends IQuickPickItem {
 type IQuickPickServicePickItem = IGotoSymbolQuickPickItem | ISymbolQuickPickItem | IAnythingQuickPickItem;
 
 function isIContextPickItemItem(obj: unknown): obj is IContextPickItemItem {
-	return (
-		isObject(obj)
-		&& typeof (<IContextPickItemItem>obj).kind === 'string'
-		&& (<IContextPickItemItem>obj).kind === 'contextPick'
-	);
+	return isObject(obj) && typeof (<IContextPickItemItem>obj).kind === 'string' && (<IContextPickItemItem>obj).kind === 'contextPick';
 }
 
 function isIGotoSymbolQuickPickItem(obj: unknown): obj is IGotoSymbolQuickPickItem {
 	return (
-		isObject(obj)
-		&& typeof (obj as IGotoSymbolQuickPickItem).symbolName === 'string'
-		&& !!(obj as IGotoSymbolQuickPickItem).uri
-		&& !!(obj as IGotoSymbolQuickPickItem).range);
+		isObject(obj) &&
+		typeof (obj as IGotoSymbolQuickPickItem).symbolName === 'string' &&
+		!!(obj as IGotoSymbolQuickPickItem).uri &&
+		!!(obj as IGotoSymbolQuickPickItem).range
+	);
 }
 
 function isIQuickPickItemWithResource(obj: unknown): obj is IQuickPickItemWithResource {
-	return (
-		isObject(obj)
-		&& URI.isUri((obj as IQuickPickItemWithResource).resource));
+	return isObject(obj) && URI.isUri((obj as IQuickPickItemWithResource).resource);
 }
 
-function isAnythingQuickPickItemWithBrowserEditor(obj: unknown): obj is IAnythingQuickPickItem & { readonly editor: NonNullable<IAnythingQuickPickItem['editor']> } {
+function isAnythingQuickPickItemWithBrowserEditor(
+	obj: unknown
+): obj is IAnythingQuickPickItem & { readonly editor: NonNullable<IAnythingQuickPickItem['editor']> } {
 	const editor = (obj as IAnythingQuickPickItem | undefined)?.editor;
 	return editor instanceof BrowserEditorInput || (!!editor && !isEditorInput(editor) && editor.options?.override === BrowserEditorInput.EDITOR_ID);
 }
 
-
 export class AttachContextAction extends Action2 {
-
 	constructor() {
 		super({
 			id: CHAT_ATTACH_CONTEXT_ACTION_ID,
-			title: localize2('workbench.action.chat.attachContext.label.2', "Add Context..."),
+			title: localize2('workbench.action.chat.attachContext.label.2', 'Add Context...'),
 			precondition: ChatContextKeys.transcriptProgressActive.negate(),
 			icon: Codicon.addCompact,
 			category: CHAT_CATEGORY,
@@ -492,49 +492,42 @@ export class AttachContextAction extends Action2 {
 				primary: KeyMod.CtrlCmd | KeyCode.Slash,
 				weight: KeybindingWeight.EditorContrib
 			},
-			menu: [{
-				when: ContextKeyExpr.and(
-					ChatContextKeys.inQuickChat.negate(),
-					ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
-					ContextKeyExpr.or(
-						ChatContextKeys.lockedToCodingAgent.negate(),
-						ChatContextKeys.agentSupportsAttachments
-					)
-				),
-				id: MenuId.ChatInput,
-				group: 'navigation',
-				order: -1
-			}, {
-				when: ContextKeyExpr.and(
-					ChatContextKeys.inQuickChat.negate(),
-					ChatContextKeys.location.isEqualTo(ChatAgentLocation.EditorInline),
-					CTX_INLINE_CHAT_V2_ENABLED,
-					ContextKeyExpr.or(
-						ChatContextKeys.lockedToCodingAgent.negate(),
-						ChatContextKeys.agentSupportsAttachments
-					)
-				),
-				id: MenuId.ChatInput,
-				group: 'navigation',
-				order: 2
-			}, {
-				when: ContextKeyExpr.and(
-					ChatContextKeys.inQuickChat,
-					ContextKeyExpr.or(
-						ChatContextKeys.lockedToCodingAgent.negate(),
-						ChatContextKeys.agentSupportsAttachments
-					)
-				),
-				id: MenuId.ChatExecute,
-				group: 'navigation',
-				order: -1
-			}],
-
+			menu: [
+				{
+					when: ContextKeyExpr.and(
+						ChatContextKeys.inQuickChat.negate(),
+						ChatContextKeys.location.isEqualTo(ChatAgentLocation.Chat),
+						ContextKeyExpr.or(ChatContextKeys.lockedToCodingAgent.negate(), ChatContextKeys.agentSupportsAttachments)
+					),
+					id: MenuId.ChatInput,
+					group: 'navigation',
+					order: -1
+				},
+				{
+					when: ContextKeyExpr.and(
+						ChatContextKeys.inQuickChat.negate(),
+						ChatContextKeys.location.isEqualTo(ChatAgentLocation.EditorInline),
+						CTX_INLINE_CHAT_V2_ENABLED,
+						ContextKeyExpr.or(ChatContextKeys.lockedToCodingAgent.negate(), ChatContextKeys.agentSupportsAttachments)
+					),
+					id: MenuId.ChatInput,
+					group: 'navigation',
+					order: 2
+				},
+				{
+					when: ContextKeyExpr.and(
+						ChatContextKeys.inQuickChat,
+						ContextKeyExpr.or(ChatContextKeys.lockedToCodingAgent.negate(), ChatContextKeys.agentSupportsAttachments)
+					),
+					id: MenuId.ChatExecute,
+					group: 'navigation',
+					order: -1
+				}
+			]
 		});
 	}
 
 	override async run(accessor: ServicesAccessor, ...args: unknown[]): Promise<void> {
-
 		const instantiationService = accessor.get(IInstantiationService);
 		const widgetService = accessor.get(IChatWidgetService);
 		const contextKeyService = accessor.get(IContextKeyService);
@@ -556,8 +549,7 @@ export class AttachContextAction extends Action2 {
 		const quickPickItems: IContextPickItemItem[] = [];
 
 		for (const item of contextPickService.items) {
-
-			if (item.isEnabled && !await item.isEnabled(widget)) {
+			if (item.isEnabled && !(await item.isEnabled(widget))) {
 				continue;
 			}
 
@@ -566,21 +558,28 @@ export class AttachContextAction extends Action2 {
 				item,
 				label: item.label,
 				iconClass: ThemeIcon.asClassName(item.icon),
-				keybinding: item.commandId ? keybindingService.lookupKeybinding(item.commandId, contextKeyService) : undefined,
+				keybinding: item.commandId ? keybindingService.lookupKeybinding(item.commandId, contextKeyService) : undefined
 			});
 		}
 
 		instantiationService.invokeFunction(this._show.bind(this), widget, quickPickItems, context?.placeholder, anchor);
 	}
 
-	private _show(accessor: ServicesAccessor, widget: IChatWidget, additionPicks: IContextPickItemItem[] | undefined, placeholder?: string, anchor?: HTMLElement, quickInputServiceOverride?: IQuickInputService) {
+	private _show(
+		accessor: ServicesAccessor,
+		widget: IChatWidget,
+		additionPicks: IContextPickItemItem[] | undefined,
+		placeholder?: string,
+		anchor?: HTMLElement,
+		quickInputServiceOverride?: IQuickInputService
+	) {
 		const quickInputService = quickInputServiceOverride ?? accessor.get(IQuickInputService);
 		const quickChatService = accessor.get(IQuickChatService);
 		const instantiationService = accessor.get(IInstantiationService);
 		const commandService = accessor.get(ICommandService);
 
 		const providerOptions: AnythingQuickAccessProviderRunOptions = {
-			filter: (pick) => {
+			filter: pick => {
 				if (isIQuickPickItemWithResource(pick) && pick.resource) {
 					return instantiationService.invokeFunction(accessor => isSupportedChatFileScheme(accessor, pick.resource!.scheme));
 				}
@@ -588,13 +587,10 @@ export class AttachContextAction extends Action2 {
 			},
 			additionPicks,
 			handleAccept: async (item: IQuickPickServicePickItem | IContextPickItemItem, isBackgroundAccept: boolean) => {
-
 				if (isIContextPickItemItem(item)) {
-
 					let isDone = true;
 					if (item.item.type === 'valuePick') {
 						this._handleContextPick(item.item, widget);
-
 					} else if (item.item.type === 'pickerPick') {
 						isDone = await this._handleContextPickerItem(quickInputService, commandService, item.item, widget, anchor);
 					}
@@ -604,7 +600,6 @@ export class AttachContextAction extends Action2 {
 						instantiationService.invokeFunction(this._show.bind(this), widget, additionPicks, placeholder, anchor, quickInputServiceOverride);
 						return;
 					}
-
 				} else {
 					instantiationService.invokeFunction(this._handleQPPick.bind(this), widget, isBackgroundAccept, item);
 				}
@@ -615,15 +610,11 @@ export class AttachContextAction extends Action2 {
 		};
 
 		quickInputService.quickAccess.show('', {
-			enabledProviderPrefixes: [
-				AnythingQuickAccessProvider.PREFIX,
-				SymbolsQuickAccessProvider.PREFIX,
-				AbstractGotoSymbolQuickAccessProvider.PREFIX
-			],
+			enabledProviderPrefixes: [AnythingQuickAccessProvider.PREFIX, SymbolsQuickAccessProvider.PREFIX, AbstractGotoSymbolQuickAccessProvider.PREFIX],
 			placeholder: placeholder ?? localize('chatContext.attach.placeholder', 'Search attachments'),
 			providerOptions,
 			anchor,
-			anchorPosition: anchor ? 'above' : undefined,
+			anchorPosition: anchor ? 'above' : undefined
 		});
 	}
 
@@ -683,10 +674,9 @@ export class AttachContextAction extends Action2 {
 				id: JSON.stringify({ uri: pick.uri, range: pick.range.decoration }),
 				value: { uri: pick.uri, range: pick.range.decoration },
 				fullName: pick.label,
-				name: pick.symbolName!,
+				name: pick.symbolName!
 			});
 		}
-
 
 		widget.attachmentModel.addContext(...toAttach);
 
@@ -698,7 +688,6 @@ export class AttachContextAction extends Action2 {
 	}
 
 	private async _handleContextPick(item: IChatContextValueItem, widget: IChatWidget) {
-
 		const value = await item.asAttachment(widget);
 		if (Array.isArray(value)) {
 			widget.attachmentModel.addContext(...value);
@@ -707,8 +696,13 @@ export class AttachContextAction extends Action2 {
 		}
 	}
 
-	private async _handleContextPickerItem(quickInputService: IQuickInputService, commandService: ICommandService, item: IChatContextPickerItem, widget: IChatWidget, anchor?: HTMLElement): Promise<boolean> {
-
+	private async _handleContextPickerItem(
+		quickInputService: IQuickInputService,
+		commandService: ICommandService,
+		item: IChatContextPickerItem,
+		widget: IChatWidget,
+		anchor?: HTMLElement
+	): Promise<boolean> {
 		const pickerConfig = item.asPicker(widget);
 
 		const store = new DisposableStore();
@@ -717,11 +711,13 @@ export class AttachContextAction extends Action2 {
 			label: localize('goBack', 'Go back ↩'),
 			alwaysShow: true
 		};
-		const configureItem = pickerConfig.configure ? {
-			label: pickerConfig.configure.label,
-			commandId: pickerConfig.configure.commandId,
-			alwaysShow: true
-		} : undefined;
+		const configureItem = pickerConfig.configure
+			? {
+					label: pickerConfig.configure.label,
+					commandId: pickerConfig.configure.commandId,
+					alwaysShow: true
+				}
+			: undefined;
 		const extraPicks: QuickPickItem[] = [{ type: 'separator' }];
 		if (configureItem) {
 			extraPicks.push(configureItem);
@@ -745,9 +741,9 @@ export class AttachContextAction extends Action2 {
 		qp.show();
 
 		if (isThenable(pickerConfig.picks)) {
-			const items = await (pickerConfig.picks.then(value => {
+			const items = await pickerConfig.picks.then(value => {
 				return ([] as QuickPickItem[]).concat(value, extraPicks);
-			}));
+			});
 
 			qp.items = items;
 			qp.busy = false;
@@ -756,11 +752,13 @@ export class AttachContextAction extends Action2 {
 			store.add(qp.onDidChangeValue(() => query.set(qp.value, undefined)));
 
 			const picksObservable = pickerConfig.picks(query, cts.token);
-			store.add(autorun(reader => {
-				const { busy, picks } = picksObservable.read(reader);
-				qp.items = ([] as QuickPickItem[]).concat(picks, extraPicks);
-				qp.busy = busy;
-			}));
+			store.add(
+				autorun(reader => {
+					const { busy, picks } = picksObservable.read(reader);
+					qp.items = ([] as QuickPickItem[]).concat(picks, extraPicks);
+					qp.busy = busy;
+				})
+			);
 		}
 
 		if (cts.token.isCancellationRequested) {
@@ -771,45 +769,51 @@ export class AttachContextAction extends Action2 {
 		const defer = new DeferredPromise<boolean>();
 		const addPromises: Promise<void>[] = [];
 
-		store.add(qp.onDidAccept(async e => {
-			const noop = 'noop';
-			const [selected] = qp.selectedItems;
-			if (isChatContextPickerPickItem(selected)) {
-				const attachment = selected.asAttachment();
-				if (!attachment || attachment === noop) {
-					return;
+		store.add(
+			qp.onDidAccept(async e => {
+				const noop = 'noop';
+				const [selected] = qp.selectedItems;
+				if (isChatContextPickerPickItem(selected)) {
+					const attachment = selected.asAttachment();
+					if (!attachment || attachment === noop) {
+						return;
+					}
+					if (isThenable(attachment)) {
+						addPromises.push(
+							attachment.then(v => {
+								if (v !== noop) {
+									widget.attachmentModel.addContext(...asArray(v));
+								}
+							})
+						);
+					} else {
+						widget.attachmentModel.addContext(...asArray(attachment));
+					}
 				}
-				if (isThenable(attachment)) {
-					addPromises.push(attachment.then(v => {
-						if (v !== noop) {
-							widget.attachmentModel.addContext(...asArray(v));
-						}
-					}));
-				} else {
-					widget.attachmentModel.addContext(...asArray(attachment));
+				if (selected === goBackItem) {
+					if (pickerConfig.goBack?.()) {
+						// Custom goBack handled the navigation, stay in the picker
+						return; // Don't complete, keep picker open
+					}
+					// Default behavior: go back to main picker
+					defer.complete(false);
 				}
-			}
-			if (selected === goBackItem) {
-				if (pickerConfig.goBack?.()) {
-					// Custom goBack handled the navigation, stay in the picker
-					return; // Don't complete, keep picker open
+				if (selected === configureItem) {
+					defer.complete(true);
+					commandService.executeCommand(configureItem.commandId);
 				}
-				// Default behavior: go back to main picker
-				defer.complete(false);
-			}
-			if (selected === configureItem) {
-				defer.complete(true);
-				commandService.executeCommand(configureItem.commandId);
-			}
-			if (!e.inBackground) {
-				defer.complete(true);
-			}
-		}));
+				if (!e.inBackground) {
+					defer.complete(true);
+				}
+			})
+		);
 
-		store.add(qp.onDidHide(() => {
-			defer.complete(true);
-			pickerConfig.dispose?.();
-		}));
+		store.add(
+			qp.onDidHide(() => {
+				defer.complete(true);
+				pickerConfig.dispose?.();
+			})
+		);
 
 		try {
 			const result = await defer.p;

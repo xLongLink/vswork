@@ -36,4 +36,3 @@ export async function deactivate(): Promise<void> {
 		client = undefined;
 	}
 }
-

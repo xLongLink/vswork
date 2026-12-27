@@ -73,7 +73,7 @@ export const enum McpServerAllowResult {
 	/** Blocked because it matches a deny entry (deny always wins). */
 	Denied,
 	/** Blocked because an allowlist is configured and it matches no entry. */
-	NotAllowed,
+	NotAllowed
 }
 
 /**
@@ -114,13 +114,20 @@ export function isMcpServerMatched(matchers: readonly IMcpServerMatcher[] | unde
  * Evaluates one allowlist layer using the runtime's transport-specific name fallback; deny entries
  * remain additive. An unset allowlist imposes no restriction, while an empty allowlist admits none.
  */
-export function checkMcpServerAllowed(allowlist: readonly IMcpServerMatcher[] | undefined, denylist: readonly IMcpServerMatcher[] | undefined, identity: IMcpServerIdentity): McpServerAllowResult {
+export function checkMcpServerAllowed(
+	allowlist: readonly IMcpServerMatcher[] | undefined,
+	denylist: readonly IMcpServerMatcher[] | undefined,
+	identity: IMcpServerIdentity
+): McpServerAllowResult {
 	if (isMcpServerMatched(denylist, identity)) {
 		return McpServerAllowResult.Denied;
 	}
-	const transportMatchers = identity.url !== undefined
-		? allowlist?.filter(matcher => isString(matcher.serverUrl))
-		: identity.command !== undefined ? allowlist?.filter(matcher => Array.isArray(matcher.serverCommand)) : undefined;
+	const transportMatchers =
+		identity.url !== undefined
+			? allowlist?.filter(matcher => isString(matcher.serverUrl))
+			: identity.command !== undefined
+				? allowlist?.filter(matcher => Array.isArray(matcher.serverCommand))
+				: undefined;
 	if (allowlist !== undefined && !isMcpServerMatched(transportMatchers?.length ? transportMatchers : allowlist, identity)) {
 		return McpServerAllowResult.NotAllowed;
 	}

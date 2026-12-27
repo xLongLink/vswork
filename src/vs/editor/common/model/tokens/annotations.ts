@@ -38,7 +38,6 @@ export interface IAnnotatedString<T> {
 }
 
 export class AnnotatedString<T> implements IAnnotatedString<T> {
-
 	/**
 	 * Annotations are non intersecting and contiguous in the array.
 	 */
@@ -76,7 +75,7 @@ export class AnnotatedString<T> implements IAnnotatedString<T> {
 
 	private _getStartIndexOfIntersectingAnnotation(offset: number): number {
 		// Find index to the left of the offset
-		const startIndexWhereToReplace = binarySearch2(this._annotations.length, (index) => {
+		const startIndexWhereToReplace = binarySearch2(this._annotations.length, index => {
 			return this._annotations[index].range.start - offset;
 		});
 		let startIndex: number;
@@ -100,7 +99,7 @@ export class AnnotatedString<T> implements IAnnotatedString<T> {
 
 	private _getEndIndexOfIntersectingAnnotation(offset: number): number {
 		// Find index to the right of the offset
-		const endIndexWhereToReplace = binarySearch2(this._annotations.length, (index) => {
+		const endIndexWhereToReplace = binarySearch2(this._annotations.length, index => {
 			return this._annotations[index].range.endExclusive - offset;
 		});
 		let endIndexExclusive: number;
@@ -182,7 +181,7 @@ export class AnnotatedString<T> implements IAnnotatedString<T> {
 				let r = annotation.range;
 
 				// Inserted text will extend the first intersecting annotation, if the edit truly overlaps it
-				const shouldExtend = i === 0 && (e.replaceRange.endExclusive > r.start) && (e.replaceRange.start < r.endExclusive);
+				const shouldExtend = i === 0 && e.replaceRange.endExclusive > r.start && e.replaceRange.start < r.endExclusive;
 				// Annotation shrinks by the overlap then grows with the new text length
 				const overlap = r.intersect(e.replaceRange)!.length;
 				r = r.deltaEnd(-overlap + (shouldExtend ? e.newText.length : 0));
@@ -247,7 +246,6 @@ export type ISerializedAnnotation<TSerializedProperty extends DefinedValue> = {
 };
 
 export class AnnotationsUpdate<T> {
-
 	public static create<T>(annotations: IAnnotationUpdate<T>[]): AnnotationsUpdate<T> {
 		return new AnnotationsUpdate(annotations);
 	}
@@ -268,7 +266,9 @@ export class AnnotationsUpdate<T> {
 		this._annotations = annotatedString.getAllAnnotations();
 	}
 
-	public serialize<TSerializedProperty extends DefinedValue>(serializingFunc: (annotation: T) => TSerializedProperty): ISerializedAnnotation<TSerializedProperty>[] {
+	public serialize<TSerializedProperty extends DefinedValue>(
+		serializingFunc: (annotation: T) => TSerializedProperty
+	): ISerializedAnnotation<TSerializedProperty>[] {
 		return this._annotations.map(annotation => {
 			const range = { start: annotation.range.start, endExclusive: annotation.range.endExclusive };
 			if (!annotation.annotation) {
@@ -278,7 +278,10 @@ export class AnnotationsUpdate<T> {
 		});
 	}
 
-	static deserialize<T, TSerializedProperty extends DefinedValue>(serializedAnnotations: ISerializedAnnotation<TSerializedProperty>[], deserializingFunc: (annotation: TSerializedProperty) => T): AnnotationsUpdate<T> {
+	static deserialize<T, TSerializedProperty extends DefinedValue>(
+		serializedAnnotations: ISerializedAnnotation<TSerializedProperty>[],
+		deserializingFunc: (annotation: TSerializedProperty) => T
+	): AnnotationsUpdate<T> {
 		const annotations: IAnnotationUpdate<T>[] = serializedAnnotations.map(serializedAnnotation => {
 			const range = new OffsetRange(serializedAnnotation.range.start, serializedAnnotation.range.endExclusive);
 			if (!serializedAnnotation.annotation) {

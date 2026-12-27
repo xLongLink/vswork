@@ -41,20 +41,22 @@ export interface WorkflowRun {
 	/** Associated check-suite ID, when reported. */
 	readonly check_suite_id?: number;
 	/** Open PRs matching the head SHA or branch, not proof they triggered the run; may be null. */
-	readonly pull_requests: readonly {
-		/** Repository-local PR number. */
-		readonly number: number;
-		/** PR head recorded by the run. */
-		readonly head: {
-			/** Head commit SHA. */
-			readonly sha: string;
-		};
-		/** PR base recorded by the run. */
-		readonly base: {
-			/** Base commit SHA. */
-			readonly sha: string;
-		};
-	}[] | null;
+	readonly pull_requests:
+		| readonly {
+				/** Repository-local PR number. */
+				readonly number: number;
+				/** PR head recorded by the run. */
+				readonly head: {
+					/** Head commit SHA. */
+					readonly sha: string;
+				};
+				/** PR base recorded by the run. */
+				readonly base: {
+					/** Base commit SHA. */
+					readonly sha: string;
+				};
+		  }[]
+		| null;
 	/** Creation timestamp. */
 	readonly created_at: string;
 	/** Last update timestamp. */
@@ -123,28 +125,32 @@ export interface WorkflowJobsPage {
 }
 
 /** Workflow-run listing filters. */
-export type ListWorkflowRunsOptions = ApiPaginationOptions<PageOptions & {
-	/** Triggering actor login. */
-	readonly actor?: string;
-	/** Head branch filter. */
-	readonly branch?: string;
-	/** Triggering event filter. */
-	readonly event?: string;
-	/** Lifecycle or outcome filter accepted by the endpoint. */
-	readonly status?: CheckStatus | CheckConclusion | 'stale';
-	/** Exact head commit SHA. */
-	readonly head_sha?: string;
-	/** GitHub date/range filter on run creation. */
-	readonly created?: string;
-	/** Whether PR-associated runs should be excluded. */
-	readonly exclude_pull_requests?: boolean;
-}>;
+export type ListWorkflowRunsOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Triggering actor login. */
+		readonly actor?: string;
+		/** Head branch filter. */
+		readonly branch?: string;
+		/** Triggering event filter. */
+		readonly event?: string;
+		/** Lifecycle or outcome filter accepted by the endpoint. */
+		readonly status?: CheckStatus | CheckConclusion | 'stale';
+		/** Exact head commit SHA. */
+		readonly head_sha?: string;
+		/** GitHub date/range filter on run creation. */
+		readonly created?: string;
+		/** Whether PR-associated runs should be excluded. */
+		readonly exclude_pull_requests?: boolean;
+	}
+>;
 
 /** Job-list filters for a run, not an attempt-specific listing. */
-export type ListWorkflowJobsOptions = ApiPaginationOptions<PageOptions & {
-	/** Latest attempt's jobs or jobs from all attempts. */
-	readonly filter?: 'latest' | 'all';
-}>;
+export type ListWorkflowJobsOptions = ApiPaginationOptions<
+	PageOptions & {
+		/** Latest attempt's jobs or jobs from all attempts. */
+		readonly filter?: 'latest' | 'all';
+	}
+>;
 
 /** Selection of a workflow run attempt. */
 export interface GetWorkflowRunOptions extends ApiRequestOptions {
@@ -158,10 +164,8 @@ export interface RerunOptions extends ApiRequestOptions {
 	readonly enableDebugLogging?: boolean;
 }
 
-
 /** Operations for workflow runs, jobs, log URLs, reruns, and cancellation. */
 export interface IActionsClient {
-
 	/** GET /repos/{owner}/{repo}/actions/runs: list one page of workflow runs. */
 	listRuns(repository: RepositoryRef, cancellationToken: CancellationToken, options?: ListWorkflowRunsOptions): Promise<WorkflowRunsPage>;
 
@@ -172,7 +176,13 @@ export interface IActionsClient {
 	listJobs(repository: RepositoryRef, runId: number, cancellationToken: CancellationToken, options?: ListWorkflowJobsOptions): Promise<WorkflowJobsPage>;
 
 	/** GET /repos/{owner}/{repo}/actions/runs/{id}/attempts/{attempt}/jobs: list one page of jobs for a specific attempt. */
-	listJobsForAttempt(repository: RepositoryRef, runId: number, attempt: number, cancellationToken: CancellationToken, options?: ApiPaginationOptions<PageOptions>): Promise<WorkflowJobsPage>;
+	listJobsForAttempt(
+		repository: RepositoryRef,
+		runId: number,
+		attempt: number,
+		cancellationToken: CancellationToken,
+		options?: ApiPaginationOptions<PageOptions>
+	): Promise<WorkflowJobsPage>;
 
 	/** GET /repos/{owner}/{repo}/actions/jobs/{id}: read one job. */
 	getJob(repository: RepositoryRef, jobId: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<WorkflowJob>;

@@ -33,11 +33,13 @@ function main(argv: string[]): void {
 	const askpassType = process.env['VSCODE_GIT_ASKPASS_TYPE'] as 'https' | 'ssh';
 
 	const ipcClient = new IPCClient('askpass');
-	ipcClient.call({ askpassType, argv })
+	ipcClient
+		.call({ askpassType, argv })
 		.then(res => {
 			fs.writeFileSync(output, res + '\n');
 			setTimeout(() => process.exit(0), 0);
-		}).catch(err => fatal(err));
+		})
+		.catch(err => fatal(err));
 }
 
 main(process.argv);

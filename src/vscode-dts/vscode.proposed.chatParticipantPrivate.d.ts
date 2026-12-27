@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * The location at which the chat is happening.
 	 */
@@ -24,11 +23,10 @@ declare module 'vscode' {
 		/**
 		 * Code editor inline chat
 		 */
-		Editor = 4,
+		Editor = 4
 	}
 
 	export class ChatRequestEditorData {
-
 		readonly editor: TextEditor;
 
 		//TODO@API should be the editor
@@ -178,7 +176,7 @@ declare module 'vscode' {
 	export enum ChatRequestEditedFileEventKind {
 		Keep = 1,
 		Undo = 2,
-		UserModification = 3,
+		UserModification = 3
 	}
 
 	export interface ChatRequestEditedFileEvent {
@@ -248,7 +246,18 @@ declare module 'vscode' {
 		/**
 		 * @hidden
 		 */
-		constructor(prompt: string, command: string | undefined, references: ChatPromptReference[], participant: string, toolReferences: ChatLanguageModelToolReference[], editedFileEvents: ChatRequestEditedFileEvent[] | undefined, id: string | undefined, modelId: string | undefined, modeInstructions2: ChatRequestModeInstructions | undefined, isSystemInitiated?: boolean);
+		constructor(
+			prompt: string,
+			command: string | undefined,
+			references: ChatPromptReference[],
+			participant: string,
+			toolReferences: ChatLanguageModelToolReference[],
+			editedFileEvents: ChatRequestEditedFileEvent[] | undefined,
+			id: string | undefined,
+			modelId: string | undefined,
+			modeInstructions2: ChatRequestModeInstructions | undefined,
+			isSystemInitiated?: boolean
+		);
 	}
 
 	export class ChatResponseTurn2 {
@@ -260,7 +269,14 @@ declare module 'vscode' {
 		/**
 		 * The content that was received from the chat participant. Only the stream parts that represent actual content (not metadata) are represented.
 		 */
-		readonly response: ReadonlyArray<ChatResponseMarkdownPart | ChatResponseFileTreePart | ChatResponseAnchorPart | ChatResponseCommandButtonPart | ExtendedChatResponsePart | ChatToolInvocationPart>;
+		readonly response: ReadonlyArray<
+			| ChatResponseMarkdownPart
+			| ChatResponseFileTreePart
+			| ChatResponseAnchorPart
+			| ChatResponseCommandButtonPart
+			| ExtendedChatResponsePart
+			| ChatToolInvocationPart
+		>;
 
 		/**
 		 * The result that was received from the chat participant.
@@ -277,7 +293,13 @@ declare module 'vscode' {
 		 */
 		readonly command?: string;
 
-		constructor(response: ReadonlyArray<ChatResponseMarkdownPart | ChatResponseFileTreePart | ChatResponseAnchorPart | ChatResponseCommandButtonPart | ExtendedChatResponsePart>, result: ChatResult, participant: string);
+		constructor(
+			response: ReadonlyArray<
+				ChatResponseMarkdownPart | ChatResponseFileTreePart | ChatResponseAnchorPart | ChatResponseCommandButtonPart | ExtendedChatResponsePart
+			>,
+			result: ChatResult,
+			participant: string
+		);
 	}
 
 	export interface ChatParticipant {
@@ -287,7 +309,7 @@ declare module 'vscode' {
 	export enum ChatErrorLevel {
 		Info = 0,
 		Warning = 1,
-		Error = 2,
+		Error = 2
 	}
 
 	export interface ChatErrorDetails {
@@ -315,7 +337,11 @@ declare module 'vscode' {
 	}
 
 	export namespace chat {
-		export function createDynamicChatParticipant(id: string, dynamicProps: DynamicChatParticipantProps, handler: ChatExtendedRequestHandler): ChatParticipant;
+		export function createDynamicChatParticipant(
+			id: string,
+			dynamicProps: DynamicChatParticipantProps,
+			handler: ChatExtendedRequestHandler
+		): ChatParticipant;
 	}
 
 	/**
@@ -423,7 +449,12 @@ declare module 'vscode' {
 	}
 
 	export interface ChatParticipantDetectionProvider {
-		provideParticipantDetection(chatRequest: ChatRequest, context: ChatContext, options: { participants?: ChatParticipantMetadata[]; location: ChatLocation }, token: CancellationToken): ProviderResult<ChatParticipantDetectionResult>;
+		provideParticipantDetection(
+			chatRequest: ChatRequest,
+			context: ChatContext,
+			options: { participants?: ChatParticipantMetadata[]; location: ChatLocation },
+			token: CancellationToken
+		): ProviderResult<ChatParticipantDetectionResult>;
 	}
 
 	export namespace chat {

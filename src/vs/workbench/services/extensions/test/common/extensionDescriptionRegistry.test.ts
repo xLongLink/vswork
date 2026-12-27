@@ -10,7 +10,6 @@ import { ExtensionIdentifier, IExtensionDescription, TargetPlatform } from '../.
 import { ExtensionDescriptionRegistry, IActivationEventsReader } from '../../common/extensionDescriptionRegistry.js';
 
 suite('ExtensionDescriptionRegistry', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('allow removing and adding the same extension at a different version', () => {
@@ -48,7 +47,7 @@ suite('ExtensionDescriptionRegistry', () => {
 			targetPlatform: TargetPlatform.UNDEFINED,
 			extensionDependencies: [],
 			enabledApiProposals: undefined,
-			preRelease: false,
+			preRelease: false
 		};
 	}
 });

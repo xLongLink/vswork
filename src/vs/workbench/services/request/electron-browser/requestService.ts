@@ -16,15 +16,14 @@ import { windowLogGroup } from '../../log/common/logConstants.js';
 import { LogService } from '../../../../platform/log/common/logService.js';
 
 export class NativeRequestService extends AbstractRequestService implements IRequestService {
-
 	declare readonly _serviceBrand: undefined;
 
 	constructor(
 		@INativeHostService private readonly nativeHostService: INativeHostService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ILoggerService loggerService: ILoggerService,
+		@ILoggerService loggerService: ILoggerService
 	) {
-		const logger = loggerService.createLogger(`network`, { name: localize('network', "Network"), group: windowLogGroup });
+		const logger = loggerService.createLogger(`network`, { name: localize('network', 'Network'), group: windowLogGroup });
 		const logService = new LogService(logger);
 		super(logService);
 		this._register(logger);

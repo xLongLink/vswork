@@ -27,7 +27,6 @@ import { getCanvasReferenceKey, ICanvas, ICanvasReference } from '../../../commo
  * and offers to close the canvas itself when its host can.
  */
 export class CanvasesPillControl extends Disposable {
-
 	/** Whether canvases are enabled and the chat can show them, so its input should offer the canvases pill. */
 	readonly offered: IObservable<boolean>;
 	readonly sections: IObservable<readonly IChatPillSection[]>;
@@ -39,16 +38,16 @@ export class CanvasesPillControl extends Disposable {
 		context: IObservable<ICanvasContext | undefined>,
 		@IConfigurationService configurationService: IConfigurationService,
 		@ICommandService private readonly commandService: ICommandService,
-		@INotificationService private readonly notificationService: INotificationService,
+		@INotificationService private readonly notificationService: INotificationService
 	) {
 		super();
 
 		const enabled = observableFromEvent(
 			this,
 			Event.filter(configurationService.onDidChangeConfiguration, event => event.affectsConfiguration(CanvasesEnabledSettingId)),
-			() => configurationService.getValue<boolean>(CanvasesEnabledSettingId) === true,
+			() => configurationService.getValue<boolean>(CanvasesEnabledSettingId) === true
 		);
-		const offeredContext = derived(this, reader => enabled.read(reader) ? context.read(reader) : undefined);
+		const offeredContext = derived(this, reader => (enabled.read(reader) ? context.read(reader) : undefined));
 		this.offered = derived(this, reader => offeredContext.read(reader) !== undefined);
 		this.sections = derived(this, reader => {
 			const current = offeredContext.read(reader);
@@ -67,12 +66,12 @@ export class CanvasesPillControl extends Disposable {
 					id: getCanvasReferenceKey(reference),
 					label,
 					...(canvas.icon ? { iconClasses: reader.store.add(acquireCanvasIconClasses(canvas.icon)).classes } : { icon: Codicon.preview }),
-					ariaLabel: localize('canvasesPill.open', "Open canvas {0}", label),
+					ariaLabel: localize('canvasesPill.open', 'Open canvas {0}', label),
 					...(closeAction ? { promotedAction: closeAction } : {}),
-					open: () => this.revealCanvas(reference, label),
+					open: () => this.revealCanvas(reference, label)
 				};
 			});
-			return [{ title: localize('canvasesPill.title', "Canvases"), entries }];
+			return [{ title: localize('canvasesPill.title', 'Canvases'), entries }];
 		});
 	}
 
@@ -82,17 +81,20 @@ export class CanvasesPillControl extends Disposable {
 			return undefined;
 		}
 		const key = getCanvasReferenceKey(reference);
-		return withChatPillHoverLabel(toAction({
-			id: `canvasesPill.close.${canvas.resource.toString()}`,
-			label: localize('canvasesPill.close', "Close Canvas {0}", label),
-			class: ThemeIcon.asClassName(Codicon.close),
-			run: () => this.closeCanvas(key, label, () => closeCanvas(canvas)),
-		}), localize('canvasesPill.closeHoverLabel', "Close Canvas"));
+		return withChatPillHoverLabel(
+			toAction({
+				id: `canvasesPill.close.${canvas.resource.toString()}`,
+				label: localize('canvasesPill.close', 'Close Canvas {0}', label),
+				class: ThemeIcon.asClassName(Codicon.close),
+				run: () => this.closeCanvas(key, label, () => closeCanvas(canvas))
+			}),
+			localize('canvasesPill.closeHoverLabel', 'Close Canvas')
+		);
 	}
 
 	private revealCanvas(reference: ICanvasReference, label: string): void {
 		void this.commandService.executeCommand(REVEAL_CANVAS_COMMAND_ID, reference).catch(error => {
-			this.notificationService.error(localize('canvasesPill.openFailed', "Could not open canvas {0}: {1}", label, toErrorMessage(error)));
+			this.notificationService.error(localize('canvasesPill.openFailed', 'Could not open canvas {0}: {1}', label, toErrorMessage(error)));
 		});
 	}
 
@@ -103,9 +105,9 @@ export class CanvasesPillControl extends Disposable {
 		this.closingCanvases.add(key);
 		try {
 			await close();
-			status(localize('canvasesPill.closed', "Closed canvas {0}.", label));
+			status(localize('canvasesPill.closed', 'Closed canvas {0}.', label));
 		} catch (error) {
-			this.notificationService.error(localize('canvasesPill.closeFailed', "Could not close canvas {0}: {1}", label, toErrorMessage(error)));
+			this.notificationService.error(localize('canvasesPill.closeFailed', 'Could not close canvas {0}: {1}', label, toErrorMessage(error)));
 		} finally {
 			this.closingCanvases.delete(key);
 		}

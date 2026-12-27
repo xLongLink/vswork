@@ -8,7 +8,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { linkPresentationProviderKinds } from '../../browser/dataChannelService.js';
 
 suite('DataChannelService', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('link presentation contribution supports chat kind', () => {

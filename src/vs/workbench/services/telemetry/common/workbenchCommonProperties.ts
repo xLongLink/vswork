@@ -21,7 +21,7 @@ export function resolveWorkbenchCommonProperties(
 	sqmId: string,
 	devDeviceId: string,
 	isInternalTelemetry: boolean,
-	process: INodeProcess,
+	process: INodeProcess
 ): ICommonProperties {
 	const { commit, version, date: releaseDate } = productService ?? {};
 	const result = resolveCommonProperties(release, hostname, process.arch, commit, version, machineId, sqmId, devDeviceId, isInternalTelemetry, releaseDate);

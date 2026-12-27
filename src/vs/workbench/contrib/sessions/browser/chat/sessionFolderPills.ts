@@ -25,7 +25,10 @@ export interface ISessionFolderPillsInput {
 	addAttachments(...attachments: IChatRequestVariableEntry[]): void;
 }
 
-type SessionFolderPillsPicker = Pick<WorkspacePicker, 'addedSessionFolderUris' | 'isRestoringSelection' | 'onDidChangeSelection' | 'removeSessionFolder' | 'resetSessionFolders'>;
+type SessionFolderPillsPicker = Pick<
+	WorkspacePicker,
+	'addedSessionFolderUris' | 'isRestoringSelection' | 'onDidChangeSelection' | 'removeSessionFolder' | 'resetSessionFolders'
+>;
 
 /**
  * Shows the folders the user added to the session of a picker's selection as pills in a composer's input, which the user
@@ -33,7 +36,6 @@ type SessionFolderPillsPicker = Pick<WorkspacePicker, 'addedSessionFolderUris' |
  * input is never touched once this is disposed with its composer.
  */
 export class SessionFolderPills extends Disposable {
-
 	private _updating = false;
 	/** Whether the input is cleared for a send, which takes the pills of the folders the session is sent with. */
 	private _sending = false;
@@ -45,22 +47,24 @@ export class SessionFolderPills extends Disposable {
 		private readonly _picker: SessionFolderPillsPicker,
 		private readonly _input: ISessionFolderPillsInput,
 		private readonly _extUri: IExtUri,
-		onDidRemoveFolder: () => void,
+		onDidRemoveFolder: () => void
 	) {
 		super();
 		this._register(this._picker.onDidChangeSelection(() => this._update()));
-		this._register(this._input.onDidRemoveAttachments(removed => {
-			for (const pill of removed) {
-				if (pill.id.startsWith(SESSION_FOLDER_CONTEXT_ID_PREFIX) && URI.isUri(pill.value)) {
-					const before = this._picker.addedSessionFolderUris.length;
-					this._picker.removeSessionFolder(pill.value);
-					// Not for a pill of a folder the session no longer had, such as one the pills are updated to drop
-					if (this._picker.addedSessionFolderUris.length < before) {
-						onDidRemoveFolder();
+		this._register(
+			this._input.onDidRemoveAttachments(removed => {
+				for (const pill of removed) {
+					if (pill.id.startsWith(SESSION_FOLDER_CONTEXT_ID_PREFIX) && URI.isUri(pill.value)) {
+						const before = this._picker.addedSessionFolderUris.length;
+						this._picker.removeSessionFolder(pill.value);
+						// Not for a pill of a folder the session no longer had, such as one the pills are updated to drop
+						if (this._picker.addedSessionFolderUris.length < before) {
+							onDidRemoveFolder();
+						}
 					}
 				}
-			}
-		}));
+			})
+		);
 		// The input's attachments are replaced, such as by a restored draft: show the folders again. Once the change is
 		// handled: a user's removal of a pill changes the attachments before it says which pill the user removed.
 		const updateAfterAttachmentChange = this._register(new RunOnceScheduler(() => this._update(), 0));
@@ -107,13 +111,15 @@ export class SessionFolderPills extends Disposable {
 				this._input.removeAttachment(pill.id);
 			}
 			if (missing.length) {
-				this._input.addAttachments(...missing.map(folder => ({
-					kind: 'directory' as const,
-					id: `${SESSION_FOLDER_CONTEXT_ID_PREFIX}${folder.toString()}`,
-					name: basename(folder),
-					fullName: folder.fsPath,
-					value: folder,
-				})));
+				this._input.addAttachments(
+					...missing.map(folder => ({
+						kind: 'directory' as const,
+						id: `${SESSION_FOLDER_CONTEXT_ID_PREFIX}${folder.toString()}`,
+						name: basename(folder),
+						fullName: folder.fsPath,
+						value: folder
+					}))
+				);
 			}
 		} finally {
 			this._updating = false;

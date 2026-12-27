@@ -79,7 +79,10 @@ export const JavaLibrariesToLookFor: { predicate: (groupId: string, artifactId: 
 	// azure open ai
 	{ 'predicate': (groupId, artifactId) => groupId === 'com.azure' && artifactId === 'azure-ai-openai', 'tag': 'azure-openai' },
 	// Azure Functions
-	{ 'predicate': (groupId, artifactId) => groupId === 'com.microsoft.azure.functions' && artifactId === 'azure-functions-java-library', 'tag': 'azure-functions' },
+	{
+		'predicate': (groupId, artifactId) => groupId === 'com.microsoft.azure.functions' && artifactId === 'azure-functions-java-library',
+		'tag': 'azure-functions'
+	},
 	// quarkus
 	{ 'predicate': (groupId, artifactId) => groupId === 'io.quarkus', 'tag': 'quarkus' },
 	// microprofile

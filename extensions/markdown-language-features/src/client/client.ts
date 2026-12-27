@@ -20,14 +20,10 @@ function toLspRange(range: vscode.Range): lsp.Range {
 }
 
 export class MdLanguageClient implements IDisposable {
-
 	readonly #client: lsp.BaseLanguageClient;
 	readonly #workspace: VsCodeMdWorkspace;
 
-	constructor(
-		client: lsp.BaseLanguageClient,
-		workspace: VsCodeMdWorkspace,
-	) {
+	constructor(client: lsp.BaseLanguageClient, workspace: VsCodeMdWorkspace) {
 		this.#client = client;
 		this.#workspace = workspace;
 	}
@@ -50,48 +46,55 @@ export class MdLanguageClient implements IDisposable {
 	}
 
 	prepareUpdatePastedLinks(doc: vscode.Uri, ranges: readonly vscode.Range[], token: vscode.CancellationToken) {
-		return this.#client.sendRequest(proto.prepareUpdatePastedLinks, {
-			uri: doc.toString(),
-			ranges: ranges.map(toLspRange),
-		}, token);
+		return this.#client.sendRequest(
+			proto.prepareUpdatePastedLinks,
+			{
+				uri: doc.toString(),
+				ranges: ranges.map(toLspRange)
+			},
+			token
+		);
 	}
 
 	getUpdatePastedLinksEdit(pastingIntoDoc: vscode.Uri, edits: readonly vscode.TextEdit[], metadata: string, token: vscode.CancellationToken) {
-		return this.#client.sendRequest(proto.getUpdatePastedLinksEdit, {
-			metadata,
-			pasteIntoDoc: pastingIntoDoc.toString(),
-			edits: edits.map(edit => lsp.TextEdit.replace(toLspRange(edit.range), edit.newText)),
-		}, token);
+		return this.#client.sendRequest(
+			proto.getUpdatePastedLinksEdit,
+			{
+				metadata,
+				pasteIntoDoc: pastingIntoDoc.toString(),
+				edits: edits.map(edit => lsp.TextEdit.replace(toLspRange(edit.range), edit.newText))
+			},
+			token
+		);
 	}
 }
 
 export async function startClient(factory: LanguageClientConstructor, parser: IMdParser): Promise<MdLanguageClient> {
-
 	const mdFileGlob = `**/*.{${markdownFileExtensions.join(',')}}`;
 
 	const clientOptions: lsp.LanguageClientOptions = {
 		documentSelector: markdownLanguageIds,
 		synchronize: {
 			configurationSection: ['markdown'],
-			fileEvents: vscode.workspace.createFileSystemWatcher(mdFileGlob),
+			fileEvents: vscode.workspace.createFileSystemWatcher(mdFileGlob)
 		},
 		initializationOptions: {
 			markdownFileExtensions,
-			i10lLocation: vscode.l10n.uri?.toJSON(),
+			i10lLocation: vscode.l10n.uri?.toJSON()
 		},
 		diagnosticPullOptions: {
 			onChange: true,
 			onTabs: true,
 			match(_documentSelector, resource) {
 				return looksLikeMarkdownPath(resource);
-			},
+			}
 		},
 		markdown: {
-			supportHtml: true,
+			supportHtml: true
 		}
 	};
 
-	const client = factory('markdown', vscode.l10n.t("Markdown Language Server"), clientOptions);
+	const client = factory('markdown', vscode.l10n.t('Markdown Language Server'), clientOptions);
 
 	client.registerProposedFeatures();
 
@@ -100,17 +103,19 @@ export async function startClient(factory: LanguageClientConstructor, parser: IM
 		notebookFeature.register({
 			id: String(Date.now()),
 			registerOptions: {
-				notebookSelector: [{
-					notebook: '*',
-					cells: [{ language: 'markdown' }]
-				}]
+				notebookSelector: [
+					{
+						notebook: '*',
+						cells: [{ language: 'markdown' }]
+					}
+				]
 			}
 		});
 	}
 
 	const workspace = new VsCodeMdWorkspace();
 
-	client.onRequest(proto.parse, async (e) => {
+	client.onRequest(proto.parse, async e => {
 		const uri = vscode.Uri.parse(e.uri);
 		if (typeof e.text === 'string') {
 			return parser.tokenize(new InMemoryDocument(uri, e.text, -1));
@@ -162,7 +167,7 @@ export async function startClient(factory: LanguageClientConstructor, parser: IM
 		watchers.create(id, uri, params.watchParentDirs, {
 			create: params.options.ignoreCreate ? undefined : () => sendWatcherChange('create'),
 			change: params.options.ignoreChange ? undefined : () => sendWatcherChange('change'),
-			delete: params.options.ignoreDelete ? undefined : () => sendWatcherChange('delete'),
+			delete: params.options.ignoreDelete ? undefined : () => sendWatcherChange('delete')
 		});
 	});
 

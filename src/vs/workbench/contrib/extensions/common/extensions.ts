@@ -6,7 +6,18 @@
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 import { Event } from '../../../../base/common/event.js';
 import { IPager } from '../../../../base/common/paging.js';
-import { IQueryOptions, ILocalExtension, IGalleryExtension, IExtensionIdentifier, IExtensionInfo, IExtensionQueryOptions, IDeprecationInfo, InstallExtensionResult, InstallOptions, IExtensionBlockingInfo } from '../../../../platform/extensionManagement/common/extensionManagement.js';
+import {
+	IQueryOptions,
+	ILocalExtension,
+	IGalleryExtension,
+	IExtensionIdentifier,
+	IExtensionInfo,
+	IExtensionQueryOptions,
+	IDeprecationInfo,
+	InstallExtensionResult,
+	InstallOptions,
+	IExtensionBlockingInfo
+} from '../../../../platform/extensionManagement/common/extensionManagement.js';
 import { EnablementState, IExtensionManagementServer, IResourceExtension } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { Disposable, IDisposable } from '../../../../base/common/lifecycle.js';
@@ -25,7 +36,7 @@ import { localize2 } from '../../../../nls.js';
 import { ExtensionGalleryManifestStatus } from '../../../../platform/extensionManagement/common/extensionGalleryManifest.js';
 
 export const VIEWLET_ID = 'workbench.view.extensions';
-export const EXTENSIONS_CATEGORY = localize2('extensions', "Extensions");
+export const EXTENSIONS_CATEGORY = localize2('extensions', 'Extensions');
 
 export interface IExtensionsViewPaneContainer extends IViewPaneContainer {
 	readonly searchValue: string | undefined;
@@ -49,7 +60,7 @@ export const enum ExtensionRuntimeActionType {
 	RestartExtensions = 'restartExtensions',
 	DownloadUpdate = 'downloadUpdate',
 	ApplyUpdate = 'applyUpdate',
-	QuitAndInstall = 'quitAndInstall',
+	QuitAndInstall = 'quitAndInstall'
 }
 
 export type ExtensionRuntimeState = { action: ExtensionRuntimeActionType; reason: string };
@@ -185,7 +196,7 @@ export const enum ExtensionEditorTab {
 	Features = 'features',
 	Changelog = 'changelog',
 	Dependencies = 'dependencies',
-	ExtensionPack = 'extensionPack',
+	ExtensionPack = 'extensionPack'
 }
 
 export const ConfigurationKey = 'extensions';
@@ -220,7 +231,6 @@ export interface IExtensionsViewState {
 }
 
 export class ExtensionContainers extends Disposable {
-
 	constructor(
 		private readonly containers: IExtensionContainer[],
 		@IExtensionsWorkbenchService extensionsWorkbenchService: IExtensionsWorkbenchService
@@ -230,7 +240,7 @@ export class ExtensionContainers extends Disposable {
 	}
 
 	set extension(extension: IExtension) {
-		this.containers.forEach(c => c.extension = extension);
+		this.containers.forEach(c => (c.extension = extension));
 	}
 
 	private update(extension: IExtension | undefined): void {

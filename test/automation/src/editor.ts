@@ -14,11 +14,13 @@ const VIEW_LINES = (filename: string) => `${EDITOR(filename)} .view-lines`;
 const LINE_NUMBERS = (filename: string) => `${EDITOR(filename)} .margin .margin-view-overlays .line-numbers`;
 
 export class Editor {
-
 	private static readonly FOLDING_EXPANDED = '.monaco-editor .margin .margin-view-overlays>:nth-child(${INDEX}) .folding';
 	private static readonly FOLDING_COLLAPSED = `${Editor.FOLDING_EXPANDED}.collapsed`;
 
-	constructor(private code: Code, private commands: Commands) { }
+	constructor(
+		private code: Code,
+		private commands: Commands
+	) {}
 
 	async findReferences(filename: string, term: string, line: number): Promise<References> {
 		await this.clickOnTerm(filename, term, line);
@@ -88,7 +90,7 @@ export class Editor {
 
 	async waitForTypeInEditor(filename: string, text: string, selectorPrefix = ''): Promise<any> {
 		if (text.includes('\n')) {
-			throw new Error('waitForTypeInEditor does not support new lines, use either a long single line or dispatchKeybinding(\'Enter\')');
+			throw new Error(`waitForTypeInEditor does not support new lines, use either a long single line or dispatchKeybinding('Enter')`);
 		}
 		const editor = [selectorPrefix || '', EDITOR(filename)].join(' ');
 
@@ -117,7 +119,9 @@ export class Editor {
 	}
 
 	private async getClassSelectors(filename: string, term: string, viewline: number): Promise<string[]> {
-		const elements = await this.code.waitForElements(`${VIEW_LINES(filename)}>:nth-child(${viewline}) span span`, false, els => els.some(el => el.textContent === term));
+		const elements = await this.code.waitForElements(`${VIEW_LINES(filename)}>:nth-child(${viewline}) span span`, false, els =>
+			els.some(el => el.textContent === term)
+		);
 		const { className } = elements.filter(r => r.textContent === term)[0];
 		return className.split(/\s/g);
 	}

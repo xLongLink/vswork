@@ -71,13 +71,9 @@ suite('LspTerminalModelContentProvider', () => {
 		instantiationService.stub(ILanguageService, languageService);
 
 		// Create the provider instance
-		lspTerminalModelContentProvider = store.add(instantiationService.createInstance(
-			LspTerminalModelContentProvider,
-			capabilityStore,
-			1,
-			virtualTerminalDocumentUri,
-			GeneralShellType.Python
-		));
+		lspTerminalModelContentProvider = store.add(
+			instantiationService.createInstance(LspTerminalModelContentProvider, capabilityStore, 1, virtualTerminalDocumentUri, GeneralShellType.Python)
+		);
 	});
 
 	teardown(() => {
@@ -86,7 +82,6 @@ suite('LspTerminalModelContentProvider', () => {
 	});
 
 	suite('setContent', () => {
-
 		test('should add delimiter when setting content on empty document', () => {
 			getValueSpy.returns('');
 

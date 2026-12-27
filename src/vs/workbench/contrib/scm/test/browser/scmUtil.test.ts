@@ -19,7 +19,7 @@ suite('SCM - connectPrimaryMenu', () => {
 			onDidChangeEmitter,
 			onDidChange: onDidChangeEmitter.event,
 			getActions: (): [string, Array<MenuItemAction | SubmenuItemAction>][] => [],
-			dispose: () => { }
+			dispose: () => {}
 		};
 		return menu;
 	}

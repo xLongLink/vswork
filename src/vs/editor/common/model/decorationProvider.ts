@@ -23,11 +23,9 @@ export interface DecorationProvider {
 	 * @param filterOutValidation If set, it will ignore decorations specific to validation (i.e. warnings, errors).
 	 */
 	getAllDecorations(ownerId?: number, filterOutValidation?: boolean, filterFontDecorations?: boolean, onlyMinimapDecorations?: boolean): IModelDecoration[];
-
 }
 
 export class LineHeightChangingDecoration {
-
 	public static toKey(obj: LineHeightChangingDecoration): string {
 		return `${obj.ownerId};${obj.decorationId};${obj.lineNumber}`;
 	}
@@ -37,11 +35,10 @@ export class LineHeightChangingDecoration {
 		public readonly decorationId: string,
 		public readonly lineNumber: number,
 		public readonly lineHeight: number | null
-	) { }
+	) {}
 }
 
 export class LineFontChangingDecoration {
-
 	public static toKey(obj: LineFontChangingDecoration): string {
 		return `${obj.ownerId};${obj.decorationId};${obj.lineNumber}`;
 	}
@@ -50,5 +47,5 @@ export class LineFontChangingDecoration {
 		public readonly ownerId: number,
 		public readonly decorationId: string,
 		public readonly lineNumber: number
-	) { }
+	) {}
 }

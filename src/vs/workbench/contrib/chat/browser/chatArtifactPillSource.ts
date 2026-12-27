@@ -46,7 +46,7 @@ export class ChatArtifactPillSource extends Disposable {
 		@IClipboardService private readonly clipboardService: IClipboardService,
 		@ILabelService private readonly labelService: ILabelService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@ISharedWebContentExtractorService private readonly webContentExtractorService: ISharedWebContentExtractorService,
+		@ISharedWebContentExtractorService private readonly webContentExtractorService: ISharedWebContentExtractorService
 	) {
 		super();
 		const legacyArtifactsEnabled = observableConfigValue(ChatConfiguration.ArtifactsEnabled, false, configurationService);
@@ -64,28 +64,31 @@ export class ChatArtifactPillSource extends Disposable {
 					if (!artifact.generatedImageMimeType && !legacyArtifactsEnabled.read(reader)) {
 						continue;
 					}
-					const title = artifact.groupName ?? (artifact.type === 'screenshot'
-						? localize('chat.artifactPill.images', "Images")
-						: localize('chat.artifactPill.files', "Files"));
+					const title =
+						artifact.groupName ??
+						(artifact.type === 'screenshot' ? localize('chat.artifactPill.images', 'Images') : localize('chat.artifactPill.files', 'Files'));
 					const entries = grouped.get(title) ?? [];
 					entries.push(artifact);
 					grouped.set(title, entries);
 				}
 				for (const [title, values] of grouped) {
 					const entries = sections.get(title) ?? [];
-					const clearAction = group.source.kind === 'rules' ? undefined : toAction({
-						id: `chatArtifacts.clear.${group.source.kind === 'agent' ? 'agent' : group.source.invocationId}`,
-						label: localize('chat.artifactPill.clearSource', "Clear {0} Artifacts", sourceName(group.source)),
-						class: ThemeIcon.asClassName(Codicon.close),
-						run: () => clearArtifacts(artifacts, group.source),
-					});
+					const clearAction =
+						group.source.kind === 'rules'
+							? undefined
+							: toAction({
+									id: `chatArtifacts.clear.${group.source.kind === 'agent' ? 'agent' : group.source.invocationId}`,
+									label: localize('chat.artifactPill.clearSource', 'Clear {0} Artifacts', sourceName(group.source)),
+									class: ThemeIcon.asClassName(Codicon.close),
+									run: () => clearArtifacts(artifacts, group.source)
+								});
 					if (values[0].onlyShowGroup) {
 						entries.push({
 							id: `chatArtifacts.group.${group.source.kind}.${title}`,
-							label: localize('chat.artifactPill.group', "{0} ({1})", title, values.length),
+							label: localize('chat.artifactPill.group', '{0} ({1})', title, values.length),
 							icon: Codicon.fileMedia,
 							promotedAction: clearAction,
-							open: () => this.run(() => this.openImages(values, session)),
+							open: () => this.run(() => this.openImages(values, session))
 						});
 					} else {
 						for (const artifact of values) {
@@ -101,21 +104,27 @@ export class ChatArtifactPillSource extends Disposable {
 								toolbarActions: [
 									toAction({
 										id: 'chatArtifacts.save',
-										label: mimeType?.startsWith('image/') ? localize('chat.artifactPill.download', "Download...") : localize('chat.artifactPill.save', "Save Artifact"),
+										label: mimeType?.startsWith('image/')
+											? localize('chat.artifactPill.download', 'Download...')
+											: localize('chat.artifactPill.save', 'Save Artifact'),
 										class: ThemeIcon.asClassName(mimeType?.startsWith('image/') ? Codicon.cloudDownload : Codicon.save),
-										run: () => this.run(() => saveChatArtifact(artifact, this.fileService, this.fileDialogService, this.webContentExtractorService)),
+										run: () =>
+											this.run(() =>
+												saveChatArtifact(artifact, this.fileService, this.fileDialogService, this.webContentExtractorService)
+											)
 									}),
 									toAction({
 										id: 'chatArtifacts.copy',
-										label: localize('chat.artifactPill.copy', "Copy Path"),
+										label: localize('chat.artifactPill.copy', 'Copy Path'),
 										class: ThemeIcon.asClassName(Codicon.copy),
-										run: () => this.run(() => this.clipboardService.writeText(this.labelService.getUriLabel(uri, { noPrefix: true }))),
-									}),
+										run: () => this.run(() => this.clipboardService.writeText(this.labelService.getUriLabel(uri, { noPrefix: true })))
+									})
 								],
 								promotedAction: clearAction,
-								open: artifact.type === 'screenshot' && imageCarouselEnabled.read(reader)
-									? () => this.run(() => this.openImages(values, session, artifact))
-									: () => this.run(() => this.openResource(uri)),
+								open:
+									artifact.type === 'screenshot' && imageCarouselEnabled.read(reader)
+										? () => this.run(() => this.openImages(values, session, artifact))
+										: () => this.run(() => this.openResource(uri))
 							});
 						}
 					}
@@ -134,7 +143,7 @@ export class ChatArtifactPillSource extends Disposable {
 					const uri = URI.parse(artifact.uri);
 					const mimeType = artifact.generatedImageMimeType ?? getMediaMime(artifact.fileName ?? uri.path);
 					return mimeType?.startsWith('image/') ? [{ uri, mimeType, name: artifact.fileName ?? artifact.label }] : [];
-				}),
+				})
 			});
 		}
 	}
@@ -142,15 +151,19 @@ export class ChatArtifactPillSource extends Disposable {
 	private async openResource(uri: URI): Promise<void> {
 		if (ChatMemoryFileResource.isChatMemoryFileUri(uri)) {
 			const { memoryPath, sessionResource } = ChatMemoryFileResource.parse(uri);
-			const resolved: string | undefined = await this.commandService.executeCommand('github.copilot.chat.tools.memory.resolveMemoryFileUri', memoryPath, sessionResource);
+			const resolved: string | undefined = await this.commandService.executeCommand(
+				'github.copilot.chat.tools.memory.resolveMemoryFileUri',
+				memoryPath,
+				sessionResource
+			);
 			if (!resolved) {
-				throw new Error(localize('chat.artifactPill.unresolvedMemory', "The memory artifact could not be resolved."));
+				throw new Error(localize('chat.artifactPill.unresolvedMemory', 'The memory artifact could not be resolved.'));
 			}
 			uri = URI.parse(resolved);
 		}
 		await this.openerService.open(uri, {
 			fromUserGesture: true,
-			editorOptions: { override: getEditorOverrideForChatResource(uri, this.configurationService) },
+			editorOptions: { override: getEditorOverrideForChatResource(uri, this.configurationService) }
 		});
 	}
 
@@ -164,9 +177,11 @@ export class ChatArtifactPillSource extends Disposable {
 }
 
 function sourceName(source: ArtifactSource): string {
-	return source.kind === 'agent' ? localize('chat.artifactPill.agent', "Agent")
-		: source.kind === 'subagent' ? source.name ?? localize('chat.artifactPill.subagent', "Subagent")
-			: localize('chat.artifactPill.rules', "Rules");
+	return source.kind === 'agent'
+		? localize('chat.artifactPill.agent', 'Agent')
+		: source.kind === 'subagent'
+			? (source.name ?? localize('chat.artifactPill.subagent', 'Subagent'))
+			: localize('chat.artifactPill.rules', 'Rules');
 }
 
 function clearArtifacts(artifacts: IChatArtifacts, source: ArtifactSource): void {
@@ -177,7 +192,12 @@ function clearArtifacts(artifacts: IChatArtifacts, source: ArtifactSource): void
 	}
 }
 
-export async function saveChatArtifact(artifact: IChatArtifact, fileService: IFileService, fileDialogService: IFileDialogService, webContentExtractorService: ISharedWebContentExtractorService): Promise<void> {
+export async function saveChatArtifact(
+	artifact: IChatArtifact,
+	fileService: IFileService,
+	fileDialogService: IFileDialogService,
+	webContentExtractorService: ISharedWebContentExtractorService
+): Promise<void> {
 	const sourceUri = URI.parse(artifact.uri);
 	const defaultFileName = artifact.fileName ?? sourceUri.path.split('/').pop() ?? artifact.label;
 	if ((artifact.generatedImageMimeType ?? getMediaMime(defaultFileName))?.startsWith('image/')) {
@@ -187,7 +207,7 @@ export async function saveChatArtifact(artifact: IChatArtifact, fileService: IFi
 	const defaultPath = await fileDialogService.defaultFilePath();
 	const targetUri = await fileDialogService.showSaveDialog({
 		defaultUri: URI.joinPath(defaultPath, defaultFileName),
-		title: localize('chat.artifacts.saveDialog.title', "Save Artifact"),
+		title: localize('chat.artifacts.saveDialog.title', 'Save Artifact')
 	});
 	if (targetUri) {
 		const content = await fileService.readFile(sourceUri);
@@ -197,10 +217,14 @@ export async function saveChatArtifact(artifact: IChatArtifact, fileService: IFi
 
 /** Keep generated-image presentation while retaining removal of any matching recorded artifact. */
 export function mergeChatArtifactSections(recorded: readonly IChatPillSection[], transcript: readonly IChatPillSection[]): readonly IChatPillSection[] {
-	const recordedByResource = new Map(recorded.flatMap(section => section.entries.flatMap(entry =>
-		entry.resource ? [[getChatImageResourceComparisonKey(entry.resource), entry] as const] : [])));
-	const transcriptKeys = new Set(transcript.flatMap(section => section.entries.flatMap(entry =>
-		entry.resource ? [getChatImageResourceComparisonKey(entry.resource)] : [])));
+	const recordedByResource = new Map(
+		recorded.flatMap(section =>
+			section.entries.flatMap(entry => (entry.resource ? [[getChatImageResourceComparisonKey(entry.resource), entry] as const] : []))
+		)
+	);
+	const transcriptKeys = new Set(
+		transcript.flatMap(section => section.entries.flatMap(entry => (entry.resource ? [getChatImageResourceComparisonKey(entry.resource)] : [])))
+	);
 	const sections = new Map<string, IChatPillEntry[]>();
 	for (const section of recorded) {
 		const entries = section.entries.filter(entry => !entry.resource || !transcriptKeys.has(getChatImageResourceComparisonKey(entry.resource)));
@@ -213,7 +237,7 @@ export function mergeChatArtifactSections(recorded: readonly IChatPillSection[],
 			const recordedEntry = entry.resource && recordedByResource.get(getChatImageResourceComparisonKey(entry.resource));
 			return recordedEntry ? { ...recordedEntry, ...entry, id: recordedEntry.id, promotedAction: recordedEntry.promotedAction } : entry;
 		});
-		sections.set(section.title, [...sections.get(section.title) ?? [], ...entries]);
+		sections.set(section.title, [...(sections.get(section.title) ?? []), ...entries]);
 	}
 	return [...sections].map(([title, entries]) => ({ title, entries }));
 }

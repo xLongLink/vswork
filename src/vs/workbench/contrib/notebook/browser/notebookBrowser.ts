@@ -22,7 +22,18 @@ import { IEditorPane, IEditorPaneWithSelection } from '../../../common/editor.js
 import { CellViewModelStateChangeEvent, NotebookCellStateChangedEvent, NotebookLayoutInfo } from './notebookViewEvents.js';
 import { NotebookCellTextModel } from '../common/model/notebookCellTextModel.js';
 import { NotebookTextModel } from '../common/model/notebookTextModel.js';
-import { CellKind, ICellOutput, INotebookCellStatusBarItem, INotebookRendererInfo, INotebookFindOptions, IOrderedMimeType, NotebookCellInternalMetadata, NotebookCellMetadata, NOTEBOOK_EDITOR_ID, NOTEBOOK_DIFF_EDITOR_ID } from '../common/notebookCommon.js';
+import {
+	CellKind,
+	ICellOutput,
+	INotebookCellStatusBarItem,
+	INotebookRendererInfo,
+	INotebookFindOptions,
+	IOrderedMimeType,
+	NotebookCellInternalMetadata,
+	NotebookCellMetadata,
+	NOTEBOOK_EDITOR_ID,
+	NOTEBOOK_DIFF_EDITOR_ID
+} from '../common/notebookCommon.js';
 import { isCompositeNotebookEditorInput } from '../common/notebookEditorInput.js';
 import { INotebookKernel } from '../common/notebookKernelService.js';
 import { NotebookOptions } from './notebookOptions.js';
@@ -42,7 +53,6 @@ export const CHANGE_CELL_LANGUAGE = 'notebook.cell.changeLanguage';
 export const QUIT_EDIT_CELL_COMMAND_ID = 'notebook.cell.quitEdit';
 export const EXPAND_CELL_OUTPUT_COMMAND_ID = 'notebook.cell.expandCellOutput';
 
-
 //#endregion
 
 //#region Notebook extensions
@@ -52,18 +62,13 @@ export const EXPAND_CELL_OUTPUT_COMMAND_ID = 'notebook.cell.expandCellOutput';
 export const IPYNB_VIEW_TYPE = 'jupyter-notebook';
 export const JUPYTER_EXTENSION_ID = 'ms-toolsai.jupyter';
 /** @deprecated use the notebookKernel<Type> "keyword" instead */
-export const KERNEL_EXTENSIONS = new Map<string, string>([
-	[IPYNB_VIEW_TYPE, JUPYTER_EXTENSION_ID],
-]);
+export const KERNEL_EXTENSIONS = new Map<string, string>([[IPYNB_VIEW_TYPE, JUPYTER_EXTENSION_ID]]);
 // @TODO lramos15, place this in a similar spot to our normal recommendations.
 export const KERNEL_RECOMMENDATIONS = new Map<string, Map<string, INotebookExtensionRecommendation>>();
 KERNEL_RECOMMENDATIONS.set(IPYNB_VIEW_TYPE, new Map<string, INotebookExtensionRecommendation>());
 KERNEL_RECOMMENDATIONS.get(IPYNB_VIEW_TYPE)?.set('python', {
-	extensionIds: [
-		'ms-python.python',
-		JUPYTER_EXTENSION_ID
-	],
-	displayName: 'Python + Jupyter',
+	extensionIds: ['ms-python.python', JUPYTER_EXTENSION_ID],
+	displayName: 'Python + Jupyter'
 });
 
 export interface INotebookExtensionRecommendation {
@@ -119,7 +124,6 @@ export interface ICellOutputViewModel extends IDisposable {
 export interface IDisplayOutputViewModel extends ICellOutputViewModel {
 	resolveMimeTypes(textModel: NotebookTextModel, kernelProvides: readonly string[] | undefined): [readonly IOrderedMimeType[], number];
 }
-
 
 //#endregion
 
@@ -378,7 +382,7 @@ export const enum CellRevealType {
 export enum CellRevealRangeType {
 	Default = 1,
 	Center = 2,
-	CenterIfOutsideViewport = 3,
+	CenterIfOutsideViewport = 3
 }
 
 export interface INotebookEditorOptions extends ITextEditorOptions {
@@ -477,11 +481,7 @@ export interface INotebookCellOverlayChangeAccessor {
 	layoutOverlay(id: string): void;
 }
 
-export type NotebookViewCellsSplice = [
-	number /* start */,
-	number /* delete count */,
-	ICellViewModel[]
-];
+export type NotebookViewCellsSplice = [number /* start */, number /* delete count */, ICellViewModel[]];
 
 export interface INotebookViewCellsUpdateEvent {
 	readonly synchronous: boolean;
@@ -795,7 +795,14 @@ export interface INotebookEditor {
 	getCellIndex(cell: ICellViewModel): number | undefined;
 	getNextVisibleCellIndex(index: number): number | undefined;
 	getPreviousVisibleCellIndex(index: number): number | undefined;
-	find(query: string, options: INotebookFindOptions, token: CancellationToken, skipWarmup?: boolean, shouldGetSearchPreviewInfo?: boolean, ownerID?: string): Promise<CellFindMatchWithIndex[]>;
+	find(
+		query: string,
+		options: INotebookFindOptions,
+		token: CancellationToken,
+		skipWarmup?: boolean,
+		shouldGetSearchPreviewInfo?: boolean,
+		ownerID?: string
+	): Promise<CellFindMatchWithIndex[]>;
 	findHighlightCurrent(matchIndex: number, ownerID?: string): Promise<number>;
 	findUnHighlightCurrent(matchIndex: number, ownerID?: string): Promise<void>;
 	findStop(ownerID?: string): void;

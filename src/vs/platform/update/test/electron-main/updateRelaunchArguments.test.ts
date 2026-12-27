@@ -9,7 +9,6 @@ import { NativeParsedArgs } from '../../../environment/common/argv.js';
 import { getRelaunchArguments, quoteWindowsArgument } from '../../electron-main/updateRelaunchArguments.js';
 
 suite('Win32UpdateService - relaunch arguments', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function args(overrides: Partial<NativeParsedArgs>): NativeParsedArgs {
@@ -60,19 +59,25 @@ suite('Win32UpdateService - relaunch arguments', () => {
 	});
 
 	test('carries forward additional environment string and boolean arguments', () => {
-		const result = getArguments({
-			'proxy-server': 'http://localhost:8080',
-			'disable-updates': true
-		}, ['--no-sandbox']);
+		const result = getArguments(
+			{
+				'proxy-server': 'http://localhost:8080',
+				'disable-updates': true
+			},
+			['--no-sandbox']
+		);
 
 		assert.strictEqual(result, '--proxy-server=http://localhost:8080 --disable-updates --no-sandbox');
 	});
 
 	test('carries forward explicit negated flags from raw arguments', () => {
-		const result = getArguments({
-			'no-sandbox': false,
-			'no-proxy-server': false
-		}, ['--no-sandbox', '--no-proxy-server']);
+		const result = getArguments(
+			{
+				'no-sandbox': false,
+				'no-proxy-server': false
+			},
+			['--no-sandbox', '--no-proxy-server']
+		);
 
 		assert.strictEqual(result, '--no-sandbox --no-proxy-server');
 	});
@@ -107,9 +112,12 @@ suite('Win32UpdateService - relaunch arguments', () => {
 	});
 
 	test('ignores negated flags that appear after the end-of-options marker', () => {
-		const result = getArguments({
-			'extensions-dir': 'C:\\ext'
-		}, ['--no-proxy-server', '--', '--no-sandbox']);
+		const result = getArguments(
+			{
+				'extensions-dir': 'C:\\ext'
+			},
+			['--no-proxy-server', '--', '--no-sandbox']
+		);
 
 		assert.strictEqual(result, '--extensions-dir=C:\\ext --no-proxy-server');
 	});

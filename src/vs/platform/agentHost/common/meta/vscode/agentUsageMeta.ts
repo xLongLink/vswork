@@ -6,7 +6,14 @@
 import type { Mutable } from '../../../../../base/common/types.js';
 import { LOCAL_MODEL_META_KEY, localTurnExecutions, type ILocalTurnExecution } from '../../localModel.js';
 import type { UsageInfo } from '../../state/protocol/common/state.js';
-import type { IModelRoutedInfo, IAutoModeResolvedInfo, IContextAttributionData, IContextAttributionEntry, ITurnTokenTotal, SessionMeta } from '../../state/sessionState.js';
+import type {
+	IModelRoutedInfo,
+	IAutoModeResolvedInfo,
+	IContextAttributionData,
+	IContextAttributionEntry,
+	ITurnTokenTotal,
+	SessionMeta
+} from '../../state/sessionState.js';
 
 function isTokenCount(value: unknown): value is number {
 	return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
@@ -42,7 +49,7 @@ export function readChatUsage(session: { readonly _meta?: SessionMeta } | undefi
 	}
 	return {
 		totalNanoAiu: usage.totalNanoAiu,
-		...(isAiCreditsStatus(usage.aiCreditsStatus) ? { aiCreditsStatus: usage.aiCreditsStatus } : {}),
+		...(isAiCreditsStatus(usage.aiCreditsStatus) ? { aiCreditsStatus: usage.aiCreditsStatus } : {})
 	};
 }
 
@@ -83,11 +90,17 @@ export function readLocalModelTurnExecution(usage: UsageInfo | undefined): ILoca
 	}
 	const result: Mutable<ILocalTurnExecution> = { execution };
 	const fallbackReason = readLocalTurnId(raw.fallbackReason);
-	if (fallbackReason) { result.fallbackReason = fallbackReason; }
+	if (fallbackReason) {
+		result.fallbackReason = fallbackReason;
+	}
 	const fallbackModel = readLocalTurnId(raw.fallbackModel);
-	if (fallbackModel) { result.fallbackModel = fallbackModel; }
+	if (fallbackModel) {
+		result.fallbackModel = fallbackModel;
+	}
 	const familyId = readLocalTurnId(raw.familyId);
-	if (familyId) { result.familyId = familyId; }
+	if (familyId) {
+		result.familyId = familyId;
+	}
 	return result;
 }
 
@@ -98,8 +111,8 @@ export function createLocalModelTurnExecutionMeta(execution: ILocalTurnExecution
 			execution: execution.execution,
 			...(execution.fallbackReason !== undefined ? { fallbackReason: execution.fallbackReason } : {}),
 			...(execution.fallbackModel !== undefined ? { fallbackModel: execution.fallbackModel } : {}),
-			...(execution.familyId !== undefined ? { familyId: execution.familyId } : {}),
-		},
+			...(execution.familyId !== undefined ? { familyId: execution.familyId } : {})
+		}
 	};
 }
 
@@ -140,20 +153,22 @@ export interface UsageInfoMeta {
 	 * `premium_models` (or `premium_interactions` on older backends), `chat`, `session`, `weekly`.
 	 */
 	quotaSnapshots?: {
-		[quotaType: string]: {
-			readonly isUnlimitedEntitlement?: boolean;
-			readonly entitlementRequests?: number;
-			readonly usedRequests?: number;
-			readonly remainingPercentage?: number;
-			readonly overage?: number;
-			readonly overageAllowedWithExhaustedQuota?: boolean;
-			/** ISO 8601 date when the quota resets, if applicable. */
-			readonly resetDate?: string;
-			/** Whether this snapshot is billed against an AI-credits allocation. */
-			readonly tokenBasedBilling?: boolean;
-			/** Additional-usage budget cap in AI credits, when the backend reports one. */
-			readonly overageEntitlement?: number;
-		} | undefined;
+		[quotaType: string]:
+			| {
+					readonly isUnlimitedEntitlement?: boolean;
+					readonly entitlementRequests?: number;
+					readonly usedRequests?: number;
+					readonly remainingPercentage?: number;
+					readonly overage?: number;
+					readonly overageAllowedWithExhaustedQuota?: boolean;
+					/** ISO 8601 date when the quota resets, if applicable. */
+					readonly resetDate?: string;
+					/** Whether this snapshot is billed against an AI-credits allocation. */
+					readonly tokenBasedBilling?: boolean;
+					/** Additional-usage budget cap in AI credits, when the backend reports one. */
+					readonly overageEntitlement?: number;
+			  }
+			| undefined;
 	};
 	/**
 	 * Per-source context-window attribution breakdown reported by the SDK's
@@ -179,9 +194,7 @@ export interface UsageInfoMeta {
 	[key: string]: unknown;
 }
 
-
 type AccountQuotaSnapshot = NonNullable<NonNullable<UsageInfoMeta['quotaSnapshots']>[string]>;
-
 
 function readAccountQuotaSnapshot(value: unknown): AccountQuotaSnapshot | undefined {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -189,18 +202,35 @@ function readAccountQuotaSnapshot(value: unknown): AccountQuotaSnapshot | undefi
 	}
 	const raw = value as Record<string, unknown>;
 	const snapshot: Mutable<AccountQuotaSnapshot> = {};
-	if (typeof raw.isUnlimitedEntitlement === 'boolean') { snapshot.isUnlimitedEntitlement = raw.isUnlimitedEntitlement; }
-	if (typeof raw.entitlementRequests === 'number') { snapshot.entitlementRequests = raw.entitlementRequests; }
-	if (typeof raw.usedRequests === 'number') { snapshot.usedRequests = raw.usedRequests; }
-	if (typeof raw.remainingPercentage === 'number') { snapshot.remainingPercentage = raw.remainingPercentage; }
-	if (typeof raw.overage === 'number') { snapshot.overage = raw.overage; }
-	if (typeof raw.overageAllowedWithExhaustedQuota === 'boolean') { snapshot.overageAllowedWithExhaustedQuota = raw.overageAllowedWithExhaustedQuota; }
-	if (typeof raw.resetDate === 'string') { snapshot.resetDate = raw.resetDate; }
-	if (typeof raw.tokenBasedBilling === 'boolean') { snapshot.tokenBasedBilling = raw.tokenBasedBilling; }
-	if (typeof raw.overageEntitlement === 'number') { snapshot.overageEntitlement = raw.overageEntitlement; }
+	if (typeof raw.isUnlimitedEntitlement === 'boolean') {
+		snapshot.isUnlimitedEntitlement = raw.isUnlimitedEntitlement;
+	}
+	if (typeof raw.entitlementRequests === 'number') {
+		snapshot.entitlementRequests = raw.entitlementRequests;
+	}
+	if (typeof raw.usedRequests === 'number') {
+		snapshot.usedRequests = raw.usedRequests;
+	}
+	if (typeof raw.remainingPercentage === 'number') {
+		snapshot.remainingPercentage = raw.remainingPercentage;
+	}
+	if (typeof raw.overage === 'number') {
+		snapshot.overage = raw.overage;
+	}
+	if (typeof raw.overageAllowedWithExhaustedQuota === 'boolean') {
+		snapshot.overageAllowedWithExhaustedQuota = raw.overageAllowedWithExhaustedQuota;
+	}
+	if (typeof raw.resetDate === 'string') {
+		snapshot.resetDate = raw.resetDate;
+	}
+	if (typeof raw.tokenBasedBilling === 'boolean') {
+		snapshot.tokenBasedBilling = raw.tokenBasedBilling;
+	}
+	if (typeof raw.overageEntitlement === 'number') {
+		snapshot.overageEntitlement = raw.overageEntitlement;
+	}
 	return snapshot;
 }
-
 
 /**
  * Reads the well-known {@link UsageInfoMeta} keys from a usage report's open
@@ -216,19 +246,33 @@ export function readUsageInfoMeta(usage: UsageInfo | undefined): UsageInfoMeta {
 		return {};
 	}
 	const result: Mutable<UsageInfoMeta> = {};
-	if (typeof meta.cost === 'number') { result.cost = meta.cost; }
+	if (typeof meta.cost === 'number') {
+		result.cost = meta.cost;
+	}
 	const autoModeResolved = readAutoModeResolvedInfo(meta.autoModeResolved);
-	if (autoModeResolved) { result.autoModeResolved = autoModeResolved; }
+	if (autoModeResolved) {
+		result.autoModeResolved = autoModeResolved;
+	}
 	const modelRouted = readModelRoutedInfo(meta.modelRouted);
-	if (modelRouted) { result.modelRouted = modelRouted; }
-	if (typeof meta.modelRouterUnrouted === 'string' && meta.modelRouterUnrouted) { result.modelRouterUnrouted = meta.modelRouterUnrouted; }
+	if (modelRouted) {
+		result.modelRouted = modelRouted;
+	}
+	if (typeof meta.modelRouterUnrouted === 'string' && meta.modelRouterUnrouted) {
+		result.modelRouterUnrouted = meta.modelRouterUnrouted;
+	}
 	const copilotUsage = meta.copilotUsage;
 	if (copilotUsage && typeof copilotUsage === 'object' && !Array.isArray(copilotUsage)) {
 		const rawUsage = copilotUsage as Record<string, unknown>;
 		const usage: Mutable<NonNullable<UsageInfoMeta['copilotUsage']>> = {};
-		if (typeof rawUsage.totalNanoAiu === 'number') { usage.totalNanoAiu = rawUsage.totalNanoAiu; }
-		if (typeof rawUsage.sessionTotalNanoAiu === 'number') { usage.sessionTotalNanoAiu = rawUsage.sessionTotalNanoAiu; }
-		if (isAiCreditsStatus(rawUsage.sessionAiCreditsStatus)) { usage.sessionAiCreditsStatus = rawUsage.sessionAiCreditsStatus; }
+		if (typeof rawUsage.totalNanoAiu === 'number') {
+			usage.totalNanoAiu = rawUsage.totalNanoAiu;
+		}
+		if (typeof rawUsage.sessionTotalNanoAiu === 'number') {
+			usage.sessionTotalNanoAiu = rawUsage.sessionTotalNanoAiu;
+		}
+		if (isAiCreditsStatus(rawUsage.sessionAiCreditsStatus)) {
+			usage.sessionAiCreditsStatus = rawUsage.sessionAiCreditsStatus;
+		}
 		result.copilotUsage = usage;
 	}
 	const quotaSnapshots = meta.quotaSnapshots;
@@ -261,7 +305,6 @@ export function readUsageInfoMeta(usage: UsageInfo | undefined): UsageInfoMeta {
 	return result;
 }
 
-
 /**
  * Reads whole-turn per-model token totals, dropping rows that are not fully
  * formed. Returns `undefined` when no usable row survives, so callers can treat
@@ -277,10 +320,12 @@ function readTurnTokenTotals(value: unknown): readonly ITurnTokenTotal[] | undef
 			continue;
 		}
 		const raw = item as Record<string, unknown>;
-		if (typeof raw.model !== 'string' || !raw.model
-			|| !isTokenCount(raw.inputTokens)
-			|| !isTokenCount(raw.cachedTokens)
-			|| !isTokenCount(raw.outputTokens)
+		if (
+			typeof raw.model !== 'string' ||
+			!raw.model ||
+			!isTokenCount(raw.inputTokens) ||
+			!isTokenCount(raw.cachedTokens) ||
+			!isTokenCount(raw.outputTokens)
 		) {
 			continue;
 		}
@@ -288,12 +333,11 @@ function readTurnTokenTotals(value: unknown): readonly ITurnTokenTotal[] | undef
 			model: raw.model,
 			inputTokens: raw.inputTokens,
 			cachedTokens: raw.cachedTokens,
-			outputTokens: raw.outputTokens,
+			outputTokens: raw.outputTokens
 		});
 	}
 	return totals.length > 0 ? totals : undefined;
 }
-
 
 function readModelRoutedInfo(value: unknown): IModelRoutedInfo | undefined {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -319,7 +363,7 @@ function readModelRoutedInfo(value: unknown): IModelRoutedInfo | undefined {
 		...(typeof raw.switchedFrom === 'string' ? { switchedFrom: raw.switchedFrom } : {}),
 		...(raw.defaulted === true ? { defaulted: true } : {}),
 		...(raw.kept === true ? { kept: true } : {}),
-		...(raw.firstTurnOnly === true ? { firstTurnOnly: true } : {}),
+		...(raw.firstTurnOnly === true ? { firstTurnOnly: true } : {})
 	};
 }
 
@@ -346,8 +390,12 @@ function readAutoModeResolvedInfo(value: unknown): IAutoModeResolvedInfo | undef
 		}
 		result.categoryScores = scores;
 	}
-	if (typeof raw.predictedLabel === 'string') { result.predictedLabel = raw.predictedLabel; }
-	if (typeof raw.confidence === 'number') { result.confidence = raw.confidence; }
+	if (typeof raw.predictedLabel === 'string') {
+		result.predictedLabel = raw.predictedLabel;
+	}
+	if (typeof raw.confidence === 'number') {
+		result.confidence = raw.confidence;
+	}
 	if (Array.isArray(raw.candidateModels) && raw.candidateModels.every(candidate => typeof candidate === 'string')) {
 		result.candidateModels = raw.candidateModels;
 	}
@@ -356,7 +404,6 @@ function readAutoModeResolvedInfo(value: unknown): IAutoModeResolvedInfo | undef
 	}
 	return result;
 }
-
 
 /**
  * Reduces a provider's Auto routing decision to the fields clients read, before
@@ -367,7 +414,6 @@ function readAutoModeResolvedInfo(value: unknown): IAutoModeResolvedInfo | undef
 export function compactAutoModeResolved(value: IAutoModeResolvedInfo): IAutoModeResolvedInfo {
 	return readAutoModeResolvedInfo(value) ?? { chosenModel: value.chosenModel };
 }
-
 
 function readContextAttribution(value: unknown): IContextAttributionData | undefined {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -383,8 +429,7 @@ function readContextAttribution(value: unknown): IContextAttributionData | undef
 			continue;
 		}
 		const entry = item as Record<string, unknown>;
-		if (typeof entry.kind !== 'string' || typeof entry.id !== 'string'
-			|| typeof entry.label !== 'string' || typeof entry.tokens !== 'number') {
+		if (typeof entry.kind !== 'string' || typeof entry.id !== 'string' || typeof entry.label !== 'string' || typeof entry.tokens !== 'number') {
 			continue;
 		}
 		entries.push({
@@ -393,19 +438,22 @@ function readContextAttribution(value: unknown): IContextAttributionData | undef
 			label: entry.label,
 			tokens: entry.tokens,
 			parentId: typeof entry.parentId === 'string' ? entry.parentId : undefined,
-			attributes: entry.attributes && typeof entry.attributes === 'object' && !Array.isArray(entry.attributes)
-				? filterStringAttributes(entry.attributes as Record<string, unknown>)
-				: undefined,
+			attributes:
+				entry.attributes && typeof entry.attributes === 'object' && !Array.isArray(entry.attributes)
+					? filterStringAttributes(entry.attributes as Record<string, unknown>)
+					: undefined
 		});
 	}
 	const compactionsRaw = raw.compactions;
-	const compactions = compactionsRaw && typeof compactionsRaw === 'object' && !Array.isArray(compactionsRaw)
-		&& typeof (compactionsRaw as Record<string, unknown>).count === 'number'
-		? { count: (compactionsRaw as Record<string, unknown>).count as number }
-		: { count: 0 };
+	const compactions =
+		compactionsRaw &&
+		typeof compactionsRaw === 'object' &&
+		!Array.isArray(compactionsRaw) &&
+		typeof (compactionsRaw as Record<string, unknown>).count === 'number'
+			? { count: (compactionsRaw as Record<string, unknown>).count as number }
+			: { count: 0 };
 	return { totalTokens: raw.totalTokens as number, entries, compactions };
 }
-
 
 /**
  * Reduces a provider's context-window attribution to the rows clients render,
@@ -445,7 +493,6 @@ export function compactContextAttribution(value: unknown): IContextAttributionDa
 	}
 	return { totalTokens: attribution.totalTokens, entries, compactions: attribution.compactions };
 }
-
 
 function filterStringAttributes(raw: Record<string, unknown>): Record<string, string | undefined> {
 	const result: Record<string, string | undefined> = {};

@@ -24,7 +24,6 @@ import { IUnattendedRestartService, UnattendedRestartCheckResult } from '../../.
  * or when opened editors would not be restored.
  */
 export class WorkbenchUnattendedRestartParticipants extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.workbenchUnattendedRestartParticipants';
 
 	private openDialogs = 0;
@@ -37,34 +36,52 @@ export class WorkbenchUnattendedRestartParticipants extends Disposable implement
 		@IEditorService private readonly editorService: IEditorService,
 		@IEditorGroupsService private readonly editorGroupsService: IEditorGroupsService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService,
+		@IWorkspaceContextService private readonly contextService: IWorkspaceContextService
 	) {
 		super();
 
 		this._register(dialogService.onWillShowDialog(() => this.openDialogs++));
-		this._register(dialogService.onDidShowDialog(() => this.openDialogs = Math.max(0, this.openDialogs - 1)));
+		this._register(dialogService.onDidShowDialog(() => (this.openDialogs = Math.max(0, this.openDialogs - 1))));
 
 		// Participants register up to the `AfterRestored` phase, whose contributions are created when idle
 		let restoredContributionsCreated = false;
-		Registry.as<IWorkbenchContributionsRegistry>(WorkbenchExtensions.Workbench).whenRestored.then(() => restoredContributionsCreated = true);
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => lifecycleService.phase < LifecyclePhase.Eventually || !restoredContributionsCreated ? 'workbench.starting' : undefined
-		}));
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => this.openDialogs > 0 ? 'workbench.dialogOpen' : undefined
-		}));
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => quickInputService.currentQuickInput ? 'workbench.quickInputOpen' : undefined
-		}));
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => this.getWorkspaceBlocker()
-		}));
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => this.getEditorsBlocker()
-		}));
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => hasNonEditorWindow(Iterable.map(getWindows(), ({ window }) => window.vscodeWindowId), this.editorGroupsService.parts) ? 'workbench.floatingWindowNotRestorable' : undefined
-		}));
+		Registry.as<IWorkbenchContributionsRegistry>(WorkbenchExtensions.Workbench).whenRestored.then(() => (restoredContributionsCreated = true));
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => (lifecycleService.phase < LifecyclePhase.Eventually || !restoredContributionsCreated ? 'workbench.starting' : undefined)
+			})
+		);
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => (this.openDialogs > 0 ? 'workbench.dialogOpen' : undefined)
+			})
+		);
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => (quickInputService.currentQuickInput ? 'workbench.quickInputOpen' : undefined)
+			})
+		);
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => this.getWorkspaceBlocker()
+			})
+		);
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () => this.getEditorsBlocker()
+			})
+		);
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () =>
+					hasNonEditorWindow(
+						Iterable.map(getWindows(), ({ window }) => window.vscodeWindowId),
+						this.editorGroupsService.parts
+					)
+						? 'workbench.floatingWindowNotRestorable'
+						: undefined
+			})
+		);
 	}
 
 	private getWorkspaceBlocker(): string | undefined {
@@ -101,10 +118,12 @@ export class WorkbenchUnattendedRestartParticipants extends Disposable implement
  * `Release Notes: 1.145.0 [workbench.editors.webviewInput, releaseNotes]`.
  */
 export function describeEditors(editors: readonly Pick<EditorInput, 'typeId' | 'editorId' | 'getName'>[]): string {
-	return editors.map(editor => {
-		const kind = editor.editorId && editor.editorId !== editor.typeId ? `${editor.typeId}, ${editor.editorId}` : editor.typeId;
-		return `${editor.getName()} [${kind}]`;
-	}).join(', ');
+	return editors
+		.map(editor => {
+			const kind = editor.editorId && editor.editorId !== editor.typeId ? `${editor.typeId}, ${editor.editorId}` : editor.typeId;
+			return `${editor.getName()} [${kind}]`;
+		})
+		.join(', ');
 }
 
 /**

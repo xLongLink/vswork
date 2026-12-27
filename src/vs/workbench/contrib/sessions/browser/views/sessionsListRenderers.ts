@@ -7,8 +7,68 @@ import { getPendingSessionAriaLabel, isPendingSessionItem, PendingSessionRendere
 import '../media/sessionsList.css';
 import '../media/disclosure.css';
 import { ISessionSearchHint } from './sessionsListSearch.js';
-import { CANVASES_SECTION_ID, SessionSectionToolbarMenuId, SessionGroupToolbarMenuId, NEW_SESSION_FOR_WORKSPACE_ACTION_ID, IsSessionPinnedContext, SessionItemStatusContext, SessionChatItemCanArchiveContext, SessionChatItemCanDeleteContext, SessionChatItemIsArchivedContext, SessionChatItemIsUntitledContext, SessionChatItemIsStandaloneContext, SessionItemInExternalSectionContext, SessionItemIsCloudContext, SessionItemCanImportContext, SessionSectionTypeContext, SessionSectionHasGitHubRepositoryContext, SessionSectionHasNonCloudRepositoryContext, SessionSectionHasSessionsContext, SessionGroupHasVisibleSessionsContext, SessionGroupIsEmptyContext, SessionGroupIsComparisonContext, SessionsGrouping, ISessionSection, ISessionGroupItem, ISessionShowMore, ISessionPlaceholder, ISessionChatItem, SessionGroupConnectorPosition, SessionListItem, isSessionChatItem, isSessionGroupItem, isSessionSection, isSessionShowMore, isSessionPlaceholder, isSessionItem } from './sessionsListCommon.js';
-import { NEW_SESSION_SECTION_ID, AUTOMATIONS_SECTION_ID, CUSTOMIZATIONS_SECTION_ID, EXTERNAL_SESSIONS_SECTION_ID, getChatTitle, getSessionListChats, isShortcutSection, REPOSITORY_SECTION_PREFIX, ENVIRONMENT_SECTION_PREFIX, isSessionGroupingSection, getSessionSectionType, getSessionRowApproval, QUICK_CHATS_SECTION_ID, isQuickChatSession, ISessionNestedStatusConfig, NestedStatusCategory, getNestedStatusSummary, getNestedStatusLabel, getNestedStatusCategoryName, getChatStatusCategory, getSessionOwnStatusCategory, getSessionsAggregateStatus, couldShowSessionHeaderStatus as couldShowNestedHeaderStatus } from './sessionsListHelpers.js';
+import {
+	CANVASES_SECTION_ID,
+	SessionSectionToolbarMenuId,
+	SessionGroupToolbarMenuId,
+	NEW_SESSION_FOR_WORKSPACE_ACTION_ID,
+	IsSessionPinnedContext,
+	SessionItemStatusContext,
+	SessionChatItemCanArchiveContext,
+	SessionChatItemCanDeleteContext,
+	SessionChatItemIsArchivedContext,
+	SessionChatItemIsUntitledContext,
+	SessionChatItemIsStandaloneContext,
+	SessionItemInExternalSectionContext,
+	SessionItemIsCloudContext,
+	SessionItemCanImportContext,
+	SessionSectionTypeContext,
+	SessionSectionHasGitHubRepositoryContext,
+	SessionSectionHasNonCloudRepositoryContext,
+	SessionSectionHasSessionsContext,
+	SessionGroupHasVisibleSessionsContext,
+	SessionGroupIsEmptyContext,
+	SessionGroupIsComparisonContext,
+	SessionsGrouping,
+	ISessionSection,
+	ISessionGroupItem,
+	ISessionShowMore,
+	ISessionPlaceholder,
+	ISessionChatItem,
+	SessionGroupConnectorPosition,
+	SessionListItem,
+	isSessionChatItem,
+	isSessionGroupItem,
+	isSessionSection,
+	isSessionShowMore,
+	isSessionPlaceholder,
+	isSessionItem
+} from './sessionsListCommon.js';
+import {
+	NEW_SESSION_SECTION_ID,
+	AUTOMATIONS_SECTION_ID,
+	CUSTOMIZATIONS_SECTION_ID,
+	EXTERNAL_SESSIONS_SECTION_ID,
+	getChatTitle,
+	getSessionListChats,
+	isShortcutSection,
+	REPOSITORY_SECTION_PREFIX,
+	ENVIRONMENT_SECTION_PREFIX,
+	isSessionGroupingSection,
+	getSessionSectionType,
+	getSessionRowApproval,
+	QUICK_CHATS_SECTION_ID,
+	isQuickChatSession,
+	ISessionNestedStatusConfig,
+	NestedStatusCategory,
+	getNestedStatusSummary,
+	getNestedStatusLabel,
+	getNestedStatusCategoryName,
+	getChatStatusCategory,
+	getSessionOwnStatusCategory,
+	getSessionsAggregateStatus,
+	couldShowSessionHeaderStatus as couldShowNestedHeaderStatus
+} from './sessionsListHelpers.js';
 import { getSessionListItemId } from './sessionsListModel.js';
 import * as DOM from '../../../../../base/browser/dom.js';
 import { $ } from '../../../../../base/browser/dom.js';
@@ -26,9 +86,22 @@ import { createMatches, FuzzyScore, IMatch } from '../../../../../base/common/fi
 import { DisposableStore, IDisposable, MutableDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { IMarkdownString, MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { escapeControlAndFormatCharacters } from '../../../../../base/common/strings.js';
-import { constObservable, IObservable, IReader, ISettableObservable, autorun, derived, observableSignalFromEvent, observableValue } from '../../../../../base/common/observable.js';
+import {
+	constObservable,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	autorun,
+	derived,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../../base/common/observable.js';
 import { Color } from '../../../../../base/common/color.js';
-import { getSessionWorkspaceCssColor, getSessionWorkspaceIcon, isCustomSessionWorkspaceColor } from '../../../../services/sessions/common/sessionWorkspaceAppearance.js';
+import {
+	getSessionWorkspaceCssColor,
+	getSessionWorkspaceIcon,
+	isCustomSessionWorkspaceColor
+} from '../../../../services/sessions/common/sessionWorkspaceAppearance.js';
 import { getAppearanceIconKind } from '../../../../common/appearanceCustomization/appearanceValue.js';
 import { ThemeIcon, themeColorFromId } from '../../../../../base/common/themables.js';
 import { fromNow } from '../../../../../base/common/date.js';
@@ -43,7 +116,13 @@ import { MenuWorkbenchToolBar } from '../../../../../platform/actions/browser/to
 import { DropdownWithPrimaryActionViewItem } from '../../../../../platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
 import { createActionViewItem, getFlatContextMenuActions } from '../../../../../platform/actions/browser/menuEntryActionViewItem.js';
 import { ContextKeyValue, IContextKey, IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
-import { SessionSupportsDeleteContext, SessionSupportsMultipleChatsContext, IsQuickChatSessionContext, SessionIsArchivedContext, SessionIsReadContext } from '../../common/contextkeys.js';
+import {
+	SessionSupportsDeleteContext,
+	SessionSupportsMultipleChatsContext,
+	IsQuickChatSessionContext,
+	SessionIsArchivedContext,
+	SessionIsReadContext
+} from '../../common/contextkeys.js';
 import { ARCHIVE_SESSION_COMMAND_ID } from '../../common/sessionCommands.js';
 import { ExternalSessionApplicationBadgeMode } from '../../common/sessionConfig.js';
 import { UNKNOWN_SESSION_APPLICATION_ID } from '../../../../services/sessions/common/sessionApplication.js';
@@ -54,7 +133,13 @@ import { ServiceCollection } from '../../../../../platform/instantiation/common/
 import { defaultButtonStyles, defaultInputBoxStyles, defaultKeybindingLabelStyles } from '../../../../../platform/theme/browser/defaultStyles.js';
 import { chartsOrange } from '../../../../../platform/theme/common/colors/chartsColors.js';
 import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
-import { listActiveSelectionBackground, listFocusBackground, listHoverBackground, listInactiveFocusBackground, listInactiveSelectionBackground } from '../../../../../platform/theme/common/colors/listColors.js';
+import {
+	listActiveSelectionBackground,
+	listFocusBackground,
+	listHoverBackground,
+	listInactiveFocusBackground,
+	listInactiveSelectionBackground
+} from '../../../../../platform/theme/common/colors/listColors.js';
 import { isHighContrast } from '../../../../../platform/theme/common/theme.js';
 import { IThemeService, Themable } from '../../../../../platform/theme/common/themeService.js';
 import { agentsBackground } from '../../common/theme.js';
@@ -64,7 +149,21 @@ import { logSettingExperimentTrigger } from '../../../../../platform/telemetry/c
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { IOpenerService } from '../../../../../platform/opener/common/opener.js';
 import { ILabelService } from '../../../../../platform/label/common/label.js';
-import { BRANCH_CHANGES_CHANGESET_ID, getChatCapabilities, getGitHubRepositoryOfRemoteFile, getSessionPresentationWorkspace, getSessionStatusMessage, getSessionWorkspaceKind, GITHUB_REMOTE_FILE_SCHEME, IChat, ISession, ISessionWorkspace, SessionStatus, SessionWorkspaceKind, hasMixedChatHarnesses } from '../../../../services/sessions/common/session.js';
+import {
+	BRANCH_CHANGES_CHANGESET_ID,
+	getChatCapabilities,
+	getGitHubRepositoryOfRemoteFile,
+	getSessionPresentationWorkspace,
+	getSessionStatusMessage,
+	getSessionWorkspaceKind,
+	GITHUB_REMOTE_FILE_SCHEME,
+	IChat,
+	ISession,
+	ISessionWorkspace,
+	SessionStatus,
+	SessionWorkspaceKind,
+	hasMixedChatHarnesses
+} from '../../../../services/sessions/common/session.js';
 import { ISessionChangesStats, readChatChangesStats } from '../../../../services/sessions/common/sessionChangesStatsCache.js';
 import { AgentSessionApprovalModel, agentSessionApprovalId, IAgentSessionApprovalInfo } from '../../../chat/browser/agentSessions/agentSessionApprovalModel.js';
 import { getTerminalExecutionTargetDescription, getTerminalExecutionTargetMessage } from '../../../chat/common/chat.js';
@@ -101,7 +200,13 @@ import { IOnboardingFocusTarget, markOnboardingTarget } from '../../../onboardin
 import { IAgentSessionsService } from '../../../chat/browser/agentSessions/agentSessionsService.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { ISessionsProvidersService } from '../sessionsProvidersService.js';
-import { appendNestedStatusHoverSection, createSessionSummaryHover, getSessionDiffStats, getSessionSummaryHoverData, NestedStatusHoverSection } from '../sessionHoverContent.js';
+import {
+	appendNestedStatusHoverSection,
+	createSessionSummaryHover,
+	getSessionDiffStats,
+	getSessionSummaryHoverData,
+	NestedStatusHoverSection
+} from '../sessionHoverContent.js';
 import { ScheduledRequestsIndicatorRenderer } from './sessionScheduledRequestsCard.js';
 import { IChatScheduledRequest } from '../../../chat/common/model/chatViewModel.js';
 import { SessionStatusIcon } from '../sessionStatusIcon.js';
@@ -141,17 +246,27 @@ export type SessionContextKeyProvider = (session: ISession, reader: IReader | un
 
 export function formatSessionListTime(date: Date): string {
 	const seconds = Math.round((Date.now() - date.getTime()) / 1000);
-	return seconds < 60 ? localize('secondsDuration', "now") : fromNow(date, true);
+	return seconds < 60 ? localize('secondsDuration', 'now') : fromNow(date, true);
 }
 
 /** Whether the chat is the open chat of the active session. */
-export function isOpenChat(session: ISession, chat: IChat, mainWindowShown: IObservable<IShownChat | undefined> | undefined, reader: IReader | undefined): boolean {
+export function isOpenChat(
+	session: ISession,
+	chat: IChat,
+	mainWindowShown: IObservable<IShownChat | undefined> | undefined,
+	reader: IReader | undefined
+): boolean {
 	const shown = mainWindowShown?.read(reader);
 	return shown?.session.sessionId === session.sessionId && isEqual(shown.chat.resource, chat.resource);
 }
 
 /** The open chat's live Branch Changes, else the session aggregate. Keep in sync with the session hover's main chat counts. */
-function getSessionListChatDiffStats(session: ISession, chat: IChat, mainWindowShown: IObservable<IShownChat | undefined> | undefined, reader: IReader): { files: number; insertions: number; deletions: number } | undefined {
+function getSessionListChatDiffStats(
+	session: ISession,
+	chat: IChat,
+	mainWindowShown: IObservable<IShownChat | undefined> | undefined,
+	reader: IReader
+): { files: number; insertions: number; deletions: number } | undefined {
 	if (isOpenChat(session, chat, mainWindowShown, reader)) {
 		const chatStats = readChatChangesStats(chat, reader, BRANCH_CHANGES_CHANGESET_ID);
 		if (chatStats !== undefined) {
@@ -179,9 +294,7 @@ export function getSessionRowStatus(session: ISession, reader: IReader | undefin
 }
 
 function getSessionRowIsRead(session: ISession, reader: IReader | undefined, deriveFromMainChat: boolean): boolean {
-	return deriveFromMainChat
-		? session.mainChat.read(reader).isRead.read(reader)
-		: session.isRead.read(reader);
+	return deriveFromMainChat ? session.mainChat.read(reader).isRead.read(reader) : session.isRead.read(reader);
 }
 
 function getConfiguredSessionRowStatus(session: ISession, reader: IReader | undefined, config: ISessionRowConfig, collapsed: boolean): SessionStatus {
@@ -208,8 +321,9 @@ function getSessionRowRankedStatus(session: ISession, reader: IReader, config: I
 		return undefined;
 	}
 	const ownCategory = getSessionOwnStatusCategory(session, reader, nested.mainChatFailingCI.read(reader));
-	const includeNested = nested.isCollapsed(session, reader)
-		&& (!isTitleOnlySession(session, reader, config) || (config.compact() && config.getComparisonAttemptLabel?.(session) === undefined));
+	const includeNested =
+		nested.isCollapsed(session, reader) &&
+		(!isTitleOnlySession(session, reader, config) || (config.compact() && config.getComparisonAttemptLabel?.(session) === undefined));
 	const summary = includeNested
 		? getNestedStatusSummary(nested.eligibleChats(session, reader), reader, nested.isAcknowledged, nested.failingCIChatResources.read(reader))
 		: undefined;
@@ -220,11 +334,17 @@ function getSessionRowRankedStatus(session: ISession, reader: IReader, config: I
 	return {
 		category: ownCategory,
 		count: 1,
-		includesNested: false,
+		includesNested: false
 	};
 }
 
-function getSessionRowUpdatedAt(session: ISession, mainChat: IChat, reader: IReader, grouping: SessionsGrouping | undefined, showMetadataWhileActive = false): Date | undefined {
+function getSessionRowUpdatedAt(
+	session: ISession,
+	mainChat: IChat,
+	reader: IReader,
+	grouping: SessionsGrouping | undefined,
+	showMetadataWhileActive = false
+): Date | undefined {
 	if (showMetadataWhileActive) {
 		return session.updatedAt.read(reader);
 	}
@@ -273,15 +393,13 @@ export function getSessionSectionIcon(sectionId: string): ThemeIcon | undefined 
 			return Codicon.calendar;
 		default:
 			if (sectionId.startsWith(ENVIRONMENT_SECTION_PREFIX)) {
-				return sectionId === `${ENVIRONMENT_SECTION_PREFIX}local` ? Codicon.deviceDesktop
-					: sectionId === `${ENVIRONMENT_SECTION_PREFIX}cloud` ? Codicon.cloud
+				return sectionId === `${ENVIRONMENT_SECTION_PREFIX}local`
+					? Codicon.deviceDesktop
+					: sectionId === `${ENVIRONMENT_SECTION_PREFIX}cloud`
+						? Codicon.cloud
 						: Codicon.remote;
 			}
-			return sectionId.startsWith('workspace:')
-				? Codicon.folder
-				: sectionId.startsWith(REPOSITORY_SECTION_PREFIX)
-					? Codicon.repo
-					: undefined;
+			return sectionId.startsWith('workspace:') ? Codicon.folder : sectionId.startsWith(REPOSITORY_SECTION_PREFIX) ? Codicon.repo : undefined;
 	}
 }
 
@@ -291,15 +409,18 @@ function getPinnedCanvasDescription(entry: IPinnedCanvas, reader: IReader | unde
 	const status = getPinnedCanvasStatusLabel(entry.state.read(reader));
 	const chatTitle = entry.chatTitle.read(reader);
 	return chatTitle
-		? localize('pinnedCanvasDescription', "{0}, canvas from {1}, {2}", title, chatTitle, status)
-		: localize('pinnedCanvasDescriptionWithoutChat', "{0}, canvas, {1}", title, status);
+		? localize('pinnedCanvasDescription', '{0}, canvas from {1}, {2}', title, chatTitle, status)
+		: localize('pinnedCanvasDescriptionWithoutChat', '{0}, canvas, {1}', title, status);
 }
 
 function getPinnedCanvasStatusLabel(state: PinnedCanvasState): string {
 	switch (state) {
-		case PinnedCanvasState.Live: return localize('pinnedCanvasLive', "Live");
-		case PinnedCanvasState.Pending: return localize('pinnedCanvasPending', "Not connected");
-		case PinnedCanvasState.Unavailable: return localize('pinnedCanvasUnavailable', "Unavailable");
+		case PinnedCanvasState.Live:
+			return localize('pinnedCanvasLive', 'Live');
+		case PinnedCanvasState.Pending:
+			return localize('pinnedCanvasPending', 'Not connected');
+		case PinnedCanvasState.Unavailable:
+			return localize('pinnedCanvasUnavailable', 'Unavailable');
 	}
 }
 
@@ -321,15 +442,15 @@ function getSearchHintIcon(hint: ISessionSearchHint): ThemeIcon {
 function getSearchHintAriaLabel(hint: ISessionSearchHint): string {
 	switch (hint.kind) {
 		case 'folder':
-			return localize('sessionSearchHintFolderAria', "folder {0}", hint.text);
+			return localize('sessionSearchHintFolderAria', 'folder {0}', hint.text);
 		case 'repository':
-			return localize('sessionSearchHintRepositoryAria', "repository {0}", hint.text);
+			return localize('sessionSearchHintRepositoryAria', 'repository {0}', hint.text);
 		case 'branch':
-			return localize('sessionSearchHintBranchAria', "branch {0}", hint.text);
+			return localize('sessionSearchHintBranchAria', 'branch {0}', hint.text);
 		case 'pullRequest':
-			return localize('sessionSearchHintPullRequestAria', "pull request {0}", hint.text);
+			return localize('sessionSearchHintPullRequestAria', 'pull request {0}', hint.text);
 		case 'host':
-			return localize('sessionSearchHintHostAria', "host {0}", hint.text);
+			return localize('sessionSearchHintHostAria', 'host {0}', hint.text);
 	}
 }
 
@@ -417,7 +538,10 @@ function sessionAttentionResources(session: ISession, rowConfig: ISessionRowConf
 }
 
 function attentionChanged(owner: object, attentionService: IChatSessionAttentionService, resources: () => readonly URI[]): IObservable<void> {
-	return observableSignalFromEvent(owner, Event.filter(attentionService.onDidChangeAttention, resource => resources().some(candidate => isEqual(candidate, resource))));
+	return observableSignalFromEvent(
+		owner,
+		Event.filter(attentionService.onDidChangeAttention, resource => resources().some(candidate => isEqual(candidate, resource)))
+	);
 }
 
 export interface ISessionsTreeDelegateLayoutOptions {
@@ -462,8 +586,8 @@ export class SessionsTreeDelegate implements IListVirtualDelegate<SessionListIte
 
 	constructor(
 		private readonly _rowConfig: ISessionRowConfig,
-		private readonly _layoutOptions: ISessionsTreeDelegateLayoutOptions = {},
-	) { }
+		private readonly _layoutOptions: ISessionsTreeDelegateLayoutOptions = {}
+	) {}
 
 	private isPhone(): boolean {
 		return this._layoutOptions.isPhone?.() ?? false;
@@ -478,9 +602,15 @@ export class SessionsTreeDelegate implements IListVirtualDelegate<SessionListIte
 		const isCompact = this._rowConfig.compact();
 		const isInbox = this._rowConfig.grouping() === SessionsGrouping.Inbox;
 		if (isPendingSessionItem(element)) {
-			return this.withInsetRowSpacing(isPhone ? SessionsTreeDelegate.ITEM_HEIGHT_PHONE
-				: isCompact ? SessionsTreeDelegate.ITEM_HEIGHT_COMPACT
-					: isInbox ? 44 : SessionsTreeDelegate.ITEM_HEIGHT);
+			return this.withInsetRowSpacing(
+				isPhone
+					? SessionsTreeDelegate.ITEM_HEIGHT_PHONE
+					: isCompact
+						? SessionsTreeDelegate.ITEM_HEIGHT_COMPACT
+						: isInbox
+							? 44
+							: SessionsTreeDelegate.ITEM_HEIGHT
+			);
 		}
 		if (isSessionChatItem(element)) {
 			return this.getHeightWithoutChatWorkspace(element);
@@ -531,8 +661,13 @@ export class SessionsTreeDelegate implements IListVirtualDelegate<SessionListIte
 		const isComparisonAttempt = this._rowConfig.getComparisonAttemptLabel?.(session) !== undefined;
 		let height: number;
 		if (isPhone) {
-			if (this._layoutOptions.titleOnlyQuickChatRowHeight !== undefined && extraHeight === 0
-				&& this._rowConfig.useCompactQuickChatRows && isQuickChatSession(session) && !isComparisonAttempt) {
+			if (
+				this._layoutOptions.titleOnlyQuickChatRowHeight !== undefined &&
+				extraHeight === 0 &&
+				this._rowConfig.useCompactQuickChatRows &&
+				isQuickChatSession(session) &&
+				!isComparisonAttempt
+			) {
 				return this._layoutOptions.titleOnlyQuickChatRowHeight;
 			}
 			height = SessionsTreeDelegate.ITEM_HEIGHT_PHONE;
@@ -567,9 +702,11 @@ export class SessionsTreeDelegate implements IListVirtualDelegate<SessionListIte
 		if (!approval) {
 			return height;
 		}
-		return height
-			+ SessionItemRenderer.getApprovalRowHeight(approval, this._rowConfig.approvalRowMaxLines)
-			+ (this.isPhone() ? SessionsTreeDelegate.CHAT_APPROVAL_PHONE_BOTTOM_SLACK : 0);
+		return (
+			height +
+			SessionItemRenderer.getApprovalRowHeight(approval, this._rowConfig.approvalRowMaxLines) +
+			(this.isPhone() ? SessionsTreeDelegate.CHAT_APPROVAL_PHONE_BOTTOM_SLACK : 0)
+		);
 	}
 
 	hasDynamicHeight(element: SessionListItem): boolean {
@@ -590,9 +727,7 @@ export class SessionsTreeDelegate implements IListVirtualDelegate<SessionListIte
 			return SessionGroupRenderer.TEMPLATE_ID;
 		}
 		if (isSessionSection(element)) {
-			return isShortcutSection(element.id)
-				? SESSION_SHORTCUT_SECTION_TEMPLATE_ID
-				: SessionSectionRenderer.TEMPLATE_ID;
+			return isShortcutSection(element.id) ? SESSION_SHORTCUT_SECTION_TEMPLATE_ID : SessionSectionRenderer.TEMPLATE_ID;
 		}
 		if (isSessionShowMore(element)) {
 			return SessionShowMoreRenderer.TEMPLATE_ID;
@@ -652,14 +787,14 @@ export function withSessionsListHoverPresentation(hover: Pick<IDelayedHoverOptio
 		additionalClasses: ['sessions-list-hover'],
 		appearance: { showPointer: true },
 		position: { hoverPosition: HoverPosition.RIGHT, forcePosition: true },
-		persistence: { hideOnHover: false },
+		persistence: { hideOnHover: false }
 	};
 }
 
 export function getCreatorHoverData(
 	session: ISession,
 	sessionsManagementService: ISessionsManagementService,
-	openerService: IOpenerService,
+	openerService: IOpenerService
 ): { readonly title: string; readonly onOpen: () => void } | undefined {
 	const creationReference = session.createdBySession?.get();
 	if (!creationReference) {
@@ -710,8 +845,8 @@ export class SessionChatItemRenderer implements ITreeRenderer<SessionListItem, F
 		@ISessionsManagementService private readonly sessionsManagementService: ISessionsManagementService,
 		@IContextViewService private readonly contextViewService: IContextViewService,
 		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
-		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService,
-	) { }
+		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService
+	) {}
 
 	renderTemplate(container: HTMLElement): ISessionChatItemTemplate {
 		const disposables = new DisposableStore();
@@ -748,11 +883,15 @@ export class SessionChatItemRenderer implements ITreeRenderer<SessionListItem, F
 		const isUntitledContext = SessionChatItemIsUntitledContext.bindTo(contextKeyService);
 		const isArchivedContext = SessionChatItemIsArchivedContext.bindTo(contextKeyService);
 		const isStandaloneContext = SessionChatItemIsStandaloneContext.bindTo(contextKeyService);
-		const scopedInstantiationService = disposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
-		const titleToolbar = disposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, titleToolbarContainer, Menus.SessionChatItemToolbar, {
-			menuOptions: { shouldForwardArgs: true },
-			telemetrySource: 'sessionsList.chatRow',
-		}));
+		const scopedInstantiationService = disposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
+		const titleToolbar = disposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, titleToolbarContainer, Menus.SessionChatItemToolbar, {
+				menuOptions: { shouldForwardArgs: true },
+				telemetrySource: 'sessionsList.chatRow'
+			})
+		);
 
 		// Approval row — mirrors the session row's approval prompt but scoped to
 		// this specific chat (see the "Approval Row Content" region above).
@@ -764,7 +903,30 @@ export class SessionChatItemRenderer implements ITreeRenderer<SessionListItem, F
 		}
 		disposables.add(Gesture.ignoreTarget(approvalRow));
 
-		return { container, attentionIndicator, statusIcon, inlineStatusIcon, inlineStatusContainer, title, titleContainer, titleSearchHint, titleInputContainer, compactHoverDescription, folderRow, titleToolbar, approvalRow, approvalLabel, approvalButtonContainer, canArchiveContext, canDeleteContext, isUntitledContext, isArchivedContext, isStandaloneContext, disposables, elementDisposables };
+		return {
+			container,
+			attentionIndicator,
+			statusIcon,
+			inlineStatusIcon,
+			inlineStatusContainer,
+			title,
+			titleContainer,
+			titleSearchHint,
+			titleInputContainer,
+			compactHoverDescription,
+			folderRow,
+			titleToolbar,
+			approvalRow,
+			approvalLabel,
+			approvalButtonContainer,
+			canArchiveContext,
+			canDeleteContext,
+			isUntitledContext,
+			isArchivedContext,
+			isStandaloneContext,
+			disposables,
+			elementDisposables
+		};
 	}
 
 	renderElement(node: ITreeNode<SessionListItem, FuzzyScore>, _index: number, template: ISessionChatItemTemplate): void {
@@ -775,16 +937,25 @@ export class SessionChatItemRenderer implements ITreeRenderer<SessionListItem, F
 
 		template.elementDisposables.clear();
 		const attentionSignal = attentionChanged(this, this.attentionService, () => [element.chat.resource]);
-		template.elementDisposables.add(autorun(reader => {
-			attentionSignal.read(reader);
-			const attention = this.attentionService.getAttention(element.chat.resource);
-			template.attentionIndicator.className = 'session-nap-attention' + (attention ? ` visible ${ThemeIcon.asClassName(attention.icon)}` : '');
-		}));
-		template.elementDisposables.add(this.hoverService.setupManagedHover(
-			getDefaultHoverDelegate('element'), template.attentionIndicator,
-			() => this.attentionService.getAttention(element.chat.resource)?.tooltip ?? '',
-		));
-		this.options.scheduledIndicatorRenderer?.render(() => element.chat.resource, template, () => this.options.focusChat?.(element));
+		template.elementDisposables.add(
+			autorun(reader => {
+				attentionSignal.read(reader);
+				const attention = this.attentionService.getAttention(element.chat.resource);
+				template.attentionIndicator.className = 'session-nap-attention' + (attention ? ` visible ${ThemeIcon.asClassName(attention.icon)}` : '');
+			})
+		);
+		template.elementDisposables.add(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				template.attentionIndicator,
+				() => this.attentionService.getAttention(element.chat.resource)?.tooltip ?? ''
+			)
+		);
+		this.options.scheduledIndicatorRenderer?.render(
+			() => element.chat.resource,
+			template,
+			() => this.options.focusChat?.(element)
+		);
 		template.titleToolbar.context = element;
 		const groupDepth = this.options.getGroupDepth?.(element) ?? 0;
 		setSessionGroupDepth(template.container, groupDepth);
@@ -799,218 +970,234 @@ export class SessionChatItemRenderer implements ITreeRenderer<SessionListItem, F
 		}
 		template.isStandaloneContext.set(!!element.standalone);
 		let agentMergeConfiguration: IObservable<ISessionAgentMergeConfiguration | undefined> | undefined;
-		const getCompletedStateIcon = (reader: IReader) => getChatCompletedStateIcon(element.session, element.chat, reader, () => agentMergeConfiguration ??= this.options.getAgentMergeConfiguration?.(element) ?? constObservable(undefined));
+		const getCompletedStateIcon = (reader: IReader) =>
+			getChatCompletedStateIcon(
+				element.session,
+				element.chat,
+				reader,
+				() => (agentMergeConfiguration ??= this.options.getAgentMergeConfiguration?.(element) ?? constObservable(undefined))
+			);
 		const nestedStatus = this.rowConfig.nestedStatus;
 		const inlineStatusVisible = derived(reader => {
 			const status = element.chat.status.read(reader);
-			return status === SessionStatus.InProgress || status === SessionStatus.NeedsInput || status === SessionStatus.Error
-				|| !element.chat.isRead.read(reader)
-				|| element.chat.isArchived.read(reader)
-				|| (status === SessionStatus.Completed && !!getCompletedStateIcon(reader))
-				|| (nestedStatus !== undefined
-					&& nestedStatus.enabled.read(reader)
-					&& getChatStatusCategory(element.chat, reader, nestedStatus.failingCIChatResources.read(reader)) === NestedStatusCategory.PullRequestAttention);
-		});
-		template.elementDisposables.add(autorun(reader => {
-			template.title.set(this.rowConfig.getComparisonAttemptLabel?.(element.session, element.chat) ?? getChatTitle(element.chat, reader), createMatches(node.filterData));
-			const status = element.chat.status.read(reader);
-			const isArchived = element.chat.isArchived.read(reader);
-			const isRead = element.chat.isRead.read(reader);
-			const completedStateIcon = getCompletedStateIcon(reader);
-			const capabilities = getChatCapabilities(element.chat, element.session, reader);
-			template.canArchiveContext.set(capabilities.canArchive && !element.movingFrom);
-			template.canDeleteContext.set(capabilities.canDelete && !element.movingFrom);
-			template.isUntitledContext.set(status === SessionStatus.Untitled);
-			template.isArchivedContext.set(isArchived);
-			template.statusIcon.setStatus(
-				status,
-				isRead,
-				isArchived,
-				completedStateIcon,
-				element.chat.resource,
+			return (
+				status === SessionStatus.InProgress ||
+				status === SessionStatus.NeedsInput ||
+				status === SessionStatus.Error ||
+				!element.chat.isRead.read(reader) ||
+				element.chat.isArchived.read(reader) ||
+				(status === SessionStatus.Completed && !!getCompletedStateIcon(reader)) ||
+				(nestedStatus !== undefined &&
+					nestedStatus.enabled.read(reader) &&
+					getChatStatusCategory(element.chat, reader, nestedStatus.failingCIChatResources.read(reader)) === NestedStatusCategory.PullRequestAttention)
 			);
-			const inline = !!this.rowConfig.nestedStatus?.enabled.read(reader);
-			template.container.classList.toggle('nested-status-inline', inline);
-			template.inlineStatusContainer.classList.toggle('visible', inline && inlineStatusVisible.read(reader));
-			if (inline) {
-				// The details row uses the 12px compact glyph; Compact's trailing edge keeps the 16px glyph.
-				template.inlineStatusIcon.setCompact(!this.rowConfig.compact());
-				const category = getChatStatusCategory(element.chat, reader, nestedStatus?.failingCIChatResources.read(reader));
-				if (category === NestedStatusCategory.PullRequestAttention) {
-					renderNestedCategoryIcon(template.inlineStatusIcon, category, element.chat.resource);
+		});
+		template.elementDisposables.add(
+			autorun(reader => {
+				template.title.set(
+					this.rowConfig.getComparisonAttemptLabel?.(element.session, element.chat) ?? getChatTitle(element.chat, reader),
+					createMatches(node.filterData)
+				);
+				const status = element.chat.status.read(reader);
+				const isArchived = element.chat.isArchived.read(reader);
+				const isRead = element.chat.isRead.read(reader);
+				const completedStateIcon = getCompletedStateIcon(reader);
+				const capabilities = getChatCapabilities(element.chat, element.session, reader);
+				template.canArchiveContext.set(capabilities.canArchive && !element.movingFrom);
+				template.canDeleteContext.set(capabilities.canDelete && !element.movingFrom);
+				template.isUntitledContext.set(status === SessionStatus.Untitled);
+				template.isArchivedContext.set(isArchived);
+				template.statusIcon.setStatus(status, isRead, isArchived, completedStateIcon, element.chat.resource);
+				const inline = !!this.rowConfig.nestedStatus?.enabled.read(reader);
+				template.container.classList.toggle('nested-status-inline', inline);
+				template.inlineStatusContainer.classList.toggle('visible', inline && inlineStatusVisible.read(reader));
+				if (inline) {
+					// The details row uses the 12px compact glyph; Compact's trailing edge keeps the 16px glyph.
+					template.inlineStatusIcon.setCompact(!this.rowConfig.compact());
+					const category = getChatStatusCategory(element.chat, reader, nestedStatus?.failingCIChatResources.read(reader));
+					if (category === NestedStatusCategory.PullRequestAttention) {
+						renderNestedCategoryIcon(template.inlineStatusIcon, category, element.chat.resource);
+					} else {
+						template.inlineStatusIcon.setStatus(status, isRead, isArchived, completedStateIcon, element.chat.resource);
+					}
+					// `toggle` and the check leave the row as it is when nothing changed, as this can run again when nothing it shows changed
+					const compact = this.rowConfig.compact();
+					template.inlineStatusContainer.classList.toggle('session-status-edge', compact);
+					const titleRow = template.titleContainer.parentElement;
+					if (compact && titleRow && titleRow.lastChild !== template.inlineStatusContainer) {
+						titleRow.appendChild(template.inlineStatusContainer);
+					}
 				} else {
-					template.inlineStatusIcon.setStatus(status, isRead, isArchived, completedStateIcon, element.chat.resource);
+					template.inlineStatusContainer.remove();
 				}
-				// `toggle` and the check leave the row as it is when nothing changed, as this can run again when nothing it shows changed
-				const compact = this.rowConfig.compact();
-				template.inlineStatusContainer.classList.toggle('session-status-edge', compact);
-				const titleRow = template.titleContainer.parentElement;
-				if (compact && titleRow && titleRow.lastChild !== template.inlineStatusContainer) {
-					titleRow.appendChild(template.inlineStatusContainer);
-				}
-			} else {
-				template.inlineStatusContainer.remove();
-			}
-			template.container.classList.toggle('archived', isArchived);
-			template.container.classList.toggle('unread', !isRead && !isArchived);
-			template.container.classList.toggle('needs-input', status === SessionStatus.NeedsInput);
-		}));
+				template.container.classList.toggle('archived', isArchived);
+				template.container.classList.toggle('unread', !isRead && !isArchived);
+				template.container.classList.toggle('needs-input', status === SessionStatus.NeedsInput);
+			})
+		);
 		const descriptionDisposable = template.elementDisposables.add(new MutableDisposable());
 		let previousUpdatedAtTimestamp = element.chat.updatedAt.get()?.getTime();
-		template.elementDisposables.add(autorun(reader => {
-			const sessionWorkspace = element.session.workspace.read(reader);
-			const chatWorkspace = element.chat.workspace.read(reader);
-			const folderLabel = getChatWorkspaceBadgeLabel(sessionWorkspace, chatWorkspace);
-			const status = element.chat.status.read(reader);
-			const statusMessage = getSessionStatusMessage(status, element.chat.description.read(reader));
-			const sortUpdatedAt = element.chat.updatedAt.read(reader);
-			const updatedAt = status === SessionStatus.InProgress ? undefined : sortUpdatedAt;
-			const updatedAtTimestamp = sortUpdatedAt?.getTime();
-			if (previousUpdatedAtTimestamp !== updatedAtTimestamp) {
-				previousUpdatedAtTimestamp = updatedAtTimestamp;
-				this.options.onDidChangeUpdatedAt();
-			}
-			template.container.classList.toggle('has-folder-label', !!folderLabel);
-			DOM.clearNode(template.compactHoverDescription);
-			if (folderLabel) {
-				const badge = DOM.append(template.compactHoverDescription, $('span.session-badge', undefined, folderLabel));
-				reader.store.add(this.hoverService.setupDelayedHoverAtMouse(badge, { content: folderLabel }));
-			}
-
-			const showDetailsRow = !this.rowConfig.compact();
-			const nestedEnabled = !!this.rowConfig.nestedStatus?.enabled.read(reader);
-			const isActive = status === SessionStatus.InProgress || status === SessionStatus.NeedsInput;
-			// The nested-status layout shows the folder beside the chat's status once the chat stops running.
-			const showsFolder = showDetailsRow && (nestedEnabled ? !isActive : statusMessage === undefined) && !!folderLabel && !!chatWorkspace;
-			// While searching, a done chat on its own row names the field it matched in that its row doesn't show: in its
-			// details row, or next to its title when it has none.
-			const searchHint = element.standalone ? this.rowConfig.getSearchHint?.(element, showsFolder && folderLabel ? [folderLabel] : []) : undefined;
-			DOM.clearNode(template.titleSearchHint);
-			template.titleSearchHint.classList.toggle('visible', !!searchHint && !showDetailsRow);
-			if (searchHint && !showDetailsRow) {
-				renderSearchHint(template.titleSearchHint, searchHint, reader.store);
-			}
-			// Like session rows, hide change counts while the chat is running or needs input.
-			const diffStats = isActive ? undefined : getChatListDiffStats(element.chat, reader);
-			template.folderRow.hidden = !showDetailsRow;
-			descriptionDisposable.clear();
-			DOM.clearNode(template.folderRow);
-			const renderStatusMessage = (statusElement: HTMLElement, message: string | IMarkdownString) => {
-				const statusDescription = typeof message === 'string'
-					? message
-					: renderAsPlaintext(message, { omitMarkdownSyntax: true });
-				if (typeof message === 'string' || !this.markdownRendererService) {
-					statusElement.textContent = statusDescription;
-				} else {
-					descriptionDisposable.value = this.markdownRendererService.render(message, { sanitizerConfig: { replaceWithPlaintext: true } }, statusElement);
+		template.elementDisposables.add(
+			autorun(reader => {
+				const sessionWorkspace = element.session.workspace.read(reader);
+				const chatWorkspace = element.chat.workspace.read(reader);
+				const folderLabel = getChatWorkspaceBadgeLabel(sessionWorkspace, chatWorkspace);
+				const status = element.chat.status.read(reader);
+				const statusMessage = getSessionStatusMessage(status, element.chat.description.read(reader));
+				const sortUpdatedAt = element.chat.updatedAt.read(reader);
+				const updatedAt = status === SessionStatus.InProgress ? undefined : sortUpdatedAt;
+				const updatedAtTimestamp = sortUpdatedAt?.getTime();
+				if (previousUpdatedAtTimestamp !== updatedAtTimestamp) {
+					previousUpdatedAtTimestamp = updatedAtTimestamp;
+					this.options.onDidChangeUpdatedAt();
 				}
-				reader.store.add(this.hoverService.setupDelayedHoverAtMouse(statusElement, { content: statusDescription }));
-			};
-			const getFolderIcon = (workspace: ISessionWorkspace) => getSessionWorkspaceKind(workspace, false) === SessionWorkspaceKind.Worktree ? Codicon.worktreeCompact : Codicon.folderCompact;
-			const renderTime = (time: HTMLElement, date: Date) => {
-				time.textContent = formatSessionListTime(date);
-				const targetWindow = DOM.getWindow(time);
-				const interval = targetWindow.setInterval(() => time.textContent = formatSessionListTime(date), 60_000);
-				reader.store.add(toDisposable(() => targetWindow.clearInterval(interval)));
-			};
-			const renderDiffStats = (diffEl: HTMLElement, stats: NonNullable<typeof diffStats>) => {
-				DOM.append(diffEl, $('span.session-chat-diff-added')).textContent = `+${stats.insertions}`;
-				DOM.append(diffEl, $('span.session-chat-diff-removed')).textContent = `-${stats.deletions}`;
-			};
+				template.container.classList.toggle('has-folder-label', !!folderLabel);
+				DOM.clearNode(template.compactHoverDescription);
+				if (folderLabel) {
+					const badge = DOM.append(template.compactHoverDescription, $('span.session-badge', undefined, folderLabel));
+					reader.store.add(this.hoverService.setupDelayedHoverAtMouse(badge, { content: folderLabel }));
+				}
 
-			if (nestedEnabled && showDetailsRow) {
-				// Like session rows, the chat's own status and its time lead; the folder and remaining details follow.
-				const row = template.folderRow;
-				const category = getChatStatusCategory(element.chat, reader, this.rowConfig.nestedStatus?.failingCIChatResources.read(reader));
-				const ownLabel = statusMessage ?? (category !== NestedStatusCategory.Idle ? getNestedStatusCategoryName(category) : undefined);
-				if (inlineStatusVisible.read(reader) || ownLabel !== undefined) {
-					const ownStatus = appendSessionMetaItem(row, $('span.session-own-status'));
-					ownStatus.appendChild(template.inlineStatusContainer);
-					if (ownLabel !== undefined) {
-						renderStatusMessage(DOM.append(ownStatus, $('span.session-own-status-label')), ownLabel);
+				const showDetailsRow = !this.rowConfig.compact();
+				const nestedEnabled = !!this.rowConfig.nestedStatus?.enabled.read(reader);
+				const isActive = status === SessionStatus.InProgress || status === SessionStatus.NeedsInput;
+				// The nested-status layout shows the folder beside the chat's status once the chat stops running.
+				const showsFolder = showDetailsRow && (nestedEnabled ? !isActive : statusMessage === undefined) && !!folderLabel && !!chatWorkspace;
+				// While searching, a done chat on its own row names the field it matched in that its row doesn't show: in its
+				// details row, or next to its title when it has none.
+				const searchHint = element.standalone ? this.rowConfig.getSearchHint?.(element, showsFolder && folderLabel ? [folderLabel] : []) : undefined;
+				DOM.clearNode(template.titleSearchHint);
+				template.titleSearchHint.classList.toggle('visible', !!searchHint && !showDetailsRow);
+				if (searchHint && !showDetailsRow) {
+					renderSearchHint(template.titleSearchHint, searchHint, reader.store);
+				}
+				// Like session rows, hide change counts while the chat is running or needs input.
+				const diffStats = isActive ? undefined : getChatListDiffStats(element.chat, reader);
+				template.folderRow.hidden = !showDetailsRow;
+				descriptionDisposable.clear();
+				DOM.clearNode(template.folderRow);
+				const renderStatusMessage = (statusElement: HTMLElement, message: string | IMarkdownString) => {
+					const statusDescription = typeof message === 'string' ? message : renderAsPlaintext(message, { omitMarkdownSyntax: true });
+					if (typeof message === 'string' || !this.markdownRendererService) {
+						statusElement.textContent = statusDescription;
+					} else {
+						descriptionDisposable.value = this.markdownRendererService.render(
+							message,
+							{ sanitizerConfig: { replaceWithPlaintext: true } },
+							statusElement
+						);
 					}
+					reader.store.add(this.hoverService.setupDelayedHoverAtMouse(statusElement, { content: statusDescription }));
+				};
+				const getFolderIcon = (workspace: ISessionWorkspace) =>
+					getSessionWorkspaceKind(workspace, false) === SessionWorkspaceKind.Worktree ? Codicon.worktreeCompact : Codicon.folderCompact;
+				const renderTime = (time: HTMLElement, date: Date) => {
+					time.textContent = formatSessionListTime(date);
+					const targetWindow = DOM.getWindow(time);
+					const interval = targetWindow.setInterval(() => (time.textContent = formatSessionListTime(date)), 60_000);
+					reader.store.add(toDisposable(() => targetWindow.clearInterval(interval)));
+				};
+				const renderDiffStats = (diffEl: HTMLElement, stats: NonNullable<typeof diffStats>) => {
+					DOM.append(diffEl, $('span.session-chat-diff-added')).textContent = `+${stats.insertions}`;
+					DOM.append(diffEl, $('span.session-chat-diff-removed')).textContent = `-${stats.deletions}`;
+				};
+
+				if (nestedEnabled && showDetailsRow) {
+					// Like session rows, the chat's own status and its time lead; the folder and remaining details follow.
+					const row = template.folderRow;
+					const category = getChatStatusCategory(element.chat, reader, this.rowConfig.nestedStatus?.failingCIChatResources.read(reader));
+					const ownLabel = statusMessage ?? (category !== NestedStatusCategory.Idle ? getNestedStatusCategoryName(category) : undefined);
+					if (inlineStatusVisible.read(reader) || ownLabel !== undefined) {
+						const ownStatus = appendSessionMetaItem(row, $('span.session-own-status'));
+						ownStatus.appendChild(template.inlineStatusContainer);
+						if (ownLabel !== undefined) {
+							renderStatusMessage(DOM.append(ownStatus, $('span.session-own-status-label')), ownLabel);
+						}
+					}
+					if (updatedAt) {
+						renderTime(appendSessionMetaItem(row, $('span.session-chat-time')), updatedAt);
+					}
+					if (showsFolder && folderLabel && chatWorkspace) {
+						const folder = appendSessionMetaItem(row, $('span.session-chat-folder'));
+						appendSessionMetaIcon(folder, getFolderIcon(chatWorkspace));
+						const label = DOM.append(folder, $('span.session-chat-folder-label', undefined, folderLabel));
+						reader.store.add(this.hoverService.setupDelayedHoverAtMouse(label, { content: folderLabel }));
+					}
+					if (diffStats) {
+						renderDiffStats(appendSessionMetaItem(row, $('span.session-chat-diff')), diffStats);
+					}
+					if (searchHint) {
+						renderSearchHint(appendSessionMetaItem(row, $('span.session-search-hint')), searchHint, reader.store);
+					}
+					return;
 				}
-				if (updatedAt) {
-					renderTime(appendSessionMetaItem(row, $('span.session-chat-time')), updatedAt);
-				}
-				if (showsFolder && folderLabel && chatWorkspace) {
-					const folder = appendSessionMetaItem(row, $('span.session-chat-folder'));
-					appendSessionMetaIcon(folder, getFolderIcon(chatWorkspace));
-					const label = DOM.append(folder, $('span.session-chat-folder-label', undefined, folderLabel));
+
+				if (showDetailsRow && statusMessage !== undefined) {
+					renderStatusMessage(DOM.append(template.folderRow, $('span.session-description')), statusMessage);
+				} else if (showDetailsRow && folderLabel && chatWorkspace) {
+					const iconContainer = DOM.append(template.folderRow, $('span.session-chat-folder-icon'));
+					DOM.append(iconContainer, $(`span${ThemeIcon.asCSSSelector(getFolderIcon(chatWorkspace))}`));
+					const label = DOM.append(template.folderRow, $('span.session-chat-folder-label', undefined, folderLabel));
 					reader.store.add(this.hoverService.setupDelayedHoverAtMouse(label, { content: folderLabel }));
 				}
-				if (diffStats) {
-					renderDiffStats(appendSessionMetaItem(row, $('span.session-chat-diff')), diffStats);
+				let hasLeadingDetail = statusMessage !== undefined || !!folderLabel;
+				if (showDetailsRow && searchHint) {
+					if (hasLeadingDetail) {
+						DOM.append(template.folderRow, $('span.session-chat-separator', undefined, '\u00B7'));
+					}
+					renderSearchHint(DOM.append(template.folderRow, $('span.session-search-hint')), searchHint, reader.store);
+					hasLeadingDetail = true;
 				}
-				if (searchHint) {
-					renderSearchHint(appendSessionMetaItem(row, $('span.session-search-hint')), searchHint, reader.store);
+				if (showDetailsRow && diffStats) {
+					if (hasLeadingDetail) {
+						DOM.append(template.folderRow, $('span.session-chat-separator', undefined, '\u00B7'));
+					}
+					renderDiffStats(DOM.append(template.folderRow, $('span.session-chat-diff')), diffStats);
 				}
-				return;
-			}
-
-			if (showDetailsRow && statusMessage !== undefined) {
-				renderStatusMessage(DOM.append(template.folderRow, $('span.session-description')), statusMessage);
-			} else if (showDetailsRow && folderLabel && chatWorkspace) {
-				const iconContainer = DOM.append(template.folderRow, $('span.session-chat-folder-icon'));
-				DOM.append(iconContainer, $(`span${ThemeIcon.asCSSSelector(getFolderIcon(chatWorkspace))}`));
-				const label = DOM.append(template.folderRow, $('span.session-chat-folder-label', undefined, folderLabel));
-				reader.store.add(this.hoverService.setupDelayedHoverAtMouse(label, { content: folderLabel }));
-			}
-			let hasLeadingDetail = statusMessage !== undefined || !!folderLabel;
-			if (showDetailsRow && searchHint) {
-				if (hasLeadingDetail) {
-					DOM.append(template.folderRow, $('span.session-chat-separator', undefined, '\u00B7'));
+				if (showDetailsRow && updatedAt) {
+					if (hasLeadingDetail || diffStats) {
+						DOM.append(template.folderRow, $('span.session-chat-separator', undefined, '\u00B7'));
+					}
+					renderTime(DOM.append(template.folderRow, $('span.session-chat-time')), updatedAt);
 				}
-				renderSearchHint(DOM.append(template.folderRow, $('span.session-search-hint')), searchHint, reader.store);
-				hasLeadingDetail = true;
-			}
-			if (showDetailsRow && diffStats) {
-				if (hasLeadingDetail) {
-					DOM.append(template.folderRow, $('span.session-chat-separator', undefined, '\u00B7'));
-				}
-				renderDiffStats(DOM.append(template.folderRow, $('span.session-chat-diff')), diffStats);
-			}
-			if (showDetailsRow && updatedAt) {
-				if (hasLeadingDetail || diffStats) {
-					DOM.append(template.folderRow, $('span.session-chat-separator', undefined, '\u00B7'));
-				}
-				renderTime(DOM.append(template.folderRow, $('span.session-chat-time')), updatedAt);
-			}
-		}));
-		template.elementDisposables.add(autorun(reader => {
-			const showGuides = !element.standalone && (this.options.activeGuideSessionIds?.read(reader) ?? EMPTY_GUIDE_SESSION_IDS).has(element.session.sessionId);
-			template.container.classList.toggle('session-hierarchy-guides-visible', showGuides);
-		}));
+			})
+		);
+		template.elementDisposables.add(
+			autorun(reader => {
+				const showGuides =
+					!element.standalone && (this.options.activeGuideSessionIds?.read(reader) ?? EMPTY_GUIDE_SESSION_IDS).has(element.session.sessionId);
+				template.container.classList.toggle('session-hierarchy-guides-visible', showGuides);
+			})
+		);
 		const chatHover = () => this.options.getSummaryHoverOptions(element);
-		template.elementDisposables.add(this.rowConfig.nestedStatus
-			? this.rowConfig.nestedStatus.registerRowHover(element, template.container, chatHover)
-			: this.hoverService.setupDelayedHover(template.container, chatHover, { groupId: 'sessions-list' }));
-		template.elementDisposables.add(DOM.addDisposableListener(template.titleContainer, DOM.EventType.DBLCLICK, (event: MouseEvent) => {
-			if (
-				event.button !== 0 ||
-				event.altKey ||
-				event.ctrlKey ||
-				event.metaKey ||
-				event.shiftKey ||
-				!this.canRename(element)
-			) {
-				return;
-			}
+		template.elementDisposables.add(
+			this.rowConfig.nestedStatus
+				? this.rowConfig.nestedStatus.registerRowHover(element, template.container, chatHover)
+				: this.hoverService.setupDelayedHover(template.container, chatHover, { groupId: 'sessions-list' })
+		);
+		template.elementDisposables.add(
+			DOM.addDisposableListener(template.titleContainer, DOM.EventType.DBLCLICK, (event: MouseEvent) => {
+				if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !this.canRename(element)) {
+					return;
+				}
 
-			event.preventDefault();
-			event.stopPropagation();
-			if (this.beginRename(element)) {
-				this.options.onDidDoubleClickRename(element);
-			}
-		}));
-		template.elementDisposables.add(autorun(reader => {
-			const editing = this.editingChat.read(reader);
-			const isEditing = !!editing && this.isSameChat(editing, element);
-			template.container.classList.toggle('renaming', isEditing);
-			if (isEditing) {
-				this.renderRenameInput(element, template, reader.store);
-			}
-		}));
+				event.preventDefault();
+				event.stopPropagation();
+				if (this.beginRename(element)) {
+					this.options.onDidDoubleClickRename(element);
+				}
+			})
+		);
+		template.elementDisposables.add(
+			autorun(reader => {
+				const editing = this.editingChat.read(reader);
+				const isEditing = !!editing && this.isSameChat(editing, element);
+				template.container.classList.toggle('renaming', isEditing);
+				if (isEditing) {
+					this.renderRenameInput(element, template, reader.store);
+				}
+			})
+		);
 
 		if (this.rowConfig.approvalModel) {
 			this.renderApprovalRow(element, template);
@@ -1046,11 +1233,12 @@ export class SessionChatItemRenderer implements ITreeRenderer<SessionListItem, F
 	private resolveRenameTarget(item: ISessionChatItem): ISessionChatItem | undefined {
 		const session = this.sessionsManagementService.getSessions().find(session => isEqual(session.resource, item.session.resource));
 		const chat = session?.chats.get().find(chat => isEqual(chat.resource, item.chat.resource));
-		if (!session
-			|| !chat
-			|| isEqual(chat.resource, session.mainChat.get().resource)
-			|| chat.status.get() === SessionStatus.Untitled
-			|| !getChatCapabilities(chat, session, undefined).canRename
+		if (
+			!session ||
+			!chat ||
+			isEqual(chat.resource, session.mainChat.get().resource) ||
+			chat.status.get() === SessionStatus.Untitled ||
+			!getChatCapabilities(chat, session, undefined).canRename
 		) {
 			return undefined;
 		}
@@ -1066,7 +1254,7 @@ export class SessionChatItemRenderer implements ITreeRenderer<SessionListItem, F
 			template.titleInputContainer,
 			this.contextViewService,
 			renameState,
-			localize('renameChat.inputAriaLabel', "Rename chat. Press Enter to confirm or Escape to cancel."),
+			localize('renameChat.inputAriaLabel', 'Rename chat. Press Enter to confirm or Escape to cancel.'),
 			disposables,
 			(title, restoreListFocus) => {
 				this.editingChat.set(undefined, undefined);
@@ -1078,14 +1266,16 @@ export class SessionChatItemRenderer implements ITreeRenderer<SessionListItem, F
 				if (title && target) {
 					this.sessionsManagementService.renameChat(target.session, target.chat.resource, title).catch(onUnexpectedError);
 				}
-			},
+			}
 		);
 		this.activeRenameInput = { item, input };
-		disposables.add(toDisposable(() => {
-			if (this.activeRenameInput?.input === input) {
-				this.activeRenameInput = undefined;
-			}
-		}));
+		disposables.add(
+			toDisposable(() => {
+				if (this.activeRenameInput?.input === input) {
+					this.activeRenameInput = undefined;
+				}
+			})
+		);
 	}
 
 	private renderApprovalRow(element: ISessionChatItem, template: ISessionChatItemTemplate): void {
@@ -1095,13 +1285,25 @@ export class SessionChatItemRenderer implements ITreeRenderer<SessionListItem, F
 		}
 
 		const chatResource = element.chat.resource;
-		bindApprovalRow(template, reader => approvalModel.getApproval(chatResource).read(reader), this.markdownRendererService, this.hoverService, true, this.rowConfig.approvalRowMaxLines,
+		bindApprovalRow(
+			template,
+			reader => approvalModel.getApproval(chatResource).read(reader),
+			this.markdownRendererService,
+			this.hoverService,
+			true,
+			this.rowConfig.approvalRowMaxLines,
 			approvalId => this._onDidApproveSession.fire({ session: element.session, approvalId }),
-			() => this._onDidChangeItemHeight.fire(element));
+			() => this._onDidChangeItemHeight.fire(element)
+		);
 	}
 
 	disposeElement(node: ITreeNode<SessionListItem, FuzzyScore>, _index: number, template: ISessionChatItemTemplate): void {
-		if (isSessionChatItem(node.element) && this.renameState && this.isSameChat(this.renameState.item, node.element) && !this.resolveRenameTarget(node.element)) {
+		if (
+			isSessionChatItem(node.element) &&
+			this.renameState &&
+			this.isSameChat(this.renameState.item, node.element) &&
+			!this.resolveRenameTarget(node.element)
+		) {
 			this.editingChat.set(undefined, undefined);
 			this.renameState = undefined;
 		}
@@ -1137,18 +1339,14 @@ function approvalRowHeightFor(info: IAgentSessionApprovalInfo | undefined, maxLi
 function getCompactInputNeededMessage(
 	session: ISession,
 	reader: IReader | undefined,
-	rowConfig: ISessionRowConfig,
+	rowConfig: ISessionRowConfig
 ): ReturnType<typeof getSessionStatusMessage> {
 	if (!rowConfig.compact()) {
 		return undefined;
 	}
 	const sessionStatus = getConfiguredSessionRowStatus(session, reader, rowConfig, rowConfig.collapsedSessionIds?.read(reader).has(session.sessionId) ?? true);
-	const approval = rowConfig.approvalModel
-		? getSessionRowApproval(rowConfig.approvalModel, session, reader, rowConfig.aggregateChatApprovals)
-		: undefined;
-	return sessionStatus === SessionStatus.NeedsInput && !approval
-		? getSessionStatusMessage(sessionStatus, session.description.read(reader))
-		: undefined;
+	const approval = rowConfig.approvalModel ? getSessionRowApproval(rowConfig.approvalModel, session, reader, rowConfig.aggregateChatApprovals) : undefined;
+	return sessionStatus === SessionStatus.NeedsInput && !approval ? getSessionStatusMessage(sessionStatus, session.description.read(reader)) : undefined;
 }
 
 /**
@@ -1165,7 +1363,7 @@ function renderApprovalRowContent(
 	hoverService: IHoverService,
 	showHover: boolean,
 	maxLines: number,
-	onApprove: (approvalId: string) => void,
+	onApprove: (approvalId: string) => void
 ): void {
 	// Render up to `maxLines` lines as separate code blocks
 	const lines = info.label.split('\n');
@@ -1191,37 +1389,43 @@ function renderApprovalRowContent(
 		if (executionTargetMessage) {
 			fullContent.appendMarkdown(`\n${executionTargetMessage.value}`);
 		}
-		store.add(hoverService.setupDelayedHover(elements.label, {
-			content: fullContent,
-			style: HoverStyle.Pointer,
-			position: { hoverPosition: HoverPosition.BELOW },
-			additionalClasses: ['session-approval-hover'],
-		}));
+		store.add(
+			hoverService.setupDelayedHover(elements.label, {
+				content: fullContent,
+				style: HoverStyle.Pointer,
+				position: { hoverPosition: HoverPosition.BELOW },
+				additionalClasses: ['session-approval-hover']
+			})
+		);
 	}
 
 	elements.buttonContainer.textContent = '';
 	const executionTargetDescription = getTerminalExecutionTargetDescription(info);
-	const button = store.add(new Button(elements.buttonContainer, {
-		title: localize('allowActionOnce', "Allow once"),
-		// All simultaneously visible "Allow" buttons share the same visible label
-		// and tooltip, so give each an explicit accessible name that names the
-		// command/action it approves — otherwise screen-reader users can't tell
-		// which chat's action a button belongs to. Keep the "once" scope so the
-		// one-time nature of the permission is still conveyed.
-		ariaLabel: executionTargetDescription
-			? localize('allowActionAriaWithExecutionTarget', "Allow once: {0} ({1})", info.label, executionTargetDescription)
-			: localize('allowActionAria', "Allow once: {0}", info.label),
-		secondary: true,
-		...defaultButtonStyles
-	}));
-	button.label = localize('allowAction', "Allow");
-	store.add(button.onDidClick(() => {
-		// Capture the approval's identity BEFORE confirming: `confirm()` may
-		// synchronously clear the pending approval, so we can't read it after.
-		const approvalId = agentSessionApprovalId(info);
-		info.confirm();
-		onApprove(approvalId);
-	}));
+	const button = store.add(
+		new Button(elements.buttonContainer, {
+			title: localize('allowActionOnce', 'Allow once'),
+			// All simultaneously visible "Allow" buttons share the same visible label
+			// and tooltip, so give each an explicit accessible name that names the
+			// command/action it approves — otherwise screen-reader users can't tell
+			// which chat's action a button belongs to. Keep the "once" scope so the
+			// one-time nature of the permission is still conveyed.
+			ariaLabel: executionTargetDescription
+				? localize('allowActionAriaWithExecutionTarget', 'Allow once: {0} ({1})', info.label, executionTargetDescription)
+				: localize('allowActionAria', 'Allow once: {0}', info.label),
+			secondary: true,
+			...defaultButtonStyles
+		})
+	);
+	button.label = localize('allowAction', 'Allow');
+	store.add(
+		button.onDidClick(() => {
+			// Capture the approval's identity BEFORE confirming: `confirm()` may
+			// synchronously clear the pending approval, so we can't read it after.
+			const approvalId = agentSessionApprovalId(info);
+			info.confirm();
+			onApprove(approvalId);
+		})
+	);
 }
 
 /**
@@ -1252,32 +1456,43 @@ function bindApprovalRow(
 	showHover: boolean,
 	maxLines: number,
 	onApprove: (approvalId: string) => void,
-	onDidChangeHeight: () => void,
+	onDidChangeHeight: () => void
 ): void {
 	let lastApprovalHeight = approvalRowHeightFor(readApproval(undefined), maxLines);
 	template.approvalRow.classList.toggle('visible', lastApprovalHeight > 0);
 
 	const buttonStore = template.elementDisposables.add(new DisposableStore());
 
-	template.elementDisposables.add(autorun(reader => {
-		buttonStore.clear();
+	template.elementDisposables.add(
+		autorun(reader => {
+			buttonStore.clear();
 
-		const info = readApproval(reader);
-		template.approvalRow.classList.toggle('visible', !!info);
+			const info = readApproval(reader);
+			template.approvalRow.classList.toggle('visible', !!info);
 
-		if (info) {
-			renderApprovalRowContent(info, {
-				label: template.approvalLabel,
-				buttonContainer: template.approvalButtonContainer,
-			}, buttonStore, markdownRendererService, hoverService, showHover, maxLines, onApprove);
-		}
+			if (info) {
+				renderApprovalRowContent(
+					info,
+					{
+						label: template.approvalLabel,
+						buttonContainer: template.approvalButtonContainer
+					},
+					buttonStore,
+					markdownRendererService,
+					hoverService,
+					showHover,
+					maxLines,
+					onApprove
+				);
+			}
 
-		const height = approvalRowHeightFor(info, maxLines);
-		if (height !== lastApprovalHeight) {
-			lastApprovalHeight = height;
-			onDidChangeHeight();
-		}
-	}));
+			const height = approvalRowHeightFor(info, maxLines);
+			if (height !== lastApprovalHeight) {
+				lastApprovalHeight = height;
+				onDidChangeHeight();
+			}
+		})
+	);
 }
 
 //#endregion
@@ -1289,17 +1504,16 @@ function bindApprovalRow(
  * current multi-selection.
  */
 export class SessionItemActionRunner extends ActionRunner {
-
 	constructor(
 		private readonly getMultiSelectedSessions: (session: ISession) => ISession[],
-		private readonly handleAction?: (action: IAction, session: ISession) => boolean | Promise<boolean>,
+		private readonly handleAction?: (action: IAction, session: ISession) => boolean | Promise<boolean>
 	) {
 		super();
 	}
 
 	protected override async runAction(action: IAction, context?: unknown): Promise<void> {
 		if (context && !Array.isArray(context)) {
-			if (this.handleAction && await this.handleAction(action, context as ISession)) {
+			if (this.handleAction && (await this.handleAction(action, context as ISession))) {
 				return;
 			}
 			await super.runAction(action, this.getMultiSelectedSessions(context as ISession));
@@ -1319,20 +1533,22 @@ function createInlineRenameInputBox(
 	contextViewService: IContextViewService | undefined,
 	state: IInlineRenameValueState,
 	options: IInputOptions,
-	disposables: DisposableStore,
+	disposables: DisposableStore
 ): InputBox {
 	DOM.clearNode(container);
 	const input = new InputBox(container, contextViewService, options);
-	disposables.add(toDisposable(() => {
-		state.selection = {
-			start: input.inputElement.selectionStart ?? input.value.length,
-			end: input.inputElement.selectionEnd ?? input.value.length,
-			direction: input.inputElement.selectionDirection ?? 'none',
-		};
-		state.wasFocused = DOM.isActiveElement(input.inputElement);
-		input.hideMessage();
-		input.dispose();
-	}));
+	disposables.add(
+		toDisposable(() => {
+			state.selection = {
+				start: input.inputElement.selectionStart ?? input.value.length,
+				end: input.inputElement.selectionEnd ?? input.value.length,
+				direction: input.inputElement.selectionDirection ?? 'none'
+			};
+			state.wasFocused = DOM.isActiveElement(input.inputElement);
+			input.hideMessage();
+			input.dispose();
+		})
+	);
 	input.value = state.value;
 	if (state.selection) {
 		if (state.wasFocused) {
@@ -1343,7 +1559,7 @@ function createInlineRenameInputBox(
 		input.focus();
 		input.select();
 	}
-	disposables.add(DOM.addDisposableListener(input.inputElement, DOM.EventType.INPUT, () => state.value = input.value));
+	disposables.add(DOM.addDisposableListener(input.inputElement, DOM.EventType.INPUT, () => (state.value = input.value)));
 	return input;
 }
 
@@ -1353,17 +1569,21 @@ function renderInlineRenameInput(
 	state: IInlineRenameValueState,
 	ariaLabel: string,
 	disposables: DisposableStore,
-	onFinish: (title: string | undefined, restoreListFocus: boolean) => void,
+	onFinish: (title: string | undefined, restoreListFocus: boolean) => void
 ): InputBox {
-	const input = createInlineRenameInputBox(container, contextViewService, state, {
-		inputBoxStyles: defaultInputBoxStyles,
-		ariaLabel,
-		validationOptions: {
-			validation: value => value.trim()
-				? null
-				: { content: localize('inlineRename.empty', "Title cannot be empty"), type: MessageType.ERROR },
+	const input = createInlineRenameInputBox(
+		container,
+		contextViewService,
+		state,
+		{
+			inputBoxStyles: defaultInputBoxStyles,
+			ariaLabel,
+			validationOptions: {
+				validation: value => (value.trim() ? null : { content: localize('inlineRename.empty', 'Title cannot be empty'), type: MessageType.ERROR })
+			}
 		},
-	}, disposables);
+		disposables
+	);
 
 	let done = false;
 	const finish = (commit: boolean, restoreListFocus: boolean) => {
@@ -1385,17 +1605,19 @@ function renderInlineRenameInput(
 		onFinish(commit && title !== state.initialValue.trim() ? title : undefined, restoreListFocus);
 	};
 
-	disposables.add(DOM.addStandardDisposableListener(input.inputElement, DOM.EventType.KEY_DOWN, event => {
-		if (event.equals(KeyCode.Enter)) {
-			event.preventDefault();
-			event.stopPropagation();
-			finish(true, true);
-		} else if (event.equals(KeyCode.Escape)) {
-			event.preventDefault();
-			event.stopPropagation();
-			finish(false, true);
-		}
-	}));
+	disposables.add(
+		DOM.addStandardDisposableListener(input.inputElement, DOM.EventType.KEY_DOWN, event => {
+			if (event.equals(KeyCode.Enter)) {
+				event.preventDefault();
+				event.stopPropagation();
+				finish(true, true);
+			} else if (event.equals(KeyCode.Escape)) {
+				event.preventDefault();
+				event.stopPropagation();
+				finish(false, true);
+			}
+		})
+	);
 	disposables.add(DOM.addDisposableListener(input.inputElement, DOM.EventType.BLUR, () => finish(true, false)));
 	disposables.add(toDisposable(() => DOM.clearNode(container)));
 	return input;
@@ -1557,7 +1779,7 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		@IVoicePlaybackService private readonly _voicePlaybackService: IVoicePlaybackService,
 		@ISessionAgentMergeService private readonly sessionAgentMergeService: ISessionAgentMergeService,
 		@INotificationService notificationService: INotificationService,
-		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService,
+		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService
 	) {
 		this.scheduledIndicatorRenderer = new ScheduledRequestsIndicatorRenderer(hoverService, notificationService, rowConfig.scheduledRequests);
 	}
@@ -1582,12 +1804,16 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		const externalApplicationBadge = DOM.append(titleRow, $('span.session-external-application-badge.session-external-application-badge-title'));
 		externalApplicationBadge.setAttribute('aria-hidden', 'true');
 		const externalApplicationBadgeLabel = DOM.append(externalApplicationBadge, $('span.session-external-application-badge-label'));
-		disposables.add(DOM.addDisposableListener(externalApplicationBadge, DOM.EventType.MOUSE_ENTER, () => {
-			externalApplicationBadge.closest('.monaco-list-row')?.classList.add(SESSION_EXTERNAL_APPLICATION_BADGE_HOVERED_CLASS);
-		}));
-		disposables.add(DOM.addDisposableListener(externalApplicationBadge, DOM.EventType.MOUSE_LEAVE, () => {
-			externalApplicationBadge.closest('.monaco-list-row')?.classList.remove(SESSION_EXTERNAL_APPLICATION_BADGE_HOVERED_CLASS);
-		}));
+		disposables.add(
+			DOM.addDisposableListener(externalApplicationBadge, DOM.EventType.MOUSE_ENTER, () => {
+				externalApplicationBadge.closest('.monaco-list-row')?.classList.add(SESSION_EXTERNAL_APPLICATION_BADGE_HOVERED_CLASS);
+			})
+		);
+		disposables.add(
+			DOM.addDisposableListener(externalApplicationBadge, DOM.EventType.MOUSE_LEAVE, () => {
+				externalApplicationBadge.closest('.monaco-list-row')?.classList.remove(SESSION_EXTERNAL_APPLICATION_BADGE_HOVERED_CLASS);
+			})
+		);
 		// The row's ARIA label names the search hint.
 		const titleSearchHint = DOM.append(titleRow, $('span.session-search-hint.session-search-hint-title', { 'aria-hidden': 'true' }));
 		const titleInputContainer = DOM.append(titleRow, $('.session-title-input.session-inline-rename-input'));
@@ -1644,7 +1870,9 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		const isQuickChatContext = IsQuickChatSessionContext.bindTo(contextKeyService);
 		const supportsMultipleChatsContext = SessionSupportsMultipleChatsContext.bindTo(contextKeyService);
 		const supportsDeleteContext = SessionSupportsDeleteContext.bindTo(contextKeyService);
-		const scopedInstantiationService = disposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
+		const scopedInstantiationService = disposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
 		const hoverDelegate = disposables.add(createInstantHoverDelegate());
 		let titleToolbar: MenuWorkbenchToolBar | undefined;
 		if (this.options.toolbarMenuId) {
@@ -1652,40 +1880,85 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 			const actionViewItemProvider = createSessionActionViewItemProvider(scopedInstantiationService, this.configurationService);
 			const grouping = this.rowConfig.grouping;
 			const onboardingTarget = this.options.onboardingTarget;
-			titleToolbar = disposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, titleToolbarContainer, this.options.toolbarMenuId, {
-				menuOptions: { shouldForwardArgs: true },
-				actionRunner,
-				telemetrySource: this.options.toolbarTelemetrySource,
-				hoverDelegate,
-				actionViewItemProvider: (action, options) => {
-					if (action.id !== ARCHIVE_SESSION_COMMAND_ID || !(action instanceof MenuItemAction)) {
-						return actionViewItemProvider(action, options);
-					}
-					return scopedInstantiationService.createInstance(class extends SessionArchiveActionViewItem {
-						protected override getTooltip(): string {
-							return grouping() === SessionsGrouping.Inbox
-								? this._keybindingService.appendKeybinding(action.tooltip || action.label, action.id, contextKeyService, true)
-								: super.getTooltip();
+			titleToolbar = disposables.add(
+				scopedInstantiationService.createInstance(MenuWorkbenchToolBar, titleToolbarContainer, this.options.toolbarMenuId, {
+					menuOptions: { shouldForwardArgs: true },
+					actionRunner,
+					telemetrySource: this.options.toolbarTelemetrySource,
+					hoverDelegate,
+					actionViewItemProvider: (action, options) => {
+						if (action.id !== ARCHIVE_SESSION_COMMAND_ID || !(action instanceof MenuItemAction)) {
+							return actionViewItemProvider(action, options);
 						}
-
-						override render(container: HTMLElement): void {
-							super.render(container);
-							if (!onboardingTarget) {
-								return;
-							}
-							this._register(autorun(reader => {
-								const session = renderedSession.read(reader);
-								if (session && this.label) {
-									reader.store.add(markOnboardingTarget(this.label, getSessionArchiveOnboardingTargetId(session)));
+						return scopedInstantiationService.createInstance(
+							class extends SessionArchiveActionViewItem {
+								protected override getTooltip(): string {
+									return grouping() === SessionsGrouping.Inbox
+										? this._keybindingService.appendKeybinding(action.tooltip || action.label, action.id, contextKeyService, true)
+										: super.getTooltip();
 								}
-							}));
-						}
-					}, action, getSessionArchiveActionViewItemOptions(options, this.configurationService));
-				},
-			}));
+
+								override render(container: HTMLElement): void {
+									super.render(container);
+									if (!onboardingTarget) {
+										return;
+									}
+									this._register(
+										autorun(reader => {
+											const session = renderedSession.read(reader);
+											if (session && this.label) {
+												reader.store.add(markOnboardingTarget(this.label, getSessionArchiveOnboardingTargetId(session)));
+											}
+										})
+									);
+								}
+							},
+							action,
+							getSessionArchiveActionViewItemOptions(options, this.configurationService)
+						);
+					}
+				})
+			);
 		}
 
-		return { container, statusIcon, inlineStatusIcon, inlineStatusContainer, title, titleRow, hoverDelegate, externalApplicationBadge, externalApplicationBadgeLabel, titleSearchHint, titleInputContainer, compactHoverDescription, titleToolbar, renderedSession, pendingVoiceIndicator, attentionIndicator, comparisonAttemptStatus, comparisonAttemptStatusLabel, detailsRow, approvalRow, approvalLabel, approvalButtonContainer, inputNeededRow, inputNeededLabel, ciRow, ciLabel, ciButtonContainer, contextKeyService, statusContext, isReadContext, isArchivedContext, isQuickChatContext, supportsMultipleChatsContext, supportsDeleteContext, disposables, elementDisposables };
+		return {
+			container,
+			statusIcon,
+			inlineStatusIcon,
+			inlineStatusContainer,
+			title,
+			titleRow,
+			hoverDelegate,
+			externalApplicationBadge,
+			externalApplicationBadgeLabel,
+			titleSearchHint,
+			titleInputContainer,
+			compactHoverDescription,
+			titleToolbar,
+			renderedSession,
+			pendingVoiceIndicator,
+			attentionIndicator,
+			comparisonAttemptStatus,
+			comparisonAttemptStatusLabel,
+			detailsRow,
+			approvalRow,
+			approvalLabel,
+			approvalButtonContainer,
+			inputNeededRow,
+			inputNeededLabel,
+			ciRow,
+			ciLabel,
+			ciButtonContainer,
+			contextKeyService,
+			statusContext,
+			isReadContext,
+			isArchivedContext,
+			isQuickChatContext,
+			supportsMultipleChatsContext,
+			supportsDeleteContext,
+			disposables,
+			elementDisposables
+		};
 	}
 
 	renderElement(node: ITreeNode<SessionListItem, FuzzyScore>, _index: number, template: ISessionItemTemplate): void {
@@ -1700,32 +1973,40 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 
 	renderTwistie(element: SessionListItem, twistieElement: HTMLElement): boolean {
 		// The twistie is a sibling of the row contents, so it needs its own depth to step in with them.
-		setSessionGroupDepth(twistieElement, isSessionItem(element) ? this.options.getGroupDepth?.(element) ?? 0 : 0);
+		setSessionGroupDepth(twistieElement, isSessionItem(element) ? (this.options.getGroupDepth?.(element) ?? 0) : 0);
 		return false;
 	}
 
 	private renderSession(element: ISession, template: ISessionItemTemplate, collapsible: boolean, matches?: IMatch[]): void {
 		template.elementDisposables.clear();
 		const scheduledSessionResources = this.rowConfig.scheduledSessionResources;
-		this.scheduledIndicatorRenderer.render(reader => element.mainChat.read(reader).resource, template, () => this.options.focusSession?.(element),
-			scheduledSessionResources ? reader => scheduledSessionResources.read(reader).has(element.resource.toString()) : undefined);
+		this.scheduledIndicatorRenderer.render(
+			reader => element.mainChat.read(reader).resource,
+			template,
+			() => this.options.focusSession?.(element),
+			scheduledSessionResources ? reader => scheduledSessionResources.read(reader).has(element.resource.toString()) : undefined
+		);
 		const groupDepth = this.options.getGroupDepth?.(element) ?? 0;
 		setSessionGroupDepth(template.container, groupDepth);
 		template.container.closest('.monaco-list-row')?.classList.remove(SESSION_EXTERNAL_APPLICATION_BADGE_HOVERED_CLASS);
 		template.renderedSession.set(element, undefined);
-		template.elementDisposables.add(toDisposable(() => {
-			template.renderedSession.set(undefined, undefined);
-			template.container.classList.remove('archive-onboarding', 'renaming');
-		}));
+		template.elementDisposables.add(
+			toDisposable(() => {
+				template.renderedSession.set(undefined, undefined);
+				template.container.classList.remove('archive-onboarding', 'renaming');
+			})
+		);
 		if (this.options.onboardingTarget) {
-			template.elementDisposables.add(autorun(reader => {
-				const target = this.options.onboardingTarget?.read(reader);
-				const isTarget = target?.session.sessionId === element.sessionId;
-				template.container.classList.toggle('archive-onboarding', isTarget && target.archiveAction);
-				if (isTarget && !target.archiveAction) {
-					reader.store.add(markOnboardingTarget(template.container, getSessionOnboardingTargetId(element)));
-				}
-			}));
+			template.elementDisposables.add(
+				autorun(reader => {
+					const target = this.options.onboardingTarget?.read(reader);
+					const isTarget = target?.session.sessionId === element.sessionId;
+					template.container.classList.toggle('archive-onboarding', isTarget && target.archiveAction);
+					if (isTarget && !target.archiveAction) {
+						reader.store.add(markOnboardingTarget(template.container, getSessionOnboardingTargetId(element)));
+					}
+				})
+			);
 		}
 		const groupConnectorPosition = this.options.getGroupConnectorPosition?.(element);
 		const comparisonAttemptLabel = this.rowConfig.getComparisonAttemptLabel?.(element);
@@ -1737,24 +2018,19 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		}
 
 		if (this.options.inlineRename) {
-			template.elementDisposables.add(DOM.addDisposableListener(template.titleRow, DOM.EventType.DBLCLICK, (event: MouseEvent) => {
-				if (
-					event.button !== 0 ||
-					event.altKey ||
-					event.ctrlKey ||
-					event.metaKey ||
-					event.shiftKey ||
-					!element.capabilities.get().supportsRename
-				) {
-					return;
-				}
+			template.elementDisposables.add(
+				DOM.addDisposableListener(template.titleRow, DOM.EventType.DBLCLICK, (event: MouseEvent) => {
+					if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || !element.capabilities.get().supportsRename) {
+						return;
+					}
 
-				event.preventDefault();
-				event.stopPropagation();
-				if (this.beginRename(element)) {
-					this.options.onDidDoubleClickRename?.(element);
-				}
-			}));
+					event.preventDefault();
+					event.stopPropagation();
+					if (this.beginRename(element)) {
+						this.options.onDidDoubleClickRename?.(element);
+					}
+				})
+			);
 		}
 
 		// TEMPORARY (#320480): trigger lazy resolve of expensive session
@@ -1773,8 +2049,16 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 				const hover = createSessionSummaryHover(
 					element,
 					// Observed Branch Changes are read from memory; reading unobserved ones would load the chat from its backend.
-					getSessionSummaryHoverData(element, this.sessionsProvidersService, this.openerService, this.labelService, getCreatorHoverData(element, this.sessionsManagementService, this.openerService), this.rowConfig.compact(), rowObservesMainChatBranchChanges),
-					this.openerService,
+					getSessionSummaryHoverData(
+						element,
+						this.sessionsProvidersService,
+						this.openerService,
+						this.labelService,
+						getCreatorHoverData(element, this.sessionsManagementService, this.openerService),
+						this.rowConfig.compact(),
+						rowObservesMainChatBranchChanges
+					),
+					this.openerService
 				);
 				const triage = this.rowConfig.getTriageDescription?.(element, undefined);
 				if (triage && DOM.isHTMLElement(hover.content)) {
@@ -1791,7 +2075,7 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 						onDidHide: () => {
 							presentedHover.onDidHide?.();
 							this.options.onDidChangeHoverVisibility?.(false);
-						},
+						}
 					};
 				}
 				return {
@@ -1807,93 +2091,140 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 						if (nestedStatus && DOM.isHTMLElement(hover.content)) {
 							const content = hover.content;
 							const renderedSection = store.add(new MutableDisposable<ReturnType<typeof appendNestedStatusHoverSection>>());
-							store.add(autorun(reader => {
-								const focusedId = renderedSection.value?.getFocusedPreview();
-								renderedSection.clear();
-								if (!nestedStatus.enabled.read(reader)) {
-									if (focusedId !== undefined) {
+							store.add(
+								autorun(reader => {
+									const focusedId = renderedSection.value?.getFocusedPreview();
+									renderedSection.clear();
+									if (!nestedStatus.enabled.read(reader)) {
+										if (focusedId !== undefined) {
+											content.closest<HTMLElement>('.monaco-hover')?.focus();
+										}
+										return;
+									}
+									const failingCIChatResources = nestedStatus.failingCIChatResources.read(reader);
+									const summary = getNestedStatusSummary(
+										nestedStatus.eligibleChats(element, reader),
+										reader,
+										nestedStatus.isAcknowledged,
+										failingCIChatResources
+									);
+									const heading =
+										summary.total === 1
+											? localize('nestedStatusHoverOneChat', '1 nested session')
+											: localize('nestedStatusHoverChats', '{0} nested sessions', summary.total);
+									let section: NestedStatusHoverSection | undefined;
+									if (this.rowConfig.compact() && summary.total > 0) {
+										const entries = summary.ranked.slice(0, 5).map(({ chat, category }) => ({
+											resource: chat.resource,
+											label: getChatTitle(chat, reader),
+											status:
+												category === NestedStatusCategory.NeedsInput
+													? SessionStatus.NeedsInput
+													: category === NestedStatusCategory.Failed
+														? SessionStatus.Error
+														: category === NestedStatusCategory.Working
+															? SessionStatus.InProgress
+															: SessionStatus.Completed,
+											isRead: category !== NestedStatusCategory.Unread,
+											isArchived: chat.isArchived.read(reader),
+											completedStateIcon:
+												category === NestedStatusCategory.PullRequestAttention
+													? { ...Codicon.circleFilled, color: themeColorFromId('list.warningForeground') }
+													: getChatCompletedStateIcon(element, chat, reader, () =>
+															this.sessionAgentMergeService.getConfigurationObservable(element, chat)
+														),
+											categoryName: getNestedStatusCategoryName(category),
+											run: () => nestedStatus.openChat(element, chat)
+										}));
+										const next = summary.ranked[5]?.chat.resource;
+										section = {
+											kind: 'previews',
+											heading,
+											entries,
+											more: next
+												? {
+														label: localize('nestedStatusHoverMore', '{0} more', summary.total - 5),
+														run: () => nestedStatus.revealNested(element, next)
+													}
+												: undefined
+										};
+									} else if (summary.counts.size) {
+										section = {
+											kind: 'counts',
+											heading,
+											rows: [...summary.counts]
+												.sort(([a], [b]) => a - b)
+												.map(([category, count]) => ({
+													status:
+														category === NestedStatusCategory.NeedsInput
+															? SessionStatus.NeedsInput
+															: category === NestedStatusCategory.Failed
+																? SessionStatus.Error
+																: category === NestedStatusCategory.Working
+																	? SessionStatus.InProgress
+																	: SessionStatus.Completed,
+													isRead: category !== NestedStatusCategory.Unread,
+													label: getNestedStatusLabel(category, count)
+												}))
+										};
+									}
+									if (section) {
+										renderedSection.value = appendNestedStatusHoverSection(content, section, this.instantiationService, () => {});
+									}
+									if (focusedId !== undefined && !renderedSection.value?.focusPreview(focusedId)) {
 										content.closest<HTMLElement>('.monaco-hover')?.focus();
 									}
-									return;
-								}
-								const failingCIChatResources = nestedStatus.failingCIChatResources.read(reader);
-								const summary = getNestedStatusSummary(nestedStatus.eligibleChats(element, reader), reader, nestedStatus.isAcknowledged, failingCIChatResources);
-								const heading = summary.total === 1
-									? localize('nestedStatusHoverOneChat', "1 nested session")
-									: localize('nestedStatusHoverChats', "{0} nested sessions", summary.total);
-								let section: NestedStatusHoverSection | undefined;
-								if (this.rowConfig.compact() && summary.total > 0) {
-									const entries = summary.ranked.slice(0, 5).map(({ chat, category }) => ({
-										resource: chat.resource,
-										label: getChatTitle(chat, reader),
-										status: category === NestedStatusCategory.NeedsInput ? SessionStatus.NeedsInput : category === NestedStatusCategory.Failed ? SessionStatus.Error : category === NestedStatusCategory.Working ? SessionStatus.InProgress : SessionStatus.Completed,
-										isRead: category !== NestedStatusCategory.Unread,
-										isArchived: chat.isArchived.read(reader),
-										completedStateIcon: category === NestedStatusCategory.PullRequestAttention ? { ...Codicon.circleFilled, color: themeColorFromId('list.warningForeground') } : getChatCompletedStateIcon(element, chat, reader, () => this.sessionAgentMergeService.getConfigurationObservable(element, chat)),
-										categoryName: getNestedStatusCategoryName(category),
-										run: () => nestedStatus.openChat(element, chat),
-									}));
-									const next = summary.ranked[5]?.chat.resource;
-									section = {
-										kind: 'previews', heading, entries,
-										more: next ? { label: localize('nestedStatusHoverMore', "{0} more", summary.total - 5), run: () => nestedStatus.revealNested(element, next) } : undefined,
-									};
-								} else if (summary.counts.size) {
-									section = {
-										kind: 'counts', heading,
-										rows: [...summary.counts].sort(([a], [b]) => a - b).map(([category, count]) => ({
-											status: category === NestedStatusCategory.NeedsInput ? SessionStatus.NeedsInput : category === NestedStatusCategory.Failed ? SessionStatus.Error : category === NestedStatusCategory.Working ? SessionStatus.InProgress : SessionStatus.Completed,
-											isRead: category !== NestedStatusCategory.Unread,
-											label: getNestedStatusLabel(category, count),
-										})),
-									};
-								}
-								if (section) {
-									renderedSection.value = appendNestedStatusHoverSection(content, section, this.instantiationService, () => { });
-								}
-								if (focusedId !== undefined && !renderedSection.value?.focusPreview(focusedId)) {
-									content.closest<HTMLElement>('.monaco-hover')?.focus();
-								}
-							}));
+								})
+							);
 						}
 						this.options.onDidChangeHoverVisibility?.(true);
 					},
 					onDidHide: () => {
 						rowHover.onDidHide();
 						this.options.onDidChangeHoverVisibility?.(false);
-					},
+					}
 				};
 			};
-			template.elementDisposables.add(this.rowConfig.nestedStatus
-				? this.rowConfig.nestedStatus.registerRowHover(element, template.container, hoverFactory)
-				: this.hoverService.setupDelayedHover(template.container, hoverFactory, { groupId: 'sessions-list' }));
+			template.elementDisposables.add(
+				this.rowConfig.nestedStatus
+					? this.rowConfig.nestedStatus.registerRowHover(element, template.container, hoverFactory)
+					: this.hoverService.setupDelayedHover(template.container, hoverFactory, { groupId: 'sessions-list' })
+			);
 		}
 
 		// Pending voice response indicator: a response arrived while this session
 		// was unfocused and is held until it is.
 		const pendingVoiceResource = element.resource;
 		template.pendingVoiceIndicator.className = 'session-pending-voice-indicator ' + ThemeIcon.asClassName(Codicon.unmute);
-		template.elementDisposables.add(this.hoverService.setupManagedHover(
-			getDefaultHoverDelegate('element'),
-			template.pendingVoiceIndicator,
-			localize('pendingVoiceResponse', "Voice response ready"),
-		));
-		template.elementDisposables.add(autorun(reader => {
-			this._voicePlaybackService.pendingResponseVersion.read(reader);
-			template.pendingVoiceIndicator.classList.toggle('visible', this._voicePlaybackService.hasPendingResponse(pendingVoiceResource));
-		}));
+		template.elementDisposables.add(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				template.pendingVoiceIndicator,
+				localize('pendingVoiceResponse', 'Voice response ready')
+			)
+		);
+		template.elementDisposables.add(
+			autorun(reader => {
+				this._voicePlaybackService.pendingResponseVersion.read(reader);
+				template.pendingVoiceIndicator.classList.toggle('visible', this._voicePlaybackService.hasPendingResponse(pendingVoiceResource));
+			})
+		);
 
 		const attentionSignal = attentionChanged(this, this.attentionService, () => sessionAttentionResources(element, this.rowConfig));
-		template.elementDisposables.add(autorun(reader => {
-			attentionSignal.read(reader);
-			const attention = this.attentionService.getAttention(...sessionAttentionResources(element, this.rowConfig, reader));
-			template.attentionIndicator.className = 'session-nap-attention' + (attention ? ` visible ${ThemeIcon.asClassName(attention.icon)}` : '');
-		}));
-		template.elementDisposables.add(this.hoverService.setupManagedHover(
-			getDefaultHoverDelegate('element'),
-			template.attentionIndicator,
-			() => this.attentionService.getAttention(...sessionAttentionResources(element, this.rowConfig))?.tooltip ?? '',
-		));
+		template.elementDisposables.add(
+			autorun(reader => {
+				attentionSignal.read(reader);
+				const attention = this.attentionService.getAttention(...sessionAttentionResources(element, this.rowConfig, reader));
+				template.attentionIndicator.className = 'session-nap-attention' + (attention ? ` visible ${ThemeIcon.asClassName(attention.icon)}` : '');
+			})
+		);
+		template.elementDisposables.add(
+			this.hoverService.setupManagedHover(
+				getDefaultHoverDelegate('element'),
+				template.attentionIndicator,
+				() => this.attentionService.getAttention(...sessionAttentionResources(element, this.rowConfig))?.tooltip ?? ''
+			)
+		);
 
 		// Toolbar context
 		if (template.titleToolbar) {
@@ -1906,61 +2237,73 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		const getAdditionalContextKeys = this.options.getAdditionalContextKeys;
 		if (getAdditionalContextKeys) {
 			const contextKeys = new Map<string, IContextKey<ContextKeyValue>>();
-			template.elementDisposables.add(autorun(reader => {
-				const values = new Map(getAdditionalContextKeys(element, reader));
-				template.contextKeyService.bufferChangeEvents(() => {
-					for (const [key, contextKey] of contextKeys) {
-						if (!values.has(key)) {
+			template.elementDisposables.add(
+				autorun(reader => {
+					const values = new Map(getAdditionalContextKeys(element, reader));
+					template.contextKeyService.bufferChangeEvents(() => {
+						for (const [key, contextKey] of contextKeys) {
+							if (!values.has(key)) {
+								contextKey.reset();
+								contextKeys.delete(key);
+							}
+						}
+						for (const [key, value] of values) {
+							let contextKey = contextKeys.get(key);
+							if (!contextKey) {
+								contextKey = template.contextKeyService.createKey<ContextKeyValue>(key, undefined);
+								contextKeys.set(key, contextKey);
+							}
+							contextKey.set(value);
+						}
+					});
+				})
+			);
+			template.elementDisposables.add(
+				toDisposable(() => {
+					template.contextKeyService.bufferChangeEvents(() => {
+						for (const contextKey of contextKeys.values()) {
 							contextKey.reset();
-							contextKeys.delete(key);
 						}
-					}
-					for (const [key, value] of values) {
-						let contextKey = contextKeys.get(key);
-						if (!contextKey) {
-							contextKey = template.contextKeyService.createKey<ContextKeyValue>(key, undefined);
-							contextKeys.set(key, contextKey);
-						}
-						contextKey.set(value);
-					}
-				});
-			}));
-			template.elementDisposables.add(toDisposable(() => {
-				template.contextKeyService.bufferChangeEvents(() => {
-					for (const contextKey of contextKeys.values()) {
-						contextKey.reset();
-					}
-				});
-			}));
+					});
+				})
+			);
 		}
 		// Whether the session is external or archived can change while the list keeps the row
 		const inExternalSectionContext = SessionItemInExternalSectionContext.bindTo(template.contextKeyService);
-		template.elementDisposables.add(autorun(reader => inExternalSectionContext.set(this.rowConfig.isRenderedInExternalSection?.(element, reader) ?? false)));
+		template.elementDisposables.add(
+			autorun(reader => inExternalSectionContext.set(this.rowConfig.isRenderedInExternalSection?.(element, reader) ?? false))
+		);
 		SessionItemIsCloudContext.bindTo(template.contextKeyService).set(element.environment === 'cloud');
 		const canImportContext = SessionItemCanImportContext.bindTo(template.contextKeyService);
 
 		// Pinned & archived styling — reactive
-		template.elementDisposables.add(autorun(reader => {
-			const isArchived = element.isArchived.read(reader);
-			template.container.classList.toggle('archived', isArchived);
-			// Only apply pinned styling when not archived to avoid persistent toolbars on archived sessions
-			template.container.classList.toggle('pinned', isPinned && !isArchived);
-		}));
+		template.elementDisposables.add(
+			autorun(reader => {
+				const isArchived = element.isArchived.read(reader);
+				template.container.classList.toggle('archived', isArchived);
+				// Only apply pinned styling when not archived to avoid persistent toolbars on archived sessions
+				template.container.classList.toggle('pinned', isPinned && !isArchived);
+			})
+		);
 
 		// Hierarchy indent/connector guides — shown for this session while it (or
 		// one of its chat children) is selected or focused. While the pointer is
 		// over the Sessions pane, CSS shows every hierarchy's guides.
-		template.elementDisposables.add(autorun(reader => {
-			const showGuides = (this.options.activeGuideSessionIds?.read(reader) ?? EMPTY_GUIDE_SESSION_IDS).has(element.sessionId);
-			template.container.classList.toggle('session-hierarchy-guides-visible', showGuides);
-		}));
+		template.elementDisposables.add(
+			autorun(reader => {
+				const showGuides = (this.options.activeGuideSessionIds?.read(reader) ?? EMPTY_GUIDE_SESSION_IDS).has(element.sessionId);
+				template.container.classList.toggle('session-hierarchy-guides-visible', showGuides);
+			})
+		);
 
 		// Sticky styling — reactive on the sticky observable of the session's slot
-		template.elementDisposables.add(autorun(reader => {
-			const pane = this.options.slotPanes.read(reader).find(candidate => candidate.session.read(reader)?.sessionId === element.sessionId);
-			const isSticky = pane ? pane.sticky.read(reader) : false;
-			template.container.classList.toggle('sticky', isSticky);
-		}));
+		template.elementDisposables.add(
+			autorun(reader => {
+				const pane = this.options.slotPanes.read(reader).find(candidate => candidate.session.read(reader)?.sessionId === element.sessionId);
+				const isSticky = pane ? pane.sticky.read(reader) : false;
+				template.container.classList.toggle('sticky', isSticky);
+			})
+		);
 
 		// Icon — reactive based on status, read state, PR, and motion preference.
 		// The current icon CSS selector is stored on the template (not a local
@@ -1970,14 +2313,19 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		// resets to undefined and the DOM is rebuilt every time, restarting the
 		// CSS spin animation.
 		let agentMergeConfiguration: IObservable<ISessionAgentMergeConfiguration | undefined> | undefined;
-		const usesInlineStatus = derived(reader => !!this.rowConfig.nestedStatus?.enabled.read(reader) && (
-			!isTitleOnlySession(element, reader, this.rowConfig) || (this.rowConfig.compact() && (collapsible || comparisonAttemptLabel !== undefined))
-		));
+		const usesInlineStatus = derived(
+			reader =>
+				!!this.rowConfig.nestedStatus?.enabled.read(reader) &&
+				(!isTitleOnlySession(element, reader, this.rowConfig) || (this.rowConfig.compact() && (collapsible || comparisonAttemptLabel !== undefined)))
+		);
 		const rankedStatus = derived(reader => getSessionRowRankedStatus(element, reader, this.rowConfig));
 		// Failing PR checks promote the session's own status above Working and Unread.
 		const ownPullRequestAttention = derived(reader => {
 			const nested = this.rowConfig.nestedStatus;
-			return !!nested?.enabled.read(reader) && getSessionOwnStatusCategory(element, reader, nested.mainChatFailingCI.read(reader)) === NestedStatusCategory.PullRequestAttention;
+			return (
+				!!nested?.enabled.read(reader) &&
+				getSessionOwnStatusCategory(element, reader, nested.mainChatFailingCI.read(reader)) === NestedStatusCategory.PullRequestAttention
+			);
 		});
 		// Nested status shows an indicator only when the row needs attention, never the read-indicator dot.
 		const statusNeedsAttention = derived(reader => {
@@ -1987,344 +2335,404 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 			}
 			const collapsed = this.rowConfig.collapsedSessionIds?.read(reader).has(element.sessionId) ?? true;
 			const status = getConfiguredSessionRowStatus(element, reader, this.rowConfig, collapsed && comparisonAttemptLabel === undefined);
-			return status === SessionStatus.InProgress || status === SessionStatus.NeedsInput || status === SessionStatus.Error
-				|| !getSessionRowIsRead(element, reader, this.rowConfig.deriveStatusFromMainChat)
-				|| element.isArchived.read(reader)
-				|| (status === SessionStatus.Completed && !!getSessionCompletedStateIcon(element, reader, () => agentMergeConfiguration ??= this.sessionAgentMergeService.getConfigurationObservable(element)));
+			return (
+				status === SessionStatus.InProgress ||
+				status === SessionStatus.NeedsInput ||
+				status === SessionStatus.Error ||
+				!getSessionRowIsRead(element, reader, this.rowConfig.deriveStatusFromMainChat) ||
+				element.isArchived.read(reader) ||
+				(status === SessionStatus.Completed &&
+					!!getSessionCompletedStateIcon(
+						element,
+						reader,
+						() => (agentMergeConfiguration ??= this.sessionAgentMergeService.getConfigurationObservable(element))
+					))
+			);
 		});
 		const inlineStatusVisible = derived(reader => usesInlineStatus.read(reader) && statusNeedsAttention.read(reader));
-		template.elementDisposables.add(autorun(reader => {
-			const collapsed = this.rowConfig.collapsedSessionIds?.read(reader).has(element.sessionId) ?? true;
-			const sessionStatus = getConfiguredSessionRowStatus(element, reader, this.rowConfig, collapsed && comparisonAttemptLabel === undefined);
-			template.statusContext.set(sessionStatus);
-			const isRead = getSessionRowIsRead(element, reader, this.rowConfig.deriveStatusFromMainChat);
-			template.isReadContext.set(element.mainChat.read(reader).isRead.read(reader));
-			const isArchived = element.isArchived.read(reader);
-			template.isArchivedContext.set(isArchived);
-			const isQuickChat = element.isQuickChat?.read(reader) ?? false;
-			const capabilities = element.capabilities.read(reader);
-			canImportContext.set(element.isExternal?.read(reader) === true && capabilities.supportsImport === true);
-			template.isQuickChatContext.set(isQuickChat);
-			template.supportsMultipleChatsContext.set(capabilities.supportsMultipleChats);
-			template.supportsDeleteContext.set(capabilities.supportsDelete === true);
-			const completedStateIcon = getSessionCompletedStateIcon(element, reader, () => agentMergeConfiguration ??= this.sessionAgentMergeService.getConfigurationObservable(element));
+		template.elementDisposables.add(
+			autorun(reader => {
+				const collapsed = this.rowConfig.collapsedSessionIds?.read(reader).has(element.sessionId) ?? true;
+				const sessionStatus = getConfiguredSessionRowStatus(element, reader, this.rowConfig, collapsed && comparisonAttemptLabel === undefined);
+				template.statusContext.set(sessionStatus);
+				const isRead = getSessionRowIsRead(element, reader, this.rowConfig.deriveStatusFromMainChat);
+				template.isReadContext.set(element.mainChat.read(reader).isRead.read(reader));
+				const isArchived = element.isArchived.read(reader);
+				template.isArchivedContext.set(isArchived);
+				const isQuickChat = element.isQuickChat?.read(reader) ?? false;
+				const capabilities = element.capabilities.read(reader);
+				canImportContext.set(element.isExternal?.read(reader) === true && capabilities.supportsImport === true);
+				template.isQuickChatContext.set(isQuickChat);
+				template.supportsMultipleChatsContext.set(capabilities.supportsMultipleChats);
+				template.supportsDeleteContext.set(capabilities.supportsDelete === true);
+				const completedStateIcon = getSessionCompletedStateIcon(
+					element,
+					reader,
+					() => (agentMergeConfiguration ??= this.sessionAgentMergeService.getConfigurationObservable(element))
+				);
 
-			template.statusIcon.setStatus(sessionStatus, isRead, isArchived, completedStateIcon, element.resource);
-			const inline = usesInlineStatus.read(reader);
-			template.container.classList.toggle('nested-status-inline', inline);
-			template.container.classList.toggle('nested-status-quiet', !inline && !!this.rowConfig.nestedStatus?.enabled.read(reader) && !statusNeedsAttention.read(reader));
-			template.inlineStatusContainer.classList.toggle('visible', inlineStatusVisible.read(reader));
-			if (inline) {
-				// The details row uses the 12px compact glyph; Compact's trailing edge keeps the 16px glyph.
-				template.inlineStatusIcon.setCompact(!this.rowConfig.compact());
-				const aggregate = this.rowConfig.compact() ? rankedStatus.read(reader)?.category : undefined;
-				if (aggregate !== undefined && aggregate !== NestedStatusCategory.Idle) {
-					renderNestedCategoryIcon(template.inlineStatusIcon, aggregate, element.resource);
-				} else if (ownPullRequestAttention.read(reader)) {
-					renderNestedCategoryIcon(template.inlineStatusIcon, NestedStatusCategory.PullRequestAttention, element.resource);
+				template.statusIcon.setStatus(sessionStatus, isRead, isArchived, completedStateIcon, element.resource);
+				const inline = usesInlineStatus.read(reader);
+				template.container.classList.toggle('nested-status-inline', inline);
+				template.container.classList.toggle(
+					'nested-status-quiet',
+					!inline && !!this.rowConfig.nestedStatus?.enabled.read(reader) && !statusNeedsAttention.read(reader)
+				);
+				template.inlineStatusContainer.classList.toggle('visible', inlineStatusVisible.read(reader));
+				if (inline) {
+					// The details row uses the 12px compact glyph; Compact's trailing edge keeps the 16px glyph.
+					template.inlineStatusIcon.setCompact(!this.rowConfig.compact());
+					const aggregate = this.rowConfig.compact() ? rankedStatus.read(reader)?.category : undefined;
+					if (aggregate !== undefined && aggregate !== NestedStatusCategory.Idle) {
+						renderNestedCategoryIcon(template.inlineStatusIcon, aggregate, element.resource);
+					} else if (ownPullRequestAttention.read(reader)) {
+						renderNestedCategoryIcon(template.inlineStatusIcon, NestedStatusCategory.PullRequestAttention, element.resource);
+					} else {
+						template.inlineStatusIcon.setStatus(sessionStatus, isRead, isArchived, completedStateIcon, element.resource);
+					}
+					// `toggle` and the check leave the row as it is when nothing changed, as this can run again when nothing it shows changed
+					const compact = this.rowConfig.compact();
+					template.inlineStatusContainer.classList.toggle('session-status-edge', compact);
+					if (compact && template.titleRow.lastChild !== template.inlineStatusContainer) {
+						template.titleRow.appendChild(template.inlineStatusContainer);
+					}
 				} else {
-					template.inlineStatusIcon.setStatus(sessionStatus, isRead, isArchived, completedStateIcon, element.resource);
+					template.inlineStatusContainer.remove();
 				}
-				// `toggle` and the check leave the row as it is when nothing changed, as this can run again when nothing it shows changed
-				const compact = this.rowConfig.compact();
-				template.inlineStatusContainer.classList.toggle('session-status-edge', compact);
-				if (compact && template.titleRow.lastChild !== template.inlineStatusContainer) {
-					template.titleRow.appendChild(template.inlineStatusContainer);
+				template.container.classList.toggle('in-progress', sessionStatus === SessionStatus.InProgress);
+				template.container.classList.toggle('needs-input', sessionStatus === SessionStatus.NeedsInput);
+				template.container.classList.toggle('unread', !isRead && !isArchived);
+				template.container.classList.toggle(
+					'quick-chat',
+					isQuickChat && this.rowConfig.useCompactQuickChatRows && isTitleOnlySession(element, reader, this.rowConfig)
+				);
+				const titleOnlyAttempt = isTitleOnlyComparisonAttempt(element, reader, this.rowConfig);
+				template.container.classList.toggle('title-only', titleOnlyAttempt);
+				let showComparisonAttemptStatus = titleOnlyAttempt && !inline && (this.options.shouldShowComparisonAttemptStatus?.(element, reader) ?? true);
+				switch (sessionStatus) {
+					case SessionStatus.InProgress:
+						template.comparisonAttemptStatusLabel.textContent = '';
+						showComparisonAttemptStatus = false;
+						break;
+					case SessionStatus.NeedsInput:
+						template.comparisonAttemptStatusLabel.textContent = localize('comparisonAttemptNeedsInput', 'Attention needed');
+						break;
+					case SessionStatus.Completed:
+						template.comparisonAttemptStatusLabel.textContent = '';
+						showComparisonAttemptStatus = false;
+						break;
+					case SessionStatus.Error:
+						template.comparisonAttemptStatusLabel.textContent = localize('comparisonAttemptFailed', 'Failed');
+						break;
+					default:
+						template.comparisonAttemptStatusLabel.textContent = localize('comparisonAttemptPending', 'Pending');
 				}
-			} else {
-				template.inlineStatusContainer.remove();
-			}
-			template.container.classList.toggle('in-progress', sessionStatus === SessionStatus.InProgress);
-			template.container.classList.toggle('needs-input', sessionStatus === SessionStatus.NeedsInput);
-			template.container.classList.toggle('unread', !isRead && !isArchived);
-			template.container.classList.toggle('quick-chat', isQuickChat && this.rowConfig.useCompactQuickChatRows && isTitleOnlySession(element, reader, this.rowConfig));
-			const titleOnlyAttempt = isTitleOnlyComparisonAttempt(element, reader, this.rowConfig);
-			template.container.classList.toggle('title-only', titleOnlyAttempt);
-			let showComparisonAttemptStatus = titleOnlyAttempt && !inline && (this.options.shouldShowComparisonAttemptStatus?.(element, reader) ?? true);
-			switch (sessionStatus) {
-				case SessionStatus.InProgress:
-					template.comparisonAttemptStatusLabel.textContent = '';
-					showComparisonAttemptStatus = false;
-					break;
-				case SessionStatus.NeedsInput:
-					template.comparisonAttemptStatusLabel.textContent = localize('comparisonAttemptNeedsInput', "Attention needed");
-					break;
-				case SessionStatus.Completed:
-					template.comparisonAttemptStatusLabel.textContent = '';
-					showComparisonAttemptStatus = false;
-					break;
-				case SessionStatus.Error:
-					template.comparisonAttemptStatusLabel.textContent = localize('comparisonAttemptFailed', "Failed");
-					break;
-				default:
-					template.comparisonAttemptStatusLabel.textContent = localize('comparisonAttemptPending', "Pending");
-			}
-			template.comparisonAttemptStatus.classList.toggle('visible', showComparisonAttemptStatus);
-		}));
+				template.comparisonAttemptStatus.classList.toggle('visible', showComparisonAttemptStatus);
+			})
+		);
 
 		// Title — reactive
-		template.elementDisposables.add(autorun(reader => {
-			const titleText = comparisonAttemptLabel ?? element.title.read(reader);
-			template.title.set(titleText, matches);
-		}));
+		template.elementDisposables.add(
+			autorun(reader => {
+				const titleText = comparisonAttemptLabel ?? element.title.read(reader);
+				template.title.set(titleText, matches);
+			})
+		);
 		const removeHighPriority = this.options.removeHighPriority;
 		const isHighPriority = this.rowConfig.highPrioritySessionIds?.map(ids => !!ids?.has(element.sessionId));
 		if (removeHighPriority && isHighPriority) {
-			template.elementDisposables.add(autorun(reader => {
-				if (!isHighPriority.read(reader)) {
+			template.elementDisposables.add(
+				autorun(reader => {
+					if (!isHighPriority.read(reader)) {
+						return;
+					}
+					const container = DOM.append(template.titleRow, $('.session-high-priority'));
+					reader.store.add(toDisposable(() => container.remove()));
+					const bar = reader.store.add(new ActionBar(container, { hoverDelegate: template.hoverDelegate }));
+					bar.push(
+						toAction({
+							id: 'sessionsViewPane.removeHighPriority',
+							label: localize('removeInboxHighPriority', 'Remove High Priority'),
+							class: ThemeIcon.asClassName(Codicon.flag),
+							run: () => {
+								this.options.focusSession?.(element);
+								removeHighPriority(element);
+							}
+						}),
+						{ icon: true, label: false }
+					);
+					reader.store.add(Gesture.ignoreTarget(container));
+					for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick'] as const) {
+						reader.store.add(DOM.addDisposableListener(container, type, e => e.stopPropagation()));
+					}
+				})
+			);
+		}
+		template.elementDisposables.add(
+			autorun(reader => {
+				const eligible = isExternalApplicationBadgeEligible(element, reader);
+				if (!eligible) {
+					template.externalApplicationBadge.classList.remove('visible');
 					return;
 				}
-				const container = DOM.append(template.titleRow, $('.session-high-priority'));
-				reader.store.add(toDisposable(() => container.remove()));
-				const bar = reader.store.add(new ActionBar(container, { hoverDelegate: template.hoverDelegate }));
-				bar.push(toAction({
-					id: 'sessionsViewPane.removeHighPriority',
-					label: localize('removeInboxHighPriority', "Remove High Priority"),
-					class: ThemeIcon.asClassName(Codicon.flag),
-					run: () => {
-						this.options.focusSession?.(element);
-						removeHighPriority(element);
-					},
-				}), { icon: true, label: false });
-				reader.store.add(Gesture.ignoreTarget(container));
-				for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick'] as const) {
-					reader.store.add(DOM.addDisposableListener(container, type, e => e.stopPropagation()));
+				this.rowConfig.reportExternalApplicationBadgeModeExperimentTrigger?.();
+				const mode = this.rowConfig.externalApplicationBadgeMode?.read(reader) ?? ExternalSessionApplicationBadgeMode.Off;
+				if (eligible && mode !== ExternalSessionApplicationBadgeMode.Off) {
+					this.rowConfig.reportExternalApplicationBadgeShowFromExperimentTrigger?.();
 				}
-			}));
-		}
-		template.elementDisposables.add(autorun(reader => {
-			const eligible = isExternalApplicationBadgeEligible(element, reader);
-			if (!eligible) {
-				template.externalApplicationBadge.classList.remove('visible');
-				return;
-			}
-			this.rowConfig.reportExternalApplicationBadgeModeExperimentTrigger?.();
-			const mode = this.rowConfig.externalApplicationBadgeMode?.read(reader) ?? ExternalSessionApplicationBadgeMode.Off;
-			if (eligible && mode !== ExternalSessionApplicationBadgeMode.Off) {
-				this.rowConfig.reportExternalApplicationBadgeShowFromExperimentTrigger?.();
-			}
-			// Rows without a details row show the badge next to the title instead.
-			const hasDetailsRow = !isTitleOnlySession(element, reader, this.rowConfig) && !this.rowConfig.compact();
-			const showInTitle = mode === ExternalSessionApplicationBadgeMode.Title
-				|| (mode === ExternalSessionApplicationBadgeMode.Details && !hasDetailsRow);
-			template.externalApplicationBadge.classList.toggle('visible', showInTitle);
-			const badgeLabel = getExternalApplicationBadgeLabel(
-				element.application.read(reader).label,
-				this.rowConfig.externalApplicationBadgeShowFrom?.read(reader) ?? false,
-			);
-			template.externalApplicationBadgeLabel.textContent = badgeLabel;
-			if (showInTitle) {
-				reader.store.add(this.hoverService.setupDelayedHoverAtMouse(template.externalApplicationBadge, { content: badgeLabel }));
-			}
-		}));
-		template.elementDisposables.add(autorun(reader => {
-			const editingSession = this.editingSession.read(reader);
-			const editing = !!editingSession && isEqual(editingSession.resource, element.resource);
-			template.container.classList.toggle('renaming', editing);
-			if (editing) {
-				this.renderRenameInput(element, template, reader.store);
-			}
-		}));
+				// Rows without a details row show the badge next to the title instead.
+				const hasDetailsRow = !isTitleOnlySession(element, reader, this.rowConfig) && !this.rowConfig.compact();
+				const showInTitle =
+					mode === ExternalSessionApplicationBadgeMode.Title || (mode === ExternalSessionApplicationBadgeMode.Details && !hasDetailsRow);
+				template.externalApplicationBadge.classList.toggle('visible', showInTitle);
+				const badgeLabel = getExternalApplicationBadgeLabel(
+					element.application.read(reader).label,
+					this.rowConfig.externalApplicationBadgeShowFrom?.read(reader) ?? false
+				);
+				template.externalApplicationBadgeLabel.textContent = badgeLabel;
+				if (showInTitle) {
+					reader.store.add(this.hoverService.setupDelayedHoverAtMouse(template.externalApplicationBadge, { content: badgeLabel }));
+				}
+			})
+		);
+		template.elementDisposables.add(
+			autorun(reader => {
+				const editingSession = this.editingSession.read(reader);
+				const editing = !!editingSession && isEqual(editingSession.resource, element.resource);
+				template.container.classList.toggle('renaming', editing);
+				if (editing) {
+					this.renderRenameInput(element, template, reader.store);
+				}
+			})
+		);
 
 		// Details row — reactive: badge · diff stats · time · status description
 		const timeDisposable = template.elementDisposables.add(new MutableDisposable());
 		const descriptionDisposable = template.elementDisposables.add(new MutableDisposable());
-		template.elementDisposables.add(autorun(reader => {
-			const sessionStatus = getConfiguredSessionRowStatus(element, reader, this.rowConfig, this.rowConfig.collapsedSessionIds?.read(reader).has(element.sessionId) ?? true);
-			const workspace = element.workspace.read(reader);
-			const description = element.description.read(reader);
-			const isQuickChat = element.isQuickChat?.read(reader) ?? false;
-			const eligible = isExternalApplicationBadgeEligible(element, reader);
-			rowObservesMainChatBranchChanges = false;
-
-			// Clear and rebuild details row
-			DOM.clearNode(template.detailsRow);
-			DOM.clearNode(template.compactHoverDescription);
-			DOM.clearNode(template.titleSearchHint);
-
-			const hasDetailsRow = !isTitleOnlySession(element, reader, this.rowConfig) && !this.rowConfig.compact();
-			const workspaceBadgeLabel = getSessionRowLocationLabel(element, reader, this.rowConfig);
-			// When the session is InProgress or NeedsInput, hide workspace/diff details in this row
-			const hideDetails = !this.rowConfig.showMetadataWhileActive?.(element) && (sessionStatus === SessionStatus.InProgress || sessionStatus === SessionStatus.NeedsInput);
-			const badgeLabel = isQuickChat
-				? localize('quickChatBadge', "No workspace")
-				: workspaceBadgeLabel;
-
-			// While searching, name the field the session matched in that its row and section headers don't show: in the
-			// details row, also while the session is active, or next to the title when the row has no details row.
-			const nestedStatus = this.rowConfig.nestedStatus;
-			const nestedEnabled = !!nestedStatus?.enabled.read(reader) && !isTitleOnlySession(element, reader, this.rowConfig);
-			const searchHint = this.rowConfig.getSearchHint?.(element, hasDetailsRow && !hideDetails && badgeLabel ? [badgeLabel] : []);
-			template.titleSearchHint.classList.toggle('visible', !!searchHint && !hasDetailsRow);
-			if (searchHint && !hasDetailsRow) {
-				renderSearchHint(template.titleSearchHint, searchHint, reader.store);
-			}
-
-			// Title-only rows have no details row.
-			if (isTitleOnlySession(element, reader, this.rowConfig)) {
-				descriptionDisposable.clear();
-				timeDisposable.clear();
-				return;
-			}
-
-			if (this.rowConfig.compact()) {
-				descriptionDisposable.clear();
-				timeDisposable.clear();
-
-				if (workspaceBadgeLabel) {
-					DOM.append(template.compactHoverDescription, $('span.session-badge', undefined, workspaceBadgeLabel));
-				}
-				return;
-			}
-
-			const appendSeparator = () => {
-				if (this.options.showMetadataSeparators && template.detailsRow.childElementCount > 0) {
-					DOM.append(template.detailsRow, $('span.session-separator.has-separator', { 'aria-hidden': 'true' }));
-				}
-			};
-
-			const showsMainChatDiffStats = this.rowConfig.deriveStatusFromMainChat && (workspace?.folders.length ?? 0) > 1;
-			rowObservesMainChatBranchChanges = !!showsMainChatDiffStats && isOpenChat(element, element.mainChat.read(reader), this.options.mainWindowShown, reader);
-			const diffStats = showsMainChatDiffStats
-				? getSessionListChatDiffStats(element, element.mainChat.read(reader), this.options.mainWindowShown, reader)
-				: getSessionDiffStats(element, reader);
-			const mainChat = element.mainChat.read(reader);
-			const timeDate = getSessionRowUpdatedAt(element, mainChat, reader, this.rowConfig.grouping(), this.rowConfig.showMetadataWhileActive?.(element));
-			const statusMessage = getSessionStatusMessage(sessionStatus, description)
-				?? (sessionStatus === SessionStatus.Completed ? this.rowConfig.getCompletedStatusMessage?.(element, reader) : undefined);
-			const triage = this.rowConfig.getTriageDescription?.(element, reader);
-			const showsExternalApplicationBadge = eligible && this.rowConfig.externalApplicationBadgeMode?.read(reader) === ExternalSessionApplicationBadgeMode.Details;
-
-			const createExternalApplicationBadge = () => {
-				const badgeEl = $('span.session-external-application-badge.session-external-application-badge-details');
-				const badgeLabel = getExternalApplicationBadgeLabel(
-					element.application.read(reader).label,
-					this.rowConfig.externalApplicationBadgeShowFrom?.read(reader) ?? false,
+		template.elementDisposables.add(
+			autorun(reader => {
+				const sessionStatus = getConfiguredSessionRowStatus(
+					element,
+					reader,
+					this.rowConfig,
+					this.rowConfig.collapsedSessionIds?.read(reader).has(element.sessionId) ?? true
 				);
-				DOM.append(badgeEl, $('span.session-external-application-badge-label', undefined, badgeLabel));
-				reader.store.add(this.hoverService.setupDelayedHoverAtMouse(badgeEl, { content: badgeLabel }));
-				return badgeEl;
-			};
-			const getWorkspaceIcon = (): ThemeIcon => {
-				if (isQuickChat) {
-					return Codicon.commentDiscussion;
-				}
-				const presentationWorkspace = getSessionPresentationWorkspace(element, reader);
-				const kind = getSessionWorkspaceKind(presentationWorkspace, element.worktreePending?.read(reader));
-				return presentationWorkspace?.typeIcon ?? (kind === SessionWorkspaceKind.Virtual ? Codicon.cloudCompact : kind === SessionWorkspaceKind.Folder ? Codicon.folderCompact : Codicon.worktreeCompact);
-			};
-			const renderStatusMessage = (statusEl: HTMLElement, message: string | IMarkdownString) => {
-				if (typeof message === 'string') {
-					descriptionDisposable.clear();
-					statusEl.textContent = message;
-				} else {
-					descriptionDisposable.value = this.markdownRendererService.render(message, { sanitizerConfig: { replaceWithPlaintext: true } }, statusEl);
-				}
-			};
-			const renderDiffStats = (diffEl: HTMLElement, stats: NonNullable<typeof diffStats>) => {
-				DOM.append(diffEl, $('span.session-diff-added')).textContent = `+${stats.insertions}`;
-				DOM.append(diffEl, $('span.session-diff-removed')).textContent = `-${stats.deletions}`;
-			};
-			const renderTime = (timeEl: HTMLElement, date: Date) => {
-				const formatTime = () => formatSessionListTime(date);
-				timeEl.textContent = formatTime();
-				const targetWindow = DOM.getWindow(timeEl);
-				const interval = targetWindow.setInterval(() => {
-					timeEl.textContent = formatTime();
-				}, 60_000);
-				timeDisposable.value = toDisposable(() => targetWindow.clearInterval(interval));
-			};
+				const workspace = element.workspace.read(reader);
+				const description = element.description.read(reader);
+				const isQuickChat = element.isQuickChat?.read(reader) ?? false;
+				const eligible = isExternalApplicationBadgeEligible(element, reader);
+				rowObservesMainChatBranchChanges = false;
 
-			if (nestedEnabled && nestedStatus) {
-				const row = template.detailsRow;
-				const ownCategory = getSessionOwnStatusCategory(element, reader, nestedStatus.mainChatFailingCI.read(reader));
-				const attention = rankedStatus.read(reader);
-				const ownLabel = ownCategory === NestedStatusCategory.PullRequestAttention
-					? getNestedStatusCategoryName(ownCategory)
-					: statusMessage ?? (ownCategory !== NestedStatusCategory.Idle ? getNestedStatusCategoryName(ownCategory) : undefined);
-				descriptionDisposable.clear();
-				if (attention?.includesNested) {
-					this.renderNestedSummaryButton(row, element, attention.category, attention.count, nestedStatus, reader.store);
-				} else if (inlineStatusVisible.read(reader) || ownLabel !== undefined) {
-					const ownStatus = appendSessionMetaItem(row, $('span.session-own-status'));
-					ownStatus.appendChild(template.inlineStatusContainer);
-					if (ownLabel !== undefined) {
-						renderStatusMessage(DOM.append(ownStatus, $('span.session-own-status-label')), ownLabel);
-					}
+				// Clear and rebuild details row
+				DOM.clearNode(template.detailsRow);
+				DOM.clearNode(template.compactHoverDescription);
+				DOM.clearNode(template.titleSearchHint);
+
+				const hasDetailsRow = !isTitleOnlySession(element, reader, this.rowConfig) && !this.rowConfig.compact();
+				const workspaceBadgeLabel = getSessionRowLocationLabel(element, reader, this.rowConfig);
+				// When the session is InProgress or NeedsInput, hide workspace/diff details in this row
+				const hideDetails =
+					!this.rowConfig.showMetadataWhileActive?.(element) &&
+					(sessionStatus === SessionStatus.InProgress || sessionStatus === SessionStatus.NeedsInput);
+				const badgeLabel = isQuickChat ? localize('quickChatBadge', 'No workspace') : workspaceBadgeLabel;
+
+				// While searching, name the field the session matched in that its row and section headers don't show: in the
+				// details row, also while the session is active, or next to the title when the row has no details row.
+				const nestedStatus = this.rowConfig.nestedStatus;
+				const nestedEnabled = !!nestedStatus?.enabled.read(reader) && !isTitleOnlySession(element, reader, this.rowConfig);
+				const searchHint = this.rowConfig.getSearchHint?.(element, hasDetailsRow && !hideDetails && badgeLabel ? [badgeLabel] : []);
+				template.titleSearchHint.classList.toggle('visible', !!searchHint && !hasDetailsRow);
+				if (searchHint && !hasDetailsRow) {
+					renderSearchHint(template.titleSearchHint, searchHint, reader.store);
 				}
+
+				// Title-only rows have no details row.
+				if (isTitleOnlySession(element, reader, this.rowConfig)) {
+					descriptionDisposable.clear();
+					timeDisposable.clear();
+					return;
+				}
+
+				if (this.rowConfig.compact()) {
+					descriptionDisposable.clear();
+					timeDisposable.clear();
+
+					if (workspaceBadgeLabel) {
+						DOM.append(template.compactHoverDescription, $('span.session-badge', undefined, workspaceBadgeLabel));
+					}
+					return;
+				}
+
+				const appendSeparator = () => {
+					if (this.options.showMetadataSeparators && template.detailsRow.childElementCount > 0) {
+						DOM.append(template.detailsRow, $('span.session-separator.has-separator', { 'aria-hidden': 'true' }));
+					}
+				};
+
+				const showsMainChatDiffStats = this.rowConfig.deriveStatusFromMainChat && (workspace?.folders.length ?? 0) > 1;
+				rowObservesMainChatBranchChanges =
+					!!showsMainChatDiffStats && isOpenChat(element, element.mainChat.read(reader), this.options.mainWindowShown, reader);
+				const diffStats = showsMainChatDiffStats
+					? getSessionListChatDiffStats(element, element.mainChat.read(reader), this.options.mainWindowShown, reader)
+					: getSessionDiffStats(element, reader);
+				const mainChat = element.mainChat.read(reader);
+				const timeDate = getSessionRowUpdatedAt(
+					element,
+					mainChat,
+					reader,
+					this.rowConfig.grouping(),
+					this.rowConfig.showMetadataWhileActive?.(element)
+				);
+				const statusMessage =
+					getSessionStatusMessage(sessionStatus, description) ??
+					(sessionStatus === SessionStatus.Completed ? this.rowConfig.getCompletedStatusMessage?.(element, reader) : undefined);
+				const triage = this.rowConfig.getTriageDescription?.(element, reader);
+				const showsExternalApplicationBadge =
+					eligible && this.rowConfig.externalApplicationBadgeMode?.read(reader) === ExternalSessionApplicationBadgeMode.Details;
+
+				const createExternalApplicationBadge = () => {
+					const badgeEl = $('span.session-external-application-badge.session-external-application-badge-details');
+					const badgeLabel = getExternalApplicationBadgeLabel(
+						element.application.read(reader).label,
+						this.rowConfig.externalApplicationBadgeShowFrom?.read(reader) ?? false
+					);
+					DOM.append(badgeEl, $('span.session-external-application-badge-label', undefined, badgeLabel));
+					reader.store.add(this.hoverService.setupDelayedHoverAtMouse(badgeEl, { content: badgeLabel }));
+					return badgeEl;
+				};
+				const getWorkspaceIcon = (): ThemeIcon => {
+					if (isQuickChat) {
+						return Codicon.commentDiscussion;
+					}
+					const presentationWorkspace = getSessionPresentationWorkspace(element, reader);
+					const kind = getSessionWorkspaceKind(presentationWorkspace, element.worktreePending?.read(reader));
+					return (
+						presentationWorkspace?.typeIcon ??
+						(kind === SessionWorkspaceKind.Virtual
+							? Codicon.cloudCompact
+							: kind === SessionWorkspaceKind.Folder
+								? Codicon.folderCompact
+								: Codicon.worktreeCompact)
+					);
+				};
+				const renderStatusMessage = (statusEl: HTMLElement, message: string | IMarkdownString) => {
+					if (typeof message === 'string') {
+						descriptionDisposable.clear();
+						statusEl.textContent = message;
+					} else {
+						descriptionDisposable.value = this.markdownRendererService.render(
+							message,
+							{ sanitizerConfig: { replaceWithPlaintext: true } },
+							statusEl
+						);
+					}
+				};
+				const renderDiffStats = (diffEl: HTMLElement, stats: NonNullable<typeof diffStats>) => {
+					DOM.append(diffEl, $('span.session-diff-added')).textContent = `+${stats.insertions}`;
+					DOM.append(diffEl, $('span.session-diff-removed')).textContent = `-${stats.deletions}`;
+				};
+				const renderTime = (timeEl: HTMLElement, date: Date) => {
+					const formatTime = () => formatSessionListTime(date);
+					timeEl.textContent = formatTime();
+					const targetWindow = DOM.getWindow(timeEl);
+					const interval = targetWindow.setInterval(() => {
+						timeEl.textContent = formatTime();
+					}, 60_000);
+					timeDisposable.value = toDisposable(() => targetWindow.clearInterval(interval));
+				};
+
+				if (nestedEnabled && nestedStatus) {
+					const row = template.detailsRow;
+					const ownCategory = getSessionOwnStatusCategory(element, reader, nestedStatus.mainChatFailingCI.read(reader));
+					const attention = rankedStatus.read(reader);
+					const ownLabel =
+						ownCategory === NestedStatusCategory.PullRequestAttention
+							? getNestedStatusCategoryName(ownCategory)
+							: (statusMessage ?? (ownCategory !== NestedStatusCategory.Idle ? getNestedStatusCategoryName(ownCategory) : undefined));
+					descriptionDisposable.clear();
+					if (attention?.includesNested) {
+						this.renderNestedSummaryButton(row, element, attention.category, attention.count, nestedStatus, reader.store);
+					} else if (inlineStatusVisible.read(reader) || ownLabel !== undefined) {
+						const ownStatus = appendSessionMetaItem(row, $('span.session-own-status'));
+						ownStatus.appendChild(template.inlineStatusContainer);
+						if (ownLabel !== undefined) {
+							renderStatusMessage(DOM.append(ownStatus, $('span.session-own-status-label')), ownLabel);
+						}
+					}
+					if (timeDate) {
+						renderTime(appendSessionMetaItem(row, $('span.session-time')), timeDate);
+					} else {
+						timeDisposable.clear();
+					}
+					// An attempt shares its comparison's workspace, which the comparison row already shows.
+					if (!hideDetails && badgeLabel && comparisonAttemptLabel === undefined) {
+						const workspaceEl = appendSessionMetaItem(row, $('span.session-workspace'));
+						appendSessionMetaIcon(workspaceEl, getWorkspaceIcon());
+						DOM.append(workspaceEl, $('span.session-badge', undefined, badgeLabel));
+					}
+					if (!isQuickChat && !hideDetails && diffStats) {
+						renderDiffStats(appendSessionMetaItem(row, $('span.session-diff')), diffStats);
+					}
+					if (triage) {
+						const label = appendSessionMetaItem(row, $('span.session-description', undefined, triage));
+						reader.store.add(this.hoverService.setupDelayedHoverAtMouse(label, { content: triage }));
+					}
+					if (showsExternalApplicationBadge) {
+						appendSessionMetaItem(row, createExternalApplicationBadge());
+					}
+					if (searchHint) {
+						renderSearchHint(appendSessionMetaItem(row, $('span.session-search-hint')), searchHint, reader.store);
+					}
+					return;
+				}
+
+				if (showsExternalApplicationBadge) {
+					template.detailsRow.appendChild(createExternalApplicationBadge());
+				}
+
+				if (sessionStatus !== SessionStatus.InProgress || !hideDetails) {
+					appendSeparator();
+					appendSessionMetaIcon(template.detailsRow, getWorkspaceIcon());
+				}
+
+				if (!hideDetails && badgeLabel) {
+					const badgeEl = DOM.append(template.detailsRow, $('span.session-badge'));
+					badgeEl.textContent = badgeLabel;
+				}
+
+				if (triage) {
+					appendSeparator();
+					const label = DOM.append(template.detailsRow, $('span.session-description', undefined, triage));
+					reader.store.add(this.hoverService.setupDelayedHoverAtMouse(label, { content: triage }));
+				}
+
+				if (searchHint) {
+					appendSeparator();
+					const hintEl = DOM.append(template.detailsRow, $('span.session-search-hint'));
+					renderSearchHint(hintEl, searchHint, reader.store);
+				}
+
+				// Diff stats
+				if (!isQuickChat && !hideDetails && diffStats) {
+					appendSeparator();
+					renderDiffStats(DOM.append(template.detailsRow, $('span.session-diff')), diffStats);
+				}
+
+				if (statusMessage !== undefined) {
+					appendSeparator();
+					renderStatusMessage(DOM.append(template.detailsRow, $('span.session-description')), statusMessage);
+				} else {
+					descriptionDisposable.clear();
+				}
+
 				if (timeDate) {
-					renderTime(appendSessionMetaItem(row, $('span.session-time')), timeDate);
+					appendSeparator();
+					renderTime(DOM.append(template.detailsRow, $('span.session-time')), timeDate);
 				} else {
 					timeDisposable.clear();
 				}
-				// An attempt shares its comparison's workspace, which the comparison row already shows.
-				if (!hideDetails && badgeLabel && comparisonAttemptLabel === undefined) {
-					const workspaceEl = appendSessionMetaItem(row, $('span.session-workspace'));
-					appendSessionMetaIcon(workspaceEl, getWorkspaceIcon());
-					DOM.append(workspaceEl, $('span.session-badge', undefined, badgeLabel));
-				}
-				if (!isQuickChat && !hideDetails && diffStats) {
-					renderDiffStats(appendSessionMetaItem(row, $('span.session-diff')), diffStats);
-				}
-				if (triage) {
-					const label = appendSessionMetaItem(row, $('span.session-description', undefined, triage));
-					reader.store.add(this.hoverService.setupDelayedHoverAtMouse(label, { content: triage }));
-				}
-				if (showsExternalApplicationBadge) {
-					appendSessionMetaItem(row, createExternalApplicationBadge());
-				}
-				if (searchHint) {
-					renderSearchHint(appendSessionMetaItem(row, $('span.session-search-hint')), searchHint, reader.store);
-				}
-				return;
-			}
-
-			if (showsExternalApplicationBadge) {
-				template.detailsRow.appendChild(createExternalApplicationBadge());
-			}
-
-			if (sessionStatus !== SessionStatus.InProgress || !hideDetails) {
-				appendSeparator();
-				appendSessionMetaIcon(template.detailsRow, getWorkspaceIcon());
-			}
-
-			if (!hideDetails && badgeLabel) {
-				const badgeEl = DOM.append(template.detailsRow, $('span.session-badge'));
-				badgeEl.textContent = badgeLabel;
-			}
-
-			if (triage) {
-				appendSeparator();
-				const label = DOM.append(template.detailsRow, $('span.session-description', undefined, triage));
-				reader.store.add(this.hoverService.setupDelayedHoverAtMouse(label, { content: triage }));
-			}
-
-			if (searchHint) {
-				appendSeparator();
-				const hintEl = DOM.append(template.detailsRow, $('span.session-search-hint'));
-				renderSearchHint(hintEl, searchHint, reader.store);
-			}
-
-			// Diff stats
-			if (!isQuickChat && !hideDetails && diffStats) {
-				appendSeparator();
-				renderDiffStats(DOM.append(template.detailsRow, $('span.session-diff')), diffStats);
-			}
-
-			if (statusMessage !== undefined) {
-				appendSeparator();
-				renderStatusMessage(DOM.append(template.detailsRow, $('span.session-description')), statusMessage);
-			} else {
-				descriptionDisposable.clear();
-			}
-
-			if (timeDate) {
-				appendSeparator();
-				renderTime(DOM.append(template.detailsRow, $('span.session-time')), timeDate);
-			} else {
-				timeDisposable.clear();
-			}
-		}));
+			})
+		);
 
 		// Approval row — reactive
 		if (this.rowConfig.approvalModel) {
@@ -2338,21 +2746,33 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		}
 	}
 
-	private renderNestedSummaryButton(container: HTMLElement, session: ISession, category: NestedStatusCategory, count: number, nestedStatus: ISessionNestedStatusConfig, store: DisposableStore): void {
-		const button = appendSessionMetaItem(container, $<HTMLButtonElement>('button.session-nested-summary', { type: 'button', tabindex: '-1', 'aria-hidden': 'true' }));
+	private renderNestedSummaryButton(
+		container: HTMLElement,
+		session: ISession,
+		category: NestedStatusCategory,
+		count: number,
+		nestedStatus: ISessionNestedStatusConfig,
+		store: DisposableStore
+	): void {
+		const button = appendSessionMetaItem(
+			container,
+			$<HTMLButtonElement>('button.session-nested-summary', { type: 'button', tabindex: '-1', 'aria-hidden': 'true' })
+		);
 		const iconContainer = DOM.append(button, $('span.session-nested-summary-icon'));
 		const icon = store.add(this.instantiationService.createInstance(SessionStatusIcon, iconContainer));
 		icon.setCompact(true);
 		renderNestedCategoryIcon(icon, category);
 		DOM.append(button, $('span.session-nested-summary-label', undefined, getNestedStatusLabel(category, count)));
 		for (const type of ['pointerdown', 'pointerup', 'click', 'dblclick'] as const) {
-			store.add(DOM.addDisposableListener(button, type, event => {
-				event.preventDefault();
-				event.stopPropagation();
-				if (type === 'click') {
-					nestedStatus.expandSession(session);
-				}
-			}));
+			store.add(
+				DOM.addDisposableListener(button, type, event => {
+					event.preventDefault();
+					event.stopPropagation();
+					if (type === 'click') {
+						nestedStatus.expandSession(session);
+					}
+				})
+			);
 		}
 		store.add(Gesture.ignoreTarget(button));
 	}
@@ -2362,33 +2782,43 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		let wasVisible = !!getCompactInputNeededMessage(element, undefined, this.rowConfig);
 		template.inputNeededRow.classList.toggle('visible', wasVisible);
 
-		template.elementDisposables.add(autorun(reader => {
-			contentStore.clear();
-			const message = getCompactInputNeededMessage(element, reader, this.rowConfig);
-			const visible = !!message;
-			template.inputNeededRow.classList.toggle('visible', visible);
-			template.inputNeededLabel.textContent = '';
+		template.elementDisposables.add(
+			autorun(reader => {
+				contentStore.clear();
+				const message = getCompactInputNeededMessage(element, reader, this.rowConfig);
+				const visible = !!message;
+				template.inputNeededRow.classList.toggle('visible', visible);
+				template.inputNeededLabel.textContent = '';
 
-			if (message) {
-				if (typeof message === 'string') {
-					template.inputNeededLabel.textContent = message;
-				} else {
-					contentStore.add(this.markdownRendererService.render(message, { sanitizerConfig: { replaceWithPlaintext: true } }, template.inputNeededLabel));
+				if (message) {
+					if (typeof message === 'string') {
+						template.inputNeededLabel.textContent = message;
+					} else {
+						contentStore.add(
+							this.markdownRendererService.render(message, { sanitizerConfig: { replaceWithPlaintext: true } }, template.inputNeededLabel)
+						);
+					}
+					if (this.options.showHover) {
+						contentStore.add(
+							this.hoverService.setupDelayedHover(
+								template.inputNeededLabel,
+								{
+									content: message,
+									style: HoverStyle.Pointer,
+									position: { hoverPosition: HoverPosition.RIGHT }
+								},
+								{ groupId: 'sessions-list' }
+							)
+						);
+					}
 				}
-				if (this.options.showHover) {
-					contentStore.add(this.hoverService.setupDelayedHover(template.inputNeededLabel, {
-						content: message,
-						style: HoverStyle.Pointer,
-						position: { hoverPosition: HoverPosition.RIGHT },
-					}, { groupId: 'sessions-list' }));
-				}
-			}
 
-			if (wasVisible !== visible) {
-				wasVisible = visible;
-				this._onDidChangeItemHeight.fire(element);
-			}
-		}));
+				if (wasVisible !== visible) {
+					wasVisible = visible;
+					this._onDidChangeItemHeight.fire(element);
+				}
+			})
+		);
 	}
 
 	private renderApprovalRow(element: ISession, template: ISessionItemTemplate): void {
@@ -2398,9 +2828,16 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 		}
 
 		const aggregate = this.rowConfig.aggregateChatApprovals;
-		bindApprovalRow(template, reader => getSessionRowApproval(approvalModel, element, reader, aggregate), this.markdownRendererService, this.hoverService, this.options.showHover, this.rowConfig.approvalRowMaxLines,
+		bindApprovalRow(
+			template,
+			reader => getSessionRowApproval(approvalModel, element, reader, aggregate),
+			this.markdownRendererService,
+			this.hoverService,
+			this.options.showHover,
+			this.rowConfig.approvalRowMaxLines,
 			approvalId => this._onDidApproveSession.fire({ session: element, approvalId }),
-			() => this._onDidChangeItemHeight.fire(element));
+			() => this._onDidChangeItemHeight.fire(element)
+		);
 	}
 
 	private renderCIRow(element: ISession, template: ISessionItemTemplate): void {
@@ -2414,35 +2851,39 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 
 		const buttonStore = template.elementDisposables.add(new DisposableStore());
 
-		template.elementDisposables.add(autorun(reader => {
-			buttonStore.clear();
+		template.elementDisposables.add(
+			autorun(reader => {
+				buttonStore.clear();
 
-			const state = stateObs.read(reader);
-			const visible = !!state;
+				const state = stateObs.read(reader);
+				const visible = !!state;
 
-			template.ciRow.classList.toggle('visible', visible);
+				template.ciRow.classList.toggle('visible', visible);
 
-			if (state) {
-				template.ciLabel.textContent = localize('ci.blockedRow', "{0} checks failed, {1} pending", state.failed, state.pending);
+				if (state) {
+					template.ciLabel.textContent = localize('ci.blockedRow', '{0} checks failed, {1} pending', state.failed, state.pending);
 
-				template.ciButtonContainer.textContent = '';
-				// Match the chat input CI banner's prominent orange action button.
-				const button = buttonStore.add(new Button(template.ciButtonContainer, {
-					title: localize('ci.fixCITooltip', "Fix failing CI checks"),
-					...defaultButtonStyles,
-					buttonBackground: asCssVariable(chartsOrange),
-					buttonHoverBackground: `color-mix(in srgb, ${asCssVariable(chartsOrange)} 88%, black)`,
-					buttonBorder: asCssVariable(chartsOrange),
-				}));
-				button.label = localize('ci.fixCI', "Fix CI");
-				buttonStore.add(button.onDidClick(() => ciFixModel.fixCI(element)));
-			}
+					template.ciButtonContainer.textContent = '';
+					// Match the chat input CI banner's prominent orange action button.
+					const button = buttonStore.add(
+						new Button(template.ciButtonContainer, {
+							title: localize('ci.fixCITooltip', 'Fix failing CI checks'),
+							...defaultButtonStyles,
+							buttonBackground: asCssVariable(chartsOrange),
+							buttonHoverBackground: `color-mix(in srgb, ${asCssVariable(chartsOrange)} 88%, black)`,
+							buttonBorder: asCssVariable(chartsOrange)
+						})
+					);
+					button.label = localize('ci.fixCI', 'Fix CI');
+					buttonStore.add(button.onDidClick(() => ciFixModel.fixCI(element)));
+				}
 
-			if (wasVisible !== visible) {
-				wasVisible = visible;
-				this._onDidChangeItemHeight.fire(element);
-			}
-		}));
+				if (wasVisible !== visible) {
+					wasVisible = visible;
+					this._onDidChangeItemHeight.fire(element);
+				}
+			})
+		);
 	}
 
 	beginRename(session: ISession): boolean {
@@ -2475,7 +2916,7 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 			template.titleInputContainer,
 			this.options.contextViewService,
 			renameState,
-			localize('renameSession.inputAriaLabel', "Rename session. Press Enter to confirm or Escape to cancel."),
+			localize('renameSession.inputAriaLabel', 'Rename session. Press Enter to confirm or Escape to cancel.'),
 			disposables,
 			(title, restoreListFocus) => {
 				this.editingSession.set(undefined, undefined);
@@ -2487,14 +2928,16 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 				if (title && target) {
 					this.sessionsManagementService.renameSession(target, title).catch(onUnexpectedError);
 				}
-			},
+			}
 		);
 		this.activeRenameInput = { session, input };
-		disposables.add(toDisposable(() => {
-			if (this.activeRenameInput?.input === input) {
-				this.activeRenameInput = undefined;
-			}
-		}));
+		disposables.add(
+			toDisposable(() => {
+				if (this.activeRenameInput?.input === input) {
+					this.activeRenameInput = undefined;
+				}
+			})
+		);
 	}
 
 	private resolveRenameTarget(session: ISession): ISession | undefined {
@@ -2506,7 +2949,12 @@ export class SessionItemRenderer implements ITreeRenderer<SessionListItem, Fuzzy
 	}
 
 	disposeElement(node: ITreeNode<SessionListItem, FuzzyScore>, _index: number, template: ISessionItemTemplate): void {
-		if (isSessionItem(node.element) && this.renameState && isEqual(this.renameState.session.resource, node.element.resource) && !this.resolveRenameTarget(node.element)) {
+		if (
+			isSessionItem(node.element) &&
+			this.renameState &&
+			isEqual(this.renameState.session.resource, node.element.resource) &&
+			!this.resolveRenameTarget(node.element)
+		) {
 			this.editingSession.set(undefined, undefined);
 			this.renameState = undefined;
 		}
@@ -2582,11 +3030,12 @@ function getSessionRowLocationLabel(session: ISession, reader: IReader, options:
 	if (grouping === SessionsGrouping.Inbox && options.isWorkspaceScoped?.()) {
 		return undefined;
 	}
-	const inWorkspaceOrRepositorySection = (grouping === SessionsGrouping.Workspace || grouping === SessionsGrouping.Repository)
-		&& !options.isPinned(session)
-		&& !session.isArchived.read(reader)
-		&& !options.isRenderedInCustomGroup?.(session)
-		&& !options.isRenderedInExternalSection?.(session, reader);
+	const inWorkspaceOrRepositorySection =
+		(grouping === SessionsGrouping.Workspace || grouping === SessionsGrouping.Repository) &&
+		!options.isPinned(session) &&
+		!session.isArchived.read(reader) &&
+		!options.isRenderedInCustomGroup?.(session) &&
+		!options.isRenderedInExternalSection?.(session, reader);
 	if (!inWorkspaceOrRepositorySection) {
 		return getWorkspaceBadgeLabel(workspace);
 	}
@@ -2599,7 +3048,7 @@ function isExternalApplicationBadgeEligible(session: ISession, reader: IReader):
 }
 
 function getExternalApplicationBadgeLabel(applicationLabel: string, showFrom: boolean): string {
-	return showFrom ? localize('sessionExternalApplicationBadge', "From {0}", applicationLabel) : applicationLabel;
+	return showFrom ? localize('sessionExternalApplicationBadge', 'From {0}', applicationLabel) : applicationLabel;
 }
 
 export function logDefaultSettingExperimentTrigger(configurationService: IConfigurationService, telemetryService: ITelemetryService, settingId: string): void {
@@ -2629,7 +3078,7 @@ const sessionHeaderLabelBackgrounds = [
 	['--session-group-focus-foreground', listFocusBackground],
 	['--session-group-selection-foreground', listActiveSelectionBackground],
 	['--session-group-inactive-focus-foreground', listInactiveFocusBackground],
-	['--session-group-inactive-selection-foreground', listInactiveSelectionBackground],
+	['--session-group-inactive-selection-foreground', listInactiveSelectionBackground]
 ] as const;
 
 /**
@@ -2637,7 +3086,6 @@ const sessionHeaderLabelBackgrounds = [
  * icon both resolve `--session-group-label-foreground`.
  */
 class SessionHeaderLabelColor extends Themable {
-
 	/** The color of the header's icon: a theme color, or a custom color where it is readable, else the foreground. */
 	readonly iconColor = observableValue<string | undefined>(this, undefined);
 
@@ -2647,7 +3095,7 @@ class SessionHeaderLabelColor extends Themable {
 	constructor(
 		private readonly template: ISessionHeaderTemplate,
 		private readonly colorId: string,
-		@IThemeService themeService: IThemeService,
+		@IThemeService themeService: IThemeService
 	) {
 		super(themeService);
 		this.updateStyles();
@@ -2662,7 +3110,13 @@ class SessionHeaderLabelColor extends Themable {
 		const preserveForeground = isHighContrast(this.theme.type) || background?.isOpaque() === false;
 		for (const [property, backgroundId] of sessionHeaderLabelBackgrounds) {
 			const surface = background && (this.theme.getColor(backgroundId)?.flatten(background) ?? background);
-			const foreground = preserveForeground ? '' : color && surface ? surface.ensureConstrast(color.flatten(surface), 4.5).toString() : custom ? this.colorId : asCssVariable(this.colorId);
+			const foreground = preserveForeground
+				? ''
+				: color && surface
+					? surface.ensureConstrast(color.flatten(surface), 4.5).toString()
+					: custom
+						? this.colorId
+						: asCssVariable(this.colorId);
 			this.template.container.style.setProperty(property, foreground);
 		}
 	}
@@ -2678,7 +3132,7 @@ class SessionHeaderLabelColor extends Themable {
 const enum SessionHeaderStatus {
 	NeedsInput,
 	FailingCI,
-	Unread,
+	Unread
 }
 
 function hasUnreadSessionListChat(session: ISession, reader: IReader): boolean {
@@ -2688,7 +3142,11 @@ function hasUnreadSessionListChat(session: ISession, reader: IReader): boolean {
 	return getSessionListChats(session, reader).some(chat => !chat.isRead.read(reader));
 }
 
-function getSessionHeaderStatus(sessions: readonly ISession[], reader: IReader, sessionsWithFailingCI: ReadonlySet<string> | undefined): SessionHeaderStatus | undefined {
+function getSessionHeaderStatus(
+	sessions: readonly ISession[],
+	reader: IReader,
+	sessionsWithFailingCI: ReadonlySet<string> | undefined
+): SessionHeaderStatus | undefined {
 	let hasFailingCI = false;
 	let hasUnread = false;
 	for (const session of sessions) {
@@ -2727,19 +3185,27 @@ function couldShowSessionHeaderStatus(sessions: readonly ISession[], reader: IRe
 			return false;
 		}
 		const status = session.status.read(reader);
-		return status === SessionStatus.NeedsInput
-			|| hasUnreadSessionListChat(session, reader)
-			|| (status !== SessionStatus.InProgress && getSessionPullRequests(session, reader).length > 0);
+		return (
+			status === SessionStatus.NeedsInput ||
+			hasUnreadSessionListChat(session, reader) ||
+			(status !== SessionStatus.InProgress && getSessionPullRequests(session, reader).length > 0)
+		);
 	});
 }
 
 function renderNestedCategoryIcon(icon: SessionStatusIcon, category: NestedStatusCategory, resource?: URI): void {
 	icon.setStatus(
-		category === NestedStatusCategory.NeedsInput ? SessionStatus.NeedsInput : category === NestedStatusCategory.Failed ? SessionStatus.Error : category === NestedStatusCategory.Working ? SessionStatus.InProgress : SessionStatus.Completed,
+		category === NestedStatusCategory.NeedsInput
+			? SessionStatus.NeedsInput
+			: category === NestedStatusCategory.Failed
+				? SessionStatus.Error
+				: category === NestedStatusCategory.Working
+					? SessionStatus.InProgress
+					: SessionStatus.Completed,
 		category !== NestedStatusCategory.Unread,
 		false,
 		category === NestedStatusCategory.PullRequestAttention ? { ...Codicon.circleFilled, color: themeColorFromId('list.warningForeground') } : undefined,
-		resource,
+		resource
 	);
 }
 
@@ -2759,68 +3225,94 @@ function getSessionHeaderIcon(icon: string | undefined, defaultIcon: ThemeIcon |
  * Renders a header's status, otherwise its icon or emoji, and tints its label with {@link color}, a theme color ID or
  * a custom `#rrggbb` color. An emoji keeps its own colors.
  */
-function renderSessionHeaderIcon(template: ISessionHeaderTemplate, sessions: readonly ISession[], icon: ThemeIcon | undefined, showUnreadInCollapsedSections: IObservable<boolean>, sessionsWithFailingCI: IObservable<ReadonlySet<string>>, statusTrigger: ISessionHeaderStatusTrigger, instantiationService: IInstantiationService, iconOverride?: IObservable<ThemeIcon | undefined>, color = icon?.color?.id, rowConfig?: ISessionRowConfig, emoji?: string): void {
+function renderSessionHeaderIcon(
+	template: ISessionHeaderTemplate,
+	sessions: readonly ISession[],
+	icon: ThemeIcon | undefined,
+	showUnreadInCollapsedSections: IObservable<boolean>,
+	sessionsWithFailingCI: IObservable<ReadonlySet<string>>,
+	statusTrigger: ISessionHeaderStatusTrigger,
+	instantiationService: IInstantiationService,
+	iconOverride?: IObservable<ThemeIcon | undefined>,
+	color = icon?.color?.id,
+	rowConfig?: ISessionRowConfig,
+	emoji?: string
+): void {
 	const nestedStatus = rowConfig?.nestedStatus;
 	const headerColor = color ? template.elementDisposables.add(instantiationService.createInstance(SessionHeaderLabelColor, template, color)) : undefined;
-	template.elementDisposables.add(autorun(reader => {
-		if (!statusTrigger.pending.read(reader)) {
-			return;
-		}
-		// With nested status, only Compact shows the setting's collapsed status on the header itself.
-		const showsCollapsedStatus = template.collapsed.read(reader) && (!nestedStatus?.enabled.read(reader) || !!rowConfig?.compact());
-		if (showsCollapsedStatus || statusTrigger.includeExpanded.read(reader)) {
-			const couldShow = nestedStatus?.enabled.read(reader)
-				? couldShowNestedHeaderStatus(sessions, reader, false, new Set(sessions.filter(session => getSessionPullRequests(session, reader).length > 0).map(session => session.sessionId)), nestedStatus.eligibleChats)
-				: couldShowSessionHeaderStatus(sessions, reader);
-			if (couldShow) {
-				statusTrigger.report();
+	template.elementDisposables.add(
+		autorun(reader => {
+			if (!statusTrigger.pending.read(reader)) {
+				return;
 			}
-		}
-	}));
-	const headerStatus = derived(reader => template.collapsed.read(reader) && showUnreadInCollapsedSections.read(reader)
-		? getSessionHeaderStatus(sessions, reader, sessionsWithFailingCI.read(reader))
-		: undefined);
-	template.elementDisposables.add(autorun(reader => {
-		const nestedEnabled = !!nestedStatus?.enabled.read(reader);
-		// With nested status, the group keeps its own icon and color. Compact shows the collapsed
-		// aggregate at the trailing edge; elsewhere the hover and the ARIA label convey it.
-		const aggregate = nestedEnabled && rowConfig?.compact() && template.collapsed.read(reader)
-			? getSessionsAggregateStatus(sessions, reader, nestedStatus?.failingCI.read(reader), false, nestedStatus?.eligibleChats)
-			: undefined;
-		const nestedCategory = aggregate === NestedStatusCategory.Idle ? undefined : aggregate;
-		const status = nestedEnabled ? undefined : headerStatus.read(reader);
-		const trailingStatus = nestedCategory !== undefined
-			? DOM.append(template.container, $('span.session-inline-status.session-status-edge.visible', { 'aria-hidden': 'true' }))
-			: undefined;
-		if (trailingStatus) {
-			reader.store.add(toDisposable(() => trailingStatus.remove()));
-		}
-		const leadingStatus = status !== undefined;
-		const renderedIcon = iconOverride?.read(reader) ?? icon;
-		DOM.clearNode(template.icon);
-		template.icon.className = 'session-section-icon';
-		const iconColor = headerColor?.iconColor.read(reader) ?? (renderedIcon?.color ? asCssVariable(renderedIcon.color.id) : undefined);
-		const tint = status === undefined && renderedIcon ? iconColor : undefined;
-		// A tinted icon matches its label wherever the label is tinted; elsewhere, such as in high contrast, it keeps its own color.
-		template.icon.style.color = tint && headerColor ? `var(--session-group-label-foreground, ${tint})` : tint ?? '';
-		template.icon.style.display = leadingStatus || renderedIcon || emoji ? '' : 'none';
-		if (trailingStatus && nestedCategory !== undefined) {
-			renderNestedCategoryIcon(reader.store.add(instantiationService.createInstance(SessionStatusIcon, trailingStatus)), nestedCategory);
-		}
-		if (status !== undefined) {
-			const statusIcon = reader.store.add(instantiationService.createInstance(SessionStatusIcon, template.icon));
-			statusIcon.setStatus(
-				status === SessionHeaderStatus.NeedsInput ? SessionStatus.NeedsInput : SessionStatus.Completed,
-				status !== SessionHeaderStatus.Unread,
-				false,
-				status === SessionHeaderStatus.FailingCI ? { ...Codicon.circleFilled, color: themeColorFromId('list.warningForeground') } : undefined,
-			);
-		} else if (renderedIcon) {
-			template.icon.classList.add(...ThemeIcon.asClassNameArray(renderedIcon));
-		} else if (emoji) {
-			template.icon.textContent = emoji;
-		}
-	}));
+			// With nested status, only Compact shows the setting's collapsed status on the header itself.
+			const showsCollapsedStatus = template.collapsed.read(reader) && (!nestedStatus?.enabled.read(reader) || !!rowConfig?.compact());
+			if (showsCollapsedStatus || statusTrigger.includeExpanded.read(reader)) {
+				const couldShow = nestedStatus?.enabled.read(reader)
+					? couldShowNestedHeaderStatus(
+							sessions,
+							reader,
+							false,
+							new Set(sessions.filter(session => getSessionPullRequests(session, reader).length > 0).map(session => session.sessionId)),
+							nestedStatus.eligibleChats
+						)
+					: couldShowSessionHeaderStatus(sessions, reader);
+				if (couldShow) {
+					statusTrigger.report();
+				}
+			}
+		})
+	);
+	const headerStatus = derived(reader =>
+		template.collapsed.read(reader) && showUnreadInCollapsedSections.read(reader)
+			? getSessionHeaderStatus(sessions, reader, sessionsWithFailingCI.read(reader))
+			: undefined
+	);
+	template.elementDisposables.add(
+		autorun(reader => {
+			const nestedEnabled = !!nestedStatus?.enabled.read(reader);
+			// With nested status, the group keeps its own icon and color. Compact shows the collapsed
+			// aggregate at the trailing edge; elsewhere the hover and the ARIA label convey it.
+			const aggregate =
+				nestedEnabled && rowConfig?.compact() && template.collapsed.read(reader)
+					? getSessionsAggregateStatus(sessions, reader, nestedStatus?.failingCI.read(reader), false, nestedStatus?.eligibleChats)
+					: undefined;
+			const nestedCategory = aggregate === NestedStatusCategory.Idle ? undefined : aggregate;
+			const status = nestedEnabled ? undefined : headerStatus.read(reader);
+			const trailingStatus =
+				nestedCategory !== undefined
+					? DOM.append(template.container, $('span.session-inline-status.session-status-edge.visible', { 'aria-hidden': 'true' }))
+					: undefined;
+			if (trailingStatus) {
+				reader.store.add(toDisposable(() => trailingStatus.remove()));
+			}
+			const leadingStatus = status !== undefined;
+			const renderedIcon = iconOverride?.read(reader) ?? icon;
+			DOM.clearNode(template.icon);
+			template.icon.className = 'session-section-icon';
+			const iconColor = headerColor?.iconColor.read(reader) ?? (renderedIcon?.color ? asCssVariable(renderedIcon.color.id) : undefined);
+			const tint = status === undefined && renderedIcon ? iconColor : undefined;
+			// A tinted icon matches its label wherever the label is tinted; elsewhere, such as in high contrast, it keeps its own color.
+			template.icon.style.color = tint && headerColor ? `var(--session-group-label-foreground, ${tint})` : (tint ?? '');
+			template.icon.style.display = leadingStatus || renderedIcon || emoji ? '' : 'none';
+			if (trailingStatus && nestedCategory !== undefined) {
+				renderNestedCategoryIcon(reader.store.add(instantiationService.createInstance(SessionStatusIcon, trailingStatus)), nestedCategory);
+			}
+			if (status !== undefined) {
+				const statusIcon = reader.store.add(instantiationService.createInstance(SessionStatusIcon, template.icon));
+				statusIcon.setStatus(
+					status === SessionHeaderStatus.NeedsInput ? SessionStatus.NeedsInput : SessionStatus.Completed,
+					status !== SessionHeaderStatus.Unread,
+					false,
+					status === SessionHeaderStatus.FailingCI ? { ...Codicon.circleFilled, color: themeColorFromId('list.warningForeground') } : undefined
+				);
+			} else if (renderedIcon) {
+				template.icon.classList.add(...ThemeIcon.asClassNameArray(renderedIcon));
+			} else if (emoji) {
+				template.icon.textContent = emoji;
+			}
+		})
+	);
 }
 
 const renderedHoverItems = new WeakMap<HTMLElement, string>();
@@ -2863,7 +3355,14 @@ function trackRowHover(row: HTMLElement, element: SessionListItem, hoverService:
 				return undefined;
 			}
 			const store = new DisposableStore();
-			const entry = { id, store, close: () => { hoverService.hideHover(true); store.dispose(); } };
+			const entry = {
+				id,
+				store,
+				close: () => {
+					hoverService.hideHover(true);
+					store.dispose();
+				}
+			};
 			open = entry;
 			openRowHovers.set(row, entry);
 			return store;
@@ -2882,88 +3381,130 @@ function trackRowHover(row: HTMLElement, element: SessionListItem, hoverService:
 					entry.close();
 				}
 			});
-		},
+		}
 	};
 }
 
-function registerNestedHeaderHover(template: ISessionHeaderTemplate, element: ISessionSection | ISessionGroupItem, sessions: readonly ISession[], rowConfig: ISessionRowConfig | undefined, instantiationService: IInstantiationService, hoverService: IHoverService): void {
+function registerNestedHeaderHover(
+	template: ISessionHeaderTemplate,
+	element: ISessionSection | ISessionGroupItem,
+	sessions: readonly ISession[],
+	rowConfig: ISessionRowConfig | undefined,
+	instantiationService: IInstantiationService,
+	hoverService: IHoverService
+): void {
 	const nestedStatus = rowConfig?.nestedStatus;
 	if (!nestedStatus || !rowConfig) {
 		return;
 	}
 	const rankedSessions = derived(reader => {
 		const failingCI = nestedStatus.failingCI.read(reader);
-		return sessions.flatMap(session => {
-			const category = getSessionsAggregateStatus([session], reader, failingCI, false, nestedStatus.eligibleChats);
-			return category === undefined || (!rowConfig.compact() && category === NestedStatusCategory.Idle) ? [] : [{ session, category }];
-		}).sort((a, b) => a.category - b.category);
+		return sessions
+			.flatMap(session => {
+				const category = getSessionsAggregateStatus([session], reader, failingCI, false, nestedStatus.eligibleChats);
+				return category === undefined || (!rowConfig.compact() && category === NestedStatusCategory.Idle) ? [] : [{ session, category }];
+			})
+			.sort((a, b) => a.category - b.category);
 	});
 	// Only re-register when the header gains or loses hover content, so that
 	// background status changes do not close an open hover.
 	const hasRankedSessions = derived(reader => rankedSessions.read(reader).length > 0);
-	template.elementDisposables.add(autorun(reader => {
-		if (!nestedStatus.enabled.read(reader) || !hasRankedSessions.read(reader)) {
-			return;
-		}
-		const headerHover = reader.store.add(trackRowHover(template.container, element, hoverService));
-		reader.store.add(nestedStatus.registerRowHover(element, template.container, () => {
-			const content = $('.session-summary-hover');
-			return withSessionsListHoverPresentation({
-				content,
-				onDidShow: () => {
-					const store = headerHover.onDidShow();
-					if (!store) {
-						return;
-					}
-					const renderedSection = store.add(new MutableDisposable<ReturnType<typeof appendNestedStatusHoverSection>>());
-					store.add(autorun(reader => {
-						const focusedId = renderedSection.value?.getFocusedPreview();
-						renderedSection.clear();
-						const ranked = rankedSessions.read(reader);
-						const heading = sessions.length === 1 ? localize('nestedHeaderOneSession', "1 session") : localize('nestedHeaderSessions', "{0} sessions", sessions.length);
-						let section: NestedStatusHoverSection;
-						if (rowConfig.compact()) {
-							const next = ranked[5]?.session.resource;
-							section = {
-								kind: 'previews', heading,
-								entries: ranked.slice(0, 5).map(({ session, category }) => ({
-									resource: session.resource,
-									label: session.title.read(reader),
-									status: category === NestedStatusCategory.NeedsInput ? SessionStatus.NeedsInput : category === NestedStatusCategory.Failed ? SessionStatus.Error : category === NestedStatusCategory.Working ? SessionStatus.InProgress : SessionStatus.Completed,
-									isRead: category !== NestedStatusCategory.Unread,
-									isArchived: false,
-									completedStateIcon: category === NestedStatusCategory.PullRequestAttention ? { ...Codicon.circleFilled, color: themeColorFromId('list.warningForeground') } : session.completedStateIcon?.read(reader),
-									categoryName: getNestedStatusCategoryName(category),
-									run: () => nestedStatus.openSession(session),
-								})),
-								more: next ? { label: localize('nestedHeaderMore', "{0} more", ranked.length - 5), run: () => nestedStatus.revealGroupMember(getSessionListItemId(element), next) } : undefined,
-							};
-						} else {
-							const counts = new Map<NestedStatusCategory, number>();
-							for (const { category } of ranked) {
-								counts.set(category, (counts.get(category) ?? 0) + 1);
+	template.elementDisposables.add(
+		autorun(reader => {
+			if (!nestedStatus.enabled.read(reader) || !hasRankedSessions.read(reader)) {
+				return;
+			}
+			const headerHover = reader.store.add(trackRowHover(template.container, element, hoverService));
+			reader.store.add(
+				nestedStatus.registerRowHover(element, template.container, () => {
+					const content = $('.session-summary-hover');
+					return withSessionsListHoverPresentation({
+						content,
+						onDidShow: () => {
+							const store = headerHover.onDidShow();
+							if (!store) {
+								return;
 							}
-							section = {
-								kind: 'counts', heading,
-								rows: [...counts].map(([category, count]) => ({
-									status: category === NestedStatusCategory.NeedsInput ? SessionStatus.NeedsInput : category === NestedStatusCategory.Failed ? SessionStatus.Error : category === NestedStatusCategory.Working ? SessionStatus.InProgress : SessionStatus.Completed,
-									isRead: category !== NestedStatusCategory.Unread,
-									label: getNestedStatusLabel(category, count),
-								})),
-							};
+							const renderedSection = store.add(new MutableDisposable<ReturnType<typeof appendNestedStatusHoverSection>>());
+							store.add(
+								autorun(reader => {
+									const focusedId = renderedSection.value?.getFocusedPreview();
+									renderedSection.clear();
+									const ranked = rankedSessions.read(reader);
+									const heading =
+										sessions.length === 1
+											? localize('nestedHeaderOneSession', '1 session')
+											: localize('nestedHeaderSessions', '{0} sessions', sessions.length);
+									let section: NestedStatusHoverSection;
+									if (rowConfig.compact()) {
+										const next = ranked[5]?.session.resource;
+										section = {
+											kind: 'previews',
+											heading,
+											entries: ranked.slice(0, 5).map(({ session, category }) => ({
+												resource: session.resource,
+												label: session.title.read(reader),
+												status:
+													category === NestedStatusCategory.NeedsInput
+														? SessionStatus.NeedsInput
+														: category === NestedStatusCategory.Failed
+															? SessionStatus.Error
+															: category === NestedStatusCategory.Working
+																? SessionStatus.InProgress
+																: SessionStatus.Completed,
+												isRead: category !== NestedStatusCategory.Unread,
+												isArchived: false,
+												completedStateIcon:
+													category === NestedStatusCategory.PullRequestAttention
+														? { ...Codicon.circleFilled, color: themeColorFromId('list.warningForeground') }
+														: session.completedStateIcon?.read(reader),
+												categoryName: getNestedStatusCategoryName(category),
+												run: () => nestedStatus.openSession(session)
+											})),
+											more: next
+												? {
+														label: localize('nestedHeaderMore', '{0} more', ranked.length - 5),
+														run: () => nestedStatus.revealGroupMember(getSessionListItemId(element), next)
+													}
+												: undefined
+										};
+									} else {
+										const counts = new Map<NestedStatusCategory, number>();
+										for (const { category } of ranked) {
+											counts.set(category, (counts.get(category) ?? 0) + 1);
+										}
+										section = {
+											kind: 'counts',
+											heading,
+											rows: [...counts].map(([category, count]) => ({
+												status:
+													category === NestedStatusCategory.NeedsInput
+														? SessionStatus.NeedsInput
+														: category === NestedStatusCategory.Failed
+															? SessionStatus.Error
+															: category === NestedStatusCategory.Working
+																? SessionStatus.InProgress
+																: SessionStatus.Completed,
+												isRead: category !== NestedStatusCategory.Unread,
+												label: getNestedStatusLabel(category, count)
+											}))
+										};
+									}
+									renderedSection.value = appendNestedStatusHoverSection(content, section, instantiationService, () => {});
+									if (focusedId !== undefined && !renderedSection.value.focusPreview(focusedId)) {
+										content.closest<HTMLElement>('.monaco-hover')?.focus();
+									}
+								})
+							);
+						},
+						onDidHide: () => {
+							headerHover.onDidHide();
 						}
-						renderedSection.value = appendNestedStatusHoverSection(content, section, instantiationService, () => { });
-						if (focusedId !== undefined && !renderedSection.value.focusPreview(focusedId)) {
-							content.closest<HTMLElement>('.monaco-hover')?.focus();
-						}
-					}));
-				},
-				onDidHide: () => {
-					headerHover.onDidHide();
-				},
-			});
-		}));
-	}));
+					});
+				})
+			);
+		})
+	);
 }
 
 function renderSessionHeaderToolbar<T>(template: ISessionHeaderTemplate, element: T, select: (element: T, event: MouseEvent) => void): void {
@@ -3002,22 +3543,30 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 				sessionsByResource.set(key, session);
 			}
 		}
-		const personalAutomationIds = new Set(this.automationService.automations.read(reader)
-			.filter(automation => automation.ownership !== 'repository')
-			.map(automation => automation.id));
+		const personalAutomationIds = new Set(
+			this.automationService.automations
+				.read(reader)
+				.filter(automation => automation.ownership !== 'repository')
+				.map(automation => automation.id)
+		);
 		// A run whose session the Sessions list shows reports its status on that row instead,
 		// unless the row cannot: a cloud run can still be active while its session reports it finished.
-		const runs = this.automationService.runs.read(reader).map(run => {
-			const sessionResource = run.sessionResource;
-			const session = sessionResource && sessionsByResource.get(this.uriIdentityService.extUri.getComparisonKey(sessionResource));
-			return { automationId: run.automationId, status: run.status, session };
-		}).filter(({ status, session }) => {
-			if (!session || !this.isSessionListed(session, reader)) {
-				return true;
-			}
-			const sessionStatus = session.status.read(reader);
-			return (status === 'pending' || status === 'running') && sessionStatus !== SessionStatus.InProgress && sessionStatus !== SessionStatus.NeedsInput;
-		});
+		const runs = this.automationService.runs
+			.read(reader)
+			.map(run => {
+				const sessionResource = run.sessionResource;
+				const session = sessionResource && sessionsByResource.get(this.uriIdentityService.extUri.getComparisonKey(sessionResource));
+				return { automationId: run.automationId, status: run.status, session };
+			})
+			.filter(({ status, session }) => {
+				if (!session || !this.isSessionListed(session, reader)) {
+					return true;
+				}
+				const sessionStatus = session.status.read(reader);
+				return (
+					(status === 'pending' || status === 'running') && sessionStatus !== SessionStatus.InProgress && sessionStatus !== SessionStatus.NeedsInput
+				);
+			});
 
 		// NeedsInput takes priority: any running automation whose session is waiting for input.
 		if (runs.some(({ status, session }) => status === 'running' && session?.status.read(reader) === SessionStatus.NeedsInput)) {
@@ -3027,18 +3576,22 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 		if (runs.some(({ automationId, status }) => personalAutomationIds.has(automationId) && (status === 'pending' || status === 'running'))) {
 			return SessionStatus.InProgress;
 		}
-		const hasUnreadRun = runs.some(({ status, session }) => (status === 'completed' || status === 'failed')
-			&& !!session && !session.isRead.read(reader) && !session.isArchived.read(reader));
+		const hasUnreadRun = runs.some(
+			({ status, session }) =>
+				(status === 'completed' || status === 'failed') && !!session && !session.isRead.read(reader) && !session.isArchived.read(reader)
+		);
 		if (hasUnreadRun) {
 			return SessionStatus.Completed;
 		}
 		return undefined;
 	});
-	private readonly customizationsIcon = derived(this, reader => this.customizationMigrationsAvailable.read(reader)
-		? { ...Codicon.circleFilled, color: themeColorFromId('activityBarBadge.background') }
-		: this.customizationsBadge.read(reader) !== undefined
+	private readonly customizationsIcon = derived(this, reader =>
+		this.customizationMigrationsAvailable.read(reader)
 			? { ...Codicon.circleFilled, color: themeColorFromId('activityBarBadge.background') }
-			: undefined);
+			: this.customizationsBadge.read(reader) !== undefined
+				? { ...Codicon.circleFilled, color: themeColorFromId('activityBarBadge.background') }
+				: undefined
+	);
 
 	constructor(
 		private readonly hideSectionCount: boolean,
@@ -3077,17 +3630,16 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 		private readonly isSpacedHeader: (section: ISessionSection) => boolean = () => false,
 		/** Whether the header is a muted label with a compact twistie, such as the top-level headers with groups and workspaces separate. */
 		private readonly isMutedHeader: (section: ISessionSection) => boolean = () => false,
-		private readonly rowConfig?: ISessionRowConfig,
-	) { }
+		private readonly rowConfig?: ISessionRowConfig
+	) {}
 
 	renderTemplate(container: HTMLElement): ISessionSectionTemplate {
 		const disposables = new DisposableStore();
 		const elementDisposables = disposables.add(new DisposableStore());
 		const actionViewItemDisposables = disposables.add(new DisposableStore());
-		const dropdownAction = disposables.add(new Action(
-			'sessionsView.sectionNewSession.moreActions',
-			localize('newSessionForWorkspaceMoreActions', "More Actions"),
-		));
+		const dropdownAction = disposables.add(
+			new Action('sessionsView.sectionNewSession.moreActions', localize('newSessionForWorkspaceMoreActions', 'More Actions'))
+		);
 
 		container.classList.add('session-section');
 		const chevron = DOM.append(container, $('span.session-section-chevron'));
@@ -3101,84 +3653,106 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 		const countLabel = DOM.append(count, $('span.session-section-count-label'));
 		const keybindingHint = DOM.append(container, $('span.session-section-keybinding'));
 		keybindingHint.setAttribute('aria-hidden', 'true');
-		const keybindingLabel = disposables.add(new KeybindingLabel(keybindingHint, OS, {
-			...defaultKeybindingLabelStyles,
-			disableTitle: true,
-		}));
+		const keybindingLabel = disposables.add(
+			new KeybindingLabel(keybindingHint, OS, {
+				...defaultKeybindingLabelStyles,
+				disableTitle: true
+			})
+		);
 		const toolbarContainer = DOM.append(container, $('.session-section-toolbar'));
 
 		const contextKeyService = disposables.add(this.contextKeyService.createScoped(container));
-		const scopedInstantiationService = disposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
-		const toolbar = disposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, SessionSectionToolbarMenuId, {
-			menuOptions: { shouldForwardArgs: true },
-			telemetrySource: 'sessionsList.section',
-			actionViewItemProvider: (action, options) => {
-				// Dropdowns share the toolbar's action runner, which already logs
-				// `workbenchActionExecuted`; skip the duplicate `contextMenu` event.
-				if (action instanceof SubmenuItemAction) {
-					return createActionViewItem(scopedInstantiationService, action, { ...options, skipTelemetry: true });
-				}
-				if (action.id !== NEW_SESSION_FOR_WORKSPACE_ACTION_ID || !(action instanceof MenuItemAction)) {
-					return undefined;
-				}
+		const scopedInstantiationService = disposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
+		const toolbar = disposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, SessionSectionToolbarMenuId, {
+				menuOptions: { shouldForwardArgs: true },
+				telemetrySource: 'sessionsList.section',
+				actionViewItemProvider: (action, options) => {
+					// Dropdowns share the toolbar's action runner, which already logs
+					// `workbenchActionExecuted`; skip the duplicate `contextMenu` event.
+					if (action instanceof SubmenuItemAction) {
+						return createActionViewItem(scopedInstantiationService, action, { ...options, skipTelemetry: true });
+					}
+					if (action.id !== NEW_SESSION_FOR_WORKSPACE_ACTION_ID || !(action instanceof MenuItemAction)) {
+						return undefined;
+					}
 
-				actionViewItemDisposables.clear();
+					actionViewItemDisposables.clear();
 
-				const dropdownActions = getFlatContextMenuActions(this.menuService.getMenuActions(
-					Menus.SessionSectionNewSession,
-					contextKeyService,
-					{ shouldForwardArgs: true },
-				));
-				// The environments depend on the section this template renders, so read them whenever the dropdown opens.
-				const getEnvironmentActions = (): readonly IAction[] => {
-					const section = [...this.renderedSections].find(([template]) => template.container === container)?.[1];
-					return section && contextKeyService.contextMatchesRules(ChatContextKeys.enabled)
-						? this.getNewSessionEnvironmentActions?.(section) ?? []
-						: [];
-				};
-				if (dropdownActions.length === 0 && getEnvironmentActions().length === 0) {
-					return undefined;
-				}
+					const dropdownActions = getFlatContextMenuActions(
+						this.menuService.getMenuActions(Menus.SessionSectionNewSession, contextKeyService, { shouldForwardArgs: true })
+					);
+					// The environments depend on the section this template renders, so read them whenever the dropdown opens.
+					const getEnvironmentActions = (): readonly IAction[] => {
+						const section = [...this.renderedSections].find(([template]) => template.container === container)?.[1];
+						return section && contextKeyService.contextMatchesRules(ChatContextKeys.enabled)
+							? (this.getNewSessionEnvironmentActions?.(section) ?? [])
+							: [];
+					};
+					if (dropdownActions.length === 0 && getEnvironmentActions().length === 0) {
+						return undefined;
+					}
 
-				const item = scopedInstantiationService.createInstance(
-					DropdownWithPrimaryActionViewItem,
-					action,
-					dropdownAction,
-					{
-						getActions: () => {
-							const environmentActions = getEnvironmentActions();
-							return environmentActions.length > 0 && dropdownActions.length > 0
-								? [...environmentActions, new Separator(), ...dropdownActions]
-								: [...environmentActions, ...dropdownActions];
+					const item = scopedInstantiationService.createInstance(
+						DropdownWithPrimaryActionViewItem,
+						action,
+						dropdownAction,
+						{
+							getActions: () => {
+								const environmentActions = getEnvironmentActions();
+								return environmentActions.length > 0 && dropdownActions.length > 0
+									? [...environmentActions, new Separator(), ...dropdownActions]
+									: [...environmentActions, ...dropdownActions];
+							}
 						},
-					},
-					'',
-					{
-						hoverDelegate: options.hoverDelegate,
-						menuAsChild: false,
-						skipTelemetry: true,
-					},
-				);
+						'',
+						{
+							hoverDelegate: options.hoverDelegate,
+							menuAsChild: false,
+							skipTelemetry: true
+						}
+					);
 
-				actionViewItemDisposables.add(item.onDidChangeDropdownVisibility(visible =>
-					container.classList.toggle('dropdown-active', visible)));
+					actionViewItemDisposables.add(item.onDidChangeDropdownVisibility(visible => container.classList.toggle('dropdown-active', visible)));
 
-				actionViewItemDisposables.add(toDisposable(() =>
-					container.classList.remove('dropdown-active')));
+					actionViewItemDisposables.add(toDisposable(() => container.classList.remove('dropdown-active')));
 
-				return item;
-			},
-		}));
+					return item;
+				}
+			})
+		);
 
 		let pinnedCanvasToolbar: MenuWorkbenchToolBar | undefined;
-		const getPinnedCanvasToolbar = () => pinnedCanvasToolbar ??= disposables.add(scopedInstantiationService.createInstance(
-			MenuWorkbenchToolBar,
-			DOM.append(container, $('.session-section-pinned-canvas-toolbar')),
-			Menus.SidebarCanvasToolbar,
-			{ menuOptions: { shouldForwardArgs: true }, telemetrySource: 'sessionsList.pinnedCanvas' },
-		));
+		const getPinnedCanvasToolbar = () =>
+			(pinnedCanvasToolbar ??= disposables.add(
+				scopedInstantiationService.createInstance(
+					MenuWorkbenchToolBar,
+					DOM.append(container, $('.session-section-pinned-canvas-toolbar')),
+					Menus.SidebarCanvasToolbar,
+					{ menuOptions: { shouldForwardArgs: true }, telemetrySource: 'sessionsList.pinnedCanvas' }
+				)
+			));
 
-		return { container, icon, collapsed: observableValue(this, false), label, description, count, countLabel, keybindingHint, keybindingLabel, toolbarContainer, toolbar, chevron, contextKeyService, elementDisposables, disposables, getPinnedCanvasToolbar };
+		return {
+			container,
+			icon,
+			collapsed: observableValue(this, false),
+			label,
+			description,
+			count,
+			countLabel,
+			keybindingHint,
+			keybindingLabel,
+			toolbarContainer,
+			toolbar,
+			chevron,
+			contextKeyService,
+			elementDisposables,
+			disposables,
+			getPinnedCanvasToolbar
+		};
 	}
 
 	renderElement(node: ITreeNode<SessionListItem, FuzzyScore>, _index: number, template: ISessionSectionTemplate): void {
@@ -3233,10 +3807,12 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 		}
 		if (element.id === NEW_SESSION_SECTION_ID) {
 			template.container.classList.add('session-section-new-session');
-			template.elementDisposables.add(markOnboardingTarget(template.container, 'sessions.newSession.button', {
-				onDidActivate: this.onboardingOptions.onDidActivateNewSession,
-				focusTarget: this.onboardingOptions.getNewSessionFocusTarget?.(),
-			}));
+			template.elementDisposables.add(
+				markOnboardingTarget(template.container, 'sessions.newSession.button', {
+					onDidActivate: this.onboardingOptions.onDidActivateNewSession,
+					focusTarget: this.onboardingOptions.getNewSessionFocusTarget?.()
+				})
+			);
 			template.keybindingHint.classList.add('visible');
 			const updateKeybinding = () => template.keybindingLabel.set(this.keybindingService.lookupKeybinding(NEW_SESSION_ACTION_ID, this.contextKeyService));
 			updateKeybinding();
@@ -3246,33 +3822,46 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 			template.container.classList.add('session-section-customizations');
 			const hover = this.instantiationService.createInstance(ChatCustomizationsHover);
 			const hoverDelegate = getDefaultHoverDelegate('element');
-			template.elementDisposables.add(this.hoverService.setupManagedHover(
-				{
-					placement: 'element',
-					get delay() { return hoverDelegate.delay; },
-					showHover: (options, focus) => hoverDelegate.showHover({
-						...options,
-						additionalClasses: [...options.additionalClasses ?? [], 'sessions-list-hover'],
-						position: { ...options.position, hoverPosition: HoverPosition.RIGHT },
-						appearance: { ...options.appearance, showPointer: true },
-					}, focus),
-				},
-				template.container,
-				() => hover.getManagedContent(this.customizationMigrationsAvailable.get()
-					? localize('customizationsMigrationHover', "Some customizations need an update to keep working.")
-					: this.customizationsBadge.get()),
-				hover.getHoverOptions('sessionsHeader'),
-			));
-			template.elementDisposables.add(autorun(reader => {
-				const active = this.customizationsActive.read(reader);
-				template.container.classList.toggle('active', active);
-				const row = template.container.closest('.monaco-list-row');
-				if (active) {
-					row?.setAttribute('aria-current', 'page');
-				} else {
-					row?.removeAttribute('aria-current');
-				}
-			}));
+			template.elementDisposables.add(
+				this.hoverService.setupManagedHover(
+					{
+						placement: 'element',
+						get delay() {
+							return hoverDelegate.delay;
+						},
+						showHover: (options, focus) =>
+							hoverDelegate.showHover(
+								{
+									...options,
+									additionalClasses: [...(options.additionalClasses ?? []), 'sessions-list-hover'],
+									position: { ...options.position, hoverPosition: HoverPosition.RIGHT },
+									appearance: { ...options.appearance, showPointer: true }
+								},
+								focus
+							)
+					},
+					template.container,
+					() =>
+						hover.getManagedContent(
+							this.customizationMigrationsAvailable.get()
+								? localize('customizationsMigrationHover', 'Some customizations need an update to keep working.')
+								: this.customizationsBadge.get()
+						),
+					hover.getHoverOptions('sessionsHeader')
+				)
+			);
+			template.elementDisposables.add(
+				autorun(reader => {
+					const active = this.customizationsActive.read(reader);
+					template.container.classList.toggle('active', active);
+					const row = template.container.closest('.monaco-list-row');
+					if (active) {
+						row?.setAttribute('aria-current', 'page');
+					} else {
+						row?.removeAttribute('aria-current');
+					}
+				})
+			);
 		}
 
 		this.updateChevron(template, collapsible, collapsed, this.isMutedHeader(element));
@@ -3281,27 +3870,34 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 			template.elementDisposables.add(markOnboardingTarget(template.container, 'sessions.automations.entry'));
 			DOM.clearNode(template.icon);
 			template.icon.style.display = '';
-			template.elementDisposables.add(autorun(reader => {
-				const activeCustomView = this.customViewService.activeCustomView.read(reader);
-				template.container.classList.toggle('active', activeCustomView?.id === AUTOMATIONS_CUSTOM_VIEW_ID && !this.customizationsActive.read(reader));
-			}));
+			template.elementDisposables.add(
+				autorun(reader => {
+					const activeCustomView = this.customViewService.activeCustomView.read(reader);
+					template.container.classList.toggle(
+						'active',
+						activeCustomView?.id === AUTOMATIONS_CUSTOM_VIEW_ID && !this.customizationsActive.read(reader)
+					);
+				})
+			);
 			const statusIcon = template.elementDisposables.add(this.instantiationService.createInstance(SessionStatusIcon, template.icon));
-			template.elementDisposables.add(autorun(reader => {
-				const automationStatus = this.automationStatus.read(reader);
-				if (automationStatus === SessionStatus.NeedsInput) {
-					template.icon.className = 'session-section-icon';
-					statusIcon.setStatus(SessionStatus.NeedsInput, true, false);
-				} else if (automationStatus === SessionStatus.InProgress) {
-					template.icon.className = 'session-section-icon';
-					statusIcon.setStatus(SessionStatus.InProgress, true, false);
-				} else if (automationStatus === SessionStatus.Completed) {
-					template.icon.className = 'session-section-icon';
-					statusIcon.setStatus(SessionStatus.Completed, false, false);
-				} else {
-					statusIcon.reset();
-					template.icon.className = `session-section-icon ${ThemeIcon.asClassName(Codicon.calendar)}`;
-				}
-			}));
+			template.elementDisposables.add(
+				autorun(reader => {
+					const automationStatus = this.automationStatus.read(reader);
+					if (automationStatus === SessionStatus.NeedsInput) {
+						template.icon.className = 'session-section-icon';
+						statusIcon.setStatus(SessionStatus.NeedsInput, true, false);
+					} else if (automationStatus === SessionStatus.InProgress) {
+						template.icon.className = 'session-section-icon';
+						statusIcon.setStatus(SessionStatus.InProgress, true, false);
+					} else if (automationStatus === SessionStatus.Completed) {
+						template.icon.className = 'session-section-icon';
+						statusIcon.setStatus(SessionStatus.Completed, false, false);
+					} else {
+						statusIcon.reset();
+						template.icon.className = `session-section-icon ${ThemeIcon.asClassName(Codicon.calendar)}`;
+					}
+				})
+			);
 		} else if (element.workspace) {
 			// A workspace's section: the icon and color of its workspace file; a folder that is no workspace shows as a folder
 			const isFolder = !element.workspace.known && !!element.workspace.folder;
@@ -3315,12 +3911,12 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 				this.instantiationService,
 				undefined,
 				element.workspace.color,
-				this.rowConfig,
+				this.rowConfig
 			);
 		} else if (!element.pinnedCanvas) {
 			const defaultIcon = getSessionSectionIcon(element.id);
 			const appearance = isSessionGroupingSection(element.id) ? this.getAppearance(element.id) : undefined;
-			const { icon, emoji } = getSessionHeaderIcon(appearance?.icon, appearance ? defaultIcon ?? Codicon.folder : defaultIcon);
+			const { icon, emoji } = getSessionHeaderIcon(appearance?.icon, appearance ? (defaultIcon ?? Codicon.folder) : defaultIcon);
 			renderSessionHeaderIcon(
 				template,
 				element.summarySessions ?? element.sessions,
@@ -3333,17 +3929,28 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 				// A chosen color tints the label even with an emoji; the default icon's color does not
 				appearance?.color ?? (emoji ? undefined : defaultIcon?.color?.id),
 				!shortcut && element.id !== 'archived' && element.id !== CANVASES_SECTION_ID ? this.rowConfig : undefined,
-				emoji,
+				emoji
 			);
 		}
 
 		if (!shortcut && !element.pinnedCanvas && element.id !== 'archived' && element.id !== CANVASES_SECTION_ID && element.id !== AUTOMATIONS_SECTION_ID) {
-			registerNestedHeaderHover(template, element, element.summarySessions ?? element.sessions, this.rowConfig, this.instantiationService, this.hoverService);
+			registerNestedHeaderHover(
+				template,
+				element,
+				element.summarySessions ?? element.sessions,
+				this.rowConfig,
+				this.instantiationService,
+				this.hoverService
+			);
 		}
 
 		template.label.textContent = element.label;
 		template.countLabel.style.display = '';
-		if (this.hideSectionCount && !element.pendingItems && !sessionInboxSections.some(id => id === element.id) || shortcut || element.id === CANVASES_SECTION_ID) {
+		if (
+			(this.hideSectionCount && !element.pendingItems && !sessionInboxSections.some(id => id === element.id)) ||
+			shortcut ||
+			element.id === CANVASES_SECTION_ID
+		) {
 			template.countLabel.textContent = '';
 			template.count.style.display = 'none';
 		} else {
@@ -3362,24 +3969,26 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 		SessionSectionHasSessionsContext.bindTo(template.contextKeyService).set(element.sessions.length > 0);
 		const hasGitHubRepository = SessionSectionHasGitHubRepositoryContext.bindTo(template.contextKeyService);
 		const hasNonCloudRepository = SessionSectionHasNonCloudRepositoryContext.bindTo(template.contextKeyService);
-		template.elementDisposables.add(autorun(reader => {
-			let hasGitHub = false;
-			let hasNonCloudWorkspace = false;
-			for (const session of element.sessions) {
-				for (const folder of session.workspace.read(reader)?.folders ?? []) {
-					// Reading `gitHubInfo` keeps the session's live pull request models alive, so stop once one repository is found.
-					if (!hasGitHub && folder.gitRepository?.gitHubInfo.read(reader) !== undefined) {
-						hasGitHub = true;
+		template.elementDisposables.add(
+			autorun(reader => {
+				let hasGitHub = false;
+				let hasNonCloudWorkspace = false;
+				for (const session of element.sessions) {
+					for (const folder of session.workspace.read(reader)?.folders ?? []) {
+						// Reading `gitHubInfo` keeps the session's live pull request models alive, so stop once one repository is found.
+						if (!hasGitHub && folder.gitRepository?.gitHubInfo.read(reader) !== undefined) {
+							hasGitHub = true;
+						}
+						hasNonCloudWorkspace ||= folder.root.scheme !== GITHUB_REMOTE_FILE_SCHEME;
 					}
-					hasNonCloudWorkspace ||= folder.root.scheme !== GITHUB_REMOTE_FILE_SCHEME;
+					if (hasGitHub && hasNonCloudWorkspace) {
+						break;
+					}
 				}
-				if (hasGitHub && hasNonCloudWorkspace) {
-					break;
-				}
-			}
-			hasGitHubRepository.set(hasGitHub);
-			hasNonCloudRepository.set(hasNonCloudWorkspace);
-		}));
+				hasGitHubRepository.set(hasGitHub);
+				hasNonCloudRepository.set(hasNonCloudWorkspace);
+			})
+		);
 	}
 
 	/** Updates the leading icon and chevron when the tree toggles a section without re-rendering it. */
@@ -3404,27 +4013,35 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 		template.getPinnedCanvasToolbar().context = entry.id;
 		DOM.clearNode(template.icon);
 		template.icon.style.display = '';
-		template.elementDisposables.add(autorun(reader => {
-			const state = entry.state.read(reader);
-			template.icon.className = `session-section-icon ${ThemeIcon.asClassName(state === PinnedCanvasState.Unavailable ? Codicon.circleSlash : Codicon.preview)}`;
-			template.container.classList.toggle('pending', state === PinnedCanvasState.Pending);
-			template.container.classList.toggle('unavailable', state === PinnedCanvasState.Unavailable);
-			template.label.textContent = entry.title.read(reader);
-			template.description.textContent = entry.chatTitle.read(reader) ?? '';
-		}));
-		template.elementDisposables.add(autorun(reader => {
-			const active = this.isPinnedCanvasActive(entry, reader);
-			template.container.classList.toggle('active', active);
-			const row = template.container.closest('.monaco-list-row');
-			if (active) {
-				row?.setAttribute('aria-current', 'page');
-			} else {
-				row?.removeAttribute('aria-current');
-			}
-		}));
-		template.elementDisposables.add(this.hoverService.setupDelayedHover(template.container, () => withSessionsListHoverPresentation({
-			content: getPinnedCanvasDescription(entry, undefined),
-		})));
+		template.elementDisposables.add(
+			autorun(reader => {
+				const state = entry.state.read(reader);
+				template.icon.className = `session-section-icon ${ThemeIcon.asClassName(state === PinnedCanvasState.Unavailable ? Codicon.circleSlash : Codicon.preview)}`;
+				template.container.classList.toggle('pending', state === PinnedCanvasState.Pending);
+				template.container.classList.toggle('unavailable', state === PinnedCanvasState.Unavailable);
+				template.label.textContent = entry.title.read(reader);
+				template.description.textContent = entry.chatTitle.read(reader) ?? '';
+			})
+		);
+		template.elementDisposables.add(
+			autorun(reader => {
+				const active = this.isPinnedCanvasActive(entry, reader);
+				template.container.classList.toggle('active', active);
+				const row = template.container.closest('.monaco-list-row');
+				if (active) {
+					row?.setAttribute('aria-current', 'page');
+				} else {
+					row?.removeAttribute('aria-current');
+				}
+			})
+		);
+		template.elementDisposables.add(
+			this.hoverService.setupDelayedHover(template.container, () =>
+				withSessionsListHoverPresentation({
+					content: getPinnedCanvasDescription(entry, undefined)
+				})
+			)
+		);
 	}
 
 	private updateChevron(template: ISessionSectionTemplate, collapsible: boolean, collapsed: boolean, compact: boolean): void {
@@ -3433,8 +4050,12 @@ export class SessionSectionRenderer implements ITreeRenderer<SessionListItem, Fu
 		if (collapsible) {
 			template.chevron.classList.add('collapsible');
 			const icon = compact
-				? collapsed ? Codicon.chevronRightCompact : Codicon.chevronDownCompact
-				: collapsed ? Codicon.chevronRight : Codicon.chevronDown;
+				? collapsed
+					? Codicon.chevronRightCompact
+					: Codicon.chevronDownCompact
+				: collapsed
+					? Codicon.chevronRight
+					: Codicon.chevronDown;
 			template.chevron.classList.add(...ThemeIcon.asClassNameArray(icon));
 		}
 	}
@@ -3468,7 +4089,7 @@ export class SessionShortcutListDelegate implements IListVirtualDelegate<ISessio
 export class SessionShortcutListRenderer implements IListRenderer<ISessionSection, ISessionSectionTemplate> {
 	readonly templateId = SESSION_SHORTCUT_SECTION_TEMPLATE_ID;
 
-	constructor(private readonly renderer: SessionSectionRenderer) { }
+	constructor(private readonly renderer: SessionSectionRenderer) {}
 
 	renderTemplate(container: HTMLElement): ISessionSectionTemplate {
 		return this.renderer.renderTemplate(container);
@@ -3531,8 +4152,8 @@ export class SessionGroupRenderer implements ITreeRenderer<SessionListItem, Fuzz
 		private readonly contextKeyService: IContextKeyService,
 		private readonly configurationService: IConfigurationService,
 		private readonly hoverService: IHoverService,
-		private readonly rowConfig?: ISessionRowConfig,
-	) { }
+		private readonly rowConfig?: ISessionRowConfig
+	) {}
 
 	renderTemplate(container: HTMLElement): ISessionGroupTemplate {
 		const disposables = new DisposableStore();
@@ -3548,17 +4169,40 @@ export class SessionGroupRenderer implements ITreeRenderer<SessionListItem, Fuzz
 		const inputContainer = DOM.append(container, $('.session-group-input'));
 		const toolbarContainer = DOM.append(container, $('.session-section-toolbar'));
 		const contextKeyService = disposables.add(this.contextKeyService.createScoped(container));
-		const scopedInstantiationService = disposables.add(this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService])));
-		const toolbar = disposables.add(scopedInstantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, SessionGroupToolbarMenuId, {
-			menuOptions: { shouldForwardArgs: true },
-			telemetrySource: 'sessionsList.group',
-			actionViewItemProvider: createSessionActionViewItemProvider(scopedInstantiationService, this.configurationService, context => {
-				const group = context as ISessionGroupItem | undefined;
-				return !!group && !group.comparison?.launching && group.subtreeSessions.length > 0 && group.subtreeSessions.every(session => session.isArchived.get());
-			}),
-		}));
+		const scopedInstantiationService = disposables.add(
+			this.instantiationService.createChild(new ServiceCollection([IContextKeyService, contextKeyService]))
+		);
+		const toolbar = disposables.add(
+			scopedInstantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, SessionGroupToolbarMenuId, {
+				menuOptions: { shouldForwardArgs: true },
+				telemetrySource: 'sessionsList.group',
+				actionViewItemProvider: createSessionActionViewItemProvider(scopedInstantiationService, this.configurationService, context => {
+					const group = context as ISessionGroupItem | undefined;
+					return (
+						!!group &&
+						!group.comparison?.launching &&
+						group.subtreeSessions.length > 0 &&
+						group.subtreeSessions.every(session => session.isArchived.get())
+					);
+				})
+			})
+		);
 
-		return { container, icon, collapsed: observableValue(this, false), labelContainer, label, description, inputContainer, toolbarContainer, toolbar, chevron, contextKeyService, disposables, elementDisposables: disposables.add(new DisposableStore()) };
+		return {
+			container,
+			icon,
+			collapsed: observableValue(this, false),
+			labelContainer,
+			label,
+			description,
+			inputContainer,
+			toolbarContainer,
+			toolbar,
+			chevron,
+			contextKeyService,
+			disposables,
+			elementDisposables: disposables.add(new DisposableStore())
+		};
 	}
 
 	renderElement(node: ITreeNode<SessionListItem, FuzzyScore>, _index: number, template: ISessionGroupTemplate): void {
@@ -3575,35 +4219,60 @@ export class SessionGroupRenderer implements ITreeRenderer<SessionListItem, Fuzz
 
 		const isComparison = element.comparison !== undefined;
 		template.container.classList.toggle('session-comparison-group', isComparison);
-		const { icon: groupIcon, emoji } = isComparison ? { icon: Codicon.layers, emoji: undefined } : getSessionHeaderIcon(element.group.icon, Codicon.folderLibrary);
+		const { icon: groupIcon, emoji } = isComparison
+			? { icon: Codicon.layers, emoji: undefined }
+			: getSessionHeaderIcon(element.group.icon, Codicon.folderLibrary);
 		template.label.textContent = element.comparison?.title ?? element.group.name;
 		const comparison = element.comparison;
 		if (comparison) {
-			template.elementDisposables.add(autorun(reader => {
-				template.description.textContent = comparison.summary(reader);
-			}));
-			template.elementDisposables.add(this.hoverService.setupDelayedHover(template.container, () => withSessionsListHoverPresentation({
-				content: comparison.configuration,
-			}), { groupId: 'sessions-list' }));
+			template.elementDisposables.add(
+				autorun(reader => {
+					template.description.textContent = comparison.summary(reader);
+				})
+			);
+			template.elementDisposables.add(
+				this.hoverService.setupDelayedHover(
+					template.container,
+					() =>
+						withSessionsListHoverPresentation({
+							content: comparison.configuration
+						}),
+					{ groupId: 'sessions-list' }
+				)
+			);
 		} else {
 			template.description.textContent = '';
 		}
 		template.description.classList.toggle('visible', isComparison);
 		this.updateChevron(template, node.collapsible, node.collapsed);
 		// A group's color is a theme color or, as the Workspace editor picks it, a custom one
-		renderSessionHeaderIcon(template, element.subtreeSessions, groupIcon, this.showUnreadInCollapsedSections, this.sessionsWithFailingCI, this.headerStatusTrigger, this.instantiationService, undefined, isComparison ? undefined : element.group.color, isComparison ? undefined : this.rowConfig, emoji);
+		renderSessionHeaderIcon(
+			template,
+			element.subtreeSessions,
+			groupIcon,
+			this.showUnreadInCollapsedSections,
+			this.sessionsWithFailingCI,
+			this.headerStatusTrigger,
+			this.instantiationService,
+			undefined,
+			isComparison ? undefined : element.group.color,
+			isComparison ? undefined : this.rowConfig,
+			emoji
+		);
 		if (!isComparison) {
 			registerNestedHeaderHover(template, element, element.subtreeSessions, this.rowConfig, this.instantiationService, this.hoverService);
 		}
 		if (isComparison) {
 			for (const eventType of ['pointerdown', 'pointerup', 'click', 'dblclick'] as const) {
-				template.elementDisposables.add(DOM.addDisposableListener(template.chevron, eventType, event => {
-					event.preventDefault();
-					event.stopPropagation();
-					if (eventType === 'click') {
-						this.delegate.toggleCollapsed(element);
-					}
-				}));
+				template.elementDisposables.add(
+					DOM.addDisposableListener(template.chevron, eventType, event => {
+						event.preventDefault();
+						event.stopPropagation();
+						if (eventType === 'click') {
+							this.delegate.toggleCollapsed(element);
+						}
+					})
+				);
 			}
 			template.elementDisposables.add(Gesture.ignoreTarget(template.chevron));
 		}
@@ -3630,10 +4299,16 @@ export class SessionGroupRenderer implements ITreeRenderer<SessionListItem, Fuzz
 		if (this.renameState?.groupId !== element.group.id) {
 			this.renameState = { groupId: element.group.id, initialValue: element.group.name, value: element.group.name };
 		}
-		const input = createInlineRenameInputBox(template.inputContainer, undefined, this.renameState, {
-			inputBoxStyles: defaultInputBoxStyles,
-			ariaLabel: localize('sessionGroupName', "Group name"),
-		}, template.elementDisposables);
+		const input = createInlineRenameInputBox(
+			template.inputContainer,
+			undefined,
+			this.renameState,
+			{
+				inputBoxStyles: defaultInputBoxStyles,
+				ariaLabel: localize('sessionGroupName', 'Group name')
+			},
+			template.elementDisposables
+		);
 
 		let done = false;
 		const commit = (restoreListFocus: boolean) => {
@@ -3653,17 +4328,19 @@ export class SessionGroupRenderer implements ITreeRenderer<SessionListItem, Fuzz
 			this.delegate.cancelEdit(element.group);
 		};
 
-		template.elementDisposables.add(DOM.addStandardDisposableListener(input.inputElement, DOM.EventType.KEY_DOWN, e => {
-			if (e.equals(KeyCode.Enter)) {
-				e.preventDefault();
-				e.stopPropagation();
-				commit(true);
-			} else if (e.equals(KeyCode.Escape)) {
-				e.preventDefault();
-				e.stopPropagation();
-				cancel();
-			}
-		}));
+		template.elementDisposables.add(
+			DOM.addStandardDisposableListener(input.inputElement, DOM.EventType.KEY_DOWN, e => {
+				if (e.equals(KeyCode.Enter)) {
+					e.preventDefault();
+					e.stopPropagation();
+					commit(true);
+				} else if (e.equals(KeyCode.Escape)) {
+					e.preventDefault();
+					e.stopPropagation();
+					cancel();
+				}
+			})
+		);
 		template.elementDisposables.add(DOM.addDisposableListener(input.inputElement, DOM.EventType.BLUR, () => commit(false)));
 	}
 
@@ -3712,26 +4389,26 @@ export class SessionGroupRenderer implements ITreeRenderer<SessionListItem, Fuzz
 function getSessionShowMoreLabel(element: ISessionShowMore): string {
 	if (element.mode === 'less') {
 		return element.kind === 'folders'
-			? localize('showLessWorkspacesCompact', "Show fewer workspaces")
+			? localize('showLessWorkspacesCompact', 'Show fewer workspaces')
 			: element.kind === 'repositories'
-				? localize('showLessRepositoriesCompact', "Show fewer repositories")
+				? localize('showLessRepositoriesCompact', 'Show fewer repositories')
 				: element.kind === 'environments'
-					? localize('showLessEnvironmentsCompact', "Show fewer environments")
-					: localize('showLessCompact', "Show less");
+					? localize('showLessEnvironmentsCompact', 'Show fewer environments')
+					: localize('showLessCompact', 'Show less');
 	}
 	return element.kind === 'folders'
 		? element.remainingCount === 1
-			? localize('showMoreWorkspaceCompact', "+{0} more workspace", element.remainingCount)
-			: localize('showMoreWorkspacesCompact', "+{0} more workspaces", element.remainingCount)
+			? localize('showMoreWorkspaceCompact', '+{0} more workspace', element.remainingCount)
+			: localize('showMoreWorkspacesCompact', '+{0} more workspaces', element.remainingCount)
 		: element.kind === 'repositories'
 			? element.remainingCount === 1
-				? localize('showMoreRepositoryCompact', "+{0} more repository", element.remainingCount)
-				: localize('showMoreRepositoriesCompact', "+{0} more repositories", element.remainingCount)
+				? localize('showMoreRepositoryCompact', '+{0} more repository', element.remainingCount)
+				: localize('showMoreRepositoriesCompact', '+{0} more repositories', element.remainingCount)
 			: element.kind === 'environments'
 				? element.remainingCount === 1
-					? localize('showMoreEnvironmentCompact', "+{0} more environment", element.remainingCount)
-					: localize('showMoreEnvironmentsCompact', "+{0} more environments", element.remainingCount)
-				: localize('showMoreCompact', "+{0} more", element.remainingCount);
+					? localize('showMoreEnvironmentCompact', '+{0} more environment', element.remainingCount)
+					: localize('showMoreEnvironmentsCompact', '+{0} more environments', element.remainingCount)
+				: localize('showMoreCompact', '+{0} more', element.remainingCount);
 }
 
 export class SessionShowMoreRenderer implements ITreeRenderer<SessionListItem, FuzzyScore, HTMLElement> {
@@ -3741,8 +4418,8 @@ export class SessionShowMoreRenderer implements ITreeRenderer<SessionListItem, F
 
 	constructor(
 		/** How many groups deep the custom group whose rows include a show more row is nested; the row steps in by that many levels. */
-		private readonly getGroupDepth: (element: ISessionShowMore) => number = () => 0,
-	) { }
+		private readonly getGroupDepth: (element: ISessionShowMore) => number = () => 0
+	) {}
 
 	renderTemplate(container: HTMLElement): HTMLElement {
 		container.classList.add('session-show-more');
@@ -3762,7 +4439,7 @@ export class SessionShowMoreRenderer implements ITreeRenderer<SessionListItem, F
 		template.textContent = getSessionShowMoreLabel(element);
 	}
 
-	disposeTemplate(_template: HTMLElement): void { }
+	disposeTemplate(_template: HTMLElement): void {}
 }
 
 interface ISessionPlaceholderTemplate {
@@ -3778,8 +4455,8 @@ export class SessionPlaceholderRenderer implements ITreeRenderer<SessionListItem
 	constructor(
 		private readonly hoverService: IHoverService,
 		/** How many groups deep the custom group whose rows include a placeholder row is nested; the row steps in by that many levels. */
-		private readonly getGroupDepth: (element: ISessionPlaceholder) => number = () => 0,
-	) { }
+		private readonly getGroupDepth: (element: ISessionPlaceholder) => number = () => 0
+	) {}
 
 	renderTemplate(container: HTMLElement): ISessionPlaceholderTemplate {
 		container.classList.add('session-placeholder');
@@ -3824,8 +4501,8 @@ export class SessionNotificationRenderer implements ITreeRenderer<SessionListIte
 	constructor(
 		private readonly instantiationService: IInstantiationService,
 		private readonly runCommand: (id: string) => Promise<void>,
-		private readonly restoreFocus: () => void,
-	) { }
+		private readonly restoreFocus: () => void
+	) {}
 
 	renderTemplate(container: HTMLElement): ISessionNotificationTemplate {
 		container.classList.add('session-notification');
@@ -3843,7 +4520,7 @@ export class SessionNotificationRenderer implements ITreeRenderer<SessionListIte
 			message: element.label,
 			severity: Severity.Info,
 			action: { label: action.label, run: () => this.runCommand(action.id) },
-			dismiss: { label: dismiss.label, run: () => this.runCommand(dismiss.id) },
+			dismiss: { label: dismiss.label, run: () => this.runCommand(dismiss.id) }
 		});
 	}
 
@@ -3911,11 +4588,11 @@ export class SessionsAccessibilityProvider {
 		private readonly rowConfig: ISessionRowConfig,
 		private readonly automationStatus: IObservable<SessionStatus | undefined> | undefined,
 		private readonly options: ISessionsAccessibilityProviderOptions | undefined,
-		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService,
-	) { }
+		@IChatSessionAttentionService private readonly attentionService: IChatSessionAttentionService
+	) {}
 
 	getWidgetAriaLabel(): string {
-		return this.options?.widgetAriaLabel ?? localize('sessionsList', "Sessions");
+		return this.options?.widgetAriaLabel ?? localize('sessionsList', 'Sessions');
 	}
 
 	getAriaLabel(element: SessionListItem): string | IObservable<string> | null {
@@ -3933,72 +4610,87 @@ export class SessionsAccessibilityProvider {
 					this.minute.read(reader);
 				}
 				const nestedEnabled = !!this.rowConfig.nestedStatus?.enabled.read(reader);
-				const status = nestedEnabled && chatStatus !== SessionStatus.Untitled && !element.chat.isArchived.read(reader)
-					? getNestedStatusCategoryName(getChatStatusCategory(element.chat, reader, this.rowConfig.nestedStatus?.failingCIChatResources.read(reader)))
-					: getSessionConversationStatusAriaLabel(chatStatus);
+				const status =
+					nestedEnabled && chatStatus !== SessionStatus.Untitled && !element.chat.isArchived.read(reader)
+						? getNestedStatusCategoryName(
+								getChatStatusCategory(element.chat, reader, this.rowConfig.nestedStatus?.failingCIChatResources.read(reader))
+							)
+						: getSessionConversationStatusAriaLabel(chatStatus);
 				const chatDescription = element.chat.description.read(reader);
 				const statusMessage = getSessionStatusMessage(chatStatus, chatDescription);
 				const folderLabel = getChatWorkspaceBadgeLabel(element.session.workspace.read(reader), element.chat.workspace.read(reader));
 				let label = updatedAt
 					? folderLabel
-						? localize('sessionChatItemFolderAria', "{0}, chat in folder {1}, updated {2}, {3}", title, folderLabel, fromNow(updatedAt, true), status)
-						: localize('sessionChatItemAria', "{0}, chat, updated {1}, {2}", title, fromNow(updatedAt, true), status)
+						? localize(
+								'sessionChatItemFolderAria',
+								'{0}, chat in folder {1}, updated {2}, {3}',
+								title,
+								folderLabel,
+								fromNow(updatedAt, true),
+								status
+							)
+						: localize('sessionChatItemAria', '{0}, chat, updated {1}, {2}', title, fromNow(updatedAt, true), status)
 					: folderLabel
-						? localize('sessionChatItemFolderWithoutTimeAria', "{0}, chat in folder {1}, {2}", title, folderLabel, status)
-						: localize('sessionChatItemWithoutTimeAria', "{0}, chat, {1}", title, status);
+						? localize('sessionChatItemFolderWithoutTimeAria', '{0}, chat in folder {1}, {2}', title, folderLabel, status)
+						: localize('sessionChatItemWithoutTimeAria', '{0}, chat, {1}', title, status);
 				if (statusMessage !== undefined && (chatStatus === SessionStatus.InProgress || chatDescription !== undefined)) {
-					const statusMessageText = typeof statusMessage === 'string'
-						? statusMessage
-						: renderAsPlaintext(statusMessage, { omitMarkdownSyntax: true });
-					label = localize('sessionChatItemStatusMessageAria', "{0}, {1}", label, statusMessageText);
+					const statusMessageText =
+						typeof statusMessage === 'string' ? statusMessage : renderAsPlaintext(statusMessage, { omitMarkdownSyntax: true });
+					label = localize('sessionChatItemStatusMessageAria', '{0}, {1}', label, statusMessageText);
 				}
-				const diffStats = chatStatus === SessionStatus.InProgress || chatStatus === SessionStatus.NeedsInput ? undefined : getChatListDiffStats(element.chat, reader);
+				const diffStats =
+					chatStatus === SessionStatus.InProgress || chatStatus === SessionStatus.NeedsInput ? undefined : getChatListDiffStats(element.chat, reader);
 				if (diffStats) {
-					label = localize('sessionChatItemChangesAria', "{0}, {1} lines added, {2} lines removed", label, diffStats.insertions, diffStats.deletions);
+					label = localize('sessionChatItemChangesAria', '{0}, {1} lines added, {2} lines removed', label, diffStats.insertions, diffStats.deletions);
 				}
 				const harnessLabel = this.options?.getChatHarnessLabel?.(element.session, element.chat, reader);
 				if (harnessLabel) {
-					label = localize('sessionChatItemHarnessAria', "{0}, uses harness {1}", label, harnessLabel);
+					label = localize('sessionChatItemHarnessAria', '{0}, uses harness {1}', label, harnessLabel);
 				}
 				if (this.rowConfig.scheduledRequests?.read(reader).get(getComparisonKey(element.chat.resource))?.length) {
-					label = localize('scheduledSessionAria', "{0}, has scheduled messages", label);
+					label = localize('scheduledSessionAria', '{0}, has scheduled messages', label);
 				}
 				const attention = this.attentionService.getAttention(element.chat.resource);
 				if (attention) {
-					label = localize('sessionChatAttentionAria', "{0}, suggested action: {1}", label, attention.tooltip);
+					label = localize('sessionChatAttentionAria', '{0}, suggested action: {1}', label, attention.tooltip);
 				}
 				const isArchived = element.chat.isArchived.read(reader);
-				const readLabel = !nestedEnabled && !isArchived && !element.chat.isRead.read(reader)
-					? localize('sessionChatItemUnreadAria', "{0}, unread", label)
-					: label;
-				const stateLabel = isArchived
-					? localize('sessionChatItemArchivedAria', "{0}, archived", label)
-					: readLabel;
+				const readLabel =
+					!nestedEnabled && !isArchived && !element.chat.isRead.read(reader) ? localize('sessionChatItemUnreadAria', '{0}, unread', label) : label;
+				const stateLabel = isArchived ? localize('sessionChatItemArchivedAria', '{0}, archived', label) : readLabel;
 				if (!element.standalone) {
 					return stateLabel;
 				}
-				const standaloneLabel = localize('sessionChatItemStandaloneAria', "{0}, in session {1}", stateLabel, element.session.title.read(reader));
+				const standaloneLabel = localize('sessionChatItemStandaloneAria', '{0}, in session {1}', stateLabel, element.session.title.read(reader));
 				const searchHint = this.rowConfig.getSearchHint?.(element, folderLabel ? [folderLabel] : []);
 				return searchHint
-					? localize('sessionChatItemSearchHintAria', "{0}, matches {1}", standaloneLabel, getSearchHintAriaLabel(searchHint))
+					? localize('sessionChatItemSearchHintAria', '{0}, matches {1}', standaloneLabel, getSearchHintAriaLabel(searchHint))
 					: standaloneLabel;
 			});
 		}
 		if (isSessionGroupItem(element)) {
 			return element.comparison
-				? derived(this, reader => localize('comparisonGroupAria', "{0}, {1}, {2}", element.comparison!.title, element.comparison!.summary(reader), element.comparison!.configuration))
+				? derived(this, reader =>
+						localize(
+							'comparisonGroupAria',
+							'{0}, {1}, {2}',
+							element.comparison!.title,
+							element.comparison!.summary(reader),
+							element.comparison!.configuration
+						)
+					)
 				: this.getSectionAriaLabel(element.group.name, element.subtreeSessions);
 		}
 		if (isSessionSection(element)) {
 			if (element.pendingItems) {
-				return localize('pendingSessionSectionAria', "{0}, {1}", element.label, element.pendingItems.length);
+				return localize('pendingSessionSectionAria', '{0}, {1}', element.label, element.pendingItems.length);
 			}
 			if (element.id === NEW_SESSION_SECTION_ID) {
 				return derived(this, reader => {
 					const keybindingAriaLabel = this.options?.newSessionKeybindingAriaLabel?.read(reader);
 					return keybindingAriaLabel
-						? localize('newSessionAria', "New Session ({0})", keybindingAriaLabel)
-						: localize('newSessionAriaWithoutKeybinding', "New Session");
+						? localize('newSessionAria', 'New Session ({0})', keybindingAriaLabel)
+						: localize('newSessionAriaWithoutKeybinding', 'New Session');
 				});
 			}
 			if (element.id === AUTOMATIONS_SECTION_ID) {
@@ -4006,13 +4698,13 @@ export class SessionsAccessibilityProvider {
 					let label = element.label;
 					switch (this.automationStatus?.read(reader)) {
 						case SessionStatus.NeedsInput:
-							label = localize('automationsNeedsInputAria', "{0}, run needs attention", element.label);
+							label = localize('automationsNeedsInputAria', '{0}, run needs attention', element.label);
 							break;
 						case SessionStatus.InProgress:
-							label = localize('automationsActiveAria', "{0}, run in progress", element.label);
+							label = localize('automationsActiveAria', '{0}, run in progress', element.label);
 							break;
 						case SessionStatus.Completed:
-							label = localize('automationsUnreadRunAria', "{0}, unread run", element.label);
+							label = localize('automationsUnreadRunAria', '{0}, unread run', element.label);
 							break;
 					}
 					return label;
@@ -4021,16 +4713,15 @@ export class SessionsAccessibilityProvider {
 			if (element.id === CUSTOMIZATIONS_SECTION_ID) {
 				return derived(this, reader => {
 					const count = this.options?.customizationsCount?.read(reader) ?? 0;
-					const countLabel = count === 1
-						? localize('customizationCountAria', "1 customization")
-						: localize('customizationsCountAria', "{0} customizations", count);
+					const countLabel =
+						count === 1 ? localize('customizationCountAria', '1 customization') : localize('customizationsCountAria', '{0} customizations', count);
 					if (this.options?.customizationMigrationsAvailable?.read(reader)) {
-						return localize('customizationsMigrationAvailableAria', "{0}, {1}, customization migrations available", element.label, countLabel);
+						return localize('customizationsMigrationAvailableAria', '{0}, {1}, customization migrations available', element.label, countLabel);
 					}
 					const badge = this.options?.customizationsBadge?.read(reader);
 					return badge !== undefined
-						? localize('customizationsBadgeAria', "{0}, {1}, {2}", element.label, countLabel, badge)
-						: localize('customizationsAria', "{0}, {1}", element.label, countLabel);
+						? localize('customizationsBadgeAria', '{0}, {1}, {2}', element.label, countLabel, badge)
+						: localize('customizationsAria', '{0}, {1}', element.label, countLabel);
 				});
 			}
 			const pinnedCanvas = element.pinnedCanvas;
@@ -4045,31 +4736,29 @@ export class SessionsAccessibilityProvider {
 		if (isSessionShowMore(element)) {
 			if (element.mode === 'less') {
 				return element.kind === 'folders'
-					? localize('showLessWorkspacesAria', "Show fewer workspaces")
+					? localize('showLessWorkspacesAria', 'Show fewer workspaces')
 					: element.kind === 'repositories'
-						? localize('showLessRepositoriesAria', "Show fewer repositories")
+						? localize('showLessRepositoriesAria', 'Show fewer repositories')
 						: element.kind === 'environments'
-							? localize('showLessEnvironmentsAria', "Show fewer environments")
-							: localize('showLessAria', "Show fewer sessions");
+							? localize('showLessEnvironmentsAria', 'Show fewer environments')
+							: localize('showLessAria', 'Show fewer sessions');
 			}
 			return element.kind === 'folders'
 				? element.remainingCount === 1
-					? localize('showMoreWorkspaceAria', "Show {0} more workspace", element.remainingCount)
-					: localize('showMoreWorkspacesAria', "Show {0} more workspaces", element.remainingCount)
+					? localize('showMoreWorkspaceAria', 'Show {0} more workspace', element.remainingCount)
+					: localize('showMoreWorkspacesAria', 'Show {0} more workspaces', element.remainingCount)
 				: element.kind === 'repositories'
 					? element.remainingCount === 1
-						? localize('showMoreRepositoryAria', "Show {0} more repository", element.remainingCount)
-						: localize('showMoreRepositoriesAria', "Show {0} more repositories", element.remainingCount)
+						? localize('showMoreRepositoryAria', 'Show {0} more repository', element.remainingCount)
+						: localize('showMoreRepositoriesAria', 'Show {0} more repositories', element.remainingCount)
 					: element.kind === 'environments'
 						? element.remainingCount === 1
-							? localize('showMoreEnvironmentAria', "Show {0} more environment", element.remainingCount)
-							: localize('showMoreEnvironmentsAria', "Show {0} more environments", element.remainingCount)
-						: localize('showMoreAria', "Show {0} more sessions", element.remainingCount);
+							? localize('showMoreEnvironmentAria', 'Show {0} more environment', element.remainingCount)
+							: localize('showMoreEnvironmentsAria', 'Show {0} more environments', element.remainingCount)
+						: localize('showMoreAria', 'Show {0} more sessions', element.remainingCount);
 		}
 		if (isSessionPlaceholder(element)) {
-			return element.hover
-				? localize('sessionPlaceholderAria', "{0}. {1}", element.label, element.hover)
-				: element.label;
+			return element.hover ? localize('sessionPlaceholderAria', '{0}. {1}', element.label, element.hover) : element.label;
 		}
 		const attentionSignal = attentionChanged(this, this.attentionService, () => sessionAttentionResources(element, this.rowConfig));
 		return derived(this, reader => {
@@ -4083,24 +4772,30 @@ export class SessionsAccessibilityProvider {
 			}
 			let label: string;
 			if (!this.rowConfig.useCompactQuickChatRows && element.isQuickChat?.read(reader)) {
-				label = updatedAt ? localize('sessionItemQuickChatAria', "{0}, chat, updated {1}", title, fromNow(updatedAt, true)) : localize('sessionItemQuickChatWithoutTimeAria', "{0}, chat", title);
+				label = updatedAt
+					? localize('sessionItemQuickChatAria', '{0}, chat, updated {1}', title, fromNow(updatedAt, true))
+					: localize('sessionItemQuickChatWithoutTimeAria', '{0}, chat', title);
 			} else if (element.worktreePending?.read(reader)) {
-				label = updatedAt ? localize('sessionItemWorktreePendingAria', "{0}, creating worktree, updated {1}", title, fromNow(updatedAt, true)) : localize('sessionItemWorktreePendingWithoutTimeAria', "{0}, creating worktree", title);
+				label = updatedAt
+					? localize('sessionItemWorktreePendingAria', '{0}, creating worktree, updated {1}', title, fromNow(updatedAt, true))
+					: localize('sessionItemWorktreePendingWithoutTimeAria', '{0}, creating worktree', title);
 			} else {
-				label = updatedAt ? localize('sessionItemAria', "{0}, updated {1}", title, fromNow(updatedAt, true)) : title;
+				label = updatedAt ? localize('sessionItemAria', '{0}, updated {1}', title, fromNow(updatedAt, true)) : title;
 			}
 			const collapsed = this.rowConfig.collapsedSessionIds?.read(reader).has(element.sessionId) ?? true;
 			const attention = this.attentionService.getAttention(...sessionAttentionResources(element, this.rowConfig, reader));
 			if (attention) {
-				label = localize('sessionAttentionAria', "{0}, suggested action: {1}", label, attention.tooltip);
+				label = localize('sessionAttentionAria', '{0}, suggested action: {1}', label, attention.tooltip);
 			}
 			if (this.rowConfig.highPrioritySessionIds?.read(reader)?.has(element.sessionId)) {
-				label = localize('sessionItemHighPriorityAria', "{0}, high priority", label);
+				label = localize('sessionItemHighPriorityAria', '{0}, high priority', label);
 			}
-			if (this.rowConfig.scheduledRequests
-				? this.rowConfig.scheduledRequests.read(reader).get(getComparisonKey(mainChat.resource))?.length
-				: this.rowConfig.scheduledSessionResources?.read(reader).has(element.resource.toString())) {
-				label = localize('scheduledSessionAria', "{0}, has scheduled messages", label);
+			if (
+				this.rowConfig.scheduledRequests
+					? this.rowConfig.scheduledRequests.read(reader).get(getComparisonKey(mainChat.resource))?.length
+					: this.rowConfig.scheduledSessionResources?.read(reader).has(element.resource.toString())
+			) {
+				label = localize('scheduledSessionAria', '{0}, has scheduled messages', label);
 			}
 			const nestedStatus = this.rowConfig.nestedStatus;
 			const nestedEnabled = !!nestedStatus?.enabled.read(reader);
@@ -4110,27 +4805,34 @@ export class SessionsAccessibilityProvider {
 				const statusLabel = rankedStatus.includesNested
 					? getNestedStatusLabel(rankedStatus.category, rankedStatus.count)
 					: getNestedStatusCategoryName(rankedStatus.category);
-				label = localize('sessionItemOwnStatusAria', "{0}, {1}", label, statusLabel);
+				label = localize('sessionItemOwnStatusAria', '{0}, {1}', label, statusLabel);
 			} else if (!rankedStatus && this.rowConfig.deriveStatusFromMainChat) {
-				label = localize('sessionItemStatusAria', "{0}, {1}", label, getSessionConversationStatusAriaLabel(status));
+				label = localize('sessionItemStatusAria', '{0}, {1}', label, getSessionConversationStatusAriaLabel(status));
 			}
 			if (nestedEnabled && nestedStatus) {
 				const total = nestedStatus.eligibleChats(element, reader).length;
 				if (total) {
-					label = total === 1
-						? localize('sessionItemOneNestedAria', "{0}, 1 nested session", label)
-						: localize('sessionItemNestedAria', "{0}, {1} nested sessions", label, total);
+					label =
+						total === 1
+							? localize('sessionItemOneNestedAria', '{0}, 1 nested session', label)
+							: localize('sessionItemNestedAria', '{0}, {1} nested sessions', label, total);
 				}
 			}
 			// History rows show their status next to the time, so their label reads it too.
-			const historyStatusMessage = (showMetadataWhileActive ? getSessionStatusMessage(status, element.description.read(reader)) : undefined)
-				?? (status === SessionStatus.Completed ? this.rowConfig.getCompletedStatusMessage?.(element, reader) : undefined);
+			const historyStatusMessage =
+				(showMetadataWhileActive ? getSessionStatusMessage(status, element.description.read(reader)) : undefined) ??
+				(status === SessionStatus.Completed ? this.rowConfig.getCompletedStatusMessage?.(element, reader) : undefined);
 			if (historyStatusMessage) {
-				label = localize('sessionItemHistoryStatusAria', "{0}, {1}", label, typeof historyStatusMessage === 'string' ? historyStatusMessage : renderAsPlaintext(historyStatusMessage, { omitMarkdownSyntax: true }));
+				label = localize(
+					'sessionItemHistoryStatusAria',
+					'{0}, {1}',
+					label,
+					typeof historyStatusMessage === 'string' ? historyStatusMessage : renderAsPlaintext(historyStatusMessage, { omitMarkdownSyntax: true })
+				);
 			}
 			const triage = this.rowConfig.getTriageDescription?.(element, reader);
 			if (triage) {
-				label = localize('sessionItemTriageAria', "{0}, {1}", label, triage);
+				label = localize('sessionItemTriageAria', '{0}, {1}', label, triage);
 			}
 			const eligible = isExternalApplicationBadgeEligible(element, reader);
 			if (eligible) {
@@ -4139,28 +4841,27 @@ export class SessionsAccessibilityProvider {
 			const badgeMode = this.rowConfig.externalApplicationBadgeMode?.read(reader) ?? ExternalSessionApplicationBadgeMode.Off;
 			if (eligible && badgeMode !== ExternalSessionApplicationBadgeMode.Off) {
 				this.rowConfig.reportExternalApplicationBadgeShowFromExperimentTrigger?.();
-				label = localize('sessionItemExternalAria', "{0}, created in {1}", label, element.application.read(reader).label);
+				label = localize('sessionItemExternalAria', '{0}, created in {1}', label, element.application.read(reader).label);
 			}
 			if (hasMixedChatHarnesses(element, reader)) {
-				label = localize('sessionItemMixedHarnessesAria', "{0}, chats use different harnesses", label);
+				label = localize('sessionItemMixedHarnessesAria', '{0}, chats use different harnesses', label);
 			}
 			if (!nestedEnabled && !element.isArchived.read(reader) && !getSessionRowIsRead(element, reader, this.rowConfig.deriveStatusFromMainChat)) {
-				label = localize('sessionItemUnreadAria', "{0}, unread", label);
+				label = localize('sessionItemUnreadAria', '{0}, unread', label);
 			}
 			const inputNeededMessage = getCompactInputNeededMessage(element, reader, this.rowConfig);
 			if (inputNeededMessage) {
-				label = localize('sessionItemInputNeededMessageAria', "{0}, {1}", label, renderAsPlaintext(inputNeededMessage, { omitMarkdownSyntax: true }));
+				label = localize('sessionItemInputNeededMessageAria', '{0}, {1}', label, renderAsPlaintext(inputNeededMessage, { omitMarkdownSyntax: true }));
 			}
 			const locationLabel = getSessionRowLocationLabel(element, reader, this.rowConfig);
-			const labeledLocation = showMetadataWhileActive || (status !== SessionStatus.InProgress && status !== SessionStatus.NeedsInput)
-				? locationLabel
-				: undefined;
+			const labeledLocation =
+				showMetadataWhileActive || (status !== SessionStatus.InProgress && status !== SessionStatus.NeedsInput) ? locationLabel : undefined;
 			if (labeledLocation) {
-				label = localize('sessionItemWorkspaceAria', "{0}, in {1}", label, labeledLocation);
+				label = localize('sessionItemWorkspaceAria', '{0}, in {1}', label, labeledLocation);
 			}
 			const searchHint = this.rowConfig.getSearchHint?.(element, labeledLocation ? [labeledLocation] : []);
 			if (searchHint) {
-				label = localize('sessionItemSearchHintAria', "{0}, matches {1}", label, getSearchHintAriaLabel(searchHint));
+				label = localize('sessionItemSearchHintAria', '{0}, matches {1}', label, getSearchHintAriaLabel(searchHint));
 			}
 			return label;
 		});
@@ -4172,19 +4873,21 @@ export class SessionsAccessibilityProvider {
 			if (nestedStatus?.enabled.read(reader)) {
 				const category = getSessionsAggregateStatus(sessions, reader, nestedStatus.failingCI.read(reader), false, nestedStatus.eligibleChats);
 				return category !== undefined && category !== NestedStatusCategory.Idle
-					? localize('sessionSectionNestedStatusAria', "{0}, {1}, {2}", label, sessions.length, getNestedStatusCategoryName(category))
-					: localize('sessionSectionAria', "{0}, {1}", label, sessions.length);
+					? localize('sessionSectionNestedStatusAria', '{0}, {1}, {2}', label, sessions.length, getNestedStatusCategoryName(category))
+					: localize('sessionSectionAria', '{0}, {1}', label, sessions.length);
 			}
-			const status = this.options?.showUnreadInCollapsedSections?.read(reader) ? getSessionHeaderStatus(sessions, reader, this.options.sessionsWithFailingCI?.read(reader)) : undefined;
+			const status = this.options?.showUnreadInCollapsedSections?.read(reader)
+				? getSessionHeaderStatus(sessions, reader, this.options.sessionsWithFailingCI?.read(reader))
+				: undefined;
 			switch (status) {
 				case SessionHeaderStatus.NeedsInput:
-					return localize('sessionSectionNeedsInputAria', "{0}, {1}, session needs attention", label, sessions.length);
+					return localize('sessionSectionNeedsInputAria', '{0}, {1}, session needs attention', label, sessions.length);
 				case SessionHeaderStatus.FailingCI:
-					return localize('sessionSectionFailingCIAria', "{0}, {1}, session has failing CI checks", label, sessions.length);
+					return localize('sessionSectionFailingCIAria', '{0}, {1}, session has failing CI checks', label, sessions.length);
 				case SessionHeaderStatus.Unread:
-					return localize('sessionSectionUnreadAria', "{0}, {1}, contains unread sessions", label, sessions.length);
+					return localize('sessionSectionUnreadAria', '{0}, {1}, contains unread sessions', label, sessions.length);
 				default:
-					return localize('sessionSectionAria', "{0}, {1}", label, sessions.length);
+					return localize('sessionSectionAria', '{0}, {1}', label, sessions.length);
 			}
 		});
 	}

@@ -16,21 +16,48 @@ suite('Composite artifact model', () => {
 	function source(id: string, location: 'host' | 'client', runs: readonly ArtifactRun[] = []) {
 		const calls: string[] = [];
 		const snapshot = observableValue<ArtifactSnapshot>('snapshot', {
-			authority: { id, targetHost: 'vendor-host', location }, session: 'vendor-session://opaque',
+			authority: { id, targetHost: 'vendor-host', location },
+			session: 'vendor-session://opaque',
 			artifact: { id: 'record', label: 'Resource', resource: 'https://example.test/resource' },
-			mainIntegrationId: id, runs: runs.slice(0, 50).reverse(),
-			contributions: [{
-				integrationId: id, label: id, actions: [], options: [], configuration: { revision: 0, values: {}, generations: {}, disablements: {} },
-				view: { availability: { kind: 'available' }, main: { label: id, icon: { id: 'link' }, detailsId: 'main' }, sections: [], stateActions: [], generalActions: [], automationAvailability: [] },
-			}],
+			mainIntegrationId: id,
+			runs: runs.slice(0, 50).reverse(),
+			contributions: [
+				{
+					integrationId: id,
+					label: id,
+					actions: [],
+					options: [],
+					configuration: { revision: 0, values: {}, generations: {}, disablements: {} },
+					view: {
+						availability: { kind: 'available' },
+						main: { label: id, icon: { id: 'link' }, detailsId: 'main' },
+						sections: [],
+						stateActions: [],
+						generalActions: [],
+						automationAvailability: []
+					}
+				}
+			]
 		});
 		const model = upcastPartial<IArtifactModel>({
 			snapshot,
-			invoke: async (_integration, action, chat) => { calls.push(`invoke:${action}:${chat}`); return run(id, 1); },
-			configure: async (_integration, revision) => { calls.push(`configure:${revision}`); },
-			requestAuthentication: async () => { calls.push('authenticate'); return { resource: 'https://example.test' }; },
-			cancel: async id => { calls.push(`cancel:${id}`); },
-			reconcile: async id => { calls.push(`reconcile:${id}`); },
+			invoke: async (_integration, action, chat) => {
+				calls.push(`invoke:${action}:${chat}`);
+				return run(id, 1);
+			},
+			configure: async (_integration, revision) => {
+				calls.push(`configure:${revision}`);
+			},
+			requestAuthentication: async () => {
+				calls.push('authenticate');
+				return { resource: 'https://example.test' };
+			},
+			cancel: async id => {
+				calls.push(`cancel:${id}`);
+			},
+			reconcile: async id => {
+				calls.push(`reconcile:${id}`);
+			},
 			getRuns: async (before, limit = 50) => {
 				const start = before ? runs.findIndex(run => run.id === before) + 1 : 0;
 				if (before && start === 0) {
@@ -38,15 +65,26 @@ suite('Composite artifact model', () => {
 				}
 				const page = runs.slice(start, start + limit);
 				return { runs: page, next: start + page.length < runs.length ? page.at(-1)?.id : undefined };
-			},
+			}
 		});
 		return { model, snapshot, calls };
 	}
 
 	function run(owner: string, createdAt: number): ArtifactRun {
 		return {
-			id: `${owner}:${createdAt}`, bindingId: owner, integrationId: owner, actionId: 'action', actionKind: 'code', actionConsent: 'consent', source: 'manual',
-			requestId: `${createdAt}`, state: 'completed', createdAt, updatedAt: createdAt, reason: 'Done', dispatched: true,
+			id: `${owner}:${createdAt}`,
+			bindingId: owner,
+			integrationId: owner,
+			actionId: 'action',
+			actionKind: 'code',
+			actionConsent: 'consent',
+			source: 'manual',
+			requestId: `${createdAt}`,
+			state: 'completed',
+			createdAt,
+			updatedAt: createdAt,
+			reason: 'Done',
+			dispatched: true
 		};
 	}
 
@@ -56,10 +94,21 @@ suite('Composite artifact model', () => {
 		const model = new CompositeArtifactModel(host.model, constObservable(client.model));
 		const initial = model.snapshot.get();
 		host.snapshot.set({ ...host.snapshot.get(), contributions: [], mainIntegrationId: undefined }, undefined);
-		assert.deepStrictEqual({
-			initial: initial.contributions.map(contribution => [contribution.integrationId, contribution.authority?.location]),
-			primary: initial.mainIntegrationId, remaining: model.snapshot.get().mainIntegrationId,
-		}, { initial: [['host', 'host'], ['extension', 'client']], primary: 'host', remaining: 'extension' });
+		assert.deepStrictEqual(
+			{
+				initial: initial.contributions.map(contribution => [contribution.integrationId, contribution.authority?.location]),
+				primary: initial.mainIntegrationId,
+				remaining: model.snapshot.get().mainIntegrationId
+			},
+			{
+				initial: [
+					['host', 'host'],
+					['extension', 'client']
+				],
+				primary: 'host',
+				remaining: 'extension'
+			}
+		);
 	});
 
 	test('routes configuration, authentication, actions, cancellation, and reconciliation to their owner', async () => {
@@ -71,15 +120,27 @@ suite('Composite artifact model', () => {
 		const run = await model.invoke('extension', 'start', 'vendor-chat://opaque', 'request');
 		await model.cancel(run.id);
 		await model.reconcile(run.id);
-		assert.deepStrictEqual({ host: host.calls, client: client.calls }, {
-			host: ['configure:2', 'authenticate'], client: ['invoke:start:vendor-chat://opaque', 'cancel:extension:1', 'reconcile:extension:1'],
-		});
+		assert.deepStrictEqual(
+			{ host: host.calls, client: client.calls },
+			{
+				host: ['configure:2', 'authenticate'],
+				client: ['invoke:start:vendor-chat://opaque', 'cancel:extension:1', 'reconcile:extension:1']
+			}
+		);
 	});
 
 	test('pages interleaved histories across source page boundaries without skipping or duplicating runs', async () => {
 		const all = Array.from({ length: 450 }, (_, index) => run(index % 2 ? 'host' : 'client', 450 - index));
-		const host = source('host', 'host', all.filter(run => run.bindingId === 'host'));
-		const client = source('client', 'client', all.filter(run => run.bindingId === 'client'));
+		const host = source(
+			'host',
+			'host',
+			all.filter(run => run.bindingId === 'host')
+		);
+		const client = source(
+			'client',
+			'client',
+			all.filter(run => run.bindingId === 'client')
+		);
 		const model = new CompositeArtifactModel(host.model, constObservable(client.model));
 		const actual: string[] = [];
 		let cursor: string | undefined;
@@ -99,9 +160,13 @@ suite('Composite artifact model', () => {
 		const model = new CompositeArtifactModel(host.model, secondary);
 		const initial = model.snapshot.get().contributions.map(contribution => contribution.integrationId);
 		secondary.set(client.model, undefined);
-		assert.deepStrictEqual({
-			initial, combined: model.snapshot.get().contributions.map(contribution => contribution.integrationId),
-		}, { initial: ['host'], combined: ['host', 'client'] });
+		assert.deepStrictEqual(
+			{
+				initial,
+				combined: model.snapshot.get().contributions.map(contribution => contribution.integrationId)
+			},
+			{ initial: ['host'], combined: ['host', 'client'] }
+		);
 	});
 
 	for (const cachedBy of ['invocation', 'history'] as const) {
@@ -123,22 +188,53 @@ suite('Composite artifact model', () => {
 			await model.reconcile(history[0].id);
 			secondary.set(undefined, undefined);
 			await assert.rejects(model.cancel(history[0].id), /not found/);
-			assert.deepStrictEqual({ previous: previous.calls, current: current.calls }, {
-				previous: [], current: ['cancel:client:1', 'reconcile:client:1'],
-			});
+			assert.deepStrictEqual(
+				{ previous: previous.calls, current: current.calls },
+				{
+					previous: [],
+					current: ['cancel:client:1', 'reconcile:client:1']
+				}
+			);
 		});
 	}
 
 	test('live runs retain the newest fifty in chronological order and preserve source order for ties', () => {
 		const all = Array.from({ length: 64 }, (_, index) => run(index % 2 ? 'host' : 'client', 64 - index));
-		const host = source('host', 'host', all.filter(run => run.bindingId === 'host'));
-		const client = source('client', 'client', all.filter(run => run.bindingId === 'client'));
+		const host = source(
+			'host',
+			'host',
+			all.filter(run => run.bindingId === 'host')
+		);
+		const client = source(
+			'client',
+			'client',
+			all.filter(run => run.bindingId === 'client')
+		);
 		const model = new CompositeArtifactModel(host.model, constObservable(client.model));
 		const chronological = model.snapshot.get().runs.map(run => run.id);
-		client.snapshot.set({ ...client.snapshot.get(), runs: [{ ...run('client', 65), id: 'z-first' }, { ...run('client', 65), id: 'a-second' }] }, undefined);
-		assert.deepStrictEqual({
-			chronological, latest: model.snapshot.get().runs.at(-1)?.id,
-		}, { chronological: all.slice(0, 50).reverse().map(run => run.id), latest: 'a-second' });
+		client.snapshot.set(
+			{
+				...client.snapshot.get(),
+				runs: [
+					{ ...run('client', 65), id: 'z-first' },
+					{ ...run('client', 65), id: 'a-second' }
+				]
+			},
+			undefined
+		);
+		assert.deepStrictEqual(
+			{
+				chronological,
+				latest: model.snapshot.get().runs.at(-1)?.id
+			},
+			{
+				chronological: all
+					.slice(0, 50)
+					.reverse()
+					.map(run => run.id),
+				latest: 'a-second'
+			}
+		);
 	});
 
 	test('rejects unknown integration IDs and history cursors', async () => {

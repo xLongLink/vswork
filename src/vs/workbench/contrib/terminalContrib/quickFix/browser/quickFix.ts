@@ -30,8 +30,15 @@ export interface ITerminalQuickFixProviderSelector {
 }
 
 export type TerminalQuickFixActionInternal = IAction | ITerminalQuickFixTerminalCommandAction | ITerminalQuickFixOpenerAction;
-export type TerminalQuickFixCallback = (matchResult: ITerminalCommandMatchResult) => TerminalQuickFixActionInternal[] | TerminalQuickFixActionInternal | undefined;
-export type TerminalQuickFixCallbackExtension = (terminalCommand: ITerminalCommand, lines: string[] | undefined, option: ITerminalQuickFixOptions, token: CancellationToken) => Promise<ITerminalQuickFix[] | ITerminalQuickFix | undefined>;
+export type TerminalQuickFixCallback = (
+	matchResult: ITerminalCommandMatchResult
+) => TerminalQuickFixActionInternal[] | TerminalQuickFixActionInternal | undefined;
+export type TerminalQuickFixCallbackExtension = (
+	terminalCommand: ITerminalCommand,
+	lines: string[] | undefined,
+	option: ITerminalQuickFixOptions,
+	token: CancellationToken
+) => Promise<ITerminalQuickFix[] | ITerminalQuickFix | undefined>;
 
 export interface ITerminalQuickFixProvider {
 	/**
@@ -40,7 +47,12 @@ export interface ITerminalQuickFixProvider {
 	 * @param token A cancellation token indicating the result is no longer needed
 	 * @return Terminal quick fix(es) if any
 	 */
-	provideTerminalQuickFixes(terminalCommand: ITerminalCommand, lines: string[] | undefined, option: ITerminalQuickFixOptions, token: CancellationToken): Promise<ITerminalQuickFix[] | ITerminalQuickFix | undefined>;
+	provideTerminalQuickFixes(
+		terminalCommand: ITerminalCommand,
+		lines: string[] | undefined,
+		option: ITerminalQuickFixOptions,
+		token: CancellationToken
+	): Promise<ITerminalQuickFix[] | ITerminalQuickFix | undefined>;
 }
 
 export enum TerminalQuickFixType {

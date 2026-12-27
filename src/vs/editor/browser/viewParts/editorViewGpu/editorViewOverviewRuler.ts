@@ -16,13 +16,12 @@ import type { EditorView, OverviewRulerConfig, OverviewRulerCursorInput, Overvie
  * frame sends only what changed.
  */
 export class EditorViewOverviewRulerPainter implements IOverviewRulerPainter {
-
 	private readonly _surface = new EditorViewSurface('overviewRuler');
 	private _config = '';
 	private _sentDecorations = false;
 	private _failed = false;
 
-	constructor(private readonly _host: IEditorViewSurfaceHost) { }
+	constructor(private readonly _host: IEditorViewSurfaceHost) {}
 
 	public get onDidChangeCanPaint(): Event<void> {
 		return this._host.onDidChangeEditorView;
@@ -68,8 +67,8 @@ export class EditorViewOverviewRulerPainter implements IOverviewRulerPainter {
 			lanes: frame.lanes,
 			pixelRatio: frame.pixelRatio,
 			background: frame.background ? packColor(frame.background) : 0,
-			border: frame.border === null ? 0 : packCssColor(frame.border) ?? 0,
-			hideCursor: frame.hideCursor,
+			border: frame.border === null ? 0 : (packCssColor(frame.border) ?? 0),
+			hideCursor: frame.hideCursor
 		};
 		const configKey = JSON.stringify(config);
 		if (configKey !== this._config) {
@@ -83,7 +82,7 @@ export class EditorViewOverviewRulerPainter implements IOverviewRulerPainter {
 				const color = packCssColor(group.color);
 				if (color !== undefined) {
 					// `lane, startLineNumber, endLineNumber` to zero-based lines.
-					groups.push({ color, data: group.data.map((value, i) => i % 3 === 0 ? value : value - 1) });
+					groups.push({ color, data: group.data.map((value, i) => (i % 3 === 0 ? value : value - 1)) });
 				}
 			}
 			view.setOverviewRulerDecorations!(groups);

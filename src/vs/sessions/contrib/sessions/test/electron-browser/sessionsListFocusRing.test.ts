@@ -20,17 +20,27 @@ import { IThemeService } from '../../../../../platform/theme/common/themeService
 import { TestColorTheme, TestThemeService } from '../../../../../platform/theme/test/common/testThemeService.js';
 import { ChatContextKeys } from '../../../../../workbench/contrib/chat/common/actions/chatContextKeys.js';
 import { ICustomViewDescriptor, ICustomViewService } from '../../../../../workbench/contrib/sessions/browser/customView.js';
-import { IPinnedCanvas, IPinnedCanvasService, PINNED_CANVAS_PAGE_ID, PinnedCanvasState } from '../../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
+import {
+	IPinnedCanvas,
+	IPinnedCanvasService,
+	PINNED_CANVAS_PAGE_ID,
+	PinnedCanvasState
+} from '../../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
 import { ISessionGroup, ISessionGroupsService } from '../../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
 import { SessionsList } from '../../../../../workbench/contrib/sessions/browser/views/sessionsList.js';
-import { SESSIONS_LIST_CANVASES_SECTION_SETTING, SessionsGrouping, SessionsSorting } from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
+import {
+	SESSIONS_LIST_CANVASES_SECTION_SETTING,
+	SessionsGrouping,
+	SessionsSorting
+} from '../../../../../workbench/contrib/sessions/browser/views/sessionsListCommon.js';
 import { createListHarness, createTestSession } from '../browser/sessionsListTestUtils.js';
 
 /** Focus styles only match while the document has focus, so give the test's web contents real focus. */
 async function setWebContentsFocus(focused: boolean): Promise<void> {
-	const changed = mainWindow.document.hasFocus() === focused
-		? undefined
-		: new Promise<void>(resolve => mainWindow.addEventListener(focused ? dom.EventType.FOCUS : dom.EventType.BLUR, () => resolve(), { once: true }));
+	const changed =
+		mainWindow.document.hasFocus() === focused
+			? undefined
+			: new Promise<void>(resolve => mainWindow.addEventListener(focused ? dom.EventType.FOCUS : dom.EventType.BLUR, () => resolve(), { once: true }));
 	await ipcRenderer.invoke('vscode:test-set-web-contents-focus', focused);
 	await changed;
 }
@@ -52,17 +62,19 @@ suite('SessionsList - focused row styles', () => {
 				'list-inactiveSelectionForeground': '#eeeeee',
 				'list-hoverBackground': '#abcdef',
 				'list-focusOutline': '#0078d4',
-				'strokeThickness': '1px',
+				'strokeThickness': '1px'
 			};
 			for (const [id, value] of Object.entries(colors)) {
 				container.style.setProperty(`--vscode-${id}`, value);
 			}
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				compact: () => compact,
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					compact: () => compact,
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(400, 400);
 			const row = container.querySelector('.session-item')!.closest<HTMLElement>('.monaco-list-row')!;
 			const tree = row.closest<HTMLElement>('.monaco-list')!;
@@ -71,7 +83,7 @@ suite('SessionsList - focused row styles', () => {
 				selected: row.getAttribute('aria-selected'),
 				background: mainWindow.getComputedStyle(row).backgroundColor,
 				foreground: mainWindow.getComputedStyle(row).color,
-				focusRing: mainWindow.getComputedStyle(paintedRow).outlineColor,
+				focusRing: mainWindow.getComputedStyle(paintedRow).outlineColor
 			});
 			row.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
 			row.dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -84,12 +96,15 @@ suite('SessionsList - focused row styles', () => {
 			const afterBlur = appearance();
 			row.classList.add('hovered');
 			const selectedHover = appearance();
-			assert.deepStrictEqual({ selected, afterEmptyClick, afterBlur, selectedHover }, {
-				selected: { selected: 'true', background: 'rgb(18, 52, 86)', foreground: 'rgb(255, 255, 255)', focusRing: 'rgb(0, 120, 212)' },
-				afterEmptyClick: selected,
-				afterBlur: { selected: 'true', background: 'rgb(101, 67, 33)', foreground: 'rgb(238, 238, 238)', focusRing: 'rgba(0, 0, 0, 0)' },
-				selectedHover: afterBlur,
-			});
+			assert.deepStrictEqual(
+				{ selected, afterEmptyClick, afterBlur, selectedHover },
+				{
+					selected: { selected: 'true', background: 'rgb(18, 52, 86)', foreground: 'rgb(255, 255, 255)', focusRing: 'rgb(0, 120, 212)' },
+					afterEmptyClick: selected,
+					afterBlur: { selected: 'true', background: 'rgb(101, 67, 33)', foreground: 'rgb(238, 238, 238)', focusRing: 'rgba(0, 0, 0, 0)' },
+					selectedHover: afterBlur
+				}
+			);
 		});
 	}
 
@@ -97,19 +112,27 @@ suite('SessionsList - focused row styles', () => {
 		test(`group label contrast follows rendered focus and selection surfaces (${compact ? 'compact' : 'default'}, ${customGroup ? 'custom group' : 'workspace'})`, () => {
 			const session = createTestSession('Session').session;
 			const group: ISessionGroup = { id: 'group', name: 'Custom Group', createdAt: 1 };
-			const harness = createListHarness(disposables, [session], customGroup ? {
-				groups: [group],
-				memberships: new Map([[session.sessionId, group.id]]),
-			} : {});
+			const harness = createListHarness(
+				disposables,
+				[session],
+				customGroup
+					? {
+							groups: [group],
+							memberships: new Map([[session.sessionId, group.id]])
+						}
+					: {}
+			);
 			const themeService = new TestThemeService();
 			harness.instantiationService.stub(IThemeService, themeService);
 			const container = harness.createContainer();
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, container, {
-				grouping: () => SessionsGrouping.Workspace,
-				sorting: () => SessionsSorting.Created,
-				compact: () => compact,
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, container, {
+					grouping: () => SessionsGrouping.Workspace,
+					sorting: () => SessionsSorting.Created,
+					compact: () => compact,
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(700, 400);
 			const groupsService = harness.instantiationService.get(ISessionGroupsService);
 			if (customGroup) {
@@ -117,8 +140,9 @@ suite('SessionsList - focused row styles', () => {
 			} else {
 				groupsService.setSectionColor('workspace:Workspace', 'terminal.ansiBlue');
 			}
-			const label = [...container.querySelectorAll<HTMLElement>('.session-section-label')]
-				.find(label => label.textContent === (customGroup ? group.name : 'Workspace'))!;
+			const label = [...container.querySelectorAll<HTMLElement>('.session-section-label')].find(
+				label => label.textContent === (customGroup ? group.name : 'Workspace')
+			)!;
 			const row = label.closest<HTMLElement>('.monaco-list-row')!;
 			const listElement = row.closest<HTMLElement>('.monaco-list')!;
 			const results = [];
@@ -131,7 +155,7 @@ suite('SessionsList - focused row styles', () => {
 					'list.focusBackground': '#e5e510',
 					'list.activeSelectionBackground': '#0060c0',
 					'list.inactiveFocusBackground': '#ffffff80',
-					'list.inactiveSelectionBackground': '#101010cc',
+					'list.inactiveSelectionBackground': '#101010cc'
 				};
 				themeService.setTheme(new TestColorTheme(colors));
 				for (const [id, value] of Object.entries(colors)) {
@@ -143,26 +167,41 @@ suite('SessionsList - focused row styles', () => {
 					} else {
 						listElement.blur();
 					}
-					for (const classes of [[], ['hovered'], ['focused'], ['selected'], ['focused', 'hovered'], ['selected', 'hovered'], ['focused', 'selected'], ['focused', 'selected', 'hovered']]) {
+					for (const classes of [
+						[],
+						['hovered'],
+						['focused'],
+						['selected'],
+						['focused', 'hovered'],
+						['selected', 'hovered'],
+						['focused', 'selected'],
+						['focused', 'selected', 'hovered']
+					]) {
 						row.classList.remove('focused', 'selected', 'hovered');
 						row.classList.add(...classes);
 						const stateBackground = classes.includes('selected')
-							? active ? 'list.activeSelectionBackground' : 'list.inactiveSelectionBackground'
+							? active
+								? 'list.activeSelectionBackground'
+								: 'list.inactiveSelectionBackground'
 							: classes.includes('focused')
-								? active ? 'list.focusBackground' : 'list.inactiveFocusBackground'
-								: classes.includes('hovered') ? 'list.hoverBackground' : 'agents.background';
+								? active
+									? 'list.focusBackground'
+									: 'list.inactiveFocusBackground'
+								: classes.includes('hovered')
+									? 'list.hoverBackground'
+									: 'agents.background';
 						const base = Color.fromHex(background);
 						const surface = Color.Format.CSS.parse(mainWindow.getComputedStyle(row).backgroundColor)!.flatten(base);
 						const foreground = Color.Format.CSS.parse(mainWindow.getComputedStyle(label).color)!;
 						results.push({
 							active: listElement.matches(':focus'),
 							surface: surface.toString(),
-							readable: surface.getContrastRatio(foreground) >= 4.5,
+							readable: surface.getContrastRatio(foreground) >= 4.5
 						});
 						expected.push({
 							active,
 							surface: Color.fromHex(colors[stateBackground]).flatten(base).toString(),
-							readable: true,
+							readable: true
 						});
 					}
 				}
@@ -172,47 +211,59 @@ suite('SessionsList - focused row styles', () => {
 	}
 
 	test('Canvases swaps its icon for a folding chevron on hover and keyboard focus in both sidebar layouts', () => {
-		const sectionStyles = [...mainWindow.document.styleSheets].flatMap(sheet => [...sheet.cssRules])
+		const sectionStyles = [...mainWindow.document.styleSheets]
+			.flatMap(sheet => [...sheet.cssRules])
 			.find((rule): rule is CSSImportRule => rule instanceof CSSImportRule && rule.href.endsWith('/sessionsList.css'));
 		assert.ok(sectionStyles?.styleSheet);
 		// Match the workbench's section styles after the global codicon styles.
-		createStyleSheet(undefined, style => style.textContent = [...sectionStyles.styleSheet!.cssRules].map(rule => rule.cssText).join('\n'), disposables.add(new DisposableStore()));
+		createStyleSheet(
+			undefined,
+			style => (style.textContent = [...sectionStyles.styleSheet!.cssRules].map(rule => rule.cssText).join('\n')),
+			disposables.add(new DisposableStore())
+		);
 		const pin = upcastPartial<IPinnedCanvas>({
 			id: 'plan',
 			title: constObservable('Agent Plan'),
 			chatTitle: constObservable('Fix login bug'),
 			state: constObservable(PinnedCanvasState.Live),
-			canvas: constObservable(undefined),
+			canvas: constObservable(undefined)
 		});
 		const results = [];
 		for (const separateNavigation of [true, false]) {
 			const harness = createListHarness(disposables, [], instantiationService => {
 				ChatContextKeys.enabled.bindTo(instantiationService.get(IContextKeyService)).set(true);
-				(instantiationService.get(IConfigurationService) as TestConfigurationService).setUserConfiguration(SESSIONS_LIST_CANVASES_SECTION_SETTING, true);
+				(instantiationService.get(IConfigurationService) as TestConfigurationService).setUserConfiguration(
+					SESSIONS_LIST_CANVASES_SECTION_SETTING,
+					true
+				);
 			});
 			const container = harness.createContainer();
 			const navigationContainer = dom.$('.agent-sessions-navigation-container');
 			const listContainer = dom.$('div');
 			container.append(navigationContainer, listContainer);
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, listContainer, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				showNavigationShortcuts: () => separateNavigation,
-				navigationContainer,
-				pinnedCanvases: upcastPartial<IPinnedCanvasService>({
-					enabled: constObservable(true),
-					entries: constObservable([pin]),
-					selected: constObservable(undefined),
-					show: async () => { },
-				}),
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, listContainer, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					showNavigationShortcuts: () => separateNavigation,
+					navigationContainer,
+					pinnedCanvases: upcastPartial<IPinnedCanvasService>({
+						enabled: constObservable(true),
+						entries: constObservable([pin]),
+						selected: constObservable(undefined),
+						show: async () => {}
+					}),
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
-			const header = () => [...container.querySelectorAll<HTMLElement>('.session-section-label')]
-				.find(label => label.textContent === 'Canvases')!.closest<HTMLElement>('.monaco-list-row')!;
+			const header = () =>
+				[...container.querySelectorAll<HTMLElement>('.session-section-label')]
+					.find(label => label.textContent === 'Canvases')!
+					.closest<HTMLElement>('.monaco-list-row')!;
 			const appearance = (row = header()) => ({
 				chevron: mainWindow.getComputedStyle(row.querySelector('.session-section-chevron')!).display,
-				icon: mainWindow.getComputedStyle(row.querySelector('.session-section-icon')!).display,
+				icon: mainWindow.getComputedStyle(row.querySelector('.session-section-icon')!).display
 			});
 			const listElement = header().closest<HTMLElement>('.monaco-list')!;
 			listElement.blur();
@@ -242,22 +293,36 @@ suite('SessionsList - focused row styles', () => {
 			const section = header().matches('.session-section') ? header() : header().querySelector<HTMLElement>('.session-section')!;
 			section.classList.add('dropdown-active');
 			const dropdown = appearance();
-			results.push({ separateNavigation, resting, hoveredPin, expandedHover, pointerFocus, collapsedHover, keyboardFocus, focusedHover, afterBlur, dropdown });
+			results.push({
+				separateNavigation,
+				resting,
+				hoveredPin,
+				expandedHover,
+				pointerFocus,
+				collapsedHover,
+				keyboardFocus,
+				focusedHover,
+				afterBlur,
+				dropdown
+			});
 		}
 		const icon = { chevron: 'none', icon: 'flex' };
 		const chevron = { chevron: 'flex', icon: 'none' };
-		assert.deepStrictEqual(results, [true, false].map(separateNavigation => ({
-			separateNavigation,
-			resting: icon,
-			hoveredPin: icon,
-			expandedHover: chevron,
-			pointerFocus: icon,
-			collapsedHover: chevron,
-			keyboardFocus: chevron,
-			focusedHover: chevron,
-			afterBlur: icon,
-			dropdown: chevron,
-		})));
+		assert.deepStrictEqual(
+			results,
+			[true, false].map(separateNavigation => ({
+				separateNavigation,
+				resting: icon,
+				hoveredPin: icon,
+				expandedHover: chevron,
+				pointerFocus: icon,
+				collapsedHover: chevron,
+				keyboardFocus: chevron,
+				focusedHover: chevron,
+				afterBlur: icon,
+				dropdown: chevron
+			}))
+		);
 	});
 
 	test('a press does not ring the pinned canvas row the page shows, while keyboard focus does, in both sidebar layouts', async () => {
@@ -266,16 +331,19 @@ suite('SessionsList - focused row styles', () => {
 			title: constObservable('Agent Plan'),
 			chatTitle: constObservable('Fix login bug'),
 			state: constObservable(PinnedCanvasState.Live),
-			canvas: constObservable(undefined),
+			canvas: constObservable(undefined)
 		});
 		const results = [];
 		for (const separateNavigation of [true, false]) {
 			const activeCustomView = observableValue<ICustomViewDescriptor | undefined>(disposables, undefined);
 			const harness = createListHarness(disposables, [], instantiationService => {
 				ChatContextKeys.enabled.bindTo(instantiationService.get(IContextKeyService)).set(true);
-				instantiationService.stub(ICustomViewService, new class extends mock<ICustomViewService>() {
-					override readonly activeCustomView = activeCustomView;
-				});
+				instantiationService.stub(
+					ICustomViewService,
+					new (class extends mock<ICustomViewService>() {
+						override readonly activeCustomView = activeCustomView;
+					})()
+				);
 			});
 			const container = harness.createContainer();
 			// The list draws its focus ring with this theme color.
@@ -283,22 +351,26 @@ suite('SessionsList - focused row styles', () => {
 			const navigationContainer = dom.$('.agent-sessions-navigation-container');
 			const listContainer = dom.$('div');
 			container.append(navigationContainer, listContainer);
-			const list = harness.store.add(harness.instantiationService.createInstance(SessionsList, listContainer, {
-				grouping: () => SessionsGrouping.Date,
-				sorting: () => SessionsSorting.Created,
-				showNavigationShortcuts: () => separateNavigation,
-				navigationContainer,
-				pinnedCanvases: upcastPartial<IPinnedCanvasService>({
-					enabled: constObservable(true),
-					entries: constObservable([plan]),
-					selected: constObservable(plan),
-					show: async () => { },
-				}),
-				onSessionOpen: () => { },
-			}));
+			const list = harness.store.add(
+				harness.instantiationService.createInstance(SessionsList, listContainer, {
+					grouping: () => SessionsGrouping.Date,
+					sorting: () => SessionsSorting.Created,
+					showNavigationShortcuts: () => separateNavigation,
+					navigationContainer,
+					pinnedCanvases: upcastPartial<IPinnedCanvasService>({
+						enabled: constObservable(true),
+						entries: constObservable([plan]),
+						selected: constObservable(plan),
+						show: async () => {}
+					}),
+					onSessionOpen: () => {}
+				})
+			);
 			list.layout(300, 400);
 			const pressTarget = separateNavigation ? navigationContainer : listContainer.querySelector<HTMLElement>('.sessions-list-control');
-			const row = (separateNavigation ? navigationContainer : listContainer).querySelector('.session-section-pinned-canvas')?.closest<HTMLElement>('.monaco-list-row');
+			const row = (separateNavigation ? navigationContainer : listContainer)
+				.querySelector('.session-section-pinned-canvas')
+				?.closest<HTMLElement>('.monaco-list-row');
 			const listElement = row?.closest<HTMLElement>('.monaco-list');
 			assert.ok(pressTarget && row && listElement);
 			// The user chose the pin, so its list focuses its row, and the page shows it.
@@ -317,11 +389,14 @@ suite('SessionsList - focused row styles', () => {
 			results.push({ separateNavigation, focused: row.classList.contains('focused'), whilePressed, withKeyboardFocus });
 		}
 
-		assert.deepStrictEqual(results, [true, false].map(separateNavigation => ({
-			separateNavigation,
-			focused: true,
-			whilePressed: 'none',
-			withKeyboardFocus: 'solid',
-		})));
+		assert.deepStrictEqual(
+			results,
+			[true, false].map(separateNavigation => ({
+				separateNavigation,
+				focused: true,
+				whilePressed: 'none',
+				withKeyboardFocus: 'solid'
+			}))
+		);
 	});
 });

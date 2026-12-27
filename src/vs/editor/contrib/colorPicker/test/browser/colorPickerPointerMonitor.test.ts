@@ -36,9 +36,21 @@ suite('Color picker pointer monitors', () => {
 	});
 
 	const controls = [
-		{ name: 'saturation box', selector: '.saturation-wrap', create: (element: HTMLElement, model: ColorPickerModel) => new SaturationBox(element, model, 1) },
-		{ name: 'hue strip', selector: '.strip', create: (element: HTMLElement, model: ColorPickerModel) => new HueStrip(element, model, ColorPickerWidgetType.Hover) },
-		{ name: 'opacity strip', selector: '.strip', create: (element: HTMLElement, model: ColorPickerModel) => new OpacityStrip(element, model, ColorPickerWidgetType.Hover) },
+		{
+			name: 'saturation box',
+			selector: '.saturation-wrap',
+			create: (element: HTMLElement, model: ColorPickerModel) => new SaturationBox(element, model, 1)
+		},
+		{
+			name: 'hue strip',
+			selector: '.strip',
+			create: (element: HTMLElement, model: ColorPickerModel) => new HueStrip(element, model, ColorPickerWidgetType.Hover)
+		},
+		{
+			name: 'opacity strip',
+			selector: '.strip',
+			create: (element: HTMLElement, model: ColorPickerModel) => new OpacityStrip(element, model, ColorPickerWidgetType.Hover)
+		}
 	];
 
 	for (const control of controls) {

@@ -60,7 +60,7 @@ const NUMBER_KEYS = [
 	'longContextCacheCost',
 	'longContextCacheWriteCost',
 	'longContextOutputCost',
-	'discountPercent',
+	'discountPercent'
 ] as const satisfies readonly (keyof IAgentModelPricingMeta)[];
 
 /**
@@ -95,7 +95,7 @@ export function readAgentModelPricingMeta(model: IAgentModelInfo | SessionModelI
 				discountPercent: p.discountPercent,
 				message: p.message,
 				...(typeof p.endsAt === 'string' ? { endsAt: p.endsAt } : {}),
-				...(typeof p.showBanner === 'boolean' ? { showBanner: p.showBanner } : {}),
+				...(typeof p.showBanner === 'boolean' ? { showBanner: p.showBanner } : {})
 			};
 		}
 	}
@@ -122,12 +122,18 @@ export function normalizeCAPIBilling(raw: unknown): ICAPIModelBilling | undefine
 	}
 	const billing = raw as Record<string, unknown>;
 	const multiplier = typeof billing.multiplier === 'number' ? billing.multiplier : undefined;
-	const priceCategory = typeof billing.priceCategory === 'string' ? billing.priceCategory
-		: typeof (billing as Record<string, unknown>).price_category === 'string' ? (billing as Record<string, unknown>).price_category as string
-			: undefined;
-	const discountPercent = typeof billing.discountPercent === 'number' ? billing.discountPercent
-		: typeof (billing as Record<string, unknown>).discount_percent === 'number' ? (billing as Record<string, unknown>).discount_percent as number
-			: undefined;
+	const priceCategory =
+		typeof billing.priceCategory === 'string'
+			? billing.priceCategory
+			: typeof (billing as Record<string, unknown>).price_category === 'string'
+				? ((billing as Record<string, unknown>).price_category as string)
+				: undefined;
+	const discountPercent =
+		typeof billing.discountPercent === 'number'
+			? billing.discountPercent
+			: typeof (billing as Record<string, unknown>).discount_percent === 'number'
+				? ((billing as Record<string, unknown>).discount_percent as number)
+				: undefined;
 
 	// Resolve token prices: prefer camelCase `tokenPrices`, fall back to snake_case `token_prices`.
 	const rawTokenPrices = (billing.tokenPrices ?? billing.token_prices) as Record<string, unknown> | undefined;
@@ -144,23 +150,44 @@ export function normalizeCAPIBilling(raw: unknown): ICAPIModelBilling | undefine
 			return value === undefined ? undefined : value * scale;
 		};
 		// Flat snake_case prices use nano-AIUs; tiered and SDK prices already use credits.
-		const legacyPrice = (value: unknown): number | undefined => !hasDefault && typeof value === 'number' ? value / 1_000_000_000 : undefined;
+		const legacyPrice = (value: unknown): number | undefined => (!hasDefault && typeof value === 'number' ? value / 1_000_000_000 : undefined);
 
 		const inputPrice = price(rawTokenPrices.inputPrice, hasDefault ? defaultTier.input_price : legacyPrice(rawTokenPrices.input_price));
-		const cachePrice = price(rawTokenPrices.cacheReadPrice, rawTokenPrices.cachePrice, hasDefault ? defaultTier.cache_read_price : legacyPrice(rawTokenPrices.cache_read_price), hasDefault ? defaultTier.cache_price : legacyPrice(rawTokenPrices.cache_price));
-		const cacheWritePrice = price(rawTokenPrices.cacheWritePrice, hasDefault ? defaultTier.cache_write_price : legacyPrice(rawTokenPrices.cache_write_price));
+		const cachePrice = price(
+			rawTokenPrices.cacheReadPrice,
+			rawTokenPrices.cachePrice,
+			hasDefault ? defaultTier.cache_read_price : legacyPrice(rawTokenPrices.cache_read_price),
+			hasDefault ? defaultTier.cache_price : legacyPrice(rawTokenPrices.cache_price)
+		);
+		const cacheWritePrice = price(
+			rawTokenPrices.cacheWritePrice,
+			hasDefault ? defaultTier.cache_write_price : legacyPrice(rawTokenPrices.cache_write_price)
+		);
 		const outputPrice = price(rawTokenPrices.outputPrice, hasDefault ? defaultTier.output_price : legacyPrice(rawTokenPrices.output_price));
-		const contextMax = asNumber(rawTokenPrices.maxPromptTokens) ?? asNumber(rawTokenPrices.contextMax) ?? asNumber(hasDefault ? defaultTier.max_prompt_tokens : undefined) ?? asNumber(hasDefault ? defaultTier.context_max : undefined);
+		const contextMax =
+			asNumber(rawTokenPrices.maxPromptTokens) ??
+			asNumber(rawTokenPrices.contextMax) ??
+			asNumber(hasDefault ? defaultTier.max_prompt_tokens : undefined) ??
+			asNumber(hasDefault ? defaultTier.context_max : undefined);
 
 		const rawLong = (rawTokenPrices.longContext ?? rawTokenPrices.long_context) as Record<string, unknown> | undefined;
-		let longContext: { readonly contextMax?: number; readonly inputPrice?: number; readonly cachePrice?: number; readonly cacheWritePrice?: number; readonly outputPrice?: number } | undefined;
+		let longContext:
+			| {
+					readonly contextMax?: number;
+					readonly inputPrice?: number;
+					readonly cachePrice?: number;
+					readonly cacheWritePrice?: number;
+					readonly outputPrice?: number;
+			  }
+			| undefined;
 		if (rawLong && typeof rawLong === 'object') {
 			longContext = {
 				inputPrice: price(rawLong.inputPrice, rawLong.input_price),
 				cachePrice: price(rawLong.cacheReadPrice, rawLong.cachePrice, rawLong.cache_read_price, rawLong.cache_price),
 				cacheWritePrice: price(rawLong.cacheWritePrice, rawLong.cache_write_price),
 				outputPrice: price(rawLong.outputPrice, rawLong.output_price),
-				contextMax: asNumber(rawLong.maxPromptTokens) ?? asNumber(rawLong.contextMax) ?? asNumber(rawLong.max_prompt_tokens) ?? asNumber(rawLong.context_max),
+				contextMax:
+					asNumber(rawLong.maxPromptTokens) ?? asNumber(rawLong.contextMax) ?? asNumber(rawLong.max_prompt_tokens) ?? asNumber(rawLong.context_max)
 			};
 		}
 
@@ -181,13 +208,9 @@ function normalizePromo(billing: Record<string, unknown>): ICAPIModelBilling['pr
 	}
 	const id = typeof raw.id === 'string' ? raw.id : undefined;
 	const discountPercent = asNumber(raw.discountPercent) ?? asNumber(raw.discount_percent);
-	const endsAt = typeof raw.endsAt === 'string' ? raw.endsAt
-		: typeof raw.ends_at === 'string' ? raw.ends_at
-			: undefined;
+	const endsAt = typeof raw.endsAt === 'string' ? raw.endsAt : typeof raw.ends_at === 'string' ? raw.ends_at : undefined;
 	const message = typeof raw.message === 'string' ? raw.message : undefined;
-	const showBanner = typeof raw.showBanner === 'boolean' ? raw.showBanner
-		: typeof raw.show_banner === 'boolean' ? raw.show_banner
-			: undefined;
+	const showBanner = typeof raw.showBanner === 'boolean' ? raw.showBanner : typeof raw.show_banner === 'boolean' ? raw.show_banner : undefined;
 	if (id && typeof discountPercent === 'number' && message) {
 		return { id, discountPercent, message, ...(endsAt ? { endsAt } : {}), ...(showBanner !== undefined ? { showBanner } : {}) };
 	}
@@ -241,7 +264,11 @@ export interface ICAPIModelBilling {
  *   model object itself). Falls back to `billing.priceCategory` when not provided.
  * @param category - The model's capability category from its top-level `modelPickerCategory` field.
  */
-export function createPricingMetaFromBilling(billing: ICAPIModelBilling | undefined, priceCategory?: string, category?: string): Record<string, unknown> | undefined {
+export function createPricingMetaFromBilling(
+	billing: ICAPIModelBilling | undefined,
+	priceCategory?: string,
+	category?: string
+): Record<string, unknown> | undefined {
 	const tokenPrices = billing?.tokenPrices;
 	const longContext = tokenPrices?.longContext;
 
@@ -249,12 +276,12 @@ export function createPricingMetaFromBilling(billing: ICAPIModelBilling | undefi
 	// one price differs from default). When emitting, fall back to the default-
 	// tier value for any field the long-context tier does not specify so the
 	// hover table renders complete rows without gaps.
-	const showLongContext = longContext !== undefined && (
-		(longContext.inputPrice !== undefined && longContext.inputPrice !== tokenPrices?.inputPrice) ||
-		(longContext.outputPrice !== undefined && longContext.outputPrice !== tokenPrices?.outputPrice) ||
-		(longContext.cachePrice !== undefined && longContext.cachePrice !== tokenPrices?.cachePrice) ||
-		(longContext.cacheWritePrice !== undefined && longContext.cacheWritePrice !== tokenPrices?.cacheWritePrice)
-	);
+	const showLongContext =
+		longContext !== undefined &&
+		((longContext.inputPrice !== undefined && longContext.inputPrice !== tokenPrices?.inputPrice) ||
+			(longContext.outputPrice !== undefined && longContext.outputPrice !== tokenPrices?.outputPrice) ||
+			(longContext.cachePrice !== undefined && longContext.cachePrice !== tokenPrices?.cachePrice) ||
+			(longContext.cacheWritePrice !== undefined && longContext.cacheWritePrice !== tokenPrices?.cacheWritePrice));
 
 	return createAgentModelPricingMeta({
 		multiplierNumeric: typeof billing?.multiplier === 'number' ? billing.multiplier : undefined,
@@ -269,7 +296,7 @@ export function createPricingMetaFromBilling(billing: ICAPIModelBilling | undefi
 		priceCategory: priceCategory ?? (typeof billing?.priceCategory === 'string' ? billing.priceCategory : undefined),
 		category,
 		discountPercent: typeof billing?.discountPercent === 'number' ? billing.discountPercent : undefined,
-		promo: billing?.promo,
+		promo: billing?.promo
 	});
 }
 
@@ -283,8 +310,10 @@ export function hasLongContextSurcharge(billing: ICAPIModelBilling | undefined):
 	if (!longContext) {
 		return false;
 	}
-	return (longContext.inputPrice !== undefined && longContext.inputPrice !== tokenPrices?.inputPrice)
-		|| (longContext.outputPrice !== undefined && longContext.outputPrice !== tokenPrices?.outputPrice)
-		|| (longContext.cachePrice !== undefined && longContext.cachePrice !== tokenPrices?.cachePrice)
-		|| (longContext.cacheWritePrice !== undefined && longContext.cacheWritePrice !== tokenPrices?.cacheWritePrice);
+	return (
+		(longContext.inputPrice !== undefined && longContext.inputPrice !== tokenPrices?.inputPrice) ||
+		(longContext.outputPrice !== undefined && longContext.outputPrice !== tokenPrices?.outputPrice) ||
+		(longContext.cachePrice !== undefined && longContext.cachePrice !== tokenPrices?.cachePrice) ||
+		(longContext.cacheWritePrice !== undefined && longContext.cacheWritePrice !== tokenPrices?.cacheWritePrice)
+	);
 }

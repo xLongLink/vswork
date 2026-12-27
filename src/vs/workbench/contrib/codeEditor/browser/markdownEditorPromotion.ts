@@ -7,7 +7,16 @@ import { mainWindow } from '../../../../base/browser/window.js';
 import { Event } from '../../../../base/common/event.js';
 import { Disposable, DisposableMap } from '../../../../base/common/lifecycle.js';
 import { ResourceSet } from '../../../../base/common/map.js';
-import { autorun, derived, derivedOpts, IReader, observableFromEvent, observableSignal, observableSignalFromEvent, observableValue } from '../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	derivedOpts,
+	IReader,
+	observableFromEvent,
+	observableSignal,
+	observableSignalFromEvent,
+	observableValue
+} from '../../../../base/common/observable.js';
 import { extname, isEqual } from '../../../../base/common/resources.js';
 import { isObject } from '../../../../base/common/types.js';
 import { URI } from '../../../../base/common/uri.js';
@@ -36,9 +45,20 @@ import { isVisibleOnboardingTarget, registerOnboardingTargetProvider } from '../
 import { ISpotlightPayload, ISpotlightStep, SPOTLIGHT_PRESENTATION_KIND } from '../../onboarding/browser/spotlight/spotlightTypes.js';
 import { onboardingScenarioRegistry } from '../../onboarding/common/onboardingRegistry.js';
 import { IOnboardingExperiment, IOnboardingScenario } from '../../onboarding/common/onboardingScenario.js';
-import { isOnboardingDeveloperModeEnabled, IOnboardingScenarioService, ONBOARDING_DEVELOPER_MODE_CONFIG } from '../../onboarding/common/onboardingScenarioService.js';
+import {
+	isOnboardingDeveloperModeEnabled,
+	IOnboardingScenarioService,
+	ONBOARDING_DEVELOPER_MODE_CONFIG
+} from '../../onboarding/common/onboardingScenarioService.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
-import { countOtherMarkdownEditors, countPreviewExtensions, defaultMarkdownEditorKind, IMarkdownEditorNudgeContext, MarkdownEditorNudgeContextClassification, RECENT_MARKDOWN_EDIT_MS } from './markdownEditorNudgeContext.js';
+import {
+	countOtherMarkdownEditors,
+	countPreviewExtensions,
+	defaultMarkdownEditorKind,
+	IMarkdownEditorNudgeContext,
+	MarkdownEditorNudgeContextClassification,
+	RECENT_MARKDOWN_EDIT_MS
+} from './markdownEditorNudgeContext.js';
 
 const MARKDOWN_EDITOR_ID = 'vscode.markdown.editor';
 const MARKDOWN_PREVIEW_EDITOR_ID = 'vscode.markdown.preview.editor';
@@ -64,7 +84,7 @@ type MarkdownEditorNudgeKind = 'textEditor' | 'preview';
 
 const NUDGE_SCENARIO_IDS: Record<MarkdownEditorNudgeKind, string> = {
 	textEditor: 'markdownEditor.nudge.textEditor',
-	preview: 'markdownEditor.nudge.preview',
+	preview: 'markdownEditor.nudge.preview'
 };
 
 /**
@@ -74,7 +94,7 @@ const NUDGE_SCENARIO_IDS: Record<MarkdownEditorNudgeKind, string> = {
  */
 const NUDGE_EXPERIMENTS: Record<MarkdownEditorNudgeKind, IOnboardingExperiment> = {
 	textEditor: { behaviorFlag: 'onb.markdownEditorNudge.textEditor.show', assignmentContextIdFlag: 'onb.markdownEditorNudge.id' },
-	preview: { behaviorFlag: 'onb.markdownEditorNudge.preview.show', assignmentContextIdFlag: 'onb.markdownEditorNudge.id' },
+	preview: { behaviorFlag: 'onb.markdownEditorNudge.preview.show', assignmentContextIdFlag: 'onb.markdownEditorNudge.id' }
 };
 
 /** No nudges right after the window opens, while the user resumes their work. */
@@ -152,22 +172,29 @@ export class MarkdownEditorPromotion extends Disposable {
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IExtensionService extensionService: IExtensionService,
 		@IOnboardingScenarioService onboardingService: IOnboardingScenarioService,
-		@IAccessibilityService accessibilityService: IAccessibilityService,
+		@IAccessibilityService accessibilityService: IAccessibilityService
 	) {
 		super();
 
 		const activeEditor = observableFromEvent(this, editorService.onDidActiveEditorChange, () => editorService.activeEditor);
-		const screenReaderOptimized = observableFromEvent(this, accessibilityService.onDidChangeScreenReaderOptimized, () => accessibilityService.isScreenReaderOptimized());
+		const screenReaderOptimized = observableFromEvent(this, accessibilityService.onDidChangeScreenReaderOptimized, () =>
+			accessibilityService.isScreenReaderOptimized()
+		);
 
 		const usedMarkdownEditor = observableValue(this, storageService.getBoolean(USED_MARKDOWN_EDITOR_STORAGE_KEY, StorageScope.PROFILE, false));
-		this._register(autorun(reader => {
-			if (activeEditor.read(reader)?.editorId === MARKDOWN_EDITOR_ID && !usedMarkdownEditor.read(reader)) {
-				storageService.store(USED_MARKDOWN_EDITOR_STORAGE_KEY, true, StorageScope.PROFILE, StorageTarget.USER);
-				usedMarkdownEditor.set(true, undefined);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (activeEditor.read(reader)?.editorId === MARKDOWN_EDITOR_ID && !usedMarkdownEditor.read(reader)) {
+					storageService.store(USED_MARKDOWN_EDITOR_STORAGE_KEY, true, StorageScope.PROFILE, StorageTarget.USER);
+					usedMarkdownEditor.set(true, undefined);
+				}
+			})
+		);
 
-		const developerModeChanged = observableSignalFromEvent(this, Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ONBOARDING_DEVELOPER_MODE_CONFIG)));
+		const developerModeChanged = observableSignalFromEvent(
+			this,
+			Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ONBOARDING_DEVELOPER_MODE_CONFIG))
+		);
 		const isDeveloperMode = (kind: MarkdownEditorNudgeKind, reader: IReader) => {
 			developerModeChanged.read(reader);
 			return isOnboardingDeveloperModeEnabled(configurationService, NUDGE_SCENARIO_IDS[kind]);
@@ -176,10 +203,12 @@ export class MarkdownEditorPromotion extends Disposable {
 		// Only nudge when the user opens or switches to an editor, never for editors restored at startup.
 		const startTime = Date.now();
 		const activation = observableValue<IEditorActivation | undefined>(this, undefined);
-		this._register(editorService.onDidActiveEditorChange(() => {
-			const editor = editorService.activeEditor;
-			activation.set(editor ? { editor, afterStartupGrace: Date.now() - startTime >= STARTUP_GRACE_MS } : undefined, undefined);
-		}));
+		this._register(
+			editorService.onDidActiveEditorChange(() => {
+				const editor = editorService.activeEditor;
+				activation.set(editor ? { editor, afterStartupGrace: Date.now() - startTime >= STARTUP_GRACE_MS } : undefined, undefined);
+			})
+		);
 
 		// Documents changed since they were opened. Reloading from disk is not an edit.
 		let lastMarkdownEditStored = storageService.getNumber(LAST_MARKDOWN_EDIT_STORAGE_KEY, StorageScope.PROFILE, 0);
@@ -193,44 +222,58 @@ export class MarkdownEditorPromotion extends Disposable {
 		const editedResources = new ResourceSet();
 		const editedResourcesChanged = observableSignal(this);
 		const modelListeners = this._register(new DisposableMap<ITextModel>());
-		const watchModel = (model: ITextModel) => modelListeners.set(model, model.onDidChangeContent(e => {
-			if (e.isFlush) {
-				return;
-			}
-			if (model.getLanguageId() === 'markdown') {
-				recordMarkdownEdit();
-			}
-			if (!editedResources.has(model.uri)) {
-				editedResources.add(model.uri);
-				editedResourcesChanged.trigger(undefined);
-			}
-		}));
+		const watchModel = (model: ITextModel) =>
+			modelListeners.set(
+				model,
+				model.onDidChangeContent(e => {
+					if (e.isFlush) {
+						return;
+					}
+					if (model.getLanguageId() === 'markdown') {
+						recordMarkdownEdit();
+					}
+					if (!editedResources.has(model.uri)) {
+						editedResources.add(model.uri);
+						editedResourcesChanged.trigger(undefined);
+					}
+				})
+			);
 		modelService.getModels().forEach(watchModel);
 		this._register(modelService.onModelAdded(watchModel));
-		this._register(modelService.onModelRemoved(model => {
-			modelListeners.deleteAndDispose(model);
-			editedResources.delete(model.uri);
-		}));
+		this._register(
+			modelService.onModelRemoved(model => {
+				modelListeners.deleteAndDispose(model);
+				editedResources.delete(model.uri);
+			})
+		);
 
-		const layoutChanged = observableSignalFromEvent(this, Event.any<unknown>(
-			editorService.onDidActiveEditorChange,
-			editorService.onDidVisibleEditorsChange,
-			editorGroupsService.onDidChangeActiveGroup,
-			breadcrumbsService.onDidChangeEditorTypeControl,
-			editorResolverService.onDidChangeEditorRegistrations,
-			Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(editorsAssociationsSettingId) || e.affectsConfiguration(hiddenEditorTypesSettingId)),
-		));
+		const layoutChanged = observableSignalFromEvent(
+			this,
+			Event.any<unknown>(
+				editorService.onDidActiveEditorChange,
+				editorService.onDidVisibleEditorsChange,
+				editorGroupsService.onDidChangeActiveGroup,
+				breadcrumbsService.onDidChangeEditorTypeControl,
+				editorResolverService.onDidChangeEditorRegistrations,
+				Event.filter(
+					configurationService.onDidChangeConfiguration,
+					e => e.affectsConfiguration(editorsAssociationsSettingId) || e.affectsConfiguration(hiddenEditorTypesSettingId)
+				)
+			)
+		);
 
 		// Side previews report the document they show through their webview state.
 		const sidePreviewStateChanged = observableSignal(this);
-		this._register(autorun(reader => {
-			layoutChanged.read(reader);
-			for (const group of editorGroupsService.groups) {
-				if (isSidePreview(group.activeEditor)) {
-					reader.store.add(group.activeEditor.webview.onDidUpdateState(() => sidePreviewStateChanged.trigger(undefined)));
+		this._register(
+			autorun(reader => {
+				layoutChanged.read(reader);
+				for (const group of editorGroupsService.groups) {
+					if (isSidePreview(group.activeEditor)) {
+						reader.store.add(group.activeEditor.webview.onDidUpdateState(() => sidePreviewStateChanged.trigger(undefined)));
+					}
 				}
-			}
-		}));
+			})
+		);
 
 		const editorTypeControl = (group: IEditorGroup) => {
 			const control = breadcrumbsService.getEditorTypeControl(group.id);
@@ -246,22 +289,31 @@ export class MarkdownEditorPromotion extends Disposable {
 			if (!editor || !editorTypeControl(group)) {
 				return undefined;
 			}
-			const available = getAvailableEditorTypes(editor, editorResolverService, modelService, configurationService.getValue<readonly string[]>(hiddenEditorTypesSettingId));
-			const isPromotable = available
-				&& !available.isDiffEditor
-				&& available.editors.some(e => e.id === MARKDOWN_EDITOR_ID)
-				&& available.editorMatches.defaultRule.editor.id !== MARKDOWN_EDITOR_ID
+			const available = getAvailableEditorTypes(
+				editor,
+				editorResolverService,
+				modelService,
+				configurationService.getValue<readonly string[]>(hiddenEditorTypesSettingId)
+			);
+			const isPromotable =
+				available &&
+				!available.isDiffEditor &&
+				available.editors.some(e => e.id === MARKDOWN_EDITOR_ID) &&
+				available.editorMatches.defaultRule.editor.id !== MARKDOWN_EDITOR_ID &&
 				// The Markdown Editor also opens `*.txt` files; only promote it for Markdown.
-				&& modelService.getModel(available.resource)?.getLanguageId() === 'markdown';
+				modelService.getModel(available.resource)?.getLanguageId() === 'markdown';
 			return isPromotable ? { editorType: available.currentId, resource: available.resource } : undefined;
 		};
 
-		const textEditorOf = (resource: URI, exclude: IEditorGroup) => editorGroupsService.groups.find(group => {
-			const promotable = group !== exclude ? promotableEditorTypeOf(group) : undefined;
-			return promotable?.editorType === DEFAULT_EDITOR_ASSOCIATION.id && isEqual(promotable.resource, resource);
-		});
+		const textEditorOf = (resource: URI, exclude: IEditorGroup) =>
+			editorGroupsService.groups.find(group => {
+				const promotable = group !== exclude ? promotableEditorTypeOf(group) : undefined;
+				return promotable?.editorType === DEFAULT_EDITOR_ASSOCIATION.id && isEqual(promotable.resource, resource);
+			});
 		const sidePreviewOf = (resource: URI, exclude: IEditorGroup) => {
-			const group = editorGroupsService.groups.find(group => group !== exclude && isSidePreview(group.activeEditor) && isEqual(sidePreviewResource(group.activeEditor), resource));
+			const group = editorGroupsService.groups.find(
+				group => group !== exclude && isSidePreview(group.activeEditor) && isEqual(sidePreviewResource(group.activeEditor), resource)
+			);
 			return group?.activeEditor ? { group, editor: group.activeEditor } : undefined;
 		};
 
@@ -316,44 +368,55 @@ export class MarkdownEditorPromotion extends Disposable {
 
 		// Describe who reaches a nudge, once per profile, in every experiment arm. Logged at the
 		// would-show moment, when the experiment's assignment context already flows into telemetry.
-		this._register(onboardingService.onDidReachWouldShow(scenarioId => {
-			const current = nudge.get();
-			// Re-read the flag: another window of this profile may have reported in the meantime.
-			if (!current || NUDGE_SCENARIO_IDS[current.kind] !== scenarioId || storageService.getBoolean(NUDGE_CONTEXT_REPORTED_STORAGE_KEY, StorageScope.PROFILE, false)) {
-				return;
-			}
-			storageService.store(NUDGE_CONTEXT_REPORTED_STORAGE_KEY, true, StorageScope.PROFILE, StorageTarget.MACHINE);
-			const matches = editorResolverService.getEditorMatches(current.resource);
-			const lastMarkdownEdit = storageService.getNumber(LAST_MARKDOWN_EDIT_STORAGE_KEY, StorageScope.PROFILE);
-			telemetryService.publicLog2<IMarkdownEditorNudgeContext, MarkdownEditorNudgeContextClassification>('markdownEditor.nudgeContext', {
-				nudge: current.kind,
-				previewExtensionCount: countPreviewExtensions(extensionService.extensions),
-				otherMarkdownEditorCount: countOtherMarkdownEditors(matches),
-				defaultBefore: defaultMarkdownEditorKind(matches),
-				editedMarkdownRecently: lastMarkdownEdit !== undefined && Date.now() - lastMarkdownEdit < RECENT_MARKDOWN_EDIT_MS,
-				untitledMarkdownEditorUsed: storageService.get(LAST_UNTITLED_EDITOR_STORAGE_KEY, StorageScope.PROFILE) === MARKDOWN_EDITOR_ID,
-			});
-		}));
+		this._register(
+			onboardingService.onDidReachWouldShow(scenarioId => {
+				const current = nudge.get();
+				// Re-read the flag: another window of this profile may have reported in the meantime.
+				if (
+					!current ||
+					NUDGE_SCENARIO_IDS[current.kind] !== scenarioId ||
+					storageService.getBoolean(NUDGE_CONTEXT_REPORTED_STORAGE_KEY, StorageScope.PROFILE, false)
+				) {
+					return;
+				}
+				storageService.store(NUDGE_CONTEXT_REPORTED_STORAGE_KEY, true, StorageScope.PROFILE, StorageTarget.MACHINE);
+				const matches = editorResolverService.getEditorMatches(current.resource);
+				const lastMarkdownEdit = storageService.getNumber(LAST_MARKDOWN_EDIT_STORAGE_KEY, StorageScope.PROFILE);
+				telemetryService.publicLog2<IMarkdownEditorNudgeContext, MarkdownEditorNudgeContextClassification>('markdownEditor.nudgeContext', {
+					nudge: current.kind,
+					previewExtensionCount: countPreviewExtensions(extensionService.extensions),
+					otherMarkdownEditorCount: countOtherMarkdownEditors(matches),
+					defaultBefore: defaultMarkdownEditorKind(matches),
+					editedMarkdownRecently: lastMarkdownEdit !== undefined && Date.now() - lastMarkdownEdit < RECENT_MARKDOWN_EDIT_MS,
+					untitledMarkdownEditorUsed: storageService.get(LAST_UNTITLED_EDITOR_STORAGE_KEY, StorageScope.PROFILE) === MARKDOWN_EDITOR_ID
+				});
+			})
+		);
 		// A shown nudge is bound to the editors it was shown for. It ends when they change.
 		const shownNudge = observableValue<IMarkdownEditorNudge | undefined>(this, undefined);
 		const nudgeOutdated = NudgeOutdatedContext.bindTo(contextKeyService);
-		this._register(autorun(reader => {
-			layoutChanged.read(reader);
-			const shown = shownNudge.read(reader);
-			const isCurrent = !screenReaderOptimized.read(reader) && (!shown || (
-				shown.group.activeEditor === shown.editor
-				&& (!shown.sidePreview || shown.sidePreview.group.activeEditor === shown.sidePreview.editor)
-			));
-			nudgeOutdated.set(!isCurrent);
-		}));
+		this._register(
+			autorun(reader => {
+				layoutChanged.read(reader);
+				const shown = shownNudge.read(reader);
+				const isCurrent =
+					!screenReaderOptimized.read(reader) &&
+					(!shown ||
+						(shown.group.activeEditor === shown.editor &&
+							(!shown.sidePreview || shown.sidePreview.group.activeEditor === shown.sidePreview.editor)));
+				nudgeOutdated.set(!isCurrent);
+			})
+		);
 
-		this._register(registerOnboardingTargetProvider(NUDGE_TARGET_ID, scope => {
-			const group = scope === undefined ? shownNudge.get()?.group : undefined;
-			const control = group && editorTypeControl(group);
-			return control && isVisibleOnboardingTarget(mainWindow, control.element)
-				? { element: control.element, onDidActivate: control.onDidOpen }
-				: undefined;
-		}));
+		this._register(
+			registerOnboardingTargetProvider(NUDGE_TARGET_ID, scope => {
+				const group = scope === undefined ? shownNudge.get()?.group : undefined;
+				const control = group && editorTypeControl(group);
+				return control && isVisibleOnboardingTarget(mainWindow, control.element)
+					? { element: control.element, onDidActivate: control.onDidOpen }
+					: undefined;
+			})
+		);
 
 		const tryMarkdownEditor = async () => {
 			const shown = shownNudge.get();
@@ -367,11 +430,14 @@ export class MarkdownEditorPromotion extends Disposable {
 			// (e.g. `*`), and only if the extension itself is Markdown, not a `.txt` file in Markdown mode.
 			const extension = extname(shown.resource);
 			if (extension && languageService.guessLanguageIdByFilepathOrFirstLine(URI.file(`/file${extension}`)) === 'markdown') {
-				editorResolverService.setDefaultEditor(shown.resource, MARKDOWN_EDITOR_ID, false, { source: 'markdownEditorNudge', associationPattern: `*${extension}` });
+				editorResolverService.setDefaultEditor(shown.resource, MARKDOWN_EDITOR_ID, false, {
+					source: 'markdownEditorNudge',
+					associationPattern: `*${extension}`
+				});
 			}
 			await commandService.executeCommand(REOPEN_ACTIVE_EDITOR_WITH_COMMAND_ID, MARKDOWN_EDITOR_ID, {
 				groupId: shown.group.id,
-				editorIndex: shown.group.getIndexOfEditor(shown.editor),
+				editorIndex: shown.group.getIndexOfEditor(shown.editor)
 			});
 		};
 
@@ -382,50 +448,63 @@ export class MarkdownEditorPromotion extends Disposable {
 			description,
 			onBeforeShow: () => shownNudge.set(nudge.get(), undefined),
 			primaryAction: {
-				label: localize('markdownEditorNudge.tryEditor', "Try Editor"),
+				label: localize('markdownEditorNudge.tryEditor', 'Try Editor'),
 				advance: true,
-				run: tryMarkdownEditor,
+				run: tryMarkdownEditor
 			},
 			endTourLabel: localize('markdownEditorNudge.dontShowAgain', "Don't Show Again"),
 			placement: 'below',
 			allowTargetInteraction: true,
 			advanceOnTargetClick: true,
 			advanceWhen: NudgeOutdatedContext.isEqualTo(true),
-			missingTarget: { kind: 'wait', timeoutMs: 1000 },
+			missingTarget: { kind: 'wait', timeoutMs: 1000 }
 		});
 
-		const scenarios: IOnboardingScenario<ISpotlightPayload>[] = [{
-			id: NUDGE_SCENARIO_IDS.textEditor,
-			seenKey: NUDGE_SEEN_KEY,
-			when: EditorPartModalVisibleContext.toNegated(),
-			trigger: { kind: 'observable', signal: derived(reader => nudge.read(reader)?.kind === 'textEditor') },
-			experiment: NUDGE_EXPERIMENTS.textEditor,
-			presentation: {
-				kind: SPOTLIGHT_PRESENTATION_KIND,
-				payload: {
-					steps: [step(
-						localize('markdownEditorNudge.textEditor.title', "Try the new Markdown Editor"),
-						localize('markdownEditorNudge.textEditor.description', "Edit Markdown files as formatted documents. You can switch back to the Text Editor here at any time."),
-					)],
-				},
+		const scenarios: IOnboardingScenario<ISpotlightPayload>[] = [
+			{
+				id: NUDGE_SCENARIO_IDS.textEditor,
+				seenKey: NUDGE_SEEN_KEY,
+				when: EditorPartModalVisibleContext.toNegated(),
+				trigger: { kind: 'observable', signal: derived(reader => nudge.read(reader)?.kind === 'textEditor') },
+				experiment: NUDGE_EXPERIMENTS.textEditor,
+				presentation: {
+					kind: SPOTLIGHT_PRESENTATION_KIND,
+					payload: {
+						steps: [
+							step(
+								localize('markdownEditorNudge.textEditor.title', 'Try the new Markdown Editor'),
+								localize(
+									'markdownEditorNudge.textEditor.description',
+									'Edit Markdown files as formatted documents. You can switch back to the Text Editor here at any time.'
+								)
+							)
+						]
+					}
+				}
 			},
-		}, {
-			id: NUDGE_SCENARIO_IDS.preview,
-			seenKey: NUDGE_SEEN_KEY,
-			priority: 1,
-			when: EditorPartModalVisibleContext.toNegated(),
-			trigger: { kind: 'observable', signal: derived(reader => nudge.read(reader)?.kind === 'preview') },
-			experiment: NUDGE_EXPERIMENTS.preview,
-			presentation: {
-				kind: SPOTLIGHT_PRESENTATION_KIND,
-				payload: {
-					steps: [step(
-						localize('markdownEditorNudge.preview.title', "Edit While You Read"),
-						localize('markdownEditorNudge.preview.description', "The Markdown Editor shows formatted Markdown that you can edit directly, without a separate preview. You can switch editors here at any time."),
-					)],
-				},
-			},
-		}];
+			{
+				id: NUDGE_SCENARIO_IDS.preview,
+				seenKey: NUDGE_SEEN_KEY,
+				priority: 1,
+				when: EditorPartModalVisibleContext.toNegated(),
+				trigger: { kind: 'observable', signal: derived(reader => nudge.read(reader)?.kind === 'preview') },
+				experiment: NUDGE_EXPERIMENTS.preview,
+				presentation: {
+					kind: SPOTLIGHT_PRESENTATION_KIND,
+					payload: {
+						steps: [
+							step(
+								localize('markdownEditorNudge.preview.title', 'Edit While You Read'),
+								localize(
+									'markdownEditorNudge.preview.description',
+									'The Markdown Editor shows formatted Markdown that you can edit directly, without a separate preview. You can switch editors here at any time.'
+								)
+							)
+						]
+					}
+				}
+			}
+		];
 		for (const scenario of scenarios) {
 			this._register(onboardingScenarioRegistry.register(scenario));
 		}

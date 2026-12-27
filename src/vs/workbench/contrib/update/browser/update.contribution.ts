@@ -10,7 +10,14 @@ import { Categories } from '../../../../platform/action/common/actionCommonCateg
 import { MenuId, registerAction2, Action2 } from '../../../../platform/actions/common/actions.js';
 import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
-import { ProductContribution, UpdateContribution, CONTEXT_UPDATE_STATE, SwitchProductQualityContribution, showReleaseNotesInEditor, DefaultAccountUpdateContribution } from './update.js';
+import {
+	ProductContribution,
+	UpdateContribution,
+	CONTEXT_UPDATE_STATE,
+	SwitchProductQualityContribution,
+	showReleaseNotesInEditor,
+	DefaultAccountUpdateContribution
+} from './update.js';
 import { UpdateTitleBarContribution } from './updateTitleBarEntry.js';
 import { PostUpdateWidgetContribution } from './postUpdateWidget.js';
 import { OutdatedBuildReminderContribution } from './outdatedBuildReminder.js';
@@ -48,23 +55,24 @@ if (!isWeb) {
 AccessibleViewRegistry.register(new ReleaseNotesAccessibilityHelp());
 
 export class ShowReleaseNotesAction extends Action2 {
-
 	static readonly AVAILABLE = !!product.releaseNotesUrl;
 
 	constructor() {
 		super({
 			id: ShowCurrentReleaseNotesActionId,
 			title: {
-				...localize2('showReleaseNotes', "Show Release Notes"),
-				mnemonicTitle: localize({ key: 'mshowReleaseNotes', comment: ['&& denotes a mnemonic'] }, "Show &&Release Notes"),
+				...localize2('showReleaseNotes', 'Show Release Notes'),
+				mnemonicTitle: localize({ key: 'mshowReleaseNotes', comment: ['&& denotes a mnemonic'] }, 'Show &&Release Notes')
 			},
 			category: { value: product.nameShort, original: product.nameShort },
 			f1: true,
-			menu: [{
-				id: MenuId.MenubarHelpMenu,
-				group: '1_welcome',
-				order: 5,
-			}]
+			menu: [
+				{
+					id: MenuId.MenubarHelpMenu,
+					group: '1_welcome',
+					order: 5
+				}
+			]
 		});
 	}
 
@@ -75,28 +83,32 @@ export class ShowReleaseNotesAction extends Action2 {
 		const targetVersion = version ?? productService.version;
 
 		try {
-			await showReleaseNotesInEditor(instantiationService, targetVersion, false, source === PostUpdateReleaseNotesSource ? 'postUpdateWidget' : 'command');
+			await showReleaseNotesInEditor(
+				instantiationService,
+				targetVersion,
+				false,
+				source === PostUpdateReleaseNotesSource ? 'postUpdateWidget' : 'command'
+			);
 		} catch (err) {
 			if (productService.releaseNotesUrl) {
 				await openerService.open(URI.parse(productService.releaseNotesUrl));
 			} else {
-				throw new Error(localize('update.noReleaseNotesOnline', "This version of {0} does not have release notes online", productService.nameLong));
+				throw new Error(localize('update.noReleaseNotesOnline', 'This version of {0} does not have release notes online', productService.nameLong));
 			}
 		}
 	}
 }
 
 export class ShowCurrentReleaseNotesFromCurrentFileAction extends Action2 {
-
 	constructor() {
 		super({
 			id: ShowCurrentReleaseNotesFromCurrentFileActionId,
 			title: {
-				...localize2('showReleaseNotesCurrentFile', "Open Current File as Release Notes"),
-				mnemonicTitle: localize({ key: 'mshowReleaseNotes', comment: ['&& denotes a mnemonic'] }, "Show &&Release Notes"),
+				...localize2('showReleaseNotesCurrentFile', 'Open Current File as Release Notes'),
+				mnemonicTitle: localize({ key: 'mshowReleaseNotes', comment: ['&& denotes a mnemonic'] }, 'Show &&Release Notes')
 			},
-			category: localize2('developerCategory', "Developer"),
-			f1: true,
+			category: localize2('developerCategory', 'Developer'),
+			f1: true
 		});
 	}
 
@@ -107,7 +119,7 @@ export class ShowCurrentReleaseNotesFromCurrentFileAction extends Action2 {
 		try {
 			await showReleaseNotesInEditor(instantiationService, productService.version, true);
 		} catch (err) {
-			throw new Error(localize('releaseNotesFromFileNone', "Cannot open the current file as Release Notes"));
+			throw new Error(localize('releaseNotesFromFileNone', 'Cannot open the current file as Release Notes'));
 		}
 	}
 }
@@ -120,14 +132,13 @@ registerAction2(ShowCurrentReleaseNotesFromCurrentFileAction);
 // Update
 
 export class CheckForUpdateAction extends Action2 {
-
 	constructor() {
 		super({
 			id: 'update.checkForUpdate',
 			title: localize2('checkForUpdates', 'Check for Updates...'),
 			category: { value: product.nameShort, original: product.nameShort },
 			f1: true,
-			precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Idle),
+			precondition: CONTEXT_UPDATE_STATE.isEqualTo(StateType.Idle)
 		});
 	}
 
@@ -186,20 +197,21 @@ class RestartToUpdateAction extends Action2 {
 }
 
 class DownloadAction extends Action2 {
-
 	static readonly ID = 'workbench.action.download';
 	static readonly AVAILABLE = !!product.downloadUrl;
 
 	constructor() {
 		super({
 			id: DownloadAction.ID,
-			title: localize2('openDownloadPage', "Download {0}", product.nameLong),
+			title: localize2('openDownloadPage', 'Download {0}', product.nameLong),
 			precondition: IsWebContext, // Only show when running in a web browser
 			f1: true,
-			menu: [{
-				id: MenuId.StatusBarWindowIndicatorMenu,
-				when: IsWebContext
-			}]
+			menu: [
+				{
+					id: MenuId.StatusBarWindowIndicatorMenu,
+					when: IsWebContext
+				}
+			]
 		});
 	}
 
@@ -238,10 +250,10 @@ if (isWindows) {
 			const fileDialogService = accessor.get(IFileDialogService);
 
 			const updatePath = await fileDialogService.showOpenDialog({
-				title: localize('pickUpdate', "Apply Update from File"),
+				title: localize('pickUpdate', 'Apply Update from File'),
 				filters: [{ name: 'Setup', extensions: ['exe'] }],
 				canSelectFiles: true,
-				openLabel: mnemonicButtonLabel(localize({ key: 'updateButton', comment: ['&& denotes a mnemonic'] }, "&&Update"))
+				openLabel: mnemonicButtonLabel(localize({ key: 'updateButton', comment: ['&& denotes a mnemonic'] }, '&&Update'))
 			});
 
 			if (!updatePath || !updatePath[0]) {
@@ -255,24 +267,28 @@ if (isWindows) {
 	registerAction2(DeveloperApplyUpdateAction);
 }
 
-registerAction2(class ShowUpdateInfoAction extends Action2 {
-	constructor() {
-		super({
-			id: 'update.showUpdateInfo',
-			title: localize2('showUpdateInfo', "Show Update Info"),
-			category: Categories.Developer,
-			f1: true,
-			precondition: IsWebContext.negate(),
-		});
-	}
-
-	async run(accessor: ServicesAccessor): Promise<void> {
-		const commandService = accessor.get(ICommandService);
-		const quickInputService = accessor.get(IQuickInputService);
-		const markdown = await quickInputService.input({ prompt: localize('showUpdateInfo.prompt', "Enter markdown to render, or JSON with markdown/buttons (leave empty to load from URL)") });
-		if (markdown === undefined) {
-			return; // cancelled
+registerAction2(
+	class ShowUpdateInfoAction extends Action2 {
+		constructor() {
+			super({
+				id: 'update.showUpdateInfo',
+				title: localize2('showUpdateInfo', 'Show Update Info'),
+				category: Categories.Developer,
+				f1: true,
+				precondition: IsWebContext.negate()
+			});
 		}
-		await commandService.executeCommand('_update.showUpdateInfo', markdown || undefined);
+
+		async run(accessor: ServicesAccessor): Promise<void> {
+			const commandService = accessor.get(ICommandService);
+			const quickInputService = accessor.get(IQuickInputService);
+			const markdown = await quickInputService.input({
+				prompt: localize('showUpdateInfo.prompt', 'Enter markdown to render, or JSON with markdown/buttons (leave empty to load from URL)')
+			});
+			if (markdown === undefined) {
+				return; // cancelled
+			}
+			await commandService.executeCommand('_update.showUpdateInfo', markdown || undefined);
+		}
 	}
-});
+);

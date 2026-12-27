@@ -8,8 +8,21 @@ import { URI, UriComponents } from '../../../../base/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { NullLogService } from '../../../../platform/log/common/log.js';
 import { IconPathDto } from '../../common/extHost.protocol.js';
-import { ChatPromptReference, ChatRequestModeInstructions, ChatResponseVoiceProgressPart, ChatToolInvocationPart, IconPath } from '../../common/extHostTypeConverters.js';
-import { ChatReferenceBinaryData, ChatResponseVoiceProgressPart as ExtHostChatResponseVoiceProgressPart, ChatSubagentToolInvocationData, ChatToolInvocationPart as ExtHostChatToolInvocationPart, ThemeColor, ThemeIcon } from '../../common/extHostTypes.js';
+import {
+	ChatPromptReference,
+	ChatRequestModeInstructions,
+	ChatResponseVoiceProgressPart,
+	ChatToolInvocationPart,
+	IconPath
+} from '../../common/extHostTypeConverters.js';
+import {
+	ChatReferenceBinaryData,
+	ChatResponseVoiceProgressPart as ExtHostChatResponseVoiceProgressPart,
+	ChatSubagentToolInvocationData,
+	ChatToolInvocationPart as ExtHostChatToolInvocationPart,
+	ThemeColor,
+	ThemeIcon
+} from '../../common/extHostTypes.js';
 import { IElementVariableEntry } from '../../../contrib/chat/common/attachments/chatVariableEntries.js';
 import { IChatRequestModeInstructions } from '../../../contrib/chat/common/model/chatModel.js';
 import { Dto } from '../../../services/extensions/common/proxyIdentifier.js';
@@ -110,7 +123,10 @@ suite('extHostTypeConverters', function () {
 			});
 
 			test('URI', function () {
-				const uri: UriComponents = { scheme: 'data', path: 'image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' };
+				const uri: UriComponents = {
+					scheme: 'data',
+					path: 'image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
+				};
 				const result = IconPath.to(uri);
 				assert.ok(URI.isUri(result));
 				assert.strictEqual(result.toString(), URI.revive(uri).toString());
@@ -140,31 +156,37 @@ suite('extHostTypeConverters', function () {
 				kind: 'element',
 				value: '<button id="submit">Submit</button>',
 				imageData: new Uint8Array([1, 2, 3]),
-				imageMimeType: 'image/jpeg',
+				imageMimeType: 'image/jpeg'
 			};
 
 			const references = ChatPromptReference.toReferences(variable, [], new NullLogService());
 			const binaryReference = references[1].value;
 			assert.ok(binaryReference instanceof ChatReferenceBinaryData);
 
-			assert.deepStrictEqual({
-				references: references.map(reference => ({
-					id: reference.id,
-					name: reference.name,
-					value: typeof reference.value === 'string'
-						? reference.value
-						: reference.value instanceof ChatReferenceBinaryData ? 'ChatReferenceBinaryData' : undefined,
-				})),
-				mimeType: binaryReference.mimeType,
-				data: Array.from(await binaryReference.data()),
-			}, {
-				references: [
-					{ id: 'element-1', name: 'button#submit', value: '<button id="submit">Submit</button>' },
-					{ id: 'element-1-screenshot', name: 'button#submit screenshot', value: 'ChatReferenceBinaryData' },
-				],
-				mimeType: 'image/jpeg',
-				data: [1, 2, 3],
-			});
+			assert.deepStrictEqual(
+				{
+					references: references.map(reference => ({
+						id: reference.id,
+						name: reference.name,
+						value:
+							typeof reference.value === 'string'
+								? reference.value
+								: reference.value instanceof ChatReferenceBinaryData
+									? 'ChatReferenceBinaryData'
+									: undefined
+					})),
+					mimeType: binaryReference.mimeType,
+					data: Array.from(await binaryReference.data())
+				},
+				{
+					references: [
+						{ id: 'element-1', name: 'button#submit', value: '<button id="submit">Submit</button>' },
+						{ id: 'element-1-screenshot', name: 'button#submit screenshot', value: 'ChatReferenceBinaryData' }
+					],
+					mimeType: 'image/jpeg',
+					data: [1, 2, 3]
+				}
+			);
 		});
 	});
 
@@ -183,16 +205,18 @@ suite('extHostTypeConverters', function () {
 				uri,
 				name: 'test-mode',
 				content: 'test content',
-				toolReferences: [{
-					kind: 'tool',
-					id: 'tool1',
-					name: 'tool1',
-					value: undefined,
-					range: { start: 0, endExclusive: 5 },
-				}],
+				toolReferences: [
+					{
+						kind: 'tool',
+						id: 'tool1',
+						name: 'tool1',
+						value: undefined,
+						range: { start: 0, endExclusive: 5 }
+					}
+				],
 				allowedSubagents: ['agent1', 'agent2'],
 				metadata: { key: 'value' },
-				isBuiltin: false,
+				isBuiltin: false
 			};
 
 			const result = ChatRequestModeInstructions.to(input)!;
@@ -203,7 +227,7 @@ suite('extHostTypeConverters', function () {
 				toolReferences: [{ name: 'tool1', range: [0, 5] }],
 				allowedSubagents: ['agent1', 'agent2'],
 				metadata: { key: 'value' },
-				isBuiltin: false,
+				isBuiltin: false
 			});
 		});
 
@@ -215,7 +239,7 @@ suite('extHostTypeConverters', function () {
 				toolReferences: [],
 				allowedSubagents: undefined,
 				metadata: undefined,
-				isBuiltin: true,
+				isBuiltin: true
 			};
 
 			const result = ChatRequestModeInstructions.to(input)!;
@@ -233,7 +257,7 @@ suite('extHostTypeConverters', function () {
 				content: 'test content',
 				toolReferences: [{ name: 'tool1', range: [0, 5] as [number, number] }],
 				metadata: { key: 'value' },
-				isBuiltin: false,
+				isBuiltin: false
 			};
 
 			const result = ChatRequestModeInstructions.from(input)!;
@@ -241,23 +265,25 @@ suite('extHostTypeConverters', function () {
 				uri,
 				name: 'test-mode',
 				content: 'test content',
-				toolReferences: [{
-					kind: 'tool',
-					id: 'tool1',
-					name: 'tool1',
-					value: undefined,
-					range: { start: 0, endExclusive: 5 },
-				}],
+				toolReferences: [
+					{
+						kind: 'tool',
+						id: 'tool1',
+						name: 'tool1',
+						value: undefined,
+						range: { start: 0, endExclusive: 5 }
+					}
+				],
 				allowedSubagents: undefined,
 				metadata: { key: 'value' },
-				isBuiltin: false,
+				isBuiltin: false
 			});
 		});
 
 		test('from handles missing toolReferences', function () {
 			const input = {
 				name: 'test-mode',
-				content: 'test content',
+				content: 'test content'
 			};
 
 			const result = ChatRequestModeInstructions.from(input)!;
@@ -270,12 +296,9 @@ suite('extHostTypeConverters', function () {
 				uri,
 				name: 'roundtrip-mode',
 				content: 'roundtrip content',
-				toolReferences: [
-					{ name: 'tool1' },
-					{ name: 'tool2', range: [10, 20] as [number, number] },
-				],
+				toolReferences: [{ name: 'tool1' }, { name: 'tool2', range: [10, 20] as [number, number] }],
 				metadata: { flag: true },
-				isBuiltin: false,
+				isBuiltin: false
 			};
 
 			const internal = ChatRequestModeInstructions.from(apiInput)!;
@@ -306,7 +329,7 @@ suite('extHostTypeConverters', function () {
 				agentName: 'execution',
 				prompt: 'npm test',
 				result: 'Passed',
-				modelName: 'Execution Model',
+				modelName: 'Execution Model'
 			});
 		});
 	});

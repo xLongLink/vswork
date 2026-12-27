@@ -36,7 +36,7 @@ suite('ExtHostTelemetry', function () {
 		appLanguage: 'en',
 		globalStorageHome: URI.parse('fake'),
 		workspaceStorageHome: URI.parse('fake'),
-		appUriScheme: 'test',
+		appUriScheme: 'test'
 	};
 
 	const mockTelemetryInfo = {
@@ -65,15 +65,19 @@ suite('ExtHostTelemetry', function () {
 		engines: { vscode: '*' },
 		extensionLocation: URI.parse('fake'),
 		enabledApiProposals: undefined,
-		preRelease: false,
+		preRelease: false
 	};
 
 	const createExtHostTelemetry = () => {
-		const extensionTelemetry = new ExtHostTelemetry(false, new class extends mock<IExtHostInitDataService>() {
-			override environment: IEnvironment = mockEnvironment;
-			override telemetryInfo = mockTelemetryInfo;
-			override remote = mockRemote;
-		}, new TestTelemetryLoggerService(DEFAULT_LOG_LEVEL));
+		const extensionTelemetry = new ExtHostTelemetry(
+			false,
+			new (class extends mock<IExtHostInitDataService>() {
+				override environment: IEnvironment = mockEnvironment;
+				override telemetryInfo = mockTelemetryInfo;
+				override remote = mockRemote;
+			})(),
+			new TestTelemetryLoggerService(DEFAULT_LOG_LEVEL)
+		);
 		store.add(extensionTelemetry);
 		extensionTelemetry.$initializeTelemetryLevel(TelemetryLevel.USAGE, true, { usage: true, error: true });
 		return extensionTelemetry;
@@ -113,7 +117,7 @@ suite('ExtHostTelemetry', function () {
 		assert.throws(() => {
 			// eslint-disable-next-line local/code-no-any-casts
 			ExtHostTelemetryLogger.validateSender(<any>{
-				sendErrorData: () => { },
+				sendErrorData: () => {},
 				sendEventData: true
 			});
 		});
@@ -121,14 +125,14 @@ suite('ExtHostTelemetry', function () {
 			// eslint-disable-next-line local/code-no-any-casts
 			ExtHostTelemetryLogger.validateSender(<any>{
 				sendErrorData: 123,
-				sendEventData: () => { },
+				sendEventData: () => {}
 			});
 		});
 		assert.throws(() => {
 			// eslint-disable-next-line local/code-no-any-casts
 			ExtHostTelemetryLogger.validateSender(<any>{
-				sendErrorData: () => { },
-				sendEventData: () => { },
+				sendErrorData: () => {},
+				sendEventData: () => {},
 				flush: true
 			});
 		});
@@ -182,14 +186,12 @@ suite('ExtHostTelemetry', function () {
 		assert.strictEqual(functionSpy.dataArr.length, 3);
 		assert.strictEqual(functionSpy.exceptionArr.length, 1);
 
-
 		// Assert not flushed
 		assert.strictEqual(functionSpy.flushCalled, false);
 
 		// Call flush and assert that flush occurs
 		logger.dispose();
 		assert.strictEqual(functionSpy.flushCalled, true);
-
 	});
 
 	test('Disposed telemetry loggers are removed from extension bookkeeping', function () {
@@ -209,9 +211,11 @@ suite('ExtHostTelemetry', function () {
 	test('Telemetry loggers are removed from extension bookkeeping when flush throws', function () {
 		const extensionTelemetry = createExtHostTelemetry();
 		const logger = extensionTelemetry.instantiateLogger(mockExtensionIdentifier, {
-			sendEventData: () => { },
-			sendErrorData: () => { },
-			flush: () => { throw new Error('flush failed'); }
+			sendEventData: () => {},
+			sendErrorData: () => {},
+			flush: () => {
+				throw new Error('flush failed');
+			}
 		});
 		store.add(logger);
 		const telemetryLoggers = Reflect.get(extensionTelemetry, '_telemetryLoggers') as Map<string, ExtHostTelemetryLogger[]>;
@@ -228,30 +232,26 @@ suite('ExtHostTelemetry', function () {
 		let currentLogger = createLogger(functionSpy, extensionTelemetry);
 
 		const subscribe = (logger: TelemetryLogger): void => {
-			store.add(logger.onDidChangeEnableStates(() => {
-				notifications++;
-				// Bound the reproducer so a live-map iteration regression cannot hang the test.
-				if (notifications >= 5) {
-					return;
-				}
-				logger.dispose();
-				currentLogger = createLogger(functionSpy, extensionTelemetry);
-				subscribe(currentLogger);
-			}));
+			store.add(
+				logger.onDidChangeEnableStates(() => {
+					notifications++;
+					// Bound the reproducer so a live-map iteration regression cannot hang the test.
+					if (notifications >= 5) {
+						return;
+					}
+					logger.dispose();
+					currentLogger = createLogger(functionSpy, extensionTelemetry);
+					subscribe(currentLogger);
+				})
+			);
 		};
 		subscribe(currentLogger);
 
 		extensionTelemetry.$onDidChangeTelemetryLevel(TelemetryLevel.NONE);
-		assert.deepStrictEqual(
-			[notifications, currentLogger.isUsageEnabled, currentLogger.isErrorsEnabled],
-			[1, false, false]
-		);
+		assert.deepStrictEqual([notifications, currentLogger.isUsageEnabled, currentLogger.isErrorsEnabled], [1, false, false]);
 
 		extensionTelemetry.$onDidChangeTelemetryLevel(TelemetryLevel.USAGE);
-		assert.deepStrictEqual(
-			[notifications, currentLogger.isUsageEnabled, currentLogger.isErrorsEnabled],
-			[2, true, true]
-		);
+		assert.deepStrictEqual([notifications, currentLogger.isUsageEnabled, currentLogger.isErrorsEnabled], [2, true, true]);
 	});
 
 	test('Simple log event to TelemetryLogger with options', function () {
@@ -275,14 +275,12 @@ suite('ExtHostTelemetry', function () {
 		assert.strictEqual(functionSpy.dataArr.length, 3);
 		assert.strictEqual(functionSpy.exceptionArr.length, 1);
 
-
 		// Assert not flushed
 		assert.strictEqual(functionSpy.flushCalled, false);
 
 		// Call flush and assert that flush occurs
 		logger.dispose();
 		assert.strictEqual(functionSpy.flushCalled, true);
-
 	});
 
 	test('Log error should get common properties #193205', function () {
@@ -313,7 +311,6 @@ suite('ExtHostTelemetry', function () {
 		assert.strictEqual(functionSpy.flushCalled, true);
 	});
 
-
 	test('Ensure logger properly cleans PII', function () {
 		const functionSpy: TelemetryLoggerSpy = { dataArr: [], exceptionArr: [], flushCalled: false };
 
@@ -325,7 +322,7 @@ suite('ExtHostTelemetry', function () {
 			'fake-email': 'no-reply@example.com',
 			'fake-token': 'token=123',
 			'fake-slack-token': 'xoxp-123',
-			'fake-path': '/Users/username/.vscode/extensions',
+			'fake-path': '/Users/username/.vscode/extensions'
 		});
 
 		assert.strictEqual(functionSpy.dataArr.length, 1);
@@ -338,14 +335,17 @@ suite('ExtHostTelemetry', function () {
 	});
 
 	test('Ensure output channel is logged to', function () {
-
 		// Have to re-duplicate code here because I the logger service isn't exposed in the simple setup functions
 		const loggerService = new TestTelemetryLoggerService(LogLevel.Trace);
-		const extensionTelemetry = new ExtHostTelemetry(false, new class extends mock<IExtHostInitDataService>() {
-			override environment: IEnvironment = mockEnvironment;
-			override telemetryInfo = mockTelemetryInfo;
-			override remote = mockRemote;
-		}, loggerService);
+		const extensionTelemetry = new ExtHostTelemetry(
+			false,
+			new (class extends mock<IExtHostInitDataService>() {
+				override environment: IEnvironment = mockEnvironment;
+				override telemetryInfo = mockTelemetryInfo;
+				override remote = mockRemote;
+			})(),
+			loggerService
+		);
 		extensionTelemetry.$initializeTelemetryLevel(TelemetryLevel.USAGE, true, { usage: true, error: true });
 
 		const functionSpy: TelemetryLoggerSpy = { dataArr: [], exceptionArr: [], flushCalled: false };

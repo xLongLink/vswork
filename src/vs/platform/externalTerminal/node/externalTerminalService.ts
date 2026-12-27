@@ -15,7 +15,7 @@ import * as nls from '../../../nls.js';
 import { DEFAULT_TERMINAL_OSX, IExternalTerminalService, IExternalTerminalSettings, ITerminalForPlatform } from '../common/externalTerminal.js';
 import { ITerminalEnvironment } from '../../terminal/common/terminal.js';
 
-const TERMINAL_TITLE = nls.localize('console.title', "VS Code Console");
+const TERMINAL_TITLE = nls.localize('console.title', 'VS Code Console');
 
 abstract class ExternalTerminalService {
 	public _serviceBrand: undefined;
@@ -76,12 +76,17 @@ export class WindowsExternalTerminalService extends ExternalTerminalService impl
 		});
 	}
 
-	public async runInTerminal(title: string, dir: string, args: string[], envVars: ITerminalEnvironment, settings: IExternalTerminalSettings): Promise<number | undefined> {
+	public async runInTerminal(
+		title: string,
+		dir: string,
+		args: string[],
+		envVars: ITerminalEnvironment,
+		settings: IExternalTerminalSettings
+	): Promise<number | undefined> {
 		const exec = settings.windowsExec || WindowsExternalTerminalService.getDefaultTerminalWindows();
 		const wt = await WindowsExternalTerminalService.getWtExePath();
 
 		return new Promise<number | undefined>((resolve, reject) => {
-
 			const title = `"${dir} - ${TERMINAL_TITLE}"`;
 			const command = `"${args.join('" "')}" & pause`; // use '|' to only pause on non-zero exit code
 
@@ -89,7 +94,9 @@ export class WindowsExternalTerminalService extends ExternalTerminalService impl
 			const env = Object.assign({}, getSanitizedEnvironment(process), envVars);
 
 			// delete environment variables that have a null value
-			Object.keys(env).filter(v => env[v] === null).forEach(key => delete env[key]);
+			Object.keys(env)
+				.filter(v => env[v] === null)
+				.forEach(key => delete env[key]);
 
 			const options = {
 				cwd: dir,
@@ -144,31 +151,30 @@ export class WindowsExternalTerminalService extends ExternalTerminalService impl
 }
 
 export class MacExternalTerminalService extends ExternalTerminalService implements IExternalTerminalService {
-	private static readonly OSASCRIPT = '/usr/bin/osascript';	// osascript is the AppleScript interpreter on OS X
+	private static readonly OSASCRIPT = '/usr/bin/osascript'; // osascript is the AppleScript interpreter on OS X
 
 	public openTerminal(configuration: IExternalTerminalSettings, cwd?: string): Promise<void> {
 		return this.spawnTerminal(cp, configuration, cwd);
 	}
 
-	public runInTerminal(title: string, dir: string, args: string[], envVars: ITerminalEnvironment, settings: IExternalTerminalSettings): Promise<number | undefined> {
-
+	public runInTerminal(
+		title: string,
+		dir: string,
+		args: string[],
+		envVars: ITerminalEnvironment,
+		settings: IExternalTerminalSettings
+	): Promise<number | undefined> {
 		const terminalApp = settings.osxExec || DEFAULT_TERMINAL_OSX;
 
 		return new Promise<number | undefined>((resolve, reject) => {
-
 			if (terminalApp === DEFAULT_TERMINAL_OSX || terminalApp === 'iTerm.app') {
-
 				// On OS X we launch an AppleScript that creates (or reuses) a Terminal window
 				// and then launches the program inside that window.
 
 				const script = terminalApp === DEFAULT_TERMINAL_OSX ? 'TerminalHelper' : 'iTermHelper';
 				const scriptpath = FileAccess.asFileUri(`vs/workbench/contrib/externalTerminal/node/${script}.scpt`).fsPath;
 
-				const osaArgs = [
-					scriptpath,
-					'-t', title || TERMINAL_TITLE,
-					'-w', dir,
-				];
+				const osaArgs = [scriptpath, '-t', title || TERMINAL_TITLE, '-w', dir];
 
 				for (const a of args) {
 					osaArgs.push('-a');
@@ -229,15 +235,19 @@ export class MacExternalTerminalService extends ExternalTerminalService implemen
 }
 
 export class LinuxExternalTerminalService extends ExternalTerminalService implements IExternalTerminalService {
-
-	private static readonly WAIT_MESSAGE = nls.localize('press.any.key', "Press any key to continue...");
+	private static readonly WAIT_MESSAGE = nls.localize('press.any.key', 'Press any key to continue...');
 
 	public openTerminal(configuration: IExternalTerminalSettings, cwd?: string): Promise<void> {
 		return this.spawnTerminal(cp, configuration, cwd);
 	}
 
-	public runInTerminal(title: string, dir: string, args: string[], envVars: ITerminalEnvironment, settings: IExternalTerminalSettings): Promise<number | undefined> {
-
+	public runInTerminal(
+		title: string,
+		dir: string,
+		args: string[],
+		envVars: ITerminalEnvironment,
+		settings: IExternalTerminalSettings
+	): Promise<number | undefined> {
 		const execPromise = settings.linuxExec ? Promise.resolve(settings.linuxExec) : LinuxExternalTerminalService.getDefaultTerminalLinuxReady();
 
 		return new Promise<number | undefined>((resolve, reject) => {
@@ -268,8 +278,7 @@ export class LinuxExternalTerminalService extends ExternalTerminalService implem
 				termArgs.push('-c');
 
 				const bashCommand = `${quote(args)}; echo; read -p "${LinuxExternalTerminalService.WAIT_MESSAGE}" -n1;`;
-				termArgs.push(`''${bashCommand}''`);	// wrapping argument in two sets of ' because node is so "friendly" that it removes one set...
-
+				termArgs.push(`''${bashCommand}''`); // wrapping argument in two sets of ' because node is so "friendly" that it removes one set...
 
 				LinuxExternalTerminalService.spawnTerminalWithEnv(exec, termArgs, dir, envVars, resolve, reject);
 			});
@@ -287,7 +296,9 @@ export class LinuxExternalTerminalService extends ExternalTerminalService implem
 		const env = Object.assign({}, getSanitizedEnvironment(process), envVars);
 
 		// delete environment variables that have a null value
-		Object.keys(env).filter(v => env[v] === null).forEach(key => delete env[key]);
+		Object.keys(env)
+			.filter(v => env[v] === null)
+			.forEach(key => delete env[key]);
 
 		const cmd = cp.spawn(exec, args, { cwd: dir, env });
 		setupSpawnErrorHandling(cmd, resolve, reject, exec);
@@ -367,7 +378,7 @@ function setupSpawnErrorHandling(
 	cmd.on('error', err => {
 		reject(improveError(err));
 	});
-	cmd.stderr?.on('data', (data) => {
+	cmd.stderr?.on('data', data => {
 		stderr += data.toString();
 	});
 	cmd.on('exit', (code: number) => {

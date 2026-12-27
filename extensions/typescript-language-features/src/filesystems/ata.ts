@@ -15,20 +15,19 @@ export function registerAtaSupport(logger: Logger): vscode.Disposable {
 		return vscode.Disposable.from();
 	}
 
-	return conditionalRegistration([
-		requireGlobalUnifiedConfig('tsserver.web.typeAcquisition.enabled', { fallbackSection: 'typescript' }),
-	], () => {
+	return conditionalRegistration([requireGlobalUnifiedConfig('tsserver.web.typeAcquisition.enabled', { fallbackSection: 'typescript' })], () => {
 		return vscode.Disposable.from(
 			// Ata
 			vscode.workspace.registerFileSystemProvider('vscode-global-typings', new MemFs('global-typings', logger), {
 				isCaseSensitive: true,
-				isReadonly: false,
+				isReadonly: false
 			}),
 
 			// Read accesses to node_modules
 			vscode.workspace.registerFileSystemProvider('vscode-node-modules', new AutoInstallerFs(logger), {
 				isCaseSensitive: true,
 				isReadonly: false
-			}));
+			})
+		);
 	});
 }

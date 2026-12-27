@@ -25,9 +25,15 @@ import {
 	type IComputerUsePermissionStatusV1,
 	type IComputerUseSetupActionV1,
 	type IComputerUseSetupV1,
-	type IComputerUseStatusV1,
+	type IComputerUseStatusV1
 } from '../../computerUse.js';
-import { ChatInputAnswerState, ChatInputAnswerValueKind, ChatInputResponseKind, type ChatInputAnswer, type ChatInputRequest } from '../../state/protocol/channels-chat/state.js';
+import {
+	ChatInputAnswerState,
+	ChatInputAnswerValueKind,
+	ChatInputResponseKind,
+	type ChatInputAnswer,
+	type ChatInputRequest
+} from '../../state/protocol/channels-chat/state.js';
 
 /*
  * Validating readers for the VS Code Computer Use extension values: every field is checked, unknown keys are ignored,
@@ -47,7 +53,7 @@ const MAX_ACTIONS = 8;
 type Bag = Readonly<Record<string, unknown>>;
 
 function asBag(value: unknown): Bag | undefined {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Bag : undefined;
+	return value && typeof value === 'object' && !Array.isArray(value) ? (value as Bag) : undefined;
 }
 
 function oneOf<T extends string>(values: readonly T[], value: unknown): T | undefined {
@@ -98,9 +104,13 @@ function readSetup(value: unknown): IComputerUseSetupV1 | undefined {
 	if (!bag || !id || !chat || !state || round === undefined) {
 		return undefined;
 	}
-	const actions = state === 'needsPermissions' && Array.isArray(bag.actions)
-		? bag.actions.slice(0, MAX_ACTIONS).map(readAction).filter(action => action !== undefined)
-		: [];
+	const actions =
+		state === 'needsPermissions' && Array.isArray(bag.actions)
+			? bag.actions
+					.slice(0, MAX_ACTIONS)
+					.map(readAction)
+					.filter(action => action !== undefined)
+			: [];
 	const error = readError(bag.error);
 	return { id, chat, state, round, actions, ...(error ? { error } : {}) };
 }
@@ -146,7 +156,7 @@ export function readComputerUseStatus(value: unknown): IComputerUseStatusV1 | un
 		...(verifiedAt !== undefined ? { verifiedAt } : {}),
 		...(operation ? { operation } : {}),
 		setups,
-		...(helperApp ? { helperApp } : {}),
+		...(helperApp ? { helperApp } : {})
 	};
 }
 
@@ -182,7 +192,7 @@ export function withComputerUseSetupCard<T extends ChatInputRequest>(request: T,
 	const meta = (request as ChatInputRequestWithMeta)._meta;
 	return {
 		...request,
-		_meta: { ...meta, [COMPUTER_USE_SETUP_META_KEY]: { setupId } satisfies IComputerUseSetupCard },
+		_meta: { ...meta, [COMPUTER_USE_SETUP_META_KEY]: { setupId } satisfies IComputerUseSetupCard }
 	};
 }
 
@@ -202,8 +212,15 @@ export function readComputerUseActivationCard(request: ChatInputRequest): ICompu
  */
 export function getComputerUseActivationMessage(reason: string | undefined): string {
 	return reason
-		? localize('computerUseActivation.messageWithReason', "{0}\n\nComputer Use lets Copilot see and control apps on the machine running the agent host. In a remote session, this is the remote machine, not your client. It stays on for Copilot on that machine, including the Copilot CLI, until you run `/computer off`.", escapeMarkdownSyntaxTokens(reason))
-		: localize('computerUseActivation.message', "Computer Use lets Copilot see and control apps on the machine running the agent host. In a remote session, this is the remote machine, not your client. It stays on for Copilot on that machine, including the Copilot CLI, until you run `/computer off`.");
+		? localize(
+				'computerUseActivation.messageWithReason',
+				'{0}\n\nComputer Use lets Copilot see and control apps on the machine running the agent host. In a remote session, this is the remote machine, not your client. It stays on for Copilot on that machine, including the Copilot CLI, until you run `/computer off`.',
+				escapeMarkdownSyntaxTokens(reason)
+			)
+		: localize(
+				'computerUseActivation.message',
+				'Computer Use lets Copilot see and control apps on the machine running the agent host. In a remote session, this is the remote machine, not your client. It stays on for Copilot on that machine, including the Copilot CLI, until you run `/computer off`.'
+			);
 }
 
 /** Returns a copy of `request` marked as a request to turn on Computer Use, preserving other metadata. */
@@ -211,14 +228,14 @@ export function withComputerUseActivationCard<T extends ChatInputRequest>(reques
 	const meta = (request as ChatInputRequestWithMeta)._meta;
 	return {
 		...request,
-		_meta: { ...meta, [COMPUTER_USE_ACTIVATION_META_KEY]: card },
+		_meta: { ...meta, [COMPUTER_USE_ACTIVATION_META_KEY]: card }
 	};
 }
 
 /** The answers that submit `choice` to a request to turn on Computer Use. */
 export function getComputerUseActivationAnswers(choice: ComputerUseActivationChoice): Record<string, ChatInputAnswer> {
 	return {
-		[COMPUTER_USE_ACTIVATION_QUESTION_ID]: { state: ChatInputAnswerState.Submitted, value: { kind: ChatInputAnswerValueKind.Selected, value: choice } },
+		[COMPUTER_USE_ACTIVATION_QUESTION_ID]: { state: ChatInputAnswerState.Submitted, value: { kind: ChatInputAnswerValueKind.Selected, value: choice } }
 	};
 }
 
@@ -226,8 +243,10 @@ export function getComputerUseActivationAnswers(choice: ComputerUseActivationCho
 export function isComputerUseActivationAccepted(response: ChatInputResponseKind | undefined, answers: Record<string, ChatInputAnswer> | undefined): boolean {
 	const turnOn: ComputerUseActivationChoice = 'turnOn';
 	const answer = answers?.[COMPUTER_USE_ACTIVATION_QUESTION_ID];
-	return response === ChatInputResponseKind.Accept
-		&& answer?.state === ChatInputAnswerState.Submitted
-		&& answer.value.kind === ChatInputAnswerValueKind.Selected
-		&& answer.value.value === turnOn;
+	return (
+		response === ChatInputResponseKind.Accept &&
+		answer?.state === ChatInputAnswerState.Submitted &&
+		answer.value.kind === ChatInputAnswerValueKind.Selected &&
+		answer.value.value === turnOn
+	);
 }

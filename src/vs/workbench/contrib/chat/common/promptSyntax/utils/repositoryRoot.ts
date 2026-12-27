@@ -16,7 +16,12 @@ import { FileOperationResult, IFileService, toFileOperationResult } from '../../
  * be read for a reason other than it not existing. The home folder is only checked when the walk
  * starts there, so a dotfiles repository in it doesn't contain every folder in the home folder.
  */
-export async function findRepositoryRoot(fileService: Pick<IFileService, 'stat'>, folder: URI, userHome: URI, stopAt?: (folder: URI) => boolean): Promise<URI | undefined> {
+export async function findRepositoryRoot(
+	fileService: Pick<IFileService, 'stat'>,
+	folder: URI,
+	userHome: URI,
+	stopAt?: (folder: URI) => boolean
+): Promise<URI | undefined> {
 	let current = folder;
 	while (true) {
 		try {

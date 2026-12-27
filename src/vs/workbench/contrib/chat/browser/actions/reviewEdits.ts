@@ -20,8 +20,13 @@ import { ChatModel } from '../../common/model/chatModel.js';
 import { ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { INotebookService } from '../../../notebook/common/notebookService.js';
 
-
-export async function reviewEdits(accessor: ServicesAccessor, editor: ICodeEditor, stream: AsyncIterable<TextEdit[]>, token: CancellationToken, applyCodeBlockSuggestionId: EditSuggestionId | undefined): Promise<boolean> {
+export async function reviewEdits(
+	accessor: ServicesAccessor,
+	editor: ICodeEditor,
+	stream: AsyncIterable<TextEdit[]>,
+	token: CancellationToken,
+	applyCodeBlockSuggestionId: EditSuggestionId | undefined
+): Promise<boolean> {
 	if (!editor.hasModel()) {
 		return false;
 	}
@@ -42,12 +47,11 @@ export async function reviewEdits(accessor: ServicesAccessor, editor: ICodeEdito
 		telemetryModeId: 'applyCodeBlock',
 		modeInstructions: undefined,
 		isBuiltin: true,
-		applyCodeBlockSuggestionId,
+		applyCodeBlockSuggestionId
 	});
 	assertType(chatRequest.response);
 	chatRequest.response.updateContent({ kind: 'textEdit', uri, edits: [], done: false });
 	for await (const chunk of stream) {
-
 		if (token.isCancellationRequested) {
 			chatRequest.response.cancel();
 			break;
@@ -75,8 +79,12 @@ export async function reviewEdits(accessor: ServicesAccessor, editor: ICodeEdito
 	return true;
 }
 
-export async function reviewNotebookEdits(accessor: ServicesAccessor, uri: URI, stream: AsyncIterable<[URI, TextEdit[]] | ICellEditOperation[]>, token: CancellationToken): Promise<boolean> {
-
+export async function reviewNotebookEdits(
+	accessor: ServicesAccessor,
+	uri: URI,
+	stream: AsyncIterable<[URI, TextEdit[]] | ICellEditOperation[]>,
+	token: CancellationToken
+): Promise<boolean> {
 	const chatService = accessor.get(IChatService);
 	const notebookService = accessor.get(INotebookService);
 	const isNotebook = notebookService.hasSupportedNotebooks(uri);
@@ -97,7 +105,6 @@ export async function reviewNotebookEdits(accessor: ServicesAccessor, uri: URI, 
 		chatRequest.response.updateContent({ kind: 'textEdit', uri, edits: [], done: false });
 	}
 	for await (const chunk of stream) {
-
 		if (token.isCancellationRequested) {
 			chatRequest.response.cancel();
 			break;

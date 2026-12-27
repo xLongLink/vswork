@@ -13,7 +13,14 @@ import type { AutomationTriggerDefinition } from '../../../../../platform/github
 import type { Message } from '../../../../../platform/agentHost/common/state/protocol/state.js';
 import { AutomationClientToolName } from '../../../../../platform/agentHost/common/vscodeClientToolNames.js';
 import { ChatPermissionLevel } from '../constants.js';
-import { IAutomationCloudTrigger, IAutomationDescriptor, IAutomationRun, IAutomationSchedule, IAutomationSessionTemplate, AutomationTarget } from './automation.js';
+import {
+	IAutomationCloudTrigger,
+	IAutomationDescriptor,
+	IAutomationRun,
+	IAutomationSchedule,
+	IAutomationSessionTemplate,
+	AutomationTarget
+} from './automation.js';
 
 export const IAutomationService = createDecorator<IAutomationService>('automationService');
 export const ConfigureAutomationToolReferenceName = AutomationClientToolName.Configure;
@@ -91,18 +98,23 @@ export function combineAutomationCatalogueStates(states: readonly AutomationCata
 export type AutomationMutationGuard = () => void;
 
 /** The selected Automation authority cannot currently accept the operation. */
-export class AutomationUnavailableError extends Error { }
+export class AutomationUnavailableError extends Error {}
 
 /** Repository ownership is unavailable for the selected Automation target. */
-export class AutomationRepositoryOwnershipUnavailableError extends Error { }
+export class AutomationRepositoryOwnershipUnavailableError extends Error {}
 
 /** The provider may have accepted a mutation; reconcile its outcome before retrying. */
-export class AutomationMutationUncertainError extends Error { }
+export class AutomationMutationUncertainError extends Error {}
 
 /** Rejects ownership changes because AHP has no history-preserving cross-host transfer operation. */
 export function assertAutomationTargetAuthority(current: IAutomationDescriptor, target: AutomationTarget | undefined): void {
 	if (target !== undefined && target.providerId !== current.target.providerId) {
-		throw new AutomationUnavailableError(localize('automationHostChangeUnsupported', "An automation cannot move between Agent Hosts. Duplicate it on the new host to keep the original run history. The original continues scheduling until you disable it."));
+		throw new AutomationUnavailableError(
+			localize(
+				'automationHostChangeUnsupported',
+				'An automation cannot move between Agent Hosts. Duplicate it on the new host to keep the original run history. The original continues scheduling until you disable it.'
+			)
+		);
 	}
 }
 
@@ -114,8 +126,8 @@ export class AutomationSessionTemplateAuthorityError extends Error {
 }
 
 export function assertAutomationSessionTemplateAuthority(current: IAutomationDescriptor, patch: IUpdateAutomationOptions): void {
-	const targetAuthorityChanged = patch.target !== undefined
-		&& (patch.target.providerId !== current.target.providerId || patch.target.sessionTypeId !== current.target.sessionTypeId);
+	const targetAuthorityChanged =
+		patch.target !== undefined && (patch.target.providerId !== current.target.providerId || patch.target.sessionTypeId !== current.target.sessionTypeId);
 	const legacyConfigurationPatched = patch.modelId !== undefined || patch.mode !== undefined || patch.permissionLevel !== undefined;
 	if (current.sessionTemplate && patch.sessionTemplate === undefined && !targetAuthorityChanged && legacyConfigurationPatched) {
 		throw new AutomationSessionTemplateAuthorityError();
@@ -217,30 +229,34 @@ export type IGuardedAutomationUpdateResult =
  * canonical serialized form so any mismatch fails closed as a conflict.
  */
 export function serializeAutomationEditableState(automation: IAutomationDescriptor): string {
-	const target = automation.target.kind === 'quickChat'
-		? {
-			kind: automation.target.kind,
-			providerId: automation.target.providerId,
-			sessionTypeId: automation.target.sessionTypeId,
-		}
-		: {
-			kind: automation.target.kind,
-			folderUri: automation.target.folderUri.toString(),
-			providerId: automation.target.providerId,
-			sessionTypeId: automation.target.sessionTypeId,
-			isolation: automation.target.isolation.kind === 'worktree'
-				? { kind: automation.target.isolation.kind, branch: automation.target.isolation.branch }
-				: { kind: automation.target.isolation.kind },
-		};
+	const target =
+		automation.target.kind === 'quickChat'
+			? {
+					kind: automation.target.kind,
+					providerId: automation.target.providerId,
+					sessionTypeId: automation.target.sessionTypeId
+				}
+			: {
+					kind: automation.target.kind,
+					folderUri: automation.target.folderUri.toString(),
+					providerId: automation.target.providerId,
+					sessionTypeId: automation.target.sessionTypeId,
+					isolation:
+						automation.target.isolation.kind === 'worktree'
+							? { kind: automation.target.isolation.kind, branch: automation.target.isolation.branch }
+							: { kind: automation.target.isolation.kind }
+				};
 	return stableStringify({
 		name: automation.name,
 		prompt: automation.prompt,
 		purpose: automation.purpose,
 		request: automation.request,
-		conversation: automation.conversation ? {
-			sessionResource: automation.conversation.sessionResource.toString(),
-			chatResource: automation.conversation.chatResource.toString(),
-		} : undefined,
+		conversation: automation.conversation
+			? {
+					sessionResource: automation.conversation.sessionResource.toString(),
+					chatResource: automation.conversation.chatResource.toString()
+				}
+			: undefined,
 		oneTimeRunId: automation.oneTimeRunId,
 		schedule: {
 			interval: automation.schedule.interval,
@@ -250,7 +266,7 @@ export function serializeAutomationEditableState(automation: IAutomationDescript
 			scheduleHour: automation.schedule.scheduleHour,
 			scheduleMinute: automation.schedule.scheduleMinute,
 			scheduleDay: automation.schedule.scheduleDay,
-			timeZone: automation.schedule.timeZone,
+			timeZone: automation.schedule.timeZone
 		},
 		target,
 		sessionTemplate: automation.sessionTemplate,
@@ -258,9 +274,9 @@ export function serializeAutomationEditableState(automation: IAutomationDescript
 		mode: automation.mode,
 		permissionLevel: automation.permissionLevel ?? ChatPermissionLevel.Default,
 		enabled: automation.enabled,
-		disableConditions: [...automation.disableConditions ?? []].sort((a, b) => a.kind.localeCompare(b.kind)),
+		disableConditions: [...(automation.disableConditions ?? [])].sort((a, b) => a.kind.localeCompare(b.kind)),
 		cloudTrigger: automation.cloudTrigger,
-		...(automation.continueSession ? { continueSession: true } : {}),
+		...(automation.continueSession ? { continueSession: true } : {})
 	});
 }
 
@@ -271,14 +287,14 @@ export type IAutomationRunRequestResult =
 	/** An existing run already occupies this Automation's active-run slot. */
 	| { readonly kind: 'alreadyRunning'; readonly run: IAutomationRun }
 	| {
-		/** The host handled the request, possibly failing before creating a session. */
-		readonly kind: 'dispatched';
-		readonly run: IAutomationRun;
-		/** Resolves on a terminal host outcome, not necessarily success; rejects if observation fails. */
-		readonly whenCompleted: Promise<void>;
-		/** Requests host cancellation when the negotiated capability supports it. */
-		cancel?(): void;
-	};
+			/** The host handled the request, possibly failing before creating a session. */
+			readonly kind: 'dispatched';
+			readonly run: IAutomationRun;
+			/** Resolves on a terminal host outcome, not necessarily success; rejects if observation fails. */
+			readonly whenCompleted: Promise<void>;
+			/** Requests host cancellation when the negotiated capability supports it. */
+			cancel?(): void;
+	  };
 
 export interface IAutomationRefreshOptions {
 	/** Reload catalogue data without invalidating workspace eligibility used by open drafts. */
@@ -323,7 +339,12 @@ export interface IAutomationStore {
 	 * Applies `patch` only when the current editable fields still match `expected`.
 	 * Runtime timestamps may change without conflicting, so reviewed edits preserve scheduler progress.
 	 */
-	updateAutomationIfUnchanged(id: string, patch: IUpdateAutomationOptions, expected: IAutomationDescriptor, mutationGuard?: AutomationMutationGuard): Promise<IGuardedAutomationUpdateResult>;
+	updateAutomationIfUnchanged(
+		id: string,
+		patch: IUpdateAutomationOptions,
+		expected: IAutomationDescriptor,
+		mutationGuard?: AutomationMutationGuard
+	): Promise<IGuardedAutomationUpdateResult>;
 	/** Deletes an automation and, by default, its retained history. Explicit history options require provider support; missing IDs are ignored. */
 	deleteAutomation(id: string, mutationGuard?: AutomationMutationGuard, options?: IDeleteAutomationOptions): Promise<void>;
 	/** Whether this provider supports an explicit keep/delete history policy. */
@@ -342,7 +363,11 @@ export interface IAutomationStore {
 	 * those saved in automation `existingId`. Resolves `undefined` when the provider
 	 * does not support choosing customizations for that target.
 	 */
-	getCustomizationChoices?(target: AutomationTarget, existingId: string | undefined, token: CancellationToken): Promise<readonly IAutomationCustomizationChoice[] | undefined>;
+	getCustomizationChoices?(
+		target: AutomationTarget,
+		existingId: string | undefined,
+		token: CancellationToken
+	): Promise<readonly IAutomationCustomizationChoice[] | undefined>;
 
 	/** Requests a manual run, forwarding supported cancellation after admission even while session creation is pending. */
 	runAutomation(automationId: string, token?: CancellationToken): Promise<IAutomationRunRequestResult>;

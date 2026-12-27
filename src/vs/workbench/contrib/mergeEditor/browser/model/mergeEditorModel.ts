@@ -5,7 +5,18 @@
 
 import { CompareResult, equals } from '../../../../../base/common/arrays.js';
 import { BugIndicatingError } from '../../../../../base/common/errors.js';
-import { autorunHandleChanges, derived, IObservable, IReader, ISettableObservable, ITransaction, keepObserved, observableValue, transaction, waitForState } from '../../../../../base/common/observable.js';
+import {
+	autorunHandleChanges,
+	derived,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	ITransaction,
+	keepObserved,
+	observableValue,
+	transaction,
+	waitForState
+} from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { Range } from '../../../../../editor/common/core/range.js';
 import { ILanguageService } from '../../../../../editor/common/languages/language.js';
@@ -47,22 +58,20 @@ export class MergeEditorModel extends EditorModel {
 		private readonly options: { resetResult: boolean },
 		public readonly telemetry: MergeEditorTelemetry,
 		@ILanguageService private readonly languageService: ILanguageService,
-		@IUndoRedoService private readonly undoRedoService: IUndoRedoService,
+		@IUndoRedoService private readonly undoRedoService: IUndoRedoService
 	) {
 		super();
 		this.input1TextModelDiffs = this._register(new TextModelDiffs(this.base, this.input1.textModel, this.diffComputer));
 		this.input2TextModelDiffs = this._register(new TextModelDiffs(this.base, this.input2.textModel, this.diffComputer));
 		this.resultTextModelDiffs = this._register(new TextModelDiffs(this.base, this.resultTextModel, this.diffComputer));
-		this.modifiedBaseRanges = derived<ModifiedBaseRange[]>(this, (reader) => {
+		this.modifiedBaseRanges = derived<ModifiedBaseRange[]>(this, reader => {
 			const input1Diffs = this.input1TextModelDiffs.diffs.read(reader);
 			const input2Diffs = this.input2TextModelDiffs.diffs.read(reader);
 			return ModifiedBaseRange.fromDiffs(input1Diffs, input2Diffs, this.base, this.input1.textModel, this.input2.textModel);
 		});
 		this.modifiedBaseRangeResultStates = derived(this, reader => {
 			const map = new Map<ModifiedBaseRange, ModifiedBaseRangeData>(
-				this.modifiedBaseRanges.read(reader).map<[ModifiedBaseRange, ModifiedBaseRangeData]>((s) => [
-					s, new ModifiedBaseRangeData(s)
-				])
+				this.modifiedBaseRanges.read(reader).map<[ModifiedBaseRange, ModifiedBaseRangeData]>(s => [s, new ModifiedBaseRangeData(s)])
 			);
 			return map;
 		});
@@ -71,31 +80,23 @@ export class MergeEditorModel extends EditorModel {
 		this.baseInput2Diffs = this.input2TextModelDiffs.diffs;
 		this.baseResultDiffs = this.resultTextModelDiffs.diffs;
 		this.input1ResultMapping = derived(this, reader => {
-			return this.getInputResultMapping(
-				this.baseInput1Diffs.read(reader),
-				this.baseResultDiffs.read(reader),
-				this.input1.textModel.getLineCount(),
-			);
+			return this.getInputResultMapping(this.baseInput1Diffs.read(reader), this.baseResultDiffs.read(reader), this.input1.textModel.getLineCount());
 		});
 		this.resultInput1Mapping = derived(this, reader => this.input1ResultMapping.read(reader).reverse());
 		this.input2ResultMapping = derived(this, reader => {
-			return this.getInputResultMapping(
-				this.baseInput2Diffs.read(reader),
-				this.baseResultDiffs.read(reader),
-				this.input2.textModel.getLineCount(),
-			);
+			return this.getInputResultMapping(this.baseInput2Diffs.read(reader), this.baseResultDiffs.read(reader), this.input2.textModel.getLineCount());
 		});
 		this.resultInput2Mapping = derived(this, reader => this.input2ResultMapping.read(reader).reverse());
 		this.baseResultMapping = derived(this, reader => {
 			const map = new DocumentLineRangeMap(this.baseResultDiffs.read(reader), -1);
 			return new DocumentLineRangeMap(
-				map.lineRangeMappings.map((m) =>
+				map.lineRangeMappings.map(m =>
 					m.inputRange.isEmpty || m.outputRange.isEmpty
 						? new LineRangeMapping(
-							// We can do this because two adjacent diffs have one line in between.
-							m.inputRange.deltaStart(-1),
-							m.outputRange.deltaStart(-1)
-						)
+								// We can do this because two adjacent diffs have one line in between.
+								m.inputRange.deltaStart(-1),
+								m.outputRange.deltaStart(-1)
+							)
 						: m
 				),
 				map.inputLineCount
@@ -103,30 +104,23 @@ export class MergeEditorModel extends EditorModel {
 		});
 		this.resultBaseMapping = derived(this, reader => this.baseResultMapping.read(reader).reverse());
 		this.diffComputingState = derived(this, reader => {
-			const states = [
-				this.input1TextModelDiffs,
-				this.input2TextModelDiffs,
-				this.resultTextModelDiffs,
-			].map((s) => s.state.read(reader));
+			const states = [this.input1TextModelDiffs, this.input2TextModelDiffs, this.resultTextModelDiffs].map(s => s.state.read(reader));
 
-			if (states.some((s) => s === TextModelDiffState.initializing)) {
+			if (states.some(s => s === TextModelDiffState.initializing)) {
 				return MergeEditorModelState.initializing;
 			}
-			if (states.some((s) => s === TextModelDiffState.updating)) {
+			if (states.some(s => s === TextModelDiffState.updating)) {
 				return MergeEditorModelState.updating;
 			}
 			return MergeEditorModelState.upToDate;
 		});
 		this.inputDiffComputingState = derived(this, reader => {
-			const states = [
-				this.input1TextModelDiffs,
-				this.input2TextModelDiffs,
-			].map((s) => s.state.read(reader));
+			const states = [this.input1TextModelDiffs, this.input2TextModelDiffs].map(s => s.state.read(reader));
 
-			if (states.some((s) => s === TextModelDiffState.initializing)) {
+			if (states.some(s => s === TextModelDiffState.initializing)) {
 				return MergeEditorModelState.initializing;
 			}
-			if (states.some((s) => s === TextModelDiffState.updating)) {
+			if (states.some(s => s === TextModelDiffState.updating)) {
 				return MergeEditorModelState.updating;
 			}
 			return MergeEditorModelState.upToDate;
@@ -163,18 +157,18 @@ export class MergeEditorModel extends EditorModel {
 					{
 						changeTracker: {
 							createChangeSummary: () => undefined,
-							handleChange: (ctx) => {
+							handleChange: ctx => {
 								if (ctx.didChange(this.modifiedBaseRangeResultStates)) {
 									shouldRecomputeHandledFromAccepted = true;
 								}
 								return ctx.didChange(this.resultTextModelDiffs.diffs)
-									// Ignore non-text changes as we update the state directly
-									? ctx.change === TextModelDiffChangeReason.textChange
+									? // Ignore non-text changes as we update the state directly
+										ctx.change === TextModelDiffChangeReason.textChange
 									: true;
-							},
+							}
 						}
 					},
-					(reader) => {
+					reader => {
 						/** @description Merge Editor Model: Recompute State From Result */
 						const states = this.modifiedBaseRangeResultStates.read(reader);
 						if (!this.isUpToDate.read(reader)) {
@@ -239,10 +233,16 @@ export class MergeEditorModel extends EditorModel {
 				state.handledInput2.set(handled, tx);
 			}
 
-			this.resultTextModel.pushEditOperations(null, [{
-				range: new Range(1, 1, Number.MAX_SAFE_INTEGER, 1),
-				text: this.computeAutoMergedResult()
-			}], () => null);
+			this.resultTextModel.pushEditOperations(
+				null,
+				[
+					{
+						range: new Range(1, 1, Number.MAX_SAFE_INTEGER, 1),
+						text: this.computeAutoMergedResult()
+					}
+				],
+				() => null
+			);
 		});
 	}
 
@@ -290,7 +290,9 @@ export class MergeEditorModel extends EditorModel {
 
 	public readonly baseInput2Diffs;
 	public readonly baseResultDiffs;
-	public get isApplyingEditInResult(): boolean { return this.resultTextModelDiffs.isApplyingChange; }
+	public get isApplyingEditInResult(): boolean {
+		return this.resultTextModelDiffs.isApplyingChange;
+	}
 	public readonly input1ResultMapping;
 
 	public readonly resultInput1Mapping;
@@ -302,13 +304,13 @@ export class MergeEditorModel extends EditorModel {
 	private getInputResultMapping(inputLinesDiffs: DetailedLineRangeMapping[], resultDiffs: DetailedLineRangeMapping[], inputLineCount: number) {
 		const map = DocumentLineRangeMap.betweenOutputs(inputLinesDiffs, resultDiffs, inputLineCount);
 		return new DocumentLineRangeMap(
-			map.lineRangeMappings.map((m) =>
+			map.lineRangeMappings.map(m =>
 				m.inputRange.isEmpty || m.outputRange.isEmpty
 					? new LineRangeMapping(
-						// We can do this because two adjacent diffs have one line in between.
-						m.inputRange.deltaStart(-1),
-						m.outputRange.deltaStart(-1)
-					)
+							// We can do this because two adjacent diffs have one line in between.
+							m.inputRange.deltaStart(-1),
+							m.outputRange.deltaStart(-1)
+						)
 					: m
 			),
 			map.inputLineCount
@@ -321,13 +323,19 @@ export class MergeEditorModel extends EditorModel {
 
 	public translateInputRangeToBase(input: 1 | 2, range: Range): Range {
 		const baseInputDiffs = input === 1 ? this.baseInput1Diffs.get() : this.baseInput2Diffs.get();
-		const map = new DocumentRangeMap(baseInputDiffs.flatMap(d => d.rangeMappings), 0).reverse();
+		const map = new DocumentRangeMap(
+			baseInputDiffs.flatMap(d => d.rangeMappings),
+			0
+		).reverse();
 		return map.projectRange(range).outputRange;
 	}
 
 	public translateBaseRangeToInput(input: 1 | 2, range: Range): Range {
 		const baseInputDiffs = input === 1 ? this.baseInput1Diffs.get() : this.baseInput2Diffs.get();
-		const map = new DocumentRangeMap(baseInputDiffs.flatMap(d => d.rangeMappings), 0);
+		const map = new DocumentRangeMap(
+			baseInputDiffs.flatMap(d => d.rangeMappings),
+			0
+		);
 		return map.projectRange(range).outputRange;
 	}
 
@@ -336,12 +344,18 @@ export class MergeEditorModel extends EditorModel {
 	}
 
 	public translateResultRangeToBase(range: Range): Range {
-		const map = new DocumentRangeMap(this.baseResultDiffs.get().flatMap(d => d.rangeMappings), 0).reverse();
+		const map = new DocumentRangeMap(
+			this.baseResultDiffs.get().flatMap(d => d.rangeMappings),
+			0
+		).reverse();
 		return map.projectRange(range).outputRange;
 	}
 
 	public translateBaseRangeToResult(range: Range): Range {
-		const map = new DocumentRangeMap(this.baseResultDiffs.get().flatMap(d => d.rangeMappings), 0);
+		const map = new DocumentRangeMap(
+			this.baseResultDiffs.get().flatMap(d => d.rangeMappings),
+			0
+		);
 		return map.projectRange(range).outputRange;
 	}
 
@@ -359,17 +373,15 @@ export class MergeEditorModel extends EditorModel {
 	public readonly onInitialized;
 
 	private firstRun;
-	private updateBaseRangeAcceptedState(resultDiffs: DetailedLineRangeMapping[], states: Map<ModifiedBaseRange, ModifiedBaseRangeData>, tx: ITransaction): void {
-		const baseRangeWithStoreAndTouchingDiffs = leftJoin(
-			states,
-			resultDiffs,
-			(baseRange, diff) =>
-				baseRange[0].baseRange.intersectsOrTouches(diff.inputRange)
-					? CompareResult.neitherLessOrGreaterThan
-					: MergeEditorLineRange.compareByStart(
-						baseRange[0].baseRange,
-						diff.inputRange
-					)
+	private updateBaseRangeAcceptedState(
+		resultDiffs: DetailedLineRangeMapping[],
+		states: Map<ModifiedBaseRange, ModifiedBaseRangeData>,
+		tx: ITransaction
+	): void {
+		const baseRangeWithStoreAndTouchingDiffs = leftJoin(states, resultDiffs, (baseRange, diff) =>
+			baseRange[0].baseRange.intersectsOrTouches(diff.inputRange)
+				? CompareResult.neitherLessOrGreaterThan
+				: MergeEditorLineRange.compareByStart(baseRange[0].baseRange, diff.inputRange)
 		);
 
 		for (const row of baseRangeWithStoreAndTouchingDiffs) {
@@ -395,12 +407,12 @@ export class MergeEditorModel extends EditorModel {
 		if (conflictingDiffs.length === 0) {
 			return ModifiedBaseRangeState.base;
 		}
-		const conflictingEdits = conflictingDiffs.map((d) => d.getLineEdit());
+		const conflictingEdits = conflictingDiffs.map(d => d.getLineEdit());
 
 		function editsAgreeWithDiffs(diffs: readonly DetailedLineRangeMapping[]): boolean {
 			return equals(
 				conflictingEdits,
-				diffs.map((d) => d.getLineEdit()),
+				diffs.map(d => d.getLineEdit()),
 				(a, b) => a.equals(b)
 			);
 		}
@@ -416,7 +428,7 @@ export class MergeEditorModel extends EditorModel {
 			ModifiedBaseRangeState.base.withInputValue(1, true).withInputValue(2, true, true),
 			ModifiedBaseRangeState.base.withInputValue(2, true).withInputValue(1, true, true),
 			ModifiedBaseRangeState.base.withInputValue(1, true).withInputValue(2, true, false),
-			ModifiedBaseRangeState.base.withInputValue(2, true).withInputValue(1, true, false),
+			ModifiedBaseRangeState.base.withInputValue(2, true).withInputValue(1, true, false)
 		];
 
 		for (const s of states) {
@@ -458,9 +470,7 @@ export class MergeEditorModel extends EditorModel {
 			throw new BugIndicatingError('object must be from this instance');
 		}
 
-		const conflictingDiffs = this.resultTextModelDiffs.findTouchingDiffs(
-			baseRange.baseRange
-		);
+		const conflictingDiffs = this.resultTextModelDiffs.findTouchingDiffs(baseRange.baseRange);
 		const group = new UndoRedoGroup();
 		if (conflictingDiffs) {
 			this.resultTextModelDiffs.removeDiffs(conflictingDiffs, tx, group);
@@ -528,7 +538,7 @@ export class MergeEditorModel extends EditorModel {
 			type: UndoRedoElementType.Resource,
 			resource: this.resultTextModel.uri,
 			code: 'setInputHandled',
-			label: localize('setInputHandled', "Set Input Handled"),
+			label: localize('setInputHandled', 'Set Input Handled'),
 			redo() {
 				const model = modelRef.deref();
 				const data = dataRef.deref();
@@ -554,7 +564,7 @@ export class MergeEditorModel extends EditorModel {
 						}
 					});
 				}
-			},
+			}
 		});
 
 		if (inputNumber === 1) {
@@ -626,7 +636,10 @@ export class MergeEditorModel extends EditorModel {
 			}
 			const resultRange = this.resultTextModelDiffs.getResultLineRange(range.baseRange);
 
-			appendLinesToResult(resultLines, MergeEditorLineRange.fromLineNumbers(resultStartLineNumber, Math.max(resultStartLineNumber, resultRange.startLineNumber)));
+			appendLinesToResult(
+				resultLines,
+				MergeEditorLineRange.fromLineNumbers(resultStartLineNumber, Math.max(resultStartLineNumber, resultRange.startLineNumber))
+			);
 			resultStartLineNumber = resultRange.endLineNumberExclusive;
 
 			outputLines.push('<<<<<<<');
@@ -655,117 +668,102 @@ export class MergeEditorModel extends EditorModel {
 	public get conflictsResolvedWithBase(): number {
 		return arrayCount(
 			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]) =>
-				r.isConflicting &&
-				s.accepted.get().kind === ModifiedBaseRangeStateKind.base
+			([r, s]) => r.isConflicting && s.accepted.get().kind === ModifiedBaseRangeStateKind.base
 		);
 	}
 	public get conflictsResolvedWithInput1(): number {
 		return arrayCount(
 			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]) =>
-				r.isConflicting &&
-				s.accepted.get().kind === ModifiedBaseRangeStateKind.input1
+			([r, s]) => r.isConflicting && s.accepted.get().kind === ModifiedBaseRangeStateKind.input1
 		);
 	}
 	public get conflictsResolvedWithInput2(): number {
 		return arrayCount(
 			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]) =>
-				r.isConflicting &&
-				s.accepted.get().kind === ModifiedBaseRangeStateKind.input2
+			([r, s]) => r.isConflicting && s.accepted.get().kind === ModifiedBaseRangeStateKind.input2
 		);
 	}
 	public get conflictsResolvedWithSmartCombination(): number {
-		return arrayCount(
-			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
-				const state = s.accepted.get();
-				return r.isConflicting && state.kind === ModifiedBaseRangeStateKind.both && state.smartCombination;
-			}
-		);
+		return arrayCount(this.modifiedBaseRangeResultStates.get().entries(), ([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
+			const state = s.accepted.get();
+			return r.isConflicting && state.kind === ModifiedBaseRangeStateKind.both && state.smartCombination;
+		});
 	}
 
 	public get manuallySolvedConflictCountThatEqualNone(): number {
 		return arrayCount(
 			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]) =>
-				r.isConflicting &&
-				s.accepted.get().kind === ModifiedBaseRangeStateKind.unrecognized
+			([r, s]) => r.isConflicting && s.accepted.get().kind === ModifiedBaseRangeStateKind.unrecognized
 		);
 	}
 	public get manuallySolvedConflictCountThatEqualSmartCombine(): number {
-		return arrayCount(
-			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
-				const state = s.accepted.get();
-				return r.isConflicting && s.computedFromDiffing && state.kind === ModifiedBaseRangeStateKind.both && state.smartCombination;
-			}
-		);
+		return arrayCount(this.modifiedBaseRangeResultStates.get().entries(), ([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
+			const state = s.accepted.get();
+			return r.isConflicting && s.computedFromDiffing && state.kind === ModifiedBaseRangeStateKind.both && state.smartCombination;
+		});
 	}
 	public get manuallySolvedConflictCountThatEqualInput1(): number {
-		return arrayCount(
-			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
-				const state = s.accepted.get();
-				return r.isConflicting && s.computedFromDiffing && state.kind === ModifiedBaseRangeStateKind.input1;
-			}
-		);
+		return arrayCount(this.modifiedBaseRangeResultStates.get().entries(), ([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
+			const state = s.accepted.get();
+			return r.isConflicting && s.computedFromDiffing && state.kind === ModifiedBaseRangeStateKind.input1;
+		});
 	}
 	public get manuallySolvedConflictCountThatEqualInput2(): number {
-		return arrayCount(
-			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
-				const state = s.accepted.get();
-				return r.isConflicting && s.computedFromDiffing && state.kind === ModifiedBaseRangeStateKind.input2;
-			}
-		);
+		return arrayCount(this.modifiedBaseRangeResultStates.get().entries(), ([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
+			const state = s.accepted.get();
+			return r.isConflicting && s.computedFromDiffing && state.kind === ModifiedBaseRangeStateKind.input2;
+		});
 	}
 
 	public get manuallySolvedConflictCountThatEqualNoneAndStartedWithBase(): number {
-		return arrayCount(
-			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
-				const state = s.accepted.get();
-				return r.isConflicting && state.kind === ModifiedBaseRangeStateKind.unrecognized && s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.base;
-			}
-		);
+		return arrayCount(this.modifiedBaseRangeResultStates.get().entries(), ([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
+			const state = s.accepted.get();
+			return (
+				r.isConflicting && state.kind === ModifiedBaseRangeStateKind.unrecognized && s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.base
+			);
+		});
 	}
 	public get manuallySolvedConflictCountThatEqualNoneAndStartedWithInput1(): number {
-		return arrayCount(
-			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
-				const state = s.accepted.get();
-				return r.isConflicting && state.kind === ModifiedBaseRangeStateKind.unrecognized && s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.input1;
-			}
-		);
+		return arrayCount(this.modifiedBaseRangeResultStates.get().entries(), ([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
+			const state = s.accepted.get();
+			return (
+				r.isConflicting &&
+				state.kind === ModifiedBaseRangeStateKind.unrecognized &&
+				s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.input1
+			);
+		});
 	}
 	public get manuallySolvedConflictCountThatEqualNoneAndStartedWithInput2(): number {
-		return arrayCount(
-			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
-				const state = s.accepted.get();
-				return r.isConflicting && state.kind === ModifiedBaseRangeStateKind.unrecognized && s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.input2;
-			}
-		);
+		return arrayCount(this.modifiedBaseRangeResultStates.get().entries(), ([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
+			const state = s.accepted.get();
+			return (
+				r.isConflicting &&
+				state.kind === ModifiedBaseRangeStateKind.unrecognized &&
+				s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.input2
+			);
+		});
 	}
 	public get manuallySolvedConflictCountThatEqualNoneAndStartedWithBothNonSmart(): number {
-		return arrayCount(
-			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
-				const state = s.accepted.get();
-				return r.isConflicting && state.kind === ModifiedBaseRangeStateKind.unrecognized && s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.both && !s.previousNonDiffingState?.smartCombination;
-			}
-		);
+		return arrayCount(this.modifiedBaseRangeResultStates.get().entries(), ([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
+			const state = s.accepted.get();
+			return (
+				r.isConflicting &&
+				state.kind === ModifiedBaseRangeStateKind.unrecognized &&
+				s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.both &&
+				!s.previousNonDiffingState?.smartCombination
+			);
+		});
 	}
 	public get manuallySolvedConflictCountThatEqualNoneAndStartedWithBothSmart(): number {
-		return arrayCount(
-			this.modifiedBaseRangeResultStates.get().entries(),
-			([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
-				const state = s.accepted.get();
-				return r.isConflicting && state.kind === ModifiedBaseRangeStateKind.unrecognized && s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.both && s.previousNonDiffingState?.smartCombination;
-			}
-		);
+		return arrayCount(this.modifiedBaseRangeResultStates.get().entries(), ([r, s]: [ModifiedBaseRange, ModifiedBaseRangeData]) => {
+			const state = s.accepted.get();
+			return (
+				r.isConflicting &&
+				state.kind === ModifiedBaseRangeStateKind.unrecognized &&
+				s.previousNonDiffingState?.kind === ModifiedBaseRangeStateKind.both &&
+				s.previousNonDiffingState?.smartCombination
+			);
+		});
 	}
 }
 
@@ -802,7 +800,7 @@ class ModifiedBaseRangeData {
 export const enum MergeEditorModelState {
 	initializing = 1,
 	upToDate = 2,
-	updating = 3,
+	updating = 3
 }
 
 class MarkAsHandledUndoRedoElement implements IResourceUndoRedoElement {
@@ -816,8 +814,8 @@ class MarkAsHandledUndoRedoElement implements IResourceUndoRedoElement {
 		private readonly mergeEditorModelRef: WeakRef<MergeEditorModel>,
 		private readonly stateRef: WeakRef<ModifiedBaseRangeData>,
 		private readonly input1Handled: boolean,
-		private readonly input2Handled: boolean,
-	) { }
+		private readonly input2Handled: boolean
+	) {}
 
 	public redo() {
 		const mergeEditorModel = this.mergeEditorModelRef.deref();
@@ -825,7 +823,9 @@ class MarkAsHandledUndoRedoElement implements IResourceUndoRedoElement {
 			return;
 		}
 		const state = this.stateRef.deref();
-		if (!state) { return; }
+		if (!state) {
+			return;
+		}
 		transaction(tx => {
 			state.handledInput1.set(true, tx);
 			state.handledInput2.set(true, tx);
@@ -837,7 +837,9 @@ class MarkAsHandledUndoRedoElement implements IResourceUndoRedoElement {
 			return;
 		}
 		const state = this.stateRef.deref();
-		if (!state) { return; }
+		if (!state) {
+			return;
+		}
 		transaction(tx => {
 			state.handledInput1.set(this.input1Handled, tx);
 			state.handledInput2.set(this.input2Handled, tx);

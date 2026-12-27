@@ -34,7 +34,11 @@ import { QueryBuilder } from '../../../../workbench/services/search/common/query
 import { getExcludes, hasSiblingFn, ISearchComplete, ISearchConfiguration, ISearchService } from '../../../../workbench/services/search/common/search.js';
 import { ISessionFolder, ISessionWorkspace } from '../../../../workbench/services/sessions/common/session.js';
 
-export const EmptyFileEditorSearchPickerFocusedContext = new RawContextKey<boolean>('emptyFileEditorSearchPickerFocused', false, localize('emptyFileEditorSearchPickerFocused', "Whether the empty Files editor search picker is active."));
+export const EmptyFileEditorSearchPickerFocusedContext = new RawContextKey<boolean>(
+	'emptyFileEditorSearchPickerFocused',
+	false,
+	localize('emptyFileEditorSearchPickerFocused', 'Whether the empty Files editor search picker is active.')
+);
 
 const MAX_SEARCH_RESULTS = 512;
 const MAX_VIRTUAL_WORKSPACE_ENTRIES = 10_000;
@@ -50,7 +54,6 @@ interface IVirtualFileSearchIndex {
 }
 
 export class EmptyFileEditorSearch extends Disposable {
-
 	private readonly pickerDisposables = this._register(new MutableDisposable<DisposableStore>());
 	private readonly input: InputBox;
 	private picker: IQuickPick<IQuickPickItem, { useSeparators: true }> | undefined;
@@ -71,44 +74,66 @@ export class EmptyFileEditorSearch extends Disposable {
 		@ILogService private readonly logService: ILogService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
 		@ISearchService private readonly searchService: ISearchService,
-		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService,
+		@IUriIdentityService private readonly uriIdentityService: IUriIdentityService
 	) {
 		super();
 		this.fileQueryBuilder = instantiationService.createInstance(QueryBuilder);
-		this.input = this._register(new InputBox(container, undefined, {
-			ariaLabel: localize('emptyFileEditor.searchAriaLabel', "Search files in the session workspace"),
-			placeholder: localize('emptyFileEditor.searchPlaceholder', "Search files by name"),
-			inputBoxStyles: defaultInputBoxStyles,
-		}));
-		this._register(this.input.onDidChange(value => {
-			if (!this.syncingInputValue && value.trim()) {
-				this.showPicker(value, this.input.element);
-			}
-		}));
-		this._register(dom.addDisposableListener(this.input.inputElement, dom.EventType.FOCUS, () => {
-			this.announceAccessibilityHelpHint();
-			if (this.input.value.trim()) {
-				this.showPicker(this.input.value, this.input.element);
-			}
-		}));
-		this._register(dom.addDisposableListener(this.input.inputElement, dom.EventType.KEY_DOWN, event => {
-			if (!this.picker && new StandardKeyboardEvent(event).equals(KeyCode.Escape)) {
-				event.preventDefault();
-				event.stopPropagation();
-				this.input.value = '';
-			}
-		}));
-		this._register(dom.addDisposableListener(dom.getWindow(container), dom.EventType.KEY_DOWN, event => {
-			if (this.pickerAnchored && this.picker && new StandardKeyboardEvent(event).equals(KeyCode.Escape)) {
-				this.restoreInputFocusOnHide = true;
-				this.picker.value = '';
-			}
-		}, true));
-		this._register(dom.addDisposableListener(dom.getWindow(container), dom.EventType.POINTER_DOWN, event => {
-			if (this.pickerAnchored && dom.isHTMLElement(event.target) && event.target.closest('.monaco-sash')) {
-				this.picker?.hide();
-			}
-		}, true));
+		this.input = this._register(
+			new InputBox(container, undefined, {
+				ariaLabel: localize('emptyFileEditor.searchAriaLabel', 'Search files in the session workspace'),
+				placeholder: localize('emptyFileEditor.searchPlaceholder', 'Search files by name'),
+				inputBoxStyles: defaultInputBoxStyles
+			})
+		);
+		this._register(
+			this.input.onDidChange(value => {
+				if (!this.syncingInputValue && value.trim()) {
+					this.showPicker(value, this.input.element);
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this.input.inputElement, dom.EventType.FOCUS, () => {
+				this.announceAccessibilityHelpHint();
+				if (this.input.value.trim()) {
+					this.showPicker(this.input.value, this.input.element);
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this.input.inputElement, dom.EventType.KEY_DOWN, event => {
+				if (!this.picker && new StandardKeyboardEvent(event).equals(KeyCode.Escape)) {
+					event.preventDefault();
+					event.stopPropagation();
+					this.input.value = '';
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(
+				dom.getWindow(container),
+				dom.EventType.KEY_DOWN,
+				event => {
+					if (this.pickerAnchored && this.picker && new StandardKeyboardEvent(event).equals(KeyCode.Escape)) {
+						this.restoreInputFocusOnHide = true;
+						this.picker.value = '';
+					}
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				dom.getWindow(container),
+				dom.EventType.POINTER_DOWN,
+				event => {
+					if (this.pickerAnchored && dom.isHTMLElement(event.target) && event.target.closest('.monaco-sash')) {
+						this.picker?.hide();
+					}
+				},
+				true
+			)
+		);
 	}
 
 	setWorkspace(workspace: ISessionWorkspace | undefined): void {
@@ -132,21 +157,23 @@ export class EmptyFileEditorSearch extends Disposable {
 		const providerOptions: IAnythingQuickAccessProviderRunOptions = {
 			filesOnly: true,
 			includeOpenToSideButton: false,
-			fileSearchDelegate: this.createFileSearchDelegate(workspace, cacheKey, pickerLifetime.token),
+			fileSearchDelegate: this.createFileSearchDelegate(workspace, cacheKey, pickerLifetime.token)
 		};
 		const disposables = new DisposableStore();
 		this.pickerDisposables.value = disposables;
 		disposables.add(toDisposable(() => pickerLifetime.dispose(true)));
-		disposables.add(toDisposable(() => {
-			void this.searchService.clearCache(cacheKey);
-		}));
+		disposables.add(
+			toDisposable(() => {
+				void this.searchService.clearCache(cacheKey);
+			})
+		);
 		this.quickInputService.quickAccess.show(value, {
 			providerPrefix: '',
 			anchor,
 			anchorPosition: anchor ? 'overlay' : undefined,
 			preserveValue: false,
-			placeholder: localize('emptyFileEditor.searchPlaceholder', "Search files by name"),
-			providerOptions,
+			placeholder: localize('emptyFileEditor.searchPlaceholder', 'Search files by name'),
+			providerOptions
 		});
 		const currentQuickInput = this.quickInputService.currentQuickInput;
 		if (currentQuickInput?.type !== QuickInputType.QuickPick) {
@@ -160,35 +187,39 @@ export class EmptyFileEditorSearch extends Disposable {
 		// (window-wide while visible) to be visible to keybindings and accessibility help evaluated from the picker.
 		picker.contextKey = EmptyFileEditorSearchPickerFocusedContext.key;
 		disposables.add(toDisposable(() => picker.hide()));
-		disposables.add(Event.once(this.quickInputService.onHide)(() => {
-			if (this.picker !== picker) {
-				return;
-			}
-			const restoreInputFocus = this.restoreInputFocusOnHide;
-			this.restoreInputFocusOnHide = false;
-			if (anchor) {
-				this.container.style.visibility = '';
-			}
-			this.picker = undefined;
-			this.pickerAnchored = false;
-			this.pickerDisposables.clear();
-			if (restoreInputFocus) {
-				this.input.focus();
-			}
-		}));
+		disposables.add(
+			Event.once(this.quickInputService.onHide)(() => {
+				if (this.picker !== picker) {
+					return;
+				}
+				const restoreInputFocus = this.restoreInputFocusOnHide;
+				this.restoreInputFocusOnHide = false;
+				if (anchor) {
+					this.container.style.visibility = '';
+				}
+				this.picker = undefined;
+				this.pickerAnchored = false;
+				this.pickerDisposables.clear();
+				if (restoreInputFocus) {
+					this.input.focus();
+				}
+			})
+		);
 
-		picker.ariaLabel = localize('emptyFileEditor.searchAriaLabel', "Search files in the session workspace");
+		picker.ariaLabel = localize('emptyFileEditor.searchAriaLabel', 'Search files in the session workspace');
 		picker.ignoreFocusOut = false;
 		picker.valueSelection = [picker.value.length, picker.value.length];
 
 		if (anchor) {
-			disposables.add(picker.onDidChangeValue(value => {
-				this.setInputValue(value);
-				if (!value.trim()) {
-					this.restoreInputFocusOnHide = true;
-					picker.hide();
-				}
-			}));
+			disposables.add(
+				picker.onDidChangeValue(value => {
+					this.setInputValue(value);
+					if (!value.trim()) {
+						this.restoreInputFocusOnHide = true;
+						picker.hide();
+					}
+				})
+			);
 			this.container.style.visibility = 'hidden';
 		}
 		this.announceAccessibilityHelpHint();
@@ -215,11 +246,16 @@ export class EmptyFileEditorSearch extends Disposable {
 		}
 	}
 
-	private createFileSearchDelegate(workspace: ISessionWorkspace | undefined, cacheKey: string, lifetimeToken: CancellationToken): IAnythingQuickAccessFileSearchDelegate {
+	private createFileSearchDelegate(
+		workspace: ISessionWorkspace | undefined,
+		cacheKey: string,
+		lifetimeToken: CancellationToken
+	): IAnythingQuickAccessFileSearchDelegate {
 		const folders = workspace?.folders ?? [];
-		const isSearchable = (folder: ISessionFolder) => folder.workingDirectory.scheme === Schemas.file
-			|| folder.workingDirectory.scheme === Schemas.vscodeRemote
-			|| this.searchService.schemeHasFileSearchProvider(folder.workingDirectory.scheme);
+		const isSearchable = (folder: ISessionFolder) =>
+			folder.workingDirectory.scheme === Schemas.file ||
+			folder.workingDirectory.scheme === Schemas.vscodeRemote ||
+			this.searchService.schemeHasFileSearchProvider(folder.workingDirectory.scheme);
 		const searchableFolders = folders.filter(isSearchable);
 		const virtualFolders = folders.filter(folder => !isSearchable(folder));
 		let virtualFileIndex: Promise<IVirtualFileSearchIndex> | undefined;
@@ -240,31 +276,43 @@ export class EmptyFileEditorSearch extends Disposable {
 			search: (filePattern, token) => {
 				return this.searchFiles(searchableFolders, getVirtualFileIndex(), filePattern, cacheKey, token);
 			},
-			getItemDescription: resource => this.getItemDescription(workspace, resource),
+			getItemDescription: resource => this.getItemDescription(workspace, resource)
 		};
 	}
 
-	private async searchFiles(searchableFolders: readonly ISessionFolder[], virtualFileIndex: Promise<IVirtualFileSearchIndex>, filePattern: string, cacheKey: string, token: CancellationToken): Promise<ISearchComplete> {
+	private async searchFiles(
+		searchableFolders: readonly ISessionFolder[],
+		virtualFileIndex: Promise<IVirtualFileSearchIndex>,
+		filePattern: string,
+		cacheKey: string,
+		token: CancellationToken
+	): Promise<ISearchComplete> {
 		const [searchResult, virtualIndex] = await Promise.all([
 			searchableFolders.length
-				? this.searchService.fileSearch(this.fileQueryBuilder.file(searchableFolders.map((folder, index) => ({
-					uri: folder.workingDirectory,
-					name: folder.name,
-					index,
-				})), {
-					_reason: 'openFileHandler',
-					filePattern,
-					cacheKey,
-					sortByScore: true,
-					maxResults: MAX_SEARCH_RESULTS,
-				}), token)
+				? this.searchService.fileSearch(
+						this.fileQueryBuilder.file(
+							searchableFolders.map((folder, index) => ({
+								uri: folder.workingDirectory,
+								name: folder.name,
+								index
+							})),
+							{
+								_reason: 'openFileHandler',
+								filePattern,
+								cacheKey,
+								sortByScore: true,
+								maxResults: MAX_SEARCH_RESULTS
+							}
+						),
+						token
+					)
 				: Promise.resolve({ results: [], messages: [], limitHit: false } satisfies ISearchComplete),
 			virtualFileIndex.catch(error => {
 				if (!token.isCancellationRequested) {
 					this.logService.error('[EmptyFileEditorSearch] Failed to index a virtual workspace.', error);
 				}
 				return { entries: [], limitHit: false };
-			}),
+			})
 		]);
 		if (token.isCancellationRequested) {
 			return { results: [], messages: [], limitHit: false };
@@ -288,11 +336,15 @@ export class EmptyFileEditorSearch extends Disposable {
 		return {
 			results,
 			limitHit: searchResult.limitHit || virtualIndex.limitHit,
-			messages: searchResult.messages,
+			messages: searchResult.messages
 		};
 	}
 
-	private async createVirtualFileSearchIndex(workspace: ISessionWorkspace | undefined, folders: readonly ISessionFolder[], token: CancellationToken): Promise<IVirtualFileSearchIndex> {
+	private async createVirtualFileSearchIndex(
+		workspace: ISessionWorkspace | undefined,
+		folders: readonly ISessionFolder[],
+		token: CancellationToken
+	): Promise<IVirtualFileSearchIndex> {
 		const entries: IVirtualFileSearchEntry[] = [];
 		let limitHit = false;
 		let visitedEntries = 0;
@@ -300,8 +352,11 @@ export class EmptyFileEditorSearch extends Disposable {
 		const queue = folders.map(folder => ({
 			folder,
 			resource: folder.workingDirectory,
-			excludes: glob.parseExcludeExpression(getExcludes(this.configurationService.getValue<ISearchConfiguration>({ resource: folder.workingDirectory })) ?? {}, { trimForExclusions: true }),
-			isExcluded: false,
+			excludes: glob.parseExcludeExpression(
+				getExcludes(this.configurationService.getValue<ISearchConfiguration>({ resource: folder.workingDirectory })) ?? {},
+				{ trimForExclusions: true }
+			),
+			isExcluded: false
 		}));
 
 		for (let queueIndex = 0; queueIndex < queue.length && !token.isCancellationRequested; queueIndex++) {
@@ -321,12 +376,13 @@ export class EmptyFileEditorSearch extends Disposable {
 				}
 				throw error;
 			}
-			const children = stat.children?.slice().sort((first, second) => {
-				if (first.isDirectory !== second.isDirectory) {
-					return first.isDirectory ? -1 : 1;
-				}
-				return first.name.localeCompare(second.name);
-			}) ?? [];
+			const children =
+				stat.children?.slice().sort((first, second) => {
+					if (first.isDirectory !== second.isDirectory) {
+						return first.isDirectory ? -1 : 1;
+					}
+					return first.name.localeCompare(second.name);
+				}) ?? [];
 			const hasSibling = hasSiblingFn(() => children.map(child => child.name));
 
 			for (const child of children) {
@@ -342,7 +398,7 @@ export class EmptyFileEditorSearch extends Disposable {
 					basename: child.name,
 					isDirectory: child.isDirectory,
 					isParentExcluded: current.isExcluded,
-					hasSibling,
+					hasSibling
 				});
 				if (!isVisited) {
 					continue;
@@ -359,7 +415,7 @@ export class EmptyFileEditorSearch extends Disposable {
 					const folderName = this.getFolderName(workspace, current.folder);
 					entries.push({
 						resource: child.resource,
-						searchPath: folders.length > 1 ? `${folderName}/${path}` : path,
+						searchPath: folders.length > 1 ? `${folderName}/${path}` : path
 					});
 				}
 			}
@@ -375,8 +431,10 @@ export class EmptyFileEditorSearch extends Disposable {
 		const folders = workspace?.folders ?? [];
 		let folder: ISessionFolder | undefined;
 		for (const candidate of folders) {
-			if (this.uriIdentityService.extUri.isEqualOrParent(resource, candidate.workingDirectory)
-				&& (!folder || candidate.workingDirectory.path.length > folder.workingDirectory.path.length)) {
+			if (
+				this.uriIdentityService.extUri.isEqualOrParent(resource, candidate.workingDirectory) &&
+				(!folder || candidate.workingDirectory.path.length > folder.workingDirectory.path.length)
+			) {
 				folder = candidate;
 			}
 		}
@@ -385,9 +443,7 @@ export class EmptyFileEditorSearch extends Disposable {
 		}
 
 		const directory = relativePath(folder.workingDirectory, dirname(resource));
-		return folders.length > 1
-			? directory ? `${this.getFolderName(workspace, folder)}/${directory}` : this.getFolderName(workspace, folder)
-			: directory;
+		return folders.length > 1 ? (directory ? `${this.getFolderName(workspace, folder)}/${directory}` : this.getFolderName(workspace, folder)) : directory;
 	}
 
 	private getFolderName(workspace: ISessionWorkspace | undefined, folder: ISessionFolder): string {

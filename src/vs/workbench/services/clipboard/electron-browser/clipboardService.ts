@@ -12,7 +12,6 @@ import { VSBuffer } from '../../../../base/common/buffer.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 
 export class NativeClipboardService implements IClipboardService {
-
 	private static readonly FILE_FORMAT = 'code/file-list'; // Clipboard format for files
 
 	declare readonly _serviceBrand: undefined;
@@ -20,7 +19,7 @@ export class NativeClipboardService implements IClipboardService {
 	constructor(
 		@INativeHostService private readonly nativeHostService: INativeHostService,
 		@ILogService private readonly logService: ILogService
-	) { }
+	) {}
 
 	async triggerPaste(targetWindowId: number): Promise<void> {
 		this.logService.trace('NativeClipboardService#triggerPaste called');

@@ -43,17 +43,17 @@ export type ArtifactAvailability =
 	| { readonly kind: 'loading' }
 	| { readonly kind: 'stale' | 'unavailable' | 'error'; readonly reason: string; readonly observedAt?: number }
 	| {
-		readonly kind: 'authenticationRequired';
-		readonly reason: string;
-		readonly observedAt?: number;
-		/**
-		 * A secure page where the user grants the current credential the access it
-		 * lacks, such as GitHub's page authorizing it for an organization's single
-		 * sign-on. Signing in again would not grant it, so clients open this page
-		 * instead.
-		 */
-		readonly authorizationUrl?: string;
-	};
+			readonly kind: 'authenticationRequired';
+			readonly reason: string;
+			readonly observedAt?: number;
+			/**
+			 * A secure page where the user grants the current credential the access it
+			 * lacks, such as GitHub's page authorizing it for an organization's single
+			 * sign-on. Signing in again would not grant it, so clients open this page
+			 * instead.
+			 */
+			readonly authorizationUrl?: string;
+	  };
 
 export interface ArtifactIcon {
 	readonly id: string;
@@ -125,12 +125,15 @@ export interface ArtifactContributionView {
 	/** Actions relevant to the current resource state. Omit inapplicable actions; disable those temporarily blocked. */
 	readonly stateActions: readonly ArtifactActionView[];
 	readonly generalActions: readonly ArtifactActionView[];
-	readonly automationAvailability: readonly { readonly id: string; readonly available: boolean; readonly unavailableReason?: string; readonly enablement?: ArtifactActionAvailability }[];
+	readonly automationAvailability: readonly {
+		readonly id: string;
+		readonly available: boolean;
+		readonly unavailableReason?: string;
+		readonly enablement?: ArtifactActionAvailability;
+	}[];
 }
 
-export type ArtifactDetailsLink =
-	| { readonly kind: 'action'; readonly actionId: string }
-	| { readonly kind: 'automation'; readonly optionId: string };
+export type ArtifactDetailsLink = { readonly kind: 'action'; readonly actionId: string } | { readonly kind: 'automation'; readonly optionId: string };
 
 /** An action on one details item, such as rerunning a check. */
 export interface ArtifactItemActionDescriptor {
@@ -205,15 +208,16 @@ interface ArtifactAutomationOptionBase {
 	readonly consentVersion?: string;
 }
 
-export type ArtifactAutomationOption = ArtifactAutomationOptionBase & (
-	| { readonly kind: 'boolean'; readonly defaultValue: false }
-	| {
-		readonly kind: 'enum';
-		readonly choices: readonly { readonly value: string; readonly label: string; readonly description?: string }[];
-		readonly disabledValue: string;
-		readonly defaultValue: string;
-	}
-);
+export type ArtifactAutomationOption = ArtifactAutomationOptionBase &
+	(
+		| { readonly kind: 'boolean'; readonly defaultValue: false }
+		| {
+				readonly kind: 'enum';
+				readonly choices: readonly { readonly value: string; readonly label: string; readonly description?: string }[];
+				readonly disabledValue: string;
+				readonly defaultValue: string;
+		  }
+	);
 
 export interface ArtifactAutomationDisablement {
 	readonly reason: string;
@@ -225,10 +229,12 @@ export interface ArtifactAutomationDisablement {
 export type ArtifactActor =
 	| { readonly kind: 'user' }
 	| {
-		readonly kind: 'agent'; readonly chat: string; readonly turnId?: string;
-		/** The tool call ran without the person confirming it, for example under automatic tool approval. */
-		readonly autoApproved?: boolean;
-	};
+			readonly kind: 'agent';
+			readonly chat: string;
+			readonly turnId?: string;
+			/** The tool call ran without the person confirming it, for example under automatic tool approval. */
+			readonly autoApproved?: boolean;
+	  };
 
 export interface ArtifactAutomationConfiguration {
 	readonly revision: number;
@@ -276,7 +282,10 @@ export interface ArtifactAuthenticationRequest {
 
 /** Allows matching or resource creation to expose recovery without establishing an account binding. */
 export class ArtifactAuthenticationRequiredError extends Error {
-	constructor(message: string, readonly main: ArtifactMainPresentation) {
+	constructor(
+		message: string,
+		readonly main: ArtifactMainPresentation
+	) {
 		super(message);
 		this.name = 'ArtifactAuthenticationRequiredError';
 	}
@@ -313,7 +322,11 @@ export interface IArtifactIntegration<TResource extends IDisposable> {
 	readonly onDidChange?: Event<void>;
 	match(resource: URI, token: CancellationToken, artifact: ArtifactRecord): ArtifactResourceMatch | undefined | Promise<ArtifactResourceMatch | undefined>;
 	/** Supplies a challenge the client fulfills by authenticating with the coordinator that runs this integration. */
-	getAuthenticationRequest?(resource: URI, token: CancellationToken, artifact: ArtifactRecord): ArtifactAuthenticationRequest | Promise<ArtifactAuthenticationRequest>;
+	getAuthenticationRequest?(
+		resource: URI,
+		token: CancellationToken,
+		artifact: ArtifactRecord
+	): ArtifactAuthenticationRequest | Promise<ArtifactAuthenticationRequest>;
 	/** Signs in within this integration's own runtime, so its credentials never reach another coordinator. */
 	signIn?(resource: URI, token: CancellationToken, artifact: ArtifactRecord): Promise<void>;
 	createResource(match: ArtifactResourceMatch, context: IArtifactResourceContext, token: CancellationToken): Promise<TResource>;
@@ -338,22 +351,21 @@ export interface ArtifactActionDescriptor {
 	readonly consentVersion?: string;
 }
 
-export type ArtifactPreparation<T> =
-	| { readonly kind: 'ready'; readonly value: T }
-	| { readonly kind: 'skip'; readonly reason: string };
+export type ArtifactPreparation<T> = { readonly kind: 'ready'; readonly value: T } | { readonly kind: 'skip'; readonly reason: string };
 
-export type ArtifactAction = ArtifactActionDescriptor & (
-	| {
-		readonly kind: 'code';
-		readonly executionScope: 'resource' | 'resourceAndWorkspace';
-		prepare(context: IArtifactActionContext, token: CancellationToken): Promise<ArtifactPreparation<IArtifactCodeExecution>>;
-		reconcile?(context: IArtifactActionContext, token: CancellationToken): Promise<ArtifactReconciliation>;
-	}
-	| {
-		readonly kind: 'prompt';
-		prepare(context: IArtifactActionContext, token: CancellationToken): Promise<ArtifactPreparation<ArtifactPrompt>>;
-	}
-);
+export type ArtifactAction = ArtifactActionDescriptor &
+	(
+		| {
+				readonly kind: 'code';
+				readonly executionScope: 'resource' | 'resourceAndWorkspace';
+				prepare(context: IArtifactActionContext, token: CancellationToken): Promise<ArtifactPreparation<IArtifactCodeExecution>>;
+				reconcile?(context: IArtifactActionContext, token: CancellationToken): Promise<ArtifactReconciliation>;
+		  }
+		| {
+				readonly kind: 'prompt';
+				prepare(context: IArtifactActionContext, token: CancellationToken): Promise<ArtifactPreparation<ArtifactPrompt>>;
+		  }
+	);
 
 export interface IArtifactActionContext {
 	readonly authority: ArtifactAuthority;
@@ -368,13 +380,10 @@ export interface IArtifactCodeExecution {
 }
 
 export type ArtifactCodeResult =
-	| { readonly kind: 'completed'; readonly summary: string; readonly result?: ArtifactJsonValue }
-	| { readonly kind: 'skipped'; readonly reason: string };
+	{ readonly kind: 'completed'; readonly summary: string; readonly result?: ArtifactJsonValue } | { readonly kind: 'skipped'; readonly reason: string };
 
 export type ArtifactReconciliation =
-	| { readonly kind: 'completed'; readonly summary: string }
-	| { readonly kind: 'notExecuted' }
-	| { readonly kind: 'indeterminate'; readonly reason: string };
+	{ readonly kind: 'completed'; readonly summary: string } | { readonly kind: 'notExecuted' } | { readonly kind: 'indeterminate'; readonly reason: string };
 
 export interface ArtifactPrompt {
 	readonly text: string;
@@ -420,9 +429,7 @@ export interface IArtifactAutomationContext {
 
 export type ArtifactRunState = 'queued' | 'preparing' | 'blocked' | 'submitted' | 'running' | 'completed' | 'skipped' | 'failed' | 'cancelled' | 'interrupted';
 
-export type ArtifactPromptReceipt =
-	| { readonly kind: 'queued'; readonly queuedMessageId: string }
-	| { readonly kind: 'turn'; readonly turnId: string };
+export type ArtifactPromptReceipt = { readonly kind: 'queued'; readonly queuedMessageId: string } | { readonly kind: 'turn'; readonly turnId: string };
 
 export interface ArtifactRun {
 	readonly id: string;
@@ -488,7 +495,9 @@ export interface ArtifactSnapshot {
 
 /** The contribution of the integration that presents an artifact's main part, if any. */
 export function getArtifactMainContribution(snapshot: ArtifactSnapshot): ArtifactContributionSnapshot | undefined {
-	return snapshot.mainIntegrationId === undefined ? undefined : snapshot.contributions.find(contribution => contribution.integrationId === snapshot.mainIntegrationId);
+	return snapshot.mainIntegrationId === undefined
+		? undefined
+		: snapshot.contributions.find(contribution => contribution.integrationId === snapshot.mainIntegrationId);
 }
 
 export interface IArtifactModel {
@@ -528,12 +537,17 @@ export interface ArtifactIntegrationDescriptor {
 	readonly automationOptions: readonly { readonly id: string; readonly label: string }[];
 }
 
-export function toArtifactIntegrationDescriptor(integration: { readonly id: string; readonly label: string; readonly description?: string; readonly options: readonly ArtifactAutomationOption[] }): ArtifactIntegrationDescriptor {
+export function toArtifactIntegrationDescriptor(integration: {
+	readonly id: string;
+	readonly label: string;
+	readonly description?: string;
+	readonly options: readonly ArtifactAutomationOption[];
+}): ArtifactIntegrationDescriptor {
 	return {
 		id: integration.id,
 		label: integration.label,
 		...(integration.description ? { description: integration.description } : {}),
-		automationOptions: integration.options.map(option => ({ id: option.id, label: option.label })),
+		automationOptions: integration.options.map(option => ({ id: option.id, label: option.label }))
 	};
 }
 
@@ -541,8 +555,9 @@ export function getArtifactActionAvailability(action: ArtifactActionView, chat: 
 	if (!action.enabled || !action.chatAvailability) {
 		return action;
 	}
-	return chat !== undefined && Object.hasOwn(action.chatAvailability, chat) ? action.chatAvailability[chat]
-		: { enabled: false, disabledReason: localize('artifactInvokingChatUnavailable', "This action is not available in the invoking chat.") };
+	return chat !== undefined && Object.hasOwn(action.chatAvailability, chat)
+		? action.chatAvailability[chat]
+		: { enabled: false, disabledReason: localize('artifactInvokingChatUnavailable', 'This action is not available in the invoking chat.') };
 }
 
 /** Who started a run: a person, an agent through its tools, or an automation rule. */
@@ -561,5 +576,7 @@ export function artifactOptionDisabledValue(option: ArtifactAutomationOption): b
 }
 
 export function isArtifactOptionEnabled(option: ArtifactAutomationOption, value: boolean | string | undefined): boolean {
-	return option.kind === 'boolean' ? value === true : typeof value === 'string' && value !== option.disabledValue && option.choices.some(choice => choice.value === value);
+	return option.kind === 'boolean'
+		? value === true
+		: typeof value === 'string' && value !== option.disabledValue && option.choices.some(choice => choice.value === value);
 }

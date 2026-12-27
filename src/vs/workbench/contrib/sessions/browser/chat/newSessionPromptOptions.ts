@@ -25,7 +25,12 @@ import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { asCssVariable } from '../../../../../platform/theme/common/colorUtils.js';
 import { ChatInputStackSlot, setChatInputStackSlot } from '../../../chat/browser/widget/input/chatInputStack.js';
-import { INewSessionPromptOption, INewSessionPromptOptionsController, NEW_SESSION_PROMPT_TYPING_DURATION_MS, NewSessionPromptOptionsState } from '../newSessionComposerService.js';
+import {
+	INewSessionPromptOption,
+	INewSessionPromptOptionsController,
+	NEW_SESSION_PROMPT_TYPING_DURATION_MS,
+	NewSessionPromptOptionsState
+} from '../newSessionComposerService.js';
 import { PromptTemplatePlaceholderController } from './promptTemplatePlaceholder.js';
 import { animatePromptTyping, IPromptTypingAnimation } from './promptTypingAnimation.js';
 
@@ -38,7 +43,7 @@ const promptOptionButtonStyles: IButtonStyles = {
 	buttonSecondaryHoverBackground: undefined,
 	buttonSecondaryForeground: undefined,
 	buttonSecondaryBorder: undefined,
-	buttonBorder: undefined,
+	buttonBorder: undefined
 };
 
 interface IPromptOptionButton {
@@ -66,11 +71,11 @@ export class NewSessionPromptOptionsWidget extends Disposable {
 	constructor(
 		private readonly _container: HTMLElement,
 		private readonly _options: INewSessionPromptOptionsWidgetOptions,
-		@IHoverService private readonly _hoverService: IHoverService,
+		@IHoverService private readonly _hoverService: IHoverService
 	) {
 		super();
 
-		const title = localize('newSessionPromptOptions.title', "Send your first prompt");
+		const title = localize('newSessionPromptOptions.title', 'Send your first prompt');
 		this.element = dom.append(this._container, dom.$('.new-session-prompt-options'));
 		this.element.role = 'group';
 		this.element.ariaLabel = title;
@@ -78,13 +83,11 @@ export class NewSessionPromptOptionsWidget extends Disposable {
 		dom.append(header, dom.$('h2.new-session-prompt-options-title')).textContent = title;
 		const actionBar = this._register(new ActionBar(header));
 		actionBar.getContainer().classList.add('new-session-prompt-options-actions');
-		const closeAction = this._register(new Action(
-			'newSessionPromptOptions.close',
-			localize('newSessionPromptOptions.close', "Close"),
-			ThemeIcon.asClassName(Codicon.close),
-			true,
-			() => this._options.onDidClose(),
-		));
+		const closeAction = this._register(
+			new Action('newSessionPromptOptions.close', localize('newSessionPromptOptions.close', 'Close'), ThemeIcon.asClassName(Codicon.close), true, () =>
+				this._options.onDidClose()
+			)
+		);
 		actionBar.push(closeAction, { icon: true, label: false });
 		this._optionsContainer = dom.append(this.element, dom.$('.new-session-prompt-options-list'));
 		this._setVisible(false);
@@ -159,21 +162,25 @@ export class NewSessionPromptOptionsWidget extends Disposable {
 		const buttons: IPromptOptionButton[] = [];
 		for (const option of options) {
 			const fullTitle = getFullTitle(option);
-			const ariaLabel = localize('newSessionPromptOptions.optionAriaLabel', "{0}: {1}", fullTitle, option.description);
-			const button = store.add(new Button(this._optionsContainer, {
-				...promptOptionButtonStyles,
-				ariaLabel,
-			}));
-			const hoverContent = new MarkdownString()
-				.appendMarkdown('**')
-				.appendText(fullTitle)
-				.appendMarkdown('**\n\n')
-				.appendText(option.description);
-			store.add(this._hoverService.setupDelayedHover(button.element, {
-				content: hoverContent,
-				style: HoverStyle.Pointer,
-				position: { hoverPosition: HoverPosition.BELOW },
-			}, this._hoverLifecycleOptions));
+			const ariaLabel = localize('newSessionPromptOptions.optionAriaLabel', '{0}: {1}', fullTitle, option.description);
+			const button = store.add(
+				new Button(this._optionsContainer, {
+					...promptOptionButtonStyles,
+					ariaLabel
+				})
+			);
+			const hoverContent = new MarkdownString().appendMarkdown('**').appendText(fullTitle).appendMarkdown('**\n\n').appendText(option.description);
+			store.add(
+				this._hoverService.setupDelayedHover(
+					button.element,
+					{
+						content: hoverContent,
+						style: HoverStyle.Pointer,
+						position: { hoverPosition: HoverPosition.BELOW }
+					},
+					this._hoverLifecycleOptions
+				)
+			);
 			button.element.classList.add('new-session-prompt-option');
 			button.checked = false;
 			button.element.classList.toggle('has-title-detail', !!option.titleDetail);
@@ -196,9 +203,11 @@ export class NewSessionPromptOptionsWidget extends Disposable {
 				actionIcon.ariaHidden = 'true';
 			}
 			dom.append(button.element, dom.$('.new-session-prompt-option-description')).textContent = option.description;
-			store.add(button.onDidClick(() => {
-				void this._select(option);
-			}));
+			store.add(
+				button.onDidClick(() => {
+					void this._select(option);
+				})
+			);
 			buttons.push({ option, button });
 		}
 		this._buttons = buttons;
@@ -219,7 +228,7 @@ export class NewSessionPromptOptionsWidget extends Disposable {
 		this._selecting = true;
 		this._updateButtons();
 		try {
-			if (!await this._options.selectOption(option, expectedInput, animate)) {
+			if (!(await this._options.selectOption(option, expectedInput, animate))) {
 				this._selectedOptionId = previousSelectedOptionId;
 			} else {
 				this._options.onDidSelectOption(option);
@@ -263,7 +272,6 @@ function getFullTitle(option: INewSessionPromptOption): string {
  * composer inputs so they present prompt options identically.
  */
 export class NewSessionPromptOptionsPresenter extends Disposable {
-
 	private _editor: ICodeEditor | undefined;
 	private readonly _promptTemplatePlaceholder = this._register(new MutableDisposable<PromptTemplatePlaceholderController>());
 	private readonly _promptOptionsWidget = this._register(new MutableDisposable<NewSessionPromptOptionsWidget>());
@@ -277,7 +285,7 @@ export class NewSessionPromptOptionsPresenter extends Disposable {
 	constructor(
 		private readonly _focusInput: () => void,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly _accessibilityService: IAccessibilityService
 	) {
 		super();
 	}
@@ -289,7 +297,7 @@ export class NewSessionPromptOptionsPresenter extends Disposable {
 	attach(editor: ICodeEditor, container: HTMLElement, insertBefore?: HTMLElement): void {
 		this._editor = editor;
 		this._promptTemplatePlaceholder.value = new PromptTemplatePlaceholderController(editor, () => this._promptTypingAnimation.value?.complete());
-		const widget = this._promptOptionsWidget.value = this._instantiationService.createInstance(NewSessionPromptOptionsWidget, container, {
+		const widget = (this._promptOptionsWidget.value = this._instantiationService.createInstance(NewSessionPromptOptionsWidget, container, {
 			selectOption: async (option, expectedInput, animate) => {
 				// Mark the selection as it begins: the widget only reports it once the prompt
 				// animation completes, and a streamed update in between would clear it.
@@ -300,13 +308,13 @@ export class NewSessionPromptOptionsPresenter extends Disposable {
 					: this._replacePrompt(option.prompt, option.placeholder, expectedInput);
 				const generatedValue = option.placeholder ? option.prompt.replace(option.placeholder, '') : option.prompt;
 				if (inserted && (editor.getValue() === option.prompt || editor.getValue() === generatedValue)) {
-					aria.status(localize('newSessionPromptOptions.inserted', "Inserted prompt: {0}", option.title));
+					aria.status(localize('newSessionPromptOptions.inserted', 'Inserted prompt: {0}', option.title));
 				}
 				return inserted;
 			},
 			onDidSelectOption: option => this._promptOptionsController?.onDidSelectOption(option),
-			onDidClose: () => this._dismissPromptOptions(),
-		});
+			onDidClose: () => this._dismissPromptOptions()
+		}));
 		insertBefore?.before(widget.element);
 		widget.setState(this._promptOptionsState);
 		widget.setInputValue(editor.getValue());
@@ -332,18 +340,23 @@ export class NewSessionPromptOptionsPresenter extends Disposable {
 		this._promptTemplatePlaceholder.value?.setPlaceholder(placeholder);
 		const targetWindow = dom.getWindow(editor.getDomNode());
 		const effectiveDuration = this._accessibilityService.isMotionReduced() || this._accessibilityService.isScreenReaderOptimized() ? 0 : durationMs;
-		const animation = animatePromptTyping({
-			getValue: () => model.getValue(),
-			setValue: value => {
-				model.setValue(value);
-				const lastLine = model.getLineCount();
-				editor.setPosition({ lineNumber: lastLine, column: model.getLineMaxColumn(lastLine) });
+		const animation = animatePromptTyping(
+			{
+				getValue: () => model.getValue(),
+				setValue: value => {
+					model.setValue(value);
+					const lastLine = model.getLineCount();
+					editor.setPosition({ lineNumber: lastLine, column: model.getLineMaxColumn(lastLine) });
+				},
+				onDidChange: listener => model.onDidChangeContent(() => listener())
 			},
-			onDidChange: listener => model.onDidChangeContent(() => listener()),
-		}, text, effectiveDuration, {
-			now: () => targetWindow.performance.now(),
-			schedule: callback => dom.scheduleAtNextAnimationFrame(targetWindow, callback),
-		});
+			text,
+			effectiveDuration,
+			{
+				now: () => targetWindow.performance.now(),
+				schedule: callback => dom.scheduleAtNextAnimationFrame(targetWindow, callback)
+			}
+		);
 		this._promptTypingAnimation.value = animation;
 		const cancellationListener = token.onCancellationRequested(() => {
 			if (this._promptTypingAnimation.value === animation) {
@@ -426,7 +439,7 @@ export class NewSessionPromptOptionsPresenter extends Disposable {
 		this._cancelPromptOptionsRefresh(false);
 		this.showPromptOptions(undefined);
 		this._focusInput();
-		aria.status(localize('newSessionPromptOptions.closed', "Prompt options closed"));
+		aria.status(localize('newSessionPromptOptions.closed', 'Prompt options closed'));
 		controller?.onDidClose();
 	}
 

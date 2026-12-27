@@ -42,7 +42,7 @@ export function readVoiceGlowIntensity(analyser: AnalyserNode | null, dataArray:
 	for (let i = 0; i < dataArray.value.length; i++) {
 		sum += dataArray.value[i];
 	}
-	return Math.min(1, (sum / dataArray.value.length) / 80);
+	return Math.min(1, sum / dataArray.value.length / 80);
 }
 
 // --- Theme-derived colors ------------------------------------------------
@@ -63,7 +63,7 @@ const VOICE_GLOW_FALLBACK = Color.fromHex('#58A6FF');
 export const DEFAULT_VOICE_GLOW_COLORS: IVoiceGlowColors = {
 	listening: VOICE_GLOW_FALLBACK,
 	speaking: VOICE_GLOW_FALLBACK,
-	background: Color.fromHex('#3C3C3C'),
+	background: Color.fromHex('#3C3C3C')
 };
 
 /**
@@ -75,7 +75,7 @@ export function resolveVoiceGlowColors(theme: Pick<IColorTheme, 'getColor'>): IV
 	return {
 		listening: accent,
 		speaking: accent,
-		background: theme.getColor(inputBackground) ?? DEFAULT_VOICE_GLOW_COLORS.background,
+		background: theme.getColor(inputBackground) ?? DEFAULT_VOICE_GLOW_COLORS.background
 	};
 }
 
@@ -98,7 +98,7 @@ const RIM_SAT_MAX = 96;
  */
 const RIM_LIGHTNESS = {
 	dark: { cool: 56, warm: 72 },
-	light: { cool: 72, warm: 72 },
+	light: { cool: 72, warm: 72 }
 } as const;
 
 /**
@@ -119,17 +119,14 @@ const RIM_HUE_SHIFT = { cool: -10, warm: 7 } as const;
  */
 export function resolveVoiceRimAccent(accent: Color, mood: VoiceRimMood, theme: GlowThemeKind, background?: Color): IVoiceRimAccent {
 	const { h, s } = accent.hsla;
-	const tuned = new Color(new HSLA(
-		(h + RIM_HUE_SHIFT[mood] + 360) % 360,
-		Math.min(RIM_SAT_MAX, Math.max(RIM_SAT_MIN, s * 100)) / 100,
-		RIM_LIGHTNESS[theme][mood] / 100,
-		1,
-	));
+	const tuned = new Color(
+		new HSLA((h + RIM_HUE_SHIFT[mood] + 360) % 360, Math.min(RIM_SAT_MAX, Math.max(RIM_SAT_MIN, s * 100)) / 100, RIM_LIGHTNESS[theme][mood] / 100, 1)
+	);
 	const contrasted = (background ?? (theme === 'light' ? Color.white : DEFAULT_VOICE_GLOW_COLORS.background)).ensureConstrast(tuned, 3);
 	return {
 		hue: contrasted.hsla.h,
 		saturation: Math.round(contrasted.hsla.s * 100),
-		lightness: Math.round(contrasted.hsla.l * 100),
+		lightness: Math.round(contrasted.hsla.l * 100)
 	};
 }
 

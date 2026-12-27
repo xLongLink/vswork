@@ -13,7 +13,7 @@ import { INotebookCellExecution } from './notebookExecutionStateService.js';
 export enum CellExecutionUpdateType {
 	Output = 1,
 	OutputItems = 2,
-	ExecutionState = 3,
+	ExecutionState = 3
 }
 
 export interface ICellExecuteOutputEdit {

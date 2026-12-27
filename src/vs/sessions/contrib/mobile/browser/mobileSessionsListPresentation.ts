@@ -22,28 +22,35 @@ export class MobileSessionsListPresentation implements ISessionsListPresentation
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
-		@IAgentHostFilterService private readonly hostFilterService: IAgentHostFilterService,
-	) { }
+		@IAgentHostFilterService private readonly hostFilterService: IAgentHostFilterService
+	) {}
 
 	editName(kind: SessionNameKind, value: string, _editInline: () => boolean, accept: (value: string) => void | Promise<void>): boolean {
-		void this.promptForName(kind, value).then(async name => {
-			if (name !== undefined) {
-				await accept(name);
-			}
-		}).catch(onUnexpectedError);
+		void this.promptForName(kind, value)
+			.then(async name => {
+				if (name !== undefined) {
+					await accept(name);
+				}
+			})
+			.catch(onUnexpectedError);
 		return true;
 	}
 
 	private async promptForName(kind: SessionNameKind, value: string): Promise<string | undefined> {
 		const titles: Record<SessionNameKind, string> = {
-			newGroup: localize('newGroup', "Name Group"),
-			group: localize('renameGroup', "Rename Group"),
-			session: localize('renameSession', "Rename Session"),
-			chat: localize('renameChat', "Rename Chat"),
+			newGroup: localize('newGroup', 'Name Group'),
+			group: localize('renameGroup', 'Rename Group'),
+			session: localize('renameSession', 'Rename Session'),
+			chat: localize('renameChat', 'Rename Chat')
 		};
-		return (await this.quickInputService.input({
-			title: titles[kind], value, valueSelection: [0, value.length], placeHolder: localize('name', "Name"),
-		}))?.trim();
+		return (
+			await this.quickInputService.input({
+				title: titles[kind],
+				value,
+				valueSelection: [0, value.length],
+				placeHolder: localize('name', 'Name')
+			})
+		)?.trim();
 	}
 
 	renderHeader(container: HTMLElement): IDisposable {
@@ -56,7 +63,7 @@ export class MobileSessionsListPresentation implements ISessionsListPresentation
 			refresh: async () => {
 				refresh();
 				await this.hostFilterService.rediscover();
-			},
+			}
 		});
 	}
 }

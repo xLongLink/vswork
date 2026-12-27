@@ -4,7 +4,16 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { NotificationsModel, NotificationViewItem, INotificationChangeEvent, NotificationChangeType, NotificationViewItemContentChangeKind, IStatusMessageChangeEvent, StatusMessageChangeType, INotificationsFilter } from '../../common/notifications.js';
+import {
+	NotificationsModel,
+	NotificationViewItem,
+	INotificationChangeEvent,
+	NotificationChangeType,
+	NotificationViewItemContentChangeKind,
+	IStatusMessageChangeEvent,
+	StatusMessageChangeType,
+	INotificationsFilter
+} from '../../common/notifications.js';
 import { Action } from '../../../base/common/actions.js';
 import { INotification, Severity, NotificationsFilter, NotificationPriority } from '../../../platform/notification/common/notification.js';
 import { createErrorWithActions } from '../../../base/common/errorMessage.js';
@@ -15,7 +24,6 @@ import { legacyExtensionLinkParsing } from '../../../platform/notification/commo
 import { NotificationText } from '../../../platform/notification/common/notificationMessage.js';
 
 suite('Notifications', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const noFilter: INotificationsFilter = { global: NotificationsFilter.OFF, sources: new Map() };
 
@@ -30,23 +38,29 @@ suite('Notifications', () => {
 		const items = [
 			createItem({ severity: Severity.Info, message }),
 			createItem({ severity: Severity.Error, message: new Error(message) }),
-			createItem({ severity: Severity.Warning, message }),
+			createItem({ severity: Severity.Warning, message })
 		];
 
-		assert.deepStrictEqual(items.map(item => ({
-			raw: item.message.raw,
-			nodes: item.message.linkedText.nodes
-		})), items.map(() => ({ raw: message, nodes: [message] })));
+		assert.deepStrictEqual(
+			items.map(item => ({
+				raw: item.message.raw,
+				nodes: item.message.linkedText.nodes
+			})),
+			items.map(() => ({ raw: message, nodes: [message] }))
+		);
 	});
 
 	test('does not accept boolean or lookalike legacy parsing capabilities at runtime', () => {
 		const message = '[Open](command:unexpected)';
-		const nodes = [true, {}, Symbol('legacyExtensionLinkParsing')].map(capability => createItem({
-			severity: Severity.Info,
-			message,
-			// @ts-expect-error Only the extension bridge capability can enable legacy parsing.
-			legacyExtensionLinkParsing: capability,
-		}).message.linkedText.nodes);
+		const nodes = [true, {}, Symbol('legacyExtensionLinkParsing')].map(
+			capability =>
+				createItem({
+					severity: Severity.Info,
+					message,
+					// @ts-expect-error Only the extension bridge capability can enable legacy parsing.
+					legacyExtensionLinkParsing: capability
+				}).message.linkedText.nodes
+		);
 		assert.deepStrictEqual(nodes, [[message], [message], [message]]);
 	});
 
@@ -56,13 +70,16 @@ suite('Notifications', () => {
 		const message = NotificationText.format('Cannot open {0}. {1}', filename, NotificationText.link(link.label, link.href, link.title));
 		const item = createItem({ severity: Severity.Error, message });
 
-		assert.deepStrictEqual({
-			raw: item.message.raw,
-			nodes: item.message.linkedText.nodes,
-		}, {
-			raw: `Cannot open ${filename}. ${filename}`,
-			nodes: [`Cannot open ${filename}. `, link],
-		});
+		assert.deepStrictEqual(
+			{
+				raw: item.message.raw,
+				nodes: item.message.linkedText.nodes
+			},
+			{
+				raw: `Cannot open ${filename}. ${filename}`,
+				nodes: [`Cannot open ${filename}. `, link]
+			}
+		);
 	});
 
 	test('updating a structured message with plain text removes links even when the text is unchanged', () => {
@@ -73,13 +90,16 @@ suite('Notifications', () => {
 		item.updateMessage('Details');
 		item.updateMessage('Details');
 
-		assert.deepStrictEqual({
-			nodes: item.message.linkedText.nodes,
-			changes
-		}, {
-			nodes: ['Details'],
-			changes: [NotificationViewItemContentChangeKind.MESSAGE]
-		});
+		assert.deepStrictEqual(
+			{
+				nodes: item.message.linkedText.nodes,
+				changes
+			},
+			{
+				nodes: ['Details'],
+				changes: [NotificationViewItemContentChangeKind.MESSAGE]
+			}
+		);
 	});
 
 	test('updates link targets without requiring a label change', () => {
@@ -90,13 +110,16 @@ suite('Notifications', () => {
 		item.updateMessage(NotificationText.link('Details', 'command:second'));
 		item.updateMessage(NotificationText.link('Details', 'command:second'));
 
-		assert.deepStrictEqual({
-			nodes: item.message.linkedText.nodes,
-			changes
-		}, {
-			nodes: [{ label: 'Details', href: 'command:second' }],
-			changes: [NotificationViewItemContentChangeKind.MESSAGE]
-		});
+		assert.deepStrictEqual(
+			{
+				nodes: item.message.linkedText.nodes,
+				changes
+			},
+			{
+				nodes: [{ label: 'Details', href: 'command:second' }],
+				changes: [NotificationViewItemContentChangeKind.MESSAGE]
+			}
+		);
 	});
 
 	test('does not deduplicate literal text and different links with the same label', () => {
@@ -105,29 +128,28 @@ suite('Notifications', () => {
 		const duplicate = createItem({ severity: Severity.Info, message: NotificationText.link('Details', 'command:first') });
 		const second = createItem({ severity: Severity.Info, message: NotificationText.link('Details', 'command:second') });
 
-		assert.deepStrictEqual([
-			literal.equals(first),
-			first.equals(second),
-			first.equals(duplicate),
-		], [false, false, true]);
+		assert.deepStrictEqual([literal.equals(first), first.equals(second), first.equals(duplicate)], [false, false, true]);
 	});
 
 	test('preserves legacy link parsing and updates with the extension capability', () => {
 		const item = createItem({
 			severity: Severity.Info,
 			message: '  [Show Logs](command:python.viewOutput)\r\n[Help](https://example.com)  ',
-			legacyExtensionLinkParsing,
+			legacyExtensionLinkParsing
 		});
 		const initial = item.message.linkedText.nodes;
 		item.updateMessage('[Check details](command:java.show.server.task.status "Build Status")');
 
-		assert.deepStrictEqual({
-			initial,
-			updated: item.message.linkedText.nodes,
-		}, {
-			initial: [{ label: 'Show Logs', href: 'command:python.viewOutput' }, ' ', { label: 'Help', href: 'https://example.com' }],
-			updated: [{ label: 'Check details', href: 'command:java.show.server.task.status', title: 'Build Status' }]
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				updated: item.message.linkedText.nodes
+			},
+			{
+				initial: [{ label: 'Show Logs', href: 'command:python.viewOutput' }, ' ', { label: 'Help', href: 'https://example.com' }],
+				updated: [{ label: 'Check details', href: 'command:java.show.server.task.status', title: 'Build Status' }]
+			}
+		);
 	});
 
 	test('normalizes and truncates messages while preserving the original text', () => {
@@ -135,15 +157,21 @@ suite('Notifications', () => {
 		const item = createItem({ severity: Severity.Info, message });
 		const legacy = createItem({ severity: Severity.Info, message: `${'x'.repeat(995)}[Open](command:unexpected)`, legacyExtensionLinkParsing });
 
-		assert.deepStrictEqual({
-			raw: item.message.raw,
-			displayed: item.message.linkedText.toString(),
-			legacyNodes: legacy.message.linkedText.nodes,
-		}, {
-			raw: message,
-			displayed: `${message.substring(0, 1000).replace(/\r\n|\n|\r/g, ' ').trimStart()}...`,
-			legacyNodes: [`${'x'.repeat(995)}[Open...`],
-		});
+		assert.deepStrictEqual(
+			{
+				raw: item.message.raw,
+				displayed: item.message.linkedText.toString(),
+				legacyNodes: legacy.message.linkedText.nodes
+			},
+			{
+				raw: message,
+				displayed: `${message
+					.substring(0, 1000)
+					.replace(/\r\n|\n|\r/g, ' ')
+					.trimStart()}...`,
+				legacyNodes: [`${'x'.repeat(995)}[Open...`]
+			}
+		);
 	});
 
 	test('truncates structured labels without changing link targets', () => {
@@ -153,11 +181,7 @@ suite('Notifications', () => {
 			message: NotificationText.concat('x'.repeat(999), NotificationText.link('Details', href))
 		});
 
-		assert.deepStrictEqual(item.message.linkedText.nodes, [
-			'x'.repeat(999),
-			{ label: 'D', href },
-			'...'
-		]);
+		assert.deepStrictEqual(item.message.linkedText.nodes, ['x'.repeat(999), { label: 'D', href }, '...']);
 	});
 
 	test('shows structured status messages as plain text', () => {
@@ -170,7 +194,6 @@ suite('Notifications', () => {
 	});
 
 	test('Items', () => {
-
 		// Invalid
 		assert.ok(!NotificationViewItem.create({ severity: Severity.Error, message: '' }, noFilter));
 		assert.ok(!NotificationViewItem.create({ severity: Severity.Error, message: null! }, noFilter));
@@ -180,8 +203,19 @@ suite('Notifications', () => {
 		const item2 = NotificationViewItem.create({ severity: Severity.Error, message: 'Error Message' }, noFilter)!;
 		const item3 = NotificationViewItem.create({ severity: Severity.Info, message: 'Info Message' }, noFilter)!;
 		const item4 = NotificationViewItem.create({ severity: Severity.Error, message: 'Error Message', source: 'Source' }, noFilter)!;
-		const item5 = NotificationViewItem.create({ severity: Severity.Error, message: 'Error Message', actions: { primary: [disposables.add(new Action('id', 'label'))] } }, noFilter)!;
-		const item6 = NotificationViewItem.create({ severity: Severity.Error, message: 'Error Message', actions: { primary: [disposables.add(new Action('id', 'label'))] }, progress: { infinite: true } }, noFilter)!;
+		const item5 = NotificationViewItem.create(
+			{ severity: Severity.Error, message: 'Error Message', actions: { primary: [disposables.add(new Action('id', 'label'))] } },
+			noFilter
+		)!;
+		const item6 = NotificationViewItem.create(
+			{
+				severity: Severity.Error,
+				message: 'Error Message',
+				actions: { primary: [disposables.add(new Action('id', 'label'))] },
+				progress: { infinite: true }
+			},
+			noFilter
+		)!;
 
 		assert.strictEqual(item1.equals(item1), true);
 		assert.strictEqual(item2.equals(item2), true);
@@ -212,9 +246,11 @@ suite('Notifications', () => {
 
 		// Events
 		let called = 0;
-		disposables.add(item1.onDidChangeExpansion(() => {
-			called++;
-		}));
+		disposables.add(
+			item1.onDidChangeExpansion(() => {
+				called++;
+			})
+		);
 
 		item1.expand();
 		item1.expand();
@@ -224,11 +260,13 @@ suite('Notifications', () => {
 		assert.strictEqual(called, 2);
 
 		called = 0;
-		disposables.add(item1.onDidChangeContent(e => {
-			if (e.kind === NotificationViewItemContentChangeKind.PROGRESS) {
-				called++;
-			}
-		}));
+		disposables.add(
+			item1.onDidChangeContent(e => {
+				if (e.kind === NotificationViewItemContentChangeKind.PROGRESS) {
+					called++;
+				}
+			})
+		);
 
 		item1.progress.infinite();
 		item1.progress.done();
@@ -236,38 +274,46 @@ suite('Notifications', () => {
 		assert.strictEqual(called, 2);
 
 		called = 0;
-		disposables.add(item1.onDidChangeContent(e => {
-			if (e.kind === NotificationViewItemContentChangeKind.MESSAGE) {
-				called++;
-			}
-		}));
+		disposables.add(
+			item1.onDidChangeContent(e => {
+				if (e.kind === NotificationViewItemContentChangeKind.MESSAGE) {
+					called++;
+				}
+			})
+		);
 
 		item1.updateMessage('message update');
 
 		called = 0;
-		disposables.add(item1.onDidChangeContent(e => {
-			if (e.kind === NotificationViewItemContentChangeKind.SEVERITY) {
-				called++;
-			}
-		}));
+		disposables.add(
+			item1.onDidChangeContent(e => {
+				if (e.kind === NotificationViewItemContentChangeKind.SEVERITY) {
+					called++;
+				}
+			})
+		);
 
 		item1.updateSeverity(Severity.Error);
 
 		called = 0;
-		disposables.add(item1.onDidChangeContent(e => {
-			if (e.kind === NotificationViewItemContentChangeKind.ACTIONS) {
-				called++;
-			}
-		}));
+		disposables.add(
+			item1.onDidChangeContent(e => {
+				if (e.kind === NotificationViewItemContentChangeKind.ACTIONS) {
+					called++;
+				}
+			})
+		);
 
 		item1.updateActions({ primary: [disposables.add(new Action('id2', 'label'))] });
 
 		assert.strictEqual(called, 1);
 
 		called = 0;
-		disposables.add(item1.onDidChangeVisibility(e => {
-			called++;
-		}));
+		disposables.add(
+			item1.onDidChangeVisibility(e => {
+				called++;
+			})
+		);
 
 		item1.updateVisibility(true);
 		item1.updateVisibility(false);
@@ -276,34 +322,57 @@ suite('Notifications', () => {
 		assert.strictEqual(called, 2);
 
 		called = 0;
-		disposables.add(item1.onDidClose(() => {
-			called++;
-		}));
+		disposables.add(
+			item1.onDidClose(() => {
+				called++;
+			})
+		);
 
 		item1.close();
 		assert.strictEqual(called, 1);
 
 		// Error with Action
-		const item7 = NotificationViewItem.create({ severity: Severity.Error, message: createErrorWithActions('Hello Error', [disposables.add(new Action('id', 'label'))]) }, noFilter)!;
+		const item7 = NotificationViewItem.create(
+			{ severity: Severity.Error, message: createErrorWithActions('Hello Error', [disposables.add(new Action('id', 'label'))]) },
+			noFilter
+		)!;
 		assert.strictEqual(item7.actions!.primary!.length, 1);
 
 		// Filter
-		const item8 = NotificationViewItem.create({ severity: Severity.Error, message: 'Error Message' }, { global: NotificationsFilter.OFF, sources: new Map() })!;
+		const item8 = NotificationViewItem.create(
+			{ severity: Severity.Error, message: 'Error Message' },
+			{ global: NotificationsFilter.OFF, sources: new Map() }
+		)!;
 		assert.strictEqual(item8.priority, NotificationPriority.DEFAULT);
 
-		const item9 = NotificationViewItem.create({ severity: Severity.Error, message: 'Error Message' }, { global: NotificationsFilter.ERROR, sources: new Map() })!;
+		const item9 = NotificationViewItem.create(
+			{ severity: Severity.Error, message: 'Error Message' },
+			{ global: NotificationsFilter.ERROR, sources: new Map() }
+		)!;
 		assert.strictEqual(item9.priority, NotificationPriority.DEFAULT);
 
-		const item10 = NotificationViewItem.create({ severity: Severity.Warning, message: 'Error Message' }, { global: NotificationsFilter.ERROR, sources: new Map() })!;
+		const item10 = NotificationViewItem.create(
+			{ severity: Severity.Warning, message: 'Error Message' },
+			{ global: NotificationsFilter.ERROR, sources: new Map() }
+		)!;
 		assert.strictEqual(item10.priority, NotificationPriority.SILENT);
 
 		const sources = new Map<string, NotificationsFilter>();
 		sources.set('test.source', NotificationsFilter.ERROR);
-		const item11 = NotificationViewItem.create({ severity: Severity.Warning, message: 'Error Message', source: 'test.source' }, { global: NotificationsFilter.OFF, sources })!;
+		const item11 = NotificationViewItem.create(
+			{ severity: Severity.Warning, message: 'Error Message', source: 'test.source' },
+			{ global: NotificationsFilter.OFF, sources }
+		)!;
 		assert.strictEqual(item11.priority, NotificationPriority.DEFAULT);
-		const item12 = NotificationViewItem.create({ severity: Severity.Warning, message: 'Error Message', source: { id: 'test.source', label: 'foo' } }, { global: NotificationsFilter.OFF, sources })!;
+		const item12 = NotificationViewItem.create(
+			{ severity: Severity.Warning, message: 'Error Message', source: { id: 'test.source', label: 'foo' } },
+			{ global: NotificationsFilter.OFF, sources }
+		)!;
 		assert.strictEqual(item12.priority, NotificationPriority.SILENT);
-		const item13 = NotificationViewItem.create({ severity: Severity.Warning, message: 'Error Message', source: { id: 'test.source2', label: 'foo' } }, { global: NotificationsFilter.OFF, sources })!;
+		const item13 = NotificationViewItem.create(
+			{ severity: Severity.Warning, message: 'Error Message', source: { id: 'test.source2', label: 'foo' } },
+			{ global: NotificationsFilter.OFF, sources }
+		)!;
 		assert.strictEqual(item13.priority, NotificationPriority.DEFAULT);
 
 		for (const item of [item1, item2, item3, item4, item5, item6, itemId1, itemId2, item7, item8, item9, item10, item11, item12, item13]) {
@@ -314,17 +383,20 @@ suite('Notifications', () => {
 	test('Progress activity tracks starts, updates, completion, and restart', () => {
 		const item = NotificationViewItem.create({ severity: Severity.Info, message: 'Progress' }, noFilter)!;
 		const states: { hasProgress: boolean; hasActiveProgress: boolean; sticky: boolean; activeProgressChanged: boolean | undefined }[] = [];
-		const captureState = (activeProgressChanged?: boolean) => states.push({
-			hasProgress: item.hasProgress,
-			hasActiveProgress: item.hasActiveProgress,
-			sticky: item.sticky,
-			activeProgressChanged
-		});
-		disposables.add(item.onDidChangeContent(e => {
-			if (e.kind === NotificationViewItemContentChangeKind.PROGRESS) {
-				captureState(e.activeProgressChanged);
-			}
-		}));
+		const captureState = (activeProgressChanged?: boolean) =>
+			states.push({
+				hasProgress: item.hasProgress,
+				hasActiveProgress: item.hasActiveProgress,
+				sticky: item.sticky,
+				activeProgressChanged
+			});
+		disposables.add(
+			item.onDidChangeContent(e => {
+				if (e.kind === NotificationViewItemContentChangeKind.PROGRESS) {
+					captureState(e.activeProgressChanged);
+				}
+			})
+		);
 
 		captureState();
 		const progress = item.progress;
@@ -352,19 +424,22 @@ suite('Notifications', () => {
 		const model = disposables.add(new NotificationsModel());
 		const first = model.addNotification({ severity: Severity.Info, message: 'Same message' });
 		let firstClosed = false;
-		disposables.add(first.onDidClose(() => firstClosed = true));
+		disposables.add(first.onDidClose(() => (firstClosed = true)));
 
 		first.progress.infinite();
 		first.progress.done();
 		const second = model.addNotification({ severity: Severity.Info, message: 'Same message' });
 
-		assert.deepStrictEqual({
-			notificationCount: model.notifications.length,
-			firstClosed
-		}, {
-			notificationCount: 2,
-			firstClosed: false
-		});
+		assert.deepStrictEqual(
+			{
+				notificationCount: model.notifications.length,
+				firstClosed
+			},
+			{
+				notificationCount: 2,
+				firstClosed: false
+			}
+		);
 
 		first.close();
 		second.close();
@@ -374,9 +449,11 @@ suite('Notifications', () => {
 		const item1 = NotificationViewItem.create({ severity: Severity.Error, message: 'Error Message' }, noFilter)!;
 
 		let fired = false;
-		disposables.add(item1.onDidChangeContent(() => {
-			fired = true;
-		}));
+		disposables.add(
+			item1.onDidChangeContent(() => {
+				fired = true;
+			})
+		);
 
 		item1.updateMessage('Error Message');
 		await timeout(0);
@@ -395,14 +472,18 @@ suite('Notifications', () => {
 		const model = disposables.add(new NotificationsModel());
 
 		let lastNotificationEvent!: INotificationChangeEvent;
-		disposables.add(model.onDidChangeNotification(e => {
-			lastNotificationEvent = e;
-		}));
+		disposables.add(
+			model.onDidChangeNotification(e => {
+				lastNotificationEvent = e;
+			})
+		);
 
 		let lastStatusMessageEvent!: IStatusMessageChangeEvent;
-		disposables.add(model.onDidChangeStatusMessage(e => {
-			lastStatusMessageEvent = e;
-		}));
+		disposables.add(
+			model.onDidChangeStatusMessage(e => {
+				lastStatusMessageEvent = e;
+			})
+		);
 
 		const item1: INotification = { severity: Severity.Error, message: 'Error Message', actions: { primary: [disposables.add(new Action('id', 'label'))] } };
 		const item2: INotification = { severity: Severity.Warning, message: 'Warning Message', source: 'Some Source' };
@@ -446,9 +527,11 @@ suite('Notifications', () => {
 		assert.strictEqual(model.notifications.length, 3);
 
 		let called = 0;
-		disposables.add(item1Handle.onDidClose(() => {
-			called++;
-		}));
+		disposables.add(
+			item1Handle.onDidClose(() => {
+				called++;
+			})
+		);
 
 		item1Handle.close();
 		assert.strictEqual(called, 1);
@@ -500,5 +583,4 @@ suite('Notifications', () => {
 		item2DuplicateHandle.close();
 		item3Handle.close();
 	});
-
 });

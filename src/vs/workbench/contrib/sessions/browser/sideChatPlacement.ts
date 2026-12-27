@@ -31,7 +31,6 @@ export function isSideChat(chat: IChat): boolean {
 }
 
 export class SideChatPlacementService implements ISideChatPlacementService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly inSidePane: IObservable<boolean>;
@@ -39,7 +38,7 @@ export class SideChatPlacementService implements ISideChatPlacementService {
 	constructor(
 		@IConfigurationService configurationService: IConfigurationService,
 		@ISessionsHostLayoutService hostLayoutService: ISessionsHostLayoutService,
-		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService chatEntitlementService: IChatEntitlementService
 	) {
 		const enabled = observableConfigValue<boolean>(SESSIONS_SIDE_CHATS_IN_SIDE_PANE_SETTING, false, configurationService);
 		const desktop = hostLayoutService.agentWorkbenchLayout === AgentWorkbenchLayout.Desktop;

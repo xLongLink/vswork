@@ -99,11 +99,7 @@ function reverseDocuments(cssText: string, option: Exclude<ReverseStylesheetsOpt
 	}
 	const from = option === true ? 0 : Math.max(0, Math.min(documents.length, option.fromIndex));
 	const to = option === true ? documents.length : Math.max(from, Math.min(documents.length, option.toIndex));
-	const reordered = [
-		...documents.slice(0, from),
-		...documents.slice(from, to).reverse(),
-		...documents.slice(to),
-	];
+	const reordered = [...documents.slice(0, from), ...documents.slice(from, to).reverse(), ...documents.slice(to)];
 	return preamble + reordered.map(doc => doc.text).join('');
 }
 
@@ -152,17 +148,15 @@ interface Bundle {
  * per-source-file documents, so it can be reordered by {@link reverseDocuments}.
  */
 function readBundle(): Promise<Bundle> {
-	return bundlePromise ??= (async () => {
+	return (bundlePromise ??= (async () => {
 		const sheets = Array.from(document.styleSheets);
 		const sources = await Promise.all(sheets.map(readStyleSheetSource));
-		const bundled = sheets
-			.map((sheet, i) => ({ sheet, source: sources[i] }))
-			.filter(entry => /\/\*\s*@css-source:/.test(entry.source));
-		return bundle = {
+		const bundled = sheets.map((sheet, i) => ({ sheet, source: sources[i] })).filter(entry => /\/\*\s*@css-source:/.test(entry.source));
+		return (bundle = {
 			sheets: bundled.map(entry => entry.sheet),
-			rawSources: bundled.map(entry => entry.source).join('\n'),
-		};
-	})();
+			rawSources: bundled.map(entry => entry.source).join('\n')
+		});
+	})());
 }
 
 /**
@@ -206,9 +200,7 @@ function createScopedThemingParticipant(scopeSelector: string, scopeRootSelector
 		const rules = new Set<string>();
 		const scopedCollector = { addRule: (rule: string) => rules.add(rule) };
 		participants.forEach(participant => participant(theme, scopedCollector, environment));
-		const scopedRules = [...rules].map(rule => rule
-			.replace(/^(\s*):root(?=\s*\{)/, '$1:scope')
-			.replaceAll(scopeRootSelector, ':scope'));
+		const scopedRules = [...rules].map(rule => rule.replace(/^(\s*):root(?=\s*\{)/, '$1:scope').replaceAll(scopeRootSelector, ':scope'));
 		collector.addRule(`@scope (${scopeSelector}) {\n${scopedRules.join('\n')}\n}`);
 	};
 }
@@ -246,29 +238,22 @@ export async function ensureGlobalStylesInstalled(
 ): Promise<void> {
 	baseStylesInstalledPromise ??= (async () => {
 		await readBundle();
-		const overlay = overlaySheet = new CSSStyleSheet();
-		document.adoptedStyleSheets = [
-			...document.adoptedStyleSheets,
-			overlay,
-			getIconsStyleSheetCached(),
-		];
+		const overlay = (overlaySheet = new CSSStyleSheet());
+		document.adoptedStyleSheets = [...document.adoptedStyleSheets, overlay, getIconsStyleSheetCached()];
 	})();
 	await baseStylesInstalledPromise;
 
 	if (fileIconThemeStyles && !fileIconThemeStyleSheetCache.has(fileIconThemeStyles.scopeSelector)) {
 		document.adoptedStyleSheets = [
 			...document.adoptedStyleSheets,
-			getFileIconThemeStyleSheetCached(fileIconThemeStyles.scopeSelector, fileIconThemeStyles.styleSheetContent),
+			getFileIconThemeStyleSheetCached(fileIconThemeStyles.scopeSelector, fileIconThemeStyles.styleSheetContent)
 		];
 	}
 
 	if (installedThemes.has(theme)) {
 		return;
 	}
-	document.adoptedStyleSheets = [
-		...document.adoptedStyleSheets,
-		getThemeStyleSheet(theme),
-	];
+	document.adoptedStyleSheets = [...document.adoptedStyleSheets, getThemeStyleSheet(theme)];
 	installedThemes.add(theme);
 }
 
@@ -309,7 +294,9 @@ export function overrideStylesheetOrder(option: Exclude<ReverseStylesheetsOption
 			return;
 		}
 		override.overlay.replaceSync('');
-		override.bundle.sheets.forEach((sheet, i) => { sheet.disabled = originalDisabledStates![i]; });
+		override.bundle.sheets.forEach((sheet, i) => {
+			sheet.disabled = originalDisabledStates![i];
+		});
 		originalDisabledStates = undefined;
 	});
 }

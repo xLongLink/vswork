@@ -7,7 +7,16 @@ import * as assert from 'assert';
 import * as fs from 'fs';
 import * as path from 'path';
 import { Application, Chat, Logger } from '../../../../automation';
-import { dumpFailureDiagnostics, getCopilotSmokeTestEnv, getMockLlmServerPath, getMockLlmServerUrl, installAllHandlers, MockLlmServer, openLocalChatInChatView, preseedChatExtensionEnablement } from '../../utils';
+import {
+	dumpFailureDiagnostics,
+	getCopilotSmokeTestEnv,
+	getMockLlmServerPath,
+	getMockLlmServerUrl,
+	installAllHandlers,
+	MockLlmServer,
+	openLocalChatInChatView,
+	preseedChatExtensionEnablement
+} from '../../utils';
 import { runInTerminalScenario, shellEchoResponseMatcher } from './shellScenarios';
 
 /**
@@ -39,7 +48,15 @@ interface SessionConfig {
 }
 
 const SESSIONS: readonly SessionConfig[] = [
-	{ name: 'Local', command: 'smoketest.openLocalChat', kind: 'view', scenarioId: 'smoke-chat-sessions-local', reply: 'MOCKED_CHAT_SESSIONS_LOCAL_RESPONSE', scenarioId2: 'smoke-chat-sessions-local-2', reply2: 'MOCKED_CHAT_SESSIONS_LOCAL_RESPONSE_2' },
+	{
+		name: 'Local',
+		command: 'smoketest.openLocalChat',
+		kind: 'view',
+		scenarioId: 'smoke-chat-sessions-local',
+		reply: 'MOCKED_CHAT_SESSIONS_LOCAL_RESPONSE',
+		scenarioId2: 'smoke-chat-sessions-local-2',
+		reply2: 'MOCKED_CHAT_SESSIONS_LOCAL_RESPONSE_2'
+	}
 ];
 
 /**
@@ -58,7 +75,14 @@ interface ShellSessionConfig {
 }
 
 const SHELL_SESSIONS: readonly ShellSessionConfig[] = [
-	{ name: 'Local', command: 'smoketest.openLocalChat', kind: 'view', scenarioId: 'smoke-chat-sessions-local-terminal', reply: 'MOCKED_CHAT_SESSIONS_LOCAL_TERMINAL_RESPONSE', scenarioFactory: runInTerminalScenario },
+	{
+		name: 'Local',
+		command: 'smoketest.openLocalChat',
+		kind: 'view',
+		scenarioId: 'smoke-chat-sessions-local-terminal',
+		reply: 'MOCKED_CHAT_SESSIONS_LOCAL_TERMINAL_RESPONSE',
+		scenarioFactory: runInTerminalScenario
+	}
 ];
 
 /**
@@ -67,7 +91,16 @@ const SHELL_SESSIONS: readonly ShellSessionConfig[] = [
  * `Agents Window (local AgentHost, SDK sandbox)` suite.
  */
 const AGENT_HOST_SESSIONS: readonly SessionConfig[] = [
-	{ name: 'Agent Host Copilot', command: 'smoketest.openAgentHostChat', kind: 'editor', agentHost: true, scenarioId: 'smoke-chat-sessions-agent-host', reply: 'MOCKED_CHAT_SESSIONS_AGENT_HOST_RESPONSE', scenarioId2: 'smoke-chat-sessions-agent-host-2', reply2: 'MOCKED_CHAT_SESSIONS_AGENT_HOST_RESPONSE_2' },
+	{
+		name: 'Agent Host Copilot',
+		command: 'smoketest.openAgentHostChat',
+		kind: 'editor',
+		agentHost: true,
+		scenarioId: 'smoke-chat-sessions-agent-host',
+		reply: 'MOCKED_CHAT_SESSIONS_AGENT_HOST_RESPONSE',
+		scenarioId2: 'smoke-chat-sessions-agent-host-2',
+		reply2: 'MOCKED_CHAT_SESSIONS_AGENT_HOST_RESPONSE_2'
+	}
 ];
 
 const AGENT_HOST_COPILOT_SCHEME = 'agent-host-copilotcli';
@@ -105,7 +138,7 @@ const CHAT_SESSIONS_SUITES: readonly ChatSessionsSuite[] = [
 			COPILOT_API_URL: mockServerUrl,
 			COPILOT_DEBUG_GITHUB_API_URL: mockServerUrl,
 			GITHUB_COPILOT_API_TOKEN: AGENT_HOST_TOKEN,
-			VSCODE_AGENT_HOST_CAPI_URL_OVERRIDE: mockServerUrl,
+			VSCODE_AGENT_HOST_CAPI_URL_OVERRIDE: mockServerUrl
 		}),
 		settings: {
 			'chat.agentHost.unsafeTestToken': AGENT_HOST_TOKEN,
@@ -113,13 +146,13 @@ const CHAT_SESSIONS_SUITES: readonly ChatSessionsSuite[] = [
 			// Verbose Copilot runtime logging for capturable failure diagnostics.
 			'chat.agentHost.copilotSdk.logLevel': 'trace',
 			// This suite exercises the Agent Host session, not Auto routing.
-			'chat.defaultModel': 'gpt-5.3-codex',
+			'chat.defaultModel': 'gpt-5.3-codex'
 		},
 		registerScenarios: ({ ScenarioBuilder, registerScenario }) => {
 			registerScenario(AGENT_HOST_WARMUP_SCENARIO_ID, new ScenarioBuilder().emit(AGENT_HOST_WARMUP_REPLY).build());
 		},
-		warmUp: warmUpAgentHost,
-	},
+		warmUp: warmUpAgentHost
+	}
 ];
 
 /**
@@ -134,20 +167,27 @@ async function preseedChatSessionProfile(userDataDir: string | undefined, mockSe
 
 	const settingsPath = path.join(userDataDir, 'User', 'settings.json');
 	fs.mkdirSync(path.dirname(settingsPath), { recursive: true });
-	fs.writeFileSync(settingsPath, JSON.stringify({
-		'github.copilot.advanced.debug.overrideProxyUrl': mockServerUrl,
-		'github.copilot.advanced.debug.overrideCapiUrl': mockServerUrl,
-		'github.copilot.advanced.debug.overrideAuthType': 'token',
-		'chat.allowAnonymousAccess': true,
-		'github.copilot.chat.githubMcpServer.enabled': false,
-		'chat.mcp.discovery.enabled': false,
-		'chat.mcp.enabled': false,
-		'chat.disableAIFeatures': false,
-		'chat.agentHost.claudeAgent.enabled': true,
-		'github.copilot.chat.backgroundAgent.enabled': true,
-		'chat.tools.riskAssessment.enabled': false,
-		...settings,
-	}, undefined, '\t'));
+	fs.writeFileSync(
+		settingsPath,
+		JSON.stringify(
+			{
+				'github.copilot.advanced.debug.overrideProxyUrl': mockServerUrl,
+				'github.copilot.advanced.debug.overrideCapiUrl': mockServerUrl,
+				'github.copilot.advanced.debug.overrideAuthType': 'token',
+				'chat.allowAnonymousAccess': true,
+				'github.copilot.chat.githubMcpServer.enabled': false,
+				'chat.mcp.discovery.enabled': false,
+				'chat.mcp.enabled': false,
+				'chat.disableAIFeatures': false,
+				'chat.agentHost.claudeAgent.enabled': true,
+				'github.copilot.chat.backgroundAgent.enabled': true,
+				'chat.tools.riskAssessment.enabled': false,
+				...settings
+			},
+			undefined,
+			'\t'
+		)
+	);
 
 	await preseedChatExtensionEnablement(userDataDir);
 }
@@ -168,7 +208,9 @@ async function warmUpAgentHost(app: Application, logger: Logger): Promise<void> 
 		await app.workbench.chat.waitForChatEditor(5 * 60 * 10);
 		const sessionResource = await app.workbench.chat.waitForChatEditorSessionResource();
 		if (!sessionResource.startsWith(`${AGENT_HOST_COPILOT_SCHEME}:`)) {
-			throw new Error(`The Agent Host Copilot warm-up editor is bound to ${sessionResource} instead of an ${AGENT_HOST_COPILOT_SCHEME} session (likely the local fallback)`);
+			throw new Error(
+				`The Agent Host Copilot warm-up editor is bound to ${sessionResource} instead of an ${AGENT_HOST_COPILOT_SCHEME} session (likely the local fallback)`
+			);
 		}
 		await app.workbench.chat.sendEditorMessage(`hello world [scenario:${AGENT_HOST_WARMUP_SCENARIO_ID}]`);
 		// Wait until the turn has finished, with the reply or an error, so it cannot overlap the first test.
@@ -181,7 +223,9 @@ async function warmUpAgentHost(app: Application, logger: Logger): Promise<void> 
 		if (attempt === 2) {
 			throw new Error(`Agent Host Copilot did not reply to the warm-up prompt in two sessions. Last response:\n${response}`);
 		}
-		logger.log(`[Chat Sessions (Agent Host)] warm-up session ${attempt} failed (likely the cold-start model race); retrying in a new session. Response:\n${response}`);
+		logger.log(
+			`[Chat Sessions (Agent Host)] warm-up session ${attempt} failed (likely the cold-start model race); retrying in a new session. Response:\n${response}`
+		);
 	}
 }
 
@@ -220,7 +264,6 @@ export function setup(logger: Logger) {
 }
 
 function setupChatSessionsSuite(logger: Logger, suite: ChatSessionsSuite) {
-
 	describe(suite.title, function () {
 		this.timeout(5 * 60 * 1000);
 		this.retries(0);
@@ -254,22 +297,32 @@ function setupChatSessionsSuite(logger: Logger, suite: ChatSessionsSuite) {
 			suite.registerScenarios?.({ ScenarioBuilder, registerScenario });
 
 			mockServer = await startServer(0, { logger: (msg: string) => logger.log(`[mock-llm] ${msg}`) });
-			logger.log(`[${suite.title}] mock LLM server started at ${mockServer.url} (platform=${process.platform}, arch=${process.arch}, node=${process.version})`);
-			logger.log(`[${suite.title}] env: VSCODE_DEV=${process.env.VSCODE_DEV ?? '<unset>'}, VSCODE_QUALITY=${process.env.VSCODE_QUALITY ?? '<unset>'}, BUILD_SOURCEBRANCH=${process.env.BUILD_SOURCEBRANCH ?? '<unset>'}, GITHUB_RUN_ID=${process.env.GITHUB_RUN_ID ?? '<unset>'}, GITHUB_ACTIONS=${process.env.GITHUB_ACTIONS ?? '<unset>'}`);
+			logger.log(
+				`[${suite.title}] mock LLM server started at ${mockServer.url} (platform=${process.platform}, arch=${process.arch}, node=${process.version})`
+			);
+			logger.log(
+				`[${suite.title}] env: VSCODE_DEV=${process.env.VSCODE_DEV ?? '<unset>'}, VSCODE_QUALITY=${process.env.VSCODE_QUALITY ?? '<unset>'}, BUILD_SOURCEBRANCH=${process.env.BUILD_SOURCEBRANCH ?? '<unset>'}, GITHUB_RUN_ID=${process.env.GITHUB_RUN_ID ?? '<unset>'}, GITHUB_ACTIONS=${process.env.GITHUB_ACTIONS ?? '<unset>'}`
+			);
 		});
 
-		installAllHandlers(logger, opts => {
-			const copilotEnv = getCopilotSmokeTestEnv(mockServer, { userDataDir: opts.userDataDir });
-			logger.log(`[${suite.title}] extraEnv keys for app: ${Object.keys(copilotEnv).join(', ')} (token len=${(copilotEnv.VSCODE_COPILOT_CHAT_TOKEN ?? '').length})`);
-			return {
-				...opts,
-				extraEnv: {
-					...(opts.extraEnv ?? {}),
-					...copilotEnv,
-					...suite.env?.(getMockLlmServerUrl(mockServer)),
-				},
-			};
-		}, app => preseedChatSessionProfile(app.userDataPath, mockServer.url, suite.settings));
+		installAllHandlers(
+			logger,
+			opts => {
+				const copilotEnv = getCopilotSmokeTestEnv(mockServer, { userDataDir: opts.userDataDir });
+				logger.log(
+					`[${suite.title}] extraEnv keys for app: ${Object.keys(copilotEnv).join(', ')} (token len=${(copilotEnv.VSCODE_COPILOT_CHAT_TOKEN ?? '').length})`
+				);
+				return {
+					...opts,
+					extraEnv: {
+						...(opts.extraEnv ?? {}),
+						...copilotEnv,
+						...suite.env?.(getMockLlmServerUrl(mockServer))
+					}
+				};
+			},
+			app => preseedChatSessionProfile(app.userDataPath, mockServer.url, suite.settings)
+		);
 
 		if (suite.warmUp) {
 			before(async function () {
@@ -277,7 +330,7 @@ function setupChatSessionsSuite(logger: Logger, suite: ChatSessionsSuite) {
 				try {
 					await suite.warmUp?.(app, logger);
 				} catch (error) {
-					logger.log(`[${suite.title}] warm-up FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+					logger.log(`[${suite.title}] warm-up FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 					await dumpFailureDiagnostics(app, logger, `${suite.title} warm-up`);
 					throw error;
 				}
@@ -309,7 +362,13 @@ function setupChatSessionsSuite(logger: Logger, suite: ChatSessionsSuite) {
 
 					// First message + first scenario reply.
 					logger.log(`[Chat Sessions/${session.name}] running command and waiting for chat editor`);
-					const responseText = await sendAndWaitForReply(app.workbench.chat, session, `hello world [scenario:${session.scenarioId}]`, session.reply, 1);
+					const responseText = await sendAndWaitForReply(
+						app.workbench.chat,
+						session,
+						`hello world [scenario:${session.scenarioId}]`,
+						session.reply,
+						1
+					);
 					logger.log(`Chat Sessions (${session.name}) response 1: ${responseText}`);
 
 					assert.ok(
@@ -321,7 +380,13 @@ function setupChatSessionsSuite(logger: Logger, suite: ChatSessionsSuite) {
 					// chat surface to exercise the follow-up code path.
 					if (!session.skipReply2) {
 						logger.log(`[Chat Sessions/${session.name}] running second command and waiting for chat editor`);
-						const responseText2 = await sendAndWaitForReply(app.workbench.chat, session, `hello again [scenario:${session.scenarioId2}]`, session.reply2, 2);
+						const responseText2 = await sendAndWaitForReply(
+							app.workbench.chat,
+							session,
+							`hello again [scenario:${session.scenarioId2}]`,
+							session.reply2,
+							2
+						);
 						logger.log(`Chat Sessions (${session.name}) response 2: ${responseText2}`);
 
 						assert.ok(
@@ -336,7 +401,7 @@ function setupChatSessionsSuite(logger: Logger, suite: ChatSessionsSuite) {
 						`expected the mock LLM server to have received a new request from the ${session.name} session (before=${requestsBefore}, after=${mockServer.requestCount()})`
 					);
 				} catch (error) {
-					logger.log(`[Chat Sessions/${session.name}] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
+					logger.log(`[Chat Sessions/${session.name}] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`);
 					logger.log(`[Chat Sessions/${session.name}] mock server requestCount at failure: ${mockServer.requestCount()} (before=${requestsBefore})`);
 					await dumpFailureDiagnostics(app, logger, `Chat Sessions/${session.name}`);
 					throw error;
@@ -390,8 +455,12 @@ function setupChatSessionsSuite(logger: Logger, suite: ChatSessionsSuite) {
 						`expected the mock LLM server to have received a new request from the ${shellSession.name} shell session (before=${requestsBefore}, after=${mockServer.requestCount()})`
 					);
 				} catch (error) {
-					logger.log(`[Chat Sessions/${shellSession.name} shell] FAILURE: ${error instanceof Error ? error.stack ?? error.message : String(error)}`);
-					logger.log(`[Chat Sessions/${shellSession.name} shell] mock server requestCount at failure: ${mockServer.requestCount()} (before=${requestsBefore})`);
+					logger.log(
+						`[Chat Sessions/${shellSession.name} shell] FAILURE: ${error instanceof Error ? (error.stack ?? error.message) : String(error)}`
+					);
+					logger.log(
+						`[Chat Sessions/${shellSession.name} shell] mock server requestCount at failure: ${mockServer.requestCount()} (before=${requestsBefore})`
+					);
 					await dumpFailureDiagnostics(app, logger, `Chat Sessions/${shellSession.name} shell`);
 					throw error;
 				} finally {

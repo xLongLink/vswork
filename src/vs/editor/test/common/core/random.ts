@@ -110,7 +110,7 @@ export abstract class Random {
 
 	/**
 	 * Fills the given array with random data.
-	*/
+	 */
 	public nextRandomValues(data: Uint8Array): void {
 		for (let i = 0; i < data.length; i++) {
 			data[i] = this.nextIntRange(0, 256);
@@ -220,7 +220,7 @@ class MersenneTwister extends Random {
 		for (let i = 0; i < 624; i++) {
 			const y = (this.mt[i] & 0x80000000) + (this.mt[(i + 1) % 624] & 0x7fffffff);
 			this.mt[i] = this.mt[(i + 397) % 624] ^ (y >>> 1);
-			if ((y % 2) !== 0) {
+			if (y % 2 !== 0) {
 				this.mt[i] = this.mt[i] ^ 0x9908b0df;
 			}
 		}

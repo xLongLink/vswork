@@ -8,12 +8,18 @@ import { URI } from '../../../base/common/uri.js';
 import { TextEdit } from '../../../editor/common/languages.js';
 import { ICodeMapperProvider, ICodeMapperRequest, ICodeMapperResponse, ICodeMapperService } from '../../contrib/chat/common/editing/chatCodeMapperService.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
-import { ExtHostCodeMapperShape, ExtHostContext, ICodeMapperProgressDto, ICodeMapperRequestDto, MainContext, MainThreadCodeMapperShape } from '../common/extHost.protocol.js';
+import {
+	ExtHostCodeMapperShape,
+	ExtHostContext,
+	ICodeMapperProgressDto,
+	ICodeMapperRequestDto,
+	MainContext,
+	MainThreadCodeMapperShape
+} from '../common/extHost.protocol.js';
 import { NotebookDto } from './mainThreadNotebookDto.js';
 
 @extHostNamedCustomer(MainContext.MainThreadCodeMapper)
 export class MainThreadChatCodemapper extends Disposable implements MainThreadCodeMapperShape {
-
 	private providers = this._register(new DisposableMap<number, IDisposable>());
 	private readonly _proxy: ExtHostCodeMapperShape;
 	private static _requestHandlePool: number = 0;
@@ -42,7 +48,7 @@ export class MainThreadChatCodemapper extends Disposable implements MainThreadCo
 					location: uiRequest.location
 				};
 				try {
-					return await this._proxy.$mapCode(handle, extHostRequest, token).then((result) => result ?? undefined);
+					return await this._proxy.$mapCode(handle, extHostRequest, token).then(result => result ?? undefined);
 				} finally {
 					this._responseMap.delete(requestId);
 				}

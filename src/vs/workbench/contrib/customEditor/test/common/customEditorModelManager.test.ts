@@ -17,7 +17,7 @@ class TestCustomEditorModel extends mock<ICustomEditorModel>() {
 	constructor(
 		readonly name: string,
 		override readonly resource: URI,
-		override readonly viewType: string,
+		override readonly viewType: string
 	) {
 		super();
 	}
@@ -32,7 +32,6 @@ function names(models: readonly ICustomEditorModel[]): string[] {
 }
 
 suite('CustomEditorModelManager', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const resource = URI.file('/workspace/file.custom');
@@ -55,20 +54,23 @@ suite('CustomEditorModelManager', () => {
 		first.dispose();
 		first.dispose();
 		await timeout(0);
-		const afterFirstDisposed = { disposeCount: model.disposeCount, stillKnown: await manager.get(resource, viewType) === model };
+		const afterFirstDisposed = { disposeCount: model.disposeCount, stillKnown: (await manager.get(resource, viewType)) === model };
 
 		second.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			sameModel: first.object === model && second.object === model,
-			afterFirstDisposed,
-			afterLastDisposed: { disposeCount: model.disposeCount, retained: manager.tryRetain(resource, viewType) },
-		}, {
-			sameModel: true,
-			afterFirstDisposed: { disposeCount: 0, stillKnown: true },
-			afterLastDisposed: { disposeCount: 1, retained: undefined },
-		});
+		assert.deepStrictEqual(
+			{
+				sameModel: first.object === model && second.object === model,
+				afterFirstDisposed,
+				afterLastDisposed: { disposeCount: model.disposeCount, retained: manager.tryRetain(resource, viewType) }
+			},
+			{
+				sameModel: true,
+				afterFirstDisposed: { disposeCount: 0, stillKnown: true },
+				afterLastDisposed: { disposeCount: 1, retained: undefined }
+			}
+		);
 	});
 
 	test('add throws when a model already exists for the resource and view type', async () => {
@@ -85,20 +87,23 @@ suite('CustomEditorModelManager', () => {
 		const references = await Promise.all([
 			manager.add(resource, viewType, Promise.resolve(new TestCustomEditorModel('a', resource, viewType))),
 			manager.add(resource, otherViewType, Promise.resolve(new TestCustomEditorModel('b', resource, otherViewType))),
-			manager.add(otherResource, viewType, Promise.resolve(new TestCustomEditorModel('c', otherResource, viewType))),
+			manager.add(otherResource, viewType, Promise.resolve(new TestCustomEditorModel('c', otherResource, viewType)))
 		]);
 
-		assert.deepStrictEqual({
-			get: (await manager.get(resource, otherViewType) as TestCustomEditorModel | undefined)?.name,
-			getMissing: await manager.get(otherResource, otherViewType),
-			allForResource: names(await manager.getAllModels(resource)),
-			allForOtherResource: names(await manager.getAllModels(otherResource)),
-		}, {
-			get: 'b',
-			getMissing: undefined,
-			allForResource: ['a', 'b'],
-			allForOtherResource: ['c'],
-		});
+		assert.deepStrictEqual(
+			{
+				get: ((await manager.get(resource, otherViewType)) as TestCustomEditorModel | undefined)?.name,
+				getMissing: await manager.get(otherResource, otherViewType),
+				allForResource: names(await manager.getAllModels(resource)),
+				allForOtherResource: names(await manager.getAllModels(otherResource))
+			},
+			{
+				get: 'b',
+				getMissing: undefined,
+				allForResource: ['a', 'b'],
+				allForOtherResource: ['c']
+			}
+		);
 
 		references.forEach(reference => reference.dispose());
 	});
@@ -115,13 +120,16 @@ suite('CustomEditorModelManager', () => {
 		manager.disposeAllModelsForView(viewType);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			disposed: [a, b, c].map(model => model.disposeCount),
-			remaining: [...names(await manager.getAllModels(resource)), ...names(await manager.getAllModels(otherResource))],
-		}, {
-			disposed: [1, 0, 1],
-			remaining: ['b'],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: [a, b, c].map(model => model.disposeCount),
+				remaining: [...names(await manager.getAllModels(resource)), ...names(await manager.getAllModels(otherResource))]
+			},
+			{
+				disposed: [1, 0, 1],
+				remaining: ['b']
+			}
+		);
 
 		bReference.dispose();
 	});
@@ -138,13 +146,16 @@ suite('CustomEditorModelManager', () => {
 		manager.disposeAllModelsForResource(resource);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			disposed: [a, b, c].map(model => model.disposeCount),
-			remaining: [...names(await manager.getAllModels(resource)), ...names(await manager.getAllModels(otherResource))],
-		}, {
-			disposed: [1, 1, 0],
-			remaining: ['c'],
-		});
+		assert.deepStrictEqual(
+			{
+				disposed: [a, b, c].map(model => model.disposeCount),
+				remaining: [...names(await manager.getAllModels(resource)), ...names(await manager.getAllModels(otherResource))]
+			},
+			{
+				disposed: [1, 1, 0],
+				remaining: ['c']
+			}
+		);
 
 		cReference.dispose();
 	});
@@ -158,10 +169,13 @@ suite('CustomEditorModelManager', () => {
 		const model = new TestCustomEditorModel('retry', resource, viewType);
 		const reference = await manager.add(resource, viewType, Promise.resolve(model));
 
-		assert.deepStrictEqual({ afterFailure, afterRetry: reference.object === model }, {
-			afterFailure: { retained: undefined, model: undefined },
-			afterRetry: true,
-		});
+		assert.deepStrictEqual(
+			{ afterFailure, afterRetry: reference.object === model },
+			{
+				afterFailure: { retained: undefined, model: undefined },
+				afterRetry: true
+			}
+		);
 
 		reference.dispose();
 	});
@@ -174,13 +188,16 @@ suite('CustomEditorModelManager', () => {
 		pending.error(new Error('Could not open'));
 		const results = await Promise.allSettled(waiting);
 
-		assert.deepStrictEqual({
-			results: results.map(result => result.status === 'rejected' ? (result.reason as Error).message : result.status),
-			retained: manager.tryRetain(resource, viewType),
-		}, {
-			results: ['Could not open', 'Could not open'],
-			retained: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				results: results.map(result => (result.status === 'rejected' ? (result.reason as Error).message : result.status)),
+				retained: manager.tryRetain(resource, viewType)
+			},
+			{
+				results: ['Could not open', 'Could not open'],
+				retained: undefined
+			}
+		);
 	});
 
 	test('a model that fails after it was disposed does not forget its replacement', async () => {
@@ -195,10 +212,13 @@ suite('CustomEditorModelManager', () => {
 		await assert.rejects(failed, /Could not open/);
 		await timeout(0);
 
-		assert.deepStrictEqual({ model: await manager.get(resource, viewType) === replacement, disposeCount: replacement.disposeCount }, {
-			model: true,
-			disposeCount: 0,
-		});
+		assert.deepStrictEqual(
+			{ model: (await manager.get(resource, viewType)) === replacement, disposeCount: replacement.disposeCount },
+			{
+				model: true,
+				disposeCount: 0
+			}
+		);
 
 		reference.dispose();
 	});
@@ -229,13 +249,16 @@ suite('CustomEditorModelManager', () => {
 		staleReference.dispose();
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			model: (await manager.get(resource, viewType) as TestCustomEditorModel | undefined)?.name,
-			disposeCounts: [deleted.disposeCount, recreated.disposeCount],
-		}, {
-			model: 'recreated',
-			disposeCounts: [1, 0],
-		});
+		assert.deepStrictEqual(
+			{
+				model: ((await manager.get(resource, viewType)) as TestCustomEditorModel | undefined)?.name,
+				disposeCounts: [deleted.disposeCount, recreated.disposeCount]
+			},
+			{
+				model: 'recreated',
+				disposeCounts: [1, 0]
+			}
+		);
 
 		reference.dispose();
 	});

@@ -26,7 +26,7 @@ export async function openAndSendSideChat(
 	sideChat: IChat,
 	sourceChat: URI,
 	sourceInGrid: boolean,
-	requestOptions: ISendRequestOptions,
+	requestOptions: ISendRequestOptions
 ): Promise<void> {
 	const opening = sessionsService.openChat(session, sideChat.resource, { referenceChatResource: sourceChat });
 	const navigationRequest = sessionsService.navigationRequest.get();
@@ -59,7 +59,7 @@ export async function createAndSendSideChat(
 	turnId: string,
 	requestOptions: ISendRequestOptions,
 	selection?: ISideChatSelection,
-	includeSourceContext?: boolean,
+	includeSourceContext?: boolean
 ): Promise<IChat> {
 	const sourceHost = sessionHostService.getHostOfChat(sourceChat);
 	const windowHost = sourceHost && getWindowHost(sourceHost);
@@ -70,11 +70,13 @@ export async function createAndSendSideChat(
 	const shownChat = windowHost?.chat.get();
 	let navigated = !windowHost;
 	const navigationObserver = autorun(reader => {
-		if (!windowHost
-			|| (inGrid && sessionsService.navigationRequest.read(reader) !== navigationRequest)
-			|| windowHost.session.read(reader) !== shownSession
-			|| windowHost.chat.read(reader) !== shownChat
-			|| !sessionHostService.isShown(sourceChat, reader)) {
+		if (
+			!windowHost ||
+			(inGrid && sessionsService.navigationRequest.read(reader) !== navigationRequest) ||
+			windowHost.session.read(reader) !== shownSession ||
+			windowHost.chat.read(reader) !== shownChat ||
+			!sessionHostService.isShown(sourceChat, reader)
+		) {
 			navigated = true;
 		}
 	});
@@ -87,7 +89,17 @@ export async function createAndSendSideChat(
 	if (navigated) {
 		await sessionsManagementService.sendRequestInBackground(session, sideChat, requestOptions);
 	} else {
-		await openAndSendSideChat(sessionsManagementService, sessionsService, sessionsPartService, chatHostOpenerService, session, sideChat, sourceChat, inGrid, requestOptions);
+		await openAndSendSideChat(
+			sessionsManagementService,
+			sessionsService,
+			sessionsPartService,
+			chatHostOpenerService,
+			session,
+			sideChat,
+			sourceChat,
+			inGrid,
+			requestOptions
+		);
 	}
 	return sideChat;
 }

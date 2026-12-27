@@ -149,10 +149,14 @@ function isAgentFeedbackAuthorValue(value: unknown): value is AgentFeedbackAutho
  */
 export function authorForFeedbackKind(kind: AgentFeedbackKindValue | undefined): AgentFeedbackAuthorValue {
 	switch (kind) {
-		case 'user': return 'user';
-		case 'codeReview': return 'agent';
-		case 'prReview': return 'prReviewer';
-		default: return 'unknown';
+		case 'user':
+			return 'user';
+		case 'codeReview':
+			return 'agent';
+		case 'prReview':
+			return 'prReviewer';
+		default:
+			return 'unknown';
 	}
 }
 
@@ -203,12 +207,26 @@ export function readFeedbackAnnotationMeta(annotation: Annotation): IFeedbackAnn
 		return undefined;
 	}
 	const result: Mutable<IFeedbackAnnotationMeta> = { kind: raw.kind, state: raw.state, sessionResource: raw.sessionResource };
-	if (raw.suggestion !== undefined) { result.suggestion = raw.suggestion; }
-	if (typeof raw.codeSelection === 'string') { result.codeSelection = raw.codeSelection; }
-	if (typeof raw.diffHunks === 'string') { result.diffHunks = raw.diffHunks; }
-	if (typeof raw.sourcePRReviewCommentId === 'string') { result.sourcePRReviewCommentId = raw.sourcePRReviewCommentId; }
-	if (typeof raw.sourcePRReviewCommentAuthor === 'string') { result.sourcePRReviewCommentAuthor = raw.sourcePRReviewCommentAuthor; }
-	if (isFeedbackPullRequest(raw.sourcePullRequest)) { result.sourcePullRequest = raw.sourcePullRequest; }
-	if (typeof raw.pendingAgentReveal === 'boolean') { result.pendingAgentReveal = raw.pendingAgentReveal; }
+	if (raw.suggestion !== undefined) {
+		result.suggestion = raw.suggestion;
+	}
+	if (typeof raw.codeSelection === 'string') {
+		result.codeSelection = raw.codeSelection;
+	}
+	if (typeof raw.diffHunks === 'string') {
+		result.diffHunks = raw.diffHunks;
+	}
+	if (typeof raw.sourcePRReviewCommentId === 'string') {
+		result.sourcePRReviewCommentId = raw.sourcePRReviewCommentId;
+	}
+	if (typeof raw.sourcePRReviewCommentAuthor === 'string') {
+		result.sourcePRReviewCommentAuthor = raw.sourcePRReviewCommentAuthor;
+	}
+	if (isFeedbackPullRequest(raw.sourcePullRequest)) {
+		result.sourcePullRequest = raw.sourcePullRequest;
+	}
+	if (typeof raw.pendingAgentReveal === 'boolean') {
+		result.pendingAgentReveal = raw.pendingAgentReveal;
+	}
 	return result;
 }

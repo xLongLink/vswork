@@ -9,13 +9,7 @@ import type { ILanguageModelToolsService, IToolData } from '../../../common/tool
 import { withAgentToolPreferences } from '../../../../../../platform/agentHost/common/meta/agentToolCallMeta.js';
 import { withAgentToolFullReferenceName } from '../../../../../../platform/agentHost/common/meta/agentToolDefinitionMeta.js';
 
-const notebookToolReferenceNames = new Set([
-	'createJupyterNotebook',
-	'editNotebook',
-	'runNotebookCell',
-	'getNotebookSummary',
-	'readNotebookCellOutput',
-]);
+const notebookToolReferenceNames = new Set(['createJupyterNotebook', 'editNotebook', 'runNotebookCell', 'getNotebookSummary', 'readNotebookCellOutput']);
 const browserToolReferenceNames = new Set<string>(browserChatToolReferenceNames);
 
 /**
@@ -31,7 +25,7 @@ export function toolDataToDefinition(tool: IToolData, referenceName?: string): T
 	const definition: ToolDefinition = {
 		name: tool.toolReferenceName ?? tool.id,
 		title: tool.displayName,
-		description: tool.modelDescription,
+		description: tool.modelDescription
 	};
 	if (tool.inputSchema?.type === 'object') {
 		definition.inputSchema = tool.inputSchema as ToolDefinition['inputSchema'];

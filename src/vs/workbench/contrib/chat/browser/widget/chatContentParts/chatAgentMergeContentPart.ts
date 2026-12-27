@@ -51,29 +51,33 @@ interface IAgentMergeCommentItem extends IAgentMergeFileLocation {
 	readonly threadId?: string;
 }
 
-const agentMergeSource = localize('chat.agentMerge.source', "Agent Merge");
+const agentMergeSource = localize('chat.agentMerge.source', 'Agent Merge');
 
 /** The status shown in the header, describing why the turn was started. */
 function describeAgentMergeStatus(summary: IAgentMergePromptSummary, commentCount: number): string {
 	const events: string[] = [];
 	if (commentCount > 0) {
-		events.push(commentCount === 1
-			? localize('chat.agentMerge.oneReviewComment', "1 Review Comment")
-			: localize('chat.agentMerge.reviewComments', "{0} Review Comments", commentCount));
+		events.push(
+			commentCount === 1
+				? localize('chat.agentMerge.oneReviewComment', '1 Review Comment')
+				: localize('chat.agentMerge.reviewComments', '{0} Review Comments', commentCount)
+		);
 	}
 	if (summary.failedChecks.length > 0) {
-		events.push(summary.failedChecks.length === 1
-			? localize('chat.agentMerge.oneFailingCheck', "1 Failing Check")
-			: localize('chat.agentMerge.failingChecks', "{0} Failing Checks", summary.failedChecks.length));
+		events.push(
+			summary.failedChecks.length === 1
+				? localize('chat.agentMerge.oneFailingCheck', '1 Failing Check')
+				: localize('chat.agentMerge.failingChecks', '{0} Failing Checks', summary.failedChecks.length)
+		);
 	}
 	if (summary.conflicting) {
-		events.push(localize('chat.agentMerge.mergeConflicts', "Merge Conflicts"));
+		events.push(localize('chat.agentMerge.mergeConflicts', 'Merge Conflicts'));
 	}
 	if (summary.behind) {
-		events.push(localize('chat.agentMerge.behindBaseBranch', "Behind Base Branch"));
+		events.push(localize('chat.agentMerge.behindBaseBranch', 'Behind Base Branch'));
 	}
 	if (events.length === 0) {
-		events.push(localize('chat.agentMerge.noPendingFeedback', "No Pending Feedback"));
+		events.push(localize('chat.agentMerge.noPendingFeedback', 'No Pending Feedback'));
 	}
 
 	return formatAgentMergeEvents(events);
@@ -84,11 +88,11 @@ function formatAgentMergeEvents(events: readonly string[]): string {
 		case 1:
 			return events[0];
 		case 2:
-			return localize('chat.agentMerge.twoEvents', "{0} and {1}", events[0], events[1]);
+			return localize('chat.agentMerge.twoEvents', '{0} and {1}', events[0], events[1]);
 		case 3:
-			return localize('chat.agentMerge.threeEvents', "{0}, {1}, and {2}", events[0], events[1], events[2]);
+			return localize('chat.agentMerge.threeEvents', '{0}, {1}, and {2}', events[0], events[1], events[2]);
 		default:
-			return localize('chat.agentMerge.fourEvents', "{0}, {1}, {2}, and {3}", events[0], events[1], events[2], events[3]);
+			return localize('chat.agentMerge.fourEvents', '{0}, {1}, {2}, and {3}', events[0], events[1], events[2], events[3]);
 	}
 }
 
@@ -99,7 +103,7 @@ function formatAgentMergeEvents(events: readonly string[]): string {
  */
 export function getAgentMergeSummaryLabel(summary: IAgentMergePromptSummary): string {
 	const status = describeAgentMergeStatus(summary, collectComments(summary).length);
-	return localize('chat.agentMerge.summaryLabel', "{0}, {1}", status, agentMergeSource);
+	return localize('chat.agentMerge.summaryLabel', '{0}, {1}', status, agentMergeSource);
 }
 
 /**
@@ -122,7 +126,6 @@ export function getAgentMergeRequestSummary(element: IChatRequestViewModel): IAg
 
 /** Renders the Agent Merge prompt as a compact disclosure whose header action switches between merge details and the agent message. Mirrored review file labels link to their local comments. */
 export class ChatAgentMergeContentPart extends Disposable {
-
 	readonly domNode: HTMLElement;
 
 	private readonly _comments: readonly IAgentMergeCommentItem[];
@@ -135,20 +138,25 @@ export class ChatAgentMergeContentPart extends Disposable {
 		timestamp: number | undefined,
 		@IOpenerService private readonly _openerService: IOpenerService,
 		@IHoverService private readonly _hoverService: IHoverService,
-		@ICommandService private readonly _commandService: ICommandService,
+		@ICommandService private readonly _commandService: ICommandService
 	) {
 		super();
 
 		this._comments = collectComments(_summary);
 		this._fileLabels = describeAgentMergeFileLabels(this._comments);
 
-		const card = this._register(new ChatActionRequestContentPart({
-			title: describeAgentMergeStatus(this._summary, this._comments.length),
-			label: getAgentMergeSummaryLabel(this._summary),
-			source: agentMergeSource,
-			message: this._summary.agentMessage,
-			timestamp,
-		}, this._hoverService));
+		const card = this._register(
+			new ChatActionRequestContentPart(
+				{
+					title: describeAgentMergeStatus(this._summary, this._comments.length),
+					label: getAgentMergeSummaryLabel(this._summary),
+					source: agentMergeSource,
+					message: this._summary.agentMessage,
+					timestamp
+				},
+				this._hoverService
+			)
+		);
 		this.domNode = card.domNode;
 		this.domNode.classList.add('chat-agent-merge');
 		this._createPullRequestRow(card.details);
@@ -164,19 +172,15 @@ export class ChatAgentMergeContentPart extends Disposable {
 		const row = dom.append(body, dom.$('.chat-agent-merge-pr'));
 		const title = this._summary.title || this._summary.pullRequestUrl;
 		const pullRequestNumber = /\/pull\/(?<number>\d+)\/?$/.exec(URI.parse(this._summary.pullRequestUrl).path)?.groups?.number;
-		const label = pullRequestNumber
-			? localize('chat.agentMerge.pullRequestPillLabel', "#{0} {1}", pullRequestNumber, title)
-			: title;
+		const label = pullRequestNumber ? localize('chat.agentMerge.pullRequestPillLabel', '#{0} {1}', pullRequestNumber, title) : title;
 		const tooltip = pullRequestNumber
-			? localize('chat.agentMerge.openPullRequestWithTitle', "Open Pull Request #{0}: {1}", pullRequestNumber, title)
-			: localize('chat.agentMerge.openPullRequestWithTitleFallback', "Open Pull Request: {0}", title);
-		const action = this._register(new Action(
-			'chat.agentMerge.openPullRequest',
-			label,
-			ThemeIcon.asClassName(Codicon.gitPullRequest),
-			true,
-			() => this._openerService.open(URI.parse(this._summary.pullRequestUrl)),
-		));
+			? localize('chat.agentMerge.openPullRequestWithTitle', 'Open Pull Request #{0}: {1}', pullRequestNumber, title)
+			: localize('chat.agentMerge.openPullRequestWithTitleFallback', 'Open Pull Request: {0}', title);
+		const action = this._register(
+			new Action('chat.agentMerge.openPullRequest', label, ThemeIcon.asClassName(Codicon.gitPullRequest), true, () =>
+				this._openerService.open(URI.parse(this._summary.pullRequestUrl))
+			)
+		);
 		action.tooltip = tooltip;
 		const viewItem = this._register(new ChatPillActionViewItem(undefined, action, {}));
 		viewItem.render(row);
@@ -189,7 +193,7 @@ export class ChatAgentMergeContentPart extends Disposable {
 
 		const section = dom.append(body, dom.$('.chat-agent-merge-section'));
 		if (this._summary.failedChecks.length > 0) {
-			dom.append(section, dom.$('.chat-agent-merge-section-title', undefined, localize('chat.agentMerge.commentsTitle', "Feedback")));
+			dom.append(section, dom.$('.chat-agent-merge-section-title', undefined, localize('chat.agentMerge.commentsTitle', 'Feedback')));
 		}
 
 		const fileElements = new Map<string, HTMLElement>();
@@ -236,7 +240,9 @@ export class ChatAgentMergeContentPart extends Disposable {
 		}
 
 		const links = await this._commandService.executeCommand<readonly IChatAgentFeedbackPullRequestThreadLink[]>(
-			AgentFeedbackReviewCommandId.GetPullRequestThreadLinks, this._sessionResource);
+			AgentFeedbackReviewCommandId.GetPullRequestThreadLinks,
+			this._sessionResource
+		);
 		if (this._store.isDisposed || !links) {
 			return;
 		}
@@ -248,8 +254,9 @@ export class ChatAgentMergeContentPart extends Disposable {
 			}
 			file.classList.add('chat-agent-merge-link');
 			file.setAttribute('role', 'link');
-			this._registerLink(file, localize('chat.agentMerge.revealComment', "Reveal Comment in Editor"), () =>
-				this._commandService.executeCommand(AgentFeedbackReviewCommandId.Reveal, this._sessionResource, link.commentId));
+			this._registerLink(file, localize('chat.agentMerge.revealComment', 'Reveal Comment in Editor'), () =>
+				this._commandService.executeCommand(AgentFeedbackReviewCommandId.Reveal, this._sessionResource, link.commentId)
+			);
 		}
 	}
 
@@ -260,7 +267,7 @@ export class ChatAgentMergeContentPart extends Disposable {
 
 		const section = dom.append(body, dom.$('.chat-agent-merge-section'));
 		if (this._comments.length > 0) {
-			dom.append(section, dom.$('.chat-agent-merge-section-title', undefined, localize('chat.agentMerge.checksTitle', "Checks")));
+			dom.append(section, dom.$('.chat-agent-merge-section-title', undefined, localize('chat.agentMerge.checksTitle', 'Checks')));
 		}
 		// A check's own run URL is not part of the prompt, so the pull request's
 		// checks tab is the closest target that always resolves.
@@ -275,7 +282,7 @@ export class ChatAgentMergeContentPart extends Disposable {
 			}
 			const link: HTMLAnchorElement = dom.append(item, dom.$('a.chat-agent-merge-link.chat-agent-merge-check-name', undefined, check));
 			link.href = checksUrl;
-			this._registerLink(link, localize('chat.agentMerge.openCheck', "Open Checks on GitHub"), () => this._openerService.open(URI.parse(checksUrl)));
+			this._registerLink(link, localize('chat.agentMerge.openCheck', 'Open Checks on GitHub'), () => this._openerService.open(URI.parse(checksUrl)));
 		}
 	}
 
@@ -283,17 +290,21 @@ export class ChatAgentMergeContentPart extends Disposable {
 	private _registerLink(element: HTMLElement, hover: string, run: () => void): void {
 		element.tabIndex = 0;
 		this._register(this._hoverService.setupDelayedHover(element, { content: hover }));
-		this._register(dom.addDisposableListener(element, dom.EventType.CLICK, event => {
-			dom.EventHelper.stop(event, true);
-			run();
-		}));
-		this._register(dom.addDisposableListener(element, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.equals(KeyCode.Enter) || keyboardEvent.equals(KeyCode.Space)) {
+		this._register(
+			dom.addDisposableListener(element, dom.EventType.CLICK, event => {
 				dom.EventHelper.stop(event, true);
 				run();
-			}
-		}));
+			})
+		);
+		this._register(
+			dom.addDisposableListener(element, dom.EventType.KEY_DOWN, event => {
+				const keyboardEvent = new StandardKeyboardEvent(event);
+				if (keyboardEvent.equals(KeyCode.Enter) || keyboardEvent.equals(KeyCode.Space)) {
+					dom.EventHelper.stop(event, true);
+					run();
+				}
+			})
+		);
 	}
 }
 
@@ -305,7 +316,7 @@ function collectComments(summary: IAgentMergePromptSummary): readonly IAgentMerg
 				...comment,
 				...(thread.path ? { path: thread.path } : {}),
 				...(thread.line !== undefined ? { line: thread.line } : {}),
-				threadId: thread.id,
+				threadId: thread.id
 			});
 		}
 	}
@@ -345,7 +356,7 @@ export function describeAgentMergeFileLabels(locations: readonly IAgentMergeFile
 			labels[index] = {
 				name: location.line === undefined ? name : `${name}:${location.line}`,
 				...(description ? { description } : {}),
-				title: location.path!,
+				title: location.path!
 			};
 		});
 	}

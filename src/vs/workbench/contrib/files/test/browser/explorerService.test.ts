@@ -48,7 +48,7 @@ suite('Files - ExplorerService', () => {
 
 	const editableData: IEditableData = {
 		validationMessage: () => null,
-		onFinish: async () => { },
+		onFinish: async () => {}
 	};
 
 	setup(() => {
@@ -59,37 +59,42 @@ suite('Files - ExplorerService', () => {
 		focusChanged = store.add(new Emitter<boolean>());
 		fileService = store.add(new TestFileService());
 		const configurationService = new TestConfigurationService({ explorer: { autoReveal: false } });
-		const instantiationService = workbenchInstantiationService({
-			fileService: () => fileService,
-			configurationService: () => configurationService,
-		}, store);
+		const instantiationService = workbenchInstantiationService(
+			{
+				fileService: () => fileService,
+				configurationService: () => configurationService
+			},
+			store
+		);
 		instantiationService.stub(IHostService, { onDidChangeFocus: focusChanged.event });
 		instantiationService.stub(IBulkEditService, {});
 		explorerService = store.add(instantiationService.createInstance(ExplorerService));
-		explorerService.registerView(new class extends mock<IExplorerView>() {
-			override async setEditable(_stat: ExplorerItem, isEditing: boolean): Promise<void> {
-				calls.push(isEditing ? 'start editing' : 'finish editing');
-				if (isEditing && focusDuringRender) {
-					focusChanged.fire(true);
+		explorerService.registerView(
+			new (class extends mock<IExplorerView>() {
+				override async setEditable(_stat: ExplorerItem, isEditing: boolean): Promise<void> {
+					calls.push(isEditing ? 'start editing' : 'finish editing');
+					if (isEditing && focusDuringRender) {
+						focusChanged.fire(true);
+					}
 				}
-			}
-			override async refresh(): Promise<void> {
-				calls.push('refresh');
-			}
-			override hasPhantomElements(): boolean {
-				return false;
-			}
-			override isItemVisible(stat: ExplorerItem): boolean {
-				visibilityChecks.push(stat.name);
-				return true;
-			}
-			override getContext(): ExplorerItem[] {
-				return contextItems;
-			}
-			override isItemCollapsed(): boolean {
-				return true;
-			}
-		});
+				override async refresh(): Promise<void> {
+					calls.push('refresh');
+				}
+				override hasPhantomElements(): boolean {
+					return false;
+				}
+				override isItemVisible(stat: ExplorerItem): boolean {
+					visibilityChecks.push(stat.name);
+					return true;
+				}
+				override getContext(): ExplorerItem[] {
+					return contextItems;
+				}
+				override isItemCollapsed(): boolean {
+					return true;
+				}
+			})()
+		);
 		const root = explorerService.roots[0];
 		item = new NewExplorerItem(fileService, configurationService, NullFilesConfigurationService, root, false);
 		root.addChild(item);
@@ -159,42 +164,60 @@ suite('Files - ExplorerService', () => {
 		async function createTree(): Promise<WorkbenchCompressibleAsyncDataTree<ExplorerItem, ExplorerItem, FuzzyScore>> {
 			const container = append(document.body, $('.explorer-move-test'));
 			store.add(toDisposable(() => container.remove()));
-			const tree = store.add(instantiation.createInstance(WorkbenchCompressibleAsyncDataTree<ExplorerItem, ExplorerItem, FuzzyScore>,
-				'ExplorerMoveTest', container,
-				{ getHeight: () => 20, getTemplateId: () => 'test' },
-				{ isIncompressible: () => true },
-				[{
-					templateId: 'test',
-					renderTemplate: container => container,
-					renderElement: (node, _index, container) => { container.textContent = node.element.name; },
-					renderCompressedElements: (node, _index, container) => { container.textContent = node.element.elements.map(item => item.name).join('/'); },
-					disposeTemplate: () => { },
-				}],
-				{
-					hasChildren: item => item.isDirectory,
-					getChildren: item => [...item.children.values()],
-				},
-				{
-					compressionEnabled: false,
-					collapseByDefault: () => false,
-					identityProvider: { getId: item => item.resource.toString() },
-					accessibilityProvider: { getAriaLabel: item => item.name, getWidgetAriaLabel: () => 'Explorer' },
-				}));
+			const tree = store.add(
+				instantiation.createInstance(
+					WorkbenchCompressibleAsyncDataTree<ExplorerItem, ExplorerItem, FuzzyScore>,
+					'ExplorerMoveTest',
+					container,
+					{ getHeight: () => 20, getTemplateId: () => 'test' },
+					{ isIncompressible: () => true },
+					[
+						{
+							templateId: 'test',
+							renderTemplate: container => container,
+							renderElement: (node, _index, container) => {
+								container.textContent = node.element.name;
+							},
+							renderCompressedElements: (node, _index, container) => {
+								container.textContent = node.element.elements.map(item => item.name).join('/');
+							},
+							disposeTemplate: () => {}
+						}
+					],
+					{
+						hasChildren: item => item.isDirectory,
+						getChildren: item => [...item.children.values()]
+					},
+					{
+						compressionEnabled: false,
+						collapseByDefault: () => false,
+						identityProvider: { getId: item => item.resource.toString() },
+						accessibilityProvider: { getAriaLabel: item => item.name, getWidgetAriaLabel: () => 'Explorer' }
+					}
+				)
+			);
 			tree.layout(500, 400);
 			await tree.setInput(service.roots[0]);
-			service.registerView(new class extends mock<IExplorerView>() {
-				override refresh(recursive: boolean, item?: ExplorerItem): Promise<void> {
-					return trackViewWork((async () => {
-						if (!item || tree.hasNode(item)) {
-							await tree.updateChildren(item ?? service.roots[0], recursive);
-						}
-					})());
-				}
-			});
+			service.registerView(
+				new (class extends mock<IExplorerView>() {
+					override refresh(recursive: boolean, item?: ExplorerItem): Promise<void> {
+						return trackViewWork(
+							(async () => {
+								if (!item || tree.hasNode(item)) {
+									await tree.updateChildren(item ?? service.roots[0], recursive);
+								}
+							})()
+						);
+					}
+				})()
+			);
 			return tree;
 		}
 
-		function reachableItems(tree: WorkbenchCompressibleAsyncDataTree<ExplorerItem, ExplorerItem, FuzzyScore>, items: readonly ExplorerItem[]): { found: boolean; selected: boolean; focused: boolean }[] {
+		function reachableItems(
+			tree: WorkbenchCompressibleAsyncDataTree<ExplorerItem, ExplorerItem, FuzzyScore>,
+			items: readonly ExplorerItem[]
+		): { found: boolean; selected: boolean; focused: boolean }[] {
 			return items.map(item => {
 				const found = tree.hasNode(item);
 				if (found) {
@@ -216,29 +239,42 @@ suite('Files - ExplorerService', () => {
 			willRun = store.add(new Emitter<WorkingCopyFileEvent>());
 			didRun = store.add(new Emitter<WorkingCopyFileEvent>());
 			didFail = store.add(new Emitter<WorkingCopyFileEvent>());
-			instantiation = workbenchInstantiationService({
-				fileService: () => fileService,
-				configurationService: () => configuration,
-			}, store);
+			instantiation = workbenchInstantiationService(
+				{
+					fileService: () => fileService,
+					configurationService: () => configuration
+				},
+				store
+			);
 			instantiation.stub(IWorkingCopyFileService, {
 				onWillRunWorkingCopyFileOperation: willRun.event,
 				onDidRunWorkingCopyFileOperation: didRun.event,
-				onDidFailWorkingCopyFileOperation: didFail.event,
+				onDidFailWorkingCopyFileOperation: didFail.event
 			});
 			instantiation.stub(IUriIdentityService, { extUri: extUriIgnorePathCase });
 			service = store.add(instantiation.createInstance(ExplorerService));
-			service.registerView(new class extends mock<IExplorerView>() {
-				override refresh(recursive: boolean, item?: ExplorerItem): Promise<void> {
-					refreshes.push({ name: item?.name, recursive });
-					return trackViewWork((async () => {
-						await refresh?.();
-					})());
-				}
-				override hasPhantomElements(): boolean { return false; }
-				override isItemVisible(): boolean { return true; }
-				override focusNext(): void { }
-				override getFocus(): ExplorerItem[] { return [source]; }
-			});
+			service.registerView(
+				new (class extends mock<IExplorerView>() {
+					override refresh(recursive: boolean, item?: ExplorerItem): Promise<void> {
+						refreshes.push({ name: item?.name, recursive });
+						return trackViewWork(
+							(async () => {
+								await refresh?.();
+							})()
+						);
+					}
+					override hasPhantomElements(): boolean {
+						return false;
+					}
+					override isItemVisible(): boolean {
+						return true;
+					}
+					override focusNext(): void {}
+					override getFocus(): ExplorerItem[] {
+						return [source];
+					}
+				})()
+			);
 			source = add(service.roots[0], 'source', true);
 			target = add(service.roots[0], 'target', true);
 		});
@@ -253,10 +289,16 @@ suite('Files - ExplorerService', () => {
 			const during = { source: source.children.size, target: target.children.size, refreshes: [...refreshes] };
 			await finish(didRun, operation);
 
-			assert.deepStrictEqual({ during, refreshes }, {
-				during: { source: 0, target: 32, refreshes: [] },
-				refreshes: [{ name: 'source', recursive: false }, { name: 'target', recursive: false }],
-			});
+			assert.deepStrictEqual(
+				{ during, refreshes },
+				{
+					during: { source: 0, target: 32, refreshes: [] },
+					refreshes: [
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					]
+				}
+			);
 		});
 
 		for (const topology of ['shared target', 'chain', 'exchange']) {
@@ -283,7 +325,10 @@ suite('Files - ExplorerService', () => {
 					}
 					await finish(didRun, operation);
 
-					assert.deepStrictEqual(reachableItems(tree, moved), moved.map(() => ({ found: true, selected: true, focused: true })));
+					assert.deepStrictEqual(
+						reachableItems(tree, moved),
+						moved.map(() => ({ found: true, selected: true, focused: true }))
+					);
 				});
 			}
 		}
@@ -322,7 +367,10 @@ suite('Files - ExplorerService', () => {
 				}
 				await finish(didRun, operation);
 
-				assert.deepStrictEqual(reachableItems(tree, [first, second]), [first, second].map(() => ({ found: true, selected: true, focused: true })));
+				assert.deepStrictEqual(
+					reachableItems(tree, [first, second]),
+					[first, second].map(() => ({ found: true, selected: true, focused: true }))
+				);
 			});
 		}
 
@@ -337,13 +385,18 @@ suite('Files - ExplorerService', () => {
 			fileService.fireAfterOperation(events[1]);
 			await finish(didRun, operation);
 
-			assert.deepStrictEqual({ immediate, refreshes }, {
-				immediate: [{ name: 'other', recursive: false }],
-				refreshes: [
-					{ name: 'other', recursive: false }, { name: 'target', recursive: false },
-					{ name: 'source', recursive: false }, { name: 'target', recursive: false },
-				],
-			});
+			assert.deepStrictEqual(
+				{ immediate, refreshes },
+				{
+					immediate: [{ name: 'other', recursive: false }],
+					refreshes: [
+						{ name: 'other', recursive: false },
+						{ name: 'target', recursive: false },
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					]
+				}
+			);
 		});
 
 		test('does not delay file operation completion while Explorer refreshes moved parents', async () => {
@@ -357,17 +410,30 @@ suite('Files - ExplorerService', () => {
 			refresh = () => rendered.p;
 			events.forEach(event => fileService.fireAfterOperation(event));
 			let finished = false;
-			const completion = fire(didRun, operation).then(() => finished = true);
+			const completion = fire(didRun, operation).then(() => (finished = true));
 			await timeout(0);
 			const beforeRender = { finished, refreshes: [...refreshes] };
 			await rendered.complete();
 			await completion;
 			await settleViewWork();
 
-			assert.deepStrictEqual({ beforeRender, refreshes }, {
-				beforeRender: { finished: true, refreshes: [{ name: 'nest.ts', recursive: false }, { name: 'source', recursive: false }] },
-				refreshes: [{ name: 'nest.ts', recursive: false }, { name: 'source', recursive: false }, { name: 'target', recursive: false }],
-			});
+			assert.deepStrictEqual(
+				{ beforeRender, refreshes },
+				{
+					beforeRender: {
+						finished: true,
+						refreshes: [
+							{ name: 'nest.ts', recursive: false },
+							{ name: 'source', recursive: false }
+						]
+					},
+					refreshes: [
+						{ name: 'nest.ts', recursive: false },
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					]
+				}
+			);
 		});
 
 		for (const finishNestedFirst of [false, true]) {
@@ -385,11 +451,20 @@ suite('Files - ExplorerService', () => {
 				const intermediate = [...refreshes];
 				await finish(didRun, operations[order[1]]);
 
-				assert.deepStrictEqual({ intermediate, refreshes, counts: [source.children.size, target.children.size, third.children.size] }, {
-					intermediate: [{ name: 'source', recursive: false }, { name: finishNestedFirst ? 'third' : 'target', recursive: false }],
-					refreshes: order.flatMap(index => [{ name: 'source', recursive: false }, { name: index ? 'third' : 'target', recursive: false }]),
-					counts: [0, 2, 2],
-				});
+				assert.deepStrictEqual(
+					{ intermediate, refreshes, counts: [source.children.size, target.children.size, third.children.size] },
+					{
+						intermediate: [
+							{ name: 'source', recursive: false },
+							{ name: finishNestedFirst ? 'third' : 'target', recursive: false }
+						],
+						refreshes: order.flatMap(index => [
+							{ name: 'source', recursive: false },
+							{ name: index ? 'third' : 'target', recursive: false }
+						]),
+						counts: [0, 2, 2]
+					}
+				);
 			});
 		}
 
@@ -403,11 +478,20 @@ suite('Files - ExplorerService', () => {
 			fileService.fireAfterOperation(events[1]);
 			await settleViewWork();
 
-			assert.deepStrictEqual({ afterFailure, refreshes, names: [...target.children.keys()].sort() }, {
-				afterFailure: [{ name: 'source', recursive: false }, { name: 'target', recursive: false }],
-				refreshes: [false, false].flatMap(() => [{ name: 'source', recursive: false }, { name: 'target', recursive: false }]),
-				names: ['a', 'b'],
-			});
+			assert.deepStrictEqual(
+				{ afterFailure, refreshes, names: [...target.children.keys()].sort() },
+				{
+					afterFailure: [
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					],
+					refreshes: [false, false].flatMap(() => [
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					]),
+					names: ['a', 'b']
+				}
+			);
 		});
 
 		test('does not retain an empty failed batch or delay single-file moves', async () => {
@@ -421,10 +505,16 @@ suite('Files - ExplorerService', () => {
 			const immediate = [...refreshes];
 			await finish(didRun, single);
 
-			assert.deepStrictEqual({ immediate, refreshes }, {
-				immediate: [{ name: 'source', recursive: false }],
-				refreshes: [{ name: 'source', recursive: false }, { name: 'target', recursive: false }],
-			});
+			assert.deepStrictEqual(
+				{ immediate, refreshes },
+				{
+					immediate: [{ name: 'source', recursive: false }],
+					refreshes: [
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					]
+				}
+			);
 		});
 
 		for (const failure of [false, true]) {
@@ -447,13 +537,23 @@ suite('Files - ExplorerService', () => {
 						await fire(didRun, operation);
 						return operations.map(operation => createFileStat(operation.file.target));
 					},
-					copy: async () => assert.fail('The next operation group must not run'),
+					copy: async () => assert.fail('The next operation group must not run')
 				});
 				const edits = [
 					...events.map(event => new ResourceFileEdit(event.resource, event.target!.resource)),
-					new ResourceFileEdit(joinPath(source.resource, 'copy'), joinPath(target.resource, 'copy'), { copy: true }),
+					new ResourceFileEdit(joinPath(source.resource, 'copy'), joinPath(target.resource, 'copy'), { copy: true })
 				];
-				const bulk = instantiation.createInstance(BulkFileEdits, 'Move', 'move', new UndoRedoGroup(), undefined, false, Progress.None, tokenSource.token, edits);
+				const bulk = instantiation.createInstance(
+					BulkFileEdits,
+					'Move',
+					'move',
+					new UndoRedoGroup(),
+					undefined,
+					false,
+					Progress.None,
+					tokenSource.token,
+					edits
+				);
 				if (failure) {
 					await assert.rejects(bulk.apply(), candidate => candidate === error);
 				} else {
@@ -461,11 +561,17 @@ suite('Files - ExplorerService', () => {
 				}
 				await settleViewWork();
 
-				assert.deepStrictEqual({ source: [...source.children.keys()], target: [...target.children.keys()], refreshes }, {
-					source: failure ? ['b'] : [],
-					target: failure ? ['a'] : ['a', 'b'],
-					refreshes: [{ name: 'source', recursive: false }, { name: 'target', recursive: false }],
-				});
+				assert.deepStrictEqual(
+					{ source: [...source.children.keys()], target: [...target.children.keys()], refreshes },
+					{
+						source: failure ? ['b'] : [],
+						target: failure ? ['a'] : ['a', 'b'],
+						refreshes: [
+							{ name: 'source', recursive: false },
+							{ name: 'target', recursive: false }
+						]
+					}
+				);
 			});
 		}
 
@@ -473,19 +579,26 @@ suite('Files - ExplorerService', () => {
 			const events = [moveEvent(add(source, 'a')), moveEvent(add(source, 'b'))];
 			const operation = batch(events);
 			await fire(willRun, {
-				...operation, files: operation.files.map(file => ({
+				...operation,
+				files: operation.files.map(file => ({
 					source: file.source!.with({ path: file.source!.path.toUpperCase() }),
-					target: file.target.with({ path: file.target.path.toUpperCase() }),
+					target: file.target.with({ path: file.target.path.toUpperCase() })
 				}))
 			});
 			events.forEach(event => fileService.fireAfterOperation(event));
 			const during = [...refreshes];
 			await finish(didRun, operation);
 
-			assert.deepStrictEqual({ during, refreshes }, {
-				during: [],
-				refreshes: [{ name: 'source', recursive: false }, { name: 'target', recursive: false }],
-			});
+			assert.deepStrictEqual(
+				{ during, refreshes },
+				{
+					during: [],
+					refreshes: [
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					]
+				}
+			);
 		});
 
 		test('joins matching events to every overlapping operation', async () => {
@@ -499,10 +612,19 @@ suite('Files - ExplorerService', () => {
 			const firstCompletion = [...refreshes];
 			await finish(didFail, first);
 
-			assert.deepStrictEqual({ firstCompletion, refreshes }, {
-				firstCompletion: [{ name: 'source', recursive: false }, { name: 'target', recursive: false }],
-				refreshes: [false, false].flatMap(() => [{ name: 'source', recursive: false }, { name: 'target', recursive: false }]),
-			});
+			assert.deepStrictEqual(
+				{ firstCompletion, refreshes },
+				{
+					firstCompletion: [
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					],
+					refreshes: [false, false].flatMap(() => [
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					])
+				}
+			);
 		});
 
 		test('refreshes distinct model parents even when they represent the same URI', async () => {
@@ -519,16 +641,21 @@ suite('Files - ExplorerService', () => {
 			events.forEach(event => fileService.fireAfterOperation(event));
 			await finish(didRun, operation);
 
-			assert.deepStrictEqual({
-				counts: [source.children.size, target.children.size, duplicateSource.children.size, duplicateTarget.children.size],
-				refreshes,
-			}, {
-				counts: [0, 2, 0, 2],
-				refreshes: [
-					{ name: 'source', recursive: false }, { name: 'source', recursive: false },
-					{ name: 'target', recursive: false }, { name: 'target', recursive: false },
-				],
-			});
+			assert.deepStrictEqual(
+				{
+					counts: [source.children.size, target.children.size, duplicateSource.children.size, duplicateTarget.children.size],
+					refreshes
+				},
+				{
+					counts: [0, 2, 0, 2],
+					refreshes: [
+						{ name: 'source', recursive: false },
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false },
+						{ name: 'target', recursive: false }
+					]
+				}
+			);
 		});
 
 		test('preserves folder descendants, renames and recursive nesting refreshes', async () => {
@@ -541,38 +668,45 @@ suite('Files - ExplorerService', () => {
 			events.forEach(event => fileService.fireAfterOperation(event));
 			await finish(didRun, operation);
 
-			assert.deepStrictEqual({
-				source: [...source.children.keys()],
-				target: [...target.children.keys()],
-				descendant: descendant.resource.path,
-				refreshes
-			}, {
-				source: ['new.ts'],
-				target: ['folder'],
-				descendant: joinPath(target.resource, 'folder', 'child.ts').path,
-				refreshes: [{ name: 'source', recursive: true }, { name: 'target', recursive: true }],
-			});
+			assert.deepStrictEqual(
+				{
+					source: [...source.children.keys()],
+					target: [...target.children.keys()],
+					descendant: descendant.resource.path,
+					refreshes
+				},
+				{
+					source: ['new.ts'],
+					target: ['folder'],
+					descendant: joinPath(target.resource, 'folder', 'child.ts').path,
+					refreshes: [
+						{ name: 'source', recursive: true },
+						{ name: 'target', recursive: true }
+					]
+				}
+			);
 		});
 
-		test('keeps copy, delete and external file changes responsive during a move batch', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const events = [moveEvent(add(source, 'a')), moveEvent(add(source, 'b'))];
-			const operation = batch(events);
-			await fire(willRun, operation);
-			const copy = moveEvent(add(source, 'copy'));
-			fileService.fireAfterOperation(new FileOperationEvent(copy.resource, FileOperation.COPY, copy.target!));
-			await timeout(0);
-			fileService.fireAfterOperation(new FileOperationEvent(copy.target!.resource, FileOperation.DELETE));
-			await timeout(0);
-			fileService.fireFileChanges(new FileChangesEvent([{ resource: joinPath(source.resource, 'external'), type: FileChangeType.ADDED }], false));
-			await timeout(500);
-			await fire(didFail, operation);
+		test('keeps copy, delete and external file changes responsive during a move batch', () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				const events = [moveEvent(add(source, 'a')), moveEvent(add(source, 'b'))];
+				const operation = batch(events);
+				await fire(willRun, operation);
+				const copy = moveEvent(add(source, 'copy'));
+				fileService.fireAfterOperation(new FileOperationEvent(copy.resource, FileOperation.COPY, copy.target!));
+				await timeout(0);
+				fileService.fireAfterOperation(new FileOperationEvent(copy.target!.resource, FileOperation.DELETE));
+				await timeout(0);
+				fileService.fireFileChanges(new FileChangesEvent([{ resource: joinPath(source.resource, 'external'), type: FileChangeType.ADDED }], false));
+				await timeout(500);
+				await fire(didFail, operation);
 
-			assert.deepStrictEqual(refreshes, [
-				{ name: 'target', recursive: false },
-				{ name: 'target', recursive: false },
-				{ name: undefined, recursive: true },
-			]);
-		}));
+				assert.deepStrictEqual(refreshes, [
+					{ name: 'target', recursive: false },
+					{ name: 'target', recursive: false },
+					{ name: undefined, recursive: true }
+				]);
+			}));
 
 		test('attempts every parent refresh and releases failed batch state', async () => {
 			const events = [moveEvent(add(source, 'a')), moveEvent(add(source, 'b'))];
@@ -584,7 +718,9 @@ suite('Files - ExplorerService', () => {
 			const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
 			setUnexpectedErrorHandler(candidate => errors.push(candidate));
 			try {
-				refresh = async () => { throw error; };
+				refresh = async () => {
+					throw error;
+				};
 				await finish(didRun, operation);
 			} finally {
 				setUnexpectedErrorHandler(originalErrorHandler);
@@ -594,11 +730,20 @@ suite('Files - ExplorerService', () => {
 			fileService.fireAfterOperation(moveEvent(add(source, 'late')));
 			await settleViewWork();
 
-			assert.deepStrictEqual({ afterFailure, refreshes, errors }, {
-				afterFailure: [{ name: 'source', recursive: false }, { name: 'target', recursive: false }],
-				refreshes: [false, false].flatMap(() => [{ name: 'source', recursive: false }, { name: 'target', recursive: false }]),
-				errors: [error],
-			});
+			assert.deepStrictEqual(
+				{ afterFailure, refreshes, errors },
+				{
+					afterFailure: [
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					],
+					refreshes: [false, false].flatMap(() => [
+						{ name: 'source', recursive: false },
+						{ name: 'target', recursive: false }
+					]),
+					errors: [error]
+				}
+			);
 		});
 
 		test('disposal clears pending batches and prevents asynchronous refresh continuations', async () => {
@@ -630,16 +775,21 @@ suite('Files - ExplorerService', () => {
 
 	for (const isSessionsWindow of [false, true]) {
 		test(`derives the view id from the application before and after view creation (sessions: ${isSessionsWindow})`, () => {
-			const instantiation = workbenchInstantiationService({
-				fileService: () => fileService,
-				configurationService: () => new TestConfigurationService({ explorer: { autoReveal: false } }),
-			}, store);
+			const instantiation = workbenchInstantiationService(
+				{
+					fileService: () => fileService,
+					configurationService: () => new TestConfigurationService({ explorer: { autoReveal: false } })
+				},
+				store
+			);
 			instantiation.stub(IWorkbenchEnvironmentService, { isSessionsWindow });
 			const service = store.add(instantiation.createInstance(ExplorerService));
 			const before = service.getViewId();
-			service.registerView(new class extends mock<IExplorerView>() {
-				override readonly id = 'registered.explorer';
-			});
+			service.registerView(
+				new (class extends mock<IExplorerView>() {
+					override readonly id = 'registered.explorer';
+				})()
+			);
 			const expected = isSessionsWindow ? SESSIONS_FILES_VIEW_ID : VIEW_ID;
 			assert.deepStrictEqual({ before, after: service.getViewId() }, { before: expected, after: expected });
 		});
@@ -663,16 +813,19 @@ suite('Files - ExplorerService', () => {
 			const whileEditing = {
 				calls: [...calls],
 				editable: explorerService.isEditable(item),
-				children: [...explorerService.roots[0].children.values()],
+				children: [...explorerService.roots[0].children.values()]
 			};
 
 			await explorerService.setEditable(item, null);
 
-			assert.deepStrictEqual({ whileEditing, calls, editable: explorerService.isEditable(undefined) }, {
-				whileEditing: { calls: ['start editing'], editable: true, children: [item] },
-				calls: ['start editing', 'finish editing', 'refresh'],
-				editable: false,
-			});
+			assert.deepStrictEqual(
+				{ whileEditing, calls, editable: explorerService.isEditable(undefined) },
+				{
+					whileEditing: { calls: ['start editing'], editable: true, children: [item] },
+					calls: ['start editing', 'finish editing', 'refresh'],
+					editable: false
+				}
+			);
 		});
 	}
 
@@ -705,7 +858,7 @@ suite('Files - ExplorerService', () => {
 				finished.push({ value, success });
 				root.removeChild(item);
 				await explorerService.setEditable(item, null);
-			},
+			}
 		});
 		// Queues a refresh, which must wait until the replacing session finishes
 		focusChanged.fire(true);
@@ -715,15 +868,18 @@ suite('Files - ExplorerService', () => {
 		const whileEditing = { finished, calls: [...calls], editingFile: explorerService.isEditable(file), children: [...root.children.keys()] };
 		await explorerService.setEditable(file, null);
 
-		assert.deepStrictEqual({ whileEditing, calls }, {
-			whileEditing: {
-				finished: [{ value: '', success: false }],
-				calls: ['start editing', 'finish editing', 'start editing'],
-				editingFile: true,
-				children: [],
-			},
-			calls: ['start editing', 'finish editing', 'start editing', 'finish editing', 'refresh'],
-		});
+		assert.deepStrictEqual(
+			{ whileEditing, calls },
+			{
+				whileEditing: {
+					finished: [{ value: '', success: false }],
+					calls: ['start editing', 'finish editing', 'start editing'],
+					editingFile: true,
+					children: []
+				},
+				calls: ['start editing', 'finish editing', 'start editing', 'finish editing', 'refresh']
+			}
+		);
 	});
 
 	test('excludes new item placeholders from the context of commands', () => {
@@ -734,53 +890,68 @@ suite('Files - ExplorerService', () => {
 		assert.deepStrictEqual(explorerService.getContext(true), [file]);
 	});
 
-	test('defers file changes that were already queued when editing started', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		fileService.fireFileChanges(new FileChangesEvent([{ resource: joinPath(explorerService.roots[0].resource, 'external.txt'), type: FileChangeType.ADDED }], false));
-		await explorerService.setEditable(item, editableData);
-		await timeout(500);
-		const whileEditing = [...calls];
+	test('defers file changes that were already queued when editing started', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			fileService.fireFileChanges(
+				new FileChangesEvent([{ resource: joinPath(explorerService.roots[0].resource, 'external.txt'), type: FileChangeType.ADDED }], false)
+			);
+			await explorerService.setEditable(item, editableData);
+			await timeout(500);
+			const whileEditing = [...calls];
 
-		await explorerService.setEditable(item, null);
-		await timeout(500);
-
-		assert.deepStrictEqual({ whileEditing, calls }, {
-			whileEditing: ['start editing'],
-			calls: ['start editing', 'finish editing', 'refresh'],
-		});
-	}));
-
-	test('refreshes when a previously deleted root folder is restored', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const root = explorerService.roots[0].resource;
-		fileService.fireFileChanges(new FileChangesEvent([{ resource: joinPath(dirname(root), 'outside-workspace'), type: FileChangeType.ADDED }], false));
-		await timeout(500);
-		const afterUnrelatedAdd = [...calls];
-
-		fileService.fireFileChanges(new FileChangesEvent([{ resource: root, type: FileChangeType.ADDED }], false));
-		await timeout(500);
-
-		assert.deepStrictEqual({ afterUnrelatedAdd, calls }, { afterUnrelatedAdd: [], calls: ['refresh'] });
-	}));
-
-	for (const query of ['', 'ref=main']) {
-		test(`only checks the visibility of items on the path to a deleted file (query: '${query}')`, () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const configurationService = new TestConfigurationService();
-			const add = (parent: ExplorerItem, name: string, isDirectory: boolean) => {
-				const child = new ExplorerItem(joinPath(parent.resource, name), fileService, configurationService, NullFilesConfigurationService, parent, isDirectory);
-				child._isDirectoryResolved = isDirectory;
-				parent.addChild(child);
-				return child;
-			};
-			const root = explorerService.roots[0];
-			const folder = add(root, 'folder', true);
-			folder.resource = folder.resource.with({ query });
-			add(root, 'other.txt', false);
-			add(folder, 'a.txt', false);
-			const deleted = add(folder, 'b.txt', false);
-
-			fileService.fireFileChanges(new FileChangesEvent([{ resource: deleted.resource, type: FileChangeType.DELETED }], false));
+			await explorerService.setEditable(item, null);
 			await timeout(500);
 
-			assert.deepStrictEqual({ visibilityChecks, calls }, { visibilityChecks: ['folder', 'b.txt'], calls: ['refresh'] });
+			assert.deepStrictEqual(
+				{ whileEditing, calls },
+				{
+					whileEditing: ['start editing'],
+					calls: ['start editing', 'finish editing', 'refresh']
+				}
+			);
 		}));
+
+	test('refreshes when a previously deleted root folder is restored', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const root = explorerService.roots[0].resource;
+			fileService.fireFileChanges(new FileChangesEvent([{ resource: joinPath(dirname(root), 'outside-workspace'), type: FileChangeType.ADDED }], false));
+			await timeout(500);
+			const afterUnrelatedAdd = [...calls];
+
+			fileService.fireFileChanges(new FileChangesEvent([{ resource: root, type: FileChangeType.ADDED }], false));
+			await timeout(500);
+
+			assert.deepStrictEqual({ afterUnrelatedAdd, calls }, { afterUnrelatedAdd: [], calls: ['refresh'] });
+		}));
+
+	for (const query of ['', 'ref=main']) {
+		test(`only checks the visibility of items on the path to a deleted file (query: '${query}')`, () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				const configurationService = new TestConfigurationService();
+				const add = (parent: ExplorerItem, name: string, isDirectory: boolean) => {
+					const child = new ExplorerItem(
+						joinPath(parent.resource, name),
+						fileService,
+						configurationService,
+						NullFilesConfigurationService,
+						parent,
+						isDirectory
+					);
+					child._isDirectoryResolved = isDirectory;
+					parent.addChild(child);
+					return child;
+				};
+				const root = explorerService.roots[0];
+				const folder = add(root, 'folder', true);
+				folder.resource = folder.resource.with({ query });
+				add(root, 'other.txt', false);
+				add(folder, 'a.txt', false);
+				const deleted = add(folder, 'b.txt', false);
+
+				fileService.fireFileChanges(new FileChangesEvent([{ resource: deleted.resource, type: FileChangeType.DELETED }], false));
+				await timeout(500);
+
+				assert.deepStrictEqual({ visibilityChecks, calls }, { visibilityChecks: ['folder', 'b.txt'], calls: ['refresh'] });
+			}));
 	}
 });

@@ -90,7 +90,13 @@ function foldSearchTextWithOffsets(text: string): IFoldedSearchText {
 	const ends: number[] = [];
 	for (let start = 0; start < text.length;) {
 		const end = start + Math.max(1, nextCharLength(text, start));
-		const character = text.substring(start, end).normalize('NFD').replace(COMBINING_DIACRITICAL_MARKS, '').normalize('NFC').toLowerCase().replace(GREEK_FINAL_SIGMA, '\u03c3');
+		const character = text
+			.substring(start, end)
+			.normalize('NFD')
+			.replace(COMBINING_DIACRITICAL_MARKS, '')
+			.normalize('NFC')
+			.toLowerCase()
+			.replace(GREEK_FINAL_SIGMA, '\u03c3');
 		for (let index = 0; index < character.length; index++) {
 			starts.push(start);
 			ends.push(end);
@@ -121,14 +127,20 @@ function foldSearchText(text: string): string {
  * ignoring case and accents.
  */
 export class SessionsListSearchQuery {
-
 	static readonly empty = new SessionsListSearchQuery('');
 
 	readonly words: readonly string[];
 
 	constructor(pattern: string) {
 		// A word of only accents folds to nothing.
-		this.words = [...new Set(pattern.split(/\s+/).map(word => foldSearchText(word)).filter(word => word.length > 0))];
+		this.words = [
+			...new Set(
+				pattern
+					.split(/\s+/)
+					.map(word => foldSearchText(word))
+					.filter(word => word.length > 0)
+			)
+		];
 	}
 
 	get isEmpty(): boolean {
@@ -194,7 +206,7 @@ export function matchSessionSearch(query: SessionsListSearchQuery, document: ISe
 		words: query.words,
 		titleMatches: findSearchWords(query.words, document.title),
 		matchesBeyondTitle,
-		fieldWords,
+		fieldWords
 	};
 }
 
@@ -264,7 +276,6 @@ export interface ISessionsListFindControllerOptions<T> {
  * tree's fuzzy matching of row labels.
  */
 export class SessionsListFindController<T> extends AbstractFindController<T, FuzzyScore> {
-
 	private readonly _onDidSearch = new Emitter<ISessionsListSearchResults | undefined>();
 	/** Fires what the search shows after its pattern changes; `undefined` when the pattern has no words. */
 	readonly onDidSearch: Event<ISessionsListSearchResults | undefined> = this._onDidSearch.event;
@@ -278,24 +289,30 @@ export class SessionsListFindController<T> extends AbstractFindController<T, Fuz
 		filter: IFindFilter<T>,
 		contextViewProvider: IContextViewProvider,
 		private readonly delegate: ISessionsListFindControllerDelegate,
-		private readonly findOptions: ISessionsListFindControllerOptions<T>,
+		private readonly findOptions: ISessionsListFindControllerOptions<T>
 	) {
-		super(tree, filter, contextViewProvider, { ...findOptions, placeholder: localize('sessionsList.searchPlaceholder', "Search sessions"), focusTree: () => this.focusedTree.domFocus() });
+		super(tree, filter, contextViewProvider, {
+			...findOptions,
+			placeholder: localize('sessionsList.searchPlaceholder', 'Search sessions'),
+			focusTree: () => this.focusedTree.domFocus()
+		});
 		this.disposables.add(this._onDidSearch);
 		this.disposables.add(this._onDidChangeResults);
 		// Sessions change while the widget is open: keep its "no sessions found" message current.
-		this.disposables.add(Event.any(...this.trees.map(tree => tree.onDidChangeModel))(() => {
-			if (this.isOpened()) {
-				const results = this.renderResults(false);
-				if (results) {
-					this._onDidChangeResults.fire(results);
+		this.disposables.add(
+			Event.any(...this.trees.map(tree => tree.onDidChangeModel))(() => {
+				if (this.isOpened()) {
+					const results = this.renderResults(false);
+					if (results) {
+						this._onDidChangeResults.fire(results);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	private get trees(): readonly AbstractTree<T, FuzzyScore, unknown>[] {
-		return [this.tree, ...this.findOptions.additionalTrees ?? []];
+		return [this.tree, ...(this.findOptions.additionalTrees ?? [])];
 	}
 
 	private get focusedTree(): AbstractTree<T, FuzzyScore, unknown> {
@@ -325,13 +342,15 @@ export class SessionsListFindController<T> extends AbstractFindController<T, Fuz
 
 	private renderResults(announce: boolean): ISessionsListSearchResults | undefined {
 		const results = this.delegate.isSearching() ? this.delegate.getResults() : undefined;
-		const message = results?.count === 0 ? localize('sessionsList.noResults', "No sessions found") : '';
+		const message = results?.count === 0 ? localize('sessionsList.noResults', 'No sessions found') : '';
 		const inline = this.delegate.renderInlineMessage(message);
 		this.renderMessage(!inline && !!message, message);
 		if (announce && results && results.count > 0) {
-			status(results.count === 1
-				? localize('sessionsList.oneResult', "1 session found")
-				: localize('sessionsList.results', "{0} sessions found", results.count));
+			status(
+				results.count === 1
+					? localize('sessionsList.oneResult', '1 session found')
+					: localize('sessionsList.results', '{0} sessions found', results.count)
+			);
 		}
 		return results;
 	}
@@ -349,23 +368,54 @@ type SessionsListSearchEvent = {
 type SessionsListSearchClassification = {
 	owner: 'alexdima';
 	comment: 'Tracks searches of the Agents window Sessions list, from the first word typed until the query is cleared, the search is closed, or the list is disposed, to measure whether they find sessions. The query text is not collected.';
-	wordCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of distinct words in the last query of the search.' };
-	resultCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of sessions and chats the last query showed when the search ended, including sessions that arrived or changed after it was typed.' };
-	beyondTitleResultCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of those results that matched a word outside their title, such as in a chat title, folder, branch, or pull request.' };
-	queryChangeCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of times the query changed during the search.' };
-	openCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of sessions or chats opened from the list during the search.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Time in milliseconds from the first word of the search until it ended.' };
+	wordCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of distinct words in the last query of the search.';
+	};
+	resultCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of sessions and chats the last query showed when the search ended, including sessions that arrived or changed after it was typed.';
+	};
+	beyondTitleResultCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of those results that matched a word outside their title, such as in a chat title, folder, branch, or pull request.';
+	};
+	queryChangeCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of times the query changed during the search.';
+	};
+	openCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of sessions or chats opened from the list during the search.';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Time in milliseconds from the first word of the search until it ended.';
+	};
 };
 
 /** Logs one event per search of the Sessions list, from its first word until its query is cleared, it is closed, or the list is disposed. */
 export class SessionsListSearchTelemetry implements IDisposable {
-
-	private search: { readonly startTime: number; queryChangeCount: number; openCount: number; wordCount: number; resultCount: number; beyondTitleResultCount: number } | undefined;
+	private search:
+		| { readonly startTime: number; queryChangeCount: number; openCount: number; wordCount: number; resultCount: number; beyondTitleResultCount: number }
+		| undefined;
 
 	constructor(
 		private readonly telemetryService: ITelemetryService,
-		private readonly now: () => number = Date.now,
-	) { }
+		private readonly now: () => number = Date.now
+	) {}
 
 	/** Records the results of a query. A query without words ends the search. */
 	queryChanged(wordCount: number, resultCount: number, beyondTitleResultCount: number): void {
@@ -411,7 +461,7 @@ export class SessionsListSearchTelemetry implements IDisposable {
 			beyondTitleResultCount: search.beyondTitleResultCount,
 			queryChangeCount: search.queryChangeCount,
 			openCount: search.openCount,
-			durationMs: Math.max(0, this.now() - search.startTime),
+			durationMs: Math.max(0, this.now() - search.startTime)
 		});
 	}
 }

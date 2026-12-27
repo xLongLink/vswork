@@ -30,7 +30,6 @@ interface IMcpConfiguration {
 }
 
 export class McpConfigMigrationContribution extends Disposable implements IWorkbenchContribution {
-
 	static ID = 'workbench.mcp.config.migration';
 
 	constructor(
@@ -41,7 +40,7 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
 		@IJSONEditingService private readonly jsonEditingService: IJSONEditingService,
 		@ILogService private readonly logService: ILogService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@ICommandService private readonly commandService: ICommandService,
+		@ICommandService private readonly commandService: ICommandService
 	) {
 		super();
 		this.migrateMcpConfig();
@@ -51,7 +50,11 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
 		try {
 			const userMcpConfig = await this.parseMcpConfig(this.userDataProfileService.currentProfile.settingsResource);
 			if (userMcpConfig && userMcpConfig.servers && Object.keys(userMcpConfig.servers).length > 0) {
-				await Promise.all(Object.entries(userMcpConfig.servers).map(([name, config], index) => this.mcpManagementService.install({ name, config, inputs: index === 0 ? userMcpConfig.inputs : undefined })));
+				await Promise.all(
+					Object.entries(userMcpConfig.servers).map(([name, config], index) =>
+						this.mcpManagementService.install({ name, config, inputs: index === 0 ? userMcpConfig.inputs : undefined })
+					)
+				);
 				await this.removeMcpConfig(this.userDataProfileService.currentProfile.settingsResource);
 			}
 		} catch (error) {
@@ -64,7 +67,14 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
 			try {
 				const userRemoteMcpConfig = await this.parseMcpConfig(remoteEnvironment.settingsPath);
 				if (userRemoteMcpConfig && userRemoteMcpConfig.servers && Object.keys(userRemoteMcpConfig.servers).length > 0) {
-					await Promise.all(Object.entries(userRemoteMcpConfig.servers).map(([name, config], index) => this.mcpManagementService.install({ name, config, inputs: index === 0 ? userRemoteMcpConfig.inputs : undefined }, { target: ConfigurationTarget.USER_REMOTE })));
+					await Promise.all(
+						Object.entries(userRemoteMcpConfig.servers).map(([name, config], index) =>
+							this.mcpManagementService.install(
+								{ name, config, inputs: index === 0 ? userRemoteMcpConfig.inputs : undefined },
+								{ target: ConfigurationTarget.USER_REMOTE }
+							)
+						)
+					);
 					await this.removeMcpConfig(remoteEnvironment.settingsPath);
 				}
 			} catch (error) {
@@ -72,16 +82,17 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
 			}
 			this.watchForMcpConfiguration(remoteEnvironment.settingsPath, true);
 		}
-
 	}
 
 	private watchForMcpConfiguration(file: URI, isRemote: boolean): void {
 		this._register(this.fileService.watch(file));
-		this._register(this.fileService.onDidFilesChange(e => {
-			if (e.contains(file)) {
-				this.checkForMcpConfigInFile(file, isRemote);
-			}
-		}));
+		this._register(
+			this.fileService.onDidFilesChange(e => {
+				if (e.contains(file)) {
+					this.checkForMcpConfigInFile(file, isRemote);
+				}
+			})
+		);
 	}
 
 	private async checkForMcpConfigInFile(settingsFile: URI, isRemote: boolean): Promise<void> {
@@ -97,8 +108,14 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
 
 	private showMcpConfigErrorNotification(isRemote: boolean): void {
 		const message = isRemote
-			? localize('mcp.migration.remoteConfigFound', 'MCP servers should no longer be configured in remote user settings. Use the dedicated MCP configuration instead.')
-			: localize('mcp.migration.userConfigFound', 'MCP servers should no longer be configured in user settings. Use the dedicated MCP configuration instead.');
+			? localize(
+					'mcp.migration.remoteConfigFound',
+					'MCP servers should no longer be configured in remote user settings. Use the dedicated MCP configuration instead.'
+				)
+			: localize(
+					'mcp.migration.userConfigFound',
+					'MCP servers should no longer be configured in user settings. Use the dedicated MCP configuration instead.'
+				);
 
 		const openConfigLabel = isRemote
 			? localize('mcp.migration.openRemoteConfig', 'Open Remote User MCP Configuration')
@@ -106,10 +123,8 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
 
 		const commandId = isRemote ? McpCommandIds.OpenRemoteUserMcp : McpCommandIds.OpenUserMcp;
 
-		this.notificationService.prompt(
-			Severity.Error,
-			message,
-			[{
+		this.notificationService.prompt(Severity.Error, message, [
+			{
 				label: localize('mcp.migration.update', 'Update Now'),
 				run: async () => {
 					await this.migrateMcpConfig();
@@ -119,13 +134,14 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
 						// Servers are migrated into VS Code's user mcp.json, so open it rather than offering other user configurations.
 						await this.commandService.executeCommand(commandId, { legacy: true } satisfies IOpenUserMcpConfigurationOptions);
 					}
-				},
-			}, {
+				}
+			},
+			{
 				label: openConfigLabel,
 				keepOpen: true,
 				run: () => this.commandService.executeCommand(commandId)
-			}]
-		);
+			}
+		]);
 	}
 
 	private async parseMcpConfig(settingsFile: URI): Promise<IMcpConfiguration | undefined> {
@@ -139,7 +155,9 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
 			if (mcpConfiguration && mcpConfiguration.servers) {
 				for (const [, config] of Object.entries(mcpConfiguration.servers)) {
 					if (config.type === undefined) {
-						(<Mutable<IMcpServerConfiguration>>config).type = (<IMcpStdioServerConfiguration>config).command ? McpServerType.LOCAL : McpServerType.REMOTE;
+						(<Mutable<IMcpServerConfiguration>>config).type = (<IMcpStdioServerConfiguration>config).command
+							? McpServerType.LOCAL
+							: McpServerType.REMOTE;
 					}
 				}
 			}
@@ -154,12 +172,16 @@ export class McpConfigMigrationContribution extends Disposable implements IWorkb
 
 	private async removeMcpConfig(settingsFile: URI): Promise<void> {
 		try {
-			await this.jsonEditingService.write(settingsFile, [
-				{
-					path: [mcpConfigurationSection],
-					value: undefined
-				}
-			], true);
+			await this.jsonEditingService.write(
+				settingsFile,
+				[
+					{
+						path: [mcpConfigurationSection],
+						value: undefined
+					}
+				],
+				true
+			);
 		} catch (error) {
 			this.logService.warn(`MCP migration: Failed to remove MCP config from ${settingsFile}:`, error);
 		}

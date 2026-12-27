@@ -34,7 +34,7 @@ suite('GetTerminalOutputTool', () => {
 		terminalServiceDisposeEmitter = store.add(new Emitter<ITerminalInstance>());
 		instantiationService.stub(IConfigurationService, configurationService);
 		instantiationService.stub(ITerminalService, {
-			onDidDisposeInstance: terminalServiceDisposeEmitter.event,
+			onDidDisposeInstance: terminalServiceDisposeEmitter.event
 		});
 		tool = store.add(instantiationService.createInstance(GetTerminalOutputTool));
 		originalGetExecution = RunInTerminalTool.getExecution;
@@ -52,7 +52,7 @@ suite('GetTerminalOutputTool', () => {
 			toolId: 'get_terminal_output',
 			tokenBudget: 1000,
 			isComplete: () => false,
-			isCancellationRequested: false,
+			isCancellationRequested: false
 		} as unknown as IToolInvocation;
 	}
 
@@ -60,17 +60,20 @@ suite('GetTerminalOutputTool', () => {
 		return {
 			completionPromise: Promise.resolve({ output } as ITerminalExecuteStrategyResult),
 			instance: { instanceId } as ITerminalInstance,
-			getOutput: () => output,
+			getOutput: () => output
 		};
 	}
 
-	function createMutableMockExecution(output: string, instanceId = KNOWN_TERMINAL_INSTANCE_ID): IActiveTerminalExecution & { setOutput(value: string): void } {
+	function createMutableMockExecution(
+		output: string,
+		instanceId = KNOWN_TERMINAL_INSTANCE_ID
+	): IActiveTerminalExecution & { setOutput(value: string): void } {
 		let currentOutput = output;
 		return {
 			completionPromise: Promise.resolve({ output } as ITerminalExecuteStrategyResult),
 			instance: { instanceId } as ITerminalInstance,
 			getOutput: () => currentOutput,
-			setOutput: value => currentOutput = value,
+			setOutput: value => (currentOutput = value)
 		};
 	}
 
@@ -81,10 +84,18 @@ suite('GetTerminalOutputTool', () => {
 
 	test('returns error when id is not provided', async () => {
 		const result = await tool.invoke(
-			{ parameters: {}, callId: 'test-call', context: { sessionId: 'test-session' }, toolId: 'get_terminal_output', tokenBudget: 1000, isComplete: () => false, isCancellationRequested: false } as unknown as IToolInvocation,
+			{
+				parameters: {},
+				callId: 'test-call',
+				context: { sessionId: 'test-session' },
+				toolId: 'get_terminal_output',
+				tokenBudget: 1000,
+				isComplete: () => false,
+				isCancellationRequested: false
+			} as unknown as IToolInvocation,
 			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
+			{ report: () => {} },
+			CancellationToken.None
 		);
 
 		const value = (result.content[0] as { value: string }).value;
@@ -94,12 +105,7 @@ suite('GetTerminalOutputTool', () => {
 	test('returns explicit error for unknown terminal id', async () => {
 		RunInTerminalTool.getExecution = () => undefined;
 
-		const result = await tool.invoke(
-			createInvocation(UNKNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		const result = await tool.invoke(createInvocation(UNKNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		assert.strictEqual(result.content.length, 1);
 		assert.strictEqual(result.content[0].kind, 'text');
@@ -111,12 +117,7 @@ suite('GetTerminalOutputTool', () => {
 	test('returns output for active terminal id', async () => {
 		RunInTerminalTool.getExecution = () => createMockExecution('line1\nline2');
 
-		const result = await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		assert.strictEqual(result.content.length, 1);
 		assert.strictEqual(result.content[0].kind, 'text');
@@ -129,18 +130,8 @@ suite('GetTerminalOutputTool', () => {
 		configurationService.setUserConfiguration(TerminalChatAgentToolsSettingId.OutputDeltas, true);
 		RunInTerminalTool.getExecution = () => createMockExecution('line1\nline2');
 
-		await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
-		const result = await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
+		const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		assert.strictEqual(result.content.length, 1);
 		assert.strictEqual(result.content[0].kind, 'text');
@@ -153,19 +144,9 @@ suite('GetTerminalOutputTool', () => {
 		const execution = createMutableMockExecution('line1');
 		RunInTerminalTool.getExecution = () => execution;
 
-		await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 		execution.setOutput('line1\nline2');
-		const result = await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		const value = (result.content[0] as { value: string }).value;
 		assert.ok(value.includes(`Output of terminal ${KNOWN_TERMINAL_ID} since previous poll`));
@@ -179,20 +160,10 @@ suite('GetTerminalOutputTool', () => {
 		const execution = createMutableMockExecution('line1');
 		RunInTerminalTool.getExecution = () => execution;
 
-		await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 		terminalServiceDisposeEmitter.fire(execution.instance);
 		execution.setOutput('line1\nline2');
-		const result = await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		const value = (result.content[0] as { value: string }).value;
 		assert.strictEqual(value, `Output of terminal ${KNOWN_TERMINAL_ID}:\nline1\nline2`);
@@ -203,20 +174,10 @@ suite('GetTerminalOutputTool', () => {
 		const execution = createMutableMockExecution('line1');
 		RunInTerminalTool.getExecution = () => execution;
 
-		await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 		tool.dispose();
 		execution.setOutput('line1\nline2');
-		const result = await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		const value = (result.content[0] as { value: string }).value;
 		assert.strictEqual(value, `Output of terminal ${KNOWN_TERMINAL_ID}:\nline1\nline2`);
@@ -227,19 +188,9 @@ suite('GetTerminalOutputTool', () => {
 		const execution = createMutableMockExecution('line1\nline2');
 		RunInTerminalTool.getExecution = () => execution;
 
-		await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 		execution.setOutput('new screen');
-		const result = await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		const value = (result.content[0] as { value: string }).value;
 		assert.ok(value.includes('changed since previous poll'));
@@ -256,12 +207,7 @@ suite('GetTerminalOutputTool', () => {
 		const output = lines.join('\n');
 		RunInTerminalTool.getExecution = () => createMockExecution(output);
 
-		const result = await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		const value = (result.content[0] as { value: string }).value;
 		assert.ok(value.includes(`showing last `));
@@ -276,12 +222,7 @@ suite('GetTerminalOutputTool', () => {
 		const execution = createMutableMockExecution('seed');
 		RunInTerminalTool.getExecution = () => execution;
 
-		await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		const bigLine = 'y'.repeat(200);
 		const lines: string[] = [];
@@ -291,12 +232,7 @@ suite('GetTerminalOutputTool', () => {
 		const replaced = lines.join('\n');
 		execution.setOutput(replaced);
 
-		const result = await tool.invoke(
-			createInvocation(KNOWN_TERMINAL_ID),
-			async () => 0,
-			{ report: () => { } },
-			CancellationToken.None,
-		);
+		const result = await tool.invoke(createInvocation(KNOWN_TERMINAL_ID), async () => 0, { report: () => {} }, CancellationToken.None);
 
 		const value = (result.content[0] as { value: string }).value;
 		assert.ok(value.includes('changed since previous poll'));

@@ -9,7 +9,28 @@ import { URI } from '../../../base/common/uri.js';
 import { localize } from '../../../nls.js';
 import { IInstantiationService } from '../../../platform/instantiation/common/instantiation.js';
 import { Registry } from '../../../platform/registry/common/platform.js';
-import { EditorInputCapabilities, GroupIdentifier, ISaveOptions, IRevertOptions, EditorExtensions, IEditorFactoryRegistry, IEditorSerializer, ISideBySideEditorInput, IUntypedEditorInput, isResourceSideBySideEditorInput, isDiffEditorInput, isResourceDiffEditorInput, IResourceSideBySideEditorInput, findViewStateForEditor, IMoveResult, isEditorInput, isResourceEditorInput, Verbosity, isResourceMergeEditorInput, isResourceMultiDiffEditorInput } from '../editor.js';
+import {
+	EditorInputCapabilities,
+	GroupIdentifier,
+	ISaveOptions,
+	IRevertOptions,
+	EditorExtensions,
+	IEditorFactoryRegistry,
+	IEditorSerializer,
+	ISideBySideEditorInput,
+	IUntypedEditorInput,
+	isResourceSideBySideEditorInput,
+	isDiffEditorInput,
+	isResourceDiffEditorInput,
+	IResourceSideBySideEditorInput,
+	findViewStateForEditor,
+	IMoveResult,
+	isEditorInput,
+	isResourceEditorInput,
+	Verbosity,
+	isResourceMergeEditorInput,
+	isResourceMultiDiffEditorInput
+} from '../editor.js';
 import { EditorInput, IUntypedEditorOptions } from './editorInput.js';
 import { IEditorService } from '../../services/editor/common/editorService.js';
 
@@ -17,7 +38,6 @@ import { IEditorService } from '../../services/editor/common/editorService.js';
  * Side by side editor inputs that have a primary and secondary side.
  */
 export class SideBySideEditorInput extends EditorInput implements ISideBySideEditorInput {
-
 	static readonly ID: string = 'workbench.editorinputs.sidebysideEditorInput';
 
 	override get typeId(): string {
@@ -25,7 +45,6 @@ export class SideBySideEditorInput extends EditorInput implements ISideBySideEdi
 	}
 
 	override get capabilities(): EditorInputCapabilities {
-
 		// Use primary capabilities as main capabilities...
 		let capabilities = this.primary.capabilities;
 
@@ -82,13 +101,14 @@ export class SideBySideEditorInput extends EditorInput implements ISideBySideEdi
 	}
 
 	private registerListeners(): void {
-
 		// When the primary or secondary input gets disposed, dispose this diff editor input
-		this._register(Event.once(Event.any(this.primary.onWillDispose, this.secondary.onWillDispose))(() => {
-			if (!this.isDisposed()) {
-				this.dispose();
-			}
-		}));
+		this._register(
+			Event.once(Event.any(this.primary.onWillDispose, this.secondary.onWillDispose))(() => {
+				if (!this.isDisposed()) {
+					this.dispose();
+				}
+			})
+		);
 
 		// Re-emit some events from the primary side to the outside
 		this._register(this.primary.onDidChangeDirty(() => this._onDidChangeDirty.fire()));
@@ -110,7 +130,7 @@ export class SideBySideEditorInput extends EditorInput implements ISideBySideEdi
 			return this.primary.getName(); // keep name concise when same editor is opened side by side
 		}
 
-		return localize('sideBySideLabels', "{0} - {1}", this.secondary.getName(), this.primary.getName());
+		return localize('sideBySideLabels', '{0} - {1}', this.secondary.getName(), this.primary.getName());
 	}
 
 	getPreferredName(): string | undefined {
@@ -217,7 +237,12 @@ export class SideBySideEditorInput extends EditorInput implements ISideBySideEdi
 			return new SideBySideEditorInput(this.preferredName, this.preferredDescription, primarySaveResult, primarySaveResult, this.editorService);
 		}
 
-		if (!isResourceDiffEditorInput(primarySaveResult) && !isResourceMultiDiffEditorInput(primarySaveResult) && !isResourceSideBySideEditorInput(primarySaveResult) && !isResourceMergeEditorInput(primarySaveResult)) {
+		if (
+			!isResourceDiffEditorInput(primarySaveResult) &&
+			!isResourceMultiDiffEditorInput(primarySaveResult) &&
+			!isResourceSideBySideEditorInput(primarySaveResult) &&
+			!isResourceMergeEditorInput(primarySaveResult)
+		) {
 			return {
 				primary: primarySaveResult,
 				secondary: primarySaveResult,
@@ -284,11 +309,16 @@ export class SideBySideEditorInput extends EditorInput implements ISideBySideEdi
 
 		// Prevent nested side by side editors which are unsupported
 		if (
-			primaryResourceEditorInput && secondaryResourceEditorInput &&
-			!isResourceDiffEditorInput(primaryResourceEditorInput) && !isResourceDiffEditorInput(secondaryResourceEditorInput) &&
-			!isResourceMultiDiffEditorInput(primaryResourceEditorInput) && !isResourceMultiDiffEditorInput(secondaryResourceEditorInput) &&
-			!isResourceSideBySideEditorInput(primaryResourceEditorInput) && !isResourceSideBySideEditorInput(secondaryResourceEditorInput) &&
-			!isResourceMergeEditorInput(primaryResourceEditorInput) && !isResourceMergeEditorInput(secondaryResourceEditorInput)
+			primaryResourceEditorInput &&
+			secondaryResourceEditorInput &&
+			!isResourceDiffEditorInput(primaryResourceEditorInput) &&
+			!isResourceDiffEditorInput(secondaryResourceEditorInput) &&
+			!isResourceMultiDiffEditorInput(primaryResourceEditorInput) &&
+			!isResourceMultiDiffEditorInput(secondaryResourceEditorInput) &&
+			!isResourceSideBySideEditorInput(primaryResourceEditorInput) &&
+			!isResourceSideBySideEditorInput(secondaryResourceEditorInput) &&
+			!isResourceMergeEditorInput(primaryResourceEditorInput) &&
+			!isResourceMergeEditorInput(secondaryResourceEditorInput)
 		) {
 			const untypedInput: IResourceSideBySideEditorInput = {
 				label: this.preferredName,
@@ -343,7 +373,6 @@ interface ISerializedSideBySideEditorInput {
 }
 
 export abstract class AbstractSideBySideEditorInputSerializer implements IEditorSerializer {
-
 	canSerialize(editorInput: EditorInput): boolean {
 		const input = editorInput as SideBySideEditorInput;
 
@@ -399,18 +428,32 @@ export abstract class AbstractSideBySideEditorInputSerializer implements IEditor
 		return undefined;
 	}
 
-	private getSerializers(secondaryEditorInputTypeId: string, primaryEditorInputTypeId: string): [IEditorSerializer | undefined, IEditorSerializer | undefined] {
+	private getSerializers(
+		secondaryEditorInputTypeId: string,
+		primaryEditorInputTypeId: string
+	): [IEditorSerializer | undefined, IEditorSerializer | undefined] {
 		const registry = Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory);
 
 		return [registry.getEditorSerializer(secondaryEditorInputTypeId), registry.getEditorSerializer(primaryEditorInputTypeId)];
 	}
 
-	protected abstract createEditorInput(instantiationService: IInstantiationService, name: string | undefined, description: string | undefined, secondaryInput: EditorInput, primaryInput: EditorInput): EditorInput;
+	protected abstract createEditorInput(
+		instantiationService: IInstantiationService,
+		name: string | undefined,
+		description: string | undefined,
+		secondaryInput: EditorInput,
+		primaryInput: EditorInput
+	): EditorInput;
 }
 
 export class SideBySideEditorInputSerializer extends AbstractSideBySideEditorInputSerializer {
-
-	protected createEditorInput(instantiationService: IInstantiationService, name: string | undefined, description: string | undefined, secondaryInput: EditorInput, primaryInput: EditorInput): EditorInput {
+	protected createEditorInput(
+		instantiationService: IInstantiationService,
+		name: string | undefined,
+		description: string | undefined,
+		secondaryInput: EditorInput,
+		primaryInput: EditorInput
+	): EditorInput {
 		return instantiationService.createInstance(SideBySideEditorInput, name, description, secondaryInput, primaryInput);
 	}
 }

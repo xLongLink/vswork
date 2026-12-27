@@ -15,7 +15,15 @@ import { McpServerPolicyValues } from '../../../../platform/mcp/common/allowedMc
 import { IMcpHostDelegate, IMcpMessageTransport } from './mcpRegistryTypes.js';
 import { McpServerRequestHandler } from './mcpServerRequestHandler.js';
 import { McpTaskManager } from './mcpTaskManager.js';
-import { IMcpClientMethods, IMcpPotentialSandboxBlock, IMcpServerConnection, McpCollectionDefinition, McpConnectionState, McpServerDefinition, McpServerLaunch } from './mcpTypes.js';
+import {
+	IMcpClientMethods,
+	IMcpPotentialSandboxBlock,
+	IMcpServerConnection,
+	McpCollectionDefinition,
+	McpConnectionState,
+	McpServerDefinition,
+	McpServerLaunch
+} from './mcpTypes.js';
 
 export class McpServerConnection extends Disposable implements IMcpServerConnection {
 	private readonly _launch = this._register(new MutableDisposable<IReference<IMcpMessageTransport>>());
@@ -36,7 +44,7 @@ export class McpServerConnection extends Disposable implements IMcpServerConnect
 		private readonly _logger: ILogger,
 		private readonly _errorOnUserInteraction: boolean | undefined,
 		private readonly _taskManager: McpTaskManager,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 	}
@@ -64,7 +72,10 @@ export class McpServerConnection extends Disposable implements IMcpServerConnect
 		this._logger.info(localize('mcpServer.starting', 'Starting server {0}', this.definition.label));
 
 		try {
-			const launch = this._delegate.start(this._collection, this.definition, this.launchDefinition, { errorOnUserInteraction: this._errorOnUserInteraction, policyValues });
+			const launch = this._delegate.start(this._collection, this.definition, this.launchDefinition, {
+				errorOnUserInteraction: this._errorOnUserInteraction,
+				policyValues
+			});
 			this._launch.value = this.adoptLaunch(launch, methods);
 			return this._waitForState(McpConnectionState.Kind.Running, McpConnectionState.Kind.Error);
 		} catch (e) {
@@ -83,52 +94,60 @@ export class McpServerConnection extends Disposable implements IMcpServerConnect
 
 		store.add(toDisposable(() => cts.dispose(true)));
 		store.add(launch);
-		store.add(launch.onDidLog(({ level, message }) => {
-			log(this._logger, level, message);
-			const potentialBlock = this._toPotentialSandboxBlock(message);
-			if (potentialBlock) {
-				this._onPotentialSandboxBlock.fire(potentialBlock);
-			}
-		}));
+		store.add(
+			launch.onDidLog(({ level, message }) => {
+				log(this._logger, level, message);
+				const potentialBlock = this._toPotentialSandboxBlock(message);
+				if (potentialBlock) {
+					this._onPotentialSandboxBlock.fire(potentialBlock);
+				}
+			})
+		);
 
 		let didStart = false;
-		store.add(autorun(reader => {
-			const state = launch.state.read(reader);
-			this._state.set(state, undefined);
-			this._logger.info(localize('mcpServer.state', 'Connection state: {0}', McpConnectionState.toString(state)));
+		store.add(
+			autorun(reader => {
+				const state = launch.state.read(reader);
+				this._state.set(state, undefined);
+				this._logger.info(localize('mcpServer.state', 'Connection state: {0}', McpConnectionState.toString(state)));
 
-			if (state.state === McpConnectionState.Kind.Running && !didStart) {
-				didStart = true;
-				McpServerRequestHandler.create(this._instantiationService, {
-					...methods,
-					launch,
-					logger: this._logger,
-					requestLogLevel: this.definition.devMode ? LogLevel.Info : LogLevel.Debug,
-					taskManager: this._taskManager,
-				}, cts.token).then(
-					handler => {
-						if (!store.isDisposed) {
-							this._requestHandler.set(store.add(handler), undefined);
-						} else {
-							handler.dispose();
-						}
-					},
-					err => {
-						if (!store.isDisposed && McpConnectionState.isRunning(this._state.read(undefined))) {
-							let message = err.message;
-							if (err instanceof CancellationError) {
-								message = 'Server exited before responding to `initialize` request.';
-								this._logger.error(message);
+				if (state.state === McpConnectionState.Kind.Running && !didStart) {
+					didStart = true;
+					McpServerRequestHandler.create(
+						this._instantiationService,
+						{
+							...methods,
+							launch,
+							logger: this._logger,
+							requestLogLevel: this.definition.devMode ? LogLevel.Info : LogLevel.Debug,
+							taskManager: this._taskManager
+						},
+						cts.token
+					).then(
+						handler => {
+							if (!store.isDisposed) {
+								this._requestHandler.set(store.add(handler), undefined);
 							} else {
-								this._logger.error(err);
+								handler.dispose();
 							}
-							this._state.set({ state: McpConnectionState.Kind.Error, message }, undefined);
+						},
+						err => {
+							if (!store.isDisposed && McpConnectionState.isRunning(this._state.read(undefined))) {
+								let message = err.message;
+								if (err instanceof CancellationError) {
+									message = 'Server exited before responding to `initialize` request.';
+									this._logger.error(message);
+								} else {
+									this._logger.error(err);
+								}
+								this._state.set({ state: McpConnectionState.Kind.Error, message }, undefined);
+							}
+							store.dispose();
 						}
-						store.dispose();
-					},
-				);
-			}
-		}));
+					);
+				}
+			})
+		);
 
 		return { dispose: () => store.dispose(), object: launch };
 	}
@@ -176,7 +195,7 @@ export class McpServerConnection extends Disposable implements IMcpServerConnect
 			return {
 				kind: 'network',
 				message,
-				host: this._extractSandboxHost(message),
+				host: this._extractSandboxHost(message)
 			};
 		}
 
@@ -184,7 +203,7 @@ export class McpServerConnection extends Disposable implements IMcpServerConnect
 			return {
 				kind: 'filesystem',
 				message,
-				path: this._extractSandboxPath(message),
+				path: this._extractSandboxPath(message)
 			};
 		}
 

@@ -25,7 +25,6 @@ import { ISnippetsService } from '../../browser/snippets.js';
 import { Snippet, SnippetSource } from '../../browser/snippetsFile.js';
 
 suite('ApplyFileSnippetAction', () => {
-
 	let disposables: DisposableStore;
 	let instantiationService: TestInstantiationService;
 	let model: TextModel;
@@ -35,16 +34,16 @@ suite('ApplyFileSnippetAction', () => {
 		disposables = new DisposableStore();
 
 		const langConfigService = disposables.add(new TestLanguageConfigurationService());
-		disposables.add(langConfigService.register('csharp', {
-			comments: {
-				lineComment: '//',
-				blockComment: ['/*', '*/']
-			}
-		}));
-
-		const services = new ServiceCollection(
-			[ILanguageConfigurationService, langConfigService]
+		disposables.add(
+			langConfigService.register('csharp', {
+				comments: {
+					lineComment: '//',
+					blockComment: ['/*', '*/']
+				}
+			})
 		);
+
+		const services = new ServiceCollection([ILanguageConfigurationService, langConfigService]);
 		instantiationService = createCodeEditorServices(disposables, services);
 
 		const langService = instantiationService.get(ILanguageService);
@@ -54,32 +53,43 @@ suite('ApplyFileSnippetAction', () => {
 		editor = disposables.add(instantiateTestCodeEditor(instantiationService, model));
 		editor.registerAndInstantiateContribution(SnippetController2.ID, SnippetController2);
 
-		instantiationService.stub(ISnippetsService, new class extends mock<ISnippetsService>() {
-			override async getSnippets() {
-				return [new Snippet(
-					true,
-					['csharp'],
-					'comment template',
-					'comment template',
-					'comment template',
-					'$BLOCK_COMMENT_START block $BLOCK_COMMENT_END\n$LINE_COMMENT line',
-					'user',
-					SnippetSource.User,
-					generateUuid()
-				)];
-			}
-		});
+		instantiationService.stub(
+			ISnippetsService,
+			new (class extends mock<ISnippetsService>() {
+				override async getSnippets() {
+					return [
+						new Snippet(
+							true,
+							['csharp'],
+							'comment template',
+							'comment template',
+							'comment template',
+							'$BLOCK_COMMENT_START block $BLOCK_COMMENT_END\n$LINE_COMMENT line',
+							'user',
+							SnippetSource.User,
+							generateUuid()
+						)
+					];
+				}
+			})()
+		);
 
-		instantiationService.stub(IQuickInputService, new class extends mock<IQuickInputService>() {
-			override async pick<T extends IQuickPickItem>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[]): Promise<T | undefined> {
-				const resolved = Array.isArray(picks) ? picks : await picks;
-				return resolved.find(p => p.type !== 'separator') as T | undefined;
-			}
-		});
+		instantiationService.stub(
+			IQuickInputService,
+			new (class extends mock<IQuickInputService>() {
+				override async pick<T extends IQuickPickItem>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[]): Promise<T | undefined> {
+					const resolved = Array.isArray(picks) ? picks : await picks;
+					return resolved.find(p => p.type !== 'separator') as T | undefined;
+				}
+			})()
+		);
 
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override activeTextEditorControl = editor;
-		});
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override activeTextEditorControl = editor;
+			})()
+		);
 	});
 
 	teardown(() => {

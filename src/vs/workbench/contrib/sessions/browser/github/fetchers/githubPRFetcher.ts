@@ -22,25 +22,38 @@ import {
 	IGitHubPullRequestMergeability,
 	IGitHubPullRequestReview,
 	IGitHubPullRequestReviewThread,
-	IGitHubUser, IMergeBlocker, MergeBlockerKind,
+	IGitHubUser,
+	IMergeBlocker,
+	MergeBlockerKind
 } from '../../../common/github/types.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
 
 export class GitHubPRFetcher {
-	constructor(readonly client: GitHubApiClient) { }
+	constructor(readonly client: GitHubApiClient) {}
 
 	getPullRequest(owner: string, repo: string, prNumber: number, token?: CancellationToken, options?: ApiRequestOptions): Promise<IGitHubPullRequest> {
-		return this.client.withClient(async (client, cancellationToken) =>
-			mapPullRequest(await client.pullRequests.get({ owner, repo }, prNumber, cancellationToken, { ...options, caller: options?.caller ?? 'githubPRFetcher' })), token);
+		return this.client.withClient(
+			async (client, cancellationToken) =>
+				mapPullRequest(
+					await client.pullRequests.get({ owner, repo }, prNumber, cancellationToken, { ...options, caller: options?.caller ?? 'githubPRFetcher' })
+				),
+			token
+		);
 	}
 
-	getReviews(owner: string, repo: string, prNumber: number, token?: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubPullRequestReview[]> {
+	getReviews(
+		owner: string,
+		repo: string,
+		prNumber: number,
+		token?: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<readonly IGitHubPullRequestReview[]> {
 		return this.client.withClient(async (client, cancellationToken) => {
 			const reviews = await client.reviews.list({ owner, repo }, prNumber, cancellationToken, {
 				...options,
 				caller: options?.caller ?? 'githubPRFetcher',
 				query: { page: 1, per_page: 100 },
-				maxPages: 100,
+				maxPages: 100
 			});
 			return reviews.map(mapReview);
 		}, token);
@@ -57,26 +70,44 @@ export class GitHubPRFetcher {
 			const pullRequest = await client.pullRequests.get(repository, prNumber, cancellationToken, requestOptions);
 			// Pull request files are diffed against the merge base, not the base branch tip.
 			const [comparison, files] = await Promise.all([
-				client.repositories.compare(repository, pullRequest.base.sha, pullRequest.head.sha, cancellationToken, { caller: 'githubPRFetcher', query: { per_page: 1 } }),
-				listChangedFiles(client, repository, prNumber, cancellationToken, requestOptions),
+				client.repositories.compare(repository, pullRequest.base.sha, pullRequest.head.sha, cancellationToken, {
+					caller: 'githubPRFetcher',
+					query: { per_page: 1 }
+				}),
+				listChangedFiles(client, repository, prNumber, cancellationToken, requestOptions)
 			]);
 			// The file list is mutable, even though the comparison uses immutable SHAs.
 			const current = await client.pullRequests.get(repository, prNumber, cancellationToken, requestOptions);
 			if (current.head.sha !== pullRequest.head.sha || current.base.sha !== pullRequest.base.sha || current.base.ref !== pullRequest.base.ref) {
-				throw new Error(localize('pullRequestChanges.changedDuringLoad', "Pull request #{0} changed while loading its files. Please try again.", prNumber));
+				throw new Error(
+					localize('pullRequestChanges.changedDuringLoad', 'Pull request #{0} changed while loading its files. Please try again.', prNumber)
+				);
 			}
-			return { title: current.title, baseRef: pullRequest.base.ref, baseSha: comparison.merge_base_commit.sha, headSha: pullRequest.head.sha, totalFileCount: pullRequest.changed_files, files };
+			return {
+				title: current.title,
+				baseRef: pullRequest.base.ref,
+				baseSha: comparison.merge_base_commit.sha,
+				headSha: pullRequest.head.sha,
+				totalFileCount: pullRequest.changed_files,
+				files
+			};
 		});
 	}
 
-	getReviewThreads(owner: string, repo: string, prNumber: number, token?: CancellationToken, options?: ApiRequestOptions): Promise<IGitHubPullRequestReviewThread[]> {
+	getReviewThreads(
+		owner: string,
+		repo: string,
+		prNumber: number,
+		token?: CancellationToken,
+		options?: ApiRequestOptions
+	): Promise<IGitHubPullRequestReviewThread[]> {
 		return this.client.withClient(async (client, cancellationToken) => {
 			const requestOptions = { ...options, caller: options?.caller ?? 'githubPRFetcher' };
 			const pullRequest = await client.pullRequests.get({ owner, repo }, prNumber, cancellationToken, requestOptions);
 			const threads = await client.reviews.listThreads(pullRequest.node_id, cancellationToken, {
 				...requestOptions,
 				query: { first: 100, commentsFirst: 100 },
-				maxPages: 100,
+				maxPages: 100
 			});
 			if (!threads) {
 				throw new GitHubRequestError('GitHub resource was not returned', 'notFound');
@@ -92,7 +123,7 @@ export class GitHubPRFetcher {
 					const remaining = await client.reviews.listThreadComments(thread.id, cancellationToken, {
 						...requestOptions,
 						query: { first: 100, after },
-						maxPages: 99, // The thread already includes the first page.
+						maxPages: 99 // The thread already includes the first page.
 					});
 					if (!remaining) {
 						throw new GitHubRequestError('GitHub resource was not returned', 'notFound');
@@ -105,7 +136,7 @@ export class GitHubPRFetcher {
 					path: thread.path,
 					startLine: thread.startLine ?? undefined,
 					line: thread.line ?? undefined,
-					comments: comments.map(comment => mapGraphQLReviewComment(comment, thread)).filter(isDefined),
+					comments: comments.map(comment => mapGraphQLReviewComment(comment, thread)).filter(isDefined)
 				});
 			}
 			return result;
@@ -113,22 +144,44 @@ export class GitHubPRFetcher {
 	}
 
 	postReviewComment(owner: string, repo: string, prNumber: number, body: string, inReplyTo: number, token?: CancellationToken): Promise<IGitHubPRComment> {
-		return this.client.withClient(async (client, cancellationToken) =>
-			mapReviewComment(await client.reviews.replyToComment({ owner, repo }, prNumber, inReplyTo, body, cancellationToken, { caller: 'githubPRFetcher' })), token);
+		return this.client.withClient(
+			async (client, cancellationToken) =>
+				mapReviewComment(
+					await client.reviews.replyToComment({ owner, repo }, prNumber, inReplyTo, body, cancellationToken, { caller: 'githubPRFetcher' })
+				),
+			token
+		);
 	}
 
 	/**
 	 * Posts a single line comment that is published immediately, rather than being added to a pending review.
 	 */
 	postPullRequestReviewComment(
-		owner: string, repo: string, prNumber: number, body: string, commitId: string, path: string,
-		line: number, startLine: number | undefined, token?: CancellationToken,
+		owner: string,
+		repo: string,
+		prNumber: number,
+		body: string,
+		commitId: string,
+		path: string,
+		line: number,
+		startLine: number | undefined,
+		token?: CancellationToken
 	): Promise<void> {
 		return this.client.withClient(async (client, cancellationToken) => {
-			await client.reviews.createComment({ owner, repo }, prNumber, {
-				body, commit_id: commitId, path, line, side: 'RIGHT',
-				...(startLine !== undefined ? { start_line: startLine, start_side: 'RIGHT' } : {}),
-			}, cancellationToken, { caller: 'githubPRFetcher' });
+			await client.reviews.createComment(
+				{ owner, repo },
+				prNumber,
+				{
+					body,
+					commit_id: commitId,
+					path,
+					line,
+					side: 'RIGHT',
+					...(startLine !== undefined ? { start_line: startLine, start_side: 'RIGHT' } : {})
+				},
+				cancellationToken,
+				{ caller: 'githubPRFetcher' }
+			);
 		}, token);
 	}
 
@@ -144,7 +197,7 @@ export class GitHubPRFetcher {
 				path: undefined,
 				line: undefined,
 				threadId: String(data.id),
-				inReplyToId: undefined,
+				inReplyToId: undefined
 			};
 		}, token);
 	}
@@ -189,7 +242,7 @@ export function computeMergeability(pr: IGitHubPullRequest, reviews: readonly IG
 	}
 	return {
 		canMerge: blockers.length === 0 && pr.mergeable !== false && pr.state === GitHubPullRequestState.Open,
-		blockers,
+		blockers
 	};
 }
 
@@ -200,12 +253,18 @@ function mapUser(user: Account | null): IGitHubUser {
 	};
 }
 
-async function listChangedFiles(client: IGitHubAccountClient, repository: RepositoryRef, prNumber: number, cancellationToken: CancellationToken, options?: ApiRequestOptions): Promise<readonly IGitHubChangedFile[]> {
+async function listChangedFiles(
+	client: IGitHubAccountClient,
+	repository: RepositoryRef,
+	prNumber: number,
+	cancellationToken: CancellationToken,
+	options?: ApiRequestOptions
+): Promise<readonly IGitHubChangedFile[]> {
 	const files = await client.pullRequests.listFiles(repository, prNumber, cancellationToken, {
 		...options,
 		caller: options?.caller ?? 'githubPRFetcher',
 		query: { page: 1, per_page: 100 },
-		maxPages: 100,
+		maxPages: 100
 	});
 	return files.map(file => ({
 		filename: file.filename,
@@ -213,7 +272,7 @@ async function listChangedFiles(client: IGitHubAccountClient, repository: Reposi
 		status: file.status,
 		additions: file.additions,
 		deletions: file.deletions,
-		patch: file.patch,
+		patch: file.patch
 	}));
 }
 
@@ -234,7 +293,7 @@ function mapPullRequest(data: PullRequest): IGitHubPullRequest {
 		mergedAt: data.merged_at ?? undefined,
 		...(data.closed_at ? { closedAt: data.closed_at } : {}),
 		mergeable: data.mergeable ?? undefined,
-		mergeableState: data.mergeable_state,
+		mergeableState: data.mergeable_state
 	};
 }
 
@@ -243,7 +302,7 @@ function mapReview(data: Review): IGitHubPullRequestReview {
 		id: data.id,
 		author: mapUser(data.user),
 		state: data.state,
-		submittedAt: data.submitted_at ?? undefined,
+		submittedAt: data.submitted_at ?? undefined
 	};
 }
 
@@ -257,7 +316,7 @@ function mapReviewComment(data: ReviewComment): IGitHubPRComment {
 		path: data.path,
 		line: data.line ?? data.original_line ?? undefined,
 		threadId: String(data.in_reply_to_id ?? data.id),
-		inReplyToId: data.in_reply_to_id,
+		inReplyToId: data.in_reply_to_id
 	};
 }
 
@@ -277,6 +336,6 @@ function mapGraphQLReviewComment(comment: ThreadComment, thread: ReviewThread): 
 		path: comment.path ?? thread.path,
 		line: comment.line ?? comment.originalLine ?? thread.line ?? undefined,
 		threadId: thread.id,
-		inReplyToId: comment.replyTo?.databaseId ?? undefined,
+		inReplyToId: comment.replyTo?.databaseId ?? undefined
 	};
 }

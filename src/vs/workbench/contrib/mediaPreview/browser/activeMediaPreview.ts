@@ -16,7 +16,11 @@ import { ImagePreviewEditor } from './imagePreviewEditor.js';
  * Whether the active editor is an image preview, or for diffs, whether the side that was focused
  * last is an image preview.
  */
-export const ActiveImagePreviewContext = new RawContextKey<boolean>('activeImagePreview', false, localize('activeImagePreview', "Whether the active editor, or the focused side of the active diff editor, is an image preview"));
+export const ActiveImagePreviewContext = new RawContextKey<boolean>(
+	'activeImagePreview',
+	false,
+	localize('activeImagePreview', 'Whether the active editor, or the focused side of the active diff editor, is an image preview')
+);
 
 /**
  * Gets the editor pane the user works with: the active editor pane, or for side by side editors
@@ -49,13 +53,9 @@ export function onDidChangeActiveInnerEditorPane(editorService: IEditorService, 
  * Keeps {@link ActiveImagePreviewContext} up to date.
  */
 export class ActiveImagePreviewContextKeyContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.activeImagePreviewContextKey';
 
-	constructor(
-		@IEditorService editorService: IEditorService,
-		@IContextKeyService contextKeyService: IContextKeyService,
-	) {
+	constructor(@IEditorService editorService: IEditorService, @IContextKeyService contextKeyService: IContextKeyService) {
 		super();
 
 		const activeImagePreview = ActiveImagePreviewContext.bindTo(contextKeyService);

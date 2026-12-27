@@ -20,22 +20,42 @@ export const PINNED_CANVAS_PAGE_ID = 'sessions.customView.canvas';
 export const MAX_PINNED_CANVASES = 5;
 
 /** Editor resources (as strings) of the canvases that are pinned to the sidebar, for `resource in canvasesPinnedToSidebar` checks. */
-export const CanvasesPinnedToSidebarContext = new RawContextKey<string[]>('canvasesPinnedToSidebar', [], localize('canvasesPinnedToSidebar', "The editor resources of the canvases that are pinned to the Agents window sidebar"));
+export const CanvasesPinnedToSidebarContext = new RawContextKey<string[]>(
+	'canvasesPinnedToSidebar',
+	[],
+	localize('canvasesPinnedToSidebar', 'The editor resources of the canvases that are pinned to the Agents window sidebar')
+);
 
 /** Whether the pinned canvas that an action targets is connected to its live canvas. */
-export const PinnedCanvasConnectedContext = new RawContextKey<boolean>('pinnedCanvasConnected', false, localize('pinnedCanvasConnected', "Whether the targeted pinned canvas is connected to its live canvas"));
+export const PinnedCanvasConnectedContext = new RawContextKey<boolean>(
+	'pinnedCanvasConnected',
+	false,
+	localize('pinnedCanvasConnected', 'Whether the targeted pinned canvas is connected to its live canvas')
+);
 
 /** Whether the user can show or hide the session of the pinned canvas that an action targets in the Sessions list; see {@link getPinnedCanvasListingSession}. */
-export const PinnedCanvasSessionCanToggleListingContext = new RawContextKey<boolean>('pinnedCanvasSessionCanToggleListing', false, localize('pinnedCanvasSessionCanToggleListing', "Whether the session of the targeted pinned canvas can be shown in or hidden from the Sessions list"));
+export const PinnedCanvasSessionCanToggleListingContext = new RawContextKey<boolean>(
+	'pinnedCanvasSessionCanToggleListing',
+	false,
+	localize('pinnedCanvasSessionCanToggleListing', 'Whether the session of the targeted pinned canvas can be shown in or hidden from the Sessions list')
+);
 
 /** Whether the session of the pinned canvas that an action targets is listed in the Sessions list. */
-export const PinnedCanvasSessionInSessionsListContext = new RawContextKey<boolean>('pinnedCanvasSessionInSessionsList', false, localize('pinnedCanvasSessionInSessionsList', "Whether the session of the targeted pinned canvas is listed in the Sessions list"));
+export const PinnedCanvasSessionInSessionsListContext = new RawContextKey<boolean>(
+	'pinnedCanvasSessionInSessionsList',
+	false,
+	localize('pinnedCanvasSessionInSessionsList', 'Whether the session of the targeted pinned canvas is listed in the Sessions list')
+);
 
 /**
  * The session of `pin` when the user can show or hide it in the Sessions list: it is not done, and it is not an
  * automation run, which the Sessions list shows by its own rules.
  */
-export function getPinnedCanvasListingSession(sessionsManagementService: ISessionsManagementService, pin: IPinnedCanvas, reader?: IReader): ISession | undefined {
+export function getPinnedCanvasListingSession(
+	sessionsManagementService: ISessionsManagementService,
+	pin: IPinnedCanvas,
+	reader?: IReader
+): ISession | undefined {
 	const session = sessionsManagementService.getSession(pin.identity.session);
 	return session && !session.isArchived.read(reader) && !session.isAutomation?.read(reader) ? session : undefined;
 }
@@ -64,7 +84,7 @@ export const enum PinnedCanvasState {
 	/** Not connected yet: it reconnects when it is shown or its chat is shown, or its provider is connecting. */
 	Pending = 'pending',
 	/** Its canvas is no longer open in its chat. */
-	Unavailable = 'unavailable',
+	Unavailable = 'unavailable'
 }
 
 export interface IPinnedCanvas {

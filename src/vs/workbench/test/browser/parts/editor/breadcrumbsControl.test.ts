@@ -67,25 +67,34 @@ suite('BreadcrumbsControl', () => {
 			breadcrumbs: { filePath: 'on', symbolPath: 'on', useQuickPick: false, icons: true },
 			explorer: { decorations: { colors: false, badges: false } }
 		});
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService,
-			fileService: () => disposables.add(new class extends TestFileService {
-				override async resolve(uri: URI): Promise<IFileStatWithMetadata> {
-					await fileRead.p;
-					return createFileStat(uri, false, false, true, false, [{ resource }]);
-				}
-			})
-		}, disposables);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService,
+				fileService: () =>
+					disposables.add(
+						new (class extends TestFileService {
+							override async resolve(uri: URI): Promise<IFileStatWithMetadata> {
+								await fileRead.p;
+								return createFileStat(uri, false, false, true, false, [{ resource }]);
+							}
+						})()
+					)
+			},
+			disposables
+		);
 		contextViewService = instantiationService.get(IContextViewService);
 		instantiationService.stub(IBreadcrumbsService, new BreadcrumbsService());
 		instantiationService.stub(IWorkspaceFolderLabelService, new WorkspaceFolderLabelService());
-		instantiationService.stub(IQuickInputService, new class extends mock<IQuickInputService>() {
-			override readonly quickAccess = new class extends mock<IQuickAccessController>() {
-				override show(prefix: string) {
-					quickAccessPrefixes.push(prefix);
-				}
-			};
-		});
+		instantiationService.stub(
+			IQuickInputService,
+			new (class extends mock<IQuickInputService>() {
+				override readonly quickAccess = new (class extends mock<IQuickAccessController>() {
+					override show(prefix: string) {
+						quickAccessPrefixes.push(prefix);
+					}
+				})();
+			})()
+		);
 
 		container = mainWindow.document.createElement('div');
 		editorElement = mainWindow.document.createElement('button');
@@ -104,7 +113,12 @@ suite('BreadcrumbsControl', () => {
 
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	async function createControl(withOutline = false, nestedOutline = false, editorResource = resource, viaFactory = false): Promise<BreadcrumbsControlFactory | undefined> {
+	async function createControl(
+		withOutline = false,
+		nestedOutline = false,
+		editorResource = resource,
+		viaFactory = false
+	): Promise<BreadcrumbsControlFactory | undefined> {
 		const outline: IOutline<string> = {
 			uri: resource,
 			outlineKind: 'test',
@@ -114,14 +128,18 @@ suite('BreadcrumbsControl', () => {
 			config: {
 				breadcrumbsDataSource: { getBreadcrumbElements: () => [{ element: 'symbol', label: 'symbol' }] },
 				quickPickDataSource: { getQuickPickElements: () => [] },
-				treeDataSource: { getChildren: element => element === outline ? ['symbol'] : nestedOutline && element === 'symbol' ? ['child'] : [] },
+				treeDataSource: { getChildren: element => (element === outline ? ['symbol'] : nestedOutline && element === 'symbol' ? ['child'] : []) },
 				delegate: { getHeight: () => 22, getTemplateId: () => 'symbol' },
-				renderers: [{
-					templateId: 'symbol',
-					renderTemplate: node => node,
-					renderElement: (node, _index, template: HTMLElement) => { template.textContent = node.element; },
-					disposeTemplate: () => { }
-				}],
+				renderers: [
+					{
+						templateId: 'symbol',
+						renderTemplate: node => node,
+						renderElement: (node, _index, template: HTMLElement) => {
+							template.textContent = node.element;
+						},
+						disposeTemplate: () => {}
+					}
+				],
 				comparator: { compareByPosition: () => 0, compareByName: () => 0, compareByType: () => 0 },
 				options: {
 					accessibilityProvider: {
@@ -130,32 +148,41 @@ suite('BreadcrumbsControl', () => {
 					}
 				}
 			},
-			reveal: (_element, _options, sideBySide) => { outlineReveals.push(sideBySide); },
+			reveal: (_element, _options, sideBySide) => {
+				outlineReveals.push(sideBySide);
+			},
 			preview: () => {
 				outlineViewEvents.push('preview');
 				return toDisposable(() => outlineViewEvents.push('clearPreview'));
 			},
 			captureViewState: () => disposables.add(toDisposable(() => outlineViewEvents.push('restore'))),
-			dispose: () => { }
+			dispose: () => {}
 		};
-		instantiationService.stub(IOutlineService, new class extends mock<IOutlineService>() {
-			override readonly onDidChange = Event.None;
-			override async createOutline() { return withOutline ? outline : undefined; }
-		});
+		instantiationService.stub(
+			IOutlineService,
+			new (class extends mock<IOutlineService>() {
+				override readonly onDidChange = Event.None;
+				override async createOutline() {
+					return withOutline ? outline : undefined;
+				}
+			})()
+		);
 		const input = disposables.add(new TestFileEditorInput(editorResource, 'testEditorInput'));
-		const pane = new class extends mock<IVisibleEditorPane>() {
+		const pane = new (class extends mock<IVisibleEditorPane>() {
 			override readonly onDidChangeControl = Event.None;
-			override focus() { group.focus(); }
-		};
-		const groupsView = new class extends mock<IEditorGroupsView>() {
+			override focus() {
+				group.focus();
+			}
+		})();
+		const groupsView = new (class extends mock<IEditorGroupsView>() {
 			override readonly partOptions = upcastPartial<IEditorPartOptions>({});
 			override readonly onDidChangeEditorPartOptions = Event.None;
 			override activateGroup(target: IEditorGroupView) {
 				activeGroup = target;
 				return target;
 			}
-		};
-		group = new class extends mock<IEditorGroupView>() {
+		})();
+		group = new (class extends mock<IEditorGroupView>() {
 			override readonly id = 1;
 			override readonly activeEditor = input;
 			override readonly activeEditorPane = pane;
@@ -167,13 +194,18 @@ suite('BreadcrumbsControl', () => {
 				// Model a webview focus message whose delivery can outlive the focus request.
 				pendingEditorFocus.push(() => focusEditor());
 			}
-		};
-		activeGroup = new class extends mock<IEditorGroupView>() {
+		})();
+		activeGroup = new (class extends mock<IEditorGroupView>() {
 			override readonly id = 2;
-		};
-		instantiationService.stub(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-			override get activeGroup() { return activeGroup; }
-		});
+		})();
+		instantiationService.stub(
+			IEditorGroupsService,
+			new (class extends mock<IEditorGroupsService>() {
+				override get activeGroup() {
+					return activeGroup;
+				}
+			})()
+		);
 		const options: IBreadcrumbsControlOptions = {
 			showFileIcons: false,
 			showSymbolIcons: true,
@@ -222,11 +254,14 @@ suite('BreadcrumbsControl', () => {
 
 	function assertPickerFocused(): void {
 		const picker = contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker');
-		assert.deepStrictEqual({
-			activeGroup: activeGroup.id,
-			editorFocusCalls,
-			pickerFocused: !!picker?.contains(mainWindow.document.activeElement)
-		}, { activeGroup: group.id, editorFocusCalls: 0, pickerFocused: true });
+		assert.deepStrictEqual(
+			{
+				activeGroup: activeGroup.id,
+				editorFocusCalls,
+				pickerFocused: !!picker?.contains(mainWindow.document.activeElement)
+			},
+			{ activeGroup: group.id, editorFocusCalls: 0, pickerFocused: true }
+		);
 	}
 
 	for (const theme of ['vs', 'vs-dark', 'hc-black', 'hc-light']) {
@@ -271,26 +306,37 @@ suite('BreadcrumbsControl', () => {
 		disposables.add(factory.onDidEnablementChange(() => ownerNotifications++));
 
 		await configurationService.setUserConfiguration('breadcrumbs.showInUntitledFiles', true);
-		configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: section => section === 'breadcrumbs.showInUntitledFiles' }));
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: section => section === 'breadcrumbs.showInUntitledFiles' })
+		);
 
-		assert.deepStrictEqual({ hiddenByDefault, hiddenWhenEnabled: control.isHidden(), ownerNotifications }, { hiddenByDefault: true, hiddenWhenEnabled: false, ownerNotifications: 1 });
+		assert.deepStrictEqual(
+			{ hiddenByDefault, hiddenWhenEnabled: control.isHidden(), ownerNotifications },
+			{ hiddenByDefault: true, hiddenWhenEnabled: false, ownerNotifications: 1 }
+		);
 	});
 
 	test('untitled files show their symbol path without file path elements', async () => {
 		await configurationService.setUserConfiguration('breadcrumbs.showInUntitledFiles', true);
 		await createControl(true, false, URI.from({ scheme: Schemas.untitled, path: 'Untitled-1' }));
 
-		assert.deepStrictEqual({
-			hidden: control.isHidden(),
-			items: Array.from(control.domNode.querySelectorAll('.monaco-breadcrumb-item'), item => item.textContent)
-		}, { hidden: false, items: ['symbol'] });
+		assert.deepStrictEqual(
+			{
+				hidden: control.isHidden(),
+				items: Array.from(control.domNode.querySelectorAll('.monaco-breadcrumb-item'), item => item.textContent)
+			},
+			{ hidden: false, items: ['symbol'] }
+		);
 	});
 
 	test('does not show a placeholder when there are no elements and showPlaceholder is false', async () => {
 		await configurationService.setUserConfiguration('breadcrumbs.showInUntitledFiles', true);
 		await createControl(false, false, URI.from({ scheme: Schemas.untitled, path: 'Untitled-1' }));
 
-		assert.deepStrictEqual(Array.from(control.domNode.querySelectorAll('.monaco-breadcrumb-item'), item => item.textContent), []);
+		assert.deepStrictEqual(
+			Array.from(control.domNode.querySelectorAll('.monaco-breadcrumb-item'), item => item.textContent),
+			[]
+		);
 	});
 
 	test('outline picker activates its group without focusing the editor', async () => {
@@ -310,19 +356,25 @@ suite('BreadcrumbsControl', () => {
 				widget.setSelection(widget.getItems().at(-1), BreadcrumbsControl.Payload_Pick);
 				await fileRead.complete();
 				await waitForPicker();
-				contextViewService.getContextViewElement().querySelector('.monaco-list-row')!.dispatchEvent(new MouseEvent('click', { altKey, bubbles: true }));
+				contextViewService
+					.getContextViewElement()
+					.querySelector('.monaco-list-row')!
+					.dispatchEvent(new MouseEvent('click', { altKey, bubbles: true }));
 				await timeout(0);
-				assert.deepStrictEqual({
-					group: activeGroup.id,
-					destination: withOutline ? outlineReveals : openEditor.firstCall?.args[1],
-					viewEvents: outlineViewEvents,
-					picker: contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
-				}, {
-					group: group.id,
-					destination: withOutline ? [altKey] : altKey ? SIDE_GROUP : undefined,
-					viewEvents: withOutline ? ['preview', 'clearPreview', ...(altKey ? ['restore'] : [])] : [],
-					picker: null
-				});
+				assert.deepStrictEqual(
+					{
+						group: activeGroup.id,
+						destination: withOutline ? outlineReveals : openEditor.firstCall?.args[1],
+						viewEvents: outlineViewEvents,
+						picker: contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
+					},
+					{
+						group: group.id,
+						destination: withOutline ? [altKey] : altKey ? SIDE_GROUP : undefined,
+						viewEvents: withOutline ? ['preview', 'clearPreview', ...(altKey ? ['restore'] : [])] : [],
+						picker: null
+					}
+				);
 			});
 		}
 
@@ -333,28 +385,34 @@ suite('BreadcrumbsControl', () => {
 			await fileRead.complete();
 			await waitForPicker();
 			await timeout(0);
-			contextViewService.getContextViewElement().querySelector('.monaco-list-row')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
+			contextViewService
+				.getContextViewElement()
+				.querySelector('.monaco-list-row')!
+				.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }));
 			await timeout(0);
-			const expectedReveal = withOutline ? [false] : [
-				{ resource, options: { preserveFocus: false, pinned: true, revealIfVisible: true } },
-				undefined
-			];
-			assert.deepStrictEqual({
-				activeGroup: activeGroup.id,
-				reveal: withOutline ? outlineReveals : openEditor.firstCall?.args,
-				picker: contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
-			}, { activeGroup: group.id, reveal: expectedReveal, picker: null });
+			const expectedReveal = withOutline ? [false] : [{ resource, options: { preserveFocus: false, pinned: true, revealIfVisible: true } }, undefined];
+			assert.deepStrictEqual(
+				{
+					activeGroup: activeGroup.id,
+					reveal: withOutline ? outlineReveals : openEditor.firstCall?.args,
+					picker: contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
+				},
+				{ activeGroup: group.id, reveal: expectedReveal, picker: null }
+			);
 		});
 
 		test(`${withOutline ? 'symbol' : 'file'} quick access activates its group without focusing the editor`, async () => {
 			await configurationService.setUserConfiguration('breadcrumbs.useQuickPick', true);
 			await createControl(withOutline);
 			widget.setSelection(widget.getItems().at(-1), BreadcrumbsControl.Payload_Pick);
-			assert.deepStrictEqual({
-				activeGroup: activeGroup.id,
-				editorFocusCalls,
-				quickAccessPrefixes
-			}, { activeGroup: group.id, editorFocusCalls: 0, quickAccessPrefixes: [withOutline ? '@' : ''] });
+			assert.deepStrictEqual(
+				{
+					activeGroup: activeGroup.id,
+					editorFocusCalls,
+					quickAccessPrefixes
+				},
+				{ activeGroup: group.id, editorFocusCalls: 0, quickAccessPrefixes: [withOutline ? '@' : ''] }
+			);
 		});
 
 		for (const sideBySide of [false, true]) {
@@ -362,11 +420,14 @@ suite('BreadcrumbsControl', () => {
 				await createControl(withOutline);
 				const openEditor = spy(instantiationService.get(IEditorService), 'openEditor');
 				widget.setSelection(widget.getItems().at(-1), sideBySide ? BreadcrumbsControl.Payload_RevealAside : BreadcrumbsControl.Payload_Reveal);
-				assert.deepStrictEqual({
-					activeGroup: activeGroup.id,
-					editorFocusCalls,
-					destination: withOutline ? outlineReveals : openEditor.lastCall.args[1]
-				}, { activeGroup: group.id, editorFocusCalls: 1, destination: withOutline ? [sideBySide] : sideBySide ? SIDE_GROUP : ACTIVE_GROUP });
+				assert.deepStrictEqual(
+					{
+						activeGroup: activeGroup.id,
+						editorFocusCalls,
+						destination: withOutline ? outlineReveals : openEditor.lastCall.args[1]
+					},
+					{ activeGroup: group.id, editorFocusCalls: 1, destination: withOutline ? [sideBySide] : sideBySide ? SIDE_GROUP : ACTIVE_GROUP }
+				);
 			});
 		}
 	}
@@ -383,8 +444,9 @@ suite('BreadcrumbsControl', () => {
 
 	test('Alt-clicking a folder only expands the hierarchy', async () => {
 		const folder = URI.file('/path/folder');
-		stub(instantiationService.get(IFileService), 'resolve').callsFake(async uri => createFileStat(uri, false, false, true, false,
-			uri.path === folder.path ? [{ resource }] : [{ resource: folder, isFile: false, isDirectory: true }]));
+		stub(instantiationService.get(IFileService), 'resolve').callsFake(async uri =>
+			createFileStat(uri, false, false, true, false, uri.path === folder.path ? [{ resource }] : [{ resource: folder, isFile: false, isDirectory: true }])
+		);
 		await createControl();
 		const openEditor = spy(instantiationService.get(IEditorService), 'openEditor');
 		widget.setSelection(widget.getItems().at(-1), BreadcrumbsControl.Payload_Pick);
@@ -392,11 +454,14 @@ suite('BreadcrumbsControl', () => {
 		const row = contextViewService.getContextViewElement().querySelector<HTMLElement>('.monaco-list-row')!;
 		row.dispatchEvent(new MouseEvent('click', { altKey: true, bubbles: true }));
 		await timeout(0);
-		assert.deepStrictEqual({
-			expanded: row.getAttribute('aria-expanded'),
-			opens: openEditor.callCount,
-			pickerVisible: !!contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
-		}, { expanded: 'true', opens: 0, pickerVisible: true });
+		assert.deepStrictEqual(
+			{
+				expanded: row.getAttribute('aria-expanded'),
+				opens: openEditor.callCount,
+				pickerVisible: !!contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
+			},
+			{ expanded: 'true', opens: 0, pickerVisible: true }
+		);
 	});
 
 	test('Alt-clicking a symbol twistie only expands the hierarchy', async () => {
@@ -406,11 +471,14 @@ suite('BreadcrumbsControl', () => {
 		const row = contextViewService.getContextViewElement().querySelector<HTMLElement>('.monaco-list-row')!;
 		row.querySelector<HTMLElement>('.monaco-tl-twistie')!.dispatchEvent(new MouseEvent('click', { altKey: true, bubbles: true }));
 		await timeout(0);
-		assert.deepStrictEqual({
-			expanded: row.getAttribute('aria-expanded'),
-			reveals: outlineReveals,
-			pickerVisible: !!contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
-		}, { expanded: 'true', reveals: [], pickerVisible: true });
+		assert.deepStrictEqual(
+			{
+				expanded: row.getAttribute('aria-expanded'),
+				reveals: outlineReveals,
+				pickerVisible: !!contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
+			},
+			{ expanded: 'true', reveals: [], pickerVisible: true }
+		);
 	});
 
 	test('Escape returns focus to the owning editor', async () => {
@@ -420,12 +488,15 @@ suite('BreadcrumbsControl', () => {
 		await waitForPicker();
 		instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('breadcrumbs.selectEditor')!.handler(accessor));
 		await timeout(0);
-		assert.deepStrictEqual({
-			activeGroup: activeGroup.id,
-			editorFocusCalls,
-			editorFocused: mainWindow.document.activeElement === editorElement,
-			picker: contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
-		}, { activeGroup: group.id, editorFocusCalls: 1, editorFocused: true, picker: null });
+		assert.deepStrictEqual(
+			{
+				activeGroup: activeGroup.id,
+				editorFocusCalls,
+				editorFocused: mainWindow.document.activeElement === editorElement,
+				picker: contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker')
+			},
+			{ activeGroup: group.id, editorFocusCalls: 1, editorFocused: true, picker: null }
+		);
 	});
 
 	test('moving focus outside still dismisses the picker', async () => {
@@ -438,18 +509,19 @@ suite('BreadcrumbsControl', () => {
 		assert.strictEqual(contextViewService.getContextViewElement().querySelector('.monaco-breadcrumbs-picker'), null);
 	});
 
-	test('repeatedly opening the picker in the active group does not focus the editor', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		await createControl();
-		activeGroup = group;
-		await fileRead.complete();
-		for (let i = 0; i < 10; i++) {
-			control.domNode.querySelector<HTMLElement>('.monaco-breadcrumb-item:last-child')!.click();
-			await waitForPicker();
-			deliverEditorFocus();
-			await timeout(0);
-			assertPickerFocused();
-			focusEditor();
-			await timeout(0);
-		}
-	}));
+	test('repeatedly opening the picker in the active group does not focus the editor', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			await createControl();
+			activeGroup = group;
+			await fileRead.complete();
+			for (let i = 0; i < 10; i++) {
+				control.domNode.querySelector<HTMLElement>('.monaco-breadcrumb-item:last-child')!.click();
+				await waitForPicker();
+				deliverEditorFocus();
+				await timeout(0);
+				assertPickerFocused();
+				focusEditor();
+				await timeout(0);
+			}
+		}));
 });

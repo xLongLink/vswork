@@ -15,7 +15,17 @@ import { IFileService } from '../../../../platform/files/common/files.js';
 import { InMemoryFileSystemProvider } from '../../../../platform/files/common/inMemoryFilesystemProvider.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IAnyWorkspaceIdentifier, isSavedWorkspace, isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier, IWorkspace, toWorkspaceIdentifier, WorkbenchMode, WorkbenchState, WORKSPACE_EXTENSION } from '../../../../platform/workspace/common/workspace.js';
+import {
+	IAnyWorkspaceIdentifier,
+	isSavedWorkspace,
+	isSingleFolderWorkspaceIdentifier,
+	isWorkspaceIdentifier,
+	IWorkspace,
+	toWorkspaceIdentifier,
+	WorkbenchMode,
+	WorkbenchState,
+	WORKSPACE_EXTENSION
+} from '../../../../platform/workspace/common/workspace.js';
 import { WorkspaceService } from '../../configuration/browser/configurationService.js';
 import { AGENTS_MODE_WORKSPACE_SCHEME, IAgentsModeService, IAgentsModeWillChangeEvent, IAgentsModeWorkspace } from '../common/agentsMode.js';
 
@@ -53,7 +63,6 @@ interface ITransientWorkspace {
  * that can't switch get a `NullAgentsModeService` instead.
  */
 export class AgentsModeService extends Disposable implements IAgentsModeService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly isSupported = true;
@@ -68,7 +77,9 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 	private readonly queue = this._register(new Queue<void>());
 
 	private _isActive = false;
-	get isActive(): boolean { return this._isActive; }
+	get isActive(): boolean {
+		return this._isActive;
+	}
 
 	/** The window's own workspace while it is in the mode, as it was when the window entered it. */
 	private ownWorkspace: IWindowWorkspace | undefined;
@@ -90,7 +101,7 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 		private readonly fileService: IFileService,
 		private readonly uriIdentityService: IUriIdentityService,
 		private readonly environmentService: IEnvironmentService,
-		private readonly logService: ILogService,
+		private readonly logService: ILogService
 	) {
 		super();
 		this.transientWorkspaces = new ResourceMap<ITransientWorkspace>(uri => uriIdentityService.extUri.getComparisonKey(uri));
@@ -117,7 +128,7 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 	}
 
 	setActive(active: boolean): Promise<void> {
-		return this.queue.queue(() => active ? this.doEnter() : this.doLeave());
+		return this.queue.queue(() => (active ? this.doEnter() : this.doLeave()));
 	}
 
 	reenter(): Promise<void> {
@@ -196,8 +207,19 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 		const workspace = this.workspaceService.getWorkspace();
 		const identifier = toWorkspaceIdentifier(workspace);
 		const folder = workspace.folders[0];
-		const folderLocation = isSingleFolderWorkspaceIdentifier(identifier) && folder && !this.uriIdentityService.extUri.isEqual(folder.uri, identifier.uri) ? folder.uri : undefined;
-		return { identifier, folderLocation, trustUris: this.getTrustUris(workspace.folders.map(folder => folder.uri), workspace.configuration ?? undefined), folders: this.getFolders(workspace) };
+		const folderLocation =
+			isSingleFolderWorkspaceIdentifier(identifier) && folder && !this.uriIdentityService.extUri.isEqual(folder.uri, identifier.uri)
+				? folder.uri
+				: undefined;
+		return {
+			identifier,
+			folderLocation,
+			trustUris: this.getTrustUris(
+				workspace.folders.map(folder => folder.uri),
+				workspace.configuration ?? undefined
+			),
+			folders: this.getFolders(workspace)
+		};
 	}
 
 	private getFolders(workspace: IWorkspace): readonly URI[] {
@@ -225,7 +247,16 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 		const folders = workspace.folders;
 		if (workspace.workspaceFile) {
 			try {
-				return await this.showTarget({ identifier: { id, configPath: workspace.workspaceFile }, trustUris: this.getTrustUris(folders.map(folder => folder.uri), workspace.workspaceFile) }, isStale);
+				return await this.showTarget(
+					{
+						identifier: { id, configPath: workspace.workspaceFile },
+						trustUris: this.getTrustUris(
+							folders.map(folder => folder.uri),
+							workspace.workspaceFile
+						)
+					},
+					isStale
+				);
 			} catch (error) {
 				// Such as a workspace file whose settings are cached: its folders show without it
 				this.logService.warn(`[AgentsMode] could not show the workspace ${workspace.workspaceFile.toString()}, showing its folders instead`, error);
@@ -254,7 +285,11 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 		const workspace = this.workspaceService.getWorkspace();
 		const state = this.workspaceService.getWorkbenchState();
 		const identifier = target.identifier;
-		if (isWorkspaceIdentifier(identifier) ? extUri.isEqual(workspace.configuration ?? undefined, identifier.configPath) : !isSingleFolderWorkspaceIdentifier(identifier) && state === WorkbenchState.EMPTY) {
+		if (
+			isWorkspaceIdentifier(identifier)
+				? extUri.isEqual(workspace.configuration ?? undefined, identifier.configPath)
+				: !isSingleFolderWorkspaceIdentifier(identifier) && state === WorkbenchState.EMPTY
+		) {
 			return true;
 		}
 
@@ -267,7 +302,9 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 			return this.workspaceService.setFolderLocation(target.folderLocation ?? identifier.uri, { trusted, isCurrent: () => !isStale() });
 		}
 
-		this.logService.trace(`[AgentsMode] showing ${isWorkspaceIdentifier(identifier) ? identifier.configPath.toString() : isSingleFolderWorkspaceIdentifier(identifier) ? `${identifier.uri.toString()} at ${(target.folderLocation ?? identifier.uri).toString()}` : 'no folders'}`);
+		this.logService.trace(
+			`[AgentsMode] showing ${isWorkspaceIdentifier(identifier) ? identifier.configPath.toString() : isSingleFolderWorkspaceIdentifier(identifier) ? `${identifier.uri.toString()} at ${(target.folderLocation ?? identifier.uri).toString()}` : 'no folders'}`
+		);
 		// Restricted settings never apply while untrusted: an untrusted workspace is distrusted before it loads, and a
 		// trusted one is trusted only once it shows, so that the workspace shown before never gets its trust
 		if (!trusted) {
@@ -276,7 +313,7 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 		await this.workspaceService.showWorkspace(identifier, target.folderLocation);
 		// The user may have trusted the folders when showing them prompted for it. The window can stay trusted all along,
 		// so no change of the window's trust brings the settings their trust: apply the folders' trust as it is now
-		this.workspaceService.updateWorkspaceTrust(trusted || await this.resolveTrust(target.trustUris));
+		this.workspaceService.updateWorkspaceTrust(trusted || (await this.resolveTrust(target.trustUris)));
 		return true;
 	}
 
@@ -297,13 +334,20 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 	 * by that name. A workspace of the same folders and name as the latest file keeps that file.
 	 */
 	private async writeTransientWorkspace(workspace: IAgentsModeWorkspace): Promise<URI> {
-		const content = JSON.stringify({ folders: workspace.folders.map(folder => ({ uri: folder.uri.toString(), name: folder.name })), transient: true }, undefined, '\t');
+		const content = JSON.stringify(
+			{ folders: workspace.folders.map(folder => ({ uri: folder.uri.toString(), name: folder.name })), transient: true },
+			undefined,
+			'\t'
+		);
 		const latest = [...this.transientWorkspaces.values()].at(-1);
 		if (latest && latest.content === content && latest.name === workspace.name) {
 			return latest.file;
 		}
 		// Each file is new, so that the workspace file the window shows never changes under it
-		const file = URI.from({ scheme: AGENTS_MODE_WORKSPACE_SCHEME, path: `/${++this.transientWorkspaceCounter}/${toFileName(workspace.name)}.${WORKSPACE_EXTENSION}` });
+		const file = URI.from({
+			scheme: AGENTS_MODE_WORKSPACE_SCHEME,
+			path: `/${++this.transientWorkspaceCounter}/${toFileName(workspace.name)}.${WORKSPACE_EXTENSION}`
+		});
 		await this.fileService.writeFile(file, VSBuffer.fromString(content));
 		this.transientWorkspaces.set(file, { file, name: workspace.name, content });
 		return file;
@@ -328,6 +372,9 @@ export class AgentsModeService extends Disposable implements IAgentsModeService 
 
 /** `name` as a file name, which names a workspace by it. */
 function toFileName(name: string | undefined): string {
-	const fileName = Array.from(name ?? '', char => char.charCodeAt(0) < 32 || '\\/:*?"<>|'.includes(char) ? '_' : char).join('').trim().slice(0, 100);
+	const fileName = Array.from(name ?? '', char => (char.charCodeAt(0) < 32 || '\\/:*?"<>|'.includes(char) ? '_' : char))
+		.join('')
+		.trim()
+		.slice(0, 100);
 	return fileName || 'workspace';
 }

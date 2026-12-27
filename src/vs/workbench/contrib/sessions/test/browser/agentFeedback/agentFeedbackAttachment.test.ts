@@ -32,12 +32,12 @@ import { IAgentFeedbackVariableEntry } from '../../../../chat/common/attachments
 class TestHoverService extends mock<IHoverService>() {
 	hoverOptions: (() => IDelayedHoverOptions) | IDelayedHoverOptions | undefined;
 
-	override hideHover(): void { }
+	override hideHover(): void {}
 
 	override setupDelayedHover(
 		_target: HTMLElement,
 		hoverOptions: (() => IDelayedHoverOptions) | IDelayedHoverOptions,
-		_lifecycleOptions?: IHoverLifecycleOptions,
+		_lifecycleOptions?: IHoverLifecycleOptions
 	): IDisposable {
 		this.hoverOptions = hoverOptions;
 		return Disposable.None;
@@ -70,7 +70,6 @@ class TestContextViewService extends mock<IContextViewService>() {
 suite('AgentFeedbackAttachmentContribution', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-
 	test('skips chat widget attachments for agent host sessions', () => {
 		const sessionResource = URI.parse('agent-host-copilot:/session-1');
 		const feedback: IAgentFeedback = {
@@ -80,32 +79,38 @@ suite('AgentFeedbackAttachmentContribution', () => {
 			range: new Range(1, 1, 1, 5),
 			sessionResource,
 			kind: AgentFeedbackKind.UserReview,
-			state: AgentFeedbackState.Accepted,
+			state: AgentFeedbackState.Accepted
 		};
 		let getWidgetCallCount = 0;
 		let listener: ((event: IAgentFeedbackChangeEvent) => void) | undefined;
 
-		const feedbackService = new class extends mock<IAgentFeedbackService>() {
+		const feedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override onDidChangeFeedback = (callback: (event: IAgentFeedbackChangeEvent) => void) => {
 				listener = callback;
-				return { dispose: () => { listener = undefined; } };
+				return {
+					dispose: () => {
+						listener = undefined;
+					}
+				};
 			};
-			override getFeedback(): readonly IAgentFeedback[] { return [feedback]; }
-		};
-		const widgetService = new class extends mock<IChatWidgetService>() {
+			override getFeedback(): readonly IAgentFeedback[] {
+				return [feedback];
+			}
+		})();
+		const widgetService = new (class extends mock<IChatWidgetService>() {
 			override getWidgetBySessionResource(_sessionResource: URI): IChatWidget | undefined {
 				getWidgetCallCount++;
 				throw new Error('attachments should not be read for agent host sessions');
 			}
-		};
-		const sessionsManagementService = new class extends mock<ISessionsManagementService>() {
+		})();
+		const sessionsManagementService = new (class extends mock<ISessionsManagementService>() {
 			override onDidChangeSessions = Event.None;
 			override getSession(resource: URI): ISession | undefined {
 				return resource.toString() === sessionResource.toString()
-					? { providerId: LOCAL_AGENT_HOST_PROVIDER_ID, status: observableValue('status', SessionStatus.InProgress) } as unknown as ISession
+					? ({ providerId: LOCAL_AGENT_HOST_PROVIDER_ID, status: observableValue('status', SessionStatus.InProgress) } as unknown as ISession)
 					: undefined;
 			}
-		};
+		})();
 
 		store.add(new AgentFeedbackAttachmentContribution(feedbackService, widgetService, sessionsManagementService));
 		assert.ok(listener, 'expected feedback listener to be registered');
@@ -125,7 +130,7 @@ suite('AgentFeedbackAttachmentContribution', () => {
 			sessionResource,
 			kind: AgentFeedbackKind.UserReview,
 			state: AgentFeedbackState.Accepted,
-			replies: replies?.map(text => ({ text, author: 'user' as const })),
+			replies: replies?.map(text => ({ text, author: 'user' as const }))
 		});
 		const roots = [URI.file('/workspace'), URI.file('/second-root')];
 		const first = feedback('one', 'Fix this', '/workspace/src/a.ts', new Range(10, 2, 12, 4), ['Also cover null', 'Keep the\nerror detail']);
@@ -133,35 +138,40 @@ suite('AgentFeedbackAttachmentContribution', () => {
 		const inSecondRoot = feedback('three', 'Update this', '/second-root/lib/c.ts', new Range(7, 1, 7, 5));
 		const outsideWorkspace = feedback('four', 'Check this', '/elsewhere/d.ts', new Range(1, 1, 1, 2));
 
-		assert.deepStrictEqual({
-			promptAndComments: buildNewSessionPrompt('Implement the change', [first, second], roots),
-			singleComment: buildNewSessionPrompt('', [first], roots),
-			multipleComments: buildNewSessionPrompt('', [first, second], roots),
-			multiRoot: buildNewSessionPrompt('', [second, inSecondRoot, outsideWorkspace], roots),
-		}, {
-			promptAndComments: 'Implement the change\n- Fix this (src/a.ts:10:2-12:4)\n  - reply: Also cover null\n  - reply: Keep the\n    error detail\n- Rename this (src/b.ts:3:1-3:8)',
-			singleComment: 'Fix this (src/a.ts:10:2-12:4)\n  - reply: Also cover null\n  - reply: Keep the\n    error detail',
-			multipleComments: '- Fix this (src/a.ts:10:2-12:4)\n  - reply: Also cover null\n  - reply: Keep the\n    error detail\n- Rename this (src/b.ts:3:1-3:8)',
-			multiRoot: '- Rename this (src/b.ts:3:1-3:8)\n- Update this (lib/c.ts:7:1-7:5)\n- Check this (/elsewhere/d.ts:1:1-1:2)',
-		});
+		assert.deepStrictEqual(
+			{
+				promptAndComments: buildNewSessionPrompt('Implement the change', [first, second], roots),
+				singleComment: buildNewSessionPrompt('', [first], roots),
+				multipleComments: buildNewSessionPrompt('', [first, second], roots),
+				multiRoot: buildNewSessionPrompt('', [second, inSecondRoot, outsideWorkspace], roots)
+			},
+			{
+				promptAndComments:
+					'Implement the change\n- Fix this (src/a.ts:10:2-12:4)\n  - reply: Also cover null\n  - reply: Keep the\n    error detail\n- Rename this (src/b.ts:3:1-3:8)',
+				singleComment: 'Fix this (src/a.ts:10:2-12:4)\n  - reply: Also cover null\n  - reply: Keep the\n    error detail',
+				multipleComments:
+					'- Fix this (src/a.ts:10:2-12:4)\n  - reply: Also cover null\n  - reply: Keep the\n    error detail\n- Rename this (src/b.ts:3:1-3:8)',
+				multiRoot: '- Rename this (src/b.ts:3:1-3:8)\n- Update this (lib/c.ts:7:1-7:5)\n- Check this (/elsewhere/d.ts:1:1-1:2)'
+			}
+		);
 	});
 
 	test('single comment uses a preview label and reveals directly', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		const sessionResource = URI.parse('agent-host-copilot:/session-1');
 		const revealedFeedbackIds: string[] = [];
-		const feedbackService = new class extends mock<IAgentFeedbackService>() {
+		const feedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override async revealFeedback(_sessionResource: URI, feedbackId: string): Promise<void> {
 				revealedFeedbackIds.push(feedbackId);
 			}
-		};
+		})();
 		const hoverService = new TestHoverService();
 		const contextViewService = new TestContextViewService();
 		instantiationService.stub(IAgentFeedbackService, feedbackService);
 		instantiationService.stub(IHoverService, hoverService);
 		instantiationService.stub(IContextViewService, contextViewService);
-		instantiationService.stub(ILanguageService, new class extends mock<ILanguageService>() { });
-		instantiationService.stub(IThemeService, new class extends mock<IThemeService>() { });
+		instantiationService.stub(ILanguageService, new (class extends mock<ILanguageService>() {})());
+		instantiationService.stub(IThemeService, new (class extends mock<IThemeService>() {})());
 
 		const attachment: IAgentFeedbackVariableEntry = {
 			kind: 'agentFeedback',
@@ -169,50 +179,53 @@ suite('AgentFeedbackAttachmentContribution', () => {
 			name: '1 comment',
 			value: '1 comment',
 			sessionResource,
-			feedbackItems: [
-				{ id: 'comment-1', text: 'abcdefghijklmnopqrstuvwxyz', resourceUri: URI.file('/workspace/a.ts'), range: new Range(1, 1, 1, 1) },
-			],
+			feedbackItems: [{ id: 'comment-1', text: 'abcdefghijklmnopqrstuvwxyz', resourceUri: URI.file('/workspace/a.ts'), range: new Range(1, 1, 1, 1) }]
 		};
 		const container = document.createElement('div');
-		const widget = store.add(instantiationService.createInstance(
-			AgentFeedbackAttachmentWidget,
-			attachment,
-			{ shouldFocusClearButton: false, supportsDeletion: false },
-			container,
-		));
+		const widget = store.add(
+			instantiationService.createInstance(
+				AgentFeedbackAttachmentWidget,
+				attachment,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container
+			)
+		);
 
 		widget.element.click();
 		widget.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
 
 		const hoverOptions = typeof hoverService.hoverOptions === 'function' ? hoverService.hoverOptions() : hoverService.hoverOptions;
-		assert.deepStrictEqual({
-			label: widget.element.textContent,
-			hoverContent: hoverOptions?.content,
-			contextViewShowCount: contextViewService.showCount,
-			revealedFeedbackIds,
-		}, {
-			label: 'abcdefghijklmnopqrstuvwxy…',
-			hoverContent: 'View comments',
-			contextViewShowCount: 0,
-			revealedFeedbackIds: ['comment-1', 'comment-1'],
-		});
+		assert.deepStrictEqual(
+			{
+				label: widget.element.textContent,
+				hoverContent: hoverOptions?.content,
+				contextViewShowCount: contextViewService.showCount,
+				revealedFeedbackIds
+			},
+			{
+				label: 'abcdefghijklmnopqrstuvwxy…',
+				hoverContent: 'View comments',
+				contextViewShowCount: 0,
+				revealedFeedbackIds: ['comment-1', 'comment-1']
+			}
+		);
 	});
 
 	test('multiple comments toggle a context view without revealing a comment', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		const sessionResource = URI.parse('agent-host-copilot:/session-1');
 		const revealedFeedbackIds: string[] = [];
-		const feedbackService = new class extends mock<IAgentFeedbackService>() {
+		const feedbackService = new (class extends mock<IAgentFeedbackService>() {
 			override async revealFeedback(_sessionResource: URI, feedbackId: string): Promise<void> {
 				revealedFeedbackIds.push(feedbackId);
 			}
-		};
+		})();
 		const contextViewService = new TestContextViewService();
 		instantiationService.stub(IAgentFeedbackService, feedbackService);
 		instantiationService.stub(IHoverService, new TestHoverService());
 		instantiationService.stub(IContextViewService, contextViewService);
-		instantiationService.stub(ILanguageService, new class extends mock<ILanguageService>() { });
-		instantiationService.stub(IThemeService, new class extends mock<IThemeService>() { });
+		instantiationService.stub(ILanguageService, new (class extends mock<ILanguageService>() {})());
+		instantiationService.stub(IThemeService, new (class extends mock<IThemeService>() {})());
 
 		const attachment: IAgentFeedbackVariableEntry = {
 			kind: 'agentFeedback',
@@ -222,53 +235,65 @@ suite('AgentFeedbackAttachmentContribution', () => {
 			sessionResource,
 			feedbackItems: [
 				{ id: 'comment-1', text: 'First', resourceUri: URI.file('/workspace/a.ts'), range: new Range(1, 1, 1, 1) },
-				{ id: 'comment-2', text: 'Second', resourceUri: URI.file('/workspace/b.ts'), range: new Range(2, 1, 2, 1) },
-			],
+				{ id: 'comment-2', text: 'Second', resourceUri: URI.file('/workspace/b.ts'), range: new Range(2, 1, 2, 1) }
+			]
 		};
 		const container = document.createElement('div');
-		const widget = store.add(instantiationService.createInstance(
-			AgentFeedbackAttachmentWidget,
-			attachment,
-			{ shouldFocusClearButton: false, supportsDeletion: false },
-			container,
-		));
+		const widget = store.add(
+			instantiationService.createInstance(
+				AgentFeedbackAttachmentWidget,
+				attachment,
+				{ shouldFocusClearButton: false, supportsDeletion: false },
+				container
+			)
+		);
 
 		widget.element.click();
 		const expandedAfterOpen = widget.element.ariaExpanded;
 		let escapePrevented = false;
 		let escapePropagationStopped = false;
-		contextViewService.delegate?.onDOMEvent?.({
-			browserEvent: { type: 'keydown' },
-			keyCode: KeyCode.Escape,
-			preventDefault: () => { escapePrevented = true; },
-			stopPropagation: () => { escapePropagationStopped = true; },
-		}, widget.element);
+		contextViewService.delegate?.onDOMEvent?.(
+			{
+				browserEvent: { type: 'keydown' },
+				keyCode: KeyCode.Escape,
+				preventDefault: () => {
+					escapePrevented = true;
+				},
+				stopPropagation: () => {
+					escapePropagationStopped = true;
+				}
+			},
+			widget.element
+		);
 		const expandedAfterEscape = widget.element.ariaExpanded;
 		widget.element.click();
 		widget.element.click();
 
-		assert.deepStrictEqual({
-			label: widget.element.textContent,
-			ariaHasPopup: widget.element.ariaHasPopup,
-			expandedAfterOpen,
-			expandedAfterEscape,
-			expandedAfterClose: widget.element.ariaExpanded,
-			escapePrevented,
-			escapePropagationStopped,
-			contextViewShowCount: contextViewService.showCount,
-			contextViewCloseCount: contextViewService.closeCount,
-			revealedFeedbackIds,
-		}, {
-			label: '2 comments',
-			ariaHasPopup: 'tree',
-			expandedAfterOpen: 'true',
-			expandedAfterEscape: 'false',
-			expandedAfterClose: 'false',
-			escapePrevented: true,
-			escapePropagationStopped: true,
-			contextViewShowCount: 2,
-			contextViewCloseCount: 2,
-			revealedFeedbackIds: [],
-		});
+		assert.deepStrictEqual(
+			{
+				label: widget.element.textContent,
+				ariaHasPopup: widget.element.ariaHasPopup,
+				expandedAfterOpen,
+				expandedAfterEscape,
+				expandedAfterClose: widget.element.ariaExpanded,
+				escapePrevented,
+				escapePropagationStopped,
+				contextViewShowCount: contextViewService.showCount,
+				contextViewCloseCount: contextViewService.closeCount,
+				revealedFeedbackIds
+			},
+			{
+				label: '2 comments',
+				ariaHasPopup: 'tree',
+				expandedAfterOpen: 'true',
+				expandedAfterEscape: 'false',
+				expandedAfterClose: 'false',
+				escapePrevented: true,
+				escapePropagationStopped: true,
+				contextViewShowCount: 2,
+				contextViewCloseCount: 2,
+				revealedFeedbackIds: []
+			}
+		);
 	});
 });

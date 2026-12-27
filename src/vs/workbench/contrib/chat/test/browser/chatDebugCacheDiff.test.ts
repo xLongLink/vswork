@@ -25,7 +25,7 @@ suite('chatDebugCacheDiff', () => {
 			assert.deepStrictEqual(parsed, [
 				{ role: 'system', name: undefined, text: 'hi', charLength: 2 },
 				{ role: 'user', name: undefined, text: 'hello', charLength: 5 },
-				{ role: 'tool', name: 'tool_a', text: 'result', charLength: 6 },
+				{ role: 'tool', name: 'tool_a', text: 'result', charLength: 6 }
 			]);
 		});
 
@@ -37,11 +37,9 @@ suite('chatDebugCacheDiff', () => {
 		});
 
 		test('extracts tool_call_response content and reclassifies role to tool', () => {
-			const json = JSON.stringify([
-				{ role: 'user', parts: [{ type: 'tool_call_response', id: 'call_1', response: 'Found 12 references.' }] },
-			]);
+			const json = JSON.stringify([{ role: 'user', parts: [{ type: 'tool_call_response', id: 'call_1', response: 'Found 12 references.' }] }]);
 			assert.deepStrictEqual(parseInputMessages(json), [
-				{ role: 'tool', name: undefined, text: 'Found 12 references.', charLength: 'Found 12 references.'.length },
+				{ role: 'tool', name: undefined, text: 'Found 12 references.', charLength: 'Found 12 references.'.length }
 			]);
 		});
 
@@ -49,34 +47,31 @@ suite('chatDebugCacheDiff', () => {
 			const json = JSON.stringify([
 				{ role: 'assistant', parts: [{ type: 'tool_call', id: 'call_1', name: 'read_file', arguments: { path: '/a' } }] },
 				{ role: 'user', parts: [{ type: 'tool_call_response', id: 'call_1', response: 'file contents' }] },
-				{ role: 'user', parts: [{ type: 'tool_call_response', id: 'call_unknown', response: 'orphan result' }] },
+				{ role: 'user', parts: [{ type: 'tool_call_response', id: 'call_unknown', response: 'orphan result' }] }
 			]);
-			assert.deepStrictEqual(parseInputMessages(json).map(m => ({ role: m.role, name: m.name })), [
-				{ role: 'assistant', name: undefined },
-				{ role: 'tool', name: 'read_file' },
-				{ role: 'tool', name: undefined },
-			]);
+			assert.deepStrictEqual(
+				parseInputMessages(json).map(m => ({ role: m.role, name: m.name })),
+				[
+					{ role: 'assistant', name: undefined },
+					{ role: 'tool', name: 'read_file' },
+					{ role: 'tool', name: undefined }
+				]
+			);
 		});
 
 		test('extracts tool_call arguments on assistant messages', () => {
 			const json = JSON.stringify([
-				{ role: 'assistant', parts: [{ type: 'tool_call', id: 'call_1', name: 'fs_read', arguments: { path: '/etc/hosts' } }] },
+				{ role: 'assistant', parts: [{ type: 'tool_call', id: 'call_1', name: 'fs_read', arguments: { path: '/etc/hosts' } }] }
 			]);
 			const expected = `call:fs_read${JSON.stringify({ path: '/etc/hosts' })}`;
-			assert.deepStrictEqual(parseInputMessages(json), [
-				{ role: 'assistant', name: undefined, text: expected, charLength: expected.length },
-			]);
+			assert.deepStrictEqual(parseInputMessages(json), [{ role: 'assistant', name: undefined, text: expected, charLength: expected.length }]);
 		});
 
 		test('extracts tool_search_output content and labels role distinctly', () => {
 			const payload = { id: 'call_1', status: 'completed', tools: [{ type: 'function', name: 'read_file' }] };
-			const json = JSON.stringify([
-				{ role: 'tool_search', parts: [{ type: 'tool_search_output', ...payload }] },
-			]);
+			const json = JSON.stringify([{ role: 'tool_search', parts: [{ type: 'tool_search_output', ...payload }] }]);
 			const expected = JSON.stringify(payload);
-			assert.deepStrictEqual(parseInputMessages(json), [
-				{ role: 'tool_search', name: undefined, text: expected, charLength: expected.length },
-			]);
+			assert.deepStrictEqual(parseInputMessages(json), [{ role: 'tool_search', name: undefined, text: expected, charLength: expected.length }]);
 		});
 	});
 
@@ -90,14 +85,14 @@ suite('chatDebugCacheDiff', () => {
 					break: result.break,
 					counts: result.counts,
 					kinds: result.signature.map(s => s.kind),
-					drift: result.drift.map(d => d.name + ':' + d.status),
+					drift: result.drift.map(d => d.name + ':' + d.status)
 				},
 				{
 					break: undefined,
 					counts: { identical: 2, contentDrift: 0, lengthChange: 0, onlyInA: 0, onlyInB: 0 },
 					kinds: [CacheDiffKind.Identical, CacheDiffKind.Identical],
-					drift: [],
-				},
+					drift: []
+				}
 			);
 		});
 
@@ -110,14 +105,14 @@ suite('chatDebugCacheDiff', () => {
 					break: result.break,
 					counts: result.counts,
 					kinds: result.signature.map(s => s.kind),
-					drift: result.drift.map(d => `${d.name}:${d.status}:${d.aSize}->${d.bSize}`),
+					drift: result.drift.map(d => `${d.name}:${d.status}:${d.aSize}->${d.bSize}`)
 				},
 				{
 					break: { index: 1, kind: CacheDiffKind.ContentDrift },
 					counts: { identical: 1, contentDrift: 1, lengthChange: 0, onlyInA: 0, onlyInB: 0 },
 					kinds: [CacheDiffKind.Identical, CacheDiffKind.ContentDrift],
-					drift: ['messages[1]:contentDrift:4->4'],
-				},
+					drift: ['messages[1]:contentDrift:4->4']
+				}
 			);
 		});
 
@@ -130,14 +125,14 @@ suite('chatDebugCacheDiff', () => {
 					break: result.break,
 					counts: result.counts,
 					kinds: result.signature.map(s => s.kind),
-					drift: result.drift.map(d => `${d.name}:${d.status}:${d.aSize}->${d.bSize}`),
+					drift: result.drift.map(d => `${d.name}:${d.status}:${d.aSize}->${d.bSize}`)
 				},
 				{
 					break: { index: 1, kind: CacheDiffKind.LengthChange },
 					counts: { identical: 1, contentDrift: 0, lengthChange: 1, onlyInA: 0, onlyInB: 0 },
 					kinds: [CacheDiffKind.Identical, CacheDiffKind.LengthChange],
-					drift: ['messages[1]:lengthChange:5->16'],
-				},
+					drift: ['messages[1]:lengthChange:5->16']
+				}
 			);
 		});
 
@@ -149,13 +144,13 @@ suite('chatDebugCacheDiff', () => {
 				{
 					break: result.break,
 					counts: result.counts,
-					kinds: result.signature.map(s => s.kind),
+					kinds: result.signature.map(s => s.kind)
 				},
 				{
 					break: { index: 2, kind: CacheDiffKind.OnlyInB },
 					counts: { identical: 2, contentDrift: 0, lengthChange: 0, onlyInA: 0, onlyInB: 2 },
-					kinds: [CacheDiffKind.Identical, CacheDiffKind.Identical, CacheDiffKind.OnlyInB, CacheDiffKind.OnlyInB],
-				},
+					kinds: [CacheDiffKind.Identical, CacheDiffKind.Identical, CacheDiffKind.OnlyInB, CacheDiffKind.OnlyInB]
+				}
 			);
 		});
 
@@ -167,8 +162,8 @@ suite('chatDebugCacheDiff', () => {
 				{ break: result.break, counts: result.counts },
 				{
 					break: { index: 2, kind: CacheDiffKind.OnlyInA },
-					counts: { identical: 2, contentDrift: 0, lengthChange: 0, onlyInA: 1, onlyInB: 0 },
-				},
+					counts: { identical: 2, contentDrift: 0, lengthChange: 0, onlyInA: 1, onlyInB: 0 }
+				}
 			);
 		});
 
@@ -197,15 +192,15 @@ suite('chatDebugCacheDiff', () => {
 					onlyInB: appendToolsDrift([msg], undefined, '[b]'),
 					contentDrift: appendToolsDrift([msg], '[ab]', '[cd]'),
 					lengthChange: appendToolsDrift([msg], '[a]', '[abc]'),
-					afterSystem: appendToolsDrift([sys, msg], '[a]', '[abc]'),
+					afterSystem: appendToolsDrift([sys, msg], '[a]', '[abc]')
 				},
 				{
 					onlyInA: [{ name: 'tools', status: CacheDiffKind.OnlyInA, aSize: 3, bSize: 0 }, msg],
 					onlyInB: [{ name: 'tools', status: CacheDiffKind.OnlyInB, aSize: 0, bSize: 3 }, msg],
 					contentDrift: [{ name: 'tools', status: CacheDiffKind.ContentDrift, aSize: 4, bSize: 4 }, msg],
 					lengthChange: [{ name: 'tools', status: CacheDiffKind.LengthChange, aSize: 3, bSize: 5 }, msg],
-					afterSystem: [sys, { name: 'tools', status: CacheDiffKind.LengthChange, aSize: 3, bSize: 5 }, msg],
-				},
+					afterSystem: [sys, { name: 'tools', status: CacheDiffKind.LengthChange, aSize: 3, bSize: 5 }, msg]
+				}
 			);
 		});
 	});

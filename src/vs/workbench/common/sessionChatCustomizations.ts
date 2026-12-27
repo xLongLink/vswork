@@ -13,7 +13,7 @@ export const enum SessionCustomizationKind {
 	Hook = 'hook',
 	Prompt = 'prompt',
 	McpServer = 'mcpServer',
-	Plugin = 'plugin',
+	Plugin = 'plugin'
 }
 
 /** A customization the agent used or read during a chat. Provider-neutral. */

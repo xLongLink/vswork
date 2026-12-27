@@ -28,7 +28,6 @@ const OVERFLOWING_WIDGET_WINDOW_PADDING = 15;
  * such as suggestions or the parameter hints.
  */
 export class ViewContentWidgets extends ViewPart {
-
 	private readonly _viewDomNode: FastDomNode<HTMLElement>;
 	private _widgets: { [key: string]: Widget };
 
@@ -125,7 +124,13 @@ export class ViewContentWidgets extends ViewPart {
 		this.setShouldRender();
 	}
 
-	public setWidgetPosition(widget: IContentWidget, primaryAnchor: IPosition | null, secondaryAnchor: IPosition | null, preference: ContentWidgetPositionPreference[] | null, affinity: PositionAffinity | null): void {
+	public setWidgetPosition(
+		widget: IContentWidget,
+		primaryAnchor: IPosition | null,
+		secondaryAnchor: IPosition | null,
+		preference: ContentWidgetPositionPreference[] | null,
+		affinity: PositionAffinity | null
+	): void {
 		const myWidget = this._widgets[widget.getId()];
 		myWidget.setPosition(primaryAnchor, secondaryAnchor, preference, affinity);
 
@@ -253,7 +258,7 @@ class Widget {
 		this._isVisible = false;
 		this._renderData = null;
 
-		this.domNode.setPosition((this._fixedOverflowWidgets && this.allowEditorOverflow) ? 'fixed' : 'absolute');
+		this.domNode.setPosition(this._fixedOverflowWidgets && this.allowEditorOverflow ? 'fixed' : 'absolute');
 		this.domNode.setDisplay('none');
 		this.domNode.setVisibility('hidden');
 		this.domNode.setAttribute('widgetId', this.id);
@@ -304,7 +309,12 @@ class Widget {
 		return Math.max(0, windowWidth - 2 * OVERFLOWING_WIDGET_WINDOW_PADDING);
 	}
 
-	public setPosition(primaryAnchor: IPosition | null, secondaryAnchor: IPosition | null, preference: ContentWidgetPositionPreference[] | null, affinity: PositionAffinity | null): void {
+	public setPosition(
+		primaryAnchor: IPosition | null,
+		secondaryAnchor: IPosition | null,
+		preference: ContentWidgetPositionPreference[] | null,
+		affinity: PositionAffinity | null
+	): void {
 		this._setPosition(affinity, primaryAnchor, secondaryAnchor);
 		this._preference = preference;
 		if (!this.useDisplayNone && this._primaryAnchor.viewPosition && this._preference && this._preference.length > 0) {
@@ -332,9 +342,9 @@ class Widget {
 		const heightAvailableUnderLine = ctx.viewportHeight - underLineTop;
 
 		const aboveTop = aboveLineTop - height;
-		const fitsAbove = (heightAvailableAboveLine >= height);
+		const fitsAbove = heightAvailableAboveLine >= height;
 		const belowTop = underLineTop;
-		const fitsBelow = (heightAvailableUnderLine >= height);
+		const fitsBelow = heightAvailableUnderLine >= height;
 
 		// And its left
 		let left = anchor.left;
@@ -348,7 +358,12 @@ class Widget {
 		return { fitsAbove, aboveTop, fitsBelow, belowTop, left };
 	}
 
-	private _layoutHorizontalSegmentInPage(windowSize: dom.Dimension, domNodePosition: dom.IDomNodePagePosition, left: number, width: number): [number, number] {
+	private _layoutHorizontalSegmentInPage(
+		windowSize: dom.Dimension,
+		domNodePosition: dom.IDomNodePagePosition,
+		left: number,
+		width: number
+	): [number, number] {
 		// Initially, the limits are defined as the dom node limits
 		const MIN_LIMIT = Math.max(OVERFLOWING_WIDGET_WINDOW_PADDING, domNodePosition.left - width);
 		const MAX_LIMIT = Math.min(domNodePosition.left + domNodePosition.width + width, windowSize.width - OVERFLOWING_WIDGET_WINDOW_PADDING);
@@ -383,14 +398,19 @@ class Widget {
 		const absoluteBelowTop = domNodePosition.top + belowTop - (elWindow?.scrollY ?? 0);
 
 		const windowSize = dom.getClientArea(elDocument.body);
-		const [left, absoluteAboveLeft] = this._layoutHorizontalSegmentInPage(windowSize, domNodePosition, anchor.left - ctx.scrollLeft + this._contentLeft, width);
+		const [left, absoluteAboveLeft] = this._layoutHorizontalSegmentInPage(
+			windowSize,
+			domNodePosition,
+			anchor.left - ctx.scrollLeft + this._contentLeft,
+			width
+		);
 
 		// Leave some clearance to the top/bottom
 		const TOP_PADDING = 22;
 		const BOTTOM_PADDING = 22;
 
-		const fitsAbove = (absoluteAboveTop >= TOP_PADDING);
-		const fitsBelow = (absoluteBelowTop + height <= windowSize.height - BOTTOM_PADDING);
+		const fitsAbove = absoluteAboveTop >= TOP_PADDING;
+		const fitsBelow = absoluteBelowTop + height <= windowSize.height - BOTTOM_PADDING;
 
 		if (this._fixedOverflowWidgets) {
 			return {
@@ -416,7 +436,8 @@ class Widget {
 	 */
 	private _getAnchorsCoordinates(ctx: RenderingContext): { primary: AnchorCoordinate | null; secondary: AnchorCoordinate | null } {
 		const primary = getCoordinates(this._primaryAnchor.viewPosition, this._affinity);
-		const secondaryViewPosition = (this._secondaryAnchor.viewPosition?.lineNumber === this._primaryAnchor.viewPosition?.lineNumber ? this._secondaryAnchor.viewPosition : null);
+		const secondaryViewPosition =
+			this._secondaryAnchor.viewPosition?.lineNumber === this._primaryAnchor.viewPosition?.lineNumber ? this._secondaryAnchor.viewPosition : null;
 		const secondary = getCoordinates(secondaryViewPosition, this._affinity);
 		return { primary, secondary };
 
@@ -431,7 +452,7 @@ class Widget {
 			}
 
 			// Left-align widgets that should appear :before content
-			const left = (position.column === 1 && affinity === PositionAffinity.LeftOfInjectedText ? 0 : horizontalPosition.left);
+			const left = position.column === 1 && affinity === PositionAffinity.LeftOfInjectedText ? 0 : horizontalPosition.left;
 			const top = ctx.getVerticalOffsetForLineNumber(position.lineNumber) - ctx.scrollTop;
 			const lineHeight = ctx.getLineHeightForLineNumber(position.lineNumber);
 			return new AnchorCoordinate(top, left, lineHeight);
@@ -469,7 +490,6 @@ class Widget {
 		}
 
 		if (this._cachedDomNodeOffsetWidth === -1 || this._cachedDomNodeOffsetHeight === -1) {
-
 			let preferredDimensions: IDimension | null = null;
 			if (typeof this._actual.beforeRender === 'function') {
 				preferredDimensions = safeInvoke(this._actual.beforeRender, this._actual);
@@ -551,7 +571,10 @@ class Widget {
 			return;
 		}
 
-		if (this._primaryAnchor.viewPosition.lineNumber < viewportData.startLineNumber || this._primaryAnchor.viewPosition.lineNumber > viewportData.endLineNumber) {
+		if (
+			this._primaryAnchor.viewPosition.lineNumber < viewportData.startLineNumber ||
+			this._primaryAnchor.viewPosition.lineNumber > viewportData.endLineNumber
+		) {
 			// Outside of viewport
 			return;
 		}
@@ -610,7 +633,7 @@ class PositionPair {
 	constructor(
 		public readonly modelPosition: IPosition | null,
 		public readonly viewPosition: Position | null
-	) { }
+	) {}
 }
 
 class Coordinate implements IContentWidgetRenderedCoordinate {
@@ -619,7 +642,7 @@ class Coordinate implements IContentWidgetRenderedCoordinate {
 	constructor(
 		public readonly top: number,
 		public readonly left: number
-	) { }
+	) {}
 }
 
 class AnchorCoordinate {
@@ -629,7 +652,7 @@ class AnchorCoordinate {
 		public readonly top: number,
 		public readonly left: number,
 		public readonly height: number
-	) { }
+	) {}
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

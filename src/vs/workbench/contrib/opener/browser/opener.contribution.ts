@@ -24,7 +24,7 @@ export class WorkbenchOpenerContribution extends Disposable implements IOpener {
 		@ICommandService private readonly commandService: ICommandService,
 		@IFileService private readonly fileService: IFileService,
 		@IWorkspaceContextService private readonly workspaceContextService: IWorkspaceContextService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -65,12 +65,11 @@ export class WorkbenchOpenerContribution extends Disposable implements IOpener {
 		if (!canOpenInOS) {
 			return false;
 		}
-		if (!await this.openerService.open(uri, { openExternal: true, fromUserGesture: options?.fromUserGesture })) {
+		if (!(await this.openerService.open(uri, { openExternal: true, fromUserGesture: options?.fromUserGesture }))) {
 			throw new Error(localize('folderLink.failedExternalOpen', "Unable to open the folder in the operating system's file manager."));
 		}
 		return true;
 	}
 }
-
 
 registerWorkbenchContribution2(WorkbenchOpenerContribution.ID, WorkbenchOpenerContribution, WorkbenchPhase.Eventually);

@@ -38,7 +38,14 @@ const DISABLED_REMINDER_PERIOD = 30 * 24 * 60 * 60 * 1000; // 30 days
 const UPDATE_TITLE_BAR_SETTING = 'update.titleBar';
 
 const ACTIONABLE_STATES: readonly StateType[] = [StateType.AvailableForDownload, StateType.Downloaded, StateType.Ready];
-const DETAILED_STATES: readonly StateType[] = [...ACTIONABLE_STATES, StateType.CheckingForUpdates, StateType.Downloading, StateType.Updating, StateType.Overwriting, StateType.Cancelling];
+const DETAILED_STATES: readonly StateType[] = [
+	...ACTIONABLE_STATES,
+	StateType.CheckingForUpdates,
+	StateType.Downloading,
+	StateType.Updating,
+	StateType.Overwriting,
+	StateType.Cancelling
+];
 
 /**
  * Optional secondary placement for the update indicator (e.g. used by the Agents
@@ -57,28 +64,31 @@ export function getAdditionalUpdateTitleBarMenuWhen(when?: ContextKeyExpression)
 	return ContextKeyExpr.and(UpdateTitleBarContext, when)!;
 }
 
-registerAction2(class UpdateIndicatorTitleBarAction extends Action2 {
-	constructor() {
-		super({
-			id: UPDATE_TITLE_BAR_ACTION_ID,
-			title: localize('updateIndicatorTitleBarAction', 'Update'),
-			f1: false,
-			menu: [{
-				id: MenuId.TitleBarUpdate,
-				order: 0,
-				when: UpdateTitleBarEditorVisibleContext,
-			}]
-		});
-	}
+registerAction2(
+	class UpdateIndicatorTitleBarAction extends Action2 {
+		constructor() {
+			super({
+				id: UPDATE_TITLE_BAR_ACTION_ID,
+				title: localize('updateIndicatorTitleBarAction', 'Update'),
+				f1: false,
+				menu: [
+					{
+						id: MenuId.TitleBarUpdate,
+						order: 0,
+						when: UpdateTitleBarEditorVisibleContext
+					}
+				]
+			});
+		}
 
-	override async run() { }
-});
+		override async run() {}
+	}
+);
 
 /**
  * Displays update status and actions in the title bar.
  */
 export class UpdateTitleBarContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.updateTitleBar';
 
 	private readonly context!: IContextKey<boolean>;
@@ -96,7 +106,7 @@ export class UpdateTitleBarContribution extends Disposable implements IWorkbench
 		@IHostService private readonly hostService: IHostService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IStorageService private readonly storageService: IStorageService,
-		@IUpdateService updateService: IUpdateService,
+		@IUpdateService updateService: IUpdateService
 	) {
 		super();
 
@@ -108,27 +118,33 @@ export class UpdateTitleBarContribution extends Disposable implements IWorkbench
 		this.tooltip = this._register(instantiationService.createInstance(UpdateTooltip));
 
 		const chatInProgressContext = UpdateTitleBarChatInProgressContext.bindTo(contextKeyService);
-		this._register(autorun(reader => {
-			chatInProgressContext.set(chatService.requestInProgressObs.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				chatInProgressContext.set(chatService.requestInProgressObs.read(reader));
+			})
+		);
 
 		this.state = updateService.state;
-		this._register(updateService.onStateChange((state) => {
-			this.state = state;
-			this.onStateChange();
-		}));
-
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(UPDATE_TITLE_BAR_SETTING)) {
+		this._register(
+			updateService.onStateChange(state => {
+				this.state = state;
 				this.onStateChange();
-			}
-		}));
+			})
+		);
 
-		this._register(actionViewItemService.register(
-			MenuId.TitleBarUpdate,
-			UPDATE_TITLE_BAR_ACTION_ID,
-			(action, options) => this.createEntry(instantiationService, action, options, AnchorAlignment.RIGHT)
-		));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(UPDATE_TITLE_BAR_SETTING)) {
+					this.onStateChange();
+				}
+			})
+		);
+
+		this._register(
+			actionViewItemService.register(MenuId.TitleBarUpdate, UPDATE_TITLE_BAR_ACTION_ID, (action, options) =>
+				this.createEntry(instantiationService, action, options, AnchorAlignment.RIGHT)
+			)
+		);
 
 		if (additionalMenuPlacement) {
 			const { menuId, item } = additionalMenuPlacement;
@@ -136,31 +152,44 @@ export class UpdateTitleBarContribution extends Disposable implements IWorkbench
 				...item,
 				command: {
 					id: UPDATE_TITLE_BAR_ACTION_ID,
-					title: localize('updateIndicatorTitleBarAction', 'Update'),
+					title: localize('updateIndicatorTitleBarAction', 'Update')
 				},
-				when: getAdditionalUpdateTitleBarMenuWhen(item.when),
+				when: getAdditionalUpdateTitleBarMenuWhen(item.when)
 			});
-			this._register(actionViewItemService.register(
-				menuId,
-				UPDATE_TITLE_BAR_ACTION_ID,
-				(action, options) => this.createEntry(instantiationService, action, options, AnchorAlignment.LEFT)
-			));
+			this._register(
+				actionViewItemService.register(menuId, UPDATE_TITLE_BAR_ACTION_ID, (action, options) =>
+					this.createEntry(instantiationService, action, options, AnchorAlignment.LEFT)
+				)
+			);
 		}
 
 		void this.onStateChange(true);
 	}
 
-	private createEntry(instantiationService: IInstantiationService, action: IAction, options: IBaseActionViewItemOptions, anchorAlignment: AnchorAlignment): UpdateTitleBarEntry {
-		this.entry = instantiationService.createInstance(UpdateTitleBarEntry, action, options, anchorAlignment, this.tooltip, focus => {
-			this.tooltipVisible = true;
-			this.tooltipFocused = focus;
-		}, () => {
-			this.tooltipVisible = false;
-			this.tooltipFocused = false;
-			if (!ACTIONABLE_STATES.includes(this.state.type) && !DETAILED_STATES.includes(this.state.type)) {
-				this.context.set(false);
+	private createEntry(
+		instantiationService: IInstantiationService,
+		action: IAction,
+		options: IBaseActionViewItemOptions,
+		anchorAlignment: AnchorAlignment
+	): UpdateTitleBarEntry {
+		this.entry = instantiationService.createInstance(
+			UpdateTitleBarEntry,
+			action,
+			options,
+			anchorAlignment,
+			this.tooltip,
+			focus => {
+				this.tooltipVisible = true;
+				this.tooltipFocused = focus;
+			},
+			() => {
+				this.tooltipVisible = false;
+				this.tooltipFocused = false;
+				if (!ACTIONABLE_STATES.includes(this.state.type) && !DETAILED_STATES.includes(this.state.type)) {
+					this.context.set(false);
+				}
 			}
-		});
+		);
 		if (this.tooltipVisible) {
 			this.entry.showTooltip(this.tooltipFocused);
 		}
@@ -176,7 +205,7 @@ export class UpdateTitleBarContribution extends Disposable implements IWorkbench
 		}
 
 		// Tooltip already shown or window not last focused: only sync content and indicator visibility.
-		if (this.tooltipVisible || !await this.hostService.hadLastFocus()) {
+		if (this.tooltipVisible || !(await this.hostService.hadLastFocus())) {
 			this.context.set(this.tooltipVisible || ACTIONABLE_STATES.includes(this.state.type));
 			this.tooltip.renderState(this.state);
 			return;
@@ -194,7 +223,7 @@ export class UpdateTitleBarContribution extends Disposable implements IWorkbench
 					const reason = this.state.reason;
 					if (reason === DisablementReason.InvalidConfiguration || reason === DisablementReason.RunningAsAdmin) {
 						const lastShown = this.storageService.getNumber(DISABLED_REMINDER_LAST_SHOWN_KEY, StorageScope.APPLICATION);
-						showTooltip = lastShown === undefined || (Date.now() - lastShown) >= DISABLED_REMINDER_PERIOD;
+						showTooltip = lastShown === undefined || Date.now() - lastShown >= DISABLED_REMINDER_PERIOD;
 					}
 				}
 				break;
@@ -228,7 +257,6 @@ export class UpdateTitleBarContribution extends Disposable implements IWorkbench
 			}
 		}
 	}
-
 }
 
 /**
@@ -249,17 +277,19 @@ export class UpdateTitleBarEntry extends BaseActionViewItem {
 		@ICommandService private readonly commandService: ICommandService,
 		@IHoverService private readonly hoverService: IHoverService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IUpdateService private readonly updateService: IUpdateService,
+		@IUpdateService private readonly updateService: IUpdateService
 	) {
 		super(undefined, action, options);
 
 		this.action.run = () => this.runAction();
 		this._register(this.updateService.onStateChange(state => this.onStateChange(state)));
-		this._register(this.commandService.onDidExecuteCommand(event => {
-			if (event.commandId === 'workbench.action.showHover' && this.isFocused()) {
-				this.focusTooltip();
-			}
-		}));
+		this._register(
+			this.commandService.onDidExecuteCommand(event => {
+				if (event.commandId === 'workbench.action.showHover' && this.isFocused()) {
+					this.focusTooltip();
+				}
+			})
+		);
 	}
 
 	public override render(container: HTMLElement) {
@@ -283,21 +313,24 @@ export class UpdateTitleBarEntry extends BaseActionViewItem {
 			return;
 		}
 
-		const hover = this.hoverService.showInstantHover({
-			content: this.tooltip.domNode,
-			target: {
-				targetElements: [this.element],
-				dispose: () => {
-					if (!!this.element?.isConnected) {
-						this.onUserDismissedTooltip();
+		const hover = this.hoverService.showInstantHover(
+			{
+				content: this.tooltip.domNode,
+				target: {
+					targetElements: [this.element],
+					dispose: () => {
+						if (!!this.element?.isConnected) {
+							this.onUserDismissedTooltip();
+						}
 					}
-				}
+				},
+				persistence: { sticky: true },
+				appearance: { showPointer: true, compact: true },
+				position: { anchorAlignment: this.anchorAlignment },
+				trapFocus: focus
 			},
-			persistence: { sticky: true },
-			appearance: { showPointer: true, compact: true },
-			position: { anchorAlignment: this.anchorAlignment },
-			trapFocus: focus,
-		}, focus);
+			focus
+		);
 
 		if (hover) {
 			this.visibleTooltip.value = hover;
@@ -335,7 +368,10 @@ export class UpdateTitleBarEntry extends BaseActionViewItem {
 				return;
 		}
 
-		this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: commandId, from: 'titlebar' });
+		this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+			id: commandId,
+			from: 'titlebar'
+		});
 		await this.commandService.executeCommand(commandId);
 	}
 
@@ -351,49 +387,49 @@ export class UpdateTitleBarEntry extends BaseActionViewItem {
 		const label = dom.append(this.content, dom.$('.indicator-label'));
 		switch (state.type) {
 			case StateType.Disabled:
-				label.textContent = localize('updateIndicator.update', "Update");
+				label.textContent = localize('updateIndicator.update', 'Update');
 				this.content.classList.add('update-disabled');
 				break;
 
 			case StateType.CheckingForUpdates:
-				label.textContent = localize('updateIndicator.checking', "Checking...");
+				label.textContent = localize('updateIndicator.checking', 'Checking...');
 				this.renderProgressState(this.content, label);
 				break;
 
 			case StateType.Overwriting:
-				label.textContent = localize('updateIndicator.overwriting', "Updating...");
+				label.textContent = localize('updateIndicator.overwriting', 'Updating...');
 				this.renderProgressState(this.content, label);
 				break;
 
 			case StateType.AvailableForDownload:
 			case StateType.Downloaded:
 			case StateType.Ready:
-				label.textContent = localize('updateIndicator.update', "Update");
+				label.textContent = localize('updateIndicator.update', 'Update');
 				this.content.classList.add('prominent');
 				break;
 
 			case StateType.Downloading:
-				label.textContent = localize('updateIndicator.downloading', "Downloading...");
+				label.textContent = localize('updateIndicator.downloading', 'Downloading...');
 				this.renderProgressState(this.content, label, computeProgressPercent(state.downloadedBytes, state.totalBytes));
 				break;
 
 			case StateType.Updating:
-				label.textContent = localize('updateIndicator.installing', "Installing...");
+				label.textContent = localize('updateIndicator.installing', 'Installing...');
 				this.renderProgressState(this.content, label, computeProgressPercent(state.currentProgress, state.maxProgress));
 				break;
 
 			case StateType.Restarting:
-				label.textContent = localize('updateIndicator.restarting', "Restarting...");
+				label.textContent = localize('updateIndicator.restarting', 'Restarting...');
 				this.renderProgressState(this.content, label);
 				break;
 
 			case StateType.Cancelling:
-				label.textContent = localize('updateIndicator.cancelling', "Cancelling...");
+				label.textContent = localize('updateIndicator.cancelling', 'Cancelling...');
 				this.renderProgressState(this.content, label);
 				break;
 
 			default:
-				label.textContent = localize('updateIndicator.update', "Update");
+				label.textContent = localize('updateIndicator.update', 'Update');
 				break;
 		}
 

@@ -23,7 +23,7 @@ export class ChatToolAuthenticationSubPart extends BaseChatToolInvocationSubPart
 		context: IChatContentPartRenderContext,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IAgentHostCustomizationService customizationService: IAgentHostCustomizationService,
-		@IChatWidgetService chatWidgetService: IChatWidgetService,
+		@IChatWidgetService chatWidgetService: IChatWidgetService
 	) {
 		super(toolInvocation);
 		const state = toolInvocation.state.get();
@@ -33,50 +33,56 @@ export class ChatToolAuthenticationSubPart extends BaseChatToolInvocationSubPart
 		const mcpServer = customizationService.getMcpServers(context.element.sessionResource).find(server => server.id === state.server.id);
 		const serverName = mcpServer ? getMcpServerDisplayLabel(mcpServer) : state.server.name;
 
-		const widget = this._register(instantiationService.createInstance(
-			ChatCustomConfirmationWidget<() => Promise<void>>,
-			context,
-			{
-				title: localize('chat.toolAuthentication.title', "MCP authentication required"),
+		const widget = this._register(
+			instantiationService.createInstance(ChatCustomConfirmationWidget<() => Promise<void>>, context, {
+				title: localize('chat.toolAuthentication.title', 'MCP authentication required'),
 				icon: Codicon.mcp,
 				subtitle: serverName,
 				buttons: [
 					{
-						label: localize('chat.toolAuthentication.authenticate', "Authenticate"),
+						label: localize('chat.toolAuthentication.authenticate', 'Authenticate'),
 						data: async () => {
 							await customizationService.authenticateMcpServer(context.element.sessionResource, state.server.id);
-						},
+						}
 					},
 					{
-						label: localize('chat.toolAuthentication.cancel', "Cancel"),
+						label: localize('chat.toolAuthentication.cancel', 'Cancel'),
 						data: async () => {
 							state.cancel();
 						},
-						isSecondary: true,
+						isSecondary: true
 					},
-					...(mcpServer ? [{
-						label: localize('chat.toolAuthentication.disableForSession', "Disable for This Session"),
-						data: async () => {
-							mcpServer.setEnabled(false);
-							state.cancel();
-						},
-						isSecondary: true,
-					}] : []),
+					...(mcpServer
+						? [
+								{
+									label: localize('chat.toolAuthentication.disableForSession', 'Disable for This Session'),
+									data: async () => {
+										mcpServer.setEnabled(false);
+										state.cancel();
+									},
+									isSecondary: true
+								}
+							]
+						: [])
 				],
-				message: new MarkdownString().appendText(localize('chat.toolAuthentication.message', "The MCP server {0} requires authentication to continue this tool call.", serverName)),
+				message: new MarkdownString().appendText(
+					localize('chat.toolAuthentication.message', 'The MCP server {0} requires authentication to continue this tool call.', serverName)
+				),
 				toolbarData: {
 					arg: toolInvocation,
 					partType: 'chatToolAuthentication',
-					partSource: toolInvocation.source.type,
-				},
-			},
-		));
-		this._register(widget.onDidClick(async ({ button, isTouchClick }) => {
-			await button.data();
-			if (!isTouchClick) {
-				focusChatInput(context, chatWidgetService);
-			}
-		}));
+					partSource: toolInvocation.source.type
+				}
+			})
+		);
+		this._register(
+			widget.onDidClick(async ({ button, isTouchClick }) => {
+				await button.data();
+				if (!isTouchClick) {
+					focusChatInput(context, chatWidgetService);
+				}
+			})
+		);
 		this.domNode = widget.domNode;
 	}
 }

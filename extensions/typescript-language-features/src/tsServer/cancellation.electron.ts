@@ -13,7 +13,7 @@ export class NodeRequestCanceller implements OngoingRequestCanceller {
 
 	public constructor(
 		private readonly _serverId: string,
-		private readonly _tracer: Tracer,
+		private readonly _tracer: Tracer
 	) {
 		this.cancellationPipeName = getTempFile('tscancellation');
 	}
@@ -34,9 +34,8 @@ export class NodeRequestCanceller implements OngoingRequestCanceller {
 	}
 }
 
-
-export const nodeRequestCancellerFactory = new class implements OngoingRequestCancellerFactory {
+export const nodeRequestCancellerFactory = new (class implements OngoingRequestCancellerFactory {
 	create(serverId: string, tracer: Tracer): OngoingRequestCanceller {
 		return new NodeRequestCanceller(serverId, tracer);
 	}
-};
+})();

@@ -12,7 +12,16 @@ import { ensureNoDisposablesAreLeakedInTestSuite, toResource } from '../../../..
 import { ExplorerItem } from '../../common/explorerModel.js';
 import { ExplorerView, getContext, shouldPreserveWorkspaceNameCase } from '../../browser/views/explorerView.js';
 import { listInvalidItemForeground } from '../../../../../platform/theme/common/colorRegistry.js';
-import { CompressedNavigationController, ExplorerDataSource, ExplorerFindProvider, FileDragAndDrop, FilesFilter, FilesRenderer, FileSorter, ICompressedNavigationController } from '../../browser/views/explorerViewer.js';
+import {
+	CompressedNavigationController,
+	ExplorerDataSource,
+	ExplorerFindProvider,
+	FileDragAndDrop,
+	FilesFilter,
+	FilesRenderer,
+	FileSorter,
+	ICompressedNavigationController
+} from '../../browser/views/explorerViewer.js';
 import * as dom from '../../../../../base/browser/dom.js';
 import { DisposableStore, toDisposable } from '../../../../../base/common/lifecycle.js';
 import { provideDecorations } from '../../browser/views/explorerDecorationsProvider.js';
@@ -22,7 +31,14 @@ import { TestEnvironmentService, workbenchInstantiationService } from '../../../
 import { ILabelService } from '../../../../../platform/label/common/label.js';
 import { IWorkspaceFolderLocationService } from '../../../../../platform/workspace/common/folderLocations.js';
 import { URI } from '../../../../../base/common/uri.js';
-import { IWorkspace, IWorkspaceContextService, IWorkspaceFoldersChangeEvent, toWorkspaceFolder, WorkbenchMode, WorkbenchState } from '../../../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspace,
+	IWorkspaceContextService,
+	IWorkspaceFoldersChangeEvent,
+	toWorkspaceFolder,
+	WorkbenchMode,
+	WorkbenchState
+} from '../../../../../platform/workspace/common/workspace.js';
 import { joinPath } from '../../../../../base/common/resources.js';
 import { mock } from '../../../../../base/test/common/mock.js';
 import { FuzzyScore } from '../../../../../base/common/filters.js';
@@ -54,7 +70,7 @@ class TestExplorerView extends ExplorerView {
 	}
 
 	override setTreeInput(): Promise<void> {
-		return this.lastTreeInput = super.setTreeInput();
+		return (this.lastTreeInput = super.setTreeInput());
 	}
 }
 
@@ -63,7 +79,10 @@ class SwitchingContextService extends TestContextService {
 	switchedWorkspace: IWorkspace | undefined;
 	mode = WorkbenchMode.Editor;
 
-	constructor(readonly stateChange: Emitter<WorkbenchState>, readonly foldersChange: Emitter<IWorkspaceFoldersChangeEvent>) {
+	constructor(
+		readonly stateChange: Emitter<WorkbenchState>,
+		readonly foldersChange: Emitter<IWorkspaceFoldersChangeEvent>
+	) {
 		super();
 	}
 
@@ -104,7 +123,6 @@ class SwitchingContextService extends TestContextService {
 }
 
 suite('Files - ExplorerView', () => {
-
 	const $ = dom.$;
 
 	const ds = ensureNoDisposablesAreLeakedInTestSuite();
@@ -112,48 +130,131 @@ suite('Files - ExplorerView', () => {
 	const fileService = new TestFileService();
 	const configService = new TestConfigurationService();
 
-
-	function createStat(this: any, path: string, name: string, isFolder: boolean, hasChildren: boolean, size: number, mtime: number, isSymLink = false, isUnknown = false): ExplorerItem {
-		return new ExplorerItem(toResource.call(this, path), fileService, configService, NullFilesConfigurationService, undefined, isFolder, isSymLink, false, false, name, mtime, isUnknown);
+	function createStat(
+		this: any,
+		path: string,
+		name: string,
+		isFolder: boolean,
+		hasChildren: boolean,
+		size: number,
+		mtime: number,
+		isSymLink = false,
+		isUnknown = false
+	): ExplorerItem {
+		return new ExplorerItem(
+			toResource.call(this, path),
+			fileService,
+			configService,
+			NullFilesConfigurationService,
+			undefined,
+			isFolder,
+			isSymLink,
+			false,
+			false,
+			name,
+			mtime,
+			isUnknown
+		);
 	}
 
 	test('explorer root aria label follows the presented label while switched', () => {
 		const primary = URI.file('/work/project');
 		const alternate = URI.file('/work/project-alt');
 		let switched = true;
-		const renderer = ds.add(new FilesRenderer(
-			dom.$('div'), undefined!, undefined!, () => { },
-			undefined!, configService, undefined!,
-			{ getFolderLocationLabel: (folder: URI) => switched && folder.toString() === alternate.toString() ? 'Alternate · feature/x' : undefined } as unknown as ILabelService,
-			{ getWorkspace: () => ({ folders: [{ uri: alternate }] }) } as unknown as IWorkspaceContextService,
-			undefined!));
-		const root = new ExplorerItem(alternate, fileService, configService, NullFilesConfigurationService, undefined, true, false, false, false, 'project', 0, false);
-		const child = new ExplorerItem(URI.file('/work/project-alt/a'), fileService, configService, NullFilesConfigurationService, root, false, false, false, false, 'a', 0, false);
-		const staleRoot = new ExplorerItem(primary, fileService, configService, NullFilesConfigurationService, undefined, true, false, false, false, 'project', 0, false);
+		const renderer = ds.add(
+			new FilesRenderer(
+				dom.$('div'),
+				undefined!,
+				undefined!,
+				() => {},
+				undefined!,
+				configService,
+				undefined!,
+				{
+					getFolderLocationLabel: (folder: URI) => (switched && folder.toString() === alternate.toString() ? 'Alternate · feature/x' : undefined)
+				} as unknown as ILabelService,
+				{ getWorkspace: () => ({ folders: [{ uri: alternate }] }) } as unknown as IWorkspaceContextService,
+				undefined!
+			)
+		);
+		const root = new ExplorerItem(
+			alternate,
+			fileService,
+			configService,
+			NullFilesConfigurationService,
+			undefined,
+			true,
+			false,
+			false,
+			false,
+			'project',
+			0,
+			false
+		);
+		const child = new ExplorerItem(
+			URI.file('/work/project-alt/a'),
+			fileService,
+			configService,
+			NullFilesConfigurationService,
+			root,
+			false,
+			false,
+			false,
+			false,
+			'a',
+			0,
+			false
+		);
+		const staleRoot = new ExplorerItem(
+			primary,
+			fileService,
+			configService,
+			NullFilesConfigurationService,
+			undefined,
+			true,
+			false,
+			false,
+			false,
+			'project',
+			0,
+			false
+		);
 		const switchedLabels = [renderer.getAriaLabel(root), renderer.getAriaLabel(child), renderer.getAriaLabel(staleRoot)];
 		switched = false;
-		assert.deepStrictEqual(
-			[switchedLabels, renderer.getAriaLabel(root)],
-			[['project (Alternate · feature/x)', 'a', 'project'], 'project']);
+		assert.deepStrictEqual([switchedLabels, renderer.getAriaLabel(root)], [['project (Alternate · feature/x)', 'a', 'project'], 'project']);
 	});
 
 	test('explorer root labels and aria labels are the plain folder names at the primary location in single and multi-root workspaces', () => {
 		const folders = [URI.file('/work/project'), URI.file('/work/other')];
-		const renderer = ds.add(new FilesRenderer(
-			dom.$('div'), undefined!, undefined!, () => { },
-			undefined!, configService, undefined!,
-			{ getFolderLocationLabel: () => undefined } as unknown as ILabelService,
-			{ getWorkspace: () => ({ folders: folders.map(uri => ({ uri })) }) } as unknown as IWorkspaceContextService,
-			undefined!));
-		const roots = folders.map((uri, index) => new ExplorerItem(uri, fileService, configService, NullFilesConfigurationService, undefined, true, false, false, false, `name${index}`, 0, false));
+		const renderer = ds.add(
+			new FilesRenderer(
+				dom.$('div'),
+				undefined!,
+				undefined!,
+				() => {},
+				undefined!,
+				configService,
+				undefined!,
+				{ getFolderLocationLabel: () => undefined } as unknown as ILabelService,
+				{ getWorkspace: () => ({ folders: folders.map(uri => ({ uri })) }) } as unknown as IWorkspaceContextService,
+				undefined!
+			)
+		);
+		const roots = folders.map(
+			(uri, index) =>
+				new ExplorerItem(uri, fileService, configService, NullFilesConfigurationService, undefined, true, false, false, false, `name${index}`, 0, false)
+		);
 
-		assert.deepStrictEqual(roots.map(root => renderer.getAriaLabel(root)), ['name0', 'name1']);
+		assert.deepStrictEqual(
+			roots.map(root => renderer.getAriaLabel(root)),
+			['name0', 'name1']
+		);
 	});
 
 	test('renaming keeps masked and legacy file icons and a full-width input', async () => {
 		const instantiationService = workbenchInstantiationService(undefined, ds);
 		instantiationService.stub(IExplorerService, {
-			getEditableData: () => ({ validationMessage: () => null, onFinish: async () => { } }),
+			getEditableData: () => ({ validationMessage: () => null, onFinish: async () => {} })
 		});
 		const labels = ds.add(instantiationService.createInstance(ResourceLabels, DEFAULT_LABELS_CONTAINER));
 		const container = dom.append(document.body, $('.show-file-icons.explorer-folders-view'));
@@ -161,18 +262,31 @@ suite('Files - ExplorerView', () => {
 		container.style.width = '300px';
 		const stylesheet = dom.append(container, $('style'));
 		stylesheet.textContent = '.show-file-icons .monaco-file-icon { --file-icon-display: inline-block; }';
-		const renderer = ds.add(instantiationService.createInstance(FilesRenderer, container, labels, undefined!, () => { }));
+		const renderer = ds.add(instantiationService.createInstance(FilesRenderer, container, labels, undefined!, () => {}));
 		const templateDisposables = ds.add(new DisposableStore());
 		const template = {
 			templateDisposables,
 			elementDisposables: templateDisposables.add(new DisposableStore()),
 			label: templateDisposables.add(labels.create(container)),
 			container,
-			contribs: [],
+			contribs: []
 		};
 		const parent = new ExplorerItem(URI.file('/project'), fileService, configService, NullFilesConfigurationService, undefined, true);
-		const stat = new ExplorerItem(URI.file('/project/file.csv'), fileService, configService, NullFilesConfigurationService, parent, false, false, false, false, 'file.csv');
-		const node = new class extends mock<ITreeNode<ExplorerItem, FuzzyScore>>() { override readonly element = stat; };
+		const stat = new ExplorerItem(
+			URI.file('/project/file.csv'),
+			fileService,
+			configService,
+			NullFilesConfigurationService,
+			parent,
+			false,
+			false,
+			false,
+			false,
+			'file.csv'
+		);
+		const node = new (class extends mock<ITreeNode<ExplorerItem, FuzzyScore>>() {
+			override readonly element = stat;
+		})();
 		renderer.renderElement(node, 0, template);
 		const edited = container.querySelector<HTMLElement>('.explorer-item-edited')!;
 		const icon = edited.querySelector<HTMLElement>('.monaco-file-icon')!;
@@ -183,7 +297,7 @@ suite('Files - ExplorerView', () => {
 			legacyIcon: mainWindow.getComputedStyle(edited, '::before').content,
 			label: mainWindow.getComputedStyle(label).display,
 			inputWidth: input.getBoundingClientRect().width > 250,
-			extension: edited.classList.contains('svg-ext-file-icon'),
+			extension: edited.classList.contains('svg-ext-file-icon')
 		});
 		const before = snapshot();
 		input.value = 'file.svg';
@@ -193,12 +307,15 @@ suite('Files - ExplorerView', () => {
 		const legacy = snapshot();
 		stylesheet.textContent = '.show-file-icons .monaco-file-icon { --file-icon-display: inline-block; }';
 		const restored = snapshot();
-		assert.deepStrictEqual([before, after, legacy, restored], [
-			{ icon: 'block', legacyIcon: 'none', label: 'none', inputWidth: true, extension: false },
-			{ icon: 'block', legacyIcon: 'none', label: 'none', inputWidth: true, extension: true },
-			{ icon: 'none', legacyIcon: '"x"', label: 'none', inputWidth: true, extension: true },
-			{ icon: 'block', legacyIcon: 'none', label: 'none', inputWidth: true, extension: true },
-		]);
+		assert.deepStrictEqual(
+			[before, after, legacy, restored],
+			[
+				{ icon: 'block', legacyIcon: 'none', label: 'none', inputWidth: true, extension: false },
+				{ icon: 'block', legacyIcon: 'none', label: 'none', inputWidth: true, extension: true },
+				{ icon: 'none', legacyIcon: '"x"', label: 'none', inputWidth: true, extension: true },
+				{ icon: 'block', legacyIcon: 'none', label: 'none', inputWidth: true, extension: true }
+			]
+		);
 		templateDisposables.dispose();
 		await timeout(0);
 	});
@@ -235,7 +352,8 @@ suite('Files - ExplorerView', () => {
 		let uriIdentityService: IUriIdentityService;
 
 		setup(async () => {
-			const createItem = (path: string, isDirectory = false) => new ExplorerItem(URI.file(path), fileService, configService, NullFilesConfigurationService, undefined, isDirectory);
+			const createItem = (path: string, isDirectory = false) =>
+				new ExplorerItem(URI.file(path), fileService, configService, NullFilesConfigurationService, undefined, isDirectory);
 			root = createItem('/workspace', true);
 			folder = createItem('/workspace/folder', true);
 			first = createItem('/workspace/folder/first.txt');
@@ -251,36 +369,50 @@ suite('Files - ExplorerView', () => {
 			controllers = new Map();
 			refreshGate = undefined;
 
-			const instantiationService = workbenchInstantiationService({
-				configurationService: () => new TestConfigurationService({ explorer: { autoReveal: false, compactFolders: false } }),
-			}, ds);
+			const instantiationService = workbenchInstantiationService(
+				{
+					configurationService: () => new TestConfigurationService({ explorer: { autoReveal: false, compactFolders: false } })
+				},
+				ds
+			);
 			instantiationService.stub(IViewDescriptorService, {
 				onDidChangeLocation: Event.None,
 				getViewLocationById: () => ViewContainerLocation.Sidebar,
 				getViewDescriptorById: () => null,
-				getViewContainerByViewId: () => new class extends mock<ViewContainer>() { override id = 'testExplorerContainer'; },
-				getViewContainerModel: () => new class extends mock<IViewContainerModel>() { override onDidChangeContainerInfo = Event.None; },
-				getDefaultContainerById: () => null,
+				getViewContainerByViewId: () =>
+					new (class extends mock<ViewContainer>() {
+						override id = 'testExplorerContainer';
+					})(),
+				getViewContainerModel: () =>
+					new (class extends mock<IViewContainerModel>() {
+						override onDidChangeContainerInfo = Event.None;
+					})(),
+				getDefaultContainerById: () => null
 			});
 			instantiationService.stub(IExplorerService, {
 				roots: [root],
-				registerView: () => { },
+				registerView: () => {},
 				findClosest: () => root,
 				findClosestRoot: () => root,
 				isEditable: () => false,
-				getEditable: () => undefined,
+				getEditable: () => undefined
 			});
 			instantiationService.stub(IClipboardService, new TestClipboardService());
-			instantiationService.stub(IWorkspaceFolderLocationService, new class extends mock<IWorkspaceFolderLocationService>() { override readonly onDidChangeLocation = Event.None; });
+			instantiationService.stub(
+				IWorkspaceFolderLocationService,
+				new (class extends mock<IWorkspaceFolderLocationService>() {
+					override readonly onDidChangeLocation = Event.None;
+				})()
+			);
 			instantiationService.stub(IContextMenuService, {
 				showContextMenu: delegate => {
 					assert.ok(hasKey(delegate, { menuActionOptions: true }));
 					menu = delegate;
 					menuShown.fire();
-				},
+				}
 			});
 			instantiationService.stub(IEditorResolverService, {
-				getEditors: () => [],
+				getEditors: () => []
 			});
 			instantiationService.stub(IOpenerService, {});
 			contextService = new SwitchingContextService(ds.add(new Emitter<WorkbenchState>()), ds.add(new Emitter<IWorkspaceFoldersChangeEvent>()));
@@ -288,63 +420,74 @@ suite('Files - ExplorerView', () => {
 			uriIdentityService = instantiationService.get(IUriIdentityService);
 			instantiationService.stub(ILabelService, ds.add(instantiationService.createInstance(LabelService)));
 
-			view = ds.add(instantiationService.createInstance(TestExplorerView, {
-				id: 'testExplorerContextMenu',
-				title: 'Explorer',
-				delegate: { willOpenElement: () => { }, didOpenElement: () => { } },
-			}));
+			view = ds.add(
+				instantiationService.createInstance(TestExplorerView, {
+					id: 'testExplorerContextMenu',
+					title: 'Explorer',
+					delegate: { willOpenElement: () => {}, didOpenElement: () => {} }
+				})
+			);
 
 			const container = dom.append(document.body, $('.explorer-context-menu-test'));
 			ds.add(toDisposable(() => container.remove()));
-			tree = ds.add(instantiationService.createInstance(WorkbenchCompressibleAsyncDataTree<ExplorerItem | ExplorerItem[], ExplorerItem, FuzzyScore>,
-				'ExplorerContextMenuTest', container,
-				{ getHeight: () => 20, getTemplateId: () => 'test' },
-				{ isIncompressible: item => !item.isDirectory },
-				[{
-					templateId: 'test',
-					renderTemplate: container => container,
-					renderElement: (node, _index, container) => {
-						container.textContent = node.element.name;
-						container.dataset.resource = node.element.resource.toString();
+			tree = ds.add(
+				instantiationService.createInstance(
+					WorkbenchCompressibleAsyncDataTree<ExplorerItem | ExplorerItem[], ExplorerItem, FuzzyScore>,
+					'ExplorerContextMenuTest',
+					container,
+					{ getHeight: () => 20, getTemplateId: () => 'test' },
+					{ isIncompressible: item => !item.isDirectory },
+					[
+						{
+							templateId: 'test',
+							renderTemplate: container => container,
+							renderElement: (node, _index, container) => {
+								container.textContent = node.element.name;
+								container.dataset.resource = node.element.resource.toString();
+							},
+							renderCompressedElements: (node, _index, container) => {
+								container.textContent = node.element.elements.map(item => item.name).join('/');
+								container.dataset.resource = node.element.elements.at(-1)!.resource.toString();
+							},
+							disposeTemplate: () => {}
+						}
+					],
+					{
+						hasChildren: item => Array.isArray(item) || item.children.size > 0,
+						getChildren: async item => {
+							await refreshGate?.p;
+							return Array.isArray(item) ? item : [...item.children.values()];
+						}
 					},
-					renderCompressedElements: (node, _index, container) => {
-						container.textContent = node.element.elements.map(item => item.name).join('/');
-						container.dataset.resource = node.element.elements.at(-1)!.resource.toString();
-					},
-					disposeTemplate: () => { },
-				}],
-				{
-					hasChildren: item => Array.isArray(item) || item.children.size > 0,
-					getChildren: async item => {
-						await refreshGate?.p;
-						return Array.isArray(item) ? item : [...item.children.values()];
-					},
-				},
-				{
-					compressionEnabled: false,
-					collapseByDefault: () => false,
-					accessibilityProvider: { getAriaLabel: item => item.name, getWidgetAriaLabel: () => 'Explorer' },
-					identityProvider: { getId: item => item.resource.toString() },
-				}));
+					{
+						compressionEnabled: false,
+						collapseByDefault: () => false,
+						accessibilityProvider: { getAriaLabel: item => item.name, getWidgetAriaLabel: () => 'Explorer' },
+						identityProvider: { getId: item => item.resource.toString() }
+					}
+				)
+			);
 			tree.layout(300, 400);
 			await tree.setInput(root);
 			await tree.expand(folder);
-			ds.add(tree.onDidOpen(e => {
-				if (e.element) {
-					opened.push(e.element);
-				}
-			}));
+			ds.add(
+				tree.onDidOpen(e => {
+					if (e.element) {
+						opened.push(e.element);
+					}
+				})
+			);
 
 			instantiationService.stubInstance(WorkbenchCompressibleAsyncDataTree<ExplorerItem | ExplorerItem[], ExplorerItem, FuzzyScore>, tree);
-			instantiationService.stubInstance(ResourceLabels, { dispose: () => { } });
-			instantiationService.stubInstance(FilesFilter, { onDidChange: Event.None, dispose: () => { } });
+			instantiationService.stubInstance(ResourceLabels, { dispose: () => {} });
+			instantiationService.stubInstance(FilesFilter, { onDidChange: Event.None, dispose: () => {} });
 			instantiationService.stubInstance(ExplorerFindProvider, { isShowingFilterResults: () => false });
 			instantiationService.stubInstance(ExplorerDataSource, {});
 			instantiationService.stubInstance(FileSorter, {});
 			instantiationService.stubInstance(FileDragAndDrop, {});
 			instantiationService.stubInstance(FilesRenderer, {
 				getCompressedNavigationController: item => controllers.get(item),
-				dispose: () => { },
+				dispose: () => {}
 			});
 			view.renderForTesting(container);
 		});
@@ -363,7 +506,10 @@ suite('Files - ExplorerView', () => {
 			const inMode = inputs();
 			contextService.switchState(WorkbenchState.FOLDER);
 			await view.lastTreeInput;
-			assert.deepStrictEqual({ folderWindow, inMode, afterLeaving: inputs() }, { folderWindow: '/workspace', inMode: ['/workspace'], afterLeaving: '/workspace' });
+			assert.deepStrictEqual(
+				{ folderWindow, inMode, afterLeaving: inputs() },
+				{ folderWindow: '/workspace', inMode: ['/workspace'], afterLeaving: '/workspace' }
+			);
 		});
 
 		test('shows the folder name in the header after leaving the mode with the same folder, also when only the workbench state changes', () => {
@@ -378,17 +524,26 @@ suite('Files - ExplorerView', () => {
 			contextService.switchState(WorkbenchState.WORKSPACE, agentsWorkspace);
 			const inMode = title();
 			contextService.switchState(WorkbenchState.FOLDER, folderWorkspace);
-			assert.deepStrictEqual({ folderWindow, inMode, afterLeaving: title() }, { folderWindow: 'workspace', inMode: 'agents (Workspace)', afterLeaving: 'workspace' });
+			assert.deepStrictEqual(
+				{ folderWindow, inMode, afterLeaving: title() },
+				{ folderWindow: 'workspace', inMode: 'agents (Workspace)', afterLeaving: 'workspace' }
+			);
 		});
 
-		test('in the Agents window, names the header by the single folder\'s mounted name, also after it changes as sessions load', async () => {
+		test(`in the Agents window, names the header by the single folder's mounted name, also after it changes as sessions load`, async () => {
 			const header = dom.append(document.body, $('.explorer-header-test'));
 			ds.add(toDisposable(() => header.remove()));
-			const headerLabels = () => ({ name: view.name, title: header.querySelector('.title')?.textContent, ariaLabel: header.querySelector('.title')?.getAttribute('aria-label') });
+			const headerLabels = () => ({
+				name: view.name,
+				title: header.querySelector('.title')?.textContent,
+				ariaLabel: header.querySelector('.title')?.getAttribute('aria-label')
+			});
 			// The folders are mounted in the Agents workspace with their session folders' names: a worktree with its
 			// repository's name, a plain folder with its directory's name
 			const mount = async (uri: URI, name: string) => {
-				const agentsWorkspace = ds.add(new AgentsWorkspaceContextService({ id: 'agents', configPath: TestEnvironmentService.agentSessionsWorkspace }, uriIdentityService));
+				const agentsWorkspace = ds.add(
+					new AgentsWorkspaceContextService({ id: 'agents', configPath: TestEnvironmentService.agentSessionsWorkspace }, uriIdentityService)
+				);
 				ds.add(agentsWorkspace.onDidChangeWorkspaceFolders(e => contextService.foldersChange.fire(e)));
 				await agentsWorkspace.addFolders([{ uri, name }]);
 				contextService.switchState(WorkbenchState.WORKSPACE, agentsWorkspace.getWorkspace(), WorkbenchMode.Agents);
@@ -405,22 +560,34 @@ suite('Files - ExplorerView', () => {
 			await mount(URI.file('/work/vscode2'), 'vscode2');
 			const plainFolder = headerLabels();
 
-			assert.deepStrictEqual({ beforeSessionsLoad, afterSessionsLoad, plainFolder }, {
-				beforeSessionsLoad: { name: 'isolate-the-workspace', title: 'isolate-the-workspace', ariaLabel: 'Explorer Section: isolate-the-workspace' },
-				afterSessionsLoad: { name: 'agent-host-protocol', title: 'agent-host-protocol', ariaLabel: 'Explorer Section: agent-host-protocol' },
-				plainFolder: { name: 'vscode2', title: 'vscode2', ariaLabel: 'Explorer Section: vscode2' },
-			});
+			assert.deepStrictEqual(
+				{ beforeSessionsLoad, afterSessionsLoad, plainFolder },
+				{
+					beforeSessionsLoad: { name: 'isolate-the-workspace', title: 'isolate-the-workspace', ariaLabel: 'Explorer Section: isolate-the-workspace' },
+					afterSessionsLoad: { name: 'agent-host-protocol', title: 'agent-host-protocol', ariaLabel: 'Explorer Section: agent-host-protocol' },
+					plainFolder: { name: 'vscode2', title: 'vscode2', ariaLabel: 'Explorer Section: vscode2' }
+				}
+			);
 		});
 
 		test('names the header with 2 or more folders by the workspace file their session was created in, in the Agents window', async () => {
 			const header = dom.append(document.body, $('.explorer-header-test'));
 			ds.add(toDisposable(() => header.remove()));
 			view.renderHeaderForTesting(header);
-			const headerLabels = () => ({ name: view.name, title: header.querySelector('.title')?.textContent, ariaLabel: header.querySelector('.title')?.getAttribute('aria-label') });
+			const headerLabels = () => ({
+				name: view.name,
+				title: header.querySelector('.title')?.textContent,
+				ariaLabel: header.querySelector('.title')?.getAttribute('aria-label')
+			});
 			const labels = async () => {
-				const agentsWorkspace = ds.add(new AgentsWorkspaceContextService({ id: 'agents', configPath: TestEnvironmentService.agentSessionsWorkspace }, uriIdentityService));
+				const agentsWorkspace = ds.add(
+					new AgentsWorkspaceContextService({ id: 'agents', configPath: TestEnvironmentService.agentSessionsWorkspace }, uriIdentityService)
+				);
 				ds.add(agentsWorkspace.onDidChangeWorkspaceName(() => contextService.nameChange.fire()));
-				await agentsWorkspace.addFolders([{ uri: URI.file('/work/vscode'), name: 'vscode' }, { uri: URI.file('/work/agent-host-protocol'), name: 'agent-host-protocol' }]);
+				await agentsWorkspace.addFolders([
+					{ uri: URI.file('/work/vscode'), name: 'vscode' },
+					{ uri: URI.file('/work/agent-host-protocol'), name: 'agent-host-protocol' }
+				]);
 				contextService.switchState(WorkbenchState.WORKSPACE, agentsWorkspace.getWorkspace(), WorkbenchMode.Agents);
 				const unnamed = headerLabels();
 				// Like the sessions folder management when it mounts a session created in a workspace file
@@ -433,7 +600,7 @@ suite('Files - ExplorerView', () => {
 			assert.deepStrictEqual(await labels(), {
 				unnamed: { name: 'Agents Window', title: 'Agents Window', ariaLabel: 'Explorer Section: Agents Window' },
 				named: { name: 'VS Code Agent Host', title: 'VS Code Agent Host', ariaLabel: 'Explorer Section: VS Code Agent Host' },
-				unnamedAgain: { name: 'Agents Window', title: 'Agents Window', ariaLabel: 'Explorer Section: Agents Window' },
+				unnamedAgain: { name: 'Agents Window', title: 'Agents Window', ariaLabel: 'Explorer Section: Agents Window' }
 			});
 		});
 
@@ -445,20 +612,25 @@ suite('Files - ExplorerView', () => {
 			refreshGate = new DeferredPromise<void>();
 			const refresh = view.setTreeInput();
 			let selected = false;
-			const selection = view.selectResource(folder.resource, 'force').then(() => { selected = true; });
+			const selection = view.selectResource(folder.resource, 'force').then(() => {
+				selected = true;
+			});
 			await timeout(0);
 			const selectedBeforeRefresh = selected;
 			await refreshGate.complete();
 			await Promise.all([refresh, selection]);
-			assert.deepStrictEqual({
-				selectedBeforeRefresh,
-				focus: tree.getFocus().map(item => item.resource),
-				selection: tree.getSelection().map(item => item.resource),
-			}, {
-				selectedBeforeRefresh: false,
-				focus: [folder.resource],
-				selection: [folder.resource],
-			});
+			assert.deepStrictEqual(
+				{
+					selectedBeforeRefresh,
+					focus: tree.getFocus().map(item => item.resource),
+					selection: tree.getSelection().map(item => item.resource)
+				},
+				{
+					selectedBeforeRefresh: false,
+					focus: [folder.resource],
+					selection: [folder.resource]
+				}
+			);
 		});
 
 		test('preserves folder selection after reopening a hidden Explorer', async () => {
@@ -470,20 +642,25 @@ suite('Files - ExplorerView', () => {
 			refreshGate = new DeferredPromise<void>();
 			view.setVisible(true);
 			let selected = false;
-			const selection = view.selectResource(folder.resource, 'force').then(() => { selected = true; });
+			const selection = view.selectResource(folder.resource, 'force').then(() => {
+				selected = true;
+			});
 			await timeout(0);
 			const selectedBeforeRefresh = selected;
 			await refreshGate.complete();
 			await selection;
-			assert.deepStrictEqual({
-				selectedBeforeRefresh,
-				focus: tree.getFocus().map(item => item.resource),
-				selection: tree.getSelection().map(item => item.resource),
-			}, {
-				selectedBeforeRefresh: false,
-				focus: [folder.resource],
-				selection: [folder.resource],
-			});
+			assert.deepStrictEqual(
+				{
+					selectedBeforeRefresh,
+					focus: tree.getFocus().map(item => item.resource),
+					selection: tree.getSelection().map(item => item.resource)
+				},
+				{
+					selectedBeforeRefresh: false,
+					focus: [folder.resource],
+					selection: [folder.resource]
+				}
+			);
 		});
 
 		function getContextMenuTarget(item: ExplorerItem | null): HTMLElement {
@@ -491,12 +668,17 @@ suite('Files - ExplorerView', () => {
 				return tree.getHTMLElement();
 			}
 
-			const element = Array.from(tree.getHTMLElement().querySelectorAll<HTMLElement>('[data-resource]')).find(element => element.dataset.resource === item.resource.toString());
+			const element = Array.from(tree.getHTMLElement().querySelectorAll<HTMLElement>('[data-resource]')).find(
+				element => element.dataset.resource === item.resource.toString()
+			);
 			assert.ok(element);
 			return element;
 		}
 
-		async function showContextMenu(item: ExplorerItem | null, browserEvent: UIEvent = new MouseEvent('contextmenu', { button: 2, bubbles: true })): Promise<void> {
+		async function showContextMenu(
+			item: ExplorerItem | null,
+			browserEvent: UIEvent = new MouseEvent('contextmenu', { button: 2, bubbles: true })
+		): Promise<void> {
 			tree.setFocus(item ? [item] : []);
 			const shown = Event.toPromise(menuShown.event);
 			getContextMenuTarget(item).dispatchEvent(browserEvent);
@@ -511,19 +693,22 @@ suite('Files - ExplorerView', () => {
 		}
 
 		function assertContext(expected: ExplorerItem[], clicked: ExplorerItem): void {
-			assert.deepStrictEqual({
-				selection: tree.getSelection().map(item => item.resource),
-				commandTargets: view.getContext(true).map(item => item.resource),
-				menuTarget: menu?.menuActionOptions?.arg,
-				menuSelection: menu?.getActionsContext?.(),
-				opened: opened.map(item => item.resource),
-			}, {
-				selection: expected.map(item => item.resource),
-				commandTargets: expected.map(item => item.resource),
-				menuTarget: clicked.resource,
-				menuSelection: expected.map(item => item.resource),
-				opened: [],
-			});
+			assert.deepStrictEqual(
+				{
+					selection: tree.getSelection().map(item => item.resource),
+					commandTargets: view.getContext(true).map(item => item.resource),
+					menuTarget: menu?.menuActionOptions?.arg,
+					menuSelection: menu?.getActionsContext?.(),
+					opened: opened.map(item => item.resource)
+				},
+				{
+					selection: expected.map(item => item.resource),
+					commandTargets: expected.map(item => item.resource),
+					menuTarget: clicked.resource,
+					menuSelection: expected.map(item => item.resource),
+					opened: []
+				}
+			);
 		}
 
 		for (const selectionSize of [0, 1, 2]) {
@@ -564,27 +749,30 @@ suite('Files - ExplorerView', () => {
 			parent.addChild(child);
 			tree.updateOptions({ compressionEnabled: true });
 			await tree.updateChildren(root);
-			const controller = new class extends mock<ICompressedNavigationController>() {
+			const controller = new (class extends mock<ICompressedNavigationController>() {
 				override readonly current = parent;
 				override readonly items = [parent, child];
 				override readonly index = 0;
 				override readonly count = 2;
-			};
+			})();
 			controllers.set(parent, [controller]);
 			controllers.set(child, [controller]);
 			tree.setSelection([first, second]);
 
 			await showContextMenu(child);
 
-			assert.deepStrictEqual({
-				selection: tree.getSelection(),
-				commandTargets: view.getContext(true),
-				menuTarget: menu?.menuActionOptions?.arg,
-			}, {
-				selection: [child],
-				commandTargets: [parent],
-				menuTarget: parent.resource,
-			});
+			assert.deepStrictEqual(
+				{
+					selection: tree.getSelection(),
+					commandTargets: view.getContext(true),
+					menuTarget: menu?.menuActionOptions?.arg
+				},
+				{
+					selection: [child],
+					commandTargets: [parent],
+					menuTarget: parent.resource
+				}
+			);
 		});
 
 		test('selects the keyboard context-menu target without opening it', async () => {
@@ -635,15 +823,18 @@ suite('Files - ExplorerView', () => {
 
 			await showContextMenu(null);
 
-			assert.deepStrictEqual({
-				selection: tree.getSelection(),
-				menuTarget: menu?.menuActionOptions?.arg,
-				menuSelection: menu?.getActionsContext?.(),
-			}, {
-				selection: [first, second],
-				menuTarget: root.resource,
-				menuSelection: [],
-			});
+			assert.deepStrictEqual(
+				{
+					selection: tree.getSelection(),
+					menuTarget: menu?.menuActionOptions?.arg,
+					menuSelection: menu?.getActionsContext?.()
+				},
+				{
+					selection: [first, second],
+					menuTarget: root.resource,
+					menuSelection: []
+				}
+			);
 		});
 
 		test('keeps bulk keyboard commands on the selection after deselecting the focused item', () => {
@@ -685,19 +876,34 @@ suite('Files - ExplorerView', () => {
 			return testIWorkspace({ id: 'test', folders: [], configuration });
 		}
 
-		assert.deepStrictEqual({
-			empty: shouldPreserveWorkspaceNameCase(WorkbenchState.EMPTY, workspace(null), TestEnvironmentService),
-			folder: shouldPreserveWorkspaceNameCase(WorkbenchState.FOLDER, workspace(null), TestEnvironmentService),
-			untitled: shouldPreserveWorkspaceNameCase(WorkbenchState.WORKSPACE, workspace(joinPath(untitledWorkspacesHome, '1234', 'workspace.json')), TestEnvironmentService),
-			untitledDifferentCase: shouldPreserveWorkspaceNameCase(WorkbenchState.WORKSPACE, workspace(joinPath(untitledWorkspacesHome.with({ path: untitledWorkspacesHome.path.toUpperCase() }), '1234', 'workspace.json')), TestEnvironmentService),
-			named: shouldPreserveWorkspaceNameCase(WorkbenchState.WORKSPACE, workspace(URI.file('/some/path/myWorkspace.code-workspace')), TestEnvironmentService),
-		}, {
-			empty: false,
-			folder: true,
-			untitled: false,
-			untitledDifferentCase: false,
-			named: true,
-		});
+		assert.deepStrictEqual(
+			{
+				empty: shouldPreserveWorkspaceNameCase(WorkbenchState.EMPTY, workspace(null), TestEnvironmentService),
+				folder: shouldPreserveWorkspaceNameCase(WorkbenchState.FOLDER, workspace(null), TestEnvironmentService),
+				untitled: shouldPreserveWorkspaceNameCase(
+					WorkbenchState.WORKSPACE,
+					workspace(joinPath(untitledWorkspacesHome, '1234', 'workspace.json')),
+					TestEnvironmentService
+				),
+				untitledDifferentCase: shouldPreserveWorkspaceNameCase(
+					WorkbenchState.WORKSPACE,
+					workspace(joinPath(untitledWorkspacesHome.with({ path: untitledWorkspacesHome.path.toUpperCase() }), '1234', 'workspace.json')),
+					TestEnvironmentService
+				),
+				named: shouldPreserveWorkspaceNameCase(
+					WorkbenchState.WORKSPACE,
+					workspace(URI.file('/some/path/myWorkspace.code-workspace')),
+					TestEnvironmentService
+				)
+			},
+			{
+				empty: false,
+				folder: true,
+				untitled: false,
+				untitledDifferentCase: false,
+				named: true
+			}
+		);
 	});
 
 	test('compressed navigation controller', async function () {
@@ -717,17 +923,23 @@ suite('Files - ExplorerView', () => {
 		dom.append(label, labelName3);
 		const emitter = new Emitter<void>();
 
-		const navigationController = new CompressedNavigationController('id', [s1, s2, s3], {
-			container,
-			templateDisposables: ds.add(new DisposableStore()),
-			elementDisposables: ds.add(new DisposableStore()),
-			contribs: [],
-			// eslint-disable-next-line local/code-no-any-casts
-			label: <any>{
-				container: label,
-				onDidRender: emitter.event
+		const navigationController = new CompressedNavigationController(
+			'id',
+			[s1, s2, s3],
+			{
+				container,
+				templateDisposables: ds.add(new DisposableStore()),
+				elementDisposables: ds.add(new DisposableStore()),
+				contribs: [],
+				// eslint-disable-next-line local/code-no-any-casts
+				label: <any>{
+					container: label,
+					onDidRender: emitter.event
+				}
 			},
-		}, 1, false);
+			1,
+			false
+		);
 
 		ds.add(navigationController);
 

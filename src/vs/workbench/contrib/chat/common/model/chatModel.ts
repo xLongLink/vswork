@@ -17,7 +17,22 @@ import { MarshalledId } from '../../../../../base/common/marshallingIds.js';
 import { marked } from '../../../../../base/common/marked/marked.js';
 import { Schemas } from '../../../../../base/common/network.js';
 import { equals } from '../../../../../base/common/objects.js';
-import { IObservable, IReader, ISettableObservable, autorun, constObservable, derived, derivedOpts, observableFromEvent, observableSignal, observableSignalFromEvent, observableValue, observableValueOpts, registerAutorunSelfDisposable, transaction } from '../../../../../base/common/observable.js';
+import {
+	IObservable,
+	IReader,
+	ISettableObservable,
+	autorun,
+	constObservable,
+	derived,
+	derivedOpts,
+	observableFromEvent,
+	observableSignal,
+	observableSignalFromEvent,
+	observableValue,
+	observableValueOpts,
+	registerAutorunSelfDisposable,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { basename, isEqual } from '../../../../../base/common/resources.js';
 import { hasKey, WithDefinedProps } from '../../../../../base/common/types.js';
 import { isUriComponents, URI, UriDto } from '../../../../../base/common/uri.js';
@@ -33,12 +48,80 @@ import { ArtifactRequestPresentation } from '../../../../../platform/artifactInt
 import { isArtifactRequestPresentation } from '../../../../../platform/artifactIntegrations/common/artifactPresentationValidation.js';
 import { canLog, ILogService, LogLevel } from '../../../../../platform/log/common/log.js';
 import { CellUri, ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
-import { ChatRequestToolReferenceEntry, IChatRequestVariableEntry, isImplicitVariableEntry, isStringImplicitContextValue, isStringVariableEntry } from '../attachments/chatVariableEntries.js';
+import {
+	ChatRequestToolReferenceEntry,
+	IChatRequestVariableEntry,
+	isImplicitVariableEntry,
+	isStringImplicitContextValue,
+	isStringVariableEntry
+} from '../attachments/chatVariableEntries.js';
 import { migrateLegacyTerminalToolSpecificData } from '../chat.js';
 import { formatChatToolError } from '../chatProgressFormatting.js';
 import { IChatRequestOrigin, ISerializableChatRequestOrigin, reviveChatRequestOrigin, serializeChatRequestOrigin } from '../chatRequestOrigin.js';
 import { ChatPerfMark, markChat } from '../chatPerf.js';
-import { ChatAgentVoteDirection, ChatRequestQueueKind, ChatResponseClearToPreviousToolInvocationReason, ElicitationState, IChatAgentMarkdownContentWithVulnerability, IChatAutoModeResolutionPart, IChatClearToPreviousToolInvocation, IChatCodeCitation, IChatCommandButton, IChatConfirmation, IChatContentInlineReference, IChatContentReference, IChatDisabledClaudeHooksPart, IChatEditingSessionAction, IChatElicitationRequest, IChatElicitationRequestSerialized, IChatExternalEdit, IChatExternalToolInvocationUpdate, IChatExtensionsContent, IChatFollowup, IChatHookPart, IChatInfoMessage, IChatLocationData, IChatMarkdownContent, IChatMcpAuthenticationRequired, IChatMcpServersStarting, IChatMcpServersStartingSerialized, IChatMcpServersStartingSlow, IChatModelReference, IChatMultiDiffData, IChatMultiDiffDataSerialized, IChatNotebookEdit, IChatPlanReview, IChatProgress, IChatProgressMessage, IChatPullRequestContent, IChatQuestionCarousel, IChatResponseCodeblockUriPart, IChatResponseProgressFileTreeData, IChatSendRequestOptions, IChatService, IChatSessionTiming, IChatSystemNotificationPart, IChatTask, IChatTaskSerialized, IChatTextEdit, IChatThinkingPart, IChatToolInvocation, IChatToolInvocationSerialized, IChatTreeData, IChatUndoStop, IChatUsage, IChatUsageModelTotal, IChatUsagePromptTokenDetail, IChatUsedContext, IChatVoiceProgressPart, IChatWarningMessage, IChatWorkspaceEdit, ResponseModelState, ToolConfirmKind, isIUsedContext } from '../chatService/chatService.js';
+import {
+	ChatAgentVoteDirection,
+	ChatRequestQueueKind,
+	ChatResponseClearToPreviousToolInvocationReason,
+	ElicitationState,
+	IChatAgentMarkdownContentWithVulnerability,
+	IChatAutoModeResolutionPart,
+	IChatClearToPreviousToolInvocation,
+	IChatCodeCitation,
+	IChatCommandButton,
+	IChatConfirmation,
+	IChatContentInlineReference,
+	IChatContentReference,
+	IChatDisabledClaudeHooksPart,
+	IChatEditingSessionAction,
+	IChatElicitationRequest,
+	IChatElicitationRequestSerialized,
+	IChatExternalEdit,
+	IChatExternalToolInvocationUpdate,
+	IChatExtensionsContent,
+	IChatFollowup,
+	IChatHookPart,
+	IChatInfoMessage,
+	IChatLocationData,
+	IChatMarkdownContent,
+	IChatMcpAuthenticationRequired,
+	IChatMcpServersStarting,
+	IChatMcpServersStartingSerialized,
+	IChatMcpServersStartingSlow,
+	IChatModelReference,
+	IChatMultiDiffData,
+	IChatMultiDiffDataSerialized,
+	IChatNotebookEdit,
+	IChatPlanReview,
+	IChatProgress,
+	IChatProgressMessage,
+	IChatPullRequestContent,
+	IChatQuestionCarousel,
+	IChatResponseCodeblockUriPart,
+	IChatResponseProgressFileTreeData,
+	IChatSendRequestOptions,
+	IChatService,
+	IChatSessionTiming,
+	IChatSystemNotificationPart,
+	IChatTask,
+	IChatTaskSerialized,
+	IChatTextEdit,
+	IChatThinkingPart,
+	IChatToolInvocation,
+	IChatToolInvocationSerialized,
+	IChatTreeData,
+	IChatUndoStop,
+	IChatUsage,
+	IChatUsageModelTotal,
+	IChatUsagePromptTokenDetail,
+	IChatUsedContext,
+	IChatVoiceProgressPart,
+	IChatWarningMessage,
+	IChatWorkspaceEdit,
+	ResponseModelState,
+	ToolConfirmKind,
+	isIUsedContext
+} from '../chatService/chatService.js';
 import { ChatAgentLocation, SessionTypeSelectionReason, ChatModeKind, ChatPermissionLevel } from '../constants.js';
 import { ChatToolInvocation } from './chatProgressTypes/chatToolInvocation.js';
 import { ChatPlanReviewData } from './chatProgressTypes/chatPlanReviewData.js';
@@ -47,14 +130,20 @@ import { ToolDataSource, IToolData, isToolResultInputOutputDetails } from '../to
 import { IChatEditingService, IChatEditingSession, ModifiedFileEntryState } from '../editing/chatEditingService.js';
 import { ILanguageModelChatMetadata, ILanguageModelChatMetadataAndIdentifier } from '../languageModels.js';
 import { IIntendedModelSelection, ModelSelectionReason } from '../modelSelection.js';
-import { IChatAgentCommand, IChatAgentData, IChatAgentResult, IChatAgentService, UserSelectedTools, reviveSerializedAgent } from '../participants/chatAgents.js';
+import {
+	IChatAgentCommand,
+	IChatAgentData,
+	IChatAgentResult,
+	IChatAgentService,
+	UserSelectedTools,
+	reviveSerializedAgent
+} from '../participants/chatAgents.js';
 import { ChatRequestTextPart, IChatPromptText, IParsedChatRequest, reviveParsedChatRequest } from '../requestParser/chatParserTypes.js';
 import { chatSessionResourceToId, LocalChatSessionUri } from './chatUri.js';
 import { ObjectMutationLog } from './objectMutationLog.js';
 import type { ICanvasContext } from '../../../canvases/common/canvas.js';
 import type { IChatSessionHistoryStatus } from '../../../../../platform/chat/common/chatSessionHistory.js';
 import type { IAgentModelConfigurationReport } from '../../../../../platform/agentHost/common/agentModelConfiguration.js';
-
 
 /**
  * Represents a queued chat request waiting to be processed.
@@ -112,7 +201,7 @@ export const CHAT_ATTACHABLE_IMAGE_MIME_TYPES: Record<string, string> = {
 	jpg: 'image/jpeg',
 	jpeg: 'image/jpeg',
 	gif: 'image/gif',
-	webp: 'image/webp',
+	webp: 'image/webp'
 };
 
 export function getAttachableImageExtension(mimeType: string): string | undefined {
@@ -133,7 +222,10 @@ export namespace IChatRequestVariableData {
 export type ChatRequestSource = 'agentMerge' | 'artifactIntegration';
 
 /** Backfills the source of legacy Agent Merge requests when restoring history. */
-export function getRestoredChatRequestSource(request: Pick<IChatRequestModel, 'requestSource' | 'isSystemInitiated' | 'systemInitiatedLabel'>, messageText: string): ChatRequestSource | undefined {
+export function getRestoredChatRequestSource(
+	request: Pick<IChatRequestModel, 'requestSource' | 'isSystemInitiated' | 'systemInitiatedLabel'>,
+	messageText: string
+): ChatRequestSource | undefined {
 	// TODO: Remove this legacy Agent Merge compatibility helper after 2026-09-16.
 	if (request.requestSource !== undefined) {
 		return request.requestSource;
@@ -279,7 +371,8 @@ export type IChatProgressResponseContent =
 	| IChatDisabledClaudeHooksPart
 	| IChatVoiceProgressPart;
 
-export type IChatProgressResponseContentSerialized = Exclude<IChatProgressResponseContent,
+export type IChatProgressResponseContentSerialized = Exclude<
+	IChatProgressResponseContent,
 	| IChatToolInvocation
 	| IChatElicitationRequest
 	| IChatTask
@@ -300,7 +393,10 @@ export function toChatHistoryContent(content: ReadonlyArray<IChatProgressRespons
 	return content.filter(isChatProgressHistoryResponseContent);
 }
 
-export type IChatProgressRenderableResponseContent = Exclude<IChatProgressResponseContent, IChatContentInlineReference | IChatAgentMarkdownContentWithVulnerability | IChatResponseCodeblockUriPart | IChatVoiceProgressPart>;
+export type IChatProgressRenderableResponseContent = Exclude<
+	IChatProgressResponseContent,
+	IChatContentInlineReference | IChatAgentMarkdownContentWithVulnerability | IChatResponseCodeblockUriPart | IChatVoiceProgressPart
+>;
 
 export interface IResponse {
 	readonly value: ReadonlyArray<IChatProgressResponseContent>;
@@ -387,7 +483,11 @@ export interface IChatResponseModel {
 	setResult(result: IChatAgentResult): void;
 	setEditApplied(edit: IChatTextEditGroup, editCount: number): boolean;
 	resolveInlineReference(resolveId: string, resolvedReference: IChatContentInlineReference): boolean;
-	updateContent(progress: IChatProgressResponseContent | IChatTextEdit | IChatNotebookEdit | IChatTask | IChatExternalToolInvocationUpdate, quiet?: boolean, restored?: boolean): void;
+	updateContent(
+		progress: IChatProgressResponseContent | IChatTextEdit | IChatNotebookEdit | IChatTask | IChatExternalToolInvocationUpdate,
+		quiet?: boolean,
+		restored?: boolean
+	): void;
 	/**
 	 * Adopts any partially-undo {@link response} as the {@link entireResponse}.
 	 * Only valid when {@link isComplete}. This is needed because otherwise an
@@ -397,10 +497,7 @@ export interface IChatResponseModel {
 	finalizeUndoState(): void;
 }
 
-export type ChatResponseModelChangeReason =
-	| { reason: 'other' }
-	| { reason: 'completedRequest' }
-	| { reason: 'undoStop'; id: string };
+export type ChatResponseModelChangeReason = { reason: 'other' } | { reason: 'completedRequest' } | { reason: 'undoStop'; id: string };
 
 export const defaultChatResponseModelChangeReason: ChatResponseModelChangeReason = { reason: 'other' };
 
@@ -578,7 +675,10 @@ export class ChatRequestModel implements IChatRequestModel {
 		this.userSelectedTools = params.userSelectedTools;
 		this.isSystemInitiated = params.isSystemInitiated;
 		this.requestSource = params.requestSource;
-		this.artifactRequest = params.isSystemInitiated && params.requestSource === 'artifactIntegration' && isArtifactRequestPresentation(params.artifactRequest) ? params.artifactRequest : undefined;
+		this.artifactRequest =
+			params.isSystemInitiated && params.requestSource === 'artifactIntegration' && isArtifactRequestPresentation(params.artifactRequest)
+				? params.artifactRequest
+				: undefined;
 		this.isHiddenFromTranscript = params.isHiddenFromTranscript ?? false;
 		this.isRequestHiddenFromTranscript = this.isHiddenFromTranscript || params.isRequestHiddenFromTranscript === true;
 		this.systemInitiatedLabel = params.systemInitiatedLabel;
@@ -821,7 +921,7 @@ class AbstractResponse implements IResponse {
 
 		// Add consolidated edit summary at the end if there were any edit groups after the last clear
 		if (hasEditGroupsAfterLastClear) {
-			blocks.push(localize('editsSummary', "Made changes."));
+			blocks.push(localize('editsSummary', 'Made changes.'));
 		}
 
 		return blocks.join('\n\n');
@@ -832,20 +932,19 @@ class AbstractResponse implements IResponse {
 			return this.uriToRepr(part.inlineReference.uri, part.inlineReference.range);
 		}
 
-		return 'name' in part.inlineReference
-			? appendEscapedMarkdownInlineCode(part.inlineReference.name)
-			: this.uriToRepr(part.inlineReference);
+		return 'name' in part.inlineReference ? appendEscapedMarkdownInlineCode(part.inlineReference.name) : this.uriToRepr(part.inlineReference);
 	}
 
 	private getToolInvocationText(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized): { text: string; isBlock?: boolean } {
 		if (IChatToolInvocation.isStreaming(toolInvocation) && IChatToolInvocation.isImageGeneration(toolInvocation)) {
 			return { text: '' };
 		}
-		const getTerminalDisplayInput = (terminalData: ReturnType<typeof migrateLegacyTerminalToolSpecificData>) => terminalData.presentationOverrides?.commandLine
-			?? terminalData.commandLine.forDisplay
-			?? terminalData.commandLine.userEdited
-			?? terminalData.commandLine.toolEdited
-			?? terminalData.commandLine.original;
+		const getTerminalDisplayInput = (terminalData: ReturnType<typeof migrateLegacyTerminalToolSpecificData>) =>
+			terminalData.presentationOverrides?.commandLine ??
+			terminalData.commandLine.forDisplay ??
+			terminalData.commandLine.userEdited ??
+			terminalData.commandLine.toolEdited ??
+			terminalData.commandLine.original;
 
 		// Extract the message and input details
 		let message = '';
@@ -853,13 +952,9 @@ class AbstractResponse implements IResponse {
 		let exitCode: number | undefined;
 
 		if (toolInvocation.pastTenseMessage) {
-			message = typeof toolInvocation.pastTenseMessage === 'string'
-				? toolInvocation.pastTenseMessage
-				: toolInvocation.pastTenseMessage.value;
+			message = typeof toolInvocation.pastTenseMessage === 'string' ? toolInvocation.pastTenseMessage : toolInvocation.pastTenseMessage.value;
 		} else {
-			message = typeof toolInvocation.invocationMessage === 'string'
-				? toolInvocation.invocationMessage
-				: toolInvocation.invocationMessage.value;
+			message = typeof toolInvocation.invocationMessage === 'string' ? toolInvocation.invocationMessage : toolInvocation.invocationMessage.value;
 		}
 
 		// Handle different types of tool invocations
@@ -880,19 +975,24 @@ class AbstractResponse implements IResponse {
 
 		// For completed tool invocations, also include the result details if available
 		const resultDetails = IChatToolInvocation.resultDetails(toolInvocation);
-		if (toolInvocation.kind === 'toolInvocationSerialized' || (toolInvocation.kind === 'toolInvocation' && IChatToolInvocation.isComplete(toolInvocation))) {
+		if (
+			toolInvocation.kind === 'toolInvocationSerialized' ||
+			(toolInvocation.kind === 'toolInvocation' && IChatToolInvocation.isComplete(toolInvocation))
+		) {
 			if (resultDetails && 'input' in resultDetails) {
-				const resultPrefix = toolInvocation.kind === 'toolInvocationSerialized' || IChatToolInvocation.isComplete(toolInvocation) ? 'Completed' : 'Errored';
-				const resultInput = toolInvocation.toolSpecificData?.kind === 'terminal'
-					? getTerminalDisplayInput(migrateLegacyTerminalToolSpecificData(toolInvocation.toolSpecificData))
-					: resultDetails.input;
+				const resultPrefix =
+					toolInvocation.kind === 'toolInvocationSerialized' || IChatToolInvocation.isComplete(toolInvocation) ? 'Completed' : 'Errored';
+				const resultInput =
+					toolInvocation.toolSpecificData?.kind === 'terminal'
+						? getTerminalDisplayInput(migrateLegacyTerminalToolSpecificData(toolInvocation.toolSpecificData))
+						: resultDetails.input;
 				text += `\n${resultPrefix} with input: ${resultInput}`;
 			}
 		}
 
 		const error = formatChatToolError(
 			IChatToolInvocation.resultError(toolInvocation) || (isToolResultInputOutputDetails(resultDetails) && resultDetails.isError),
-			exitCode,
+			exitCode
 		);
 		if (error) {
 			text += '\n' + error;
@@ -910,8 +1010,10 @@ class AbstractResponse implements IResponse {
 			return uri.toString(false);
 		}
 
-		const suffix = !range ? ''
-			: range.startLineNumber === range.endLineNumber ? `:${range.startLineNumber}`
+		const suffix = !range
+			? ''
+			: range.startLineNumber === range.endLineNumber
+				? `:${range.startLineNumber}`
 				: `:${range.startLineNumber}-${range.endLineNumber}`;
 		return appendEscapedMarkdownInlineCode(basename(uri) + suffix);
 	}
@@ -921,7 +1023,7 @@ class AbstractResponse implements IResponse {
 class ResponseView extends AbstractResponse {
 	constructor(
 		_response: IResponse,
-		public readonly undoStop: string,
+		public readonly undoStop: string
 	) {
 		let idx = _response.value.findIndex(v => v.kind === 'undoStop' && v.id === undoStop);
 		// Undo stops are inserted before `codeblockUri`'s, which are preceeded by a
@@ -947,11 +1049,13 @@ function standsInForResponseText(part: IChatProgressResponseContent): part is IC
 }
 
 function isChatResponseConfirmationPart(part: IChatProgressResponseContent): part is ChatResponseConfirmationPart {
-	return part.kind === 'toolInvocation'
-		|| part.kind === 'confirmation'
-		|| part.kind === 'questionCarousel'
-		|| part.kind === 'planReview'
-		|| part.kind === 'elicitation2';
+	return (
+		part.kind === 'toolInvocation' ||
+		part.kind === 'confirmation' ||
+		part.kind === 'questionCarousel' ||
+		part.kind === 'planReview' ||
+		part.kind === 'elicitation2'
+	);
 }
 
 export class Response extends AbstractResponse implements IDisposable {
@@ -965,13 +1069,16 @@ export class Response extends AbstractResponse implements IDisposable {
 
 	private _citations: IChatCodeCitation[] = [];
 
-
 	constructor(value: IMarkdownString | ReadonlyArray<SerializedChatResponsePart>) {
-		super(asArray(value).map((v) => (
-			'kind' in v ? v :
-				isMarkdownString(v) ? { content: v, kind: 'markdownContent' } satisfies IChatMarkdownContent :
-					{ kind: 'treeData', treeData: v }
-		)));
+		super(
+			asArray(value).map(v =>
+				'kind' in v
+					? v
+					: isMarkdownString(v)
+						? ({ content: v, kind: 'markdownContent' } satisfies IChatMarkdownContent)
+						: { kind: 'treeData', treeData: v }
+			)
+		);
 		for (const part of this._responseParts) {
 			if (isChatResponseConfirmationPart(part)) {
 				this._pendingConfirmationCandidates.add(part);
@@ -991,9 +1098,11 @@ export class Response extends AbstractResponse implements IDisposable {
 				const state = part.state.read(reader);
 				if (state.type === IChatToolInvocation.StateKind.Completed || state.type === IChatToolInvocation.StateKind.Cancelled) {
 					this._pendingConfirmationCandidates.delete(part);
-				} else if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation
-					|| state.type === IChatToolInvocation.StateKind.WaitingForPostApproval
-					|| state.type === IChatToolInvocation.StateKind.WaitingForAuthentication) {
+				} else if (
+					state.type === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+					state.type === IChatToolInvocation.StateKind.WaitingForPostApproval ||
+					state.type === IChatToolInvocation.StateKind.WaitingForAuthentication
+				) {
 					pending.push(part);
 				}
 			} else if (part.kind === 'elicitation2') {
@@ -1045,18 +1154,25 @@ export class Response extends AbstractResponse implements IDisposable {
 		this._contentChanged(true);
 	}
 
-	updateContent(progress: IChatProgressResponseContent | IChatTextEdit | IChatNotebookEdit | IChatTask | IChatExternalToolInvocationUpdate, quiet?: boolean, restored?: boolean): void {
+	updateContent(
+		progress: IChatProgressResponseContent | IChatTextEdit | IChatNotebookEdit | IChatTask | IChatExternalToolInvocationUpdate,
+		quiet?: boolean,
+		restored?: boolean
+	): void {
 		if (progress.kind === 'clearToPreviousToolInvocation') {
 			if (progress.reason === ChatResponseClearToPreviousToolInvocationReason.CopyrightContentRetry) {
-				this.clearToPreviousToolInvocation(localize('copyrightContentRetry', "Response cleared due to possible match to public code, retrying with modified prompt."));
+				this.clearToPreviousToolInvocation(
+					localize('copyrightContentRetry', 'Response cleared due to possible match to public code, retrying with modified prompt.')
+				);
 			} else if (progress.reason === ChatResponseClearToPreviousToolInvocationReason.FilteredContentRetry) {
-				this.clearToPreviousToolInvocation(localize('filteredContentRetry', "Response cleared due to content safety filters, retrying with modified prompt."));
+				this.clearToPreviousToolInvocation(
+					localize('filteredContentRetry', 'Response cleared due to content safety filters, retrying with modified prompt.')
+				);
 			} else {
 				this.clearToPreviousToolInvocation();
 			}
 			return;
 		} else if (progress.kind === 'markdownContent') {
-
 			// Nested subagent parts render inside their parent card and must not split parent markdown.
 			const lastResponsePart = this._responseParts
 				.filter(p => p.kind !== 'textEditGroup' && ((p.kind === 'codeblockUri' && !p.isStandalone) || !isNestedSubagentResponsePart(p)))
@@ -1073,7 +1189,11 @@ export class Response extends AbstractResponse implements IDisposable {
 			this._contentChanged(quiet);
 		} else if (progress.kind === 'systemNotification') {
 			const lastResponsePart = this._responseParts.at(-1);
-			if (lastResponsePart?.kind === 'toolInvocation' && IChatToolInvocation.isStreaming(lastResponsePart) && !IChatToolInvocation.isEffectivelyHidden(lastResponsePart)) {
+			if (
+				lastResponsePart?.kind === 'toolInvocation' &&
+				IChatToolInvocation.isStreaming(lastResponsePart) &&
+				!IChatToolInvocation.isEffectivelyHidden(lastResponsePart)
+			) {
 				this._responseParts.splice(this._responseParts.length - 1, 0, progress);
 			} else {
 				this._responseParts.push(progress);
@@ -1086,17 +1206,26 @@ export class Response extends AbstractResponse implements IDisposable {
 			const timing = {
 				...(hasProviderTiming ? { reasoningTimingSource: progress.reasoningTimingSource } : {}),
 				...(progress.reasoningStartedAt !== undefined ? { reasoningStartedAt: progress.reasoningStartedAt } : {}),
-				...(progress.reasoningDurationMs !== undefined ? { reasoningDurationMs: progress.reasoningDurationMs } : {}),
+				...(progress.reasoningDurationMs !== undefined ? { reasoningDurationMs: progress.reasoningDurationMs } : {})
 			};
 			if ((hasTiming || hasProviderTiming) && progress.id !== undefined) {
 				const index = this._responseParts.findLastIndex(part => part.kind === 'thinking' && part.id === progress.id);
 				const part = this._responseParts[index];
-				const crossedBoundary = this._responseParts.slice(index + 1).some(part => !isNestedSubagentResponsePart(part)
-					&& (part.kind === 'markdownContent' || part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized'));
+				const crossedBoundary = this._responseParts
+					.slice(index + 1)
+					.some(
+						part =>
+							!isNestedSubagentResponsePart(part) &&
+							(part.kind === 'markdownContent' || part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized')
+					);
 				if (part?.kind === 'thinking' && (!currText || !crossedBoundary)) {
 					if (currText) {
 						const previous = Array.isArray(part.value) ? part.value.join('') : (part.value ?? '');
-						this._responseParts[index] = { ...part, ...timing, value: appendMarkdownString(new MarkdownString(previous), new MarkdownString(currText)).value };
+						this._responseParts[index] = {
+							...part,
+							...timing,
+							value: appendMarkdownString(new MarkdownString(previous), new MarkdownString(currText)).value
+						};
 					} else {
 						Object.assign(part, timing);
 					}
@@ -1105,36 +1234,56 @@ export class Response extends AbstractResponse implements IDisposable {
 				}
 			}
 			if (!currText && progress.id === undefined && !hasTiming && !hasProviderTiming) {
-				const lastOutput = this._responseParts.findLast(part => !isNestedSubagentResponsePart(part)
-					&& (part.kind === 'thinking' || part.kind === 'markdownContent' || part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized'));
-				if (lastOutput?.kind === 'thinking' && (lastOutput.reasoningTimingSource === 'provider' || lastOutput.reasoningStartedAt !== undefined || lastOutput.reasoningDurationMs !== undefined)) {
+				const lastOutput = this._responseParts.findLast(
+					part =>
+						!isNestedSubagentResponsePart(part) &&
+						(part.kind === 'thinking' ||
+							part.kind === 'markdownContent' ||
+							part.kind === 'toolInvocation' ||
+							part.kind === 'toolInvocationSerialized')
+				);
+				if (
+					lastOutput?.kind === 'thinking' &&
+					(lastOutput.reasoningTimingSource === 'provider' ||
+						lastOutput.reasoningStartedAt !== undefined ||
+						lastOutput.reasoningDurationMs !== undefined)
+				) {
 					return;
 				}
 			}
 
 			// tries to split thinking chunks if it is an array. only while certain models give us array chunks.
 			// Nested subagent parts render inside their parent card and must not split parent reasoning.
-			const lastResponsePart = this._responseParts
-				.filter(p => p.kind !== 'textEditGroup' && !isNestedSubagentResponsePart(p))
-				.at(-1);
+			const lastResponsePart = this._responseParts.filter(p => p.kind !== 'textEditGroup' && !isNestedSubagentResponsePart(p)).at(-1);
 
-			const lastText = lastResponsePart && lastResponsePart.kind === 'thinking'
-				? (Array.isArray(lastResponsePart.value) ? lastResponsePart.value.join('') : (lastResponsePart.value || ''))
-				: '';
+			const lastText =
+				lastResponsePart && lastResponsePart.kind === 'thinking'
+					? Array.isArray(lastResponsePart.value)
+						? lastResponsePart.value.join('')
+						: lastResponsePart.value || ''
+					: '';
 			// Untimed providers can send a new ID for every chunk rather than every reasoning run.
-			const differentReasoningRun = lastResponsePart?.kind === 'thinking'
-				&& progress.id !== undefined && lastResponsePart.id !== undefined && progress.id !== lastResponsePart.id
-				&& (hasTiming || hasProviderTiming || lastResponsePart.reasoningTimingSource === 'provider'
-					|| lastResponsePart.reasoningStartedAt !== undefined || lastResponsePart.reasoningDurationMs !== undefined);
+			const differentReasoningRun =
+				lastResponsePart?.kind === 'thinking' &&
+				progress.id !== undefined &&
+				lastResponsePart.id !== undefined &&
+				progress.id !== lastResponsePart.id &&
+				(hasTiming ||
+					hasProviderTiming ||
+					lastResponsePart.reasoningTimingSource === 'provider' ||
+					lastResponsePart.reasoningStartedAt !== undefined ||
+					lastResponsePart.reasoningDurationMs !== undefined);
 			const isEmpty = (s: string) => s.length === 0;
 
 			// Do not merge if either the current or last thinking chunk is empty; empty chunks separate thinking
-			if (!lastResponsePart
-				|| lastResponsePart.kind !== 'thinking'
-				|| isEmpty(currText)
-				|| isEmpty(lastText)
-				|| differentReasoningRun
-				|| !canMergeMarkdownStrings(new MarkdownString(lastText), new MarkdownString(currText))) {
+			if (
+				!lastResponsePart ||
+				lastResponsePart.kind !== 'thinking' ||
+				isEmpty(currText) ||
+				isEmpty(lastText) ||
+				differentReasoningRun ||
+				!canMergeMarkdownStrings(new MarkdownString(lastText), new MarkdownString(currText))
+			) {
 				this._responseParts.push(progress);
 			} else {
 				const idx = this._responseParts.indexOf(lastResponsePart);
@@ -1174,7 +1323,7 @@ export class Response extends AbstractResponse implements IDisposable {
 				this._contentChanged(false);
 			});
 
-			progress.task?.().then((content) => {
+			progress.task?.().then(content => {
 				// Stop listening for progress updates once the task settles
 				disp.dispose();
 
@@ -1184,20 +1333,21 @@ export class Response extends AbstractResponse implements IDisposable {
 				}
 				this._contentChanged(false);
 			});
-
 		} else if (progress.kind === 'toolInvocation') {
 			// An invocation rebuilt from replayed history was not seen starting.
 			if (restored && progress instanceof ChatToolInvocation) {
 				progress.forgetTiming();
 			}
-			this._toolInvocationDisposables.add(autorun(reader => {
-				if (!IChatToolInvocation.isComplete(progress)) {
-					progress.state.read(reader);
-				}
-				// A completed launch can still be reclassified when its child is discovered.
-				progress.toolSpecificDataKind.read(reader);
-				this._contentChanged(false);
-			}));
+			this._toolInvocationDisposables.add(
+				autorun(reader => {
+					if (!IChatToolInvocation.isComplete(progress)) {
+						progress.state.read(reader);
+					}
+					// A completed launch can still be reclassified when its child is discovered.
+					progress.toolSpecificDataKind.read(reader);
+					this._contentChanged(false);
+				})
+			);
 			this._responseParts.push(progress);
 			this._pendingConfirmationCandidates.add(progress);
 			this._contentChanged(quiet);
@@ -1251,7 +1401,12 @@ export class Response extends AbstractResponse implements IDisposable {
 	}
 
 	replaceAutoModeResolutions(parts: readonly IChatAutoModeResolutionPart[]): void {
-		if (equals(this._responseParts.filter(part => part.kind === 'autoModeResolution'), parts)) {
+		if (
+			equals(
+				this._responseParts.filter(part => part.kind === 'autoModeResolution'),
+				parts
+			)
+		) {
 			return;
 		}
 		this._responseParts = [...parts, ...this._responseParts.filter(part => part.kind !== 'autoModeResolution')];
@@ -1273,7 +1428,7 @@ export class Response extends AbstractResponse implements IDisposable {
 			this._responseParts[i] = {
 				...current,
 				inlineReference: resolvedReference.inlineReference,
-				name: resolvedReference.name ?? current.name,
+				name: resolvedReference.name ?? current.name
 			};
 			this._contentChanged();
 			return true;
@@ -1282,7 +1437,13 @@ export class Response extends AbstractResponse implements IDisposable {
 		return false;
 	}
 
-	private _mergeOrPushTextEditGroup(uri: URI, edits: TextEdit[], done: boolean | undefined, isExternalEdit: boolean | undefined, editMetadata: IChatEditMetadata | undefined): void {
+	private _mergeOrPushTextEditGroup(
+		uri: URI,
+		edits: TextEdit[],
+		done: boolean | undefined,
+		isExternalEdit: boolean | undefined,
+		editMetadata: IChatEditMetadata | undefined
+	): void {
 		for (const candidate of this._responseParts) {
 			if (candidate.kind === 'textEditGroup' && !candidate.done && isEqual(candidate.uri, uri)) {
 				if (editMetadata) {
@@ -1294,10 +1455,23 @@ export class Response extends AbstractResponse implements IDisposable {
 				return;
 			}
 		}
-		this._responseParts.push({ kind: 'textEditGroup', uri, edits: [edits], done, isExternalEdit, ...(editMetadata ? { editMetadata: [editMetadata] } : {}) });
+		this._responseParts.push({
+			kind: 'textEditGroup',
+			uri,
+			edits: [edits],
+			done,
+			isExternalEdit,
+			...(editMetadata ? { editMetadata: [editMetadata] } : {})
+		});
 	}
 
-	private _mergeOrPushNotebookEditGroup(uri: URI, edits: ICellTextEditOperation[] | ICellEditOperation[], done: boolean | undefined, isExternalEdit: boolean | undefined, editMetadata: IChatEditMetadata | undefined): void {
+	private _mergeOrPushNotebookEditGroup(
+		uri: URI,
+		edits: ICellTextEditOperation[] | ICellEditOperation[],
+		done: boolean | undefined,
+		isExternalEdit: boolean | undefined,
+		editMetadata: IChatEditMetadata | undefined
+	): void {
 		for (const candidate of this._responseParts) {
 			if (candidate.kind === 'notebookEditGroup' && !candidate.done && isEqual(candidate.uri, uri)) {
 				if (editMetadata) {
@@ -1309,7 +1483,14 @@ export class Response extends AbstractResponse implements IDisposable {
 				return;
 			}
 		}
-		this._responseParts.push({ kind: 'notebookEditGroup', uri, edits: [edits], done, isExternalEdit, ...(editMetadata ? { editMetadata: [editMetadata] } : {}) });
+		this._responseParts.push({
+			kind: 'notebookEditGroup',
+			uri,
+			edits: [edits],
+			done,
+			isExternalEdit,
+			...(editMetadata ? { editMetadata: [editMetadata] } : {})
+		});
 	}
 
 	private _handleExternalToolInvocationUpdate(progress: IChatExternalToolInvocationUpdate, restored?: boolean): void {
@@ -1338,14 +1519,14 @@ export class Response extends AbstractResponse implements IDisposable {
 			id: progress.toolName,
 			source: ToolDataSource.External,
 			displayName: progress.toolName,
-			modelDescription: progress.toolName,
+			modelDescription: progress.toolName
 		};
 
 		const invocation = new ChatToolInvocation(
 			{
 				invocationMessage: progress.invocationMessage,
 				pastTenseMessage: progress.pastTenseMessage,
-				toolSpecificData: progress.toolSpecificData,
+				toolSpecificData: progress.toolSpecificData
 			},
 			toolData,
 			progress.toolCallId,
@@ -1415,7 +1596,7 @@ export interface IChatResponseModelParameters {
 	isStale?: boolean;
 	/**
 	 * undefined means it will be set later.
-	*/
+	 */
 	codeBlockInfos: ICodeBlockInfo[] | undefined;
 }
 
@@ -1625,7 +1806,6 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 		return this._isStale;
 	}
 
-
 	readonly isPendingConfirmation: IObservable<{ startedWaitingAt: number; detail?: string } | undefined>;
 
 	readonly pendingToolInvocations: IObservable<readonly IChatToolInvocation[]>;
@@ -1670,9 +1850,10 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 		if (params.modelState) {
 			this._modelState.set(params.modelState, undefined);
 		}
-		this._completionTimestamp = params.completionTimestamp === null
-			? undefined
-			: params.completionTimestamp ?? (params.modelState && 'completedAt' in params.modelState ? params.modelState.completedAt : undefined);
+		this._completionTimestamp =
+			params.completionTimestamp === null
+				? undefined
+				: (params.completionTimestamp ?? (params.modelState && 'completedAt' in params.modelState ? params.modelState.completedAt : undefined));
 		this._timeSpentWaitingAccumulator = params.timeSpentWaiting || 0;
 		this._elapsedMs = params.elapsedMs;
 		this._vote = params.vote;
@@ -1719,19 +1900,19 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 						return title ? (isMarkdownString(title) ? title.value : title) : undefined;
 					}
 					if (state.type === IChatToolInvocation.StateKind.WaitingForPostApproval) {
-						return localize('waitingForPostApproval', "Approve tool result?");
+						return localize('waitingForPostApproval', 'Approve tool result?');
 					}
 					if (state.type === IChatToolInvocation.StateKind.WaitingForAuthentication) {
-						return localize('waitingForToolAuthentication', "Authenticate {0} to continue...", state.server.name);
+						return localize('waitingForToolAuthentication', 'Authenticate {0} to continue...', state.server.name);
 					}
 					return undefined;
 				}
 				case 'confirmation':
 					return part.title;
 				case 'questionCarousel':
-					return localize('waitingAnswer', "Answer questions to continue...");
+					return localize('waitingAnswer', 'Answer questions to continue...');
 				case 'planReview':
-					return localize('waitingPlanReview', "Review the plan to continue...");
+					return localize('waitingPlanReview', 'Review the plan to continue...');
 				case 'elicitation2': {
 					const title = part.title;
 					return isMarkdownString(title) ? title.value : title;
@@ -1740,16 +1921,17 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 			return undefined;
 		});
 
-		const _startedWaitingAt = _pendingInfo.map(p => !!p).map(p => p ? Date.now() : undefined);
-		this.isPendingConfirmation = _startedWaitingAt.map((waiting, r) => waiting ? { startedWaitingAt: waiting, detail: _pendingInfo.read(r) } : undefined);
+		const _startedWaitingAt = _pendingInfo.map(p => !!p).map(p => (p ? Date.now() : undefined));
+		this.isPendingConfirmation = _startedWaitingAt.map((waiting, r) => (waiting ? { startedWaitingAt: waiting, detail: _pendingInfo.read(r) } : undefined));
 
 		this.isInProgress = signal.map((_value, r) => {
-
 			signal.read(r);
 
-			return !_pendingInfo.read(r)
-				&& !this.shouldBeRemovedOnSend
-				&& (this._modelState.read(r).value === ResponseModelState.Pending || this._modelState.read(r).value === ResponseModelState.NeedsInput);
+			return (
+				!_pendingInfo.read(r) &&
+				!this.shouldBeRemovedOnSend &&
+				(this._modelState.read(r).value === ResponseModelState.Pending || this._modelState.read(r).value === ResponseModelState.NeedsInput)
+			);
 		});
 
 		this.isIncomplete = this._modelState.map(state => {
@@ -1796,7 +1978,11 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 	 * Apply a progress update to the actual response content.
 	 * @param restored The update replays recorded history rather than live progress.
 	 */
-	updateContent(responsePart: IChatProgressResponseContent | IChatTextEdit | IChatNotebookEdit | IChatExternalToolInvocationUpdate, quiet?: boolean, restored?: boolean) {
+	updateContent(
+		responsePart: IChatProgressResponseContent | IChatTextEdit | IChatNotebookEdit | IChatExternalToolInvocationUpdate,
+		quiet?: boolean,
+		restored?: boolean
+	) {
 		this._response.updateContent(responsePart, quiet, restored);
 	}
 
@@ -1900,9 +2086,7 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 		for (const credits of this._subagentCopilotCredits.values()) {
 			subagentCopilotCredits += credits;
 		}
-		return subagentCopilotCredits === 0
-			? usage
-			: { ...usage, copilotCredits: (usage.copilotCredits ?? 0) + subagentCopilotCredits };
+		return subagentCopilotCredits === 0 ? usage : { ...usage, copilotCredits: (usage.copilotCredits ?? 0) + subagentCopilotCredits };
 	}
 
 	private _setUsage(usage: IChatUsage, countCompletionTokens: boolean): void {
@@ -1920,10 +2104,11 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 		// Two consecutive calls reporting identical tokens are indistinguishable here
 		// and the second is treated as a refinement. That is pre-existing: the
 		// `isSameUsage` guard already discarded such a report wholesale.
-		const isNewCall = !currentUsage
-			|| currentUsage.promptTokens !== usage.promptTokens
-			|| currentUsage.completionTokens !== usage.completionTokens
-			|| currentUsage.outputBuffer !== usage.outputBuffer;
+		const isNewCall =
+			!currentUsage ||
+			currentUsage.promptTokens !== usage.promptTokens ||
+			currentUsage.completionTokens !== usage.completionTokens ||
+			currentUsage.outputBuffer !== usage.outputBuffer;
 
 		this._usageObs.set(usage, undefined);
 		// `completionTokens` describes a single model call, so the running count is
@@ -1946,16 +2131,18 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 	}
 
 	private isSameUsage(currentUsage: IChatUsage, usage: IChatUsage): boolean {
-		return currentUsage.promptTokens === usage.promptTokens
-			&& currentUsage.completionTokens === usage.completionTokens
-			&& currentUsage.outputBuffer === usage.outputBuffer
-			&& currentUsage.copilotCredits === usage.copilotCredits
-			&& currentUsage.sessionCopilotCredits === usage.sessionCopilotCredits
-			&& currentUsage.sessionCopilotCreditsStatus === usage.sessionCopilotCreditsStatus
-			&& equals(currentUsage.promptTokenDetails, usage.promptTokenDetails)
-			&& equals(currentUsage.contextUsage, usage.contextUsage)
-			&& equals(currentUsage.latestModelCall, usage.latestModelCall)
-			&& equals(currentUsage.modelTotals, usage.modelTotals);
+		return (
+			currentUsage.promptTokens === usage.promptTokens &&
+			currentUsage.completionTokens === usage.completionTokens &&
+			currentUsage.outputBuffer === usage.outputBuffer &&
+			currentUsage.copilotCredits === usage.copilotCredits &&
+			currentUsage.sessionCopilotCredits === usage.sessionCopilotCredits &&
+			currentUsage.sessionCopilotCreditsStatus === usage.sessionCopilotCreditsStatus &&
+			equals(currentUsage.promptTokenDetails, usage.promptTokenDetails) &&
+			equals(currentUsage.contextUsage, usage.contextUsage) &&
+			equals(currentUsage.latestModelCall, usage.latestModelCall) &&
+			equals(currentUsage.modelTotals, usage.modelTotals)
+		);
 	}
 
 	complete(completedAt = Date.now()): void {
@@ -2068,7 +2255,6 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 		this._onDidChange.fire(defaultChatResponseModelChangeReason);
 	}
 
-
 	finalizeUndoState(): void {
 		this._finalizedResponse = this.response;
 		this._responseView = undefined;
@@ -2092,7 +2278,10 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 			result: this.result,
 			responseMarkdownInfo: this.codeBlockInfos?.map<ISerializableMarkdownInfo>(info => ({ suggestionId: info.suggestionId })),
 			followups: this.followups,
-			modelState: modelState.value === ResponseModelState.Pending || modelState.value === ResponseModelState.NeedsInput ? { value: ResponseModelState.Cancelled, completedAt: Date.now() } : modelState,
+			modelState:
+				modelState.value === ResponseModelState.Pending || modelState.value === ResponseModelState.NeedsInput
+					? { value: ResponseModelState.Cancelled, completedAt: Date.now() }
+					: modelState,
 			vote: this.vote,
 			slashCommand: this.slashCommand,
 			usedContext: this.usedContext,
@@ -2111,11 +2300,12 @@ export class ChatResponseModel extends Disposable implements IChatResponseModel 
 			modelTotals: this.usage?.modelTotals,
 			sessionCopilotCredits: this.usage?.sessionCopilotCredits,
 			sessionCopilotCreditsStatus: this.usage?.sessionCopilotCreditsStatus,
-			elapsedMs: this.elapsedMs ?? (this.completionTimestamp ? Math.max(0, this.completionTimestamp - this.confirmationAdjustedTimestamp.get()) : undefined),
-		} satisfies WithDefinedProps<Omit<ISerializableChatResponseData, 'timestamp' | 'latestModelCall' | 'contextUsage'>> & Pick<ISerializableChatResponseData, 'latestModelCall' | 'contextUsage'>;
+			elapsedMs:
+				this.elapsedMs ?? (this.completionTimestamp ? Math.max(0, this.completionTimestamp - this.confirmationAdjustedTimestamp.get()) : undefined)
+		} satisfies WithDefinedProps<Omit<ISerializableChatResponseData, 'timestamp' | 'latestModelCall' | 'contextUsage'>> &
+			Pick<ISerializableChatResponseData, 'latestModelCall' | 'contextUsage'>;
 	}
 }
-
 
 export interface IChatRequestDisablement {
 	requestId: string;
@@ -2246,7 +2436,16 @@ interface ISerializableChatResponseData {
 	elapsedMs?: number;
 }
 
-export type SerializedChatResponsePart = IMarkdownString | IChatResponseProgressFileTreeData | IChatContentInlineReference | IChatAgentMarkdownContentWithVulnerability | IChatThinkingPart | IChatProgressResponseContentSerialized | IChatQuestionCarousel | IChatPlanReview | IChatDisabledClaudeHooksPart;
+export type SerializedChatResponsePart =
+	| IMarkdownString
+	| IChatResponseProgressFileTreeData
+	| IChatContentInlineReference
+	| IChatAgentMarkdownContentWithVulnerability
+	| IChatThinkingPart
+	| IChatProgressResponseContentSerialized
+	| IChatQuestionCarousel
+	| IChatPlanReview
+	| IChatDisabledClaudeHooksPart;
 
 export interface ISerializableChatRequestData extends ISerializableChatResponseData {
 	agentHostMetadata?: Record<string, unknown>;
@@ -2475,7 +2674,7 @@ export interface IInputModel extends IIntendedModelHolder {
 
 export const enum ChatInputStateOrigin {
 	/** Pushed in by a draft sync from another client. Not a local user edit. */
-	Remote = 'remote',
+	Remote = 'remote'
 }
 
 /**
@@ -2543,17 +2742,19 @@ export interface ISerializableChatModelInputState {
 		id: string;
 		kind: ChatModeKind | undefined;
 	};
-	selectedModel: {
-		identifier: string;
-		metadata: ILanguageModelChatMetadata;
-		/**
-		 * Configuration (e.g. context size, thinking effort) for the selected
-		 * model, captured so it can be restored alongside the model when the
-		 * session is reopened.
-		 */
-		modelConfiguration?: IStringDictionary<unknown>;
-		modelConfigurationIsTransient?: boolean;
-	} | undefined;
+	selectedModel:
+		| {
+				identifier: string;
+				metadata: ILanguageModelChatMetadata;
+				/**
+				 * Configuration (e.g. context size, thinking effort) for the selected
+				 * model, captured so it can be restored alongside the model when the
+				 * session is reopened.
+				 */
+				modelConfiguration?: IStringDictionary<unknown>;
+				modelConfigurationIsTransient?: boolean;
+		  }
+		| undefined;
 	inputText: string;
 	selections: ISelection[];
 	permissionLevel?: ChatPermissionLevel;
@@ -2581,18 +2782,20 @@ export function reviveSerializableInputState(state: ISerializableChatModelInputS
 			identifier: state.selectedModel.identifier,
 			metadata: state.selectedModel.metadata
 		},
-		modelConfiguration: state.selectedModel ? (state.selectedModel.modelConfiguration ?? (state as ILegacySerializableChatModelInputState).modelConfiguration) : undefined,
+		modelConfiguration: state.selectedModel
+			? (state.selectedModel.modelConfiguration ?? (state as ILegacySerializableChatModelInputState).modelConfiguration)
+			: undefined,
 		modelConfigurationIsTransient: state.selectedModel?.modelConfigurationIsTransient,
 		contrib: state.contrib,
 		inputText: state.inputText,
 		selections: state.selections,
-		permissionLevel: state.permissionLevel,
+		permissionLevel: state.permissionLevel
 	};
 }
 
 /**
-* Chat data that has been parsed and normalized to the current format.
-*/
+ * Chat data that has been parsed and normalized to the current format.
+ */
 export type ISerializableChatData = ISerializableChatData3;
 
 export type IChatDataSerializerLog = ObjectMutationLog<IChatModel, ISerializableChatData>;
@@ -2618,7 +2821,7 @@ export function normalizeSerializableChatData(raw: ISerializableChatDataIn): ISe
 		return {
 			version: 3,
 			...raw,
-			customTitle: undefined,
+			customTitle: undefined
 		};
 	}
 
@@ -2656,22 +2859,22 @@ function getLastYearDate(): number {
 }
 
 export function isExportableSessionData(obj: unknown): obj is IExportableChatData {
-	return !!obj &&
-		Array.isArray((obj as IExportableChatData).requests) &&
-		typeof (obj as IExportableChatData).responderUsername === 'string';
+	return !!obj && Array.isArray((obj as IExportableChatData).requests) && typeof (obj as IExportableChatData).responderUsername === 'string';
 }
 
 export function parseChatImport(content: string): IExportableChatData {
-	const data: unknown = revive(JSON.parse(content, (_key: string, value: unknown) => {
-		if (value && typeof value === 'object' && '$mid' in value && value.$mid === MarshalledId.Uri) {
-			if (!isUriComponents(value)) {
-				throw new Error('Invalid chat session data');
+	const data: unknown = revive(
+		JSON.parse(content, (_key: string, value: unknown) => {
+			if (value && typeof value === 'object' && '$mid' in value && value.$mid === MarshalledId.Uri) {
+				if (!isUriComponents(value)) {
+					throw new Error('Invalid chat session data');
+				}
+				// URI.revive trusts serialized external and fsPath caches.
+				return URI.from(value, true).toJSON();
 			}
-			// URI.revive trusts serialized external and fsPath caches.
-			return URI.from(value, true).toJSON();
-		}
-		return value;
-	}));
+			return value;
+		})
+	);
 	if (!isExportableSessionData(data)) {
 		throw new Error('Invalid chat session data');
 	}
@@ -2680,7 +2883,7 @@ export function parseChatImport(content: string): IExportableChatData {
 	return {
 		initialLocation: data.initialLocation,
 		requests: data.requests,
-		responderUsername: data.responderUsername,
+		responderUsername: data.responderUsername
 	};
 }
 
@@ -2701,25 +2904,29 @@ function removeImportedMarkdownTrust(value: unknown): void {
 
 export function isSerializableSessionData(obj: unknown): obj is ISerializableChatData {
 	const data = obj as ISerializableChatData;
-	return isExportableSessionData(obj) &&
+	return (
+		isExportableSessionData(obj) &&
 		typeof data.creationDate === 'number' &&
 		typeof data.sessionId === 'string' &&
-		obj.requests.every((request: ISerializableChatRequestData) =>
-			!request.usedContext /* for backward compat allow missing usedContext */ || isIUsedContext(request.usedContext)
-		);
+		obj.requests.every(
+			(request: ISerializableChatRequestData) =>
+				!request.usedContext /* for backward compat allow missing usedContext */ || isIUsedContext(request.usedContext)
+		)
+	);
 }
 
 export type IChatChangeEvent =
 	| IChatInitEvent
-	| IChatAddRequestEvent | IChatChangedRequestEvent | IChatRemoveRequestEvent
+	| IChatAddRequestEvent
+	| IChatChangedRequestEvent
+	| IChatRemoveRequestEvent
 	| IChatAddResponseEvent
 	| IChatSetAgentEvent
 	| IChatMoveEvent
 	| IChatSetHiddenEvent
 	| IChatCompletedRequestEvent
 	| IChatSetCustomTitleEvent
-	| { readonly kind: 'setSessionCost' }
-	;
+	| { readonly kind: 'setSessionCost' };
 
 export interface IChatAddRequestEvent {
 	kind: 'addRequest';
@@ -2765,7 +2972,7 @@ export const enum ChatRequestRemovalReason {
 	 * Removed because the provider replaced a request without billed usage with a
 	 * newer one. The provider's billing is unchanged, so the session cost is kept.
 	 */
-	Replacement,
+	Replacement
 }
 
 export interface IChatRemoveRequestEvent {
@@ -2813,7 +3020,11 @@ class InputModel implements IInputModel {
 	 */
 	private _intendedModel: IIntendedModelSelection | undefined;
 
-	constructor(initialState: IChatModelInputState | undefined, private readonly logger: ILogService, private readonly sessionId: string) {
+	constructor(
+		initialState: IChatModelInputState | undefined,
+		private readonly logger: ILogService,
+		private readonly sessionId: string
+	) {
 		this._state = observableValueOpts({ debugName: 'inputModelState', equalsFn: equals }, initialState);
 		this.state = this._state;
 	}
@@ -2829,22 +3040,25 @@ class InputModel implements IInputModel {
 	setState(state: Partial<IChatModelInputState>): void {
 		const current = this._state.get();
 		_logChangesToStateModel(state, current, this.logger, this.sessionId);
-		this._state.set({
-			// If current is undefined, provide defaults for required fields
-			attachments: [],
-			mode: { id: 'agent', kind: ChatModeKind.Agent },
-			selectedModel: undefined,
-			inputText: '',
-			selections: [],
-			...current,
-			...state,
-			// `contrib` is a shared bag whose keys belong to their individual
-			// writers - widget contributions, but also non-widget writers such as
-			// the customization migration hint. A partial update must not drop
-			// the keys it says nothing about, so merge rather than replace.
-			contrib: { ...current?.contrib, ...state.contrib },
-			origin: state.origin
-		}, undefined);
+		this._state.set(
+			{
+				// If current is undefined, provide defaults for required fields
+				attachments: [],
+				mode: { id: 'agent', kind: ChatModeKind.Agent },
+				selectedModel: undefined,
+				inputText: '',
+				selections: [],
+				...current,
+				...state,
+				// `contrib` is a shared bag whose keys belong to their individual
+				// writers - widget contributions, but also non-widget writers such as
+				// the customization migration hint. A partial update must not drop
+				// the keys it says nothing about, so merge rather than replace.
+				contrib: { ...current?.contrib, ...state.contrib },
+				origin: state.origin
+			},
+			undefined
+		);
 	}
 
 	clearState(): void {
@@ -2873,15 +3087,17 @@ class InputModel implements IInputModel {
 			contrib: value.contrib,
 			attachments: persistableAttachments.map(IChatRequestVariableEntry.toExport),
 			mode: value.mode,
-			selectedModel: value.selectedModel ? {
-				identifier: value.selectedModel.identifier,
-				metadata: value.selectedModel.metadata,
-				modelConfiguration: value.modelConfiguration,
-				modelConfigurationIsTransient: value.modelConfigurationIsTransient
-			} : undefined,
+			selectedModel: value.selectedModel
+				? {
+						identifier: value.selectedModel.identifier,
+						metadata: value.selectedModel.metadata,
+						modelConfiguration: value.modelConfiguration,
+						modelConfigurationIsTransient: value.modelConfigurationIsTransient
+					}
+				: undefined,
 			inputText: value.inputText,
 			selections: value.selections,
-			permissionLevel: value.permissionLevel,
+			permissionLevel: value.permissionLevel
 		};
 	}
 }
@@ -2893,9 +3109,7 @@ function creditsExceed(actual: number, reported: number): boolean {
 export class ChatModel extends Disposable implements IChatModel {
 	static getDefaultTitle(requests: (ISerializableChatRequestData | IChatRequestModel)[]): string {
 		const firstRequestMessage = requests.at(0)?.message ?? '';
-		const message = typeof firstRequestMessage === 'string' ?
-			firstRequestMessage :
-			firstRequestMessage.text;
+		const message = typeof firstRequestMessage === 'string' ? firstRequestMessage : firstRequestMessage.text;
 		return message.split('\n')[0].substring(0, 200);
 	}
 
@@ -2974,7 +3188,7 @@ export class ChatModel extends Disposable implements IChatModel {
 		const pendingRequest: IChatPendingRequest = {
 			request,
 			kind,
-			sendOptions,
+			sendOptions
 		};
 
 		if (kind === ChatRequestQueueKind.Steering) {
@@ -3026,7 +3240,10 @@ export class ChatModel extends Disposable implements IChatModel {
 	dequeueSteeringBatch(): IChatPendingRequest[] {
 		const isSystemInitiated = !!this._pendingRequests.at(0)?.sendOptions.isSystemInitiated;
 		const steeringRequests: IChatPendingRequest[] = [];
-		while (this._pendingRequests.at(0)?.kind === ChatRequestQueueKind.Steering && !!this._pendingRequests[0].sendOptions.isSystemInitiated === isSystemInitiated) {
+		while (
+			this._pendingRequests.at(0)?.kind === ChatRequestQueueKind.Steering &&
+			!!this._pendingRequests[0].sendOptions.isSystemInitiated === isSystemInitiated
+		) {
 			steeringRequests.push(this._pendingRequests.shift()!);
 		}
 		if (steeringRequests.length > 0) {
@@ -3121,7 +3338,7 @@ export class ChatModel extends Disposable implements IChatModel {
 				// Compensated summation prevents accumulated roundoff from implying missing billing.
 				const adjusted = usage.copilotCredits - roundingCorrection;
 				const next = summedCredits + adjusted;
-				roundingCorrection = (next - summedCredits) - adjusted;
+				roundingCorrection = next - summedCredits - adjusted;
 				summedCredits = next;
 			}
 			if (typeof usage?.sessionCopilotCredits === 'number') {
@@ -3152,7 +3369,7 @@ export class ChatModel extends Disposable implements IChatModel {
 		const cost = this.sessionCost;
 		if (!aggregate) {
 			const status = usage?.sessionCopilotCreditsStatus;
-			if (status === 'unavailable' && cost > 0 || status === 'complete' && creditsExceed(cost, usage?.sessionCopilotCredits ?? -1)) {
+			if ((status === 'unavailable' && cost > 0) || (status === 'complete' && creditsExceed(cost, usage?.sessionCopilotCredits ?? -1))) {
 				return 'partial';
 			}
 			return status;
@@ -3188,7 +3405,7 @@ export class ChatModel extends Disposable implements IChatModel {
 		return {
 			created: this._timestamp,
 			lastRequestStarted,
-			lastRequestEnded,
+			lastRequestEnded
 		};
 	}
 
@@ -3202,8 +3419,7 @@ export class ChatModel extends Disposable implements IChatModel {
 
 	private readonly _initialResponderUsername: string | undefined;
 	get responderUsername(): string {
-		return this._defaultAgent?.fullName ??
-			this._initialResponderUsername ?? '';
+		return this._defaultAgent?.fullName ?? this._initialResponderUsername ?? '';
 	}
 
 	private _isImported = false;
@@ -3267,11 +3483,24 @@ export class ChatModel extends Disposable implements IChatModel {
 
 	constructor(
 		dataRef: ISerializedChatDataReference | undefined,
-		initialModelProps: { initialLocation: ChatAgentLocation; canUseTools: boolean; sessionTypeSelectionReason?: SessionTypeSelectionReason; inputState?: ISerializableChatModelInputState; resource?: URI; disableBackgroundKeepAlive?: boolean; isReadOnly?: IObservable<boolean>; isInputBlocked?: IObservable<boolean>; historyStatus?: IObservable<IChatSessionHistoryStatus | undefined>; modelConfigurationState?: IObservable<IAgentModelConfigurationReport | undefined>; backgroundShellCount?: IObservable<number | undefined>; canvasContext?: IObservable<ICanvasContext | undefined> },
+		initialModelProps: {
+			initialLocation: ChatAgentLocation;
+			canUseTools: boolean;
+			sessionTypeSelectionReason?: SessionTypeSelectionReason;
+			inputState?: ISerializableChatModelInputState;
+			resource?: URI;
+			disableBackgroundKeepAlive?: boolean;
+			isReadOnly?: IObservable<boolean>;
+			isInputBlocked?: IObservable<boolean>;
+			historyStatus?: IObservable<IChatSessionHistoryStatus | undefined>;
+			modelConfigurationState?: IObservable<IAgentModelConfigurationReport | undefined>;
+			backgroundShellCount?: IObservable<number | undefined>;
+			canvasContext?: IObservable<ICanvasContext | undefined>;
+		},
 		@ILogService private readonly logService: ILogService,
 		@IChatAgentService private readonly chatAgentService: IChatAgentService,
 		@IChatEditingService private readonly chatEditingService: IChatEditingService,
-		@IChatService private readonly chatService: IChatService,
+		@IChatService private readonly chatService: IChatService
 	) {
 		super();
 
@@ -3338,20 +3567,24 @@ export class ChatModel extends Disposable implements IChatModel {
 
 		this.lastRequestObs = observableFromEvent(this, this.onDidChange, () => this._requests.at(-1));
 
-		this._register(autorun(reader => {
-			const request = this.lastRequestObs.read(reader);
-			if (!request?.response) {
-				return;
-			}
-
-			reader.store.add(request.response.onDidChange(async ev => {
-				if (!this._editingSession || ev.reason !== 'completedRequest') {
+		this._register(
+			autorun(reader => {
+				const request = this.lastRequestObs.read(reader);
+				if (!request?.response) {
 					return;
 				}
 
-				this._onDidChange.fire({ kind: 'completedRequest', request });
-			}));
-		}));
+				reader.store.add(
+					request.response.onDidChange(async ev => {
+						if (!this._editingSession || ev.reason !== 'completedRequest') {
+							return;
+						}
+
+						this._onDidChange.fire({ kind: 'completedRequest', request });
+					})
+				);
+			})
+		);
 
 		this.requestInProgress = this.lastRequestObs.map((request, r) => {
 			return request?.response?.isInProgress.read(r) ?? false;
@@ -3368,7 +3601,7 @@ export class ChatModel extends Disposable implements IChatModel {
 			}
 			return {
 				title: this.title,
-				detail: pendingInfo.detail,
+				detail: pendingInfo.detail
 			};
 		});
 
@@ -3376,50 +3609,62 @@ export class ChatModel extends Disposable implements IChatModel {
 		// only while running a request. TODO also keep it alive for 5min or so so we don't have to dispose/restore too often?
 		if (this.initialLocation === ChatAgentLocation.Chat) {
 			const selfRef = this._register(new MutableDisposable<IChatModelReference>());
-			this._register(autorun(r => {
-				const inProgress = this.requestInProgress.read(r);
-				const needsInput = this.requestNeedsInput.read(r);
-				const shouldStayAlive = !this._backgroundKeepAliveDisabled.read(r) && (inProgress || !!needsInput);
-				if (shouldStayAlive && !selfRef.value) {
-					selfRef.value = chatService.acquireExistingSession(this._sessionResource, 'ChatModel#requestInProgressKeepAlive');
-				} else if (!shouldStayAlive && selfRef.value) {
-					selfRef.clear();
-				}
-			}));
+			this._register(
+				autorun(r => {
+					const inProgress = this.requestInProgress.read(r);
+					const needsInput = this.requestNeedsInput.read(r);
+					const shouldStayAlive = !this._backgroundKeepAliveDisabled.read(r) && (inProgress || !!needsInput);
+					if (shouldStayAlive && !selfRef.value) {
+						selfRef.value = chatService.acquireExistingSession(this._sessionResource, 'ChatModel#requestInProgressKeepAlive');
+					} else if (!shouldStayAlive && selfRef.value) {
+						selfRef.clear();
+					}
+				})
+			);
 		}
 	}
 
 	startEditingSession(isGlobalEditingSession?: boolean, transferFromSession?: IChatEditingSession): void {
-		const session = this._editingSession ??= this._register(
+		const session = (this._editingSession ??= this._register(
 			transferFromSession
 				? this.chatEditingService.transferEditingSession(this, transferFromSession)
 				: isGlobalEditingSession
 					? this.chatEditingService.startOrContinueGlobalEditingSession(this)
 					: this.chatEditingService.createEditingSession(this)
-		);
+		));
 
 		// todo@connor4312: hold onto a reference so background sessions don't
 		// trigger early disposal. This will be cleaned up with the globalization of edits.
 		const selfRef = this._register(new MutableDisposable<IChatModelReference>());
-		this._register(autorun(r => {
-			const hasModified = !this._backgroundKeepAliveDisabled.read(r) && session.entries.read(r).some(e => e.state.read(r) === ModifiedFileEntryState.Modified);
-			if (hasModified && !selfRef.value) {
-				selfRef.value = this.chatService.acquireExistingSession(this._sessionResource, 'ChatModel#modifiedEditsKeepAlive');
-			} else if (!hasModified && selfRef.value) {
-				selfRef.clear();
-			}
-		}));
+		this._register(
+			autorun(r => {
+				const hasModified =
+					!this._backgroundKeepAliveDisabled.read(r) && session.entries.read(r).some(e => e.state.read(r) === ModifiedFileEntryState.Modified);
+				if (hasModified && !selfRef.value) {
+					selfRef.value = this.chatService.acquireExistingSession(this._sessionResource, 'ChatModel#modifiedEditsKeepAlive');
+				} else if (!hasModified && selfRef.value) {
+					selfRef.clear();
+				}
+			})
+		);
 
-		this._register(autorun(reader => {
-			this._setDisabledRequests(session.requestDisablement.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				this._setDisabledRequests(session.requestDisablement.read(reader));
+			})
+		);
 	}
 
 	private currentEditedFileEvents = new ResourceMap<IChatAgentEditedFileEvent>();
 	notifyEditingAction(action: IChatEditingSessionAction): void {
-		const state = action.outcome === 'accepted' ? ChatRequestEditedFileEventKind.Keep :
-			action.outcome === 'rejected' ? ChatRequestEditedFileEventKind.Undo :
-				action.outcome === 'userModified' ? ChatRequestEditedFileEventKind.UserModification : null;
+		const state =
+			action.outcome === 'accepted'
+				? ChatRequestEditedFileEventKind.Keep
+				: action.outcome === 'rejected'
+					? ChatRequestEditedFileEventKind.Undo
+					: action.outcome === 'userModified'
+						? ChatRequestEditedFileEventKind.UserModification
+						: null;
 		if (state === null) {
 			return;
 		}
@@ -3445,10 +3690,7 @@ export class ChatModel extends Disposable implements IChatModel {
 	}
 
 	private _deserializeRequest(raw: ISerializableChatRequestData): ChatRequestModel {
-		const parsedRequest =
-			typeof raw.message === 'string'
-				? this.getParsedRequestFromString(raw.message)
-				: reviveParsedChatRequest(raw.message);
+		const parsedRequest = typeof raw.message === 'string' ? this.getParsedRequestFromString(raw.message) : reviveParsedChatRequest(raw.message);
 
 		// Old messages don't have variableData, or have it in the wrong (non-array) shape
 		const variableData: IChatRequestVariableData = this.reviveVariableData(raw.variableData);
@@ -3473,18 +3715,22 @@ export class ChatModel extends Disposable implements IChatModel {
 			isRequestHiddenFromTranscript: raw.requestHiddenFromTranscript,
 			systemInitiatedLabel: raw.systemInitiatedLabel,
 			terminalExecutionId: raw.terminalExecutionId,
-			origin: reviveChatRequestOrigin(raw.origin),
+			origin: reviveChatRequestOrigin(raw.origin)
 		});
 		request.shouldBeRemovedOnSend = raw.isHidden ? { requestId: raw.requestId } : raw.shouldBeRemovedOnSend;
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any, local/code-no-any-casts
 		if (raw.response || raw.result || (raw as any).responseErrorDetails) {
-			const agent = (raw.agent && 'metadata' in raw.agent) ? // Check for the new format, ignore entries in the old format
-				reviveSerializedAgent(raw.agent) : undefined;
+			const agent =
+				raw.agent && 'metadata' in raw.agent // Check for the new format, ignore entries in the old format
+					? reviveSerializedAgent(raw.agent)
+					: undefined;
 
 			// Port entries from old format
-			const result = 'responseErrorDetails' in raw ?
-				// eslint-disable-next-line local/code-no-dangerous-type-assertions
-				{ errorDetails: raw.responseErrorDetails } as IChatAgentResult : raw.result;
+			const result =
+				'responseErrorDetails' in raw
+					? // eslint-disable-next-line local/code-no-dangerous-type-assertions
+						({ errorDetails: raw.responseErrorDetails } as IChatAgentResult)
+					: raw.result;
 			let modelState = raw.modelState || { value: raw.isCanceled ? ResponseModelState.Cancelled : ResponseModelState.Complete, completedAt: Date.now() };
 			if (modelState.value === ResponseModelState.Pending || modelState.value === ResponseModelState.NeedsInput) {
 				modelState = { value: ResponseModelState.Cancelled, completedAt: Date.now() };
@@ -3510,9 +3756,10 @@ export class ChatModel extends Disposable implements IChatModel {
 				slashCommand: raw.slashCommand,
 				requestId: request.id,
 				modelState,
-				completionTimestamp: raw.modelState && 'completedAt' in raw.modelState && Number.isFinite(raw.modelState.completedAt) && raw.modelState.completedAt > 0
-					? raw.modelState.completedAt
-					: null,
+				completionTimestamp:
+					raw.modelState && 'completedAt' in raw.modelState && Number.isFinite(raw.modelState.completedAt) && raw.modelState.completedAt > 0
+						? raw.modelState.completedAt
+						: null,
 				vote: raw.vote,
 				timestamp: typeof raw.responseTimestamp === 'number' && raw.responseTimestamp > 0 ? raw.responseTimestamp : requestTimestamp,
 				result,
@@ -3521,25 +3768,35 @@ export class ChatModel extends Disposable implements IChatModel {
 				timeSpentWaiting: raw.timeSpentWaiting,
 				elapsedMs: raw.elapsedMs,
 				shouldBeBlocked: request.shouldBeBlocked.get(),
-				codeBlockInfos: raw.responseMarkdownInfo?.map<ICodeBlockInfo>(info => ({ suggestionId: info.suggestionId })),
+				codeBlockInfos: raw.responseMarkdownInfo?.map<ICodeBlockInfo>(info => ({ suggestionId: info.suggestionId }))
 			});
 			request.response.shouldBeRemovedOnSend = raw.isHidden ? { requestId: raw.requestId } : raw.shouldBeRemovedOnSend;
-			if (typeof raw.completionTokens === 'number' || typeof raw.promptTokens === 'number' || typeof raw.copilotCredits === 'number' || typeof raw.sessionCopilotCredits === 'number') {
-				request.response.restoreUsage({
-					kind: 'usage',
-					promptTokens: raw.promptTokens ?? 0,
-					completionTokens: raw.lastCallCompletionTokens ?? (raw.modelTotals === undefined ? raw.completionTokens ?? 0 : 0),
-					outputBuffer: raw.outputBuffer,
-					promptTokenDetails: raw.promptTokenDetails,
-					latestModelCall: raw.latestModelCall,
-					contextUsage: raw.contextUsage,
-					copilotCredits: raw.copilotCredits,
-					modelTotals: raw.modelTotals,
-					sessionCopilotCredits: raw.sessionCopilotCredits,
-					sessionCopilotCreditsStatus: raw.sessionCopilotCreditsStatus,
-				}, raw.completionTokens, raw.lastCallCompletionTokens !== undefined);
+			if (
+				typeof raw.completionTokens === 'number' ||
+				typeof raw.promptTokens === 'number' ||
+				typeof raw.copilotCredits === 'number' ||
+				typeof raw.sessionCopilotCredits === 'number'
+			) {
+				request.response.restoreUsage(
+					{
+						kind: 'usage',
+						promptTokens: raw.promptTokens ?? 0,
+						completionTokens: raw.lastCallCompletionTokens ?? (raw.modelTotals === undefined ? (raw.completionTokens ?? 0) : 0),
+						outputBuffer: raw.outputBuffer,
+						promptTokenDetails: raw.promptTokenDetails,
+						latestModelCall: raw.latestModelCall,
+						contextUsage: raw.contextUsage,
+						copilotCredits: raw.copilotCredits,
+						modelTotals: raw.modelTotals,
+						sessionCopilotCredits: raw.sessionCopilotCredits,
+						sessionCopilotCreditsStatus: raw.sessionCopilotCreditsStatus
+					},
+					raw.completionTokens,
+					raw.lastCallCompletionTokens !== undefined
+				);
 			}
-			if (raw.usedContext) { // @ulugbekna: if this's a new vscode sessions, doc versions are incorrect anyway?
+			if (raw.usedContext) {
+				// @ulugbekna: if this's a new vscode sessions, doc versions are incorrect anyway?
 				request.response.applyReference(revive(raw.usedContext));
 			}
 
@@ -3550,9 +3807,7 @@ export class ChatModel extends Disposable implements IChatModel {
 	}
 
 	private reviveVariableData(raw: IChatRequestVariableData): IChatRequestVariableData {
-		const variableData = raw && Array.isArray(raw.variables)
-			? raw :
-			{ variables: [] };
+		const variableData = raw && Array.isArray(raw.variables) ? raw : { variables: [] };
 
 		variableData.variables = variableData.variables.map<IChatRequestVariableEntry>(IChatRequestVariableEntry.fromExport);
 
@@ -3561,7 +3816,9 @@ export class ChatModel extends Disposable implements IChatModel {
 
 	private getParsedRequestFromString(message: string): IParsedChatRequest {
 		// TODO These offsets won't be used, but chat replies need to go through the parser as well
-		const parts = [new ChatRequestTextPart(new OffsetRange(0, message.length), { startColumn: 1, startLineNumber: 1, endColumn: 1, endLineNumber: 1 }, message)];
+		const parts = [
+			new ChatRequestTextPart(new OffsetRange(0, message.length), { startColumn: 1, startLineNumber: 1, endColumn: 1, endLineNumber: 1 }, message)
+		];
 		return {
 			text: message,
 			parts
@@ -3580,9 +3837,7 @@ export class ChatModel extends Disposable implements IChatModel {
 				kind: pending.kind,
 				sendOptions: {
 					...pending.sendOptions,
-					userSelectedTools: pending.sendOptions.userSelectedTools
-						? constObservable(pending.sendOptions.userSelectedTools)
-						: undefined,
+					userSelectedTools: pending.sendOptions.userSelectedTools ? constObservable(pending.sendOptions.userSelectedTools) : undefined
 				}
 			}));
 		} catch (e) {
@@ -3590,8 +3845,6 @@ export class ChatModel extends Disposable implements IChatModel {
 			return [];
 		}
 	}
-
-
 
 	getRequests(): ChatRequestModel[] {
 		return this._requests;
@@ -3652,7 +3905,7 @@ export class ChatModel extends Disposable implements IChatModel {
 	}
 
 	private _setDisabledRequests(requestIds: IChatRequestDisablement[]) {
-		this._requests.forEach((request) => {
+		this._requests.forEach(request => {
 			const shouldBeRemovedOnSend = requestIds.find(r => r.requestId === request.id);
 			request.shouldBeRemovedOnSend = shouldBeRemovedOnSend;
 			if (request.response) {
@@ -3689,7 +3942,7 @@ export class ChatModel extends Disposable implements IChatModel {
 		modelConfiguration?: IStringDictionary<unknown>,
 		agentHostMetadata?: Record<string, unknown>,
 		insertion?: { readonly index: number; readonly replace?: boolean },
-		artifactRequest?: ArtifactRequestPresentation,
+		artifactRequest?: ArtifactRequestPresentation
 	): ChatRequestModel {
 		const index = insertion?.index ?? this._requests.length;
 		if (!Number.isInteger(index) || index < 0 || index > this._requests.length || (insertion?.replace && index === this._requests.length)) {
@@ -3700,11 +3953,8 @@ export class ChatModel extends Disposable implements IChatModel {
 		if (!insertion) {
 			this.currentEditedFileEvents.clear();
 		}
-		const requestTimestamp = timestamp === undefined
-			? Date.now()
-			: typeof timestamp === 'number' && Number.isFinite(timestamp) && timestamp > 0
-				? timestamp
-				: undefined;
+		const requestTimestamp =
+			timestamp === undefined ? Date.now() : typeof timestamp === 'number' && Number.isFinite(timestamp) && timestamp > 0 ? timestamp : undefined;
 		const request = new ChatRequestModel({
 			restoredId: id,
 			session: this,
@@ -3731,7 +3981,7 @@ export class ChatModel extends Disposable implements IChatModel {
 			systemInitiatedLabel,
 			terminalExecutionId,
 			isTerminalCommand,
-			origin,
+			origin
 		});
 		request.response = new ChatResponseModel({
 			responseContent: [],
@@ -3742,7 +3992,7 @@ export class ChatModel extends Disposable implements IChatModel {
 			isCompleteAddedRequest,
 			codeBlockInfos: undefined,
 			// A request that started elsewhere has been answered since then, not since it was added here.
-			timestamp: requestTimestamp,
+			timestamp: requestTimestamp
 		});
 		this._requests.splice(index, replacedRequest ? 1 : 0, request);
 		markChat(this.sessionResource, ChatPerfMark.RequestUiUpdated);
@@ -3787,7 +4037,12 @@ export class ChatModel extends Disposable implements IChatModel {
 		request.response?.adoptTo(this);
 		this._requests.push(request);
 
-		oldOwner._onDidChange.fire({ kind: 'removeRequest', requestId: request.id, responseId: request.response?.id, reason: ChatRequestRemovalReason.Adoption });
+		oldOwner._onDidChange.fire({
+			kind: 'removeRequest',
+			requestId: request.id,
+			responseId: request.response?.id,
+			reason: ChatRequestRemovalReason.Adoption
+		});
 		this._onDidChange.fire({ kind: 'addRequest', request });
 	}
 
@@ -3800,7 +4055,7 @@ export class ChatModel extends Disposable implements IChatModel {
 				responseContent: [],
 				session: this,
 				requestId: request.id,
-				codeBlockInfos: undefined,
+				codeBlockInfos: undefined
 			});
 		}
 
@@ -3853,7 +4108,7 @@ export class ChatModel extends Disposable implements IChatModel {
 				responseContent: [],
 				session: this,
 				requestId: request.id,
-				codeBlockInfos: undefined,
+				codeBlockInfos: undefined
 			});
 		}
 
@@ -3876,27 +4131,28 @@ export class ChatModel extends Disposable implements IChatModel {
 				const message = {
 					...r.message,
 					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					parts: r.message.parts.map((p: any) => p && 'toJSON' in p ? (p.toJSON as Function)() : p)
+					parts: r.message.parts.map((p: any) => (p && 'toJSON' in p ? (p.toJSON as Function)() : p))
 				};
 				const agent = r.response?.agent;
-				const agentJson = agent && 'toJSON' in agent ? (agent.toJSON as Function)() :
-					agent ? { ...agent } : undefined;
+				const agentJson = agent && 'toJSON' in agent ? (agent.toJSON as Function)() : agent ? { ...agent } : undefined;
 				return {
 					requestId: r.id,
 					message,
 					variableData: IChatRequestVariableData.toExport(r.variableData),
-					response: r.response ?
-						r.response.entireResponse.value.filter(item => item.kind !== 'voiceProgress').map(item => {
-							// Keeping the shape of the persisted data the same for back compat
-							if (item.kind === 'treeData') {
-								return item.treeData;
-							} else if (item.kind === 'markdownContent') {
-								return item.content;
-							} else {
-								// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
-								return item as any; // TODO
-							}
-						})
+					response: r.response
+						? r.response.entireResponse.value
+								.filter(item => item.kind !== 'voiceProgress')
+								.map(item => {
+									// Keeping the shape of the persisted data the same for back compat
+									if (item.kind === 'treeData') {
+										return item.treeData;
+									} else if (item.kind === 'markdownContent') {
+										return item.content;
+									} else {
+										// eslint-disable-next-line local/code-no-any-casts, @typescript-eslint/no-explicit-any
+										return item as any; // TODO
+									}
+								})
 						: undefined,
 					shouldBeRemovedOnSend: r.shouldBeRemovedOnSend,
 					agent: agentJson,
@@ -3915,9 +4171,9 @@ export class ChatModel extends Disposable implements IChatModel {
 					systemInitiatedLabel: r.systemInitiatedLabel,
 					terminalExecutionId: r.terminalExecutionId,
 					origin: r.origin ? serializeChatRequestOrigin(r.origin) : undefined,
-					...r.response?.toJSON(),
+					...r.response?.toJSON()
 				};
-			}),
+			})
 		};
 	}
 
@@ -3930,7 +4186,7 @@ export class ChatModel extends Disposable implements IChatModel {
 			customTitle: this._customTitle,
 			inputState: this.inputModel.toJSON(),
 			workingDirectory: this._workingDirectory?.toString(),
-			sessionCostInfo: this.sessionCostInfo,
+			sessionCostInfo: this.sessionCostInfo
 		};
 	}
 
@@ -3984,11 +4240,12 @@ export function updateRanges(variableData: IChatRequestVariableData, promptText:
 
 export function canMergeMarkdownStrings(md1: IMarkdownString, md2: IMarkdownString): boolean {
 	if (md1.baseUri && md2.baseUri) {
-		const baseUriEquals = md1.baseUri.scheme === md2.baseUri.scheme
-			&& md1.baseUri.authority === md2.baseUri.authority
-			&& md1.baseUri.path === md2.baseUri.path
-			&& md1.baseUri.query === md2.baseUri.query
-			&& md1.baseUri.fragment === md2.baseUri.fragment;
+		const baseUriEquals =
+			md1.baseUri.scheme === md2.baseUri.scheme &&
+			md1.baseUri.authority === md2.baseUri.authority &&
+			md1.baseUri.path === md2.baseUri.path &&
+			md1.baseUri.query === md2.baseUri.query &&
+			md1.baseUri.fragment === md2.baseUri.fragment;
 		if (!baseUriEquals) {
 			return false;
 		}
@@ -3996,9 +4253,7 @@ export function canMergeMarkdownStrings(md1: IMarkdownString, md2: IMarkdownStri
 		return false;
 	}
 
-	return equals(md1.isTrusted, md2.isTrusted) &&
-		md1.supportHtml === md2.supportHtml &&
-		md1.supportThemeIcons === md2.supportThemeIcons;
+	return equals(md1.isTrusted, md2.isTrusted) && md1.supportHtml === md2.supportHtml && md1.supportThemeIcons === md2.supportThemeIcons;
 }
 
 export function isNestedSubagentResponsePart(part: object): boolean {
@@ -4041,7 +4296,13 @@ export function getLegacySubagentMarkdown(parts: readonly IChatProgressResponseC
 			text += `\n${prefix}${index}\n`;
 		} else if (part.kind === 'markdownVuln' || part.kind === 'inlineReference') {
 			text += `${prefix}content`;
-		} else if (part.kind !== 'textEditGroup' && part.kind !== 'notebookEditGroup' && part.kind !== 'undoStop' && part.kind !== 'voiceProgress' && !isNestedSubagentResponsePart(part)) {
+		} else if (
+			part.kind !== 'textEditGroup' &&
+			part.kind !== 'notebookEditGroup' &&
+			part.kind !== 'undoStop' &&
+			part.kind !== 'voiceProgress' &&
+			!isNestedSubagentResponsePart(part)
+		) {
 			finishSegment();
 		}
 	}
@@ -4067,8 +4328,8 @@ export function getLegacySubagentMarkdown(parts: readonly IChatProgressResponseC
 			offset = start + token.raw.length;
 			const value: string = token.type === 'code' ? token.text : token.raw;
 			const references = Array.from(value.matchAll(marker), match => parts[Number(match.groups?.index)]);
-			const onlySubagentMetadata = !value.replace(marker, '').trim()
-				&& references.every(part => part?.kind === 'codeblockUri' && part.subAgentInvocationId && !part.isStandalone);
+			const onlySubagentMetadata =
+				!value.replace(marker, '').trim() && references.every(part => part?.kind === 'codeblockUri' && part.subAgentInvocationId && !part.isStandalone);
 			const isFence = token.type === 'code' && !token.lang && /^ {0,3}```(?:\s*\n|$)/.test(token.raw);
 			if (onlySubagentMetadata && (isFence || token.type === 'paragraph' || token.type === 'space')) {
 				hasMetadata ||= references.length > 0;
@@ -4114,9 +4375,10 @@ export function getCodeCitationsMessage(citations: ReadonlyArray<IChatCodeCitati
 	}
 
 	const licenseTypes = citations.reduce((set, c) => set.add(c.license), new Set<string>());
-	const label = licenseTypes.size === 1 ?
-		localize('codeCitation', "Similar code found with 1 license type", licenseTypes.size) :
-		localize('codeCitations', "Similar code found with {0} license types", licenseTypes.size);
+	const label =
+		licenseTypes.size === 1
+			? localize('codeCitation', 'Similar code found with 1 license type', licenseTypes.size)
+			: localize('codeCitations', 'Similar code found with {0} license types', licenseTypes.size);
 	return label;
 }
 
@@ -4145,14 +4407,14 @@ export function serializeSendOptions(options: IChatSendRequestOptions): ISeriali
 		isSystemInitiated: options.isSystemInitiated,
 		hideFromTranscript: options.hideFromTranscript,
 		systemInitiatedLabel: options.systemInitiatedLabel,
-		terminalExecutionId: options.terminalExecutionId,
+		terminalExecutionId: options.terminalExecutionId
 	};
 }
 
 export enum ChatRequestEditedFileEventKind {
 	Keep = 1,
 	Undo = 2,
-	UserModification = 3,
+	UserModification = 3
 }
 
 export interface IChatAgentEditedFileEvent {
@@ -4173,7 +4435,7 @@ export namespace ChatResponseResource {
 			scheme: ChatResponseResource.scheme,
 			authority: encodeHex(VSBuffer.fromString(sessionResource.toString())),
 			path,
-			query,
+			query
 		});
 	}
 
@@ -4195,7 +4457,7 @@ export namespace ChatResponseResource {
 		return {
 			sessionResource: parseSessionResource(uri),
 			toolCallId: toolCallId,
-			index: Number(index),
+			index: Number(index)
 		};
 	}
 
@@ -4203,7 +4465,8 @@ export namespace ChatResponseResource {
 		try {
 			return URI.parse(decodeHex(uri.authority).toString());
 		} catch (e) {
-			if (e instanceof SyntaxError) { // pre-1.108 local session ID
+			if (e instanceof SyntaxError) {
+				// pre-1.108 local session ID
 				return LocalChatSessionUri.forSession(uri.authority);
 			} else {
 				throw e;
@@ -4212,7 +4475,12 @@ export namespace ChatResponseResource {
 	}
 }
 
-function _logChangesToStateModel(newState: Partial<IChatModelInputState> | undefined, oldState: Partial<IChatModelInputState> | undefined, logger: ILogService, sessionId: string) {
+function _logChangesToStateModel(
+	newState: Partial<IChatModelInputState> | undefined,
+	oldState: Partial<IChatModelInputState> | undefined,
+	logger: ILogService,
+	sessionId: string
+) {
 	if (!canLog(logger.getLevel(), LogLevel.Debug) || newState?.selectedModel?.identifier === oldState?.selectedModel?.identifier) {
 		return;
 	}
@@ -4221,11 +4489,18 @@ function _logChangesToStateModel(newState: Partial<IChatModelInputState> | undef
 	logger.debug(message);
 }
 
-export function logChangesToStateModel(model: IInputModel | undefined, message: string, newState: Partial<IChatModelInputState> | undefined, oldState: Partial<IChatModelInputState> | undefined, logger: ILogService) {
+export function logChangesToStateModel(
+	model: IInputModel | undefined,
+	message: string,
+	newState: Partial<IChatModelInputState> | undefined,
+	oldState: Partial<IChatModelInputState> | undefined,
+	logger: ILogService
+) {
 	if (!canLog(logger.getLevel(), LogLevel.Debug)) {
 		return;
 	}
-	message = [message,
+	message = [
+		message,
 		`model.selectedModel: ${model?.state.get()?.selectedModel?.identifier}`,
 		`new state: ${newState?.selectedModel?.identifier}`,
 		`old state: ${oldState?.selectedModel?.identifier}`,

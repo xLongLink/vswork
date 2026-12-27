@@ -28,7 +28,7 @@ suite('DefaultLinesDiffComputer raw changes', () => {
 		const result = computer.computeDiffWithRawChanges(before, after, options);
 		assert.deepStrictEqual(result, {
 			diff: computer.computeDiff(before, after, options),
-			rawChanges: [0, 2, 4, 6].map(offset => new RangeMapping(new Range(1, offset + 1, 1, offset + 2), new Range(1, offset + 1, 1, offset + 2))),
+			rawChanges: [0, 2, 4, 6].map(offset => new RangeMapping(new Range(1, offset + 1, 1, offset + 2), new Range(1, offset + 1, 1, offset + 2)))
 		});
 	});
 
@@ -38,13 +38,18 @@ suite('DefaultLinesDiffComputer raw changes', () => {
 			const original = new ArrayText(['a a a a']);
 			const modified = new ArrayText(['b b b b']);
 			const result = new DefaultLinesDiffComputer().computeDiffWithRawChanges(original.getLines(), modified.getLines(), {
-				ignoreTrimWhitespace: false, maxComputationTimeMs: 5000, computeMoves: false,
+				ignoreTrimWhitespace: false,
+				maxComputationTimeMs: 5000,
+				computeMoves: false
 			});
 			const edit = new TextEdit(result.rawChanges.map(change => change.toTextEdit(modified)));
-			assert.deepStrictEqual({ hitTimeout: result.diff.hitTimeout, reconstructed: edit.apply(original) }, {
-				hitTimeout: true,
-				reconstructed: 'b b b b',
-			});
+			assert.deepStrictEqual(
+				{ hitTimeout: result.diff.hitTimeout, reconstructed: edit.apply(original) },
+				{
+					hitTimeout: true,
+					reconstructed: 'b b b b'
+				}
+			);
 		} finally {
 			isValid.restore();
 		}
@@ -58,7 +63,7 @@ suite('DefaultLinesDiffComputer raw changes', () => {
 		['first\n\nlast', 'FIRST\n\nLAST'],
 		['a a\nunchanged\nz z', 'b b\nunchanged\ny y'],
 		['\u{1f600}a\u{1f600}a', '\u{1f600}b\u{1f600}b'],
-		['one\ntwo\nthree\nfour', 'three\nfour\none\ntwo'],
+		['one\ntwo\nthree\nfour', 'three\nfour\none\ntwo']
 	]) {
 		test(`raw changes reconstruct ${JSON.stringify(before)} to ${JSON.stringify(after)}`, () => {
 			const computer = new DefaultLinesDiffComputer();
@@ -67,20 +72,27 @@ suite('DefaultLinesDiffComputer raw changes', () => {
 			const modified = new ArrayText(after.split('\n'));
 			const result = computer.computeDiffWithRawChanges(original.getLines(), modified.getLines(), options);
 			const edit = new TextEdit(result.rawChanges.map(change => change.toTextEdit(modified)));
-			assert.deepStrictEqual({
-				diff: result.diff,
-				reconstructed: edit.apply(original),
-			}, {
-				diff: computer.computeDiff(before.split('\n'), after.split('\n'), options),
-				reconstructed: after,
-			});
+			assert.deepStrictEqual(
+				{
+					diff: result.diff,
+					reconstructed: edit.apply(original)
+				},
+				{
+					diff: computer.computeDiff(before.split('\n'), after.split('\n'), options),
+					reconstructed: after
+				}
+			);
 		});
 	}
 
 	test('move detection does not throw when a move starts in the first line of only one side', () => {
 		const original = ['\t\t\t\t// ignore', '\t\t\t}', '\t}', '\t\tthis._recommendations = [];', '\t\tthis._ignoredRecommendations = [];', '\t\t\t\t\t}'];
 		const modified = ['\t\tthis._recommendations = [];', '\t\tthis._ignoredRecommendations = [];', '', '\t\t\t\t// ignore', '\t\t\t}', '\t\t}'];
-		const diff = new DefaultLinesDiffComputer().computeDiff(original, modified, { ignoreTrimWhitespace: false, maxComputationTimeMs: 0, computeMoves: true });
+		const diff = new DefaultLinesDiffComputer().computeDiff(original, modified, {
+			ignoreTrimWhitespace: false,
+			maxComputationTimeMs: 0,
+			computeMoves: true
+		});
 		assert.deepStrictEqual(diff.moves, []);
 	});
 });
@@ -103,19 +115,9 @@ suite('lineRangeMapping', () => {
 	test('Simple', () => {
 		assert.deepStrictEqual(
 			getLineRangeMapping(
-				new RangeMapping(
-					new Range(2, 1, 3, 1),
-					new Range(2, 1, 2, 1)
-				),
-				new ArrayText([
-					'const abc = "helloworld".split("");',
-					'',
-					''
-				]),
-				new ArrayText([
-					'const asciiLower = "helloworld".split("");',
-					''
-				])
+				new RangeMapping(new Range(2, 1, 3, 1), new Range(2, 1, 2, 1)),
+				new ArrayText(['const abc = "helloworld".split("");', '', '']),
+				new ArrayText(['const asciiLower = "helloworld".split("");', ''])
 			).toString(),
 			'{[2,3)->[2,2)}'
 		);
@@ -124,20 +126,9 @@ suite('lineRangeMapping', () => {
 	test('Empty Lines', () => {
 		assert.deepStrictEqual(
 			getLineRangeMapping(
-				new RangeMapping(
-					new Range(2, 1, 2, 1),
-					new Range(2, 1, 4, 1),
-				),
-				new ArrayText([
-					'',
-					'',
-				]),
-				new ArrayText([
-					'',
-					'',
-					'',
-					'',
-				])
+				new RangeMapping(new Range(2, 1, 2, 1), new Range(2, 1, 4, 1)),
+				new ArrayText(['', '']),
+				new ArrayText(['', '', '', ''])
 			).toString(),
 			'{[2,2)->[2,4)}'
 		);
@@ -148,43 +139,76 @@ suite('LinesSliceCharSequence', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	const sequence = new LinesSliceCharSequence(
-		[
-			'line1: foo',
-			'line2: fizzbuzz',
-			'line3: barr',
-			'line4: hello world',
-			'line5: bazz',
-		],
-		new Range(2, 1, 5, 1), true
+		['line1: foo', 'line2: fizzbuzz', 'line3: barr', 'line4: hello world', 'line5: bazz'],
+		new Range(2, 1, 5, 1),
+		true
 	);
 
 	test('translateOffset', () => {
 		assert.deepStrictEqual(
 			{ result: OffsetRange.ofLength(sequence.length).map(offset => sequence.translateOffset(offset).toString()) },
-			({
+			{
 				result: [
-					'(2,1)', '(2,2)', '(2,3)', '(2,4)', '(2,5)', '(2,6)', '(2,7)', '(2,8)', '(2,9)', '(2,10)', '(2,11)',
-					'(2,12)', '(2,13)', '(2,14)', '(2,15)', '(2,16)',
+					'(2,1)',
+					'(2,2)',
+					'(2,3)',
+					'(2,4)',
+					'(2,5)',
+					'(2,6)',
+					'(2,7)',
+					'(2,8)',
+					'(2,9)',
+					'(2,10)',
+					'(2,11)',
+					'(2,12)',
+					'(2,13)',
+					'(2,14)',
+					'(2,15)',
+					'(2,16)',
 
-					'(3,1)', '(3,2)', '(3,3)', '(3,4)', '(3,5)', '(3,6)', '(3,7)', '(3,8)', '(3,9)', '(3,10)', '(3,11)', '(3,12)',
+					'(3,1)',
+					'(3,2)',
+					'(3,3)',
+					'(3,4)',
+					'(3,5)',
+					'(3,6)',
+					'(3,7)',
+					'(3,8)',
+					'(3,9)',
+					'(3,10)',
+					'(3,11)',
+					'(3,12)',
 
-					'(4,1)', '(4,2)', '(4,3)', '(4,4)', '(4,5)', '(4,6)', '(4,7)', '(4,8)', '(4,9)',
-					'(4,10)', '(4,11)', '(4,12)', '(4,13)', '(4,14)', '(4,15)', '(4,16)', '(4,17)',
-					'(4,18)', '(4,19)'
+					'(4,1)',
+					'(4,2)',
+					'(4,3)',
+					'(4,4)',
+					'(4,5)',
+					'(4,6)',
+					'(4,7)',
+					'(4,8)',
+					'(4,9)',
+					'(4,10)',
+					'(4,11)',
+					'(4,12)',
+					'(4,13)',
+					'(4,14)',
+					'(4,15)',
+					'(4,16)',
+					'(4,17)',
+					'(4,18)',
+					'(4,19)'
 				]
-			})
+			}
 		);
 	});
 
 	test('extendToFullLines', () => {
-		assert.deepStrictEqual(
-			{ result: sequence.getText(sequence.extendToFullLines(new OffsetRange(20, 25))) },
-			({ result: 'line3: barr\n' })
-		);
+		assert.deepStrictEqual({ result: sequence.getText(sequence.extendToFullLines(new OffsetRange(20, 25))) }, { result: 'line3: barr\n' });
 
 		assert.deepStrictEqual(
 			{ result: sequence.getText(sequence.extendToFullLines(new OffsetRange(20, 45))) },
-			({ result: 'line3: barr\nline4: hello world\n' })
+			{ result: 'line3: barr\nline4: hello world\n' }
 		);
 	});
 });

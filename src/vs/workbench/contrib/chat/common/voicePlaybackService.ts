@@ -85,7 +85,6 @@ export interface IVoicePlaybackService {
 }
 
 export class VoicePlaybackService extends Disposable implements IVoicePlaybackService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _speakingSession = observableValue<URI | undefined>(this, undefined);
@@ -101,14 +100,14 @@ export class VoicePlaybackService extends Disposable implements IVoicePlaybackSe
 
 	private _activeReplay: CancellationTokenSource | undefined;
 
-	constructor(
-		@ICommandService private readonly commandService: ICommandService,
-	) {
+	constructor(@ICommandService private readonly commandService: ICommandService) {
 		super();
-		this._register(toDisposable(() => {
-			this._activeReplay?.dispose(true);
-			this._activeReplay = undefined;
-		}));
+		this._register(
+			toDisposable(() => {
+				this._activeReplay?.dispose(true);
+				this._activeReplay = undefined;
+			})
+		);
 	}
 
 	notifyPlaybackStart(sessionResource: URI | undefined, transcript: string | undefined): void {
@@ -169,7 +168,7 @@ export class VoicePlaybackService extends Disposable implements IVoicePlaybackSe
 		this._speakingSession.set(sessionResource, undefined);
 		await this.commandService.executeCommand('_chat.voicePlayback.replay', {
 			sessionId: sessionResource.toString(),
-			transcript: entry.transcript,
+			transcript: entry.transcript
 		});
 	}
 
@@ -177,7 +176,7 @@ export class VoicePlaybackService extends Disposable implements IVoicePlaybackSe
 		this._activeReplay?.dispose(true);
 		this._activeReplay = undefined;
 		void this.commandService.executeCommand('_chat.voicePlayback.stop', {
-			sessionId: sessionResource?.toString(),
+			sessionId: sessionResource?.toString()
 		});
 		const current = this._speakingSession.get();
 		if (!sessionResource || current?.toString() === sessionResource.toString()) {

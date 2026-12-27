@@ -11,7 +11,15 @@ import { isErrorWithActions, toErrorMessage } from '../../../../base/common/erro
 import { Disposable, DisposableMap, DisposableStore, IDisposable, MutableDisposable, toDisposable, IReference } from '../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../base/common/map.js';
 import { IArtifactModel } from '../../../../platform/artifactIntegrations/common/artifactIntegration.js';
-import { derived, IObservable, IReader, ISettableObservable, observableValue, recomputeInitiallyAndOnChange, waitForState } from '../../../../base/common/observable.js';
+import {
+	derived,
+	IObservable,
+	IReader,
+	ISettableObservable,
+	observableValue,
+	recomputeInitiallyAndOnChange,
+	waitForState
+} from '../../../../base/common/observable.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
 import { URI } from '../../../../base/common/uri.js';
 import { hasKey } from '../../../../base/common/types.js';
@@ -23,10 +31,63 @@ import { ChatAgentLocation } from '../../chat/common/constants.js';
 import { IChatWidgetHistoryService } from '../../chat/common/widget/chatWidgetHistoryService.js';
 import { dedupeMigratedCopilotCliSessions } from '../../chat/browser/copilotCliEventsUri.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
-import { ICanvasSessionDraft, IChatDeletedEvent, ISessionCanvasClosedEvent, ISessionChatMoveTarget, ICreateNewChatInSessionOptions, ICreateNewSessionOptions, ICreateNewSessionSlotOptions, IDeferredNewSessionRequestOptions, INewSessionDraftSlot, INewSessionRequestAcceptedEvent, INewSessionRequestDispatchedEvent, INewSessionRequestEndedEvent, IManagedSessionWorktree, IMarkSessionReadOptions, IProviderSessionType, ISendRequestOptions, ISendRequestSentEvent, ISessionChange, ISessionsChangeEvent, ISessionsManagementService, NewSessionRequestOptions, WorkspaceNotTrustedError, getSessionChatOfResource } from '../common/sessionsManagement.js';
+import {
+	ICanvasSessionDraft,
+	IChatDeletedEvent,
+	ISessionCanvasClosedEvent,
+	ISessionChatMoveTarget,
+	ICreateNewChatInSessionOptions,
+	ICreateNewSessionOptions,
+	ICreateNewSessionSlotOptions,
+	IDeferredNewSessionRequestOptions,
+	INewSessionDraftSlot,
+	INewSessionRequestAcceptedEvent,
+	INewSessionRequestDispatchedEvent,
+	INewSessionRequestEndedEvent,
+	IManagedSessionWorktree,
+	IMarkSessionReadOptions,
+	IProviderSessionType,
+	ISendRequestOptions,
+	ISendRequestSentEvent,
+	ISessionChange,
+	ISessionsChangeEvent,
+	ISessionsManagementService,
+	NewSessionRequestOptions,
+	WorkspaceNotTrustedError,
+	getSessionChatOfResource
+} from '../common/sessionsManagement.js';
 import { ISessionsProvidersChangeEvent, ISessionsProvidersService } from './sessionsProvidersService.js';
-import { IChatMovedEvent, IDeleteChatOptions, type IForkChatOptions, type INestedChatWorkspace, IPreparedNewSession, NestedChatWorkspaceError, SessionMoveRefusedError, ISessionChangeEvent, ISessionChangesetOperationInvokedEvent, ISessionCreationTarget, type ISessionReplacedEvent, ISessionsProvider, type ISessionsProviderCreateSessionOptions, type SessionResourceResolveReason } from '../common/sessionsProvider.js';
-import { ChatModelSource, IChat, ISession, ISessionCanvas, ISessionCanvasDefinition, ISessionWorkspace, ISideChatSelection, isActiveSessionStatus, SESSION_WORKSPACE_GROUP_REMOTE, SessionStatus, ISessionType, type SessionCanvasDefinitionSnapshot, getChatHarness } from '../../../services/sessions/common/session.js';
+import {
+	IChatMovedEvent,
+	IDeleteChatOptions,
+	type IForkChatOptions,
+	type INestedChatWorkspace,
+	IPreparedNewSession,
+	NestedChatWorkspaceError,
+	SessionMoveRefusedError,
+	ISessionChangeEvent,
+	ISessionChangesetOperationInvokedEvent,
+	ISessionCreationTarget,
+	type ISessionReplacedEvent,
+	ISessionsProvider,
+	type ISessionsProviderCreateSessionOptions,
+	type SessionResourceResolveReason
+} from '../common/sessionsProvider.js';
+import {
+	ChatModelSource,
+	IChat,
+	ISession,
+	ISessionCanvas,
+	ISessionCanvasDefinition,
+	ISessionWorkspace,
+	ISideChatSelection,
+	isActiveSessionStatus,
+	SESSION_WORKSPACE_GROUP_REMOTE,
+	SessionStatus,
+	ISessionType,
+	type SessionCanvasDefinitionSnapshot,
+	getChatHarness
+} from '../../../services/sessions/common/session.js';
 import type { ICanvasOpenOptions, ICanvasReference } from '../../../common/canvasReference.js';
 import { getCanvasDefinitionInstanceId } from '../../canvases/common/canvas.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
@@ -48,13 +109,12 @@ interface INewSessionDraftSlotOperations {
 }
 
 class NewSessionDraftSlot implements INewSessionDraftSlot, IDisposable {
-
 	constructor(
 		readonly id: string,
 		readonly newSession: ISettableObservable<ISession | undefined>,
 		readonly readoptOnFailure: ((session: ISession) => boolean) | undefined,
-		private readonly _operations: INewSessionDraftSlotOperations,
-	) { }
+		private readonly _operations: INewSessionDraftSlotOperations
+	) {}
 
 	createNewSession(folderUri: URI, options?: ICreateNewSessionOptions): ISession {
 		return this._operations.createNewSession(this, folderUri, options);
@@ -88,10 +148,11 @@ interface INewSessionOwnership {
 }
 
 export class SessionsManagementService extends Disposable implements ISessionsManagementService {
-
 	declare readonly _serviceBrand: undefined;
 
-	get archivedSessionItems() { return this.chatSessionsService.archivedSessionItems; }
+	get archivedSessionItems() {
+		return this.chatSessionsService.archivedSessionItems;
+	}
 
 	acquireArchivedSessionItems(): IDisposable {
 		return this.chatSessionsService.acquireArchivedSessionItems();
@@ -150,7 +211,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		createNewSession: (slot, folderUri, options) => this._createNewSession(slot, folderUri, options),
 		createQuickChat: (slot, options) => this._createQuickChat(slot, options),
 		discardNewSession: (slot, session) => this._discardNewSession(slot, session),
-		disposeSlot: slot => this._disposeSlot(slot),
+		disposeSlot: slot => this._disposeSlot(slot)
 	};
 	private readonly _defaultSlot = new NewSessionDraftSlot('composer', this._newSession, undefined, this._slotOperations);
 	readonly defaultNewSessionSlot: INewSessionDraftSlot = this._defaultSlot;
@@ -178,7 +239,12 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	private readonly _providerListeners = this._register(new DisposableMap<string, IDisposable>());
 	private readonly _disposeCts = this._register(new CancellationTokenSource());
 	private readonly _unlistedNewSessions = new ResourceMap<ISession>();
-	private readonly _inFlightNewSessionRequests = new ResourceMap<{ readonly session: ISession; readonly input?: Pick<ISendRequestOptions, 'query' | 'attachedContext'>; readonly published: boolean; count: number }>();
+	private readonly _inFlightNewSessionRequests = new ResourceMap<{
+		readonly session: ISession;
+		readonly input?: Pick<ISendRequestOptions, 'query' | 'attachedContext'>;
+		readonly published: boolean;
+		count: number;
+	}>();
 	/**
 	 * Chat resources for which this service has just kicked off a
 	 * `provider.sendRequest` and will emit `_onDidSendRequest` manually after
@@ -197,15 +263,17 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		@IStorageService private readonly storageService: IStorageService,
 		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
 		@INotificationService private readonly notificationService: INotificationService,
-		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
+		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService
 	) {
 		super();
 
 		// Subscribe to provider changes for session and session type updates
-		this._register(this.sessionsProvidersService.onDidChangeProviders(e => {
-			this._onProvidersChanged(e);
-			this._updateSessionTypes();
-		}));
+		this._register(
+			this.sessionsProvidersService.onDidChangeProviders(e => {
+				this._onProvidersChanged(e);
+				this._updateSessionTypes();
+			})
+		);
 		this._subscribeToProviders(this.sessionsProvidersService.getProviders({ includeSessionBackends: true }));
 		this._sessionTypes = this._collectSessionTypes();
 
@@ -216,21 +284,23 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		// UI. Sends originating from {@link sendRequest} and
 		// {@link sendNewChatRequest} are deduplicated via
 		// {@link _pendingSendChatResources}.
-		this._register(this.chatService.onDidSubmitRequest(({ chatSessionResource, message, attachedContext }) => {
-			if (this._pendingSendChatResources.has(chatSessionResource.toString())) {
-				return;
-			}
-			const ownedChat = this.getSessionForChatResource(chatSessionResource);
-			if (ownedChat) {
-				this._onDidSendRequest.fire({
-					session: ownedChat.session,
-					chat: ownedChat.chat,
-					isNewSession: false,
-					isNewChat: false,
-					options: { query: message?.text ?? '', attachedContext },
-				});
-			}
-		}));
+		this._register(
+			this.chatService.onDidSubmitRequest(({ chatSessionResource, message, attachedContext }) => {
+				if (this._pendingSendChatResources.has(chatSessionResource.toString())) {
+					return;
+				}
+				const ownedChat = this.getSessionForChatResource(chatSessionResource);
+				if (ownedChat) {
+					this._onDidSendRequest.fire({
+						session: ownedChat.session,
+						chat: ownedChat.chat,
+						isNewSession: false,
+						isNewChat: false,
+						options: { query: message?.text ?? '', attachedContext }
+					});
+				}
+			})
+		);
 	}
 
 	private _onProvidersChanged(e: ISessionsProvidersChangeEvent): void {
@@ -254,7 +324,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		const changes: ISessionChange[] = [
 			...e.added.map(session => ({ session, kind: 'added' as const })),
 			...e.removed.map(session => ({ session, kind: 'removed' as const })),
-			...e.changed.map(session => ({ session, kind: 'changed' as const })),
+			...e.changed.map(session => ({ session, kind: 'changed' as const }))
 		];
 		// Also an empty batch, such as a provider's invalidation of what it lists, which those waiting for a session look up again on
 		this._onDidChangeSession.fire(changes);
@@ -301,7 +371,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		this._fireDidChangeSessions({
 			added: [],
 			removed: from.sessionId === to.sessionId ? [] : [from],
-			changed: [to],
+			changed: [to]
 		});
 	}
 
@@ -365,7 +435,8 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		return resource;
 	}
 
-	getSessions(options?: { readonly includeHidden?: boolean }): ISession[] {		// Dedup only affects the displayed list; lookups (`getSession`,
+	getSessions(options?: { readonly includeHidden?: boolean }): ISession[] {
+		// Dedup only affects the displayed list; lookups (`getSession`,
 		// `getSessionForChatResource`) use every session, unscoped and undeduped, so a hidden row can
 		// still be resolved by resource, and {@link resolveSessionResource} redirects
 		// it to its agent-host twin when it is opened.
@@ -391,13 +462,12 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		if (entry) {
 			entry.count++;
 		} else {
-			const published = !this._getMergedSessions().some(candidate =>
-				this.uriIdentityService.extUri.isEqual(candidate.resource, session.resource));
+			const published = !this._getMergedSessions().some(candidate => this.uriIdentityService.extUri.isEqual(candidate.resource, session.resource));
 			this._inFlightNewSessionRequests.set(session.resource, {
 				session,
 				input: options ? { query: options.query, attachedContext: options.attachedContext?.slice() } : undefined,
 				published,
-				count: 1,
+				count: 1
 			});
 			if (published) {
 				this._fireDidChangeSessions({ added: [session], removed: [], changed: [] });
@@ -410,10 +480,9 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 				this._inFlightNewSessionRequests.delete(session.resource);
 				if (current.published) {
 					const listedSession = this._getMergedSessions().find(candidate =>
-						this.uriIdentityService.extUri.isEqual(candidate.resource, session.resource));
-					this._fireDidChangeSessions(listedSession
-						? { added: [], removed: [], changed: [listedSession] }
-						: { added: [], removed: [], changed: [] });
+						this.uriIdentityService.extUri.isEqual(candidate.resource, session.resource)
+					);
+					this._fireDidChangeSessions(listedSession ? { added: [], removed: [], changed: [listedSession] } : { added: [], removed: [], changed: [] });
 				}
 			} else if (current) {
 				current.count--;
@@ -466,9 +535,8 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		// Providers match resources exactly. Where the scheme's file system ignores path casing, also find a case variant.
 		const extUri = this.uriIdentityService.extUri;
 		if (extUri.ignorePathCasing(resource)) {
-			return this._getAllSessions().find(s =>
-				extUri.isEqual(s.resource, resource)
-				|| s.previousIdentities?.some(previous => extUri.isEqual(previous.resource, resource))
+			return this._getAllSessions().find(
+				s => extUri.isEqual(s.resource, resource) || s.previousIdentities?.some(previous => extUri.isEqual(previous.resource, resource))
 			);
 		}
 		return undefined;
@@ -543,9 +611,10 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	}
 
 	private _isTargetAvailable(sessionTypes: readonly IProviderSessionType[], options?: ICreateNewSessionOptions): boolean {
-		return sessionTypes.some(candidate =>
-			(!options?.providerId || candidate.providerId === options.providerId)
-			&& (!options?.sessionTypeId || candidate.sessionType.id === options.sessionTypeId)
+		return sessionTypes.some(
+			candidate =>
+				(!options?.providerId || candidate.providerId === options.providerId) &&
+				(!options?.sessionTypeId || candidate.sessionType.id === options.sessionTypeId)
 		);
 	}
 
@@ -570,7 +639,9 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		if (workspace.group !== SESSION_WORKSPACE_GROUP_REMOTE) {
 			return undefined;
 		}
-		return this.sessionsProvidersService.getProvider(providerId)?.label ?? localize('sessionsManagement.remoteAgentEnvironment', "Remote Agent Environment");
+		return (
+			this.sessionsProvidersService.getProvider(providerId)?.label ?? localize('sessionsManagement.remoteAgentEnvironment', 'Remote Agent Environment')
+		);
 	}
 
 	private _collectSessionTypes(): ISessionType[] {
@@ -645,7 +716,12 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	}
 
 	createNewSessionSlot(options?: ICreateNewSessionSlotOptions): INewSessionDraftSlot & IDisposable {
-		const slot = new NewSessionDraftSlot(generateUuid(), observableValue<ISession | undefined>(this, undefined), options?.readoptOnFailure, this._slotOperations);
+		const slot = new NewSessionDraftSlot(
+			generateUuid(),
+			observableValue<ISession | undefined>(this, undefined),
+			options?.readoptOnFailure,
+			this._slotOperations
+		);
 		this._slots.add(slot);
 		return slot;
 	}
@@ -725,7 +801,10 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	 * given folder. Includes that provider's resolved workspace so headless
 	 * callers can enforce provider-specific trust without resolving it again.
 	 */
-	private _resolveProviderForNewSession(folderUri: URI, options?: ICreateNewSessionOptions): { provider: ISessionsProvider; sessionTypeId: string; workspace: ISessionWorkspace } {
+	private _resolveProviderForNewSession(
+		folderUri: URI,
+		options?: ICreateNewSessionOptions
+	): { provider: ISessionsProvider; sessionTypeId: string; workspace: ISessionWorkspace } {
 		const defaultFolder = getRequestedSessionFolders(folderUri, options?.folders, options?.workspaceConfig?.folders)[0];
 		if (!defaultFolder || !this.uriIdentityService.extUri.isEqual(defaultFolder, folderUri)) {
 			throw new Error(`The session folder ${folderUri.toString()} is not the default folder of the session's folders.`);
@@ -734,20 +813,14 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		let provider: ISessionsProvider | undefined;
 		let workspace: ISessionWorkspace | undefined;
 		let sessionTypeId: string | undefined;
-		const requiresWorktreeConfiguration = options?.isolationMode === 'worktree'
-			|| options?.branch !== undefined
-			|| options?.pullRequestUrl !== undefined;
+		const requiresWorktreeConfiguration = options?.isolationMode === 'worktree' || options?.branch !== undefined || options?.pullRequestUrl !== undefined;
 		const resolveSessionTypeId = (candidate: ISessionsProvider): string | undefined => {
 			const sessionTypes = candidate.getSessionTypes(folderUri);
 			if (options?.sessionTypeId) {
 				const requested = sessionTypes.find(type => type.id === options.sessionTypeId);
-				return requested && (!requiresWorktreeConfiguration || requested.supportsWorktreeConfiguration === true)
-					? requested.id
-					: undefined;
+				return requested && (!requiresWorktreeConfiguration || requested.supportsWorktreeConfiguration === true) ? requested.id : undefined;
 			}
-			return (requiresWorktreeConfiguration
-				? sessionTypes.find(type => type.supportsWorktreeConfiguration === true)
-				: sessionTypes[0])?.id;
+			return (requiresWorktreeConfiguration ? sessionTypes.find(type => type.supportsWorktreeConfiguration === true) : sessionTypes[0])?.id;
 		};
 
 		if (options?.providerId) {
@@ -785,9 +858,11 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 				break;
 			}
 			if (!provider || !workspace) {
-				throw new Error(requiresWorktreeConfiguration
-					? `No sessions provider supports worktree configuration for folder '${folderUri.toString()}'`
-					: `No sessions provider can resolve folder '${folderUri.toString()}'`);
+				throw new Error(
+					requiresWorktreeConfiguration
+						? `No sessions provider supports worktree configuration for folder '${folderUri.toString()}'`
+						: `No sessions provider can resolve folder '${folderUri.toString()}'`
+				);
 			}
 		}
 		if (!sessionTypeId) {
@@ -811,10 +886,13 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	createAutomationSession(folderUri: URI, options?: ICreateNewSessionOptions): ISession {
 		const { provider, sessionTypeId } = this._resolveProviderForNewSession(folderUri, options);
 		if (provider.automations?.catalogueState.get() !== 'ready') {
-			throw new Error(localize('automationProviderUnavailable', "The selected provider does not currently provide Automation configuration."));
+			throw new Error(localize('automationProviderUnavailable', 'The selected provider does not currently provide Automation configuration.'));
 		}
 		const previousAutomationSession = this._automationSession.get();
-		const session = provider.createNewSession(folderUri, sessionTypeId, { ...this._providerCreateSessionOptions(provider, sessionTypeId, options), isAutomationDraft: true });
+		const session = provider.createNewSession(folderUri, sessionTypeId, {
+			...this._providerCreateSessionOptions(provider, sessionTypeId, options),
+			isAutomationDraft: true
+		});
 		if (previousAutomationSession && previousAutomationSession.sessionId !== session.sessionId) {
 			this._getProvider(previousAutomationSession)?.deleteNewSession(previousAutomationSession.sessionId);
 		}
@@ -897,10 +975,13 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	createAutomationQuickChat(options?: ICreateNewSessionOptions): ISession {
 		const { provider, sessionTypeId } = this._resolveProviderForQuickChat(options);
 		if (provider.automations?.catalogueState.get() !== 'ready') {
-			throw new Error(localize('automationProviderUnavailable', "The selected provider does not currently provide Automation configuration."));
+			throw new Error(localize('automationProviderUnavailable', 'The selected provider does not currently provide Automation configuration.'));
 		}
 		const previousAutomationSession = this._automationSession.get();
-		const session = provider.createQuickChat(sessionTypeId, { ...this._providerCreateSessionOptions(provider, sessionTypeId, options), isAutomationDraft: true });
+		const session = provider.createQuickChat(sessionTypeId, {
+			...this._providerCreateSessionOptions(provider, sessionTypeId, options),
+			isAutomationDraft: true
+		});
 		if (previousAutomationSession && previousAutomationSession.sessionId !== session.sessionId) {
 			this._getProvider(previousAutomationSession)?.deleteNewSession(previousAutomationSession.sessionId);
 		}
@@ -908,7 +989,11 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		return session;
 	}
 
-	private _providerCreateSessionOptions(provider: ISessionsProvider, sessionTypeId: string, options: ICreateNewSessionOptions | undefined): ISessionsProviderCreateSessionOptions {
+	private _providerCreateSessionOptions(
+		provider: ISessionsProvider,
+		sessionTypeId: string,
+		options: ICreateNewSessionOptions | undefined
+	): ISessionsProviderCreateSessionOptions {
 		const sessionTemplate = options?.sessionTemplate ?? options?.automationConfiguration?.sessionTemplate;
 		if (sessionTemplate && provider.supportsAutomationSessionConfiguration !== true) {
 			throw new Error(`Sessions provider '${provider.id}' does not support Automation session templates.`);
@@ -925,23 +1010,23 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		if (options?.permissionId && provider.supportsPermissionsForCreation !== true) {
 			throw new Error(`Sessions provider '${provider.id}' does not support permission '${options.permissionId}' for session type '${sessionTypeId}'.`);
 		}
-		const automationConfiguration = sessionTemplate
-			? { sessionTemplate }
-			: options?.automationConfiguration;
+		const automationConfiguration = sessionTemplate ? { sessionTemplate } : options?.automationConfiguration;
 		return {
 			metadata: options?.metadata,
 			...(options?.createdBySession ? { createdBySession: options.createdBySession } : {}),
 			...(options?.workspaceConfig ? { workspaceConfig: options.workspaceConfig } : {}),
 			...(options?.folders ? { folders: options.folders } : {}),
-			...(options?.modelId && options.modelConfiguration ? {
-				modelId: options.modelId,
-				modelConfiguration: options.modelConfiguration,
-			} : {}),
+			...(options?.modelId && options.modelConfiguration
+				? {
+						modelId: options.modelId,
+						modelConfiguration: options.modelConfiguration
+					}
+				: {}),
 			...(options?.permissionId ? { permissionId: options.permissionId } : {}),
 			...(options?.modeId ? { modeId: options.modeId } : {}),
 			...(options?.pullRequestUrl ? { pullRequestUrl: options.pullRequestUrl } : {}),
 			...(automationConfiguration ? { automationConfiguration } : {}),
-			...(options?.draftConfiguration ? { draftConfiguration: options.draftConfiguration } : {}),
+			...(options?.draftConfiguration ? { draftConfiguration: options.draftConfiguration } : {})
 		};
 	}
 
@@ -971,7 +1056,9 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		if (!options?.forceNew) {
 			// Reuse only a draft using the requested harness; a different harness needs a chat of its own.
 			const requestedHarness = options?.harness ?? session.harness;
-			const existingUntitled = session.chats.get().find(c => c.status.get() === SessionStatus.Untitled && getChatHarness(session, c) === requestedHarness);
+			const existingUntitled = session.chats
+				.get()
+				.find(c => c.status.get() === SessionStatus.Untitled && getChatHarness(session, c) === requestedHarness);
 			if (existingUntitled) {
 				return existingUntitled;
 			}
@@ -999,7 +1086,13 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		return provider.forkChat(session.sessionId, sourceChat, turnId, options);
 	}
 
-	async createSideChatInSession(session: ISession, sourceChat: URI, turnId: string, selection?: ISideChatSelection, includeSourceContext?: boolean): Promise<IChat> {
+	async createSideChatInSession(
+		session: ISession,
+		sourceChat: URI,
+		turnId: string,
+		selection?: ISideChatSelection,
+		includeSourceContext?: boolean
+	): Promise<IChat> {
 		const provider = this._getProvider(session);
 		if (!provider) {
 			throw new Error(`Provider '${session.providerId}' not found for session '${session.sessionId}'`);
@@ -1018,7 +1111,9 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 
 		const isNewSessionRequest = session.status.get() === SessionStatus.Untitled;
 		if (isNewSessionRequest && !provider.sessionTypes.some(type => type.id === session.sessionType)) {
-			throw new Error(localize('newSession.typeUnavailable', "{0} is no longer available for new sessions. Choose an available agent to try again.", provider.label));
+			throw new Error(
+				localize('newSession.typeUnavailable', '{0} is no longer available for new sessions. Choose an available agent to try again.', provider.label)
+			);
 		}
 		const inFlightRequest = new MutableDisposable<IDisposable>();
 		if (isNewSessionRequest) {
@@ -1030,14 +1125,18 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 			let started: ISession | undefined;
 			let error: unknown;
 			void this._prepareAndSendNewChatRequestInBackground(provider, session, options, ownership, inFlightRequest)
-				.then(startedSession => { started = startedSession; })
+				.then(startedSession => {
+					started = startedSession;
+				})
 				.catch(e => {
 					error = e;
 					if (!isCancellationError(e) && !(e instanceof WorkspaceNotTrustedError)) {
 						this.logService.error('[SessionsManagement] Failed to send background request:', e);
 						// An independent slot's host reports its own failures (onDidEndNewSessionRequest).
 						if (!ownership || ownership.owner === this._defaultSlot) {
-							this.notificationService.error(isErrorWithActions(e) ? e : localize('newSession.sendFailed', "Failed to start session: {0}", toErrorMessage(e)));
+							this.notificationService.error(
+								isErrorWithActions(e) ? e : localize('newSession.sendFailed', 'Failed to start session: {0}', toErrorMessage(e))
+							);
 						}
 					}
 				})
@@ -1176,7 +1275,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 					this._onDidDispatchNewSessionRequest.fire({ session, owner: ownership.owner });
 				}
 				options.onDidCreateResponse?.(response, kind);
-			},
+			}
 		};
 	}
 
@@ -1226,7 +1325,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		session: ISession,
 		requestActivity: MutableDisposable<IDisposable> | undefined,
 		replaceCurrentDraft: boolean,
-		query: string,
+		query: string
 	): Promise<{ provider: ISessionsProvider; session: ISession }> {
 		if (!provider.prepareNewSession) {
 			return { provider, session };
@@ -1238,16 +1337,20 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		const draftSlot = originalOwnership?.state === 'draft' ? originalOwnership.owner : this._defaultSlot;
 		const preparationTokenSource = new CancellationTokenSource(this._disposeCts.token);
 		const preparationListeners = new DisposableStore();
-		preparationListeners.add(this.onDidReplaceNewDraftSession(({ from }) => {
-			if (from.sessionId === originalSession.sessionId) {
-				preparationTokenSource.cancel();
-			}
-		}));
-		preparationListeners.add(this.onDidDiscardNewSession(discarded => {
-			if (discarded.sessionId === originalSession.sessionId) {
-				preparationTokenSource.cancel();
-			}
-		}));
+		preparationListeners.add(
+			this.onDidReplaceNewDraftSession(({ from }) => {
+				if (from.sessionId === originalSession.sessionId) {
+					preparationTokenSource.cancel();
+				}
+			})
+		);
+		preparationListeners.add(
+			this.onDidDiscardNewSession(discarded => {
+				if (discarded.sessionId === originalSession.sessionId) {
+					preparationTokenSource.cancel();
+				}
+			})
+		);
 		let prepared: IPreparedNewSession;
 		try {
 			prepared = await provider.prepareNewSession(session.sessionId, preparationTokenSource.token, query);
@@ -1277,9 +1380,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 			throw new CancellationError();
 		}
 
-		const preparedRequestActivity = requestActivity
-			? preparedProvider.startNewSessionRequest?.(preparedSession.sessionId)
-			: undefined;
+		const preparedRequestActivity = requestActivity ? preparedProvider.startNewSessionRequest?.(preparedSession.sessionId) : undefined;
 		provider.deleteNewSession(originalSession.sessionId);
 		if (requestActivity) {
 			requestActivity.value = preparedRequestActivity;
@@ -1305,7 +1406,12 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	 * If the send or any configuration setter fails, the stranded draft is
 	 * disposed through its provider and the error is rethrown.
 	 */
-	async createAndSendNewChatRequest(folderUri: URI, options: NewSessionRequestOptions, createOptions?: ICreateNewSessionOptions, token: CancellationToken = CancellationToken.None): Promise<ISession | undefined> {
+	async createAndSendNewChatRequest(
+		folderUri: URI,
+		options: NewSessionRequestOptions,
+		createOptions?: ICreateNewSessionOptions,
+		token: CancellationToken = CancellationToken.None
+	): Promise<ISession | undefined> {
 		const { provider, sessionTypeId, workspace } = this._resolveProviderForNewSession(folderUri, createOptions);
 		if (workspace.requiresWorkspaceTrust) {
 			for (const folder of getRequestedSessionFolders(folderUri, createOptions?.folders, createOptions?.workspaceConfig?.folders)) {
@@ -1328,16 +1434,29 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 				provider.deleteNewSession(session.sessionId);
 				throw error;
 			}
-			const supportsWorktreeConfiguration = provider.getSessionTypes(folderUri)
-				.find(sessionType => sessionType.id === sessionTypeId)?.supportsWorktreeConfiguration === true;
-			return await this._configureAndSendNewSession(provider, session, options, createOptions, supportsWorktreeConfiguration, token, folderUri, requestActivity);
+			const supportsWorktreeConfiguration =
+				provider.getSessionTypes(folderUri).find(sessionType => sessionType.id === sessionTypeId)?.supportsWorktreeConfiguration === true;
+			return await this._configureAndSendNewSession(
+				provider,
+				session,
+				options,
+				createOptions,
+				supportsWorktreeConfiguration,
+				token,
+				folderUri,
+				requestActivity
+			);
 		} finally {
 			requestActivity.dispose();
 			this._unlistedNewSessions.delete(session.resource);
 		}
 	}
 
-	async createAndSendQuickChatRequest(options: ISendRequestOptions, createOptions?: ICreateNewSessionOptions, token: CancellationToken = CancellationToken.None): Promise<ISession | undefined> {
+	async createAndSendQuickChatRequest(
+		options: ISendRequestOptions,
+		createOptions?: ICreateNewSessionOptions,
+		token: CancellationToken = CancellationToken.None
+	): Promise<ISession | undefined> {
 		const { provider, sessionTypeId } = this._resolveProviderForQuickChat(createOptions);
 		const session = provider.createQuickChat(sessionTypeId, this._providerCreateSessionOptions(provider, sessionTypeId, createOptions));
 		try {
@@ -1357,7 +1476,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		supportsWorktreeConfiguration: boolean,
 		token: CancellationToken,
 		folderUri?: URI,
-		requestActivity?: MutableDisposable<IDisposable>,
+		requestActivity?: MutableDisposable<IDisposable>
 	): Promise<ISession | undefined> {
 		const inFlightRequest = this.trackInFlightNewSessionRequest(session);
 		try {
@@ -1396,7 +1515,10 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		if (!provider || this._ownership.get(session.sessionId)?.state !== 'draft') {
 			throw new Error('The saved draft is no longer available for configuration.');
 		}
-		if ((options.isolationMode && !provider.setWorktreeConfiguration && !provider.setIsolationMode) || (options.branch && !provider.setWorktreeConfiguration && !provider.setBranch)) {
+		if (
+			(options.isolationMode && !provider.setWorktreeConfiguration && !provider.setIsolationMode) ||
+			(options.branch && !provider.setWorktreeConfiguration && !provider.setBranch)
+		) {
 			throw new Error('The provider cannot restore the saved draft workspace configuration.');
 		}
 		await this._configureNewSession(provider, session, options, true, token, session.workspace.get()?.folders[0]?.root);
@@ -1408,7 +1530,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		createOptions: ICreateNewSessionOptions | undefined,
 		supportsWorktreeConfiguration: boolean,
 		token: CancellationToken,
-		folderUri: URI | undefined,
+		folderUri: URI | undefined
 	): Promise<void> {
 		if (createOptions?.modelId) {
 			const resolvedModelId = await this._waitForRequestedModel(provider, session, createOptions.modelId, token, folderUri);
@@ -1422,10 +1544,13 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		}
 		if (supportsWorktreeConfiguration && (createOptions?.isolationMode || createOptions?.branch)) {
 			if (provider.setWorktreeConfiguration) {
-				await raceCancellationError(provider.setWorktreeConfiguration(session.sessionId, {
-					isolationMode: createOptions.isolationMode,
-					branch: createOptions.branch,
-				}), token);
+				await raceCancellationError(
+					provider.setWorktreeConfiguration(session.sessionId, {
+						isolationMode: createOptions.isolationMode,
+						branch: createOptions.branch
+					}),
+					token
+				);
 			} else {
 				if (createOptions.isolationMode && provider.setIsolationMode) {
 					await raceCancellationError(provider.setIsolationMode(session.sessionId, createOptions.isolationMode), token);
@@ -1437,7 +1562,13 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		}
 	}
 
-	private async _waitForRequestedModel(provider: ISessionsProvider, session: ISession, modelId: string, token: CancellationToken, folderUri?: URI): Promise<string> {
+	private async _waitForRequestedModel(
+		provider: ISessionsProvider,
+		session: ISession,
+		modelId: string,
+		token: CancellationToken,
+		folderUri?: URI
+	): Promise<string> {
 		const resolveCurrent = () => provider.getModelsSnapshot(session.sessionId, modelId).desiredModelResolution;
 		const initial = resolveCurrent();
 		if (initial.kind === 'available') {
@@ -1479,17 +1610,21 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 				}
 			};
 			disposables.add(provider.onDidChangeModels(check));
-			disposables.add(provider.onDidChangeSessionTypes(() => {
-				const sessionTypes = folderUri ? provider.getSessionTypes(folderUri) : provider.sessionTypes;
-				if (!sessionTypes.some(type => type.id === session.sessionType)) {
-					finish(new Error(`Session type '${session.sessionType}' is no longer available for sessions provider '${provider.id}'`));
-				}
-			}));
-			disposables.add(this.sessionsProvidersService.onDidChangeProviders(event => {
-				if (event.removed.includes(provider)) {
-					finish(new Error(`Sessions provider '${provider.id}' is no longer available`));
-				}
-			}));
+			disposables.add(
+				provider.onDidChangeSessionTypes(() => {
+					const sessionTypes = folderUri ? provider.getSessionTypes(folderUri) : provider.sessionTypes;
+					if (!sessionTypes.some(type => type.id === session.sessionType)) {
+						finish(new Error(`Session type '${session.sessionType}' is no longer available for sessions provider '${provider.id}'`));
+					}
+				})
+			);
+			disposables.add(
+				this.sessionsProvidersService.onDidChangeProviders(event => {
+					if (event.removed.includes(provider)) {
+						finish(new Error(`Sessions provider '${provider.id}' is no longer available`));
+					}
+				})
+			);
 			disposables.add(token.onCancellationRequested(() => finish(new CancellationError())));
 			disposables.add(this._disposeCts.token.onCancellationRequested(() => finish(new CancellationError())));
 			check();
@@ -1501,16 +1636,35 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		super.dispose();
 	}
 
-	private async _prepareAndSendNewChatRequestInBackground(provider: ISessionsProvider, session: ISession, options: ISendRequestOptions, ownership: INewSessionOwnership | undefined, inFlightRequest: MutableDisposable<IDisposable>): Promise<ISession | undefined> {
+	private async _prepareAndSendNewChatRequestInBackground(
+		provider: ISessionsProvider,
+		session: ISession,
+		options: ISendRequestOptions,
+		ownership: INewSessionOwnership | undefined,
+		inFlightRequest: MutableDisposable<IDisposable>
+	): Promise<ISession | undefined> {
 		let graduatingProvider = provider;
 		let graduatingSession = session;
 		try {
 			const newSessionConfig = provider.getNewSessionConfig ? await provider.getNewSessionConfig(session.sessionId) : undefined;
-			({ provider: graduatingProvider, session: graduatingSession } = await this._prepareNewSessionForSend(provider, session, undefined, false, options.query));
+			({ provider: graduatingProvider, session: graduatingSession } = await this._prepareNewSessionForSend(
+				provider,
+				session,
+				undefined,
+				false,
+				options.query
+			));
 			if (graduatingSession !== session) {
 				inFlightRequest.value = this.trackInFlightNewSessionRequest(graduatingSession, options);
 			}
-			return await this._sendNewChatRequestInBackground(graduatingProvider, graduatingSession, options, newSessionConfig, CancellationToken.None, ownership);
+			return await this._sendNewChatRequestInBackground(
+				graduatingProvider,
+				graduatingSession,
+				options,
+				newSessionConfig,
+				CancellationToken.None,
+				ownership
+			);
 		} catch (error) {
 			graduatingProvider.deleteNewSession(graduatingSession.sessionId);
 			throw error;
@@ -1534,7 +1688,14 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	 * concurrently reseeded composer draft coexist without conflict. The request
 	 * of a slot, `ownership`, also reports its dispatch.
 	 */
-	private async _sendNewChatRequestInBackground(provider: ISessionsProvider, session: ISession, options: ISendRequestOptions, newSessionConfig: ISendRequestSentEvent['newSessionConfig'], token: CancellationToken = CancellationToken.None, ownership?: INewSessionOwnership): Promise<ISession | undefined> {
+	private async _sendNewChatRequestInBackground(
+		provider: ISessionsProvider,
+		session: ISession,
+		options: ISendRequestOptions,
+		newSessionConfig: ISendRequestSentEvent['newSessionConfig'],
+		token: CancellationToken = CancellationToken.None,
+		ownership?: INewSessionOwnership
+	): Promise<ISession | undefined> {
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
@@ -1658,7 +1819,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		// A restored, unloaded session has no pending request tracked in this window, so load its model first to re-establish cancellation tracking.
 		const modelRef = await this.chatService.acquireOrLoadSession(resource, ChatAgentLocation.Chat, CancellationToken.None, 'sessionsManagement:cancel');
 		if (!modelRef) {
-			throw new Error(localize('sessions.cancelCurrentRequest.loadFailed', "Failed to load chat session for cancellation."));
+			throw new Error(localize('sessions.cancelCurrentRequest.loadFailed', 'Failed to load chat session for cancellation.'));
 		}
 		try {
 			await this.chatService.cancelCurrentRequestForSession(resource, 'sessionsManagement');
@@ -1685,7 +1846,10 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 				}
 				const provider = this._getProvider(session);
 				if (!provider) {
-					results[index] = { status: 'rejected', reason: new Error(localize('sessions.archiveProviderUnavailable', "The session provider is unavailable.")) };
+					results[index] = {
+						status: 'rejected',
+						reason: new Error(localize('sessions.archiveProviderUnavailable', 'The session provider is unavailable.'))
+					};
 					continue;
 				}
 				const entries = byProvider.get(provider) ?? [];
@@ -1693,9 +1857,13 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 				byProvider.set(provider, entries);
 			}
 			const batches = [...byProvider];
-			const batchResults = await Promise.allSettled(batches.map(([provider, entries]) => provider.archiveSessions
-				? provider.archiveSessions(entries.map(({ session }) => session.sessionId))
-				: Promise.allSettled(entries.map(({ session }) => limiter.queue(() => provider.archiveSession(session.sessionId))))));
+			const batchResults = await Promise.allSettled(
+				batches.map(([provider, entries]) =>
+					provider.archiveSessions
+						? provider.archiveSessions(entries.map(({ session }) => session.sessionId))
+						: Promise.allSettled(entries.map(({ session }) => limiter.queue(() => provider.archiveSession(session.sessionId))))
+				)
+			);
 			for (const [batchIndex, [, entries]] of batches.entries()) {
 				const batch = batchResults[batchIndex];
 				for (const [entryIndex, { index }] of entries.entries()) {
@@ -1746,7 +1914,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	async prepareSessionWorktreeCleanup(session: ISession): Promise<void> {
 		const provider = this._getProvider(session);
 		if (!provider?.prepareSessionWorktreeCleanup) {
-			throw new Error(localize('worktreeCleanupPreparationUnavailable', "This session provider does not support preparing worktree cleanup."));
+			throw new Error(localize('worktreeCleanupPreparationUnavailable', 'This session provider does not support preparing worktree cleanup.'));
 		}
 		await provider.prepareSessionWorktreeCleanup(session.sessionId);
 	}
@@ -1754,20 +1922,26 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	async sessionWorktreeCleanup(session: ISession, retry: boolean, force?: boolean) {
 		const provider = this._getProvider(session);
 		if (retry && !provider?.sessionWorktreeCleanup) {
-			throw new Error(localize('sessions.worktreeCleanupUnavailable', "Retrying worktree cleanup is unavailable for this session."));
+			throw new Error(localize('sessions.worktreeCleanupUnavailable', 'Retrying worktree cleanup is unavailable for this session.'));
 		}
 		return provider?.sessionWorktreeCleanup?.(session.sessionId, retry, force);
 	}
 
 	async listManagedWorktrees(knownWorktrees: readonly IManagedSessionWorktree[] = []): Promise<IManagedSessionWorktree[]> {
-		const inventories = await Promise.all(this.sessionsProvidersService.getProviders({ includeSessionBackends: true }).map(async provider => {
-			try {
-				return (await provider.listManagedWorktrees?.(knownWorktrees.filter(worktree => worktree.providerId === provider.id).map(worktree => URI.parse(worktree.repository))) ?? []).map(worktree => ({ ...worktree, providerId: provider.id }));
-			} catch (error) {
-				this.logService.warn(`[SessionsManagement] Failed to list managed worktrees for provider '${provider.id}'`, error);
-				return [];
-			}
-		}));
+		const inventories = await Promise.all(
+			this.sessionsProvidersService.getProviders({ includeSessionBackends: true }).map(async provider => {
+				try {
+					return (
+						(await provider.listManagedWorktrees?.(
+							knownWorktrees.filter(worktree => worktree.providerId === provider.id).map(worktree => URI.parse(worktree.repository))
+						)) ?? []
+					).map(worktree => ({ ...worktree, providerId: provider.id }));
+				} catch (error) {
+					this.logService.warn(`[SessionsManagement] Failed to list managed worktrees for provider '${provider.id}'`, error);
+					return [];
+				}
+			})
+		);
 		return inventories.flat();
 	}
 
@@ -1813,9 +1987,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 
 	markChatRead(session: ISession, chat: IChat, options?: IMarkSessionReadOptions): Promise<boolean | void> {
 		const markers = this._explicitlyMarkedUnreadChats.get(session.resource);
-		if (options?.preserveExplicitUnread
-			&& markers?.has(chat.resource)
-			&& markers.get(chat.resource) === this._getChatReadMarker(chat)) {
+		if (options?.preserveExplicitUnread && markers?.has(chat.resource) && markers.get(chat.resource) === this._getChatReadMarker(chat)) {
 			return Promise.resolve();
 		}
 		return this._setChatReadState(session, chat, true);
@@ -1855,7 +2027,11 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 			this._clearChatUnreadMarker(session, chat.resource);
 		}
 		if (provider.setChatReadStates) {
-			await provider.setChatReadStates(session.sessionId, chats.map(chat => chat.resource), true);
+			await provider.setChatReadStates(
+				session.sessionId,
+				chats.map(chat => chat.resource),
+				true
+			);
 			return;
 		}
 		if (!provider.setChatReadState) {
@@ -1917,9 +2093,13 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 				byProvider.set(provider, [session.sessionId]);
 			}
 		}
-		await Promise.all(Array.from(byProvider, ([provider, sessionIds]) => provider.setSessionsReadState
-			? provider.setSessionsReadState(sessionIds, true)
-			: Promise.all(sessionIds.map(sessionId => provider.setSessionReadState(sessionId, true)))));
+		await Promise.all(
+			Array.from(byProvider, ([provider, sessionIds]) =>
+				provider.setSessionsReadState
+					? provider.setSessionsReadState(sessionIds, true)
+					: Promise.all(sessionIds.map(sessionId => provider.setSessionReadState(sessionId, true)))
+			)
+		);
 	}
 
 	async deleteSession(session: ISession): Promise<void> {
@@ -1968,7 +2148,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 			return false;
 		}
 		const deletedChat = Object.freeze({ session, sessionResource: session.resource, chatResource: chatUri });
-		const deleted = await this._getProvider(session)?.deleteChat(session.sessionId, chatUri, options) ?? false;
+		const deleted = (await this._getProvider(session)?.deleteChat(session.sessionId, chatUri, options)) ?? false;
 		if (deleted) {
 			this._clearChatUnreadMarker(session, chatUri);
 			this._onDidDeleteChat.fire(deletedChat);
@@ -2003,10 +2183,17 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		if (workspaceFiles.length === 0) {
 			return;
 		}
-		const results = await Promise.allSettled(this.sessionsProvidersService.getProviders({ includeSessionBackends: true }).map(provider => provider.detachSessionsFromWorkspace?.(workspaceFiles)));
+		const results = await Promise.allSettled(
+			this.sessionsProvidersService.getProviders({ includeSessionBackends: true }).map(provider => provider.detachSessionsFromWorkspace?.(workspaceFiles))
+		);
 		const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
 		if (failures.length) {
-			throw failures.length === 1 ? failures[0].reason : new AggregateError(failures.map(failure => failure.reason), 'Detaching sessions from their workspace failed.');
+			throw failures.length === 1
+				? failures[0].reason
+				: new AggregateError(
+						failures.map(failure => failure.reason),
+						'Detaching sessions from their workspace failed.'
+					);
 		}
 	}
 
@@ -2038,9 +2225,13 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		if (!provider || (destination.kind === 'session' && destination.session.providerId !== session.providerId)) {
 			throw new SessionMoveRefusedError(localize('sessions.moveChat.unsupported', "This chat can't be moved there."));
 		}
-		await provider.moveChat(session.sessionId, chat.resource, destination.kind === 'session'
-			? { kind: 'session', sessionId: destination.session.sessionId, after: destination.after?.resource }
-			: { kind: 'newSession' });
+		await provider.moveChat(
+			session.sessionId,
+			chat.resource,
+			destination.kind === 'session'
+				? { kind: 'session', sessionId: destination.session.sessionId, after: destination.after?.resource }
+				: { kind: 'newSession' }
+		);
 	}
 
 	canMoveSessionUnder(session: ISession): boolean {
@@ -2063,10 +2254,16 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		return provider.listCanvases(session.sessionId, chat.resource);
 	}
 
-	async openCanvas(session: ISession, chat: IChat, canvas: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>, instanceId: string, options?: ICanvasOpenOptions): Promise<void> {
+	async openCanvas(
+		session: ISession,
+		chat: IChat,
+		canvas: Pick<ISessionCanvasDefinition, 'canvasId' | 'extensionId'>,
+		instanceId: string,
+		options?: ICanvasOpenOptions
+	): Promise<void> {
 		const provider = this._getProvider(session);
 		if (!session.capabilities.get().supportsCanvases || !provider?.openCanvas) {
-			throw new Error(localize('sessions.openCanvas.unsupported', "Opening canvases is not supported for this session."));
+			throw new Error(localize('sessions.openCanvas.unsupported', 'Opening canvases is not supported for this session.'));
 		}
 		await provider.openCanvas(session.sessionId, chat.resource, canvas, instanceId, options);
 	}
@@ -2074,7 +2271,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	createCanvasDraft(): ICanvasSessionDraft {
 		const provider = this.sessionsProvidersService.getProviders().find(candidate => candidate.supportsQuickChats && candidate.createCanvasDraft);
 		if (!provider?.createCanvasDraft) {
-			throw new Error(localize('sessions.createCanvasDraft.unsupported', "Starting a session with a canvas is not supported."));
+			throw new Error(localize('sessions.createCanvasDraft.unsupported', 'Starting a session with a canvas is not supported.'));
 		}
 		const draft = provider.createCanvasDraft();
 		return {
@@ -2085,7 +2282,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 				const session = await draft.open(canvas, instanceId);
 				return this._awaitPublishedCanvas(session, instanceId);
 			},
-			dispose: () => draft.dispose(),
+			dispose: () => draft.dispose()
 		};
 	}
 
@@ -2113,10 +2310,13 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 		const timer = disposableTimeout(() => timedOut.set(true, undefined), CANVAS_PUBLICATION_TIMEOUT_MS);
 		try {
 			const { canvas: opened } = await waitForState(
-				derived(reader => ({ canvas: chat.canvases?.read(reader)?.find(candidate => candidate.instanceId === instanceId), timedOut: timedOut.read(reader) })),
+				derived(reader => ({
+					canvas: chat.canvases?.read(reader)?.find(candidate => candidate.instanceId === instanceId),
+					timedOut: timedOut.read(reader)
+				})),
 				(state): state is { canvas: ISessionCanvas; timedOut: boolean } => state.canvas !== undefined,
-				state => state.timedOut && new Error(localize('sessions.canvasDraft.notPublished', "The canvas closed before it finished opening.")),
-				disposed,
+				state => state.timedOut && new Error(localize('sessions.canvasDraft.notPublished', 'The canvas closed before it finished opening.')),
+				disposed
 			);
 			if (disposed.isCancellationRequested) {
 				observation.dispose();
@@ -2124,7 +2324,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 			}
 			return {
 				object: { providerId: session.providerId, session: session.resource, chat: chat.resource, canvas: opened.resource },
-				dispose: () => observation.dispose(),
+				dispose: () => observation.dispose()
 			};
 		} catch (error) {
 			observation.dispose();
@@ -2140,7 +2340,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	async closeCanvas(session: ISession, chat: IChat, canvas: ISessionCanvas): Promise<void> {
 		const provider = this._getProvider(session);
 		if (!session.capabilities.get().supportsCanvases || !provider?.closeCanvas) {
-			throw new Error(localize('sessions.closeCanvas.unsupported', "Closing canvases is not supported for this session."));
+			throw new Error(localize('sessions.closeCanvas.unsupported', 'Closing canvases is not supported for this session.'));
 		}
 		await provider.closeCanvas(session.sessionId, chat.resource, canvas);
 		this._onDidCloseCanvas.fire({ session, chatResource: chat.resource, canvasResource: canvas.resource });
@@ -2165,7 +2365,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 	async removeSessionArtifact(session: ISession, artifactId: string): Promise<void> {
 		const provider = this._getProvider(session);
 		if (!session.capabilities.get().supportsRemoveArtifacts || !provider?.removeSessionArtifact) {
-			throw new Error(localize('sessions.removeSessionArtifact.unsupported', "Removing artifacts is not supported for this session."));
+			throw new Error(localize('sessions.removeSessionArtifact.unsupported', 'Removing artifacts is not supported for this session.'));
 		}
 		await provider.removeSessionArtifact(session.sessionId, artifactId);
 	}
@@ -2176,7 +2376,7 @@ export class SessionsManagementService extends Disposable implements ISessionsMa
 			return;
 		}
 		if (!session.capabilities.get().supportsImport || !provider?.importSession) {
-			throw new Error(localize('sessions.importSession.unsupported', "Importing is not supported for this session."));
+			throw new Error(localize('sessions.importSession.unsupported', 'Importing is not supported for this session.'));
 		}
 		await provider.importSession(session.sessionId);
 	}

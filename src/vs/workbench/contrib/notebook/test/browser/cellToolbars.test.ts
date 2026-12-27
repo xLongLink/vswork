@@ -34,11 +34,11 @@ suite('Notebook cell toolbars', () => {
 
 	function createToolbar(titleItems: IMenuItem[] = [], deleteItems: IMenuItem[] = []) {
 		const instantiationService = setupInstantiationService(disposables);
-		const commandService = new class extends mock<ICommandService>() {
+		const commandService = new (class extends mock<ICommandService>() {
 			override async executeCommand<T>(): Promise<T> {
 				throw new Error('Unexpected command execution');
 			}
-		};
+		})();
 		const executeCommand = sinon.stub(commandService, 'executeCommand').resolves();
 		instantiationService.stub(ICommandService, commandService);
 		instantiationService.stub(ITelemetryService, NullTelemetryService);
@@ -47,11 +47,14 @@ suite('Notebook cell toolbars', () => {
 		instantiationService.stub(IMenuService, menuService);
 
 		let delegate: IContextMenuDelegate | undefined;
-		instantiationService.stub(IContextMenuService, new class extends mock<IContextMenuService>() {
-			override showContextMenu(value: IContextMenuDelegate): void {
-				delegate = value;
-			}
-		});
+		instantiationService.stub(
+			IContextMenuService,
+			new (class extends mock<IContextMenuService>() {
+				override showContextMenu(value: IContextMenuDelegate): void {
+					delegate = value;
+				}
+			})()
+		);
 
 		const id = nextId++;
 		const titleMenu = MenuId.for(`test.notebook.cellToolbar.${id}.title`);
@@ -70,27 +73,50 @@ suite('Notebook cell toolbars', () => {
 		document.body.appendChild(notebookContainer);
 		disposables.add(toDisposable(() => notebookContainer.remove()));
 		const classes = new Set<string>();
-		const editor = new class extends mock<INotebookEditorDelegate>() {
+		const editor = new (class extends mock<INotebookEditorDelegate>() {
 			override readonly onDidScroll = Event.None;
 			override readonly onDidChangeLayout = Event.None;
-			override hasModel(): this is IActiveNotebookEditorDelegate { return true; }
-			override getCellByHandle() { return undefined; }
-			override focus(): void { notebookContainer.focus(); }
-		};
-		const toolbar = disposables.add(instantiationService.createInstance(CellTitleToolbarPart, container, {
-			toggle: (className, force) => {
-				if (force) {
-					classes.add(className);
-				} else {
-					classes.delete(className);
-				}
+			override hasModel(): this is IActiveNotebookEditorDelegate {
+				return true;
 			}
-		}, titleMenu, deleteMenu, editor));
-		const cell = new class extends mock<ICellViewModel>() { };
+			override getCellByHandle() {
+				return undefined;
+			}
+			override focus(): void {
+				notebookContainer.focus();
+			}
+		})();
+		const toolbar = disposables.add(
+			instantiationService.createInstance(
+				CellTitleToolbarPart,
+				container,
+				{
+					toggle: (className, force) => {
+						if (force) {
+							classes.add(className);
+						} else {
+							classes.delete(className);
+						}
+					}
+				},
+				titleMenu,
+				deleteMenu,
+				editor
+			)
+		);
+		const cell = new (class extends mock<ICellViewModel>() {})();
 		toolbar.didRenderCell(cell);
 		const contextKeyService = instantiationService.get(IContextKeyService);
 		return {
-			container, notebookContainer, classes, toolbar, titleMenu, deleteMenu, editor, cell, executeCommand,
+			container,
+			notebookContainer,
+			classes,
+			toolbar,
+			titleMenu,
+			deleteMenu,
+			editor,
+			cell,
+			executeCommand,
 			menus: {
 				title: createMenu.withArgs(titleMenu, contextKeyService).firstCall.returnValue,
 				delete: createMenu.withArgs(deleteMenu, contextKeyService).firstCall.returnValue
@@ -113,9 +139,13 @@ suite('Notebook cell toolbars', () => {
 
 	function pressArrow(key: 'ArrowLeft' | 'ArrowRight'): void {
 		for (const type of ['keydown', 'keyup']) {
-			document.activeElement?.dispatchEvent(new KeyboardEvent(type, {
-				key, keyCode: key === 'ArrowLeft' ? 37 : 39, bubbles: true
-			}));
+			document.activeElement?.dispatchEvent(
+				new KeyboardEvent(type, {
+					key,
+					keyCode: key === 'ArrowLeft' ? 37 : 39,
+					bubbles: true
+				})
+			);
 		}
 	}
 
@@ -130,17 +160,20 @@ suite('Notebook cell toolbars', () => {
 			const activeWhileOpen = classes.has('cell-toolbar-dropdown-active');
 			delegate.onHide?.(true);
 
-			assert.deepStrictEqual({
-				localMenuContainer: delegate.domForShadowRoot,
-				actions: delegate.getActions().map(action => action.id),
-				activeWhileOpen,
-				activeAfterClosing: classes.has('cell-toolbar-dropdown-active')
-			}, {
-				localMenuContainer: undefined,
-				actions: ['test.notebook.cellToolbar.action'],
-				activeWhileOpen: true,
-				activeAfterClosing: false
-			});
+			assert.deepStrictEqual(
+				{
+					localMenuContainer: delegate.domForShadowRoot,
+					actions: delegate.getActions().map(action => action.id),
+					activeWhileOpen,
+					activeAfterClosing: classes.has('cell-toolbar-dropdown-active')
+				},
+				{
+					localMenuContainer: undefined,
+					actions: ['test.notebook.cellToolbar.action'],
+					activeWhileOpen: true,
+					activeAfterClosing: false
+				}
+			);
 		});
 	}
 
@@ -161,93 +194,126 @@ suite('Notebook cell toolbars', () => {
 			pressArrow('ArrowLeft');
 			order.push(focused());
 
-			assert.deepStrictEqual({
-				toolbars: container.querySelectorAll('[role="toolbar"]').length,
-				labels: labels(container),
-				order
-			}, {
-				toolbars: 1,
-				labels: overflow ? ['Title', 'More Actions...', 'Delete Cell'] : ['Title', 'Delete Cell'],
-				order: overflow
-					? ['Title', 'More Actions...', 'Delete Cell', 'Title', 'Delete Cell', 'More Actions...']
-					: ['Title', 'Delete Cell', 'Title', 'Delete Cell', 'Title']
-			});
+			assert.deepStrictEqual(
+				{
+					toolbars: container.querySelectorAll('[role="toolbar"]').length,
+					labels: labels(container),
+					order
+				},
+				{
+					toolbars: 1,
+					labels: overflow ? ['Title', 'More Actions...', 'Delete Cell'] : ['Title', 'Delete Cell'],
+					order: overflow
+						? ['Title', 'More Actions...', 'Delete Cell', 'Title', 'Delete Cell', 'More Actions...']
+						: ['Title', 'Delete Cell', 'Title', 'Delete Cell', 'Title']
+				}
+			);
 		});
 	}
 
 	test('Delete Cell receives the current cell context after rendering another cell', async () => {
 		const { container, toolbar, editor, executeCommand } = createToolbar([action('Title')], [action('Delete Cell')]);
-		const cell = new class extends mock<ICellViewModel>() { };
+		const cell = new (class extends mock<ICellViewModel>() {})();
 		toolbar.didRenderCell(cell);
 		const button = container.querySelectorAll<HTMLElement>('.action-label')[1];
 		button.click();
 		await executeCommand.firstCall.returnValue;
-		assert.deepStrictEqual(executeCommand.firstCall.args, ['Delete Cell', {
-			ui: true, cell, notebookEditor: editor, source: 'cellToolbar', $mid: MarshalledId.NotebookCellActionContext
-		}]);
+		assert.deepStrictEqual(executeCommand.firstCall.args, [
+			'Delete Cell',
+			{
+				ui: true,
+				cell,
+				notebookEditor: editor,
+				source: 'cellToolbar',
+				$mid: MarshalledId.NotebookCellActionContext
+			}
+		]);
 	});
 
 	for (const menu of ['title', 'delete'] as const) {
-		test(`${menu} menu changes update the combined toolbar and hasActions`, () => runWithFakedTimers({}, async () => {
-			const { container, toolbar, titleMenu, deleteMenu, classes } = createToolbar();
-			const updated = Event.toPromise(toolbar.onDidUpdateActions);
-			const registration = disposables.add(MenuRegistry.appendMenuItem(menu === 'title' ? titleMenu : deleteMenu, action('Added')));
-			await updated;
-			const afterAdding = { labels: labels(container), hasActions: toolbar.hasActions, active: classes.has('cell-has-toolbar-actions') };
-			const removed = Event.toPromise(toolbar.onDidUpdateActions);
-			registration.dispose();
-			await removed;
-			assert.deepStrictEqual({
-				afterAdding,
-				afterRemoving: { labels: labels(container), hasActions: toolbar.hasActions, active: classes.has('cell-has-toolbar-actions') }
-			}, {
-				afterAdding: { labels: ['Added'], hasActions: true, active: true },
-				afterRemoving: { labels: [], hasActions: false, active: false }
-			});
-		}));
+		test(`${menu} menu changes update the combined toolbar and hasActions`, () =>
+			runWithFakedTimers({}, async () => {
+				const { container, toolbar, titleMenu, deleteMenu, classes } = createToolbar();
+				const updated = Event.toPromise(toolbar.onDidUpdateActions);
+				const registration = disposables.add(MenuRegistry.appendMenuItem(menu === 'title' ? titleMenu : deleteMenu, action('Added')));
+				await updated;
+				const afterAdding = { labels: labels(container), hasActions: toolbar.hasActions, active: classes.has('cell-has-toolbar-actions') };
+				const removed = Event.toPromise(toolbar.onDidUpdateActions);
+				registration.dispose();
+				await removed;
+				assert.deepStrictEqual(
+					{
+						afterAdding,
+						afterRemoving: { labels: labels(container), hasActions: toolbar.hasActions, active: classes.has('cell-has-toolbar-actions') }
+					},
+					{
+						afterAdding: { labels: ['Added'], hasActions: true, active: true },
+						afterRemoving: { labels: [], hasActions: false, active: false }
+					}
+				);
+			}));
 
-		test(`${menu} changes are deferred until the overflow menu closes`, () => runWithFakedTimers({}, async () => {
-			const { container, toolbar, titleMenu, deleteMenu, menus, getDelegate } = createToolbar([action('Title'), action('Secondary', 'secondary')], [action('Delete Cell')]);
-			container.querySelector<HTMLElement>('.codicon-toolbar-more')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
-			const changed = Event.toPromise(menus[menu].onDidChange);
-			disposables.add(MenuRegistry.appendMenuItem(menu === 'title' ? titleMenu : deleteMenu, action('Added')));
-			await changed;
-			const whileOpen = labels(container);
-			const updated = Event.toPromise(toolbar.onDidUpdateActions);
-			getDelegate().onHide?.(true);
-			await updated;
-			assert.deepStrictEqual({ whileOpen, afterClosing: labels(container) }, {
-				whileOpen: ['Title', 'More Actions...', 'Delete Cell'],
-				afterClosing: menu === 'title'
-					? ['Added', 'Title', 'More Actions...', 'Delete Cell']
-					: ['Title', 'More Actions...', 'Added', 'Delete Cell']
-			});
-		}));
+		test(`${menu} changes are deferred until the overflow menu closes`, () =>
+			runWithFakedTimers({}, async () => {
+				const { container, toolbar, titleMenu, deleteMenu, menus, getDelegate } = createToolbar(
+					[action('Title'), action('Secondary', 'secondary')],
+					[action('Delete Cell')]
+				);
+				container.querySelector<HTMLElement>('.codicon-toolbar-more')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }));
+				const changed = Event.toPromise(menus[menu].onDidChange);
+				disposables.add(MenuRegistry.appendMenuItem(menu === 'title' ? titleMenu : deleteMenu, action('Added')));
+				await changed;
+				const whileOpen = labels(container);
+				const updated = Event.toPromise(toolbar.onDidUpdateActions);
+				getDelegate().onHide?.(true);
+				await updated;
+				assert.deepStrictEqual(
+					{ whileOpen, afterClosing: labels(container) },
+					{
+						whileOpen: ['Title', 'More Actions...', 'Delete Cell'],
+						afterClosing:
+							menu === 'title' ? ['Added', 'Title', 'More Actions...', 'Delete Cell'] : ['Title', 'More Actions...', 'Added', 'Delete Cell']
+					}
+				);
+			}));
 	}
 
-	test('context changes update Delete Cell visibility and restore notebook focus', () => runWithFakedTimers({}, async () => {
-		const { container, notebookContainer, toolbar, editor, contextKeyService } = createToolbar([action('Title')], [
-			{ ...action('Delete Cell'), when: ContextKeyExpr.has('test.cellToolbar.canDelete') }
-		]);
-		const focus = sinon.spy(editor, 'focus');
-		container.querySelector<HTMLElement>('.action-label')!.focus();
-		const canDelete = contextKeyService.createKey<boolean>('test.cellToolbar.canDelete', false);
-		const updated = Event.toPromise(toolbar.onDidUpdateActions);
-		canDelete.set(true);
-		await updated;
-		const visible = labels(container);
-		const focusedAfterShowing = document.activeElement === notebookContainer;
-		const hidden = Event.toPromise(toolbar.onDidUpdateActions);
-		canDelete.set(false);
-		await hidden;
-		assert.deepStrictEqual({
-			visible, hidden: labels(container), hasActions: toolbar.hasActions, focusCalls: focus.callCount,
-			focusedAfterShowing, focusedAfterHiding: document.activeElement === notebookContainer
-		}, {
-			visible: ['Title', 'Delete Cell'], hidden: ['Title'], hasActions: true, focusCalls: 1,
-			focusedAfterShowing: true, focusedAfterHiding: true
-		});
-	}));
+	test('context changes update Delete Cell visibility and restore notebook focus', () =>
+		runWithFakedTimers({}, async () => {
+			const { container, notebookContainer, toolbar, editor, contextKeyService } = createToolbar(
+				[action('Title')],
+				[{ ...action('Delete Cell'), when: ContextKeyExpr.has('test.cellToolbar.canDelete') }]
+			);
+			const focus = sinon.spy(editor, 'focus');
+			container.querySelector<HTMLElement>('.action-label')!.focus();
+			const canDelete = contextKeyService.createKey<boolean>('test.cellToolbar.canDelete', false);
+			const updated = Event.toPromise(toolbar.onDidUpdateActions);
+			canDelete.set(true);
+			await updated;
+			const visible = labels(container);
+			const focusedAfterShowing = document.activeElement === notebookContainer;
+			const hidden = Event.toPromise(toolbar.onDidUpdateActions);
+			canDelete.set(false);
+			await hidden;
+			assert.deepStrictEqual(
+				{
+					visible,
+					hidden: labels(container),
+					hasActions: toolbar.hasActions,
+					focusCalls: focus.callCount,
+					focusedAfterShowing,
+					focusedAfterHiding: document.activeElement === notebookContainer
+				},
+				{
+					visible: ['Title', 'Delete Cell'],
+					hidden: ['Title'],
+					hasActions: true,
+					focusCalls: 1,
+					focusedAfterShowing: true,
+					focusedAfterHiding: true
+				}
+			);
+		}));
 
 	test('secondary actions from both menus share one overflow menu', () => {
 		const { container, getDelegate } = createToolbar([action('Title secondary', 'secondary')], [action('Delete secondary', 'secondary')]);
@@ -255,9 +321,12 @@ suite('Notebook cell toolbars', () => {
 		const delegate = getDelegate();
 		const actions = delegate.getActions().map(action => action.id);
 		delegate.onHide?.(true);
-		assert.deepStrictEqual({ labels: labels(container), actions }, {
-			labels: ['More Actions...'], actions: ['Title secondary', 'Delete secondary']
-		});
+		assert.deepStrictEqual(
+			{ labels: labels(container), actions },
+			{
+				labels: ['More Actions...'],
+				actions: ['Title secondary', 'Delete secondary']
+			}
+		);
 	});
-
 });

@@ -15,7 +15,6 @@ export interface IBranchProtectionProviderRegistry {
 }
 
 export class GitBranchProtectionProvider implements BranchProtectionProvider {
-
 	private readonly _onDidChangeBranchProtection = new EventEmitter<Uri>();
 	onDidChangeBranchProtection = this._onDidChangeBranchProtection.event;
 
@@ -27,7 +26,9 @@ export class GitBranchProtectionProvider implements BranchProtectionProvider {
 		private readonly repositoryRoot: Uri,
 		private readonly logger: LogOutputChannel
 	) {
-		const onDidChangeBranchProtectionEvent = filterEvent(workspace.onDidChangeConfiguration, e => e.affectsConfiguration('git.branchProtection', repositoryRoot));
+		const onDidChangeBranchProtectionEvent = filterEvent(workspace.onDidChangeConfiguration, e =>
+			e.affectsConfiguration('git.branchProtection', repositoryRoot)
+		);
 		onDidChangeBranchProtectionEvent(this.updateBranchProtection, this, this.disposables);
 
 		// Update default branch protection when the workspace folders change
@@ -46,12 +47,13 @@ export class GitBranchProtectionProvider implements BranchProtectionProvider {
 		const branchProtectionValues = Array.isArray(branchProtectionConfig) ? branchProtectionConfig : [branchProtectionConfig];
 
 		this.logger.trace('[GitBranchProtectionProvider][updateBranchProtection] Updating branch protection for repository:', this.repositoryRoot.fsPath);
-		this.logger.trace('[GitBranchProtectionProvider][updateBranchProtection] Workspace folders:', workspace.workspaceFolders?.map(folder => folder.uri.fsPath));
+		this.logger.trace(
+			'[GitBranchProtectionProvider][updateBranchProtection] Workspace folders:',
+			workspace.workspaceFolders?.map(folder => folder.uri.fsPath)
+		);
 		this.logger.trace('[GitBranchProtectionProvider][updateBranchProtection] BranchProtection configuration values:', branchProtectionValues);
 
-		const branches = branchProtectionValues
-			.map(bp => typeof bp === 'string' ? bp.trim() : '')
-			.filter(bp => bp !== '');
+		const branches = branchProtectionValues.map(bp => (typeof bp === 'string' ? bp.trim() : '')).filter(bp => bp !== '');
 
 		this.branchProtection = { remote: '', rules: [{ include: branches }] };
 		this._onDidChangeBranchProtection.fire(this.repositoryRoot);

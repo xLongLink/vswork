@@ -30,7 +30,6 @@ import { mainWindow } from '../../../../../base/browser/window.js';
 // example URL: code-oss:chat-prompt/install?url=https://gist.githubusercontent.com/aeschli/43fe78babd5635f062aef0195a476aad/raw/dfd71f60058a4dd25f584b55de3e20f5fd580e63/filterEvenNumbers.prompt.md
 
 export class PromptUrlHandler extends Disposable implements IWorkbenchContribution, IURLHandler {
-
 	static readonly ID = 'workbench.contrib.promptUrlHandler';
 
 	constructor(
@@ -43,7 +42,7 @@ export class PromptUrlHandler extends Disposable implements IWorkbenchContributi
 		@ILogService private readonly logService: ILogService,
 		@IDialogService private readonly dialogService: IDialogService,
 
-		@IHostService private readonly hostService: IHostService,
+		@IHostService private readonly hostService: IHostService
 	) {
 		super();
 		this._register(urlService.registerHandler(this));
@@ -111,7 +110,6 @@ export class PromptUrlHandler extends Disposable implements IWorkbenchContributi
 
 			await this.openerService.open(promptUri);
 			return true;
-
 		} catch (error) {
 			this.logService.error(`Error handling prompt URL ${uri.toString()}`, error);
 			return true;
@@ -129,35 +127,50 @@ export class PromptUrlHandler extends Disposable implements IWorkbenchContributi
 		const uriAttribute = escapeDoubleQuotes(escape(urlString));
 		const uriText = escapeMarkdownSyntaxTokens(escape(uriLabel));
 		const detail = new MarkdownString('', { supportHtml: true });
-		detail.appendMarkdown(localize('confirmOpenDetail2', "This will access {0}.\n\n", `<a href="${uriAttribute}" title="${uriAttribute}">${uriText}</a>`));
-		detail.appendMarkdown(localize('confirmOpenDetail3', "If you did not initiate this request, it may represent an attempted attack on your system. Unless you took an explicit action to initiate this request, you should press 'No'"));
+		detail.appendMarkdown(localize('confirmOpenDetail2', 'This will access {0}.\n\n', `<a href="${uriAttribute}" title="${uriAttribute}">${uriText}</a>`));
+		detail.appendMarkdown(
+			localize(
+				'confirmOpenDetail3',
+				"If you did not initiate this request, it may represent an attempted attack on your system. Unless you took an explicit action to initiate this request, you should press 'No'"
+			)
+		);
 
 		let message: string;
 		switch (promptType) {
 			case PromptsType.prompt:
-				message = localize('confirmInstallPrompt', "An external application wants to create a prompt file with content from a URL. Do you want to continue by selecting a destination folder and name?");
+				message = localize(
+					'confirmInstallPrompt',
+					'An external application wants to create a prompt file with content from a URL. Do you want to continue by selecting a destination folder and name?'
+				);
 				break;
 			case PromptsType.instructions:
-				message = localize('confirmInstallInstructions', "An external application wants to create an instructions file with content from a URL. Do you want to continue by selecting a destination folder and name?");
+				message = localize(
+					'confirmInstallInstructions',
+					'An external application wants to create an instructions file with content from a URL. Do you want to continue by selecting a destination folder and name?'
+				);
 				break;
 			default:
-				message = localize('confirmInstallAgent', "An external application wants to create a custom agent with content from a URL. Do you want to continue by selecting a destination folder and name?");
+				message = localize(
+					'confirmInstallAgent',
+					'An external application wants to create a custom agent with content from a URL. Do you want to continue by selecting a destination folder and name?'
+				);
 				break;
 		}
 
 		const { confirmed } = await this.dialogService.confirm({
 			type: 'warning',
-			primaryButton: localize({ key: 'yesButton', comment: ['&& denotes a mnemonic'] }, "&&Yes"),
-			cancelButton: localize('noButton', "No"),
+			primaryButton: localize({ key: 'yesButton', comment: ['&& denotes a mnemonic'] }, '&&Yes'),
+			cancelButton: localize('noButton', 'No'),
 			message,
 			custom: {
-				markdownDetails: [{
-					markdown: detail
-				}]
+				markdownDetails: [
+					{
+						markdown: detail
+					}
+				]
 			}
 		});
 
 		return !confirmed;
-
 	}
 }

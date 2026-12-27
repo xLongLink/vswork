@@ -13,14 +13,7 @@ import type { MarkdownEditorVersion, UndoEditHint, UndoEditHintMessage } from '.
  */
 const MAX_COALESCED_EDIT_LENGTH = 32;
 
-type EditKind =
-	| 'other'
-	| 'typingOther'
-	| 'typingFirstSpace'
-	| 'typingConsecutiveSpace'
-	| 'deleting'
-	| 'deletingLeft'
-	| 'deletingRight';
+type EditKind = 'other' | 'typingOther' | 'typingFirstSpace' | 'typingConsecutiveSpace' | 'deleting' | 'deletingLeft' | 'deletingRight';
 
 export interface UndoStopMetadata {
 	readonly undoStopBefore: boolean;
@@ -52,7 +45,6 @@ interface TrackedIsolatedRange {
  * word- and edit-kind-based undo grouping.
  */
 export class MarkdownEditorUndoGrouper {
-
 	#lastKind: EditKind = 'other';
 	#lastOffset: number | undefined;
 	#pendingDeleteDirection: 'deleteBackward' | 'deleteForward' | undefined;
@@ -91,14 +83,8 @@ export class MarkdownEditorUndoGrouper {
 	 * Accepts an explicit boundary or edit-kind hint from the webview editor
 	 * (navigation, pointer click, paste, or deletion direction).
 	 */
-	public acceptHint(
-		hintOrMessage: UndoEditHint | UndoEditHintMessage,
-		track?: TrackEditorOffset,
-		hasUnwritten = false,
-	): void {
-		const message: UndoEditHintMessage = typeof hintOrMessage === 'string'
-			? { kind: hintOrMessage }
-			: hintOrMessage;
+	public acceptHint(hintOrMessage: UndoEditHint | UndoEditHintMessage, track?: TrackEditorOffset, hasUnwritten = false): void {
+		const message: UndoEditHintMessage = typeof hintOrMessage === 'string' ? { kind: hintOrMessage } : hintOrMessage;
 
 		if (message.kind === 'break') {
 			if (!hasUnwritten) {
@@ -170,11 +156,7 @@ export class MarkdownEditorUndoGrouper {
 			}
 		};
 
-		const makeStep = (
-			stepEdits: readonly DocumentTextEdit[],
-			metadata: UndoStopMetadata,
-			nextState: PendingState,
-		): PlannedUndoStep => ({
+		const makeStep = (stepEdits: readonly DocumentTextEdit[], metadata: UndoStopMetadata, nextState: PendingState): PlannedUndoStep => ({
 			edits: stepEdits,
 			metadata,
 			commit: () => {
@@ -184,11 +166,11 @@ export class MarkdownEditorUndoGrouper {
 					this.#lastKind = nextState.kind;
 					this.#lastOffset = nextState.offset;
 				}
-			},
+			}
 		});
 
 		const isolated = (): readonly PlannedUndoStep[] => [
-			makeStep(edits, { undoStopBefore: true, undoStopAfter: true }, { kind: 'other', offset: undefined }),
+			makeStep(edits, { undoStopBefore: true, undoStopAfter: true }, { kind: 'other', offset: undefined })
 		];
 
 		if (isolatedFallback || edits.length !== 1) {
@@ -196,12 +178,7 @@ export class MarkdownEditorUndoGrouper {
 		}
 
 		const edit = edits[0];
-		if (
-			edit.newText.includes('\n')
-			|| edit.newText.includes('\r')
-			|| deletedText.includes('\n')
-			|| deletedText.includes('\r')
-		) {
+		if (edit.newText.includes('\n') || edit.newText.includes('\r') || deletedText.includes('\n') || deletedText.includes('\r')) {
 			return isolated();
 		}
 
@@ -228,7 +205,7 @@ export class MarkdownEditorUndoGrouper {
 		text: string,
 		consumedIsolated: Set<TrackedIsolatedRange>,
 		consumedBreaks: Set<TrackedOffset>,
-		makeStep: (edits: readonly DocumentTextEdit[], metadata: UndoStopMetadata, nextState: PendingState) => PlannedUndoStep,
+		makeStep: (edits: readonly DocumentTextEdit[], metadata: UndoStopMetadata, nextState: PendingState) => PlannedUndoStep
 	): readonly PlannedUndoStep[] {
 		const endOffset = offset + text.length;
 
@@ -304,11 +281,13 @@ export class MarkdownEditorUndoGrouper {
 				const segText = text.slice(segStart, segEnd);
 				const segOffset = offset + segStart;
 				if (segText.length > MAX_COALESCED_EDIT_LENGTH) {
-					steps.push(makeStep(
-						[{ offset: segOffset, length: 0, newText: segText }],
-						{ undoStopBefore: true, undoStopAfter: true },
-						{ kind: 'other', offset: undefined },
-					));
+					steps.push(
+						makeStep(
+							[{ offset: segOffset, length: 0, newText: segText }],
+							{ undoStopBefore: true, undoStopAfter: true },
+							{ kind: 'other', offset: undefined }
+						)
+					);
 					kind = 'other';
 					prevOffset = undefined;
 				} else {
@@ -324,11 +303,13 @@ export class MarkdownEditorUndoGrouper {
 		for (const iso of mergedIsolated) {
 			emitTypingSlice(cursor, iso.start);
 			const isoText = text.slice(iso.start, iso.end);
-			steps.push(makeStep(
-				[{ offset: offset + iso.start, length: 0, newText: isoText }],
-				{ undoStopBefore: true, undoStopAfter: true },
-				{ kind: 'other', offset: undefined },
-			));
+			steps.push(
+				makeStep(
+					[{ offset: offset + iso.start, length: 0, newText: isoText }],
+					{ undoStopBefore: true, undoStopAfter: true },
+					{ kind: 'other', offset: undefined }
+				)
+			);
 			kind = 'other';
 			prevOffset = undefined;
 			cursor = iso.end;
@@ -341,7 +322,7 @@ export class MarkdownEditorUndoGrouper {
 			steps[steps.length - 1] = makeStep(
 				last.edits,
 				{ undoStopBefore: last.metadata.undoStopBefore, undoStopAfter: true },
-				{ kind: 'other', offset: undefined },
+				{ kind: 'other', offset: undefined }
 			);
 		}
 
@@ -353,7 +334,7 @@ export class MarkdownEditorUndoGrouper {
 		text: string,
 		initialKind: EditKind,
 		initialPrevOffset: number | undefined,
-		makeStep: (edits: readonly DocumentTextEdit[], metadata: UndoStopMetadata, nextState: PendingState) => PlannedUndoStep,
+		makeStep: (edits: readonly DocumentTextEdit[], metadata: UndoStopMetadata, nextState: PendingState) => PlannedUndoStep
 	): { readonly steps: readonly PlannedUndoStep[]; readonly endState: PendingState } {
 		const tokens = text.match(/ +|[^ ]+/g) ?? [text];
 		const groups: { offset: number; text: string; undoStopBefore: boolean; nextState: PendingState }[] = [];
@@ -369,9 +350,7 @@ export class MarkdownEditorUndoGrouper {
 
 			if (token[0] === ' ') {
 				const prevIsSpace = kind === 'typingFirstSpace' || kind === 'typingConsecutiveSpace';
-				nextKind = (isContiguous && prevIsSpace) || token.length > 1
-					? 'typingConsecutiveSpace'
-					: 'typingFirstSpace';
+				nextKind = (isContiguous && prevIsSpace) || token.length > 1 ? 'typingConsecutiveSpace' : 'typingFirstSpace';
 			} else {
 				nextKind = 'typingOther';
 			}
@@ -393,35 +372,35 @@ export class MarkdownEditorUndoGrouper {
 		}
 
 		return {
-			steps: groups.map(group => makeStep(
-				[{ offset: group.offset, length: 0, newText: group.text }],
-				{ undoStopBefore: group.undoStopBefore, undoStopAfter: false },
-				group.nextState,
-			)),
-			endState: { kind, offset: prevOffset },
+			steps: groups.map(group =>
+				makeStep(
+					[{ offset: group.offset, length: 0, newText: group.text }],
+					{ undoStopBefore: group.undoStopBefore, undoStopAfter: false },
+					group.nextState
+				)
+			),
+			endState: { kind, offset: prevOffset }
 		};
 	}
 
 	#planDeletion(
 		offset: number,
 		length: number,
-		hint: 'deleteBackward' | 'deleteForward' | undefined,
+		hint: 'deleteBackward' | 'deleteForward' | undefined
 	): { metadata: UndoStopMetadata; nextState: PendingState } {
 		if (hint === 'deleteBackward') {
-			const canCoalesce = (this.#lastKind === 'deletingLeft' || this.#lastKind === 'deleting')
-				&& offset + length === this.#lastOffset;
+			const canCoalesce = (this.#lastKind === 'deletingLeft' || this.#lastKind === 'deleting') && offset + length === this.#lastOffset;
 			return {
 				metadata: { undoStopBefore: !canCoalesce, undoStopAfter: false },
-				nextState: { kind: 'deletingLeft', offset },
+				nextState: { kind: 'deletingLeft', offset }
 			};
 		}
 
 		if (hint === 'deleteForward') {
-			const canCoalesce = (this.#lastKind === 'deletingRight' || this.#lastKind === 'deleting')
-				&& offset === this.#lastOffset;
+			const canCoalesce = (this.#lastKind === 'deletingRight' || this.#lastKind === 'deleting') && offset === this.#lastOffset;
 			return {
 				metadata: { undoStopBefore: !canCoalesce, undoStopAfter: false },
-				nextState: { kind: 'deletingRight', offset },
+				nextState: { kind: 'deletingRight', offset }
 			};
 		}
 
@@ -429,20 +408,20 @@ export class MarkdownEditorUndoGrouper {
 		if ((this.#lastKind === 'deleting' || this.#lastKind === 'deletingLeft') && offset + length === this.#lastOffset) {
 			return {
 				metadata: { undoStopBefore: false, undoStopAfter: false },
-				nextState: { kind: 'deletingLeft', offset },
+				nextState: { kind: 'deletingLeft', offset }
 			};
 		}
 
 		if ((this.#lastKind === 'deleting' || this.#lastKind === 'deletingRight') && offset === this.#lastOffset) {
 			return {
 				metadata: { undoStopBefore: false, undoStopAfter: false },
-				nextState: { kind: 'deletingRight', offset },
+				nextState: { kind: 'deletingRight', offset }
 			};
 		}
 
 		return {
 			metadata: { undoStopBefore: true, undoStopAfter: false },
-			nextState: { kind: 'deleting', offset },
+			nextState: { kind: 'deleting', offset }
 		};
 	}
 }
@@ -458,6 +437,6 @@ function shouldPushUndoStopBetweenTyping(prev: EditKind, curr: 'typingOther' | '
 		return false;
 	}
 	const prevNorm = prev === 'typingConsecutiveSpace' ? 'space' : prev;
-	const currNorm = (curr === 'typingFirstSpace' || curr === 'typingConsecutiveSpace') ? 'space' : curr;
+	const currNorm = curr === 'typingFirstSpace' || curr === 'typingConsecutiveSpace' ? 'space' : curr;
 	return prevNorm !== currNorm;
 }

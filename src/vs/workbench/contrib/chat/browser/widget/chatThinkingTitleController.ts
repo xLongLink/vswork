@@ -38,23 +38,24 @@ export class ChatThinkingTitleController extends Disposable {
 		private readonly intersectionObserver: typeof IntersectionObserver | undefined,
 		@IChatThinkingTitleService private readonly titleService: IChatThinkingTitleService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
-		this._register(configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(ChatConfiguration.ThinkingGenerateTitles)) {
-				for (const request of this.requests.values()) {
-					this.update(request);
+		this._register(
+			configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(ChatConfiguration.ThinkingGenerateTitles)) {
+					for (const request of this.requests.values()) {
+						this.update(request);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	register(header: HTMLElement, getRequest: () => IChatThinkingTitleRequest, acceptTitle: (title: string) => void, newlyCompleted: boolean): IDisposable {
 		const request: IVisibleThinkingTitle = { header, getRequest, acceptTitle, intersecting: false, allowGeneration: false, finished: false };
-		request.allowGeneration = newlyCompleted
-			&& this.configurationService.getValue<boolean>(ChatConfiguration.ThinkingGenerateTitles) !== false
-			&& this.isInViewport(request);
+		request.allowGeneration =
+			newlyCompleted && this.configurationService.getValue<boolean>(ChatConfiguration.ThinkingGenerateTitles) !== false && this.isInViewport(request);
 		this.requests.set(header, request);
 		queueMicrotask(() => {
 			if (this._store.isDisposed || this.requests.get(header) !== request) {
@@ -105,22 +106,27 @@ export class ChatThinkingTitleController extends Disposable {
 			this.logService.warn('[ChatThinkingTitle] Viewport observation is unavailable; skipping generated titles');
 			return;
 		}
-		this.observer = new Observer(entries => {
-			for (const entry of entries) {
-				const request = this.requests.get(entry.target);
-				if (request) {
-					request.intersecting = entry.isIntersecting && entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0;
-					this.update(request);
+		this.observer = new Observer(
+			entries => {
+				for (const entry of entries) {
+					const request = this.requests.get(entry.target);
+					if (request) {
+						request.intersecting = entry.isIntersecting && entry.intersectionRect.width > 0 && entry.intersectionRect.height > 0;
+						this.update(request);
+					}
 				}
-			}
-		}, { root: this.container });
+			},
+			{ root: this.container }
+		);
 		const observer = this.observer;
 		this.observerStore.add(toDisposable(() => observer.disconnect()));
-		this.observerStore.add(addDisposableListener(targetWindow.document, 'visibilitychange', () => {
-			for (const request of this.requests.values()) {
-				this.update(request);
-			}
-		}));
+		this.observerStore.add(
+			addDisposableListener(targetWindow.document, 'visibilitychange', () => {
+				for (const request of this.requests.values()) {
+					this.update(request);
+				}
+			})
+		);
 		for (const request of this.requests.values()) {
 			if (!request.finished) {
 				request.intersecting = false;
@@ -135,15 +141,25 @@ export class ChatThinkingTitleController extends Disposable {
 
 	private isInViewport(request: IVisibleThinkingTitle): boolean {
 		const targetWindow = getWindow(this.container);
-		if (this._store.isDisposed || !this.chatVisible || targetWindow.document.hidden
-			|| !request.header.isConnected || !request.header.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true })) {
+		if (
+			this._store.isDisposed ||
+			!this.chatVisible ||
+			targetWindow.document.hidden ||
+			!request.header.isConnected ||
+			!request.header.checkVisibility({ checkVisibilityCSS: true, checkOpacity: true })
+		) {
 			return false;
 		}
 		const header = request.header.getBoundingClientRect();
 		const viewport = this.container.getBoundingClientRect();
-		return header.width > 0 && header.height > 0
-			&& header.bottom > Math.max(0, viewport.top + this.topInset()) && header.top < Math.min(targetWindow.innerHeight, viewport.bottom)
-			&& header.right > Math.max(0, viewport.left) && header.left < Math.min(targetWindow.innerWidth, viewport.right);
+		return (
+			header.width > 0 &&
+			header.height > 0 &&
+			header.bottom > Math.max(0, viewport.top + this.topInset()) &&
+			header.top < Math.min(targetWindow.innerHeight, viewport.bottom) &&
+			header.right > Math.max(0, viewport.left) &&
+			header.left < Math.min(targetWindow.innerWidth, viewport.right)
+		);
 	}
 
 	private update(request: IVisibleThinkingTitle): void {
@@ -175,7 +191,7 @@ export class ChatThinkingTitleController extends Disposable {
 	}
 
 	private async generate(request: IVisibleThinkingTitle): Promise<void> {
-		const cancellation = request.cancellation = new CancellationTokenSource();
+		const cancellation = (request.cancellation = new CancellationTokenSource());
 		try {
 			const input = request.getRequest();
 			const title = request.allowGeneration

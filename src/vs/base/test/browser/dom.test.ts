@@ -4,7 +4,35 @@
  *--------------------------------------------------------------------------------------------*/
 
 import assert from 'assert';
-import { $, h, trackAttributes, copyAttributes, disposableWindowInterval, getActiveDocument, getWindows, getWindowsCount, getWindowId, getWindowById, hasWindow, getWindow, getDocument, getDomNodeZoomLevel, isHTMLElement, SafeTriangle, AnimationFrameScheduler, DisposableResizeObserver, getRecentDisposableResizeObserverContextForLoopError, findParentWithClass, hasParentWithClass, ModifierKeyEmitter, alignToDevicePixels, getDevicePixelAlignmentOffset, IDevicePixelAlignment, addDisposableListener, triggerUpload } from '../../browser/dom.js';
+import {
+	$,
+	h,
+	trackAttributes,
+	copyAttributes,
+	disposableWindowInterval,
+	getActiveDocument,
+	getWindows,
+	getWindowsCount,
+	getWindowId,
+	getWindowById,
+	hasWindow,
+	getWindow,
+	getDocument,
+	getDomNodeZoomLevel,
+	isHTMLElement,
+	SafeTriangle,
+	AnimationFrameScheduler,
+	DisposableResizeObserver,
+	getRecentDisposableResizeObserverContextForLoopError,
+	findParentWithClass,
+	hasParentWithClass,
+	ModifierKeyEmitter,
+	alignToDevicePixels,
+	getDevicePixelAlignmentOffset,
+	IDevicePixelAlignment,
+	addDisposableListener,
+	triggerUpload
+} from '../../browser/dom.js';
 import { asCssValueWithDefault } from '../../../base/browser/cssValue.js';
 import { CodeWindow, ensureCodeWindow, isAuxiliaryWindow, mainWindow } from '../../browser/window.js';
 import { DeferredPromise, timeout } from '../../common/async.js';
@@ -21,12 +49,19 @@ suite('dom', () => {
 		for (const canceled of [false, true]) {
 			test(`settles and removes its file input after ${canceled ? 'cancellation' : 'selection'}`, async () => {
 				let input: HTMLInputElement | undefined;
-				store.add(addDisposableListener(mainWindow.document.body, 'click', event => {
-					if (event.target instanceof HTMLInputElement && event.target.type === 'file') {
-						event.preventDefault();
-						input = event.target;
-					}
-				}, true));
+				store.add(
+					addDisposableListener(
+						mainWindow.document.body,
+						'click',
+						event => {
+							if (event.target instanceof HTMLInputElement && event.target.type === 'file') {
+								event.preventDefault();
+								input = event.target;
+							}
+						},
+						true
+					)
+				);
 
 				const result = triggerUpload('.png,.jpg');
 				assert.ok(input);
@@ -43,23 +78,25 @@ suite('dom', () => {
 					input.dispatchEvent(new Event('change'));
 				}
 				const files = await result;
-				assert.deepStrictEqual({
-					pickerState,
-					keptUntilSelection,
-					files: files ? Array.from(files, file => file.name) : undefined,
-					cleanedUp: !input.isConnected,
-				}, {
-					pickerState: { connected: true, accept: '.png,.jpg', multiple: true },
-					keptUntilSelection: true,
-					files: canceled ? undefined : ['first.png', 'second.jpg'],
-					cleanedUp: true,
-				});
+				assert.deepStrictEqual(
+					{
+						pickerState,
+						keptUntilSelection,
+						files: files ? Array.from(files, file => file.name) : undefined,
+						cleanedUp: !input.isConnected
+					},
+					{
+						pickerState: { connected: true, accept: '.png,.jpg', multiple: true },
+						keptUntilSelection: true,
+						files: canceled ? undefined : ['first.png', 'second.jpg'],
+						cleanedUp: true
+					}
+				);
 			});
 		}
 	});
 
 	test('hasClass', () => {
-
 		const element = document.createElement('div');
 		element.className = 'foobar boo far';
 
@@ -77,21 +114,23 @@ suite('dom', () => {
 		const child = $('div');
 		root.appendChild(intermediate).appendChild(child);
 
-		assert.deepStrictEqual({
-			multipleClasses: findParentWithClass(child, ['modern-ui', 'motion-enabled']) === root,
-			singleClass: findParentWithClass(child, 'modern-ui') === intermediate,
-			missingClass: hasParentWithClass(child, ['modern-ui', 'missing']),
-			stoppedBeforeMatch: hasParentWithClass(child, ['modern-ui', 'motion-enabled'], intermediate),
-		}, {
-			multipleClasses: true,
-			singleClass: true,
-			missingClass: false,
-			stoppedBeforeMatch: false,
-		});
+		assert.deepStrictEqual(
+			{
+				multipleClasses: findParentWithClass(child, ['modern-ui', 'motion-enabled']) === root,
+				singleClass: findParentWithClass(child, 'modern-ui') === intermediate,
+				missingClass: hasParentWithClass(child, ['modern-ui', 'missing']),
+				stoppedBeforeMatch: hasParentWithClass(child, ['modern-ui', 'motion-enabled'], intermediate)
+			},
+			{
+				multipleClasses: true,
+				singleClass: true,
+				missingClass: false,
+				stoppedBeforeMatch: false
+			}
+		);
 	});
 
 	test('removeClass', () => {
-
 		let element = document.createElement('div');
 		element.className = 'foobar boo far';
 
@@ -318,13 +357,7 @@ suite('dom', () => {
 	});
 
 	test('should recurse', () => {
-		const result = h('div.code-view', [
-			h('div.title@title'),
-			h('div.container', [
-				h('div.gutter@gutterDiv'),
-				h('span@editor'),
-			]),
-		]);
+		const result = h('div.code-view', [h('div.title@title'), h('div.container', [h('div.gutter@gutterDiv'), h('span@editor')])]);
 
 		assert.strictEqual(result.root.tagName, 'DIV');
 		assert.strictEqual(result.root.className, 'code-view');
@@ -437,7 +470,7 @@ suite('dom', () => {
 		// As a panel that took focus as it opened, before it registered, and so has no focus event
 		const panelFocused = { value: true };
 		const panel = createWindow(panelFocused);
-		const active = () => getActiveDocument() === owner.document ? 'owner' : getActiveDocument() === panel.document ? 'panel' : 'other';
+		const active = () => (getActiveDocument() === owner.document ? 'owner' : getActiveDocument() === panel.document ? 'panel' : 'other');
 
 		const panelOpenedFocused = active();
 		focus(owner);
@@ -448,22 +481,30 @@ suite('dom', () => {
 		// The first window that reports focus then, which can be the test runner's window
 		const panelActiveOnceUnfocused = active() === 'panel';
 
-		assert.deepStrictEqual({ panelOpenedFocused, ownerFocusedLast, panelFocusedLast, panelActiveOnceUnfocused }, { panelOpenedFocused: 'panel', ownerFocusedLast: 'owner', panelFocusedLast: 'panel', panelActiveOnceUnfocused: false });
+		assert.deepStrictEqual(
+			{ panelOpenedFocused, ownerFocusedLast, panelFocusedLast, panelActiveOnceUnfocused },
+			{ panelOpenedFocused: 'panel', ownerFocusedLast: 'owner', panelFocusedLast: 'panel', panelActiveOnceUnfocused: false }
+		);
 	});
 
 	suite('disposableWindowInterval', () => {
 		test('basics', async () => {
 			let count = 0;
 			const promise = new DeferredPromise<void>();
-			const interval = disposableWindowInterval(mainWindow, () => {
-				count++;
-				if (count === 3) {
-					promise.complete(undefined);
-					return true;
-				} else {
-					return false;
-				}
-			}, 0, 10);
+			const interval = disposableWindowInterval(
+				mainWindow,
+				() => {
+					count++;
+					if (count === 3) {
+						promise.complete(undefined);
+						return true;
+					} else {
+						return false;
+					}
+				},
+				0,
+				10
+			);
 
 			await promise.p;
 			assert.strictEqual(count, 3);
@@ -472,11 +513,16 @@ suite('dom', () => {
 
 		test('iterations', async () => {
 			let count = 0;
-			const interval = disposableWindowInterval(mainWindow, () => {
-				count++;
+			const interval = disposableWindowInterval(
+				mainWindow,
+				() => {
+					count++;
 
-				return false;
-			}, 0, 0);
+					return false;
+				},
+				0,
+				0
+			);
 
 			await timeout(5);
 			assert.strictEqual(count, 0);
@@ -485,11 +531,16 @@ suite('dom', () => {
 
 		test('dispose', async () => {
 			let count = 0;
-			const interval = disposableWindowInterval(mainWindow, () => {
-				count++;
+			const interval = disposableWindowInterval(
+				mainWindow,
+				() => {
+					count++;
 
-				return false;
-			}, 0, 10);
+					return false;
+				},
+				0,
+				10
+			);
 
 			interval.dispose();
 			await timeout(5);
@@ -642,16 +693,24 @@ suite('dom', () => {
 		function createFakeResizeObserverCtor(): FakeResizeObserverHandle {
 			const handle: FakeResizeObserverHandle = {
 				ctor: undefined!,
-				fire: () => { throw new Error('observer not constructed'); },
-				disconnects: 0,
+				fire: () => {
+					throw new Error('observer not constructed');
+				},
+				disconnects: 0
 			};
 			class FakeResizeObserver implements ResizeObserver {
 				constructor(callback: ResizeObserverCallback) {
 					handle.fire = entries => callback(entries, this);
 				}
-				observe(_target: Element, _options?: ResizeObserverOptions): void { /* no-op */ }
-				unobserve(_target: Element): void { /* no-op */ }
-				disconnect(): void { handle.disconnects++; }
+				observe(_target: Element, _options?: ResizeObserverOptions): void {
+					/* no-op */
+				}
+				unobserve(_target: Element): void {
+					/* no-op */
+				}
+				disconnect(): void {
+					handle.disconnects++;
+				}
 			}
 			handle.ctor = FakeResizeObserver;
 			return handle;
@@ -664,7 +723,7 @@ suite('dom', () => {
 				contentRect: target.getBoundingClientRect(),
 				borderBoxSize: [size],
 				contentBoxSize: [size],
-				devicePixelContentBoxSize: [size],
+				devicePixelContentBoxSize: [size]
 			};
 		}
 
@@ -672,10 +731,15 @@ suite('dom', () => {
 			const fake = createFakeResizeObserverCtor();
 			let calls = 0;
 			let received: ResizeObserverEntry[] | undefined;
-			const observer = new DisposableResizeObserver('test.sync', (entries) => {
-				calls++;
-				received = entries;
-			}, mainWindow, { resizeObserverCtor: fake.ctor });
+			const observer = new DisposableResizeObserver(
+				'test.sync',
+				entries => {
+					calls++;
+					received = entries;
+				},
+				mainWindow,
+				{ resizeObserverCtor: fake.ctor }
+			);
 			const a = fakeEntry();
 			const b = fakeEntry();
 			fake.fire([a, b]);
@@ -687,7 +751,14 @@ suite('dom', () => {
 		test('each native delivery invokes the callback once (no batching)', () => {
 			const fake = createFakeResizeObserverCtor();
 			let calls = 0;
-			const observer = new DisposableResizeObserver('test.noBatch', () => { calls++; }, mainWindow, { resizeObserverCtor: fake.ctor });
+			const observer = new DisposableResizeObserver(
+				'test.noBatch',
+				() => {
+					calls++;
+				},
+				mainWindow,
+				{ resizeObserverCtor: fake.ctor }
+			);
 			fake.fire([fakeEntry()]);
 			fake.fire([fakeEntry()]);
 			assert.strictEqual(calls, 2, 'wrapper does not coalesce deliveries');
@@ -696,21 +767,37 @@ suite('dom', () => {
 
 		test('dispose disconnects the underlying observer', () => {
 			const fake = createFakeResizeObserverCtor();
-			const observer = new DisposableResizeObserver('test.dispose', () => { /* noop */ }, mainWindow, { resizeObserverCtor: fake.ctor });
+			const observer = new DisposableResizeObserver(
+				'test.dispose',
+				() => {
+					/* noop */
+				},
+				mainWindow,
+				{ resizeObserverCtor: fake.ctor }
+			);
 			observer.dispose();
 			assert.strictEqual(fake.disconnects, 1);
 		});
 
 		test('exceptions in the user callback do not propagate', () => {
 			const fake = createFakeResizeObserverCtor();
-			const observer = new DisposableResizeObserver('test.throw', () => { throw new Error('boom'); }, mainWindow, { resizeObserverCtor: fake.ctor });
+			const observer = new DisposableResizeObserver(
+				'test.throw',
+				() => {
+					throw new Error('boom');
+				},
+				mainWindow,
+				{ resizeObserverCtor: fake.ctor }
+			);
 			// Browser would not catch a throw out of the native callback; we
 			// must guard so a single bad consumer does not break delivery for
 			// every other observer in the realm. The wrapper routes the throw
 			// to onUnexpectedError, so swap the handler for the duration of
 			// this test so the test runner does not flag it as a failure.
 			const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
-			setUnexpectedErrorHandler(() => { /* swallow expected */ });
+			setUnexpectedErrorHandler(() => {
+				/* swallow expected */
+			});
 			try {
 				assert.doesNotThrow(() => fake.fire([fakeEntry()]));
 			} finally {
@@ -723,9 +810,11 @@ suite('dom', () => {
 			const fake = createFakeResizeObserverCtor();
 			const observer = new DisposableResizeObserver(
 				'my-observer',
-				() => { /* noop */ },
+				() => {
+					/* noop */
+				},
 				mainWindow,
-				{ resizeObserverCtor: fake.ctor },
+				{ resizeObserverCtor: fake.ctor }
 			);
 			assert.strictEqual(observer.name, 'my-observer');
 			observer.dispose();
@@ -738,19 +827,28 @@ suite('dom', () => {
 
 		test('getRecentDisposableResizeObserverContextForLoopError returns sorted unique wrapped observers from the current frame', () => {
 			const fake = createFakeResizeObserverCtor();
-			const a = new DisposableResizeObserver('a', () => { /* noop */ }, mainWindow, { resizeObserverCtor: fake.ctor });
+			const a = new DisposableResizeObserver(
+				'a',
+				() => {
+					/* noop */
+				},
+				mainWindow,
+				{ resizeObserverCtor: fake.ctor }
+			);
 			fake.fire([fakeEntry()]);
 			const fakeB = createFakeResizeObserverCtor();
-			const b = new DisposableResizeObserver('b', () => { /* noop */ }, mainWindow, { resizeObserverCtor: fakeB.ctor });
+			const b = new DisposableResizeObserver(
+				'b',
+				() => {
+					/* noop */
+				},
+				mainWindow,
+				{ resizeObserverCtor: fakeB.ctor }
+			);
 			fakeB.fire([fakeEntry()]);
 			fake.fire([fakeEntry()]);
-			const context = getRecentDisposableResizeObserverContextForLoopError(
-				'ResizeObserver loop completed with undelivered notifications.',
-			);
-			assert.strictEqual(
-				context,
-				'[ResizeObserverLoopContext(a,b)] ResizeObserver loop completed with undelivered notifications.',
-			);
+			const context = getRecentDisposableResizeObserverContextForLoopError('ResizeObserver loop completed with undelivered notifications.');
+			assert.strictEqual(context, '[ResizeObserverLoopContext(a,b)] ResizeObserver loop completed with undelivered notifications.');
 			a.dispose();
 			b.dispose();
 		});
@@ -759,12 +857,21 @@ suite('dom', () => {
 			const observers: DisposableResizeObserver[] = [];
 			for (let i = 8; i >= 0; i--) {
 				const fake = createFakeResizeObserverCtor();
-				observers.push(new DisposableResizeObserver(`observer-${i}`, () => { /* noop */ }, mainWindow, { resizeObserverCtor: fake.ctor }));
+				observers.push(
+					new DisposableResizeObserver(
+						`observer-${i}`,
+						() => {
+							/* noop */
+						},
+						mainWindow,
+						{ resizeObserverCtor: fake.ctor }
+					)
+				);
 				fake.fire([fakeEntry()]);
 			}
 			assert.strictEqual(
 				getRecentDisposableResizeObserverContextForLoopError('ResizeObserver loop completed with undelivered notifications.'),
-				'[ResizeObserverLoopContext(observer-0,observer-1,observer-2,observer-3,observer-4,observer-5,observer-6,observer-7,<overflow>)] ResizeObserver loop completed with undelivered notifications.',
+				'[ResizeObserverLoopContext(observer-0,observer-1,observer-2,observer-3,observer-4,observer-5,observer-6,observer-7,<overflow>)] ResizeObserver loop completed with undelivered notifications.'
 			);
 			observers.forEach(observer => observer.dispose());
 		});
@@ -776,16 +883,23 @@ suite('dom', () => {
 			ensureCodeWindow(auxiliaryWindow, 999);
 
 			const fake = createFakeResizeObserverCtor();
-			const observer = new DisposableResizeObserver('auxiliary', () => { /* noop */ }, auxiliaryWindow, { resizeObserverCtor: fake.ctor });
+			const observer = new DisposableResizeObserver(
+				'auxiliary',
+				() => {
+					/* noop */
+				},
+				auxiliaryWindow,
+				{ resizeObserverCtor: fake.ctor }
+			);
 			fake.fire([fakeEntry()]);
 
 			assert.strictEqual(
 				getRecentDisposableResizeObserverContextForLoopError('ResizeObserver loop completed with undelivered notifications.', mainWindow),
-				undefined,
+				undefined
 			);
 			assert.strictEqual(
 				getRecentDisposableResizeObserverContextForLoopError('ResizeObserver loop completed with undelivered notifications.', auxiliaryWindow),
-				'[ResizeObserverLoopContext(auxiliary)] ResizeObserver loop completed with undelivered notifications.',
+				'[ResizeObserverLoopContext(auxiliary)] ResizeObserver loop completed with undelivered notifications.'
 			);
 
 			observer.dispose();
@@ -795,7 +909,14 @@ suite('dom', () => {
 
 		test('getRecentDisposableResizeObserverContextForLoopError clears at the next animation frame', async () => {
 			const fake = createFakeResizeObserverCtor();
-			const observer = new DisposableResizeObserver('scoped', () => { /* noop */ }, mainWindow, { resizeObserverCtor: fake.ctor });
+			const observer = new DisposableResizeObserver(
+				'scoped',
+				() => {
+					/* noop */
+				},
+				mainWindow,
+				{ resizeObserverCtor: fake.ctor }
+			);
 			fake.fire([fakeEntry()]);
 			// Context is recorded synchronously and survives microtasks (so it is
 			// still set when Chromium dispatches the loop warning at the end
@@ -806,7 +927,7 @@ suite('dom', () => {
 			assert.strictEqual(
 				getRecentDisposableResizeObserverContextForLoopError('ResizeObserver loop completed with undelivered notifications.'),
 				undefined,
-				'context must be cleared at the next frame so a later rendering update does not inherit stale observers',
+				'context must be cleared at the next frame so a later rendering update does not inherit stale observers'
 			);
 			observer.dispose();
 		});
@@ -823,17 +944,20 @@ suite('dom', () => {
 		const leaf = inner.appendChild($('div'));
 		leaf.style.zoom = '2';
 
-		assert.deepStrictEqual({
-			outer: getDomNodeZoomLevel(outer),
-			host: getDomNodeZoomLevel(host),
-			inner: getDomNodeZoomLevel(inner),
-			leaf: getDomNodeZoomLevel(leaf),
-		}, {
-			outer: 1.25,
-			host: 1,
-			inner: 1,
-			leaf: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				outer: getDomNodeZoomLevel(outer),
+				host: getDomNodeZoomLevel(host),
+				inner: getDomNodeZoomLevel(inner),
+				leaf: getDomNodeZoomLevel(leaf)
+			},
+			{
+				outer: 1.25,
+				host: 1,
+				inner: 1,
+				leaf: 2
+			}
+		);
 	});
 
 	suite('ModifierKeyEmitter', () => {
@@ -866,7 +990,7 @@ suite('dom', () => {
 
 		/** Chromium lays out in 1/64 device pixels and reports client rects as floats, so an aligned position is only on a device pixel to within the helper's tolerance. */
 		function precision(dpr: number): number {
-			return Math.max(dpr, 1) / 64 * 1.05;
+			return (Math.max(dpr, 1) / 64) * 1.05;
 		}
 
 		/** Whether the element starts on a whole device pixel, within Chromium's layout precision. */
@@ -886,7 +1010,10 @@ suite('dom', () => {
 			// Move px insets so the element sits half a device pixel off the grid, clear of the rounding tolerance at any DPR
 			const dpr = getWindow(element).devicePixelRatio;
 			const rect = element.getBoundingClientRect();
-			for (const [start, end, value] of [['left', 'right', rect.left], ['top', 'bottom', rect.top]] as const) {
+			for (const [start, end, value] of [
+				['left', 'right', rect.left],
+				['top', 'bottom', rect.top]
+			] as const) {
 				const offset = ((Math.floor(value * dpr) + 0.5) / dpr - value) / zoom;
 				if (element.style[start].endsWith('px')) {
 					element.style[start] = `${parseFloat(element.style[start]) + offset}px`;
@@ -907,17 +1034,25 @@ suite('dom', () => {
 				const styleAfterFirst = [element.style.left, element.style.top, element.style.right, element.style.bottom];
 				alignToDevicePixels(element);
 				const styleAfterSecond = [element.style.left, element.style.top, element.style.right, element.style.bottom];
-				return { before, after: isDeviceAligned(element), stable: styleAfterFirst.join() === styleAfterSecond.join(), untouchedInsets: styleAfterSecond.filter(value => value === '').length };
+				return {
+					before,
+					after: isDeviceAligned(element),
+					stable: styleAfterFirst.join() === styleAfterSecond.join(),
+					untouchedInsets: styleAfterSecond.filter(value => value === '').length
+				};
 			});
 			alignToDevicePixels(percent);
 
-			assert.deepStrictEqual({ results, percentInsets: [percent.style.left, percent.style.top, percent.style.right, percent.style.bottom] }, {
-				results: [
-					{ before: false, after: true, stable: true, untouchedInsets: 2 },
-					{ before: false, after: true, stable: true, untouchedInsets: 2 },
-				],
-				percentInsets: ['10.3%', '20.7%', '', '']
-			});
+			assert.deepStrictEqual(
+				{ results, percentInsets: [percent.style.left, percent.style.top, percent.style.right, percent.style.bottom] },
+				{
+					results: [
+						{ before: false, after: true, stable: true, untouchedInsets: 2 },
+						{ before: false, after: true, stable: true, untouchedInsets: 2 }
+					],
+					percentInsets: ['10.3%', '20.7%', '', '']
+				}
+			);
 		});
 
 		test('accounts for CSS zoom on ancestors, including shadow hosts', () => {
@@ -933,7 +1068,10 @@ suite('dom', () => {
 				return { before, after: isDeviceAligned(element) };
 			});
 
-			assert.deepStrictEqual(results, [{ before: false, after: true }, { before: false, after: true }]);
+			assert.deepStrictEqual(results, [
+				{ before: false, after: true },
+				{ before: false, after: true }
+			]);
 		});
 
 		test('rounds in the requested direction', () => {
@@ -960,19 +1098,25 @@ suite('dom', () => {
 			const after = sized.getBoundingClientRect();
 			const paintedEnd = (start: number, size: number) => Math.round(start * dpr) + Math.round(size * dpr);
 
-			assert.deepStrictEqual({
-				upLeft: upLeft.after.map((value, i) => near(value, Math.floor(upLeft.before[i]))),
-				downRight: downRight.after.map((value, i) => near(value, Math.ceil(downRight.before[i]))),
-				nearestEnd: {
-					aligned: isDeviceAligned(sized),
-					endsWhereUnaligned: [paintedEnd(after.left, after.width) === Math.round(before.right * dpr), paintedEnd(after.top, after.height) === Math.round(before.bottom * dpr)],
-					movedTowardStart: [after.left < before.left, after.top < before.top]
+			assert.deepStrictEqual(
+				{
+					upLeft: upLeft.after.map((value, i) => near(value, Math.floor(upLeft.before[i]))),
+					downRight: downRight.after.map((value, i) => near(value, Math.ceil(downRight.before[i]))),
+					nearestEnd: {
+						aligned: isDeviceAligned(sized),
+						endsWhereUnaligned: [
+							paintedEnd(after.left, after.width) === Math.round(before.right * dpr),
+							paintedEnd(after.top, after.height) === Math.round(before.bottom * dpr)
+						],
+						movedTowardStart: [after.left < before.left, after.top < before.top]
+					}
+				},
+				{
+					upLeft: [true, true],
+					downRight: [true, true],
+					nearestEnd: { aligned: true, endsWhereUnaligned: [true, true], movedTowardStart: [true, true] }
 				}
-			}, {
-				upLeft: [true, true],
-				downRight: [true, true],
-				nearestEnd: { aligned: true, endsWhereUnaligned: [true, true], movedTowardStart: [true, true] }
-			});
+			);
 		});
 
 		test('keeps an aligned start when rounding the far edge again', () => {
@@ -996,7 +1140,10 @@ suite('dom', () => {
 				}
 			}
 
-			assert.deepStrictEqual({ first, second: getDevicePixelAlignmentOffset(first, 1.5, 'nearestEnd', 17), unstable }, { first: Math.fround(10 / 3), second: 0, unstable: 0 });
+			assert.deepStrictEqual(
+				{ first, second: getDevicePixelAlignmentOffset(first, 1.5, 'nearestEnd', 17), unstable },
+				{ first: Math.fround(10 / 3), second: 0, unstable: 0 }
+			);
 		});
 
 		test('treats a position floored by layout as aligned below a device pixel ratio of 1', () => {
@@ -1006,7 +1153,12 @@ suite('dom', () => {
 				return (['start', 'end', 'nearest', 'nearestEnd'] as const).map(rounding => getDevicePixelAlignmentOffset(position, dpr, rounding, 10));
 			});
 
-			assert.deepStrictEqual(offsets, [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]);
+			assert.deepStrictEqual(offsets, [
+				[0, 0, 0, 0],
+				[0, 0, 0, 0],
+				[0, 0, 0, 0],
+				[0, 0, 0, 0]
+			]);
 		});
 	});
 });

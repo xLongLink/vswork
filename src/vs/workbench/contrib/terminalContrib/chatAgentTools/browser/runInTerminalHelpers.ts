@@ -17,7 +17,6 @@ import { isAutoApproveRule } from './tools/commandLineAnalyzer/commandLineAnalyz
 export function isPowerShell(envShell: string, os: OperatingSystem): boolean {
 	if (os === OperatingSystem.Windows) {
 		return /^(?:powershell|pwsh)(?:-preview)?$/i.test(pathWin32.basename(envShell).replace(/\.exe$/i, ''));
-
 	}
 	return /^(?:powershell|pwsh)(?:-preview)?$/.test(pathPosix.basename(envShell));
 }
@@ -104,15 +103,17 @@ export function isMultilineCommand(command: string): boolean {
 	return /(?<!\\)\n/.test(normalized);
 }
 
-export function generateAutoApproveActions(commandLine: string, subCommands: string[], autoApproveResult: { subCommandResults: ICommandApprovalResultWithReason[]; commandLineResult: ICommandApprovalResultWithReason }): ToolConfirmationAction[] {
+export function generateAutoApproveActions(
+	commandLine: string,
+	subCommands: string[],
+	autoApproveResult: { subCommandResults: ICommandApprovalResultWithReason[]; commandLineResult: ICommandApprovalResultWithReason }
+): ToolConfirmationAction[] {
 	const actions: ToolConfirmationAction[] = [];
 
 	// We shouldn't offer configuring rules for commands that are explicitly denied since it
 	// wouldn't get auto approved with a new rule
-	const canCreateAutoApproval = (
-		autoApproveResult.subCommandResults.every(e => e.result !== 'denied') &&
-		autoApproveResult.commandLineResult.result !== 'denied'
-	);
+	const canCreateAutoApproval =
+		autoApproveResult.subCommandResults.every(e => e.result !== 'denied') && autoApproveResult.commandLineResult.result !== 'denied';
 	if (canCreateAutoApproval) {
 		const unapprovedSubCommands = subCommands.filter((_, index) => {
 			return autoApproveResult.subCommandResults[index].result !== 'approved';
@@ -217,7 +218,6 @@ export function generateAutoApproveActions(commandLine: string, subCommands: str
 		actions.push(new Separator());
 	}
 
-
 	// Allow all commands for this session
 	actions.push({
 		label: localize('allowSession', 'Allow All Commands in this Session'),
@@ -265,9 +265,7 @@ export function extractCdPrefix(commandLine: string, shell: string, os: Operatin
 	const isPwsh = isPowerShell(shell, os);
 
 	const cdPrefixMatch = commandLine.match(
-		isPwsh
-			? /^(?:cd(?: \/d)?|Set-Location(?: -Path)?) (?<dir>[^\s]+) ?(?:&&|;)\s+(?<suffix>.+)$/i
-			: /^cd (?<dir>[^\s]+) &&\s+(?<suffix>.+)$/
+		isPwsh ? /^(?:cd(?: \/d)?|Set-Location(?: -Path)?) (?<dir>[^\s]+) ?(?:&&|;)\s+(?<suffix>.+)$/i : /^cd (?<dir>[^\s]+) &&\s+(?<suffix>.+)$/
 	);
 	const cdDir = cdPrefixMatch?.groups?.dir;
 	const cdSuffix = cdPrefixMatch?.groups?.suffix;

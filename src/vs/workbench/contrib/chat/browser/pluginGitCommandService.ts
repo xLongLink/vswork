@@ -52,8 +52,8 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 		@ILogService private readonly _logService: ILogService,
 		@IWorkbenchGitHubService private readonly _gitHubService: IWorkbenchGitHubService,
 		@IStorageService private readonly _storageService: IStorageService,
-		@IAuthenticationService private readonly _authenticationService: IAuthenticationService,
-	) { }
+		@IAuthenticationService private readonly _authenticationService: IAuthenticationService
+	) {}
 
 	async cloneRepository(cloneUrl: string, targetDir: URI, ref?: string, token?: CancellationToken): Promise<void> {
 		const repo = this._parseOrThrow(cloneUrl);
@@ -65,9 +65,7 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 		};
 
 		const initialSession = await getExistingGitHubAuthenticationSession(this._authenticationService, this._logService);
-		const attempts: Array<() => Promise<AuthenticationSession | undefined>> = [
-			async () => initialSession,
-		];
+		const attempts: Array<() => Promise<AuthenticationSession | undefined>> = [async () => initialSession];
 		if (initialSession) {
 			attempts.push(async () => undefined);
 		}
@@ -87,11 +85,13 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 			}
 		}
 
-		throw new Error(localize(
-			'pluginsBrowserGitHubAccessRequired',
-			"GitHub authentication is required to install '{0}'. Sign in with an account that has access to this repository, then try again.",
-			`${repo.owner}/${repo.repo}`,
-		));
+		throw new Error(
+			localize(
+				'pluginsBrowserGitHubAccessRequired',
+				"GitHub authentication is required to install '{0}'. Sign in with an account that has access to this repository, then try again.",
+				`${repo.owner}/${repo.repo}`
+			)
+		);
 	}
 
 	async pull(repoDir: URI, token?: CancellationToken): Promise<boolean> {
@@ -154,13 +154,27 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 		await this._withContentClient(entry, session, cancel, async (content, cancellationToken) => {
 			const resolvedCommit = (await content.resolveRef(entry, expectedCommit, cancellationToken, { caller: 'pluginGit.resolveSha' })).toLowerCase();
 			if (resolvedCommit !== expectedCommit) {
-				throw new Error(localize('pluginsPinnedCommitResolutionMismatch', "Pinned plugin commit '{0}' resolved to a different commit '{1}'.", commit, resolvedCommit));
+				throw new Error(
+					localize(
+						'pluginsPinnedCommitResolutionMismatch',
+						"Pinned plugin commit '{0}' resolved to a different commit '{1}'.",
+						commit,
+						resolvedCommit
+					)
+				);
 			}
 			await this._materializeCommit(content, repoDir, entry, resolvedCommit, entry.ref, cancellationToken);
 		});
 		const checkedOutCommit = (await this.revParse(repoDir, 'HEAD')).toLowerCase();
 		if (checkedOutCommit !== expectedCommit) {
-			throw new Error(localize('pluginsPinnedCommitCheckoutMismatch', "Pinned plugin commit '{0}' was not checked out. The repository is at commit '{1}'.", commit, checkedOutCommit));
+			throw new Error(
+				localize(
+					'pluginsPinnedCommitCheckoutMismatch',
+					"Pinned plugin commit '{0}' was not checked out. The repository is at commit '{1}'.",
+					commit,
+					checkedOutCommit
+				)
+			);
 		}
 	}
 
@@ -194,7 +208,14 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 
 	// -- helpers --------------------------------------------------------------
 
-	private async _materializeCommit(content: IContentClient, repoDir: URI, entry: IBrowserPluginCacheEntry, commit: string, ref: string | undefined, cancellationToken: CancellationToken): Promise<void> {
+	private async _materializeCommit(
+		content: IContentClient,
+		repoDir: URI,
+		entry: IBrowserPluginCacheEntry,
+		commit: string,
+		ref: string | undefined,
+		cancellationToken: CancellationToken
+	): Promise<void> {
 		if (commit === entry.sha.toLowerCase()) {
 			return;
 		}
@@ -203,7 +224,12 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 		this._setCacheEntry(repoDir, { ...entry, ref, sha: commit, fetchedAt: Date.now() });
 	}
 
-	private async _withContentClient<T>(repo: RepositoryRef, session: AuthenticationSession | undefined, token: CancellationToken, operation: (content: IContentClient, cancellationToken: CancellationToken) => Promise<T>): Promise<T> {
+	private async _withContentClient<T>(
+		repo: RepositoryRef,
+		session: AuthenticationSession | undefined,
+		token: CancellationToken,
+		operation: (content: IContentClient, cancellationToken: CancellationToken) => Promise<T>
+	): Promise<T> {
 		const lifetime = new DisposableStore();
 		const controller = lifetime.add(new CancellationTokenSource());
 		const cancellationToken = CancellationToken.any([token, controller.token], lifetime);
@@ -230,11 +256,13 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 	private _parseOrThrow(cloneUrl: string): RepositoryRef {
 		const parsed = parseGitHubCloneUrl(cloneUrl);
 		if (!parsed) {
-			throw new Error(localize(
-				'pluginsBrowserUnsupportedHost',
-				"Agent plugins in the browser can only be installed from GitHub HTTPS URLs. To install '{0}', use the desktop application or connect to a remote agent host.",
-				cloneUrl,
-			));
+			throw new Error(
+				localize(
+					'pluginsBrowserUnsupportedHost',
+					"Agent plugins in the browser can only be installed from GitHub HTTPS URLs. To install '{0}', use the desktop application or connect to a remote agent host.",
+					cloneUrl
+				)
+			);
 		}
 		return parsed;
 	}
@@ -260,11 +288,13 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 			return await this._authenticationService.createSession('github', ['repo'], { activateImmediate: true });
 		} catch (err) {
 			this._logService.trace('[BrowserPluginGitCommandService] GitHub session request failed:', err);
-			throw new Error(localize(
-				'pluginsBrowserGitHubSignInRequired',
-				"Sign in to GitHub with an account that has access to '{0}' to install this plugin.",
-				`${repo.owner}/${repo.repo}`,
-			));
+			throw new Error(
+				localize(
+					'pluginsBrowserGitHubSignInRequired',
+					"Sign in to GitHub with an account that has access to '{0}' to install this plugin.",
+					`${repo.owner}/${repo.repo}`
+				)
+			);
 		}
 	}
 
@@ -279,15 +309,17 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 		// Best-effort background sweep of cache entries whose target dir no
 		// longer exists; the next read for a removed key would re-clone anyway.
 		const removed: string[] = [];
-		await Promise.all(Array.from(knownDirs, async ([key, uri]) => {
-			try {
-				if (!(await this._fileService.exists(uri))) {
-					removed.push(key);
+		await Promise.all(
+			Array.from(knownDirs, async ([key, uri]) => {
+				try {
+					if (!(await this._fileService.exists(uri))) {
+						removed.push(key);
+					}
+				} catch {
+					// ignore -- treat as still-present rather than risk a false-positive removal
 				}
-			} catch {
-				// ignore -- treat as still-present rather than risk a false-positive removal
-			}
-		}));
+			})
+		);
 		if (removed.length === 0) {
 			return;
 		}
@@ -313,7 +345,7 @@ export class BrowserPluginGitCommandService implements IPluginGitService {
 						repo: entry.repo,
 						ref: typeof entry.ref === 'string' ? entry.ref : undefined,
 						sha: entry.sha,
-						fetchedAt: typeof entry.fetchedAt === 'number' ? entry.fetchedAt : 0,
+						fetchedAt: typeof entry.fetchedAt === 'number' ? entry.fetchedAt : 0
 					});
 					try {
 						knownDirs.set(key, URI.parse(key));

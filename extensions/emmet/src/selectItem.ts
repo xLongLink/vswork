@@ -28,13 +28,15 @@ export function fetchSelectItem(direction: string): void {
 
 		let updatedSelection;
 		if (isStyleSheet(editor.document.languageId)) {
-			updatedSelection = direction === 'next' ?
-				nextItemStylesheet(document, selectionStart, selectionEnd, <CssNode>rootNode) :
-				prevItemStylesheet(document, selectionStart, selectionEnd, <CssNode>rootNode);
+			updatedSelection =
+				direction === 'next'
+					? nextItemStylesheet(document, selectionStart, selectionEnd, <CssNode>rootNode)
+					: prevItemStylesheet(document, selectionStart, selectionEnd, <CssNode>rootNode);
 		} else {
-			updatedSelection = direction === 'next' ?
-				nextItemHTML(document, selectionStart, selectionEnd, <HtmlNode>rootNode) :
-				prevItemHTML(document, selectionStart, selectionEnd, <HtmlNode>rootNode);
+			updatedSelection =
+				direction === 'next'
+					? nextItemHTML(document, selectionStart, selectionEnd, <HtmlNode>rootNode)
+					: prevItemHTML(document, selectionStart, selectionEnd, <HtmlNode>rootNode);
 		}
 		newSelections.push(updatedSelection ? updatedSelection : selection);
 	});

@@ -21,11 +21,17 @@ import './iconPicker.css';
 const ICON_PICKER_VISIBLE_CLASS = 'icon-picker-visible';
 
 // "Compact" names the layout density here, not the glyph size.
-const excludedCodiconIds = new Set(Object.values(Codicon).map(icon => icon.id).filter(id => id !== Codicon.layoutDensityCompact.id && /(^|-)(?:small|compact)($|-)/.test(id)));
-const excludedCodiconCharacters = new Set([...excludedCodiconIds].flatMap(id => {
-	const defaults = getIconRegistry().getIcon(id)?.defaults;
-	return defaults && !ThemeIcon.isThemeIcon(defaults) ? [defaults.fontCharacter] : [];
-}));
+const excludedCodiconIds = new Set(
+	Object.values(Codicon)
+		.map(icon => icon.id)
+		.filter(id => id !== Codicon.layoutDensityCompact.id && /(^|-)(?:small|compact)($|-)/.test(id))
+);
+const excludedCodiconCharacters = new Set(
+	[...excludedCodiconIds].flatMap(id => {
+		const defaults = getIconRegistry().getIcon(id)?.defaults;
+		return defaults && !ThemeIcon.isThemeIcon(defaults) ? [defaults.fontCharacter] : [];
+	})
+);
 
 function isExcludedGlyph(definition: IconDefinition): boolean {
 	return !definition.font && excludedCodiconCharacters.has(definition.fontCharacter);
@@ -51,38 +57,42 @@ export function resolvePickableIcon(id: string, theme?: IProductIconTheme): Them
  */
 export function getPickableIcons(): ThemeIcon[] {
 	const characters = new Set<string>();
-	return getIconRegistry().getIcons().filter(icon => {
-		if (icon.id === 'blank' || ThemeIcon.isThemeIcon(icon.defaults) || isExcludedGlyph(icon.defaults)) {
-			return false;
-		}
-		const character = icon.defaults.font ? `${icon.defaults.font.id}:${icon.defaults.fontCharacter}` : icon.defaults.fontCharacter;
-		if (characters.has(character)) {
-			return false;
-		}
-		characters.add(character);
-		return true;
-	});
+	return getIconRegistry()
+		.getIcons()
+		.filter(icon => {
+			if (icon.id === 'blank' || ThemeIcon.isThemeIcon(icon.defaults) || isExcludedGlyph(icon.defaults)) {
+				return false;
+			}
+			const character = icon.defaults.font ? `${icon.defaults.font.id}:${icon.defaults.fontCharacter}` : icon.defaults.fontCharacter;
+			if (characters.has(character)) {
+				return false;
+			}
+			characters.add(character);
+			return true;
+		});
 }
 
 export class IconPicker extends Disposable {
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IQuickInputService private readonly quickInputService: IQuickInputService,
-		@ILayoutService private readonly layoutService: ILayoutService,
+		@ILayoutService private readonly layoutService: ILayoutService
 	) {
 		super();
 	}
 
 	/** Returns `null` for reset and `undefined` for cancellation. */
-	async pickIcons(title = localize('changeIcon', "Change icon")): Promise<ThemeIcon | null | undefined> {
+	async pickIcons(title = localize('changeIcon', 'Change icon')): Promise<ThemeIcon | null | undefined> {
 		const disposables = this._register(new DisposableStore());
 		try {
 			const picker = disposables.add(this.quickInputService.createQuickWidget());
-			const grid = disposables.add(this.instantiationService.createInstance(WorkbenchIconSelectBox, {
-				icons: getPickableIcons(),
-				inputBoxStyles: defaultInputBoxStyles,
-				showResetAction: true,
-			}));
+			const grid = disposables.add(
+				this.instantiationService.createInstance(WorkbenchIconSelectBox, {
+					icons: getPickableIcons(),
+					inputBoxStyles: defaultInputBoxStyles,
+					showResetAction: true
+				})
+			);
 			picker.title = title;
 			picker.widget = grid.domNode;
 			return await new Promise<ThemeIcon | null | undefined>(resolve => {

@@ -26,7 +26,6 @@ type AccessibilityMetricsClassification = {
 };
 
 export class NativeAccessibilityService extends AccessibilityService implements IAccessibilityService {
-
 	private didSendTelemetry = false;
 	private shouldAlwaysUnderlineAccessKeys: boolean | undefined = undefined;
 
@@ -48,8 +47,12 @@ export class NativeAccessibilityService extends AccessibilityService implements 
 		}
 
 		if (typeof this.shouldAlwaysUnderlineAccessKeys !== 'boolean') {
-			const windowsKeyboardAccessibility = await this.nativeHostService.windowsGetStringRegKey('HKEY_CURRENT_USER', 'Control Panel\\Accessibility\\Keyboard Preference', 'On');
-			this.shouldAlwaysUnderlineAccessKeys = (windowsKeyboardAccessibility === '1');
+			const windowsKeyboardAccessibility = await this.nativeHostService.windowsGetStringRegKey(
+				'HKEY_CURRENT_USER',
+				'Control Panel\\Accessibility\\Keyboard Preference',
+				'On'
+			);
+			this.shouldAlwaysUnderlineAccessKeys = windowsKeyboardAccessibility === '1';
 		}
 
 		return this.shouldAlwaysUnderlineAccessKeys;
@@ -69,7 +72,6 @@ registerSingleton(IAccessibilityService, NativeAccessibilityService, Instantiati
 
 // On linux we do not automatically detect that a screen reader is detected, thus we have to implicitly notify the renderer to enable accessibility when user configures it in settings
 class LinuxAccessibilityContribution implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.linuxAccessibility';
 
 	constructor(

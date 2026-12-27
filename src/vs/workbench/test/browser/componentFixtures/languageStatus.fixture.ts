@@ -24,7 +24,14 @@ import { IEditorGroupsService, IEditorPart } from '../../../services/editor/comm
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ILanguageStatus, ILanguageStatusService } from '../../../services/languageStatus/common/languageStatusService.js';
 import { IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarService } from '../../../services/statusbar/browser/statusbar.js';
-import { ComponentFixtureContext, createEditorServices, createTextModel, defineComponentFixture, defineThemedFixtureGroup, waitForFixtureCondition } from './fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	createTextModel,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	waitForFixtureCondition
+} from './fixtureUtils.js';
 
 import '../../../../base/browser/ui/hover/hoverWidget.css';
 import '../../../../platform/hover/browser/hover.css';
@@ -50,7 +57,7 @@ function languageStatus(status: Pick<ILanguageStatus, 'id' | 'name' | 'label' | 
 		busy: false,
 		command: undefined,
 		accessibilityInfo: undefined,
-		...status,
+		...status
 	};
 }
 
@@ -66,7 +73,7 @@ const typeScriptVersion = languageStatus({
 	source: typeScriptSource,
 	label: { value: '5.6.3', shortValue: 'TS 5.6.3' },
 	detail: 'TypeScript',
-	command: command('Select Version'),
+	command: command('Select Version')
 });
 
 const typeScriptProject = languageStatus({
@@ -75,7 +82,7 @@ const typeScriptProject = languageStatus({
 	source: typeScriptSource,
 	label: 'tsconfig.json',
 	detail: 'Project configuration',
-	command: command('Open Config File'),
+	command: command('Open Config File')
 });
 
 const typeScriptBusy = languageStatus({
@@ -83,7 +90,7 @@ const typeScriptBusy = languageStatus({
 	name: 'TypeScript Project Loading',
 	source: typeScriptSource,
 	label: 'Initializing JS/TS language features',
-	busy: true,
+	busy: true
 });
 
 const typeScriptProjectError = languageStatus({
@@ -93,7 +100,7 @@ const typeScriptProjectError = languageStatus({
 	severity: Severity.Error,
 	label: 'tsconfig.json',
 	detail: new LinkedText(['Unable to load the project configuration. ', { label: 'Show Log', href: 'command:fixture.showLog' }]),
-	command: command('Open Config File'),
+	command: command('Open Config File')
 });
 
 const jsonSchema = languageStatus({
@@ -101,7 +108,7 @@ const jsonSchema = languageStatus({
 	name: 'JSON Schema',
 	source: 'JSON Language Features',
 	label: 'Schema validated',
-	detail: new LinkedText([{ label: 'package.json', href: 'https://json.schemastore.org/package' }]),
+	detail: new LinkedText([{ label: 'package.json', href: 'https://json.schemastore.org/package' }])
 });
 
 const eslint = languageStatus({
@@ -110,14 +117,14 @@ const eslint = languageStatus({
 	source: 'ESLint',
 	label: 'ESLint',
 	detail: 'Linting is enabled',
-	command: command('Show Output'),
+	command: command('Show Output')
 });
 
 const prettier = languageStatus({
 	id: 'prettier.status',
 	name: 'Prettier',
 	source: 'Prettier',
-	label: 'Prettier',
+	label: 'Prettier'
 });
 
 const formatOnSave = languageStatus({
@@ -125,7 +132,7 @@ const formatOnSave = languageStatus({
 	name: 'Format on Save',
 	source: 'Prettier',
 	label: 'Format on save',
-	command: command('Configure'),
+	command: command('Configure')
 });
 
 const iconLabel = languageStatus({
@@ -134,7 +141,7 @@ const iconLabel = languageStatus({
 	source: 'Language Server',
 	label: '$(check) Ready',
 	detail: '$(sync) Watching 1,284 files',
-	command: command('Restart'),
+	command: command('Restart')
 });
 
 const iconOnlyLabel = languageStatus({
@@ -142,7 +149,7 @@ const iconOnlyLabel = languageStatus({
 	name: 'Inlay Hints',
 	source: 'Inlay Hints',
 	label: '$(eye)',
-	detail: 'Inlay hints are shown while holding Ctrl+Alt',
+	detail: 'Inlay hints are shown while holding Ctrl+Alt'
 });
 
 const foldingLimit = languageStatus({
@@ -152,7 +159,7 @@ const foldingLimit = languageStatus({
 	severity: Severity.Warning,
 	label: 'Folding ranges',
 	detail: 'only 5000 shown for performance reasons',
-	command: command('Configure'),
+	command: command('Configure')
 });
 
 const colorDecoratorLimit = languageStatus({
@@ -162,7 +169,7 @@ const colorDecoratorLimit = languageStatus({
 	severity: Severity.Warning,
 	label: 'Color decorators',
 	detail: 'only 500 shown for performance reasons',
-	command: command('Configure'),
+	command: command('Configure')
 });
 
 const diagnosticsLimit = languageStatus({
@@ -171,7 +178,7 @@ const diagnosticsLimit = languageStatus({
 	source: 'Diagnostics',
 	severity: Severity.Warning,
 	label: 'Diagnostic highlights',
-	detail: 'Some diagnostics are not shown, and only 5000 diagnostics are highlighted in the editor for performance reasons.',
+	detail: 'Some diagnostics are not shown, and only 5000 diagnostics are highlighted in the editor for performance reasons.'
 });
 
 const spellCheckerLimit = languageStatus({
@@ -180,7 +187,7 @@ const spellCheckerLimit = languageStatus({
 	source: 'Spell Checker',
 	label: 'Spell checker',
 	detail: 'This document exceeds the 500 KB limit, so only its first 500 KB are checked for spelling errors.',
-	command: command('Configure Limit'),
+	command: command('Configure Limit')
 });
 
 // ============================================================================
@@ -189,7 +196,6 @@ const spellCheckerLimit = languageStatus({
 
 /** Captures the entries `LanguageStatus` contributes so they can be rendered like the real status bar. */
 class FixtureStatusbarService extends mock<IStatusbarService>() {
-
 	readonly entries = new Map<string, IStatusbarEntry>();
 
 	override readonly onDidChangeEntryVisibility = Event.None;
@@ -198,11 +204,11 @@ class FixtureStatusbarService extends mock<IStatusbarService>() {
 		this.entries.set(id, entry);
 		return {
 			update: entry => this.entries.set(id, entry),
-			dispose: () => this.entries.delete(id),
+			dispose: () => this.entries.delete(id)
 		};
 	}
 
-	override updateEntryVisibility(): void { }
+	override updateEntryVisibility(): void {}
 }
 
 function createLanguageStatusServiceCtor(): new () => ILanguageStatusService {
@@ -214,13 +220,21 @@ function createLanguageStatusServiceCtor(): new () => ILanguageStatusService {
 }
 
 function createActiveEditor(model: ITextModel, container: HTMLElement): ICodeEditor {
-	return new class extends mock<ICodeEditor>() {
+	return new (class extends mock<ICodeEditor>() {
 		override readonly onDidChangeModelLanguage = Event.None;
-		override getEditorType() { return EditorType.ICodeEditor; }
-		override hasModel(): this is IActiveCodeEditor { return true; }
-		override getModel() { return model; }
-		override getContainerDomNode() { return container; }
-	};
+		override getEditorType() {
+			return EditorType.ICodeEditor;
+		}
+		override hasModel(): this is IActiveCodeEditor {
+			return true;
+		}
+		override getModel() {
+			return model;
+		}
+		override getContainerDomNode() {
+			return container;
+		}
+	})();
 }
 
 function getHoverRows(tooltip: HTMLElement): HTMLElement[] {
@@ -241,14 +255,16 @@ async function renderLanguageStatus({ container, disposableStore, theme }: Compo
 
 	const statusbarService = new FixtureStatusbarService();
 	const onWillDisposePart = new Emitter<void>();
-	store.add(toDisposable(() => {
-		onWillDisposePart.fire();
-		onWillDisposePart.dispose();
-	}));
+	store.add(
+		toDisposable(() => {
+			onWillDisposePart.fire();
+			onWillDisposePart.dispose();
+		})
+	);
 
-	const part = new class extends mock<IEditorPart>() {
+	const part = new (class extends mock<IEditorPart>() {
 		override readonly onWillDispose = onWillDisposePart.event;
-	};
+	})();
 
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: theme,
@@ -256,16 +272,26 @@ async function renderLanguageStatus({ container, disposableStore, theme }: Compo
 			registration.define(IMarkdownRendererService, MarkdownRendererService);
 			registration.define(ILanguageStatusService, createLanguageStatusServiceCtor());
 			registration.defineInstance(IStatusbarService, statusbarService);
-			registration.defineInstance(IEditorService, new class extends mock<IEditorService>() {
-				override readonly onDidActiveEditorChange = Event.None;
-				override get activeTextEditorControl() { return editor; }
-			});
-			registration.defineInstance(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-				override readonly parts = [part];
-				override readonly onDidCreateAuxiliaryEditorPart = Event.None;
-				override getScopedInstantiationService() { return instantiationService; }
-			});
-		},
+			registration.defineInstance(
+				IEditorService,
+				new (class extends mock<IEditorService>() {
+					override readonly onDidActiveEditorChange = Event.None;
+					override get activeTextEditorControl() {
+						return editor;
+					}
+				})()
+			);
+			registration.defineInstance(
+				IEditorGroupsService,
+				new (class extends mock<IEditorGroupsService>() {
+					override readonly parts = [part];
+					override readonly onDidCreateAuxiliaryEditorPart = Event.None;
+					override getScopedInstantiationService() {
+						return instantiationService;
+					}
+				})()
+			);
+		}
 	});
 
 	const workbench = dom.append(container, dom.$('.monaco-workbench'));
@@ -298,12 +324,14 @@ async function renderLanguageStatus({ container, disposableStore, theme }: Compo
 		throw new Error('The language status hover content was not contributed');
 	}
 
-	const hover = store.add(instantiationService.createInstance(HoverWidget, {
-		content: tooltip,
-		target: statusbar,
-		position: { hoverPosition: HoverPosition.BELOW },
-		appearance: { maxHeightRatio: 0.9, skipFadeInAnimation: true },
-	}));
+	const hover = store.add(
+		instantiationService.createInstance(HoverWidget, {
+			content: tooltip,
+			target: statusbar,
+			position: { hoverPosition: HoverPosition.BELOW },
+			appearance: { maxHeightRatio: 0.9, skipFadeInAnimation: true }
+		})
+	);
 	hover.domNode.style.position = 'static';
 	hoverHost.appendChild(hover.domNode);
 
@@ -318,9 +346,11 @@ async function renderLanguageStatus({ container, disposableStore, theme }: Compo
 
 	await waitForFixtureCondition(() => {
 		const rows = getHoverRows(tooltip);
-		return rows.length === scenario.statuses.length
-			&& (scenario.pinned ?? []).every(id => rows[ordered.findIndex(status => status.id === id)]?.querySelector('.codicon-pinned'))
-			&& (scenario.pinned ?? []).every(id => statusbarService.entries.has(id));
+		return (
+			rows.length === scenario.statuses.length &&
+			(scenario.pinned ?? []).every(id => rows[ordered.findIndex(status => status.id === id)]?.querySelector('.codicon-pinned')) &&
+			(scenario.pinned ?? []).every(id => statusbarService.entries.has(id))
+		);
 	}, 'The language status hover did not reach the expected state');
 
 	// The combined entry is contributed first, so it precedes the dedicated (pinned) entries as in the workbench.
@@ -336,48 +366,83 @@ async function renderLanguageStatus({ container, disposableStore, theme }: Compo
 // Fixtures
 // ============================================================================
 
-export default defineThemedFixtureGroup({ path: 'workbench/' }, {
-	SingleItem: defineComponentFixture({
-		expectedVisualDescriptions: ['A status bar with the language status braces icon above a hover containing one row: the TypeScript version "5.6.3", a separator dash, the detail "TypeScript", and a "Select Version" link next to a pin action.'],
-		render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion] }),
-	}),
-	LabelsWithoutDetails: defineComponentFixture({
-		expectedVisualDescriptions: ['A hover with two rows that only have labels and therefore no separator dash: "Format on save" with a "Configure" link, and "Prettier" without a command. Each row ends with a pin action.'],
-		render: ctx => renderLanguageStatus(ctx, { statuses: [prettier, formatOnSave] }),
-	}),
-	Information: defineComponentFixture({
-		expectedVisualDescriptions: ['A hover with four informational rows without severity icons: ESLint, a JSON schema row whose detail is a "package.json" link, and two TypeScript rows. Labels, separator dashes, and details share one baseline; command links and pin actions are right-aligned.'],
-		render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, typeScriptProject, jsonSchema, eslint] }),
-	}),
-	IconsInLabels: defineComponentFixture({
-		expectedVisualDescriptions: ['A hover whose rows render codicons inline: a check icon before "Ready" with a sync icon in its detail, and an eye icon used as the entire label. Icons are vertically centered with their text.'],
-		render: ctx => renderLanguageStatus(ctx, { statuses: [iconLabel, iconOnlyLabel, typeScriptVersion] }),
-	}),
-	Busy: defineComponentFixture({
-		expectedVisualDescriptions: ['The status bar shows a loading spinner instead of the braces icon. In the hover, "Initializing JS/TS language features" is followed by a spinner icon, above the TypeScript version row.'],
-		render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptBusy, typeScriptVersion] }),
-	}),
-	Warnings: defineComponentFixture({
-		expectedVisualDescriptions: ['The status bar braces icon has a dot. The hover shows a severity icon column: two warning rows for color decorator and folding limits with "Configure" links come first, followed by informational rows with check icons.'],
-		render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, foldingLimit, colorDecoratorLimit, eslint] }),
-	}),
-	Errors: defineComponentFixture({
-		expectedVisualDescriptions: ['The status bar braces icon shows an error. The hover starts with an error row for tsconfig.json whose detail contains a "Show Log" link, followed by a folding-limit warning and an informational TypeScript version row.'],
-		render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, foldingLimit, typeScriptProjectError] }),
-	}),
-	Pinned: defineComponentFixture({
-		expectedVisualDescriptions: ['The TypeScript version and ESLint items are pinned: the status bar shows "TS 5.6.3" and "ESLint" entries after the braces icon, and their hover rows show filled pinned icons while the tsconfig.json row keeps an unfilled pin.'],
-		render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, typeScriptProject, eslint], pinned: [typeScriptVersion.id, eslint.id] }),
-	}),
-	LongDetails: defineComponentFixture({
-		expectedVisualDescriptions: ['A hover at its maximum width with two details longer than one line: a diagnostic highlights warning without a command and a spell checker row with a "Configure Limit" link, alongside a folding warning and the TypeScript version row. All long text remains visible and the links and pin actions remain visible on the right.'],
-		render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, foldingLimit, diagnosticsLimit, spellCheckerLimit] }),
-	}),
-	ManyItems: defineComponentFixture({
-		expectedVisualDescriptions: ['A tall hover with an error row, three warning rows, and several informational rows including links, codicons, a busy spinner, and long text, all sharing one severity icon column.'],
-		render: ctx => renderLanguageStatus(ctx, {
-			statuses: [typeScriptVersion, typeScriptProjectError, jsonSchema, eslint, iconLabel, typeScriptBusy, foldingLimit, colorDecoratorLimit, diagnosticsLimit, spellCheckerLimit],
-			pinned: [typeScriptVersion.id],
+export default defineThemedFixtureGroup(
+	{ path: 'workbench/' },
+	{
+		SingleItem: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'A status bar with the language status braces icon above a hover containing one row: the TypeScript version "5.6.3", a separator dash, the detail "TypeScript", and a "Select Version" link next to a pin action.'
+			],
+			render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion] })
 		}),
-	}),
-});
+		LabelsWithoutDetails: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'A hover with two rows that only have labels and therefore no separator dash: "Format on save" with a "Configure" link, and "Prettier" without a command. Each row ends with a pin action.'
+			],
+			render: ctx => renderLanguageStatus(ctx, { statuses: [prettier, formatOnSave] })
+		}),
+		Information: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'A hover with four informational rows without severity icons: ESLint, a JSON schema row whose detail is a "package.json" link, and two TypeScript rows. Labels, separator dashes, and details share one baseline; command links and pin actions are right-aligned.'
+			],
+			render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, typeScriptProject, jsonSchema, eslint] })
+		}),
+		IconsInLabels: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'A hover whose rows render codicons inline: a check icon before "Ready" with a sync icon in its detail, and an eye icon used as the entire label. Icons are vertically centered with their text.'
+			],
+			render: ctx => renderLanguageStatus(ctx, { statuses: [iconLabel, iconOnlyLabel, typeScriptVersion] })
+		}),
+		Busy: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'The status bar shows a loading spinner instead of the braces icon. In the hover, "Initializing JS/TS language features" is followed by a spinner icon, above the TypeScript version row.'
+			],
+			render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptBusy, typeScriptVersion] })
+		}),
+		Warnings: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'The status bar braces icon has a dot. The hover shows a severity icon column: two warning rows for color decorator and folding limits with "Configure" links come first, followed by informational rows with check icons.'
+			],
+			render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, foldingLimit, colorDecoratorLimit, eslint] })
+		}),
+		Errors: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'The status bar braces icon shows an error. The hover starts with an error row for tsconfig.json whose detail contains a "Show Log" link, followed by a folding-limit warning and an informational TypeScript version row.'
+			],
+			render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, foldingLimit, typeScriptProjectError] })
+		}),
+		Pinned: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'The TypeScript version and ESLint items are pinned: the status bar shows "TS 5.6.3" and "ESLint" entries after the braces icon, and their hover rows show filled pinned icons while the tsconfig.json row keeps an unfilled pin.'
+			],
+			render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, typeScriptProject, eslint], pinned: [typeScriptVersion.id, eslint.id] })
+		}),
+		LongDetails: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'A hover at its maximum width with two details longer than one line: a diagnostic highlights warning without a command and a spell checker row with a "Configure Limit" link, alongside a folding warning and the TypeScript version row. All long text remains visible and the links and pin actions remain visible on the right.'
+			],
+			render: ctx => renderLanguageStatus(ctx, { statuses: [typeScriptVersion, foldingLimit, diagnosticsLimit, spellCheckerLimit] })
+		}),
+		ManyItems: defineComponentFixture({
+			expectedVisualDescriptions: [
+				'A tall hover with an error row, three warning rows, and several informational rows including links, codicons, a busy spinner, and long text, all sharing one severity icon column.'
+			],
+			render: ctx =>
+				renderLanguageStatus(ctx, {
+					statuses: [
+						typeScriptVersion,
+						typeScriptProjectError,
+						jsonSchema,
+						eslint,
+						iconLabel,
+						typeScriptBusy,
+						foldingLimit,
+						colorDecoratorLimit,
+						diagnosticsLimit,
+						spellCheckerLimit
+					],
+					pinned: [typeScriptVersion.id]
+				})
+		})
+	}
+);

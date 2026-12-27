@@ -22,7 +22,6 @@ function deprecated(_target: unknown, key: string | symbol, descriptor: Property
 }
 
 export class GitExtensionImpl implements GitExtension {
-
 	enabled: boolean = false;
 
 	private _onDidChangeEnablement = new EventEmitter<boolean>();

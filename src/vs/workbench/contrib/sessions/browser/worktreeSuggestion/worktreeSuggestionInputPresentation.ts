@@ -11,5 +11,5 @@ import { getWorktreeSuggestionAccessibilityHelp } from './worktreeSuggestionPres
 export const worktreeSuggestionInputPresentation: INewSessionInputPresentation = {
 	getAccessibilityHelp: getWorktreeSuggestionAccessibilityHelp,
 	createComposer: (container, context, instantiationService) => instantiationService.createInstance(WorktreeSuggestionController, container, context),
-	createIsolationPicker: (session, instantiationService) => instantiationService.createInstance(WorktreeSuggestionIsolationPicker, session),
+	createIsolationPicker: (session, instantiationService) => instantiationService.createInstance(WorktreeSuggestionIsolationPicker, session)
 };

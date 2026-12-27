@@ -18,7 +18,6 @@ import { DisposableStore } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('FileWorkingCopyManager', () => {
-
 	const disposables = new DisposableStore();
 	let instantiationService: IInstantiationService;
 	let accessor: TestServiceAccessor;
@@ -32,16 +31,32 @@ suite('FileWorkingCopyManager', () => {
 		accessor.fileService.registerProvider(Schemas.file, new TestInMemoryFileSystemProvider());
 		accessor.fileService.registerProvider(Schemas.vscodeRemote, new TestInMemoryFileSystemProvider());
 
-		manager = disposables.add(new FileWorkingCopyManager(
-			'testFileWorkingCopyType',
-			new TestStoredFileWorkingCopyModelFactory(),
-			new TestUntitledFileWorkingCopyModelFactory(),
-			accessor.fileService, accessor.lifecycleService, accessor.labelService, accessor.logService,
-			accessor.workingCopyFileService, accessor.workingCopyBackupService, accessor.uriIdentityService, accessor.fileDialogService,
-			accessor.filesConfigurationService, accessor.workingCopyService, accessor.notificationService,
-			accessor.workingCopyEditorService, accessor.editorService, accessor.elevatedFileService, accessor.pathService,
-			accessor.environmentService, accessor.dialogService, accessor.decorationsService, accessor.progressService,
-		));
+		manager = disposables.add(
+			new FileWorkingCopyManager(
+				'testFileWorkingCopyType',
+				new TestStoredFileWorkingCopyModelFactory(),
+				new TestUntitledFileWorkingCopyModelFactory(),
+				accessor.fileService,
+				accessor.lifecycleService,
+				accessor.labelService,
+				accessor.logService,
+				accessor.workingCopyFileService,
+				accessor.workingCopyBackupService,
+				accessor.uriIdentityService,
+				accessor.fileDialogService,
+				accessor.filesConfigurationService,
+				accessor.workingCopyService,
+				accessor.notificationService,
+				accessor.workingCopyEditorService,
+				accessor.editorService,
+				accessor.elevatedFileService,
+				accessor.pathService,
+				accessor.environmentService,
+				accessor.dialogService,
+				accessor.decorationsService,
+				accessor.progressService
+			)
+		);
 	});
 
 	teardown(() => {
@@ -50,9 +65,11 @@ suite('FileWorkingCopyManager', () => {
 
 	test('onDidCreate, get, workingCopies', async () => {
 		let createCounter = 0;
-		disposables.add(manager.onDidCreate(e => {
-			createCounter++;
-		}));
+		disposables.add(
+			manager.onDidCreate(e => {
+				createCounter++;
+			})
+		);
 
 		const fileUri = URI.file('/test.html');
 

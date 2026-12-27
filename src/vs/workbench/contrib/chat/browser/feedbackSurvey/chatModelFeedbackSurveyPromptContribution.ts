@@ -15,14 +15,13 @@ import { IChatModelFeedbackSurveyService } from './chatModelFeedbackSurveyServic
  * service so the service stays free of widget lifecycle and easy to test.
  */
 export class ChatModelFeedbackSurveyPromptContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'chat.modelFeedbackSurveyPrompt';
 
 	private readonly widgetListeners = this._register(new DisposableMap<IChatWidget>());
 
 	constructor(
 		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
-		@IChatModelFeedbackSurveyService private readonly surveyService: IChatModelFeedbackSurveyService,
+		@IChatModelFeedbackSurveyService private readonly surveyService: IChatModelFeedbackSurveyService
 	) {
 		super();
 

@@ -25,7 +25,13 @@ import { TestNotificationService } from '../../../../../platform/notification/te
 import product from '../../../../../platform/product/common/product.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { RemoteAuthorityResolverService } from '../../../../../platform/remote/browser/remoteAuthorityResolverService.js';
-import { IRemoteAuthorityResolverService, RemoteAuthorityResolverError, RemoteAuthorityResolverErrorCode, ResolverResult, WebSocketRemoteConnection } from '../../../../../platform/remote/common/remoteAuthorityResolver.js';
+import {
+	IRemoteAuthorityResolverService,
+	RemoteAuthorityResolverError,
+	RemoteAuthorityResolverErrorCode,
+	ResolverResult,
+	WebSocketRemoteConnection
+} from '../../../../../platform/remote/common/remoteAuthorityResolver.js';
 import { IRemoteExtensionsScannerService } from '../../../../../platform/remote/common/remoteExtensionsScanner.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../../platform/telemetry/common/telemetryUtils.js';
@@ -35,7 +41,12 @@ import { IUserDataProfilesService, UserDataProfilesService } from '../../../../.
 import { IWorkspaceContextService } from '../../../../../platform/workspace/common/workspace.js';
 import { IWorkspaceTrustEnablementService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchEnvironmentService } from '../../../environment/common/environmentService.js';
-import { EnablementState, IWebExtensionsScannerService, IWorkbenchExtensionEnablementService, IWorkbenchExtensionManagementService } from '../../../extensionManagement/common/extensionManagement.js';
+import {
+	EnablementState,
+	IWebExtensionsScannerService,
+	IWorkbenchExtensionEnablementService,
+	IWorkbenchExtensionManagementService
+} from '../../../extensionManagement/common/extensionManagement.js';
 import { BrowserExtensionHostFactory, BrowserExtensionHostKindPicker } from '../../browser/extensionService.js';
 import { IWebWorkerExtensionHostDataProvider } from '../../browser/webWorkerExtensionHost.js';
 import { AbstractExtensionService, IExtensionHostFactory, ResolvedExtensions } from '../../common/abstractExtensionService.js';
@@ -51,11 +62,18 @@ import { ILifecycleService, IWillShutdownEventJoiner, ShutdownReason } from '../
 import { IRemoteAgentConnection, IRemoteAgentService } from '../../../remote/common/remoteAgentService.js';
 import { IUserDataProfileService } from '../../../userDataProfile/common/userDataProfile.js';
 import { WorkspaceTrustEnablementService } from '../../../workspaces/common/workspaceTrust.js';
-import { TestEnvironmentService, TestLifecycleService, TestRemoteAgentService, TestRemoteExtensionsScannerService, TestWebExtensionsScannerService, TestWorkbenchExtensionEnablementService, TestWorkbenchExtensionManagementService } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	TestEnvironmentService,
+	TestLifecycleService,
+	TestRemoteAgentService,
+	TestRemoteExtensionsScannerService,
+	TestWebExtensionsScannerService,
+	TestWorkbenchExtensionEnablementService,
+	TestWorkbenchExtensionManagementService
+} from '../../../../test/browser/workbenchTestServices.js';
 import { TestContextService, TestFileService, TestUserDataProfileService } from '../../../../test/common/workbenchTestServices.js';
 
 suite('BrowserExtensionService', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('pickRunningLocation', () => {
@@ -65,92 +83,232 @@ suite('BrowserExtensionService', () => {
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation([], true, true, ExtensionRunningPreference.None), null);
 
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui'], true, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace'], true, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
 
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace'], true, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui'], true, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
 		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
 
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web', 'workspace'], false, false, ExtensionRunningPreference.None),
+			null
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web', 'workspace'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web', 'workspace'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web', 'workspace'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace', 'web'], false, false, ExtensionRunningPreference.None),
+			null
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace', 'web'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace', 'web'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace', 'web'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web', 'workspace'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web', 'workspace'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web', 'workspace'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'web', 'workspace'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace', 'web'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace', 'web'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace', 'web'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['ui', 'workspace', 'web'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui', 'workspace'], false, false, ExtensionRunningPreference.None),
+			null
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui', 'workspace'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui', 'workspace'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui', 'workspace'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace', 'ui'], false, false, ExtensionRunningPreference.None),
+			null
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace', 'ui'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace', 'ui'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace', 'ui'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
 
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui', 'workspace'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui', 'workspace'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui', 'workspace'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'ui', 'workspace'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace', 'ui'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace', 'ui'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace', 'ui'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['web', 'workspace', 'ui'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui', 'web'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui', 'web'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui', 'web'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui', 'web'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web', 'ui'], false, false, ExtensionRunningPreference.None), null);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web', 'ui'], false, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web', 'ui'], true, false, ExtensionRunningPreference.None), ExtensionHostKind.LocalWebWorker);
-		assert.deepStrictEqual(BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web', 'ui'], true, true, ExtensionRunningPreference.None), ExtensionHostKind.Remote);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui', 'web'], false, false, ExtensionRunningPreference.None),
+			null
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui', 'web'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui', 'web'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'ui', 'web'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web', 'ui'], false, false, ExtensionRunningPreference.None),
+			null
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web', 'ui'], false, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web', 'ui'], true, false, ExtensionRunningPreference.None),
+			ExtensionHostKind.LocalWebWorker
+		);
+		assert.deepStrictEqual(
+			BrowserExtensionHostKindPicker.pickRunningLocation(['workspace', 'web', 'ui'], true, true, ExtensionRunningPreference.None),
+			ExtensionHostKind.Remote
+		);
 	});
 
 	test('initial web worker extensions exclude extensions that will run remotely', async () => {
 		const logService = new NullLogService();
 		const extensionKinds: Record<string, ExtensionKind[]> = {
 			'pub.uiAndWorkspace': ['ui', 'workspace', 'web'],
-			'pub.ui': ['ui', 'web'],
+			'pub.ui': ['ui', 'web']
 		};
-		const createExtension = (id: string, scheme: string) => <IExtensionDescription>{
-			identifier: new ExtensionIdentifier(id),
-			extensionLocation: URI.from({ scheme, path: `/extensions/${id}` }),
-			publisher: 'pub',
-			name: id.substring('pub.'.length),
-			version: '1.0.0',
-			engines: { vscode: '*' },
-			isBuiltin: true,
-		};
+		const createExtension = (id: string, scheme: string) =>
+			<IExtensionDescription>{
+				identifier: new ExtensionIdentifier(id),
+				extensionLocation: URI.from({ scheme, path: `/extensions/${id}` }),
+				publisher: 'pub',
+				name: id.substring('pub.'.length),
+				version: '1.0.0',
+				engines: { vscode: '*' },
+				isBuiltin: true
+			};
 		const localExtensions = Object.keys(extensionKinds).map(id => createExtension(id, Schemas.http));
 		const remoteExtensions = Object.keys(extensionKinds).map(id => createExtension(id, Schemas.vscodeRemote));
 
@@ -160,31 +318,39 @@ suite('BrowserExtensionService', () => {
 			<IWorkbenchEnvironmentService>{ extensionDevelopmentKind: undefined },
 			new TestConfigurationService(),
 			logService,
-			new class extends mock<IExtensionManifestPropertiesService>() {
-				override getExtensionKind(extension: IExtensionDescription): ExtensionKind[] { return extensionKinds[extension.identifier.value]; }
-			}
+			new (class extends mock<IExtensionManifestPropertiesService>() {
+				override getExtensionKind(extension: IExtensionDescription): ExtensionKind[] {
+					return extensionKinds[extension.identifier.value];
+				}
+			})()
 		);
-		const extensionEnablementService = new class extends mock<IWorkbenchExtensionEnablementService>() {
-			override getEnablementStates(extensions: IExtension[]): EnablementState[] { return extensions.map(() => EnablementState.EnabledGlobally); }
-			override isEnabledEnablementState(): boolean { return true; }
-		};
-		const extensionsProposedApi = new class extends mock<ExtensionsProposedApi>() {
-			override updateEnabledApiProposals(): void { }
-		};
+		const extensionEnablementService = new (class extends mock<IWorkbenchExtensionEnablementService>() {
+			override getEnablementStates(extensions: IExtension[]): EnablementState[] {
+				return extensions.map(() => EnablementState.EnabledGlobally);
+			}
+			override isEnabledEnablementState(): boolean {
+				return true;
+			}
+		})();
+		const extensionsProposedApi = new (class extends mock<ExtensionsProposedApi>() {
+			override updateEnabledApiProposals(): void {}
+		})();
 
 		const getInitialWebWorkerExtensions = async (scannedRemoteExtensions: IExtensionDescription[]) => {
 			let dataProvider: IWebWorkerExtensionHostDataProvider | undefined;
-			const instantiationService = new class extends mock<IInstantiationService>() {
+			const instantiationService = new (class extends mock<IInstantiationService>() {
 				override createInstance<T>(_ctor: unknown, ...args: unknown[]): T {
 					dataProvider = args[2] as IWebWorkerExtensionHostDataProvider;
 					return <T>{};
 				}
-			};
+			})();
 			const factory = new BrowserExtensionHostFactory(
 				extensionsProposedApi,
 				async () => localExtensions,
 				async () => scannedRemoteExtensions,
-				async () => { throw new Error('Not expected'); },
+				async () => {
+					throw new Error('Not expected');
+				},
 				instantiationService,
 				new (mock<IRemoteAgentService>())(),
 				new (mock<IRemoteAuthorityResolverService>())(),
@@ -196,20 +362,21 @@ suite('BrowserExtensionService', () => {
 			return extensions.myExtensions.map(id => id.value);
 		};
 
-		assert.deepStrictEqual({
-			withRemoteExtensions: await getInitialWebWorkerExtensions(remoteExtensions),
-			withoutRemoteExtensions: await getInitialWebWorkerExtensions([]),
-		}, {
-			withRemoteExtensions: ['pub.ui'],
-			withoutRemoteExtensions: ['pub.uiAndWorkspace', 'pub.ui'],
-		});
+		assert.deepStrictEqual(
+			{
+				withRemoteExtensions: await getInitialWebWorkerExtensions(remoteExtensions),
+				withoutRemoteExtensions: await getInitialWebWorkerExtensions([])
+			},
+			{
+				withRemoteExtensions: ['pub.ui'],
+				withoutRemoteExtensions: ['pub.uiAndWorkspace', 'pub.ui']
+			}
+		);
 	});
 });
 
 suite('ExtensionService', () => {
-
 	class MyTestExtensionService extends AbstractExtensionService {
-
 		constructor(
 			@IInstantiationService instantiationService: IInstantiationService,
 			@INotificationService notificationService: INotificationService,
@@ -226,16 +393,20 @@ suite('ExtensionService', () => {
 			@IRemoteAgentService remoteAgentService: IRemoteAgentService,
 			@IRemoteExtensionsScannerService remoteExtensionsScannerService: IRemoteExtensionsScannerService,
 			@ILifecycleService lifecycleService: ILifecycleService,
-			@IRemoteAuthorityResolverService remoteAuthorityResolverService: IRemoteAuthorityResolverService,
+			@IRemoteAuthorityResolverService remoteAuthorityResolverService: IRemoteAuthorityResolverService
 		) {
 			const extensionsProposedApi = instantiationService.createInstance(ExtensionsProposedApi);
-			const extensionHostFactory = new class implements IExtensionHostFactory {
-				createExtensionHost(runningLocations: ExtensionRunningLocationTracker, runningLocation: ExtensionRunningLocation, isInitialStart: boolean): IExtensionHost | null {
-					return new class extends mock<IExtensionHost>() {
+			const extensionHostFactory = new (class implements IExtensionHostFactory {
+				createExtensionHost(
+					runningLocations: ExtensionRunningLocationTracker,
+					runningLocation: ExtensionRunningLocation,
+					isInitialStart: boolean
+				): IExtensionHost | null {
+					return new (class extends mock<IExtensionHost>() {
 						override runningLocation = runningLocation;
-					};
+					})();
 				}
-			};
+			})();
 			super(
 				{ allowRemoteExtensionsInLocalWebWorker: false, hasLocalProcess: true },
 				extensionsProposedApi,
@@ -269,7 +440,13 @@ suite('ExtensionService', () => {
 		public readonly activationEvents: { event: string; activationKind: ActivationKind; kind: ExtensionHostKind }[] = [];
 		public remoteExtHostIsReady = true;
 		public localExtHostIsReady = true;
-		protected _pickExtensionHostKind(extensionId: ExtensionIdentifier, extensionKinds: ExtensionKind[], isInstalledLocally: boolean, isInstalledRemotely: boolean, preference: ExtensionRunningPreference): ExtensionHostKind | null {
+		protected _pickExtensionHostKind(
+			extensionId: ExtensionIdentifier,
+			extensionKinds: ExtensionKind[],
+			isInstalledLocally: boolean,
+			isInstalledRemotely: boolean,
+			preference: ExtensionRunningPreference
+		): ExtensionHostKind | null {
 			throw new Error('Method not implemented.');
 		}
 		protected override _doCreateExtensionHostManager(extensionHost: IExtensionHost, initialActivationEvents: string[]): IExtensionHostManager {
@@ -280,11 +457,13 @@ suite('ExtensionService', () => {
 			const extensionHostId = ++this._extHostId;
 			const extHostKind = extensionHost.runningLocation.kind;
 			order.push(`create ${extensionHostId}`);
-			return new class extends mock<IExtensionHostManager>() {
+			return new (class extends mock<IExtensionHostManager>() {
 				override onDidExit = Event.None;
 				override onDidChangeResponsiveState = Event.None;
 				override kind = extHostKind;
-				override get isReady() { return extHostKind === ExtensionHostKind.Remote ? extService.remoteExtHostIsReady : extService.localExtHostIsReady; }
+				override get isReady() {
+					return extHostKind === ExtensionHostKind.Remote ? extService.remoteExtHostIsReady : extService.localExtHostIsReady;
+				}
 				override drainExtensionLocks() {
 					stopSteps.push(`drain locks ${extensionHostId}`);
 					return Promise.resolve();
@@ -309,7 +488,7 @@ suite('ExtensionService', () => {
 				override ready(): Promise<void> {
 					return Promise.resolve();
 				}
-			};
+			})();
 		}
 		protected async *_resolveExtensions(): AsyncIterable<ResolvedExtensions> {
 			// Return empty iterable - no extensions to resolve in tests
@@ -342,31 +521,36 @@ suite('ExtensionService', () => {
 	setup(() => {
 		disposables = new DisposableStore();
 		const testProductService = { _serviceBrand: undefined, ...product };
-		disposables.add(instantiationService = createServices(disposables, [
-			// custom
-			[IExtensionService, MyTestExtensionService],
-			// default
-			[ILifecycleService, TestLifecycleService],
-			[IWorkbenchExtensionManagementService, TestWorkbenchExtensionManagementService],
-			[INotificationService, TestNotificationService],
-			[IRemoteAgentService, TestRemoteAgentService],
-			[ILogService, NullLogService],
-			[IWebExtensionsScannerService, TestWebExtensionsScannerService],
-			[IExtensionManifestPropertiesService, ExtensionManifestPropertiesService],
-			[IConfigurationService, TestConfigurationService],
-			[IWorkspaceContextService, TestContextService],
-			[IProductService, testProductService],
-			[IFileService, TestFileService],
-			[IWorkbenchExtensionEnablementService, TestWorkbenchExtensionEnablementService],
-			[ITelemetryService, NullTelemetryService],
-			[IEnvironmentService, TestEnvironmentService],
-			[IWorkspaceTrustEnablementService, WorkspaceTrustEnablementService],
-			[IUserDataProfilesService, UserDataProfilesService],
-			[IUserDataProfileService, TestUserDataProfileService],
-			[IUriIdentityService, UriIdentityService],
-			[IRemoteExtensionsScannerService, TestRemoteExtensionsScannerService],
-			[IRemoteAuthorityResolverService, new RemoteAuthorityResolverService(false, undefined, undefined, undefined, testProductService, new NullLogService())]
-		]));
+		disposables.add(
+			(instantiationService = createServices(disposables, [
+				// custom
+				[IExtensionService, MyTestExtensionService],
+				// default
+				[ILifecycleService, TestLifecycleService],
+				[IWorkbenchExtensionManagementService, TestWorkbenchExtensionManagementService],
+				[INotificationService, TestNotificationService],
+				[IRemoteAgentService, TestRemoteAgentService],
+				[ILogService, NullLogService],
+				[IWebExtensionsScannerService, TestWebExtensionsScannerService],
+				[IExtensionManifestPropertiesService, ExtensionManifestPropertiesService],
+				[IConfigurationService, TestConfigurationService],
+				[IWorkspaceContextService, TestContextService],
+				[IProductService, testProductService],
+				[IFileService, TestFileService],
+				[IWorkbenchExtensionEnablementService, TestWorkbenchExtensionEnablementService],
+				[ITelemetryService, NullTelemetryService],
+				[IEnvironmentService, TestEnvironmentService],
+				[IWorkspaceTrustEnablementService, WorkspaceTrustEnablementService],
+				[IUserDataProfilesService, UserDataProfilesService],
+				[IUserDataProfileService, TestUserDataProfileService],
+				[IUriIdentityService, UriIdentityService],
+				[IRemoteExtensionsScannerService, TestRemoteExtensionsScannerService],
+				[
+					IRemoteAuthorityResolverService,
+					new RemoteAuthorityResolverService(false, undefined, undefined, undefined, testProductService, new NullLogService())
+				]
+			]))
+		);
 		extService = <MyTestExtensionService>instantiationService.get(IExtensionService);
 	});
 
@@ -378,26 +562,20 @@ suite('ExtensionService', () => {
 
 	test('issue #152204: Remote extension host not disposed after closing vscode client', async () => {
 		await extService.stopExtensionHosts('foo');
-		assert.deepStrictEqual(extService.order, (['create 1', 'create 2', 'create 3', 'dispose 3', 'dispose 2', 'dispose 1']));
+		assert.deepStrictEqual(extService.order, ['create 1', 'create 2', 'create 3', 'dispose 3', 'dispose 2', 'dispose 1']);
 	});
 
 	test('Extension locks are drained in all extension hosts before any extension host is disconnected', async () => {
 		await extService.stopExtensionHosts('foo');
-		assert.deepStrictEqual(extService.stopSteps, [
-			'drain locks 1',
-			'drain locks 2',
-			'drain locks 3',
-			'disconnect 3',
-			'disconnect 2',
-			'disconnect 1',
-		]);
+		assert.deepStrictEqual(extService.stopSteps, ['drain locks 1', 'drain locks 2', 'drain locks 3', 'disconnect 3', 'disconnect 2', 'disconnect 1']);
 	});
 
 	test('In a remote window, extension locks are drained before the joiners that stop the extension hosts last', async () => {
 		const remoteAgentService = <TestRemoteAgentService>instantiationService.get(IRemoteAgentService);
-		remoteAgentService.getConnection = () => new class extends mock<IRemoteAgentConnection>() {
-			override dispose() { }
-		};
+		remoteAgentService.getConnection = () =>
+			new (class extends mock<IRemoteAgentConnection>() {
+				override dispose() {}
+			})();
 		const joiners: Promise<void>[] = [];
 		const lastJoiners: (() => Promise<void>)[] = [];
 
@@ -405,23 +583,26 @@ suite('ExtensionService', () => {
 			reason: ShutdownReason.CLOSE,
 			token: CancellationToken.None,
 			joiners: () => [],
-			force: () => { },
+			force: () => {},
 			join(promiseOrPromiseFn: Promise<void> | (() => Promise<void>)) {
 				if (typeof promiseOrPromiseFn === 'function') {
 					lastJoiners.push(promiseOrPromiseFn);
 				} else {
 					joiners.push(promiseOrPromiseFn);
 				}
-			},
+			}
 		});
 		await Promise.all(joiners);
 		const stopStepsBeforeLastJoiners = [...extService.stopSteps];
 		await Promise.all(lastJoiners.map(lastJoiner => lastJoiner()));
 
-		assert.deepStrictEqual({ stopStepsBeforeLastJoiners, disconnected: extService.stopSteps.filter(step => step.startsWith('disconnect')) }, {
-			stopStepsBeforeLastJoiners: ['drain locks 1', 'drain locks 2', 'drain locks 3'],
-			disconnected: ['disconnect 3', 'disconnect 2', 'disconnect 1'],
-		});
+		assert.deepStrictEqual(
+			{ stopStepsBeforeLastJoiners, disconnected: extService.stopSteps.filter(step => step.startsWith('disconnect')) },
+			{
+				stopStepsBeforeLastJoiners: ['drain locks 1', 'drain locks 2', 'drain locks 3'],
+				disconnected: ['disconnect 3', 'disconnect 2', 'disconnect 1']
+			}
+		);
 	});
 
 	test('A window that is closing waits for the extension locks under a label of its own', () => {
@@ -431,10 +612,10 @@ suite('ExtensionService', () => {
 			reason: ShutdownReason.CLOSE,
 			token: CancellationToken.None,
 			joiners: () => [],
-			force: () => { },
+			force: () => {},
 			join(_promiseOrPromiseFn: Promise<void> | (() => Promise<void>), joiner: IWillShutdownEventJoiner) {
 				joinerIds.push(joiner.id);
-			},
+			}
 		});
 
 		assert.deepStrictEqual(joinerIds, ['join.drainExtensionLocks', 'join.stopExtensionHosts']);
@@ -442,30 +623,27 @@ suite('ExtensionService', () => {
 
 	test('Extension host disposed when awaited', async () => {
 		await extService.stopExtensionHosts('foo');
-		assert.deepStrictEqual(extService.order, (['create 1', 'create 2', 'create 3', 'dispose 3', 'dispose 2', 'dispose 1']));
+		assert.deepStrictEqual(extService.order, ['create 1', 'create 2', 'create 3', 'dispose 3', 'dispose 2', 'dispose 1']);
 	});
 
 	test('Extension host not disposed when vetoed (sync)', async () => {
-
 		disposables.add(extService.onWillStop(e => e.veto(true, 'test 1')));
 		disposables.add(extService.onWillStop(e => e.veto(false, 'test 2')));
 
 		await extService.stopExtensionHosts('foo');
-		assert.deepStrictEqual(extService.order, (['create 1', 'create 2', 'create 3']));
+		assert.deepStrictEqual(extService.order, ['create 1', 'create 2', 'create 3']);
 	});
 
 	test('Extension host not disposed when vetoed (async)', async () => {
-
 		disposables.add(extService.onWillStop(e => e.veto(false, 'test 1')));
 		disposables.add(extService.onWillStop(e => e.veto(Promise.resolve(true), 'test 2')));
 		disposables.add(extService.onWillStop(e => e.veto(Promise.resolve(false), 'test 3')));
 
 		await extService.stopExtensionHosts('foo');
-		assert.deepStrictEqual(extService.order, (['create 1', 'create 2', 'create 3']));
+		assert.deepStrictEqual(extService.order, ['create 1', 'create 2', 'create 3']);
 	});
 
 	test('onWillActivateByEvent includes activationKind for Normal activation', async () => {
-
 		const events: IWillActivateEvent[] = [];
 		disposables.add(extService.onWillActivateByEvent(e => events.push(e)));
 
@@ -477,7 +655,6 @@ suite('ExtensionService', () => {
 	});
 
 	test('onWillActivateByEvent includes activationKind for Immediate activation', async () => {
-
 		const events: IWillActivateEvent[] = [];
 		disposables.add(extService.onWillActivateByEvent(e => events.push(e)));
 
@@ -538,11 +715,13 @@ suite('ExtensionService', () => {
 	});
 
 	test('Initial authority resolution retries temporary failures', async () => {
-		const resolverResult: ResolverResult = { authority: { authority: 'test+remote', connectTo: new WebSocketRemoteConnection('localhost', 8080), connectionToken: undefined } };
+		const resolverResult: ResolverResult = {
+			authority: { authority: 'test+remote', connectTo: new WebSocketRemoteConnection('localhost', 8080), connectionToken: undefined }
+		};
 		extService.resolveAuthorityResults.push(
 			new RemoteAuthorityResolverError('test', RemoteAuthorityResolverErrorCode.TemporarilyNotAvailable),
 			new Error('test'),
-			resolverResult,
+			resolverResult
 		);
 
 		const result = await extService.resolveAuthorityInitial('test+remote');
@@ -551,7 +730,12 @@ suite('ExtensionService', () => {
 	});
 
 	test('Initial authority resolution stops retrying after five failures', async () => {
-		extService.resolveAuthorityResults.push(...Array.from({ length: 6 }, (_, i) => new RemoteAuthorityResolverError(`attempt ${i + 1}`, RemoteAuthorityResolverErrorCode.TemporarilyNotAvailable)));
+		extService.resolveAuthorityResults.push(
+			...Array.from(
+				{ length: 6 },
+				(_, i) => new RemoteAuthorityResolverError(`attempt ${i + 1}`, RemoteAuthorityResolverErrorCode.TemporarilyNotAvailable)
+			)
+		);
 
 		const error = await extService.resolveAuthorityInitial('test+remote').catch(err => err);
 
@@ -563,6 +747,9 @@ suite('ExtensionService', () => {
 
 		const error = await extService.resolveAuthorityInitial('test+remote').catch(err => err);
 
-		assert.deepStrictEqual({ attempts: extService.resolveAuthorityAttempts, notAvailable: RemoteAuthorityResolverError.isNotAvailable(error) }, { attempts: 1, notAvailable: true });
+		assert.deepStrictEqual(
+			{ attempts: extService.resolveAuthorityAttempts, notAvailable: RemoteAuthorityResolverError.isNotAvailable(error) },
+			{ attempts: 1, notAvailable: true }
+		);
 	});
 });

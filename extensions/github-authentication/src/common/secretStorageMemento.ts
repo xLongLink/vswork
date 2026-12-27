@@ -18,7 +18,6 @@ import { Log } from './logger';
  * `entries` as a filter over its keys.
  */
 export class SecretStorageMemento implements vscode.Disposable {
-
 	/** The reading under way or done, until storage tells of a change under the prefix. */
 	private _reading: Promise<ReadonlyMap<string, unknown>> | undefined;
 
@@ -46,7 +45,7 @@ export class SecretStorageMemento implements vscode.Disposable {
 	 */
 	async entries(): Promise<ReadonlyMap<string, unknown>> {
 		while (true) {
-			const reading = this._reading ??= this.read();
+			const reading = (this._reading ??= this.read());
 			let stored: ReadonlyMap<string, unknown>;
 			try {
 				stored = await reading;

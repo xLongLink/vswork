@@ -8,7 +8,17 @@ import { Codicon } from '../../../../../base/common/codicons.js';
 import { MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { localize } from '../../../../../nls.js';
 import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { errorResult, getSessionId, invokeFunctionResultToToolResult } from './browserToolHelpers.js';
 import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
 import { OpenPageToolId } from './openBrowserTool.js';
@@ -39,11 +49,11 @@ export const RunPlaywrightCodeToolData: IToolData = {
 			timeoutMs: {
 				type: 'number',
 				description: `Maximum time in milliseconds to wait for the code to complete. Defaults to 5000 (5 seconds).`
-			},
+			}
 		},
 		required: ['pageId'],
-		$comment: 'Either "code" or "deferredResultId" must be provided.',
-	},
+		$comment: 'Either "code" or "deferredResultId" must be provided.'
+	}
 };
 
 interface IRunPlaywrightCodeToolParams {
@@ -54,29 +64,27 @@ interface IRunPlaywrightCodeToolParams {
 }
 
 export class RunPlaywrightCodeTool implements IToolImpl {
-	constructor(
-		@IPlaywrightService private readonly playwrightService: IPlaywrightService,
-	) { }
+	constructor(@IPlaywrightService private readonly playwrightService: IPlaywrightService) {}
 
 	async prepareToolInvocation(context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const params = context.parameters as IRunPlaywrightCodeToolParams;
 
 		if (params.deferredResultId) {
 			return {
-				invocationMessage: new MarkdownString(localize('browser.runCode.waitInvocation', "Waiting for Playwright code to complete...")),
-				pastTenseMessage: new MarkdownString(localize('browser.runCode.waitPast', "Waited for Playwright code")),
+				invocationMessage: new MarkdownString(localize('browser.runCode.waitInvocation', 'Waiting for Playwright code to complete...')),
+				pastTenseMessage: new MarkdownString(localize('browser.runCode.waitPast', 'Waited for Playwright code'))
 			};
 		}
 
 		const code = params.code ?? '';
 		return {
-			invocationMessage: new MarkdownString(localize('browser.runCode.invocation', "Running Playwright code...")),
-			pastTenseMessage: new MarkdownString(localize('browser.runCode.past', "Ran Playwright code")),
+			invocationMessage: new MarkdownString(localize('browser.runCode.invocation', 'Running Playwright code...')),
+			pastTenseMessage: new MarkdownString(localize('browser.runCode.past', 'Ran Playwright code')),
 			confirmationMessages: {
 				title: localize('browser.runCode.confirmTitle', 'Run Playwright Code?'),
 				message: new MarkdownString(`\`\`\`javascript\n${code.trim()}\n\`\`\``),
 				disclaimer: localize('browser.runCode.confirmDisclaimer', 'Make sure you trust the code before continuing.'),
-				allowAutoConfirm: true,
+				allowAutoConfirm: true
 			}
 		};
 	}
@@ -105,7 +113,13 @@ export class RunPlaywrightCodeTool implements IToolImpl {
 
 		let result;
 		try {
-			result = await this.playwrightService.invokeFunction(sessionId, params.pageId, `async (page) => { ${params.code} }`, undefined, params.timeoutMs ?? 5_000);
+			result = await this.playwrightService.invokeFunction(
+				sessionId,
+				params.pageId,
+				`async (page) => { ${params.code} }`,
+				undefined,
+				params.timeoutMs ?? 5_000
+			);
 		} catch (e) {
 			const message = e instanceof Error ? e.message : String(e);
 			return errorResult(`Code execution failed: ${message}`);

@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 export class SyncDescriptor<T> {
-
 	readonly ctor: any;
 	readonly staticArguments: unknown[];
 	readonly supportsDelayedInstantiation: boolean;

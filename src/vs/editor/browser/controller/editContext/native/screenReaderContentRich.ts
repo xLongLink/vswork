@@ -27,7 +27,6 @@ const ttPolicy = createTrustedTypesPolicy('richScreenReaderContent', { createHTM
 const LINE_NUMBER_ATTRIBUTE = 'data-line-number';
 
 export class RichScreenReaderContent extends Disposable implements IScreenReaderContent {
-
 	private readonly _selectionChangeListener = this._register(new MutableDisposable());
 
 	private _accessibilitySupport: AccessibilitySupport = AccessibilitySupport.Unknown;
@@ -174,7 +173,12 @@ export class RichScreenReaderContent extends Disposable implements IScreenReader
 		const renderControlCharacters = options.get(EditorOption.renderControlCharacters);
 		const fontLigatures = options.get(EditorOption.fontLigatures);
 		const disableMonospaceOptimizations = options.get(EditorOption.disableMonospaceOptimizations);
-		const lineDecorations = LineDecoration.filter(positionLineData.inlineDecorations, viewLineNumber, positionLineData.minColumn, positionLineData.maxColumn);
+		const lineDecorations = LineDecoration.filter(
+			positionLineData.inlineDecorations,
+			viewLineNumber,
+			positionLineData.minColumn,
+			positionLineData.maxColumn
+		);
 		const useMonospaceOptimizations = fontInfo.isMonospace && !disableMonospaceOptimizations;
 		const useFontLigatures = fontLigatures !== EditorFontLigatures.OFF;
 		let renderWhitespace: FindComputedEditorOptionValueById<EditorOption.renderWhitespace>;
@@ -307,19 +311,9 @@ export class RichScreenReaderContent extends Disposable implements IScreenReader
 		const startColumn = getColumnOfNodeOffset(startMapping, startSpanElement, range.startOffset);
 		const endColumn = getColumnOfNodeOffset(endMapping, endSpanElement, range.endOffset);
 		if (selection.direction === 'forward') {
-			return new Selection(
-				startLineNumber,
-				startColumn,
-				endLineNumber,
-				endColumn
-			);
+			return new Selection(startLineNumber, startColumn, endLineNumber, endColumn);
 		} else {
-			return new Selection(
-				endLineNumber,
-				endColumn,
-				startLineNumber,
-				startColumn
-			);
+			return new Selection(endLineNumber, endColumn, startLineNumber, startColumn);
 		}
 	}
 }
@@ -328,21 +322,23 @@ class RichRenderedScreenReaderLine {
 	constructor(
 		public readonly domNode: HTMLDivElement,
 		public readonly characterMapping: CharacterMapping
-	) { }
+	) {}
 }
 
 class LineInterval {
 	constructor(
 		public readonly startLine: number,
 		public readonly endLine: number
-	) { }
+	) {}
 }
 
 class RichScreenReaderState {
-
 	public readonly value: string;
 
-	constructor(model: ISimpleModel, public readonly intervals: LineInterval[]) {
+	constructor(
+		model: ISimpleModel,
+		public readonly intervals: LineInterval[]
+	) {
 		let value = '';
 		for (const interval of intervals) {
 			for (let lineNumber = interval.startLine; lineNumber <= interval.endLine; lineNumber++) {
@@ -370,8 +366,7 @@ class RichScreenReaderState {
 }
 
 class RichPagedScreenReaderStrategy implements IPagedScreenReaderStrategy<RichScreenReaderState> {
-
-	constructor() { }
+	constructor() {}
 
 	private _getPageOfLine(lineNumber: number, linesPerPage: number): number {
 		return Math.floor((lineNumber - 1) / linesPerPage);

@@ -26,7 +26,6 @@ import { Dto, Proxied } from '../../../services/extensions/common/proxyIdentifie
 import { MainThreadAuthentication, reviveAuthenticationSession } from '../../browser/mainThreadAuthentication.js';
 
 suite('MainThreadAuthentication', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const iconComponents: UriComponents = { scheme: 'https', authority: 'example.com', path: '/avatar.png', query: '', fragment: '' };
@@ -66,7 +65,9 @@ suite('MainThreadAuthentication', () => {
 		setup(() => {
 			const storageService = disposables.add(new TestStorageService());
 			const accessService = disposables.add(new AuthenticationAccessService(storageService, TestProductService));
-			authenticationService = disposables.add(new AuthenticationService(new TestExtensionService(), accessService, TestEnvironmentService, new NullLogService()));
+			authenticationService = disposables.add(
+				new AuthenticationService(new TestExtensionService(), accessService, TestEnvironmentService, new NullLogService())
+			);
 		});
 
 		function createHost(sessionId: string, rpc?: RPCProtocol) {
@@ -74,8 +75,10 @@ suite('MainThreadAuthentication', () => {
 			let clientRegistrationWrites = 0;
 			let stopped = false;
 			const proxy = upcastPartial<Proxied<ExtHostAuthenticationShape>>({
-				$onDidChangeAuthenticationSessions: async () => { },
-				$onDidUnregisterAuthenticationProvider: async id => { unregistered.push(id); },
+				$onDidChangeAuthenticationSessions: async () => {},
+				$onDidUnregisterAuthenticationProvider: async id => {
+					unregistered.push(id);
+				},
 				$getSessions: async () => {
 					assert.strictEqual(stopped, false, 'must not use the stopped extension host');
 					return [{ id: sessionId, accessToken: 'test-token', scopes: [], account: { id: 'account', label: 'Account' } }];
@@ -87,26 +90,53 @@ suite('MainThreadAuthentication', () => {
 			});
 			const dynamicStorage = upcastPartial<IDynamicAuthenticationProviderStorageService>({
 				onDidChangeTokens: Event.None,
-				storeClientRegistration: async () => { clientRegistrationWrites++; }
+				storeClientRegistration: async () => {
+					clientRegistrationWrites++;
+				}
 			});
-			const mainThread = disposables.add(new MainThreadAuthentication(
-				context, TestProductService, authenticationService,
-				upcastPartial<IAuthenticationExtensionsService>({ onDidChangeAccountPreference: Event.None }),
-				undefined!, undefined!, undefined!, undefined!, undefined!,
-				upcastPartial<ITelemetryService>({ publicLog2: () => { } }), undefined!, new NullLogService(), undefined!,
-				dynamicStorage, undefined!, undefined!, undefined!, undefined!
-			));
+			const mainThread = disposables.add(
+				new MainThreadAuthentication(
+					context,
+					TestProductService,
+					authenticationService,
+					upcastPartial<IAuthenticationExtensionsService>({ onDidChangeAccountPreference: Event.None }),
+					undefined!,
+					undefined!,
+					undefined!,
+					undefined!,
+					undefined!,
+					upcastPartial<ITelemetryService>({ publicLog2: () => {} }),
+					undefined!,
+					new NullLogService(),
+					undefined!,
+					dynamicStorage,
+					undefined!,
+					undefined!,
+					undefined!,
+					undefined!
+				)
+			);
 			return {
-				mainThread, unregistered,
-				get clientRegistrationWrites() { return clientRegistrationWrites; },
-				stop: () => { stopped = true; mainThread.dispose(); }
+				mainThread,
+				unregistered,
+				get clientRegistrationWrites() {
+					return clientRegistrationWrites;
+				},
+				stop: () => {
+					stopped = true;
+					mainThread.dispose();
+				}
 			};
 		}
 
 		function registerDynamicProvider(host: { mainThread: Pick<MainThreadAuthenticationShape, '$registerDynamicAuthenticationProvider'> }) {
 			return host.mainThread.$registerDynamicAuthenticationProvider({
-				id: 'dynamic-provider', label: 'dynamic-provider', supportsMultipleAccounts: true, clientId: 'test-client',
-				authorizationServer: authorizationServer.toJSON(), resourceServer: resourceServer.toJSON()
+				id: 'dynamic-provider',
+				label: 'dynamic-provider',
+				supportsMultipleAccounts: true,
+				clientId: 'test-client',
+				authorizationServer: authorizationServer.toJSON(),
+				resourceServer: resourceServer.toJSON()
 			});
 		}
 
@@ -160,19 +190,30 @@ suite('MainThreadAuthentication', () => {
 			function createRpcHost(sessionId: string) {
 				const mainMessages = disposables.add(new Emitter<VSBuffer>());
 				const extHostMessages = disposables.add(new Emitter<VSBuffer>());
-				const mainRpc = disposables.add(new RPCProtocol({
-					onMessage: mainMessages.event,
-					send: message => { queueMicrotask(() => extHostMessages.fire(message)); }
-				}));
-				const extHostRpc = disposables.add(new RPCProtocol({
-					onMessage: extHostMessages.event,
-					send: message => { queueMicrotask(() => mainMessages.fire(message)); }
-				}));
+				const mainRpc = disposables.add(
+					new RPCProtocol({
+						onMessage: mainMessages.event,
+						send: message => {
+							queueMicrotask(() => extHostMessages.fire(message));
+						}
+					})
+				);
+				const extHostRpc = disposables.add(
+					new RPCProtocol({
+						onMessage: extHostMessages.event,
+						send: message => {
+							queueMicrotask(() => mainMessages.fire(message));
+						}
+					})
+				);
 				const host = createHost(sessionId, mainRpc);
 				mainRpc.set(MainContext.MainThreadAuthentication, host.mainThread);
-				extHostRpc.set(ExtHostContext.ExtHostAuthentication, upcastPartial<ExtHostAuthenticationShape>({
-					$getSessions: async () => [{ id: sessionId, accessToken: 'test-token', scopes: [], account: { id: 'account', label: 'Account' } }]
-				}));
+				extHostRpc.set(
+					ExtHostContext.ExtHostAuthentication,
+					upcastPartial<ExtHostAuthenticationShape>({
+						$getSessions: async () => [{ id: sessionId, accessToken: 'test-token', scopes: [], account: { id: 'account', label: 'Account' } }]
+					})
+				);
 				return {
 					mainThread: extHostRpc.getProxy(MainContext.MainThreadAuthentication),
 					stop: () => {
@@ -200,5 +241,4 @@ suite('MainThreadAuthentication', () => {
 			second.stop();
 		});
 	});
-
 });

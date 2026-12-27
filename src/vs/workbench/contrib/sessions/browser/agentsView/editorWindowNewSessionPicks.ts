@@ -20,8 +20,7 @@ function isOptionalString(value: unknown): value is string | undefined {
  * own choices stay its own.
  */
 export class EditorWindowNewSessionPicks {
-
-	constructor(private readonly _storageService: IStorageService) { }
+	constructor(private readonly _storageService: IStorageService) {}
 
 	/** What the user picked last, or nothing when nothing is stored or what is stored is not valid. */
 	read(): INewSessionTarget | undefined {
@@ -31,10 +30,17 @@ export class EditorWindowNewSessionPicks {
 		}
 		try {
 			const value = JSON.parse(stored) as Partial<Record<keyof INewSessionTarget, unknown>> | null;
-			if (!value || typeof value !== 'object' || !isOptionalString(value.providerId) || !isOptionalString(value.sessionTypeId) || !isOptionalString(value.modelId)
-				|| !isOptionalString(value.modeId) || (value.placement !== undefined && value.placement !== 'worktree')
-				|| (value.requireDevContainer !== undefined && typeof value.requireDevContainer !== 'boolean')
-				|| (value.folderUri !== undefined && (!isUriComponents(value.folderUri) || !value.folderUri.scheme))) {
+			if (
+				!value ||
+				typeof value !== 'object' ||
+				!isOptionalString(value.providerId) ||
+				!isOptionalString(value.sessionTypeId) ||
+				!isOptionalString(value.modelId) ||
+				!isOptionalString(value.modeId) ||
+				(value.placement !== undefined && value.placement !== 'worktree') ||
+				(value.requireDevContainer !== undefined && typeof value.requireDevContainer !== 'boolean') ||
+				(value.folderUri !== undefined && (!isUriComponents(value.folderUri) || !value.folderUri.scheme))
+			) {
 				return undefined;
 			}
 			const folderUri = value.folderUri ? URI.revive(value.folderUri) : undefined;
@@ -45,7 +51,7 @@ export class EditorWindowNewSessionPicks {
 				...(value.modelId ? { modelId: value.modelId } : {}),
 				...(value.modeId ? { modeId: value.modeId } : {}),
 				...(value.requireDevContainer ? { requireDevContainer: true } : {}),
-				...(value.placement ? { placement: value.placement } : {}),
+				...(value.placement ? { placement: value.placement } : {})
 			};
 		} catch {
 			return undefined;
@@ -72,14 +78,24 @@ export interface IRememberedPicksContext {
  * its default. The remembered New Worktree is only a preference: the composer drops it silently where its agent cannot work
  * in a new worktree. A Dev Container is never remembered, as it needs the folder's own support.
  */
-export function applyRememberedNewSessionPicks(target: INewSessionTarget | undefined, remembered: INewSessionTarget | undefined, context: IRememberedPicksContext): INewSessionTarget | undefined {
+export function applyRememberedNewSessionPicks(
+	target: INewSessionTarget | undefined,
+	remembered: INewSessionTarget | undefined,
+	context: IRememberedPicksContext
+): INewSessionTarget | undefined {
 	if (!remembered) {
 		return target;
 	}
 	let result: INewSessionTarget = target ?? {};
 	const namesAgent = !!(result.providerId || result.sessionTypeId || result.modelId || result.modeId);
 	if (!namesAgent && remembered.providerId && context.isAgentAvailable(remembered.providerId, remembered.sessionTypeId)) {
-		result = { ...result, providerId: remembered.providerId, ...(remembered.sessionTypeId ? { sessionTypeId: remembered.sessionTypeId } : {}), ...(remembered.modelId ? { modelId: remembered.modelId } : {}), ...(remembered.modeId ? { modeId: remembered.modeId } : {}) };
+		result = {
+			...result,
+			providerId: remembered.providerId,
+			...(remembered.sessionTypeId ? { sessionTypeId: remembered.sessionTypeId } : {}),
+			...(remembered.modelId ? { modelId: remembered.modelId } : {}),
+			...(remembered.modeId ? { modeId: remembered.modeId } : {})
+		};
 	}
 	const rememberedFolder = remembered.folderUri && context.toAllowedFolder(remembered.folderUri);
 	if (rememberedFolder && !namesAgent && !result.requireDevContainer && !result.placement) {

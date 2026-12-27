@@ -29,7 +29,14 @@ import { CHAT_CATEGORY } from '../../chat/browser/actions/chatActions.js';
 import { Menus } from '../../sessions/browser/menus.js';
 import { IChangesRepository } from '../../sessions/common/changesRepositories.js';
 import { SessionChangesEditorDrawsHeaderContext } from '../../sessions/common/contextkeys.js';
-import { getActiveSessionChanges, IChangesEditorScope, IChangesSessionObservables, IChangesSessionScope, IChangesViewService, isChangesetOfOneRepository } from '../../sessions/common/changesViewService.js';
+import {
+	getActiveSessionChanges,
+	IChangesEditorScope,
+	IChangesSessionObservables,
+	IChangesSessionScope,
+	IChangesViewService,
+	isChangesetOfOneRepository
+} from '../../sessions/common/changesViewService.js';
 import { createChangesSessionScope, desktopChangesEditorHeader } from './changesView.js';
 import { ChangesHasRepositoriesContext } from './changesViewService.js';
 import './media/changesView.css';
@@ -43,34 +50,37 @@ export class ChangesRepositoryPickerAction extends Action2 {
 	constructor() {
 		super({
 			id: REPOSITORY_PICKER_ACTION_ID,
-			title: localize2('changesRepositoryPicker', "Repository"),
+			title: localize2('changesRepositoryPicker', 'Repository'),
 			category: CHAT_CATEGORY,
 			icon: Codicon.repo,
 			f1: false,
 			// First, before the changeset picker, and only in the headers of the Changes, which the other sessions editors share
-			menu: [{
-				id: MenuId.ChatEditingSessionChangesFileHeaderToolbar,
-				group: 'navigation',
-				order: 8,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, ChangesHasRepositoriesContext),
-			}, {
-				id: Menus.SessionsEditorHeaderPrimary,
-				group: 'navigation',
-				order: 0,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, ChangesHasRepositoriesContext, desktopChangesEditorHeader),
-			}, {
-				// The header that the Changes editor draws itself, where the editor part around it does not
-				id: Menus.SessionsEditorHeaderPrimary,
-				group: 'navigation',
-				order: 0,
-				when: ContextKeyExpr.and(ChatContextKeys.enabled, ChangesHasRepositoriesContext, SessionChangesEditorDrawsHeaderContext),
-			}],
+			menu: [
+				{
+					id: MenuId.ChatEditingSessionChangesFileHeaderToolbar,
+					group: 'navigation',
+					order: 8,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, ChangesHasRepositoriesContext)
+				},
+				{
+					id: Menus.SessionsEditorHeaderPrimary,
+					group: 'navigation',
+					order: 0,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, ChangesHasRepositoriesContext, desktopChangesEditorHeader)
+				},
+				{
+					// The header that the Changes editor draws itself, where the editor part around it does not
+					id: Menus.SessionsEditorHeaderPrimary,
+					group: 'navigation',
+					order: 0,
+					when: ContextKeyExpr.and(ChatContextKeys.enabled, ChangesHasRepositoriesContext, SessionChangesEditorDrawsHeaderContext)
+				}
+			]
 		});
 	}
 
-	override async run(): Promise<void> { }
+	override async run(): Promise<void> {}
 }
-
 
 /**
  * Chooses whether the Changes show the changes of every repository of the chat, grouped by repository, or of one, whose
@@ -78,7 +88,6 @@ export class ChangesRepositoryPickerAction extends Action2 {
  * one repository at a time: their branches can differ.
  */
 export class ChangesRepositoryPickerActionItem extends ActionWidgetDropdownActionViewItem {
-
 	private readonly _changes: IChangesSessionObservables;
 	private _iconElement: HTMLElement | undefined;
 	private _nameElement: HTMLElement | undefined;
@@ -94,7 +103,7 @@ export class ChangesRepositoryPickerActionItem extends ActionWidgetDropdownActio
 		@IChangesViewService changesViewService: IChangesViewService,
 		@ITelemetryService telemetryService: ITelemetryService,
 		@IUriIdentityService uriIdentityService: IUriIdentityService,
-		@ILabelService labelService: ILabelService,
+		@ILabelService labelService: ILabelService
 	) {
 		// Without an explicit scope the picker follows the active session
 		const changes = scope?.changes ?? getActiveSessionChanges(changesViewService);
@@ -118,49 +127,80 @@ export class ChangesRepositoryPickerActionItem extends ActionWidgetDropdownActio
 				const all: IActionWidgetDropdownAction = {
 					...action,
 					id: `${REPOSITORY_PICKER_ACTION_ID}.all`,
-					label: localize('changesRepositoryPicker.all', "All Repositories"),
+					label: localize('changesRepositoryPicker.all', 'All Repositories'),
 					tooltip: '',
 					icon: Codicon.repo,
 					checked: !selected,
 					enabled: !ofOneRepository,
 					// Its own category, which a separator divides from the repositories'
 					category: { label: 'all', order: 0, showHeader: false },
-					run: async () => select(undefined),
+					run: async () => select(undefined)
 				};
 				// A folder in no Git repository is grouped on its own but can't be picked
-				return [all, ...changes.repositoriesObs.get().filter(repository => repository.kind !== undefined).map((repository): IActionWidgetDropdownAction => {
-					const failure = changesViewService.findRepositoryFailure(repository, failures);
-					// As in the changeset picker: a second line, with where it is, after why its changes could not be loaded
-					const path = labelService.getUriLabel(repository.root, { relative: false });
-					return {
-						...action,
-						id: `${REPOSITORY_PICKER_ACTION_ID}.${repository.root.toString()}`,
-						label: repository.description ?? repository.name,
-						tooltip: '',
-						icon: failure ? Codicon.error : this._getRepositoryIcon(repository),
-						detail: failure ? localize({ key: 'changesRepositoryPicker.failureDetail', comment: ['{0} is why the changes of the repository could not be loaded. {1} is the path of the repository.'] }, "{0} · {1}", failure.message, path) : path,
-						ariaDescription: failure ? localize('changesRepositoryPicker.failure', "Its changes could not be loaded: {0}", failure.message) : undefined,
-						checked: !!selected && uriIdentityService.extUri.isEqual(selected.root, repository.root),
-						enabled: true,
-						category: { label: 'repositories', order: 1, showHeader: false },
-						run: async () => select(repository),
-					};
-				})];
-			},
+				return [
+					all,
+					...changes.repositoriesObs
+						.get()
+						.filter(repository => repository.kind !== undefined)
+						.map((repository): IActionWidgetDropdownAction => {
+							const failure = changesViewService.findRepositoryFailure(repository, failures);
+							// As in the changeset picker: a second line, with where it is, after why its changes could not be loaded
+							const path = labelService.getUriLabel(repository.root, { relative: false });
+							return {
+								...action,
+								id: `${REPOSITORY_PICKER_ACTION_ID}.${repository.root.toString()}`,
+								label: repository.description ?? repository.name,
+								tooltip: '',
+								icon: failure ? Codicon.error : this._getRepositoryIcon(repository),
+								detail: failure
+									? localize(
+											{
+												key: 'changesRepositoryPicker.failureDetail',
+												comment: ['{0} is why the changes of the repository could not be loaded. {1} is the path of the repository.']
+											},
+											'{0} · {1}',
+											failure.message,
+											path
+										)
+									: path,
+								ariaDescription: failure
+									? localize('changesRepositoryPicker.failure', 'Its changes could not be loaded: {0}', failure.message)
+									: undefined,
+								checked: !!selected && uriIdentityService.extUri.isEqual(selected.root, repository.root),
+								enabled: true,
+								category: { label: 'repositories', order: 1, showHeader: false },
+								run: async () => select(repository)
+							};
+						})
+				];
+			}
 		};
 
 		// Its option ids hold repository root URIs, which the reporter must never include
-		super(action, { actionProvider, listOptions: { detailItemHeight: 44 }, reporter: { id: 'ChangesRepositoryPicker', name: 'ChangesRepositoryPicker', includeOptions: false } }, actionWidgetService, keybindingService, contextKeyService, telemetryService);
+		super(
+			action,
+			{
+				actionProvider,
+				listOptions: { detailItemHeight: 44 },
+				reporter: { id: 'ChangesRepositoryPicker', name: 'ChangesRepositoryPicker', includeOptions: false }
+			},
+			actionWidgetService,
+			keybindingService,
+			contextKeyService,
+			telemetryService
+		);
 		this._changes = changes;
 		this._register(onDidChangeActions);
-		this._register(autorun(reader => {
-			changes.repositoriesObs.read(reader);
-			changes.repositoryObs.read(reader);
-			// A repository's row shows why its changes could not be loaded
-			changes.changesetObs.read(reader)?.folderFailures?.read(reader);
-			onDidChangeActions.fire();
-			this._updateLabel();
-		}));
+		this._register(
+			autorun(reader => {
+				changes.repositoriesObs.read(reader);
+				changes.repositoryObs.read(reader);
+				// A repository's row shows why its changes could not be loaded
+				changes.changesetObs.read(reader)?.folderFailures?.read(reader);
+				onDidChangeActions.fire();
+				this._updateLabel();
+			})
+		);
 	}
 
 	override render(container: HTMLElement): void {
@@ -186,7 +226,7 @@ export class ChangesRepositoryPickerActionItem extends ActionWidgetDropdownActio
 		}
 		const repository = this._changes.repositoryObs.get();
 		dom.reset(this._iconElement, renderIcon(repository ? this._getRepositoryIcon(repository) : Codicon.repo));
-		this._nameElement.textContent = repository ? repository.description ?? repository.name : localize('changesRepositoryPicker.all', "All Repositories");
+		this._nameElement.textContent = repository ? (repository.description ?? repository.name) : localize('changesRepositoryPicker.all', 'All Repositories');
 		this.updateTooltip();
 		this.updateAriaLabel();
 	}
@@ -194,14 +234,18 @@ export class ChangesRepositoryPickerActionItem extends ActionWidgetDropdownActio
 	protected override getTooltip(): string {
 		const repository = this._changes?.repositoryObs.get();
 		return repository
-			? localize('changesRepositoryPicker.tooltip', "Showing the changes of {0}", repository.description ?? repository.name)
-			: localize('changesRepositoryPicker.tooltipAll', "Showing the changes of all repositories");
+			? localize('changesRepositoryPicker.tooltip', 'Showing the changes of {0}', repository.description ?? repository.name)
+			: localize('changesRepositoryPicker.tooltipAll', 'Showing the changes of all repositories');
 	}
 
 	protected override setAriaLabelAttributes(element: HTMLElement): void {
 		super.setAriaLabelAttributes(element);
 		const repository = this._changes?.repositoryObs.get();
-		element.ariaLabel = localize('changesRepositoryPicker.ariaLabel', "Repository: {0}", repository ? repository.description ?? repository.name : localize('changesRepositoryPicker.all', "All Repositories"));
+		element.ariaLabel = localize(
+			'changesRepositoryPicker.ariaLabel',
+			'Repository: {0}',
+			repository ? (repository.description ?? repository.name) : localize('changesRepositoryPicker.all', 'All Repositories')
+		);
 	}
 
 	/** The icon of a repository, or of a folder in none. */
@@ -212,13 +256,12 @@ export class ChangesRepositoryPickerActionItem extends ActionWidgetDropdownActio
 
 /** Creates the Repository picker of the header it renders in: of its Changes editor, else of the session of its window. */
 class ChangesRepositoryPickerActionItemFactory {
-
 	constructor(
 		@IChangesEditorScope private readonly _editorScope: IChangesEditorScope,
 		@IChangesViewService private readonly _changesViewService: IChangesViewService,
 		@ISessionHost private readonly _sessionHost: ISessionHost,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
+	) {}
 
 	create(action: MenuItemAction, filled: boolean): ChangesRepositoryPickerActionItem {
 		const scope = this._editorScope.scope ?? createChangesSessionScope(this._changesViewService, this._sessionHost);
@@ -229,22 +272,23 @@ class ChangesRepositoryPickerActionItemFactory {
 
 /** Renders the Repository picker in the Changes headers, beside the changeset picker. */
 export class ChangesRepositoryPickerActionViewItemContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.changesRepositoryPicker';
 
-	constructor(
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-	) {
+	constructor(@IActionViewItemService actionViewItemService: IActionViewItemService) {
 		super();
 		// The header of a Changes editor, and the files header of the Changes view
 		for (const menu of [Menus.SessionsEditorHeaderPrimary, MenuId.ChatEditingSessionChangesFileHeaderToolbar]) {
-			this._register(actionViewItemService.register(menu, REPOSITORY_PICKER_ACTION_ID, (action, _options, itemInstantiationService) => {
-				if (!(action instanceof MenuItemAction)) {
-					return undefined;
-				}
-				// Created where the item is, so that it injects the services of its header, such as of its Changes editor
-				return itemInstantiationService.createInstance(ChangesRepositoryPickerActionItemFactory).create(action, menu === Menus.SessionsEditorHeaderPrimary);
-			}));
+			this._register(
+				actionViewItemService.register(menu, REPOSITORY_PICKER_ACTION_ID, (action, _options, itemInstantiationService) => {
+					if (!(action instanceof MenuItemAction)) {
+						return undefined;
+					}
+					// Created where the item is, so that it injects the services of its header, such as of its Changes editor
+					return itemInstantiationService
+						.createInstance(ChangesRepositoryPickerActionItemFactory)
+						.create(action, menu === Menus.SessionsEditorHeaderPrimary);
+				})
+			);
 		}
 	}
 }

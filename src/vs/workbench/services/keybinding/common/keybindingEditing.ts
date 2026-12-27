@@ -27,7 +27,6 @@ import { IUserDataProfileService } from '../../userDataProfile/common/userDataPr
 export const IKeybindingEditingService = createDecorator<IKeybindingEditingService>('keybindingEditingService');
 
 export interface IKeybindingEditingService {
-
 	readonly _serviceBrand: undefined;
 
 	addKeybinding(keybindingItem: ResolvedKeybindingItem, key: string, when: string | undefined): Promise<void>;
@@ -40,7 +39,6 @@ export interface IKeybindingEditingService {
 }
 
 export class KeybindingsEditingService extends Disposable implements IKeybindingEditingService {
-
 	public _serviceBrand: undefined;
 	private queue: Queue<void>;
 
@@ -49,7 +47,7 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 		@ITextFileService private readonly textFileService: ITextFileService,
 		@IFileService private readonly fileService: IFileService,
 		@IUserDataProfileService private readonly userDataProfileService: IUserDataProfileService,
-		@IKeybindingService private readonly keybindingService: IKeybindingService,
+		@IKeybindingService private readonly keybindingService: IKeybindingService
 	) {
 		super();
 		this.queue = new Queue<void>();
@@ -124,7 +122,13 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 		return this.textFileService.save(this.userDataProfileService.currentProfile.keybindingsResource);
 	}
 
-	private updateKeybinding(keybindingItem: ResolvedKeybindingItem, newKey: string, when: string | undefined, model: ITextModel, userKeybindingEntryIndex: number): void {
+	private updateKeybinding(
+		keybindingItem: ResolvedKeybindingItem,
+		newKey: string,
+		when: string | undefined,
+		model: ITextModel,
+		userKeybindingEntryIndex: number
+	): void {
 		const { tabSize, insertSpaces } = model.getOptions();
 		const eol = model.getEOL();
 		if (userKeybindingEntryIndex !== -1) {
@@ -137,7 +141,22 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 		} else {
 			// Add the new keybinding with new key. A default system-wide keybinding only registers while its `when` clause
 			// holds, but a user's registers always, so the user's copy is not system-wide.
-			this.applyEditsToBuffer(setProperty(model.getValue(), [-1], this.asObject(newKey, keybindingItem.command, when, false, keybindingItem.commandArgs, !keybindingItem.isDefault && keybindingItem.systemWide), { tabSize, insertSpaces, eol })[0], model);
+			this.applyEditsToBuffer(
+				setProperty(
+					model.getValue(),
+					[-1],
+					this.asObject(
+						newKey,
+						keybindingItem.command,
+						when,
+						false,
+						keybindingItem.commandArgs,
+						!keybindingItem.isDefault && keybindingItem.systemWide
+					),
+					{ tabSize, insertSpaces, eol }
+				)[0],
+				model
+			);
 		}
 	}
 
@@ -156,7 +175,12 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 		const eol = model.getEOL();
 		const key = keybindingItem.resolvedKeybinding ? keybindingItem.resolvedKeybinding.getUserSettingsLabel() : null;
 		if (key) {
-			const entry: IUserFriendlyKeybinding = this.asObject(key, keybindingItem.command, keybindingItem.when ? keybindingItem.when.serialize() : undefined, true);
+			const entry: IUserFriendlyKeybinding = this.asObject(
+				key,
+				keybindingItem.command,
+				keybindingItem.when ? keybindingItem.when.serialize() : undefined,
+				true
+			);
 			const userKeybindingEntries = <IUserFriendlyKeybinding[]>json.parse(model.getValue());
 			if (userKeybindingEntries.every(e => !this.areSame(e, entry))) {
 				this.applyEditsToBuffer(setProperty(model.getValue(), [-1], entry, { tabSize, insertSpaces, eol })[0], model);
@@ -176,12 +200,13 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 
 	private findUserKeybindingEntryIndex(keybindingItem: ResolvedKeybindingItem, userKeybindingEntries: IUserFriendlyKeybinding[]): number {
 		const key = keybindingItem.resolvedKeybinding?.getUserSettingsLabel();
-		return userKeybindingEntries.findLastIndex(entry =>
-			entry.command === keybindingItem.command
-			&& ContextKeyExpr.deserialize(entry.when)?.serialize() === keybindingItem.when?.serialize()
-			&& objects.equals(entry.args ?? undefined, keybindingItem.commandArgs ?? undefined)
-			&& !!entry.systemWide === keybindingItem.systemWide
-			&& (!key || this.keybindingService.resolveUserBinding(entry.key).some(binding => binding.getUserSettingsLabel() === key))
+		return userKeybindingEntries.findLastIndex(
+			entry =>
+				entry.command === keybindingItem.command &&
+				ContextKeyExpr.deserialize(entry.when)?.serialize() === keybindingItem.when?.serialize() &&
+				objects.equals(entry.args ?? undefined, keybindingItem.commandArgs ?? undefined) &&
+				!!entry.systemWide === keybindingItem.systemWide &&
+				(!key || this.keybindingService.resolveUserBinding(entry.key).some(binding => binding.getUserSettingsLabel() === key))
 		);
 	}
 
@@ -195,7 +220,14 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 		return indices;
 	}
 
-	private asObject(key: string, command: string | null, when: string | undefined, negate: boolean, args?: unknown, systemWide?: boolean): IUserFriendlyKeybinding {
+	private asObject(
+		key: string,
+		command: string | null,
+		when: string | undefined,
+		negate: boolean,
+		args?: unknown,
+		systemWide?: boolean
+	): IUserFriendlyKeybinding {
 		const object: any = { key };
 		if (command) {
 			object.command = negate ? `-${command}` : command;
@@ -239,7 +271,11 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 		const range = new Range(startPosition.lineNumber, startPosition.column, endPosition.lineNumber, endPosition.column);
 		const currentText = model.getValueInRange(range);
 		const editOperation = currentText ? EditOperation.replace(range, edit.content) : EditOperation.insert(startPosition, edit.content);
-		model.pushEditOperations([new Selection(startPosition.lineNumber, startPosition.column, startPosition.lineNumber, startPosition.column)], [editOperation], () => []);
+		model.pushEditOperations(
+			[new Selection(startPosition.lineNumber, startPosition.column, startPosition.lineNumber, startPosition.column)],
+			[editOperation],
+			() => []
+		);
 	}
 
 	private async resolveModelReference(): Promise<IReference<IResolvedTextEditorModel>> {
@@ -251,10 +287,14 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 	}
 
 	private async resolveAndValidate(): Promise<IReference<IResolvedTextEditorModel>> {
-
 		// Target cannot be dirty if not writing into buffer
 		if (this.textFileService.isDirty(this.userDataProfileService.currentProfile.keybindingsResource)) {
-			throw new Error(localize('errorKeybindingsFileDirty', "Unable to write because the keybindings configuration file has unsaved changes. Please save it first and then try again."));
+			throw new Error(
+				localize(
+					'errorKeybindingsFileDirty',
+					'Unable to write because the keybindings configuration file has unsaved changes. Please save it first and then try again.'
+				)
+			);
 		}
 
 		const reference = await this.resolveModelReference();
@@ -264,12 +304,22 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 			const parsed = this.parse(model);
 			if (parsed.parseErrors.length) {
 				reference.dispose();
-				throw new Error(localize('parseErrors', "Unable to write to the keybindings configuration file. Please open it to correct errors/warnings in the file and try again."));
+				throw new Error(
+					localize(
+						'parseErrors',
+						'Unable to write to the keybindings configuration file. Please open it to correct errors/warnings in the file and try again.'
+					)
+				);
 			}
 			if (parsed.result) {
 				if (!Array.isArray(parsed.result)) {
 					reference.dispose();
-					throw new Error(localize('errorInvalidConfiguration', "Unable to write to the keybindings configuration file. It has an object which is not of type Array. Please open the file to clean up and try again."));
+					throw new Error(
+						localize(
+							'errorInvalidConfiguration',
+							'Unable to write to the keybindings configuration file. It has an object which is not of type Array. Please open the file to clean up and try again.'
+						)
+					);
 				}
 			} else {
 				const content = EOL + '[]';
@@ -289,7 +339,7 @@ export class KeybindingsEditingService extends Disposable implements IKeybinding
 	}
 
 	private getEmptyContent(): string {
-		return '// ' + localize('emptyKeybindingsHeader', "Place your key bindings in this file to override the defaults") + '\n[\n]';
+		return '// ' + localize('emptyKeybindingsHeader', 'Place your key bindings in this file to override the defaults') + '\n[\n]';
 	}
 }
 

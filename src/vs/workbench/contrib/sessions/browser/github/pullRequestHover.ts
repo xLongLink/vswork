@@ -3,7 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { createPullRequestResourceHover, getPullRequestChecksStatusLabel as getResourceChecksStatusLabel, type GitHubChecksStatus, type IGitHubPullRequestHoverModel, type IGitHubResourceHover } from '../../../github/browser/githubResourceHover.js';
+import {
+	createPullRequestResourceHover,
+	getPullRequestChecksStatusLabel as getResourceChecksStatusLabel,
+	type GitHubChecksStatus,
+	type IGitHubPullRequestHoverModel,
+	type IGitHubResourceHover
+} from '../../../github/browser/githubResourceHover.js';
 import { GitHubCIOverallStatus, type IGitHubPullRequest } from '../../common/github/types.js';
 
 export interface IPullRequestHoverData {
@@ -27,7 +33,7 @@ export function createPullRequestHover(data: IPullRequestHoverData): IPullReques
 	return createPullRequestResourceHover({
 		...data,
 		pullRequest: toPullRequestHoverModel(data.pullRequest),
-		checksStatus: toChecksStatus(data.ciStatus),
+		checksStatus: toChecksStatus(data.ciStatus)
 	});
 }
 
@@ -38,17 +44,22 @@ export function getPullRequestChecksStatusLabel(pullRequest: IGitHubPullRequest,
 
 function toPullRequestHoverModel(pullRequest: IGitHubPullRequest): IGitHubPullRequestHoverModel {
 	return {
-		...pullRequest,
+		...pullRequest
 	};
 }
 
 function toChecksStatus(ciStatus: GitHubCIOverallStatus | undefined): GitHubChecksStatus | undefined {
 	switch (ciStatus) {
-		case GitHubCIOverallStatus.Pending: return 'pending';
-		case GitHubCIOverallStatus.Success: return 'success';
-		case GitHubCIOverallStatus.Failure: return 'failure';
-		case GitHubCIOverallStatus.Neutral: return 'neutral';
+		case GitHubCIOverallStatus.Pending:
+			return 'pending';
+		case GitHubCIOverallStatus.Success:
+			return 'success';
+		case GitHubCIOverallStatus.Failure:
+			return 'failure';
+		case GitHubCIOverallStatus.Neutral:
+			return 'neutral';
 		case GitHubCIOverallStatus.Loading:
-		case undefined: return undefined;
+		case undefined:
+			return undefined;
 	}
 }

@@ -38,11 +38,14 @@ function renderImage(outputInfo: OutputItem, element: HTMLElement): IDisposable 
 	if (alt) {
 		image.alt = alt;
 	}
-	image.setAttribute('data-vscode-context', JSON.stringify({
-		webviewSection: 'image',
-		outputId: outputInfo.id,
-		'preventDefaultContextMenuItems': true
-	}));
+	image.setAttribute(
+		'data-vscode-context',
+		JSON.stringify({
+			webviewSection: 'image',
+			outputId: outputInfo.id,
+			'preventDefaultContextMenuItems': true
+		})
+	);
 	const display = document.createElement('div');
 	display.classList.add('display');
 	display.appendChild(image);
@@ -51,9 +54,7 @@ function renderImage(outputInfo: OutputItem, element: HTMLElement): IDisposable 
 	return disposable;
 }
 
-const preservedScriptAttributes: (keyof HTMLScriptElement)[] = [
-	'type', 'src', 'nonce', 'noModule', 'async',
-];
+const preservedScriptAttributes: (keyof HTMLScriptElement)[] = ['type', 'src', 'nonce', 'noModule', 'async'];
 
 const domEval = (container: Element) => {
 	const arr = Array.from(container.getElementsByTagName('script'));
@@ -63,7 +64,7 @@ const domEval = (container: Element) => {
 		const trustedScript = ttPolicy?.createScript(node.innerText) ?? node.innerText;
 		scriptTag.text = trustedScript as string;
 		for (const key of preservedScriptAttributes) {
-			const val = node[key] || node.getAttribute && node.getAttribute(key);
+			const val = node[key] || (node.getAttribute && node.getAttribute(key));
 			if (val) {
 				scriptTag.setAttribute(key, val as unknown as string);
 			}
@@ -95,11 +96,14 @@ function fixUpSvgElement(outputInfo: OutputItem, element: HTMLElement) {
 		if (svgElement) {
 			svgElement.classList.add('output-image');
 
-			svgElement.setAttribute('data-vscode-context', JSON.stringify({
-				webviewSection: 'image',
-				outputId: outputInfo.id,
-				'preventDefaultContextMenuItems': true
-			}));
+			svgElement.setAttribute(
+				'data-vscode-context',
+				JSON.stringify({
+					webviewSection: 'image',
+					outputId: outputInfo.id,
+					'preventDefaultContextMenuItems': true
+				})
+			);
 		}
 	}
 }
@@ -164,12 +168,7 @@ function createDisposableStore(): { push(...disposables: IDisposable[]): void; d
 
 type DisposableStore = ReturnType<typeof createDisposableStore>;
 
-function renderError(
-	outputInfo: OutputItem,
-	outputElement: HTMLElement,
-	ctx: IRichRenderContext,
-	trustHtml: boolean
-): IDisposable {
+function renderError(outputInfo: OutputItem, outputElement: HTMLElement, ctx: IRichRenderContext, trustHtml: boolean): IDisposable {
 	const disposableStore = createDisposableStore();
 
 	clearContainer(outputElement);
@@ -200,9 +199,11 @@ function renderError(
 		const stackTraceElement = document.createElement('div');
 		stackTraceElement.appendChild(content);
 		outputElement.classList.toggle('word-wrap', ctx.settings.outputWordWrap);
-		disposableStore.push(ctx.onDidChangeSettings(e => {
-			outputElement.classList.toggle('word-wrap', e.outputWordWrap);
-		}));
+		disposableStore.push(
+			ctx.onDidChangeSettings(e => {
+				outputElement.classList.toggle('word-wrap', e.outputWordWrap);
+			})
+		);
 
 		if (minimalError) {
 			createMinimalError(errorLocation, headerMessage, stackTraceElement, outputElement);
@@ -259,7 +260,7 @@ function createMinimalError(errorLocation: string | undefined, headerMessage: st
 	toggleStackLink.href = '#!';
 	buttons.appendChild(addButton(toggleStackLink));
 
-	toggleStackLink.onclick = (e) => {
+	toggleStackLink.onclick = e => {
 		e.preventDefault();
 		const hidden = stackTrace.style.display === 'none';
 		stackTrace.style.display = hidden ? '' : 'none';
@@ -277,7 +278,7 @@ function getPreviousMatchingContentGroup(outputElement: HTMLElement) {
 
 	let previous = outputContainer?.previousSibling;
 	while (previous) {
-		const outputElement = (previous.firstChild as HTMLElement | null);
+		const outputElement = previous.firstChild as HTMLElement | null;
 		if (!outputElement || !outputElement.classList.contains('output-stream')) {
 			break;
 		}
@@ -302,9 +303,7 @@ function onKeypressHandler(e: KeyboardEvent) {
 	if (e.ctrlKey || e.shiftKey) {
 		return;
 	}
-	if (e.code === 'ArrowDown' || e.code === 'ArrowUp' ||
-		e.code === 'End' || e.code === 'Home' ||
-		e.code === 'PageUp' || e.code === 'PageDown') {
+	if (e.code === 'ArrowDown' || e.code === 'ArrowUp' || e.code === 'End' || e.code === 'Home' || e.code === 'PageUp' || e.code === 'PageDown') {
 		// These should change the scroll position, not adjust the selected cell in the notebook
 		e.stopPropagation();
 	}
@@ -337,9 +336,7 @@ function findScrolledHeight(container: HTMLElement): number | undefined {
 
 function scrollingEnabled(output: OutputItem, options: RenderOptions) {
 	const metadata = output.metadata as Record<string, unknown> | undefined;
-	return (typeof metadata === 'object' && metadata
-		&& typeof metadata.scrollable === 'boolean') ?
-		metadata.scrollable : options.outputScrolling;
+	return typeof metadata === 'object' && metadata && typeof metadata.scrollable === 'boolean' ? metadata.scrollable : options.outputScrolling;
 }
 
 //  div.cell_container
@@ -350,7 +347,13 @@ function scrollingEnabled(output: OutputItem, options: RenderOptions) {
 function renderStream(outputInfo: OutputWithAppend, outputElement: HTMLElement, error: boolean, ctx: IRichRenderContext): IDisposable {
 	const disposableStore = createDisposableStore();
 	const outputScrolling = scrollingEnabled(outputInfo, ctx.settings);
-	const outputOptions = { linesLimit: ctx.settings.lineLimit, scrollable: outputScrolling, trustHtml: false, error, linkifyFilePaths: ctx.settings.linkifyFilePaths };
+	const outputOptions = {
+		linesLimit: ctx.settings.lineLimit,
+		scrollable: outputScrolling,
+		trustHtml: false,
+		error,
+		linkifyFilePaths: ctx.settings.linkifyFilePaths
+	};
 
 	outputElement.classList.add('output-stream');
 
@@ -385,9 +388,11 @@ function renderStream(outputInfo: OutputWithAppend, outputElement: HTMLElement, 
 
 		contentParent.classList.toggle('scrollable', outputScrolling);
 		outputElement.classList.toggle('word-wrap', ctx.settings.outputWordWrap);
-		disposableStore.push(ctx.onDidChangeSettings(e => {
-			outputElement.classList.toggle('word-wrap', e.outputWordWrap);
-		}));
+		disposableStore.push(
+			ctx.onDidChangeSettings(e => {
+				outputElement.classList.toggle('word-wrap', e.outputWordWrap);
+			})
+		);
 
 		initializeScroll(contentParent, disposableStore, scrollTop);
 	}
@@ -401,14 +406,21 @@ function renderText(outputInfo: OutputItem, outputElement: HTMLElement, ctx: IRi
 
 	const text = outputInfo.text();
 	const outputScrolling = scrollingEnabled(outputInfo, ctx.settings);
-	const outputOptions = { linesLimit: ctx.settings.lineLimit, scrollable: outputScrolling, trustHtml: false, linkifyFilePaths: ctx.settings.linkifyFilePaths };
+	const outputOptions = {
+		linesLimit: ctx.settings.lineLimit,
+		scrollable: outputScrolling,
+		trustHtml: false,
+		linkifyFilePaths: ctx.settings.linkifyFilePaths
+	};
 	const content = createOutputContent(outputInfo.id, text, outputOptions);
 	const contentParent = document.createElement('div');
 	contentParent.classList.add('output-plaintext');
 	contentParent.classList.toggle('word-wrap', ctx.settings.outputWordWrap);
-	disposableStore.push(ctx.onDidChangeSettings(e => {
-		contentParent.classList.toggle('word-wrap', e.outputWordWrap);
-	}));
+	disposableStore.push(
+		ctx.onDidChangeSettings(e => {
+			contentParent.classList.toggle('word-wrap', e.outputWordWrap);
+		})
+	);
 
 	contentParent.classList.toggle('scrollable', outputScrolling);
 	contentParent.appendChild(content);
@@ -418,12 +430,12 @@ function renderText(outputInfo: OutputItem, outputElement: HTMLElement, ctx: IRi
 	return disposableStore;
 }
 
-export const activate: ActivationFunction<void> = (ctx) => {
+export const activate: ActivationFunction<void> = ctx => {
 	const disposables = new Map<string, IDisposable>();
 	const htmlHooks = new Set<HtmlRenderingHook>();
 	const jsHooks = new Set<JavaScriptRenderingHook>();
 
-	const latestContext = ctx as (RendererContext<void> & { readonly settings: RenderOptions; readonly onDidChangeSettings: Event<RenderOptions> });
+	const latestContext = ctx as RendererContext<void> & { readonly settings: RenderOptions; readonly onDidChangeSettings: Event<RenderOptions> };
 
 	const style = document.createElement('style');
 	style.textContent = `
@@ -619,7 +631,6 @@ export const activate: ActivationFunction<void> = (ctx) => {
 			if (element.querySelector('div')) {
 				element.querySelector('div')!.tabIndex = 0;
 			}
-
 		},
 		disposeOutputItem: (id: string | undefined) => {
 			if (id) {

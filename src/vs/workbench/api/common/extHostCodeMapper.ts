@@ -14,14 +14,11 @@ import { asArray } from '../../../base/common/arrays.js';
 import { LocalChatSessionUri } from '../../contrib/chat/common/model/chatUri.js';
 
 export class ExtHostCodeMapper implements extHostProtocol.ExtHostCodeMapperShape {
-
 	private static _providerHandlePool: number = 0;
 	private readonly _proxy: extHostProtocol.MainThreadCodeMapperShape;
 	private readonly providers = new Map<number, vscode.MappedEditsProvider2>();
 
-	constructor(
-		mainContext: extHostProtocol.IMainContext
-	) {
+	constructor(mainContext: extHostProtocol.IMainContext) {
 		this._proxy = mainContext.getProxy(extHostProtocol.MainContext.MainThreadCodeMapper);
 	}
 
@@ -54,7 +51,9 @@ export class ExtHostCodeMapper implements extHostProtocol.ExtHostCodeMapperShape
 			location: internalRequest.location,
 			chatRequestId: internalRequest.chatRequestId,
 			chatRequestModel: internalRequest.chatRequestModel,
-			chatSessionId: internalRequest.chatSessionResource ? LocalChatSessionUri.parseLocalSessionId(URI.revive(internalRequest.chatSessionResource)) : undefined,
+			chatSessionId: internalRequest.chatSessionResource
+				? LocalChatSessionUri.parseLocalSessionId(URI.revive(internalRequest.chatSessionResource))
+				: undefined,
 			codeBlocks: internalRequest.codeBlocks.map(block => {
 				return {
 					code: block.code,

@@ -25,7 +25,14 @@ import { stringToSnapshot } from '../../../../services/textfile/common/textfiles
 import { IAiEditTelemetryService } from '../../../editTelemetry/browser/telemetry/aiEditTelemetry/aiEditTelemetryService.js';
 import { ICellEditOperation } from '../../../notebook/common/notebookCommon.js';
 import { IChatService } from '../../common/chatService/chatService.js';
-import { ChatEditKind, IModifiedEntryTelemetryInfo, IModifiedFileEntry, IModifiedFileEntryEditorIntegration, ISnapshotEntry, ModifiedFileEntryState } from '../../common/editing/chatEditingService.js';
+import {
+	ChatEditKind,
+	IModifiedEntryTelemetryInfo,
+	IModifiedFileEntry,
+	IModifiedFileEntryEditorIntegration,
+	ISnapshotEntry,
+	ModifiedFileEntryState
+} from '../../common/editing/chatEditingService.js';
 import { IChatResponseModel } from '../../common/model/chatModel.js';
 import { AbstractChatEditingModifiedFileEntry } from './chatEditingModifiedFileEntry.js';
 import { ChatEditingTextModelContentProvider } from './chatEditingTextModelContentProviders.js';
@@ -40,7 +47,6 @@ interface IMultiDiffEntryDelegate {
  * since the file no longer exists on disk.
  */
 export class ChatEditingDeletedFileEntry extends AbstractChatEditingModifiedFileEntry implements IModifiedFileEntry {
-
 	readonly initialContent: string;
 
 	/**
@@ -82,7 +88,7 @@ export class ChatEditingDeletedFileEntry extends AbstractChatEditingModifiedFile
 		@IFileService fileService: IFileService,
 		@IUndoRedoService undoRedoService: IUndoRedoService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@IAiEditTelemetryService aiEditTelemetryService: IAiEditTelemetryService,
+		@IAiEditTelemetryService aiEditTelemetryService: IAiEditTelemetryService
 	) {
 		super(
 			resource,
@@ -94,7 +100,7 @@ export class ChatEditingDeletedFileEntry extends AbstractChatEditingModifiedFile
 			fileService,
 			undoRedoService,
 			instantiationService,
-			aiEditTelemetryService,
+			aiEditTelemetryService
 		);
 
 		this._originalContent = originalContent;
@@ -148,11 +154,7 @@ export class ChatEditingDeletedFileEntry extends AbstractChatEditingModifiedFile
 		const originalLineCount = originalModel.getLineCount();
 
 		return {
-			changes: [new DetailedLineRangeMapping(
-				new LineRange(1, originalLineCount + 1),
-				new LineRange(1, 1),
-				undefined
-			)],
+			changes: [new DetailedLineRangeMapping(new LineRange(1, originalLineCount + 1), new LineRange(1, 1), undefined)],
 			quitEarly: false,
 			identical: false,
 			moves: []
@@ -164,12 +166,14 @@ export class ChatEditingDeletedFileEntry extends AbstractChatEditingModifiedFile
 	}
 
 	equalsSnapshot(snapshot: ISnapshotEntry | undefined): boolean {
-		return !!snapshot &&
+		return (
+			!!snapshot &&
 			isEqual(this.modifiedURI, snapshot.resource) &&
 			this._languageId === snapshot.languageId &&
 			this._originalContent === snapshot.original &&
 			snapshot.current === '' &&
-			this.state.get() === snapshot.state;
+			this.state.get() === snapshot.state
+		);
 	}
 
 	createSnapshot(chatSessionResource: URI, requestId: string | undefined, undoStop: string | undefined): ISnapshotEntry {
@@ -181,7 +185,7 @@ export class ChatEditingDeletedFileEntry extends AbstractChatEditingModifiedFile
 			current: '', // File is deleted, so current content is empty
 			state: this.state.get(),
 			telemetryInfo: this._telemetryInfo,
-			isDeleted: true,
+			isDeleted: true
 		};
 	}
 
@@ -225,9 +229,14 @@ export class ChatEditingDeletedFileEntry extends AbstractChatEditingModifiedFile
 		};
 	}
 
-	async acceptAgentEdits(_uri: URI, _edits: (TextEdit | ICellEditOperation)[], isLastEdits: boolean, _responseModel: IChatResponseModel | undefined): Promise<void> {
+	async acceptAgentEdits(
+		_uri: URI,
+		_edits: (TextEdit | ICellEditOperation)[],
+		isLastEdits: boolean,
+		_responseModel: IChatResponseModel | undefined
+	): Promise<void> {
 		// For deleted files, there are no incremental edits - the file is just deleted
-		transaction((tx) => {
+		transaction(tx => {
 			this._waitsForLastEdits.set(!isLastEdits, tx);
 			this._stateObs.set(ModifiedFileEntryState.Modified, tx);
 
@@ -253,14 +262,14 @@ export class ChatEditingDeletedFileEntry extends AbstractChatEditingModifiedFile
 		// Deleted files don't need complex editor integration since there's nothing to navigate
 		return {
 			currentIndex: observableValue(this, 0),
-			reveal: () => { },
+			reveal: () => {},
 			next: () => false,
 			previous: () => false,
-			enableAccessibleDiffView: () => { },
-			acceptNearestChange: async () => { },
-			rejectNearestChange: async () => { },
-			toggleDiff: async () => { },
-			dispose: () => { }
+			enableAccessibleDiffView: () => {},
+			acceptNearestChange: async () => {},
+			rejectNearestChange: async () => {},
+			toggleDiff: async () => {},
+			dispose: () => {}
 		};
 	}
 

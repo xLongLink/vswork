@@ -16,7 +16,13 @@ import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
 import { IWorkbenchAssignmentService } from '../../../../services/assignment/common/assignmentService.js';
 import { ChatEntitlement, IChatEntitlementService } from '../../../../services/chat/common/chatEntitlementService.js';
-import { AgentsWindowGraphicVariant, AgentsWindowSectionStyle, ChatConfiguration, getAgentsWindowGraphicVariant, getAgentsWindowSectionStyle } from '../../common/constants.js';
+import {
+	AgentsWindowGraphicVariant,
+	AgentsWindowSectionStyle,
+	ChatConfiguration,
+	getAgentsWindowGraphicVariant,
+	getAgentsWindowSectionStyle
+} from '../../common/constants.js';
 import { registerExperimentTreatments } from '../../../../services/assignment/common/experimentTreatments.js';
 
 /** A graphic that can be shown. */
@@ -46,7 +52,6 @@ export function resetAgentsWindowGraphicHidden(storageService: IStorageService):
  * and updates it when the setting changes, unless the user hid it. The element is hidden while no graphic is shown.
  */
 export class AgentsWindowGraphic extends Disposable {
-
 	readonly element: HTMLElement;
 
 	/**
@@ -94,7 +99,7 @@ export class AgentsWindowGraphic extends Disposable {
 		@IWorkbenchAssignmentService assignmentService: IWorkbenchAssignmentService,
 		@ILogService logService: ILogService,
 		@IChatEntitlementService chatEntitlementService: IChatEntitlementService,
-		@IDefaultAccountService defaultAccountService: IDefaultAccountService,
+		@IDefaultAccountService defaultAccountService: IDefaultAccountService
 	) {
 		super();
 		this.element = $('.agents-window-graphic-container');
@@ -108,44 +113,54 @@ export class AgentsWindowGraphic extends Disposable {
 				updateAccount();
 			}
 		}, onUnexpectedError);
-		this.signedIn = derived(this, reader => !accountSignedOut.read(reader) && chatEntitlementService.entitlementObs.read(reader) !== ChatEntitlement.Unknown);
+		this.signedIn = derived(
+			this,
+			reader => !accountSignedOut.read(reader) && chatEntitlementService.entitlementObs.read(reader) !== ChatEntitlement.Unknown
+		);
 
-		const variant = observableFromEvent(this,
+		const variant = observableFromEvent(
+			this,
 			Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.WelcomePageAgentsWindowGraphic)),
-			() => getAgentsWindowGraphicVariant(configurationService),
+			() => getAgentsWindowGraphicVariant(configurationService)
 		);
-		this.design = variant.map(this, selected => selected === AgentsWindowGraphicVariant.None ? undefined : selected);
-		const hidden = observableFromEvent(this,
-			storageService.onDidChangeValue(StorageScope.PROFILE, HIDDEN_STORAGE_KEY, this._store),
-			() => storageService.getBoolean(HIDDEN_STORAGE_KEY, StorageScope.PROFILE, false),
+		this.design = variant.map(this, selected => (selected === AgentsWindowGraphicVariant.None ? undefined : selected));
+		const hidden = observableFromEvent(this, storageService.onDidChangeValue(StorageScope.PROFILE, HIDDEN_STORAGE_KEY, this._store), () =>
+			storageService.getBoolean(HIDDEN_STORAGE_KEY, StorageScope.PROFILE, false)
 		);
-		this.sectionStyle = observableFromEvent(this,
+		this.sectionStyle = observableFromEvent(
+			this,
 			Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(ChatConfiguration.WelcomePageAgentsWindowSectionStyle)),
-			() => getAgentsWindowSectionStyle(configurationService),
+			() => getAgentsWindowSectionStyle(configurationService)
 		);
 
-		this._register(autorun(reader => {
-			if (this.design.read(reader) === AgentsWindowGraphicVariant.Banner) {
-				reader.store.add(registerExperimentTreatments(
-					[AGENTS_WINDOW_BANNER_TITLE_TREATMENT, AGENTS_WINDOW_BANNER_DESCRIPTION_TREATMENT],
-					'AgentsWindowGraphic',
-					([title, description]) => this._bannerCopy.set({ title, description }, undefined),
-					assignmentService,
-					logService,
-				));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (this.design.read(reader) === AgentsWindowGraphicVariant.Banner) {
+					reader.store.add(
+						registerExperimentTreatments(
+							[AGENTS_WINDOW_BANNER_TITLE_TREATMENT, AGENTS_WINDOW_BANNER_DESCRIPTION_TREATMENT],
+							'AgentsWindowGraphic',
+							([title, description]) => this._bannerCopy.set({ title, description }, undefined),
+							assignmentService,
+							logService
+						)
+					);
+				}
+			})
+		);
 
-		this._register(autorun(reader => {
-			const shownDesign = hidden.read(reader) || !this.signedIn.read(reader) ? undefined : this.design.read(reader);
-			const bannerCopy = shownDesign === AgentsWindowGraphicVariant.Banner ? this._bannerCopy.read(reader) : undefined;
-			reset(this.element, ...(shownDesign ? [renderAgentsWindowGraphic(shownDesign, bannerCopy)] : []));
-			setVisibility(!!shownDesign, this.element);
-			transaction(tx => {
-				this._shownDesign.set(shownDesign, tx);
-				this._shownBannerCopy.set(bannerCopy, tx);
-			});
-		}));
+		this._register(
+			autorun(reader => {
+				const shownDesign = hidden.read(reader) || !this.signedIn.read(reader) ? undefined : this.design.read(reader);
+				const bannerCopy = shownDesign === AgentsWindowGraphicVariant.Banner ? this._bannerCopy.read(reader) : undefined;
+				reset(this.element, ...(shownDesign ? [renderAgentsWindowGraphic(shownDesign, bannerCopy)] : []));
+				setVisibility(!!shownDesign, this.element);
+				transaction(tx => {
+					this._shownDesign.set(shownDesign, tx);
+					this._shownBannerCopy.set(bannerCopy, tx);
+				});
+			})
+		);
 	}
 
 	/** Hides the graphic in this profile, also on other machines that sync it, until {@link resetAgentsWindowGraphicHidden}. */
@@ -160,36 +175,56 @@ export class AgentsWindowGraphic extends Disposable {
  */
 export function renderAgentsWindowGraphic(design: AgentsWindowGraphicDesign, bannerCopy?: IAgentsWindowBannerCopy): HTMLElement {
 	const ids = new GraphicIds();
-	const agentsWindowTitle = localize('agentsWindowGraphic.agentsWindow.title', "Agents window");
-	const newBadge = localize('agentsWindowGraphic.new', "New");
+	const agentsWindowTitle = localize('agentsWindowGraphic.agentsWindow.title', 'Agents window');
+	const newBadge = localize('agentsWindowGraphic.new', 'New');
 	switch (design) {
 		case AgentsWindowGraphicVariant.WindowComparison:
-			return $('.agents-window-graphic.window-comparison', {},
+			return $(
+				'.agents-window-graphic.window-comparison',
+				{},
 				figure(
 					graphicSvg(300, 180, editorWindow(ids, 0, 0)),
-					localize('agentsWindowGraphic.editorWindow.title', "Editor window"),
-					localize('agentsWindowGraphic.editorWindow.description', "Work on one task at a time, with AI at your side."),
+					localize('agentsWindowGraphic.editorWindow.title', 'Editor window'),
+					localize('agentsWindowGraphic.editorWindow.description', 'Work on one task at a time, with AI at your side.')
 				),
 				figure(
 					graphicSvg(300, 180, agentsWindow(ids, 0, 0, false)),
 					agentsWindowTitle,
-					localize('agentsWindowGraphic.agentsWindow.description', "Run multiple tasks at the same time, isolated from each other."),
-					newBadge,
-				),
+					localize('agentsWindowGraphic.agentsWindow.description', 'Run multiple tasks at the same time, isolated from each other.'),
+					newBadge
+				)
 			);
 		case AgentsWindowGraphicVariant.Banner:
 			// The page places the Agents window button below the text, see `.agents-window-banner-text`.
-			return $('.agents-window-graphic.banner', {},
-				$('.agents-window-banner-text', {},
-					$('.agents-window-banner-eyebrow', {},
+			return $(
+				'.agents-window-graphic.banner',
+				{},
+				$(
+					'.agents-window-banner-text',
+					{},
+					$(
+						'.agents-window-banner-eyebrow',
+						{},
 						$('span.agents-window-banner-icon', { 'aria-hidden': 'true' }),
 						$('span', {}, agentsWindowTitle),
-						$('span.agents-window-graphic-badge', {}, newBadge),
+						$('span.agents-window-graphic-badge', {}, newBadge)
 					),
-					$('.agents-window-banner-title', { role: 'heading', 'aria-level': '2' }, bannerCopy?.title ?? localize('agentsWindowGraphic.banner.title', "All your agents, across all your projects, in one window")),
-					$('.agents-window-banner-description', {}, bannerCopy?.description ?? localize('agentsWindowGraphic.banner.description', "Built to make you more productive when working with agents. Run several at the same time, each on its own task, and review their changes independently of each other when they're ready.")),
+					$(
+						'.agents-window-banner-title',
+						{ role: 'heading', 'aria-level': '2' },
+						bannerCopy?.title ?? localize('agentsWindowGraphic.banner.title', 'All your agents, across all your projects, in one window')
+					),
+					$(
+						'.agents-window-banner-description',
+						{},
+						bannerCopy?.description ??
+							localize(
+								'agentsWindowGraphic.banner.description',
+								"Built to make you more productive when working with agents. Run several at the same time, each on its own task, and review their changes independently of each other when they're ready."
+							)
+					)
 				),
-				$('.agents-window-banner-drawing', {}, graphicSvg(300, 180, agentsWindow(ids, 0, 0, true))),
+				$('.agents-window-banner-drawing', {}, graphicSvg(300, 180, agentsWindow(ids, 0, 0, true)))
 			);
 	}
 }
@@ -208,9 +243,23 @@ interface IProjectSessions {
 
 /** The projects in the Agents window, from top to bottom. The top project runs two tasks at the same time. */
 const agentsWindowProjects: readonly IProjectSessions[] = [
-	{ color: 'orange', nameWidth: 30, sessions: [{ state: 'working', titleWidth: 62, selected: true }, { state: 'working', titleWidth: 48 }] },
+	{
+		color: 'orange',
+		nameWidth: 30,
+		sessions: [
+			{ state: 'working', titleWidth: 62, selected: true },
+			{ state: 'working', titleWidth: 48 }
+		]
+	},
 	{ color: 'purple', nameWidth: 22, sessions: [{ state: 'unread', titleWidth: 66 }] },
-	{ color: 'blue', nameWidth: 26, sessions: [{ state: 'working', titleWidth: 44 }, { state: 'pullRequest', titleWidth: 54 }] },
+	{
+		color: 'blue',
+		nameWidth: 26,
+		sessions: [
+			{ state: 'working', titleWidth: 44 },
+			{ state: 'pullRequest', titleWidth: 54 }
+		]
+	}
 ];
 
 /** Creates IDs that are unique across all rendered graphics, so that clip paths of several instances cannot clash. */
@@ -225,12 +274,16 @@ class GraphicIds {
 }
 
 function figure(graphic: SVGSVGElement, title: string, description: string, badge?: string): HTMLElement {
-	return $('figure.agents-window-graphic-figure', {},
+	return $(
+		'figure.agents-window-graphic-figure',
+		{},
 		graphic,
-		$('figcaption.agents-window-graphic-caption', {},
+		$(
+			'figcaption.agents-window-graphic-caption',
+			{},
 			$('.agents-window-graphic-title', {}, title, ...(badge ? [$('span.agents-window-graphic-badge', {}, badge)] : [])),
-			$('.agents-window-graphic-description', {}, description),
-		),
+			$('.agents-window-graphic-description', {}, description)
+		)
 	);
 }
 
@@ -238,7 +291,12 @@ function graphicSvg(width: number, height: number, ...children: SVGElement[]): S
 	return svg('svg', 'agents-window-graphic-svg', { viewBox: `0 0 ${width} ${height}`, 'aria-hidden': 'true', focusable: 'false' }, ...children);
 }
 
-function svg<K extends keyof SVGElementTagNameMap>(tag: K, className: string | undefined, attributes: Record<string, string | number>, ...children: SVGElement[]): SVGElementTagNameMap[K] {
+function svg<K extends keyof SVGElementTagNameMap>(
+	tag: K,
+	className: string | undefined,
+	attributes: Record<string, string | number>,
+	...children: SVGElement[]
+): SVGElementTagNameMap[K] {
 	return $.SVG<SVGElementTagNameMap[K]>(tag, className ? { class: className, ...attributes } : attributes, ...children);
 }
 
@@ -252,13 +310,18 @@ function bar(className: string, x: number, y: number, width: number, height = 4)
 }
 
 function folder(color: ProjectColor, x: number, y: number): SVGPathElement {
-	return svg('path', `awg-project-${color}`, { d: `M${x} ${y + 1.5}a1.5 1.5 0 0 1 1.5-1.5h2.5l1 1h3.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5z` });
+	return svg('path', `awg-project-${color}`, {
+		d: `M${x} ${y + 1.5}a1.5 1.5 0 0 1 1.5-1.5h2.5l1 1h3.5a1.5 1.5 0 0 1 1.5 1.5v4a1.5 1.5 0 0 1-1.5 1.5h-7a1.5 1.5 0 0 1-1.5-1.5z`
+	});
 }
 
 function spinner(cx: number, cy: number, r: number): SVGGElement {
-	return svg('g', 'awg-spinner', {},
+	return svg(
+		'g',
+		'awg-spinner',
+		{},
 		svg('circle', 'awg-spinner-track', { cx, cy, r }),
-		svg('path', 'awg-spinner-arc', { d: `M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx + r} ${cy}` }),
+		svg('path', 'awg-spinner-arc', { d: `M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx + r} ${cy}` })
 	);
 }
 
@@ -268,10 +331,17 @@ function done(cx: number, cy: number): SVGPathElement {
 
 /** An open pull request: a branch on the left and, on the right, a line that points back into it. */
 function pullRequest(cx: number, cy: number): SVGGElement {
-	const nodes = [[cx - 3, cy - 3.5], [cx - 3, cy + 3.5], [cx + 3, cy + 3.5]];
-	return svg('g', undefined, {},
+	const nodes = [
+		[cx - 3, cy - 3.5],
+		[cx - 3, cy + 3.5],
+		[cx + 3, cy + 3.5]
+	];
+	return svg(
+		'g',
+		undefined,
+		{},
 		svg('path', 'awg-pull-request', { d: `M${cx - 3} ${cy - 3.5}v7M${cx + 3} ${cy + 3.5}v-5a2 2 0 0 0-2-2h-1M${cx + 1.5} ${cy - 5}l-1.5 1.5l1.5 1.5` }),
-		...nodes.map(([x, y]) => svg('circle', 'awg-pull-request-node', { cx: x, cy: y, r: 1.5 })),
+		...nodes.map(([x, y]) => svg('circle', 'awg-pull-request-node', { cx: x, cy: y, r: 1.5 }))
 	);
 }
 
@@ -305,7 +375,7 @@ function sessionsList(projects: readonly IProjectSessions[]): SVGElement[] {
 			elements.push(
 				sessionStateIcon(state, sessionIconCenter, rowCenter),
 				// Sessions that are selected or unread stand out.
-				bar(selected || state === 'unread' ? 'awg-ink-strong' : 'awg-ink-medium', sessionIconCenter + 10, rowCenter - 2, titleWidth),
+				bar(selected || state === 'unread' ? 'awg-ink-strong' : 'awg-ink-medium', sessionIconCenter + 10, rowCenter - 2, titleWidth)
 			);
 		}
 	}
@@ -313,39 +383,101 @@ function sessionsList(projects: readonly IProjectSessions[]): SVGElement[] {
 }
 
 /** A window frame with an editor background, title bar and command center, which clips its content to its rounded corners. */
-function windowFrame(ids: GraphicIds, x: number, y: number, width: number, height: number, titleBarHeight: number, commandCenter: { x: number; y: number; width: number; height: number }, shadow: boolean, ...content: SVGElement[]): SVGGElement {
+function windowFrame(
+	ids: GraphicIds,
+	x: number,
+	y: number,
+	width: number,
+	height: number,
+	titleBarHeight: number,
+	commandCenter: { x: number; y: number; width: number; height: number },
+	shadow: boolean,
+	...content: SVGElement[]
+): SVGGElement {
 	const clipId = ids.next();
-	return svg('g', shadow ? 'awg-window awg-window-shadow' : 'awg-window', { transform: `translate(${x} ${y})` },
+	return svg(
+		'g',
+		shadow ? 'awg-window awg-window-shadow' : 'awg-window',
+		{ transform: `translate(${x} ${y})` },
 		svg('clipPath', undefined, { id: clipId }, rect('awg-window-shape', 0, 0, width, height, 8)),
-		svg('g', undefined, { 'clip-path': `url(#${clipId})` },
+		svg(
+			'g',
+			undefined,
+			{ 'clip-path': `url(#${clipId})` },
 			rect('awg-editor', 0, 0, width, height),
 			rect('awg-titlebar', 0, 0, width, titleBarHeight),
 			rect('awg-divider', 0, titleBarHeight, width, 1),
 			rect('awg-command-center', commandCenter.x, commandCenter.y, commandCenter.width, commandCenter.height, commandCenter.height / 2),
-			...content,
+			...content
 		),
-		rect('awg-window-frame', 0.5, 0.5, width - 1, height - 1, 7.5),
+		rect('awg-window-frame', 0.5, 0.5, width - 1, height - 1, 7.5)
 	);
 }
 
 /** One project in the editor: activity bar, file tree, code with a cursor, and chat on the side. */
 function editorWindow(ids: GraphicIds, x: number, y: number): SVGGElement {
-	const tree: [indent: number, y: number, width: number][] = [[0, 46, 34], [1, 57, 22], [1, 68, 18], [1, 79, 28], [0, 90, 28], [1, 101, 24], [1, 112, 16], [1, 123, 22], [0, 134, 26], [1, 145, 26], [1, 156, 14]];
+	const tree: [indent: number, y: number, width: number][] = [
+		[0, 46, 34],
+		[1, 57, 22],
+		[1, 68, 18],
+		[1, 79, 28],
+		[0, 90, 28],
+		[1, 101, 24],
+		[1, 112, 16],
+		[1, 123, 22],
+		[0, 134, 26],
+		[1, 145, 26],
+		[1, 156, 14]
+	];
 	const code: [x: number, width: number, className: string][][] = [
-		[[112, 14, 'awg-syntax-blue'], [130, 30, 'awg-syntax-yellow'], [164, 8, 'awg-ink-subtle']],
-		[[120, 12, 'awg-syntax-blue'], [136, 20, 'awg-ink-medium'], [160, 6, 'awg-ink-subtle'], [170, 26, 'awg-syntax-orange']],
-		[[120, 10, 'awg-syntax-blue'], [134, 18, 'awg-ink-medium'], [156, 22, 'awg-syntax-yellow']],
-		[[128, 26, 'awg-syntax-yellow'], [158, 16, 'awg-syntax-orange']],
+		[
+			[112, 14, 'awg-syntax-blue'],
+			[130, 30, 'awg-syntax-yellow'],
+			[164, 8, 'awg-ink-subtle']
+		],
+		[
+			[120, 12, 'awg-syntax-blue'],
+			[136, 20, 'awg-ink-medium'],
+			[160, 6, 'awg-ink-subtle'],
+			[170, 26, 'awg-syntax-orange']
+		],
+		[
+			[120, 10, 'awg-syntax-blue'],
+			[134, 18, 'awg-ink-medium'],
+			[156, 22, 'awg-syntax-yellow']
+		],
+		[
+			[128, 26, 'awg-syntax-yellow'],
+			[158, 16, 'awg-syntax-orange']
+		],
 		[[120, 6, 'awg-ink-subtle']],
-		[[120, 14, 'awg-syntax-blue'], [138, 28, 'awg-ink-medium']],
+		[
+			[120, 14, 'awg-syntax-blue'],
+			[138, 28, 'awg-ink-medium']
+		],
 		[[112, 6, 'awg-ink-subtle']],
 		[],
-		[[112, 14, 'awg-syntax-blue'], [130, 24, 'awg-syntax-yellow'], [158, 8, 'awg-ink-subtle']],
-		[[120, 22, 'awg-ink-medium'], [146, 30, 'awg-syntax-orange']],
-		[[112, 6, 'awg-ink-subtle']],
+		[
+			[112, 14, 'awg-syntax-blue'],
+			[130, 24, 'awg-syntax-yellow'],
+			[158, 8, 'awg-ink-subtle']
+		],
+		[
+			[120, 22, 'awg-ink-medium'],
+			[146, 30, 'awg-syntax-orange']
+		],
+		[[112, 6, 'awg-ink-subtle']]
 	];
 	const cursorLine = 5;
-	return windowFrame(ids, x, y, 300, 180, 24, { x: 105.5, y: 6.5, width: 89, height: 11 }, false,
+	return windowFrame(
+		ids,
+		x,
+		y,
+		300,
+		180,
+		24,
+		{ x: 105.5, y: 6.5, width: 89, height: 11 },
+		false,
 		folder('blue', 136, 8.5),
 		bar('awg-ink-medium', 149, 10, 16, 3),
 
@@ -364,7 +496,7 @@ function editorWindow(ids: GraphicIds, x: number, y: number): SVGGElement {
 		rect('awg-row-selected', 25, 64.5, 67, 11),
 		...tree.flatMap(([indent, rowY, width]) => [
 			rect(indent ? 'awg-ink-faint' : 'awg-ink-subtle', 32 + 8 * indent, rowY - 0.5, 5, 5, 1),
-			bar('awg-ink-subtle', 41 + 8 * indent, rowY, width),
+			bar('awg-ink-subtle', 41 + 8 * indent, rowY, width)
 		]),
 		rect('awg-divider', 92, 25, 1, 155),
 
@@ -377,7 +509,7 @@ function editorWindow(ids: GraphicIds, x: number, y: number): SVGGElement {
 		rect('awg-surface-faint', 93, 50 + 11 * cursorLine - 3.5, 131, 11),
 		...code.flatMap((tokens, line) => [
 			bar('awg-ink-faint', 99, 50.5 + 11 * line, 6, 3),
-			...tokens.map(([tokenX, width, className]) => bar(className, tokenX, 50 + 11 * line, width)),
+			...tokens.map(([tokenX, width, className]) => bar(className, tokenX, 50 + 11 * line, width))
 		]),
 		rect('awg-ink-full', 168, 50 + 11 * cursorLine - 2.5, 1.5, 9),
 		rect('awg-divider', 224, 25, 1, 155),
@@ -393,13 +525,21 @@ function editorWindow(ids: GraphicIds, x: number, y: number): SVGGElement {
 		bar('awg-ink-subtle', 243, 84, 42, 3),
 		bar('awg-ink-subtle', 243, 91, 30, 3),
 		rect('awg-input awg-radius-medium', 231.5, 148.5, 62, 23, 6),
-		bar('awg-ink-faint', 238, 158.5, 28, 3),
+		bar('awg-ink-faint', 238, 158.5, 28, 3)
 	);
 }
 
 /** Sessions grouped by project with their agents' states, and the selected session with changes to review. */
 function agentsWindow(ids: GraphicIds, x: number, y: number, shadow: boolean): SVGGElement {
-	return windowFrame(ids, x, y, 300, 180, 24, { x: 105.5, y: 6.5, width: 89, height: 11 }, shadow,
+	return windowFrame(
+		ids,
+		x,
+		y,
+		300,
+		180,
+		24,
+		{ x: 105.5, y: 6.5, width: 89, height: 11 },
+		shadow,
 		bar('awg-ink-medium', 132, 10, 36, 3),
 
 		// Sessions
@@ -415,10 +555,13 @@ function agentsWindow(ids: GraphicIds, x: number, y: number, shadow: boolean): S
 		rect('awg-surface-subtle awg-radius-medium', 190, 46, 102, 22, 6),
 		bar('awg-ink-medium', 196, 51, 80, 3),
 		bar('awg-ink-medium', 196, 58, 56, 3),
-		...([['done', 80, 70], ['done', 92, 56], ['working', 104, 64]] as const).flatMap(([state, cy, width]) => [
-			state === 'done' ? done(139, cy) : spinner(139, cy, 3),
-			bar('awg-ink-subtle', 148, cy - 1.5, width, 3),
-		]),
+		...(
+			[
+				['done', 80, 70],
+				['done', 92, 56],
+				['working', 104, 64]
+			] as const
+		).flatMap(([state, cy, width]) => [state === 'done' ? done(139, cy) : spinner(139, cy, 3), bar('awg-ink-subtle', 148, cy - 1.5, width, 3)]),
 
 		// Changes to review
 		rect('awg-input awg-radius-medium', 134.5, 114.5, 157, 29, 6),
@@ -432,6 +575,6 @@ function agentsWindow(ids: GraphicIds, x: number, y: number, shadow: boolean): S
 		bar('awg-diff-removed', 272, 132.5, 4, 3),
 
 		rect('awg-input awg-radius-medium', 134.5, 152.5, 157, 19, 6),
-		bar('awg-ink-faint', 142, 160.5, 48, 3),
+		bar('awg-ink-faint', 142, 160.5, 48, 3)
 	);
 }

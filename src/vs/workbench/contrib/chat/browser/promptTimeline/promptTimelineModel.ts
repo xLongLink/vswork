@@ -6,7 +6,20 @@
 import { localize } from '../../../../../nls.js';
 import { equals } from '../../../../../base/common/arrays.js';
 import { Disposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
-import { autorun, derived, derivedOpts, IObservable, IObservableSignal, IReader, ISettableObservable, mapObservableArrayCached, observableFromEvent, observableSignal, observableValue, transaction } from '../../../../../base/common/observable.js';
+import {
+	autorun,
+	derived,
+	derivedOpts,
+	IObservable,
+	IObservableSignal,
+	IReader,
+	ISettableObservable,
+	mapObservableArrayCached,
+	observableFromEvent,
+	observableSignal,
+	observableValue,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { basename, isEqual } from '../../../../../base/common/resources.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
@@ -77,15 +90,18 @@ export interface PromptTick {
 }
 
 export function promptTickEquals(a: PromptTick, b: PromptTick): boolean {
-	return a === b || a.requestId === b.requestId
-		&& equals(a.allRequestIds, b.allRequestIds)
-		&& a.text === b.text
-		&& a.timestamp === b.timestamp
-		&& a.count === b.count
-		&& a.ariaLabel === b.ariaLabel
-		&& a.stat?.added === b.stat?.added
-		&& a.stat?.removed === b.stat?.removed
-		&& a.stat?.fileCount === b.stat?.fileCount;
+	return (
+		a === b ||
+		(a.requestId === b.requestId &&
+			equals(a.allRequestIds, b.allRequestIds) &&
+			a.text === b.text &&
+			a.timestamp === b.timestamp &&
+			a.count === b.count &&
+			a.ariaLabel === b.ariaLabel &&
+			a.stat?.added === b.stat?.added &&
+			a.stat?.removed === b.stat?.removed &&
+			a.stat?.fileCount === b.stat?.fileCount)
+	);
 }
 
 const MAX_PREVIEW_LENGTH = 80;
@@ -122,14 +138,17 @@ const PRIOR_PX_PER_UNIT: Record<PromptItemKind, number> = { request: 18, respons
 
 /** First non-empty line of a prompt, trimmed and length-capped for previews. */
 function getPromptPreview(text: string): string {
-	const firstLine = text.split('\n').map(l => l.trim()).find(l => l.length > 0) ?? '';
+	const firstLine =
+		text
+			.split('\n')
+			.map(l => l.trim())
+			.find(l => l.length > 0) ?? '';
 	return firstLine.length <= MAX_PREVIEW_LENGTH ? firstLine : `${firstLine.slice(0, MAX_PREVIEW_LENGTH)}…`;
 }
 
 /** Whether two derived prompt lists are equivalent (order, id, text and time). */
 function promptsEqual(a: readonly PromptItem[], b: readonly PromptItem[]): boolean {
-	return a.length === b.length && a.every((p, i) =>
-		p.requestId === b[i].requestId && p.text === b[i].text && p.timestamp === b[i].timestamp);
+	return a.length === b.length && a.every((p, i) => p.requestId === b[i].requestId && p.text === b[i].text && p.timestamp === b[i].timestamp);
 }
 
 /** The prompt currently pinned by the sticky header, with its 1-based position among all prompts. */
@@ -144,7 +163,6 @@ export interface IActivePrompt {
  * widget's view model, and reveals prompts on request.
  */
 export class PromptTimelineModel extends Disposable {
-
 	/** All user prompts in the chat, updated as the transcript changes. */
 	private readonly _prompts: ISettableObservable<readonly PromptItem[]> = observableValue<readonly PromptItem[]>(this, []);
 
@@ -172,15 +190,18 @@ export class PromptTimelineModel extends Disposable {
 			text: bucket.prompt.text,
 			timestamp: bucket.prompt.timestamp,
 			count: bucket.count,
-			ariaLabel: bucket.count === 1
-				? localize('promptTimeline.tick', "Prompt: {0}", bucket.prompt.text)
-				: localize('promptTimeline.tickGrouped', "{0} prompts starting with: {1}", bucket.count, bucket.prompt.text),
+			ariaLabel:
+				bucket.count === 1
+					? localize('promptTimeline.tick', 'Prompt: {0}', bucket.prompt.text)
+					: localize('promptTimeline.tickGrouped', '{0} prompts starting with: {1}', bucket.count, bucket.prompt.text)
 		}));
 	});
 
 	/** Ticks decorated with per-prompt diff stats (server per-turn changeset, else editing session). */
 	private readonly _ticks = this._withDiffStats(this._baseTicks);
-	get ticks(): IObservable<readonly PromptTick[]> { return this._ticks; }
+	get ticks(): IObservable<readonly PromptTick[]> {
+		return this._ticks;
+	}
 
 	/**
 	 * One navigation target per loaded user prompt. Unlike the ruler's {@link ticks}, the gutter
@@ -194,34 +215,48 @@ export class PromptTimelineModel extends Disposable {
 			text: prompt.text,
 			timestamp: prompt.timestamp,
 			count: 1,
-			ariaLabel: localize('promptTimeline.tick', "Prompt: {0}", prompt.text),
+			ariaLabel: localize('promptTimeline.tick', 'Prompt: {0}', prompt.text)
 		}));
 	});
 
 	private _withDiffStats(ticks: IObservable<readonly PromptTick[]>): IObservable<readonly PromptTick[]> {
-		const ticksWithStats = mapObservableArrayCached(this, ticks, tick => derivedOpts<PromptTick>({
-			owner: this,
-			equalsFn: promptTickEquals,
-		}, reader => {
-			const stat = this._statForRequests(tick.allRequestIds, reader);
-			return stat ? { ...tick, stat } : tick;
-		}));
-		return derivedOpts<readonly PromptTick[]>({
-			owner: this,
-			equalsFn: (a, b) => equals(a, b, promptTickEquals),
-		}, reader => ticksWithStats.read(reader).map(tick => tick.read(reader)));
+		const ticksWithStats = mapObservableArrayCached(this, ticks, tick =>
+			derivedOpts<PromptTick>(
+				{
+					owner: this,
+					equalsFn: promptTickEquals
+				},
+				reader => {
+					const stat = this._statForRequests(tick.allRequestIds, reader);
+					return stat ? { ...tick, stat } : tick;
+				}
+			)
+		);
+		return derivedOpts<readonly PromptTick[]>(
+			{
+				owner: this,
+				equalsFn: (a, b) => equals(a, b, promptTickEquals)
+			},
+			reader => ticksWithStats.read(reader).map(tick => tick.read(reader))
+		);
 	}
 
 	private readonly _activeRequestId: ISettableObservable<string | undefined> = observableValue<string | undefined>(this, undefined);
-	get activeRequestId(): IObservable<string | undefined> { return this._activeRequestId; }
+	get activeRequestId(): IObservable<string | undefined> {
+		return this._activeRequestId;
+	}
 
 	/** The exact request currently scrolled to the top, unbucketed — drives the sticky header's label/position and the gutter rail's active row. */
 	private readonly _activePromptId: ISettableObservable<string | undefined> = observableValue<string | undefined>(this, undefined);
-	get activePromptId(): IObservable<string | undefined> { return this._activePromptId; }
+	get activePromptId(): IObservable<string | undefined> {
+		return this._activePromptId;
+	}
 
 	/** True once the active prompt's own row has scrolled above the viewport top (drives the sticky header). */
 	private readonly _scrollPinned: ISettableObservable<boolean> = observableValue<boolean>(this, false);
-	get activePinned(): IObservable<boolean> { return this._scrollPinned; }
+	get activePinned(): IObservable<boolean> {
+		return this._scrollPinned;
+	}
 
 	/** The active prompt with its 1-based position among all (unbucketed) prompts, for the sticky header. */
 	private readonly _activePrompt = derived<IActivePrompt | undefined>(this, reader => {
@@ -235,11 +270,15 @@ export class PromptTimelineModel extends Disposable {
 		const partial = model?.olderHistoryCursor?.read(reader) !== undefined || model?.olderHistoryUnavailable?.read(reader);
 		return index < 0 ? undefined : { text: prompts[index].text, index: index + 1, total: partial ? undefined : prompts.length };
 	});
-	get activePrompt(): IObservable<IActivePrompt | undefined> { return this._activePrompt; }
+	get activePrompt(): IObservable<IActivePrompt | undefined> {
+		return this._activePrompt;
+	}
 
 	/** Fires when the transcript scroll offset or content height changes (drives the ruler rail). */
 	private readonly _scrollLayoutSignal: IObservableSignal<void> = observableSignal<void>(this);
-	get onDidChangeScrollLayout(): IObservable<void> { return this._scrollLayoutSignal; }
+	get onDidChangeScrollLayout(): IObservable<void> {
+		return this._scrollLayoutSignal;
+	}
 
 	private readonly _viewModelListener = this._register(new MutableDisposable());
 
@@ -255,7 +294,7 @@ export class PromptTimelineModel extends Disposable {
 		@IChatResponseFileChangesService private readonly chatResponseFileChangesService: IChatResponseFileChangesService,
 		@IEditorService private readonly editorService: IEditorService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IFileService private readonly fileService: IFileService,
+		@IFileService private readonly fileService: IFileService
 	) {
 		super();
 		// Assigned here (not as a field initializer) because it reads `this.widget`,
@@ -267,14 +306,21 @@ export class PromptTimelineModel extends Disposable {
 			return model?.olderHistoryCursor?.read(reader) !== undefined ? model.loadOlderHistory : undefined;
 		});
 		this._register(this.widget.onDidChangeViewModel(() => this._bindViewModel()));
-		this._register(this.widget.onDidScroll(() => { this._updateActive(); this._triggerScrollLayout(); }));
+		this._register(
+			this.widget.onDidScroll(() => {
+				this._updateActive();
+				this._triggerScrollLayout();
+			})
+		);
 		this._register(this.widget.onDidChangeContentHeight(() => this._triggerScrollLayout()));
 		// Re-evaluate the active tick whenever the ticks change.
-		this._register(autorun(reader => {
-			this._baseTicks.read(reader);
-			this._updateActive();
-			this._triggerScrollLayout();
-		}));
+		this._register(
+			autorun(reader => {
+				this._baseTicks.read(reader);
+				this._updateActive();
+				this._triggerScrollLayout();
+			})
+		);
 		this._bindViewModel();
 	}
 
@@ -341,17 +387,14 @@ export class PromptTimelineModel extends Disposable {
 				measuredSignal[kind] += this._itemSignal(item);
 			}
 		}
-		const pxPerUnit = (kind: PromptItemKind): number =>
-			measuredSignal[kind] > 0 ? measuredPx[kind] / measuredSignal[kind] : PRIOR_PX_PER_UNIT[kind];
+		const pxPerUnit = (kind: PromptItemKind): number => (measuredSignal[kind] > 0 ? measuredPx[kind] / measuredSignal[kind] : PRIOR_PX_PER_UNIT[kind]);
 
 		const tops: number[] = [];
 		let acc = 0;
 		for (const item of items) {
 			tops.push(acc);
 			const measured = item.currentRenderedHeight;
-			acc += (measured !== undefined && measured > 0)
-				? measured
-				: pxPerUnit(itemKind(item)) * this._itemSignal(item);
+			acc += measured !== undefined && measured > 0 ? measured : pxPerUnit(itemKind(item)) * this._itemSignal(item);
 		}
 		return { items, tops, total: acc };
 	}
@@ -558,7 +601,7 @@ export class PromptTimelineModel extends Disposable {
 						...existing,
 						diffModifiedURI: diff.modifiedSnapshotURI ?? diff.modifiedURI,
 						added: existing.added + diff.added,
-						removed: existing.removed + diff.removed,
+						removed: existing.removed + diff.removed
 					});
 				} else {
 					byPath.set(key, {
@@ -567,7 +610,7 @@ export class PromptTimelineModel extends Disposable {
 						modifiedURI: diff.modifiedURI,
 						diffModifiedURI: diff.modifiedSnapshotURI ?? diff.modifiedURI,
 						added: diff.added,
-						removed: diff.removed,
+						removed: diff.removed
 					});
 				}
 			}
@@ -605,13 +648,11 @@ export class PromptTimelineModel extends Disposable {
 		const input = this.instantiationService.createInstance(
 			MultiDiffEditorInput,
 			source,
-			localize('promptTimeline.reviewTitle', "Changes · {0}", tick.text),
+			localize('promptTimeline.reviewTitle', 'Changes · {0}', tick.text),
 			items,
-			false,
+			false
 		);
-		const options: IMultiDiffEditorOptions | undefined = revealResource
-			? { viewState: { revealData: { resource: revealResource } } }
-			: undefined;
+		const options: IMultiDiffEditorOptions | undefined = revealResource ? { viewState: { revealData: { resource: revealResource } } } : undefined;
 		await this.editorService.openEditor(input, options);
 	}
 
@@ -632,11 +673,9 @@ export class PromptTimelineModel extends Disposable {
 		const [frozenOriginalReadable, frozenModifiedReadable, liveModifiedReadable] = await Promise.all([
 			hasFrozenOriginal ? this._canRead(file.originalURI) : Promise.resolve(false),
 			hasFrozenModified ? this._canRead(file.diffModifiedURI) : Promise.resolve(false),
-			this._canRead(file.modifiedURI),
+			this._canRead(file.modifiedURI)
 		]);
-		const modified = frozenModifiedReadable ? file.diffModifiedURI
-			: liveModifiedReadable ? file.modifiedURI
-				: undefined;
+		const modified = frozenModifiedReadable ? file.diffModifiedURI : liveModifiedReadable ? file.modifiedURI : undefined;
 		return [frozenOriginalReadable ? file.originalURI : undefined, modified];
 	}
 

@@ -27,21 +27,27 @@ suite('Chat Export Zip', () => {
 		const instantiationService = store.add(new TestInstantiationService());
 		let defaultFilePathScheme: string | undefined;
 		let dialogOptions: ISaveDialogOptions | undefined;
-		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			lastFocusedWidget: upcastPartial<IChatWidget>({
-				viewModel: upcastPartial<IChatViewModel>({}),
-			}),
-		}));
-		instantiationService.stub(IFileDialogService, upcastPartial<IFileDialogService>({
-			defaultFilePath: async schemeFilter => {
-				defaultFilePathScheme = schemeFilter;
-				return URI.file('/local');
-			},
-			showSaveDialog: async options => {
-				dialogOptions = options;
-				return undefined;
-			},
-		}));
+		instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				lastFocusedWidget: upcastPartial<IChatWidget>({
+					viewModel: upcastPartial<IChatViewModel>({})
+				})
+			})
+		);
+		instantiationService.stub(
+			IFileDialogService,
+			upcastPartial<IFileDialogService>({
+				defaultFilePath: async schemeFilter => {
+					defaultFilePathScheme = schemeFilter;
+					return URI.file('/local');
+				},
+				showSaveDialog: async options => {
+					dialogOptions = options;
+					return undefined;
+				}
+			})
+		);
 		instantiationService.stub(IChatService, upcastPartial<IChatService>({}));
 		instantiationService.stub(INativeHostService, upcastPartial<INativeHostService>({}));
 		instantiationService.stub(INotificationService, upcastPartial<INotificationService>({}));
@@ -51,16 +57,19 @@ suite('Chat Export Zip', () => {
 		store.add(registerChatExportZipAction());
 		await instantiationService.invokeFunction(CommandsRegistry.getCommand('workbench.action.chat.exportAsZip')!.handler);
 
-		assert.deepStrictEqual({
-			defaultFilePathScheme,
-			dialogOptions,
-		}, {
-			defaultFilePathScheme: Schemas.file,
-			dialogOptions: {
-				defaultUri: URI.file('/local/chat.zip'),
-				filters: [{ name: 'Zip Archive', extensions: ['zip'] }],
-				availableFileSystems: [Schemas.file],
+		assert.deepStrictEqual(
+			{
+				defaultFilePathScheme,
+				dialogOptions
 			},
-		});
+			{
+				defaultFilePathScheme: Schemas.file,
+				dialogOptions: {
+					defaultUri: URI.file('/local/chat.zip'),
+					filters: [{ name: 'Zip Archive', extensions: ['zip'] }],
+					availableFileSystems: [Schemas.file]
+				}
+			}
+		);
 	});
 });

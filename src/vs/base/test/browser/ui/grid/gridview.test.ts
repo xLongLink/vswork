@@ -10,7 +10,6 @@ import { nodesToArrays, TestView } from './util.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
 
 suite('Gridview', function () {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createGridView(): GridView {
@@ -32,17 +31,18 @@ suite('Gridview', function () {
 					class EditorView extends TestView {
 						readonly pathIndependentLayout = true;
 						get proportionalLayout(): boolean {
-							return participation !== 'minimized' || this.width === 0 || !(this.width === this.minimumWidth || this.height === this.minimumHeight);
+							return (
+								participation !== 'minimized' || this.width === 0 || !(this.width === this.minimumWidth || this.height === this.minimumHeight)
+							);
 						}
 					}
 					const horizontal = orientation === Orientation.HORIZONTAL;
 					const grid = store.add(new GridView({ proportionalLayout: participation !== 'disabled' }));
 					grid.orientation = orientation;
 					grid.layout(horizontal ? 2400 : 1000, horizontal ? 1000 : 2400);
-					const views = Array.from({ length: 6 }, () => store.add(new EditorView(
-						horizontal ? 220 : 70, Number.POSITIVE_INFINITY,
-						horizontal ? 70 : 220, Number.POSITIVE_INFINITY
-					)));
+					const views = Array.from({ length: 6 }, () =>
+						store.add(new EditorView(horizontal ? 220 : 70, Number.POSITIVE_INFINITY, horizontal ? 70 : 220, Number.POSITIVE_INFINITY))
+					);
 					const [a, b, d, e, f, n] = views;
 					grid.addView(a, 800, [0]);
 					grid.addView(b, 800, [1]);
@@ -52,24 +52,27 @@ suite('Gridview', function () {
 					grid.resizeView([0], horizontal ? { width: 800 } : { height: 800 });
 					grid.resizeView([1], horizontal ? { width: 800 } : { height: 800 });
 					grid.resizeView([2, 0, 0], { width: horizontal ? 400 : 70, height: horizontal ? 70 : 400 });
-					const initial = [d, e].map(view => horizontal ? view.width : view.height);
+					const initial = [d, e].map(view => (horizontal ? view.width : view.height));
 
 					grid.addView(n, sizing, [1]);
 
-					assert.deepStrictEqual({
-						initial,
-						root: [0, 1, 2, 3].map(index => {
-							const size = grid.getViewSize([index]);
-							return horizontal ? size.width : size.height;
-						}),
-						nested: [d, e].map(view => horizontal ? view.width : view.height),
-						cross: [d, e].map(view => horizontal ? view.height : view.width)
-					}, {
-						initial: [400, 400],
-						root: [600, 600, 600, 600],
-						nested: participation === 'proportional' ? [300, 300] : [360, 240],
-						cross: [70, 70]
-					});
+					assert.deepStrictEqual(
+						{
+							initial,
+							root: [0, 1, 2, 3].map(index => {
+								const size = grid.getViewSize([index]);
+								return horizontal ? size.width : size.height;
+							}),
+							nested: [d, e].map(view => (horizontal ? view.width : view.height)),
+							cross: [d, e].map(view => (horizontal ? view.height : view.width))
+						},
+						{
+							initial: [400, 400],
+							root: [600, 600, 600, 600],
+							nested: participation === 'proportional' ? [300, 300] : [360, 240],
+							cross: [70, 70]
+						}
+					);
 				});
 			}
 		}
@@ -87,10 +90,15 @@ suite('Gridview', function () {
 			const grid = store.add(new GridView());
 			grid.orientation = orientation;
 			grid.layout(horizontal ? 2400 : 1000, horizontal ? 1000 : 2400);
-			const createView = (maximum = Number.POSITIVE_INFINITY) => store.add(new EditorView(
-				horizontal ? 220 : 70, horizontal ? maximum : Number.POSITIVE_INFINITY,
-				horizontal ? 70 : 220, horizontal ? Number.POSITIVE_INFINITY : maximum
-			));
+			const createView = (maximum = Number.POSITIVE_INFINITY) =>
+				store.add(
+					new EditorView(
+						horizontal ? 220 : 70,
+						horizontal ? maximum : Number.POSITIVE_INFINITY,
+						horizontal ? 70 : 220,
+						horizontal ? Number.POSITIVE_INFINITY : maximum
+					)
+				);
 			const [a, b, d, f, n] = Array.from({ length: 5 }, () => createView());
 			const e = createView(350);
 			grid.addView(a, 600, [0]);
@@ -103,18 +111,21 @@ suite('Gridview', function () {
 				grid.resizeView([index], horizontal ? { width: 600 } : { height: 600 });
 			}
 			grid.resizeView([3, 0, 0], { width: horizontal ? 300 : 70, height: horizontal ? 70 : 300 });
-			const initial = [d, e].map(view => horizontal ? view.width : view.height);
+			const initial = [d, e].map(view => (horizontal ? view.width : view.height));
 
 			grid.removeView([1], Sizing.Distribute);
 
-			assert.deepStrictEqual({
-				initial,
-				nested: [d, e].map(view => horizontal ? view.width : view.height),
-				root: [0, 1, 2].map(index => {
-					const size = grid.getViewSize([index]);
-					return horizontal ? size.width : size.height;
-				})
-			}, { initial: [300, 300], nested: [580, 220], root: [800, 800, 800] });
+			assert.deepStrictEqual(
+				{
+					initial,
+					nested: [d, e].map(view => (horizontal ? view.width : view.height)),
+					root: [0, 1, 2].map(index => {
+						const size = grid.getViewSize([index]);
+						return horizontal ? size.width : size.height;
+					})
+				},
+				{ initial: [300, 300], nested: [580, 220], root: [800, 800, 800] }
+			);
 		});
 	}
 
@@ -129,16 +140,15 @@ suite('Gridview', function () {
 						}
 					}
 					const horizontal = orientation === Orientation.HORIZONTAL;
-					const size = (along: number, cross: number) => horizontal ? { width: along, height: cross } : { width: cross, height: along };
+					const size = (along: number, cross: number) => (horizontal ? { width: along, height: cross } : { width: cross, height: along });
 					const cross = route === 'restored' ? 140 : 1200;
 					const grid = store.add(new GridView());
 					grid.orientation = orientation;
 					const gridSize = size(2400, route === 'restored' ? 1000 : 2400);
 					grid.layout(gridSize.width, gridSize.height);
-					const [a, b, d, e, f, n] = Array.from({ length: 6 }, () => store.add(new EditorView(
-						horizontal ? 220 : 70, Number.POSITIVE_INFINITY,
-						horizontal ? 70 : 220, Number.POSITIVE_INFINITY
-					)));
+					const [a, b, d, e, f, n] = Array.from({ length: 6 }, () =>
+						store.add(new EditorView(horizontal ? 220 : 70, Number.POSITIVE_INFINITY, horizontal ? 70 : 220, Number.POSITIVE_INFINITY))
+					);
 					grid.addView(a, 800, [0]);
 					grid.addView(b, 800, [1]);
 					grid.addView(d, 800, [2]);
@@ -154,23 +164,33 @@ suite('Gridview', function () {
 						grid.orientation = horizontal ? Orientation.VERTICAL : Orientation.HORIZONTAL;
 						grid.orientation = orientation;
 					}
-					const measure = (view: EditorView) => horizontal ? [view.width, view.height, view.proportionalLayout] : [view.height, view.width, view.proportionalLayout];
+					const measure = (view: EditorView) =>
+						horizontal ? [view.width, view.height, view.proportionalLayout] : [view.height, view.width, view.proportionalLayout];
 					const initial = [d, e].map(measure);
 
 					grid.addView(n, sizing, [1]);
 
-					assert.deepStrictEqual({
-						initial,
-						root: [0, 1, 2, 3].map(index => {
-							const viewSize = grid.getViewSize([index]);
-							return horizontal ? viewSize.width : viewSize.height;
-						}),
-						nested: [d, e].map(measure)
-					}, {
-						initial: [[400, cross, true], [400, cross, true]],
-						root: [600, 600, 600, 600],
-						nested: [[360, cross, true], [240, cross, true]]
-					});
+					assert.deepStrictEqual(
+						{
+							initial,
+							root: [0, 1, 2, 3].map(index => {
+								const viewSize = grid.getViewSize([index]);
+								return horizontal ? viewSize.width : viewSize.height;
+							}),
+							nested: [d, e].map(measure)
+						},
+						{
+							initial: [
+								[400, cross, true],
+								[400, cross, true]
+							],
+							root: [600, 600, 600, 600],
+							nested: [
+								[360, cross, true],
+								[240, cross, true]
+							]
+						}
+					);
 				});
 			}
 		}
@@ -193,13 +213,16 @@ suite('Gridview', function () {
 		const addedSecond = takeLayouts();
 		grid.addView(views[2], Sizing.Distribute, [2]);
 
-		assert.deepStrictEqual({ addedSecond, addedThird: takeLayouts() }, {
-			addedSecond: [[600], [600], []],
-			addedThird: [[400], [400], [400]],
-		});
+		assert.deepStrictEqual(
+			{ addedSecond, addedThird: takeLayouts() },
+			{
+				addedSecond: [[600], [600], []],
+				addedThird: [[400], [400], [400]]
+			}
+		);
 	});
 
-	test('the maximum width of a gridview is its views\' maximum width, not their maximum height', function () {
+	test(`the maximum width of a gridview is its views' maximum width, not their maximum height`, function () {
 		const gridview = createGridView();
 		gridview.layout(800, 600);
 		gridview.addView(store.add(new TestView(50, 700, 50, 100)), 200, [0]);
@@ -220,7 +243,10 @@ suite('Gridview', function () {
 		gridview.addView(views[4], Sizing.Distribute, [1, 2]);
 		gridview.removeView([1, 2], Sizing.Distribute);
 
-		assert.deepStrictEqual(nodesToArrays(gridview.getView()), [[views[0], views[2]], [views[1], views[3]]]);
+		assert.deepStrictEqual(nodesToArrays(gridview.getView()), [
+			[views[0], views[2]],
+			[views[1], views[3]]
+		]);
 	});
 
 	test('empty gridview is empty', function () {
@@ -236,11 +262,7 @@ suite('Gridview', function () {
 		assert.throws(() => gridview.addView(view, 200, [1]), 'index overflow');
 		assert.throws(() => gridview.addView(view, 200, [0, 0]), 'hierarchy overflow');
 
-		const views = [
-			store.add(new TestView(20, 20, 20, 20)),
-			store.add(new TestView(20, 20, 20, 20)),
-			store.add(new TestView(20, 20, 20, 20))
-		];
+		const views = [store.add(new TestView(20, 20, 20, 20)), store.add(new TestView(20, 20, 20, 20)), store.add(new TestView(20, 20, 20, 20))];
 
 		gridview.addView(views[0], 200, [0]);
 		gridview.addView(views[1], 200, [1]);
@@ -252,13 +274,7 @@ suite('Gridview', function () {
 	test('gridview addView nested', function () {
 		const gridview = createGridView();
 
-		const views = [
-			store.add(new TestView(20, 20, 20, 20)),
-			[
-				store.add(new TestView(20, 20, 20, 20)),
-				store.add(new TestView(20, 20, 20, 20))
-			]
-		];
+		const views = [store.add(new TestView(20, 20, 20, 20)), [store.add(new TestView(20, 20, 20, 20)), store.add(new TestView(20, 20, 20, 20))]];
 
 		gridview.addView(views[0] as IView, 200, [0]);
 		gridview.addView((views[1] as TestView[])[0] as IView, 200, [1]);
@@ -309,11 +325,14 @@ suite('Gridview', function () {
 		gridview.layout(800, 600);
 
 		const visibilityChanges: { view: string; visible: boolean }[] = [];
-		const createView = (name: string) => store.add(new class extends TestView {
-			setVisible(visible: boolean): void {
-				visibilityChanges.push({ view: name, visible });
-			}
-		}(50, Number.POSITIVE_INFINITY, 50, Number.POSITIVE_INFINITY));
+		const createView = (name: string) =>
+			store.add(
+				new (class extends TestView {
+					setVisible(visible: boolean): void {
+						visibilityChanges.push({ view: name, visible });
+					}
+				})(50, Number.POSITIVE_INFINITY, 50, Number.POSITIVE_INFINITY)
+			);
 		const sessions = createView('sessions');
 		const editor = createView('editor');
 		const panel = createView('panel');
@@ -326,15 +345,18 @@ suite('Gridview', function () {
 		visibilityChanges.length = 0;
 		gridview.setViewVisible([0, 0], true);
 
-		assert.deepStrictEqual({
-			shownViews: [...new Set(visibilityChanges.filter(change => change.visible).map(change => change.view))],
-			sessionsVisible: gridview.isViewVisible([0, 0]),
-			panelVisible: gridview.isViewVisible([0, 1]),
-		}, {
-			shownViews: ['sessions'],
-			sessionsVisible: true,
-			panelVisible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				shownViews: [...new Set(visibilityChanges.filter(change => change.visible).map(change => change.view))],
+				sessionsVisible: gridview.isViewVisible([0, 0]),
+				panelVisible: gridview.isViewVisible([0, 1])
+			},
+			{
+				shownViews: ['sessions'],
+				sessionsVisible: true,
+				panelVisible: false
+			}
+		);
 	});
 
 	test('simple layout', function () {

@@ -13,7 +13,32 @@ import { URI } from '../../../base/common/uri.js';
 import { getSystemShell } from '../../../base/node/shell.js';
 import { ILogService, LogLevel } from '../../log/common/log.js';
 import { RequestStore } from '../common/requestStore.js';
-import { IProcessDataEvent, IProcessReadyEvent, IPtyService, IRawTerminalInstanceLayoutInfo, IReconnectConstants, IShellLaunchConfig, ITerminalInstanceLayoutInfoById, ITerminalLaunchError, ITerminalsLayoutInfo, ITerminalTabLayoutInfoById, TerminalIcon, IProcessProperty, TitleEventSource, ProcessPropertyType, IProcessPropertyMap, IFixedTerminalDimensions, IPersistentTerminalProcessLaunchConfig, ICrossVersionSerializedTerminalState, ISerializedTerminalState, ITerminalProcessOptions, IPtyHostLatencyMeasurement, type IPtyServiceContribution, PosixShellType, ITerminalLaunchResult } from '../common/terminal.js';
+import {
+	IProcessDataEvent,
+	IProcessReadyEvent,
+	IPtyService,
+	IRawTerminalInstanceLayoutInfo,
+	IReconnectConstants,
+	IShellLaunchConfig,
+	ITerminalInstanceLayoutInfoById,
+	ITerminalLaunchError,
+	ITerminalsLayoutInfo,
+	ITerminalTabLayoutInfoById,
+	TerminalIcon,
+	IProcessProperty,
+	TitleEventSource,
+	ProcessPropertyType,
+	IProcessPropertyMap,
+	IFixedTerminalDimensions,
+	IPersistentTerminalProcessLaunchConfig,
+	ICrossVersionSerializedTerminalState,
+	ISerializedTerminalState,
+	ITerminalProcessOptions,
+	IPtyHostLatencyMeasurement,
+	type IPtyServiceContribution,
+	PosixShellType,
+	ITerminalLaunchResult
+} from '../common/terminal.js';
 import { TerminalDataBufferer } from '../common/terminalDataBuffering.js';
 import { escapeNonWindowsPath } from '../common/terminalEnvironment.js';
 import type { ISerializeOptions, SerializeAddon as XtermSerializeAddon } from '@xterm/addon-serialize';
@@ -140,11 +165,13 @@ export class PtyService extends Disposable implements IPtyService {
 	readonly onDidChangeProperty = this._traceEvent('_onDidChangeProperty', this._onDidChangeProperty.event);
 
 	private _traceEvent<T>(name: string, event: Event<T>): Event<T> {
-		this._register(event(e => {
-			if (this._logService.getLevel() === LogLevel.Trace) {
-				this._logService.trace(`[RPC Event] PtyService#${name}.fire(${JSON.stringify(e)})`);
-			}
-		}));
+		this._register(
+			event(e => {
+				if (this._logService.getLevel() === LogLevel.Trace) {
+					this._logService.trace(`[RPC Event] PtyService#${name}.fire(${JSON.stringify(e)})`);
+				}
+			})
+		);
 		return event;
 	}
 
@@ -164,12 +191,14 @@ export class PtyService extends Disposable implements IPtyService {
 	) {
 		super();
 
-		this._register(toDisposable(() => {
-			for (const pty of this._ptys.values()) {
-				pty.shutdown(true);
-			}
-			this._ptys.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				for (const pty of this._ptys.values()) {
+					pty.shutdown(true);
+				}
+				this._ptys.clear();
+			})
+		);
 
 		this._detachInstanceRequestStore = this._register(new RequestStore(undefined, this._logService));
 		this._register(this._detachInstanceRequestStore.onCreateRequest(this._onDidRequestDetach.fire, this._onDidRequestDetach));
@@ -177,7 +206,6 @@ export class PtyService extends Disposable implements IPtyService {
 		this._autoRepliesContribution = new AutoRepliesPtyServiceContribution(this._logService);
 
 		this._contributions = [this._autoRepliesContribution];
-
 	}
 
 	@traceRpc
@@ -218,7 +246,7 @@ export class PtyService extends Disposable implements IPtyService {
 			if (processId) {
 				try {
 					process.kill(Number.parseInt(processId));
-				} catch { }
+				} catch {}
 			} else {
 				throw new Error(`Processes for port ${port} were not found`);
 			}
@@ -233,17 +261,19 @@ export class PtyService extends Disposable implements IPtyService {
 		for (const [persistentProcessId, persistentProcess] of this._ptys.entries()) {
 			// Only serialize persistent processes that have had data written or performed a replay
 			if (persistentProcess.hasWrittenData && ids.indexOf(persistentProcessId) !== -1) {
-				promises.push(Promises.withAsyncBody<ISerializedTerminalState>(async r => {
-					r({
-						id: persistentProcessId,
-						shellLaunchConfig: persistentProcess.shellLaunchConfig,
-						processDetails: await this._buildProcessDetails(persistentProcessId, persistentProcess),
-						processLaunchConfig: persistentProcess.processLaunchOptions,
-						unicodeVersion: persistentProcess.unicodeVersion,
-						replayEvent: await persistentProcess.serializeNormalBuffer(),
-						timestamp: Date.now()
-					});
-				}));
+				promises.push(
+					Promises.withAsyncBody<ISerializedTerminalState>(async r => {
+						r({
+							id: persistentProcessId,
+							shellLaunchConfig: persistentProcess.shellLaunchConfig,
+							processDetails: await this._buildProcessDetails(persistentProcessId, persistentProcess),
+							processLaunchConfig: persistentProcess.processLaunchOptions,
+							unicodeVersion: persistentProcess.unicodeVersion,
+							replayEvent: await persistentProcess.serializeNormalBuffer(),
+							timestamp: Date.now()
+						});
+					})
+				);
 			}
 		}
 		const serialized: ICrossVersionSerializedTerminalState = {
@@ -263,7 +293,7 @@ export class PtyService extends Disposable implements IPtyService {
 	}
 
 	private async _reviveTerminalProcess(workspaceId: string, terminal: ISerializedTerminalState): Promise<void> {
-		const restoreMessage = localize('terminal-history-restored', "History restored");
+		const restoreMessage = localize('terminal-history-restored', 'History restored');
 
 		// Conpty v1.22+ uses passthrough and doesn't reprint the buffer often, this means that when
 		// the terminal is revived, the cursor would be at the bottom of the buffer then when
@@ -341,7 +371,25 @@ export class PtyService extends Disposable implements IPtyService {
 			executableEnv,
 			options
 		};
-		const persistentProcess = new PersistentTerminalProcess(id, process, workspaceId, workspaceName, shouldPersist, cols, rows, processLaunchOptions, unicodeVersion, this._reconnectConstants, this._logService, isReviving && isString(shellLaunchConfig.initialText) ? shellLaunchConfig.initialText : undefined, rawReviveBuffer, shellLaunchConfig.icon, shellLaunchConfig.color, shellLaunchConfig.name, shellLaunchConfig.fixedDimensions);
+		const persistentProcess = new PersistentTerminalProcess(
+			id,
+			process,
+			workspaceId,
+			workspaceName,
+			shouldPersist,
+			cols,
+			rows,
+			processLaunchOptions,
+			unicodeVersion,
+			this._reconnectConstants,
+			this._logService,
+			isReviving && isString(shellLaunchConfig.initialText) ? shellLaunchConfig.initialText : undefined,
+			rawReviveBuffer,
+			shellLaunchConfig.icon,
+			shellLaunchConfig.color,
+			shellLaunchConfig.name,
+			shellLaunchConfig.fixedDimensions
+		);
 		process.onProcessExit(event => {
 			for (const contrib of this._contributions) {
 				contrib.handleProcessDispose(id);
@@ -385,7 +433,12 @@ export class PtyService extends Disposable implements IPtyService {
 	}
 
 	@traceRpc
-	async updateIcon(id: number, userInitiated: boolean, icon: URI | { light: URI; dark: URI } | { id: string; color?: { id: string } }, color?: string): Promise<void> {
+	async updateIcon(
+		id: number,
+		userInitiated: boolean,
+		icon: URI | { light: URI; dark: URI } | { id: string; color?: { id: string } },
+		color?: string
+	): Promise<void> {
 		this._throwIfNoPty(id).setIcon(userInitiated, icon, color);
 	}
 
@@ -534,7 +587,7 @@ export class PtyService extends Disposable implements IPtyService {
 			if (!isWindows) {
 				return original;
 			}
-			if (await getWindowsBuildNumberAsync() < 17063) {
+			if ((await getWindowsBuildNumberAsync()) < 17063) {
 				return original.replace(/\\/g, '/');
 			}
 			const wslExecutable = await this._getWSLExecutablePath();
@@ -552,7 +605,7 @@ export class PtyService extends Disposable implements IPtyService {
 			// The backend is Windows, for example a local Windows workspace with a wsl session in
 			// the terminal.
 			if (isWindows) {
-				if (await getWindowsBuildNumberAsync() < 17063) {
+				if ((await getWindowsBuildNumberAsync()) < 17063) {
 					return original;
 				}
 				const wslExecutable = await this._getWSLExecutablePath();
@@ -572,7 +625,7 @@ export class PtyService extends Disposable implements IPtyService {
 	}
 
 	private async _getWSLExecutablePath(): Promise<string | undefined> {
-		const useWSLexe = await getWindowsBuildNumberAsync() >= 16299;
+		const useWSLexe = (await getWindowsBuildNumberAsync()) >= 16299;
 		const is32ProcessOn64Windows = process.env.hasOwnProperty('PROCESSOR_ARCHITEW6432');
 		const systemRoot = process.env['SystemRoot'];
 		if (systemRoot) {
@@ -604,7 +657,9 @@ export class PtyService extends Disposable implements IPtyService {
 			const doneSet: Set<number> = new Set();
 			const expandedTabs = await Promise.all(layout.tabs.map(async tab => this._expandTerminalTab(args.workspaceId, tab, doneSet)));
 			const tabs = expandedTabs.filter(t => t.terminals.length > 0);
-			const expandedBackground = (await Promise.all(layout.background?.map(b => this._expandTerminalInstance(args.workspaceId, b, doneSet)) ?? [])).filter(b => b.terminal !== null).map(b => b.terminal);
+			const expandedBackground = (await Promise.all(layout.background?.map(b => this._expandTerminalInstance(args.workspaceId, b, doneSet)) ?? []))
+				.filter(b => b.terminal !== null)
+				.map(b => b.terminal);
 			performance.mark('code/didGetTerminalLayoutInfo');
 			return { tabs, background: expandedBackground };
 		}
@@ -613,7 +668,7 @@ export class PtyService extends Disposable implements IPtyService {
 	}
 
 	private async _expandTerminalTab(workspaceId: string, tab: ITerminalTabLayoutInfoById, doneSet: Set<number>): Promise<ITerminalTabLayoutInfoDto> {
-		const expandedTerminals = (await Promise.all(tab.terminals.map(t => this._expandTerminalInstance(workspaceId, t, doneSet))));
+		const expandedTerminals = await Promise.all(tab.terminals.map(t => this._expandTerminalInstance(workspaceId, t, doneSet)));
 		const filtered = expandedTerminals.filter(term => term.terminal !== null) as IRawTerminalInstanceLayoutInfo<IProcessDetails>[];
 		return {
 			isActive: tab.isActive,
@@ -622,7 +677,11 @@ export class PtyService extends Disposable implements IPtyService {
 		};
 	}
 
-	private async _expandTerminalInstance(workspaceId: string, t: ITerminalInstanceLayoutInfoById | number, doneSet: Set<number>): Promise<IRawTerminalInstanceLayoutInfo<IProcessDetails | null>> {
+	private async _expandTerminalInstance(
+		workspaceId: string,
+		t: ITerminalInstanceLayoutInfoById | number,
+		doneSet: Set<number>
+	): Promise<IRawTerminalInstanceLayoutInfo<IProcessDetails | null>> {
 		const hasLayout = !isNumber(t);
 		const ptyId = hasLayout ? t.terminal : t;
 		try {
@@ -636,7 +695,7 @@ export class PtyService extends Disposable implements IPtyService {
 			}
 			doneSet.add(persistentProcessId);
 			const persistentProcess = this._throwIfNoPty(persistentProcessId);
-			const processDetails = persistentProcess && await this._buildProcessDetails(ptyId, persistentProcess, revivedPtyId !== undefined);
+			const processDetails = persistentProcess && (await this._buildProcessDetails(ptyId, persistentProcess, revivedPtyId !== undefined));
 			return {
 				terminal: { ...processDetails, id: persistentProcessId },
 				relativeSize: hasLayout ? t.relativeSize : 0
@@ -708,7 +767,6 @@ const enum InteractionState {
 }
 
 class PersistentTerminalProcess extends Disposable {
-
 	private readonly _bufferer: TerminalDataBufferer;
 
 	private readonly _pendingCommands = new Map<number, { resolve: (data: unknown) => void; reject: (err: unknown) => void }>();
@@ -746,15 +804,33 @@ class PersistentTerminalProcess extends Disposable {
 	private _wasRevived: boolean;
 	private _fixedDimensions: IFixedTerminalDimensions | undefined;
 
-	get pid(): number { return this._pid; }
-	get shellLaunchConfig(): IShellLaunchConfig { return this._terminalProcess.shellLaunchConfig; }
-	get hasWrittenData(): boolean { return this._interactionState.value !== InteractionState.None; }
-	get title(): string { return this._title || this._terminalProcess.currentTitle; }
-	get titleSource(): TitleEventSource { return this._titleSource; }
-	get icon(): TerminalIcon | undefined { return this._icon; }
-	get color(): string | undefined { return this._color; }
-	get fixedDimensions(): IFixedTerminalDimensions | undefined { return this._fixedDimensions; }
-	get hasChildProcesses(): boolean { return this._terminalProcess.hasChildProcesses; }
+	get pid(): number {
+		return this._pid;
+	}
+	get shellLaunchConfig(): IShellLaunchConfig {
+		return this._terminalProcess.shellLaunchConfig;
+	}
+	get hasWrittenData(): boolean {
+		return this._interactionState.value !== InteractionState.None;
+	}
+	get title(): string {
+		return this._title || this._terminalProcess.currentTitle;
+	}
+	get titleSource(): TitleEventSource {
+		return this._titleSource;
+	}
+	get icon(): TerminalIcon | undefined {
+		return this._icon;
+	}
+	get color(): string | undefined {
+		return this._color;
+	}
+	get fixedDimensions(): IFixedTerminalDimensions | undefined {
+		return this._fixedDimensions;
+	}
+	get hasChildProcesses(): boolean {
+		return this._terminalProcess.hasChildProcesses;
+	}
 
 	setTitle(title: string, titleSource: TitleEventSource): void {
 		if (titleSource === TitleEventSource.Api) {
@@ -766,9 +842,12 @@ class PersistentTerminalProcess extends Disposable {
 	}
 
 	setIcon(userInitiated: boolean, icon: TerminalIcon, color?: string): void {
-		if (!this._icon || hasKey(icon, { id: true }) && hasKey(this._icon, { id: true }) && icon.id !== this._icon.id ||
-			!this.color || color !== this._color) {
-
+		if (
+			!this._icon ||
+			(hasKey(icon, { id: true }) && hasKey(this._icon, { id: true }) && icon.id !== this._icon.id) ||
+			!this.color ||
+			color !== this._color
+		) {
 			this._serializer.freeRawReviveBuffer();
 			if (userInitiated) {
 				this._interactionState.setValue(InteractionState.Session, 'setIcon');
@@ -802,7 +881,11 @@ class PersistentTerminalProcess extends Disposable {
 		fixedDimensions?: IFixedTerminalDimensions
 	) {
 		super();
-		this._interactionState = new MutationLogger(`Persistent process "${this._persistentProcessId}" interaction state`, InteractionState.None, this._logService);
+		this._interactionState = new MutationLogger(
+			`Persistent process "${this._persistentProcessId}" interaction state`,
+			InteractionState.None,
+			this._logService
+		);
 		this._wasRevived = reviveBuffer !== undefined;
 		this._serializer = new XtermSerializer(
 			cols,
@@ -820,23 +903,35 @@ class PersistentTerminalProcess extends Disposable {
 		this._fixedDimensions = fixedDimensions;
 		this._orphanQuestionBarrier = null;
 		this._orphanQuestionReplyTime = 0;
-		this._disconnectRunner1 = this._register(new ProcessTimeRunOnceScheduler(() => {
-			this._logService.info(`Persistent process "${this._persistentProcessId}": The reconnection grace time of ${printTime(reconnectConstants.graceTime)} has expired, shutting down pid "${this._pid}"`);
-			this.shutdown(true);
-		}, reconnectConstants.graceTime));
-		this._disconnectRunner2 = this._register(new ProcessTimeRunOnceScheduler(() => {
-			this._logService.info(`Persistent process "${this._persistentProcessId}": The short reconnection grace time of ${printTime(reconnectConstants.shortGraceTime)} has expired, shutting down pid ${this._pid}`);
-			this.shutdown(true);
-		}, reconnectConstants.shortGraceTime));
+		this._disconnectRunner1 = this._register(
+			new ProcessTimeRunOnceScheduler(() => {
+				this._logService.info(
+					`Persistent process "${this._persistentProcessId}": The reconnection grace time of ${printTime(reconnectConstants.graceTime)} has expired, shutting down pid "${this._pid}"`
+				);
+				this.shutdown(true);
+			}, reconnectConstants.graceTime)
+		);
+		this._disconnectRunner2 = this._register(
+			new ProcessTimeRunOnceScheduler(() => {
+				this._logService.info(
+					`Persistent process "${this._persistentProcessId}": The short reconnection grace time of ${printTime(reconnectConstants.shortGraceTime)} has expired, shutting down pid ${this._pid}`
+				);
+				this.shutdown(true);
+			}, reconnectConstants.shortGraceTime)
+		);
 		this._register(this._terminalProcess.onProcessExit(() => this._bufferer.stopBuffering(this._persistentProcessId)));
-		this._register(this._terminalProcess.onProcessReady(e => {
-			this._pid = e.pid;
-			this._cwd = e.cwd;
-			this._onProcessReady.fire(e);
-		}));
-		this._register(this._terminalProcess.onDidChangeProperty(e => {
-			this._onDidChangeProperty.fire(e);
-		}));
+		this._register(
+			this._terminalProcess.onProcessReady(e => {
+				this._pid = e.pid;
+				this._cwd = e.cwd;
+				this._onProcessReady.fire(e);
+			})
+		);
+		this._register(
+			this._terminalProcess.onDidChangeProperty(e => {
+				this._onDidChangeProperty.fire(e);
+			})
+		);
 
 		// Data buffering to reduce the amount of messages going to the renderer
 		this._bufferer = new TerminalDataBufferer((_, data) => this._onProcessData.fire(data));
@@ -1029,12 +1124,14 @@ class PersistentTerminalProcess extends Disposable {
 		}
 
 		await this._orphanQuestionBarrier.wait();
-		return (Date.now() - this._orphanQuestionReplyTime > 500);
+		return Date.now() - this._orphanQuestionReplyTime > 500;
 	}
 }
 
 class MutationLogger<T> {
-	get value(): T { return this._value; }
+	get value(): T {
+		return this._value;
+	}
 	setValue(value: T, reason: string) {
 		if (this._value !== value) {
 			this._value = value;
@@ -1106,7 +1203,7 @@ export class XtermSerializer implements ITerminalSerializer {
 	}
 
 	async generateReplayEvent(normalBufferOnly?: boolean, restoreToLastReviveBuffer?: boolean): Promise<IPtyHostProcessReplayEvent> {
-		const serialize = new (await this._getSerializeConstructor());
+		const serialize = new (await this._getSerializeConstructor())();
 		this._xterm.loadAddon(serialize);
 		const options: ISerializeOptions = {
 			scrollback: this._xterm.options.scrollback
@@ -1142,7 +1239,7 @@ export class XtermSerializer implements ITerminalSerializer {
 			return;
 		}
 		if (version === '11') {
-			this._unicodeAddon = new (await this._getUnicode11Constructor());
+			this._unicodeAddon = new (await this._getUnicode11Constructor())();
 			this._xterm.loadAddon(this._unicodeAddon);
 		} else {
 			this._unicodeAddon?.dispose();

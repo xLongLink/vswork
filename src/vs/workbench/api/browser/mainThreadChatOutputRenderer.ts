@@ -14,7 +14,6 @@ import { ExtHostChatOutputRendererShape, ExtHostContext, MainThreadChatOutputRen
 import { MainThreadWebviews } from './mainThreadWebviews.js';
 
 export class MainThreadChatOutputRenderer extends Disposable implements MainThreadChatOutputRendererShape {
-
 	private readonly _proxy: ExtHostChatOutputRendererShape;
 
 	private _webviewHandlePool = 0;
@@ -25,7 +24,7 @@ export class MainThreadChatOutputRenderer extends Disposable implements MainThre
 		extHostContext: IExtHostContext,
 		private readonly _mainThreadWebview: MainThreadWebviews,
 		@IChatOutputRendererService private readonly _rendererService: IChatOutputRendererService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 		this._proxy = extHostContext.getProxy(ExtHostContext.ExtHostChatOutputRenderer);
@@ -45,19 +44,23 @@ export class MainThreadChatOutputRenderer extends Disposable implements MainThre
 			existingRegistration.dispose();
 		}
 
-		const disposable = this._rendererService.registerRenderer(viewType, {
-			renderOutputPart: async (mime, data, webview, context, token) => {
-				const webviewHandle = `chat-output-${++this._webviewHandlePool}`;
+		const disposable = this._rendererService.registerRenderer(
+			viewType,
+			{
+				renderOutputPart: async (mime, data, webview, context, token) => {
+					const webviewHandle = `chat-output-${++this._webviewHandlePool}`;
 
-				this._mainThreadWebview.addWebview(webviewHandle, webview, {
-					serializeBuffersForPostMessage: true,
-				});
+					this._mainThreadWebview.addWebview(webviewHandle, webview, {
+						serializeBuffersForPostMessage: true
+					});
 
-				return this._proxy.$renderChatOutput(viewType, mime, VSBuffer.wrap(data), webviewHandle, context, token);
+					return this._proxy.$renderChatOutput(viewType, mime, VSBuffer.wrap(data), webviewHandle, context, token);
+				}
 			},
-		}, {
-			extension: { id: extensionId, location: URI.revive(extensionLocation) }
-		});
+			{
+				extension: { id: extensionId, location: URI.revive(extensionLocation) }
+			}
+		);
 		this.registeredRenderers.set(viewType, disposable);
 	}
 

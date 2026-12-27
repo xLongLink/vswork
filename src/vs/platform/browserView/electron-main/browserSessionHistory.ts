@@ -11,7 +11,7 @@ import {
 	BrowserHistoryStore,
 	IBrowserHistoryItemHandle,
 	ISerializedBrowserFaviconsSnapshot,
-	ISerializedBrowserHistoryEntriesSnapshot,
+	ISerializedBrowserHistoryEntriesSnapshot
 } from '../common/browserHistory.js';
 import { IBrowserViewStorageKeys, isInMemoryStorageScope } from '../common/browserView.js';
 import type { BrowserSession } from './browserSession.js';
@@ -40,7 +40,6 @@ export interface IBrowserSessionHistory {
  * flush (since it reads current state at flush time).
  */
 export class BrowserSessionHistory extends Disposable implements IBrowserSessionHistory {
-
 	private readonly _historyStore = this._register(new BrowserHistoryStore());
 
 	private _storage: IApplicationStorageMainService | undefined;
@@ -57,20 +56,24 @@ export class BrowserSessionHistory extends Disposable implements IBrowserSession
 		this.storageKeys = isInMemoryStorageScope(session.storageScope)
 			? {}
 			: {
-				history: `browser.history.entries.${session.id}`,
-				favicons: `browser.history.favicons.${session.id}`,
-			};
+					history: `browser.history.entries.${session.id}`,
+					favicons: `browser.history.favicons.${session.id}`
+				};
 
-		this._register(this._historyStore.entries.onDidChange(() => {
-			if (this._persistable && !this._entriesFlush.isScheduled()) {
-				this._entriesFlush.schedule();
-			}
-		}));
-		this._register(this._historyStore.favicons.onDidChange(() => {
-			if (this._persistable && !this._faviconsFlush.isScheduled()) {
-				this._faviconsFlush.schedule();
-			}
-		}));
+		this._register(
+			this._historyStore.entries.onDidChange(() => {
+				if (this._persistable && !this._entriesFlush.isScheduled()) {
+					this._entriesFlush.schedule();
+				}
+			})
+		);
+		this._register(
+			this._historyStore.favicons.onDidChange(() => {
+				if (this._persistable && !this._faviconsFlush.isScheduled()) {
+					this._faviconsFlush.schedule();
+				}
+			})
+		);
 	}
 
 	connectStorage(storage: IApplicationStorageMainService): void {

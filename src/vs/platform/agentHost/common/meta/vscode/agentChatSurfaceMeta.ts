@@ -37,15 +37,14 @@ export function readChatSurfaceMeta(source: IHasChatSurfaceMeta): IChatSurfaceMe
 	const raw = value as Record<string, unknown>;
 	switch (raw.surface) {
 		case 'terminal':
-			if ((raw.shellType !== undefined && typeof raw.shellType !== 'string')
-				|| typeof raw.osName !== 'string') {
+			if ((raw.shellType !== undefined && typeof raw.shellType !== 'string') || typeof raw.osName !== 'string') {
 				return undefined;
 			}
 
 			return {
 				surface: 'terminal',
 				...(typeof raw.shellType === 'string' ? { shellType: raw.shellType } : {}),
-				osName: raw.osName,
+				osName: raw.osName
 			};
 		case 'editorInline':
 			if (raw.languageId !== undefined && typeof raw.languageId !== 'string') {
@@ -55,7 +54,7 @@ export function readChatSurfaceMeta(source: IHasChatSurfaceMeta): IChatSurfaceMe
 			return {
 				surface: 'editorInline',
 				...(typeof raw.languageId === 'string' ? { languageId: raw.languageId } : {}),
-				...(typeof raw.targetUri === 'string' ? { targetUri: raw.targetUri } : {}),
+				...(typeof raw.targetUri === 'string' ? { targetUri: raw.targetUri } : {})
 			};
 		default:
 			return undefined;
@@ -68,21 +67,22 @@ export function withChatSurfaceMeta(meta: Record<string, unknown> | undefined, s
 		return meta;
 	}
 
-	const serializedSurface = surface.surface === 'terminal'
-		? {
-			surface: surface.surface,
-			...(surface.shellType !== undefined ? { shellType: surface.shellType } : {}),
-			osName: surface.osName,
-		}
-		: {
-			surface: 'editorInline',
-			...(surface.languageId !== undefined ? { languageId: surface.languageId } : {}),
-			...(surface.targetUri !== undefined ? { targetUri: surface.targetUri } : {}),
-		};
+	const serializedSurface =
+		surface.surface === 'terminal'
+			? {
+					surface: surface.surface,
+					...(surface.shellType !== undefined ? { shellType: surface.shellType } : {}),
+					osName: surface.osName
+				}
+			: {
+					surface: 'editorInline',
+					...(surface.languageId !== undefined ? { languageId: surface.languageId } : {}),
+					...(surface.targetUri !== undefined ? { targetUri: surface.targetUri } : {})
+				};
 
 	return {
 		...(meta ?? {}),
-		[VSCODE_CHAT_SURFACE_META_KEY]: serializedSurface,
+		[VSCODE_CHAT_SURFACE_META_KEY]: serializedSurface
 	};
 }
 
@@ -112,13 +112,15 @@ export function createTerminalChatInstruction(surface: ITerminalChatSurfaceMeta)
 		'- Use `{placeholder_text}` for required replacement text that the user did not provide.',
 		...(shellType && isPowerShell(shellType)
 			? [
-				'- Prefer idiomatic PowerShell: use `Stop-Process` or `Get-NetTCPConnection` instead of `kill` or `lsof`.',
-				'- Prefer cross-platform PowerShell and use Unix utilities only when PowerShell has no equivalent.',
-			]
-			: shellType ? ['- Only use Python or Perl when the shell cannot accomplish the task.'] : []),
+					'- Prefer idiomatic PowerShell: use `Stop-Process` or `Get-NetTCPConnection` instead of `kill` or `lsof`.',
+					'- Prefer cross-platform PowerShell and use Unix utilities only when PowerShell has no equivalent.'
+				]
+			: shellType
+				? ['- Only use Python or Perl when the shell cannot accomplish the task.']
+				: []),
 		`- Do not try to accomplish the task yourself, instead provide a${shellType ? ` ${shellType}` : ''} command to run.`,
 		'- Avoid extraneous steps or context-gathering prior to providing the command, unless context is required to resolve ambiguity.',
-		'</terminal_chat>',
+		'</terminal_chat>'
 	].join('\n');
 }
 
@@ -131,12 +133,12 @@ export function createEditorInlineChatInstruction(surface: IEditorInlineChatSurf
 		'You specialize in focused inline edits. Make the requested change directly.',
 		'- Edit only the file attached as the current editor context. Do not create, delete, or modify other files.',
 		'- Make the smallest edit that satisfies the request; preserve surrounding style and indentation.',
-		'- Focus on the user\'s selected range when one is provided.',
+		`- Focus on the user's selected range when one is provided.`,
 		'- The <editor_inline_context> block is current, authoritative source. When it contains enough context for the requested edit, edit directly without reading or viewing the file first.',
 		'- Avoid broad repository exploration or context-gathering unless required to resolve ambiguity.',
 		'- After making the edit, stop; do not run tests, builds, linters, or other verification, and never summarize the change.',
 		'- Produce the edit directly rather than explaining it or writing a tutorial.',
 		...(surface.languageId !== undefined ? [`- The file's language is ${surface.languageId}.`] : []),
-		'</editor_inline_chat>',
+		'</editor_inline_chat>'
 	].join('\n');
 }

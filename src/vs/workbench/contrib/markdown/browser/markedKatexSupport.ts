@@ -12,17 +12,13 @@ import type * as marked from '../../../../base/common/marked/marked.js';
 import { katexContainerLatexAttributeName, MarkedKatexExtension } from '../common/markedKatexExtension.js';
 
 export class MarkedKatexSupport {
-
 	public static getSanitizerOptions(baseConfig: {
 		readonly allowedTags: readonly string[];
 		readonly allowedAttributes: ReadonlyArray<string | domSanitize.SanitizeAttributeRule>;
 	}): MarkdownSanitizerConfig {
 		return {
 			allowedTags: {
-				override: [
-					...baseConfig.allowedTags,
-					...trustedMathMlTags,
-				]
+				override: [...baseConfig.allowedTags, ...trustedMathMlTags]
 			},
 			allowedAttributes: {
 				override: [
@@ -45,10 +41,10 @@ export class MarkedKatexSupport {
 					// Sanitize allowed styles for katex
 					{
 						attributeName: 'style',
-						shouldKeep: (_el, data) => this.sanitizeKatexStyles(data.attrValue),
-					},
+						shouldKeep: (_el, data) => this.sanitizeKatexStyles(data.attrValue)
+					}
 				]
-			},
+			}
 		};
 	}
 
@@ -128,7 +124,7 @@ export class MarkedKatexSupport {
 			'text-align',
 			'line-height',
 			'float',
-			'clear',
+			'clear'
 		];
 		return this.sanitizeStyles(styleString, allowedProperties);
 	}
@@ -238,5 +234,5 @@ const trustedMathMlTags = Object.freeze([
 	'tref',
 	'tspan',
 	'view',
-	'vkern',
+	'vkern'
 ]);

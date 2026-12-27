@@ -10,7 +10,12 @@ import type { IDefaultAccount } from '../../../../../../base/common/defaultAccou
 import { URI } from '../../../../../../base/common/uri.js';
 import { mock } from '../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
-import { copilotEntraAuthorizationServer, copilotEntraDiscoveryResource, copilotEntraM365Audience, copilotEntraResources } from '../../../../../../platform/agentHost/common/copilotEntraAuthentication.js';
+import {
+	copilotEntraAuthorizationServer,
+	copilotEntraDiscoveryResource,
+	copilotEntraM365Audience,
+	copilotEntraResources
+} from '../../../../../../platform/agentHost/common/copilotEntraAuthentication.js';
 import { gitHubCopilotResource } from '../../../../../../platform/agentHost/common/githubEndpoints.js';
 import { deriveGitHubEndpoints } from '../../../../../../platform/github/common/githubEndpoints.js';
 import type { ProtectedResourceMetadata } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
@@ -23,7 +28,16 @@ import { ILogService, NullLogService } from '../../../../../../platform/log/comm
 import { ITelemetryService } from '../../../../../../platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '../../../../../../platform/telemetry/common/telemetryUtils.js';
 import { IAuthenticationService, type AuthenticationSession } from '../../../../../services/authentication/common/authentication.js';
-import { AgentHostAuthenticationRecovery, AgentHostAuthTokenCache, AgentHostInteractiveAuthentication, authenticateProtectedResources, resolveAuthenticationInteractively, resolveProtectedResourceAuthentication, revokeAuthenticationForRemovedSessions, type IAgentHostAuthenticateRequest } from '../../../browser/agentSessions/agentHost/agentHostAuth.js';
+import {
+	AgentHostAuthenticationRecovery,
+	AgentHostAuthTokenCache,
+	AgentHostInteractiveAuthentication,
+	authenticateProtectedResources,
+	resolveAuthenticationInteractively,
+	resolveProtectedResourceAuthentication,
+	revokeAuthenticationForRemovedSessions,
+	type IAgentHostAuthenticateRequest
+} from '../../../browser/agentSessions/agentHost/agentHostAuth.js';
 
 class MicrosoftAuthentication extends mock<IAuthenticationService>() {
 	readonly calls: Parameters<IAuthenticationService['getSessions']>[] = [];
@@ -66,44 +80,54 @@ suite('Agent Host Microsoft credential acquisition', () => {
 	const resource: ProtectedResourceMetadata = {
 		resource: copilotEntraDiscoveryResource,
 		authorization_servers: [copilotEntraAuthorizationServer],
-		scopes_supported: ['User.Read'],
+		scopes_supported: ['User.Read']
 	};
 	const selected: AuthenticationSession = {
 		id: 'selected',
 		account: { id: 'selected', label: 'Selected' },
 		scopes: ['User.Read'],
-		accessToken: 'synthetic-selected-token',
+		accessToken: 'synthetic-selected-token'
 	};
 	const other: AuthenticationSession = {
-		...selected, id: 'other', account: { id: 'other', label: 'Other' }, accessToken: 'synthetic-other-token',
+		...selected,
+		id: 'other',
+		account: { id: 'other', label: 'Other' },
+		accessToken: 'synthetic-other-token'
 	};
 
 	function fixture() {
 		const authentication = new MicrosoftAuthentication();
 		authentication.sessions = [other, selected];
-		const defaults = new class extends mock<IDefaultAccountService>() {
+		const defaults = new (class extends mock<IDefaultAccountService>() {
 			override currentDefaultAccount: IDefaultAccount | null = {
 				authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false },
-				sessionId: selected.id, accountName: selected.account.label, enterprise: false,
+				sessionId: selected.id,
+				accountName: selected.account.label,
+				enterprise: false
 			};
 			// The product sign-in dialog signs in GitHub, so a rejected Microsoft credential never opens it.
-			override getDefaultAccountAuthenticationProvider() { return { id: 'github', name: 'GitHub', enterprise: false }; }
-		}();
+			override getDefaultAccountAuthenticationProvider() {
+				return { id: 'github', name: 'GitHub', enterprise: false };
+			}
+		})();
 		const instantiation = store.add(new TestInstantiationService());
 		instantiation.stub(IAuthenticationService, authentication);
 		instantiation.stub(IDefaultAccountService, defaults);
 		instantiation.stub(ILogService, new NullLogService());
 		instantiation.stub(IConfigurationService, new TestConfigurationService());
-		instantiation.stub(ICommandService, new class extends mock<ICommandService>() {
-			override async executeCommand<R>(): Promise<R> {
-				const session = await authentication.createSession('microsoft', resource.scopes_supported ?? [], {
-					account: authentication.sessions.find(session => session.id === defaults.currentDefaultAccount?.sessionId)?.account,
-					authorizationServer: URI.parse(copilotEntraAuthorizationServer),
-				});
-				authentication.sessions = [session];
-				return { success: true } as R;
-			}
-		}());
+		instantiation.stub(
+			ICommandService,
+			new (class extends mock<ICommandService>() {
+				override async executeCommand<R>(): Promise<R> {
+					const session = await authentication.createSession('microsoft', resource.scopes_supported ?? [], {
+						account: authentication.sessions.find(session => session.id === defaults.currentDefaultAccount?.sessionId)?.account,
+						authorizationServer: URI.parse(copilotEntraAuthorizationServer)
+					});
+					authentication.sessions = [session];
+					return { success: true } as R;
+				}
+			})()
+		);
 		instantiation.stub(ITelemetryService, NullTelemetryService);
 		const resolve = () => instantiation.invokeFunction(resolveProtectedResourceAuthentication, resource, '[test]');
 		return { authentication, defaults, resolve, instantiation };
@@ -112,20 +136,32 @@ suite('Agent Host Microsoft credential acquisition', () => {
 	test('acquires scoped credentials silently for the default account through provider defaults', async () => {
 		const f = fixture();
 		const credential = await f.resolve();
-		assert.deepStrictEqual({ calls: f.authentication.calls, credential }, {
-			calls: [
-				['microsoft', undefined, { authorizationServer: URI.parse(copilotEntraAuthorizationServer) }, true],
-				['microsoft', ['User.Read'], { account: selected.account, authorizationServer: URI.parse(copilotEntraAuthorizationServer), silent: true }, true],
-			],
-			credential: { resource: resource.resource, scopes: ['User.Read'], token: selected.accessToken, accountId: '["microsoft","selected",null]' },
-		});
+		assert.deepStrictEqual(
+			{ calls: f.authentication.calls, credential },
+			{
+				calls: [
+					['microsoft', undefined, { authorizationServer: URI.parse(copilotEntraAuthorizationServer) }, true],
+					[
+						'microsoft',
+						['User.Read'],
+						{ account: selected.account, authorizationServer: URI.parse(copilotEntraAuthorizationServer), silent: true },
+						true
+					]
+				],
+				credential: { resource: resource.resource, scopes: ['User.Read'], token: selected.accessToken, accountId: '["microsoft","selected",null]' }
+			}
+		);
 	});
 
 	test('forwards the ID token of a session that has one', async () => {
 		const f = fixture();
 		f.authentication.sessions = [{ ...selected, idToken: 'synthetic-id-token' }];
 		assert.deepStrictEqual(await f.resolve(), {
-			resource: resource.resource, scopes: ['User.Read'], token: selected.accessToken, accountId: '["microsoft","selected",null]', idToken: 'synthetic-id-token',
+			resource: resource.resource,
+			scopes: ['User.Read'],
+			token: selected.accessToken,
+			accountId: '["microsoft","selected",null]',
+			idToken: 'synthetic-id-token'
 		});
 	});
 
@@ -143,13 +179,18 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const f = fixture();
 		f.defaults.currentDefaultAccount = {
 			authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
-			sessionId: selected.id, accountName: selected.account.label, enterprise: false,
+			sessionId: selected.id,
+			accountName: selected.account.label,
+			enterprise: false
 		};
 		const credential = await f.resolve();
-		assert.deepStrictEqual({ token: credential?.token, accountId: credential?.accountId }, {
-			token: other.accessToken,
-			accountId: '["microsoft","other",null]',
-		});
+		assert.deepStrictEqual(
+			{ token: credential?.token, accountId: credential?.accountId },
+			{
+				token: other.accessToken,
+				accountId: '["microsoft","other",null]'
+			}
+		);
 	});
 
 	test('passive optional authentication neither switches provider nor chooses cached service credentials', async () => {
@@ -157,20 +198,36 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const target: ProtectedResourceMetadata = {
 			resource: copilotEntraResources.get(copilotEntraM365Audience)!,
 			authorization_servers: [copilotEntraAuthorizationServer],
-			scopes_supported: [`${copilotEntraM365Audience}/.default`], required: false,
+			scopes_supported: [`${copilotEntraM365Audience}/.default`],
+			required: false
 		};
 		f.authentication.sessions = [selected, { ...selected, id: 'm365-scoped', scopes: target.scopes_supported!, accessToken: 'cached-m365' }];
 		const forwarded: string[] = [];
-		const agents = [{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [{ ...resource, required: false }, target] }];
-		const options = { logPrefix: '[test]', authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request.resource); } };
+		const agents = [
+			{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [{ ...resource, required: false }, target] }
+		];
+		const options = {
+			logPrefix: '[test]',
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request.resource);
+			}
+		};
 		await f.instantiation.invokeFunction(authenticateProtectedResources, agents, options);
 		const microsoft = [...forwarded];
 		forwarded.length = 0;
-		f.defaults.currentDefaultAccount = { ...f.defaults.currentDefaultAccount!, authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false } };
+		f.defaults.currentDefaultAccount = {
+			...f.defaults.currentDefaultAccount!,
+			authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false }
+		};
 		await f.instantiation.invokeFunction(authenticateProtectedResources, agents, options);
-		assert.deepStrictEqual({ microsoft, github: forwarded, interactive: f.authentication.created }, {
-			microsoft: [copilotEntraDiscoveryResource], github: [], interactive: [],
-		});
+		assert.deepStrictEqual(
+			{ microsoft, github: forwarded, interactive: f.authentication.created },
+			{
+				microsoft: [copilotEntraDiscoveryResource],
+				github: [],
+				interactive: []
+			}
+		);
 	});
 
 	test('no service credential is forwarded only while the agent offers more than one named Microsoft service', async () => {
@@ -179,16 +236,37 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			resource: serviceResource,
 			resource_name: `Service ${audience}`,
 			authorization_servers: [copilotEntraAuthorizationServer],
-			scopes_supported: [`${audience}/.default`], required: false,
+			scopes_supported: [`${audience}/.default`],
+			required: false
 		}));
 		const unnamed = services.map(({ resource_name, ...service }) => service);
-		f.authentication.sessions = [selected, ...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))];
+		f.authentication.sessions = [
+			selected,
+			...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))
+		];
 		const forwarded: string[] = [];
-		const options = { logPrefix: '[test]', authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request.resource); } };
+		const options = {
+			logPrefix: '[test]',
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request.resource);
+			}
+		};
 		const offered: Record<string, string[]> = {};
 		const offer = async (name: string, protectedResources: ProtectedResourceMetadata[]) => {
 			forwarded.length = 0;
-			await f.instantiation.invokeFunction(authenticateProtectedResources, [{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [{ ...resource, required: false }, ...protectedResources] }], options);
+			await f.instantiation.invokeFunction(
+				authenticateProtectedResources,
+				[
+					{
+						provider: 'copilotcli',
+						displayName: 'Copilot',
+						description: '',
+						models: [],
+						protectedResources: [{ ...resource, required: false }, ...protectedResources]
+					}
+				],
+				options
+			);
 			offered[name] = [...forwarded];
 		};
 		await offer('twoNamed', services);
@@ -197,7 +275,7 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		assert.deepStrictEqual(offered, {
 			twoNamed: [copilotEntraDiscoveryResource],
 			oneNamedOneUnnamed: [copilotEntraDiscoveryResource, services[0].resource, services[1].resource],
-			twoUnnamed: [copilotEntraDiscoveryResource, services[0].resource, services[1].resource],
+			twoUnnamed: [copilotEntraDiscoveryResource, services[0].resource, services[1].resource]
 		});
 	});
 
@@ -206,20 +284,31 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			resource: serviceResource,
 			resource_name: `Service ${audience}`,
 			authorization_servers: [copilotEntraAuthorizationServer],
-			scopes_supported: [`${audience}/.default`], required: false,
+			scopes_supported: [`${audience}/.default`],
+			required: false
 		}));
 	}
 
 	function offerAgents(...services: ProtectedResourceMetadata[]) {
-		return [{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [{ ...resource, required: false }, ...services] }];
+		return [
+			{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [{ ...resource, required: false }, ...services] }
+		];
 	}
 
 	test('forwards only the service remembered for the default account while the agent offers several', async () => {
 		const f = fixture();
 		const services = namedServices();
-		f.authentication.sessions = [selected, ...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))];
+		f.authentication.sessions = [
+			selected,
+			...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))
+		];
 		const forwarded: string[] = [];
-		const options = { logPrefix: '[test]', authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request.resource); } };
+		const options = {
+			logPrefix: '[test]',
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request.resource);
+			}
+		};
 		const offered: Record<string, string[]> = {};
 		for (const service of ['github', 'm365'] as const) {
 			f.defaults.currentDefaultAccount = { ...f.defaults.currentDefaultAccount!, copilotService: service };
@@ -229,7 +318,7 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		}
 		assert.deepStrictEqual(offered, {
 			github: [copilotEntraDiscoveryResource, services[0].resource],
-			m365: [copilotEntraDiscoveryResource, services[1].resource],
+			m365: [copilotEntraDiscoveryResource, services[1].resource]
 		});
 	});
 
@@ -238,16 +327,22 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			const f = fixture();
 			const [service] = namedServices();
 			const held = keys === 'same' ? service : { ...service, scopes_supported: ['held/.default'] };
-			f.authentication.sessions = keys === 'same'
-				? [selected, { ...selected, scopes: service.scopes_supported!, accessToken: 'cached-service' }]
-				: [selected,
-					{ ...selected, scopes: held.scopes_supported!, accessToken: 'cached-held' },
-					{ ...selected, scopes: service.scopes_supported!, accessToken: 'cached-service' }];
+			f.authentication.sessions =
+				keys === 'same'
+					? [selected, { ...selected, scopes: service.scopes_supported!, accessToken: 'cached-service' }]
+					: [
+							selected,
+							{ ...selected, scopes: held.scopes_supported!, accessToken: 'cached-held' },
+							{ ...selected, scopes: service.scopes_supported!, accessToken: 'cached-service' }
+						];
 			f.defaults.currentDefaultAccount = { ...f.defaults.currentDefaultAccount!, copilotService: 'github' };
 			const sent: string[] = [];
 			const options = {
-				logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(),
-				authenticate: async (request: IAgentHostAuthenticateRequest) => { sent.push(`${request.resource}:${request.token}`); },
+				logPrefix: '[test]',
+				authTokenCache: new AgentHostAuthTokenCache(),
+				authenticate: async (request: IAgentHostAuthenticateRequest) => {
+					sent.push(`${request.resource}:${request.token}`);
+				}
 			};
 			const pass = async (...offered: ProtectedResourceMetadata[]) => {
 				const before = sent.length;
@@ -257,31 +352,38 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			const held1 = await pass(held);
 			const twoNamed = await pass(service, namedServices()[1]);
 			const oneNamed = await pass(service);
-			assert.deepStrictEqual({ held: held1, twoNamed, oneNamed }, {
-				held: [`${service.resource}:${keys === 'same' ? 'cached-service' : 'cached-held'}`],
-				twoNamed: [`${service.resource}:cached-service`],
-				oneNamed: [],
-			});
+			assert.deepStrictEqual(
+				{ held: held1, twoNamed, oneNamed },
+				{
+					held: [`${service.resource}:${keys === 'same' ? 'cached-service' : 'cached-held'}`],
+					twoNamed: [`${service.resource}:cached-service`],
+					oneNamed: []
+				}
+			);
 		});
 	}
 
 	test('a pass that sees one named service shares the send of a pass that saw two', async () => {
 		const f = fixture();
 		const services = namedServices();
-		f.authentication.sessions = [selected, ...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))];
+		f.authentication.sessions = [
+			selected,
+			...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))
+		];
 		f.defaults.currentDefaultAccount = { ...f.defaults.currentDefaultAccount!, copilotService: 'github' };
 		const release = new DeferredPromise<void>();
 		const started = new DeferredPromise<void>();
 		const sent: string[] = [];
 		const options = {
-			logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(),
+			logPrefix: '[test]',
+			authTokenCache: new AgentHostAuthTokenCache(),
 			authenticate: async (request: IAgentHostAuthenticateRequest) => {
 				if (request.resource === services[0].resource) {
 					sent.push(request.token);
 					started.complete();
 					await release.p;
 				}
-			},
+			}
 		};
 		const first = f.instantiation.invokeFunction(authenticateProtectedResources, offerAgents(...services), options);
 		await started.p;
@@ -294,13 +396,28 @@ suite('Agent Host Microsoft credential acquisition', () => {
 	test('no service credential is forwarded for a GitHub default account or without a default account while the agent offers several', async () => {
 		const f = fixture();
 		const services = namedServices();
-		f.authentication.sessions = [selected, ...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))];
+		f.authentication.sessions = [
+			selected,
+			...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))
+		];
 		const forwarded: string[] = [];
-		const options = { logPrefix: '[test]', authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request.resource); } };
+		const options = {
+			logPrefix: '[test]',
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request.resource);
+			}
+		};
 		const outcome: Record<string, string[]> = {};
 		for (const [name, account] of [
-			['github', { ...f.defaults.currentDefaultAccount!, authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false }, copilotService: 'github' as const }],
-			['none', null],
+			[
+				'github',
+				{
+					...f.defaults.currentDefaultAccount!,
+					authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
+					copilotService: 'github' as const
+				}
+			],
+			['none', null]
 		] as const) {
 			f.defaults.currentDefaultAccount = account;
 			forwarded.length = 0;
@@ -313,20 +430,24 @@ suite('Agent Host Microsoft credential acquisition', () => {
 	test('a pass that still sees several named services after the first send completed sends again', async () => {
 		const f = fixture();
 		const services = namedServices();
-		f.authentication.sessions = [selected, ...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))];
+		f.authentication.sessions = [
+			selected,
+			...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))
+		];
 		f.defaults.currentDefaultAccount = { ...f.defaults.currentDefaultAccount!, copilotService: 'github' };
 		const release = new DeferredPromise<void>();
 		const started = new DeferredPromise<void>();
 		const sent: string[] = [];
 		const options = {
-			logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(),
+			logPrefix: '[test]',
+			authTokenCache: new AgentHostAuthTokenCache(),
 			authenticate: async (request: IAgentHostAuthenticateRequest) => {
 				if (request.resource === services[0].resource) {
 					sent.push(request.token);
 					started.complete();
 					await release.p;
 				}
-			},
+			}
 		};
 		const run = () => f.instantiation.invokeFunction(authenticateProtectedResources, offerAgents(...services), options);
 		const first = run();
@@ -336,29 +457,38 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const settled = await Promise.allSettled([first, second]);
 		const before = sent.length;
 		await f.instantiation.invokeFunction(authenticateProtectedResources, offerAgents(services[0]), options);
-		assert.deepStrictEqual({ sent, settled: settled.map(result => result.status), sentByFollowingPass: sent.length - before }, {
-			sent: ['cached-0', 'cached-0'], settled: ['fulfilled', 'fulfilled'], sentByFollowingPass: 0,
-		});
+		assert.deepStrictEqual(
+			{ sent, settled: settled.map(result => result.status), sentByFollowingPass: sent.length - before },
+			{
+				sent: ['cached-0', 'cached-0'],
+				settled: ['fulfilled', 'fulfilled'],
+				sentByFollowingPass: 0
+			}
+		);
 	});
 
 	test('two passes that both see several named services overlap: two sends, the first pass is cancelled', async () => {
 		const f = fixture();
 		const services = namedServices();
-		f.authentication.sessions = [selected, ...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))];
+		f.authentication.sessions = [
+			selected,
+			...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))
+		];
 		f.defaults.currentDefaultAccount = { ...f.defaults.currentDefaultAccount!, copilotService: 'github' };
 		const release = new DeferredPromise<void>();
 		const firstStarted = new DeferredPromise<void>();
 		const secondStarted = new DeferredPromise<void>();
 		const sent: string[] = [];
 		const options = {
-			logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(),
+			logPrefix: '[test]',
+			authTokenCache: new AgentHostAuthTokenCache(),
 			authenticate: async (request: IAgentHostAuthenticateRequest) => {
 				if (request.resource === services[0].resource) {
 					sent.push(request.token);
 					(sent.length === 1 ? firstStarted : secondStarted).complete();
 					await release.p;
 				}
-			},
+			}
 		};
 		const run = () => f.instantiation.invokeFunction(authenticateProtectedResources, offerAgents(...services), options);
 		const first = run();
@@ -369,9 +499,14 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const settled = await Promise.allSettled([first, second]);
 		const before = sent.length;
 		await f.instantiation.invokeFunction(authenticateProtectedResources, offerAgents(services[0]), options);
-		assert.deepStrictEqual({ sent, settled: settled.map(result => result.status), sentByFollowingPass: sent.length - before }, {
-			sent: ['cached-0', 'cached-0'], settled: ['rejected', 'fulfilled'], sentByFollowingPass: 0,
-		});
+		assert.deepStrictEqual(
+			{ sent, settled: settled.map(result => result.status), sentByFollowingPass: sent.length - before },
+			{
+				sent: ['cached-0', 'cached-0'],
+				settled: ['rejected', 'fulfilled'],
+				sentByFollowingPass: 0
+			}
+		);
 	});
 
 	test('a pass forwards only the service remembered when it started, also when another one is remembered during its credential lookup', async () => {
@@ -392,7 +527,7 @@ suite('Agent Host Microsoft credential acquisition', () => {
 					f.authentication.pending = lookup;
 					f.authentication.pendingStarted = lookupStarted;
 				}
-			},
+			}
 		};
 		const pass = f.instantiation.invokeFunction(authenticateProtectedResources, offerAgents(...services), options);
 		await lookupStarted.p;
@@ -406,13 +541,24 @@ suite('Agent Host Microsoft credential acquisition', () => {
 	test('a Microsoft default account is granted a named service of either kind by its sign-in', async () => {
 		const f = fixture();
 		const services = namedServices();
-		f.authentication.sessions = [selected, ...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))];
+		f.authentication.sessions = [
+			selected,
+			...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))
+		];
 		const forwarded: string[] = [];
-		const options = { logPrefix: '[test]', authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request.resource); } };
+		const options = {
+			logPrefix: '[test]',
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request.resource);
+			}
+		};
 		for (const service of services) {
 			await f.instantiation.invokeFunction(authenticateProtectedResources, offerAgents(service), options);
 		}
-		assert.deepStrictEqual(forwarded, services.flatMap(service => [copilotEntraDiscoveryResource, service.resource]));
+		assert.deepStrictEqual(
+			forwarded,
+			services.flatMap(service => [copilotEntraDiscoveryResource, service.resource])
+		);
 	});
 
 	test('named Microsoft services that the host requires are all forwarded', async () => {
@@ -422,12 +568,32 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			resource_name: `Service ${audience}`,
 			authorization_servers: [copilotEntraAuthorizationServer],
 			scopes_supported: [`${audience}/.default`],
-			...(index === 0 ? { required: true } : {}),
+			...(index === 0 ? { required: true } : {})
 		}));
-		f.authentication.sessions = [selected, ...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))];
+		f.authentication.sessions = [
+			selected,
+			...services.map((service, index) => ({ ...selected, scopes: service.scopes_supported!, accessToken: `cached-${index}` }))
+		];
 		const forwarded: string[] = [];
-		const options = { logPrefix: '[test]', authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request.resource); } };
-		await f.instantiation.invokeFunction(authenticateProtectedResources, [{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [{ ...resource, required: false }, ...services] }], options);
+		const options = {
+			logPrefix: '[test]',
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request.resource);
+			}
+		};
+		await f.instantiation.invokeFunction(
+			authenticateProtectedResources,
+			[
+				{
+					provider: 'copilotcli',
+					displayName: 'Copilot',
+					description: '',
+					models: [],
+					protectedResources: [{ ...resource, required: false }, ...services]
+				}
+			],
+			options
+		);
 		assert.deepStrictEqual(forwarded, [copilotEntraDiscoveryResource, ...services.map(service => service.resource)]);
 	});
 
@@ -435,22 +601,39 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const f = fixture();
 		const serviceAudience = [...copilotEntraResources.keys()][0];
 		const service: ProtectedResourceMetadata = {
-			resource: copilotEntraResources.get(serviceAudience)!, resource_name: 'Service',
-			authorization_servers: [copilotEntraAuthorizationServer], scopes_supported: [`${serviceAudience}/.default`], required: false,
+			resource: copilotEntraResources.get(serviceAudience)!,
+			resource_name: 'Service',
+			authorization_servers: [copilotEntraAuthorizationServer],
+			scopes_supported: [`${serviceAudience}/.default`],
+			required: false
 		};
 		const copilot: ProtectedResourceMetadata = { ...gitHubCopilotResource(deriveGitHubEndpoints(undefined)), required: false };
-		const gitHubSession: AuthenticationSession = { id: 'github', account: { id: 'github', label: 'GitHub' }, scopes: copilot.scopes_supported!, accessToken: 'synthetic-github-token' };
+		const gitHubSession: AuthenticationSession = {
+			id: 'github',
+			account: { id: 'github', label: 'GitHub' },
+			scopes: copilot.scopes_supported!,
+			accessToken: 'synthetic-github-token'
+		};
 		const microsoftSession = (scopes: readonly string[]): AuthenticationSession => ({ ...selected, scopes, accessToken: `synthetic-${scopes[0]}` });
 		const accounts: Record<string, IDefaultAccount | null> = {
 			microsoft: f.defaults.currentDefaultAccount,
-			github: { authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false }, sessionId: gitHubSession.id, accountName: gitHubSession.account.label, enterprise: false },
-			none: null,
+			github: {
+				authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
+				sessionId: gitHubSession.id,
+				accountName: gitHubSession.account.label,
+				enterprise: false
+			},
+			none: null
 		};
 		const requirements: Record<string, { requirement: ProtectedResourceMetadata; sessions: AuthenticationSession[]; provider: string }> = {
-			optionalDiscovery: { requirement: { ...resource, required: false }, sessions: [microsoftSession(resource.scopes_supported!)], provider: 'microsoft' },
+			optionalDiscovery: {
+				requirement: { ...resource, required: false },
+				sessions: [microsoftSession(resource.scopes_supported!)],
+				provider: 'microsoft'
+			},
 			optionalService: { requirement: service, sessions: [microsoftSession(service.scopes_supported!)], provider: 'microsoft' },
 			graphNotOptional: { requirement: resource, sessions: [microsoftSession(resource.scopes_supported!)], provider: 'microsoft' },
-			githubCopilot: { requirement: copilot, sessions: [gitHubSession], provider: 'github' },
+			githubCopilot: { requirement: copilot, sessions: [gitHubSession], provider: 'github' }
 		};
 		const answered: Record<string, Record<string, number>> = {};
 		for (const [accountName, account] of Object.entries(accounts)) {
@@ -460,15 +643,22 @@ suite('Agent Host Microsoft credential acquisition', () => {
 				f.authentication.sessions = sessions;
 				f.authentication.getOrActivateProviderIdForServer = async () => provider;
 				const forwarded: string[] = [];
-				const options = { logPrefix: '[test]', authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request.resource); } };
-				await f.instantiation.invokeFunction(accessor => f.instantiation.createInstance(AgentHostAuthenticationRecovery).recover(accessor, requirement, options));
+				const options = {
+					logPrefix: '[test]',
+					authenticate: async (request: IAgentHostAuthenticateRequest) => {
+						forwarded.push(request.resource);
+					}
+				};
+				await f.instantiation.invokeFunction(accessor =>
+					f.instantiation.createInstance(AgentHostAuthenticationRecovery).recover(accessor, requirement, options)
+				);
 				answered[accountName][name] = forwarded.length;
 			}
 		}
 		assert.deepStrictEqual(answered, {
 			microsoft: { optionalDiscovery: 1, optionalService: 1, graphNotOptional: 1, githubCopilot: 1 },
 			github: { optionalDiscovery: 0, optionalService: 0, graphNotOptional: 1, githubCopilot: 1 },
-			none: { optionalDiscovery: 0, optionalService: 0, graphNotOptional: 1, githubCopilot: 1 },
+			none: { optionalDiscovery: 0, optionalService: 0, graphNotOptional: 1, githubCopilot: 1 }
 		});
 	});
 
@@ -478,12 +668,22 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			f.defaults.currentDefaultAccount = { ...f.defaults.currentDefaultAccount!, copilotService: remembered };
 			const services = namedServices();
 			const answered: string[] = [];
-			const options = { logPrefix: '[test]', authenticate: async (request: IAgentHostAuthenticateRequest) => { answered.push(request.resource); } };
+			const options = {
+				logPrefix: '[test]',
+				authenticate: async (request: IAgentHostAuthenticateRequest) => {
+					answered.push(request.resource);
+				}
+			};
 			for (const service of services) {
 				f.authentication.sessions = [{ ...selected, scopes: service.scopes_supported! }];
-				await f.instantiation.invokeFunction(accessor => f.instantiation.createInstance(AgentHostAuthenticationRecovery).recover(accessor, service, options));
+				await f.instantiation.invokeFunction(accessor =>
+					f.instantiation.createInstance(AgentHostAuthenticationRecovery).recover(accessor, service, options)
+				);
 			}
-			assert.deepStrictEqual(answered, services.map(service => service.resource));
+			assert.deepStrictEqual(
+				answered,
+				services.map(service => service.resource)
+			);
 		});
 	}
 
@@ -517,8 +717,11 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			}
 			const forwarded: string[] = [];
 			const options = {
-				logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(),
-				authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request.token); },
+				logPrefix: '[test]',
+				authTokenCache: new AgentHostAuthTokenCache(),
+				authenticate: async (request: IAgentHostAuthenticateRequest) => {
+					forwarded.push(request.token);
+				}
 			};
 			const agents = [{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }];
 			const original = f.instantiation.invokeFunction(authenticateProtectedResources, agents, options);
@@ -526,7 +729,9 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			await started.p;
 			f.defaults.currentDefaultAccount = {
 				authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false },
-				sessionId: other.id, accountName: other.account.label, enterprise: false,
+				sessionId: other.id,
+				accountName: other.account.label,
+				enterprise: false
 			};
 			f.authentication.pending = undefined;
 			f.authentication.pendingIdentity = undefined;
@@ -534,11 +739,16 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			await f.instantiation.invokeFunction(authenticateProtectedResources, agents, options);
 			pending.complete([selected]);
 			await cancelled;
-			assert.deepStrictEqual({
-				forwarded,
-				account: options.authTokenCache.getAccountId(resource.resource, resource.scopes_supported),
-				obsoleteScopedQueries: f.authentication.calls.filter(([, scopes, options]) => scopes !== undefined && options?.account?.id === selected.account.id).length,
-			}, { forwarded: [other.accessToken], account: other.account.id, obsoleteScopedQueries: phase === 'identity' ? 0 : 1 });
+			assert.deepStrictEqual(
+				{
+					forwarded,
+					account: options.authTokenCache.getAccountId(resource.resource, resource.scopes_supported),
+					obsoleteScopedQueries: f.authentication.calls.filter(
+						([, scopes, options]) => scopes !== undefined && options?.account?.id === selected.account.id
+					).length
+				},
+				{ forwarded: [other.accessToken], account: other.account.id, obsoleteScopedQueries: phase === 'identity' ? 0 : 1 }
+			);
 		});
 	}
 
@@ -546,23 +756,36 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const f = fixture();
 		f.defaults.currentDefaultAccount = {
 			authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
-			sessionId: 'github', accountName: 'GitHub', enterprise: false,
+			sessionId: 'github',
+			accountName: 'GitHub',
+			enterprise: false
 		};
 		f.authentication.sessions = [{ ...other, scopes: ['Mail.Read'] }];
 		const graph = { ...resource, scopes_supported: ['Mail.Read'] };
 		const forwarded: string[] = [];
 		const resolved = await f.instantiation.invokeFunction(resolveProtectedResourceAuthentication, graph, '[test]');
 		const interactive = await f.instantiation.invokeFunction(resolveAuthenticationInteractively, [graph], {
-			logPrefix: '[test]', authenticate: async request => { forwarded.push(request.token); },
+			logPrefix: '[test]',
+			authenticate: async request => {
+				forwarded.push(request.token);
+			}
 		});
-		assert.deepStrictEqual({
-			token: resolved?.token, interactive, forwarded,
-			clientRegistrations: f.authentication.calls.map(([, , options]) => options?.clientId),
-			prompts: f.authentication.created,
-		}, {
-			token: other.accessToken, interactive: true, forwarded: [other.accessToken],
-			clientRegistrations: f.authentication.calls.map(() => undefined), prompts: [],
-		});
+		assert.deepStrictEqual(
+			{
+				token: resolved?.token,
+				interactive,
+				forwarded,
+				clientRegistrations: f.authentication.calls.map(([, , options]) => options?.clientId),
+				prompts: f.authentication.created
+			},
+			{
+				token: other.accessToken,
+				interactive: true,
+				forwarded: [other.accessToken],
+				clientRegistrations: f.authentication.calls.map(() => undefined),
+				prompts: []
+			}
+		);
 	});
 
 	test('surfaces provider errors instead of treating them as successful authentication', async () => {
@@ -577,12 +800,30 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const f = fixture();
 		const cache = new AgentHostAuthTokenCache();
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
-		await cache.authenticate(resource.resource, resource.scopes_supported, selected.accessToken, async () => { }, selected.account.id, undefined, undefined, { sessionId: selected.id, accountId: selected.account.id });
+		await cache.authenticate(
+			resource.resource,
+			resource.scopes_supported,
+			selected.accessToken,
+			async () => {},
+			selected.account.id,
+			undefined,
+			undefined,
+			{ sessionId: selected.id, accountId: selected.account.id }
+		);
 		for (const session of [other, selected]) {
-			await f.instantiation.invokeFunction(revokeAuthenticationForRemovedSessions,
+			await f.instantiation.invokeFunction(
+				revokeAuthenticationForRemovedSessions,
 				[{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }],
-				'microsoft', [{ id: session.id, scopes: [] }],
-				{ logPrefix: '[test]', authTokenCache: cache, authenticate: async request => { forwarded.push(request); } });
+				'microsoft',
+				[{ id: session.id, scopes: [] }],
+				{
+					logPrefix: '[test]',
+					authTokenCache: cache,
+					authenticate: async request => {
+						forwarded.push(request);
+					}
+				}
+			);
 		}
 		assert.deepStrictEqual(forwarded, [{ resource: resource.resource, scopes: ['User.Read'], token: '' }]);
 	});
@@ -593,17 +834,23 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		f.authentication.interactiveResult = selected;
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
 		const signedIn = await f.instantiation.invokeFunction(resolveAuthenticationInteractively, [resource], {
-			logPrefix: '[test]', authenticate: async request => { forwarded.push(request); },
+			logPrefix: '[test]',
+			authenticate: async request => {
+				forwarded.push(request);
+			}
 		});
-		assert.deepStrictEqual({
-			signedIn,
-			created: f.authentication.created,
-			forwarded,
-		}, {
-			signedIn: true,
-			created: [['microsoft', ['User.Read'], { account: selected.account, authorizationServer: URI.parse(copilotEntraAuthorizationServer) }]],
-			forwarded: [{ resource: resource.resource, scopes: ['User.Read'], token: selected.accessToken, accountId: '["microsoft","selected",null]' }],
-		});
+		assert.deepStrictEqual(
+			{
+				signedIn,
+				created: f.authentication.created,
+				forwarded
+			},
+			{
+				signedIn: true,
+				created: [['microsoft', ['User.Read'], { account: selected.account, authorizationServer: URI.parse(copilotEntraAuthorizationServer) }]],
+				forwarded: [{ resource: resource.resource, scopes: ['User.Read'], token: selected.accessToken, accountId: '["microsoft","selected",null]' }]
+			}
+		);
 	});
 
 	test('a missing silent credential neither prompts nor revokes the signed-in account', async () => {
@@ -612,13 +859,21 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		f.authentication.interactiveResult = selected;
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
 		const recovery = f.instantiation.createInstance(AgentHostAuthenticationRecovery);
-		await f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, {
-			logPrefix: '[test]', authenticate: async request => { forwarded.push(request); },
-		}));
-		assert.deepStrictEqual({
-			interactiveAccounts: f.authentication.created.map(([, , options]) => options?.account),
-			tokens: forwarded.map(request => request.token),
-		}, { interactiveAccounts: [], tokens: [] });
+		await f.instantiation.invokeFunction(accessor =>
+			recovery.recover(accessor, resource, {
+				logPrefix: '[test]',
+				authenticate: async request => {
+					forwarded.push(request);
+				}
+			})
+		);
+		assert.deepStrictEqual(
+			{
+				interactiveAccounts: f.authentication.created.map(([, , options]) => options?.account),
+				tokens: forwarded.map(request => request.token)
+			},
+			{ interactiveAccounts: [], tokens: [] }
+		);
 	});
 
 	test('a second window without the Microsoft account cannot revoke another window through discovery or recovery', async () => {
@@ -626,11 +881,20 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		f.defaults.currentDefaultAccount = null;
 		f.authentication.sessions = [];
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
-		const options = { logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(), authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request); } };
+		const options = {
+			logPrefix: '[test]',
+			authTokenCache: new AgentHostAuthTokenCache(),
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request);
+			}
+		};
 		const recovery = f.instantiation.createInstance(AgentHostAuthenticationRecovery);
 		await f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, options));
-		await f.instantiation.invokeFunction(authenticateProtectedResources,
-			[{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }], options);
+		await f.instantiation.invokeFunction(
+			authenticateProtectedResources,
+			[{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }],
+			options
+		);
 		assert.deepStrictEqual({ forwarded, interactive: f.authentication.created }, { forwarded: [], interactive: [] });
 	});
 
@@ -645,16 +909,36 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const cache = new AgentHostAuthTokenCache();
 		const calls: string[] = [];
 		for (const id of ['old-session', 'new-session']) {
-			await cache.authenticate(resource.resource, resource.scopes_supported, selected.accessToken, async () => { calls.push(id); }, selected.account.id, undefined, undefined, { sessionId: id, accountId: selected.account.id });
+			await cache.authenticate(
+				resource.resource,
+				resource.scopes_supported,
+				selected.accessToken,
+				async () => {
+					calls.push(id);
+				},
+				selected.account.id,
+				undefined,
+				undefined,
+				{ sessionId: id, accountId: selected.account.id }
+			);
 		}
-		assert.deepStrictEqual({ calls, session: cache.getSessionId(resource.resource, resource.scopes_supported) }, { calls: ['old-session'], session: 'new-session' });
+		assert.deepStrictEqual(
+			{ calls, session: cache.getSessionId(resource.resource, resource.scopes_supported) },
+			{ calls: ['old-session'], session: 'new-session' }
+		);
 	});
 
 	test('sign-out during interactive Graph recovery still withdraws the forwarded identity', async () => {
 		const f = fixture();
 		const cache = new AgentHostAuthTokenCache();
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
-		const options = { logPrefix: '[test]', authTokenCache: cache, authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request); } };
+		const options = {
+			logPrefix: '[test]',
+			authTokenCache: cache,
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request);
+			}
+		};
 		const agents = [{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }];
 		const recovery = f.instantiation.createInstance(AgentHostAuthenticationRecovery);
 		await f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, options));
@@ -669,7 +953,10 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		await f.instantiation.invokeFunction(revokeAuthenticationForRemovedSessions, agents, 'microsoft', [{ id: selected.id, scopes: [] }], options);
 		interactive.complete(selected);
 		await assert.rejects(recovering, isCancellationError);
-		assert.deepStrictEqual({ duringRecovery, tokens: forwarded.map(request => request.token) }, { duringRecovery: selected.id, tokens: [selected.accessToken, ''] });
+		assert.deepStrictEqual(
+			{ duringRecovery, tokens: forwarded.map(request => request.token) },
+			{ duringRecovery: selected.id, tokens: [selected.accessToken, ''] }
+		);
 	});
 
 	for (const hasScopedCredential of [true, false]) {
@@ -678,20 +965,23 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			f.authentication.sessions = [selected, { ...other, scopes: hasScopedCredential ? ['User.Read'] : [] }];
 			const forwarded: IAgentHostAuthenticateRequest[] = [];
 			const options = {
-				logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(),
+				logPrefix: '[test]',
+				authTokenCache: new AgentHostAuthTokenCache(),
 				authenticate: async (request: IAgentHostAuthenticateRequest) => {
 					forwarded.push(request);
 					if (request.token === other.accessToken) {
 						throw new Error('Host requires the original account');
 					}
-				},
+				}
 			};
 			const agents = [{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }];
 			await f.instantiation.invokeFunction(authenticateProtectedResources, agents, options);
 			f.authentication.calls.length = 0;
 			f.defaults.currentDefaultAccount = {
 				authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false },
-				sessionId: other.id, accountName: other.account.label, enterprise: false,
+				sessionId: other.id,
+				accountName: other.account.label,
+				enterprise: false
 			};
 			const changed = f.instantiation.invokeFunction(authenticateProtectedResources, agents, options);
 			if (hasScopedCredential) {
@@ -699,63 +989,109 @@ suite('Agent Host Microsoft credential acquisition', () => {
 			} else {
 				await changed;
 			}
-			assert.deepStrictEqual({
-				tokens: forwarded.map(request => request.token),
-				scopedAcquisitions: f.authentication.calls.filter(([, scopes]) => scopes !== undefined).length,
-				remaining: options.authTokenCache.getAccountId(resource.resource, resource.scopes_supported),
-				accounts: f.authentication.sessions.map(session => session.account.id),
-			}, {
-				tokens: hasScopedCredential ? [selected.accessToken, other.accessToken] : [selected.accessToken],
-				scopedAcquisitions: 1, remaining: selected.account.id,
-				accounts: [selected.account.id, other.account.id],
-			});
+			assert.deepStrictEqual(
+				{
+					tokens: forwarded.map(request => request.token),
+					scopedAcquisitions: f.authentication.calls.filter(([, scopes]) => scopes !== undefined).length,
+					remaining: options.authTokenCache.getAccountId(resource.resource, resource.scopes_supported),
+					accounts: f.authentication.sessions.map(session => session.account.id)
+				},
+				{
+					tokens: hasScopedCredential ? [selected.accessToken, other.accessToken] : [selected.accessToken],
+					scopedAcquisitions: 1,
+					remaining: selected.account.id,
+					accounts: [selected.account.id, other.account.id]
+				}
+			);
 		});
 	}
 
 	test('a superseded default-account lookup does not revoke the current account', async () => {
 		const f = fixture();
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
-		const options = { logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(), authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request); } };
+		const options = {
+			logPrefix: '[test]',
+			authTokenCache: new AgentHostAuthTokenCache(),
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request);
+			}
+		};
 		const agents = [{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }];
 		await f.instantiation.invokeFunction(authenticateProtectedResources, agents, options);
 		const originalDefault = f.defaults.currentDefaultAccount;
 		f.defaults.currentDefaultAccount = {
 			authenticationProvider: { id: 'microsoft', name: 'Microsoft', enterprise: false },
-			sessionId: other.id, accountName: other.account.label, enterprise: false,
+			sessionId: other.id,
+			accountName: other.account.label,
+			enterprise: false
 		};
 		const forwarding = f.instantiation.invokeFunction(authenticateProtectedResources, agents, options);
 		f.defaults.currentDefaultAccount = originalDefault;
 		await assert.rejects(forwarding, isCancellationError);
-		assert.deepStrictEqual(forwarded.map(request => request.token), [selected.accessToken]);
+		assert.deepStrictEqual(
+			forwarded.map(request => request.token),
+			[selected.accessToken]
+		);
 	});
 
 	test('repeated recovery notifications remain silent even for an unchanged available token', async () => {
 		const f = fixture();
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
 		const recovery = f.instantiation.createInstance(AgentHostAuthenticationRecovery);
-		const options = { logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(), authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request); } };
+		const options = {
+			logPrefix: '[test]',
+			authTokenCache: new AgentHostAuthTokenCache(),
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request);
+			}
+		};
 		await f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, options));
 		await f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, options));
-		assert.deepStrictEqual({ tokens: forwarded.map(request => request.token), prompts: f.authentication.created }, { tokens: [selected.accessToken], prompts: [] });
+		assert.deepStrictEqual(
+			{ tokens: forwarded.map(request => request.token), prompts: f.authentication.created },
+			{ tokens: [selected.accessToken], prompts: [] }
+		);
 	});
 
 	test('an ID token that becomes available is forwarded once for an unchanged access token', async () => {
 		const f = fixture();
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
-		const options = { logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(), authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request); } };
-		const forward = () => f.instantiation.invokeFunction(authenticateProtectedResources,
-			[{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }], options);
+		const options = {
+			logPrefix: '[test]',
+			authTokenCache: new AgentHostAuthTokenCache(),
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request);
+			}
+		};
+		const forward = () =>
+			f.instantiation.invokeFunction(
+				authenticateProtectedResources,
+				[{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }],
+				options
+			);
 		await forward();
 		f.authentication.sessions = [{ ...selected, idToken: 'synthetic-id-token' }];
 		await forward();
 		await forward();
-		assert.deepStrictEqual(forwarded.map(request => [request.token, request.idToken]), [[selected.accessToken, undefined], [selected.accessToken, 'synthetic-id-token']]);
+		assert.deepStrictEqual(
+			forwarded.map(request => [request.token, request.idToken]),
+			[
+				[selected.accessToken, undefined],
+				[selected.accessToken, 'synthetic-id-token']
+			]
+		);
 	});
 
 	test('repeated challenges never prompt for a Microsoft credential and accept a later silent replacement', async () => {
 		const f = fixture();
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
-		const options = { logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(), authenticate: async (request: IAgentHostAuthenticateRequest) => { forwarded.push(request); } };
+		const options = {
+			logPrefix: '[test]',
+			authTokenCache: new AgentHostAuthTokenCache(),
+			authenticate: async (request: IAgentHostAuthenticateRequest) => {
+				forwarded.push(request);
+			}
+		};
 		const recovery = f.instantiation.createInstance(AgentHostAuthenticationRecovery);
 		await f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, options));
 		await f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, options));
@@ -765,10 +1101,14 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		await f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, options));
 		f.authentication.sessions = [{ ...selected, id: 'rotated-session', accessToken: 'replacement-token' }];
 		await f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, options));
-		assert.deepStrictEqual({
-			tokens: forwarded.map(request => request.token), prompts: f.authentication.created,
-			account: options.authTokenCache.getAccountId(resource.resource, resource.scopes_supported),
-		}, { tokens: [selected.accessToken, 'replacement-token'], prompts: [], account: selected.account.id });
+		assert.deepStrictEqual(
+			{
+				tokens: forwarded.map(request => request.token),
+				prompts: f.authentication.created,
+				account: options.authTokenCache.getAccountId(resource.resource, resource.scopes_supported)
+			},
+			{ tokens: [selected.accessToken, 'replacement-token'], prompts: [], account: selected.account.id }
+		);
 	});
 
 	test('recovery retains sign-out ownership while the first credential push is pending', async () => {
@@ -777,14 +1117,15 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const accepted = new DeferredPromise<void>();
 		const started = new DeferredPromise<void>();
 		const options = {
-			logPrefix: '[test]', authTokenCache: new AgentHostAuthTokenCache(),
+			logPrefix: '[test]',
+			authTokenCache: new AgentHostAuthTokenCache(),
 			authenticate: async (request: IAgentHostAuthenticateRequest) => {
 				forwarded.push(request.token);
 				if (request.token) {
 					started.complete();
 					await accepted.p;
 				}
-			},
+			}
 		};
 		const recovery = f.instantiation.createInstance(AgentHostAuthenticationRecovery);
 		const initial = f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, options));
@@ -792,9 +1133,13 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		await started.p;
 		f.defaults.currentDefaultAccount = null;
 		f.authentication.sessions = [];
-		await f.instantiation.invokeFunction(revokeAuthenticationForRemovedSessions,
+		await f.instantiation.invokeFunction(
+			revokeAuthenticationForRemovedSessions,
 			[{ provider: 'copilotcli', displayName: 'Copilot', description: '', models: [], protectedResources: [resource] }],
-			'microsoft', [{ id: selected.id, scopes: [] }], options);
+			'microsoft',
+			[{ id: selected.id, scopes: [] }],
+			options
+		);
 		accepted.complete();
 		await finished;
 		assert.deepStrictEqual(forwarded, [selected.accessToken, '']);
@@ -805,9 +1150,14 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const forwarded: IAgentHostAuthenticateRequest[] = [];
 		const recovery = f.instantiation.createInstance(AgentHostAuthenticationRecovery);
 		f.authentication.pending = new DeferredPromise();
-		const result = f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, {
-			logPrefix: '[test]', authenticate: async request => { forwarded.push(request); },
-		}));
+		const result = f.instantiation.invokeFunction(accessor =>
+			recovery.recover(accessor, resource, {
+				logPrefix: '[test]',
+				authenticate: async request => {
+					forwarded.push(request);
+				}
+			})
+		);
 		f.authentication.pending.error(new Error('provider unavailable'));
 		await assert.rejects(result, /provider unavailable/);
 		assert.deepStrictEqual({ forwarded, prompts: f.authentication.created }, { forwarded: [], prompts: [] });
@@ -819,7 +1169,10 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const interactive = new DeferredPromise<AuthenticationSession>();
 		f.authentication.interactiveResult = interactive.p;
 		const result = f.instantiation.createInstance(AgentHostInteractiveAuthentication).request(resource, {
-			logPrefix: '[test]', authenticate: async request => { forwarded.push(request); },
+			logPrefix: '[test]',
+			authenticate: async request => {
+				forwarded.push(request);
+			}
 		});
 		await f.authentication.interactiveStarted.p;
 		interactive.error(new CancellationError());
@@ -833,9 +1186,15 @@ suite('Agent Host Microsoft credential acquisition', () => {
 		const recovery = f.instantiation.createInstance(AgentHostAuthenticationRecovery);
 		let current = true;
 		f.authentication.pending = new DeferredPromise();
-		const result = f.instantiation.invokeFunction(accessor => recovery.recover(accessor, resource, {
-			logPrefix: '[test]', isCurrent: () => current, authenticate: async request => { forwarded.push(request); },
-		}));
+		const result = f.instantiation.invokeFunction(accessor =>
+			recovery.recover(accessor, resource, {
+				logPrefix: '[test]',
+				isCurrent: () => current,
+				authenticate: async request => {
+					forwarded.push(request);
+				}
+			})
+		);
 		current = false;
 		f.authentication.pending.complete([selected]);
 		await assert.rejects(result, isCancellationError);

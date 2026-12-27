@@ -54,43 +54,48 @@ suite('AgentSessionsViewer styles', () => {
 			wrapper.appendChild(container);
 			mainWindow.document.body.appendChild(wrapper);
 			store.add(toDisposable(() => wrapper.remove()));
-			assert.deepStrictEqual([
-				{ background: sessionRow, icon: sessionIcon, marker: sessionMarker },
-				{ background: chatItem, icon: chatIcon, marker: chatMarker },
-			].map(({ background, icon, marker }) => ({
-				hasWarningBackground: ['color(srgb 1 0 0 / 0.08)', 'rgba(255, 0, 0, 0.08)'].includes(mainWindow.getComputedStyle(background).backgroundColor),
-				borderWidth: mainWindow.getComputedStyle(background).borderLeftWidth,
-				markerDisplay: mainWindow.getComputedStyle(marker).display,
-				markerCornerRadius: mainWindow.getComputedStyle(marker).borderRadius,
-				markerWidth: mainWindow.getComputedStyle(marker).width,
-				markerInsets: [mainWindow.getComputedStyle(marker).top, mainWindow.getComputedStyle(marker).bottom],
-				markerAriaHidden: marker.getAttribute('aria-hidden'),
-				backgroundAnimation: mainWindow.getComputedStyle(background).animationName,
-				iconAnimation: mainWindow.getComputedStyle(icon).animationName,
-			})), [
-				{
-					hasWarningBackground: !themeClass,
-					borderWidth: '0px',
-					markerDisplay: themeClass ? 'block' : 'none',
-					markerCornerRadius: '0px',
-					markerWidth: '2px',
-					markerInsets: ['4px', '4px'],
-					markerAriaHidden: 'true',
-					backgroundAnimation: 'none',
-					iconAnimation: 'none',
-				},
-				{
-					hasWarningBackground: !themeClass,
-					borderWidth: '0px',
-					markerDisplay: themeClass ? 'block' : 'none',
-					markerCornerRadius: '0px',
-					markerWidth: '2px',
-					markerInsets: ['4px', '4px'],
-					markerAriaHidden: 'true',
-					backgroundAnimation: 'none',
-					iconAnimation: 'none',
-				},
-			]);
+			assert.deepStrictEqual(
+				[
+					{ background: sessionRow, icon: sessionIcon, marker: sessionMarker },
+					{ background: chatItem, icon: chatIcon, marker: chatMarker }
+				].map(({ background, icon, marker }) => ({
+					hasWarningBackground: ['color(srgb 1 0 0 / 0.08)', 'rgba(255, 0, 0, 0.08)'].includes(
+						mainWindow.getComputedStyle(background).backgroundColor
+					),
+					borderWidth: mainWindow.getComputedStyle(background).borderLeftWidth,
+					markerDisplay: mainWindow.getComputedStyle(marker).display,
+					markerCornerRadius: mainWindow.getComputedStyle(marker).borderRadius,
+					markerWidth: mainWindow.getComputedStyle(marker).width,
+					markerInsets: [mainWindow.getComputedStyle(marker).top, mainWindow.getComputedStyle(marker).bottom],
+					markerAriaHidden: marker.getAttribute('aria-hidden'),
+					backgroundAnimation: mainWindow.getComputedStyle(background).animationName,
+					iconAnimation: mainWindow.getComputedStyle(icon).animationName
+				})),
+				[
+					{
+						hasWarningBackground: !themeClass,
+						borderWidth: '0px',
+						markerDisplay: themeClass ? 'block' : 'none',
+						markerCornerRadius: '0px',
+						markerWidth: '2px',
+						markerInsets: ['4px', '4px'],
+						markerAriaHidden: 'true',
+						backgroundAnimation: 'none',
+						iconAnimation: 'none'
+					},
+					{
+						hasWarningBackground: !themeClass,
+						borderWidth: '0px',
+						markerDisplay: themeClass ? 'block' : 'none',
+						markerCornerRadius: '0px',
+						markerWidth: '2px',
+						markerInsets: ['4px', '4px'],
+						markerAriaHidden: 'true',
+						backgroundAnimation: 'none',
+						iconAnimation: 'none'
+					}
+				]
+			);
 		});
 	}
 });

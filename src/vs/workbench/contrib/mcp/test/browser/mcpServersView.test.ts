@@ -42,10 +42,10 @@ suite('MCP Servers View', () => {
 			input: previous.result,
 			currentQuery: '@mcp',
 			queryGeneration: 0,
-			query: () => ++queryCount === 1 ? first.promise : second.promise,
+			query: () => (++queryCount === 1 ? first.promise : second.promise),
 			renderInput: function (this: ITestMcpServersListView) {
 				renderLengths.push(this.input?.model.length ?? -1);
-			},
+			}
 		});
 
 		const firstShow = view.show('@mcp first');
@@ -56,21 +56,24 @@ suite('MCP Servers View', () => {
 		first.resolve();
 		await firstShow;
 
-		assert.deepStrictEqual({
-			clearedImmediately,
-			renderLengths,
-			currentModel: view.input?.model,
-			previousDisposed: previous.disposed,
-			firstDisposed: first.disposed,
-			secondDisposed: second.disposed,
-		}, {
-			clearedImmediately: 0,
-			renderLengths: [0, 0, 0],
-			currentModel: second.result.model,
-			previousDisposed: true,
-			firstDisposed: true,
-			secondDisposed: false,
-		});
+		assert.deepStrictEqual(
+			{
+				clearedImmediately,
+				renderLengths,
+				currentModel: view.input?.model,
+				previousDisposed: previous.disposed,
+				firstDisposed: first.disposed,
+				secondDisposed: second.disposed
+			},
+			{
+				clearedImmediately: 0,
+				renderLengths: [0, 0, 0],
+				currentModel: second.result.model,
+				previousDisposed: true,
+				firstDisposed: true,
+				secondDisposed: false
+			}
+		);
 
 		view.input?.disposables.dispose();
 	});
@@ -78,25 +81,29 @@ suite('MCP Servers View', () => {
 	function createQueryResult(): { result: ITestQueryResult; readonly disposed: boolean } {
 		let disposed = false;
 		const store = disposables.add(new DisposableStore());
-		store.add(toDisposable(() => disposed = true));
+		store.add(toDisposable(() => (disposed = true)));
 		return {
 			result: {
 				model: new PagedModel<IWorkbenchMcpServer>([]),
-				disposables: store,
+				disposables: store
 			},
-			get disposed() { return disposed; },
+			get disposed() {
+				return disposed;
+			}
 		};
 	}
 
 	function createPendingQueryResult(): { result: ITestQueryResult; promise: Promise<ITestQueryResult>; resolve(): void; readonly disposed: boolean } {
 		const queryResult = createQueryResult();
 		let resolve!: (result: ITestQueryResult) => void;
-		const promise = new Promise<ITestQueryResult>(complete => resolve = complete);
+		const promise = new Promise<ITestQueryResult>(complete => (resolve = complete));
 		return {
 			result: queryResult.result,
 			promise,
 			resolve: () => resolve(queryResult.result),
-			get disposed() { return queryResult.disposed; },
+			get disposed() {
+				return queryResult.disposed;
+			}
 		};
 	}
 });

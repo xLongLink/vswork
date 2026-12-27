@@ -39,7 +39,7 @@ export class RunToolbar extends CellContentPart {
 		@IMenuService menuService: IMenuService,
 		@IKeybindingService private readonly keybindingService: IKeybindingService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super();
 
@@ -77,42 +77,50 @@ export class RunToolbar extends CellContentPart {
 
 	private createRunCellToolbar(container: HTMLElement, cellContainer: HTMLElement, contextKeyService: IContextKeyService) {
 		const actionViewItemDisposables = this._register(new DisposableStore());
-		const dropdownAction = this._register(new Action('notebook.moreRunActions', localize('notebook.moreRunActionsLabel', "More..."), 'codicon-chevron-down', true));
+		const dropdownAction = this._register(
+			new Action('notebook.moreRunActions', localize('notebook.moreRunActionsLabel', 'More...'), 'codicon-chevron-down', true)
+		);
 
 		const keybindingProvider = (action: IAction) => this.keybindingService.lookupKeybinding(action.id, executionContextKeyService);
 		const executionContextKeyService = this._register(getCodeCellExecutionContextKeyService(contextKeyService));
-		this.toolbar = this._register(new ToolBar(container, this.contextMenuService, {
-			getKeyBinding: keybindingProvider,
-			actionViewItemProvider: (_action, _options) => {
-				actionViewItemDisposables.clear();
+		this.toolbar = this._register(
+			new ToolBar(container, this.contextMenuService, {
+				getKeyBinding: keybindingProvider,
+				actionViewItemProvider: (_action, _options) => {
+					actionViewItemDisposables.clear();
 
-				const primary = this.getCellToolbarActions(this.primaryMenu).primary[0];
-				if (!(primary instanceof MenuItemAction)) {
-					return undefined;
-				}
+					const primary = this.getCellToolbarActions(this.primaryMenu).primary[0];
+					if (!(primary instanceof MenuItemAction)) {
+						return undefined;
+					}
 
-				const secondary = this.getCellToolbarActions(this.secondaryMenu).secondary;
-				if (!secondary.length) {
-					return undefined;
-				}
+					const secondary = this.getCellToolbarActions(this.secondaryMenu).secondary;
+					if (!secondary.length) {
+						return undefined;
+					}
 
-				const item = this.instantiationService.createInstance(DropdownWithPrimaryActionViewItem,
-					primary,
-					dropdownAction,
-					secondary,
-					'notebook-cell-run-toolbar',
-					{
-						..._options,
-						getKeyBinding: keybindingProvider
-					});
-				actionViewItemDisposables.add(item.onDidChangeDropdownVisibility(visible => {
-					cellContainer.classList.toggle('cell-run-toolbar-dropdown-active', visible);
-				}));
+					const item = this.instantiationService.createInstance(
+						DropdownWithPrimaryActionViewItem,
+						primary,
+						dropdownAction,
+						secondary,
+						'notebook-cell-run-toolbar',
+						{
+							..._options,
+							getKeyBinding: keybindingProvider
+						}
+					);
+					actionViewItemDisposables.add(
+						item.onDidChangeDropdownVisibility(visible => {
+							cellContainer.classList.toggle('cell-run-toolbar-dropdown-active', visible);
+						})
+					);
 
-				return item;
-			},
-			renderDropdownAsChildElement: true
-		}));
+					return item;
+				},
+				renderDropdownAsChildElement: true
+			})
+		);
 	}
 }
 

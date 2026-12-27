@@ -26,7 +26,7 @@ suite('Chat Markdown styles', () => {
 			'--vscode-textPreformat-background': 'rgba(0, 0, 0, 0.12)',
 			'--vscode-textPreformat-foreground': '#3b3b3b',
 			'--vscode-textCodeBlock-background': '#ececec',
-			'--vscode-textLink-foreground': '#0069cc',
+			'--vscode-textLink-foreground': '#0069cc'
 		})) {
 			container.style.setProperty(name, color);
 		}
@@ -40,17 +40,20 @@ suite('Chat Markdown styles', () => {
 		const link = rendered.element.querySelector('a')!;
 		const code = rendered.element.querySelector('a code')!;
 		const codeStyle = getWindow(code).getComputedStyle(code);
-		assert.deepStrictEqual({
-			linkColor: getWindow(link).getComputedStyle(link).color,
-			codeColor: codeStyle.color,
-			codeDecoration: codeStyle.textDecorationLine,
-			codeBackground: codeStyle.backgroundColor,
-		}, {
-			linkColor: 'rgb(0, 105, 204)',
-			codeColor: 'rgb(59, 59, 59)',
-			codeDecoration: 'underline',
-			codeBackground: 'rgba(0, 0, 0, 0.12)',
-		});
+		assert.deepStrictEqual(
+			{
+				linkColor: getWindow(link).getComputedStyle(link).color,
+				codeColor: codeStyle.color,
+				codeDecoration: codeStyle.textDecorationLine,
+				codeBackground: codeStyle.backgroundColor
+			},
+			{
+				linkColor: 'rgb(0, 105, 204)',
+				codeColor: 'rgb(59, 59, 59)',
+				codeDecoration: 'underline',
+				codeBackground: 'rgba(0, 0, 0, 0.12)'
+			}
+		);
 	});
 
 	test('plain fenced code has one independent code-block background', () => {
@@ -58,13 +61,16 @@ suite('Chat Markdown styles', () => {
 		value.appendChild(rendered.element);
 		const pre = rendered.element.querySelector('pre')!;
 		const code = pre.querySelector('code')!;
-		assert.deepStrictEqual({
-			block: getWindow(pre).getComputedStyle(pre).backgroundColor,
-			code: getWindow(code).getComputedStyle(code).backgroundColor,
-		}, {
-			block: 'rgb(236, 236, 236)',
-			code: 'rgba(0, 0, 0, 0)',
-		});
+		assert.deepStrictEqual(
+			{
+				block: getWindow(pre).getComputedStyle(pre).backgroundColor,
+				code: getWindow(code).getComputedStyle(code).backgroundColor
+			},
+			{
+				block: 'rgb(236, 236, 236)',
+				code: 'rgba(0, 0, 0, 0)'
+			}
+		);
 	});
 
 	test('tokenized code uses the code-block fill instead of the inline tint', async () => {

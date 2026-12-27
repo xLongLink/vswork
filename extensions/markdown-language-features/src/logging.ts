@@ -6,7 +6,6 @@
 import * as vscode from 'vscode';
 import { Disposable } from './util/dispose';
 
-
 export interface ILogger {
 	trace(title: string, message: string, data?: unknown): void;
 }

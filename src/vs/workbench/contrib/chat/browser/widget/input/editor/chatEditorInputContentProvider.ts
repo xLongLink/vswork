@@ -11,7 +11,6 @@ import { IModelService } from '../../../../../../../editor/common/services/model
 import { ITextModelContentProvider, ITextModelService } from '../../../../../../../editor/common/services/resolverService.js';
 import { chatInputSchemes } from '../../../../common/constants.js';
 
-
 export class ChatInputBoxContentProvider extends Disposable implements ITextModelContentProvider {
 	constructor(
 		@ITextModelService textModelService: ITextModelService,

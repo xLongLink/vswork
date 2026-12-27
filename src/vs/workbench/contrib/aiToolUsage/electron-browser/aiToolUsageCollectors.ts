@@ -12,7 +12,6 @@ import { AiToolSignal, IAiToolSnapshot, IAiToolSnapshotCollector } from '../comm
  * based on the environment of that `code` invocation.
  */
 export class LaunchEnvironmentCollector implements IAiToolSnapshotCollector {
-
 	async collect(): Promise<IAiToolSnapshot> {
 		const env = context.configuration()?.userEnv ?? {};
 		return { evidence: getLaunchEnvironmentTools(env).map(tool => ({ tool, signal: AiToolSignal.LaunchEnvironment, strength: 1 })) };

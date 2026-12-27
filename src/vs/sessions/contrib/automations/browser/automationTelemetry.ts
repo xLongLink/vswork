@@ -5,7 +5,6 @@
 
 import type { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 
-
 export function logAutomationViewShown(telemetryService: ITelemetryService): void {
 	type AutomationViewShownEvent = {
 		surface: 'agentsWindow';
@@ -29,7 +28,6 @@ export function logAutomationSwitchedToPreviousView(telemetryService: ITelemetry
 	telemetryService.publicLog2<{}, AutomationSwitchedToPreviousViewClassification>('automation.switchedToPreviousView');
 }
 
-
 type AutomationDialogOperation = 'create' | 'update';
 type AutomationDialogOutcome = 'saved' | 'cancelled' | 'validationFailed' | 'captureFailed' | 'persistenceFailed';
 
@@ -46,13 +44,12 @@ type AutomationDialogOutcomeClassification = {
 };
 
 export class AutomationDialogTelemetry {
-
 	private readonly _reportedOutcomes = new Set<AutomationDialogOutcome>();
 	private _completed = false;
 
 	constructor(
 		private readonly _telemetryService: ITelemetryService,
-		private readonly _operation: AutomationDialogOperation,
+		private readonly _operation: AutomationDialogOperation
 	) {
 		if (_operation === 'create') {
 			type AutomationNewInitiatedEvent = {
@@ -60,12 +57,18 @@ export class AutomationDialogTelemetry {
 			};
 
 			type AutomationNewInitiatedClassification = {
-				surface: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The bounded surface where the new Automation dialog was initiated.' };
+				surface: {
+					classification: 'SystemMetaData';
+					purpose: 'FeatureInsight';
+					comment: 'The bounded surface where the new Automation dialog was initiated.';
+				};
 				owner: 'ulugbekna';
 				comment: 'Tracks initiation of a new Automation dialog without collecting its source content.';
 			};
 
-			this._telemetryService.publicLog2<AutomationNewInitiatedEvent, AutomationNewInitiatedClassification>('automation.newInitiated', { surface: 'agentsWindow' });
+			this._telemetryService.publicLog2<AutomationNewInitiatedEvent, AutomationNewInitiatedClassification>('automation.newInitiated', {
+				surface: 'agentsWindow'
+			});
 		}
 	}
 
@@ -92,7 +95,7 @@ export class AutomationDialogTelemetry {
 		this._reportedOutcomes.add(outcome);
 		this._telemetryService.publicLog2<AutomationDialogOutcomeEvent, AutomationDialogOutcomeClassification>('automation.dialogOutcome', {
 			operation: this._operation,
-			outcome,
+			outcome
 		});
 	}
 }
@@ -100,14 +103,14 @@ export class AutomationDialogTelemetry {
 export async function withAutomationDialogPersistenceTelemetry<T>(
 	telemetryService: ITelemetryService,
 	operation: AutomationDialogOperation,
-	persist: () => Promise<T>,
+	persist: () => Promise<T>
 ): Promise<T> {
 	try {
 		return await persist();
 	} catch (error) {
 		telemetryService.publicLog2<AutomationDialogOutcomeEvent, AutomationDialogOutcomeClassification>('automation.dialogOutcome', {
 			operation,
-			outcome: 'persistenceFailed',
+			outcome: 'persistenceFailed'
 		});
 		throw error;
 	}

@@ -18,7 +18,6 @@ import { LanguageFeatureRegistry } from '../../../common/languageFeatureRegistry
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 
 export class Link implements ILink {
-
 	private _link: ILink;
 	private readonly _provider: LinkProvider;
 
@@ -69,7 +68,6 @@ export class Link implements ILink {
 }
 
 export class LinksList {
-
 	static readonly Empty = new LinksList([]);
 
 	readonly links: Link[];
@@ -77,7 +75,6 @@ export class LinksList {
 	private readonly _disposables: DisposableStore | undefined = new DisposableStore();
 
 	constructor(tuples: [ILinksList, LinkProvider][]) {
-
 		let links: Link[] = [];
 		for (const [list, provider] of tuples) {
 			// merge all links
@@ -137,23 +134,25 @@ export class LinksList {
 
 		return result;
 	}
-
 }
 
 export async function getLinks(providers: LanguageFeatureRegistry<LinkProvider>, model: ITextModel, token: CancellationToken): Promise<LinksList> {
 	const lists: [ILinksList, LinkProvider][] = [];
 
 	// ask all providers for links in parallel
-	const promises = providers.ordered(model).reverse().map(async (provider, i) => {
-		try {
-			const result = await provider.provideLinks(model, token);
-			if (result) {
-				lists[i] = [result, provider];
+	const promises = providers
+		.ordered(model)
+		.reverse()
+		.map(async (provider, i) => {
+			try {
+				const result = await provider.provideLinks(model, token);
+				if (result) {
+					lists[i] = [result, provider];
+				}
+			} catch (err) {
+				onUnexpectedExternalError(err);
 			}
-		} catch (err) {
-			onUnexpectedExternalError(err);
-		}
-	});
+		});
 
 	await Promise.all(promises);
 
@@ -166,7 +165,6 @@ export async function getLinks(providers: LanguageFeatureRegistry<LinkProvider>,
 
 	return res;
 }
-
 
 CommandsRegistry.registerCommand('_executeLinkProvider', async (accessor, ...args): Promise<ILink[]> => {
 	let [uri, resolveCount] = args;

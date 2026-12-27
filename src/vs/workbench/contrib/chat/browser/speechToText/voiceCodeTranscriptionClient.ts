@@ -78,7 +78,7 @@ export class VoiceCodeTranscriptionClient extends Disposable implements IVoiceCo
 	constructor(
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IProductService private readonly _productService: IProductService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 	}
@@ -94,7 +94,7 @@ export class VoiceCodeTranscriptionClient extends Disposable implements IVoiceCo
 		this._window = window;
 		const socket = new window.WebSocket(addWebSocketAuthToken(baseUrl, authToken));
 		this._socket = socket;
-		const opened = this._connectDeferred = new DeferredPromise<void>();
+		const opened = (this._connectDeferred = new DeferredPromise<void>());
 		this._connectTimeout = setTimeout(() => {
 			if (this._socket === socket && !opened.isSettled) {
 				opened.error(new Error('Timed out connecting to the transcription service'));
@@ -273,12 +273,7 @@ export class VoiceCodeTranscriptionClient extends Disposable implements IVoiceCo
 			this._logService.warn('[chat-stt] ignored malformed transcription error frame');
 			return;
 		}
-		this._reportError(
-			message.detail,
-			optionalNonEmptyString(message.code),
-			optionalNonEmptyString(message.turn_id),
-			optionalBoolean(message.terminal),
-		);
+		this._reportError(message.detail, optionalNonEmptyString(message.code), optionalNonEmptyString(message.turn_id), optionalBoolean(message.terminal));
 	}
 
 	private _reportError(detail: string, code?: string, turnId?: string, terminal?: boolean): void {
@@ -286,7 +281,7 @@ export class VoiceCodeTranscriptionClient extends Disposable implements IVoiceCo
 			detail,
 			...(code !== undefined ? { code } : {}),
 			...(turnId !== undefined ? { turnId } : {}),
-			...(terminal !== undefined ? { terminal } : {}),
+			...(terminal !== undefined ? { terminal } : {})
 		});
 	}
 

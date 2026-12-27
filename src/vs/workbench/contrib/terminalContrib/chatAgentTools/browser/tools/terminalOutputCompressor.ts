@@ -33,15 +33,15 @@ export const parseCommandHead = _parseCommandHead;
  * predicate. `sub === '*'` matches any subcommand; `sub === null` matches
  * commands with no subcommand.
  */
-function makeMatcher(opts: {
-	head: string;
-	sub?: string | readonly string[] | '*' | null;
-	flag?: (seg: ICommandSegment) => boolean;
-}) {
-	const allowedSubs = opts.sub === '*' || opts.sub === undefined ? undefined
-		: opts.sub === null ? null
-			: typeof opts.sub === 'string' ? new Set([opts.sub])
-				: new Set(opts.sub);
+function makeMatcher(opts: { head: string; sub?: string | readonly string[] | '*' | null; flag?: (seg: ICommandSegment) => boolean }) {
+	const allowedSubs =
+		opts.sub === '*' || opts.sub === undefined
+			? undefined
+			: opts.sub === null
+				? null
+				: typeof opts.sub === 'string'
+					? new Set([opts.sub])
+					: new Set(opts.sub);
 	return (input: unknown): boolean => {
 		if (!isTerminalInput(input)) {
 			return false;
@@ -136,9 +136,13 @@ export const gitDiffFilter: IToolResultFilter = {
 			if (inBinaryOrLock) {
 				continue;
 			}
-			if (line.startsWith('index ') || line.startsWith('similarity index ') ||
-				line.startsWith('dissimilarity index ') || line.startsWith('rename from ') ||
-				line.startsWith('rename to ')) {
+			if (
+				line.startsWith('index ') ||
+				line.startsWith('similarity index ') ||
+				line.startsWith('dissimilarity index ') ||
+				line.startsWith('rename from ') ||
+				line.startsWith('rename to ')
+			) {
 				continue;
 			}
 			const hunkMatch = HUNK_RE.exec(line);
@@ -188,7 +192,7 @@ export const gitDiffFilter: IToolResultFilter = {
 
 		const result = out.join('\n');
 		return { text: result, compressed: result.length < text.length };
-	},
+	}
 };
 
 /** Trim `git log` output: collapse multiple blank-line runs. */
@@ -216,7 +220,7 @@ export const gitLogFilter: IToolResultFilter = {
 		}
 		const result = out.join('\n');
 		return { text: result, compressed: result.length < text.length };
-	},
+	}
 };
 
 /** Drop the long "(use ... )" hint blocks in `git status`. */
@@ -230,7 +234,7 @@ export const gitStatusFilter: IToolResultFilter = {
 			/^\s*\(use "git restore.*"\s+to.*\)\s*$/,
 			/^\s*\(use "git rm --cached.*"\s+to.*\)\s*$/,
 			/^\s*\(use "git push" to publish.*\)\s*$/,
-			/^\s*\(commit or discard.*\)\s*$/,
+			/^\s*\(commit or discard.*\)\s*$/
 		];
 		const lines = text.split('\n');
 		const out: string[] = [];
@@ -242,7 +246,7 @@ export const gitStatusFilter: IToolResultFilter = {
 		}
 		const result = out.join('\n');
 		return { text: result, compressed: result.length < text.length };
-	},
+	}
 };
 
 // ---------------------------------------------------------------------------
@@ -297,7 +301,7 @@ export const lsFilter: IToolResultFilter = {
 		}
 		const result = out.join('\n');
 		return { text: result, compressed: result.length < text.length };
-	},
+	}
 };
 
 const MAX_LIST_LINES = 200;
@@ -327,7 +331,7 @@ export const findFilter: IToolResultFilter = {
 		}
 		return parsed.segments.some(seg => segmentHead(seg)?.head === 'find');
 	},
-	apply: (text) => capLines(text, MAX_LIST_LINES, 'find result'),
+	apply: text => capLines(text, MAX_LIST_LINES, 'find result')
 };
 
 export const grepFilter: IToolResultFilter = {
@@ -346,7 +350,7 @@ export const grepFilter: IToolResultFilter = {
 			return head !== undefined && (head.head === 'grep' || head.head === 'rg' || head.head === 'ack' || head.head === 'ag');
 		});
 	},
-	apply: (text) => capLines(text, MAX_LIST_LINES, 'matching'),
+	apply: text => capLines(text, MAX_LIST_LINES, 'matching')
 };
 
 export const treeFilter: IToolResultFilter = {
@@ -362,7 +366,7 @@ export const treeFilter: IToolResultFilter = {
 		}
 		return parsed.segments.some(seg => segmentHead(seg)?.head === 'tree');
 	},
-	apply: (text) => capLines(text, MAX_LIST_LINES, 'tree'),
+	apply: text => capLines(text, MAX_LIST_LINES, 'tree')
 };
 
 // ---------------------------------------------------------------------------
@@ -377,7 +381,7 @@ function compressTestRunnerOutput(text: string): IToolResultFilterOutput {
 		/^\s*\u2713\s/,
 		/^\s*[.sSEFx]{10,}\s*$/,
 		/^test\s.+ \.\.\. ok\s*$/,
-		/^running \d+ tests?$/i,
+		/^running \d+ tests?$/i
 	];
 	const out: string[] = [];
 	for (const line of lines) {
@@ -424,7 +428,7 @@ export const testRunnerFilter: IToolResultFilter = {
 		}
 		return false;
 	},
-	apply: (text) => compressTestRunnerOutput(text),
+	apply: text => compressTestRunnerOutput(text)
 };
 
 // ---------------------------------------------------------------------------
@@ -442,7 +446,7 @@ function compressBuildOutput(text: string): IToolResultFilterOutput {
 		/^Download(ed|ing) https?:/,
 		/^\[INFO\] Downloading from /,
 		/^\[INFO\] Downloaded from /,
-		/^> Task :/,
+		/^> Task :/
 	];
 	const lines = text.split('\n');
 	const out: string[] = [];
@@ -487,7 +491,7 @@ export const buildToolFilter: IToolResultFilter = {
 		}
 		return false;
 	},
-	apply: (text) => compressBuildOutput(text),
+	apply: text => compressBuildOutput(text)
 };
 
 // ---------------------------------------------------------------------------
@@ -496,11 +500,7 @@ export const buildToolFilter: IToolResultFilter = {
 
 function compressLinterOutput(text: string): IToolResultFilterOutput {
 	const lines = text.split('\n');
-	const dropPatterns: RegExp[] = [
-		/^\s*Success: no issues found\s*$/i,
-		/^\s*All checks passed\.?\s*$/i,
-		/^\s*Success:\s*0 errors/i,
-	];
+	const dropPatterns: RegExp[] = [/^\s*Success: no issues found\s*$/i, /^\s*All checks passed\.?\s*$/i, /^\s*Success:\s*0 errors/i];
 	const out: string[] = [];
 	for (const line of lines) {
 		if (dropPatterns.some(re => re.test(line))) {
@@ -528,7 +528,14 @@ export const linterFilter: IToolResultFilter = {
 			if (!head) {
 				continue;
 			}
-			if (head.head === 'eslint' || head.head === 'ruff' || head.head === 'mypy' || head.head === 'prettier' || head.head === 'rubocop' || head.head === 'golangci-lint') {
+			if (
+				head.head === 'eslint' ||
+				head.head === 'ruff' ||
+				head.head === 'mypy' ||
+				head.head === 'prettier' ||
+				head.head === 'rubocop' ||
+				head.head === 'golangci-lint'
+			) {
 				return true;
 			}
 			if (head.head === 'cargo' && head.sub === 'clippy') {
@@ -540,7 +547,7 @@ export const linterFilter: IToolResultFilter = {
 		}
 		return false;
 	},
-	apply: (text) => compressLinterOutput(text),
+	apply: text => compressLinterOutput(text)
 };
 
 // ---------------------------------------------------------------------------
@@ -594,7 +601,7 @@ export const npmInstallFilter: IToolResultFilter = {
 			/^npm verb /i,
 			/^\s*\d+ packages? are looking for funding/i,
 			/run `npm fund`/i,
-			/^Run `npm audit/i,
+			/^Run `npm audit/i
 		];
 		const out: string[] = [];
 		for (const line of lines) {
@@ -605,7 +612,7 @@ export const npmInstallFilter: IToolResultFilter = {
 		}
 		const result = out.join('\n');
 		return { text: result, compressed: result.length < text.length };
-	},
+	}
 };
 
 // ---------------------------------------------------------------------------
@@ -645,7 +652,7 @@ export const envFilter: IToolResultFilter = {
 		const unique = Array.from(new Set(lines)).sort();
 		const result = unique.join('\n');
 		return { text: result, compressed: result.length < text.length };
-	},
+	}
 };
 
 export function registerTerminalCompressors(compressor: IToolResultCompressor): void {

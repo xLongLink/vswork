@@ -6,7 +6,12 @@
 import { Event } from '../../../../base/common/event.js';
 import { VSBuffer } from '../../../../base/common/buffer.js';
 import { registerSingleton, InstantiationType } from '../../../../platform/instantiation/common/extensions.js';
-import { ILocalTranscriptionModelStatus, ILocalTranscriptionResult, ILocalTranscriptionService, LocalTranscriptionModelState } from '../../../../platform/localTranscription/common/localTranscription.js';
+import {
+	ILocalTranscriptionModelStatus,
+	ILocalTranscriptionResult,
+	ILocalTranscriptionService,
+	LocalTranscriptionModelState
+} from '../../../../platform/localTranscription/common/localTranscription.js';
 
 /**
  * Web/no-op implementation: on-device transcription requires a utility process,
@@ -14,7 +19,6 @@ import { ILocalTranscriptionModelStatus, ILocalTranscriptionResult, ILocalTransc
  * unavailable there — there is no cloud fallback (that transport was removed).
  */
 export class NullLocalTranscriptionService implements ILocalTranscriptionService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly isSupported = false;
@@ -34,13 +38,13 @@ export class NullLocalTranscriptionService implements ILocalTranscriptionService
 		throw new Error('On-device transcription is not supported in this environment.');
 	}
 
-	async pushAudio(_chunk: VSBuffer): Promise<void> { }
+	async pushAudio(_chunk: VSBuffer): Promise<void> {}
 
 	async stop(): Promise<string> {
 		return '';
 	}
 
-	async cancel(): Promise<void> { }
+	async cancel(): Promise<void> {}
 }
 
 registerSingleton(ILocalTranscriptionService, NullLocalTranscriptionService, InstantiationType.Delayed);

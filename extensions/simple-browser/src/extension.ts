@@ -48,74 +48,89 @@ async function openInIntegratedBrowser(url?: string): Promise<void> {
 }
 
 export function activate(context: vscode.ExtensionContext) {
-
 	const manager = new SimpleBrowserManager(context.extensionUri);
 	context.subscriptions.push(manager);
 
-	context.subscriptions.push(vscode.window.registerWebviewPanelSerializer(SimpleBrowserView.viewType, {
-		deserializeWebviewPanel: async (panel, state) => {
-			manager.restore(panel, state);
-		}
-	}));
+	context.subscriptions.push(
+		vscode.window.registerWebviewPanelSerializer(SimpleBrowserView.viewType, {
+			deserializeWebviewPanel: async (panel, state) => {
+				manager.restore(panel, state);
+			}
+		})
+	);
 
-	context.subscriptions.push(vscode.commands.registerCommand(showCommand, async (url?: string) => {
-		if (await shouldUseIntegratedBrowser()) {
-			return openInIntegratedBrowser(url);
-		}
-
-		if (!url) {
-			url = await vscode.window.showInputBox({
-				placeHolder: vscode.l10n.t("https://example.com"),
-				prompt: vscode.l10n.t("Enter url to visit")
-			});
-		}
-
-		if (url) {
-			manager.show(url);
-		}
-	}));
-
-	context.subscriptions.push(vscode.commands.registerCommand(openApiCommand, async (url: vscode.Uri, showOptions?: {
-		preserveFocus?: boolean;
-		viewColumn: vscode.ViewColumn;
-	}) => {
-		if (await shouldUseIntegratedBrowser()) {
-			await openInIntegratedBrowser(url.toString(true));
-		} else {
-			manager.show(url, showOptions);
-		}
-	}));
-
-	context.subscriptions.push(vscode.window.registerExternalUriOpener(openerId, {
-		async canOpenExternalUri(uri: vscode.Uri) {
-			// The Integrated Browser offers itself as an opener where it is available
+	context.subscriptions.push(
+		vscode.commands.registerCommand(showCommand, async (url?: string) => {
 			if (await shouldUseIntegratedBrowser()) {
-				return vscode.ExternalUriOpenerPriority.None;
+				return openInIntegratedBrowser(url);
 			}
 
-			// We have to replace the IPv6 hosts with IPv4 because URL can't handle IPv6.
-			const originalUri = new URL(uri.toString(true));
-			if (enabledHosts.has(originalUri.hostname)) {
-				return isWeb()
-					? vscode.ExternalUriOpenerPriority.Default
-					: vscode.ExternalUriOpenerPriority.Option;
-			}
-
-			return vscode.ExternalUriOpenerPriority.None;
-		},
-		async openExternalUri(resolveUri: vscode.Uri) {
-			if (await shouldUseIntegratedBrowser()) {
-				await openInIntegratedBrowser(resolveUri.toString(true));
-			} else {
-				return manager.show(resolveUri, {
-					viewColumn: vscode.window.activeTextEditor ? vscode.ViewColumn.Beside : vscode.ViewColumn.Active
+			if (!url) {
+				url = await vscode.window.showInputBox({
+					placeHolder: vscode.l10n.t('https://example.com'),
+					prompt: vscode.l10n.t('Enter url to visit')
 				});
 			}
-		}
-	}, {
-		schemes: ['http', 'https'],
-		label: vscode.l10n.t("Open in Simple Browser"),
-	}));
+
+			if (url) {
+				manager.show(url);
+			}
+		})
+	);
+
+	context.subscriptions.push(
+		vscode.commands.registerCommand(
+			openApiCommand,
+			async (
+				url: vscode.Uri,
+				showOptions?: {
+					preserveFocus?: boolean;
+					viewColumn: vscode.ViewColumn;
+				}
+			) => {
+				if (await shouldUseIntegratedBrowser()) {
+					await openInIntegratedBrowser(url.toString(true));
+				} else {
+					manager.show(url, showOptions);
+				}
+			}
+		)
+	);
+
+	context.subscriptions.push(
+		vscode.window.registerExternalUriOpener(
+			openerId,
+			{
+				async canOpenExternalUri(uri: vscode.Uri) {
+					// The Integrated Browser offers itself as an opener where it is available
+					if (await shouldUseIntegratedBrowser()) {
+						return vscode.ExternalUriOpenerPriority.None;
+					}
+
+					// We have to replace the IPv6 hosts with IPv4 because URL can't handle IPv6.
+					const originalUri = new URL(uri.toString(true));
+					if (enabledHosts.has(originalUri.hostname)) {
+						return isWeb() ? vscode.ExternalUriOpenerPriority.Default : vscode.ExternalUriOpenerPriority.Option;
+					}
+
+					return vscode.ExternalUriOpenerPriority.None;
+				},
+				async openExternalUri(resolveUri: vscode.Uri) {
+					if (await shouldUseIntegratedBrowser()) {
+						await openInIntegratedBrowser(resolveUri.toString(true));
+					} else {
+						return manager.show(resolveUri, {
+							viewColumn: vscode.window.activeTextEditor ? vscode.ViewColumn.Beside : vscode.ViewColumn.Active
+						});
+					}
+				}
+			},
+			{
+				schemes: ['http', 'https'],
+				label: vscode.l10n.t('Open in Simple Browser')
+			}
+		)
+	);
 }
 
 function isWeb(): boolean {

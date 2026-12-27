@@ -17,9 +17,9 @@ import { ActionListItemKind, IActionListDelegate, IActionListItem } from '../../
 import { CheckboxChip } from './checkboxChip.js';
 import './media/branchPicker.css';
 
-export const NEW_WORKTREE_LABEL = localize('branchPicker.newWorktree', "New Worktree");
+export const NEW_WORKTREE_LABEL = localize('branchPicker.newWorktree', 'New Worktree');
 /** The label of the row a branch picker lists while its branches load. */
-export const BRANCH_PICKER_LOADING_LABEL = localize('branchPicker.loading', "Loading branches…");
+export const BRANCH_PICKER_LOADING_LABEL = localize('branchPicker.loading', 'Loading branches…');
 
 const FILTER_THRESHOLD = 10;
 let descriptionIdPool = 0;
@@ -91,10 +91,10 @@ export class BranchPicker extends Disposable {
 	private readonly _renderDisposables = this._register(new DisposableStore());
 	private readonly _hoverDelegate: IHoverDelegate;
 	private _state: IBranchPickerState = {
-		label: localize('branchPicker.select', "Branch"),
+		label: localize('branchPicker.select', 'Branch'),
 		branches: [],
 		status: 'empty',
-		canOpen: false,
+		canOpen: false
 	};
 	private _slotElement: HTMLElement | undefined;
 	private _triggerElement: HTMLElement | undefined;
@@ -106,15 +106,17 @@ export class BranchPicker extends Disposable {
 	constructor(
 		private readonly _options: IBranchPickerOptions,
 		@IActionWidgetService private readonly _actionWidgetService: IActionWidgetService,
-		@IHoverService private readonly _hoverService: IHoverService,
+		@IHoverService private readonly _hoverService: IHoverService
 	) {
 		super();
 		this._hoverDelegate = _options.hoverDelegate ?? this._register(createInstantHoverDelegate());
-		this._register(toDisposable(() => {
-			if (this._isOpen) {
-				this._actionWidgetService.hide(true);
-			}
-		}));
+		this._register(
+			toDisposable(() => {
+				if (this._isOpen) {
+					this._actionWidgetService.hide(true);
+				}
+			})
+		);
 	}
 
 	private _renderIsolation(container: HTMLElement): void {
@@ -123,15 +125,20 @@ export class BranchPicker extends Disposable {
 			return;
 		}
 
-		const chip = this._renderDisposables.add(new CheckboxChip({
-			label: isolation.label,
-			ariaLabel: isolation.ariaLabel,
-			onToggle: isolation.onToggle,
-			// Kept alongside the shared chip class so existing styling and selectors still match.
-			slotClassName: 'sessions-chat-isolation-checkbox',
-			markTarget: isolation.markTarget,
-			hoverDelegate: this._hoverDelegate,
-		}, this._hoverService));
+		const chip = this._renderDisposables.add(
+			new CheckboxChip(
+				{
+					label: isolation.label,
+					ariaLabel: isolation.ariaLabel,
+					onToggle: isolation.onToggle,
+					// Kept alongside the shared chip class so existing styling and selectors still match.
+					slotClassName: 'sessions-chat-isolation-checkbox',
+					markTarget: isolation.markTarget,
+					hoverDelegate: this._hoverDelegate
+				},
+				this._hoverService
+			)
+		);
 		this._isolationChip = chip;
 		chip.render(container);
 		this._updateIsolation();
@@ -147,9 +154,7 @@ export class BranchPicker extends Disposable {
 		}
 		this._renderDisposables.clear();
 
-		const renderTarget = this._options.isolation
-			? dom.append(container, dom.$('span.sessions-chat-branch-picker-group'))
-			: container;
+		const renderTarget = this._options.isolation ? dom.append(container, dom.$('span.sessions-chat-branch-picker-group')) : container;
 		if (renderTarget !== container) {
 			this._renderDisposables.add({ dispose: () => renderTarget.remove() });
 		}
@@ -174,8 +179,11 @@ export class BranchPicker extends Disposable {
 			trigger.setAttribute('aria-live', this._options.ariaLive);
 		}
 		this._triggerElement = trigger;
-		this._renderDisposables.add(this._hoverService.setupManagedHover(this._hoverDelegate, trigger, () =>
-			!this._state.canOpen && this._state.disabledReason ? this._state.disabledReason : this._state.label));
+		this._renderDisposables.add(
+			this._hoverService.setupManagedHover(this._hoverDelegate, trigger, () =>
+				!this._state.canOpen && this._state.disabledReason ? this._state.disabledReason : this._state.label
+			)
+		);
 
 		const description = dom.append(slot, dom.$('span.branch-picker-description'));
 		if (this._options.descriptionClassName) {
@@ -189,17 +197,21 @@ export class BranchPicker extends Disposable {
 
 		this._renderDisposables.add(Gesture.addTarget(trigger));
 		for (const eventType of [dom.EventType.CLICK, TouchEventType.Tap]) {
-			this._renderDisposables.add(dom.addDisposableListener(trigger, eventType, e => {
-				dom.EventHelper.stop(e, true);
-				this.showPicker();
-			}));
+			this._renderDisposables.add(
+				dom.addDisposableListener(trigger, eventType, e => {
+					dom.EventHelper.stop(e, true);
+					this.showPicker();
+				})
+			);
 		}
-		this._renderDisposables.add(dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, e => {
-			if (e.key === 'Enter' || e.key === ' ') {
-				dom.EventHelper.stop(e, true);
-				this.showPicker();
-			}
-		}));
+		this._renderDisposables.add(
+			dom.addDisposableListener(trigger, dom.EventType.KEY_DOWN, e => {
+				if (e.key === 'Enter' || e.key === ' ') {
+					dom.EventHelper.stop(e, true);
+					this.showPicker();
+				}
+			})
+		);
 	}
 
 	update(state: IBranchPickerState): void {
@@ -237,7 +249,7 @@ export class BranchPicker extends Disposable {
 				if (trigger?.isConnected) {
 					trigger.focus();
 				}
-			},
+			}
 		};
 
 		this._isOpen = true;
@@ -255,55 +267,57 @@ export class BranchPicker extends Disposable {
 			{
 				getAriaLabel: item => {
 					const label = item.label ?? '';
-					return item.item?.unavailable
-						? localize('branchPicker.unavailableAriaLabel', "{0}, unavailable locally", label)
-						: label;
+					return item.item?.unavailable ? localize('branchPicker.unavailableAriaLabel', '{0}, unavailable locally', label) : label;
 				},
-				getWidgetAriaLabel: () => localize('branchPicker.ariaLabel', "Branch Picker"),
+				getWidgetAriaLabel: () => localize('branchPicker.ariaLabel', 'Branch Picker')
 			},
-			branchCount > FILTER_THRESHOLD
-				? { showFilter: true, filterPlaceholder: localize('branchPicker.filter', "Filter branches…") }
-				: undefined,
-			this._options.contextViewLayer,
+			branchCount > FILTER_THRESHOLD ? { showFilter: true, filterPlaceholder: localize('branchPicker.filter', 'Filter branches…') } : undefined,
+			this._options.contextViewLayer
 		);
 	}
 
 	private _getItems(): readonly IActionListItem<IBranchPickerItem>[] {
 		switch (this._state.status) {
 			case 'loading':
-				return [{
-					kind: ActionListItemKind.Action,
-					label: BRANCH_PICKER_LOADING_LABEL,
-					disabled: true,
-					item: { kind: 'branch' },
-				}];
+				return [
+					{
+						kind: ActionListItemKind.Action,
+						label: BRANCH_PICKER_LOADING_LABEL,
+						disabled: true,
+						item: { kind: 'branch' }
+					}
+				];
 			case 'error':
-				return [{
-					kind: ActionListItemKind.Action,
-					label: localize('branchPicker.retry', "Retry Loading Branches"),
-					group: { title: '', icon: Codicon.refresh },
-					disabled: !this._options.onRetry,
-					item: { kind: 'retry' },
-				}];
+				return [
+					{
+						kind: ActionListItemKind.Action,
+						label: localize('branchPicker.retry', 'Retry Loading Branches'),
+						group: { title: '', icon: Codicon.refresh },
+						disabled: !this._options.onRetry,
+						item: { kind: 'retry' }
+					}
+				];
 			case 'empty':
-				return [{
-					kind: ActionListItemKind.Action,
-					label: localize('branchPicker.empty', "No local branches"),
-					disabled: true,
-					item: { kind: 'branch' },
-				}];
+				return [
+					{
+						kind: ActionListItemKind.Action,
+						label: localize('branchPicker.empty', 'No local branches'),
+						disabled: true,
+						item: { kind: 'branch' }
+					}
+				];
 			case 'ready':
 				return this._state.branches.map(branch => ({
 					kind: ActionListItemKind.Action,
 					label: branch.name,
-					detail: branch.unavailable ? localize('branchPicker.unavailable', "Unavailable locally") : undefined,
+					detail: branch.unavailable ? localize('branchPicker.unavailable', 'Unavailable locally') : undefined,
 					group: { title: '', icon: branch.unavailable ? Codicon.warning : Codicon.gitBranch },
 					item: {
 						kind: 'branch',
 						name: branch.name,
 						checked: branch.selected || undefined,
-						unavailable: branch.unavailable,
-					},
+						unavailable: branch.unavailable
+					}
 				}));
 		}
 	}
@@ -329,12 +343,15 @@ export class BranchPicker extends Disposable {
 		const disabled = !this._state.canOpen;
 		const renderAsStatic = disabled && this._options.renderDisabledAsStatic === true;
 		const reason = this._state.disabledReason;
-		this._triggerElement.setAttribute('aria-label', disabled && reason
-			? localize('branchPicker.disabledAriaLabel', "{0}. {1}", this._state.label, reason)
-			: localize('branchPicker.triggerAriaLabel', "Pick Branch, {0}", this._state.label));
+		this._triggerElement.setAttribute(
+			'aria-label',
+			disabled && reason
+				? localize('branchPicker.disabledAriaLabel', '{0}. {1}', this._state.label, reason)
+				: localize('branchPicker.triggerAriaLabel', 'Pick Branch, {0}', this._state.label)
+		);
 		this._triggerElement.setAttribute('aria-disabled', String(disabled));
 		this._triggerElement.setAttribute('aria-busy', String(this._state.status === 'loading'));
-		this._triggerElement.tabIndex = !disabled || this._options.keepDisabledFocusable && !renderAsStatic ? 0 : -1;
+		this._triggerElement.tabIndex = !disabled || (this._options.keepDisabledFocusable && !renderAsStatic) ? 0 : -1;
 		if (renderAsStatic) {
 			this._triggerElement.removeAttribute('role');
 			this._triggerElement.removeAttribute('aria-haspopup');

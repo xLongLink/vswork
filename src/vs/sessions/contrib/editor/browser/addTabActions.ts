@@ -22,11 +22,30 @@ import { openNewSearchEditor } from '../../../../workbench/contrib/searchEditor/
 import { IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
 import { EditorsOrder, isEditorCommandsContext } from '../../../../workbench/common/editor.js';
-import { ActiveAuxiliaryContext, ActiveEditorContext, AuxiliaryBarVisibleContext, EditorTabsVisibleContext, IsAuxiliaryWindowContext, IsSessionsWindowContext, IsTopRightEditorGroupContext, MainEditorAreaVisibleContext } from '../../../../workbench/common/contextkeys.js';
+import {
+	ActiveAuxiliaryContext,
+	ActiveEditorContext,
+	AuxiliaryBarVisibleContext,
+	EditorTabsVisibleContext,
+	IsAuxiliaryWindowContext,
+	IsSessionsWindowContext,
+	IsTopRightEditorGroupContext,
+	MainEditorAreaVisibleContext
+} from '../../../../workbench/common/contextkeys.js';
 import { IsQuickChatSessionContext, SessionWithWorkspaceContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { DesktopChangesTabAvailableContext, DesktopChangesTabMissingContext, DesktopFilesTabAvailableContext, DesktopFilesTabMissingContext } from '../../../common/agentsWindowContextKeys.js';
+import {
+	DesktopChangesTabAvailableContext,
+	DesktopChangesTabMissingContext,
+	DesktopFilesTabAvailableContext,
+	DesktopFilesTabMissingContext
+} from '../../../common/agentsWindowContextKeys.js';
 import { SessionsCategories } from '../../../../workbench/contrib/sessions/common/categories.js';
-import { CHAT_WINDOW_OPEN_BROWSER_COMMAND_ID, CHAT_WINDOW_OPEN_CHANGES_COMMAND_ID, CHAT_WINDOW_OPEN_FILES_COMMAND_ID, NEW_FILE_TAB_COMMAND_ID } from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
+import {
+	CHAT_WINDOW_OPEN_BROWSER_COMMAND_ID,
+	CHAT_WINDOW_OPEN_CHANGES_COMMAND_ID,
+	CHAT_WINDOW_OPEN_FILES_COMMAND_ID,
+	NEW_FILE_TAB_COMMAND_ID
+} from '../../../../workbench/contrib/sessions/common/sessionCommands.js';
 import { ISessionChangesService } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesService.js';
 import { SessionChangesEditorInput } from '../../../../workbench/contrib/sessionChanges/browser/sessionChangesEditorInput.js';
 import { getMainWindowHost, ISessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
@@ -44,38 +63,30 @@ export const NEW_CHANGES_TAB_COMMAND_ID = 'workbench.action.agentSessions.newCha
 
 // The add-tab actions are only registered in the desktop layout, so the
 // `when` clauses don't need to gate on the setting.
-const addTabActionWhen = ContextKeyExpr.and(
-	IsSessionsWindowContext,
-	IsAuxiliaryWindowContext.toNegated());
+const addTabActionWhen = ContextKeyExpr.and(IsSessionsWindowContext, IsAuxiliaryWindowContext.toNegated());
 
-const addTabLayoutWhen = ContextKeyExpr.and(
-	addTabActionWhen,
-	IsTopRightEditorGroupContext);
+const addTabLayoutWhen = ContextKeyExpr.and(addTabActionWhen, IsTopRightEditorGroupContext);
 
 const singleEditorTitleWhen = EditorTabsVisibleContext.negate();
 
-const changesTabActionWhen = ContextKeyExpr.and(
-	addTabActionWhen,
-	DesktopChangesTabAvailableContext);
+const changesTabActionWhen = ContextKeyExpr.and(addTabActionWhen, DesktopChangesTabAvailableContext);
 
-const filesTabActionWhen = ContextKeyExpr.and(
-	addTabActionWhen,
-	DesktopFilesTabAvailableContext);
+const filesTabActionWhen = ContextKeyExpr.and(addTabActionWhen, DesktopFilesTabAvailableContext);
 
-const searchTabActionWhen = ContextKeyExpr.and(
-	addTabActionWhen,
-	IsQuickChatSessionContext.negate());
+const searchTabActionWhen = ContextKeyExpr.and(addTabActionWhen, IsQuickChatSessionContext.negate());
 
 // Only offer the Changes and Files tabs when they are not already shown.
 const changesAddTabWhen = ContextKeyExpr.and(
 	addTabLayoutWhen,
 	DesktopChangesTabAvailableContext,
-	ContextKeyExpr.or(singleEditorTitleWhen, DesktopChangesTabMissingContext));
+	ContextKeyExpr.or(singleEditorTitleWhen, DesktopChangesTabMissingContext)
+);
 
 const filesAddTabWhen = ContextKeyExpr.and(
 	addTabLayoutWhen,
 	DesktopFilesTabAvailableContext,
-	ContextKeyExpr.or(singleEditorTitleWhen, DesktopFilesTabMissingContext));
+	ContextKeyExpr.or(singleEditorTitleWhen, DesktopFilesTabMissingContext)
+);
 
 /*
  * The actions also apply in a chat window, which shows the tabs of its session in its main part: a keybinding to them, as
@@ -93,7 +104,9 @@ const searchTabCommandWhen = ContextKeyExpr.or(searchTabActionWhen, ContextKeyEx
  * Palette, the chat window that has focus.
  */
 function resolveInvokingChatWindow(accessor: ServicesAccessor, args: readonly unknown[]): IChatWindow | undefined {
-	return args.some(arg => isEditorCommandsContext(arg) || isWindowCommandContext(arg)) ? resolveChatWindowOfContext(accessor, args) : accessor.get(IChatWindowService).activeWindow;
+	return args.some(arg => isEditorCommandsContext(arg) || isWindowCommandContext(arg))
+		? resolveChatWindowOfContext(accessor, args)
+		: accessor.get(IChatWindowService).activeWindow;
 }
 
 /**
@@ -102,7 +115,9 @@ function resolveInvokingChatWindow(accessor: ServicesAccessor, args: readonly un
  */
 function runInChatWindow(accessor: ServicesAccessor, args: readonly unknown[], chatWindowCommandId: string): Promise<unknown> | undefined {
 	const window = resolveInvokingChatWindow(accessor, args);
-	return window ? accessor.get(ICommandService).executeCommand(chatWindowCommandId, { windowId: window.windowId } satisfies IWindowCommandContext) : undefined;
+	return window
+		? accessor.get(ICommandService).executeCommand(chatWindowCommandId, { windowId: window.windowId } satisfies IWindowCommandContext)
+		: undefined;
 }
 
 /**
@@ -114,11 +129,10 @@ function sessionActivityBarEntryToggled(editorId: string) {
 }
 
 export class NewFileTabAction extends Action2 {
-
 	constructor() {
 		super({
 			id: NEW_FILE_TAB_COMMAND_ID,
-			title: localize2('newFileTab', "Files"),
+			title: localize2('newFileTab', 'Files'),
 			category: SessionsCategories.Sessions,
 			// Same icon as the Files tab it opens.
 			icon: EmptyFileEditorInput.ICON,
@@ -127,19 +141,22 @@ export class NewFileTabAction extends Action2 {
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: filesTabCommandWhen,
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyE,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyE
 			},
-			menu: [{
-				id: AgentsWindowMenus.SessionsEditorTabsBarAddTab,
-				group: 'navigation',
-				order: 1,
-				when: filesAddTabWhen
-			}, {
-				id: AgentsWindowMenus.SessionsEmptyEditorGroupAddTab,
-				group: 'navigation',
-				order: 1,
-				when: filesAddTabWhen
-			}]
+			menu: [
+				{
+					id: AgentsWindowMenus.SessionsEditorTabsBarAddTab,
+					group: 'navigation',
+					order: 1,
+					when: filesAddTabWhen
+				},
+				{
+					id: AgentsWindowMenus.SessionsEmptyEditorGroupAddTab,
+					group: 'navigation',
+					order: 1,
+					when: filesAddTabWhen
+				}
+			]
 		});
 	}
 
@@ -164,11 +181,10 @@ export class NewFileTabAction extends Action2 {
 }
 
 export class NewBrowserTabAction extends Action2 {
-
 	constructor() {
 		super({
 			id: NEW_BROWSER_TAB_COMMAND_ID,
-			title: localize2('newBrowserTab', "Browser"),
+			title: localize2('newBrowserTab', 'Browser'),
 			category: SessionsCategories.Sessions,
 			icon: Codicon.globe,
 			f1: true,
@@ -176,19 +192,22 @@ export class NewBrowserTabAction extends Action2 {
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: browserTabCommandWhen,
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyB,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyB
 			},
-			menu: [{
-				id: AgentsWindowMenus.SessionsEditorTabsBarAddTab,
-				group: 'navigation',
-				order: 2,
-				when: addTabLayoutWhen
-			}, {
-				id: AgentsWindowMenus.SessionsEmptyEditorGroupAddTab,
-				group: 'navigation',
-				order: 2,
-				when: addTabLayoutWhen
-			}]
+			menu: [
+				{
+					id: AgentsWindowMenus.SessionsEditorTabsBarAddTab,
+					group: 'navigation',
+					order: 2,
+					when: addTabLayoutWhen
+				},
+				{
+					id: AgentsWindowMenus.SessionsEmptyEditorGroupAddTab,
+					group: 'navigation',
+					order: 2,
+					when: addTabLayoutWhen
+				}
+			]
 		});
 	}
 
@@ -214,11 +233,10 @@ export class NewBrowserTabAction extends Action2 {
  * active group, or opens a new one as a preview tab and focuses its URL input.
  */
 export class OpenBrowserAction extends Action2 {
-
 	constructor() {
 		super({
 			id: OPEN_BROWSER_COMMAND_ID,
-			title: localize2('openBrowser', "Browser"),
+			title: localize2('openBrowser', 'Browser'),
 			icon: Codicon.globe,
 			precondition: browserTabCommandWhen,
 			toggled: sessionActivityBarEntryToggled(BrowserEditorInput.EDITOR_ID),
@@ -255,11 +273,10 @@ export class OpenBrowserAction extends Action2 {
 }
 
 export class NewSearchTabAction extends Action2 {
-
 	constructor() {
 		super({
 			id: NEW_SEARCH_TAB_COMMAND_ID,
-			title: localize2('newSearchTab', "Search"),
+			title: localize2('newSearchTab', 'Search'),
 			category: SessionsCategories.Sessions,
 			icon: Codicon.search,
 			f1: true,
@@ -267,7 +284,7 @@ export class NewSearchTabAction extends Action2 {
 			keybinding: {
 				weight: KeybindingWeight.SessionsContrib,
 				when: searchTabCommandWhen,
-				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyF,
+				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyF
 			},
 			menu: {
 				id: AgentsWindowMenus.SessionsEditorTabsBarAddTab,
@@ -284,17 +301,18 @@ export class NewSearchTabAction extends Action2 {
 		// In a chat window, the search opens in its main part, as the window's other tabs do, not in the part that has
 		// focus, such as beside its chat: by the services of the main part, whose active group is its own
 		chatWindow?.showEditor();
-		const instantiationService = chatWindow ? accessor.get(IEditorGroupsService).getScopedInstantiationService(chatWindow.mainPart) : accessor.get(IInstantiationService);
+		const instantiationService = chatWindow
+			? accessor.get(IEditorGroupsService).getScopedInstantiationService(chatWindow.mainPart)
+			: accessor.get(IInstantiationService);
 		await instantiationService.invokeFunction(openNewSearchEditor, { location: 'new' });
 	}
 }
 
 export class NewChangesTabAction extends Action2 {
-
 	constructor() {
 		super({
 			id: NEW_CHANGES_TAB_COMMAND_ID,
-			title: localize2('newChangesTab', "Changes"),
+			title: localize2('newChangesTab', 'Changes'),
 			category: SessionsCategories.Sessions,
 			// Same icon as the Changes tab it opens.
 			icon: Codicon.diffMultiple,
@@ -304,19 +322,22 @@ export class NewChangesTabAction extends Action2 {
 				weight: KeybindingWeight.SessionsContrib,
 				when: changesTabCommandWhen,
 				primary: KeyMod.CtrlCmd | KeyMod.Shift | KeyCode.KeyG,
-				mac: { primary: KeyMod.WinCtrl | KeyMod.Shift | KeyCode.KeyG },
+				mac: { primary: KeyMod.WinCtrl | KeyMod.Shift | KeyCode.KeyG }
 			},
-			menu: [{
-				id: AgentsWindowMenus.SessionsEditorTabsBarAddTab,
-				group: 'navigation',
-				order: 0,
-				when: changesAddTabWhen
-			}, {
-				id: AgentsWindowMenus.SessionsEmptyEditorGroupAddTab,
-				group: 'navigation',
-				order: 0,
-				when: changesAddTabWhen
-			}]
+			menu: [
+				{
+					id: AgentsWindowMenus.SessionsEditorTabsBarAddTab,
+					group: 'navigation',
+					order: 0,
+					when: changesAddTabWhen
+				},
+				{
+					id: AgentsWindowMenus.SessionsEmptyEditorGroupAddTab,
+					group: 'navigation',
+					order: 0,
+					when: changesAddTabWhen
+				}
+			]
 		});
 	}
 
@@ -349,10 +370,10 @@ export function registerSessionActivityBarTabEntries(): IDisposable {
 		MenuRegistry.appendMenuItem(Menus.SessionActivityBar, {
 			command: {
 				id: NEW_CHANGES_TAB_COMMAND_ID,
-				title: localize2('newChangesTab', "Changes"),
+				title: localize2('newChangesTab', 'Changes'),
 				icon: Codicon.diffMultiple,
 				precondition: changesTabActionWhen,
-				toggled: sessionActivityBarEntryToggled(SessionChangesEditorInput.EDITOR_ID),
+				toggled: sessionActivityBarEntryToggled(SessionChangesEditorInput.EDITOR_ID)
 			},
 			group: SessionActivityBarGroup.SidePanel,
 			order: 1,
@@ -362,17 +383,17 @@ export function registerSessionActivityBarTabEntries(): IDisposable {
 		MenuRegistry.appendMenuItem(Menus.SessionActivityBar, {
 			command: {
 				id: NEW_FILE_TAB_COMMAND_ID,
-				title: localize2('newFileTab', "Files"),
+				title: localize2('newFileTab', 'Files'),
 				icon: EmptyFileEditorInput.ICON,
 				precondition: filesTabActionWhen,
 				toggled: ContextKeyExpr.or(
 					sessionActivityBarEntryToggled(EmptyFileEditorInput.EDITOR_ID),
-					ContextKeyExpr.and(AuxiliaryBarVisibleContext, ActiveAuxiliaryContext.isEqualTo(SESSIONS_FILES_CONTAINER_ID)),
-				),
+					ContextKeyExpr.and(AuxiliaryBarVisibleContext, ActiveAuxiliaryContext.isEqualTo(SESSIONS_FILES_CONTAINER_ID))
+				)
 			},
 			group: SessionActivityBarGroup.SidePanel,
 			order: 2,
 			when: filesTabActionWhen
-		}),
+		})
 	);
 }

@@ -13,11 +13,13 @@ import { ChangesStatsWidget, IChangesStats } from '../../../browser/changesStats
 
 export class ChangesSummaryWidget extends Disposable {
 	private readonly _summaryObs: IObservable<ISessionChangesSummary | undefined>;
-	get summary() { return this._summaryObs; }
+	get summary() {
+		return this._summaryObs;
+	}
 
 	constructor(
 		summaryObs: IObservable<ISessionChangesSummary | undefined>,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 		this._summaryObs = summaryObs;
@@ -27,10 +29,17 @@ export class ChangesSummaryWidget extends Disposable {
 		const element = dom.$('span.changes-summary-widget');
 		container.appendChild(element);
 
-		this._register(this._instantiationService.createInstance(ChangesStatsWidget, element, derived(this, reader => {
-			const summary = this._summaryObs.read(reader);
-			return summary ? toChangesStats(summary) : undefined;
-		}), false));
+		this._register(
+			this._instantiationService.createInstance(
+				ChangesStatsWidget,
+				element,
+				derived(this, reader => {
+					const summary = this._summaryObs.read(reader);
+					return summary ? toChangesStats(summary) : undefined;
+				}),
+				false
+			)
+		);
 	}
 }
 
@@ -38,6 +47,6 @@ function toChangesStats(summary: ISessionChangesSummary): IChangesStats {
 	return {
 		files: summary.files,
 		insertions: summary.additions,
-		deletions: summary.deletions,
+		deletions: summary.deletions
 	};
 }

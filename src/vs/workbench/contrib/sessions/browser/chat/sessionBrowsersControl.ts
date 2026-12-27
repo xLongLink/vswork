@@ -9,7 +9,12 @@ import { derived, derivedOpts, IObservable, IReader, observableSignal, observabl
 import { isEqual } from '../../../../../base/common/resources.js';
 import { localize } from '../../../../../nls.js';
 import { BrowserEditorInput } from '../../../browserView/common/browserEditorInput.js';
-import { browserViewUrlMatches, BrowserViewSharingState, getAgentBrowserViewsNewestFirst, IBrowserViewWorkbenchService } from '../../../browserView/common/browserView.js';
+import {
+	browserViewUrlMatches,
+	BrowserViewSharingState,
+	getAgentBrowserViewsNewestFirst,
+	IBrowserViewWorkbenchService
+} from '../../../browserView/common/browserView.js';
 import { getChatPillEntries, type IChatPillEntry, type IChatPillSection } from '../../../../browser/chatPills.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
 import { ChatOriginKind, IChat, ISession } from '../../../../services/sessions/common/session.js';
@@ -34,7 +39,6 @@ function urlsEqual(a: ReadonlySet<string>, b: ReadonlySet<string>): boolean {
 
 /** Supplies the live browsers of the viewed chat (and its subagents) to its pill. */
 export class SessionBrowsersControl extends Disposable {
-
 	/** The pill's sections before the shared controller applies user visibility. */
 	readonly sections: IObservable<readonly IChatPillSection[]>;
 	/** The URLs the pill's browsers show, empty while the user has the pill hidden. */
@@ -53,7 +57,7 @@ export class SessionBrowsersControl extends Disposable {
 		enabled: IObservable<boolean>,
 		visible: IObservable<boolean>,
 		@IBrowserViewWorkbenchService private readonly _browserViewService: IBrowserViewWorkbenchService,
-		@IEditorService private readonly _editorService: IEditorService,
+		@IEditorService private readonly _editorService: IEditorService
 	) {
 		super();
 
@@ -64,9 +68,9 @@ export class SessionBrowsersControl extends Disposable {
 			const currentSession = session.read(reader);
 			const currentChat = chat.read(reader);
 			return !this._debugData.read(reader) && enabled.read(reader) && currentSession && currentChat
-				// Read the chat list through the reader so browsers registered by a
-				// subagent show up as soon as that subagent joins the session.
-				? getAgentBrowserViewsNewestFirst(this._browserViewService, this._collectOwnerIds(currentSession, currentChat, reader))
+				? // Read the chat list through the reader so browsers registered by a
+					// subagent show up as soon as that subagent joins the session.
+					getAgentBrowserViewsNewestFirst(this._browserViewService, this._collectOwnerIds(currentSession, currentChat, reader))
 				: [];
 		});
 
@@ -75,10 +79,8 @@ export class SessionBrowsersControl extends Disposable {
 			const currentChat = chat.read(reader);
 			const browsers = debugData
 				? debugData.browsers.map(label => this._entry(label, undefined, currentChat))
-				: allBrowsers.read(reader).map(input => this._entry(input.title?.trim() || localize('browsers.browser', "Browser"), input, currentChat));
-			return browsers.length > 0
-				? [{ title: localize('browsers.browsers', "Browsers"), entries: browsers }]
-				: [];
+				: allBrowsers.read(reader).map(input => this._entry(input.title?.trim() || localize('browsers.browser', 'Browser'), input, currentChat));
+			return browsers.length > 0 ? [{ title: localize('browsers.browsers', 'Browsers'), entries: browsers }] : [];
 		});
 
 		// Browser titles and loading states change far more often than the pages
@@ -95,7 +97,7 @@ export class SessionBrowsersControl extends Disposable {
 
 		this.hasData = derived(this, reader => getChatPillEntries(allSections.read(reader)).length > 0);
 		this.sections = allSections;
-		this.urls = derivedOpts<ReadonlySet<string>>({ owner: this, equalsFn: urlsEqual }, reader => visible.read(reader) ? allUrls.read(reader) : NO_URLS);
+		this.urls = derivedOpts<ReadonlySet<string>>({ owner: this, equalsFn: urlsEqual }, reader => (visible.read(reader) ? allUrls.read(reader) : NO_URLS));
 
 		this._register(this._browserViewService.onDidChangeBrowserViews(() => this._refreshBrowserListeners()));
 		this._refreshBrowserListeners();
@@ -129,7 +131,9 @@ export class SessionBrowsersControl extends Disposable {
 			id: input?.id ?? label,
 			label,
 			icon: Codicon.globe,
-			open: () => { void this._openBrowser(input, chat); },
+			open: () => {
+				void this._openBrowser(input, chat);
+			}
 		};
 	}
 
@@ -138,9 +142,10 @@ export class SessionBrowsersControl extends Disposable {
 			return;
 		}
 		const target = this._getBrowserInputToOpen(input, chat);
-		const existing = this._editorService.findEditors(target.resource)
+		const existing = this._editorService
+			.findEditors(target.resource)
 			.find(identifier => identifier.editor instanceof BrowserEditorInput && identifier.editor.id === target.id);
-		const targetGroup = existing?.groupId ?? await this._browserViewService.getPreferredGroup();
+		const targetGroup = existing?.groupId ?? (await this._browserViewService.getPreferredGroup());
 		await this._editorService.openEditor(target, undefined, targetGroup);
 	}
 
@@ -151,8 +156,9 @@ export class SessionBrowsersControl extends Disposable {
 		}
 
 		const activeSessionId = chat?.resource.toString();
-		const shared = [...this._browserViewService.getContextualBrowserViews({ activeSessionId }).values()]
-			.filter(candidate => candidate.model?.sharingState === BrowserViewSharingState.Shared && browserViewUrlMatches(candidate.url, url));
+		const shared = [...this._browserViewService.getContextualBrowserViews({ activeSessionId }).values()].filter(
+			candidate => candidate.model?.sharingState === BrowserViewSharingState.Shared && browserViewUrlMatches(candidate.url, url)
+		);
 		return shared.find(candidate => candidate.url === url) ?? shared.at(0) ?? input;
 	}
 }

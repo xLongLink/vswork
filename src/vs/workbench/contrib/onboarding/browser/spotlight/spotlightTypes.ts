@@ -24,9 +24,7 @@ export type SpotlightTargetClickBehavior = boolean | 'advanceOnly';
 
 /** Behavior when a spotlight target is not rendered when its step is reached. Waiting skips the step on timeout unless `onTimeout` is `abort`. */
 export type SpotlightMissingTargetBehavior =
-	| { readonly kind: 'skip' }
-	| { readonly kind: 'abort' }
-	| { readonly kind: 'wait'; readonly timeoutMs: number; readonly onTimeout?: 'skip' | 'abort' };
+	{ readonly kind: 'skip' } | { readonly kind: 'abort' } | { readonly kind: 'wait'; readonly timeoutMs: number; readonly onTimeout?: 'skip' | 'abort' };
 
 /**
  * A single step in a spotlight tour. Steps are pure data; the spotlight

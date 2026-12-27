@@ -10,10 +10,16 @@ import { RipgrepTextSearchEngine } from './ripgrepTextSearchEngine.js';
 import { NativeTextSearchManager } from './textSearchManager.js';
 
 export class TextSearchEngineAdapter {
+	constructor(
+		private query: ITextQuery,
+		private numThreads?: number
+	) {}
 
-	constructor(private query: ITextQuery, private numThreads?: number) { }
-
-	search(token: CancellationToken, onResult: (matches: ISerializedFileMatch[]) => void, onMessage: (message: IProgressMessage) => void): Promise<ISerializedSearchSuccess> {
+	search(
+		token: CancellationToken,
+		onResult: (matches: ISerializedFileMatch[]) => void,
+		onMessage: (message: IProgressMessage) => void
+	): Promise<ISerializedSearchSuccess> {
 		if ((!this.query.folderQueries || !this.query.folderQueries.length) && (!this.query.extraFileResources || !this.query.extraFileResources.length)) {
 			return Promise.resolve({
 				type: 'success',
@@ -33,14 +39,10 @@ export class TextSearchEngineAdapter {
 		const textSearchManager = new NativeTextSearchManager(this.query, new RipgrepTextSearchEngine(pretendOutputChannel, this.numThreads), pfs);
 		return new Promise((resolve, reject) => {
 			return textSearchManager
-				.search(
-					matches => {
-						onResult(matches.map(fileMatchToSerialized));
-					},
-					token)
-				.then(
-					c => resolve({ limitHit: c.limitHit ?? false, type: 'success', stats: c.stats, messages: c.messages }),
-					reject);
+				.search(matches => {
+					onResult(matches.map(fileMatchToSerialized));
+				}, token)
+				.then(c => resolve({ limitHit: c.limitHit ?? false, type: 'success', stats: c.stats, messages: c.messages }), reject);
 		});
 	}
 }

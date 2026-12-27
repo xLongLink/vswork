@@ -65,7 +65,7 @@ export function score(selector: LanguageSelector | undefined, candidateUri: URI,
 export function onLanguage(languageId: string, callback: () => void): IDisposable {
 	return StandaloneServices.withServices(() => {
 		const languageService = StandaloneServices.get(ILanguageService);
-		const disposable = languageService.onDidRequestRichLanguageFeatures((encounteredLanguageId) => {
+		const disposable = languageService.onDidRequestRichLanguageFeatures(encounteredLanguageId => {
 			if (encounteredLanguageId === languageId) {
 				// stop listening
 				disposable.dispose();
@@ -85,7 +85,7 @@ export function onLanguage(languageId: string, callback: () => void): IDisposabl
 export function onLanguageEncountered(languageId: string, callback: () => void): IDisposable {
 	return StandaloneServices.withServices(() => {
 		const languageService = StandaloneServices.get(ILanguageService);
-		const disposable = languageService.onDidRequestBasicLanguageFeatures((encounteredLanguageId) => {
+		const disposable = languageService.onDidRequestBasicLanguageFeatures(encounteredLanguageId => {
 			if (encounteredLanguageId === languageId) {
 				// stop listening
 				disposable.dispose();
@@ -113,7 +113,6 @@ export function setLanguageConfiguration(languageId: string, configuration: Lang
  * @internal
  */
 export class EncodedTokenizationSupportAdapter implements languages.ITokenizationSupport, IDisposable {
-
 	private readonly _languageId: string;
 	private readonly _actual: EncodedTokensProvider;
 
@@ -132,7 +131,12 @@ export class EncodedTokenizationSupportAdapter implements languages.ITokenizatio
 
 	public tokenize(line: string, hasEOL: boolean, state: languages.IState): languages.TokenizationResult {
 		if (typeof this._actual.tokenize === 'function') {
-			return TokenizationSupportAdapter.adaptTokenize(this._languageId, <{ tokenize(line: string, state: languages.IState): ILineTokens }>this._actual, line, state);
+			return TokenizationSupportAdapter.adaptTokenize(
+				this._languageId,
+				<{ tokenize(line: string, state: languages.IState): ILineTokens }>this._actual,
+				line,
+				state
+			);
 		}
 		throw new Error('Not supported!');
 	}
@@ -147,14 +151,12 @@ export class EncodedTokenizationSupportAdapter implements languages.ITokenizatio
  * @internal
  */
 export class TokenizationSupportAdapter implements languages.ITokenizationSupport, IDisposable {
-
 	constructor(
 		private readonly _languageId: string,
 		private readonly _actual: TokensProvider,
 		private readonly _languageService: ILanguageService,
-		private readonly _standaloneThemeService: IStandaloneThemeService,
-	) {
-	}
+		private readonly _standaloneThemeService: IStandaloneThemeService
+	) {}
 
 	dispose(): void {
 		// NOOP
@@ -187,7 +189,12 @@ export class TokenizationSupportAdapter implements languages.ITokenizationSuppor
 		return result;
 	}
 
-	public static adaptTokenize(language: string, actual: { tokenize(line: string, state: languages.IState): ILineTokens }, line: string, state: languages.IState): languages.TokenizationResult {
+	public static adaptTokenize(
+		language: string,
+		actual: { tokenize(line: string, state: languages.IState): ILineTokens },
+		line: string,
+		state: languages.IState
+	): languages.TokenizationResult {
 		const actualResult = actual.tokenize(line, state);
 		const tokens = TokenizationSupportAdapter._toClassicTokens(actualResult.tokens, language);
 
@@ -356,7 +363,7 @@ export interface EncodedTokensProvider {
 }
 
 function isATokensProvider(provider: TokensProvider | EncodedTokensProvider | IMonarchLanguage): provider is TokensProvider | EncodedTokensProvider {
-	return (typeof provider.getInitialState === 'function');
+	return typeof provider.getInitialState === 'function';
 }
 
 function isEncodedTokensProvider(provider: TokensProvider | EncodedTokensProvider): provider is EncodedTokensProvider {
@@ -391,12 +398,7 @@ function createTokenizationSupportAdapter(languageId: string, provider: TokensPr
 	if (isEncodedTokensProvider(provider)) {
 		return new EncodedTokenizationSupportAdapter(languageId, provider);
 	} else {
-		return new TokenizationSupportAdapter(
-			languageId,
-			provider,
-			StandaloneServices.get(ILanguageService),
-			StandaloneServices.get(IStandaloneThemeService),
-		);
+		return new TokenizationSupportAdapter(languageId, provider, StandaloneServices.get(ILanguageService), StandaloneServices.get(IStandaloneThemeService));
 	}
 }
 
@@ -414,7 +416,13 @@ export function registerTokensProviderFactory(languageId: string, factory: Token
 		if (isATokensProvider(result)) {
 			return createTokenizationSupportAdapter(languageId, result);
 		}
-		return new MonarchTokenizer(StandaloneServices.get(ILanguageService), StandaloneServices.get(IStandaloneThemeService), languageId, compile(languageId, result), StandaloneServices.get(IConfigurationService));
+		return new MonarchTokenizer(
+			StandaloneServices.get(ILanguageService),
+			StandaloneServices.get(IStandaloneThemeService),
+			languageId,
+			compile(languageId, result),
+			StandaloneServices.get(IConfigurationService)
+		);
 	});
 	return languages.TokenizationRegistry.registerFactory(languageId, adaptedFactory);
 }
@@ -425,7 +433,10 @@ export function registerTokensProviderFactory(languageId: string, factory: Token
  * but will work together with a tokens provider set using `registerDocumentSemanticTokensProvider`
  * or `registerDocumentRangeSemanticTokensProvider`.
  */
-export function setTokensProvider(languageId: string, provider: TokensProvider | EncodedTokensProvider | Thenable<TokensProvider | EncodedTokensProvider>): IDisposable {
+export function setTokensProvider(
+	languageId: string,
+	provider: TokensProvider | EncodedTokensProvider | Thenable<TokensProvider | EncodedTokensProvider>
+): IDisposable {
 	const languageService = StandaloneServices.get(ILanguageService);
 	if (!languageService.isRegisteredLanguageId(languageId)) {
 		throw new Error(`Cannot set tokens provider for unknown language ${languageId}`);
@@ -444,7 +455,13 @@ export function setTokensProvider(languageId: string, provider: TokensProvider |
  */
 export function setMonarchTokensProvider(languageId: string, languageDef: IMonarchLanguage | Thenable<IMonarchLanguage>): IDisposable {
 	const create = (languageDef: IMonarchLanguage) => {
-		return new MonarchTokenizer(StandaloneServices.get(ILanguageService), StandaloneServices.get(IStandaloneThemeService), languageId, compile(languageId, languageDef), StandaloneServices.get(IConfigurationService));
+		return new MonarchTokenizer(
+			StandaloneServices.get(ILanguageService),
+			StandaloneServices.get(IStandaloneThemeService),
+			languageId,
+			compile(languageId, languageDef),
+			StandaloneServices.get(IConfigurationService)
+		);
 	};
 	if (isThenable<IMonarchLanguage>(languageDef)) {
 		return registerTokensProviderFactory(languageId, { create: () => languageDef });
@@ -490,21 +507,28 @@ export function registerSignatureHelpProvider(languageSelector: LanguageSelector
 export function registerHoverProvider(languageSelector: LanguageSelector, provider: languages.HoverProvider): IDisposable {
 	const languageFeaturesService = StandaloneServices.get(ILanguageFeaturesService);
 	return languageFeaturesService.hoverProvider.register(languageSelector, {
-		provideHover: async (model: model.ITextModel, position: Position, token: CancellationToken, context?: languages.HoverContext<languages.Hover>): Promise<languages.Hover | undefined> => {
+		provideHover: async (
+			model: model.ITextModel,
+			position: Position,
+			token: CancellationToken,
+			context?: languages.HoverContext<languages.Hover>
+		): Promise<languages.Hover | undefined> => {
 			const word = model.getWordAtPosition(position);
 
-			return Promise.resolve<languages.Hover | null | undefined>(provider.provideHover(model, position, token, context)).then((value): languages.Hover | undefined => {
-				if (!value) {
-					return undefined;
+			return Promise.resolve<languages.Hover | null | undefined>(provider.provideHover(model, position, token, context)).then(
+				(value): languages.Hover | undefined => {
+					if (!value) {
+						return undefined;
+					}
+					if (!value.range && word) {
+						value.range = new Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
+					}
+					if (!value.range) {
+						value.range = new Range(position.lineNumber, position.column, position.lineNumber, position.column);
+					}
+					return value;
 				}
-				if (!value.range && word) {
-					value.range = new Range(position.lineNumber, word.startColumn, position.lineNumber, word.endColumn);
-				}
-				if (!value.range) {
-					value.range = new Range(position.lineNumber, position.column, position.lineNumber, position.column);
-				}
-				return value;
-			});
+			);
 		}
 	});
 }
@@ -568,12 +592,21 @@ export function registerCodeLensProvider(languageSelector: LanguageSelector, pro
 /**
  * Register a code action provider (used by e.g. quick fix).
  */
-export function registerCodeActionProvider(languageSelector: LanguageSelector, provider: CodeActionProvider, metadata?: CodeActionProviderMetadata): IDisposable {
+export function registerCodeActionProvider(
+	languageSelector: LanguageSelector,
+	provider: CodeActionProvider,
+	metadata?: CodeActionProviderMetadata
+): IDisposable {
 	const languageFeaturesService = StandaloneServices.get(ILanguageFeaturesService);
 	return languageFeaturesService.codeActionProvider.register(languageSelector, {
 		providedCodeActionKinds: metadata?.providedCodeActionKinds,
 		documentation: metadata?.documentation,
-		provideCodeActions: (model: model.ITextModel, range: Range, context: languages.CodeActionContext, token: CancellationToken): languages.ProviderResult<languages.CodeActionList> => {
+		provideCodeActions: (
+			model: model.ITextModel,
+			range: Range,
+			context: languages.CodeActionContext,
+			token: CancellationToken
+		): languages.ProviderResult<languages.CodeActionList> => {
 			const markerService = StandaloneServices.get(IMarkerService);
 			const markers = markerService.read({ resource: model.uri }).filter(m => {
 				return Range.areIntersectingOrTouching(m, range);
@@ -595,7 +628,10 @@ export function registerDocumentFormattingEditProvider(languageSelector: Languag
 /**
  * Register a formatter that can handle a range inside a model.
  */
-export function registerDocumentRangeFormattingEditProvider(languageSelector: LanguageSelector, provider: languages.DocumentRangeFormattingEditProvider): IDisposable {
+export function registerDocumentRangeFormattingEditProvider(
+	languageSelector: LanguageSelector,
+	provider: languages.DocumentRangeFormattingEditProvider
+): IDisposable {
 	const languageFeaturesService = StandaloneServices.get(ILanguageFeaturesService);
 	return languageFeaturesService.documentRangeFormattingEditProvider.register(languageSelector, provider);
 }
@@ -675,7 +711,10 @@ export function registerDocumentSemanticTokensProvider(languageSelector: Languag
  *
  * For the best user experience, register both a semantic tokens provider and a top-down tokenizer.
  */
-export function registerDocumentRangeSemanticTokensProvider(languageSelector: LanguageSelector, provider: languages.DocumentRangeSemanticTokensProvider): IDisposable {
+export function registerDocumentRangeSemanticTokensProvider(
+	languageSelector: LanguageSelector,
+	provider: languages.DocumentRangeSemanticTokensProvider
+): IDisposable {
 	const languageFeaturesService = StandaloneServices.get(ILanguageFeaturesService);
 	return languageFeaturesService.documentRangeSemanticTokensProvider.register(languageSelector, provider);
 }
@@ -701,7 +740,6 @@ export function registerInlayHintsProvider(languageSelector: LanguageSelector, p
  * a [code action](#CodeActionProvider.provideCodeActions) is run.
  */
 export interface CodeActionContext {
-
 	/**
 	 * An array of diagnostics.
 	 */
@@ -726,15 +764,18 @@ export interface CodeActionProvider {
 	/**
 	 * Provide commands for the given document and range.
 	 */
-	provideCodeActions(model: model.ITextModel, range: Range, context: CodeActionContext, token: CancellationToken): languages.ProviderResult<languages.CodeActionList>;
+	provideCodeActions(
+		model: model.ITextModel,
+		range: Range,
+		context: CodeActionContext,
+		token: CancellationToken
+	): languages.ProviderResult<languages.CodeActionList>;
 
 	/**
 	 * Given a code action fill in the edit. Will only invoked when missing.
 	 */
 	resolveCodeAction?(codeAction: languages.CodeAction, token: CancellationToken): languages.ProviderResult<languages.CodeAction>;
 }
-
-
 
 /**
  * Metadata about the type of code actions that a {@link CodeActionProvider} provides.
@@ -859,6 +900,6 @@ export function createMonacoLanguagesAPI(): typeof monaco.languages {
 		// eslint-disable-next-line local/code-no-any-casts
 		SelectedSuggestionInfo: <any>languages.SelectedSuggestionInfo,
 		// eslint-disable-next-line local/code-no-any-casts
-		EditDeltaInfo: <any>EditDeltaInfo,
+		EditDeltaInfo: <any>EditDeltaInfo
 	};
 }

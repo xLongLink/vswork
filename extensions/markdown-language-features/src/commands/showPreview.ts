@@ -8,7 +8,6 @@ import { Command } from '../commandManager';
 import { DynamicPreviewSettings, MarkdownPreviewManager } from '../preview/previewManager';
 import { TelemetryReporter } from '../telemetryReporter';
 
-
 interface ShowPreviewSettings {
 	readonly sideBySide?: boolean;
 	readonly locked?: boolean;
@@ -18,7 +17,7 @@ async function showPreview(
 	webviewManager: MarkdownPreviewManager,
 	telemetryReporter: TelemetryReporter,
 	uri: vscode.Uri | undefined,
-	previewSettings: ShowPreviewSettings,
+	previewSettings: ShowPreviewSettings
 ): Promise<any> {
 	let resource = uri;
 	if (!(resource instanceof vscode.Uri)) {
@@ -46,7 +45,7 @@ async function showPreview(
 
 	telemetryReporter.sendTelemetryEvent('openPreview', {
 		where: previewSettings.sideBySide ? 'sideBySide' : 'inPlace',
-		how: (uri instanceof vscode.Uri) ? 'action' : 'pallete'
+		how: uri instanceof vscode.Uri ? 'action' : 'pallete'
 	});
 }
 
@@ -56,10 +55,7 @@ export class ShowPreviewCommand implements Command {
 	readonly #webviewManager: MarkdownPreviewManager;
 	readonly #telemetryReporter: TelemetryReporter;
 
-	public constructor(
-		webviewManager: MarkdownPreviewManager,
-		telemetryReporter: TelemetryReporter
-	) {
+	public constructor(webviewManager: MarkdownPreviewManager, telemetryReporter: TelemetryReporter) {
 		this.#webviewManager = webviewManager;
 		this.#telemetryReporter = telemetryReporter;
 	}
@@ -80,10 +76,7 @@ export class ShowPreviewToSideCommand implements Command {
 	readonly #webviewManager: MarkdownPreviewManager;
 	readonly #telemetryReporter: TelemetryReporter;
 
-	public constructor(
-		webviewManager: MarkdownPreviewManager,
-		telemetryReporter: TelemetryReporter
-	) {
+	public constructor(webviewManager: MarkdownPreviewManager, telemetryReporter: TelemetryReporter) {
 		this.#webviewManager = webviewManager;
 		this.#telemetryReporter = telemetryReporter;
 	}
@@ -96,17 +89,13 @@ export class ShowPreviewToSideCommand implements Command {
 	}
 }
 
-
 export class ShowLockedPreviewToSideCommand implements Command {
 	public readonly id = 'markdown.showLockedPreviewToSide';
 
 	readonly #webviewManager: MarkdownPreviewManager;
 	readonly #telemetryReporter: TelemetryReporter;
 
-	public constructor(
-		webviewManager: MarkdownPreviewManager,
-		telemetryReporter: TelemetryReporter
-	) {
+	public constructor(webviewManager: MarkdownPreviewManager, telemetryReporter: TelemetryReporter) {
 		this.#webviewManager = webviewManager;
 		this.#telemetryReporter = telemetryReporter;
 	}

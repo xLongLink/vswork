@@ -18,18 +18,22 @@ export const NEW_SESSION_VIEW_V3_PROMPT_VARIATION = 'prompt';
 export const NEW_SESSION_VIEW_V3_GITHUB_PROMPT_VARIATION = 'githubPrompt';
 export const NEW_SESSION_VIEW_V3_OPTIONS_VARIATION = 'options';
 export const NEW_SESSION_VIEW_V3_VARIATION_TREATMENT = 'onb.newSessionViewV3.variation';
-export const NEW_SESSION_VIEW_V3_VARIATIONS = [NEW_SESSION_VIEW_V3_PROMPT_VARIATION, NEW_SESSION_VIEW_V3_GITHUB_PROMPT_VARIATION, NEW_SESSION_VIEW_V3_OPTIONS_VARIATION] as const;
+export const NEW_SESSION_VIEW_V3_VARIATIONS = [
+	NEW_SESSION_VIEW_V3_PROMPT_VARIATION,
+	NEW_SESSION_VIEW_V3_GITHUB_PROMPT_VARIATION,
+	NEW_SESSION_VIEW_V3_OPTIONS_VARIATION
+] as const;
 
 onboardingScenarioRegistry.registerDescriptor({ id: NEW_SESSION_VIEW_V3_TOUR_ID, developerModeVariations: NEW_SESSION_VIEW_V3_VARIATIONS });
 
 const NEW_SESSION_VIEW_V3_EXPERIMENT = {
 	behaviorFlag: 'onb.newSessionViewV3.show',
-	assignmentContextIdFlag: 'onb.newSessionViewV3.id',
+	assignmentContextIdFlag: 'onb.newSessionViewV3.id'
 } as const;
 
 export function createNewSessionViewV3Tour(
 	signal: IObservable<boolean>,
-	runPromptStep: (token: CancellationToken) => Promise<boolean> | boolean,
+	runPromptStep: (token: CancellationToken) => Promise<boolean> | boolean
 ): IOnboardingScenario<IOnboardingSequencePayload> {
 	return {
 		id: NEW_SESSION_VIEW_V3_TOUR_ID,
@@ -46,17 +50,17 @@ export function createNewSessionViewV3Tour(
 					{
 						id: 'workspacePicker',
 						kind: SPOTLIGHT_PRESENTATION_KIND,
-						payload: createNewSessionViewWorkspaceStep(),
+						payload: createNewSessionViewWorkspaceStep()
 					},
 					{
 						id: 'insertPrompt',
 						kind: RUN_ONBOARDING_STEP_KIND,
 						payload: {
-							run: async token => ({ shown: await runPromptStep(token) }),
-						} satisfies IRunOnboardingStepPayload,
-					},
-				],
-			},
-		},
+							run: async token => ({ shown: await runPromptStep(token) })
+						} satisfies IRunOnboardingStepPayload
+					}
+				]
+			}
+		}
 	};
 }

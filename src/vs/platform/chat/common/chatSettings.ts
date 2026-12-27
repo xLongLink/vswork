@@ -20,7 +20,7 @@ export const enum ChatMicrosoftAuthenticationMode {
 	Auto = 'auto',
 	Always = 'always',
 	/** The default, until experimentation rolls out {@link Auto}. */
-	Never = 'never',
+	Never = 'never'
 }
 
 /**
@@ -75,7 +75,7 @@ function addSensitiveEditLocations(locations: Map<string, IChatSensitiveEditLoca
 		const normalizedPath = withoutCurrentDirectory.replace(/\/+$/, '') || '.';
 		locations.set(normalizedPath, {
 			path: normalizedPath,
-			isDirectory: true,
+			isDirectory: true
 		});
 	}
 }
@@ -85,7 +85,7 @@ export function getChatSensitiveEditLocations(hookLocations: unknown, agentLocat
 	const locations = new Map<string, IChatSensitiveEditLocation>();
 	addSensitiveEditLocations(locations, hookLocations);
 	addSensitiveEditLocations(locations, agentLocations);
-	return [...locations.values()].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : Number(b.isDirectory) - Number(a.isDirectory));
+	return [...locations.values()].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : Number(b.isDirectory) - Number(a.isDirectory)));
 }
 
 export function mergeChatSensitiveEditLocations(...locationSets: readonly (readonly IChatSensitiveEditLocation[])[]): readonly IChatSensitiveEditLocation[] {
@@ -95,11 +95,11 @@ export function mergeChatSensitiveEditLocations(...locationSets: readonly (reado
 			const existing = locations.get(location.path);
 			locations.set(location.path, {
 				path: location.path,
-				isDirectory: location.isDirectory || existing?.isDirectory === true,
+				isDirectory: location.isDirectory || existing?.isDirectory === true
 			});
 		}
 	}
-	return [...locations.values()].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : Number(b.isDirectory) - Number(a.isDirectory));
+	return [...locations.values()].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : Number(b.isDirectory) - Number(a.isDirectory)));
 }
 
 /** Reads the sensitive-edit locations of a session config value, skipping malformed entries. */
@@ -114,7 +114,7 @@ export const enum ChatExternalSessionsMode {
 	None = 'none',
 	Last24Hours = 'last24Hours',
 	Last7Days = 'last7Days',
-	Last30Days = 'last30Days',
+	Last30Days = 'last30Days'
 }
 
 /** Edit paths whose executable side effects require confirmation regardless of user configuration. */
@@ -135,7 +135,7 @@ export const ALWAYS_CHECKED_EDIT_PATTERNS: ChatEditAutoApprovePatterns = {
 	'**/.claude/settings.local.json': false,
 	'**/.codex/agents/**': false,
 	'**/.codex/config.toml': false,
-	'**/.codex/hooks.json': false,
+	'**/.codex/hooks.json': false
 };
 
 export const DEFAULT_EDIT_AUTO_APPROVE_PATTERNS: ChatEditAutoApprovePatterns = {
@@ -148,7 +148,7 @@ export const DEFAULT_EDIT_AUTO_APPROVE_PATTERNS: ChatEditAutoApprovePatterns = {
 	'**/ruby_lsp/*/addon': false,
 	'**/*.lock': false,
 	'**/*-lock.{yaml,json}': false,
-	...ALWAYS_CHECKED_EDIT_PATTERNS,
+	...ALWAYS_CHECKED_EDIT_PATTERNS
 };
 
 export function mergeChatEditAutoApprovePatterns(value: unknown): ChatEditAutoApprovePatterns {

@@ -29,10 +29,22 @@ suite('CommandDetectionCapability', () => {
 	let addEvents: ITerminalCommand[];
 
 	function assertCommands(expectedCommands: TestTerminalCommandMatch[]) {
-		deepStrictEqual(capability.commands.map(e => e.command), expectedCommands.map(e => e.command));
-		deepStrictEqual(capability.commands.map(e => e.cwd), expectedCommands.map(e => e.cwd));
-		deepStrictEqual(capability.commands.map(e => e.exitCode), expectedCommands.map(e => e.exitCode));
-		deepStrictEqual(capability.commands.map(e => e.marker?.line), expectedCommands.map(e => e.marker?.line));
+		deepStrictEqual(
+			capability.commands.map(e => e.command),
+			expectedCommands.map(e => e.command)
+		);
+		deepStrictEqual(
+			capability.commands.map(e => e.cwd),
+			expectedCommands.map(e => e.cwd)
+		);
+		deepStrictEqual(
+			capability.commands.map(e => e.exitCode),
+			expectedCommands.map(e => e.exitCode)
+		);
+		deepStrictEqual(
+			capability.commands.map(e => e.marker?.line),
+			expectedCommands.map(e => e.marker?.line)
+		);
 		// Ensure timestamps are set and were captured recently
 		for (const command of capability.commands) {
 			ok(Math.abs(Date.now() - command.timestamp) < 2000);
@@ -63,7 +75,6 @@ suite('CommandDetectionCapability', () => {
 		capability.handleCommandStart();
 	}
 
-
 	setup(async () => {
 		const TerminalCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 
@@ -85,12 +96,14 @@ suite('CommandDetectionCapability', () => {
 	test('should add commands for expected capability method calls', async () => {
 		await printStandardCommand('$ ', 'echo foo', 'foo', undefined, 0);
 		await printCommandStart('$ ');
-		assertCommands([{
-			command: 'echo foo',
-			exitCode: 0,
-			cwd: undefined,
-			marker: { line: 0 }
-		}]);
+		assertCommands([
+			{
+				command: 'echo foo',
+				exitCode: 0,
+				cwd: undefined,
+				marker: { line: 0 }
+			}
+		]);
 	});
 
 	test('should invalidate all commands when cleared', async () => {
@@ -103,22 +116,27 @@ suite('CommandDetectionCapability', () => {
 		capability.clearCommands();
 
 		deepStrictEqual(capability.commands, []);
-		deepStrictEqual(invalidatedCommands.map(e => e.command), ['echo foo', 'echo bar']);
+		deepStrictEqual(
+			invalidatedCommands.map(e => e.command),
+			['echo foo', 'echo bar']
+		);
 	});
 
 	test('should trim the command when command executed appears on the following line', async () => {
 		await printStandardCommand('$ ', 'echo foo\r\n', 'foo', undefined, 0);
 		await printCommandStart('$ ');
-		assertCommands([{
-			command: 'echo foo',
-			exitCode: 0,
-			cwd: undefined,
-			marker: { line: 0 }
-		}]);
+		assertCommands([
+			{
+				command: 'echo foo',
+				exitCode: 0,
+				cwd: undefined,
+				marker: { line: 0 }
+			}
+		]);
 	});
 
 	suite('cwd', () => {
-		test('should add cwd to commands when it\'s set', async () => {
+		test(`should add cwd to commands when it's set`, async () => {
 			await printStandardCommand('$ ', 'echo foo', 'foo', '/home', 0);
 			await printStandardCommand('$ ', 'echo bar', 'bar', '/home/second', 0);
 			await printCommandStart('$ ');
@@ -136,7 +154,7 @@ suite('CommandDetectionCapability', () => {
 				{ command: 'echo bar', exitCode: 0, cwd: '/home', marker: { line: 2 } }
 			]);
 		});
-		test('should use an undefined cwd if it\'s not set initially', async () => {
+		test(`should use an undefined cwd if it's not set initially`, async () => {
 			await printStandardCommand('$ ', 'echo foo', 'foo', undefined, 0);
 			await printStandardCommand('$ ', 'echo bar', 'bar', '/home', 0);
 			await printCommandStart('$ ');

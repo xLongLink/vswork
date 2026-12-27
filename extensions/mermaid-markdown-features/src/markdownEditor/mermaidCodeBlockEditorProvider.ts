@@ -17,7 +17,6 @@ const maxEmbeddedEditorHeight = 10_000;
  * Markdown preview. Implements the provider API of `markdown.codeBlockEditorProviders` (`exportApi` source).
  */
 export class MermaidCodeBlockEditorProvider implements vscode.Disposable {
-
 	private readonly _onDidChange = new vscode.EventEmitter<void>();
 	/** Settings changed: the Markdown editor resolves open Mermaid blocks again. */
 	public readonly onDidChange = this._onDidChange.event;
@@ -28,7 +27,7 @@ export class MermaidCodeBlockEditorProvider implements vscode.Disposable {
 		}
 	});
 
-	constructor(private readonly _extensionUri: vscode.Uri) { }
+	constructor(private readonly _extensionUri: vscode.Uri) {}
 
 	public resolve() {
 		const config = buildMermaidConfigData();
@@ -43,8 +42,8 @@ export class MermaidCodeBlockEditorProvider implements vscode.Disposable {
 				resizable: config.resizable,
 				fullWidth: true,
 				fullView: true,
-				maxAutomaticHeight: parsePixelLength(config.maxHeight),
-			},
+				maxAutomaticHeight: parsePixelLength(config.maxHeight)
+			}
 		};
 	}
 

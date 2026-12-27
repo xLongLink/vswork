@@ -61,7 +61,7 @@ suite('EditorGroupWatermark', () => {
 			label: row.querySelector('.watermark-label')?.textContent,
 			icon: row.querySelector('.codicon')?.className,
 			iconHidden: row.querySelector('.codicon')?.getAttribute('aria-hidden'),
-			keybinding: row.querySelector('.monaco-keybinding')?.getAttribute('aria-label'),
+			keybinding: row.querySelector('.monaco-keybinding')?.getAttribute('aria-label')
 		}));
 	}
 
@@ -71,7 +71,7 @@ suite('EditorGroupWatermark', () => {
 			// StandardKeyboardEvent reads the legacy keyCode, which some constructors ignore.
 			Object.defineProperties(event, {
 				keyCode: { value: keyCode },
-				which: { value: keyCode },
+				which: { value: keyCode }
 			});
 			target.dispatchEvent(event);
 		}
@@ -87,7 +87,7 @@ suite('EditorGroupWatermark', () => {
 		keybindings = new Map([
 			['workbench.action.chat.open', keybinding(KeyCode.KeyI)],
 			['workbench.action.showCommands', keybinding(KeyCode.KeyP)],
-			['workbench.action.openSettings', keybinding(KeyCode.Comma)],
+			['workbench.action.openSettings', keybinding(KeyCode.Comma)]
 		]);
 		keybindingLookups = [];
 		workbenchState = WorkbenchState.FOLDER;
@@ -95,36 +95,59 @@ suite('EditorGroupWatermark', () => {
 		executedCommands = [];
 		commandError = undefined;
 		notificationReceived = disposables.add(new Emitter<NotificationMessage>());
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() {
-			override async executeCommand<T>(id: string): Promise<T | undefined> {
-				executedCommands.push(id);
-				if (commandError) {
-					throw commandError;
+		instantiationService.stub(
+			ICommandService,
+			new (class extends mock<ICommandService>() {
+				override async executeCommand<T>(id: string): Promise<T | undefined> {
+					executedCommands.push(id);
+					if (commandError) {
+						throw commandError;
+					}
+					return undefined;
 				}
-				return undefined;
-			}
-		});
-		instantiationService.stub(INotificationService, new class extends TestNotificationService {
-			override error(error: NotificationMessage) {
-				notificationReceived.fire(error);
-				return super.error(error);
-			}
-		});
-		instantiationService.stub(IKeybindingService, new class extends MockKeybindingService {
-			override get onDidUpdateKeybindings() { return keybindingsChanged.event; }
-			override lookupKeybinding(id: string) {
-				keybindingLookups.push(id);
-				return keybindings.get(id);
-			}
-		});
+			})()
+		);
+		instantiationService.stub(
+			INotificationService,
+			new (class extends TestNotificationService {
+				override error(error: NotificationMessage) {
+					notificationReceived.fire(error);
+					return super.error(error);
+				}
+			})()
+		);
+		instantiationService.stub(
+			IKeybindingService,
+			new (class extends MockKeybindingService {
+				override get onDidUpdateKeybindings() {
+					return keybindingsChanged.event;
+				}
+				override lookupKeybinding(id: string) {
+					keybindingLookups.push(id);
+					return keybindings.get(id);
+				}
+			})()
+		);
 		contextChanged = disposables.add(new Emitter<IContextKeyChangeEvent>());
-		instantiationService.stub(IContextKeyService, new class extends MockContextKeyService {
-			override get onDidChangeContext() { return contextChanged.event; }
-			override contextMatchesRules() { return chatEnabled; }
-		});
-		instantiationService.stub(IWorkspaceContextService, new class extends TestContextService {
-			override getWorkbenchState() { return workbenchState; }
-		});
+		instantiationService.stub(
+			IContextKeyService,
+			new (class extends MockContextKeyService {
+				override get onDidChangeContext() {
+					return contextChanged.event;
+				}
+				override contextMatchesRules() {
+					return chatEnabled;
+				}
+			})()
+		);
+		instantiationService.stub(
+			IWorkspaceContextService,
+			new (class extends TestContextService {
+				override getWorkbenchState() {
+					return workbenchState;
+				}
+			})()
+		);
 
 		for (const id of [
 			...keybindings.keys(),
@@ -136,9 +159,9 @@ suite('EditorGroupWatermark', () => {
 			'workbench.action.files.newUntitledFile',
 			'workbench.action.findInFiles',
 			'workbench.action.terminal.toggleTerminal',
-			'workbench.action.debug.start',
+			'workbench.action.debug.start'
 		]) {
-			disposables.add(CommandsRegistry.registerCommand(id, () => { }));
+			disposables.add(CommandsRegistry.registerCommand(id, () => {}));
 		}
 	});
 
@@ -146,28 +169,46 @@ suite('EditorGroupWatermark', () => {
 		render();
 
 		assert.deepStrictEqual(rows(), [
-			{ label: 'Open Chat', icon: 'codicon codicon-watermark-chat watermark-icon', iconHidden: 'true', keybinding: keybindings.get('workbench.action.chat.open')?.getAriaLabel() },
-			{ label: 'Show All Commands', icon: 'codicon codicon-watermark-commands watermark-icon', iconHidden: 'true', keybinding: keybindings.get('workbench.action.showCommands')?.getAriaLabel() },
-			{ label: 'Open Settings', icon: 'codicon codicon-watermark-settings watermark-icon', iconHidden: 'true', keybinding: keybindings.get('workbench.action.openSettings')?.getAriaLabel() },
+			{
+				label: 'Open Chat',
+				icon: 'codicon codicon-watermark-chat watermark-icon',
+				iconHidden: 'true',
+				keybinding: keybindings.get('workbench.action.chat.open')?.getAriaLabel()
+			},
+			{
+				label: 'Show All Commands',
+				icon: 'codicon codicon-watermark-commands watermark-icon',
+				iconHidden: 'true',
+				keybinding: keybindings.get('workbench.action.showCommands')?.getAriaLabel()
+			},
+			{
+				label: 'Open Settings',
+				icon: 'codicon codicon-watermark-settings watermark-icon',
+				iconHidden: 'true',
+				keybinding: keybindings.get('workbench.action.openSettings')?.getAriaLabel()
+			}
 		]);
 	});
 
 	test('uses expected default glyphs for watermark shortcuts', () => {
 		const registry = getIconRegistry();
 
-		assert.deepStrictEqual({
-			chat: registry.getIcon('watermark-chat')?.defaults,
-			commands: registry.getIcon('watermark-commands')?.defaults,
-			debug: registry.getIcon('watermark-debug')?.defaults,
-			settings: registry.getIcon('watermark-settings')?.defaults,
-			terminal: registry.getIcon('watermark-terminal')?.defaults,
-		}, {
-			chat: Codicon.chatSparkle,
-			commands: Codicon.listSelection,
-			debug: Codicon.run,
-			settings: Codicon.settings,
-			terminal: Codicon.terminal,
-		});
+		assert.deepStrictEqual(
+			{
+				chat: registry.getIcon('watermark-chat')?.defaults,
+				commands: registry.getIcon('watermark-commands')?.defaults,
+				debug: registry.getIcon('watermark-debug')?.defaults,
+				settings: registry.getIcon('watermark-settings')?.defaults,
+				terminal: registry.getIcon('watermark-terminal')?.defaults
+			},
+			{
+				chat: Codicon.chatSparkle,
+				commands: Codicon.listSelection,
+				debug: Codicon.run,
+				settings: Codicon.settings,
+				terminal: Codicon.terminal
+			}
+		);
 	});
 
 	test('clicking each shortcut executes its command', () => {
@@ -182,15 +223,18 @@ suite('EditorGroupWatermark', () => {
 	test('renders each shortcut as a single interactive anchor without nested anchors', () => {
 		render();
 
-		assert.deepStrictEqual({
-			anchors: container.querySelectorAll('.watermark-box a').length,
-			nestedAnchors: container.querySelectorAll('.watermark-box a a').length,
-			actionLabels: [...container.querySelectorAll('.watermark-box .action-label')].map(label => label.matches('a.watermark-entry[role="button"]')),
-		}, {
-			anchors: 3,
-			nestedAnchors: 0,
-			actionLabels: [true, true, true],
-		});
+		assert.deepStrictEqual(
+			{
+				anchors: container.querySelectorAll('.watermark-box a').length,
+				nestedAnchors: container.querySelectorAll('.watermark-box a a').length,
+				actionLabels: [...container.querySelectorAll('.watermark-box .action-label')].map(label => label.matches('a.watermark-entry[role="button"]'))
+			},
+			{
+				anchors: 3,
+				nestedAnchors: 0,
+				actionLabels: [true, true, true]
+			}
+		);
 	});
 
 	test('clicking shortcut contents executes the command exactly once per click', () => {
@@ -205,24 +249,30 @@ suite('EditorGroupWatermark', () => {
 	test('exposes accessible button labels and a keyboard-reachable toolbar', () => {
 		render();
 
-		assert.deepStrictEqual({
-			toolbarLabel: container.querySelector('.watermark-box [role="toolbar"]')?.getAttribute('aria-label'),
-			buttons: [...container.querySelectorAll<HTMLElement>('.watermark-entry')].map(row => ({
-				role: row.getAttribute('role'),
-				label: row.getAttribute('aria-label'),
-				tabIndex: row.tabIndex,
-			})),
-		}, {
-			toolbarLabel: 'Editor Shortcuts',
-			buttons: [...keybindings.values()].map((keybinding, index) => ({
-				role: 'button',
-				label: `${['Open Chat', 'Show All Commands', 'Open Settings'][index]} (${keybinding.getAriaLabel()})`,
-				tabIndex: index === 0 ? 0 : -1,
-			})),
-		});
+		assert.deepStrictEqual(
+			{
+				toolbarLabel: container.querySelector('.watermark-box [role="toolbar"]')?.getAttribute('aria-label'),
+				buttons: [...container.querySelectorAll<HTMLElement>('.watermark-entry')].map(row => ({
+					role: row.getAttribute('role'),
+					label: row.getAttribute('aria-label'),
+					tabIndex: row.tabIndex
+				}))
+			},
+			{
+				toolbarLabel: 'Editor Shortcuts',
+				buttons: [...keybindings.values()].map((keybinding, index) => ({
+					role: 'button',
+					label: `${['Open Chat', 'Show All Commands', 'Open Settings'][index]} (${keybinding.getAriaLabel()})`,
+					tabIndex: index === 0 ? 0 : -1
+				}))
+			}
+		);
 	});
 
-	for (const [key, keyCode] of [['Enter', 13], [' ', 32]] as const) {
+	for (const [key, keyCode] of [
+		['Enter', 13],
+		[' ', 32]
+	] as const) {
 		test(`activates a shortcut with ${key === ' ' ? 'Space' : key}`, () => {
 			render();
 			const row = container.querySelector<HTMLElement>('.watermark-entry')!;
@@ -243,11 +293,14 @@ suite('EditorGroupWatermark', () => {
 		const nextFocused = document.activeElement === rows[1];
 		pressKey(rows[1], 'ArrowUp', 38);
 
-		assert.deepStrictEqual({ nextFocused, previousFocused: document.activeElement === rows[0], executedCommands }, {
-			nextFocused: true,
-			previousFocused: true,
-			executedCommands: [],
-		});
+		assert.deepStrictEqual(
+			{ nextFocused, previousFocused: document.activeElement === rows[0], executedCommands },
+			{
+				nextFocused: true,
+				previousFocused: true,
+				executedCommands: []
+			}
+		);
 	});
 
 	test('double-clicking a shortcut does not reach the empty editor group', () => {
@@ -276,15 +329,18 @@ suite('EditorGroupWatermark', () => {
 		keybindingsChanged.fire();
 		keybindingsChanged.fire();
 
-		assert.deepStrictEqual({
-			labels: rows().map(row => row.label),
-			icons: container.querySelectorAll('.codicon').length,
-			keybinding: rows()[0].keybinding,
-		}, {
-			labels: ['Open Chat', 'Show All Commands'],
-			icons: 2,
-			keybinding: updatedKeybinding.getAriaLabel(),
-		});
+		assert.deepStrictEqual(
+			{
+				labels: rows().map(row => row.label),
+				icons: container.querySelectorAll('.codicon').length,
+				keybinding: rows()[0].keybinding
+			},
+			{
+				labels: ['Open Chat', 'Show All Commands'],
+				icons: 2,
+				keybinding: updatedKeybinding.getAriaLabel()
+			}
+		);
 	});
 
 	test('looks up each shortcut keybinding once per update', () => {
@@ -292,18 +348,17 @@ suite('EditorGroupWatermark', () => {
 		keybindingLookups = [];
 		keybindingsChanged.fire();
 
-		assert.deepStrictEqual(keybindingLookups, [
-			'workbench.action.chat.open',
-			'workbench.action.showCommands',
-			'workbench.action.openSettings',
-		]);
+		assert.deepStrictEqual(keybindingLookups, ['workbench.action.chat.open', 'workbench.action.showCommands', 'workbench.action.openSettings']);
 	});
 
 	test('keeps chat hidden when its context condition does not match', () => {
 		chatEnabled = false;
 		render();
 
-		assert.deepStrictEqual(rows().map(row => row.label), ['Show All Commands', 'Open Settings']);
+		assert.deepStrictEqual(
+			rows().map(row => row.label),
+			['Show All Commands', 'Open Settings']
+		);
 	});
 
 	test('hides and restores chat when its context condition changes after rendering', () => {
@@ -314,23 +369,31 @@ suite('EditorGroupWatermark', () => {
 		chatEnabled = true;
 		changeContext('chatSetupHidden');
 
-		assert.deepStrictEqual({ disabledLabels, enabledLabels: rows().map(row => row.label) }, {
-			disabledLabels: ['Show All Commands', 'Open Settings'],
-			enabledLabels: ['Open Chat', 'Show All Commands', 'Open Settings'],
-		});
+		assert.deepStrictEqual(
+			{ disabledLabels, enabledLabels: rows().map(row => row.label) },
+			{
+				disabledLabels: ['Show All Commands', 'Open Settings'],
+				enabledLabels: ['Open Chat', 'Show All Commands', 'Open Settings']
+			}
+		);
 	});
 
 	test('drops chat cached from a previous session once its context condition no longer matches', () => {
-		instantiationService.get(IStorageService).store('editorGroupWatermark.whenConditions', JSON.stringify({ 'workbench.action.chat.open': true }), StorageScope.PROFILE, StorageTarget.MACHINE);
+		instantiationService
+			.get(IStorageService)
+			.store('editorGroupWatermark.whenConditions', JSON.stringify({ 'workbench.action.chat.open': true }), StorageScope.PROFILE, StorageTarget.MACHINE);
 		chatEnabled = false;
 		render();
 		const cachedLabels = rows().map(row => row.label);
 		changeContext('chatSetupDisabledInWorkspace');
 
-		assert.deepStrictEqual({ cachedLabels, labels: rows().map(row => row.label) }, {
-			cachedLabels: ['Open Chat', 'Show All Commands', 'Open Settings'],
-			labels: ['Show All Commands', 'Open Settings'],
-		});
+		assert.deepStrictEqual(
+			{ cachedLabels, labels: rows().map(row => row.label) },
+			{
+				cachedLabels: ['Open Chat', 'Show All Commands', 'Open Settings'],
+				labels: ['Show All Commands', 'Open Settings']
+			}
+		);
 	});
 
 	test('does not re-render for context changes that keep the visible shortcuts unchanged', () => {
@@ -339,7 +402,10 @@ suite('EditorGroupWatermark', () => {
 		changeContext('someUnrelatedKey');
 		changeContext('chatSetupHidden');
 
-		assert.deepStrictEqual([...container.querySelectorAll('.watermark-entry')].map((row, index) => row === before[index]), [true, true, true]);
+		assert.deepStrictEqual(
+			[...container.querySelectorAll('.watermark-entry')].map((row, index) => row === before[index]),
+			[true, true, true]
+		);
 	});
 
 	test('respects the tips setting when disabled and re-enabled', async () => {
@@ -350,7 +416,7 @@ suite('EditorGroupWatermark', () => {
 				source: ConfigurationTarget.USER,
 				affectedKeys: new Set(['workbench.tips.enabled']),
 				change: { keys: ['workbench.tips.enabled'], overrides: [] },
-				affectsConfiguration: key => key === 'workbench.tips.enabled',
+				affectsConfiguration: key => key === 'workbench.tips.enabled'
 			});
 		};
 
@@ -359,10 +425,13 @@ suite('EditorGroupWatermark', () => {
 		const hiddenRows = rows();
 		await setTipsEnabled(true);
 
-		assert.deepStrictEqual({ hiddenRows, labels: rows().map(row => row.label) }, {
-			hiddenRows: [],
-			labels: ['Open Chat', 'Show All Commands', 'Open Settings'],
-		});
+		assert.deepStrictEqual(
+			{ hiddenRows, labels: rows().map(row => row.label) },
+			{
+				hiddenRows: [],
+				labels: ['Open Chat', 'Show All Commands', 'Open Settings']
+			}
+		);
 	});
 
 	test('renders file and folder icons in an empty window', () => {
@@ -373,19 +442,24 @@ suite('EditorGroupWatermark', () => {
 		keybindings.set('workbench.action.openRecent', keybinding(KeyCode.KeyR));
 		render();
 
-		assert.deepStrictEqual(rows().map(row => row.icon), [
-			'codicon codicon-watermark-chat watermark-icon',
-			'codicon codicon-watermark-commands watermark-icon',
-			'codicon codicon-watermark-open-recent watermark-icon',
-			...(isMacintosh && !isWeb ? ['codicon codicon-watermark-open-file-folder watermark-icon', 'codicon codicon-watermark-new-file watermark-icon'] : ['codicon codicon-watermark-open-file watermark-icon', 'codicon codicon-watermark-open-folder watermark-icon']),
-		]);
+		assert.deepStrictEqual(
+			rows().map(row => row.icon),
+			[
+				'codicon codicon-watermark-chat watermark-icon',
+				'codicon codicon-watermark-commands watermark-icon',
+				'codicon codicon-watermark-open-recent watermark-icon',
+				...(isMacintosh && !isWeb
+					? ['codicon codicon-watermark-open-file-folder watermark-icon', 'codicon codicon-watermark-new-file watermark-icon']
+					: ['codicon codicon-watermark-open-file watermark-icon', 'codicon codicon-watermark-open-folder watermark-icon'])
+			]
+		);
 	});
 
 	for (const [id, icon] of [
 		['workbench.action.quickOpen', 'watermark-quick-open'],
 		['workbench.action.findInFiles', 'watermark-find-in-files'],
 		['workbench.action.terminal.toggleTerminal', 'watermark-terminal'],
-		['workbench.action.debug.start', 'watermark-debug'],
+		['workbench.action.debug.start', 'watermark-debug']
 	]) {
 		test(`renders the icon for ${id}`, () => {
 			keybindings.delete('workbench.action.openSettings');

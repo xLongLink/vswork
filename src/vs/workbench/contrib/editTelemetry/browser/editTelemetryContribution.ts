@@ -30,32 +30,36 @@ export class EditTelemetryContribution extends Disposable {
 		const annotatedDocuments = derived(reader => reader.store.add(instantiationService.createInstance(AnnotatedDocuments, workspace.read(reader))));
 
 		const editSourceTrackingEnabled = observableConfigValue(EDIT_TELEMETRY_SETTING_ID, true, configurationService);
-		this._register(autorun(r => {
-			const enabled = editSourceTrackingEnabled.read(r);
-			if (!enabled || !telemetryLevelEnabled(telemetryService, TelemetryLevel.USAGE)) {
-				return;
-			}
-			r.store.add(instantiationService.createInstance(EditTrackingFeature, workspace.read(r), annotatedDocuments.read(r)));
-		}));
+		this._register(
+			autorun(r => {
+				const enabled = editSourceTrackingEnabled.read(r);
+				if (!enabled || !telemetryLevelEnabled(telemetryService, TelemetryLevel.USAGE)) {
+					return;
+				}
+				r.store.add(instantiationService.createInstance(EditTrackingFeature, workspace.read(r), annotatedDocuments.read(r)));
+			})
+		);
 
 		// Register no-op fallbacks so that extensions can always call these
 		// commands even when AiContributionFeature is not active.
 		// AiContributionFeature overrides these with real implementations
 		// when active, and the no-ops restore when it is disposed.
 		this._register(CommandsRegistry.registerCommand('_aiEdits.hasAiContributions', () => false));
-		this._register(CommandsRegistry.registerCommand('_aiEdits.clearAiContributions', () => { }));
-		this._register(CommandsRegistry.registerCommand('_aiEdits.clearAllAiContributions', () => { }));
+		this._register(CommandsRegistry.registerCommand('_aiEdits.clearAiContributions', () => {}));
+		this._register(CommandsRegistry.registerCommand('_aiEdits.clearAllAiContributions', () => {}));
 
 		const addAICoAuthor = observableConfigValue('git.addAICoAuthor', 'off', configurationService);
-		this._register(autorun(r => {
-			if (addAICoAuthor.read(r) === 'off') {
-				return;
-			}
-			const aiDisabled = chatEntitlementService.sentimentObs.read(r).hidden;
-			if (aiDisabled) {
-				return;
-			}
-			r.store.add(instantiationService.createInstance(AiContributionFeature, annotatedDocuments.read(r)));
-		}));
+		this._register(
+			autorun(r => {
+				if (addAICoAuthor.read(r) === 'off') {
+					return;
+				}
+				const aiDisabled = chatEntitlementService.sentimentObs.read(r).hidden;
+				if (aiDisabled) {
+					return;
+				}
+				r.store.add(instantiationService.createInstance(AiContributionFeature, annotatedDocuments.read(r)));
+			})
+		);
 	}
 }

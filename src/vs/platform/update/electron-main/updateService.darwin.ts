@@ -25,13 +25,32 @@ import { IApplicationStorageMainService } from '../../storage/electron-main/stor
 import { ITelemetryService } from '../../telemetry/common/telemetry.js';
 import { AvailableForDownload, ENABLE_EARLY_STAGING_SETTING, IQuitAndInstallOptions, IUpdate, State, StateType, UpdateType } from '../common/update.js';
 import { IMeteredConnectionService } from '../../meteredConnection/common/meteredConnection.js';
-import { AbstractUpdateService, createUpdateURL, getUpdateRequestHeaders, IUpdateURLOptions, UpdateErrorCategory, UpdateErrorClassification, UpdateErrorEvent } from './abstractUpdateService.js';
+import {
+	AbstractUpdateService,
+	createUpdateURL,
+	getUpdateRequestHeaders,
+	IUpdateURLOptions,
+	UpdateErrorCategory,
+	UpdateErrorClassification,
+	UpdateErrorEvent
+} from './abstractUpdateService.js';
 
 type DarwinRestartOutcome = 'updated' | 'unexpectedCommit' | 'sameCommit' | 'unknownCommit' | 'vetoed' | 'hostError';
 type ShipItStateFileStatus = 'missing' | 'earlyStagingOn' | 'earlyStagingOff' | 'unreadable';
 type ShipItPreparedFileStatus = 'missing' | 'matched' | 'mismatched' | 'hasError' | 'unreadable';
 type ShipItJobState = 'notFound' | 'running' | 'waiting' | 'spawnScheduled' | 'notRunning' | 'probeError' | 'unknown';
-type ShipItLogStage = 'noLog' | 'staleLog' | 'writeStatusFailed' | 'preparationFailed' | 'preparedBundle' | 'cloneFailed' | 'installError' | 'aborted' | 'exited' | 'detectedInstall' | 'other';
+type ShipItLogStage =
+	| 'noLog'
+	| 'staleLog'
+	| 'writeStatusFailed'
+	| 'preparationFailed'
+	| 'preparedBundle'
+	| 'cloneFailed'
+	| 'installError'
+	| 'aborted'
+	| 'exited'
+	| 'detectedInstall'
+	| 'other';
 
 type DownloadEvent = {
 	readonly downloadId: string;
@@ -43,10 +62,29 @@ type DownloadEvent = {
 type DownloadClassification = {
 	owner: 'deepak1556';
 	comment: 'Tracks when a macOS update download starts or reaches Ready, with and without early staging. A download can instead report update:error or have no observed outcome.';
-	downloadId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Random, per-download correlation ID shared by update:downloadStarted, update:downloadReady, and download errors.' };
-	earlyStaging: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether early staging was enabled for this download.' };
-	isOverwrite: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether this download is overwriting a previously ready update.' };
-	durationMs?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Monotonic milliseconds from update:downloadStarted to update:downloadReady.' };
+	downloadId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Random, per-download correlation ID shared by update:downloadStarted, update:downloadReady, and download errors.';
+	};
+	earlyStaging: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether early staging was enabled for this download.';
+	};
+	isOverwrite: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether this download is overwriting a previously ready update.';
+	};
+	durationMs?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Monotonic milliseconds from update:downloadStarted to update:downloadReady.';
+	};
 };
 
 export interface IEarlyStagingDiagnosticSnapshot {
@@ -75,21 +113,90 @@ type EarlyStagingDiagnosticClassification = {
 	owner: 'deepak1556';
 	comment: 'Bounded ShipIt state captured when early-staging preparation times out or reports a preparation error.';
 	downloadId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Correlation ID matching update:downloadStarted and update:error.' };
-	errorCategory: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether this diagnostic was triggered by earlyStagingTimeout or earlyStagingPreparationError.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Monotonic milliseconds elapsed from download start until the failure.' };
-	attemptInSession: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: '1-based count of early-staging preparation failures in this main-process session.' };
-	isOverwrite: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the failed download was overwriting an already-ready update.' };
-	privilegedInstall: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the target app bundle or its parent directory is not writable by the current user.' };
-	stateDirHasSymlink: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the ShipIt cache directory path traverses a symbolic link.' };
-	targetAppHasSymlink: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the target app bundle path traverses a symbolic link.' };
-	stateFileStatus: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'State of ShipItState.plist on disk: missing, earlyStagingOn, earlyStagingOff, or unreadable.' };
-	preparedFileStatus: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'State of ShipItState.plist.prepared relative to ShipItState.plist: missing, matched, mismatched, hasError, or unreadable.' };
-	shipItJobState: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'launchd job state for ShipIt in the expected domain: notFound, running, waiting, spawnScheduled, notRunning, probeError, or unknown.' };
-	otherShipItJobState: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'launchd job state for ShipIt in the alternate domain (gui vs system), detecting dual-ShipIt coexistence.' };
-	shipItLastExitCode: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Last launchd exit code reported for the ShipIt job, or -1 if unavailable.' };
-	shipItRuns: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Number of launchd runs reported for the ShipIt job, or -1 if unavailable.' };
-	shipItLogStage: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Latest classified ShipIt_stderr.log milestone written during this download attempt.' };
-	shipItLogErrorCode: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Deepest numeric error code logged in the latest ShipIt_stderr.log error entry, or -1 if unavailable.' };
+	errorCategory: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Whether this diagnostic was triggered by earlyStagingTimeout or earlyStagingPreparationError.';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Monotonic milliseconds elapsed from download start until the failure.';
+	};
+	attemptInSession: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: '1-based count of early-staging preparation failures in this main-process session.';
+	};
+	isOverwrite: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the failed download was overwriting an already-ready update.';
+	};
+	privilegedInstall: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the target app bundle or its parent directory is not writable by the current user.';
+	};
+	stateDirHasSymlink: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the ShipIt cache directory path traverses a symbolic link.';
+	};
+	targetAppHasSymlink: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the target app bundle path traverses a symbolic link.';
+	};
+	stateFileStatus: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'State of ShipItState.plist on disk: missing, earlyStagingOn, earlyStagingOff, or unreadable.';
+	};
+	preparedFileStatus: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'State of ShipItState.plist.prepared relative to ShipItState.plist: missing, matched, mismatched, hasError, or unreadable.';
+	};
+	shipItJobState: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'launchd job state for ShipIt in the expected domain: notFound, running, waiting, spawnScheduled, notRunning, probeError, or unknown.';
+	};
+	otherShipItJobState: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'launchd job state for ShipIt in the alternate domain (gui vs system), detecting dual-ShipIt coexistence.';
+	};
+	shipItLastExitCode: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Last launchd exit code reported for the ShipIt job, or -1 if unavailable.';
+	};
+	shipItRuns: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Number of launchd runs reported for the ShipIt job, or -1 if unavailable.';
+	};
+	shipItLogStage: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Latest classified ShipIt_stderr.log milestone written during this download attempt.';
+	};
+	shipItLogErrorCode: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Deepest numeric error code logged in the latest ShipIt_stderr.log error entry, or -1 if unavailable.';
+	};
 };
 
 const MAX_EARLY_STAGING_DIAGNOSTICS_PER_SESSION = 3;
@@ -115,14 +222,14 @@ const DARWIN_ERROR_DOMAIN_CATEGORY: Readonly<Record<string, UpdateErrorCategory 
 	NSCocoaErrorDomain: 'filesystem',
 	NSOSStatusErrorDomain: 'shipItLaunch',
 	CFErrorDomainLaunchd: 'shipItLaunch',
-	kSMErrorDomainLaunchd: 'shipItLaunch',
+	kSMErrorDomainLaunchd: 'shipItLaunch'
 };
 
 const LAUNCHCTL_STATE_MAP: Readonly<Record<string, ShipItJobState>> = {
 	'running': 'running',
 	'waiting': 'waiting',
 	'spawn scheduled': 'spawnScheduled',
-	'not running': 'notRunning',
+	'not running': 'notRunning'
 };
 
 export function normalizeDarwinErrorDomain(domain: string | undefined): string | undefined {
@@ -132,7 +239,11 @@ export function normalizeDarwinErrorDomain(domain: string | undefined): string |
 	return Object.hasOwn(DARWIN_ERROR_DOMAIN_CATEGORY, domain) ? domain : 'other';
 }
 
-export function classifyDarwinUpdateError(domain: string | undefined, code: number | undefined, earlyStagingDownload: boolean): UpdateErrorCategory | undefined {
+export function classifyDarwinUpdateError(
+	domain: string | undefined,
+	code: number | undefined,
+	earlyStagingDownload: boolean
+): UpdateErrorCategory | undefined {
 	if (!domain) {
 		return undefined;
 	}
@@ -145,7 +256,11 @@ export function classifyDarwinUpdateError(domain: string | undefined, code: numb
 	return Object.hasOwn(DARWIN_ERROR_DOMAIN_CATEGORY, domain) ? DARWIN_ERROR_DOMAIN_CATEGORY[domain] : undefined;
 }
 
-export function parseLaunchctlPrintOutput(output: string): { readonly shipItJobState: ShipItJobState; readonly shipItLastExitCode: number; readonly shipItRuns: number } {
+export function parseLaunchctlPrintOutput(output: string): {
+	readonly shipItJobState: ShipItJobState;
+	readonly shipItLastExitCode: number;
+	readonly shipItRuns: number;
+} {
 	const rawState = LAUNCHCTL_STATE_REGEX.exec(output)?.groups?.state.trim().toLowerCase();
 	const runs = LAUNCHCTL_RUNS_REGEX.exec(output)?.groups?.runs;
 	const exitCode = LAUNCHCTL_EXIT_CODE_REGEX.exec(output)?.groups?.exitCode;
@@ -153,7 +268,7 @@ export function parseLaunchctlPrintOutput(output: string): { readonly shipItJobS
 	return {
 		shipItJobState: rawState && Object.hasOwn(LAUNCHCTL_STATE_MAP, rawState) ? LAUNCHCTL_STATE_MAP[rawState] : 'unknown',
 		shipItLastExitCode: exitCode ? Number.parseInt(exitCode, 10) : -1,
-		shipItRuns: runs ? Number.parseInt(runs, 10) : -1,
+		shipItRuns: runs ? Number.parseInt(runs, 10) : -1
 	};
 }
 
@@ -214,12 +329,12 @@ interface IParsedShipItRequest {
 	readonly preparationError?: unknown;
 }
 
-export function classifyShipItStateObjects(stateObj: IParsedShipItRequest | null | undefined, preparedObj: IParsedShipItRequest | null | undefined): { readonly stateFileStatus: ShipItStateFileStatus; readonly preparedFileStatus: ShipItPreparedFileStatus } {
-	const stateFileStatus: ShipItStateFileStatus = stateObj === undefined
-		? 'missing'
-		: stateObj === null
-			? 'unreadable'
-			: stateObj.earlyStaging === true ? 'earlyStagingOn' : 'earlyStagingOff';
+export function classifyShipItStateObjects(
+	stateObj: IParsedShipItRequest | null | undefined,
+	preparedObj: IParsedShipItRequest | null | undefined
+): { readonly stateFileStatus: ShipItStateFileStatus; readonly preparedFileStatus: ShipItPreparedFileStatus } {
+	const stateFileStatus: ShipItStateFileStatus =
+		stateObj === undefined ? 'missing' : stateObj === null ? 'unreadable' : stateObj.earlyStaging === true ? 'earlyStagingOn' : 'earlyStagingOff';
 
 	let preparedFileStatus: ShipItPreparedFileStatus;
 	if (preparedObj === undefined) {
@@ -228,12 +343,14 @@ export function classifyShipItStateObjects(stateObj: IParsedShipItRequest | null
 		preparedFileStatus = 'unreadable';
 	} else if (typeof preparedObj.preparationError === 'string' && preparedObj.preparationError.length > 0) {
 		preparedFileStatus = 'hasError';
-	} else if (stateObj
-		&& stateObj.updateBundleURL === preparedObj.updateBundleURL
-		&& stateObj.targetBundleURL === preparedObj.targetBundleURL
-		&& (stateObj.bundleIdentifier ?? null) === (preparedObj.bundleIdentifier ?? null)
-		&& Boolean(stateObj.useUpdateBundleName) === Boolean(preparedObj.useUpdateBundleName)
-		&& Boolean(stateObj.earlyStaging) === Boolean(preparedObj.earlyStaging)) {
+	} else if (
+		stateObj &&
+		stateObj.updateBundleURL === preparedObj.updateBundleURL &&
+		stateObj.targetBundleURL === preparedObj.targetBundleURL &&
+		(stateObj.bundleIdentifier ?? null) === (preparedObj.bundleIdentifier ?? null) &&
+		Boolean(stateObj.useUpdateBundleName) === Boolean(preparedObj.useUpdateBundleName) &&
+		Boolean(stateObj.earlyStaging) === Boolean(preparedObj.earlyStaging)
+	) {
 		preparedFileStatus = 'matched';
 	} else {
 		preparedFileStatus = 'mismatched';
@@ -293,13 +410,16 @@ async function readJsonFileStatus(filePath: string): Promise<IParsedShipItReques
 	}
 	try {
 		const parsed = JSON.parse(raw);
-		return parsed && typeof parsed === 'object' ? parsed as IParsedShipItRequest : null;
+		return parsed && typeof parsed === 'object' ? (parsed as IParsedShipItRequest) : null;
 	} catch {
 		return null;
 	}
 }
 
-async function readShipItLogDiagnostic(stateDir: string, sinceWallMs: number): Promise<{ readonly shipItLogStage: ShipItLogStage; readonly shipItLogErrorCode: number }> {
+async function readShipItLogDiagnostic(
+	stateDir: string,
+	sinceWallMs: number
+): Promise<{ readonly shipItLogStage: ShipItLogStage; readonly shipItLogErrorCode: number }> {
 	let entries: string[];
 	try {
 		entries = await readdir(stateDir);
@@ -355,9 +475,12 @@ async function readShipItLogDiagnostic(stateDir: string, sinceWallMs: number): P
 	}
 }
 
-function probeLaunchctlJob(jobLabel: string, privileged: boolean): Promise<{ readonly shipItJobState: ShipItJobState; readonly shipItLastExitCode: number; readonly shipItRuns: number }> {
+function probeLaunchctlJob(
+	jobLabel: string,
+	privileged: boolean
+): Promise<{ readonly shipItJobState: ShipItJobState; readonly shipItLastExitCode: number; readonly shipItRuns: number }> {
 	const uid = process.getuid?.();
-	const target = privileged ? `system/${jobLabel}` : (uid !== undefined ? `gui/${uid}/${jobLabel}` : undefined);
+	const target = privileged ? `system/${jobLabel}` : uid !== undefined ? `gui/${uid}/${jobLabel}` : undefined;
 	if (!target) {
 		return Promise.resolve({ shipItJobState: 'probeError', shipItLastExitCode: -1, shipItRuns: -1 });
 	}
@@ -377,12 +500,16 @@ function probeLaunchctlJob(jobLabel: string, privileged: boolean): Promise<{ rea
 	});
 }
 
-async function collectEarlyStagingDiagnosticSnapshot(bundleIdentifier: string | undefined, appRoot: string | undefined, downloadStartWallMs: number): Promise<IEarlyStagingDiagnosticSnapshot> {
+async function collectEarlyStagingDiagnosticSnapshot(
+	bundleIdentifier: string | undefined,
+	appRoot: string | undefined,
+	downloadStartWallMs: number
+): Promise<IEarlyStagingDiagnosticSnapshot> {
 	const appBundlePath = findAppBundlePath(appRoot);
 	const [bundleWritable, parentWritable, targetAppHasSymlink] = await Promise.all([
 		appBundlePath ? isPathWritable(appBundlePath) : Promise.resolve(true),
 		appBundlePath ? isPathWritable(path.dirname(appBundlePath)) : Promise.resolve(true),
-		pathTraversesSymlink(appBundlePath),
+		pathTraversesSymlink(appBundlePath)
 	]);
 	const privilegedInstall = !bundleWritable || !parentWritable;
 
@@ -398,7 +525,7 @@ async function collectEarlyStagingDiagnosticSnapshot(bundleIdentifier: string | 
 			shipItLastExitCode: -1,
 			shipItRuns: -1,
 			shipItLogStage: 'noLog',
-			shipItLogErrorCode: -1,
+			shipItLogErrorCode: -1
 		};
 	}
 
@@ -413,7 +540,7 @@ async function collectEarlyStagingDiagnosticSnapshot(bundleIdentifier: string | 
 		readJsonFileStatus(preparedPath),
 		probeLaunchctlJob(jobLabel, privilegedInstall),
 		probeLaunchctlJob(jobLabel, !privilegedInstall),
-		readShipItLogDiagnostic(stateDir, downloadStartWallMs),
+		readShipItLogDiagnostic(stateDir, downloadStartWallMs)
 	]);
 
 	const { stateFileStatus, preparedFileStatus } = classifyShipItStateObjects(stateObj, preparedObj);
@@ -428,7 +555,7 @@ async function collectEarlyStagingDiagnosticSnapshot(bundleIdentifier: string | 
 		shipItLastExitCode: launchctl.shipItLastExitCode,
 		shipItRuns: launchctl.shipItRuns,
 		shipItLogStage: shipItLog.shipItLogStage,
-		shipItLogErrorCode: shipItLog.shipItLogErrorCode,
+		shipItLogErrorCode: shipItLog.shipItLogErrorCode
 	};
 }
 
@@ -460,8 +587,18 @@ type RestartAttemptClassification = {
 	restartId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Unique correlation ID for this restart attempt.' };
 	fromCommit: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'VS Code commit before restart.' };
 	expectedCommit: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Target update commit.' };
-	earlyStaging: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether early update staging was enabled when the update downloaded.' };
-	unattended: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether this restart was triggered by unattended restart.' };
+	earlyStaging: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether early update staging was enabled when the update downloaded.';
+	};
+	unattended: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether this restart was triggered by unattended restart.';
+	};
 };
 
 type RestartCompletedEvent = {
@@ -482,16 +619,55 @@ type RestartCompletedClassification = {
 	owner: 'deepak1556';
 	comment: 'Fired on macOS when an update restart completes on next startup (or aborts via veto/host error) to measure reliability and exit-to-relaunch latency.';
 	restartId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Correlation ID matching update:restartAttempt.' };
-	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Outcome of the restart: updated, unexpectedCommit, sameCommit, unknownCommit, vetoed, or hostError.' };
+	outcome: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Outcome of the restart: updated, unexpectedCommit, sameCommit, unknownCommit, vetoed, or hostError.';
+	};
 	fromCommit: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'VS Code commit before restart.' };
 	expectedCommit: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Target update commit.' };
-	monotonicExitToMainStartMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Continuous monotonic milliseconds from shutdown to new main process start (-1 if rebooted or aborted). Includes sleep if any occurred.' };
-	wallExitToMainStartMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Wall-clock milliseconds from shutdown to new main process timeOrigin (-1 if aborted).' };
-	clockSkewMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Difference between wall-clock delta and continuous monotonic delta (-1 if rebooted or aborted).' };
-	sameBoot: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the new launch occurred in the same macOS boot session.' };
-	cleanInterval: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the interval stayed in the same boot without a detected wall-clock jump (>2s).' };
-	earlyStaging: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether early update staging was enabled when the update downloaded.' };
-	unattended: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether this restart was triggered by unattended restart.' };
+	monotonicExitToMainStartMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Continuous monotonic milliseconds from shutdown to new main process start (-1 if rebooted or aborted). Includes sleep if any occurred.';
+	};
+	wallExitToMainStartMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Wall-clock milliseconds from shutdown to new main process timeOrigin (-1 if aborted).';
+	};
+	clockSkewMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Difference between wall-clock delta and continuous monotonic delta (-1 if rebooted or aborted).';
+	};
+	sameBoot: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the new launch occurred in the same macOS boot session.';
+	};
+	cleanInterval: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the interval stayed in the same boot without a detected wall-clock jump (>2s).';
+	};
+	earlyStaging: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether early update staging was enabled when the update downloaded.';
+	};
+	unattended: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether this restart was triggered by unattended restart.';
+	};
 };
 
 function getBreadcrumbPath(userDataPath: string, installRoot: string): string {
@@ -541,7 +717,11 @@ export interface IDarwinUpdateHost {
 	setFeedURL(url: string, headers: Record<string, string> | undefined): void;
 	checkForUpdates(): void;
 	quitAndInstall(): void;
-	collectEarlyStagingDiagnostic?(bundleIdentifier: string | undefined, appRoot: string | undefined, downloadStartWallMs: number): Promise<IEarlyStagingDiagnosticSnapshot>;
+	collectEarlyStagingDiagnostic?(
+		bundleIdentifier: string | undefined,
+		appRoot: string | undefined,
+		downloadStartWallMs: number
+	): Promise<IEarlyStagingDiagnosticSnapshot>;
 }
 
 function createElectronHost(): IDarwinUpdateHost {
@@ -549,26 +729,29 @@ function createElectronHost(): IDarwinUpdateHost {
 		onError: Event.fromNodeEventEmitter(electron.autoUpdater, 'error', (error: IDarwinUpdateError | undefined, message: string | undefined) => ({
 			message: typeof message === 'string' ? message : String(error?.message ?? error ?? ''),
 			domain: typeof error?.domain === 'string' ? error.domain : undefined,
-			code: typeof error?.code === 'number' ? error.code : undefined,
+			code: typeof error?.code === 'number' ? error.code : undefined
 		})),
 		onCheckingForUpdate: Event.fromNodeEventEmitter<void>(electron.autoUpdater, 'checking-for-update'),
 		onUpdateNotAvailable: Event.fromNodeEventEmitter<void>(electron.autoUpdater, 'update-not-available'),
 		onUpdateAvailable: Event.fromNodeEventEmitter<void>(electron.autoUpdater, 'update-available'),
-		onUpdateDownloaded: Event.fromNodeEventEmitter(electron.autoUpdater, 'update-downloaded', (_, version: string, productVersion: string, releaseDate: Date | number) => ({
-			version,
-			productVersion,
-			timestamp: releaseDate instanceof Date ? releaseDate.getTime() || undefined : releaseDate,
-		})),
+		onUpdateDownloaded: Event.fromNodeEventEmitter(
+			electron.autoUpdater,
+			'update-downloaded',
+			(_, version: string, productVersion: string, releaseDate: Date | number) => ({
+				version,
+				productVersion,
+				timestamp: releaseDate instanceof Date ? releaseDate.getTime() || undefined : releaseDate
+			})
+		),
 		registerEarlyStaging: enabled => electron.systemPreferences.registerDefaults({ SquirrelMacEnableEarlyStaging: enabled }),
 		setFeedURL: (url, headers) => electron.autoUpdater.setFeedURL({ url, headers }),
 		checkForUpdates: () => electron.autoUpdater.checkForUpdates(),
 		quitAndInstall: () => electron.autoUpdater.quitAndInstall(),
-		collectEarlyStagingDiagnostic: collectEarlyStagingDiagnosticSnapshot,
+		collectEarlyStagingDiagnostic: collectEarlyStagingDiagnosticSnapshot
 	};
 }
 
 export class DarwinUpdateService extends AbstractUpdateService implements IRelaunchHandler {
-
 	private earlyStagingDefault: boolean | undefined;
 	private pendingCheckEarlyStaging: boolean | undefined;
 	private activeDownload: IActiveDownload | undefined;
@@ -576,10 +759,13 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 	private earlyStagingFailureCount = 0;
 	private bootSessionIdPromise: Promise<string | undefined> | undefined;
 	private nextQuitUnattended = false;
-	private pendingRestart: { readonly restartId: string; readonly expectedCommit: string; readonly earlyStaging: boolean; readonly unattended: boolean } | undefined;
+	private pendingRestart:
+		{ readonly restartId: string; readonly expectedCommit: string; readonly earlyStaging: boolean; readonly unattended: boolean } | undefined;
 	private writtenBreadcrumb: IPendingRestartBreadcrumb | undefined;
 
-	@memoize protected get host(): IDarwinUpdateHost { return createElectronHost(); }
+	@memoize protected get host(): IDarwinUpdateHost {
+		return createElectronHost();
+	}
 
 	constructor(
 		@ILifecycleMainService lifecycleMainService: ILifecycleMainService,
@@ -590,16 +776,29 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 		@ILogService logService: ILogService,
 		@IProductService productService: IProductService,
 		@IApplicationStorageMainService applicationStorageMainService: IApplicationStorageMainService,
-		@IMeteredConnectionService meteredConnectionService: IMeteredConnectionService,
+		@IMeteredConnectionService meteredConnectionService: IMeteredConnectionService
 	) {
-		super(lifecycleMainService, configurationService, environmentMainService, requestService, logService, productService, telemetryService, applicationStorageMainService, meteredConnectionService, true);
+		super(
+			lifecycleMainService,
+			configurationService,
+			environmentMainService,
+			requestService,
+			logService,
+			productService,
+			telemetryService,
+			applicationStorageMainService,
+			meteredConnectionService,
+			true
+		);
 
 		lifecycleMainService.setRelaunchHandler(this);
-		this._register(lifecycleMainService.onWillShutdown(e => {
-			if (e.reason === ShutdownReason.QUIT && this.pendingRestart) {
-				e.join('darwinUpdateRestartBreadcrumb', this.writeRestartBreadcrumb(this.pendingRestart));
-			}
-		}));
+		this._register(
+			lifecycleMainService.onWillShutdown(e => {
+				if (e.reason === ShutdownReason.QUIT && this.pendingRestart) {
+					e.join('darwinUpdateRestartBreadcrumb', this.writeRestartBreadcrumb(this.pendingRestart));
+				}
+			})
+		);
 	}
 
 	private get breadcrumbPath(): string | undefined {
@@ -608,7 +807,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 	}
 
 	private getBootSessionId(): Promise<string | undefined> {
-		return this.bootSessionIdPromise ??= readBootSessionId();
+		return (this.bootSessionIdPromise ??= readBootSessionId());
 	}
 
 	private async writeRestartBreadcrumb(restart: NonNullable<DarwinUpdateService['pendingRestart']>): Promise<void> {
@@ -628,7 +827,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 			quitBootSessionId,
 			quitBootTimeSec: Math.round(quitWallMs / 1000 - os.uptime()),
 			earlyStaging: restart.earlyStaging,
-			unattended: restart.unattended,
+			unattended: restart.unattended
 		};
 		const tmpPath = `${filePath}.${process.pid}.${Date.now()}.tmp`;
 		try {
@@ -638,7 +837,11 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 			this.writtenBreadcrumb = record;
 		} catch (e) {
 			this.logService.error('Failed to write update restart breadcrumb', e);
-			try { await unlink(tmpPath); } catch { /* ignore */ }
+			try {
+				await unlink(tmpPath);
+			} catch {
+				/* ignore */
+			}
 		}
 	}
 
@@ -668,7 +871,11 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 		} catch {
 			return;
 		}
-		try { await unlink(filePath); } catch { /* ignore */ }
+		try {
+			await unlink(filePath);
+		} catch {
+			/* ignore */
+		}
 
 		let pending: Partial<IPendingRestartBreadcrumb>;
 		try {
@@ -676,9 +883,17 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 		} catch {
 			return;
 		}
-		if (!pending || typeof pending.restartId !== 'string' || pending.installRoot !== this.environmentMainService.appRoot
-			|| typeof pending.quitWallMs !== 'number' || typeof pending.quitMonotonicNs !== 'string' || !/^\d+$/.test(pending.quitMonotonicNs)
-			|| typeof pending.quitBootTimeSec !== 'number' || typeof pending.earlyStaging !== 'boolean' || typeof pending.unattended !== 'boolean') {
+		if (
+			!pending ||
+			typeof pending.restartId !== 'string' ||
+			pending.installRoot !== this.environmentMainService.appRoot ||
+			typeof pending.quitWallMs !== 'number' ||
+			typeof pending.quitMonotonicNs !== 'string' ||
+			!/^\d+$/.test(pending.quitMonotonicNs) ||
+			typeof pending.quitBootTimeSec !== 'number' ||
+			typeof pending.earlyStaging !== 'boolean' ||
+			typeof pending.unattended !== 'boolean'
+		) {
 			return;
 		}
 
@@ -694,7 +909,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 				sameBoot: true,
 				cleanInterval: false,
 				earlyStaging: pending.earlyStaging,
-				unattended: pending.unattended,
+				unattended: pending.unattended
 			});
 			return;
 		}
@@ -706,14 +921,15 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 		const nowBootTimeSec = Math.round(nowWallMs / 1000 - os.uptime());
 		const quitMonotonicNs = BigInt(pending.quitMonotonicNs);
 
-		const sameBoot = (bootSessionId !== undefined && pending.quitBootSessionId !== undefined)
-			? bootSessionId === pending.quitBootSessionId
-			: (nowMonotonicNs >= quitMonotonicNs && Math.abs(nowBootTimeSec - pending.quitBootTimeSec) <= 5);
+		const sameBoot =
+			bootSessionId !== undefined && pending.quitBootSessionId !== undefined
+				? bootSessionId === pending.quitBootSessionId
+				: nowMonotonicNs >= quitMonotonicNs && Math.abs(nowBootTimeSec - pending.quitBootTimeSec) <= 5;
 
 		const mainStartMonotonicNs = nowMonotonicNs - BigInt(Math.round(performance.now() * 1e6));
 		const monotonicExitToMainStartMs = sameBoot ? Math.round(Number(mainStartMonotonicNs - quitMonotonicNs) / 1e6) : -1;
 		const wallExitToMainStartMs = mainStartWallMs - pending.quitWallMs;
-		const clockSkewMs = sameBoot ? (nowWallMs - pending.quitWallMs) - Math.round(Number(nowMonotonicNs - quitMonotonicNs) / 1e6) : -1;
+		const clockSkewMs = sameBoot ? nowWallMs - pending.quitWallMs - Math.round(Number(nowMonotonicNs - quitMonotonicNs) / 1e6) : -1;
 		const cleanInterval = sameBoot && Math.abs(clockSkewMs) <= 2000 && monotonicExitToMainStartMs >= 0 && wallExitToMainStartMs >= 0;
 
 		this.telemetryService.publicLog2<RestartCompletedEvent, RestartCompletedClassification>('update:restartCompleted', {
@@ -727,7 +943,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 			sameBoot,
 			cleanInterval,
 			earlyStaging: pending.earlyStaging,
-			unattended: pending.unattended,
+			unattended: pending.unattended
 		});
 	}
 
@@ -752,7 +968,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 			sameBoot: true,
 			cleanInterval: false,
 			earlyStaging: restart.earlyStaging,
-			unattended: restart.unattended,
+			unattended: restart.unattended
 		});
 	}
 
@@ -773,7 +989,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 				restartId: generateUuid(),
 				expectedCommit: state.update.version,
 				earlyStaging: this.readyEarlyStaging ?? this.isEarlyStagingEnabled(),
-				unattended: this.nextQuitUnattended,
+				unattended: this.nextQuitUnattended
 			};
 			this.pendingRestart = restart;
 			this.telemetryService.publicLog2<RestartAttemptEvent, RestartAttemptClassification>('update:restartAttempt', {
@@ -781,7 +997,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 				fromCommit: this.productService.commit ?? '',
 				expectedCommit: restart.expectedCommit,
 				earlyStaging: restart.earlyStaging,
-				unattended: restart.unattended,
+				unattended: restart.unattended
 			});
 		} else if (prevType === StateType.Restarting && state.type === StateType.Ready) {
 			this.abortPendingRestart('vetoed');
@@ -840,9 +1056,10 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 
 	private onError({ message, domain, code }: IDarwinUpdateError): void {
 		const download = this.activeDownload;
-		const earlyStaging = this.pendingRestart?.earlyStaging
-			?? (this.state.type === StateType.Downloading ? download?.earlyStaging : this.pendingCheckEarlyStaging)
-			?? this.readyEarlyStaging;
+		const earlyStaging =
+			this.pendingRestart?.earlyStaging ??
+			(this.state.type === StateType.Downloading ? download?.earlyStaging : this.pendingCheckEarlyStaging) ??
+			this.readyEarlyStaging;
 		const errorCategory = classifyDarwinUpdateError(domain, code, Boolean(download?.earlyStaging));
 		const errorDomain = normalizeDarwinErrorDomain(domain);
 		const durationMs = download ? Math.max(0, Math.round(performance.now() - download.startMonotonicMs)) : undefined;
@@ -855,7 +1072,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 			errorDomain,
 			errorCode: code,
 			durationMs,
-			isOverwrite: download?.isOverwrite,
+			isOverwrite: download?.isOverwrite
 		});
 		this.logService.error('UpdateService error:', message, { domain, code, errorCategory, durationMs });
 
@@ -877,7 +1094,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 		}
 
 		// only show message when explicitly checking for updates
-		const explicitError = (this.state.type === StateType.CheckingForUpdates && this.state.explicit) ? message : undefined;
+		const explicitError = this.state.type === StateType.CheckingForUpdates && this.state.explicit ? message : undefined;
 		this.setState(State.Idle(UpdateType.Archive, explicitError));
 	}
 
@@ -885,7 +1102,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 		download: IActiveDownload,
 		errorCategory: 'earlyStagingTimeout' | 'earlyStagingPreparationError',
 		durationMs: number,
-		attemptInSession: number,
+		attemptInSession: number
 	): Promise<void> {
 		const collect = this.host.collectEarlyStagingDiagnostic;
 		if (!collect) {
@@ -902,7 +1119,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 				durationMs,
 				attemptInSession,
 				isOverwrite: download.isOverwrite,
-				...snapshot,
+				...snapshot
 			});
 		} catch (err) {
 			this.logService.trace('update#reportEarlyStagingDiagnostic failed', err);
@@ -1014,12 +1231,12 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 			earlyStaging: this.pendingCheckEarlyStaging ?? this.isEarlyStagingEnabled(),
 			isOverwrite: this._overwrite,
 			startMonotonicMs: performance.now(),
-			startWallMs: Date.now(),
+			startWallMs: Date.now()
 		};
 		this.telemetryService.publicLog2<DownloadEvent, DownloadClassification>('update:downloadStarted', {
 			downloadId: this.activeDownload.downloadId,
 			earlyStaging: this.activeDownload.earlyStaging,
-			isOverwrite: this.activeDownload.isOverwrite,
+			isOverwrite: this.activeDownload.isOverwrite
 		});
 		this.setState(State.Downloading(this.state.type === StateType.Overwriting ? this.state.update : undefined, this.state.explicit, this._overwrite));
 	}
@@ -1041,7 +1258,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 				downloadId: download.downloadId,
 				earlyStaging: download.earlyStaging,
 				isOverwrite: download.isOverwrite,
-				durationMs: Math.max(0, Math.round(performance.now() - download.startMonotonicMs)),
+				durationMs: Math.max(0, Math.round(performance.now() - download.startMonotonicMs))
 			});
 		}
 	}
@@ -1073,7 +1290,10 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 		// launches with `NSWorkspaceLaunchWithoutActivation`, and (2) extend ShipIt's `Updating`
 		// IOPMAssertion transaction to cover the helper spawn so the sleep assertion is tied to
 		// the exact install+relaunch lifetime without external timers.
-		this.logService.trace('update#quitAndInstall(): running raw#quitAndInstall()', { unattended: options?.unattended, relaunchInBackground: options?.relaunchInBackground });
+		this.logService.trace('update#quitAndInstall(): running raw#quitAndInstall()', {
+			unattended: options?.unattended,
+			relaunchInBackground: options?.relaunchInBackground
+		});
 		try {
 			this.host.quitAndInstall();
 		} catch (e) {
@@ -1081,7 +1301,7 @@ export class DarwinUpdateService extends AbstractUpdateService implements IRelau
 			this.telemetryService.publicLog2<UpdateErrorEvent, UpdateErrorClassification>('update:error', {
 				messageHash: String(hash(String(e))),
 				state: StateType.Restarting,
-				earlyStaging: this.pendingRestart?.earlyStaging,
+				earlyStaging: this.pendingRestart?.earlyStaging
 			});
 			this.abortPendingRestart('hostError');
 		}

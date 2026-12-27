@@ -16,7 +16,16 @@ import { ILabelService } from '../../../../platform/label/common/label.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 import { Schemas } from '../../../../base/common/network.js';
 import { IWorkspaceContextService, IWorkspaceFolder, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { FolderLocationChangeReason, IFolderLocation, IFolderLocationChangeEvent, IFolderLocationGroup, IResolvedFolderLocation, IWorkspaceFolderLocationProvider, IWorkspaceFolderLocationService, withoutTrailingSeparator } from '../../../../platform/workspace/common/folderLocations.js';
+import {
+	FolderLocationChangeReason,
+	IFolderLocation,
+	IFolderLocationChangeEvent,
+	IFolderLocationGroup,
+	IResolvedFolderLocation,
+	IWorkspaceFolderLocationProvider,
+	IWorkspaceFolderLocationService,
+	withoutTrailingSeparator
+} from '../../../../platform/workspace/common/folderLocations.js';
 
 interface IRegisteredProvider {
 	readonly provider: IWorkspaceFolderLocationProvider;
@@ -24,7 +33,6 @@ interface IRegisteredProvider {
 }
 
 export class WorkspaceFolderLocationService extends Disposable implements IWorkspaceFolderLocationService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly providers: IRegisteredProvider[] = [];
@@ -49,12 +57,17 @@ export class WorkspaceFolderLocationService extends Disposable implements IWorks
 	) {
 		super();
 
-		this.onDidChangeCanSetLocation = Event.any<unknown>(contextService.onDidChangeWorkbenchState, contextService.onDidChangeWorkspaceFolders) as Event<void>;
+		this.onDidChangeCanSetLocation = Event.any<unknown>(
+			contextService.onDidChangeWorkbenchState,
+			contextService.onDidChangeWorkspaceFolders
+		) as Event<void>;
 
-		this._register(labelService.registerWorkspaceLabelDecorator({
-			onDidChange: Event.map(this.onDidChangeLocation, e => e.folder.uri),
-			getFolderLocationLabel: folder => this.getFolderLocationLabel(folder)
-		}));
+		this._register(
+			labelService.registerWorkspaceLabelDecorator({
+				onDidChange: Event.map(this.onDidChangeLocation, e => e.folder.uri),
+				getFolderLocationLabel: folder => this.getFolderLocationLabel(folder)
+			})
+		);
 	}
 
 	getLocation(folder: IWorkspaceFolder): IResolvedFolderLocation | undefined {
@@ -63,16 +76,24 @@ export class WorkspaceFolderLocationService extends Disposable implements IWorks
 
 	canSetLocation(folder: IWorkspaceFolder): boolean {
 		const workspace = this.contextService.getWorkspace();
-		return this.contextService.getWorkbenchState() === WorkbenchState.FOLDER
-			&& workspace.folders.length === 1
-			&& this.uriIdentityService.extUri.isEqual(workspace.folders[0].uri, folder.uri)
-			&& (workspace.uri ?? folder.uri).scheme === Schemas.file;
+		return (
+			this.contextService.getWorkbenchState() === WorkbenchState.FOLDER &&
+			workspace.folders.length === 1 &&
+			this.uriIdentityService.extUri.isEqual(workspace.folders[0].uri, folder.uri) &&
+			(workspace.uri ?? folder.uri).scheme === Schemas.file
+		);
 	}
 
 	isAtAlternateLocation(folder: IWorkspaceFolder): boolean {
 		const workspace = this.contextService.getWorkspace();
 		const extUri = this.uriIdentityService.extUri;
-		return !workspace.configuration && !!workspace.uri && workspace.folders.length === 1 && extUri.isEqual(workspace.folders[0].uri, folder.uri) && !extUri.isEqual(folder.uri, workspace.uri);
+		return (
+			!workspace.configuration &&
+			!!workspace.uri &&
+			workspace.folders.length === 1 &&
+			extUri.isEqual(workspace.folders[0].uri, folder.uri) &&
+			!extUri.isEqual(folder.uri, workspace.uri)
+		);
 	}
 
 	private getPrimaryLocation(folder: IWorkspaceFolder): URI {
@@ -138,14 +159,16 @@ export class WorkspaceFolderLocationService extends Disposable implements IWorks
 	}
 
 	async getLocationGroups(primary: URI, token: CancellationToken): Promise<IFolderLocationGroup[]> {
-		const results = await Promise.all([...this.providers].map(async ({ provider }) => {
-			try {
-				return { providerId: provider.id, label: provider.label, locations: await provider.provideLocations(primary, token) };
-			} catch (error) {
-				onUnexpectedError(error);
-				return { providerId: provider.id, label: provider.label, locations: [] };
-			}
-		}));
+		const results = await Promise.all(
+			[...this.providers].map(async ({ provider }) => {
+				try {
+					return { providerId: provider.id, label: provider.label, locations: await provider.provideLocations(primary, token) };
+				} catch (error) {
+					onUnexpectedError(error);
+					return { providerId: provider.id, label: provider.label, locations: [] };
+				}
+			})
+		);
 
 		const seen = new ResourceSet();
 		const groups: IFolderLocationGroup[] = [];

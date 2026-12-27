@@ -19,10 +19,10 @@ export function getAICustomizationWorkspaceGroups(workspaceContextService: IWork
 	const folders = workspaceContextService.getWorkspace().folders;
 	return folders.length > 1
 		? folders.map(folder => ({
-			key: `${WORKSPACE_GROUP_KEY_PREFIX}${folder.uri.toString()}`,
-			label: folder.name,
-			uri: folder.uri,
-		}))
+				key: `${WORKSPACE_GROUP_KEY_PREFIX}${folder.uri.toString()}`,
+				label: folder.name,
+				uri: folder.uri
+			}))
 		: [];
 }
 
@@ -30,7 +30,10 @@ export function isAICustomizationWorkspaceGroupKey(groupKey: string): boolean {
 	return groupKey.startsWith(WORKSPACE_GROUP_KEY_PREFIX);
 }
 
-export function getAICustomizationWorkspaceGroupForResource(resource: URI, workspaceContextService: IWorkspaceContextService): IAICustomizationWorkspaceGroup | undefined {
+export function getAICustomizationWorkspaceGroupForResource(
+	resource: URI,
+	workspaceContextService: IWorkspaceContextService
+): IAICustomizationWorkspaceGroup | undefined {
 	const groups = getAICustomizationWorkspaceGroups(workspaceContextService);
 	if (groups.length === 0) {
 		return undefined;
@@ -45,7 +48,10 @@ export function getAICustomizationWorkspaceGroupForResource(resource: URI, works
  * {@link getAICustomizationWorkspaceGroupForResource}, it never attributes a
  * resource to an arbitrary folder.
  */
-export function findAICustomizationWorkspaceGroupContaining(resource: URI, workspaceContextService: IWorkspaceContextService): IAICustomizationWorkspaceGroup | undefined {
+export function findAICustomizationWorkspaceGroupContaining(
+	resource: URI,
+	workspaceContextService: IWorkspaceContextService
+): IAICustomizationWorkspaceGroup | undefined {
 	let match: IAICustomizationWorkspaceGroup | undefined;
 	for (const group of getAICustomizationWorkspaceGroups(workspaceContextService)) {
 		if (isEqualOrParent(resource, group.uri) && (!match || group.uri.path.length > match.uri.path.length)) {

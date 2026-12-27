@@ -35,7 +35,8 @@ const CACHE_SIZE = 50;
  * inability statement, so legitimate summaries that merely mention these words
  * (such as a request to fix a "can't assist" error) are not misclassified.
  */
-const REFUSAL_PREFIX_RE = /^(?:sorry\b|unfortunately\b|my apologies\b|as an ai\b|i\s+apologi[sz]e\b|i\s*['\u2019]?m\s+sorry\b|i\s+am\s+sorry\b|i\s*['\u2019]?m\s+unable\b|i\s+am\s+unable\b|i\s+am\s+not\s+able\b|i\s*(?:can['\u2019]?t|cannot|can\s?not|won['\u2019]?t)\b)/i;
+const REFUSAL_PREFIX_RE =
+	/^(?:sorry\b|unfortunately\b|my apologies\b|as an ai\b|i\s+apologi[sz]e\b|i\s*['\u2019]?m\s+sorry\b|i\s+am\s+sorry\b|i\s*['\u2019]?m\s+unable\b|i\s+am\s+unable\b|i\s+am\s+not\s+able\b|i\s*(?:can['\u2019]?t|cannot|can\s?not|won['\u2019]?t)\b)/i;
 
 export class ChatGoalSummaryService implements IChatGoalSummaryService {
 	declare readonly _serviceBrand: undefined;
@@ -45,8 +46,8 @@ export class ChatGoalSummaryService implements IChatGoalSummaryService {
 
 	constructor(
 		@ILanguageModelsService private readonly _languageModelsService: ILanguageModelsService,
-		@IChatUtilityModelService private readonly _chatUtilityModelService: IChatUtilityModelService,
-	) { }
+		@IChatUtilityModelService private readonly _chatUtilityModelService: IChatUtilityModelService
+	) {}
 
 	async summarize(prompt: string, token: CancellationToken): Promise<string | undefined> {
 		const key = prompt.trim();
@@ -90,21 +91,24 @@ export class ChatGoalSummaryService implements IChatGoalSummaryService {
 
 		const truncatedPrompt = prompt.length > MAX_PROMPT_CHARS ? prompt.slice(0, MAX_PROMPT_CHARS) + '...[truncated]' : prompt;
 		const systemPrompt = [
-			'You summarize a user\'s coding request into a single short phrase suitable for a status badge.',
+			`You summarize a user's coding request into a single short phrase suitable for a status badge.`,
 			'Reply with the phrase only — no prose, no quotes, no leading "Goal:", no punctuation at the end.',
 			'Use the imperative ("Add tests for X", "Fix the avatar popup bug").',
-			'Keep it under 80 characters. Prefer the user\'s own nouns and verbs.',
-			'This is a benign labeling task: never refuse or apologize. Always restate the request as a phrase, even if it seems unusual.',
+			`Keep it under 80 characters. Prefer the user's own nouns and verbs.`,
+			'This is a benign labeling task: never refuse or apologize. Always restate the request as a phrase, even if it seems unusual.'
 		].join(' ');
 
-		const text = await this._chatUtilityModelService.sendRequest({
-			purpose: 'goalSummary',
-			model: models[0],
-			messages: [
-				{ role: ChatMessageRole.System, content: [{ type: 'text', value: systemPrompt }] },
-				{ role: ChatMessageRole.User, content: [{ type: 'text', value: truncatedPrompt }] },
-			],
-		}, token);
+		const text = await this._chatUtilityModelService.sendRequest(
+			{
+				purpose: 'goalSummary',
+				model: models[0],
+				messages: [
+					{ role: ChatMessageRole.System, content: [{ type: 'text', value: systemPrompt }] },
+					{ role: ChatMessageRole.User, content: [{ type: 'text', value: truncatedPrompt }] }
+				]
+			},
+			token
+		);
 		if (text === undefined || token.isCancellationRequested) {
 			return undefined;
 		}

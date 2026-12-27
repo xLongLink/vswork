@@ -29,12 +29,12 @@ const args = minimist(process.argv.slice(2), {
 		// path to the extension tests
 		'extensionTestsPath',
 		// browser in which integration tests should run
-		'browser',
+		'browser'
 	],
 	boolean: [
 		'help',
 		// do not run browsers headless
-		'debug',
+		'debug'
 	],
 	alias: {
 		h: 'help'
@@ -65,7 +65,13 @@ const height = 900;
 type BrowserType = 'chromium' | 'firefox' | 'webkit';
 type BrowserChannel = 'msedge' | 'chrome';
 
-async function runTestsInBrowser(browserType: BrowserType, browserChannel: BrowserChannel, endpoint: URL, server: cp.ChildProcess, serverFamily: string | undefined): Promise<void> {
+async function runTestsInBrowser(
+	browserType: BrowserType,
+	browserChannel: BrowserChannel,
+	endpoint: URL,
+	server: cp.ChildProcess,
+	serverFamily: string | undefined
+): Promise<void> {
 	// The server listens on only one loopback address for `localhost` (::1 on Windows), but Firefox tries 127.0.0.1
 	// first. Each new connection then waits for a refused IPv4 attempt (about 2 s on Windows) and can fail outright
 	// with NS_ERROR_CONNECTION_REFUSED, so make Firefox try the family the server bound first.
@@ -141,9 +147,10 @@ async function runTestsInBrowser(browserType: BrowserType, browserChannel: Brows
 
 	const payloadParam = `[["extensionDevelopmentPath","${testExtensionUri}"],["extensionTestsPath","${testFilesUri}"],["enableProposedApi",""],["webviewExternalEndpointCommit","ef65ac1ba57f57f2a3961bfe94aa20481caca4c6"],["skipWelcome","true"]]`;
 
-	const targetUrl = path.extname(testWorkspacePath) === '.code-workspace'
-		? `${endpoint.href}&workspace=${testWorkspacePath}&payload=${payloadParam}`
-		: `${endpoint.href}&folder=${testWorkspacePath}&payload=${payloadParam}`;
+	const targetUrl =
+		path.extname(testWorkspacePath) === '.code-workspace'
+			? `${endpoint.href}&workspace=${testWorkspacePath}&payload=${payloadParam}`
+			: `${endpoint.href}&folder=${testWorkspacePath}&payload=${payloadParam}`;
 
 	// The server prints "Web UI available at" before its HTTP listener is fully ready to
 	// accept connections on some platforms (notably Windows + Firefox). Retry the initial
@@ -184,8 +191,10 @@ function consoleLogFn(msg: playwright.ConsoleMessage) {
 	return console.log;
 }
 
-async function launchServer(browserType: BrowserType, browserChannel: BrowserChannel): Promise<{ endpoint: URL; server: cp.ChildProcess; serverFamily: string | undefined }> {
-
+async function launchServer(
+	browserType: BrowserType,
+	browserChannel: BrowserChannel
+): Promise<{ endpoint: URL; server: cp.ChildProcess; serverFamily: string | undefined }> {
 	// Ensure a tmp user-data-dir is used for the tests
 	const tmpDir = tmp.dirSync({ prefix: 't' });
 	const testDataPath = tmpDir.name;
@@ -200,7 +209,17 @@ async function launchServer(browserType: BrowserType, browserChannel: BrowserCha
 		...process.env
 	};
 
-	const serverArgs = ['--enable-proposed-api', '--disable-telemetry', '--disable-experiments', '--server-data-dir', userDataDir, '--accept-server-license-terms', '--disable-workspace-trust', '--enable-smoke-test-driver', '--force-disable-user-env'];
+	const serverArgs = [
+		'--enable-proposed-api',
+		'--disable-telemetry',
+		'--disable-experiments',
+		'--server-data-dir',
+		userDataDir,
+		'--accept-server-license-terms',
+		'--disable-workspace-trust',
+		'--enable-smoke-test-driver',
+		'--force-disable-user-env'
+	];
 
 	let serverLocation: string;
 	if (process.env.VSCODE_REMOTE_SERVER_PATH) {
@@ -227,12 +246,8 @@ async function launchServer(browserType: BrowserType, browserChannel: BrowserCha
 	let serverStderr = '';
 
 	const stdio: cp.StdioOptions = args.debug ? 'pipe' : ['ignore', 'pipe', 'pipe'];
-	const shell: boolean = (process.platform === 'win32');
-	const serverProcess = cp.spawn(
-		serverLocation,
-		serverArgs,
-		{ env, stdio, shell }
-	);
+	const shell: boolean = process.platform === 'win32';
+	const serverProcess = cp.spawn(serverLocation, serverArgs, { env, stdio, shell });
 
 	if (args.debug) {
 		serverProcess.stderr!.on('data', error => console.log(`Server stderr: ${error}`));
@@ -296,9 +311,12 @@ async function launchServer(browserType: BrowserType, browserChannel: BrowserCha
 }
 
 const [browserType, browserChannel] = args.browser.split('-');
-launchServer(browserType, browserChannel).then(async ({ endpoint, server, serverFamily }) => {
-	return runTestsInBrowser(browserType, browserChannel, endpoint, server, serverFamily);
-}, error => {
-	console.error(error);
-	process.exit(1);
-});
+launchServer(browserType, browserChannel).then(
+	async ({ endpoint, server, serverFamily }) => {
+		return runTestsInBrowser(browserType, browserChannel, endpoint, server, serverFamily);
+	},
+	error => {
+		console.error(error);
+		process.exit(1);
+	}
+);

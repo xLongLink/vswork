@@ -7,7 +7,12 @@ import { constObservable, derived, derivedObservableWithCache, IObservable, IRea
 import { extUriBiasedIgnorePathCase, isEqual } from '../../../../base/common/resources.js';
 import { URI } from '../../../../base/common/uri.js';
 import { localize } from '../../../../nls.js';
-import { AbstractChatResponseFileChangesService, AUTHORITATIVE_EMPTY_CHAT_RESPONSE_FILE_CHANGES, IChatResponseFileChangesOpenContext, IChatResponseFileChangesStats } from '../../../../workbench/contrib/chat/browser/chatResponseFileChangesService.js';
+import {
+	AbstractChatResponseFileChangesService,
+	AUTHORITATIVE_EMPTY_CHAT_RESPONSE_FILE_CHANGES,
+	IChatResponseFileChangesOpenContext,
+	IChatResponseFileChangesStats
+} from '../../../../workbench/contrib/chat/browser/chatResponseFileChangesService.js';
 import { IEditSessionEntryDiff } from '../../../../workbench/contrib/chat/common/editing/chatEditingService.js';
 import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
 import { ISessionsHostLayoutService } from '../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
@@ -45,18 +50,21 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 		@IChangesViewService private readonly _changesViewService: IChangesViewService,
 		@ISessionHostService private readonly _sessionHostService: ISessionHostService,
 		@IChatWindowService private readonly _chatWindowService: IChatWindowService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 	}
 
-	override getChangeStatsForRequest(sessionResource: URI, requestId: string, context: IChatResponseFileChangesOpenContext): IObservable<IChatResponseFileChangesStats> | undefined {
+	override getChangeStatsForRequest(
+		sessionResource: URI,
+		requestId: string,
+		context: IChatResponseFileChangesOpenContext
+	): IObservable<IChatResponseFileChangesStats> | undefined {
 		if (!context.isLastTurn) {
 			return undefined;
 		}
 		const owner = this._sessionsManagementService.getSessionForChatResource(sessionResource);
-		if (!owner
-			|| !isEqual(this._changesViewService.activeSessionResourceObs.get(), owner.session.resource)) {
+		if (!owner || !isEqual(this._changesViewService.activeSessionResourceObs.get(), owner.session.resource)) {
 			return undefined;
 		}
 		const requestChanges = this.getChangesForRequest(sessionResource, requestId);
@@ -64,7 +72,8 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 		return derivedObservableWithCache<IChatResponseFileChangesStats>(this, (reader, lastValue) => {
 			const requestDiffs = requestChanges?.read(reader) ?? [];
 			const readRequestStats = (): IChatResponseFileChangesStats => {
-				let insertions = 0, deletions = 0;
+				let insertions = 0,
+					deletions = 0;
 				for (const change of requestDiffs) {
 					insertions += change.added;
 					deletions += change.removed;
@@ -74,11 +83,14 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 			let stats: IChatResponseFileChangesStats;
 			if (requestDiffs === AUTHORITATIVE_EMPTY_CHAT_RESPONSE_FILE_CHANGES) {
 				stats = readRequestStats();
-			} else if (!isEqual(this._changesViewService.activeSessionResourceObs.read(reader), owner.session.resource)
-				|| !this._isMostRecentChat(owner.session, owner.chat, reader)) {
+			} else if (
+				!isEqual(this._changesViewService.activeSessionResourceObs.read(reader), owner.session.resource) ||
+				!this._isMostRecentChat(owner.session, owner.chat, reader)
+			) {
 				stats = readRequestStats();
 			} else {
-				const changeset = owner.chat.changesets.read(reader)
+				const changeset = owner.chat.changesets
+					.read(reader)
 					?.find(candidate => candidate.id === TURN_CHANGES_CHANGESET_ID && candidate.isEnabled.read(reader));
 				if (!changeset) {
 					stats = readRequestStats();
@@ -86,7 +98,8 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 					return lastValue ?? readRequestStats();
 				} else {
 					const changes = changeset.changes.read(reader);
-					let insertions = 0, deletions = 0;
+					let insertions = 0,
+						deletions = 0;
 					for (const change of changes) {
 						insertions += change.insertions;
 						deletions += change.deletions;
@@ -131,9 +144,9 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 		}
 		void this._openSessionTurnChanges(owner.session, owner.chat, {
 			id: `${TURN_CHANGES_CHANGESET_ID}:${requestId}`,
-			label: localize('historicalTurnChanges.label', "Turn Changes"),
-			description: localize('historicalTurnChanges.description', "Changes from the selected chat turn."),
-			changes: this._toSessionFileChanges(owner.session, changes),
+			label: localize('historicalTurnChanges.label', 'Turn Changes'),
+			description: localize('historicalTurnChanges.description', 'Changes from the selected chat turn.'),
+			changes: this._toSessionFileChanges(owner.session, changes)
 		});
 	}
 
@@ -148,11 +161,11 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 		const source = URI.parse(`multi-diff-editor:${Date.now().toString()}-${Math.random().toString(36).slice(2)}`);
 		this._editorService.openEditor({
 			multiDiffSource: source,
-			label: localize('chatTurnPills.changes.title', "Turn File Changes"),
+			label: localize('chatTurnPills.changes.title', 'Turn File Changes'),
 			resources: diffs.map(diff => ({
 				original: { resource: diff.originalURI },
-				modified: { resource: diff.modifiedURI },
-			})),
+				modified: { resource: diff.modifiedURI }
+			}))
 		});
 	}
 
@@ -176,15 +189,17 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 		return derived(reader => {
 			const workspace = session.workspace?.read(reader);
 			const workspaceFolders = workspace?.folders.flatMap(folder => [folder.root, folder.workingDirectory]) ?? [];
-			return changes.read(reader)
-				.filter(diff => workspaceFolders.some(folder =>
-					extUriBiasedIgnorePathCase.isEqualOrParent(folder.with({ path: diff.modifiedURI.path }), folder)))
+			return changes
+				.read(reader)
+				.filter(diff =>
+					workspaceFolders.some(folder => extUriBiasedIgnorePathCase.isEqualOrParent(folder.with({ path: diff.modifiedURI.path }), folder))
+				)
 				.map((diff): ISessionFileChange => ({
 					uri: diff.modifiedURI,
 					originalUri: isEqual(diff.originalURI, diff.modifiedURI) ? undefined : diff.originalURI,
-					modifiedUri: diff.isDeleted ? undefined : diff.modifiedSnapshotURI ?? diff.modifiedURI,
+					modifiedUri: diff.isDeleted ? undefined : (diff.modifiedSnapshotURI ?? diff.modifiedURI),
 					insertions: diff.added,
-					deletions: diff.removed,
+					deletions: diff.removed
 				}));
 		});
 	}
@@ -192,9 +207,9 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 	private _openTransientLastTurnChanges(session: ISession, chat: IChat, changes: IObservable<readonly ISessionFileChange[]>): void {
 		void this._openSessionTurnChanges(session, chat, {
 			id: `${TURN_CHANGES_CHANGESET_ID}:${chat.resource.toString()}`,
-			label: localize('lastTurnChanges.label', "Turn Changes"),
+			label: localize('lastTurnChanges.label', 'Turn Changes'),
 			description: localize('lastTurnChanges.description', "Changes from the viewed chat's last turn."),
-			changes,
+			changes
 		});
 	}
 
@@ -210,7 +225,12 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 		const activeSession = this._focusedSessionHostService.focusedHost.get().session.get();
 		if (inChatWindow) {
 			// Nothing to activate.
-		} else if (!transientTurn && (!activeSession || !isEqual(activeSession.resource, session.resource) || !isEqual(this._focusedSessionHostService.focusedHost.get().chat.get()?.resource, chat.resource))) {
+		} else if (
+			!transientTurn &&
+			(!activeSession ||
+				!isEqual(activeSession.resource, session.resource) ||
+				!isEqual(this._focusedSessionHostService.focusedHost.get().chat.get()?.resource, chat.resource))
+		) {
 			await this._sessionsService.openChat(session, chat.resource, { preserveFocus: true });
 		} else if (!isEqual(activeSession?.resource, session.resource)) {
 			this._sessionsService.showSession(session.resource, { preserveFocus: true });
@@ -218,27 +238,31 @@ export class SessionsChatResponseFileChangesService extends AbstractChatResponse
 		revealEditorTarget(this._layoutService, target);
 		const changesetSelection: ISessionChangesEditorOptions['changesetSelection'] = transientTurn
 			? {
-				kind: 'transient',
-				changeset: {
-					id: transientTurn.id,
-					label: transientTurn.label,
-					description: transientTurn.description,
-					isEnabled: constObservable(true),
-					isDefault: constObservable(false),
-					isLoadingChanges: constObservable(false),
-					changes: transientTurn.changes,
-					operations: constObservable([]),
-					originalCheckpointRef: constObservable(undefined),
-					modifiedCheckpointRef: constObservable(undefined),
-					async invokeOperation(operationId: string): Promise<void> {
-						throw new Error(`Historical turn changes do not support operation '${operationId}'`);
-					},
-				} satisfies ISessionChangeset,
-			}
+					kind: 'transient',
+					changeset: {
+						id: transientTurn.id,
+						label: transientTurn.label,
+						description: transientTurn.description,
+						isEnabled: constObservable(true),
+						isDefault: constObservable(false),
+						isLoadingChanges: constObservable(false),
+						changes: transientTurn.changes,
+						operations: constObservable([]),
+						originalCheckpointRef: constObservable(undefined),
+						modifiedCheckpointRef: constObservable(undefined),
+						async invokeOperation(operationId: string): Promise<void> {
+							throw new Error(`Historical turn changes do not support operation '${operationId}'`);
+						}
+					} satisfies ISessionChangeset
+				}
 			: { kind: 'id', id: TURN_CHANGES_CHANGESET_ID };
-		await this._sessionChangesService.openChangesEditor(session.resource, {
-			changesetSelection,
-			chatResource: inChatWindow ? chat.resource : undefined,
-		}, inChatWindow ? target.mainPart.activeGroup : undefined);
+		await this._sessionChangesService.openChangesEditor(
+			session.resource,
+			{
+				changesetSelection,
+				chatResource: inChatWindow ? chat.resource : undefined
+			},
+			inChatWindow ? target.mainPart.activeGroup : undefined
+		);
 	}
 }

@@ -17,9 +17,7 @@ export class WorkbenchCopilotHomeService implements ICopilotHomeService {
 	readonly home: URI;
 	readonly source: ICopilotHomeService['source'];
 
-	constructor(
-		@IPathService pathService: IPathService,
-	) {
+	constructor(@IPathService pathService: IPathService) {
 		this.home = URI.file(resolve(getCopilotHomePath(pathService.userHome({ preferLocal: true }).fsPath, env)));
 		this.source = env.COPILOT_HOME ? 'environment' : 'userHome';
 	}

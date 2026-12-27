@@ -25,7 +25,11 @@ export function tail<T>(arr: T[]): [T[], T] {
 	return [arr.slice(0, arr.length - 1), arr[arr.length - 1]];
 }
 
-export function equals<T>(one: ReadonlyArray<T> | undefined, other: ReadonlyArray<T> | undefined, itemEquals: (a: T, b: T) => boolean = (a, b) => a === b): boolean {
+export function equals<T>(
+	one: ReadonlyArray<T> | undefined,
+	other: ReadonlyArray<T> | undefined,
+	itemEquals: (a: T, b: T) => boolean = (a, b) => a === b
+): boolean {
 	if (one === other) {
 		return true;
 	}
@@ -120,7 +124,6 @@ type Compare<T> = (a: T, b: T) => number;
  * @throws TypeError if nth is not finite or is out of bounds (< 0 or >= data.length)
  */
 export function quickSelect<T>(nth: number, data: T[], compare: Compare<T>): T {
-
 	if (!Number.isFinite(nth) || nth < 0 || nth >= data.length) {
 		throw new TypeError('invalid index');
 	}
@@ -341,8 +344,7 @@ export function topAsync<T>(array: T[], compare: (a: T, b: T) => number, n: numb
 				topStep(array, compare, result, i, m);
 			}
 			return result;
-		})()
-			.then(resolve, reject);
+		})().then(resolve, reject);
 	});
 }
 
@@ -574,9 +576,7 @@ export function pushMany<T>(arr: T[], items: ReadonlyArray<T>): void {
 }
 
 export function mapArrayOrNot<T, U>(items: T | T[], fn: (_: T) => U): U | U[] {
-	return Array.isArray(items) ?
-		items.map(fn) :
-		fn(items);
+	return Array.isArray(items) ? items.map(fn) : fn(items);
 }
 
 export function mapFilter<T, U>(array: ReadonlyArray<T>, fn: (t: T) => U | undefined): U[] {
@@ -656,14 +656,12 @@ function getActualStartIndex<T>(array: T[], start: number): number {
 	return start < 0 ? Math.max(start + array.length, 0) : Math.min(start, array.length);
 }
 
-
-
 /**
  * When comparing two values,
  * a negative number indicates that the first value is less than the second,
  * a positive number indicates that the first value is greater than the second,
  * and zero indicates that neither is the case.
-*/
+ */
 export type CompareResult = number;
 
 export namespace CompareResult {
@@ -692,7 +690,7 @@ export namespace CompareResult {
  * A comparator `c` defines a total order `<=` on `T` as following:
  * `c(a, b) <= 0` iff `a` <= `b`.
  * We also have `c(a, b) == 0` iff `c(b, a) == 0`.
-*/
+ */
 export type Comparator<T> = (a: T, b: T) => CompareResult;
 
 export function compareBy<TItem, TCompareBy>(selector: (item: TItem) => TCompareBy, comparator: Comparator<TCompareBy>): Comparator<TItem> {
@@ -713,7 +711,7 @@ export function tieBreakComparators<TItem>(...comparators: Comparator<TItem>[]):
 
 /**
  * The natural order on numbers.
-*/
+ */
 export const numberComparator: Comparator<number> = (a, b) => a - b;
 
 export const booleanComparator: Comparator<boolean> = (a, b) => numberComparator(a ? 1 : 0, b ? 1 : 0);
@@ -725,7 +723,7 @@ export function reverseOrder<TItem>(comparator: Comparator<TItem>): Comparator<T
 /**
  * Returns a new comparator that treats `undefined` as the smallest value.
  * All other values are compared using the given comparator.
-*/
+ */
 export function compareUndefinedSmallest<T>(comparator: Comparator<T>): Comparator<T | undefined> {
 	return (a, b) => {
 		if (a === undefined) {
@@ -745,7 +743,7 @@ export class ArrayQueue<T> {
 
 	/**
 	 * Constructs a queue that is backed by the given array. Runtime is O(1).
-	*/
+	 */
 	constructor(items: readonly T[]) {
 		this.items = items;
 		this.lastIdx = this.items.length - 1;
@@ -758,7 +756,7 @@ export class ArrayQueue<T> {
 	/**
 	 * Consumes elements from the beginning of the queue as long as the predicate returns true.
 	 * If no elements were consumed, `null` is returned. Has a runtime of O(result.length).
-	*/
+	 */
 	takeWhile(predicate: (value: T) => boolean): T[] | null {
 		// P(k) := k <= this.lastIdx && predicate(this.items[k])
 		// Find s := min { k | k >= this.firstIdx && !P(k) } and return this.data[this.firstIdx...s)
@@ -776,7 +774,7 @@ export class ArrayQueue<T> {
 	 * Consumes elements from the end of the queue as long as the predicate returns true.
 	 * If no elements were consumed, `null` is returned.
 	 * The result has the same order as the underlying array!
-	*/
+	 */
 	takeFromEndWhile(predicate: (value: T) => boolean): T[] | null {
 		// P(k) := this.firstIdx >= k && predicate(this.items[k])
 		// Find s := max { k | k <= this.lastIdx && !P(k) } and return this.data(s...this.lastIdx]
@@ -825,31 +823,36 @@ export class ArrayQueue<T> {
 
 /**
  * This class is faster than an iterator and array for lazy computed data.
-*/
+ */
 export class CallbackIterable<T> {
-	public static readonly empty = new CallbackIterable<never>(_callback => { });
+	public static readonly empty = new CallbackIterable<never>(_callback => {});
 
 	constructor(
 		/**
 		 * Calls the callback for every item.
 		 * Stops when the callback returns false.
-		*/
+		 */
 		public readonly iterate: (callback: (item: T) => boolean) => void
-	) {
-	}
+	) {}
 
 	forEach(handler: (item: T) => void) {
-		this.iterate(item => { handler(item); return true; });
+		this.iterate(item => {
+			handler(item);
+			return true;
+		});
 	}
 
 	toArray(): T[] {
 		const result: T[] = [];
-		this.iterate(item => { result.push(item); return true; });
+		this.iterate(item => {
+			result.push(item);
+			return true;
+		});
 		return result;
 	}
 
 	filter(predicate: (item: T) => boolean): CallbackIterable<T> {
-		return new CallbackIterable(cb => this.iterate(item => predicate(item) ? cb(item) : true));
+		return new CallbackIterable(cb => this.iterate(item => (predicate(item) ? cb(item) : true)));
 	}
 
 	map<TResult>(mapFn: (item: T) => TResult): CallbackIterable<TResult> {
@@ -858,7 +861,10 @@ export class CallbackIterable<T> {
 
 	some(predicate: (item: T) => boolean): boolean {
 		let result = false;
-		this.iterate(item => { result = predicate(item); return !result; });
+		this.iterate(item => {
+			result = predicate(item);
+			return !result;
+		});
 		return result;
 	}
 
@@ -903,7 +909,7 @@ export class CallbackIterable<T> {
  * Represents a re-arrangement of items in an array.
  */
 export class Permutation {
-	constructor(private readonly _indexMap: readonly number[]) { }
+	constructor(private readonly _indexMap: readonly number[]) {}
 
 	/**
 	 * Returns a permutation that sorts the given array according to the given compare function.
@@ -922,7 +928,7 @@ export class Permutation {
 
 	/**
 	 * Returns a new permutation that undoes the re-arrangement of this permutation.
-	*/
+	 */
 	inverse(): Permutation {
 		const inverseIndexMap = this._indexMap.slice();
 		for (let i = 0; i < this._indexMap.length; i++) {
@@ -940,9 +946,7 @@ export class Permutation {
  * resolve before returning.
  */
 export async function findAsync<T>(array: readonly T[], predicate: (element: T, index: number) => Promise<boolean>): Promise<T | undefined> {
-	const results = await Promise.all(array.map(
-		async (element, index) => ({ element, ok: await predicate(element, index) })
-	));
+	const results = await Promise.all(array.map(async (element, index) => ({ element, ok: await predicate(element, index) })));
 
 	return results.find(r => r.ok)?.element;
 }

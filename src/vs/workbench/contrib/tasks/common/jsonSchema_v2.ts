@@ -40,15 +40,20 @@ const shellCommand: IJSONSchema = {
 		{
 			type: 'boolean',
 			default: true,
-			description: nls.localize('JsonSchema.shell', 'Specifies whether the command is a shell command or an external program. Defaults to false if omitted.')
+			description: nls.localize(
+				'JsonSchema.shell',
+				'Specifies whether the command is a shell command or an external program. Defaults to false if omitted.'
+			)
 		},
 		{
 			$ref: '#/definitions/shellConfiguration'
 		}
 	],
-	deprecationMessage: nls.localize('JsonSchema.tasks.isShellCommand.deprecated', 'The property isShellCommand is deprecated. Use the type property of the task and the shell property in the options instead. See also the 1.14 release notes.')
+	deprecationMessage: nls.localize(
+		'JsonSchema.tasks.isShellCommand.deprecated',
+		'The property isShellCommand is deprecated. Use the type property of the task and the shell property in the options instead. See also the 1.14 release notes.'
+	)
 };
-
 
 const hide: IJSONSchema = {
 	type: 'boolean',
@@ -86,7 +91,7 @@ const dependsOn: IJSONSchema = {
 			items: {
 				anyOf: [
 					{
-						type: 'string',
+						type: 'string'
 					},
 					taskIdentifier
 				]
@@ -101,10 +106,13 @@ const dependsOrder: IJSONSchema = {
 	enum: ['parallel', 'sequence'],
 	enumDescriptions: [
 		nls.localize('JsonSchema.tasks.dependsOrder.parallel', 'Run all dependsOn tasks in parallel.'),
-		nls.localize('JsonSchema.tasks.dependsOrder.sequence', 'Run all dependsOn tasks in sequence.'),
+		nls.localize('JsonSchema.tasks.dependsOrder.sequence', 'Run all dependsOn tasks in sequence.')
 	],
 	default: 'parallel',
-	description: nls.localize('JsonSchema.tasks.dependsOrder', 'Determines the order of the dependsOn tasks for this task. Note that this property is not recursive.')
+	description: nls.localize(
+		'JsonSchema.tasks.dependsOrder',
+		'Determines the order of the dependsOn tasks for this task. Note that this property is not recursive.'
+	)
 };
 
 const detail: IJSONSchema = {
@@ -120,7 +128,7 @@ const icon: IJSONSchema = {
 			description: nls.localize('JsonSchema.tasks.icon.id', 'An optional codicon ID to use'),
 			type: ['string', 'null'],
 			enum: Array.from(getAllCodicons(), icon => icon.id),
-			markdownEnumDescriptions: Array.from(getAllCodicons(), icon => `$(${icon.id})`),
+			markdownEnumDescriptions: Array.from(getAllCodicons(), icon => `$(${icon.id})`)
 		},
 		color: {
 			description: nls.localize('JsonSchema.tasks.icon.color', 'An optional color of the icon'),
@@ -134,8 +142,8 @@ const icon: IJSONSchema = {
 				'terminal.ansiMagenta',
 				'terminal.ansiCyan',
 				'terminal.ansiWhite'
-			],
-		},
+			]
+		}
 	}
 };
 
@@ -147,9 +155,9 @@ const presentation: IJSONSchema = {
 		focus: false,
 		panel: 'shared',
 		showReuseMessage: true,
-		clear: false,
+		clear: false
 	},
-	description: nls.localize('JsonSchema.tasks.presentation', 'Configures the panel that is used to present the task\'s output and reads its input.'),
+	description: nls.localize('JsonSchema.tasks.presentation', "Configures the panel that is used to present the task's output and reads its input."),
 	additionalProperties: false,
 	properties: {
 		echo: {
@@ -160,7 +168,10 @@ const presentation: IJSONSchema = {
 		focus: {
 			type: 'boolean',
 			default: false,
-			description: nls.localize('JsonSchema.tasks.presentation.focus', 'Controls whether the panel takes focus. Default is false. If set to true the panel is revealed as well.')
+			description: nls.localize(
+				'JsonSchema.tasks.presentation.focus',
+				'Controls whether the panel takes focus. Default is false. If set to true the panel is revealed as well.'
+			)
 		},
 		revealProblems: {
 			type: 'string',
@@ -168,32 +179,47 @@ const presentation: IJSONSchema = {
 			enumDescriptions: [
 				nls.localize('JsonSchema.tasks.presentation.revealProblems.always', 'Always reveals the problems panel when this task is executed.'),
 				nls.localize('JsonSchema.tasks.presentation.revealProblems.onProblem', 'Only reveals the problems panel if a problem is found.'),
-				nls.localize('JsonSchema.tasks.presentation.revealProblems.never', 'Never reveals the problems panel when this task is executed.'),
+				nls.localize('JsonSchema.tasks.presentation.revealProblems.never', 'Never reveals the problems panel when this task is executed.')
 			],
 			default: 'never',
-			description: nls.localize('JsonSchema.tasks.presentation.revealProblems', 'Controls whether the problems panel is revealed when running this task or not. Takes precedence over option \"reveal\". Default is \"never\".')
+			description: nls.localize(
+				'JsonSchema.tasks.presentation.revealProblems',
+				'Controls whether the problems panel is revealed when running this task or not. Takes precedence over option \"reveal\". Default is \"never\".'
+			)
 		},
 		reveal: {
 			type: 'string',
 			enum: ['always', 'silent', 'never'],
 			enumDescriptions: [
 				nls.localize('JsonSchema.tasks.presentation.reveal.always', 'Always reveals the terminal when this task is executed.'),
-				nls.localize('JsonSchema.tasks.presentation.reveal.silent', 'Only reveals the terminal if the task exits with an error or the problem matcher finds an error.'),
-				nls.localize('JsonSchema.tasks.presentation.reveal.never', 'Never reveals the terminal when this task is executed.'),
+				nls.localize(
+					'JsonSchema.tasks.presentation.reveal.silent',
+					'Only reveals the terminal if the task exits with an error or the problem matcher finds an error.'
+				),
+				nls.localize('JsonSchema.tasks.presentation.reveal.never', 'Never reveals the terminal when this task is executed.')
 			],
 			default: 'always',
-			description: nls.localize('JsonSchema.tasks.presentation.reveal', 'Controls whether the terminal running the task is revealed or not. May be overridden by option \"revealProblems\". Default is \"always\".')
+			description: nls.localize(
+				'JsonSchema.tasks.presentation.reveal',
+				'Controls whether the terminal running the task is revealed or not. May be overridden by option \"revealProblems\". Default is \"always\".'
+			)
 		},
 		panel: {
 			type: 'string',
 			enum: ['shared', 'dedicated', 'new'],
 			default: 'shared',
-			description: nls.localize('JsonSchema.tasks.presentation.instance', 'Controls if the panel is shared between tasks, dedicated to this task or a new one is created on every run.')
+			description: nls.localize(
+				'JsonSchema.tasks.presentation.instance',
+				'Controls if the panel is shared between tasks, dedicated to this task or a new one is created on every run.'
+			)
 		},
 		showReuseMessage: {
 			type: 'boolean',
 			default: true,
-			description: nls.localize('JsonSchema.tasks.presentation.showReuseMessage', 'Controls whether to show the `Terminal will be reused by tasks, press any key to close it` message.')
+			description: nls.localize(
+				'JsonSchema.tasks.presentation.showReuseMessage',
+				'Controls whether to show the `Terminal will be reused by tasks, press any key to close it` message.'
+			)
 		},
 		clear: {
 			type: 'boolean',
@@ -202,7 +228,10 @@ const presentation: IJSONSchema = {
 		},
 		group: {
 			type: 'string',
-			description: nls.localize('JsonSchema.tasks.presentation.group', 'Controls whether the task is executed in a specific terminal group using split panes.')
+			description: nls.localize(
+				'JsonSchema.tasks.presentation.group',
+				'Controls whether the task is executed in a specific terminal group using split panes.'
+			)
 		},
 		close: {
 			type: 'boolean',
@@ -211,7 +240,10 @@ const presentation: IJSONSchema = {
 		preserveTerminalName: {
 			type: 'boolean',
 			default: false,
-			description: nls.localize('JsonSchema.tasks.presentation.preserveTerminalName', 'Controls whether to preserve the task name in the terminal after task completion.')
+			description: nls.localize(
+				'JsonSchema.tasks.presentation.preserveTerminalName',
+				'Controls whether to preserve the task name in the terminal after task completion.'
+			)
 		}
 	}
 };
@@ -221,17 +253,13 @@ terminal.deprecationMessage = nls.localize('JsonSchema.tasks.terminal', 'The ter
 
 const groupStrings: IJSONSchema = {
 	type: 'string',
-	enum: [
-		'build',
-		'test',
-		'none'
-	],
+	enum: ['build', 'test', 'none'],
 	enumDescriptions: [
-		nls.localize('JsonSchema.tasks.group.build', 'Marks the task as a build task accessible through the \'Run Build Task\' command.'),
-		nls.localize('JsonSchema.tasks.group.test', 'Marks the task as a test task accessible through the \'Run Test Task\' command.'),
+		nls.localize('JsonSchema.tasks.group.build', "Marks the task as a build task accessible through the 'Run Build Task' command."),
+		nls.localize('JsonSchema.tasks.group.test', "Marks the task as a test task accessible through the 'Run Test Task' command."),
 		nls.localize('JsonSchema.tasks.group.none', 'Assigns the task to no group')
 	],
-	description: nls.localize('JsonSchema.tasks.group.kind', 'The task\'s execution group.')
+	description: nls.localize('JsonSchema.tasks.group.kind', "The task's execution group.")
 };
 
 const group: IJSONSchema = {
@@ -244,10 +272,13 @@ const group: IJSONSchema = {
 				isDefault: {
 					type: ['boolean', 'string'],
 					default: false,
-					description: nls.localize('JsonSchema.tasks.group.isDefault', 'Defines if this task is the default task in the group, or a glob to match the file which should trigger this task.')
+					description: nls.localize(
+						'JsonSchema.tasks.group.isDefault',
+						'Defines if this task is the default task in the group, or a glob to match the file which should trigger this task.'
+					)
 				}
 			}
-		},
+		}
 	],
 	defaultSnippets: [
 		{
@@ -259,7 +290,10 @@ const group: IJSONSchema = {
 			description: nls.localize('JsonSchema.tasks.group.defaultTest', 'Marks the task as the default test task.')
 		}
 	],
-	description: nls.localize('JsonSchema.tasks.group', 'Defines to which execution group this task belongs to. It supports "build" to add it to the build group and "test" to add it to the test group.')
+	description: nls.localize(
+		'JsonSchema.tasks.group',
+		'Defines to which execution group this task belongs to. It supports "build" to add it to the build group and "test" to add it to the test group.'
+	)
 };
 
 const taskType: IJSONSchema = {
@@ -299,7 +333,10 @@ const command: IJSONSchema = {
 							items: {
 								type: 'string'
 							},
-							description: nls.localize('JsonSchema.commandArray', 'The shell command to be executed. Array items will be joined using a space character')
+							description: nls.localize(
+								'JsonSchema.commandArray',
+								'The shell command to be executed. Array items will be joined using a space character'
+							)
 						}
 					],
 					description: nls.localize('JsonSchema.command.quotedString.value', 'The actual command value')
@@ -308,15 +345,23 @@ const command: IJSONSchema = {
 					type: 'string',
 					enum: ['escape', 'strong', 'weak'],
 					enumDescriptions: [
-						nls.localize('JsonSchema.tasks.quoting.escape', 'Escapes characters using the shell\'s escape character (e.g. ` under PowerShell and \\ under bash).'),
-						nls.localize('JsonSchema.tasks.quoting.strong', 'Quotes the argument using the shell\'s strong quote character (e.g. \' under PowerShell and bash).'),
-						nls.localize('JsonSchema.tasks.quoting.weak', 'Quotes the argument using the shell\'s weak quote character (e.g. " under PowerShell and bash).'),
+						nls.localize(
+							'JsonSchema.tasks.quoting.escape',
+							"Escapes characters using the shell's escape character (e.g. ` under PowerShell and \\ under bash)."
+						),
+						nls.localize(
+							'JsonSchema.tasks.quoting.strong',
+							"Quotes the argument using the shell's strong quote character (e.g. ' under PowerShell and bash)."
+						),
+						nls.localize(
+							'JsonSchema.tasks.quoting.weak',
+							'Quotes the argument using the shell\'s weak quote character (e.g. " under PowerShell and bash).'
+						)
 					],
 					default: 'strong',
 					description: nls.localize('JsonSchema.command.quotesString.quote', 'How the command value should be quoted.')
 				}
 			}
-
 		}
 	],
 	description: nls.localize('JsonSchema.command', 'The command to be executed. Can be an external program or a shell command.')
@@ -327,7 +372,7 @@ const args: IJSONSchema = {
 	items: {
 		oneOf: [
 			{
-				type: 'string',
+				type: 'string'
 			},
 			{
 				type: 'object',
@@ -341,15 +386,23 @@ const args: IJSONSchema = {
 						type: 'string',
 						enum: ['escape', 'strong', 'weak'],
 						enumDescriptions: [
-							nls.localize('JsonSchema.tasks.quoting.escape', 'Escapes characters using the shell\'s escape character (e.g. ` under PowerShell and \\ under bash).'),
-							nls.localize('JsonSchema.tasks.quoting.strong', 'Quotes the argument using the shell\'s strong quote character (e.g. \' under PowerShell and bash).'),
-							nls.localize('JsonSchema.tasks.quoting.weak', 'Quotes the argument using the shell\'s weak quote character (e.g. " under PowerShell and bash).'),
+							nls.localize(
+								'JsonSchema.tasks.quoting.escape',
+								"Escapes characters using the shell's escape character (e.g. ` under PowerShell and \\ under bash)."
+							),
+							nls.localize(
+								'JsonSchema.tasks.quoting.strong',
+								"Quotes the argument using the shell's strong quote character (e.g. ' under PowerShell and bash)."
+							),
+							nls.localize(
+								'JsonSchema.tasks.quoting.weak',
+								'Quotes the argument using the shell\'s weak quote character (e.g. " under PowerShell and bash).'
+							)
 						],
 						default: 'strong',
 						description: nls.localize('JsonSchema.args.quotesString.quote', 'How the argument value should be quoted.')
 					}
 				}
-
 			}
 		]
 	},
@@ -364,13 +417,16 @@ const label: IJSONSchema = {
 const version: IJSONSchema = {
 	type: 'string',
 	enum: ['2.0.0'],
-	description: nls.localize('JsonSchema.version', 'The config\'s version number.')
+	description: nls.localize('JsonSchema.version', "The config's version number.")
 };
 
 const identifier: IJSONSchema = {
 	type: 'string',
 	description: nls.localize('JsonSchema.tasks.identifier', 'A user defined identifier to reference the task in launch.json or a dependsOn clause.'),
-	deprecationMessage: nls.localize('JsonSchema.tasks.identifier.deprecated', 'User defined identifiers are deprecated. For custom task use the name as a reference and for tasks provided by extensions use their defined task identifier.')
+	deprecationMessage: nls.localize(
+		'JsonSchema.tasks.identifier.deprecated',
+		'User defined identifiers are deprecated. For custom task use the name as a reference and for tasks provided by extensions use their defined task identifier.'
+	)
 };
 
 const runOptions: IJSONSchema = {
@@ -385,7 +441,10 @@ const runOptions: IJSONSchema = {
 		runOn: {
 			type: 'string',
 			enum: ['default', 'folderOpen', 'worktreeCreated'],
-			description: nls.localize('JsonSchema.tasks.runOn', 'Configures when the task should be run. If set to folderOpen, then the task will be run automatically when the folder is opened. If set to worktreeCreated, then the task will be run automatically when an Agent Session worktree is created.'),
+			description: nls.localize(
+				'JsonSchema.tasks.runOn',
+				'Configures when the task should be run. If set to folderOpen, then the task will be run automatically when the folder is opened. If set to worktreeCreated, then the task will be run automatically when an Agent Session worktree is created.'
+			),
 			default: 'default'
 		},
 		instanceLimit: {
@@ -401,13 +460,13 @@ const runOptions: IJSONSchema = {
 				nls.localize('JsonSchema.tasks.instancePolicy.terminateOldest', 'Terminates the oldest instance.'),
 				nls.localize('JsonSchema.tasks.instancePolicy.prompt', 'Asks which instance to terminate.'),
 				nls.localize('JsonSchema.tasks.instancePolicy.warn', 'Does nothing but warns that the instance limit has been reached.'),
-				nls.localize('JsonSchema.tasks.instancePolicy.silent', 'Does nothing.'),
+				nls.localize('JsonSchema.tasks.instancePolicy.silent', 'Does nothing.')
 			],
 			description: nls.localize('JsonSchema.tasks.instancePolicy', 'Policy to apply when instance limit is reached.'),
 			default: 'prompt'
 		}
 	},
-	description: nls.localize('JsonSchema.tasks.runOptions', 'The task\'s run related options')
+	description: nls.localize('JsonSchema.tasks.runOptions', "The task's run related options")
 };
 
 const commonSchemaDefinitions = commonSchema.definitions!;
@@ -425,8 +484,8 @@ const taskConfiguration: IJSONSchema = {
 		},
 		taskName: {
 			type: 'string',
-			description: nls.localize('JsonSchema.tasks.taskName', 'The task\'s name'),
-			deprecationMessage: nls.localize('JsonSchema.tasks.taskName.deprecated', 'The task\'s name property is deprecated. Use the label property instead.')
+			description: nls.localize('JsonSchema.tasks.taskName', "The task's name"),
+			deprecationMessage: nls.localize('JsonSchema.tasks.taskName.deprecated', "The task's name property is deprecated. Use the label property instead.")
 		},
 		identifier: Objects.deepClone(identifier),
 		group: Objects.deepClone(group),
@@ -447,12 +506,15 @@ const taskConfiguration: IJSONSchema = {
 		options: options,
 		problemMatcher: {
 			$ref: '#/definitions/problemMatcherType',
-			description: nls.localize('JsonSchema.tasks.matchers', 'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.')
+			description: nls.localize(
+				'JsonSchema.tasks.matchers',
+				'The problem matcher(s) to use. Can either be a string or a problem matcher definition or an array of strings and problem matchers.'
+			)
 		},
 		runOptions: Objects.deepClone(runOptions),
 		dependsOn: Objects.deepClone(dependsOn),
 		dependsOrder: Objects.deepClone(dependsOrder),
-		detail: Objects.deepClone(detail),
+		detail: Objects.deepClone(detail)
 	}
 };
 
@@ -464,9 +526,11 @@ TaskDefinitionRegistry.onReady().then(() => {
 export function updateTaskDefinitions() {
 	for (const taskType of TaskDefinitionRegistry.all()) {
 		// Check that we haven't already added this task type
-		if (taskDefinitions.find(schema => {
-			return schema.properties?.type?.enum?.find ? schema.properties?.type.enum.find(element => element === taskType.taskType) : undefined;
-		})) {
+		if (
+			taskDefinitions.find(schema => {
+				return schema.properties?.type?.enum?.find ? schema.properties?.type.enum.find(element => element === taskType.taskType) : undefined;
+			})
+		) {
 			continue;
 		}
 
@@ -499,7 +563,10 @@ export function updateTaskDefinitions() {
 const customize = Objects.deepClone(taskConfiguration);
 customize.properties!.customize = {
 	type: 'string',
-	deprecationMessage: nls.localize('JsonSchema.tasks.customize.deprecated', 'The customize property is deprecated. See the 1.14 release notes on how to migrate to the new task customization approach')
+	deprecationMessage: nls.localize(
+		'JsonSchema.tasks.customize.deprecated',
+		'The customize property is deprecated. See the 1.14 release notes on how to migrate to the new task customization approach'
+	)
 };
 if (!customize.required) {
 	customize.required = [];
@@ -529,7 +596,7 @@ taskDescriptionProperties.runOptions = Objects.deepClone(runOptions);
 taskDescriptionProperties.detail = detail;
 taskDescriptionProperties.taskName.deprecationMessage = nls.localize(
 	'JsonSchema.tasks.taskName.deprecated',
-	'The task\'s name property is deprecated. Use the label property instead.'
+	"The task's name property is deprecated. Use the label property instead."
 );
 // Clone the taskDescription for process task before setting a default to prevent two defaults #115281
 const processTask = Objects.deepClone(taskDescription);

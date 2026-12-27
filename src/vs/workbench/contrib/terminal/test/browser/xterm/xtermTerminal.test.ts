@@ -32,7 +32,16 @@ import { ILifecycleService } from '../../../../../services/lifecycle/common/life
 import { TerminalInstanceColorProvider } from '../../../browser/terminalInstance.js';
 import { XtermTerminal } from '../../../browser/xterm/xtermTerminal.js';
 import { ITerminalConfiguration } from '../../../common/terminal.js';
-import { registerColors, TERMINAL_BACKGROUND_COLOR, TERMINAL_CURSOR_BACKGROUND_COLOR, TERMINAL_CURSOR_FOREGROUND_COLOR, TERMINAL_FOREGROUND_COLOR, TERMINAL_INACTIVE_SELECTION_BACKGROUND_COLOR, TERMINAL_SELECTION_BACKGROUND_COLOR, TERMINAL_SELECTION_FOREGROUND_COLOR } from '../../../common/terminalColorRegistry.js';
+import {
+	registerColors,
+	TERMINAL_BACKGROUND_COLOR,
+	TERMINAL_CURSOR_BACKGROUND_COLOR,
+	TERMINAL_CURSOR_FOREGROUND_COLOR,
+	TERMINAL_FOREGROUND_COLOR,
+	TERMINAL_INACTIVE_SELECTION_BACKGROUND_COLOR,
+	TERMINAL_SELECTION_BACKGROUND_COLOR,
+	TERMINAL_SELECTION_FOREGROUND_COLOR
+} from '../../../common/terminalColorRegistry.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { TestLifecycleService } from '../../../../../test/common/workbenchTestServices.js';
 import { TestViewDescriptorService, TestWebglAddon, TestXtermAddonImporter } from './xtermTestUtils.js';
@@ -76,7 +85,7 @@ suite('XtermTerminal', () => {
 	let lifecycleListenerCountBeforeXterm: number;
 
 	function write(data: string): Promise<void> {
-		return new Promise<void>((resolve) => {
+		return new Promise<void>(resolve => {
 			xterm.write(data, resolve);
 		});
 	}
@@ -93,9 +102,12 @@ suite('XtermTerminal', () => {
 			}
 		});
 
-		instantiationService = workbenchInstantiationService({
-			configurationService: () => configurationService
-		}, store);
+		instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () => configurationService
+			},
+			store
+		);
 		themeService = instantiationService.get(IThemeService) as TestThemeService;
 		const lifecycleService = instantiationService.get(ILifecycleService) as TestLifecycleService;
 		onWillShutdown = (lifecycleService as unknown as { _onWillShutdown: Emitter<unknown> })._onWillShutdown;
@@ -104,14 +116,22 @@ suite('XtermTerminal', () => {
 		XTermBaseCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 
 		capabilityStore = store.add(new TerminalCapabilityStore());
-		xterm = store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-			cols: 80,
-			rows: 30,
-			xtermColorProvider: { getBackgroundColor: () => undefined },
-			capabilities: capabilityStore,
-			disableShellIntegrationReporting: true,
-			xtermAddonImporter: new TestXtermAddonImporter(),
-		}, undefined));
+		xterm = store.add(
+			instantiationService.createInstance(
+				XtermTerminal,
+				undefined,
+				XTermBaseCtor,
+				{
+					cols: 80,
+					rows: 30,
+					xtermColorProvider: { getBackgroundColor: () => undefined },
+					capabilities: capabilityStore,
+					disableShellIntegrationReporting: true,
+					xtermAddonImporter: new TestXtermAddonImporter()
+				},
+				undefined
+			)
+		);
 
 		TestWebglAddon.shouldThrow = false;
 		TestWebglAddon.isEnabled = false;
@@ -133,15 +153,18 @@ suite('XtermTerminal', () => {
 			const before = Array.from({ length: 3 }, (_, lineIndex) => xterm.raw.buffer.active.getLine(lineIndex)?.isWrapped);
 			xterm.setBufferLineWrapped(1, false);
 			const after = Array.from({ length: 3 }, (_, lineIndex) => xterm.raw.buffer.active.getLine(lineIndex)?.isWrapped);
-			deepStrictEqual({
-				activeBuffer: xterm.raw.buffer.active.type,
-				before,
-				after
-			}, {
-				activeBuffer: buffer,
-				before: [false, true, true],
-				after: [false, false, true]
-			});
+			deepStrictEqual(
+				{
+					activeBuffer: xterm.raw.buffer.active.type,
+					before,
+					after
+				},
+				{
+					activeBuffer: buffer,
+					before: [false, true, true],
+					after: [false, false, true]
+				}
+			);
 		});
 	}
 
@@ -154,7 +177,9 @@ suite('XtermTerminal', () => {
 					return {
 						marker: options.marker,
 						options,
-						get isDisposed() { return isDisposed; },
+						get isDisposed() {
+							return isDisposed;
+						},
 						dispose: () => {
 							isDisposed = true;
 							for (const listener of disposeListeners) {
@@ -168,20 +193,28 @@ suite('XtermTerminal', () => {
 						},
 						onRender: (listener: (element: HTMLElement) => unknown) => {
 							listener(document.createElement('div'));
-							return { dispose() { } };
+							return { dispose() {} };
 						}
 					} as unknown as IDecoration;
 				}
 			}
 			capabilityStore = store.add(new TerminalCapabilityStore());
-			xterm = store.add(instantiationService.createInstance(XtermTerminal, undefined, TestTerminal, {
-				cols: 80,
-				rows: 30,
-				xtermColorProvider: { getBackgroundColor: () => undefined },
-				capabilities: capabilityStore,
-				disableShellIntegrationReporting: true,
-				xtermAddonImporter: new TestXtermAddonImporter(),
-			}, undefined));
+			xterm = store.add(
+				instantiationService.createInstance(
+					XtermTerminal,
+					undefined,
+					TestTerminal,
+					{
+						cols: 80,
+						rows: 30,
+						xtermColorProvider: { getBackgroundColor: () => undefined },
+						capabilities: capabilityStore,
+						disableShellIntegrationReporting: true,
+						xtermAddonImporter: new TestXtermAddonImporter()
+					},
+					undefined
+				)
+			);
 			const commandDetection = store.add(instantiationService.createInstance(CommandDetectionCapability, xterm.raw));
 			const onDidExecuteText = store.add(new Emitter<void>());
 			const partialCommandDetection = store.add(new PartialCommandDetectionCapability(xterm.raw, onDidExecuteText.event));
@@ -232,7 +265,10 @@ suite('XtermTerminal', () => {
 				strictEqual(xterm.raw.buffer.active.cursorY, 0);
 				await write('\x1b[?1049l');
 				strictEqual(xterm.raw.buffer.active.type, 'normal');
-				deepStrictEqual(Array.from({ length: xterm.raw.buffer.normal.length }, (_, i) => xterm.raw.buffer.normal.getLine(i)!.translateToString()), normalBufferLines);
+				deepStrictEqual(
+					Array.from({ length: xterm.raw.buffer.normal.length }, (_, i) => xterm.raw.buffer.normal.getLine(i)!.translateToString()),
+					normalBufferLines
+				);
 				strictEqual(commandDetection.commands.length, 1);
 				strictEqual(commandDetection.commands[0], command);
 				strictEqual(partialCommandDetection.commands.length, 1);
@@ -247,7 +283,10 @@ suite('XtermTerminal', () => {
 
 			deepStrictEqual(commandDetection.commands, []);
 			deepStrictEqual(partialCommandDetection.commands, []);
-			deepStrictEqual(invalidatedCommands.map(e => e.command), ['echo test']);
+			deepStrictEqual(
+				invalidatedCommands.map(e => e.command),
+				['echo test']
+			);
 			strictEqual(decorations.has(clearedCommandMarkerId), false);
 		});
 	}
@@ -295,20 +334,54 @@ suite('XtermTerminal', () => {
 		ok(slider);
 		const thumbY = slider.getBoundingClientRect().bottom - 1;
 		const beforeGrab = xterm.raw.buffer.active.viewportY;
-		const down = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: thumbY });
+		const down = new PointerEvent('pointerdown', {
+			bubbles: true,
+			cancelable: true,
+			pointerType: 'mouse',
+			pointerId: 1,
+			button: 0,
+			buttons: 1,
+			clientX: x,
+			clientY: thumbY
+		});
 		edgeTarget.dispatchEvent(down);
 		const afterGrab = xterm.raw.buffer.active.viewportY;
-		slider.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: thumbY + 5 }));
-		slider.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 0, clientX: x, clientY: thumbY + 5 }));
+		slider.dispatchEvent(
+			new PointerEvent('pointermove', { bubbles: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: thumbY + 5 })
+		);
+		slider.dispatchEvent(
+			new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 0, clientX: x, clientY: thumbY + 5 })
+		);
 		const afterDrag = xterm.raw.buffer.active.viewportY;
 
 		const trackY = track.getBoundingClientRect().bottom - 1;
-		const trackDown = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: trackY });
+		const trackDown = new PointerEvent('pointerdown', {
+			bubbles: true,
+			cancelable: true,
+			pointerType: 'mouse',
+			pointerId: 1,
+			button: 0,
+			buttons: 1,
+			clientX: x,
+			clientY: trackY
+		});
 		edgeTarget.dispatchEvent(trackDown);
 		const paged = xterm.raw.buffer.active.viewportY > afterDrag;
-		track.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 0, clientX: x, clientY: trackY }));
+		track.dispatchEvent(
+			new PointerEvent('pointerup', { bubbles: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 0, clientX: x, clientY: trackY })
+		);
 
-		deepStrictEqual({ revealed, trackClickHandled: trackDown.defaultPrevented, paged, dragHandled: down.defaultPrevented, jumped: afterGrab !== beforeGrab, scrolled: afterDrag > afterGrab }, { revealed: true, trackClickHandled: true, paged: true, dragHandled: true, jumped: false, scrolled: true });
+		deepStrictEqual(
+			{
+				revealed,
+				trackClickHandled: trackDown.defaultPrevented,
+				paged,
+				dragHandled: down.defaultPrevented,
+				jumped: afterGrab !== beforeGrab,
+				scrolled: afterDrag > afterGrab
+			},
+			{ revealed: true, trackClickHandled: true, paged: true, dragHandled: true, jumped: false, scrolled: true }
+		);
 	});
 
 	test('keeps the terminal scrollbar visible when moving from the edge into terminal content', async () => {
@@ -358,7 +431,16 @@ suite('XtermTerminal', () => {
 		const y = bounds.top + 10;
 		const edgeTarget = document.elementFromPoint(x, y);
 		ok(edgeTarget);
-		const down = new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerType: 'mouse', pointerId: 1, button: 0, buttons: 1, clientX: x, clientY: y });
+		const down = new PointerEvent('pointerdown', {
+			bubbles: true,
+			cancelable: true,
+			pointerType: 'mouse',
+			pointerId: 1,
+			button: 0,
+			buttons: 1,
+			clientX: x,
+			clientY: y
+		});
 		edgeTarget.dispatchEvent(down);
 
 		deepStrictEqual(down.defaultPrevented, false);
@@ -370,11 +452,13 @@ suite('XtermTerminal', () => {
 				...defaultTerminalConfig,
 				...configuration
 			});
-			configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(section: string): boolean {
-					return section.startsWith('terminal.integrated');
-				}
-			});
+			configurationService.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(section: string): boolean {
+						return section.startsWith('terminal.integrated');
+					}
+				})()
+			);
 		}
 
 		function setFontRendering(fontRendering: ITerminalConfiguration['fontRendering']): Promise<void> {
@@ -391,25 +475,31 @@ suite('XtermTerminal', () => {
 
 		test('inherits the workbench font policy by default', () => {
 			attach();
-			deepStrictEqual({
-				grayscaleClass: xterm.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
-				allowTransparency: xterm.raw.options.allowTransparency
-			}, {
-				grayscaleClass: false,
-				allowTransparency: false
-			});
+			deepStrictEqual(
+				{
+					grayscaleClass: xterm.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
+					allowTransparency: xterm.raw.options.allowTransparency
+				},
+				{
+					grayscaleClass: false,
+					allowTransparency: false
+				}
+			);
 		});
 
 		test('applies the configured policy when the terminal is opened', async () => {
 			await setFontRendering('grayscale');
 			attach();
-			deepStrictEqual({
-				grayscaleClass: xterm.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
-				allowTransparency: xterm.raw.options.allowTransparency
-			}, {
-				grayscaleClass: isMacintosh,
-				allowTransparency: false
-			});
+			deepStrictEqual(
+				{
+					grayscaleClass: xterm.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
+					allowTransparency: xterm.raw.options.allowTransparency
+				},
+				{
+					grayscaleClass: isMacintosh,
+					allowTransparency: false
+				}
+			);
 		});
 
 		test('restores the inherited policy when the optional setting is unset', async () => {
@@ -417,15 +507,18 @@ suite('XtermTerminal', () => {
 			attach();
 			const initiallyGrayscale = xterm.raw.element!.classList.contains('terminal-font-rendering-grayscale');
 			await setFontRendering(undefined);
-			deepStrictEqual({
-				initiallyGrayscale,
-				grayscaleClass: xterm.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
-				allowTransparency: xterm.raw.options.allowTransparency
-			}, {
-				initiallyGrayscale: isMacintosh,
-				grayscaleClass: false,
-				allowTransparency: false
-			});
+			deepStrictEqual(
+				{
+					initiallyGrayscale,
+					grayscaleClass: xterm.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
+					allowTransparency: xterm.raw.options.allowTransparency
+				},
+				{
+					initiallyGrayscale: isMacintosh,
+					grayscaleClass: false,
+					allowTransparency: false
+				}
+			);
 		});
 
 		test('updates the CSS class and clears glyph bitmaps without changing font options', async () => {
@@ -444,18 +537,21 @@ suite('XtermTerminal', () => {
 			await setFontRendering('grayscale');
 			await setFontRendering('grayscale');
 			await setFontRendering('inherit');
-			deepStrictEqual({
-				statesAtRedraw,
-				allowTransparency: xterm.raw.options.allowTransparency,
-				fontFamily: xterm.raw.options.fontFamily,
-				fontSize: xterm.raw.options.fontSize,
-				fontWeight: xterm.raw.options.fontWeight,
-				theme: xterm.raw.options.theme
-			}, {
-				statesAtRedraw: isMacintosh ? [true, false] : [],
-				allowTransparency: false,
-				...initialOptions
-			});
+			deepStrictEqual(
+				{
+					statesAtRedraw,
+					allowTransparency: xterm.raw.options.allowTransparency,
+					fontFamily: xterm.raw.options.fontFamily,
+					fontSize: xterm.raw.options.fontSize,
+					fontWeight: xterm.raw.options.fontWeight,
+					theme: xterm.raw.options.theme
+				},
+				{
+					statesAtRedraw: isMacintosh ? [true, false] : [],
+					allowTransparency: false,
+					...initialOptions
+				}
+			);
 		});
 
 		test('keeps transparency controlled by images rather than font rendering', async () => {
@@ -470,34 +566,48 @@ suite('XtermTerminal', () => {
 		});
 
 		test('applies configuration changes when a detached terminal is updated', async () => {
-			const terminal = store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-				cols: 80,
-				rows: 30,
-				xtermColorProvider: { getBackgroundColor: () => undefined },
-				capabilities: store.add(new TerminalCapabilityStore()),
-				disableShellIntegrationReporting: true,
-				xtermAddonImporter: new TestXtermAddonImporter(),
-				detached: true
-			}, undefined));
+			const terminal = store.add(
+				instantiationService.createInstance(
+					XtermTerminal,
+					undefined,
+					XTermBaseCtor,
+					{
+						cols: 80,
+						rows: 30,
+						xtermColorProvider: { getBackgroundColor: () => undefined },
+						capabilities: store.add(new TerminalCapabilityStore()),
+						disableShellIntegrationReporting: true,
+						xtermAddonImporter: new TestXtermAddonImporter(),
+						detached: true
+					},
+					undefined
+				)
+			);
 			attach(terminal);
 			await setFontRendering('grayscale');
 			terminal.updateConfig();
-			deepStrictEqual({
-				grayscaleClass: terminal.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
-				allowTransparency: terminal.raw.options.allowTransparency
-			}, {
-				grayscaleClass: isMacintosh,
-				allowTransparency: false
-			});
+			deepStrictEqual(
+				{
+					grayscaleClass: terminal.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
+					allowTransparency: terminal.raw.options.allowTransparency
+				},
+				{
+					grayscaleClass: isMacintosh,
+					allowTransparency: false
+				}
+			);
 			await setFontRendering('inherit');
 			terminal.updateConfig();
-			deepStrictEqual({
-				grayscaleClass: terminal.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
-				allowTransparency: terminal.raw.options.allowTransparency
-			}, {
-				grayscaleClass: false,
-				allowTransparency: false
-			});
+			deepStrictEqual(
+				{
+					grayscaleClass: terminal.raw.element!.classList.contains('terminal-font-rendering-grayscale'),
+					allowTransparency: terminal.raw.options.allowTransparency
+				},
+				{
+					grayscaleClass: false,
+					allowTransparency: false
+				}
+			);
 		});
 	});
 
@@ -505,70 +615,96 @@ suite('XtermTerminal', () => {
 		const listenerCountAfterRegularXterm = listenerCount(onWillShutdown);
 		for (let index = 0; index < 50; index++) {
 			const capabilityStore = store.add(new TerminalCapabilityStore());
-			store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-				cols: 80,
-				rows: 30,
-				xtermColorProvider: { getBackgroundColor: () => undefined },
-				capabilities: capabilityStore,
-				disableShellIntegrationReporting: true,
-				xtermAddonImporter: new TestXtermAddonImporter(),
-				detached: true,
-			}, undefined));
+			store.add(
+				instantiationService.createInstance(
+					XtermTerminal,
+					undefined,
+					XTermBaseCtor,
+					{
+						cols: 80,
+						rows: 30,
+						xtermColorProvider: { getBackgroundColor: () => undefined },
+						capabilities: capabilityStore,
+						disableShellIntegrationReporting: true,
+						xtermAddonImporter: new TestXtermAddonImporter(),
+						detached: true
+					},
+					undefined
+				)
+			);
 		}
 
-		deepStrictEqual({
-			regularXtermListeners: listenerCountAfterRegularXterm - lifecycleListenerCountBeforeXterm,
-			detachedXtermListeners: listenerCount(onWillShutdown) - listenerCountAfterRegularXterm,
-		}, {
-			regularXtermListeners: 1,
-			detachedXtermListeners: 0,
-		});
+		deepStrictEqual(
+			{
+				regularXtermListeners: listenerCountAfterRegularXterm - lifecycleListenerCountBeforeXterm,
+				detachedXtermListeners: listenerCount(onWillShutdown) - listenerCountAfterRegularXterm
+			},
+			{
+				regularXtermListeners: 1,
+				detachedXtermListeners: 0
+			}
+		);
 	});
 
 	test('keeps a scrollback override when the configuration changes', async () => {
-		const detached = store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-			cols: 80,
-			rows: 30,
-			xtermColorProvider: { getBackgroundColor: () => undefined },
-			capabilities: store.add(new TerminalCapabilityStore()),
-			disableShellIntegrationReporting: true,
-			xtermAddonImporter: new TestXtermAddonImporter(),
-			detached: true,
-			scrollback: 5000,
-		}, undefined));
+		const detached = store.add(
+			instantiationService.createInstance(
+				XtermTerminal,
+				undefined,
+				XTermBaseCtor,
+				{
+					cols: 80,
+					rows: 30,
+					xtermColorProvider: { getBackgroundColor: () => undefined },
+					capabilities: store.add(new TerminalCapabilityStore()),
+					disableShellIntegrationReporting: true,
+					xtermAddonImporter: new TestXtermAddonImporter(),
+					detached: true,
+					scrollback: 5000
+				},
+				undefined
+			)
+		);
 		const initial = { configured: xterm.raw.options.scrollback, overridden: detached.raw.options.scrollback };
 		await configurationService.setUserConfiguration('terminal.integrated', {
 			...defaultTerminalConfig,
-			scrollback: 20,
+			scrollback: 20
 		});
-		configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-			override affectsConfiguration(section: string): boolean {
-				return section.startsWith('terminal.integrated');
-			}
-		});
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			new (class extends mock<IConfigurationChangeEvent>() {
+				override affectsConfiguration(section: string): boolean {
+					return section.startsWith('terminal.integrated');
+				}
+			})()
+		);
 		xterm.updateConfig();
 		detached.updateConfig();
 
-		deepStrictEqual({
-			initial,
-			updated: { configured: xterm.raw.options.scrollback, overridden: detached.raw.options.scrollback },
-		}, {
-			initial: { configured: 10, overridden: 5000 },
-			updated: { configured: 20, overridden: 5000 },
-		});
+		deepStrictEqual(
+			{
+				initial,
+				updated: { configured: xterm.raw.options.scrollback, overridden: detached.raw.options.scrollback }
+			},
+			{
+				initial: { configured: 10, overridden: 5000 },
+				updated: { configured: 20, overridden: 5000 }
+			}
+		);
 	});
 
 	test('keeps custom glyphs enabled when moved out of an auxiliary window', async () => {
 		await configurationService.setUserConfiguration('terminal.integrated', {
 			...defaultTerminalConfig,
 			gpuAcceleration: 'on',
-			customGlyphs: true,
+			customGlyphs: true
 		});
-		configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-			override affectsConfiguration(section: string): boolean {
-				return section.startsWith('terminal.integrated');
-			}
-		});
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			new (class extends mock<IConfigurationChangeEvent>() {
+				override affectsConfiguration(section: string): boolean {
+					return section.startsWith('terminal.integrated');
+				}
+			})()
+		);
 
 		const iframe = document.createElement('iframe');
 		document.body.appendChild(iframe);
@@ -581,7 +717,7 @@ suite('XtermTerminal', () => {
 		auxiliaryDocument.createElement = () => {
 			throw new Error('Not allowed to create elements in child window JavaScript context.');
 		};
-		store.add(toDisposable(() => auxiliaryDocument.createElement = createElement));
+		store.add(toDisposable(() => (auxiliaryDocument.createElement = createElement)));
 
 		xterm.attachToElement(auxiliaryContainer);
 		await timeout(0);
@@ -601,13 +737,15 @@ suite('XtermTerminal', () => {
 		await configurationService.setUserConfiguration('terminal.integrated', {
 			...defaultTerminalConfig,
 			gpuAcceleration: 'on',
-			customGlyphs: true,
+			customGlyphs: true
 		});
-		configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-			override affectsConfiguration(section: string): boolean {
-				return section.startsWith('terminal.integrated');
-			}
-		});
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			new (class extends mock<IConfigurationChangeEvent>() {
+				override affectsConfiguration(section: string): boolean {
+					return section.startsWith('terminal.integrated');
+				}
+			})()
+		);
 
 		const mainContainer = document.createElement('div');
 		document.body.appendChild(mainContainer);
@@ -625,7 +763,7 @@ suite('XtermTerminal', () => {
 		auxiliaryDocument.createElement = () => {
 			throw new Error('Not allowed to create elements in child window JavaScript context.');
 		};
-		store.add(toDisposable(() => auxiliaryDocument.createElement = createElement));
+		store.add(toDisposable(() => (auxiliaryDocument.createElement = createElement)));
 
 		auxiliaryContainer.appendChild(xterm.raw.element!);
 		xterm.raw.open(xterm.raw.element!);
@@ -637,11 +775,13 @@ suite('XtermTerminal', () => {
 
 	test('recreates the WebGL renderer once the terminal shows in another window, whose canvas loses its context', async () => {
 		await configurationService.setUserConfiguration('terminal.integrated', { ...defaultTerminalConfig, gpuAcceleration: 'on' });
-		configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-			override affectsConfiguration(section: string): boolean {
-				return section.startsWith('terminal.integrated');
-			}
-		});
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			new (class extends mock<IConfigurationChangeEvent>() {
+				override affectsConfiguration(section: string): boolean {
+					return section.startsWith('terminal.integrated');
+				}
+			})()
+		);
 		const mainContainer = document.createElement('div');
 		document.body.appendChild(mainContainer);
 		store.add(toDisposable(() => mainContainer.remove()));
@@ -663,7 +803,10 @@ suite('XtermTerminal', () => {
 		xterm.updateGpuRendererWindow();
 		await timeout(0);
 
-		deepStrictEqual({ created, afterMove, inTheSameWindow: TestWebglAddon.customGlyphOptions.length, enabled: TestWebglAddon.isEnabled }, { created: 1, afterMove: 2, inTheSameWindow: 2, enabled: true });
+		deepStrictEqual(
+			{ created, afterMove, inTheSameWindow: TestWebglAddon.customGlyphOptions.length, enabled: TestWebglAddon.isEnabled },
+			{ created: 1, afterMove: 2, inTheSameWindow: 2, enabled: true }
+		);
 	});
 
 	suite('getContentsAsText', () => {
@@ -720,14 +863,22 @@ suite('XtermTerminal', () => {
 			const result = xterm.getContentsAsText();
 			const lines = result.split('\n');
 			strictEqual(lines.length, xterm.raw.buffer.active.length, 'Empty terminal should have empty lines equal to buffer length');
-			strictEqual(lines.every(line => line === ''), true, 'All lines should be empty');
+			strictEqual(
+				lines.every(line => line === ''),
+				true,
+				'All lines should be empty'
+			);
 		});
 
 		test('should handle mixed content with spaces and special characters', async () => {
 			await write('hello world\r\n  indented line\r\nline with $pecial chars!@#\r\n\r\nempty line above');
 
 			const result = xterm.getContentsAsText();
-			strictEqual(result.startsWith('hello world\n  indented line\nline with $pecial chars!@#\n\nempty line above'), true, 'Should handle spaces and special characters correctly');
+			strictEqual(
+				result.startsWith('hello world\n  indented line\nline with $pecial chars!@#\n\nempty line above'),
+				true,
+				'Should handle spaces and special characters correctly'
+			);
 		});
 
 		test('should fall back to line 0 when startMarker is disposed (line === -1)', async () => {
@@ -773,7 +924,11 @@ suite('XtermTerminal', () => {
 			await write('\x1b[31mred text\x1b[0m\r\n\x1b[32mgreen text\x1b[0m');
 
 			const result = xterm.getContentsAsText();
-			strictEqual(result.startsWith('red text\ngreen text'), true, 'ANSI escape sequences should be filtered out, but there will be trailing empty lines');
+			strictEqual(
+				result.startsWith('red text\ngreen text'),
+				true,
+				'ANSI escape sequences should be filtered out, but there will be trailing empty lines'
+			);
 		});
 	});
 
@@ -807,28 +962,38 @@ suite('XtermTerminal', () => {
 				[PANEL_BACKGROUND]: '#112233',
 				[SIDE_BAR_BACKGROUND]: '#101010',
 				[MODERN_SIDE_BAR_BACKGROUND]: '#ff000080',
-				'editor.background': '#abcdef',
+				'editor.background': '#abcdef'
 			});
 			themeService.setTheme(theme);
-			xterm = store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-				cols: 80,
-				rows: 30,
-				xtermAddonImporter: new TestXtermAddonImporter(),
-				xtermColorProvider: provider,
-				capabilities: store.add(new TerminalCapabilityStore()),
-				disableShellIntegrationReporting: true,
-			}, undefined));
+			xterm = store.add(
+				instantiationService.createInstance(
+					XtermTerminal,
+					undefined,
+					XTermBaseCtor,
+					{
+						cols: 80,
+						rows: 30,
+						xtermAddonImporter: new TestXtermAddonImporter(),
+						xtermColorProvider: provider,
+						capabilities: store.add(new TerminalCapabilityStore()),
+						disableShellIntegrationReporting: true
+					},
+					undefined
+				)
+			);
 			const read = () => xterm.raw.options.theme?.background;
 			const panel = read();
 			viewDescriptorService.moveTerminalToLocation(ViewContainerLocation.Sidebar);
 			xterm.updateTheme();
 			const legacy = read();
 			await configurationService.setUserConfiguration(LayoutSettings.MODERN_UI, true);
-			configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(section: string): boolean {
-					return section === LayoutSettings.MODERN_UI;
-				}
-			});
+			configurationService.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(section: string): boolean {
+						return section === LayoutSettings.MODERN_UI;
+					}
+				})()
+			);
 			const modern = read();
 			themeService.setTheme(new TestColorTheme({ [SIDE_BAR_BACKGROUND]: '#101010' }));
 			const unset = read();
@@ -847,73 +1012,98 @@ suite('XtermTerminal', () => {
 			const explicitTerminal = read();
 			themeService.setTheme(theme);
 			await configurationService.setUserConfiguration(LayoutSettings.MODERN_UI, false);
-			configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-				override affectsConfiguration(section: string): boolean {
-					return section === LayoutSettings.MODERN_UI;
+			configurationService.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(section: string): boolean {
+						return section === LayoutSettings.MODERN_UI;
+					}
+				})()
+			);
+			deepStrictEqual(
+				{ panel, legacy, modern, unset, sessions, auxiliary, editor, explicitTerminal, restored: read() },
+				{
+					panel: '#112233',
+					legacy: '#101010',
+					modern: '#870707',
+					unset: '#101010',
+					sessions: '#101010',
+					auxiliary: '#870707',
+					editor: '#abcdef',
+					explicitTerminal: '#123456',
+					restored: '#101010'
 				}
-			});
-			deepStrictEqual({ panel, legacy, modern, unset, sessions, auxiliary, editor, explicitTerminal, restored: read() }, {
-				panel: '#112233',
-				legacy: '#101010',
-				modern: '#870707',
-				unset: '#101010',
-				sessions: '#101010',
-				auxiliary: '#870707',
-				editor: '#abcdef',
-				explicitTerminal: '#123456',
-				restored: '#101010',
-			});
+			);
 		});
 
 		test('should apply correct background color based on getBackgroundColor', () => {
-			themeService.setTheme(new TestColorTheme({
-				[PANEL_BACKGROUND]: '#ff0000',
-				[SIDE_BAR_BACKGROUND]: '#00ff00'
-			}));
-			xterm = store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-				cols: 80,
-				rows: 30,
-				xtermAddonImporter: new TestXtermAddonImporter(),
-				xtermColorProvider: { getBackgroundColor: () => new Color(new RGBA(255, 0, 0)) },
-				capabilities: store.add(new TerminalCapabilityStore()),
-				disableShellIntegrationReporting: true,
-			}, undefined));
+			themeService.setTheme(
+				new TestColorTheme({
+					[PANEL_BACKGROUND]: '#ff0000',
+					[SIDE_BAR_BACKGROUND]: '#00ff00'
+				})
+			);
+			xterm = store.add(
+				instantiationService.createInstance(
+					XtermTerminal,
+					undefined,
+					XTermBaseCtor,
+					{
+						cols: 80,
+						rows: 30,
+						xtermAddonImporter: new TestXtermAddonImporter(),
+						xtermColorProvider: { getBackgroundColor: () => new Color(new RGBA(255, 0, 0)) },
+						capabilities: store.add(new TerminalCapabilityStore()),
+						disableShellIntegrationReporting: true
+					},
+					undefined
+				)
+			);
 			strictEqual(xterm.raw.options.theme?.background, '#ff0000');
 		});
 		test('should react to and apply theme changes', () => {
-			themeService.setTheme(new TestColorTheme({
-				[TERMINAL_BACKGROUND_COLOR]: '#000100',
-				[TERMINAL_FOREGROUND_COLOR]: '#000200',
-				[TERMINAL_CURSOR_FOREGROUND_COLOR]: '#000300',
-				[TERMINAL_CURSOR_BACKGROUND_COLOR]: '#000400',
-				[TERMINAL_SELECTION_BACKGROUND_COLOR]: '#000500',
-				[TERMINAL_INACTIVE_SELECTION_BACKGROUND_COLOR]: '#000600',
-				[TERMINAL_SELECTION_FOREGROUND_COLOR]: undefined,
-				'terminal.ansiBlack': '#010000',
-				'terminal.ansiRed': '#020000',
-				'terminal.ansiGreen': '#030000',
-				'terminal.ansiYellow': '#040000',
-				'terminal.ansiBlue': '#050000',
-				'terminal.ansiMagenta': '#060000',
-				'terminal.ansiCyan': '#070000',
-				'terminal.ansiWhite': '#080000',
-				'terminal.ansiBrightBlack': '#090000',
-				'terminal.ansiBrightRed': '#100000',
-				'terminal.ansiBrightGreen': '#110000',
-				'terminal.ansiBrightYellow': '#120000',
-				'terminal.ansiBrightBlue': '#130000',
-				'terminal.ansiBrightMagenta': '#140000',
-				'terminal.ansiBrightCyan': '#150000',
-				'terminal.ansiBrightWhite': '#160000',
-			}));
-			xterm = store.add(instantiationService.createInstance(XtermTerminal, undefined, XTermBaseCtor, {
-				cols: 80,
-				rows: 30,
-				xtermAddonImporter: new TestXtermAddonImporter(),
-				xtermColorProvider: { getBackgroundColor: () => undefined },
-				capabilities: store.add(new TerminalCapabilityStore()),
-				disableShellIntegrationReporting: true
-			}, undefined));
+			themeService.setTheme(
+				new TestColorTheme({
+					[TERMINAL_BACKGROUND_COLOR]: '#000100',
+					[TERMINAL_FOREGROUND_COLOR]: '#000200',
+					[TERMINAL_CURSOR_FOREGROUND_COLOR]: '#000300',
+					[TERMINAL_CURSOR_BACKGROUND_COLOR]: '#000400',
+					[TERMINAL_SELECTION_BACKGROUND_COLOR]: '#000500',
+					[TERMINAL_INACTIVE_SELECTION_BACKGROUND_COLOR]: '#000600',
+					[TERMINAL_SELECTION_FOREGROUND_COLOR]: undefined,
+					'terminal.ansiBlack': '#010000',
+					'terminal.ansiRed': '#020000',
+					'terminal.ansiGreen': '#030000',
+					'terminal.ansiYellow': '#040000',
+					'terminal.ansiBlue': '#050000',
+					'terminal.ansiMagenta': '#060000',
+					'terminal.ansiCyan': '#070000',
+					'terminal.ansiWhite': '#080000',
+					'terminal.ansiBrightBlack': '#090000',
+					'terminal.ansiBrightRed': '#100000',
+					'terminal.ansiBrightGreen': '#110000',
+					'terminal.ansiBrightYellow': '#120000',
+					'terminal.ansiBrightBlue': '#130000',
+					'terminal.ansiBrightMagenta': '#140000',
+					'terminal.ansiBrightCyan': '#150000',
+					'terminal.ansiBrightWhite': '#160000'
+				})
+			);
+			xterm = store.add(
+				instantiationService.createInstance(
+					XtermTerminal,
+					undefined,
+					XTermBaseCtor,
+					{
+						cols: 80,
+						rows: 30,
+						xtermAddonImporter: new TestXtermAddonImporter(),
+						xtermColorProvider: { getBackgroundColor: () => undefined },
+						capabilities: store.add(new TerminalCapabilityStore()),
+						disableShellIntegrationReporting: true
+					},
+					undefined
+				)
+			);
 			deepStrictEqual(xterm.raw.options.theme, {
 				background: undefined,
 				foreground: '#000200',
@@ -941,33 +1131,35 @@ suite('XtermTerminal', () => {
 				brightBlue: '#130000',
 				brightMagenta: '#140000',
 				brightCyan: '#150000',
-				brightWhite: '#160000',
+				brightWhite: '#160000'
 			});
-			themeService.setTheme(new TestColorTheme({
-				[TERMINAL_BACKGROUND_COLOR]: '#00010f',
-				[TERMINAL_FOREGROUND_COLOR]: '#00020f',
-				[TERMINAL_CURSOR_FOREGROUND_COLOR]: '#00030f',
-				[TERMINAL_CURSOR_BACKGROUND_COLOR]: '#00040f',
-				[TERMINAL_SELECTION_BACKGROUND_COLOR]: '#00050f',
-				[TERMINAL_INACTIVE_SELECTION_BACKGROUND_COLOR]: '#00060f',
-				[TERMINAL_SELECTION_FOREGROUND_COLOR]: '#00070f',
-				'terminal.ansiBlack': '#01000f',
-				'terminal.ansiRed': '#02000f',
-				'terminal.ansiGreen': '#03000f',
-				'terminal.ansiYellow': '#04000f',
-				'terminal.ansiBlue': '#05000f',
-				'terminal.ansiMagenta': '#06000f',
-				'terminal.ansiCyan': '#07000f',
-				'terminal.ansiWhite': '#08000f',
-				'terminal.ansiBrightBlack': '#09000f',
-				'terminal.ansiBrightRed': '#10000f',
-				'terminal.ansiBrightGreen': '#11000f',
-				'terminal.ansiBrightYellow': '#12000f',
-				'terminal.ansiBrightBlue': '#13000f',
-				'terminal.ansiBrightMagenta': '#14000f',
-				'terminal.ansiBrightCyan': '#15000f',
-				'terminal.ansiBrightWhite': '#16000f',
-			}));
+			themeService.setTheme(
+				new TestColorTheme({
+					[TERMINAL_BACKGROUND_COLOR]: '#00010f',
+					[TERMINAL_FOREGROUND_COLOR]: '#00020f',
+					[TERMINAL_CURSOR_FOREGROUND_COLOR]: '#00030f',
+					[TERMINAL_CURSOR_BACKGROUND_COLOR]: '#00040f',
+					[TERMINAL_SELECTION_BACKGROUND_COLOR]: '#00050f',
+					[TERMINAL_INACTIVE_SELECTION_BACKGROUND_COLOR]: '#00060f',
+					[TERMINAL_SELECTION_FOREGROUND_COLOR]: '#00070f',
+					'terminal.ansiBlack': '#01000f',
+					'terminal.ansiRed': '#02000f',
+					'terminal.ansiGreen': '#03000f',
+					'terminal.ansiYellow': '#04000f',
+					'terminal.ansiBlue': '#05000f',
+					'terminal.ansiMagenta': '#06000f',
+					'terminal.ansiCyan': '#07000f',
+					'terminal.ansiWhite': '#08000f',
+					'terminal.ansiBrightBlack': '#09000f',
+					'terminal.ansiBrightRed': '#10000f',
+					'terminal.ansiBrightGreen': '#11000f',
+					'terminal.ansiBrightYellow': '#12000f',
+					'terminal.ansiBrightBlue': '#13000f',
+					'terminal.ansiBrightMagenta': '#14000f',
+					'terminal.ansiBrightCyan': '#15000f',
+					'terminal.ansiBrightWhite': '#16000f'
+				})
+			);
 			deepStrictEqual(xterm.raw.options.theme, {
 				background: undefined,
 				foreground: '#00020f',
@@ -995,7 +1187,7 @@ suite('XtermTerminal', () => {
 				brightBlue: '#13000f',
 				brightMagenta: '#14000f',
 				brightCyan: '#15000f',
-				brightWhite: '#16000f',
+				brightWhite: '#16000f'
 			});
 		});
 	});

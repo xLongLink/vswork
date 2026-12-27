@@ -19,8 +19,8 @@ suite('Chat network configuration', () => {
 			Object.entries(chatNetworkDomainConfigurationProperties).map(([key, setting]) => ({ key, tags: setting.tags })),
 			[
 				{ key: AgentNetworkDomainSettingId.AllowedNetworkDomains, tags: ['chatPermissions'] },
-				{ key: AgentNetworkDomainSettingId.DeniedNetworkDomains, tags: ['chatPermissions'] },
-			],
+				{ key: AgentNetworkDomainSettingId.DeniedNetworkDomains, tags: ['chatPermissions'] }
+			]
 		);
 	});
 
@@ -28,15 +28,17 @@ suite('Chat network configuration', () => {
 		const presentation = chatNetworkDomainConfigurationProperties[AgentNetworkDomainSettingId.AllowedNetworkDomains].managedSettingsPresentation!;
 		const consoleWarn = stub(console, 'warn');
 		try {
-			const values = [undefined, '["example.com"]', '[]', '', '[', 'null', '{}', '[123]', true, 123]
-				.map(value => presentation(() => value));
-			assert.deepStrictEqual({
-				values,
-				warnings: consoleWarn.callCount,
-			}, {
-				values: [undefined, ['example.com'], [], undefined, undefined, undefined, undefined, undefined, undefined, undefined],
-				warnings: 7,
-			});
+			const values = [undefined, '["example.com"]', '[]', '', '[', 'null', '{}', '[123]', true, 123].map(value => presentation(() => value));
+			assert.deepStrictEqual(
+				{
+					values,
+					warnings: consoleWarn.callCount
+				},
+				{
+					values: [undefined, ['example.com'], [], undefined, undefined, undefined, undefined, undefined, undefined, undefined],
+					warnings: 7
+				}
+			);
 		} finally {
 			consoleWarn.restore();
 		}
@@ -45,21 +47,24 @@ suite('Chat network configuration', () => {
 	test('orders sandbox domain settings after user-configured paths and preserves policy names', () => {
 		const properties = {
 			...terminalContribConfiguration,
-			...chatNetworkDomainConfigurationProperties,
+			...chatNetworkDomainConfigurationProperties
 		};
-		assert.deepStrictEqual([
-			AgentSandboxSettingId.AgentSandboxUserConfiguredPaths,
-			AgentNetworkDomainSettingId.AllowedNetworkDomains,
-			AgentNetworkDomainSettingId.DeniedNetworkDomains,
-		].map(key => ({
-			key,
-			order: properties[key].order,
-			policy: properties[key].policy?.name,
-		})), [
-			{ key: 'chat.agent.sandbox.fileSystem.userConfiguredPaths', order: 65, policy: undefined },
-			{ key: 'chat.agent.sandbox.network.allowedDomains', order: 66, policy: 'ChatAgentAllowedNetworkDomains' },
-			{ key: 'chat.agent.sandbox.network.deniedDomains', order: 67, policy: 'ChatAgentDeniedNetworkDomains' },
-		]);
+		assert.deepStrictEqual(
+			[
+				AgentSandboxSettingId.AgentSandboxUserConfiguredPaths,
+				AgentNetworkDomainSettingId.AllowedNetworkDomains,
+				AgentNetworkDomainSettingId.DeniedNetworkDomains
+			].map(key => ({
+				key,
+				order: properties[key].order,
+				policy: properties[key].policy?.name
+			})),
+			[
+				{ key: 'chat.agent.sandbox.fileSystem.userConfiguredPaths', order: 65, policy: undefined },
+				{ key: 'chat.agent.sandbox.network.allowedDomains', order: 66, policy: 'ChatAgentAllowedNetworkDomains' },
+				{ key: 'chat.agent.sandbox.network.deniedDomains', order: 67, policy: 'ChatAgentDeniedNetworkDomains' }
+			]
+		);
 	});
 
 	test('does not log malformed managed allowed hosts or parse errors', () => {
@@ -67,10 +72,13 @@ suite('Chat network configuration', () => {
 		const consoleWarn = stub(console, 'warn');
 		try {
 			const value = presentation(() => 'private.enterprise.example');
-			assert.deepStrictEqual({ value, warnings: consoleWarn.args }, {
-				value: undefined,
-				warnings: [['Failed to parse managed sandbox allowed hosts; ignoring the presentation override.']],
-			});
+			assert.deepStrictEqual(
+				{ value, warnings: consoleWarn.args },
+				{
+					value: undefined,
+					warnings: [['Failed to parse managed sandbox allowed hosts; ignoring the presentation override.']]
+				}
+			);
 		} finally {
 			consoleWarn.restore();
 		}
@@ -78,21 +86,27 @@ suite('Chat network configuration', () => {
 
 	for (const [oldKey, newKey] of [
 		['chat.agent.allowedNetworkDomains', AgentNetworkDomainSettingId.AllowedNetworkDomains],
-		['chat.agent.deniedNetworkDomains', AgentNetworkDomainSettingId.DeniedNetworkDomains],
+		['chat.agent.deniedNetworkDomains', AgentNetworkDomainSettingId.DeniedNetworkDomains]
 	]) {
 		test(`migrates ${oldKey} including application settings without overwriting the new key`, async () => {
 			const migration = chatNetworkDomainConfigurationMigrations.find(migration => migration.key === oldKey);
-			assert.deepStrictEqual({
-				includeApplication: migration?.includeApplication,
-				migrated: await migration?.migrateFn(['example.com'], () => undefined),
-				preserved: await migration?.migrateFn(['example.com'], () => ['existing.com']),
-				preservedEmpty: await migration?.migrateFn(['example.com'], () => []),
-			}, {
-				includeApplication: true,
-				migrated: [[oldKey, { value: undefined }], [newKey, { value: ['example.com'] }]],
-				preserved: [[oldKey, { value: undefined }]],
-				preservedEmpty: [[oldKey, { value: undefined }]],
-			});
+			assert.deepStrictEqual(
+				{
+					includeApplication: migration?.includeApplication,
+					migrated: await migration?.migrateFn(['example.com'], () => undefined),
+					preserved: await migration?.migrateFn(['example.com'], () => ['existing.com']),
+					preservedEmpty: await migration?.migrateFn(['example.com'], () => [])
+				},
+				{
+					includeApplication: true,
+					migrated: [
+						[oldKey, { value: undefined }],
+						[newKey, { value: ['example.com'] }]
+					],
+					preserved: [[oldKey, { value: undefined }]],
+					preservedEmpty: [[oldKey, { value: undefined }]]
+				}
+			);
 		});
 	}
 });

@@ -21,14 +21,15 @@ import { IContentPart, IEditorGroupsService, IEditorPart } from '../../../../ser
 import { createEditorParts, registerTestEditor, TestEditorParts, TestFileEditorInput, workbenchInstantiationService } from '../../workbenchTestServices.js';
 
 suite('Editor Part Actions', () => {
-
 	const TEST_EDITOR_ID = 'MyFileEditorForEditorPartActions';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForEditorPartActions';
 
 	const disposables = new DisposableStore();
 
 	setup(() => {
-		disposables.add(registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID));
+		disposables.add(
+			registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID)
+		);
 	});
 
 	teardown(() => {
@@ -41,15 +42,30 @@ suite('Editor Part Actions', () => {
 		const container = mainWindow.document.body.appendChild(mainWindow.document.createElement('div'));
 		const part = parts.createEditorPart({ container, label });
 		part.layout(800, 600, 0, 0);
-		disposables.add({ dispose: () => { part.close(); container.remove(); } });
+		disposables.add({
+			dispose: () => {
+				part.close();
+				container.remove();
+			}
+		});
 
 		return part;
 	}
 
 	test('Move Editor to Part offers the other parts of the window and moves the active editor into the picked one', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
-		instantiationService.stub(IAuxiliaryWindowService, new class extends mock<IAuxiliaryWindowService>() { override getWindow() { return undefined; } }());
+		instantiationService.stub(
+			IAuxiliaryWindowService,
+			new (class extends mock<IAuxiliaryWindowService>() {
+				override getWindow() {
+					return undefined;
+				}
+			})()
+		);
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
 
@@ -70,10 +86,13 @@ suite('Editor Part Actions', () => {
 
 		await instantiationService.invokeFunction(accessor => new MoveEditorToPartAction().run(accessor));
 
-		assert.deepStrictEqual({ offered, inSide: side.activeGroup.contains(file), inBottom: bottom.activeGroup.contains(file) }, {
-			offered: ['Part', 'Bottom'], // the main part of the window has no name or editors here
-			inSide: false,
-			inBottom: true
-		});
+		assert.deepStrictEqual(
+			{ offered, inSide: side.activeGroup.contains(file), inBottom: bottom.activeGroup.contains(file) },
+			{
+				offered: ['Part', 'Bottom'], // the main part of the window has no name or editors here
+				inSide: false,
+				inBottom: true
+			}
+		);
 	});
 });

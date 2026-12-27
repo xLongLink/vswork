@@ -13,7 +13,14 @@ import { CommandsRegistry } from '../../../../../platform/commands/common/comman
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
 import { IProgressService } from '../../../../../platform/progress/common/progress.js';
-import { IQuickInputHideEvent, IQuickInputService, IQuickPick, IQuickPickDidAcceptEvent, IQuickPickItem, QuickInputHideReason } from '../../../../../platform/quickinput/common/quickInput.js';
+import {
+	IQuickInputHideEvent,
+	IQuickInputService,
+	IQuickPick,
+	IQuickPickDidAcceptEvent,
+	IQuickPickItem,
+	QuickInputHideReason
+} from '../../../../../platform/quickinput/common/quickInput.js';
 import { ICanvasReference } from '../../../../../workbench/common/canvasReference.js';
 import { IPinnedCanvasService } from '../../../../../workbench/contrib/sessions/browser/pinnedCanvases.js';
 import { ISessionsListModelService } from '../../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
@@ -28,7 +35,14 @@ import '../../electron-browser/newCanvasSessionAction.js';
 suite('NewCanvasSessionAction', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	const canvas: ISessionCanvasDefinition = { canvasId: 'plan', extensionId: 'user:agent-plan', extensionSource: 'user', displayName: 'Agent Plan', description: '', requiresInput: false };
+	const canvas: ISessionCanvasDefinition = {
+		canvasId: 'plan',
+		extensionId: 'user:agent-plan',
+		extensionSource: 'user',
+		displayName: 'Agent Plan',
+		description: '',
+		requiresInput: false
+	};
 
 	/**
 	 * Starts a session with a canvas, which the session that opening the canvas starts replaces under the ID `committed`,
@@ -41,7 +55,12 @@ suite('NewCanvasSessionAction', () => {
 		const accepted = store.add(new Emitter<IQuickPickDidAcceptEvent>());
 		const hidden = store.add(new Emitter<IQuickInputHideEvent>());
 		const committed = upcastPartial<ISession>({ sessionId: 'committed', resource: URI.parse('session:/committed') });
-		const reference: ICanvasReference = { providerId: 'local-agent-host', session: committed.resource, chat: URI.parse('chat:/committed'), canvas: URI.parse('ahp-canvas:/plan') };
+		const reference: ICanvasReference = {
+			providerId: 'local-agent-host',
+			session: committed.resource,
+			chat: URI.parse('chat:/committed'),
+			canvas: URI.parse('ahp-canvas:/plan')
+		};
 		const picker = upcastPartial<IQuickPick<IQuickPickItem & { readonly canvas?: ISessionCanvasDefinition }>>({
 			items: [],
 			activeItems: [],
@@ -53,41 +72,79 @@ suite('NewCanvasSessionAction', () => {
 				accepted.fire({ inBackground: false });
 			},
 			hide: () => hidden.fire({ reason: QuickInputHideReason.Gesture }),
-			dispose: () => { },
+			dispose: () => {}
 		});
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(ISessionCanvasCatalogService, upcastPartial<ISessionCanvasCatalogService>({ entries: constObservable([canvas]), replace: () => { } }));
-		instantiationService.stub(IQuickInputService, upcastPartial<IQuickInputService>({ createQuickPick: (() => picker) as IQuickInputService['createQuickPick'] }));
-		instantiationService.stub(INotificationService, upcastPartial<INotificationService>({ error: message => { calls.push(`error ${message}`); } }));
-		instantiationService.stub(IProgressService, upcastPartial<IProgressService>({ withProgress: (_options, task) => task({ report: () => { } }) }));
-		instantiationService.stub(ISessionsListModelService, upcastPartial<ISessionsListModelService>({
-			hideCanvasSessionById: sessionId => { calls.push(`hide ${sessionId}`); },
-			showCanvasSessionById: sessionId => { calls.push(`list ${sessionId}`); },
-		}));
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			onDidReplaceSession: replaced.event,
-			createCanvasDraft: () => ({
-				sessionId: 'draft',
-				canvases: Promise.resolve([canvas]),
-				open: async () => {
-					calls.push('open');
-					if (outcome === 'failedBeforeStart') {
-						throw new Error('no runtime');
-					}
-					replaced.fire({ from: upcastPartial<ISession>({ sessionId: 'draft' }), to: committed });
-					if (outcome === 'failedAfterStart') {
-						throw new Error('not published');
-					}
-					return outcome === 'disposed' ? undefined : { object: reference, dispose: () => calls.push('release') };
+		instantiationService.stub(
+			ISessionCanvasCatalogService,
+			upcastPartial<ISessionCanvasCatalogService>({ entries: constObservable([canvas]), replace: () => {} })
+		);
+		instantiationService.stub(
+			IQuickInputService,
+			upcastPartial<IQuickInputService>({ createQuickPick: (() => picker) as IQuickInputService['createQuickPick'] })
+		);
+		instantiationService.stub(
+			INotificationService,
+			upcastPartial<INotificationService>({
+				error: message => {
+					calls.push(`error ${message}`);
+				}
+			})
+		);
+		instantiationService.stub(IProgressService, upcastPartial<IProgressService>({ withProgress: (_options, task) => task({ report: () => {} }) }));
+		instantiationService.stub(
+			ISessionsListModelService,
+			upcastPartial<ISessionsListModelService>({
+				hideCanvasSessionById: sessionId => {
+					calls.push(`hide ${sessionId}`);
 				},
-				dispose: () => calls.push('dispose draft'),
-			}),
-		}));
-		instantiationService.stub(IPinnedCanvasService, upcastPartial<IPinnedCanvasService>({
-			pin: () => { calls.push('pin'); return outcome === 'pinned'; },
-			show: async () => { calls.push('show pin'); },
-		}));
-		instantiationService.stub(ISessionsService, upcastPartial<ISessionsService>({ openSession: async resource => { calls.push(`open session ${resource}`); } }));
+				showCanvasSessionById: sessionId => {
+					calls.push(`list ${sessionId}`);
+				}
+			})
+		);
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				onDidReplaceSession: replaced.event,
+				createCanvasDraft: () => ({
+					sessionId: 'draft',
+					canvases: Promise.resolve([canvas]),
+					open: async () => {
+						calls.push('open');
+						if (outcome === 'failedBeforeStart') {
+							throw new Error('no runtime');
+						}
+						replaced.fire({ from: upcastPartial<ISession>({ sessionId: 'draft' }), to: committed });
+						if (outcome === 'failedAfterStart') {
+							throw new Error('not published');
+						}
+						return outcome === 'disposed' ? undefined : { object: reference, dispose: () => calls.push('release') };
+					},
+					dispose: () => calls.push('dispose draft')
+				})
+			})
+		);
+		instantiationService.stub(
+			IPinnedCanvasService,
+			upcastPartial<IPinnedCanvasService>({
+				pin: () => {
+					calls.push('pin');
+					return outcome === 'pinned';
+				},
+				show: async () => {
+					calls.push('show pin');
+				}
+			})
+		);
+		instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ISessionsService>({
+				openSession: async resource => {
+					calls.push(`open session ${resource}`);
+				}
+			})
+		);
 
 		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(NEW_CANVAS_SESSION_COMMAND_ID)!.handler(accessor));
 		return calls;
@@ -104,7 +161,7 @@ suite('NewCanvasSessionAction', () => {
 			notPinned: ['hide draft', 'open', 'pin', 'list committed', 'open session session:/committed', 'release', 'dispose draft'],
 			failedBeforeStart: ['hide draft', 'open', 'list draft', 'error Could not open canvas Agent Plan: no runtime', 'dispose draft'],
 			failedAfterStart: ['hide draft', 'open', 'list committed', 'error Could not open canvas Agent Plan: not published', 'dispose draft'],
-			disposed: ['hide draft', 'open', 'list committed', 'dispose draft'],
+			disposed: ['hide draft', 'open', 'list committed', 'dispose draft']
 		});
 	});
 });

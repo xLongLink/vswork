@@ -12,7 +12,6 @@ import { createDecorator } from '../../../platform/instantiation/common/instanti
 export const ITextResourceConfigurationService = createDecorator<ITextResourceConfigurationService>('textResourceConfigurationService');
 
 export interface ITextResourceConfigurationChangeEvent {
-
 	/**
 	 * All affected keys. Also includes language overrides and keys changed under language overrides.
 	 */
@@ -30,7 +29,6 @@ export interface ITextResourceConfigurationChangeEvent {
 }
 
 export interface ITextResourceConfigurationService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -73,13 +71,11 @@ export interface ITextResourceConfigurationService {
 	 * If not specified, target will be derived by checking where the configuration is defined.
 	 */
 	updateValue(resource: URI | undefined, key: string, value: unknown, configurationTarget?: ConfigurationTarget): Promise<void>;
-
 }
 
 export const ITextResourcePropertiesService = createDecorator<ITextResourcePropertiesService>('textResourcePropertiesService');
 
 export interface ITextResourcePropertiesService {
-
 	readonly _serviceBrand: undefined;
 
 	/**

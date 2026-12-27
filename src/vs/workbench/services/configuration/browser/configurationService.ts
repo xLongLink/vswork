@@ -10,19 +10,105 @@ import { equals } from '../../../../base/common/objects.js';
 import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '../../../../base/common/lifecycle.js';
 import { Queue, Barrier, Promises, Delayer, Throttler } from '../../../../base/common/async.js';
 import { IJSONContributionRegistry, Extensions as JSONExtensions } from '../../../../platform/jsonschemas/common/jsonContributionRegistry.js';
-import { IWorkspaceContextService, Workspace as BaseWorkspace, WorkbenchState, getWorkspaceScope, WorkbenchMode, IWorkspaceFolder, IWorkspaceFoldersChangeEvent, WorkspaceFolder, toWorkspaceFolder, isWorkspaceFolder, IWorkspaceFoldersWillChangeEvent, IEmptyWorkspaceIdentifier, ISingleFolderWorkspaceIdentifier, isSingleFolderWorkspaceIdentifier, isWorkspaceIdentifier, IWorkspaceIdentifier, IAnyWorkspaceIdentifier } from '../../../../platform/workspace/common/workspace.js';
+import {
+	IWorkspaceContextService,
+	Workspace as BaseWorkspace,
+	WorkbenchState,
+	getWorkspaceScope,
+	WorkbenchMode,
+	IWorkspaceFolder,
+	IWorkspaceFoldersChangeEvent,
+	WorkspaceFolder,
+	toWorkspaceFolder,
+	isWorkspaceFolder,
+	IWorkspaceFoldersWillChangeEvent,
+	IEmptyWorkspaceIdentifier,
+	ISingleFolderWorkspaceIdentifier,
+	isSingleFolderWorkspaceIdentifier,
+	isWorkspaceIdentifier,
+	IWorkspaceIdentifier,
+	IAnyWorkspaceIdentifier
+} from '../../../../platform/workspace/common/workspace.js';
 import { ConfigurationModel, ConfigurationChangeEvent, mergeChanges } from '../../../../platform/configuration/common/configurationModels.js';
-import { IConfigurationChangeEvent, ConfigurationTarget, IConfigurationOverrides, isConfigurationOverrides, IConfigurationData, IConfigurationValue, IConfigurationChange, ConfigurationTargetToString, IConfigurationUpdateOverrides, isConfigurationUpdateOverrides, IConfigurationService, IConfigurationUpdateOptions } from '../../../../platform/configuration/common/configuration.js';
+import {
+	IConfigurationChangeEvent,
+	ConfigurationTarget,
+	IConfigurationOverrides,
+	isConfigurationOverrides,
+	IConfigurationData,
+	IConfigurationValue,
+	IConfigurationChange,
+	ConfigurationTargetToString,
+	IConfigurationUpdateOverrides,
+	isConfigurationUpdateOverrides,
+	IConfigurationService,
+	IConfigurationUpdateOptions
+} from '../../../../platform/configuration/common/configuration.js';
 import { IPolicyConfiguration, NullPolicyConfiguration, PolicyConfiguration } from '../../../../platform/configuration/common/configurations.js';
 import { Configuration, createLayoutConfigurationModel, toLayoutSettings } from '../common/configurationModels.js';
-import { FOLDER_CONFIG_FOLDER_NAME, defaultSettingsSchemaId, userSettingsSchemaId, workspaceSettingsSchemaId, folderSettingsSchemaId, IConfigurationCache, machineSettingsSchemaId, LOCAL_MACHINE_SCOPES, IWorkbenchConfigurationService, RestrictedSettings, PROFILE_SCOPES, LOCAL_MACHINE_PROFILE_SCOPES, profileSettingsSchemaId, APPLY_ALL_PROFILES_SETTING, APPLICATION_SCOPES, isLayoutOverridableSetting, ILayoutSettings, getValueWithoutLayout, layoutSettingsSchemaId } from '../common/configuration.js';
+import {
+	FOLDER_CONFIG_FOLDER_NAME,
+	defaultSettingsSchemaId,
+	userSettingsSchemaId,
+	workspaceSettingsSchemaId,
+	folderSettingsSchemaId,
+	IConfigurationCache,
+	machineSettingsSchemaId,
+	LOCAL_MACHINE_SCOPES,
+	IWorkbenchConfigurationService,
+	RestrictedSettings,
+	PROFILE_SCOPES,
+	LOCAL_MACHINE_PROFILE_SCOPES,
+	profileSettingsSchemaId,
+	APPLY_ALL_PROFILES_SETTING,
+	APPLICATION_SCOPES,
+	isLayoutOverridableSetting,
+	ILayoutSettings,
+	getValueWithoutLayout,
+	layoutSettingsSchemaId
+} from '../common/configuration.js';
 import { IWorkbenchWorkspaceContextService } from '../../workspaces/common/workbenchWorkspaceContextService.js';
 import { Registry } from '../../../../platform/registry/common/platform.js';
-import { IConfigurationRegistry, Extensions, allSettings, windowSettings, resourceSettings, applicationSettings, machineSettings, machineOverridableSettings, ConfigurationScope, IConfigurationPropertySchema, keyFromOverrideIdentifiers, OVERRIDE_PROPERTY_PATTERN, resourceLanguageSettingsSchemaId, configurationDefaultsSchemaId, applicationMachineSettings, isConfigurationDefaultSourceEquals, ConfigurationDefaultSource, IConfigurationDefaults, getConfigurationExperimentName, getConfigurationKeyExperimentName } from '../../../../platform/configuration/common/configurationRegistry.js';
-import { IStoredWorkspaceFolder, isStoredWorkspaceFolder, IWorkspaceFolderCreationData, getStoredWorkspaceFolder, toWorkspaceFolders } from '../../../../platform/workspaces/common/workspaces.js';
+import {
+	IConfigurationRegistry,
+	Extensions,
+	allSettings,
+	windowSettings,
+	resourceSettings,
+	applicationSettings,
+	machineSettings,
+	machineOverridableSettings,
+	ConfigurationScope,
+	IConfigurationPropertySchema,
+	keyFromOverrideIdentifiers,
+	OVERRIDE_PROPERTY_PATTERN,
+	resourceLanguageSettingsSchemaId,
+	configurationDefaultsSchemaId,
+	applicationMachineSettings,
+	isConfigurationDefaultSourceEquals,
+	ConfigurationDefaultSource,
+	IConfigurationDefaults,
+	getConfigurationExperimentName,
+	getConfigurationKeyExperimentName
+} from '../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	IStoredWorkspaceFolder,
+	isStoredWorkspaceFolder,
+	IWorkspaceFolderCreationData,
+	getStoredWorkspaceFolder,
+	toWorkspaceFolders
+} from '../../../../platform/workspaces/common/workspaces.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
 import { ConfigurationEditing, EditableConfigurationTarget } from '../common/configurationEditing.js';
-import { WorkspaceConfiguration, FolderConfiguration, RemoteUserConfiguration, UserConfiguration, DefaultConfiguration, ApplicationConfiguration, LayoutConfiguration } from './configuration.js';
+import {
+	WorkspaceConfiguration,
+	FolderConfiguration,
+	RemoteUserConfiguration,
+	UserConfiguration,
+	DefaultConfiguration,
+	ApplicationConfiguration,
+	LayoutConfiguration
+} from './configuration.js';
 import { IJSONSchema, IJSONSchemaMap } from '../../../../base/common/jsonSchema.js';
 import { mark } from '../../../../base/common/performance.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
@@ -67,7 +153,6 @@ class Workspace extends BaseWorkspace {
 }
 
 export class WorkspaceService extends Disposable implements IWorkbenchConfigurationService, IWorkbenchWorkspaceContextService {
-
 	public _serviceBrand: undefined;
 
 	private workspace!: Workspace;
@@ -90,7 +175,9 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 	private readonly _onDidChangeConfiguration: Emitter<IConfigurationChangeEvent> = this._register(new Emitter<IConfigurationChangeEvent>());
 	public readonly onDidChangeConfiguration: Event<IConfigurationChangeEvent> = this._onDidChangeConfiguration.event;
 
-	protected readonly _onWillChangeWorkspaceFolders: Emitter<IWorkspaceFoldersWillChangeEvent> = this._register(new Emitter<IWorkspaceFoldersWillChangeEvent>());
+	protected readonly _onWillChangeWorkspaceFolders: Emitter<IWorkspaceFoldersWillChangeEvent> = this._register(
+		new Emitter<IWorkspaceFoldersWillChangeEvent>()
+	);
 	public readonly onWillChangeWorkspaceFolders: Event<IWorkspaceFoldersWillChangeEvent> = this._onWillChangeWorkspaceFolders.event;
 
 	private readonly _onDidChangeWorkspaceFolders: Emitter<IWorkspaceFoldersChangeEvent> = this._register(new Emitter<IWorkspaceFoldersChangeEvent>());
@@ -111,7 +198,9 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 	private isWorkspaceTrusted: boolean = true;
 
 	private _restrictedSettings: RestrictedSettings = { default: [] };
-	get restrictedSettings() { return this._restrictedSettings; }
+	get restrictedSettings() {
+		return this._restrictedSettings;
+	}
 	private readonly _onDidChangeRestrictedSettings = this._register(new Emitter<RestrictedSettings>());
 	public readonly onDidChangeRestrictedSettings = this._onDidChangeRestrictedSettings.event;
 
@@ -143,21 +232,56 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 
 		this.initRemoteUserConfigurationBarrier = new Barrier();
 		this.completeWorkspaceBarrier = new Barrier();
-		this.defaultConfiguration = this._register(new DefaultConfiguration(userDataProfileService.currentProfile.id, configurationCache, environmentService, logService));
-		this.policyConfiguration = policyService instanceof NullPolicyService ? new NullPolicyConfiguration() : this._register(new PolicyConfiguration(this.defaultConfiguration, policyService, logService));
+		this.defaultConfiguration = this._register(
+			new DefaultConfiguration(userDataProfileService.currentProfile.id, configurationCache, environmentService, logService)
+		);
+		this.policyConfiguration =
+			policyService instanceof NullPolicyService
+				? new NullPolicyConfiguration()
+				: this._register(new PolicyConfiguration(this.defaultConfiguration, policyService, logService));
 		this.configurationCache = configurationCache;
-		this._configuration = new Configuration(this.defaultConfiguration.configurationModel, this.policyConfiguration.configurationModel, ConfigurationModel.createEmptyModel(logService), ConfigurationModel.createEmptyModel(logService), ConfigurationModel.createEmptyModel(logService), ConfigurationModel.createEmptyModel(logService), new ResourceMap(), ConfigurationModel.createEmptyModel(logService), new ResourceMap<ConfigurationModel>(), this.workspace, logService);
+		this._configuration = new Configuration(
+			this.defaultConfiguration.configurationModel,
+			this.policyConfiguration.configurationModel,
+			ConfigurationModel.createEmptyModel(logService),
+			ConfigurationModel.createEmptyModel(logService),
+			ConfigurationModel.createEmptyModel(logService),
+			ConfigurationModel.createEmptyModel(logService),
+			new ResourceMap(),
+			ConfigurationModel.createEmptyModel(logService),
+			new ResourceMap<ConfigurationModel>(),
+			this.workspace,
+			logService
+		);
 		this.applicationConfigurationDisposables = this._register(new DisposableStore());
 		this.createApplicationConfiguration();
-		this.localUserConfiguration = this._register(new UserConfiguration(userDataProfileService.currentProfile.settingsResource, userDataProfileService.currentProfile.tasksResource, userDataProfileService.currentProfile.mcpResource, { scopes: getLocalUserConfigurationScopes(userDataProfileService.currentProfile, !!remoteAuthority) }, fileService, uriIdentityService, logService));
+		this.localUserConfiguration = this._register(
+			new UserConfiguration(
+				userDataProfileService.currentProfile.settingsResource,
+				userDataProfileService.currentProfile.tasksResource,
+				userDataProfileService.currentProfile.mcpResource,
+				{ scopes: getLocalUserConfigurationScopes(userDataProfileService.currentProfile, !!remoteAuthority) },
+				fileService,
+				uriIdentityService,
+				logService
+			)
+		);
 		this._register(this.localUserConfiguration.onDidChangeConfiguration(userConfiguration => this.onLocalUserConfigurationChanged(userConfiguration)));
 		if (remoteAuthority) {
-			const remoteUserConfiguration = this.remoteUserConfiguration = this._register(new RemoteUserConfiguration(remoteAuthority, configurationCache, fileService, uriIdentityService, remoteAgentService, logService));
-			this._register(remoteUserConfiguration.onDidInitialize(remoteUserConfigurationModel => {
-				this._register(remoteUserConfiguration.onDidChangeConfiguration(remoteUserConfigurationModel => this.onRemoteUserConfigurationChanged(remoteUserConfigurationModel)));
-				this.onRemoteUserConfigurationChanged(remoteUserConfigurationModel);
-				this.initRemoteUserConfigurationBarrier.open();
-			}));
+			const remoteUserConfiguration = (this.remoteUserConfiguration = this._register(
+				new RemoteUserConfiguration(remoteAuthority, configurationCache, fileService, uriIdentityService, remoteAgentService, logService)
+			));
+			this._register(
+				remoteUserConfiguration.onDidInitialize(remoteUserConfigurationModel => {
+					this._register(
+						remoteUserConfiguration.onDidChangeConfiguration(remoteUserConfigurationModel =>
+							this.onRemoteUserConfigurationChanged(remoteUserConfigurationModel)
+						)
+					);
+					this.onRemoteUserConfigurationChanged(remoteUserConfigurationModel);
+					this.initRemoteUserConfigurationBarrier.open();
+				})
+			);
 		} else {
 			this.initRemoteUserConfigurationBarrier.open();
 		}
@@ -165,15 +289,21 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		this.workspaceConfiguration = this._register(new WorkspaceConfiguration(configurationCache, fileService, uriIdentityService, logService));
 		// Changes of the workspace file are queued with the workspace edits and the workspaces the window shows, so that a
 		// change of a workspace file the window no longer shows never applies to the workspace it shows
-		this._register(this.workspaceConfiguration.onDidUpdateConfiguration(fromCache => {
-			this.workspaceEditingQueue.queue(async () => {
-				await this.onWorkspaceConfigurationChanged(fromCache);
-				this.workspace.initialized = this.workspaceConfiguration.initialized;
-				this.checkAndMarkWorkspaceComplete(fromCache);
-			}).catch(onUnexpectedError);
-		}));
+		this._register(
+			this.workspaceConfiguration.onDidUpdateConfiguration(fromCache => {
+				this.workspaceEditingQueue
+					.queue(async () => {
+						await this.onWorkspaceConfigurationChanged(fromCache);
+						this.workspace.initialized = this.workspaceConfiguration.initialized;
+						this.checkAndMarkWorkspaceComplete(fromCache);
+					})
+					.catch(onUnexpectedError);
+			})
+		);
 
-		this._register(this.defaultConfiguration.onDidChangeConfiguration(({ properties, defaults }) => this.onDefaultConfigurationChanged(defaults, properties)));
+		this._register(
+			this.defaultConfiguration.onDidChangeConfiguration(({ properties, defaults }) => this.onDefaultConfigurationChanged(defaults, properties))
+		);
 		this._register(this.policyConfiguration.onDidChangeConfiguration(configurationModel => this.onPolicyConfigurationChanged(configurationModel)));
 		this._register(userDataProfileService.onDidChangeCurrentProfile(e => this.onUserDataProfileChanged(e)));
 
@@ -185,8 +315,12 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		if (this.userDataProfileService.currentProfile.isDefault || this.userDataProfileService.currentProfile.useDefaultFlags?.settings) {
 			this.applicationConfiguration = null;
 		} else {
-			this.applicationConfiguration = this.applicationConfigurationDisposables.add(this._register(new ApplicationConfiguration(this.userDataProfilesService, this.fileService, this.uriIdentityService, this.logService)));
-			this.applicationConfigurationDisposables.add(this.applicationConfiguration.onDidChangeConfiguration(configurationModel => this.onApplicationConfigurationChanged(configurationModel)));
+			this.applicationConfiguration = this.applicationConfigurationDisposables.add(
+				this._register(new ApplicationConfiguration(this.userDataProfilesService, this.fileService, this.uriIdentityService, this.logService))
+			);
+			this.applicationConfigurationDisposables.add(
+				this.applicationConfiguration.onDidChangeConfiguration(configurationModel => this.onApplicationConfigurationChanged(configurationModel))
+			);
 		}
 	}
 
@@ -285,20 +419,25 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 	 * `options.onApplied` is called right after the switch was applied, before the next queued edit starts.
 	 * Resolves to whether the switch was not skipped.
 	 */
-	public setFolderLocation(location: URI, options?: { readonly trusted?: boolean; readonly isCurrent?: () => boolean; readonly onApplied?: () => void }): Promise<boolean> {
+	public setFolderLocation(
+		location: URI,
+		options?: { readonly trusted?: boolean; readonly isCurrent?: () => boolean; readonly onApplied?: () => void }
+	): Promise<boolean> {
 		let applied = false;
-		return this.workspaceEditingQueue.queue(async () => {
-			if (options?.isCurrent && !options.isCurrent()) {
-				return;
-			}
-			await this.doSetFolderLocation(location, options?.trusted);
-			applied = true;
-			try {
-				options?.onApplied?.(); // runs while this switch still owns the queue, so no other switch can change the folder first
-			} catch (error) {
-				onUnexpectedError(error); // the switch was applied: a failing callback must not report it as failed
-			}
-		}).then(() => applied);
+		return this.workspaceEditingQueue
+			.queue(async () => {
+				if (options?.isCurrent && !options.isCurrent()) {
+					return;
+				}
+				await this.doSetFolderLocation(location, options?.trusted);
+				applied = true;
+				try {
+					options?.onApplied?.(); // runs while this switch still owns the queue, so no other switch can change the folder first
+				} catch (error) {
+					onUnexpectedError(error); // the switch was applied: a failing callback must not report it as failed
+				}
+			})
+			.then(() => applied);
 	}
 
 	private async doSetFolderLocation(location: URI, trusted: boolean | undefined): Promise<void> {
@@ -318,7 +457,8 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 			null,
 			uri => this.uriIdentityService.extUri.ignorePathCasing(uri),
 			undefined,
-			this.workspace.uri);
+			this.workspace.uri
+		);
 		workspace.initialized = true;
 		if (trusted !== undefined) {
 			this.isWorkspaceTrusted = trusted;
@@ -345,7 +485,11 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 			}
 			case WorkbenchState.WORKSPACE:
 				// A window can show a workspace under its own workspace id, so it is also its workspace file
-				return isWorkspaceIdentifier(workspaceIdOrFolder) && (this.workspace.id === workspaceIdOrFolder.id || this.uriIdentityService.extUri.isEqual(this.workspace.configuration ?? undefined, workspaceIdOrFolder.configPath));
+				return (
+					isWorkspaceIdentifier(workspaceIdOrFolder) &&
+					(this.workspace.id === workspaceIdOrFolder.id ||
+						this.uriIdentityService.extUri.isEqual(this.workspace.configuration ?? undefined, workspaceIdOrFolder.configPath))
+				);
 		}
 		return false;
 	}
@@ -363,19 +507,20 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 
 		// Remove first (if any)
 		let currentWorkspaceFolders = this.getWorkspace().folders;
-		let newStoredFolders: IStoredWorkspaceFolder[] = currentWorkspaceFolders.map(f => f.raw).filter((folder, index): folder is IStoredWorkspaceFolder => {
-			if (!isStoredWorkspaceFolder(folder)) {
-				return true; // keep entries which are unrelated
-			}
+		let newStoredFolders: IStoredWorkspaceFolder[] = currentWorkspaceFolders
+			.map(f => f.raw)
+			.filter((folder, index): folder is IStoredWorkspaceFolder => {
+				if (!isStoredWorkspaceFolder(folder)) {
+					return true; // keep entries which are unrelated
+				}
 
-			return !this.contains(foldersToRemove, currentWorkspaceFolders[index].uri); // keep entries which are unrelated
-		});
+				return !this.contains(foldersToRemove, currentWorkspaceFolders[index].uri); // keep entries which are unrelated
+			});
 
 		foldersHaveChanged = currentWorkspaceFolders.length !== newStoredFolders.length;
 
 		// Add afterwards (if any)
 		if (foldersToAdd.length) {
-
 			// Recompute current workspace folders if we have folders to add
 			const workspaceConfigPath = this.getWorkspace().configuration!;
 			const workspaceConfigFolder = this.uriIdentityService.extUri.dirname(workspaceConfigPath);
@@ -394,7 +539,9 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 					if (!result.isDirectory) {
 						continue;
 					}
-				} catch (e) { /* Ignore */ }
+				} catch (e) {
+					/* Ignore */
+				}
 				storedFoldersToAdd.push(getStoredWorkspaceFolder(folderURI, false, folderToAdd.name, workspaceConfigFolder, this.uriIdentityService.extUri));
 			}
 
@@ -451,10 +598,19 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 	updateValue(key: string, value: unknown): Promise<void>;
 	updateValue(key: string, value: unknown, overrides: IConfigurationOverrides | IConfigurationUpdateOverrides): Promise<void>;
 	updateValue(key: string, value: unknown, target: ConfigurationTarget): Promise<void>;
-	updateValue(key: string, value: unknown, overrides: IConfigurationOverrides | IConfigurationUpdateOverrides, target: ConfigurationTarget, options?: IConfigurationUpdateOptions): Promise<void>;
+	updateValue(
+		key: string,
+		value: unknown,
+		overrides: IConfigurationOverrides | IConfigurationUpdateOverrides,
+		target: ConfigurationTarget,
+		options?: IConfigurationUpdateOptions
+	): Promise<void>;
 	async updateValue(key: string, value: unknown, arg3?: unknown, arg4?: unknown, options?: IConfigurationUpdateOptions): Promise<void> {
-		const overrides: IConfigurationUpdateOverrides | undefined = isConfigurationUpdateOverrides(arg3) ? arg3
-			: isConfigurationOverrides(arg3) ? { resource: arg3.resource, overrideIdentifiers: arg3.overrideIdentifier ? [arg3.overrideIdentifier] : undefined } : undefined;
+		const overrides: IConfigurationUpdateOverrides | undefined = isConfigurationUpdateOverrides(arg3)
+			? arg3
+			: isConfigurationOverrides(arg3)
+				? { resource: arg3.resource, overrideIdentifiers: arg3.overrideIdentifier ? [arg3.overrideIdentifier] : undefined }
+				: undefined;
 		const target: ConfigurationTarget | undefined = (overrides ? arg4 : arg3) as ConfigurationTarget | undefined;
 		const targets: ConfigurationTarget[] = target ? [target] : [];
 
@@ -467,11 +623,18 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 			if (overrides?.overrideIdentifiers && overrides.overrideIdentifiers.length > 1) {
 				throw new Error('Configuration Target is required while updating the value for multiple override identifiers');
 			}
-			const inspect = this.inspect(key, { resource: overrides?.resource, overrideIdentifier: overrides?.overrideIdentifiers ? overrides.overrideIdentifiers[0] : undefined });
+			const inspect = this.inspect(key, {
+				resource: overrides?.resource,
+				overrideIdentifier: overrides?.overrideIdentifiers ? overrides.overrideIdentifiers[0] : undefined
+			});
 			targets.push(...this.deriveConfigurationTargets(key, value, inspect, !!overrides?.overrideIdentifiers?.length));
 
 			// Remove the setting, if the value is same as default value and is updated only in user target
-			if (equals(value, inspect.defaultValue) && targets.length === 1 && (targets[0] === ConfigurationTarget.USER || targets[0] === ConfigurationTarget.USER_LOCAL)) {
+			if (
+				equals(value, inspect.defaultValue) &&
+				targets.length === 1 &&
+				(targets[0] === ConfigurationTarget.USER || targets[0] === ConfigurationTarget.USER_LOCAL)
+			) {
 				value = undefined;
 			}
 
@@ -578,7 +741,12 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 	 */
 	async initialize(arg: IAnyWorkspaceIdentifier, folderLocation?: URI): Promise<void> {
 		// The cached settings of a workspace file are keyed by the workspace id: another workspace file must not take the id over
-		if (isWorkspaceIdentifier(arg) && this.workspace?.id === arg.id && !this.uriIdentityService.extUri.isEqual(this.workspace.configuration ?? undefined, arg.configPath) && this.configurationCache.needsCaching(arg.configPath)) {
+		if (
+			isWorkspaceIdentifier(arg) &&
+			this.workspace?.id === arg.id &&
+			!this.uriIdentityService.extUri.isEqual(this.workspace.configuration ?? undefined, arg.configPath) &&
+			this.configurationCache.needsCaching(arg.configPath)
+		) {
 			throw new Error(`Cannot show the workspace ${arg.configPath.toString()} under the id of another workspace: its settings are cached`);
 		}
 
@@ -644,7 +812,7 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 			if (this.restrictedSettings.workspace) {
 				keys.push(...this.restrictedSettings.workspace);
 			}
-			this.restrictedSettings.workspaceFolder?.forEach((value) => keys.push(...value));
+			this.restrictedSettings.workspaceFolder?.forEach(value => keys.push(...value));
 			const changedKeys = distinct(keys);
 			if (changedKeys.length) {
 				this.triggerConfigurationChange({ keys: changedKeys, overrides: [] }, { data, workspace: this.workspace }, ConfigurationTarget.WORKSPACE);
@@ -685,14 +853,16 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 			this.layoutConfiguration = undefined;
 			this.layoutConfigurationDisposables.clear();
 			if (layout) {
-				const disposables = this.layoutConfigurationDisposables.value = new DisposableStore();
-				const layoutConfiguration = this.layoutConfiguration = disposables.add(new LayoutConfiguration(layout.resource, this.fileService, this.uriIdentityService, this.logService));
+				const disposables = (this.layoutConfigurationDisposables.value = new DisposableStore());
+				const layoutConfiguration = (this.layoutConfiguration = disposables.add(
+					new LayoutConfiguration(layout.resource, this.fileService, this.uriIdentityService, this.logService)
+				));
 				disposables.add(layoutConfiguration.onDidChangeConfiguration(configurationModel => this.updateLayoutConfiguration(configurationModel)));
 			}
 		}
 
 		if (resourceChanged || (layout && lastKnownSettings)) {
-			this.updateLayoutConfiguration(createLayoutConfigurationModel(layout ? lastKnownSettings ?? {} : {}, this.logService));
+			this.updateLayoutConfiguration(createLayoutConfigurationModel(layout ? (lastKnownSettings ?? {}) : {}, this.logService));
 		}
 
 		if (resourceChanged || previous?.name !== layout?.name) {
@@ -744,17 +914,33 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		const workspaceConfigPath = workspaceIdentifier.configPath;
 		const workspaceFolders = toWorkspaceFolders(this.workspaceConfiguration.getFolders(), workspaceConfigPath, this.uriIdentityService.extUri);
 		const workspaceId = workspaceIdentifier.id;
-		const workspace = new Workspace(workspaceId, workspaceFolders, this.workspaceConfiguration.isTransient(), workspaceConfigPath, uri => this.uriIdentityService.extUri.ignorePathCasing(uri), undefined);
+		const workspace = new Workspace(
+			workspaceId,
+			workspaceFolders,
+			this.workspaceConfiguration.isTransient(),
+			workspaceConfigPath,
+			uri => this.uriIdentityService.extUri.ignorePathCasing(uri),
+			undefined
+		);
 		workspace.initialized = this.workspaceConfiguration.initialized;
 		return workspace;
 	}
 
 	private createSingleFolderWorkspace(singleFolderWorkspaceIdentifier: ISingleFolderWorkspaceIdentifier, folderLocation?: URI): Workspace {
 		const primaryFolder = toWorkspaceFolder(singleFolderWorkspaceIdentifier.uri);
-		const folder = folderLocation && !this.uriIdentityService.extUri.isEqual(folderLocation, primaryFolder.uri)
-			? new WorkspaceFolder({ uri: folderLocation, name: primaryFolder.name, index: 0 }, { uri: folderLocation.toString() })
-			: primaryFolder;
-		const workspace = new Workspace(singleFolderWorkspaceIdentifier.id, [folder], false, null, uri => this.uriIdentityService.extUri.ignorePathCasing(uri), undefined, singleFolderWorkspaceIdentifier.uri);
+		const folder =
+			folderLocation && !this.uriIdentityService.extUri.isEqual(folderLocation, primaryFolder.uri)
+				? new WorkspaceFolder({ uri: folderLocation, name: primaryFolder.name, index: 0 }, { uri: folderLocation.toString() })
+				: primaryFolder;
+		const workspace = new Workspace(
+			singleFolderWorkspaceIdentifier.id,
+			[folder],
+			false,
+			null,
+			uri => this.uriIdentityService.extUri.ignorePathCasing(uri),
+			undefined,
+			singleFolderWorkspaceIdentifier.uri
+		);
 		workspace.initialized = true;
 		return workspace;
 	}
@@ -772,7 +958,12 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		}
 	}
 
-	private async updateWorkspaceAndInitializeConfiguration(workspace: Workspace, trigger: boolean, preserveMemory: boolean = false, isFolderLocationChange: boolean = false): Promise<void> {
+	private async updateWorkspaceAndInitializeConfiguration(
+		workspace: Workspace,
+		trigger: boolean,
+		preserveMemory: boolean = false,
+		isFolderLocationChange: boolean = false
+	): Promise<void> {
 		const hasWorkspaceBefore = !!this.workspace;
 		let previousState: WorkbenchState | undefined;
 		let previousWorkspacePath: string | undefined;
@@ -788,7 +979,15 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 			previousFolders = this.workspace.folders;
 			previousUri = this.workspace.uri;
 			// The workspace is updated in place, so its settings change is computed against a copy of it
-			previousWorkspace = new Workspace(this.workspace.id, previousFolders, this.workspace.transient, this.workspace.configuration, uri => this.uriIdentityService.extUri.ignorePathCasing(uri), this.workspace.name, previousUri);
+			previousWorkspace = new Workspace(
+				this.workspace.id,
+				previousFolders,
+				this.workspace.transient,
+				this.workspace.configuration,
+				uri => this.uriIdentityService.extUri.ignorePathCasing(uri),
+				this.workspace.name,
+				previousUri
+			);
 			this.workspace.update(workspace);
 		} else {
 			this.workspace = workspace;
@@ -805,7 +1004,11 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 
 			const newWorkspacePath = this.workspace.configuration ? this.workspace.configuration.fsPath : undefined;
 			// Also another folder, as a window shows under its own workspace id
-			if (previousWorkspacePath && newWorkspacePath !== previousWorkspacePath || newState !== previousState || !this.uriIdentityService.extUri.isEqual(previousUri, this.workspace.uri)) {
+			if (
+				(previousWorkspacePath && newWorkspacePath !== previousWorkspacePath) ||
+				newState !== previousState ||
+				!this.uriIdentityService.extUri.isEqual(previousUri, this.workspace.uri)
+			) {
 				this._onDidChangeWorkspaceName.fire();
 			}
 
@@ -814,7 +1017,10 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 				this._onDidChangeWorkbenchScope.fire(newScope);
 			}
 
-			const folderChanges: IWorkspaceFoldersChangeEvent = { ...this.compareFolders(previousFolders, this.workspace.folders), ...(isFolderLocationChange ? { isFolderLocationChange: true } : {}) };
+			const folderChanges: IWorkspaceFoldersChangeEvent = {
+				...this.compareFolders(previousFolders, this.workspace.folders),
+				...(isFolderLocationChange ? { isFolderLocationChange: true } : {})
+			};
 			if (folderChanges && (folderChanges.added.length || folderChanges.removed.length || folderChanges.changed.length)) {
 				await this.handleWillChangeWorkspaceFolders(folderChanges, false, isFolderLocationChange);
 				this._onDidChangeWorkspaceFolders.fire(folderChanges);
@@ -833,7 +1039,7 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		for (let currentIndex = 0; currentIndex < currentFolders.length; currentIndex++) {
 			const currentFolder = currentFolders[currentIndex];
 			let newIndex = 0;
-			for (newIndex = 0; newIndex < newFolders.length && currentFolder.uri.toString() !== newFolders[newIndex].uri.toString(); newIndex++) { }
+			for (newIndex = 0; newIndex < newFolders.length && currentFolder.uri.toString() !== newFolders[newIndex].uri.toString(); newIndex++) {}
 			if (newIndex < newFolders.length) {
 				if (currentIndex !== newIndex || currentFolder.name !== newFolders[newIndex].name) {
 					result.changed.push(currentFolder);
@@ -849,10 +1055,15 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		await this.defaultConfiguration.initialize();
 
 		const initPolicyConfigurationPromise = this.policyConfiguration.initialize();
-		const initApplicationConfigurationPromise = this.applicationConfiguration ? this.applicationConfiguration.initialize() : Promise.resolve(ConfigurationModel.createEmptyModel(this.logService));
+		const initApplicationConfigurationPromise = this.applicationConfiguration
+			? this.applicationConfiguration.initialize()
+			: Promise.resolve(ConfigurationModel.createEmptyModel(this.logService));
 		const initUserConfiguration = async () => {
 			mark('code/willInitUserConfiguration');
-			const result = await Promise.all([this.localUserConfiguration.initialize(), this.remoteUserConfiguration ? this.remoteUserConfiguration.initialize() : Promise.resolve(ConfigurationModel.createEmptyModel(this.logService))]);
+			const result = await Promise.all([
+				this.localUserConfiguration.initialize(),
+				this.remoteUserConfiguration ? this.remoteUserConfiguration.initialize() : Promise.resolve(ConfigurationModel.createEmptyModel(this.logService))
+			]);
 			if (this.applicationConfiguration) {
 				const applicationConfigurationModel = await initApplicationConfigurationPromise;
 				result[0] = this.localUserConfiguration.reparse({ exclude: applicationConfigurationModel.getValue(APPLY_ALL_PROFILES_SETTING) });
@@ -933,7 +1144,14 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		return this.onWorkspaceFolderConfigurationChanged(folder);
 	}
 
-	private async loadConfiguration(applicationConfigurationModel: ConfigurationModel, userConfigurationModel: ConfigurationModel, remoteUserConfigurationModel: ConfigurationModel, trigger: boolean, preserveMemory: boolean = false, previousWorkspace?: Workspace): Promise<void> {
+	private async loadConfiguration(
+		applicationConfigurationModel: ConfigurationModel,
+		userConfigurationModel: ConfigurationModel,
+		remoteUserConfigurationModel: ConfigurationModel,
+		trigger: boolean,
+		preserveMemory: boolean = false,
+		previousWorkspace?: Workspace
+	): Promise<void> {
 		// reset caches
 		this.cachedFolderConfigs.clearAndDisposeAll();
 
@@ -947,14 +1165,30 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		const currentConfiguration = this._configuration;
 		const memoryConfiguration = preserveMemory ? currentConfiguration.memoryConfiguration : ConfigurationModel.createEmptyModel(this.logService);
 		const memoryConfigurationByResource = preserveMemory ? currentConfiguration.memoryConfigurationByResource : new ResourceMap<ConfigurationModel>();
-		this._configuration = new Configuration(this.defaultConfiguration.configurationModel, this.policyConfiguration.configurationModel, applicationConfigurationModel, userConfigurationModel, remoteUserConfigurationModel, workspaceConfiguration, folderConfigurationModels, memoryConfiguration, memoryConfigurationByResource, this.workspace, this.logService);
+		this._configuration = new Configuration(
+			this.defaultConfiguration.configurationModel,
+			this.policyConfiguration.configurationModel,
+			applicationConfigurationModel,
+			userConfigurationModel,
+			remoteUserConfigurationModel,
+			workspaceConfiguration,
+			folderConfigurationModels,
+			memoryConfiguration,
+			memoryConfigurationByResource,
+			this.workspace,
+			this.logService
+		);
 		this._configuration.updateLayoutConfiguration(currentConfiguration.layoutConfiguration);
 
 		this.initialized = true;
 
 		if (trigger) {
 			const change = this._configuration.compare(currentConfiguration, previousWorkspace);
-			this.triggerConfigurationChange(change, { data: currentConfiguration.toData(), workspace: previousWorkspace ?? this.workspace }, ConfigurationTarget.WORKSPACE);
+			this.triggerConfigurationChange(
+				change,
+				{ data: currentConfiguration.toData(), workspace: previousWorkspace ?? this.workspace },
+				ConfigurationTarget.WORKSPACE
+			);
 		}
 
 		this.updateRestrictedSettings();
@@ -972,23 +1206,28 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 	}
 
 	private onUserDataProfileChanged(e: DidChangeUserDataProfileEvent): void {
-		e.join((async () => {
-			const promises: Promise<ConfigurationModel>[] = [];
-			promises.push(this.localUserConfiguration.reset(e.profile.settingsResource, e.profile.tasksResource, e.profile.mcpResource, { scopes: getLocalUserConfigurationScopes(e.profile, !!this.remoteUserConfiguration) }));
-			if (e.previous.isDefault !== e.profile.isDefault
-				|| !!e.previous.useDefaultFlags?.settings !== !!e.profile.useDefaultFlags?.settings) {
-				this.createApplicationConfiguration();
-				if (this.applicationConfiguration) {
-					promises.push(this.reloadApplicationConfiguration(true));
+		e.join(
+			(async () => {
+				const promises: Promise<ConfigurationModel>[] = [];
+				promises.push(
+					this.localUserConfiguration.reset(e.profile.settingsResource, e.profile.tasksResource, e.profile.mcpResource, {
+						scopes: getLocalUserConfigurationScopes(e.profile, !!this.remoteUserConfiguration)
+					})
+				);
+				if (e.previous.isDefault !== e.profile.isDefault || !!e.previous.useDefaultFlags?.settings !== !!e.profile.useDefaultFlags?.settings) {
+					this.createApplicationConfiguration();
+					if (this.applicationConfiguration) {
+						promises.push(this.reloadApplicationConfiguration(true));
+					}
 				}
-			}
-			let [localUser, application] = await Promise.all(promises);
-			application = application ?? this._configuration.applicationConfiguration;
-			if (this.applicationConfiguration) {
-				localUser = this.localUserConfiguration.reparse({ exclude: application.getValue(APPLY_ALL_PROFILES_SETTING) });
-			}
-			await this.loadConfiguration(application, localUser, this._configuration.remoteUserConfiguration, true);
-		})());
+				let [localUser, application] = await Promise.all(promises);
+				application = application ?? this._configuration.applicationConfiguration;
+				if (this.applicationConfiguration) {
+					localUser = this.localUserConfiguration.reparse({ exclude: application.getValue(APPLY_ALL_PROFILES_SETTING) });
+				}
+				await this.loadConfiguration(application, localUser, this._configuration.remoteUserConfiguration, true);
+			})()
+		);
 	}
 
 	private onDefaultConfigurationChanged(configurationModel: ConfigurationModel, properties?: string[]): void {
@@ -1059,8 +1298,7 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 						}
 					}
 				}
-			}
-			else if (currentAllProfilesSettings.includes(changedKey)) {
+			} else if (currentAllProfilesSettings.includes(changedKey)) {
 				changedKeys.push(changedKey);
 			}
 		}
@@ -1109,7 +1347,9 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		const changed: string[] = [];
 
 		const allProperties = this.configurationRegistry.getConfigurationProperties();
-		const defaultRestrictedSettings: string[] = Object.keys(allProperties).filter(key => allProperties[key].restricted).sort((a, b) => a.localeCompare(b));
+		const defaultRestrictedSettings: string[] = Object.keys(allProperties)
+			.filter(key => allProperties[key].restricted)
+			.sort((a, b) => a.localeCompare(b));
 		const defaultDelta = delta(defaultRestrictedSettings, this._restrictedSettings.default, (a, b) => a.localeCompare(b));
 		changed.push(...defaultDelta.added, ...defaultDelta.removed);
 
@@ -1137,8 +1377,12 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 			changed.push(...workspaceFolderDelta.added, ...workspaceFolderDelta.removed);
 		}
 
-		const workspace = this.getWorkbenchState() === WorkbenchState.WORKSPACE ? this.workspaceConfiguration.getRestrictedSettings().sort((a, b) => a.localeCompare(b))
-			: this.workspace.folders[0] ? (workspaceFolderMap.get(this.workspace.folders[0].uri) || []) : [];
+		const workspace =
+			this.getWorkbenchState() === WorkbenchState.WORKSPACE
+				? this.workspaceConfiguration.getRestrictedSettings().sort((a, b) => a.localeCompare(b))
+				: this.workspace.folders[0]
+					? workspaceFolderMap.get(this.workspace.folders[0].uri) || []
+					: [];
 		const workspaceDelta = delta(workspace, this._restrictedSettings.workspace || [], (a, b) => a.localeCompare(b));
 		changed.push(...workspaceDelta.added, ...workspaceDelta.removed);
 
@@ -1149,7 +1393,7 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 				userLocal: userLocal.length ? userLocal : undefined,
 				userRemote: userRemote.length ? userRemote : undefined,
 				workspace: workspace.length ? workspace : undefined,
-				workspaceFolder: workspaceFolderMap.size ? workspaceFolderMap : undefined,
+				workspaceFolder: workspaceFolderMap.size ? workspaceFolderMap : undefined
 			};
 			this._onDidChangeRestrictedSettings.fire(this.restrictedSettings);
 		}
@@ -1181,7 +1425,11 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 			fromCache,
 			isFolderLocationChange
 		});
-		try { await Promises.settled(joiners); } catch (error) { /* Ignore */ }
+		try {
+			await Promises.settled(joiners);
+		} catch (error) {
+			/* Ignore */
+		}
 	}
 
 	private async onWorkspaceFolderConfigurationChanged(folder: IWorkspaceFolder): Promise<void> {
@@ -1219,15 +1467,27 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 	}
 
 	private loadFolderConfigurations(folders: IWorkspaceFolder[]): Promise<ConfigurationModel[]> {
-		return Promise.all([...folders.map(folder => {
-			let folderConfiguration = this.cachedFolderConfigs.get(folder.uri);
-			if (!folderConfiguration) {
-				folderConfiguration = new FolderConfiguration(!this.initialized, folder, FOLDER_CONFIG_FOLDER_NAME, this.getWorkbenchState(), this.isWorkspaceTrusted, this.fileService, this.uriIdentityService, this.logService, this.configurationCache);
-				folderConfiguration.addRelated(folderConfiguration.onDidChange(() => this.onWorkspaceFolderConfigurationChanged(folder)));
-				this.cachedFolderConfigs.set(folder.uri, folderConfiguration);
-			}
-			return folderConfiguration.loadConfiguration();
-		})]);
+		return Promise.all([
+			...folders.map(folder => {
+				let folderConfiguration = this.cachedFolderConfigs.get(folder.uri);
+				if (!folderConfiguration) {
+					folderConfiguration = new FolderConfiguration(
+						!this.initialized,
+						folder,
+						FOLDER_CONFIG_FOLDER_NAME,
+						this.getWorkbenchState(),
+						this.isWorkspaceTrusted,
+						this.fileService,
+						this.uriIdentityService,
+						this.logService,
+						this.configurationCache
+					);
+					folderConfiguration.addRelated(folderConfiguration.onDidChange(() => this.onWorkspaceFolderConfigurationChanged(folder)));
+					this.cachedFolderConfigs.set(folder.uri, folderConfiguration);
+				}
+				return folderConfiguration.loadConfiguration();
+			})
+		]);
 	}
 
 	private validateWorkspaceFoldersAndReload(fromCache: boolean): Promise<void> {
@@ -1265,7 +1525,13 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		return validWorkspaceFolders;
 	}
 
-	private async writeConfigurationValue(key: string, value: unknown, target: ConfigurationTarget, overrides: IConfigurationUpdateOverrides | undefined, options?: IConfigurationUpdateOptions): Promise<void> {
+	private async writeConfigurationValue(
+		key: string,
+		value: unknown,
+		target: ConfigurationTarget,
+		overrides: IConfigurationUpdateOverrides | undefined,
+		options?: IConfigurationUpdateOptions
+	): Promise<void> {
 		if (!this.instantiationService) {
 			throw new Error('Cannot write configuration because the configuration service is not yet ready to accept writes.');
 		}
@@ -1277,7 +1543,16 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		if (target === ConfigurationTarget.MEMORY) {
 			const previous = { data: this._configuration.toData(), workspace: this.workspace };
 			this._configuration.updateValue(key, value, overrides);
-			this.triggerConfigurationChange({ keys: overrides?.overrideIdentifiers?.length ? [keyFromOverrideIdentifiers(overrides.overrideIdentifiers), key] : [key], overrides: overrides?.overrideIdentifiers?.length ? overrides.overrideIdentifiers.map(overrideIdentifier => ([overrideIdentifier, [key]])) : [] }, previous, target);
+			this.triggerConfigurationChange(
+				{
+					keys: overrides?.overrideIdentifiers?.length ? [keyFromOverrideIdentifiers(overrides.overrideIdentifiers), key] : [key],
+					overrides: overrides?.overrideIdentifiers?.length
+						? overrides.overrideIdentifiers.map(overrideIdentifier => [overrideIdentifier, [key]])
+						: []
+				},
+				previous,
+				target
+			);
 			return;
 		}
 
@@ -1335,22 +1610,33 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 
 	private getConfigurationModelForEditableConfigurationTarget(target: EditableConfigurationTarget, resource?: URI | null): ConfigurationModel | undefined {
 		switch (target) {
-			case EditableConfigurationTarget.USER_LOCAL: return this._configuration.localUserConfiguration;
-			case EditableConfigurationTarget.USER_REMOTE: return this._configuration.remoteUserConfiguration;
-			case EditableConfigurationTarget.WORKSPACE: return this._configuration.workspaceConfiguration;
-			case EditableConfigurationTarget.WORKSPACE_FOLDER: return resource ? this._configuration.folderConfigurations.get(resource) : undefined;
-			case EditableConfigurationTarget.LAYOUT: return this._configuration.layoutConfiguration;
+			case EditableConfigurationTarget.USER_LOCAL:
+				return this._configuration.localUserConfiguration;
+			case EditableConfigurationTarget.USER_REMOTE:
+				return this._configuration.remoteUserConfiguration;
+			case EditableConfigurationTarget.WORKSPACE:
+				return this._configuration.workspaceConfiguration;
+			case EditableConfigurationTarget.WORKSPACE_FOLDER:
+				return resource ? this._configuration.folderConfigurations.get(resource) : undefined;
+			case EditableConfigurationTarget.LAYOUT:
+				return this._configuration.layoutConfiguration;
 		}
 	}
 
 	getConfigurationModel(target: ConfigurationTarget, resource?: URI | null): ConfigurationModel | undefined {
 		switch (target) {
-			case ConfigurationTarget.USER_LOCAL: return this._configuration.localUserConfiguration;
-			case ConfigurationTarget.USER_REMOTE: return this._configuration.remoteUserConfiguration;
-			case ConfigurationTarget.WORKSPACE: return this._configuration.workspaceConfiguration;
-			case ConfigurationTarget.WORKSPACE_FOLDER: return resource ? this._configuration.folderConfigurations.get(resource) : undefined;
-			case ConfigurationTarget.LAYOUT: return this._configuration.layoutConfiguration;
-			default: return undefined;
+			case ConfigurationTarget.USER_LOCAL:
+				return this._configuration.localUserConfiguration;
+			case ConfigurationTarget.USER_REMOTE:
+				return this._configuration.remoteUserConfiguration;
+			case ConfigurationTarget.WORKSPACE:
+				return this._configuration.workspaceConfiguration;
+			case ConfigurationTarget.WORKSPACE_FOLDER:
+				return resource ? this._configuration.folderConfigurations.get(resource) : undefined;
+			case ConfigurationTarget.LAYOUT:
+				return this._configuration.layoutConfiguration;
+			default:
+				return undefined;
 		}
 	}
 
@@ -1389,7 +1675,11 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		return [definedTargets[0] || ConfigurationTarget.USER];
 	}
 
-	private triggerConfigurationChange(change: IConfigurationChange, previous: { data: IConfigurationData; workspace?: Workspace } | undefined, target: ConfigurationTarget): void {
+	private triggerConfigurationChange(
+		change: IConfigurationChange,
+		previous: { data: IConfigurationData; workspace?: Workspace } | undefined,
+		target: ConfigurationTarget
+	): void {
 		if (change.keys.length) {
 			if (target !== ConfigurationTarget.DEFAULT) {
 				this.logService.debug(`Configuration keys changed in ${ConfigurationTargetToString(target)} target`, ...change.keys);
@@ -1407,7 +1697,11 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 		if (target === ConfigurationTarget.USER) {
 			if (this.remoteUserConfiguration) {
 				const scope = this.configurationRegistry.getConfigurationProperties()[key]?.scope;
-				if (scope === ConfigurationScope.MACHINE || scope === ConfigurationScope.MACHINE_OVERRIDABLE || scope === ConfigurationScope.APPLICATION_MACHINE) {
+				if (
+					scope === ConfigurationScope.MACHINE ||
+					scope === ConfigurationScope.MACHINE_OVERRIDABLE ||
+					scope === ConfigurationScope.APPLICATION_MACHINE
+				) {
 					return EditableConfigurationTarget.USER_REMOTE;
 				}
 				if (this.inspect(key).userRemoteValue !== undefined) {
@@ -1436,7 +1730,6 @@ export class WorkspaceService extends Disposable implements IWorkbenchConfigurat
 }
 
 class RegisterConfigurationSchemasContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.registerConfigurationSchemas';
 
 	private readonly layoutSettingsSchemaAssociation = this._register(new MutableDisposable());
@@ -1447,7 +1740,7 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
 		@IExtensionService extensionService: IExtensionService,
 		@ILifecycleService lifecycleService: ILifecycleService,
-		@IWorkbenchConfigurationService private readonly configurationService: IWorkbenchConfigurationService,
+		@IWorkbenchConfigurationService private readonly configurationService: IWorkbenchConfigurationService
 	) {
 		super();
 
@@ -1459,8 +1752,18 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 
 			const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
 			const delayer = this._register(new Delayer<void>(50));
-			this._register(Event.any(configurationRegistry.onDidUpdateConfiguration, configurationRegistry.onDidSchemaChange, workspaceTrustManagementService.onDidChangeTrust)(() =>
-				delayer.trigger(() => this.registerConfigurationSchemas(), lifecycleService.phase === LifecyclePhase.Eventually ? undefined : 2500 /* delay longer in early phases */)));
+			this._register(
+				Event.any(
+					configurationRegistry.onDidUpdateConfiguration,
+					configurationRegistry.onDidSchemaChange,
+					workspaceTrustManagementService.onDidChangeTrust
+				)(() =>
+					delayer.trigger(
+						() => this.registerConfigurationSchemas(),
+						lifecycleService.phase === LifecyclePhase.Eventually ? undefined : 2500 /* delay longer in early phases */
+					)
+				)
+			);
 		});
 	}
 
@@ -1482,22 +1785,19 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 			allowComments: true
 		};
 
-		const userSettingsSchema: IJSONSchema = this.environmentService.remoteAuthority ?
-			{
-				properties: Object.assign({},
-					applicationSettings.properties,
-					windowSettings.properties,
-					resourceSettings.properties
-				),
-				patternProperties: allSettings.patternProperties,
-				additionalProperties: true,
-				allowTrailingCommas: true,
-				allowComments: true
-			}
+		const userSettingsSchema: IJSONSchema = this.environmentService.remoteAuthority
+			? {
+					properties: Object.assign({}, applicationSettings.properties, windowSettings.properties, resourceSettings.properties),
+					patternProperties: allSettings.patternProperties,
+					additionalProperties: true,
+					allowTrailingCommas: true,
+					allowComments: true
+				}
 			: allSettingsSchema;
 
 		const profileSettingsSchema: IJSONSchema = {
-			properties: Object.assign({},
+			properties: Object.assign(
+				{},
 				machineSettings.properties,
 				machineOverridableSettings.properties,
 				windowSettings.properties,
@@ -1510,7 +1810,8 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 		};
 
 		const machineSettingsSchema: IJSONSchema = {
-			properties: Object.assign({},
+			properties: Object.assign(
+				{},
 				applicationMachineSettings.properties,
 				machineSettings.properties,
 				machineOverridableSettings.properties,
@@ -1524,7 +1825,8 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 		};
 
 		const workspaceSettingsSchema: IJSONSchema = {
-			properties: Object.assign({},
+			properties: Object.assign(
+				{},
 				this.checkAndFilterPropertiesRequiringTrust(machineOverridableSettings.properties),
 				this.checkAndFilterPropertiesRequiringTrust(windowSettings.properties),
 				this.checkAndFilterPropertiesRequiringTrust(resourceSettings.properties)
@@ -1549,17 +1851,20 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 			allowComments: true
 		};
 
-		const folderSettingsSchema: IJSONSchema = WorkbenchState.WORKSPACE === this.workspaceContextService.getWorkbenchState() ?
-			{
-				properties: Object.assign({},
-					this.checkAndFilterPropertiesRequiringTrust(machineOverridableSettings.properties),
-					this.checkAndFilterPropertiesRequiringTrust(resourceSettings.properties)
-				),
-				patternProperties: allSettings.patternProperties,
-				additionalProperties: true,
-				allowTrailingCommas: true,
-				allowComments: true
-			} : workspaceSettingsSchema;
+		const folderSettingsSchema: IJSONSchema =
+			WorkbenchState.WORKSPACE === this.workspaceContextService.getWorkbenchState()
+				? {
+						properties: Object.assign(
+							{},
+							this.checkAndFilterPropertiesRequiringTrust(machineOverridableSettings.properties),
+							this.checkAndFilterPropertiesRequiringTrust(resourceSettings.properties)
+						),
+						patternProperties: allSettings.patternProperties,
+						additionalProperties: true,
+						allowTrailingCommas: true,
+						allowComments: true
+					}
+				: workspaceSettingsSchema;
 
 		// A named layout can only define the settings that are layout overridable, without language specific values
 		const layoutSettingsSchema: IJSONSchema = {
@@ -1577,7 +1882,8 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 		const configDefaultsSchema: IJSONSchema = {
 			type: 'object',
 			description: localize('configurationDefaults.description', 'Contribute defaults for configurations'),
-			properties: Object.assign({},
+			properties: Object.assign(
+				{},
 				this.filterDefaultOverridableProperties(machineOverridableSettings.properties),
 				this.filterDefaultOverridableProperties(windowSettings.properties),
 				this.filterDefaultOverridableProperties(resourceSettings.properties)
@@ -1586,7 +1892,7 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 				[OVERRIDE_PROPERTY_PATTERN]: {
 					type: 'object',
 					default: {},
-					$ref: resourceLanguageSettingsSchemaId,
+					$ref: resourceLanguageSettingsSchemaId
 				}
 			},
 			additionalProperties: false
@@ -1599,7 +1905,7 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 			workspaceSettingsSchema,
 			folderSettingsSchema,
 			layoutSettingsSchema,
-			configDefaultsSchema,
+			configDefaultsSchema
 		});
 	}
 
@@ -1634,7 +1940,9 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
 			: undefined;
 	}
 
-	private checkAndFilterPropertiesRequiringTrust(properties: IStringDictionary<IConfigurationPropertySchema>): IStringDictionary<IConfigurationPropertySchema> {
+	private checkAndFilterPropertiesRequiringTrust(
+		properties: IStringDictionary<IConfigurationPropertySchema>
+	): IStringDictionary<IConfigurationPropertySchema> {
 		if (this.workspaceTrustManagementService.isWorkspaceTrusted()) {
 			return properties;
 		}
@@ -1678,7 +1986,6 @@ interface IKeyedExperimentalSetting {
 }
 
 export class ConfigurationDefaultOverridesContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.configurationDefaultOverridesContribution';
 
 	private readonly processedExperimentalSettings = new Set<string>();
@@ -1702,7 +2009,13 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 
 		this.throttler.queue(() => this.updateDefaults());
 		// Re-resolve `auto` settings and any still-pending `startup` settings on each refetch.
-		this._register(workbenchAssignmentService.onDidRefetchAssignments(() => this.throttler.queue(() => this.processExperimentalSettings([...this.autoExperimentalSettings, ...this.pendingStartupExperimentalSettings], true))));
+		this._register(
+			workbenchAssignmentService.onDidRefetchAssignments(() =>
+				this.throttler.queue(() =>
+					this.processExperimentalSettings([...this.autoExperimentalSettings, ...this.pendingStartupExperimentalSettings], true)
+				)
+			)
+		);
 
 		// When configuration is updated make sure to apply experimental configuration overrides
 		this._register(this.configurationRegistry.onDidUpdateConfiguration(({ properties }) => this.processExperimentalSettings(properties, false)));
@@ -1715,10 +2028,13 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 		this.logService.trace('ConfigurationService#updateDefaults: begin');
 		try {
 			// Check for experiments
-			await this.processExperimentalSettings([
-				...Object.keys(this.configurationRegistry.getConfigurationProperties()),
-				...Object.keys(this.configurationRegistry.getExcludedConfigurationProperties()),
-			], false);
+			await this.processExperimentalSettings(
+				[
+					...Object.keys(this.configurationRegistry.getConfigurationProperties()),
+					...Object.keys(this.configurationRegistry.getExcludedConfigurationProperties())
+				],
+				false
+			);
 		} finally {
 			// Invalidate defaults cache after extensions have registered
 			// and after the experiments have been resolved to prevent
@@ -1735,7 +2051,9 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 		const assignmentUpdates: Promise<void>[] = [];
 		const allProperties = this.configurationRegistry.getConfigurationProperties();
 		const excludedProperties = this.configurationRegistry.getExcludedConfigurationProperties();
-		const defaultConfigurationsPreventingExperimentOverrides = this.configurationRegistry.getRegisteredDefaultConfigurations().filter(configuration => configuration.preventExperimentOverride);
+		const defaultConfigurationsPreventingExperimentOverrides = this.configurationRegistry
+			.getRegisteredDefaultConfigurations()
+			.filter(configuration => configuration.preventExperimentOverride);
 		for (const property of properties) {
 			const schema = allProperties[property] ?? excludedProperties[property];
 			if (!schema?.experiment) {
@@ -1752,8 +2070,15 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 				this.keyedExperimentalSettings.delete(property);
 				continue;
 			}
-			const defaultValueSource: ConfigurationDefaultSource | undefined = schema.defaultValueSource && !(schema.defaultValueSource instanceof Map) ? schema.defaultValueSource : undefined;
-			if (defaultValueSource && defaultConfigurationsPreventingExperimentOverrides.some(configuration => isConfigurationDefaultSourceEquals(configuration.source, defaultValueSource) && configuration.overrides?.[property] !== undefined)) {
+			const defaultValueSource: ConfigurationDefaultSource | undefined =
+				schema.defaultValueSource && !(schema.defaultValueSource instanceof Map) ? schema.defaultValueSource : undefined;
+			if (
+				defaultValueSource &&
+				defaultConfigurationsPreventingExperimentOverrides.some(
+					configuration =>
+						isConfigurationDefaultSourceEquals(configuration.source, defaultValueSource) && configuration.overrides?.[property] !== undefined
+				)
+			) {
 				this.assignmentRequests.delete(property);
 				this.experimentalSettingsService.setAssignment(property, false);
 				const registeredDefault = this.registeredExperimentalDefaults.get(property);
@@ -1772,7 +2097,10 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 			}
 			this.keyedExperimentalSettings.delete(property);
 			const isAutoExperiment = schema.experiment.mode === 'auto';
-			if (this.processedExperimentalSettings.has(property) && (!autoRefetch || (!isAutoExperiment && !this.pendingStartupExperimentalSettings.has(property)))) {
+			if (
+				this.processedExperimentalSettings.has(property) &&
+				(!autoRefetch || (!isAutoExperiment && !this.pendingStartupExperimentalSettings.has(property)))
+			) {
 				continue;
 			}
 			this.processedExperimentalSettings.add(property);
@@ -1782,18 +2110,33 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 			const request = {};
 			this.assignmentRequests.set(property, request);
 			try {
-				const { value: treatmentValue, hasAssignment } = await this.workbenchAssignmentService.getTreatmentWithAssignment(getConfigurationExperimentName(property, schema.experiment));
-				assignmentUpdates.push(hasAssignment.then(assigned => {
-					if (!this._store.isDisposed && this.assignmentRequests.get(property) === request && (allProperties[property] ?? excludedProperties[property])?.experiment === schema.experiment) {
-						this.experimentalSettingsService.setAssignment(property, assigned);
-					}
-				}, error => {
-					if (!isCancellationError(error)) {
-						this.logService.error('ConfigurationService#processExperimentalSettings: assignment', property, error);
-					}
-				}));
+				const { value: treatmentValue, hasAssignment } = await this.workbenchAssignmentService.getTreatmentWithAssignment(
+					getConfigurationExperimentName(property, schema.experiment)
+				);
+				assignmentUpdates.push(
+					hasAssignment.then(
+						assigned => {
+							if (
+								!this._store.isDisposed &&
+								this.assignmentRequests.get(property) === request &&
+								(allProperties[property] ?? excludedProperties[property])?.experiment === schema.experiment
+							) {
+								this.experimentalSettingsService.setAssignment(property, assigned);
+							}
+						},
+						error => {
+							if (!isCancellationError(error)) {
+								this.logService.error('ConfigurationService#processExperimentalSettings: assignment', property, error);
+							}
+						}
+					)
+				);
 				// The setting may have been removed or replaced while its treatment resolved.
-				if (this._store.isDisposed || this.assignmentRequests.get(property) !== request || (allProperties[property] ?? excludedProperties[property]) !== schema) {
+				if (
+					this._store.isDisposed ||
+					this.assignmentRequests.get(property) !== request ||
+					(allProperties[property] ?? excludedProperties[property]) !== schema
+				) {
 					continue;
 				}
 				const value = this.parseExperimentalSettingValue(property, treatmentValue, schema);
@@ -1835,7 +2178,7 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 		if (removedDefaults.length || addedDefaults.length) {
 			this.configurationRegistry.deltaConfiguration({
 				removedDefaults: removedDefaults.length ? removedDefaults : undefined,
-				addedDefaults: addedDefaults.length ? addedDefaults : undefined,
+				addedDefaults: addedDefaults.length ? addedDefaults : undefined
 			});
 		}
 		await Promise.all(assignmentUpdates);
@@ -1846,7 +2189,13 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 	 * values together as the setting's experiment default. Each key follows the mode on its own: a `startup` key latches
 	 * its first value and stays pending until it has one, while an `auto` key follows every refetch.
 	 */
-	private async processKeyedExperimentalSetting(property: string, schema: IConfigurationPropertySchema, experiment: NonNullable<IConfigurationPropertySchema['experiment']>, autoRefetch: boolean, assignmentUpdates: Promise<void>[]): Promise<void> {
+	private async processKeyedExperimentalSetting(
+		property: string,
+		schema: IConfigurationPropertySchema,
+		experiment: NonNullable<IConfigurationPropertySchema['experiment']>,
+		autoRefetch: boolean,
+		assignmentUpdates: Promise<void>[]
+	): Promise<void> {
 		const isAutoExperiment = experiment.mode === 'auto';
 		let setting = this.keyedExperimentalSettings.get(property);
 		if (setting?.schema !== schema) {
@@ -1860,7 +2209,9 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 			this.autoExperimentalSettings.delete(property);
 		}
 
-		const keys = [...this.experimentalSettingsService.getRequestedKeys(property)].filter(key => !current.processed.has(key) || (autoRefetch && (isAutoExperiment || current.pending.has(key))));
+		const keys = [...this.experimentalSettingsService.getRequestedKeys(property)].filter(
+			key => !current.processed.has(key) || (autoRefetch && (isAutoExperiment || current.pending.has(key)))
+		);
 		if (keys.length) {
 			// An `auto` key can be read again while an earlier read, such as the first read of a key requested late, is still
 			// resolving outside the refetch throttler.
@@ -1870,16 +2221,20 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 				current.requests.set(key, request);
 				return request;
 			});
-			const treatments = await Promise.all(keys.map(async key => {
-				try {
-					return await this.workbenchAssignmentService.getTreatmentWithAssignment<string | number | boolean>(getConfigurationKeyExperimentName(property, experiment, key));
-				} catch (error) {
-					if (!isCancellationError(error)) {
-						this.logService.error('ConfigurationService#processExperimentalSettings', property, key, error);
+			const treatments = await Promise.all(
+				keys.map(async key => {
+					try {
+						return await this.workbenchAssignmentService.getTreatmentWithAssignment<string | number | boolean>(
+							getConfigurationKeyExperimentName(property, experiment, key)
+						);
+					} catch (error) {
+						if (!isCancellationError(error)) {
+							this.logService.error('ConfigurationService#processExperimentalSettings', property, key, error);
+						}
+						return undefined;
 					}
-					return undefined;
-				}
-			}));
+				})
+			);
 			// The setting may have been removed or replaced while its treatments resolved.
 			if (this._store.isDisposed || this.keyedExperimentalSettings.get(property) !== current) {
 				return;
@@ -1900,20 +2255,29 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 					current.values.delete(key);
 				}
 				if (treatment) {
-					assignmentUpdates.push(treatment.hasAssignment.then(assigned => {
-						if (!this._store.isDisposed && this.keyedExperimentalSettings.get(property) === current && current.requests.get(key) === request) {
-							if (assigned) {
-								current.assigned.add(key);
-							} else {
-								current.assigned.delete(key);
+					assignmentUpdates.push(
+						treatment.hasAssignment.then(
+							assigned => {
+								if (
+									!this._store.isDisposed &&
+									this.keyedExperimentalSettings.get(property) === current &&
+									current.requests.get(key) === request
+								) {
+									if (assigned) {
+										current.assigned.add(key);
+									} else {
+										current.assigned.delete(key);
+									}
+									this.experimentalSettingsService.setAssignment(property, current.assigned.size > 0);
+								}
+							},
+							error => {
+								if (!isCancellationError(error)) {
+									this.logService.error('ConfigurationService#processExperimentalSettings: assignment', property, key, error);
+								}
 							}
-							this.experimentalSettingsService.setAssignment(property, current.assigned.size > 0);
-						}
-					}, error => {
-						if (!isCancellationError(error)) {
-							this.logService.error('ConfigurationService#processExperimentalSettings: assignment', property, key, error);
-						}
-					}));
+						)
+					);
 				}
 			});
 		}
@@ -1930,7 +2294,7 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 		if (registeredDefault ? equals(registeredDefault.overrides[property], value) : current.values.size === 0) {
 			return;
 		}
-		const nextDefault = current.values.size ? { overrides: { [property]: value }, source: 'experiments' } satisfies IConfigurationDefaults : undefined;
+		const nextDefault = current.values.size ? ({ overrides: { [property]: value }, source: 'experiments' } satisfies IConfigurationDefaults) : undefined;
 		if (nextDefault) {
 			this.registeredExperimentalDefaults.set(property, nextDefault);
 		} else {
@@ -1938,7 +2302,7 @@ export class ConfigurationDefaultOverridesContribution extends Disposable implem
 		}
 		this.configurationRegistry.deltaConfiguration({
 			removedDefaults: registeredDefault ? [registeredDefault] : undefined,
-			addedDefaults: nextDefault ? [nextDefault] : undefined,
+			addedDefaults: nextDefault ? [nextDefault] : undefined
 		});
 	}
 
@@ -1986,11 +2350,11 @@ configurationRegistry.registerConfiguration({
 	properties: {
 		[APPLY_ALL_PROFILES_SETTING]: {
 			'type': 'array',
-			description: localize('setting description', "Configure settings to be applied for all profiles."),
+			description: localize('setting description', 'Configure settings to be applied for all profiles.'),
 			'default': [],
 			'scope': ConfigurationScope.APPLICATION,
 			additionalProperties: true,
-			uniqueItems: true,
+			uniqueItems: true
 		}
 	}
 });

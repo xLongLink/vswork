@@ -33,7 +33,6 @@ export class OutputLinkComputer implements IWebWorkerServerRequestHandler {
 	}
 
 	private computePatterns(_workspaceFolders: string[]): void {
-
 		// Produce patterns for each workspace root we are configured with
 		// This means that we will be able to detect links for paths that
 		// contain any of the workspace roots as segments.
@@ -129,7 +128,6 @@ export class OutputLinkComputer implements IWebWorkerServerRequestHandler {
 			let match: RegExpExecArray | null;
 			let offset = 0;
 			while ((match = pattern.exec(line)) !== null) {
-
 				// Convert the relative path information to a resource that we can use in links
 				const folderRelativePath = strings.rtrim(match[1], '.').replace(/\\/g, '/'); // remove trailing "." that likely indicate end of sentence
 				let resourceString: string | undefined;

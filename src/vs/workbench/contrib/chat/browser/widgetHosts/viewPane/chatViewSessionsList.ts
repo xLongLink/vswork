@@ -49,5 +49,9 @@ export interface IChatViewSessionsList {
 /** Gives the Chat view a sessions list in place of its own. */
 export interface IChatViewSessionsListProvider {
 	/** Creates the sessions list in `container`, with `instantiationService` of the Chat view. */
-	create(container: HTMLElement, instantiationService: IInstantiationService, options: { readonly overrideStyles: IStyleOverride<IListStyles> }): IChatViewSessionsList;
+	create(
+		container: HTMLElement,
+		instantiationService: IInstantiationService,
+		options: { readonly overrideStyles: IStyleOverride<IListStyles> }
+	): IChatViewSessionsList;
 }

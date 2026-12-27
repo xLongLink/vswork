@@ -12,10 +12,16 @@ import { IAgentWorkbenchLayoutService } from '../../browser/workbench.js';
  * which also provides the docked side pane, as the Agents workbench does.
  */
 export function stubSessionsHostLayout(instantiationService: TestInstantiationService): void {
-	instantiationService.stub(ISessionsHostLayoutService, new Proxy({}, {
-		get: (_target, property) => {
-			const layout = instantiationService.get(IAgentWorkbenchLayoutService);
-			return property === 'sidePane' ? layout : Reflect.get(layout, property);
-		}
-	}) as ISessionsHostLayoutService);
+	instantiationService.stub(
+		ISessionsHostLayoutService,
+		new Proxy(
+			{},
+			{
+				get: (_target, property) => {
+					const layout = instantiationService.get(IAgentWorkbenchLayoutService);
+					return property === 'sidePane' ? layout : Reflect.get(layout, property);
+				}
+			}
+		) as ISessionsHostLayoutService
+	);
 }

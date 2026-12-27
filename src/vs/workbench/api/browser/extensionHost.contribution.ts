@@ -111,12 +111,9 @@ import './mainThreadGitExtensionService.js';
 import './mainThreadBrowsers.js';
 
 export class ExtensionPoints implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.extensionPoints';
 
-	constructor(
-		@IInstantiationService private readonly instantiationService: IInstantiationService
-	) {
+	constructor(@IInstantiationService private readonly instantiationService: IInstantiationService) {
 		// Classes that handle extension points...
 		this.instantiationService.createInstance(JSONValidationExtensionPoint);
 		this.instantiationService.createInstance(ColorExtensionPoint);

@@ -16,19 +16,20 @@ import { IURITransformer } from '../../../base/common/uriIpc.js';
 import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
 
 class ExtHostSourceControlDiffInformation implements vscode.SourceControlDiffInformationProvider {
-
 	private readonly _onDidChange = new Emitter<void>();
 	readonly onDidChange = this._onDidChange.event;
 
 	private _diffInformation: vscode.TextEditorDiffInformation | undefined;
-	get diffInformation(): vscode.TextEditorDiffInformation | undefined { return this._diffInformation; }
+	get diffInformation(): vscode.TextEditorDiffInformation | undefined {
+		return this._diffInformation;
+	}
 
 	constructor(
 		private readonly handle: number,
 		private readonly proxy: MainThreadQuickDiffShape,
 		private readonly documents: ExtHostDocuments,
 		private readonly onDispose: (handle: number) => void
-	) { }
+	) {}
 
 	$acceptDiffInformation(diffInformation: ITextEditorDiffInformation | undefined): void {
 		if (!diffInformation) {
@@ -103,15 +104,21 @@ export class ExtHostQuickDiff implements ExtHostQuickDiffShape {
 			return Promise.resolve(null);
 		}
 
-		return asPromise(() => provider.provideOriginalResource!(uri, token))
-			.then<UriComponents | null>(r => r || null);
+		return asPromise(() => provider.provideOriginalResource!(uri, token)).then<UriComponents | null>(r => r || null);
 	}
 
 	$acceptSourceControlDiffInformation(handle: number, diffInformation: ITextEditorDiffInformation | undefined): void {
 		this.informations.get(handle)?.$acceptDiffInformation(diffInformation);
 	}
 
-	registerQuickDiffProvider(extension: IExtensionDescription, selector: vscode.DocumentSelector, quickDiffProvider: vscode.QuickDiffProvider, id: string, label: string, rootUri?: vscode.Uri): vscode.Disposable {
+	registerQuickDiffProvider(
+		extension: IExtensionDescription,
+		selector: vscode.DocumentSelector,
+		quickDiffProvider: vscode.QuickDiffProvider,
+		id: string,
+		label: string,
+		rootUri?: vscode.Uri
+	): vscode.Disposable {
 		const handle = ExtHostQuickDiff.handlePool++;
 		this.providers.set(handle, quickDiffProvider);
 

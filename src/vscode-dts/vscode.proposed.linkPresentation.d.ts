@@ -4,36 +4,15 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * The semantic kind of a link presentation.
 	 */
-	export type LinkPresentationKind =
-		| 'resource'
-		| 'issue'
-		| 'pullRequest'
-		| 'commit'
-		| 'file'
-		| 'folder'
-		| 'session'
-		| 'chat'
-		| 'repository'
-		| 'branch';
+	export type LinkPresentationKind = 'resource' | 'issue' | 'pullRequest' | 'commit' | 'file' | 'folder' | 'session' | 'chat' | 'repository' | 'branch';
 
 	/**
 	 * The semantic status of a link presentation.
 	 */
-	export type LinkPresentationStatusKind =
-		| 'neutral'
-		| 'pending'
-		| 'success'
-		| 'warning'
-		| 'error'
-		| 'open'
-		| 'closed'
-		| 'merged'
-		| 'draft'
-		| 'notPlanned';
+	export type LinkPresentationStatusKind = 'neutral' | 'pending' | 'success' | 'warning' | 'error' | 'open' | 'closed' | 'merged' | 'draft' | 'notPlanned';
 
 	/**
 	 * A status displayed as part of a link presentation.

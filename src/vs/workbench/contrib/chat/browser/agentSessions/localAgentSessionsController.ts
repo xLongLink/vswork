@@ -18,7 +18,15 @@ import { URI } from '../../../../../base/common/uri.js';
 import { IWorkbenchContribution } from '../../../../common/contributions.js';
 import { convertLegacyChatSessionTiming, IChatDetail, IChatService, IChatSessionTiming } from '../../common/chatService/chatService.js';
 import { chatModelToChatDetail } from '../../common/chatService/chatServiceImpl.js';
-import { ChatSessionStatus, IChatSessionItem, IChatSessionItemController, IChatSessionItemMetadata, IChatSessionItemsDelta, IChatSessionsService, localChatSessionType } from '../../common/chatSessionsService.js';
+import {
+	ChatSessionStatus,
+	IChatSessionItem,
+	IChatSessionItemController,
+	IChatSessionItemMetadata,
+	IChatSessionItemsDelta,
+	IChatSessionsService,
+	localChatSessionType
+} from '../../common/chatSessionsService.js';
 import { IChatModel } from '../../common/model/chatModel.js';
 import { getChatSessionType } from '../../common/model/chatUri.js';
 import { getInProgressSessionDescription } from '../chatSessions/chatSessionDescription.js';
@@ -26,7 +34,6 @@ import { chatResponseStateToSessionStatus, getSessionStatusForModel } from '../c
 import { Schemas } from '../../../../../base/common/network.js';
 
 export class LocalAgentsSessionsController extends Disposable implements IChatSessionItemController, IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.localAgentsSessionsController';
 
 	readonly chatSessionType = localChatSessionType;
@@ -40,7 +47,7 @@ export class LocalAgentsSessionsController extends Disposable implements IChatSe
 
 	constructor(
 		@IChatService private readonly chatService: IChatService,
-		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
+		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService
 	) {
 		super();
 
@@ -60,11 +67,14 @@ export class LocalAgentsSessionsController extends Disposable implements IChatSe
 			return Promise.resolve();
 		}
 
-		return raceCancellation(this._refreshThrottler.queue(lifetimeToken => this.doRefresh(lifetimeToken)), token);
+		return raceCancellation(
+			this._refreshThrottler.queue(lifetimeToken => this.doRefresh(lifetimeToken)),
+			token
+		);
 	}
 
 	private async doRefresh(token: CancellationToken): Promise<void> {
-		const cancellation = this._refreshCancellation.value = new CancellationTokenSource(token);
+		const cancellation = (this._refreshCancellation.value = new CancellationTokenSource(token));
 		let newItems: LocalChatSessionItem[];
 		try {
 			newItems = await this.provideChatSessionItems(cancellation.token);
@@ -98,7 +108,7 @@ export class LocalAgentsSessionsController extends Disposable implements IChatSe
 		if (addedOrUpdated.length > 0 || removed.length > 0) {
 			this._onDidChangeChatSessionItems.fire({
 				...(addedOrUpdated.length > 0 ? { addedOrUpdated } : undefined),
-				...(removed.length > 0 ? { removed } : undefined),
+				...(removed.length > 0 ? { removed } : undefined)
 			});
 		}
 	}
@@ -116,14 +126,18 @@ export class LocalAgentsSessionsController extends Disposable implements IChatSe
 				return;
 			}
 
-			const requestChangeListener = model.lastRequestObs.map(last => last?.response && observableSignalFromEvent('chatSessions.modelRequestChangeListener', last.response.onDidChange));
+			const requestChangeListener = model.lastRequestObs.map(
+				last => last?.response && observableSignalFromEvent('chatSessions.modelRequestChangeListener', last.response.onDidChange)
+			);
 			const modelChangeListener = observableSignalFromEvent('chatSessions.modelChangeListener', model.onDidChange);
-			modelListeners.add(autorun(reader => {
-				requestChangeListener.read(reader)?.read(reader);
-				modelChangeListener.read(reader);
+			modelListeners.add(
+				autorun(reader => {
+					requestChangeListener.read(reader)?.read(reader);
+					modelChangeListener.read(reader);
 
-				this.tryUpdateLiveSessionItem(model, modelListeners).catch(onUnexpectedError);
-			}));
+					this.tryUpdateLiveSessionItem(model, modelListeners).catch(onUnexpectedError);
+				})
+			);
 		};
 
 		this._register(this.chatService.onDidCreateModel(model => addModelListeners(model).catch(onUnexpectedError)));
@@ -131,26 +145,28 @@ export class LocalAgentsSessionsController extends Disposable implements IChatSe
 			addModelListeners(model).catch(onUnexpectedError);
 		}
 
-		this._register(this.chatService.onDidDisposeSession(e => {
-			for (const sessionResource of e.sessionResources) {
-				this._modelListeners.deleteAndDispose(sessionResource);
-			}
-
-			const localSessionResources = e.sessionResources.filter(resource => getChatSessionType(resource) === this.chatSessionType);
-			if (!localSessionResources.length) {
-				return;
-			}
-
-			// Invalidate snapshots captured before the model was unloaded or its history was deleted.
-			this._refreshCancellation.value?.cancel();
-			if (e.reason === 'cleared') {
-				for (const resource of localSessionResources) {
-					this._items.delete(resource);
+		this._register(
+			this.chatService.onDidDisposeSession(e => {
+				for (const sessionResource of e.sessionResources) {
+					this._modelListeners.deleteAndDispose(sessionResource);
 				}
-				this._onDidChangeChatSessionItems.fire({ removed: localSessionResources });
-			}
-			this.refresh(CancellationToken.None).catch(onUnexpectedError);
-		}));
+
+				const localSessionResources = e.sessionResources.filter(resource => getChatSessionType(resource) === this.chatSessionType);
+				if (!localSessionResources.length) {
+					return;
+				}
+
+				// Invalidate snapshots captured before the model was unloaded or its history was deleted.
+				this._refreshCancellation.value?.cancel();
+				if (e.reason === 'cleared') {
+					for (const resource of localSessionResources) {
+						this._items.delete(resource);
+					}
+					this._onDidChangeChatSessionItems.fire({ removed: localSessionResources });
+				}
+				this.refresh(CancellationToken.None).catch(onUnexpectedError);
+			})
+		);
 	}
 
 	private async tryUpdateLiveSessionItem(model: IChatModel, modelListeners: DisposableStore): Promise<void> {
@@ -243,24 +259,28 @@ class LocalChatSessionItem implements IChatSessionItem {
 		this.description = model ? getInProgressSessionDescription(model) : undefined;
 		this.status = (model && getSessionStatusForModel(model)) ?? chatResponseStateToSessionStatus(chatDetail.lastResponseState);
 		this.timing = convertLegacyChatSessionTiming(chatDetail.timing);
-		this.changes = chatDetail.stats ? {
-			insertions: chatDetail.stats.added,
-			deletions: chatDetail.stats.removed,
-			files: chatDetail.stats.fileCount,
-		} : undefined;
+		this.changes = chatDetail.stats
+			? {
+					insertions: chatDetail.stats.added,
+					deletions: chatDetail.stats.removed,
+					files: chatDetail.stats.fileCount
+				}
+			: undefined;
 		const workingDirectoryPath = chatDetail.workingDirectory?.scheme === Schemas.file ? chatDetail.workingDirectory.fsPath : undefined;
 		this.metadata = workingDirectoryPath ? { workingDirectoryPath: workingDirectoryPath } : undefined;
 	}
 
 	isEqual(other: LocalChatSessionItem): boolean {
-		return isEqual(this.resource, other.resource)
-			&& this.label === other.label
-			&& this.description === other.description
-			&& this.status === other.status
-			&& this.timing.created === other.timing.created
-			&& this.timing.lastRequestStarted === other.timing.lastRequestStarted
-			&& this.timing.lastRequestEnded === other.timing.lastRequestEnded
-			&& equals(this.changes, other.changes)
-			&& equals(this.metadata, other.metadata);
+		return (
+			isEqual(this.resource, other.resource) &&
+			this.label === other.label &&
+			this.description === other.description &&
+			this.status === other.status &&
+			this.timing.created === other.timing.created &&
+			this.timing.lastRequestStarted === other.timing.lastRequestStarted &&
+			this.timing.lastRequestEnded === other.timing.lastRequestEnded &&
+			equals(this.changes, other.changes) &&
+			equals(this.metadata, other.metadata)
+		);
 	}
 }

@@ -10,7 +10,6 @@ import { IMainContext, MainContext, MainThreadRemoteAgentHostsShape } from './ex
 import { Disposable } from './extHostTypes.js';
 
 export class ExtHostRemoteAgentHosts {
-
 	private readonly _proxy: MainThreadRemoteAgentHostsShape;
 	private _handlePool = 0;
 
@@ -36,7 +35,7 @@ export class ExtHostRemoteAgentHosts {
 			extensionDisplayName: extension.displayName || extension.name,
 			name: host.name.trim(),
 			address: parsed.address,
-			connectionToken: host.connectionToken ?? parsed.connectionToken,
+			connectionToken: host.connectionToken ?? parsed.connectionToken
 		});
 		return new Disposable(() => this._proxy.$unregisterRemoteAgentHost(handle));
 	}

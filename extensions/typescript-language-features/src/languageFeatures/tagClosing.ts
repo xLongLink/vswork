@@ -14,19 +14,13 @@ import { readUnifiedConfig } from '../utils/configuration';
 import { Condition, conditionalRegistration } from './util/dependentRegistration';
 
 class TagClosing extends Disposable {
-
 	private _disposed = false;
 	private _timeout: NodeJS.Timeout | undefined = undefined;
 	private _cancel: vscode.CancellationTokenSource | undefined = undefined;
 
-	constructor(
-		private readonly client: ITypeScriptServiceClient
-	) {
+	constructor(private readonly client: ITypeScriptServiceClient) {
 		super();
-		vscode.workspace.onDidChangeTextDocument(
-			event => this.onDidChangeTextDocument(event),
-			null,
-			this._disposables);
+		vscode.workspace.onDidChangeTextDocument(event => this.onDidChangeTextDocument(event), null, this._disposables);
 	}
 
 	public override dispose() {
@@ -45,9 +39,7 @@ class TagClosing extends Disposable {
 		}
 	}
 
-	private onDidChangeTextDocument(
-		{ document, contentChanges, reason }: vscode.TextDocumentChangeEvent
-	) {
+	private onDidChangeTextDocument({ document, contentChanges, reason }: vscode.TextDocumentChangeEvent) {
 		if (contentChanges.length === 0 || reason === vscode.TextDocumentChangeReason.Undo || reason === vscode.TextDocumentChangeReason.Redo) {
 			return;
 		}
@@ -74,13 +66,14 @@ class TagClosing extends Disposable {
 
 		const lastChange = contentChanges[contentChanges.length - 1];
 		const lastCharacter = lastChange.text[lastChange.text.length - 1];
-		if (lastChange.rangeLength > 0 || lastCharacter !== '>' && lastCharacter !== '/') {
+		if (lastChange.rangeLength > 0 || (lastCharacter !== '>' && lastCharacter !== '/')) {
 			return;
 		}
 
-		const priorCharacter = lastChange.range.start.character > 0
-			? document.getText(new vscode.Range(lastChange.range.start.translate({ characterDelta: -1 }), lastChange.range.start))
-			: '';
+		const priorCharacter =
+			lastChange.range.start.character > 0
+				? document.getText(new vscode.Range(lastChange.range.start.translate({ characterDelta: -1 }), lastChange.range.start))
+				: '';
 		if (priorCharacter === '>') {
 			return;
 		}
@@ -94,9 +87,10 @@ class TagClosing extends Disposable {
 			}
 
 			const addedLines = lastChange.text.split(/\r\n|\n/g);
-			const position = addedLines.length <= 1
-				? lastChange.range.start.translate({ characterDelta: lastChange.text.length })
-				: new vscode.Position(lastChange.range.start.line + addedLines.length - 1, addedLines[addedLines.length - 1].length);
+			const position =
+				addedLines.length <= 1
+					? lastChange.range.start.translate({ characterDelta: lastChange.text.length })
+					: new vscode.Position(lastChange.range.start.line + addedLines.length - 1, addedLines[addedLines.length - 1].length);
 
 			const args: Proto.JsxClosingTagRequestArgs = typeConverters.Position.toFileLocationRequestArgs(filepath, position);
 			this._cancel = new vscode.CancellationTokenSource();
@@ -117,9 +111,7 @@ class TagClosing extends Disposable {
 			const insertion = response.body;
 			const activeDocument = activeEditor.document;
 			if (document === activeDocument && activeDocument.version === version) {
-				activeEditor.insertSnippet(
-					this.getTagSnippet(insertion),
-					this.getInsertionPositions(activeEditor, position));
+				activeEditor.insertSnippet(this.getTagSnippet(insertion), this.getInsertionPositions(activeEditor, position));
 			}
 		}, 100);
 	}
@@ -133,16 +125,11 @@ class TagClosing extends Disposable {
 
 	private getInsertionPositions(editor: vscode.TextEditor, position: vscode.Position) {
 		const activeSelectionPositions = editor.selections.map(s => s.active);
-		return activeSelectionPositions.some(p => p.isEqual(position))
-			? activeSelectionPositions
-			: position;
+		return activeSelectionPositions.some(p => p.isEqual(position)) ? activeSelectionPositions : position;
 	}
 }
 
-function requireActiveDocumentSetting(
-	selector: vscode.DocumentSelector,
-	language: LanguageDescription,
-) {
+function requireActiveDocumentSetting(selector: vscode.DocumentSelector, language: LanguageDescription) {
 	return new Condition(
 		() => {
 			const editor = vscode.window.activeTextEditor;
@@ -150,22 +137,22 @@ function requireActiveDocumentSetting(
 				return false;
 			}
 
-			return !!readUnifiedConfig<boolean>('autoClosingTags.enabled', true, { scope: editor.document, fallbackSection: language.id, fallbackSubSectionNameOverride: 'autoClosingTags' });
+			return !!readUnifiedConfig<boolean>('autoClosingTags.enabled', true, {
+				scope: editor.document,
+				fallbackSection: language.id,
+				fallbackSubSectionNameOverride: 'autoClosingTags'
+			});
 		},
 		handler => {
 			return vscode.Disposable.from(
 				vscode.window.onDidChangeActiveTextEditor(handler),
 				vscode.workspace.onDidOpenTextDocument(handler),
-				vscode.workspace.onDidChangeConfiguration(handler));
-		});
+				vscode.workspace.onDidChangeConfiguration(handler)
+			);
+		}
+	);
 }
 
-export function register(
-	selector: DocumentSelector,
-	language: LanguageDescription,
-	client: ITypeScriptServiceClient,
-) {
-	return conditionalRegistration([
-		requireActiveDocumentSetting(selector.syntax, language)
-	], () => new TagClosing(client));
+export function register(selector: DocumentSelector, language: LanguageDescription, client: ITypeScriptServiceClient) {
+	return conditionalRegistration([requireActiveDocumentSetting(selector.syntax, language)], () => new TagClosing(client));
 }

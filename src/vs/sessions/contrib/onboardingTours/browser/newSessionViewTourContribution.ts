@@ -14,7 +14,11 @@ import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase 
 import { onboardingScenarioRegistry } from '../../../../workbench/contrib/onboarding/common/onboardingRegistry.js';
 import { isOnboardingDeveloperModeEnabled, IOnboardingScenarioService } from '../../../../workbench/contrib/onboarding/common/onboardingScenarioService.js';
 import { IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
-import { SessionHarnessPickerVisibleContext, SessionIsolationPickerVisibleContext, SessionWorkspacePickerVisibleContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
+import {
+	SessionHarnessPickerVisibleContext,
+	SessionIsolationPickerVisibleContext,
+	SessionWorkspacePickerVisibleContext
+} from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 import { createNewSessionViewTour, NEW_SESSION_VIEW_TOUR_ID } from './tours/newSessionViewTour.js';
 import { isSessionCreated } from '../../../../workbench/services/sessions/common/session.js';
 
@@ -26,7 +30,7 @@ import { isSessionCreated } from '../../../../workbench/services/sessions/common
 const NEW_SESSION_PICKER_VISIBLE_KEYS = [
 	SessionWorkspacePickerVisibleContext.key,
 	SessionHarnessPickerVisibleContext.key,
-	SessionIsolationPickerVisibleContext.key,
+	SessionIsolationPickerVisibleContext.key
 ];
 
 /**
@@ -47,7 +51,6 @@ const NEW_SESSION_PICKER_VISIBLE_KEYS = [
  * tour can be triggered on demand for testing.
  */
 class NewSessionViewTourContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.onboardingTours.newSessionViewTour';
 
 	/** Only nudge users who have sent at most this many requests. */
@@ -71,7 +74,7 @@ class NewSessionViewTourContribution extends Disposable implements IWorkbenchCon
 		@IFocusedSessionHostService private readonly _focusedSessionHostService: IFocusedSessionHostService,
 		@IStorageService storageService: IStorageService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IContextKeyService private readonly contextKeyService: IContextKeyService
 	) {
 		super();
 		this._usage = new AgentsWindowUsage(storageService);
@@ -89,21 +92,23 @@ class NewSessionViewTourContribution extends Disposable implements IWorkbenchCon
 		// watch the picker-visibility context keys and flip the trigger once all
 		// three pickers are visible. A change back to a created session cancels the
 		// pending watch.
-		this._register(autorun(reader => {
-			if (this._isTriggeredOrShown()) {
-				this._pendingCheck.clear();
-				return;
-			}
-			const activeSession = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
-			const newSessionViewOpen = !activeSession || !isSessionCreated(activeSession, reader);
-			if (!newSessionViewOpen) {
-				this._pendingCheck.clear();
-				return;
-			}
-			if (!this._pendingCheck.value) {
-				this._armReadyCheck();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (this._isTriggeredOrShown()) {
+					this._pendingCheck.clear();
+					return;
+				}
+				const activeSession = this._focusedSessionHostService.focusedHost.read(reader).session.read(reader);
+				const newSessionViewOpen = !activeSession || !isSessionCreated(activeSession, reader);
+				if (!newSessionViewOpen) {
+					this._pendingCheck.clear();
+					return;
+				}
+				if (!this._pendingCheck.value) {
+					this._armReadyCheck();
+				}
+			})
+		);
 	}
 
 	private _isEligibleUser(): boolean {
@@ -151,11 +156,13 @@ class NewSessionViewTourContribution extends Disposable implements IWorkbenchCon
 		};
 
 		const watchedKeys = new Set(NEW_SESSION_PICKER_VISIBLE_KEYS);
-		store.add(this.contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(watchedKeys)) {
-				check();
-			}
-		}));
+		store.add(
+			this.contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(watchedKeys)) {
+					check();
+				}
+			})
+		);
 		// Settle first so restore can finish and the composer can render, then let
 		// the context-key listener above catch any later visibility changes.
 		store.add(disposableTimeout(check, NewSessionViewTourContribution.SETTLE_DELAY_MS));

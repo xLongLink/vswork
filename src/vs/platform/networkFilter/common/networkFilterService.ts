@@ -18,10 +18,7 @@ import { AgentNetworkDomainSettingId } from './settings.js';
 export const IAgentNetworkFilterService = createDecorator<IAgentNetworkFilterService>('agentNetworkFilterService');
 
 function isFilteredNetworkScheme(uri: URI): boolean {
-	return matchesScheme(uri, Schemas.http)
-		|| matchesScheme(uri, Schemas.https)
-		|| matchesScheme(uri, 'ws')
-		|| matchesScheme(uri, 'wss');
+	return matchesScheme(uri, Schemas.http) || matchesScheme(uri, Schemas.https) || matchesScheme(uri, 'ws') || matchesScheme(uri, 'wss');
 }
 
 /**
@@ -74,22 +71,22 @@ export class AgentNetworkFilterService extends Disposable implements IAgentNetwo
 	private readonly onDidChangeEmitter = this._register(new Emitter<void>());
 	readonly onDidChange = this.onDidChangeEmitter.event;
 
-	constructor(
-		@IConfigurationService private readonly configurationService: IConfigurationService,
-	) {
+	constructor(@IConfigurationService private readonly configurationService: IConfigurationService) {
 		super();
 		this.readConfiguration();
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (
-				e.affectsConfiguration(AgentNetworkDomainSettingId.NetworkFilter) ||
-				e.affectsConfiguration(AgentNetworkDomainSettingId.AllowedNetworkDomains) ||
-				e.affectsConfiguration(AgentNetworkDomainSettingId.DeniedNetworkDomains)
-			) {
-				this.readConfiguration();
-				this.onDidChangeEmitter.fire();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(AgentNetworkDomainSettingId.NetworkFilter) ||
+					e.affectsConfiguration(AgentNetworkDomainSettingId.AllowedNetworkDomains) ||
+					e.affectsConfiguration(AgentNetworkDomainSettingId.DeniedNetworkDomains)
+				) {
+					this.readConfiguration();
+					this.onDidChangeEmitter.fire();
+				}
+			})
+		);
 	}
 
 	private readConfiguration(): void {
@@ -108,8 +105,7 @@ export class AgentNetworkFilterService extends Disposable implements IAgentNetwo
 		}
 
 		// File URIs and unfiltered schemes without authority always pass
-		if (matchesScheme(uri, Schemas.file)
-			|| (!uri.authority && !isFilteredNetworkScheme(uri))) {
+		if (matchesScheme(uri, Schemas.file) || (!uri.authority && !isFilteredNetworkScheme(uri))) {
 			return true;
 		}
 
@@ -147,7 +143,7 @@ export class AgentNetworkFilterService extends Disposable implements IAgentNetwo
 			'Access to {0} is blocked by network domain policy (see `{1}` and `{2}` settings).',
 			domain ?? uri.authority,
 			AgentNetworkDomainSettingId.AllowedNetworkDomains,
-			AgentNetworkDomainSettingId.DeniedNetworkDomains,
+			AgentNetworkDomainSettingId.DeniedNetworkDomains
 		);
 	}
 }
@@ -158,6 +154,6 @@ export function createSandboxNetworkFilter(service: IAgentNetworkFilterService, 
 		onDidChange: service.onDidChange,
 		isUriAllowed: uri => service.isUriAllowed(uri, restrictions),
 		isEnabled: () => service.isEnabled(restrictions),
-		formatError: uri => service.formatError(uri),
+		formatError: uri => service.formatError(uri)
 	};
 }

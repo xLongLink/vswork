@@ -50,8 +50,7 @@ export class BrowserViewDialogs extends Disposable {
 		if (!pending || pending.request.requestId !== requestId) {
 			return false;
 		}
-		if (!response || typeof response.accept !== 'boolean' ||
-			(response.promptText !== undefined && typeof response.promptText !== 'string')) {
+		if (!response || typeof response.accept !== 'boolean' || (response.promptText !== undefined && typeof response.promptText !== 'string')) {
 			throw new Error('Invalid browser dialog response');
 		}
 		if (pending.request.type === 'login' && response.accept && (typeof response.username !== 'string' || typeof response.password !== 'string')) {

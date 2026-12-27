@@ -5,7 +5,12 @@
 
 import { Codicon } from '../../../../../base/common/codicons.js';
 import { ThemeIcon } from '../../../../../base/common/themables.js';
-import { computePullRequestIcon, getPullRequestDisplayState, type ChatPullRequestState, type IPullRequestIconStatus } from '../../../../common/chatPullRequest.js';
+import {
+	computePullRequestIcon,
+	getPullRequestDisplayState,
+	type ChatPullRequestState,
+	type IPullRequestIconStatus
+} from '../../../../common/chatPullRequest.js';
 
 export { computePullRequestIcon, getPullRequestDisplayState, type IPullRequestIconStatus };
 export { computeAggregateIssueIcon, computeIssueIcon } from '../../../../common/chatIssue.js';
@@ -70,7 +75,7 @@ export interface IGitHubPullRequestChanges {
 export const enum GitHubPullRequestState {
 	Open = 'open',
 	Closed = 'closed',
-	Merged = 'merged',
+	Merged = 'merged'
 }
 
 export interface IGitHubUser {
@@ -155,7 +160,7 @@ export const enum MergeBlockerKind {
 	ApprovalNeeded = 'approvalNeeded',
 	Conflicts = 'conflicts',
 	Draft = 'draft',
-	Unknown = 'unknown',
+	Unknown = 'unknown'
 }
 
 export interface IMergeBlocker {
@@ -206,7 +211,7 @@ export function getPullRequestStatusFromIcon(icon: ThemeIcon | undefined): PullR
 
 export const enum GitHubIssueState {
 	Open = 'open',
-	Closed = 'closed',
+	Closed = 'closed'
 }
 
 /** Why an issue was closed (GitHub's `state_reason` on the REST issue payload). */
@@ -214,7 +219,7 @@ export const enum GitHubIssueStateReason {
 	Completed = 'completed',
 	NotPlanned = 'not_planned',
 	Duplicate = 'duplicate',
-	Reopened = 'reopened',
+	Reopened = 'reopened'
 }
 
 export interface IGitHubIssue {
@@ -265,7 +270,7 @@ export interface IGitHubPullRequestReviewThread {
 export const enum GitHubCheckStatus {
 	Queued = 'queued',
 	InProgress = 'in_progress',
-	Completed = 'completed',
+	Completed = 'completed'
 }
 
 export const enum GitHubCheckConclusion {
@@ -276,7 +281,7 @@ export const enum GitHubCheckConclusion {
 	Skipped = 'skipped',
 	TimedOut = 'timed_out',
 	ActionRequired = 'action_required',
-	Stale = 'stale',
+	Stale = 'stale'
 }
 
 export interface IGitHubCICheck {
@@ -295,7 +300,7 @@ export const enum GitHubCIOverallStatus {
 	Failure = 'failure',
 	Neutral = 'neutral',
 	/** It is not known yet which checks count, so neither whether they pass. */
-	Loading = 'loading',
+	Loading = 'loading'
 }
 
 //#endregion

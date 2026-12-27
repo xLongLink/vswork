@@ -17,9 +17,28 @@ import { DiffEditorInput } from '../../../../common/editor/diffEditorInput.js';
 import { IExtensionService } from '../../../extensions/common/extensions.js';
 import { EditorResolverService } from '../../browser/editorResolverService.js';
 import { IEditorGroupsService } from '../../common/editorGroupsService.js';
-import { diffEditorsAssociationsAgentsWindowDefault, EditorInputFactoryObject, EditorMatchRuleSource, EditorMatches, IEditorResolverService, ResolvedStatus, RegisteredEditorPriority, diffEditorsAssociationsSettingId, editorsAssociationsAgentsWindowDefault, editorsAssociationsSettingId, markdownDefaultEditorAgentsWindowSettingId, MarkdownDefaultEditorMode } from '../../common/editorResolverService.js';
+import {
+	diffEditorsAssociationsAgentsWindowDefault,
+	EditorInputFactoryObject,
+	EditorMatchRuleSource,
+	EditorMatches,
+	IEditorResolverService,
+	ResolvedStatus,
+	RegisteredEditorPriority,
+	diffEditorsAssociationsSettingId,
+	editorsAssociationsAgentsWindowDefault,
+	editorsAssociationsSettingId,
+	markdownDefaultEditorAgentsWindowSettingId,
+	MarkdownDefaultEditorMode
+} from '../../common/editorResolverService.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
-import { createEditorPart, ITestInstantiationService, TestFileEditorInput, TestServiceAccessor, workbenchInstantiationService } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	createEditorPart,
+	ITestInstantiationService,
+	TestFileEditorInput,
+	TestServiceAccessor,
+	workbenchInstantiationService
+} from '../../../../test/browser/workbenchTestServices.js';
 import { TestExtensionService, TestFileService } from '../../../../test/common/workbenchTestServices.js';
 import { FileOperationError, FileOperationResult } from '../../../../../platform/files/common/files.js';
 import { NotificationPriority } from '../../../../../platform/notification/common/notification.js';
@@ -30,15 +49,18 @@ import { Registry } from '../../../../../platform/registry/common/platform.js';
 
 suite('EditorResolverService', () => {
 	test('Agents window editor defaults use the Integrated Browser for HTML when available and follow the Markdown editor setting', () => {
-		assert.deepStrictEqual({
-			enabled: editorsAssociationsAgentsWindowDefault({ markdownDefaultEditor: 'on', integratedBrowserAvailable: true }),
-			disabled: editorsAssociationsAgentsWindowDefault({ markdownDefaultEditor: 'off', integratedBrowserAvailable: true }),
-			unavailable: editorsAssociationsAgentsWindowDefault({ markdownDefaultEditor: 'on', integratedBrowserAvailable: false }),
-		}, {
-			enabled: { '*.html': 'workbench.editor.browser', '*.md': 'vscode.markdown.editor' },
-			disabled: { '*.html': 'workbench.editor.browser', '*.md': 'vscode.markdown.preview.editor' },
-			unavailable: { '*.md': 'vscode.markdown.editor' },
-		});
+		assert.deepStrictEqual(
+			{
+				enabled: editorsAssociationsAgentsWindowDefault({ markdownDefaultEditor: 'on', integratedBrowserAvailable: true }),
+				disabled: editorsAssociationsAgentsWindowDefault({ markdownDefaultEditor: 'off', integratedBrowserAvailable: true }),
+				unavailable: editorsAssociationsAgentsWindowDefault({ markdownDefaultEditor: 'on', integratedBrowserAvailable: false })
+			},
+			{
+				enabled: { '*.html': 'workbench.editor.browser', '*.md': 'vscode.markdown.editor' },
+				disabled: { '*.html': 'workbench.editor.browser', '*.md': 'vscode.markdown.preview.editor' },
+				unavailable: { '*.md': 'vscode.markdown.editor' }
+			}
+		);
 	});
 
 	test('Agents window Markdown file and diff defaults follow screen-reader mode only in auto', () => {
@@ -47,52 +69,73 @@ suite('EditorResolverService', () => {
 			[false, true].map(screenReaderOptimized => {
 				const options = { markdownDefaultEditor, screenReaderOptimized, integratedBrowserAvailable: false };
 				return [editorsAssociationsAgentsWindowDefault(options), diffEditorsAssociationsAgentsWindowDefault(options)];
-			}));
+			})
+		);
 		const expectedEditors = [
-			'vscode.markdown.editor', DEFAULT_EDITOR_ASSOCIATION.id,
-			'vscode.markdown.editor', DEFAULT_EDITOR_ASSOCIATION.id,
-			'vscode.markdown.editor', 'vscode.markdown.editor',
-			'vscode.markdown.preview.editor', 'vscode.markdown.preview.editor'
+			'vscode.markdown.editor',
+			DEFAULT_EDITOR_ASSOCIATION.id,
+			'vscode.markdown.editor',
+			DEFAULT_EDITOR_ASSOCIATION.id,
+			'vscode.markdown.editor',
+			'vscode.markdown.editor',
+			'vscode.markdown.preview.editor',
+			'vscode.markdown.preview.editor'
 		];
-		assert.deepStrictEqual(defaults, expectedEditors.map(editor => [{ '*.md': editor }, { '*.md': editor }]));
+		assert.deepStrictEqual(
+			defaults,
+			expectedEditors.map(editor => [{ '*.md': editor }, { '*.md': editor }])
+		);
 	});
 
 	test('Agents window Markdown default migration preserves boolean preferences and leaves modes unchanged', async () => {
-		const migrations = Registry.as<IConfigurationMigrationRegistry & { readonly migrations: readonly ConfigurationMigration[] }>(WorkbenchExtensions.ConfigurationMigration).migrations;
+		const migrations = Registry.as<IConfigurationMigrationRegistry & { readonly migrations: readonly ConfigurationMigration[] }>(
+			WorkbenchExtensions.ConfigurationMigration
+		).migrations;
 		const migration = migrations.find(migration => migration.key === markdownDefaultEditorAgentsWindowSettingId);
 		assert.deepStrictEqual(await Promise.all([true, false, 'auto', 'on', 'off', undefined].map(value => migration?.migrateFn(value, () => undefined))), [
-			{ value: 'on' }, { value: 'off' }, [], [], [], []
+			{ value: 'on' },
+			{ value: 'off' },
+			[],
+			[],
+			[],
+			[]
 		]);
 	});
 
 	test('Explicit Markdown associations take precedence over screen-reader-aware defaults', async () => {
 		let screenReaderOptimized = false;
 		let workspaceAssociation = false;
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			override inspect<T>(key: string) {
 				if (key !== editorsAssociationsSettingId) {
 					return super.inspect<T>(key);
 				}
-				const defaultValue = editorsAssociationsAgentsWindowDefault({ markdownDefaultEditor: 'auto', screenReaderOptimized, integratedBrowserAvailable: false });
+				const defaultValue = editorsAssociationsAgentsWindowDefault({
+					markdownDefaultEditor: 'auto',
+					screenReaderOptimized,
+					integratedBrowserAvailable: false
+				});
 				return {
 					defaultValue: defaultValue as T,
 					userValue: { '*.md': 'test.userEditor' } as T,
-					workspaceValue: workspaceAssociation ? { '*.md': 'test.workspaceEditor' } as T : undefined
+					workspaceValue: workspaceAssociation ? ({ '*.md': 'test.workspaceEditor' } as T) : undefined
 				};
 			}
-		}();
+		})();
 		const instantiationService = workbenchInstantiationService({ configurationService: () => configurationService }, disposables);
 		const [, service] = await createEditorResolverService(instantiationService);
-		const associations = [false, true].flatMap(workspace => [false, true].map(screenReader => {
-			workspaceAssociation = workspace;
-			screenReaderOptimized = screenReader;
-			return service.getAllUserAssociations();
-		}));
-		assert.deepStrictEqual(associations, [
-			'test.userEditor', 'test.userEditor', 'test.workspaceEditor', 'test.workspaceEditor'
-		].map(viewType => [{ filenamePattern: '*.md', viewType }]));
+		const associations = [false, true].flatMap(workspace =>
+			[false, true].map(screenReader => {
+				workspaceAssociation = workspace;
+				screenReaderOptimized = screenReader;
+				return service.getAllUserAssociations();
+			})
+		);
+		assert.deepStrictEqual(
+			associations,
+			['test.userEditor', 'test.userEditor', 'test.workspaceEditor', 'test.workspaceEditor'].map(viewType => [{ filenamePattern: '*.md', viewType }])
+		);
 	});
-
 
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForEditorResolverService';
 	const disposables = new DisposableStore();
@@ -104,7 +147,9 @@ suite('EditorResolverService', () => {
 
 	ensureNoDisposablesAreLeakedInTestSuite();
 
-	async function createEditorResolverService(instantiationService: ITestInstantiationService = workbenchInstantiationService(undefined, disposables)): Promise<[EditorPart, EditorResolverService, TestServiceAccessor]> {
+	async function createEditorResolverService(
+		instantiationService: ITestInstantiationService = workbenchInstantiationService(undefined, disposables)
+	): Promise<[EditorPart, EditorResolverService, TestServiceAccessor]> {
 		const part = await createEditorPart(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, part);
 
@@ -125,16 +170,30 @@ suite('EditorResolverService', () => {
 	const SIZE_LIMITED_EDITOR_ID = 'test.sizeLimitedEditor';
 	const CONDITIONAL_EDITOR_ID = 'test.conditionalEditor';
 
-	function registerEditors(service: EditorResolverService, editors: readonly { readonly id: string; readonly when?: string; readonly maxFileSize?: number }[]): void {
+	function registerEditors(
+		service: EditorResolverService,
+		editors: readonly { readonly id: string; readonly when?: string; readonly maxFileSize?: number }[]
+	): void {
 		for (const { id, when, maxFileSize } of editors) {
-			disposables.add(service.registerEditor('*.md', {
-				id, label: id, priority: RegisteredEditorPriority.builtin, when: ContextKeyExpr.deserialize(when), maxFileSize,
-			}, {}, {
-				createEditorInput: ({ resource }) => ({ editor: constructDisposableFileEditorInput(resource, id, disposables) }),
-				createDiffEditorInput: ({ original, modified }) => ({
-					editor: constructDisposableFileEditorInput(modified.resource ?? original.resource!, id, disposables),
-				}),
-			}));
+			disposables.add(
+				service.registerEditor(
+					'*.md',
+					{
+						id,
+						label: id,
+						priority: RegisteredEditorPriority.builtin,
+						when: ContextKeyExpr.deserialize(when),
+						maxFileSize
+					},
+					{},
+					{
+						createEditorInput: ({ resource }) => ({ editor: constructDisposableFileEditorInput(resource, id, disposables) }),
+						createDiffEditorInput: ({ original, modified }) => ({
+							editor: constructDisposableFileEditorInput(modified.resource ?? original.resource!, id, disposables)
+						})
+					}
+				)
+			);
 		}
 	}
 
@@ -148,13 +207,15 @@ suite('EditorResolverService', () => {
 		return typeof result === 'number' ? undefined : result.editor.typeId;
 	}
 
-	test('Automatic opens of resources above an editor\'s maxFileSize use the text editor, explicit opens do not', async () => {
+	test(`Automatic opens of resources above an editor's maxFileSize use the text editor, explicit opens do not`, async () => {
 		let size = MAX_FILE_SIZE;
-		const fileService = disposables.add(new class extends TestFileService {
-			override async stat(resource: URI) {
-				return { ...await super.stat(resource), size };
-			}
-		}());
+		const fileService = disposables.add(
+			new (class extends TestFileService {
+				override async stat(resource: URI) {
+					return { ...(await super.stat(resource)), size };
+				}
+			})()
+		);
 		const configurationService = new TestConfigurationService({ [editorsAssociationsSettingId]: { '*.md': SIZE_LIMITED_EDITOR_ID } });
 		const instantiation = workbenchInstantiationService({ fileService: () => fileService, configurationService: () => configurationService }, disposables);
 		const [part, service, accessor] = await createEditorResolverService(instantiation);
@@ -172,27 +233,36 @@ suite('EditorResolverService', () => {
 	test('maxFileSize checks use unsaved UTF-8 content and both sides of a diff', async () => {
 		const configurationService = new TestConfigurationService({
 			[editorsAssociationsSettingId]: { '*.md': SIZE_LIMITED_EDITOR_ID },
-			[diffEditorsAssociationsSettingId]: { '*.md': SIZE_LIMITED_EDITOR_ID },
+			[diffEditorsAssociationsSettingId]: { '*.md': SIZE_LIMITED_EDITOR_ID }
 		});
-		const [part, service, accessor] = await createEditorResolverService(workbenchInstantiationService({ configurationService: () => configurationService }, disposables));
+		const [part, service, accessor] = await createEditorResolverService(
+			workbenchInstantiationService({ configurationService: () => configurationService }, disposables)
+		);
 		registerSizeLimitedEditors(service);
 		const original = URI.file('/original.md');
 		const modified = URI.file('/modified.md');
 		disposables.add(accessor.modelService.createModel('é'.repeat(MAX_FILE_SIZE / 2 + 1), null, original));
 		disposables.add(accessor.modelService.createModel('# Small', null, modified));
 		assert.strictEqual(await resolveTypeId(service, part, { resource: original }), DEFAULT_EDITOR_ASSOCIATION.id);
-		assert.strictEqual(await resolveTypeId(service, part, { original: { resource: original }, modified: { resource: modified } }), DEFAULT_EDITOR_ASSOCIATION.id);
+		assert.strictEqual(
+			await resolveTypeId(service, part, { original: { resource: original }, modified: { resource: modified } }),
+			DEFAULT_EDITOR_ASSOCIATION.id
+		);
 	});
 
 	test('maxFileSize checks allow new files but propagate other file errors', async () => {
 		let operation = FileOperationResult.FILE_NOT_FOUND;
-		const fileService = disposables.add(new class extends TestFileService {
-			override async stat(_resource: URI): Promise<never> {
-				throw new FileOperationError('Size check failed', operation);
-			}
-		}());
+		const fileService = disposables.add(
+			new (class extends TestFileService {
+				override async stat(_resource: URI): Promise<never> {
+					throw new FileOperationError('Size check failed', operation);
+				}
+			})()
+		);
 		const configurationService = new TestConfigurationService({ [editorsAssociationsSettingId]: { '*.md': SIZE_LIMITED_EDITOR_ID } });
-		const [part, service] = await createEditorResolverService(workbenchInstantiationService({ fileService: () => fileService, configurationService: () => configurationService }, disposables));
+		const [part, service] = await createEditorResolverService(
+			workbenchInstantiationService({ fileService: () => fileService, configurationService: () => configurationService }, disposables)
+		);
 		registerSizeLimitedEditors(service);
 		assert.strictEqual(await resolveTypeId(service, part, { resource: URI.file('/new.md') }), SIZE_LIMITED_EDITOR_ID);
 		operation = FileOperationResult.FILE_PERMISSION_DENIED;
@@ -203,16 +273,27 @@ suite('EditorResolverService', () => {
 		const configurationService = new TestConfigurationService({ [editorsAssociationsSettingId]: { '*.md': CONDITIONAL_EDITOR_ID } });
 		const contextKeyService = disposables.add(new ContextKeyService(configurationService));
 		const condition = contextKeyService.createKey<boolean>('testCondition', false);
-		const [part, service] = await createEditorResolverService(workbenchInstantiationService({ configurationService: () => configurationService, contextKeyService: () => contextKeyService }, disposables));
-		registerEditors(service, editorIds.map(id => ({ id, when: id === CONDITIONAL_EDITOR_ID ? 'testCondition' : undefined })));
+		const [part, service] = await createEditorResolverService(
+			workbenchInstantiationService({ configurationService: () => configurationService, contextKeyService: () => contextKeyService }, disposables)
+		);
+		registerEditors(
+			service,
+			editorIds.map(id => ({ id, when: id === CONDITIONAL_EDITOR_ID ? 'testCondition' : undefined }))
+		);
 		return { part, service, condition };
 	}
 
 	test('Editors whose when clause is false are not offered and their associations use the text editor', async () => {
 		const { part, service, condition } = await createConditionalEditorResolverService([DEFAULT_EDITOR_ASSOCIATION.id, CONDITIONAL_EDITOR_ID]);
 		const resource = URI.file('/conditional.md');
-		assert.deepStrictEqual(service.getEditors(resource).map(editor => editor.id), [DEFAULT_EDITOR_ASSOCIATION.id]);
-		assert.deepStrictEqual(service.getEditors().map(editor => editor.id), [DEFAULT_EDITOR_ASSOCIATION.id]);
+		assert.deepStrictEqual(
+			service.getEditors(resource).map(editor => editor.id),
+			[DEFAULT_EDITOR_ASSOCIATION.id]
+		);
+		assert.deepStrictEqual(
+			service.getEditors().map(editor => editor.id),
+			[DEFAULT_EDITOR_ASSOCIATION.id]
+		);
 		assert.strictEqual(await resolveTypeId(service, part, { resource }), DEFAULT_EDITOR_ASSOCIATION.id);
 		condition.set(true);
 		assert.ok(service.getEditors(resource).some(editor => editor.id === CONDITIONAL_EDITOR_ID));
@@ -224,14 +305,20 @@ suite('EditorResolverService', () => {
 		assert.strictEqual(await resolveTypeId(service, part, { resource: URI.file('/other.md') }), DEFAULT_EDITOR_ASSOCIATION.id);
 	});
 
-	function constructDisposableDiffEditorInput(accessor: TestServiceAccessor, original: { readonly resource?: URI }, modified: { readonly resource?: URI }, typeId: string): DiffEditorInput {
+	function constructDisposableDiffEditorInput(
+		accessor: TestServiceAccessor,
+		original: { readonly resource?: URI },
+		modified: { readonly resource?: URI },
+		typeId: string
+	): DiffEditorInput {
 		return accessor.instantiationService.createInstance(
 			DiffEditorInput,
 			'name',
 			'description',
 			constructDisposableFileEditorInput(original.resource ?? URI.from({ scheme: Schemas.untitled }), typeId, disposables),
 			constructDisposableFileEditorInput(modified.resource ?? URI.from({ scheme: Schemas.untitled }), typeId, disposables),
-			undefined);
+			undefined
+		);
 	}
 
 	function registerDefaultEditorTestEditors(service: EditorResolverService, additionalDefaultEditorId?: string): void {
@@ -244,39 +331,61 @@ suite('EditorResolverService', () => {
 				return { editor: new TestFileEditorInput(modified.resource, TEST_EDITOR_INPUT_ID) };
 			}
 		};
-		disposables.add(service.registerEditor('*', {
-			id: DEFAULT_EDITOR_ASSOCIATION.id,
-			label: DEFAULT_EDITOR_ASSOCIATION.displayName,
-			priority: RegisteredEditorPriority.builtin
-		}, {}, factory));
-		disposables.add(service.registerEditor('*.component.html', {
-			id: 'test.componentEditor',
-			label: 'Component Editor',
-			priority: RegisteredEditorPriority.default
-		}, {}, factory));
+		disposables.add(
+			service.registerEditor(
+				'*',
+				{
+					id: DEFAULT_EDITOR_ASSOCIATION.id,
+					label: DEFAULT_EDITOR_ASSOCIATION.displayName,
+					priority: RegisteredEditorPriority.builtin
+				},
+				{},
+				factory
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'*.component.html',
+				{
+					id: 'test.componentEditor',
+					label: 'Component Editor',
+					priority: RegisteredEditorPriority.default
+				},
+				{},
+				factory
+			)
+		);
 		if (additionalDefaultEditorId) {
-			disposables.add(service.registerEditor('*.component.html', {
-				id: additionalDefaultEditorId,
-				label: 'Additional Component Editor',
-				priority: RegisteredEditorPriority.default
-			}, {}, factory));
+			disposables.add(
+				service.registerEditor(
+					'*.component.html',
+					{
+						id: additionalDefaultEditorId,
+						label: 'Additional Component Editor',
+						priority: RegisteredEditorPriority.default
+					},
+					{},
+					factory
+				)
+			);
 		}
 	}
 
 	function createMutableConfigurationService(configuration: Record<string, unknown>): TestConfigurationService & { readonly updateCount: number } {
-		return new class extends TestConfigurationService {
+		return new (class extends TestConfigurationService {
 			updateCount = 0;
 
 			override async updateValue(key: string, value: unknown): Promise<void> {
 				this.updateCount++;
 				await this.setUserConfiguration(key, value);
 			}
-		}(configuration);
+		})(configuration);
 	}
 
 	test('Simple Resolve', async () => {
 		const [part, service] = await createEditorResolverService();
-		const registeredEditor = service.registerEditor('*.test',
+		const registeredEditor = service.registerEditor(
+			'*.test',
 			{
 				id: 'TEST_EDITOR',
 				label: 'Test Editor Label',
@@ -285,7 +394,7 @@ suite('EditorResolverService', () => {
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: new TestFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID) }),
+				createEditorInput: ({ resource, options }, group) => ({ editor: new TestFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID) })
 			}
 		);
 
@@ -307,39 +416,46 @@ suite('EditorResolverService', () => {
 		Object.defineProperty(existingEditor, 'preferredResource', { value: resource });
 		await part.activeGroup.openEditor(existingEditor);
 		let createCount = 0;
-		disposables.add(service.registerEditor('*.test',
-			{
-				id: editorId,
-				label: 'Test Editor Label',
-				priority: RegisteredEditorPriority.default
-			},
-			{
-				singlePerResource: true
-			},
-			{
-				createEditorInput: () => {
-					createCount++;
-					return { editor: constructDisposableFileEditorInput(resource, editorId, disposables) };
+		disposables.add(
+			service.registerEditor(
+				'*.test',
+				{
+					id: editorId,
+					label: 'Test Editor Label',
+					priority: RegisteredEditorPriority.default
 				},
-			}
-		));
+				{
+					singlePerResource: true
+				},
+				{
+					createEditorInput: () => {
+						createCount++;
+						return { editor: constructDisposableFileEditorInput(resource, editorId, disposables) };
+					}
+				}
+			)
+		);
 
 		const result = await service.resolveEditor({ resource, options: { override: editorId } }, part.activeGroup);
 
 		assert.ok(result && result !== ResolvedStatus.ABORT && result !== ResolvedStatus.NONE);
-		assert.deepStrictEqual({
-			reusedExistingEditor: result.editor === existingEditor,
-			createCount
-		}, {
-			reusedExistingEditor: true,
-			createCount: 0
-		});
+		assert.deepStrictEqual(
+			{
+				reusedExistingEditor: result.editor === existingEditor,
+				createCount
+			},
+			{
+				reusedExistingEditor: true,
+				createCount: 0
+			}
+		);
 	});
 
 	test('Untitled Resolve', async () => {
 		const UNTITLED_TEST_EDITOR_INPUT_ID = 'UNTITLED_TEST_INPUT';
 		const [part, service] = await createEditorResolverService();
-		const registeredEditor = service.registerEditor('*.test',
+		const registeredEditor = service.registerEditor(
+			'*.test',
 			{
 				id: 'TEST_EDITOR',
 				label: 'Test Editor Label',
@@ -348,8 +464,12 @@ suite('EditorResolverService', () => {
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: new TestFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID) }),
-				createUntitledEditorInput: ({ resource, options }, group) => ({ editor: new TestFileEditorInput((resource ? resource : URI.from({ scheme: Schemas.untitled })), UNTITLED_TEST_EDITOR_INPUT_ID) }),
+				createEditorInput: ({ resource, options }, group) => ({
+					editor: new TestFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID)
+				}),
+				createUntitledEditorInput: ({ resource, options }, group) => ({
+					editor: new TestFileEditorInput(resource ? resource : URI.from({ scheme: Schemas.untitled }), UNTITLED_TEST_EDITOR_INPUT_ID)
+				})
 			}
 		);
 
@@ -382,7 +502,8 @@ suite('EditorResolverService', () => {
 
 	test('Side by side Resolve', async () => {
 		const [part, service] = await createEditorResolverService();
-		const registeredEditorPrimary = service.registerEditor('*.test-primary',
+		const registeredEditorPrimary = service.registerEditor(
+			'*.test-primary',
 			{
 				id: 'TEST_EDITOR_PRIMARY',
 				label: 'Test Editor Label Primary',
@@ -391,11 +512,14 @@ suite('EditorResolverService', () => {
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID, disposables) }),
+				createEditorInput: ({ resource, options }, group) => ({
+					editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID, disposables)
+				})
 			}
 		);
 
-		const registeredEditorSecondary = service.registerEditor('*.test-secondary',
+		const registeredEditorSecondary = service.registerEditor(
+			'*.test-secondary',
 			{
 				id: 'TEST_EDITOR_SECONDARY',
 				label: 'Test Editor Label Secondary',
@@ -404,14 +528,19 @@ suite('EditorResolverService', () => {
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID, disposables) }),
+				createEditorInput: ({ resource, options }, group) => ({
+					editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID, disposables)
+				})
 			}
 		);
 
-		const resultingResolution = await service.resolveEditor({
-			primary: { resource: URI.file('my://resource-basics.test-primary') },
-			secondary: { resource: URI.file('my://resource-basics.test-secondary') }
-		}, part.activeGroup);
+		const resultingResolution = await service.resolveEditor(
+			{
+				primary: { resource: URI.file('my://resource-basics.test-primary') },
+				secondary: { resource: URI.file('my://resource-basics.test-secondary') }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
@@ -426,7 +555,8 @@ suite('EditorResolverService', () => {
 
 	test('Diff editor Resolve', async () => {
 		const [part, service, accessor] = await createEditorResolverService();
-		const registeredEditor = service.registerEditor('*.test-diff',
+		const registeredEditor = service.registerEditor(
+			'*.test-diff',
 			{
 				id: 'TEST_EDITOR',
 				label: 'Test Editor Label',
@@ -435,7 +565,9 @@ suite('EditorResolverService', () => {
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID, disposables) }),
+				createEditorInput: ({ resource, options }, group) => ({
+					editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID, disposables)
+				}),
 				createDiffEditorInput: ({ modified, original, options }, group) => ({
 					editor: accessor.instantiationService.createInstance(
 						DiffEditorInput,
@@ -443,15 +575,19 @@ suite('EditorResolverService', () => {
 						'description',
 						constructDisposableFileEditorInput(URI.parse(original.toString()), TEST_EDITOR_INPUT_ID, disposables),
 						constructDisposableFileEditorInput(URI.parse(modified.toString()), TEST_EDITOR_INPUT_ID, disposables),
-						undefined)
+						undefined
+					)
 				})
 			}
 		);
 
-		const resultingResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource-basics.test-diff') },
-			modified: { resource: URI.file('my://resource-basics.test-diff') }
-		}, part.activeGroup);
+		const resultingResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource-basics.test-diff') },
+				modified: { resource: URI.file('my://resource-basics.test-diff') }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
@@ -465,18 +601,23 @@ suite('EditorResolverService', () => {
 
 	test('Diff editor Resolve - Falls back to editor associations', async () => {
 		const CUSTOM_EDITOR_INPUT_ID = 'testCustomEditorInput';
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				[editorsAssociationsSettingId]: {
-					'*.test-diff-association': 'TEST_EDITOR'
-				}
-			})
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						[editorsAssociationsSettingId]: {
+							'*.test-diff-association': 'TEST_EDITOR'
+						}
+					})
+			},
+			disposables
+		);
 		const [part, service, accessor] = await createEditorResolverService(instantiationService);
 		let customDiffCounter = 0;
 		let defaultDiffCounter = 0;
 
-		const defaultRegisteredEditor = service.registerEditor('*',
+		const defaultRegisteredEditor = service.registerEditor(
+			'*',
 			{
 				id: 'default',
 				label: 'Default Editor',
@@ -493,7 +634,8 @@ suite('EditorResolverService', () => {
 			}
 		);
 
-		const customRegisteredEditor = service.registerEditor('*.test-diff-association',
+		const customRegisteredEditor = service.registerEditor(
+			'*.test-diff-association',
 			{
 				id: 'TEST_EDITOR',
 				label: 'Test Editor Label',
@@ -510,10 +652,13 @@ suite('EditorResolverService', () => {
 			}
 		);
 
-		const resultingResolution = await service.resolveEditor({
-			original: { resource: URI.file('resource-basics.test-diff-association') },
-			modified: { resource: URI.file('resource-basics.test-diff-association') }
-		}, part.activeGroup);
+		const resultingResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('resource-basics.test-diff-association') },
+				modified: { resource: URI.file('resource-basics.test-diff-association') }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
@@ -531,21 +676,26 @@ suite('EditorResolverService', () => {
 	test('Diff editor Resolve - Diff associations override editor associations', async () => {
 		const EDITOR_ASSOCIATION_INPUT_ID = 'testEditorAssociationInput';
 		const DIFF_ASSOCIATION_INPUT_ID = 'testDiffAssociationInput';
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				[editorsAssociationsSettingId]: {
-					'*.test-diff-association': 'TEST_EDITOR'
-				},
-				[diffEditorsAssociationsSettingId]: {
-					'*.test-diff-association': 'TEST_DIFF_EDITOR'
-				}
-			})
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						[editorsAssociationsSettingId]: {
+							'*.test-diff-association': 'TEST_EDITOR'
+						},
+						[diffEditorsAssociationsSettingId]: {
+							'*.test-diff-association': 'TEST_DIFF_EDITOR'
+						}
+					})
+			},
+			disposables
+		);
 		const [part, service, accessor] = await createEditorResolverService(instantiationService);
 		let editorAssociationDiffCounter = 0;
 		let diffAssociationDiffCounter = 0;
 
-		const editorAssociationRegisteredEditor = service.registerEditor('*.test-diff-association',
+		const editorAssociationRegisteredEditor = service.registerEditor(
+			'*.test-diff-association',
 			{
 				id: 'TEST_EDITOR',
 				label: 'Test Editor Label',
@@ -562,7 +712,8 @@ suite('EditorResolverService', () => {
 			}
 		);
 
-		const diffAssociationRegisteredEditor = service.registerEditor('*.test-diff-association',
+		const diffAssociationRegisteredEditor = service.registerEditor(
+			'*.test-diff-association',
 			{
 				id: 'TEST_DIFF_EDITOR',
 				label: 'Test Diff Editor Label',
@@ -579,10 +730,13 @@ suite('EditorResolverService', () => {
 			}
 		);
 
-		const diffResolution = await service.resolveEditor({
-			original: { resource: URI.file('resource-basics.test-diff-association') },
-			modified: { resource: URI.file('resource-basics.test-diff-association') }
-		}, part.activeGroup);
+		const diffResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('resource-basics.test-diff-association') },
+				modified: { resource: URI.file('resource-basics.test-diff-association') }
+			},
+			part.activeGroup
+		);
 		assert.ok(diffResolution);
 		assert.notStrictEqual(typeof diffResolution, 'number');
 		if (diffResolution !== ResolvedStatus.ABORT && diffResolution !== ResolvedStatus.NONE) {
@@ -610,18 +764,23 @@ suite('EditorResolverService', () => {
 	test('Editor Resolve - editorAssociations only select an `explicit` editor in the associated mode', async () => {
 		const DEFAULT_DIFF_INPUT_ID = 'testDefaultDiffInput';
 		const EXPLICIT_DIFF_INPUT_ID = 'testExplicitDiffInput';
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				[editorsAssociationsSettingId]: {
-					'*.test-explicit-diff': 'EXPLICIT_DIFF_EDITOR'
-				}
-			})
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						[editorsAssociationsSettingId]: {
+							'*.test-explicit-diff': 'EXPLICIT_DIFF_EDITOR'
+						}
+					})
+			},
+			disposables
+		);
 		const [part, service, accessor] = await createEditorResolverService(instantiationService);
 		let defaultDiffCounter = 0;
 		let explicitDiffCounter = 0;
 
-		const defaultRegisteredEditor = service.registerEditor('*',
+		const defaultRegisteredEditor = service.registerEditor(
+			'*',
 			{
 				id: 'default',
 				label: 'Default Editor',
@@ -638,7 +797,8 @@ suite('EditorResolverService', () => {
 			}
 		);
 
-		const explicitDiffRegisteredEditor = service.registerEditor('*.test-explicit-diff',
+		const explicitDiffRegisteredEditor = service.registerEditor(
+			'*.test-explicit-diff',
 			{
 				id: 'EXPLICIT_DIFF_EDITOR',
 				label: 'Explicit Diff Editor Label',
@@ -659,10 +819,13 @@ suite('EditorResolverService', () => {
 		);
 
 		// The text-mode association does not opt the editor into diff mode.
-		const diffResolution = await service.resolveEditor({
-			original: { resource: URI.file('resource-basics.test-explicit-diff') },
-			modified: { resource: URI.file('resource-basics.test-explicit-diff') }
-		}, part.activeGroup);
+		const diffResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('resource-basics.test-explicit-diff') },
+				modified: { resource: URI.file('resource-basics.test-explicit-diff') }
+			},
+			part.activeGroup
+		);
 		assert.ok(diffResolution);
 		assert.notStrictEqual(typeof diffResolution, 'number');
 		if (diffResolution !== ResolvedStatus.ABORT && diffResolution !== ResolvedStatus.NONE) {
@@ -690,18 +853,23 @@ suite('EditorResolverService', () => {
 	test('Diff editor Resolve - diffEditorAssociations select an `explicit` diff editor', async () => {
 		const DEFAULT_DIFF_INPUT_ID = 'testDefaultDiffInput';
 		const EXPLICIT_DIFF_INPUT_ID = 'testExplicitDiffInput';
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				[diffEditorsAssociationsSettingId]: {
-					'*.test-explicit-diff': 'EXPLICIT_DIFF_EDITOR'
-				}
-			})
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						[diffEditorsAssociationsSettingId]: {
+							'*.test-explicit-diff': 'EXPLICIT_DIFF_EDITOR'
+						}
+					})
+			},
+			disposables
+		);
 		const [part, service, accessor] = await createEditorResolverService(instantiationService);
 		let defaultDiffCounter = 0;
 		let explicitDiffCounter = 0;
 
-		const defaultRegisteredEditor = service.registerEditor('*',
+		const defaultRegisteredEditor = service.registerEditor(
+			'*',
 			{
 				id: 'default',
 				label: 'Default Editor',
@@ -718,7 +886,8 @@ suite('EditorResolverService', () => {
 			}
 		);
 
-		const explicitDiffRegisteredEditor = service.registerEditor('*.test-explicit-diff',
+		const explicitDiffRegisteredEditor = service.registerEditor(
+			'*.test-explicit-diff',
 			{
 				id: 'EXPLICIT_DIFF_EDITOR',
 				label: 'Explicit Diff Editor Label',
@@ -738,10 +907,13 @@ suite('EditorResolverService', () => {
 			}
 		);
 
-		const diffResolution = await service.resolveEditor({
-			original: { resource: URI.file('resource-basics.test-explicit-diff') },
-			modified: { resource: URI.file('resource-basics.test-explicit-diff') }
-		}, part.activeGroup);
+		const diffResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('resource-basics.test-explicit-diff') },
+				modified: { resource: URI.file('resource-basics.test-explicit-diff') }
+			},
+			part.activeGroup
+		);
 		assert.ok(diffResolution);
 		assert.notStrictEqual(typeof diffResolution, 'number');
 		if (diffResolution !== ResolvedStatus.ABORT && diffResolution !== ResolvedStatus.NONE) {
@@ -759,7 +931,8 @@ suite('EditorResolverService', () => {
 	test('getBinaryDiffFallbackEditor returns a diff-capable `explicit` editor and ignores non-diff editors', async () => {
 		const [, service] = await createEditorResolverService();
 
-		const explicitWithDiff = service.registerEditor('*.bin',
+		const explicitWithDiff = service.registerEditor(
+			'*.bin',
 			{
 				id: 'BINARY_EDITOR',
 				label: 'Binary Editor',
@@ -772,12 +945,15 @@ suite('EditorResolverService', () => {
 			{},
 			{
 				createEditorInput: ({ resource }) => ({ editor: constructDisposableFileEditorInput(resource, 'binaryInput', disposables) }),
-				createDiffEditorInput: ({ modified, original }) => ({ editor: constructDisposableFileEditorInput(modified.resource ?? original.resource!, 'binaryDiffInput', disposables) })
+				createDiffEditorInput: ({ modified, original }) => ({
+					editor: constructDisposableFileEditorInput(modified.resource ?? original.resource!, 'binaryDiffInput', disposables)
+				})
 			}
 		);
 
 		// A custom editor that provides no diff factory must never be used as a binary diff fallback.
-		const noDiff = service.registerEditor('*.noDiff',
+		const noDiff = service.registerEditor(
+			'*.noDiff',
 			{
 				id: 'NO_DIFF_EDITOR',
 				label: 'No Diff Editor',
@@ -803,7 +979,8 @@ suite('EditorResolverService', () => {
 		let diffOneCounter = 0;
 		let diffTwoCounter = 0;
 		let defaultDiffCounter = 0;
-		const registeredEditor = service.registerEditor('*.test-diff',
+		const registeredEditor = service.registerEditor(
+			'*.test-diff',
 			{
 				id: 'TEST_EDITOR',
 				label: 'Test Editor Label',
@@ -812,7 +989,9 @@ suite('EditorResolverService', () => {
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID, disposables) }),
+				createEditorInput: ({ resource, options }, group) => ({
+					editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID, disposables)
+				}),
 				createDiffEditorInput: ({ modified, original, options }, group) => {
 					diffOneCounter++;
 					return {
@@ -822,13 +1001,15 @@ suite('EditorResolverService', () => {
 							'description',
 							constructDisposableFileEditorInput(URI.parse(original.toString()), TEST_EDITOR_INPUT_ID, disposables),
 							constructDisposableFileEditorInput(URI.parse(modified.toString()), TEST_EDITOR_INPUT_ID, disposables),
-							undefined)
+							undefined
+						)
 					};
 				}
 			}
 		);
 
-		const secondRegisteredEditor = service.registerEditor('*.test-secondDiff',
+		const secondRegisteredEditor = service.registerEditor(
+			'*.test-secondDiff',
 			{
 				id: 'TEST_EDITOR_2',
 				label: 'Test Editor Label',
@@ -837,7 +1018,9 @@ suite('EditorResolverService', () => {
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: new TestFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID) }),
+				createEditorInput: ({ resource, options }, group) => ({
+					editor: new TestFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID)
+				}),
 				createDiffEditorInput: ({ modified, original, options }, group) => {
 					diffTwoCounter++;
 					return {
@@ -847,13 +1030,15 @@ suite('EditorResolverService', () => {
 							'description',
 							constructDisposableFileEditorInput(URI.parse(original.toString()), TEST_EDITOR_INPUT_ID, disposables),
 							constructDisposableFileEditorInput(URI.parse(modified.toString()), TEST_EDITOR_INPUT_ID, disposables),
-							undefined)
+							undefined
+						)
 					};
 				}
 			}
 		);
 
-		const defaultRegisteredEditor = service.registerEditor('*',
+		const defaultRegisteredEditor = service.registerEditor(
+			'*',
 			{
 				id: 'default',
 				label: 'Test Editor Label',
@@ -862,7 +1047,9 @@ suite('EditorResolverService', () => {
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: new TestFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID) }),
+				createEditorInput: ({ resource, options }, group) => ({
+					editor: new TestFileEditorInput(URI.parse(resource.toString()), TEST_EDITOR_INPUT_ID)
+				}),
 				createDiffEditorInput: ({ modified, original, options }, group) => {
 					defaultDiffCounter++;
 					return {
@@ -872,16 +1059,20 @@ suite('EditorResolverService', () => {
 							'description',
 							constructDisposableFileEditorInput(URI.parse(original.toString()), TEST_EDITOR_INPUT_ID, disposables),
 							constructDisposableFileEditorInput(URI.parse(modified.toString()), TEST_EDITOR_INPUT_ID, disposables),
-							undefined)
+							undefined
+						)
 					};
 				}
 			}
 		);
 
-		let resultingResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource-basics.test-diff') },
-			modified: { resource: URI.file('my://resource-basics.test-diff') }
-		}, part.activeGroup);
+		let resultingResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource-basics.test-diff') },
+				modified: { resource: URI.file('my://resource-basics.test-diff') }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
@@ -894,10 +1085,13 @@ suite('EditorResolverService', () => {
 			assert.fail();
 		}
 
-		resultingResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource-basics.test-secondDiff') },
-			modified: { resource: URI.file('my://resource-basics.test-secondDiff') }
-		}, part.activeGroup);
+		resultingResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource-basics.test-secondDiff') },
+				modified: { resource: URI.file('my://resource-basics.test-secondDiff') }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
@@ -910,10 +1104,13 @@ suite('EditorResolverService', () => {
 			assert.fail();
 		}
 
-		resultingResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource-basics.test-secondDiff') },
-			modified: { resource: URI.file('my://resource-basics.test-diff') }
-		}, part.activeGroup);
+		resultingResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource-basics.test-secondDiff') },
+				modified: { resource: URI.file('my://resource-basics.test-diff') }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
@@ -926,10 +1123,13 @@ suite('EditorResolverService', () => {
 			assert.fail();
 		}
 
-		resultingResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource-basics.test-diff') },
-			modified: { resource: URI.file('my://resource-basics.test-secondDiff') }
-		}, part.activeGroup);
+		resultingResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource-basics.test-diff') },
+				modified: { resource: URI.file('my://resource-basics.test-secondDiff') }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
@@ -942,11 +1142,14 @@ suite('EditorResolverService', () => {
 			assert.fail();
 		}
 
-		resultingResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource-basics.test-secondDiff') },
-			modified: { resource: URI.file('my://resource-basics.test-diff') },
-			options: { override: 'TEST_EDITOR' }
-		}, part.activeGroup);
+		resultingResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource-basics.test-secondDiff') },
+				modified: { resource: URI.file('my://resource-basics.test-diff') },
+				options: { override: 'TEST_EDITOR' }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
@@ -968,13 +1171,16 @@ suite('EditorResolverService', () => {
 		const [, service] = await createEditorResolverService();
 
 		let eventCounter = 0;
-		disposables.add(service.onDidChangeEditorRegistrations(() => {
-			eventCounter++;
-		}));
+		disposables.add(
+			service.onDidChangeEditorRegistrations(() => {
+				eventCounter++;
+			})
+		);
 
 		const editors = service.getEditors();
 
-		const registeredEditor = service.registerEditor('*.test',
+		const registeredEditor = service.registerEditor(
+			'*.test',
 			{
 				id: 'TEST_EDITOR',
 				label: 'Test Editor Label',
@@ -989,13 +1195,19 @@ suite('EditorResolverService', () => {
 
 		assert.strictEqual(eventCounter, 1);
 		assert.strictEqual(service.getEditors().length, editors.length + 1);
-		assert.strictEqual(service.getEditors().some(editor => editor.id === 'TEST_EDITOR'), true);
+		assert.strictEqual(
+			service.getEditors().some(editor => editor.id === 'TEST_EDITOR'),
+			true
+		);
 
 		registeredEditor.dispose();
 
 		assert.strictEqual(eventCounter, 2);
 		assert.strictEqual(service.getEditors().length, editors.length);
-		assert.strictEqual(service.getEditors().some(editor => editor.id === 'TEST_EDITOR'), false);
+		assert.strictEqual(
+			service.getEditors().some(editor => editor.id === 'TEST_EDITOR'),
+			false
+		);
 	});
 
 	test('getEditors excludes exclusive registrations before deduplicating editor IDs', async () => {
@@ -1003,97 +1215,155 @@ suite('EditorResolverService', () => {
 		const factory: EditorInputFactoryObject = {
 			createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, TEST_EDITOR_INPUT_ID) })
 		};
-		disposables.add(service.registerEditor('exclusive:/**', {
-			id: 'test.multiPriority',
-			label: 'Multi-Priority Editor',
-			priority: RegisteredEditorPriority.exclusive
-		}, {}, factory));
-		disposables.add(service.registerEditor('file:/**/*.html', {
-			id: 'test.multiPriority',
-			label: 'Multi-Priority Editor',
-			priority: RegisteredEditorPriority.option
-		}, {}, factory));
+		disposables.add(
+			service.registerEditor(
+				'exclusive:/**',
+				{
+					id: 'test.multiPriority',
+					label: 'Multi-Priority Editor',
+					priority: RegisteredEditorPriority.exclusive
+				},
+				{},
+				factory
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'file:/**/*.html',
+				{
+					id: 'test.multiPriority',
+					label: 'Multi-Priority Editor',
+					priority: RegisteredEditorPriority.option
+				},
+				{},
+				factory
+			)
+		);
 
-		assert.deepStrictEqual({
-			all: service.getEditors().filter(editor => editor.id === 'test.multiPriority'),
-			associationCandidates: service.getEditors({ excludeExclusiveEditors: true }).filter(editor => editor.id === 'test.multiPriority')
-		}, {
-			all: [{
-				id: 'test.multiPriority',
-				label: 'Multi-Priority Editor',
-				detail: undefined,
-				when: undefined,
-				maxFileSize: undefined,
-				priority: {
-					editor: RegisteredEditorPriority.exclusive,
-					diff: RegisteredEditorPriority.exclusive,
-					merge: RegisteredEditorPriority.exclusive
-				}
-			}],
-			associationCandidates: [{
-				id: 'test.multiPriority',
-				label: 'Multi-Priority Editor',
-				detail: undefined,
-				when: undefined,
-				maxFileSize: undefined,
-				priority: {
-					editor: RegisteredEditorPriority.option,
-					diff: RegisteredEditorPriority.option,
-					merge: RegisteredEditorPriority.option
-				}
-			}]
-		});
+		assert.deepStrictEqual(
+			{
+				all: service.getEditors().filter(editor => editor.id === 'test.multiPriority'),
+				associationCandidates: service.getEditors({ excludeExclusiveEditors: true }).filter(editor => editor.id === 'test.multiPriority')
+			},
+			{
+				all: [
+					{
+						id: 'test.multiPriority',
+						label: 'Multi-Priority Editor',
+						detail: undefined,
+						when: undefined,
+						maxFileSize: undefined,
+						priority: {
+							editor: RegisteredEditorPriority.exclusive,
+							diff: RegisteredEditorPriority.exclusive,
+							merge: RegisteredEditorPriority.exclusive
+						}
+					}
+				],
+				associationCandidates: [
+					{
+						id: 'test.multiPriority',
+						label: 'Multi-Priority Editor',
+						detail: undefined,
+						when: undefined,
+						maxFileSize: undefined,
+						priority: {
+							editor: RegisteredEditorPriority.option,
+							diff: RegisteredEditorPriority.option,
+							merge: RegisteredEditorPriority.option
+						}
+					}
+				]
+			}
+		);
 	});
 
 	test('getEditors excludes registrations without diff support when requested', async () => {
 		const [, service] = await createEditorResolverService();
-		const createEditorInput: EditorInputFactoryObject['createEditorInput'] = ({ resource }) => ({ editor: new TestFileEditorInput(resource, TEST_EDITOR_INPUT_ID) });
-		disposables.add(service.registerEditor('*.diffable', {
-			id: 'test.diffable',
-			label: 'Diffable Editor',
-			priority: RegisteredEditorPriority.default
-		}, {}, { createEditorInput, createDiffEditorInput: ({ modified }) => ({ editor: new TestFileEditorInput(modified.resource!, TEST_EDITOR_INPUT_ID) }) }));
-		disposables.add(service.registerEditor('*.notDiffable', {
-			id: 'test.notDiffable',
-			label: 'Non-Diffable Editor',
-			priority: RegisteredEditorPriority.default
-		}, {}, { createEditorInput }));
+		const createEditorInput: EditorInputFactoryObject['createEditorInput'] = ({ resource }) => ({
+			editor: new TestFileEditorInput(resource, TEST_EDITOR_INPUT_ID)
+		});
+		disposables.add(
+			service.registerEditor(
+				'*.diffable',
+				{
+					id: 'test.diffable',
+					label: 'Diffable Editor',
+					priority: RegisteredEditorPriority.default
+				},
+				{},
+				{ createEditorInput, createDiffEditorInput: ({ modified }) => ({ editor: new TestFileEditorInput(modified.resource!, TEST_EDITOR_INPUT_ID) }) }
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'*.notDiffable',
+				{
+					id: 'test.notDiffable',
+					label: 'Non-Diffable Editor',
+					priority: RegisteredEditorPriority.default
+				},
+				{},
+				{ createEditorInput }
+			)
+		);
 
 		const testEditorIds = (editors: readonly { id: string }[]) => editors.map(editor => editor.id).filter(id => id.startsWith('test.'));
-		assert.deepStrictEqual({
-			all: testEditorIds(service.getEditors()),
-			diff: testEditorIds(service.getEditors({ isDiffEditor: true }))
-		}, {
-			all: ['test.diffable', 'test.notDiffable'],
-			diff: ['test.diffable']
-		});
+		assert.deepStrictEqual(
+			{
+				all: testEditorIds(service.getEditors()),
+				diff: testEditorIds(service.getEditors({ isDiffEditor: true }))
+			},
+			{
+				all: ['test.diffable', 'test.notDiffable'],
+				diff: ['test.diffable']
+			}
+		);
 	});
 
 	test('editor associations only apply where the registered editor supports the resource', async () => {
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				[editorsAssociationsSettingId]: {
-					'*.html': 'test.fileOnly'
-				}
-			})
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						[editorsAssociationsSettingId]: {
+							'*.html': 'test.fileOnly'
+						}
+					})
+			},
+			disposables
+		);
 		const [part, service] = await createEditorResolverService(instantiationService);
-		disposables.add(service.registerEditor('*', {
-			id: 'test.default',
-			label: 'Default Editor',
-			priority: RegisteredEditorPriority.builtin
-		}, {}, {
-			createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, 'test.defaultInput') })
-		}));
-		disposables.add(service.registerEditor('file:/**/*.html', {
-			id: 'test.fileOnly',
-			label: 'File-Only Editor',
-			priority: RegisteredEditorPriority.option
-		}, {
-			canSupportResource: resource => resource.scheme === Schemas.file
-		}, {
-			createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, 'test.fileOnlyInput') })
-		}));
+		disposables.add(
+			service.registerEditor(
+				'*',
+				{
+					id: 'test.default',
+					label: 'Default Editor',
+					priority: RegisteredEditorPriority.builtin
+				},
+				{},
+				{
+					createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, 'test.defaultInput') })
+				}
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'file:/**/*.html',
+				{
+					id: 'test.fileOnly',
+					label: 'File-Only Editor',
+					priority: RegisteredEditorPriority.option
+				},
+				{
+					canSupportResource: resource => resource.scheme === Schemas.file
+				},
+				{
+					createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, 'test.fileOnlyInput') })
+				}
+			)
+		);
 
 		const fileResult = await service.resolveEditor({ resource: URI.file('/workspace/index.html') }, part.activeGroup);
 		const remoteResource = URI.parse('vscode-remote://host/workspace/index.html');
@@ -1102,15 +1372,18 @@ suite('EditorResolverService', () => {
 		assert.ok(fileResult !== ResolvedStatus.ABORT && fileResult !== ResolvedStatus.NONE);
 		assert.ok(remoteResult !== ResolvedStatus.ABORT && remoteResult !== ResolvedStatus.NONE);
 
-		assert.deepStrictEqual({
-			file: fileResult.editor.typeId,
-			remote: remoteResult.editor.typeId,
-			remoteCandidates
-		}, {
-			file: 'test.fileOnlyInput',
-			remote: 'test.defaultInput',
-			remoteCandidates: ['test.default']
-		});
+		assert.deepStrictEqual(
+			{
+				file: fileResult.editor.typeId,
+				remote: remoteResult.editor.typeId,
+				remoteCandidates
+			},
+			{
+				file: 'test.fileOnlyInput',
+				remote: 'test.defaultInput',
+				remoteCandidates: ['test.default']
+			}
+		);
 		fileResult.editor.dispose();
 		remoteResult.editor.dispose();
 	});
@@ -1121,36 +1394,63 @@ suite('EditorResolverService', () => {
 		const factory: EditorInputFactoryObject = {
 			createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, TEST_EDITOR_INPUT_ID) })
 		};
-		disposables.add(service.registerEditor('*', {
-			id: 'test.universalOptional',
-			label: 'Universal Optional',
-			priority: RegisteredEditorPriority.option
-		}, {}, factory));
-		disposables.add(service.registerEditor('*.html', {
-			id: 'test.specificOptional',
-			label: 'Specific Optional',
-			priority: RegisteredEditorPriority.option
-		}, {}, factory));
+		disposables.add(
+			service.registerEditor(
+				'*',
+				{
+					id: 'test.universalOptional',
+					label: 'Universal Optional',
+					priority: RegisteredEditorPriority.option
+				},
+				{},
+				factory
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'*.html',
+				{
+					id: 'test.specificOptional',
+					label: 'Specific Optional',
+					priority: RegisteredEditorPriority.option
+				},
+				{},
+				factory
+			)
+		);
 
-		const relevantIds = (currentEditorId?: string) => service.getEditors(resource, {
-			excludeUnconfiguredUniversalOptionalEditors: true,
-			currentEditorId
-		}).map(editor => editor.id).filter(id => id.startsWith('test.'));
+		const relevantIds = (currentEditorId?: string) =>
+			service
+				.getEditors(resource, {
+					excludeUnconfiguredUniversalOptionalEditors: true,
+					currentEditorId
+				})
+				.map(editor => editor.id)
+				.filter(id => id.startsWith('test.'));
 
-		assert.deepStrictEqual({
-			all: service.getEditors(resource).map(editor => editor.id).filter(id => id.startsWith('test.')),
-			filtered: relevantIds(),
-			currentUniversal: relevantIds('test.universalOptional'),
-			diff: service.getEditors(resource, {
-				excludeUnconfiguredUniversalOptionalEditors: true,
-				isDiffEditor: true
-			}).map(editor => editor.id).filter(id => id.startsWith('test.'))
-		}, {
-			all: ['test.specificOptional', 'test.universalOptional'],
-			filtered: ['test.specificOptional'],
-			currentUniversal: ['test.specificOptional', 'test.universalOptional'],
-			diff: []
-		});
+		assert.deepStrictEqual(
+			{
+				all: service
+					.getEditors(resource)
+					.map(editor => editor.id)
+					.filter(id => id.startsWith('test.')),
+				filtered: relevantIds(),
+				currentUniversal: relevantIds('test.universalOptional'),
+				diff: service
+					.getEditors(resource, {
+						excludeUnconfiguredUniversalOptionalEditors: true,
+						isDiffEditor: true
+					})
+					.map(editor => editor.id)
+					.filter(id => id.startsWith('test.'))
+			},
+			{
+				all: ['test.specificOptional', 'test.universalOptional'],
+				filtered: ['test.specificOptional'],
+				currentUniversal: ['test.specificOptional', 'test.universalOptional'],
+				diff: []
+			}
+		);
 	});
 
 	test('getEditorMatches derives the default rule from the complete match set', async () => {
@@ -1164,24 +1464,45 @@ suite('EditorResolverService', () => {
 				return { editor: new TestFileEditorInput(modified.resource, TEST_EDITOR_INPUT_ID) };
 			}
 		};
-		disposables.add(service.registerEditor('*', {
-			id: DEFAULT_EDITOR_ASSOCIATION.id,
-			label: DEFAULT_EDITOR_ASSOCIATION.displayName,
-			priority: RegisteredEditorPriority.builtin
-		}, {}, factory));
-		disposables.add(service.registerEditor('file:/**/*.html', {
-			id: 'test.browser',
-			label: 'Browser',
-			priority: RegisteredEditorPriority.option
-		}, {}, factory));
-		disposables.add(service.registerEditor('*.component.html', {
-			id: 'test.componentEditor',
-			label: 'Component Editor',
-			priority: {
-				editor: RegisteredEditorPriority.default,
-				diff: RegisteredEditorPriority.explicit
-			}
-		}, {}, factory));
+		disposables.add(
+			service.registerEditor(
+				'*',
+				{
+					id: DEFAULT_EDITOR_ASSOCIATION.id,
+					label: DEFAULT_EDITOR_ASSOCIATION.displayName,
+					priority: RegisteredEditorPriority.builtin
+				},
+				{},
+				factory
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'file:/**/*.html',
+				{
+					id: 'test.browser',
+					label: 'Browser',
+					priority: RegisteredEditorPriority.option
+				},
+				{},
+				factory
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'*.component.html',
+				{
+					id: 'test.componentEditor',
+					label: 'Component Editor',
+					priority: {
+						editor: RegisteredEditorPriority.default,
+						diff: RegisteredEditorPriority.explicit
+					}
+				},
+				{},
+				factory
+			)
+		);
 
 		const componentResource = URI.file('/workspace/example.component.html');
 		const htmlResource = URI.file('/workspace/example.html');
@@ -1196,83 +1517,94 @@ suite('EditorResolverService', () => {
 			defaultIsArrayItem: matches.defaultRule === matches.matches[matches.defaultRuleIndex],
 			naturalDefaultEditorId: matches.naturalDefaultRule.editor.id,
 			naturalDefaultIsArrayItem: matches.naturalDefaultRule === matches.matches[matches.naturalDefaultRuleIndex],
-			immutable: Object.isFrozen(matches)
-				&& Object.isFrozen(matches.matches)
-				&& matches.matches.every(match => Object.isFrozen(match) && Object.isFrozen(match.editor) && Object.isFrozen(match.editor.priority))
+			immutable:
+				Object.isFrozen(matches) &&
+				Object.isFrozen(matches.matches) &&
+				matches.matches.every(match => Object.isFrozen(match) && Object.isFrozen(match.editor) && Object.isFrozen(match.editor.priority))
 		});
-		assert.deepStrictEqual({
-			component: summarize(service.getEditorMatches(componentResource)),
-			componentDiff: summarize(service.getEditorMatches(componentResource, { isDiffEditor: true })),
-			html: summarize(service.getEditorMatches(htmlResource))
-		}, {
-			component: {
-				editorIds: ['test.componentEditor', DEFAULT_EDITOR_ASSOCIATION.id, 'test.browser'],
-				defaultRuleIndex: 0,
-				defaultRule: {
-					editorId: 'test.componentEditor',
-					source: EditorMatchRuleSource.EditorRegistration,
-					associationPattern: '*.component.html'
-				},
-				defaultIsArrayItem: true,
-				naturalDefaultEditorId: 'test.componentEditor',
-				naturalDefaultIsArrayItem: true,
-				immutable: true
+		assert.deepStrictEqual(
+			{
+				component: summarize(service.getEditorMatches(componentResource)),
+				componentDiff: summarize(service.getEditorMatches(componentResource, { isDiffEditor: true })),
+				html: summarize(service.getEditorMatches(htmlResource))
 			},
-			componentDiff: {
-				editorIds: [DEFAULT_EDITOR_ASSOCIATION.id, 'test.browser', 'test.componentEditor'],
-				defaultRuleIndex: 0,
-				defaultRule: {
-					editorId: DEFAULT_EDITOR_ASSOCIATION.id,
-					source: EditorMatchRuleSource.Fallback,
-					associationPattern: '*.html'
+			{
+				component: {
+					editorIds: ['test.componentEditor', DEFAULT_EDITOR_ASSOCIATION.id, 'test.browser'],
+					defaultRuleIndex: 0,
+					defaultRule: {
+						editorId: 'test.componentEditor',
+						source: EditorMatchRuleSource.EditorRegistration,
+						associationPattern: '*.component.html'
+					},
+					defaultIsArrayItem: true,
+					naturalDefaultEditorId: 'test.componentEditor',
+					naturalDefaultIsArrayItem: true,
+					immutable: true
 				},
-				defaultIsArrayItem: true,
-				naturalDefaultEditorId: DEFAULT_EDITOR_ASSOCIATION.id,
-				naturalDefaultIsArrayItem: true,
-				immutable: true
-			},
-			html: {
-				editorIds: [DEFAULT_EDITOR_ASSOCIATION.id, 'test.browser'],
-				defaultRuleIndex: 0,
-				defaultRule: {
-					editorId: DEFAULT_EDITOR_ASSOCIATION.id,
-					source: EditorMatchRuleSource.Fallback,
-					associationPattern: '*.html'
+				componentDiff: {
+					editorIds: [DEFAULT_EDITOR_ASSOCIATION.id, 'test.browser', 'test.componentEditor'],
+					defaultRuleIndex: 0,
+					defaultRule: {
+						editorId: DEFAULT_EDITOR_ASSOCIATION.id,
+						source: EditorMatchRuleSource.Fallback,
+						associationPattern: '*.html'
+					},
+					defaultIsArrayItem: true,
+					naturalDefaultEditorId: DEFAULT_EDITOR_ASSOCIATION.id,
+					naturalDefaultIsArrayItem: true,
+					immutable: true
 				},
-				defaultIsArrayItem: true,
-				naturalDefaultEditorId: DEFAULT_EDITOR_ASSOCIATION.id,
-				naturalDefaultIsArrayItem: true,
-				immutable: true
+				html: {
+					editorIds: [DEFAULT_EDITOR_ASSOCIATION.id, 'test.browser'],
+					defaultRuleIndex: 0,
+					defaultRule: {
+						editorId: DEFAULT_EDITOR_ASSOCIATION.id,
+						source: EditorMatchRuleSource.Fallback,
+						associationPattern: '*.html'
+					},
+					defaultIsArrayItem: true,
+					naturalDefaultEditorId: DEFAULT_EDITOR_ASSOCIATION.id,
+					naturalDefaultIsArrayItem: true,
+					immutable: true
+				}
 			}
-		});
+		);
 		assert.throws(() => new EditorMatches([], 0, 0, false), RangeError);
 	});
 
 	test('getEditorMatches reports the user association that selected the default', async () => {
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				[editorsAssociationsSettingId]: {
-					'*.html': DEFAULT_EDITOR_ASSOCIATION.id
-				}
-			})
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						[editorsAssociationsSettingId]: {
+							'*.html': DEFAULT_EDITOR_ASSOCIATION.id
+						}
+					})
+			},
+			disposables
+		);
 		const [, service] = await createEditorResolverService(instantiationService);
 		registerDefaultEditorTestEditors(service);
 
 		const matches = service.getEditorMatches(URI.file('/workspace/example.component.html'));
-		assert.deepStrictEqual({
-			defaultIsArrayItem: matches.defaultRule === matches.matches[matches.defaultRuleIndex],
-			editorId: matches.defaultRule.editor.id,
-			naturalDefaultEditorId: matches.naturalDefaultRule.editor.id,
-			source: matches.defaultRule.source,
-			associationPattern: matches.defaultRule.associationPattern
-		}, {
-			defaultIsArrayItem: true,
-			editorId: DEFAULT_EDITOR_ASSOCIATION.id,
-			naturalDefaultEditorId: 'test.componentEditor',
-			source: EditorMatchRuleSource.UserAssociation,
-			associationPattern: '*.html'
-		});
+		assert.deepStrictEqual(
+			{
+				defaultIsArrayItem: matches.defaultRule === matches.matches[matches.defaultRuleIndex],
+				editorId: matches.defaultRule.editor.id,
+				naturalDefaultEditorId: matches.naturalDefaultRule.editor.id,
+				source: matches.defaultRule.source,
+				associationPattern: matches.defaultRule.associationPattern
+			},
+			{
+				defaultIsArrayItem: true,
+				editorId: DEFAULT_EDITOR_ASSOCIATION.id,
+				naturalDefaultEditorId: 'test.componentEditor',
+				source: EditorMatchRuleSource.UserAssociation,
+				associationPattern: '*.html'
+			}
+		);
 	});
 
 	test('getEditorMatches matches untitled resources by the extension of their language', async () => {
@@ -1281,10 +1613,21 @@ suite('EditorResolverService', () => {
 		const [, service, accessor] = await createEditorResolverService(instantiationService);
 		disposables.add(accessor.languageService.registerLanguage({ id: 'testMarkdown', extensions: ['.tmd'] }));
 		disposables.add(accessor.languageService.registerLanguage({ id: 'testSearch', extensions: ['.tsearch'] }));
-		disposables.add(service.registerEditor('*.tmd', { id: 'test.markdownEditor', label: 'Test Markdown Editor', priority: RegisteredEditorPriority.option }, {}, {}));
-		disposables.add(service.registerEditor('README', { id: 'test.readmeEditor', label: 'Test Readme Editor', priority: RegisteredEditorPriority.option }, {}, {}));
+		disposables.add(
+			service.registerEditor('*.tmd', { id: 'test.markdownEditor', label: 'Test Markdown Editor', priority: RegisteredEditorPriority.option }, {}, {})
+		);
+		disposables.add(
+			service.registerEditor('README', { id: 'test.readmeEditor', label: 'Test Readme Editor', priority: RegisteredEditorPriority.option }, {}, {})
+		);
 		// Like the Search Editor: the filename pattern matches, but the editor checks the real resource
-		disposables.add(service.registerEditor('*.tsearch', { id: 'test.searchEditor', label: 'Test Search Editor', priority: RegisteredEditorPriority.default }, { canSupportResource: resource => extname(resource) === '.tsearch' }, {}));
+		disposables.add(
+			service.registerEditor(
+				'*.tsearch',
+				{ id: 'test.searchEditor', label: 'Test Search Editor', priority: RegisteredEditorPriority.default },
+				{ canSupportResource: resource => extname(resource) === '.tsearch' },
+				{}
+			)
+		);
 
 		const createUntitled = async (options: { languageId: string; associatedResource?: URI }) => {
 			const model = disposables.add(accessor.untitledTextEditorService.create(options));
@@ -1330,15 +1673,18 @@ suite('EditorResolverService', () => {
 		service.setDefaultEditor(resource, 'test.componentEditor');
 		service.setDefaultEditor(resource, 'test.componentEditor');
 
-		assert.deepStrictEqual({
-			associations: service.getAllUserAssociations(),
-			defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id,
-			updateCount: configurationService.updateCount
-		}, {
-			associations: [],
-			defaultEditorId: 'test.componentEditor',
-			updateCount: 1
-		});
+		assert.deepStrictEqual(
+			{
+				associations: service.getAllUserAssociations(),
+				defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id,
+				updateCount: configurationService.updateCount
+			},
+			{
+				associations: [],
+				defaultEditorId: 'test.componentEditor',
+				updateCount: 1
+			}
+		);
 	});
 
 	test('setDefaultEditor writes an explicit association pattern and announces only actual changes', async () => {
@@ -1356,18 +1702,21 @@ suite('EditorResolverService', () => {
 
 		service.setDefaultEditor(resource, 'test.componentEditor', false, { source: 'editorTypePicker', associationPattern: '*.component.html' });
 
-		assert.deepStrictEqual({
-			associations: service.getAllUserAssociations(),
-			defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id,
-			announced
-		}, {
-			associations: [
-				{ filenamePattern: '*', viewType: DEFAULT_EDITOR_ASSOCIATION.id },
-				{ filenamePattern: '*.component.html', viewType: 'test.componentEditor' }
-			],
-			defaultEditorId: 'test.componentEditor',
-			announced: ['test.componentEditor:editorTypePicker']
-		});
+		assert.deepStrictEqual(
+			{
+				associations: service.getAllUserAssociations(),
+				defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id,
+				announced
+			},
+			{
+				associations: [
+					{ filenamePattern: '*', viewType: DEFAULT_EDITOR_ASSOCIATION.id },
+					{ filenamePattern: '*.component.html', viewType: 'test.componentEditor' }
+				],
+				defaultEditorId: 'test.componentEditor',
+				announced: ['test.componentEditor:editorTypePicker']
+			}
+		);
 	});
 
 	test('setDefaultEditor does not announce a change when the editor already is the default', async () => {
@@ -1397,16 +1746,19 @@ suite('EditorResolverService', () => {
 
 		service.setDefaultEditor(resource, 'test.componentEditor');
 
-		assert.deepStrictEqual({
-			associations: service.getAllUserAssociations(),
-			defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id
-		}, {
-			associations: [
-				{ filenamePattern: '*.html', viewType: DEFAULT_EDITOR_ASSOCIATION.id },
-				{ filenamePattern: '*.component.html', viewType: 'test.componentEditor' }
-			],
-			defaultEditorId: 'test.componentEditor'
-		});
+		assert.deepStrictEqual(
+			{
+				associations: service.getAllUserAssociations(),
+				defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id
+			},
+			{
+				associations: [
+					{ filenamePattern: '*.html', viewType: DEFAULT_EDITOR_ASSOCIATION.id },
+					{ filenamePattern: '*.component.html', viewType: 'test.componentEditor' }
+				],
+				defaultEditorId: 'test.componentEditor'
+			}
+		);
 	});
 
 	test('setDefaultEditor retains the diff association when the inherited rule masks the natural default', async () => {
@@ -1425,19 +1777,22 @@ suite('EditorResolverService', () => {
 
 		service.setDefaultEditor(resource, 'test.componentEditor', true);
 
-		assert.deepStrictEqual({
-			diffAssociations: Object.entries(configurationService.getValue<Record<string, string>>(diffEditorsAssociationsSettingId) ?? {}),
-			defaultEditorId: service.getEditorMatches(resource, { isDiffEditor: true }).defaultRule.editor.id
-		}, {
-			diffAssociations: [['*.component.html', 'test.componentEditor']],
-			defaultEditorId: 'test.componentEditor'
-		});
+		assert.deepStrictEqual(
+			{
+				diffAssociations: Object.entries(configurationService.getValue<Record<string, string>>(diffEditorsAssociationsSettingId) ?? {}),
+				defaultEditorId: service.getEditorMatches(resource, { isDiffEditor: true }).defaultRule.editor.id
+			},
+			{
+				diffAssociations: [['*.component.html', 'test.componentEditor']],
+				defaultEditorId: 'test.componentEditor'
+			}
+		);
 	});
 
 	test('setDefaultEditor retains the association supplied by the default configuration layer', async () => {
 		const defaultAssociations = { '*.component.html': DEFAULT_EDITOR_ASSOCIATION.id };
 		let userAssociations: Record<string, string> | undefined;
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			override inspect<T>(key: string) {
 				if (key !== editorsAssociationsSettingId) {
 					return super.inspect<T>(key);
@@ -1461,7 +1816,7 @@ suite('EditorResolverService', () => {
 				}
 				userAssociations = Object.fromEntries(entries);
 			}
-		}();
+		})();
 		const instantiationService = workbenchInstantiationService({ configurationService: () => configurationService }, disposables);
 		const [, service] = await createEditorResolverService(instantiationService);
 		registerDefaultEditorTestEditors(service);
@@ -1469,15 +1824,18 @@ suite('EditorResolverService', () => {
 
 		service.setDefaultEditor(resource, 'test.componentEditor');
 
-		assert.deepStrictEqual({
-			userAssociations,
-			defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id
-		}, {
-			userAssociations: {
-				'*.component.html': 'test.componentEditor'
+		assert.deepStrictEqual(
+			{
+				userAssociations,
+				defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id
 			},
-			defaultEditorId: 'test.componentEditor'
-		});
+			{
+				userAssociations: {
+					'*.component.html': 'test.componentEditor'
+				},
+				defaultEditorId: 'test.componentEditor'
+			}
+		);
 	});
 
 	test('setDefaultEditor pins the selected editor when natural defaults conflict', async () => {
@@ -1491,17 +1849,20 @@ suite('EditorResolverService', () => {
 		service.setDefaultEditor(resource, 'test.componentEditor');
 
 		const matches = service.getEditorMatches(resource);
-		assert.deepStrictEqual({
-			associations: service.getAllUserAssociations(),
-			defaultEditorId: matches.defaultRule.editor.id,
-			conflictingDefault: matches.conflictingDefault,
-			updateCount: configurationService.updateCount
-		}, {
-			associations: [{ filenamePattern: '*.component.html', viewType: 'test.componentEditor' }],
-			defaultEditorId: 'test.componentEditor',
-			conflictingDefault: false,
-			updateCount: 2
-		});
+		assert.deepStrictEqual(
+			{
+				associations: service.getAllUserAssociations(),
+				defaultEditorId: matches.defaultRule.editor.id,
+				conflictingDefault: matches.conflictingDefault,
+				updateCount: configurationService.updateCount
+			},
+			{
+				associations: [{ filenamePattern: '*.component.html', viewType: 'test.componentEditor' }],
+				defaultEditorId: 'test.componentEditor',
+				conflictingDefault: false,
+				updateCount: 2
+			}
+		);
 	});
 
 	test('setDefaultEditor ignores a more specific association for an unregistered editor', async () => {
@@ -1515,79 +1876,128 @@ suite('EditorResolverService', () => {
 		const factory: EditorInputFactoryObject = {
 			createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, TEST_EDITOR_INPUT_ID) })
 		};
-		disposables.add(service.registerEditor('*', {
-			id: DEFAULT_EDITOR_ASSOCIATION.id,
-			label: DEFAULT_EDITOR_ASSOCIATION.displayName,
-			priority: RegisteredEditorPriority.builtin
-		}, {}, factory));
-		disposables.add(service.registerEditor('*.html', {
-			id: 'test.htmlEditor',
-			label: 'HTML Editor',
-			priority: RegisteredEditorPriority.default
-		}, {}, factory));
+		disposables.add(
+			service.registerEditor(
+				'*',
+				{
+					id: DEFAULT_EDITOR_ASSOCIATION.id,
+					label: DEFAULT_EDITOR_ASSOCIATION.displayName,
+					priority: RegisteredEditorPriority.builtin
+				},
+				{},
+				factory
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'*.html',
+				{
+					id: 'test.htmlEditor',
+					label: 'HTML Editor',
+					priority: RegisteredEditorPriority.default
+				},
+				{},
+				factory
+			)
+		);
 		const resource = URI.file('/workspace/example.component.html');
 
 		const displayedAssociationPattern = service.getEditorMatches(resource).defaultRule.associationPattern;
 		service.setDefaultEditor(resource, DEFAULT_EDITOR_ASSOCIATION.id);
 
-		assert.deepStrictEqual({
-			displayedAssociationPattern,
-			associations: service.getAllUserAssociations(),
-			defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id
-		}, {
-			displayedAssociationPattern: '*.html',
-			associations: [
-				{ filenamePattern: '*.component.html', viewType: 'test.unregisteredEditor' },
-				{ filenamePattern: '*.html', viewType: DEFAULT_EDITOR_ASSOCIATION.id }
-			],
-			defaultEditorId: DEFAULT_EDITOR_ASSOCIATION.id
-		});
+		assert.deepStrictEqual(
+			{
+				displayedAssociationPattern,
+				associations: service.getAllUserAssociations(),
+				defaultEditorId: service.getEditorMatches(resource).defaultRule.editor.id
+			},
+			{
+				displayedAssociationPattern: '*.html',
+				associations: [
+					{ filenamePattern: '*.component.html', viewType: 'test.unregisteredEditor' },
+					{ filenamePattern: '*.html', viewType: DEFAULT_EDITOR_ASSOCIATION.id }
+				],
+				defaultEditorId: DEFAULT_EDITOR_ASSOCIATION.id
+			}
+		);
 	});
 
 	test('getEditors uses the effective diff priority', async () => {
 		const [, service] = await createEditorResolverService();
 		const resource = URI.file('/workspace/index.html');
-		disposables.add(service.registerEditor('*.html', {
-			id: 'test.exclusiveDiff',
-			label: 'Exclusive Diff',
-			priority: {
-				editor: RegisteredEditorPriority.option,
-				diff: RegisteredEditorPriority.exclusive
-			}
-		}, {}, {
-			createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, TEST_EDITOR_INPUT_ID) }),
-			createDiffEditorInput: () => { throw new Error('Unexpected diff editor creation.'); }
-		}));
+		disposables.add(
+			service.registerEditor(
+				'*.html',
+				{
+					id: 'test.exclusiveDiff',
+					label: 'Exclusive Diff',
+					priority: {
+						editor: RegisteredEditorPriority.option,
+						diff: RegisteredEditorPriority.exclusive
+					}
+				},
+				{},
+				{
+					createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, TEST_EDITOR_INPUT_ID) }),
+					createDiffEditorInput: () => {
+						throw new Error('Unexpected diff editor creation.');
+					}
+				}
+			)
+		);
 
-		assert.deepStrictEqual({
-			editor: service.getEditors(resource).map(editor => editor.id).filter(id => id.startsWith('test.')),
-			diff: service.getEditors(resource, { isDiffEditor: true }).map(editor => editor.id).filter(id => id.startsWith('test.'))
-		}, {
-			editor: ['test.exclusiveDiff'],
-			diff: []
-		});
+		assert.deepStrictEqual(
+			{
+				editor: service
+					.getEditors(resource)
+					.map(editor => editor.id)
+					.filter(id => id.startsWith('test.')),
+				diff: service
+					.getEditors(resource, { isDiffEditor: true })
+					.map(editor => editor.id)
+					.filter(id => id.startsWith('test.'))
+			},
+			{
+				editor: ['test.exclusiveDiff'],
+				diff: []
+			}
+		);
 	});
 
 	test('getEditors preserves configured universal optional editors', async () => {
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				[editorsAssociationsSettingId]: {
-					'*.html': 'test.universalOptional'
-				}
-			})
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						[editorsAssociationsSettingId]: {
+							'*.html': 'test.universalOptional'
+						}
+					})
+			},
+			disposables
+		);
 		const [, service] = await createEditorResolverService(instantiationService);
 		const resource = URI.file('/workspace/index.html');
-		disposables.add(service.registerEditor('*', {
-			id: 'test.universalOptional',
-			label: 'Universal Optional',
-			priority: RegisteredEditorPriority.option
-		}, {}, {
-			createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, TEST_EDITOR_INPUT_ID) })
-		}));
+		disposables.add(
+			service.registerEditor(
+				'*',
+				{
+					id: 'test.universalOptional',
+					label: 'Universal Optional',
+					priority: RegisteredEditorPriority.option
+				},
+				{},
+				{
+					createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, TEST_EDITOR_INPUT_ID) })
+				}
+			)
+		);
 
 		assert.deepStrictEqual(
-			service.getEditors(resource, { excludeUnconfiguredUniversalOptionalEditors: true }).map(editor => editor.id).filter(id => id.startsWith('test.')),
+			service
+				.getEditors(resource, { excludeUnconfiguredUniversalOptionalEditors: true })
+				.map(editor => editor.id)
+				.filter(id => id.startsWith('test.')),
 			['test.universalOptional']
 		);
 	});
@@ -1600,7 +2010,8 @@ suite('EditorResolverService', () => {
 			detail: 'Test Editor Details',
 			priority: RegisteredEditorPriority.default
 		};
-		const registeredSingleEditor = service.registerEditor('*.test',
+		const registeredSingleEditor = service.registerEditor(
+			'*.test',
 			testEditorInfo,
 			{},
 			{
@@ -1608,7 +2019,8 @@ suite('EditorResolverService', () => {
 			}
 		);
 
-		const registeredDiffEditor = service.registerEditor('*.test',
+		const registeredDiffEditor = service.registerEditor(
+			'*.test',
 			testEditorInfo,
 			{},
 			{
@@ -1619,16 +2031,20 @@ suite('EditorResolverService', () => {
 						'description',
 						constructDisposableFileEditorInput(URI.parse(original.toString()), TEST_EDITOR_INPUT_ID, disposables),
 						constructDisposableFileEditorInput(URI.parse(modified.toString()), TEST_EDITOR_INPUT_ID, disposables),
-						undefined)
+						undefined
+					)
 				})
 			}
 		);
 
 		// Resolve a diff
-		let resultingResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource-basics.test') },
-			modified: { resource: URI.file('my://resource-basics.test') }
-		}, part.activeGroup);
+		let resultingResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource-basics.test') },
+				modified: { resource: URI.file('my://resource-basics.test') }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
@@ -1642,10 +2058,13 @@ suite('EditorResolverService', () => {
 		registeredDiffEditor.dispose();
 
 		// Resolve a diff again, expected failure
-		resultingResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource-basics.test') },
-			modified: { resource: URI.file('my://resource-basics.test') }
-		}, part.activeGroup);
+		resultingResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource-basics.test') },
+				modified: { resource: URI.file('my://resource-basics.test') }
+			},
+			part.activeGroup
+		);
 		assert.ok(resultingResolution);
 		assert.strictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.NONE) {
@@ -1659,13 +2078,17 @@ suite('EditorResolverService', () => {
 		const CUSTOM_EDITOR_INPUT_ID = 'testCustomEditorInput';
 
 		// Set up a configuration with a user-configured editor association
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				[editorsAssociationsSettingId]: {
-					'*.md': 'CUSTOM_MD_EDITOR'
-				}
-			})
-		}, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						[editorsAssociationsSettingId]: {
+							'*.md': 'CUSTOM_MD_EDITOR'
+						}
+					})
+			},
+			disposables
+		);
 
 		const part = await createEditorPart(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, part);
@@ -1675,7 +2098,8 @@ suite('EditorResolverService', () => {
 
 		// Register both the default text editor and the custom markdown editor with 'option' priority
 		// (matching how markdown preview is registered in package.json)
-		const defaultEditor = editorResolverService.registerEditor('*',
+		const defaultEditor = editorResolverService.registerEditor(
+			'*',
 			{
 				id: 'default',
 				label: 'Default Editor',
@@ -1688,7 +2112,8 @@ suite('EditorResolverService', () => {
 			}
 		);
 
-		const customEditor = editorResolverService.registerEditor('*.md',
+		const customEditor = editorResolverService.registerEditor(
+			'*.md',
 			{
 				id: 'CUSTOM_MD_EDITOR',
 				label: 'Markdown Preview',
@@ -1702,15 +2127,15 @@ suite('EditorResolverService', () => {
 		);
 
 		// Resolve a .md file - should use the custom editor due to user association
-		const resultingResolution = await editorResolverService.resolveEditor(
-			{ resource: URI.file('test.md') },
-			part.activeGroup
-		);
+		const resultingResolution = await editorResolverService.resolveEditor({ resource: URI.file('test.md') }, part.activeGroup);
 		assert.ok(resultingResolution);
 		assert.notStrictEqual(typeof resultingResolution, 'number');
 		if (resultingResolution !== ResolvedStatus.ABORT && resultingResolution !== ResolvedStatus.NONE) {
-			assert.strictEqual(resultingResolution.editor.typeId, CUSTOM_EDITOR_INPUT_ID,
-				'Should resolve to custom editor when user has configured editor association');
+			assert.strictEqual(
+				resultingResolution.editor.typeId,
+				CUSTOM_EDITOR_INPUT_ID,
+				'Should resolve to custom editor when user has configured editor association'
+			);
 			resultingResolution.editor.dispose();
 		} else {
 			assert.fail('Expected editor to resolve successfully');
@@ -1722,31 +2147,45 @@ suite('EditorResolverService', () => {
 
 	test('Editor registered while waiting for extensions on startup is resolved #325506', async () => {
 		const extensionsRegistered = new Barrier();
-		const instantiationService = workbenchInstantiationService({
-			configurationService: () => new TestConfigurationService({
-				[editorsAssociationsSettingId]: {
-					'*.md': 'CUSTOM_MD_EDITOR'
+		const instantiationService = workbenchInstantiationService(
+			{
+				configurationService: () =>
+					new TestConfigurationService({
+						[editorsAssociationsSettingId]: {
+							'*.md': 'CUSTOM_MD_EDITOR'
+						}
+					})
+			},
+			disposables
+		);
+		instantiationService.stub(
+			IExtensionService,
+			new (class extends TestExtensionService {
+				override whenInstalledExtensionsRegistered() {
+					return extensionsRegistered.wait();
 				}
-			})
-		}, disposables);
-		instantiationService.stub(IExtensionService, new class extends TestExtensionService {
-			override whenInstalledExtensionsRegistered() {
-				return extensionsRegistered.wait();
-			}
-		});
+			})()
+		);
 		const [part, service] = await createEditorResolverService(instantiationService);
 		registerDefaultEditorTestEditors(service);
 
 		const resolution = service.resolveEditor({ resource: URI.file('test.md') }, part.activeGroup);
 
 		// Simulates an extension contributed editor that is registered when extension points are handled
-		disposables.add(service.registerEditor('*.md', {
-			id: 'CUSTOM_MD_EDITOR',
-			label: 'Custom Markdown Editor',
-			priority: RegisteredEditorPriority.option
-		}, {}, {
-			createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, 'testCustomMarkdownEditorInput') })
-		}));
+		disposables.add(
+			service.registerEditor(
+				'*.md',
+				{
+					id: 'CUSTOM_MD_EDITOR',
+					label: 'Custom Markdown Editor',
+					priority: RegisteredEditorPriority.option
+				},
+				{},
+				{
+					createEditorInput: ({ resource }) => ({ editor: new TestFileEditorInput(resource, 'testCustomMarkdownEditorInput') })
+				}
+			)
+		);
 		extensionsRegistered.open();
 
 		const result = await resolution;
@@ -1754,13 +2193,17 @@ suite('EditorResolverService', () => {
 			assert.fail(`Expected editor to resolve, got ${result}`);
 		}
 		disposables.add(result.editor);
-		assert.deepStrictEqual({ typeId: result.editor.typeId, override: result.options?.override }, { typeId: 'testCustomMarkdownEditorInput', override: 'CUSTOM_MD_EDITOR' });
+		assert.deepStrictEqual(
+			{ typeId: result.editor.typeId, override: result.options?.override },
+			{ typeId: 'testCustomMarkdownEditorInput', override: 'CUSTOM_MD_EDITOR' }
+		);
 	});
 
 	test('Diff editor Resolve - priority.diff overrides priority.editor for diffs', async () => {
 		const CUSTOM_EDITOR_INPUT_ID = 'testCustomEditorForDiffPriority';
 		const [part, service, accessor] = await createEditorResolverService();
-		const registeredEditor = service.registerEditor('*.test-diff-priority',
+		const registeredEditor = service.registerEditor(
+			'*.test-diff-priority',
 			{
 				id: 'TEST_EDITOR',
 				label: 'Test Editor Label',
@@ -1768,12 +2211,14 @@ suite('EditorResolverService', () => {
 				priority: {
 					editor: RegisteredEditorPriority.default,
 					diff: RegisteredEditorPriority.option,
-					merge: RegisteredEditorPriority.default,
-				},
+					merge: RegisteredEditorPriority.default
+				}
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), CUSTOM_EDITOR_INPUT_ID, disposables) }),
+				createEditorInput: ({ resource, options }, group) => ({
+					editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), CUSTOM_EDITOR_INPUT_ID, disposables)
+				}),
 				createDiffEditorInput: ({ modified, original, options }, group) => ({
 					editor: accessor.instantiationService.createInstance(
 						DiffEditorInput,
@@ -1781,7 +2226,8 @@ suite('EditorResolverService', () => {
 						'description',
 						constructDisposableFileEditorInput(URI.parse(original.toString()), CUSTOM_EDITOR_INPUT_ID, disposables),
 						constructDisposableFileEditorInput(URI.parse(modified.toString()), CUSTOM_EDITOR_INPUT_ID, disposables),
-						undefined)
+						undefined
+					)
 				})
 			}
 		);
@@ -1798,15 +2244,17 @@ suite('EditorResolverService', () => {
 		}
 
 		// Diff editor should NOT use custom editor (priority.diff: option)
-		const diffResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource.test-diff-priority') },
-			modified: { resource: URI.file('my://resource.test-diff-priority') }
-		}, part.activeGroup);
+		const diffResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource.test-diff-priority') },
+				modified: { resource: URI.file('my://resource.test-diff-priority') }
+			},
+			part.activeGroup
+		);
 		assert.ok(diffResolution);
 		// With priority.diff: option, the custom editor should not be selected as default
 		if (diffResolution !== ResolvedStatus.ABORT && diffResolution !== ResolvedStatus.NONE) {
-			assert.notStrictEqual(diffResolution.editor.typeId, CUSTOM_EDITOR_INPUT_ID,
-				'Custom editor with priority.diff:option should not be used for diffs');
+			assert.notStrictEqual(diffResolution.editor.typeId, CUSTOM_EDITOR_INPUT_ID, 'Custom editor with priority.diff:option should not be used for diffs');
 			diffResolution.editor.dispose();
 		}
 
@@ -1816,16 +2264,19 @@ suite('EditorResolverService', () => {
 	test('Diff editor Resolve - string priority expands to diff priority', async () => {
 		const CUSTOM_EDITOR_INPUT_ID = 'testCustomEditorNoDiffPriority';
 		const [part, service, accessor] = await createEditorResolverService();
-		const registeredEditor = service.registerEditor('*.test-no-diff-priority',
+		const registeredEditor = service.registerEditor(
+			'*.test-no-diff-priority',
 			{
 				id: 'TEST_EDITOR',
 				label: 'Test Editor Label',
 				detail: 'Test Editor Details',
-				priority: RegisteredEditorPriority.default,
+				priority: RegisteredEditorPriority.default
 			},
 			{},
 			{
-				createEditorInput: ({ resource, options }, group) => ({ editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), CUSTOM_EDITOR_INPUT_ID, disposables) }),
+				createEditorInput: ({ resource, options }, group) => ({
+					editor: constructDisposableFileEditorInput(URI.parse(resource.toString()), CUSTOM_EDITOR_INPUT_ID, disposables)
+				}),
 				createDiffEditorInput: ({ modified, original, options }, group) => ({
 					editor: accessor.instantiationService.createInstance(
 						DiffEditorInput,
@@ -1833,16 +2284,20 @@ suite('EditorResolverService', () => {
 						'description',
 						constructDisposableFileEditorInput(URI.parse(original.toString()), CUSTOM_EDITOR_INPUT_ID, disposables),
 						constructDisposableFileEditorInput(URI.parse(modified.toString()), CUSTOM_EDITOR_INPUT_ID, disposables),
-						undefined)
+						undefined
+					)
 				})
 			}
 		);
 
 		// Diff editor should use custom editor since string priority expands to priority.diff: default
-		const diffResolution = await service.resolveEditor({
-			original: { resource: URI.file('my://resource.test-no-diff-priority') },
-			modified: { resource: URI.file('my://resource.test-no-diff-priority') }
-		}, part.activeGroup);
+		const diffResolution = await service.resolveEditor(
+			{
+				original: { resource: URI.file('my://resource.test-no-diff-priority') },
+				modified: { resource: URI.file('my://resource.test-no-diff-priority') }
+			},
+			part.activeGroup
+		);
 		assert.ok(diffResolution);
 		assert.notStrictEqual(typeof diffResolution, 'number');
 		if (diffResolution !== ResolvedStatus.ABORT && diffResolution !== ResolvedStatus.NONE) {
@@ -1859,52 +2314,154 @@ suite('EditorResolverService', () => {
 		const [, service] = await createEditorResolverService();
 		const untitledFactory = (id: string): EditorInputFactoryObject => ({
 			createEditorInput: ({ resource }) => ({ editor: constructDisposableFileEditorInput(resource, id, disposables) }),
-			createUntitledEditorInput: ({ resource }) => ({ editor: constructDisposableFileEditorInput(resource ?? URI.from({ scheme: Schemas.untitled }), id, disposables) }),
+			createUntitledEditorInput: ({ resource }) => ({
+				editor: constructDisposableFileEditorInput(resource ?? URI.from({ scheme: Schemas.untitled }), id, disposables)
+			})
 		});
 		const fileOnlyFactory = (id: string): EditorInputFactoryObject => ({
-			createEditorInput: ({ resource }) => ({ editor: constructDisposableFileEditorInput(resource, id, disposables) }),
+			createEditorInput: ({ resource }) => ({ editor: constructDisposableFileEditorInput(resource, id, disposables) })
 		});
 		const diffOnlyFactory = (id: string): EditorInputFactoryObject => ({
 			createEditorInput: ({ resource }) => ({ editor: constructDisposableFileEditorInput(resource, id, disposables) }),
-			createDiffEditorInput: ({ modified }) => ({ editor: constructDisposableFileEditorInput(modified.resource!, id, disposables) }),
+			createDiffEditorInput: ({ modified }) => ({ editor: constructDisposableFileEditorInput(modified.resource!, id, disposables) })
 		});
 
-		disposables.add(service.registerEditor('*', { id: 'test.text', label: 'Text', priority: RegisteredEditorPriority.builtin }, {}, untitledFactory('test.text')));
-		disposables.add(service.registerEditor('*.md', { id: 'test.markdown', label: 'Markdown', priority: RegisteredEditorPriority.default }, {}, untitledFactory('test.markdown')));
-		disposables.add(service.registerEditor('*.ipynb', { id: 'test.notebook', label: 'Notebook', priority: RegisteredEditorPriority.default }, { canSupportResource: resource => resource.scheme === Schemas.untitled || resource.scheme === Schemas.file }, untitledFactory('test.notebook')));
-		disposables.add(service.registerEditor('untitled:/**', { id: 'test.untitledOnly', label: 'Untitled Only', priority: RegisteredEditorPriority.option }, {}, untitledFactory('test.untitledOnly')));
-		disposables.add(service.registerEditor({ base: '/workspace', pattern: '*.txt' }, { id: 'test.relative', label: 'Relative', priority: RegisteredEditorPriority.option }, {}, untitledFactory('test.relative')));
+		disposables.add(
+			service.registerEditor('*', { id: 'test.text', label: 'Text', priority: RegisteredEditorPriority.builtin }, {}, untitledFactory('test.text'))
+		);
+		disposables.add(
+			service.registerEditor(
+				'*.md',
+				{ id: 'test.markdown', label: 'Markdown', priority: RegisteredEditorPriority.default },
+				{},
+				untitledFactory('test.markdown')
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'*.ipynb',
+				{ id: 'test.notebook', label: 'Notebook', priority: RegisteredEditorPriority.default },
+				{ canSupportResource: resource => resource.scheme === Schemas.untitled || resource.scheme === Schemas.file },
+				untitledFactory('test.notebook')
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'untitled:/**',
+				{ id: 'test.untitledOnly', label: 'Untitled Only', priority: RegisteredEditorPriority.option },
+				{},
+				untitledFactory('test.untitledOnly')
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				{ base: '/workspace', pattern: '*.txt' },
+				{ id: 'test.relative', label: 'Relative', priority: RegisteredEditorPriority.option },
+				{},
+				untitledFactory('test.relative')
+			)
+		);
 
 		// Should be excluded for non-diff: no createUntitledEditorInput
-		disposables.add(service.registerEditor('*.png', { id: 'test.imagePreview', label: 'Image Preview', priority: RegisteredEditorPriority.builtin }, {}, fileOnlyFactory('test.imagePreview')));
+		disposables.add(
+			service.registerEditor(
+				'*.png',
+				{ id: 'test.imagePreview', label: 'Image Preview', priority: RegisteredEditorPriority.builtin },
+				{},
+				fileOnlyFactory('test.imagePreview')
+			)
+		);
 		// Diff-capable without createUntitledEditorInput: excluded for non-diff, included for diff
-		disposables.add(service.registerEditor('*.diff', { id: 'test.diffOnly', label: 'Diff Only', priority: RegisteredEditorPriority.option }, {}, diffOnlyFactory('test.diffOnly')));
+		disposables.add(
+			service.registerEditor(
+				'*.diff',
+				{ id: 'test.diffOnly', label: 'Diff Only', priority: RegisteredEditorPriority.option },
+				{},
+				diffOnlyFactory('test.diffOnly')
+			)
+		);
 		// Should be excluded: empty or whitespace-only glob
-		disposables.add(service.registerEditor('', { id: 'test.emptyGlob', label: 'Empty Glob', priority: RegisteredEditorPriority.option }, {}, untitledFactory('test.emptyGlob')));
-		disposables.add(service.registerEditor(' ', { id: 'test.whitespaceGlob', label: 'Whitespace Glob', priority: RegisteredEditorPriority.option }, {}, untitledFactory('test.whitespaceGlob')));
-		disposables.add(service.registerEditor({ base: '/workspace', pattern: '  ' }, { id: 'test.emptyRelative', label: 'Empty Relative', priority: RegisteredEditorPriority.option }, {}, untitledFactory('test.emptyRelative')));
+		disposables.add(
+			service.registerEditor(
+				'',
+				{ id: 'test.emptyGlob', label: 'Empty Glob', priority: RegisteredEditorPriority.option },
+				{},
+				untitledFactory('test.emptyGlob')
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				' ',
+				{ id: 'test.whitespaceGlob', label: 'Whitespace Glob', priority: RegisteredEditorPriority.option },
+				{},
+				untitledFactory('test.whitespaceGlob')
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				{ base: '/workspace', pattern: '  ' },
+				{ id: 'test.emptyRelative', label: 'Empty Relative', priority: RegisteredEditorPriority.option },
+				{},
+				untitledFactory('test.emptyRelative')
+			)
+		);
 		// Should be excluded: non-untitled scheme-specific glob
-		disposables.add(service.registerEditor('custom-scheme:/**', { id: 'test.customScheme', label: 'Custom Scheme', priority: RegisteredEditorPriority.default }, {}, untitledFactory('test.customScheme')));
-		disposables.add(service.registerEditor('vscode-chat:**/**', { id: 'test.chatScheme', label: 'Chat Scheme', priority: RegisteredEditorPriority.default }, {}, untitledFactory('test.chatScheme')));
+		disposables.add(
+			service.registerEditor(
+				'custom-scheme:/**',
+				{ id: 'test.customScheme', label: 'Custom Scheme', priority: RegisteredEditorPriority.default },
+				{},
+				untitledFactory('test.customScheme')
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'vscode-chat:**/**',
+				{ id: 'test.chatScheme', label: 'Chat Scheme', priority: RegisteredEditorPriority.default },
+				{},
+				untitledFactory('test.chatScheme')
+			)
+		);
 		// Should be excluded: canSupportResource rejects untitled
-		disposables.add(service.registerEditor('*.foo', { id: 'test.fileOnlySupport', label: 'File Only Support', priority: RegisteredEditorPriority.option }, { canSupportResource: resource => resource.scheme === Schemas.file }, untitledFactory('test.fileOnlySupport')));
+		disposables.add(
+			service.registerEditor(
+				'*.foo',
+				{ id: 'test.fileOnlySupport', label: 'File Only Support', priority: RegisteredEditorPriority.option },
+				{ canSupportResource: resource => resource.scheme === Schemas.file },
+				untitledFactory('test.fileOnlySupport')
+			)
+		);
 		// Filename-sensitive canSupportResource: depends on the actual untitled URI
-		disposables.add(service.registerEditor('*.foo', { id: 'test.fooExtensionSupport', label: 'Foo Support', priority: RegisteredEditorPriority.option }, { canSupportResource: resource => extname(resource) === '.foo' }, untitledFactory('test.fooExtensionSupport')));
+		disposables.add(
+			service.registerEditor(
+				'*.foo',
+				{ id: 'test.fooExtensionSupport', label: 'Foo Support', priority: RegisteredEditorPriority.option },
+				{ canSupportResource: resource => extname(resource) === '.foo' },
+				untitledFactory('test.fooExtensionSupport')
+			)
+		);
 
 		// Multi-registration: scheme-only + filename pattern should still be included via the filename pattern
-		disposables.add(service.registerEditor('vscode-notebook-cell:/**/*.nb', { id: 'test.multiReg', label: 'Multi Reg', priority: RegisteredEditorPriority.option }, {}, untitledFactory('test.multiReg')));
-		disposables.add(service.registerEditor('*.nb', { id: 'test.multiReg', label: 'Multi Reg', priority: RegisteredEditorPriority.option }, {}, untitledFactory('test.multiReg')));
+		disposables.add(
+			service.registerEditor(
+				'vscode-notebook-cell:/**/*.nb',
+				{ id: 'test.multiReg', label: 'Multi Reg', priority: RegisteredEditorPriority.option },
+				{},
+				untitledFactory('test.multiReg')
+			)
+		);
+		disposables.add(
+			service.registerEditor(
+				'*.nb',
+				{ id: 'test.multiReg', label: 'Multi Reg', priority: RegisteredEditorPriority.option },
+				{},
+				untitledFactory('test.multiReg')
+			)
+		);
 
 		const genericUntitled = URI.from({ scheme: Schemas.untitled, path: 'Untitled-1' });
 		const untitledEditorIds = service.getEditors({ excludeExclusiveEditors: true, untitledResource: genericUntitled }).map(editor => editor.id);
-		assert.deepStrictEqual(untitledEditorIds, [
-			'test.text',
-			'test.markdown',
-			'test.notebook',
-			'test.untitledOnly',
-			'test.relative',
-			'test.multiReg',
-		]);
+		assert.deepStrictEqual(untitledEditorIds, ['test.text', 'test.markdown', 'test.notebook', 'test.untitledOnly', 'test.relative', 'test.multiReg']);
 
 		// Filename-sensitive canSupportResource is evaluated against the actual untitled URI
 		const fooUntitled = URI.from({ scheme: Schemas.untitled, path: '/workspace/example.foo' });
@@ -1912,7 +2469,9 @@ suite('EditorResolverService', () => {
 		assert.ok(fooUntitledEditorIds.includes('test.fooExtensionSupport'));
 
 		// Diff mode allows diff-capable editors even without createUntitledEditorInput
-		const diffUntitledEditorIds = service.getEditors({ excludeExclusiveEditors: true, isDiffEditor: true, untitledResource: genericUntitled }).map(editor => editor.id);
+		const diffUntitledEditorIds = service
+			.getEditors({ excludeExclusiveEditors: true, isDiffEditor: true, untitledResource: genericUntitled })
+			.map(editor => editor.id);
 		assert.deepStrictEqual(diffUntitledEditorIds, ['test.diffOnly']);
 
 		// Without untitledResource, all non-exclusive editors are still returned

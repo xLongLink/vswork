@@ -23,7 +23,7 @@ export const transparentButtonStyles: IButtonStyles = {
 	buttonSecondaryBorder: undefined,
 	buttonSecondaryForeground: undefined,
 	buttonSecondaryHoverBackground: undefined,
-	buttonSeparator: undefined,
+	buttonSeparator: undefined
 };
 
 export interface IChatSystemNotificationDisclosure {
@@ -44,7 +44,10 @@ export interface IRenderedChatSystemNotificationDisclosure {
 }
 
 /** A line that folds away what is under it. The header and what it listens to are disposed with `store`. */
-export function renderChatSystemNotificationDisclosure({ icon, summary, summaryText, body, expanded }: IChatSystemNotificationDisclosure, store: DisposableStore): IRenderedChatSystemNotificationDisclosure {
+export function renderChatSystemNotificationDisclosure(
+	{ icon, summary, summaryText, body, expanded }: IChatSystemNotificationDisclosure,
+	store: DisposableStore
+): IRenderedChatSystemNotificationDisclosure {
 	const owner = dom.$('.chat-system-notification-disclosure.collapsed');
 	const header = store.add(new Button(owner, { ...transparentButtonStyles, title: false }));
 	header.element.classList.add('chat-system-notification-disclosure-header');
@@ -66,8 +69,8 @@ export function renderChatSystemNotificationDisclosure({ icon, summary, summaryT
 		twistie.classList.toggle('expanded', expanded);
 		header.element.ariaExpanded = String(expanded);
 		header.element.ariaLabel = expanded
-			? localize('chat.systemNotification.hideDetails', "Hide details for {0}", summaryText)
-			: localize('chat.systemNotification.showDetails', "Show details for {0}", summaryText);
+			? localize('chat.systemNotification.hideDetails', 'Hide details for {0}', summaryText)
+			: localize('chat.systemNotification.showDetails', 'Show details for {0}', summaryText);
 	};
 	apply(!!expanded);
 	const toggle = () => {
@@ -82,6 +85,6 @@ export function renderChatSystemNotificationDisclosure({ icon, summary, summaryT
 				toggle();
 			}
 			header.focus();
-		},
+		}
 	};
 }

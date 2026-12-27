@@ -9,16 +9,20 @@ import { IChatProgress, IChatToolInvocation } from '../../../common/chatService/
 
 function needsInput(part: IChatProgress): boolean {
 	const state = part.kind === 'toolInvocation' ? part.state.get().type : undefined;
-	return state === IChatToolInvocation.StateKind.WaitingForConfirmation
-		|| state === IChatToolInvocation.StateKind.WaitingForAuthentication
-		|| state === IChatToolInvocation.StateKind.WaitingForPostApproval;
+	return (
+		state === IChatToolInvocation.StateKind.WaitingForConfirmation ||
+		state === IChatToolInvocation.StateKind.WaitingForAuthentication ||
+		state === IChatToolInvocation.StateKind.WaitingForPostApproval
+	);
 }
 
 export function isUnstartedSubagent(part: IChatProgress): boolean {
-	if ((part.kind !== 'toolInvocation' && part.kind !== 'toolInvocationSerialized')
-		|| part.subAgentInvocationId
-		|| part.toolSpecificData?.kind !== 'subagent'
-		|| part.toolSpecificData.hasStarted !== false) {
+	if (
+		(part.kind !== 'toolInvocation' && part.kind !== 'toolInvocationSerialized') ||
+		part.subAgentInvocationId ||
+		part.toolSpecificData?.kind !== 'subagent' ||
+		part.toolSpecificData.hasStarted !== false
+	) {
 		return false;
 	}
 	return !needsInput(part);
@@ -45,7 +49,8 @@ export class AgentHostSubagentProgress extends Disposable {
 					part.state.read(reader);
 					const data = part.toolSpecificData;
 					const hasStarted = data?.kind === 'subagent' && data.hasStarted === true;
-					const isSettledAndOpenable = data?.kind === 'subagent' && data.hasStarted === undefined && data.isChatAvailable === true && data.isActive === false;
+					const isSettledAndOpenable =
+						data?.kind === 'subagent' && data.hasStarted === undefined && data.isChatAvailable === true && data.isActive === false;
 					if (!published && (hasStarted || isSettledAndOpenable || needsInput(part))) {
 						published = true;
 						this.sink([part]);

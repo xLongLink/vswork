@@ -19,11 +19,15 @@ export function activate(context: vscode.ExtensionContext) {
 		return config.get<{ [key: string]: string }>('math.macros', {});
 	}
 
-	vscode.workspace.onDidChangeConfiguration(e => {
-		if (e.affectsConfiguration(markdownMathSetting)) {
-			vscode.commands.executeCommand('markdown.api.reloadPlugins');
-		}
-	}, undefined, context.subscriptions);
+	vscode.workspace.onDidChangeConfiguration(
+		e => {
+			if (e.affectsConfiguration(markdownMathSetting)) {
+				vscode.commands.executeCommand('markdown.api.reloadPlugins');
+			}
+		},
+		undefined,
+		context.subscriptions
+	);
 
 	return {
 		extendMarkdownIt(md: any) {

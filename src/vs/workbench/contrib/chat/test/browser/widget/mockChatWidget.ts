@@ -53,7 +53,7 @@ export class MockChatWidgetService implements IChatWidgetService {
 		return Promise.resolve(true);
 	}
 
-	revealRequest(): void { }
+	revealRequest(): void {}
 
 	getAllWidgets(): ReadonlyArray<IChatWidget> {
 		return [];
@@ -76,7 +76,7 @@ export function createCircularChatWidget(inputUri: URI, sessionResource: URI | u
 	const input = { inputUri, widget: undefined as IChatWidget | undefined };
 	const widget = upcastPartial<IChatWidget>({
 		input: upcastPartial<IChatWidget['input']>(input),
-		viewModel: sessionResource ? upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource }) : undefined,
+		viewModel: sessionResource ? upcastPartial<NonNullable<IChatWidget['viewModel']>>({ sessionResource }) : undefined
 	});
 	input.widget = widget;
 	return widget;

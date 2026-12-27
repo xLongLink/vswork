@@ -50,16 +50,16 @@ export async function suggestNativePreview(
 		return;
 	}
 
-	const install: vscode.MessageItem = { title: vscode.l10n.t("Install") };
-	const learnMore: vscode.MessageItem = { title: vscode.l10n.t("Learn More") };
+	const install: vscode.MessageItem = { title: vscode.l10n.t('Install') };
+	const learnMore: vscode.MessageItem = { title: vscode.l10n.t('Learn More') };
 	const dismiss: vscode.MessageItem = { title: vscode.l10n.t("Don't Show Again") };
 
 	const selection = await vscode.window.showInformationMessage(
-		vscode.l10n.t("Try TypeScript 7 for significantly faster type checking and language features."),
+		vscode.l10n.t('Try TypeScript 7 for significantly faster type checking and language features.'),
 		{ notificationId: 'typescript.nativePreview' },
 		install,
 		learnMore,
-		dismiss,
+		dismiss
 	);
 	// Don't show again
 	await context.globalState.update(suggestTS7NoPluginsStorageKey, true);

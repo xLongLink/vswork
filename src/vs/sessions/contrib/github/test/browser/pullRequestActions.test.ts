@@ -22,13 +22,24 @@ import { Menus, SessionActivityBarGroup } from '../../../../../workbench/contrib
 import { IAgentWorkbenchLayoutService } from '../../../../browser/workbench.js';
 import { ISessionsHostLayoutService } from '../../../../../workbench/services/sessions/browser/sessionsHostLayoutService.js';
 import { sessionActivityBarChatActionContext, SessionHasPullRequestContext } from '../../../../../workbench/contrib/sessions/common/contextkeys.js';
-import { IGitHubPullRequestRef, ISession, ISessionArtifact, ISessionWorkspace, SessionArtifactKind } from '../../../../../workbench/services/sessions/common/session.js';
+import {
+	IGitHubPullRequestRef,
+	ISession,
+	ISessionArtifact,
+	ISessionWorkspace,
+	SessionArtifactKind
+} from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import '../../browser/pullRequestActions.js';
 import { createPullRequestChangesEditorInput } from '../../browser/pullRequestChangesMultiDiffSourceResolver.js';
 import { SessionPullRequestPresentationModel } from '../../../../../workbench/contrib/sessions/browser/github/pullRequestIconStatus.js';
 import { IGitHubService } from '../../../../../workbench/contrib/sessions/browser/github/githubService.js';
-import { GitHubCIOverallStatus, GitHubPullRequestState, IGitHubPullRequest, OPEN_PULL_REQUEST_CHANGES_ACTION_ID } from '../../../../../workbench/contrib/sessions/common/github/types.js';
+import {
+	GitHubCIOverallStatus,
+	GitHubPullRequestState,
+	IGitHubPullRequest,
+	OPEN_PULL_REQUEST_CHANGES_ACTION_ID
+} from '../../../../../workbench/contrib/sessions/common/github/types.js';
 import { GitHubPullRequestModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestModel.js';
 import { GitHubPullRequestCIModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestCIModel.js';
 import { GitHubPullRequestReviewThreadsModel } from '../../../../../workbench/contrib/sessions/browser/github/models/githubPullRequestReviewThreadsModel.js';
@@ -40,39 +51,44 @@ function createSessionWithPullRequest(pullRequestUri: URI | undefined, pullReque
 		uri: workspaceUri,
 		label: 'workspace',
 		icon: Codicon.folder,
-		folders: [{
-			root: workspaceUri,
-			workingDirectory: workspaceUri,
-			name: 'workspace',
-			description: undefined,
-			gitRepository: pullRequestUri ? {
-				uri: workspaceUri,
-				workTreeUri: undefined,
-				baseBranchName: undefined,
-				gitHubInfo: constObservable({
-					owner: 'owner',
-					repo: 'repo',
-					pullRequest: { number: 1, uri: pullRequestUri },
-					pullRequests: pullRequestRefs,
-				}),
-			} : undefined,
-		}],
+		folders: [
+			{
+				root: workspaceUri,
+				workingDirectory: workspaceUri,
+				name: 'workspace',
+				description: undefined,
+				gitRepository: pullRequestUri
+					? {
+							uri: workspaceUri,
+							workTreeUri: undefined,
+							baseBranchName: undefined,
+							gitHubInfo: constObservable({
+								owner: 'owner',
+								repo: 'repo',
+								pullRequest: { number: 1, uri: pullRequestUri },
+								pullRequests: pullRequestRefs
+							})
+						}
+					: undefined
+			}
+		],
 		requiresWorkspaceTrust: false,
-		isVirtualWorkspace: false,
+		isVirtualWorkspace: false
 	};
-	return new class extends mock<ISession>() {
+	return new (class extends mock<ISession>() {
 		override readonly workspace = constObservable<ISessionWorkspace | undefined>(workspace);
-	};
+	})();
 }
 
 class TestOpenerService extends mock<IOpenerService>() {
-	readonly opened: { readonly resource: URI; readonly openExternal: boolean | undefined; readonly allowContributedOpeners: boolean | string | undefined }[] = [];
+	readonly opened: { readonly resource: URI; readonly openExternal: boolean | undefined; readonly allowContributedOpeners: boolean | string | undefined }[] =
+		[];
 
 	override async open(resource: URI, options?: { readonly openExternal?: boolean; readonly allowContributedOpeners?: boolean | string }): Promise<boolean> {
 		this.opened.push({
 			resource,
 			openExternal: options?.openExternal,
-			allowContributedOpeners: options?.allowContributedOpeners,
+			allowContributedOpeners: options?.allowContributedOpeners
 		});
 		return true;
 	}
@@ -83,7 +99,8 @@ suite('Pull Request Actions', () => {
 
 	test('does not require a separate PR activity action opt-in command or context-menu item', () => {
 		const commandId = 'workbench.action.agentSessions.toggleSessionActivityBarGitHubActions';
-		const item = MenuRegistry.getMenuItems(Menus.SessionActivityBarContext).filter(isIMenuItem)
+		const item = MenuRegistry.getMenuItems(Menus.SessionActivityBarContext)
+			.filter(isIMenuItem)
 			.find(item => item.command.id === commandId);
 		assert.deepStrictEqual({ item, command: CommandsRegistry.getCommand(commandId) }, { item: undefined, command: undefined });
 	});
@@ -94,55 +111,60 @@ suite('Pull Request Actions', () => {
 			title: 'Fix pills',
 			state: GitHubPullRequestState.Open,
 			headSha: 'abc123',
-			isDraft: false,
+			isDraft: false
 		});
 		const pullRequestModel = upcastPartial<GitHubPullRequestModel>({
 			pullRequest: constObservable(pullRequest),
-			refresh: async () => { },
-			startPolling: () => Disposable.None,
+			refresh: async () => {},
+			startPolling: () => Disposable.None
 		});
 		const ciModel = upcastPartial<GitHubPullRequestCIModel>({
 			overallStatus: constObservable(GitHubCIOverallStatus.Failure),
-			refresh: async () => { },
-			startPolling: () => Disposable.None,
+			refresh: async () => {},
+			startPolling: () => Disposable.None
 		});
 		const reviewThreadsModel = upcastPartial<GitHubPullRequestReviewThreadsModel>({
 			reviewThreads: constObservable([]),
-			refresh: async () => { },
-			startPolling: () => Disposable.None,
+			refresh: async () => {},
+			startPolling: () => Disposable.None
 		});
 		const gitHubService = upcastPartial<IGitHubService>({
-			createPullRequestModelReference: () => ({ object: pullRequestModel, dispose: () => { } }),
-			createPullRequestCIModelReference: () => ({ object: ciModel, dispose: () => { } }),
-			createPullRequestReviewThreadsModelReference: () => ({ object: reviewThreadsModel, dispose: () => { } }),
+			createPullRequestModelReference: () => ({ object: pullRequestModel, dispose: () => {} }),
+			createPullRequestCIModelReference: () => ({ object: ciModel, dispose: () => {} }),
+			createPullRequestReviewThreadsModelReference: () => ({ object: reviewThreadsModel, dispose: () => {} })
 		});
-		const model = store.add(new SessionPullRequestPresentationModel(
-			constObservable([
-				{
-					owner: 'microsoft',
-					repo: 'vscode',
-					number: 1,
-					uri: URI.parse('https://github.com/microsoft/vscode/pull/1'),
-				},
-				{
-					owner: 'other',
-					repo: 'project',
-					number: 2,
-					uri: URI.parse('https://github.com/other/project/pull/2'),
-				},
-			]),
-			gitHubService,
-		));
+		const model = store.add(
+			new SessionPullRequestPresentationModel(
+				constObservable([
+					{
+						owner: 'microsoft',
+						repo: 'vscode',
+						number: 1,
+						uri: URI.parse('https://github.com/microsoft/vscode/pull/1')
+					},
+					{
+						owner: 'other',
+						repo: 'project',
+						number: 2,
+						uri: URI.parse('https://github.com/other/project/pull/2')
+					}
+				]),
+				gitHubService
+			)
+		);
 
-		assert.deepStrictEqual({
-			entryIcons: model.pullRequests.get().map(entry => entry.icon?.id),
-			ciStatuses: model.pullRequests.get().map(entry => entry.ciStatus),
-			summaryIcon: model.icon.get().id,
-		}, {
-			entryIcons: [Codicon.gitPullRequestError.id, Codicon.gitPullRequestError.id],
-			ciStatuses: [GitHubCIOverallStatus.Failure, GitHubCIOverallStatus.Failure],
-			summaryIcon: Codicon.gitPullRequestError.id,
-		});
+		assert.deepStrictEqual(
+			{
+				entryIcons: model.pullRequests.get().map(entry => entry.icon?.id),
+				ciStatuses: model.pullRequests.get().map(entry => entry.ciStatus),
+				summaryIcon: model.icon.get().id
+			},
+			{
+				entryIcons: [Codicon.gitPullRequestError.id, Codicon.gitPullRequestError.id],
+				ciStatuses: [GitHubCIOverallStatus.Failure, GitHubCIOverallStatus.Failure],
+				summaryIcon: Codicon.gitPullRequestError.id
+			}
+		);
 	});
 
 	test('shared presentation model does not own polling', () => {
@@ -151,59 +173,80 @@ suite('Pull Request Actions', () => {
 		let pollingStopCount = 0;
 		const pullRequestModel = upcastPartial<GitHubPullRequestModel>({
 			pullRequest: constObservable(undefined),
-			refresh: async () => { refreshCount++; },
+			refresh: async () => {
+				refreshCount++;
+			},
 			startPolling: () => {
 				pollingStartCount++;
 				return toDisposable(() => pollingStopCount++);
-			},
+			}
 		});
 		const gitHubService = upcastPartial<IGitHubService>({
-			createPullRequestModelReference: () => ({ object: pullRequestModel, dispose: () => { } }),
+			createPullRequestModelReference: () => ({ object: pullRequestModel, dispose: () => {} })
 		});
-		const pullRequestRefs = observableValue<readonly IGitHubPullRequestRef[]>('pullRequestActions.refs', [{
-			owner: 'microsoft',
-			repo: 'vscode',
-			number: 1,
-			uri: URI.parse('https://github.com/microsoft/vscode/pull/1'),
-			icon: Codicon.gitPullRequest,
-		}]);
+		const pullRequestRefs = observableValue<readonly IGitHubPullRequestRef[]>('pullRequestActions.refs', [
+			{
+				owner: 'microsoft',
+				repo: 'vscode',
+				number: 1,
+				uri: URI.parse('https://github.com/microsoft/vscode/pull/1'),
+				icon: Codicon.gitPullRequest
+			}
+		]);
 		const model = store.add(new SessionPullRequestPresentationModel(pullRequestRefs, gitHubService));
 
 		model.pullRequests.get();
-		pullRequestRefs.set([{
-			...pullRequestRefs.get()[0],
-			icon: Codicon.gitPullRequestDone,
-			title: 'Updated title',
-		}], undefined);
+		pullRequestRefs.set(
+			[
+				{
+					...pullRequestRefs.get()[0],
+					icon: Codicon.gitPullRequestDone,
+					title: 'Updated title'
+				}
+			],
+			undefined
+		);
 		model.pullRequests.get();
 
-		assert.deepStrictEqual({
-			refreshCount,
-			pollingStartCount,
-			pollingStopCount,
-			entryIcon: model.pullRequests.get()[0].icon?.id,
-		}, {
-			refreshCount: 0,
-			pollingStartCount: 0,
-			pollingStopCount: 0,
-			entryIcon: Codicon.gitPullRequestDone.id,
-		});
+		assert.deepStrictEqual(
+			{
+				refreshCount,
+				pollingStartCount,
+				pollingStopCount,
+				entryIcon: model.pullRequests.get()[0].icon?.id
+			},
+			{
+				refreshCount: 0,
+				pollingStartCount: 0,
+				pollingStopCount: 0,
+				entryIcon: Codicon.gitPullRequestDone.id
+			}
+		);
 	});
 
 	test('Open Pull Request joins the open actions and Copy Pull Request URL the copy actions', () => {
 		const items = MenuRegistry.getMenuItems(Menus.SessionItemContextMenu)
 			.filter(isIMenuItem)
-			.filter(item => item.command.id === 'workbench.agentSessions.action.openPullRequest' || item.command.id === 'workbench.agentSessions.action.copyPullRequestUrl');
+			.filter(
+				item =>
+					item.command.id === 'workbench.agentSessions.action.openPullRequest' ||
+					item.command.id === 'workbench.agentSessions.action.copyPullRequestUrl'
+			);
 
-		assert.deepStrictEqual(items.map(item => ({
-			id: item.command.id,
-			group: item.group,
-			order: item.order,
-			hasPullRequestGate: (item.when?.serialize() ?? '').includes(SessionHasPullRequestContext.key),
-		})).sort((a, b) => a.id.localeCompare(b.id)), [
-			{ id: 'workbench.agentSessions.action.copyPullRequestUrl', group: '3_copy', order: 2, hasPullRequestGate: true },
-			{ id: 'workbench.agentSessions.action.openPullRequest', group: 'navigation', order: 4, hasPullRequestGate: true },
-		]);
+		assert.deepStrictEqual(
+			items
+				.map(item => ({
+					id: item.command.id,
+					group: item.group,
+					order: item.order,
+					hasPullRequestGate: (item.when?.serialize() ?? '').includes(SessionHasPullRequestContext.key)
+				}))
+				.sort((a, b) => a.id.localeCompare(b.id)),
+			[
+				{ id: 'workbench.agentSessions.action.copyPullRequestUrl', group: '3_copy', order: 2, hasPullRequestGate: true },
+				{ id: 'workbench.agentSessions.action.openPullRequest', group: 'navigation', order: 4, hasPullRequestGate: true }
+			]
+		);
 	});
 
 	test('Copy Pull Request URL writes the pull request URL to the clipboard', async () => {
@@ -211,19 +254,24 @@ suite('Pull Request Actions', () => {
 		const session = createSessionWithPullRequest(pullRequestUri);
 
 		const instantiationService = new TestInstantiationService();
-		const clipboardService = new class extends mock<IClipboardService>() {
+		const clipboardService = new (class extends mock<IClipboardService>() {
 			readonly writes: string[] = [];
 			override async writeText(text: string): Promise<void> {
 				this.writes.push(text);
 			}
-		};
+		})();
 		instantiationService.stub(IClipboardService, clipboardService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.copyPullRequestUrl')!.handler(accessor, session));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.copyPullRequestUrl')!.handler(accessor, session)
+		);
 
 		assert.deepStrictEqual(clipboardService.writes, [pullRequestUri.toString(true)]);
 	});
@@ -236,19 +284,24 @@ suite('Pull Request Actions', () => {
 		withPullRequest.setValue(sessionActivityBarChatActionContext('workbench.agentSessions.action.openPullRequest').key, true);
 		const withoutPullRequest = new Context(2, null);
 
-		assert.deepStrictEqual(items.map(item => ({
-			group: item.group,
-			order: item.order,
-			icon: item.command.icon,
-			visibleWithPullRequest: item.when?.evaluate(withPullRequest),
-			visibleWithoutPullRequest: item.when?.evaluate(withoutPullRequest),
-		})), [{
-			group: SessionActivityBarGroup.SidePanel,
-			order: 100,
-			icon: Codicon.gitPullRequest,
-			visibleWithPullRequest: true,
-			visibleWithoutPullRequest: false,
-		}]);
+		assert.deepStrictEqual(
+			items.map(item => ({
+				group: item.group,
+				order: item.order,
+				icon: item.command.icon,
+				visibleWithPullRequest: item.when?.evaluate(withPullRequest),
+				visibleWithoutPullRequest: item.when?.evaluate(withoutPullRequest)
+			})),
+			[
+				{
+					group: SessionActivityBarGroup.SidePanel,
+					order: 100,
+					icon: Codicon.gitPullRequest,
+					visibleWithPullRequest: true,
+					visibleWithoutPullRequest: false
+				}
+			]
+		);
 	});
 
 	test('Open Pull Request falls back to the active session without an explicit target', async () => {
@@ -257,37 +310,47 @@ suite('Pull Request Actions', () => {
 		const instantiationService = new TestInstantiationService();
 		const openerService = new TestOpenerService();
 		instantiationService.stub(IOpenerService, openerService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(upcastPartial<ITestSessionWithChat>({ workspace: session.workspace }));
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(upcastPartial<ITestSessionWithChat>({ workspace: session.workspace }));
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
 		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.openPullRequest')!.handler(accessor));
 
-		assert.deepStrictEqual(openerService.opened, [{
-			resource: pullRequestUri,
-			openExternal: true,
-			allowContributedOpeners: true,
-		}]);
+		assert.deepStrictEqual(openerService.opened, [
+			{
+				resource: pullRequestUri,
+				openExternal: true,
+				allowContributedOpeners: true
+			}
+		]);
 	});
 
 	test('Copy Pull Request URL is a no-op when the session has no pull request', async () => {
 		const session = createSessionWithPullRequest(undefined);
 
 		const instantiationService = new TestInstantiationService();
-		const clipboardService = new class extends mock<IClipboardService>() {
+		const clipboardService = new (class extends mock<IClipboardService>() {
 			readonly writes: string[] = [];
 			override async writeText(text: string): Promise<void> {
 				this.writes.push(text);
 			}
-		};
+		})();
 		instantiationService.stub(IClipboardService, clipboardService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.copyPullRequestUrl')!.handler(accessor, session));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.copyPullRequestUrl')!.handler(accessor, session)
+		);
 
 		assert.deepStrictEqual(clipboardService.writes, []);
 	});
@@ -299,40 +362,55 @@ suite('Pull Request Actions', () => {
 		const instantiationService = new TestInstantiationService();
 		const openerService = new TestOpenerService();
 		instantiationService.stub(IOpenerService, openerService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.openPullRequest')!.handler(accessor, session));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.openPullRequest')!.handler(accessor, session)
+		);
 
-		assert.deepStrictEqual(openerService.opened, [{
-			resource: pullRequestUri,
-			openExternal: true,
-			allowContributedOpeners: true,
-		}]);
+		assert.deepStrictEqual(openerService.opened, [
+			{
+				resource: pullRequestUri,
+				openExternal: true,
+				allowContributedOpeners: true
+			}
+		]);
 	});
 
 	test('Open Pull Request opens a pull request recorded as an artifact of another repository', async () => {
 		const pullRequestUri = URI.parse('https://github.com/owner/dependency/pull/7');
-		const session = new class extends mock<ISession>() {
+		const session = new (class extends mock<ISession>() {
 			override readonly workspace = createSessionWithPullRequest(undefined).workspace;
 			override readonly artifacts = constObservable<readonly ISessionArtifact[]>([
-				{ id: 'dependency', kind: SessionArtifactKind.PullRequest, label: 'Dependency PR', isArtifact: true, isGitHub: true, link: pullRequestUri },
+				{ id: 'dependency', kind: SessionArtifactKind.PullRequest, label: 'Dependency PR', isArtifact: true, isGitHub: true, link: pullRequestUri }
 			]);
-		};
+		})();
 
 		const instantiationService = new TestInstantiationService();
 		const openerService = new TestOpenerService();
 		instantiationService.stub(IOpenerService, openerService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.openPullRequest')!.handler(accessor, session));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.openPullRequest')!.handler(accessor, session)
+		);
 
-		assert.deepStrictEqual(openerService.opened.map(opened => opened.resource.toString()), [pullRequestUri.toString()]);
+		assert.deepStrictEqual(
+			openerService.opened.map(opened => opened.resource.toString()),
+			[pullRequestUri.toString()]
+		);
 	});
 
 	test('Open and Copy Pull Request actions support multiple selected sessions', async () => {
@@ -341,42 +419,55 @@ suite('Pull Request Actions', () => {
 		const sessions = [
 			createSessionWithPullRequest(firstPullRequestUri),
 			createSessionWithPullRequest(undefined),
-			createSessionWithPullRequest(secondPullRequestUri),
+			createSessionWithPullRequest(secondPullRequestUri)
 		];
 
 		const instantiationService = new TestInstantiationService();
 		const openerService = new TestOpenerService();
-		const clipboardService = new class extends mock<IClipboardService>() {
+		const clipboardService = new (class extends mock<IClipboardService>() {
 			readonly writes: string[] = [];
 			override async writeText(text: string): Promise<void> {
 				this.writes.push(text);
 			}
-		};
+		})();
 		instantiationService.stub(IOpenerService, openerService);
 		instantiationService.stub(IClipboardService, clipboardService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.openPullRequest')!.handler(accessor, sessions));
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.copyPullRequestUrl')!.handler(accessor, sessions));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.openPullRequest')!.handler(accessor, sessions)
+		);
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.copyPullRequestUrl')!.handler(accessor, sessions)
+		);
 
-		assert.deepStrictEqual({
-			opened: openerService.opened,
-			copied: clipboardService.writes,
-		}, {
-			opened: [{
-				resource: firstPullRequestUri,
-				openExternal: true,
-				allowContributedOpeners: true,
-			}, {
-				resource: secondPullRequestUri,
-				openExternal: true,
-				allowContributedOpeners: true,
-			}],
-			copied: [`${firstPullRequestUri.toString(true)}\n${secondPullRequestUri.toString(true)}`],
-		});
+		assert.deepStrictEqual(
+			{
+				opened: openerService.opened,
+				copied: clipboardService.writes
+			},
+			{
+				opened: [
+					{
+						resource: firstPullRequestUri,
+						openExternal: true,
+						allowContributedOpeners: true
+					},
+					{
+						resource: secondPullRequestUri,
+						openExternal: true,
+						allowContributedOpeners: true
+					}
+				],
+				copied: [`${firstPullRequestUri.toString(true)}\n${secondPullRequestUri.toString(true)}`]
+			}
+		);
 	});
 
 	test('Copy Pull Request URL uses an explicit contextual pull request', async () => {
@@ -384,19 +475,24 @@ suite('Pull Request Actions', () => {
 		const secondPullRequest = { owner: 'upstream', repo: 'project', number: 7, uri: secondPullRequestUri };
 
 		const instantiationService = new TestInstantiationService();
-		const clipboardService = new class extends mock<IClipboardService>() {
+		const clipboardService = new (class extends mock<IClipboardService>() {
 			readonly writes: string[] = [];
 			override async writeText(text: string): Promise<void> {
 				this.writes.push(text);
 			}
-		};
+		})();
 		instantiationService.stub(IClipboardService, clipboardService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.copyPullRequestUrl')!.handler(accessor, { pullRequest: secondPullRequest }));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.copyPullRequestUrl')!.handler(accessor, { pullRequest: secondPullRequest })
+		);
 
 		assert.deepStrictEqual(clipboardService.writes, [secondPullRequestUri.toString(true)]);
 	});
@@ -407,36 +503,51 @@ suite('Pull Request Actions', () => {
 		let revealed = 0;
 
 		const instantiationService = new TestInstantiationService();
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
-		instantiationService.stub(IEditorService, new class extends mock<IEditorService>() {
-			override async openEditor(...args: unknown[]): Promise<undefined> {
-				if (isResourceMultiDiffEditorInput(args[0])) {
-					opened.push(args[0]);
+		instantiationService.stub(
+			IEditorService,
+			new (class extends mock<IEditorService>() {
+				override async openEditor(...args: unknown[]): Promise<undefined> {
+					if (isResourceMultiDiffEditorInput(args[0])) {
+						opened.push(args[0]);
+					}
+					return undefined;
 				}
-				return undefined;
-			}
-		});
-		const agentLayoutService = new class extends mock<IAgentWorkbenchLayoutService>() {
+			})()
+		);
+		const agentLayoutService = new (class extends mock<IAgentWorkbenchLayoutService>() {
 			override revealEditorPartExplicitly(): void {
 				revealed++;
 			}
-		};
+		})();
 		instantiationService.stub(IAgentWorkbenchLayoutService, agentLayoutService);
 		instantiationService.stub(ISessionsHostLayoutService, agentLayoutService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand(OPEN_PULL_REQUEST_CHANGES_ACTION_ID)!.handler(accessor, { pullRequest }));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand(OPEN_PULL_REQUEST_CHANGES_ACTION_ID)!.handler(accessor, { pullRequest })
+		);
 
 		const expected = createPullRequestChangesEditorInput(pullRequest);
-		assert.deepStrictEqual({
-			revealed,
-			opened: opened.map(editor => ({ multiDiffSource: editor.multiDiffSource?.toString(true), label: editor.label, pinned: editor.options?.pinned, resources: editor.resources })),
-		}, {
-			revealed: 1,
-			opened: [{ multiDiffSource: expected.multiDiffSource?.toString(true), label: '#7', pinned: true, resources: undefined }],
-		});
+		assert.deepStrictEqual(
+			{
+				revealed,
+				opened: opened.map(editor => ({
+					multiDiffSource: editor.multiDiffSource?.toString(true),
+					label: editor.label,
+					pinned: editor.options?.pinned,
+					resources: editor.resources
+				}))
+			},
+			{
+				revealed: 1,
+				opened: [{ multiDiffSource: expected.multiDiffSource?.toString(true), label: '#7', pinned: true, resources: undefined }]
+			}
+		);
 	});
-
 });

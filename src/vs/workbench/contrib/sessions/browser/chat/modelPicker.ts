@@ -42,7 +42,6 @@ import { reportNewChatPickerClosed } from '../newChatPickerTelemetry.js';
  * other chat model pickers.
  */
 export class ModelPicker extends Disposable {
-
 	private readonly _delegate: IModelPickerDelegate;
 	private readonly _modelPicker: ModelPickerActionItem;
 	private _container: HTMLElement | undefined;
@@ -59,7 +58,7 @@ export class ModelPicker extends Disposable {
 		@ISessionModelSelection private readonly _selectionModel: ISessionModelSelection,
 		@IChatPetService private readonly _chatPetService: IChatPetService,
 		@IChatSessionsService private readonly _chatSessionsService: IChatSessionsService,
-		@IChatPhoneInputPresenter phonePresenter: IChatPhoneInputPresenter,
+		@IChatPhoneInputPresenter phonePresenter: IChatPhoneInputPresenter
 	) {
 		super();
 		const currentModel = derived(this, reader => this._selectionModel.state.read(reader).currentModel);
@@ -76,15 +75,18 @@ export class ModelPicker extends Disposable {
 				}
 				this._phonePickerOpen = true;
 				anchor.setAttribute('aria-expanded', 'true');
-				void phonePresenter.showCombinedModeAndModelSheet(anchor, {
-					kind: 'session',
-					getSessionContext: () => createChatPhoneInputSessionContext(this._sessionHost.session.get(), this._sessionHost.chat.get()),
-					modelDelegate: this._delegate,
-					initialSection: configuration ? 'modelConfiguration' : 'model',
-				}).finally(() => {
-					this._phonePickerOpen = false;
-					anchor.setAttribute('aria-expanded', 'false');
-				}).catch(onUnexpectedError);
+				void phonePresenter
+					.showCombinedModeAndModelSheet(anchor, {
+						kind: 'session',
+						getSessionContext: () => createChatPhoneInputSessionContext(this._sessionHost.session.get(), this._sessionHost.chat.get()),
+						modelDelegate: this._delegate,
+						initialSection: configuration ? 'modelConfiguration' : 'model'
+					})
+					.finally(() => {
+						this._phonePickerOpen = false;
+						anchor.setAttribute('aria-expanded', 'false');
+					})
+					.catch(onUnexpectedError);
 				return true;
 			},
 			currentModel,
@@ -102,7 +104,7 @@ export class ModelPicker extends Disposable {
 						optionIdAfter: model.identifier,
 						optionLabelBefore: previousModel?.metadata.name,
 						optionLabelAfter: model.metadata.name,
-						isPII: false,
+						isPII: false
 					});
 				}
 			},
@@ -120,7 +122,7 @@ export class ModelPicker extends Disposable {
 			getPresentationOptions: () => ({
 				...this._selectionModel.state.get().options,
 				showModelIcon: true,
-				singleButton: phonePresenter.supportsUnifiedConfiguration?.get(),
+				singleButton: phonePresenter.supportsUnifiedConfiguration?.get()
 			}),
 			isCacheWarm: () => {
 				const session = this._sessionHost.session.get();
@@ -128,39 +130,48 @@ export class ModelPicker extends Disposable {
 				// been sent (status leaves Untitled), matching the main-window
 				// picker which warms as soon as the first request is added.
 				return session ? session.status.get() !== SessionStatus.Untitled : false;
-			},
+			}
 		};
 
 		const pickerOptions: IChatInputPickerOptions = {
 			compact,
-			minimal: compact,
+			minimal: compact
 		};
-		const action = { id: 'sessions.modelPicker', label: '', enabled: true, class: undefined, tooltip: '', run: () => { } };
+		const action = { id: 'sessions.modelPicker', label: '', enabled: true, class: undefined, tooltip: '', run: () => {} };
 		this._modelPicker = this._register(instantiationService.createInstance(ModelPickerActionItem, action, this._delegate, pickerOptions));
-		this._register(this._newChatModelPickerService.registerModelPicker({
-			getDomNode: () => this._container,
-			open: () => this._modelPicker.openModelPicker(),
-			openComparison: () => {
-				if (this._selectionModel.comparison?.available.get()) {
-					this._modelPicker.show(undefined, { startComparison: true });
+		this._register(
+			this._newChatModelPickerService.registerModelPicker({
+				getDomNode: () => this._container,
+				open: () => this._modelPicker.openModelPicker(),
+				openComparison: () => {
+					if (this._selectionModel.comparison?.available.get()) {
+						this._modelPicker.show(undefined, { startComparison: true });
+					}
+				},
+				switchToModel: modelIdentifier => this.switchToModel(modelIdentifier)
+			})
+		);
+		this._register(
+			autorun(reader => {
+				if (phonePresenter.supportsUnifiedConfiguration?.read(reader)) {
+					reader.store.add(
+						phonePresenter.registerSessionModelPicker({
+							getSessionContext: () =>
+								createChatPhoneInputSessionContext(this._sessionHost.session.read(undefined), this._sessionHost.chat.read(undefined)),
+							modelDelegate: this._delegate,
+							selectModel: identifier => this.switchToModel(identifier)
+						})
+					);
 				}
-			},
-			switchToModel: modelIdentifier => this.switchToModel(modelIdentifier),
-		}));
-		this._register(autorun(reader => {
-			if (phonePresenter.supportsUnifiedConfiguration?.read(reader)) {
-				reader.store.add(phonePresenter.registerSessionModelPicker({
-					getSessionContext: () => createChatPhoneInputSessionContext(this._sessionHost.session.read(undefined), this._sessionHost.chat.read(undefined)),
-					modelDelegate: this._delegate,
-					selectModel: identifier => this.switchToModel(identifier),
-				}));
-			}
-		}));
+			})
+		);
 
-		this._register(autorun(reader => {
-			this._selectionModel.state.read(reader);
-			this._updatePickerState();
-		}));
+		this._register(
+			autorun(reader => {
+				this._selectionModel.state.read(reader);
+				this._updatePickerState();
+			})
+		);
 
 		// Re-evaluate when workspace trust changes (or finishes initializing): an
 		// untrusted workspace disables the model providers, and the shared widget
@@ -231,8 +242,11 @@ export class ModelPicker extends Disposable {
 // -- Action View Item --
 
 export class ModelPickerActionViewItem extends BaseActionViewItem {
-	constructor(private readonly picker: ModelPicker, private readonly compact?: ISettableObservable<boolean>) {
-		super(undefined, { id: '', label: '', enabled: true, class: undefined, tooltip: '', run: () => { } });
+	constructor(
+		private readonly picker: ModelPicker,
+		private readonly compact?: ISettableObservable<boolean>
+	) {
+		super(undefined, { id: '', label: '', enabled: true, class: undefined, tooltip: '', run: () => {} });
 	}
 
 	override render(container: HTMLElement): void {
@@ -261,16 +275,16 @@ export class ModelPickerActionViewItem extends BaseActionViewItem {
 export class ModelPickerToolbarsContribution extends Disposable implements IWorkbenchContribution {
 	static readonly ID = 'sessions.contrib.modelPickerToolbars';
 
-	constructor(
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-	) {
+	constructor(@IActionViewItemService actionViewItemService: IActionViewItemService) {
 		super();
 		for (const menu of [Menus.AutomationsDialogInputToolbar, Menus.NewSessionChatInputToolbar]) {
-			this._register(actionViewItemService.register(menu, 'sessions.modelPicker', (_action, _options, instantiationService) => {
-				const compact = observableValue(this, false);
-				const picker = instantiationService.createInstance(ModelPicker, compact);
-				return new ModelPickerActionViewItem(picker, compact);
-			}));
+			this._register(
+				actionViewItemService.register(menu, 'sessions.modelPicker', (_action, _options, instantiationService) => {
+					const compact = observableValue(this, false);
+					const picker = instantiationService.createInstance(ModelPicker, compact);
+					return new ModelPickerActionViewItem(picker, compact);
+				})
+			);
 		}
 	}
 }
@@ -284,33 +298,45 @@ export class ModelPickerToolbarsContribution extends Disposable implements IWork
 export function registerModelPickerAction(): IDisposable {
 	const store = new DisposableStore();
 
-	store.add(registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: 'sessions.modelPicker',
-				title: localize2('sessionsModelPicker', "Model"),
-				f1: false,
-				menu: [{
-					id: Menus.AutomationsDialogInputToolbar,
-					group: 'navigation',
-					order: 1,
-					when: ContextKeyExpr.and(
-						ChatContextKeys.enabled,
-						ChatContextKeys.inAutomationsDialog,
-						ContextKeyExpr.or(IsPhoneLayoutContext.negate(), SessionUsesCombinedConfigPickerContext.negate()),
-					),
-				}, {
-					id: Menus.NewSessionChatInputToolbar,
-					group: 'navigation',
-					order: 1,
-					// Hidden on phone when the active provider supplies a combined
-					// mode + model picker instead (see MobileChatInputConfigPicker).
-					when: ContextKeyExpr.and(ChatContextKeys.enabled, ContextKeyExpr.or(IsPhoneLayoutContext.negate(), SessionUsesCombinedConfigPickerContext.negate())),
-				}],
-			});
-		}
-		override async run(): Promise<void> { /* handled by action view item */ }
-	}));
+	store.add(
+		registerAction2(
+			class extends Action2 {
+				constructor() {
+					super({
+						id: 'sessions.modelPicker',
+						title: localize2('sessionsModelPicker', 'Model'),
+						f1: false,
+						menu: [
+							{
+								id: Menus.AutomationsDialogInputToolbar,
+								group: 'navigation',
+								order: 1,
+								when: ContextKeyExpr.and(
+									ChatContextKeys.enabled,
+									ChatContextKeys.inAutomationsDialog,
+									ContextKeyExpr.or(IsPhoneLayoutContext.negate(), SessionUsesCombinedConfigPickerContext.negate())
+								)
+							},
+							{
+								id: Menus.NewSessionChatInputToolbar,
+								group: 'navigation',
+								order: 1,
+								// Hidden on phone when the active provider supplies a combined
+								// mode + model picker instead (see MobileChatInputConfigPicker).
+								when: ContextKeyExpr.and(
+									ChatContextKeys.enabled,
+									ContextKeyExpr.or(IsPhoneLayoutContext.negate(), SessionUsesCombinedConfigPickerContext.negate())
+								)
+							}
+						]
+					});
+				}
+				override async run(): Promise<void> {
+					/* handled by action view item */
+				}
+			}
+		)
+	);
 
 	return store;
 }

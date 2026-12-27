@@ -50,7 +50,6 @@ export function registerConfiguredLanguageAssociation(association: ILanguageAsso
 }
 
 function _registerLanguageAssociation(association: ILanguageAssociation, userConfigured: boolean, warnOnOverwrite: boolean): void {
-
 	// Register
 	const associationItem = toLanguageAssociationItem(association, userConfigured);
 	registeredAssociations.push(associationItem);
@@ -248,7 +247,6 @@ function getAssociationByFirstline(firstLine: string): ILanguageAssociationItem 
 	}
 
 	if (firstLine.length > 0) {
-
 		// We want to prioritize associations based on the order they are registered so that the last registered
 		// association wins over all other. This is for https://github.com/microsoft/vscode/issues/20074
 		for (let i = registeredAssociations.length - 1; i >= 0; i--) {

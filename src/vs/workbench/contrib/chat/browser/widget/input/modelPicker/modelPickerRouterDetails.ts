@@ -41,13 +41,12 @@ export interface IModelRouterDetailsOptions {
  * link that opens it to be changed.
  */
 export class ModelRouterDetails extends Disposable {
-
 	constructor(
 		card: HTMLElement,
 		{ routes, switching, definitionFile, editRouter, onWillOpenDefinitionFile }: IModelRouterDetailsOptions,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@ILabelService labelService: ILabelService,
-		@IEditorService editorService: IEditorService,
+		@IEditorService editorService: IEditorService
 	) {
 		super();
 		if (routes.length) {
@@ -57,20 +56,27 @@ export class ModelRouterDetails extends Disposable {
 			this._renderSwitching(card, switching);
 		}
 		if (definitionFile) {
-			this._register(instantiationService.createInstance(Link, dom.append(card, dom.$('.chat-model-card-definition-file')), {
-				label: editRouter ? localize('chat.modelPicker.editRouter', "Edit Router") : basename(definitionFile),
-				title: labelService.getUriLabel(definitionFile),
-				href: definitionFile.toString(),
-			}, {
-				opener: () => {
-					onWillOpenDefinitionFile();
-					if (editRouter) {
-						editRouter();
-					} else {
-						editorService.openEditor({ resource: definitionFile }).catch(onUnexpectedError);
+			this._register(
+				instantiationService.createInstance(
+					Link,
+					dom.append(card, dom.$('.chat-model-card-definition-file')),
+					{
+						label: editRouter ? localize('chat.modelPicker.editRouter', 'Edit Router') : basename(definitionFile),
+						title: labelService.getUriLabel(definitionFile),
+						href: definitionFile.toString()
+					},
+					{
+						opener: () => {
+							onWillOpenDefinitionFile();
+							if (editRouter) {
+								editRouter();
+							} else {
+								editorService.openEditor({ resource: definitionFile }).catch(onUnexpectedError);
+							}
+						}
 					}
-				},
-			}));
+				)
+			);
 		}
 	}
 
@@ -80,7 +86,10 @@ export class ModelRouterDetails extends Disposable {
 	 * as the default when there is more than one.
 	 */
 	private _renderRoutes(card: HTMLElement, routes: readonly IAgentModelRouterRoute[]): void {
-		const list = dom.append(renderModelCardSection(card, localize('chat.modelPicker.routes', "Routes")), dom.$('.chat-model-card-routes', { role: 'list' }));
+		const list = dom.append(
+			renderModelCardSection(card, localize('chat.modelPicker.routes', 'Routes')),
+			dom.$('.chat-model-card-routes', { role: 'list' })
+		);
 		routes.forEach((route, index) => {
 			const row = dom.append(list, dom.$('.chat-model-card-route', { role: 'listitem' }));
 			const settings = getRouteSettingsLabel(route);
@@ -97,12 +106,19 @@ export class ModelRouterDetails extends Disposable {
 			if (settings) {
 				const settingsElement = dom.append(value, dom.$('span.chat-model-card-route-settings', undefined, settings));
 				if (route.effort === 'auto') {
-					this._explain(settingsElement, localize('chat.modelPicker.routeEffortAutoHover', "The router picks the reasoning effort when it picks this route."));
+					this._explain(
+						settingsElement,
+						localize('chat.modelPicker.routeEffortAutoHover', 'The router picks the reasoning effort when it picks this route.')
+					);
 				}
 			}
 			if (index === 0 && routes.length > 1) {
-				label.textContent = localize({ key: 'chat.modelPicker.routeDefault', comment: ['{0} is the name of a route or of a model'] }, "{0} (default)", label.textContent);
-				this._explain(label, localize('chat.modelPicker.routeDefaultHover', "Used when no route clearly fits."));
+				label.textContent = localize(
+					{ key: 'chat.modelPicker.routeDefault', comment: ['{0} is the name of a route or of a model'] },
+					'{0} (default)',
+					label.textContent
+				);
+				this._explain(label, localize('chat.modelPicker.routeDefaultHover', 'Used when no route clearly fits.'));
 			}
 		});
 	}
@@ -113,12 +129,20 @@ export class ModelRouterDetails extends Disposable {
 	 */
 	private _renderSwitching(card: HTMLElement, switching: ModelRouterSwitching): void {
 		const on = switching === 'auto';
-		const section = renderModelCardSection(card, localize('chat.modelPicker.routeSwitching', "Route switching"), on
-			? localize('chat.modelPicker.routeSwitchingOn', "On")
-			: localize('chat.modelPicker.routeSwitchingOff', "Off"));
-		this._explain(section, on
-			? localize('chat.modelPicker.routeSwitchingOnHover', "A chat moves to another route when a message starts other work, which resets the prompt cache when the model changes.")
-			: localize('chat.modelPicker.routeSwitchingOffHover', "A chat keeps the route picked for its first message."));
+		const section = renderModelCardSection(
+			card,
+			localize('chat.modelPicker.routeSwitching', 'Route switching'),
+			on ? localize('chat.modelPicker.routeSwitchingOn', 'On') : localize('chat.modelPicker.routeSwitchingOff', 'Off')
+		);
+		this._explain(
+			section,
+			on
+				? localize(
+						'chat.modelPicker.routeSwitchingOnHover',
+						'A chat moves to another route when a message starts other work, which resets the prompt cache when the model changes.'
+					)
+				: localize('chat.modelPicker.routeSwitchingOffHover', 'A chat keeps the route picked for its first message.')
+		);
 	}
 
 	/** Explains a piece of the card's text on hover, and to assistive technology, which has no hover. */
@@ -130,9 +154,12 @@ export class ModelRouterDetails extends Disposable {
 
 /** The settings a router gives a route, such as "High · 1M" or "Auto effort", written as the picker's list writes a model's. */
 export function getRouteSettingsLabel(route: IAgentModelRouterRoute): string | undefined {
-	const effort = route.effort === 'auto'
-		? localize('chat.modelPicker.routeEffortAuto', "Auto effort")
-		: route.effort ? getReasoningEffortLabel(route.effort) : undefined;
+	const effort =
+		route.effort === 'auto'
+			? localize('chat.modelPicker.routeEffortAuto', 'Auto effort')
+			: route.effort
+				? getReasoningEffortLabel(route.effort)
+				: undefined;
 	const parts = [effort, route.contextTokens ? formatTokenCount(route.contextTokens) : undefined].filter(isDefined);
 	return parts.length ? parts.join(' \u00b7 ') : undefined;
 }

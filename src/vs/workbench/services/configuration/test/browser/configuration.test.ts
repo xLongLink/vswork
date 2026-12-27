@@ -20,14 +20,21 @@ import { TestProductService } from '../../../../test/common/workbenchTestService
 
 class ConfigurationCache implements IConfigurationCache {
 	private readonly cache = new Map<string, string>();
-	needsCaching(resource: URI): boolean { return false; }
-	async read({ type, key }: ConfigurationKey): Promise<string> { return this.cache.get(`${type}:${key}`) || ''; }
-	async write({ type, key }: ConfigurationKey, content: string): Promise<void> { this.cache.set(`${type}:${key}`, content); }
-	async remove({ type, key }: ConfigurationKey): Promise<void> { this.cache.delete(`${type}:${key}`); }
+	needsCaching(resource: URI): boolean {
+		return false;
+	}
+	async read({ type, key }: ConfigurationKey): Promise<string> {
+		return this.cache.get(`${type}:${key}`) || '';
+	}
+	async write({ type, key }: ConfigurationKey, content: string): Promise<void> {
+		this.cache.set(`${type}:${key}`, content);
+	}
+	async remove({ type, key }: ConfigurationKey): Promise<void> {
+		this.cache.delete(`${type}:${key}`);
+	}
 }
 
 suite('DefaultConfiguration', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
 	const emptyConfigurationRegistry = restoreConfigurationRegistryAfterSuite();
@@ -42,7 +49,7 @@ suite('DefaultConfiguration', () => {
 			'properties': {
 				'test.configurationDefaultsOverride': {
 					'type': 'string',
-					'default': 'defaultValue',
+					'default': 'defaultValue'
 				}
 			}
 		});
@@ -51,7 +58,12 @@ suite('DefaultConfiguration', () => {
 	teardown(() => emptyConfigurationRegistry());
 
 	test('configuration default overrides are read from environment', async () => {
-		const environmentService = new BrowserWorkbenchEnvironmentService('', joinPath(URI.file('tests').with({ scheme: 'vscode-tests' }), 'logs'), { configurationDefaults: { 'test.configurationDefaultsOverride': 'envOverrideValue' } }, TestProductService);
+		const environmentService = new BrowserWorkbenchEnvironmentService(
+			'',
+			joinPath(URI.file('tests').with({ scheme: 'vscode-tests' }), 'logs'),
+			{ configurationDefaults: { 'test.configurationDefaultsOverride': 'envOverrideValue' } },
+			TestProductService
+		);
 		const testObject = disposables.add(new DefaultConfiguration('default', configurationCache, environmentService, new NullLogService()));
 		await testObject.initialize();
 		assert.deepStrictEqual(testObject.configurationModel.getValue('test.configurationDefaultsOverride'), 'envOverrideValue');
@@ -76,7 +88,12 @@ suite('DefaultConfiguration', () => {
 	});
 
 	test('configuration default overrides read from cache override environment', async () => {
-		const environmentService = new BrowserWorkbenchEnvironmentService('', joinPath(URI.file('tests').with({ scheme: 'vscode-tests' }), 'logs'), { configurationDefaults: { 'test.configurationDefaultsOverride': 'envOverrideValue' } }, TestProductService);
+		const environmentService = new BrowserWorkbenchEnvironmentService(
+			'',
+			joinPath(URI.file('tests').with({ scheme: 'vscode-tests' }), 'logs'),
+			{ configurationDefaults: { 'test.configurationDefaultsOverride': 'envOverrideValue' } },
+			TestProductService
+		);
 		localStorage.setItem(DefaultConfiguration.DEFAULT_OVERRIDES_CACHE_EXISTS_KEY, 'yes');
 		await configurationCache.write(cacheKey, JSON.stringify({ 'test.configurationDefaultsOverride': 'overrideValue' }));
 		const testObject = disposables.add(new DefaultConfiguration('default', configurationCache, environmentService, new NullLogService()));
@@ -99,7 +116,7 @@ suite('DefaultConfiguration', () => {
 			'properties': {
 				'test.configurationDefaultsOverride1': {
 					'type': 'string',
-					'default': 'defaultValue',
+					'default': 'defaultValue'
 				}
 			}
 		});
@@ -152,7 +169,7 @@ suite('DefaultConfiguration', () => {
 			'properties': {
 				'test.configurationDefaultsOverride1': {
 					'type': 'string',
-					'default': 'defaultValue',
+					'default': 'defaultValue'
 				}
 			}
 		});
@@ -160,5 +177,4 @@ suite('DefaultConfiguration', () => {
 
 		assert.deepStrictEqual(await configurationCache.read(cacheKey), '');
 	});
-
 });

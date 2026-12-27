@@ -21,7 +21,6 @@ interface IWalkThroughContentProvider {
 }
 
 class WalkThroughContentProviderRegistry {
-
 	private readonly providers = new Map<string, IWalkThroughContentProvider>();
 
 	registerProvider(moduleId: string, provider: IWalkThroughContentProvider): void {
@@ -53,7 +52,6 @@ export async function moduleToContent(instantiationService: IInstantiationServic
 }
 
 export class WalkThroughSnippetContentProvider implements ITextModelContentProvider, IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.walkThroughSnippetContentProvider';
 
 	private loads = new Map<string, Promise<ITextBufferFactory>>();
@@ -62,7 +60,7 @@ export class WalkThroughSnippetContentProvider implements ITextModelContentProvi
 		@ITextModelService private readonly textModelResolverService: ITextModelService,
 		@ILanguageService private readonly languageService: ILanguageService,
 		@IModelService private readonly modelService: IModelService,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		this.textModelResolverService.registerTextModelContentProvider(Schemas.walkThroughSnippet, this);
 	}
@@ -91,7 +89,9 @@ export class WalkThroughSnippetContentProvider implements ITextModelContentProvi
 				const languageSelection = this.languageService.createById(languageId);
 				// Create all models for this resource in one go... we'll need them all and we don't want to re-parse markdown each time
 				const model = this.modelService.createModel(text, languageSelection, resource.with({ fragment: `${i}.${lang}` }));
-				if (i === j) { codeEditorModel = model; }
+				if (i === j) {
+					codeEditorModel = model;
+				}
 				return '';
 			};
 			const textBuffer = factory.create(DefaultEndOfLine.LF).textBuffer;

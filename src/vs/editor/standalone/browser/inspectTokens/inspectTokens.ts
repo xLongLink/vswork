@@ -10,7 +10,13 @@ import { Color } from '../../../../base/common/color.js';
 import { KeyCode } from '../../../../base/common/keyCodes.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { ContentWidgetPositionPreference, IActiveCodeEditor, ICodeEditor, IContentWidget, IContentWidgetPosition } from '../../../browser/editorBrowser.js';
-import { EditorAction, ServicesAccessor, registerEditorAction, registerEditorContribution, EditorContributionInstantiation } from '../../../browser/editorExtensions.js';
+import {
+	EditorAction,
+	ServicesAccessor,
+	registerEditorAction,
+	registerEditorContribution,
+	EditorContributionInstantiation
+} from '../../../browser/editorExtensions.js';
 import { Position } from '../../../common/core/position.js';
 import { IEditorContribution } from '../../../common/editorCommon.js';
 import { ITextModel } from '../../../common/model.js';
@@ -21,9 +27,7 @@ import { ILanguageService } from '../../../common/languages/language.js';
 import { IStandaloneThemeService } from '../../common/standaloneTheme.js';
 import { InspectTokensNLS } from '../../../common/standaloneStrings.js';
 
-
 class InspectTokensController extends Disposable implements IEditorContribution {
-
 	public static readonly ID = 'editor.contrib.inspectTokens';
 
 	public static get(editor: ICodeEditor): InspectTokensController | null {
@@ -44,10 +48,10 @@ class InspectTokensController extends Disposable implements IEditorContribution 
 		this._languageService = languageService;
 		this._widget = null;
 
-		this._register(this._editor.onDidChangeModel((e) => this.stop()));
-		this._register(this._editor.onDidChangeModelLanguage((e) => this.stop()));
-		this._register(TokenizationRegistry.onDidChange((e) => this.stop()));
-		this._register(this._editor.onKeyUp((e) => e.keyCode === KeyCode.Escape && this.stop()));
+		this._register(this._editor.onDidChangeModel(e => this.stop()));
+		this._register(this._editor.onDidChangeModelLanguage(e => this.stop()));
+		this._register(TokenizationRegistry.onDidChange(e => this.stop()));
+		this._register(this._editor.onKeyUp(e => e.keyCode === KeyCode.Escape && this.stop()));
 	}
 
 	public override dispose(): void {
@@ -74,7 +78,6 @@ class InspectTokensController extends Disposable implements IEditorContribution 
 }
 
 class InspectTokens extends EditorAction {
-
 	constructor() {
 		super({
 			id: 'editor.action.inspectTokens',
@@ -139,7 +142,6 @@ function getSafeTokenizationSupport(languageIdCodec: ILanguageIdCodec, languageI
 }
 
 class InspectTokensWidget extends Disposable implements IContentWidget {
-
 	private static readonly _ID = 'editor.contrib.inspectTokensWidget';
 
 	// Editor.IContentWidget.allowEditorOverflow
@@ -151,10 +153,7 @@ class InspectTokensWidget extends Disposable implements IContentWidget {
 	private readonly _model: ITextModel;
 	private readonly _domNode: HTMLElement;
 
-	constructor(
-		editor: IActiveCodeEditor,
-		languageService: ILanguageService
-	) {
+	constructor(editor: IActiveCodeEditor, languageService: ILanguageService) {
 		super();
 		this._editor = editor;
 		this._languageService = languageService;
@@ -163,7 +162,7 @@ class InspectTokensWidget extends Disposable implements IContentWidget {
 		this._domNode.className = 'tokens-inspect-widget';
 		this._tokenizationSupport = getSafeTokenizationSupport(this._languageService.languageIdCodec, this._model.getLanguageId());
 		this._compute(this._editor.getPosition());
-		this._register(this._editor.onDidChangeCursorPosition((e) => this._compute(this._editor.getPosition())));
+		this._register(this._editor.onDidChangeCursorPosition(e => this._compute(this._editor.getPosition())));
 		this._editor.addContentWidget(this);
 	}
 
@@ -189,8 +188,8 @@ class InspectTokensWidget extends Disposable implements IContentWidget {
 		}
 
 		let token2Index = 0;
-		for (let i = (data.tokens2.length >>> 1); i >= 0; i--) {
-			if (position.column - 1 >= data.tokens2[(i << 1)]) {
+		for (let i = data.tokens2.length >>> 1; i >= 0; i--) {
+			if (position.column - 1 >= data.tokens2[i << 1]) {
 				token2Index = i;
 				break;
 			}
@@ -203,37 +202,60 @@ class InspectTokensWidget extends Disposable implements IContentWidget {
 			const tokenEndIndex = token1Index + 1 < data.tokens1.length ? data.tokens1[token1Index + 1].offset : lineContent.length;
 			tokenText = lineContent.substring(tokenStartIndex, tokenEndIndex);
 		}
-		reset(this._domNode,
-			$('h2.tm-token', undefined, renderTokenText(tokenText),
-				$('span.tm-token-length', undefined, `${tokenText.length} ${tokenText.length === 1 ? 'char' : 'chars'}`)));
+		reset(
+			this._domNode,
+			$(
+				'h2.tm-token',
+				undefined,
+				renderTokenText(tokenText),
+				$('span.tm-token-length', undefined, `${tokenText.length} ${tokenText.length === 1 ? 'char' : 'chars'}`)
+			)
+		);
 
 		append(this._domNode, $('hr.tokens-inspect-separator', { 'style': 'clear:both' }));
 
 		const metadata = (token2Index << 1) + 1 < data.tokens2.length ? this._decodeMetadata(data.tokens2[(token2Index << 1) + 1]) : null;
-		append(this._domNode, $('table.tm-metadata-table', undefined,
-			$('tbody', undefined,
-				$('tr', undefined,
-					$('td.tm-metadata-key', undefined, 'language'),
-					$('td.tm-metadata-value', undefined, `${metadata ? metadata.languageId : '-?-'}`)
-				),
-				$('tr', undefined,
-					$('td.tm-metadata-key', undefined, 'token type' as string),
-					$('td.tm-metadata-value', undefined, `${metadata ? this._tokenTypeToString(metadata.tokenType) : '-?-'}`)
-				),
-				$('tr', undefined,
-					$('td.tm-metadata-key', undefined, 'font style' as string),
-					$('td.tm-metadata-value', undefined, `${metadata ? this._fontStyleToString(metadata.fontStyle) : '-?-'}`)
-				),
-				$('tr', undefined,
-					$('td.tm-metadata-key', undefined, 'foreground'),
-					$('td.tm-metadata-value', undefined, `${metadata ? Color.Format.CSS.formatHex(metadata.foreground) : '-?-'}`)
-				),
-				$('tr', undefined,
-					$('td.tm-metadata-key', undefined, 'background'),
-					$('td.tm-metadata-value', undefined, `${metadata ? Color.Format.CSS.formatHex(metadata.background) : '-?-'}`)
+		append(
+			this._domNode,
+			$(
+				'table.tm-metadata-table',
+				undefined,
+				$(
+					'tbody',
+					undefined,
+					$(
+						'tr',
+						undefined,
+						$('td.tm-metadata-key', undefined, 'language'),
+						$('td.tm-metadata-value', undefined, `${metadata ? metadata.languageId : '-?-'}`)
+					),
+					$(
+						'tr',
+						undefined,
+						$('td.tm-metadata-key', undefined, 'token type' as string),
+						$('td.tm-metadata-value', undefined, `${metadata ? this._tokenTypeToString(metadata.tokenType) : '-?-'}`)
+					),
+					$(
+						'tr',
+						undefined,
+						$('td.tm-metadata-key', undefined, 'font style' as string),
+						$('td.tm-metadata-value', undefined, `${metadata ? this._fontStyleToString(metadata.fontStyle) : '-?-'}`)
+					),
+					$(
+						'tr',
+						undefined,
+						$('td.tm-metadata-key', undefined, 'foreground'),
+						$('td.tm-metadata-value', undefined, `${metadata ? Color.Format.CSS.formatHex(metadata.foreground) : '-?-'}`)
+					),
+					$(
+						'tr',
+						undefined,
+						$('td.tm-metadata-key', undefined, 'background'),
+						$('td.tm-metadata-value', undefined, `${metadata ? Color.Format.CSS.formatHex(metadata.background) : '-?-'}`)
+					)
 				)
 			)
-		));
+		);
 		append(this._domNode, $('hr.tokens-inspect-separator'));
 
 		if (token1Index < data.tokens1.length) {
@@ -261,11 +283,16 @@ class InspectTokensWidget extends Disposable implements IContentWidget {
 
 	private _tokenTypeToString(tokenType: StandardTokenType): string {
 		switch (tokenType) {
-			case StandardTokenType.Other: return 'Other';
-			case StandardTokenType.Comment: return 'Comment';
-			case StandardTokenType.String: return 'String';
-			case StandardTokenType.RegEx: return 'RegEx';
-			default: return '??';
+			case StandardTokenType.Other:
+				return 'Other';
+			case StandardTokenType.Comment:
+				return 'Comment';
+			case StandardTokenType.String:
+				return 'String';
+			case StandardTokenType.RegEx:
+				return 'RegEx';
+			default:
+				return '??';
 		}
 	}
 

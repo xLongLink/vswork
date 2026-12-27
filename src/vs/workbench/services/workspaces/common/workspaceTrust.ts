@@ -18,8 +18,29 @@ import { isVirtualResource } from '../../../../platform/workspace/common/virtual
 import { AGENT_HOST_SCHEME, isAgentHostFileUri } from '../../../../platform/agentHost/common/agentHostUri.js';
 import { canonicalizeSSHRemoteAuthority, getAlternateSSHRemoteAuthority } from '../../../../platform/agentHost/common/remoteAgentHostAuthority.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
-import { ISingleFolderWorkspaceIdentifier, isSavedWorkspace, isSingleFolderWorkspaceIdentifier, isTemporaryWorkspace, IWorkspace, IWorkspaceContextService, IWorkspaceFolder, toWorkspaceIdentifier, WorkbenchState } from '../../../../platform/workspace/common/workspace.js';
-import { WorkspaceTrustRequestOptions, IWorkspaceTrustAuthorityMapping, IWorkspaceTrustManagementService, IWorkspaceTrustInfo, IWorkspaceTrustUriInfo, IWorkspaceTrustRequestService, IWorkspaceTrustTransitionParticipant, WorkspaceTrustUriResponse, IWorkspaceTrustEnablementService, ResourceTrustRequestOptions } from '../../../../platform/workspace/common/workspaceTrust.js';
+import {
+	ISingleFolderWorkspaceIdentifier,
+	isSavedWorkspace,
+	isSingleFolderWorkspaceIdentifier,
+	isTemporaryWorkspace,
+	IWorkspace,
+	IWorkspaceContextService,
+	IWorkspaceFolder,
+	toWorkspaceIdentifier,
+	WorkbenchState
+} from '../../../../platform/workspace/common/workspace.js';
+import {
+	WorkspaceTrustRequestOptions,
+	IWorkspaceTrustAuthorityMapping,
+	IWorkspaceTrustManagementService,
+	IWorkspaceTrustInfo,
+	IWorkspaceTrustUriInfo,
+	IWorkspaceTrustRequestService,
+	IWorkspaceTrustTransitionParticipant,
+	WorkspaceTrustUriResponse,
+	IWorkspaceTrustEnablementService,
+	ResourceTrustRequestOptions
+} from '../../../../platform/workspace/common/workspaceTrust.js';
 import { Memento } from '../../../common/memento.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
@@ -47,8 +68,7 @@ export class CanonicalWorkspace implements IWorkspace {
 		private readonly originalWorkspace: IWorkspace,
 		private readonly canonicalFolderUris: URI[],
 		private readonly canonicalConfiguration: URI | null | undefined
-	) { }
-
+	) {}
 
 	get folders(): IWorkspaceFolder[] {
 		return this.originalWorkspace.folders.map((folder, index) => {
@@ -83,7 +103,6 @@ export class CanonicalWorkspace implements IWorkspace {
 }
 
 export class WorkspaceTrustEnablementService extends Disposable implements IWorkspaceTrustEnablementService {
-
 	_serviceBrand: undefined;
 
 	constructor(
@@ -104,7 +123,6 @@ export class WorkspaceTrustEnablementService extends Disposable implements IWork
 }
 
 export class WorkspaceTrustManagementService extends Disposable implements IWorkspaceTrustManagementService {
-
 	_serviceBrand: undefined;
 
 	private readonly storageKey = WORKSPACE_TRUST_STORAGE_KEY;
@@ -147,7 +165,7 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 		@IWorkspaceTrustEnablementService private readonly workspaceTrustEnablementService: IWorkspaceTrustEnablementService,
 		@IFileService private readonly fileService: IFileService,
 		@ICanonicalUriService private readonly canonicalUriService: ICanonicalUriService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 
@@ -159,10 +177,12 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 
 		this._storedTrustState = new WorkspaceTrustMemento(isWeb && this.isEmptyWorkspace() ? undefined : this.storageService);
 		this._trustTransitionManager = this._register(new WorkspaceTrustTransitionManager());
-		this._register(toDisposable(() => {
-			this._trustedAuthorities.clear();
-			this._authorityMappings.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				this._trustedAuthorities.clear();
+				this._authorityMappings.clear();
+			})
+		);
 
 		this._trustStateInfo = this.loadTrustInfo();
 		this._isTrusted = this.calculateWorkspaceTrust();
@@ -175,18 +195,18 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 
 	private initializeWorkspaceTrust(): void {
 		// Resolve canonical Uris
-		this.updateWorkspaceTrust()
-			.finally(() => {
-				this._workspaceResolvedPromiseResolve();
+		this.updateWorkspaceTrust().finally(() => {
+			this._workspaceResolvedPromiseResolve();
 
-				if (!this.environmentService.remoteAuthority) {
-					this._workspaceTrustInitializedPromiseResolve();
-				}
-			});
+			if (!this.environmentService.remoteAuthority) {
+				this._workspaceTrustInitializedPromiseResolve();
+			}
+		});
 
 		// Remote - resolve remote authority
 		if (this.environmentService.remoteAuthority) {
-			this.remoteAuthorityResolverService.resolveAuthority(this.environmentService.remoteAuthority)
+			this.remoteAuthorityResolverService
+				.resolveAuthority(this.environmentService.remoteAuthority)
 				.then(async result => {
 					this._remoteAuthority = result;
 					await this.fileService.activateProvider(Schemas.vscodeRemote);
@@ -212,29 +232,37 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 	//#region private interface
 
 	private registerListeners(): void {
-		this._register(this.canonicalUriService.onDidRegisterCanonicalUriProvider(scheme => {
-			if (scheme === 'vscode-vfs') {
-				this._canonicalUriProviderVersion++;
-				for (const resource of this._resolvedVirtualUris.keys()) {
-					this._unresolvedVirtualUris.add(resource);
+		this._register(
+			this.canonicalUriService.onDidRegisterCanonicalUriProvider(scheme => {
+				if (scheme === 'vscode-vfs') {
+					this._canonicalUriProviderVersion++;
+					for (const resource of this._resolvedVirtualUris.keys()) {
+						this._unresolvedVirtualUris.add(resource);
+					}
+					this._resolvedVirtualUris.clear();
+					this.resolveWorkspaceTrust().catch(onUnexpectedError);
 				}
-				this._resolvedVirtualUris.clear();
-				this.resolveWorkspaceTrust().catch(onUnexpectedError);
-			}
-		}));
+			})
+		);
 		this._register(this.workspaceService.onDidChangeWorkspaceFolders(async () => await this.updateWorkspaceTrust()));
 		this._register(this.workspaceService.onDidChangeWorkbenchState(async () => await this.updateWorkspaceTrust()));
 		// A window can show another workspace file with the same folders, which changes only the workspace's name
 		this._register(this.workspaceService.onDidChangeWorkspaceName(async () => await this.updateWorkspaceTrust()));
-		this._register(this.storageService.onDidChangeValue(StorageScope.APPLICATION_SHARED, this.storageKey, this._store)(async () => {
-			/* This will only execute if storage was changed by a user action in a separate window */
-			if (JSON.stringify(this._trustStateInfo) !== JSON.stringify(this.loadTrustInfo())) {
-				this._trustStateInfo = this.loadTrustInfo();
-				this._onDidChangeTrustedFolders.fire();
+		this._register(
+			this.storageService.onDidChangeValue(
+				StorageScope.APPLICATION_SHARED,
+				this.storageKey,
+				this._store
+			)(async () => {
+				/* This will only execute if storage was changed by a user action in a separate window */
+				if (JSON.stringify(this._trustStateInfo) !== JSON.stringify(this.loadTrustInfo())) {
+					this._trustStateInfo = this.loadTrustInfo();
+					this._onDidChangeTrustedFolders.fire();
 
-				await this.updateWorkspaceTrust();
-			}
-		}));
+					await this.updateWorkspaceTrust();
+				}
+			})
+		);
 	}
 
 	private normalizeTrustUri(uri: URI): URI {
@@ -334,10 +362,10 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 		}
 
 		for (const mapping of this._authorityMappings) {
-			const matchesTarget = uri.scheme === mapping.targetScheme && (
-				isEqualAuthority(uri.authority, mapping.targetAuthority)
-				|| mapping.alternateTargetAuthorities?.some(alt => isEqualAuthority(uri.authority, alt)) === true
-			);
+			const matchesTarget =
+				uri.scheme === mapping.targetScheme &&
+				(isEqualAuthority(uri.authority, mapping.targetAuthority) ||
+					mapping.alternateTargetAuthorities?.some(alt => isEqualAuthority(uri.authority, alt)) === true);
 			if (!matchesTarget) {
 				continue;
 			}
@@ -388,8 +416,9 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 			const filesToOpenOrCreateUris = filesToOpen.filter(f => !!f.fileUri).map(f => f.fileUri!);
 			const canonicalFilesToOpen = await Promise.all(filesToOpenOrCreateUris.map(uri => this.getCanonicalUri(uri)));
 
-			this._canonicalStartupFiles = canonicalFilesToOpen.filter((uri, index) =>
-				canonicalFilesToOpen.findIndex(other => this.uriIdentityService.extUri.isEqual(uri, other)) === index);
+			this._canonicalStartupFiles = canonicalFilesToOpen.filter(
+				(uri, index) => canonicalFilesToOpen.findIndex(other => this.uriIdentityService.extUri.isEqual(uri, other)) === index
+			);
 		}
 
 		// Workspace
@@ -412,7 +441,7 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 			if (infoAsString) {
 				result = JSON.parse(infoAsString);
 			}
-		} catch { }
+		} catch {}
 
 		if (!result) {
 			result = {
@@ -507,7 +536,9 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 				trusted = this.calculateWorkspaceTrust();
 			}
 
-			if (this.isWorkspaceTrusted() === trusted) { return; }
+			if (this.isWorkspaceTrusted() === trusted) {
+				return;
+			}
 
 			// Update workspace trust
 			this.isTrusted = trusted;
@@ -650,7 +681,7 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 			return false;
 		}
 
-		return (isEqualAuthority(getRemoteAuthority(uri), this._remoteAuthority.authority.authority)) && !!this._remoteAuthority.options?.isTrusted;
+		return isEqualAuthority(getRemoteAuthority(uri), this._remoteAuthority.authority.authority) && !!this._remoteAuthority.options?.isTrusted;
 	}
 
 	private set isTrusted(value: boolean) {
@@ -805,7 +836,12 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 		if (trusted && !this.isWorkspaceTrustSourceResolved()) {
 			await this.resolveWorkspaceTrust();
 			if (!this.isWorkspaceTrustSourceResolved()) {
-				throw new Error(localize('unresolvedWorkspaceTrustSource', "The source of this workspace could not be determined. Continue in Restricted Mode until its source can be verified."));
+				throw new Error(
+					localize(
+						'unresolvedWorkspaceTrustSource',
+						'The source of this workspace could not be determined. Continue in Restricted Mode until its source can be verified.'
+					)
+				);
 			}
 		}
 
@@ -820,9 +856,13 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 	}
 
 	isWorkspaceTrustSourceResolved(): boolean {
-		return !this.workspaceTrustEnablementService.isWorkspaceTrustEnabled() ||
-			(this._canonicalUrisResolved && !this.getWorkspaceUris(this.workspaceService.getWorkspace())
-				.some(uri => this._unresolvedVirtualUris.has(uri.with({ query: null, fragment: null }))));
+		return (
+			!this.workspaceTrustEnablementService.isWorkspaceTrustEnabled() ||
+			(this._canonicalUrisResolved &&
+				!this.getWorkspaceUris(this.workspaceService.getWorkspace()).some(uri =>
+					this._unresolvedVirtualUris.has(uri.with({ query: null, fragment: null }))
+				))
+		);
 	}
 
 	async resolveWorkspaceTrust(): Promise<void> {
@@ -863,21 +903,28 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 	async setUrisTrust(uris: URI[], trusted: boolean): Promise<void> {
 		const providerVersion = this._canonicalUriProviderVersion;
 		const urisToResolve: URI[] = [];
-		const canonicalUris = await Promise.all(uris.map(async uri => {
-			const existing = uri.scheme === 'vscode-vfs' ? this.getStoredTrustUri(uri) : undefined;
-			if (existing) {
-				return existing;
-			}
+		const canonicalUris = await Promise.all(
+			uris.map(async uri => {
+				const existing = uri.scheme === 'vscode-vfs' ? this.getStoredTrustUri(uri) : undefined;
+				if (existing) {
+					return existing;
+				}
 
-			urisToResolve.push(uri);
-			const canonicalUri = await this.getCanonicalUri(uri);
-			if (trusted && this._unresolvedVirtualUris.has(canonicalUri)) {
-				throw new Error(localize('unresolvedWorkspaceTrustSource', "The source of this workspace could not be determined. Continue in Restricted Mode until its source can be verified."));
-			}
-			return canonicalUri;
-		}));
+				urisToResolve.push(uri);
+				const canonicalUri = await this.getCanonicalUri(uri);
+				if (trusted && this._unresolvedVirtualUris.has(canonicalUri)) {
+					throw new Error(
+						localize(
+							'unresolvedWorkspaceTrustSource',
+							'The source of this workspace could not be determined. Continue in Restricted Mode until its source can be verified.'
+						)
+					);
+				}
+				return canonicalUri;
+			})
+		);
 		if (!urisToResolve.every(uri => this.isCanonicalUriResolutionCurrent(providerVersion, uri))) {
-			throw new Error(localize('workspaceTrustSourceChanged', "The repository source must be verified again before updating trust. Try again."));
+			throw new Error(localize('workspaceTrustSourceChanged', 'The repository source must be verified again before updating trust. Try again.'));
 		}
 		await this.doSetUrisTrust(canonicalUris, trusted);
 	}
@@ -918,23 +965,30 @@ export class WorkspaceTrustManagementService extends Disposable implements IWork
 	async setTrustedUris(uris: URI[]): Promise<void> {
 		const providerVersion = this._canonicalUriProviderVersion;
 		const urisToResolve: URI[] = [];
-		const canonicalUris = await Promise.all(uris.map(async uri => {
-			const existing = this.getStoredTrustUri(uri);
-			if (existing) {
-				// Unchanged approvals are already canonical and do not require a live repository provider.
-				return existing;
-			}
+		const canonicalUris = await Promise.all(
+			uris.map(async uri => {
+				const existing = this.getStoredTrustUri(uri);
+				if (existing) {
+					// Unchanged approvals are already canonical and do not require a live repository provider.
+					return existing;
+				}
 
-			urisToResolve.push(uri);
-			const canonicalUri = await this.getCanonicalUri(uri);
-			if (this._unresolvedVirtualUris.has(canonicalUri)) {
-				throw new Error(localize('unresolvedWorkspaceTrustSource', "The source of this workspace could not be determined. Continue in Restricted Mode until its source can be verified."));
-			}
-			return canonicalUri;
-		}));
+				urisToResolve.push(uri);
+				const canonicalUri = await this.getCanonicalUri(uri);
+				if (this._unresolvedVirtualUris.has(canonicalUri)) {
+					throw new Error(
+						localize(
+							'unresolvedWorkspaceTrustSource',
+							'The source of this workspace could not be determined. Continue in Restricted Mode until its source can be verified.'
+						)
+					);
+				}
+				return canonicalUri;
+			})
+		);
 
 		if (!urisToResolve.every(uri => this.isCanonicalUriResolutionCurrent(providerVersion, uri))) {
-			throw new Error(localize('workspaceTrustSourceChanged', "The repository source must be verified again before updating trust. Try again."));
+			throw new Error(localize('workspaceTrustSourceChanged', 'The repository source must be verified again before updating trust. Try again.'));
 		}
 
 		this._trustStateInfo.uriTrustInfo = [];
@@ -1094,7 +1148,7 @@ export class WorkspaceTrustRequestService extends Disposable implements IWorkspa
 
 		const trusted = result === WorkspaceTrustUriResponse.Open;
 		try {
-			await this.workspaceTrustManagementService.setUrisTrust([...this._resourcesTrustRequestUris.get(uri) ?? [uri]], trusted);
+			await this.workspaceTrustManagementService.setUrisTrust([...(this._resourcesTrustRequestUris.get(uri) ?? [uri])], trusted);
 			resolver(trusted);
 		} catch (error) {
 			resolver(undefined);
@@ -1107,10 +1161,10 @@ export class WorkspaceTrustRequestService extends Disposable implements IWorkspa
 	}
 
 	async requestResourcesTrust(options: ResourceTrustRequestOptions): Promise<boolean | undefined> {
-		const uris = [...options.uris ?? [options.uri], ...options.workspaceFile ? [options.workspaceFile] : []];
+		const uris = [...(options.uris ?? [options.uri]), ...(options.workspaceFile ? [options.workspaceFile] : [])];
 		// Known by identity, not by its name: a folder can be named like a workspace file
 		const isWorkspaceFile = (uri: URI) => uri === options.workspaceFile;
-		for (; ;) {
+		for (;;) {
 			// The only answer that trusts: all the resources asked for are trusted, as checked now
 			const resourcesTrustInfo = await Promise.all(uris.map(uri => this.workspaceTrustManagementService.getUriTrustInfo(uri)));
 			const untrusted = uris.filter((_, index) => !resourcesTrustInfo[index].trusted);
@@ -1122,7 +1176,9 @@ export class WorkspaceTrustRequestService extends Disposable implements IWorkspa
 			// is asked for yet. Once it is answered yes, all the resources are checked again.
 			const untrustedSet = new ResourceSet(untrusted);
 			const overlapping = [...this._resourcesTrustRequestUris].filter(([, requested]) => requested.some(requestedUri => untrustedSet.has(requestedUri)));
-			const same = overlapping.find(([, requested]) => requested.length === untrustedSet.size && requested.every(requestedUri => untrustedSet.has(requestedUri)));
+			const same = overlapping.find(
+				([, requested]) => requested.length === untrustedSet.size && requested.every(requestedUri => untrustedSet.has(requestedUri))
+			);
 			let dialog = same && this._resourcesTrustRequestPromises.get(same[0]);
 			if (!overlapping.length) {
 				const uri = untrusted[0];
@@ -1131,9 +1187,11 @@ export class WorkspaceTrustRequestService extends Disposable implements IWorkspa
 				});
 				this._resourcesTrustRequestPromises.set(uri, dialog);
 				this._resourcesTrustRequestUris.set(uri, untrusted);
-				this._onDidInitiateResourcesTrustRequest.fire(options.uris || options.workspaceFile
-					? { ...options, uri, uris: untrusted.filter(uri => !isWorkspaceFile(uri)), workspaceFile: untrusted.find(isWorkspaceFile) }
-					: options);
+				this._onDidInitiateResourcesTrustRequest.fire(
+					options.uris || options.workspaceFile
+						? { ...options, uri, uris: untrusted.filter(uri => !isWorkspaceFile(uri)), workspaceFile: untrusted.find(isWorkspaceFile) }
+						: options
+				);
 			}
 			if (dialog) {
 				const answer = await dialog;
@@ -1224,7 +1282,6 @@ export class WorkspaceTrustRequestService extends Disposable implements IWorkspa
 }
 
 class WorkspaceTrustTransitionManager extends Disposable {
-
 	private readonly participants = new LinkedList<IWorkspaceTrustTransitionParticipant>();
 
 	addWorkspaceTrustTransitionParticipant(participant: IWorkspaceTrustTransitionParticipant): IDisposable {
@@ -1250,7 +1307,6 @@ interface WorkspaceTrustMementoData {
 }
 
 class WorkspaceTrustMemento {
-
 	private readonly _memento?: Memento<WorkspaceTrustMementoData>;
 	private readonly _mementoObject: WorkspaceTrustMementoData;
 

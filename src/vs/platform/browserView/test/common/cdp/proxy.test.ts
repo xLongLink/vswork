@@ -8,10 +8,18 @@ import { Emitter } from '../../../../../base/common/event.js';
 import { Disposable } from '../../../../../base/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { CDPBrowserProxy } from '../../../common/cdp/proxy.js';
-import { CDPBrowserVersion, CDPEvent, CDPTargetInfo, CDPWindowBounds, ICDPBrowserTarget, ICDPConnection, ICDPSessionCreatedEvent, ICDPTarget } from '../../../common/cdp/types.js';
+import {
+	CDPBrowserVersion,
+	CDPEvent,
+	CDPTargetInfo,
+	CDPWindowBounds,
+	ICDPBrowserTarget,
+	ICDPConnection,
+	ICDPSessionCreatedEvent,
+	ICDPTarget
+} from '../../../common/cdp/types.js';
 
 class TestConnection extends Disposable implements ICDPConnection {
-
 	private readonly _onEvent = this._register(new Emitter<CDPEvent>());
 	readonly onEvent = this._onEvent.event;
 
@@ -24,7 +32,7 @@ class TestConnection extends Disposable implements ICDPConnection {
 	constructor(
 		readonly sessionId: string,
 		readonly targetId: string,
-		readonly parentSessionId?: string,
+		readonly parentSessionId?: string
 	) {
 		super();
 	}
@@ -49,7 +57,6 @@ class TestConnection extends Disposable implements ICDPConnection {
 }
 
 class TestTarget extends Disposable implements ICDPTarget {
-
 	private readonly _sessions = new Map<string, TestConnection>();
 	readonly sessions: ReadonlyMap<string, ICDPConnection> = this._sessions;
 
@@ -102,7 +109,6 @@ class TestTarget extends Disposable implements ICDPTarget {
 }
 
 class TestBrowserTarget extends TestTarget implements ICDPBrowserTarget {
-
 	readonly activatedTargets: string[] = [];
 	readonly closedTargets: string[] = [];
 	readonly disposedContexts: string[] = [];
@@ -118,14 +124,14 @@ class TestBrowserTarget extends TestTarget implements ICDPBrowserTarget {
 			product: 'TestBrowser/1.0',
 			revision: 'test',
 			userAgent: 'TestBrowser',
-			jsVersion: '1.0',
+			jsVersion: '1.0'
 		};
 	}
 
 	getWindowForTarget(): { windowId: number; bounds: CDPWindowBounds } {
 		return {
 			windowId: 1,
-			bounds: { left: 0, top: 0, width: 800, height: 600, windowState: 'normal' },
+			bounds: { left: 0, top: 0, width: 800, height: 600, windowState: 'normal' }
 		};
 	}
 
@@ -133,7 +139,7 @@ class TestBrowserTarget extends TestTarget implements ICDPBrowserTarget {
 		this.createdTarget = new TestTarget({
 			...createTargetInfo('created', 'page'),
 			url,
-			browserContextId,
+			browserContextId
 		});
 		return this.createdTarget;
 	}
@@ -168,7 +174,7 @@ function createTargetInfo(targetId: string, type = 'page'): CDPTargetInfo {
 		title: targetId,
 		url: `https://${targetId}.example.com`,
 		attached: false,
-		canAccessOpener: false,
+		canAccessOpener: false
 	};
 }
 
@@ -193,15 +199,21 @@ suite('CDPBrowserProxy', () => {
 		target.close();
 
 		const lifecycleMethods = new Set(['Target.targetCreated', 'Target.targetInfoChanged', 'Target.targetDestroyed']);
-		assert.deepStrictEqual(events.filter(event => lifecycleMethods.has(event.method)).map(event => ({
-			method: event.method,
-			targetId: (event.params as { targetId?: string; targetInfo?: CDPTargetInfo }).targetId
-				?? (event.params as { targetInfo?: CDPTargetInfo }).targetInfo?.targetId,
-		})), [
-			{ method: 'Target.targetCreated', targetId: 'page-1' },
-			{ method: 'Target.targetInfoChanged', targetId: 'page-1' },
-			{ method: 'Target.targetDestroyed', targetId: 'page-1' },
-		]);
+		assert.deepStrictEqual(
+			events
+				.filter(event => lifecycleMethods.has(event.method))
+				.map(event => ({
+					method: event.method,
+					targetId:
+						(event.params as { targetId?: string; targetInfo?: CDPTargetInfo }).targetId ??
+						(event.params as { targetInfo?: CDPTargetInfo }).targetInfo?.targetId
+				})),
+			[
+				{ method: 'Target.targetCreated', targetId: 'page-1' },
+				{ method: 'Target.targetInfoChanged', targetId: 'page-1' },
+				{ method: 'Target.targetDestroyed', targetId: 'page-1' }
+			]
+		);
 	});
 
 	test('routes page commands and forwards session lifecycle events', async () => {
@@ -211,7 +223,7 @@ suite('CDPBrowserProxy', () => {
 		store.add(proxy.onEvent(event => events.push(event)));
 		proxy.registerTarget(target);
 
-		const attachResult = await proxy.sendCommand('Target.attachToTarget', { targetId: 'page-1', flatten: true }) as { sessionId: string };
+		const attachResult = (await proxy.sendCommand('Target.attachToTarget', { targetId: 'page-1', flatten: true })) as { sessionId: string };
 		const connection = target.lastConnection!;
 		connection.fireEvent('Runtime.consoleAPICalled', { value: 1 });
 		connection.fireEvent('Target.targetCreated', { targetInfo: createTargetInfo('worker-1') });
@@ -219,24 +231,27 @@ suite('CDPBrowserProxy', () => {
 		await proxy.sendCommand('Target.detachFromTarget', { sessionId: attachResult.sessionId });
 		const relevantMethods = new Set(['Target.attachedToTarget', 'Runtime.consoleAPICalled', 'Target.detachedFromTarget']);
 
-		assert.deepStrictEqual({
-			result,
-			commands: connection.commands,
-			events: events.filter(event => relevantMethods.has(event.method)).map(event => ({ method: event.method, sessionId: event.sessionId })),
-		}, {
-			result: { forwarded: 'Runtime.evaluate' },
-			commands: [{ method: 'Runtime.evaluate', params: { expression: '1 + 1' } }],
-			events: [
-				{ method: 'Target.attachedToTarget', sessionId: undefined },
-				{ method: 'Runtime.consoleAPICalled', sessionId: attachResult.sessionId },
-				{ method: 'Target.detachedFromTarget', sessionId: undefined },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				result,
+				commands: connection.commands,
+				events: events.filter(event => relevantMethods.has(event.method)).map(event => ({ method: event.method, sessionId: event.sessionId }))
+			},
+			{
+				result: { forwarded: 'Runtime.evaluate' },
+				commands: [{ method: 'Runtime.evaluate', params: { expression: '1 + 1' } }],
+				events: [
+					{ method: 'Target.attachedToTarget', sessionId: undefined },
+					{ method: 'Runtime.consoleAPICalled', sessionId: attachResult.sessionId },
+					{ method: 'Target.detachedFromTarget', sessionId: undefined }
+				]
+			}
+		);
 	});
 
 	test('returns protocol errors through the message transport', async () => {
 		const { proxy } = createProxy();
-		const browserSession = await proxy.sendCommand('Target.attachToBrowserTarget') as { sessionId: string };
+		const browserSession = (await proxy.sendCommand('Target.attachToBrowserTarget')) as { sessionId: string };
 		const messages: object[] = [];
 		store.add(proxy.onMessage(message => messages.push(message)));
 
@@ -251,7 +266,11 @@ suite('CDPBrowserProxy', () => {
 			{ id: 2, error: { code: -32000, message: 'Session not found: missing' }, sessionId: 'missing' },
 			{ id: 3, error: { code: -32602, message: 'This implementation only supports attachToTarget with flatten=true' }, sessionId: undefined },
 			{ id: 4, error: { code: -32000, message: 'Session not found: missing' }, sessionId: 'missing' },
-			{ id: 5, error: { code: -32602, message: 'This implementation only supports attachToBrowserTarget from the root session' }, sessionId: browserSession.sessionId },
+			{
+				id: 5,
+				error: { code: -32602, message: 'This implementation only supports attachToBrowserTarget from the root session' },
+				sessionId: browserSession.sessionId
+			}
 		]);
 	});
 
@@ -262,8 +281,8 @@ suite('CDPBrowserProxy', () => {
 		proxy.registerTarget(page);
 		proxy.registerTarget(worker);
 		await proxy.sendCommand('Target.setDiscoverTargets', { discover: true });
-		const parent = await proxy.sendCommand('Target.attachToTarget', { targetId: 'page', flatten: true }) as { sessionId: string };
-		const explicit = await proxy.sendCommand('Target.attachToTarget', { targetId: 'worker', flatten: true }) as { sessionId: string };
+		const parent = (await proxy.sendCommand('Target.attachToTarget', { targetId: 'page', flatten: true })) as { sessionId: string };
+		const explicit = (await proxy.sendCommand('Target.attachToTarget', { targetId: 'worker', flatten: true })) as { sessionId: string };
 		const child = new TestConnection('child', 'worker', parent.sessionId);
 		proxy.notifySessionCreated(child, false);
 		const events: CDPEvent[] = [];
@@ -274,17 +293,20 @@ suite('CDPBrowserProxy', () => {
 		await assert.rejects(proxy.sendCommand('Runtime.evaluate', {}, explicit.sessionId), /Session not found/);
 		await assert.rejects(proxy.sendCommand('Runtime.evaluate', {}, child.sessionId), /Session not found/);
 		await assert.rejects(proxy.sendCommand('Target.attachToTarget', { targetId: 'worker', flatten: true }), /Unable to resolve target/);
-		assert.deepStrictEqual({
-			targets: await proxy.sendCommand('Target.getTargets'),
-			events,
-		}, {
-			targets: { targetInfos: [page.targetInfo] },
-			events: [
-				{ method: 'Target.detachedFromTarget', params: { sessionId: explicit.sessionId, targetId: 'worker' }, sessionId: undefined },
-				{ method: 'Target.detachedFromTarget', params: { sessionId: child.sessionId, targetId: 'worker' }, sessionId: parent.sessionId },
-				{ method: 'Target.targetDestroyed', params: { targetId: 'worker' }, sessionId: undefined },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				targets: await proxy.sendCommand('Target.getTargets'),
+				events
+			},
+			{
+				targets: { targetInfos: [page.targetInfo] },
+				events: [
+					{ method: 'Target.detachedFromTarget', params: { sessionId: explicit.sessionId, targetId: 'worker' }, sessionId: undefined },
+					{ method: 'Target.detachedFromTarget', params: { sessionId: child.sessionId, targetId: 'worker' }, sessionId: parent.sessionId },
+					{ method: 'Target.targetDestroyed', params: { targetId: 'worker' }, sessionId: undefined }
+				]
+			}
+		);
 	});
 
 	test('auto-attaches each registered or created target once', async () => {
@@ -296,21 +318,24 @@ suite('CDPBrowserProxy', () => {
 		proxy.registerTarget(registered);
 		const createResult = await proxy.sendCommand('Target.createTarget', { url: 'https://created.example.com', browserContextId: 'context-1' });
 
-		assert.deepStrictEqual({
-			registeredAttachCount: registered.attachCount,
-			createdAttachCount: browserTarget.createdTarget?.attachCount,
-			createdTargetInfo: browserTarget.createdTarget?.targetInfo,
-			createResult,
-		}, {
-			registeredAttachCount: 1,
-			createdAttachCount: 1,
-			createdTargetInfo: {
-				...createTargetInfo('created', 'page'),
-				url: 'https://created.example.com',
-				browserContextId: 'context-1',
+		assert.deepStrictEqual(
+			{
+				registeredAttachCount: registered.attachCount,
+				createdAttachCount: browserTarget.createdTarget?.attachCount,
+				createdTargetInfo: browserTarget.createdTarget?.targetInfo,
+				createResult
 			},
-			createResult: { targetId: 'created' },
-		});
+			{
+				registeredAttachCount: 1,
+				createdAttachCount: 1,
+				createdTargetInfo: {
+					...createTargetInfo('created', 'page'),
+					url: 'https://created.example.com',
+					browserContextId: 'context-1'
+				},
+				createResult: { targetId: 'created' }
+			}
+		);
 	});
 
 	test('routes a session lifecycle to the session that requested the attach', async () => {
@@ -330,15 +355,20 @@ suite('CDPBrowserProxy', () => {
 		target.lastConnection!.dispose();
 
 		const lifecycleMethods = new Set(['Target.attachedToTarget', 'Target.detachedFromTarget']);
-		assert.deepStrictEqual(events.filter(event => lifecycleMethods.has(event.method)).map(event => ({
-			method: event.method,
-			routedTo: event.sessionId,
-			targetType: (event.params as { targetInfo?: CDPTargetInfo }).targetInfo?.type,
-		})), [
-			{ method: 'Target.attachedToTarget', routedTo: undefined, targetType: 'page' },
-			{ method: 'Target.attachedToTarget', routedTo: undefined, targetType: 'browser' },
-			{ method: 'Target.detachedFromTarget', routedTo: undefined, targetType: undefined },
-		]);
+		assert.deepStrictEqual(
+			events
+				.filter(event => lifecycleMethods.has(event.method))
+				.map(event => ({
+					method: event.method,
+					routedTo: event.sessionId,
+					targetType: (event.params as { targetInfo?: CDPTargetInfo }).targetInfo?.type
+				})),
+			[
+				{ method: 'Target.attachedToTarget', routedTo: undefined, targetType: 'page' },
+				{ method: 'Target.attachedToTarget', routedTo: undefined, targetType: 'browser' },
+				{ method: 'Target.detachedFromTarget', routedTo: undefined, targetType: undefined }
+			]
+		);
 	});
 
 	test('announces a re-registered target to an existing auto-attach subscriber', async () => {
@@ -357,15 +387,16 @@ suite('CDPBrowserProxy', () => {
 		const second = new TestTarget(createTargetInfo('page-1'));
 		proxy.registerTarget(second);
 
-		assert.deepStrictEqual({
-			attachedAfterReRegister: events
-				.filter(event => event.method === 'Target.attachedToTarget')
-				.map(event => event.sessionId),
-			secondAttachCount: second.attachCount,
-		}, {
-			attachedAfterReRegister: [undefined, undefined, undefined],
-			secondAttachCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				attachedAfterReRegister: events.filter(event => event.method === 'Target.attachedToTarget').map(event => event.sessionId),
+				secondAttachCount: second.attachCount
+			},
+			{
+				attachedAfterReRegister: [undefined, undefined, undefined],
+				secondAttachCount: 1
+			}
+		);
 	});
 
 	test('keeps browser sessions independent', async () => {
@@ -375,8 +406,8 @@ suite('CDPBrowserProxy', () => {
 		const events: CDPEvent[] = [];
 		store.add(proxy.onEvent(event => events.push(event)));
 
-		const first = await proxy.sendCommand('Target.attachToBrowserTarget') as { sessionId: string };
-		const second = await proxy.sendCommand('Target.attachToBrowserTarget') as { sessionId: string };
+		const first = (await proxy.sendCommand('Target.attachToBrowserTarget')) as { sessionId: string };
+		const second = (await proxy.sendCommand('Target.attachToBrowserTarget')) as { sessionId: string };
 		await proxy.sendCommand('Target.setDiscoverTargets', { discover: true }, first.sessionId);
 
 		const target = new TestTarget(createTargetInfo('page-1'));
@@ -385,25 +416,28 @@ suite('CDPBrowserProxy', () => {
 		const afterDetach = new TestTarget(createTargetInfo('page-2'));
 		proxy.registerTarget(afterDetach);
 
-		assert.deepStrictEqual({
-			distinctSessionIds: first.sessionId !== second.sessionId,
-			discovered: events
-				.filter(event => event.method === 'Target.targetCreated')
-				.map(event => ({
-					targetId: (event.params as { targetInfo: CDPTargetInfo }).targetInfo.targetId,
-					routedTo: event.sessionId,
-				})),
-			detached: events
-				.filter(event => event.method === 'Target.detachedFromTarget')
-				.map(event => ({
-					sessionId: (event.params as { sessionId: string }).sessionId,
-					routedTo: event.sessionId,
-				})),
-		}, {
-			distinctSessionIds: true,
-			discovered: [{ targetId: 'page-1', routedTo: first.sessionId }],
-			detached: [{ sessionId: first.sessionId, routedTo: undefined }],
-		});
+		assert.deepStrictEqual(
+			{
+				distinctSessionIds: first.sessionId !== second.sessionId,
+				discovered: events
+					.filter(event => event.method === 'Target.targetCreated')
+					.map(event => ({
+						targetId: (event.params as { targetInfo: CDPTargetInfo }).targetInfo.targetId,
+						routedTo: event.sessionId
+					})),
+				detached: events
+					.filter(event => event.method === 'Target.detachedFromTarget')
+					.map(event => ({
+						sessionId: (event.params as { sessionId: string }).sessionId,
+						routedTo: event.sessionId
+					}))
+			},
+			{
+				distinctSessionIds: true,
+				discovered: [{ targetId: 'page-1', routedTo: first.sessionId }],
+				detached: [{ sessionId: first.sessionId, routedTo: undefined }]
+			}
+		);
 	});
 
 	test('detaching a browser session disposes only its owned target sessions', async () => {
@@ -411,41 +445,40 @@ suite('CDPBrowserProxy', () => {
 		const target = new TestTarget(createTargetInfo('page-1'));
 		proxy.registerTarget(target);
 
-		const rootSession = await proxy.sendCommand(
-			'Target.attachToTarget',
-			{ targetId: 'page-1', flatten: true }
-		) as { sessionId: string };
-		const browserSession = await proxy.sendCommand('Target.attachToBrowserTarget') as { sessionId: string };
-		const ownedSession = await proxy.sendCommand(
-			'Target.attachToTarget',
-			{ targetId: 'page-1', flatten: true },
-			browserSession.sessionId
-		) as { sessionId: string };
+		const rootSession = (await proxy.sendCommand('Target.attachToTarget', { targetId: 'page-1', flatten: true })) as { sessionId: string };
+		const browserSession = (await proxy.sendCommand('Target.attachToBrowserTarget')) as { sessionId: string };
+		const ownedSession = (await proxy.sendCommand('Target.attachToTarget', { targetId: 'page-1', flatten: true }, browserSession.sessionId)) as {
+			sessionId: string;
+		};
 		const inheritedSession = new TestConnection('session-worker-1', 'page-1', ownedSession.sessionId);
 		target.notifySessionCreated(inheritedSession, false);
 
 		await proxy.sendCommand('Target.detachFromTarget', { sessionId: browserSession.sessionId });
 
-		const getCommandError = (sessionId: string) => proxy.sendCommand('Runtime.evaluate', {}, sessionId).then(
-			() => undefined,
-			error => error instanceof Error ? error.message : String(error)
+		const getCommandError = (sessionId: string) =>
+			proxy.sendCommand('Runtime.evaluate', {}, sessionId).then(
+				() => undefined,
+				error => (error instanceof Error ? error.message : String(error))
+			);
+		assert.deepStrictEqual(
+			{
+				activeTargetSessions: [...target.sessions.keys()],
+				rootResult: await proxy.sendCommand('Runtime.evaluate', {}, rootSession.sessionId),
+				ownedError: await getCommandError(ownedSession.sessionId),
+				inheritedError: await getCommandError(inheritedSession.sessionId)
+			},
+			{
+				activeTargetSessions: [rootSession.sessionId],
+				rootResult: { forwarded: 'Runtime.evaluate' },
+				ownedError: `Session not found: ${ownedSession.sessionId}`,
+				inheritedError: `Session not found: ${inheritedSession.sessionId}`
+			}
 		);
-		assert.deepStrictEqual({
-			activeTargetSessions: [...target.sessions.keys()],
-			rootResult: await proxy.sendCommand('Runtime.evaluate', {}, rootSession.sessionId),
-			ownedError: await getCommandError(ownedSession.sessionId),
-			inheritedError: await getCommandError(inheritedSession.sessionId),
-		}, {
-			activeTargetSessions: [rootSession.sessionId],
-			rootResult: { forwarded: 'Runtime.evaluate' },
-			ownedError: `Session not found: ${ownedSession.sessionId}`,
-			inheritedError: `Session not found: ${inheritedSession.sessionId}`,
-		});
 	});
 
 	test('auto-attaches once per subscribing browser session', async () => {
 		const { proxy } = createProxy();
-		const browserSession = await proxy.sendCommand('Target.attachToBrowserTarget') as { sessionId: string };
+		const browserSession = (await proxy.sendCommand('Target.attachToBrowserTarget')) as { sessionId: string };
 		await proxy.sendCommand('Target.setAutoAttach', { autoAttach: true, flatten: true });
 		await proxy.sendCommand('Target.setAutoAttach', { autoAttach: true, flatten: true }, browserSession.sessionId);
 
@@ -455,13 +488,16 @@ suite('CDPBrowserProxy', () => {
 		const afterDisable = new TestTarget(createTargetInfo('page-2'));
 		proxy.registerTarget(afterDisable);
 
-		assert.deepStrictEqual({
-			attachCountWithTwoSubscribers: target.attachCount,
-			attachCountAfterOneUnsubscribed: afterDisable.attachCount,
-		}, {
-			attachCountWithTwoSubscribers: 2,
-			attachCountAfterOneUnsubscribed: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				attachCountWithTwoSubscribers: target.attachCount,
+				attachCountAfterOneUnsubscribed: afterDisable.attachCount
+			},
+			{
+				attachCountWithTwoSubscribers: 2,
+				attachCountAfterOneUnsubscribed: 1
+			}
+		);
 	});
 
 	test('handles browser context and target commands', async () => {
@@ -475,31 +511,34 @@ suite('CDPBrowserProxy', () => {
 			createdContext: await proxy.sendCommand('Target.createBrowserContext'),
 			targets: await proxy.sendCommand('Target.getTargets'),
 			targetInfo: await proxy.sendCommand('Target.getTargetInfo', { targetId: 'page-1' }),
-			window: await proxy.sendCommand('Browser.getWindowForTarget', { targetId: 'page-1' }),
+			window: await proxy.sendCommand('Browser.getWindowForTarget', { targetId: 'page-1' })
 		};
 		await proxy.sendCommand('Target.activateTarget', { targetId: 'page-1' });
 		await proxy.sendCommand('Target.disposeBrowserContext', { browserContextId: 'context-created' });
 		const closeResult = await proxy.sendCommand('Target.closeTarget', { targetId: 'page-1' });
 
-		assert.deepStrictEqual({
-			results,
-			activatedTargets: browserTarget.activatedTargets,
-			disposedContexts: browserTarget.disposedContexts,
-			closedTargets: browserTarget.closedTargets,
-			closeResult,
-		}, {
-			results: {
-				version: browserTarget.getVersion(),
-				contexts: { browserContextIds: ['context-1'] },
-				createdContext: { browserContextId: 'context-created' },
-				targets: { targetInfos: [createTargetInfo('page-1')] },
-				targetInfo: { targetInfo: createTargetInfo('page-1') },
-				window: browserTarget.getWindowForTarget(),
+		assert.deepStrictEqual(
+			{
+				results,
+				activatedTargets: browserTarget.activatedTargets,
+				disposedContexts: browserTarget.disposedContexts,
+				closedTargets: browserTarget.closedTargets,
+				closeResult
 			},
-			activatedTargets: ['page-1'],
-			disposedContexts: ['context-created'],
-			closedTargets: ['page-1'],
-			closeResult: { success: true },
-		});
+			{
+				results: {
+					version: browserTarget.getVersion(),
+					contexts: { browserContextIds: ['context-1'] },
+					createdContext: { browserContextId: 'context-created' },
+					targets: { targetInfos: [createTargetInfo('page-1')] },
+					targetInfo: { targetInfo: createTargetInfo('page-1') },
+					window: browserTarget.getWindowForTarget()
+				},
+				activatedTargets: ['page-1'],
+				disposedContexts: ['context-created'],
+				closedTargets: ['page-1'],
+				closeResult: { success: true }
+			}
+		);
 	});
 });

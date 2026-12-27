@@ -41,7 +41,13 @@ import { ChatEditingCustomTextEditorIntegration } from '../../../browser/chatEdi
 import { ctxCursorInChangeRange } from '../../../browser/chatEditing/chatEditingEditorContextKeys.js';
 import { ChatEditingOverlayController } from '../../../browser/chatEditing/chatEditingEditorOverlay.js';
 import { ChatEditingTextModelChangeService } from '../../../browser/chatEditing/chatEditingTextModelChangeService.js';
-import { IChatEditingService, IChatEditingSession, IModifiedFileEntry, IModifiedFileEntryEditorIntegration, ModifiedFileEntryState } from '../../../common/editing/chatEditingService.js';
+import {
+	IChatEditingService,
+	IChatEditingSession,
+	IModifiedFileEntry,
+	IModifiedFileEntryEditorIntegration,
+	ModifiedFileEntryState
+} from '../../../common/editing/chatEditingService.js';
 
 class TestNavigation extends Disposable implements ICustomTextEditorNavigation {
 	private readonly _onDidChangeSelection = this._register(new Emitter<void>());
@@ -50,7 +56,12 @@ class TestNavigation extends Disposable implements ICustomTextEditorNavigation {
 	readonly onDidDispose = this._onDidDispose.event;
 
 	selection: ISelection | undefined;
-	readonly revealed: { readonly range: IRange; readonly selection: ISelection | undefined; readonly preserveFocus: boolean; readonly token: CancellationToken }[] = [];
+	readonly revealed: {
+		readonly range: IRange;
+		readonly selection: ISelection | undefined;
+		readonly preserveFocus: boolean;
+		readonly token: CancellationToken;
+	}[] = [];
 
 	constructor(readonly model: ITextModel) {
 		super();
@@ -63,7 +74,10 @@ class TestNavigation extends Disposable implements ICustomTextEditorNavigation {
 
 	async revealRange(range: IRange, selection: ISelection | undefined, preserveFocus: boolean, token: CancellationToken): Promise<void> {
 		const validatedRange = this.model.validateRange(range);
-		assert.ok(validatedRange.equalsRange(range), `Invalid range passed to revealRange: ${Range.lift(range).toString()} (expected ${validatedRange.toString()})`);
+		assert.ok(
+			validatedRange.equalsRange(range),
+			`Invalid range passed to revealRange: ${Range.lift(range).toString()} (expected ${validatedRange.toString()})`
+		);
 		if (selection) {
 			const selRange = Selection.liftSelection(selection);
 			const validatedSel = this.model.validateRange(selRange);
@@ -88,7 +102,7 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 	function createSetup(capabilities?: CustomEditorCapabilities) {
 		const instantiation = workbenchInstantiationService(undefined, store);
 		instantiation.stub(ICustomEditorService, {
-			getCustomEditorCapabilities: () => capabilities,
+			getCustomEditorCapabilities: () => capabilities
 		});
 		instantiation.stub(IWebviewWorkbenchService, {});
 
@@ -98,20 +112,31 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 				openedDiffs.push(editor);
 				return undefined;
 			},
-			getEditors: () => [],
+			getEditors: () => []
 		});
 
-		const originalModel = store.add(createTextModel('line 1\nline 2\nline 3\nline 4\nline 5', 'markdown', undefined, URI.parse('chat-editing-snapshot-text-model:/doc.md')));
-		const modifiedModel = store.add(createTextModel('line 1 edited\nline 2\nline 3\nline 4 edited\nline 5', 'markdown', undefined, URI.file('/workspace/doc.md')));
+		const originalModel = store.add(
+			createTextModel('line 1\nline 2\nline 3\nline 4\nline 5', 'markdown', undefined, URI.parse('chat-editing-snapshot-text-model:/doc.md'))
+		);
+		const modifiedModel = store.add(
+			createTextModel('line 1 edited\nline 2\nline 3\nline 4 edited\nline 5', 'markdown', undefined, URI.file('/workspace/doc.md'))
+		);
 
-		const webview = upcastPartial<IOverlayWebview>({ onMessage: Event.None, dispose: () => { } });
-		const input = store.add(instantiation.createInstance(CustomEditorInput, {
-			resource: modifiedModel.uri,
-			viewType: 'vscode.markdown.editor',
-			webviewTitle: undefined,
-			preferredName: 'doc.md',
-			iconPath: undefined,
-		}, webview, {}));
+		const webview = upcastPartial<IOverlayWebview>({ onMessage: Event.None, dispose: () => {} });
+		const input = store.add(
+			instantiation.createInstance(
+				CustomEditorInput,
+				{
+					resource: modifiedModel.uri,
+					viewType: 'vscode.markdown.editor',
+					webviewTitle: undefined,
+					preferredName: 'doc.md',
+					iconPath: undefined
+				},
+				webview,
+				{}
+			)
+		);
 
 		const paneContextKeyService = store.add(new MockContextKeyService());
 		const groupContextKeyService = store.add(new MockContextKeyService());
@@ -122,9 +147,13 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 			scopedContextKeyService: groupContextKeyService,
 			onDidActiveEditorChange: onDidActiveEditorChange.event,
 			onDidModelChange: onDidModelChange.event,
-			get activeEditorPane() { return activeEditorPane; },
-			get activeEditor() { return activeEditorPane?.input; },
-			focus: () => { },
+			get activeEditorPane() {
+				return activeEditorPane;
+			},
+			get activeEditor() {
+				return activeEditorPane?.input;
+			},
+			focus: () => {}
 		});
 
 		const pane = upcastPartial<IVisibleEditorPane>({
@@ -132,7 +161,7 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 			group,
 			scopedContextKeyService: paneContextKeyService,
 			getControl: () => undefined,
-			getId: () => 'workbench.editor.webviewEditor',
+			getId: () => 'workbench.editor.webviewEditor'
 		});
 		activeEditorPane = pane;
 
@@ -148,13 +177,19 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 			moves: [],
 			originalModel,
 			modifiedModel,
-			keep: async change => { kept.push(change); return true; },
-			undo: async change => { undone.push(change); return true; },
+			keep: async change => {
+				kept.push(change);
+				return true;
+			},
+			undo: async change => {
+				undone.push(change);
+				return true;
+			}
 		});
 
 		const entryState = observableValue('entryState', ModifiedFileEntryState.Modified);
 		const isBeingModified = observableValue<{ responseModel: undefined; undoStopId: undefined } | undefined>('isBeingModified', undefined);
-		const entry = new class extends mock<IModifiedFileEntry>() {
+		const entry = new (class extends mock<IModifiedFileEntry>() {
 			override readonly originalURI = originalModel.uri;
 			override readonly modifiedURI = modifiedModel.uri;
 			override readonly state = entryState;
@@ -171,7 +206,7 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 				}
 				return this._integration;
 			}
-		}();
+		})();
 
 		const navigation = store.add(new TestNavigation(modifiedModel));
 
@@ -195,7 +230,7 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 			setActivePane: (nextPane: IVisibleEditorPane | undefined) => {
 				activeEditorPane = nextPane;
 				onDidActiveEditorChange.fire({ editor: nextPane?.input });
-			},
+			}
 		};
 	}
 
@@ -279,16 +314,20 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 			scopedContextKeyService: splitGroupCtx,
 			onDidActiveEditorChange: Event.None,
 			onDidModelChange: Event.None,
-			get activeEditorPane() { return splitRef.pane; },
-			get activeEditor() { return ctx.input; },
-			focus: () => { },
+			get activeEditorPane() {
+				return splitRef.pane;
+			},
+			get activeEditor() {
+				return ctx.input;
+			},
+			focus: () => {}
 		});
 		const splitPane = upcastPartial<IVisibleEditorPane>({
 			input: ctx.input,
 			group: splitGroup,
 			scopedContextKeyService: splitPaneCtx,
 			getControl: () => undefined,
-			getId: () => 'workbench.editor.webviewEditor',
+			getId: () => 'workbench.editor.webviewEditor'
 		});
 		splitRef.pane = splitPane;
 		const integration2 = store.add(ctx.instantiation.createInstance(ChatEditingCustomTextEditorIntegration, ctx.entry, splitPane, ctx.diffObs));
@@ -306,26 +345,42 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 		// Switching tabs in the same pane to a second modified custom editor: inactive integration1 must not clobber integrationB.
 		const otherModel = store.add(createTextModel('a edited\nb', 'markdown', undefined, URI.file('/workspace/other.md')));
 		const otherOrig = store.add(createTextModel('a\nb', 'markdown', undefined, URI.parse('chat-editing-snapshot-text-model:/other.md')));
-		const otherWebview = upcastPartial<IOverlayWebview>({ onMessage: Event.None, dispose: () => { } });
-		const otherInput = store.add(ctx.instantiation.createInstance(CustomEditorInput, {
-			resource: otherModel.uri, viewType: 'vscode.markdown.editor', webviewTitle: undefined, preferredName: 'other.md', iconPath: undefined,
-		}, otherWebview, {}));
+		const otherWebview = upcastPartial<IOverlayWebview>({ onMessage: Event.None, dispose: () => {} });
+		const otherInput = store.add(
+			ctx.instantiation.createInstance(
+				CustomEditorInput,
+				{
+					resource: otherModel.uri,
+					viewType: 'vscode.markdown.editor',
+					webviewTitle: undefined,
+					preferredName: 'other.md',
+					iconPath: undefined
+				},
+				otherWebview,
+				{}
+			)
+		);
 		const otherNav = store.add(new TestNavigation(otherModel));
 		otherNav.setSelection(new Selection(1, 1, 1, 2));
 		otherInput.navigation = otherNav;
 		const otherChange = new DetailedLineRangeMapping(new LineRange(1, 2), new LineRange(1, 2), undefined);
 		const otherDiff = observableValue<IDocumentDiff2>('otherDiff', {
-			identical: false, quitEarly: false, changes: [otherChange], moves: [],
-			originalModel: otherOrig, modifiedModel: otherModel,
-			keep: async () => true, undo: async () => true,
+			identical: false,
+			quitEarly: false,
+			changes: [otherChange],
+			moves: [],
+			originalModel: otherOrig,
+			modifiedModel: otherModel,
+			keep: async () => true,
+			undo: async () => true
 		});
-		const otherEntry = new class extends mock<IModifiedFileEntry>() {
+		const otherEntry = new (class extends mock<IModifiedFileEntry>() {
 			override readonly originalURI = otherOrig.uri;
 			override readonly modifiedURI = otherModel.uri;
 			override readonly state = constObservable(ModifiedFileEntryState.Modified);
 			override readonly isCurrentlyBeingModifiedBy = constObservable(undefined);
 			override readonly lastModifyingRequestId = 'req-2';
-		}();
+		})();
 
 		// Switch pane input to otherInput
 		(ctx.pane as unknown as { input: CustomEditorInput }).input = otherInput;
@@ -341,17 +396,17 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 	});
 
 	test('rejects stale hunk mappings after a user edit while diff recomputation is pending', async () => {
-		const originalModel = store.add(createTextModel('header\nline 2\nline 3', 'markdown', undefined, URI.parse('chat-editing-snapshot-text-model:/stale.md')));
+		const originalModel = store.add(
+			createTextModel('header\nline 2\nline 3', 'markdown', undefined, URI.parse('chat-editing-snapshot-text-model:/stale.md'))
+		);
 		const modifiedModel = store.add(createTextModel('header\nline 2\nline 3', 'markdown', undefined, URI.file('/workspace/stale.md')));
 
-		const initialChange = new DetailedLineRangeMapping(
-			new LineRange(3, 4),
-			new LineRange(3, 4),
-			[new RangeMapping(new Range(3, 1, 3, 7), new Range(3, 1, 3, 14))]
-		);
+		const initialChange = new DetailedLineRangeMapping(new LineRange(3, 4), new LineRange(3, 4), [
+			new RangeMapping(new Range(3, 1, 3, 7), new Range(3, 1, 3, 14))
+		]);
 		let diffCallCount = 0;
 		const pendingDiff = new DeferredPromise<IDocumentDiff>();
-		const editorWorkerService = new class extends mock<IEditorWorkerService>() {
+		const editorWorkerService = new (class extends mock<IEditorWorkerService>() {
 			override async computeDiff(): Promise<IDocumentDiff | null> {
 				diffCallCount++;
 				if (diffCallCount === 1) {
@@ -359,20 +414,15 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 				}
 				return pendingDiff.p;
 			}
-		}();
-		const accessibilitySignalService = new class extends mock<IAccessibilitySignalService>() {
-			override async playSignal(): Promise<void> { }
-		}();
+		})();
+		const accessibilitySignalService = new (class extends mock<IAccessibilitySignalService>() {
+			override async playSignal(): Promise<void> {}
+		})();
 
 		const stateObs = observableValue('state', ModifiedFileEntryState.Modified);
-		const changeService = store.add(new ChatEditingTextModelChangeService(
-			originalModel,
-			modifiedModel,
-			stateObs,
-			undefined,
-			editorWorkerService,
-			accessibilitySignalService,
-		));
+		const changeService = store.add(
+			new ChatEditingTextModelChangeService(originalModel, modifiedModel, stateObs, undefined, editorWorkerService, accessibilitySignalService)
+		);
 
 		// Apply an agent edit on line 3 and let the first diff complete.
 		await changeService.resetDocumentValues(undefined, 'header\nline 2\nline 3 edited');
@@ -396,11 +446,14 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 		// Also verify integration does not advance when keep/undo rejects a stale hunk.
 		const ctx = createSetup({ isTextEditor: true });
 		ctx.input.navigation = ctx.navigation;
-		ctx.diffObs.set({
-			...ctx.diffObs.get(),
-			keep: async () => false,
-			undo: async () => false,
-		}, undefined);
+		ctx.diffObs.set(
+			{
+				...ctx.diffObs.get(),
+				keep: async () => false,
+				undo: async () => false
+			},
+			undefined
+		);
 		const integration = store.add(ctx.instantiation.createInstance(ChatEditingCustomTextEditorIntegration, ctx.entry, ctx.pane, ctx.diffObs));
 		integration.reveal(true);
 		const revealsBefore = ctx.navigation.revealed.length;
@@ -461,16 +514,16 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 		const ctx = createSetup({ isTextEditor: true });
 		ctx.input.navigation = ctx.navigation;
 
-		const session = new class extends mock<IChatEditingSession>() {
+		const session = new (class extends mock<IChatEditingSession>() {
 			override readonly isGlobalEditingSession = constObservable(true);
 			override readonly entries = constObservable<readonly IModifiedFileEntry[]>([ctx.entry]);
 			override readEntry(uri: URI): IModifiedFileEntry | undefined {
 				return uri.toString() === ctx.entry.modifiedURI.toString() ? ctx.entry : undefined;
 			}
-		}();
+		})();
 
 		ctx.instantiation.stub(IChatEditingService, {
-			editingSessionsObs: constObservable([session]),
+			editingSessionsObs: constObservable([session])
 		});
 
 		const container = mainWindow.document.createElement('div');
@@ -487,16 +540,16 @@ suite('ChatEditingCustomTextEditorIntegration', () => {
 	test('overlay does not attach to non-text custom editors without navigation', () => {
 		const ctx = createSetup({ isTextEditor: false });
 
-		const session = new class extends mock<IChatEditingSession>() {
+		const session = new (class extends mock<IChatEditingSession>() {
 			override readonly isGlobalEditingSession = constObservable(true);
 			override readonly entries = constObservable<readonly IModifiedFileEntry[]>([ctx.entry]);
 			override readEntry(uri: URI): IModifiedFileEntry | undefined {
 				return uri.toString() === ctx.entry.modifiedURI.toString() ? ctx.entry : undefined;
 			}
-		}();
+		})();
 
 		ctx.instantiation.stub(IChatEditingService, {
-			editingSessionsObs: constObservable([session]),
+			editingSessionsObs: constObservable([session])
 		});
 
 		const container = mainWindow.document.createElement('div');

@@ -18,16 +18,27 @@ import { MainThreadQuickOpen } from '../../browser/mainThreadQuickOpen.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadQuickOpen pending item lifetime', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createService(pickError?: Error) {
 		const operations: { close(): Promise<void>; accept(): Promise<void>; error(error: Error): Promise<void> }[] = [];
-		const quickInput = new class extends mock<IQuickInputService>() {
-			override pick<T extends IQuickPickItem>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: IPickOptions<T> & { canPickMany: true }): Promise<T[] | undefined>;
-			override pick<T extends IQuickPickItem>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: IPickOptions<T> & { canPickMany: false }): Promise<T | undefined>;
-			override pick<T extends IQuickPickItem>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: Omit<IPickOptions<T>, 'canPickMany'>): Promise<T | undefined>;
-			override pick<T extends IQuickPickItem>(picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[], options?: IPickOptions<T>): Promise<T | T[] | undefined> {
+		const quickInput = new (class extends mock<IQuickInputService>() {
+			override pick<T extends IQuickPickItem>(
+				picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+				options?: IPickOptions<T> & { canPickMany: true }
+			): Promise<T[] | undefined>;
+			override pick<T extends IQuickPickItem>(
+				picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+				options?: IPickOptions<T> & { canPickMany: false }
+			): Promise<T | undefined>;
+			override pick<T extends IQuickPickItem>(
+				picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+				options?: Omit<IPickOptions<T>, 'canPickMany'>
+			): Promise<T | undefined>;
+			override pick<T extends IQuickPickItem>(
+				picks: Promise<QuickPickInput<T>[]> | QuickPickInput<T>[],
+				options?: IPickOptions<T>
+			): Promise<T | T[] | undefined> {
 				if (pickError) {
 					throw pickError;
 				}
@@ -45,12 +56,17 @@ suite('MainThreadQuickOpen pending item lifetime', () => {
 				});
 				return result.p;
 			}
-		};
-		const service = store.add(new MainThreadQuickOpen(
-			SingleProxyRPCProtocol({ $onItemSelected() { } }), quickInput,
-			new class extends mock<ILabelService>() { }, new class extends mock<ICustomEditorLabelService>() { },
-			new class extends mock<IModelService>() { }, new class extends mock<ILanguageService>() { }
-		));
+		})();
+		const service = store.add(
+			new MainThreadQuickOpen(
+				SingleProxyRPCProtocol({ $onItemSelected() {} }),
+				quickInput,
+				new (class extends mock<ILabelService>() {})(),
+				new (class extends mock<ICustomEditorLabelService>() {})(),
+				new (class extends mock<IModelService>() {})(),
+				new (class extends mock<ILanguageService>() {})()
+			)
+		);
 		const pending = () => Object.keys(Reflect.get(service, '_items'));
 		return { service, operations, pending };
 	}
@@ -77,7 +93,10 @@ suite('MainThreadQuickOpen pending item lifetime', () => {
 		test(`preserves accepted items, multiple=${canPickMany}`, async () => {
 			const { service, operations, pending } = createService();
 			const result = service.$show(1, { canPickMany }, CancellationToken.None);
-			await service.$setItems(1, [{ label: 'first', handle: 3 }, { label: 'second', handle: 8 }]);
+			await service.$setItems(1, [
+				{ label: 'first', handle: 3 },
+				{ label: 'second', handle: 8 }
+			]);
 			assert.deepStrictEqual(pending(), []);
 			await operations[0].accept();
 			assert.deepStrictEqual(await result, canPickMany ? [3, 8] : 3);

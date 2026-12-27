@@ -93,43 +93,46 @@ suite('WebClientServer manifest', () => {
 		const configuredResponse = await requestManifest(createServer('/code/'), {}, '?v=1&tkn=synthetic');
 		const forwardedResponse = await requestManifest(createServer('/ignored'), { 'x-forwarded-prefix': '/tenant/code/' }, '?v=1');
 
-		assert.deepStrictEqual([
-			JSON.parse(configuredResponse.body).start_url,
-			JSON.parse(forwardedResponse.body).start_url
-		], ['/code/', '/tenant/code/']);
+		assert.deepStrictEqual([JSON.parse(configuredResponse.body).start_url, JSON.parse(forwardedResponse.body).start_url], ['/code/', '/tenant/code/']);
 	});
 
 	test('should not cache a manifest that depends on forwarded headers', async () => {
 		const response = await requestManifest(createServer('/code'), { 'x-forwarded-prefix': '/tenant/code' });
 
-		assert.deepStrictEqual({
-			statusCode: response.statusCode,
-			cacheControl: response.responseHeaders['Cache-Control'],
-			contentType: response.responseHeaders['Content-Type'],
-			etag: response.responseHeaders.Etag,
-			vary: response.responseHeaders.Vary
-		}, {
-			statusCode: 200,
-			cacheControl: 'no-store',
-			contentType: 'application/json',
-			etag: undefined,
-			vary: 'X-Forwarded-Prefix'
-		});
+		assert.deepStrictEqual(
+			{
+				statusCode: response.statusCode,
+				cacheControl: response.responseHeaders['Cache-Control'],
+				contentType: response.responseHeaders['Content-Type'],
+				etag: response.responseHeaders.Etag,
+				vary: response.responseHeaders.Vary
+			},
+			{
+				statusCode: 200,
+				cacheControl: 'no-store',
+				contentType: 'application/json',
+				etag: undefined,
+				vary: 'X-Forwarded-Prefix'
+			}
+		);
 	});
 
 	test('should keep serving other resources through the static handler', async () => {
 		const response = await requestResource(createServer('/code'), 'resources/server/code-192.png');
 
-		assert.deepStrictEqual({
-			statusCode: response.statusCode,
-			contentType: response.responseHeaders['Content-Type'],
-			hasEtag: typeof response.responseHeaders.Etag === 'string',
-			hasBody: response.body.length > 0
-		}, {
-			statusCode: 200,
-			contentType: 'image/png',
-			hasEtag: true,
-			hasBody: true
-		});
+		assert.deepStrictEqual(
+			{
+				statusCode: response.statusCode,
+				contentType: response.responseHeaders['Content-Type'],
+				hasEtag: typeof response.responseHeaders.Etag === 'string',
+				hasBody: response.body.length > 0
+			},
+			{
+				statusCode: 200,
+				contentType: 'image/png',
+				hasEtag: true,
+				hasBody: true
+			}
+		);
 	});
 });

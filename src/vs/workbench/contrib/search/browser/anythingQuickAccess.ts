@@ -4,12 +4,36 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/anythingQuickAccess.css';
-import { IQuickInputButton, IKeyMods, quickPickItemScorerAccessor, QuickPickItemScorerAccessor, IQuickPick, IQuickPickItemWithResource, QuickInputHideReason, IQuickInputService, IQuickPickSeparator } from '../../../../platform/quickinput/common/quickInput.js';
-import { IPickerQuickAccessItem, PickerQuickAccessProvider, TriggerAction, FastAndSlowPicks, Picks, PicksWithActive } from '../../../../platform/quickinput/browser/pickerQuickAccess.js';
+import {
+	IQuickInputButton,
+	IKeyMods,
+	quickPickItemScorerAccessor,
+	QuickPickItemScorerAccessor,
+	IQuickPick,
+	IQuickPickItemWithResource,
+	QuickInputHideReason,
+	IQuickInputService,
+	IQuickPickSeparator
+} from '../../../../platform/quickinput/common/quickInput.js';
+import {
+	IPickerQuickAccessItem,
+	PickerQuickAccessProvider,
+	TriggerAction,
+	FastAndSlowPicks,
+	Picks,
+	PicksWithActive
+} from '../../../../platform/quickinput/browser/pickerQuickAccess.js';
 import { prepareQuery, IPreparedQuery, createItemsByFuzzyScoreComparator, scoreItemFuzzy, FuzzyScorerCache } from '../../../../base/common/fuzzyScorer.js';
 import { IFileQueryBuilderOptions, QueryBuilder } from '../../../services/search/common/queryBuilder.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { getOutOfWorkspaceEditorResources, extractRangeFromFilter, getSearchNoResultsActions, IAnythingQuickAccessFileSearchDelegate, IAnythingQuickAccessProviderRunOptions, IWorkbenchSearchConfiguration } from '../common/search.js';
+import {
+	getOutOfWorkspaceEditorResources,
+	extractRangeFromFilter,
+	getSearchNoResultsActions,
+	IAnythingQuickAccessFileSearchDelegate,
+	IAnythingQuickAccessProviderRunOptions,
+	IWorkbenchSearchConfiguration
+} from '../common/search.js';
 import { ISearchService, ISearchComplete } from '../../../services/search/common/search.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { untildify } from '../../../../base/common/labels.js';
@@ -103,13 +127,11 @@ interface IAnythingPickState extends IDisposable {
 	set(picker: IQuickPick<IAnythingQuickPickItem, { useSeparators: true }>, useDefaultWorkspace: boolean): void;
 }
 
-
 export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnythingQuickPickItem> {
-
 	static PREFIX = '';
 
 	private static readonly NO_RESULTS_PICK: IAnythingQuickPickItem = {
-		label: localize('noAnythingResults', "No matching results")
+		label: localize('noAnythingResults', 'No matching results')
 	};
 
 	private static readonly MAX_RESULTS = 512;
@@ -160,7 +182,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		@INotificationService private readonly _notificationService: INotificationService,
 		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
 		@IExternalUriOpenerService private readonly _externalUriOpenerService: IExternalUriOpenerService,
-		@IMenuService private readonly menuService: IMenuService,
+		@IMenuService private readonly menuService: IMenuService
 	) {
 		super(AnythingQuickAccessProvider.PREFIX, {
 			canAcceptInBackground: true,
@@ -173,69 +195,76 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 			...this.options,
 			noResultsPick: filter => {
 				const query = filter.trim();
-				const action = this._offersNoResultsActions && query.length >= 3 ? getSearchNoResultsActions(this.menuService, this.contextKeyService, query)[0] : undefined;
+				const action =
+					this._offersNoResultsActions && query.length >= 3
+						? getSearchNoResultsActions(this.menuService, this.contextKeyService, query)[0]
+						: undefined;
 				return action
-					? { label: localize('anythingNoResultsAction', "{0}: {1}", action.label, query), description: action.tooltip || undefined, accept: () => action.run() }
+					? {
+							label: localize('anythingNoResultsAction', '{0}: {1}', action.label, query),
+							description: action.tooltip || undefined,
+							accept: () => action.run()
+						}
 					: AnythingQuickAccessProvider.NO_RESULTS_PICK;
-			},
+			}
 		};
 
-		this.pickState = this._register(new class extends Disposable {
+		this.pickState = this._register(
+			new (class extends Disposable {
+				picker: IQuickPick<IAnythingQuickPickItem, { useSeparators: true }> | undefined = undefined;
 
-			picker: IQuickPick<IAnythingQuickPickItem, { useSeparators: true }> | undefined = undefined;
+				editorViewState: PickerEditorState;
 
-			editorViewState: PickerEditorState;
+				scorerCache: FuzzyScorerCache = Object.create(null);
+				fileQueryCache: FileQueryCacheState | undefined = undefined;
 
-			scorerCache: FuzzyScorerCache = Object.create(null);
-			fileQueryCache: FileQueryCacheState | undefined = undefined;
+				lastOriginalFilter: string | undefined = undefined;
+				lastFilter: string | undefined = undefined;
+				lastRange: IRange | undefined = undefined;
 
-			lastOriginalFilter: string | undefined = undefined;
-			lastFilter: string | undefined = undefined;
-			lastRange: IRange | undefined = undefined;
+				lastGlobalPicks: PicksWithActive<IAnythingQuickPickItem> | undefined = undefined;
 
-			lastGlobalPicks: PicksWithActive<IAnythingQuickPickItem> | undefined = undefined;
+				isQuickNavigating: boolean | undefined = undefined;
 
-			isQuickNavigating: boolean | undefined = undefined;
-
-			constructor(
-				private readonly provider: AnythingQuickAccessProvider,
-				instantiationService: IInstantiationService
-			) {
-				super();
-				this.editorViewState = this._register(instantiationService.createInstance(PickerEditorState));
-			}
-
-			set(picker: IQuickPick<IAnythingQuickPickItem, { useSeparators: true }>, useDefaultWorkspace: boolean): void {
-
-				// Picker for this run
-				this.picker = picker;
-				Event.once(picker.onDispose)(() => {
-					if (picker === this.picker) {
-						this.picker = undefined; // clear the picker when disposed to not keep it in memory for too long
-					}
-				});
-
-				// Caches
-				const isQuickNavigating = !!picker.quickNavigate;
-				if (!isQuickNavigating) {
-					if (useDefaultWorkspace) {
-						this.fileQueryCache = this.provider.createFileQueryCache();
-					} else {
-						this.fileQueryCache?.dispose();
-						this.fileQueryCache = undefined;
-					}
-					this.scorerCache = Object.create(null);
+				constructor(
+					private readonly provider: AnythingQuickAccessProvider,
+					instantiationService: IInstantiationService
+				) {
+					super();
+					this.editorViewState = this._register(instantiationService.createInstance(PickerEditorState));
 				}
 
-				// Other
-				this.isQuickNavigating = isQuickNavigating;
-				this.lastOriginalFilter = undefined;
-				this.lastFilter = undefined;
-				this.lastRange = undefined;
-				this.lastGlobalPicks = undefined;
-				this.editorViewState.reset();
-			}
-		}(this, instantiationService));
+				set(picker: IQuickPick<IAnythingQuickPickItem, { useSeparators: true }>, useDefaultWorkspace: boolean): void {
+					// Picker for this run
+					this.picker = picker;
+					Event.once(picker.onDispose)(() => {
+						if (picker === this.picker) {
+							this.picker = undefined; // clear the picker when disposed to not keep it in memory for too long
+						}
+					});
+
+					// Caches
+					const isQuickNavigating = !!picker.quickNavigate;
+					if (!isQuickNavigating) {
+						if (useDefaultWorkspace) {
+							this.fileQueryCache = this.provider.createFileQueryCache();
+						} else {
+							this.fileQueryCache?.dispose();
+							this.fileQueryCache = undefined;
+						}
+						this.scorerCache = Object.create(null);
+					}
+
+					// Other
+					this.isQuickNavigating = isQuickNavigating;
+					this.lastOriginalFilter = undefined;
+					this.lastFilter = undefined;
+					this.lastRange = undefined;
+					this.lastGlobalPicks = undefined;
+					this.editorViewState.reset();
+				}
+			})(this, instantiationService)
+		);
 
 		this.fileQueryBuilder = this.instantiationService.createInstance(QueryBuilder);
 		this.workspaceSymbolsQuickAccess = this._register(instantiationService.createInstance(SymbolsQuickAccessProvider));
@@ -257,7 +286,11 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		};
 	}
 
-	override provide(picker: IQuickPick<IAnythingQuickPickItem, { useSeparators: true }>, token: CancellationToken, runOptions?: IAnythingQuickAccessProviderRunOptions): IDisposable {
+	override provide(
+		picker: IQuickPick<IAnythingQuickPickItem, { useSeparators: true }>,
+		token: CancellationToken,
+		runOptions?: IAnythingQuickAccessProviderRunOptions
+	): IDisposable {
 		const disposables = new DisposableStore();
 
 		// Update the pick state for this run
@@ -267,27 +300,30 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 		// Add editor decorations for active editor symbol picks
 		const editorDecorationsDisposable = disposables.add(new MutableDisposable());
-		disposables.add(picker.onDidChangeActive(() => {
+		disposables.add(
+			picker.onDidChangeActive(() => {
+				// Clear old decorations
+				editorDecorationsDisposable.value = undefined;
 
-			// Clear old decorations
-			editorDecorationsDisposable.value = undefined;
-
-			// Add new decoration if editor symbol is active
-			const [item] = picker.activeItems;
-			if (isEditorSymbolQuickPickItem(item)) {
-				editorDecorationsDisposable.value = this.decorateAndRevealSymbolRange(item);
-			}
-		}));
+				// Add new decoration if editor symbol is active
+				const [item] = picker.activeItems;
+				if (isEditorSymbolQuickPickItem(item)) {
+					editorDecorationsDisposable.value = this.decorateAndRevealSymbolRange(item);
+				}
+			})
+		);
 
 		// Restore view state upon cancellation if we changed it
 		// but only when the picker was closed via explicit user
 		// gesture and not e.g. when focus was lost because that
 		// could mean the user clicked into the editor directly.
-		disposables.add(Event.once(picker.onDidHide)(({ reason }) => {
-			if (reason === QuickInputHideReason.Gesture) {
-				this.pickState.editorViewState.restore();
-			}
-		}));
+		disposables.add(
+			Event.once(picker.onDidHide)(({ reason }) => {
+				if (reason === QuickInputHideReason.Gesture) {
+					this.pickState.editorViewState.restore();
+				}
+			})
+		);
 
 		// Start picker
 		disposables.add(super.provide(picker, token, runOptions));
@@ -318,14 +354,19 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		return toDisposable(() => this.clearDecorations(activeEditorControl));
 	}
 
-	protected _getPicks(originalFilter: string, disposables: DisposableStore, token: CancellationToken, runOptions?: IAnythingQuickAccessProviderRunOptions): Picks<IAnythingQuickPickItem> | Promise<Picks<IAnythingQuickPickItem>> | FastAndSlowPicks<IAnythingQuickPickItem> | null {
+	protected _getPicks(
+		originalFilter: string,
+		disposables: DisposableStore,
+		token: CancellationToken,
+		runOptions?: IAnythingQuickAccessProviderRunOptions
+	): Picks<IAnythingQuickPickItem> | Promise<Picks<IAnythingQuickPickItem>> | FastAndSlowPicks<IAnythingQuickPickItem> | null {
 		if (runOptions?.filesOnly) {
 			return this.getAdditionalPicks(
 				prepareQuery(originalFilter),
 				new ResourceMap<boolean>(uri => this.uriIdentityService.extUri.getComparisonKey(uri)),
 				false,
 				token,
-				runOptions,
+				runOptions
 			);
 		}
 
@@ -377,7 +418,8 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		const activePick = this.pickState.picker?.activeItems[0];
 		if (picks && activePick) {
 			const activePickIsEditorSymbol = isEditorSymbolQuickPickItem(activePick);
-			const activePickIsNoResultsInEditorSymbols = activePick === AnythingQuickAccessProvider.NO_RESULTS_PICK && filter.indexOf(GotoSymbolQuickAccessProvider.PREFIX) >= 0;
+			const activePickIsNoResultsInEditorSymbols =
+				activePick === AnythingQuickAccessProvider.NO_RESULTS_PICK && filter.indexOf(GotoSymbolQuickAccessProvider.PREFIX) >= 0;
 			if (!activePickIsEditorSymbol && !activePickIsNoResultsInEditorSymbols) {
 				this.pickState.lastGlobalPicks = {
 					items: picks,
@@ -428,16 +470,25 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 				}
 			}
 		} catch {
-			return Promise.resolve([{
-				label: localize('invalidQuickOpenLink', "Invalid Link"),
-				description: localize('invalidQuickOpenLinkDescription', "Enter a valid link to open it from Quick Open.")
-			}]);
+			return Promise.resolve([
+				{
+					label: localize('invalidQuickOpenLink', 'Invalid Link'),
+					description: localize('invalidQuickOpenLinkDescription', 'Enter a valid link to open it from Quick Open.')
+				}
+			]);
 		}
 
 		const sourceGroup = this._linkSourceGroup ?? this._editorGroupsService.activeGroup.id;
-		const open = async (openWith: (options: OpenInternalOptions) => Promise<boolean>, keyMods: IKeyMods, inBackground: boolean, forceOpenSideBySide = false): Promise<void> => {
+		const open = async (
+			openWith: (options: OpenInternalOptions) => Promise<boolean>,
+			keyMods: IKeyMods,
+			inBackground: boolean,
+			forceOpenSideBySide = false
+		): Promise<void> => {
 			try {
-				const openToSide = this._editorGroupsService.supportsSplitting && (keyMods.alt || (this.configuration.openEditorPinned && keyMods.ctrlCmd) || forceOpenSideBySide);
+				const openToSide =
+					this._editorGroupsService.supportsSplitting &&
+					(keyMods.alt || (this.configuration.openEditorPinned && keyMods.ctrlCmd) || forceOpenSideBySide);
 				if (openToSide) {
 					await this.pickState.editorViewState.restore();
 					if (this._editorGroupsService.getGroup(sourceGroup)) {
@@ -454,21 +505,39 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 					}
 				});
 				if (!handled) {
-					this._notificationService.warn(localize('quickOpenLinkNotOpened', "The link could not be opened. It may be unsupported or opening it was canceled."));
+					this._notificationService.warn(
+						localize('quickOpenLinkNotOpened', 'The link could not be opened. It may be unsupported or opening it was canceled.')
+					);
 				}
 			} catch (error) {
 				this._notificationService.error(error);
 			}
 		};
 
-		const openToSideKeybinding = this.keybindingService.resolveKeybinding(decodeKeybinding(KeyMod.Alt | KeyCode.Enter, OS)!).at(0)?.getLabel();
+		const openToSideKeybinding = this.keybindingService
+			.resolveKeybinding(decodeKeybinding(KeyMod.Alt | KeyCode.Enter, OS)!)
+			.at(0)
+			?.getLabel();
 		const openToSideButton: IQuickInputButton = {
 			iconClass: ThemeIcon.asClassName(this.configuration.openSideBySideDirection === 'right' ? Codicon.splitHorizontal : Codicon.splitVertical),
-			tooltip: this.configuration.openSideBySideDirection === 'right'
-				? localize({ key: 'openLinkToSide', comment: ['{0} is a keyboard shortcut, such as Alt+Enter'] }, "Open to the Side ({0})", openToSideKeybinding)
-				: localize({ key: 'openLinkToBottom', comment: ['{0} is a keyboard shortcut, such as Alt+Enter'] }, "Open to the Bottom ({0})", openToSideKeybinding)
+			tooltip:
+				this.configuration.openSideBySideDirection === 'right'
+					? localize(
+							{ key: 'openLinkToSide', comment: ['{0} is a keyboard shortcut, such as Alt+Enter'] },
+							'Open to the Side ({0})',
+							openToSideKeybinding
+						)
+					: localize(
+							{ key: 'openLinkToBottom', comment: ['{0} is a keyboard shortcut, such as Alt+Enter'] },
+							'Open to the Bottom ({0})',
+							openToSideKeybinding
+						)
 		};
-		const createPick = (label: string, description: string | undefined, openWith: (options: OpenInternalOptions) => Promise<boolean>): IAnythingQuickPickItem => ({
+		const createPick = (
+			label: string,
+			description: string | undefined,
+			openWith: (options: OpenInternalOptions) => Promise<boolean>
+		): IAnythingQuickPickItem => ({
 			resource,
 			label: `$(link-external) ${label}`,
 			description,
@@ -489,11 +558,17 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 			}
 
 			if (handlers.length === 0) {
-				return [createPick(localize('openQuickOpenLink', "Open Link"), filter, options => this._openerService.open(filter, { ...options, allowContributedOpeners: true }))];
+				return [
+					createPick(localize('openQuickOpenLink', 'Open Link'), filter, options =>
+						this._openerService.open(filter, { ...options, allowContributedOpeners: true })
+					)
+				];
 			}
 			return [
-				{ type: 'separator', label: localize('openQuickOpenLinkWith', "open link") },
-				...handlers.map(handler => createPick(handler.label, handler.isDefault ? localize('openQuickOpenLinkDefault', "Default") : undefined, options => handler.open(options))),
+				{ type: 'separator', label: localize('openQuickOpenLinkWith', 'open link') },
+				...handlers.map(handler =>
+					createPick(handler.label, handler.isDefault ? localize('openQuickOpenLinkDefault', 'Default') : undefined, options => handler.open(options))
+				)
 			];
 		};
 		return getPicks();
@@ -553,7 +628,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		}
 		if (this.pickState.isQuickNavigating) {
 			if (picks.length > 0) {
-				picks.push({ type: 'separator', label: localize('recentlyOpenedSeparator', "recently opened") } satisfies IQuickPickSeparator);
+				picks.push({ type: 'separator', label: localize('recentlyOpenedSeparator', 'recently opened') } satisfies IQuickPickSeparator);
 			}
 			picks = historyEditorPicks;
 		} else {
@@ -561,19 +636,17 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 				picks.push(...this.getHelpPicks(query, token, options));
 			}
 			if (historyEditorPicks.length !== 0) {
-				picks.push({ type: 'separator', label: localize('recentlyOpenedSeparator', "recently opened") } satisfies IQuickPickSeparator);
+				picks.push({ type: 'separator', label: localize('recentlyOpenedSeparator', 'recently opened') } satisfies IQuickPickSeparator);
 				picks.push(...historyEditorPicks);
 			}
 		}
 
 		return {
-
 			// Fast picks: help (if included) & editor history
-			picks: options.filter ? picks.filter((p) => options.filter?.(p)) : picks,
+			picks: options.filter ? picks.filter(p => options.filter?.(p)) : picks,
 
 			// Slow picks: files and symbols
 			additionalPicks: (async (): Promise<Picks<IAnythingQuickPickItem>> => {
-
 				// Exclude any result that is already present in editor history.
 				const additionalPicksExcludes = new ResourceMap<boolean>(uri => this.uriIdentityService.extUri.getComparisonKey(uri));
 				for (const historyEditorPick of historyEditorPicks) {
@@ -584,16 +657,23 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 				let additionalPicks = await this.getAdditionalPicks(query, additionalPicksExcludes, Boolean(this.configuration?.includeSymbols), token);
 				if (options.filter) {
-					additionalPicks = additionalPicks.filter((p) => options.filter?.(p));
+					additionalPicks = additionalPicks.filter(p => options.filter?.(p));
 				}
 				if (token.isCancellationRequested) {
 					return [];
 				}
 
-				return additionalPicks.length > 0 ? [
-					{ type: 'separator', label: this.configuration.includeSymbols ? localize('fileAndSymbolResultsSeparator', "file and symbol results") : localize('fileResultsSeparator', "file results") },
-					...additionalPicks
-				] : [];
+				return additionalPicks.length > 0
+					? [
+							{
+								type: 'separator',
+								label: this.configuration.includeSymbols
+									? localize('fileAndSymbolResultsSeparator', 'file and symbol results')
+									: localize('fileResultsSeparator', 'file results')
+							},
+							...additionalPicks
+						]
+					: [];
 			})(),
 
 			// allow some time to merge files and symbols to reduce flickering
@@ -601,8 +681,13 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		};
 	}
 
-	private async getAdditionalPicks(query: IPreparedQuery, excludes: ResourceMap<boolean>, includeSymbols: boolean, token: CancellationToken, runOptions?: IAnythingQuickAccessProviderRunOptions): Promise<Array<IAnythingQuickPickItem>> {
-
+	private async getAdditionalPicks(
+		query: IPreparedQuery,
+		excludes: ResourceMap<boolean>,
+		includeSymbols: boolean,
+		token: CancellationToken,
+		runOptions?: IAnythingQuickAccessProviderRunOptions
+	): Promise<Array<IAnythingQuickPickItem>> {
 		// Resolve file and symbol picks (if enabled)
 		const [filePicks, symbolPicks] = await Promise.all([
 			this.getFilePicks(query, excludes, token, runOptions),
@@ -623,7 +708,6 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		// Perform filtering
 		const filteredAnythingPicks: IAnythingQuickPickItem[] = [];
 		for (const anythingPick of sortedAnythingPicks) {
-
 			// Always preserve any existing highlights (e.g. from workspace symbols)
 			if (anythingPick.highlights) {
 				filteredAnythingPicks.push(anythingPick);
@@ -631,7 +715,13 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 			// Otherwise, do the scoring and matching here
 			else {
-				const { score, labelMatch, descriptionMatch } = scoreItemFuzzy(anythingPick, query, true, quickPickItemScorerAccessor, this.pickState.scorerCache);
+				const { score, labelMatch, descriptionMatch } = scoreItemFuzzy(
+					anythingPick,
+					query,
+					true,
+					quickPickItemScorerAccessor,
+					this.pickState.scorerCache
+				);
 				if (!score) {
 					continue;
 				}
@@ -647,7 +737,6 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 		return filteredAnythingPicks;
 	}
-
 
 	//#region Editor History
 
@@ -676,7 +765,13 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 			const editorHistoryPick = this.createAnythingPick(editor, configuration);
 
-			const { score, labelMatch, descriptionMatch } = scoreItemFuzzy(editorHistoryPick, query, false, editorHistoryScorerAccessor, this.pickState.scorerCache);
+			const { score, labelMatch, descriptionMatch } = scoreItemFuzzy(
+				editorHistoryPick,
+				query,
+				false,
+				editorHistoryScorerAccessor,
+				this.pickState.scorerCache
+			);
 			if (!score) {
 				continue; // exclude editors not matching query
 			}
@@ -700,7 +795,6 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 	//#endregion
 
-
 	//#region File Search
 
 	private readonly fileQueryDelayer = this._register(new ThrottledDelayer<URI[]>(AnythingQuickAccessProvider.TYPING_SEARCH_DELAY));
@@ -716,7 +810,12 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		).load();
 	}
 
-	private async getFilePicks(query: IPreparedQuery, excludes: ResourceMap<boolean>, token: CancellationToken, runOptions?: IAnythingQuickAccessProviderRunOptions): Promise<Array<IAnythingQuickPickItem>> {
+	private async getFilePicks(
+		query: IPreparedQuery,
+		excludes: ResourceMap<boolean>,
+		token: CancellationToken,
+		runOptions?: IAnythingQuickAccessProviderRunOptions
+	): Promise<Array<IAnythingQuickPickItem>> {
 		if (!query.normalized) {
 			return [];
 		}
@@ -779,7 +878,6 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		}
 
 		const [fileSearchResults, relativePathFileResults] = await Promise.all([
-
 			// File search: this is a search over all files of the workspace using the provided pattern
 			this.getFileSearchResults(query, token),
 
@@ -806,14 +904,14 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 			relativePathFileResultsMap.set(relativePathFileResult, true);
 		}
 
-		return [
-			...fileSearchResults.filter(result => !relativePathFileResultsMap.has(result)),
-			...relativePathFileResults
-		];
+		return [...fileSearchResults.filter(result => !relativePathFileResultsMap.has(result)), ...relativePathFileResults];
 	}
 
-	private async getFileSearchResults(query: IPreparedQuery, token: CancellationToken, search: IAnythingQuickAccessFileSearchDelegate['search'] = (filePattern, token) => this.doGetFileSearchResults(filePattern, token)): Promise<URI[]> {
-
+	private async getFileSearchResults(
+		query: IPreparedQuery,
+		token: CancellationToken,
+		search: IAnythingQuickAccessFileSearchDelegate['search'] = (filePattern, token) => this.doGetFileSearchResults(filePattern, token)
+	): Promise<URI[]> {
 		// filePattern for search depends on the number of queries in input:
 		// - with multiple: only take the first one and let the filter later drop non-matching results
 		// - with single: just take the original in full
@@ -862,15 +960,19 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 	private doGetFileSearchResults(filePattern: string, token: CancellationToken): Promise<ISearchComplete> {
 		const start = Date.now();
-		return this.searchService.fileSearch(
-			this.fileQueryBuilder.file(
-				this.contextService.getWorkspace().folders,
-				this.getFileQueryOptions({
-					filePattern,
-					cacheKey: this.pickState.fileQueryCache?.cacheKey,
-					maxResults: AnythingQuickAccessProvider.MAX_RESULTS,
-				})
-			), token).finally(() => {
+		return this.searchService
+			.fileSearch(
+				this.fileQueryBuilder.file(
+					this.contextService.getWorkspace().folders,
+					this.getFileQueryOptions({
+						filePattern,
+						cacheKey: this.pickState.fileQueryCache?.cacheKey,
+						maxResults: AnythingQuickAccessProvider.MAX_RESULTS
+					})
+				),
+				token
+			)
+			.finally(() => {
 				this.logService.trace(`QuickAccess fileSearch ${Date.now() - start}ms`);
 			});
 	}
@@ -941,11 +1043,7 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 					break;
 				}
 
-				const resource = toLocalResource(
-					folder.toResource(query.original),
-					this.environmentService.remoteAuthority,
-					this.pathService.defaultUriScheme
-				);
+				const resource = toLocalResource(folder.toResource(query.original), this.environmentService.remoteAuthority, this.pathService.defaultUriScheme);
 
 				try {
 					const stat = await this.fileService.stat(resource);
@@ -990,37 +1088,40 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		}
 
 		type IHelpAnythingQuickPickItem = IAnythingQuickPickItem & { commandCenterOrder: number };
-		const providers: IHelpAnythingQuickPickItem[] = this.lazyRegistry.value.getQuickAccessProviders(this.contextKeyService)
+		const providers: IHelpAnythingQuickPickItem[] = this.lazyRegistry.value
+			.getQuickAccessProviders(this.contextKeyService)
 			.filter(p => p.helpEntries.some(h => h.commandCenterOrder !== undefined))
-			.flatMap(provider => provider.helpEntries
-				.filter(h => h.commandCenterOrder !== undefined)
-				.map(helpEntry => {
-					const providerSpecificOptions: IAnythingQuickAccessProviderRunOptions | undefined = {
-						...runOptions,
-						includeHelp: provider.prefix === AnythingQuickAccessProvider.PREFIX ? false : runOptions?.includeHelp
-					};
+			.flatMap(provider =>
+				provider.helpEntries
+					.filter(h => h.commandCenterOrder !== undefined)
+					.map(helpEntry => {
+						const providerSpecificOptions: IAnythingQuickAccessProviderRunOptions | undefined = {
+							...runOptions,
+							includeHelp: provider.prefix === AnythingQuickAccessProvider.PREFIX ? false : runOptions?.includeHelp
+						};
 
-					const label = helpEntry.commandCenterLabel ?? helpEntry.description;
-					return {
-						label,
-						description: helpEntry.prefix ?? provider.prefix,
-						commandCenterOrder: helpEntry.commandCenterOrder!,
-						keybinding: helpEntry.commandId ? this.keybindingService.lookupKeybinding(helpEntry.commandId) : undefined,
-						ariaLabel: localize('helpPickAriaLabel', "{0}, {1}", label, helpEntry.description),
-						accept: () => {
-							this.quickInputService.quickAccess.show(provider.prefix, {
-								preserveValue: true,
-								providerOptions: providerSpecificOptions
-							});
-						}
-					};
-				}));
+						const label = helpEntry.commandCenterLabel ?? helpEntry.description;
+						return {
+							label,
+							description: helpEntry.prefix ?? provider.prefix,
+							commandCenterOrder: helpEntry.commandCenterOrder!,
+							keybinding: helpEntry.commandId ? this.keybindingService.lookupKeybinding(helpEntry.commandId) : undefined,
+							ariaLabel: localize('helpPickAriaLabel', '{0}, {1}', label, helpEntry.description),
+							accept: () => {
+								this.quickInputService.quickAccess.show(provider.prefix, {
+									preserveValue: true,
+									providerOptions: providerSpecificOptions
+								});
+							}
+						};
+					})
+			);
 
 		// TODO: There has to be a better place for this, but it's the first time we are adding a non-quick access provider
 		// to the command center, so for now, let's do this.
 		if (this.quickChatService.enabled) {
 			providers.push({
-				label: localize('chat', "Open Quick Chat"),
+				label: localize('chat', 'Open Quick Chat'),
 				commandCenterOrder: 30,
 				keybinding: this.keybindingService.lookupKeybinding(ASK_QUICK_QUESTION_ACTION_ID),
 				accept: () => this.quickChatService.toggle()
@@ -1038,24 +1139,27 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 	private async getWorkspaceSymbolPicks(query: IPreparedQuery, includeSymbols: boolean, token: CancellationToken): Promise<Array<IAnythingQuickPickItem>> {
 		if (
-			!query.normalized ||	// we need a value for search for
-			!includeSymbols ||		// we need to enable symbols in search
-			this.pickState.lastRange				// a range is an indicator for just searching for files
+			!query.normalized || // we need a value for search for
+			!includeSymbols || // we need to enable symbols in search
+			this.pickState.lastRange // a range is an indicator for just searching for files
 		) {
 			return [];
 		}
 
 		// Delegate to the existing symbols quick access
 		// but skip local results and also do not score
-		return this.workspaceSymbolsQuickAccess.getSymbolPicks(query.original, {
-			skipLocal: true,
-			skipSorting: true,
-			delay: AnythingQuickAccessProvider.TYPING_SEARCH_DELAY
-		}, token);
+		return this.workspaceSymbolsQuickAccess.getSymbolPicks(
+			query.original,
+			{
+				skipLocal: true,
+				skipSorting: true,
+				delay: AnythingQuickAccessProvider.TYPING_SEARCH_DELAY
+			},
+			token
+		);
 	}
 
 	//#endregion
-
 
 	//#region Editor Symbols (if narrowing down into a global pick via `@`)
 
@@ -1078,7 +1182,10 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 			return null; // we need a resource that we can resolve
 		}
 
-		if (activeGlobalPick.label.includes(GotoSymbolQuickAccessProvider.PREFIX) || activeGlobalPick.description?.includes(GotoSymbolQuickAccessProvider.PREFIX)) {
+		if (
+			activeGlobalPick.label.includes(GotoSymbolQuickAccessProvider.PREFIX) ||
+			activeGlobalPick.description?.includes(GotoSymbolQuickAccessProvider.PREFIX)
+		) {
 			if (filterSegments.length < 3) {
 				return null; // require at least 2 `@` if our active pick contains `@` in label or description
 			}
@@ -1087,11 +1194,15 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		return this.doGetEditorSymbolPicks(activeGlobalPick, activeGlobalResource, filter, disposables, token);
 	}
 
-	private async doGetEditorSymbolPicks(activeGlobalPick: IAnythingQuickPickItem, activeGlobalResource: URI, filter: string, disposables: DisposableStore, token: CancellationToken): Promise<Picks<IAnythingQuickPickItem>> {
-
+	private async doGetEditorSymbolPicks(
+		activeGlobalPick: IAnythingQuickPickItem,
+		activeGlobalResource: URI,
+		filter: string,
+		disposables: DisposableStore,
+		token: CancellationToken
+	): Promise<Picks<IAnythingQuickPickItem>> {
 		// Bring the editor to front to review symbols to go to
 		try {
-
 			// we must remember our current view state to be able to restore
 			this.pickState.editorViewState.set();
 
@@ -1124,13 +1235,18 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 		}
 
 		// Ask provider for editor symbols
-		const editorSymbolPicks = (await this.editorSymbolsQuickAccess.getSymbolPicks(model, filter, { extraContainerLabel: stripIcons(activeGlobalPick.label) }, disposables, token));
+		const editorSymbolPicks = await this.editorSymbolsQuickAccess.getSymbolPicks(
+			model,
+			filter,
+			{ extraContainerLabel: stripIcons(activeGlobalPick.label) },
+			disposables,
+			token
+		);
 		if (token.isCancellationRequested) {
 			return [];
 		}
 
 		return editorSymbolPicks.map(editorSymbolPick => {
-
 			// Preserve separators
 			if (editorSymbolPick.type === 'separator') {
 				return editorSymbolPick;
@@ -1146,7 +1262,13 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 					return TriggerAction.CLOSE_PICKER;
 				},
-				accept: (keyMods, event) => this.openAnything(activeGlobalResource, { keyMods, range: editorSymbolPick.range?.selection, preserveFocus: event.inBackground, forcePinned: event.inBackground })
+				accept: (keyMods, event) =>
+					this.openAnything(activeGlobalResource, {
+						keyMods,
+						range: editorSymbolPick.range?.selection,
+						preserveFocus: event.inBackground,
+						forcePinned: event.inBackground
+					})
 			};
 		});
 	}
@@ -1161,10 +1283,14 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 	//#endregion
 
-
 	//#region Helpers
 
-	private createAnythingPick(resourceOrEditor: URI | EditorInput | IResourceEditorInput, configuration: { openSideBySideDirection: 'right' | 'down' | undefined }, fileSearchDelegate?: IAnythingQuickAccessFileSearchDelegate, includeOpenToSideButton = true): IAnythingQuickPickItem {
+	private createAnythingPick(
+		resourceOrEditor: URI | EditorInput | IResourceEditorInput,
+		configuration: { openSideBySideDirection: 'right' | 'down' | undefined },
+		fileSearchDelegate?: IAnythingQuickAccessFileSearchDelegate,
+		includeOpenToSideButton = true
+	): IAnythingQuickPickItem {
 		const showOpenToSideButton = includeOpenToSideButton && this._editorGroupsService.supportsSplitting;
 		const isEditorHistoryEntry = !URI.isUri(resourceOrEditor);
 
@@ -1203,18 +1329,20 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 			if (showOpenToSideButton) {
 				buttons.push({
-					iconClass: openSideBySideDirection === 'right' ? ThemeIcon.asClassName(Codicon.splitHorizontal) : ThemeIcon.asClassName(Codicon.splitVertical),
-					tooltip: openSideBySideDirection === 'right' ?
-						localize({ key: 'openToSide', comment: ['Open this file in a split editor on the left/right side'] }, "Open to the Side") :
-						localize({ key: 'openToBottom', comment: ['Open this file in a split editor on the bottom'] }, "Open to the Bottom")
+					iconClass:
+						openSideBySideDirection === 'right' ? ThemeIcon.asClassName(Codicon.splitHorizontal) : ThemeIcon.asClassName(Codicon.splitVertical),
+					tooltip:
+						openSideBySideDirection === 'right'
+							? localize({ key: 'openToSide', comment: ['Open this file in a split editor on the left/right side'] }, 'Open to the Side')
+							: localize({ key: 'openToBottom', comment: ['Open this file in a split editor on the bottom'] }, 'Open to the Bottom')
 				});
 			}
 
 			// Remove from History
 			if (isEditorHistoryEntry) {
 				buttons.push({
-					iconClass: isDirty ? ('dirty-anything ' + ThemeIcon.asClassName(Codicon.circleFilled)) : ThemeIcon.asClassName(Codicon.close),
-					tooltip: localize('closeEditor', "Remove from Recently Opened"),
+					iconClass: isDirty ? 'dirty-anything ' + ThemeIcon.asClassName(Codicon.circleFilled) : ThemeIcon.asClassName(Codicon.close),
+					tooltip: localize('closeEditor', 'Remove from Recently Opened'),
 					alwaysVisible: isDirty
 				});
 			}
@@ -1226,11 +1354,15 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 			resource,
 			editor: !URI.isUri(resourceOrEditor) ? resourceOrEditor : undefined,
 			label,
-			ariaLabel: isDirty ? localize('filePickAriaLabelDirty', "{0} unsaved changes", labelAndDescription) : labelAndDescription,
+			ariaLabel: isDirty ? localize('filePickAriaLabelDirty', '{0} unsaved changes', labelAndDescription) : labelAndDescription,
 			description,
 			iconPath: URI.isUri(icon) ? { dark: icon } : undefined,
-			get iconClasses() { return iconClassesValue.value; },
-			get buttons() { return buttonsValue.value; },
+			get iconClasses() {
+				return iconClassesValue.value;
+			},
+			get buttons() {
+				return buttonsValue.value;
+			},
 			trigger: (buttonIndex, keyMods) => {
 				if (showOpenToSideButton && buttonIndex === 0) {
 					this.openAnything(resourceOrEditor, { keyMods, range: this.pickState.lastRange, forceOpenSideBySide: true });
@@ -1247,7 +1379,13 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 
 				return TriggerAction.NO_ACTION;
 			},
-			accept: (keyMods, event) => this.openAnything(resourceOrEditor, { keyMods, range: this.pickState.lastRange, preserveFocus: event.inBackground, forcePinned: event.inBackground }),
+			accept: (keyMods, event) =>
+				this.openAnything(resourceOrEditor, {
+					keyMods,
+					range: this.pickState.lastRange,
+					preserveFocus: event.inBackground,
+					forcePinned: event.inBackground
+				}),
 			attach: (keyMods, event) => {
 				// Only support adding context to chat when shift is pressed
 				if (keyMods.shift) {
@@ -1259,13 +1397,20 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 				}
 
 				// Fallback to accept behavior.
-				this.openAnything(resourceOrEditor, { keyMods, range: this.pickState.lastRange, preserveFocus: event.inBackground, forcePinned: event.inBackground });
+				this.openAnything(resourceOrEditor, {
+					keyMods,
+					range: this.pickState.lastRange,
+					preserveFocus: event.inBackground,
+					forcePinned: event.inBackground
+				});
 			}
 		};
 	}
 
-	private async openAnything(resourceOrEditor: URI | EditorInput | IResourceEditorInput, options: { keyMods?: IKeyMods; preserveFocus?: boolean; range?: IRange; forceOpenSideBySide?: boolean; forcePinned?: boolean }): Promise<void> {
-
+	private async openAnything(
+		resourceOrEditor: URI | EditorInput | IResourceEditorInput,
+		options: { keyMods?: IKeyMods; preserveFocus?: boolean; range?: IRange; forceOpenSideBySide?: boolean; forcePinned?: boolean }
+	): Promise<void> {
 		// Craft some editor options based on quick access usage
 		const editorOptions: ITextEditorOptions = {
 			preserveFocus: options.preserveFocus,
@@ -1273,7 +1418,9 @@ export class AnythingQuickAccessProvider extends PickerQuickAccessProvider<IAnyt
 			selection: options.range
 		};
 
-		const openToSide = this._editorGroupsService.supportsSplitting && (options.keyMods?.alt || (this.configuration.openEditorPinned && options.keyMods?.ctrlCmd) || options.forceOpenSideBySide);
+		const openToSide =
+			this._editorGroupsService.supportsSplitting &&
+			(options.keyMods?.alt || (this.configuration.openEditorPinned && options.keyMods?.ctrlCmd) || options.forceOpenSideBySide);
 		const targetGroup = openToSide ? SIDE_GROUP : ACTIVE_GROUP;
 
 		// Restore any view state if the target is the side group

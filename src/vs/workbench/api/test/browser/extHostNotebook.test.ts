@@ -9,7 +9,14 @@ import { ExtHostDocumentsAndEditors } from '../../common/extHostDocumentsAndEdit
 import { TestRPCProtocol } from '../common/testRPCProtocol.js';
 import { NullLogService } from '../../../../platform/log/common/log.js';
 import { mock } from '../../../../base/test/common/mock.js';
-import { IModelAddedData, MainContext, MainThreadCommandsShape, MainThreadNotebookShape, NotebookCellsChangedEventDto, NotebookOutputItemDto } from '../../common/extHost.protocol.js';
+import {
+	IModelAddedData,
+	MainContext,
+	MainThreadCommandsShape,
+	MainThreadNotebookShape,
+	NotebookCellsChangedEventDto,
+	NotebookOutputItemDto
+} from '../../common/extHost.protocol.js';
 import { ExtHostNotebookController } from '../../common/extHostNotebook.js';
 import { ExtHostNotebookDocument } from '../../common/extHostNotebookDocument.js';
 import { CellKind, CellUri, NotebookCellsChangeType } from '../../../contrib/notebook/common/notebookCommon.js';
@@ -44,56 +51,83 @@ suite('NotebookCell#Document', function () {
 
 	setup(async function () {
 		rpcProtocol = new TestRPCProtocol();
-		rpcProtocol.set(MainContext.MainThreadCommands, new class extends mock<MainThreadCommandsShape>() {
-			override $registerCommand() { }
-		});
-		rpcProtocol.set(MainContext.MainThreadNotebook, new class extends mock<MainThreadNotebookShape>() {
-			override async $registerNotebookSerializer() { }
-			override async $unregisterNotebookSerializer() { }
-		});
+		rpcProtocol.set(
+			MainContext.MainThreadCommands,
+			new (class extends mock<MainThreadCommandsShape>() {
+				override $registerCommand() {}
+			})()
+		);
+		rpcProtocol.set(
+			MainContext.MainThreadNotebook,
+			new (class extends mock<MainThreadNotebookShape>() {
+				override async $registerNotebookSerializer() {}
+				override async $unregisterNotebookSerializer() {}
+			})()
+		);
 		extHostDocumentsAndEditors = new ExtHostDocumentsAndEditors(rpcProtocol, new NullLogService());
 		extHostDocuments = new ExtHostDocuments(rpcProtocol, extHostDocumentsAndEditors);
 		extHostConsumerFileSystem = new ExtHostConsumerFileSystem(rpcProtocol, new ExtHostFileSystemInfo());
 		extHostSearch = new ExtHostSearch(rpcProtocol, new URITransformerService(null), new NullLogService());
-		extHostNotebooks = new ExtHostNotebookController(rpcProtocol, new ExtHostCommands(rpcProtocol, new NullLogService(), new class extends mock<IExtHostTelemetry>() {
-			override onExtensionError(): boolean {
-				return true;
-			}
-		}), extHostDocumentsAndEditors, extHostDocuments, extHostConsumerFileSystem, extHostSearch, new NullLogService());
+		extHostNotebooks = new ExtHostNotebookController(
+			rpcProtocol,
+			new ExtHostCommands(
+				rpcProtocol,
+				new NullLogService(),
+				new (class extends mock<IExtHostTelemetry>() {
+					override onExtensionError(): boolean {
+						return true;
+					}
+				})()
+			),
+			extHostDocumentsAndEditors,
+			extHostDocuments,
+			extHostConsumerFileSystem,
+			extHostSearch,
+			new NullLogService()
+		);
 		extHostNotebookDocuments = new ExtHostNotebookDocuments(extHostNotebooks);
 
-		const reg = extHostNotebooks.registerNotebookSerializer(nullExtensionDescription, 'test', new class extends mock<vscode.NotebookSerializer>() { });
-		extHostNotebooks.$acceptDocumentAndEditorsDelta(new SerializableObjectWithBuffers({
-			addedDocuments: [{
-				uri: notebookUri,
-				viewType: 'test',
-				versionId: 0,
-				cells: [{
-					handle: 0,
-					uri: CellUri.generate(notebookUri, 0),
-					source: ['### Heading'],
-					eol: '\n',
-					language: 'markdown',
-					cellKind: CellKind.Markup,
-					outputs: [],
-				}, {
-					handle: 1,
-					uri: CellUri.generate(notebookUri, 1),
-					source: ['console.log("aaa")', 'console.log("bbb")'],
-					eol: '\n',
-					language: 'javascript',
-					cellKind: CellKind.Code,
-					outputs: [],
-				}],
-			}],
-			addedEditors: [{
-				documentUri: notebookUri,
-				id: '_notebook_editor_0',
-				selections: [{ start: 0, end: 1 }],
-				visibleRanges: [],
-				viewType: 'test'
-			}]
-		}));
+		const reg = extHostNotebooks.registerNotebookSerializer(nullExtensionDescription, 'test', new (class extends mock<vscode.NotebookSerializer>() {})());
+		extHostNotebooks.$acceptDocumentAndEditorsDelta(
+			new SerializableObjectWithBuffers({
+				addedDocuments: [
+					{
+						uri: notebookUri,
+						viewType: 'test',
+						versionId: 0,
+						cells: [
+							{
+								handle: 0,
+								uri: CellUri.generate(notebookUri, 0),
+								source: ['### Heading'],
+								eol: '\n',
+								language: 'markdown',
+								cellKind: CellKind.Markup,
+								outputs: []
+							},
+							{
+								handle: 1,
+								uri: CellUri.generate(notebookUri, 1),
+								source: ['console.log("aaa")', 'console.log("bbb")'],
+								eol: '\n',
+								language: 'javascript',
+								cellKind: CellKind.Code,
+								outputs: []
+							}
+						]
+					}
+				],
+				addedEditors: [
+					{
+						documentUri: notebookUri,
+						id: '_notebook_editor_0',
+						selections: [{ start: 0, end: 1 }],
+						visibleRanges: [],
+						viewType: 'test'
+					}
+				]
+			})
+		);
 		extHostNotebooks.$acceptDocumentAndEditorsDelta(new SerializableObjectWithBuffers({ newActiveEditor: '_notebook_editor_0' }));
 
 		notebook = extHostNotebooks.notebookDocuments[0]!;
@@ -103,9 +137,7 @@ suite('NotebookCell#Document', function () {
 		disposables.add(extHostDocuments);
 	});
 
-
 	test('cell document is vscode.TextDocument', async function () {
-
 		assert.strictEqual(notebook.apiNotebook.cellCount, 2);
 
 		const [c1, c2] = notebook.apiNotebook.getCells();
@@ -141,65 +173,74 @@ suite('NotebookCell#Document', function () {
 	});
 
 	test('cell document is vscode.TextDocument after changing it', async function () {
-
 		const p = new Promise<void>((resolve, reject) => {
+			disposables.add(
+				extHostNotebookDocuments.onDidChangeNotebookDocument(e => {
+					try {
+						assert.strictEqual(e.contentChanges.length, 1);
+						assert.strictEqual(e.contentChanges[0].addedCells.length, 2);
 
-			disposables.add(extHostNotebookDocuments.onDidChangeNotebookDocument(e => {
-				try {
-					assert.strictEqual(e.contentChanges.length, 1);
-					assert.strictEqual(e.contentChanges[0].addedCells.length, 2);
+						const [first, second] = e.contentChanges[0].addedCells;
 
-					const [first, second] = e.contentChanges[0].addedCells;
+						const doc1 = extHostDocuments.getAllDocumentData().find(data => isEqual(data.document.uri, first.document.uri));
+						assert.ok(doc1);
+						assert.strictEqual(doc1?.document === first.document, true);
 
-					const doc1 = extHostDocuments.getAllDocumentData().find(data => isEqual(data.document.uri, first.document.uri));
-					assert.ok(doc1);
-					assert.strictEqual(doc1?.document === first.document, true);
+						const doc2 = extHostDocuments.getAllDocumentData().find(data => isEqual(data.document.uri, second.document.uri));
+						assert.ok(doc2);
+						assert.strictEqual(doc2?.document === second.document, true);
 
-					const doc2 = extHostDocuments.getAllDocumentData().find(data => isEqual(data.document.uri, second.document.uri));
-					assert.ok(doc2);
-					assert.strictEqual(doc2?.document === second.document, true);
-
-					resolve();
-
-				} catch (err) {
-					reject(err);
-				}
-			}));
-
+						resolve();
+					} catch (err) {
+						reject(err);
+					}
+				})
+			);
 		});
 
-		extHostNotebookDocuments.$acceptModelChanged(notebookUri, new SerializableObjectWithBuffers({
-			versionId: notebook.apiNotebook.version + 1,
-			rawEvents: [
-				{
-					kind: NotebookCellsChangeType.ModelChange,
-					changes: [[0, 0, [{
-						handle: 2,
-						uri: CellUri.generate(notebookUri, 2),
-						source: ['Hello', 'World', 'Hello World!'],
-						eol: '\n',
-						language: 'test',
-						cellKind: CellKind.Code,
-						outputs: [],
-					}, {
-						handle: 3,
-						uri: CellUri.generate(notebookUri, 3),
-						source: ['Hallo', 'Welt', 'Hallo Welt!'],
-						eol: '\n',
-						language: 'test',
-						cellKind: CellKind.Code,
-						outputs: [],
-					}]]]
-				}
-			]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebookUri,
+			new SerializableObjectWithBuffers({
+				versionId: notebook.apiNotebook.version + 1,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.ModelChange,
+						changes: [
+							[
+								0,
+								0,
+								[
+									{
+										handle: 2,
+										uri: CellUri.generate(notebookUri, 2),
+										source: ['Hello', 'World', 'Hello World!'],
+										eol: '\n',
+										language: 'test',
+										cellKind: CellKind.Code,
+										outputs: []
+									},
+									{
+										handle: 3,
+										uri: CellUri.generate(notebookUri, 3),
+										source: ['Hallo', 'Welt', 'Hallo Welt!'],
+										eol: '\n',
+										language: 'test',
+										cellKind: CellKind.Code,
+										outputs: []
+									}
+								]
+							]
+						]
+					}
+				]
+			}),
+			false
+		);
 
 		await p;
-
 	});
 
 	test('cell document stays open when notebook is still open', async function () {
-
 		const docs: vscode.TextDocument[] = [];
 		const addData: IModelAddedData[] = [];
 		for (const cell of notebook.apiNotebook.getCells()) {
@@ -241,19 +282,22 @@ suite('NotebookCell#Document', function () {
 	});
 
 	test('cell document goes when cell is removed', async function () {
-
 		assert.strictEqual(notebook.apiNotebook.cellCount, 2);
 		const [cell1, cell2] = notebook.apiNotebook.getCells();
 
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({
-			versionId: 2,
-			rawEvents: [
-				{
-					kind: NotebookCellsChangeType.ModelChange,
-					changes: [[0, 1, []]]
-				}
-			]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers({
+				versionId: 2,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.ModelChange,
+						changes: [[0, 1, []]]
+					}
+				]
+			}),
+			false
+		);
 
 		assert.strictEqual(notebook.apiNotebook.cellCount, 1);
 		assert.strictEqual(cell1.document.isClosed, true); // ref still alive!
@@ -263,82 +307,116 @@ suite('NotebookCell#Document', function () {
 	});
 
 	test('cell#index', function () {
-
 		assert.strictEqual(notebook.apiNotebook.cellCount, 2);
 		const [first, second] = notebook.apiNotebook.getCells();
 		assert.strictEqual(first.index, 0);
 		assert.strictEqual(second.index, 1);
 
 		// remove first cell
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({
-			versionId: notebook.apiNotebook.version + 1,
-			rawEvents: [{
-				kind: NotebookCellsChangeType.ModelChange,
-				changes: [[0, 1, []]]
-			}]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers({
+				versionId: notebook.apiNotebook.version + 1,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.ModelChange,
+						changes: [[0, 1, []]]
+					}
+				]
+			}),
+			false
+		);
 
 		assert.strictEqual(notebook.apiNotebook.cellCount, 1);
 		assert.strictEqual(second.index, 0);
 
-		extHostNotebookDocuments.$acceptModelChanged(notebookUri, new SerializableObjectWithBuffers({
-			versionId: notebook.apiNotebook.version + 1,
-			rawEvents: [{
-				kind: NotebookCellsChangeType.ModelChange,
-				changes: [[0, 0, [{
-					handle: 2,
-					uri: CellUri.generate(notebookUri, 2),
-					source: ['Hello', 'World', 'Hello World!'],
-					eol: '\n',
-					language: 'test',
-					cellKind: CellKind.Code,
-					outputs: [],
-				}, {
-					handle: 3,
-					uri: CellUri.generate(notebookUri, 3),
-					source: ['Hallo', 'Welt', 'Hallo Welt!'],
-					eol: '\n',
-					language: 'test',
-					cellKind: CellKind.Code,
-					outputs: [],
-				}]]]
-			}]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebookUri,
+			new SerializableObjectWithBuffers({
+				versionId: notebook.apiNotebook.version + 1,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.ModelChange,
+						changes: [
+							[
+								0,
+								0,
+								[
+									{
+										handle: 2,
+										uri: CellUri.generate(notebookUri, 2),
+										source: ['Hello', 'World', 'Hello World!'],
+										eol: '\n',
+										language: 'test',
+										cellKind: CellKind.Code,
+										outputs: []
+									},
+									{
+										handle: 3,
+										uri: CellUri.generate(notebookUri, 3),
+										source: ['Hallo', 'Welt', 'Hallo Welt!'],
+										eol: '\n',
+										language: 'test',
+										cellKind: CellKind.Code,
+										outputs: []
+									}
+								]
+							]
+						]
+					}
+				]
+			}),
+			false
+		);
 
 		assert.strictEqual(notebook.apiNotebook.cellCount, 3);
 		assert.strictEqual(second.index, 2);
 	});
 
 	test('ERR MISSING extHostDocument for notebook cell: #116711', async function () {
-
 		const p = Event.toPromise(extHostNotebookDocuments.onDidChangeNotebookDocument);
 
 		// DON'T call this, make sure the cell-documents have not been created yet
 		// assert.strictEqual(notebook.notebookDocument.cellCount, 2);
 
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({
-			versionId: 100,
-			rawEvents: [{
-				kind: NotebookCellsChangeType.ModelChange,
-				changes: [[0, 2, [{
-					handle: 3,
-					uri: CellUri.generate(notebookUri, 3),
-					source: ['### Heading'],
-					eol: '\n',
-					language: 'markdown',
-					cellKind: CellKind.Markup,
-					outputs: [],
-				}, {
-					handle: 4,
-					uri: CellUri.generate(notebookUri, 4),
-					source: ['console.log("aaa")', 'console.log("bbb")'],
-					eol: '\n',
-					language: 'javascript',
-					cellKind: CellKind.Code,
-					outputs: [],
-				}]]]
-			}]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers({
+				versionId: 100,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.ModelChange,
+						changes: [
+							[
+								0,
+								2,
+								[
+									{
+										handle: 3,
+										uri: CellUri.generate(notebookUri, 3),
+										source: ['### Heading'],
+										eol: '\n',
+										language: 'markdown',
+										cellKind: CellKind.Markup,
+										outputs: []
+									},
+									{
+										handle: 4,
+										uri: CellUri.generate(notebookUri, 4),
+										source: ['console.log("aaa")', 'console.log("bbb")'],
+										eol: '\n',
+										language: 'javascript',
+										cellKind: CellKind.Code,
+										outputs: []
+									}
+								]
+							]
+						]
+					}
+				]
+			}),
+			false
+		);
 
 		assert.strictEqual(notebook.apiNotebook.cellCount, 2);
 
@@ -354,30 +432,34 @@ suite('NotebookCell#Document', function () {
 		assert.strictEqual(event.contentChanges[0].addedCells[1].document.isClosed, false);
 	});
 
-
 	test('Opening a notebook results in VS Code firing the event onDidChangeActiveNotebookEditor twice #118470', function () {
 		let count = 0;
-		disposables.add(extHostNotebooks.onDidChangeActiveNotebookEditor(() => count += 1));
+		disposables.add(extHostNotebooks.onDidChangeActiveNotebookEditor(() => (count += 1)));
 
-		extHostNotebooks.$acceptDocumentAndEditorsDelta(new SerializableObjectWithBuffers({
-			addedEditors: [{
-				documentUri: notebookUri,
-				id: '_notebook_editor_2',
-				selections: [{ start: 0, end: 1 }],
-				visibleRanges: [],
-				viewType: 'test'
-			}]
-		}));
+		extHostNotebooks.$acceptDocumentAndEditorsDelta(
+			new SerializableObjectWithBuffers({
+				addedEditors: [
+					{
+						documentUri: notebookUri,
+						id: '_notebook_editor_2',
+						selections: [{ start: 0, end: 1 }],
+						visibleRanges: [],
+						viewType: 'test'
+					}
+				]
+			})
+		);
 
-		extHostNotebooks.$acceptDocumentAndEditorsDelta(new SerializableObjectWithBuffers({
-			newActiveEditor: '_notebook_editor_2'
-		}));
+		extHostNotebooks.$acceptDocumentAndEditorsDelta(
+			new SerializableObjectWithBuffers({
+				newActiveEditor: '_notebook_editor_2'
+			})
+		);
 
 		assert.strictEqual(count, 1);
 	});
 
 	test('unset active notebook editor', function () {
-
 		const editor = extHostNotebooks.activeNotebookEditor;
 		assert.ok(editor !== undefined);
 
@@ -392,7 +474,6 @@ suite('NotebookCell#Document', function () {
 	});
 
 	test('change cell language triggers onDidChange events', async function () {
-
 		const first = notebook.apiNotebook.cellAt(0);
 
 		assert.strictEqual(first.document.languageId, 'markdown');
@@ -400,13 +481,20 @@ suite('NotebookCell#Document', function () {
 		const removed = Event.toPromise(extHostDocuments.onDidRemoveDocument);
 		const added = Event.toPromise(extHostDocuments.onDidAddDocument);
 
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({
-			versionId: 12, rawEvents: [{
-				kind: NotebookCellsChangeType.ChangeCellLanguage,
-				index: 0,
-				language: 'fooLang'
-			}]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers({
+				versionId: 12,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.ChangeCellLanguage,
+						index: 0,
+						language: 'fooLang'
+					}
+				]
+			}),
+			false
+		);
 
 		const removedDoc = await removed;
 		const addedDoc = await added;
@@ -416,33 +504,43 @@ suite('NotebookCell#Document', function () {
 	});
 
 	test('onDidChangeNotebook-event, cell changes', async function () {
-
 		const p = Event.toPromise(extHostNotebookDocuments.onDidChangeNotebookDocument);
 
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({
-			versionId: 12, rawEvents: [{
-				kind: NotebookCellsChangeType.ChangeCellMetadata,
-				index: 0,
-				metadata: { foo: 1 }
-			}, {
-				kind: NotebookCellsChangeType.ChangeCellMetadata,
-				index: 1,
-				metadata: { foo: 2 },
-			}, {
-				kind: NotebookCellsChangeType.Output,
-				index: 1,
-				outputs: [
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers({
+				versionId: 12,
+				rawEvents: [
 					{
-						items: [{
-							valueBytes: VSBuffer.fromByteArray([0, 2, 3]),
-							mime: 'text/plain'
-						}],
-						outputId: '1'
+						kind: NotebookCellsChangeType.ChangeCellMetadata,
+						index: 0,
+						metadata: { foo: 1 }
+					},
+					{
+						kind: NotebookCellsChangeType.ChangeCellMetadata,
+						index: 1,
+						metadata: { foo: 2 }
+					},
+					{
+						kind: NotebookCellsChangeType.Output,
+						index: 1,
+						outputs: [
+							{
+								items: [
+									{
+										valueBytes: VSBuffer.fromByteArray([0, 2, 3]),
+										mime: 'text/plain'
+									}
+								],
+								outputId: '1'
+							}
+						]
 					}
 				]
-			}]
-		}), false, undefined);
-
+			}),
+			false,
+			undefined
+		);
 
 		const event = await p;
 
@@ -463,7 +561,6 @@ suite('NotebookCell#Document', function () {
 	});
 
 	test('onDidChangeNotebook-event, notebook metadata', async function () {
-
 		const p = Event.toPromise(extHostNotebookDocuments.onDidChangeNotebookDocument);
 
 		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({ versionId: 12, rawEvents: [] }), false, { foo: 2 });
@@ -477,7 +574,6 @@ suite('NotebookCell#Document', function () {
 	});
 
 	test('onDidChangeNotebook-event, froozen data', async function () {
-
 		const p = Event.toPromise(extHostNotebookDocuments.onDidChangeNotebookDocument);
 
 		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({ versionId: 12, rawEvents: [] }), false, { foo: 2 });
@@ -492,20 +588,25 @@ suite('NotebookCell#Document', function () {
 	});
 
 	test('change cell language and onDidChangeNotebookDocument', async function () {
-
 		const p = Event.toPromise(extHostNotebookDocuments.onDidChangeNotebookDocument);
 
 		const first = notebook.apiNotebook.cellAt(0);
 		assert.strictEqual(first.document.languageId, 'markdown');
 
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({
-			versionId: 12,
-			rawEvents: [{
-				kind: NotebookCellsChangeType.ChangeCellLanguage,
-				index: 0,
-				language: 'fooLang'
-			}]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers({
+				versionId: 12,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.ChangeCellLanguage,
+						index: 0,
+						language: 'fooLang'
+					}
+				]
+			}),
+			false
+		);
 
 		const event = await p;
 
@@ -523,18 +624,23 @@ suite('NotebookCell#Document', function () {
 	});
 
 	test('change notebook cell document and onDidChangeNotebookDocument', async function () {
-
 		const p = Event.toPromise(extHostNotebookDocuments.onDidChangeNotebookDocument);
 
 		const first = notebook.apiNotebook.cellAt(0);
 
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers({
-			versionId: 12,
-			rawEvents: [{
-				kind: NotebookCellsChangeType.ChangeCellContent,
-				index: 0
-			}]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers({
+				versionId: 12,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.ChangeCellContent,
+						index: 0
+					}
+				]
+			}),
+			false
+		);
 
 		const event = await p;
 
@@ -553,35 +659,46 @@ suite('NotebookCell#Document', function () {
 
 	async function replaceOutputs(cellIndex: number, outputId: string, outputItems: NotebookOutputItemDto[]) {
 		const changeEvent = Event.toPromise(extHostNotebookDocuments.onDidChangeNotebookDocument);
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers<NotebookCellsChangedEventDto>({
-			versionId: notebook.apiNotebook.version + 1,
-			rawEvents: [{
-				kind: NotebookCellsChangeType.Output,
-				index: cellIndex,
-				outputs: [{ outputId, items: outputItems }]
-			}]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers<NotebookCellsChangedEventDto>({
+				versionId: notebook.apiNotebook.version + 1,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.Output,
+						index: cellIndex,
+						outputs: [{ outputId, items: outputItems }]
+					}
+				]
+			}),
+			false
+		);
 		await changeEvent;
 	}
 	async function appendOutputItem(cellIndex: number, outputId: string, outputItems: NotebookOutputItemDto[]) {
 		const changeEvent = Event.toPromise(extHostNotebookDocuments.onDidChangeNotebookDocument);
-		extHostNotebookDocuments.$acceptModelChanged(notebook.uri, new SerializableObjectWithBuffers<NotebookCellsChangedEventDto>({
-			versionId: notebook.apiNotebook.version + 1,
-			rawEvents: [{
-				kind: NotebookCellsChangeType.OutputItem,
-				index: cellIndex,
-				append: true,
-				outputId,
-				outputItems
-			}]
-		}), false);
+		extHostNotebookDocuments.$acceptModelChanged(
+			notebook.uri,
+			new SerializableObjectWithBuffers<NotebookCellsChangedEventDto>({
+				versionId: notebook.apiNotebook.version + 1,
+				rawEvents: [
+					{
+						kind: NotebookCellsChangeType.OutputItem,
+						index: cellIndex,
+						append: true,
+						outputId,
+						outputItems
+					}
+				]
+			}),
+			false
+		);
 		await changeEvent;
 	}
 	test('Append multiple text/plain output items', async function () {
 		await replaceOutputs(1, '1', [{ mime: 'text/plain', valueBytes: VSBuffer.fromString('foo') }]);
 		await appendOutputItem(1, '1', [{ mime: 'text/plain', valueBytes: VSBuffer.fromString('bar') }]);
 		await appendOutputItem(1, '1', [{ mime: 'text/plain', valueBytes: VSBuffer.fromString('baz') }]);
-
 
 		assert.strictEqual(notebook.apiNotebook.cellAt(1).outputs.length, 1);
 		assert.strictEqual(notebook.apiNotebook.cellAt(1).outputs[0].items.length, 3);

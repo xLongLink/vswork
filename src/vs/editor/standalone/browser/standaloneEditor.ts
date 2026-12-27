@@ -27,7 +27,16 @@ import { FindMatch, ITextModel, TextModelResolvedOptions } from '../../common/mo
 import { IModelService } from '../../common/services/model.js';
 import * as standaloneEnums from '../../common/standalone/standaloneEnums.js';
 import { Colorizer, IColorizerElementOptions, IColorizerOptions } from './colorizer.js';
-import { IActionDescriptor, IStandaloneCodeEditor, IStandaloneDiffEditor, IStandaloneDiffEditorConstructionOptions, IStandaloneEditorConstructionOptions, StandaloneDiffEditor2, StandaloneEditor, createTextModel } from './standaloneCodeEditor.js';
+import {
+	IActionDescriptor,
+	IStandaloneCodeEditor,
+	IStandaloneDiffEditor,
+	IStandaloneDiffEditorConstructionOptions,
+	IStandaloneEditorConstructionOptions,
+	StandaloneDiffEditor2,
+	StandaloneEditor,
+	createTextModel
+} from './standaloneCodeEditor.js';
 import { IEditorOverrideServices, StandaloneKeybindingService, StandaloneServices } from './standaloneServices.js';
 import { StandaloneThemeService } from './standaloneThemeService.js';
 import { IStandaloneThemeData, IStandaloneThemeService } from '../common/standaloneTheme.js';
@@ -58,7 +67,7 @@ export function create(domElement: HTMLElement, options?: IStandaloneEditorConst
  */
 export function onDidCreateEditor(listener: (codeEditor: ICodeEditor) => void): IDisposable {
 	const codeEditorService = StandaloneServices.get(ICodeEditorService);
-	return codeEditorService.onCodeEditorAdd((editor) => {
+	return codeEditorService.onCodeEditorAdd(editor => {
 		listener(editor);
 	});
 }
@@ -69,7 +78,7 @@ export function onDidCreateEditor(listener: (codeEditor: ICodeEditor) => void): 
  */
 export function onDidCreateDiffEditor(listener: (diffEditor: IDiffEditor) => void): IDisposable {
 	const codeEditorService = StandaloneServices.get(ICodeEditorService);
-	return codeEditorService.onDiffEditorAdd((editor) => {
+	return codeEditorService.onDiffEditorAdd(editor => {
 		listener(<IDiffEditor>editor);
 	});
 }
@@ -95,7 +104,11 @@ export function getDiffEditors(): readonly IDiffEditor[] {
  * `domElement` should be empty (not contain other dom nodes).
  * The editor will read the size of `domElement`.
  */
-export function createDiffEditor(domElement: HTMLElement, options?: IStandaloneDiffEditorConstructionOptions, override?: IEditorOverrideServices): IStandaloneDiffEditor {
+export function createDiffEditor(
+	domElement: HTMLElement,
+	options?: IStandaloneDiffEditorConstructionOptions,
+	override?: IEditorOverrideServices
+): IStandaloneDiffEditor {
 	const instantiationService = StandaloneServices.initialize(override || {});
 	return instantiationService.createInstance(StandaloneDiffEditor2, domElement, options);
 }
@@ -123,7 +136,7 @@ export interface ICommandDescriptor {
  * Add a command.
  */
 export function addCommand(descriptor: ICommandDescriptor): IDisposable {
-	if ((typeof descriptor.id !== 'string') || (typeof descriptor.run !== 'function')) {
+	if (typeof descriptor.id !== 'string' || typeof descriptor.run !== 'function') {
 		throw new Error('Invalid command descriptor, `id` and `run` are required properties!');
 	}
 	return CommandsRegistry.registerCommand(descriptor.id, descriptor.run);
@@ -133,7 +146,7 @@ export function addCommand(descriptor: ICommandDescriptor): IDisposable {
  * Add an action to all editors.
  */
 export function addEditorAction(descriptor: IActionDescriptor): IDisposable {
-	if ((typeof descriptor.id !== 'string') || (typeof descriptor.label !== 'string') || (typeof descriptor.run !== 'function')) {
+	if (typeof descriptor.id !== 'string' || typeof descriptor.label !== 'string' || typeof descriptor.run !== 'function') {
 		throw new Error('Invalid action descriptor, `id`, `label` and `run` are required properties!');
 	}
 
@@ -168,13 +181,17 @@ export function addEditorAction(descriptor: IActionDescriptor): IDisposable {
 			console.warn('Cannot add keybinding because the editor is configured with an unrecognized KeybindingService');
 		} else {
 			const keybindingsWhen = ContextKeyExpr.and(precondition, ContextKeyExpr.deserialize(descriptor.keybindingContext));
-			toDispose.add(keybindingService.addDynamicKeybindings(descriptor.keybindings.map((keybinding) => {
-				return {
-					keybinding,
-					command: descriptor.id,
-					when: keybindingsWhen
-				};
-			})));
+			toDispose.add(
+				keybindingService.addDynamicKeybindings(
+					descriptor.keybindings.map(keybinding => {
+						return {
+							keybinding,
+							command: descriptor.id,
+							when: keybindingsWhen
+						};
+					})
+				)
+			);
 		}
 	}
 
@@ -208,14 +225,16 @@ export function addKeybindingRules(rules: IKeybindingRule[]): IDisposable {
 		return Disposable.None;
 	}
 
-	return keybindingService.addDynamicKeybindings(rules.map((rule) => {
-		return {
-			keybinding: rule.keybinding,
-			command: rule.command,
-			commandArgs: rule.commandArgs,
-			when: ContextKeyExpr.deserialize(rule.when),
-		};
-	}));
+	return keybindingService.addDynamicKeybindings(
+		rules.map(rule => {
+			return {
+				keybinding: rule.keybinding,
+				command: rule.command,
+				commandArgs: rule.commandArgs,
+				when: ContextKeyExpr.deserialize(rule.when)
+			};
+		})
+	);
 }
 
 /**
@@ -225,13 +244,7 @@ export function addKeybindingRules(rules: IKeybindingRule[]): IDisposable {
 export function createModel(value: string, language?: string, uri?: URI): ITextModel {
 	const languageService = StandaloneServices.get(ILanguageService);
 	const languageId = languageService.getLanguageIdByMimeType(language) || language;
-	return createTextModel(
-		StandaloneServices.get(IModelService),
-		languageService,
-		value,
-		languageId,
-		uri
-	);
+	return createTextModel(StandaloneServices.get(IModelService), languageService, value, languageId, uri);
 }
 
 /**
@@ -320,7 +333,7 @@ export function onWillDisposeModel(listener: (model: ITextModel) => void): IDisp
  */
 export function onDidChangeModelLanguage(listener: (e: { readonly model: ITextModel; readonly oldLanguage: string }) => void): IDisposable {
 	const modelService = StandaloneServices.get(IModelService);
-	return modelService.onModelLanguageChanged((e) => {
+	return modelService.onModelLanguageChanged(e => {
 		listener({
 			model: e.model,
 			oldLanguage: e.oldLanguageId
@@ -546,7 +559,6 @@ export function createMonacoEditorAPI(): typeof monaco.editor {
 		// eslint-disable-next-line local/code-no-any-casts
 		onDidChangeModelLanguage: <any>onDidChangeModelLanguage,
 
-
 		// eslint-disable-next-line local/code-no-any-casts
 		createWebWorker: <any>createWebWorker,
 		// eslint-disable-next-line local/code-no-any-casts
@@ -619,6 +631,5 @@ export function createMonacoEditorAPI(): typeof monaco.editor {
 		EditorType: EditorType,
 		// eslint-disable-next-line local/code-no-any-casts
 		EditorOptions: <any>EditorOptions
-
 	};
 }

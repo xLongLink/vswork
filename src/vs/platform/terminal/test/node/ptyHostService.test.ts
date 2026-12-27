@@ -22,17 +22,25 @@ suite('PtyHostService', () => {
 		// Track active listener counts per event across pty host restarts. Without the
 		// fix, each restart would leak the listeners registered in _startPtyHost.
 		const listenerCounts = new Map<string, number>();
-		const makeEvent = (name: string): Event<unknown> => (_listener: (e: unknown) => void): IDisposable => {
-			listenerCounts.set(name, (listenerCounts.get(name) ?? 0) + 1);
-			return { dispose: () => listenerCounts.set(name, listenerCounts.get(name)! - 1) };
-		};
+		const makeEvent =
+			(name: string): Event<unknown> =>
+			(_listener: (e: unknown) => void): IDisposable => {
+				listenerCounts.set(name, (listenerCounts.get(name) ?? 0) + 1);
+				return { dispose: () => listenerCounts.set(name, listenerCounts.get(name)! - 1) };
+			};
 
 		const channel: IChannel = {
-			call<T>(): Promise<T> { return Promise.resolve([] as unknown as T); },
-			listen<T>(event: string): Event<T> { return makeEvent(event) as Event<T>; }
+			call<T>(): Promise<T> {
+				return Promise.resolve([] as unknown as T);
+			},
+			listen<T>(event: string): Event<T> {
+				return makeEvent(event) as Event<T>;
+			}
 		};
 		const client: IChannelClient = {
-			getChannel<T extends IChannel>(): T { return channel as T; }
+			getChannel<T extends IChannel>(): T {
+				return channel as T;
+			}
 		};
 
 		const starter: IPtyHostStarter = {
@@ -41,15 +49,10 @@ suite('PtyHostService', () => {
 				store: new DisposableStore(),
 				onDidProcessExit: Event.None
 			}),
-			dispose: () => { }
+			dispose: () => {}
 		};
 
-		const service = store.add(new PtyHostService(
-			starter,
-			new TestConfigurationService(),
-			new NullLogService(),
-			store.add(new NullLoggerService())
-		));
+		const service = store.add(new PtyHostService(starter, new TestConfigurationService(), new NullLogService(), store.add(new NullLoggerService())));
 		const localChannel = createLocalPtyChannel(service, store.add(new DisposableStore()));
 		let starts = 0;
 
@@ -88,14 +91,9 @@ suite('PtyHostService', () => {
 				store: new DisposableStore(),
 				onDidProcessExit: Event.None
 			}),
-			dispose: () => { }
+			dispose: () => {}
 		};
-		const service = store.add(new PtyHostService(
-			starter,
-			new TestConfigurationService(),
-			new NullLogService(),
-			store.add(new NullLoggerService())
-		));
+		const service = store.add(new PtyHostService(starter, new TestConfigurationService(), new NullLogService(), store.add(new NullLoggerService())));
 		const localChannel = createLocalPtyChannel(service, store.add(new DisposableStore()));
 		await localChannel.call('window A', 'installAutoReply', ['A prompt', 'A reply', 'owner A']);
 		await localChannel.call('window B', 'installAutoReply', ['B prompt', 'B reply', 'owner B']);

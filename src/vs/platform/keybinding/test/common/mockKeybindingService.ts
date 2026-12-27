@@ -7,7 +7,15 @@ import { Event } from '../../../../base/common/event.js';
 import { KeyCodeChord, Keybinding, ResolvedKeybinding } from '../../../../base/common/keybindings.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { OS } from '../../../../base/common/platform.js';
-import { ContextKeyExpression, ContextKeyValue, IContextKey, IContextKeyChangeEvent, IContextKeyService, IContextKeyServiceTarget, IScopedContextKeyService } from '../../../contextkey/common/contextkey.js';
+import {
+	ContextKeyExpression,
+	ContextKeyValue,
+	IContextKey,
+	IContextKeyChangeEvent,
+	IContextKeyService,
+	IContextKeyServiceTarget,
+	IScopedContextKeyService
+} from '../../../contextkey/common/contextkey.js';
 import { IKeybindingService, IKeyboardEvent } from '../../common/keybinding.js';
 import { NoMatchingKb, ResolutionResult } from '../../common/keybindingResolver.js';
 import { ResolvedKeybindingItem } from '../../common/resolvedKeybindingItem.js';
@@ -36,7 +44,6 @@ class MockKeybindingContextKey<T extends ContextKeyValue = ContextKeyValue> impl
 }
 
 export class MockContextKeyService implements IContextKeyService {
-
 	public _serviceBrand: undefined;
 	private _keys = new Map<string, IContextKey<any>>();
 
@@ -54,7 +61,9 @@ export class MockContextKeyService implements IContextKeyService {
 	public get onDidChangeContext(): Event<IContextKeyChangeEvent> {
 		return Event.None;
 	}
-	public bufferChangeEvents(callback: () => void) { callback(); }
+	public bufferChangeEvents(callback: () => void) {
+		callback();
+	}
 	public getContextKeyValue(key: string) {
 		const value = this._keys.get(key);
 		if (value) {
@@ -110,13 +119,7 @@ export class MockKeybindingService implements IKeybindingService {
 	}
 
 	public resolveKeyboardEvent(keyboardEvent: IKeyboardEvent): ResolvedKeybinding {
-		const chord = new KeyCodeChord(
-			keyboardEvent.ctrlKey,
-			keyboardEvent.shiftKey,
-			keyboardEvent.altKey,
-			keyboardEvent.metaKey,
-			keyboardEvent.keyCode
-		);
+		const chord = new KeyCodeChord(keyboardEvent.ctrlKey, keyboardEvent.shiftKey, keyboardEvent.altKey, keyboardEvent.metaKey, keyboardEvent.keyCode);
 		return this.resolveKeybinding(chord.toKeybinding())[0];
 	}
 
@@ -140,9 +143,7 @@ export class MockKeybindingService implements IKeybindingService {
 		return NoMatchingKb;
 	}
 
-	public dispatchByUserSettingsLabel(userSettingsLabel: string, target: IContextKeyServiceTarget): void {
-
-	}
+	public dispatchByUserSettingsLabel(userSettingsLabel: string, target: IContextKeyServiceTarget): void {}
 
 	public dispatchEvent(e: IKeyboardEvent, target: IContextKeyServiceTarget): boolean {
 		return false;

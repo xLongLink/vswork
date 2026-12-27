@@ -46,7 +46,10 @@ export function getWorkingDirectoryScopeId(workingDirectories: readonly string[]
 export function findDeepestContainingWorkingDirectory(resource: URI, workingDirectories: readonly URI[]): URI | undefined {
 	let deepestMatch: URI | undefined;
 	for (const workingDirectory of workingDirectories) {
-		if (extUriBiasedIgnorePathCase.isEqualOrParent(resource, workingDirectory) && (!deepestMatch || workingDirectory.path.length > deepestMatch.path.length)) {
+		if (
+			extUriBiasedIgnorePathCase.isEqualOrParent(resource, workingDirectory) &&
+			(!deepestMatch || workingDirectory.path.length > deepestMatch.path.length)
+		) {
 			deepestMatch = workingDirectory;
 		}
 	}

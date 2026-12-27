@@ -11,7 +11,6 @@ import { ITerminalEnvironmentProvider } from './terminal';
 import { AskpassPaths } from './askpassManager';
 
 export class Askpass implements IIPCHandler, ITerminalEnvironmentProvider {
-
 	private env: { [key: string]: string };
 	private sshEnv: { [key: string]: string };
 	private disposable: IDisposable = EmptyDisposable;
@@ -60,9 +59,7 @@ export class Askpass implements IIPCHandler, ITerminalEnvironmentProvider {
 			return '';
 		}
 
-		return payload.askpassType === 'https'
-			? await this.handleAskpass(payload.argv)
-			: await this.handleSSHAskpass(payload.argv);
+		return payload.askpassType === 'https' ? await this.handleAskpass(payload.argv) : await this.handleSSHAskpass(payload.argv);
 	}
 
 	async handleAskpass(argv: string[]): Promise<string> {
@@ -94,13 +91,16 @@ export class Askpass implements IIPCHandler, ITerminalEnvironmentProvider {
 					if (credentials) {
 						this.cache.set(authority, credentials);
 						clearTimeout(this.cacheEvictionTimers.get(authority));
-						this.cacheEvictionTimers.set(authority, setTimeout(() => {
-							this.cache.delete(authority);
-							this.cacheEvictionTimers.delete(authority);
-						}, 60_000));
+						this.cacheEvictionTimers.set(
+							authority,
+							setTimeout(() => {
+								this.cache.delete(authority);
+								this.cacheEvictionTimers.delete(authority);
+							}, 60_000)
+						);
 						return credentials.username;
 					}
-				} catch { }
+				} catch {}
 			}
 		}
 
@@ -111,7 +111,7 @@ export class Askpass implements IIPCHandler, ITerminalEnvironmentProvider {
 			ignoreFocusOut: true
 		};
 
-		return await window.showInputBox(options) || '';
+		return (await window.showInputBox(options)) || '';
 	}
 
 	async handleSSHAskpass(argv: string[]): Promise<string> {
@@ -139,7 +139,7 @@ export class Askpass implements IIPCHandler, ITerminalEnvironmentProvider {
 				ignoreFocusOut: true
 			};
 
-			return await window.showInputBox(options) || '';
+			return (await window.showInputBox(options)) || '';
 		}
 
 		// authenticity
@@ -155,7 +155,7 @@ export class Askpass implements IIPCHandler, ITerminalEnvironmentProvider {
 			title: l10n.t('"{0}" has fingerprint "{1}"', host ?? '', fingerprint ?? '')
 		};
 		const items = [l10n.t('yes'), l10n.t('no')];
-		return await window.showQuickPick(items, options) ?? '';
+		return (await window.showQuickPick(items, options)) ?? '';
 	}
 
 	getEnv(): { [key: string]: string } {

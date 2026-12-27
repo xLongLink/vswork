@@ -42,11 +42,14 @@ export function parseTunnelMachineStatus(message: string): TunnelMachineStatus |
 	}
 
 	if (value.type === 'connected') {
-		if (!isString(value.tunnelName) || typeof value.isAttached !== 'boolean'
-			|| (value.tunnelId !== undefined && !isString(value.tunnelId))
-			|| (value.link !== undefined && !isString(value.link))
-			|| (value.domain !== undefined && !isString(value.domain))
-			|| (value.link === undefined) !== (value.domain === undefined)) {
+		if (
+			!isString(value.tunnelName) ||
+			typeof value.isAttached !== 'boolean' ||
+			(value.tunnelId !== undefined && !isString(value.tunnelId)) ||
+			(value.link !== undefined && !isString(value.link)) ||
+			(value.domain !== undefined && !isString(value.domain)) ||
+			(value.link === undefined) !== (value.domain === undefined)
+		) {
 			return undefined;
 		}
 		return {
@@ -54,7 +57,7 @@ export function parseTunnelMachineStatus(message: string): TunnelMachineStatus |
 			tunnelName: value.tunnelName,
 			...(value.tunnelId === undefined ? {} : { tunnelId: value.tunnelId }),
 			isAttached: value.isAttached,
-			...(value.link === undefined ? {} : { link: value.link, domain: value.domain }),
+			...(value.link === undefined ? {} : { link: value.link, domain: value.domain })
 		};
 	}
 

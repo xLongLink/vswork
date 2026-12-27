@@ -13,22 +13,27 @@ interface RequestExecutionMetadata {
 }
 
 export default class Tracer extends Disposable {
-
-	constructor(
-		private readonly logger: Logger
-	) {
+	constructor(private readonly logger: Logger) {
 		super();
 	}
 
 	public traceRequest(serverId: string, request: Proto.Request, responseExpected: boolean, queueLength: number): void {
 		if (this.logger.logLevel === vscode.LogLevel.Trace) {
-			this.trace(serverId, `Sending request: ${request.command} (${request.seq}). Response expected: ${responseExpected ? 'yes' : 'no'}. Current queue length: ${queueLength}`, request.arguments);
+			this.trace(
+				serverId,
+				`Sending request: ${request.command} (${request.seq}). Response expected: ${responseExpected ? 'yes' : 'no'}. Current queue length: ${queueLength}`,
+				request.arguments
+			);
 		}
 	}
 
 	public traceResponse(serverId: string, response: Proto.Response, meta: RequestExecutionMetadata): void {
 		if (this.logger.logLevel === vscode.LogLevel.Trace) {
-			this.trace(serverId, `Response received: ${response.command} (${response.request_seq}). Request took ${Date.now() - meta.queuingStartTime} ms. Success: ${response.success} ${!response.success ? '. Message: ' + response.message : ''}`, response.body);
+			this.trace(
+				serverId,
+				`Response received: ${response.command} (${response.request_seq}). Request took ${Date.now() - meta.queuingStartTime} ms. Success: ${response.success} ${!response.success ? '. Message: ' + response.message : ''}`,
+				response.body
+			);
 		}
 	}
 

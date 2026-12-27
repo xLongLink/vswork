@@ -5,7 +5,13 @@
 
 import * as path from 'path';
 import * as vscode from 'vscode';
-import { ServiceConfigurationProvider, SyntaxServerConfiguration, TsServerLogLevel, TypeScriptServiceConfiguration, areServiceConfigurationsEqual } from './configuration/configuration';
+import {
+	ServiceConfigurationProvider,
+	SyntaxServerConfiguration,
+	TsServerLogLevel,
+	TypeScriptServiceConfiguration,
+	areServiceConfigurationsEqual
+} from './configuration/configuration';
 import * as fileSchemes from './configuration/fileSchemes';
 import { Schemes } from './configuration/schemes';
 import { IExperimentationTelemetryReporter } from './experimentTelemetryReporter';
@@ -34,7 +40,6 @@ import { createGenerationGuardedHandler } from './utils/generation';
 import { hash } from './utils/hash';
 import { getSafeNotificationMessage } from './utils/notification';
 import { isWeb, isWebAndHasSharedArrayBuffers } from './utils/platform';
-
 
 export interface TsDiagnostics {
 	readonly kind: DiagnosticKind;
@@ -72,8 +77,8 @@ namespace ServerState {
 			 * Version reported by currently-running tsserver.
 			 */
 			public tsserverVersion: string | undefined,
-			public languageServiceEnabled: boolean,
-		) { }
+			public languageServiceEnabled: boolean
+		) {}
 
 		public readonly toCancelOnResourceChange = new Set<ToCancelOnResourceChanged>();
 
@@ -90,8 +95,8 @@ namespace ServerState {
 		readonly type = Type.Errored;
 		constructor(
 			public readonly error: Error,
-			public readonly tsServerLog: TsServerLog | undefined,
-		) { }
+			public readonly tsServerLog: TsServerLog | undefined
+		) {}
 	}
 
 	export type State = typeof None | Running | Errored;
@@ -110,7 +115,6 @@ interface WatchEvent {
 }
 
 export default class TypeScriptServiceClient extends Disposable implements ITypeScriptServiceClient {
-
 	private readonly _onReady?: { promise: Promise<void>; resolve: () => void; reject: () => void };
 	private _configuration: TypeScriptServiceConfiguration;
 	private readonly pluginPathsProvider: TypeScriptPluginPathsProvider;
@@ -183,49 +187,63 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 
 		this.pluginPathsProvider = new TypeScriptPluginPathsProvider(this._configuration);
 		this._versionManager = this._register(new TypeScriptVersionManager(this._configuration, this.versionProvider, context.workspaceState));
-		this._register(this._versionManager.onDidPickNewVersion(() => {
-			this.restartTsServerForChangedInputs();
-		}));
+		this._register(
+			this._versionManager.onDidPickNewVersion(() => {
+				this.restartTsServerForChangedInputs();
+			})
+		);
 
 		this._nodeVersionManager = this._register(new NodeVersionManager(this._configuration, context.workspaceState));
-		this._register(this._nodeVersionManager.onDidPickNewVersion(() => {
-			this.restartTsServerForChangedInputs();
-		}));
+		this._register(
+			this._nodeVersionManager.onDidPickNewVersion(() => {
+				this.restartTsServerForChangedInputs();
+			})
+		);
 
 		this.bufferSyncSupport = new BufferSyncSupport(this, allModeIds, onCaseInsensitiveFileSystem);
-		this.onReady(() => { this.bufferSyncSupport.listen(); });
+		this.onReady(() => {
+			this.bufferSyncSupport.listen();
+		});
 
-		this.bufferSyncSupport.onDelete(resource => {
-			this.cancelInflightRequestsForResource(resource);
-			this.diagnosticsManager.deleteAllDiagnosticsInFile(resource);
-		}, null, this._disposables);
+		this.bufferSyncSupport.onDelete(
+			resource => {
+				this.cancelInflightRequestsForResource(resource);
+				this.diagnosticsManager.deleteAllDiagnosticsInFile(resource);
+			},
+			null,
+			this._disposables
+		);
 
 		this.bufferSyncSupport.onWillChange(resource => {
 			this.cancelInflightRequestsForResource(resource);
 		});
 
-		vscode.workspace.onDidChangeConfiguration(() => {
-			const oldConfiguration = this._configuration;
-			this._configuration = services.serviceConfigurationProvider.loadFromWorkspace();
+		vscode.workspace.onDidChangeConfiguration(
+			() => {
+				const oldConfiguration = this._configuration;
+				this._configuration = services.serviceConfigurationProvider.loadFromWorkspace();
 
-			this.versionProvider.updateConfiguration(this._configuration);
-			this._versionManager.updateConfiguration(this._configuration);
-			this.pluginPathsProvider.updateConfiguration(this._configuration);
-			this._nodeVersionManager.updateConfiguration(this._configuration);
+				this.versionProvider.updateConfiguration(this._configuration);
+				this._versionManager.updateConfiguration(this._configuration);
+				this.pluginPathsProvider.updateConfiguration(this._configuration);
+				this._nodeVersionManager.updateConfiguration(this._configuration);
 
-			if (this.serverState.type === ServerState.Type.Running) {
-				if (!this._configuration.implicitProjectConfiguration.isEqualTo(oldConfiguration.implicitProjectConfiguration)) {
-					this.setCompilerOptionsForInferredProjects(this._configuration);
+				if (this.serverState.type === ServerState.Type.Running) {
+					if (!this._configuration.implicitProjectConfiguration.isEqualTo(oldConfiguration.implicitProjectConfiguration)) {
+						this.setCompilerOptionsForInferredProjects(this._configuration);
+					}
+
+					if (!areServiceConfigurationsEqual(this._configuration, oldConfiguration)) {
+						this.restartTsServer();
+					}
+				} else if (this.hasServerFatallyCrashedTooManyTimes && !areServiceConfigurationsEqual(this._configuration, oldConfiguration)) {
+					// Try again after giving up on a crash loop, for example with a higher memory limit
+					this.restartTsServer(true);
 				}
-
-				if (!areServiceConfigurationsEqual(this._configuration, oldConfiguration)) {
-					this.restartTsServer();
-				}
-			} else if (this.hasServerFatallyCrashedTooManyTimes && !areServiceConfigurationsEqual(this._configuration, oldConfiguration)) {
-				// Try again after giving up on a crash loop, for example with a higher memory limit
-				this.restartTsServer(true);
-			}
-		}, this, this._disposables);
+			},
+			this,
+			this._disposables
+		);
 
 		this.telemetryReporter = new VSCodeTelemetryReporter(services.experimentTelemetryReporter, () => {
 			if (this.serverState.type === ServerState.Type.Running) {
@@ -236,48 +254,52 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 			return this.apiVersion.fullVersionString;
 		});
 
-		this.diagnosticsManager = this._register(new DiagnosticsManager('typescript', this._configuration, this.telemetryReporter, onCaseInsensitiveFileSystem));
-		this.typescriptServerSpawner = new TypeScriptServerSpawner(this.versionProvider, this._versionManager, this._nodeVersionManager, this.logDirectoryProvider, this.pluginPathsProvider, this.logger, this.telemetryReporter, this.tracer, this.processFactory);
+		this.diagnosticsManager = this._register(
+			new DiagnosticsManager('typescript', this._configuration, this.telemetryReporter, onCaseInsensitiveFileSystem)
+		);
+		this.typescriptServerSpawner = new TypeScriptServerSpawner(
+			this.versionProvider,
+			this._versionManager,
+			this._nodeVersionManager,
+			this.logDirectoryProvider,
+			this.pluginPathsProvider,
+			this.logger,
+			this.telemetryReporter,
+			this.tracer,
+			this.processFactory
+		);
 
-		this._register(this.pluginManager.onDidUpdateConfig(update => {
-			this.configurePlugin(update.pluginId, update.config);
-		}));
+		this._register(
+			this.pluginManager.onDidUpdateConfig(update => {
+				this.configurePlugin(update.pluginId, update.config);
+			})
+		);
 
-		this._register(this.pluginManager.onDidChangePlugins(() => {
-			this.restartTsServerForChangedInputs();
-		}));
+		this._register(
+			this.pluginManager.onDidChangePlugins(() => {
+				this.restartTsServerForChangedInputs();
+			})
+		);
 	}
 
 	public get capabilities() {
 		if (this._configuration.useSyntaxServer === SyntaxServerConfiguration.Always) {
-			return new ClientCapabilities(
-				ClientCapability.Syntax,
-				ClientCapability.EnhancedSyntax);
+			return new ClientCapabilities(ClientCapability.Syntax, ClientCapability.EnhancedSyntax);
 		}
 
 		if (isWeb()) {
 			if (this.isProjectWideIntellisenseOnWebEnabled()) {
-				return new ClientCapabilities(
-					ClientCapability.Syntax,
-					ClientCapability.EnhancedSyntax,
-					ClientCapability.Semantic);
+				return new ClientCapabilities(ClientCapability.Syntax, ClientCapability.EnhancedSyntax, ClientCapability.Semantic);
 			} else {
-				return new ClientCapabilities(
-					ClientCapability.Syntax,
-					ClientCapability.EnhancedSyntax);
+				return new ClientCapabilities(ClientCapability.Syntax, ClientCapability.EnhancedSyntax);
 			}
 		}
 
 		if (this.apiVersion.gte(API.v400)) {
-			return new ClientCapabilities(
-				ClientCapability.Syntax,
-				ClientCapability.EnhancedSyntax,
-				ClientCapability.Semantic);
+			return new ClientCapabilities(ClientCapability.Syntax, ClientCapability.EnhancedSyntax, ClientCapability.Semantic);
 		}
 
-		return new ClientCapabilities(
-			ClientCapability.Syntax,
-			ClientCapability.Semantic);
+		return new ClientCapabilities(ClientCapability.Syntax, ClientCapability.Semantic);
 	}
 
 	private readonly _onDidChangeCapabilities = this._register(new vscode.EventEmitter<void>());
@@ -401,10 +423,13 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 
 		let version = this._versionManager.currentVersion;
 		if (!version.isValid) {
-			vscode.window.showWarningMessage(getSafeNotificationMessage(
-				vscode.l10n.t("The path {0} doesn't point to a valid tsserver install. Falling back to bundled TypeScript version.", version.path),
-				vscode.l10n.t("The configured path doesn't point to a valid tsserver install. Falling back to bundled TypeScript version."),
-			), { notificationId: 'typescript.invalidServerPath' });
+			vscode.window.showWarningMessage(
+				getSafeNotificationMessage(
+					vscode.l10n.t("The path {0} doesn't point to a valid tsserver install. Falling back to bundled TypeScript version.", version.path),
+					vscode.l10n.t("The configured path doesn't point to a valid tsserver install. Falling back to bundled TypeScript version.")
+				),
+				{ notificationId: 'typescript.invalidServerPath' }
+			);
 
 			this._versionManager.reset();
 			version = this._versionManager.currentVersion;
@@ -424,10 +449,9 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		// here, or the first crash of the new server is taken for that intentional exit and the server is not restarted.
 		this.isRestarting = false;
 		const handle = this.typescriptServerSpawner.spawn(version, this.capabilities, this.configuration, this.pluginManager, this.cancellerFactory, {
-			onFatalError: (command, err) => this.fatalError(command, err),
+			onFatalError: (command, err) => this.fatalError(command, err)
 		});
 		this.serverState = new ServerState.Running(handle, apiVersion, undefined, true);
-
 
 		/* __GDPR__FRAGMENT__
 			"TypeScriptServerEnvCommonProperties" : {
@@ -437,7 +461,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		*/
 		const typeScriptServerEnvCommonProperties = {
 			hasGlobalPlugins: this.pluginManager.plugins.length > 0,
-			globalPluginNameHashes: JSON.stringify(this.pluginManager.plugins.map(plugin => hash(plugin.name))),
+			globalPluginNameHashes: JSON.stringify(this.pluginManager.plugins.map(plugin => hash(plugin.name)))
 		};
 
 		/* __GDPR__
@@ -454,7 +478,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		this.telemetryReporter.logTelemetry('tsserver.spawned', {
 			...typeScriptServerEnvCommonProperties,
 			localTypeScriptVersion: this.versionProvider.localVersion ? this.versionProvider.localVersion.displayName : '',
-			typeScriptVersionSource: version.source,
+			typeScriptVersionSource: version.source
 		});
 
 		handle.onError((err: unknown) => {
@@ -469,10 +493,12 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 			}
 
 			if (err) {
-				vscode.window.showErrorMessage(getSafeNotificationMessage(
-					vscode.l10n.t("TypeScript language server exited with error. Error message is: {0}", err.message || err.name),
-					vscode.l10n.t("TypeScript language server exited with an error. Check the TypeScript output for details."),
-				));
+				vscode.window.showErrorMessage(
+					getSafeNotificationMessage(
+						vscode.l10n.t('TypeScript language server exited with error. Error message is: {0}', err.message || err.name),
+						vscode.l10n.t('TypeScript language server exited with an error. Check the TypeScript output for details.')
+					)
+				);
 			}
 
 			this.serverState = new ServerState.Errored(err, handle.tsServerLog);
@@ -517,7 +543,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 			this.telemetryReporter.logTelemetry('tsserver.exitWithCode', {
 				...typeScriptServerEnvCommonProperties,
 				code: code ?? undefined,
-				signal: signal ?? undefined,
+				signal: signal ?? undefined
 			});
 
 			if (this.token !== mytoken) {
@@ -532,12 +558,14 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 			this.isRestarting = false;
 		});
 
-		handle.onEvent(createGenerationGuardedHandler(
-			mytoken,
-			() => this.token,
-			() => !this.isDisposed && this.serverState.type === ServerState.Type.Running && this.serverState.server === handle,
-			event => this.dispatchEvent(event),
-		));
+		handle.onEvent(
+			createGenerationGuardedHandler(
+				mytoken,
+				() => this.token,
+				() => !this.isDisposed && this.serverState.type === ServerState.Type.Running && this.serverState.server === handle,
+				event => this.dispatchEvent(event)
+			)
+		);
 
 		this.serviceStarted(resendModels);
 
@@ -558,16 +586,21 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 
 	public async openTsServerLogFile(): Promise<boolean> {
 		if (this._configuration.tsServerLogLevel === TsServerLogLevel.Off) {
-			vscode.window.showErrorMessage<vscode.MessageItem>(
-				vscode.l10n.t("TS Server logging is off. Please set 'js/ts.tsserver.log' and restart the TS server to enable logging"),
-				{
-					title: vscode.l10n.t("Enable logging and restart TS server"),
-				})
+			vscode.window
+				.showErrorMessage<vscode.MessageItem>(
+					vscode.l10n.t("TS Server logging is off. Please set 'js/ts.tsserver.log' and restart the TS server to enable logging"),
+					{
+						title: vscode.l10n.t('Enable logging and restart TS server')
+					}
+				)
 				.then(selection => {
 					if (selection) {
-						return vscode.workspace.getConfiguration().update('js/ts.tsserver.log', 'verbose', true).then(() => {
-							this.restartTsServer();
-						});
+						return vscode.workspace
+							.getConfiguration()
+							.update('js/ts.tsserver.log', 'verbose', true)
+							.then(() => {
+								this.restartTsServer();
+							});
 					}
 					return undefined;
 				});
@@ -575,7 +608,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		}
 
 		if (this.serverState.type !== ServerState.Type.Running || !this.serverState.server.tsServerLog) {
-			vscode.window.showWarningMessage(vscode.l10n.t("TS Server has not started logging."));
+			vscode.window.showWarningMessage(vscode.l10n.t('TS Server has not started logging.'));
 			return false;
 		}
 
@@ -597,7 +630,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 					await vscode.commands.executeCommand('revealFileInOS', this.serverState.server.tsServerLog.uri);
 					return true;
 				} catch {
-					vscode.window.showWarningMessage(vscode.l10n.t("Could not open TS Server log file"));
+					vscode.window.showWarningMessage(vscode.l10n.t('Could not open TS Server log file'));
 					return false;
 				}
 			}
@@ -607,9 +640,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 	private serviceStarted(resendModels: boolean): void {
 		this.bufferSyncSupport.reset();
 
-		const watchOptions = this.apiVersion.gte(API.v380)
-			? this.configuration.watchOptions
-			: undefined;
+		const watchOptions = this.apiVersion.gte(API.v380) ? this.configuration.watchOptions : undefined;
 
 		const configureOptions: Proto.ConfigureRequestArguments = {
 			hostInfo: 'vscode',
@@ -617,7 +648,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 				providePrefixAndSuffixTextForRename: true,
 				allowRenameOfImportPath: true,
 				includePackageJsonAutoImports: this._configuration.includePackageJsonAutoImports,
-				excludeLibrarySymbolsInNavTo: this._configuration.workspaceSymbolsExcludeLibrarySymbols,
+				excludeLibrarySymbolsInNavTo: this._configuration.workspaceSymbolsExcludeLibrarySymbols
 			},
 			watchOptions
 		};
@@ -648,7 +679,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 			allowJs: true,
 			allowSyntheticDefaultImports: true,
 			allowNonTsExtensions: true,
-			resolveJsonModule: true,
+			resolveJsonModule: true
 		};
 	}
 
@@ -672,10 +703,10 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 			const pluginsForCrashPrompt = plugins.filter(plugin => plugin.extension.id.toLowerCase() !== copilotChatExtensionId);
 			const pluginExtensionList = [...new Set(pluginsForCrashPrompt.map(plugin => plugin.extension.id))].join(', ');
 			const reportIssueItem: vscode.MessageItem = {
-				title: vscode.l10n.t("Report Issue"),
+				title: vscode.l10n.t('Report Issue')
 			};
 			const configureMemoryItem: vscode.MessageItem = {
-				title: vscode.l10n.t("Configure Memory Limit"),
+				title: vscode.l10n.t('Configure Memory Limit')
 			};
 			let prompt: Thenable<undefined | vscode.MessageItem> | undefined = undefined;
 
@@ -685,15 +716,24 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 				// Always tell the user, also when Copilot Chat's plugin is the only one, which is never blamed for a crash
 				if (outOfMemory) {
 					prompt = vscode.window.showErrorMessage(
-						vscode.l10n.t("The JS/TS language service crashed 5 times in the last hour. The service will not be restarted.\nIt ran out of memory. Increase the memory limit, currently {0} MB, to start it again.", this._configuration.maxTsServerMemory),
-						configureMemoryItem);
+						vscode.l10n.t(
+							'The JS/TS language service crashed 5 times in the last hour. The service will not be restarted.\nIt ran out of memory. Increase the memory limit, currently {0} MB, to start it again.',
+							this._configuration.maxTsServerMemory
+						),
+						configureMemoryItem
+					);
 				} else if (pluginsForCrashPrompt.length) {
 					prompt = vscode.window.showErrorMessage<vscode.MessageItem>(
-						vscode.l10n.t("The JS/TS language service crashed 5 times in the last hour. The service will not be restarted.\nThis may be caused by a plugin contributed by one of these extensions: {0}.\nPlease try disabling these extensions before filing an issue against VS Code.", pluginExtensionList));
+						vscode.l10n.t(
+							'The JS/TS language service crashed 5 times in the last hour. The service will not be restarted.\nThis may be caused by a plugin contributed by one of these extensions: {0}.\nPlease try disabling these extensions before filing an issue against VS Code.',
+							pluginExtensionList
+						)
+					);
 				} else {
 					prompt = vscode.window.showErrorMessage(
-						vscode.l10n.t("The JS/TS language service crashed 5 times in the last hour. The service will not be restarted."),
-						reportIssueItem);
+						vscode.l10n.t('The JS/TS language service crashed 5 times in the last hour. The service will not be restarted.'),
+						reportIssueItem
+					);
 				}
 
 				/* __GDPR__
@@ -709,19 +749,25 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 				// Shown in every quality and with any plugins: a large project needs a higher limit, not fewer plugins
 				if (!this._isPromptingAfterCrash) {
 					prompt = vscode.window.showWarningMessage(
-						vscode.l10n.t("The JS/TS language service ran out of memory and was restarted. If this keeps happening, increase the memory limit, currently {0} MB.", this._configuration.maxTsServerMemory),
-						configureMemoryItem);
+						vscode.l10n.t(
+							'The JS/TS language service ran out of memory and was restarted. If this keeps happening, increase the memory limit, currently {0} MB.',
+							this._configuration.maxTsServerMemory
+						),
+						configureMemoryItem
+					);
 				}
 			} else if (['vscode-insiders', 'code-oss'].includes(vscode.env.uriScheme)) {
 				// Prompt after a single restart
 				if (!this._isPromptingAfterCrash) {
 					if (pluginsForCrashPrompt.length) {
 						prompt = vscode.window.showWarningMessage<vscode.MessageItem>(
-							vscode.l10n.t("The JS/TS language service crashed.\nThis may be caused by a plugin contributed by one of these extensions: {0}.\nPlease try disabling these extensions before filing an issue against VS Code.", pluginExtensionList));
+							vscode.l10n.t(
+								'The JS/TS language service crashed.\nThis may be caused by a plugin contributed by one of these extensions: {0}.\nPlease try disabling these extensions before filing an issue against VS Code.',
+								pluginExtensionList
+							)
+						);
 					} else if (!plugins.length) {
-						prompt = vscode.window.showWarningMessage(
-							vscode.l10n.t("The JS/TS language service crashed."),
-							reportIssueItem);
+						prompt = vscode.window.showWarningMessage(vscode.l10n.t('The JS/TS language service crashed.'), reportIssueItem);
 					}
 				}
 			}
@@ -740,40 +786,38 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 				if (item === configureMemoryItem) {
 					vscode.commands.executeCommand('workbench.action.openSettings', '@id:js/ts.tsserver.maxMemory');
 				} else if (item === reportIssueItem) {
-
 					const minModernTsVersion = this.versionProvider.bundledVersion.apiVersion;
 
 					// Don't allow reporting issues using the PnP patched version of TS Server
 					if (tsVersion.isYarnPnp()) {
 						const reportIssue: vscode.MessageItem = {
-							title: vscode.l10n.t("Report issue against Yarn PnP"),
+							title: vscode.l10n.t('Report issue against Yarn PnP')
 						};
 						const response = await vscode.window.showWarningMessage(
-							vscode.l10n.t("Please report an issue against Yarn PnP"),
+							vscode.l10n.t('Please report an issue against Yarn PnP'),
 							{
 								modal: true,
-								detail: vscode.l10n.t("The workspace is using a version of the TypeScript Server that has been patched by Yarn PnP. This patching is a common source of bugs."),
+								detail: vscode.l10n.t(
+									'The workspace is using a version of the TypeScript Server that has been patched by Yarn PnP. This patching is a common source of bugs.'
+								)
 							},
-							reportIssue);
+							reportIssue
+						);
 
 						if (response === reportIssue) {
 							vscode.env.openExternal(vscode.Uri.parse('https://github.com/yarnpkg/berry/issues'));
 						}
 					}
 					// Don't allow reporting issues with old TS versions
-					else if (
-						minModernTsVersion &&
-						tsVersion.lt(minModernTsVersion)
-					) {
-						vscode.window.showWarningMessage(
-							vscode.l10n.t("Please update your TypeScript version"),
-							{
-								modal: true,
-								detail: vscode.l10n.t(
-									"The workspace is using an old version of TypeScript ({0}).\n\nBefore reporting an issue, please update the workspace to use TypeScript {1} or newer to make sure the bug has not already been fixed.",
-									tsVersion.displayName,
-									minModernTsVersion.displayName),
-							});
+					else if (minModernTsVersion && tsVersion.lt(minModernTsVersion)) {
+						vscode.window.showWarningMessage(vscode.l10n.t('Please update your TypeScript version'), {
+							modal: true,
+							detail: vscode.l10n.t(
+								'The workspace is using an old version of TypeScript ({0}).\n\nBefore reporting an issue, please update the workspace to use TypeScript {1} or newer to make sure the bug has not already been fixed.',
+								tsVersion.displayName,
+								minModernTsVersion.displayName
+							)
+						});
 					} else {
 						vscode.env.openExternal(vscode.Uri.parse('https://github.com/microsoft/vscode/wiki/TypeScript-Issues'));
 					}
@@ -795,13 +839,16 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 			return resource.fsPath;
 		}
 
-		return (this.isProjectWideIntellisenseOnWebEnabled() ? '' : inMemoryResourcePrefix)
-			+ '/' + resource.scheme
-			+ '/' + (resource.authority || emptyAuthority)
-			+ (resource.path.startsWith('/') ? resource.path : '/' + resource.path)
-			+ (resource.fragment ? '#' + resource.fragment : '');
+		return (
+			(this.isProjectWideIntellisenseOnWebEnabled() ? '' : inMemoryResourcePrefix) +
+			'/' +
+			resource.scheme +
+			'/' +
+			(resource.authority || emptyAuthority) +
+			(resource.path.startsWith('/') ? resource.path : '/' + resource.path) +
+			(resource.fragment ? '#' + resource.fragment : '')
+		);
 	}
-
 
 	public toOpenTsFilePath(document: vscode.TextDocument | vscode.Uri, options: { suppressAlertOnFailure?: boolean } = {}): string | undefined {
 		const uri = document instanceof vscode.Uri ? document : document.uri;
@@ -885,7 +932,12 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		return vscode.workspace.getWorkspaceFolder(resource)?.uri;
 	}
 
-	public execute(command: keyof TypeScriptRequests, args: unknown, token: vscode.CancellationToken, config?: ExecConfig): Promise<ServerResponse.Response<Proto.Response>> {
+	public execute(
+		command: keyof TypeScriptRequests,
+		args: unknown,
+		token: vscode.CancellationToken,
+		config?: ExecConfig
+	): Promise<ServerResponse.Response<Proto.Response>> {
 		let executions: Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> | undefined;
 
 		if (config?.cancelOnResourceChange) {
@@ -896,7 +948,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 
 				const inFlight: ToCancelOnResourceChanged = {
 					resource: config.cancelOnResourceChange,
-					cancel: () => source.cancel(),
+					cancel: () => source.cancel()
 				};
 				runningServerState.toCancelOnResourceChange.add(inFlight);
 
@@ -904,7 +956,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 					isAsync: false,
 					token: source.token,
 					expectsResult: true,
-					...config,
+					...config
 				});
 				executions[0]!.finally(() => {
 					runningServerState.toCancelOnResourceChange.delete(inFlight);
@@ -918,7 +970,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 				isAsync: false,
 				token,
 				expectsResult: true,
-				...config,
+				...config
 			});
 		}
 
@@ -932,7 +984,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 				this.loadingIndicator.reset();
 			});
 
-			const updateOpenArgs = (args as Proto.UpdateOpenRequestArgs);
+			const updateOpenArgs = args as Proto.UpdateOpenRequestArgs;
 			if (updateOpenArgs.openFiles?.length === 1) {
 				this.loadingIndicator.startedLoadingFile(updateOpenArgs.openFiles[0].file, updateOpenTask);
 			}
@@ -949,7 +1001,11 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		});
 	}
 
-	public executeAsync(command: keyof TypeScriptRequests, args: Proto.GeterrRequestArgs, token: vscode.CancellationToken): Promise<ServerResponse.Response<Proto.Response>> {
+	public executeAsync(
+		command: keyof TypeScriptRequests,
+		args: Proto.GeterrRequestArgs,
+		token: vscode.CancellationToken
+	): Promise<ServerResponse.Response<Proto.Response>> {
 		return this.executeImpl(command, args, {
 			isAsync: true,
 			token,
@@ -957,7 +1013,11 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		})[0]!;
 	}
 
-	private executeImpl(command: keyof TypeScriptRequests, args: unknown, executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; requireSemantic?: boolean }): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
+	private executeImpl(
+		command: keyof TypeScriptRequests,
+		args: unknown,
+		executeInfo: { isAsync: boolean; token?: vscode.CancellationToken; expectsResult: boolean; lowPriority?: boolean; requireSemantic?: boolean }
+	): Array<Promise<ServerResponse.Response<Proto.Response>> | undefined> {
 		const serverState = this.serverState;
 		if (serverState.type === ServerState.Type.Running) {
 			this.bufferSyncSupport.beforeCommand(command);
@@ -1013,7 +1073,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 						kind: getDiagnosticsKind(event),
 						resource: this.toResource(diagnosticEvent.body.file),
 						diagnostics: diagnosticEvent.body.diagnostics,
-						spans: diagnosticEvent.body.spans,
+						spans: diagnosticEvent.body.spans
 					});
 				}
 				return;
@@ -1075,10 +1135,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 
 				this.createFileSystemWatcher(
 					(event.body as Proto.CreateDirectoryWatcherEventBody).id,
-					new vscode.RelativePattern(
-						vscode.Uri.file(fpath),
-						(event.body as Proto.CreateDirectoryWatcherEventBody).recursive ? '**' : '*'
-					),
+					new vscode.RelativePattern(vscode.Uri.file(fpath), (event.body as Proto.CreateDirectoryWatcherEventBody).recursive ? '**' : '*'),
 					(event.body as Proto.CreateDirectoryWatcherEventBody).ignoreUpdate
 				);
 				return;
@@ -1089,13 +1146,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 					return;
 				}
 
-				this.createFileSystemWatcher(
-					(event.body as Proto.CreateFileWatcherEventBody).id,
-					new vscode.RelativePattern(
-						vscode.Uri.file(path),
-						'*'
-					)
-				);
+				this.createFileSystemWatcher((event.body as Proto.CreateFileWatcherEventBody).id, new vscode.RelativePattern(vscode.Uri.file(path), '*'));
 				return;
 			}
 			case EventName.closeFileWatcher:
@@ -1110,7 +1161,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 							const resource = this.toResource(fileData.file);
 							return {
 								...fileData,
-								fileLineCount: this.bufferSyncSupport.lineCount(resource),
+								fileLineCount: this.bufferSyncSupport.lineCount(resource)
 							};
 						})
 					);
@@ -1145,7 +1196,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		};
 		const aggregateEvent = () => {
 			if (!event) {
-				this.watchEvents.set(id, event = {});
+				this.watchEvents.set(id, (event = {}));
 			}
 			(event[eventType] ??= new Set()).add(path);
 		};
@@ -1171,22 +1222,12 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		this.scheduleExecuteWatchChangeRequest();
 	}
 
-	private createFileSystemWatcher(
-		id: number,
-		pattern: vscode.RelativePattern,
-		ignoreChangeEvents?: boolean,
-	) {
+	private createFileSystemWatcher(id: number, pattern: vscode.RelativePattern, ignoreChangeEvents?: boolean) {
 		const disposable = new DisposableStore();
 		const watcher = disposable.add(vscode.workspace.createFileSystemWatcher(pattern, undefined, ignoreChangeEvents));
-		disposable.add(watcher.onDidChange(changeFile =>
-			this.addWatchEvent(id, 'updated', changeFile.fsPath)
-		));
-		disposable.add(watcher.onDidCreate(createFile =>
-			this.addWatchEvent(id, 'created', createFile.fsPath)
-		));
-		disposable.add(watcher.onDidDelete(deletedFile =>
-			this.addWatchEvent(id, 'deleted', deletedFile.fsPath)
-		));
+		disposable.add(watcher.onDidChange(changeFile => this.addWatchEvent(id, 'updated', changeFile.fsPath)));
+		disposable.add(watcher.onDidCreate(createFile => this.addWatchEvent(id, 'created', createFile.fsPath)));
+		disposable.add(watcher.onDidDelete(deletedFile => this.addWatchEvent(id, 'deleted', deletedFile.fsPath)));
 		disposable.add({
 			dispose: () => {
 				this.watchEvents.delete(id);
@@ -1209,7 +1250,8 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 		const properties: { [key: string]: string } = Object.create(null);
 		switch (telemetryData.telemetryEventName) {
 			case 'typingsInstalled': {
-				const typingsInstalledPayload: Proto.TypingsInstalledTelemetryEventPayload = (telemetryData.payload as Proto.TypingsInstalledTelemetryEventPayload);
+				const typingsInstalledPayload: Proto.TypingsInstalledTelemetryEventPayload =
+					telemetryData.payload as Proto.TypingsInstalledTelemetryEventPayload;
 				properties.installedPackages = typingsInstalledPayload.installedPackages;
 
 				if (typeof typingsInstalledPayload.installSuccess === 'boolean') {
@@ -1223,7 +1265,7 @@ export default class TypeScriptServiceClient extends Disposable implements IType
 			default: {
 				const payload = telemetryData.payload;
 				if (payload) {
-					Object.keys(payload).forEach((key) => {
+					Object.keys(payload).forEach(key => {
 						try {
 							if (payload.hasOwnProperty(key)) {
 								properties[key] = typeof payload[key] === 'string' ? payload[key] : JSON.stringify(payload[key]);
@@ -1275,21 +1317,22 @@ function isOutOfMemoryExit(exit: TypeScriptServerExitEvent): boolean {
 
 function getDiagnosticsKind(event: Proto.Event) {
 	switch (event.event) {
-		case 'syntaxDiag': return DiagnosticKind.Syntax;
-		case 'semanticDiag': return DiagnosticKind.Semantic;
-		case 'suggestionDiag': return DiagnosticKind.Suggestion;
-		case 'regionSemanticDiag': return DiagnosticKind.RegionSemantic;
+		case 'syntaxDiag':
+			return DiagnosticKind.Syntax;
+		case 'semanticDiag':
+			return DiagnosticKind.Semantic;
+		case 'suggestionDiag':
+			return DiagnosticKind.Suggestion;
+		case 'regionSemanticDiag':
+			return DiagnosticKind.RegionSemantic;
 	}
 	throw new Error('Unknown dignostics kind');
 }
 
 class ServerInitializingIndicator extends Disposable {
-
 	private _task?: { project: string; resolve: () => void };
 
-	constructor(
-		private readonly client: ITypeScriptServiceClient,
-	) {
+	constructor(private readonly client: ITypeScriptServiceClient) {
 		super();
 	}
 
@@ -1310,15 +1353,16 @@ class ServerInitializingIndicator extends Disposable {
 
 		const projectDisplayName = this.getProjectDisplayName(projectName);
 
-		vscode.window.withProgress({
-			location: vscode.ProgressLocation.Window,
-			title: getSafeNotificationMessage(
-				vscode.l10n.t("Initializing '{0}'", projectDisplayName),
-				vscode.l10n.t("Initializing project"),
-			),
-		}, () => new Promise<void>(resolve => {
-			this._task = { project: projectName, resolve };
-		}));
+		vscode.window.withProgress(
+			{
+				location: vscode.ProgressLocation.Window,
+				title: getSafeNotificationMessage(vscode.l10n.t("Initializing '{0}'", projectDisplayName), vscode.l10n.t('Initializing project'))
+			},
+			() =>
+				new Promise<void>(resolve => {
+					this._task = { project: projectName, resolve };
+				})
+		);
 	}
 
 	private getProjectDisplayName(projectName: string): string {
@@ -1335,13 +1379,16 @@ class ServerInitializingIndicator extends Disposable {
 
 	public startedLoadingFile(fileName: string, task: Promise<unknown>): void {
 		if (!this._task) {
-			vscode.window.withProgress({
-				location: vscode.ProgressLocation.Window,
-				title: getSafeNotificationMessage(
-					vscode.l10n.t("Analyzing '{0}' and its dependencies", path.basename(fileName)),
-					vscode.l10n.t("Analyzing file and its dependencies"),
-				),
-			}, () => task);
+			vscode.window.withProgress(
+				{
+					location: vscode.ProgressLocation.Window,
+					title: getSafeNotificationMessage(
+						vscode.l10n.t("Analyzing '{0}' and its dependencies", path.basename(fileName)),
+						vscode.l10n.t('Analyzing file and its dependencies')
+					)
+				},
+				() => task
+			);
 		}
 	}
 

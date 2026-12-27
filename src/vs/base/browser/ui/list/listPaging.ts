@@ -24,13 +24,14 @@ export interface ITemplateData<T> {
 }
 
 class PagedRenderer<TElement, TTemplateData> implements IListRenderer<number, ITemplateData<TTemplateData>> {
-
-	get templateId(): string { return this.renderer.templateId; }
+	get templateId(): string {
+		return this.renderer.templateId;
+	}
 
 	constructor(
 		private renderer: IPagedRenderer<TElement, TTemplateData>,
 		private modelProvider: () => IPagedModel<TElement>
-	) { }
+	) {}
 
 	renderTemplate(container: HTMLElement): ITemplateData<TTemplateData> {
 		const data = this.renderer.renderTemplate(container);
@@ -71,11 +72,10 @@ class PagedRenderer<TElement, TTemplateData> implements IListRenderer<number, IT
 }
 
 class PagedAccessibilityProvider<T> implements IListAccessibilityProvider<number> {
-
 	constructor(
 		private modelProvider: () => IPagedModel<T>,
 		private accessibilityProvider: IListAccessibilityProvider<T>
-	) { }
+	) {}
 
 	getWidgetAriaLabel() {
 		return this.accessibilityProvider.getWidgetAriaLabel();
@@ -121,7 +121,6 @@ function fromPagedListOptions<T>(modelProvider: () => IPagedModel<T>, options: I
 }
 
 export class PagedList<T> implements IDisposable {
-
 	private readonly list: List<number>;
 	private _model!: IPagedModel<T>;
 	private readonly modelDisposables = new DisposableStore();
@@ -171,31 +170,57 @@ export class PagedList<T> implements IDisposable {
 	}
 
 	get onMouseClick(): Event<IListMouseEvent<T>> {
-		return Event.map(this.list.onMouseClick, ({ element, index, browserEvent }) => ({ element: element === undefined ? undefined : this._model.get(element), index, browserEvent }));
+		return Event.map(this.list.onMouseClick, ({ element, index, browserEvent }) => ({
+			element: element === undefined ? undefined : this._model.get(element),
+			index,
+			browserEvent
+		}));
 	}
 
 	get onMouseDblClick(): Event<IListMouseEvent<T>> {
-		return Event.map(this.list.onMouseDblClick, ({ element, index, browserEvent }) => ({ element: element === undefined ? undefined : this._model.get(element), index, browserEvent }));
+		return Event.map(this.list.onMouseDblClick, ({ element, index, browserEvent }) => ({
+			element: element === undefined ? undefined : this._model.get(element),
+			index,
+			browserEvent
+		}));
 	}
 
 	get onTap(): Event<IListMouseEvent<T>> {
-		return Event.map(this.list.onTap, ({ element, index, browserEvent }) => ({ element: element === undefined ? undefined : this._model.get(element), index, browserEvent }));
+		return Event.map(this.list.onTap, ({ element, index, browserEvent }) => ({
+			element: element === undefined ? undefined : this._model.get(element),
+			index,
+			browserEvent
+		}));
 	}
 
 	get onPointer(): Event<IListMouseEvent<T>> {
-		return Event.map(this.list.onPointer, ({ element, index, browserEvent }) => ({ element: element === undefined ? undefined : this._model.get(element), index, browserEvent }));
+		return Event.map(this.list.onPointer, ({ element, index, browserEvent }) => ({
+			element: element === undefined ? undefined : this._model.get(element),
+			index,
+			browserEvent
+		}));
 	}
 
 	get onDidChangeFocus(): Event<IListEvent<T>> {
-		return Event.map(this.list.onDidChangeFocus, ({ elements, indexes, browserEvent }) => ({ elements: elements.map(e => this._model.get(e)), indexes, browserEvent }));
+		return Event.map(this.list.onDidChangeFocus, ({ elements, indexes, browserEvent }) => ({
+			elements: elements.map(e => this._model.get(e)),
+			indexes,
+			browserEvent
+		}));
 	}
 
 	get onDidChangeSelection(): Event<IListEvent<T>> {
-		return Event.map(this.list.onDidChangeSelection, ({ elements, indexes, browserEvent }) => ({ elements: elements.map(e => this._model.get(e)), indexes, browserEvent }));
+		return Event.map(this.list.onDidChangeSelection, ({ elements, indexes, browserEvent }) => ({
+			elements: elements.map(e => this._model.get(e)),
+			indexes,
+			browserEvent
+		}));
 	}
 
 	get onContextMenu(): Event<IListContextMenuEvent<T>> {
-		return Event.map(this.list.onContextMenu, ({ element, index, anchor, browserEvent }) => (typeof element === 'undefined' ? { element, index, anchor, browserEvent } : { element: this._model.get(element), index, anchor, browserEvent }));
+		return Event.map(this.list.onContextMenu, ({ element, index, anchor, browserEvent }) =>
+			typeof element === 'undefined' ? { element, index, anchor, browserEvent } : { element: this._model.get(element), index, anchor, browserEvent }
+		);
 	}
 
 	get model(): IPagedModel<T> {

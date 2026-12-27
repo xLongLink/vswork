@@ -47,10 +47,13 @@ suite('PromptBodyAutocompletion', () => {
 		activeTarget = Target.Undefined;
 		const testConfigService = new TestConfigurationService();
 		testConfigService.setUserConfiguration(ChatConfiguration.ExtensionToolsEnabled, true);
-		instaService = workbenchInstantiationService({
-			contextKeyService: () => disposables.add(new ContextKeyService(testConfigService)),
-			configurationService: () => testConfigService
-		}, disposables);
+		instaService = workbenchInstantiationService(
+			{
+				contextKeyService: () => disposables.add(new ContextKeyService(testConfigService)),
+				configurationService: () => testConfigService
+			},
+			disposables
+		);
 		instaService.stub(ILogService, new NullLogService());
 		const fileService = disposables.add(instaService.createInstance(FileService));
 		instaService.stub(IFileService, fileService);
@@ -68,18 +71,53 @@ suite('PromptBodyAutocompletion', () => {
 
 		const toolService = disposables.add(instaService.createInstance(LanguageModelToolsService));
 
-		const testTool1 = { id: 'testTool1', displayName: 'tool1', canBeReferencedInPrompt: true, modelDescription: 'Test Tool 1', source: ToolDataSource.External, inputSchema: {} } satisfies IToolData;
+		const testTool1 = {
+			id: 'testTool1',
+			displayName: 'tool1',
+			canBeReferencedInPrompt: true,
+			modelDescription: 'Test Tool 1',
+			source: ToolDataSource.External,
+			inputSchema: {}
+		} satisfies IToolData;
 		disposables.add(toolService.registerToolData(testTool1));
 
-		const testTool2 = { id: 'testTool2', displayName: 'tool2', canBeReferencedInPrompt: true, toolReferenceName: 'tool2', modelDescription: 'Test Tool 2', source: ToolDataSource.External, inputSchema: {} } satisfies IToolData;
+		const testTool2 = {
+			id: 'testTool2',
+			displayName: 'tool2',
+			canBeReferencedInPrompt: true,
+			toolReferenceName: 'tool2',
+			modelDescription: 'Test Tool 2',
+			source: ToolDataSource.External,
+			inputSchema: {}
+		} satisfies IToolData;
 		disposables.add(toolService.registerToolData(testTool2));
 
 		const myExtSource = { type: 'extension', label: 'My Extension', extensionId: new ExtensionIdentifier('My.extension') } satisfies ToolDataSource;
-		const testTool3 = { id: 'testTool3', displayName: 'tool3', canBeReferencedInPrompt: true, toolReferenceName: 'tool3', modelDescription: 'Test Tool 3', source: myExtSource, inputSchema: {} } satisfies IToolData;
+		const testTool3 = {
+			id: 'testTool3',
+			displayName: 'tool3',
+			canBeReferencedInPrompt: true,
+			toolReferenceName: 'tool3',
+			modelDescription: 'Test Tool 3',
+			source: myExtSource,
+			inputSchema: {}
+		} satisfies IToolData;
 		disposables.add(toolService.registerToolData(testTool3));
 
-		const prExtSource = { type: 'extension', label: 'GitHub Pull Request Extension', extensionId: new ExtensionIdentifier('github.vscode-pull-request-github') } satisfies ToolDataSource;
-		const prExtTool1 = { id: 'suggestFix', canBeReferencedInPrompt: true, toolReferenceName: 'suggest-fix', modelDescription: 'tool4', displayName: 'Test Tool 4', source: prExtSource, inputSchema: {} } satisfies IToolData;
+		const prExtSource = {
+			type: 'extension',
+			label: 'GitHub Pull Request Extension',
+			extensionId: new ExtensionIdentifier('github.vscode-pull-request-github')
+		} satisfies ToolDataSource;
+		const prExtTool1 = {
+			id: 'suggestFix',
+			canBeReferencedInPrompt: true,
+			toolReferenceName: 'suggest-fix',
+			modelDescription: 'tool4',
+			displayName: 'Test Tool 4',
+			source: prExtSource,
+			inputSchema: {}
+		} satisfies IToolData;
 		disposables.add(toolService.registerToolData(prExtTool1));
 
 		instaService.set(ILanguageModelToolsService, toolService);
@@ -90,7 +128,7 @@ suite('PromptBodyAutocompletion', () => {
 			}
 		});
 		instaService.stub(ICustomizationHarnessService, {
-			getActiveDescriptor: () => ({ ...createVSCodeHarnessDescriptor(), customAgentTarget: activeTarget }),
+			getActiveDescriptor: () => ({ ...createVSCodeHarnessDescriptor(), customAgentTarget: activeTarget })
 		});
 
 		completionProvider = instaService.createInstance(PromptBodyAutocompletion);
@@ -118,13 +156,7 @@ suite('PromptBodyAutocompletion', () => {
 	suite('prompt body completions', () => {
 		test('github-copilot placeholder suggestions', async () => {
 			activeTarget = Target.GitHubCopilot;
-			const content = [
-				'---',
-				'description: "Test"',
-				'---',
-				'',
-				'Work in {{c'
-			].join('\n');
+			const content = ['---', 'description: "Test"', '---', '', 'Work in {{c'].join('\n');
 
 			const actual = await getCompletions(content, 5, 12, PromptsType.agent);
 
@@ -135,7 +167,7 @@ suite('PromptBodyAutocompletion', () => {
 				{ label: 'grepToolName', result: 'Work in {{grepToolName}}' },
 				{ label: 'globToolName', result: 'Work in {{globToolName}}' },
 				{ label: 'shellToolName', result: 'Work in {{shellToolName}}' },
-				{ label: 'shellCommandExamples', result: 'Work in {{shellCommandExamples}}' },
+				{ label: 'shellCommandExamples', result: 'Work in {{shellCommandExamples}}' }
 			]);
 		});
 
@@ -143,7 +175,7 @@ suite('PromptBodyAutocompletion', () => {
 			activeTarget = Target.GitHubCopilot;
 			const values = [
 				{ line: 'Work in {{c}}', column: 12 },
-				{ line: 'Work in {{cwd}}', column: 12 },
+				{ line: 'Work in {{cwd}}', column: 12 }
 			];
 
 			const actual = [];
@@ -154,14 +186,16 @@ suite('PromptBodyAutocompletion', () => {
 
 			assert.deepStrictEqual(actual, [
 				{ label: 'cwd', result: 'Work in {{cwd}}' },
-				{ label: 'cwd', result: 'Work in {{cwd}}' },
+				{ label: 'cwd', result: 'Work in {{cwd}}' }
 			]);
 		});
 
 		test('github-copilot placeholder completions remain visible through editor filtering', async () => {
 			activeTarget = Target.GitHubCopilot;
 			const content = ['---', 'description: "Test"', '---', '', 'Work in {{c'].join('\n');
-			const model = disposables.add(createTextModel(content, getLanguageIdForPromptsType(PromptsType.agent), undefined, URI.parse('test://workspace/filter.agent.md')));
+			const model = disposables.add(
+				createTextModel(content, getLanguageIdForPromptsType(PromptsType.agent), undefined, URI.parse('test://workspace/filter.agent.md'))
+			);
 			const position = new Position(5, 12);
 			const context: CompletionContext = { triggerKind: CompletionTriggerKind.Invoke };
 			const list = await completionProvider.provideCompletionItems(model, position, context, CancellationToken.None);
@@ -174,37 +208,27 @@ suite('PromptBodyAutocompletion', () => {
 				WordDistance.None,
 				EditorOptions.suggest.defaultValue,
 				EditorOptions.snippetSuggestions.defaultValue,
-				undefined,
+				undefined
 			);
 
-			assert.deepStrictEqual(completionModel.items.map(item => item.completion.label), ['cwd', 'configDir', 'shellCommandExamples']);
+			assert.deepStrictEqual(
+				completionModel.items.map(item => item.completion.label),
+				['cwd', 'configDir', 'shellCommandExamples']
+			);
 		});
 
 		test('github-copilot does not suggest Local references', async () => {
 			activeTarget = Target.GitHubCopilot;
-			const content = [
-				'---',
-				'description: "Test"',
-				'---',
-				'',
-				'Use #'
-			].join('\n');
+			const content = ['---', 'description: "Test"', '---', '', 'Use #'].join('\n');
 
 			assert.deepStrictEqual(await getCompletions(content, 5, 6, PromptsType.agent), []);
 		});
 
 		test('default suggestions', async () => {
-			const content = [
-				'---',
-				'description: "Test"',
-				'---',
-				'',
-				'Use # to reference a file or tool.',
-				'One more #to'
-			].join('\n');
+			const content = ['---', 'description: "Test"', '---', '', 'Use # to reference a file or tool.', 'One more #to'].join('\n');
 
 			{
-				const actual = (await getCompletions(content, 5, 6, PromptsType.prompt));
+				const actual = await getCompletions(content, 5, 6, PromptsType.prompt);
 				assert.deepEqual(actual, [
 					{
 						label: 'file:',
@@ -217,7 +241,7 @@ suite('PromptBodyAutocompletion', () => {
 				]);
 			}
 			{
-				const actual = (await getCompletions(content, 6, 13, PromptsType.prompt));
+				const actual = await getCompletions(content, 6, 13, PromptsType.prompt);
 				assert.deepEqual(actual, [
 					{
 						label: 'file:',
@@ -232,15 +256,9 @@ suite('PromptBodyAutocompletion', () => {
 		});
 
 		test('tool suggestions', async () => {
-			const content = [
-				'---',
-				'description: "Test"',
-				'---',
-				'',
-				'Use #tool: to reference a tool.',
-			].join('\n');
+			const content = ['---', 'description: "Test"', '---', '', 'Use #tool: to reference a tool.'].join('\n');
 			{
-				const actual = (await getCompletions(content, 5, 11, PromptsType.prompt));
+				const actual = await getCompletions(content, 5, 11, PromptsType.prompt);
 				assert.deepEqual(actual, [
 					{
 						label: 'vscode',

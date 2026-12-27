@@ -17,7 +17,10 @@ import { mock } from '../../../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { CommandsRegistry, ICommandService } from '../../../../../../platform/commands/common/commands.js';
 import { IContextMenuService } from '../../../../../../platform/contextview/browser/contextView.js';
-import { CustomizationMarketplaceMediaType, ICustomizationMarketplaceService } from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	CustomizationMarketplaceMediaType,
+	ICustomizationMarketplaceService
+} from '../../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { IListService, ListService } from '../../../../../../platform/list/browser/listService.js';
 import { ColorScheme } from '../../../../../../platform/theme/common/theme.js';
 import { IThemeService } from '../../../../../../platform/theme/common/themeService.js';
@@ -25,12 +28,35 @@ import { ILabelService } from '../../../../../../platform/label/common/label.js'
 import { IProductService } from '../../../../../../platform/product/common/productService.js';
 import { TestInstantiationService } from '../../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
-import { AICustomizationListWidget, getAlwaysVisibleCustomizationGroupKeys, getCollapsedCustomizationGroupKey, getCustomizationItemAriaLabel, getCustomizationSearchAriaLabel, getMultiRootWorkspaceRelativeFilename, getTargetedCreateActionLabel, usesCustomizationTreePresentation } from '../../../browser/aiCustomization/aiCustomizationListWidget.js';
-import { AICustomizationItemNormalizer, IAICustomizationListItem, ICustomizationSkillItem } from '../../../browser/aiCustomization/aiCustomizationItemSource.js';
+import {
+	AICustomizationListWidget,
+	getAlwaysVisibleCustomizationGroupKeys,
+	getCollapsedCustomizationGroupKey,
+	getCustomizationItemAriaLabel,
+	getCustomizationSearchAriaLabel,
+	getMultiRootWorkspaceRelativeFilename,
+	getTargetedCreateActionLabel,
+	usesCustomizationTreePresentation
+} from '../../../browser/aiCustomization/aiCustomizationListWidget.js';
+import {
+	AICustomizationItemNormalizer,
+	IAICustomizationListItem,
+	ICustomizationSkillItem
+} from '../../../browser/aiCustomization/aiCustomizationItemSource.js';
 import { IAICustomizationItemsModel } from '../../../browser/aiCustomization/aiCustomizationItemsModel.js';
 import { getCustomizationSecondaryText, splitPathLabel, truncateToFirstLine } from '../../../browser/aiCustomization/aiCustomizationListWidgetUtils.js';
-import { AICustomizationManagementSection, AICustomizationScopes, AICustomizationSources, IAICustomizationWorkspaceService } from '../../../common/aiCustomizationWorkspaceService.js';
-import { ICustomizationHarnessService, ICustomizationItem, ICustomizationSectionNotice, IHarnessDescriptor } from '../../../common/customizationHarnessService.js';
+import {
+	AICustomizationManagementSection,
+	AICustomizationScopes,
+	AICustomizationSources,
+	IAICustomizationWorkspaceService
+} from '../../../common/aiCustomizationWorkspaceService.js';
+import {
+	ICustomizationHarnessService,
+	ICustomizationItem,
+	ICustomizationSectionNotice,
+	IHarnessDescriptor
+} from '../../../common/customizationHarnessService.js';
 import { ContributionEnablementState } from '../../../common/enablement.js';
 import { getChatSessionType } from '../../../common/model/chatUri.js';
 import { IAgentPluginService } from '../../../common/plugins/agentPluginService.js';
@@ -38,8 +64,15 @@ import { IPromptsService, PromptsStorage } from '../../../common/promptSyntax/se
 import { PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import { Codicon } from '../../../../../../base/common/codicons.js';
 import { ResourceSet } from '../../../../../../base/common/map.js';
-import { focusFirstCustomizationTreeItem, setVirtualizedRowActionsTabbable, stopListRowActionKeyDownPropagation } from '../../../browser/aiCustomization/customizationCardList.js';
-import { getAICustomizationWorkspaceGroupForResource, getAICustomizationWorkspaceGroups } from '../../../browser/aiCustomization/aiCustomizationWorkspaceGroups.js';
+import {
+	focusFirstCustomizationTreeItem,
+	setVirtualizedRowActionsTabbable,
+	stopListRowActionKeyDownPropagation
+} from '../../../browser/aiCustomization/customizationCardList.js';
+import {
+	getAICustomizationWorkspaceGroupForResource,
+	getAICustomizationWorkspaceGroups
+} from '../../../browser/aiCustomization/aiCustomizationWorkspaceGroups.js';
 import { getCustomizationGroupAriaLabel } from '../../../browser/aiCustomization/customizationGroupHeaderRenderer.js';
 import { IWorkspaceContextService, IWorkspaceFolder } from '../../../../../../platform/workspace/common/workspace.js';
 import { testIWorkspace } from '../../../../../../platform/workspace/test/common/testWorkspace.js';
@@ -48,41 +81,41 @@ suite('aiCustomizationListWidget', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('uses tree presentations for the redesigned customization sections', () => {
-		assert.deepStrictEqual({
-			agents: usesCustomizationTreePresentation(AICustomizationManagementSection.Agents),
-			skills: usesCustomizationTreePresentation(AICustomizationManagementSection.Skills),
-			instructions: usesCustomizationTreePresentation(AICustomizationManagementSection.Instructions),
-			hooks: usesCustomizationTreePresentation(AICustomizationManagementSection.Hooks),
-			prompts: usesCustomizationTreePresentation(AICustomizationManagementSection.Prompts),
-		}, {
-			agents: true,
-			skills: true,
-			instructions: true,
-			hooks: true,
-			prompts: true,
-		});
+		assert.deepStrictEqual(
+			{
+				agents: usesCustomizationTreePresentation(AICustomizationManagementSection.Agents),
+				skills: usesCustomizationTreePresentation(AICustomizationManagementSection.Skills),
+				instructions: usesCustomizationTreePresentation(AICustomizationManagementSection.Instructions),
+				hooks: usesCustomizationTreePresentation(AICustomizationManagementSection.Hooks),
+				prompts: usesCustomizationTreePresentation(AICustomizationManagementSection.Prompts)
+			},
+			{
+				agents: true,
+				skills: true,
+				instructions: true,
+				hooks: true,
+				prompts: true
+			}
+		);
 	});
 
 	test('provides section-specific search labels', () => {
-		assert.deepStrictEqual([
-			getCustomizationSearchAriaLabel(AICustomizationManagementSection.Agents),
-			getCustomizationSearchAriaLabel(AICustomizationManagementSection.Skills),
-			getCustomizationSearchAriaLabel(AICustomizationManagementSection.Instructions),
-			getCustomizationSearchAriaLabel(AICustomizationManagementSection.Hooks),
-			getCustomizationSearchAriaLabel(AICustomizationManagementSection.Prompts),
-		], [
-			'Search agents...',
-			'Search skills...',
-			'Search instructions...',
-			'Search hooks...',
-			'Search prompts...',
-		]);
+		assert.deepStrictEqual(
+			[
+				getCustomizationSearchAriaLabel(AICustomizationManagementSection.Agents),
+				getCustomizationSearchAriaLabel(AICustomizationManagementSection.Skills),
+				getCustomizationSearchAriaLabel(AICustomizationManagementSection.Instructions),
+				getCustomizationSearchAriaLabel(AICustomizationManagementSection.Hooks),
+				getCustomizationSearchAriaLabel(AICustomizationManagementSection.Prompts)
+			],
+			['Search agents...', 'Search skills...', 'Search instructions...', 'Search hooks...', 'Search prompts...']
+		);
 	});
 
 	test('group labels include their descriptions', () => {
 		assert.strictEqual(
 			getCustomizationGroupAriaLabel('User', 2, 'Customizations available across workspaces.'),
-			'User, 2 items. Customizations available across workspaces.',
+			'User, 2 items. Customizations available across workspaces.'
 		);
 	});
 
@@ -98,7 +131,7 @@ suite('aiCustomizationListWidget', () => {
 			setFocus: (entries: Entry[]) => {
 				focus = entries;
 				focusChanges.push(entries);
-			},
+			}
 		};
 
 		focusFirstCustomizationTreeItem(list, [group, firstItem, secondItem], entry => entry.type === 'item');
@@ -122,7 +155,7 @@ suite('aiCustomizationListWidget', () => {
 			setFocus: (entries: Entry[]) => {
 				focus = entries;
 				focusChanges.push(entries);
-			},
+			}
 		};
 		const isVisible = (entry: Entry) => entry !== hiddenItem;
 
@@ -133,94 +166,148 @@ suite('aiCustomizationListWidget', () => {
 	});
 
 	test('keeps editable source sections visible until search filtering starts', () => {
-		assert.deepStrictEqual({
-			agents: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Agents, false),
-			skills: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Skills, false),
-			instructions: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Instructions, false),
-			hooks: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Hooks, false),
-			filtered: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Agents, true),
-			prompts: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Prompts, false),
-		}, {
-			agents: [PromptsStorage.local, PromptsStorage.user],
-			skills: [PromptsStorage.local, PromptsStorage.user],
-			instructions: [PromptsStorage.local, PromptsStorage.user],
-			hooks: [PromptsStorage.local, PromptsStorage.user],
-			filtered: [],
-			prompts: [PromptsStorage.local, PromptsStorage.user],
-		});
-
+		assert.deepStrictEqual(
+			{
+				agents: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Agents, false),
+				skills: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Skills, false),
+				instructions: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Instructions, false),
+				hooks: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Hooks, false),
+				filtered: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Agents, true),
+				prompts: getAlwaysVisibleCustomizationGroupKeys(AICustomizationManagementSection.Prompts, false)
+			},
+			{
+				agents: [PromptsStorage.local, PromptsStorage.user],
+				skills: [PromptsStorage.local, PromptsStorage.user],
+				instructions: [PromptsStorage.local, PromptsStorage.user],
+				hooks: [PromptsStorage.local, PromptsStorage.user],
+				filtered: [],
+				prompts: [PromptsStorage.local, PromptsStorage.user]
+			}
+		);
 	});
 
 	test('search filter matches dashed and spaced queries with highlights', () => {
 		const items = [
-			{ id: '1', uri: URI.file('/skills/typescript-setup/SKILL.md'), name: 'typescript-setup', filename: 'SKILL.md', description: 'Set up TypeScript', promptType: PromptsType.skill, storage: PromptsStorage.local },
-			{ id: '2', uri: URI.file('/skills/other/SKILL.md'), name: 'other', filename: 'SKILL.md', description: 'Unrelated', promptType: PromptsType.skill, storage: PromptsStorage.local },
 			{
-				id: '3', uri: URI.parse('mcp-resource:/skills/review'), name: 'review', filename: 'SKILL.md', promptType: PromptsType.skill, storage: PromptsStorage.user,
-				skillBundle: { id: 'server', name: 'TypeScript Setup', description: 'MCP Server', namePrefix: 'server:' }
+				id: '1',
+				uri: URI.file('/skills/typescript-setup/SKILL.md'),
+				name: 'typescript-setup',
+				filename: 'SKILL.md',
+				description: 'Set up TypeScript',
+				promptType: PromptsType.skill,
+				storage: PromptsStorage.local
 			},
+			{
+				id: '2',
+				uri: URI.file('/skills/other/SKILL.md'),
+				name: 'other',
+				filename: 'SKILL.md',
+				description: 'Unrelated',
+				promptType: PromptsType.skill,
+				storage: PromptsStorage.local
+			},
+			{
+				id: '3',
+				uri: URI.parse('mcp-resource:/skills/review'),
+				name: 'review',
+				filename: 'SKILL.md',
+				promptType: PromptsType.skill,
+				storage: PromptsStorage.user,
+				skillBundle: { id: 'server', name: 'TypeScript Setup', description: 'MCP Server', namePrefix: 'server:' }
+			}
 		] as unknown as IAICustomizationListItem[];
-		const filter = (searchQuery: string) => (AICustomizationListWidget.prototype as unknown as {
-			applySearchFilter(this: { searchQuery: string; getContributionSource(): undefined }, items: readonly IAICustomizationListItem[]): IAICustomizationListItem[];
-		}).applySearchFilter.call({ searchQuery, getContributionSource: () => undefined }, items).map(item => [item.name, item.nameMatches]);
+		const filter = (searchQuery: string) =>
+			(
+				AICustomizationListWidget.prototype as unknown as {
+					applySearchFilter(
+						this: { searchQuery: string; getContributionSource(): undefined },
+						items: readonly IAICustomizationListItem[]
+					): IAICustomizationListItem[];
+				}
+			).applySearchFilter
+				.call({ searchQuery, getContributionSource: () => undefined }, items)
+				.map(item => [item.name, item.nameMatches]);
 
-		assert.deepStrictEqual({
-			spaced: filter('typescript setup'),
-			dashed: filter('typescript-setup'),
-			underscored: filter('TypeScript_Setup'),
-			mcpSpaced: filter('mcp server'),
-			mcpDashed: filter('mcp-server'),
-		}, {
-			spaced: [['typescript-setup', [{ start: 0, end: 10 }, { start: 11, end: 16 }]], ['review', undefined]],
-			dashed: [['typescript-setup', [{ start: 0, end: 16 }]], ['review', undefined]],
-			underscored: [['typescript-setup', [{ start: 0, end: 16 }]], ['review', undefined]],
-			mcpSpaced: [['review', undefined]],
-			mcpDashed: [['review', undefined]],
-		});
+		assert.deepStrictEqual(
+			{
+				spaced: filter('typescript setup'),
+				dashed: filter('typescript-setup'),
+				underscored: filter('TypeScript_Setup'),
+				mcpSpaced: filter('mcp server'),
+				mcpDashed: filter('mcp-server')
+			},
+			{
+				spaced: [
+					[
+						'typescript-setup',
+						[
+							{ start: 0, end: 10 },
+							{ start: 11, end: 16 }
+						]
+					],
+					['review', undefined]
+				],
+				dashed: [
+					['typescript-setup', [{ start: 0, end: 16 }]],
+					['review', undefined]
+				],
+				underscored: [
+					['typescript-setup', [{ start: 0, end: 16 }]],
+					['review', undefined]
+				],
+				mcpSpaced: [['review', undefined]],
+				mcpDashed: [['review', undefined]]
+			}
+		);
 	});
 
 	test('splits workspace groups only for multi-root workspaces', () => {
 		const firstUri = URI.file('/workspace/first');
 		const secondUri = URI.file('/workspace/second');
-		const createWorkspaceService = (folders: IWorkspaceFolder[]) => new class extends mock<IWorkspaceContextService>() {
-			override getWorkspace() {
-				return testIWorkspace({ id: 'test', folders });
-			}
-			override getWorkspaceFolder(resource: URI) {
-				return folders.find(folder => resource.path.startsWith(folder.uri.path)) ?? null;
-			}
-		}();
+		const createWorkspaceService = (folders: IWorkspaceFolder[]) =>
+			new (class extends mock<IWorkspaceContextService>() {
+				override getWorkspace() {
+					return testIWorkspace({ id: 'test', folders });
+				}
+				override getWorkspaceFolder(resource: URI) {
+					return folders.find(folder => resource.path.startsWith(folder.uri.path)) ?? null;
+				}
+			})();
 		const singleRoot = createWorkspaceService([{ uri: firstUri, name: 'First', index: 0, toResource: path => URI.joinPath(firstUri, path) }]);
 		const multiRoot = createWorkspaceService([
 			{ uri: firstUri, name: 'First', index: 0, toResource: path => URI.joinPath(firstUri, path) },
-			{ uri: secondUri, name: 'Second', index: 1, toResource: path => URI.joinPath(secondUri, path) },
+			{ uri: secondUri, name: 'Second', index: 1, toResource: path => URI.joinPath(secondUri, path) }
 		]);
 
-		assert.deepStrictEqual({
-			singleRoot: getAICustomizationWorkspaceGroups(singleRoot),
-			multiRoot: getAICustomizationWorkspaceGroups(multiRoot).map(group => ({ label: group.label, uri: group.uri.path })),
-			secondOwner: getAICustomizationWorkspaceGroupForResource(URI.joinPath(secondUri, '.github/skills/review/SKILL.md'), multiRoot)?.label,
-		}, {
-			singleRoot: [],
-			multiRoot: [
-				{ label: 'First', uri: '/workspace/first' },
-				{ label: 'Second', uri: '/workspace/second' },
-			],
-			secondOwner: 'Second',
-		});
+		assert.deepStrictEqual(
+			{
+				singleRoot: getAICustomizationWorkspaceGroups(singleRoot),
+				multiRoot: getAICustomizationWorkspaceGroups(multiRoot).map(group => ({ label: group.label, uri: group.uri.path })),
+				secondOwner: getAICustomizationWorkspaceGroupForResource(URI.joinPath(secondUri, '.github/skills/review/SKILL.md'), multiRoot)?.label
+			},
+			{
+				singleRoot: [],
+				multiRoot: [
+					{ label: 'First', uri: '/workspace/first' },
+					{ label: 'Second', uri: '/workspace/second' }
+				],
+				secondOwner: 'Second'
+			}
+		);
 	});
 
 	test('removes the workspace prefix from paths only in multi-root workspaces', () => {
 		const firstUri = URI.file('/workspace/first');
 		const secondUri = URI.file('/workspace/second');
-		const createWorkspaceService = (folders: IWorkspaceFolder[]) => new class extends mock<IWorkspaceContextService>() {
-			override getWorkspace() {
-				return testIWorkspace({ id: 'test', folders });
-			}
-			override getWorkspaceFolder(resource: URI) {
-				return folders.find(folder => resource.path.startsWith(folder.uri.path)) ?? null;
-			}
-		}();
+		const createWorkspaceService = (folders: IWorkspaceFolder[]) =>
+			new (class extends mock<IWorkspaceContextService>() {
+				override getWorkspace() {
+					return testIWorkspace({ id: 'test', folders });
+				}
+				override getWorkspaceFolder(resource: URI) {
+					return folders.find(folder => resource.path.startsWith(folder.uri.path)) ?? null;
+				}
+			})();
 		const firstFolder = { uri: firstUri, name: 'First', index: 0, toResource: (path: string) => URI.joinPath(firstUri, path) };
 		const secondFolder = { uri: secondUri, name: 'Second', index: 1, toResource: (path: string) => URI.joinPath(secondUri, path) };
 		const item: IAICustomizationListItem = {
@@ -230,42 +317,48 @@ suite('aiCustomizationListWidget', () => {
 			filename: 'First \u2022 AGENTS.md',
 			source: PromptsStorage.local,
 			promptType: PromptsType.instructions,
-			disabled: false,
+			disabled: false
 		};
-		const labelService = new class extends mock<ILabelService>() {
+		const labelService = new (class extends mock<ILabelService>() {
 			override getUriLabel(resource: URI, options?: Parameters<ILabelService['getUriLabel']>[1]): string {
 				assert.deepStrictEqual(options, { relative: true, noPrefix: true });
 				return resource.path.slice(firstUri.path.length + 1);
 			}
-		}();
+		})();
 
-		assert.deepStrictEqual({
-			singleRoot: getMultiRootWorkspaceRelativeFilename(item, createWorkspaceService([firstFolder]), labelService),
-			multiRoot: getMultiRootWorkspaceRelativeFilename(item, createWorkspaceService([firstFolder, secondFolder]), labelService),
-		}, {
-			singleRoot: 'First \u2022 AGENTS.md',
-			multiRoot: 'AGENTS.md',
-		});
+		assert.deepStrictEqual(
+			{
+				singleRoot: getMultiRootWorkspaceRelativeFilename(item, createWorkspaceService([firstFolder]), labelService),
+				multiRoot: getMultiRootWorkspaceRelativeFilename(item, createWorkspaceService([firstFolder, secondFolder]), labelService)
+			},
+			{
+				singleRoot: 'First \u2022 AGENTS.md',
+				multiRoot: 'AGENTS.md'
+			}
+		);
 	});
 
 	test('uses localized compact labels instead of parsing display labels', () => {
-		assert.deepStrictEqual([
-			getTargetedCreateActionLabel('$(add) Nuevo agente (Espacio de trabajo)', 'Nuevo agente'),
-			getTargetedCreateActionLabel('$(add) Create from provider'),
-		], [
-			'Nuevo agente',
-			'Create from provider',
-		]);
+		assert.deepStrictEqual(
+			[
+				getTargetedCreateActionLabel('$(add) Nuevo agente (Espacio de trabajo)', 'Nuevo agente'),
+				getTargetedCreateActionLabel('$(add) Create from provider')
+			],
+			['Nuevo agente', 'Create from provider']
+		);
 	});
 
 	test('collapsed groups are scoped to their customization page', () => {
-		assert.deepStrictEqual({
-			agents: getCollapsedCustomizationGroupKey(AICustomizationManagementSection.Agents, PromptsStorage.local),
-			skills: getCollapsedCustomizationGroupKey(AICustomizationManagementSection.Skills, PromptsStorage.local),
-		}, {
-			agents: 'agents:local',
-			skills: 'skills:local',
-		});
+		assert.deepStrictEqual(
+			{
+				agents: getCollapsedCustomizationGroupKey(AICustomizationManagementSection.Agents, PromptsStorage.local),
+				skills: getCollapsedCustomizationGroupKey(AICustomizationManagementSection.Skills, PromptsStorage.local)
+			},
+			{
+				agents: 'agents:local',
+				skills: 'skills:local'
+			}
+		);
 	});
 
 	test('a source label replaces the secondary text in accessible labels', () => {
@@ -276,15 +369,18 @@ suite('aiCustomizationListWidget', () => {
 			filename: '~/.copilot/plugins/azure/skills/azure-deploy/SKILL.md',
 			source: PromptsStorage.plugin,
 			promptType: PromptsType.skill,
-			disabled: false,
+			disabled: false
 		};
-		assert.deepStrictEqual({
-			withSource: getCustomizationItemAriaLabel(item, 'Plugin: azure'),
-			withoutSource: getCustomizationItemAriaLabel(item),
-		}, {
-			withSource: 'azure-deploy. Plugin: azure',
-			withoutSource: 'azure-deploy. ~/.copilot/plugins/azure/skills/azure-deploy/SKILL.md',
-		});
+		assert.deepStrictEqual(
+			{
+				withSource: getCustomizationItemAriaLabel(item, 'Plugin: azure'),
+				withoutSource: getCustomizationItemAriaLabel(item)
+			},
+			{
+				withSource: 'azure-deploy. Plugin: azure',
+				withoutSource: 'azure-deploy. ~/.copilot/plugins/azure/skills/azure-deploy/SKILL.md'
+			}
+		);
 	});
 
 	test('virtualized customization labels include item status', () => {
@@ -298,7 +394,7 @@ suite('aiCustomizationListWidget', () => {
 			source: PromptsStorage.local,
 			promptType: PromptsType.prompt,
 			disabled: false,
-			status: 'degraded',
+			status: 'degraded'
 		};
 
 		assert.strictEqual(getCustomizationItemAriaLabel(item), 'Review. .github\\prompts\\review.prompt.md. Needs attention');
@@ -319,13 +415,16 @@ suite('aiCustomizationListWidget', () => {
 		const focused = [action.tabIndex, toggle.tabIndex, disabledAction.tabIndex];
 		setVirtualizedRowActionsTabbable(actions, false);
 
-		assert.deepStrictEqual({
-			focused,
-			unfocused: [action.tabIndex, toggle.tabIndex, disabledAction.tabIndex],
-		}, {
-			focused: [0, 0, -1],
-			unfocused: [-1, -1, -1],
-		});
+		assert.deepStrictEqual(
+			{
+				focused,
+				unfocused: [action.tabIndex, toggle.tabIndex, disabledAction.tabIndex]
+			},
+			{
+				focused: [0, 0, -1],
+				unfocused: [-1, -1, -1]
+			}
+		);
 	});
 
 	test('virtualized row actions isolate keyboard activation from the list', () => {
@@ -345,64 +444,55 @@ suite('aiCustomizationListWidget', () => {
 		action.dispatchEvent(escapeEvent);
 		assert.deepStrictEqual(
 			{ bubbledKeys, enterDefaultPrevented: enterEvent.defaultPrevented, escapeDefaultPrevented: escapeEvent.defaultPrevented },
-			{ bubbledKeys: ['Escape'], enterDefaultPrevented: false, escapeDefaultPrevented: false },
+			{ bubbledKeys: ['Escape'], enterDefaultPrevented: false, escapeDefaultPrevented: false }
 		);
 	});
 
 	suite('truncateToFirstLine', () => {
 		test('keeps first line when text has multiple lines', () => {
-			assert.strictEqual(
-				truncateToFirstLine('First line\nSecond line'),
-				'First line'
-			);
+			assert.strictEqual(truncateToFirstLine('First line\nSecond line'), 'First line');
 		});
 
 		test('returns full text when no newline is present', () => {
-			assert.strictEqual(
-				truncateToFirstLine('No newline here. Even with sentences.'),
-				'No newline here. Even with sentences.'
-			);
+			assert.strictEqual(truncateToFirstLine('No newline here. Even with sentences.'), 'No newline here. Even with sentences.');
 		});
 
 		test('handles carriage return line endings', () => {
-			assert.strictEqual(
-				truncateToFirstLine('First line\r\nSecond line'),
-				'First line'
-			);
+			assert.strictEqual(truncateToFirstLine('First line\r\nSecond line'), 'First line');
 		});
 	});
 
 	suite('getCustomizationSecondaryText', () => {
 		test('keeps hook descriptions intact', () => {
-			assert.strictEqual(
-				getCustomizationSecondaryText('echo "setup". echo "run".', 'hook.json', PromptsType.hook),
-				'echo "setup". echo "run".'
-			);
+			assert.strictEqual(getCustomizationSecondaryText('echo "setup". echo "run".', 'hook.json', PromptsType.hook), 'echo "setup". echo "run".');
 		});
 
 		suite('splitPathLabel', () => {
 			test('keeps the filename visible after a path separator', () => {
-				assert.deepStrictEqual({
-					posix: splitPathLabel('.github/prompts/deeply/nested/review.prompt.md'),
-					windows: splitPathLabel('.github\\prompts\\deeply\\nested\\review.prompt.md'),
-					filename: splitPathLabel('review.prompt.md'),
-				}, {
-					posix: {
-						prefix: '.github/prompts/deeply/nested',
-						suffix: '/review.prompt.md',
-						suffixOffset: 29,
+				assert.deepStrictEqual(
+					{
+						posix: splitPathLabel('.github/prompts/deeply/nested/review.prompt.md'),
+						windows: splitPathLabel('.github\\prompts\\deeply\\nested\\review.prompt.md'),
+						filename: splitPathLabel('review.prompt.md')
 					},
-					windows: {
-						prefix: '.github\\prompts\\deeply\\nested',
-						suffix: '\\review.prompt.md',
-						suffixOffset: 29,
-					},
-					filename: {
-						prefix: '',
-						suffix: 'review.prompt.md',
-						suffixOffset: 0,
-					},
-				});
+					{
+						posix: {
+							prefix: '.github/prompts/deeply/nested',
+							suffix: '/review.prompt.md',
+							suffixOffset: 29
+						},
+						windows: {
+							prefix: '.github\\prompts\\deeply\\nested',
+							suffix: '\\review.prompt.md',
+							suffixOffset: 29
+						},
+						filename: {
+							prefix: '',
+							suffix: 'review.prompt.md',
+							suffixOffset: 0
+						}
+					}
+				);
 			});
 		});
 
@@ -414,86 +504,125 @@ suite('aiCustomizationListWidget', () => {
 		});
 
 		test('falls back to filename when description is missing', () => {
-			assert.strictEqual(
-				getCustomizationSecondaryText(undefined, 'prompt.md', PromptsType.prompt),
-				'prompt.md'
-			);
+			assert.strictEqual(getCustomizationSecondaryText(undefined, 'prompt.md', PromptsType.prompt), 'prompt.md');
 		});
 	});
 
 	test('keeps MCP skill invocation names while shortening bundle child labels', () => {
-		const normalizer = new AICustomizationItemNormalizer(new class extends mock<ILabelService>() { }(), new class extends mock<IProductService>() { }());
+		const normalizer = new AICustomizationItemNormalizer(new (class extends mock<ILabelService>() {})(), new (class extends mock<IProductService>() {})());
 		const skillBundle = { id: 'opaque-server-id', name: 'Skills from Demo', description: 'MCP Server', namePrefix: 'demo:' };
 		const items: ICustomizationSkillItem[] = ['demo:review-changes', 'demo:review:changes', 'unprefixed'].map(name => ({
-			uri: URI.parse(`mcp-resource:/skills/${name}`), type: PromptsType.skill, name, source: PromptsStorage.plugin, groupKey: PromptsStorage.user,
-			extensionId: undefined, pluginUri: undefined, skillBundle,
+			uri: URI.parse(`mcp-resource:/skills/${name}`),
+			type: PromptsType.skill,
+			name,
+			source: PromptsStorage.plugin,
+			groupKey: PromptsStorage.user,
+			extensionId: undefined,
+			pluginUri: undefined,
+			skillBundle
 		}));
-		assert.deepStrictEqual(items.map(item => normalizer.normalizeItem(item, PromptsType.skill)).map(item => ({
-			name: item.name, displayName: item.displayName, bundle: item.skillBundle,
-		})), [
-			{ name: 'demo:review-changes', displayName: 'review-changes', bundle: skillBundle },
-			{ name: 'demo:review:changes', displayName: 'review:changes', bundle: skillBundle },
-			{ name: 'unprefixed', displayName: 'unprefixed', bundle: skillBundle },
-		]);
+		assert.deepStrictEqual(
+			items
+				.map(item => normalizer.normalizeItem(item, PromptsType.skill))
+				.map(item => ({
+					name: item.name,
+					displayName: item.displayName,
+					bundle: item.skillBundle
+				})),
+			[
+				{ name: 'demo:review-changes', displayName: 'review-changes', bundle: skillBundle },
+				{ name: 'demo:review:changes', displayName: 'review:changes', bundle: skillBundle },
+				{ name: 'unprefixed', displayName: 'unprefixed', bundle: skillBundle }
+			]
+		);
 	});
 
 	test('normalizes remote workspace customization locations through the label service', () => {
-		const labelService = new class extends mock<ILabelService>() {
+		const labelService = new (class extends mock<ILabelService>() {
 			override getUriLabel(resource: URI, options?: Parameters<ILabelService['getUriLabel']>[1]): string {
 				return `${options?.relative ? 'relative' : 'absolute'}:${resource.path}`;
 			}
-		}();
-		const normalizer = new AICustomizationItemNormalizer(labelService, new class extends mock<IProductService>() { }());
-		const item = normalizer.normalizeItem({
-			uri: URI.parse('vscode-remote://ssh-remote+host/workspace/.github/prompts/review.prompt.md'),
-			type: PromptsType.prompt,
-			name: 'Review',
-			source: PromptsStorage.local,
-			extensionId: undefined,
-			pluginUri: undefined,
-		}, PromptsType.prompt);
+		})();
+		const normalizer = new AICustomizationItemNormalizer(labelService, new (class extends mock<IProductService>() {})());
+		const item = normalizer.normalizeItem(
+			{
+				uri: URI.parse('vscode-remote://ssh-remote+host/workspace/.github/prompts/review.prompt.md'),
+				type: PromptsType.prompt,
+				name: 'Review',
+				source: PromptsStorage.local,
+				extensionId: undefined,
+				pluginUri: undefined
+			},
+			PromptsType.prompt
+		);
 
 		assert.strictEqual(item.filename, 'relative:/workspace/.github/prompts/review.prompt.md');
 	});
 
 	test('normalizes scope, origin, and delivery independently of storage', () => {
-		const labelService = new class extends mock<ILabelService>() {
-			override getUriLabel(resource: URI): string { return resource.path; }
-		}();
-		const productService = new class extends mock<IProductService>() {
+		const labelService = new (class extends mock<ILabelService>() {
+			override getUriLabel(resource: URI): string {
+				return resource.path;
+			}
+		})();
+		const productService = new (class extends mock<IProductService>() {
 			override readonly defaultChatAgent = { chatExtensionId: 'GitHub.copilot-chat' } as IProductService['defaultChatAgent'];
-		}();
+		})();
 		const normalizer = new AICustomizationItemNormalizer(labelService, productService);
 		const normalize = (item: Partial<ICustomizationItem> & Pick<ICustomizationItem, 'uri' | 'source'>) => {
-			const normalized = normalizer.normalizeItem({ type: PromptsType.agent, name: 'Agent', extensionId: undefined, pluginUri: undefined, ...item }, PromptsType.agent);
+			const normalized = normalizer.normalizeItem(
+				{ type: PromptsType.agent, name: 'Agent', extensionId: undefined, pluginUri: undefined, ...item },
+				PromptsType.agent
+			);
 			return { scope: normalized.scope, origin: normalized.origin, groupKey: normalized.groupKey };
 		};
 
-		assert.deepStrictEqual([
-			normalize({ uri: URI.file('/workspace/.github/agents/a.agent.md'), source: PromptsStorage.local }),
-			normalize({ uri: URI.file('/home/.copilot/agents/a.agent.md'), source: PromptsStorage.user, groupKey: 'remote-client' }),
-			normalize({ uri: URI.file('/home/.copilot/plugins/azure/agents/a.agent.md'), source: PromptsStorage.plugin, pluginUri: URI.file('/home/.copilot/plugins/azure'), pluginLabel: 'azure', groupKey: 'remote-host' }),
-			normalize({ uri: URI.file('/ext/acme/agents/a.agent.md'), source: PromptsStorage.extension, extensionId: 'acme.tools', extensionLabel: 'Acme Tools' }),
-			normalize({ uri: URI.file('/ext/copilot/agents/Plan.agent.md'), source: PromptsStorage.extension, extensionId: 'GitHub.copilot-chat' }),
-			normalize({ uri: URI.file('/home/dev/github/vscode/extensions/copilot-chat/agents/Plan.agent.md'), source: PromptsStorage.extension, extensionId: 'GitHub.copilot-chat' }),
-			normalize({ uri: URI.file('/home/dev/.config/Code/User/globalStorage/github.copilot-chat/github/contoso/agents/a.agent.md'), source: PromptsStorage.extension, extensionId: 'GitHub.copilot-chat' }),
-			normalize({ uri: URI.parse('copilot-builtin:/agents/ask.agent.md'), source: AICustomizationSources.builtin, origin: { kind: 'harness' } }),
-			normalize({ uri: URI.file('/host/agents/a.agent.md'), source: PromptsStorage.user, scope: AICustomizationScopes.application }),
-		], [
-			{ scope: 'workspace', origin: undefined, groupKey: undefined },
-			{ scope: 'user', origin: undefined, groupKey: undefined },
-			{ scope: 'user', origin: { kind: 'plugin', id: 'plugin:file:///home/.copilot/plugins/azure', label: 'azure' }, groupKey: undefined },
-			{ scope: 'user', origin: { kind: 'extension', id: 'extension:acme.tools', label: 'Acme Tools' }, groupKey: undefined },
-			{ scope: 'application', origin: { kind: 'vscode', id: 'vscode:' }, groupKey: 'builtin' },
-			{ scope: 'application', origin: { kind: 'vscode', id: 'vscode:' }, groupKey: 'builtin' },
-			{ scope: 'user', origin: { kind: 'account', id: 'account:contoso', label: 'contoso' }, groupKey: 'builtin' },
-			{ scope: 'application', origin: { kind: 'harness', id: 'harness:', label: undefined }, groupKey: 'builtin' },
-			{ scope: 'application', origin: { kind: 'vscode', id: 'vscode:' }, groupKey: undefined },
-		]);
+		assert.deepStrictEqual(
+			[
+				normalize({ uri: URI.file('/workspace/.github/agents/a.agent.md'), source: PromptsStorage.local }),
+				normalize({ uri: URI.file('/home/.copilot/agents/a.agent.md'), source: PromptsStorage.user, groupKey: 'remote-client' }),
+				normalize({
+					uri: URI.file('/home/.copilot/plugins/azure/agents/a.agent.md'),
+					source: PromptsStorage.plugin,
+					pluginUri: URI.file('/home/.copilot/plugins/azure'),
+					pluginLabel: 'azure',
+					groupKey: 'remote-host'
+				}),
+				normalize({
+					uri: URI.file('/ext/acme/agents/a.agent.md'),
+					source: PromptsStorage.extension,
+					extensionId: 'acme.tools',
+					extensionLabel: 'Acme Tools'
+				}),
+				normalize({ uri: URI.file('/ext/copilot/agents/Plan.agent.md'), source: PromptsStorage.extension, extensionId: 'GitHub.copilot-chat' }),
+				normalize({
+					uri: URI.file('/home/dev/github/vscode/extensions/copilot-chat/agents/Plan.agent.md'),
+					source: PromptsStorage.extension,
+					extensionId: 'GitHub.copilot-chat'
+				}),
+				normalize({
+					uri: URI.file('/home/dev/.config/Code/User/globalStorage/github.copilot-chat/github/contoso/agents/a.agent.md'),
+					source: PromptsStorage.extension,
+					extensionId: 'GitHub.copilot-chat'
+				}),
+				normalize({ uri: URI.parse('copilot-builtin:/agents/ask.agent.md'), source: AICustomizationSources.builtin, origin: { kind: 'harness' } }),
+				normalize({ uri: URI.file('/host/agents/a.agent.md'), source: PromptsStorage.user, scope: AICustomizationScopes.application })
+			],
+			[
+				{ scope: 'workspace', origin: undefined, groupKey: undefined },
+				{ scope: 'user', origin: undefined, groupKey: undefined },
+				{ scope: 'user', origin: { kind: 'plugin', id: 'plugin:file:///home/.copilot/plugins/azure', label: 'azure' }, groupKey: undefined },
+				{ scope: 'user', origin: { kind: 'extension', id: 'extension:acme.tools', label: 'Acme Tools' }, groupKey: undefined },
+				{ scope: 'application', origin: { kind: 'vscode', id: 'vscode:' }, groupKey: 'builtin' },
+				{ scope: 'application', origin: { kind: 'vscode', id: 'vscode:' }, groupKey: 'builtin' },
+				{ scope: 'user', origin: { kind: 'account', id: 'account:contoso', label: 'contoso' }, groupKey: 'builtin' },
+				{ scope: 'application', origin: { kind: 'harness', id: 'harness:', label: undefined }, groupKey: 'builtin' },
+				{ scope: 'application', origin: { kind: 'vscode', id: 'vscode:' }, groupKey: undefined }
+			]
+		);
 	});
 
 	suite('disposed widget', () => {
-
 		let disposables: DisposableStore;
 		let instaService: TestInstantiationService;
 		const searchBarHeight = 40;
@@ -501,10 +630,16 @@ suite('aiCustomizationListWidget', () => {
 		const searchBarMargin = 16;
 		const setLayoutHeights = (widget: AICustomizationListWidget, clientHeight: number): void => {
 			Object.defineProperty(widget.element, 'clientHeight', { configurable: true, value: clientHeight });
-			Object.defineProperty(widget.element.querySelector('.list-search-and-button-container')!, 'offsetHeight', { configurable: true, value: searchBarHeight });
+			Object.defineProperty(widget.element.querySelector('.list-search-and-button-container')!, 'offsetHeight', {
+				configurable: true,
+				value: searchBarHeight
+			});
 			Object.defineProperty(widget.element.querySelector('.section-title-header')!, 'offsetHeight', { configurable: true, value: headerHeight });
 			Object.defineProperty(widget.element, 'getBoundingClientRect', { configurable: true, value: () => DOMRect.fromRect({ y: 0 }) });
-			Object.defineProperty(widget.element.querySelector('.list-container')!, 'getBoundingClientRect', { configurable: true, value: () => DOMRect.fromRect({ y: headerHeight + searchBarHeight + searchBarMargin }) });
+			Object.defineProperty(widget.element.querySelector('.list-container')!, 'getBoundingClientRect', {
+				configurable: true,
+				value: () => DOMRect.fromRect({ y: headerHeight + searchBarHeight + searchBarMargin })
+			});
 		};
 
 		const descriptor: IHarnessDescriptor = {
@@ -513,8 +648,8 @@ suite('aiCustomizationListWidget', () => {
 			icon: Codicon.settingsGear,
 			itemProvider: {
 				onDidChange: Event.None,
-				provideChatSessionCustomizations: (sessionResource: URI, token: CancellationToken) => Promise.resolve(undefined),
-			},
+				provideChatSessionCustomizations: (sessionResource: URI, token: CancellationToken) => Promise.resolve(undefined)
+			}
 		};
 
 		let activeDescriptor = descriptor;
@@ -535,7 +670,7 @@ suite('aiCustomizationListWidget', () => {
 				findAgentSkills: async () => [],
 				getHooks: async () => undefined,
 				getInstructionFiles: async () => [],
-				getDisabledPromptFiles: () => new ResourceSet(),
+				getDisabledPromptFiles: () => new ResourceSet()
 			});
 
 			instaService.stub(IAICustomizationWorkspaceService, {
@@ -549,9 +684,9 @@ suite('aiCustomizationListWidget', () => {
 				hasOverrideProjectRoot: observableValue('test', false),
 				commitFiles: async () => true,
 				deleteFiles: async () => true,
-				generateCustomization: async () => { },
-				setOverrideProjectRoot: () => { },
-				clearOverrideProjectRoot: () => { },
+				generateCustomization: async () => {},
+				setOverrideProjectRoot: () => {},
+				clearOverrideProjectRoot: () => {}
 			});
 
 			const activeSessionResource = observableValue('test', URI.parse('test:///session'));
@@ -562,8 +697,8 @@ suite('aiCustomizationListWidget', () => {
 				activeHarness,
 				availableHarnesses: observableValue('test', [descriptor]),
 				getActiveDescriptor: () => activeDescriptor,
-				findHarnessById: (id) => id === descriptor.id ? descriptor : undefined,
-				registerExternalHarness: () => ({ dispose() { } }),
+				findHarnessById: id => (id === descriptor.id ? descriptor : undefined),
+				registerExternalHarness: () => ({ dispose() {} })
 			});
 
 			instaService.stub(IAgentPluginService, {
@@ -571,18 +706,18 @@ suite('aiCustomizationListWidget', () => {
 				enablementModel: {
 					readEnabled: () => ContributionEnablementState.EnabledProfile,
 					readProfileEnabled: () => true,
-					setEnabled: () => { },
-					remove: () => { },
-				},
+					setEnabled: () => {},
+					remove: () => {}
+				}
 			});
 
 			instaService.stub(ICommandService, {
 				executeCommand: async () => undefined,
 				onWillExecuteCommand: Event.None,
-				onDidExecuteCommand: Event.None,
+				onDidExecuteCommand: Event.None
 			});
 			instaService.stub(ICustomizationMarketplaceService, {
-				sources: [],
+				sources: []
 			});
 
 			// The widget reads items from the items model; stub it with empty
@@ -593,8 +728,16 @@ suite('aiCustomizationListWidget', () => {
 				getCount: () => observableValue('test', 0),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: activeSessionResource.get(), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: activeSessionResource.get(),
+					dispose() {}
+				})
 			});
 		});
 
@@ -614,16 +757,19 @@ suite('aiCustomizationListWidget', () => {
 			const actions = widget.getCreateActions();
 			actions.find(action => action.target === 'user')?.run();
 
-			assert.deepStrictEqual({
-				actions: actions.map(action => ({ label: action.label, enabled: action.enabled, target: action.target })),
-				events,
-			}, {
-				actions: [
-					{ label: 'Generate with AI', enabled: true, target: undefined },
-					{ label: 'New Agent (User)', enabled: true, target: 'user' },
-				],
-				events: [{ type: PromptsType.agent, target: 'user' }],
-			});
+			assert.deepStrictEqual(
+				{
+					actions: actions.map(action => ({ label: action.label, enabled: action.enabled, target: action.target })),
+					events
+				},
+				{
+					actions: [
+						{ label: 'Generate with AI', enabled: true, target: undefined },
+						{ label: 'New Agent (User)', enabled: true, target: 'user' }
+					],
+					events: [{ type: PromptsType.agent, target: 'user' }]
+				}
+			);
 		});
 
 		test('a harness that hides generation can keep it for listed types', async () => {
@@ -637,7 +783,7 @@ suite('aiCustomizationListWidget', () => {
 
 			assert.deepStrictEqual(labels, {
 				[AICustomizationManagementSection.Agents]: ['New Agent (User)'],
-				[AICustomizationManagementSection.Hooks]: ['Generate with AI', 'New Hook'],
+				[AICustomizationManagementSection.Hooks]: ['Generate with AI', 'New Hook']
 			});
 		});
 
@@ -667,26 +813,31 @@ suite('aiCustomizationListWidget', () => {
 
 		test('shows the section notices between the search box and the list, collapsible, and updates them', async () => {
 			const notices = observableValue<readonly ICustomizationSectionNotice[]>('test', [
-				{ severity: 'warning', title: 'Some hook files could not be loaded', message: 'Invalid hook configuration in a.json\nInvalid hook configuration in b.json' },
+				{
+					severity: 'warning',
+					title: 'Some hook files could not be loaded',
+					message: 'Invalid hook configuration in a.json\nInvalid hook configuration in b.json'
+				}
 			]);
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => observableValue('test', [] as readonly never[]),
 				getCount: () => observableValue('test', 0),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => notices,
-				whenSectionLoaded: async () => { },
+				whenSectionLoaded: async () => {}
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
 			disposables.add(toDisposable(() => widget.element.remove()));
 			const notice = () => widget.element.querySelector<HTMLDetailsElement>('.customization-section-notice');
-			const rendered = () => [...widget.element.querySelectorAll<HTMLDetailsElement>('.customization-section-notice')].map(element => ({
-				afterSearch: element.parentElement?.previousElementSibling?.classList.contains('list-search-and-button-container'),
-				open: element.open,
-				label: element.querySelector('summary')?.getAttribute('aria-label'),
-				title: element.querySelector('.customization-section-notice-title')?.textContent,
-				message: element.querySelector('.customization-section-notice-message')?.textContent,
-			}));
+			const rendered = () =>
+				[...widget.element.querySelectorAll<HTMLDetailsElement>('.customization-section-notice')].map(element => ({
+					afterSearch: element.parentElement?.previousElementSibling?.classList.contains('list-search-and-button-container'),
+					open: element.open,
+					label: element.querySelector('summary')?.getAttribute('aria-label'),
+					title: element.querySelector('.customization-section-notice-title')?.textContent,
+					message: element.querySelector('.customization-section-notice-message')?.textContent
+				}));
 
 			await widget.setSection(AICustomizationManagementSection.Hooks);
 			const loaded = rendered();
@@ -697,37 +848,66 @@ suite('aiCustomizationListWidget', () => {
 			const collapsedAfterUpdate = rendered();
 			notices.set([], undefined);
 			const fixed = rendered();
-			notices.set([{ severity: 'error', title: 'Couldn\'t load hooks', message: 'SDK hook discovery failed' }], undefined);
+			notices.set([{ severity: 'error', title: `Couldn't load hooks`, message: 'SDK hook discovery failed' }], undefined);
 			await widget.setSection(AICustomizationManagementSection.McpServers);
 
-			assert.deepStrictEqual({ loaded, collapsedAfterUpdate, fixed, otherSection: rendered() }, {
-				loaded: [{ afterSearch: true, open: true, label: 'Warning: Some hook files could not be loaded', title: 'Some hook files could not be loaded', message: 'Invalid hook configuration in a.json\nInvalid hook configuration in b.json' }],
-				collapsedAfterUpdate: [{ afterSearch: true, open: false, label: 'Warning: Some hook files could not be loaded', title: 'Some hook files could not be loaded', message: 'Invalid hook configuration in a.json' }],
-				fixed: [],
-				otherSection: [],
-			});
+			assert.deepStrictEqual(
+				{ loaded, collapsedAfterUpdate, fixed, otherSection: rendered() },
+				{
+					loaded: [
+						{
+							afterSearch: true,
+							open: true,
+							label: 'Warning: Some hook files could not be loaded',
+							title: 'Some hook files could not be loaded',
+							message: 'Invalid hook configuration in a.json\nInvalid hook configuration in b.json'
+						}
+					],
+					collapsedAfterUpdate: [
+						{
+							afterSearch: true,
+							open: false,
+							label: 'Warning: Some hook files could not be loaded',
+							title: 'Some hook files could not be loaded',
+							message: 'Invalid hook configuration in a.json'
+						}
+					],
+					fixed: [],
+					otherSection: []
+				}
+			);
 		});
 
 		test('instruction rows use an overflow menu without loaded status or targeting badges', async () => {
-			const items = observableValue<readonly IAICustomizationListItem[]>('test', [{
-				id: 'instruction',
-				uri: URI.file('Q:\\workspace\\.github\\instructions\\typescript.instructions.md'),
-				name: 'TypeScript',
-				filename: '.github\\instructions\\typescript.instructions.md',
-				description: 'TypeScript instructions',
-				source: PromptsStorage.local,
-				promptType: PromptsType.instructions,
-				disabled: false,
-				badge: '*.ts',
-				status: 'loaded',
-			}]);
+			const items = observableValue<readonly IAICustomizationListItem[]>('test', [
+				{
+					id: 'instruction',
+					uri: URI.file('Q:\\workspace\\.github\\instructions\\typescript.instructions.md'),
+					name: 'TypeScript',
+					filename: '.github\\instructions\\typescript.instructions.md',
+					description: 'TypeScript instructions',
+					source: PromptsStorage.local,
+					promptType: PromptsType.instructions,
+					disabled: false,
+					badge: '*.ts',
+					status: 'loaded'
+				}
+			]);
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => items,
 				getCount: () => observableValue('test', 1),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -738,41 +918,54 @@ suite('aiCustomizationListWidget', () => {
 			widget.layout(800, 500);
 
 			const row = widget.element.querySelector('.ai-customization-list-item');
-			assert.deepStrictEqual({
-				badgeDisplay: row?.querySelector<HTMLElement>('.item-badge')?.style.display,
-				statusDisplay: row?.querySelector<HTMLElement>('.item-status-icon')?.style.display,
-				hasOverflowAction: !!row?.querySelector('.item-right .codicon-ellipsis'),
-				descriptionDisplay: row?.querySelector<HTMLElement>('.item-description')?.style.display,
-				secondaryText: row?.querySelector<HTMLElement>('.item-description')?.textContent,
-				usesHookSecondaryTextStyling: !row?.querySelector<HTMLElement>('.item-description')?.classList.contains('is-filename'),
-			}, {
-				badgeDisplay: 'none',
-				statusDisplay: 'none',
-				hasOverflowAction: true,
-				descriptionDisplay: '',
-				secondaryText: '.github\\instructions\\typescript.instructions.md',
-				usesHookSecondaryTextStyling: true,
-			});
+			assert.deepStrictEqual(
+				{
+					badgeDisplay: row?.querySelector<HTMLElement>('.item-badge')?.style.display,
+					statusDisplay: row?.querySelector<HTMLElement>('.item-status-icon')?.style.display,
+					hasOverflowAction: !!row?.querySelector('.item-right .codicon-ellipsis'),
+					descriptionDisplay: row?.querySelector<HTMLElement>('.item-description')?.style.display,
+					secondaryText: row?.querySelector<HTMLElement>('.item-description')?.textContent,
+					usesHookSecondaryTextStyling: !row?.querySelector<HTMLElement>('.item-description')?.classList.contains('is-filename')
+				},
+				{
+					badgeDisplay: 'none',
+					statusDisplay: 'none',
+					hasOverflowAction: true,
+					descriptionDisplay: '',
+					secondaryText: '.github\\instructions\\typescript.instructions.md',
+					usesHookSecondaryTextStyling: true
+				}
+			);
 		});
 
 		test('hook rows use an overflow menu without loaded status and keep commands separate from recycled path labels', async () => {
-			const items = observableValue<readonly IAICustomizationListItem[]>('test', [{
-				id: 'prompt',
-				uri: URI.file('/workspace/.github/prompts/review.prompt.md'),
-				name: 'Review',
-				filename: '.github/prompts/review.prompt.md',
-				description: 'Review changes',
-				source: PromptsStorage.local,
-				promptType: PromptsType.prompt,
-				disabled: false,
-			}]);
+			const items = observableValue<readonly IAICustomizationListItem[]>('test', [
+				{
+					id: 'prompt',
+					uri: URI.file('/workspace/.github/prompts/review.prompt.md'),
+					name: 'Review',
+					filename: '.github/prompts/review.prompt.md',
+					description: 'Review changes',
+					source: PromptsStorage.local,
+					promptType: PromptsType.prompt,
+					disabled: false
+				}
+			]);
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => items,
 				getCount: () => observableValue('test', 1),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
@@ -781,37 +974,45 @@ suite('aiCustomizationListWidget', () => {
 			setLayoutHeights(widget, 500);
 
 			await widget.setSection(AICustomizationManagementSection.Prompts);
-			items.set([{
-				id: 'hook',
-				uri: URI.file('/workspace/.github/hooks/hooks.json'),
-				name: 'Pre Tool Use',
-				filename: '.github/hooks/hooks.json',
-				description: 'npm run lint',
-				source: PromptsStorage.local,
-				promptType: PromptsType.hook,
-				disabled: false,
-				status: 'loaded',
-			}], undefined);
+			items.set(
+				[
+					{
+						id: 'hook',
+						uri: URI.file('/workspace/.github/hooks/hooks.json'),
+						name: 'Pre Tool Use',
+						filename: '.github/hooks/hooks.json',
+						description: 'npm run lint',
+						source: PromptsStorage.local,
+						promptType: PromptsType.hook,
+						disabled: false,
+						status: 'loaded'
+					}
+				],
+				undefined
+			);
 			widget.layout(800, 500);
 
 			const row = widget.element.querySelector('.ai-customization-list-item');
-			assert.deepStrictEqual({
-				statusDisplay: row?.querySelector<HTMLElement>('.item-status-icon')?.style.display,
-				hasOverflowAction: !!row?.querySelector('.item-right .codicon-ellipsis'),
-				command: row?.querySelector<HTMLElement>('.item-description > .monaco-highlighted-label')?.textContent,
-				commandDisplay: row?.querySelector<HTMLElement>('.item-description > .monaco-highlighted-label')?.style.display,
-				pathDisplay: row?.querySelector<HTMLElement>('.item-path')?.style.display,
-			}, {
-				statusDisplay: 'none',
-				hasOverflowAction: true,
-				command: 'npm run lint',
-				commandDisplay: '',
-				pathDisplay: 'none',
-			});
+			assert.deepStrictEqual(
+				{
+					statusDisplay: row?.querySelector<HTMLElement>('.item-status-icon')?.style.display,
+					hasOverflowAction: !!row?.querySelector('.item-right .codicon-ellipsis'),
+					command: row?.querySelector<HTMLElement>('.item-description > .monaco-highlighted-label')?.textContent,
+					commandDisplay: row?.querySelector<HTMLElement>('.item-description > .monaco-highlighted-label')?.style.display,
+					pathDisplay: row?.querySelector<HTMLElement>('.item-path')?.style.display
+				},
+				{
+					statusDisplay: 'none',
+					hasOverflowAction: true,
+					command: 'npm run lint',
+					commandDisplay: '',
+					pathDisplay: 'none'
+				}
+			);
 		});
 
 		test('hook rows explain disabled parent plugins and clear the label when re-enabled', async () => {
-			const normalizer = new AICustomizationItemNormalizer(instaService.get(ILabelService), new class extends mock<IProductService>() { }());
+			const normalizer = new AICustomizationItemNormalizer(instaService.get(ILabelService), new (class extends mock<IProductService>() {})());
 			const plugin = { id: 'guard', name: 'Guard', uri: 'file:///plugins/guard' };
 			const hook: ICustomizationItem = {
 				uri: URI.file('/plugins/guard/hooks.json'),
@@ -822,7 +1023,7 @@ suite('aiCustomizationListWidget', () => {
 				disabledReason: { source: 'plugin', plugin },
 				pluginUri: URI.parse(plugin.uri),
 				extensionId: undefined,
-				badge: 'Existing badge',
+				badge: 'Existing badge'
 			};
 			const items = observableValue<readonly IAICustomizationListItem[]>('hooks', [normalizer.normalizeItem(hook, PromptsType.hook)]);
 			instaService.stub(IAICustomizationItemsModel, {
@@ -830,8 +1031,16 @@ suite('aiCustomizationListWidget', () => {
 				getCount: () => observableValue('test', 1),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -847,7 +1056,7 @@ suite('aiCustomizationListWidget', () => {
 					label: label?.textContent,
 					display: label?.style.display,
 					badge: row?.querySelector('.item-badge')?.textContent,
-					aria: getCustomizationItemAriaLabel(items.get()[0], 'Plugin: Guard'),
+					aria: getCustomizationItemAriaLabel(items.get()[0], 'Plugin: Guard')
 				};
 			};
 			const disabled = readRow();
@@ -855,11 +1064,19 @@ suite('aiCustomizationListWidget', () => {
 			const enabled = readRow();
 			items.set([normalizer.normalizeItem({ ...hook, disabledReason: undefined }, PromptsType.hook)], undefined);
 
-			assert.deepStrictEqual({ disabled, enabled, individuallyDisabled: readRow() }, {
-				disabled: { label: 'Disabled (Plugin)', display: '', badge: 'Existing badge', aria: 'Pre Tool Use. Plugin: Guard, Disabled because its plugin is disabled' },
-				enabled: { label: '', display: 'none', badge: 'Existing badge', aria: 'Pre Tool Use. Plugin: Guard' },
-				individuallyDisabled: { label: '', display: 'none', badge: 'Existing badge', aria: 'Pre Tool Use. Plugin: Guard, disabled' },
-			});
+			assert.deepStrictEqual(
+				{ disabled, enabled, individuallyDisabled: readRow() },
+				{
+					disabled: {
+						label: 'Disabled (Plugin)',
+						display: '',
+						badge: 'Existing badge',
+						aria: 'Pre Tool Use. Plugin: Guard, Disabled because its plugin is disabled'
+					},
+					enabled: { label: '', display: 'none', badge: 'Existing badge', aria: 'Pre Tool Use. Plugin: Guard' },
+					individuallyDisabled: { label: '', display: 'none', badge: 'Existing badge', aria: 'Pre Tool Use. Plugin: Guard, disabled' }
+				}
+			);
 		});
 
 		test('keeps the overflow action visible while its context menu is open without moving tree focus', async () => {
@@ -871,22 +1088,30 @@ suite('aiCustomizationListWidget', () => {
 				description: 'Review changes',
 				source: PromptsStorage.local,
 				promptType: PromptsType.skill,
-				disabled: false,
+				disabled: false
 			};
 			const items = observableValue<readonly IAICustomizationListItem[]>('test', [item]);
 			let contextMenuDelegate: IContextMenuDelegate | undefined;
 			instaService.stub(IContextMenuService, {
 				onDidShowContextMenu: Event.None,
 				onDidHideContextMenu: Event.None,
-				showContextMenu: delegate => contextMenuDelegate = delegate as IContextMenuDelegate,
+				showContextMenu: delegate => (contextMenuDelegate = delegate as IContextMenuDelegate)
 			});
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => items,
 				getCount: () => observableValue('test', 1),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -909,7 +1134,7 @@ suite('aiCustomizationListWidget', () => {
 				hasPopup: openAction.getAttribute('aria-haspopup'),
 				expanded: openAction.getAttribute('aria-expanded'),
 				autoSelectItem: contextMenuDelegate.autoSelectItem,
-				focusedRows: widget.element.querySelectorAll('.monaco-list-row.focused').length,
+				focusedRows: widget.element.querySelectorAll('.monaco-list-row.focused').length
 			};
 
 			items.set([{ ...item, description: 'Updated review instructions' }], undefined);
@@ -917,40 +1142,43 @@ suite('aiCustomizationListWidget', () => {
 			const refreshedAction = refreshedRow.querySelector<HTMLElement>('.item-right .action-label')!;
 			const refreshedState = {
 				menuOpen: refreshedRow.classList.contains('menu-open'),
-				expanded: refreshedAction.getAttribute('aria-expanded'),
+				expanded: refreshedAction.getAttribute('aria-expanded')
 			};
 
 			contextMenuDelegate.onHide?.(false);
 			const closedRow = getRow();
 			const closedAction = closedRow.querySelector<HTMLElement>('.item-right .action-label')!;
-			assert.deepStrictEqual({
-				initialFocusedRows,
-				openState,
-				refreshedState,
-				closedState: {
-					menuOpen: closedRow.classList.contains('menu-open'),
-					expanded: closedAction.getAttribute('aria-expanded'),
+			assert.deepStrictEqual(
+				{
+					initialFocusedRows,
+					openState,
+					refreshedState,
+					closedState: {
+						menuOpen: closedRow.classList.contains('menu-open'),
+						expanded: closedAction.getAttribute('aria-expanded')
+					},
+					selections
 				},
-				selections,
-			}, {
-				initialFocusedRows: 0,
-				openState: {
-					menuOpen: true,
-					hasPopup: 'menu',
-					expanded: 'true',
-					autoSelectItem: true,
-					focusedRows: 0,
-				},
-				refreshedState: {
-					menuOpen: true,
-					expanded: 'true',
-				},
-				closedState: {
-					menuOpen: false,
-					expanded: 'false',
-				},
-				selections: [],
-			});
+				{
+					initialFocusedRows: 0,
+					openState: {
+						menuOpen: true,
+						hasPopup: 'menu',
+						expanded: 'true',
+						autoSelectItem: true,
+						focusedRows: 0
+					},
+					refreshedState: {
+						menuOpen: true,
+						expanded: 'true'
+					},
+					closedState: {
+						menuOpen: false,
+						expanded: 'false'
+					},
+					selections: []
+				}
+			);
 		});
 
 		test('shows one aligned icon per item when a marketplace skill has an icon', async () => {
@@ -958,10 +1186,15 @@ suite('aiCustomizationListWidget', () => {
 			const plainUri = URI.file('/workspace/.github/skills/plain/SKILL.md');
 			const themeChanges = disposables.add(new Emitter<ReturnType<IThemeService['getColorTheme']>>());
 			let themeType = ColorScheme.DARK;
-			instaService.stub(IThemeService, new class extends mock<IThemeService>() {
-				override readonly onDidColorThemeChange = themeChanges.event;
-				override getColorTheme() { return { type: themeType } as ReturnType<IThemeService['getColorTheme']>; }
-			}());
+			instaService.stub(
+				IThemeService,
+				new (class extends mock<IThemeService>() {
+					override readonly onDidColorThemeChange = themeChanges.event;
+					override getColorTheme() {
+						return { type: themeType } as ReturnType<IThemeService['getColorTheme']>;
+					}
+				})()
+			);
 			const marketplaceItem: IAICustomizationListItem = {
 				id: 'marketplace',
 				uri: marketplaceUri,
@@ -982,11 +1215,11 @@ suite('aiCustomizationListWidget', () => {
 						representativeQueries: [],
 						icon: {
 							light: URI.parse('https://example.com/skill-light.png'),
-							dark: URI.parse('https://example.com/skill-dark.png'),
-						},
+							dark: URI.parse('https://example.com/skill-dark.png')
+						}
 					},
-					state: { kind: 'installed', target: { kind: 'skill', uri: marketplaceUri } },
-				},
+					state: { kind: 'installed', target: { kind: 'skill', uri: marketplaceUri } }
+				}
 			};
 			const plainItem: IAICustomizationListItem = {
 				id: 'plain',
@@ -995,7 +1228,7 @@ suite('aiCustomizationListWidget', () => {
 				filename: 'SKILL.md',
 				source: PromptsStorage.local,
 				promptType: PromptsType.skill,
-				disabled: false,
+				disabled: false
 			};
 			const items = observableValue<readonly IAICustomizationListItem[]>('test', [marketplaceItem, plainItem]);
 			instaService.stub(IAICustomizationItemsModel, {
@@ -1003,8 +1236,16 @@ suite('aiCustomizationListWidget', () => {
 				getCount: () => observableValue('test', 2),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1015,48 +1256,62 @@ suite('aiCustomizationListWidget', () => {
 			widget.layout(800, 500);
 			const rows = [...widget.element.querySelectorAll<HTMLElement>('.ai-customization-list-item')];
 			const withMarketplaceIcon = widget.element.classList.contains('show-item-type-icons');
-			const readIconState = () => rows.map(row => {
-				const icon = row.querySelector<HTMLElement>('.item-type-icon')!;
-				return {
-					name: row.querySelector('.item-name')?.textContent,
-					image: icon.querySelector<HTMLImageElement>('img')?.src,
-					fallbackDisplay: icon.querySelector<HTMLElement>('.codicon')?.style.display,
-					visibleChildren: [...icon.children].filter(child => !(child instanceof HTMLElement) || !child.hidden).length,
-				};
-			});
+			const readIconState = () =>
+				rows.map(row => {
+					const icon = row.querySelector<HTMLElement>('.item-type-icon')!;
+					return {
+						name: row.querySelector('.item-name')?.textContent,
+						image: icon.querySelector<HTMLImageElement>('img')?.src,
+						fallbackDisplay: icon.querySelector<HTMLElement>('.codicon')?.style.display,
+						visibleChildren: [...icon.children].filter(child => !(child instanceof HTMLElement) || !child.hidden).length
+					};
+				});
 			const darkIconState = readIconState();
 			themeType = ColorScheme.LIGHT;
 			themeChanges.fire({ type: themeType } as ReturnType<IThemeService['getColorTheme']>);
 			const lightIconState = readIconState();
 			items.set([plainItem], undefined);
 
-			assert.deepStrictEqual({
-				withMarketplaceIcon,
-				darkIconState,
-				lightIconState,
-				withoutMarketplaceIcon: widget.element.classList.contains('show-item-type-icons'),
-			}, {
-				withMarketplaceIcon: true,
-				darkIconState: [
-					{ name: 'Marketplace Skill', image: 'https://example.com/skill-dark.png', fallbackDisplay: 'none', visibleChildren: 1 },
-					{ name: 'Plain Skill', image: undefined, fallbackDisplay: '', visibleChildren: 1 },
-				],
-				lightIconState: [
-					{ name: 'Marketplace Skill', image: 'https://example.com/skill-light.png', fallbackDisplay: 'none', visibleChildren: 1 },
-					{ name: 'Plain Skill', image: undefined, fallbackDisplay: '', visibleChildren: 1 },
-				],
-				withoutMarketplaceIcon: false,
-			});
+			assert.deepStrictEqual(
+				{
+					withMarketplaceIcon,
+					darkIconState,
+					lightIconState,
+					withoutMarketplaceIcon: widget.element.classList.contains('show-item-type-icons')
+				},
+				{
+					withMarketplaceIcon: true,
+					darkIconState: [
+						{ name: 'Marketplace Skill', image: 'https://example.com/skill-dark.png', fallbackDisplay: 'none', visibleChildren: 1 },
+						{ name: 'Plain Skill', image: undefined, fallbackDisplay: '', visibleChildren: 1 }
+					],
+					lightIconState: [
+						{ name: 'Marketplace Skill', image: 'https://example.com/skill-light.png', fallbackDisplay: 'none', visibleChildren: 1 },
+						{ name: 'Plain Skill', image: undefined, fallbackDisplay: '', visibleChildren: 1 }
+					],
+					withoutMarketplaceIcon: false
+				}
+			);
 		});
 
 		test('expands MCP skill bundles in their source group and keeps children openable', async () => {
 			const listService = disposables.add(new ListService());
 			instaService.stub(IListService, listService);
-			const normalizer = new AICustomizationItemNormalizer(new class extends mock<ILabelService>() { }(), new class extends mock<IProductService>() { }());
+			const normalizer = new AICustomizationItemNormalizer(
+				new (class extends mock<ILabelService>() {})(),
+				new (class extends mock<IProductService>() {})()
+			);
 			const skillBundle = { id: 'opaque-server-id', name: 'Skills from Demo', description: 'MCP Server', namePrefix: 'demo:' };
 			const skills: ICustomizationSkillItem[] = ['review-changes', 'disabled'].map(name => ({
-				uri: URI.parse(`mcp-resource:/skills/${name}/SKILL.md`), type: PromptsType.skill, name: `demo:${name}`, source: PromptsStorage.plugin, groupKey: PromptsStorage.user,
-				enabled: name !== 'disabled', extensionId: undefined, pluginUri: undefined, skillBundle,
+				uri: URI.parse(`mcp-resource:/skills/${name}/SKILL.md`),
+				type: PromptsType.skill,
+				name: `demo:${name}`,
+				source: PromptsStorage.plugin,
+				groupKey: PromptsStorage.user,
+				enabled: name !== 'disabled',
+				extensionId: undefined,
+				pluginUri: undefined,
+				skillBundle
 			}));
 			const items = observableValue<readonly IAICustomizationListItem[]>('skills', normalizer.normalizeItems(skills, PromptsType.skill));
 			instaService.stub(IAICustomizationItemsModel, {
@@ -1064,8 +1319,16 @@ suite('aiCustomizationListWidget', () => {
 				getCount: () => observableValue('test', 1),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => skills, fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => skills,
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1083,18 +1346,22 @@ suite('aiCustomizationListWidget', () => {
 				group: bundleRow().previousElementSibling?.querySelector('.group-label')?.textContent,
 				description: bundleRow().querySelector('.item-description')?.textContent,
 				expanded: bundleRow().getAttribute('aria-expanded'),
-				level: bundleRow().getAttribute('aria-level'),
+				level: bundleRow().getAttribute('aria-level')
 			};
-			bundleRow().querySelector('.item-name')!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			bundleRow()
+				.querySelector('.item-name')!
+				.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 			const expanded = {
 				labels: labels(),
 				expanded: bundleRow().getAttribute('aria-expanded'),
-				disabled: [...widget.element.querySelectorAll('.ai-customization-list-item.disabled .item-name')].map(element => element.textContent),
+				disabled: [...widget.element.querySelectorAll('.ai-customization-list-item.disabled .item-name')].map(element => element.textContent)
 			};
 			widget.element.querySelectorAll('.item-name')[2].dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 			widget.refresh();
 			const afterRefresh = labels();
-			bundleRow().querySelector('.item-name')!.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			bundleRow()
+				.querySelector('.item-name')!
+				.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 			const list = widget.element.querySelector<HTMLElement>('.monaco-list')!;
 			list.focus();
 			list.dispatchEvent(new FocusEvent('focus'));
@@ -1103,24 +1370,36 @@ suite('aiCustomizationListWidget', () => {
 			const keyboardFocus = focusedRow?.querySelector('.item-name')?.textContent;
 			// Workbench trees route ArrowRight through keybindings, not their built-in DOM keyboard controller.
 			await instaService.invokeFunction(CommandsRegistry.getCommand('list.expand')!.handler);
-			assert.deepStrictEqual({ collapsed, expanded, selections, afterRefresh, keyboardFocus, afterKeyboardExpand: labels() }, {
-				collapsed: { labels: ['Skills from Demo'], group: 'User', description: 'MCP Server', expanded: 'false', level: '2' },
-				expanded: { labels: ['Skills from Demo', 'disabled', 'review-changes'], expanded: 'true', disabled: ['disabled'] },
-				selections: ['demo:review-changes mcp-resource:/skills/review-changes/SKILL.md'],
-				afterRefresh: ['Skills from Demo', 'disabled', 'review-changes'],
-				keyboardFocus: 'Skills from Demo',
-				afterKeyboardExpand: ['Skills from Demo', 'disabled', 'review-changes'],
-			});
+			assert.deepStrictEqual(
+				{ collapsed, expanded, selections, afterRefresh, keyboardFocus, afterKeyboardExpand: labels() },
+				{
+					collapsed: { labels: ['Skills from Demo'], group: 'User', description: 'MCP Server', expanded: 'false', level: '2' },
+					expanded: { labels: ['Skills from Demo', 'disabled', 'review-changes'], expanded: 'true', disabled: ['disabled'] },
+					selections: ['demo:review-changes mcp-resource:/skills/review-changes/SKILL.md'],
+					afterRefresh: ['Skills from Demo', 'disabled', 'review-changes'],
+					keyboardFocus: 'Skills from Demo',
+					afterKeyboardExpand: ['Skills from Demo', 'disabled', 'review-changes']
+				}
+			);
 		});
 
 		test('filters MCP skills by bundle identity, expands its source group and clears through search', async () => {
 			const listService = disposables.add(new ListService());
 			instaService.stub(IListService, listService);
-			const normalizer = new AICustomizationItemNormalizer(new class extends mock<ILabelService>() { }(), new class extends mock<IProductService>() { }());
+			const normalizer = new AICustomizationItemNormalizer(
+				new (class extends mock<ILabelService>() {})(),
+				new (class extends mock<IProductService>() {})()
+			);
 			const skills: ICustomizationSkillItem[] = ['target', 'same-name'].map(id => ({
-				uri: URI.parse(`mcp-resource:/skills/${id}/SKILL.md`), type: PromptsType.skill, name: `${id}:review-changes`, source: PromptsStorage.plugin, groupKey: PromptsStorage.user,
-				enabled: true, extensionId: undefined, pluginUri: undefined,
-				skillBundle: { id, name: 'Skills from test-skills', description: 'MCP Server', namePrefix: `${id}:` },
+				uri: URI.parse(`mcp-resource:/skills/${id}/SKILL.md`),
+				type: PromptsType.skill,
+				name: `${id}:review-changes`,
+				source: PromptsStorage.plugin,
+				groupKey: PromptsStorage.user,
+				enabled: true,
+				extensionId: undefined,
+				pluginUri: undefined,
+				skillBundle: { id, name: 'Skills from test-skills', description: 'MCP Server', namePrefix: `${id}:` }
 			}));
 			const items = observableValue<readonly IAICustomizationListItem[]>('skills', normalizer.normalizeItems(skills, PromptsType.skill));
 			instaService.stub(IAICustomizationItemsModel, {
@@ -1128,8 +1407,16 @@ suite('aiCustomizationListWidget', () => {
 				getCount: () => observableValue('test', 2),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => skills, fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => skills,
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1150,7 +1437,7 @@ suite('aiCustomizationListWidget', () => {
 				labels: labels(),
 				search: widget.element.querySelector<HTMLInputElement>('input')?.value,
 				expanded: widget.element.querySelector('.item-name')?.closest('.monaco-list-row')?.getAttribute('aria-expanded'),
-				focused: document.getElementById(list.getAttribute('aria-activedescendant')!)?.querySelector('.item-name')?.textContent,
+				focused: document.getElementById(list.getAttribute('aria-activedescendant')!)?.querySelector('.item-name')?.textContent
 			};
 			const selected: string[] = [];
 			disposables.add(widget.onDidSelectItem(item => selected.push(item.uri.toString())));
@@ -1161,42 +1448,62 @@ suite('aiCustomizationListWidget', () => {
 			const afterEditingSearch = labels();
 			widget.showSkillBundle('target');
 			widget.clearSearch();
-			assert.deepStrictEqual({ collapsedGroup, filtered, selected, afterRefresh, afterEditingSearch, cleared: labels() }, {
-				collapsedGroup: [],
-				filtered: { labels: ['Skills from test-skills', 'review-changes'], search: 'Skills from test-skills', expanded: 'true', focused: 'Skills from test-skills' },
-				selected: ['mcp-resource:/skills/target/SKILL.md'],
-				afterRefresh: ['Skills from test-skills', 'review-changes'],
-				afterEditingSearch: ['Skills from test-skills', 'review-changes', 'Skills from test-skills', 'review-changes'],
-				cleared: ['Skills from test-skills', 'Skills from test-skills'],
-			});
+			assert.deepStrictEqual(
+				{ collapsedGroup, filtered, selected, afterRefresh, afterEditingSearch, cleared: labels() },
+				{
+					collapsedGroup: [],
+					filtered: {
+						labels: ['Skills from test-skills', 'review-changes'],
+						search: 'Skills from test-skills',
+						expanded: 'true',
+						focused: 'Skills from test-skills'
+					},
+					selected: ['mcp-resource:/skills/target/SKILL.md'],
+					afterRefresh: ['Skills from test-skills', 'review-changes'],
+					afterEditingSearch: ['Skills from test-skills', 'review-changes', 'Skills from test-skills', 'review-changes'],
+					cleared: ['Skills from test-skills', 'Skills from test-skills']
+				}
+			);
 		});
 
 		test('replaces tree rows when switching customization pages', async () => {
-			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [{
-				id: 'agent-one',
-				uri: URI.file('/workspace/.github/agents/agent-one.agent.md'),
-				name: 'Agent One',
-				filename: 'agent-one.agent.md',
-				source: PromptsStorage.local,
-				promptType: PromptsType.agent,
-				disabled: false,
-			}]);
-			const skills = observableValue<readonly IAICustomizationListItem[]>('skills', [{
-				id: 'skill-one',
-				uri: URI.file('/workspace/.github/skills/skill-one/SKILL.md'),
-				name: 'Skill One',
-				filename: 'SKILL.md',
-				source: PromptsStorage.local,
-				promptType: PromptsType.skill,
-				disabled: false,
-			}]);
+			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [
+				{
+					id: 'agent-one',
+					uri: URI.file('/workspace/.github/agents/agent-one.agent.md'),
+					name: 'Agent One',
+					filename: 'agent-one.agent.md',
+					source: PromptsStorage.local,
+					promptType: PromptsType.agent,
+					disabled: false
+				}
+			]);
+			const skills = observableValue<readonly IAICustomizationListItem[]>('skills', [
+				{
+					id: 'skill-one',
+					uri: URI.file('/workspace/.github/skills/skill-one/SKILL.md'),
+					name: 'Skill One',
+					filename: 'SKILL.md',
+					source: PromptsStorage.local,
+					promptType: PromptsType.skill,
+					disabled: false
+				}
+			]);
 			instaService.stub(IAICustomizationItemsModel, {
-				getItems: section => section === AICustomizationManagementSection.Agents ? agents : skills,
+				getItems: section => (section === AICustomizationManagementSection.Agents ? agents : skills),
 				getCount: section => observableValue('test', section === AICustomizationManagementSection.Agents ? agents.get().length : skills.get().length),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1210,29 +1517,42 @@ suite('aiCustomizationListWidget', () => {
 			await widget.setSection(AICustomizationManagementSection.Skills);
 			const skillRows = Array.from(widget.element.querySelectorAll('.item-name'), element => element.textContent);
 
-			assert.deepStrictEqual({ agentRows, skillRows }, {
-				agentRows: ['Agent One'],
-				skillRows: ['Skill One'],
-			});
+			assert.deepStrictEqual(
+				{ agentRows, skillRows },
+				{
+					agentRows: ['Agent One'],
+					skillRows: ['Skill One']
+				}
+			);
 		});
 
 		test('toggles scope groups with a single click on the header', async () => {
-			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [{
-				id: 'agent-one',
-				uri: URI.file('/workspace/.github/agents/agent-one.agent.md'),
-				name: 'Agent One',
-				filename: 'agent-one.agent.md',
-				source: PromptsStorage.local,
-				promptType: PromptsType.agent,
-				disabled: false,
-			}]);
+			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [
+				{
+					id: 'agent-one',
+					uri: URI.file('/workspace/.github/agents/agent-one.agent.md'),
+					name: 'Agent One',
+					filename: 'agent-one.agent.md',
+					source: PromptsStorage.local,
+					promptType: PromptsType.agent,
+					disabled: false
+				}
+			]);
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => agents,
 				getCount: () => observableValue('test', 1),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1241,20 +1561,24 @@ suite('aiCustomizationListWidget', () => {
 			await widget.setSection(AICustomizationManagementSection.Agents);
 			widget.layout(800, 500);
 			const labels = () => Array.from(widget.element.querySelectorAll('.item-name'), element => element.textContent);
-			const clickWorkspaceHeader = () => [...widget.element.querySelectorAll('.group-label')]
-				.find(element => element.textContent === 'Workspace')!
-				.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			const clickWorkspaceHeader = () =>
+				[...widget.element.querySelectorAll('.group-label')]
+					.find(element => element.textContent === 'Workspace')!
+					.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 
 			const initial = labels();
 			clickWorkspaceHeader();
 			const afterCollapse = labels();
 			clickWorkspaceHeader();
 
-			assert.deepStrictEqual({ initial, afterCollapse, afterExpand: labels() }, {
-				initial: ['Agent One'],
-				afterCollapse: [],
-				afterExpand: ['Agent One'],
-			});
+			assert.deepStrictEqual(
+				{ initial, afterCollapse, afterExpand: labels() },
+				{
+					initial: ['Agent One'],
+					afterCollapse: [],
+					afterExpand: ['Agent One']
+				}
+			);
 		});
 
 		test('keeps collapsed groups and focus when the items refresh', async () => {
@@ -1265,16 +1589,27 @@ suite('aiCustomizationListWidget', () => {
 				filename: `${name}.agent.md`,
 				source,
 				promptType: PromptsType.agent,
-				disabled: false,
+				disabled: false
 			});
-			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [createAgent('local-one', PromptsStorage.local), createAgent('user-one', PromptsStorage.user)]);
+			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [
+				createAgent('local-one', PromptsStorage.local),
+				createAgent('user-one', PromptsStorage.user)
+			]);
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => agents,
 				getCount: () => observableValue('test', agents.get().length),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1297,12 +1632,15 @@ suite('aiCustomizationListWidget', () => {
 			const whileSearching = labels();
 			widget.clearSearch();
 
-			assert.deepStrictEqual({ collapsed, afterItemsChange, whileSearching, afterClearingSearch: labels() }, {
-				collapsed: { labels: ['local-one'], focused: 'local-one' },
-				afterItemsChange: { labels: ['local-one', 'local-two'], focused: 'local-one' },
-				whileSearching: ['local-one', 'user-one'],
-				afterClearingSearch: ['local-one', 'local-two'],
-			});
+			assert.deepStrictEqual(
+				{ collapsed, afterItemsChange, whileSearching, afterClearingSearch: labels() },
+				{
+					collapsed: { labels: ['local-one'], focused: 'local-one' },
+					afterItemsChange: { labels: ['local-one', 'local-two'], focused: 'local-one' },
+					whileSearching: ['local-one', 'user-one'],
+					afterClearingSearch: ['local-one', 'local-two']
+				}
+			);
 		});
 
 		test('focuses a visible item when entering a tree whose first group is collapsed', async () => {
@@ -1313,16 +1651,27 @@ suite('aiCustomizationListWidget', () => {
 				filename: `${name}.agent.md`,
 				source,
 				promptType: PromptsType.agent,
-				disabled: false,
+				disabled: false
 			});
-			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [createAgent('local-one', PromptsStorage.local), createAgent('user-one', PromptsStorage.user)]);
+			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [
+				createAgent('local-one', PromptsStorage.local),
+				createAgent('user-one', PromptsStorage.user)
+			]);
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => agents,
 				getCount: () => observableValue('test', agents.get().length),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1331,10 +1680,12 @@ suite('aiCustomizationListWidget', () => {
 			await widget.setSection(AICustomizationManagementSection.Agents);
 			widget.layout(800, 500);
 			const list = widget.element.querySelector<HTMLElement>('.monaco-list')!;
-			const focused = () => document.getElementById(list.getAttribute('aria-activedescendant') ?? '')?.querySelector('.item-name, .group-label')?.textContent;
-			const clickGroup = (label: string) => [...widget.element.querySelectorAll('.group-label')]
-				.find(element => element.textContent === label)!
-				.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
+			const focused = () =>
+				document.getElementById(list.getAttribute('aria-activedescendant') ?? '')?.querySelector('.item-name, .group-label')?.textContent;
+			const clickGroup = (label: string) =>
+				[...widget.element.querySelectorAll('.group-label')]
+					.find(element => element.textContent === label)!
+					.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
 			clickGroup('Workspace');
 			await widget.setSection(AICustomizationManagementSection.Skills);
 			await widget.setSection(AICustomizationManagementSection.Agents);
@@ -1349,11 +1700,14 @@ suite('aiCustomizationListWidget', () => {
 			widget.focusList();
 			const allCollapsed = focused();
 
-			assert.deepStrictEqual({ onTab, onFocusList, allCollapsed }, {
-				onTab: 'user-one',
-				onFocusList: 'user-one',
-				allCollapsed: 'Workspace',
-			});
+			assert.deepStrictEqual(
+				{ onTab, onFocusList, allCollapsed },
+				{
+					onTab: 'user-one',
+					onFocusList: 'user-one',
+					allCollapsed: 'Workspace'
+				}
+			);
 		});
 
 		test('moves focus to the group header when clearing the search hides the focused item', async () => {
@@ -1364,16 +1718,27 @@ suite('aiCustomizationListWidget', () => {
 				filename: `${name}.agent.md`,
 				source,
 				promptType: PromptsType.agent,
-				disabled: false,
+				disabled: false
 			});
-			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [createAgent('local-one', PromptsStorage.local), createAgent('user-one', PromptsStorage.user)]);
+			const agents = observableValue<readonly IAICustomizationListItem[]>('agents', [
+				createAgent('local-one', PromptsStorage.local),
+				createAgent('user-one', PromptsStorage.user)
+			]);
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => agents,
 				getCount: () => observableValue('test', agents.get().length),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1382,7 +1747,8 @@ suite('aiCustomizationListWidget', () => {
 			await widget.setSection(AICustomizationManagementSection.Agents);
 			widget.layout(800, 500);
 			const list = widget.element.querySelector<HTMLElement>('.monaco-list')!;
-			const focused = () => document.getElementById(list.getAttribute('aria-activedescendant') ?? '')?.querySelector('.item-name, .group-label')?.textContent;
+			const focused = () =>
+				document.getElementById(list.getAttribute('aria-activedescendant') ?? '')?.querySelector('.item-name, .group-label')?.textContent;
 			[...widget.element.querySelectorAll('.group-label')]
 				.find(element => element.textContent === 'User')!
 				.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 }));
@@ -1393,11 +1759,14 @@ suite('aiCustomizationListWidget', () => {
 			const afterClearingSearch = focused();
 			list.dispatchEvent(new FocusEvent('focus'));
 
-			assert.deepStrictEqual({ whileSearching, afterClearingSearch, onTab: focused() }, {
-				whileSearching: 'user-one',
-				afterClearingSearch: 'User',
-				onTab: 'User',
-			});
+			assert.deepStrictEqual(
+				{ whileSearching, afterClearingSearch, onTab: focused() },
+				{
+					whileSearching: 'user-one',
+					afterClearingSearch: 'User',
+					onTab: 'User'
+				}
+			);
 		});
 
 		test('announces updated item count when the model changes after section load', async () => {
@@ -1413,36 +1782,34 @@ suite('aiCustomizationListWidget', () => {
 				filename: `agent-${index}.agent.md`,
 				source: PromptsStorage.local,
 				promptType: PromptsType.agent,
-				disabled: false,
+				disabled: false
 			});
-			const items = observableValue<readonly IAICustomizationListItem[]>('test', [
-				createAgent(1),
-				createAgent(2),
-				createAgent(3),
-			]);
+			const items = observableValue<readonly IAICustomizationListItem[]>('test', [createAgent(1), createAgent(2), createAgent(3)]);
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => items,
 				getCount: () => observableValue('test', items.get().length),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
-				whenSectionLoaded: async () => { },
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				whenSectionLoaded: async () => {},
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
 			disposables.add(toDisposable(() => widget.element.remove()));
 
 			await widget.setSection(AICustomizationManagementSection.Agents);
-			assert.deepStrictEqual(
-				[...ariaHost.querySelectorAll('.monaco-status')].map(element => element.textContent).filter(Boolean),
-				['3 agents'],
-			);
+			assert.deepStrictEqual([...ariaHost.querySelectorAll('.monaco-status')].map(element => element.textContent).filter(Boolean), ['3 agents']);
 
 			items.set([createAgent(1), createAgent(2)], undefined);
-			assert.deepStrictEqual(
-				[...ariaHost.querySelectorAll('.monaco-status')].map(element => element.textContent).filter(Boolean),
-				['2 agents'],
-			);
+			assert.deepStrictEqual([...ariaHost.querySelectorAll('.monaco-status')].map(element => element.textContent).filter(Boolean), ['2 agents']);
 		});
 
 		for (const isSessionsWindow of [false, true]) {
@@ -1450,24 +1817,34 @@ suite('aiCustomizationListWidget', () => {
 				const listService = disposables.add(new ListService());
 				instaService.stub(IListService, listService);
 				instaService.stub(IAICustomizationWorkspaceService, 'isSessionsWindow', isSessionsWindow);
-				const items = observableValue<readonly IAICustomizationListItem[]>('test', [{
-					id: 'dreaming',
-					uri: URI.file('/workspace/.codex/skills/dreaming/SKILL.md'),
-					name: 'dreaming',
-					filename: 'SKILL.md',
-					source: PromptsStorage.local,
-					promptType: PromptsType.skill,
-					disabled: true,
-					status: 'error',
-					statusMessage: 'missing field `description`',
-				}]);
+				const items = observableValue<readonly IAICustomizationListItem[]>('test', [
+					{
+						id: 'dreaming',
+						uri: URI.file('/workspace/.codex/skills/dreaming/SKILL.md'),
+						name: 'dreaming',
+						filename: 'SKILL.md',
+						source: PromptsStorage.local,
+						promptType: PromptsType.skill,
+						disabled: true,
+						status: 'error',
+						statusMessage: 'missing field `description`'
+					}
+				]);
 				instaService.stub(IAICustomizationItemsModel, {
 					getItems: () => items,
 					getCount: () => observableValue('test', 1),
 					getPluginCount: () => observableValue('test', 0),
 					getSectionNotices: () => observableValue('test', [] as readonly never[]),
-					whenSectionLoaded: async () => { },
-					getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('agent-host-codex:///session'), dispose() { } }),
+					whenSectionLoaded: async () => {},
+					getActiveItemSource: () => ({
+						onDidAICustomizationItemsChange: Event.None,
+						fetchProviderItems: async () => [],
+						fetchAICustomizationItems: async () => [],
+						fetchSourceFolders: async () => [],
+						fetchSectionNotices: async () => [],
+						sessionResource: URI.parse('agent-host-codex:///session'),
+						dispose() {}
+					})
 				});
 				const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 				document.body.appendChild(widget.element);
@@ -1488,29 +1865,40 @@ suite('aiCustomizationListWidget', () => {
 				const activeDescendant = list.getAttribute('aria-activedescendant');
 				const focusedRow = activeDescendant ? document.getElementById(activeDescendant) : undefined;
 
-				assert.deepStrictEqual({
-					hasKeyboardFocus: document.activeElement === list,
-					activeDescendant,
-					label: focusedRow?.getAttribute('aria-label'),
-				}, {
-					hasKeyboardFocus: true,
-					activeDescendant: focusedRow?.id,
-					label: 'dreaming. SKILL.md. Error. missing field `description`, disabled',
-				});
+				assert.deepStrictEqual(
+					{
+						hasKeyboardFocus: document.activeElement === list,
+						activeDescendant,
+						label: focusedRow?.getAttribute('aria-label')
+					},
+					{
+						hasKeyboardFocus: true,
+						activeDescendant: focusedRow?.id,
+						label: 'dreaming. SKILL.md. Error. missing field `description`, disabled'
+					}
+				);
 			});
 		}
 
 		test('async section rerenders update the grouped tree', async () => {
 			const items = observableValue<readonly IAICustomizationListItem[]>('test', []);
 			let completeLoading!: () => void;
-			const loading = new Promise<void>(resolve => completeLoading = resolve);
+			const loading = new Promise<void>(resolve => (completeLoading = resolve));
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => items,
 				getCount: () => observableValue('test', 0),
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
 				whenSectionLoaded: () => loading,
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1518,26 +1906,29 @@ suite('aiCustomizationListWidget', () => {
 			setLayoutHeights(widget, 500);
 
 			const setSection = widget.setSection(AICustomizationManagementSection.Skills);
-			items.set([
-				...Array.from({ length: 4 }, (_, index): IAICustomizationListItem => ({
-					id: `workspace-${index}`,
-					uri: URI.file(`Q:\\workspace\\.github\\skills\\workspace-${index}\\SKILL.md`),
-					name: `Workspace ${index}`,
-					filename: 'SKILL.md',
-					source: PromptsStorage.local,
-					promptType: PromptsType.skill,
-					disabled: false,
-				})),
-				...Array.from({ length: 2 }, (_, index): IAICustomizationListItem => ({
-					id: `user-${index}`,
-					uri: URI.file(`Q:\\user\\skills\\user-${index}\\SKILL.md`),
-					name: `User ${index}`,
-					filename: 'SKILL.md',
-					source: PromptsStorage.user,
-					promptType: PromptsType.skill,
-					disabled: false,
-				})),
-			], undefined);
+			items.set(
+				[
+					...Array.from({ length: 4 }, (_, index): IAICustomizationListItem => ({
+						id: `workspace-${index}`,
+						uri: URI.file(`Q:\\workspace\\.github\\skills\\workspace-${index}\\SKILL.md`),
+						name: `Workspace ${index}`,
+						filename: 'SKILL.md',
+						source: PromptsStorage.local,
+						promptType: PromptsType.skill,
+						disabled: false
+					})),
+					...Array.from({ length: 2 }, (_, index): IAICustomizationListItem => ({
+						id: `user-${index}`,
+						uri: URI.file(`Q:\\user\\skills\\user-${index}\\SKILL.md`),
+						name: `User ${index}`,
+						filename: 'SKILL.md',
+						source: PromptsStorage.user,
+						promptType: PromptsType.skill,
+						disabled: false
+					}))
+				],
+				undefined
+			);
 			completeLoading();
 			await setSection;
 
@@ -1545,17 +1936,24 @@ suite('aiCustomizationListWidget', () => {
 
 			const groups = Array.from(widget.element.querySelectorAll<HTMLElement>('.group-label'), label => label.textContent);
 			const rowCount = widget.element.querySelectorAll('.list-container .ai-customization-list-item').length;
-			assert.deepStrictEqual({
-				groups,
-				rowCount,
-			}, {
-				groups: ['Workspace', 'User'],
-				rowCount: 6,
-			});
+			assert.deepStrictEqual(
+				{
+					groups,
+					rowCount
+				},
+				{
+					groups: ['Workspace', 'User'],
+					rowCount: 6
+				}
+			);
 		});
 
 		test('renders contributed customizations as flat rows with source descriptions', async () => {
-			const listItem = (id: string, source: IAICustomizationListItem['source'], extra: Partial<IAICustomizationListItem> = {}): IAICustomizationListItem => ({
+			const listItem = (
+				id: string,
+				source: IAICustomizationListItem['source'],
+				extra: Partial<IAICustomizationListItem> = {}
+			): IAICustomizationListItem => ({
 				id,
 				uri: URI.file(`/${id}/SKILL.md`),
 				name: id,
@@ -1563,7 +1961,7 @@ suite('aiCustomizationListWidget', () => {
 				source,
 				promptType: PromptsType.skill,
 				disabled: false,
-				...extra,
+				...extra
 			});
 			const items = observableValue<readonly IAICustomizationListItem[]>('test', [
 				listItem('triage', PromptsStorage.user),
@@ -1571,10 +1969,16 @@ suite('aiCustomizationListWidget', () => {
 				listItem('azure-deploy', PromptsStorage.plugin, { origin: { kind: 'plugin', id: 'plugin:azure', label: 'azure' } }),
 				listItem('azure-review', PromptsStorage.plugin, { origin: { kind: 'plugin', id: 'plugin:azure', label: 'azure' } }),
 				listItem('workspace-review', PromptsStorage.local),
-				listItem('release', AICustomizationSources.extension, { scope: AICustomizationScopes.user, origin: { kind: 'account', id: 'account:contoso', label: 'contoso' } }),
-				listItem('acme-lint', AICustomizationSources.extension, { origin: { kind: 'extension', id: 'extension:acme.tools', label: 'Acme Tools' }, extensionId: 'acme.tools' }),
+				listItem('release', AICustomizationSources.extension, {
+					scope: AICustomizationScopes.user,
+					origin: { kind: 'account', id: 'account:contoso', label: 'contoso' }
+				}),
+				listItem('acme-lint', AICustomizationSources.extension, {
+					origin: { kind: 'extension', id: 'extension:acme.tools', label: 'Acme Tools' },
+					extensionId: 'acme.tools'
+				}),
 				listItem('init', AICustomizationSources.builtin, { scope: AICustomizationScopes.application, origin: { kind: 'vscode', id: 'vscode:' } }),
-				listItem('ask', AICustomizationSources.builtin, { scope: AICustomizationScopes.application, origin: { kind: 'harness', id: 'harness:' } }),
+				listItem('ask', AICustomizationSources.builtin, { scope: AICustomizationScopes.application, origin: { kind: 'harness', id: 'harness:' } })
 			]);
 			instaService.stub(IAICustomizationItemsModel, {
 				getItems: () => items,
@@ -1582,7 +1986,15 @@ suite('aiCustomizationListWidget', () => {
 				getPluginCount: () => observableValue('test', 0),
 				getSectionNotices: () => observableValue('test', [] as readonly never[]),
 				whenSectionLoaded: () => Promise.resolve(),
-				getActiveItemSource: () => ({ onDidAICustomizationItemsChange: Event.None, fetchProviderItems: async () => [], fetchAICustomizationItems: async () => [], fetchSourceFolders: async () => [], fetchSectionNotices: async () => [], sessionResource: URI.parse('test:///session'), dispose() { } }),
+				getActiveItemSource: () => ({
+					onDidAICustomizationItemsChange: Event.None,
+					fetchProviderItems: async () => [],
+					fetchAICustomizationItems: async () => [],
+					fetchSourceFolders: async () => [],
+					fetchSectionNotices: async () => [],
+					sessionResource: URI.parse('test:///session'),
+					dispose() {}
+				})
 			});
 			const widget = disposables.add(instaService.createInstance(AICustomizationListWidget));
 			document.body.appendChild(widget.element);
@@ -1597,47 +2009,49 @@ suite('aiCustomizationListWidget', () => {
 					return `# ${group}`;
 				}
 				const sourceDescription = row.querySelector('.item-description')?.textContent?.trim();
-				return [
-					row.querySelector('.item-name')?.textContent,
-					...(sourceDescription?.includes(':') ? [`— ${sourceDescription}`] : []),
-				].join(' ');
+				return [row.querySelector('.item-name')?.textContent, ...(sourceDescription?.includes(':') ? [`— ${sourceDescription}`] : [])].join(' ');
 			});
-			const ariaLabelFor = (name: string) => Array.from(widget.element.querySelectorAll<HTMLElement>('.list-container .monaco-list-row'))
-				.find(row => row.querySelector('.item-name')?.textContent === name)?.getAttribute('aria-label');
-			assert.deepStrictEqual({
-				rows,
-				contributionAriaLabels: [ariaLabelFor('acme-lint'), ariaLabelFor('azure-deploy')],
-				sourceLinks: Array.from(widget.element.querySelectorAll<HTMLAnchorElement>('.item-source'))
-					.filter(link => !!link.textContent)
-					.map(link => ({ text: link.textContent, linked: link.classList.contains('source-link') })),
-			}, {
-				rows: [
-					'# Workspace',
-					'workspace-review',
-					'# User',
-					'review',
-					'triage',
-					'acme-lint — Extension: Acme Tools',
-					'azure-deploy — Plugin: azure',
-					'azure-review — Plugin: azure',
-					'release — Organization: contoso',
-					'# Built-in',
-					'init',
-					'ask',
-				],
-				contributionAriaLabels: ['acme-lint. Extension: Acme Tools', 'azure-deploy. Plugin: azure'],
-				sourceLinks: [
-					{ text: 'Extension: Acme Tools', linked: true },
-					{ text: 'Plugin: azure', linked: false },
-					{ text: 'Plugin: azure', linked: false },
-					{ text: 'Organization: contoso', linked: false },
-				],
-			});
+			const ariaLabelFor = (name: string) =>
+				Array.from(widget.element.querySelectorAll<HTMLElement>('.list-container .monaco-list-row'))
+					.find(row => row.querySelector('.item-name')?.textContent === name)
+					?.getAttribute('aria-label');
+			assert.deepStrictEqual(
+				{
+					rows,
+					contributionAriaLabels: [ariaLabelFor('acme-lint'), ariaLabelFor('azure-deploy')],
+					sourceLinks: Array.from(widget.element.querySelectorAll<HTMLAnchorElement>('.item-source'))
+						.filter(link => !!link.textContent)
+						.map(link => ({ text: link.textContent, linked: link.classList.contains('source-link') }))
+				},
+				{
+					rows: [
+						'# Workspace',
+						'workspace-review',
+						'# User',
+						'review',
+						'triage',
+						'acme-lint — Extension: Acme Tools',
+						'azure-deploy — Plugin: azure',
+						'azure-review — Plugin: azure',
+						'release — Organization: contoso',
+						'# Built-in',
+						'init',
+						'ask'
+					],
+					contributionAriaLabels: ['acme-lint. Extension: Acme Tools', 'azure-deploy. Plugin: azure'],
+					sourceLinks: [
+						{ text: 'Extension: Acme Tools', linked: true },
+						{ text: 'Plugin: azure', linked: false },
+						{ text: 'Plugin: azure', linked: false },
+						{ text: 'Organization: contoso', linked: false }
+					]
+				}
+			);
 
 			widget.setSearchQuery('Acme Tools');
 			assert.deepStrictEqual(
 				Array.from(widget.element.querySelectorAll('.item-name'), item => item.textContent),
-				['acme-lint'],
+				['acme-lint']
 			);
 		});
 	});

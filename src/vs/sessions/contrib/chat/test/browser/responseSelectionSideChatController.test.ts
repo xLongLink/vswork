@@ -23,8 +23,17 @@ import { INotificationHandle, INotificationService, Severity } from '../../../..
 import { TestNotificationService } from '../../../../../platform/notification/test/common/testNotificationService.js';
 import { ITelemetryService } from '../../../../../platform/telemetry/common/telemetry.js';
 import { IUriIdentityService } from '../../../../../platform/uriIdentity/common/uriIdentity.js';
-import { IChatWidget, IChatWidgetService, IChatWidgetViewModelChangeEvent, isResponseSelectionSupported } from '../../../../../workbench/contrib/chat/browser/chat.js';
-import { AskSelectionInSideChatAction, EditorResponseSelectionSideChatContribution, ResponseSelectionSideChatController } from '../../../../../workbench/contrib/chat/browser/responseSelectionSideChatController.js';
+import {
+	IChatWidget,
+	IChatWidgetService,
+	IChatWidgetViewModelChangeEvent,
+	isResponseSelectionSupported
+} from '../../../../../workbench/contrib/chat/browser/chat.js';
+import {
+	AskSelectionInSideChatAction,
+	EditorResponseSelectionSideChatContribution,
+	ResponseSelectionSideChatController
+} from '../../../../../workbench/contrib/chat/browser/responseSelectionSideChatController.js';
 import { resolveResponseSelection } from '../../../../../workbench/contrib/chat/browser/responseSelectionResolver.js';
 import { IChatService } from '../../../../../workbench/contrib/chat/common/chatService/chatService.js';
 import { ChatSideChatService, IChatSideChatService } from '../../../../../workbench/contrib/chat/common/chatSideChatService.js';
@@ -40,7 +49,11 @@ import { ISessionsPartService } from '../../../../../workbench/services/sessions
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { ChatInteractivity, IChat, SessionStatus } from '../../../../../workbench/services/sessions/common/session.js';
 import { ISessionsManagementService } from '../../../../../workbench/contrib/sessions/common/sessionsManagement.js';
-import { ITestSessionsService, ITestSessionWithChat, stubMissingSessionHostsFromSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
+import {
+	ITestSessionsService,
+	ITestSessionWithChat,
+	stubMissingSessionHostsFromSessionsService
+} from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 import { registerTestIframe } from '../../../../../base/test/browser/testWindow.js';
 
 class RecordingNotificationService extends TestNotificationService {
@@ -59,28 +72,34 @@ suite('ResponseSelectionSideChatController', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('supports response-selection widgets except on mobile web', () => {
-		assert.deepStrictEqual({
-			nativeDesktop: isResponseSelectionSupported({ isWeb: false, isMobile: false }),
-			nativeMobile: isResponseSelectionSupported({ isWeb: false, isMobile: true }),
-			desktopWeb: isResponseSelectionSupported({ isWeb: true, isMobile: false }),
-			mobileWeb: isResponseSelectionSupported({ isWeb: true, isMobile: true }),
-		}, {
-			nativeDesktop: true,
-			nativeMobile: true,
-			desktopWeb: true,
-			mobileWeb: false,
-		});
+		assert.deepStrictEqual(
+			{
+				nativeDesktop: isResponseSelectionSupported({ isWeb: false, isMobile: false }),
+				nativeMobile: isResponseSelectionSupported({ isWeb: false, isMobile: true }),
+				desktopWeb: isResponseSelectionSupported({ isWeb: true, isMobile: false }),
+				mobileWeb: isResponseSelectionSupported({ isWeb: true, isMobile: true })
+			},
+			{
+				nativeDesktop: true,
+				nativeMobile: true,
+				desktopWeb: true,
+				mobileWeb: false
+			}
+		);
 	});
 
 	function createChat(resource: URI, interactivity = ChatInteractivity.Full): IChat {
 		return upcastPartial<IChat>({
 			resource,
-			interactivity: constObservable(interactivity),
+			interactivity: constObservable(interactivity)
 		});
 	}
 
 	function bindChat(controller: ResponseSelectionSideChatController, chat: IChat): void {
-		controller.setChat(chat.resource, derived(reader => chat.interactivity.read(reader) !== ChatInteractivity.Full));
+		controller.setChat(
+			chat.resource,
+			derived(reader => chat.interactivity.read(reader) !== ChatInteractivity.Full)
+		);
 	}
 
 	function setup(options?: {
@@ -148,7 +167,11 @@ suite('ResponseSelectionSideChatController', () => {
 		markdown.appendChild(wrappedParagraph);
 		transcriptDomNode.appendChild(markdown);
 
-		const response = upcastPartial<IChatResponseViewModel>({ requestId: 'turn-1', sessionResource: URI.parse('test:///chat/source'), setVote: () => undefined });
+		const response = upcastPartial<IChatResponseViewModel>({
+			requestId: 'turn-1',
+			sessionResource: URI.parse('test:///chat/source'),
+			setVote: () => undefined
+		});
 		const focusResponseItemCalls: boolean[] = [];
 		let inputValue = options?.initialInput ?? '';
 		let focusInputCalls = 0;
@@ -157,7 +180,7 @@ suite('ResponseSelectionSideChatController', () => {
 		const readOnly = observableValue('readOnly', false);
 		let viewModel: IChatViewModel | undefined = upcastPartial<IChatViewModel>({
 			sessionResource: URI.parse('test:///chat/source'),
-			model: upcastPartial<IChatModel>({ isReadOnly: readOnly }),
+			model: upcastPartial<IChatModel>({ isReadOnly: readOnly })
 		});
 		let autoScrollHolds = 0;
 		const widget = upcastPartial<IChatWidget>({
@@ -165,19 +188,29 @@ suite('ResponseSelectionSideChatController', () => {
 			transcriptDomNode,
 			location: ChatAgentLocation.Chat,
 			viewContext: {},
-			get viewModel() { return viewModel; },
+			get viewModel() {
+				return viewModel;
+			},
 			onDidChangeViewModel: onDidChangeViewModel.event,
 			getElementFromNode: options?.getElementFromNode ?? (() => response),
 			getContrib: () => undefined,
-			focusResponseItem: (lastFocused?: boolean) => { focusResponseItemCalls.push(!!lastFocused); },
+			focusResponseItem: (lastFocused?: boolean) => {
+				focusResponseItemCalls.push(!!lastFocused);
+			},
 			onDidScroll: onDidScroll.event,
 			holdAutoScroll: () => {
 				autoScrollHolds++;
-				return toDisposable(() => { autoScrollHolds--; });
+				return toDisposable(() => {
+					autoScrollHolds--;
+				});
 			},
 			getInput: () => inputValue,
-			setInput: value => { inputValue = value ?? ''; },
-			focusInput: () => { focusInputCalls++; },
+			setInput: value => {
+				inputValue = value ?? '';
+			},
+			focusInput: () => {
+				focusInputCalls++;
+			}
 		});
 
 		// The widget spans the whole chat view, including the input part below
@@ -212,17 +245,22 @@ suite('ResponseSelectionSideChatController', () => {
 		outsideRange.setEnd(outsideNode, outsideNode.data.length);
 		let activeRange = range;
 		let selectionDirection: 'forward' | 'backward' = 'forward';
-		mutableWindow.getSelection = () => upcastPartial<Selection>({
-			toString: () => selectionText,
-			isCollapsed: selectionText.length === 0,
-			anchorNode: selectionDirection === 'forward' ? activeRange.startContainer : activeRange.endContainer,
-			anchorOffset: selectionDirection === 'forward' ? activeRange.startOffset : activeRange.endOffset,
-			focusNode: selectionDirection === 'forward' ? activeRange.endContainer : activeRange.startContainer,
-			focusOffset: selectionDirection === 'forward' ? activeRange.endOffset : activeRange.startOffset,
-			rangeCount: 1,
-			getRangeAt: () => activeRange,
-		});
-		store.add(toDisposable(() => { mutableWindow.getSelection = originalGetSelection; }));
+		mutableWindow.getSelection = () =>
+			upcastPartial<Selection>({
+				toString: () => selectionText,
+				isCollapsed: selectionText.length === 0,
+				anchorNode: selectionDirection === 'forward' ? activeRange.startContainer : activeRange.endContainer,
+				anchorOffset: selectionDirection === 'forward' ? activeRange.startOffset : activeRange.endOffset,
+				focusNode: selectionDirection === 'forward' ? activeRange.endContainer : activeRange.startContainer,
+				focusOffset: selectionDirection === 'forward' ? activeRange.endOffset : activeRange.startOffset,
+				rangeCount: 1,
+				getRangeAt: () => activeRange
+			});
+		store.add(
+			toDisposable(() => {
+				mutableWindow.getSelection = originalGetSelection;
+			})
+		);
 
 		const setSelectionWithoutEvent = (text: string, selectionTop?: number) => {
 			activeRange = range;
@@ -276,7 +314,9 @@ suite('ResponseSelectionSideChatController', () => {
 			store.add(dom.addDisposableListener(control, 'mousedown', event => event.preventDefault()));
 			return control;
 		};
-		const setTranscriptRect = (rect: Partial<DOMRect>) => { transcriptRect = rect; };
+		const setTranscriptRect = (rect: Partial<DOMRect>) => {
+			transcriptRect = rect;
+		};
 		/**
 		 * Mimics the virtualized list removing the selected row: the nodes go
 		 * away and the browser collapses the selection that lived in them.
@@ -305,7 +345,7 @@ suite('ResponseSelectionSideChatController', () => {
 			isArchived: constObservable(false),
 			capabilities: constObservable({ supportsMultipleChats: true, supportsSideChat: true }),
 			chats: constObservable([chat, sideChat]),
-			activeChat: constObservable(chat),
+			activeChat: constObservable(chat)
 		});
 
 		const callOrder: string[] = [];
@@ -313,63 +353,97 @@ suite('ResponseSelectionSideChatController', () => {
 		const telemetryEvents: { name: string; data: unknown }[] = [];
 		const notificationService = new RecordingNotificationService();
 		const configurationService = new TestConfigurationService({
-			[AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING]: options?.enhancedSelectionMenu ?? false,
+			[AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING]: options?.enhancedSelectionMenu ?? false
 		});
 		store.add(configurationService.onDidChangeConfigurationEmitter);
-		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-			getSessionForChatResource: resource => resource.toString() === chat.resource.toString() ? { session, chat } : undefined,
-			createSideChatInSession: options?.createSideChatInSession ?? (async (_session, _sourceChat, turnId, selection) => {
-				callOrder.push(`create:${turnId}:${selection?.text}`);
-				return sideChat;
-			}),
-			sendRequest: options?.sendRequest ?? (async (_session, sentChat, sendOptions) => {
-				callOrder.push(`send:${sentChat.resource.toString()}:${sendOptions.query}`);
-			}),
-		}));
-		instantiationService.stub(ISessionsService, upcastPartial<ITestSessionsService>({
-			gridShown: constObservable([session]),
-			activeSession: constObservable(session),
-			navigationRequest: constObservable(undefined),
-			openChat: async (_session, chatUri) => {
-				callOrder.push(`open:${chatUri.toString()}`);
-			},
-		}));
+		instantiationService.stub(
+			ISessionsManagementService,
+			upcastPartial<ISessionsManagementService>({
+				getSessionForChatResource: resource => (resource.toString() === chat.resource.toString() ? { session, chat } : undefined),
+				createSideChatInSession:
+					options?.createSideChatInSession ??
+					(async (_session, _sourceChat, turnId, selection) => {
+						callOrder.push(`create:${turnId}:${selection?.text}`);
+						return sideChat;
+					}),
+				sendRequest:
+					options?.sendRequest ??
+					(async (_session, sentChat, sendOptions) => {
+						callOrder.push(`send:${sentChat.resource.toString()}:${sendOptions.query}`);
+					})
+			})
+		);
+		instantiationService.stub(
+			ISessionsService,
+			upcastPartial<ITestSessionsService>({
+				gridShown: constObservable([session]),
+				activeSession: constObservable(session),
+				navigationRequest: constObservable(undefined),
+				openChat: async (_session, chatUri) => {
+					callOrder.push(`open:${chatUri.toString()}`);
+				}
+			})
+		);
 		stubMissingSessionHostsFromSessionsService(instantiationService);
-		instantiationService.stub(ISessionsPartService, upcastPartial<ISessionsPartService>({
-			getSessionView: () => undefined,
-		}));
+		instantiationService.stub(
+			ISessionsPartService,
+			upcastPartial<ISessionsPartService>({
+				getSessionView: () => undefined
+			})
+		);
 		instantiationService.stub(INotificationService, notificationService);
 		instantiationService.stub(ILogService, new NullLogService());
-		instantiationService.stub(IClipboardService, upcastPartial<IClipboardService>({
-			writeText: async text => { clipboardWrites.push(text); },
-		}));
+		instantiationService.stub(
+			IClipboardService,
+			upcastPartial<IClipboardService>({
+				writeText: async text => {
+					clipboardWrites.push(text);
+				}
+			})
+		);
 		instantiationService.stub(IConfigurationService, configurationService);
-		instantiationService.stub(ITelemetryService, upcastPartial<ITelemetryService>({
-			publicLog2: (name, data) => { telemetryEvents.push({ name, data }); },
-		}));
-		instantiationService.stub(IChatEntitlementService, upcastPartial<IChatEntitlementService>({
-			sentiment: upcastPartial<IChatEntitlementService['sentiment']>({ hidden: !!options?.aiHidden }),
-			onDidChangeSentiment: CommonEvent.None,
-		}));
+		instantiationService.stub(
+			ITelemetryService,
+			upcastPartial<ITelemetryService>({
+				publicLog2: (name, data) => {
+					telemetryEvents.push({ name, data });
+				}
+			})
+		);
+		instantiationService.stub(
+			IChatEntitlementService,
+			upcastPartial<IChatEntitlementService>({
+				sentiment: upcastPartial<IChatEntitlementService['sentiment']>({ hidden: !!options?.aiHidden }),
+				onDidChangeSentiment: CommonEvent.None
+			})
+		);
 		const sideChatService = store.add(new ChatSideChatService());
 		instantiationService.stub(IChatSideChatService, sideChatService);
-		instantiationService.stub(IChatService, upcastPartial<IChatService>({
-			getSession: () => options?.supported === false ? undefined : upcastPartial<IChatModel>({
-				isReadOnly: constObservable(false),
-				getRequests: () => ['turn-1', 'turn-2'].map(id => upcastPartial<IChatRequestModel>({ id })),
-			}),
-		}));
+		instantiationService.stub(
+			IChatService,
+			upcastPartial<IChatService>({
+				getSession: () =>
+					options?.supported === false
+						? undefined
+						: upcastPartial<IChatModel>({
+								isReadOnly: constObservable(false),
+								getRequests: () => ['turn-1', 'turn-2'].map(id => upcastPartial<IChatRequestModel>({ id }))
+							})
+			})
+		);
 		instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({}));
 		instantiationService.stub(IUriIdentityService, upcastPartial<IUriIdentityService>({ extUri }));
 		instantiationService.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true }));
 		instantiationService.stub(IChatHostOpenerService, new ChatHostOpenerService());
 		store.add(instantiationService.createInstance(SessionsSideChatProviderContribution));
 
-		const controller = store.add(instantiationService.createInstance(ResponseSelectionSideChatController, widget, options?.responseSelectionSupported ?? true, {
-			useActionMenu: () => configurationService.getValue<boolean>(AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING) === true,
-			showOnSelection: options?.showOnSelection,
-			onAction: (variant, action) => logResponseSelectionWidgetAction(instantiationService.get(ITelemetryService), variant, action),
-		}));
+		const controller = store.add(
+			instantiationService.createInstance(ResponseSelectionSideChatController, widget, options?.responseSelectionSupported ?? true, {
+				useActionMenu: () => configurationService.getValue<boolean>(AGENT_SESSIONS_RESPONSE_SELECTION_MENU_SETTING) === true,
+				showOnSelection: options?.showOnSelection,
+				onAction: (variant, action) => logResponseSelectionWidgetAction(instantiationService.get(ITelemetryService), variant, action)
+			})
+		);
 		bindChat(controller, chat);
 
 		return {
@@ -380,7 +454,9 @@ suite('ResponseSelectionSideChatController', () => {
 			readOnly,
 			bindModel: (resource?: URI) => {
 				const previousSessionResource = viewModel?.sessionResource;
-				viewModel = resource ? upcastPartial<IChatViewModel>({ sessionResource: resource, model: upcastPartial<IChatModel>({ isReadOnly: readOnly }) }) : undefined;
+				viewModel = resource
+					? upcastPartial<IChatViewModel>({ sessionResource: resource, model: upcastPartial<IChatModel>({ isReadOnly: readOnly }) })
+					: undefined;
 				onDidChangeViewModel.fire({ previousSessionResource, currentSessionResource: resource });
 			},
 			transcriptDomNode,
@@ -398,7 +474,7 @@ suite('ResponseSelectionSideChatController', () => {
 				};
 				return {
 					first: focusRect(firstEndpointTextNode, 0),
-					last: focusRect(lastTextNode, lastTextNode.data.length),
+					last: focusRect(lastTextNode, lastTextNode.data.length)
 				};
 			},
 			wrappedFocusCharacterRect: () => {
@@ -437,7 +513,7 @@ suite('ResponseSelectionSideChatController', () => {
 			notificationService,
 			highlightedRanges,
 			inputHeight: () => inputDomNode(controller).offsetHeight,
-			inputWidth: () => inputDomNode(controller).offsetWidth,
+			inputWidth: () => inputDomNode(controller).offsetWidth
 		};
 	}
 
@@ -450,27 +526,34 @@ suite('ResponseSelectionSideChatController', () => {
 		harness.controller.dispose();
 		const create = spy(harness.instantiationService, 'createInstance');
 		harness.store.add(toDisposable(() => create.restore()));
-		const contribution = harness.store.add(new EditorResponseSelectionSideChatContribution(
-			harness.widget,
-			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false }),
-			harness.instantiationService,
-		));
+		const contribution = harness.store.add(
+			new EditorResponseSelectionSideChatContribution(
+				harness.widget,
+				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false }),
+				harness.instantiationService
+			)
+		);
 		const controller = create.returnValues.find(value => value instanceof ResponseSelectionSideChatController);
 		assert.ok(controller instanceof ResponseSelectionSideChatController);
 		const getContrib = stub(harness.widget, 'getContrib');
 		harness.store.add(toDisposable(() => getContrib.restore()));
 		getContrib.withArgs(EditorResponseSelectionSideChatContribution.ID).returns(contribution);
-		harness.instantiationService.stub(IChatWidgetService, upcastPartial<IChatWidgetService>({
-			getWidgetBySessionResource: resource => extUri.isEqual(resource, harness.chat.resource) ? harness.widget : undefined,
-		}));
+		harness.instantiationService.stub(
+			IChatWidgetService,
+			upcastPartial<IChatWidgetService>({
+				getWidgetBySessionResource: resource => (extUri.isEqual(resource, harness.chat.resource) ? harness.widget : undefined)
+			})
+		);
 		const openFromContextMenu = () => {
 			const selection = resolveResponseSelection(harness.widget);
 			assert.ok(selection);
-			harness.instantiationService.invokeFunction(accessor => new AskSelectionInSideChatAction().run(accessor, {
-				$chatContextMenu: true,
-				item: selection.response,
-				responseSelection: selection,
-			}));
+			harness.instantiationService.invokeFunction(accessor =>
+				new AskSelectionInSideChatAction().run(accessor, {
+					$chatContextMenu: true,
+					item: selection.response,
+					responseSelection: selection
+				})
+			);
 		};
 		return { ...harness, contribution, controller, openFromContextMenu };
 	}
@@ -481,13 +564,16 @@ suite('ResponseSelectionSideChatController', () => {
 			setSelection('hello world');
 			const selectionSurfaces = [menuDomNode(controller).style.display, inputDomNode(controller).style.display];
 			openFromContextMenu();
-			assert.deepStrictEqual({
-				selectionSurfaces,
-				menuVisible: menuDomNode(controller).style.display !== 'none',
-				inputVisible: inputDomNode(controller).style.display !== 'none',
-				focused: dom.getActiveElement() === inputTextArea(controller),
-				telemetryEvents,
-			}, { selectionSurfaces: ['none', 'none'], menuVisible: false, inputVisible: true, focused: true, telemetryEvents: [] });
+			assert.deepStrictEqual(
+				{
+					selectionSurfaces,
+					menuVisible: menuDomNode(controller).style.display !== 'none',
+					inputVisible: inputDomNode(controller).style.display !== 'none',
+					focused: dom.getActiveElement() === inputTextArea(controller),
+					telemetryEvents
+				},
+				{ selectionSurfaces: ['none', 'none'], menuVisible: false, inputVisible: true, focused: true, telemetryEvents: [] }
+			);
 		});
 
 		test('keeps the captured selection when opening the context menu collapses the native selection', async () => {
@@ -508,15 +594,18 @@ suite('ResponseSelectionSideChatController', () => {
 			openFromContextMenu();
 			submitViaClick(controller, 'Explain the earlier answer');
 			await new Promise(resolve => setTimeout(resolve, 0));
-			assert.deepStrictEqual({
-				callOrder,
-				inputVisible: inputDomNode(controller).style.display !== 'none',
-				busy: isInputBusy(controller),
-			}, {
-				callOrder: ['create:turn-1:hello world', `open:${sideChat.resource}`, `send:${sideChat.resource}:Explain the earlier answer`],
-				inputVisible: false,
-				busy: false,
-			});
+			assert.deepStrictEqual(
+				{
+					callOrder,
+					inputVisible: inputDomNode(controller).style.display !== 'none',
+					busy: isInputBusy(controller)
+				},
+				{
+					callOrder: ['create:turn-1:hello world', `open:${sideChat.resource}`, `send:${sideChat.resource}:Explain the earlier answer`],
+					inputVisible: false,
+					busy: false
+				}
+			);
 		});
 
 		test('restores the question for retry after failure', async () => {
@@ -527,18 +616,28 @@ suite('ResponseSelectionSideChatController', () => {
 						throw new Error('Create failed');
 					}
 					return sideChat;
-				},
+				}
 			});
 			setSelection('hello world');
 			openFromContextMenu();
 			submitViaClick(controller, 'Try this question');
 			await new Promise(resolve => setTimeout(resolve, 0));
-			const failed = { visible: inputDomNode(controller).style.display !== 'none', question: inputTextArea(controller).value, busy: isInputBusy(controller) };
+			const failed = {
+				visible: inputDomNode(controller).style.display !== 'none',
+				question: inputTextArea(controller).value,
+				busy: isInputBusy(controller)
+			};
 			submitViaClick(controller, inputTextArea(controller).value);
 			await new Promise(resolve => setTimeout(resolve, 0));
-			assert.deepStrictEqual({ failed, attempts, errors: notificationService.notifications.length, visible: inputDomNode(controller).style.display !== 'none' }, {
-				failed: { visible: true, question: 'Try this question', busy: false }, attempts: 2, errors: 1, visible: false,
-			});
+			assert.deepStrictEqual(
+				{ failed, attempts, errors: notificationService.notifications.length, visible: inputDomNode(controller).style.display !== 'none' },
+				{
+					failed: { visible: true, question: 'Try this question', busy: false },
+					attempts: 2,
+					errors: 1,
+					visible: false
+				}
+			);
 		});
 
 		test('unbinds the controller when its model is cleared and rebinds a new model', () => {
@@ -586,13 +685,15 @@ suite('ResponseSelectionSideChatController', () => {
 				[true, ChatAgentLocation.Chat, {}],
 				[false, ChatAgentLocation.Chat, { isQuickChat: true }],
 				[false, ChatAgentLocation.Chat, { isInlineChat: true }],
-				[false, ChatAgentLocation.EditorInline, {}],
+				[false, ChatAgentLocation.EditorInline, {}]
 			] as const) {
-				store.add(new EditorResponseSelectionSideChatContribution(
-					upcastPartial<IChatWidget>({ location, viewContext }),
-					upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow }),
-					instantiationService,
-				));
+				store.add(
+					new EditorResponseSelectionSideChatContribution(
+						upcastPartial<IChatWidget>({ location, viewContext }),
+						upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow }),
+						instantiationService
+					)
+				);
 			}
 			assert.strictEqual(create.callCount, 0);
 		});
@@ -609,18 +710,16 @@ suite('ResponseSelectionSideChatController', () => {
 	function position(top: number, left: number): { top: number; left: number } {
 		return {
 			top: Math.round(top * 100) / 100,
-			left: Math.round(left * 100) / 100,
+			left: Math.round(left * 100) / 100
 		};
 	}
 
 	function menuActionLabels(controller: ResponseSelectionSideChatController): string[] {
-		return Array.from(menuDomNode(controller).querySelectorAll<HTMLElement>('.action-menu-item'))
-			.map(item => item.textContent?.trim() ?? '');
+		return Array.from(menuDomNode(controller).querySelectorAll<HTMLElement>('.action-menu-item')).map(item => item.textContent?.trim() ?? '');
 	}
 
 	function menuAction(controller: ResponseSelectionSideChatController, label: string): HTMLElement {
-		const item = Array.from(menuDomNode(controller).querySelectorAll<HTMLElement>('.action-menu-item'))
-			.find(item => item.textContent?.trim() === label);
+		const item = Array.from(menuDomNode(controller).querySelectorAll<HTMLElement>('.action-menu-item')).find(item => item.textContent?.trim() === label);
 		assert.ok(item, `Missing menu action: ${label}`);
 		return item;
 	}
@@ -648,7 +747,7 @@ suite('ResponseSelectionSideChatController', () => {
 
 	function dispatchKey(target: HTMLElement, key: string, options?: { shiftKey?: boolean; isComposing?: boolean }): KeyboardEvent {
 		const event = new KeyboardEvent('keydown', { key, shiftKey: options?.shiftKey, bubbles: true, cancelable: true });
-		Object.defineProperty(event, 'keyCode', { get: () => key === 'Escape' ? 27 : 13 });
+		Object.defineProperty(event, 'keyCode', { get: () => (key === 'Escape' ? 27 : 13) });
 		if (options?.isComposing) {
 			Object.defineProperty(event, 'isComposing', { get: () => true });
 		}
@@ -677,16 +776,17 @@ suite('ResponseSelectionSideChatController', () => {
 		const range = frameWindow.document.createRange();
 		range.setStart(textNode, 0);
 		range.setEnd(textNode, textNode.data.length);
-		frameWindow.getSelection = () => upcastPartial<Selection>({
-			toString: () => textNode.data,
-			isCollapsed: false,
-			anchorNode: textNode,
-			anchorOffset: 0,
-			focusNode: textNode,
-			focusOffset: textNode.data.length,
-			rangeCount: 1,
-			getRangeAt: () => range,
-		});
+		frameWindow.getSelection = () =>
+			upcastPartial<Selection>({
+				toString: () => textNode.data,
+				isCollapsed: false,
+				anchorNode: textNode,
+				anchorOffset: 0,
+				focusNode: textNode,
+				focusOffset: textNode.data.length,
+				rangeCount: 1,
+				getRangeAt: () => range
+			});
 		const hidden = () => inputDomNode(controller).style.display === 'none';
 
 		frameWindow.document.dispatchEvent(new Event('selectionchange'));
@@ -712,17 +812,20 @@ suite('ResponseSelectionSideChatController', () => {
 
 		setSelection('hello world');
 
-		assert.deepStrictEqual({
-			inputVisible: inputDomNode(controller).style.display !== 'none',
-			menuVisible: menuDomNode(controller).style.display !== 'none',
-			menuRole: menuDomNode(controller).querySelector('[role="menu"]')?.getAttribute('aria-label'),
-			actions: menuActionLabels(controller),
-		}, {
-			inputVisible: false,
-			menuVisible: true,
-			menuRole: 'Selected response text actions',
-			actions: ['Ask in a Side Chat', 'Quote', 'Copy'],
-		});
+		assert.deepStrictEqual(
+			{
+				inputVisible: inputDomNode(controller).style.display !== 'none',
+				menuVisible: menuDomNode(controller).style.display !== 'none',
+				menuRole: menuDomNode(controller).querySelector('[role="menu"]')?.getAttribute('aria-label'),
+				actions: menuActionLabels(controller)
+			},
+			{
+				inputVisible: false,
+				menuVisible: true,
+				menuRole: 'Selected response text actions',
+				actions: ['Ask in a Side Chat', 'Quote', 'Copy']
+			}
+		);
 	});
 
 	test('updates response-selection menu visibility when configured', () => {
@@ -734,25 +837,26 @@ suite('ResponseSelectionSideChatController', () => {
 		const visibleAfterEnable = menuDomNode(controller).style.display !== 'none';
 		controller.setShowOnSelection(false);
 
-		assert.deepStrictEqual({
-			initiallyVisible,
-			visibleAfterEnable,
-			visibleAfterDisable: menuDomNode(controller).style.display !== 'none',
-			telemetryEvents,
-		}, {
-			initiallyVisible: false,
-			visibleAfterEnable: true,
-			visibleAfterDisable: false,
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				initiallyVisible,
+				visibleAfterEnable,
+				visibleAfterDisable: menuDomNode(controller).style.display !== 'none',
+				telemetryEvents
+			},
+			{
+				initiallyVisible: false,
+				visibleAfterEnable: true,
+				visibleAfterDisable: false,
+				telemetryEvents: [{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } }]
+			}
+		);
 	});
 
 	test('waits for an active pointer selection to settle when enabled', async () => {
 		const { controller, beginPointerSelection, finishPointerSelection, setSelection, telemetryEvents } = setup({
 			enhancedSelectionMenu: true,
-			showOnSelection: false,
+			showOnSelection: false
 		});
 
 		beginPointerSelection();
@@ -761,17 +865,18 @@ suite('ResponseSelectionSideChatController', () => {
 		const visibleDuringDrag = menuDomNode(controller).style.display !== 'none';
 		await finishPointerSelection();
 
-		assert.deepStrictEqual({
-			visibleDuringDrag,
-			visibleAfterRelease: menuDomNode(controller).style.display !== 'none',
-			telemetryEvents,
-		}, {
-			visibleDuringDrag: false,
-			visibleAfterRelease: true,
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				visibleDuringDrag,
+				visibleAfterRelease: menuDomNode(controller).style.display !== 'none',
+				telemetryEvents
+			},
+			{
+				visibleDuringDrag: false,
+				visibleAfterRelease: true,
+				telemetryEvents: [{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } }]
+			}
+		);
 	});
 
 	test('shows the enhanced action menu after pointer selection settles', async () => {
@@ -782,7 +887,7 @@ suite('ResponseSelectionSideChatController', () => {
 			setSelection,
 			setSelectionOutsideTranscript,
 			setSelectionWithoutEvent,
-			telemetryEvents,
+			telemetryEvents
 		} = setup({ enhancedSelectionMenu: true });
 
 		beginPointerSelection();
@@ -794,32 +899,28 @@ suite('ResponseSelectionSideChatController', () => {
 
 		await finishPointerSelection();
 
-		assert.deepStrictEqual({
-			visibleDuringDrag,
-			visibleAfterTransientSelection,
-			visibleAfterRelease: menuDomNode(controller).style.display !== 'none',
-			actions: menuActionLabels(controller),
-			telemetryEvents,
-		}, {
-			visibleDuringDrag: false,
-			visibleAfterTransientSelection: false,
-			visibleAfterRelease: true,
-			actions: ['Ask in a Side Chat', 'Quote', 'Copy'],
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				visibleDuringDrag,
+				visibleAfterTransientSelection,
+				visibleAfterRelease: menuDomNode(controller).style.display !== 'none',
+				actions: menuActionLabels(controller),
+				telemetryEvents
+			},
+			{
+				visibleDuringDrag: false,
+				visibleAfterTransientSelection: false,
+				visibleAfterRelease: true,
+				actions: ['Ask in a Side Chat', 'Quote', 'Copy'],
+				telemetryEvents: [{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } }]
+			}
+		);
 	});
 
 	test('suppresses intermediate selection updates when the pointer starts outside markdown', async () => {
-		const {
-			controller,
-			transcriptDomNode,
-			beginPointerSelection,
-			finishPointerSelection,
-			setSelection,
-			telemetryEvents,
-		} = setup({ enhancedSelectionMenu: true });
+		const { controller, transcriptDomNode, beginPointerSelection, finishPointerSelection, setSelection, telemetryEvents } = setup({
+			enhancedSelectionMenu: true
+		});
 
 		beginPointerSelection(transcriptDomNode);
 		setSelection('hello world');
@@ -827,17 +928,18 @@ suite('ResponseSelectionSideChatController', () => {
 
 		await finishPointerSelection();
 
-		assert.deepStrictEqual({
-			visibleDuringDrag,
-			visibleAfterRelease: menuDomNode(controller).style.display !== 'none',
-			telemetryEvents,
-		}, {
-			visibleDuringDrag: false,
-			visibleAfterRelease: true,
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				visibleDuringDrag,
+				visibleAfterRelease: menuDomNode(controller).style.display !== 'none',
+				telemetryEvents
+			},
+			{
+				visibleDuringDrag: false,
+				visibleAfterRelease: true,
+				telemetryEvents: [{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } }]
+			}
+		);
 	});
 
 	test('pressing a prevented markdown control preserves the focused question draft', async () => {
@@ -848,7 +950,7 @@ suite('ResponseSelectionSideChatController', () => {
 			finishPointerSelection,
 			setSelection,
 			focusResponseItemCalls,
-			telemetryEvents,
+			telemetryEvents
 		} = setup({ enhancedSelectionMenu: true });
 
 		setSelection('hello world');
@@ -860,34 +962,30 @@ suite('ResponseSelectionSideChatController', () => {
 		beginPointerSelection(createPreventedMarkdownControl());
 		await finishPointerSelection();
 
-		assert.deepStrictEqual({
-			inputVisible: inputDomNode(controller).style.display !== 'none',
-			draft: textArea.value,
-			inputFocused: textArea.ownerDocument.activeElement === textArea,
-			focusResponseItemCalls,
-			telemetryEvents,
-		}, {
-			inputVisible: true,
-			draft: 'keep this draft',
-			inputFocused: true,
-			focusResponseItemCalls: [],
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'askQuestionOpened' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				inputVisible: inputDomNode(controller).style.display !== 'none',
+				draft: textArea.value,
+				inputFocused: textArea.ownerDocument.activeElement === textArea,
+				focusResponseItemCalls,
+				telemetryEvents
+			},
+			{
+				inputVisible: true,
+				draft: 'keep this draft',
+				inputFocused: true,
+				focusResponseItemCalls: [],
+				telemetryEvents: [
+					{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
+					{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'askQuestionOpened' } }
+				]
+			}
+		);
 	});
 
 	test('keeps the enhanced action menu dismissed when pointer selection settles outside a response', async () => {
-		const {
-			controller,
-			beginPointerSelection,
-			finishPointerSelection,
-			setSelection,
-			setSelectionOutsideTranscript,
-			autoScrollHolds,
-			telemetryEvents,
-		} = setup({ enhancedSelectionMenu: true });
+		const { controller, beginPointerSelection, finishPointerSelection, setSelection, setSelectionOutsideTranscript, autoScrollHolds, telemetryEvents } =
+			setup({ enhancedSelectionMenu: true });
 
 		beginPointerSelection();
 		setSelection('hello world');
@@ -895,27 +993,23 @@ suite('ResponseSelectionSideChatController', () => {
 
 		await finishPointerSelection();
 
-		assert.deepStrictEqual({
-			menuVisible: menuDomNode(controller).style.display !== 'none',
-			autoScrollHolds: autoScrollHolds(),
-			telemetryEvents,
-		}, {
-			menuVisible: false,
-			autoScrollHolds: 0,
-			telemetryEvents: [],
-		});
+		assert.deepStrictEqual(
+			{
+				menuVisible: menuDomNode(controller).style.display !== 'none',
+				autoScrollHolds: autoScrollHolds(),
+				telemetryEvents
+			},
+			{
+				menuVisible: false,
+				autoScrollHolds: 0,
+				telemetryEvents: []
+			}
+		);
 	});
 
 	test('ignores pointer cancellation from a secondary pointer', async () => {
-		const {
-			controller,
-			beginPointerSelection,
-			cancelPointerSelection,
-			releasePointerSelection,
-			setSelection,
-			waitForAnimationFrame,
-			telemetryEvents,
-		} = setup({ enhancedSelectionMenu: true });
+		const { controller, beginPointerSelection, cancelPointerSelection, releasePointerSelection, setSelection, waitForAnimationFrame, telemetryEvents } =
+			setup({ enhancedSelectionMenu: true });
 
 		beginPointerSelection(undefined, 1);
 		setSelection('hello world');
@@ -927,28 +1021,24 @@ suite('ResponseSelectionSideChatController', () => {
 		releasePointerSelection(1);
 		await waitForAnimationFrame();
 
-		assert.deepStrictEqual({
-			menuVisibleAfterSecondaryCancel,
-			menuVisibleAfterPrimaryRelease: menuDomNode(controller).style.display !== 'none',
-			telemetryEvents,
-		}, {
-			menuVisibleAfterSecondaryCancel: false,
-			menuVisibleAfterPrimaryRelease: true,
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				menuVisibleAfterSecondaryCancel,
+				menuVisibleAfterPrimaryRelease: menuDomNode(controller).style.display !== 'none',
+				telemetryEvents
+			},
+			{
+				menuVisibleAfterSecondaryCancel: false,
+				menuVisibleAfterPrimaryRelease: true,
+				telemetryEvents: [{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } }]
+			}
+		);
 	});
 
 	test('new pointer selection cancels pending release reconciliation', async () => {
-		const {
-			controller,
-			beginPointerSelection,
-			releasePointerSelection,
-			setSelection,
-			waitForAnimationFrame,
-			telemetryEvents,
-		} = setup({ enhancedSelectionMenu: true });
+		const { controller, beginPointerSelection, releasePointerSelection, setSelection, waitForAnimationFrame, telemetryEvents } = setup({
+			enhancedSelectionMenu: true
+		});
 
 		beginPointerSelection(undefined, 1);
 		setSelection('hello world');
@@ -962,28 +1052,24 @@ suite('ResponseSelectionSideChatController', () => {
 		releasePointerSelection(2);
 		await waitForAnimationFrame();
 
-		assert.deepStrictEqual({
-			menuVisibleDuringSecondDrag,
-			menuVisibleAfterSecondRelease: menuDomNode(controller).style.display !== 'none',
-			telemetryEvents,
-		}, {
-			menuVisibleDuringSecondDrag: false,
-			menuVisibleAfterSecondRelease: true,
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				menuVisibleDuringSecondDrag,
+				menuVisibleAfterSecondRelease: menuDomNode(controller).style.display !== 'none',
+				telemetryEvents
+			},
+			{
+				menuVisibleDuringSecondDrag: false,
+				menuVisibleAfterSecondRelease: true,
+				telemetryEvents: [{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } }]
+			}
+		);
 	});
 
 	test('chat navigation cancels pending pointer selection reconciliation', async () => {
-		const {
-			controller,
-			beginPointerSelection,
-			releasePointerSelection,
-			setSelection,
-			waitForAnimationFrame,
-			telemetryEvents,
-		} = setup({ enhancedSelectionMenu: true });
+		const { controller, beginPointerSelection, releasePointerSelection, setSelection, waitForAnimationFrame, telemetryEvents } = setup({
+			enhancedSelectionMenu: true
+		});
 
 		beginPointerSelection();
 		setSelection('hello world');
@@ -992,24 +1078,22 @@ suite('ResponseSelectionSideChatController', () => {
 
 		await waitForAnimationFrame();
 
-		assert.deepStrictEqual({
-			menuVisible: menuDomNode(controller).style.display !== 'none',
-			telemetryEvents,
-		}, {
-			menuVisible: false,
-			telemetryEvents: [],
-		});
+		assert.deepStrictEqual(
+			{
+				menuVisible: menuDomNode(controller).style.display !== 'none',
+				telemetryEvents
+			},
+			{
+				menuVisible: false,
+				telemetryEvents: []
+			}
+		);
 	});
 
 	test('anchors the action menu to the pointer selection focus endpoint in either direction', async () => {
-		const {
-			controller,
-			beginPointerSelection,
-			finishPointerSelection,
-			setDirectionalSelection,
-			selectionFocusRects,
-			setTranscriptRect,
-		} = setup({ enhancedSelectionMenu: true });
+		const { controller, beginPointerSelection, finishPointerSelection, setDirectionalSelection, selectionFocusRects, setTranscriptRect } = setup({
+			enhancedSelectionMenu: true
+		});
 		setTranscriptRect({ top: 0, left: 0, width: 1000, height: 600 });
 
 		beginPointerSelection();
@@ -1025,20 +1109,17 @@ suite('ResponseSelectionSideChatController', () => {
 		const backward = position(parseFloat(menu.style.top), parseFloat(menu.style.left));
 		const { first } = selectionFocusRects();
 
-		assert.deepStrictEqual({ forward, backward }, {
-			forward: position(last.bottom + 4, last.left),
-			backward: position(first.top - menu.offsetHeight - 4, first.left),
-		});
+		assert.deepStrictEqual(
+			{ forward, backward },
+			{
+				forward: position(last.bottom + 4, last.left),
+				backward: position(first.top - menu.offsetHeight - 4, first.left)
+			}
+		);
 	});
 
 	test('anchors the ask-question input to the keyboard selection focus endpoint in either direction', () => {
-		const {
-			controller,
-			setDirectionalSelection,
-			selectionFocusRects,
-			setTranscriptRect,
-			inputHeight,
-		} = setup();
+		const { controller, setDirectionalSelection, selectionFocusRects, setTranscriptRect, inputHeight } = setup();
 		setTranscriptRect({ top: 0, left: 0, width: 1000, height: 600 });
 
 		setDirectionalSelection('forward', 120);
@@ -1050,10 +1131,13 @@ suite('ResponseSelectionSideChatController', () => {
 		const backward = position(parseFloat(input.style.top), parseFloat(input.style.left));
 		const { first } = selectionFocusRects();
 
-		assert.deepStrictEqual({ forward, backward }, {
-			forward: position(last.bottom + 4, last.left),
-			backward: position(first.top - inputHeight() - 4, first.left),
-		});
+		assert.deepStrictEqual(
+			{ forward, backward },
+			{
+				forward: position(last.bottom + 4, last.left),
+				backward: position(first.top - inputHeight() - 4, first.left)
+			}
+		);
 	});
 
 	test('anchors a forward soft-wrap selection to the last selected character line', () => {
@@ -1063,15 +1147,18 @@ suite('ResponseSelectionSideChatController', () => {
 
 		const menu = menuDomNode(controller);
 		const focusCharacterRect = wrappedFocusCharacterRect();
-		assert.deepStrictEqual({
-			menuVisible: menu.style.display !== 'none',
-			top: position(parseFloat(menu.style.top), 0).top,
-			left: position(0, parseFloat(menu.style.left)).left,
-		}, {
-			menuVisible: true,
-			top: position(focusCharacterRect.bottom + 4, 0).top,
-			left: position(0, focusCharacterRect.right).left,
-		});
+		assert.deepStrictEqual(
+			{
+				menuVisible: menu.style.display !== 'none',
+				top: position(parseFloat(menu.style.top), 0).top,
+				left: position(0, parseFloat(menu.style.left)).left
+			},
+			{
+				menuVisible: true,
+				top: position(focusCharacterRect.bottom + 4, 0).top,
+				left: position(0, focusCharacterRect.right).left
+			}
+		);
 	});
 
 	test('reanchors a growing backward question input above the focus endpoint', () => {
@@ -1085,13 +1172,16 @@ suite('ResponseSelectionSideChatController', () => {
 		textArea.dispatchEvent(new Event('input', { bubbles: true }));
 
 		const { first } = selectionFocusRects();
-		assert.deepStrictEqual({
-			grew: inputHeight() > initialHeight,
-			bottom: position(parseFloat(input.style.top) + inputHeight(), 0).top,
-		}, {
-			grew: true,
-			bottom: position(first.top - 4, 0).top,
-		});
+		assert.deepStrictEqual(
+			{
+				grew: inputHeight() > initialHeight,
+				bottom: position(parseFloat(input.style.top) + inputHeight(), 0).top
+			},
+			{
+				grew: true,
+				bottom: position(first.top - 4, 0).top
+			}
+		);
 	});
 
 	test('keeps the chosen side while the question input crosses a fit threshold', () => {
@@ -1118,21 +1208,24 @@ suite('ResponseSelectionSideChatController', () => {
 		scroll();
 		const shrunkAfterScrollTop = parseFloat(input.style.top);
 
-		assert.deepStrictEqual({
-			initialTop: position(initialTop, 0).top,
-			grownTop: position(grownTop, 0).top,
-			grownAfterScrollTop: position(grownAfterScrollTop, 0).top,
-			stayedAbove: grownTop < first.bottom + 4,
-			shrunkTop: position(shrunkTop, 0).top,
-			shrunkAfterScrollTop: position(shrunkAfterScrollTop, 0).top,
-		}, {
-			initialTop: position(preferredTop, 0).top,
-			grownTop: position(transcriptTop, 0).top,
-			grownAfterScrollTop: position(transcriptTop, 0).top,
-			stayedAbove: true,
-			shrunkTop: position(preferredTop, 0).top,
-			shrunkAfterScrollTop: position(preferredTop, 0).top,
-		});
+		assert.deepStrictEqual(
+			{
+				initialTop: position(initialTop, 0).top,
+				grownTop: position(grownTop, 0).top,
+				grownAfterScrollTop: position(grownAfterScrollTop, 0).top,
+				stayedAbove: grownTop < first.bottom + 4,
+				shrunkTop: position(shrunkTop, 0).top,
+				shrunkAfterScrollTop: position(shrunkAfterScrollTop, 0).top
+			},
+			{
+				initialTop: position(preferredTop, 0).top,
+				grownTop: position(transcriptTop, 0).top,
+				grownAfterScrollTop: position(transcriptTop, 0).top,
+				stayedAbove: true,
+				shrunkTop: position(preferredTop, 0).top,
+				shrunkAfterScrollTop: position(preferredTop, 0).top
+			}
+		);
 	});
 
 	test('re-evaluates the side when scrolling moves the focus to a constrained edge', () => {
@@ -1149,15 +1242,18 @@ suite('ResponseSelectionSideChatController', () => {
 		const constrainedTop = parseFloat(menu.style.top);
 		scroll(0);
 		const restoredFocus = selectionFocusRects().last;
-		assert.deepStrictEqual({
-			initialBelow: initialTop >= initialFocus.bottom + 4,
-			constrainedTop: position(constrainedTop, 0).top,
-			restoredTop: position(parseFloat(menu.style.top), 0).top,
-		}, {
-			initialBelow: true,
-			constrainedTop: position(last.top - menu.offsetHeight - 4, 0).top,
-			restoredTop: position(restoredFocus.bottom + 4, 0).top,
-		});
+		assert.deepStrictEqual(
+			{
+				initialBelow: initialTop >= initialFocus.bottom + 4,
+				constrainedTop: position(constrainedTop, 0).top,
+				restoredTop: position(parseFloat(menu.style.top), 0).top
+			},
+			{
+				initialBelow: true,
+				constrainedTop: position(last.top - menu.offsetHeight - 4, 0).top,
+				restoredTop: position(restoredFocus.bottom + 4, 0).top
+			}
+		);
 	});
 
 	test('re-evaluates the side when transcript bounds shrink around a stationary focus', () => {
@@ -1171,13 +1267,16 @@ suite('ResponseSelectionSideChatController', () => {
 		setTranscriptRect({ top: 0, left: 0, width: 600, height: initialFocus.bottom + menu.offsetHeight / 2 });
 		scroll();
 
-		assert.deepStrictEqual({
-			initialTop: position(initialTop, 0).top,
-			shrunkTop: position(parseFloat(menu.style.top), 0).top,
-		}, {
-			initialTop: position(initialFocus.bottom + 4, 0).top,
-			shrunkTop: position(initialFocus.top - menu.offsetHeight - 4, 0).top,
-		});
+		assert.deepStrictEqual(
+			{
+				initialTop: position(initialTop, 0).top,
+				shrunkTop: position(parseFloat(menu.style.top), 0).top
+			},
+			{
+				initialTop: position(initialFocus.bottom + 4, 0).top,
+				shrunkTop: position(initialFocus.top - menu.offsetHeight - 4, 0).top
+			}
+		);
 	});
 
 	test('keeps a draft when only the directional focus endpoint is re-rendered', () => {
@@ -1193,34 +1292,42 @@ suite('ResponseSelectionSideChatController', () => {
 		scroll(140);
 		const remainingFocus = remainingDirectionalFocusCharacterRect();
 
-		assert.deepStrictEqual({
-			inputVisible: input.style.display !== 'none',
-			draft: textArea.value,
-			focused: textArea.ownerDocument.activeElement === textArea,
-			top: position(parseFloat(input.style.top), 0).top,
-		}, {
-			inputVisible: true,
-			draft: 'keep this draft',
-			focused: true,
-			top: position(remainingFocus.bottom + 4, 0).top,
-		});
+		assert.deepStrictEqual(
+			{
+				inputVisible: input.style.display !== 'none',
+				draft: textArea.value,
+				focused: textArea.ownerDocument.activeElement === textArea,
+				top: position(parseFloat(input.style.top), 0).top
+			},
+			{
+				inputVisible: true,
+				draft: 'keep this draft',
+				focused: true,
+				top: position(remainingFocus.bottom + 4, 0).top
+			}
+		);
 	});
 
 	test('positions the question input from surviving text after the focus endpoint is re-rendered', () => {
-		const { controller, setDirectionalSelection, detachDirectionalFocusEndpoint, remainingDirectionalFocusCharacterRect } = setup({ enhancedSelectionMenu: true });
+		const { controller, setDirectionalSelection, detachDirectionalFocusEndpoint, remainingDirectionalFocusCharacterRect } = setup({
+			enhancedSelectionMenu: true
+		});
 		setDirectionalSelection('forward', 120);
 
 		detachDirectionalFocusEndpoint();
 		triggerMenuAction(controller, 'Ask in a Side Chat');
 
 		const remainingFocus = remainingDirectionalFocusCharacterRect();
-		assert.deepStrictEqual({
-			inputVisible: inputDomNode(controller).style.display !== 'none',
-			top: position(parseFloat(inputDomNode(controller).style.top), 0).top,
-		}, {
-			inputVisible: true,
-			top: position(remainingFocus.bottom + 4, 0).top,
-		});
+		assert.deepStrictEqual(
+			{
+				inputVisible: inputDomNode(controller).style.display !== 'none',
+				top: position(parseFloat(inputDomNode(controller).style.top), 0).top
+			},
+			{
+				inputVisible: true,
+				top: position(remainingFocus.bottom + 4, 0).top
+			}
+		);
 	});
 
 	test('reclamps a widening forward question input within the transcript', () => {
@@ -1235,15 +1342,18 @@ suite('ResponseSelectionSideChatController', () => {
 		textArea.dispatchEvent(new Event('input', { bubbles: true }));
 
 		const { last } = selectionFocusRects();
-		assert.deepStrictEqual({
-			grew: inputWidth() > initialWidth,
-			top: position(parseFloat(input.style.top), 0).top,
-			insideTranscript: parseFloat(input.style.left) + inputWidth() <= 600,
-		}, {
-			grew: true,
-			top: position(last.bottom + 4, 0).top,
-			insideTranscript: true,
-		});
+		assert.deepStrictEqual(
+			{
+				grew: inputWidth() > initialWidth,
+				top: position(parseFloat(input.style.top), 0).top,
+				insideTranscript: parseFloat(input.style.left) + inputWidth() <= 600
+			},
+			{
+				grew: true,
+				top: position(last.bottom + 4, 0).top,
+				insideTranscript: true
+			}
+		);
 	});
 
 	test('flips a forward selection above its focus endpoint when constrained below', () => {
@@ -1281,10 +1391,13 @@ suite('ResponseSelectionSideChatController', () => {
 		setDirectionalSelection('backward', 10 - first.top);
 		const backwardTop = parseFloat(menu.style.top);
 
-		assert.deepStrictEqual({ forwardTop, backwardTop }, {
-			forwardTop: constrainedHeight - menu.offsetHeight,
-			backwardTop: 0,
-		});
+		assert.deepStrictEqual(
+			{ forwardTop, backwardTop },
+			{
+				forwardTop: constrainedHeight - menu.offsetHeight,
+				backwardTop: 0
+			}
+		);
 	});
 
 	test('Escape dismisses the focused enhanced menu and restores transcript focus', () => {
@@ -1296,13 +1409,16 @@ suite('ResponseSelectionSideChatController', () => {
 
 		dispatchKey(menu, 'Escape');
 
-		assert.deepStrictEqual({
-			menuVisible: menuDomNode(controller).style.display !== 'none',
-			focusResponseItemCalls,
-		}, {
-			menuVisible: false,
-			focusResponseItemCalls: [true],
-		});
+		assert.deepStrictEqual(
+			{
+				menuVisible: menuDomNode(controller).style.display !== 'none',
+				focusResponseItemCalls
+			},
+			{
+				menuVisible: false,
+				focusResponseItemCalls: [true]
+			}
+		);
 	});
 
 	test('opens the anchored question input from Ask in a Side Chat and attributes telemetry to the action menu', () => {
@@ -1312,69 +1428,76 @@ suite('ResponseSelectionSideChatController', () => {
 		triggerMenuAction(controller, 'Ask in a Side Chat');
 		submitViaClick(controller, 'what does this mean?');
 
-		assert.deepStrictEqual({
-			inputVisible: inputDomNode(controller).style.display !== 'none',
-			menuVisible: menuDomNode(controller).style.display !== 'none',
-			telemetryEvents,
-		}, {
-			inputVisible: true,
-			menuVisible: false,
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'askQuestionOpened' } },
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'askQuestionSubmitted' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				inputVisible: inputDomNode(controller).style.display !== 'none',
+				menuVisible: menuDomNode(controller).style.display !== 'none',
+				telemetryEvents
+			},
+			{
+				inputVisible: true,
+				menuVisible: false,
+				telemetryEvents: [
+					{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
+					{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'askQuestionOpened' } },
+					{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'askQuestionSubmitted' } }
+				]
+			}
+		);
 	});
 
 	test('quotes the selection at the end of the current chat input', () => {
 		const { controller, setSelection, inputValue, focusInputCalls, telemetryEvents } = setup({
 			enhancedSelectionMenu: true,
-			initialInput: 'Existing prompt',
+			initialInput: 'Existing prompt'
 		});
 		setSelection('first line\nsecond line');
 
 		triggerMenuAction(controller, 'Quote');
 
-		assert.deepStrictEqual({
-			inputValue: inputValue(),
-			focusInputCalls: focusInputCalls(),
-			menuVisible: menuDomNode(controller).style.display !== 'none',
-			telemetryEvents,
-		}, {
-			inputValue: 'Existing prompt\n> first line\n> second line\n\n',
-			focusInputCalls: 1,
-			menuVisible: false,
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'quote' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				inputValue: inputValue(),
+				focusInputCalls: focusInputCalls(),
+				menuVisible: menuDomNode(controller).style.display !== 'none',
+				telemetryEvents
+			},
+			{
+				inputValue: 'Existing prompt\n> first line\n> second line\n\n',
+				focusInputCalls: 1,
+				menuVisible: false,
+				telemetryEvents: [
+					{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
+					{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'quote' } }
+				]
+			}
+		);
 	});
 
 	test('disables Quote for read-only chats', () => {
 		const { controller, setSelection, inputValue, focusInputCalls, telemetryEvents } = setup({
 			enhancedSelectionMenu: true,
 			initialInput: 'Existing prompt',
-			chatInteractivity: ChatInteractivity.ReadOnly,
+			chatInteractivity: ChatInteractivity.ReadOnly
 		});
 		setSelection('hello world');
 
 		triggerMenuAction(controller, 'Quote');
 
-		assert.deepStrictEqual({
-			quoteAriaDisabled: menuAction(controller, 'Quote').getAttribute('aria-disabled'),
-			inputValue: inputValue(),
-			focusInputCalls: focusInputCalls(),
-			telemetryEvents,
-		}, {
-			quoteAriaDisabled: 'true',
-			inputValue: 'Existing prompt',
-			focusInputCalls: 0,
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				quoteAriaDisabled: menuAction(controller, 'Quote').getAttribute('aria-disabled'),
+				inputValue: inputValue(),
+				focusInputCalls: focusInputCalls(),
+				telemetryEvents
+			},
+			{
+				quoteAriaDisabled: 'true',
+				inputValue: 'Existing prompt',
+				focusInputCalls: 0,
+				telemetryEvents: [{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } }]
+			}
+		);
 	});
 
 	test('copies the exact selection and records the action', async () => {
@@ -1384,18 +1507,21 @@ suite('ResponseSelectionSideChatController', () => {
 		triggerMenuAction(controller, 'Copy');
 		await new Promise(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual({
-			clipboardWrites,
-			menuVisible: menuDomNode(controller).style.display !== 'none',
-			telemetryEvents,
-		}, {
-			clipboardWrites: ['hello world'],
-			menuVisible: false,
-			telemetryEvents: [
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
-				{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'copy' } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				clipboardWrites,
+				menuVisible: menuDomNode(controller).style.display !== 'none',
+				telemetryEvents
+			},
+			{
+				clipboardWrites: ['hello world'],
+				menuVisible: false,
+				telemetryEvents: [
+					{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'shown' } },
+					{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'actionMenu', action: 'copy' } }
+				]
+			}
+		);
 	});
 
 	test('records exposure and submission for the existing ask-question input', () => {
@@ -1406,7 +1532,7 @@ suite('ResponseSelectionSideChatController', () => {
 
 		assert.deepStrictEqual(telemetryEvents, [
 			{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'askQuestionInput', action: 'shown' } },
-			{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'askQuestionInput', action: 'askQuestionSubmitted' } },
+			{ name: 'vscodeAgents.responseSelectionWidget/action', data: { variant: 'askQuestionInput', action: 'askQuestionSubmitted' } }
 		]);
 	});
 
@@ -1424,7 +1550,7 @@ suite('ResponseSelectionSideChatController', () => {
 		assert.deepStrictEqual(callOrder, [
 			'create:turn-1:hello world',
 			`open:${sideChat.resource.toString()}`,
-			`send:${sideChat.resource.toString()}:what does this mean?`,
+			`send:${sideChat.resource.toString()}:what does this mean?`
 		]);
 	});
 
@@ -1586,15 +1712,25 @@ suite('ResponseSelectionSideChatController', () => {
 
 	for (const enhancedSelectionMenu of [false, true]) {
 		test(`preserves native selection and auto-scroll protection without mobile-web pop-ups (enhanced menu: ${enhancedSelectionMenu})`, async () => {
-			const { controller, transcriptDomNode, setSelection, beginPointerSelection, finishPointerSelection, autoScrollHolds, highlightedRanges, telemetryEvents, callOrder } = setup({
+			const {
+				controller,
+				transcriptDomNode,
+				setSelection,
+				beginPointerSelection,
+				finishPointerSelection,
+				autoScrollHolds,
+				highlightedRanges,
+				telemetryEvents,
+				callOrder
+			} = setup({
 				enhancedSelectionMenu,
-				responseSelectionSupported: isResponseSelectionSupported({ isWeb: true, isMobile: true }),
+				responseSelectionSupported: isResponseSelectionSupported({ isWeb: true, isMobile: true })
 			});
 			const selectionState = () => ({
 				holds: autoScrollHolds(),
 				text: dom.getWindow(transcriptDomNode).getSelection()?.toString(),
 				inputVisible: inputDomNode(controller).style.display !== 'none',
-				menuVisible: menuDomNode(controller).style.display !== 'none',
+				menuVisible: menuDomNode(controller).style.display !== 'none'
 			});
 
 			setSelection('hello world');
@@ -1609,25 +1745,28 @@ suite('ResponseSelectionSideChatController', () => {
 			setSelection('hello world');
 			controller.dispose();
 
-			assert.deepStrictEqual({
-				selected,
-				dragging,
-				released,
-				clearedHolds,
-				disposedHolds: autoScrollHolds(),
-				highlights: highlightedRanges(),
-				telemetryEvents,
-				callOrder,
-			}, {
-				selected: { holds: 1, text: 'hello world', inputVisible: false, menuVisible: false },
-				dragging: { holds: 1, text: 'hello', inputVisible: false, menuVisible: false },
-				released: { holds: 1, text: 'hello', inputVisible: false, menuVisible: false },
-				clearedHolds: 0,
-				disposedHolds: 0,
-				highlights: 0,
-				telemetryEvents: [],
-				callOrder: [],
-			});
+			assert.deepStrictEqual(
+				{
+					selected,
+					dragging,
+					released,
+					clearedHolds,
+					disposedHolds: autoScrollHolds(),
+					highlights: highlightedRanges(),
+					telemetryEvents,
+					callOrder
+				},
+				{
+					selected: { holds: 1, text: 'hello world', inputVisible: false, menuVisible: false },
+					dragging: { holds: 1, text: 'hello', inputVisible: false, menuVisible: false },
+					released: { holds: 1, text: 'hello', inputVisible: false, menuVisible: false },
+					clearedHolds: 0,
+					disposedHolds: 0,
+					highlights: 0,
+					telemetryEvents: [],
+					callOrder: []
+				}
+			);
 		});
 	}
 
@@ -1701,12 +1840,14 @@ suite('ResponseSelectionSideChatController', () => {
 
 	test('stays visible with a busy state while the request is pending, then clears once it settles', async () => {
 		let resolveCreate!: (chat: IChat) => void;
-		const pending = new Promise<IChat>(resolve => { resolveCreate = resolve; });
+		const pending = new Promise<IChat>(resolve => {
+			resolveCreate = resolve;
+		});
 		const { controller, setSelection, callOrder, sideChat } = setup({
 			createSideChatInSession: async (_session, _sourceChat, turnId, selection) => {
 				callOrder.push(`create:${turnId}:${selection?.text}`);
 				return pending;
-			},
+			}
 		});
 		setSelection('hello world');
 		submitViaClick(controller, 'what does this mean?');
@@ -1721,20 +1862,22 @@ suite('ResponseSelectionSideChatController', () => {
 		assert.deepStrictEqual(callOrder, [
 			'create:turn-1:hello world',
 			`open:${sideChat.resource.toString()}`,
-			`send:${sideChat.resource.toString()}:what does this mean?`,
+			`send:${sideChat.resource.toString()}:what does this mean?`
 		]);
 		assert.strictEqual(isInputBusy(controller), false, 'busy clears once the orchestration settles');
 	});
 
 	test('prevents duplicate submission (click and Enter) while a request is pending', async () => {
 		let resolveCreate!: (chat: IChat) => void;
-		const pending = new Promise<IChat>(resolve => { resolveCreate = resolve; });
+		const pending = new Promise<IChat>(resolve => {
+			resolveCreate = resolve;
+		});
 		let createCalls = 0;
 		const { controller, setSelection, sideChat } = setup({
 			createSideChatInSession: async () => {
 				createCalls++;
 				return pending;
-			},
+			}
 		});
 		setSelection('hello world');
 		submitViaClick(controller, 'what does this mean?');
@@ -1752,9 +1895,11 @@ suite('ResponseSelectionSideChatController', () => {
 
 	test('ignores Escape and selection-change dismissal while a request is pending', async () => {
 		let resolveCreate!: (chat: IChat) => void;
-		const pending = new Promise<IChat>(resolve => { resolveCreate = resolve; });
+		const pending = new Promise<IChat>(resolve => {
+			resolveCreate = resolve;
+		});
 		const { controller, setSelection, sideChat } = setup({
-			createSideChatInSession: async () => pending,
+			createSideChatInSession: async () => pending
 		});
 		setSelection('hello world');
 		submitViaClick(controller, 'what does this mean?');
@@ -1772,9 +1917,11 @@ suite('ResponseSelectionSideChatController', () => {
 
 	test('restores the entered question and re-enables the input when the side chat fails to create', async () => {
 		let rejectCreate!: (error: Error) => void;
-		const pending = new Promise<IChat>((_resolve, reject) => { rejectCreate = reject; });
+		const pending = new Promise<IChat>((_resolve, reject) => {
+			rejectCreate = reject;
+		});
 		const { controller, setSelection, detachSelectedRow, scroll, notificationService } = setup({
-			createSideChatInSession: async () => pending,
+			createSideChatInSession: async () => pending
 		});
 		setSelection('hello world');
 		submitViaClick(controller, 'what does this mean?');
@@ -1795,14 +1942,16 @@ suite('ResponseSelectionSideChatController', () => {
 
 	test('preserves pending submission tracking when automatic selection UI is disabled', async () => {
 		let rejectCreate!: (error: Error) => void;
-		const pending = new Promise<IChat>((_resolve, reject) => { rejectCreate = reject; });
+		const pending = new Promise<IChat>((_resolve, reject) => {
+			rejectCreate = reject;
+		});
 		let createCalls = 0;
 		const { controller, setSelection, notificationService } = setup({
 			enhancedSelectionMenu: true,
 			createSideChatInSession: async () => {
 				createCalls++;
 				return pending;
-			},
+			}
 		});
 		setSelection('hello world');
 		triggerMenuAction(controller, 'Ask in a Side Chat');
@@ -1816,34 +1965,37 @@ suite('ResponseSelectionSideChatController', () => {
 			busy: isInputBusy(controller),
 			disabled: inputTextArea(controller).disabled,
 			visible: inputDomNode(controller).style.display !== 'none',
-			createCalls,
+			createCalls
 		};
 
 		rejectCreate(new Error('boom'));
 		await new Promise(resolve => setTimeout(resolve, 0));
 
-		assert.deepStrictEqual({
-			pendingState,
-			busyAfterFailure: isInputBusy(controller),
-			disabledAfterFailure: inputTextArea(controller).disabled,
-			questionAfterFailure: inputTextArea(controller).value,
-			visibleAfterFailure: inputDomNode(controller).style.display !== 'none',
-			createCalls,
-			notifications: notificationService.notifications,
-		}, {
-			pendingState: {
-				busy: true,
-				disabled: true,
-				visible: true,
-				createCalls: 1,
+		assert.deepStrictEqual(
+			{
+				pendingState,
+				busyAfterFailure: isInputBusy(controller),
+				disabledAfterFailure: inputTextArea(controller).disabled,
+				questionAfterFailure: inputTextArea(controller).value,
+				visibleAfterFailure: inputDomNode(controller).style.display !== 'none',
+				createCalls,
+				notifications: notificationService.notifications
 			},
-			busyAfterFailure: false,
-			disabledAfterFailure: false,
-			questionAfterFailure: 'keep this question',
-			visibleAfterFailure: true,
-			createCalls: 1,
-			notifications: [{ severity: Severity.Error, message: 'The side chat could not be created.' }],
-		});
+			{
+				pendingState: {
+					busy: true,
+					disabled: true,
+					visible: true,
+					createCalls: 1
+				},
+				busyAfterFailure: false,
+				disabledAfterFailure: false,
+				questionAfterFailure: 'keep this question',
+				visibleAfterFailure: true,
+				createCalls: 1,
+				notifications: [{ severity: Severity.Error, message: 'The side chat could not be created.' }]
+			}
+		);
 	});
 
 	test('same-chat setChat (e.g. a status/interactivity update) preserves a visible draft', () => {
@@ -1864,12 +2016,14 @@ suite('ResponseSelectionSideChatController', () => {
 
 	test('same-chat setChat does not clear a pending busy submission', async () => {
 		let resolveCreate!: (chat: IChat) => void;
-		const pending = new Promise<IChat>(resolve => { resolveCreate = resolve; });
+		const pending = new Promise<IChat>(resolve => {
+			resolveCreate = resolve;
+		});
 		const { controller, setSelection, callOrder, chat, sideChat } = setup({
 			createSideChatInSession: async (_session, _sourceChat, turnId, selection) => {
 				callOrder.push(`create:${turnId}:${selection?.text}`);
 				return pending;
-			},
+			}
 		});
 		setSelection('hello world');
 		submitViaClick(controller, 'what does this mean?');
@@ -1891,16 +2045,18 @@ suite('ResponseSelectionSideChatController', () => {
 		assert.deepStrictEqual(callOrder, [
 			'create:turn-1:hello world',
 			`open:${sideChat.resource.toString()}`,
-			`send:${sideChat.resource.toString()}:what does this mean?`,
+			`send:${sideChat.resource.toString()}:what does this mean?`
 		]);
 		assert.strictEqual(isInputBusy(controller), false);
 	});
 
 	test('different-resource setChat force-dismisses even while busy', async () => {
 		let resolveCreate!: (chat: IChat) => void;
-		const pending = new Promise<IChat>(resolve => { resolveCreate = resolve; });
+		const pending = new Promise<IChat>(resolve => {
+			resolveCreate = resolve;
+		});
 		const { controller, setSelection } = setup({
-			createSideChatInSession: async () => pending,
+			createSideChatInSession: async () => pending
 		});
 		setSelection('hello world');
 		submitViaClick(controller, 'what does this mean?');
@@ -1925,9 +2081,11 @@ suite('ResponseSelectionSideChatController', () => {
 
 	test('a success that settles after a different-resource setChat does not reopen, refocus, or mutate the overlay', async () => {
 		let resolveCreate!: (chat: IChat) => void;
-		const pending = new Promise<IChat>(resolve => { resolveCreate = resolve; });
+		const pending = new Promise<IChat>(resolve => {
+			resolveCreate = resolve;
+		});
 		const { controller, setSelection, focusResponseItemCalls } = setup({
-			createSideChatInSession: async () => pending,
+			createSideChatInSession: async () => pending
 		});
 		setSelection('hello world');
 		submitViaClick(controller, 'what does this mean?');
@@ -1946,9 +2104,11 @@ suite('ResponseSelectionSideChatController', () => {
 
 	test('a failure that settles after a different-resource setChat does not reopen, refocus, mutate, or notify', async () => {
 		let rejectCreate!: (err: Error) => void;
-		const pending = new Promise<IChat>((_resolve, reject) => { rejectCreate = reject; });
+		const pending = new Promise<IChat>((_resolve, reject) => {
+			rejectCreate = reject;
+		});
 		const { controller, setSelection, notificationService, focusResponseItemCalls } = setup({
-			createSideChatInSession: async () => pending,
+			createSideChatInSession: async () => pending
 		});
 		setSelection('hello world');
 		submitViaClick(controller, 'what does this mean?');

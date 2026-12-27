@@ -26,12 +26,7 @@ export interface IGlyphRasterizer {
 	 * @param decorationStyleSetId The id of the decoration style sheet. Zero means no decoration.
 	 * @param colorMap A theme's color map.
 	 */
-	rasterizeGlyph(
-		chars: string,
-		tokenMetadata: number,
-		decorationStyleSetId: number,
-		colorMap: string[],
-	): Readonly<IRasterizedGlyph>;
+	rasterizeGlyph(chars: string, tokenMetadata: number, decorationStyleSetId: number, colorMap: string[]): Readonly<IRasterizedGlyph>;
 
 	getTextMetrics(text: string): TextMetrics;
 }

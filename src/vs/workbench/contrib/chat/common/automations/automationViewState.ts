@@ -27,6 +27,7 @@ export function setShowSharedAutomationsByOthers(storageService: IStorageService
 }
 
 export function observableShowSharedAutomationsByOthers(owner: object, storageService: IStorageService, store: DisposableStore): IObservable<boolean> {
-	return observableFromEvent(owner, storageService.onDidChangeValue(StorageScope.PROFILE, showSharedByOthersStorageKey, store),
-		() => getShowSharedAutomationsByOthers(storageService));
+	return observableFromEvent(owner, storageService.onDidChangeValue(StorageScope.PROFILE, showSharedByOthersStorageKey, store), () =>
+		getShowSharedAutomationsByOthers(storageService)
+	);
 }

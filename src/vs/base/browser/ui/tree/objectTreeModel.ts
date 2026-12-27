@@ -5,7 +5,18 @@
 
 import { IIdentityProvider } from '../list/list.js';
 import { IIndexTreeModelOptions, IIndexTreeModelSpliceOptions, IndexTreeModel } from './indexTreeModel.js';
-import { ICollapseStateChangeEvent, IObjectTreeElement, ITreeElement, ITreeListSpliceData, ITreeModel, ITreeModelSpliceEvent, ITreeNode, ITreeSorter, ObjectTreeElementCollapseState, TreeError } from './tree.js';
+import {
+	ICollapseStateChangeEvent,
+	IObjectTreeElement,
+	ITreeElement,
+	ITreeListSpliceData,
+	ITreeModel,
+	ITreeModelSpliceEvent,
+	ITreeNode,
+	ITreeSorter,
+	ObjectTreeElementCollapseState,
+	TreeError
+} from './tree.js';
 import { Event } from '../../../common/event.js';
 import { Iterable } from '../../../common/iterator.js';
 
@@ -16,8 +27,7 @@ export interface IObjectTreeModel<T, TFilterData = void> extends ITreeModel<T | 
 	resort(element?: T | null, recursive?: boolean): void;
 }
 
-export interface IObjectTreeModelSetChildrenOptions<T, TFilterData> extends IIndexTreeModelSpliceOptions<T, TFilterData> {
-}
+export interface IObjectTreeModelSetChildrenOptions<T, TFilterData> extends IIndexTreeModelSpliceOptions<T, TFilterData> {}
 
 export interface IObjectTreeModelOptions<T, TFilterData> extends IIndexTreeModelOptions<T, TFilterData> {
 	readonly sorter?: ITreeSorter<T>;
@@ -25,7 +35,6 @@ export interface IObjectTreeModelOptions<T, TFilterData> extends IIndexTreeModel
 }
 
 export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<T, TFilterData> {
-
 	readonly rootRef = null;
 
 	private model: IndexTreeModel<T | null, TFilterData>;
@@ -39,7 +48,9 @@ export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<
 	readonly onDidChangeCollapseState: Event<ICollapseStateChangeEvent<T, TFilterData>>;
 	readonly onDidChangeRenderNodeCount: Event<ITreeNode<T, TFilterData>>;
 
-	get size(): number { return this.nodes.size; }
+	get size(): number {
+		return this.nodes.size;
+	}
 
 	constructor(
 		private user: string,
@@ -65,7 +76,7 @@ export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<
 	setChildren(
 		element: T | null,
 		children: Iterable<IObjectTreeElement<T>> = Iterable.empty(),
-		options: IObjectTreeModelSetChildrenOptions<T, TFilterData> = {},
+		options: IObjectTreeModelSetChildrenOptions<T, TFilterData> = {}
 	): void {
 		const location = this.getElementLocation(element);
 		this._setChildren(location, this.preserveCollapseState(children), options);
@@ -74,7 +85,7 @@ export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<
 	private _setChildren(
 		location: number[],
 		children: Iterable<ITreeElement<T>> = Iterable.empty(),
-		options: IObjectTreeModelSetChildrenOptions<T, TFilterData>,
+		options: IObjectTreeModelSetChildrenOptions<T, TFilterData>
 	): void {
 		const insertedElements = new Set<T | null>();
 		const insertedElementIds = new Set<string>();
@@ -119,12 +130,7 @@ export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<
 			options.onDidDeleteNode?.(tnode);
 		};
 
-		this.model.splice(
-			[...location, 0],
-			Number.MAX_VALUE,
-			children,
-			{ ...options, onDidCreateNode, onDidDeleteNode }
-		);
+		this.model.splice([...location, 0], Number.MAX_VALUE, children, { ...options, onDidCreateNode, onDidDeleteNode });
 	}
 
 	private preserveCollapseState(elements: Iterable<IObjectTreeElement<T>> = Iterable.empty()): Iterable<ITreeElement<T>> {
@@ -145,9 +151,15 @@ export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<
 
 				if (typeof treeElement.collapsed === 'undefined') {
 					collapsed = undefined;
-				} else if (treeElement.collapsed === ObjectTreeElementCollapseState.Collapsed || treeElement.collapsed === ObjectTreeElementCollapseState.PreserveOrCollapsed) {
+				} else if (
+					treeElement.collapsed === ObjectTreeElementCollapseState.Collapsed ||
+					treeElement.collapsed === ObjectTreeElementCollapseState.PreserveOrCollapsed
+				) {
 					collapsed = true;
-				} else if (treeElement.collapsed === ObjectTreeElementCollapseState.Expanded || treeElement.collapsed === ObjectTreeElementCollapseState.PreserveOrExpanded) {
+				} else if (
+					treeElement.collapsed === ObjectTreeElementCollapseState.Expanded ||
+					treeElement.collapsed === ObjectTreeElementCollapseState.PreserveOrExpanded
+				) {
 					collapsed = false;
 				} else {
 					collapsed = Boolean(treeElement.collapsed);
@@ -163,7 +175,11 @@ export class ObjectTreeModel<T, TFilterData = void> implements IObjectTreeModel<
 			const collapsible = typeof treeElement.collapsible === 'boolean' ? treeElement.collapsible : node.collapsible;
 			let collapsed: boolean | undefined;
 
-			if (typeof treeElement.collapsed === 'undefined' || treeElement.collapsed === ObjectTreeElementCollapseState.PreserveOrCollapsed || treeElement.collapsed === ObjectTreeElementCollapseState.PreserveOrExpanded) {
+			if (
+				typeof treeElement.collapsed === 'undefined' ||
+				treeElement.collapsed === ObjectTreeElementCollapseState.PreserveOrCollapsed ||
+				treeElement.collapsed === ObjectTreeElementCollapseState.PreserveOrExpanded
+			) {
 				collapsed = node.collapsed;
 			} else if (treeElement.collapsed === ObjectTreeElementCollapseState.Collapsed) {
 				collapsed = true;

@@ -26,7 +26,7 @@ export const enum CICheckGroup {
 	Running,
 	Pending,
 	Failed,
-	Successful,
+	Successful
 }
 
 /** Groups a check run by how it stands (see {@link getPullRequestCheckState}), telling running checks from queued ones. */
@@ -54,13 +54,13 @@ export function countRequiredChecks(required: RequiredPullRequestChecks): { read
 export function getCheckStateLabel(check: IGitHubCICheck): string {
 	switch (getCheckGroup(check)) {
 		case CICheckGroup.Running:
-			return localize('ci.runningState', "running");
+			return localize('ci.runningState', 'running');
 		case CICheckGroup.Pending:
-			return localize('ci.pendingState', "pending");
+			return localize('ci.pendingState', 'pending');
 		case CICheckGroup.Failed:
-			return localize('ci.failedState', "failed");
+			return localize('ci.failedState', 'failed');
 		case CICheckGroup.Successful:
-			return localize('ci.successfulState', "successful");
+			return localize('ci.successfulState', 'successful');
 	}
 }
 
@@ -69,13 +69,13 @@ export function getPullRequestUrl(coords: { owner: string; repo: string; prNumbe
 	return `https://github.com/${coords.owner}/${coords.repo}/pull/${coords.prNumber}`;
 }
 
-export function buildFixChecksPrompt(failedChecks: ReadonlyArray<{ check: PullRequestCheck; annotations: string }>, prUrl?: string, query: string = FIX_CI_QUERY): string {
+export function buildFixChecksPrompt(
+	failedChecks: ReadonlyArray<{ check: PullRequestCheck; annotations: string }>,
+	prUrl?: string,
+	query: string = FIX_CI_QUERY
+): string {
 	const sections = failedChecks.map(({ check, annotations }) => {
-		const parts = [
-			`Check: ${check.name}`,
-			`Status: ${check.status ?? 'unknown'}`,
-			`Conclusion: ${check.conclusion ?? 'unknown'}`,
-		];
+		const parts = [`Check: ${check.name}`, `Status: ${check.status ?? 'unknown'}`, `Conclusion: ${check.conclusion ?? 'unknown'}`];
 
 		if (check.detailsUrl) {
 			parts.push(`Details: ${check.detailsUrl}`);
@@ -89,11 +89,7 @@ export function buildFixChecksPrompt(failedChecks: ReadonlyArray<{ check: PullRe
 	if (prUrl) {
 		lines.push(`Pull request: ${prUrl}`);
 	}
-	lines.push(
-		'Failed CI checks:',
-		'',
-		sections.join('\n\n---\n\n'),
-	);
+	lines.push('Failed CI checks:', '', sections.join('\n\n---\n\n'));
 
 	return lines.join('\n');
 }
@@ -112,11 +108,13 @@ export async function buildFixCIPrompt(ciModel: GitHubPullRequestCIModel, query?
 		return undefined;
 	}
 
-	const failedCheckDetails = await Promise.all(failedChecks.map(async check => {
-		// A commit status, or a check suite that reported no check run, has no annotations to read.
-		const annotations = check.type === 'checkRun' && !isUnreportedCheckSuite(check) ? await ciModel.getCheckRunAnnotations(Number(check.id)) : '';
-		return { check, annotations };
-	}));
+	const failedCheckDetails = await Promise.all(
+		failedChecks.map(async check => {
+			// A commit status, or a check suite that reported no check run, has no annotations to read.
+			const annotations = check.type === 'checkRun' && !isUnreportedCheckSuite(check) ? await ciModel.getCheckRunAnnotations(Number(check.id)) : '';
+			return { check, annotations };
+		})
+	);
 
 	return buildFixChecksPrompt(failedCheckDetails, getPullRequestUrl(ciModel), query);
 }
@@ -154,21 +152,28 @@ export const activeSessionCIFixRequested = new RawContextKey<boolean>('sessions.
  * request of the session; see {@link GitHubPullRequestCIModel.requiredChecks}) and
  * `activeSessionCIFixRequested` on the given context key service.
  */
-export function bindSessionCIChecksContextKeys(pullRequest: Pick<IGitHubSessionPullRequestObservables, 'pullRequestCIObs'>, contextKeyService: IContextKeyService): IDisposable {
+export function bindSessionCIChecksContextKeys(
+	pullRequest: Pick<IGitHubSessionPullRequestObservables, 'pullRequestCIObs'>,
+	contextKeyService: IContextKeyService
+): IDisposable {
 	const store = new DisposableStore();
-	store.add(bindContextKey(hasActiveSessionFailedCIChecks, contextKeyService, reader => {
-		const ciModel = pullRequest.pullRequestCIObs.read(reader);
-		if (!ciModel) {
-			return false;
-		}
-		return (ciModel.requiredChecks.read(reader)?.failed.length ?? 0) > 0;
-	}));
-	store.add(bindContextKey(activeSessionCIFixRequested, contextKeyService, reader => {
-		const ciModel = pullRequest.pullRequestCIObs.read(reader);
-		if (!ciModel) {
-			return false;
-		}
-		return ciModel.fixRequested.read(reader);
-	}));
+	store.add(
+		bindContextKey(hasActiveSessionFailedCIChecks, contextKeyService, reader => {
+			const ciModel = pullRequest.pullRequestCIObs.read(reader);
+			if (!ciModel) {
+				return false;
+			}
+			return (ciModel.requiredChecks.read(reader)?.failed.length ?? 0) > 0;
+		})
+	);
+	store.add(
+		bindContextKey(activeSessionCIFixRequested, contextKeyService, reader => {
+			const ciModel = pullRequest.pullRequestCIObs.read(reader);
+			if (!ciModel) {
+				return false;
+			}
+			return ciModel.fixRequested.read(reader);
+		})
+	);
 	return store;
 }

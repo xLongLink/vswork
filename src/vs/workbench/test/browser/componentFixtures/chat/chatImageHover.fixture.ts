@@ -40,7 +40,7 @@ async function renderImageHover(context: ComponentFixtureContext, fixtureUrl: UR
 		undefined,
 		`Preview of ${name}`,
 		true,
-		() => markFailed(new Error(`Failed to render image hover fixture ${name}`)),
+		() => markFailed(new Error(`Failed to render image hover fixture ${name}`))
 	);
 	disposableStore.add(hover.disposable);
 	hover.element.classList.add('action-list-submenu-hover-header', 'content-owns-padding');
@@ -52,13 +52,16 @@ async function renderImageHover(context: ComponentFixtureContext, fixtureUrl: UR
 	await loaded;
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/' }, {
-	ImageHover_Landscape: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderImageHover(context, new URL('./media/image-hover-wide.png', import.meta.url), 'refined-swipe-right-320'),
-	}),
-	ImageHover_Portrait: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: context => renderImageHover(context, new URL('./media/image-hover-portrait.png', import.meta.url), 'refined-chat-320'),
-	}),
-});
+export default defineThemedFixtureGroup(
+	{ path: 'chat/' },
+	{
+		ImageHover_Landscape: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderImageHover(context, new URL('./media/image-hover-wide.png', import.meta.url), 'refined-swipe-right-320')
+		}),
+		ImageHover_Portrait: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: context => renderImageHover(context, new URL('./media/image-hover-portrait.png', import.meta.url), 'refined-chat-320')
+		})
+	}
+);

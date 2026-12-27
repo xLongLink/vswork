@@ -3,7 +3,16 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { $, addDisposableListener, EventType, getActiveWindow, getWindow, isHTMLElement, onDidUnregisterWindow, onWillUnregisterWindow } from '../../../../base/browser/dom.js';
+import {
+	$,
+	addDisposableListener,
+	EventType,
+	getActiveWindow,
+	getWindow,
+	isHTMLElement,
+	onDidUnregisterWindow,
+	onWillUnregisterWindow
+} from '../../../../base/browser/dom.js';
 import { StandardKeyboardEvent } from '../../../../base/browser/keyboardEvent.js';
 import { CodeWindow, mainWindow } from '../../../../base/browser/window.js';
 import { DeferredPromise, isThenable, timeout } from '../../../../base/common/async.js';
@@ -33,7 +42,20 @@ import { AccessibilityCommandId } from '../../accessibility/common/accessibility
 import { ImageCarouselEditorInput } from '../../imageCarousel/browser/imageCarouselEditorInput.js';
 import { ScreenshotAnnotationEditor } from './screenshotAnnotation.js';
 import { getScreenshotSelectionHint, IScreenshotRect, ScreenshotSelection, ScreenshotSelectionOverlay } from './screenshotSelection.js';
-import { getScreenshotToolImageData, IScreenshotToolCaptureEvent, IScreenshotToolEdit, IScreenshotToolEditable, IScreenshotToolImage, IScreenshotToolMarkUp, IScreenshotToolService, ScreenshotToolActiveContext, ScreenshotToolMode, ScreenshotToolResult, ScreenshotToolSurface, toImageCarouselMarkUp } from './screenshotTool.js';
+import {
+	getScreenshotToolImageData,
+	IScreenshotToolCaptureEvent,
+	IScreenshotToolEdit,
+	IScreenshotToolEditable,
+	IScreenshotToolImage,
+	IScreenshotToolMarkUp,
+	IScreenshotToolService,
+	ScreenshotToolActiveContext,
+	ScreenshotToolMode,
+	ScreenshotToolResult,
+	ScreenshotToolSurface,
+	toImageCarouselMarkUp
+} from './screenshotTool.js';
 
 /** How long the window gets to repaint, without the overlay or UI that just closed, before it is captured. */
 const REPAINT_DELAY = 100;
@@ -53,14 +75,13 @@ interface ISession extends IDisposable {
  * from the workbench, which therefore can't follow the chords of keybindings such as Ctrl+K Ctrl+Z, so this follows them.
  */
 class MarkUpKeybindingResolver {
-
 	private chords: string[] = [];
 	private lastChordTime = 0;
 
 	constructor(
 		private readonly keybindingService: IKeybindingService,
-		private readonly contextKeyService: IContextKeyService,
-	) { }
+		private readonly contextKeyService: IContextKeyService
+	) {}
 
 	/** Returns the command of the keybinding that a key completes where it was pressed, if any. */
 	resolve(event: StandardKeyboardEvent): string | undefined {
@@ -72,20 +93,33 @@ class MarkUpKeybindingResolver {
 		// Only keybindings that start with the first chord can match.
 		const firstChord = chords[0] ?? chord;
 		const keybindings = this.keybindingService.getKeybindings().filter(keybinding => keybinding.chords[0] === firstChord);
-		const result = new KeybindingResolver(keybindings, [], () => { }).resolve(this.contextKeyService.getContext(event.target), chords, chord);
+		const result = new KeybindingResolver(keybindings, [], () => {}).resolve(this.contextKeyService.getContext(event.target), chords, chord);
 		this.chords = result.kind === ResultKind.MoreChordsNeeded ? [...chords, chord] : [];
 		this.lastChordTime = Date.now();
-		return result.kind === ResultKind.KbFound ? result.commandId ?? undefined : undefined;
+		return result.kind === ResultKind.KbFound ? (result.commandId ?? undefined) : undefined;
 	}
 }
 
 type ScreenshotToolCaptureClassification = {
 	owner: 'Giuspepe';
 	comment: 'Reports how a screenshot entry point ended.';
-	entryPoint: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The entry point that started the screenshot: chat Add Context, the issue reporter, an Integrated Browser screenshot action, or a chat command or Add Context item that captures the window of another app.' };
+	entryPoint: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The entry point that started the screenshot: chat Add Context, the issue reporter, an Integrated Browser screenshot action, or a chat command or Add Context item that captures the window of another app.';
+	};
 	outcome: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the screenshot was attached, cancelled, or failed.' };
-	mode: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'What was captured: the window, an area, a browser page, a full browser page, or the window of another app, or none when nothing was captured.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Milliseconds from running the entry point to its outcome, including the time the user spent selecting.' };
+	mode: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'What was captured: the window, an area, a browser page, a full browser page, or the window of another app, or none when nothing was captured.';
+	};
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Milliseconds from running the entry point to its outcome, including the time the user spent selecting.';
+	};
 };
 
 type ScreenshotToolEditEvent = {
@@ -100,12 +134,16 @@ type ScreenshotToolEditClassification = {
 	comment: 'Reports how marking up an attached image with the screenshot tool ended.';
 	surface: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Where the marked up image was attached: chat or the issue reporter.' };
 	changed: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the image changed during the markup.' };
-	annotated: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether the image has annotations or a crop when the markup ends.' };
+	annotated: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether the image has annotations or a crop when the markup ends.';
+	};
 	durationMs: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Milliseconds the markup was shown.' };
 };
 
 export class ScreenshotToolService extends Disposable implements IScreenshotToolService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly sessions = new Map<CodeWindow, ISession>();
@@ -128,7 +166,7 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
 		@ILogService private readonly logService: ILogService,
 		@IEditorService private readonly editorService: IEditorService,
-		@IDialogService private readonly dialogService: IDialogService,
+		@IDialogService private readonly dialogService: IDialogService
 	) {
 		super();
 		this.activeContext = ScreenshotToolActiveContext.bindTo(contextKeyService);
@@ -147,7 +185,7 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 			entryPoint: event.entryPoint,
 			outcome: event.outcome,
 			mode: event.mode,
-			durationMs: Math.round(event.durationMs),
+			durationMs: Math.round(event.durationMs)
 		});
 	}
 
@@ -178,7 +216,7 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 		try {
 			const selection = await this.select(targetWindow, session, token);
 			if (!selection || token.isCancellationRequested) {
-				this.accessibilityService.status(localize('screenshotCancelled', "Screenshot cancelled."));
+				this.accessibilityService.status(localize('screenshotCancelled', 'Screenshot cancelled.'));
 				return { kind: 'cancelled', mode };
 			}
 			let image: IScreenshotToolImage | undefined;
@@ -190,17 +228,17 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 				image = await this.captureWindowArea(targetWindow, undefined, true);
 			}
 			if (!image) {
-				this.accessibilityService.alert(localize('screenshotFailed', "The screenshot could not be captured."));
+				this.accessibilityService.alert(localize('screenshotFailed', 'The screenshot could not be captured.'));
 				return { kind: 'failed', mode };
 			}
 			if (token.isCancellationRequested) {
 				return { kind: 'cancelled', mode };
 			}
-			this.accessibilityService.status(localize('screenshotCaptured', "Screenshot captured."));
+			this.accessibilityService.status(localize('screenshotCaptured', 'Screenshot captured.'));
 			return { kind: 'captured', mode, image };
 		} catch (error) {
 			this.logService.error('[ScreenshotTool] Capturing a screenshot failed:', error);
-			this.accessibilityService.alert(localize('screenshotFailed', "The screenshot could not be captured."));
+			this.accessibilityService.alert(localize('screenshotFailed', 'The screenshot could not be captured.'));
 			return { kind: 'failed', mode };
 		} finally {
 			session.dispose();
@@ -222,30 +260,38 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 		const previousFocus = previousWindow.document.activeElement;
 		const outcome = new DeferredPromise<IScreenshotToolEdit | undefined>();
 		const { data, mimeType } = getScreenshotToolImageData(screenshot.original);
-		const input = new ImageCarouselEditorInput({
-			id: generateUuid(),
-			title: name ? localize('editImage', "Edit Image") : localize('editScreenshot', "Edit Screenshot"),
-			sections: [{
-				title: '',
-				images: [{
-					id: generateUuid(),
-					name: name ?? localize('screenshot', "Screenshot"),
-					mimeType,
-					data,
-					markUp: container => {
-						const markUp = this.markUp(container, screenshot, surface);
-						void markUp.result.then(edit => outcome.complete(edit));
-						return toImageCarouselMarkUp(markUp);
-					},
-				}],
-			}],
-		}, 0, true);
+		const input = new ImageCarouselEditorInput(
+			{
+				id: generateUuid(),
+				title: name ? localize('editImage', 'Edit Image') : localize('editScreenshot', 'Edit Screenshot'),
+				sections: [
+					{
+						title: '',
+						images: [
+							{
+								id: generateUuid(),
+								name: name ?? localize('screenshot', 'Screenshot'),
+								mimeType,
+								data,
+								markUp: container => {
+									const markUp = this.markUp(container, screenshot, surface);
+									void markUp.result.then(edit => outcome.complete(edit));
+									return toImageCarouselMarkUp(markUp);
+								}
+							}
+						]
+					}
+				]
+			},
+			0,
+			true
+		);
 		const closed = Event.toPromise(input.onWillDispose);
 		try {
 			if (previousWindow !== mainWindow) {
 				await this.hostService.focus(mainWindow);
 			}
-			if (!await this.editorService.openEditor(input, { pinned: true })) {
+			if (!(await this.editorService.openEditor(input, { pinned: true }))) {
 				input.dispose();
 				return undefined;
 			}
@@ -268,7 +314,11 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 		}
 	}
 
-	markUp(container: HTMLElement, screenshot: IScreenshotToolEditable | Promise<IScreenshotToolEditable>, surface: ScreenshotToolSurface): IScreenshotToolMarkUp {
+	markUp(
+		container: HTMLElement,
+		screenshot: IScreenshotToolEditable | Promise<IScreenshotToolEditable>,
+		surface: ScreenshotToolSurface
+	): IScreenshotToolMarkUp {
 		const store = new DisposableStore();
 		const result = new DeferredPromise<IScreenshotToolEdit | undefined>();
 		const stopWatch = StopWatch.create(false);
@@ -301,48 +351,62 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 			dispose: () => {
 				void result.complete(undefined);
 				store.dispose();
-			},
+			}
 		};
 		const targetWindow = getWindow(container);
 		this.markUps.add(markUp);
 		this.setActive(targetWindow, true);
-		store.add(toDisposable(() => {
-			this.markUps.delete(markUp);
-			this.setActive(targetWindow, false);
-		}));
+		store.add(
+			toDisposable(() => {
+				this.markUps.delete(markUp);
+				this.setActive(targetWindow, false);
+			})
+		);
 
 		const show = (loaded: IScreenshotToolEditable) => {
 			if (result.isSettled) {
 				return;
 			}
 			editable = loaded;
-			const annotationEditor = editor = new ScreenshotAnnotationEditor(loaded.original, container, () => this.confirmDiscardMarkUp(), loaded.annotationState);
+			const annotationEditor = (editor = new ScreenshotAnnotationEditor(
+				loaded.original,
+				container,
+				() => this.confirmDiscardMarkUp(),
+				loaded.annotationState
+			));
 			store.add(toDisposable(() => annotationEditor.dispose()));
 			const keybindings = new MarkUpKeybindingResolver(this.keybindingService, this.contextKeyService);
 			for (const type of [EventType.KEY_DOWN, EventType.KEY_UP]) {
 				// Workbench shortcuts would act on what is underneath the markup and take focus from it, so the markup runs Undo and Redo itself.
-				store.add(addDisposableListener(annotationEditor.element, type, (e: KeyboardEvent) => {
-					const event = new StandardKeyboardEvent(e);
-					if (this.isAccessibilityHelpKey(event)) {
-						return;
-					}
-					e.stopPropagation();
-					const commandId = type === EventType.KEY_DOWN ? keybindings.resolve(event) : undefined;
-					if (commandId === UndoCommand.id) {
-						e.preventDefault();
-						annotationEditor.undo();
-					} else if (commandId === RedoCommand.id) {
-						e.preventDefault();
-						annotationEditor.redo();
-					}
-				}));
+				store.add(
+					addDisposableListener(annotationEditor.element, type, (e: KeyboardEvent) => {
+						const event = new StandardKeyboardEvent(e);
+						if (this.isAccessibilityHelpKey(event)) {
+							return;
+						}
+						e.stopPropagation();
+						const commandId = type === EventType.KEY_DOWN ? keybindings.resolve(event) : undefined;
+						if (commandId === UndoCommand.id) {
+							e.preventDefault();
+							annotationEditor.undo();
+						} else if (commandId === RedoCommand.id) {
+							e.preventDefault();
+							annotationEditor.redo();
+						}
+					})
+				);
 			}
-			store.add(annotationEditor.onDidSave(saved => void result.complete({
-				original: loaded.original,
-				annotationState: saved.state,
-				image: saved.annotated ? { dataUrl: saved.dataUrl, width: saved.width, height: saved.height } : loaded.original,
-				annotated: saved.annotated,
-			})));
+			store.add(
+				annotationEditor.onDidSave(
+					saved =>
+						void result.complete({
+							original: loaded.original,
+							annotationState: saved.state,
+							image: saved.annotated ? { dataUrl: saved.dataUrl, width: saved.width, height: saved.height } : loaded.original,
+							annotated: saved.annotated
+						})
+				)
+			);
 			store.add(annotationEditor.onDidCancel(() => void result.complete(undefined)));
 			if (focusRequested) {
 				annotationEditor.focus();
@@ -363,7 +427,7 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 				surface,
 				changed: !!edit,
 				annotated: edit ? edit.annotated : !!editable?.annotationState?.actions.length || !!editable?.annotationState?.crop,
-				durationMs: Math.round(stopWatch.elapsed()),
+				durationMs: Math.round(stopWatch.elapsed())
 			});
 		});
 		return markUp;
@@ -418,14 +482,16 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 	private async select(targetWindow: CodeWindow, session: ISession, token: CancellationToken): Promise<ScreenshotSelection | undefined> {
 		const store = new DisposableStore();
 		try {
-			const overlay = store.add(new ScreenshotSelectionOverlay(this.layoutService.getContainer(targetWindow), {
-				shouldForwardKey: event => this.isAccessibilityHelpKey(event),
-			}));
+			const overlay = store.add(
+				new ScreenshotSelectionOverlay(this.layoutService.getContainer(targetWindow), {
+					shouldForwardKey: event => this.isAccessibilityHelpKey(event)
+				})
+			);
 			store.add(token.onCancellationRequested(() => overlay.cancel()));
 			// A window that closes takes the overlay with it, so the selection ends with the window.
 			store.add(Event.filter(Event.any(onWillUnregisterWindow, onDidUnregisterWindow), window => window === targetWindow)(() => overlay.cancel()));
 			session.surface = overlay;
-			store.add(toDisposable(() => session.surface = undefined));
+			store.add(toDisposable(() => (session.surface = undefined)));
 			overlay.focus();
 			this.accessibilityService.status(this.getSelectionAnnouncement());
 			return await overlay.selection;
@@ -443,29 +509,31 @@ export class ScreenshotToolService extends Disposable implements IScreenshotTool
 	private async confirmDiscardMarkUp(): Promise<boolean> {
 		const { confirmed } = await this.dialogService.confirm({
 			type: 'warning',
-			message: localize('discardMarkUp', "Discard your changes to this image?"),
-			detail: localize('discardMarkUpDetail', "Your changes will be lost."),
-			primaryButton: localize({ key: 'discardMarkUpButton', comment: ['&& denotes a mnemonic'] }, "&&Discard"),
+			message: localize('discardMarkUp', 'Discard your changes to this image?'),
+			detail: localize('discardMarkUpDetail', 'Your changes will be lost.'),
+			primaryButton: localize({ key: 'discardMarkUpButton', comment: ['&& denotes a mnemonic'] }, '&&Discard')
 		});
 		return confirmed;
 	}
 
 	private getSelectionAnnouncement(): string {
-		const message = localize('screenshotModeAnnouncement', "Screenshot mode. {0}", getScreenshotSelectionHint());
+		const message = localize('screenshotModeAnnouncement', 'Screenshot mode. {0}', getScreenshotSelectionHint());
 		if (!this.configurationService.getValue<boolean>(AccessibilityVerbositySettingId.ScreenshotTool)) {
 			return message;
 		}
 		const keybinding = this.keybindingService.lookupKeybinding(AccessibilityCommandId.OpenAccessibilityHelp)?.getAriaLabel();
-		return keybinding
-			? localize('screenshotModeAnnouncementWithHelp', "{0} Use {1} for accessibility help.", message, keybinding)
-			: message;
+		return keybinding ? localize('screenshotModeAnnouncementWithHelp', '{0} Use {1} for accessibility help.', message, keybinding) : message;
 	}
 
 	/**
 	 * Captures the window or an area of it, as the user sees it. Native content, such as a browser page, shows as the
 	 * placeholder that the window shows for it.
 	 */
-	private async captureWindowArea(targetWindow: CodeWindow, area: IScreenshotRect | undefined, afterRepaint: boolean): Promise<IScreenshotToolImage | undefined> {
+	private async captureWindowArea(
+		targetWindow: CodeWindow,
+		area: IScreenshotRect | undefined,
+		afterRepaint: boolean
+	): Promise<IScreenshotToolImage | undefined> {
 		if (afterRepaint) {
 			await timeout(REPAINT_DELAY);
 		}

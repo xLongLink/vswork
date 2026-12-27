@@ -6,18 +6,34 @@
 import { CancellationToken } from '../../../base/common/cancellation.js';
 import { CancellableFetch } from '../../../base/parts/request/common/fetch.js';
 
-
 /** Host-supplied fetch implementation for one request attempt and its response body. */
 export type RequestFetch = CancellableFetch;
 
 /** Fixed API domains for request attribution, independent of callers and quota identities. */
 export const gitHubRequestDomains = [
-	'actions', 'automations', 'capabilities', 'checks', 'connectors', 'content', 'credentials', 'environments',
-	'gists', 'issues', 'models', 'notifications', 'organizations', 'pullRequests', 'repositories', 'reviews',
-	'search', 'tasks', 'users', 'other',
+	'actions',
+	'automations',
+	'capabilities',
+	'checks',
+	'connectors',
+	'content',
+	'credentials',
+	'environments',
+	'gists',
+	'issues',
+	'models',
+	'notifications',
+	'organizations',
+	'pullRequests',
+	'repositories',
+	'reviews',
+	'search',
+	'tasks',
+	'users',
+	'other'
 ] as const;
 
-export type GitHubRequestDomain = typeof gitHubRequestDomains[number];
+export type GitHubRequestDomain = (typeof gitHubRequestDomains)[number];
 
 /** Stable account quota identity at a service host, independent of its credential. */
 export interface AccountHandle {
@@ -54,7 +70,7 @@ const priorityOrder: Record<RequestPriority, number> = {
 	mergeGate: 3,
 	visible: 4,
 	background: 5,
-	enrichment: 6,
+	enrichment: 6
 };
 
 /** Compares scheduling lanes from highest to lowest priority. */
@@ -63,7 +79,20 @@ export function compareRequestPriority(left: RequestPriority, right: RequestPrio
 }
 
 /** Content-free transport and admission failure categories shared by API services. */
-export type RequestErrorKind = 'authentication' | 'authorization' | 'notFound' | 'validation' | 'schema' | 'rateLimit' | 'network' | 'server' | 'overloaded' | 'timeout' | 'responseTooLarge' | 'malformedResponse' | 'unknown';
+export type RequestErrorKind =
+	| 'authentication'
+	| 'authorization'
+	| 'notFound'
+	| 'validation'
+	| 'schema'
+	| 'rateLimit'
+	| 'network'
+	| 'server'
+	| 'overloaded'
+	| 'timeout'
+	| 'responseTooLarge'
+	| 'malformedResponse'
+	| 'unknown';
 
 /** Caller attribution and an optional tighter absolute request deadline. */
 export interface RequestOptions {
@@ -90,7 +119,7 @@ export class RequestError extends Error {
 		readonly kind: RequestErrorKind,
 		readonly statusCode?: number,
 		readonly responseBody?: string,
-		readonly statusText?: string,
+		readonly statusText?: string
 	) {
 		super(message);
 		this.name = 'RequestError';

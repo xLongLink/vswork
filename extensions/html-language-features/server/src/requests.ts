@@ -57,7 +57,6 @@ export interface FileSystemProvider {
 	readDirectory(uri: string): Promise<[string, FileType][]>;
 }
 
-
 export function getFileSystemProvider(handledSchemas: string[], connection: Connection, runtime: RuntimeEnvironment): FileSystemProvider {
 	const fileFs = runtime.fileFs && handledSchemas.indexOf('file') !== -1 ? runtime.fileFs : undefined;
 	return {

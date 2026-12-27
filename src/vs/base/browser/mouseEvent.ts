@@ -29,7 +29,6 @@ export interface IMouseEvent {
 }
 
 export class StandardMouseEvent implements IMouseEvent {
-
 	public readonly browserEvent: MouseEvent;
 
 	public readonly leftButton: boolean;
@@ -86,7 +85,6 @@ export class StandardMouseEvent implements IMouseEvent {
 }
 
 export class DragMouseEvent extends StandardMouseEvent {
-
 	public readonly dataTransfer: DataTransfer;
 
 	constructor(targetWindow: Window, e: MouseEvent) {
@@ -120,17 +118,15 @@ interface IGeckoMouseWheelEvent {
 }
 
 export class StandardWheelEvent {
-
 	public readonly browserEvent: IMouseWheelEvent | null;
 	public readonly deltaY: number;
 	public readonly deltaX: number;
 	public readonly target: Node;
 
 	constructor(e: IMouseWheelEvent | null, deltaX: number = 0, deltaY: number = 0) {
-
 		this.browserEvent = e || null;
 		// eslint-disable-next-line local/code-no-any-casts
-		this.target = e ? (e.target || (<any>e).targetNode || e.srcElement) : null;
+		this.target = e ? e.target || (<any>e).targetNode || e.srcElement : null;
 
 		this.deltaY = deltaY;
 		this.deltaX = deltaX;
@@ -147,9 +143,9 @@ export class StandardWheelEvent {
 		if (e) {
 			// Old (deprecated) wheel events
 			// eslint-disable-next-line local/code-no-any-casts
-			const e1 = <IWebKitMouseWheelEvent><any>e;
+			const e1 = <IWebKitMouseWheelEvent>(<any>e);
 			// eslint-disable-next-line local/code-no-any-casts
-			const e2 = <IGeckoMouseWheelEvent><any>e;
+			const e2 = <IGeckoMouseWheelEvent>(<any>e);
 			const devicePixelRatio = e.view?.devicePixelRatio || 1;
 
 			// vertical delta scroll
@@ -165,7 +161,7 @@ export class StandardWheelEvent {
 			} else if (e.type === 'wheel') {
 				// Modern wheel event
 				// https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
-				const ev = <WheelEvent><unknown>e;
+				const ev = <WheelEvent>(<unknown>e);
 
 				if (ev.deltaMode === ev.DOM_DELTA_LINE) {
 					// the deltas are expressed in lines
@@ -194,7 +190,7 @@ export class StandardWheelEvent {
 			} else if (e.type === 'wheel') {
 				// Modern wheel event
 				// https://developer.mozilla.org/en-US/docs/Web/API/WheelEvent
-				const ev = <WheelEvent><unknown>e;
+				const ev = <WheelEvent>(<unknown>e);
 
 				if (ev.deltaMode === ev.DOM_DELTA_LINE) {
 					// the deltas are expressed in lines

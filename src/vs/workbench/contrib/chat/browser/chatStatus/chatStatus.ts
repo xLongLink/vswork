@@ -12,6 +12,8 @@ import { ChatEntitlement, IChatEntitlementService } from '../../../../services/c
 export const SHOW_CHAT_STATUS_DASHBOARD_COMMAND_ID = '_chat.showStatusDashboard';
 
 export function isNewUser(chatEntitlementService: IChatEntitlementService): boolean {
-	return !chatEntitlementService.sentiment.completed ||					// setup not completed
-		chatEntitlementService.entitlement === ChatEntitlement.Available;	// not yet signed up to chat
+	return (
+		!chatEntitlementService.sentiment.completed || // setup not completed
+		chatEntitlementService.entitlement === ChatEntitlement.Available
+	); // not yet signed up to chat
 }

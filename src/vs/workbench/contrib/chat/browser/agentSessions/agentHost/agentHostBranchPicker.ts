@@ -16,17 +16,24 @@ export const BRANCH_PICKER_MAX_VISIBLE_ITEMS = 10;
 /**
  * Returns the branch picker items whose value contains `query` (case-insensitive).
  */
-export function filterBranchPickerItems<T extends { readonly value: string }>(items: readonly T[], query?: string, limit = Number.POSITIVE_INFINITY): readonly T[] {
+export function filterBranchPickerItems<T extends { readonly value: string }>(
+	items: readonly T[],
+	query?: string,
+	limit = Number.POSITIVE_INFINITY
+): readonly T[] {
 	const normalizedQuery = query?.toLowerCase();
-	return (normalizedQuery ? items.filter(item => item.value.toLowerCase().includes(normalizedQuery)) : items)
-		.slice(0, limit);
+	return (normalizedQuery ? items.filter(item => item.value.toLowerCase().includes(normalizedQuery)) : items).slice(0, limit);
 }
 
-export function ensureSelectedBranchPickerItem<T extends { readonly value: string; readonly label: string; readonly description?: string }>(items: readonly T[], currentValue: unknown, query?: string): readonly (T | { readonly value: string; readonly label: string; readonly description: undefined })[] {
+export function ensureSelectedBranchPickerItem<T extends { readonly value: string; readonly label: string; readonly description?: string }>(
+	items: readonly T[],
+	currentValue: unknown,
+	query?: string
+): readonly (T | { readonly value: string; readonly label: string; readonly description: undefined })[] {
 	const normalizedQuery = query?.toLowerCase();
-	return typeof currentValue === 'string'
-		&& (!normalizedQuery || currentValue.toLowerCase().includes(normalizedQuery))
-		&& !items.some(item => item.value === currentValue)
+	return typeof currentValue === 'string' &&
+		(!normalizedQuery || currentValue.toLowerCase().includes(normalizedQuery)) &&
+		!items.some(item => item.value === currentValue)
 		? [{ value: currentValue, label: currentValue, description: undefined }, ...items]
 		: items;
 }
@@ -44,7 +51,7 @@ export function createBranchPickerActionItem(value: string, label = value): IAct
 		kind: ActionListItemKind.Action,
 		label,
 		group: { title: '', icon: Codicon.gitBranch },
-		item: { id: value, value, label },
+		item: { id: value, value, label }
 	};
 }
 
@@ -70,7 +77,11 @@ export interface IPinnedBranchGroup {
  * branches are updated in place. A branch is pinned once, in its first group;
  * missing remote-tracking branches are created when they match `query`.
  */
-export function takePinnedBranchItems<T extends { readonly value: string }>(actionItems: IActionListItem<T>[], groups: readonly IPinnedBranchGroup[], query: string | undefined): IActionListItem<T | IBranchPickerItem>[] {
+export function takePinnedBranchItems<T extends { readonly value: string }>(
+	actionItems: IActionListItem<T>[],
+	groups: readonly IPinnedBranchGroup[],
+	query: string | undefined
+): IActionListItem<T | IBranchPickerItem>[] {
 	const withGroupTitle = <I>(item: IActionListItem<I>, title: string): IActionListItem<I> => ({ ...item, group: { ...item.group, title } });
 	const pinnedItems: IActionListItem<T | IBranchPickerItem>[] = [];
 	const pinnedNames = new Set<string>();
@@ -81,11 +92,12 @@ export function takePinnedBranchItems<T extends { readonly value: string }>(acti
 				continue;
 			}
 			const index = actionItems.findIndex(item => item.item?.value === name);
-			const item: IActionListItem<T | IBranchPickerItem> | undefined = index >= 0
-				? actionItems.splice(index, 1)[0]
-				: isRemote && (!query || name.toLowerCase().includes(query))
-					? createBranchPickerActionItem(name)
-					: undefined;
+			const item: IActionListItem<T | IBranchPickerItem> | undefined =
+				index >= 0
+					? actionItems.splice(index, 1)[0]
+					: isRemote && (!query || name.toLowerCase().includes(query))
+						? createBranchPickerActionItem(name)
+						: undefined;
 			if (item) {
 				pinnedNames.add(name);
 				groupItems.push(withGroupTitle(item, group.label));
@@ -100,7 +112,7 @@ export function takePinnedBranchItems<T extends { readonly value: string }>(acti
 		}
 	}
 	if (pinnedItems.length > 0 && actionItems.length > 0) {
-		const remainingLabel = localize('agentHostSessionConfig.otherBranchesGroup', "Branches");
+		const remainingLabel = localize('agentHostSessionConfig.otherBranchesGroup', 'Branches');
 		pinnedItems.push({ kind: ActionListItemKind.Separator, label: remainingLabel });
 		for (let i = 0; i < actionItems.length; i++) {
 			actionItems[i] = withGroupTitle(actionItems[i], remainingLabel);
@@ -115,6 +127,6 @@ export function getBranchPickerListOptions(branchCount: number, filterPlaceholde
 		...(branchCount > BRANCH_PICKER_MAX_VISIBLE_ITEMS ? { showFilter: true, filterPlaceholder } : {}),
 		minWidth: 255,
 		anchorPosition: AnchorPosition.BELOW,
-		maxVisibleItems: BRANCH_PICKER_MAX_VISIBLE_ITEMS,
+		maxVisibleItems: BRANCH_PICKER_MAX_VISIBLE_ITEMS
 	};
 }

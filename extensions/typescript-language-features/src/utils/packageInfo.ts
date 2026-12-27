@@ -17,7 +17,7 @@ export function getPackageInfo(context: vscode.ExtensionContext) {
 		return {
 			name: packageJSON.name ?? '',
 			version: packageJSON.version ?? '',
-			aiKey: packageJSON.aiKey ?? '',
+			aiKey: packageJSON.aiKey ?? ''
 		};
 	}
 	return null;

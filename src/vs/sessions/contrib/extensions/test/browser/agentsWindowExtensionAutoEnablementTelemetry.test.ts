@@ -11,7 +11,13 @@ import { ITextModel } from '../../../../../editor/common/model.js';
 import { IModelService } from '../../../../../editor/common/services/model.js';
 import { TestConfigurationService } from '../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { ILocalExtension } from '../../../../../platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionIdentifier, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE, EXTENSIONS_AGENTS_WINDOW_MANAGEMENT, IExtensionContributions, IExtensionManifest } from '../../../../../platform/extensions/common/extensions.js';
+import {
+	ExtensionIdentifier,
+	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE,
+	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT,
+	IExtensionContributions,
+	IExtensionManifest
+} from '../../../../../platform/extensions/common/extensions.js';
 import { NullTelemetryServiceShape } from '../../../../../platform/telemetry/common/telemetryUtils.js';
 import { ILanguageModelToolsService, IToolData, IToolInvokedEvent } from '../../../../../workbench/contrib/chat/common/tools/languageModelToolsService.js';
 import { ExtensionState, IExtension, IExtensionsWorkbenchService } from '../../../../../workbench/contrib/extensions/common/extensions.js';
@@ -40,16 +46,22 @@ interface ITestExtension {
 }
 
 function anExtension(options: ITestExtension): IExtension {
-	const manifest: IExtensionManifest = { name: options.name, publisher: 'pub', version: '1.0.0', engines: { vscode: '*' }, contributes: options.contributes as IExtensionContributions };
-	return new class extends mock<IExtension>() {
+	const manifest: IExtensionManifest = {
+		name: options.name,
+		publisher: 'pub',
+		version: '1.0.0',
+		engines: { vscode: '*' },
+		contributes: options.contributes as IExtensionContributions
+	};
+	return new (class extends mock<IExtension>() {
 		override readonly identifier = { id: `pub.${options.name}` };
 		override readonly isBuiltin = false;
 		override readonly state = ExtensionState.Installed;
 		override readonly enablementState = options.enablementState;
-		override readonly local = new class extends mock<ILocalExtension>() {
+		override readonly local = new (class extends mock<ILocalExtension>() {
 			override readonly manifest = manifest;
-		}();
-	}();
+		})();
+	})();
 }
 
 function aModel(languageId: string): ITextModel {
@@ -59,7 +71,6 @@ function aModel(languageId: string): ITextModel {
 const TRIGGER = { eventName: 'experimentTrigger', data: { treatmentName: `config.${EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE}` } };
 
 suite('AgentsWindowExtensionAutoEnablementTelemetry', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	interface ITelemetryContext {
@@ -78,47 +89,65 @@ suite('AgentsWindowExtensionAutoEnablementTelemetry', () => {
 		const activated = new Map(context.activated);
 		const candidates = new Set(context.extensions.filter(extension => extension.candidate !== false).map(extension => extension.name));
 		const listed = new Set(context.extensions.filter(extension => extension.listed).map(extension => extension.name));
-		const tools = new Map(context.extensions.map(extension => [`${extension.name}.tool`, upcastPartial<IToolData>({
-			id: `${extension.name}.tool`,
-			source: { type: 'extension', label: extension.name, extensionId: new ExtensionIdentifier(`pub.${extension.name}`) },
-		})]));
+		const tools = new Map(
+			context.extensions.map(extension => [
+				`${extension.name}.tool`,
+				upcastPartial<IToolData>({
+					id: `${extension.name}.tool`,
+					source: { type: 'extension', label: extension.name, extensionId: new ExtensionIdentifier(`pub.${extension.name}`) }
+				})
+			])
+		);
 
-		disposables.add(new AgentsWindowExtensionAutoEnablementTelemetry(
-			new class extends mock<IExtensionsWorkbenchService>() {
-				override readonly local = context.extensions.map(anExtension);
-				override readonly onChange = disposables.add(new Emitter<IExtension | undefined>()).event;
-			},
-			new class extends mock<IExtensionManifestPropertiesService>() {
-				override canAutoEnableOnSessionsWindow(manifest: IExtensionManifest) { return candidates.has(manifest.name); }
-				override shouldAutoEnableOnSessionsWindow(manifest: IExtensionManifest) { return listed.has(manifest.name); }
-			},
-			new class extends mock<IExtensionService>() {
-				override readonly onDidChangeExtensionsStatus = statusChanged.event;
-				override getExtensionsStatus() {
-					const statuses: { [id: string]: IExtensionsStatus } = {};
-					for (const extension of context.extensions) {
-						const id = new ExtensionIdentifier(`pub.${extension.name}`);
-						const activationEvent = activated.get(extension.name);
-						statuses[id.value] = upcastPartial<IExtensionsStatus>({
-							id,
-							activationTimes: activationEvent === undefined ? undefined : new ActivationTimes(0, 0, 0, { startup: false, extensionId: id, activationEvent }),
-						});
+		disposables.add(
+			new AgentsWindowExtensionAutoEnablementTelemetry(
+				new (class extends mock<IExtensionsWorkbenchService>() {
+					override readonly local = context.extensions.map(anExtension);
+					override readonly onChange = disposables.add(new Emitter<IExtension | undefined>()).event;
+				})(),
+				new (class extends mock<IExtensionManifestPropertiesService>() {
+					override canAutoEnableOnSessionsWindow(manifest: IExtensionManifest) {
+						return candidates.has(manifest.name);
 					}
-					return statuses;
-				}
-			},
-			new class extends mock<ILanguageModelToolsService>() {
-				override readonly onDidInvokeTool = toolInvoked.event;
-				override getTool(id: string) { return tools.get(id); }
-			},
-			new class extends mock<IModelService>() {
-				override readonly onModelAdded = modelAdded.event;
-				override readonly onModelLanguageChanged = modelLanguageChanged.event;
-				override getModels() { return [...context.models ?? []]; }
-			},
-			new TestConfigurationService({ [EXTENSIONS_AGENTS_WINDOW_MANAGEMENT]: context.managementEnabled ?? true }),
-			telemetryService,
-		));
+					override shouldAutoEnableOnSessionsWindow(manifest: IExtensionManifest) {
+						return listed.has(manifest.name);
+					}
+				})(),
+				new (class extends mock<IExtensionService>() {
+					override readonly onDidChangeExtensionsStatus = statusChanged.event;
+					override getExtensionsStatus() {
+						const statuses: { [id: string]: IExtensionsStatus } = {};
+						for (const extension of context.extensions) {
+							const id = new ExtensionIdentifier(`pub.${extension.name}`);
+							const activationEvent = activated.get(extension.name);
+							statuses[id.value] = upcastPartial<IExtensionsStatus>({
+								id,
+								activationTimes:
+									activationEvent === undefined
+										? undefined
+										: new ActivationTimes(0, 0, 0, { startup: false, extensionId: id, activationEvent })
+							});
+						}
+						return statuses;
+					}
+				})(),
+				new (class extends mock<ILanguageModelToolsService>() {
+					override readonly onDidInvokeTool = toolInvoked.event;
+					override getTool(id: string) {
+						return tools.get(id);
+					}
+				})(),
+				new (class extends mock<IModelService>() {
+					override readonly onModelAdded = modelAdded.event;
+					override readonly onModelLanguageChanged = modelLanguageChanged.event;
+					override getModels() {
+						return [...(context.models ?? [])];
+					}
+				})(),
+				new TestConfigurationService({ [EXTENSIONS_AGENTS_WINDOW_MANAGEMENT]: context.managementEnabled ?? true }),
+				telemetryService
+			)
+		);
 
 		return {
 			events: telemetryService.events,
@@ -126,24 +155,33 @@ suite('AgentsWindowExtensionAutoEnablementTelemetry', () => {
 				activated.set(name, activationEvent);
 				statusChanged.fire([new ExtensionIdentifier(`pub.${name}`)]);
 			},
-			invokeTool: (name: string) => toolInvoked.fire({ toolId: `${name}.tool`, sessionResource: undefined, requestId: undefined, subagentInvocationId: undefined }),
+			invokeTool: (name: string) =>
+				toolInvoked.fire({ toolId: `${name}.tool`, sessionResource: undefined, requestId: undefined, subagentInvocationId: undefined }),
 			openModel: (languageId: string) => modelAdded.fire(aModel(languageId)),
-			changeLanguage: (languageId: string) => modelLanguageChanged.fire({ model: aModel(languageId), oldLanguageId: 'plaintext' }),
+			changeLanguage: (languageId: string) => modelLanguageChanged.fire({ model: aModel(languageId), oldLanguageId: 'plaintext' })
 		};
 	}
 
 	test('logs how enabled candidates were enabled and each way they are used, once per window', () => {
 		const telemetry = createTelemetry({
 			extensions: [
-				{ name: 'auto', contributes: { languageModelTools: [{}], languages: [{ id: 'autoLanguage' }] }, enablementState: EnablementState.EnabledGlobally },
-				{ name: 'user', contributes: { chatSkills: [{}], grammars: [{ language: 'userLanguage' }] }, enablementState: EnablementState.EnabledWorkspace },
+				{
+					name: 'auto',
+					contributes: { languageModelTools: [{}], languages: [{ id: 'autoLanguage' }] },
+					enablementState: EnablementState.EnabledGlobally
+				},
+				{
+					name: 'user',
+					contributes: { chatSkills: [{}], grammars: [{ language: 'userLanguage' }] },
+					enablementState: EnablementState.EnabledWorkspace
+				},
 				{ name: 'disabled', contributes: { languageModelTools: [{}] }, enablementState: EnablementState.DisabledWorkspace },
 				{ name: 'unrelated', contributes: { languageModelTools: [{}] }, enablementState: EnablementState.EnabledGlobally, candidate: false },
-				{ name: 'listed', contributes: { commands: [{}] }, enablementState: EnablementState.EnabledGlobally, candidate: false, listed: true },
+				{ name: 'listed', contributes: { commands: [{}] }, enablementState: EnablementState.EnabledGlobally, candidate: false, listed: true }
 			],
 			// Used before the contribution started.
 			activated: new Map([['auto', 'onLanguageModelTool:auto.tool']]),
-			models: [aModel('userLanguage')],
+			models: [aModel('userLanguage')]
 		});
 
 		telemetry.invokeTool('auto');
@@ -156,10 +194,16 @@ suite('AgentsWindowExtensionAutoEnablementTelemetry', () => {
 		telemetry.activate('user', '*');
 		telemetry.activate('disabled', 'onStartupFinished');
 
-		const used = (extensionId: string, enabledBy: string, usage: string, activationEvent = 'none') => ({ eventName: 'agentsWindowAutoEnableCandidateUsed', data: { extensionId, enabledBy, usage, activationEvent } });
+		const used = (extensionId: string, enabledBy: string, usage: string, activationEvent = 'none') => ({
+			eventName: 'agentsWindowAutoEnableCandidateUsed',
+			data: { extensionId, enabledBy, usage, activationEvent }
+		});
 		assert.deepStrictEqual(telemetry.events, [
 			TRIGGER,
-			{ eventName: 'agentsWindowAutoEnableCandidateEnabled', data: { extensionId: 'pub.auto', enabledBy: 'automatic', suggestedContributions: 'languageModelTools' } },
+			{
+				eventName: 'agentsWindowAutoEnableCandidateEnabled',
+				data: { extensionId: 'pub.auto', enabledBy: 'automatic', suggestedContributions: 'languageModelTools' }
+			},
 			{ eventName: 'agentsWindowAutoEnableCandidateEnabled', data: { extensionId: 'pub.user', enabledBy: 'user', suggestedContributions: 'chatSkills' } },
 			{ eventName: 'agentsWindowAutoEnableCandidateEnabled', data: { extensionId: 'pub.listed', enabledBy: 'automatic', suggestedContributions: '' } },
 			used('pub.auto', 'automatic', 'activated', 'onLanguageModelTool'),
@@ -167,7 +211,7 @@ suite('AgentsWindowExtensionAutoEnablementTelemetry', () => {
 			used('pub.auto', 'automatic', 'toolInvoked'),
 			used('pub.listed', 'automatic', 'toolInvoked'),
 			used('pub.auto', 'automatic', 'languageUsed'),
-			used('pub.user', 'user', 'activated', '*'),
+			used('pub.user', 'user', 'activated', '*')
 		]);
 	});
 
@@ -178,8 +222,13 @@ suite('AgentsWindowExtensionAutoEnablementTelemetry', () => {
 			control: { extensions: [{ name: 'tools', contributes: tools, enablementState: EnablementState.DisabledWorkspace }] },
 			noCandidates: { extensions: [{ name: 'tools', contributes: tools, enablementState: EnablementState.DisabledWorkspace, candidate: false }] },
 			// Which extensions a treatment lists depends on the arm, so listing extensions doesn't trigger the experiment.
-			onlyListed: { extensions: [{ name: 'tools', contributes: tools, enablementState: EnablementState.EnabledGlobally, candidate: false, listed: true }] },
-			managementDisabled: { extensions: [{ name: 'tools', contributes: tools, enablementState: EnablementState.DisabledByEnvironment }], managementEnabled: false },
+			onlyListed: {
+				extensions: [{ name: 'tools', contributes: tools, enablementState: EnablementState.EnabledGlobally, candidate: false, listed: true }]
+			},
+			managementDisabled: {
+				extensions: [{ name: 'tools', contributes: tools, enablementState: EnablementState.DisabledByEnvironment }],
+				managementEnabled: false
+			}
 		};
 
 		assert.deepStrictEqual(
@@ -189,8 +238,8 @@ suite('AgentsWindowExtensionAutoEnablementTelemetry', () => {
 				control: ['experimentTrigger'],
 				noCandidates: [],
 				onlyListed: ['agentsWindowAutoEnableCandidateEnabled'],
-				managementDisabled: [],
-			},
+				managementDisabled: []
+			}
 		);
 	});
 });

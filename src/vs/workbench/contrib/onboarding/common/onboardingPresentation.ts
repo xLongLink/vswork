@@ -61,7 +61,6 @@ export interface IOnboardingPresentationRegistry {
 }
 
 class OnboardingPresentationRegistry implements IOnboardingPresentationRegistry {
-
 	private readonly _presentations = new Map<string, IOnboardingPresentation>();
 
 	private readonly _onDidChange = new Emitter<void>();

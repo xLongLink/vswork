@@ -31,15 +31,15 @@ import { WindowCanvasEditor } from './windowCanvasEditor.js';
 registerSingleton(IWindowCanvasService, WindowCanvasService, InstantiationType.Delayed);
 
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
-	EditorPaneDescriptor.create(WindowCanvasEditor, WindowCanvasInput.EDITOR_ID, localize('windowCanvas.editor', "Canvas")),
-	[new SyncDescriptor(WindowCanvasInput)],
+	EditorPaneDescriptor.create(WindowCanvasEditor, WindowCanvasInput.EDITOR_ID, localize('windowCanvas.editor', 'Canvas')),
+	[new SyncDescriptor(WindowCanvasInput)]
 );
 
 // Registered here, on every platform, because the window's canvases share the Available group with the active chat's canvases
 for (const menu of [AgentsWindowMenus.SessionsEditorTabsBarAddTabCanvas, AgentsWindowMenus.SessionActivityBarCanvas]) {
-	MenuRegistry.appendMenuGroup(menu, { group: SessionCanvasMenuGroup.Running, title: localize('canvasMenu.running', "Running") });
-	MenuRegistry.appendMenuGroup(menu, { group: SessionCanvasMenuGroup.Available, title: localize('canvasMenu.available', "Available") });
-	MenuRegistry.appendMenuGroup(menu, { group: SessionCanvasMenuGroup.Discover, title: localize('canvasMenu.discover', "Discover More") });
+	MenuRegistry.appendMenuGroup(menu, { group: SessionCanvasMenuGroup.Running, title: localize('canvasMenu.running', 'Running') });
+	MenuRegistry.appendMenuGroup(menu, { group: SessionCanvasMenuGroup.Available, title: localize('canvasMenu.available', 'Available') });
+	MenuRegistry.appendMenuGroup(menu, { group: SessionCanvasMenuGroup.Discover, title: localize('canvasMenu.discover', 'Discover More') });
 }
 
 class WindowCanvasesContribution extends Disposable implements IWorkbenchContribution {
@@ -49,42 +49,51 @@ class WindowCanvasesContribution extends Disposable implements IWorkbenchContrib
 		@IWindowCanvasService canvasService: IWindowCanvasService,
 		@ISessionEditorWorkingSetService workingSetService: ISessionEditorWorkingSetService,
 		@ISessionsHostLayoutService layoutService: ISessionsHostLayoutService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
-		this._register(canvasService.connectWorkingSets({
-			state: workingSetService.restoreState,
-			registerEditorToRetain: input => workingSetService.registerEditorToRetain(input),
-			suppressEditorPartAutoVisibility: () => layoutService.suppressEditorPartAutoVisibility(),
-		}));
+		this._register(
+			canvasService.connectWorkingSets({
+				state: workingSetService.restoreState,
+				registerEditorToRetain: input => workingSetService.registerEditorToRetain(input),
+				suppressEditorPartAutoVisibility: () => layoutService.suppressEditorPartAutoVisibility()
+			})
+		);
 		const available = WindowCanvasesAvailableContext.bindTo(contextKeyService);
 		const registrations = this._register(new DisposableStore());
-		this._register(autorun(reader => {
-			registrations.clear();
-			const canvases = canvasService.canvases.read(reader);
-			available.set(canvases.length > 0);
-			for (const canvas of canvases) {
-				const command = { id: `sessions.windowCanvas.open.${canvas.id}`, title: canvas.title, icon: canvas.icon };
-				registrations.add(CommandsRegistry.registerCommand(command.id, () => canvasService.openCanvas(canvas.id)));
-				for (const menu of [AgentsWindowMenus.SessionsEditorTabsBarAddTabCanvas, AgentsWindowMenus.SessionActivityBarCanvas]) {
-					// The Session Activity Bar of a chat window shares its Canvas submenu, but these canvases show in the main window only.
-					const when = menu === AgentsWindowMenus.SessionActivityBarCanvas ? ContextKeyExpr.and(ChatContextKeys.enabled, IsAuxiliaryWindowContext.toNegated()) : ChatContextKeys.enabled;
-					registrations.add(MenuRegistry.appendMenuItem(menu, { command, group: SessionCanvasMenuGroup.Available, when }));
+		this._register(
+			autorun(reader => {
+				registrations.clear();
+				const canvases = canvasService.canvases.read(reader);
+				available.set(canvases.length > 0);
+				for (const canvas of canvases) {
+					const command = { id: `sessions.windowCanvas.open.${canvas.id}`, title: canvas.title, icon: canvas.icon };
+					registrations.add(CommandsRegistry.registerCommand(command.id, () => canvasService.openCanvas(canvas.id)));
+					for (const menu of [AgentsWindowMenus.SessionsEditorTabsBarAddTabCanvas, AgentsWindowMenus.SessionActivityBarCanvas]) {
+						// The Session Activity Bar of a chat window shares its Canvas submenu, but these canvases show in the main window only.
+						const when =
+							menu === AgentsWindowMenus.SessionActivityBarCanvas
+								? ContextKeyExpr.and(ChatContextKeys.enabled, IsAuxiliaryWindowContext.toNegated())
+								: ChatContextKeys.enabled;
+						registrations.add(MenuRegistry.appendMenuItem(menu, { command, group: SessionCanvasMenuGroup.Available, when }));
+					}
 				}
-			}
-		}));
+			})
+		);
 		const when = ContextKeyExpr.and(ChatContextKeys.enabled, IsSessionsWindowContext, IsAuxiliaryWindowContext.toNegated(), WindowCanvasesAvailableContext);
 		for (const menu of [AgentsWindowMenus.SessionsEditorTabsBarAddTab, AgentsWindowMenus.SessionsEmptyEditorGroupAddTab, Menus.SessionActivityBar]) {
 			const activityBar = menu === Menus.SessionActivityBar;
-			this._register(MenuRegistry.appendMenuItem(menu, {
-				submenu: activityBar ? AgentsWindowMenus.SessionActivityBarCanvas : AgentsWindowMenus.SessionsEditorTabsBarAddTabCanvas,
-				title: localize('windowCanvas.submenu', "Canvas"),
-				icon: Codicon.preview,
-				group: activityBar ? SessionActivityBarGroup.SidePanel : 'navigation',
-				order: 4,
-				when: activityBar ? when : ContextKeyExpr.and(when, IsTopRightEditorGroupContext),
-				toggled: activityBar ? CanvasActivityBarToggledContext : undefined,
-			}));
+			this._register(
+				MenuRegistry.appendMenuItem(menu, {
+					submenu: activityBar ? AgentsWindowMenus.SessionActivityBarCanvas : AgentsWindowMenus.SessionsEditorTabsBarAddTabCanvas,
+					title: localize('windowCanvas.submenu', 'Canvas'),
+					icon: Codicon.preview,
+					group: activityBar ? SessionActivityBarGroup.SidePanel : 'navigation',
+					order: 4,
+					when: activityBar ? when : ContextKeyExpr.and(when, IsTopRightEditorGroupContext),
+					toggled: activityBar ? CanvasActivityBarToggledContext : undefined
+				})
+			);
 		}
 	}
 }

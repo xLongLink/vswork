@@ -77,7 +77,6 @@ let gutterIdSeq = 0;
 
 /** A left-edge handle that opens a list of prompt titles for navigating the transcript. */
 export class PromptTimelineGutterRail extends Disposable implements IPromptTimelineRail {
-
 	private readonly _domNode: HTMLElement;
 	private readonly _rest: HTMLButtonElement;
 	private readonly _list: HTMLElement;
@@ -118,12 +117,14 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 	private readonly _onDidSelect = this._register(new Emitter<string>());
 	readonly onDidSelect: Event<string> = this._onDidSelect.event;
 
-	get domNode(): HTMLElement { return this._domNode; }
+	get domNode(): HTMLElement {
+		return this._domNode;
+	}
 
 	constructor() {
 		super();
 		this._domNode = $('nav.prompt-timeline-rail.prompt-timeline-rail-gutter');
-		this._domNode.setAttribute('aria-label', localize('promptTimeline.gutter.railLabel', "Prompt timeline"));
+		this._domNode.setAttribute('aria-label', localize('promptTimeline.gutter.railLabel', 'Prompt timeline'));
 		this._domNode.setAttribute('role', 'toolbar');
 		this._domNode.setAttribute('aria-orientation', 'vertical');
 
@@ -136,38 +137,56 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 		this._rest.setAttribute('aria-haspopup', 'true');
 		this._rest.setAttribute('aria-expanded', 'false');
 		this._rest.setAttribute('aria-controls', panelId);
-		this._rest.setAttribute('aria-label', localize('promptTimeline.gutter.toggleLabel', "Show prompts"));
+		this._rest.setAttribute('aria-label', localize('promptTimeline.gutter.toggleLabel', 'Show prompts'));
 		this._rest.tabIndex = 0;
 
 		this._list = append(this._domNode, $('.prompt-timeline-gutter-panel'));
 		this._list.id = panelId;
-		this._register(addDisposableListener(this._list, EventType.SCROLL, () => {
-			if (this._loadOlder || this._loadingFromButton) {
-				this._updateOlderHistoryChevron();
-			}
-		}));
+		this._register(
+			addDisposableListener(this._list, EventType.SCROLL, () => {
+				if (this._loadOlder || this._loadingFromButton) {
+					this._updateOlderHistoryChevron();
+				}
+			})
+		);
 		let lastWheelTime = -Infinity;
 		let pagedInGesture = false;
-		this._register(addDisposableListener(this._list, 'wheel', e => {
-			if (e.timeStamp - lastWheelTime > WHEEL_GESTURE_GAP_MS || e.deltaY > 0) {
-				pagedInGesture = false;
-			}
-			lastWheelTime = e.timeStamp;
-			if (!pagedInGesture && this._loadOlder && e.deltaY < 0 && !e.ctrlKey && !e.shiftKey && this._atHistoryStart()) {
-				pagedInGesture = true;
-				void this._requestOlder();
-			}
-		}));
+		this._register(
+			addDisposableListener(this._list, 'wheel', e => {
+				if (e.timeStamp - lastWheelTime > WHEEL_GESTURE_GAP_MS || e.deltaY > 0) {
+					pagedInGesture = false;
+				}
+				lastWheelTime = e.timeStamp;
+				if (!pagedInGesture && this._loadOlder && e.deltaY < 0 && !e.ctrlKey && !e.shiftKey && this._atHistoryStart()) {
+					pagedInGesture = true;
+					void this._requestOlder();
+				}
+			})
+		);
 		let touchY: number | undefined;
-		this._register(addDisposableListener(this._list, 'touchstart', (e: TouchEvent) => {
-			touchY = e.touches.length === 1 ? e.touches[0].clientY : undefined;
-		}, { passive: true }));
-		this._register(addDisposableListener(this._list, 'touchmove', (e: TouchEvent) => {
-			if (touchY !== undefined && e.touches.length === 1 && e.touches[0].clientY > touchY && this._atHistoryStart()) {
-				touchY = undefined;
-				void this._requestOlder();
-			}
-		}, { passive: true }));
+		this._register(
+			addDisposableListener(
+				this._list,
+				'touchstart',
+				(e: TouchEvent) => {
+					touchY = e.touches.length === 1 ? e.touches[0].clientY : undefined;
+				},
+				{ passive: true }
+			)
+		);
+		this._register(
+			addDisposableListener(
+				this._list,
+				'touchmove',
+				(e: TouchEvent) => {
+					if (touchY !== undefined && e.touches.length === 1 && e.touches[0].clientY > touchY && this._atHistoryStart()) {
+						touchY = undefined;
+						void this._requestOlder();
+					}
+				},
+				{ passive: true }
+			)
+		);
 
 		// Mouse: reveal once the pointer rests on the handle, and for as long as it stays over the rail
 		// subtree. The rail element is pointer-transparent (its children opt back in), so `mouseenter`
@@ -177,61 +196,76 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 		// `--prompt-timeline-gutter-handle-*` vars), so they form one contiguous hover region: travelling
 		// between them keeps `relatedTarget` inside the rail and never collapses, which means a leave
 		// here is always a real leave.
-		this._register(addDisposableListener(this._domNode, EventType.MOUSE_OVER, e => {
-			if (this._hovering) {
-				return;
-			}
-			if (this._list.contains(e.target as Node | null)) {
-				// The flyout only takes pointer events while it is revealed, so there is nothing to
-				// wait for: the delay gates the resting handle alone.
-				this._setHovering(true);
-			} else if (!this._hoverReveal.isScheduled()) {
-				// `mouseover` bubbles from every dot the pointer crosses. Restarting the countdown for
-				// each would keep a pointer scrubbing along the dots from ever opening the flyout.
-				this._hoverReveal.schedule();
-			}
-		}));
-		this._register(addDisposableListener(this._domNode, EventType.MOUSE_OUT, (e: MouseEvent) => {
-			if (!this._domNode.contains(e.relatedTarget as Node | null)) {
-				this._setPreview(-1);
-				this._setHovering(false);
-			}
-		}));
+		this._register(
+			addDisposableListener(this._domNode, EventType.MOUSE_OVER, e => {
+				if (this._hovering) {
+					return;
+				}
+				if (this._list.contains(e.target as Node | null)) {
+					// The flyout only takes pointer events while it is revealed, so there is nothing to
+					// wait for: the delay gates the resting handle alone.
+					this._setHovering(true);
+				} else if (!this._hoverReveal.isScheduled()) {
+					// `mouseover` bubbles from every dot the pointer crosses. Restarting the countdown for
+					// each would keep a pointer scrubbing along the dots from ever opening the flyout.
+					this._hoverReveal.schedule();
+				}
+			})
+		);
+		this._register(
+			addDisposableListener(this._domNode, EventType.MOUSE_OUT, (e: MouseEvent) => {
+				if (!this._domNode.contains(e.relatedTarget as Node | null)) {
+					this._setPreview(-1);
+					this._setHovering(false);
+				}
+			})
+		);
 
 		// Keep row and dot feedback paired whichever side of the gutter rail the pointer enters from.
-		this._register(addDisposableListener(this._list, EventType.MOUSE_OVER, e => {
-			const target = e.target as Node | null;
-			const rowIndex = target === null ? -1 : this._rows.findIndex(row => row.container.contains(target));
-			this._setPreview(rowIndex, 'row');
-		}));
+		this._register(
+			addDisposableListener(this._list, EventType.MOUSE_OVER, e => {
+				const target = e.target as Node | null;
+				const rowIndex = target === null ? -1 : this._rows.findIndex(row => row.container.contains(target));
+				this._setPreview(rowIndex, 'row');
+			})
+		);
 
 		// Touch + click + keyboard toggle on the handle (iOS needs both click and tap per Sessions guidance).
 		this._register(Gesture.addTarget(this._rest));
-		this._register(addDisposableListener(this._rest, EventType.CLICK, e => { e.preventDefault(); this._toggleOpen(); }));
-		this._register(addDisposableListener(this._rest, TouchEventType.Tap, () => this._toggleOpen()));
-		this._register(addDisposableListener(this._rest, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			if (event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) {
-				event.preventDefault();
-				event.stopPropagation();
+		this._register(
+			addDisposableListener(this._rest, EventType.CLICK, e => {
+				e.preventDefault();
 				this._toggleOpen();
-			} else if (event.keyCode === KeyCode.UpArrow && this._open && this._rows.length === 0) {
-				event.preventDefault();
-				event.stopPropagation();
-				void this._requestOlder();
-			}
-		}));
+			})
+		);
+		this._register(addDisposableListener(this._rest, TouchEventType.Tap, () => this._toggleOpen()));
+		this._register(
+			addDisposableListener(this._rest, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				if (event.keyCode === KeyCode.Enter || event.keyCode === KeyCode.Space) {
+					event.preventDefault();
+					event.stopPropagation();
+					this._toggleOpen();
+				} else if (event.keyCode === KeyCode.UpArrow && this._open && this._rows.length === 0) {
+					event.preventDefault();
+					event.stopPropagation();
+					void this._requestOlder();
+				}
+			})
+		);
 
 		this._register(addDisposableListener(this._list, EventType.KEY_DOWN, e => this._onListKeyDown(e)));
 
 		// Focus fully leaving the rail collapses the disclosure (covers Shift+Tab off the handle,
 		// Tab past the last row, and tapping elsewhere on touch, where no mouseout fires).
-		this._register(addDisposableListener(this._domNode, EventType.FOCUS_OUT, (e: FocusEvent) => {
-			if (!this._domNode.contains(e.relatedTarget as Node | null)) {
-				this._open = false;
-				this._updateRevealed();
-			}
-		}));
+		this._register(
+			addDisposableListener(this._domNode, EventType.FOCUS_OUT, (e: FocusEvent) => {
+				if (!this._domNode.contains(e.relatedTarget as Node | null)) {
+					this._open = false;
+					this._updateRevealed();
+				}
+			})
+		);
 	}
 
 	private _setHovering(hovering: boolean): void {
@@ -274,24 +308,30 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 			this._historyError?.remove();
 			this._historyError = undefined;
 			this._rest.classList.toggle('has-older-prompts', !!loadOlder);
-			this._rest.ariaDescription = loadOlder ? localize('promptTimeline.gutter.olderPromptsHint', "Press Up Arrow on the first prompt to load earlier prompts.") : null;
+			this._rest.ariaDescription = loadOlder
+				? localize('promptTimeline.gutter.olderPromptsHint', 'Press Up Arrow on the first prompt to load earlier prompts.')
+				: null;
 			this._updateOlderHistoryChevron();
 		}
 	}
 
 	private _createOlderButton(): Button {
-		const label = localize('promptTimeline.gutter.loadEarlier', "Load Earlier Prompts");
+		const label = localize('promptTimeline.gutter.loadEarlier', 'Load Earlier Prompts');
 		const button = this._register(new Button(this._list, { ariaLabel: label, title: label }));
 		button.element.classList.add('prompt-timeline-gutter-older');
 		this._list.prepend(button.element);
-		this._register(addDisposableListener(button.element, EventType.FOCUS, () => {
-			this._open = true;
-			this._updateRevealed();
-		}));
-		this._register(button.onDidClick(() => {
-			button.focus();
-			void this._requestOlder(true);
-		}));
+		this._register(
+			addDisposableListener(button.element, EventType.FOCUS, () => {
+				this._open = true;
+				this._updateRevealed();
+			})
+		);
+		this._register(
+			button.onDidClick(() => {
+				button.focus();
+				void this._requestOlder(true);
+			})
+		);
 		this._register(button.onDidEscape(() => this._close()));
 		return button;
 	}
@@ -339,7 +379,7 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 			if (load === this._loadOlder && !this._store.isDisposed && (this._open || this._hovering)) {
 				this._historyError = $('span.prompt-timeline-gutter-error', { role: 'status' });
 				this._list.prepend(this._historyError);
-				this._historyError.textContent = localize('promptTimeline.gutter.historyError', "Could not load earlier prompts. Try again.");
+				this._historyError.textContent = localize('promptTimeline.gutter.historyError', 'Could not load earlier prompts. Try again.');
 			}
 		} finally {
 			if (this._loadingOlder === load) {
@@ -373,7 +413,7 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 		const dots = restDotCount(count, this._railHeight);
 		for (let i = 0; i < dots; i++) {
 			const dot = append(this._rest, $('.prompt-timeline-gutter-dot'));
-			const tickIndex = dots === count ? i : Math.round(i * (count - 1) / (dots - 1));
+			const tickIndex = dots === count ? i : Math.round((i * (count - 1)) / (dots - 1));
 			this._dots.push(dot);
 			this._dotTicks.push(tickIndex);
 			// Hovering a dot previews the prompt it stands for: the flyout is already revealed by the
@@ -515,8 +555,7 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 				this._list.scrollTop = first.offsetTop - relativeTop;
 			}
 		}
-		const sameStructure = ticks.length === this._rows.length
-			&& ticks.every((t, i) => this._rows[i]?.tick.requestId === t.requestId);
+		const sameStructure = ticks.length === this._rows.length && ticks.every((t, i) => this._rows[i]?.tick.requestId === t.requestId);
 		if (sameStructure) {
 			for (let i = 0; i < ticks.length; i++) {
 				const row = this._rows[i];
@@ -557,15 +596,19 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 		const label = append(jump, $('span.prompt-timeline-gutter-row-label'));
 		const entry: IRowEntry = { tick, container, jump, label };
 		this._renderRow(entry, tick);
-		this._rowDisposables.add(addDisposableListener(jump, EventType.CLICK, () => {
-			this._onDidSelect.fire(entry.tick.requestId);
-			this._close();
-		}));
-		this._rowDisposables.add(addDisposableListener(jump, EventType.FOCUS, () => {
-			this._open = true;
-			this._updateRevealed();
-			this._updateTabStops(this._rows.indexOf(entry));
-		}));
+		this._rowDisposables.add(
+			addDisposableListener(jump, EventType.CLICK, () => {
+				this._onDidSelect.fire(entry.tick.requestId);
+				this._close();
+			})
+		);
+		this._rowDisposables.add(
+			addDisposableListener(jump, EventType.FOCUS, () => {
+				this._open = true;
+				this._updateRevealed();
+				this._updateTabStops(this._rows.indexOf(entry));
+			})
+		);
 		return entry;
 	}
 
@@ -616,16 +659,23 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 		}
 		let nextIndex = currentIndex;
 		switch (event.keyCode) {
-			case KeyCode.DownArrow: nextIndex = Math.min(this._rows.length - 1, currentIndex + 1); break;
+			case KeyCode.DownArrow:
+				nextIndex = Math.min(this._rows.length - 1, currentIndex + 1);
+				break;
 			case KeyCode.UpArrow:
 				if (currentIndex === 0) {
 					void this._requestOlder();
 				}
 				nextIndex = Math.max(0, currentIndex - 1);
 				break;
-			case KeyCode.Home: nextIndex = 0; break;
-			case KeyCode.End: nextIndex = this._rows.length - 1; break;
-			default: return;
+			case KeyCode.Home:
+				nextIndex = 0;
+				break;
+			case KeyCode.End:
+				nextIndex = this._rows.length - 1;
+				break;
+			default:
+				return;
 		}
 		event.preventDefault();
 		event.stopPropagation();
@@ -674,5 +724,4 @@ export class PromptTimelineGutterRail extends Disposable implements IPromptTimel
 			this._domNode.classList.toggle('overflowing', width < MIN_HOST_WIDTH);
 		}
 	}
-
 }

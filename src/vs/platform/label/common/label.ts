@@ -12,7 +12,6 @@ import { IWorkspace, ISingleFolderWorkspaceIdentifier, IWorkspaceIdentifier } fr
 export const ILabelService = createDecorator<ILabelService>('labelService');
 
 export interface ILabelService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -28,7 +27,10 @@ export interface ILabelService {
 	 * Gets the label of a workspace. With `withLocation`, the label of a single folder
 	 * is followed by the location label of the folder (see `getFolderLocationLabel`), if there is one.
 	 */
-	getWorkspaceLabel(workspace: (IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | URI | IWorkspace), options?: { verbose?: Verbosity; withLocation?: boolean }): string;
+	getWorkspaceLabel(
+		workspace: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier | URI | IWorkspace,
+		options?: { verbose?: Verbosity; withLocation?: boolean }
+	): string;
 	/**
 	 * Gets the label of the alternate location the folder is at, or `undefined` if there is none.
 	 */

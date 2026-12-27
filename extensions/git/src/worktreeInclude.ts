@@ -24,7 +24,13 @@ export function sanitizeWorktreeIncludePatterns(patterns: readonly string[]): st
  * @param excludedFolders Repository-relative folders already symlinked into the worktree.
  * @returns Repository-relative, forward-slash paths (files and folders) to copy.
  */
-export function resolveWorktreeIncludePaths(ignoredOutput: string, includedOutput: string, directoryOutput: string | undefined, worktreeOutput: string, excludedFolders: readonly string[] = []): string[] {
+export function resolveWorktreeIncludePaths(
+	ignoredOutput: string,
+	includedOutput: string,
+	directoryOutput: string | undefined,
+	worktreeOutput: string,
+	excludedFolders: readonly string[] = []
+): string[] {
 	const ignoredFiles = splitNulSeparated(ignoredOutput);
 	if (ignoredFiles.length === 0) {
 		return [];
@@ -41,7 +47,7 @@ export function resolveWorktreeIncludePaths(ignoredOutput: string, includedOutpu
 	const includedFiles = new Set(splitNulSeparated(includedOutput));
 	const wholeDirectories = new Set(splitNulSeparated(directoryOutput).filter(entry => entry.endsWith('/')));
 	const worktreeFiles = new Set(splitNulSeparated(worktreeOutput));
-	const excludedDirectories = new Set(excludedFolders.map(folder => folder.endsWith('/') ? folder : `${folder}/`));
+	const excludedDirectories = new Set(excludedFolders.map(folder => (folder.endsWith('/') ? folder : `${folder}/`)));
 
 	// Every ancestor directory of a tracked path, with the trailing `/` used
 	// by `git ls-files --directory`, so a source path can be checked against
@@ -58,7 +64,11 @@ export function resolveWorktreeIncludePaths(ignoredOutput: string, includedOutpu
 	const matchedFiles: string[] = [];
 	const nonCollapsibleDirectories = new Set<string>();
 	for (const file of ignoredFiles) {
-		if (includedFiles.has(file) && findContainingDirectory(file, excludedDirectories) === undefined && !hasWorktreePathCollision(file, worktreeFiles, worktreeDirectories)) {
+		if (
+			includedFiles.has(file) &&
+			findContainingDirectory(file, excludedDirectories) === undefined &&
+			!hasWorktreePathCollision(file, worktreeFiles, worktreeDirectories)
+		) {
 			matchedFiles.push(file);
 		} else if (wholeDirectories.size > 0) {
 			const containingDirectory = findContainingDirectory(file, wholeDirectories);
@@ -89,14 +99,10 @@ export function resolveWorktreeIncludePaths(ignoredOutput: string, includedOutpu
 		}
 	}
 
-	const filePaths = collapsedDirectories.size > 0
-		? matchedFiles.filter(file => findContainingDirectory(file, collapsedDirectories) === undefined)
-		: matchedFiles;
+	const filePaths =
+		collapsedDirectories.size > 0 ? matchedFiles.filter(file => findContainingDirectory(file, collapsedDirectories) === undefined) : matchedFiles;
 
-	return [
-		...Array.from(collapsedDirectories, dir => dir.slice(0, -1)),
-		...filePaths
-	];
+	return [...Array.from(collapsedDirectories, dir => dir.slice(0, -1)), ...filePaths];
 }
 
 function splitNulSeparated(output: string | undefined): string[] {

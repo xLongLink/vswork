@@ -16,7 +16,7 @@ suite('HTMLFileSystemProvider', () => {
 	test('resolves registered and nested directory handles', async () => {
 		const nestedHandle = upcastPartial<FileSystemDirectoryHandle>({
 			kind: 'directory',
-			name: 'nested',
+			name: 'nested'
 		});
 		const rootHandle = upcastPartial<FileSystemDirectoryHandle>({
 			kind: 'directory',
@@ -26,17 +26,20 @@ suite('HTMLFileSystemProvider', () => {
 					return nestedHandle;
 				}
 				throw new DOMException('Not found', 'NotFoundError');
-			},
+			}
 		});
 		const provider = disposables.add(new HTMLFileSystemProvider(undefined, 'test', new NullLogService()));
 		const rootResource = await provider.registerDirectoryHandle(rootHandle);
 
-		assert.deepStrictEqual({
-			root: await provider.getDirectoryHandle(rootResource) === rootHandle,
-			nested: await provider.getDirectoryHandle(joinPath(rootResource, nestedHandle.name)) === nestedHandle,
-		}, {
-			root: true,
-			nested: true,
-		});
+		assert.deepStrictEqual(
+			{
+				root: (await provider.getDirectoryHandle(rootResource)) === rootHandle,
+				nested: (await provider.getDirectoryHandle(joinPath(rootResource, nestedHandle.name))) === nestedHandle
+			},
+			{
+				root: true,
+				nested: true
+			}
+		);
 	});
 });

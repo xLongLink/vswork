@@ -97,7 +97,6 @@ export interface IChatWidgetRevealer {
 }
 
 export interface IChatWidgetService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -155,9 +154,19 @@ export interface IChatWidgetService {
 	getAllWidgets(): ReadonlyArray<IChatWidget>;
 	getWidgetByInputUri(uri: URI): IChatWidget | undefined;
 	/** Opens or reveals a session, retaining its model while moving it between widgets. */
-	openSession(sessionResource: URI, target?: typeof ChatViewPaneTarget, options?: IChatEditorOptions, token?: CancellationToken): Promise<IChatWidget | undefined>;
+	openSession(
+		sessionResource: URI,
+		target?: typeof ChatViewPaneTarget,
+		options?: IChatEditorOptions,
+		token?: CancellationToken
+	): Promise<IChatWidget | undefined>;
 	openSession(sessionResource: URI, target?: PreferredGroup, options?: IChatEditorOptions, token?: CancellationToken): Promise<IChatWidget | undefined>;
-	openSession(sessionResource: URI, target?: typeof ChatViewPaneTarget | PreferredGroup, options?: IChatEditorOptions, token?: CancellationToken): Promise<IChatWidget | undefined>;
+	openSession(
+		sessionResource: URI,
+		target?: typeof ChatViewPaneTarget | PreferredGroup,
+		options?: IChatEditorOptions,
+		token?: CancellationToken
+	): Promise<IChatWidget | undefined>;
 
 	getWidgetBySessionResource(sessionResource: URI, options?: { readonly preferInputRequests?: boolean }): IChatWidget | undefined;
 
@@ -779,7 +788,6 @@ export interface IChatAttachmentTarget {
  * pipeline does not depend on {@link IChatWidget}.
  */
 export interface IChatPasteTarget extends IChatAttachmentTarget {
-
 	/** Scopes resources created for this input, so they are cleaned up with the session. */
 	readonly sessionResource: URI;
 
@@ -793,7 +801,9 @@ export interface IChatPasteTarget extends IChatAttachmentTarget {
 	 * range, which the copy leaves out. `undefined` when the input does not
 	 * show attachments inline.
 	 */
-	getCopiedInlinePrompt?(ranges: readonly IRange[]): { readonly text: string; readonly references: readonly IDynamicVariable[]; readonly excludedAttachmentIds: ReadonlySet<string> } | undefined;
+	getCopiedInlinePrompt?(
+		ranges: readonly IRange[]
+	): { readonly text: string; readonly references: readonly IDynamicVariable[]; readonly excludedAttachmentIds: ReadonlySet<string> } | undefined;
 
 	removeAttachments(ids: readonly string[]): void;
 

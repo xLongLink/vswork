@@ -12,7 +12,12 @@ import { TextModel } from '../../../common/model/textModel.js';
 import { IModelContentChangedEvent } from '../../../common/textModelEvents.js';
 import { createTextModel } from '../testTextModel.js';
 
-export function testApplyEditsWithSyncedModels(original: string[], edits: ISingleEditOperation[], expected: string[], inputEditsAreInvalid: boolean = false): void {
+export function testApplyEditsWithSyncedModels(
+	original: string[],
+	edits: ISingleEditOperation[],
+	expected: string[],
+	inputEditsAreInvalid: boolean = false
+): void {
 	const originalStr = original.join('\n');
 	const expectedStr = expected.join('\n');
 
@@ -55,7 +60,9 @@ const enum AssertDocumentLineMappingDirection {
 function assertOneDirectionLineMapping(model: TextModel, direction: AssertDocumentLineMappingDirection, msg: string): void {
 	const allText = model.getValue();
 
-	let line = 1, column = 1, previousIsCarriageReturn = false;
+	let line = 1,
+		column = 1,
+		previousIsCarriageReturn = false;
 	for (let offset = 0; offset <= allText.length; offset++) {
 		// The position coordinate system cannot express the position between \r and \n
 		const position: Position = new Position(line, column + (previousIsCarriageReturn ? -1 : 0));
@@ -77,7 +84,7 @@ function assertOneDirectionLineMapping(model: TextModel, direction: AssertDocume
 			column++;
 		}
 
-		previousIsCarriageReturn = (allText.charAt(offset) === '\r');
+		previousIsCarriageReturn = allText.charAt(offset) === '\r';
 	}
 }
 
@@ -86,8 +93,11 @@ function assertLineMapping(model: TextModel, msg: string): void {
 	assertOneDirectionLineMapping(model, AssertDocumentLineMappingDirection.OffsetToPosition, msg);
 }
 
-
-export function assertSyncedModels(text: string, callback: (model: TextModel, assertMirrorModels: () => void) => void, setup: ((model: TextModel) => void) | null = null): void {
+export function assertSyncedModels(
+	text: string,
+	callback: (model: TextModel, assertMirrorModels: () => void) => void,
+	setup: ((model: TextModel) => void) | null = null
+): void {
 	const model = createTextModel(text);
 	model.setEOL(EndOfLineSequence.LF);
 	assertLineMapping(model, 'model');

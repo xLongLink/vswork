@@ -32,29 +32,37 @@ suite('TerminalTelemetryContribution', () => {
 		let telemetryEvents = 0;
 
 		const timeApi = captureGlobalTimeApi();
-		store.add(pushGlobalTimeApi({
-			...timeApi,
-			setTimeout: (_handler, timeout) => {
-				scheduledTimeout = timeout;
-				return timeoutHandle;
-			},
-			clearTimeout: handle => clearedTimeout = handle,
-		}));
+		store.add(
+			pushGlobalTimeApi({
+				...timeApi,
+				setTimeout: (_handler, timeout) => {
+					scheduledTimeout = timeout;
+					return timeoutHandle;
+				},
+				clearTimeout: handle => (clearedTimeout = handle)
+			})
+		);
 
 		const terminalService = upcastPartial<ITerminalService>({
 			onDidCreateInstance: onDidCreateInstance.event,
-			onAnyInstanceShellTypeChanged: onAnyInstanceShellTypeChanged.event,
+			onAnyInstanceShellTypeChanged: onAnyInstanceShellTypeChanged.event
 		});
 		const lifecycleService = upcastPartial<ILifecycleService>({ onWillShutdown: onWillShutdown.event });
 		const terminalEditorService = upcastPartial<ITerminalEditorService>({
-			getInputFromResource: () => { throw new Error('Not an editor terminal'); },
+			getInputFromResource: () => {
+				throw new Error('Not an editor terminal');
+			}
 		});
 		const telemetryService = upcastPartial<ITelemetryService>({
-			publicLog2: () => { telemetryEvents++; },
+			publicLog2: () => {
+				telemetryEvents++;
+			}
 		});
 		const configurationService = new TestConfigurationService();
 		store.add(configurationService.onDidChangeConfigurationEmitter);
-		const contribution = store.add(new TerminalTelemetryContribution(lifecycleService, terminalService, terminalEditorService, configurationService, telemetryService));
+		const contribution = store.add(
+			new TerminalTelemetryContribution(lifecycleService, terminalService, terminalEditorService, configurationService, telemetryService)
+		);
 
 		const instance = upcastPartial<ITerminalInstance>({
 			resource: URI.parse('terminal:test'),
@@ -66,7 +74,7 @@ suite('TerminalTelemetryContribution', () => {
 			hasRemoteAuthority: false,
 			usedShellIntegrationInjection: false,
 			shellIntegrationInjectionFailureReason: undefined,
-			sessionId: 'test',
+			sessionId: 'test'
 		});
 
 		onDidCreateInstance.fire(instance);
@@ -74,11 +82,14 @@ suite('TerminalTelemetryContribution', () => {
 		await Promise.resolve();
 		await Promise.resolve();
 
-		assert.deepStrictEqual({ scheduledTimeout, clearedTimeout, telemetryEvents }, {
-			scheduledTimeout: 10_000,
-			clearedTimeout: timeoutHandle,
-			telemetryEvents: 1,
-		});
+		assert.deepStrictEqual(
+			{ scheduledTimeout, clearedTimeout, telemetryEvents },
+			{
+				scheduledTimeout: 10_000,
+				clearedTimeout: timeoutHandle,
+				telemetryEvents: 1
+			}
+		);
 
 		scheduledTimeout = undefined;
 		clearedTimeout = undefined;
@@ -88,10 +99,13 @@ suite('TerminalTelemetryContribution', () => {
 		await Promise.resolve();
 		await Promise.resolve();
 
-		assert.deepStrictEqual({ scheduledTimeout, clearedTimeout, telemetryEvents }, {
-			scheduledTimeout: 10_000,
-			clearedTimeout: timeoutHandle,
-			telemetryEvents: 1,
-		});
+		assert.deepStrictEqual(
+			{ scheduledTimeout, clearedTimeout, telemetryEvents },
+			{
+				scheduledTimeout: 10_000,
+				clearedTimeout: timeoutHandle,
+				telemetryEvents: 1
+			}
+		);
 	});
 });

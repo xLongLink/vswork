@@ -35,7 +35,6 @@ import { ISessionsTasksService, ISessionTaskWithTarget } from '../../browser/ses
 const titleBarCenterRightMenu = MenuId.for('SessionsTitleBarCenterRight');
 
 suite('RunScriptContribution', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('contributes run dropdown to TitleBarCenterRight before Open in VS Code', () => {
@@ -47,32 +46,57 @@ suite('RunScriptContribution', () => {
 		assert.strictEqual(runAction.order, 6);
 	});
 
-	test('the dropdown\'s configure actions are registered once, statically: switching between sessions with different tasks leaves every menu alone', async () => {
+	test(`the dropdown's configure actions are registered once, statically: switching between sessions with different tasks leaves every menu alone`, async () => {
 		const store = new DisposableStore();
-		const makeSession = (workingDirectory: URI | undefined) => ({ activeChat: constObservable({ workspace: constObservable({ folders: [{ root: URI.file('/r'), workingDirectory }] }) }) }) as unknown as ITestSessionWithChat;
+		const makeSession = (workingDirectory: URI | undefined) =>
+			({
+				activeChat: constObservable({ workspace: constObservable({ folders: [{ root: URI.file('/r'), workingDirectory }] }) })
+			}) as unknown as ITestSessionWithChat;
 		const withTasks = makeSession(URI.file('/r'));
 		const withoutTasks = makeSession(undefined);
 		const active = observableValue<ITestSessionWithChat | undefined>('active', withTasks);
-		const tasksOf = (session: ITestSessionWithChat) => session === withTasks ? [{ task: { label: 'build', type: 'shell' }, target: 'workspace' }] as unknown as readonly ISessionTaskWithTarget[] : [];
+		const tasksOf = (session: ITestSessionWithChat) =>
+			session === withTasks ? ([{ task: { label: 'build', type: 'shell' }, target: 'workspace' }] as unknown as readonly ISessionTaskWithTarget[]) : [];
 		const instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(ISessionsManagementService, new class extends mock<ISessionsManagementService>() { });
+		instantiationService.stub(ISessionsManagementService, new (class extends mock<ISessionsManagementService>() {})());
 		instantiationService.stub(IFocusedSessionHostService, focusedSessionHostServiceOf(active));
-		instantiationService.stub(ISessionsTasksService, new class extends mock<ISessionsTasksService>() {
-			override getSessionTasks(chat: ISession | IChat) { return constObservable(tasksOf(chat === withTasks.activeChat.get() ? withTasks : withoutTasks)); }
-			override getPinnedTaskLabel() { return constObservable(undefined); }
-			override getBrowserUrl() { return constObservable(undefined); }
-			override getPinnedBrowser() { return constObservable(false); }
-		});
-		instantiationService.stub(IActionViewItemService, new class extends mock<IActionViewItemService>() { override register() { return toDisposable(() => { }); } });
-		instantiationService.stub(IKeybindingService, new class extends mock<IKeybindingService>() { });
-		instantiationService.stub(IQuickInputService, new class extends mock<IQuickInputService>() { });
-		instantiationService.stub(IWorkbenchLayoutService, new class extends mock<IWorkbenchLayoutService>() { });
-		instantiationService.stub(ITelemetryService, new class extends mock<ITelemetryService>() { });
-		instantiationService.stub(IChatWidgetService, new class extends mock<IChatWidgetService>() { });
-		instantiationService.stub(ICommandService, new class extends mock<ICommandService>() { });
+		instantiationService.stub(
+			ISessionsTasksService,
+			new (class extends mock<ISessionsTasksService>() {
+				override getSessionTasks(chat: ISession | IChat) {
+					return constObservable(tasksOf(chat === withTasks.activeChat.get() ? withTasks : withoutTasks));
+				}
+				override getPinnedTaskLabel() {
+					return constObservable(undefined);
+				}
+				override getBrowserUrl() {
+					return constObservable(undefined);
+				}
+				override getPinnedBrowser() {
+					return constObservable(false);
+				}
+			})()
+		);
+		instantiationService.stub(
+			IActionViewItemService,
+			new (class extends mock<IActionViewItemService>() {
+				override register() {
+					return toDisposable(() => {});
+				}
+			})()
+		);
+		instantiationService.stub(IKeybindingService, new (class extends mock<IKeybindingService>() {})());
+		instantiationService.stub(IQuickInputService, new (class extends mock<IQuickInputService>() {})());
+		instantiationService.stub(IWorkbenchLayoutService, new (class extends mock<IWorkbenchLayoutService>() {})());
+		instantiationService.stub(ITelemetryService, new (class extends mock<ITelemetryService>() {})());
+		instantiationService.stub(IChatWidgetService, new (class extends mock<IChatWidgetService>() {})());
+		instantiationService.stub(ICommandService, new (class extends mock<ICommandService>() {})());
 		const menuChanges: string[] = [];
 		store.add(MenuRegistry.onDidChangeMenu(() => menuChanges.push('changed')));
-		const dropdownItems = () => MenuRegistry.getMenuItems(RunScriptDropdownMenuId).filter(isIMenuItem).map(item => ({ id: item.command.id, group: item.group, order: item.order, when: item.when?.serialize() }));
+		const dropdownItems = () =>
+			MenuRegistry.getMenuItems(RunScriptDropdownMenuId)
+				.filter(isIMenuItem)
+				.map(item => ({ id: item.command.id, group: item.group, order: item.order, when: item.when?.serialize() }));
 
 		store.add(instantiationService.createInstance(RunScriptContribution));
 		await timeout(0);
@@ -83,14 +107,17 @@ suite('RunScriptContribution', () => {
 		active.set(withoutTasks, undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({ items: before, same: dropdownItems(), menuChangesAfterSwitching: menuChanges.length - initialChanges }, {
-			items: [
-				{ id: 'workbench.action.agentSessions.configureDefaultRunAction', group: '1_configure', order: 0, when: undefined },
-				{ id: 'workbench.action.agentSessions.generateRunAction', group: '1_configure', order: 1, when: undefined },
-			],
-			same: before,
-			menuChangesAfterSwitching: 0,
-		});
+		assert.deepStrictEqual(
+			{ items: before, same: dropdownItems(), menuChangesAfterSwitching: menuChanges.length - initialChanges },
+			{
+				items: [
+					{ id: 'workbench.action.agentSessions.configureDefaultRunAction', group: '1_configure', order: 0, when: undefined },
+					{ id: 'workbench.action.agentSessions.generateRunAction', group: '1_configure', order: 1, when: undefined }
+				],
+				same: before,
+				menuChangesAfterSwitching: 0
+			}
+		);
 		store.dispose();
 	});
 });

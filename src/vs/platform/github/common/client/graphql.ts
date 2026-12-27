@@ -19,12 +19,8 @@ export interface GraphQLResponse {
 }
 
 const parseRequest = parse.object<GraphQLRequest>({
-	query: parse.refine(
-		parse.nonEmptyString,
-		query => query.trim().length > 0,
-		'Expected a GraphQL document'
-	),
-	variables: parse.optional(parse.jsonObject),
+	query: parse.refine(parse.nonEmptyString, query => query.trim().length > 0, 'Expected a GraphQL document'),
+	variables: parse.optional(parse.jsonObject)
 });
 
 /** Selectors and extensions could change the executed operation independently of the query prefix. */
@@ -39,8 +35,8 @@ export function parseGraphQLRequest(value: unknown): GraphQLRequest {
 const parseError = parse.object<GitHubGraphQLError>({
 	message: parse.optional(parse.string),
 	type: parse.optional(parse.string),
-	path: parse.optional(parse.arrayOf(value => typeof value === 'string' ? parse.string(value) : parse.nonNegativeInteger(value))),
-	extensions: parse.optional(parse.object({ code: parse.optional(parse.string) })),
+	path: parse.optional(parse.arrayOf(value => (typeof value === 'string' ? parse.string(value) : parse.nonNegativeInteger(value)))),
+	extensions: parse.optional(parse.object({ code: parse.optional(parse.string) }))
 });
 
 function assertGraphQLError(value: unknown): asserts value is GitHubGraphQLError {
@@ -49,10 +45,12 @@ function assertGraphQLError(value: unknown): asserts value is GitHubGraphQLError
 
 const parseResponse = parse.object({
 	data: (value: unknown) => value,
-	errors: parse.optional(parse.arrayOf(value => {
-		assertGraphQLError(value);
-		return value;
-	})),
+	errors: parse.optional(
+		parse.arrayOf(value => {
+			assertGraphQLError(value);
+			return value;
+		})
+	)
 });
 
 /** Retains partial data and full error objects for legacy callers and transport quota processing. */
@@ -84,11 +82,21 @@ export function getGraphQLErrorKind(errors: readonly GitHubGraphQLError[]): Requ
 						: 'server';
 }
 
-export function throwGraphQLErrors(errors: readonly GitHubGraphQLError[], statusCode: number, responseBody?: string, responseMetadata?: GitHubResponseMetadata): void {
+export function throwGraphQLErrors(
+	errors: readonly GitHubGraphQLError[],
+	statusCode: number,
+	responseBody?: string,
+	responseMetadata?: GitHubResponseMetadata
+): void {
 	if (errors.length > 0) {
 		throw new GitHubRequestError(
 			`GitHub GraphQL request failed: ${errors.map(error => error.message ?? error.type ?? 'unknown error').join('; ')}`,
-			getGraphQLErrorKind(errors), statusCode, responseBody, errors, undefined, responseMetadata,
+			getGraphQLErrorKind(errors),
+			statusCode,
+			responseBody,
+			errors,
+			undefined,
+			responseMetadata
 		);
 	}
 }

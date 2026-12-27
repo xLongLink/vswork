@@ -33,48 +33,60 @@ suite('AutomaticPortForwarding', () => {
 			tunnelLocalPort: 8080,
 			localAddress: 'localhost:8080',
 			privacy: TunnelPrivacyId.Private,
-			dispose: async () => { },
+			dispose: async () => {}
 		};
 		const elevatedTunnel: RemoteTunnel = { ...tunnel, tunnelLocalPort: 80, localAddress: 'localhost:80' };
 		const prompts: Parameters<INotificationService['prompt']>[] = [];
-		const notificationService = store.add(new class extends NotificationService {
-			override prompt(...args: Parameters<INotificationService['prompt']>) {
-				prompts.push(args);
-				return super.prompt(...args);
-			}
-		}(store.add(new InMemoryStorageService())));
-		store.add(toDisposable(() => {
-			for (const notification of [...notificationService.model.notifications]) {
-				notification.close();
-			}
-		}));
-		const forwarded: Parameters<IRemoteExplorerService['forward']>[0][] = [];
-		const action = store.add(new OnAutoForwardedAction(
-			notificationService,
-			new class extends mock<IRemoteExplorerService>() {
-				override readonly tunnelModel = new class extends mock<TunnelModel>() {
-					override async getAttributes() {
-						return new Map([[80, { label, onAutoForward: undefined, elevateIfNeeded: undefined, requireLocalPort: undefined, protocol: undefined }]]);
-					}
-				};
-				override async close(): Promise<void> { }
-				override async forward(properties: Parameters<IRemoteExplorerService['forward']>[0]) {
-					forwarded.push(properties);
-					return elevatedTunnel;
+		const notificationService = store.add(
+			new (class extends NotificationService {
+				override prompt(...args: Parameters<INotificationService['prompt']>) {
+					prompts.push(args);
+					return super.prompt(...args);
 				}
-			},
-			new class extends mock<IOpenerService>() { },
-			new class extends mock<IExternalUriOpenerService>() { },
-			new class extends mock<ITunnelService>() {
-				override readonly canElevate = true;
-				override isPortPrivileged(port: number): boolean { return port < 1024; }
-			},
-			new class extends mock<IHostService>() {
-				override async hadLastFocus(): Promise<boolean> { return true; }
-			},
-			new NullLogService(),
-			store.add(new MockContextKeyService()),
-		));
+			})(store.add(new InMemoryStorageService()))
+		);
+		store.add(
+			toDisposable(() => {
+				for (const notification of [...notificationService.model.notifications]) {
+					notification.close();
+				}
+			})
+		);
+		const forwarded: Parameters<IRemoteExplorerService['forward']>[0][] = [];
+		const action = store.add(
+			new OnAutoForwardedAction(
+				notificationService,
+				new (class extends mock<IRemoteExplorerService>() {
+					override readonly tunnelModel = new (class extends mock<TunnelModel>() {
+						override async getAttributes() {
+							return new Map([
+								[80, { label, onAutoForward: undefined, elevateIfNeeded: undefined, requireLocalPort: undefined, protocol: undefined }]
+							]);
+						}
+					})();
+					override async close(): Promise<void> {}
+					override async forward(properties: Parameters<IRemoteExplorerService['forward']>[0]) {
+						forwarded.push(properties);
+						return elevatedTunnel;
+					}
+				})(),
+				new (class extends mock<IOpenerService>() {})(),
+				new (class extends mock<IExternalUriOpenerService>() {})(),
+				new (class extends mock<ITunnelService>() {
+					override readonly canElevate = true;
+					override isPortPrivileged(port: number): boolean {
+						return port < 1024;
+					}
+				})(),
+				new (class extends mock<IHostService>() {
+					override async hadLastFocus(): Promise<boolean> {
+						return true;
+					}
+				})(),
+				new NullLogService(),
+				store.add(new MockContextKeyService())
+			)
+		);
 
 		await action.doAction([tunnel]);
 		const initial = notificationService.model.notifications[0].message;
@@ -83,29 +95,37 @@ suite('AutomaticPortForwarding', () => {
 		await elevateChoice.run();
 		const elevated = notificationService.model.notifications[0].message;
 
-		assert.deepStrictEqual({
-			notificationCount: notificationService.model.notifications.length,
-			initialLinks: initial.linkedText.nodes.filter(node => typeof node !== 'string'),
-			elevatedText: elevated.linkedText.toString(),
-			elevatedLinks: elevated.linkedText.nodes.filter(node => typeof node !== 'string'),
-			forwarded: forwarded.map(properties => ({ remote: properties.remote, local: properties.local, elevateIfNeeded: properties.elevateIfNeeded })),
-		}, {
-			notificationCount: 1,
-			initialLinks: [{ label: 'See all forwarded ports', href: `command:${TunnelPanel.ID}.focus` }],
-			elevatedText: `Your application (${label}) running on port 80 is available.  See all forwarded ports`,
-			elevatedLinks: [{ label: 'See all forwarded ports', href: `command:${TunnelPanel.ID}.focus` }],
-			forwarded: [{ remote: { host: 'localhost', port: 80 }, local: 80, elevateIfNeeded: true }],
-		});
+		assert.deepStrictEqual(
+			{
+				notificationCount: notificationService.model.notifications.length,
+				initialLinks: initial.linkedText.nodes.filter(node => typeof node !== 'string'),
+				elevatedText: elevated.linkedText.toString(),
+				elevatedLinks: elevated.linkedText.nodes.filter(node => typeof node !== 'string'),
+				forwarded: forwarded.map(properties => ({ remote: properties.remote, local: properties.local, elevateIfNeeded: properties.elevateIfNeeded }))
+			},
+			{
+				notificationCount: 1,
+				initialLinks: [{ label: 'See all forwarded ports', href: `command:${TunnelPanel.ID}.focus` }],
+				elevatedText: `Your application (${label}) running on port 80 is available.  See all forwarded ports`,
+				elevatedLinks: [{ label: 'See all forwarded ports', href: `command:${TunnelPanel.ID}.focus` }],
+				forwarded: [{ remote: { host: 'localhost', port: 80 }, local: 80, elevateIfNeeded: true }]
+			}
+		);
 	});
 
 	test('previews a forwarded port with the protocol of its tunnel', async () => {
 		const previews: { href: string; sourceUri: string }[] = [];
 		const preview = async (protocol: TunnelProtocol) => {
-			const model = new class extends mock<TunnelModel>() {
-				override readonly forwarded = new Map([['localhost:3000', upcastPartial<Tunnel>({ remoteHost: 'localhost', remotePort: 3000, protocol, localUri: URI.parse(`${protocol}://localhost:3001`) })]]);
+			const model = new (class extends mock<TunnelModel>() {
+				override readonly forwarded = new Map([
+					[
+						'localhost:3000',
+						upcastPartial<Tunnel>({ remoteHost: 'localhost', remotePort: 3000, protocol, localUri: URI.parse(`${protocol}://localhost:3001`) })
+					]
+				]);
 				override readonly detected = new Map<string, Tunnel>();
-			};
-			const externalOpenerService = new class extends mock<IExternalUriOpenerService>() {
+			})();
+			const externalOpenerService = new (class extends mock<IExternalUriOpenerService>() {
 				override async getOpener() {
 					return upcastPartial<IExternalUriOpener>({
 						openExternalUri: async (href, ctx) => {
@@ -114,8 +134,8 @@ suite('AutomaticPortForwarding', () => {
 						}
 					});
 				}
-			};
-			await OpenPortInPreviewAction.run(model, new class extends mock<IOpenerService>() { }, externalOpenerService, 'localhost:3000');
+			})();
+			await OpenPortInPreviewAction.run(model, new (class extends mock<IOpenerService>() {})(), externalOpenerService, 'localhost:3000');
 		};
 
 		await preview(TunnelProtocol.Http);
@@ -123,7 +143,7 @@ suite('AutomaticPortForwarding', () => {
 
 		assert.deepStrictEqual(previews, [
 			{ href: 'http://localhost:3001/', sourceUri: 'http://localhost:3000/' },
-			{ href: 'https://localhost:3001/', sourceUri: 'https://localhost:3000/' },
+			{ href: 'https://localhost:3001/', sourceUri: 'https://localhost:3000/' }
 		]);
 	});
 
@@ -131,7 +151,7 @@ suite('AutomaticPortForwarding', () => {
 		const tunnels = [
 			{ remotePort: 3000, localPort: 3001 },
 			{ remotePort: 4000, localPort: 4000 },
-			{ remotePort: 5000, localPort: undefined },
+			{ remotePort: 5000, localPort: undefined }
 		];
 		const candidates = [
 			{ host: 'localhost', port: 3001 },
@@ -141,18 +161,12 @@ suite('AutomaticPortForwarding', () => {
 			{ host: 'localhost', port: 3000 },
 			{ host: 'localhost', port: 4000 },
 			{ host: 'localhost', port: 5000 },
-			{ host: 'localhost', port: 6000 },
+			{ host: 'localhost', port: 6000 }
 		];
 
-		assert.deepStrictEqual(candidates.map(candidate => isCandidateRemappedTunnelLocalEndpoint(candidate, tunnels)), [
-			true,
-			true,
-			true,
-			false,
-			false,
-			false,
-			false,
-			false,
-		]);
+		assert.deepStrictEqual(
+			candidates.map(candidate => isCandidateRemappedTunnelLocalEndpoint(candidate, tunnels)),
+			[true, true, true, false, false, false, false, false]
+		);
 	});
 });

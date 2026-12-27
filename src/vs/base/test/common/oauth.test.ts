@@ -37,10 +37,13 @@ suite('OAuth', () => {
 			assert.strictEqual(isAuthorizationProtectedResourceMetadata({ resource: 'https://example.com' }), true);
 
 			// Valid metadata with scopes_supported as array
-			assert.strictEqual(isAuthorizationProtectedResourceMetadata({
-				resource: 'https://example.com',
-				scopes_supported: ['read', 'write']
-			}), true);
+			assert.strictEqual(
+				isAuthorizationProtectedResourceMetadata({
+					resource: 'https://example.com',
+					scopes_supported: ['read', 'write']
+				}),
+				true
+			);
 
 			// Invalid cases - missing resource
 			assert.strictEqual(isAuthorizationProtectedResourceMetadata(null), false);
@@ -49,36 +52,48 @@ suite('OAuth', () => {
 			assert.strictEqual(isAuthorizationProtectedResourceMetadata('not an object'), false);
 
 			// Invalid cases - scopes_supported is not an array when provided
-			assert.strictEqual(isAuthorizationProtectedResourceMetadata({
-				resource: 'https://example.com',
-				scopes_supported: 'not an array'
-			}), false);
+			assert.strictEqual(
+				isAuthorizationProtectedResourceMetadata({
+					resource: 'https://example.com',
+					scopes_supported: 'not an array'
+				}),
+				false
+			);
 		});
 
 		test('isAuthorizationServerMetadata should correctly identify server metadata', () => {
 			// Valid metadata with minimal required fields
-			assert.strictEqual(isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				response_types_supported: ['code']
-			}), true);
+			assert.strictEqual(
+				isAuthorizationServerMetadata({
+					issuer: 'https://example.com',
+					response_types_supported: ['code']
+				}),
+				true
+			);
 
 			// Valid metadata with valid URLs
-			assert.strictEqual(isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				authorization_endpoint: 'https://example.com/auth',
-				token_endpoint: 'https://example.com/token',
-				registration_endpoint: 'https://example.com/register',
-				jwks_uri: 'https://example.com/jwks',
-				response_types_supported: ['code']
-			}), true);
+			assert.strictEqual(
+				isAuthorizationServerMetadata({
+					issuer: 'https://example.com',
+					authorization_endpoint: 'https://example.com/auth',
+					token_endpoint: 'https://example.com/token',
+					registration_endpoint: 'https://example.com/register',
+					jwks_uri: 'https://example.com/jwks',
+					response_types_supported: ['code']
+				}),
+				true
+			);
 
 			// Valid metadata with http URLs (for localhost/testing)
-			assert.strictEqual(isAuthorizationServerMetadata({
-				issuer: 'http://localhost:8080',
-				authorization_endpoint: 'http://localhost:8080/auth',
-				token_endpoint: 'http://localhost:8080/token',
-				response_types_supported: ['code']
-			}), true);
+			assert.strictEqual(
+				isAuthorizationServerMetadata({
+					issuer: 'http://localhost:8080',
+					authorization_endpoint: 'http://localhost:8080/auth',
+					token_endpoint: 'http://localhost:8080/token',
+					response_types_supported: ['code']
+				}),
+				true
+			);
 
 			// Invalid cases - not an object
 			assert.strictEqual(isAuthorizationServerMetadata(null), false);
@@ -90,67 +105,106 @@ suite('OAuth', () => {
 			assert.throws(() => isAuthorizationServerMetadata({ response_types_supported: ['code'] }), /Authorization server metadata must have an issuer/);
 
 			// Invalid cases - URI fields must be strings when provided (truthy values)
-			assert.throws(() => isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				authorization_endpoint: 123,
-				response_types_supported: ['code']
-			}), /Authorization server metadata 'authorization_endpoint' must be a string/);
+			assert.throws(
+				() =>
+					isAuthorizationServerMetadata({
+						issuer: 'https://example.com',
+						authorization_endpoint: 123,
+						response_types_supported: ['code']
+					}),
+				/Authorization server metadata 'authorization_endpoint' must be a string/
+			);
 
-			assert.throws(() => isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				token_endpoint: 123,
-				response_types_supported: ['code']
-			}), /Authorization server metadata 'token_endpoint' must be a string/);
+			assert.throws(
+				() =>
+					isAuthorizationServerMetadata({
+						issuer: 'https://example.com',
+						token_endpoint: 123,
+						response_types_supported: ['code']
+					}),
+				/Authorization server metadata 'token_endpoint' must be a string/
+			);
 
-			assert.throws(() => isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				registration_endpoint: [],
-				response_types_supported: ['code']
-			}), /Authorization server metadata 'registration_endpoint' must be a string/);
+			assert.throws(
+				() =>
+					isAuthorizationServerMetadata({
+						issuer: 'https://example.com',
+						registration_endpoint: [],
+						response_types_supported: ['code']
+					}),
+				/Authorization server metadata 'registration_endpoint' must be a string/
+			);
 
-			assert.throws(() => isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				jwks_uri: {},
-				response_types_supported: ['code']
-			}), /Authorization server metadata 'jwks_uri' must be a string/);
+			assert.throws(
+				() =>
+					isAuthorizationServerMetadata({
+						issuer: 'https://example.com',
+						jwks_uri: {},
+						response_types_supported: ['code']
+					}),
+				/Authorization server metadata 'jwks_uri' must be a string/
+			);
 
 			// Invalid cases - URI fields must start with http:// or https://
-			assert.throws(() => isAuthorizationServerMetadata({
-				issuer: 'ftp://example.com',
-				response_types_supported: ['code']
-			}), /Authorization server metadata 'issuer' must start with http:\/\/ or https:\/\//);
+			assert.throws(
+				() =>
+					isAuthorizationServerMetadata({
+						issuer: 'ftp://example.com',
+						response_types_supported: ['code']
+					}),
+				/Authorization server metadata 'issuer' must start with http:\/\/ or https:\/\//
+			);
 
-			assert.throws(() => isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				authorization_endpoint: 'ftp://example.com/auth',
-				response_types_supported: ['code']
-			}), /Authorization server metadata 'authorization_endpoint' must start with http:\/\/ or https:\/\//);
+			assert.throws(
+				() =>
+					isAuthorizationServerMetadata({
+						issuer: 'https://example.com',
+						authorization_endpoint: 'ftp://example.com/auth',
+						response_types_supported: ['code']
+					}),
+				/Authorization server metadata 'authorization_endpoint' must start with http:\/\/ or https:\/\//
+			);
 
-			assert.throws(() => isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				token_endpoint: 'file:///path/to/token',
-				response_types_supported: ['code']
-			}), /Authorization server metadata 'token_endpoint' must start with http:\/\/ or https:\/\//);
+			assert.throws(
+				() =>
+					isAuthorizationServerMetadata({
+						issuer: 'https://example.com',
+						token_endpoint: 'file:///path/to/token',
+						response_types_supported: ['code']
+					}),
+				/Authorization server metadata 'token_endpoint' must start with http:\/\/ or https:\/\//
+			);
 
-			assert.throws(() => isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				registration_endpoint: 'mailto:admin@example.com',
-				response_types_supported: ['code']
-			}), /Authorization server metadata 'registration_endpoint' must start with http:\/\/ or https:\/\//);
+			assert.throws(
+				() =>
+					isAuthorizationServerMetadata({
+						issuer: 'https://example.com',
+						registration_endpoint: 'mailto:admin@example.com',
+						response_types_supported: ['code']
+					}),
+				/Authorization server metadata 'registration_endpoint' must start with http:\/\/ or https:\/\//
+			);
 
-			assert.throws(() => isAuthorizationServerMetadata({
-				issuer: 'https://example.com',
-				jwks_uri: 'data:application/json,{}',
-				response_types_supported: ['code']
-			}), /Authorization server metadata 'jwks_uri' must start with http:\/\/ or https:\/\//);
+			assert.throws(
+				() =>
+					isAuthorizationServerMetadata({
+						issuer: 'https://example.com',
+						jwks_uri: 'data:application/json,{}',
+						response_types_supported: ['code']
+					}),
+				/Authorization server metadata 'jwks_uri' must start with http:\/\/ or https:\/\//
+			);
 		});
 
 		test('isAuthorizationDynamicClientRegistrationResponse should correctly identify registration response', () => {
 			// Valid response
-			assert.strictEqual(isAuthorizationDynamicClientRegistrationResponse({
-				client_id: 'client-123',
-				client_name: 'Test Client'
-			}), true);
+			assert.strictEqual(
+				isAuthorizationDynamicClientRegistrationResponse({
+					client_id: 'client-123',
+					client_name: 'Test Client'
+				}),
+				true
+			);
 
 			// Invalid cases
 			assert.strictEqual(isAuthorizationDynamicClientRegistrationResponse(null), false);
@@ -163,10 +217,13 @@ suite('OAuth', () => {
 
 		test('isAuthorizationAuthorizeResponse should correctly identify authorization response', () => {
 			// Valid response
-			assert.strictEqual(isAuthorizationAuthorizeResponse({
-				code: 'auth-code-123',
-				state: 'state-123'
-			}), true);
+			assert.strictEqual(
+				isAuthorizationAuthorizeResponse({
+					code: 'auth-code-123',
+					state: 'state-123'
+				}),
+				true
+			);
 
 			// Invalid cases
 			assert.strictEqual(isAuthorizationAuthorizeResponse(null), false);
@@ -179,10 +236,13 @@ suite('OAuth', () => {
 
 		test('isAuthorizationTokenResponse should correctly identify token response', () => {
 			// Valid response
-			assert.strictEqual(isAuthorizationTokenResponse({
-				access_token: 'token-123',
-				token_type: 'Bearer'
-			}), true);
+			assert.strictEqual(
+				isAuthorizationTokenResponse({
+					access_token: 'token-123',
+					token_type: 'Bearer'
+				}),
+				true
+			);
 
 			// Invalid cases
 			assert.strictEqual(isAuthorizationTokenResponse(null), false);
@@ -195,22 +255,28 @@ suite('OAuth', () => {
 
 		test('isAuthorizationDeviceResponse should correctly identify device authorization response', () => {
 			// Valid response
-			assert.strictEqual(isAuthorizationDeviceResponse({
-				device_code: 'device-code-123',
-				user_code: 'ABCD-EFGH',
-				verification_uri: 'https://example.com/verify',
-				expires_in: 1800
-			}), true);
+			assert.strictEqual(
+				isAuthorizationDeviceResponse({
+					device_code: 'device-code-123',
+					user_code: 'ABCD-EFGH',
+					verification_uri: 'https://example.com/verify',
+					expires_in: 1800
+				}),
+				true
+			);
 
 			// Valid response with optional fields
-			assert.strictEqual(isAuthorizationDeviceResponse({
-				device_code: 'device-code-123',
-				user_code: 'ABCD-EFGH',
-				verification_uri: 'https://example.com/verify',
-				verification_uri_complete: 'https://example.com/verify?user_code=ABCD-EFGH',
-				expires_in: 1800,
-				interval: 5
-			}), true);
+			assert.strictEqual(
+				isAuthorizationDeviceResponse({
+					device_code: 'device-code-123',
+					user_code: 'ABCD-EFGH',
+					verification_uri: 'https://example.com/verify',
+					verification_uri_complete: 'https://example.com/verify?user_code=ABCD-EFGH',
+					expires_in: 1800,
+					interval: 5
+				}),
+				true
+			);
 
 			// Invalid cases
 			assert.strictEqual(isAuthorizationDeviceResponse(null), false);
@@ -220,44 +286,62 @@ suite('OAuth', () => {
 			assert.strictEqual(isAuthorizationDeviceResponse({ user_code: 'missing-others' }), false);
 			assert.strictEqual(isAuthorizationDeviceResponse({ verification_uri: 'missing-others' }), false);
 			assert.strictEqual(isAuthorizationDeviceResponse({ expires_in: 1800 }), false);
-			assert.strictEqual(isAuthorizationDeviceResponse({
-				device_code: 'device-code-123',
-				user_code: 'ABCD-EFGH',
-				verification_uri: 'https://example.com/verify'
-				// Missing expires_in
-			}), false);
+			assert.strictEqual(
+				isAuthorizationDeviceResponse({
+					device_code: 'device-code-123',
+					user_code: 'ABCD-EFGH',
+					verification_uri: 'https://example.com/verify'
+					// Missing expires_in
+				}),
+				false
+			);
 			assert.strictEqual(isAuthorizationDeviceResponse('not an object'), false);
 		});
 
 		test('isAuthorizationErrorResponse should correctly identify error response', () => {
 			// Valid error response
-			assert.strictEqual(isAuthorizationErrorResponse({
-				error: 'authorization_pending',
-				error_description: 'The authorization request is still pending'
-			}), true);
+			assert.strictEqual(
+				isAuthorizationErrorResponse({
+					error: 'authorization_pending',
+					error_description: 'The authorization request is still pending'
+				}),
+				true
+			);
 
 			// Valid error response with different error codes
-			assert.strictEqual(isAuthorizationErrorResponse({
-				error: 'slow_down',
-				error_description: 'Polling too fast'
-			}), true);
+			assert.strictEqual(
+				isAuthorizationErrorResponse({
+					error: 'slow_down',
+					error_description: 'Polling too fast'
+				}),
+				true
+			);
 
-			assert.strictEqual(isAuthorizationErrorResponse({
-				error: 'access_denied',
-				error_description: 'The user denied the request'
-			}), true);
+			assert.strictEqual(
+				isAuthorizationErrorResponse({
+					error: 'access_denied',
+					error_description: 'The user denied the request'
+				}),
+				true
+			);
 
-			assert.strictEqual(isAuthorizationErrorResponse({
-				error: 'expired_token',
-				error_description: 'The device code has expired'
-			}), true);
+			assert.strictEqual(
+				isAuthorizationErrorResponse({
+					error: 'expired_token',
+					error_description: 'The device code has expired'
+				}),
+				true
+			);
 
 			// Valid response with optional error_uri
-			assert.strictEqual(isAuthorizationErrorResponse({
-				error: 'invalid_request',
-				error_description: 'The request is missing a required parameter',
-				error_uri: 'https://example.com/error'
-			}), true);
+			assert.strictEqual(
+				isAuthorizationErrorResponse({
+					error: 'invalid_request',
+					error_description: 'The request is missing a required parameter',
+					error_uri: 'https://example.com/error'
+				}),
+				true
+			);
 
 			// Invalid cases
 			assert.strictEqual(isAuthorizationErrorResponse(null), false);
@@ -370,7 +454,9 @@ suite('OAuth', () => {
 		});
 
 		test('parseWWWAuthenticateHeader should correctly parse multiple', () => {
-			const result = parseWWWAuthenticateHeader('Bearer realm="api", error="invalid_token", error_description="The access token expired", Basic realm="hi"');
+			const result = parseWWWAuthenticateHeader(
+				'Bearer realm="api", error="invalid_token", error_description="The access token expired", Basic realm="hi"'
+			);
 
 			assert.strictEqual(result.length, 2);
 			assert.strictEqual(result[0].scheme, 'Bearer');
@@ -384,7 +470,6 @@ suite('OAuth', () => {
 				realm: 'hi'
 			});
 		});
-
 
 		test('getClaimsFromJWT should correctly parse a JWT token', () => {
 			// Create a sample JWT with known payload
@@ -468,10 +553,7 @@ suite('OAuth', () => {
 				response_types_supported: ['code']
 			};
 
-			const result = await fetchDynamicRegistration(
-				serverMetadata,
-				'Test Client'
-			);
+			const result = await fetchDynamicRegistration(serverMetadata, 'Test Client');
 
 			// Verify fetch was called correctly
 			assert.strictEqual(fetchStub.callCount, 1);
@@ -601,10 +683,7 @@ suite('OAuth', () => {
 				// registration_endpoint is missing
 			};
 
-			await assert.rejects(
-				async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'),
-				/Server does not support dynamic registration/
-			);
+			await assert.rejects(async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'), /Server does not support dynamic registration/);
 		});
 
 		test('fetchDynamicRegistration should handle structured error response', async () => {
@@ -754,10 +833,7 @@ suite('OAuth', () => {
 				response_types_supported: ['code']
 			};
 
-			await assert.rejects(
-				async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'),
-				/Network error/
-			);
+			await assert.rejects(async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'), /Network error/);
 		});
 
 		test('fetchDynamicRegistration should handle response.json() failure', async () => {
@@ -774,10 +850,7 @@ suite('OAuth', () => {
 				response_types_supported: ['code']
 			};
 
-			await assert.rejects(
-				async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'),
-				/JSON parsing failed/
-			);
+			await assert.rejects(async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'), /JSON parsing failed/);
 		});
 
 		test('fetchDynamicRegistration should handle response.text() failure for error cases', async () => {
@@ -794,10 +867,7 @@ suite('OAuth', () => {
 				response_types_supported: ['code']
 			};
 
-			await assert.rejects(
-				async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'),
-				/Text parsing failed/
-			);
+			await assert.rejects(async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'), /Text parsing failed/);
 		});
 	});
 
@@ -821,12 +891,9 @@ suite('OAuth', () => {
 				// registration_endpoint is missing
 			};
 
-			await assert.rejects(
-				async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'),
-				{
-					message: 'Server does not support dynamic registration'
-				}
-			);
+			await assert.rejects(async () => await fetchDynamicRegistration(serverMetadata, 'Test Client'), {
+				message: 'Server does not support dynamic registration'
+			});
 		});
 
 		test('fetchDynamicRegistration should throw specific error for DCR failure', async () => {
@@ -875,11 +942,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				resourceMetadataUrl,
-				{ fetch: fetchStub }
-			);
+			const result = await fetchResourceMetadata(targetResource, resourceMetadataUrl, { fetch: fetchStub });
 
 			assert.deepStrictEqual(result.metadata, expectedMetadata);
 			assert.strictEqual(result.discoveryUrl, resourceMetadataUrl);
@@ -907,11 +970,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				resourceMetadataUrl,
-				{ fetch: fetchStub, sameOriginHeaders }
-			);
+			const result = await fetchResourceMetadata(targetResource, resourceMetadataUrl, { fetch: fetchStub, sameOriginHeaders });
 
 			assert.strictEqual(result.discoveryUrl, resourceMetadataUrl);
 			const headers = fetchStub.firstCall.args[1].headers;
@@ -936,11 +995,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				resourceMetadataUrl,
-				{ fetch: fetchStub, sameOriginHeaders }
-			);
+			const result = await fetchResourceMetadata(targetResource, resourceMetadataUrl, { fetch: fetchStub, sameOriginHeaders });
 
 			assert.strictEqual(result.discoveryUrl, resourceMetadataUrl);
 			const headers = fetchStub.firstCall.args[1].headers;
@@ -976,7 +1031,9 @@ suite('OAuth', () => {
 			fetchStub.resolves({
 				status: 500,
 				statusText: 'Internal Server Error',
-				text: async () => { throw new Error('Cannot read response'); }
+				text: async () => {
+					throw new Error('Cannot read response');
+				}
 			});
 
 			await assert.rejects(
@@ -1143,11 +1200,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(metadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				resourceMetadataUrl,
-				{ fetch: fetchStub, sameOriginHeaders }
-			);
+			const result = await fetchResourceMetadata(targetResource, resourceMetadataUrl, { fetch: fetchStub, sameOriginHeaders });
 
 			assert.strictEqual(result.discoveryUrl, resourceMetadataUrl);
 			// Different ports mean different origins
@@ -1171,11 +1224,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(metadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				resourceMetadataUrl,
-				{ fetch: fetchStub, sameOriginHeaders }
-			);
+			const result = await fetchResourceMetadata(targetResource, resourceMetadataUrl, { fetch: fetchStub, sameOriginHeaders });
 
 			assert.strictEqual(result.discoveryUrl, resourceMetadataUrl);
 			// Different protocols mean different origins
@@ -1222,11 +1271,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				undefined,
-				{ fetch: fetchStub }
-			);
+			const result = await fetchResourceMetadata(targetResource, undefined, { fetch: fetchStub });
 
 			assert.deepStrictEqual(result.metadata, expectedMetadata);
 			assert.strictEqual(result.discoveryUrl, 'https://example.com/.well-known/oauth-protected-resource/api/v1');
@@ -1255,11 +1300,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				undefined,
-				{ fetch: fetchStub }
-			);
+			const result = await fetchResourceMetadata(targetResource, undefined, { fetch: fetchStub });
 
 			assert.deepStrictEqual(result.metadata, expectedMetadata);
 			assert.strictEqual(result.discoveryUrl, 'https://example.com/.well-known/oauth-protected-resource');
@@ -1285,11 +1326,18 @@ suite('OAuth', () => {
 				(error: any) => {
 					assert.ok(error instanceof AggregateError, 'Should be an AggregateError');
 					assert.strictEqual(error.errors.length, 2, 'Should contain 2 errors');
-					assert.ok(/Failed to fetch resource metadata from.*\/api\/v1.*404/.test(error.errors[0].message), 'First error should mention /api/v1 and 404');
-					assert.ok(/Failed to fetch resource metadata from.*\.well-known.*404/.test(error.errors[1].message), 'Second error should mention .well-known and 404');
+					assert.ok(
+						/Failed to fetch resource metadata from.*\/api\/v1.*404/.test(error.errors[0].message),
+						'First error should mention /api/v1 and 404'
+					);
+					assert.ok(
+						/Failed to fetch resource metadata from.*\.well-known.*404/.test(error.errors[1].message),
+						'Second error should mention .well-known and 404'
+					);
 					return true;
 				}
-			); assert.strictEqual(fetchStub.callCount, 2);
+			);
+			assert.strictEqual(fetchStub.callCount, 2);
 		});
 
 		test('should not append path when target resource is root', async () => {
@@ -1305,11 +1353,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				undefined,
-				{ fetch: fetchStub }
-			);
+			const result = await fetchResourceMetadata(targetResource, undefined, { fetch: fetchStub });
 
 			assert.deepStrictEqual(result.metadata, expectedMetadata);
 			assert.strictEqual(result.discoveryUrl, 'https://example.com/.well-known/oauth-protected-resource');
@@ -1334,11 +1378,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				undefined,
-				{ fetch: fetchStub, sameOriginHeaders }
-			);
+			const result = await fetchResourceMetadata(targetResource, undefined, { fetch: fetchStub, sameOriginHeaders });
 
 			assert.strictEqual(result.discoveryUrl, 'https://example.com/.well-known/oauth-protected-resource/api');
 			const headers = fetchStub.firstCall.args[1].headers;
@@ -1363,11 +1403,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				undefined,
-				{ fetch: fetchStub }
-			);
+			const result = await fetchResourceMetadata(targetResource, undefined, { fetch: fetchStub });
 
 			assert.deepStrictEqual(result.metadata, expectedMetadata);
 			assert.strictEqual(result.discoveryUrl, 'https://example.com/.well-known/oauth-protected-resource');
@@ -1449,11 +1485,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				undefined,
-				{ fetch: fetchStub }
-			);
+			const result = await fetchResourceMetadata(targetResource, undefined, { fetch: fetchStub });
 
 			assert.deepStrictEqual(result.metadata, expectedMetadata);
 			assert.strictEqual(fetchStub.callCount, 2);
@@ -1480,11 +1512,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(expectedMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				undefined,
-				{ fetch: fetchStub }
-			);
+			const result = await fetchResourceMetadata(targetResource, undefined, { fetch: fetchStub });
 
 			assert.deepStrictEqual(result.metadata, expectedMetadata);
 			assert.strictEqual(fetchStub.callCount, 2);
@@ -1573,11 +1601,7 @@ suite('OAuth', () => {
 				text: async () => JSON.stringify(validMetadata)
 			});
 
-			const result = await fetchResourceMetadata(
-				targetResource,
-				resourceMetadataUrl,
-				{ fetch: fetchStub }
-			);
+			const result = await fetchResourceMetadata(targetResource, resourceMetadataUrl, { fetch: fetchStub });
 
 			assert.deepStrictEqual(result.metadata, validMetadata);
 			assert.strictEqual(result.discoveryUrl, resourceMetadataUrl);
@@ -1685,7 +1709,9 @@ suite('OAuth', () => {
 				status: 404,
 				text: async () => 'Not Found',
 				statusText: 'Not Found',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			fetchStub.onSecondCall().resolves({
@@ -1721,14 +1747,18 @@ suite('OAuth', () => {
 				status: 404,
 				text: async () => 'Not Found',
 				statusText: 'Not Found',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			fetchStub.onSecondCall().resolves({
 				status: 404,
 				text: async () => 'Not Found',
 				statusText: 'Not Found',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			fetchStub.onThirdCall().resolves({
@@ -1835,7 +1865,9 @@ suite('OAuth', () => {
 				status: 404,
 				text: async () => 'Not Found',
 				statusText: 'Not Found',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			await assert.rejects(
@@ -1864,7 +1896,9 @@ suite('OAuth', () => {
 				status: 500,
 				text: async () => 'Internal Server Error',
 				statusText: 'Internal Server Error',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			const expectedMetadata: IAuthorizationServerMetadata = {
@@ -1897,7 +1931,9 @@ suite('OAuth', () => {
 				status: 404,
 				text: async () => 'Not Found',
 				statusText: 'Not Found',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			// Third call: 500
@@ -1905,7 +1941,9 @@ suite('OAuth', () => {
 				status: 500,
 				text: async () => 'Internal Server Error',
 				statusText: 'Internal Server Error',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			await assert.rejects(
@@ -1931,7 +1969,9 @@ suite('OAuth', () => {
 
 			fetchStub.resolves({
 				status: 200,
-				json: async () => { throw new Error('Invalid JSON'); },
+				json: async () => {
+					throw new Error('Invalid JSON');
+				},
 				text: async () => 'Invalid JSON',
 				statusText: 'OK'
 			});
@@ -2048,7 +2088,9 @@ suite('OAuth', () => {
 				status: 404,
 				text: async () => 'Not Found',
 				statusText: 'Not Found',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			// Third call succeeds
@@ -2072,9 +2114,13 @@ suite('OAuth', () => {
 
 			fetchStub.resolves({
 				status: 500,
-				text: async () => { throw new Error('Cannot read text'); },
+				text: async () => {
+					throw new Error('Cannot read text');
+				},
 				statusText: 'Internal Server Error',
-				json: async () => { throw new Error('Cannot read json'); }
+				json: async () => {
+					throw new Error('Cannot read json');
+				}
 			});
 
 			await assert.rejects(
@@ -2103,14 +2149,18 @@ suite('OAuth', () => {
 				status: 404,
 				text: async () => 'Not Found',
 				statusText: 'Not Found',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			fetchStub.onSecondCall().resolves({
 				status: 404,
 				text: async () => 'Not Found',
 				statusText: 'Not Found',
-				json: async () => { throw new Error('Not JSON'); }
+				json: async () => {
+					throw new Error('Not JSON');
+				}
 			});
 
 			fetchStub.onThirdCall().resolves({
@@ -2266,7 +2316,7 @@ suite('OAuth', () => {
 				'<id_token>',
 				'https://auth.resource.example.com',
 				'https://api.resource.example.com',
-				['todos.read', 'mcp.access'],
+				['todos.read', 'mcp.access']
 			);
 
 			assert.strictEqual(body.get('client_id'), 'my_idp_client_id');
@@ -2281,14 +2331,7 @@ suite('OAuth', () => {
 		});
 
 		test('buildIdJagExchangeBody omits client_secret when not provided', () => {
-			const body = buildIdJagExchangeBody(
-				'public_client_id',
-				undefined,
-				'<id_token>',
-				'https://auth.resource.example.com',
-				undefined,
-				[],
-			);
+			const body = buildIdJagExchangeBody('public_client_id', undefined, '<id_token>', 'https://auth.resource.example.com', undefined, []);
 
 			assert.strictEqual(body.has('client_secret'), false);
 			assert.strictEqual(body.has('resource'), false);
@@ -2296,13 +2339,10 @@ suite('OAuth', () => {
 		});
 
 		test('buildResourceRedemptionBody emits an RFC 7523 JWT-bearer grant', () => {
-			const body = buildResourceRedemptionBody(
-				'my_idp_client_id-at-todo0',
-				'secret_xyz',
-				'<id_jag>',
-				'https://api.resource.example.com',
-				['todos.read', 'mcp.access'],
-			);
+			const body = buildResourceRedemptionBody('my_idp_client_id-at-todo0', 'secret_xyz', '<id_jag>', 'https://api.resource.example.com', [
+				'todos.read',
+				'mcp.access'
+			]);
 
 			assert.strictEqual(body.get('client_id'), 'my_idp_client_id-at-todo0');
 			assert.strictEqual(body.get('client_secret'), 'secret_xyz');

@@ -44,17 +44,24 @@ suite('ChatMcpAppModel', () => {
 	const resource: IMcpAppResourceContent = { html: '<html>Verification app</html>', mimeType: 'text/html' };
 	type Server = ReturnType<IAgentHostCustomizationService['getMcpServers']>[number];
 
-	function createFixture(initialStatus: McpServerStatus | undefined, loadResource: () => Promise<IMcpAppResourceContent> = async () => resource, renderData: { serverName?: string; kind?: 'agentHost' | 'local' } = { serverName: 'verification' }, initiallyVisible = true, clippingContainer?: HTMLElement) {
+	function createFixture(
+		initialStatus: McpServerStatus | undefined,
+		loadResource: () => Promise<IMcpAppResourceContent> = async () => resource,
+		renderData: { serverName?: string; kind?: 'agentHost' | 'local' } = { serverName: 'verification' },
+		initiallyVisible = true,
+		clippingContainer?: HTMLElement
+	) {
 		const onDidChangeCustomizations = store.add(new Emitter<void>());
 		const onMessage = store.add(new Emitter<WebviewMessageReceivedEvent>());
 		const onDidPostMessage = store.add(new Emitter<MCP.JSONRPCMessage>());
 		const onDidOverlayOperation = store.add(new Emitter<string>());
-		const createServer = (status: McpServerStatus, overrides: Partial<Server> = {}) => upcastPartial<Server>({
-			id: 'live-plugin-server-id',
-			name: 'verification',
-			status,
-			...overrides,
-		});
+		const createServer = (status: McpServerStatus, overrides: Partial<Server> = {}) =>
+			upcastPartial<Server>({
+				id: 'live-plugin-server-id',
+				name: 'verification',
+				status,
+				...overrides
+			});
 		let servers: readonly Server[] = initialStatus === undefined ? [] : [createServer(initialStatus)];
 		let reads = 0;
 		let registered: IAgentHostMcpAppToolProvider | undefined;
@@ -85,7 +92,9 @@ suite('ChatMcpAppModel', () => {
 		const webview = upcastPartial<IOverlayWebview>({
 			options: {},
 			onMessage: onMessage.event,
-			setHtml: content => { html.push(content); },
+			setHtml: content => {
+				html.push(content);
+			},
 			postMessage: async (message: MCP.JSONRPCMessage) => {
 				if (!hasContext) {
 					return false;
@@ -128,60 +137,81 @@ suite('ChatMcpAppModel', () => {
 					contextDisposals++;
 				}
 				recordOperation('dispose');
-			},
+			}
 		});
-		const instantiationService = store.add(new TestInstantiationService(new ServiceCollection(
-			[IAgentHostCustomizationService, upcastPartial<IAgentHostCustomizationService>({
-				onDidChangeCustomizations: onDidChangeCustomizations.event,
-				getMcpServers: session => {
-					assert.deepStrictEqual(session, sessionResource);
-					return servers;
-				},
-			})],
-			[IAgentHostMcpAppToolsService, upcastPartial<IAgentHostMcpAppToolsService>({
-				acquire: (): IReference<ChatMcpAppModel> => {
-					editorReferences++;
-					return Object.assign(toDisposable(() => editorReferences--), { object: model });
-				},
-				registerApp: (session, provider) => {
-					assert.deepStrictEqual(session, sessionResource);
-					registered = provider;
-					return toDisposable(() => { registered = undefined; });
-				},
-			})],
-			[IWebviewService, upcastPartial<IWebviewService>({
-				createWebviewElement: () => assert.fail('MCP apps must use overlay webviews'),
-				createWebviewOverlay: info => {
-					webview.options = info.options;
-					initiallyRetaining = !!info.options.retainContextWhenHidden;
-					recordOperation('create');
-					return webview;
-				},
-			})],
-			[IEditorService, upcastPartial<IEditorService>({
-				openEditor: async input => {
-					assert.ok(input instanceof ChatMcpAppEditorInput);
-					if (!editorInputs.includes(input)) {
-						editorAttachment.value = input.model.attach(editorContainer, {
-							targetWindow: dom.getWindow(editorContainer),
-							maxHeight: constObservable(700),
-							currentWidth: constObservable(1000),
-							clippingContainer: editorContainer,
-						});
-						store.add(input.onWillDispose(() => editorAttachment.clear()));
-						setVisible(true, editorContainer);
-					}
-					editorInputs.push(input);
-					return editorOpenSucceeds ? upcastPartial<ITextDiffEditorPane>({ input }) : undefined;
-				},
-			})],
-			[IStorageService, store.add(new InMemoryStorageService())],
-			[ILogService, store.add(new NullLogService())],
-			[IChatWidgetService, upcastPartial<IChatWidgetService>({})],
-			[IChatResponseResourceFileSystemProvider, upcastPartial<IChatResponseResourceFileSystemProvider>({})],
-			[IProductService, upcastPartial<IProductService>({ nameLong: 'Code', version: '1' })],
-			[IOpenerService, upcastPartial<IOpenerService>({})],
-		)));
+		const instantiationService = store.add(
+			new TestInstantiationService(
+				new ServiceCollection(
+					[
+						IAgentHostCustomizationService,
+						upcastPartial<IAgentHostCustomizationService>({
+							onDidChangeCustomizations: onDidChangeCustomizations.event,
+							getMcpServers: session => {
+								assert.deepStrictEqual(session, sessionResource);
+								return servers;
+							}
+						})
+					],
+					[
+						IAgentHostMcpAppToolsService,
+						upcastPartial<IAgentHostMcpAppToolsService>({
+							acquire: (): IReference<ChatMcpAppModel> => {
+								editorReferences++;
+								return Object.assign(
+									toDisposable(() => editorReferences--),
+									{ object: model }
+								);
+							},
+							registerApp: (session, provider) => {
+								assert.deepStrictEqual(session, sessionResource);
+								registered = provider;
+								return toDisposable(() => {
+									registered = undefined;
+								});
+							}
+						})
+					],
+					[
+						IWebviewService,
+						upcastPartial<IWebviewService>({
+							createWebviewElement: () => assert.fail('MCP apps must use overlay webviews'),
+							createWebviewOverlay: info => {
+								webview.options = info.options;
+								initiallyRetaining = !!info.options.retainContextWhenHidden;
+								recordOperation('create');
+								return webview;
+							}
+						})
+					],
+					[
+						IEditorService,
+						upcastPartial<IEditorService>({
+							openEditor: async input => {
+								assert.ok(input instanceof ChatMcpAppEditorInput);
+								if (!editorInputs.includes(input)) {
+									editorAttachment.value = input.model.attach(editorContainer, {
+										targetWindow: dom.getWindow(editorContainer),
+										maxHeight: constObservable(700),
+										currentWidth: constObservable(1000),
+										clippingContainer: editorContainer
+									});
+									store.add(input.onWillDispose(() => editorAttachment.clear()));
+									setVisible(true, editorContainer);
+								}
+								editorInputs.push(input);
+								return editorOpenSucceeds ? upcastPartial<ITextDiffEditorPane>({ input }) : undefined;
+							}
+						})
+					],
+					[IStorageService, store.add(new InMemoryStorageService())],
+					[ILogService, store.add(new NullLogService())],
+					[IChatWidgetService, upcastPartial<IChatWidgetService>({})],
+					[IChatResponseResourceFileSystemProvider, upcastPartial<IChatResponseResourceFileSystemProvider>({})],
+					[IProductService, upcastPartial<IProductService>({ nameLong: 'Code', version: '1' })],
+					[IOpenerService, upcastPartial<IOpenerService>({})]
+				)
+			)
+		);
 		instantiationService.stubInstance(McpToolCallUI, {
 			hostContext: constObservable(upcastPartial<McpApps.McpUiHostContext>({})),
 			onNotification: Event.None,
@@ -193,13 +223,21 @@ suite('ChatMcpAppModel', () => {
 				serverToolCalls.push(params);
 				return { content: [] };
 			},
-			dispose: () => { },
+			dispose: () => {}
 		});
 		const data: IMcpAppRenderData = {
 			...(renderData.kind === 'local'
 				? { kind: 'local', serverDefinitionId: 'local-server', collectionId: 'collection' }
-				: { kind: 'agentHost', serverId: 'replayed-contributor-id', serverName: renderData.serverName, channel: 'mcp://opaque-host-channel', connectionAuthority: 'remote-host' }),
-			resourceUri: 'ui://verification/app', sessionResource, input: '{}',
+				: {
+						kind: 'agentHost',
+						serverId: 'replayed-contributor-id',
+						serverName: renderData.serverName,
+						channel: 'mcp://opaque-host-channel',
+						connectionAuthority: 'remote-host'
+					}),
+			resourceUri: 'ui://verification/app',
+			sessionResource,
+			input: '{}'
 		};
 		const observers = new Map<Element, { callback: IntersectionObserverCallback; observer: IntersectionObserver }>();
 		const createIntersectionObserver = (callback: IntersectionObserverCallback, targetWindow: ReturnType<typeof dom.getWindow>): IntersectionObserver => {
@@ -214,27 +252,32 @@ suite('ChatMcpAppModel', () => {
 					for (const element of observed) {
 						observers.delete(element);
 					}
-				},
+				}
 			});
 			return observer;
 		};
-		const model = store.add(instantiationService.createInstance(ChatMcpAppModel,
-			upcastPartial<IChatToolInvocationSerialized>({ kind: 'toolInvocationSerialized', toolCallId: 'call', toolId: 'verification' }),
-			data,
-			createIntersectionObserver,
-		));
+		const model = store.add(
+			instantiationService.createInstance(
+				ChatMcpAppModel,
+				upcastPartial<IChatToolInvocationSerialized>({ kind: 'toolInvocationSerialized', toolCallId: 'call', toolId: 'verification' }),
+				data,
+				createIntersectionObserver
+			)
+		);
 		const readsBeforeAttach = reads;
 		const container = dom.$('div');
 		container.style.cssText = 'width: 100px; height: 100px;';
 		document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
 		const currentWidth = observableValue('currentWidth', 800);
-		const attachment = store.add(model.attach(container, {
-			targetWindow: dom.getWindow(container),
-			maxHeight: observableValue('maxHeight', 600),
-			currentWidth,
-			clippingContainer,
-		}));
+		const attachment = store.add(
+			model.attach(container, {
+				targetWindow: dom.getWindow(container),
+				maxHeight: observableValue('maxHeight', 600),
+				currentWidth,
+				clippingContainer
+			})
+		);
 		const setVisible = (visible: boolean, element = container) => {
 			const entry = observers.get(element);
 			assert.ok(entry);
@@ -243,18 +286,47 @@ suite('ChatMcpAppModel', () => {
 		setVisible(initiallyVisible);
 		const send = (message: McpApps.AppMessage) => onMessage.fire({ message });
 		let displayModeRequestId = 0;
-		const listRequests = () => messages.filter((message): message is MCP.ListToolsRequest => hasKey(message, { method: true }) && message.method === 'tools/list');
+		const listRequests = () =>
+			messages.filter((message): message is MCP.ListToolsRequest => hasKey(message, { method: true }) && message.method === 'tools/list');
 		return {
-			model, html, messages, serverToolCalls, operations, anchors, observerWindows, container, attachment, send, listRequests, readsBeforeAttach, setVisible, currentWidth, editorInputs,
+			model,
+			html,
+			messages,
+			serverToolCalls,
+			operations,
+			anchors,
+			observerWindows,
+			container,
+			attachment,
+			send,
+			listRequests,
+			readsBeforeAttach,
+			setVisible,
+			currentWidth,
+			editorInputs,
 			onDidOverlayOperation: onDidOverlayOperation.event,
 			onDidPostMessage: onDidPostMessage.event,
-			get reads() { return reads; },
-			get context() { return { alive: hasContext, creations: contextCreations, disposals: contextDisposals, retaining: !!webview.options.retainContextWhenHidden }; },
-			get contextWindow() { return contextWindow; },
-			get initiallyRetaining() { return initiallyRetaining; },
-			get registered() { return registered; },
-			get editorReferences() { return editorReferences; },
-			set editorOpenSucceeds(value: boolean) { editorOpenSucceeds = value; },
+			get reads() {
+				return reads;
+			},
+			get context() {
+				return { alive: hasContext, creations: contextCreations, disposals: contextDisposals, retaining: !!webview.options.retainContextWhenHidden };
+			},
+			get contextWindow() {
+				return contextWindow;
+			},
+			get initiallyRetaining() {
+				return initiallyRetaining;
+			},
+			get registered() {
+				return registered;
+			},
+			get editorReferences() {
+				return editorReferences;
+			},
+			set editorOpenSucceeds(value: boolean) {
+				editorOpenSucceeds = value;
+			},
 			async requestDisplayMode(mode: McpApps.McpUiDisplayMode) {
 				const id = `display-mode-${displayModeRequestId++}`;
 				const pending = Event.toPromise(Event.filter(onDidPostMessage.event, message => !hasKey(message, { method: true }) && message.id === id));
@@ -265,10 +337,18 @@ suite('ChatMcpAppModel', () => {
 			},
 			async initialize(tools = true, availableDisplayModes?: McpApps.McpUiDisplayMode[]) {
 				await waitForState(model.loadState, state => state.status === 'loaded');
-				const response = Event.toPromise(Event.filter(onDidPostMessage.event, message => !(hasKey(message, { method: true })) && message.id === 'initialize'));
+				const response = Event.toPromise(
+					Event.filter(onDidPostMessage.event, message => !hasKey(message, { method: true }) && message.id === 'initialize')
+				);
 				send({
-					jsonrpc: '2.0', id: 'initialize', method: 'ui/initialize',
-					params: { appInfo: { name: 'test', version: '1' }, appCapabilities: { ...(tools ? { tools: { listChanged: true } } : {}), availableDisplayModes }, protocolVersion: McpApps.LATEST_PROTOCOL_VERSION },
+					jsonrpc: '2.0',
+					id: 'initialize',
+					method: 'ui/initialize',
+					params: {
+						appInfo: { name: 'test', version: '1' },
+						appCapabilities: { ...(tools ? { tools: { listChanged: true } } : {}), availableDisplayModes },
+						protocolVersion: McpApps.LATEST_PROTOCOL_VERSION
+					}
 				});
 				const reply = await response;
 				send({ method: 'ui/notifications/initialized' });
@@ -283,7 +363,7 @@ suite('ChatMcpAppModel', () => {
 			setServer(status: McpServerStatus | undefined, overrides: Partial<Server> = {}) {
 				servers = status === undefined ? [] : [createServer(status, overrides)];
 				onDidChangeCustomizations.fire();
-			},
+			}
 		};
 	}
 
@@ -298,13 +378,21 @@ suite('ChatMcpAppModel', () => {
 	test('loads on first attach even when the matched server is not Ready', async () => {
 		const read = new DeferredPromise<IMcpAppResourceContent>();
 		const fixture = createFixture(McpServerStatus.Starting, () => read.p);
-		assert.deepStrictEqual({ state: fixture.model.loadState.get(), reads: fixture.reads, readsBeforeAttach: fixture.readsBeforeAttach }, { state: { status: 'loading' }, reads: 1, readsBeforeAttach: 0 });
+		assert.deepStrictEqual(
+			{ state: fixture.model.loadState.get(), reads: fixture.reads, readsBeforeAttach: fixture.readsBeforeAttach },
+			{ state: { status: 'loading' }, reads: 1, readsBeforeAttach: 0 }
+		);
 
 		await read.complete(resource);
 		await waitForState(fixture.model.loadState, state => state.status === 'loaded');
-		assert.deepStrictEqual({ state: fixture.model.loadState.get(), reads: fixture.reads, htmlCount: fixture.html.length }, {
-			state: { status: 'loaded' }, reads: 1, htmlCount: 1,
-		});
+		assert.deepStrictEqual(
+			{ state: fixture.model.loadState.get(), reads: fixture.reads, htmlCount: fixture.html.length },
+			{
+				state: { status: 'loaded' },
+				reads: 1,
+				htmlCount: 1
+			}
+		);
 	});
 
 	test('retries exactly once when an absent server appears Ready after a failed read', async () => {
@@ -324,9 +412,14 @@ suite('ChatMcpAppModel', () => {
 		fixture.model.retry();
 		await waitForState(fixture.model.loadState, state => state.status === 'loaded');
 		fixture.setServer(McpServerStatus.Ready);
-		assert.deepStrictEqual({ state: fixture.model.loadState.get(), reads: fixture.reads, htmlCount: fixture.html.length }, {
-			state: { status: 'loaded' }, reads: 2, htmlCount: 1,
-		});
+		assert.deepStrictEqual(
+			{ state: fixture.model.loadState.get(), reads: fixture.reads, htmlCount: fixture.html.length },
+			{
+				state: { status: 'loaded' },
+				reads: 2,
+				htmlCount: 1
+			}
+		);
 	});
 
 	test('waits after an AuthRequired failure and retries only when the status changes', async () => {
@@ -350,8 +443,12 @@ suite('ChatMcpAppModel', () => {
 
 	test('starts a stopped server once after a failed load and leaves failed servers to explicit starts', async () => {
 		let starts = 0;
-		const start = async () => { starts++; };
-		const fixture = createFixture(McpServerStatus.Stopped, async () => { throw new Error('MCP server not connected: verification'); });
+		const start = async () => {
+			starts++;
+		};
+		const fixture = createFixture(McpServerStatus.Stopped, async () => {
+			throw new Error('MCP server not connected: verification');
+		});
 		fixture.setServer(McpServerStatus.Stopped, { enabled: true, start });
 		await waitForState(fixture.model.loadState, state => state.status === 'unavailable');
 		const startsAfterFirstLoad = starts;
@@ -361,9 +458,15 @@ suite('ChatMcpAppModel', () => {
 		const startsAfterFailure = starts;
 
 		await fixture.model.startServer();
-		assert.deepStrictEqual({ startsAfterFirstLoad, startsAfterFailure, starts, reads: fixture.reads }, {
-			startsAfterFirstLoad: 1, startsAfterFailure: 1, starts: 2, reads: 2,
-		});
+		assert.deepStrictEqual(
+			{ startsAfterFirstLoad, startsAfterFailure, starts, reads: fixture.reads },
+			{
+				startsAfterFirstLoad: 1,
+				startsAfterFailure: 1,
+				starts: 2,
+				reads: 2
+			}
+		);
 	});
 
 	test('keeps errors for a Ready server without auto-retrying and supports manual retry', async () => {
@@ -389,21 +492,30 @@ suite('ChatMcpAppModel', () => {
 	test('keeps errors for an agent-host app without serverName and supports manual retry', async () => {
 		const error = new Error('Transient resource failure');
 		let available = false;
-		const fixture = createFixture(undefined, async () => {
-			if (!available) {
-				throw error;
-			}
-			return resource;
-		}, {});
+		const fixture = createFixture(
+			undefined,
+			async () => {
+				if (!available) {
+					throw error;
+				}
+				return resource;
+			},
+			{}
+		);
 		await waitForState(fixture.model.loadState, state => state.status !== 'loading');
 		assert.deepStrictEqual({ state: fixture.model.loadState.get(), reads: fixture.reads }, { state: { status: 'error', error }, reads: 1 });
 
 		available = true;
 		fixture.model.retry();
 		await waitForState(fixture.model.loadState, state => state.status === 'loaded');
-		assert.deepStrictEqual({ state: fixture.model.loadState.get(), reads: fixture.reads, htmlCount: fixture.html.length }, {
-			state: { status: 'loaded' }, reads: 2, htmlCount: 1,
-		});
+		assert.deepStrictEqual(
+			{ state: fixture.model.loadState.get(), reads: fixture.reads, htmlCount: fixture.html.length },
+			{
+				state: { status: 'loaded' },
+				reads: 2,
+				htmlCount: 1
+			}
+		);
 	});
 
 	test('retries when an unavailable server disappears or appears even before Ready', async () => {
@@ -428,15 +540,22 @@ suite('ChatMcpAppModel', () => {
 	});
 
 	test('does not retry after disposal', async () => {
-		const fixture = createFixture(McpServerStatus.AuthRequired, async () => { throw new Error('Authentication required'); });
+		const fixture = createFixture(McpServerStatus.AuthRequired, async () => {
+			throw new Error('Authentication required');
+		});
 		await waitForState(fixture.model.loadState, state => state.status === 'unavailable');
 
 		fixture.model.dispose();
 		fixture.setServer(McpServerStatus.Ready);
 		fixture.model.retry();
-		assert.deepStrictEqual({ state: fixture.model.loadState.get(), reads: fixture.reads, htmlCount: fixture.html.length }, {
-			state: { status: 'unavailable' }, reads: 1, htmlCount: 0,
-		});
+		assert.deepStrictEqual(
+			{ state: fixture.model.loadState.get(), reads: fixture.reads, htmlCount: fixture.html.length },
+			{
+				state: { status: 'unavailable' },
+				reads: 1,
+				htmlCount: 0
+			}
+		);
 	});
 
 	test('negotiates fullscreen unless the app declares modes without it and announces fixed editor dimensions', async () => {
@@ -445,19 +564,36 @@ suite('ChatMcpAppModel', () => {
 			const fixture = createFixture(McpServerStatus.Ready);
 			await fixture.initialize(false, availableModes);
 			const result = await fixture.requestDisplayMode('fullscreen');
-			const context = fixture.messages.filter((message): message is McpApps.McpUiHostContextChangedNotification & MCP.JSONRPCNotification => hasKey(message, { method: true }) && message.method === 'ui/notifications/host-context-changed').at(-1)?.params;
+			const context = fixture.messages
+				.filter(
+					(message): message is McpApps.McpUiHostContextChangedNotification & MCP.JSONRPCNotification =>
+						hasKey(message, { method: true }) && message.method === 'ui/notifications/host-context-changed'
+				)
+				.at(-1)?.params;
 			results.push({ result, canFullscreen: fixture.model.canFullscreen.get(), editors: fixture.editorInputs.length, context });
 		}
 		assert.deepStrictEqual(results, [
 			{
-				result: { mode: 'fullscreen' }, canFullscreen: true, editors: 1,
-				context: { displayMode: 'fullscreen', containerDimensions: { width: 1000, height: 700 }, toolCall: { toolCallId: 'call', toolName: 'verification' } },
+				result: { mode: 'fullscreen' },
+				canFullscreen: true,
+				editors: 1,
+				context: {
+					displayMode: 'fullscreen',
+					containerDimensions: { width: 1000, height: 700 },
+					toolCall: { toolCallId: 'call', toolName: 'verification' }
+				}
 			},
 			{ result: { mode: 'inline' }, canFullscreen: false, editors: 0, context: undefined },
 			{
-				result: { mode: 'fullscreen' }, canFullscreen: true, editors: 1,
-				context: { displayMode: 'fullscreen', containerDimensions: { width: 1000, height: 700 }, toolCall: { toolCallId: 'call', toolName: 'verification' } },
-			},
+				result: { mode: 'fullscreen' },
+				canFullscreen: true,
+				editors: 1,
+				context: {
+					displayMode: 'fullscreen',
+					containerDimensions: { width: 1000, height: 700 },
+					toolCall: { toolCallId: 'call', toolName: 'verification' }
+				}
+			}
 		]);
 	});
 
@@ -469,9 +605,16 @@ suite('ChatMcpAppModel', () => {
 		await fixture.initialize(false, ['inline']);
 		const reinitialized = { mode: fixture.model.displayMode.get(), canFullscreen: fixture.model.canFullscreen.get(), references: fixture.editorReferences };
 		input.dispose();
-		assert.deepStrictEqual({ reinitialized, mode: fixture.model.displayMode.get(), references: fixture.editorReferences, closed: input.isDisposed(), title: input.getName() }, {
-			reinitialized: { mode: 'fullscreen', canFullscreen: false, references: 1 }, mode: 'inline', references: 0, closed: true, title: 'test',
-		});
+		assert.deepStrictEqual(
+			{ reinitialized, mode: fixture.model.displayMode.get(), references: fixture.editorReferences, closed: input.isDisposed(), title: input.getName() },
+			{
+				reinitialized: { mode: 'fullscreen', canFullscreen: false, references: 1 },
+				mode: 'inline',
+				references: 0,
+				closed: true,
+				title: 'test'
+			}
+		);
 	});
 
 	test('moving inline to editor and back retains the same iframe until the inline attachment claims it', async () => {
@@ -486,17 +629,36 @@ suite('ChatMcpAppModel', () => {
 		await fixture.model.setDisplayMode('inline');
 		fixture.model.setHiddenRetentionEnabled(false);
 		const returning = fixture.context;
-		store.add(fixture.model.attach(fixture.container, {
-			targetWindow: dom.getWindow(fixture.container), maxHeight: constObservable(600), currentWidth: constObservable(800),
-		}));
+		store.add(
+			fixture.model.attach(fixture.container, {
+				targetWindow: dom.getWindow(fixture.container),
+				maxHeight: constObservable(600),
+				currentWidth: constObservable(800)
+			})
+		);
 		fixture.setVisible(true);
-		assert.deepStrictEqual({ fullscreen, pip, returning, inline: fixture.context, mode: fixture.model.displayMode.get(), reads: fixture.reads, htmlCount: fixture.html.length, reusedInput: fixture.editorInputs[0] === fixture.editorInputs[1] }, {
-			fullscreen: { alive: true, creations: 1, disposals: 0, retaining: true },
-			pip: { mode: 'fullscreen' },
-			returning: { alive: true, creations: 1, disposals: 0, retaining: true },
-			inline: { alive: true, creations: 1, disposals: 0, retaining: false },
-			mode: 'inline', reads: 1, htmlCount: 1, reusedInput: true,
-		});
+		assert.deepStrictEqual(
+			{
+				fullscreen,
+				pip,
+				returning,
+				inline: fixture.context,
+				mode: fixture.model.displayMode.get(),
+				reads: fixture.reads,
+				htmlCount: fixture.html.length,
+				reusedInput: fixture.editorInputs[0] === fixture.editorInputs[1]
+			},
+			{
+				fullscreen: { alive: true, creations: 1, disposals: 0, retaining: true },
+				pip: { mode: 'fullscreen' },
+				returning: { alive: true, creations: 1, disposals: 0, retaining: true },
+				inline: { alive: true, creations: 1, disposals: 0, retaining: false },
+				mode: 'inline',
+				reads: 1,
+				htmlCount: 1,
+				reusedInput: true
+			}
+		);
 	});
 
 	test('a failed editor open returns the app inline and releases the editor reference', async () => {
@@ -504,9 +666,14 @@ suite('ChatMcpAppModel', () => {
 		await fixture.initialize(false, ['inline', 'fullscreen']);
 		fixture.editorOpenSucceeds = false;
 		const mode = await fixture.model.setDisplayMode('fullscreen');
-		assert.deepStrictEqual({ mode, references: fixture.editorReferences, closed: fixture.editorInputs[0].isDisposed() }, {
-			mode: 'inline', references: 0, closed: true,
-		});
+		assert.deepStrictEqual(
+			{ mode, references: fixture.editorReferences, closed: fixture.editorInputs[0].isDisposed() },
+			{
+				mode: 'inline',
+				references: 0,
+				closed: true
+			}
+		);
 	});
 
 	test('discovers app tools after initialization and registers the provider', async () => {
@@ -516,11 +683,14 @@ suite('ChatMcpAppModel', () => {
 		const request = fixture.listRequests()[0];
 		fixture.send({ jsonrpc: '2.0', id: request.id, result: { tools } });
 		await waitForState(fixture.model.tools, value => value.length === 1);
-		assert.deepStrictEqual({
-			registered: fixture.registered === fixture.model,
-			requests: fixture.listRequests().map(({ method, params }) => ({ method, params })),
-			tools: fixture.model.tools.get(),
-		}, { registered: true, requests: [{ method: 'tools/list', params: {} }], tools });
+		assert.deepStrictEqual(
+			{
+				registered: fixture.registered === fixture.model,
+				requests: fixture.listRequests().map(({ method, params }) => ({ method, params })),
+				tools: fixture.model.tools.get()
+			},
+			{ registered: true, requests: [{ method: 'tools/list', params: {} }], tools }
+		);
 	});
 
 	test('follows tool-list pagination and refreshes after list_changed', async () => {
@@ -528,7 +698,12 @@ suite('ChatMcpAppModel', () => {
 		await fixture.initialize();
 		const first: MCP.Tool = { name: 'first', inputSchema: { type: 'object' } };
 		const second: MCP.Tool = { name: 'second', inputSchema: { type: 'object' } };
-		const nextPage = Event.toPromise(Event.filter(fixture.onDidPostMessage, message => hasKey(message, { method: true }) && message.method === 'tools/list' && message.params?.cursor === 'next'));
+		const nextPage = Event.toPromise(
+			Event.filter(
+				fixture.onDidPostMessage,
+				message => hasKey(message, { method: true }) && message.method === 'tools/list' && message.params?.cursor === 'next'
+			)
+		);
 		fixture.send({ jsonrpc: '2.0', id: fixture.listRequests()[0].id, result: { tools: [first], nextCursor: 'next' } });
 		await nextPage;
 		fixture.send({ jsonrpc: '2.0', id: fixture.listRequests()[1].id, result: { tools: [second] } });
@@ -537,9 +712,14 @@ suite('ChatMcpAppModel', () => {
 		fixture.send({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' });
 		fixture.send({ jsonrpc: '2.0', id: fixture.listRequests()[2].id, result: { tools: [second] } });
 		await waitForState(fixture.model.tools, tools => tools.length === 1);
-		assert.deepStrictEqual({ initialTools, tools: fixture.model.tools.get(), cursors: fixture.listRequests().map(request => request.params?.cursor) }, {
-			initialTools: [first, second], tools: [second], cursors: [undefined, 'next', undefined],
-		});
+		assert.deepStrictEqual(
+			{ initialTools, tools: fixture.model.tools.get(), cursors: fixture.listRequests().map(request => request.params?.cursor) },
+			{
+				initialTools: [first, second],
+				tools: [second],
+				cursors: [undefined, 'next', undefined]
+			}
+		);
 	});
 
 	test('cancels superseded tool discovery and ignores its late response', async () => {
@@ -552,19 +732,29 @@ suite('ChatMcpAppModel', () => {
 		fixture.send({ jsonrpc: '2.0', id: firstRequest.id, result: { tools: [{ name: 'stale', inputSchema: { type: 'object' } }] } });
 		fixture.send({ jsonrpc: '2.0', id: currentRequest.id, result: { tools: [current] } });
 		await waitForState(fixture.model.tools, tools => tools.length === 1);
-		const cancellations = fixture.messages.filter((message): message is MCP.CancelledNotification => hasKey(message, { method: true }) && message.method === 'notifications/cancelled');
-		assert.deepStrictEqual({ tools: fixture.model.tools.get(), cancelled: cancellations.map(message => message.params.requestId) }, {
-			tools: [current], cancelled: [firstRequest.id],
-		});
+		const cancellations = fixture.messages.filter(
+			(message): message is MCP.CancelledNotification => hasKey(message, { method: true }) && message.method === 'notifications/cancelled'
+		);
+		assert.deepStrictEqual(
+			{ tools: fixture.model.tools.get(), cancelled: cancellations.map(message => message.params.requestId) },
+			{
+				tools: [current],
+				cancelled: [firstRequest.id]
+			}
+		);
 	});
 
 	test('forwards app tools/call request metadata separately from arguments', async () => {
 		const fixture = createFixture(McpServerStatus.Ready);
 		await fixture.initialize(false);
 		const requests: MCP.CallToolRequestParams[] = [
-			{ name: 'correlation_probe', arguments: { value: 42 }, _meta: { 'com.example/correlation-id': 'correlation-1', 'com.example/context': { enabled: false, value: null } } },
+			{
+				name: 'correlation_probe',
+				arguments: { value: 42 },
+				_meta: { 'com.example/correlation-id': 'correlation-1', 'com.example/context': { enabled: false, value: null } }
+			},
 			{ name: 'correlation_probe', _meta: {} },
-			{ name: 'correlation_probe' },
+			{ name: 'correlation_probe' }
 		];
 		for (const [id, params] of requests.entries()) {
 			const response = Event.toPromise(Event.filter(fixture.onDidPostMessage, message => !hasKey(message, { method: true }) && message.id === id));
@@ -580,11 +770,15 @@ suite('ChatMcpAppModel', () => {
 		await fixture.respondTools([]);
 		const result: MCP.CallToolResult = { content: [{ type: 'text', text: 'app result' }] };
 		const call = fixture.model.callTool('app_tool', { value: 42 }, CancellationToken.None);
-		const request = fixture.messages.find((message): message is MCP.CallToolRequest => hasKey(message, { method: true }) && message.method === 'tools/call')!;
+		const request = fixture.messages.find(
+			(message): message is MCP.CallToolRequest => hasKey(message, { method: true }) && message.method === 'tools/call'
+		)!;
 		fixture.send({ jsonrpc: '2.0', id: request.id, result });
 		const actual = await call;
 		const failedCall = fixture.model.callTool('app_tool', {}, CancellationToken.None);
-		const errorRequest = fixture.messages.filter((message): message is MCP.CallToolRequest => hasKey(message, { method: true }) && message.method === 'tools/call').at(-1)!;
+		const errorRequest = fixture.messages
+			.filter((message): message is MCP.CallToolRequest => hasKey(message, { method: true }) && message.method === 'tools/call')
+			.at(-1)!;
 		const rejected = assert.rejects(failedCall, { message: 'App rejected the call' });
 		fixture.send({ jsonrpc: '2.0', id: errorRequest.id, error: { code: -32000, message: 'App rejected the call' } });
 		await rejected;
@@ -597,12 +791,19 @@ suite('ChatMcpAppModel', () => {
 		await fixture.respondTools([]);
 		const cts = store.add(new CancellationTokenSource());
 		const call = fixture.model.callTool('app_tool', {}, cts.token);
-		const request = fixture.messages.find((message): message is MCP.CallToolRequest => hasKey(message, { method: true }) && message.method === 'tools/call')!;
+		const request = fixture.messages.find(
+			(message): message is MCP.CallToolRequest => hasKey(message, { method: true }) && message.method === 'tools/call'
+		)!;
 		const cancelled = assert.rejects(call, isCancellationError);
 		cts.cancel();
 		await cancelled;
 		fixture.send({ jsonrpc: '2.0', id: request.id, result: { content: [] } });
-		assert.deepStrictEqual(fixture.messages.filter((message): message is MCP.CancelledNotification => hasKey(message, { method: true }) && message.method === 'notifications/cancelled').map(message => message.params.requestId), [request.id]);
+		assert.deepStrictEqual(
+			fixture.messages
+				.filter((message): message is MCP.CancelledNotification => hasKey(message, { method: true }) && message.method === 'notifications/cancelled')
+				.map(message => message.params.requestId),
+			[request.id]
+		);
 	});
 
 	test('rejects calls before initialization and after disposal', async () => {
@@ -642,9 +843,15 @@ suite('ChatMcpAppModel', () => {
 		fixture.send({ jsonrpc: '2.0', method: 'notifications/tools/list_changed' });
 		fixture.model.remount();
 		fixture.attachment.dispose();
-		assert.deepStrictEqual({ tools: fixture.model.tools.get(), requests: fixture.listRequests(), registered: fixture.registered, context: fixture.context }, {
-			tools: [], requests: [], registered: undefined, context: { alive: false, creations: 1, disposals: 1, retaining: false },
-		});
+		assert.deepStrictEqual(
+			{ tools: fixture.model.tools.get(), requests: fixture.listRequests(), registered: fixture.registered, context: fixture.context },
+			{
+				tools: [],
+				requests: [],
+				registered: undefined,
+				context: { alive: false, creations: 1, disposals: 1, retaining: false }
+			}
+		);
 	});
 
 	test('agent-host apps without a tools capability are not queried', async () => {
@@ -669,10 +876,19 @@ suite('ChatMcpAppModel', () => {
 		fallback.setVisible(true);
 		fallback.model.remount();
 		await Promise.all([explicit, fallback].map(fixture => waitForState(fixture.model.loadState, state => state.status === 'loaded')));
-		assert.deepStrictEqual({ explicit: explicit.anchors, fallback: fallback.anchors }, {
-			explicit: [[explicit.container, clippingContainer], [explicit.container, clippingContainer]],
-			fallback: [[fallback.container, scrollable], [fallback.container, scrollable]],
-		});
+		assert.deepStrictEqual(
+			{ explicit: explicit.anchors, fallback: fallback.anchors },
+			{
+				explicit: [
+					[explicit.container, clippingContainer],
+					[explicit.container, clippingContainer]
+				],
+				fallback: [
+					[fallback.container, scrollable],
+					[fallback.container, scrollable]
+				]
+			}
+		);
 	});
 
 	test('the latest attachment wins and detached layouts retain only their dimensions', async () => {
@@ -687,9 +903,14 @@ suite('ChatMcpAppModel', () => {
 		attachment.dispose();
 		width.set(1200, undefined);
 		maxHeight.set(700, undefined);
-		assert.deepStrictEqual({ oldDetachOperations, dimensions: fixture.model.hostContext.get().containerDimensions, reads: fixture.reads }, {
-			oldDetachOperations: [], dimensions: { width: 900, maxHeight: 500 }, reads: 1,
-		});
+		assert.deepStrictEqual(
+			{ oldDetachOperations, dimensions: fixture.model.hostContext.get().containerDimensions, reads: fixture.reads },
+			{
+				oldDetachOperations: [],
+				dimensions: { width: 900, maxHeight: 500 },
+				reads: 1
+			}
+		);
 	});
 
 	for (const kind of ['local', 'agentHost'] as const) {
@@ -703,21 +924,38 @@ suite('ChatMcpAppModel', () => {
 			fixture.setVisible(true);
 			await fixture.initialize(false);
 			fixture.model.remount();
-			assert.deepStrictEqual({ initiallyRetaining: fixture.initiallyRetaining, hidden, shown: fixture.context, operations: fixture.operations.slice(start), reads: fixture.reads, htmlCount: fixture.html.length }, {
-				initiallyRetaining: false,
-				hidden: { alive: false, creations: 1, disposals: 1, retaining: false },
-				shown: { alive: true, creations: 2, disposals: 1, retaining: false },
-				operations: ['release', 'claim', 'anchor', 'anchor'], reads: 1, htmlCount: 1,
-			});
+			assert.deepStrictEqual(
+				{
+					initiallyRetaining: fixture.initiallyRetaining,
+					hidden,
+					shown: fixture.context,
+					operations: fixture.operations.slice(start),
+					reads: fixture.reads,
+					htmlCount: fixture.html.length
+				},
+				{
+					initiallyRetaining: false,
+					hidden: { alive: false, creations: 1, disposals: 1, retaining: false },
+					shown: { alive: true, creations: 2, disposals: 1, retaining: false },
+					operations: ['release', 'claim', 'anchor', 'anchor'],
+					reads: 1,
+					htmlCount: 1
+				}
+			);
 		});
 	}
 
 	test('does not start an offscreen iframe when attaching or loading cached HTML', async () => {
 		const fixture = createFixture(McpServerStatus.Ready, async () => resource, { serverName: 'verification' }, false);
 		await waitForState(fixture.model.loadState, state => state.status === 'loaded');
-		assert.deepStrictEqual({ context: fixture.context, operations: fixture.operations, htmlCount: fixture.html.length }, {
-			context: { alive: false, creations: 0, disposals: 0, retaining: false }, operations: ['create'], htmlCount: 1,
-		});
+		assert.deepStrictEqual(
+			{ context: fixture.context, operations: fixture.operations, htmlCount: fixture.html.length },
+			{
+				context: { alive: false, creations: 0, disposals: 0, retaining: false },
+				operations: ['create'],
+				htmlCount: 1
+			}
+		);
 		fixture.setVisible(true);
 		await fixture.initialize(false);
 		assert.deepStrictEqual(fixture.context, { alive: true, creations: 1, disposals: 0, retaining: false });
@@ -731,9 +969,14 @@ suite('ChatMcpAppModel', () => {
 		await assert.rejects(fixture.model.callTool('late', {}, CancellationToken.None), /not initialized/);
 		fixture.setVisible(true);
 		fixture.send({ method: 'ui/notifications/initialized' });
-		assert.deepStrictEqual({ context: fixture.context, tools: fixture.model.tools.get(), requests: fixture.listRequests().length }, {
-			context: { alive: true, creations: 2, disposals: 1, retaining: false }, tools: [], requests: 1,
-		});
+		assert.deepStrictEqual(
+			{ context: fixture.context, tools: fixture.model.tools.get(), requests: fixture.listRequests().length },
+			{
+				context: { alive: true, creations: 2, disposals: 1, retaining: false },
+				tools: [],
+				requests: 1
+			}
+		);
 		await fixture.initialize();
 		await fixture.respondTools([]);
 	});
@@ -747,12 +990,15 @@ suite('ChatMcpAppModel', () => {
 		const hidden = fixture.context;
 		fixture.setVisible(true);
 		await fixture.initialize(false);
-		assert.deepStrictEqual({ listed, hidden, recreated: fixture.context, reads: fixture.reads }, {
-			listed: { alive: true, creations: 1, disposals: 0, retaining: false },
-			hidden: { alive: false, creations: 1, disposals: 1, retaining: false },
-			recreated: { alive: true, creations: 2, disposals: 1, retaining: false },
-			reads: 1,
-		});
+		assert.deepStrictEqual(
+			{ listed, hidden, recreated: fixture.context, reads: fixture.reads },
+			{
+				listed: { alive: true, creations: 1, disposals: 0, retaining: false },
+				hidden: { alive: false, creations: 1, disposals: 1, retaining: false },
+				recreated: { alive: true, creations: 2, disposals: 1, retaining: false },
+				reads: 1
+			}
+		);
 	});
 
 	test('retains an actual tool provider across hiding and reattachment without resource reloads', async () => {
@@ -766,13 +1012,26 @@ suite('ChatMcpAppModel', () => {
 		container.style.cssText = 'width: 100px; height: 100px;';
 		document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
-		store.add(fixture.model.attach(container, { targetWindow: dom.getWindow(container), maxHeight: constObservable(600), currentWidth: constObservable(800) }));
+		store.add(
+			fixture.model.attach(container, { targetWindow: dom.getWindow(container), maxHeight: constObservable(600), currentWidth: constObservable(800) })
+		);
 		fixture.setVisible(true, container);
-		assert.deepStrictEqual({ hidden, reattached: fixture.context, reads: fixture.reads, htmlCount: fixture.html.length, tools: fixture.model.tools.get().map(tool => tool.name) }, {
-			hidden: { alive: true, creations: 1, disposals: 0, retaining: true },
-			reattached: { alive: true, creations: 1, disposals: 0, retaining: true },
-			reads: 1, htmlCount: 1, tools: ['app.tool'],
-		});
+		assert.deepStrictEqual(
+			{
+				hidden,
+				reattached: fixture.context,
+				reads: fixture.reads,
+				htmlCount: fixture.html.length,
+				tools: fixture.model.tools.get().map(tool => tool.name)
+			},
+			{
+				hidden: { alive: true, creations: 1, disposals: 0, retaining: true },
+				reattached: { alive: true, creations: 1, disposals: 0, retaining: true },
+				reads: 1,
+				htmlCount: 1,
+				tools: ['app.tool']
+			}
+		);
 	});
 
 	test('withdrawing the last hidden tool destroys the retained iframe and resets protocol state', async () => {
@@ -791,9 +1050,15 @@ suite('ChatMcpAppModel', () => {
 		fixture.setVisible(true);
 		fixture.send({ method: 'ui/notifications/initialized' });
 		await assert.rejects(fixture.model.callTool('app.tool', {}, CancellationToken.None), /not initialized/);
-		assert.deepStrictEqual({ tools: fixture.model.tools.get(), context: fixture.context, requests: fixture.listRequests().length, contextMessages }, {
-			tools: [], context: { alive: true, creations: 2, disposals: 1, retaining: false }, requests: 2, contextMessages: [],
-		});
+		assert.deepStrictEqual(
+			{ tools: fixture.model.tools.get(), context: fixture.context, requests: fixture.listRequests().length, contextMessages },
+			{
+				tools: [],
+				context: { alive: true, creations: 2, disposals: 1, retaining: false },
+				requests: 2,
+				contextMessages: []
+			}
+		);
 		await fixture.initialize();
 		await fixture.respondTools([]);
 	});
@@ -817,15 +1082,18 @@ suite('ChatMcpAppModel', () => {
 			const reappeared = { context: fixture.context, tools: fixture.model.tools.get() };
 			fixture.model.setHiddenRetentionEnabled(true);
 			fixture.setVisible(false);
-			assert.deepStrictEqual({ afterPolicyChange, hidden, reappeared, eligibleAgain: fixture.context, reads: fixture.reads }, {
-				afterPolicyChange: visible
-					? { context: { alive: true, creations: 1, disposals: 0, retaining: false }, tools }
-					: { context: { alive: false, creations: 1, disposals: 1, retaining: false }, tools: [] },
-				hidden: { context: { alive: false, creations: 1, disposals: 1, retaining: false }, tools: [] },
-				reappeared: { context: { alive: true, creations: 2, disposals: 1, retaining: false }, tools },
-				eligibleAgain: { alive: true, creations: 2, disposals: 1, retaining: true },
-				reads: 1,
-			});
+			assert.deepStrictEqual(
+				{ afterPolicyChange, hidden, reappeared, eligibleAgain: fixture.context, reads: fixture.reads },
+				{
+					afterPolicyChange: visible
+						? { context: { alive: true, creations: 1, disposals: 0, retaining: false }, tools }
+						: { context: { alive: false, creations: 1, disposals: 1, retaining: false }, tools: [] },
+					hidden: { context: { alive: false, creations: 1, disposals: 1, retaining: false }, tools: [] },
+					reappeared: { context: { alive: true, creations: 2, disposals: 1, retaining: false }, tools },
+					eligibleAgain: { alive: true, creations: 2, disposals: 1, retaining: true },
+					reads: 1
+				}
+			);
 		});
 	}
 
@@ -838,12 +1106,14 @@ suite('ChatMcpAppModel', () => {
 			const cancelled = assert.rejects(call, isCancellationError);
 			fixture.setVisible(false);
 			fixture.send({
-				jsonrpc: '2.0', id: 'hidden-initialize', method: 'ui/initialize',
+				jsonrpc: '2.0',
+				id: 'hidden-initialize',
+				method: 'ui/initialize',
 				params: {
 					appInfo: { name: 'test', version: '1' },
 					appCapabilities: providesTools ? { tools: { listChanged: true } } : {},
-					protocolVersion: McpApps.LATEST_PROTOCOL_VERSION,
-				},
+					protocolVersion: McpApps.LATEST_PROTOCOL_VERSION
+				}
 			});
 			await cancelled;
 			const hidden = fixture.context;
@@ -853,15 +1123,24 @@ suite('ChatMcpAppModel', () => {
 			fixture.setVisible(true);
 			fixture.send({ method: 'ui/notifications/initialized' });
 			await assert.rejects(fixture.model.callTool('app.tool', {}, CancellationToken.None), /not initialized/);
-			assert.deepStrictEqual({
-				hidden, recreated: fixture.context, tools: fixture.model.tools.get(),
-				listRequests: fixture.listRequests().length, contextMessages,
-				initializeResponses: fixture.messages.filter(message => !hasKey(message, { method: true }) && message.id === 'hidden-initialize'),
-			}, {
-				hidden: { alive: false, creations: 1, disposals: 1, retaining: false },
-				recreated: { alive: true, creations: 2, disposals: 1, retaining: false },
-				tools: [], listRequests: 1, contextMessages: [], initializeResponses: [],
-			});
+			assert.deepStrictEqual(
+				{
+					hidden,
+					recreated: fixture.context,
+					tools: fixture.model.tools.get(),
+					listRequests: fixture.listRequests().length,
+					contextMessages,
+					initializeResponses: fixture.messages.filter(message => !hasKey(message, { method: true }) && message.id === 'hidden-initialize')
+				},
+				{
+					hidden: { alive: false, creations: 1, disposals: 1, retaining: false },
+					recreated: { alive: true, creations: 2, disposals: 1, retaining: false },
+					tools: [],
+					listRequests: 1,
+					contextMessages: [],
+					initializeResponses: []
+				}
+			);
 			await fixture.initialize(providesTools);
 			if (providesTools) {
 				await fixture.respondTools([]);
@@ -893,13 +1172,26 @@ suite('ChatMcpAppModel', () => {
 		const resetTools = fixture.model.tools.get();
 		await fixture.initialize();
 		await fixture.respondTools([{ name: 'new.tool', inputSchema: { type: 'object' } }]);
-		assert.deepStrictEqual({ observerInDestination: observerWindow === targetWindow, claimedInDestination: fixture.contextWindow === targetWindow, claimed, resetTools, initialized: fixture.context, tools: fixture.model.tools.get().map(tool => tool.name), reads: fixture.reads }, {
-			observerInDestination: true, claimedInDestination: true,
-			claimed: { alive: true, creations: 2, disposals: 1, retaining: false },
-			resetTools: [],
-			initialized: { alive: true, creations: 2, disposals: 1, retaining: true },
-			tools: ['new.tool'], reads: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				observerInDestination: observerWindow === targetWindow,
+				claimedInDestination: fixture.contextWindow === targetWindow,
+				claimed,
+				resetTools,
+				initialized: fixture.context,
+				tools: fixture.model.tools.get().map(tool => tool.name),
+				reads: fixture.reads
+			},
+			{
+				observerInDestination: true,
+				claimedInDestination: true,
+				claimed: { alive: true, creations: 2, disposals: 1, retaining: false },
+				resetTools: [],
+				initialized: { alive: true, creations: 2, disposals: 1, retaining: true },
+				tools: ['new.tool'],
+				reads: 1
+			}
+		);
 	});
 
 	test('keeps responses and tools isolated between app instances with the same request ids', async () => {
@@ -914,5 +1206,4 @@ suite('ChatMcpAppModel', () => {
 		first.send({ jsonrpc: '2.0', id: first.listRequests()[0].id, result: { tools: [{ name: 'first_app_tool', inputSchema: { type: 'object' } }] } });
 		await waitForState(first.model.tools, tools => tools.length === 1);
 	});
-
 });

@@ -41,7 +41,7 @@ export function setupRecreatingStartMarker(
 	startMarker: MutableDisposable<IXtermMarker>,
 	fire: (marker: IXtermMarker | undefined) => void,
 	store: DisposableStore,
-	log?: (message: string) => void,
+	log?: (message: string) => void
 ): IDisposable {
 	const markerListener = new MutableDisposable<IDisposable>();
 	const recreateStartMarker = () => {
@@ -61,11 +61,13 @@ export function setupRecreatingStartMarker(
 		});
 	};
 	recreateStartMarker();
-	store.add(toDisposable(() => {
-		markerListener.dispose();
-		startMarker.clear();
-		fire(undefined);
-	}));
+	store.add(
+		toDisposable(() => {
+			markerListener.dispose();
+			startMarker.clear();
+			fire(undefined);
+		})
+	);
 	store.add(startMarker);
 
 	// Return a disposable that stops the recreation loop without clearing
@@ -78,7 +80,7 @@ export function setupRecreatingStartMarker(
 export function createAltBufferPromise(
 	xterm: { raw: { buffer: { active: unknown; alternate: unknown; onBufferChange: (callback: () => void) => IDisposable } } },
 	store: DisposableStore,
-	log?: (message: string) => void,
+	log?: (message: string) => void
 ): Promise<void> {
 	const deferred = new DeferredPromise<void>();
 	const complete = () => {
@@ -91,11 +93,13 @@ export function createAltBufferPromise(
 	if (xterm.raw.buffer.active === xterm.raw.buffer.alternate) {
 		complete();
 	} else {
-		store.add(xterm.raw.buffer.onBufferChange(() => {
-			if (xterm.raw.buffer.active === xterm.raw.buffer.alternate) {
-				complete();
-			}
-		}));
+		store.add(
+			xterm.raw.buffer.onBufferChange(() => {
+				if (xterm.raw.buffer.active === xterm.raw.buffer.alternate) {
+					complete();
+				}
+			})
+		);
 	}
 
 	return deferred.p;
@@ -286,7 +290,7 @@ export function findCommandEcho(output: string, commandLine: string, allowSuffix
 
 	return {
 		contentBefore,
-		linesAfter: lines.slice(echoEndLine),
+		linesAfter: lines.slice(echoEndLine)
 	};
 }
 

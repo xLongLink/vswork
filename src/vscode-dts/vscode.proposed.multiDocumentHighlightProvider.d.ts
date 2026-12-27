@@ -4,12 +4,10 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	/**
 	 * Represents a collection of document highlights from multiple documents.
 	 */
 	export class MultiDocumentHighlight {
-
 		/**
 		 * The URI of the document containing the highlights.
 		 */
@@ -29,7 +27,6 @@ declare module 'vscode' {
 	}
 
 	export interface MultiDocumentHighlightProvider {
-
 		/**
 		 * Provide a set of document highlights, like all occurrences of a variable or
 		 * all exit-points of a function.
@@ -41,11 +38,15 @@ declare module 'vscode' {
 		 * @returns A Map containing a mapping of the Uri of a document to the document highlights or a thenable that resolves to such. The lack of a result can be
 		 * signaled by returning `undefined`, `null`, or an empty map.
 		 */
-		provideMultiDocumentHighlights(document: TextDocument, position: Position, otherDocuments: TextDocument[], token: CancellationToken): ProviderResult<MultiDocumentHighlight[]>;
+		provideMultiDocumentHighlights(
+			document: TextDocument,
+			position: Position,
+			otherDocuments: TextDocument[],
+			token: CancellationToken
+		): ProviderResult<MultiDocumentHighlight[]>;
 	}
 
 	namespace languages {
-
 		/**
 		 * Register a multi document highlight provider.
 		 *
@@ -59,5 +60,4 @@ declare module 'vscode' {
 		 */
 		export function registerMultiDocumentHighlightProvider(selector: DocumentSelector, provider: MultiDocumentHighlightProvider): Disposable;
 	}
-
 }

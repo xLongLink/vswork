@@ -16,11 +16,13 @@ export function getTerminalAutoApproveRuleKeyForms(keys: readonly string[]): str
 	if (keys.length === 0) {
 		return undefined;
 	}
-	const keyForms = new Set(keys.map(key => {
-		if (/^\/.+\/[dgimsuvy]*$/.test(key)) {
-			return 'regex';
-		}
-		return key.includes('/') || key.includes('\\') ? 'path' : 'plain';
-	}));
+	const keyForms = new Set(
+		keys.map(key => {
+			if (/^\/.+\/[dgimsuvy]*$/.test(key)) {
+				return 'regex';
+			}
+			return key.includes('/') || key.includes('\\') ? 'path' : 'plain';
+		})
+	);
 	return [...keyForms].sort().join(',');
 }

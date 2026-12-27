@@ -26,17 +26,19 @@ export function getSessionsUnattendedRestartBlocker(inFlightNewSessionRequests: 
 }
 
 export class SessionsUnattendedRestartParticipant extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.unattendedRestartParticipant';
 
 	constructor(
 		@IUnattendedRestartService unattendedRestartService: IUnattendedRestartService,
-		@ISessionsManagementService sessionsManagementService: ISessionsManagementService,
+		@ISessionsManagementService sessionsManagementService: ISessionsManagementService
 	) {
 		super();
 
-		this._register(unattendedRestartService.registerParticipant({
-			check: () => getSessionsUnattendedRestartBlocker(sessionsManagementService.getInFlightNewSessionRequests(), sessionsManagementService.getSessions())
-		}));
+		this._register(
+			unattendedRestartService.registerParticipant({
+				check: () =>
+					getSessionsUnattendedRestartBlocker(sessionsManagementService.getInFlightNewSessionRequests(), sessionsManagementService.getSessions())
+			})
+		);
 	}
 }

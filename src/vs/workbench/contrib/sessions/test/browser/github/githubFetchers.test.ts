@@ -18,7 +18,12 @@ import { PullRequestsClient } from '../../../../../../platform/github/common/cor
 import { createTestPullRequestResponse, FixtureApiRequestProvider } from '../../../../../../platform/github/test/common/githubClientTestUtils.js';
 import { GitHubRequestError } from '../../../../../../platform/github/common/githubTypes.js';
 import { GitHubCredential } from '../../../../../../platform/github/common/githubCredentialService.js';
-import { PullRequestCore, PullRequestFragment, PullRequestSnapshot, PullRequestSubscription } from '../../../../../../platform/github/common/githubPullRequestService.js';
+import {
+	PullRequestCore,
+	PullRequestFragment,
+	PullRequestSnapshot,
+	PullRequestSubscription
+} from '../../../../../../platform/github/common/githubPullRequestService.js';
 import { IGitHubClient } from '../../../../../../platform/github/common/githubService.js';
 import { NullLogService } from '../../../../../../platform/log/common/log.js';
 import { IWorkbenchGitHubService } from '../../../../../services/github/common/githubService.js';
@@ -30,11 +35,20 @@ import { GitHubPullRequestsFetcher } from '../../../browser/github/fetchers/gith
 import { GitHubRecentUserWorkFetcher } from '../../../browser/github/fetchers/githubRecentUserWorkFetcher.js';
 import { GitHubRepositoryFetcher } from '../../../browser/github/fetchers/githubRepositoryFetcher.js';
 import { GitHubApiClient } from '../../../../../services/github/browser/githubApiClient.js';
-import { GitHubCheckConclusion, GitHubCheckStatus, GitHubPullRequestState, IGitHubPullRequest, IGitHubPullRequestReview, MergeBlockerKind } from '../../../common/github/types.js';
+import {
+	GitHubCheckConclusion,
+	GitHubCheckStatus,
+	GitHubPullRequestState,
+	IGitHubPullRequest,
+	IGitHubPullRequestReview,
+	MergeBlockerKind
+} from '../../../common/github/types.js';
 
 class MockApiClient extends mock<GitHubApiClient>() {
 	override readonly onDidChange = Event.None;
-	override get generation() { return 0; }
+	override get generation() {
+		return 0;
+	}
 
 	private _nextResponse: unknown;
 	private _responses: unknown[] = [];
@@ -44,23 +58,23 @@ class MockApiClient extends mock<GitHubApiClient>() {
 	private readonly account = upcastPartial<IGitHubAccountClient>({
 		repositories: upcastPartial<IGitHubAccountClient['repositories']>({
 			listForAuthenticatedUser: (_signal, options) => this.respond('repositories.listForAuthenticatedUser', options),
-			compare: (repository, base, head, _signal, options) => this.respond('repositories.compare', repository, base, head, options),
+			compare: (repository, base, head, _signal, options) => this.respond('repositories.compare', repository, base, head, options)
 		}),
 		users: upcastPartial<IGitHubAccountClient['users']>({
-			getAuthenticated: (_signal, options) => this.respond('users.getAuthenticated', options),
+			getAuthenticated: (_signal, options) => this.respond('users.getAuthenticated', options)
 		}),
 		organizations: upcastPartial<IGitHubAccountClient['organizations']>({
-			listForAuthenticatedUser: (_signal, options) => this.respond('organizations.listForAuthenticatedUser', options),
+			listForAuthenticatedUser: (_signal, options) => this.respond('organizations.listForAuthenticatedUser', options)
 		}),
 		search: upcastPartial<IGitHubAccountClient['search']>({
 			repositories: (query, _signal, options) => this.respond('search.repositories', query, options),
 			issues: (query, _signal, options) => this.respond('search.issues', query, options),
-			pullRequests: (query, _signal, options) => this.respond('search.pullRequests', query, options),
+			pullRequests: (query, _signal, options) => this.respond('search.pullRequests', query, options)
 		}),
 		pullRequests: upcastPartial<IGitHubAccountClient['pullRequests']>({
 			get: (repository, number, _signal, options) => this.respond('pullRequests.get', repository, number, ...(options ? [options] : [])),
 			listConnection: (repository, _signal, options) => this.respond('pullRequests.listConnection', repository, options),
-			listFiles: (repository, number, _signal, options) => this.respond('pullRequests.listFiles', repository, number, options),
+			listFiles: (repository, number, _signal, options) => this.respond('pullRequests.listFiles', repository, number, options)
 		}),
 		reviews: upcastPartial<IGitHubAccountClient['reviews']>({
 			list: (repository, number, _signal, options) => this.respond('reviews.list', repository, number, options),
@@ -69,20 +83,21 @@ class MockApiClient extends mock<GitHubApiClient>() {
 			listThreadSummaries: (id, _signal, options) => this.respond('reviews.listThreadSummaries', id, options),
 			listThreadComments: (id, _signal, options) => this.respond('reviews.listThreadComments', id, options),
 			createComment: (repository, number, request, _signal, options) => this.respond('reviews.createComment', repository, number, request, options),
-			resolveThread: (id, _signal, options) => this.respond('reviews.resolveThread', id, options),
+			resolveThread: (id, _signal, options) => this.respond('reviews.resolveThread', id, options)
 		}),
 		issues: upcastPartial<IGitHubAccountClient['issues']>({
 			listComments: (repository, number, _signal, options) => this.respond('issues.listComments', repository, number, options),
-			getClosingPullRequestCounts: (repository, numbers, _signal, options) => this.respond('issues.getClosingPullRequestCounts', repository, numbers, ...(options ? [options] : [])),
+			getClosingPullRequestCounts: (repository, numbers, _signal, options) =>
+				this.respond('issues.getClosingPullRequestCounts', repository, numbers, ...(options ? [options] : []))
 		}),
 		checks: upcastPartial<IGitHubAccountClient['checks']>({
 			listRuns: (repository, ref, _signal, options) => this.respond('checks.listRuns', repository, ref, options),
 			getRun: (repository, id, _signal, options) => this.respond('checks.getRun', repository, id, options),
-			listAnnotations: (repository, id, _signal, options) => this.respond('checks.listAnnotations', repository, id, options),
+			listAnnotations: (repository, id, _signal, options) => this.respond('checks.listAnnotations', repository, id, options)
 		}),
 		actions: upcastPartial<IGitHubAccountClient['actions']>({
-			rerunFailedJobs: (repository, id, _signal, options) => this.respond('actions.rerunFailedJobs', repository, id, options),
-		}),
+			rerunFailedJobs: (repository, id, _signal, options) => this.respond('actions.rerunFailedJobs', repository, id, options)
+		})
 	});
 
 	setNextResponse(data: unknown): void {
@@ -114,7 +129,10 @@ class MockApiClient extends mock<GitHubApiClient>() {
 		return response as T;
 	}
 
-	override async withClient<T>(task: (client: IGitHubAccountClient, cancellationToken: CancellationToken) => Promise<T>, token = CancellationToken.None): Promise<T> {
+	override async withClient<T>(
+		task: (client: IGitHubAccountClient, cancellationToken: CancellationToken) => Promise<T>,
+		token = CancellationToken.None
+	): Promise<T> {
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
@@ -139,13 +157,16 @@ suite('GitHubRecentUserWorkFetcher', () => {
 		mockApi.setNextResponse({ 1: 0 });
 		await fetcher.getIssuesWithLinkedPullRequests('o', 'r', [1], CancellationToken.None, options);
 		const expectedOptions = { ...options, caller: 'githubRecentUserWorkFetcher' };
-		assert.deepStrictEqual(mockApi.calls.map(call => ({ method: call.method, options: call.args.at(-1) })), [
-			{ method: 'search.issues', options: { ...expectedOptions, query: { per_page: 5, sort: 'updated', order: 'desc' } } },
-			{ method: 'search.pullRequests', options: { ...expectedOptions, query: { first: 5 } } },
-			{ method: 'pullRequests.get', options: expectedOptions },
-			{ method: 'reviews.listThreadSummaries', options: { ...expectedOptions, query: { first: 100 }, maxPages: 100 } },
-			{ method: 'issues.getClosingPullRequestCounts', options: expectedOptions },
-		]);
+		assert.deepStrictEqual(
+			mockApi.calls.map(call => ({ method: call.method, options: call.args.at(-1) })),
+			[
+				{ method: 'search.issues', options: { ...expectedOptions, query: { per_page: 5, sort: 'updated', order: 'desc' } } },
+				{ method: 'search.pullRequests', options: { ...expectedOptions, query: { first: 5 } } },
+				{ method: 'pullRequests.get', options: expectedOptions },
+				{ method: 'reviews.listThreadSummaries', options: { ...expectedOptions, query: { first: 100 }, maxPages: 100 } },
+				{ method: 'issues.getClosingPullRequestCounts', options: expectedOptions }
+			]
+		);
 	});
 
 	test('queries assigned issue summaries independently', async () => {
@@ -153,73 +174,102 @@ suite('GitHubRecentUserWorkFetcher', () => {
 		mockApi.setNextResponse({
 			items: [
 				{ number: 1, title: 'First issue', html_url: 'https://github.com/o/r/issues/1', updated_at: '2026-08-07T10:00:00Z' },
-				{ number: 2, title: 'Second issue', html_url: 'https://github.com/o/r/issues/2', updated_at: '2026-08-07T11:00:00Z' },
+				{ number: 2, title: 'Second issue', html_url: 'https://github.com/o/r/issues/2', updated_at: '2026-08-07T11:00:00Z' }
 			]
 		});
 		const fetcher = new GitHubRecentUserWorkFetcher(mockApi);
 
-		assert.deepStrictEqual({
-			issues: await fetcher.getRecentAssignedIssues('o', 'r', CancellationToken.None),
-			calls: mockApi.calls,
-		}, {
-			issues: [
-				{ number: 1, title: 'First issue', url: 'https://github.com/o/r/issues/1', updatedAt: '2026-08-07T10:00:00Z' },
-				{ number: 2, title: 'Second issue', url: 'https://github.com/o/r/issues/2', updatedAt: '2026-08-07T11:00:00Z' },
-			],
-			calls: [{ method: 'search.issues', args: ['repo:o/r is:open assignee:@me', { caller: 'githubRecentUserWorkFetcher', query: { per_page: 5, sort: 'updated', order: 'desc' } }] }],
-		});
+		assert.deepStrictEqual(
+			{
+				issues: await fetcher.getRecentAssignedIssues('o', 'r', CancellationToken.None),
+				calls: mockApi.calls
+			},
+			{
+				issues: [
+					{ number: 1, title: 'First issue', url: 'https://github.com/o/r/issues/1', updatedAt: '2026-08-07T10:00:00Z' },
+					{ number: 2, title: 'Second issue', url: 'https://github.com/o/r/issues/2', updatedAt: '2026-08-07T11:00:00Z' }
+				],
+				calls: [
+					{
+						method: 'search.issues',
+						args: [
+							'repo:o/r is:open assignee:@me',
+							{ caller: 'githubRecentUserWorkFetcher', query: { per_page: 5, sort: 'updated', order: 'desc' } }
+						]
+					}
+				]
+			}
+		);
 	});
 
 	test('queries pull request summaries without review threads', async () => {
 		const mockApi = new MockApiClient();
 		mockApi.setNextResponse({
-			nodes: [{
-				__typename: 'PullRequest',
-				number: 3,
-				title: 'Fix CI',
-				url: 'https://github.com/o/r/pull/3',
-				updatedAt: '2026-08-07T12:00:00Z',
-				mergeable: 'CONFLICTING',
-				commits: { nodes: [{ commit: { committedDate: '2026-08-07T09:00:00Z', statusCheckRollup: { state: 'FAILURE' } } }] },
-			}],
+			nodes: [
+				{
+					__typename: 'PullRequest',
+					number: 3,
+					title: 'Fix CI',
+					url: 'https://github.com/o/r/pull/3',
+					updatedAt: '2026-08-07T12:00:00Z',
+					mergeable: 'CONFLICTING',
+					commits: { nodes: [{ commit: { committedDate: '2026-08-07T09:00:00Z', statusCheckRollup: { state: 'FAILURE' } } }] }
+				}
+			]
 		});
 		const fetcher = new GitHubRecentUserWorkFetcher(mockApi);
 
-		assert.deepStrictEqual({
-			pullRequests: await fetcher.getRecentAuthoredPullRequests('o', 'r', CancellationToken.None),
-			calls: mockApi.calls,
-		}, {
-			pullRequests: [{
-				number: 3,
-				title: 'Fix CI',
-				url: 'https://github.com/o/r/pull/3',
-				updatedAt: '2026-08-07T12:00:00Z',
-				hasMergeConflicts: true,
-				statusCheckRollupState: 'FAILURE',
-				latestCommitAt: '2026-08-07T09:00:00Z',
-			}],
-			calls: [{ method: 'search.pullRequests', args: ['repo:o/r is:open author:@me sort:updated-desc', { caller: 'githubRecentUserWorkFetcher', query: { first: 5 } }] }],
-		});
+		assert.deepStrictEqual(
+			{
+				pullRequests: await fetcher.getRecentAuthoredPullRequests('o', 'r', CancellationToken.None),
+				calls: mockApi.calls
+			},
+			{
+				pullRequests: [
+					{
+						number: 3,
+						title: 'Fix CI',
+						url: 'https://github.com/o/r/pull/3',
+						updatedAt: '2026-08-07T12:00:00Z',
+						hasMergeConflicts: true,
+						statusCheckRollupState: 'FAILURE',
+						latestCommitAt: '2026-08-07T09:00:00Z'
+					}
+				],
+				calls: [
+					{
+						method: 'search.pullRequests',
+						args: ['repo:o/r is:open author:@me sort:updated-desc', { caller: 'githubRecentUserWorkFetcher', query: { first: 5 } }]
+					}
+				]
+			}
+		);
 	});
 
 	test('queries review threads for one pull request independently', async () => {
 		const mockApi = new MockApiClient();
-		mockApi.setResponses({ node_id: 'PR_3' }, {
-			nodes: [{ isResolved: false, comments: { nodes: [{ createdAt: '2026-08-07T10:00:00Z' }] } }],
-			pageInfo: { endCursor: null, hasNextPage: false },
-		});
+		mockApi.setResponses(
+			{ node_id: 'PR_3' },
+			{
+				nodes: [{ isResolved: false, comments: { nodes: [{ createdAt: '2026-08-07T10:00:00Z' }] } }],
+				pageInfo: { endCursor: null, hasNextPage: false }
+			}
+		);
 		const fetcher = new GitHubRecentUserWorkFetcher(mockApi);
 
-		assert.deepStrictEqual({
-			reviewThreads: await fetcher.getPullRequestReviewThreads('o', 'r', 3, CancellationToken.None),
-			calls: mockApi.calls,
-		}, {
-			reviewThreads: [{ isResolved: false, latestCommentAt: '2026-08-07T10:00:00Z' }],
-			calls: [
-				{ method: 'pullRequests.get', args: [{ owner: 'o', repo: 'r' }, 3, { caller: 'githubRecentUserWorkFetcher' }] },
-				{ method: 'reviews.listThreadSummaries', args: ['PR_3', { caller: 'githubRecentUserWorkFetcher', query: { first: 100 }, maxPages: 100 }] },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				reviewThreads: await fetcher.getPullRequestReviewThreads('o', 'r', 3, CancellationToken.None),
+				calls: mockApi.calls
+			},
+			{
+				reviewThreads: [{ isResolved: false, latestCommentAt: '2026-08-07T10:00:00Z' }],
+				calls: [
+					{ method: 'pullRequests.get', args: [{ owner: 'o', repo: 'r' }, 3, { caller: 'githubRecentUserWorkFetcher' }] },
+					{ method: 'reviews.listThreadSummaries', args: ['PR_3', { caller: 'githubRecentUserWorkFetcher', query: { first: 100 }, maxPages: 100 }] }
+				]
+			}
+		);
 	});
 
 	test('rejects unavailable review thread summaries rather than reporting an empty result', async () => {
@@ -235,18 +285,20 @@ suite('GitHubRecentUserWorkFetcher', () => {
 		mockApi.setNextResponse({ 1: 1, 2: 0 });
 		const fetcher = new GitHubRecentUserWorkFetcher(mockApi);
 
-		assert.deepStrictEqual({
-			linkedIssues: [...await fetcher.getIssuesWithLinkedPullRequests('o', 'r', [1, 2], CancellationToken.None)],
-			calls: mockApi.calls,
-		}, {
-			linkedIssues: [1],
-			calls: [{ method: 'issues.getClosingPullRequestCounts', args: [{ owner: 'o', repo: 'r' }, [1, 2], { caller: 'githubRecentUserWorkFetcher' }] }],
-		});
+		assert.deepStrictEqual(
+			{
+				linkedIssues: [...(await fetcher.getIssuesWithLinkedPullRequests('o', 'r', [1, 2], CancellationToken.None))],
+				calls: mockApi.calls
+			},
+			{
+				linkedIssues: [1],
+				calls: [{ method: 'issues.getClosingPullRequestCounts', args: [{ owner: 'o', repo: 'r' }, [1, 2], { caller: 'githubRecentUserWorkFetcher' }] }]
+			}
+		);
 	});
 });
 
 suite('GitHubRepositoryFetcher', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let mockApi: MockApiClient;
 	let fetcher: GitHubRepositoryFetcher;
@@ -258,78 +310,95 @@ suite('GitHubRepositoryFetcher', () => {
 
 	test('getRepositories propagates API errors', async () => {
 		mockApi.setNextError(new GitHubRequestError('Forbidden', 'authorization', 403));
-		await assert.rejects(
-			() => fetcher.getRepositories('', CancellationToken.None),
-			{ kind: 'authorization', statusCode: 403 },
-		);
+		await assert.rejects(() => fetcher.getRepositories('', CancellationToken.None), { kind: 'authorization', statusCode: 403 });
 	});
 
 	test('lists accessible repositories in server-provided recent order without prompting', async () => {
 		const token = store.add(new CancellationTokenSource()).token;
 		mockApi.setNextResponse([
 			{ name: 'recent', full_name: 'owner/recent', owner: { login: 'owner' }, default_branch: 'main', private: true, description: null },
-			{ name: 'older', full_name: 'owner/older', owner: { login: 'owner' }, default_branch: 'main', private: false, description: 'Older repository' },
+			{ name: 'older', full_name: 'owner/older', owner: { login: 'owner' }, default_branch: 'main', private: false, description: 'Older repository' }
 		]);
 
-		assert.deepStrictEqual({
-			repositories: await fetcher.getRepositories('', token),
-			calls: mockApi.calls,
-			tokens: mockApi.tokens,
-		}, {
-			repositories: [
-				{ owner: 'owner', name: 'recent', fullName: 'owner/recent', defaultBranch: 'main', isPrivate: true, description: '' },
-				{ owner: 'owner', name: 'older', fullName: 'owner/older', defaultBranch: 'main', isPrivate: false, description: 'Older repository' },
-			],
-			calls: [{ method: 'repositories.listForAuthenticatedUser', args: [{ caller: 'githubRepositoryFetcher', query: { per_page: 100, sort: 'updated', affiliation: 'owner,collaborator,organization_member' } }] }],
-			tokens: [token],
-		});
+		assert.deepStrictEqual(
+			{
+				repositories: await fetcher.getRepositories('', token),
+				calls: mockApi.calls,
+				tokens: mockApi.tokens
+			},
+			{
+				repositories: [
+					{ owner: 'owner', name: 'recent', fullName: 'owner/recent', defaultBranch: 'main', isPrivate: true, description: '' },
+					{ owner: 'owner', name: 'older', fullName: 'owner/older', defaultBranch: 'main', isPrivate: false, description: 'Older repository' }
+				],
+				calls: [
+					{
+						method: 'repositories.listForAuthenticatedUser',
+						args: [
+							{
+								caller: 'githubRepositoryFetcher',
+								query: { per_page: 100, sort: 'updated', affiliation: 'owner,collaborator,organization_member' }
+							}
+						]
+					}
+				],
+				tokens: [token]
+			}
+		);
 	});
 
 	test('scopes repository searches to the user and organizations, including private repositories and forks', async () => {
 		const token = store.add(new CancellationTokenSource()).token;
-		mockApi.setResponses(
-			{ login: 'owner' },
-			[{ login: 'microsoft' }],
-			{ items: [{ name: 'repo', full_name: 'owner/repo', owner: { login: 'owner' }, default_branch: 'main', private: true, description: null }] },
-		);
-
-		assert.deepStrictEqual({
-			repositories: await fetcher.getRepositories(' repo language:TypeScript ', token),
-			calls: mockApi.calls,
-			tokens: mockApi.tokens,
-		}, {
-			repositories: [{ owner: 'owner', name: 'repo', fullName: 'owner/repo', defaultBranch: 'main', isPrivate: true, description: '' }],
-			calls: [
-				{ method: 'users.getAuthenticated', args: [{ caller: 'githubRepositoryFetcher' }] },
-				{ method: 'organizations.listForAuthenticatedUser', args: [{ caller: 'githubRepositoryFetcher', query: { per_page: 100 } }] },
-				{ method: 'search.repositories', args: ['repo language:TypeScript in:name fork:true user:owner org:microsoft', { caller: 'githubRepositoryFetcher', query: { sort: 'updated', per_page: 100 } }] },
-			],
-			tokens: [token],
+		mockApi.setResponses({ login: 'owner' }, [{ login: 'microsoft' }], {
+			items: [{ name: 'repo', full_name: 'owner/repo', owner: { login: 'owner' }, default_branch: 'main', private: true, description: null }]
 		});
+
+		assert.deepStrictEqual(
+			{
+				repositories: await fetcher.getRepositories(' repo language:TypeScript ', token),
+				calls: mockApi.calls,
+				tokens: mockApi.tokens
+			},
+			{
+				repositories: [{ owner: 'owner', name: 'repo', fullName: 'owner/repo', defaultBranch: 'main', isPrivate: true, description: '' }],
+				calls: [
+					{ method: 'users.getAuthenticated', args: [{ caller: 'githubRepositoryFetcher' }] },
+					{ method: 'organizations.listForAuthenticatedUser', args: [{ caller: 'githubRepositoryFetcher', query: { per_page: 100 } }] },
+					{
+						method: 'search.repositories',
+						args: [
+							'repo language:TypeScript in:name fork:true user:owner org:microsoft',
+							{ caller: 'githubRepositoryFetcher', query: { sort: 'updated', per_page: 100 } }
+						]
+					}
+				],
+				tokens: [token]
+			}
+		);
 	});
 
 	test('does not fall back to an unscoped search when account information is missing', async () => {
 		mockApi.setNextError(new GitHubRequestError('GitHub did not return an account', 'authentication'));
 
 		await assert.rejects(fetcher.getRepositories('vscode', CancellationToken.None), /GitHub did not return an account/);
-		assert.deepStrictEqual(mockApi.calls.map(call => call.method), ['users.getAuthenticated', 'organizations.listForAuthenticatedUser']);
+		assert.deepStrictEqual(
+			mockApi.calls.map(call => call.method),
+			['users.getAuthenticated', 'organizations.listForAuthenticatedUser']
+		);
 	});
 
 	test('uses the repository full name when search omits the owner object', async () => {
-		mockApi.setResponses(
-			{ login: 'viewer' },
-			[],
-			{ items: [{ name: 'repo', full_name: 'owner/repo', owner: null, default_branch: 'main', private: true, description: null }] },
-		);
+		mockApi.setResponses({ login: 'viewer' }, [], {
+			items: [{ name: 'repo', full_name: 'owner/repo', owner: null, default_branch: 'main', private: true, description: null }]
+		});
 
 		assert.deepStrictEqual(await fetcher.getRepositories('repo', CancellationToken.None), [
-			{ owner: 'owner', name: 'repo', fullName: 'owner/repo', defaultBranch: 'main', isPrivate: true, description: '' },
+			{ owner: 'owner', name: 'repo', fullName: 'owner/repo', defaultBranch: 'main', isPrivate: true, description: '' }
 		]);
 	});
 });
 
 suite('GitHubPullRequestContextFetcher', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('returns details, patch, and issue/review comments as one snapshot', async () => {
@@ -344,62 +413,82 @@ suite('GitHubPullRequestContextFetcher', () => {
 				draft: false,
 				base: { ref: 'main' },
 				head: { ref: 'feature' },
-				updated_at: '2026-01-01T00:00:00Z',
+				updated_at: '2026-01-01T00:00:00Z'
 			},
 			[{ filename: 'src/a.ts', status: 'modified', additions: 2, deletions: 1, patch: '@@ -1 +1 @@' }],
 			[{ body: 'General comment', user: { login: 'commenter' }, created_at: '2026-01-02T00:00:00Z', updated_at: '2026-01-02T00:00:00Z' }],
-			[{ body: 'Inline comment', user: { login: 'reviewer' }, created_at: '2026-01-03T00:00:00Z', updated_at: '2026-01-03T00:00:00Z', path: 'src/a.ts', line: 7, original_line: null }],
+			[
+				{
+					body: 'Inline comment',
+					user: { login: 'reviewer' },
+					created_at: '2026-01-03T00:00:00Z',
+					updated_at: '2026-01-03T00:00:00Z',
+					path: 'src/a.ts',
+					line: 7,
+					original_line: null
+				}
+			]
 		);
 		const fetcher = new GitHubPullRequestContextFetcher(mockApi);
 
 		const context = await fetcher.getPullRequestContext('owner', 'repo', 42);
 
-		assert.deepStrictEqual({
-			context,
-			calls: mockApi.calls,
-		}, {
-			context: {
-				owner: 'owner',
-				repo: 'repo',
-				number: 42,
-				url: 'https://github.com/owner/repo/pull/42',
-				title: 'Improve sessions',
-				description: 'Description',
-				author: 'author',
-				isDraft: false,
-				baseRef: 'main',
-				branchName: 'feature',
-				headRef: 'feature',
-				updatedAt: '2026-01-01T00:00:00Z',
-				patch: 'diff --git a/src/a.ts b/src/a.ts\n@@ -1 +1 @@',
-				comments: [{
-					kind: 'issue',
-					author: 'commenter',
-					body: 'General comment',
-					createdAt: '2026-01-02T00:00:00Z',
-					updatedAt: '2026-01-02T00:00:00Z',
-				}, {
-					kind: 'review',
-					author: 'reviewer',
-					body: 'Inline comment',
-					createdAt: '2026-01-03T00:00:00Z',
-					updatedAt: '2026-01-03T00:00:00Z',
-					path: 'src/a.ts',
-					line: 7,
-				}],
+		assert.deepStrictEqual(
+			{
+				context,
+				calls: mockApi.calls
 			},
-			calls: [
-				{ method: 'pullRequests.get', args: [{ owner: 'owner', repo: 'repo' }, 42, { caller: 'githubPullRequestContextFetcher' }] },
-				...['pullRequests.listFiles', 'issues.listComments', 'reviews.listComments'].map(method => ({
-					method, args: [{ owner: 'owner', repo: 'repo' }, 42, { caller: 'githubPullRequestContextFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }],
-				})),
-			],
-		});
+			{
+				context: {
+					owner: 'owner',
+					repo: 'repo',
+					number: 42,
+					url: 'https://github.com/owner/repo/pull/42',
+					title: 'Improve sessions',
+					description: 'Description',
+					author: 'author',
+					isDraft: false,
+					baseRef: 'main',
+					branchName: 'feature',
+					headRef: 'feature',
+					updatedAt: '2026-01-01T00:00:00Z',
+					patch: 'diff --git a/src/a.ts b/src/a.ts\n@@ -1 +1 @@',
+					comments: [
+						{
+							kind: 'issue',
+							author: 'commenter',
+							body: 'General comment',
+							createdAt: '2026-01-02T00:00:00Z',
+							updatedAt: '2026-01-02T00:00:00Z'
+						},
+						{
+							kind: 'review',
+							author: 'reviewer',
+							body: 'Inline comment',
+							createdAt: '2026-01-03T00:00:00Z',
+							updatedAt: '2026-01-03T00:00:00Z',
+							path: 'src/a.ts',
+							line: 7
+						}
+					]
+				},
+				calls: [
+					{ method: 'pullRequests.get', args: [{ owner: 'owner', repo: 'repo' }, 42, { caller: 'githubPullRequestContextFetcher' }] },
+					...['pullRequests.listFiles', 'issues.listComments', 'reviews.listComments'].map(method => ({
+						method,
+						args: [
+							{ owner: 'owner', repo: 'repo' },
+							42,
+							{ caller: 'githubPullRequestContextFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }
+						]
+					}))
+				]
+			}
+		);
 	});
 });
 
 suite('GitHubPRFetcher', () => {
-
 	const store = new DisposableStore();
 	let mockApi: MockApiClient;
 	let fetcher: GitHubPRFetcher;
@@ -415,26 +504,34 @@ suite('GitHubPRFetcher', () => {
 
 	for (const merged of [false, true]) {
 		test(`getPullRequest preserves closed state through real schema validation with default auto-merge text (merged=${merged})`, async () => {
-			const provider = new FixtureApiRequestProvider(createTestPullRequestResponse({
-				merged,
-				merged_at: merged ? '2026-10-02T00:00:00Z' : null,
-				auto_merge: {
-					enabled_by: { id: 2, node_id: 'U_2', login: 'reviewer', avatar_url: '', html_url: 'https://github.com/reviewer', type: 'User' },
-					merge_method: 'squash', commit_title: null, commit_message: null,
-				},
-			}));
+			const provider = new FixtureApiRequestProvider(
+				createTestPullRequestResponse({
+					merged,
+					merged_at: merged ? '2026-10-02T00:00:00Z' : null,
+					auto_merge: {
+						enabled_by: { id: 2, node_id: 'U_2', login: 'reviewer', avatar_url: '', html_url: 'https://github.com/reviewer', type: 'User' },
+						merge_method: 'squash',
+						commit_title: null,
+						commit_message: null
+					}
+				})
+			);
 			const accountClient = upcastPartial<IGitHubAccountClient>({
-				pullRequests: new PullRequestsClient(new CoreClient(provider, provider)),
+				pullRequests: new PullRequestsClient(new CoreClient(provider, provider))
 			});
-			const api = new class extends mock<GitHubApiClient>() {
+			const api = new (class extends mock<GitHubApiClient>() {
 				override withClient<T>(task: (client: IGitHubAccountClient, cancellationToken: CancellationToken) => Promise<T>): Promise<T> {
 					return task(accountClient, CancellationToken.None);
 				}
-			}();
+			})();
 			const result = await new GitHubPRFetcher(api).getPullRequest('owner', 'repo', 1);
-			assert.deepStrictEqual({ state: result.state, draft: result.isDraft }, {
-				state: merged ? GitHubPullRequestState.Merged : GitHubPullRequestState.Closed, draft: false,
-			});
+			assert.deepStrictEqual(
+				{ state: result.state, draft: result.isDraft },
+				{
+					state: merged ? GitHubPullRequestState.Merged : GitHubPullRequestState.Closed,
+					draft: false
+				}
+			);
 		});
 	}
 
@@ -472,26 +569,29 @@ suite('GitHubPRFetcher', () => {
 	});
 
 	test('getReviewThreads returns GraphQL thread metadata', async () => {
-		mockApi.setResponses({ node_id: 'PR_1' }, makeGraphQLReviewThreadsResponse([
-			makeGraphQLReviewThread({
-				id: 'thread-a',
-				path: 'src/a.ts',
-				startLine: 8,
-				line: 10,
-				isResolved: false,
-				comments: [
-					makeGraphQLReviewComment({ databaseId: 100, path: 'src/a.ts', line: 10 }),
-					makeGraphQLReviewComment({ databaseId: 101, path: 'src/a.ts', line: 10, replyToDatabaseId: 100 }),
-				],
-			}),
-			makeGraphQLReviewThread({
-				id: 'thread-b',
-				path: 'src/b.ts',
-				line: 20,
-				isResolved: true,
-				comments: [makeGraphQLReviewComment({ databaseId: 200, path: 'src/b.ts', line: 20 })],
-			}),
-		]));
+		mockApi.setResponses(
+			{ node_id: 'PR_1' },
+			makeGraphQLReviewThreadsResponse([
+				makeGraphQLReviewThread({
+					id: 'thread-a',
+					path: 'src/a.ts',
+					startLine: 8,
+					line: 10,
+					isResolved: false,
+					comments: [
+						makeGraphQLReviewComment({ databaseId: 100, path: 'src/a.ts', line: 10 }),
+						makeGraphQLReviewComment({ databaseId: 101, path: 'src/a.ts', line: 10, replyToDatabaseId: 100 })
+					]
+				}),
+				makeGraphQLReviewThread({
+					id: 'thread-b',
+					path: 'src/b.ts',
+					line: 20,
+					isResolved: true,
+					comments: [makeGraphQLReviewComment({ databaseId: 200, path: 'src/b.ts', line: 20 })]
+				})
+			])
+		);
 
 		const threads = await fetcher.getReviewThreads('owner', 'repo', 1);
 		assert.strictEqual(threads.length, 2);
@@ -512,42 +612,65 @@ suite('GitHubPRFetcher', () => {
 	});
 
 	test('getReviewThreads reuses embedded comments and collects only the remaining pages', async () => {
-		mockApi.setResponses({ node_id: 'PR_1' }, makeGraphQLReviewThreadsResponse([
-			null,
-			makeGraphQLReviewThread({
-				id: 'thread-a',
-				comments: [makeGraphQLReviewComment({ databaseId: 100 }), null],
-				commentsPageInfo: { endCursor: 'comment-100', hasNextPage: true },
-			}),
-			makeGraphQLReviewThread({
-				id: 'thread-b',
-				comments: [makeGraphQLReviewComment({ databaseId: 200 })],
-			}),
-		]), {
-			nodes: [
-				makeGraphQLReviewComment({ databaseId: 101, replyToDatabaseId: 100 }),
+		mockApi.setResponses(
+			{ node_id: 'PR_1' },
+			makeGraphQLReviewThreadsResponse([
 				null,
-				makeGraphQLReviewComment({ databaseId: 102, replyToDatabaseId: 100 }),
-			],
-			pageInfo: { endCursor: 'comment-102', hasNextPage: false },
-		});
+				makeGraphQLReviewThread({
+					id: 'thread-a',
+					comments: [makeGraphQLReviewComment({ databaseId: 100 }), null],
+					commentsPageInfo: { endCursor: 'comment-100', hasNextPage: true }
+				}),
+				makeGraphQLReviewThread({
+					id: 'thread-b',
+					comments: [makeGraphQLReviewComment({ databaseId: 200 })]
+				})
+			]),
+			{
+				nodes: [
+					makeGraphQLReviewComment({ databaseId: 101, replyToDatabaseId: 100 }),
+					null,
+					makeGraphQLReviewComment({ databaseId: 102, replyToDatabaseId: 100 })
+				],
+				pageInfo: { endCursor: 'comment-102', hasNextPage: false }
+			}
+		);
 
 		const threads = await fetcher.getReviewThreads('owner', 'repo', 1, CancellationToken.None, { priority: 'background' });
 
-		assert.deepStrictEqual({
-			threads: threads.map(thread => ({ id: thread.id, comments: thread.comments.map(comment => ({ id: comment.id, inReplyToId: comment.inReplyToId })) })),
-			calls: mockApi.calls,
-		}, {
-			threads: [
-				{ id: 'thread-a', comments: [{ id: 100, inReplyToId: undefined }, { id: 101, inReplyToId: 100 }, { id: 102, inReplyToId: 100 }] },
-				{ id: 'thread-b', comments: [{ id: 200, inReplyToId: undefined }] },
-			],
-			calls: [
-				{ method: 'pullRequests.get', args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRFetcher', priority: 'background' }] },
-				{ method: 'reviews.listThreads', args: ['PR_1', { caller: 'githubPRFetcher', priority: 'background', query: { first: 100, commentsFirst: 100 }, maxPages: 100 }] },
-				{ method: 'reviews.listThreadComments', args: ['thread-a', { caller: 'githubPRFetcher', priority: 'background', query: { first: 100, after: 'comment-100' }, maxPages: 99 }] },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				threads: threads.map(thread => ({
+					id: thread.id,
+					comments: thread.comments.map(comment => ({ id: comment.id, inReplyToId: comment.inReplyToId }))
+				})),
+				calls: mockApi.calls
+			},
+			{
+				threads: [
+					{
+						id: 'thread-a',
+						comments: [
+							{ id: 100, inReplyToId: undefined },
+							{ id: 101, inReplyToId: 100 },
+							{ id: 102, inReplyToId: 100 }
+						]
+					},
+					{ id: 'thread-b', comments: [{ id: 200, inReplyToId: undefined }] }
+				],
+				calls: [
+					{ method: 'pullRequests.get', args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRFetcher', priority: 'background' }] },
+					{
+						method: 'reviews.listThreads',
+						args: ['PR_1', { caller: 'githubPRFetcher', priority: 'background', query: { first: 100, commentsFirst: 100 }, maxPages: 100 }]
+					},
+					{
+						method: 'reviews.listThreadComments',
+						args: ['thread-a', { caller: 'githubPRFetcher', priority: 'background', query: { first: 100, after: 'comment-100' }, maxPages: 99 }]
+					}
+				]
+			}
+		);
 	});
 
 	test('getReviewThreads rejects an unavailable pull request', async () => {
@@ -557,27 +680,35 @@ suite('GitHubPRFetcher', () => {
 	});
 
 	test('getReviewThreads rejects a missing embedded continuation instead of rereading comments', async () => {
-		mockApi.setResponses({ node_id: 'PR_1' }, makeGraphQLReviewThreadsResponse([
-			makeGraphQLReviewThread({ commentsPageInfo: { endCursor: null, hasNextPage: true } }),
-		]));
+		mockApi.setResponses(
+			{ node_id: 'PR_1' },
+			makeGraphQLReviewThreadsResponse([makeGraphQLReviewThread({ commentsPageInfo: { endCursor: null, hasNextPage: true } })])
+		);
 
 		await assert.rejects(fetcher.getReviewThreads('owner', 'repo', 1), /Invalid GitHub pagination cursor/);
-		assert.deepStrictEqual(mockApi.calls.map(call => call.method), ['pullRequests.get', 'reviews.listThreads']);
+		assert.deepStrictEqual(
+			mockApi.calls.map(call => call.method),
+			['pullRequests.get', 'reviews.listThreads']
+		);
 	});
 
 	test('getReviewThreads rejects unavailable remaining comments', async () => {
-		mockApi.setResponses({ node_id: 'PR_1' }, makeGraphQLReviewThreadsResponse([
-			makeGraphQLReviewThread({ commentsPageInfo: { endCursor: 'comment-100', hasNextPage: true } }),
-		]), null);
+		mockApi.setResponses(
+			{ node_id: 'PR_1' },
+			makeGraphQLReviewThreadsResponse([makeGraphQLReviewThread({ commentsPageInfo: { endCursor: 'comment-100', hasNextPage: true } })]),
+			null
+		);
 
 		await assert.rejects(fetcher.getReviewThreads('owner', 'repo', 1), /GitHub resource was not returned/);
 	});
 
 	test('getReviewThreads rejects remaining-page failures instead of returning embedded comments', async () => {
 		const error = new PaginationLimitError(99);
-		mockApi.setResponses({ node_id: 'PR_1' }, makeGraphQLReviewThreadsResponse([
-			makeGraphQLReviewThread({ commentsPageInfo: { endCursor: 'comment-100', hasNextPage: true } }),
-		]), error);
+		mockApi.setResponses(
+			{ node_id: 'PR_1' },
+			makeGraphQLReviewThreadsResponse([makeGraphQLReviewThread({ commentsPageInfo: { endCursor: 'comment-100', hasNextPage: true } })]),
+			error
+		);
 
 		await assert.rejects(fetcher.getReviewThreads('owner', 'repo', 1), candidate => candidate === error);
 	});
@@ -594,34 +725,44 @@ suite('GitHubPRFetcher', () => {
 
 		await fetcher.postPullRequestReviewComment('owner', 'repo', 1, 'Please update this.', 'abc123', 'src/a.ts', 12, 10);
 
-		assert.deepStrictEqual(mockApi.calls, [{
-			method: 'reviews.createComment',
-			args: [{ owner: 'owner', repo: 'repo' }, 1, {
-				body: 'Please update this.',
-				commit_id: 'abc123',
-				path: 'src/a.ts',
-				line: 12,
-				side: 'RIGHT',
-				start_line: 10,
-				start_side: 'RIGHT',
-			}, { caller: 'githubPRFetcher' }],
-		}]);
+		assert.deepStrictEqual(mockApi.calls, [
+			{
+				method: 'reviews.createComment',
+				args: [
+					{ owner: 'owner', repo: 'repo' },
+					1,
+					{
+						body: 'Please update this.',
+						commit_id: 'abc123',
+						path: 'src/a.ts',
+						line: 12,
+						side: 'RIGHT',
+						start_line: 10,
+						start_side: 'RIGHT'
+					},
+					{ caller: 'githubPRFetcher' }
+				]
+			}
+		]);
 	});
 
 	test('getReviews maps API response', async () => {
 		mockApi.setNextResponse([
 			{ id: 1, node_id: 'PRR_1', user: { login: 'reviewer', avatar_url: '' }, state: 'APPROVED', submitted_at: '2024-01-01T00:00:00Z' },
-			{ id: 2, node_id: 'PRR_2', user: { login: 'other', avatar_url: '' }, state: 'CHANGES_REQUESTED', submitted_at: '2024-01-02T00:00:00Z' },
+			{ id: 2, node_id: 'PRR_2', user: { login: 'other', avatar_url: '' }, state: 'CHANGES_REQUESTED', submitted_at: '2024-01-02T00:00:00Z' }
 		]);
 
 		const reviews = await fetcher.getReviews('owner', 'repo', 1);
 		assert.deepStrictEqual(reviews, [
 			{ id: 1, author: { login: 'reviewer', avatarUrl: '' }, state: 'APPROVED', submittedAt: '2024-01-01T00:00:00Z' },
-			{ id: 2, author: { login: 'other', avatarUrl: '' }, state: 'CHANGES_REQUESTED', submittedAt: '2024-01-02T00:00:00Z' },
+			{ id: 2, author: { login: 'other', avatarUrl: '' }, state: 'CHANGES_REQUESTED', submittedAt: '2024-01-02T00:00:00Z' }
 		]);
-		assert.deepStrictEqual(mockApi.calls, [{
-			method: 'reviews.list', args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }],
-		}]);
+		assert.deepStrictEqual(mockApi.calls, [
+			{
+				method: 'reviews.list',
+				args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }]
+			}
+		]);
 	});
 
 	test('getReviews delegates page collection and maps pending reviews beyond the first page', async () => {
@@ -630,34 +771,43 @@ suite('GitHubPRFetcher', () => {
 			node_id: `PRR_${index + 1}`,
 			user: { login: 'reviewer', avatar_url: '' },
 			state: 'COMMENTED',
-			submitted_at: '2024-01-01T00:00:00Z',
+			submitted_at: '2024-01-01T00:00:00Z'
 		}));
-		mockApi.setNextResponse([...firstPage, {
-			id: 101,
-			node_id: 'PRR_pending',
-			user: { login: 'reviewer', avatar_url: '' },
-			state: 'PENDING',
-			submitted_at: null,
-		}]);
+		mockApi.setNextResponse([
+			...firstPage,
+			{
+				id: 101,
+				node_id: 'PRR_pending',
+				user: { login: 'reviewer', avatar_url: '' },
+				state: 'PENDING',
+				submitted_at: null
+			}
+		]);
 
 		const reviews = await fetcher.getReviews('owner', 'repo', 1);
 
-		assert.deepStrictEqual({
-			count: reviews.length,
-			pending: reviews.find(review => review.state === 'PENDING'),
-			calls: mockApi.calls,
-		}, {
-			count: 101,
-			pending: {
-				id: 101,
-				author: { login: 'reviewer', avatarUrl: '' },
-				state: 'PENDING',
-				submittedAt: undefined,
+		assert.deepStrictEqual(
+			{
+				count: reviews.length,
+				pending: reviews.find(review => review.state === 'PENDING'),
+				calls: mockApi.calls
 			},
-			calls: [{
-				method: 'reviews.list', args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }],
-			}],
-		});
+			{
+				count: 101,
+				pending: {
+					id: 101,
+					author: { login: 'reviewer', avatarUrl: '' },
+					state: 'PENDING',
+					submittedAt: undefined
+				},
+				calls: [
+					{
+						method: 'reviews.list',
+						args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }]
+					}
+				]
+			}
+		);
 	});
 
 	test('getChangedFiles delegates page collection and maps files beyond the first page', async () => {
@@ -665,37 +815,46 @@ suite('GitHubPRFetcher', () => {
 			filename: `src/file-${index}.ts`,
 			status: 'modified',
 			additions: 1,
-			deletions: 1,
+			deletions: 1
 		}));
-		mockApi.setNextResponse([...firstPage, {
-			filename: 'src/target.ts',
-			previous_filename: 'src/old-target.ts',
-			status: 'renamed',
-			additions: 2,
-			deletions: 1,
-			patch: '@@ -1 +1 @@\n-old\n+new',
-		}]);
-
-		const files = await fetcher.getChangedFiles('owner', 'repo', 1);
-
-		assert.deepStrictEqual({
-			count: files.length,
-			target: files.at(-1),
-			calls: mockApi.calls,
-		}, {
-			count: 101,
-			target: {
+		mockApi.setNextResponse([
+			...firstPage,
+			{
 				filename: 'src/target.ts',
 				previous_filename: 'src/old-target.ts',
 				status: 'renamed',
 				additions: 2,
 				deletions: 1,
-				patch: '@@ -1 +1 @@\n-old\n+new',
+				patch: '@@ -1 +1 @@\n-old\n+new'
+			}
+		]);
+
+		const files = await fetcher.getChangedFiles('owner', 'repo', 1);
+
+		assert.deepStrictEqual(
+			{
+				count: files.length,
+				target: files.at(-1),
+				calls: mockApi.calls
 			},
-			calls: [{
-				method: 'pullRequests.listFiles', args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }],
-			}],
-		});
+			{
+				count: 101,
+				target: {
+					filename: 'src/target.ts',
+					previous_filename: 'src/old-target.ts',
+					status: 'renamed',
+					additions: 2,
+					deletions: 1,
+					patch: '@@ -1 +1 @@\n-old\n+new'
+				},
+				calls: [
+					{
+						method: 'pullRequests.listFiles',
+						args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }]
+					}
+				]
+			}
+		);
 	});
 
 	for (const method of ['getReviews', 'getChangedFiles'] as const) {
@@ -713,36 +872,42 @@ suite('GitHubPRFetcher', () => {
 			pullRequest,
 			{ merge_base_commit: { sha: 'merge-base' } },
 			[{ filename: 'src/new.ts', previous_filename: 'src/old.ts', status: 'renamed', additions: 1, deletions: 2 }],
-			pullRequest,
+			pullRequest
 		);
 
 		const changes = await fetcher.getChanges('owner', 'repo', 7);
 
-		assert.deepStrictEqual({
-			changes,
-			calls: mockApi.calls.map(call => call.method === 'repositories.compare' ? call : { method: call.method }),
-			mutableRequestOptions: mockApi.calls.filter(call => call.method !== 'repositories.compare').map(call => call.args.at(-1)),
-		}, {
-			changes: {
-				title: 'Open changes',
-				baseRef: 'main',
-				baseSha: 'merge-base',
-				headSha: 'head-sha',
-				totalFileCount: 1,
-				files: [{ filename: 'src/new.ts', previous_filename: 'src/old.ts', status: 'renamed', additions: 1, deletions: 2, patch: undefined }],
+		assert.deepStrictEqual(
+			{
+				changes,
+				calls: mockApi.calls.map(call => (call.method === 'repositories.compare' ? call : { method: call.method })),
+				mutableRequestOptions: mockApi.calls.filter(call => call.method !== 'repositories.compare').map(call => call.args.at(-1))
 			},
-			calls: [
-				{ method: 'pullRequests.get' },
-				{ method: 'repositories.compare', args: [{ owner: 'owner', repo: 'repo' }, 'base-tip', 'head-sha', { caller: 'githubPRFetcher', query: { per_page: 1 } }] },
-				{ method: 'pullRequests.listFiles' },
-				{ method: 'pullRequests.get' },
-			],
-			mutableRequestOptions: [
-				{ caller: 'githubPRFetcher', noCache: true },
-				{ caller: 'githubPRFetcher', noCache: true, query: { page: 1, per_page: 100 }, maxPages: 100 },
-				{ caller: 'githubPRFetcher', noCache: true },
-			],
-		});
+			{
+				changes: {
+					title: 'Open changes',
+					baseRef: 'main',
+					baseSha: 'merge-base',
+					headSha: 'head-sha',
+					totalFileCount: 1,
+					files: [{ filename: 'src/new.ts', previous_filename: 'src/old.ts', status: 'renamed', additions: 1, deletions: 2, patch: undefined }]
+				},
+				calls: [
+					{ method: 'pullRequests.get' },
+					{
+						method: 'repositories.compare',
+						args: [{ owner: 'owner', repo: 'repo' }, 'base-tip', 'head-sha', { caller: 'githubPRFetcher', query: { per_page: 1 } }]
+					},
+					{ method: 'pullRequests.listFiles' },
+					{ method: 'pullRequests.get' }
+				],
+				mutableRequestOptions: [
+					{ caller: 'githubPRFetcher', noCache: true },
+					{ caller: 'githubPRFetcher', noCache: true, query: { page: 1, per_page: 100 }, maxPages: 100 },
+					{ caller: 'githubPRFetcher', noCache: true }
+				]
+			}
+		);
 	});
 
 	for (const change of ['head', 'base', 'baseRef'] as const) {
@@ -757,9 +922,9 @@ suite('GitHubPRFetcher', () => {
 					head: { sha: change === 'head' ? 'head-2' : pullRequest.head.sha },
 					base: {
 						ref: change === 'baseRef' ? 'release' : pullRequest.base.ref,
-						sha: change === 'base' ? 'new-base-tip' : pullRequest.base.sha,
-					},
-				},
+						sha: change === 'base' ? 'new-base-tip' : pullRequest.base.sha
+					}
+				}
 			);
 
 			await assert.rejects(fetcher.getChanges('owner', 'repo', 7), /Pull request #7 changed while loading its files/);
@@ -783,7 +948,7 @@ suite('GitHubPRFetcher', () => {
 	test('computeMergeability detects changes requested blocker', () => {
 		const pr = makePR({ state: GitHubPullRequestState.Open, isDraft: false, mergeable: true, mergeableState: 'clean' });
 		const reviews: IGitHubPullRequestReview[] = [
-			{ id: 1, author: { login: 'reviewer', avatarUrl: '' }, state: 'CHANGES_REQUESTED', submittedAt: '2024-01-01T00:00:00Z' },
+			{ id: 1, author: { login: 'reviewer', avatarUrl: '' }, state: 'CHANGES_REQUESTED', submittedAt: '2024-01-01T00:00:00Z' }
 		];
 		const result = computeMergeability(pr, reviews);
 		assert.strictEqual(result.canMerge, false);
@@ -799,50 +964,59 @@ suite('GitHubPRFetcher', () => {
 });
 
 suite('GitHubPullRequestsFetcher', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('maps a lightweight page with pagination and diff stats', async () => {
 		const mockApi = new MockApiClient();
 		mockApi.setNextResponse({
-			nodes: [{
-				number: 7,
-				title: 'Improve sessions',
-				author: { login: 'author', avatarUrl: 'avatar' },
-				headRefName: 'feature',
-				isCrossRepository: false,
-				isDraft: true,
-				updatedAt: '2026-07-30T12:00:00Z',
-				additions: 12,
-				deletions: 3,
-			}],
-			pageInfo: { endCursor: 'cursor-1', hasNextPage: true },
+			nodes: [
+				{
+					number: 7,
+					title: 'Improve sessions',
+					author: { login: 'author', avatarUrl: 'avatar' },
+					headRefName: 'feature',
+					isCrossRepository: false,
+					isDraft: true,
+					updatedAt: '2026-07-30T12:00:00Z',
+					additions: 12,
+					deletions: 3
+				}
+			],
+			pageInfo: { endCursor: 'cursor-1', hasNextPage: true }
 		});
 		const fetcher = new GitHubPullRequestsFetcher(mockApi);
 
 		const page = await fetcher.getPullRequests('microsoft', 'vscode');
 
 		assert.deepStrictEqual(page, {
-			pullRequests: [{
-				number: 7,
-				title: 'Improve sessions',
-				author: { login: 'author', avatarUrl: 'avatar' },
-				headRef: 'feature',
-				checkoutRef: 'refs/pull/7/head',
-				isCrossRepository: false,
-				isDraft: true,
-				updatedAt: '2026-07-30T12:00:00Z',
-				additions: 12,
-				deletions: 3,
-				reviewRequestedFromViewer: false,
-				assignedToViewer: false,
-			}],
+			pullRequests: [
+				{
+					number: 7,
+					title: 'Improve sessions',
+					author: { login: 'author', avatarUrl: 'avatar' },
+					headRef: 'feature',
+					checkoutRef: 'refs/pull/7/head',
+					isCrossRepository: false,
+					isDraft: true,
+					updatedAt: '2026-07-30T12:00:00Z',
+					additions: 12,
+					deletions: 3,
+					reviewRequestedFromViewer: false,
+					assignedToViewer: false
+				}
+			],
 			cursor: 'cursor-1',
-			hasNextPage: true,
+			hasNextPage: true
 		});
-		assert.deepStrictEqual(mockApi.calls, [{
-			method: 'pullRequests.listConnection', args: [{ owner: 'microsoft', repo: 'vscode' }, { caller: 'githubPullRequestsFetcher', query: { first: 100, after: undefined } }],
-		}]);
+		assert.deepStrictEqual(mockApi.calls, [
+			{
+				method: 'pullRequests.listConnection',
+				args: [
+					{ owner: 'microsoft', repo: 'vscode' },
+					{ caller: 'githubPullRequestsFetcher', query: { first: 100, after: undefined } }
+				]
+			}
+		]);
 	});
 
 	test('loads viewer review and assignment membership with independent small queries', async () => {
@@ -854,29 +1028,48 @@ suite('GitHubPullRequestsFetcher', () => {
 		mockApi.setNextResponse({ nodes: [makePullRequestSearchNode(8), makePullRequestSearchNode(9)] });
 		const assigned = await fetcher.getPullRequestsAssignedToViewer('microsoft', 'vscode');
 
-		assert.deepStrictEqual({
-			reviewRequested: reviewRequested.map(pullRequest => ({ number: pullRequest.number, reviewRequestedFromViewer: pullRequest.reviewRequestedFromViewer, assignedToViewer: pullRequest.assignedToViewer })),
-			assigned: assigned.map(pullRequest => ({ number: pullRequest.number, reviewRequestedFromViewer: pullRequest.reviewRequestedFromViewer, assignedToViewer: pullRequest.assignedToViewer })),
-			calls: mockApi.calls,
-		}, {
-			reviewRequested: [
-				{ number: 7, reviewRequestedFromViewer: true, assignedToViewer: false },
-				{ number: 9, reviewRequestedFromViewer: true, assignedToViewer: false },
-			],
-			assigned: [
-				{ number: 8, reviewRequestedFromViewer: false, assignedToViewer: true },
-				{ number: 9, reviewRequestedFromViewer: false, assignedToViewer: true },
-			],
-			calls: [
-				{ method: 'search.pullRequests', args: ['repo:microsoft/vscode is:open review-requested:@me sort:updated-desc', { caller: 'githubPullRequestsFetcher', query: { first: 100 } }] },
-				{ method: 'search.pullRequests', args: ['repo:microsoft/vscode is:open assignee:@me sort:updated-desc', { caller: 'githubPullRequestsFetcher', query: { first: 100 } }] },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				reviewRequested: reviewRequested.map(pullRequest => ({
+					number: pullRequest.number,
+					reviewRequestedFromViewer: pullRequest.reviewRequestedFromViewer,
+					assignedToViewer: pullRequest.assignedToViewer
+				})),
+				assigned: assigned.map(pullRequest => ({
+					number: pullRequest.number,
+					reviewRequestedFromViewer: pullRequest.reviewRequestedFromViewer,
+					assignedToViewer: pullRequest.assignedToViewer
+				})),
+				calls: mockApi.calls
+			},
+			{
+				reviewRequested: [
+					{ number: 7, reviewRequestedFromViewer: true, assignedToViewer: false },
+					{ number: 9, reviewRequestedFromViewer: true, assignedToViewer: false }
+				],
+				assigned: [
+					{ number: 8, reviewRequestedFromViewer: false, assignedToViewer: true },
+					{ number: 9, reviewRequestedFromViewer: false, assignedToViewer: true }
+				],
+				calls: [
+					{
+						method: 'search.pullRequests',
+						args: [
+							'repo:microsoft/vscode is:open review-requested:@me sort:updated-desc',
+							{ caller: 'githubPullRequestsFetcher', query: { first: 100 } }
+						]
+					},
+					{
+						method: 'search.pullRequests',
+						args: ['repo:microsoft/vscode is:open assignee:@me sort:updated-desc', { caller: 'githubPullRequestsFetcher', query: { first: 100 } }]
+					}
+				]
+			}
+		);
 	});
 });
 
 suite('GitHubPRCIFetcher', () => {
-
 	const store = new DisposableStore();
 	let mockApi: MockApiClient;
 	let fetcher: GitHubPRCIFetcher;
@@ -893,60 +1086,89 @@ suite('GitHubPRCIFetcher', () => {
 	test('forwards visible priority to paginated check reads', async () => {
 		mockApi.setNextResponse({ check_runs: [] });
 		await fetcher.getCheckRuns('o', 'r', 'head', CancellationToken.None, { priority: 'visible' });
-		assert.deepStrictEqual(mockApi.calls, [{
-			method: 'checks.listRuns',
-			args: [{ owner: 'o', repo: 'r' }, 'head', { caller: 'githubPRCIFetcher', priority: 'visible', query: { page: 1, per_page: 100 }, maxPages: 100 }],
-		}]);
+		assert.deepStrictEqual(mockApi.calls, [
+			{
+				method: 'checks.listRuns',
+				args: [
+					{ owner: 'o', repo: 'r' },
+					'head',
+					{ caller: 'githubPRCIFetcher', priority: 'visible', query: { page: 1, per_page: 100 }, maxPages: 100 }
+				]
+			}
+		]);
 	});
 
 	test('getCheckRuns maps check runs', async () => {
 		mockApi.setNextResponse({
 			total_count: 2,
 			check_runs: [
-				{ id: 1, name: 'build', status: 'completed', conclusion: 'success', started_at: '2024-01-01T00:00:00Z', completed_at: '2024-01-01T00:10:00Z', details_url: 'https://example.com/1' },
-				{ id: 2, name: 'test', status: 'in_progress', conclusion: null, started_at: '2024-01-01T00:00:00Z', completed_at: null, details_url: null },
-			],
+				{
+					id: 1,
+					name: 'build',
+					status: 'completed',
+					conclusion: 'success',
+					started_at: '2024-01-01T00:00:00Z',
+					completed_at: '2024-01-01T00:10:00Z',
+					details_url: 'https://example.com/1'
+				},
+				{ id: 2, name: 'test', status: 'in_progress', conclusion: null, started_at: '2024-01-01T00:00:00Z', completed_at: null, details_url: null }
+			]
 		});
 
 		const checks = await fetcher.getCheckRuns('owner', 'repo', 'abc123');
-		assert.deepStrictEqual({ checks, calls: mockApi.calls }, {
-			checks: [{
-				id: 1,
-				name: 'build',
-				status: GitHubCheckStatus.Completed,
-				conclusion: GitHubCheckConclusion.Success,
-				startedAt: '2024-01-01T00:00:00Z',
-				completedAt: '2024-01-01T00:10:00Z',
-				detailsUrl: 'https://example.com/1',
-			}, {
-				id: 2,
-				name: 'test',
-				status: GitHubCheckStatus.InProgress,
-				conclusion: undefined,
-				startedAt: '2024-01-01T00:00:00Z',
-				completedAt: undefined,
-				detailsUrl: undefined,
-			}],
-			calls: [{
-				method: 'checks.listRuns', args: [{ owner: 'owner', repo: 'repo' }, 'abc123', { caller: 'githubPRCIFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }],
-			}],
-		});
+		assert.deepStrictEqual(
+			{ checks, calls: mockApi.calls },
+			{
+				checks: [
+					{
+						id: 1,
+						name: 'build',
+						status: GitHubCheckStatus.Completed,
+						conclusion: GitHubCheckConclusion.Success,
+						startedAt: '2024-01-01T00:00:00Z',
+						completedAt: '2024-01-01T00:10:00Z',
+						detailsUrl: 'https://example.com/1'
+					},
+					{
+						id: 2,
+						name: 'test',
+						status: GitHubCheckStatus.InProgress,
+						conclusion: undefined,
+						startedAt: '2024-01-01T00:00:00Z',
+						completedAt: undefined,
+						detailsUrl: undefined
+					}
+				],
+				calls: [
+					{
+						method: 'checks.listRuns',
+						args: [{ owner: 'owner', repo: 'repo' }, 'abc123', { caller: 'githubPRCIFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }]
+					}
+				]
+			}
+		);
 	});
 
 	test('getCheckRunAnnotations returns formatted annotations', async () => {
 		mockApi.setResponses({ output: { title: null, summary: null, text: null } }, [
 			{ path: 'src/a.ts', start_line: 10, end_line: 10, annotation_level: 'failure', message: 'type error', title: 'TS2345' },
-			{ path: 'src/b.ts', start_line: 5, end_line: 8, annotation_level: 'warning', message: 'unused var', title: null },
+			{ path: 'src/b.ts', start_line: 5, end_line: 8, annotation_level: 'warning', message: 'unused var', title: null }
 		]);
 
 		const result = await fetcher.getCheckRunAnnotations('owner', 'repo', 1);
-		assert.deepStrictEqual({ result, calls: mockApi.calls }, {
-			result: '[failure] src/a.ts:10 (TS2345) type error\n[warning] src/b.ts:5-8 unused var',
-			calls: [
-				{ method: 'checks.getRun', args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRCIFetcher' }] },
-				{ method: 'checks.listAnnotations', args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRCIFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }] },
-			],
-		});
+		assert.deepStrictEqual(
+			{ result, calls: mockApi.calls },
+			{
+				result: '[failure] src/a.ts:10 (TS2345) type error\n[warning] src/b.ts:5-8 unused var',
+				calls: [
+					{ method: 'checks.getRun', args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRCIFetcher' }] },
+					{
+						method: 'checks.listAnnotations',
+						args: [{ owner: 'owner', repo: 'repo' }, 1, { caller: 'githubPRCIFetcher', query: { page: 1, per_page: 100 }, maxPages: 100 }]
+					}
+				]
+			}
+		);
 	});
 
 	test('rerunFailedJobs invokes the typed Actions operation', async () => {
@@ -954,18 +1176,21 @@ suite('GitHubPRCIFetcher', () => {
 
 		await fetcher.rerunFailedJobs('myOwner', 'myRepo', 12345);
 
-		assert.deepStrictEqual(mockApi.calls, [{
-			method: 'actions.rerunFailedJobs', args: [{ owner: 'myOwner', repo: 'myRepo' }, 12345, { caller: 'githubPRCIFetcher' }],
-		}]);
+		assert.deepStrictEqual(mockApi.calls, [
+			{
+				method: 'actions.rerunFailedJobs',
+				args: [{ owner: 'myOwner', repo: 'myRepo' }, 12345, { caller: 'githubPRCIFetcher' }]
+			}
+		]);
 	});
 });
 
 suite('PullRequestChecksSource', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('rereads the pull request before its checks until the shared resources have seen the subscribed head', async () => {
-		const withHead = (headSha: string) => upcastPartial<PullRequestSnapshot>({ core: upcastPartial<PullRequestSnapshot['core']>({ value: upcastPartial<PullRequestCore>({ headSha }) }) });
+		const withHead = (headSha: string) =>
+			upcastPartial<PullRequestSnapshot>({ core: upcastPartial<PullRequestSnapshot['core']>({ value: upcastPartial<PullRequestCore>({ headSha }) }) });
 		const snapshot = observableValue('snapshot', withHead('before-push'));
 		const refreshes: { fragment: PullRequestFragment | undefined; authoritative: boolean | undefined }[] = [];
 		const subscription = upcastPartial<PullRequestSubscription>({
@@ -976,17 +1201,19 @@ suite('PullRequestChecksSource', () => {
 					snapshot.set(withHead('after-push'), undefined);
 				}
 			},
-			dispose: () => { },
+			dispose: () => {}
 		});
 		const client = upcastPartial<IGitHubClient>({
-			credentials: upcastPartial<IGitHubClient['credentials']>({ getCredential: async () => upcastPartial<GitHubCredential>({ account: { host: 'github.com', accountId: '1' } }) }),
-			pullRequests: upcastPartial<IGitHubClient['pullRequests']>({ subscribePullRequest: () => subscription }),
+			credentials: upcastPartial<IGitHubClient['credentials']>({
+				getCredential: async () => upcastPartial<GitHubCredential>({ account: { host: 'github.com', accountId: '1' } })
+			}),
+			pullRequests: upcastPartial<IGitHubClient['pullRequests']>({ subscribePullRequest: () => subscription })
 		});
-		const gitHubService = new class extends mock<IWorkbenchGitHubService>() {
+		const gitHubService = new (class extends mock<IWorkbenchGitHubService>() {
 			override async acquireDefaultAccountClient() {
-				return { object: client, dispose: () => { } };
+				return { object: client, dispose: () => {} };
 			}
-		}();
+		})();
 
 		const checks = await new PullRequestChecksSource(gitHubService).subscribe('o', 'r', 1, 'after-push', CancellationToken.None);
 		await checks.refresh(false);
@@ -996,20 +1223,14 @@ suite('PullRequestChecksSource', () => {
 		assert.deepStrictEqual(refreshes, [
 			{ fragment: 'core', authoritative: false },
 			{ fragment: 'checks', authoritative: false },
-			{ fragment: 'checks', authoritative: true },
+			{ fragment: 'checks', authoritative: true }
 		]);
 	});
 });
 
-
 //#region Test Helpers
 
-function makePR(overrides: {
-	state: GitHubPullRequestState;
-	isDraft: boolean;
-	mergeable: boolean | undefined;
-	mergeableState: string;
-}): IGitHubPullRequest {
+function makePR(overrides: { state: GitHubPullRequestState; isDraft: boolean; mergeable: boolean | undefined; mergeableState: string }): IGitHubPullRequest {
 	return {
 		number: 1,
 		title: 'Test PR',
@@ -1025,7 +1246,7 @@ function makePR(overrides: {
 		updatedAt: '2024-01-02T00:00:00Z',
 		mergedAt: undefined,
 		mergeable: overrides.mergeable,
-		mergeableState: overrides.mergeableState,
+		mergeableState: overrides.mergeableState
 	};
 }
 
@@ -1039,7 +1260,7 @@ function makePullRequestSearchNode(number: number): unknown {
 		isDraft: false,
 		updatedAt: '2026-07-30T12:00:00Z',
 		additions: number,
-		deletions: 1,
+		deletions: 1
 	};
 }
 
@@ -1066,26 +1287,28 @@ function makePRResponse(overrides: {
 		closed_at: overrides.closed_at ?? (overrides.state === 'closed' ? '2024-01-03T00:00:00Z' : null),
 		mergeable: overrides.mergeable ?? true,
 		mergeable_state: overrides.mergeable_state ?? 'clean',
-		merged: overrides.merged,
+		merged: overrides.merged
 	};
 }
 
 function makeGraphQLReviewThreadsResponse(threads: readonly ReturnType<typeof makeGraphQLReviewThread>[]): unknown {
 	return {
 		nodes: threads,
-		pageInfo: { endCursor: null, hasNextPage: false },
+		pageInfo: { endCursor: null, hasNextPage: false }
 	};
 }
 
-function makeGraphQLReviewThread(overrides: Partial<{
-	id: string;
-	isResolved: boolean;
-	path: string;
-	startLine: number;
-	line: number;
-	comments: readonly ReturnType<typeof makeGraphQLReviewComment>[];
-	commentsPageInfo: { endCursor: string | null; hasNextPage: boolean };
-}> = {}): unknown {
+function makeGraphQLReviewThread(
+	overrides: Partial<{
+		id: string;
+		isResolved: boolean;
+		path: string;
+		startLine: number;
+		line: number;
+		comments: readonly ReturnType<typeof makeGraphQLReviewComment>[];
+		commentsPageInfo: { endCursor: string | null; hasNextPage: boolean };
+	}> = {}
+): unknown {
 	return {
 		id: overrides.id ?? 'thread-1',
 		isResolved: overrides.isResolved ?? false,
@@ -1094,18 +1317,20 @@ function makeGraphQLReviewThread(overrides: Partial<{
 		line: overrides.line ?? 10,
 		comments: {
 			nodes: overrides.comments ?? [makeGraphQLReviewComment()],
-			pageInfo: overrides.commentsPageInfo ?? { endCursor: null, hasNextPage: false },
-		},
+			pageInfo: overrides.commentsPageInfo ?? { endCursor: null, hasNextPage: false }
+		}
 	};
 }
 
-function makeGraphQLReviewComment(overrides: Partial<{
-	databaseId: number;
-	body: string;
-	path: string;
-	line: number;
-	replyToDatabaseId: number;
-}> = {}): unknown {
+function makeGraphQLReviewComment(
+	overrides: Partial<{
+		databaseId: number;
+		body: string;
+		path: string;
+		line: number;
+		replyToDatabaseId: number;
+	}> = {}
+): unknown {
 	return {
 		databaseId: overrides.databaseId ?? 100,
 		body: overrides.body ?? 'Test comment',
@@ -1117,8 +1342,8 @@ function makeGraphQLReviewComment(overrides: Partial<{
 		replyTo: overrides.replyToDatabaseId !== undefined ? { databaseId: overrides.replyToDatabaseId } : null,
 		author: {
 			login: 'reviewer',
-			avatarUrl: 'https://example.com/avatar',
-		},
+			avatarUrl: 'https://example.com/avatar'
+		}
 	};
 }
 

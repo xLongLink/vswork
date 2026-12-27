@@ -8,7 +8,11 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { autorun, derived, observableFromEvent, observableSignalFromEvent } from '../../../../base/common/observable.js';
 import { isObject } from '../../../../base/common/types.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
-import { ExtensionIdentifier, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, EXTENSIONS_AGENTS_WINDOW_MANAGEMENT } from '../../../../platform/extensions/common/extensions.js';
+import {
+	ExtensionIdentifier,
+	EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS,
+	EXTENSIONS_AGENTS_WINDOW_MANAGEMENT
+} from '../../../../platform/extensions/common/extensions.js';
 import { observableConfigValue } from '../../../../platform/observable/common/platformObservableUtils.js';
 import { logSettingKeyExperimentTrigger } from '../../../../platform/telemetry/common/experimentTrigger.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
@@ -23,7 +27,6 @@ import { IExtensionManifestPropertiesService } from '../../../../workbench/servi
  * setting, by its lowercase identifier, and logs the trigger of each extension's experiment.
  */
 export class AgentsWindowExtensionAutoEnablementExperiment extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.agentsWindowExtensionAutoEnablementExperiment';
 
 	constructor(
@@ -31,7 +34,7 @@ export class AgentsWindowExtensionAutoEnablementExperiment extends Disposable im
 		@IExtensionManifestPropertiesService extensionManifestPropertiesService: IExtensionManifestPropertiesService,
 		@IExperimentalSettingsService experimentalSettingsService: IExperimentalSettingsService,
 		@IConfigurationService configurationService: IConfigurationService,
-		@ITelemetryService telemetryService: ITelemetryService,
+		@ITelemetryService telemetryService: ITelemetryService
 	) {
 		super();
 
@@ -42,28 +45,36 @@ export class AgentsWindowExtensionAutoEnablementExperiment extends Disposable im
 				return [];
 			}
 			extensionsChanged.read(reader);
-			return extensionsWorkbenchService.local.flatMap(extension => !extension.isBuiltin && extension.local && extension.state === ExtensionState.Installed && extensionManifestPropertiesService.isEligibleForSessionsWindowAutoEnablement(extension.local.manifest)
-				? [ExtensionIdentifier.toKey(extension.identifier.id)]
-				: []);
+			return extensionsWorkbenchService.local.flatMap(extension =>
+				!extension.isBuiltin &&
+				extension.local &&
+				extension.state === ExtensionState.Installed &&
+				extensionManifestPropertiesService.isEligibleForSessionsWindowAutoEnablement(extension.local.manifest)
+					? [ExtensionIdentifier.toKey(extension.identifier.id)]
+					: []
+			);
 		});
 		// Only experiments assign default values for extensions.
-		const experimentValues = observableFromEvent(this,
+		const experimentValues = observableFromEvent(
+			this,
 			Event.filter(configurationService.onDidChangeConfiguration, e => e.affectsConfiguration(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS)),
-			() => configurationService.inspect<unknown>(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS).defaultValue,
+			() => configurationService.inspect<unknown>(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS).defaultValue
 		);
 
-		this._register(autorun(reader => {
-			const ids = eligibleIds.read(reader);
-			experimentalSettingsService.requestKeys(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, ids);
-			// Every arm of an extension's experiment assigns a value for the extension, before the extension is enabled or
-			// disabled accordingly. Values that users set win over the experiment, but users can set them in response to their
-			// arm, so they don't exclude users from the experiment.
-			const values = experimentValues.read(reader);
-			for (const id of ids) {
-				if (isObject(values) && Object.hasOwn(values, id)) {
-					logSettingKeyExperimentTrigger(telemetryService, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, id);
+		this._register(
+			autorun(reader => {
+				const ids = eligibleIds.read(reader);
+				experimentalSettingsService.requestKeys(EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, ids);
+				// Every arm of an extension's experiment assigns a value for the extension, before the extension is enabled or
+				// disabled accordingly. Values that users set win over the experiment, but users can set them in response to their
+				// arm, so they don't exclude users from the experiment.
+				const values = experimentValues.read(reader);
+				for (const id of ids) {
+					if (isObject(values) && Object.hasOwn(values, id)) {
+						logSettingKeyExperimentTrigger(telemetryService, EXTENSIONS_AGENTS_WINDOW_AUTO_ENABLE_EXTENSIONS, id);
+					}
 				}
-			}
-		}));
+			})
+		);
 	}
 }

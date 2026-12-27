@@ -16,7 +16,7 @@ export interface ITokenColorizationRule {
 export interface ITokenColorizationSetting {
 	foreground?: string;
 	background?: string;
-	fontStyle?: string;  // italic, underline, strikethrough, bold
+	fontStyle?: string; // italic, underline, strikethrough, bold
 }
 
 export function findMatchingThemeRule(theme: IColorTheme, scopes: string[], onlyColorRules: boolean = true): ThemeRule | null {
@@ -116,7 +116,7 @@ export class ThemeRule {
 	}
 
 	public isMoreSpecific(other: ThemeRule | null): boolean {
-		return (ThemeRule._cmp(this, other) > 0);
+		return ThemeRule._cmp(this, other) > 0;
 	}
 
 	private static _matchesOne(selectorScope: string, scope: string): boolean {

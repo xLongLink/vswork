@@ -16,48 +16,68 @@ import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser
 import { ILifecycleService } from '../../../services/lifecycle/common/lifecycle.js';
 import { NotificationsToasts } from '../../../browser/parts/notifications/notificationsToasts.js';
 import { NotificationsModel } from '../../../common/notifications.js';
-import { CustomizationMigrationCategoryId, getCustomizationMigrationCategory } from '../../../contrib/chat/browser/aiCustomization/customizationMigrationCategories.js';
+import {
+	CustomizationMigrationCategoryId,
+	getCustomizationMigrationCategory
+} from '../../../contrib/chat/browser/aiCustomization/customizationMigrationCategories.js';
 import { IListService, ListService } from '../../../../platform/list/browser/listService.js';
 import { TestLifecycleService } from '../../common/workbenchTestServices.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup, registerWorkbenchServices, waitForFixtureDomCondition } from './fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup,
+	registerWorkbenchServices,
+	waitForFixtureDomCondition
+} from './fixtureUtils.js';
 
 interface IMigrationProgressNotificationFixtureOptions {
 	readonly categoryId: CustomizationMigrationCategoryId;
 	readonly count: number;
 }
 
-export default defineThemedFixtureGroup({ path: 'workbench/notifications/' }, {
-	NoNotification: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: ctx => renderProgressNotification(ctx),
-	}),
-	PluginMarketplacesBatch: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		expectedVisualDescriptions: ['A standard VS Code information notification shows indeterminate progress and the message Migrating 4 plugin marketplaces.'],
-		render: ctx => renderProgressNotification(ctx, {
-			categoryId: CustomizationMigrationCategoryId.PluginMarketplaces,
-			count: 4,
+export default defineThemedFixtureGroup(
+	{ path: 'workbench/notifications/' },
+	{
+		NoNotification: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: ctx => renderProgressNotification(ctx)
 		}),
-	}),
-	PromptFilesBatch: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A standard VS Code information notification shows indeterminate progress and the message Converting 3 prompt files to skills.'],
-		render: ctx => renderProgressNotification(ctx, {
-			categoryId: CustomizationMigrationCategoryId.PromptFiles,
-			count: 3,
+		PluginMarketplacesBatch: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			expectedVisualDescriptions: [
+				'A standard VS Code information notification shows indeterminate progress and the message Migrating 4 plugin marketplaces.'
+			],
+			render: ctx =>
+				renderProgressNotification(ctx, {
+					categoryId: CustomizationMigrationCategoryId.PluginMarketplaces,
+					count: 4
+				})
 		}),
-	}),
-	McpServerSingle: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		expectedVisualDescriptions: ['A standard VS Code information notification shows indeterminate progress and the message Migrating 1 MCP server.'],
-		render: ctx => renderProgressNotification(ctx, {
-			categoryId: CustomizationMigrationCategoryId.McpServers,
-			count: 1,
+		PromptFilesBatch: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: [
+				'A standard VS Code information notification shows indeterminate progress and the message Converting 3 prompt files to skills.'
+			],
+			render: ctx =>
+				renderProgressNotification(ctx, {
+					categoryId: CustomizationMigrationCategoryId.PromptFiles,
+					count: 3
+				})
 		}),
-	}),
-});
+		McpServerSingle: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			expectedVisualDescriptions: ['A standard VS Code information notification shows indeterminate progress and the message Migrating 1 MCP server.'],
+			render: ctx =>
+				renderProgressNotification(ctx, {
+					categoryId: CustomizationMigrationCategoryId.McpServers,
+					count: 1
+				})
+		})
+	}
+);
 
 async function renderProgressNotification(ctx: ComponentFixtureContext, options?: IMigrationProgressNotificationFixtureOptions): Promise<void> {
 	const { container, disposableStore, theme } = ctx;
@@ -68,38 +88,54 @@ async function renderProgressNotification(ctx: ComponentFixtureContext, options?
 	container.style.overflow = 'hidden';
 	container.style.background = 'var(--vscode-editor-background)';
 
-	const activeGroup = new class extends mock<IEditorGroup>() {
-		override focus(): void { }
-	}();
+	const activeGroup = new (class extends mock<IEditorGroup>() {
+		override focus(): void {}
+	})();
 	const instantiationService = createEditorServices(disposableStore, {
 		colorTheme: theme,
 		additionalServices: registration => {
 			registerWorkbenchServices(registration);
 			registration.define(IListService, ListService);
 			registration.defineInstance(ILifecycleService, disposableStore.add(new TestLifecycleService()));
-			registration.defineInstance(IWorkbenchLayoutService, new class extends mock<IWorkbenchLayoutService>() {
-				override readonly mainContainer = container;
-				override readonly onDidLayoutMainContainer = Event.None;
-				override isVisible(_part: Parts): boolean { return false; }
-			}());
-			registration.defineInstance(IEditorGroupsService, new class extends mock<IEditorGroupsService>() {
-				override readonly activeGroup = activeGroup;
-			}());
-			registration.defineInstance(IHostService, new class extends mock<IHostService>() {
-				override readonly hasFocus = true;
-				override readonly onDidChangeFocus = Event.None;
-			}());
-			registration.defineInstance(IWorkbenchEnvironmentService, new class extends mock<IWorkbenchEnvironmentService>() {
-				override readonly enableSmokeTestDriver = false;
-			}());
-		},
+			registration.defineInstance(
+				IWorkbenchLayoutService,
+				new (class extends mock<IWorkbenchLayoutService>() {
+					override readonly mainContainer = container;
+					override readonly onDidLayoutMainContainer = Event.None;
+					override isVisible(_part: Parts): boolean {
+						return false;
+					}
+				})()
+			);
+			registration.defineInstance(
+				IEditorGroupsService,
+				new (class extends mock<IEditorGroupsService>() {
+					override readonly activeGroup = activeGroup;
+				})()
+			);
+			registration.defineInstance(
+				IHostService,
+				new (class extends mock<IHostService>() {
+					override readonly hasFocus = true;
+					override readonly onDidChangeFocus = Event.None;
+				})()
+			);
+			registration.defineInstance(
+				IWorkbenchEnvironmentService,
+				new (class extends mock<IWorkbenchEnvironmentService>() {
+					override readonly enableSmokeTestDriver = false;
+				})()
+			);
+		}
 	});
 	const model = disposableStore.add(new NotificationsModel());
-	disposableStore.add(toDisposable(() => {
-		for (const notification of [...model.notifications]) {
-			notification.close();
-		}
-	}));
+	disposableStore.add(
+		toDisposable(() => {
+			for (const notification of [...model.notifications]) {
+				notification.close();
+			}
+		})
+	);
 	const toasts = disposableStore.add(instantiationService.createInstance(NotificationsToasts, container, model));
 	toasts.layout(new DOM.Dimension(720, 180));
 	if (!options) {
@@ -109,11 +145,7 @@ async function renderProgressNotification(ctx: ComponentFixtureContext, options?
 		severity: Severity.Info,
 		message: getCustomizationMigrationCategory(options.categoryId).getProgressTitle(options.count),
 		progress: { infinite: true },
-		telemetry: NotificationTelemetryId.CustomizationMigration,
+		telemetry: NotificationTelemetryId.CustomizationMigration
 	});
-	await waitForFixtureDomCondition(
-		container,
-		() => container.querySelector('.notification-toast-container') !== null,
-		disposableStore,
-	);
+	await waitForFixtureDomCondition(container, () => container.querySelector('.notification-toast-container') !== null, disposableStore);
 }

@@ -16,7 +16,7 @@ export const enum CustomizationMcpServerState {
 	Starting = 'starting',
 	Running = 'running',
 	AuthenticationRequired = 'authenticationRequired',
-	Error = 'error',
+	Error = 'error'
 }
 
 /**

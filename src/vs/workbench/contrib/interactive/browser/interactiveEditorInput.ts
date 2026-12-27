@@ -85,7 +85,6 @@ export class InteractiveEditorInput extends EditorInput implements ICompositeNot
 	private _interactiveDocumentService: IInteractiveDocumentService;
 	private _historyService: IInteractiveHistoryService;
 
-
 	constructor(
 		resource: URI,
 		inputResource: URI,
@@ -120,11 +119,13 @@ export class InteractiveEditorInput extends EditorInput implements ICompositeNot
 
 	private _registerListeners(): void {
 		const oncePrimaryDisposed = Event.once(this.primary.onWillDispose);
-		this._register(oncePrimaryDisposed(() => {
-			if (!this.isDisposed()) {
-				this.dispose();
-			}
-		}));
+		this._register(
+			oncePrimaryDisposed(() => {
+				if (!this.isDisposed()) {
+					this.dispose();
+				}
+			})
+		);
 
 		// Re-emit some events from the primary side to the outside
 		this._register(this.primary.onDidChangeDirty(() => this._onDidChangeDirty.fire()));
@@ -137,9 +138,7 @@ export class InteractiveEditorInput extends EditorInput implements ICompositeNot
 	override get capabilities(): EditorInputCapabilities {
 		const scratchPad = this.isScratchpad ? EditorInputCapabilities.Scratchpad : 0;
 
-		return EditorInputCapabilities.Untitled
-			| EditorInputCapabilities.Readonly
-			| scratchPad;
+		return EditorInputCapabilities.Untitled | EditorInputCapabilities.Readonly | scratchPad;
 	}
 
 	private async _resolveEditorModel() {
@@ -178,7 +177,6 @@ export class InteractiveEditorInput extends EditorInput implements ICompositeNot
 
 	override async save(group: GroupIdentifier, options?: ISaveOptions): Promise<EditorInput | IUntypedEditorInput | undefined> {
 		if (this._editorModelReference) {
-
 			if (this.hasCapability(EditorInputCapabilities.Untitled)) {
 				return this.saveAs(group, options);
 			} else {

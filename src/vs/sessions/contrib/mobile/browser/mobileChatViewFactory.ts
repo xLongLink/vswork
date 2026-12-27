@@ -12,6 +12,6 @@ export class MobileChatViewFactory extends ChatViewFactory {
 	protected override readonly viewOptions: INewSessionViewOptions = {
 		newSessionPresentation: mobileNewSessionPresentation,
 		newSessionInput: { getAccessibilityHelp: getMobileFileAttachmentAccessibilityHelp },
-		inputEditorOptions: { fontSize: 16, lineHeight: 24 },
+		inputEditorOptions: { fontSize: 16, lineHeight: 24 }
 	};
 }

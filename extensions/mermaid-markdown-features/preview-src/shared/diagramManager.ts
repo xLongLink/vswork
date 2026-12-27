@@ -31,7 +31,6 @@ export interface PanZoomState {
  * Manages all DiagramElement instances within a window/document.
  */
 export class DiagramManager {
-
 	private readonly instances = new Map<string, DiagramElement>();
 	private readonly savedStates = new Map<string, PanZoomState>();
 
@@ -66,7 +65,7 @@ export class DiagramManager {
 
 		const parent = mermaidContainer.parentNode;
 		if (!parent) {
-			return { dispose: () => { } };
+			return { dispose: () => {} };
 		}
 
 		// Create wrapper structure
@@ -221,7 +220,7 @@ export class DiagramElement {
 			scale: this.scale,
 			translate: { x: this.translate.x, y: this.translate.y },
 			hasInteracted: this.hasInteracted,
-			customHeight: this.customHeight,
+			customHeight: this.customHeight
 		};
 	}
 
@@ -262,26 +261,42 @@ export class DiagramElement {
 		`;
 
 		this.panModeButton = controls.querySelector('.pan-mode-btn');
-		this.panModeButton?.addEventListener('click', e => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.togglePanMode();
-		}, { signal });
-		controls.querySelector('.zoom-in-btn')?.addEventListener('click', e => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.zoomIn();
-		}, { signal });
-		controls.querySelector('.zoom-out-btn')?.addEventListener('click', e => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.zoomOut();
-		}, { signal });
-		controls.querySelector('.zoom-reset-btn')?.addEventListener('click', e => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.reset();
-		}, { signal });
+		this.panModeButton?.addEventListener(
+			'click',
+			e => {
+				e.preventDefault();
+				e.stopPropagation();
+				this.togglePanMode();
+			},
+			{ signal }
+		);
+		controls.querySelector('.zoom-in-btn')?.addEventListener(
+			'click',
+			e => {
+				e.preventDefault();
+				e.stopPropagation();
+				this.zoomIn();
+			},
+			{ signal }
+		);
+		controls.querySelector('.zoom-out-btn')?.addEventListener(
+			'click',
+			e => {
+				e.preventDefault();
+				e.stopPropagation();
+				this.zoomOut();
+			},
+			{ signal }
+		);
+		controls.querySelector('.zoom-reset-btn')?.addEventListener(
+			'click',
+			e => {
+				e.preventDefault();
+				e.stopPropagation();
+				this.reset();
+			},
+			{ signal }
+		);
 
 		this.container.appendChild(controls);
 	}
@@ -297,49 +312,65 @@ export class DiagramElement {
 		resizeHandle.setAttribute('aria-label', 'Resize Mermaid Diagram');
 		resizeHandle.setAttribute('aria-orientation', 'horizontal');
 
-		resizeHandle.addEventListener('mousedown', e => {
-			e.preventDefault();
-			e.stopPropagation();
-			this.isResizing = true;
-			this.resizeStartY = e.clientY;
-			this.resizeStartHeight = this.container.getBoundingClientRect().height;
-			document.body.style.cursor = 'ns-resize';
-		}, { signal });
+		resizeHandle.addEventListener(
+			'mousedown',
+			e => {
+				e.preventDefault();
+				e.stopPropagation();
+				this.isResizing = true;
+				this.resizeStartY = e.clientY;
+				this.resizeStartHeight = this.container.getBoundingClientRect().height;
+				document.body.style.cursor = 'ns-resize';
+			},
+			{ signal }
+		);
 
-		document.addEventListener('mousemove', e => {
-			if (!this.isResizing) {
-				return;
-			}
-			// Check if mouse button was released outside the window
-			if (e.buttons === 0) {
-				this.isResizing = false;
-				document.body.style.cursor = '';
-				return;
-			}
-			const deltaY = e.clientY - this.resizeStartY;
-			this.resizeToHeight(this.resizeStartHeight + deltaY);
-		}, { signal });
+		document.addEventListener(
+			'mousemove',
+			e => {
+				if (!this.isResizing) {
+					return;
+				}
+				// Check if mouse button was released outside the window
+				if (e.buttons === 0) {
+					this.isResizing = false;
+					document.body.style.cursor = '';
+					return;
+				}
+				const deltaY = e.clientY - this.resizeStartY;
+				this.resizeToHeight(this.resizeStartHeight + deltaY);
+			},
+			{ signal }
+		);
 
-		resizeHandle.addEventListener('keydown', e => {
-			if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') {
-				return;
-			}
+		resizeHandle.addEventListener(
+			'keydown',
+			e => {
+				if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') {
+					return;
+				}
 
-			e.preventDefault();
-			e.stopPropagation();
+				e.preventDefault();
+				e.stopPropagation();
 
-			const currentHeight = this.customHeight ?? this.container.getBoundingClientRect().height;
-			const direction = e.key === 'ArrowUp' ? -1 : 1;
-			const step = e.shiftKey ? 50 : 10;
-			this.resizeToHeight(currentHeight + direction * step);
-		}, { signal });
+				const currentHeight = this.customHeight ?? this.container.getBoundingClientRect().height;
+				const direction = e.key === 'ArrowUp' ? -1 : 1;
+				const step = e.shiftKey ? 50 : 10;
+				this.resizeToHeight(currentHeight + direction * step);
+			},
+			{ signal }
+		);
 
-		document.addEventListener('mouseup', () => {
-			if (this.isResizing) {
-				this.isResizing = false;
-				document.body.style.cursor = '';
-			}
-		}, { signal });
+		document.addEventListener(
+			'mouseup',
+			() => {
+				if (this.isResizing) {
+					this.isResizing = false;
+					document.body.style.cursor = '';
+				}
+			},
+			{ signal }
+		);
 
 		return resizeHandle;
 	}
@@ -430,7 +461,7 @@ export class DiagramElement {
 			const scaleFactor = newScale / this.scale;
 			this.translate = {
 				x: mouseX - (mouseX - this.translate.x) * scaleFactor,
-				y: mouseY - (mouseY - this.translate.y) * scaleFactor,
+				y: mouseY - (mouseY - this.translate.y) * scaleFactor
 			};
 			this.scale = newScale;
 
@@ -474,7 +505,7 @@ export class DiagramElement {
 		}
 		this.translate = {
 			x: e.clientX - this.startX,
-			y: e.clientY - this.startY,
+			y: e.clientY - this.startY
 		};
 		this.applyTransform();
 	}
@@ -514,7 +545,7 @@ export class DiagramElement {
 			const newSvgAtOriginY = percentY * this.lastSvgSize.height;
 			this.translate = {
 				x: -newSvgAtOriginX * this.scale,
-				y: -newSvgAtOriginY * this.scale,
+				y: -newSvgAtOriginY * this.scale
 			};
 
 			this.applyTransform();
@@ -567,7 +598,7 @@ export class DiagramElement {
 		const containerRect = this.container.getBoundingClientRect();
 		this.translate = {
 			x: (containerRect.width - this.lastSvgSize.width) / 2,
-			y: 0,
+			y: 0
 		};
 
 		this.applyTransform();
@@ -596,7 +627,7 @@ export class DiagramElement {
 		const scaleFactor = newScale / this.scale;
 		this.translate = {
 			x: x - (x - this.translate.x) * scaleFactor,
-			y: y - (y - this.translate.y) * scaleFactor,
+			y: y - (y - this.translate.y) * scaleFactor
 		};
 		this.scale = newScale;
 		this.applyTransform();

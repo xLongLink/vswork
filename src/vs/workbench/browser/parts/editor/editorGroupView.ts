@@ -4,21 +4,104 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './media/editorgroupview.css';
-import { EditorGroupModel, IEditorOpenOptions, IGroupModelChangeEvent, ISerializedEditorGroupModel, isGroupEditorCloseEvent, isGroupEditorOpenEvent, isSerializedEditorGroupModel } from '../../../common/editor/editorGroupModel.js';
-import { GroupIdentifier, CloseDirection, IEditorCloseEvent, IEditorPane, SaveReason, IEditorPartOptionsChangeEvent, EditorsOrder, IVisibleEditorPane, EditorResourceAccessor, EditorInputCapabilities, IUntypedEditorInput, DEFAULT_EDITOR_ASSOCIATION, SideBySideEditor, EditorCloseContext, IEditorWillMoveEvent, IEditorWillOpenEvent, IMatchEditorOptions, GroupModelChangeKind, IActiveEditorChangeEvent, IFindEditorOptions, TEXT_DIFF_EDITOR_ID } from '../../../common/editor.js';
-import { ActiveEditorGroupLockedContext, EditorGroupLockActionsHiddenContext, ActiveEditorDirtyContext, EditorGroupEditorsCountContext, ActiveEditorStickyContext, ActiveEditorPinnedContext, ActiveEditorLastInGroupContext, ActiveEditorFirstInGroupContext, ResourceContextKey, applyAvailableEditorIds, ActiveEditorAvailableEditorIdsContext, ActiveEditorCanSplitInGroupContext, SideBySideEditorActiveContext, TextCompareEditorVisibleContext, TextCompareEditorActiveContext, ActiveEditorContext, ActiveEditorReadonlyContext, ActiveEditorCanRevertContext, ActiveEditorCanToggleReadonlyContext, ActiveCompareEditorCanSwapContext, MultipleEditorsSelectedInGroupContext, TwoEditorsSelectedInGroupContext, SelectedEditorsInGroupFileOrUntitledResourceContextKey, ActiveEditorCannotCloseContext } from '../../../common/contextkeys.js';
+import {
+	EditorGroupModel,
+	IEditorOpenOptions,
+	IGroupModelChangeEvent,
+	ISerializedEditorGroupModel,
+	isGroupEditorCloseEvent,
+	isGroupEditorOpenEvent,
+	isSerializedEditorGroupModel
+} from '../../../common/editor/editorGroupModel.js';
+import {
+	GroupIdentifier,
+	CloseDirection,
+	IEditorCloseEvent,
+	IEditorPane,
+	SaveReason,
+	IEditorPartOptionsChangeEvent,
+	EditorsOrder,
+	IVisibleEditorPane,
+	EditorResourceAccessor,
+	EditorInputCapabilities,
+	IUntypedEditorInput,
+	DEFAULT_EDITOR_ASSOCIATION,
+	SideBySideEditor,
+	EditorCloseContext,
+	IEditorWillMoveEvent,
+	IEditorWillOpenEvent,
+	IMatchEditorOptions,
+	GroupModelChangeKind,
+	IActiveEditorChangeEvent,
+	IFindEditorOptions,
+	TEXT_DIFF_EDITOR_ID
+} from '../../../common/editor.js';
+import {
+	ActiveEditorGroupLockedContext,
+	EditorGroupLockActionsHiddenContext,
+	ActiveEditorDirtyContext,
+	EditorGroupEditorsCountContext,
+	ActiveEditorStickyContext,
+	ActiveEditorPinnedContext,
+	ActiveEditorLastInGroupContext,
+	ActiveEditorFirstInGroupContext,
+	ResourceContextKey,
+	applyAvailableEditorIds,
+	ActiveEditorAvailableEditorIdsContext,
+	ActiveEditorCanSplitInGroupContext,
+	SideBySideEditorActiveContext,
+	TextCompareEditorVisibleContext,
+	TextCompareEditorActiveContext,
+	ActiveEditorContext,
+	ActiveEditorReadonlyContext,
+	ActiveEditorCanRevertContext,
+	ActiveEditorCanToggleReadonlyContext,
+	ActiveCompareEditorCanSwapContext,
+	MultipleEditorsSelectedInGroupContext,
+	TwoEditorsSelectedInGroupContext,
+	SelectedEditorsInGroupFileOrUntitledResourceContextKey,
+	ActiveEditorCannotCloseContext
+} from '../../../common/contextkeys.js';
 import { EditorInput } from '../../../common/editor/editorInput.js';
 import { SideBySideEditorInput } from '../../../common/editor/sideBySideEditorInput.js';
 import { Emitter, Event, Relay } from '../../../../base/common/event.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
-import { Dimension, trackFocus, addDisposableListener, EventType, EventHelper, findParentWithClass, isAncestor, IDomNodePagePosition, isMouseEvent, isActiveElement, getWindow, getActiveElement, $, hide, show } from '../../../../base/browser/dom.js';
+import {
+	Dimension,
+	trackFocus,
+	addDisposableListener,
+	EventType,
+	EventHelper,
+	findParentWithClass,
+	isAncestor,
+	IDomNodePagePosition,
+	isMouseEvent,
+	isActiveElement,
+	getWindow,
+	getActiveElement,
+	$,
+	hide,
+	show
+} from '../../../../base/browser/dom.js';
 import { ServiceCollection } from '../../../../platform/instantiation/common/serviceCollection.js';
 import { IContextKeyService } from '../../../../platform/contextkey/common/contextkey.js';
 import { ProgressBar } from '../../../../base/browser/ui/progressbar/progressbar.js';
 import { IThemeService, Themable } from '../../../../platform/theme/common/themeService.js';
 import { editorBackground, contrastBorder } from '../../../../platform/theme/common/colorRegistry.js';
-import { EDITOR_GROUP_HEADER_TABS_BACKGROUND, EDITOR_GROUP_HEADER_NO_TABS_BACKGROUND, EDITOR_GROUP_EMPTY_BACKGROUND, EDITOR_GROUP_HEADER_BORDER } from '../../../common/theme.js';
-import { ICloseEditorsFilter, GroupsOrder, ICloseEditorOptions, ICloseAllEditorsOptions, IEditorReplacement, IActiveEditorActions } from '../../../services/editor/common/editorGroupsService.js';
+import {
+	EDITOR_GROUP_HEADER_TABS_BACKGROUND,
+	EDITOR_GROUP_HEADER_NO_TABS_BACKGROUND,
+	EDITOR_GROUP_EMPTY_BACKGROUND,
+	EDITOR_GROUP_HEADER_BORDER
+} from '../../../common/theme.js';
+import {
+	ICloseEditorsFilter,
+	GroupsOrder,
+	ICloseEditorOptions,
+	ICloseAllEditorsOptions,
+	IEditorReplacement,
+	IActiveEditorActions
+} from '../../../services/editor/common/editorGroupsService.js';
 import { EditorPanes } from './editorPanes.js';
 import { IEditorProgressService } from '../../../../platform/progress/common/progress.js';
 import { EditorProgressIndicator } from '../../../services/progress/browser/progressIndicator.js';
@@ -28,7 +111,19 @@ import { DisposableStore, MutableDisposable, toDisposable } from '../../../../ba
 import { ITelemetryData, ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
 import { DeferredPromise, Promises, RunOnceWorker } from '../../../../base/common/async.js';
 import { EventType as TouchEventType, GestureEvent } from '../../../../base/browser/touch.js';
-import { IEditorGroupsView, IEditorGroupView, fillActiveEditorViewState, EditorServiceImpl, IEditorGroupTitleHeight, IInternalEditorOpenOptions, IInternalMoveCopyOptions, IInternalEditorCloseOptions, IInternalEditorTitleControlOptions, IEditorPartsView, IEditorGroupViewOptions } from './editor.js';
+import {
+	IEditorGroupsView,
+	IEditorGroupView,
+	fillActiveEditorViewState,
+	EditorServiceImpl,
+	IEditorGroupTitleHeight,
+	IInternalEditorOpenOptions,
+	IInternalMoveCopyOptions,
+	IInternalEditorCloseOptions,
+	IInternalEditorTitleControlOptions,
+	IEditorPartsView,
+	IEditorGroupViewOptions
+} from './editor.js';
 import { ActionBar } from '../../../../base/browser/ui/actionbar/actionbar.js';
 import { IKeybindingService } from '../../../../platform/keybinding/common/keybinding.js';
 import { Separator, SubmenuAction } from '../../../../base/common/actions.js';
@@ -66,18 +161,40 @@ import { getEditorTransferVetoDetail } from './editorTransferVeto.js';
 import { getEditorTelemetryId } from './editorTelemetry.js';
 
 export class EditorGroupView extends Themable implements IEditorGroupView {
-
 	//#region factory
 
-	static createNew(editorPartsView: IEditorPartsView, groupsView: IEditorGroupsView, groupsLabel: string, groupIndex: number, instantiationService: IInstantiationService, options?: IEditorGroupViewOptions): IEditorGroupView {
+	static createNew(
+		editorPartsView: IEditorPartsView,
+		groupsView: IEditorGroupsView,
+		groupsLabel: string,
+		groupIndex: number,
+		instantiationService: IInstantiationService,
+		options?: IEditorGroupViewOptions
+	): IEditorGroupView {
 		return instantiationService.createInstance(EditorGroupView, null, editorPartsView, groupsView, groupsLabel, groupIndex, options);
 	}
 
-	static createFromSerialized(serialized: ISerializedEditorGroupModel, editorPartsView: IEditorPartsView, groupsView: IEditorGroupsView, groupsLabel: string, groupIndex: number, instantiationService: IInstantiationService, options?: IEditorGroupViewOptions): IEditorGroupView {
+	static createFromSerialized(
+		serialized: ISerializedEditorGroupModel,
+		editorPartsView: IEditorPartsView,
+		groupsView: IEditorGroupsView,
+		groupsLabel: string,
+		groupIndex: number,
+		instantiationService: IInstantiationService,
+		options?: IEditorGroupViewOptions
+	): IEditorGroupView {
 		return instantiationService.createInstance(EditorGroupView, serialized, editorPartsView, groupsView, groupsLabel, groupIndex, options);
 	}
 
-	static createCopy(copyFrom: IEditorGroupView, editorPartsView: IEditorPartsView, groupsView: IEditorGroupsView, groupsLabel: string, groupIndex: number, instantiationService: IInstantiationService, options?: IEditorGroupViewOptions): IEditorGroupView {
+	static createCopy(
+		copyFrom: IEditorGroupView,
+		editorPartsView: IEditorPartsView,
+		groupsView: IEditorGroupsView,
+		groupsLabel: string,
+		groupIndex: number,
+		instantiationService: IInstantiationService,
+		options?: IEditorGroupViewOptions
+	): IEditorGroupView {
 		return instantiationService.createInstance(EditorGroupView, copyFrom, editorPartsView, groupsView, groupsLabel, groupIndex, options);
 	}
 
@@ -123,7 +240,9 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 	private active: boolean | undefined;
 	private editorOpenOperation: object | undefined;
-	get isOpeningEditor(): boolean { return this.editorOpenOperation !== undefined; }
+	get isOpeningEditor(): boolean {
+		return this.editorOpenOperation !== undefined;
+	}
 
 	private lastLayout: IDomNodePagePosition | undefined;
 
@@ -230,10 +349,14 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 			this.progressBar.hide();
 
 			// Scoped instantiation service
-			this.scopedInstantiationService = this._register(this.instantiationService.createChild(new ServiceCollection(
-				[IContextKeyService, this.scopedContextKeyService],
-				[IEditorProgressService, this._register(new EditorProgressIndicator(this.progressBar, this))]
-			)));
+			this.scopedInstantiationService = this._register(
+				this.instantiationService.createChild(
+					new ServiceCollection(
+						[IContextKeyService, this.scopedContextKeyService],
+						[IEditorProgressService, this._register(new EditorProgressIndicator(this.progressBar, this))]
+					)
+				)
+			);
 
 			// Context keys
 			this.resourceContext = this._register(this.scopedInstantiationService.createInstance(ResourceContextKey));
@@ -244,7 +367,21 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 			this.element.appendChild(this.titleContainer);
 
 			// Title control
-			this.titleControl = this._register(this.scopedInstantiationService.createInstance(EditorTitleControl, this.titleContainer, this.editorPartsView, this.groupsView, this, this.model, options?.menuIds, options?.showHeader === true, options?.reserveHeaderSpace, options?.useModernUITabs === true, options?.showHeaderFor));
+			this.titleControl = this._register(
+				this.scopedInstantiationService.createInstance(
+					EditorTitleControl,
+					this.titleContainer,
+					this.editorPartsView,
+					this.groupsView,
+					this,
+					this.model,
+					options?.menuIds,
+					options?.showHeader === true,
+					options?.reserveHeaderSpace,
+					options?.useModernUITabs === true,
+					options?.showHeaderFor
+				)
+			);
 
 			// Editor container
 			this.editorContainer = $('.editor-container');
@@ -307,7 +444,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		const activeEditorListeners = this._register(new MutableDisposable<DisposableStore>());
 
 		const observeActiveEditor = () => {
-			const listeners = activeEditorListeners.value = new DisposableStore();
+			const listeners = (activeEditorListeners.value = new DisposableStore());
 
 			this.scopedContextKeyService.bufferChangeEvents(() => {
 				const activeEditor = this.activeEditor;
@@ -323,9 +460,11 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 					groupActiveEditorIsSideBySideEditorContext.set(activeEditor.typeId === SideBySideEditorInput.ID);
 
 					groupActiveEditorDirtyContext.set(activeEditor.isDirty() && !activeEditor.isSaving());
-					listeners.add(activeEditor.onDidChangeDirty(() => {
-						groupActiveEditorDirtyContext.set(activeEditor.isDirty() && !activeEditor.isSaving());
-					}));
+					listeners.add(
+						activeEditor.onDidChangeDirty(() => {
+							groupActiveEditorDirtyContext.set(activeEditor.isDirty() && !activeEditor.isSaving());
+						})
+					);
 
 					// The editors available for an untitled resource depend on the language of its text model
 					if (activeEditor.resource?.scheme === Schemas.untitled) {
@@ -337,9 +476,11 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 						};
 						listeners.add(this.modelService.onModelAdded(updateIfUntitledModel));
 						listeners.add(this.modelService.onModelLanguageChanged(e => updateIfUntitledModel(e.model)));
-						listeners.add(activeEditor.onDidChangeCapabilities(() => {
-							applyAvailableEditorIds(groupActiveEditorAvailableEditorIds, activeEditor, this.editorResolverService, this.modelService);
-						}));
+						listeners.add(
+							activeEditor.onDidChangeCapabilities(() => {
+								applyAvailableEditorIds(groupActiveEditorAvailableEditorIds, activeEditor, this.editorResolverService, this.modelService);
+							})
+						);
 					}
 				} else {
 					groupActiveEditorCanSplitInGroupContext.set(false);
@@ -353,10 +494,25 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 					groupActiveEditorCanRevert.set(!activeEditorPane.input.hasCapability(EditorInputCapabilities.Untitled));
 					groupActiveEditorIsReadonly.set(!!activeEditorPane.input.isReadonly());
 
-					const primaryEditorResource = EditorResourceAccessor.getOriginalUri(activeEditorPane.input, { supportSideBySide: SideBySideEditor.PRIMARY });
-					const secondaryEditorResource = EditorResourceAccessor.getOriginalUri(activeEditorPane.input, { supportSideBySide: SideBySideEditor.SECONDARY });
-					groupActiveCompareEditorCanSwap.set(activeEditorPane.input instanceof DiffEditorInput && !activeEditorPane.input.original.isReadonly() && !!primaryEditorResource && (this.fileService.hasProvider(primaryEditorResource) || primaryEditorResource.scheme === Schemas.untitled) && !!secondaryEditorResource && (this.fileService.hasProvider(secondaryEditorResource) || secondaryEditorResource.scheme === Schemas.untitled));
-					groupActiveEditorCanToggleReadonly.set(!!primaryEditorResource && this.fileService.hasProvider(primaryEditorResource) && !this.fileService.hasCapability(primaryEditorResource, FileSystemProviderCapabilities.Readonly));
+					const primaryEditorResource = EditorResourceAccessor.getOriginalUri(activeEditorPane.input, {
+						supportSideBySide: SideBySideEditor.PRIMARY
+					});
+					const secondaryEditorResource = EditorResourceAccessor.getOriginalUri(activeEditorPane.input, {
+						supportSideBySide: SideBySideEditor.SECONDARY
+					});
+					groupActiveCompareEditorCanSwap.set(
+						activeEditorPane.input instanceof DiffEditorInput &&
+							!activeEditorPane.input.original.isReadonly() &&
+							!!primaryEditorResource &&
+							(this.fileService.hasProvider(primaryEditorResource) || primaryEditorResource.scheme === Schemas.untitled) &&
+							!!secondaryEditorResource &&
+							(this.fileService.hasProvider(secondaryEditorResource) || secondaryEditorResource.scheme === Schemas.untitled)
+					);
+					groupActiveEditorCanToggleReadonly.set(
+						!!primaryEditorResource &&
+							this.fileService.hasProvider(primaryEditorResource) &&
+							!this.fileService.hasCapability(primaryEditorResource, FileSystemProviderCapabilities.Readonly)
+					);
 
 					const activePaneDiffEditor = activeEditorPane?.getId() === TEXT_DIFF_EDITOR_ID;
 					groupTextCompareEditorActiveContext.set(activePaneDiffEditor);
@@ -410,7 +566,11 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 				case GroupModelChangeKind.EDITORS_SELECTION:
 					multipleEditorsSelectedContext.set(this.model.selectedEditors.length > 1);
 					twoEditorsSelectedContext.set(this.model.selectedEditors.length === 2);
-					selectedEditorsHaveFileOrUntitledResourceContext.set(this.model.selectedEditors.every(e => e.resource && (this.fileService.hasProvider(e.resource) || e.resource.scheme === Schemas.untitled)));
+					selectedEditorsHaveFileOrUntitledResourceContext.set(
+						this.model.selectedEditors.every(
+							e => e.resource && (this.fileService.hasProvider(e.resource) || e.resource.scheme === Schemas.untitled)
+						)
+					);
 					break;
 			}
 
@@ -431,57 +591,60 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private registerContainerListeners(): void {
-
 		// Open new file via doubleclick on empty container
-		this._register(addDisposableListener(this.element, EventType.DBLCLICK, e => {
-			if (this.isEmpty) {
-				EventHelper.stop(e);
+		this._register(
+			addDisposableListener(this.element, EventType.DBLCLICK, e => {
+				if (this.isEmpty) {
+					EventHelper.stop(e);
 
-				this.editorService.openEditor({
-					resource: undefined,
-					untitledOrigin: 'emptyGroupDoubleClick',
-					options: {
-						pinned: true,
-						override: DEFAULT_EDITOR_ASSOCIATION.id
-					}
-				}, this.id);
-			}
-		}));
+					this.editorService.openEditor(
+						{
+							resource: undefined,
+							untitledOrigin: 'emptyGroupDoubleClick',
+							options: {
+								pinned: true,
+								override: DEFAULT_EDITOR_ASSOCIATION.id
+							}
+						},
+						this.id
+					);
+				}
+			})
+		);
 
 		// Close empty editor group via middle mouse click
-		this._register(addDisposableListener(this.element, EventType.AUXCLICK, e => {
-			if (this.isEmpty && e.button === 1 /* Middle Button */) {
-				EventHelper.stop(e, true);
+		this._register(
+			addDisposableListener(this.element, EventType.AUXCLICK, e => {
+				if (this.isEmpty && e.button === 1 /* Middle Button */) {
+					EventHelper.stop(e, true);
 
-				this.groupsView.removeGroup(this);
-			}
-		}));
+					this.groupsView.removeGroup(this);
+				}
+			})
+		);
 	}
 
 	private createContainerToolbar(): void {
-
 		// Toolbar Container
 		const toolbarContainer = $('.editor-group-container-toolbar');
 		this.element.appendChild(toolbarContainer);
 
 		// Toolbar
-		const containerToolbar = this._register(new ActionBar(toolbarContainer, {
-			ariaLabel: localize('ariaLabelGroupActions', "Empty editor group actions"),
-			highlightToggledItems: true
-		}));
+		const containerToolbar = this._register(
+			new ActionBar(toolbarContainer, {
+				ariaLabel: localize('ariaLabelGroupActions', 'Empty editor group actions'),
+				highlightToggledItems: true
+			})
+		);
 
 		// Toolbar actions
 		const containerToolbarMenu = this._register(this.menuService.createMenu(MenuId.EmptyEditorGroup, this.scopedContextKeyService));
 		const updateContainerToolbar = () => {
-
 			// Clear old actions
 			this.containerToolBarMenuDisposable.value = toDisposable(() => containerToolbar.clear());
 
 			// Create new actions
-			const actions = getActionBarActions(
-				containerToolbarMenu.getActions({ arg: { groupId: this.id }, shouldForwardArgs: true }),
-				'navigation'
-			);
+			const actions = getActionBarActions(containerToolbarMenu.getActions({ arg: { groupId: this.id }, shouldForwardArgs: true }), 'navigation');
 
 			for (const action of [...actions.primary, ...actions.secondary]) {
 				const keybinding = this.keybindingService.lookupKeybinding(action.id);
@@ -518,20 +681,21 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private doTrackFocus(): void {
-
 		// Container
 		const containerFocusTracker = this._register(trackFocus(this.element));
-		this._register(containerFocusTracker.onDidFocus(() => {
-			if (this.isEmpty) {
-				this._onDidFocus.fire(); // only when empty to prevent duplicate events from `editorPane.onDidFocus`
-			}
-		}));
+		this._register(
+			containerFocusTracker.onDidFocus(() => {
+				if (this.isEmpty) {
+					this._onDidFocus.fire(); // only when empty to prevent duplicate events from `editorPane.onDidFocus`
+				}
+			})
+		);
 
 		// Title Container
 		const handleTitleClickOrTouch = (e: MouseEvent | GestureEvent): void => {
 			let target: HTMLElement;
 			if (isMouseEvent(e)) {
-				if (e.button !== 0 /* middle/right mouse button */ || (isMacintosh && e.ctrlKey /* macOS context menu */)) {
+				if (e.button !== 0 /* middle/right mouse button */ || (isMacintosh && e.ctrlKey) /* macOS context menu */) {
 					return undefined;
 				}
 
@@ -540,7 +704,8 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 				target = (e as GestureEvent).initialTarget as HTMLElement;
 			}
 
-			if (findParentWithClass(target, 'monaco-action-bar', this.titleContainer) ||
+			if (
+				findParentWithClass(target, 'monaco-action-bar', this.titleContainer) ||
 				findParentWithClass(target, 'monaco-breadcrumb-item', this.titleContainer)
 			) {
 				return; // not when clicking on actions or breadcrumbs
@@ -556,18 +721,19 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		this._register(addDisposableListener(this.titleContainer, TouchEventType.Tap, e => handleTitleClickOrTouch(e)));
 
 		// Editor pane
-		this._register(this.editorPane.onDidFocus(() => {
-			this._onDidFocus.fire();
-		}));
+		this._register(
+			this.editorPane.onDidFocus(() => {
+				this._onDidFocus.fire();
+			})
+		);
 	}
 
 	private updateContainer(): void {
-
 		// Empty Container: add some empty container attributes
 		if (this.isEmpty) {
 			this.element.classList.add('empty');
 			this.element.tabIndex = 0;
-			this.element.setAttribute('aria-label', localize('emptyEditorGroup', "{0} (empty)", this.ariaLabel));
+			this.element.setAttribute('aria-label', localize('emptyEditorGroup', '{0} (empty)', this.ariaLabel));
 		}
 
 		// Non-Empty Container: revert empty container attributes
@@ -604,21 +770,22 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 			return;
 		}
 
-		options.pinned = this.model.isPinned(activeEditor);	// preserve pinned state
-		options.sticky = this.model.isSticky(activeEditor);	// preserve sticky state
-		options.preserveFocus = true;						// handle focus after editor is restored
+		options.pinned = this.model.isPinned(activeEditor); // preserve pinned state
+		options.sticky = this.model.isSticky(activeEditor); // preserve sticky state
+		options.preserveFocus = true; // handle focus after editor is restored
 
 		const internalOptions: IInternalEditorOpenOptions = {
-			preserveWindowOrder: true,						// handle window order after editor is restored
-			skipTitleUpdate: true,							// update the title later for all editors at once
+			preserveWindowOrder: true, // handle window order after editor is restored
+			skipTitleUpdate: true // update the title later for all editors at once
 		};
 
 		const activeElement = getActiveElement();
 
 		// Show active editor (intentionally not using async to keep
 		// `restoreEditors` from executing in same stack)
-		const result = this.withEditorActionsPending(() => this.doShowEditor(activeEditor, { active: true, isNew: false /* restored */ }, options, internalOptions)).then(() => {
-
+		const result = this.withEditorActionsPending(() =>
+			this.doShowEditor(activeEditor, { active: true, isNew: false /* restored */ }, options, internalOptions)
+		).then(() => {
 			// Set focused now if this is the active group and focus has
 			// not changed meanwhile. This prevents focus from being
 			// stolen accidentally on startup when the user already
@@ -638,7 +805,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	//#region event handling
 
 	private registerListeners(): void {
-
 		// Model Events
 		this._register(this.model.onDidModelChange(e => this.onDidGroupModelChange(e)));
 
@@ -653,7 +819,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private onDidGroupModelChange(e: IGroupModelChangeEvent): void {
-
 		// Re-emit to outside
 		this._onDidModelChange.fire(e);
 
@@ -705,7 +870,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private onDidOpenEditor(editor: EditorInput, editorIndex: number): void {
-
 		/* __GDPR__
 			"editorOpened" : {
 				"owner": "isidorn",
@@ -721,7 +885,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private handleOnDidCloseEditor(editor: EditorInput, editorIndex: number, context: EditorCloseContext, sticky: boolean): void {
-
 		// Before close
 		this._onWillCloseEditor.fire({ groupId: this.id, editor, context, index: editorIndex, sticky });
 
@@ -752,10 +915,13 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 	private canDispose(editor: EditorInput): boolean {
 		for (const groupView of this.editorPartsView.groups) {
-			if (groupView instanceof EditorGroupView && groupView.model.contains(editor, {
-				strictEquals: true,						// only if this input is not shared across editor groups
-				supportSideBySide: SideBySideEditor.ANY // include any side of an opened side by side editor
-			})) {
+			if (
+				groupView instanceof EditorGroupView &&
+				groupView.model.contains(editor, {
+					strictEquals: true, // only if this input is not shared across editor groups
+					supportSideBySide: SideBySideEditor.ANY // include any side of an opened side by side editor
+				})
+			) {
 				return false;
 			}
 		}
@@ -768,7 +934,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 			return undefined;
 		}
 
-		const path = resource ? resource.scheme === Schemas.file ? resource.fsPath : resource.path : undefined;
+		const path = resource ? (resource.scheme === Schemas.file ? resource.fsPath : resource.path) : undefined;
 		if (!path) {
 			return undefined;
 		}
@@ -825,7 +991,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private onWillDisposeEditor(editor: EditorInput): void {
-
 		// To prevent race conditions, we handle disposed editors in our worker with a timeout
 		// because it can happen that an input is being disposed with the intent to replace
 		// it with some other input right after.
@@ -833,7 +998,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private handleDisposedEditors(disposedEditors: EditorInput[]): void {
-
 		// Split between visible and hidden editors
 		let activeEditor: EditorInput | undefined;
 		const inactiveEditors: EditorInput[] = [];
@@ -867,7 +1031,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private onDidChangeEditorPartOptions(event: IEditorPartOptionsChangeEvent): void {
-
 		// Title container
 		this.updateTitleContainer();
 
@@ -880,7 +1043,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 			event.oldPartOptions.tabHeight !== event.newPartOptions.tabHeight ||
 			(event.oldPartOptions.showTabs === 'multiple' && event.oldPartOptions.pinnedTabsOnSeparateRow !== event.newPartOptions.pinnedTabsOnSeparateRow)
 		) {
-
 			// Re-layout
 			this.relayout();
 
@@ -907,7 +1069,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private onDidChangeEditorDirty(editor: EditorInput): void {
-
 		// Always show dirty editors pinned
 		this.pinEditor(editor);
 
@@ -927,7 +1088,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private onDidChangeEditorLabel(editor: EditorInput): void {
-
 		// Forward to title control
 		this.titleControl.updateEditorLabel(editor);
 	}
@@ -937,20 +1097,17 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private onDidChangeEditorSelection(): void {
-
 		// Forward to title control
 		this.titleControl.updateEditorSelections();
 	}
 
 	private onDidVisibilityChange(visible: boolean): void {
-
 		// Forward to active editor pane
 		this.editorPane.setVisible(visible);
 	}
 
 	private onDidGainFocus(): void {
 		if (this.activeEditor) {
-
 			// We aggressively clear the transient state of editors
 			// as soon as the group gains focus. This is to ensure
 			// that the transient state is not staying around when
@@ -970,18 +1127,18 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 	get label(): string {
 		if (this.groupsLabel) {
-			return localize('groupLabelLong', "{0}: Group {1}", this.groupsLabel, this._index + 1);
+			return localize('groupLabelLong', '{0}: Group {1}', this.groupsLabel, this._index + 1);
 		}
 
-		return localize('groupLabel', "Group {0}", this._index + 1);
+		return localize('groupLabel', 'Group {0}', this._index + 1);
 	}
 
 	get ariaLabel(): string {
 		if (this.groupsLabel) {
-			return localize('groupAriaLabelLong', "{0}: Editor Group {1}", this.groupsLabel, this._index + 1);
+			return localize('groupAriaLabelLong', '{0}: Editor Group {1}', this.groupsLabel, this._index + 1);
 		}
 
-		return localize('groupAriaLabel', "Editor Group {0}", this._index + 1);
+		return localize('groupAriaLabel', 'Editor Group {0}', this._index + 1);
 	}
 
 	private _disposed = false;
@@ -1013,7 +1170,8 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	private updateTitleProvidedByEditor(): void {
 		const activeEditorPane = this.editorPane.activeEditorPane;
 		const paneProvidesTitle = activeEditorPane instanceof EditorPane && activeEditorPane.input === this.activeEditor && activeEditorPane.providesTitle;
-		const titleProvidedByEditor = paneProvidesTitle && (this.count === 1 || (this.groupsView.partOptions.showTabs === 'single' && !!this.groupsView.singleTabTitleProvidedByEditor));
+		const titleProvidedByEditor =
+			paneProvidesTitle && (this.count === 1 || (this.groupsView.partOptions.showTabs === 'single' && !!this.groupsView.singleTabTitleProvidedByEditor));
 		if (paneProvidesTitle) {
 			activeEditorPane.setProvidedTitleVisible(titleProvidedByEditor);
 		}
@@ -1098,7 +1256,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	get activeEditorPane(): IVisibleEditorPane | undefined {
-		return this.editorPane ? this.editorPane.activeEditorPane ?? undefined : undefined;
+		return this.editorPane ? (this.editorPane.activeEditorPane ?? undefined) : undefined;
 	}
 
 	get activeEditor(): EditorInput | null {
@@ -1196,7 +1354,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	focus(): void {
-
 		// Pass focus to editor panes
 		if (this.activeEditorPane) {
 			this.activeEditorPane.focus();
@@ -1210,7 +1367,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 	pinEditor(candidate: EditorInput | undefined = this.activeEditor || undefined): void {
 		if (candidate && !this.model.isPinned(candidate)) {
-
 			// Update model
 			const editor = this.model.pin(candidate);
 
@@ -1271,7 +1427,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private async doOpenEditor(editor: EditorInput, options?: IEditorOptions, internalOptions?: IInternalEditorOpenOptions): Promise<IEditorPane | undefined> {
-
 		// Guard against invalid editors. Disposed editors
 		// should never open because they emit no events
 		// e.g. to indicate dirty changes.
@@ -1283,12 +1438,13 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		this._onWillOpenEditor.fire({ editor, groupId: this.id });
 
 		// Determine options
-		const pinned = options?.sticky
-			|| (!this.groupsView.partOptions.enablePreview && !options?.transient)
-			|| editor.isDirty()
-			|| (options?.pinned ?? typeof options?.index === 'number' /* unless specified, prefer to pin when opening with index */)
-			|| (typeof options?.index === 'number' && this.model.isSticky(options.index))
-			|| editor.hasCapability(EditorInputCapabilities.Scratchpad);
+		const pinned =
+			options?.sticky ||
+			(!this.groupsView.partOptions.enablePreview && !options?.transient) ||
+			editor.isDirty() ||
+			(options?.pinned ?? typeof options?.index === 'number') /* unless specified, prefer to pin when opening with index */ ||
+			(typeof options?.index === 'number' && this.model.isSticky(options.index)) ||
+			editor.hasCapability(EditorInputCapabilities.Scratchpad);
 		const openEditorOptions: IEditorOpenOptions = {
 			index: options ? options.index : undefined,
 			pinned,
@@ -1346,9 +1502,9 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 			// Conditionally lock the group
 			if (
-				isNew &&								// only if this editor was new for the group
-				this.count === 1 &&						// only when this editor was the first editor in the group
-				this.editorPartsView.groups.length > 1 	// only allow auto locking if more than 1 group is opened
+				isNew && // only if this editor was new for the group
+				this.count === 1 && // only when this editor was the first editor in the group
+				this.editorPartsView.groups.length > 1 // only allow auto locking if more than 1 group is opened
 			) {
 				// only when the editor identifier is configured as such
 				if (openedEditor.editorId && this.groupsView.partOptions.autoLockGroups?.has(openedEditor.editorId)) {
@@ -1378,7 +1534,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private async withEditorActionsPending(openEditor: () => Promise<IEditorPane | undefined>): Promise<IEditorPane | undefined> {
-		const operation = this.editorOpenOperation = {};
+		const operation = (this.editorOpenOperation = {});
 		this.titleControl.updateEditorActions();
 		try {
 			return await openEditor();
@@ -1392,8 +1548,12 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		}
 	}
 
-	private doShowEditor(editor: EditorInput, context: { active: boolean; isNew: boolean }, options?: IEditorOptions, internalOptions?: IInternalEditorOpenOptions): Promise<IEditorPane | undefined> {
-
+	private doShowEditor(
+		editor: EditorInput,
+		context: { active: boolean; isNew: boolean },
+		options?: IEditorOptions,
+		internalOptions?: IInternalEditorOpenOptions
+	): Promise<IEditorPane | undefined> {
 		// Show in editor control if the active editor changed
 		let openEditorPromise: Promise<IEditorPane | undefined>;
 		if (context.active) {
@@ -1444,7 +1604,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	//#region openEditors()
 
 	async openEditors(editors: { editor: EditorInput; options?: IEditorOptions }[]): Promise<IEditorPane | undefined> {
-
 		// Guard against invalid editors. Disposed editors
 		// should never open because they emit no events
 		// e.g. to indicate dirty changes.
@@ -1468,19 +1627,25 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		// Open the other ones inactive
 		const inactiveEditors = editorsToOpen.slice(1);
 		const startingIndex = this.getIndexOfEditor(firstEditor.editor) + 1;
-		await Promises.settled(inactiveEditors.map(({ editor, options }, index) => {
-			return this.doOpenEditor(editor, {
-				...options,
-				inactive: true,
-				pinned: true,
-				index: startingIndex + index
-			}, {
-				...openEditorsOptions,
-				// optimization: update the title control later
-				// https://github.com/microsoft/vscode/issues/130634
-				skipTitleUpdate: true
-			});
-		}));
+		await Promises.settled(
+			inactiveEditors.map(({ editor, options }, index) => {
+				return this.doOpenEditor(
+					editor,
+					{
+						...options,
+						inactive: true,
+						pinned: true,
+						index: startingIndex + index
+					},
+					{
+						...openEditorsOptions,
+						// optimization: update the title control later
+						// https://github.com/microsoft/vscode/issues/130634
+						skipTitleUpdate: true
+					}
+				);
+			})
+		);
 
 		// Update the title control all at once with all editors
 		this.titleControl.openEditors(inactiveEditors.map(({ editor }) => editor));
@@ -1496,7 +1661,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	//#region moveEditor()
 
 	moveEditors(editors: { editor: EditorInput; options?: IEditorOptions }[], target: EditorGroupView): boolean {
-
 		// Optimization: knowing that we move many editors, we
 		// delay the title update to a later point for this group
 		// through a method that allows for bulk updates but only
@@ -1528,7 +1692,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	moveEditor(editor: EditorInput, target: EditorGroupView, options?: IEditorOptions, internalOptions?: IInternalMoveCopyOptions): boolean {
-
 		// Move within same group
 		if (this === target) {
 			this.doMoveEditorInsideGroup(editor, options);
@@ -1578,7 +1741,12 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		}
 	}
 
-	private doMoveOrCopyEditorAcrossGroups(editor: EditorInput, target: EditorGroupView, openOptions?: IEditorOpenOptions, internalOptions?: IInternalMoveCopyOptions): boolean {
+	private doMoveOrCopyEditorAcrossGroups(
+		editor: EditorInput,
+		target: EditorGroupView,
+		openOptions?: IEditorOpenOptions,
+		internalOptions?: IInternalMoveCopyOptions
+	): boolean {
 		const keepCopy = internalOptions?.keepCopy;
 
 		// Validate that we can move
@@ -1596,8 +1764,8 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		// if so
 		const options = fillActiveEditorViewState(this, editor, {
 			...openOptions,
-			pinned: true, 																// always pin moved editor
-			sticky: openOptions?.sticky ?? (!keepCopy && this.model.isSticky(editor))	// preserve sticky state only if editor is moved or explicitly wanted (https://github.com/microsoft/vscode/issues/99035)
+			pinned: true, // always pin moved editor
+			sticky: openOptions?.sticky ?? (!keepCopy && this.model.isSticky(editor)) // preserve sticky state only if editor is moved or explicitly wanted (https://github.com/microsoft/vscode/issues/99035)
 		});
 
 		// Indicate will move event
@@ -1625,7 +1793,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	//#region copyEditor()
 
 	copyEditors(editors: { editor: EditorInput; options?: IEditorOptions }[], target: EditorGroupView): void {
-
 		// Optimization: knowing that we move many editors, we
 		// delay the title update to a later point for this group
 		// through a method that allows for bulk updates but only
@@ -1648,7 +1815,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	copyEditor(editor: EditorInput, target: EditorGroupView, options?: IEditorOptions, internalOptions?: IInternalEditorTitleControlOptions): void {
-
 		// Move within same group because we do not support to show the same editor
 		// multiple times in the same group
 		if (this === target) {
@@ -1665,11 +1831,19 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 	//#region closeEditor()
 
-	async closeEditor(editor: EditorInput | undefined = this.activeEditor || undefined, options?: ICloseEditorOptions, internalOptions?: IInternalEditorCloseOptions): Promise<boolean> {
+	async closeEditor(
+		editor: EditorInput | undefined = this.activeEditor || undefined,
+		options?: ICloseEditorOptions,
+		internalOptions?: IInternalEditorCloseOptions
+	): Promise<boolean> {
 		return this.doCloseEditorWithConfirmationHandling(editor, options, internalOptions);
 	}
 
-	private async doCloseEditorWithConfirmationHandling(editor: EditorInput | undefined = this.activeEditor || undefined, options?: ICloseEditorOptions, internalOptions?: IInternalEditorCloseOptions): Promise<boolean> {
+	private async doCloseEditorWithConfirmationHandling(
+		editor: EditorInput | undefined = this.activeEditor || undefined,
+		options?: ICloseEditorOptions,
+		internalOptions?: IInternalEditorCloseOptions
+	): Promise<boolean> {
 		if (!editor) {
 			return false;
 		}
@@ -1679,7 +1853,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		}
 
 		// Check for confirmation and veto
-		if (!internalOptions?.skipConfirmation && await this.handleCloseConfirmation([editor])) {
+		if (!internalOptions?.skipConfirmation && (await this.handleCloseConfirmation([editor]))) {
 			return false;
 		}
 
@@ -1689,8 +1863,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		return true;
 	}
 
-	private doCloseEditor(editor: EditorInput, preserveFocus = (this.groupsView.activeGroup !== this), internalOptions?: IInternalEditorCloseOptions): void {
-
+	private doCloseEditor(editor: EditorInput, preserveFocus = this.groupsView.activeGroup !== this, internalOptions?: IInternalEditorCloseOptions): void {
 		// Forward to title control unless skipped via internal options
 		if (!internalOptions?.skipTitleUpdate) {
 			this.titleControl.beforeCloseEditor(editor);
@@ -1712,7 +1885,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		}
 	}
 
-	private doCloseActiveEditor(preserveFocus = (this.groupsView.activeGroup !== this), internalOptions?: IInternalEditorCloseOptions): void {
+	private doCloseActiveEditor(preserveFocus = this.groupsView.activeGroup !== this, internalOptions?: IInternalEditorCloseOptions): void {
 		const editorToClose = this.activeEditor;
 		const restoreFocus = !preserveFocus && this.shouldRestoreFocus(this.element);
 
@@ -1776,7 +1949,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 		// Otherwise we are empty, so clear from editor control and send event
 		else {
-
 			// Forward to editor pane
 			if (editorToClose) {
 				this.editorPane.closeEditor(editorToClose);
@@ -1808,7 +1980,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private doCloseInactiveEditor(editor: EditorInput, internalOptions?: IInternalEditorCloseOptions): void {
-
 		// Update model
 		this.model.closeEditor(editor, internalOptions?.context);
 	}
@@ -1892,7 +2063,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		let saveReason = SaveReason.EXPLICIT;
 		let autoSave = false;
 		if (!editor.hasCapability(EditorInputCapabilities.Untitled) && !options?.skipAutoSave && !editor.closeHandler) {
-
 			// Auto-save on focus change: save, because a dialog would steal focus
 			// (see https://github.com/microsoft/vscode/issues/108752)
 			if (this.filesConfigurationService.getAutoSaveMode(editor).mode === AutoSaveMode.ON_FOCUS_CHANGE) {
@@ -1904,7 +2074,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 			// Auto-save on window change: save, because on Windows and Linux, a
 			// native dialog triggers the window focus change
 			// (see https://github.com/microsoft/vscode/issues/134250)
-			else if ((isNative && (isWindows || isLinux)) && this.filesConfigurationService.getAutoSaveMode(editor).mode === AutoSaveMode.ON_WINDOW_CHANGE) {
+			else if (isNative && (isWindows || isLinux) && this.filesConfigurationService.getAutoSaveMode(editor).mode === AutoSaveMode.ON_WINDOW_CHANGE) {
 				autoSave = true;
 				confirmation = ConfirmResult.SAVE;
 				saveReason = SaveReason.WINDOW_CHANGE;
@@ -1913,7 +2083,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 		// No auto-save on focus change or custom confirmation handler: ask user
 		if (!autoSave) {
-
 			// Switch to editor that we want to handle for confirmation unless showing already
 			if (!this.activeEditor?.matches(editor)) {
 				await this.doOpenEditor(editor);
@@ -1973,7 +2142,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 			}
 			case ConfirmResult.DONT_SAVE:
 				try {
-
 					// first try a normal revert where the contents of the editor are restored
 					await editor.revert(this.id);
 
@@ -2050,9 +2218,10 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 		// Filter: direction (left / right)
 		else if (hasDirection && filter.except) {
-			editorsToClose = (filter.direction === CloseDirection.LEFT) ?
-				editorsToClose.slice(0, this.model.indexOf(filter.except, editorsToClose)) :
-				editorsToClose.slice(this.model.indexOf(filter.except, editorsToClose) + 1);
+			editorsToClose =
+				filter.direction === CloseDirection.LEFT
+					? editorsToClose.slice(0, this.model.indexOf(filter.except, editorsToClose))
+					: editorsToClose.slice(this.model.indexOf(filter.except, editorsToClose) + 1);
 		}
 
 		// Filter: except
@@ -2064,7 +2233,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private doCloseEditors(editors: EditorInput[], options?: ICloseEditorOptions): void {
-
 		// Close all inactive editors first
 		let closeActiveEditor = false;
 		for (const editor of editors) {
@@ -2094,7 +2262,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	closeAllEditors(options?: ICloseAllEditorsOptions): Promise<boolean>;
 	closeAllEditors(options?: ICloseAllEditorsOptions): boolean | Promise<boolean> {
 		if (this.isEmpty) {
-
 			// If the group is empty and the request is to close all editors, we still close
 			// the editor group is the related setting to close empty groups is enabled for
 			// a convenient way of removing empty editor groups for the user.
@@ -2112,7 +2279,9 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		}
 
 		// Otherwise go through potential confirmation "async"
-		const editors = this.model.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE, options).filter(editor => options?.force || !editor.hasCapability(EditorInputCapabilities.CannotClose));
+		const editors = this.model
+			.getEditors(EditorsOrder.MOST_RECENTLY_ACTIVE, options)
+			.filter(editor => options?.force || !editor.hasCapability(EditorInputCapabilities.CannotClose));
 		if (!editors.length) {
 			return true;
 		}
@@ -2128,7 +2297,9 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	}
 
 	private doCloseAllEditors(options?: ICloseAllEditorsOptions): void {
-		let editors = this.model.getEditors(EditorsOrder.SEQUENTIAL, options).filter(editor => options?.force || !editor.hasCapability(EditorInputCapabilities.CannotClose));
+		let editors = this.model
+			.getEditors(EditorsOrder.SEQUENTIAL, options)
+			.filter(editor => options?.force || !editor.hasCapability(EditorInputCapabilities.CannotClose));
 		if (options?.excludeConfirming) {
 			editors = editors.filter(editor => !this.shouldConfirmClose(editor) || this.isOpenedInOtherGroup(editor));
 		}
@@ -2159,7 +2330,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 	//#region replaceEditors()
 
 	async replaceEditors(editors: EditorReplacement[]): Promise<void> {
-
 		// Extract active vs. inactive replacements
 		let activeReplacement: EditorReplacement | undefined;
 		const inactiveReplacements: EditorReplacement[] = [];
@@ -2189,7 +2359,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 		// Handle inactive first
 		for (const { editor, replacement, forceReplaceDirty, options } of inactiveReplacements) {
-
 			// Open inactive editor
 			await this.doOpenEditor(replacement, options);
 
@@ -2200,7 +2369,11 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 					this.doCloseEditor(editor, true, { context: EditorCloseContext.REPLACE });
 					closed = true;
 				} else {
-					closed = await this.doCloseEditorWithConfirmationHandling(editor, { preserveFocus: true }, { context: EditorCloseContext.REPLACE, force: true });
+					closed = await this.doCloseEditorWithConfirmationHandling(
+						editor,
+						{ preserveFocus: true },
+						{ context: EditorCloseContext.REPLACE, force: true }
+					);
 				}
 
 				if (!closed) {
@@ -2211,7 +2384,6 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 		// Handle active last
 		if (activeReplacement) {
-
 			// Open replacement as active editor
 			const openEditorResult = this.doOpenEditor(activeReplacement.replacement, activeReplacement.options);
 
@@ -2220,7 +2392,11 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 				if (activeReplacement.forceReplaceDirty) {
 					this.doCloseEditor(activeReplacement.editor, true, { context: EditorCloseContext.REPLACE });
 				} else {
-					await this.doCloseEditorWithConfirmationHandling(activeReplacement.editor, { preserveFocus: true }, { context: EditorCloseContext.REPLACE, force: true });
+					await this.doCloseEditorWithConfirmationHandling(
+						activeReplacement.editor,
+						{ preserveFocus: true },
+						{ context: EditorCloseContext.REPLACE, force: true }
+					);
 				}
 			}
 
@@ -2252,14 +2428,24 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		const activeEditorPane = this.activeEditorPane;
 		if (activeEditorPane instanceof EditorPane) {
 			const editorTitleMenuOfPane = options?.useEditorTitleMenu ? activeEditorPane.titleMenu : undefined;
-			const editorScopedContextKeyService = editorTitleMenuOfPane?.contextKeyService ?? activeEditorPane.scopedContextKeyService ?? this.scopedContextKeyService;
-			const editorTitleMenu = disposables.add(this.menuService.createMenu(editorTitleMenuOfPane?.menuId ?? menuId, editorScopedContextKeyService, { emitEventsForSubmenuChanges: true, eventDebounceDelay: 0 }));
-			onDidChange = options?.useEditorTitleMenu ? Event.any<IMenuChangeEvent | void>(editorTitleMenu.onDidChange, activeEditorPane.onDidChangeTitleMenu) : editorTitleMenu.onDidChange;
+			const editorScopedContextKeyService =
+				editorTitleMenuOfPane?.contextKeyService ?? activeEditorPane.scopedContextKeyService ?? this.scopedContextKeyService;
+			const editorTitleMenu = disposables.add(
+				this.menuService.createMenu(editorTitleMenuOfPane?.menuId ?? menuId, editorScopedContextKeyService, {
+					emitEventsForSubmenuChanges: true,
+					eventDebounceDelay: 0
+				})
+			);
+			onDidChange = options?.useEditorTitleMenu
+				? Event.any<IMenuChangeEvent | void>(editorTitleMenu.onDidChange, activeEditorPane.onDidChangeTitleMenu)
+				: editorTitleMenu.onDidChange;
 
 			const shouldInlineGroup = (action: SubmenuAction, group: string) => group === 'navigation' && action.actions.length <= 1;
 
 			actions = getActionBarActions(
-				editorTitleMenu.getActions(editorTitleMenuOfPane?.options ?? { arg: this.resourceContext.get(), shouldForwardArgs: true, renderShortTitle: true }),
+				editorTitleMenu.getActions(
+					editorTitleMenuOfPane?.options ?? { arg: this.resourceContext.get(), shouldForwardArgs: true, renderShortTitle: true }
+				),
 				'navigation',
 				shouldInlineGroup
 			);
@@ -2272,7 +2458,7 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 				const available = getAvailableEditorTypes(this.activeEditor, this.editorResolverService, this.modelService);
 				if (available) {
 					const editorTypeActions = createEditorTypeActions(available, this, this.editorResolverService, this.commandService, this.editorService);
-					const reopenWithSubmenu = new SubmenuAction('editor.reopenWith', localize('reopenWith', "Reopen Editor With"), editorTypeActions);
+					const reopenWithSubmenu = new SubmenuAction('editor.reopenWith', localize('reopenWith', 'Reopen Editor With'), editorTypeActions);
 					if (actions.secondary.length) {
 						actions.secondary.push(new Separator());
 					}
@@ -2315,7 +2501,8 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		}
 
 		const { showTabs } = this.groupsView.partOptions;
-		const titleBackground = this.getColor(showTabs === 'multiple' ? EDITOR_GROUP_HEADER_TABS_BACKGROUND : EDITOR_GROUP_HEADER_NO_TABS_BACKGROUND) || 'transparent';
+		const titleBackground =
+			this.getColor(showTabs === 'multiple' ? EDITOR_GROUP_HEADER_TABS_BACKGROUND : EDITOR_GROUP_HEADER_NO_TABS_BACKGROUND) || 'transparent';
 		this.titleContainer.style.backgroundColor = `var(--modern-ui-editor-title-background, ${titleBackground})`;
 
 		// Editor container
@@ -2328,10 +2515,18 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 	readonly element: HTMLElement = $('div');
 
-	get minimumWidth(): number { return this.editorPane.minimumWidth; }
-	get minimumHeight(): number { return this.editorPane.minimumHeight; }
-	get maximumWidth(): number { return this.editorPane.maximumWidth; }
-	get maximumHeight(): number { return this.editorPane.maximumHeight; }
+	get minimumWidth(): number {
+		return this.editorPane.minimumWidth;
+	}
+	get minimumHeight(): number {
+		return this.editorPane.minimumHeight;
+	}
+	get maximumWidth(): number {
+		return this.editorPane.maximumWidth;
+	}
+	get maximumHeight(): number {
+		return this.editorPane.maximumHeight;
+	}
 
 	get proportionalLayout(): boolean {
 		if (!this.lastLayout) {
@@ -2351,7 +2546,8 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		this.element.classList.toggle('max-height-478px', height <= 478);
 
 		const contentWidth = Math.max(0, width - this._contentLeftInset - this._contentRightInset);
-		const headerSpansContentInset = (this._contentLeftInset > 0 || this._contentRightInset > 0) && this.headerSpansContentInset?.(this.activeEditor ?? undefined) === true;
+		const headerSpansContentInset =
+			(this._contentLeftInset > 0 || this._contentRightInset > 0) && this.headerSpansContentInset?.(this.activeEditor ?? undefined) === true;
 		const headerWidth = headerSpansContentInset ? width : contentWidth;
 		const headerLeft = headerSpansContentInset ? 0 : this._contentLeftInset;
 		this.titleContainer.classList.toggle('header-spans-content-inset', headerSpansContentInset);
@@ -2360,10 +2556,16 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 
 		// Keep tabs full-width while the editor pane follows the content inset, and the
 		// header does too unless it spans the inset.
-		const titleControlSize = this.titleProvidedByEditor ? new Dimension(width, 0) : this.titleControl.layout({
-			container: new Dimension(width, height),
-			available: new Dimension(width, height - this.editorPane.minimumHeight)
-		}, headerWidth, headerLeft);
+		const titleControlSize = this.titleProvidedByEditor
+			? new Dimension(width, 0)
+			: this.titleControl.layout(
+					{
+						container: new Dimension(width, height),
+						available: new Dimension(width, height - this.editorPane.minimumHeight)
+					},
+					headerWidth,
+					headerLeft
+				);
 
 		// Update progress bar location
 		this.progressBar.getContainer().style.top = `${Math.max(this.titleHeight.offset - 2, 0)}px`;
@@ -2373,7 +2575,12 @@ export class EditorGroupView extends Themable implements IEditorGroupView {
 		this.editorContainer.style.height = `${editorHeight}px`;
 		this.editorContainer.style.marginTop = this._contentTopInset > 0 ? `${this._contentTopInset}px` : '';
 		this.editorContainer.style.marginLeft = this._contentLeftInset > 0 ? `${this._contentLeftInset}px` : '';
-		this.editorPane.layout({ width: contentWidth, height: editorHeight, top: top + titleControlSize.height + this._contentTopInset, left: left + this._contentLeftInset });
+		this.editorPane.layout({
+			width: contentWidth,
+			height: editorHeight,
+			top: top + titleControlSize.height + this._contentTopInset,
+			left: left + this._contentLeftInset
+		});
 	}
 
 	/**

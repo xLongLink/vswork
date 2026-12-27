@@ -13,7 +13,13 @@ import { mock } from '../../../../../base/test/common/mock.js';
 import { SessionConfigKey } from '../../../../../platform/agentHost/common/sessionConfigKeys.js';
 import { ResolveSessionConfigResult } from '../../../../../platform/agentHost/common/state/protocol/commands.js';
 import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
-import { ChatEditingSessionState, emptySessionEntryDiff, IChatEditingSession, IModifiedFileEntry, ModifiedFileEntryState } from '../../../../contrib/chat/common/editing/chatEditingService.js';
+import {
+	ChatEditingSessionState,
+	emptySessionEntryDiff,
+	IChatEditingSession,
+	IModifiedFileEntry,
+	ModifiedFileEntryState
+} from '../../../../contrib/chat/common/editing/chatEditingService.js';
 import { IChatRequestDisablement } from '../../../../contrib/chat/common/model/chatModel.js';
 import { IChatTodo } from '../../../../contrib/chat/common/tools/chatTodoListService.js';
 import { ILanguageModelChatMetadataAndIdentifier } from '../../../../contrib/chat/common/languageModels.js';
@@ -21,7 +27,13 @@ import { ChatAgentLocation } from '../../../../contrib/chat/common/constants.js'
 import { SessionType } from '../../../../contrib/chat/common/chatSessionsService.js';
 import { ChatInputNotificationSeverity, IChatInputNotification } from '../../../../contrib/chat/browser/widget/input/chatInputNotificationService.js';
 import { ChatInputNotificationWidget } from '../../../../contrib/chat/browser/widget/input/chatInputNotificationWidget.js';
-import { CopilotHarnessIntroductionButtonVariant, copilotHarnessIntroductionButtonVariants, CopilotHarnessIntroductionCopyVariant, copilotHarnessIntroductionCopyVariants, getCopilotHarnessIntroductionContent } from '../../../../contrib/chat/browser/agentSessions/copilotHarnessIntroduction.js';
+import {
+	CopilotHarnessIntroductionButtonVariant,
+	copilotHarnessIntroductionButtonVariants,
+	CopilotHarnessIntroductionCopyVariant,
+	copilotHarnessIntroductionCopyVariants,
+	getCopilotHarnessIntroductionContent
+} from '../../../../contrib/chat/browser/agentSessions/copilotHarnessIntroduction.js';
 import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../fixtureUtils.js';
 import { registerChatFixtureServices } from './chatFixtureUtils.js';
 import { ChatInputFixtureOptions, renderChatInput } from './renderChatInput.js';
@@ -31,12 +43,12 @@ import '../../../../contrib/chat/browser/widget/media/chat.css';
 const sampleArtifacts = [
 	{ label: 'Dev Server', uri: 'http://localhost:3000', type: 'devServer' as const },
 	{ label: 'Screenshot', uri: 'file:///tmp/screenshot.png', type: 'screenshot' as const },
-	{ label: 'Plan', uri: 'file:///tmp/plan.md', type: 'plan' as const },
+	{ label: 'Plan', uri: 'file:///tmp/plan.md', type: 'plan' as const }
 ];
 
 function createMockEditingSession(files: { uri: string; added: number; removed: number }[]): IChatEditingSession {
 	const entries = files.map(f => {
-		const entry = new class extends mock<IModifiedFileEntry>() {
+		const entry = new (class extends mock<IModifiedFileEntry>() {
 			override readonly entryId = f.uri;
 			override readonly modifiedURI = URI.parse(f.uri);
 			override readonly originalURI = URI.parse(f.uri);
@@ -51,11 +63,11 @@ function createMockEditingSession(files: { uri: string; added: number; removed: 
 			override readonly waitsForLastEdits = observableValue('waitsForLastEdits', false);
 			override readonly reviewMode = observableValue('reviewMode', false);
 			override readonly autoAcceptController = observableValue('autoAcceptController', undefined);
-		}();
+		})();
 		return entry;
 	});
 
-	return new class extends mock<IChatEditingSession>() {
+	return new (class extends mock<IChatEditingSession>() {
 		override readonly isGlobalEditingSession = constObservable(false);
 		override readonly chatSessionResource = URI.parse('chat-session:test-session');
 		override readonly onDidDispose = Event.None;
@@ -63,19 +75,21 @@ function createMockEditingSession(files: { uri: string; added: number; removed: 
 		override readonly entries = observableValue('entries', entries);
 		override readonly requestDisablement = observableValue<IChatRequestDisablement[]>('requestDisablement', []);
 		override getDiffsForFilesInSession() {
-			return constObservable(files.map(file => ({
-				...emptySessionEntryDiff(URI.parse(file.uri), URI.parse(file.uri)),
-				added: file.added,
-				removed: file.removed,
-			})));
+			return constObservable(
+				files.map(file => ({
+					...emptySessionEntryDiff(URI.parse(file.uri), URI.parse(file.uri)),
+					added: file.added,
+					removed: file.removed
+				}))
+			);
 		}
-	}();
+	})();
 }
 
 const sampleTodos: IChatTodo[] = [
 	{ id: 1, title: 'Set up project structure', status: 'completed' },
 	{ id: 2, title: 'Implement auth service', status: 'in-progress' },
-	{ id: 3, title: 'Add unit tests', status: 'not-started' },
+	{ id: 3, title: 'Add unit tests', status: 'not-started' }
 ];
 
 const sampleModels: ILanguageModelChatMetadataAndIdentifier[] = [
@@ -90,9 +104,9 @@ const sampleModels: ILanguageModelChatMetadataAndIdentifier[] = [
 			version: '1',
 			maxInputTokens: 128000,
 			maxOutputTokens: 4096,
-			isDefaultForLocation: { [ChatAgentLocation.Chat]: true },
-		},
-	},
+			isDefaultForLocation: { [ChatAgentLocation.Chat]: true }
+		}
+	}
 ];
 
 // A short name beside its thinking effort / context readout. The name must keep its
@@ -112,12 +126,18 @@ export const shortNameModels: ILanguageModelChatMetadataAndIdentifier[] = [
 			isDefaultForLocation: { [ChatAgentLocation.Chat]: true },
 			configurationSchema: {
 				properties: {
-					reasoningEffort: { type: 'string', group: 'navigation', enum: ['low', 'medium', 'high'], enumItemLabels: ['Low', 'Medium', 'High'], default: 'high' },
-					contextSize: { type: 'number', group: 'tokens', enum: [128000, 256000], enumItemLabels: ['128K', '256K'], default: 256000 },
-				},
-			},
-		},
-	},
+					reasoningEffort: {
+						type: 'string',
+						group: 'navigation',
+						enum: ['low', 'medium', 'high'],
+						enumItemLabels: ['Low', 'Medium', 'High'],
+						default: 'high'
+					},
+					contextSize: { type: 'number', group: 'tokens', enum: [128000, 256000], enumItemLabels: ['128K', '256K'], default: 256000 }
+				}
+			}
+		}
+	}
 ];
 
 const sampleNotification: IChatInputNotification = {
@@ -127,10 +147,13 @@ const sampleNotification: IChatInputNotification = {
 	description: undefined,
 	actions: [],
 	dismissible: true,
-	autoDismissOnMessage: false,
+	autoDismissOnMessage: false
 };
 
-function createCopilotIntroductionNotification(copy: CopilotHarnessIntroductionCopyVariant = 'current', buttons: CopilotHarnessIntroductionButtonVariant = 'dismiss'): IChatInputNotification {
+function createCopilotIntroductionNotification(
+	copy: CopilotHarnessIntroductionCopyVariant = 'current',
+	buttons: CopilotHarnessIntroductionButtonVariant = 'dismiss'
+): IChatInputNotification {
 	const content = getCopilotHarnessIntroductionContent(copy, buttons);
 	return {
 		id: 'chat.agentsParallelWork',
@@ -139,7 +162,7 @@ function createCopilotIntroductionNotification(copy: CopilotHarnessIntroductionC
 		description: new MarkdownString(content.description),
 		actions: content.actions,
 		dismissible: content.dismissible,
-		autoDismissOnMessage: false,
+		autoDismissOnMessage: false
 	};
 }
 
@@ -152,21 +175,21 @@ const copilotHarnessSessionConfig: ResolveSessionConfigResult = {
 				title: 'Mode',
 				enum: ['interactive', 'autopilot'],
 				enumLabels: ['Agent', 'Autopilot'],
-				default: 'interactive',
+				default: 'interactive'
 			},
 			[SessionConfigKey.AutoApprove]: {
 				type: 'string',
 				title: 'Permissions',
 				enum: ['default', 'autoApprove', 'autopilot'],
 				enumLabels: ['Default permissions', 'Allow all', 'Autopilot'],
-				default: 'default',
-			},
-		},
+				default: 'default'
+			}
+		}
 	},
 	values: {
 		[SessionConfigKey.Mode]: 'interactive',
-		[SessionConfigKey.AutoApprove]: 'default',
-	},
+		[SessionConfigKey.AutoApprove]: 'default'
+	}
 };
 
 function sandboxPlaceholderOptions(enabled: boolean): ChatInputFixtureOptions {
@@ -175,13 +198,14 @@ function sandboxPlaceholderOptions(enabled: boolean): ChatInputFixtureOptions {
 		placeholder: 'Chat with Copilot [windows-ca-test-sunday1234]',
 		agentHostSessionConfig: {
 			schema: {
-				type: 'object', properties: {
+				type: 'object',
+				properties: {
 					...copilotHarnessSessionConfig.schema.properties,
-					[SessionConfigKey.SandboxEnabled]: { type: 'string', title: 'Sandbox', enum: ['default', 'on', 'off'], sessionMutable: true },
+					[SessionConfigKey.SandboxEnabled]: { type: 'string', title: 'Sandbox', enum: ['default', 'on', 'off'], sessionMutable: true }
 				}
 			},
-			values: { ...copilotHarnessSessionConfig.values, [SessionConfigKey.SandboxEnabled]: enabled ? 'on' : 'off' },
-		},
+			values: { ...copilotHarnessSessionConfig.values, [SessionConfigKey.SandboxEnabled]: enabled ? 'on' : 'off' }
+		}
 	};
 }
 
@@ -190,7 +214,7 @@ const copilotHarnessModels = sampleModels.map(model => ({ ...model, metadata: { 
 const copilotIntroductionOptions: ChatInputFixtureOptions = {
 	agentHostSessionConfig: copilotHarnessSessionConfig,
 	models: copilotHarnessModels,
-	notification: createCopilotIntroductionNotification(),
+	notification: createCopilotIntroductionNotification()
 };
 
 function renderCopilotIntroductionComparison(context: ComponentFixtureContext): void {
@@ -216,7 +240,7 @@ function renderCopilotIntroductionComparison(context: ComponentFixtureContext): 
 			heading.style.fontWeight = 'var(--vscode-fontWeight-semiBold)';
 			const instantiationService = createEditorServices(disposableStore, {
 				colorTheme: context.theme,
-				additionalServices: reg => registerChatFixtureServices(reg, { notification: createCopilotIntroductionNotification(copy, buttons) }),
+				additionalServices: reg => registerChatFixtureServices(reg, { notification: createCopilotIntroductionNotification(copy, buttons) })
 			});
 			const widget = disposableStore.add(instantiationService.createInstance(ChatInputNotificationWidget, undefined));
 			dom.append(card, widget.domNode);
@@ -224,197 +248,243 @@ function renderCopilotIntroductionComparison(context: ComponentFixtureContext): 
 	}
 }
 
-export default defineThemedFixtureGroup({ path: 'chat/input/' }, {
-	Default: defineComponentFixture({ render: context => renderChatInput(context) }),
-	WithSandboxing: defineComponentFixture({ render: context => renderChatInput(context, { sandboxingEnabled: true }) }),
-	SessionSandboxEnabled: defineComponentFixture({ render: context => renderChatInput(context, sandboxPlaceholderOptions(true)) }),
-	SessionSandboxDisabled: defineComponentFixture({ render: context => renderChatInput(context, sandboxPlaceholderOptions(false)) }),
-	SessionSandboxOverflow: defineComponentFixture({
-		virtualTime: { enabled: false },
-		render: async context => {
-			await renderChatInput(context, { ...sandboxPlaceholderOptions(true), placeholder: 'Chat', resizeWidths: [80] });
-			assert(!context.container.querySelector('.agent-host-chat-input-picker-host-autoApprove'), 'Permissions should be in overflow.');
-			assert(context.container.querySelector('.editorPlaceholder')?.textContent === 'Chat (sandbox enabled)', 'Overflow must not hide sandbox status.');
-		},
-	}),
-	WithProviderIcon: defineComponentFixture({ render: context => renderChatInput(context, { models: sampleModels }) }),
-	WithShortModelName: defineComponentFixture({ render: context => renderChatInput(context, { models: shortNameModels }) }),
-	CompactWithProviderIcon: defineComponentFixture({
-		labels: { kind: 'screenshot', blocksCi: true },
-		expectedVisualDescriptions: ['The editor chat input shows compact picker controls as 12-pixel codicons centered with equal padding inside matching 22-pixel square controls, aligned with the expanded toolbar height.'],
-		render: context => renderChatInput(context, { models: sampleModels, width: 180 })
-	}),
-	WithArtifacts: defineComponentFixture({ render: context => renderChatInput(context, { artifacts: sampleArtifacts }) }),
-	// The notice/input seam, the subject of #330483. Driven through the real
-	// notification service so the squared corner comes from the stack.
-	WithNotification: defineComponentFixture({
-		render: context => renderChatInput(context, { notification: sampleNotification })
-	}),
-	WithCopilotIntroduction: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, copilotIntroductionOptions)
-	}),
-	NarrowWithCopilotIntroduction: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, { ...copilotIntroductionOptions, width: 320 })
-	}),
-	NarrowWithCopilotIntroductionFeedback: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, { ...copilotIntroductionOptions, notification: createCopilotIntroductionNotification('current', 'feedback'), width: 320 })
-	}),
-	CopilotIntroductionExperiments: defineThemedFixtureGroup(Object.fromEntries(
-		copilotHarnessIntroductionCopyVariants.flatMap(copy => copilotHarnessIntroductionButtonVariants.map(buttons => [
-			`${copy}-${buttons}`,
-			defineComponentFixture({
-				render: context => renderChatInput(context, { ...copilotIntroductionOptions, notification: createCopilotIntroductionNotification(copy, buttons) })
-			}),
-		] as const))
-	)),
-	AllCopilotIntroductionVariants: defineComponentFixture({
-		render: renderCopilotIntroductionComparison,
-	}),
-	// A run of three: notice, todo list, then the input. Covers a notice docking
-	// to a widget rather than straight to the input.
-	WithNotificationAndTodos: defineComponentFixture({
-		render: context => renderChatInput(context, { notification: sampleNotification, todos: sampleTodos })
-	}),
-	WithFileChanges: defineComponentFixture({
-		render: context => renderChatInput(context, { editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/fibon.ts', added: 21, removed: 1 }]) })
-	}),
-	WithSessionWorkingSet: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, {
-			sessionWorkingSet: true,
-			editingSession: createMockEditingSession([
-				{ uri: 'file:///workspace/src/fibonacci.ts', added: 21, removed: 1 },
-				{ uri: 'file:///workspace/src/fibonacci.test.ts', added: 123, removed: 12 },
-				{ uri: 'file:///workspace/README.md', added: 4, removed: 0 },
-			]),
-		})
-	}),
-	WithSessionWorkingSetNarrow: defineComponentFixture({
-		render: context => renderChatInput(context, {
-			width: 320,
-			sessionWorkingSet: true,
-			editingSession: createMockEditingSession([
-				{ uri: 'file:///workspace/src/components/long-component-name.ts', added: 1234, removed: 321 },
-				{ uri: 'file:///workspace/src/components/long-component-name.test.ts', added: 35, removed: 2 },
-			]),
-		})
-	}),
-	WithNotificationAndSessionWorkingSet: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, {
-			notification: sampleNotification,
-			sessionWorkingSet: true,
-			editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/math.ts', added: 8, removed: 0 }]),
-		}),
-	}),
-	FocusedWithNotificationAndSessionWorkingSet: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, {
-			notification: sampleNotification,
-			sessionWorkingSet: true,
-			focusInput: true,
-			editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/math.ts', added: 8, removed: 0 }]),
-		}),
-	}),
-	FocusedWithSessionWorkingSet: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, {
-			sessionWorkingSet: true,
-			focusInput: true,
-			editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/math.ts', added: 8, removed: 0 }]),
-		}),
-	}),
-	WithSessionWorkingSetReviewDisabled: defineComponentFixture({
-		render: context => renderChatInput(context, {
-			sessionWorkingSet: true,
-			sessionWorkingSetReviewEnabled: false,
-			editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/math.ts', added: 8, removed: 0 }]),
-		}),
-	}),
-	WithSessionWorkingSetOverflow: defineComponentFixture({
-		render: context => renderChatInput(context, {
-			sessionWorkingSet: true,
-			editingSession: createMockEditingSession(Array.from({ length: 9 }, (_, index) => ({
-				uri: `file:///workspace/src/file${index + 1}.ts`,
-				added: index + 1,
-				removed: index,
-			}))),
-		})
-	}),
-	WithTodos: defineComponentFixture({
-		render: context => renderChatInput(context, { todos: sampleTodos })
-	}),
-	WithTodosAndFileChanges: defineComponentFixture({
-		render: context => renderChatInput(context, { todos: sampleTodos, editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/fibon.ts', added: 21, removed: 1 }]) })
-	}),
-	WithArtifactsAndFileChanges: defineComponentFixture({
-		render: context => renderChatInput(context, { artifacts: sampleArtifacts, editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/fibon.ts', added: 21, removed: 1 }]) })
-	}),
-	Full: defineComponentFixture({
-		render: context => renderChatInput(context, {
-			artifacts: sampleArtifacts,
-			editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/fibon.ts', added: 21, removed: 1 }]),
-			todos: sampleTodos,
-		})
-	}),
-	// Standalone dictation / Voice Mode controls, shown when the segmented voice
-	// pill isn't active. Each state changes part of the border / color / glow
-	// cascade, so they are covered individually.
-	VoiceDictationIdle: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'dictationIdle' }) }),
-	VoiceDictationRecording: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'dictationRecording' }) }),
-	VoiceDictationPreparing: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'dictationPreparing' }) }),
-	VoiceModeIdle: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceIdle' }) }),
-	VoiceModeConnecting: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceConnecting' }) }),
-	VoiceModeListening: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceListening' }) }),
-	VoiceModeSpeaking: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceSpeaking' }) }),
-	VoiceModeDisconnect: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceDisconnect' }) }),
-	VoiceDictationFocused: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, { voiceControl: 'dictationIdle', focusVoiceControl: 'dictation' }),
-	}),
-	VoiceModeFocused: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, { voiceControl: 'voiceIdle', focusVoiceControl: 'voice' }),
-	}),
-	VoiceInputModeDictationFocused: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, { voiceInputMode: true, focusVoiceControl: 'dictation' }),
-	}),
-	VoiceInputModeVoiceFocused: defineComponentFixture({
-		additionalThemes: ['darkHighContrast', 'lightHighContrast'],
-		render: context => renderChatInput(context, { voiceInputMode: true, focusVoiceControl: 'voice' }),
-	}),
-	// The segmented voice pill at the chat view's minimum width: the pickers
-	// collapse into the overflow menu so the send button and the voice pill stay
-	// inside the input (#331228).
-	NarrowWithVoiceInputMode: defineComponentFixture({
-		virtualTime: { enabled: false },
-		render: async context => {
-			await renderChatInput(context, { voiceInputMode: true, width: 150 });
-			const inputContainer = context.container.querySelector<HTMLElement>('.chat-input-container');
-			const inputToolbar = context.container.querySelector<HTMLElement>('.chat-input-toolbar');
-			const submit = context.container.querySelector<HTMLElement>('.chat-execute-toolbar .chat-submit-button');
-			assert(!!inputContainer && !!inputToolbar && !!submit && submit.checkVisibility());
-			const submitOverflow = submit.getBoundingClientRect().right - inputContainer.getBoundingClientRect().right;
-			assert(submitOverflow <= 0, `The send button must not overflow the chat input, got ${submitOverflow}px of overflow.`);
-			const inputToolbarRight = inputToolbar.getBoundingClientRect().right;
-			for (const item of inputToolbar.querySelectorAll<HTMLElement>('.action-item')) {
-				assert(item.getBoundingClientRect().right <= inputToolbarRight + 1, 'Input toolbar actions must move into the overflow menu instead of being clipped.');
+export default defineThemedFixtureGroup(
+	{ path: 'chat/input/' },
+	{
+		Default: defineComponentFixture({ render: context => renderChatInput(context) }),
+		WithSandboxing: defineComponentFixture({ render: context => renderChatInput(context, { sandboxingEnabled: true }) }),
+		SessionSandboxEnabled: defineComponentFixture({ render: context => renderChatInput(context, sandboxPlaceholderOptions(true)) }),
+		SessionSandboxDisabled: defineComponentFixture({ render: context => renderChatInput(context, sandboxPlaceholderOptions(false)) }),
+		SessionSandboxOverflow: defineComponentFixture({
+			virtualTime: { enabled: false },
+			render: async context => {
+				await renderChatInput(context, { ...sandboxPlaceholderOptions(true), placeholder: 'Chat', resizeWidths: [80] });
+				assert(!context.container.querySelector('.agent-host-chat-input-picker-host-autoApprove'), 'Permissions should be in overflow.');
+				assert(
+					context.container.querySelector('.editorPlaceholder')?.textContent === 'Chat (sandbox enabled)',
+					'Overflow must not hide sandbox status.'
+				);
 			}
-			assert(!!inputToolbar.querySelector('.monaco-action-bar.has-overflow'), 'The collapsed pickers must stay reachable from the overflow menu.');
-		},
-	}),
+		}),
+		WithProviderIcon: defineComponentFixture({ render: context => renderChatInput(context, { models: sampleModels }) }),
+		WithShortModelName: defineComponentFixture({ render: context => renderChatInput(context, { models: shortNameModels }) }),
+		CompactWithProviderIcon: defineComponentFixture({
+			labels: { kind: 'screenshot', blocksCi: true },
+			expectedVisualDescriptions: [
+				'The editor chat input shows compact picker controls as 12-pixel codicons centered with equal padding inside matching 22-pixel square controls, aligned with the expanded toolbar height.'
+			],
+			render: context => renderChatInput(context, { models: sampleModels, width: 180 })
+		}),
+		WithArtifacts: defineComponentFixture({ render: context => renderChatInput(context, { artifacts: sampleArtifacts }) }),
+		// The notice/input seam, the subject of #330483. Driven through the real
+		// notification service so the squared corner comes from the stack.
+		WithNotification: defineComponentFixture({
+			render: context => renderChatInput(context, { notification: sampleNotification })
+		}),
+		WithCopilotIntroduction: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderChatInput(context, copilotIntroductionOptions)
+		}),
+		NarrowWithCopilotIntroduction: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderChatInput(context, { ...copilotIntroductionOptions, width: 320 })
+		}),
+		NarrowWithCopilotIntroductionFeedback: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderChatInput(context, {
+					...copilotIntroductionOptions,
+					notification: createCopilotIntroductionNotification('current', 'feedback'),
+					width: 320
+				})
+		}),
+		CopilotIntroductionExperiments: defineThemedFixtureGroup(
+			Object.fromEntries(
+				copilotHarnessIntroductionCopyVariants.flatMap(copy =>
+					copilotHarnessIntroductionButtonVariants.map(
+						buttons =>
+							[
+								`${copy}-${buttons}`,
+								defineComponentFixture({
+									render: context =>
+										renderChatInput(context, {
+											...copilotIntroductionOptions,
+											notification: createCopilotIntroductionNotification(copy, buttons)
+										})
+								})
+							] as const
+					)
+				)
+			)
+		),
+		AllCopilotIntroductionVariants: defineComponentFixture({
+			render: renderCopilotIntroductionComparison
+		}),
+		// A run of three: notice, todo list, then the input. Covers a notice docking
+		// to a widget rather than straight to the input.
+		WithNotificationAndTodos: defineComponentFixture({
+			render: context => renderChatInput(context, { notification: sampleNotification, todos: sampleTodos })
+		}),
+		WithFileChanges: defineComponentFixture({
+			render: context =>
+				renderChatInput(context, { editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/fibon.ts', added: 21, removed: 1 }]) })
+		}),
+		WithSessionWorkingSet: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderChatInput(context, {
+					sessionWorkingSet: true,
+					editingSession: createMockEditingSession([
+						{ uri: 'file:///workspace/src/fibonacci.ts', added: 21, removed: 1 },
+						{ uri: 'file:///workspace/src/fibonacci.test.ts', added: 123, removed: 12 },
+						{ uri: 'file:///workspace/README.md', added: 4, removed: 0 }
+					])
+				})
+		}),
+		WithSessionWorkingSetNarrow: defineComponentFixture({
+			render: context =>
+				renderChatInput(context, {
+					width: 320,
+					sessionWorkingSet: true,
+					editingSession: createMockEditingSession([
+						{ uri: 'file:///workspace/src/components/long-component-name.ts', added: 1234, removed: 321 },
+						{ uri: 'file:///workspace/src/components/long-component-name.test.ts', added: 35, removed: 2 }
+					])
+				})
+		}),
+		WithNotificationAndSessionWorkingSet: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderChatInput(context, {
+					notification: sampleNotification,
+					sessionWorkingSet: true,
+					editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/math.ts', added: 8, removed: 0 }])
+				})
+		}),
+		FocusedWithNotificationAndSessionWorkingSet: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderChatInput(context, {
+					notification: sampleNotification,
+					sessionWorkingSet: true,
+					focusInput: true,
+					editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/math.ts', added: 8, removed: 0 }])
+				})
+		}),
+		FocusedWithSessionWorkingSet: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context =>
+				renderChatInput(context, {
+					sessionWorkingSet: true,
+					focusInput: true,
+					editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/math.ts', added: 8, removed: 0 }])
+				})
+		}),
+		WithSessionWorkingSetReviewDisabled: defineComponentFixture({
+			render: context =>
+				renderChatInput(context, {
+					sessionWorkingSet: true,
+					sessionWorkingSetReviewEnabled: false,
+					editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/math.ts', added: 8, removed: 0 }])
+				})
+		}),
+		WithSessionWorkingSetOverflow: defineComponentFixture({
+			render: context =>
+				renderChatInput(context, {
+					sessionWorkingSet: true,
+					editingSession: createMockEditingSession(
+						Array.from({ length: 9 }, (_, index) => ({
+							uri: `file:///workspace/src/file${index + 1}.ts`,
+							added: index + 1,
+							removed: index
+						}))
+					)
+				})
+		}),
+		WithTodos: defineComponentFixture({
+			render: context => renderChatInput(context, { todos: sampleTodos })
+		}),
+		WithTodosAndFileChanges: defineComponentFixture({
+			render: context =>
+				renderChatInput(context, {
+					todos: sampleTodos,
+					editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/fibon.ts', added: 21, removed: 1 }])
+				})
+		}),
+		WithArtifactsAndFileChanges: defineComponentFixture({
+			render: context =>
+				renderChatInput(context, {
+					artifacts: sampleArtifacts,
+					editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/fibon.ts', added: 21, removed: 1 }])
+				})
+		}),
+		Full: defineComponentFixture({
+			render: context =>
+				renderChatInput(context, {
+					artifacts: sampleArtifacts,
+					editingSession: createMockEditingSession([{ uri: 'file:///workspace/src/fibon.ts', added: 21, removed: 1 }]),
+					todos: sampleTodos
+				})
+		}),
+		// Standalone dictation / Voice Mode controls, shown when the segmented voice
+		// pill isn't active. Each state changes part of the border / color / glow
+		// cascade, so they are covered individually.
+		VoiceDictationIdle: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'dictationIdle' }) }),
+		VoiceDictationRecording: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'dictationRecording' }) }),
+		VoiceDictationPreparing: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'dictationPreparing' }) }),
+		VoiceModeIdle: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceIdle' }) }),
+		VoiceModeConnecting: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceConnecting' }) }),
+		VoiceModeListening: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceListening' }) }),
+		VoiceModeSpeaking: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceSpeaking' }) }),
+		VoiceModeDisconnect: defineComponentFixture({ render: context => renderChatInput(context, { voiceControl: 'voiceDisconnect' }) }),
+		VoiceDictationFocused: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderChatInput(context, { voiceControl: 'dictationIdle', focusVoiceControl: 'dictation' })
+		}),
+		VoiceModeFocused: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderChatInput(context, { voiceControl: 'voiceIdle', focusVoiceControl: 'voice' })
+		}),
+		VoiceInputModeDictationFocused: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderChatInput(context, { voiceInputMode: true, focusVoiceControl: 'dictation' })
+		}),
+		VoiceInputModeVoiceFocused: defineComponentFixture({
+			additionalThemes: ['darkHighContrast', 'lightHighContrast'],
+			render: context => renderChatInput(context, { voiceInputMode: true, focusVoiceControl: 'voice' })
+		}),
+		// The segmented voice pill at the chat view's minimum width: the pickers
+		// collapse into the overflow menu so the send button and the voice pill stay
+		// inside the input (#331228).
+		NarrowWithVoiceInputMode: defineComponentFixture({
+			virtualTime: { enabled: false },
+			render: async context => {
+				await renderChatInput(context, { voiceInputMode: true, width: 150 });
+				const inputContainer = context.container.querySelector<HTMLElement>('.chat-input-container');
+				const inputToolbar = context.container.querySelector<HTMLElement>('.chat-input-toolbar');
+				const submit = context.container.querySelector<HTMLElement>('.chat-execute-toolbar .chat-submit-button');
+				assert(!!inputContainer && !!inputToolbar && !!submit && submit.checkVisibility());
+				const submitOverflow = submit.getBoundingClientRect().right - inputContainer.getBoundingClientRect().right;
+				assert(submitOverflow <= 0, `The send button must not overflow the chat input, got ${submitOverflow}px of overflow.`);
+				const inputToolbarRight = inputToolbar.getBoundingClientRect().right;
+				for (const item of inputToolbar.querySelectorAll<HTMLElement>('.action-item')) {
+					assert(
+						item.getBoundingClientRect().right <= inputToolbarRight + 1,
+						'Input toolbar actions must move into the overflow menu instead of being clipped.'
+					);
+				}
+				assert(!!inputToolbar.querySelector('.monaco-action-bar.has-overflow'), 'The collapsed pickers must stay reachable from the overflow menu.');
+			}
+		}),
 
-	// Where the pet lands, with and without a notice docked above the input (#332570).
-	WithPet: defineComponentFixture({ render: context => renderChatInput(context, { pet: true }) }),
-	WithPetAndNotification: defineComponentFixture({
-		render: context => renderChatInput(context, { pet: true, notification: sampleNotification })
-	}),
-	// Notification and todo list are separate stack members, so they genuinely coexist.
-	WithPetAndNotificationAndTodos: defineComponentFixture({
-		render: context => renderChatInput(context, { pet: true, notification: sampleNotification, todos: sampleTodos })
-	}),
-});
+		// Where the pet lands, with and without a notice docked above the input (#332570).
+		WithPet: defineComponentFixture({ render: context => renderChatInput(context, { pet: true }) }),
+		WithPetAndNotification: defineComponentFixture({
+			render: context => renderChatInput(context, { pet: true, notification: sampleNotification })
+		}),
+		// Notification and todo list are separate stack members, so they genuinely coexist.
+		WithPetAndNotificationAndTodos: defineComponentFixture({
+			render: context => renderChatInput(context, { pet: true, notification: sampleNotification, todos: sampleTodos })
+		})
+	}
+);

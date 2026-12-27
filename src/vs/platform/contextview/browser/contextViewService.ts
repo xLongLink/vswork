@@ -10,18 +10,17 @@ import { IContextViewDelegate, IContextViewService, IOpenContextView } from './c
 import { getWindow } from '../../../base/browser/dom.js';
 
 export class ContextViewHandler extends Disposable implements IContextViewProvider {
-
 	private openContextView: IOpenContextView | undefined;
 	protected readonly contextView: ContextView;
 
-	constructor(
-		@ILayoutService private readonly layoutService: ILayoutService
-	) {
+	constructor(@ILayoutService private readonly layoutService: ILayoutService) {
 		super();
 
-		this.contextView = this._register(new ContextView(this.layoutService.mainContainer, ContextViewDOMPosition.ABSOLUTE, {
-			getFallbackContainer: owner => this.layoutService.getContainer(getWindow(owner))
-		}));
+		this.contextView = this._register(
+			new ContextView(this.layoutService.mainContainer, ContextViewDOMPosition.ABSOLUTE, {
+				getFallbackContainer: owner => this.layoutService.getContainer(getWindow(owner))
+			})
+		);
 
 		this.layout();
 		this._register(layoutService.onDidLayoutContainer(() => this.layout()));
@@ -29,7 +28,12 @@ export class ContextViewHandler extends Disposable implements IContextViewProvid
 
 	// ContextView
 
-	showContextView(delegate: IContextViewDelegate, container?: HTMLElement, shadowRoot?: boolean, useWindowContainerForShadowRoot?: boolean): IOpenContextView {
+	showContextView(
+		delegate: IContextViewDelegate,
+		container?: HTMLElement,
+		shadowRoot?: boolean,
+		useWindowContainerForShadowRoot?: boolean
+	): IOpenContextView {
 		let domPosition: ContextViewDOMPosition;
 		if (container && delegate.hostAsPopover && !useWindowContainerForShadowRoot) {
 			domPosition = shadowRoot ? ContextViewDOMPosition.POPOVER_SHADOW : ContextViewDOMPosition.POPOVER;
@@ -45,7 +49,10 @@ export class ContextViewHandler extends Disposable implements IContextViewProvid
 			domPosition = ContextViewDOMPosition.ABSOLUTE;
 		}
 
-		const contextViewContainer = useWindowContainerForShadowRoot && container ? this.layoutService.getContainer(getWindow(container)) : container ?? this.layoutService.activeContainer;
+		const contextViewContainer =
+			useWindowContainerForShadowRoot && container
+				? this.layoutService.getContainer(getWindow(container))
+				: (container ?? this.layoutService.activeContainer);
 		this.contextView.setContainer(contextViewContainer, domPosition);
 
 		this.contextView.show(delegate);
@@ -73,7 +80,6 @@ export class ContextViewHandler extends Disposable implements IContextViewProvid
 }
 
 export class ContextViewService extends ContextViewHandler implements IContextViewService {
-
 	declare readonly _serviceBrand: undefined;
 
 	getContextViewElement(): HTMLElement {

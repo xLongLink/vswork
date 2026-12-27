@@ -12,12 +12,31 @@ import { Disposable, DisposableSet, DisposableStore, IDisposable, IReference, Mu
 import { autorun, IObservable, observableValue, transaction } from '../../../base/common/observable.js';
 import { localize } from '../../../nls.js';
 import { ArtifactPromptReceipt } from '../../artifactIntegrations/common/artifactIntegration.js';
-import { ArtifactPromptOutcome, ArtifactPromptRecovery, ArtifactPromptRequest, ArtifactPromptState, ArtifactPromptSubmission, ArtifactPromptTrackingError, IArtifactChatAccess, IArtifactChatObservation, IArtifactPromptHandle, isArtifactPromptOutcome } from '../../artifactIntegrations/common/artifactRuntime.js';
-import { AgentHostArtifactRequestMetaKey, AgentHostArtifactRunInitiatorMetaKey, AgentHostArtifactRunMetaKey, readArtifactIntegrationRun } from './meta/agentHostArtifactIntegrationMeta.js';
+import {
+	ArtifactPromptOutcome,
+	ArtifactPromptRecovery,
+	ArtifactPromptRequest,
+	ArtifactPromptState,
+	ArtifactPromptSubmission,
+	ArtifactPromptTrackingError,
+	IArtifactChatAccess,
+	IArtifactChatObservation,
+	IArtifactPromptHandle,
+	isArtifactPromptOutcome
+} from '../../artifactIntegrations/common/artifactRuntime.js';
+import {
+	AgentHostArtifactRequestMetaKey,
+	AgentHostArtifactRunInitiatorMetaKey,
+	AgentHostArtifactRunMetaKey,
+	readArtifactIntegrationRun
+} from './meta/agentHostArtifactIntegrationMeta.js';
 import { ActionEnvelope, ActionType, ChatAction } from './state/sessionActions.js';
 import { ChatInteractivity, ChatState, MessageKind, PendingMessageKind, TurnState } from './state/sessionState.js';
 
-export type ArtifactChatAction = Extract<ChatAction, { type: ActionType.ChatTurnStarted | ActionType.ChatPendingMessageSet | ActionType.ChatPendingMessageRemoved | ActionType.ChatTurnCancelled }>;
+export type ArtifactChatAction = Extract<
+	ChatAction,
+	{ type: ActionType.ChatTurnStarted | ActionType.ChatPendingMessageSet | ActionType.ChatPendingMessageRemoved | ActionType.ChatTurnCancelled }
+>;
 export type ArtifactChatEvent = Pick<ActionEnvelope, 'channel' | 'action' | 'rejectionReason'>;
 
 export interface IArtifactChatBackend {
@@ -42,52 +61,71 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 	constructor(private readonly backend: IArtifactChatBackend) {
 		super();
 		this.admission = backend.admission;
-		this._register(autorun(reader => {
-			if (!backend.available.read(reader)) {
-				this.queued.clear();
-			}
-		}));
-		this._register(backend.onDidAction(envelope => {
-			if (envelope.rejectionReason) {
-				return;
-			}
-			if (envelope.action.type === ActionType.ChatPendingMessageSet && envelope.action.kind === PendingMessageKind.Queued) {
-				const key = JSON.stringify([envelope.channel, envelope.action.id]);
-				if (this.requests.has(key)) {
-					this.queued.add(key);
+		this._register(
+			autorun(reader => {
+				if (!backend.available.read(reader)) {
+					this.queued.clear();
 				}
-				return;
-			}
-			if (envelope.action.type === ActionType.ChatPendingMessageRemoved && envelope.action.kind === PendingMessageKind.Queued) {
-				const key = JSON.stringify([envelope.channel, envelope.action.id]);
-				if (this.requests.has(key) && this.queued.has(key) && !this.turns.get().has(key)) {
-					this.cancelled.set(new Set([...this.cancelled.get(), key]), undefined);
+			})
+		);
+		this._register(
+			backend.onDidAction(envelope => {
+				if (envelope.rejectionReason) {
+					return;
 				}
-				return;
-			}
-			if (envelope.action.type !== ActionType.ChatTurnStarted) {
-				return;
-			}
-			const requestId = readArtifactIntegrationRun(envelope.action.message) ?? envelope.action.queuedMessageId;
-			if (requestId && this.requests.has(JSON.stringify([envelope.channel, requestId]))) {
-				const turns = new Map(this.turns.get());
-				turns.set(JSON.stringify([envelope.channel, requestId]), envelope.action.turnId);
-				this.turns.set(turns, undefined);
-			}
-		}));
+				if (envelope.action.type === ActionType.ChatPendingMessageSet && envelope.action.kind === PendingMessageKind.Queued) {
+					const key = JSON.stringify([envelope.channel, envelope.action.id]);
+					if (this.requests.has(key)) {
+						this.queued.add(key);
+					}
+					return;
+				}
+				if (envelope.action.type === ActionType.ChatPendingMessageRemoved && envelope.action.kind === PendingMessageKind.Queued) {
+					const key = JSON.stringify([envelope.channel, envelope.action.id]);
+					if (this.requests.has(key) && this.queued.has(key) && !this.turns.get().has(key)) {
+						this.cancelled.set(new Set([...this.cancelled.get(), key]), undefined);
+					}
+					return;
+				}
+				if (envelope.action.type !== ActionType.ChatTurnStarted) {
+					return;
+				}
+				const requestId = readArtifactIntegrationRun(envelope.action.message) ?? envelope.action.queuedMessageId;
+				if (requestId && this.requests.has(JSON.stringify([envelope.channel, requestId]))) {
+					const turns = new Map(this.turns.get());
+					turns.set(JSON.stringify([envelope.channel, requestId]), envelope.action.turnId);
+					this.turns.set(turns, undefined);
+				}
+			})
+		);
 	}
 
 	observeChat(session: string, chat: string): IArtifactChatObservation {
-		const state = observableValue<{ available: boolean; busy: boolean; reason?: string }>(this, { available: false, busy: false, reason: localize('artifactChatLoading', "Loading the artifact's chat.") });
-		const store = this.observe(session, chat, value => {
-			state.set({
-				available: !!value && (value.interactivity === undefined || value.interactivity === ChatInteractivity.Full),
-				busy: !!value?.activeTurn || !!value?.steeringMessage || !!value?.queuedMessages?.length,
-				reason: !value ? localize('artifactChatUnavailable', "The artifact's chat is unavailable.")
-					: value.interactivity !== undefined && value.interactivity !== ChatInteractivity.Full ? localize('artifactChatReadOnly', "The artifact's chat is not writable.") : undefined,
-			}, undefined);
-		}, error => state.set({ available: false, busy: false, reason: toErrorMessage(error) }, undefined),
-			reason => state.set({ available: false, busy: false, reason }, undefined));
+		const state = observableValue<{ available: boolean; busy: boolean; reason?: string }>(this, {
+			available: false,
+			busy: false,
+			reason: localize('artifactChatLoading', "Loading the artifact's chat.")
+		});
+		const store = this.observe(
+			session,
+			chat,
+			value => {
+				state.set(
+					{
+						available: !!value && (value.interactivity === undefined || value.interactivity === ChatInteractivity.Full),
+						busy: !!value?.activeTurn || !!value?.steeringMessage || !!value?.queuedMessages?.length,
+						reason: !value
+							? localize('artifactChatUnavailable', "The artifact's chat is unavailable.")
+							: value.interactivity !== undefined && value.interactivity !== ChatInteractivity.Full
+								? localize('artifactChatReadOnly', "The artifact's chat is not writable.")
+								: undefined
+					},
+					undefined
+				);
+			},
+			error => state.set({ available: false, busy: false, reason: toErrorMessage(error) }, undefined),
+			reason => state.set({ available: false, busy: false, reason }, undefined)
+		);
 		return { state, dispose: () => store.dispose() };
 	}
 
@@ -106,8 +144,18 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 			} catch (error) {
 				return { kind: 'notSent', reason: toErrorMessage(error) };
 			}
-			if (this._store.isDisposed || token.isCancellationRequested || !isCurrent() || !this.backend.available.get() || !state || (state.interactivity !== undefined && state.interactivity !== ChatInteractivity.Full)) {
-				return { kind: 'notSent', reason: localize('artifactChatNotWritable', "The artifact action is no longer authorized or its chat is not writable.") };
+			if (
+				this._store.isDisposed ||
+				token.isCancellationRequested ||
+				!isCurrent() ||
+				!this.backend.available.get() ||
+				!state ||
+				(state.interactivity !== undefined && state.interactivity !== ChatInteractivity.Full)
+			) {
+				return {
+					kind: 'notSent',
+					reason: localize('artifactChatNotWritable', 'The artifact action is no longer authorized or its chat is not writable.')
+				};
 			}
 			const existing = this.findReceipt(request, state);
 			if (existing) {
@@ -122,15 +170,28 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 				_meta: {
 					[AgentHostArtifactRunMetaKey]: request.requestId,
 					...(request.initiator ? { [AgentHostArtifactRunInitiatorMetaKey]: request.initiator } : {}),
-					...(request.presentation ? { [AgentHostArtifactRequestMetaKey]: request.presentation } : {}),
-				},
+					...(request.presentation ? { [AgentHostArtifactRequestMetaKey]: request.presentation } : {})
+				}
 			};
 			if (this.admission === 'atomic') {
-				await this.backend.dispatch(request.chat, { type: ActionType.ChatTurnStarted, turnId: request.requestId, startedAt: new Date().toISOString(), message });
+				await this.backend.dispatch(request.chat, {
+					type: ActionType.ChatTurnStarted,
+					turnId: request.requestId,
+					startedAt: new Date().toISOString(),
+					message
+				});
 				return { kind: 'accepted', handle: this.createHandle(request, { kind: 'turn', turnId: request.requestId }) };
 			}
-			await this.backend.dispatch(request.chat, { type: ActionType.ChatPendingMessageSet, id: request.requestId, kind: PendingMessageKind.Queued, message });
-			const receipt: ArtifactPromptReceipt = this.findReceipt(request, this.readChat(reference.object)) ?? { kind: 'queued', queuedMessageId: request.requestId };
+			await this.backend.dispatch(request.chat, {
+				type: ActionType.ChatPendingMessageSet,
+				id: request.requestId,
+				kind: PendingMessageKind.Queued,
+				message
+			});
+			const receipt: ArtifactPromptReceipt = this.findReceipt(request, this.readChat(reference.object)) ?? {
+				kind: 'queued',
+				queuedMessageId: request.requestId
+			};
 			return { kind: 'accepted', handle: this.createHandle(request, receipt) };
 		} finally {
 			reference.dispose();
@@ -146,24 +207,55 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 			return { kind: 'attached', handle: this.createHandle(request, receipt) };
 		}
 		if (!this.backend.available.get()) {
-			return { kind: 'indeterminate', reason: localize('artifactRecoveryDisconnected', "Reconnect to determine whether this artifact prompt was delivered.") };
+			return {
+				kind: 'indeterminate',
+				reason: localize('artifactRecoveryDisconnected', 'Reconnect to determine whether this artifact prompt was delivered.')
+			};
 		}
 		const recovery = new DeferredPromise<ArtifactPromptRecovery>();
 		const store = new DisposableStore();
 		this.recoveries.add(store);
 		try {
-			store.add(toDisposable(() => { void recovery.cancel(); }));
-			store.add(token.onCancellationRequested(() => { void recovery.cancel(); }));
+			store.add(
+				toDisposable(() => {
+					void recovery.cancel();
+				})
+			);
+			store.add(
+				token.onCancellationRequested(() => {
+					void recovery.cancel();
+				})
+			);
 			store.add(this.retainRequest(request));
-			store.add(this.observe(request.session, request.chat, state => {
-				if (!state || recovery.isSettled) {
-					return;
-				}
-				const receipt = this.findReceipt(request, state);
-				void recovery.complete(receipt ? { kind: 'attached', handle: this.createHandle(request, receipt) }
-					: { kind: 'indeterminate', reason: localize('artifactPromptUncertain', "The backend cannot determine whether this artifact prompt was delivered. It will not be resent automatically.") });
-			}, error => { void recovery.complete({ kind: 'indeterminate', reason: toErrorMessage(error) }); },
-				reason => { void recovery.complete({ kind: 'indeterminate', reason }); }));
+			store.add(
+				this.observe(
+					request.session,
+					request.chat,
+					state => {
+						if (!state || recovery.isSettled) {
+							return;
+						}
+						const receipt = this.findReceipt(request, state);
+						void recovery.complete(
+							receipt
+								? { kind: 'attached', handle: this.createHandle(request, receipt) }
+								: {
+										kind: 'indeterminate',
+										reason: localize(
+											'artifactPromptUncertain',
+											'The backend cannot determine whether this artifact prompt was delivered. It will not be resent automatically.'
+										)
+									}
+						);
+					},
+					error => {
+						void recovery.complete({ kind: 'indeterminate', reason: toErrorMessage(error) });
+					},
+					reason => {
+						void recovery.complete({ kind: 'indeterminate', reason });
+					}
+				)
+			);
 			return await recovery.p;
 		} finally {
 			this.recoveries.deleteAndDispose(store);
@@ -174,38 +266,57 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 		if (this._store.isDisposed) {
 			throw new CancellationError();
 		}
-		const handle = new ArtifactPromptHandle(request.requestId, receipt, accept => {
-			const store = new DisposableStore();
-			store.add(this.retainRequest(request));
-			store.add(this.observe(request.session, request.chat, state => {
-				if (!state) {
-					accept({ kind: 'unavailable', reason: localize('artifactPromptChatLoading', "Waiting for the artifact's chat state.") });
-					return;
-				}
-				const found = this.findReceipt(request, state, receipt);
-				const turnId = found?.kind === 'turn' ? found.turnId : receipt.kind === 'turn' ? receipt.turnId : undefined;
-				const turn = state.turns.find(turn => turn.id === turnId);
-				if (turn) {
-					accept({
-						kind: turn.state === TurnState.Complete ? 'completed' : turn.state === TurnState.Cancelled ? 'cancelled' : 'failed',
-						turnId: turn.id,
-						reason: turn.state === TurnState.Complete ? localize('artifactPromptCompleted', "The artifact prompt's turn completed.")
-							: turn.state === TurnState.Cancelled ? localize('artifactPromptCancelled', "The artifact prompt was cancelled.")
-								: localize('artifactPromptFailed', "The artifact prompt's turn failed."),
-					});
-				} else if (turnId && state.activeTurn?.id === turnId) {
-					accept({ kind: 'running', turnId });
-				} else if (this.cancelled.get().has(JSON.stringify([request.chat, request.requestId]))) {
-					accept({ kind: 'cancelled', reason: localize('artifactQueuedPromptCancelled', "The queued artifact prompt was cancelled.") });
-				} else if (found?.kind === 'queued') {
-					accept({ kind: 'queued' });
-				} else {
-					accept({ kind: 'indeterminate', reason: localize('artifactPromptMissing', "This artifact prompt is no longer pending, but its turn could not be found.") });
-				}
-			}, error => accept({ kind: 'indeterminate', reason: toErrorMessage(error) }),
-				reason => accept({ kind: 'unavailable', reason })));
-			return store;
-		}, (receipt, token) => this.cancelSubmission(request, receipt, token), () => this.handles.deleteAndLeak(handle));
+		const handle = new ArtifactPromptHandle(
+			request.requestId,
+			receipt,
+			accept => {
+				const store = new DisposableStore();
+				store.add(this.retainRequest(request));
+				store.add(
+					this.observe(
+						request.session,
+						request.chat,
+						state => {
+							if (!state) {
+								accept({ kind: 'unavailable', reason: localize('artifactPromptChatLoading', "Waiting for the artifact's chat state.") });
+								return;
+							}
+							const found = this.findReceipt(request, state, receipt);
+							const turnId = found?.kind === 'turn' ? found.turnId : receipt.kind === 'turn' ? receipt.turnId : undefined;
+							const turn = state.turns.find(turn => turn.id === turnId);
+							if (turn) {
+								accept({
+									kind: turn.state === TurnState.Complete ? 'completed' : turn.state === TurnState.Cancelled ? 'cancelled' : 'failed',
+									turnId: turn.id,
+									reason:
+										turn.state === TurnState.Complete
+											? localize('artifactPromptCompleted', "The artifact prompt's turn completed.")
+											: turn.state === TurnState.Cancelled
+												? localize('artifactPromptCancelled', 'The artifact prompt was cancelled.')
+												: localize('artifactPromptFailed', "The artifact prompt's turn failed.")
+								});
+							} else if (turnId && state.activeTurn?.id === turnId) {
+								accept({ kind: 'running', turnId });
+							} else if (this.cancelled.get().has(JSON.stringify([request.chat, request.requestId]))) {
+								accept({ kind: 'cancelled', reason: localize('artifactQueuedPromptCancelled', 'The queued artifact prompt was cancelled.') });
+							} else if (found?.kind === 'queued') {
+								accept({ kind: 'queued' });
+							} else {
+								accept({
+									kind: 'indeterminate',
+									reason: localize('artifactPromptMissing', 'This artifact prompt is no longer pending, but its turn could not be found.')
+								});
+							}
+						},
+						error => accept({ kind: 'indeterminate', reason: toErrorMessage(error) }),
+						reason => accept({ kind: 'unavailable', reason })
+					)
+				);
+				return store;
+			},
+			(receipt, token) => this.cancelSubmission(request, receipt, token),
+			() => this.handles.deleteAndLeak(handle)
+		);
 		this.handles.add(handle);
 		return handle;
 	}
@@ -219,7 +330,7 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 				throw new Error('Artifact prompt cancellation was interrupted');
 			}
 			if (!this.backend.available.get()) {
-				throw new Error(localize('artifactCancelDisconnected', "Reconnect before cancelling this artifact prompt."));
+				throw new Error(localize('artifactCancelDisconnected', 'Reconnect before cancelling this artifact prompt.'));
 			}
 			let state = this.readChat(reference.object);
 			if (!state) {
@@ -239,7 +350,7 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 			} else if (queued && !found && state) {
 				this.cancelled.set(new Set([...this.cancelled.get(), JSON.stringify([request.chat, request.requestId])]), undefined);
 			} else {
-				throw new Error(localize('artifactCancelUncertain', "The artifact prompt could not be located. Cancellation is not confirmed."));
+				throw new Error(localize('artifactCancelUncertain', 'The artifact prompt could not be located. Cancellation is not confirmed.'));
 			}
 		} finally {
 			store.dispose();
@@ -247,7 +358,13 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 	}
 
 	private findReceipt(request: ArtifactPromptRequest, state: ChatState | undefined, receipt?: ArtifactPromptReceipt): ArtifactPromptReceipt | undefined {
-		const turn = [state?.activeTurn, ...state?.turns ?? []].find(turn => turn && (turn.id === request.requestId || readArtifactIntegrationRun(turn.message) === request.requestId || (receipt?.kind === 'turn' && turn.id === receipt.turnId)));
+		const turn = [state?.activeTurn, ...(state?.turns ?? [])].find(
+			turn =>
+				turn &&
+				(turn.id === request.requestId ||
+					readArtifactIntegrationRun(turn.message) === request.requestId ||
+					(receipt?.kind === 'turn' && turn.id === receipt.turnId))
+		);
 		const turnId = turn?.id ?? this.turns.get().get(JSON.stringify([request.chat, request.requestId]));
 		if (turnId) {
 			return { kind: 'turn', turnId };
@@ -286,49 +403,59 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 		});
 	}
 
-	private observe(session: string, chat: string, accept: (state: ChatState | undefined) => void, fail: (error: unknown) => void, unavailable: (reason: string) => void): DisposableStore {
+	private observe(
+		session: string,
+		chat: string,
+		accept: (state: ChatState | undefined) => void,
+		fail: (error: unknown) => void,
+		unavailable: (reason: string) => void
+	): DisposableStore {
 		const store = new DisposableStore();
-		store.add(autorun(reader => {
-			if (!this.backend.available.read(reader)) {
-				unavailable(localize('artifactPromptReconnecting', "Waiting to reconnect to the artifact's agent host."));
-				return;
-			}
-			const lifetime = reader.store.add(new DisposableStore());
-			void (async () => {
-				const reference = lifetime.add(await this.backend.acquireChat(session, chat));
-				if (lifetime.isDisposed) {
+		store.add(
+			autorun(reader => {
+				if (!this.backend.available.read(reader)) {
+					unavailable(localize('artifactPromptReconnecting', "Waiting to reconnect to the artifact's agent host."));
 					return;
 				}
-				let scheduled = false;
-				lifetime.add(autorun(reader => {
-					try {
-						this.turns.read(reader);
-						this.cancelled.read(reader);
-						reference.object.read(reader);
-						if (!scheduled) {
-							scheduled = true;
-							// State and queued-message correlation arrive through separate listeners to the same envelope.
-							queueMicrotask(() => {
-								scheduled = false;
-								if (!lifetime.isDisposed) {
-									try {
-										accept(this.readChat(reference.object));
-									} catch (error) {
-										fail(error);
-									}
+				const lifetime = reader.store.add(new DisposableStore());
+				void (async () => {
+					const reference = lifetime.add(await this.backend.acquireChat(session, chat));
+					if (lifetime.isDisposed) {
+						return;
+					}
+					let scheduled = false;
+					lifetime.add(
+						autorun(reader => {
+							try {
+								this.turns.read(reader);
+								this.cancelled.read(reader);
+								reference.object.read(reader);
+								if (!scheduled) {
+									scheduled = true;
+									// State and queued-message correlation arrive through separate listeners to the same envelope.
+									queueMicrotask(() => {
+										scheduled = false;
+										if (!lifetime.isDisposed) {
+											try {
+												accept(this.readChat(reference.object));
+											} catch (error) {
+												fail(error);
+											}
+										}
+									});
 								}
-							});
-						}
-					} catch (error) {
+							} catch (error) {
+								fail(error);
+							}
+						})
+					);
+				})().catch(error => {
+					if (!lifetime.isDisposed) {
 						fail(error);
 					}
-				}));
-			})().catch(error => {
-				if (!lifetime.isDisposed) {
-					fail(error);
-				}
-			});
-		}));
+				});
+			})
+		);
 		return store;
 	}
 
@@ -339,7 +466,6 @@ export class ArtifactProtocolChatAccess extends Disposable implements IArtifactC
 		}
 		return value;
 	}
-
 }
 
 class ArtifactPromptHandle extends Disposable implements IArtifactPromptHandle {
@@ -354,7 +480,7 @@ class ArtifactPromptHandle extends Disposable implements IArtifactPromptHandle {
 		private currentReceipt: ArtifactPromptReceipt,
 		observe: (accept: (state: ArtifactPromptState) => void) => IDisposable,
 		private readonly cancelRequest: (receipt: ArtifactPromptReceipt, token: CancellationToken) => Promise<void>,
-		onDispose: () => void,
+		onDispose: () => void
 	) {
 		super();
 		this._register(toDisposable(onDispose));
@@ -414,7 +540,7 @@ class ArtifactPromptHandle extends Disposable implements IArtifactPromptHandle {
 		if (state.kind === 'indeterminate') {
 			throw new ArtifactPromptTrackingError(state.reason);
 		}
-		return this.cancellation ??= this.cancelRequest(this.currentReceipt, token).finally(() => this.cancellation = undefined);
+		return (this.cancellation ??= this.cancelRequest(this.currentReceipt, token).finally(() => (this.cancellation = undefined)));
 	}
 
 	private isSettled(): boolean {

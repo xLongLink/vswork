@@ -30,12 +30,16 @@ suite('TextSearchQuickAccess', () => {
 	test('changing the query does not show buffered matches from the previous query', async () => {
 		const clock = sinon.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
 		try {
-			const instantiationService = workbenchInstantiationService({
-				configurationService: () => new TestConfigurationService({
-					search: { searchOnType: true, quickAccess: { preserveInput: false } },
-					editor: { wordSeparators: '' }
-				})
-			}, store);
+			const instantiationService = workbenchInstantiationService(
+				{
+					configurationService: () =>
+						new TestConfigurationService({
+							search: { searchOnType: true, quickAccess: { preserveInput: false } },
+							editor: { wordSeparators: '' }
+						})
+				},
+				store
+			);
 			instantiationService.stub(IViewsService, {});
 			instantiationService.stub(INotebookService, { getNotebookTextModels: () => [] });
 			instantiationService.stub(INotebookEditorService, {
@@ -76,7 +80,7 @@ suite('TextSearchQuickAccess', () => {
 			const changedValue = store.add(new Emitter<string>());
 			const currentResults = new DeferredPromise<void>();
 			let items: readonly (IPickerQuickAccessItem | IQuickPickSeparator)[] = [];
-			const picker = new class extends mock<IQuickPick<IPickerQuickAccessItem, { useSeparators: true }>>() {
+			const picker = new (class extends mock<IQuickPick<IPickerQuickAccessItem, { useSeparators: true }>>() {
 				override value = '%old';
 				override activeItems: IPickerQuickAccessItem[] = [];
 				override readonly onDidChangeValue = changedValue.event;
@@ -87,14 +91,16 @@ suite('TextSearchQuickAccess', () => {
 				override readonly onDidAccept = Event.None;
 				override readonly onWillHide = Event.None;
 				override readonly onDidHide = Event.None;
-				override get items() { return items; }
+				override get items() {
+					return items;
+				}
 				override set items(value: readonly (IPickerQuickAccessItem | IQuickPickSeparator)[]) {
 					items = value;
 					if (this.value === '%new' && value.length) {
 						currentResults.complete();
 					}
 				}
-			};
+			})();
 			const provider = store.add(instantiationService.createInstance(TextSearchQuickAccess));
 			store.add(provider.provide(picker, CancellationToken.None));
 			await previousProgress.p;
@@ -105,7 +111,10 @@ suite('TextSearchQuickAccess', () => {
 			previousCompletion.complete({ results: [], messages: [] });
 			await clock.runAllAsync();
 
-			assert.deepStrictEqual(picker.items.map(item => item.label), ['No matching results']);
+			assert.deepStrictEqual(
+				picker.items.map(item => item.label),
+				['No matching results']
+			);
 		} finally {
 			clock.restore();
 		}

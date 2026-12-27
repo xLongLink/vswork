@@ -13,7 +13,13 @@ import { IWorkbenchEnvironmentService } from '../../../../services/environment/c
 import { IChatWidget } from '../chat.js';
 import { IChatWidgetContrib, ChatWidget } from '../widget/chatWidget.js';
 import { ChatAgentLocation, ChatConfiguration } from '../../common/constants.js';
-import { MIN_RAIL_PROMPTS, PromptTimelineRailStyle, PROMPT_TIMELINE_CONTRIB_ID, PROMPT_TIMELINE_DISPLAY_SETTING, PROMPT_TIMELINE_STICKY_SCROLL_SETTING } from '../../common/promptTimeline.js';
+import {
+	MIN_RAIL_PROMPTS,
+	PromptTimelineRailStyle,
+	PROMPT_TIMELINE_CONTRIB_ID,
+	PROMPT_TIMELINE_DISPLAY_SETTING,
+	PROMPT_TIMELINE_STICKY_SCROLL_SETTING
+} from '../../common/promptTimeline.js';
 import { PromptTimelineModel } from './promptTimelineModel.js';
 import { PromptTimelineGutterRail } from './promptTimelineGutterRail.js';
 import { IPromptTimelineRail } from './promptTimelineRail.js';
@@ -37,7 +43,7 @@ function supportsPromptTimeline(widget: IChatWidget): boolean {
 export function observePromptTimelineHostWidth(
 	widget: Pick<ChatWidget, 'onDidLayout'>,
 	host: HTMLElement,
-	rail: Pick<IPromptTimelineRail, 'setHostWidth'>,
+	rail: Pick<IPromptTimelineRail, 'setHostWidth'>
 ): IDisposable {
 	rail.setHostWidth(host.clientWidth);
 	return widget.onDidLayout(({ width }) => rail.setHostWidth(width));
@@ -48,9 +54,11 @@ export function observePromptTimelineHostWidth(
  * only describes the header on widgets that actually get one.
  */
 export function isStickyPromptHeaderShown(widget: IChatWidget, configurationService: IConfigurationService): boolean {
-	return supportsPromptTimeline(widget)
-		&& configurationService.getValue<boolean>(PROMPT_TIMELINE_STICKY_SCROLL_SETTING) === true
-		&& configurationService.getValue<boolean>(ChatConfiguration.ExperimentalStickyScrollEnabled) === false;
+	return (
+		supportsPromptTimeline(widget) &&
+		configurationService.getValue<boolean>(PROMPT_TIMELINE_STICKY_SCROLL_SETTING) === true &&
+		configurationService.getValue<boolean>(ChatConfiguration.ExperimentalStickyScrollEnabled) === false
+	);
 }
 
 /**
@@ -58,7 +66,11 @@ export function isStickyPromptHeaderShown(widget: IChatWidget, configurationServ
  * enabled style shows the gutter: the ruler's content reservation is built for the Agents window's
  * centered session view.
  */
-export function getPromptTimelineRailStyle(widget: IChatWidget, configurationService: IConfigurationService, isSessionsWindow: boolean): PromptTimelineRailStyle {
+export function getPromptTimelineRailStyle(
+	widget: IChatWidget,
+	configurationService: IConfigurationService,
+	isSessionsWindow: boolean
+): PromptTimelineRailStyle {
 	if (!supportsPromptTimeline(widget)) {
 		return 'off';
 	}
@@ -75,7 +87,6 @@ export function getPromptTimelineRailStyle(widget: IChatWidget, configurationSer
  * and is torn down and re-created when a relevant setting changes.
  */
 export class PromptTimelineWidgetContrib extends Disposable implements IChatWidgetContrib {
-
 	static readonly ID = PROMPT_TIMELINE_CONTRIB_ID;
 	readonly id = PromptTimelineWidgetContrib.ID;
 
@@ -86,7 +97,7 @@ export class PromptTimelineWidgetContrib extends Disposable implements IChatWidg
 		private readonly widget: IChatWidget,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService,
+		@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService
 	) {
 		super();
 
@@ -94,13 +105,17 @@ export class PromptTimelineWidgetContrib extends Disposable implements IChatWidg
 			return;
 		}
 
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(PROMPT_TIMELINE_DISPLAY_SETTING)
-				|| e.affectsConfiguration(PROMPT_TIMELINE_STICKY_SCROLL_SETTING)
-				|| e.affectsConfiguration(ChatConfiguration.ExperimentalStickyScrollEnabled)) {
-				this._update();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (
+					e.affectsConfiguration(PROMPT_TIMELINE_DISPLAY_SETTING) ||
+					e.affectsConfiguration(PROMPT_TIMELINE_STICKY_SCROLL_SETTING) ||
+					e.affectsConfiguration(ChatConfiguration.ExperimentalStickyScrollEnabled)
+				) {
+					this._update();
+				}
+			})
+		);
 		this._update();
 	}
 
@@ -138,9 +153,7 @@ export class PromptTimelineWidgetContrib extends Disposable implements IChatWidg
 	}
 
 	private _createRail(model: PromptTimelineModel, host: HTMLElement, railStyle: PromptTimelineRailStyle): void {
-		const rail = this._enablement.add(
-			railStyle === 'gutter' ? new PromptTimelineGutterRail() : new PromptTimelineRulerRail()
-		);
+		const rail = this._enablement.add(railStyle === 'gutter' ? new PromptTimelineGutterRail() : new PromptTimelineRulerRail());
 		this._enablement.add(observePromptTimelineHostWidth(this.widget as ChatWidget, host, rail));
 		// The ruler reserves room beside the transcript's right scrollbar. The gutter rail lives in the
 		// left gutter, which the Agents window's centered rows already leave room for; elsewhere the host
@@ -157,9 +170,11 @@ export class PromptTimelineWidgetContrib extends Disposable implements IChatWidg
 
 		// Keep the rail above the input part so it only spans the transcript.
 		const inputPart = this.widget.inputPart;
-		this._enablement.add(autorun(reader => {
-			rail.domNode.style.setProperty('--prompt-timeline-bottom', `${inputPart.height.read(reader)}px`);
-		}));
+		this._enablement.add(
+			autorun(reader => {
+				rail.domNode.style.setProperty('--prompt-timeline-bottom', `${inputPart.height.read(reader)}px`);
+			})
+		);
 
 		// The gutter rail lists every prompt as its own entry (unbucketed/uncapped) and highlights the
 		// exact prompt scrolled to the top; the ruler uses the recency-bucketed, capped ticks and their
@@ -167,31 +182,45 @@ export class PromptTimelineWidgetContrib extends Disposable implements IChatWidg
 		const ticksObs = railStyle === 'gutter' ? model.promptTicks : model.ticks;
 		const activeObs = railStyle === 'gutter' ? model.activePromptId : model.activeRequestId;
 
-		this._enablement.add(autorun(reader => {
-			const ticks = ticksObs.read(reader);
-			const loadOlder = rail instanceof PromptTimelineGutterRail ? model.olderHistoryLoader.read(reader) : undefined;
-			if (rail instanceof PromptTimelineGutterRail) {
-				rail.setOlderHistoryLoader(loadOlder);
-			}
-			// Toggle visibility before rendering so the rail's fit measurement in
-			// setTicks runs against the displayed (non-zero height) element.
-			rail.domNode.classList.toggle('hidden', ticks.length < MIN_RAIL_PROMPTS && !loadOlder);
-			rail.setTicks(ticks);
-		}));
+		this._enablement.add(
+			autorun(reader => {
+				const ticks = ticksObs.read(reader);
+				const loadOlder = rail instanceof PromptTimelineGutterRail ? model.olderHistoryLoader.read(reader) : undefined;
+				if (rail instanceof PromptTimelineGutterRail) {
+					rail.setOlderHistoryLoader(loadOlder);
+				}
+				// Toggle visibility before rendering so the rail's fit measurement in
+				// setTicks runs against the displayed (non-zero height) element.
+				rail.domNode.classList.toggle('hidden', ticks.length < MIN_RAIL_PROMPTS && !loadOlder);
+				rail.setTicks(ticks);
+			})
+		);
 
-		this._enablement.add(autorun(reader => {
-			rail.setActive(activeObs.read(reader));
-		}));
+		this._enablement.add(
+			autorun(reader => {
+				rail.setActive(activeObs.read(reader));
+			})
+		);
 
 		if (rail instanceof PromptTimelineRulerRail) {
 			rail.setFilesProvider(tick => model.getRequestFiles(tick));
-			this._enablement.add(rail.onDidReview(tick => { void model.reviewChanges(tick); }));
-			this._enablement.add(rail.onDidReviewFile(e => { void model.reviewChanges(e.tick, e.file); }));
+			this._enablement.add(
+				rail.onDidReview(tick => {
+					void model.reviewChanges(tick);
+				})
+			);
+			this._enablement.add(
+				rail.onDidReviewFile(e => {
+					void model.reviewChanges(e.tick, e.file);
+				})
+			);
 			this._enablement.add(this._registerHardWheelDetector(rail));
-			this._enablement.add(autorun(reader => {
-				model.onDidChangeScrollLayout.read(reader);
-				rail.setScrollLayout(model.getScrollLayout());
-			}));
+			this._enablement.add(
+				autorun(reader => {
+					model.onDidChangeScrollLayout.read(reader);
+					rail.setScrollLayout(model.getScrollLayout());
+				})
+			);
 		}
 
 		rail.setHostWidth(host.clientWidth);
@@ -205,16 +234,18 @@ export class PromptTimelineWidgetContrib extends Disposable implements IChatWidg
 	private _createStickyHeader(model: PromptTimelineModel): void {
 		const sticky = this._enablement.add(this.instantiationService.createInstance(PromptTimelineStickyHeader, this.widget.domNode));
 		this._enablement.add(sticky.onDidActivate(() => model.revealActivePrompt()));
-		this._enablement.add(autorun(reader => {
-			// Drive the header from the unbucketed active prompt so the label and N/M position match
-			// the real prompt list (the rail's ticks are bucketed/capped and would misreport long chats).
-			const active = model.activePrompt.read(reader);
-			const pinned = model.activePinned.read(reader);
-			if (active && pinned) {
-				sticky.update(active.text, active.index, active.total);
-			}
-			sticky.setVisible(!!active && pinned);
-		}));
+		this._enablement.add(
+			autorun(reader => {
+				// Drive the header from the unbucketed active prompt so the label and N/M position match
+				// the real prompt list (the rail's ticks are bucketed/capped and would misreport long chats).
+				const active = model.activePrompt.read(reader);
+				const pinned = model.activePinned.read(reader);
+				if (active && pinned) {
+					sticky.update(active.text, active.index, active.total);
+				}
+				sticky.setVisible(!!active && pinned);
+			})
+		);
 	}
 
 	/**
@@ -227,17 +258,22 @@ export class PromptTimelineWidgetContrib extends Disposable implements IChatWidg
 	private _registerHardWheelDetector(rail: PromptTimelineRulerRail): IDisposable {
 		let wheelAcc = 0;
 		let wheelWindowStart = 0;
-		return addDisposableListener(this.widget.domNode, EventType.MOUSE_WHEEL, (e: IMouseWheelEvent) => {
-			const now = Date.now();
-			if (now - wheelWindowStart > WHEEL_WINDOW_MS) {
-				wheelAcc = 0;
-				wheelWindowStart = now;
-			}
-			wheelAcc += Math.abs(new StandardWheelEvent(e).deltaY);
-			if (wheelAcc >= HARD_WHEEL_DISTANCE) {
-				wheelAcc = 0;
-				rail.notifyHardWheel();
-			}
-		}, { capture: true, passive: true });
+		return addDisposableListener(
+			this.widget.domNode,
+			EventType.MOUSE_WHEEL,
+			(e: IMouseWheelEvent) => {
+				const now = Date.now();
+				if (now - wheelWindowStart > WHEEL_WINDOW_MS) {
+					wheelAcc = 0;
+					wheelWindowStart = now;
+				}
+				wheelAcc += Math.abs(new StandardWheelEvent(e).deltaY);
+				if (wheelAcc >= HARD_WHEEL_DISTANCE) {
+					wheelAcc = 0;
+					rail.notifyHardWheel();
+				}
+			},
+			{ capture: true, passive: true }
+		);
 	}
 }

@@ -31,13 +31,21 @@ import { SessionActivityBarFloatingContext } from '../../workbench/contrib/sessi
 import { ISessionActivityBarActivityService } from '../../workbench/contrib/sessions/common/sessionActivityBarActivityService.js';
 import { ProgressBadge } from '../../workbench/services/activity/common/activity.js';
 
-const notificationsIcon = registerIcon('sessions-notifications', Codicon.bell, localize('notificationsIcon', "Icon for the notifications activity bar entry."));
-const doNotDisturbIcon = registerIcon('sessions-notifications-do-not-disturb', Codicon.bellSlash, localize('doNotDisturbIcon', "Icon for the notifications activity bar entry when Do Not Disturb is enabled."));
+const notificationsIcon = registerIcon('sessions-notifications', Codicon.bell, localize('notificationsIcon', 'Icon for the notifications activity bar entry.'));
+const doNotDisturbIcon = registerIcon(
+	'sessions-notifications-do-not-disturb',
+	Codicon.bellSlash,
+	localize('doNotDisturbIcon', 'Icon for the notifications activity bar entry when Do Not Disturb is enabled.')
+);
 const visibilityContextKeys = new Set([NotificationsCenterVisibleContext.key]);
 
 const notificationEntries = new Set<{ readonly container: HTMLElement; readonly label: HTMLElement }>();
 
-export function connectNotificationsActivityBar(instantiationService: IInstantiationService, center: NotificationsCenter, status: NotificationsStatus): NotificationsActivityBarStatus {
+export function connectNotificationsActivityBar(
+	instantiationService: IInstantiationService,
+	center: NotificationsCenter,
+	status: NotificationsStatus
+): NotificationsActivityBarStatus {
 	center.setFocusRestorerProvider(getNotificationsActivityBarFocusRestorer);
 	return instantiationService.createInstance(NotificationsActivityBarStatus, status);
 }
@@ -49,38 +57,41 @@ export function getNotificationsActivityBarFocusRestorer(element: HTMLElement): 
 		return undefined;
 	}
 	return () => {
-		const current = [...notificationEntries].find(entry => entry.container.parentElement === toolbar && entry.label.isConnected && entry.label.getClientRects().length > 0);
+		const current = [...notificationEntries].find(
+			entry => entry.container.parentElement === toolbar && entry.label.isConnected && entry.label.getClientRects().length > 0
+		);
 		current?.label.focus();
 		return !!current && getActiveElement() === current.label;
 	};
 }
 
 export class NotificationsActivityBarContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.notificationsActivityBar';
 
-	constructor(
-		@IActionViewItemService actionViewItemService: IActionViewItemService,
-	) {
+	constructor(@IActionViewItemService actionViewItemService: IActionViewItemService) {
 		super();
 
-		this._register(actionViewItemService.register(Menus.SessionActivityBar, TOGGLE_NOTIFICATIONS_CENTER, (action, options, instantiationService) =>
-			action instanceof MenuItemAction ? instantiationService.createInstance(NotificationsActivityBarActionViewItem, action, options) : undefined));
+		this._register(
+			actionViewItemService.register(Menus.SessionActivityBar, TOGGLE_NOTIFICATIONS_CENTER, (action, options, instantiationService) =>
+				action instanceof MenuItemAction ? instantiationService.createInstance(NotificationsActivityBarActionViewItem, action, options) : undefined
+			)
+		);
 
-		this._register(MenuRegistry.appendMenuItem(Menus.SessionActivityBar, {
-			command: {
-				id: TOGGLE_NOTIFICATIONS_CENTER,
-				title: localize('notificationsActivityBar', "Notifications"),
-				icon: notificationsIcon,
-			},
-			group: SessionActivityBarGroup.Notifications,
-			when: ContextKeyExpr.and(IsSessionsWindowContext, IsAuxiliaryWindowContext.toNegated(), SessionActivityBarFloatingContext.negate()),
-		}));
+		this._register(
+			MenuRegistry.appendMenuItem(Menus.SessionActivityBar, {
+				command: {
+					id: TOGGLE_NOTIFICATIONS_CENTER,
+					title: localize('notificationsActivityBar', 'Notifications'),
+					icon: notificationsIcon
+				},
+				group: SessionActivityBarGroup.Notifications,
+				when: ContextKeyExpr.and(IsSessionsWindowContext, IsAuxiliaryWindowContext.toNegated(), SessionActivityBarFloatingContext.negate())
+			})
+		);
 	}
 }
 
 class NotificationsActivityBarActionViewItem extends SessionActivityBarActionViewItem {
-
 	constructor(
 		action: MenuItemAction,
 		options: IMenuEntryActionViewItemOptions | undefined,
@@ -91,19 +102,34 @@ class NotificationsActivityBarActionViewItem extends SessionActivityBarActionVie
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IAccessibilityService accessibilityService: IAccessibilityService,
 		@ISessionActivityBarActivityService activityService: ISessionActivityBarActivityService,
-		@ICommandService commandService: ICommandService,
+		@ICommandService commandService: ICommandService
 	) {
-		super(action, options, keybindingService, notificationService, contextKeyService, themeService, contextMenuService, accessibilityService, activityService, commandService);
+		super(
+			action,
+			options,
+			keybindingService,
+			notificationService,
+			contextKeyService,
+			themeService,
+			contextMenuService,
+			accessibilityService,
+			activityService,
+			commandService
+		);
 
-		this._register(notificationService.onDidChangeFilter(() => {
-			this.updateIcon();
-			this.updateTooltip();
-		}));
-		this._register(contextKeyService.onDidChangeContext(e => {
-			if (e.affectsSome(visibilityContextKeys)) {
-				this.updateChecked();
-			}
-		}));
+		this._register(
+			notificationService.onDidChangeFilter(() => {
+				this.updateIcon();
+				this.updateTooltip();
+			})
+		);
+		this._register(
+			contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(visibilityContextKeys)) {
+					this.updateChecked();
+				}
+			})
+		);
 	}
 
 	override render(container: HTMLElement): void {
@@ -133,7 +159,7 @@ class NotificationsActivityBarActionViewItem extends SessionActivityBarActionVie
 	protected override getTooltip(): string {
 		const title = super.getTooltip();
 		return this._notificationService.getFilter() === NotificationsFilter.ERROR
-			? localize('notificationsActivityBar.doNotDisturb', "{0} - Do Not Disturb Mode is Enabled", title)
+			? localize('notificationsActivityBar.doNotDisturb', '{0} - Do Not Disturb Mode is Enabled', title)
 			: title;
 	}
 
@@ -149,12 +175,11 @@ class NotificationsActivityBarActionViewItem extends SessionActivityBarActionVie
 }
 
 export class NotificationsActivityBarStatus extends Disposable {
-
 	private readonly activity = this._register(new MutableDisposable());
 
 	constructor(
 		status: NotificationsStatus,
-		@ISessionActivityBarActivityService private readonly activityService: ISessionActivityBarActivityService,
+		@ISessionActivityBarActivityService private readonly activityService: ISessionActivityBarActivityService
 	) {
 		super();
 		this.update(status.activity);

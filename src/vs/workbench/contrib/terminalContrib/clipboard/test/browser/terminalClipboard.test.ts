@@ -61,9 +61,18 @@ suite('TerminalClipboard', function () {
 		test('Single line string with trailing new line', async () => {
 			// Auto: strip the trailing newline to avoid auto-executing the command on paste
 			// (mitigates clipboard hijack auto-exec via right-click paste).
-			strictEqual(JSON.stringify(await instantiationService.invokeFunction(shouldPasteTerminalText, 'foo\n', undefined)), JSON.stringify({ modifiedText: 'foo' }));
-			strictEqual(JSON.stringify(await instantiationService.invokeFunction(shouldPasteTerminalText, 'foo\n ', undefined)), JSON.stringify({ modifiedText: 'foo' }));
-			strictEqual(JSON.stringify(await instantiationService.invokeFunction(shouldPasteTerminalText, 'foo\n\t', undefined)), JSON.stringify({ modifiedText: 'foo' }));
+			strictEqual(
+				JSON.stringify(await instantiationService.invokeFunction(shouldPasteTerminalText, 'foo\n', undefined)),
+				JSON.stringify({ modifiedText: 'foo' })
+			);
+			strictEqual(
+				JSON.stringify(await instantiationService.invokeFunction(shouldPasteTerminalText, 'foo\n ', undefined)),
+				JSON.stringify({ modifiedText: 'foo' })
+			);
+			strictEqual(
+				JSON.stringify(await instantiationService.invokeFunction(shouldPasteTerminalText, 'foo\n\t', undefined)),
+				JSON.stringify({ modifiedText: 'foo' })
+			);
 			// Auto with bracketed paste mode: shell handles newline literally, safe to paste as-is.
 			strictEqual(await instantiationService.invokeFunction(shouldPasteTerminalText, 'foo\n', true), true);
 			strictEqual(await instantiationService.invokeFunction(shouldPasteTerminalText, 'foo\n ', true), true);
@@ -120,9 +129,12 @@ suite('TerminalClipboard', function () {
 
 		setup(async () => {
 			instantiationService = store.add(new TestInstantiationService());
-			instantiationService.stub(IConfigurationService, new TestConfigurationService({
-				[TerminalSettingId.EnableMultiLinePasteWarning]: 'never'
-			}));
+			instantiationService.stub(
+				IConfigurationService,
+				new TestConfigurationService({
+					[TerminalSettingId.EnableMultiLinePasteWarning]: 'never'
+				})
+			);
 			instantiationService.stub(IDialogService, new TestDialogService());
 			instantiationService.stub(INotificationService, new TestNotificationService());
 			mouseConfig = { middleClickBehavior: 'default' };
@@ -132,26 +144,28 @@ suite('TerminalClipboard', function () {
 
 			const ctx = upcastPartial<ITerminalContributionContext>({
 				instance: upcastPartial<ITerminalInstance>({
-					focus: () => { }
+					focus: () => {}
 				})
 			});
 			contribution = store.add(instantiationService.createInstance(TerminalClipboardContribution, ctx));
 			modes = { bracketedPasteMode: false, mouseTrackingMode: 'none' };
 			options = { mouseEventsRequireAlt: false };
 			xtermElement = document.createElement('div');
-			contribution.xtermReady(upcastDeepPartial<IXtermTerminal & { raw: RawXtermTerminal }>({
-				onDidRequestCopyAsHtml: Event.None,
-				raw: {
-					element: xtermElement,
-					onSelectionChange: Event.None,
-					modes,
-					options,
-					paste: () => { }
-				}
-			}));
+			contribution.xtermReady(
+				upcastDeepPartial<IXtermTerminal & { raw: RawXtermTerminal }>({
+					onDidRequestCopyAsHtml: Event.None,
+					raw: {
+						element: xtermElement,
+						onSelectionChange: Event.None,
+						modes,
+						options,
+						paste: () => {}
+					}
+				})
+			);
 
 			pasted = undefined;
-			store.add(contribution.onDidPaste(e => pasted = e));
+			store.add(contribution.onDidPaste(e => (pasted = e)));
 		});
 
 		test('Clipboard text', async () => {

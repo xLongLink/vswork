@@ -37,11 +37,10 @@ export interface IFeedResult {
  * full day kills it at local midnight, while parking the count for revival.
  */
 export class FishFeedingStreak {
-
 	constructor(
 		private readonly storageService: IStorageService,
 		private readonly now: () => number = Date.now,
-		private readonly getCalendarDay: (timestamp: number) => number = getLocalCalendarDay,
+		private readonly getCalendarDay: (timestamp: number) => number = getLocalCalendarDay
 	) {
 		this.normalizePersistedState();
 	}
@@ -70,9 +69,7 @@ export class FishFeedingStreak {
 
 	private isAliveAt(now: number): boolean {
 		const lastFedDay = this.lastFedDay;
-		return this.rawCount > 0
-			&& lastFedDay !== undefined
-			&& this.getCalendarDay(now) - lastFedDay <= 1;
+		return this.rawCount > 0 && lastFedDay !== undefined && this.getCalendarDay(now) - lastFedDay <= 1;
 	}
 
 	/** The current live streak count, or 0 when no streak is alive. */
@@ -128,9 +125,7 @@ export class FishFeedingStreak {
 		}
 
 		const nextBoundary = new Date(now);
-		const nextHour = daysSinceFed === 0
-			? 24
-			: (Math.floor(nextBoundary.getHours() / HOURS_PER_HUNGER_STATE) + 1) * HOURS_PER_HUNGER_STATE;
+		const nextHour = daysSinceFed === 0 ? 24 : (Math.floor(nextBoundary.getHours() / HOURS_PER_HUNGER_STATE) + 1) * HOURS_PER_HUNGER_STATE;
 		nextBoundary.setHours(nextHour, 0, 0, 0);
 		return Math.max(1, nextBoundary.getTime() - now);
 	}

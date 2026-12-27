@@ -11,7 +11,18 @@ import { ExtHostExtensionService } from './extHostExtensionService.js';
 import { URI } from '../../../base/common/uri.js';
 import { ILogService, LogLevel as LogServiceLevel } from '../../../platform/log/common/log.js';
 import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
-import { LogLevel, createHttpPatch, createProxyAuthorizationLookup, createProxyResolver, createTlsPatch, ProxySupportSetting, ProxyAgentParams, createNetPatch, loadSystemCertificates, ResolveProxyWithRequest } from '@vscode/proxy-agent';
+import {
+	LogLevel,
+	createHttpPatch,
+	createProxyAuthorizationLookup,
+	createProxyResolver,
+	createTlsPatch,
+	ProxySupportSetting,
+	ProxyAgentParams,
+	createNetPatch,
+	loadSystemCertificates,
+	ResolveProxyWithRequest
+} from '@vscode/proxy-agent';
 import { systemCertificatesNodeDefault } from '../../../platform/request/common/request.js';
 import { DisposableStore } from '../../../base/common/lifecycle.js';
 import { createRequire } from 'node:module';
@@ -36,9 +47,8 @@ export function connectProxyResolver(
 	extHostLogService: ILogService,
 	mainThreadTelemetry: MainThreadTelemetryShape,
 	initData: IExtensionHostInitData,
-	disposables: DisposableStore,
+	disposables: DisposableStore
 ) {
-
 	const isRemote = initData.remote.isRemote;
 	const useHostProxyDefault = initData.environment.useHostProxy ?? !isRemote;
 	const fallbackToLocalKerberos = useHostProxyDefault;
@@ -68,7 +78,7 @@ export function connectProxyResolver(
 				return undefined;
 			},
 			lookupAuthorization: authInfo => extHostWorkspace.lookupAuthorization(authInfo),
-			onDidRequestAuthentication: authenticate => sendTelemetry(mainThreadTelemetry, authenticate, isRemote),
+			onDidRequestAuthentication: authenticate => sendTelemetry(mainThreadTelemetry, authenticate, isRemote)
 		}),
 		getProxyURL: () => getExtHostConfigValue<string>(configProvider, isRemote, 'http.proxy'),
 		getProxySupport: () => getExtHostConfigValue<ProxySupportSetting>(configProvider, isRemote, 'http.proxySupport') || 'off',
@@ -77,25 +87,33 @@ export function connectProxyResolver(
 		isWebSocketPatchEnabled: () => getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.webSocketAdditionalSupport', true),
 		addCertificatesV1: () => certSettingV1(configProvider, isRemote),
 		addCertificatesV2: () => certSettingV2(configProvider, isRemote),
-		loadSystemCertificatesFromNode: () => getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.systemCertificatesNode', systemCertificatesNodeDefault),
+		loadSystemCertificatesFromNode: () =>
+			getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.systemCertificatesNode', systemCertificatesNodeDefault),
 		log: extHostLogService,
 		getLogLevel: () => {
 			const level = extHostLogService.getLevel();
 			switch (level) {
-				case LogServiceLevel.Trace: return LogLevel.Trace;
-				case LogServiceLevel.Debug: return LogLevel.Debug;
-				case LogServiceLevel.Info: return LogLevel.Info;
-				case LogServiceLevel.Warning: return LogLevel.Warning;
-				case LogServiceLevel.Error: return LogLevel.Error;
-				case LogServiceLevel.Off: return LogLevel.Off;
-				default: return never(level);
+				case LogServiceLevel.Trace:
+					return LogLevel.Trace;
+				case LogServiceLevel.Debug:
+					return LogLevel.Debug;
+				case LogServiceLevel.Info:
+					return LogLevel.Info;
+				case LogServiceLevel.Warning:
+					return LogLevel.Warning;
+				case LogServiceLevel.Error:
+					return LogLevel.Error;
+				case LogServiceLevel.Off:
+					return LogLevel.Off;
+				default:
+					return never(level);
 			}
 			function never(level: never) {
 				extHostLogService.error('Unknown log level', level);
 				return LogLevel.Debug;
 			}
 		},
-		proxyResolveTelemetry: () => { },
+		proxyResolveTelemetry: () => {},
 		isUseHostProxyEnabled,
 		getNetworkInterfaceCheckInterval: () => {
 			const intervalSeconds = getExtHostConfigValue<number>(configProvider, isRemote, 'http.experimental.networkInterfaceCheckInterval', 300);
@@ -106,21 +124,27 @@ export function connectProxyResolver(
 			const useNodeSystemCerts = getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.systemCertificatesNode', systemCertificatesNodeDefault);
 			const promises: Promise<string[]>[] = [];
 			if (isRemote) {
-				promises.push(loadSystemCertificates({
-					loadSystemCertificatesFromNode: () => useNodeSystemCerts,
-					log: extHostLogService,
-				}));
+				promises.push(
+					loadSystemCertificates({
+						loadSystemCertificatesFromNode: () => useNodeSystemCerts,
+						log: extHostLogService
+					})
+				);
 			}
 			if (loadLocalCertificates) {
 				if (!isRemote && useNodeSystemCerts) {
-					promises.push(loadSystemCertificates({
-						loadSystemCertificatesFromNode: () => useNodeSystemCerts,
-						log: extHostLogService,
-					}));
+					promises.push(
+						loadSystemCertificates({
+							loadSystemCertificatesFromNode: () => useNodeSystemCerts,
+							log: extHostLogService
+						})
+					);
 				} else {
 					extHostLogService.trace('ProxyResolver#loadAdditionalCertificates: Loading certificates from main process');
 					const certs = extHostWorkspace.loadCertificates(); // Loading from main process to share cache.
-					certs.then(certs => extHostLogService.trace('ProxyResolver#loadAdditionalCertificates: Loaded certificates from main process', certs.length));
+					certs.then(certs =>
+						extHostLogService.trace('ProxyResolver#loadAdditionalCertificates: Loaded certificates from main process', certs.length)
+					);
 					promises.push(certs);
 				}
 			}
@@ -130,11 +154,11 @@ export function connectProxyResolver(
 				duration: Date.now() - start,
 				isRemote,
 				loadLocalCertificates,
-				useNodeSystemCerts,
+				useNodeSystemCerts
 			});
 			return result;
 		},
-		env: process.env,
+		env: process.env
 	};
 	const { resolveProxyWithRequest, resolveProxyURL, resolveProxyByURL } = createProxyResolver(params);
 	// eslint-disable-next-line local/code-no-any-casts
@@ -149,25 +173,23 @@ export function connectProxyResolver(
 	return configureModuleLoading(extensionService, lookup);
 }
 
-const unsafeHeaders = [
-	'content-length',
-	'host',
-	'trailer',
-	'te',
-	'upgrade',
-	'cookie2',
-	'keep-alive',
-	'transfer-encoding',
-	'set-cookie',
-];
+const unsafeHeaders = ['content-length', 'host', 'trailer', 'te', 'upgrade', 'cookie2', 'keep-alive', 'transfer-encoding', 'set-cookie'];
 
-function patchGlobalFetch(params: ProxyAgentParams, configProvider: ExtHostConfigProvider, mainThreadTelemetry: MainThreadTelemetryShape, initData: IExtensionHostInitData, resolveProxyURL: (url: string) => Promise<string | undefined>, disposables: DisposableStore) {
+function patchGlobalFetch(
+	params: ProxyAgentParams,
+	configProvider: ExtHostConfigProvider,
+	mainThreadTelemetry: MainThreadTelemetryShape,
+	initData: IExtensionHostInitData,
+	resolveProxyURL: (url: string) => Promise<string | undefined>,
+	disposables: DisposableStore
+) {
 	// eslint-disable-next-line local/code-no-any-casts
 	if (!(globalThis as any).__vscodeOriginalFetch) {
 		const originalFetch = globalThis.fetch;
 		// eslint-disable-next-line local/code-no-any-casts
 		(globalThis as any).__vscodeOriginalFetch = originalFetch;
-		const createPatchedFetch = (options?: proxyAgent.CreateFetchPatchOptions) => proxyAgent.createFetchPatch(params, originalFetch, resolveProxyURL, options);
+		const createPatchedFetch = (options?: proxyAgent.CreateFetchPatchOptions) =>
+			proxyAgent.createFetchPatch(params, originalFetch, resolveProxyURL, options);
 		const patchedFetch = createPatchedFetch();
 		// eslint-disable-next-line local/code-no-any-casts
 		(globalThis as any).__vscodePatchedFetch = patchedFetch;
@@ -176,11 +198,13 @@ function patchGlobalFetch(params: ProxyAgentParams, configProvider: ExtHostConfi
 		let useElectronFetch = false;
 		if (!initData.remote.isRemote) {
 			useElectronFetch = configProvider.getConfiguration('http').get<boolean>('electronFetch', useElectronFetchDefault);
-			disposables.add(configProvider.onDidChangeConfiguration(e => {
-				if (e.affectsConfiguration('http.electronFetch')) {
-					useElectronFetch = configProvider.getConfiguration('http').get<boolean>('electronFetch', useElectronFetchDefault);
-				}
-			}));
+			disposables.add(
+				configProvider.onDidChangeConfiguration(e => {
+					if (e.affectsConfiguration('http.electronFetch')) {
+						useElectronFetch = configProvider.getConfiguration('http').get<boolean>('electronFetch', useElectronFetchDefault);
+					}
+				})
+			);
 		}
 		// https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
 		globalThis.fetch = async function fetch(input: string | URL | Request, init?: RequestInit) {
@@ -282,7 +306,7 @@ const fetchFeatureUse: FetchFeatureUseEvent = {
 	data: 0,
 	blob: 0,
 	integrity: 0,
-	manualRedirect: 0,
+	manualRedirect: 0
 };
 
 let timer: Timeout | undefined;
@@ -303,10 +327,25 @@ type AdditionalCertificatesClassification = {
 	owner: 'chrmarti';
 	comment: 'Tracks loading additional certificates for TLS connections';
 	count: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of additional certificates loaded' };
-	duration: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Time in milliseconds spent loading additional certificates' };
+	duration: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Time in milliseconds spent loading additional certificates';
+	};
 	isRemote: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether this is a remote extension host' };
-	loadLocalCertificates: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether local certificates are loaded' };
-	useNodeSystemCerts: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Whether Node.js system certificates are used' };
+	loadLocalCertificates: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether local certificates are loaded';
+	};
+	useNodeSystemCerts: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Whether Node.js system certificates are used';
+	};
 };
 
 type AdditionalCertificatesEvent = {
@@ -325,7 +364,11 @@ type ProxyResolveStatsClassification = {
 	minDuration: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Minimum resolution time (ms)' };
 	maxDuration: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Maximum resolution time (ms)' };
 	avgDuration: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Average resolution time (ms)' };
-	type: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Sorted, comma-separated list of resolved proxy types seen during the interval (e.g. DIRECT, PROXY, HTTPS, SOCKS, EMPTY, UNKNOWN)' };
+	type: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Sorted, comma-separated list of resolved proxy types seen during the interval (e.g. DIRECT, PROXY, HTTPS, SOCKS, EMPTY, UNKNOWN)';
+	};
 };
 
 type ProxyResolveStatsEvent = {
@@ -343,7 +386,7 @@ const proxyResolveStats = {
 	minDuration: Number.MAX_SAFE_INTEGER,
 	maxDuration: 0,
 	types: new Set<string>(),
-	lastSentTime: 0,
+	lastSentTime: 0
 };
 
 const telemetryInterval = 60 * 60 * 1000; // 1 hour
@@ -365,7 +408,7 @@ function sendProxyResolveStats(mainThreadTelemetry: MainThreadTelemetryShape) {
 			minDuration: proxyResolveStats.minDuration,
 			maxDuration: proxyResolveStats.maxDuration,
 			avgDuration,
-			type: [...proxyResolveStats.types].sort().join(','),
+			type: [...proxyResolveStats.types].sort().join(',')
 		});
 		// Reset stats after sending
 		proxyResolveStats.count = 0;
@@ -402,7 +445,6 @@ function createTimedResolveProxy(extHostWorkspace: IExtHostWorkspaceProvider, ma
 }
 
 function createPatchedModules(params: ProxyAgentParams, resolveProxy: ResolveProxyWithRequest) {
-
 	function mergeModules(module: any, patch: any) {
 		const target = module.default || module;
 		target.__vscodeOriginal = Object.assign({}, target);
@@ -418,50 +460,55 @@ function createPatchedModules(params: ProxyAgentParams, resolveProxy: ResolvePro
 }
 
 function certSettingV1(configProvider: ExtHostConfigProvider, isRemote: boolean) {
-	return !getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.experimental.systemCertificatesV2', systemCertificatesV2Default) && !!getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.systemCertificates');
+	return (
+		!getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.experimental.systemCertificatesV2', systemCertificatesV2Default) &&
+		!!getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.systemCertificates')
+	);
 }
 
 function certSettingV2(configProvider: ExtHostConfigProvider, isRemote: boolean) {
-	return !!getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.experimental.systemCertificatesV2', systemCertificatesV2Default) && !!getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.systemCertificates');
+	return (
+		!!getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.experimental.systemCertificatesV2', systemCertificatesV2Default) &&
+		!!getExtHostConfigValue<boolean>(configProvider, isRemote, 'http.systemCertificates')
+	);
 }
 
 const modulesCache = new Map<IExtensionDescription | undefined, { http?: typeof http; https?: typeof https; undici?: typeof undiciType }>();
 function configureModuleLoading(extensionService: ExtHostExtensionService, lookup: ReturnType<typeof createPatchedModules>): Promise<void> {
-	return extensionService.getExtensionPathIndex()
-		.then(extensionPaths => {
-			const node_module = require('module');
-			const original = node_module._load;
-			node_module._load = function load(request: string, parent: { filename: string }, isMain: boolean) {
-				if (request === 'net') {
-					return lookup.net;
-				}
+	return extensionService.getExtensionPathIndex().then(extensionPaths => {
+		const node_module = require('module');
+		const original = node_module._load;
+		node_module._load = function load(request: string, parent: { filename: string }, isMain: boolean) {
+			if (request === 'net') {
+				return lookup.net;
+			}
 
-				if (request === 'tls') {
-					return lookup.tls;
-				}
+			if (request === 'tls') {
+				return lookup.tls;
+			}
 
-				if (request !== 'http' && request !== 'https' && request !== 'undici') {
-					return original.apply(this, arguments);
-				}
+			if (request !== 'http' && request !== 'https' && request !== 'undici') {
+				return original.apply(this, arguments);
+			}
 
-				const ext = extensionPaths.findSubstr(URI.file(parent.filename));
-				let cache = modulesCache.get(ext);
-				if (!cache) {
-					modulesCache.set(ext, cache = {});
+			const ext = extensionPaths.findSubstr(URI.file(parent.filename));
+			let cache = modulesCache.get(ext);
+			if (!cache) {
+				modulesCache.set(ext, (cache = {}));
+			}
+			if (!cache[request]) {
+				if (request === 'undici') {
+					const undici = original.apply(this, arguments);
+					proxyAgent.patchUndici(undici);
+					cache[request] = undici;
+				} else {
+					const mod = lookup[request];
+					cache[request] = { ...mod }; // Copy to work around #93167.
 				}
-				if (!cache[request]) {
-					if (request === 'undici') {
-						const undici = original.apply(this, arguments);
-						proxyAgent.patchUndici(undici);
-						cache[request] = undici;
-					} else {
-						const mod = lookup[request];
-						cache[request] = { ...mod }; // Copy to work around #93167.
-					}
-				}
-				return cache[request];
-			};
-		});
+			}
+			return cache[request];
+		};
+	});
 }
 
 type ProxyAuthenticationClassification = {
@@ -486,7 +533,7 @@ function sendTelemetry(mainThreadTelemetry: MainThreadTelemetryShape, authentica
 
 	mainThreadTelemetry.$publicLog2<ProxyAuthenticationEvent, ProxyAuthenticationClassification>('proxyAuthenticationRequest', {
 		authenticationType: authenticate.map(a => a.split(' ')[0]).join(','),
-		extensionHostType: isRemote ? 'remote' : 'local',
+		extensionHostType: isRemote ? 'remote' : 'local'
 	});
 }
 

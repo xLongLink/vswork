@@ -17,16 +17,16 @@ export type ChatPetVariant = 'stable' | 'insiders';
 export type ChatPetColor = ChatPetVariant | `#${string}`;
 
 export const chatPetColorPresets: readonly { readonly color: ChatPetColor; readonly label: string }[] = [
-	{ color: 'stable', label: localize('chatPet.color.stable', "Stable") },
-	{ color: 'insiders', label: localize('chatPet.color.insiders', "Insiders") },
-	{ color: '#ff8c00', label: localize('chatPet.color.exploration', "Exploration") },
-	{ color: '#e6536f', label: localize('chatPet.color.red', "Red") },
-	{ color: '#e6c94d', label: localize('chatPet.color.yellow', "Yellow") },
-	{ color: '#55b85a', label: localize('chatPet.color.green', "Green") },
-	{ color: '#a277e6', label: localize('chatPet.color.purple', "Purple") },
-	{ color: '#ed83b5', label: localize('chatPet.color.pink', "Pink") },
-	{ color: '#ffffff', label: localize('chatPet.color.white', "White") },
-	{ color: '#000000', label: localize('chatPet.color.black', "Black") },
+	{ color: 'stable', label: localize('chatPet.color.stable', 'Stable') },
+	{ color: 'insiders', label: localize('chatPet.color.insiders', 'Insiders') },
+	{ color: '#ff8c00', label: localize('chatPet.color.exploration', 'Exploration') },
+	{ color: '#e6536f', label: localize('chatPet.color.red', 'Red') },
+	{ color: '#e6c94d', label: localize('chatPet.color.yellow', 'Yellow') },
+	{ color: '#55b85a', label: localize('chatPet.color.green', 'Green') },
+	{ color: '#a277e6', label: localize('chatPet.color.purple', 'Purple') },
+	{ color: '#ed83b5', label: localize('chatPet.color.pink', 'Pink') },
+	{ color: '#ffffff', label: localize('chatPet.color.white', 'White') },
+	{ color: '#000000', label: localize('chatPet.color.black', 'Black') }
 ];
 
 export function parseChatPetColor(value: string): ChatPetColor | undefined {
@@ -54,9 +54,7 @@ export function getChatPetBodyColor(color: ChatPetColor): string {
 }
 
 export function getChatPetEyeColor(color: ChatPetColor): string {
-	return color !== 'stable' && color !== 'insiders' && Color.fromHex(color).getContrastRatio(Color.fromHex('#212324')) < 3
-		? '#f5f5f5'
-		: '#191a1b';
+	return color !== 'stable' && color !== 'insiders' && Color.fromHex(color).getContrastRatio(Color.fromHex('#212324')) < 3 ? '#f5f5f5' : '#191a1b';
 }
 
 const coloredSprites = new WeakMap<HTMLImageElement, { readonly source: string | null; readonly color: ChatPetColor; readonly canvas: HTMLCanvasElement }>();
@@ -108,7 +106,7 @@ export function getChatPetColoredSprite(image: HTMLImageElement, color: ChatPetC
 		[0x004e7c, shadow],
 		[0x004538, shadow],
 		[0x006451, shadow],
-		[0x006652, shadow],
+		[0x006652, shadow]
 	]);
 	const eyeColor = getChatPetEyeColor(color);
 	if (eyeColor !== '#191a1b') {

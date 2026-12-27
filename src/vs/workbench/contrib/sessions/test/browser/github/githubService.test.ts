@@ -50,52 +50,79 @@ suite('GitHubService', () => {
 		instantiationService.stub(IStorageService, store.add(new TestStorageService()));
 		activeSession = observableValue<ITestSessionWithChat | undefined>('test.activeSession', undefined);
 		mainWindowActiveSession = observableValue<ITestSessionWithChat | undefined>('test.mainWindowActiveSession', undefined);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = activeSession;
-			readonly mainWindowActiveSession = mainWindowActiveSession;
-		}());
-		instantiationService.stub(ISessionHostService, sessionHostServiceOf(store, { mainWindowActiveSession, gridShown: constObservable([]), windowSessions: constObservable([]) }));
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = activeSession;
+				readonly mainWindowActiveSession = mainWindowActiveSession;
+			})()
+		);
+		instantiationService.stub(
+			ISessionHostService,
+			sessionHostServiceOf(store, { mainWindowActiveSession, gridShown: constObservable([]), windowSessions: constObservable([]) })
+		);
 		instantiationService.stub(IPullRequestIconCache, instantiationService.createInstance(PullRequestIconCache));
-		instantiationService.stub(IDefaultAccountService, new class extends mock<IDefaultAccountService>() {
-			override readonly onDidChangeDefaultAccount = Event.None;
-			override readonly currentDefaultAccount = null;
-			override getDefaultAccountAuthenticationProvider() { return { id: 'github', name: 'GitHub', enterprise: false }; }
-		}());
-		instantiationService.stub(IWorkbenchGitHubService, new class extends mock<IWorkbenchGitHubService>() {
-			override readonly onDidChangeDefaultClient = Event.None;
-			override async acquireDefaultAccountApiClient() {
-				return upcastPartial<IGitHubAccountClient>({
-					onDidInvalidate: Event.None,
-					dispose: () => { },
-					repositories: upcastPartial<IGitHubAccountClient['repositories']>({
-						getCommit: async (repository, sha, _signal, options) => {
-							domainCalls.push({ operation: 'repositories.getCommit', args: [repository, sha, options] });
-							return upcastPartial<Commit>({
-								sha, html_url: 'https://github.com/o/r/commit/abc', author: null,
-								commit: { message: 'Message', author: { name: 'Author', date: '2026-10-14T00:00:00Z' }, committer: null, tree: { sha: 'tree', url: 'https://api.github.com/tree' } },
-							});
-						},
-					}),
-					content: upcastPartial<IGitHubAccountClient['content']>({
-						getContent: async (repository, path, _signal, options) => {
-							domainCalls.push({ operation: 'content.getContent', args: [repository, path, options] });
-							return upcastPartial<FileContent>({ type: 'file', encoding: 'base64', content: 'aGVsbG8=' });
-						},
-					}),
-					reviews: upcastPartial<IGitHubAccountClient['reviews']>({ list: async () => [] }),
-					pullRequests: upcastPartial<IGitHubAccountClient['pullRequests']>({
-						get: async (repository, prNumber) => {
-							pullRequestGets.push(repository.repo);
-							return upcastPartial<PullRequest>({ number: prNumber, state: 'open', user: null, head: upcastPartial<PullRequest['head']>({ ref: 'topic', sha: headShas.get(repository.repo) ?? `${repository.repo}-head` }), base: upcastPartial<PullRequest['base']>({ ref: 'main' }) });
-						},
-						list: async (repository, _signal, options) => {
-							domainCalls.push({ operation: 'pullRequests.list', args: [repository, options] });
-							return [upcastPartial<PullRequestSummary>({ number: 42 })];
-						},
-					}),
-				});
-			}
-		}());
+		instantiationService.stub(
+			IDefaultAccountService,
+			new (class extends mock<IDefaultAccountService>() {
+				override readonly onDidChangeDefaultAccount = Event.None;
+				override readonly currentDefaultAccount = null;
+				override getDefaultAccountAuthenticationProvider() {
+					return { id: 'github', name: 'GitHub', enterprise: false };
+				}
+			})()
+		);
+		instantiationService.stub(
+			IWorkbenchGitHubService,
+			new (class extends mock<IWorkbenchGitHubService>() {
+				override readonly onDidChangeDefaultClient = Event.None;
+				override async acquireDefaultAccountApiClient() {
+					return upcastPartial<IGitHubAccountClient>({
+						onDidInvalidate: Event.None,
+						dispose: () => {},
+						repositories: upcastPartial<IGitHubAccountClient['repositories']>({
+							getCommit: async (repository, sha, _signal, options) => {
+								domainCalls.push({ operation: 'repositories.getCommit', args: [repository, sha, options] });
+								return upcastPartial<Commit>({
+									sha,
+									html_url: 'https://github.com/o/r/commit/abc',
+									author: null,
+									commit: {
+										message: 'Message',
+										author: { name: 'Author', date: '2026-10-14T00:00:00Z' },
+										committer: null,
+										tree: { sha: 'tree', url: 'https://api.github.com/tree' }
+									}
+								});
+							}
+						}),
+						content: upcastPartial<IGitHubAccountClient['content']>({
+							getContent: async (repository, path, _signal, options) => {
+								domainCalls.push({ operation: 'content.getContent', args: [repository, path, options] });
+								return upcastPartial<FileContent>({ type: 'file', encoding: 'base64', content: 'aGVsbG8=' });
+							}
+						}),
+						reviews: upcastPartial<IGitHubAccountClient['reviews']>({ list: async () => [] }),
+						pullRequests: upcastPartial<IGitHubAccountClient['pullRequests']>({
+							get: async (repository, prNumber) => {
+								pullRequestGets.push(repository.repo);
+								return upcastPartial<PullRequest>({
+									number: prNumber,
+									state: 'open',
+									user: null,
+									head: upcastPartial<PullRequest['head']>({ ref: 'topic', sha: headShas.get(repository.repo) ?? `${repository.repo}-head` }),
+									base: upcastPartial<PullRequest['base']>({ ref: 'main' })
+								});
+							},
+							list: async (repository, _signal, options) => {
+								domainCalls.push({ operation: 'pullRequests.list', args: [repository, options] });
+								return [upcastPartial<PullRequestSummary>({ number: 42 })];
+							}
+						})
+					});
+				}
+			})()
+		);
 
 		service = store.add(instantiationService.createInstance(GitHubService));
 	});
@@ -105,26 +132,56 @@ suite('GitHubService', () => {
 		const content = await service.getFileContent('o', 'r', 'dir/file #.txt', 'feature/branch');
 		const pullRequest = await service.findPullRequestNumberByHeadBranch('o', 'r', 'feature/branch');
 		const repeated = await service.findPullRequestNumberByHeadBranch('o', 'r', 'feature/branch');
-		assert.deepStrictEqual({ commit, content, pullRequest, repeated, domainCalls }, {
-			commit: { sha: 'abc', message: 'Message', url: 'https://github.com/o/r/commit/abc', author: { login: 'Author' }, committedAt: '2026-10-14T00:00:00Z' },
-			content: 'hello', pullRequest: 42, repeated: 42,
-			domainCalls: [
-				{ operation: 'repositories.getCommit', args: [{ owner: 'o', repo: 'r' }, 'abc', { caller: 'sessions.github', priority: 'enrichment' }] },
-				{ operation: 'content.getContent', args: [{ owner: 'o', repo: 'r' }, 'dir/file #.txt', { caller: 'sessions.github', query: { ref: 'feature/branch' } }] },
-				{ operation: 'pullRequests.list', args: [{ owner: 'o', repo: 'r' }, { caller: 'sessions.github', priority: 'background', query: { head: 'o:feature/branch', state: 'all', sort: 'updated', direction: 'desc', per_page: 1 } }] },
-			],
-		});
+		assert.deepStrictEqual(
+			{ commit, content, pullRequest, repeated, domainCalls },
+			{
+				commit: {
+					sha: 'abc',
+					message: 'Message',
+					url: 'https://github.com/o/r/commit/abc',
+					author: { login: 'Author' },
+					committedAt: '2026-10-14T00:00:00Z'
+				},
+				content: 'hello',
+				pullRequest: 42,
+				repeated: 42,
+				domainCalls: [
+					{ operation: 'repositories.getCommit', args: [{ owner: 'o', repo: 'r' }, 'abc', { caller: 'sessions.github', priority: 'enrichment' }] },
+					{
+						operation: 'content.getContent',
+						args: [{ owner: 'o', repo: 'r' }, 'dir/file #.txt', { caller: 'sessions.github', query: { ref: 'feature/branch' } }]
+					},
+					{
+						operation: 'pullRequests.list',
+						args: [
+							{ owner: 'o', repo: 'r' },
+							{
+								caller: 'sessions.github',
+								priority: 'background',
+								query: { head: 'o:feature/branch', state: 'all', sort: 'updated', direction: 'desc', per_page: 1 }
+							}
+						]
+					}
+				]
+			}
+		);
 	});
 
 	function createPullRequestSession(prNumber: number): ITestSessionWithChat {
 		return upcastPartial<ITestSessionWithChat>({
 			workspace: observableValue('test.workspace', {
-				folders: [{
-					gitRepository: {
-						gitHubInfo: observableValue('test.gitHubInfo', { owner: 'o', repo: 'r', pullRequest: { number: prNumber, uri: URI.parse(`https://github.com/o/r/pull/${prNumber}`) } }),
-					},
-				}],
-			}) as unknown as ITestSessionWithChat['workspace'],
+				folders: [
+					{
+						gitRepository: {
+							gitHubInfo: observableValue('test.gitHubInfo', {
+								owner: 'o',
+								repo: 'r',
+								pullRequest: { number: prNumber, uri: URI.parse(`https://github.com/o/r/pull/${prNumber}`) }
+							})
+						}
+					}
+				]
+			}) as unknown as ITestSessionWithChat['workspace']
 		});
 	}
 
@@ -135,19 +192,29 @@ suite('GitHubService', () => {
 		const main = service.activeSessionPullRequestObs.get()?.prNumber;
 		// The session of a chat window is active while its window has focus; the main window keeps showing its own.
 		activeSession.set(createPullRequestSession(9), undefined);
-		assert.deepStrictEqual({ main, whileAnotherWindowHasFocus: service.activeSessionPullRequestObs.get()?.prNumber }, { main: 3, whileAnotherWindowHasFocus: 3 });
+		assert.deepStrictEqual(
+			{ main, whileAnotherWindowHasFocus: service.activeSessionPullRequestObs.get()?.prNumber },
+			{ main: 3, whileAnotherWindowHasFocus: 3 }
+		);
 	});
 
 	test('getSessionPullRequest resolves the pull request of its own session independent of the active session', () => {
-		const createSession = (prNumber: number) => upcastPartial<ITestSessionWithChat>({
-			workspace: observableValue('test.workspace', {
-				folders: [{
-					gitRepository: {
-						gitHubInfo: observableValue('test.gitHubInfo', { owner: 'o', repo: 'r', pullRequest: { number: prNumber, uri: URI.parse(`https://github.com/o/r/pull/${prNumber}`) } }),
-					},
-				}],
-			}) as unknown as ITestSessionWithChat['workspace'],
-		});
+		const createSession = (prNumber: number) =>
+			upcastPartial<ITestSessionWithChat>({
+				workspace: observableValue('test.workspace', {
+					folders: [
+						{
+							gitRepository: {
+								gitHubInfo: observableValue('test.gitHubInfo', {
+									owner: 'o',
+									repo: 'r',
+									pullRequest: { number: prNumber, uri: URI.parse(`https://github.com/o/r/pull/${prNumber}`) }
+								})
+							}
+						}
+					]
+				}) as unknown as ITestSessionWithChat['workspace']
+			});
 		const scopedSession = observableValue<ITestSessionWithChat | undefined>('test.scopedSession', createSession(7));
 		activeSession.set(createSession(3), undefined);
 		mainWindowActiveSession.set(activeSession.get(), undefined);
@@ -158,52 +225,60 @@ suite('GitHubService', () => {
 		scopedSession.set(undefined, undefined);
 		const scopedCleared = numbers();
 
-		assert.deepStrictEqual({ initial, scopedCleared }, {
-			initial: { scoped: 7, active: 3 },
-			scopedCleared: { scoped: undefined, active: 3 },
-		});
+		assert.deepStrictEqual(
+			{ initial, scopedCleared },
+			{
+				initial: { scoped: 7, active: 3 },
+				scopedCleared: { scoped: undefined, active: 3 }
+			}
+		);
 	});
 
-	test('keeps the pull request of the selected repository current, also one known only from its metadata, as its head commit moves, and only while it is selected', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const gitHubInfo = (repo: string, prNumber: number) => constObservable({ owner: 'o', repo, pullRequest: { number: prNumber, uri: URI.parse(`https://github.com/o/${repo}/pull/${prNumber}`) } });
-		const session = upcastPartial<ITestSessionWithChat>({
-			workspace: constObservable({ folders: [{ gitRepository: { gitHubInfo: gitHubInfo('a', 1) } }] }) as unknown as ITestSessionWithChat['workspace'],
-		});
-		// B's pull request is known only from its repository's metadata: nothing else loads it
-		const repositoryB = upcastPartial<IChangesRepository>({ gitRepository: upcastPartial<ISessionGitRepository>({ gitHubInfo: gitHubInfo('b', 2) }) });
-		const selected = observableValue<IChangesRepository | undefined>('test.selected', undefined);
-		const pullRequest = service.getSessionPullRequest(constObservable(session), selected);
-		const kept = service.keepSessionPullRequestCurrent(pullRequest);
-		const checksOf = async () => {
-			await timeout(0);
-			const ci = pullRequest.pullRequestCIObs.get();
-			return ci && `${ci.owner}/${ci.repo}#${ci.prNumber}@${ci.headSha}`;
-		};
-		const fetchesOfB = () => pullRequestGets.filter(repo => repo === 'b').length;
+	test('keeps the pull request of the selected repository current, also one known only from its metadata, as its head commit moves, and only while it is selected', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const gitHubInfo = (repo: string, prNumber: number) =>
+				constObservable({ owner: 'o', repo, pullRequest: { number: prNumber, uri: URI.parse(`https://github.com/o/${repo}/pull/${prNumber}`) } });
+			const session = upcastPartial<ITestSessionWithChat>({
+				workspace: constObservable({ folders: [{ gitRepository: { gitHubInfo: gitHubInfo('a', 1) } }] }) as unknown as ITestSessionWithChat['workspace']
+			});
+			// B's pull request is known only from its repository's metadata: nothing else loads it
+			const repositoryB = upcastPartial<IChangesRepository>({ gitRepository: upcastPartial<ISessionGitRepository>({ gitHubInfo: gitHubInfo('b', 2) }) });
+			const selected = observableValue<IChangesRepository | undefined>('test.selected', undefined);
+			const pullRequest = service.getSessionPullRequest(constObservable(session), selected);
+			const kept = service.keepSessionPullRequestCurrent(pullRequest);
+			const checksOf = async () => {
+				await timeout(0);
+				const ci = pullRequest.pullRequestCIObs.get();
+				return ci && `${ci.owner}/${ci.repo}#${ci.prNumber}@${ci.headSha}`;
+			};
+			const fetchesOfB = () => pullRequestGets.filter(repo => repo === 'b').length;
 
-		headShas.set('b', 'b1');
-		const all = await checksOf();
-		selected.set(repositoryB, undefined);
-		const b = await checksOf();
-		// Pushed to while it stays selected: the polled pull request moves its checks to the new head
-		headShas.set('b', 'b2');
-		await timeout(120_000);
-		const bPushed = await checksOf();
-		selected.set(undefined, undefined);
-		const allAgain = await checksOf();
-		const fetchesOfBWhenUnselected = fetchesOfB();
-		await timeout(120_000);
-		const fetchesOfBLater = fetchesOfB();
-		kept.dispose();
+			headShas.set('b', 'b1');
+			const all = await checksOf();
+			selected.set(repositoryB, undefined);
+			const b = await checksOf();
+			// Pushed to while it stays selected: the polled pull request moves its checks to the new head
+			headShas.set('b', 'b2');
+			await timeout(120_000);
+			const bPushed = await checksOf();
+			selected.set(undefined, undefined);
+			const allAgain = await checksOf();
+			const fetchesOfBWhenUnselected = fetchesOfB();
+			await timeout(120_000);
+			const fetchesOfBLater = fetchesOfB();
+			kept.dispose();
 
-		assert.deepStrictEqual({ all, b, bPushed, allAgain, bNoLongerFetched: fetchesOfBLater === fetchesOfBWhenUnselected }, {
-			all: 'o/a#1@a-head',
-			b: 'o/b#2@b1',
-			bPushed: 'o/b#2@b2',
-			allAgain: 'o/a#1@a-head',
-			bNoLongerFetched: true,
-		});
-	}));
+			assert.deepStrictEqual(
+				{ all, b, bPushed, allAgain, bNoLongerFetched: fetchesOfBLater === fetchesOfBWhenUnselected },
+				{
+					all: 'o/a#1@a-head',
+					b: 'o/b#2@b1',
+					bPushed: 'o/b#2@b2',
+					allAgain: 'o/a#1@a-head',
+					bNoLongerFetched: true
+				}
+			);
+		}));
 
 	test('createPullRequestModelReference returns shared model for same key', () => {
 		const ref1 = store.add(service.createPullRequestModelReference('owner', 'repo', 1));
@@ -302,13 +377,12 @@ suite('GitHubService', () => {
 });
 
 suite('getGitHubContext', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function makeSession(overrides: { repository?: URI }): { repository: URI | undefined } {
 		return {
 			repository: undefined,
-			...overrides,
+			...overrides
 		};
 	}
 
@@ -318,7 +392,7 @@ suite('getGitHubContext', () => {
 				scheme: GITHUB_REMOTE_FILE_SCHEME,
 				authority: 'github',
 				path: '/microsoft/vscode/main'
-			}),
+			})
 		});
 
 		const parts = session.repository!.path.split('/').filter(Boolean);
@@ -344,7 +418,7 @@ suite('getGitHubContext', () => {
 
 	test('returns undefined for non-GitHub file URI', () => {
 		const session = makeSession({
-			repository: URI.file('/local/path/to/repo'),
+			repository: URI.file('/local/path/to/repo')
 		});
 
 		// file:// scheme is not github-remote-file

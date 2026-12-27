@@ -72,7 +72,15 @@ export interface ICustomizationPluginContents {
 /**
  * Keeps only what {@link ICustomizationPluginContent} describes of a resource a harness read from a plugin.
  */
-export function toCustomizationPluginContent({ name, description, uri }: { readonly name: string; readonly description?: string; readonly uri?: URI }): ICustomizationPluginContent {
+export function toCustomizationPluginContent({
+	name,
+	description,
+	uri
+}: {
+	readonly name: string;
+	readonly description?: string;
+	readonly uri?: URI;
+}): ICustomizationPluginContent {
 	return { name, ...(description ? { description } : {}), ...(uri ? { uri } : {}) };
 }
 

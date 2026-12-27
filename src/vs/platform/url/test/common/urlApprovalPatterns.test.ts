@@ -15,18 +15,13 @@ suite('ChatUrlFetchingPatterns', () => {
 		test('simple domain', () => {
 			const url = URI.parse('https://example.com');
 			const patterns = extractUrlPatterns(url);
-			assert.deepStrictEqual(patterns, [
-				'https://example.com',
-			]);
+			assert.deepStrictEqual(patterns, ['https://example.com']);
 		});
 
 		test('subdomain', () => {
 			const url = URI.parse('https://api.example.com');
 			const patterns = extractUrlPatterns(url);
-			assert.deepStrictEqual(patterns, [
-				'https://api.example.com',
-				'https://*.example.com'
-			]);
+			assert.deepStrictEqual(patterns, ['https://api.example.com', 'https://*.example.com']);
 		});
 
 		test('multiple subdomains', () => {
@@ -36,7 +31,7 @@ suite('ChatUrlFetchingPatterns', () => {
 				'https://foo.bar.example.com/path',
 				'https://foo.bar.example.com',
 				'https://*.bar.example.com',
-				'https://*.example.com',
+				'https://*.example.com'
 			]);
 		});
 
@@ -47,7 +42,7 @@ suite('ChatUrlFetchingPatterns', () => {
 				'https://example.com/api/v1/users',
 				'https://example.com',
 				'https://example.com/api/v1',
-				'https://example.com/api',
+				'https://example.com/api'
 			]);
 		});
 
@@ -60,10 +55,7 @@ suite('ChatUrlFetchingPatterns', () => {
 		test('with query and fragment', () => {
 			const url = URI.parse('https://example.com/path?query=1#fragment');
 			const patterns = extractUrlPatterns(url);
-			assert.deepStrictEqual(patterns, [
-				'https://example.com/path?query=1#fragment',
-				'https://example.com',
-			]);
+			assert.deepStrictEqual(patterns, ['https://example.com/path?query=1#fragment', 'https://example.com']);
 		});
 
 		test('backslash URLs produce approval patterns for the browser destination', () => {
@@ -71,31 +63,23 @@ suite('ChatUrlFetchingPatterns', () => {
 				String.raw`https://evil.example\.github.com/collect?leak=<data>`,
 				String.raw`https://evil.example\\.github.com/collect?leak=<data>`,
 				String.raw`https://api.github.com\.example.com/Readme?query=\value#\fragment`,
-				String.raw`custom://example.com/path\segment?query=\value`,
+				String.raw`custom://example.com/path\segment?query=\value`
 			];
 
-			assert.deepStrictEqual(urls.map(url => extractUrlPatterns(URI.parse(url))), [
+			assert.deepStrictEqual(
+				urls.map(url => extractUrlPatterns(URI.parse(url))),
 				[
-					'https://evil.example/.github.com/collect?leak=<data>',
-					'https://evil.example',
-					'https://evil.example/.github.com',
-				],
-				[
-					'https://evil.example//.github.com/collect?leak=<data>',
-					'https://evil.example',
-					'https://evil.example/.github.com',
-				],
-				[
-					String.raw`https://api.github.com/.example.com/Readme?query=\value#\fragment`,
-					'https://api.github.com',
-					'https://*.github.com',
-					'https://api.github.com/.example.com',
-				],
-				[
-					String.raw`custom://example.com/path\segment?query=\value`,
-					'custom://example.com',
-				],
-			]);
+					['https://evil.example/.github.com/collect?leak=<data>', 'https://evil.example', 'https://evil.example/.github.com'],
+					['https://evil.example//.github.com/collect?leak=<data>', 'https://evil.example', 'https://evil.example/.github.com'],
+					[
+						String.raw`https://api.github.com/.example.com/Readme?query=\value#\fragment`,
+						'https://api.github.com',
+						'https://*.github.com',
+						'https://api.github.com/.example.com'
+					],
+					[String.raw`custom://example.com/path\segment?query=\value`, 'custom://example.com']
+				]
+			);
 		});
 
 		test('encoded user information does not produce approval patterns', () => {
@@ -112,7 +96,7 @@ suite('ChatUrlFetchingPatterns', () => {
 				String.raw`https:\localhost%2F@evil.example/resource`,
 				String.raw`https:/\localhost%25%32%66@evil.example/resource`,
 				String.raw`https:\example.com%5C@evil.example/resource`,
-				String.raw`https:/\api.example.com%25%35%43@evil.example/resource`,
+				String.raw`https:/\api.example.com%25%35%43@evil.example/resource`
 			];
 
 			assert.deepStrictEqual(
@@ -181,7 +165,7 @@ suite('ChatUrlFetchingPatterns', () => {
 				'/allowed/.\t./outside',
 				'/allowed/.\n./outside',
 				'/allowed/.\r./outside',
-				'/allowed/child/../page',
+				'/allowed/child/../page'
 			];
 			const approved = { 'https://example.com/allowed/*': { approveRequest: true, approveResponse: true } };
 
@@ -190,7 +174,7 @@ suite('ChatUrlFetchingPatterns', () => {
 					const url = URI.parse(`https://example.com${path}`);
 					return {
 						request: isUrlApproved(url, approved, true),
-						response: isUrlApproved(url, approved, false),
+						response: isUrlApproved(url, approved, false)
 					};
 				}),
 				[
@@ -199,7 +183,7 @@ suite('ChatUrlFetchingPatterns', () => {
 					{ request: false, response: false },
 					{ request: false, response: false },
 					{ request: false, response: false },
-					{ request: true, response: true },
+					{ request: true, response: true }
 				]
 			);
 		});
@@ -249,12 +233,12 @@ suite('ChatUrlFetchingPatterns', () => {
 				{ url: String.raw`https://github.com\.evil.example/resource`, host: 'github.com', approved: true },
 				{ url: 'https://github.com', host: 'github.com', approved: true },
 				{ url: 'https://api.github.com/resource', host: 'api.github.com', approved: true },
-				{ url: 'https://evil.example/resource', host: 'evil.example', approved: false },
+				{ url: 'https://evil.example/resource', host: 'evil.example', approved: false }
 			];
 			const booleanRules = { 'https://*.github.com': true, 'http://*.github.com:*': true };
 			const granularRules: Record<string, IUrlApprovalSettings> = {
 				'https://*.github.com': { approveRequest: true, approveResponse: true },
-				'http://*.github.com:*': { approveRequest: true, approveResponse: true },
+				'http://*.github.com:*': { approveRequest: true, approveResponse: true }
 			};
 
 			assert.deepStrictEqual(
@@ -263,16 +247,16 @@ suite('ChatUrlFetchingPatterns', () => {
 					return {
 						url,
 						host: new URL(uri.toString(true)).hostname,
-						approvals: [booleanRules, granularRules].map(rules => [
-							isUrlApproved(uri, rules, true),
-							isUrlApproved(uri, rules, false),
-						]),
+						approvals: [booleanRules, granularRules].map(rules => [isUrlApproved(uri, rules, true), isUrlApproved(uri, rules, false)])
 					};
 				}),
 				cases.map(({ url, host, approved }) => ({
 					url,
 					host,
-					approvals: [[approved, approved], [approved, approved]],
+					approvals: [
+						[approved, approved],
+						[approved, approved]
+					]
 				}))
 			);
 		});
@@ -287,17 +271,23 @@ suite('ChatUrlFetchingPatterns', () => {
 					encodedSeparator,
 					exact: exactRules.map(approved => [
 						isUrlApproved(URI.parse(`https://example.com${encodedSeparator}@evil.example/resource`), approved, true),
-						isUrlApproved(URI.parse(`https://example.com${encodedSeparator}@evil.example/resource`), approved, false),
+						isUrlApproved(URI.parse(`https://example.com${encodedSeparator}@evil.example/resource`), approved, false)
 					]),
 					wildcard: wildcardRules.map(approved => [
 						isUrlApproved(URI.parse(`https://api.example.com${encodedSeparator}@evil.example/resource`), approved, true),
-						isUrlApproved(URI.parse(`https://api.example.com${encodedSeparator}@evil.example/resource`), approved, false),
-					]),
+						isUrlApproved(URI.parse(`https://api.example.com${encodedSeparator}@evil.example/resource`), approved, false)
+					])
 				})),
 				encodedSeparators.map(encodedSeparator => ({
 					encodedSeparator,
-					exact: [[false, false], [false, false]],
-					wildcard: [[false, false], [false, false]],
+					exact: [
+						[false, false],
+						[false, false]
+					],
+					wildcard: [
+						[false, false],
+						[false, false]
+					]
 				}))
 			);
 		});
@@ -312,105 +302,109 @@ suite('ChatUrlFetchingPatterns', () => {
 				encodedSeparators.map(encodedSeparator => ({
 					encodedSeparator,
 					request: isUrlApproved(URI.parse(`https://example.com${encodedSeparator}@evil.example/resource`), approved, true),
-					response: isUrlApproved(URI.parse(`https://example.com${encodedSeparator}@evil.example/resource`), approved, false),
+					response: isUrlApproved(URI.parse(`https://example.com${encodedSeparator}@evil.example/resource`), approved, false)
 				})),
 				encodedSeparators.map(encodedSeparator => ({
 					encodedSeparator,
 					request: false,
-					response: false,
+					response: false
 				}))
 			);
 		});
 
 		test('bare wildcard explicitly auto-approves URLs with encoded user information', () => {
 			const url = URI.parse('https://example.com%2F@evil.example/resource');
-			assert.deepStrictEqual([
-				isUrlApproved(url, { '*': true }, true),
-				isUrlApproved(url, { '*': true }, false),
-			], [
-				true,
-				true,
-			]);
+			assert.deepStrictEqual([isUrlApproved(url, { '*': true }, true), isUrlApproved(url, { '*': true }, false)], [true, true]);
 		});
 
 		test('authorityless URL can only be auto-approved by a bare wildcard', () => {
 			const url = URI.parse(String.raw`https:\localhost%25%32%66@evil.example/resource`);
-			assert.deepStrictEqual([
-				isUrlApproved(url, { 'https://localhost': true }, true),
-				isUrlApproved(url, { '*': true }, true),
-				isUrlApproved(url, { '*': { approveRequest: true, approveResponse: false } }, true),
-				isUrlApproved(url, { '*': { approveRequest: true, approveResponse: false } }, false),
-			], [
-				false,
-				true,
-				true,
-				false,
-			]);
+			assert.deepStrictEqual(
+				[
+					isUrlApproved(url, { 'https://localhost': true }, true),
+					isUrlApproved(url, { '*': true }, true),
+					isUrlApproved(url, { '*': { approveRequest: true, approveResponse: false } }, true),
+					isUrlApproved(url, { '*': { approveRequest: true, approveResponse: false } }, false)
+				],
+				[false, true, true, false]
+			);
 		});
 
 		test('authorityless URL respects negative and missing bare wildcard settings', () => {
 			const url = URI.parse(String.raw`https:\localhost%25%32%66@evil.example/resource`);
-			assert.deepStrictEqual([
-				isUrlApproved(url, { '*': false }, true),
-				isUrlApproved(url, { '*': { approveResponse: true } }, true),
-				isUrlApproved(url, { '*': { approveResponse: true } }, false),
-				isUrlApproved(url, { '*': { approveRequest: false, approveResponse: true } }, true),
-			], [
-				false,
-				false,
-				true,
-				false,
-			]);
+			assert.deepStrictEqual(
+				[
+					isUrlApproved(url, { '*': false }, true),
+					isUrlApproved(url, { '*': { approveResponse: true } }, true),
+					isUrlApproved(url, { '*': { approveResponse: true } }, false),
+					isUrlApproved(url, { '*': { approveRequest: false, approveResponse: true } }, true)
+				],
+				[false, false, true, false]
+			);
 		});
 
 		test('overlapping patterns distinguish missing approval from explicit denial', () => {
 			const url = URI.parse('https://api.example.com/resource');
-			assert.deepStrictEqual([
-				isUrlApproved(url, {
-					'https://api.example.com': { approveResponse: true },
-					'https://*.example.com': { approveRequest: true },
-				}, true),
-				isUrlApproved(url, {
-					'https://api.example.com': { approveRequest: false },
-					'https://*.example.com': true,
-				}, true),
-			], [
-				true,
-				false,
-			]);
+			assert.deepStrictEqual(
+				[
+					isUrlApproved(
+						url,
+						{
+							'https://api.example.com': { approveResponse: true },
+							'https://*.example.com': { approveRequest: true }
+						},
+						true
+					),
+					isUrlApproved(
+						url,
+						{
+							'https://api.example.com': { approveRequest: false },
+							'https://*.example.com': true
+						},
+						true
+					)
+				],
+				[true, false]
+			);
 		});
 
 		for (const { name, settings, expected } of [
 			{ name: 'boolean', settings: false, expected: { request: false, response: false } },
 			{ name: 'request', settings: { approveRequest: false }, expected: { request: false, response: true } },
-			{ name: 'response', settings: { approveResponse: false }, expected: { request: true, response: false } },
+			{ name: 'response', settings: { approveResponse: false }, expected: { request: true, response: false } }
 		]) {
 			test(`IDN ${name} denial precedes broader approval for equivalent host spellings`, () => {
 				const patterns = ['https://*.bücher.example.test', 'https://*.xn--bcher-kva.example.test'];
-				const hosts = ['x.bücher.example.test', 'x.xn--bcher-kva.example.test', 'x.b%C3%BCcher.example.test', 'x.BÜCHER.EXAMPLE.TEST', 'x.XN--BCHER-KVA.EXAMPLE.TEST'];
+				const hosts = [
+					'x.bücher.example.test',
+					'x.xn--bcher-kva.example.test',
+					'x.b%C3%BCcher.example.test',
+					'x.BÜCHER.EXAMPLE.TEST',
+					'x.XN--BCHER-KVA.EXAMPLE.TEST'
+				];
 
 				assert.deepStrictEqual(
 					patterns.map(pattern => {
 						const approved: Record<string, boolean | IUrlApprovalSettings> = {
 							[pattern]: settings,
-							'https://*.example.test': true,
+							'https://*.example.test': true
 						};
 						return {
 							denied: hosts.map(host => {
 								const url = URI.parse(`https://${host}/resource`);
 								return {
 									request: isUrlApproved(url, approved, true),
-									response: isUrlApproved(url, approved, false),
+									response: isUrlApproved(url, approved, false)
 								};
 							}),
 							unrelated: [true, false].map(request => isUrlApproved(URI.parse('https://x.other.example.test/resource'), approved, request)),
-							outside: [true, false].map(request => isUrlApproved(URI.parse('https://x.other.test/resource'), approved, request)),
+							outside: [true, false].map(request => isUrlApproved(URI.parse('https://x.other.test/resource'), approved, request))
 						};
 					}),
 					patterns.map(() => ({
 						denied: hosts.map(() => expected),
 						unrelated: [true, true],
-						outside: [false, false],
+						outside: [false, false]
 					}))
 				);
 			});
@@ -437,10 +431,14 @@ suite('ChatUrlFetchingPatterns', () => {
 			const hosts = ['x.bücher.example.test', 'x.xn--bcher-kva.example.test'];
 
 			assert.deepStrictEqual(
-				patterns.map(pattern => hosts.map(host => getMatchingPattern(URI.parse(`https://${host}/resource`), {
-					[pattern]: false,
-					'https://*.example.test': true,
-				}))),
+				patterns.map(pattern =>
+					hosts.map(host =>
+						getMatchingPattern(URI.parse(`https://${host}/resource`), {
+							[pattern]: false,
+							'https://*.example.test': true
+						})
+					)
+				),
 				patterns.map(pattern => hosts.map(() => pattern))
 			);
 		});
@@ -453,13 +451,7 @@ suite('ChatUrlFetchingPatterns', () => {
 		});
 
 		test('dot segments cannot select an approved path outside the resolved destination', () => {
-			const paths = [
-				'/allowed/../outside',
-				'/allowed/%2e%2e/outside',
-				'/allowed/.\t./outside',
-				'/allowed/.\n./outside',
-				'/allowed/.\r./outside',
-			];
+			const paths = ['/allowed/../outside', '/allowed/%2e%2e/outside', '/allowed/.\t./outside', '/allowed/.\n./outside', '/allowed/.\r./outside'];
 			const approved = { 'https://example.com/allowed/*': true };
 
 			assert.deepStrictEqual(
@@ -483,22 +475,22 @@ suite('ChatUrlFetchingPatterns', () => {
 			const urls = [
 				String.raw`https://evil.example\.github.com/collect`,
 				String.raw`https://evil.example\\.github.com/collect`,
-				String.raw`https://github.com\.evil.example/resource`,
+				String.raw`https://github.com\.evil.example/resource`
 			];
 			const approved = {
 				'https://*.github.com': true,
-				'https://evil.example': true,
+				'https://evil.example': true
 			};
 
 			assert.deepStrictEqual(
 				urls.map(url => ({
 					restricted: getMatchingPattern(URI.parse(url), { 'https://*.github.com': true }),
-					explicitDestination: getMatchingPattern(URI.parse(url), approved),
+					explicitDestination: getMatchingPattern(URI.parse(url), approved)
 				})),
 				[
 					{ restricted: undefined, explicitDestination: 'https://evil.example' },
 					{ restricted: undefined, explicitDestination: 'https://evil.example' },
-					{ restricted: 'https://*.github.com', explicitDestination: 'https://*.github.com' },
+					{ restricted: 'https://*.github.com', explicitDestination: 'https://*.github.com' }
 				]
 			);
 		});
@@ -507,24 +499,20 @@ suite('ChatUrlFetchingPatterns', () => {
 			const encodedSeparators = ['%2F', '%2f', '%5C', '%5c', '%25%32%46', '%25%32%66', '%25%35%43', '%25%35%63'];
 			const approved = {
 				'https://example.com': true,
-				'https://*.example.com': true,
+				'https://*.example.com': true
 			};
 
 			assert.deepStrictEqual(
-				encodedSeparators.map(encodedSeparator => getMatchingPattern(URI.parse(`https://example.com${encodedSeparator}@evil.example/resource`), approved)),
+				encodedSeparators.map(encodedSeparator =>
+					getMatchingPattern(URI.parse(`https://example.com${encodedSeparator}@evil.example/resource`), approved)
+				),
 				encodedSeparators.map(() => undefined)
 			);
 		});
 
 		test('authorityless URL resolves only to a bare wildcard pattern', () => {
 			const url = URI.parse(String.raw`https:\localhost%25%32%66@evil.example/resource`);
-			assert.deepStrictEqual([
-				getMatchingPattern(url, { 'https://localhost': true }),
-				getMatchingPattern(url, { '*': true }),
-			], [
-				undefined,
-				'*',
-			]);
+			assert.deepStrictEqual([getMatchingPattern(url, { 'https://localhost': true }), getMatchingPattern(url, { '*': true })], [undefined, '*']);
 		});
 	});
 });

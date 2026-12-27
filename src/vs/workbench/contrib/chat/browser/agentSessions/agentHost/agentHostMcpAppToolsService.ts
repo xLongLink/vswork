@@ -8,7 +8,15 @@ import { decodeBase64 } from '../../../../../../base/common/buffer.js';
 import { CancellationToken } from '../../../../../../base/common/cancellation.js';
 import { CancellationError, getErrorMessage, isCancellationError } from '../../../../../../base/common/errors.js';
 import { Event } from '../../../../../../base/common/event.js';
-import { Disposable, DisposableMap, DisposableStore, IDisposable, IReference, MutableDisposable, toDisposable } from '../../../../../../base/common/lifecycle.js';
+import {
+	Disposable,
+	DisposableMap,
+	DisposableStore,
+	IDisposable,
+	IReference,
+	MutableDisposable,
+	toDisposable
+} from '../../../../../../base/common/lifecycle.js';
 import { ResourceMap } from '../../../../../../base/common/map.js';
 import { equals } from '../../../../../../base/common/objects.js';
 import { autorun, derivedOpts, IObservable, observableValue, transaction } from '../../../../../../base/common/observable.js';
@@ -80,7 +88,11 @@ function getRetainableMcpAppToolCallIds(chatModel: IChatModel): Set<string> {
 	for (const request of chatModel.getRequests()) {
 		const requestToolCallIds: string[] = [];
 		for (const part of request.response?.response.value ?? []) {
-			if ((part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') && part.toolSpecificData?.kind === 'input' && part.toolSpecificData.mcpAppData) {
+			if (
+				(part.kind === 'toolInvocation' || part.kind === 'toolInvocationSerialized') &&
+				part.toolSpecificData?.kind === 'input' &&
+				part.toolSpecificData.mcpAppData
+			) {
 				requestToolCallIds.push(part.toolCallId);
 			}
 		}
@@ -94,7 +106,11 @@ class McpAppEntry extends Disposable {
 	public references = 0;
 	public readonly retention = this._register(new DisposableStore());
 
-	constructor(public readonly model: ChatMcpAppModel, onDidDisposeChat: Event<void>, dispose: () => void) {
+	constructor(
+		public readonly model: ChatMcpAppModel,
+		onDidDisposeChat: Event<void>,
+		dispose: () => void
+	) {
 		super();
 		this._register(model);
 		this._register(Event.once(onDidDisposeChat)(dispose));
@@ -126,24 +142,26 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 	constructor(
 		@ILanguageModelToolsService private readonly _toolsService: ILanguageModelToolsService,
 		@ILogService private readonly _logService: ILogService,
-		@IChatService private readonly _chatService: IChatService,
+		@IChatService private readonly _chatService: IChatService
 	) {
 		super();
-		this._register(autorun(reader => {
-			const tools = new ResourceMap<Map<string, MCP.Tool>>();
-			for (const app of this._apps.read(reader)) {
-				const sessionResource = this.getToolSessionResource(app.sessionResource);
-				let sessionTools = tools.get(sessionResource);
-				if (!sessionTools) {
-					sessionTools = new Map();
-					tools.set(sessionResource, sessionTools);
+		this._register(
+			autorun(reader => {
+				const tools = new ResourceMap<Map<string, MCP.Tool>>();
+				for (const app of this._apps.read(reader)) {
+					const sessionResource = this.getToolSessionResource(app.sessionResource);
+					let sessionTools = tools.get(sessionResource);
+					if (!sessionTools) {
+						sessionTools = new Map();
+						tools.set(sessionResource, sessionTools);
+					}
+					for (const tool of app.provider.tools.read(reader)) {
+						sessionTools.set(tool.name, tool);
+					}
 				}
-				for (const tool of app.provider.tools.read(reader)) {
-					sessionTools.set(tool.name, tool);
-				}
-			}
-			this._updateTools(tools);
-		}));
+				this._updateTools(tools);
+			})
+		);
 	}
 
 	acquire(renderData: IMcpAppRenderData, toolCallId: string, create: () => ChatMcpAppModel): IReference<ChatMcpAppModel> {
@@ -153,7 +171,9 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 		const key = JSON.stringify([getComparisonKey(renderData.sessionResource), toolCallId]);
 		let entry = this._entries.get(key);
 		if (!entry) {
-			entry = new McpAppEntry(create(), this._chatService.getSession(renderData.sessionResource)?.onDidDispose ?? Event.None, () => this._entries.deleteAndDispose(key));
+			entry = new McpAppEntry(create(), this._chatService.getSession(renderData.sessionResource)?.onDidDispose ?? Event.None, () =>
+				this._entries.deleteAndDispose(key)
+			);
 			this._entries.set(key, entry);
 			entry.references++;
 			this._watchRetention(key, entry, renderData, toolCallId);
@@ -161,12 +181,15 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 			entry.references++;
 		}
 		const acquired = entry;
-		return Object.assign(toDisposable(() => {
-			if (this._entries.get(key) !== acquired || --acquired.references > 0) {
-				return;
-			}
-			this._retainOrDispose(key, acquired, renderData, toolCallId);
-		}), { object: acquired.model });
+		return Object.assign(
+			toDisposable(() => {
+				if (this._entries.get(key) !== acquired || --acquired.references > 0) {
+					return;
+				}
+				this._retainOrDispose(key, acquired, renderData, toolCallId);
+			}),
+			{ object: acquired.model }
+		);
 	}
 
 	private _watchRetention(key: string, entry: McpAppEntry, renderData: IMcpAppRenderData, toolCallId: string): void {
@@ -186,10 +209,12 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 			entry.retention.add(chatModel.onDidChange(watchResponses));
 			watchResponses();
 		}
-		entry.retention.add(autorun(reader => {
-			entry.model.tools.read(reader);
-			reevaluate();
-		}));
+		entry.retention.add(
+			autorun(reader => {
+				entry.model.tools.read(reader);
+				reevaluate();
+			})
+		);
 	}
 
 	private _retainOrDispose(key: string, entry: McpAppEntry, renderData: IMcpAppRenderData, toolCallId: string): void {
@@ -197,8 +222,7 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 			return;
 		}
 		const chatModel = this._chatService.getSession(renderData.sessionResource);
-		const eligible = renderData.kind === 'agentHost'
-			&& !!chatModel && getRetainableMcpAppToolCallIds(chatModel).has(toolCallId);
+		const eligible = renderData.kind === 'agentHost' && !!chatModel && getRetainableMcpAppToolCallIds(chatModel).has(toolCallId);
 		entry.model.setHiddenRetentionEnabled(eligible);
 		if (entry.references === 0 && (!eligible || entry.model.tools.get().length === 0)) {
 			this._entries.deleteAndDispose(key);
@@ -212,7 +236,10 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 		const sequence = this._nextSequence++;
 		this._apps.set([...this._apps.get(), { sessionResource, provider, sequence }], undefined);
 		return toDisposable(() => {
-			this._apps.set(this._apps.get().filter(app => app.sequence !== sequence), undefined);
+			this._apps.set(
+				this._apps.get().filter(app => app.sequence !== sequence),
+				undefined
+			);
 		});
 	}
 
@@ -261,7 +288,7 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 					modelDescription: tool.description ?? displayName,
 					source: ToolDataSource.Internal,
 					inputSchema: tool.inputSchema,
-					sessionResource: entry?.data.sessionResource ?? sessionResource,
+					sessionResource: entry?.data.sessionResource ?? sessionResource
 				};
 				if (entry && equals(entry.data, data)) {
 					continue;
@@ -276,13 +303,16 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 				entry.data = data;
 				entry.registration.value = this._toolsService.registerTool(data, {
 					prepareToolInvocation: async () => ({
-						invocationMessage: localize('mcpAppTool.running', "Running {0}", displayName),
-						pastTenseMessage: localize('mcpAppTool.ran', "Ran {0}", displayName),
+						invocationMessage: localize('mcpAppTool.running', 'Running {0}', displayName),
+						pastTenseMessage: localize('mcpAppTool.ran', 'Ran {0}', displayName)
 					}),
-					invoke: (invocation, _countTokens, _progress, token) => this._invokeTool(sessionResource, name, data.id, invocation, token),
+					invoke: (invocation, _countTokens, _progress, token) => this._invokeTool(sessionResource, name, data.id, invocation, token)
 				});
 			}
-			definitions.set(sessionResource, [...published].map(([name, tool]) => withAgentToolOrigin({ ...toolDataToDefinition(tool.data), name }, 'mcpApp')));
+			definitions.set(
+				sessionResource,
+				[...published].map(([name, tool]) => withAgentToolOrigin({ ...toolDataToDefinition(tool.data), name }, 'mcpApp'))
+			);
 		}
 		this._definitions.set(definitions, undefined);
 	}
@@ -291,14 +321,21 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
-		const provider = this._published.get(sessionResource)?.get(name)?.data.id === id
-			? this._apps.get().findLast(app => isEqual(this.getToolSessionResource(app.sessionResource), sessionResource) && app.provider.tools.get().some(tool => tool.name === name))?.provider
-			: undefined;
+		const provider =
+			this._published.get(sessionResource)?.get(name)?.data.id === id
+				? this._apps
+						.get()
+						.findLast(
+							app =>
+								isEqual(this.getToolSessionResource(app.sessionResource), sessionResource) &&
+								app.provider.tools.get().some(tool => tool.name === name)
+						)?.provider
+				: undefined;
 		if (!provider) {
-			return this._errorResult(localize('mcpAppTool.unavailable', "MCP app tool \"{0}\" is no longer available.", name));
+			return this._errorResult(localize('mcpAppTool.unavailable', 'MCP app tool "{0}" is no longer available.', name));
 		}
 		if (!invocation.parameters || typeof invocation.parameters !== 'object' || Array.isArray(invocation.parameters)) {
-			return this._errorResult(localize('mcpAppTool.invalidInput', "Invalid input for MCP app tool \"{0}\": expected object parameters.", name));
+			return this._errorResult(localize('mcpAppTool.invalidInput', 'Invalid input for MCP app tool "{0}": expected object parameters.', name));
 		}
 		try {
 			const result = await raceCancellationError(provider.callTool(name, invocation.parameters as Record<string, unknown>, token), token);
@@ -314,7 +351,7 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 				throw new CancellationError();
 			}
 			this._logService.warn('[AgentHostMcpAppToolsService] App tool failed', error);
-			return this._errorResult(localize('mcpAppTool.failed', "MCP app tool \"{0}\" failed: {1}", name, getErrorMessage(error)));
+			return this._errorResult(localize('mcpAppTool.failed', 'MCP app tool "{0}" failed: {1}', name, getErrorMessage(error)));
 		}
 	}
 
@@ -336,7 +373,10 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 						content.push({ kind: 'text', value: item.resource.text });
 						errorText.push(item.resource.text);
 					} else {
-						content.push({ kind: 'data', value: { mimeType: item.resource.mimeType ?? 'application/octet-stream', data: decodeBase64(item.resource.blob) } });
+						content.push({
+							kind: 'data',
+							value: { mimeType: item.resource.mimeType ?? 'application/octet-stream', data: decodeBase64(item.resource.blob) }
+						});
 					}
 					break;
 				case 'resource_link':
@@ -349,7 +389,7 @@ export class AgentHostMcpAppToolsService extends Disposable implements IAgentHos
 		}
 		return {
 			content,
-			...(result.isError ? { toolResultError: errorText.join('\n') || localize('mcpAppTool.error', "The MCP app tool returned an error.") } : {}),
+			...(result.isError ? { toolResultError: errorText.join('\n') || localize('mcpAppTool.error', 'The MCP app tool returned an error.') } : {})
 		};
 	}
 

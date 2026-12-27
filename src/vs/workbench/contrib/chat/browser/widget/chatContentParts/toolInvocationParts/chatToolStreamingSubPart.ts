@@ -29,7 +29,7 @@ export class ChatToolStreamingSubPart extends BaseChatToolInvocationSubPart {
 		toolInvocation: IChatToolInvocation,
 		private readonly context: IChatContentPartRenderContext,
 		private readonly renderer: IMarkdownRenderer,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super(toolInvocation);
 
@@ -50,56 +50,58 @@ export class ChatToolStreamingSubPart extends BaseChatToolInvocationSubPart {
 		}
 
 		// Observe streaming message changes
-		this._register(autorun(reader => {
-			const currentState = toolInvocation.state.read(reader);
-			if (currentState.type !== IChatToolInvocation.StateKind.Streaming) {
-				// State changed - clear the container DOM before triggering re-render
-				// This prevents the old streaming message from lingering
-				dom.clearNode(container);
-				this._onNeedsRerender.fire();
-				return;
-			}
+		this._register(
+			autorun(reader => {
+				const currentState = toolInvocation.state.read(reader);
+				if (currentState.type !== IChatToolInvocation.StateKind.Streaming) {
+					// State changed - clear the container DOM before triggering re-render
+					// This prevents the old streaming message from lingering
+					dom.clearNode(container);
+					this._onNeedsRerender.fire();
+					return;
+				}
 
-			// Read the streaming message
-			const streamingMessage = currentState.streamingMessage.read(reader);
-			const displayMessage = streamingMessage ?? toolInvocation.invocationMessage;
+				// Read the streaming message
+				const streamingMessage = currentState.streamingMessage.read(reader);
+				const displayMessage = streamingMessage ?? toolInvocation.invocationMessage;
 
-			// Don't render anything if there's no meaningful content
-			const messageText = typeof displayMessage === 'string' ? displayMessage : displayMessage.value;
-			const isHidden = isImageGenerationToolInvocation(toolInvocation) || !messageText || messageText.trim().length === 0;
-			this.isHidden.set(isHidden, undefined);
-			if (isHidden) {
-				dom.clearNode(container);
-				return;
-			}
+				// Don't render anything if there's no meaningful content
+				const messageText = typeof displayMessage === 'string' ? displayMessage : displayMessage.value;
+				const isHidden = isImageGenerationToolInvocation(toolInvocation) || !messageText || messageText.trim().length === 0;
+				this.isHidden.set(isHidden, undefined);
+				if (isHidden) {
+					dom.clearNode(container);
+					return;
+				}
 
-			const content: IMarkdownString = typeof displayMessage === 'string'
-				? new MarkdownString().appendText(displayMessage)
-				: displayMessage;
+				const content: IMarkdownString = typeof displayMessage === 'string' ? new MarkdownString().appendText(displayMessage) : displayMessage;
 
-			const progressMessage: IChatProgressMessage = {
-				kind: 'progressMessage',
-				content
-			};
+				const progressMessage: IChatProgressMessage = {
+					kind: 'progressMessage',
+					content
+				};
 
-			// Tool calls grouped under a thinking part rely on the thinking header for the working
-			// indicator, so their rows stay static; standalone streaming rows shimmer instead.
-			const shimmer = !toolInvocation.isAttachedToThinking;
-			const part = reader.store.add(this.instantiationService.createInstance(
-				ChatProgressContentPart,
-				progressMessage,
-				this.renderer,
-				this.context,
-				shimmer ? true : undefined,
-				true,
-				this.getProgressIcon(),
-				toolInvocation,
-				shimmer,
-				undefined,
-			));
+				// Tool calls grouped under a thinking part rely on the thinking header for the working
+				// indicator, so their rows stay static; standalone streaming rows shimmer instead.
+				const shimmer = !toolInvocation.isAttachedToThinking;
+				const part = reader.store.add(
+					this.instantiationService.createInstance(
+						ChatProgressContentPart,
+						progressMessage,
+						this.renderer,
+						this.context,
+						shimmer ? true : undefined,
+						true,
+						this.getProgressIcon(),
+						toolInvocation,
+						shimmer,
+						undefined
+					)
+				);
 
-			dom.reset(container, part.domNode);
-		}));
+				dom.reset(container, part.domNode);
+			})
+		);
 
 		return container;
 	}

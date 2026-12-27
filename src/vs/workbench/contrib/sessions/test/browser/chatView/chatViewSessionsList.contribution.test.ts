@@ -12,7 +12,13 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/
 import { isIMenuItem, MenuId, MenuRegistry } from '../../../../../../platform/actions/common/actions.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { SESSIONS_LIST_INBOX_ENABLED_SETTING } from '../../../common/sessionConfig.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationOverrides, IConfigurationService, IConfigurationValue } from '../../../../../../platform/configuration/common/configuration.js';
+import {
+	ConfigurationTarget,
+	IConfigurationChangeEvent,
+	IConfigurationOverrides,
+	IConfigurationService,
+	IConfigurationValue
+} from '../../../../../../platform/configuration/common/configuration.js';
 import { IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../../../platform/instantiation/common/instantiation.js';
 import { SyncDescriptor } from '../../../../../../platform/instantiation/common/descriptors.js';
@@ -22,7 +28,14 @@ import { Registry } from '../../../../../../platform/registry/common/platform.js
 import { IWorkspaceContextService } from '../../../../../../platform/workspace/common/workspace.js';
 import { ViewPane } from '../../../../../browser/parts/views/viewPane.js';
 import { ViewPaneContainer } from '../../../../../browser/parts/views/viewPaneContainer.js';
-import { Extensions as ViewExtensions, IViewContainersRegistry, IViewDescriptor, IViewsRegistry, ViewContainer, ViewContainerLocation } from '../../../../../common/views.js';
+import {
+	Extensions as ViewExtensions,
+	IViewContainersRegistry,
+	IViewDescriptor,
+	IViewsRegistry,
+	ViewContainer,
+	ViewContainerLocation
+} from '../../../../../common/views.js';
 import { IWorkbenchEnvironmentService } from '../../../../../services/environment/common/environmentService.js';
 import { ISessionHost } from '../../../../../services/sessions/browser/sessionHost.js';
 import { IWorkbenchLayoutService } from '../../../../../services/layout/browser/layoutService.js';
@@ -38,8 +51,17 @@ import { extUri } from '../../../../../../base/common/resources.js';
 import { URI } from '../../../../../../base/common/uri.js';
 import { IUriIdentityService } from '../../../../../../platform/uriIdentity/common/uriIdentity.js';
 import { IChat, ISession, SessionStatus } from '../../../../../services/sessions/common/session.js';
-import { EditorWindowMainSessionHost, EditorWindowShownChatService, IEditorWindowShownChatService } from '../../../browser/agentsView/editorWindowMainSessionHost.js';
-import { ChatConfiguration, getDefaultNewChatSessionTypeAndReason, OPEN_AGENTS_WINDOW_COMMAND_ID, OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID } from '../../../../chat/common/constants.js';
+import {
+	EditorWindowMainSessionHost,
+	EditorWindowShownChatService,
+	IEditorWindowShownChatService
+} from '../../../browser/agentsView/editorWindowMainSessionHost.js';
+import {
+	ChatConfiguration,
+	getDefaultNewChatSessionTypeAndReason,
+	OPEN_AGENTS_WINDOW_COMMAND_ID,
+	OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID
+} from '../../../../chat/common/constants.js';
 import { IChatSessionsService, localChatSessionType, SessionType } from '../../../../chat/common/chatSessionsService.js';
 import { MockChatSessionsService } from '../../../../chat/test/common/mockChatSessionsService.js';
 import { TestContextService, TestStorageService } from '../../../../../test/common/workbenchTestServices.js';
@@ -54,9 +76,18 @@ import { ILocalChatAvailabilityService, LocalChatAvailabilityService } from '../
 import { Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../../platform/configuration/common/configurationRegistry.js';
 import { Menus } from '../../../browser/menus.js';
 import { SessionsList } from '../../../browser/views/sessionsList.js';
-import { SessionGroupToolbarMenuId, SessionItemContextMenuId, SessionSectionToolbarMenuId, SessionsGrouping } from '../../../browser/views/sessionsListCommon.js';
+import {
+	SessionGroupToolbarMenuId,
+	SessionItemContextMenuId,
+	SessionSectionToolbarMenuId,
+	SessionsGrouping
+} from '../../../browser/views/sessionsListCommon.js';
 import { ISessionChange, ISessionsManagementService } from '../../../common/sessionsManagement.js';
-import { EditorWindowSessionsPresenterService, IEditorWindowSessionsPresenter, IEditorWindowSessionsPresenterService } from '../../../browser/editorWindow/editorWindowSessionsPresenter.js';
+import {
+	EditorWindowSessionsPresenterService,
+	IEditorWindowSessionsPresenter,
+	IEditorWindowSessionsPresenterService
+} from '../../../browser/editorWindow/editorWindowSessionsPresenter.js';
 import { EditorWindowSessionsService } from '../../../browser/agentsView/editorWindowSessionsService.js';
 import { ISessionsProvidersService } from '../../../browser/sessionsProvidersService.js';
 import { ChatViewSessionsListProvider } from '../../../browser/agentsView/chatViewSessionsList.js';
@@ -79,27 +110,36 @@ function sessionItemMenuItems(): number {
 }
 
 /** The pane of the Chat view, as the chat contributions register it: unless they are loaded, a stand-in. */
-class ChatViewPaneStandIn extends ViewPane { }
+class ChatViewPaneStandIn extends ViewPane {}
 
 /** A configuration whose workspace can override a user setting, which it reports as the user's and the workspace's values. */
 class WorkspaceConfigurationService extends TestConfigurationService {
 	readonly workspaceValues = new Map<string, unknown>();
 
 	override getValue<T>(arg1?: string | IConfigurationOverrides, arg2?: IConfigurationOverrides): T | undefined {
-		return typeof arg1 === 'string' && this.workspaceValues.has(arg1) ? this.workspaceValues.get(arg1) as T : super.getValue<T>(arg1, arg2);
+		return typeof arg1 === 'string' && this.workspaceValues.has(arg1) ? (this.workspaceValues.get(arg1) as T) : super.getValue<T>(arg1, arg2);
 	}
 
 	override inspect<T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<T> {
 		const userValue = super.getValue<T>(key, overrides);
-		return { ...super.inspect<T>(key, overrides), value: this.getValue<T>(key), userValue, userLocalValue: userValue, workspaceValue: this.workspaceValues.get(key) as T | undefined };
+		return {
+			...super.inspect<T>(key, overrides),
+			value: this.getValue<T>(key),
+			userValue,
+			userLocalValue: userValue,
+			workspaceValue: this.workspaceValues.get(key) as T | undefined
+		};
 	}
 }
 
 // The private keys under which the Chat view's list stores its grouping, which these tests write as its windows would
-const CHAT_KEYS = { grouping: 'chatViewSessionsList.grouping', nonInboxGrouping: 'chatViewSessionsList.nonInboxGrouping', inboxLeft: { key: 'chatViewSessionsList.inboxLeft' } };
+const CHAT_KEYS = {
+	grouping: 'chatViewSessionsList.grouping',
+	nonInboxGrouping: 'chatViewSessionsList.nonInboxGrouping',
+	inboxLeft: { key: 'chatViewSessionsList.inboxLeft' }
+};
 
 suite('ChatViewSessionsGate', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	// The Chat view and its container are registered by the chat contributions: unless they are loaded, stand-ins
@@ -107,7 +147,12 @@ suite('ChatViewSessionsGate', () => {
 	setup(() => {
 		const viewContainersRegistry = Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry);
 		const viewsRegistry = Registry.as<IViewsRegistry>(ViewExtensions.ViewsRegistry);
-		const container = viewContainersRegistry.get(ChatViewContainerId) ? undefined : viewContainersRegistry.registerViewContainer({ id: ChatViewContainerId, title: { value: 'Chat', original: 'Chat' }, ctorDescriptor: new SyncDescriptor(ViewPaneContainer) }, ViewContainerLocation.AuxiliaryBar);
+		const container = viewContainersRegistry.get(ChatViewContainerId)
+			? undefined
+			: viewContainersRegistry.registerViewContainer(
+					{ id: ChatViewContainerId, title: { value: 'Chat', original: 'Chat' }, ctorDescriptor: new SyncDescriptor(ViewPaneContainer) },
+					ViewContainerLocation.AuxiliaryBar
+				);
 		let view: IViewDescriptor | undefined;
 		if (!viewsRegistry.getView(ChatViewId)) {
 			view = { id: ChatViewId, name: { value: 'Chat', original: 'Chat' }, ctorDescriptor: new SyncDescriptor(ChatViewPaneStandIn) };
@@ -146,7 +191,12 @@ suite('ChatViewSessionsGate', () => {
 	let currentProfile: { id: string };
 	let profileChange: Emitter<DidChangeUserDataProfileEvent>;
 
-	function createGate(enabled: boolean, remoteAuthority?: string, configuration?: Record<string, unknown>, stub?: (instantiationService: TestInstantiationService) => void): ChatViewSessionsGate {
+	function createGate(
+		enabled: boolean,
+		remoteAuthority?: string,
+		configuration?: Record<string, unknown>,
+		stub?: (instantiationService: TestInstantiationService) => void
+	): ChatViewSessionsGate {
 		providers = 0;
 		runtimeHolds = 0;
 		sessionsOnlyAsked = 0;
@@ -160,38 +210,89 @@ suite('ChatViewSessionsGate', () => {
 		instantiationService.stub(IViewsService, upcastPartial<IViewsService>({ onDidChangeViewVisibility: viewVisibility.event, isViewVisible: () => false }));
 		instantiationService.stub(IWorkbenchEnvironmentService, upcastPartial<IWorkbenchEnvironmentService>({ remoteAuthority }));
 		instantiationService.stub(ISessionsViewLocator, upcastPartial<ISessionsViewLocator>({ onDidChange: Event.None, getEmbeddedView: () => undefined }));
-		instantiationService.stub(IChatViewSessionsListService, new ChatViewSessionsListService(configurationService, upcastPartial<IWorkbenchEnvironmentService>({ remoteAuthority, isSessionsWindow: false }), new NullAgentsModeService()));
+		instantiationService.stub(
+			IChatViewSessionsListService,
+			new ChatViewSessionsListService(
+				configurationService,
+				upcastPartial<IWorkbenchEnvironmentService>({ remoteAuthority, isSessionsWindow: false }),
+				new NullAgentsModeService()
+			)
+		);
 		contextKeyService = new MockContextKeyService();
 		instantiationService.stub(IContextKeyService, contextKeyService);
-		instantiationService.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({
-			replaced,
-			chatViewHosts,
-			shownSession: constObservable(undefined),
-			sessionsOnly: derived(reader => replaced.read(reader) && !chatViewHosts.read(reader)),
-			register: contribution => {
-				const list = contribution.sessionsList ? 1 : 0;
-				const sessionsOnly = contribution.sessionsOnly ? 1 : 0;
-				providers += list;
-				sessionsOnlyAsked += sessionsOnly;
-				return toDisposable(() => { providers -= list; sessionsOnlyAsked -= sessionsOnly; });
-			},
-		}));
+		instantiationService.stub(
+			IChatViewHostService,
+			upcastPartial<IChatViewHostService>({
+				replaced,
+				chatViewHosts,
+				shownSession: constObservable(undefined),
+				sessionsOnly: derived(reader => replaced.read(reader) && !chatViewHosts.read(reader)),
+				register: contribution => {
+					const list = contribution.sessionsList ? 1 : 0;
+					const sessionsOnly = contribution.sessionsOnly ? 1 : 0;
+					providers += list;
+					sessionsOnlyAsked += sessionsOnly;
+					return toDisposable(() => {
+						providers -= list;
+						sessionsOnlyAsked -= sessionsOnly;
+					});
+				}
+			})
+		);
 		// Held by other features only, such as opening the Chat view's chats in the chat part
 		instantiationService.stub(ILocalChatAvailabilityService, disposables.add(new LocalChatAvailabilityService()));
-		instantiationService.stub(IEditorWindowSessionsRuntime, upcastPartial<IEditorWindowSessionsRuntime>({ enable: () => { runtimeHolds++; return toDisposable(() => runtimeHolds--); } }));
-		instantiationService.stub(IEditorWindowSessionsPresenterService, upcastPartial<IEditorWindowSessionsPresenterService>({ presenter: constObservable(upcastPartial<IEditorWindowSessionsPresenter>({ openChat: async session => { opened.push(session.sessionId); } })) }));
-		instantiationService.stub(IWorkspaceContextService, upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, onDidChangeWorkbenchScope: Event.None, getWorkbenchScope: () => URI.file('/workspace'), getWorkspace: () => upcastPartial<ReturnType<IWorkspaceContextService['getWorkspace']>>({ folders: [] }) }));
+		instantiationService.stub(
+			IEditorWindowSessionsRuntime,
+			upcastPartial<IEditorWindowSessionsRuntime>({
+				enable: () => {
+					runtimeHolds++;
+					return toDisposable(() => runtimeHolds--);
+				}
+			})
+		);
+		instantiationService.stub(
+			IEditorWindowSessionsPresenterService,
+			upcastPartial<IEditorWindowSessionsPresenterService>({
+				presenter: constObservable(
+					upcastPartial<IEditorWindowSessionsPresenter>({
+						openChat: async session => {
+							opened.push(session.sessionId);
+						}
+					})
+				)
+			})
+		);
+		instantiationService.stub(
+			IWorkspaceContextService,
+			upcastPartial<IWorkspaceContextService>({
+				onDidChangeWorkspaceFolders: Event.None,
+				onDidChangeWorkbenchScope: Event.None,
+				getWorkbenchScope: () => URI.file('/workspace'),
+				getWorkspace: () => upcastPartial<ReturnType<IWorkspaceContextService['getWorkspace']>>({ folders: [] })
+			})
+		);
 		instantiationService.stub(ISessionHost, upcastPartial<ISessionHost>({}));
 		instantiationService.stub(IEditorWindowShownChatService, new EditorWindowShownChatService());
 		instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({}));
 		instantiationService.stub(IUriIdentityService, upcastPartial<IUriIdentityService>({ extUri }));
-		instantiationService.stub(IWorkbenchLayoutService, upcastPartial<IWorkbenchLayoutService>({ onDidChangePartVisibility: Event.None, isVisible: () => false }));
+		instantiationService.stub(
+			IWorkbenchLayoutService,
+			upcastPartial<IWorkbenchLayoutService>({ onDidChangePartVisibility: Event.None, isVisible: () => false })
+		);
 		instantiationService.stub(ILifecycleService, upcastPartial<ILifecycleService>({ when: () => Promise.resolve() }));
 		instantiationService.stub(IStorageService, disposables.add(new TestStorageService()));
 		currentProfile = { id: 'default' };
 		const profile = currentProfile;
 		profileChange = disposables.add(new Emitter<DidChangeUserDataProfileEvent>());
-		instantiationService.stub(IUserDataProfileService, upcastPartial<IUserDataProfileService>({ get currentProfile() { return upcastPartial<IUserDataProfile>(profile); }, onDidChangeCurrentProfile: profileChange.event }));
+		instantiationService.stub(
+			IUserDataProfileService,
+			upcastPartial<IUserDataProfileService>({
+				get currentProfile() {
+					return upcastPartial<IUserDataProfile>(profile);
+				},
+				onDidChangeCurrentProfile: profileChange.event
+			})
+		);
 		stub?.(instantiationService);
 		return disposables.add(instantiationService.createInstance(ChatViewSessionsGate));
 	}
@@ -199,7 +300,13 @@ suite('ChatViewSessionsGate', () => {
 	/** Changes `key` to `value` in the configuration service of the gate created last, as a user would. */
 	function change(key: string, value: boolean): void {
 		configurationService.setUserConfiguration(key, value);
-		configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (affected: string) => affected === key, affectedKeys: new Set([key]), source: ConfigurationTarget.USER }));
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			upcastPartial<IConfigurationChangeEvent>({
+				affectsConfiguration: (affected: string) => affected === key,
+				affectedKeys: new Set([key]),
+				source: ConfigurationTarget.USER
+			})
+		);
 	}
 
 	/**
@@ -209,18 +316,30 @@ suite('ChatViewSessionsGate', () => {
 	function switchProfile(id: string, enabled: boolean): void {
 		const previous = upcastPartial<IUserDataProfile>({ id: currentProfile.id });
 		currentProfile.id = id;
-		profileChange.fire({ previous, profile: upcastPartial<IUserDataProfile>({ id }), join: () => { } });
+		profileChange.fire({ previous, profile: upcastPartial<IUserDataProfile>({ id }), join: () => {} });
 		const key = ChatConfiguration.ChatViewSessionsListEnabled;
 		if (configurationService.inspect<boolean>(key).userValue !== enabled) {
 			configurationService.setUserConfiguration(key, enabled);
-			configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (affected: string) => affected === key, affectedKeys: new Set([key]), source: ConfigurationTarget.WORKSPACE }));
+			configurationService.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({
+					affectsConfiguration: (affected: string) => affected === key,
+					affectedKeys: new Set([key]),
+					source: ConfigurationTarget.WORKSPACE
+				})
+			);
 		}
 	}
 
 	/** Overrides `key` with `value` in the workspace of the gate created last, leaving the user's value as it is. */
 	function changeInWorkspace(key: string, value: boolean): void {
 		configurationService.workspaceValues.set(key, value);
-		configurationService.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (affected: string) => affected === key, affectedKeys: new Set([key]), source: ConfigurationTarget.WORKSPACE }));
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			upcastPartial<IConfigurationChangeEvent>({
+				affectsConfiguration: (affected: string) => affected === key,
+				affectedKeys: new Set([key]),
+				source: ConfigurationTarget.WORKSPACE
+			})
+		);
 	}
 
 	/** The views of the Chat view container, which it keeps, the view containers of its own, which it registers none of, and whether local chats are on by default, which it leaves as they are. */
@@ -229,19 +348,23 @@ suite('ChatViewSessionsGate', () => {
 		const chatViewContainer = Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).get(ChatViewContainerId)!;
 		return {
 			chatContainerViews: viewsRegistry.getViews(chatViewContainer).map(view => view.id),
-			agentsContainers: Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).all.filter(container => container.id === 'workbench.view.agents').length,
-			localChatDefault: Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).getConfigurationDefaultsOverrides().get(ChatConfiguration.EditorLocalAgentEnabled)?.value,
+			agentsContainers: Registry.as<IViewContainersRegistry>(ViewExtensions.ViewContainersRegistry).all.filter(
+				container => container.id === 'workbench.view.agents'
+			).length,
+			localChatDefault: Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration)
+				.getConfigurationDefaultsOverrides()
+				.get(ChatConfiguration.EditorLocalAgentEnabled)?.value
 		};
 	}
 
 	test('reads only its settings and registers nothing but the accessibility help of the list while the setting is off', () => {
 		const reads: string[] = [];
-		const configurationService = new class extends TestConfigurationService {
+		const configurationService = new (class extends TestConfigurationService {
 			override getValue<T>(arg1?: string | IConfigurationOverrides, arg2?: IConfigurationOverrides): T | undefined {
 				reads.push(String(arg1));
 				return super.getValue<T>(arg1, arg2);
 			}
-		}({ [ChatConfiguration.ChatViewSessionsListEnabled]: false });
+		})({ [ChatConfiguration.ChatViewSessionsListEnabled]: false });
 		const before = registered();
 		const environmentService = upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false });
 		// With the setting off, the gate creates nothing but the accessibility help of the list and the stored grouping it leaves
@@ -256,12 +379,34 @@ suite('ChatViewSessionsGate', () => {
 				if (ctor !== ChatViewSessionsListAccessibilityHelp) {
 					throw new Error(`created ${ctor.name}`);
 				}
-				return new ChatViewSessionsListAccessibilityHelp(upcastPartial<IViewsService>({}), upcastPartial<ISessionsViewLocator>({}), new TestConfigurationService());
-			}) as IInstantiationService['createInstance'],
+				return new ChatViewSessionsListAccessibilityHelp(
+					upcastPartial<IViewsService>({}),
+					upcastPartial<ISessionsViewLocator>({}),
+					new TestConfigurationService()
+				);
+			}) as IInstantiationService['createInstance']
 		});
-		disposables.add(new ChatViewSessionsGate(configurationService, instantiationService, environmentService, new ChatViewSessionsListService(configurationService, environmentService, new NullAgentsModeService()), upcastPartial<IUserDataProfileService>({ currentProfile: upcastPartial<IUserDataProfile>({ id: 'default' }), onDidChangeCurrentProfile: Event.None })));
+		disposables.add(
+			new ChatViewSessionsGate(
+				configurationService,
+				instantiationService,
+				environmentService,
+				new ChatViewSessionsListService(configurationService, environmentService, new NullAgentsModeService()),
+				upcastPartial<IUserDataProfileService>({
+					currentProfile: upcastPartial<IUserDataProfile>({ id: 'default' }),
+					onDidChangeCurrentProfile: Event.None
+				})
+			)
+		);
 
-		assert.deepStrictEqual({ ...registered(), reads: [...new Set(reads)], created }, { ...before, reads: [ChatConfiguration.ChatViewSessionsListEnabled], created: ['ChatViewSessionsListAccessibilityHelp', 'ChatViewSessionsGroupingState'] });
+		assert.deepStrictEqual(
+			{ ...registered(), reads: [...new Set(reads)], created },
+			{
+				...before,
+				reads: [ChatConfiguration.ChatViewSessionsListEnabled],
+				created: ['ChatViewSessionsListAccessibilityHelp', 'ChatViewSessionsGroupingState']
+			}
+		);
 	});
 
 	test('gives the Chat view its sessions list, showing only the sessions while a host replaces it, holding the sessions providers, and the actions of the list only once it shows, while the setting is on', () => {
@@ -271,10 +416,13 @@ suite('ChatViewSessionsGate', () => {
 		const whileOn = { ...registered(), providers, sessionsOnlyAsked, runtimeHolds, listActionsBeforeShown: sessionItemMenuItems() - listActionsBefore };
 		gate.dispose();
 
-		assert.deepStrictEqual({ whileOn, afterDispose: { ...registered(), providers, sessionsOnlyAsked, runtimeHolds } }, {
-			whileOn: { ...before, providers: 1, sessionsOnlyAsked: 1, runtimeHolds: 1, listActionsBeforeShown: 0 },
-			afterDispose: { ...before, providers: 0, sessionsOnlyAsked: 0, runtimeHolds: 0 },
-		});
+		assert.deepStrictEqual(
+			{ whileOn, afterDispose: { ...registered(), providers, sessionsOnlyAsked, runtimeHolds } },
+			{
+				whileOn: { ...before, providers: 1, sessionsOnlyAsked: 1, runtimeHolds: 1, listActionsBeforeShown: 0 },
+				afterDispose: { ...before, providers: 0, sessionsOnlyAsked: 0, runtimeHolds: 0 }
+			}
+		);
 	});
 
 	test('leaves new local chats to the local chat setting while the setting is on', () => {
@@ -286,7 +434,10 @@ suite('ChatViewSessionsGate', () => {
 			service.stub(IChatSessionsService, chatSessionsService);
 			service.stub(IStorageService, disposables.add(new TestStorageService()));
 			service.stub(IWorkspaceContextService, new TestContextService());
-			service.stub(IAgentHostEnablementService, upcastPartial<IAgentHostEnablementService>({ enabled: constObservable(true), managedSandboxEnforced: constObservable(false) }));
+			service.stub(
+				IAgentHostEnablementService,
+				upcastPartial<IAgentHostEnablementService>({ enabled: constObservable(true), managedSandboxEnforced: constObservable(false) })
+			);
 			service.stub(IManagedSettingsService, new NullManagedSettingsService());
 		});
 		const newChatType = () => instantiationService.invokeFunction(accessor => getDefaultNewChatSessionTypeAndReason(accessor).sessionType);
@@ -299,34 +450,47 @@ suite('ChatViewSessionsGate', () => {
 	});
 
 	test('registers the accessibility help of the list and of its Undo notice as the window starts, also with the setting off, so that the help that the window installs then opens in the list once the setting turns on', () => {
-		const helps = () => AccessibleViewRegistry.getImplementations().map(help => help.name).filter(name => name === 'chatViewSessionsList' || name === 'sessions-list-notification').sort();
+		const helps = () =>
+			AccessibleViewRegistry.getImplementations()
+				.map(help => help.name)
+				.filter(name => name === 'chatViewSessionsList' || name === 'sessions-list-notification')
+				.sort();
 		// The Agents window's list, which other tests load, may hold the Undo notice's help for good
 		const before = helps();
 		const gate = createGate(false);
 		// What the window's accessibility help installs, once, after the window starts
 		const installed = [...AccessibleViewRegistry.getImplementations()];
 		change(ChatConfiguration.ChatViewSessionsListEnabled, true);
-		const inList = { getValue: <T>(key: string) => ({ [FocusedViewContext.key]: ChatViewId, [InSessionsViewContext.key]: true } as Record<string, unknown>)[key] as T };
-		const opens = installed.filter(help => help.type === AccessibleViewType.Help && help.when?.evaluate(inList)).sort((a, b) => b.priority - a.priority)[0]?.name;
+		const inList = {
+			getValue: <T>(key: string) => (({ [FocusedViewContext.key]: ChatViewId, [InSessionsViewContext.key]: true }) as Record<string, unknown>)[key] as T
+		};
+		const opens = installed
+			.filter(help => help.type === AccessibleViewType.Help && help.when?.evaluate(inList))
+			.sort((a, b) => b.priority - a.priority)[0]?.name;
 		const registeredHelps = helps();
 		gate.dispose();
 
-		assert.deepStrictEqual({ registeredHelps, opens, afterDispose: helps() }, { registeredHelps: ['chatViewSessionsList', 'sessions-list-notification'], opens: 'chatViewSessionsList', afterDispose: before });
+		assert.deepStrictEqual(
+			{ registeredHelps, opens, afterDispose: helps() },
+			{ registeredHelps: ['chatViewSessionsList', 'sessions-list-notification'], opens: 'chatViewSessionsList', afterDispose: before }
+		);
 	});
 
-	test('the list tells screen readers how to open its accessibility help while the Chat view\'s verbosity setting is on, following the setting and the keybindings', () => {
+	test(`the list tells screen readers how to open its accessibility help while the Chat view's verbosity setting is on, following the setting and the keybindings`, () => {
 		const configuration = new TestConfigurationService({ [AccessibilityVerbositySettingId.Chat]: true });
 		const keybindingsChanged = disposables.add(new Emitter<void>());
 		let keybinding: string | undefined = 'Alt+F1';
 		const keybindingService = upcastPartial<IKeybindingService>({
-			lookupKeybinding: () => keybinding ? upcastPartial<ResolvedKeybinding>({ getAriaLabel: () => keybinding! }) : undefined,
-			onDidUpdateKeybindings: keybindingsChanged.event,
+			lookupKeybinding: () => (keybinding ? upcastPartial<ResolvedKeybinding>({ getAriaLabel: () => keybinding! }) : undefined),
+			onDidUpdateKeybindings: keybindingsChanged.event
 		});
 		const descriptions: (string | undefined)[] = [];
 		const hint = new ChatViewSessionsListHelpHint({ setAriaDescription: description => descriptions.push(description) }, configuration, keybindingService);
 		const setVerbosity = (value: boolean) => {
 			configuration.setUserConfiguration(AccessibilityVerbositySettingId.Chat, value);
-			configuration.onDidChangeConfigurationEmitter.fire(upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (key: string) => key === AccessibilityVerbositySettingId.Chat }));
+			configuration.onDidChangeConfigurationEmitter.fire(
+				upcastPartial<IConfigurationChangeEvent>({ affectsConfiguration: (key: string) => key === AccessibilityVerbositySettingId.Chat })
+			);
 		};
 		setVerbosity(false);
 		setVerbosity(true);
@@ -343,7 +507,7 @@ suite('ChatViewSessionsGate', () => {
 			undefined,
 			'Press Alt+F1 for accessibility help.',
 			'Press Ctrl+K Ctrl+H for accessibility help.',
-			undefined,
+			undefined
 		]);
 	});
 
@@ -351,7 +515,18 @@ suite('ChatViewSessionsGate', () => {
 		const focused: string[] = [];
 		const instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(IViewsService, upcastPartial<IViewsService>({ getViewWithId: () => null }));
-		instantiationService.stub(ISessionsViewLocator, upcastPartial<ISessionsViewLocator>({ onDidChange: Event.None, getEmbeddedView: () => upcastPartial<SessionsView>({ focus: () => { focused.push('list'); } }) }));
+		instantiationService.stub(
+			ISessionsViewLocator,
+			upcastPartial<ISessionsViewLocator>({
+				onDidChange: Event.None,
+				getEmbeddedView: () =>
+					upcastPartial<SessionsView>({
+						focus: () => {
+							focused.push('list');
+						}
+					})
+			})
+		);
 		const configurationService = new TestConfigurationService();
 		instantiationService.stub(IConfigurationService, configurationService);
 		const help = instantiationService.createInstance(ChatViewSessionsListAccessibilityHelp);
@@ -363,30 +538,44 @@ suite('ChatViewSessionsGate', () => {
 		const withInboxContent = disposables.add(inboxHelp()).provideContent();
 		const withInbox = withInboxContent.includes('Toggle Inbox');
 		// Tab reaches the title's toolbar, whose actions the arrow keys move between
-		const toolbarKeys = withInboxContent.includes('Press Tab to move into the title\'s toolbar, then the Left Arrow and Right Arrow keys to reach Toggle Inbox, or More Actions');
+		const toolbarKeys = withInboxContent.includes(
+			`Press Tab to move into the title's toolbar, then the Left Arrow and Right Arrow keys to reach Toggle Inbox, or More Actions`
+		);
 
-		const shows = (view: string, inList: boolean, sessionsWindow = false, noticeFocused = false) => help.when?.evaluate({
-			getValue: <T>(key: string) => ({ [FocusedViewContext.key]: view, [InSessionsViewContext.key]: inList, [IsSessionsWindowContext.key]: sessionsWindow, [SessionsListNotificationFocused.key]: noticeFocused } as Record<string, unknown>)[key] as T,
-		});
-		assert.deepStrictEqual({
-			inList: shows(ChatViewId, true),
-			inChat: shows(ChatViewId, false),
-			onUndoNotice: shows(ChatViewId, true, false, true),
-			inAgentsWindow: shows(ChatViewId, true, true),
-			inAgentsView: shows(SessionsViewId, false),
-			verbosity: provider.verbositySettingKey,
-			focused,
-			inboxHelp: { withoutInbox, withInbox, toolbarKeys },
-		}, {
-			inList: true,
-			inChat: false,
-			onUndoNotice: false,
-			inAgentsWindow: false,
-			inAgentsView: false,
-			verbosity: AccessibilityVerbositySettingId.Chat,
-			focused: ['list'],
-			inboxHelp: { withoutInbox: false, withInbox: true, toolbarKeys: true },
-		});
+		const shows = (view: string, inList: boolean, sessionsWindow = false, noticeFocused = false) =>
+			help.when?.evaluate({
+				getValue: <T>(key: string) =>
+					(
+						({
+							[FocusedViewContext.key]: view,
+							[InSessionsViewContext.key]: inList,
+							[IsSessionsWindowContext.key]: sessionsWindow,
+							[SessionsListNotificationFocused.key]: noticeFocused
+						}) as Record<string, unknown>
+					)[key] as T
+			});
+		assert.deepStrictEqual(
+			{
+				inList: shows(ChatViewId, true),
+				inChat: shows(ChatViewId, false),
+				onUndoNotice: shows(ChatViewId, true, false, true),
+				inAgentsWindow: shows(ChatViewId, true, true),
+				inAgentsView: shows(SessionsViewId, false),
+				verbosity: provider.verbositySettingKey,
+				focused,
+				inboxHelp: { withoutInbox, withInbox, toolbarKeys }
+			},
+			{
+				inList: true,
+				inChat: false,
+				onUndoNotice: false,
+				inAgentsWindow: false,
+				inAgentsView: false,
+				verbosity: AccessibilityVerbositySettingId.Chat,
+				focused: ['list'],
+				inboxHelp: { withoutInbox: false, withInbox: true, toolbarKeys: true }
+			}
+		);
 	});
 
 	test('follows the setting live: turning it on registers the sessions list, and turning it off registers none of it again, without a reload', () => {
@@ -404,13 +593,20 @@ suite('ChatViewSessionsGate', () => {
 		const offState = { ...before, providers: 0, runtimeHolds: 0 };
 		const onState = { ...before, providers: 1, runtimeHolds: 1, sessionsOnlyKey: false };
 		// The context key, never set before it first turns on, is reset to its default as it turns off
-		assert.deepStrictEqual({ off, on, offAgain, onAgain }, { off: { ...offState, sessionsOnlyKey: undefined }, on: onState, offAgain: { ...offState, sessionsOnlyKey: false }, onAgain: onState });
+		assert.deepStrictEqual(
+			{ off, on, offAgain, onAgain },
+			{ off: { ...offState, sessionsOnlyKey: undefined }, on: onState, offAgain: { ...offState, sessionsOnlyKey: false }, onAgain: onState }
+		);
 	});
 
 	test('a Chat view list left in Inbox is remembered to have left it, keeping the stored Inbox for workspaces that keep the list on, once the list turns off, and the Agents window keeps its Inbox', () => {
 		const storageService = disposables.add(new TestStorageService());
 		const keys = CHAT_KEYS;
-		const stored = () => ({ chat: storageService.get(keys.grouping, StorageScope.PROFILE), left: storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false), agents: storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE) });
+		const stored = () => ({
+			chat: storageService.get(keys.grouping, StorageScope.PROFILE),
+			left: storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false),
+			agents: storageService.get('sessionsViewPane.grouping', StorageScope.PROFILE)
+		});
 		storageService.store(keys.grouping, SessionsGrouping.Inbox, StorageScope.PROFILE, StorageTarget.MACHINE);
 		storageService.store(keys.nonInboxGrouping, SessionsGrouping.Environment, StorageScope.PROFILE, StorageTarget.MACHINE);
 		storageService.store('sessionsViewPane.grouping', SessionsGrouping.Inbox, StorageScope.PROFILE, StorageTarget.USER);
@@ -419,16 +615,27 @@ suite('ChatViewSessionsGate', () => {
 		change(ChatConfiguration.ChatViewSessionsListEnabled, false);
 		const off = stored();
 		// With no list there to leave it, the list opening again reads the grouping Inbox returns to
-		const reopened = new ChatViewSessionsGroupingState(storageService, configurationService).readGrouping([SessionsGrouping.Date, SessionsGrouping.Environment, SessionsGrouping.Inbox], SessionsGrouping.Date).grouping;
+		const reopened = new ChatViewSessionsGroupingState(storageService, configurationService).readGrouping(
+			[SessionsGrouping.Date, SessionsGrouping.Environment, SessionsGrouping.Inbox],
+			SessionsGrouping.Date
+		).grouping;
 
-		assert.deepStrictEqual({ on, off, reopened }, { on: { chat: SessionsGrouping.Inbox, left: false, agents: SessionsGrouping.Inbox }, off: { chat: SessionsGrouping.Inbox, left: true, agents: SessionsGrouping.Inbox }, reopened: SessionsGrouping.Environment });
+		assert.deepStrictEqual(
+			{ on, off, reopened },
+			{
+				on: { chat: SessionsGrouping.Inbox, left: false, agents: SessionsGrouping.Inbox },
+				off: { chat: SessionsGrouping.Inbox, left: true, agents: SessionsGrouping.Inbox },
+				reopened: SessionsGrouping.Environment
+			}
+		);
 	});
 
-	test('windows of one profile keep the Chat view\'s stored Inbox when one starts with the list off or its workspace turns the list off', () => {
+	test(`windows of one profile keep the Chat view's stored Inbox when one starts with the list off or its workspace turns the list off`, () => {
 		const storageService = disposables.add(new TestStorageService());
 		const keys = CHAT_KEYS;
 		// The stored grouping stays Inbox: the flag tells that the windows not keeping the list on left it
-		const stored = () => storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false) ? 'left' : storageService.get(keys.grouping, StorageScope.PROFILE);
+		const stored = () =>
+			storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false) ? 'left' : storageService.get(keys.grouping, StorageScope.PROFILE);
 		storageService.store(keys.grouping, SessionsGrouping.Inbox, StorageScope.PROFILE, StorageTarget.MACHINE);
 		storageService.store(keys.nonInboxGrouping, SessionsGrouping.Environment, StorageScope.PROFILE, StorageTarget.MACHINE);
 		const shareStorage = (service: TestInstantiationService) => service.stub(IStorageService, storageService);
@@ -446,14 +653,18 @@ suite('ChatViewSessionsGate', () => {
 		change(ChatConfiguration.ChatViewSessionsListEnabled, false);
 		const userTurnsOff = stored();
 
-		assert.deepStrictEqual({ otherWindowStartsOff, workspaceTurnsOff, userTurnsOff }, { otherWindowStartsOff: SessionsGrouping.Inbox, workspaceTurnsOff: SessionsGrouping.Inbox, userTurnsOff: 'left' });
+		assert.deepStrictEqual(
+			{ otherWindowStartsOff, workspaceTurnsOff, userTurnsOff },
+			{ otherWindowStartsOff: SessionsGrouping.Inbox, workspaceTurnsOff: SessionsGrouping.Inbox, userTurnsOff: 'left' }
+		);
 	});
 
-	test('windows of one profile whose workspaces alone turn the list on keep the Chat view\'s stored Inbox when one workspace turns it off, and when the user setting turns off where a workspace keeps the list on', () => {
+	test(`windows of one profile whose workspaces alone turn the list on keep the Chat view's stored Inbox when one workspace turns it off, and when the user setting turns off where a workspace keeps the list on`, () => {
 		const storageService = disposables.add(new TestStorageService());
 		const keys = CHAT_KEYS;
 		// The stored grouping stays Inbox: the flag tells that the windows not keeping the list on left it
-		const stored = () => storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false) ? 'left' : storageService.get(keys.grouping, StorageScope.PROFILE);
+		const stored = () =>
+			storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false) ? 'left' : storageService.get(keys.grouping, StorageScope.PROFILE);
 		const shareStorage = (service: TestInstantiationService) => service.stub(IStorageService, storageService);
 		// Workspace B turns the list on with the user setting off, and chooses Inbox
 		createGate(false, undefined, undefined, shareStorage);
@@ -476,14 +687,18 @@ suite('ChatViewSessionsGate', () => {
 		change(ChatConfiguration.ChatViewSessionsListEnabled, false);
 		const userTurnsOff = stored();
 
-		assert.deepStrictEqual({ workspaceTurnsOff, userTurnsOffWhileWorkspaceKeepsIt, userTurnsOff }, { workspaceTurnsOff: SessionsGrouping.Inbox, userTurnsOffWhileWorkspaceKeepsIt: SessionsGrouping.Inbox, userTurnsOff: 'left' });
+		assert.deepStrictEqual(
+			{ workspaceTurnsOff, userTurnsOffWhileWorkspaceKeepsIt, userTurnsOff },
+			{ workspaceTurnsOff: SessionsGrouping.Inbox, userTurnsOffWhileWorkspaceKeepsIt: SessionsGrouping.Inbox, userTurnsOff: 'left' }
+		);
 	});
 
-	test('switching to a profile whose user setting has the list off, or whose settings match, keeps that profile\'s stored Inbox, and the user turning it off there leaves it', () => {
+	test(`switching to a profile whose user setting has the list off, or whose settings match, keeps that profile's stored Inbox, and the user turning it off there leaves it`, () => {
 		const storageService = disposables.add(new TestStorageService());
 		const keys = CHAT_KEYS;
 		// The stored grouping stays Inbox: the flag tells that the windows not keeping the list on left it
-		const stored = () => storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false) ? 'left' : storageService.get(keys.grouping, StorageScope.PROFILE);
+		const stored = () =>
+			storageService.getBoolean(keys.inboxLeft.key, StorageScope.PROFILE, false) ? 'left' : storageService.get(keys.grouping, StorageScope.PROFILE);
 		storageService.store(keys.grouping, SessionsGrouping.Inbox, StorageScope.PROFILE, StorageTarget.MACHINE);
 		storageService.store(keys.nonInboxGrouping, SessionsGrouping.Environment, StorageScope.PROFILE, StorageTarget.MACHINE);
 		// Profile A has the user setting on
@@ -505,7 +720,10 @@ suite('ChatViewSessionsGate', () => {
 		change(ChatConfiguration.ChatViewSessionsListEnabled, false);
 		const userTurnsOffAlike = stored();
 
-		assert.deepStrictEqual({ switched, userTurnsOff, switchedAlike, userTurnsOffAlike }, { switched: SessionsGrouping.Inbox, userTurnsOff: 'left', switchedAlike: SessionsGrouping.Inbox, userTurnsOffAlike: 'left' });
+		assert.deepStrictEqual(
+			{ switched, userTurnsOff, switchedAlike, userTurnsOffAlike },
+			{ switched: SessionsGrouping.Inbox, userTurnsOff: 'left', switchedAlike: SessionsGrouping.Inbox, userTurnsOffAlike: 'left' }
+		);
 	});
 
 	test('the Chat view shows only its sessions while a host, such as the chat part, replaces it, but a chat that the host leaves to it', () => {
@@ -513,14 +731,20 @@ suite('ChatViewSessionsGate', () => {
 		const sessionsOnly = () => contextKeyService.getContextKeyValue('chatViewSessionsOnly');
 		const steps = [sessionsOnly()];
 		// The host registers, and hosts the chats
-		transaction(tx => { replaced.set(true, tx); chatViewHosts.set(false, tx); });
+		transaction(tx => {
+			replaced.set(true, tx);
+			chatViewHosts.set(false, tx);
+		});
 		steps.push(sessionsOnly());
 		// It leaves a chat that it cannot show, such as a local chat, to the Chat view, which shows it
 		chatViewHosts.set(true, undefined);
 		steps.push(sessionsOnly());
 		chatViewHosts.set(false, undefined);
 		steps.push(sessionsOnly());
-		transaction(tx => { replaced.set(false, tx); chatViewHosts.set(true, tx); });
+		transaction(tx => {
+			replaced.set(false, tx);
+			chatViewHosts.set(true, tx);
+		});
 		steps.push(sessionsOnly());
 
 		assert.deepStrictEqual(steps, [false, true, false, true, false]);
@@ -537,26 +761,41 @@ suite('ChatViewSessionsGate', () => {
 		assert.deepStrictEqual({ afterShown, afterDispose: sessionItemMenuItems() - before }, { afterShown: true, afterDispose: 0 });
 	});
 
-	test('surfaces every local agent host agent in a local editor window with the setting on, as the Agents window does, but not in a remote one, and does not read the Agents view\'s setting', () => {
+	test(`surfaces every local agent host agent in a local editor window with the setting on, as the Agents window does, but not in a remote one, and does not read the Agents view's setting`, () => {
 		const surfaces = (enabled: boolean, remoteAuthority?: string, isSessionsWindow = false) => {
-			const service = new ChatViewSessionsListService(new TestConfigurationService({ [ChatConfiguration.ChatViewSessionsListEnabled]: enabled, 'chat.sessionsView.enabled': true }), upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow, remoteAuthority }), new NullAgentsModeService());
+			const service = new ChatViewSessionsListService(
+				new TestConfigurationService({ [ChatConfiguration.ChatViewSessionsListEnabled]: enabled, 'chat.sessionsView.enabled': true }),
+				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow, remoteAuthority }),
+				new NullAgentsModeService()
+			);
 			return `${service.enabled.get()}/${service.surfacesAllLocalAgentHostAgents.get()}`;
 		};
 
-		assert.deepStrictEqual({
-			local: surfaces(true),
-			remote: surfaces(true, 'ssh-remote+host'),
-			off: surfaces(false),
-			agentsWindow: surfaces(false, undefined, true),
-		}, { local: 'true/true', remote: 'true/false', off: 'false/false', agentsWindow: 'false/true' });
+		assert.deepStrictEqual(
+			{
+				local: surfaces(true),
+				remote: surfaces(true, 'ssh-remote+host'),
+				off: surfaces(false),
+				agentsWindow: surfaces(false, undefined, true)
+			},
+			{ local: 'true/true', remote: 'true/false', off: 'false/false', agentsWindow: 'false/true' }
+		);
 	});
 
 	test('shows the Sessions list in Agents mode with the setting off, and follows the mode', () => {
 		const onDidChange = disposables.add(new Emitter<boolean>());
 		const agentsMode = { isActive: false, onDidChange: onDidChange.event };
-		const service = new ChatViewSessionsListService(new TestConfigurationService({ [ChatConfiguration.ChatViewSessionsListEnabled]: false }), upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false }), upcastPartial<IAgentsModeService>(agentsMode));
+		const service = new ChatViewSessionsListService(
+			new TestConfigurationService({ [ChatConfiguration.ChatViewSessionsListEnabled]: false }),
+			upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false }),
+			upcastPartial<IAgentsModeService>(agentsMode)
+		);
 		const values: boolean[] = [];
-		disposables.add(autorun(reader => { values.push(service.enabled.read(reader)); }));
+		disposables.add(
+			autorun(reader => {
+				values.push(service.enabled.read(reader));
+			})
+		);
 
 		agentsMode.isActive = true;
 		onDidChange.fire(true);
@@ -566,28 +805,48 @@ suite('ChatViewSessionsGate', () => {
 		assert.deepStrictEqual(values, [false, true, false]);
 	});
 
-	test('lists every session from the providers wherever the Sessions list replaces the Chat view\'s list, but not in a remote window, whose Chat view keeps its own', () => {
-		const listsAll = (enabled: boolean, remoteAuthority?: string) => new ChatViewSessionsListService(new TestConfigurationService({ [ChatConfiguration.ChatViewSessionsListEnabled]: enabled }), upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false, remoteAuthority }), new NullAgentsModeService()).listsAllSessions.get();
+	test(`lists every session from the providers wherever the Sessions list replaces the Chat view's list, but not in a remote window, whose Chat view keeps its own`, () => {
+		const listsAll = (enabled: boolean, remoteAuthority?: string) =>
+			new ChatViewSessionsListService(
+				new TestConfigurationService({ [ChatConfiguration.ChatViewSessionsListEnabled]: enabled }),
+				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: false, remoteAuthority }),
+				new NullAgentsModeService()
+			).listsAllSessions.get();
 
-		assert.deepStrictEqual({
-			local: listsAll(true),
-			remote: listsAll(true, 'ssh-remote+host'),
-			listOff: listsAll(false),
-		}, { local: true, remote: false, listOff: false });
+		assert.deepStrictEqual(
+			{
+				local: listsAll(true),
+				remote: listsAll(true, 'ssh-remote+host'),
+				listOff: listsAll(false)
+			},
+			{ local: true, remote: false, listOff: false }
+		);
 	});
 
 	test('leaves the Chat view as it is in a remote window, with new local chats offered', () => {
 		const before = registered();
 		createGate(true, 'ssh-remote+host');
 
-		assert.deepStrictEqual({ providers, runtimeHolds, localChatDefault: registered().localChatDefault }, { providers: 0, runtimeHolds: 0, localChatDefault: before.localChatDefault });
+		assert.deepStrictEqual(
+			{ providers, runtimeHolds, localChatDefault: registered().localChatDefault },
+			{ providers: 0, runtimeHolds: 0, localChatDefault: before.localChatDefault }
+		);
 	});
 
 	test('the chat that the Chat view shows is the chat of the window, marked read while it shows, unless a host such as the chat part replaces the Chat view', () => {
 		const marked: string[] = [];
 		const createSession = (id: string) => {
-			const chat = upcastPartial<IChat>({ resource: URI.parse(`agent-host-copilot:/${id}`), isRead: observableValue(`${id}.isRead`, false), updatedAt: constObservable(new Date(1)) });
-			return upcastPartial<ISession>({ sessionId: id, mainChat: constObservable(chat), loading: constObservable(false), status: constObservable(SessionStatus.Completed) });
+			const chat = upcastPartial<IChat>({
+				resource: URI.parse(`agent-host-copilot:/${id}`),
+				isRead: observableValue(`${id}.isRead`, false),
+				updatedAt: constObservable(new Date(1))
+			});
+			return upcastPartial<ISession>({
+				sessionId: id,
+				mainChat: constObservable(chat),
+				loading: constObservable(false),
+				status: constObservable(SessionStatus.Completed)
+			});
 		};
 		const inView = createSession('inView');
 		const inChatPart = createSession('inChatPart');
@@ -599,17 +858,39 @@ suite('ChatViewSessionsGate', () => {
 		let mainHost: EditorWindowMainSessionHost | undefined;
 		const shownChatService = new EditorWindowShownChatService();
 		createGate(true, undefined, undefined, instantiationService => {
-			instantiationService.stub(IViewsService, upcastPartial<IViewsService>({ onDidChangeViewVisibility: viewVisibility.event, isViewVisible: id => id === ChatViewId }));
+			instantiationService.stub(
+				IViewsService,
+				upcastPartial<IViewsService>({ onDidChangeViewVisibility: viewVisibility.event, isViewVisible: id => id === ChatViewId })
+			);
 			instantiationService.stub(IUriIdentityService, upcastPartial<IUriIdentityService>({ extUri }));
-			instantiationService.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({ shownSession, replaced, chatViewHosts, sessionsOnly: derived(reader => replaced.read(reader) && !chatViewHosts.read(reader)), register: () => Disposable.None }));
-			instantiationService.stub(ISessionsManagementService, upcastPartial<ISessionsManagementService>({
-				onDidChangeSessions: Event.None,
-				onDidChangeSession: sessionChanged.event,
-				getSessionForChatResource: resource => [inView, inChatPart, ...(peerKnown ? [peer] : [])].map(session => ({ session, chat: session.mainChat.get() })).find(shown => extUri.isEqual(shown.chat.resource, resource)),
-				markRead: async session => { marked.push(session.sessionId); (session.mainChat.get().isRead as ISettableObservable<boolean>).set(true, undefined); return true; },
-			}));
+			instantiationService.stub(
+				IChatViewHostService,
+				upcastPartial<IChatViewHostService>({
+					shownSession,
+					replaced,
+					chatViewHosts,
+					sessionsOnly: derived(reader => replaced.read(reader) && !chatViewHosts.read(reader)),
+					register: () => Disposable.None
+				})
+			);
+			instantiationService.stub(
+				ISessionsManagementService,
+				upcastPartial<ISessionsManagementService>({
+					onDidChangeSessions: Event.None,
+					onDidChangeSession: sessionChanged.event,
+					getSessionForChatResource: resource =>
+						[inView, inChatPart, ...(peerKnown ? [peer] : [])]
+							.map(session => ({ session, chat: session.mainChat.get() }))
+							.find(shown => extUri.isEqual(shown.chat.resource, resource)),
+					markRead: async session => {
+						marked.push(session.sessionId);
+						(session.mainChat.get().isRead as ISettableObservable<boolean>).set(true, undefined);
+						return true;
+					}
+				})
+			);
 			instantiationService.stub(IEditorWindowShownChatService, shownChatService);
-			const host = mainHost = instantiationService.createInstance(EditorWindowMainSessionHost);
+			const host = (mainHost = instantiationService.createInstance(EditorWindowMainSessionHost));
 			instantiationService.stub(ISessionHost, host);
 		});
 		// The chat part, as its service is created, such as for the folders of the composer, binds its active tab's chat
@@ -618,9 +899,15 @@ suite('ChatViewSessionsGate', () => {
 		shownSession.set({ resource: inView.mainChat.get().resource, reason: 'open' }, undefined);
 		steps.inView = mainHost!.session.get()?.sessionId;
 		// The chat part replaces the Chat view, and then no longer
-		transaction(tx => { replaced.set(true, tx); chatViewHosts.set(false, tx); });
+		transaction(tx => {
+			replaced.set(true, tx);
+			chatViewHosts.set(false, tx);
+		});
 		steps.inChatPart = mainHost!.session.get()?.sessionId;
-		transaction(tx => { replaced.set(false, tx); chatViewHosts.set(true, tx); });
+		transaction(tx => {
+			replaced.set(false, tx);
+			chatViewHosts.set(true, tx);
+		});
 		steps.backInView = mainHost!.session.get()?.sessionId;
 		shownSession.set({ resource: peer.mainChat.get().resource, reason: 'open' }, undefined);
 		steps.peerUnknown = mainHost!.session.get()?.sessionId;
@@ -628,16 +915,31 @@ suite('ChatViewSessionsGate', () => {
 		sessionChanged.fire([{ session: peer, kind: 'added' }]);
 		steps.peerKnown = mainHost!.session.get()?.sessionId;
 
-		assert.deepStrictEqual({ steps, marked }, { steps: { inView: 'inView', inChatPart: 'inChatPart', backInView: 'inView', peerUnknown: undefined, peerKnown: 'peer' }, marked: ['inView', 'peer'] });
+		assert.deepStrictEqual(
+			{ steps, marked },
+			{
+				steps: { inView: 'inView', inChatPart: 'inChatPart', backInView: 'inView', peerUnknown: undefined, peerKnown: 'peer' },
+				marked: ['inView', 'peer']
+			}
+		);
 	});
 
 	test('Refresh and Find of the Chat view act on the shared sessions list that the Chat view shows in place of its own', async () => {
 		const commands: string[] = [];
 		const accessor = upcastPartial<ServicesAccessor>({
-			get: (<T>(id: unknown) => (id === IViewsService
-				// A Chat view with a provided list has no sessions control of its own
-				? upcastPartial<IViewsService>({ getActiveViewWithId: (<V>() => upcastPartial<ChatViewPane>({ agentSessionsControl: undefined }) as V) as IViewsService['getActiveViewWithId'] })
-				: upcastPartial<ICommandService>({ executeCommand: (async (command: string) => { commands.push(command); return undefined; }) as ICommandService['executeCommand'] })) as T) as ServicesAccessor['get'],
+			get: (<T>(id: unknown) =>
+				(id === IViewsService
+					? // A Chat view with a provided list has no sessions control of its own
+						upcastPartial<IViewsService>({
+							getActiveViewWithId: (<V>() =>
+								upcastPartial<ChatViewPane>({ agentSessionsControl: undefined }) as V) as IViewsService['getActiveViewWithId']
+						})
+					: upcastPartial<ICommandService>({
+							executeCommand: (async (command: string) => {
+								commands.push(command);
+								return undefined;
+							}) as ICommandService['executeCommand']
+						})) as T) as ServicesAccessor['get']
 		});
 		await new RefreshAgentSessionsViewerAction().run(accessor);
 		await new FindAgentSessionInViewerAction().run(accessor);
@@ -649,17 +951,46 @@ suite('ChatViewSessionsGate', () => {
 		createGate(true);
 		viewVisibility.fire({ id: ChatViewId, visible: true });
 
-		const menus = [Menus.SidebarSessionsHeader, Menus.SessionsViewFilter, Menus.SessionItemToolbar, SessionItemContextMenuId, Menus.SessionChatItemContext, Menus.SessionChatItemToolbar, Menus.SessionSectionContext, SessionSectionToolbarMenuId, SessionGroupToolbarMenuId, MenuId.ViewTitle, MenuId.AgentSessionsToolbar];
-		const commands = menus.flatMap(menu => MenuRegistry.getMenuItems(menu)).filter(isIMenuItem).map(item => item.command.id);
-		assert.deepStrictEqual(commands.filter(id => id === OPEN_AGENTS_WINDOW_COMMAND_ID || id === OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID), []);
+		const menus = [
+			Menus.SidebarSessionsHeader,
+			Menus.SessionsViewFilter,
+			Menus.SessionItemToolbar,
+			SessionItemContextMenuId,
+			Menus.SessionChatItemContext,
+			Menus.SessionChatItemToolbar,
+			Menus.SessionSectionContext,
+			SessionSectionToolbarMenuId,
+			SessionGroupToolbarMenuId,
+			MenuId.ViewTitle,
+			MenuId.AgentSessionsToolbar
+		];
+		const commands = menus
+			.flatMap(menu => MenuRegistry.getMenuItems(menu))
+			.filter(isIMenuItem)
+			.map(item => item.command.id);
+		assert.deepStrictEqual(
+			commands.filter(id => id === OPEN_AGENTS_WINDOW_COMMAND_ID || id === OPEN_WORKSPACE_IN_AGENTS_WINDOW_COMMAND_ID),
+			[]
+		);
 	});
 
 	test('a session of the list opens where the window presents sessions: its main and peer chats, also to the side, in the Chat view, or in the chat part while a feature presents them there', async () => {
 		const calls: string[] = [];
 		const instantiationService = disposables.add(new TestInstantiationService());
-		instantiationService.stub(IChatViewHostService, upcastPartial<IChatViewHostService>({ openSession: async resource => { calls.push(`chat view ${resource.path}`); return undefined; } }));
+		instantiationService.stub(
+			IChatViewHostService,
+			upcastPartial<IChatViewHostService>({
+				openSession: async resource => {
+					calls.push(`chat view ${resource.path}`);
+					return undefined;
+				}
+			})
+		);
 		instantiationService.stub(ICommandService, upcastPartial<ICommandService>({}));
-		instantiationService.stub(IAgentsViewProvidersService, upcastPartial<IAgentsViewProvidersService>({ registerReleaseParticipant: () => Disposable.None }));
+		instantiationService.stub(
+			IAgentsViewProvidersService,
+			upcastPartial<IAgentsViewProvidersService>({ registerReleaseParticipant: () => Disposable.None })
+		);
 		const presenterService = disposables.add(instantiationService.createInstance(EditorWindowSessionsPresenterService));
 		instantiationService.stub(IEditorWindowSessionsPresenterService, presenterService);
 		instantiationService.stub(ISessionHost, upcastPartial<ISessionHost>({}));
@@ -679,16 +1010,23 @@ suite('ChatViewSessionsGate', () => {
 		};
 
 		const inChatView = await openRows();
-		const registration = presenterService.registerPresenter(upcastPartial<IEditorWindowSessionsPresenter>({
-			openChat: async (_session, chatResource, options) => { calls.push(`chat part ${chatResource?.path ?? 'main'}${options?.sideBySide ? ' to the side' : ''}`); },
-		}));
+		const registration = presenterService.registerPresenter(
+			upcastPartial<IEditorWindowSessionsPresenter>({
+				openChat: async (_session, chatResource, options) => {
+					calls.push(`chat part ${chatResource?.path ?? 'main'}${options?.sideBySide ? ' to the side' : ''}`);
+				}
+			})
+		);
 		const inChatPart = await openRows();
 		registration.dispose();
 
-		assert.deepStrictEqual({ inChatView, inChatPart }, {
-			inChatView: ['chat view /main', 'chat view /peer', 'chat view /peer', 'chat view /main'],
-			inChatPart: ['chat part /main', 'chat part /peer', 'chat part /peer to the side', 'chat part main to the side'],
-		});
+		assert.deepStrictEqual(
+			{ inChatView, inChatPart },
+			{
+				inChatView: ['chat view /main', 'chat view /peer', 'chat view /peer', 'chat view /main'],
+				inChatPart: ['chat part /main', 'chat part /peer', 'chat part /peer to the side', 'chat part main to the side']
+			}
+		);
 	});
 
 	/**
@@ -699,31 +1037,70 @@ suite('ChatViewSessionsGate', () => {
 		const instantiationService = disposables.add(new TestInstantiationService());
 		instantiationService.stub(ISessionsManagementService, sessionsManagementService);
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
-		instantiationService.stub(IKeybindingService, upcastPartial<IKeybindingService>({ lookupKeybinding: () => undefined, onDidUpdateKeybindings: Event.None }));
+		instantiationService.stub(
+			IKeybindingService,
+			upcastPartial<IKeybindingService>({ lookupKeybinding: () => undefined, onDidUpdateKeybindings: Event.None })
+		);
 		return upcastPartial<IInstantiationService>({
-			createInstance: ((ctor: new (...args: never[]) => unknown, ...args: never[]) => ctor.prototype instanceof SessionsView ? view : instantiationService.createInstance(ctor, ...args)) as IInstantiationService['createInstance'],
+			createInstance: ((ctor: new (...args: never[]) => unknown, ...args: never[]) =>
+				ctor.prototype instanceof SessionsView ? view : instantiationService.createInstance(ctor, ...args)) as IInstantiationService['createInstance']
 		});
 	}
 
 	test('the Chat view keeps its own chat input with the sessions list, for new chats and the chats it shows: the list provides only its control and header', () => {
-		const view = upcastPartial<SessionsView>({ element: document.createElement('div'), render: () => { }, setVisible: () => { }, dispose: () => { } });
-		const workspaceContextService = upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, onDidChangeWorkbenchScope: Event.None, getWorkbenchScope: () => URI.file('/workspace'), getWorkspace: () => upcastPartial<ReturnType<IWorkspaceContextService['getWorkspace']>>({ folders: [] }) });
-		const list = new ChatViewSessionsListProvider(workspaceContextService, new MockContextKeyService()).create(document.createElement('div'), createListInstantiationService(view, upcastPartial<ISessionsManagementService>({})), { overrideStyles: {} });
+		const view = upcastPartial<SessionsView>({ element: document.createElement('div'), render: () => {}, setVisible: () => {}, dispose: () => {} });
+		const workspaceContextService = upcastPartial<IWorkspaceContextService>({
+			onDidChangeWorkspaceFolders: Event.None,
+			onDidChangeWorkbenchScope: Event.None,
+			getWorkbenchScope: () => URI.file('/workspace'),
+			getWorkspace: () => upcastPartial<ReturnType<IWorkspaceContextService['getWorkspace']>>({ folders: [] })
+		});
+		const list = new ChatViewSessionsListProvider(workspaceContextService, new MockContextKeyService()).create(
+			document.createElement('div'),
+			createListInstantiationService(view, upcastPartial<ISessionsManagementService>({})),
+			{ overrideStyles: {} }
+		);
 		disposables.add(list.control);
 
 		assert.deepStrictEqual({ keys: Object.keys(list).sort(), hasHeader: list.hasHeader }, { keys: ['control', 'hasHeader'], hasHeader: true });
 	});
 
-	test('revealing the chat that the Chat view shows reveals its session, also for a peer chat of the session, whose resource differs from the session\'s', () => {
+	test(`revealing the chat that the Chat view shows reveals its session, also for a peer chat of the session, whose resource differs from the session's`, () => {
 		const revealed: string[] = [];
-		const view = upcastPartial<SessionsView>({ element: document.createElement('div'), render: () => { }, setVisible: () => { }, dispose: () => { }, sessionsControl: upcastPartial<SessionsList>({ reveal: (resource: URI) => { revealed.push(resource.path); return resource.path === '/session'; }, setAriaDescription: () => { } }) });
-		const workspaceContextService = upcastPartial<IWorkspaceContextService>({ onDidChangeWorkspaceFolders: Event.None, onDidChangeWorkbenchScope: Event.None, getWorkbenchScope: () => URI.file('/workspace'), getWorkspace: () => upcastPartial<ReturnType<IWorkspaceContextService['getWorkspace']>>({ folders: [] }) });
+		const view = upcastPartial<SessionsView>({
+			element: document.createElement('div'),
+			render: () => {},
+			setVisible: () => {},
+			dispose: () => {},
+			sessionsControl: upcastPartial<SessionsList>({
+				reveal: (resource: URI) => {
+					revealed.push(resource.path);
+					return resource.path === '/session';
+				},
+				setAriaDescription: () => {}
+			})
+		});
+		const workspaceContextService = upcastPartial<IWorkspaceContextService>({
+			onDidChangeWorkspaceFolders: Event.None,
+			onDidChangeWorkbenchScope: Event.None,
+			getWorkbenchScope: () => URI.file('/workspace'),
+			getWorkspace: () => upcastPartial<ReturnType<IWorkspaceContextService['getWorkspace']>>({ folders: [] })
+		});
 		const session = upcastPartial<ISession>({ resource: URI.parse('agent-host-copilot:/session') });
-		const sessionsManagementService = upcastPartial<ISessionsManagementService>({ getSessionForChatResource: resource => resource.path === '/peer' ? { session, chat: upcastPartial<IChat>({ resource }) } : undefined });
-		const list = new ChatViewSessionsListProvider(workspaceContextService, new MockContextKeyService()).create(document.createElement('div'), createListInstantiationService(view, sessionsManagementService), { overrideStyles: {} });
+		const sessionsManagementService = upcastPartial<ISessionsManagementService>({
+			getSessionForChatResource: resource => (resource.path === '/peer' ? { session, chat: upcastPartial<IChat>({ resource }) } : undefined)
+		});
+		const list = new ChatViewSessionsListProvider(workspaceContextService, new MockContextKeyService()).create(
+			document.createElement('div'),
+			createListInstantiationService(view, sessionsManagementService),
+			{ overrideStyles: {} }
+		);
 		disposables.add(list.control);
 
-		const results = { peer: list.control.reveal(URI.parse('agent-host-copilot:/peer')), unknown: list.control.reveal(URI.parse('agent-host-copilot:/untitled')) };
+		const results = {
+			peer: list.control.reveal(URI.parse('agent-host-copilot:/peer')),
+			unknown: list.control.reveal(URI.parse('agent-host-copilot:/untitled'))
+		};
 		assert.deepStrictEqual({ results, revealed }, { results: { peer: true, unknown: false }, revealed: ['/session', '/untitled'] });
 	});
 });

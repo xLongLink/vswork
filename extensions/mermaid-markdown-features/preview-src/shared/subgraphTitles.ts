@@ -128,9 +128,16 @@ export function placeSubgraphTitles(svg: SVGSVGElement): boolean {
 		const { x, clear } = chooseTitleX({ start: box.left, end: box.right }, title.width, blocked);
 		if (!clear) {
 			// Edges will pass behind the title, so keep arrowheads just below it out of its line box.
-			const below = obstacles.arrowheads.filter(arrowhead => arrowhead.left < x + title.width + titleClearance && arrowhead.right > x - titleClearance && arrowhead.bottom > top);
+			const below = obstacles.arrowheads.filter(
+				arrowhead => arrowhead.left < x + title.width + titleClearance && arrowhead.right > x - titleClearance && arrowhead.bottom > top
+			);
 			top = Math.max(box.top, Math.min(top, ...below.map(arrowhead => arrowhead.top - title.height)));
-			crossedTitles.push({ left: x - titleClearance, top: top + titleLeading, right: x + title.width + titleClearance, bottom: top + title.height - titleLeading });
+			crossedTitles.push({
+				left: x - titleClearance,
+				top: top + titleLeading,
+				right: x + title.width + titleClearance,
+				bottom: top + title.height - titleLeading
+			});
 		}
 		if (Math.abs(x - origin.x - labelPosition.x) > 0.01 || Math.abs(top - origin.y - labelPosition.y) > 0.01) {
 			label.setAttribute('transform', `translate(${x - origin.x}, ${top - origin.y})`);
@@ -176,8 +183,13 @@ function collectClusters(svg: SVGSVGElement): Cluster[] {
 function makeRoomForTitles(svg: SVGSVGElement, clusters: readonly Cluster[], endpoints: readonly Point[]): boolean {
 	const parents = new Map(clusters.map(cluster => [cluster, findParent(cluster, clusters)]));
 	const height = (box: Box) => box.bottom - box.top;
-	const isPinned = ({ drawn }: Cluster) => endpoints.some(({ x, y }) => y >= drawn.top - 1 && y <= drawn.bottom + 1
-		&& (x >= drawn.left - edgeAttachDistance && x <= drawn.left + 1 || x >= drawn.right - 1 && x <= drawn.right + edgeAttachDistance));
+	const isPinned = ({ drawn }: Cluster) =>
+		endpoints.some(
+			({ x, y }) =>
+				y >= drawn.top - 1 &&
+				y <= drawn.bottom + 1 &&
+				((x >= drawn.left - edgeAttachDistance && x <= drawn.left + 1) || (x >= drawn.right - 1 && x <= drawn.right + edgeAttachDistance))
+		);
 
 	// Innermost first, so each subgraph is fitted around its nested subgraphs' final boxes.
 	for (const cluster of [...clusters].sort((a, b) => height(a.drawn) - height(b.drawn))) {
@@ -204,7 +216,10 @@ function makeRoomForTitles(svg: SVGSVGElement, clusters: readonly Cluster[], end
 		const parent = parents.get(cluster);
 		if (parent) {
 			const left = Math.min(cluster.drawn.left, Math.max(cluster.box.left, parent.box.left + getNestedMargin(cluster.drawn.left - parent.drawn.left)));
-			const right = Math.max(cluster.drawn.right, Math.min(cluster.box.right, parent.box.right - getNestedMargin(parent.drawn.right - cluster.drawn.right)));
+			const right = Math.max(
+				cluster.drawn.right,
+				Math.min(cluster.box.right, parent.box.right - getNestedMargin(parent.drawn.right - cluster.drawn.right))
+			);
 			cluster.box = { ...cluster.box, left, right };
 		}
 	}
@@ -214,7 +229,10 @@ function makeRoomForTitles(svg: SVGSVGElement, clusters: readonly Cluster[], end
 		rect.setAttribute('x', String(box.left - origin.x));
 		rect.setAttribute('width', String(box.right - box.left));
 	}
-	growViewBox(svg, widened.map(cluster => cluster.box));
+	growViewBox(
+		svg,
+		widened.map(cluster => cluster.box)
+	);
 	return widened.length > 0;
 }
 
@@ -229,8 +247,14 @@ function findParent(cluster: Cluster, clusters: readonly Cluster[]): Cluster | u
 	let parent: Cluster | undefined;
 	for (const candidate of clusters) {
 		const box = candidate.drawn;
-		if (box.top <= top && box.bottom >= bottom && box.bottom - box.top > bottom - top && box.left < center && center < box.right
-			&& (!parent || box.bottom - box.top < parent.drawn.bottom - parent.drawn.top)) {
+		if (
+			box.top <= top &&
+			box.bottom >= bottom &&
+			box.bottom - box.top > bottom - top &&
+			box.left < center &&
+			center < box.right &&
+			(!parent || box.bottom - box.top < parent.drawn.bottom - parent.drawn.top)
+		) {
 			parent = candidate;
 		}
 	}
@@ -275,7 +299,11 @@ function growViewBox(svg: SVGSVGElement, boxes: readonly Box[]): void {
 }
 
 function readViewBox(element: Element): { x: number; y: number; width: number; height: number } | undefined {
-	const values = element.getAttribute('viewBox')?.trim().split(/[\s,]+/).map(parseFloat);
+	const values = element
+		.getAttribute('viewBox')
+		?.trim()
+		.split(/[\s,]+/)
+		.map(parseFloat);
 	if (values?.length !== 4 || !values.every(Number.isFinite)) {
 		return undefined;
 	}
@@ -296,8 +324,15 @@ function clipEdgesBehindTitles(svg: SVGSVGElement, titles: readonly Box[], arrow
 	}
 
 	// Generously covers the diagram, so that only the holes for the titles clip anything.
-	const area: Box = { left: viewBox.x - viewBox.width, top: viewBox.y - viewBox.height, right: viewBox.x + 2 * viewBox.width, bottom: viewBox.y + 2 * viewBox.height };
-	const kept = arrowheads.filter(arrowhead => titles.some(title => arrowhead.left < title.right && arrowhead.right > title.left && arrowhead.top < title.bottom && arrowhead.bottom > title.top));
+	const area: Box = {
+		left: viewBox.x - viewBox.width,
+		top: viewBox.y - viewBox.height,
+		right: viewBox.x + 2 * viewBox.width,
+		bottom: viewBox.y + 2 * viewBox.height
+	};
+	const kept = arrowheads.filter(arrowhead =>
+		titles.some(title => arrowhead.left < title.right && arrowhead.right > title.left && arrowhead.top < title.bottom && arrowhead.bottom > title.top)
+	);
 	let clipped = false;
 	svg.querySelectorAll('.edgePaths').forEach((group, index) => {
 		const origin = getOrigin(group, svg);
@@ -307,8 +342,10 @@ function clipEdgesBehindTitles(svg: SVGSVGElement, titles: readonly Box[], arrow
 
 		// Under the nonzero rule, the counterclockwise holes cancel the clockwise area, and the clockwise
 		// arrowheads restore it.
-		const clockwise = ({ left, top, right, bottom }: Box) => `M${left - origin.x},${top - origin.y}H${right - origin.x}V${bottom - origin.y}H${left - origin.x}Z`;
-		const counterclockwise = ({ left, top, right, bottom }: Box) => `M${left - origin.x},${top - origin.y}V${bottom - origin.y}H${right - origin.x}V${top - origin.y}Z`;
+		const clockwise = ({ left, top, right, bottom }: Box) =>
+			`M${left - origin.x},${top - origin.y}H${right - origin.x}V${bottom - origin.y}H${left - origin.x}Z`;
+		const counterclockwise = ({ left, top, right, bottom }: Box) =>
+			`M${left - origin.x},${top - origin.y}V${bottom - origin.y}H${right - origin.x}V${top - origin.y}Z`;
 		const path = svg.ownerDocument.createElementNS(svgNamespace, 'path');
 		path.setAttribute('d', [clockwise(area), ...titles.map(counterclockwise), ...kept.map(clockwise)].join(''));
 		const clipPath = svg.ownerDocument.createElementNS(svgNamespace, 'clipPath');
@@ -334,7 +371,8 @@ function chooseTitleX(cluster: Range, titleWidth: number, blocked: readonly Rang
 	const left = cluster.start + inset;
 	const right = cluster.end - inset - titleWidth;
 	// How far obstacles reach into the title from its nearer end, including the clearance.
-	const getIntrusion = (x: number) => Math.max(0, ...blocked.map(range => Math.min(range.end - x + titleClearance, x + titleWidth + titleClearance - range.start)));
+	const getIntrusion = (x: number) =>
+		Math.max(0, ...blocked.map(range => Math.min(range.end - x + titleClearance, x + titleWidth + titleClearance - range.start)));
 
 	for (const x of [center, left, right]) {
 		if (getIntrusion(x) <= 0) {
@@ -402,7 +440,7 @@ function clipSegmentToBand(a: Point, b: Point, top: number, bottom: number): Ran
 	if ((a.y < top && b.y < top) || (a.y > bottom && b.y > bottom)) {
 		return undefined;
 	}
-	const xAt = (y: number) => a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y);
+	const xAt = (y: number) => a.x + ((b.x - a.x) * (y - a.y)) / (b.y - a.y);
 	const x1 = a.y < top ? xAt(top) : a.y > bottom ? xAt(bottom) : a.x;
 	const x2 = b.y < top ? xAt(top) : b.y > bottom ? xAt(bottom) : b.x;
 	return { start: Math.min(x1, x2), end: Math.max(x1, x2) };
@@ -452,7 +490,7 @@ function getDirection(vertex: Point, points: readonly Point[], sign = 1): Point 
 	for (const point of points) {
 		const length = Math.hypot(point.x - vertex.x, point.y - vertex.y);
 		if (length > 0.01) {
-			return { x: sign * (point.x - vertex.x) / length, y: sign * (point.y - vertex.y) / length };
+			return { x: (sign * (point.x - vertex.x)) / length, y: (sign * (point.y - vertex.y)) / length };
 		}
 	}
 	return undefined;
@@ -463,7 +501,13 @@ function getDirection(vertex: Point, points: readonly Point[], sign = 1): Point 
  * Mermaid's class diagram markers have viewports far larger than their shapes, so the box follows
  * the marker's shapes.
  */
-function getMarkerBox(svg: SVGSVGElement, path: Element, attribute: 'marker-start' | 'marker-end', vertex: Point, direction: Point | undefined): Box | undefined {
+function getMarkerBox(
+	svg: SVGSVGElement,
+	path: Element,
+	attribute: 'marker-start' | 'marker-end',
+	vertex: Point,
+	direction: Point | undefined
+): Box | undefined {
 	const id = path.getAttribute(attribute)?.match(/^url\(#(?<id>[\w-]+)\)$/)?.groups?.id;
 	const marker = id ? svg.querySelector(`marker[id="${id}"]`) : null;
 	const content = marker && getShapesBox(marker);
@@ -478,9 +522,12 @@ function getMarkerBox(svg: SVGSVGElement, path: Element, attribute: 'marker-star
 	const refX = readNumber(marker, 'refX') ?? 0;
 	const refY = readNumber(marker, 'refY') ?? 0;
 	const orient = marker.getAttribute('orient') ?? '0';
-	const angle = orient === 'auto' ? Math.atan2(direction.y, direction.x)
-		: orient === 'auto-start-reverse' ? Math.atan2(direction.y, direction.x) + (attribute === 'marker-start' ? Math.PI : 0)
-			: (parseFloat(orient) || 0) * Math.PI / 180;
+	const angle =
+		orient === 'auto'
+			? Math.atan2(direction.y, direction.x)
+			: orient === 'auto-start-reverse'
+				? Math.atan2(direction.y, direction.x) + (attribute === 'marker-start' ? Math.PI : 0)
+				: ((parseFloat(orient) || 0) * Math.PI) / 180;
 
 	const xs: number[] = [];
 	const ys: number[] = [];
@@ -509,7 +556,10 @@ function getShapesBox(element: Element): Box | undefined {
 			const r = readNumber(shape, 'r') ?? 0;
 			points.push({ x: cx - r, y: cy - r }, { x: cx + r, y: cy + r });
 		} else {
-			const values = (shape.getAttribute('points') ?? '').trim().split(/[\s,]+/).map(parseFloat);
+			const values = (shape.getAttribute('points') ?? '')
+				.trim()
+				.split(/[\s,]+/)
+				.map(parseFloat);
 			for (let i = 0; i + 1 < values.length; i += 2) {
 				points.push({ x: values[i], y: values[i + 1] });
 			}
@@ -524,7 +574,7 @@ function getShapesBox(element: Element): Box | undefined {
 		left: Math.min(...valid.map(point => point.x)),
 		top: Math.min(...valid.map(point => point.y)),
 		right: Math.max(...valid.map(point => point.x)),
-		bottom: Math.max(...valid.map(point => point.y)),
+		bottom: Math.max(...valid.map(point => point.y))
 	};
 }
 
@@ -557,16 +607,17 @@ function flattenPathData(data: string, origin: Point): Point[][] {
 			const u = 1 - t;
 			addPoint({
 				x: u * u * u * start.x + 3 * u * u * t * c1.x + 3 * u * t * t * c2.x + t * t * t * end.x,
-				y: u * u * u * start.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * end.y,
+				y: u * u * u * start.y + 3 * u * u * t * c1.y + 3 * u * t * t * c2.y + t * t * t * end.y
 			});
 		}
 	};
 	const addQuadratic = (control: Point, end: Point) => {
 		const start = current;
 		addCubic(
-			{ x: start.x + 2 / 3 * (control.x - start.x), y: start.y + 2 / 3 * (control.y - start.y) },
-			{ x: end.x + 2 / 3 * (control.x - end.x), y: end.y + 2 / 3 * (control.y - end.y) },
-			end);
+			{ x: start.x + (2 / 3) * (control.x - start.x), y: start.y + (2 / 3) * (control.y - start.y) },
+			{ x: end.x + (2 / 3) * (control.x - end.x), y: end.y + (2 / 3) * (control.y - end.y) },
+			end
+		);
 	};
 
 	while (i < tokens.length) {

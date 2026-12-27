@@ -33,7 +33,6 @@ enum Status {
 }
 
 export interface IStickyModelProvider extends IDisposable {
-
 	/**
 	 * Method which updates the sticky model
 	 * @param token cancellation token
@@ -43,7 +42,6 @@ export interface IStickyModelProvider extends IDisposable {
 }
 
 export class StickyModelProvider extends Disposable implements IStickyModelProvider {
-
 	private _modelProviders: IStickyModelCandidateProvider<any>[] = [];
 	private _modelPromise: CancelablePromise<any | null> | null = null;
 	private _updateScheduler: Delayer<StickyModel | null> = this._register(new Delayer<StickyModel | null>(300));
@@ -54,7 +52,7 @@ export class StickyModelProvider extends Disposable implements IStickyModelProvi
 		onProviderUpdate: () => void,
 		@IInstantiationService _languageConfigurationService: ILanguageConfigurationService,
 		@ILanguageFeaturesService _languageFeaturesService: ILanguageFeaturesService,
-		@IOutlineModelService _outlineModelService: IOutlineModelService,
+		@IOutlineModelService _outlineModelService: IOutlineModelService
 	) {
 		super();
 
@@ -86,7 +84,6 @@ export class StickyModelProvider extends Disposable implements IStickyModelProvi
 	}
 
 	public async update(token: CancellationToken): Promise<StickyModel | null> {
-
 		this._updateOperation.clear();
 		this._updateOperation.add({
 			dispose: () => {
@@ -96,28 +93,29 @@ export class StickyModelProvider extends Disposable implements IStickyModelProvi
 		});
 		this._cancelModelPromise();
 
-		return await this._updateScheduler.trigger(async () => {
-
-			for (const modelProvider of this._modelProviders) {
-				const { statusPromise, modelPromise } = modelProvider.computeStickyModel(token);
-				this._modelPromise = modelPromise;
-				const status = await statusPromise;
-				if (this._modelPromise !== modelPromise) {
-					return null;
-				}
-				switch (status) {
-					case Status.CANCELED:
-						this._updateOperation.clear();
+		return await this._updateScheduler
+			.trigger(async () => {
+				for (const modelProvider of this._modelProviders) {
+					const { statusPromise, modelPromise } = modelProvider.computeStickyModel(token);
+					this._modelPromise = modelPromise;
+					const status = await statusPromise;
+					if (this._modelPromise !== modelPromise) {
 						return null;
-					case Status.VALID:
-						return modelProvider.stickyModel;
+					}
+					switch (status) {
+						case Status.CANCELED:
+							this._updateOperation.clear();
+							return null;
+						case Status.VALID:
+							return modelProvider.stickyModel;
+					}
 				}
-			}
-			return null;
-		}).catch((error) => {
-			onUnexpectedError(error);
-			return null;
-		});
+				return null;
+			})
+			.catch(error => {
+				onUnexpectedError(error);
+				return null;
+			});
 	}
 }
 
@@ -133,7 +131,6 @@ interface IStickyModelCandidateProvider<T> extends IDisposable {
 }
 
 abstract class StickyModelCandidateProvider<T> extends Disposable implements IStickyModelCandidateProvider<T> {
-
 	protected _stickyModel: StickyModel | null = null;
 
 	constructor(protected readonly _editor: IActiveCodeEditor) {
@@ -156,20 +153,21 @@ abstract class StickyModelCandidateProvider<T> extends Disposable implements ISt
 		const providerModelPromise = createCancelablePromise(token => this.createModelFromProvider(token));
 
 		return {
-			statusPromise: providerModelPromise.then(providerModel => {
-				if (!this.isModelValid(providerModel)) {
-					return this._invalid();
-
-				}
-				if (token.isCancellationRequested) {
+			statusPromise: providerModelPromise
+				.then(providerModel => {
+					if (!this.isModelValid(providerModel)) {
+						return this._invalid();
+					}
+					if (token.isCancellationRequested) {
+						return Status.CANCELED;
+					}
+					this._stickyModel = this.createStickyModel(token, providerModel);
+					return Status.VALID;
+				})
+				.then(undefined, err => {
+					onUnexpectedError(err);
 					return Status.CANCELED;
-				}
-				this._stickyModel = this.createStickyModel(token, providerModel);
-				return Status.VALID;
-			}).then(undefined, (err) => {
-				onUnexpectedError(err);
-				return Status.CANCELED;
-			}),
+				}),
 			modelPromise: providerModelPromise
 		};
 	}
@@ -210,8 +208,10 @@ abstract class StickyModelCandidateProvider<T> extends Disposable implements ISt
 }
 
 class StickyModelFromCandidateOutlineProvider extends StickyModelCandidateProvider<OutlineModel> {
-
-	constructor(_editor: IActiveCodeEditor, @IOutlineModelService private readonly _outlineModelService: IOutlineModelService) {
+	constructor(
+		_editor: IActiveCodeEditor,
+		@IOutlineModelService private readonly _outlineModelService: IOutlineModelService
+	) {
 		super(_editor);
 	}
 
@@ -230,8 +230,10 @@ class StickyModelFromCandidateOutlineProvider extends StickyModelCandidateProvid
 		return model && model.children.size > 0;
 	}
 
-	private _stickyModelFromOutlineModel(outlineModel: OutlineModel, preferredProvider: string | undefined): { stickyOutlineElement: StickyElement; providerID: string | undefined } {
-
+	private _stickyModelFromOutlineModel(
+		outlineModel: OutlineModel,
+		preferredProvider: string | undefined
+	): { stickyOutlineElement: StickyElement; providerID: string | undefined } {
 		let outlineElements: Map<string, OutlineElement>;
 		// When several possible outline providers
 		if (Iterable.first(outlineModel.children.values()) instanceof OutlineGroup) {
@@ -313,7 +315,6 @@ class StickyModelFromCandidateOutlineProvider extends StickyModelCandidateProvid
 }
 
 abstract class StickyModelFromCandidateFoldingProvider extends StickyModelCandidateProvider<FoldingRegions | null> {
-
 	protected _foldingLimitReporter: RangesLimitReporter;
 
 	constructor(editor: IActiveCodeEditor) {
@@ -331,17 +332,12 @@ abstract class StickyModelFromCandidateFoldingProvider extends StickyModelCandid
 		return model !== null;
 	}
 
-
 	private _fromFoldingRegions(foldingRegions: FoldingRegions): StickyElement {
 		const length = foldingRegions.length;
 		const orderedStickyElements: StickyElement[] = [];
 
 		// The root sticky outline element
-		const stickyOutlineElement = new StickyElement(
-			undefined,
-			[],
-			undefined
-		);
+		const stickyOutlineElement = new StickyElement(undefined, [], undefined);
 
 		for (let i = 0; i < length; i++) {
 			// Finding the parent index of the current range
@@ -356,11 +352,7 @@ abstract class StickyModelFromCandidateFoldingProvider extends StickyModelCandid
 				parentNode = stickyOutlineElement;
 			}
 
-			const child = new StickyElement(
-				new StickyRange(foldingRegions.getStartLineNumber(i), foldingRegions.getEndLineNumber(i) + 1),
-				[],
-				parentNode
-			);
+			const child = new StickyElement(new StickyRange(foldingRegions.getStartLineNumber(i), foldingRegions.getEndLineNumber(i) + 1), [], parentNode);
 			parentNode.children.push(child);
 			orderedStickyElements.push(child);
 		}
@@ -369,12 +361,12 @@ abstract class StickyModelFromCandidateFoldingProvider extends StickyModelCandid
 }
 
 class StickyModelFromCandidateIndentationFoldingProvider extends StickyModelFromCandidateFoldingProvider {
-
 	private readonly provider: IndentRangeProvider;
 
 	constructor(
 		editor: IActiveCodeEditor,
-		@ILanguageConfigurationService private readonly _languageConfigurationService: ILanguageConfigurationService) {
+		@ILanguageConfigurationService private readonly _languageConfigurationService: ILanguageConfigurationService
+	) {
 		super(editor);
 
 		this.provider = this._register(new IndentRangeProvider(editor.getModel(), this._languageConfigurationService, this._foldingLimitReporter));
@@ -386,7 +378,6 @@ class StickyModelFromCandidateIndentationFoldingProvider extends StickyModelFrom
 }
 
 class StickyModelFromCandidateSyntaxFoldingProvider extends StickyModelFromCandidateFoldingProvider {
-
 	private readonly provider: MutableDisposable<SyntaxRangeProvider> = this._register(new MutableDisposable<SyntaxRangeProvider>());
 
 	constructor(
@@ -395,9 +386,11 @@ class StickyModelFromCandidateSyntaxFoldingProvider extends StickyModelFromCandi
 		@ILanguageFeaturesService private readonly _languageFeaturesService: ILanguageFeaturesService
 	) {
 		super(editor);
-		this._register(this._languageFeaturesService.foldingRangeProvider.onDidChange(() => {
-			this._updateProvider(editor, onProviderUpdate);
-		}));
+		this._register(
+			this._languageFeaturesService.foldingRangeProvider.onDidChange(() => {
+				this._updateProvider(editor, onProviderUpdate);
+			})
+		);
 		this._updateProvider(editor, onProviderUpdate);
 	}
 

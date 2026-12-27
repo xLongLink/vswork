@@ -20,12 +20,31 @@ import { observableConfigValue } from '../../../../platform/observable/common/pl
 import { IEditorGroupView, IEditorGroupViewOptions } from '../../../../workbench/browser/parts/editor/editor.js';
 import { GroupModelChangeKind } from '../../../../workbench/common/editor.js';
 import { IChatService } from '../../../../workbench/contrib/chat/common/chatService/chatService.js';
-import { getChatWindowMainPartOptions, IChatWindow, IChatWindowChat, IChatWindowChrome, IChatWindowChromeElement, IChatWindowContent, IChatWindowEditors, IChatWindowLook, IChatWindowNewChatFolder, IChatWindowNewChatOptions, IChatWindowProvider, IChatWindowService } from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
+import {
+	getChatWindowMainPartOptions,
+	IChatWindow,
+	IChatWindowChat,
+	IChatWindowChrome,
+	IChatWindowChromeElement,
+	IChatWindowContent,
+	IChatWindowEditors,
+	IChatWindowLook,
+	IChatWindowNewChatFolder,
+	IChatWindowNewChatOptions,
+	IChatWindowProvider,
+	IChatWindowService
+} from '../../../../workbench/contrib/chatWindow/browser/chatWindow.js';
 import { IChatEntitlementService } from '../../../../workbench/services/chat/common/chatEntitlementService.js';
 import { AccountPolicyGateState, IAccountPolicyGateService } from '../../../../workbench/services/policies/common/accountPolicyService.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../../workbench/services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../workbench/services/editor/common/editorService.js';
-import { IWorkbenchLayoutService, LayoutSettings, ModernUIDensity, ModernUIEditorTabStyle, Parts } from '../../../../workbench/services/layout/browser/layoutService.js';
+import {
+	IWorkbenchLayoutService,
+	LayoutSettings,
+	ModernUIDensity,
+	ModernUIEditorTabStyle,
+	Parts
+} from '../../../../workbench/services/layout/browser/layoutService.js';
 import { ITitleService } from '../../../../workbench/services/title/browser/titleService.js';
 import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
 import { AgentsWindowMenus } from '../../../browser/agentsWindowMenus.js';
@@ -41,7 +60,14 @@ import { CustomViewVisibleContext } from '../../../common/agentsWindowContextKey
 import { AGENTS_FLOATING_PANEL_GAP } from '../../../../workbench/contrib/sessions/common/layoutConstants.js';
 import { SESSION_ACTIVITY_BAR_SETTING } from '../../../../workbench/contrib/sessions/common/sessionConfig.js';
 import { SessionsChatSurface } from '../../../../workbench/contrib/sessions/browser/sessionsChatSurface.js';
-import { bindSessionHostScopeContext, getMainWindowHost, ISessionHost, ISessionHostService, SessionHost, SessionHostKind } from '../../../../workbench/services/sessions/browser/sessionHost.js';
+import {
+	bindSessionHostScopeContext,
+	getMainWindowHost,
+	ISessionHost,
+	ISessionHostService,
+	SessionHost,
+	SessionHostKind
+} from '../../../../workbench/services/sessions/browser/sessionHost.js';
 import { ISessionsService } from '../../../../workbench/contrib/sessions/browser/sessionsService.js';
 import { IChatHostOpenerService } from '../../../../workbench/services/sessions/browser/chatHostOpener.js';
 import { ISession, isSessionCreated } from '../../../../workbench/services/sessions/common/session.js';
@@ -52,12 +78,25 @@ import { IChangesViewService } from '../../../../workbench/contrib/sessions/comm
 import { ISessionEditorWorkingSetService } from '../../layout/common/sessionEditorWorkingSet.js';
 import { ChatWindowHasUnsentComposerContext, getUnsentComposerMoveReason } from '../common/chatWindows.js';
 import { isChatWindowChatGone } from '../../../../workbench/contrib/sessions/browser/chatEditor/sessionChatOpening.js';
-import { IResolvedSessionChat, ISessionChatEditorShown, resolveSessionChat, SessionChatEditorEntry, waitForSessionChat } from '../../../../workbench/contrib/sessions/browser/chatEditor/sessionChatEditorHost.js';
+import {
+	IResolvedSessionChat,
+	ISessionChatEditorShown,
+	resolveSessionChat,
+	SessionChatEditorEntry,
+	waitForSessionChat
+} from '../../../../workbench/contrib/sessions/browser/chatEditor/sessionChatEditorHost.js';
 import { ISessionsListModelService } from '../../../../workbench/contrib/sessions/browser/sessionsListModelService.js';
 import { ISessionsProvidersService } from '../../../../workbench/contrib/sessions/browser/sessionsProvidersService.js';
 import { ISessionGroupsService } from '../../../../workbench/contrib/sessions/browser/sessionGroupsService.js';
 import { INewSessionTarget } from '../../../../workbench/contrib/sessions/browser/parts/chatView.js';
-import { ChatWindowComposerModel, ChatWindowComposers, createChatWindowComposerResource, getChatWindowComposerTarget, IChatWindowComposerInit, isChatWindowComposerResource } from '../../../../workbench/contrib/sessions/browser/chatEditor/chatWindowComposer.js';
+import {
+	ChatWindowComposerModel,
+	ChatWindowComposers,
+	createChatWindowComposerResource,
+	getChatWindowComposerTarget,
+	IChatWindowComposerInit,
+	isChatWindowComposerResource
+} from '../../../../workbench/contrib/sessions/browser/chatEditor/chatWindowComposer.js';
 import { ChatWindowSessionDropTarget } from './chatWindowSessionDropTarget.js';
 
 /** The class of the element of an Agents chat window. */
@@ -82,10 +121,10 @@ export const CHAT_WINDOW_MAIN_PART_GROUP_VIEW_OPTIONS: IEditorGroupViewOptions =
 		editorActions: Menus.SessionsEditorTitle,
 		tabsBarContext: AgentsWindowMenus.SessionsEditorTabsBarContext,
 		tabsBarAddTab: AgentsWindowMenus.SessionsEditorTabsBarAddTab,
-		tabsBarAddTabRecentFirst: false,
+		tabsBarAddTabRecentFirst: false
 	},
 	showHeader: true,
-	useModernUITabs: true,
+	useModernUITabs: true
 };
 
 /**
@@ -104,7 +143,6 @@ export function focusChatWindowUnlessFocused(targetWindow: { readonly document: 
  * a new-session composer in its window until it sends its session.
  */
 class SessionsChatWindowChat extends SessionChatEditorEntry implements IChatWindowChat {
-
 	/** Keeps the chat out of the main window's grid while the window shows it. */
 	private readonly _gridHold = this._register(new MutableDisposable());
 	private _heldSession: ISession | undefined;
@@ -124,20 +162,22 @@ class SessionsChatWindowChat extends SessionChatEditorEntry implements IChatWind
 		@ISessionsListModelService sessionsListModelService: ISessionsListModelService,
 		@ISessionAgentMergeService sessionAgentMergeService: ISessionAgentMergeService,
 		@IEditorGroupsService private readonly _editorGroupsService: IEditorGroupsService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super(chatResource, sessionsManagementService, chatService, sessionsListModelService, sessionAgentMergeService);
 		this.window = owner.window;
 		this.active = derived(this, reader => isEqual(owner.window.read(reader)?.chat.read(reader), this.chat.read(reader)));
 		// It takes the chat out of the main window's grid only once the window binds it: the window first takes along the
 		// editors the main window has open for the chat's session, which taking the chat out of the grid closes.
-		this._register(autorun(reader => {
-			const shown = this._shownSession.read(reader);
-			if (shown && this.window.read(reader) && this._heldSession?.sessionId !== shown.session.sessionId) {
-				this._heldSession = shown.session;
-				this._gridHold.value = this._sessionsService.hideChatFromGrid(shown.session, shown.chat.resource);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const shown = this._shownSession.read(reader);
+				if (shown && this.window.read(reader) && this._heldSession?.sessionId !== shown.session.sessionId) {
+					this._heldSession = shown.session;
+					this._gridHold.value = this._sessionsService.hideChatFromGrid(shown.session, shown.chat.resource);
+				}
+			})
+		);
 		// The loaded model of the chat bridges its move into the window, from the main window's grid, which lets go of it.
 		this.start(composer, 'ChatWindow#move');
 	}
@@ -153,7 +193,7 @@ class SessionsChatWindowChat extends SessionChatEditorEntry implements IChatWind
 			canMoveTo: group => {
 				const windowId = this.window.get()?.windowId;
 				return windowId !== undefined && this._editorGroupsService.getGroup(group)?.windowId === windowId;
-			},
+			}
 		});
 		store.add(toDisposable(() => this.input.setMoveRestriction(undefined)));
 	}
@@ -172,7 +212,6 @@ class SessionsChatWindowChat extends SessionChatEditorEntry implements IChatWind
  * active chat, the chat editor last active in it; the window acts on that chat and its session, and binds its keys.
  */
 export class SessionsChatWindowContent extends Disposable implements IChatWindowContent {
-
 	readonly services: ServiceCollection;
 	readonly window = observableValue<IChatWindow | undefined>(this, undefined);
 
@@ -210,7 +249,7 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 		@ISessionsManagementService private readonly _sessionsManagementService: ISessionsManagementService,
 		@ISessionsService private readonly _sessionsService: ISessionsService,
 		@ISessionsProvidersService private readonly _sessionsProvidersService: ISessionsProvidersService,
-		@ISessionGroupsService private readonly _sessionGroupsService: ISessionGroupsService,
+		@ISessionGroupsService private readonly _sessionGroupsService: ISessionGroupsService
 	) {
 		super();
 		this.activeChat = derived(this, reader => {
@@ -226,7 +265,7 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 			chat: derived(this, reader => this.activeChat.read(reader)?.shownChat.read(reader)),
 			loadingChat: derived(this, reader => this.activeChat.read(reader)?.chat.read(reader)),
 			windowId: derived(this, reader => this.window.read(reader)?.windowId),
-			contextKeyService: () => this._windowContextKeyService ?? contextKeyService,
+			contextKeyService: () => this._windowContextKeyService ?? contextKeyService
 		});
 		this._register(sessionHostService.registerHost(this.host));
 		this.services = new ServiceCollection([ISessionHost, this.host]);
@@ -250,7 +289,8 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 		if (!resolved) {
 			return undefined;
 		}
-		const chatResource = resolved.chat ?? (exactChat ? resolved.session.mainChat.get().resource : shownChatOfSession(this._sessionsService, resolved.session));
+		const chatResource =
+			resolved.chat ?? (exactChat ? resolved.session.mainChat.get().resource : shownChatOfSession(this._sessionsService, resolved.session));
 		const existing = this._chats.get().find(candidate => isEqual(candidate.chat.get(), chatResource));
 		if (existing) {
 			return existing;
@@ -303,7 +343,12 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 		const chat = this._instantiationService.createInstance(SessionsChatWindowChat, this, chatResource, composer);
 		this._chats.set([...this._chats.get(), chat], undefined);
 		// The window owns it while it shows it, and disposes it as it leaves
-		Event.once(chat.onWillDispose)(() => this._chats.set(this._chats.get().filter(candidate => candidate !== chat), undefined));
+		Event.once(chat.onWillDispose)(() =>
+			this._chats.set(
+				this._chats.get().filter(candidate => candidate !== chat),
+				undefined
+			)
+		);
 		return chat;
 	}
 
@@ -328,12 +373,16 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 			target: options?.folder
 				? this._getFolderTarget(options.folder)
 				: getChatWindowComposerTarget(this._sessionsManagementService, this._sessionsProvidersService, session, active?.shownChat.get()),
-			groupId: active?.isComposer ? active.composerGroupId : session && this._sessionGroupsService.getGroupOfSession(session.sessionId),
+			groupId: active?.isComposer ? active.composerGroupId : session && this._sessionGroupsService.getGroupOfSession(session.sessionId)
 		};
 		this._pendingComposers.set(resource.toString(), this._composers.create(resource, init, this._openStartedSession(resource)));
 		try {
 			const reference = active?.chat.get();
-			await this._chatWindowService.open(resource, { window, preserveFocus: options?.preserveFocus, ...(options?.beside ? { beside: reference } : { tabOf: reference }) });
+			await this._chatWindowService.open(resource, {
+				window,
+				preserveFocus: options?.preserveFocus,
+				...(options?.beside ? { beside: reference } : { tabOf: reference })
+			});
 		} finally {
 			// Not taken by a chat, such as when the window went away meanwhile
 			this._pendingComposers.deleteAndDispose(resource.toString());
@@ -348,7 +397,10 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 	 * provider's first session type for the folder, as a new session in a folder of a provider starts in the main window.
 	 */
 	private _getFolderTarget(folder: IChatWindowNewChatFolder): INewSessionTarget {
-		const sessionTypeId = folder.providerId === undefined ? undefined : this._sessionsManagementService.getSessionTypesForFolder(folder.uri).find(type => type.providerId === folder.providerId)?.sessionType.id;
+		const sessionTypeId =
+			folder.providerId === undefined
+				? undefined
+				: this._sessionsManagementService.getSessionTypesForFolder(folder.uri).find(type => type.providerId === folder.providerId)?.sessionType.id;
 		return { folderUri: folder.uri, ...(folder.providerId ? { providerId: folder.providerId } : {}), ...(sessionTypeId ? { sessionTypeId } : {}) };
 	}
 
@@ -362,14 +414,20 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 	 * such as with its window as the window closes, and the window is still going away.
 	 */
 	showsChat(chat: URI): boolean {
-		return this._chats.get().some(candidate => isEqual(candidate.chat.get(), chat) && this._editorGroupsService.groups.some(group => group.contains(candidate.input, { strictEquals: true })));
+		return this._chats
+			.get()
+			.some(
+				candidate =>
+					isEqual(candidate.chat.get(), chat) &&
+					this._editorGroupsService.groups.some(group => group.contains(candidate.input, { strictEquals: true }))
+			);
 	}
 
 	/** Closes the editor of `chat`, one of its chats; resolves whether it closed, not when its close is vetoed. */
 	async closeChat(chat: URI): Promise<boolean> {
 		const entry = this._chats.get().find(candidate => isEqual(candidate.chat.get(), chat));
 		const group = entry && this._editorGroupsService.groups.find(candidate => candidate.contains(entry.input, { strictEquals: true }));
-		return !!group && await group.closeEditor(entry.input);
+		return !!group && (await group.closeEditor(entry.input));
 	}
 
 	bind(window: IChatWindow, instantiationService: IInstantiationService): IDisposable {
@@ -382,7 +440,7 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 		// The window's scope provides its host: what applies in session host scopes shows in it.
 		bindSessionHostScopeContext(instantiationService);
 		this._windowContextKeyService = contextKeyService;
-		store.add(toDisposable(() => this._windowContextKeyService = undefined));
+		store.add(toDisposable(() => (this._windowContextKeyService = undefined)));
 		CustomViewVisibleContext.bindTo(contextKeyService).set(false);
 		// Its Changes editor shows the list of the changed files beside the diffs, in whichever of its parts it shows; the
 		// main window's does not.
@@ -391,7 +449,18 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 		const hasUnsentComposer = ChatWindowHasUnsentComposerContext.bindTo(contextKeyService);
 		store.add(autorun(reader => hasUnsentComposer.set(this._chats.read(reader).some(chat => chat.isUnsentComposer.read(reader)))));
 		// Those of its changes too, such as the changeset operations its Changes editor shows.
-		store.add(bindSessionScopeContextKeys(this._instantiationService, { session: this.host.session, chat: this.host.chat, isMainWindow: false, changes: this._changesViewService.getSessionChanges(this.host.session, this.host.chat) }, contextKeyService));
+		store.add(
+			bindSessionScopeContextKeys(
+				this._instantiationService,
+				{
+					session: this.host.session,
+					chat: this.host.chat,
+					isMainWindow: false,
+					changes: this._changesViewService.getSessionChanges(this.host.session, this.host.chat)
+				},
+				contextKeyService
+			)
+		);
 
 		// The tab of its last chat offers no close action while other editors are beside it in its group, as that chat
 		// closes with its window.
@@ -399,7 +468,16 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 
 		// Its empty groups offer the same Add Tab entries as the main window's.
 		const addTabs = store.add(new DisposableMap<IEditorGroupView>());
-		const add = (group: IEditorGroupView) => addTabs.set(group, this._instantiationService.createInstance(EmptyEditorGroupAddTab, group, AgentsWindowMenus.SessionsEditorTabsBarAddTab, AgentsWindowMenus.SessionsEmptyEditorGroupAddTab));
+		const add = (group: IEditorGroupView) =>
+			addTabs.set(
+				group,
+				this._instantiationService.createInstance(
+					EmptyEditorGroupAddTab,
+					group,
+					AgentsWindowMenus.SessionsEditorTabsBarAddTab,
+					AgentsWindowMenus.SessionsEmptyEditorGroupAddTab
+				)
+			);
 		window.mainPart.groups.forEach(group => add(group as IEditorGroupView));
 		store.add(window.mainPart.onDidAddGroup(group => add(group as IEditorGroupView)));
 		store.add(window.mainPart.onDidRemoveGroup(group => addTabs.deleteAndDispose(group as IEditorGroupView)));
@@ -411,24 +489,42 @@ export class SessionsChatWindowContent extends Disposable implements IChatWindow
 		const update = () => {
 			const chats = this._chats.get();
 			for (const chat of chats) {
-				const group = chats.length === 1 ? this._editorGroupsService.groups.find(candidate => candidate.windowId === window.windowId && candidate.contains(chat.input, { strictEquals: true })) : undefined;
+				const group =
+					chats.length === 1
+						? this._editorGroupsService.groups.find(
+								candidate => candidate.windowId === window.windowId && candidate.contains(chat.input, { strictEquals: true })
+							)
+						: undefined;
 				chat.input.setCannotClose(!!group && group.count > 1);
 			}
 		};
 		const groups = store.add(new DisposableMap<IEditorGroup>());
 		const add = (group: IEditorGroup) => {
 			if (group.windowId === window.windowId) {
-				groups.set(group, group.onDidModelChange(e => {
-					if (e.kind === GroupModelChangeKind.EDITOR_OPEN || e.kind === GroupModelChangeKind.EDITOR_CLOSE) {
-						update();
-					}
-				}));
+				groups.set(
+					group,
+					group.onDidModelChange(e => {
+						if (e.kind === GroupModelChangeKind.EDITOR_OPEN || e.kind === GroupModelChangeKind.EDITOR_CLOSE) {
+							update();
+						}
+					})
+				);
 			}
 		};
 		this._editorGroupsService.groups.forEach(add);
 		store.add(this._editorGroupsService.onDidAddGroup(add));
-		store.add(this._editorGroupsService.onDidRemoveGroup(group => { groups.deleteAndDispose(group); update(); }));
-		store.add(autorun(reader => { this._chats.read(reader); update(); }));
+		store.add(
+			this._editorGroupsService.onDidRemoveGroup(group => {
+				groups.deleteAndDispose(group);
+				update();
+			})
+		);
+		store.add(
+			autorun(reader => {
+				this._chats.read(reader);
+				update();
+			})
+		);
 		store.add(toDisposable(() => this._chats.get().forEach(chat => chat.input.setCannotClose(false))));
 		return store;
 	}
@@ -446,7 +542,6 @@ function shownChatOfSession(sessionsService: ISessionsService, session: ISession
  * Agents window as the window's top row, its Session Activity Bar, and the look of the main window.
  */
 export class SessionsChatWindowProvider extends Disposable implements IChatWindowProvider {
-
 	private readonly _contents = observableValue<readonly SessionsChatWindowContent[]>(this, []);
 	/** The composers of its windows, and their background sends, which outlive them. */
 	private readonly _composers: ChatWindowComposers;
@@ -479,54 +574,78 @@ export class SessionsChatWindowProvider extends Disposable implements IChatWindo
 		@ISessionHostService private readonly _sessionHostService: ISessionHostService,
 		@IStorageService storageService: IStorageService,
 		@ISizeService sizeService: ISizeService,
-		@IThemeService themeService: IThemeService,
+		@IThemeService themeService: IThemeService
 	) {
 		super();
-		this._composers = this._register(_instantiationService.createInstance(ChatWindowComposers, resource => this._waitForChat(resource).then(resolved => resolved?.session)));
+		this._composers = this._register(
+			_instantiationService.createInstance(ChatWindowComposers, resource => this._waitForChat(resource).then(resolved => resolved?.session))
+		);
 		// A stored composer restored once the chat it restored as shows in an open window, not before: opening it can fail.
-		this._register(autorun(reader => {
-			for (const window of this._chatWindowService.windows.read(reader)) {
-				this._composers.didOpen(window.openedChats.read(reader));
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				for (const window of this._chatWindowService.windows.read(reader)) {
+					this._composers.didOpen(window.openedChats.read(reader));
+				}
+			})
+		);
 
 		// Opening a chat that a chat window shows reveals it there, and a chat opened beside one it shows opens beside it.
-		this._register(chatHostOpenerService.register({
-			showsChat: chat => this._contents.get().some(content => content.showsChat(chat)),
-			reveal: async (chat, options) => { await this._chatWindowService.open(chat, { preserveFocus: options?.preserveFocus }); },
-			openBeside: async (chat, reference, options) => {
-				const window = this._chatWindowService.windows.get().find(candidate => candidate.chats.get().some(shown => isEqual(shown, reference)));
-				await this._chatWindowService.open(chat, { window, beside: reference, preserveFocus: options?.preserveFocus });
-			},
-			close: async chat => {
-				const content = this._contents.get().find(candidate => candidate.showsChat(chat));
-				if (!content) {
-					return undefined;
+		this._register(
+			chatHostOpenerService.register({
+				showsChat: chat => this._contents.get().some(content => content.showsChat(chat)),
+				reveal: async (chat, options) => {
+					await this._chatWindowService.open(chat, { preserveFocus: options?.preserveFocus });
+				},
+				openBeside: async (chat, reference, options) => {
+					const window = this._chatWindowService.windows.get().find(candidate => candidate.chats.get().some(shown => isEqual(shown, reference)));
+					await this._chatWindowService.open(chat, { window, beside: reference, preserveFocus: options?.preserveFocus });
+				},
+				close: async chat => {
+					const content = this._contents.get().find(candidate => candidate.showsChat(chat));
+					if (!content) {
+						return undefined;
+					}
+					// The window it closed from, which only what closed it holds on to, to show it there again
+					const window = content.window.get();
+					if (!(await content.closeChat(chat))) {
+						return undefined;
+					}
+					return {
+						restore: async () => {
+							await this._chatWindowService.open(chat, { window, preserveFocus: true });
+						}
+					};
 				}
-				// The window it closed from, which only what closed it holds on to, to show it there again
-				const window = content.window.get();
-				if (!await content.closeChat(chat)) {
-					return undefined;
-				}
-				return { restore: async () => { await this._chatWindowService.open(chat, { window, preserveFocus: true }); } };
-			},
-		}));
+			})
+		);
 
 		// The Agents window blocks behind its own overlay while the account policy gate restricts it, including while the
 		// policy resolves, without hiding AI features: stored windows wait until the gate permits them.
-		const gatePermits = observableFromEvent(this, accountPolicyGateService.onDidChangeGateInfo, () => accountPolicyGateService.gateInfo.state !== AccountPolicyGateState.Restricted);
+		const gatePermits = observableFromEvent(
+			this,
+			accountPolicyGateService.onDidChangeGateInfo,
+			() => accountPolicyGateService.gateInfo.state !== AccountPolicyGateState.Restricted
+		);
 		this.restoreEnabled = derived(this, reader => gatePermits.read(reader) && !chatEntitlementService.sentimentObs.read(reader).hidden);
-		this.onDidRemoveChats = Event.filter(Event.map(_sessionsManagementService.onDidChangeSessions, e => e.removed.flatMap(session => [session.resource, ...session.chats.get().map(chat => chat.resource)])), chats => chats.length > 0);
+		this.onDidRemoveChats = Event.filter(
+			Event.map(_sessionsManagementService.onDidChangeSessions, e =>
+				e.removed.flatMap(session => [session.resource, ...session.chats.get().map(chat => chat.resource)])
+			),
+			chats => chats.length > 0
+		);
 
 		const density = observableConfigValue<ModernUIDensity>(LayoutSettings.MODERN_UI_DENSITY, ModernUIDensity.Default, _configurationService);
 		const showTabs = observableConfigValue<string | undefined>('workbench.editor.showTabs', undefined, _configurationService);
 		this._compact = derived(this, reader => density.read(reader) === ModernUIDensity.Compact);
 		this._stripSize = observeSessionActivityBarSize(this, storageService, this._register(new DisposableStore()));
-		const spacing = observableFromEvent(this, Event.any(sizeService.onDidChangeSizes, themeService.onDidColorThemeChange),
-			() => sizeService.getSize(agentsPanelsSpacing, themeService.getColorTheme())!.value);
+		const spacing = observableFromEvent(
+			this,
+			Event.any(sizeService.onDidChangeSizes, themeService.onDidColorThemeChange),
+			() => sizeService.getSize(agentsPanelsSpacing, themeService.getColorTheme())!.value
+		);
 		this.look = {
 			// The parts are cards, as the main window's are, unless Layout Density is compact, which keeps them flush.
-			gap: derived(reader => this._compact.read(reader) ? 0 : spacing.read(reader)),
+			gap: derived(reader => (this._compact.read(reader) ? 0 : spacing.read(reader))),
 			// The cards keep the gap to the edges of the window as the main window's do; the title row spans the window at the top.
 			outerInsets: derived(reader => {
 				const gap = density.read(reader) === ModernUIDensity.Compact ? 0 : AGENTS_FLOATING_PANEL_GAP;
@@ -535,13 +654,12 @@ export class SessionsChatWindowProvider extends Disposable implements IChatWindo
 			className: AGENTS_CHAT_WINDOW_CLASS,
 			paintChatBackground: element => this._instantiationService.createInstance(SessionsChatSurface, element),
 			mainPartOptions: derived(reader => getChatWindowMainPartOptions(showTabs.read(reader))),
-			mainPartGroupViewOptions: CHAT_WINDOW_MAIN_PART_GROUP_VIEW_OPTIONS,
+			mainPartGroupViewOptions: CHAT_WINDOW_MAIN_PART_GROUP_VIEW_OPTIONS
 		};
 		this.chrome = {
 			createTitleRow: (window, container, instantiationService) => this._createTitleRow(window, container, instantiationService),
-			createStrip: (_window, container) => this._createStrip(container),
+			createStrip: (_window, container) => this._createStrip(container)
 		};
-
 	}
 
 	async resolveContent(resource: URI): Promise<SessionsChatWindowContent | undefined> {
@@ -554,12 +672,19 @@ export class SessionsChatWindowProvider extends Disposable implements IChatWindo
 			}
 		});
 		this._contents.set([...this._contents.get(), content], undefined);
-		Event.once(content.onWillDispose)(() => this._contents.set(this._contents.get().filter(candidate => candidate !== content), undefined));
+		Event.once(content.onWillDispose)(() =>
+			this._contents.set(
+				this._contents.get().filter(candidate => candidate !== content),
+				undefined
+			)
+		);
 		return content;
 	}
 
 	async moveToMainWindow(chats: readonly URI[], editors: IChatWindowEditors): Promise<void> {
-		const moved = chats.map(chat => resolveSessionChat(this._sessionsManagementService, chat)).filter(resolved => !!resolved)
+		const moved = chats
+			.map(chat => resolveSessionChat(this._sessionsManagementService, chat))
+			.filter(resolved => !!resolved)
 			.map(resolved => ({ session: resolved.session, chatResource: resolved.chat ?? resolved.session.mainChat.get().resource }));
 		const first = moved[0];
 		if (!first) {
@@ -578,7 +703,10 @@ export class SessionsChatWindowProvider extends Disposable implements IChatWindo
 		}
 		const active = editors.activeEditor ?? inputs.at(-1);
 		this._layoutService.setPartHidden(false, Parts.EDITOR_PART);
-		await this._editorService.openEditors(inputs.map(editor => ({ editor, options: { pinned: true, preserveFocus: true, inactive: editor !== active } })), this._editorGroupsService.mainPart.activeGroup);
+		await this._editorService.openEditors(
+			inputs.map(editor => ({ editor, options: { pinned: true, preserveFocus: true, inactive: editor !== active } })),
+			this._editorGroupsService.mainPart.activeGroup
+		);
 	}
 
 	moveVeto(chats: readonly URI[]): string | undefined {
@@ -655,7 +783,7 @@ export class SessionsChatWindowProvider extends Disposable implements IChatWindo
 			visible: constObservable(true),
 			size: observableFromEvent(this, titlebar.onDidChange, () => titlebar.height),
 			layout: (width, height) => titlebar.layout(width, height, 0, 0),
-			dispose: () => titlebar.dispose(),
+			dispose: () => titlebar.dispose()
 		};
 	}
 
@@ -666,19 +794,30 @@ export class SessionsChatWindowProvider extends Disposable implements IChatWindo
 	 */
 	private _createStrip(container: HTMLElement): IChatWindowChromeElement {
 		container.classList.add('session-activity-bar-host');
-		const editorTabStyle = observableConfigValue<ModernUIEditorTabStyle>(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE, ModernUIEditorTabStyle.Connected, this._configurationService);
+		const editorTabStyle = observableConfigValue<ModernUIEditorTabStyle>(
+			LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE,
+			ModernUIEditorTabStyle.Connected,
+			this._configurationService
+		);
 		const registration = registerSessionActivityBarExternalHost(container.ownerDocument.body, {
 			element: container,
 			active: constObservable(true),
 			fullSize: true,
-			setOccupied: () => { },
+			setOccupied: () => {}
 		});
 		return {
 			visible: observableConfigValue<boolean>(SESSION_ACTIVITY_BAR_SETTING, true, this._configurationService),
 			// Right beside the cards, the gap to them in the column, as in the main window's column; see the grid.
-			size: derived(reader => getChatWindowStripWidth(this._compact.read(reader), this._stripSize.read(reader), this.look.gap.read(reader), editorTabStyle.read(reader) === ModernUIEditorTabStyle.Connected)),
-			layout: () => { },
-			dispose: () => registration.dispose(),
+			size: derived(reader =>
+				getChatWindowStripWidth(
+					this._compact.read(reader),
+					this._stripSize.read(reader),
+					this.look.gap.read(reader),
+					editorTabStyle.read(reader) === ModernUIEditorTabStyle.Connected
+				)
+			),
+			layout: () => {},
+			dispose: () => registration.dispose()
 		};
 	}
 }

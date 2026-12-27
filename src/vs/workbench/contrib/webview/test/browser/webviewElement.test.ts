@@ -62,10 +62,13 @@ suite('WebviewElement', () => {
 	test('enables native fullscreen requests only for a host that delegates them', async () => {
 		const standard = await createWebview();
 		const delegated = await createWebview(undefined, 'electron', true, mainWindow, undefined, { allowFullscreen: true });
-		assert.deepStrictEqual({
-			standard: standard.frame.allow.includes('fullscreen'),
-			delegated: delegated.frame.allow.includes('fullscreen'),
-		}, { standard: false, delegated: true });
+		assert.deepStrictEqual(
+			{
+				standard: standard.frame.allow.includes('fullscreen'),
+				delegated: delegated.frame.allow.includes('fullscreen')
+			},
+			{ standard: false, delegated: true }
+		);
 	});
 
 	test('restorable retained editors do not block unattended restarts but other retained webviews do', async () => {
@@ -80,19 +83,26 @@ suite('WebviewElement', () => {
 		results.push(await service.canRestartUnattended());
 		webviews.delete(retained.webview);
 		results.push(await service.canRestartUnattended());
-		assert.deepStrictEqual(results, [
-			{ blockers: [] },
-			{ blockers: ['webview.retainedContext'] },
-			{ blockers: [] },
-		]);
+		assert.deepStrictEqual(results, [{ blockers: [] }, { blockers: ['webview.retainedContext'] }, { blockers: [] }]);
 	});
 
-	async function createWebview(extensionId?: string, platform = 'browser', connect = true, targetWindow = mainWindow, hashParentOrigin?: (parentOrigin: string, defaultHash: () => Promise<string>) => Promise<string>, options: WebviewOptions = {}) {
+	async function createWebview(
+		extensionId?: string,
+		platform = 'browser',
+		connect = true,
+		targetWindow = mainWindow,
+		hashParentOrigin?: (parentOrigin: string, defaultHash: () => Promise<string>) => Promise<string>,
+		options: WebviewOptions = {}
+	) {
 		let initialized = new DeferredPromise<string>();
 		class TestWebviewElement extends WebviewElement {
-			public override get element(): HTMLIFrameElement | undefined { return super.element; }
+			public override get element(): HTMLIFrameElement | undefined {
+				return super.element;
+			}
 
-			protected override get platform(): string { return platform; }
+			protected override get platform(): string {
+				return platform;
+			}
 
 			protected override hashParentOrigin(parentOrigin: string): Promise<string> {
 				const defaultHash = () => super.hashParentOrigin(parentOrigin);
@@ -112,32 +122,43 @@ suite('WebviewElement', () => {
 		const errorNotification = sinon.stub();
 		const contextMenus: (Parameters<IContextMenuService['showContextMenu']>[0] & { menuId?: MenuId })[] = [];
 		instantiationService.stub(IConfigurationService, configurationService);
-		instantiationService.stub(IContextMenuService, { onDidHideContextMenu: Event.None, showContextMenu: delegate => { contextMenus.push(delegate); } });
+		instantiationService.stub(IContextMenuService, {
+			onDidHideContextMenu: Event.None,
+			showContextMenu: delegate => {
+				contextMenus.push(delegate);
+			}
+		});
 		instantiationService.stub(INotificationService, { error: errorNotification });
 		instantiationService.stub(IWorkbenchEnvironmentService, {});
 		instantiationService.stub(ILogService, store.add(new NullLogService()));
 		instantiationService.stub(IRemoteAuthorityResolverService, {});
 		instantiationService.stub(IRemoteAgentService, {
 			getConnection: () => null,
-			getEnvironment: async () => null,
+			getEnvironment: async () => null
 		});
 		instantiationService.stub(ITunnelService, {});
 		instantiationService.stub(IAccessibilityService, {
 			onDidChangeReducedMotion: Event.None,
 			onDidChangeScreenReaderOptimized: Event.None,
 			isMotionReduced: () => false,
-			isScreenReaderOptimized: () => false,
+			isScreenReaderOptimized: () => false
 		});
 
-		const webview = store.add(instantiationService.createInstance(TestWebviewElement, {
-			title: 'Test view',
-			options,
-			contentOptions: {},
-			extension: extensionId ? { id: new ExtensionIdentifier(extensionId) } : undefined,
-		}, upcastPartial<WebviewThemeDataProvider>({
-			onThemeDataChanged: Event.None,
-			getWebviewThemeData: () => ({ styles: {}, activeTheme: 'vscode-dark', themeLabel: 'Dark', themeId: 'test' }),
-		})));
+		const webview = store.add(
+			instantiationService.createInstance(
+				TestWebviewElement,
+				{
+					title: 'Test view',
+					options,
+					contentOptions: {},
+					extension: extensionId ? { id: new ExtensionIdentifier(extensionId) } : undefined
+				},
+				upcastPartial<WebviewThemeDataProvider>({
+					onThemeDataChanged: Event.None,
+					getWebviewThemeData: () => ({ styles: {}, activeTheme: 'vscode-dark', themeLabel: 'Dark', themeId: 'test' })
+				})
+			)
+		);
 		const container = document.createElement('div');
 		const addListener = sinon.spy(container, 'addEventListener');
 		const removeListener = sinon.spy(container, 'removeEventListener');
@@ -148,45 +169,65 @@ suite('WebviewElement', () => {
 		const connectedWhenSourceAssigned: boolean[] = [];
 		// Capture the shell URL without navigating away from the test document.
 		const setSource = sinon.stub(frame, 'setAttribute').withArgs('src', sinon.match.string);
-		setSource.callsFake(() => { connectedWhenSourceAssigned.push(frame.isConnected); });
+		setSource.callsFake(() => {
+			connectedWhenSourceAssigned.push(frame.isConnected);
+		});
 		webview.mountTo(container, targetWindow);
 		const origin = await initialized.p;
 
 		const channel = new MessageChannel();
-		store.add(toDisposable(() => {
-			channel.port1.close();
-			channel.port2.close();
-		}));
+		store.add(
+			toDisposable(() => {
+				channel.port1.close();
+				channel.port2.close();
+			})
+		);
 		const createReadyEvent = (port = channel.port1, keyEventToken = 'shell-key-token') => ({
 			origin,
 			source: frame.contentWindow,
 			data: {
 				target: container.id,
 				channel: 'webview-ready',
-				data: { mountId: new URL(setSource.lastCall.args[1]).searchParams.get('mountId'), keyEventToken },
+				data: { mountId: new URL(setSource.lastCall.args[1]).searchParams.get('mountId'), keyEventToken }
 			},
-			ports: [port],
+			ports: [port]
 		});
 		if (connect) {
 			targetWindow.dispatchEvent(new MessageEvent('message', createReadyEvent()));
 		}
 		channel.port2.start();
 		return {
-			webview, instantiationService, port: channel.port2, errorNotification, contextMenus, frame, container, configurationService, createReadyEvent, setSource, connectedWhenSourceAssigned,
+			webview,
+			instantiationService,
+			port: channel.port2,
+			errorNotification,
+			contextMenus,
+			frame,
+			container,
+			configurationService,
+			createReadyEvent,
+			setSource,
+			connectedWhenSourceAssigned,
 			activeMountListeners: () => addListener.callCount - removeListener.callCount,
 			remount: async () => {
 				initialized = new DeferredPromise<string>();
 				webview.reinitializeAfterDismount();
 				await initialized.p;
-			},
+			}
 		};
 	}
 
 	const mouseMove: FromWebviewMessage['did-mouse-move'] = {
-		screenX: 120, screenY: 80,
+		screenX: 120,
+		screenY: 80
 	};
 
-	async function sendWebviewMessage<K extends keyof FromWebviewMessage>(webview: WebviewElement, port: MessagePort, channel: K, data: FromWebviewMessage[K]): Promise<void> {
+	async function sendWebviewMessage<K extends keyof FromWebviewMessage>(
+		webview: WebviewElement,
+		port: MessagePort,
+		channel: K,
+		data: FromWebviewMessage[K]
+	): Promise<void> {
 		const disposables = new DisposableStore();
 		try {
 			const drained = Event.toPromise(webview.onMessage, disposables);
@@ -213,27 +254,30 @@ suite('WebviewElement', () => {
 			const menu = contextMenus[0];
 			result.push({
 				menuId: menu.menuId,
-				actions: menu.getActions?.().map(action => action.id),
+				actions: menu.getActions?.().map(action => action.id)
 			});
 		}
 		assert.deepStrictEqual(result, [
 			{ menuId: MenuId.WebviewContext, actions: ['test.preview'] },
-			{ menuId: MenuId.WebviewContext, actions: undefined },
+			{ menuId: MenuId.WebviewContext, actions: undefined }
 		]);
 	});
 
 	test('assigns the isolated shell URL before attaching or remounting its iframe', async () => {
 		const { frame, container, connectedWhenSourceAssigned, remount } = await createWebview();
 		await remount();
-		assert.deepStrictEqual({
-			connectedWhenSourceAssigned,
-			parent: frame.parentElement === container,
-			sandbox: [...frame.sandbox],
-		}, {
-			connectedWhenSourceAssigned: [false, false],
-			parent: true,
-			sandbox: ['allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-pointer-lock', 'allow-downloads'],
-		});
+		assert.deepStrictEqual(
+			{
+				connectedWhenSourceAssigned,
+				parent: frame.parentElement === container,
+				sandbox: [...frame.sandbox]
+			},
+			{
+				connectedWhenSourceAssigned: [false, false],
+				parent: true,
+				sandbox: ['allow-scripts', 'allow-same-origin', 'allow-forms', 'allow-pointer-lock', 'allow-downloads']
+			}
+		);
 	});
 
 	test('a remount before the previous remount attaches the iframe still attaches it to its container', async () => {
@@ -280,9 +324,11 @@ suite('WebviewElement', () => {
 		const { webview, port } = await createWebview();
 		const activities: WebviewMouseActivity[] = [];
 		let mouseInputEvents = 0;
-		store.add(addDisposableListener(mainWindow, webviewMouseActivityEvent, (event: CustomEvent<WebviewMouseActivity>) => {
-			activities.push(event.detail);
-		}));
+		store.add(
+			addDisposableListener(mainWindow, webviewMouseActivityEvent, (event: CustomEvent<WebviewMouseActivity>) => {
+				activities.push(event.detail);
+			})
+		);
 		store.add(addDisposableListener(mainWindow, 'mousemove', () => mouseInputEvents++));
 		await sendMouseMove(webview, port);
 		assert.deepStrictEqual({ activities, mouseInputEvents }, { activities: [mouseMove], mouseInputEvents: 0 });
@@ -293,18 +339,25 @@ suite('WebviewElement', () => {
 			const { webview, port, frame, container, configurationService } = await createWebview();
 			await configurationService.setUserConfiguration('workbench.sash.autoHideGrippers', autoHideGrippers);
 			await configurationService.setUserConfiguration('workbench.sash.autoHideGrippersDelay', 100);
-			store.add(new SashGrippersController(configurationService, upcastPartial<ILayoutService>({
-				containers: [container],
-				onDidAddContainer: Event.None,
-			})));
+			store.add(
+				new SashGrippersController(
+					configurationService,
+					upcastPartial<ILayoutService>({
+						containers: [container],
+						onDidAddContainer: Event.None
+					})
+				)
+			);
 			const sash = store.add(new Sash(container, { getVerticalSashLeft: () => 500 }, { orientation: Orientation.VERTICAL }));
 			const sashElement = container.querySelector<HTMLElement>('.monaco-sash');
 			assert.ok(sashElement);
 			const changes: { startX: number; currentX: number }[] = [];
 			store.add(sash.onDidChange(({ startX, currentX }) => changes.push({ startX, currentX })));
-			const endDrag = store.add(toDisposable(() => {
-				mainWindow.dispatchEvent(new MouseEvent('mouseup', { clientX: 510 }));
-			}));
+			const endDrag = store.add(
+				toDisposable(() => {
+					mainWindow.dispatchEvent(new MouseEvent('mouseup', { clientX: 510 }));
+				})
+			);
 
 			const queuedMovement = { ...mouseMove, clientX: 250, clientY: 0, buttons: 0 };
 			const delivered = sendMouseMove(webview, port, queuedMovement);
@@ -313,15 +366,18 @@ suite('WebviewElement', () => {
 			const afterQueuedMovement = {
 				changes: changes.slice(),
 				dragging: sashElement.classList.contains('active'),
-				iframeBlocked: frame.classList.contains('pointer-events-disabled'),
+				iframeBlocked: frame.classList.contains('pointer-events-disabled')
 			};
 			mainWindow.dispatchEvent(new MouseEvent('mousemove', { clientX: 510, buttons: 1 }));
 			endDrag.dispose();
 
-			assert.deepStrictEqual({ afterQueuedMovement, afterRealMovement: changes }, {
-				afterQueuedMovement: { changes: [], dragging: true, iframeBlocked: true },
-				afterRealMovement: [{ startX: 500, currentX: 510 }],
-			});
+			assert.deepStrictEqual(
+				{ afterQueuedMovement, afterRealMovement: changes },
+				{
+					afterQueuedMovement: { changes: [], dragging: true, iframeBlocked: true },
+					afterRealMovement: [{ startX: 500, currentX: 510 }]
+				}
+			);
 		});
 	}
 
@@ -336,10 +392,15 @@ suite('WebviewElement', () => {
 		const auxiliary = await createWebview(undefined, 'browser', true, targetWindow);
 		await main.configurationService.setUserConfiguration('workbench.sash.autoHideGrippers', true);
 		await main.configurationService.setUserConfiguration('workbench.sash.autoHideGrippersDelay', 100);
-		store.add(new SashGrippersController(main.configurationService, upcastPartial<ILayoutService>({
-			containers: [main.container, auxiliary.container],
-			onDidAddContainer: Event.None,
-		})));
+		store.add(
+			new SashGrippersController(
+				main.configurationService,
+				upcastPartial<ILayoutService>({
+					containers: [main.container, auxiliary.container],
+					onDidAddContainer: Event.None
+				})
+			)
+		);
 		const hidden = () => [main.container, auxiliary.container].map(container => container.hasAttribute(SASH_GRIPPERS_HIDDEN_ATTRIBUTE));
 		await timeout(120);
 		const idle = hidden();
@@ -352,13 +413,16 @@ suite('WebviewElement', () => {
 		await timeout(60);
 		const idleAgain = hidden();
 		await sendMouseMove(auxiliary.webview, auxiliary.port);
-		assert.deepStrictEqual({ idle, mainMoving, mainStillMoving, idleAgain, auxiliaryMoving: hidden() }, {
-			idle: [true, true],
-			mainMoving: [false, true],
-			mainStillMoving: [false, true],
-			idleAgain: [true, true],
-			auxiliaryMoving: [true, false],
-		});
+		assert.deepStrictEqual(
+			{ idle, mainMoving, mainStillMoving, idleAgain, auxiliaryMoving: hidden() },
+			{
+				idle: [true, true],
+				mainMoving: [false, true],
+				mainStillMoving: [false, true],
+				idleAgain: [true, true],
+				auxiliaryMoving: [true, false]
+			}
+		);
 	});
 
 	for (const invalid of [
@@ -371,17 +435,19 @@ suite('WebviewElement', () => {
 		{ name: 'missing mount', data: { mountId: undefined } },
 		{ name: 'empty token', data: { keyEventToken: '' } },
 		{ name: 'missing token', data: { keyEventToken: undefined } },
-		{ name: 'non-string token', data: { keyEventToken: 42 } },
+		{ name: 'non-string token', data: { keyEventToken: 42 } }
 	]) {
 		test(`rejects ready handshake with ${invalid.name}`, async () => {
 			const { frame, createReadyEvent } = await createWebview(undefined, 'browser', false);
 			const ready = createReadyEvent();
 			const originMismatchLog = invalid.name === 'wrong origin' ? sinon.stub(console, 'log') : undefined;
-			mainWindow.dispatchEvent(new MessageEvent('message', {
-				...ready,
-				...invalid.event,
-				data: { ...ready.data, ...invalid.envelope, data: { ...ready.data.data, ...invalid.data } },
-			}));
+			mainWindow.dispatchEvent(
+				new MessageEvent('message', {
+					...ready,
+					...invalid.event,
+					data: { ...ready.data, ...invalid.envelope, data: { ...ready.data.data, ...invalid.data } }
+				})
+			);
 			const acceptedInvalid = frame.classList.contains('ready');
 			if (originMismatchLog) {
 				assert.ok(originMismatchLog.calledOnceWith(sinon.match('Skipped renderer receiving message due to mismatched origins:')));
@@ -389,10 +455,13 @@ suite('WebviewElement', () => {
 			}
 			mainWindow.dispatchEvent(new MessageEvent('message', ready));
 
-			assert.deepStrictEqual({ acceptedInvalid, acceptedValid: frame.classList.contains('ready') }, {
-				acceptedInvalid: false,
-				acceptedValid: true,
-			});
+			assert.deepStrictEqual(
+				{ acceptedInvalid, acceptedValid: frame.classList.contains('ready') },
+				{
+					acceptedInvalid: false,
+					acceptedValid: true
+				}
+			);
 		});
 	}
 
@@ -400,20 +469,25 @@ suite('WebviewElement', () => {
 		const { webview, createReadyEvent } = await createWebview();
 		const originalPort = createReadyEvent().ports[0];
 		const channel = new MessageChannel();
-		store.add(toDisposable(() => {
-			channel.port1.close();
-			channel.port2.close();
-		}));
+		store.add(
+			toDisposable(() => {
+				channel.port1.close();
+				channel.port2.close();
+			})
+		);
 		mainWindow.dispatchEvent(new MessageEvent('message', createReadyEvent(channel.port1, 'replacement-token')));
 		const keptOriginal = originalPort.onmessage !== null && channel.port1.onmessage === null;
 		webview.dispose();
 		mainWindow.dispatchEvent(new MessageEvent('message', createReadyEvent(channel.port1)));
 
-		assert.deepStrictEqual({ keptOriginal, originalHandler: originalPort.onmessage, replacementHandler: channel.port1.onmessage }, {
-			keptOriginal: true,
-			originalHandler: null,
-			replacementHandler: null,
-		});
+		assert.deepStrictEqual(
+			{ keptOriginal, originalHandler: originalPort.onmessage, replacementHandler: channel.port1.onmessage },
+			{
+				keptOriginal: true,
+				originalHandler: null,
+				replacementHandler: null
+			}
+		);
 	});
 
 	for (const forwardUntrustedKeypressEvents of [false, true]) {
@@ -424,18 +498,20 @@ suite('WebviewElement', () => {
 				frame.contentWindow!.focus();
 				assert.strictEqual(document.activeElement, frame);
 				const forwarded: string[] = [];
-				store.add(addDisposableListener(mainWindow, type, (event: KeyboardEvent) => {
-					if (event.target === frame) {
-						forwarded.push(event.key);
-					}
-				}));
+				store.add(
+					addDisposableListener(mainWindow, type, (event: KeyboardEvent) => {
+						if (event.target === frame) {
+							forwarded.push(event.key);
+						}
+					})
+				);
 				const keyEventToken = createReadyEvent().data.data.keyEventToken;
 				for (const event of [
 					{ key: 'trusted', keyEventToken, isTrusted: true },
 					{ key: 'untrusted', keyEventToken, isTrusted: false },
 					{ key: 'forged', keyEventToken: 'forged', isTrusted: true },
 					{ key: 'missing-token', isTrusted: true },
-					{ key: 'empty-token', keyEventToken: '', isTrusted: true },
+					{ key: 'empty-token', keyEventToken: '', isTrusted: true }
 				]) {
 					port.postMessage({ channel: `did-${type}`, data: event });
 				}
@@ -470,17 +546,22 @@ suite('WebviewElement', () => {
 		await timeout(0);
 		// The stale hash must not replace the origin that the current mount's shell is checked against.
 		const channel = new MessageChannel();
-		store.add(toDisposable(() => {
-			channel.port1.close();
-			channel.port2.close();
-		}));
+		store.add(
+			toDisposable(() => {
+				channel.port1.close();
+				channel.port2.close();
+			})
+		);
 		mainWindow.dispatchEvent(new MessageEvent('message', { ...createReadyEvent(channel.port1), origin: 'https://current-origin.invalid' }));
 
-		assert.deepStrictEqual({ afterSecondMount, afterStaleCompletion: setSource.callCount - before, acceptedCurrentOrigin: channel.port1.onmessage !== null }, {
-			afterSecondMount: 1,
-			afterStaleCompletion: 1,
-			acceptedCurrentOrigin: true,
-		});
+		assert.deepStrictEqual(
+			{ afterSecondMount, afterStaleCompletion: setSource.callCount - before, acceptedCurrentOrigin: channel.port1.onmessage !== null },
+			{
+				afterSecondMount: 1,
+				afterStaleCompletion: 1,
+				acceptedCurrentOrigin: true
+			}
+		);
 	});
 
 	test('remount rejects the old handshake and key token', async () => {
@@ -488,10 +569,12 @@ suite('WebviewElement', () => {
 		const oldReady = createReadyEvent();
 		await remount();
 		const channel = new MessageChannel();
-		store.add(toDisposable(() => {
-			channel.port1.close();
-			channel.port2.close();
-		}));
+		store.add(
+			toDisposable(() => {
+				channel.port1.close();
+				channel.port2.close();
+			})
+		);
 		const ready = createReadyEvent(channel.port1, 'new-shell-token');
 		// Keep the current source window so rejection specifically tests the stale mount id.
 		mainWindow.dispatchEvent(new MessageEvent('message', { ...ready, data: oldReady.data }));
@@ -500,11 +583,13 @@ suite('WebviewElement', () => {
 		const acceptedNewMount = channel.port1.onmessage !== null;
 		frame.contentWindow!.focus();
 		const forwarded: string[] = [];
-		store.add(addDisposableListener(mainWindow, 'keydown', (event: KeyboardEvent) => {
-			if (event.target === frame) {
-				forwarded.push(event.key);
-			}
-		}));
+		store.add(
+			addDisposableListener(mainWindow, 'keydown', (event: KeyboardEvent) => {
+				if (event.target === frame) {
+					forwarded.push(event.key);
+				}
+			})
+		);
 		for (const keyEventToken of [oldReady.data.data.keyEventToken, ready.data.data.keyEventToken]) {
 			channel.port2.postMessage({ channel: 'did-keydown', data: { key: keyEventToken, keyEventToken, isTrusted: true } });
 		}
@@ -512,11 +597,14 @@ suite('WebviewElement', () => {
 		channel.port2.postMessage({ channel: 'onmessage', data: { message: 'done' } });
 		await drained;
 
-		assert.deepStrictEqual({ rejectedStaleMount, acceptedNewMount, forwarded }, {
-			rejectedStaleMount: true,
-			acceptedNewMount: true,
-			forwarded: ['new-shell-token'],
-		});
+		assert.deepStrictEqual(
+			{ rejectedStaleMount, acceptedNewMount, forwarded },
+			{
+				rejectedStaleMount: true,
+				acceptedNewMount: true,
+				forwarded: ['new-shell-token']
+			}
+		);
 	});
 
 	for (const extensionId of [undefined, 'publisher.extension']) {
@@ -525,15 +613,22 @@ suite('WebviewElement', () => {
 			const fatalError = Event.toPromise(webview.onFatalError, store.add(new DisposableStore()));
 			port.postMessage({ channel: 'fatal-error', data: { message: 'Could not register service worker' } });
 
-			assert.deepStrictEqual({
-				error: await fatalError,
-				notifications: errorNotification.args,
-			}, {
-				error: { message: 'Could not register service worker' },
-				notifications: [[extensionId
-					? `Error loading webview provided by '${extensionId}': Could not register service worker`
-					: 'Error loading webview: Could not register service worker']],
-			});
+			assert.deepStrictEqual(
+				{
+					error: await fatalError,
+					notifications: errorNotification.args
+				},
+				{
+					error: { message: 'Could not register service worker' },
+					notifications: [
+						[
+							extensionId
+								? `Error loading webview provided by '${extensionId}': Could not register service worker`
+								: 'Error loading webview: Could not register service worker'
+						]
+					]
+				}
+			);
 		});
 	}
 
@@ -541,8 +636,12 @@ suite('WebviewElement', () => {
 		async function loadRemoteResource(connectionAuthority: string | null, os: OperatingSystem | null, root: URI, resource: URI) {
 			const { webview, instantiationService, port } = await createWebview();
 			const remoteAgentService = instantiationService.get(IRemoteAgentService);
-			sinon.stub(remoteAgentService, 'getConnection').returns(connectionAuthority === null ? null : upcastPartial<IRemoteAgentConnection>({ remoteAuthority: connectionAuthority }));
-			const getEnvironment = sinon.stub(remoteAgentService, 'getEnvironment').resolves(os === null ? null : upcastPartial<IRemoteAgentEnvironment>({ os }));
+			sinon
+				.stub(remoteAgentService, 'getConnection')
+				.returns(connectionAuthority === null ? null : upcastPartial<IRemoteAgentConnection>({ remoteAuthority: connectionAuthority }));
+			const getEnvironment = sinon
+				.stub(remoteAgentService, 'getEnvironment')
+				.resolves(os === null ? null : upcastPartial<IRemoteAgentEnvironment>({ os }));
 			const fileService = store.add(new TestFileService());
 			instantiationService.stub(IFileService, fileService);
 			instantiationService.stub(IUriIdentityService, store.add(new UriIdentityService(fileService)));
@@ -550,11 +649,13 @@ suite('WebviewElement', () => {
 			webview.contentOptions = { localResourceRoots: [root] };
 
 			const response = new DeferredPromise<ToWebviewMessage['did-load-resource']>();
-			store.add(addDisposableListener(port, 'message', (event: MessageEvent<WebviewMessage>) => {
-				if (event.data.channel === 'did-load-resource') {
-					response.complete(event.data.args);
-				}
-			}));
+			store.add(
+				addDisposableListener(port, 'message', (event: MessageEvent<WebviewMessage>) => {
+					if (event.data.channel === 'did-load-resource') {
+						response.complete(event.data.args);
+					}
+				})
+			);
 			const url = new URL(asWebviewUri(resource).toString());
 			port.postMessage({
 				channel: 'load-resource',
@@ -563,8 +664,8 @@ suite('WebviewElement', () => {
 					scheme: resource.scheme,
 					authority: url.hostname.slice(resource.scheme.length + 1, -(webviewRootResourceAuthority.length + 1)),
 					path: url.pathname,
-					query: url.search.slice(1),
-				},
+					query: url.search.slice(1)
+				}
 			});
 			const result = await response.p;
 			if ((result.status === 200 || result.status === 206) && result.stream) {
@@ -573,7 +674,7 @@ suite('WebviewElement', () => {
 			return {
 				status: result.status,
 				environmentRequests: getEnvironment.callCount,
-				readResources: readFileStream.getCalls().map(call => call.args[0].toString()),
+				readResources: readFileStream.getCalls().map(call => call.args[0].toString())
 			};
 		}
 
@@ -584,7 +685,7 @@ suite('WebviewElement', () => {
 			{ authority: 'wsl+FedoraLinux-44', os: OperatingSystem.Linux },
 			{ authority: 'wsl+ubuntu', os: OperatingSystem.Linux },
 			{ authority: 'ssh-remote+WindowsHost', os: OperatingSystem.Windows },
-			{ authority: 'ssh-remote+MacHost', os: OperatingSystem.Macintosh },
+			{ authority: 'ssh-remote+MacHost', os: OperatingSystem.Macintosh }
 		]) {
 			test(`loads resources from ${authority} after the browser normalizes the hostname`, async () => {
 				const root = URI.from({ scheme: Schemas.vscodeRemote, authority, path: os === OperatingSystem.Windows ? '/c:/Project' : '/home/user/Project' });
@@ -593,12 +694,14 @@ suite('WebviewElement', () => {
 				assert.deepStrictEqual(await loadRemoteResource(authority, os, root, resource), {
 					status: 200,
 					environmentRequests: 1,
-					readResources: [URI.from({
-						scheme: Schemas.vscodeRemote,
-						authority: authority.toLowerCase(),
-						path: '/vscode-resource',
-						query: JSON.stringify({ requestResourcePath: resource.path }),
-					}).toString()],
+					readResources: [
+						URI.from({
+							scheme: Schemas.vscodeRemote,
+							authority: authority.toLowerCase(),
+							path: '/vscode-resource',
+							query: JSON.stringify({ requestResourcePath: resource.path })
+						}).toString()
+					]
 				});
 			});
 		}
@@ -609,14 +712,28 @@ suite('WebviewElement', () => {
 			{ name: 'a different connection authority', authority: 'wsl+debian', os: OperatingSystem.Linux, root, resource, environmentRequests: 0 },
 			{ name: 'no remote connection', authority: null, os: OperatingSystem.Linux, root, resource, environmentRequests: 0 },
 			{ name: 'an unknown remote OS', authority: root.authority, os: null, root, resource, environmentRequests: 1 },
-			{ name: 'a different root authority', authority: root.authority, os: OperatingSystem.Linux, root: root.with({ authority: 'wsl+debian' }), resource, environmentRequests: 1 },
-			{ name: 'a path outside the allowed root', authority: root.authority, os: OperatingSystem.Linux, root, resource: resource.with({ path: '/home/user/Other/Index.js' }), environmentRequests: 1 },
+			{
+				name: 'a different root authority',
+				authority: root.authority,
+				os: OperatingSystem.Linux,
+				root: root.with({ authority: 'wsl+debian' }),
+				resource,
+				environmentRequests: 1
+			},
+			{
+				name: 'a path outside the allowed root',
+				authority: root.authority,
+				os: OperatingSystem.Linux,
+				root,
+				resource: resource.with({ path: '/home/user/Other/Index.js' }),
+				environmentRequests: 1
+			}
 		]) {
 			test(`denies resources with ${testCase.name}`, async () => {
 				assert.deepStrictEqual(await loadRemoteResource(testCase.authority, testCase.os, testCase.root, testCase.resource), {
 					status: 401,
 					environmentRequests: testCase.environmentRequests,
-					readResources: [],
+					readResources: []
 				});
 			});
 		}
@@ -625,19 +742,21 @@ suite('WebviewElement', () => {
 	async function createResourceWebview(platform = 'electron') {
 		const { webview, instantiationService, port } = await createWebview(undefined, platform);
 		const reads: { stream: WriteableStream<Uint8Array>; token: CancellationToken }[] = [];
-		const provider = store.add(new class extends InMemoryFileSystemProvider {
-			override get capabilities(): FileSystemProviderCapabilities {
-				return super.capabilities | FileSystemProviderCapabilities.FileReadStream;
-			}
+		const provider = store.add(
+			new (class extends InMemoryFileSystemProvider {
+				override get capabilities(): FileSystemProviderCapabilities {
+					return super.capabilities | FileSystemProviderCapabilities.FileReadStream;
+				}
 
-			override readFileStream(_resource: URI, _options?: IFileReadStreamOptions, token?: CancellationToken): WriteableStream<Uint8Array> {
-				assert.ok(token);
-				const stream = newWriteableStream<Uint8Array>(chunks => chunks[0]);
-				reads.push({ stream, token });
-				store.add(toDisposable(() => stream.end()));
-				return stream;
-			}
-		}());
+				override readFileStream(_resource: URI, _options?: IFileReadStreamOptions, token?: CancellationToken): WriteableStream<Uint8Array> {
+					assert.ok(token);
+					const stream = newWriteableStream<Uint8Array>(chunks => chunks[0]);
+					reads.push({ stream, token });
+					store.add(toDisposable(() => stream.end()));
+					return stream;
+				}
+			})()
+		);
 		const fileService = store.add(new FileService(instantiationService.get(ILogService)));
 		const readFileStream = sinon.spy(fileService, 'readFileStream');
 		store.add(fileService.registerProvider('test', provider));
@@ -647,29 +766,31 @@ suite('WebviewElement', () => {
 
 		const pending = new Map<number, DeferredPromise<ToWebviewMessage['did-load-resource']>>();
 		const bodies = new Map<number, { chunks: VSBuffer[]; result: DeferredPromise<string> }>();
-		store.add(addDisposableListener(port, 'message', (event: MessageEvent<WebviewMessage>) => {
-			const message = event.data;
-			switch (message.channel) {
-				case 'did-load-resource':
-					pending.get(message.args.id)?.complete(message.args);
-					pending.delete(message.args.id);
-					break;
-				case 'did-load-resource-chunk':
-					bodies.get(message.args.id)?.chunks.push(VSBuffer.wrap(message.args.data));
-					break;
-				case 'did-load-resource-end': {
-					const body = bodies.get(message.args.id);
-					if (body && !body.result.isSettled) {
-						if (message.args.error) {
-							body.result.error(new Error('resource stream failed'));
-						} else {
-							body.result.complete(VSBuffer.concat(body.chunks).toString());
+		store.add(
+			addDisposableListener(port, 'message', (event: MessageEvent<WebviewMessage>) => {
+				const message = event.data;
+				switch (message.channel) {
+					case 'did-load-resource':
+						pending.get(message.args.id)?.complete(message.args);
+						pending.delete(message.args.id);
+						break;
+					case 'did-load-resource-chunk':
+						bodies.get(message.args.id)?.chunks.push(VSBuffer.wrap(message.args.data));
+						break;
+					case 'did-load-resource-end': {
+						const body = bodies.get(message.args.id);
+						if (body && !body.result.isSettled) {
+							if (message.args.error) {
+								body.result.error(new Error('resource stream failed'));
+							} else {
+								body.result.complete(VSBuffer.concat(body.chunks).toString());
+							}
 						}
+						break;
 					}
-					break;
 				}
-			}
-		}));
+			})
+		);
 		let nextId = 0;
 		async function loadResource() {
 			const id = nextId++;
@@ -719,22 +840,25 @@ suite('WebviewElement', () => {
 						activeRequests,
 						completedReads: contents.length,
 						contents: [...new Set(contents)],
-						remainingActiveRequests: activeRequestCount(),
+						remainingActiveRequests: activeRequestCount()
 					});
 				}
 
-				assert.deepStrictEqual({
-					errors: errors.map(error => error.message),
-					batches,
-				}, {
-					errors: [],
-					batches: Array(3).fill({
-						activeRequests: 200,
-						completedReads: 200,
-						contents: ['data'],
-						remainingActiveRequests: 0,
-					}),
-				});
+				assert.deepStrictEqual(
+					{
+						errors: errors.map(error => error.message),
+						batches
+					},
+					{
+						errors: [],
+						batches: Array(3).fill({
+							activeRequests: 200,
+							completedReads: 200,
+							contents: ['data'],
+							remainingActiveRequests: 0
+						})
+					}
+				);
 			} finally {
 				setUnexpectedErrorHandler(previousHandler);
 			}
@@ -759,15 +883,18 @@ suite('WebviewElement', () => {
 			reads[0].stream.end(data.buffer.subarray(0, 5));
 			reads[1].stream.end(data.buffer.subarray(5));
 
-			assert.deepStrictEqual({
-				contents: await Promise.all(responses.map(readBody)),
-				originalData: data.toString(),
-				activeRequests: activeRequestCount(),
-			}, {
-				contents: ['first', 'second'],
-				originalData: 'firstsecond',
-				activeRequests: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					contents: await Promise.all(responses.map(readBody)),
+					originalData: data.toString(),
+					activeRequests: activeRequestCount()
+				},
+				{
+					contents: ['first', 'second'],
+					originalData: 'firstsecond',
+					activeRequests: 0
+				}
+			);
 		});
 
 		(isSafari ? test.skip : test)(`disposing the webview cancels reads and closes resource streams (${platform})`, async () => {
@@ -779,15 +906,18 @@ suite('WebviewElement', () => {
 				stream.end();
 			}
 
-			assert.deepStrictEqual({
-				cancelled: reads.map(read => read.token.isCancellationRequested),
-				contents: await Promise.all(responses.map(readBody)),
-				activeRequests: activeRequestCount(),
-			}, {
-				cancelled: [true, true],
-				contents: ['', ''],
-				activeRequests: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					cancelled: reads.map(read => read.token.isCancellationRequested),
+					contents: await Promise.all(responses.map(readBody)),
+					activeRequests: activeRequestCount()
+				},
+				{
+					cancelled: [true, true],
+					contents: ['', ''],
+					activeRequests: 0
+				}
+			);
 		});
 	}
 
@@ -806,14 +936,17 @@ suite('WebviewElement', () => {
 			stream.end(VSBuffer.fromString('data').buffer);
 		}
 
-		assert.deepStrictEqual({
-			cancelled,
-			remainingContent: await readBody(second),
-			activeRequests: activeRequestCount(),
-		}, {
-			cancelled: [true, false],
-			remainingContent: 'data',
-			activeRequests: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				cancelled,
+				remainingContent: await readBody(second),
+				activeRequests: activeRequestCount()
+			},
+			{
+				cancelled: [true, false],
+				remainingContent: 'data',
+				activeRequests: 0
+			}
+		);
 	});
 });

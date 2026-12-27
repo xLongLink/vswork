@@ -8,12 +8,19 @@ import { CancellationToken } from '../../../../base/common/cancellation.js';
 import { ResourceMap } from '../../../../base/common/map.js';
 import { IObservable } from '../../../../base/common/observable.js';
 import { URI } from '../../../../base/common/uri.js';
-import { getCustomizationMarketplaceResourceKey, ICustomizationMarketplaceResource } from '../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	getCustomizationMarketplaceResourceKey,
+	ICustomizationMarketplaceResource
+} from '../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { createDecorator } from '../../../../platform/instantiation/common/instantiation.js';
 
 export type CustomizationMarketplaceInstallState =
 	| { readonly kind: 'available' | 'installing' }
-	| { readonly kind: 'checking' | 'installed' | 'repairing' | 'uninstalling'; readonly target: CustomizationMarketplaceInstallationTarget; readonly uninstallUnavailableMessage?: string }
+	| {
+			readonly kind: 'checking' | 'installed' | 'repairing' | 'uninstalling';
+			readonly target: CustomizationMarketplaceInstallationTarget;
+			readonly uninstallUnavailableMessage?: string;
+	  }
 	| { readonly kind: 'missing'; readonly target: CustomizationMarketplaceInstallationTarget; readonly repairUnavailableMessage?: string }
 	| { readonly kind: 'error'; readonly target: CustomizationMarketplaceInstallationTarget; readonly message: string }
 	| { readonly kind: 'unavailable'; readonly message: string; readonly setupUrl?: URI };
@@ -23,7 +30,10 @@ export type CustomizationMarketplaceInstallationTarget =
 	| { readonly kind: 'mcp'; readonly id?: string; readonly name?: string }
 	| { readonly kind: 'copilotConnector'; readonly name: string };
 
-export type RecordedCustomizationMarketplaceInstallState = Extract<CustomizationMarketplaceInstallState, { readonly target: CustomizationMarketplaceInstallationTarget }>;
+export type RecordedCustomizationMarketplaceInstallState = Extract<
+	CustomizationMarketplaceInstallState,
+	{ readonly target: CustomizationMarketplaceInstallationTarget }
+>;
 
 export interface IRecordedCustomizationMarketplaceResource {
 	readonly resource: ICustomizationMarketplaceResource;
@@ -51,7 +61,7 @@ export interface ICustomizationMarketplaceInstallationSnapshot {
 
 export function createCustomizationMarketplaceInstallationSnapshot(
 	installations: readonly IRecordedCustomizationMarketplaceResource[],
-	isCompatibleResource?: (recorded: ICustomizationMarketplaceResource, resource: ICustomizationMarketplaceResource) => boolean,
+	isCompatibleResource?: (recorded: ICustomizationMarketplaceResource, resource: ICustomizationMarketplaceResource) => boolean
 ): ICustomizationMarketplaceInstallationSnapshot {
 	const snapshotInstallations = [...installations];
 	const byResource = new Map<string, IRecordedCustomizationMarketplaceResource>();
@@ -94,16 +104,25 @@ export function createCustomizationMarketplaceInstallationSnapshot(
 	}
 	return {
 		installations: snapshotInstallations,
-		findByResource: resource => byResource.get(getCustomizationMarketplaceResourceKey(resource))
-			?? snapshotInstallations.find(installation => isCompatibleResource?.(installation.resource, resource)),
+		findByResource: resource =>
+			byResource.get(getCustomizationMarketplaceResourceKey(resource)) ??
+			snapshotInstallations.find(installation => isCompatibleResource?.(installation.resource, resource)),
 		findByTarget: target => {
 			switch (target.kind) {
-				case 'skill': return target.uri ? skillsByUri.get(target.uri) : undefined;
-				case 'plugin': return target.uri ? pluginsByUri.get(target.uri) ?? (target.name ? pluginsByName.get(target.name) : undefined) : target.name ? pluginsByName.get(target.name) : undefined;
-				case 'mcp': return target.id ? mcpById.get(target.id) : undefined;
-				case 'copilotConnector': return connectorsByName.get(target.name);
+				case 'skill':
+					return target.uri ? skillsByUri.get(target.uri) : undefined;
+				case 'plugin':
+					return target.uri
+						? (pluginsByUri.get(target.uri) ?? (target.name ? pluginsByName.get(target.name) : undefined))
+						: target.name
+							? pluginsByName.get(target.name)
+							: undefined;
+				case 'mcp':
+					return target.id ? mcpById.get(target.id) : undefined;
+				case 'copilotConnector':
+					return connectorsByName.get(target.name);
 			}
-		},
+		}
 	};
 }
 

@@ -22,13 +22,41 @@ import { ILogService } from '../../../platform/log/common/log.js';
 import { packErrorForTelemetry } from '../../../platform/telemetry/common/errorTelemetry.js';
 import { isChatViewTitleActionContext } from '../../contrib/chat/common/actions/chatActions.js';
 import { IChatAgentRequest, IChatAgentResult, IChatAgentResultTimings, UserSelectedTools } from '../../contrib/chat/common/participants/chatAgents.js';
-import { ChatAgentVoteDirection, IChatContentReference, IChatFollowup, IChatResponseErrorDetails, IChatUserActionEvent, IChatVoteAction } from '../../contrib/chat/common/chatService/chatService.js';
+import {
+	ChatAgentVoteDirection,
+	IChatContentReference,
+	IChatFollowup,
+	IChatResponseErrorDetails,
+	IChatUserActionEvent,
+	IChatVoteAction
+} from '../../contrib/chat/common/chatService/chatService.js';
 import { ChatRequestHooks } from '../../contrib/chat/common/promptSyntax/hookSchema.js';
 import { LocalChatSessionUri } from '../../contrib/chat/common/model/chatUri.js';
 import { ChatAgentLocation } from '../../contrib/chat/common/constants.js';
 import { checkProposedApiEnabled, isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import { Dto } from '../../services/extensions/common/proxyIdentifier.js';
-import { ExtHostChatAgentsShape2, IChatAgentCompletionItem, IChatAgentHistoryEntryDto, IChatAgentInvokeResult, IChatAgentProgressShape, IChatSessionCustomizationItemDto, IChatSessionCustomizationProviderMetadataDto, IChatSessionCustomizationSourceFolderDto, IChatProgressDto, IChatSessionContextDto, ICustomAgentDto, IExtensionChatAgentMetadata, IHookDto, IInstructionDto, IMainContext, IPluginDto, ISkillDto, ISlashCommandDto, MainContext, MainThreadChatAgentsShape2 } from './extHost.protocol.js';
+import {
+	ExtHostChatAgentsShape2,
+	IChatAgentCompletionItem,
+	IChatAgentHistoryEntryDto,
+	IChatAgentInvokeResult,
+	IChatAgentProgressShape,
+	IChatSessionCustomizationItemDto,
+	IChatSessionCustomizationProviderMetadataDto,
+	IChatSessionCustomizationSourceFolderDto,
+	IChatProgressDto,
+	IChatSessionContextDto,
+	ICustomAgentDto,
+	IExtensionChatAgentMetadata,
+	IHookDto,
+	IInstructionDto,
+	IMainContext,
+	IPluginDto,
+	ISkillDto,
+	ISlashCommandDto,
+	MainContext,
+	MainThreadChatAgentsShape2
+} from './extHost.protocol.js';
 import { CommandsConverter, ExtHostCommands } from './extHostCommands.js';
 import { ExtHostDiagnostics } from './extHostDiagnostics.js';
 import { ExtHostDocuments } from './extHostDocuments.js';
@@ -42,7 +70,6 @@ import { ExtHostChatSessions } from './extHostChatSessions.js';
 import { ExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
 
 export class ChatAgentResponseStream {
-
 	private _stopWatch = StopWatch.create(false);
 	private _isClosed: boolean = false;
 	private _firstProgress: number | undefined;
@@ -54,9 +81,12 @@ export class ChatAgentResponseStream {
 		private readonly _proxy: IChatAgentProgressShape,
 		private readonly _commandsConverter: CommandsConverter,
 		private readonly _sessionDisposables: DisposableStore,
-		private readonly _pendingCarouselResolvers: Map</* requestId */string, Map</* resolveId */ string, DeferredPromise<Record<string, unknown> | undefined>>>,
+		private readonly _pendingCarouselResolvers: Map<
+			/* requestId */ string,
+			Map</* resolveId */ string, DeferredPromise<Record<string, unknown> | undefined>>
+		>,
 		private readonly _token: CancellationToken
-	) { }
+	) {}
 
 	close() {
 		this._isClosed = true;
@@ -70,15 +100,11 @@ export class ChatAgentResponseStream {
 	}
 
 	get apiObject() {
-
 		if (!this._apiObject) {
-
 			const that = this;
 			this._stopWatch.reset();
 
-
 			let taskHandlePool = 0;
-
 
 			function throwIfDone(source: Function | undefined) {
 				if (that._isClosed) {
@@ -87,7 +113,6 @@ export class ChatAgentResponseStream {
 					throw err;
 				}
 			}
-
 
 			const sendQueue: (IChatProgressDto | [IChatProgressDto, number])[] = [];
 			let notify: Function[] = [];
@@ -109,14 +134,22 @@ export class ChatAgentResponseStream {
 					});
 				}
 				if (handle !== undefined) {
-					return new Promise<void>(resolve => { notify.push(resolve); });
+					return new Promise<void>(resolve => {
+						notify.push(resolve);
+					});
 				}
 				return;
 			}
 
-			const _report = (progress: IChatProgressDto, task?: (progress: vscode.Progress<vscode.ChatResponseWarningPart | vscode.ChatResponseReferencePart>) => Thenable<string | void>) => {
+			const _report = (
+				progress: IChatProgressDto,
+				task?: (progress: vscode.Progress<vscode.ChatResponseWarningPart | vscode.ChatResponseReferencePart>) => Thenable<string | void>
+			) => {
 				// Measure the time to the first progress update with real markdown content
-				if (typeof this._firstProgress === 'undefined' && (progress.kind === 'markdownContent' || progress.kind === 'markdownVuln' || progress.kind === 'beginToolInvocation')) {
+				if (
+					typeof this._firstProgress === 'undefined' &&
+					(progress.kind === 'markdownContent' || progress.kind === 'markdownVuln' || progress.kind === 'beginToolInvocation')
+				) {
 					this._firstProgress = this._stopWatch.elapsed();
 				}
 
@@ -193,7 +226,7 @@ export class ChatAgentResponseStream {
 					_report(dto);
 					return this;
 				},
-				progress(value, task?: ((progress: vscode.Progress<vscode.ChatResponseWarningPart>) => Thenable<string | void>)) {
+				progress(value, task?: (progress: vscode.Progress<vscode.ChatResponseWarningPart>) => Thenable<string | void>) {
 					throwIfDone(this.progress);
 					const part = new extHostTypes.ChatResponseProgressPart2(value, task);
 					const dto = task ? typeConvert.ChatTask.from(part) : typeConvert.ChatResponseProgressPart.from(part);
@@ -255,10 +288,13 @@ export class ChatAgentResponseStream {
 						if (matchingVarData) {
 							let references: Dto<IChatContentReference>[] | undefined;
 							if (matchingVarData.references?.length) {
-								references = matchingVarData.references.map(r => ({
-									kind: 'reference',
-									reference: { variableName: value.variableName, value: r.reference as URI | Location }
-								} satisfies IChatContentReference));
+								references = matchingVarData.references.map(
+									r =>
+										({
+											kind: 'reference',
+											reference: { variableName: value.variableName, value: r.reference as URI | Location }
+										}) satisfies IChatContentReference
+								);
 							} else {
 								// Participant sent a variableName reference but the variable produced no references. Show variable reference with no value
 								const part = new extHostTypes.ChatResponseReferencePart(value, iconPath, options);
@@ -368,10 +404,12 @@ export class ChatAgentResponseStream {
 						kind: 'beginToolInvocation',
 						toolCallId,
 						toolName,
-						streamData: streamData ? {
-							partialInput: streamData.partialInput
-						} : undefined,
-						subagentInvocationId: streamData?.subagentInvocationId,
+						streamData: streamData
+							? {
+									partialInput: streamData.partialInput
+								}
+							: undefined,
+						subagentInvocationId: streamData?.subagentInvocationId
 					};
 					_report(dto);
 					return this;
@@ -441,12 +479,15 @@ export class ChatAgentResponseStream {
 									const resolvedDto = typeConvert.ChatResponseAnchorPart.from(part);
 									that._proxy.$handleAnchorResolve(that._request.requestId, dto.resolveId!, resolvedDto);
 								})
-								.then(() => cts.dispose(), () => cts.dispose());
+								.then(
+									() => cts.dispose(),
+									() => cts.dispose()
+								);
 							that._sessionDisposables.add(toDisposable(() => cts.dispose(true)));
 						}
 					} else if (part instanceof extHostTypes.ChatResponseExternalEditPart) {
 						const p = this.externalEdit(part.uris, part.callback);
-						p.then((value) => part.didGetApplied(value));
+						p.then(value => part.didGetApplied(value));
 						return this;
 					} else {
 						const dto = typeConvert.ChatResponsePart.from(part, that._commandsConverter, that._sessionDisposables);
@@ -469,7 +510,7 @@ export class ChatAgentResponseStream {
 					};
 					_report(dto);
 					return this;
-				},
+				}
 			});
 		}
 
@@ -486,7 +527,6 @@ interface InFlightChatRequest {
 }
 
 export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsShape2 {
-
 	private static _idPool = 0;
 
 	private readonly _agents = new Map<number, ExtHostChatAgent>();
@@ -496,7 +536,18 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 	private readonly _participantDetectionProviders = new Map<number, ExtHostParticipantDetector>();
 
 	private static _contributionsProviderIdPool = 0;
-	private readonly _promptFileProviders = new Map<number, { extension: IExtensionDescription; provider: vscode.ChatCustomAgentProvider | vscode.ChatInstructionsProvider | vscode.ChatPromptFileProvider | vscode.ChatSkillProvider | vscode.ChatHookProvider }>();
+	private readonly _promptFileProviders = new Map<
+		number,
+		{
+			extension: IExtensionDescription;
+			provider:
+				| vscode.ChatCustomAgentProvider
+				| vscode.ChatInstructionsProvider
+				| vscode.ChatPromptFileProvider
+				| vscode.ChatSkillProvider
+				| vscode.ChatHookProvider;
+		}
+	>();
 
 	private static _customizationProviderIdPool = 0;
 	private readonly _customizationProviders = new Map<number, { extension: IExtensionDescription; provider: vscode.ChatSessionCustomizationProvider }>();
@@ -531,12 +582,22 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 	private readonly _onDidChangePlugins = this._register(new Emitter<void>());
 	readonly onDidChangePlugins = this._onDidChangePlugins.event;
 
-	private readonly _customAgents = new CachedPromise(() => this._proxy.$provideCustomAgents(CancellationToken.None).then(agents => agents.map(agent => this.toCustomAgent(agent))));
-	private readonly _instructions = new CachedPromise(() => this._proxy.$provideInstructions(CancellationToken.None).then(instructions => instructions.map(instruction => this.toInstruction(instruction))));
-	private readonly _skills = new CachedPromise(() => this._proxy.$provideSkills(CancellationToken.None).then(skills => skills.map(skill => this.toSkill(skill))));
-	private readonly _slashCommands = new CachedPromise(() => this._proxy.$provideSlashCommands(CancellationToken.None).then(slashCommands => slashCommands.map(slashCommand => this.toSlashCommand(slashCommand))));
+	private readonly _customAgents = new CachedPromise(() =>
+		this._proxy.$provideCustomAgents(CancellationToken.None).then(agents => agents.map(agent => this.toCustomAgent(agent)))
+	);
+	private readonly _instructions = new CachedPromise(() =>
+		this._proxy.$provideInstructions(CancellationToken.None).then(instructions => instructions.map(instruction => this.toInstruction(instruction)))
+	);
+	private readonly _skills = new CachedPromise(() =>
+		this._proxy.$provideSkills(CancellationToken.None).then(skills => skills.map(skill => this.toSkill(skill)))
+	);
+	private readonly _slashCommands = new CachedPromise(() =>
+		this._proxy.$provideSlashCommands(CancellationToken.None).then(slashCommands => slashCommands.map(slashCommand => this.toSlashCommand(slashCommand)))
+	);
 	private readonly _hooks = new CachedPromise(() => this._proxy.$provideHooks(CancellationToken.None).then(hooks => hooks.map(hook => this.toHook(hook))));
-	private readonly _plugins = new CachedPromise(() => this._proxy.$providePlugins(CancellationToken.None).then(plugins => plugins.map(plugin => this.toPlugin(plugin))));
+	private readonly _plugins = new CachedPromise(() =>
+		this._proxy.$providePlugins(CancellationToken.None).then(plugins => plugins.map(plugin => this.toPlugin(plugin)))
+	);
 
 	private _activeChatPanelSessionResource: URI | undefined;
 
@@ -546,7 +607,6 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 	get activeChatPanelSessionResource(): URI | undefined {
 		return this._activeChatPanelSessionResource;
 	}
-
 
 	private toCustomAgent(dto: ICustomAgentDto): vscode.ChatCustomAgent {
 		return Object.freeze<vscode.ChatCustomAgent>({
@@ -562,7 +622,7 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			model: dto.model,
 			userInvocable: dto.userInvocable,
 			disableModelInvocation: dto.disableModelInvocation,
-			enabled: dto.enabled,
+			enabled: dto.enabled
 		});
 	}
 
@@ -575,7 +635,7 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			extensionId: dto.extensionId,
 			pluginUri: dto.pluginUri ? URI.revive(dto.pluginUri) : undefined,
 			sessionTypes: dto.sessionTypes,
-			pattern: dto.pattern,
+			pattern: dto.pattern
 		});
 	}
 
@@ -589,7 +649,7 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			pluginUri: dto.pluginUri ? URI.revive(dto.pluginUri) : undefined,
 			sessionTypes: dto.sessionTypes,
 			userInvocable: dto.userInvocable,
-			disableModelInvocation: dto.disableModelInvocation,
+			disableModelInvocation: dto.disableModelInvocation
 		});
 	}
 
@@ -603,7 +663,7 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			pluginUri: dto.pluginUri ? URI.revive(dto.pluginUri) : undefined,
 			sessionTypes: dto.sessionTypes,
 			argumentHint: dto.argumentHint,
-			userInvocable: dto.userInvocable,
+			userInvocable: dto.userInvocable
 		});
 	}
 
@@ -613,7 +673,7 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			sessionTypes: dto.sessionTypes,
 			source: dto.source,
 			extensionId: dto.extensionId,
-			pluginUri: dto.pluginUri ? URI.revive(dto.pluginUri) : undefined,
+			pluginUri: dto.pluginUri ? URI.revive(dto.pluginUri) : undefined
 		});
 	}
 
@@ -684,13 +744,13 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		private readonly _languageModels: ExtHostLanguageModels,
 		private readonly _diagnostics: ExtHostDiagnostics,
 		private readonly _tools: ExtHostLanguageModelTools,
-		private readonly _chatSessions: ExtHostChatSessions,
+		private readonly _chatSessions: ExtHostChatSessions
 	) {
 		super();
 		this._proxy = mainContext.getProxy(MainContext.MainThreadChatAgents2);
 
 		_commands.registerArgumentProcessor({
-			processArgument: (arg) => {
+			processArgument: arg => {
 				// Don't send this argument to extension commands
 				if (isChatViewTitleActionContext(arg)) {
 					return null;
@@ -714,7 +774,12 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		return agent.apiAgent;
 	}
 
-	createDynamicChatAgent(extension: IExtensionDescription, id: string, dynamicProps: vscode.DynamicChatParticipantProps, handler: vscode.ChatExtendedRequestHandler): vscode.ChatParticipant {
+	createDynamicChatAgent(
+		extension: IExtensionDescription,
+		id: string,
+		dynamicProps: vscode.DynamicChatParticipantProps,
+		handler: vscode.ChatExtendedRequestHandler
+	): vscode.ChatParticipant {
 		const handle = ExtHostChatAgents2._idPool++;
 		const agent = new ExtHostChatAgent(extension, id, this._proxy, handle, handler, () => this._disposeAgent(handle));
 		this._agents.set(handle, agent);
@@ -742,7 +807,16 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 	 * Internal method that handles all prompt file provider types.
 	 * Routes custom agents, instructions, prompt files, and skills to the unified internal implementation.
 	 */
-	registerPromptFileProvider(extension: IExtensionDescription, type: PromptsType, provider: vscode.ChatCustomAgentProvider | vscode.ChatInstructionsProvider | vscode.ChatPromptFileProvider | vscode.ChatSkillProvider | vscode.ChatHookProvider): vscode.Disposable {
+	registerPromptFileProvider(
+		extension: IExtensionDescription,
+		type: PromptsType,
+		provider:
+			| vscode.ChatCustomAgentProvider
+			| vscode.ChatInstructionsProvider
+			| vscode.ChatPromptFileProvider
+			| vscode.ChatSkillProvider
+			| vscode.ChatHookProvider
+	): vscode.Disposable {
 		const handle = ExtHostChatAgents2._contributionsProviderIdPool++;
 		this._promptFileProviders.set(handle, { extension, provider });
 		this._proxy.$registerPromptFileProvider(handle, type, extension.identifier);
@@ -771,20 +845,29 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		}
 
 		if (changeEvent) {
-			disposables.add(changeEvent(() => {
-				this._proxy.$onDidChangePromptFiles(handle);
-			}));
+			disposables.add(
+				changeEvent(() => {
+					this._proxy.$onDidChangePromptFiles(handle);
+				})
+			);
 		}
 
-		disposables.add(toDisposable(() => {
-			this._promptFileProviders.delete(handle);
-			this._proxy.$unregisterPromptFileProvider(handle);
-		}));
+		disposables.add(
+			toDisposable(() => {
+				this._promptFileProviders.delete(handle);
+				this._proxy.$unregisterPromptFileProvider(handle);
+			})
+		);
 
 		return disposables;
 	}
 
-	async $providePromptFiles(handle: number, type: PromptsType, context: IPromptFileContext, token: CancellationToken): Promise<IPromptFileResource[] | undefined> {
+	async $providePromptFiles(
+		handle: number,
+		type: PromptsType,
+		context: IPromptFileContext,
+		token: CancellationToken
+	): Promise<IPromptFileResource[] | undefined> {
 		const providerData = this._promptFileProviders.get(handle);
 		if (!providerData) {
 			return undefined;
@@ -794,33 +877,38 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		let resources: vscode.ChatResource[] | undefined;
 		switch (type) {
 			case PromptsType.agent:
-				resources = await (provider as vscode.ChatCustomAgentProvider).provideCustomAgents(context, token) ?? undefined;
+				resources = (await (provider as vscode.ChatCustomAgentProvider).provideCustomAgents(context, token)) ?? undefined;
 				break;
 			case PromptsType.instructions:
-				resources = await (provider as vscode.ChatInstructionsProvider).provideInstructions(context, token) ?? undefined;
+				resources = (await (provider as vscode.ChatInstructionsProvider).provideInstructions(context, token)) ?? undefined;
 				break;
 			case PromptsType.prompt:
-				resources = await (provider as vscode.ChatPromptFileProvider).providePromptFiles(context, token) ?? undefined;
+				resources = (await (provider as vscode.ChatPromptFileProvider).providePromptFiles(context, token)) ?? undefined;
 				break;
 			case PromptsType.skill:
-				resources = await (provider as vscode.ChatSkillProvider).provideSkills(context, token) ?? undefined;
+				resources = (await (provider as vscode.ChatSkillProvider).provideSkills(context, token)) ?? undefined;
 				break;
 			case PromptsType.hook:
-				resources = await (provider as vscode.ChatHookProvider).provideHooks(context, token) ?? undefined;
+				resources = (await (provider as vscode.ChatHookProvider).provideHooks(context, token)) ?? undefined;
 				break;
 		}
 
 		return resources;
 	}
 
-	registerChatSessionCustomizationProvider(extension: IExtensionDescription, chatSessionType: string, metadata: vscode.ChatSessionCustomizationProviderMetadata, provider: vscode.ChatSessionCustomizationProvider): vscode.Disposable {
+	registerChatSessionCustomizationProvider(
+		extension: IExtensionDescription,
+		chatSessionType: string,
+		metadata: vscode.ChatSessionCustomizationProviderMetadata,
+		provider: vscode.ChatSessionCustomizationProvider
+	): vscode.Disposable {
 		const handle = ExtHostChatAgents2._customizationProviderIdPool++;
 		this._customizationProviders.set(handle, { extension, provider });
 
 		const metadataDto: IChatSessionCustomizationProviderMetadataDto = {
 			label: metadata.label,
 			iconId: metadata.iconId,
-			supportedTypes: metadata.supportedTypes?.map(t => typeConvert.ChatSessionCustomizationType.from(t)),
+			supportedTypes: metadata.supportedTypes?.map(t => typeConvert.ChatSessionCustomizationType.from(t))
 		};
 
 		this._proxy.$registerChatSessionCustomizationProvider(handle, chatSessionType, metadataDto, extension.identifier);
@@ -828,20 +916,28 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		const disposables = new DisposableStore();
 
 		if (provider.onDidChange) {
-			disposables.add(provider.onDidChange(() => {
-				this._proxy.$onDidChangeCustomizations(handle);
-			}));
+			disposables.add(
+				provider.onDidChange(() => {
+					this._proxy.$onDidChangeCustomizations(handle);
+				})
+			);
 		}
 
-		disposables.add(toDisposable(() => {
-			this._customizationProviders.delete(handle);
-			this._proxy.$unregisterChatSessionCustomizationProvider(handle);
-		}));
+		disposables.add(
+			toDisposable(() => {
+				this._customizationProviders.delete(handle);
+				this._proxy.$unregisterChatSessionCustomizationProvider(handle);
+			})
+		);
 
 		return disposables;
 	}
 
-	async $provideChatSessionCustomizations(handle: number, sessionResource: UriComponents | undefined, token: CancellationToken): Promise<IChatSessionCustomizationItemDto[] | undefined> {
+	async $provideChatSessionCustomizations(
+		handle: number,
+		sessionResource: UriComponents | undefined,
+		token: CancellationToken
+	): Promise<IChatSessionCustomizationItemDto[] | undefined> {
 		const providerData = this._customizationProviders.get(handle);
 		if (!providerData) {
 			return undefined;
@@ -860,49 +956,70 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 				return undefined;
 			}
 
-			return items.map(item => ({
-				uri: item.uri,
-				type: typeConvert.ChatSessionCustomizationType.from(item.type),
-				name: item.name,
-				description: item.description,
-				source: item.source,
-				groupKey: item.groupKey,
-				badge: item.badge,
-				badgeTooltip: item.badgeTooltip,
-				extensionId: item.extensionId,
-				pluginUri: item.pluginUri,
-				pluginLabel: item.pluginLabel,
-				userInvocable: item.userInvocable,
-			} satisfies IChatSessionCustomizationItemDto));
+			return items.map(
+				item =>
+					({
+						uri: item.uri,
+						type: typeConvert.ChatSessionCustomizationType.from(item.type),
+						name: item.name,
+						description: item.description,
+						source: item.source,
+						groupKey: item.groupKey,
+						badge: item.badge,
+						badgeTooltip: item.badgeTooltip,
+						extensionId: item.extensionId,
+						pluginUri: item.pluginUri,
+						pluginLabel: item.pluginLabel,
+						userInvocable: item.userInvocable
+					}) satisfies IChatSessionCustomizationItemDto
+			);
 		} catch (err) {
 			return undefined;
 		}
 	}
 
-	async $provideSourceFolders(handle: number, sessionResource: UriComponents, type: string, token: CancellationToken): Promise<IChatSessionCustomizationSourceFolderDto[] | undefined> {
+	async $provideSourceFolders(
+		handle: number,
+		sessionResource: UriComponents,
+		type: string,
+		token: CancellationToken
+	): Promise<IChatSessionCustomizationSourceFolderDto[] | undefined> {
 		const providerData = this._customizationProviders.get(handle);
 		if (!providerData?.provider.provideSourceFolders) {
 			return undefined;
 		}
 
 		try {
-			const folders = await providerData.provider.provideSourceFolders(URI.revive(sessionResource), typeConvert.ChatSessionCustomizationType.to(type), token);
+			const folders = await providerData.provider.provideSourceFolders(
+				URI.revive(sessionResource),
+				typeConvert.ChatSessionCustomizationType.to(type),
+				token
+			);
 			if (!folders) {
 				return undefined;
 			}
 
-			return folders.map(folder => ({
-				uri: folder.uri,
-				label: folder.label,
-				source: folder.source,
-				destinationGroupId: folder.destinationGroupId,
-			} satisfies IChatSessionCustomizationSourceFolderDto));
+			return folders.map(
+				folder =>
+					({
+						uri: folder.uri,
+						label: folder.label,
+						source: folder.source,
+						destinationGroupId: folder.destinationGroupId
+					}) satisfies IChatSessionCustomizationSourceFolderDto
+			);
 		} catch (err) {
 			return undefined;
 		}
 	}
 
-	async $detectChatParticipant(handle: number, requestDto: Dto<IChatAgentRequest>, context: { history: IChatAgentHistoryEntryDto[] }, options: { location: ChatAgentLocation; participants?: vscode.ChatParticipantMetadata[] }, token: CancellationToken): Promise<vscode.ChatParticipantDetectionResult | null | undefined> {
+	async $detectChatParticipant(
+		handle: number,
+		requestDto: Dto<IChatAgentRequest>,
+		context: { history: IChatAgentHistoryEntryDto[] },
+		options: { location: ChatAgentLocation; participants?: vscode.ChatParticipantMetadata[] },
+		token: CancellationToken
+	): Promise<vscode.ChatParticipantDetectionResult | null | undefined> {
 		const detector = this._participantDetectionProviders.get(handle);
 		if (!detector) {
 			return undefined;
@@ -920,7 +1037,8 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			this.getDiagnosticsWhenEnabled(detector.extension),
 			tools,
 			detector.extension,
-			this._logService);
+			this._logService
+		);
 
 		return detector.provider.provideParticipantDetection(
 			extRequest,
@@ -940,13 +1058,16 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			// editor data
 			const document = this._documents.getDocument(request.locationData.document);
 			const editor = this._editorsAndDocuments.getEditor(request.locationData.id)!;
-			location = new extHostTypes.ChatRequestEditorData(editor.value, document, typeConvert.Selection.to(request.locationData.selection), typeConvert.Range.to(request.locationData.wholeRange));
-
+			location = new extHostTypes.ChatRequestEditorData(
+				editor.value,
+				document,
+				typeConvert.Selection.to(request.locationData.selection),
+				typeConvert.Range.to(request.locationData.wholeRange)
+			);
 		} else if (request.locationData?.type === ChatAgentLocation.Notebook) {
 			// notebook data
 			const cell = this._documents.getDocument(request.locationData.sessionInputUri);
 			location = new extHostTypes.ChatRequestNotebookData(cell);
-
 		} else if (request.locationData?.type === ChatAgentLocation.Terminal) {
 			// TBD
 		}
@@ -979,7 +1100,12 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		}
 	}
 
-	async $invokeAgent(handle: number, requestDto: Dto<IChatAgentRequest>, context: { history: IChatAgentHistoryEntryDto[]; chatSessionContext?: IChatSessionContextDto }, token: CancellationToken): Promise<IChatAgentInvokeResult | undefined> {
+	async $invokeAgent(
+		handle: number,
+		requestDto: Dto<IChatAgentRequest>,
+		context: { history: IChatAgentHistoryEntryDto[]; chatSessionContext?: IChatSessionContextDto },
+		token: CancellationToken
+	): Promise<IChatAgentInvokeResult | undefined> {
 		const agent = this._agents.get(handle);
 		if (!agent) {
 			throw new Error(`[CHAT](${handle}) CANNOT invoke agent because the agent is not registered`);
@@ -998,7 +1124,15 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 				this._sessionDisposables.set(request.sessionResource, sessionDisposables);
 			}
 
-			stream = new ChatAgentResponseStream(agent.extension, request, this._proxy, this._commands.converter, sessionDisposables, this._pendingCarouselResolvers, token);
+			stream = new ChatAgentResponseStream(
+				agent.extension,
+				request,
+				this._proxy,
+				this._commands.converter,
+				sessionDisposables,
+				this._pendingCarouselResolvers,
+				token
+			);
 
 			const model = await this._languageModels.getLanguageModelForRequest(agent.extension, request.userSelectedModelId);
 			const tools = await this.getToolsForRequest(agent.extension, request.userSelectedTools, model.id, token);
@@ -1012,65 +1146,80 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 				agent.extension,
 				this._logService
 			);
-			inFlightRequest = { requestId: requestDto.requestId, extRequest, extension: agent.extension, hooks: request.hooks, yieldRequested: this._yieldRequestedBeforeInvoke.delete(requestDto.requestId) };
+			inFlightRequest = {
+				requestId: requestDto.requestId,
+				extRequest,
+				extension: agent.extension,
+				hooks: request.hooks,
+				yieldRequested: this._yieldRequestedBeforeInvoke.delete(requestDto.requestId)
+			};
 			this._inFlightRequests.add(inFlightRequest);
-
 
 			// If this request originates from a contributed chat session editor, attempt to resolve the ChatSession API object
 			let chatSessionContext: vscode.ChatSessionContext | undefined;
 			if (context.chatSessionContext) {
 				const sessionResource = URI.revive(context.chatSessionContext.chatSessionResource);
-				const inputState = await this._chatSessions.getInputStateForSession(
-					sessionResource,
-					context.chatSessionContext.initialSessionOptions,
-					token,
-				);
+				const inputState = await this._chatSessions.getInputStateForSession(sessionResource, context.chatSessionContext.initialSessionOptions, token);
 				chatSessionContext = {
 					chatSessionItem: {
 						resource: sessionResource,
-						label: context.chatSessionContext.isUntitled ? 'Untitled Session' : 'Session',
+						label: context.chatSessionContext.isUntitled ? 'Untitled Session' : 'Session'
 					},
 					isUntitled: context.chatSessionContext.isUntitled,
 					initialSessionOptions: context.chatSessionContext.initialSessionOptions,
-					inputState,
+					inputState
 				};
 			}
 
 			const chatContext: vscode.ChatContext = {
 				history,
 				chatSessionContext,
-				get yieldRequested() { return inFlightRequest?.yieldRequested ?? false; }
+				get yieldRequested() {
+					return inFlightRequest?.yieldRequested ?? false;
+				}
 			};
-			const task = agent.invoke(
-				extRequest,
-				chatContext,
-				stream.apiObject,
+			const task = agent.invoke(extRequest, chatContext, stream.apiObject, token);
+
+			return await raceCancellationWithTimeout(
+				1000,
+				Promise.resolve(task).then(result => {
+					if (result?.metadata) {
+						try {
+							JSON.stringify(result.metadata);
+						} catch (err) {
+							const msg = `result.metadata MUST be JSON.stringify-able. Got error: ${err.message}`;
+							this._logService.error(`[${agent.extension.identifier.value}] [@${agent.id}] ${msg}`, agent.extension);
+							return { errorDetails: { message: msg }, timings: stream?.timings, nextQuestion: result.nextQuestion };
+						}
+					}
+					let errorDetails: IChatResponseErrorDetails | undefined;
+					if (result?.errorDetails) {
+						errorDetails = {
+							...result.errorDetails,
+							responseIsIncomplete: true
+						};
+					}
+					if (
+						errorDetails?.responseIsRedacted ||
+						errorDetails?.isQuotaExceeded ||
+						errorDetails?.isRateLimited ||
+						errorDetails?.isExpectedError ||
+						errorDetails?.confirmationButtons ||
+						errorDetails?.code
+					) {
+						checkProposedApiEnabled(agent.extension, 'chatParticipantPrivate');
+					}
+
+					return {
+						errorDetails,
+						timings: stream?.timings,
+						metadata: result?.metadata,
+						nextQuestion: result?.nextQuestion,
+						details: result?.details
+					} satisfies IChatAgentResult;
+				}),
 				token
 			);
-
-			return await raceCancellationWithTimeout(1000, Promise.resolve(task).then((result) => {
-				if (result?.metadata) {
-					try {
-						JSON.stringify(result.metadata);
-					} catch (err) {
-						const msg = `result.metadata MUST be JSON.stringify-able. Got error: ${err.message}`;
-						this._logService.error(`[${agent.extension.identifier.value}] [@${agent.id}] ${msg}`, agent.extension);
-						return { errorDetails: { message: msg }, timings: stream?.timings, nextQuestion: result.nextQuestion, };
-					}
-				}
-				let errorDetails: IChatResponseErrorDetails | undefined;
-				if (result?.errorDetails) {
-					errorDetails = {
-						...result.errorDetails,
-						responseIsIncomplete: true
-					};
-				}
-				if (errorDetails?.responseIsRedacted || errorDetails?.isQuotaExceeded || errorDetails?.isRateLimited || errorDetails?.isExpectedError || errorDetails?.confirmationButtons || errorDetails?.code) {
-					checkProposedApiEnabled(agent.extension, 'chatParticipantPrivate');
-				}
-
-				return { errorDetails, timings: stream?.timings, metadata: result?.metadata, nextQuestion: result?.nextQuestion, details: result?.details } satisfies IChatAgentResult;
-			}), token);
 		} catch (e) {
 			this._logService.error(e, agent.extension);
 
@@ -1084,8 +1233,11 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			const isExpectedError = e instanceof Error && e.name === 'ChatExpectedError';
 			const { callstack: errorCallstack } = packErrorForTelemetry(e);
 			const errorName = e instanceof Error ? e.name : undefined;
-			return { errorDetails: { message: toErrorMessage(e), responseIsIncomplete: true, isQuotaExceeded, isRateLimited, isExpectedError }, errorCallstack, errorName };
-
+			return {
+				errorDetails: { message: toErrorMessage(e), responseIsIncomplete: true, isQuotaExceeded, isRateLimited, isExpectedError },
+				errorCallstack,
+				errorName
+			};
 		} finally {
 			this._yieldRequestedBeforeInvoke.delete(requestDto.requestId);
 			if (inFlightRequest) {
@@ -1110,7 +1262,12 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		return this._diagnostics.getDiagnostics();
 	}
 
-	private async getToolsForRequest(extension: IExtensionDescription, tools: UserSelectedTools | undefined, modelId: string, token: CancellationToken): Promise<Map<vscode.LanguageModelToolInformation, boolean>> {
+	private async getToolsForRequest(
+		extension: IExtensionDescription,
+		tools: UserSelectedTools | undefined,
+		modelId: string,
+		token: CancellationToken
+	): Promise<Map<vscode.LanguageModelToolInformation, boolean>> {
 		if (!tools) {
 			return new Map();
 		}
@@ -1123,14 +1280,19 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		return result;
 	}
 
-	private async prepareHistoryTurns(extension: Readonly<IRelaxedExtensionDescription>, agentId: string, context: { history: IChatAgentHistoryEntryDto[] }): Promise<(vscode.ChatRequestTurn | vscode.ChatResponseTurn)[]> {
+	private async prepareHistoryTurns(
+		extension: Readonly<IRelaxedExtensionDescription>,
+		agentId: string,
+		context: { history: IChatAgentHistoryEntryDto[] }
+	): Promise<(vscode.ChatRequestTurn | vscode.ChatResponseTurn)[]> {
 		const res: (vscode.ChatRequestTurn | vscode.ChatResponseTurn)[] = [];
 
 		for (const h of context.history) {
 			const ehResult = typeConvert.ChatAgentResult.to(h.result);
-			const result: vscode.ChatResult = agentId === h.request.agentId || (isBuiltinParticipant(h.request.agentId) && isBuiltinParticipant(agentId)) ?
-				ehResult :
-				{ ...ehResult, metadata: undefined };
+			const result: vscode.ChatResult =
+				agentId === h.request.agentId || (isBuiltinParticipant(h.request.agentId) && isBuiltinParticipant(agentId))
+					? ehResult
+					: { ...ehResult, metadata: undefined };
 
 			// REQUEST turn
 			const varsWithoutTools: vscode.ChatPromptReference[] = [];
@@ -1146,9 +1308,23 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			}
 
 			const editedFileEvents = isProposedApiEnabled(extension, 'chatParticipantPrivate') ? h.request.editedFileEvents : undefined;
-			const modeInstructions2 = isProposedApiEnabled(extension, 'chatParticipantPrivate') && h.request.modeInstructions ? typeConvert.ChatRequestModeInstructions.to(h.request.modeInstructions) : undefined;
+			const modeInstructions2 =
+				isProposedApiEnabled(extension, 'chatParticipantPrivate') && h.request.modeInstructions
+					? typeConvert.ChatRequestModeInstructions.to(h.request.modeInstructions)
+					: undefined;
 			const isSystemInitiated = isProposedApiEnabled(extension, 'chatParticipantPrivate') ? h.request.isSystemInitiated : undefined;
-			const turn = new extHostTypes.ChatRequestTurn(h.request.message, h.request.command, varsWithoutTools, h.request.agentId, toolReferences, editedFileEvents, h.request.requestId, undefined, modeInstructions2, isSystemInitiated);
+			const turn = new extHostTypes.ChatRequestTurn(
+				h.request.message,
+				h.request.command,
+				varsWithoutTools,
+				h.request.agentId,
+				toolReferences,
+				editedFileEvents,
+				h.request.requestId,
+				undefined,
+				modeInstructions2,
+				isSystemInitiated
+			);
 			res.push(turn);
 
 			// RESPONSE turn
@@ -1178,7 +1354,13 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		this._onDidChangeActiveChatPanelSessionResource.fire(sessionResource);
 	}
 
-	async $provideFollowups(requestDto: Dto<IChatAgentRequest>, handle: number, result: IChatAgentResult, context: { history: IChatAgentHistoryEntryDto[] }, token: CancellationToken): Promise<IChatFollowup[]> {
+	async $provideFollowups(
+		requestDto: Dto<IChatAgentRequest>,
+		handle: number,
+		result: IChatAgentResult,
+		context: { history: IChatAgentHistoryEntryDto[] },
+		token: CancellationToken
+	): Promise<IChatFollowup[]> {
 		const agent = this._agents.get(handle);
 		if (!agent) {
 			return Promise.resolve([]);
@@ -1191,9 +1373,12 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 		return (await agent.provideFollowups(ehResult, { history: convertedHistory, yieldRequested: false }, token))
 			.filter(f => {
 				// The followup must refer to a participant that exists from the same extension
-				const isValid = !f.participant || Iterable.some(
-					this._agents.values(),
-					a => a.id === f.participant && ExtensionIdentifier.equals(a.extension.identifier, agent.extension.identifier));
+				const isValid =
+					!f.participant ||
+					Iterable.some(
+						this._agents.values(),
+						a => a.id === f.participant && ExtensionIdentifier.equals(a.extension.identifier, agent.extension.identifier)
+					);
 				if (!isValid) {
 					this._logService.warn(`[@${agent.id}] ChatFollowup refers to an unknown participant: ${f.participant}`);
 				}
@@ -1221,7 +1406,7 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 
 		const feedback: vscode.ChatResultFeedback = {
 			result: ehResult,
-			kind,
+			kind
 		};
 		agent.acceptFeedback(Object.freeze(feedback));
 	}
@@ -1280,7 +1465,7 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 			return [];
 		}
 
-		return items.map((i) => typeConvert.ChatAgentCompletionItem.from(i, this._commands.converter, disposables));
+		return items.map(i => typeConvert.ChatAgentCompletionItem.from(i, this._commands.converter, disposables));
 	}
 
 	async $provideChatTitle(handle: number, context: IChatAgentHistoryEntryDto[], token: CancellationToken): Promise<string | undefined> {
@@ -1309,12 +1494,11 @@ export class ExtHostChatAgents2 extends Disposable implements ExtHostChatAgentsS
 class ExtHostParticipantDetector {
 	constructor(
 		public readonly extension: IExtensionDescription,
-		public readonly provider: vscode.ChatParticipantDetectionProvider,
-	) { }
+		public readonly provider: vscode.ChatParticipantDetectionProvider
+	) {}
 }
 
 class ExtHostChatAgent {
-
 	private _followupProvider: vscode.ChatFollowupProvider | undefined;
 	private _iconPath: vscode.Uri | { light: vscode.Uri; dark: vscode.Uri } | vscode.ThemeIcon | undefined;
 	private _helpTextPrefix: string | vscode.MarkdownString | undefined;
@@ -1334,8 +1518,8 @@ class ExtHostChatAgent {
 		private readonly _proxy: MainThreadChatAgentsShape2,
 		private readonly _handle: number,
 		private _requestHandler: vscode.ChatExtendedRequestHandler,
-		private readonly _onDispose: () => void,
-	) { }
+		private readonly _onDispose: () => void
+	) {}
 
 	acceptFeedback(feedback: vscode.ChatResultFeedback) {
 		this._onDidReceiveFeedback.fire(feedback);
@@ -1354,7 +1538,7 @@ class ExtHostChatAgent {
 			return [];
 		}
 
-		return await this._agentVariableProvider.provider.provideCompletionItems(query, token) ?? [];
+		return (await this._agentVariableProvider.provider.provideCompletionItems(query, token)) ?? [];
 	}
 
 	async provideFollowups(result: vscode.ChatResult, context: vscode.ChatContext, token: CancellationToken): Promise<vscode.ChatFollowup[]> {
@@ -1366,11 +1550,13 @@ class ExtHostChatAgent {
 		if (!followups) {
 			return [];
 		}
-		return followups
-			// Filter out "command followups" from older providers
-			.filter(f => !(f && 'commandId' in f))
-			// Filter out followups from older providers before 'message' changed to 'prompt'
-			.filter(f => !(f && 'message' in f));
+		return (
+			followups
+				// Filter out "command followups" from older providers
+				.filter(f => !(f && 'commandId' in f))
+				// Filter out followups from older providers before 'message' changed to 'prompt'
+				.filter(f => !(f && 'message' in f))
+		);
 	}
 
 	async provideTitle(context: vscode.ChatContext, token: CancellationToken): Promise<string | undefined> {
@@ -1378,7 +1564,7 @@ class ExtHostChatAgent {
 			return;
 		}
 
-		return await this._titleProvider.provideChatTitle(context, token) ?? undefined;
+		return (await this._titleProvider.provideChatTitle(context, token)) ?? undefined;
 	}
 
 	async provideSummary(context: vscode.ChatContext, token: CancellationToken): Promise<string | undefined> {
@@ -1386,7 +1572,7 @@ class ExtHostChatAgent {
 			return;
 		}
 
-		return await this._summarizer.provideChatSummary(context, token) ?? undefined;
+		return (await this._summarizer.provideChatSummary(context, token)) ?? undefined;
 	}
 
 	get apiAgent(): vscode.ChatParticipant {
@@ -1402,19 +1588,29 @@ class ExtHostChatAgent {
 			updateScheduled = true;
 			queueMicrotask(() => {
 				this._proxy.$updateAgent(this._handle, {
-					icon: !this._iconPath ? undefined :
-						this._iconPath instanceof URI ? this._iconPath :
-							'light' in this._iconPath ? this._iconPath.light :
-								undefined,
-					iconDark: !this._iconPath ? undefined :
-						'dark' in this._iconPath ? this._iconPath.dark :
-							undefined,
+					icon: !this._iconPath
+						? undefined
+						: this._iconPath instanceof URI
+							? this._iconPath
+							: 'light' in this._iconPath
+								? this._iconPath.light
+								: undefined,
+					iconDark: !this._iconPath ? undefined : 'dark' in this._iconPath ? this._iconPath.dark : undefined,
 					themeIcon: this._iconPath instanceof extHostTypes.ThemeIcon ? this._iconPath : undefined,
 					hasFollowups: this._followupProvider !== undefined,
-					helpTextPrefix: (!this._helpTextPrefix || typeof this._helpTextPrefix === 'string') ? this._helpTextPrefix : typeConvert.MarkdownString.from(this._helpTextPrefix),
-					helpTextPostfix: (!this._helpTextPostfix || typeof this._helpTextPostfix === 'string') ? this._helpTextPostfix : typeConvert.MarkdownString.from(this._helpTextPostfix),
+					helpTextPrefix:
+						!this._helpTextPrefix || typeof this._helpTextPrefix === 'string'
+							? this._helpTextPrefix
+							: typeConvert.MarkdownString.from(this._helpTextPrefix),
+					helpTextPostfix:
+						!this._helpTextPostfix || typeof this._helpTextPostfix === 'string'
+							? this._helpTextPostfix
+							: typeConvert.MarkdownString.from(this._helpTextPostfix),
 					supportIssueReporting: this._supportIssueReporting,
-					additionalWelcomeMessage: (!this._additionalWelcomeMessage || typeof this._additionalWelcomeMessage === 'string') ? this._additionalWelcomeMessage : typeConvert.MarkdownString.from(this._additionalWelcomeMessage),
+					additionalWelcomeMessage:
+						!this._additionalWelcomeMessage || typeof this._additionalWelcomeMessage === 'string'
+							? this._additionalWelcomeMessage
+							: typeConvert.MarkdownString.from(this._additionalWelcomeMessage)
 				});
 				updateScheduled = false;
 			});
@@ -1523,10 +1719,7 @@ class ExtHostChatAgent {
 				checkProposedApiEnabled(that.extension, 'chatParticipantAdditions');
 				return that._pauseStateEmitter.event;
 			},
-			onDidPerformAction: !isProposedApiEnabled(this.extension, 'chatParticipantAdditions')
-				? undefined!
-				: this._onDidPerformAction.event
-			,
+			onDidPerformAction: !isProposedApiEnabled(this.extension, 'chatParticipantAdditions') ? undefined! : this._onDidPerformAction.event,
 			dispose() {
 				if (disposed) {
 					return;
@@ -1542,11 +1735,16 @@ class ExtHostChatAgent {
 				that._onDidPerformAction.dispose();
 				that._pauseStateEmitter.dispose();
 				that._proxy.$unregisterAgent(that._handle);
-			},
+			}
 		} satisfies vscode.ChatParticipant;
 	}
 
-	invoke(request: vscode.ChatRequest, context: vscode.ChatContext, response: vscode.ChatResponseStream, token: CancellationToken): vscode.ProviderResult<vscode.ChatResult | void> {
+	invoke(
+		request: vscode.ChatRequest,
+		context: vscode.ChatContext,
+		response: vscode.ChatResponseStream,
+		token: CancellationToken
+	): vscode.ProviderResult<vscode.ChatResult | void> {
 		return this._requestHandler(request, context, response, token);
 	}
 }
@@ -1570,10 +1768,9 @@ function raceCancellationWithTimeout<T>(cancelWait: number, promise: Promise<T>,
  * Failed computations are not retained so later callers can retry.
  */
 class CachedPromise<T> {
-
 	private cachedPromise: Promise<readonly T[]> | undefined;
 
-	constructor(private readonly computeFn: () => Promise<readonly T[]>) { }
+	constructor(private readonly computeFn: () => Promise<readonly T[]>) {}
 
 	get(token: CancellationToken): Promise<readonly T[]> {
 		if (!this.cachedPromise) {

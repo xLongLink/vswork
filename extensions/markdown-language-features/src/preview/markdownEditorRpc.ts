@@ -8,32 +8,41 @@ import * as z from 'zod/mini';
 
 export function createMarkdownEditorRpcConnection(
 	transport: IMessageTransport,
-	report: (operation: string, error: unknown) => void,
+	report: (operation: string, error: unknown) => void
 ): HubRpcConnection<undefined> {
 	const channel = JsonRpcChannel.create(transport);
 	// HubRPC 0.0.2-20 drops notification send promises and catches synchronous handler errors.
 	// Notifications have no response, so report failures at the endpoint that observes them.
-	return new HubRpcConnection(new Channel({
-		sendRequest: (method, params, options) => channel.sender.sendRequest(method, params, options),
-		sendRequestWithStream: (method, params, options) => channel.sender.sendRequestWithStream(method, params, options),
-		sendNotification: async (method, params, options) => {
-			try {
-				await channel.sender.sendNotification(method, params, options);
-			} catch (error) {
-				report(`Send notification ${method}`, error);
-			}
-		},
-		close: () => channel.sender.close(),
-	}, handler => channel.setRequestHandler(handler && {
-		handleRequest: call => handler.handleRequest(call),
-		handleNotification: call => {
-			try {
-				handler.handleNotification(call);
-			} catch (error) {
-				report(`Handle notification ${call.method}`, error);
-			}
-		},
-	}), (observer, isInspectionMethod) => channel.setWireMessageObserver(observer, isInspectionMethod)));
+	return new HubRpcConnection(
+		new Channel(
+			{
+				sendRequest: (method, params, options) => channel.sender.sendRequest(method, params, options),
+				sendRequestWithStream: (method, params, options) => channel.sender.sendRequestWithStream(method, params, options),
+				sendNotification: async (method, params, options) => {
+					try {
+						await channel.sender.sendNotification(method, params, options);
+					} catch (error) {
+						report(`Send notification ${method}`, error);
+					}
+				},
+				close: () => channel.sender.close()
+			},
+			handler =>
+				channel.setRequestHandler(
+					handler && {
+						handleRequest: call => handler.handleRequest(call),
+						handleNotification: call => {
+							try {
+								handler.handleNotification(call);
+							} catch (error) {
+								report(`Handle notification ${call.method}`, error);
+							}
+						}
+					}
+				),
+			(observer, isInspectionMethod) => channel.setWireMessageObserver(observer, isInspectionMethod)
+		)
+	);
 }
 
 interface IDisposable {
@@ -45,7 +54,7 @@ const envelope = z.object({ channel: z.literal('markdownEditor'), messageSecret:
 const rpcMessage = z.union([
 	z.object({ jsonrpc: z.literal('2.0'), id: z.optional(requestId), method: z.string(), params: z.optional(z.json()) }),
 	z.object({ jsonrpc: z.literal('2.0'), id: z.nullable(requestId), result: z.json() }),
-	z.object({ jsonrpc: z.literal('2.0'), id: z.nullable(requestId), error: z.object({ code: z.number(), message: z.string(), data: z.optional(z.json()) }) }),
+	z.object({ jsonrpc: z.literal('2.0'), id: z.nullable(requestId), error: z.object({ code: z.number(), message: z.string(), data: z.optional(z.json()) }) })
 ]);
 
 /**
@@ -63,7 +72,7 @@ export class MarkdownEditorRpcTransport implements IMessageTransport {
 	constructor(
 		secret: string,
 		sendEnvelope: (message: unknown) => void | PromiseLike<boolean>,
-		subscribe: (listener: (message: unknown) => void) => IDisposable,
+		subscribe: (listener: (message: unknown) => void) => IDisposable
 	) {
 		this.#secret = secret;
 		this.#sendEnvelope = sendEnvelope;

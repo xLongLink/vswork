@@ -14,31 +14,33 @@ import { LayoutSettings, ModernUIDensity } from '../../services/layout/browser/l
 export const LayoutDensityMenu = new MenuId('LayoutDensityMenu');
 
 const layoutDensityOptions = [
-	{ density: ModernUIDensity.Default, title: localize2('layoutDensityDefault', "Default") },
-	{ density: ModernUIDensity.Compact, title: localize2('layoutDensityCompact', "Compact") },
+	{ density: ModernUIDensity.Default, title: localize2('layoutDensityDefault', 'Default') },
+	{ density: ModernUIDensity.Compact, title: localize2('layoutDensityCompact', 'Compact') }
 ] as const;
 
 for (let index = 0; index < layoutDensityOptions.length; index++) {
 	const option = layoutDensityOptions[index];
-	registerAction2(class extends Action2 {
-		constructor() {
-			super({
-				id: `workbench.action.setLayoutDensity.${option.density}`,
-				title: option.title,
-				toggled: ContextKeyExpr.equals(`config.${LayoutSettings.MODERN_UI_DENSITY}`, option.density),
-				menu: {
-					id: LayoutDensityMenu,
-					order: index + 1,
-				},
-			});
-		}
-
-		override run(accessor: ServicesAccessor): Promise<void> {
-			const configurationService = accessor.get(IConfigurationService);
-			if (accessor.get(IWorkbenchEnvironmentService).isSessionsWindow) {
-				return configurationService.updateValue(LayoutSettings.MODERN_UI_DENSITY, option.density, ConfigurationTarget.WORKSPACE);
+	registerAction2(
+		class extends Action2 {
+			constructor() {
+				super({
+					id: `workbench.action.setLayoutDensity.${option.density}`,
+					title: option.title,
+					toggled: ContextKeyExpr.equals(`config.${LayoutSettings.MODERN_UI_DENSITY}`, option.density),
+					menu: {
+						id: LayoutDensityMenu,
+						order: index + 1
+					}
+				});
 			}
-			return configurationService.updateValue(LayoutSettings.MODERN_UI_DENSITY, option.density);
+
+			override run(accessor: ServicesAccessor): Promise<void> {
+				const configurationService = accessor.get(IConfigurationService);
+				if (accessor.get(IWorkbenchEnvironmentService).isSessionsWindow) {
+					return configurationService.updateValue(LayoutSettings.MODERN_UI_DENSITY, option.density, ConfigurationTarget.WORKSPACE);
+				}
+				return configurationService.updateValue(LayoutSettings.MODERN_UI_DENSITY, option.density);
+			}
 		}
-	});
+	);
 }

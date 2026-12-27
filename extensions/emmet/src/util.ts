@@ -6,7 +6,14 @@
 import * as vscode from 'vscode';
 import parse from '@emmetio/html-matcher';
 import parseStylesheet from '@emmetio/css-parser';
-import { Node as FlatNode, HtmlNode as HtmlFlatNode, Property as FlatProperty, Rule as FlatRule, CssToken as FlatCssToken, Stylesheet as FlatStylesheet } from 'EmmetFlatNode';
+import {
+	Node as FlatNode,
+	HtmlNode as HtmlFlatNode,
+	Property as FlatProperty,
+	Rule as FlatRule,
+	CssToken as FlatCssToken,
+	Stylesheet as FlatStylesheet
+} from 'EmmetFlatNode';
 import { DocumentStreamReader } from './bufferStream';
 import * as EmmetHelper from '@vscode/emmet-helper';
 import { TextDocument as LSTextDocument } from 'vscode-languageserver-textdocument';
@@ -16,7 +23,6 @@ let _emmetHelper: typeof EmmetHelper;
 let _currentExtensionsPath: string[] | undefined;
 
 let _homeDir: vscode.Uri | undefined;
-
 
 export function setHomeDir(homeDir: vscode.Uri) {
 	_homeDir = homeDir;
@@ -138,13 +144,13 @@ export function getMappingForIncludedLanguages(): Record<string, string> {
 }
 
 /**
-* Get the corresponding emmet mode for given vscode language mode
-* E.g.: jsx for typescriptreact/javascriptreact or pug for jade
-* If the language is not supported by emmet or has been excluded via `excludeLanguages` setting,
-* then nothing is returned
-*
-* @param excludedLanguages Array of language ids that user has chosen to exclude for emmet
-*/
+ * Get the corresponding emmet mode for given vscode language mode
+ * E.g.: jsx for typescriptreact/javascriptreact or pug for jade
+ * If the language is not supported by emmet or has been excluded via `excludeLanguages` setting,
+ * then nothing is returned
+ *
+ * @param excludedLanguages Array of language ids that user has chosen to exclude for emmet
+ */
 export function getEmmetMode(language: string, mappedModes: Record<string, string>, excludedLanguages: string[]): string | undefined {
 	if (!language || excludedLanguages.includes(language)) {
 		return;
@@ -158,13 +164,13 @@ export function getEmmetMode(language: string, mappedModes: Record<string, strin
 		language = mappedModes[language];
 	}
 
-	if (/\b(typescriptreact|javascriptreact|jsx-tags)\b/.test(language)) { // treat tsx like jsx
+	if (/\b(typescriptreact|javascriptreact|jsx-tags)\b/.test(language)) {
+		// treat tsx like jsx
 		language = 'jsx';
-	}
-	else if (language === 'sass-indented') { // map sass-indented to sass
+	} else if (language === 'sass-indented') {
+		// map sass-indented to sass
 		language = 'sass';
-	}
-	else if (language === 'jade' || language === 'pug') {
+	} else if (language === 'jade' || language === 'pug') {
 		language = 'pug';
 	}
 
@@ -288,8 +294,7 @@ export function parsePartialStylesheet(document: vscode.TextDocument, position: 
 				break;
 		}
 
-		if (position.line - document.positionAt(stream.pos).line > 100
-			|| stream.pos <= limitOffset) {
+		if (position.line - document.positionAt(stream.pos).line > 100 || stream.pos <= limitOffset) {
 			exit = true;
 		}
 	}
@@ -350,11 +355,9 @@ export function getFlatNode(root: FlatNode | undefined, offset: number, includeN
 		}
 		const nodeStart = child.start;
 		const nodeEnd = child.end;
-		if ((nodeStart < offset && nodeEnd > offset)
-			|| (includeNodeBoundary && nodeStart <= offset && nodeEnd >= offset)) {
+		if ((nodeStart < offset && nodeEnd > offset) || (includeNodeBoundary && nodeStart <= offset && nodeEnd >= offset)) {
 			return getFlatNodeChildren(child.children) ?? child;
-		}
-		else if (Reflect.has(child, 'close')) {
+		} else if (Reflect.has(child, 'close')) {
 			// We have an HTML node in this case.
 			// In case this node is an invalid unpaired HTML node,
 			// we still want to search its children
@@ -387,7 +390,9 @@ export const allowedMimeTypesInScriptTag = ['text/html', 'text/plain', 'text/x-t
  */
 export function getHtmlFlatNode(documentText: string, root: FlatNode | undefined, offset: number, includeNodeBoundary: boolean): HtmlFlatNode | undefined {
 	let currentNode: HtmlFlatNode | undefined = <HtmlFlatNode | undefined>getFlatNode(root, offset, includeNodeBoundary);
-	if (!currentNode) { return; }
+	if (!currentNode) {
+		return;
+	}
 
 	// If the currentNode is a script one, first set up its subtree and then find HTML node.
 	if (currentNode.name === 'script' && currentNode.children.length === 0) {
@@ -395,8 +400,7 @@ export function getHtmlFlatNode(documentText: string, root: FlatNode | undefined
 		if (scriptNodeBody) {
 			currentNode = getHtmlFlatNode(scriptNodeBody, currentNode, offset, includeNodeBoundary) ?? currentNode;
 		}
-	}
-	else if (currentNode.type === 'cdata') {
+	} else if (currentNode.type === 'cdata') {
 		const cdataBody = setupCdataNodeSubtree(documentText, currentNode);
 		currentNode = getHtmlFlatNode(cdataBody, currentNode, offset, includeNodeBoundary) ?? currentNode;
 	}
@@ -404,12 +408,11 @@ export function getHtmlFlatNode(documentText: string, root: FlatNode | undefined
 }
 
 export function setupScriptNodeSubtree(documentText: string, scriptNode: HtmlFlatNode): string {
-	const isTemplateScript = scriptNode.name === 'script' &&
-		(scriptNode.attributes &&
-			scriptNode.attributes.some(x => x.name.toString() === 'type'
-				&& allowedMimeTypesInScriptTag.includes(x.value.toString())));
-	if (isTemplateScript
-		&& scriptNode.open) {
+	const isTemplateScript =
+		scriptNode.name === 'script' &&
+		scriptNode.attributes &&
+		scriptNode.attributes.some(x => x.name.toString() === 'type' && allowedMimeTypesInScriptTag.includes(x.value.toString()));
+	if (isTemplateScript && scriptNode.open) {
 		// blank out the rest of the document and generate the subtree.
 		const beforePadding = ' '.repeat(scriptNode.open.end);
 		const endToUse = scriptNode.close ? scriptNode.close.start : scriptNode.end;
@@ -442,8 +445,10 @@ export function setupCdataNodeSubtree(documentText: string, cdataNode: HtmlFlatN
 
 export function isOffsetInsideOpenOrCloseTag(node: FlatNode, offset: number): boolean {
 	const htmlNode = node as HtmlFlatNode;
-	if ((htmlNode.open && offset > htmlNode.open.start && offset < htmlNode.open.end)
-		|| (htmlNode.close && offset > htmlNode.close.start && offset < htmlNode.close.end)) {
+	if (
+		(htmlNode.open && offset > htmlNode.open.start && offset < htmlNode.open.end) ||
+		(htmlNode.close && offset > htmlNode.close.start && offset < htmlNode.close.end)
+	) {
 		return true;
 	}
 
@@ -478,7 +483,6 @@ export function getDeepestFlatNode(node: FlatNode | undefined): FlatNode | undef
 }
 
 export function findNextWord(propertyValue: string, pos: number): [number | undefined, number | undefined] {
-
 	let foundSpace = pos === -1;
 	let foundStart = false;
 	let foundEnd = false;
@@ -516,7 +520,6 @@ export function findNextWord(propertyValue: string, pos: number): [number | unde
 }
 
 export function findPrevWord(propertyValue: string, pos: number): [number | undefined, number | undefined] {
-
 	let foundSpace = pos === propertyValue.length;
 	let foundStart = false;
 	let foundEnd = false;
@@ -611,9 +614,10 @@ export function getEmmetConfiguration(syntax: string) {
 	// jsx, xml and xsl syntaxes need to have self closing tags unless otherwise configured by user
 	if (syntax === 'jsx' || syntax === 'xml' || syntax === 'xsl') {
 		syntaxProfiles[syntax] = syntaxProfiles[syntax] || {};
-		if (typeof syntaxProfiles[syntax] === 'object'
-			&& !syntaxProfiles[syntax].hasOwnProperty('self_closing_tag') // Old Emmet format
-			&& !syntaxProfiles[syntax].hasOwnProperty('selfClosingStyle') // Emmet 2.0 format
+		if (
+			typeof syntaxProfiles[syntax] === 'object' &&
+			!syntaxProfiles[syntax].hasOwnProperty('self_closing_tag') && // Old Emmet format
+			!syntaxProfiles[syntax].hasOwnProperty('selfClosingStyle') // Emmet 2.0 format
 		) {
 			syntaxProfiles[syntax] = {
 				...syntaxProfiles[syntax],
@@ -668,21 +672,15 @@ export function getCssPropertyFromDocument(editor: vscode.TextEditor, position: 
 	}
 
 	const htmlNode = <HtmlFlatNode>node;
-	if (htmlNode
-		&& htmlNode.name === 'style'
-		&& htmlNode.open && htmlNode.close
-		&& htmlNode.open.end < offset
-		&& htmlNode.close.start > offset) {
-		const buffer = ' '.repeat(htmlNode.start) +
-			document.getText().substring(htmlNode.start, htmlNode.end);
+	if (htmlNode && htmlNode.name === 'style' && htmlNode.open && htmlNode.close && htmlNode.open.end < offset && htmlNode.close.start > offset) {
+		const buffer = ' '.repeat(htmlNode.start) + document.getText().substring(htmlNode.start, htmlNode.end);
 		const innerRootNode = parseStylesheet(buffer);
 		const innerNode = getFlatNode(innerRootNode, offset, true);
-		return (innerNode && innerNode.type === 'property') ? <FlatProperty>innerNode : null;
+		return innerNode && innerNode.type === 'property' ? <FlatProperty>innerNode : null;
 	}
 
 	return null;
 }
-
 
 export function getEmbeddedCssNodeIfAny(document: vscode.TextDocument, currentNode: FlatNode | undefined, position: vscode.Position): FlatNode | undefined {
 	if (!currentNode) {

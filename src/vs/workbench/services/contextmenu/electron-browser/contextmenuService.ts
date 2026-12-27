@@ -3,7 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getActionForAltMode, IAction, WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification, Separator, SubmenuAction } from '../../../../base/common/actions.js';
+import {
+	getActionForAltMode,
+	IAction,
+	WorkbenchActionExecutedEvent,
+	WorkbenchActionExecutedClassification,
+	Separator,
+	SubmenuAction
+} from '../../../../base/common/actions.js';
 import * as dom from '../../../../base/browser/dom.js';
 import { IContextMenuMenuDelegate, IContextMenuService, IContextViewService } from '../../../../platform/contextview/browser/contextView.js';
 import { ITelemetryService } from '../../../../platform/telemetry/common/telemetry.js';
@@ -32,14 +39,17 @@ import { StandardMouseEvent } from '../../../../base/browser/mouseEvent.js';
 import { MenuContentAction } from '../../../../base/browser/ui/menu/menu.js';
 
 export class ContextMenuService implements IContextMenuService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private impl: HTMLContextMenuService | NativeContextMenuService;
 	private listener?: IDisposable;
 
-	get onDidShowContextMenu(): Event<void> { return this.impl.onDidShowContextMenu; }
-	get onDidHideContextMenu(): Event<void> { return this.impl.onDidHideContextMenu; }
+	get onDidShowContextMenu(): Event<void> {
+		return this.impl.onDidShowContextMenu;
+	}
+	get onDidHideContextMenu(): Event<void> {
+		return this.impl.onDidHideContextMenu;
+	}
 
 	constructor(
 		@INotificationService notificationService: INotificationService,
@@ -49,11 +59,11 @@ export class ContextMenuService implements IContextMenuService {
 		@IContextViewService contextViewService: IContextViewService,
 		@IMenuService menuService: IMenuService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IHostService hostService: IHostService,
+		@IHostService hostService: IHostService
 	) {
 		function createContextMenuService(native: boolean) {
-			return native ?
-				new NativeContextMenuService(popup, notificationService, telemetryService, keybindingService, menuService, contextKeyService, hostService)
+			return native
+				? new NativeContextMenuService(popup, notificationService, telemetryService, keybindingService, menuService, contextKeyService, hostService)
 				: new HTMLContextMenuService(telemetryService, notificationService, contextViewService, keybindingService, menuService, contextKeyService);
 		}
 
@@ -92,7 +102,6 @@ export class ContextMenuService implements IContextMenuService {
 }
 
 export class NativeContextMenuService extends Disposable implements IContextMenuService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidShowContextMenu = this._store.add(new Emitter<void>());
@@ -114,7 +123,6 @@ export class NativeContextMenuService extends Disposable implements IContextMenu
 	}
 
 	showContextMenu(delegate: IContextMenuDelegate | IContextMenuMenuDelegate): void {
-
 		delegate = ContextMenuMenuDelegate.transform(delegate, this.menuService, this.contextKeyService);
 
 		const actions = delegate.getActions();
@@ -127,7 +135,11 @@ export class NativeContextMenuService extends Disposable implements IContextMenu
 			});
 
 			const anchor = delegate.getAnchor();
-			const targetWindow = dom.isHTMLElement(anchor) ? dom.getWindow(anchor) : anchor instanceof StandardMouseEvent ? dom.getWindow(anchor.browserEvent) : dom.getActiveWindow();
+			const targetWindow = dom.isHTMLElement(anchor)
+				? dom.getWindow(anchor)
+				: anchor instanceof StandardMouseEvent
+					? dom.getWindow(anchor.browserEvent)
+					: dom.getActiveWindow();
 			const entryIndexes: number[] = [];
 			const menu = this.createMenu(delegate, actions, onHide, targetWindow, undefined, entryIndexes);
 
@@ -215,7 +227,14 @@ export class NativeContextMenuService extends Disposable implements IContextMenu
 		}
 	}
 
-	private createMenu(delegate: IContextMenuDelegate, entries: readonly IAction[], onHide: () => void, targetWindow: Window, submenuIds = new Set<string>(), entryIndexes?: number[]): IContextMenuItem[] {
+	private createMenu(
+		delegate: IContextMenuDelegate,
+		entries: readonly IAction[],
+		onHide: () => void,
+		targetWindow: Window,
+		submenuIds = new Set<string>(),
+		entryIndexes?: number[]
+	): IContextMenuItem[] {
 		const items: IContextMenuItem[] = [];
 		// Native menus have no group headers on all platforms, so a group's title becomes a disabled item
 		// at the start of the group. It is the label of the separator before the group, or else the group
@@ -248,7 +267,13 @@ export class NativeContextMenuService extends Disposable implements IContextMenu
 		return items;
 	}
 
-	private createMenuItem(delegate: IContextMenuDelegate, entry: IAction, onHide: () => void, targetWindow: Window, submenuIds: Set<string>): IContextMenuItem | undefined {
+	private createMenuItem(
+		delegate: IContextMenuDelegate,
+		entry: IAction,
+		onHide: () => void,
+		targetWindow: Window,
+		submenuIds: Set<string>
+	): IContextMenuItem | undefined {
 		// Separator
 		if (entry instanceof Separator) {
 			return { type: 'separator' };
@@ -280,12 +305,11 @@ export class NativeContextMenuService extends Disposable implements IContextMenu
 			}
 
 			const item: IContextMenuItem = {
-				label: unmnemonicLabel(stripIcons(entry instanceof MenuContentAction ? entry.nativeLabel ?? entry.label : entry.label)).trim(),
+				label: unmnemonicLabel(stripIcons(entry instanceof MenuContentAction ? (entry.nativeLabel ?? entry.label) : entry.label)).trim(),
 				checked: !!entry.checked,
 				type,
 				enabled: !!entry.enabled,
 				click: event => {
-
 					// To preserve pre-electron-2.x behaviour, we first trigger
 					// the onHide callback and then the action.
 					// Fixes https://github.com/microsoft/vscode/issues/45601
@@ -315,7 +339,10 @@ export class NativeContextMenuService extends Disposable implements IContextMenu
 
 	private async runAction(actionToRun: IAction, delegate: IContextMenuDelegate, event: IContextMenuEvent, targetWindow: Window): Promise<void> {
 		if (!delegate.skipTelemetry) {
-			this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', { id: actionToRun.id, from: 'contextMenu' });
+			this.telemetryService.publicLog2<WorkbenchActionExecutedEvent, WorkbenchActionExecutedClassification>('workbenchActionExecuted', {
+				id: actionToRun.id,
+				from: 'contextMenu'
+			});
 		}
 
 		const context = delegate.getActionsContext ? delegate.getActionsContext(event) : undefined;

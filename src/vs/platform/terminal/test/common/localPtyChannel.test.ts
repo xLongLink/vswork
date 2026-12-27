@@ -25,14 +25,14 @@ suite('LocalPtyChannel', () => {
 			onProcessReplay: store.add(new Emitter<PtyEventData<'onProcessReplay'>>()),
 			onDidChangeProperty: store.add(new Emitter<PtyEventData<'onDidChangeProperty'>>()),
 			onProcessOrphanQuestion: store.add(new Emitter<PtyEventData<'onProcessOrphanQuestion'>>()),
-			onDidRequestDetach: store.add(new Emitter<PtyEventData<'onDidRequestDetach'>>()),
+			onDidRequestDetach: store.add(new Emitter<PtyEventData<'onDidRequestDetach'>>())
 		};
 		const lifecycleEvents = {
 			onPtyHostStart: store.add(new Emitter<void>()),
 			onPtyHostExit: store.add(new Emitter<number>()),
 			onPtyHostUnresponsive: store.add(new Emitter<void>()),
 			onPtyHostResponsive: store.add(new Emitter<void>()),
-			onPtyHostRequestResolveVariables: store.add(new Emitter<PtyEventData<'onPtyHostRequestResolveVariables'>>()),
+			onPtyHostRequestResolveVariables: store.add(new Emitter<PtyEventData<'onPtyHostRequestResolveVariables'>>())
 		};
 		const service = upcastPartial<ILocalPtyService>({
 			onProcessData: processEvents.onProcessData.event,
@@ -46,7 +46,7 @@ suite('LocalPtyChannel', () => {
 			onPtyHostExit: lifecycleEvents.onPtyHostExit.event,
 			onPtyHostUnresponsive: lifecycleEvents.onPtyHostUnresponsive.event,
 			onPtyHostResponsive: lifecycleEvents.onPtyHostResponsive.event,
-			onPtyHostRequestResolveVariables: lifecycleEvents.onPtyHostRequestResolveVariables.event,
+			onPtyHostRequestResolveVariables: lifecycleEvents.onPtyHostRequestResolveVariables.event
 		});
 		const channel = createLocalPtyChannel(service, store.add(new DisposableStore()));
 		return { processEvents, lifecycleEvents, channel };
@@ -64,13 +64,18 @@ suite('LocalPtyChannel', () => {
 			processEvents.onProcessData.fire(output);
 		}
 
-		deepStrictEqual({
-			received,
-			subscribedProcessEvents: Object.entries(processEvents).filter(([, emitter]) => emitter.hasListeners()).map(([name]) => name)
-		}, {
-			received: [output],
-			subscribedProcessEvents: []
-		});
+		deepStrictEqual(
+			{
+				received,
+				subscribedProcessEvents: Object.entries(processEvents)
+					.filter(([, emitter]) => emitter.hasListeners())
+					.map(([name]) => name)
+			},
+			{
+				received: [output],
+				subscribedProcessEvents: []
+			}
+		);
 	});
 
 	test('delivers live output to local listeners without replaying earlier output', () => {
@@ -88,15 +93,18 @@ suite('LocalPtyChannel', () => {
 		processEvents.onProcessData.fire(secondOutput);
 		secondListener.dispose();
 
-		deepStrictEqual({
-			firstWindow,
-			secondWindow,
-			hasListeners: processEvents.onProcessData.hasListeners()
-		}, {
-			firstWindow: [firstOutput],
-			secondWindow: [firstOutput, secondOutput],
-			hasListeners: false
-		});
+		deepStrictEqual(
+			{
+				firstWindow,
+				secondWindow,
+				hasListeners: processEvents.onProcessData.hasListeners()
+			},
+			{
+				firstWindow: [firstOutput],
+				secondWindow: [firstOutput, secondOutput],
+				hasListeners: false
+			}
+		);
 	});
 
 	test('preserves early and live lifecycle notifications', async () => {
@@ -106,7 +114,7 @@ suite('LocalPtyChannel', () => {
 			onPtyHostExit: [],
 			onPtyHostUnresponsive: [],
 			onPtyHostResponsive: [],
-			onPtyHostRequestResolveVariables: [],
+			onPtyHostRequestResolveVariables: []
 		};
 		const earlyRequest = { requestId: 1, workspaceId: 'workspace', originalText: ['${workspaceFolder}'] };
 		const liveRequest = { requestId: 2, workspaceId: 'workspace', originalText: ['${env:HOME}'] };
@@ -121,7 +129,12 @@ suite('LocalPtyChannel', () => {
 		store.add(channel.listen<number>('window', 'onPtyHostExit')(e => received.onPtyHostExit.push(e)));
 		store.add(channel.listen<void>('window', 'onPtyHostUnresponsive')(e => received.onPtyHostUnresponsive.push(e)));
 		store.add(channel.listen<void>('window', 'onPtyHostResponsive')(e => received.onPtyHostResponsive.push(e)));
-		store.add(channel.listen<PtyEventData<'onPtyHostRequestResolveVariables'>>('window', 'onPtyHostRequestResolveVariables')(e => received.onPtyHostRequestResolveVariables.push(e)));
+		store.add(
+			channel.listen<PtyEventData<'onPtyHostRequestResolveVariables'>>(
+				'window',
+				'onPtyHostRequestResolveVariables'
+			)(e => received.onPtyHostRequestResolveVariables.push(e))
+		);
 		await timeout(0);
 
 		lifecycleEvents.onPtyHostStart.fire();
@@ -135,7 +148,7 @@ suite('LocalPtyChannel', () => {
 			onPtyHostExit: [1, 2],
 			onPtyHostUnresponsive: [undefined, undefined],
 			onPtyHostResponsive: [undefined, undefined],
-			onPtyHostRequestResolveVariables: [earlyRequest, liveRequest],
+			onPtyHostRequestResolveVariables: [earlyRequest, liveRequest]
 		});
 	});
 });

@@ -23,16 +23,31 @@ suite('Agents session attention opener', () => {
 		const chat = upcastPartial<IChat>({ resource: peer });
 		const calls: string[] = [];
 		let open: ((resource: URI) => Promise<void>) | undefined;
-		store.add(new SessionAttentionOpenerContribution(
-			upcastPartial<ISessionsManagementService>({
-				getSessionForChatResource: resource => resource.toString() === peer.toString() ? { session, chat } : undefined,
-			}),
-			upcastPartial<ISessionsService>({
-				openChat: async (target, resource) => { calls.push(`chat:${target.resource.toString()}:${resource.toString()}`); },
-				openSession: async resource => { calls.push(`session:${resource.toString()}`); },
-			}),
-			upcastPartial<IChatSessionAttentionService>({ registerSessionOpener: opener => { open = opener; return { dispose() { open = undefined; } }; } }),
-		));
+		store.add(
+			new SessionAttentionOpenerContribution(
+				upcastPartial<ISessionsManagementService>({
+					getSessionForChatResource: resource => (resource.toString() === peer.toString() ? { session, chat } : undefined)
+				}),
+				upcastPartial<ISessionsService>({
+					openChat: async (target, resource) => {
+						calls.push(`chat:${target.resource.toString()}:${resource.toString()}`);
+					},
+					openSession: async resource => {
+						calls.push(`session:${resource.toString()}`);
+					}
+				}),
+				upcastPartial<IChatSessionAttentionService>({
+					registerSessionOpener: opener => {
+						open = opener;
+						return {
+							dispose() {
+								open = undefined;
+							}
+						};
+					}
+				})
+			)
+		);
 		assert.ok(open);
 		await open(parent);
 		await open(peer);

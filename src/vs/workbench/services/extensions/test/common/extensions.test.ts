@@ -11,7 +11,6 @@ import { ApiProposalName } from '../../../../../platform/extensions/common/exten
 import { checkProposedApiEnabled, isProposedApiEnabled } from '../../common/extensions.js';
 
 suite('Proposed API checks', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function desc(id: string, enabledApiProposals: ApiProposalName[] | undefined): IExtensionDescription {
@@ -30,7 +29,7 @@ suite('Proposed API checks', () => {
 			targetPlatform: TargetPlatform.UNDEFINED,
 			extensionDependencies: [],
 			enabledApiProposals,
-			preRelease: false,
+			preRelease: false
 		};
 	}
 
@@ -40,13 +39,13 @@ suite('Proposed API checks', () => {
 				declared: isProposedApiEnabled(desc('test.declared', ['fileSearchProvider']), 'fileSearchProvider'),
 				missing: isProposedApiEnabled(desc('test.missing', ['textSearchProvider']), 'fileSearchProvider'),
 				empty: isProposedApiEnabled(desc('test.empty', []), 'fileSearchProvider'),
-				undefined: isProposedApiEnabled(desc('test.undefined', undefined), 'fileSearchProvider'),
+				undefined: isProposedApiEnabled(desc('test.undefined', undefined), 'fileSearchProvider')
 			},
 			{
 				declared: true,
 				missing: false,
 				empty: false,
-				undefined: false,
+				undefined: false
 			}
 		);
 	});
@@ -56,7 +55,10 @@ suite('Proposed API checks', () => {
 	});
 
 	test('checking an undeclared proposal throws even when another proposal is declared', () => {
-		assert.throws(() => checkProposedApiEnabled(desc('test.missing', ['textSearchProvider']), 'fileSearchProvider'), /CANNOT use API proposal: fileSearchProvider/);
+		assert.throws(
+			() => checkProposedApiEnabled(desc('test.missing', ['textSearchProvider']), 'fileSearchProvider'),
+			/CANNOT use API proposal: fileSearchProvider/
+		);
 	});
 
 	test('checking a proposal throws when the declaration is empty', () => {

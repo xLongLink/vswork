@@ -36,7 +36,7 @@ export class SearchParams {
 		if (this.isRegex) {
 			multiline = isMultilineRegexSource(this.searchString);
 		} else {
-			multiline = (this.searchString.indexOf('\n') >= 0);
+			multiline = this.searchString.indexOf('\n') >= 0;
 		}
 
 		let regex: RegExp | null = null;
@@ -56,13 +56,17 @@ export class SearchParams {
 			return null;
 		}
 
-		let canUseSimpleSearch = (!this.isRegex && !multiline);
+		let canUseSimpleSearch = !this.isRegex && !multiline;
 		if (canUseSimpleSearch && this.searchString.toLowerCase() !== this.searchString.toUpperCase()) {
 			// casing might make a difference
 			canUseSimpleSearch = this.matchCase;
 		}
 
-		return new SearchData(regex, this.wordSeparators ? getMapForWordSeparators(this.wordSeparators, []) : null, canUseSimpleSearch ? this.searchString : null);
+		return new SearchData(
+			regex,
+			this.wordSeparators ? getMapForWordSeparators(this.wordSeparators, []) : null,
+			canUseSimpleSearch ? this.searchString : null
+		);
 	}
 }
 
@@ -79,7 +83,6 @@ export function isMultilineRegexSource(searchString: string): boolean {
 		}
 
 		if (chCode === CharCode.Backslash) {
-
 			// move to next char
 			i++;
 
@@ -110,7 +113,6 @@ export function createFindMatch(range: Range, rawMatches: RegExpExecArray, captu
 }
 
 class LineFeedCounter {
-
 	private readonly _lineFeedsOffsets: number[];
 
 	constructor(text: string) {
@@ -140,7 +142,7 @@ class LineFeedCounter {
 		}
 
 		while (min < max) {
-			const mid = min + ((max - min) / 2 >> 0);
+			const mid = min + (((max - min) / 2) >> 0);
 
 			if (lineFeedsOffsets[mid] >= offset) {
 				max = mid - 1;
@@ -159,15 +161,26 @@ class LineFeedCounter {
 }
 
 export class TextModelSearch {
-
-	public static findMatches(model: TextModel, searchParams: SearchParams, searchRange: Range, captureMatches: boolean, limitResultCount: number): FindMatch[] {
+	public static findMatches(
+		model: TextModel,
+		searchParams: SearchParams,
+		searchRange: Range,
+		captureMatches: boolean,
+		limitResultCount: number
+	): FindMatch[] {
 		const searchData = searchParams.parseSearchRequest();
 		if (!searchData) {
 			return [];
 		}
 
 		if (searchData.regex.multiline) {
-			return this._doFindMatchesMultiline(model, searchRange, new Searcher(searchData.wordSeparators, searchData.regex), captureMatches, limitResultCount);
+			return this._doFindMatchesMultiline(
+				model,
+				searchRange,
+				new Searcher(searchData.wordSeparators, searchData.regex),
+				captureMatches,
+				limitResultCount
+			);
 		}
 		return this._doFindMatchesLineByLine(model, searchRange, searchData, captureMatches, limitResultCount);
 	}
@@ -176,12 +189,19 @@ export class TextModelSearch {
 	 * Multiline search always executes on the lines concatenated with \n.
 	 * We must therefore compensate for the count of \n in case the model is CRLF
 	 */
-	private static _getMultilineMatchRange(model: TextModel, deltaOffset: number, text: string, lfCounter: LineFeedCounter | null, matchIndex: number, match0: string): Range {
+	private static _getMultilineMatchRange(
+		model: TextModel,
+		deltaOffset: number,
+		text: string,
+		lfCounter: LineFeedCounter | null,
+		matchIndex: number,
+		match0: string
+	): Range {
 		let startOffset: number;
 		let lineFeedCountBeforeMatch = 0;
 		if (lfCounter) {
 			lineFeedCountBeforeMatch = lfCounter.findLineFeedCountBeforeOffset(matchIndex);
-			startOffset = deltaOffset + matchIndex + lineFeedCountBeforeMatch /* add as many \r as there were \n */;
+			startOffset = deltaOffset + matchIndex + lineFeedCountBeforeMatch; /* add as many \r as there were \n */
 		} else {
 			startOffset = deltaOffset + matchIndex;
 		}
@@ -190,7 +210,7 @@ export class TextModelSearch {
 		if (lfCounter) {
 			const lineFeedCountBeforeEndOfMatch = lfCounter.findLineFeedCountBeforeOffset(matchIndex + match0.length);
 			const lineFeedCountInMatch = lineFeedCountBeforeEndOfMatch - lineFeedCountBeforeMatch;
-			endOffset = startOffset + match0.length + lineFeedCountInMatch /* add as many \r as there were \n */;
+			endOffset = startOffset + match0.length + lineFeedCountInMatch; /* add as many \r as there were \n */
 		} else {
 			endOffset = startOffset + match0.length;
 		}
@@ -200,13 +220,19 @@ export class TextModelSearch {
 		return new Range(startPosition.lineNumber, startPosition.column, endPosition.lineNumber, endPosition.column);
 	}
 
-	private static _doFindMatchesMultiline(model: TextModel, searchRange: Range, searcher: Searcher, captureMatches: boolean, limitResultCount: number): FindMatch[] {
+	private static _doFindMatchesMultiline(
+		model: TextModel,
+		searchRange: Range,
+		searcher: Searcher,
+		captureMatches: boolean,
+		limitResultCount: number
+	): FindMatch[] {
 		const deltaOffset = model.getOffsetAt(searchRange.getStartPosition());
 		// We always execute multiline search over the lines joined with \n
 		// This makes it that \n will match the EOL for both CRLF and LF models
 		// We compensate for offset errors in `_getMultilineMatchRange`
 		const text = model.getValueInRange(searchRange, EndOfLinePreference.LF);
-		const lfCounter = (model.getEOL() === '\r\n' ? new LineFeedCounter(text) : null);
+		const lfCounter = model.getEOL() === '\r\n' ? new LineFeedCounter(text) : null;
 
 		const result: FindMatch[] = [];
 		let counter = 0;
@@ -223,24 +249,57 @@ export class TextModelSearch {
 		return result;
 	}
 
-	private static _doFindMatchesLineByLine(model: TextModel, searchRange: Range, searchData: SearchData, captureMatches: boolean, limitResultCount: number): FindMatch[] {
+	private static _doFindMatchesLineByLine(
+		model: TextModel,
+		searchRange: Range,
+		searchData: SearchData,
+		captureMatches: boolean,
+		limitResultCount: number
+	): FindMatch[] {
 		const result: FindMatch[] = [];
 		let resultLen = 0;
 
 		// Early case for a search range that starts & stops on the same line number
 		if (searchRange.startLineNumber === searchRange.endLineNumber) {
 			const text = model.getLineContent(searchRange.startLineNumber).substring(searchRange.startColumn - 1, searchRange.endColumn - 1);
-			resultLen = this._findMatchesInLine(searchData, text, searchRange.startLineNumber, searchRange.startColumn - 1, resultLen, result, captureMatches, limitResultCount);
+			resultLen = this._findMatchesInLine(
+				searchData,
+				text,
+				searchRange.startLineNumber,
+				searchRange.startColumn - 1,
+				resultLen,
+				result,
+				captureMatches,
+				limitResultCount
+			);
 			return result;
 		}
 
 		// Collect results from first line
 		const text = model.getLineContent(searchRange.startLineNumber).substring(searchRange.startColumn - 1);
-		resultLen = this._findMatchesInLine(searchData, text, searchRange.startLineNumber, searchRange.startColumn - 1, resultLen, result, captureMatches, limitResultCount);
+		resultLen = this._findMatchesInLine(
+			searchData,
+			text,
+			searchRange.startLineNumber,
+			searchRange.startColumn - 1,
+			resultLen,
+			result,
+			captureMatches,
+			limitResultCount
+		);
 
 		// Collect results from middle lines
 		for (let lineNumber = searchRange.startLineNumber + 1; lineNumber < searchRange.endLineNumber && resultLen < limitResultCount; lineNumber++) {
-			resultLen = this._findMatchesInLine(searchData, model.getLineContent(lineNumber), lineNumber, 0, resultLen, result, captureMatches, limitResultCount);
+			resultLen = this._findMatchesInLine(
+				searchData,
+				model.getLineContent(lineNumber),
+				lineNumber,
+				0,
+				resultLen,
+				result,
+				captureMatches,
+				limitResultCount
+			);
 		}
 
 		// Collect results from last line
@@ -252,7 +311,16 @@ export class TextModelSearch {
 		return result;
 	}
 
-	private static _findMatchesInLine(searchData: SearchData, text: string, lineNumber: number, deltaOffset: number, resultLen: number, result: FindMatch[], captureMatches: boolean, limitResultCount: number): number {
+	private static _findMatchesInLine(
+		searchData: SearchData,
+		text: string,
+		lineNumber: number,
+		deltaOffset: number,
+		resultLen: number,
+		result: FindMatch[],
+		captureMatches: boolean,
+		limitResultCount: number
+	): number {
 		const wordSeparators = searchData.wordSeparators;
 		if (!captureMatches && searchData.simpleSearch) {
 			const searchString = searchData.simpleSearch;
@@ -262,7 +330,10 @@ export class TextModelSearch {
 			let lastMatchIndex = -searchStringLen;
 			while ((lastMatchIndex = text.indexOf(searchString, lastMatchIndex + searchStringLen)) !== -1) {
 				if (!wordSeparators || isValidMatch(wordSeparators, text, textLength, lastMatchIndex, searchStringLen)) {
-					result[resultLen++] = new FindMatch(new Range(lineNumber, lastMatchIndex + 1 + deltaOffset, lineNumber, lastMatchIndex + 1 + searchStringLen + deltaOffset), null);
+					result[resultLen++] = new FindMatch(
+						new Range(lineNumber, lastMatchIndex + 1 + deltaOffset, lineNumber, lastMatchIndex + 1 + searchStringLen + deltaOffset),
+						null
+					);
 					if (resultLen >= limitResultCount) {
 						return resultLen;
 					}
@@ -278,7 +349,11 @@ export class TextModelSearch {
 		do {
 			m = searcher.next(text);
 			if (m) {
-				result[resultLen++] = createFindMatch(new Range(lineNumber, m.index + 1 + deltaOffset, lineNumber, m.index + 1 + m[0].length + deltaOffset), m, captureMatches);
+				result[resultLen++] = createFindMatch(
+					new Range(lineNumber, m.index + 1 + deltaOffset, lineNumber, m.index + 1 + m[0].length + deltaOffset),
+					m,
+					captureMatches
+				);
 				if (resultLen >= limitResultCount) {
 					return resultLen;
 				}
@@ -308,16 +383,15 @@ export class TextModelSearch {
 		// We always execute multiline search over the lines joined with \n
 		// This makes it that \n will match the EOL for both CRLF and LF models
 		// We compensate for offset errors in `_getMultilineMatchRange`
-		const text = model.getValueInRange(new Range(searchTextStart.lineNumber, searchTextStart.column, lineCount, model.getLineMaxColumn(lineCount)), EndOfLinePreference.LF);
-		const lfCounter = (model.getEOL() === '\r\n' ? new LineFeedCounter(text) : null);
+		const text = model.getValueInRange(
+			new Range(searchTextStart.lineNumber, searchTextStart.column, lineCount, model.getLineMaxColumn(lineCount)),
+			EndOfLinePreference.LF
+		);
+		const lfCounter = model.getEOL() === '\r\n' ? new LineFeedCounter(text) : null;
 		searcher.reset(searchStart.column - 1);
 		const m = searcher.next(text);
 		if (m) {
-			return createFindMatch(
-				this._getMultilineMatchRange(model, deltaOffset, text, lfCounter, m.index, m[0]),
-				m,
-				captureMatches
-			);
+			return createFindMatch(this._getMultilineMatchRange(model, deltaOffset, text, lfCounter, m.index, m[0]), m, captureMatches);
 		}
 
 		if (searchStart.lineNumber !== 1 || searchStart.column !== 1) {
@@ -356,11 +430,7 @@ export class TextModelSearch {
 		searcher.reset(fromColumn - 1);
 		const m: RegExpExecArray | null = searcher.next(text);
 		if (m) {
-			return createFindMatch(
-				new Range(lineNumber, m.index + 1, lineNumber, m.index + 1 + m[0].length),
-				m,
-				captureMatches
-			);
+			return createFindMatch(new Range(lineNumber, m.index + 1, lineNumber, m.index + 1 + m[0].length), m, captureMatches);
 		}
 		return null;
 	}
@@ -380,7 +450,13 @@ export class TextModelSearch {
 	}
 
 	private static _doFindPreviousMatchMultiline(model: TextModel, searchStart: Position, searcher: Searcher, captureMatches: boolean): FindMatch | null {
-		const matches = this._doFindMatchesMultiline(model, new Range(1, 1, searchStart.lineNumber, searchStart.column), searcher, captureMatches, 10 * LIMIT_FIND_COUNT);
+		const matches = this._doFindMatchesMultiline(
+			model,
+			new Range(1, 1, searchStart.lineNumber, searchStart.column),
+			searcher,
+			captureMatches,
+			10 * LIMIT_FIND_COUNT
+		);
 		if (matches.length > 0) {
 			return matches[matches.length - 1];
 		}
@@ -486,8 +562,8 @@ function rightIsWordBounday(wordSeparators: WordCharacterClassifier, text: strin
 
 export function isValidMatch(wordSeparators: WordCharacterClassifier, text: string, textLength: number, matchStartIndex: number, matchLength: number): boolean {
 	return (
-		leftIsWordBounday(wordSeparators, text, textLength, matchStartIndex, matchLength)
-		&& rightIsWordBounday(wordSeparators, text, textLength, matchStartIndex, matchLength)
+		leftIsWordBounday(wordSeparators, text, textLength, matchStartIndex, matchLength) &&
+		rightIsWordBounday(wordSeparators, text, textLength, matchStartIndex, matchLength)
 	);
 }
 
@@ -497,7 +573,7 @@ export class Searcher {
 	private _prevMatchStartIndex: number;
 	private _prevMatchLength: number;
 
-	constructor(wordSeparators: WordCharacterClassifier | null, searchRegex: RegExp,) {
+	constructor(wordSeparators: WordCharacterClassifier | null, searchRegex: RegExp) {
 		this._wordSeparators = wordSeparators;
 		this._searchRegex = searchRegex;
 		this._prevMatchStartIndex = -1;
@@ -531,7 +607,7 @@ export class Searcher {
 				if (matchLength === 0) {
 					// the search result is an empty string and won't advance `regex.lastIndex`, so `regex.exec` will stuck here
 					// we attempt to recover from that by advancing by two if surrogate pair found and by one otherwise
-					if (strings.getNextCodePoint(text, textLength, this._searchRegex.lastIndex) > 0xFFFF) {
+					if (strings.getNextCodePoint(text, textLength, this._searchRegex.lastIndex) > 0xffff) {
 						this._searchRegex.lastIndex += 2;
 					} else {
 						this._searchRegex.lastIndex += 1;
@@ -547,7 +623,6 @@ export class Searcher {
 			if (!this._wordSeparators || isValidMatch(this._wordSeparators, text, textLength, matchStartIndex, matchLength)) {
 				return m;
 			}
-
 		} while (m);
 
 		return null;

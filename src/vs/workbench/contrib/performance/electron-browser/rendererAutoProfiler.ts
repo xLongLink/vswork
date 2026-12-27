@@ -18,7 +18,6 @@ import { parseExtensionDevOptions } from '../../../services/extensions/common/ex
 import { ITimerService } from '../../../services/timer/browser/timerService.js';
 
 export class RendererProfiling {
-
 	static readonly ID = 'workbench.contrib.rendererProfiling';
 
 	private _observer?: PerformanceObserver;
@@ -32,7 +31,6 @@ export class RendererProfiling {
 		@IConfigurationService configService: IConfigurationService,
 		@IProfileAnalysisWorkerService profileAnalysisService: IProfileAnalysisWorkerService
 	) {
-
 		const devOpts = parseExtensionDevOptions(_environmentService);
 		if (devOpts.isExtensionDevTestFromCli) {
 			// disabled when running extension tests
@@ -40,7 +38,9 @@ export class RendererProfiling {
 		}
 
 		timerService.perfBaseline.then(perfBaseline => {
-			(_environmentService.isBuilt ? _logService.info : _logService.trace).apply(_logService, [`[perf] Render performance baseline is ${perfBaseline}ms`]);
+			(_environmentService.isBuilt ? _logService.info : _logService.trace).apply(_logService, [
+				`[perf] Render performance baseline is ${perfBaseline}ms`
+			]);
 
 			if (perfBaseline < 0) {
 				// too slow
@@ -51,9 +51,9 @@ export class RendererProfiling {
 			const slowThreshold = perfBaseline * 10; // ~10 frames at 64fps on MY machine
 
 			const obs = new PerformanceObserver(async list => {
-
 				obs.takeRecords();
-				const maxDuration = list.getEntries()
+				const maxDuration = list
+					.getEntries()
 					.map(e => e.duration)
 					.reduce((p, c) => Math.max(p, c), 0);
 
@@ -62,7 +62,9 @@ export class RendererProfiling {
 				}
 
 				if (!configService.getValue('application.experimental.rendererProfiling')) {
-					_logService.debug(`[perf] SLOW task detected (${maxDuration}ms) but renderer profiling is disabled via 'application.experimental.rendererProfiling'`);
+					_logService.debug(
+						`[perf] SLOW task detected (${maxDuration}ms) but renderer profiling is disabled via 'application.experimental.rendererProfiling'`
+					);
 					return;
 				}
 
@@ -75,7 +77,6 @@ export class RendererProfiling {
 
 				// profile renderer for 5secs, analyse, and take action depending on the result
 				for (let i = 0; i < 3; i++) {
-
 					try {
 						const profile = await nativeHostService.profileRenderer(sessionId, 5000);
 						const output = await profileAnalysisService.analyseBottomUp(profile, _url => '<<renderer>>', perfBaseline, true);
@@ -85,7 +86,6 @@ export class RendererProfiling {
 						}
 
 						timeout(15000); // wait 15s
-
 					} catch (err) {
 						_logService.error(err);
 						break;
@@ -98,14 +98,12 @@ export class RendererProfiling {
 
 			obs.observe({ entryTypes: ['longtask'] });
 			this._observer = obs;
-
 		});
 	}
 
 	dispose(): void {
 		this._observer?.disconnect();
 	}
-
 
 	private async _store(profile: IV8Profile, sessionId: string): Promise<void> {
 		const path = joinPath(this._environmentService.tmpDir, `renderer-${Math.random().toString(16).slice(2, 8)}.cpuprofile.json`);

@@ -8,7 +8,13 @@ import { addDisposableListener, EventType, isHTMLElement } from '../../../../../
 import { timeout } from '../../../../../base/common/async.js';
 import { StandardKeyboardEvent } from '../../../../../base/browser/keyboardEvent.js';
 import { mainWindow } from '../../../../../base/browser/window.js';
-import { workbenchInstantiationService, registerTestEditor, TestFileEditorInput, createEditorParts, TestLayoutService } from '../../../../test/browser/workbenchTestServices.js';
+import {
+	workbenchInstantiationService,
+	registerTestEditor,
+	TestFileEditorInput,
+	createEditorParts,
+	TestLayoutService
+} from '../../../../test/browser/workbenchTestServices.js';
 import { GroupsOrder, IEditorGroup, IEditorGroupsService, IModalEditorPart } from '../../common/editorGroupsService.js';
 import { EditorExtensions, EditorInputCapabilities, IEditorFactoryRegistry, IEditorOpenContext } from '../../../../common/editor.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -44,7 +50,6 @@ import { IEditorGroupView } from '../../../../browser/parts/editor/editor.js';
 import { EditorInput } from '../../../../common/editor/editorInput.js';
 
 class TestModalOptionsEditorInput extends TestFileEditorInput implements IModalEditorOptionsProvider {
-
 	private readonly _onDidChangeModalEditorOptions = this._register(new Emitter<void>());
 	readonly onDidChangeModalEditorOptions = this._onDidChangeModalEditorOptions.event;
 
@@ -62,12 +67,13 @@ class TestModalOptionsEditorInput extends TestFileEditorInput implements IModalE
 
 /** An editor whose content prefers a size, which its {@link TestFitToContentEditorPane} reports. */
 class TestFitToContentEditorInput extends TestModalOptionsEditorInput {
-
 	private readonly _onDidChangeContentSize = this._register(new Emitter<void>());
 	readonly onDidChangeContentSize = this._onDidChangeContentSize.event;
 
 	private _contentSize: { width: number; height: number } | undefined;
-	get contentSize() { return this._contentSize; }
+	get contentSize() {
+		return this._contentSize;
+	}
 
 	setContentSize(size: { width: number; height: number }): void {
 		this._contentSize = size;
@@ -76,7 +82,6 @@ class TestFitToContentEditorInput extends TestModalOptionsEditorInput {
 }
 
 class TestFitToContentEditorPane extends EditorPane {
-
 	private readonly _onDidChangePreferredContentSize = this._register(new Emitter<void>());
 	readonly onDidChangePreferredContentSize = this._onDidChangePreferredContentSize.event;
 
@@ -102,32 +107,35 @@ class TestFitToContentEditorPane extends EditorPane {
 	/** The size the editor pane was last laid out with. */
 	lastLayoutSize: { width: number; height: number } | undefined;
 
-	protected createEditor(): void { }
-	layout(dimension: { width: number; height: number }): void { this.lastLayoutSize = { width: dimension.width, height: dimension.height }; }
+	protected createEditor(): void {}
+	layout(dimension: { width: number; height: number }): void {
+		this.lastLayoutSize = { width: dimension.width, height: dimension.height };
+	}
 }
 
 class TestFloatingEditorLayoutService extends TestLayoutService {
-
 	floatingPanelsEnabled = false;
 
-	private readonly visibleParts = new Set<Parts>([
-		Parts.EDITOR_PART,
-		Parts.STATUSBAR_PART,
-	]);
+	private readonly visibleParts = new Set<Parts>([Parts.EDITOR_PART, Parts.STATUSBAR_PART]);
 
-	override isFloatingPanelsEnabled(): boolean { return this.floatingPanelsEnabled; }
-	override isVisible(part: Parts): boolean { return this.visibleParts.has(part); }
+	override isFloatingPanelsEnabled(): boolean {
+		return this.floatingPanelsEnabled;
+	}
+	override isVisible(part: Parts): boolean {
+		return this.visibleParts.has(part);
+	}
 }
 
 suite('Modal Editor Group', () => {
-
 	const TEST_EDITOR_ID = 'MyFileEditorForModalEditorGroup';
 	const TEST_EDITOR_INPUT_ID = 'testEditorInputForModalEditorGroup';
 
 	const disposables = new DisposableStore();
 
 	setup(() => {
-		disposables.add(registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID));
+		disposables.add(
+			registerTestEditor(TEST_EDITOR_ID, [new SyncDescriptor(TestFileEditorInput), new SyncDescriptor(SideBySideEditorInput)], TEST_EDITOR_INPUT_ID)
+		);
 	});
 
 	teardown(() => {
@@ -149,7 +157,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('createModalEditorPart creates a modal editor part', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -164,7 +175,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('getPart resolves the part by ancestry when several parts share a document', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -173,17 +187,23 @@ suite('Modal Editor Group', () => {
 		const modalChild = (modalPart.modalElement as HTMLElement).appendChild(document.createElement('div'));
 		const mainChild = parts.testMainPart.getContainer()!.appendChild(document.createElement('div'));
 
-		assert.deepStrictEqual({
-			modalIsNotMain: parts.getPart(modalChild) !== parts.mainPart,
-			main: parts.getPart(mainChild) === parts.mainPart,
-			modalByGroup: parts.getPart(modalPart.activeGroup.id) !== parts.mainPart
-		}, { modalIsNotMain: true, main: true, modalByGroup: true });
+		assert.deepStrictEqual(
+			{
+				modalIsNotMain: parts.getPart(modalChild) !== parts.mainPart,
+				main: parts.getPart(mainChild) === parts.mainPart,
+				modalByGroup: parts.getPart(modalPart.activeGroup.id) !== parts.mainPart
+			},
+			{ modalIsNotMain: true, main: true, modalByGroup: true }
+		);
 
 		await modalPart.close();
 	});
 
 	test('getPart resolves the container of the main part to the active part of the document', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -197,7 +217,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('floating layout applies DPR 2.5 border insets only to the main editor', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		const layoutService = new TestFloatingEditorLayoutService();
 		instantiationService.stub(IWorkbenchLayoutService, layoutService);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
@@ -211,14 +234,14 @@ suite('Modal Editor Group', () => {
 			height: mainPart.element.style.height,
 			contentDimension: {
 				width: mainPart.contentDimension.width,
-				height: mainPart.contentDimension.height,
+				height: mainPart.contentDimension.height
 			},
 			outerEdges: {
 				left: mainPart.element.classList.contains('floating-editor-outer-left'),
 				right: mainPart.element.classList.contains('floating-editor-outer-right'),
 				top: mainPart.element.classList.contains('floating-editor-outer-top'),
-				bottom: mainPart.element.classList.contains('floating-editor-outer-bottom'),
-			},
+				bottom: mainPart.element.classList.contains('floating-editor-outer-bottom')
+			}
 		});
 
 		mainPart.layout(300, 200, 0, 0);
@@ -233,7 +256,7 @@ suite('Modal Editor Group', () => {
 		const modalEditorElement = modalPart.modalElement.querySelector<HTMLElement>('.modal-editor-part');
 		assert.ok(modalEditorElement);
 		const floatingModal = {
-			height: modalEditorElement.style.height,
+			height: modalEditorElement.style.height
 		};
 
 		layoutService.floatingPanelsEnabled = false;
@@ -242,37 +265,40 @@ suite('Modal Editor Group', () => {
 
 		await modalPart.close();
 
-		assert.deepStrictEqual({
-			classicMain,
-			floatingMain,
-			floatingModal,
-			restoredMain,
-		}, {
-			classicMain: {
-				height: '',
-				contentDimension: { width: 300, height: 200 },
-				outerEdges: { left: false, right: false, top: false, bottom: false },
+		assert.deepStrictEqual(
+			{
+				classicMain,
+				floatingMain,
+				floatingModal,
+				restoredMain
 			},
-			floatingMain: {
-				height: 'calc(100% - 8px)',
-				contentDimension: { width: 290.4, height: 190.4 },
-				outerEdges: { left: true, right: true, top: true, bottom: true },
-			},
-			floatingModal: {
-				height: '',
-			},
-			restoredMain: {
-				height: '',
-				contentDimension: { width: 300, height: 200 },
-				outerEdges: { left: false, right: false, top: false, bottom: false },
-			},
-		});
+			{
+				classicMain: {
+					height: '',
+					contentDimension: { width: 300, height: 200 },
+					outerEdges: { left: false, right: false, top: false, bottom: false }
+				},
+				floatingMain: {
+					height: 'calc(100% - 8px)',
+					contentDimension: { width: 290.4, height: 190.4 },
+					outerEdges: { left: true, right: true, top: true, bottom: true }
+				},
+				floatingModal: {
+					height: ''
+				},
+				restoredMain: {
+					height: '',
+					contentDimension: { width: 300, height: 200 },
+					outerEdges: { left: false, right: false, top: false, bottom: false }
+				}
+			}
+		);
 	});
 
 	test('Escape closes modal before focused controls can stop propagation', async () => {
 		let resolvedCommand = 'test.otherCommand';
 		let dispatchCount = 0;
-		const keybindingService = new class extends MockKeybindingService {
+		const keybindingService = new (class extends MockKeybindingService {
 			override softDispatch(): ResolutionResult {
 				return { kind: ResultKind.KbFound, commandId: resolvedCommand, commandArgs: undefined, isBubble: false };
 			}
@@ -281,8 +307,11 @@ suite('Modal Editor Group', () => {
 				dispatchClose?.();
 				return true;
 			}
-		}();
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		})();
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.stub(IKeybindingService, keybindingService);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
@@ -293,10 +322,12 @@ suite('Modal Editor Group', () => {
 		const modalElement = modalPart.modalElement as HTMLElement;
 		const control = modalElement.appendChild(document.createElement('button'));
 		let controlKeydownCount = 0;
-		disposables.add(addDisposableListener(control, EventType.KEY_DOWN, event => {
-			controlKeydownCount++;
-			event.stopPropagation();
-		}));
+		disposables.add(
+			addDisposableListener(control, EventType.KEY_DOWN, event => {
+				controlKeydownCount++;
+				event.stopPropagation();
+			})
+		);
 		const states: { modalAttached: boolean; controlKeydownCount: number; dispatchCount: number }[] = [];
 
 		control.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
@@ -309,12 +340,15 @@ suite('Modal Editor Group', () => {
 
 		assert.deepStrictEqual(states, [
 			{ modalAttached: true, controlKeydownCount: 1, dispatchCount: 0 },
-			{ modalAttached: false, controlKeydownCount: 1, dispatchCount: 1 },
+			{ modalAttached: false, controlKeydownCount: 1, dispatchCount: 1 }
 		]);
 	});
 
 	test('Tab and Shift+Tab keep focus inside the modal editor part', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -324,7 +358,9 @@ suite('Modal Editor Group', () => {
 
 		const modalPart = await parts.createModalEditorPart();
 		const modalElement = modalPart.modalElement as HTMLElement;
-		for (const element of modalElement.querySelectorAll<HTMLElement>('a[href], area[href], button, input, select, textarea, iframe, object, embed, [contenteditable="true"], [tabindex]')) {
+		for (const element of modalElement.querySelectorAll<HTMLElement>(
+			'a[href], area[href], button, input, select, textarea, iframe, object, embed, [contenteditable="true"], [tabindex]'
+		)) {
 			element.tabIndex = -1;
 		}
 
@@ -345,32 +381,38 @@ suite('Modal Editor Group', () => {
 		const backwardEvent = new KeyboardEvent('keydown', { key: 'Tab', keyCode: 9, shiftKey: true, bubbles: true, cancelable: true });
 		firstControl.dispatchEvent(backwardEvent);
 
-		assert.deepStrictEqual({
-			forwardWrappedToFirst: forwardFocus === firstControl,
-			forwardPrevented: forwardEvent.defaultPrevented,
-			backwardWrappedToLast: mainWindow.document.activeElement === lastControl,
-			backwardPrevented: backwardEvent.defaultPrevented,
-			backgroundFocused: mainWindow.document.activeElement === backgroundControl,
-		}, {
-			forwardWrappedToFirst: true,
-			forwardPrevented: true,
-			backwardWrappedToLast: true,
-			backwardPrevented: true,
-			backgroundFocused: false,
-		});
+		assert.deepStrictEqual(
+			{
+				forwardWrappedToFirst: forwardFocus === firstControl,
+				forwardPrevented: forwardEvent.defaultPrevented,
+				backwardWrappedToLast: mainWindow.document.activeElement === lastControl,
+				backwardPrevented: backwardEvent.defaultPrevented,
+				backgroundFocused: mainWindow.document.activeElement === backgroundControl
+			},
+			{
+				forwardWrappedToFirst: true,
+				forwardPrevented: true,
+				backwardWrappedToLast: true,
+				backwardPrevented: true,
+				backgroundFocused: false
+			}
+		);
 
 		await modalPart.close();
 	});
 
 	test('Tab commands reach editable controls at the modal boundary', async () => {
-		const keybindingService = new class extends MockKeybindingService {
+		const keybindingService = new (class extends MockKeybindingService {
 			override softDispatch(_event: IKeyboardEvent, target: IContextKeyServiceTarget): ResolutionResult {
 				return isHTMLElement(target) && target.classList.contains('inputarea')
 					? { kind: ResultKind.KbFound, commandId: 'tab', commandArgs: undefined, isBubble: false }
 					: { kind: ResultKind.NoMatchingKb };
 			}
-		}();
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		})();
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.stub(IKeybindingService, keybindingService);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
@@ -378,7 +420,9 @@ suite('Modal Editor Group', () => {
 
 		const modalPart = await parts.createModalEditorPart();
 		const modalElement = modalPart.modalElement as HTMLElement;
-		for (const element of modalElement.querySelectorAll<HTMLElement>('a[href], area[href], button, input, select, textarea, iframe, object, embed, [contenteditable="true"], [tabindex]')) {
+		for (const element of modalElement.querySelectorAll<HTMLElement>(
+			'a[href], area[href], button, input, select, textarea, iframe, object, embed, [contenteditable="true"], [tabindex]'
+		)) {
 			element.tabIndex = -1;
 		}
 
@@ -394,22 +438,25 @@ suite('Modal Editor Group', () => {
 		const event = new KeyboardEvent('keydown', { key: 'Tab', keyCode: 9, bubbles: true, cancelable: true });
 		editorInput.dispatchEvent(event);
 
-		assert.deepStrictEqual({
-			editorStillFocused: mainWindow.document.activeElement === editorInput,
-			eventPrevented: event.defaultPrevented,
-			editorKeydownCount,
-		}, {
-			editorStillFocused: true,
-			eventPrevented: false,
-			editorKeydownCount: 1,
-		});
+		assert.deepStrictEqual(
+			{
+				editorStillFocused: mainWindow.document.activeElement === editorInput,
+				eventPrevented: event.defaultPrevented,
+				editorKeydownCount
+			},
+			{
+				editorStillFocused: true,
+				eventPrevented: false,
+				editorKeydownCount: 1
+			}
+		);
 
 		await modalPart.close();
 	});
 
 	test('bubble close keybindings reach focused controls and dispatch once', async () => {
 		let dispatchCount = 0;
-		const keybindingService = new class extends MockKeybindingService {
+		const keybindingService = new (class extends MockKeybindingService {
 			override softDispatch(): ResolutionResult {
 				return { kind: ResultKind.KbFound, commandId: CLOSE_MODAL_EDITOR_COMMAND_ID, commandArgs: undefined, isBubble: true };
 			}
@@ -417,27 +464,34 @@ suite('Modal Editor Group', () => {
 				dispatchCount++;
 				return false;
 			}
-		}();
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		})();
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.stub(IKeybindingService, keybindingService);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
-		disposables.add(addDisposableListener(mainWindow, EventType.KEY_DOWN, e => {
-			const event = new StandardKeyboardEvent(e);
-			keybindingService.dispatchEvent(event, event.target);
-		}));
+		disposables.add(
+			addDisposableListener(mainWindow, EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e);
+				keybindingService.dispatchEvent(event, event.target);
+			})
+		);
 
 		const modalPart = await parts.createModalEditorPart();
 		const control = (modalPart.modalElement as HTMLElement).appendChild(document.createElement('button'));
 		let controlKeydownCount = 0;
 		let stopPropagation = false;
-		disposables.add(addDisposableListener(control, EventType.KEY_DOWN, event => {
-			controlKeydownCount++;
-			if (stopPropagation) {
-				event.stopPropagation();
-			}
-		}));
+		disposables.add(
+			addDisposableListener(control, EventType.KEY_DOWN, event => {
+				controlKeydownCount++;
+				if (stopPropagation) {
+					event.stopPropagation();
+				}
+			})
+		);
 		const states: { controlKeydownCount: number; dispatchCount: number }[] = [];
 
 		control.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }));
@@ -451,13 +505,16 @@ suite('Modal Editor Group', () => {
 
 		assert.deepStrictEqual(states, [
 			{ controlKeydownCount: 1, dispatchCount: 1 },
-			{ controlKeydownCount: 2, dispatchCount: 2 },
+			{ controlKeydownCount: 2, dispatchCount: 2 }
 		]);
 		await modalPart.close();
 	});
 
 	test('modal editor part has correct initial state', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -471,7 +528,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part can open editors', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -488,7 +548,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part is added to parts list', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -504,7 +567,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('closing modal part fires onWillClose event', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -524,7 +590,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part close returns true when no confirming editors', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -540,7 +609,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part getGroups returns groups in correct order', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -560,7 +632,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part is singleton - subsequent calls return same instance', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -578,15 +653,20 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('createModalEditorPart is race-proof: concurrent creation returns same singleton instance', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
 
 		let addGroupCount = 0;
-		disposables.add(parts.onDidAddGroup(() => {
-			addGroupCount++;
-		}));
+		disposables.add(
+			parts.onDidAddGroup(() => {
+				addGroupCount++;
+			})
+		);
 
 		// Fire multiple concurrent creation requests before any of them has a
 		// chance to resolve and assign the singleton instance
@@ -610,7 +690,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part singleton is reset after close', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -632,15 +715,20 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part onDidAddGroup fires only once for singleton', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
 
 		let addGroupCount = 0;
-		disposables.add(parts.onDidAddGroup(() => {
-			addGroupCount++;
-		}));
+		disposables.add(
+			parts.onDidAddGroup(() => {
+				addGroupCount++;
+			})
+		);
 
 		// Create modal twice
 		await parts.createModalEditorPart();
@@ -653,7 +741,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part enforces no tabs mode', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -667,7 +758,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part enforces closeEmptyGroups', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -681,7 +775,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('closing all editors in modal removes the modal group', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -705,7 +802,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part does not persist state', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -723,7 +823,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('activePart returns modal when focused', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -744,7 +847,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal part group can be found by id', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -761,15 +867,20 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('onDidAddGroup fires when modal is created', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
 
 		let addedGroupId: number | undefined;
-		disposables.add(parts.onDidAddGroup(group => {
-			addedGroupId = group.id;
-		}));
+		disposables.add(
+			parts.onDidAddGroup(group => {
+				addedGroupId = group.id;
+			})
+		);
 
 		const modalPart = await parts.createModalEditorPart();
 
@@ -780,7 +891,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('onDidRemoveGroup fires when modal is closed', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -790,9 +904,11 @@ suite('Modal Editor Group', () => {
 		const modalGroupId = modalPart.activeGroup.id;
 
 		let removedGroupId: number | undefined;
-		disposables.add(parts.onDidRemoveGroup(group => {
-			removedGroupId = group.id;
-		}));
+		disposables.add(
+			parts.onDidRemoveGroup(group => {
+				removedGroupId = group.id;
+			})
+		);
 
 		await modalPart.close();
 
@@ -801,44 +917,59 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('activeModalEditorPart is set when modal is created and cleared on close', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
 		const contextKeyService = instantiationService.invokeFunction(accessor => accessor.get(IContextKeyService));
 
 		// No modal initially
-		assert.deepStrictEqual({
-			activeModalEditorPart: parts.activeModalEditorPart,
-			modalEditorVisible: EditorPartModalVisibleContext.getValue(contextKeyService),
-		}, {
-			activeModalEditorPart: undefined,
-			modalEditorVisible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				activeModalEditorPart: parts.activeModalEditorPart,
+				modalEditorVisible: EditorPartModalVisibleContext.getValue(contextKeyService)
+			},
+			{
+				activeModalEditorPart: undefined,
+				modalEditorVisible: false
+			}
+		);
 
 		// Create modal
 		const modalPart = await parts.createModalEditorPart();
-		assert.deepStrictEqual({
-			activeModalEditorPart: parts.activeModalEditorPart,
-			modalEditorVisible: EditorPartModalVisibleContext.getValue(contextKeyService),
-		}, {
-			activeModalEditorPart: modalPart,
-			modalEditorVisible: true,
-		});
+		assert.deepStrictEqual(
+			{
+				activeModalEditorPart: parts.activeModalEditorPart,
+				modalEditorVisible: EditorPartModalVisibleContext.getValue(contextKeyService)
+			},
+			{
+				activeModalEditorPart: modalPart,
+				modalEditorVisible: true
+			}
+		);
 
 		// Close modal
 		await modalPart.close();
-		assert.deepStrictEqual({
-			activeModalEditorPart: parts.activeModalEditorPart,
-			modalEditorVisible: EditorPartModalVisibleContext.getValue(contextKeyService),
-		}, {
-			activeModalEditorPart: undefined,
-			modalEditorVisible: false,
-		});
+		assert.deepStrictEqual(
+			{
+				activeModalEditorPart: parts.activeModalEditorPart,
+				modalEditorVisible: EditorPartModalVisibleContext.getValue(contextKeyService)
+			},
+			{
+				activeModalEditorPart: undefined,
+				modalEditorVisible: false
+			}
+		);
 	});
 
 	test('findGroup returns main part group when modal is active and preferredGroup is not MODAL_GROUP', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -858,7 +989,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('findGroup closes modal when preferredGroup is not MODAL_GROUP and preserveFocus is not set', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -878,7 +1012,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('findGroup keeps modal open when preserveFocus is true', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -892,7 +1029,9 @@ suite('Modal Editor Group', () => {
 
 		// findGroup with preserveFocus should keep the modal open
 		const newInput = createTestFileEditorInput(URI.file('foo/baz'), TEST_EDITOR_INPUT_ID);
-		await instantiationService.invokeFunction(accessor => findGroup(accessor, { resource: newInput.resource, options: { preserveFocus: true } }, undefined));
+		await instantiationService.invokeFunction(accessor =>
+			findGroup(accessor, { resource: newInput.resource, options: { preserveFocus: true } }, undefined)
+		);
 
 		assert.strictEqual(parts.activeModalEditorPart, modalPart);
 
@@ -900,7 +1039,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part starts not maximized', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -913,7 +1055,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part toggleMaximized toggles state', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -932,7 +1077,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part fires onDidChangeMaximized', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -951,7 +1099,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part remembers maximized state across instances', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -981,9 +1132,11 @@ suite('Modal Editor Group', () => {
 	});
 
 	suite('useModal: all', () => {
-
 		test('findGroup creates modal and returns its active group', async () => {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', 'all');
@@ -1007,7 +1160,10 @@ suite('Modal Editor Group', () => {
 		});
 
 		test('findGroup does not auto-close modal', async () => {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', 'all');
@@ -1034,7 +1190,10 @@ suite('Modal Editor Group', () => {
 		});
 
 		test('findGroup auto-closes modal when setting is not all', async () => {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', 'off');
@@ -1057,7 +1216,10 @@ suite('Modal Editor Group', () => {
 		});
 
 		test('shows tabs when multiple editors are open', async () => {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', 'all');
@@ -1088,7 +1250,10 @@ suite('Modal Editor Group', () => {
 		});
 
 		test('hides tabs when not in all mode even with multiple editors', async () => {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', 'some');
@@ -1116,17 +1281,26 @@ suite('Modal Editor Group', () => {
 	});
 
 	suite('editors in header', () => {
-
 		class TestHeaderTabEditorInput extends TestFileEditorInput implements IModalEditorOptionsProvider {
-			constructor(private readonly name: string, private readonly showEditorsInHeader: boolean) {
+			constructor(
+				private readonly name: string,
+				private readonly showEditorsInHeader: boolean
+			) {
 				super(URI.file(`foo/${name}`), TEST_EDITOR_INPUT_ID);
 			}
-			override getName(): string { return this.name; }
-			getModalEditorOptions(): IModalEditorOptions { return { showEditorsInHeader: this.showEditorsInHeader }; }
+			override getName(): string {
+				return this.name;
+			}
+			getModalEditorOptions(): IModalEditorOptions {
+				return { showEditorsInHeader: this.showEditorsInHeader };
+			}
 		}
 
 		async function createModalEditorService(useModal: UseModalEditorMode) {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', useModal);
@@ -1144,7 +1318,10 @@ suite('Modal Editor Group', () => {
 			if (!header.classList.contains('has-editor-tabs')) {
 				return [];
 			}
-			return Array.from(header.querySelectorAll<HTMLElement>('.modal-editor-tabs [role="tab"]'), tab => `${tab.textContent}${tab.getAttribute('aria-selected') === 'true' ? ' (selected)' : ''}`);
+			return Array.from(
+				header.querySelectorAll<HTMLElement>('.modal-editor-tabs [role="tab"]'),
+				tab => `${tab.textContent}${tab.getAttribute('aria-selected') === 'true' ? ' (selected)' : ''}`
+			);
 		}
 
 		test('lists every editor of the group as a tab once one asks for it', async () => {
@@ -1174,7 +1351,7 @@ suite('Modal Editor Group', () => {
 				[],
 				['Models (selected)', 'Routers'],
 				['Models', 'Routers (selected)'],
-				['Routers'],
+				['Routers']
 			]);
 
 			await modalPart.close();
@@ -1206,7 +1383,7 @@ suite('Modal Editor Group', () => {
 			assert.deepStrictEqual(snapshots, [
 				['Models', 'models.json (closable)', 'router.yaml (closable)'],
 				['Models', 'router.yaml (closable)'],
-				['Models'],
+				['Models']
 			]);
 
 			await modalPart.close();
@@ -1224,7 +1401,10 @@ suite('Modal Editor Group', () => {
 			await editorService.openEditor(yaml, { pinned: true }, MODAL_GROUP);
 			const modalPart = parts.activeModalEditorPart!;
 			const group = modalPart.activeGroup;
-			const tab = (name: string) => Array.from((modalPart.modalElement as HTMLElement).querySelectorAll<HTMLElement>('.modal-editor-tabs [role="tab"]')).find(tab => tab.textContent === name)!;
+			const tab = (name: string) =>
+				Array.from((modalPart.modalElement as HTMLElement).querySelectorAll<HTMLElement>('.modal-editor-tabs [role="tab"]')).find(
+					tab => tab.textContent === name
+				)!;
 			const names = () => group.editors.map(editor => editor.getName());
 			const snapshots: unknown[] = [];
 
@@ -1251,7 +1431,7 @@ suite('Modal Editor Group', () => {
 			// Closing the last editor beside it hides the tabs, and the focus goes to the editor, still in the modal
 			tab('Models').focus();
 			let groupFocused = false;
-			const focusListener = (group as IEditorGroupView).onDidFocus(() => groupFocused = true);
+			const focusListener = (group as IEditorGroupView).onDidFocus(() => (groupFocused = true));
 			await group.closeEditor(notes);
 			focusListener.dispose();
 			snapshots.push({ tabs: names(), groupFocused });
@@ -1260,7 +1440,7 @@ suite('Modal Editor Group', () => {
 				['models.json', 'Models', 'notes.md', 'router.yaml'],
 				['models.json', 'Models', 'notes.md'],
 				{ tabs: ['Models', 'notes.md'], focused: 'Models' },
-				{ tabs: ['Models'], groupFocused: true },
+				{ tabs: ['Models'], groupFocused: true }
 			]);
 
 			await modalPart.close();
@@ -1272,14 +1452,20 @@ suite('Modal Editor Group', () => {
 			await editorService.openEditor(disposables.add(new TestHeaderTabEditorInput('Models', true)), { pinned: true }, MODAL_GROUP);
 			await editorService.openEditor(disposables.add(new TestHeaderTabEditorInput('Routers', true)), { pinned: true }, MODAL_GROUP);
 
-			assert.deepStrictEqual({ groupTabs: parts.activeModalEditorPart!.partOptions.showTabs, headerTabs: headerTabs(parts) }, { groupTabs: 'multiple', headerTabs: [] });
+			assert.deepStrictEqual(
+				{ groupTabs: parts.activeModalEditorPart!.partOptions.showTabs, headerTabs: headerTabs(parts) },
+				{ groupTabs: 'multiple', headerTabs: [] }
+			);
 
 			await parts.activeModalEditorPart!.close();
 		});
 	});
 
 	test('modal editor part editors can be moved to another group', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -1296,7 +1482,10 @@ suite('Modal Editor Group', () => {
 		// Move editors from modal to main part group
 		const targetGroup = parts.mainPart.activeGroup;
 		for (const group of modalPart.getGroups(GroupsOrder.MOST_RECENTLY_ACTIVE)) {
-			group.moveEditors(group.editors.map(editor => ({ editor, options: { preserveFocus: true } })), targetGroup);
+			group.moveEditors(
+				group.editors.map(editor => ({ editor, options: { preserveFocus: true } })),
+				targetGroup
+			);
 		}
 
 		// Editors should be in the target group now
@@ -1309,7 +1498,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('openEditor with MODAL_GROUP ignores preserveFocus', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -1327,7 +1519,10 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part state is remembered on close and reused on next open', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const parts = await createEditorParts(instantiationService, disposables);
 		instantiationService.stub(IEditorGroupsService, parts);
@@ -1344,19 +1539,27 @@ suite('Modal Editor Group', () => {
 	});
 
 	test('modal editor part state restores from profile storage', async () => {
-		const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+		const instantiationService = workbenchInstantiationService(
+			{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+			disposables
+		);
 		instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 		const storageService = instantiationService.get(IStorageService) as TestStorageService;
 
 		// Pre-populate storage with modal state and clear memento cache
 		// so the next EditorParts instance reads fresh from storage
-		storageService.store('memento/workbench.editorParts', JSON.stringify({
-			'editorparts.modalState': {
-				maximized: true,
-				size: { width: 500, height: 400 },
-				position: { left: 100, top: 50 }
-			}
-		}), StorageScope.PROFILE, StorageTarget.MACHINE);
+		storageService.store(
+			'memento/workbench.editorParts',
+			JSON.stringify({
+				'editorparts.modalState': {
+					maximized: true,
+					size: { width: 500, height: 400 },
+					position: { left: 100, top: 50 }
+				}
+			}),
+			StorageScope.PROFILE,
+			StorageTarget.MACHINE
+		);
 		Memento.clear(StorageScope.PROFILE);
 
 		const parts = await createEditorParts(instantiationService, disposables);
@@ -1370,9 +1573,16 @@ suite('Modal Editor Group', () => {
 	});
 
 	suite('modal editor options', () => {
-
 		async function createParts(useModal: string, useScopedContextKeys = false, configuration?: { [key: string]: unknown }) {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => useScopedContextKeys ? disposables.add(new ContextKeyService(new TestConfigurationService())) : instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{
+					contextKeyService: instantiationService =>
+						useScopedContextKeys
+							? disposables.add(new ContextKeyService(new TestConfigurationService()))
+							: instantiationService.createInstance(MockScopableContextKeyService)
+				},
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', useModal);
@@ -1396,7 +1606,12 @@ suite('Modal Editor Group', () => {
 		}
 
 		function createFitToContentInput(contentSize: { width: number; height: number } | undefined): TestFitToContentEditorInput {
-			disposables.add(Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(EditorPaneDescriptor.create(TestFitToContentEditorPane, 'testFitToContentEditorPane', 'Test Fit To Content Editor'), [new SyncDescriptor(TestFitToContentEditorInput)]));
+			disposables.add(
+				Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(
+					EditorPaneDescriptor.create(TestFitToContentEditorPane, 'testFitToContentEditorPane', 'Test Fit To Content Editor'),
+					[new SyncDescriptor(TestFitToContentEditorInput)]
+				)
+			);
 			const input = disposables.add(new TestFitToContentEditorInput(URI.file('foo/fit'), TEST_EDITOR_INPUT_ID));
 			input.setModalEditorOptions({ fitToContent: true });
 			if (contentSize) {
@@ -1447,7 +1662,10 @@ suite('Modal Editor Group', () => {
 			const canMaximizeDefault = modalContext().getValue<boolean>(EditorPartModalCanMaximizeContext.key);
 			await modalPart.activeGroup.openEditor(createInput({ canMaximize: false }), { pinned: true });
 
-			assert.deepStrictEqual({ canMaximizeDefault, canMaximize: modalContext().getValue<boolean>(EditorPartModalCanMaximizeContext.key) }, { canMaximizeDefault: true, canMaximize: false });
+			assert.deepStrictEqual(
+				{ canMaximizeDefault, canMaximize: modalContext().getValue<boolean>(EditorPartModalCanMaximizeContext.key) },
+				{ canMaximizeDefault: true, canMaximize: false }
+			);
 
 			await modalPart.close();
 		});
@@ -1458,10 +1676,13 @@ suite('Modal Editor Group', () => {
 
 			await modalPart.activeGroup.openEditor(createInput({ canResize: false }), { pinned: true });
 
-			assert.deepStrictEqual({ bounds: getModalBounds(modalPart), size: modalPart.size }, {
-				bounds: { left: '10px', top: '20px', width: '640px', height: '480px' },
-				size: { width: 500, height: 400 }
-			});
+			assert.deepStrictEqual(
+				{ bounds: getModalBounds(modalPart), size: modalPart.size },
+				{
+					bounds: { left: '10px', top: '20px', width: '640px', height: '480px' },
+					size: { width: 500, height: 400 }
+				}
+			);
 
 			await modalPart.close();
 		});
@@ -1475,10 +1696,13 @@ suite('Modal Editor Group', () => {
 			const initialBounds = getModalBounds(modalPart);
 			input.setContentSize({ width: 600, height: 340 });
 
-			assert.deepStrictEqual({ initialBounds, changedBounds: getModalBounds(modalPart) }, {
-				initialBounds: { left: '149px', top: '132.5px', width: '502px', height: '335px' },
-				changedBounds: { left: '99px', top: '112.5px', width: '602px', height: '375px' }
-			});
+			assert.deepStrictEqual(
+				{ initialBounds, changedBounds: getModalBounds(modalPart) },
+				{
+					initialBounds: { left: '149px', top: '132.5px', width: '502px', height: '335px' },
+					changedBounds: { left: '99px', top: '112.5px', width: '602px', height: '375px' }
+				}
+			);
 
 			await modalPart.close();
 		});
@@ -1508,7 +1732,7 @@ suite('Modal Editor Group', () => {
 
 		test('an editor that fits its content gets its size for the editor pane, next to the modal sidebar and below the editor tabs', async () => {
 			const { parts } = await createParts('all');
-			const modalPart = await parts.createModalEditorPart({ sidebar: { sidebarWidth: 200, render: () => toDisposable(() => { }) } });
+			const modalPart = await parts.createModalEditorPart({ sidebar: { sidebarWidth: 200, render: () => toDisposable(() => {}) } });
 
 			const otherInput = createTestFileEditorInput(URI.file('foo/default'), TEST_EDITOR_INPUT_ID);
 			await modalPart.activeGroup.openEditor(otherInput, { pinned: true });
@@ -1517,7 +1741,10 @@ suite('Modal Editor Group', () => {
 			const withTabs = pane.lastLayoutSize;
 			await modalPart.activeGroup.closeEditor(otherInput);
 
-			assert.deepStrictEqual({ withTabs, withoutTabs: pane.lastLayoutSize }, { withTabs: { width: 500, height: 300 }, withoutTabs: { width: 500, height: 300 } });
+			assert.deepStrictEqual(
+				{ withTabs, withoutTabs: pane.lastLayoutSize },
+				{ withTabs: { width: 500, height: 300 }, withoutTabs: { width: 500, height: 300 } }
+			);
 
 			await modalPart.close();
 		});
@@ -1535,19 +1762,25 @@ suite('Modal Editor Group', () => {
 			modalPart.activeGroup.stickEditor(otherInput);
 			await new Promise(resolve => mainWindow.requestAnimationFrame(() => mainWindow.requestAnimationFrame(resolve))); // the tabs lay out in an animation frame
 
-			assert.deepStrictEqual({ addedRow: groupView.titleHeight.total > titleHeight, size: pane.lastLayoutSize }, { addedRow: true, size: { width: 500, height: 300 } });
+			assert.deepStrictEqual(
+				{ addedRow: groupView.titleHeight.total > titleHeight, size: pane.lastLayoutSize },
+				{ addedRow: true, size: { width: 500, height: 300 } }
+			);
 
 			await modalPart.close();
 		});
 
 		test('an editor that fits its content keeps the width of the modal sidebar when the content is narrower than the modal minimum', async () => {
 			const { parts } = await createParts('some');
-			const modalPart = await parts.createModalEditorPart({ sidebar: { render: () => toDisposable(() => { }) } });
+			const modalPart = await parts.createModalEditorPart({ sidebar: { render: () => toDisposable(() => {}) } });
 
 			await modalPart.activeGroup.openEditor(createFitToContentInput({ width: 300, height: 300 }), { pinned: true });
 			const sidebar = (modalPart.modalElement as HTMLElement).querySelector<HTMLElement>('.modal-editor-sidebar')!;
 
-			assert.deepStrictEqual({ sidebarWidth: sidebar.style.width, modalWidth: getModalBounds(modalPart).width }, { sidebarWidth: '260px', modalWidth: '562px' });
+			assert.deepStrictEqual(
+				{ sidebarWidth: sidebar.style.width, modalWidth: getModalBounds(modalPart).width },
+				{ sidebarWidth: '260px', modalWidth: '562px' }
+			);
 
 			await modalPart.close();
 		});
@@ -1555,7 +1788,7 @@ suite('Modal Editor Group', () => {
 		test('a modal editor that does not fit its content narrows the sidebar that an editor fitting its content made wider than it', async () => {
 			const { instantiationService, parts } = await createParts('all');
 			(instantiationService.get(IWorkbenchLayoutService) as TestLayoutService).mainContainerDimension = { width: 1800, height: 900 };
-			const modalPart = await parts.createModalEditorPart({ sidebar: { render: () => toDisposable(() => { }) } });
+			const modalPart = await parts.createModalEditorPart({ sidebar: { render: () => toDisposable(() => {}) } });
 			const sidebar = (modalPart.modalElement as HTMLElement).querySelector<HTMLElement>('.modal-editor-sidebar')!;
 
 			const otherInput = createTestFileEditorInput(URI.file('foo/default'), TEST_EDITOR_INPUT_ID);
@@ -1575,7 +1808,7 @@ suite('Modal Editor Group', () => {
 			await modalPart.close();
 		});
 
-		test('an editor that fits content taller than the window gets the height of a maximized modal, off the window\'s edges', async () => {
+		test(`an editor that fits content taller than the window gets the height of a maximized modal, off the window's edges`, async () => {
 			const { parts } = await createParts('some');
 			const modalPart = await parts.createModalEditorPart();
 
@@ -1584,10 +1817,13 @@ suite('Modal Editor Group', () => {
 			modalPart.toggleMaximized();
 			const { top, height } = getModalBounds(modalPart);
 
-			assert.deepStrictEqual({ fitted, maximized: { top, height } }, {
-				fitted: { left: '149px', top: '8px', width: '502px', height: '584px' },
-				maximized: { top: '8px', height: '584px' },
-			});
+			assert.deepStrictEqual(
+				{ fitted, maximized: { top, height } },
+				{
+					fitted: { left: '149px', top: '8px', width: '502px', height: '584px' },
+					maximized: { top: '8px', height: '584px' }
+				}
+			);
 
 			await modalPart.close();
 		});
@@ -1601,10 +1837,13 @@ suite('Modal Editor Group', () => {
 			const initialBounds = getModalBounds(modalPart);
 			input.setContentSize({ width: 500, height: 300 });
 
-			assert.deepStrictEqual({ initialBounds, fittedBounds: getModalBounds(modalPart) }, {
-				initialBounds: { left: '80px', top: '60px', width: '640px', height: '480px' },
-				fittedBounds: { left: '149px', top: '132.5px', width: '502px', height: '335px' }
-			});
+			assert.deepStrictEqual(
+				{ initialBounds, fittedBounds: getModalBounds(modalPart) },
+				{
+					initialBounds: { left: '80px', top: '60px', width: '640px', height: '480px' },
+					fittedBounds: { left: '149px', top: '132.5px', width: '502px', height: '335px' }
+				}
+			);
 
 			await modalPart.close();
 		});
@@ -1636,9 +1875,11 @@ suite('Modal Editor Group', () => {
 	});
 
 	suite('RequiresModal capability', () => {
-
 		test('findGroup respects useModal: off for editor with RequiresModal', async () => {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', 'off');
@@ -1659,7 +1900,10 @@ suite('Modal Editor Group', () => {
 		});
 
 		test('findGroup opens modal for editor with RequiresModal when useModal is some', async () => {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', 'some');
@@ -1682,7 +1926,10 @@ suite('Modal Editor Group', () => {
 		});
 
 		test('findGroup does not close modal for RequiresModal editor when modal is already open', async () => {
-			const instantiationService = workbenchInstantiationService({ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) }, disposables);
+			const instantiationService = workbenchInstantiationService(
+				{ contextKeyService: instantiationService => instantiationService.createInstance(MockScopableContextKeyService) },
+				disposables
+			);
 			instantiationService.invokeFunction(accessor => Registry.as<IEditorFactoryRegistry>(EditorExtensions.EditorFactory).start(accessor));
 			const configurationService = new TestConfigurationService();
 			await configurationService.setUserConfiguration('workbench.editor.useModal', 'some');

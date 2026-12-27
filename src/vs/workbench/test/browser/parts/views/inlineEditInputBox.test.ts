@@ -16,7 +16,6 @@ import { IInlineEditInputBoxOptions, InlineEditInputBox } from '../../../../brow
 import { IEditableData } from '../../../../common/views.js';
 
 suite('InlineEditInputBox', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	let container: HTMLElement;
@@ -31,7 +30,7 @@ suite('InlineEditInputBox', () => {
 		onDidFinish = store.add(new Emitter<void>());
 		onDidHideContextMenu = store.add(new Emitter<void>());
 		instantiationService = store.add(new TestInstantiationService());
-		instantiationService.stub(IContextViewService, { showContextView: () => ({ close: () => { } }), hideContextView: () => { }, layout: () => { } });
+		instantiationService.stub(IContextViewService, { showContextView: () => ({ close: () => {} }), hideContextView: () => {}, layout: () => {} });
 		instantiationService.stub(IContextMenuService, { onDidHideContextMenu: onDidHideContextMenu.event });
 	});
 
@@ -40,18 +39,27 @@ suite('InlineEditInputBox', () => {
 	});
 
 	function createInputBox(editableData: Partial<IEditableData>, options: IInlineEditInputBoxOptions): InlineEditInputBox {
-		return store.add(instantiationService.createInstance(InlineEditInputBox, container, {
-			validationMessage: () => null,
-			onFinish: async (value, success) => {
-				finished.push([value, success]);
-				onDidFinish.fire();
-			},
-			...editableData
-		}, options));
+		return store.add(
+			instantiationService.createInstance(
+				InlineEditInputBox,
+				container,
+				{
+					validationMessage: () => null,
+					onFinish: async (value, success) => {
+						finished.push([value, success]);
+						onDidFinish.fire();
+					},
+					...editableData
+				},
+				options
+			)
+		);
 	}
 
 	function pressKey(inputBox: InlineEditInputBox, key: 'Enter' | 'Escape'): void {
-		inputBox.inputBox.inputElement.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode: key === 'Enter' ? 13 : 27, bubbles: true, cancelable: true }));
+		inputBox.inputBox.inputElement.dispatchEvent(
+			new KeyboardEvent('keydown', { key, keyCode: key === 'Enter' ? 13 : 27, bubbles: true, cancelable: true })
+		);
 	}
 
 	function appendButton(parent: HTMLElement): HTMLElement {
@@ -73,26 +81,35 @@ suite('InlineEditInputBox', () => {
 		inputBox.inputBox.value = 'other.txt';
 		pressKey(inputBox, 'Enter');
 
-		assert.deepStrictEqual({ initial, finished, rendered: container.childElementCount }, {
-			initial: { value: 'file.txt', selection: [0, 4], focused: true },
-			finished: [['other.txt', true]],
-			rendered: 0
-		});
+		assert.deepStrictEqual(
+			{ initial, finished, rendered: container.childElementCount },
+			{
+				initial: { value: 'file.txt', selection: [0, 4], focused: true },
+				finished: [['other.txt', true]],
+				rendered: 0
+			}
+		);
 	});
 
 	test('keeps editing on Enter with an error and cancels on Escape', () => {
-		const inputBox = createInputBox({ validationMessage: value => value === 'bad' ? { content: 'Error', severity: Severity.Error } : null }, { ariaLabel: 'Rename', value: 'good' });
+		const inputBox = createInputBox(
+			{ validationMessage: value => (value === 'bad' ? { content: 'Error', severity: Severity.Error } : null) },
+			{ ariaLabel: 'Rename', value: 'good' }
+		);
 
 		inputBox.inputBox.value = 'bad';
 		pressKey(inputBox, 'Enter');
 		const finishedAfterEnter = [...finished];
 		pressKey(inputBox, 'Escape');
 
-		assert.deepStrictEqual({ finishedAfterEnter, finished, rendered: container.childElementCount }, {
-			finishedAfterEnter: [],
-			finished: [['bad', false]],
-			rendered: 0
-		});
+		assert.deepStrictEqual(
+			{ finishedAfterEnter, finished, rendered: container.childElementCount },
+			{
+				finishedAfterEnter: [],
+				finished: [['bad', false]],
+				rendered: 0
+			}
+		);
 	});
 
 	test('accepts values with non-error messages', () => {
@@ -105,9 +122,13 @@ suite('InlineEditInputBox', () => {
 	});
 
 	test('refreshes messages on value changes without key events', () => {
-		const inputBox = createInputBox({
-			validationMessage: value => value === 'bad' ? { content: 'Error', severity: Severity.Error } : value ? null : { content: 'Info', severity: Severity.Info }
-		}, { ariaLabel: 'Rename', value: 'name' });
+		const inputBox = createInputBox(
+			{
+				validationMessage: value =>
+					value === 'bad' ? { content: 'Error', severity: Severity.Error } : value ? null : { content: 'Info', severity: Severity.Info }
+			},
+			{ ariaLabel: 'Rename', value: 'name' }
+		);
 		const messageType = () => ['info', 'warning', 'error'].find(type => inputBox.inputBox.element.classList.contains(type)) ?? 'none';
 		const changeValue = (value: string) => {
 			// Pasting, dropping or composing text changes the value without key up events
@@ -123,7 +144,7 @@ suite('InlineEditInputBox', () => {
 	});
 
 	test('accepts valid values and cancels invalid values when focus moves elsewhere', async () => {
-		const validationMessage = (value: string) => value === 'bad' ? { content: 'Error', severity: Severity.Error } : null;
+		const validationMessage = (value: string) => (value === 'bad' ? { content: 'Error', severity: Severity.Error } : null);
 		const elsewhere = appendButton(container);
 
 		const valid = createInputBox({ validationMessage }, { ariaLabel: 'Rename', value: 'good' });
@@ -133,7 +154,10 @@ suite('InlineEditInputBox', () => {
 		invalid.inputBox.value = 'bad';
 		await moveFocus(invalid, elsewhere);
 
-		assert.deepStrictEqual(finished, [['good', true], ['bad', false]]);
+		assert.deepStrictEqual(finished, [
+			['good', true],
+			['bad', false]
+		]);
 	});
 
 	test('keeps editing while a context menu is open', async () => {
@@ -161,8 +185,11 @@ suite('InlineEditInputBox', () => {
 		let item: HTMLElement | undefined;
 		contextView.show({
 			getAnchor: () => inputBox.inputBox.inputElement,
-			render: view => { item = appendButton(view); return null; },
-			focus: () => item!.focus(),
+			render: view => {
+				item = appendButton(view);
+				return null;
+			},
+			focus: () => item!.focus()
 		});
 
 		inputBox.inputBox.inputElement.dispatchEvent(new FocusEvent('blur'));
@@ -185,10 +212,13 @@ suite('InlineEditInputBox', () => {
 
 		inputBox.dispose();
 
-		assert.deepStrictEqual({ initial, finished, rendered: container.childElementCount }, {
-			initial: { value: 'start', placeholder: 'Placeholder', selection: [0, 5] },
-			finished: [],
-			rendered: 0
-		});
+		assert.deepStrictEqual(
+			{ initial, finished, rendered: container.childElementCount },
+			{
+				initial: { value: 'start', placeholder: 'Placeholder', selection: [0, 5] },
+				finished: [],
+				rendered: 0
+			}
+		);
 	});
 });

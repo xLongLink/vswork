@@ -20,17 +20,21 @@ import { ClientConnectionEvent, IPCServer } from '../common/ipc.js';
 import { Client, ISocket, Protocol, SocketCloseEvent, SocketCloseEventType, SocketDiagnostics, SocketDiagnosticsEventType } from '../common/ipc.net.js';
 import { encodeWebSocketFrame, WebSocketFrameParser, WebSocketOpcode } from '../common/webSocketFraming.js';
 
-export function upgradeToISocket(req: http.IncomingMessage, socket: Socket, {
-	debugLabel,
-	skipWebSocketFrames = false,
-	disableWebSocketCompression = false,
-	enableMessageSplitting = true,
-}: {
-	debugLabel: string;
-	skipWebSocketFrames?: boolean;
-	disableWebSocketCompression?: boolean;
-	enableMessageSplitting?: boolean;
-}): NodeSocket | WebSocketNodeSocket | undefined {
+export function upgradeToISocket(
+	req: http.IncomingMessage,
+	socket: Socket,
+	{
+		debugLabel,
+		skipWebSocketFrames = false,
+		disableWebSocketCompression = false,
+		enableMessageSplitting = true
+	}: {
+		debugLabel: string;
+		skipWebSocketFrames?: boolean;
+		disableWebSocketCompression?: boolean;
+		enableMessageSplitting?: boolean;
+	}
+): NodeSocket | WebSocketNodeSocket | undefined {
 	if (req.headers.upgrade === undefined || req.headers.upgrade.toLowerCase() !== 'websocket') {
 		socket.end('HTTP/1.1 400 Bad Request');
 		return;
@@ -38,21 +42,18 @@ export function upgradeToISocket(req: http.IncomingMessage, socket: Socket, {
 
 	// https://tools.ietf.org/html/rfc6455#section-4
 	const requestNonce = req.headers['sec-websocket-key'];
-	const hash = createHash('sha1');// CodeQL [SM04514] SHA1 must be used here to respect the WebSocket protocol specification
+	const hash = createHash('sha1'); // CodeQL [SM04514] SHA1 must be used here to respect the WebSocket protocol specification
 	hash.update(requestNonce + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11');
 	const responseNonce = hash.digest('base64');
 
-	const responseHeaders = [
-		`HTTP/1.1 101 Switching Protocols`,
-		`Upgrade: websocket`,
-		`Connection: Upgrade`,
-		`Sec-WebSocket-Accept: ${responseNonce}`
-	];
+	const responseHeaders = [`HTTP/1.1 101 Switching Protocols`, `Upgrade: websocket`, `Connection: Upgrade`, `Sec-WebSocket-Accept: ${responseNonce}`];
 
 	// See https://tools.ietf.org/html/rfc7692#page-12
 	let permessageDeflate = false;
 	if (!skipWebSocketFrames && !disableWebSocketCompression && req.headers['sec-websocket-extensions']) {
-		const websocketExtensionOptions = Array.isArray(req.headers['sec-websocket-extensions']) ? req.headers['sec-websocket-extensions'] : [req.headers['sec-websocket-extensions']];
+		const websocketExtensionOptions = Array.isArray(req.headers['sec-websocket-extensions'])
+			? req.headers['sec-websocket-extensions']
+			: [req.headers['sec-websocket-extensions']];
 		for (const websocketExtensionOption of websocketExtensionOptions) {
 			if (/\b((server_max_window_bits)|(server_no_context_takeover)|(client_no_context_takeover))\b/.test(websocketExtensionOption)) {
 				// sorry, the server does not support zlib parameter tweaks
@@ -96,7 +97,6 @@ export function upgradeToISocket(req: http.IncomingMessage, socket: Socket, {
 const socketEndTimeoutMs = 30_000;
 
 export class NodeSocket implements ISocket {
-
 	public readonly debugLabel: string;
 	public readonly socket: Socket;
 	private readonly _errorListener: (err: NodeJS.ErrnoException) => void;
@@ -291,7 +291,6 @@ interface FrameOptions {
  * See https://tools.ietf.org/html/rfc6455#section-5.2
  */
 export class WebSocketNodeSocket extends Disposable implements ISocket, ISocketTracer {
-
 	public readonly socket: NodeSocket;
 	private readonly _flowManager: WebSocketFlowManager;
 	private readonly _frameParser = new WebSocketFrameParser({ unmaskInPlace: true });
@@ -333,42 +332,48 @@ export class WebSocketNodeSocket extends Disposable implements ISocket, ISocketT
 		super();
 		this.socket = socket;
 		this._maxSocketMessageLength = enableMessageSplitting ? Constants.MaxWebSocketMessageLength : Infinity;
-		this.traceSocketEvent(SocketDiagnosticsEventType.Created, { type: 'WebSocketNodeSocket', permessageDeflate, inflateBytesLength: inflateBytes?.byteLength || 0, recordInflateBytes });
-		this._flowManager = this._register(new WebSocketFlowManager(
-			this,
+		this.traceSocketEvent(SocketDiagnosticsEventType.Created, {
+			type: 'WebSocketNodeSocket',
 			permessageDeflate,
-			inflateBytes,
-			recordInflateBytes,
-			this._onData,
-			(data, options) => this._write(data, options)
-		));
-		this._register(this._flowManager.onError((err) => {
-			// zlib errors are fatal, since we have no idea how to recover
-			console.error(err);
-			onUnexpectedError(err);
-			this._onClose.fire({
-				type: SocketCloseEventType.NodeSocketCloseEvent,
-				hadError: true,
-				error: err
-			});
-		}));
+			inflateBytesLength: inflateBytes?.byteLength || 0,
+			recordInflateBytes
+		});
+		this._flowManager = this._register(
+			new WebSocketFlowManager(this, permessageDeflate, inflateBytes, recordInflateBytes, this._onData, (data, options) => this._write(data, options))
+		);
+		this._register(
+			this._flowManager.onError(err => {
+				// zlib errors are fatal, since we have no idea how to recover
+				console.error(err);
+				onUnexpectedError(err);
+				this._onClose.fire({
+					type: SocketCloseEventType.NodeSocketCloseEvent,
+					hadError: true,
+					error: err
+				});
+			})
+		);
 		this._register(this.socket.onData(data => this._acceptChunk(data)));
-		this._register(this.socket.onClose(async (e) => {
-			// Delay surfacing the close event until the async inflating is done
-			// and all data has been emitted
-			if (this._flowManager.isProcessingReadQueue()) {
-				await Event.toPromise(this._flowManager.onDidFinishProcessingReadQueue);
-			}
-			this._onClose.fire(e);
-		}));
+		this._register(
+			this.socket.onClose(async e => {
+				// Delay surfacing the close event until the async inflating is done
+				// and all data has been emitted
+				if (this._flowManager.isProcessingReadQueue()) {
+					await Event.toPromise(this._flowManager.onDidFinishProcessingReadQueue);
+				}
+				this._onClose.fire(e);
+			})
+		);
 	}
 
 	public override dispose(): void {
 		if (this._flowManager.isProcessingWriteQueue()) {
 			// Wait for any outstanding writes to finish before disposing
-			this._register(this._flowManager.onDidFinishProcessingWriteQueue(() => {
-				this.dispose();
-			}));
+			this._register(
+				this._flowManager.onDidFinishProcessingWriteQueue(() => {
+					this.dispose();
+				})
+			);
 		} else {
 			this.socket.dispose();
 			super.dispose();
@@ -402,7 +407,10 @@ export class WebSocketNodeSocket extends Disposable implements ISocket, ISocketT
 
 		let start = 0;
 		while (start < buffer.byteLength) {
-			this._flowManager.writeMessage(buffer.slice(start, Math.min(start + this._maxSocketMessageLength, buffer.byteLength)), { compressed: true, opcode: WebSocketOpcode.Binary });
+			this._flowManager.writeMessage(buffer.slice(start, Math.min(start + this._maxSocketMessageLength, buffer.byteLength)), {
+				compressed: true,
+				opcode: WebSocketOpcode.Binary
+			});
 			start += this._maxSocketMessageLength;
 		}
 	}
@@ -429,7 +437,13 @@ export class WebSocketNodeSocket extends Disposable implements ISocket, ISocketT
 				this._compressedMessage = frame.compressed;
 			}
 
-			this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketPeekedHeader, { bodySize: frame.payload.byteLength, compressed, fin: Number(frame.final), mask: frame.mask, opcode: frame.opcode });
+			this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketPeekedHeader, {
+				bodySize: frame.payload.byteLength,
+				compressed,
+				fin: Number(frame.final),
+				mask: frame.mask,
+				opcode: frame.opcode
+			});
 			this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketReadData, frame.payload);
 			if (frame.mask !== undefined) {
 				this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketUnmaskedData, frame.payload);
@@ -457,7 +471,6 @@ export class WebSocketNodeSocket extends Disposable implements ISocket, ISocketT
 }
 
 class WebSocketFlowManager extends Disposable {
-
 	private readonly _onError = this._register(new Emitter<Error>());
 	public readonly onError = this._onError.event;
 
@@ -502,8 +515,8 @@ class WebSocketFlowManager extends Disposable {
 			// and simply dedicate (2^15) / 32kb per web socket
 			this._zlibInflateStream = this._register(new ZlibInflateStream(this._tracer, recordInflateBytes, inflateBytes, { windowBits: 15 }));
 			this._zlibDeflateStream = this._register(new ZlibDeflateStream(this._tracer, { windowBits: 15 }));
-			this._register(this._zlibInflateStream.onError((err) => this._onError.fire(err)));
-			this._register(this._zlibDeflateStream.onError((err) => this._onError.fire(err)));
+			this._register(this._zlibInflateStream.onError(err => this._onError.fire(err)));
+			this._register(this._zlibDeflateStream.onError(err => this._onError.fire(err)));
 		} else {
 			this._zlibInflateStream = null;
 			this._zlibDeflateStream = null;
@@ -535,7 +548,7 @@ class WebSocketFlowManager extends Disposable {
 	}
 
 	public isProcessingWriteQueue(): boolean {
-		return (this._isProcessingWriteQueue);
+		return this._isProcessingWriteQueue;
 	}
 
 	/**
@@ -577,7 +590,7 @@ class WebSocketFlowManager extends Disposable {
 	}
 
 	public isProcessingReadQueue(): boolean {
-		return (this._isProcessingReadQueue);
+		return this._isProcessingReadQueue;
 	}
 
 	/**
@@ -596,7 +609,6 @@ class WebSocketFlowManager extends Disposable {
 }
 
 class ZlibInflateStream extends Disposable {
-
 	private readonly _onError = this._register(new Emitter<Error>());
 	public readonly onError = this._onError.event;
 
@@ -676,7 +688,6 @@ class ZlibInflateStream extends Disposable {
 }
 
 class ZlibDeflateStream extends Disposable {
-
 	private readonly _onError = this._register(new Emitter<Error>());
 	public readonly onError = this._onError.event;
 
@@ -709,7 +720,7 @@ class ZlibDeflateStream extends Disposable {
 
 	public flush(callback: (data: VSBuffer) => void): void {
 		// See https://zlib.net/manual.html#Constants
-		this._zlibDeflate.flush(/*Z_SYNC_FLUSH*/2, () => {
+		this._zlibDeflate.flush(/*Z_SYNC_FLUSH*/ 2, () => {
 			this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibDeflateFlushFired);
 
 			let data = VSBuffer.concat(this._pendingDeflateData);
@@ -762,7 +773,7 @@ export function createRandomIPCHandle(): string {
 	const limit = safeIpcPathLengths[platform];
 	let suffix = randomSuffix;
 	if (typeof limit === 'number') {
-		const available = Math.max(0, (limit - 1) - join(basePath, `vscode-ipc-.sock`).length);
+		const available = Math.max(0, limit - 1 - join(basePath, `vscode-ipc-.sock`).length);
 		if (available < suffix.length) {
 			suffix = suffix.slice(0, available);
 		}
@@ -771,7 +782,12 @@ export function createRandomIPCHandle(): string {
 	return join(basePath, `vscode-ipc-${suffix}.sock`);
 }
 
-export function createStaticIPCHandle(directoryPath: string, type: string, version: string, { runtimeDir, portable } = { runtimeDir: XDG_RUNTIME_DIR, portable: !!process.env['VSCODE_PORTABLE'] }): string {
+export function createStaticIPCHandle(
+	directoryPath: string,
+	type: string,
+	version: string,
+	{ runtimeDir, portable } = { runtimeDir: XDG_RUNTIME_DIR, portable: !!process.env['VSCODE_PORTABLE'] }
+): string {
 	const versionForSocket = version.substr(0, 4);
 	const typeForSocket = type.substr(0, 6);
 	const userDataHandle = join(directoryPath, `${versionForSocket}-${typeForSocket}.sock`);
@@ -783,7 +799,15 @@ export function createStaticIPCHandle(directoryPath: string, type: string, versi
 		const scope = createHash('sha256').update(identity).digest().subarray(0, 16).toString('base64url');
 		const handle = join(runtimeDir, `vs-${scope}.sock`);
 		if (VSBuffer.byteLength(handle) > linuxLimit) {
-			throw new Error(localize('portableIPCHandleTooLong', "Both the portable socket path '{0}' and the XDG_RUNTIME_DIR fallback '{1}' exceed the Linux limit of {2} bytes.", userDataHandle, handle, linuxLimit));
+			throw new Error(
+				localize(
+					'portableIPCHandleTooLong',
+					"Both the portable socket path '{0}' and the XDG_RUNTIME_DIR fallback '{1}' exceed the Linux limit of {2} bytes.",
+					userDataHandle,
+					handle,
+					linuxLimit
+				)
+			);
 		}
 		return handle;
 	}
@@ -793,9 +817,10 @@ export function createStaticIPCHandle(directoryPath: string, type: string, versi
 		return `\\\\.\\pipe\\${scopeForSocket}-${version}-${type}-sock`;
 	}
 
-	const result = process.platform !== 'darwin' && runtimeDir && !portable
-		? join(runtimeDir, `vscode-${scopeForSocket}-${versionForSocket}-${typeForSocket}.sock`)
-		: userDataHandle;
+	const result =
+		process.platform !== 'darwin' && runtimeDir && !portable
+			? join(runtimeDir, `vscode-${scopeForSocket}-${versionForSocket}-${typeForSocket}.sock`)
+			: userDataHandle;
 	validateIPCHandleLength(result);
 
 	return result;
@@ -810,7 +835,6 @@ function validateIPCHandleLength(handle: string): void {
 }
 
 export class Server extends IPCServer {
-
 	private static toClientConnectionEvent(server: NetServer): Event<ClientConnectionEvent> {
 		const onConnection = Event.fromNodeEventEmitter<Socket>(server, 'connection');
 

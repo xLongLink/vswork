@@ -22,17 +22,24 @@ suite('MobileSessionFilterChips', () => {
 		const buttons = [...container.querySelectorAll<HTMLElement>('[role="button"]')];
 		buttons[0].dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
 		buttons[1].dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
-		assert.deepStrictEqual({
-			role: chips.element.getAttribute('role'),
-			buttons: buttons.map(button => ({ label: button.getAttribute('aria-label'), tabIndex: button.tabIndex, pressed: button.getAttribute('aria-pressed') })),
-			requests,
-		}, {
-			role: 'toolbar',
-			buttons: [
-				{ label: 'Sort and group options', tabIndex: 0, pressed: null },
-				{ label: 'Find session', tabIndex: 0, pressed: null },
-			],
-			requests: ['sort', 'find'],
-		});
+		assert.deepStrictEqual(
+			{
+				role: chips.element.getAttribute('role'),
+				buttons: buttons.map(button => ({
+					label: button.getAttribute('aria-label'),
+					tabIndex: button.tabIndex,
+					pressed: button.getAttribute('aria-pressed')
+				})),
+				requests
+			},
+			{
+				role: 'toolbar',
+				buttons: [
+					{ label: 'Sort and group options', tabIndex: 0, pressed: null },
+					{ label: 'Find session', tabIndex: 0, pressed: null }
+				],
+				requests: ['sort', 'find']
+			}
+		);
 	});
 });

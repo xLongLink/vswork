@@ -13,10 +13,9 @@ import { ansiColorMap } from '../../../terminal/common/terminalColorRegistry.js'
 import { IconPicker } from '../../../../services/userDataProfile/browser/iconPicker.js';
 
 export class SessionGroupAppearancePicker extends Disposable {
-
 	constructor(
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IQuickInputService private readonly quickInputService: IQuickInputService,
+		@IQuickInputService private readonly quickInputService: IQuickInputService
 	) {
 		super();
 	}
@@ -24,7 +23,7 @@ export class SessionGroupAppearancePicker extends Disposable {
 	async changeIcon(setIcon: (icon: string | undefined) => void): Promise<void> {
 		const picker = this._register(this.instantiationService.createInstance(IconPicker));
 		try {
-			const selected = await picker.pickIcons(localize('groupIcon', "Change group icon"));
+			const selected = await picker.pickIcons(localize('groupIcon', 'Change group icon'));
 			if (selected !== undefined) {
 				setIcon(selected?.id);
 			}
@@ -35,27 +34,29 @@ export class SessionGroupAppearancePicker extends Disposable {
 
 	async changeColor(currentColor: string | undefined, setColor: (color: string | undefined) => void): Promise<void> {
 		const colorNames = [
-			localize('black', "Black"),
-			localize('red', "Red"),
-			localize('green', "Green"),
-			localize('yellow', "Yellow"),
-			localize('blue', "Blue"),
-			localize('magenta', "Magenta"),
-			localize('cyan', "Cyan"),
-			localize('white', "White"),
+			localize('black', 'Black'),
+			localize('red', 'Red'),
+			localize('green', 'Green'),
+			localize('yellow', 'Yellow'),
+			localize('blue', 'Blue'),
+			localize('magenta', 'Magenta'),
+			localize('cyan', 'Cyan'),
+			localize('white', 'White')
 		];
-		const items: IQuickPickItem[] = Object.entries(ansiColorMap).filter(([, color]) => color.index < colorNames.length).map(([id, color]) => ({
-			id,
-			label: colorNames[color.index],
-			description: id,
-			iconClass: ThemeIcon.asClassName(Codicon.circleFilled),
-			iconColor: themeColorFromId(id),
-		}));
-		const reset: IQuickPickItem = { label: localize('resetColor', "Reset to default") };
+		const items: IQuickPickItem[] = Object.entries(ansiColorMap)
+			.filter(([, color]) => color.index < colorNames.length)
+			.map(([id, color]) => ({
+				id,
+				label: colorNames[color.index],
+				description: id,
+				iconClass: ThemeIcon.asClassName(Codicon.circleFilled),
+				iconColor: themeColorFromId(id)
+			}));
+		const reset: IQuickPickItem = { label: localize('resetColor', 'Reset to default') };
 		const selected = await this.quickInputService.pick([...items, { type: 'separator' }, reset], {
-			placeHolder: localize('selectGroupColor', "Select a color for the group"),
+			placeHolder: localize('selectGroupColor', 'Select a color for the group'),
 			activeItem: items.find(item => item.id === currentColor),
-			matchOnDescription: true,
+			matchOnDescription: true
 		});
 		if (selected) {
 			setColor(selected.id);

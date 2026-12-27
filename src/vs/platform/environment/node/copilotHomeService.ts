@@ -13,9 +13,7 @@ export class CopilotHomeService implements ICopilotHomeService {
 	readonly home: URI;
 	readonly source: ICopilotHomeService['source'];
 
-	constructor(
-		@INativeEnvironmentService environmentService: INativeEnvironmentService,
-	) {
+	constructor(@INativeEnvironmentService environmentService: INativeEnvironmentService) {
 		this.home = URI.file(resolve(getCopilotHomePath(environmentService.userHome.fsPath, process.env)));
 		this.source = process.env.COPILOT_HOME ? 'environment' : 'userHome';
 	}

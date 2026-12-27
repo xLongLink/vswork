@@ -12,8 +12,23 @@
  */
 
 import { stableStringify } from '../../../../../base/common/objects.js';
-import { expandModelMatchCandidates, ID_PATTERN, isObject, MAX_ID_LENGTH, modelSelectorAliases, normalizeSelector, parseExpPayloadEnvelope, readSelectorList, readText } from '../../common/expPayload.js';
-import { ChatInputNotificationActionKind, ChatInputNotificationSeverity, IChatInputNotification, IChatInputNotificationAction } from '../widget/input/chatInputNotificationService.js';
+import {
+	expandModelMatchCandidates,
+	ID_PATTERN,
+	isObject,
+	MAX_ID_LENGTH,
+	modelSelectorAliases,
+	normalizeSelector,
+	parseExpPayloadEnvelope,
+	readSelectorList,
+	readText
+} from '../../common/expPayload.js';
+import {
+	ChatInputNotificationActionKind,
+	ChatInputNotificationSeverity,
+	IChatInputNotification,
+	IChatInputNotificationAction
+} from '../widget/input/chatInputNotificationService.js';
 
 /** Payload versions this build understands. Bump when making a breaking shape change. */
 export const CHAT_EXP_NOTIFICATION_VERSION = 1;
@@ -31,7 +46,7 @@ const MAX_LABEL_LENGTH = 40;
 const SEVERITIES = new Map([
 	['info', ChatInputNotificationSeverity.Info],
 	['warning', ChatInputNotificationSeverity.Warning],
-	['error', ChatInputNotificationSeverity.Error],
+	['error', ChatInputNotificationSeverity.Error]
 ]);
 
 /**
@@ -58,8 +73,7 @@ export type ChatExpNotification = Omit<IChatInputNotification, 'when'> & {
 type ChatExpNotificationAction = IChatInputNotificationAction & { telemetryActionId: string };
 
 export type ChatExpNotificationParseResult =
-	| { readonly notifications: readonly ChatExpNotification[]; readonly error?: undefined }
-	| { readonly notifications?: undefined; readonly error: string };
+	{ readonly notifications: readonly ChatExpNotification[]; readonly error?: undefined } | { readonly notifications?: undefined; readonly error: string };
 
 /** Describes the chat a notification is matched against. The caller resolves the harness. */
 export interface IChatExpNotificationMatchContext {
@@ -162,7 +176,7 @@ function readNotification(raw: unknown, path: string): ChatExpNotification | str
 		actions,
 		dismissible,
 		autoDismissOnMessage,
-		signature: stableStringify(raw),
+		signature: stableStringify(raw)
 	};
 }
 
@@ -273,7 +287,7 @@ function readAction(raw: unknown, path: string): ChatExpNotificationAction | str
 				kind: ChatInputNotificationActionKind.SwitchToModel,
 				matchesModel: model => expandModelMatchCandidates(model.identifier, modelSelectorAliases(model.metadata)).has(target),
 				config: raw.config,
-				requireUniqueModel: true,
+				requireUniqueModel: true
 			};
 		}
 	}
@@ -287,7 +301,9 @@ export function matchesChatExpNotification(match: IChatExpNotificationMatch, con
 	const sessionCandidates = [context.sessionType, context.harness].map(value => value && normalizeSelector(value));
 	const modelCandidates = expandModelMatchCandidates(context.selectedModelId, context.selectedModelAliases);
 
-	return (!sessionTypes.length || sessionTypes.some(selector => sessionCandidates.includes(selector)))
-		&& (!selectedModels.length || selectedModels.some(selector => modelCandidates.has(selector)))
-		&& !excludeSelectedModels.some(selector => modelCandidates.has(selector));
+	return (
+		(!sessionTypes.length || sessionTypes.some(selector => sessionCandidates.includes(selector))) &&
+		(!selectedModels.length || selectedModels.some(selector => modelCandidates.has(selector))) &&
+		!excludeSelectedModels.some(selector => modelCandidates.has(selector))
+	);
 }

@@ -32,7 +32,6 @@ let messageIdPool = 0;
  * send and the inline hint; the isolation picker owns the number of uncommitted files.
  */
 export class WorktreeSuggestionController extends Disposable implements INewSessionInputController {
-
 	private readonly _suggestion: IObservable<IWorktreeSuggestion | undefined>;
 	private readonly _hasInput: IObservable<boolean>;
 	/**
@@ -48,17 +47,19 @@ export class WorktreeSuggestionController extends Disposable implements INewSess
 		container: HTMLElement,
 		private readonly _composer: INewSessionInputContext,
 		@IWorktreeSuggestionService private readonly _service: IWorktreeSuggestionService,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 
-		this._register(autorun(reader => {
-			const session = _composer.session.read(reader);
-			const sessions = this._sessionsWithIsolationPicker.read(undefined);
-			if (session && _composer.pickerVisibility.visibility.read(reader).worktree && !sessions.has(session.sessionId)) {
-				this._sessionsWithIsolationPicker.set(new Set([...sessions, session.sessionId]), undefined);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				const session = _composer.session.read(reader);
+				const sessions = this._sessionsWithIsolationPicker.read(undefined);
+				if (session && _composer.pickerVisibility.visibility.read(reader).worktree && !sessions.has(session.sessionId)) {
+					this._sessionsWithIsolationPicker.set(new Set([...sessions, session.sessionId]), undefined);
+				}
+			})
+		);
 		this._suggestion = derivedOpts<IWorktreeSuggestion | undefined>({ owner: this, equalsFn: worktreeSuggestionEquals }, reader => {
 			const session = _composer.session.read(reader);
 			if (!session || !_composer.visible.read(reader) || !this._sessionsWithIsolationPicker.read(reader).has(session.sessionId)) {
@@ -74,11 +75,13 @@ export class WorktreeSuggestionController extends Disposable implements INewSess
 
 		// Every arm, including the control, reaches this moment before any of them shows something: the
 		// isolation picker shows Branch, and the folder has uncommitted changes.
-		this._register(autorun(reader => {
-			if (this._suggestion.read(reader)) {
-				_service.reportWouldShow();
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				if (this._suggestion.read(reader)) {
+					_service.reportWouldShow();
+				}
+			})
+		);
 
 		this._renderInlineSuggestion(container);
 	}
@@ -91,24 +94,29 @@ export class WorktreeSuggestionController extends Disposable implements INewSess
 	async confirmBeforeSend(query: string): Promise<boolean> {
 		const suggestion = this._suggestion.get();
 		// Commands can apply settings without starting a task, which a worktree question would interrupt.
-		if (this._service.variant.get() !== WorktreeSuggestionVariant.SpotlightOnSend || !suggestion
-			|| query.trimStart().startsWith('/') || !this._service.canShowSpotlight()) {
+		if (
+			this._service.variant.get() !== WorktreeSuggestionVariant.SpotlightOnSend ||
+			!suggestion ||
+			query.trimStart().startsWith('/') ||
+			!this._service.canShowSpotlight()
+		) {
 			return true;
 		}
 		const choice = await this._service.showSendSpotlight(suggestion, { reveal: () => this._composer.revealIsolationPicker() });
 		// The request only waits for the isolation to switch, as it would after picking New Worktree.
-		return choice === WorktreeSpotlightChoice.Worktree
-			? this._service.useWorktree(WorktreeSuggestionVariant.SpotlightOnSend, suggestion)
-			: true;
+		return choice === WorktreeSpotlightChoice.Worktree ? this._service.useWorktree(WorktreeSuggestionVariant.SpotlightOnSend, suggestion) : true;
 	}
 
 	// --- Inline hint ---
 
 	private _renderInlineSuggestion(container: HTMLElement): void {
-		const element = dom.append(container, dom.$('.new-session-worktree-suggestion', {
-			role: 'group',
-			'aria-label': localize('worktreeSuggestion.inline.ariaLabel', "Worktree suggestion"),
-		}));
+		const element = dom.append(
+			container,
+			dom.$('.new-session-worktree-suggestion', {
+				role: 'group',
+				'aria-label': localize('worktreeSuggestion.inline.ariaLabel', 'Worktree suggestion')
+			})
+		);
 		this._register(toDisposable(() => element.remove()));
 		dom.setVisibility(false, element);
 
@@ -117,46 +125,62 @@ export class WorktreeSuggestionController extends Disposable implements INewSess
 		message.id = `new-session-worktree-suggestion-message-${++messageIdPool}`;
 		const messageBefore = dom.append(message, dom.$('span'));
 		// The number of uncommitted files shows them, so the user can see which changes a worktree keeps apart.
-		const filesLink = this._register(this._instantiationService.createInstance(Link, message, { label: '', href: '#' }, {
-			opener: () => {
-				const suggestion = this._inlineSuggestion;
-				if (suggestion) {
-					void this._service.reviewChanges(WorktreeSuggestionVariant.InlineHint, suggestion);
+		const filesLink = this._register(
+			this._instantiationService.createInstance(
+				Link,
+				message,
+				{ label: '', href: '#' },
+				{
+					opener: () => {
+						const suggestion = this._inlineSuggestion;
+						if (suggestion) {
+							void this._service.reviewChanges(WorktreeSuggestionVariant.InlineHint, suggestion);
+						}
+					}
 				}
-			},
-		}));
+			)
+		);
 		const messageAfter = dom.append(message, dom.$('span'));
 
 		const useWorktreeButton = this._register(new Button(element, { ...defaultButtonStyles, secondary: true, small: true }));
 		useWorktreeButton.label = getUseWorktreeLabel();
 		useWorktreeButton.element.setAttribute('aria-describedby', message.id);
 		// The isolation picker lets the user make the choice, with New Worktree focused.
-		this._register(useWorktreeButton.onDidClick(() => {
-			const suggestion = this._inlineSuggestion;
-			if (suggestion) {
-				this._service.markOpened(WorktreeSuggestionVariant.InlineHint, suggestion);
-				this._composer.openIsolationPicker();
-			}
-		}));
+		this._register(
+			useWorktreeButton.onDidClick(() => {
+				const suggestion = this._inlineSuggestion;
+				if (suggestion) {
+					this._service.markOpened(WorktreeSuggestionVariant.InlineHint, suggestion);
+					this._composer.openIsolationPicker();
+				}
+			})
+		);
 
 		const actions = this._register(new ActionBar(element));
-		actions.push(this._register(new Action(
-			'worktreeSuggestion.closeInline',
-			localize('worktreeSuggestion.inline.closeForGood', "Close and Don't Show Again"),
-			ThemeIcon.asClassName(Codicon.close),
-			true,
-			async () => this._hideInlineSuggestion(true),
-		)), { icon: true, label: false });
+		actions.push(
+			this._register(
+				new Action(
+					'worktreeSuggestion.closeInline',
+					localize('worktreeSuggestion.inline.closeForGood', "Close and Don't Show Again"),
+					ThemeIcon.asClassName(Codicon.close),
+					true,
+					async () => this._hideInlineSuggestion(true)
+				)
+			),
+			{ icon: true, label: false }
+		);
 
 		// Escape only hides it for the session, as keeping Branch in the isolation picker does. The button
 		// handles Escape itself.
 		this._register(useWorktreeButton.onDidEscape(() => this._hideInlineSuggestion(false)));
-		this._register(dom.addDisposableListener(element, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-			if (e.key === 'Escape') {
-				dom.EventHelper.stop(e, true);
-				this._hideInlineSuggestion(false);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(element, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+				if (e.key === 'Escape') {
+					dom.EventHelper.stop(e, true);
+					this._hideInlineSuggestion(false);
+				}
+			})
+		);
 
 		// Appears once the user starts describing a task, the moment the choice of isolation matters.
 		const hintSuggestion = derived(this, reader => {
@@ -170,28 +194,36 @@ export class WorktreeSuggestionController extends Disposable implements INewSess
 			return suggestion;
 		});
 		// A developer preview shows the hint even before the user started enough sessions for banners.
-		const banner = this._register(this._composer.banners.register(NewSessionBannerPriority.WorktreeSuggestion, derived(this, reader => !!hintSuggestion.read(reader)), { isDeveloperPreview: this._service.isPreviewing }));
-		this._register(autorun(reader => {
-			const suggestion = banner.isShowing.read(reader) ? hintSuggestion.read(reader) : undefined;
-			this._inlineSuggestion = suggestion;
-			if (!suggestion && dom.isAncestorOfActiveElement(element)) {
-				this._composer.focusInput();
-			}
-			dom.setVisibility(!!suggestion, element);
-			if (!suggestion) {
-				return;
-			}
-			const { before, files, after } = getInlineHintMessage(suggestion);
-			messageBefore.textContent = before;
-			filesLink.link = { label: files, href: '#', title: getShowChangesLabel() };
-			filesLink.enabled = !!files;
-			messageAfter.textContent = after;
-			this._service.markShown(WorktreeSuggestionVariant.InlineHint, suggestion);
-			if (this._announcedSessionId !== suggestion.session.sessionId) {
-				this._announcedSessionId = suggestion.session.sessionId;
-				status(before + files + after);
-			}
-		}));
+		const banner = this._register(
+			this._composer.banners.register(
+				NewSessionBannerPriority.WorktreeSuggestion,
+				derived(this, reader => !!hintSuggestion.read(reader)),
+				{ isDeveloperPreview: this._service.isPreviewing }
+			)
+		);
+		this._register(
+			autorun(reader => {
+				const suggestion = banner.isShowing.read(reader) ? hintSuggestion.read(reader) : undefined;
+				this._inlineSuggestion = suggestion;
+				if (!suggestion && dom.isAncestorOfActiveElement(element)) {
+					this._composer.focusInput();
+				}
+				dom.setVisibility(!!suggestion, element);
+				if (!suggestion) {
+					return;
+				}
+				const { before, files, after } = getInlineHintMessage(suggestion);
+				messageBefore.textContent = before;
+				filesLink.link = { label: files, href: '#', title: getShowChangesLabel() };
+				filesLink.enabled = !!files;
+				messageAfter.textContent = after;
+				this._service.markShown(WorktreeSuggestionVariant.InlineHint, suggestion);
+				if (this._announcedSessionId !== suggestion.session.sessionId) {
+					this._announcedSessionId = suggestion.session.sessionId;
+					status(before + files + after);
+				}
+			})
+		);
 	}
 
 	/** Hides the inline hint for good, or for the session only. Focus inside it returns to the input. */

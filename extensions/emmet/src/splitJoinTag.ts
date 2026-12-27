@@ -21,15 +21,17 @@ export function splitJoinTag() {
 	}
 
 	return editor.edit(editBuilder => {
-		Array.from(editor.selections).reverse().forEach(selection => {
-			const documentText = document.getText();
-			const offset = document.offsetAt(selection.start);
-			const nodeToUpdate = getHtmlFlatNode(documentText, rootNode, offset, true);
-			if (nodeToUpdate) {
-				const textEdit = getRangesToReplace(document, nodeToUpdate);
-				editBuilder.replace(textEdit.range, textEdit.newText);
-			}
-		});
+		Array.from(editor.selections)
+			.reverse()
+			.forEach(selection => {
+				const documentText = document.getText();
+				const offset = document.offsetAt(selection.start);
+				const nodeToUpdate = getHtmlFlatNode(documentText, rootNode, offset, true);
+				if (nodeToUpdate) {
+					const textEdit = getRangesToReplace(document, nodeToUpdate);
+					editBuilder.replace(textEdit.range, textEdit.newText);
+				}
+			});
 	});
 }
 
@@ -55,8 +57,11 @@ function getRangesToReplace(document: vscode.TextDocument, nodeToUpdate: HtmlFla
 
 		const emmetMode = getEmmetMode(document.languageId, {}, []) ?? '';
 		const emmetConfig = getEmmetConfiguration(emmetMode);
-		if (emmetMode && emmetConfig.syntaxProfiles[emmetMode] &&
-			(emmetConfig.syntaxProfiles[emmetMode].selfClosingStyle === 'xhtml' || emmetConfig.syntaxProfiles[emmetMode].self_closing_tag === 'xhtml')) {
+		if (
+			emmetMode &&
+			emmetConfig.syntaxProfiles[emmetMode] &&
+			(emmetConfig.syntaxProfiles[emmetMode].selfClosingStyle === 'xhtml' || emmetConfig.syntaxProfiles[emmetMode].self_closing_tag === 'xhtml')
+		) {
 			textToReplaceWith = ' ' + textToReplaceWith;
 		}
 	}

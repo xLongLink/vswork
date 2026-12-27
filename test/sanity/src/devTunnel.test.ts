@@ -90,16 +90,21 @@ export function setup(context: TestContext) {
 		try {
 			const page = await context.getPage(browser.newPage());
 			context.log('Starting Dev Tunnel to local server using CLI');
-			await context.runCliApp('CLI', entryPoint,
+			await context.runCliApp(
+				'CLI',
+				entryPoint,
 				[
-					'--cli-data-dir', cliDataDir,
+					'--cli-data-dir',
+					cliDataDir,
 					'tunnel',
 					'--accept-server-license-terms',
-					'--server-data-dir', context.createTempDir(),
-					'--extensions-dir', test.extensionsDir,
+					'--server-data-dir',
+					context.createTempDir(),
+					'--extensions-dir',
+					test.extensionsDir,
 					'--verbose'
 				],
-				async (line) => {
+				async line => {
 					const deviceCode = /To grant access .* use code ([A-Z0-9-]+)/.exec(line)?.[1];
 					if (deviceCode) {
 						context.log(`Device code detected: ${deviceCode}, starting device flow authentication`);

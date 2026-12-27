@@ -31,10 +31,26 @@ type CustomizationMarketplaceInstallEvent = ICustomizationMarketplaceInstallTele
 type CustomizationMarketplaceInstallClassification = {
 	owner: 'pwang347';
 	comment: 'Tracks customization installation outcomes across the unified marketplace and legacy Available sections without collecting customization identifiers or content.';
-	surface: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether installation started from the unified customization marketplace or a legacy Available section.' };
-	customizationType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded customization category: skill, MCP server, plugin, connector, or unknown.' };
-	installKind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Bounded installation mechanism supplied by the validated marketplace resource, or unknown.' };
-	origin: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether installation started from a curated section, a search result, or the fallback Browse catalog.' };
+	surface: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether installation started from the unified customization marketplace or a legacy Available section.';
+	};
+	customizationType: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded customization category: skill, MCP server, plugin, connector, or unknown.';
+	};
+	installKind: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Bounded installation mechanism supplied by the validated marketplace resource, or unknown.';
+	};
+	origin: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether installation started from a curated section, a search result, or the fallback Browse catalog.';
+	};
 	outcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether installation succeeded, failed, or was cancelled.' };
 	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Installation duration in milliseconds.' };
 };
@@ -43,7 +59,7 @@ type CustomizationMarketplaceInstallClassification = {
 export function getCustomizationMarketplaceInstallTelemetryContext(
 	surface: CustomizationMarketplaceInstallSurface,
 	installation: CustomizationMarketplaceInstallation | undefined,
-	origin: CustomizationMarketplaceInstallOrigin = 'search',
+	origin: CustomizationMarketplaceInstallOrigin = 'search'
 ): ICustomizationMarketplaceInstallTelemetryContext {
 	if (!installation) {
 		return { surface, customizationType: 'unknown', installKind: 'unknown', origin };
@@ -63,7 +79,7 @@ export function getCustomizationMarketplaceInstallTelemetryContext(
 				surface,
 				customizationType: installation.resourceKind === 'mcp' ? 'mcpServer' : installation.resourceKind,
 				installKind: installation.kind,
-				origin,
+				origin
 			};
 		case 'copilotConnector':
 			return { surface, customizationType: 'connector', installKind: installation.kind, origin };
@@ -72,7 +88,7 @@ export function getCustomizationMarketplaceInstallTelemetryContext(
 
 /** Returns the categories corresponding to the legacy MCP and plugin Available sections. */
 export function getAvailableCustomizationMarketplaceInstallTelemetryContext(
-	customizationType: AvailableCustomizationMarketplaceInstallType,
+	customizationType: AvailableCustomizationMarketplaceInstallType
 ): ICustomizationMarketplaceInstallTelemetryContext {
 	return customizationType === 'mcpServer'
 		? { surface: 'available', customizationType, installKind: 'mcpGallery', origin: 'search' }
@@ -84,22 +100,28 @@ export async function runCustomizationMarketplaceInstallWithTelemetry(
 	telemetryService: ITelemetryService,
 	context: ICustomizationMarketplaceInstallTelemetryContext,
 	operation: () => Promise<void>,
-	token: CancellationToken = CancellationToken.None,
+	token: CancellationToken = CancellationToken.None
 ): Promise<void> {
 	const stopWatch = StopWatch.create(true);
 	try {
 		await operation();
-		telemetryService.publicLog2<CustomizationMarketplaceInstallEvent, CustomizationMarketplaceInstallClassification>('chatCustomizationMarketplace.install', {
-			...context,
-			outcome: 'success',
-			durationMs: stopWatch.elapsed(),
-		});
+		telemetryService.publicLog2<CustomizationMarketplaceInstallEvent, CustomizationMarketplaceInstallClassification>(
+			'chatCustomizationMarketplace.install',
+			{
+				...context,
+				outcome: 'success',
+				durationMs: stopWatch.elapsed()
+			}
+		);
 	} catch (error) {
-		telemetryService.publicLog2<CustomizationMarketplaceInstallEvent, CustomizationMarketplaceInstallClassification>('chatCustomizationMarketplace.install', {
-			...context,
-			outcome: token.isCancellationRequested || isCancellationError(error) ? 'cancelled' : 'error',
-			durationMs: stopWatch.elapsed(),
-		});
+		telemetryService.publicLog2<CustomizationMarketplaceInstallEvent, CustomizationMarketplaceInstallClassification>(
+			'chatCustomizationMarketplace.install',
+			{
+				...context,
+				outcome: token.isCancellationRequested || isCancellationError(error) ? 'cancelled' : 'error',
+				durationMs: stopWatch.elapsed()
+			}
+		);
 		throw error;
 	}
 }

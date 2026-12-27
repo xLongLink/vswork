@@ -17,11 +17,14 @@ import { LineRange } from '../core/ranges/lineRange.js';
 export class ContiguousMultilineTokens {
 	public static deserialize(buff: Uint8Array, offset: number, result: ContiguousMultilineTokens[]): number {
 		const view32 = new Uint32Array(buff.buffer);
-		const startLineNumber = readUInt32BE(buff, offset); offset += 4;
-		const count = readUInt32BE(buff, offset); offset += 4;
+		const startLineNumber = readUInt32BE(buff, offset);
+		offset += 4;
+		const count = readUInt32BE(buff, offset);
+		offset += 4;
 		const tokens: Uint32Array[] = [];
 		for (let i = 0; i < count; i++) {
-			const byteCount = readUInt32BE(buff, offset); offset += 4;
+			const byteCount = readUInt32BE(buff, offset);
+			offset += 4;
 			tokens.push(view32.subarray(offset / 4, offset / 4 + byteCount / 4));
 			offset += byteCount;
 		}
@@ -95,15 +98,19 @@ export class ContiguousMultilineTokens {
 	}
 
 	public serialize(destination: Uint8Array, offset: number): number {
-		writeUInt32BE(destination, this._startLineNumber, offset); offset += 4;
-		writeUInt32BE(destination, this._tokens.length, offset); offset += 4;
+		writeUInt32BE(destination, this._startLineNumber, offset);
+		offset += 4;
+		writeUInt32BE(destination, this._tokens.length, offset);
+		offset += 4;
 		for (let i = 0; i < this._tokens.length; i++) {
 			const lineTokens = this._tokens[i];
 			if (!(lineTokens instanceof Uint32Array)) {
 				throw new Error(`Not supported!`);
 			}
-			writeUInt32BE(destination, lineTokens.byteLength, offset); offset += 4;
-			destination.set(new Uint8Array(lineTokens.buffer), offset); offset += lineTokens.byteLength;
+			writeUInt32BE(destination, lineTokens.byteLength, offset);
+			offset += 4;
+			destination.set(new Uint8Array(lineTokens.buffer), offset);
+			offset += lineTokens.byteLength;
 		}
 		return offset;
 	}
@@ -185,7 +192,6 @@ export class ContiguousMultilineTokens {
 	}
 
 	private _acceptInsertText(position: Position, eolCount: number, firstLineLength: number): void {
-
 		if (eolCount === 0 && firstLineLength === 0) {
 			// Nothing to insert
 			return;

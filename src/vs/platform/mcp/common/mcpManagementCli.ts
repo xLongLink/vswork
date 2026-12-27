@@ -12,13 +12,11 @@ type ValidatedConfig = { name: string; config: IMcpServerConfiguration; inputs?:
 export class McpManagementCli {
 	constructor(
 		private readonly _logger: ILogger,
-		@IMcpManagementService private readonly _mcpManagementService: IMcpManagementService,
-	) { }
+		@IMcpManagementService private readonly _mcpManagementService: IMcpManagementService
+	) {}
 
-	async addMcpDefinitions(
-		definitions: string[],
-	) {
-		const configs = definitions.map((config) => this.validateConfiguration(config));
+	async addMcpDefinitions(definitions: string[]) {
+		const configs = definitions.map(config => this.validateConfiguration(config));
 		await this.updateMcpInResource(configs);
 		this._logger.info(`Added MCP servers: ${configs.map(c => c.name).join(', ')}`);
 	}

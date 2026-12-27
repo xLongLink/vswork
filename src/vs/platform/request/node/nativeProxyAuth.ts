@@ -8,7 +8,11 @@ import { IConfigurationService } from '../../configuration/common/configuration.
 import { ILogService } from '../../log/common/log.js';
 import { INativeHostService } from '../../native/common/native.js';
 
-export async function createNativeProxyAuth(nativeHostService: INativeHostService, configurationService: IConfigurationService, logService: ILogService): Promise<{ log: Log; lookupProxyAuthorization: LookupProxyAuthorization }> {
+export async function createNativeProxyAuth(
+	nativeHostService: INativeHostService,
+	configurationService: IConfigurationService,
+	logService: ILogService
+): Promise<{ log: Log; lookupProxyAuthorization: LookupProxyAuthorization }> {
 	const { createProxyAuthorizationLookup } = await import('@vscode/proxy-agent');
 	// Proxy-agent diagnostics can contain full URLs and authentication challenges.
 	const log: Log = {
@@ -16,12 +20,12 @@ export async function createNativeProxyAuth(nativeHostService: INativeHostServic
 		debug: () => logService.debug('[NativeProxy] Proxy resolver diagnostic'),
 		info: () => logService.info('[NativeProxy] Proxy resolver information'),
 		warn: () => logService.warn('[NativeProxy] Proxy or certificate lookup warning'),
-		error: () => logService.error('[NativeProxy] Proxy or certificate lookup failed'),
+		error: () => logService.error('[NativeProxy] Proxy or certificate lookup failed')
 	};
 	const lookup = createProxyAuthorizationLookup({
 		log,
 		lookupAuthorization: authInfo => nativeHostService.lookupAuthorization(authInfo),
-		lookupKerberosAuthorization: url => nativeHostService.lookupKerberosAuthorization(new URL(url).origin),
+		lookupKerberosAuthorization: url => nativeHostService.lookupKerberosAuthorization(new URL(url).origin)
 	});
 	return {
 		log,
@@ -36,6 +40,6 @@ export async function createNativeProxyAuth(nativeHostService: INativeHostServic
 			}
 			state.configuredProxyAuthorizationSent = true;
 			return configured;
-		},
+		}
 	};
 }

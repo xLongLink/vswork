@@ -32,11 +32,13 @@ export class CompareAgentsSpotlight extends Disposable {
 		reviewAvailable: boolean,
 		@IConfigurationService configurationService: IConfigurationService,
 		@IOnboardingScenarioService onboardingService: IOnboardingScenarioService,
-		@IChatEntitlementService entitlementService: IChatEntitlementService,
+		@IChatEntitlementService entitlementService: IChatEntitlementService
 	) {
 		super();
-		if (!configurationService.getValue<boolean>(COMPARE_AGENTS_SHOW_SPOTLIGHT_SETTING)
-			|| onboardingScenarioRegistry.getScenario(COMPARE_AGENTS_SPOTLIGHT_ID)) {
+		if (
+			!configurationService.getValue<boolean>(COMPARE_AGENTS_SHOW_SPOTLIGHT_SETTING) ||
+			onboardingScenarioRegistry.getScenario(COMPARE_AGENTS_SPOTLIGHT_ID)
+		) {
 			return;
 		}
 
@@ -48,35 +50,47 @@ export class CompareAgentsSpotlight extends Disposable {
 			presentation: {
 				kind: SPOTLIGHT_PRESENTATION_KIND,
 				payload: {
-					steps: [{
-						id: 'compareAgents',
-						targetId: COMPARE_AGENTS_SPOTLIGHT_ID,
-						title: localize('compareAgentsSpotlight.title', "Try more than one approach"),
-						description: reviewAvailable
-							? localize('compareAgentsSpotlight.description', "Run your prompt across multiple models and agent harnesses in parallel. Optionally add a judge to recommend the best result and a synthesizer to combine the best parts of their approaches.")
-							: localize('compareAgentsSpotlight.chatDescription', "Run your prompt across multiple models and agent harnesses in parallel and compare their responses side by side."),
-						nextButtonLabel: localize('compareAgentsSpotlight.understood', "Understood"),
-						placement: 'right',
-						allowTargetInteraction: true,
-						advanceOnTargetClick: true,
-						hideNext: false,
-						missingTarget: { kind: 'abort' },
-					}],
-				},
-			},
+					steps: [
+						{
+							id: 'compareAgents',
+							targetId: COMPARE_AGENTS_SPOTLIGHT_ID,
+							title: localize('compareAgentsSpotlight.title', 'Try more than one approach'),
+							description: reviewAvailable
+								? localize(
+										'compareAgentsSpotlight.description',
+										'Run your prompt across multiple models and agent harnesses in parallel. Optionally add a judge to recommend the best result and a synthesizer to combine the best parts of their approaches.'
+									)
+								: localize(
+										'compareAgentsSpotlight.chatDescription',
+										'Run your prompt across multiple models and agent harnesses in parallel and compare their responses side by side.'
+									),
+							nextButtonLabel: localize('compareAgentsSpotlight.understood', 'Understood'),
+							placement: 'right',
+							allowTargetInteraction: true,
+							advanceOnTargetClick: true,
+							hideNext: false,
+							missingTarget: { kind: 'abort' }
+						}
+					]
+				}
+			}
 		};
 		this._register(markOnboardingTarget(button, COMPARE_AGENTS_SPOTLIGHT_ID));
 		this._register(onboardingScenarioRegistry.register(scenario));
 		const cancellation = new CancellationTokenSource();
 		this._register(toDisposable(() => cancellation.dispose(true)));
-		this._register(scheduleAtNextAnimationFrame(getWindow(button), () => {
-			if (configurationService.getValue<boolean>(COMPARE_AGENTS_SHOW_SPOTLIGHT_SETTING)
-				&& !entitlementService.sentiment.hidden
-				&& !onboardingService.isPresenting.get()
-				&& resolveOnboardingTarget(getWindow(button), COMPARE_AGENTS_SPOTLIGHT_ID)?.element === button
-				&& onboardingService.shouldShowNudge(scenario.id)) {
-				void onboardingService.runScenario(scenario.id, cancellation.token).catch(onUnexpectedError);
-			}
-		}));
+		this._register(
+			scheduleAtNextAnimationFrame(getWindow(button), () => {
+				if (
+					configurationService.getValue<boolean>(COMPARE_AGENTS_SHOW_SPOTLIGHT_SETTING) &&
+					!entitlementService.sentiment.hidden &&
+					!onboardingService.isPresenting.get() &&
+					resolveOnboardingTarget(getWindow(button), COMPARE_AGENTS_SPOTLIGHT_ID)?.element === button &&
+					onboardingService.shouldShowNudge(scenario.id)
+				) {
+					void onboardingService.runScenario(scenario.id, cancellation.token).catch(onUnexpectedError);
+				}
+			})
+		);
 	}
 }

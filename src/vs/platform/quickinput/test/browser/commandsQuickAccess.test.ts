@@ -19,7 +19,6 @@ import { NullTelemetryService } from '../../../telemetry/common/telemetryUtils.j
 import { AbstractCommandsQuickAccessProvider, ICommandQuickPick } from '../../browser/commandsQuickAccess.js';
 
 class TestCommandsQuickAccessProvider extends AbstractCommandsQuickAccessProvider {
-
 	commandPicks: ICommandQuickPick[] = [];
 
 	protected async getCommandPicks(): Promise<ICommandQuickPick[]> {
@@ -39,7 +38,7 @@ class TestCommandsQuickAccessProvider extends AbstractCommandsQuickAccessProvide
 		const picks = await this._getPicks(filter, disposables, CancellationToken.None);
 		disposables.dispose();
 		assert.ok(Array.isArray(picks));
-		return picks.map(pick => pick.type === 'separator' ? `--- ${pick.label}` : pick.commandId);
+		return picks.map(pick => (pick.type === 'separator' ? `--- ${pick.label}` : pick.commandId));
 	}
 }
 
@@ -48,7 +47,6 @@ function commandPick(commandId: string, label: string, description?: string): IC
 }
 
 suite('CommandsQuickAccess', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function createProvider(): TestCommandsQuickAccessProvider {
@@ -56,7 +54,16 @@ suite('CommandsQuickAccess', () => {
 		instantiationService.stub(IStorageService, disposables.add(new InMemoryStorageService()));
 		instantiationService.stub(IConfigurationService, new TestConfigurationService());
 		instantiationService.stub(ILogService, new NullLogService());
-		return disposables.add(new TestCommandsQuickAccessProvider({ showAlias: false }, instantiationService, new MockKeybindingService(), NullCommandService, NullTelemetryService, new TestDialogService()));
+		return disposables.add(
+			new TestCommandsQuickAccessProvider(
+				{ showAlias: false },
+				instantiationService,
+				new MockKeybindingService(),
+				NullCommandService,
+				NullTelemetryService,
+				new TestDialogService()
+			)
+		);
 	}
 
 	test('similar commands reflect added, removed and changed commands', async () => {
@@ -65,21 +72,24 @@ suite('CommandsQuickAccess', () => {
 		provider.commandPicks = [
 			commandPick('format', 'Format Document', 'Beautify the code'),
 			commandPick('prettify', 'Prettify JSON', 'Beautify beautify JSON'),
-			commandPick('wrap', 'Toggle Word Wrap'),
+			commandPick('wrap', 'Toggle Word Wrap')
 		];
 		const first = await provider.getPicks('beautify');
 
 		provider.commandPicks = [
 			commandPick('format', 'Format Document', 'Indent the code'),
 			commandPick('wrap', 'Toggle Word Wrap'),
-			commandPick('tidy', 'Tidy Markup', 'Beautify markup'),
+			commandPick('tidy', 'Tidy Markup', 'Beautify markup')
 		];
 		const second = await provider.getPicks('beautify');
 
-		assert.deepStrictEqual({ first, second }, {
-			first: ['--- similar commands', 'prettify'],
-			second: ['--- similar commands', 'tidy'],
-		});
+		assert.deepStrictEqual(
+			{ first, second },
+			{
+				first: ['--- similar commands', 'prettify'],
+				second: ['--- similar commands', 'tidy']
+			}
+		);
 	});
 
 	test('similar commands with equal scores are limited in command order', async () => {
@@ -92,9 +102,12 @@ suite('CommandsQuickAccess', () => {
 		provider.commandPicks = createPicks([6, 1, 2, 3, 4, 5]);
 		const second = await provider.getPicks('beautify');
 
-		assert.deepStrictEqual({ first, second }, {
-			first: ['--- similar commands', 'command1', 'command2', 'command3', 'command4', 'command5'],
-			second: ['--- similar commands', 'command1', 'command2', 'command3', 'command4', 'command6'],
-		});
+		assert.deepStrictEqual(
+			{ first, second },
+			{
+				first: ['--- similar commands', 'command1', 'command2', 'command3', 'command4', 'command5'],
+				second: ['--- similar commands', 'command1', 'command2', 'command3', 'command4', 'command6']
+			}
+		);
 	});
 });

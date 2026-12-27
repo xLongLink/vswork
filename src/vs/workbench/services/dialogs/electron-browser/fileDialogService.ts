@@ -5,7 +5,14 @@
 
 import { SaveDialogOptions, OpenDialogOptions } from '../../../../base/parts/sandbox/common/electronTypes.js';
 import { IHostService } from '../../host/browser/host.js';
-import { IPickAndOpenOptions, ISaveDialogOptions, IOpenDialogOptions, IFileDialogService, IDialogService, INativeOpenDialogOptions } from '../../../../platform/dialogs/common/dialogs.js';
+import {
+	IPickAndOpenOptions,
+	ISaveDialogOptions,
+	IOpenDialogOptions,
+	IFileDialogService,
+	IDialogService,
+	INativeOpenDialogOptions
+} from '../../../../platform/dialogs/common/dialogs.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IHistoryService } from '../../history/common/history.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
@@ -30,7 +37,6 @@ import { getActiveWindow } from '../../../../base/browser/dom.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 
 export class FileDialogService extends AbstractFileDialogService implements IFileDialogService {
-
 	constructor(
 		@IHostService hostService: IHostService,
 		@IWorkspaceContextService contextService: IWorkspaceContextService,
@@ -52,8 +58,26 @@ export class FileDialogService extends AbstractFileDialogService implements IFil
 		@ILogService logService: ILogService,
 		@IRemoteAgentService remoteAgentService: IRemoteAgentService
 	) {
-		super(hostService, contextService, historyService, environmentService, instantiationService,
-			configurationService, fileService, openerService, dialogService, languageService, workspacesService, labelService, pathService, commandService, editorService, codeEditorService, logService, remoteAgentService);
+		super(
+			hostService,
+			contextService,
+			historyService,
+			environmentService,
+			instantiationService,
+			configurationService,
+			fileService,
+			openerService,
+			dialogService,
+			languageService,
+			workspacesService,
+			labelService,
+			pathService,
+			commandService,
+			editorService,
+			codeEditorService,
+			logService,
+			remoteAgentService
+		);
 	}
 
 	private toNativeOpenDialogOptions(options: IPickAndOpenOptions): INativeOpenDialogOptions {
@@ -65,13 +89,13 @@ export class FileDialogService extends AbstractFileDialogService implements IFil
 	}
 
 	private shouldUseSimplified(schema: string): { useSimplified: boolean; isSetting: boolean } {
-		const setting = (this.configurationService.getValue('files.simpleDialog.enable') === true);
-		const newWindowSetting = (this.configurationService.getValue('window.openFilesInNewWindow') === 'on');
+		const setting = this.configurationService.getValue('files.simpleDialog.enable') === true;
+		const newWindowSetting = this.configurationService.getValue('window.openFilesInNewWindow') === 'on';
 		return {
 			// - Only real files can be shown in the native file picker
 			// - If the simple file dialog is enabled
 			// - driver automation (like smoke tests) can use the simple file dialog but not native
-			useSimplified: ((schema !== Schemas.file) && (schema !== Schemas.vscodeUserData)) || setting || !!this.environmentService.enableSmokeTestDriver,
+			useSimplified: (schema !== Schemas.file && schema !== Schemas.vscodeUserData) || setting || !!this.environmentService.enableSmokeTestDriver,
 			isSetting: newWindowSetting
 		};
 	}
@@ -181,9 +205,7 @@ export class FileDialogService extends AbstractFileDialogService implements IFil
 			return this.showOpenDialogSimplified(schema, options);
 		}
 
-		options.defaultUri ??= options.canSelectFolders && !options.canSelectFiles
-			? await this.defaultFolderPath(schema)
-			: await this.defaultFilePath(schema);
+		options.defaultUri ??= options.canSelectFolders && !options.canSelectFiles ? await this.defaultFolderPath(schema) : await this.defaultFilePath(schema);
 
 		const newOptions: OpenDialogOptions & { properties: string[] } & INativeHostOptions = {
 			title: options.title,

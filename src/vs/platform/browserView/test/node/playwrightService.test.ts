@@ -22,9 +22,11 @@ suite('PlaywrightService', () => {
 			createGroup: async (_filter, targetContext) => {
 				targetContexts.push(targetContext.session);
 				throw new Error('stop after group creation');
-			},
+			}
 		});
-		const service = store.add(new PlaywrightService(1, true, groups, new NullLogService(), upcastPartial<IAgentNetworkFilterService>({}), NullTelemetryService));
+		const service = store.add(
+			new PlaywrightService(1, true, groups, new NullLogService(), upcastPartial<IAgentNetworkFilterService>({}), NullTelemetryService)
+		);
 
 		await service.setSessionNetwork('chat', { authority: 'host' });
 		await assert.rejects(service.getSummary('chat', 'page'));
@@ -33,7 +35,7 @@ suite('PlaywrightService', () => {
 
 		assert.deepStrictEqual(targetContexts, [
 			{ scope: 'agent', affinity: 'chat', network: { authority: 'host' } },
-			{ scope: 'agent', affinity: 'chat', network: undefined },
+			{ scope: 'agent', affinity: 'chat', network: undefined }
 		]);
 	});
 });

@@ -23,13 +23,7 @@ const SURVEY_ID = 'copilot-local-switch-v1';
 const PROMPTED_STORAGE_KEY = `chat.harnessSwitchFeedbackSurvey.${SURVEY_ID}.prompted`;
 const STEP_COUNT = 1;
 
-const REASON_IDS = new Set([
-	'preferLocal',
-	'missingFeature',
-	'performance',
-	'reliability',
-	'other',
-]);
+const REASON_IDS = new Set(['preferLocal', 'missingFeature', 'performance', 'reliability', 'other']);
 
 export interface IChatHarnessSwitchFeedbackSurveyContext {
 	readonly mode: CopilotHarnessIntroductionMode;
@@ -73,9 +67,21 @@ type ChatHarnessSwitchFeedbackSurveyClassification = {
 	fromHarness: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The harness selected before the switch.' };
 	toHarness: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The harness selected after the switch.' };
 	surface: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the harness picker was in the sidebar or editor.' };
-	chatSessionId: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The random identifier of the chat session represented by the picker, when available.' };
-	sessionType: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The telemetry-safe chat session type represented by the picker, when available.' };
-	harness: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'The underlying Agent Host harness represented by the picker, when applicable.' };
+	chatSessionId: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The random identifier of the chat session represented by the picker, when available.';
+	};
+	sessionType: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The telemetry-safe chat session type represented by the picker, when available.';
+	};
+	harness: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'The underlying Agent Host harness represented by the picker, when applicable.';
+	};
 	owner: 'justschen';
 	comment: 'Tracks the Copilot-to-Local exit survey lifecycle and predefined switch reasons.';
 };
@@ -90,7 +96,6 @@ export interface IChatHarnessSwitchFeedbackSurveyService {
 }
 
 export class ChatHarnessSwitchFeedbackSurveyService extends Disposable implements IChatHarnessSwitchFeedbackSurveyService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private state: IChatHarnessSwitchFeedbackSurveyState | undefined;
@@ -99,21 +104,25 @@ export class ChatHarnessSwitchFeedbackSurveyService extends Disposable implement
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IStorageService private readonly storageService: IStorageService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService,
+		@IChatWidgetService private readonly chatWidgetService: IChatWidgetService
 	) {
 		super();
-		this._register(this.chatWidgetService.onDidRemoveWidget(widget => {
-			if (this.state?.input === widget.inputPart || this.state?.input === widget.input) {
-				this.state = undefined;
-			}
-		}));
+		this._register(
+			this.chatWidgetService.onDidRemoveWidget(widget => {
+				if (this.state?.input === widget.inputPart || this.state?.input === widget.input) {
+					this.state = undefined;
+				}
+			})
+		);
 	}
 
 	prompt(inputUri: URI, context: IChatHarnessSwitchFeedbackSurveyContext): void {
-		if (!this.configurationService.getValue<boolean>(ChatConfiguration.HarnessSwitchFeedbackSurveyEnabled)
-			|| !this.isFeedbackUiEnabled()
-			|| this.state
-			|| this.storageService.getBoolean(PROMPTED_STORAGE_KEY, StorageScope.APPLICATION, false)) {
+		if (
+			!this.configurationService.getValue<boolean>(ChatConfiguration.HarnessSwitchFeedbackSurveyEnabled) ||
+			!this.isFeedbackUiEnabled() ||
+			this.state ||
+			this.storageService.getBoolean(PROMPTED_STORAGE_KEY, StorageScope.APPLICATION, false)
+		) {
 			return;
 		}
 
@@ -129,34 +138,40 @@ export class ChatHarnessSwitchFeedbackSurveyService extends Disposable implement
 			input: widget.input,
 			carouselKey,
 			dimensions: context,
-			submitted: false,
+			submitted: false
 		};
 		const carousel: IChatQuestionCarousel = {
 			kind: 'questionCarousel',
 			resolveId: carouselKey,
 			allowSkip: true,
-			questions: this.getQuestions(),
+			questions: this.getQuestions()
 		};
 		this.state = state;
 
 		widget.input.renderQuestionCarousel(carousel, undefined, {
 			shouldAutoFocus: true,
 			shouldAutoSelectFirstOption: false,
-			dismissLabel: localize('chat.harnessSwitchFeedbackSurvey.dismiss', "Dismiss Survey"),
+			dismissLabel: localize('chat.harnessSwitchFeedbackSurvey.dismiss', 'Dismiss Survey'),
 			submissionAcknowledgement: {
-				message: localize('chat.harnessSwitchFeedbackSurvey.acknowledgement', "Thanks, your feedback has been recorded."),
-				description: new MarkdownString(localize('chat.harnessSwitchFeedbackSurvey.feedbackLink', "Have specific feedback? [Share it on GitHub]({0}).", 'https://github.com/microsoft/vscode/issues')),
-				dismissLabel: localize('chat.harnessSwitchFeedbackSurvey.dismissAcknowledgement', "Dismiss Feedback Acknowledgement"),
-				onDidDismiss: () => this.dismissAcknowledgement(instanceId),
+				message: localize('chat.harnessSwitchFeedbackSurvey.acknowledgement', 'Thanks, your feedback has been recorded.'),
+				description: new MarkdownString(
+					localize(
+						'chat.harnessSwitchFeedbackSurvey.feedbackLink',
+						'Have specific feedback? [Share it on GitHub]({0}).',
+						'https://github.com/microsoft/vscode/issues'
+					)
+				),
+				dismissLabel: localize('chat.harnessSwitchFeedbackSurvey.dismissAcknowledgement', 'Dismiss Feedback Acknowledgement'),
+				onDidDismiss: () => this.dismissAcknowledgement(instanceId)
 			},
-			onDidDismiss: answers => state.draftAnswers = new Map(answers),
+			onDidDismiss: answers => (state.draftAnswers = new Map(answers)),
 			onSubmit: answers => {
 				if (answers) {
 					this.submit(instanceId, answers);
 				} else {
 					this.dismiss(instanceId);
 				}
-			},
+			}
 		});
 
 		this.storageService.store(PROMPTED_STORAGE_KEY, true, StorageScope.APPLICATION, StorageTarget.USER);
@@ -164,20 +179,34 @@ export class ChatHarnessSwitchFeedbackSurveyService extends Disposable implement
 	}
 
 	private getQuestions(): IChatQuestion[] {
-		return [{
-			id: 'reason',
-			type: 'singleSelect',
-			title: localize('chat.harnessSwitchFeedbackSurvey.reason', "Why did you switch harnesses?"),
-			options: [
-				{ id: 'preferLocal', label: localize('chat.harnessSwitchFeedbackSurvey.reason.preferLocal', "I prefer the Local experience"), value: 'preferLocal' },
-				{ id: 'missingFeature', label: localize('chat.harnessSwitchFeedbackSurvey.reason.missingFeature', "A feature I need was unavailable"), value: 'missingFeature' },
-				{ id: 'performance', label: localize('chat.harnessSwitchFeedbackSurvey.reason.performance', "Copilot was too slow"), value: 'performance' },
-				{ id: 'reliability', label: localize('chat.harnessSwitchFeedbackSurvey.reason.reliability', "Copilot did not work as expected"), value: 'reliability' },
-				{ id: 'other', label: localize('chat.harnessSwitchFeedbackSurvey.reason.other', "Something else"), value: 'other' },
-			],
-			allowFreeformInput: false,
-			required: true,
-		}];
+		return [
+			{
+				id: 'reason',
+				type: 'singleSelect',
+				title: localize('chat.harnessSwitchFeedbackSurvey.reason', 'Why did you switch harnesses?'),
+				options: [
+					{
+						id: 'preferLocal',
+						label: localize('chat.harnessSwitchFeedbackSurvey.reason.preferLocal', 'I prefer the Local experience'),
+						value: 'preferLocal'
+					},
+					{
+						id: 'missingFeature',
+						label: localize('chat.harnessSwitchFeedbackSurvey.reason.missingFeature', 'A feature I need was unavailable'),
+						value: 'missingFeature'
+					},
+					{ id: 'performance', label: localize('chat.harnessSwitchFeedbackSurvey.reason.performance', 'Copilot was too slow'), value: 'performance' },
+					{
+						id: 'reliability',
+						label: localize('chat.harnessSwitchFeedbackSurvey.reason.reliability', 'Copilot did not work as expected'),
+						value: 'reliability'
+					},
+					{ id: 'other', label: localize('chat.harnessSwitchFeedbackSurvey.reason.other', 'Something else'), value: 'other' }
+				],
+				allowFreeformInput: false,
+				required: true
+			}
+		];
 	}
 
 	private submit(instanceId: string, answers: ReadonlyMap<string, IChatQuestionAnswerValue>): void {
@@ -213,7 +242,8 @@ export class ChatHarnessSwitchFeedbackSurveyService extends Disposable implement
 
 	private reportAnswers(state: IChatHarnessSwitchFeedbackSurveyState, answers: ReadonlyMap<string, IChatQuestionAnswerValue>): void {
 		const reason = answers.get('reason');
-		const reasonAnswer = typeof reason === 'object' && reason !== null && hasKey(reason, { selectedValue: true }) ? reason as IChatSingleSelectAnswer : undefined;
+		const reasonAnswer =
+			typeof reason === 'object' && reason !== null && hasKey(reason, { selectedValue: true }) ? (reason as IChatSingleSelectAnswer) : undefined;
 		const answerId = reasonAnswer?.selectedValue;
 		if (answerId && REASON_IDS.has(answerId) && answerId !== state.reportedReason) {
 			state.reportedReason = answerId;
@@ -234,34 +264,38 @@ export class ChatHarnessSwitchFeedbackSurveyService extends Disposable implement
 	}
 
 	private isFeedbackUiEnabled(): boolean {
-		return this.configurationService.getValue<boolean>(FEEDBACK_ENABLED_CONFIG) !== false
-			&& telemetryLevelEnabled(this.telemetryService, TelemetryLevel.USAGE);
+		return (
+			this.configurationService.getValue<boolean>(FEEDBACK_ENABLED_CONFIG) !== false && telemetryLevelEnabled(this.telemetryService, TelemetryLevel.USAGE)
+		);
 	}
 
 	private report(
 		state: IChatHarnessSwitchFeedbackSurveyState,
 		kind: ChatHarnessSwitchFeedbackSurveyEvent['kind'],
-		details: Partial<Pick<ChatHarnessSwitchFeedbackSurveyEvent, 'stepId' | 'stepIndex' | 'answerId'>> = {},
+		details: Partial<Pick<ChatHarnessSwitchFeedbackSurveyEvent, 'stepId' | 'stepIndex' | 'answerId'>> = {}
 	): void {
 		if (!this.isFeedbackUiEnabled()) {
 			return;
 		}
 
-		this.telemetryService.publicLog2<ChatHarnessSwitchFeedbackSurveyEvent, ChatHarnessSwitchFeedbackSurveyClassification>('chatHarnessSwitchFeedbackSurvey', {
-			kind,
-			surveyId: SURVEY_ID,
-			surveyInstanceId: state.instanceId,
-			stepCount: STEP_COUNT,
-			stepId: details.stepId,
-			stepIndex: details.stepIndex,
-			answerId: details.answerId,
-			mode: state.dimensions.mode,
-			surface: state.dimensions.surface,
-			chatSessionId: state.dimensions.chatSessionId,
-			sessionType: state.dimensions.sessionType,
-			harness: state.dimensions.harness,
-			fromHarness: 'copilot',
-			toHarness: 'local',
-		});
+		this.telemetryService.publicLog2<ChatHarnessSwitchFeedbackSurveyEvent, ChatHarnessSwitchFeedbackSurveyClassification>(
+			'chatHarnessSwitchFeedbackSurvey',
+			{
+				kind,
+				surveyId: SURVEY_ID,
+				surveyInstanceId: state.instanceId,
+				stepCount: STEP_COUNT,
+				stepId: details.stepId,
+				stepIndex: details.stepIndex,
+				answerId: details.answerId,
+				mode: state.dimensions.mode,
+				surface: state.dimensions.surface,
+				chatSessionId: state.dimensions.chatSessionId,
+				sessionType: state.dimensions.sessionType,
+				harness: state.dimensions.harness,
+				fromHarness: 'copilot',
+				toHarness: 'local'
+			}
+		);
 	}
 }

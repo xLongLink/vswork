@@ -33,7 +33,7 @@ suite('MobileMultiDiffView', () => {
 				modifiedURI,
 				identical: false,
 				added: 1,
-				removed: 1,
+				removed: 1
 			});
 		}
 
@@ -76,9 +76,11 @@ suite('MobileMultiDiffView', () => {
 			appendChildCount++;
 			return originalAppendChild.call(this, node) as T;
 		};
-		store.add(toDisposable(() => {
-			virtualContent.appendChild = originalAppendChild;
-		}));
+		store.add(
+			toDisposable(() => {
+				virtualContent.appendChild = originalAppendChild;
+			})
+		);
 
 		scrollWrapper.scrollTop = scrollWrapper.scrollHeight;
 		scrollWrapper.dispatchEvent(new Event('scroll'));
@@ -105,7 +107,7 @@ suite('MobileMultiDiffView', () => {
 		const modifiedURI = URI.parse('inmemory://modified/src/toggle.ts');
 		const files = new Map<string, string>([
 			[originalURI.toString(), 'export const value = 1;\n'],
-			[modifiedURI.toString(), 'export const value = 2;\n'],
+			[modifiedURI.toString(), 'export const value = 2;\n']
 		]);
 
 		const textFileService = {
@@ -125,15 +127,25 @@ suite('MobileMultiDiffView', () => {
 		document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
 
-		const view = store.add(new MobileMultiDiffView(container, {
-			diffs: [{
-				originalURI,
-				modifiedURI,
-				identical: false,
-				added: 1,
-				removed: 1,
-			}]
-		}, textFileService, fileService, languageService));
+		const view = store.add(
+			new MobileMultiDiffView(
+				container,
+				{
+					diffs: [
+						{
+							originalURI,
+							modifiedURI,
+							identical: false,
+							added: 1,
+							removed: 1
+						}
+					]
+				},
+				textFileService,
+				fileService,
+				languageService
+			)
+		);
 
 		const section = container.querySelector('.mobile-multi-diff-file-section') as HTMLElement | null;
 		assert.ok(section, 'file section should exist');
@@ -166,7 +178,7 @@ suite('MobileMultiDiffView', () => {
 		const modifiedText = Array.from({ length: lineCount }, (_, i) => `export const fileValue${i} = ${i + 1000};`).join('\n');
 		const files = new Map<string, string>([
 			[originalURI.toString(), originalText],
-			[modifiedURI.toString(), modifiedText],
+			[modifiedURI.toString(), modifiedText]
 		]);
 
 		const textFileService = {
@@ -186,15 +198,25 @@ suite('MobileMultiDiffView', () => {
 		document.body.appendChild(container);
 		store.add(toDisposable(() => container.remove()));
 
-		const view = store.add(new MobileMultiDiffView(container, {
-			diffs: [{
-				originalURI,
-				modifiedURI,
-				identical: false,
-				added: lineCount,
-				removed: lineCount,
-			}]
-		}, textFileService, fileService, languageService));
+		const view = store.add(
+			new MobileMultiDiffView(
+				container,
+				{
+					diffs: [
+						{
+							originalURI,
+							modifiedURI,
+							identical: false,
+							added: lineCount,
+							removed: lineCount
+						}
+					]
+				},
+				textFileService,
+				fileService,
+				languageService
+			)
+		);
 		await waitForCondition(() => container.querySelectorAll('.mobile-diff-line').length > 0, 'loaded file should render visible rows');
 
 		const renderedRows = container.querySelectorAll('.mobile-diff-line').length;
@@ -208,7 +230,10 @@ suite('MobileMultiDiffView', () => {
 		assert.ok(scrollWrapper, 'scroll wrapper should exist');
 		scrollWrapper.scrollTop = 1200;
 		scrollWrapper.dispatchEvent(new Event('scroll'));
-		await waitForCondition(() => container.querySelector('.mobile-multi-diff-file-content-inner') === bodyInner, 'scrolling should keep the same body wrapper');
+		await waitForCondition(
+			() => container.querySelector('.mobile-multi-diff-file-content-inner') === bodyInner,
+			'scrolling should keep the same body wrapper'
+		);
 
 		const renderedRowsAfterScroll = container.querySelectorAll('.mobile-diff-line').length;
 		assert.ok(renderedRowsAfterScroll < lineCount * 2, 'scrolling should keep rendering only the visible diff rows');
@@ -233,7 +258,7 @@ suite('MobileMultiDiffView', () => {
 				modifiedURI,
 				identical: false,
 				added: lineCount,
-				removed: lineCount,
+				removed: lineCount
 			});
 		}
 
@@ -259,7 +284,10 @@ suite('MobileMultiDiffView', () => {
 		const view = store.add(new MobileMultiDiffView(container, { diffs }, textFileService, fileService, languageService));
 		await waitForCondition(() => container.querySelectorAll('.mobile-diff-line').length > 0, 'first file should load before prefetching near its boundary');
 
-		assert.ok(readUris.some(uri => uri.includes('prefetch0.ts')), 'opening should read the first file');
+		assert.ok(
+			readUris.some(uri => uri.includes('prefetch0.ts')),
+			'opening should read the first file'
+		);
 		assert.ok(!readUris.some(uri => uri.includes('prefetch1.ts')), 'opening should not immediately prefetch the next large file');
 
 		const scrollWrapper = container.querySelector('.mobile-overlay-scroll') as HTMLElement | null;
@@ -268,7 +296,11 @@ suite('MobileMultiDiffView', () => {
 		scrollWrapper.dispatchEvent(new Event('scroll'));
 
 		await waitForCondition(() => readUris.some(uri => uri.includes('prefetch1.ts')), 'approaching a file boundary should prefetch the next file');
-		assert.strictEqual(container.querySelector('.mobile-multi-diff-file-section[data-index="1"]'), null, 'prefetching should not mount the next file section');
+		assert.strictEqual(
+			container.querySelector('.mobile-multi-diff-file-section[data-index="1"]'),
+			null,
+			'prefetching should not mount the next file section'
+		);
 		assert.ok(!readUris.some(uri => uri.includes('prefetch2.ts')), 'prefetching should stay bounded to the near file');
 
 		view.dispose();
@@ -289,7 +321,7 @@ suite('MobileMultiDiffView', () => {
 				modifiedURI,
 				identical: false,
 				added: 100,
-				removed: 100,
+				removed: 100
 			});
 		}
 
@@ -318,7 +350,10 @@ suite('MobileMultiDiffView', () => {
 		const view = store.add(new MobileMultiDiffView(container, { diffs }, textFileService, fileService, languageService));
 		await animationFrames(2);
 
-		assert.ok(readUris.some(uri => uri.includes('file0.ts')), 'opening the view should start loading the first file');
+		assert.ok(
+			readUris.some(uri => uri.includes('file0.ts')),
+			'opening the view should start loading the first file'
+		);
 
 		const scrollWrapper = container.querySelector('.mobile-overlay-scroll') as HTMLElement | null;
 		assert.ok(scrollWrapper, 'scroll wrapper should exist');
@@ -326,7 +361,10 @@ suite('MobileMultiDiffView', () => {
 		scrollWrapper.dispatchEvent(new Event('scroll'));
 		await animationFrames(3);
 
-		assert.ok(readUris.some(uri => uri.includes(`file${fileCount - 1}.ts`)), 'scrolling should start loading the newly visible file even while the first file is pending');
+		assert.ok(
+			readUris.some(uri => uri.includes(`file${fileCount - 1}.ts`)),
+			'scrolling should start loading the newly visible file even while the first file is pending'
+		);
 
 		view.dispose();
 		resolvePendingReads(pendingReads, files);
@@ -347,7 +385,7 @@ suite('MobileMultiDiffView', () => {
 				modifiedURI,
 				identical: false,
 				added: 1000,
-				removed: 1000,
+				removed: 1000
 			});
 		}
 
@@ -419,7 +457,11 @@ async function waitForCondition(condition: () => boolean, message: string): Prom
 
 function assertEntryOrder(container: HTMLElement): void {
 	const indexes = Array.from(container.querySelectorAll('.mobile-multi-diff-body-entry'), element => Number((element as HTMLElement).dataset.entryIndex));
-	assert.deepStrictEqual(indexes, indexes.slice().sort((a, b) => a - b), 'rendered body entries should stay in document order');
+	assert.deepStrictEqual(
+		indexes,
+		indexes.slice().sort((a, b) => a - b),
+		'rendered body entries should stay in document order'
+	);
 }
 
 interface Deferred<T> {

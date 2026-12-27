@@ -25,7 +25,6 @@ import { IReconnectionTaskData } from '../../../tasks/browser/terminalTaskSystem
 import { isString } from '../../../../../base/common/types.js';
 import type { IMarker as IXtermMarker } from '@xterm/xterm';
 
-
 export function getTaskDefinition(id: string) {
 	const idx = id.indexOf(': ');
 	const taskType = id.substring(0, idx);
@@ -36,7 +35,6 @@ export function getTaskDefinition(id: string) {
 	}
 
 	return { taskLabel, taskType };
-
 }
 
 export function getTaskRepresentation(task: IConfiguredTask | Task): string {
@@ -71,7 +69,14 @@ export function tasksMatch(a: Task, b: Task): boolean {
 	return a._id === b._id;
 }
 
-export async function getTaskForTool(id: string | undefined, taskDefinition: { taskLabel?: string; taskType?: string }, workspaceFolder: string, configurationService: IConfigurationService, taskService: ITaskService, allowParentTask?: boolean): Promise<Task | undefined> {
+export async function getTaskForTool(
+	id: string | undefined,
+	taskDefinition: { taskLabel?: string; taskType?: string },
+	workspaceFolder: string,
+	configurationService: IConfigurationService,
+	taskService: ITaskService,
+	allowParentTask?: boolean
+): Promise<Task | undefined> {
 	let index = 0;
 	let task: IConfiguredTask | undefined;
 	const workspaceFolderToTaskMap = await taskService.getWorkspaceTasks();
@@ -89,8 +94,10 @@ export async function getTaskForTool(id: string | undefined, taskDefinition: { t
 			continue;
 		}
 
-		if ((configTask.type && taskDefinition.taskType ? configTask.type === taskDefinition.taskType : true) &&
-			((getTaskRepresentation(configTask) === taskDefinition?.taskLabel) || (id === configTask.label))) {
+		if (
+			(configTask.type && taskDefinition.taskType ? configTask.type === taskDefinition.taskType : true) &&
+			(getTaskRepresentation(configTask) === taskDefinition?.taskLabel || id === configTask.label)
+		) {
 			task = configTask;
 			break;
 		} else if (!configTask.label && id === `${configTask.type}: ${index}`) {
@@ -117,7 +124,10 @@ export async function getTaskForTool(id: string | undefined, taskDefinition: { t
 	}
 	const configuringTasks: IStringDictionary<ConfiguringTask> | undefined = tasksForWorkspace.configurations?.byIdentifier;
 	const configuredTask: ConfiguringTask | undefined = Object.values(configuringTasks ?? {}).find(t => {
-		return t.type === task.type && (t._label === task.label || t._label === `${task.type}: ${getTaskRepresentation(task)}` || t._label === getTaskRepresentation(task));
+		return (
+			t.type === task.type &&
+			(t._label === task.label || t._label === `${task.type}: ${getTaskRepresentation(task)}` || t._label === getTaskRepresentation(task))
+		);
 	});
 	let resolvedTask: Task | undefined;
 	if (configuredTask) {
@@ -155,17 +165,24 @@ export interface IConfiguredTask {
 	hide?: boolean;
 }
 
-export async function resolveDependencyTasks(parentTask: Task, workspaceFolder: string, configurationService: IConfigurationService, taskService: ITaskService): Promise<Task[] | undefined> {
+export async function resolveDependencyTasks(
+	parentTask: Task,
+	workspaceFolder: string,
+	configurationService: IConfigurationService,
+	taskService: ITaskService
+): Promise<Task[] | undefined> {
 	if (!parentTask.configurationProperties?.dependsOn) {
 		return undefined;
 	}
-	const dependencyTasks = await Promise.all(parentTask.configurationProperties.dependsOn.map(async (dep: ITaskDependency) => {
-		const depId: string | undefined = isString(dep.task) ? dep.task : dep.task?._key;
-		if (!depId) {
-			return undefined;
-		}
-		return await getTaskForTool(depId, { taskLabel: depId }, workspaceFolder, configurationService, taskService);
-	}));
+	const dependencyTasks = await Promise.all(
+		parentTask.configurationProperties.dependsOn.map(async (dep: ITaskDependency) => {
+			const depId: string | undefined = isString(dep.task) ? dep.task : dep.task?._key;
+			if (!depId) {
+				return undefined;
+			}
+			return await getTaskForTool(depId, { taskLabel: depId }, workspaceFolder, configurationService, taskService);
+		})
+	);
 	return dependencyTasks.filter((t: Task | undefined): t is Task => t !== undefined);
 }
 
@@ -184,20 +201,36 @@ export async function collectTerminalResults(
 	dependencyTasks?: Task[],
 	taskService?: ITaskService,
 	startMarkersByTerminalInstanceId?: Map<number, IXtermMarker | undefined>
-): Promise<Array<{
-	name: string;
-	output: string;
-	resources?: ILinkLocation[];
-	pollDurationMs: number;
-	state: OutputMonitorState;
-	inputToolManualAcceptCount: number;
-	inputToolManualRejectCount: number;
-	inputToolManualChars: number;
-	inputToolManualShownCount: number;
-	inputToolFreeFormInputShownCount: number;
-	inputToolFreeFormInputCount: number;
-}>> {
-	const results: Array<{ state: OutputMonitorState; name: string; output: string; resources?: ILinkLocation[]; pollDurationMs: number; inputToolManualAcceptCount: number; inputToolManualRejectCount: number; inputToolManualChars: number; inputToolAutoAcceptCount: number; inputToolAutoChars: number; inputToolManualShownCount: number; inputToolFreeFormInputCount: number; inputToolFreeFormInputShownCount: number }> = [];
+): Promise<
+	Array<{
+		name: string;
+		output: string;
+		resources?: ILinkLocation[];
+		pollDurationMs: number;
+		state: OutputMonitorState;
+		inputToolManualAcceptCount: number;
+		inputToolManualRejectCount: number;
+		inputToolManualChars: number;
+		inputToolManualShownCount: number;
+		inputToolFreeFormInputShownCount: number;
+		inputToolFreeFormInputCount: number;
+	}>
+> {
+	const results: Array<{
+		state: OutputMonitorState;
+		name: string;
+		output: string;
+		resources?: ILinkLocation[];
+		pollDurationMs: number;
+		inputToolManualAcceptCount: number;
+		inputToolManualRejectCount: number;
+		inputToolManualChars: number;
+		inputToolAutoAcceptCount: number;
+		inputToolAutoChars: number;
+		inputToolManualShownCount: number;
+		inputToolFreeFormInputCount: number;
+		inputToolFreeFormInputShownCount: number;
+	}> = [];
 	if (token.isCancellationRequested) {
 		return results;
 	}
@@ -216,10 +249,8 @@ export async function collectTerminalResults(
 	const terminalNames = terminals.map(t => t.shellLaunchConfig.name ?? t.title ?? 'unknown');
 	progress.report({ message: new MarkdownString(`Checking output for ${terminalNames.map(n => `\`${n}\``).join(', ')}`) });
 
-	const terminalPromises = terminals.map(async (instance) => {
-		const startMarker = startMarkersByTerminalInstanceId
-			? startMarkersByTerminalInstanceId.get(instance.instanceId)
-			: instance.registerMarker();
+	const terminalPromises = terminals.map(async instance => {
+		const startMarker = startMarkersByTerminalInstanceId ? startMarkersByTerminalInstanceId.get(instance.instanceId) : instance.registerMarker();
 		let terminalTask = task;
 
 		// For composite tasks, find the actual dependency task running in this terminal
@@ -243,7 +274,7 @@ export async function collectTerminalResults(
 		}
 
 		const execution: IExecution = {
-			getOutput: (marker) => getOutput(instance, marker ?? startMarker) ?? '',
+			getOutput: marker => getOutput(instance, marker ?? startMarker) ?? '',
 			task: terminalTask,
 			isActive: isActive ? () => isActive(terminalTask) : undefined,
 			instance,
@@ -266,11 +297,17 @@ export async function collectTerminalResults(
 
 		try {
 			const hasProblemMatchers = terminalTask.configurationProperties.problemMatchers && terminalTask.configurationProperties.problemMatchers.length > 0;
-			const outputMonitor = disposableStore.add(instantiationService.createInstance(OutputMonitor, execution, hasProblemMatchers ? taskProblemPollFn : undefined, invocationContext, token, task._label));
-			await Promise.race([
-				Event.toPromise(outputMonitor.onDidFinishCommand),
-				Event.toPromise(token.onCancellationRequested as Event<unknown>)
-			]);
+			const outputMonitor = disposableStore.add(
+				instantiationService.createInstance(
+					OutputMonitor,
+					execution,
+					hasProblemMatchers ? taskProblemPollFn : undefined,
+					invocationContext,
+					token,
+					task._label
+				)
+			);
+			await Promise.race([Event.toPromise(outputMonitor.onDidFinishCommand), Event.toPromise(token.onCancellationRequested as Event<unknown>)]);
 			const pollingResult = outputMonitor.pollingResult;
 			return {
 				name: instance.shellLaunchConfig.name ?? instance.title ?? 'unknown',
@@ -285,7 +322,7 @@ export async function collectTerminalResults(
 				inputToolAutoChars: outputMonitor.outputMonitorTelemetryCounters.inputToolAutoChars ?? 0,
 				inputToolManualShownCount: outputMonitor.outputMonitorTelemetryCounters.inputToolManualShownCount ?? 0,
 				inputToolFreeFormInputShownCount: outputMonitor.outputMonitorTelemetryCounters.inputToolFreeFormInputShownCount ?? 0,
-				inputToolFreeFormInputCount: outputMonitor.outputMonitorTelemetryCounters.inputToolFreeFormInputCount ?? 0,
+				inputToolFreeFormInputCount: outputMonitor.outputMonitorTelemetryCounters.inputToolFreeFormInputCount ?? 0
 			};
 		} finally {
 			startMarker?.dispose();
@@ -324,29 +361,43 @@ export async function taskProblemPollFn(execution: IExecution, token: Cancellati
 					const marker = markers[i];
 					resultResources.push({
 						uri,
-						range: marker.startLineNumber !== undefined && marker.startColumn !== undefined && marker.endLineNumber !== undefined && marker.endColumn !== undefined
-							? new Range(marker.startLineNumber, marker.startColumn, marker.endLineNumber, marker.endColumn)
-							: undefined
+						range:
+							marker.startLineNumber !== undefined &&
+							marker.startColumn !== undefined &&
+							marker.endLineNumber !== undefined &&
+							marker.endColumn !== undefined
+								? new Range(marker.startLineNumber, marker.startColumn, marker.endLineNumber, marker.endColumn)
+								: undefined
 					});
 					const message = marker.message ?? '';
-					problemList.push(`Problem: ${message} in ${uri.fsPath} coming from ${owner} starting on line ${marker.startLineNumber}${marker.startColumn ? `, column ${marker.startColumn} and ending on line ${marker.endLineNumber}${marker.endColumn ? `, column ${marker.endColumn}` : ''}` : ''}`);
+					problemList.push(
+						`Problem: ${message} in ${uri.fsPath} coming from ${owner} starting on line ${marker.startLineNumber}${marker.startColumn ? `, column ${marker.startColumn} and ending on line ${marker.endLineNumber}${marker.endColumn ? `, column ${marker.endColumn}` : ''}` : ''}`
+					);
 				}
 			}
 			if (problemList.length === 0) {
-				const lastTenLines = execution.getOutput().split('\n').filter(line => line !== '').slice(-10).join('\n');
+				const lastTenLines = execution
+					.getOutput()
+					.split('\n')
+					.filter(line => line !== '')
+					.slice(-10)
+					.join('\n');
 				return {
 					state: OutputMonitorState.Idle,
-					output: `Task completed with output:\n${lastTenLines}`,
+					output: `Task completed with output:\n${lastTenLines}`
 				};
 			}
 			return {
 				state: OutputMonitorState.Idle,
 				output: problemList.join('\n'),
-				resources: resultResources,
+				resources: resultResources
 			};
 		}
 	}
 	throw new Error('Polling failed');
 }
 
-export interface ILinkLocation { uri: URI; range?: Range }
+export interface ILinkLocation {
+	uri: URI;
+	range?: Range;
+}

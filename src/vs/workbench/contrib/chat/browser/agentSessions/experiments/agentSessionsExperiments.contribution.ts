@@ -48,7 +48,7 @@ export class AgentSessionReadyContribution extends Disposable implements IWorkbe
 		@IAgentTitleBarStatusService private readonly agentTitleBarStatusService: IAgentTitleBarStatusService,
 		@IAgentSessionsService private readonly agentSessionsService: IAgentSessionsService,
 		@IAgentSessionProjectionService private readonly agentSessionProjectionService: IAgentSessionProjectionService,
-		@IChatEditingService private readonly chatEditingService: IChatEditingService,
+		@IChatEditingService private readonly chatEditingService: IChatEditingService
 	) {
 		super();
 
@@ -60,49 +60,59 @@ export class AgentSessionReadyContribution extends Disposable implements IWorkbe
 		}
 
 		// Monitor new widgets
-		this._register(this.chatWidgetService.onDidAddWidget(widget => {
-			if (widget.location === ChatAgentLocation.Chat) {
-				this._watchWidget(widget);
-			}
-		}));
+		this._register(
+			this.chatWidgetService.onDidAddWidget(widget => {
+				if (widget.location === ChatAgentLocation.Chat) {
+					this._watchWidget(widget);
+				}
+			})
+		);
 
-		this._register(this.chatWidgetService.onDidRemoveWidget(widget => {
-			if (widget === this._watchedWidget) {
-				this._watchedWidget = undefined;
-				this._widgetDisposables.clear();
-				this._clearEntriesWatcher();
-				this.agentTitleBarStatusService.exitSessionReadyMode();
-			}
-		}));
+		this._register(
+			this.chatWidgetService.onDidRemoveWidget(widget => {
+				if (widget === this._watchedWidget) {
+					this._watchedWidget = undefined;
+					this._widgetDisposables.clear();
+					this._clearEntriesWatcher();
+					this.agentTitleBarStatusService.exitSessionReadyMode();
+				}
+			})
+		);
 
 		// When projection mode exits, suppress session-ready for the same session
-		this._register(this.agentSessionProjectionService.onDidChangeProjectionMode(isActive => {
-			if (!isActive) {
-				// User explicitly exited projection - suppress re-showing session-ready for this session
-				this._suppressSessionReady = true;
-				this._clearEntriesWatcher();
-				this.agentTitleBarStatusService.exitSessionReadyMode();
-			}
-		}));
+		this._register(
+			this.agentSessionProjectionService.onDidChangeProjectionMode(isActive => {
+				if (!isActive) {
+					// User explicitly exited projection - suppress re-showing session-ready for this session
+					this._suppressSessionReady = true;
+					this._clearEntriesWatcher();
+					this.agentTitleBarStatusService.exitSessionReadyMode();
+				}
+			})
+		);
 
 		// Also watch for editing session changes - an editing session might be created after the chat is opened
-		this._register(autorun(reader => {
-			// Read the observable to track changes
-			this.chatEditingService.editingSessionsObs.read(reader);
-			// When editing sessions change, re-check the current session
-			const currentWidget = this.chatWidgetService.getAllWidgets().find(w => w.location === ChatAgentLocation.Chat);
-			if (currentWidget) {
-				this._checkSession(currentWidget.viewModel?.sessionResource);
-			}
-		}));
+		this._register(
+			autorun(reader => {
+				// Read the observable to track changes
+				this.chatEditingService.editingSessionsObs.read(reader);
+				// When editing sessions change, re-check the current session
+				const currentWidget = this.chatWidgetService.getAllWidgets().find(w => w.location === ChatAgentLocation.Chat);
+				if (currentWidget) {
+					this._checkSession(currentWidget.viewModel?.sessionResource);
+				}
+			})
+		);
 
 		// Watch for agent sessions model changes - sessions are resolved asynchronously
-		this._register(this.agentSessionsService.model.onDidChangeSessions(() => {
-			const currentWidget = this.chatWidgetService.getAllWidgets().find(w => w.location === ChatAgentLocation.Chat);
-			if (currentWidget) {
-				this._checkSession(currentWidget.viewModel?.sessionResource);
-			}
-		}));
+		this._register(
+			this.agentSessionsService.model.onDidChangeSessions(() => {
+				const currentWidget = this.chatWidgetService.getAllWidgets().find(w => w.location === ChatAgentLocation.Chat);
+				if (currentWidget) {
+					this._checkSession(currentWidget.viewModel?.sessionResource);
+				}
+			})
+		);
 	}
 
 	private _watchWidget(widget: IChatWidget): void {
@@ -114,9 +124,11 @@ export class AgentSessionReadyContribution extends Disposable implements IWorkbe
 		this._checkSession(widget.viewModel?.sessionResource);
 
 		// Watch for viewmodel changes
-		this._widgetDisposables.add(widget.onDidChangeViewModel(() => {
-			this._checkSession(widget.viewModel?.sessionResource);
-		}));
+		this._widgetDisposables.add(
+			widget.onDidChangeViewModel(() => {
+				this._checkSession(widget.viewModel?.sessionResource);
+			})
+		);
 	}
 
 	private _checkSession(sessionResource: URI | undefined): void {
@@ -235,9 +247,7 @@ export class AgentSessionReadyContribution extends Disposable implements IWorkbe
 		} else {
 			// Cloud/remote sessions: rely on changes array from the session
 			this._clearEntriesWatcher();
-			const changeCount = Array.isArray(session.changes)
-				? session.changes.filter(change => !!change.originalUri).length
-				: 0;
+			const changeCount = Array.isArray(session.changes) ? session.changes.filter(change => !!change.originalUri).length : 0;
 			hasPendingChanges = changeCount > 0;
 
 			if (hasPendingChanges && !this._suppressSessionReady) {
@@ -264,7 +274,7 @@ registerWorkbenchContribution2(AgentSessionReadyContribution.ID, AgentSessionRea
 // Register Agent Status as a menu item in the command center (alongside the search box, not replacing it)
 MenuRegistry.appendMenuItem(MenuId.CommandCenter, {
 	submenu: MenuId.AgentsTitleBarControlMenu,
-	title: localize('agentsControl', "Agents"),
+	title: localize('agentsControl', 'Agents'),
 	icon: Codicon.chatSparkle,
 	when: ContextKeyExpr.and(
 		ChatContextKeys.enabled,
@@ -278,15 +288,13 @@ MenuRegistry.appendMenuItem(MenuId.CommandCenter, {
 // Add to the global title bar if command center is disabled
 MenuRegistry.appendMenuItem(MenuId.TitleBar, {
 	submenu: MenuId.ChatTitleBarMenu,
-	title: localize('title4', "Chat"),
+	title: localize('title4', 'Chat'),
 	group: 'navigation',
 	icon: Codicon.chatSparkle,
 	when: ContextKeyExpr.and(
 		ChatContextKeys.supported,
-		ContextKeyExpr.and(
-			ChatContextKeys.Setup.hidden.negate(),
-		),
-		ContextKeyExpr.has('config.window.commandCenter').negate(),
+		ContextKeyExpr.and(ChatContextKeys.Setup.hidden.negate()),
+		ContextKeyExpr.has('config.window.commandCenter').negate()
 	),
 	order: 1
 });
@@ -295,7 +303,7 @@ MenuRegistry.appendMenuItem(MenuId.TitleBar, {
 MenuRegistry.appendMenuItem(MenuId.AgentsTitleBarControlMenu, {
 	command: {
 		id: 'workbench.action.chat.toggle',
-		title: localize('openChat', "Open Chat"),
+		title: localize('openChat', 'Open Chat')
 	},
 	when: ChatContextKeys.enabled,
 	group: 'a_open',
@@ -306,13 +314,10 @@ MenuRegistry.appendMenuItem(MenuId.AgentsTitleBarControlMenu, {
 MenuRegistry.appendMenuItem(MenuId.AgentsTitleBarControlMenu, {
 	command: {
 		id: `toggle.${ChatConfiguration.UnifiedAgentsBar}`,
-		title: localize('toggleAgentQuickInput', "Agent Quick Input (Experimental)"),
-		toggled: ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`),
+		title: localize('toggleAgentQuickInput', 'Agent Quick Input (Experimental)'),
+		toggled: ContextKeyExpr.has(`config.${ChatConfiguration.UnifiedAgentsBar}`)
 	},
-	when: ContextKeyExpr.and(
-		ChatContextKeys.enabled,
-		ProductQualityContext.notEqualsTo('stable')
-	),
+	when: ContextKeyExpr.and(ChatContextKeys.enabled, ProductQualityContext.notEqualsTo('stable')),
 	group: 'z_experimental',
 	order: 10
 });

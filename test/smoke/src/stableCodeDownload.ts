@@ -125,8 +125,8 @@ async function runChild(): Promise<void> {
 						}
 						void send({ type: 'progress', report });
 					},
-					error: error => void send({ type: 'error', message: String(error) }),
-				},
+					error: error => void send({ type: 'error', message: String(error) })
+				}
 			});
 			await send({ type: 'done', executable });
 			process.exit(0);

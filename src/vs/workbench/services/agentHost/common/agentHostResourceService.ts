@@ -25,15 +25,22 @@ import {
 	IPendingResourceRequest,
 	IResourceListResult,
 	IResourceReadResult,
-	LOCAL_AGENT_HOST_RESOURCE_IDENTITY,
+	LOCAL_AGENT_HOST_RESOURCE_IDENTITY
 } from '../../../../platform/agentHost/common/agentHostResourceService.js';
 import { getGlobalConfigurationValue } from '../../../../platform/configuration/common/globalConfigurationValue.js';
 import { normalizeRemoteAgentHostAddress } from '../../../../platform/agentHost/common/agentHostUri.js';
 import {
 	ContentEncoding,
 	DirectoryEntry,
-	ResourceCopyParams, ResourceDeleteParams, ResourceMkdirParams, ResourceMoveParams,
-	ResourceRequestParams, ResourceResolveParams, ResourceResolveResult, ResourceType, ResourceWriteParams,
+	ResourceCopyParams,
+	ResourceDeleteParams,
+	ResourceMkdirParams,
+	ResourceMoveParams,
+	ResourceRequestParams,
+	ResourceResolveParams,
+	ResourceResolveResult,
+	ResourceType,
+	ResourceWriteParams
 } from '../../../../platform/agentHost/common/state/protocol/commands.js';
 import { ROOT_STATE_URI } from '../../../../platform/agentHost/common/state/sessionState.js';
 import { ConfigurationTarget, IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
@@ -109,7 +116,7 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IFileService private readonly _fileService: IFileService,
 		@ITextModelService private readonly _textModelService: ITextModelService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 	}
@@ -119,7 +126,7 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 	async list(identity: AgentHostResourceIdentity, uri: URI): Promise<IResourceListResult> {
 		const normalized = normalizeResourceIdentity(identity);
 		const canonical = await this._canonicalize(uri);
-		if (!await this._isCovered(normalized, canonical, AgentHostPermissionMode.Read)) {
+		if (!(await this._isCovered(normalized, canonical, AgentHostPermissionMode.Read))) {
 			const entries = await this._getGrantedChildren(normalized, extUri.normalizePath(uri));
 			if (entries) {
 				return { entries };
@@ -133,8 +140,8 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 		return {
 			entries: (stat.children ?? []).map(c => ({
 				name: c.name,
-				type: c.isDirectory ? 'directory' : 'file',
-			})),
+				type: c.isDirectory ? 'directory' : 'file'
+			}))
 		};
 	}
 
@@ -155,9 +162,7 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 	async write(identity: AgentHostResourceIdentity, params: ResourceWriteParams): Promise<void> {
 		const uri = URI.parse(params.uri);
 		await this._gate(identity, uri, AgentHostPermissionMode.Write, { channel: ROOT_STATE_URI, uri: uri.toString(), write: true });
-		const buf = params.encoding === ContentEncoding.Base64
-			? decodeBase64(params.data)
-			: VSBuffer.fromString(params.data);
+		const buf = params.encoding === ContentEncoding.Base64 ? decodeBase64(params.data) : VSBuffer.fromString(params.data);
 		try {
 			if (params.createOnly) {
 				await this._fileService.createFile(uri, buf, { overwrite: false });
@@ -221,7 +226,7 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 			...(stat.size !== undefined ? { size: stat.size } : {}),
 			...(stat.mtime !== undefined ? { mtime: new Date(stat.mtime).toISOString() } : {}),
 			...(stat.ctime !== undefined ? { ctime: new Date(stat.ctime).toISOString() } : {}),
-			...(stat.etag ? { etag: stat.etag } : {}),
+			...(stat.etag ? { etag: stat.etag } : {})
 		};
 	}
 
@@ -253,10 +258,10 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 		const wantsWrite = params.write === true;
 		const wantsRead = params.read === true || !wantsWrite;
 
-		if (wantsRead && !await this._isCovered(normalized, canonical, AgentHostPermissionMode.Read)) {
+		if (wantsRead && !(await this._isCovered(normalized, canonical, AgentHostPermissionMode.Read))) {
 			await this._enqueue(normalized, canonical, lexical, AgentHostPermissionMode.Read);
 		}
-		if (wantsWrite && !await this._isCovered(normalized, canonical, AgentHostPermissionMode.Write)) {
+		if (wantsWrite && !(await this._isCovered(normalized, canonical, AgentHostPermissionMode.Write))) {
 			await this._enqueue(normalized, canonical, lexical, AgentHostPermissionMode.Write);
 		}
 	}
@@ -275,13 +280,13 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 		const lexical = extUri.normalizePath(uri);
 		const realpath = this._fileService.realpath(lexical).then(
 			real => real ?? lexical,
-			() => lexical,
+			() => lexical
 		);
 		this._inMemoryGrants.set(handle, {
 			identity: normalizeResourceIdentity(identity),
 			uri: lexical,
 			realpath,
-			mode: AgentHostAccessMode.Read,
+			mode: AgentHostAccessMode.Read
 		});
 		return toDisposable(() => this._inMemoryGrants.delete(handle));
 	}
@@ -314,13 +319,8 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 
 	// ---- internals ---------------------------------------------------------
 
-	private async _gate(
-		identity: AgentHostResourceIdentity,
-		uri: URI,
-		mode: AgentHostPermissionMode,
-		deniedRequest: ResourceRequestParams,
-	): Promise<void> {
-		if (!await this.check(identity, uri, mode)) {
+	private async _gate(identity: AgentHostResourceIdentity, uri: URI, mode: AgentHostPermissionMode, deniedRequest: ResourceRequestParams): Promise<void> {
+		if (!(await this.check(identity, uri, mode))) {
 			throw new AgentHostResourcePermissionError(deniedRequest);
 		}
 	}
@@ -374,7 +374,7 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 				return {
 					uri: uri.toString(),
 					type: ResourceType.File,
-					size,
+					size
 				};
 			} finally {
 				ref.dispose();
@@ -479,13 +479,12 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 			.filter(child => grantedChildren.has(extUri.joinPath(directory, child.name)))
 			.map(child => ({
 				name: child.name,
-				type: child.isDirectory ? 'directory' : 'file',
+				type: child.isDirectory ? 'directory' : 'file'
 			}));
 	}
 
 	private _enqueue(address: string, canonicalUri: URI, lexicalUri: URI, mode: AgentHostPermissionMode): Promise<void> {
-		const existing = this._pending.get().find(r =>
-			r.address === address && r.mode === mode && extUri.isEqual(r.uri, canonicalUri));
+		const existing = this._pending.get().find(r => r.address === address && r.mode === mode && extUri.isEqual(r.uri, canonicalUri));
 		if (existing) {
 			return existing.deferred.p;
 		}
@@ -503,22 +502,20 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 			deny: () => {
 				this._dropPending(request);
 				deferred.error(new CancellationError());
-			},
+			}
 		};
 		this._pending.set([...this._pending.get(), request], undefined);
 		return deferred.p;
 	}
 
 	private _resolve(request: IInternalPendingRequest, scope: 'memory' | 'persist'): void {
-		const accessMode = request.mode === AgentHostPermissionMode.Write
-			? AgentHostAccessMode.ReadWrite
-			: AgentHostAccessMode.Read;
+		const accessMode = request.mode === AgentHostPermissionMode.Write ? AgentHostAccessMode.ReadWrite : AgentHostAccessMode.Read;
 
 		this._inMemoryGrants.set(generateUuid(), {
 			identity: request.address,
 			uri: request.lexicalUri,
 			realpath: Promise.resolve(request.uri),
-			mode: accessMode,
+			mode: accessMode
 		});
 
 		if (scope === 'persist') {
@@ -539,10 +536,9 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 	}
 
 	private *_readPersistedGrants(address: string): Iterable<{ uri: URI; lexicalUri: URI; mode: AgentHostAccessMode }> {
-		const forAddress = getGlobalConfigurationValue<AgentHostPermissionsSetting>(
-			this._configurationService,
-			AgentHostLocalFilePermissionsSettingId,
-		)?.[address];
+		const forAddress = getGlobalConfigurationValue<AgentHostPermissionsSetting>(this._configurationService, AgentHostLocalFilePermissionsSettingId)?.[
+			address
+		];
 		if (!forAddress) {
 			return;
 		}
@@ -569,9 +565,7 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 	}
 
 	private async _persistGrant(address: string, uri: URI, lexicalUri: URI, mode: AgentHostPermissionMode): Promise<void> {
-		const requested: AgentHostAccessMode = mode === AgentHostPermissionMode.Write
-			? AgentHostAccessMode.ReadWrite
-			: AgentHostAccessMode.Read;
+		const requested: AgentHostAccessMode = mode === AgentHostPermissionMode.Write ? AgentHostAccessMode.ReadWrite : AgentHostAccessMode.Read;
 
 		for (const grant of this._readPersistedGrants(address)) {
 			const covers = grant.mode === AgentHostAccessMode.ReadWrite || requested === AgentHostAccessMode.Read;
@@ -595,11 +589,7 @@ export class AgentHostResourceService extends Disposable implements IAgentHostRe
 			forAddress[uriKey] = requested;
 		}
 
-		await this._configurationService.updateValue(
-			AgentHostLocalFilePermissionsSettingId,
-			{ ...value, [address]: forAddress },
-			target,
-		);
+		await this._configurationService.updateValue(AgentHostLocalFilePermissionsSettingId, { ...value, [address]: forAddress }, target);
 	}
 
 	private _inspectScopedSetting(): { target: ConfigurationTarget; value: AgentHostPermissionsSetting } {

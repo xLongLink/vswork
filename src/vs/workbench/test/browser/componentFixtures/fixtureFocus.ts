@@ -12,11 +12,11 @@ export function createFixtureUserInteractionService(overrideFocus = true, simula
 	if (overrideFocus) {
 		return new MockUserInteractionService(true, simulateHover);
 	}
-	return new class extends UserInteractionService {
+	return new (class extends UserInteractionService {
 		override createHoverTracker(element: Element, store: DisposableStore) {
 			return simulateHover ? constObservable(true) : super.createHoverTracker(element, store);
 		}
-	};
+	})();
 }
 
 export function applyFixtureFocus(overrideFocus: boolean, target: { focus(): void }): void {

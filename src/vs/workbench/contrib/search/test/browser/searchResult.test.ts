@@ -46,7 +46,6 @@ import { MatchImpl } from '../../browser/searchTreeModel/match.js';
 const lineOneRange = new OneLineRange(1, 0, 1);
 
 suite('SearchResult', () => {
-
 	let instantiationService: TestInstantiationService;
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -108,7 +107,8 @@ suite('SearchResult', () => {
 			'folder/file.txt',
 			aSearchResult(),
 			new TextSearchMatch('foo', new OneLineRange(1, 0, 3)),
-			new TextSearchMatch('bar', new OneLineRange(1, 5, 3)));
+			new TextSearchMatch('bar', new OneLineRange(1, 5, 3))
+		);
 
 		testObject.setSelectedMatch(testObject.matches()[0]);
 
@@ -120,7 +120,8 @@ suite('SearchResult', () => {
 			'folder/file.txt',
 			aSearchResult(),
 			new TextSearchMatch('foo', new OneLineRange(1, 0, 3)),
-			new TextSearchMatch('bar', new OneLineRange(1, 5, 3)));
+			new TextSearchMatch('bar', new OneLineRange(1, 5, 3))
+		);
 		const target = testObject.matches()[0];
 		testObject.remove(target);
 
@@ -134,7 +135,8 @@ suite('SearchResult', () => {
 			'folder/file.txt',
 			aSearchResult(),
 			new TextSearchMatch('foo', new OneLineRange(1, 0, 3)),
-			new TextSearchMatch('bar', new OneLineRange(1, 5, 3)));
+			new TextSearchMatch('bar', new OneLineRange(1, 5, 3))
+		);
 		const target = testObject.matches()[0];
 		testObject.setSelectedMatch(target);
 
@@ -142,10 +144,12 @@ suite('SearchResult', () => {
 	});
 
 	test('File Match: isSelected return false for un-selected match', function () {
-		const testObject = aFileMatch('folder/file.txt',
+		const testObject = aFileMatch(
+			'folder/file.txt',
 			aSearchResult(),
 			new TextSearchMatch('foo', new OneLineRange(1, 0, 3)),
-			new TextSearchMatch('bar', new OneLineRange(1, 5, 3)));
+			new TextSearchMatch('bar', new OneLineRange(1, 5, 3))
+		);
 		testObject.setSelectedMatch(testObject.matches()[0]);
 		assert.ok(!testObject.isMatchSelected(testObject.matches()[1]));
 	});
@@ -155,7 +159,8 @@ suite('SearchResult', () => {
 			'folder/file.txt',
 			aSearchResult(),
 			new TextSearchMatch('foo', new OneLineRange(1, 0, 3)),
-			new TextSearchMatch('bar', new OneLineRange(1, 5, 3)));
+			new TextSearchMatch('bar', new OneLineRange(1, 5, 3))
+		);
 		testObject.setSelectedMatch(testObject.matches()[0]);
 		testObject.setSelectedMatch(null);
 
@@ -167,14 +172,14 @@ suite('SearchResult', () => {
 			'folder/file.txt',
 			aSearchResult(),
 			new TextSearchMatch('foo', new OneLineRange(1, 0, 3)),
-			new TextSearchMatch('bar', new OneLineRange(1, 5, 3)));
+			new TextSearchMatch('bar', new OneLineRange(1, 5, 3))
+		);
 		testObject.setSelectedMatch(null);
 
 		assert.strictEqual(null, testObject.getSelectedMatch());
 	});
 
 	test('Match -> FileMatch -> SearchResult hierarchy exists', function () {
-
 		const searchModel = instantiationService.createInstance(SearchModelImpl);
 		store.add(searchModel);
 		const searchResult = instantiationService.createInstance(SearchResultImpl, searchModel);
@@ -188,10 +193,14 @@ suite('SearchResult', () => {
 
 	test('Adding a raw match will add a file match with line matches', function () {
 		const testObject = aSearchResult();
-		const target = [aRawMatch('/1',
-			new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)),
-			new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11)),
-			new TextSearchMatch('preview 2', lineOneRange))];
+		const target = [
+			aRawMatch(
+				'/1',
+				new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)),
+				new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11)),
+				new TextSearchMatch('preview 2', lineOneRange)
+			)
+		];
 
 		addToSearchResult(testObject, target);
 
@@ -217,11 +226,9 @@ suite('SearchResult', () => {
 	test('Adding multiple raw matches', function () {
 		const testObject = aSearchResult();
 		const target = [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)),
-				new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11))),
-			aRawMatch('/2',
-				new TextSearchMatch('preview 2', lineOneRange))];
+			aRawMatch('/1', new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)), new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11))),
+			aRawMatch('/2', new TextSearchMatch('preview 2', lineOneRange))
+		];
 
 		addToSearchResult(testObject, target);
 
@@ -252,38 +259,38 @@ suite('SearchResult', () => {
 		sinon.stub(CellMatch.prototype, 'addContext');
 
 		const addFileMatch = sinon.spy(FolderMatchImpl.prototype, 'addFileMatch');
-		const fileMatch1 = aRawFileMatchWithCells('/1',
-			{
-				cell: cell1,
-				index: 0,
-				contentResults: [
-					new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)),
-				],
-				webviewResults: [
-					new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11)),
-					new TextSearchMatch('preview 2', lineOneRange)
-				]
-			},);
-		const fileMatch2 = aRawFileMatchWithCells('/2',
-			{
-				cell: cell2,
-				index: 0,
-				contentResults: [
-					new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4)),
-				],
-				webviewResults: [
-					new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11)),
-					new TextSearchMatch('preview 2', lineOneRange)
-				]
-			});
+		const fileMatch1 = aRawFileMatchWithCells('/1', {
+			cell: cell1,
+			index: 0,
+			contentResults: [new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4))],
+			webviewResults: [new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11)), new TextSearchMatch('preview 2', lineOneRange)]
+		});
+		const fileMatch2 = aRawFileMatchWithCells('/2', {
+			cell: cell2,
+			index: 0,
+			contentResults: [new TextSearchMatch('preview 1', new OneLineRange(1, 1, 4))],
+			webviewResults: [new TextSearchMatch('preview 1', new OneLineRange(1, 4, 11)), new TextSearchMatch('preview 2', lineOneRange)]
+		});
 		const target = [fileMatch1, fileMatch2];
 
 		addToSearchResult(testObject, target);
 		assert.strictEqual(6, testObject.count());
-		assert.deepStrictEqual(fileMatch1.cellResults[0].contentResults, (addFileMatch.getCall(0).args[0][0] as INotebookFileMatchWithModel).cellResults[0].contentResults);
-		assert.deepStrictEqual(fileMatch1.cellResults[0].webviewResults, (addFileMatch.getCall(0).args[0][0] as INotebookFileMatchWithModel).cellResults[0].webviewResults);
-		assert.deepStrictEqual(fileMatch2.cellResults[0].contentResults, (addFileMatch.getCall(0).args[0][1] as INotebookFileMatchWithModel).cellResults[0].contentResults);
-		assert.deepStrictEqual(fileMatch2.cellResults[0].webviewResults, (addFileMatch.getCall(0).args[0][1] as INotebookFileMatchWithModel).cellResults[0].webviewResults);
+		assert.deepStrictEqual(
+			fileMatch1.cellResults[0].contentResults,
+			(addFileMatch.getCall(0).args[0][0] as INotebookFileMatchWithModel).cellResults[0].contentResults
+		);
+		assert.deepStrictEqual(
+			fileMatch1.cellResults[0].webviewResults,
+			(addFileMatch.getCall(0).args[0][0] as INotebookFileMatchWithModel).cellResults[0].webviewResults
+		);
+		assert.deepStrictEqual(
+			fileMatch2.cellResults[0].contentResults,
+			(addFileMatch.getCall(0).args[0][1] as INotebookFileMatchWithModel).cellResults[0].contentResults
+		);
+		assert.deepStrictEqual(
+			fileMatch2.cellResults[0].webviewResults,
+			(addFileMatch.getCall(0).args[0][1] as INotebookFileMatchWithModel).cellResults[0].webviewResults
+		);
 	});
 
 	test('Dispose disposes matches', function () {
@@ -292,10 +299,9 @@ suite('SearchResult', () => {
 
 		const testObject = aSearchResult();
 		addToSearchResult(testObject, [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', lineOneRange)),
-			aRawMatch('/2',
-				new TextSearchMatch('preview 2', lineOneRange))]);
+			aRawMatch('/1', new TextSearchMatch('preview 1', lineOneRange)),
+			aRawMatch('/2', new TextSearchMatch('preview 2', lineOneRange))
+		]);
 
 		store.add(testObject.matches()[0].onDispose(target1));
 		store.add(testObject.matches()[1].onDispose(target2));
@@ -310,9 +316,7 @@ suite('SearchResult', () => {
 	test('remove triggers change event', function () {
 		const target = sinon.spy();
 		const testObject = aSearchResult();
-		addToSearchResult(testObject, [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', lineOneRange))]);
+		addToSearchResult(testObject, [aRawMatch('/1', new TextSearchMatch('preview 1', lineOneRange))]);
 		const objectToRemove = testObject.matches()[0];
 		store.add(testObject.onChange(target));
 
@@ -326,10 +330,9 @@ suite('SearchResult', () => {
 		const target = sinon.spy();
 		const testObject = aSearchResult();
 		addToSearchResult(testObject, [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', lineOneRange)),
-			aRawMatch('/2',
-				new TextSearchMatch('preview 2', lineOneRange))]);
+			aRawMatch('/1', new TextSearchMatch('preview 1', lineOneRange)),
+			aRawMatch('/2', new TextSearchMatch('preview 2', lineOneRange))
+		]);
 		const arrayToRemove = testObject.matches();
 		store.add(testObject.onChange(target));
 
@@ -341,9 +344,7 @@ suite('SearchResult', () => {
 
 	test('Removing all line matches and adding back will add file back to result', function () {
 		const testObject = aSearchResult();
-		addToSearchResult(testObject, [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', lineOneRange))]);
+		addToSearchResult(testObject, [aRawMatch('/1', new TextSearchMatch('preview 1', lineOneRange))]);
 		const target = testObject.matches()[0];
 		const matchToRemove = target.matches()[0];
 		target.remove(matchToRemove);
@@ -359,9 +360,7 @@ suite('SearchResult', () => {
 		const voidPromise = Promise.resolve(null);
 		instantiationService.stub(IReplaceService, 'replace', voidPromise);
 		const testObject = aSearchResult();
-		addToSearchResult(testObject, [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', lineOneRange))]);
+		addToSearchResult(testObject, [aRawMatch('/1', new TextSearchMatch('preview 1', lineOneRange))]);
 
 		testObject.replace(testObject.matches()[0]);
 
@@ -373,9 +372,7 @@ suite('SearchResult', () => {
 		const voidPromise = Promise.resolve(null);
 		instantiationService.stub(IReplaceService, 'replace', voidPromise);
 		const testObject = aSearchResult();
-		addToSearchResult(testObject, [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', lineOneRange))]);
+		addToSearchResult(testObject, [aRawMatch('/1', new TextSearchMatch('preview 1', lineOneRange))]);
 
 		store.add(testObject.onChange(target));
 		const objectToRemove = testObject.matches()[0];
@@ -393,10 +390,9 @@ suite('SearchResult', () => {
 		instantiationService.stubPromise(IReplaceService, 'replace', voidPromise);
 		const testObject = aSearchResult();
 		addToSearchResult(testObject, [
-			aRawMatch('/1',
-				new TextSearchMatch('preview 1', lineOneRange)),
-			aRawMatch('/2',
-				new TextSearchMatch('preview 2', lineOneRange))]);
+			aRawMatch('/1', new TextSearchMatch('preview 1', lineOneRange)),
+			aRawMatch('/2', new TextSearchMatch('preview 2', lineOneRange))
+		]);
 
 		testObject.replaceAll(null!);
 
@@ -428,22 +424,18 @@ suite('SearchResult', () => {
 		testObject.query = {
 			type: QueryType.Text,
 			contentPattern: { pattern: 'foo' },
-			folderQueries: [{
-				folder: createFileUriFromPathFromRoot('/workspace')
-			}]
+			folderQueries: [
+				{
+					folder: createFileUriFromPathFromRoot('/workspace')
+				}
+			]
 		};
 
 		// Add a file inside the workspace folder
-		addToSearchResult(testObject, [
-			aRawMatch('/workspace/file.txt',
-				new TextSearchMatch('preview 1', lineOneRange)),
-		]);
+		addToSearchResult(testObject, [aRawMatch('/workspace/file.txt', new TextSearchMatch('preview 1', lineOneRange))]);
 
 		// Add a file outside of the workspace folder (goes to "Other files")
-		addToSearchResult(testObject, [
-			aRawMatch('/other/outside.txt',
-				new TextSearchMatch('preview 2', lineOneRange)),
-		]);
+		addToSearchResult(testObject, [aRawMatch('/other/outside.txt', new TextSearchMatch('preview 2', lineOneRange))]);
 
 		// Should have 2 folder matches: workspace root and "Other files"
 		const folderMatches = testObject.folderMatches();
@@ -477,7 +469,10 @@ suite('SearchResult', () => {
 
 		testObject.dispose();
 
-		assert.deepStrictEqual(disposeSpies.map(spy => spy.callCount), [1, 1]);
+		assert.deepStrictEqual(
+			disposeSpies.map(spy => spy.callCount),
+			[1, 1]
+		);
 	});
 
 	test('batchReplace should trigger the onChange event correctly', async function () {
@@ -526,14 +521,14 @@ suite('SearchResult', () => {
 		assert.deepStrictEqual(getFileMatchAtIndex(getFolderMatchAtIndex(root0, 0), 0).parent(), getFolderMatchAtIndex(root0, 0));
 		assert.deepStrictEqual(getFolderMatchAtIndex(root0, 0).parent(), root0);
 		assert.deepStrictEqual((getFolderMatchAtIndex(root0, 0) as FolderMatchImpl).closestRoot, root0);
-		root0DownstreamFiles.forEach((e) => {
+		root0DownstreamFiles.forEach(e => {
 			assert.deepStrictEqual(e.closestRoot, root0);
 		});
 
 		const root1DownstreamFiles = root1.allDownstreamFileMatches();
 		assert.deepStrictEqual(root1.allDownstreamFileMatches(), [...root1.fileMatchesIterator(), ...getFolderMatchAtIndex(root1, 0).fileMatchesIterator()]); // excludes the matches from nested root
 		assert.deepStrictEqual(getFileMatchAtIndex(getFolderMatchAtIndex(root1, 0), 0).parent(), getFolderMatchAtIndex(root1, 0));
-		root1DownstreamFiles.forEach((e) => {
+		root1DownstreamFiles.forEach(e => {
 			assert.deepStrictEqual(e.closestRoot, root1);
 		});
 
@@ -542,17 +537,23 @@ suite('SearchResult', () => {
 		assert.deepStrictEqual(getFileMatchAtIndex(root2, 0).parent(), root2);
 		assert.deepStrictEqual(getFileMatchAtIndex(root2, 0).closestRoot, root2);
 
-
 		const root3DownstreamFiles = root3.allDownstreamFileMatches();
 		const root3Level3Folder = getFolderMatchAtIndex(getFolderMatchAtIndex(root3, 0), 0);
-		assert.deepStrictEqual(root3DownstreamFiles, [...root3.fileMatchesIterator(), ...getFolderMatchAtIndex(root3Level3Folder, 0).fileMatchesIterator(), ...getFolderMatchAtIndex(root3Level3Folder, 1).fileMatchesIterator()].flat());
+		assert.deepStrictEqual(
+			root3DownstreamFiles,
+			[
+				...root3.fileMatchesIterator(),
+				...getFolderMatchAtIndex(root3Level3Folder, 0).fileMatchesIterator(),
+				...getFolderMatchAtIndex(root3Level3Folder, 1).fileMatchesIterator()
+			].flat()
+		);
 		assert.deepStrictEqual(root3Level3Folder.allDownstreamFileMatches(), getFolderMatchAtIndex(root3, 0).allDownstreamFileMatches());
 
 		assert.deepStrictEqual(getFileMatchAtIndex(getFolderMatchAtIndex(root3Level3Folder, 1), 0).parent(), getFolderMatchAtIndex(root3Level3Folder, 1));
 		assert.deepStrictEqual(getFolderMatchAtIndex(root3Level3Folder, 1).parent(), root3Level3Folder);
 		assert.deepStrictEqual(root3Level3Folder.parent(), getFolderMatchAtIndex(root3, 0));
 
-		root3DownstreamFiles.forEach((e) => {
+		root3DownstreamFiles.forEach(e => {
 			assert.deepStrictEqual(e.closestRoot, root3);
 		});
 	});
@@ -582,7 +583,6 @@ suite('SearchResult', () => {
 		store.add(testObject.onChange(target));
 		await testObject.batchReplace([folderMatch]);
 		assert.deepStrictEqual([{ elements: expectedArrayResult, removed: true, added: false }], target.args[0]);
-
 	});
 
 	function aFileMatch(path: string, searchResult: ISearchResult | undefined, ...lineMatches: ITextSearchMatch[]): INotebookFileInstanceMatch {
@@ -594,9 +594,18 @@ suite('SearchResult', () => {
 			results: lineMatches
 		};
 		const root = searchResult?.folderMatches()[0];
-		const fileMatch = instantiationService.createInstance(NotebookCompatibleFileMatch, {
-			pattern: ''
-		}, undefined, undefined, root, rawMatch, null, '');
+		const fileMatch = instantiationService.createInstance(
+			NotebookCompatibleFileMatch,
+			{
+				pattern: ''
+			},
+			undefined,
+			undefined,
+			root,
+			rawMatch,
+			null,
+			''
+		);
 		fileMatch.createMatches();
 
 		store.add(fileMatch);
@@ -607,7 +616,9 @@ suite('SearchResult', () => {
 		const searchModel = instantiationService.createInstance(SearchModelImpl);
 		store.add(searchModel);
 		searchModel.searchResult.query = {
-			type: QueryType.Text, folderQueries: [{ folder: createFileUriFromPathFromRoot() }], contentPattern: {
+			type: QueryType.Text,
+			folderQueries: [{ folder: createFileUriFromPathFromRoot() }],
+			contentPattern: {
 				pattern: ''
 			}
 		};
@@ -650,20 +661,18 @@ suite('SearchResult', () => {
 		testObject.query = {
 			type: QueryType.Text,
 			contentPattern: { pattern: 'foo' },
-			folderQueries: [{
-				folder: createFileUriFromPathFromRoot('/voo')
-			},
-			{ folder: createFileUriFromPathFromRoot('/with') },
+			folderQueries: [
+				{
+					folder: createFileUriFromPathFromRoot('/voo')
+				},
+				{ folder: createFileUriFromPathFromRoot('/with') }
 			]
 		};
 
 		addToSearchResult(testObject, [
-			aRawMatch('/voo/foo.a',
-				new TextSearchMatch('preview 1', lineOneRange), new TextSearchMatch('preview 2', lineOneRange)),
-			aRawMatch('/with/path/bar.b',
-				new TextSearchMatch('preview 3', lineOneRange)),
-			aRawMatch('/with/path.c',
-				new TextSearchMatch('preview 4', lineOneRange), new TextSearchMatch('preview 5', lineOneRange)),
+			aRawMatch('/voo/foo.a', new TextSearchMatch('preview 1', lineOneRange), new TextSearchMatch('preview 2', lineOneRange)),
+			aRawMatch('/with/path/bar.b', new TextSearchMatch('preview 3', lineOneRange)),
+			aRawMatch('/with/path.c', new TextSearchMatch('preview 4', lineOneRange), new TextSearchMatch('preview 5', lineOneRange))
 		]);
 		return testObject;
 	}
@@ -674,18 +683,19 @@ suite('SearchResult', () => {
 		testObject.query = {
 			type: QueryType.Text,
 			contentPattern: { pattern: 'foo' },
-			folderQueries: [{
-				folder: createFileUriFromPathFromRoot('/voo')
-			},
-			{
-				folder: createFileUriFromPathFromRoot('/with')
-			},
-			{
-				folder: createFileUriFromPathFromRoot('/with/test')
-			},
-			{
-				folder: createFileUriFromPathFromRoot('/eep')
-			},
+			folderQueries: [
+				{
+					folder: createFileUriFromPathFromRoot('/voo')
+				},
+				{
+					folder: createFileUriFromPathFromRoot('/with')
+				},
+				{
+					folder: createFileUriFromPathFromRoot('/with/test')
+				},
+				{
+					folder: createFileUriFromPathFromRoot('/eep')
+				}
 			]
 		};
 		/***
@@ -712,24 +722,15 @@ suite('SearchResult', () => {
 		 */
 
 		addToSearchResult(testObject, [
-			aRawMatch('/voo/foo.a',
-				new TextSearchMatch('preview 1', lineOneRange), new TextSearchMatch('preview 2', lineOneRange)),
-			aRawMatch('/voo/beep/foo.c',
-				new TextSearchMatch('preview 1', lineOneRange), new TextSearchMatch('preview 2', lineOneRange)),
-			aRawMatch('/voo/beep/boop.c',
-				new TextSearchMatch('preview 3', lineOneRange)),
-			aRawMatch('/with/path.c',
-				new TextSearchMatch('preview 4', lineOneRange), new TextSearchMatch('preview 5', lineOneRange)),
-			aRawMatch('/with/path/bar.b',
-				new TextSearchMatch('preview 3', lineOneRange)),
-			aRawMatch('/with/test/woo.c',
-				new TextSearchMatch('preview 3', lineOneRange)),
-			aRawMatch('/eep/bar/goo/foo/here.txt',
-				new TextSearchMatch('preview 6', lineOneRange), new TextSearchMatch('preview 7', lineOneRange)),
-			aRawMatch('/eep/bar/goo/ooo/there.txt',
-				new TextSearchMatch('preview 6', lineOneRange), new TextSearchMatch('preview 7', lineOneRange)),
-			aRawMatch('/eep/eyy.y',
-				new TextSearchMatch('preview 6', lineOneRange), new TextSearchMatch('preview 7', lineOneRange))
+			aRawMatch('/voo/foo.a', new TextSearchMatch('preview 1', lineOneRange), new TextSearchMatch('preview 2', lineOneRange)),
+			aRawMatch('/voo/beep/foo.c', new TextSearchMatch('preview 1', lineOneRange), new TextSearchMatch('preview 2', lineOneRange)),
+			aRawMatch('/voo/beep/boop.c', new TextSearchMatch('preview 3', lineOneRange)),
+			aRawMatch('/with/path.c', new TextSearchMatch('preview 4', lineOneRange), new TextSearchMatch('preview 5', lineOneRange)),
+			aRawMatch('/with/path/bar.b', new TextSearchMatch('preview 3', lineOneRange)),
+			aRawMatch('/with/test/woo.c', new TextSearchMatch('preview 3', lineOneRange)),
+			aRawMatch('/eep/bar/goo/foo/here.txt', new TextSearchMatch('preview 6', lineOneRange), new TextSearchMatch('preview 7', lineOneRange)),
+			aRawMatch('/eep/bar/goo/ooo/there.txt', new TextSearchMatch('preview 6', lineOneRange), new TextSearchMatch('preview 7', lineOneRange)),
+			aRawMatch('/eep/eyy.y', new TextSearchMatch('preview 6', lineOneRange), new TextSearchMatch('preview 7', lineOneRange))
 		]);
 		return testObject;
 	}

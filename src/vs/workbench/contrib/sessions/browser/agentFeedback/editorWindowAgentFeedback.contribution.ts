@@ -10,7 +10,11 @@ import { EditorContributionInstantiation, registerEditorContribution } from '../
 import { ICodeEditorService } from '../../../../../editor/browser/services/codeEditorService.js';
 import { localize } from '../../../../../nls.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ConfigurationScope, Extensions as ConfigurationExtensions, IConfigurationRegistry } from '../../../../../platform/configuration/common/configurationRegistry.js';
+import {
+	ConfigurationScope,
+	Extensions as ConfigurationExtensions,
+	IConfigurationRegistry
+} from '../../../../../platform/configuration/common/configurationRegistry.js';
 import { IContextKeyService } from '../../../../../platform/contextkey/common/contextkey.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { Registry } from '../../../../../platform/registry/common/platform.js';
@@ -39,13 +43,21 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
 			scope: ConfigurationScope.APPLICATION,
 			tags: ['experimental'],
 			experiment: { mode: 'auto' },
-			description: localize('chat.experimental.agentFeedback.enabled', "Controls whether you can add feedback for the agent to the files that the chat shown in an editor window changed, as you can in the Agents window."),
-		},
-	},
+			description: localize(
+				'chat.experimental.agentFeedback.enabled',
+				'Controls whether you can add feedback for the agent to the files that the chat shown in an editor window changed, as you can in the Agents window.'
+			)
+		}
+	}
 });
 
 /** The editor contributions of agent feedback, which editor windows create only while it is on. */
-const editorContributionIds = [AgentFeedbackEditorWidgetContribution.ID, AgentFeedbackEditorInputContribution.ID, AgentFeedbackEditorCommentButtonContribution.ID, AgentFeedbackOverviewRulerContribution.ID];
+const editorContributionIds = [
+	AgentFeedbackEditorWidgetContribution.ID,
+	AgentFeedbackEditorInputContribution.ID,
+	AgentFeedbackEditorCommentButtonContribution.ID,
+	AgentFeedbackOverviewRulerContribution.ID
+];
 
 /**
  * Offers agent feedback in an editor window while it is on (see {@link observeEditorWindowAgentFeedbackEnabled}): the
@@ -56,7 +68,6 @@ const editorContributionIds = [AgentFeedbackEditorWidgetContribution.ID, AgentFe
  * window loads, are not offered.
  */
 export class EditorWindowAgentFeedbackContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.editorWindowAgentFeedback';
 
 	/** Kept once created, also while feedback is off. */
@@ -67,7 +78,7 @@ export class EditorWindowAgentFeedbackContribution extends Disposable implements
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IWorkbenchEnvironmentService environmentService: IWorkbenchEnvironmentService,
 		@IInstantiationService instantiationService: IInstantiationService,
-		@ICodeEditorService codeEditorService: ICodeEditorService,
+		@ICodeEditorService codeEditorService: ICodeEditorService
 	) {
 		super();
 
@@ -77,25 +88,27 @@ export class EditorWindowAgentFeedbackContribution extends Disposable implements
 				editor.getContribution(id);
 			}
 		};
-		this._register(autorun(reader => {
-			if (!enabled.read(reader)) {
-				return;
-			}
-			reader.store.add(registerAgentFeedbackEditorActions());
-			reader.store.add(registerAgentFeedbackEditorInputActions());
-			reader.store.add(registerAgentFeedbackWorkbenchCommentActions());
-			reader.store.add(registerAgentFeedbackReviewCommands());
-			reader.store.add(instantiationService.createInstance(EditorWindowAgentFeedbackShownChat));
-			reader.store.add(instantiationService.createInstance(ActiveSessionFeedbackContextContribution));
-			reader.store.add(instantiationService.createInstance(AgentFeedbackEditorOverlay));
-			// Not torn down with the rest: the service can drop the feedback after this tears down as feedback turns off, and
-			// the attachments only remove the feedback they copied into chat inputs as they hear of that
-			this._attachments ??= this._register(instantiationService.createInstance(AgentFeedbackAttachmentContribution));
-			reader.store.add(instantiationService.createInstance(AgentFeedbackAttachmentWidgetContribution));
-			reader.store.add(instantiationService.createInstance(AgentFeedbackWorkbenchCommentsContribution));
-			codeEditorService.listCodeEditors().forEach(createEditorContributions);
-			reader.store.add(codeEditorService.onCodeEditorAdd(createEditorContributions));
-		}));
+		this._register(
+			autorun(reader => {
+				if (!enabled.read(reader)) {
+					return;
+				}
+				reader.store.add(registerAgentFeedbackEditorActions());
+				reader.store.add(registerAgentFeedbackEditorInputActions());
+				reader.store.add(registerAgentFeedbackWorkbenchCommentActions());
+				reader.store.add(registerAgentFeedbackReviewCommands());
+				reader.store.add(instantiationService.createInstance(EditorWindowAgentFeedbackShownChat));
+				reader.store.add(instantiationService.createInstance(ActiveSessionFeedbackContextContribution));
+				reader.store.add(instantiationService.createInstance(AgentFeedbackEditorOverlay));
+				// Not torn down with the rest: the service can drop the feedback after this tears down as feedback turns off, and
+				// the attachments only remove the feedback they copied into chat inputs as they hear of that
+				this._attachments ??= this._register(instantiationService.createInstance(AgentFeedbackAttachmentContribution));
+				reader.store.add(instantiationService.createInstance(AgentFeedbackAttachmentWidgetContribution));
+				reader.store.add(instantiationService.createInstance(AgentFeedbackWorkbenchCommentsContribution));
+				codeEditorService.listCodeEditors().forEach(createEditorContributions);
+				reader.store.add(codeEditorService.onCodeEditorAdd(createEditorContributions));
+			})
+		);
 	}
 }
 

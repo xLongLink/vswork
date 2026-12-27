@@ -9,7 +9,13 @@ import { KeyChord, KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
 import { Disposable, DisposableStore } from '../../../../base/common/lifecycle.js';
 import { Constants } from '../../../../base/common/uint.js';
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
-import { EditorAction, EditorContributionInstantiation, registerEditorAction, registerEditorContribution, ServicesAccessor } from '../../../browser/editorExtensions.js';
+import {
+	EditorAction,
+	EditorContributionInstantiation,
+	registerEditorAction,
+	registerEditorContribution,
+	ServicesAccessor
+} from '../../../browser/editorExtensions.js';
 import { EditorOption } from '../../../common/config/editorOptions.js';
 import { CursorState } from '../../../common/cursorCommon.js';
 import { CursorChangeReason, ICursorSelectionChangedEvent } from '../../../common/cursorEvents.js';
@@ -33,7 +39,10 @@ function announceCursorChange(previousCursorState: CursorState[], cursorState: C
 	const cursorDiff = cursorState.filter(cs => !previousCursorState.find(pcs => pcs.equals(cs)));
 	if (cursorDiff.length >= 1) {
 		const cursorPositions = cursorDiff.map(cs => `line ${cs.viewState.position.lineNumber} column ${cs.viewState.position.column}`).join(', ');
-		const msg = cursorDiff.length === 1 ? nls.localize('cursorAdded', "Cursor added: {0}", cursorPositions) : nls.localize('cursorsAdded', "Cursors added: {0}", cursorPositions);
+		const msg =
+			cursorDiff.length === 1
+				? nls.localize('cursorAdded', 'Cursor added: {0}', cursorPositions)
+				: nls.localize('cursorsAdded', 'Cursors added: {0}', cursorPositions);
 		status(msg);
 	}
 }
@@ -44,11 +53,10 @@ interface InsertCursorArgs {
 }
 
 export class InsertCursorAbove extends EditorAction {
-
 	constructor() {
 		super({
 			id: 'editor.action.insertCursorAbove',
-			label: nls.localize2('mutlicursor.insertAbove', "Add Cursor Above"),
+			label: nls.localize2('mutlicursor.insertAbove', 'Add Cursor Above'),
 			precondition: undefined,
 			kbOpts: {
 				kbExpr: EditorContextKeys.editorTextFocus,
@@ -62,7 +70,7 @@ export class InsertCursorAbove extends EditorAction {
 			menuOpts: {
 				menuId: MenuId.MenubarSelectionMenu,
 				group: '3_multi',
-				title: nls.localize({ key: 'miInsertCursorAbove', comment: ['&& denotes a mnemonic'] }, "&&Add Cursor Above"),
+				title: nls.localize({ key: 'miInsertCursorAbove', comment: ['&& denotes a mnemonic'] }, '&&Add Cursor Above'),
 				order: 2
 			}
 		});
@@ -85,22 +93,17 @@ export class InsertCursorAbove extends EditorAction {
 
 		viewModel.model.pushStackElement();
 		const previousCursorState = viewModel.getCursorStates();
-		viewModel.setCursorStates(
-			args.source,
-			CursorChangeReason.Explicit,
-			CursorMoveCommands.addCursorUp(viewModel, previousCursorState, useLogicalLine)
-		);
+		viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, CursorMoveCommands.addCursorUp(viewModel, previousCursorState, useLogicalLine));
 		viewModel.revealTopMostCursor(args.source);
 		announceCursorChange(previousCursorState, viewModel.getCursorStates());
 	}
 }
 
 export class InsertCursorBelow extends EditorAction {
-
 	constructor() {
 		super({
 			id: 'editor.action.insertCursorBelow',
-			label: nls.localize2('mutlicursor.insertBelow', "Add Cursor Below"),
+			label: nls.localize2('mutlicursor.insertBelow', 'Add Cursor Below'),
 			precondition: undefined,
 			kbOpts: {
 				kbExpr: EditorContextKeys.editorTextFocus,
@@ -114,7 +117,7 @@ export class InsertCursorBelow extends EditorAction {
 			menuOpts: {
 				menuId: MenuId.MenubarSelectionMenu,
 				group: '3_multi',
-				title: nls.localize({ key: 'miInsertCursorBelow', comment: ['&& denotes a mnemonic'] }, "A&&dd Cursor Below"),
+				title: nls.localize({ key: 'miInsertCursorBelow', comment: ['&& denotes a mnemonic'] }, 'A&&dd Cursor Below'),
 				order: 3
 			}
 		});
@@ -137,22 +140,17 @@ export class InsertCursorBelow extends EditorAction {
 
 		viewModel.model.pushStackElement();
 		const previousCursorState = viewModel.getCursorStates();
-		viewModel.setCursorStates(
-			args.source,
-			CursorChangeReason.Explicit,
-			CursorMoveCommands.addCursorDown(viewModel, previousCursorState, useLogicalLine)
-		);
+		viewModel.setCursorStates(args.source, CursorChangeReason.Explicit, CursorMoveCommands.addCursorDown(viewModel, previousCursorState, useLogicalLine));
 		viewModel.revealBottomMostCursor(args.source);
 		announceCursorChange(previousCursorState, viewModel.getCursorStates());
 	}
 }
 
 class InsertCursorAtEndOfEachLineSelected extends EditorAction {
-
 	constructor() {
 		super({
 			id: 'editor.action.insertCursorAtEndOfEachLineSelected',
-			label: nls.localize2('mutlicursor.insertAtEndOfEachLineSelected', "Add Cursors to Line Ends"),
+			label: nls.localize2('mutlicursor.insertAtEndOfEachLineSelected', 'Add Cursors to Line Ends'),
 			precondition: undefined,
 			kbOpts: {
 				kbExpr: EditorContextKeys.editorTextFocus,
@@ -162,7 +160,7 @@ class InsertCursorAtEndOfEachLineSelected extends EditorAction {
 			menuOpts: {
 				menuId: MenuId.MenubarSelectionMenu,
 				group: '3_multi',
-				title: nls.localize({ key: 'miInsertCursorAtEndOfEachLineSelected', comment: ['&& denotes a mnemonic'] }, "Add C&&ursors to Line Ends"),
+				title: nls.localize({ key: 'miInsertCursorAtEndOfEachLineSelected', comment: ['&& denotes a mnemonic'] }, 'Add C&&ursors to Line Ends'),
 				order: 4
 			}
 		});
@@ -192,7 +190,7 @@ class InsertCursorAtEndOfEachLineSelected extends EditorAction {
 		const viewModel = editor._getViewModel();
 		const previousCursorState = viewModel.getCursorStates();
 		const newSelections: Selection[] = [];
-		selections.forEach((sel) => this.getCursorsForSelection(sel, model, newSelections));
+		selections.forEach(sel => this.getCursorsForSelection(sel, model, newSelections));
 
 		if (newSelections.length > 0) {
 			editor.setSelections(newSelections);
@@ -202,11 +200,10 @@ class InsertCursorAtEndOfEachLineSelected extends EditorAction {
 }
 
 class InsertCursorAtEndOfLineSelected extends EditorAction {
-
 	constructor() {
 		super({
 			id: 'editor.action.addCursorsToBottom',
-			label: nls.localize2('mutlicursor.addCursorsToBottom', "Add Cursors to Bottom"),
+			label: nls.localize2('mutlicursor.addCursorsToBottom', 'Add Cursors to Bottom'),
 			precondition: undefined
 		});
 	}
@@ -234,11 +231,10 @@ class InsertCursorAtEndOfLineSelected extends EditorAction {
 }
 
 class InsertCursorAtTopOfLineSelected extends EditorAction {
-
 	constructor() {
 		super({
 			id: 'editor.action.addCursorsToTop',
-			label: nls.localize2('mutlicursor.addCursorsToTop', "Add Cursors to Top"),
+			label: nls.localize2('mutlicursor.addCursorsToTop', 'Add Cursors to Top'),
 			precondition: undefined
 		});
 	}
@@ -269,7 +265,7 @@ export class MultiCursorSessionResult {
 		public readonly selections: Selection[],
 		public readonly revealRange: Range,
 		public readonly revealScrollType: ScrollType
-	) { }
+	) {}
 }
 
 function isFindWidgetSearch(editor: ICodeEditor, findController: CommonFindController): boolean {
@@ -281,7 +277,10 @@ function isFindWidgetSearch(editor: ICodeEditor, findController: CommonFindContr
 	return !editor.hasTextFocus() && findState.isRevealed && findState.searchString.length > 0;
 }
 
-function getSelectionSearchOptions(editor: ICodeEditor, findController: CommonFindController): { wholeWord: boolean; matchCase: boolean; usesFindOptions: boolean } {
+function getSelectionSearchOptions(
+	editor: ICodeEditor,
+	findController: CommonFindController
+): { wholeWord: boolean; matchCase: boolean; usesFindOptions: boolean } {
 	const selectedTextMatchMode = editor.getOption(EditorOption.selectedTextMatchMode);
 	if (selectedTextMatchMode === 'findOptions') {
 		const findState = findController.getState();
@@ -291,7 +290,6 @@ function getSelectionSearchOptions(editor: ICodeEditor, findController: CommonFi
 }
 
 export class MultiCursorSession {
-
 	public static create(editor: ICodeEditor, findController: CommonFindController): MultiCursorSession | null {
 		if (!editor.hasModel()) {
 			return null;
@@ -338,7 +336,16 @@ export class MultiCursorSession {
 			searchText = editor.getModel().getValueInRange(s).replace(/\r\n/g, '\n');
 		}
 
-		return new MultiCursorSession(editor, findController, isDisconnectedFromFindController, usesFindOptions, searchText, wholeWord, matchCase, currentMatch);
+		return new MultiCursorSession(
+			editor,
+			findController,
+			isDisconnectedFromFindController,
+			usesFindOptions,
+			searchText,
+			wholeWord,
+			matchCase,
+			currentMatch
+		);
 	}
 
 	constructor(
@@ -350,7 +357,7 @@ export class MultiCursorSession {
 		public readonly wholeWord: boolean,
 		public readonly matchCase: boolean,
 		public currentMatch: Selection | null
-	) { }
+	) {}
 
 	public addSelectionToNextFindMatch(): MultiCursorSessionResult | null {
 		if (!this._editor.hasModel()) {
@@ -395,7 +402,16 @@ export class MultiCursorSession {
 
 		const allSelections = this._editor.getSelections();
 		const lastAddedSelection = allSelections[allSelections.length - 1];
-		const nextMatch = this._editor.getModel().findNextMatch(this.searchText, lastAddedSelection.getEndPosition(), false, this.matchCase, this.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null, false);
+		const nextMatch = this._editor
+			.getModel()
+			.findNextMatch(
+				this.searchText,
+				lastAddedSelection.getEndPosition(),
+				false,
+				this.matchCase,
+				this.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null,
+				false
+			);
 
 		if (!nextMatch) {
 			return null;
@@ -446,12 +462,26 @@ export class MultiCursorSession {
 
 		const allSelections = this._editor.getSelections();
 		const lastAddedSelection = allSelections[allSelections.length - 1];
-		const previousMatch = this._editor.getModel().findPreviousMatch(this.searchText, lastAddedSelection.getStartPosition(), false, this.matchCase, this.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null, false);
+		const previousMatch = this._editor
+			.getModel()
+			.findPreviousMatch(
+				this.searchText,
+				lastAddedSelection.getStartPosition(),
+				false,
+				this.matchCase,
+				this.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null,
+				false
+			);
 
 		if (!previousMatch) {
 			return null;
 		}
-		return new Selection(previousMatch.range.startLineNumber, previousMatch.range.startColumn, previousMatch.range.endLineNumber, previousMatch.range.endColumn);
+		return new Selection(
+			previousMatch.range.startLineNumber,
+			previousMatch.range.startColumn,
+			previousMatch.range.endLineNumber,
+			previousMatch.range.endColumn
+		);
 	}
 
 	public selectAll(searchScope: Range[] | null): FindMatch[] {
@@ -463,9 +493,25 @@ export class MultiCursorSession {
 
 		const editorModel = this._editor.getModel();
 		if (searchScope) {
-			return editorModel.findMatches(this.searchText, searchScope, false, this.matchCase, this.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null, false, Constants.MAX_SAFE_SMALL_INTEGER);
+			return editorModel.findMatches(
+				this.searchText,
+				searchScope,
+				false,
+				this.matchCase,
+				this.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null,
+				false,
+				Constants.MAX_SAFE_SMALL_INTEGER
+			);
 		}
-		return editorModel.findMatches(this.searchText, true, false, this.matchCase, this.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null, false, Constants.MAX_SAFE_SMALL_INTEGER);
+		return editorModel.findMatches(
+			this.searchText,
+			true,
+			false,
+			this.matchCase,
+			this.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null,
+			false,
+			Constants.MAX_SAFE_SMALL_INTEGER
+		);
 	}
 
 	private _highlightFindOptions(): void {
@@ -476,7 +522,6 @@ export class MultiCursorSession {
 }
 
 export class MultiCursorSelectionController extends Disposable implements IEditorContribution {
-
 	public static readonly ID = 'editor.contrib.multiCursorController';
 
 	private readonly _editor: ICodeEditor;
@@ -518,30 +563,40 @@ export class MultiCursorSelectionController extends Disposable implements IEdito
 			}
 			findController.getState().change(newState, false);
 
-			this._sessionDispose.add(this._editor.onDidChangeCursorSelection((e) => {
-				if (this._ignoreSelectionChange) {
-					return;
-				}
-				this._endSession();
-			}));
-			this._sessionDispose.add(this._editor.onDidBlurEditorText(() => {
-				this._endSession();
-			}));
+			this._sessionDispose.add(
+				this._editor.onDidChangeCursorSelection(e => {
+					if (this._ignoreSelectionChange) {
+						return;
+					}
+					this._endSession();
+				})
+			);
+			this._sessionDispose.add(
+				this._editor.onDidBlurEditorText(() => {
+					this._endSession();
+				})
+			);
 			if (this._editor.getOption(EditorOption.selectedTextMatchMode) !== 'findOptions') {
-				this._sessionDispose.add(this._editor.onDidFocusEditorText(() => {
-					this._endSession();
-				}));
+				this._sessionDispose.add(
+					this._editor.onDidFocusEditorText(() => {
+						this._endSession();
+					})
+				);
 			}
-			this._sessionDispose.add(this._editor.onDidChangeConfiguration(e => {
-				if (e.hasChanged(EditorOption.selectedTextMatchMode)) {
-					this._endSession();
-				}
-			}));
-			this._sessionDispose.add(findController.getState().onFindReplaceStateChange((e) => {
-				if (session.usesFindOptions && (e.matchCase || e.wholeWord)) {
-					this._endSession();
-				}
-			}));
+			this._sessionDispose.add(
+				this._editor.onDidChangeConfiguration(e => {
+					if (e.hasChanged(EditorOption.selectedTextMatchMode)) {
+						this._endSession();
+					}
+				})
+			);
+			this._sessionDispose.add(
+				findController.getState().onFindReplaceStateChange(e => {
+					if (session.usesFindOptions && (e.matchCase || e.wholeWord)) {
+						this._endSession();
+					}
+				})
+			);
 		}
 	}
 
@@ -551,7 +606,7 @@ export class MultiCursorSelectionController extends Disposable implements IEdito
 			const newState: INewFindReplaceState = {
 				wholeWordOverride: FindOptionOverride.NotSet,
 				matchCaseOverride: FindOptionOverride.NotSet,
-				isRegexOverride: FindOptionOverride.NotSet,
+				isRegexOverride: FindOptionOverride.NotSet
 			};
 			this._session.findController.getState().change(newState, false);
 		}
@@ -653,17 +708,31 @@ export class MultiCursorSelectionController extends Disposable implements IEdito
 		// - and the search widget is visible
 		// - and the search string is non-empty
 		// - and we're searching for a regex
-		const allowFindRegex = this._editor.getOption(EditorOption.selectedTextMatchMode) === 'findOptions'
-			|| !this._editor.hasTextFocus();
+		const allowFindRegex = this._editor.getOption(EditorOption.selectedTextMatchMode) === 'findOptions' || !this._editor.hasTextFocus();
 		if (allowFindRegex && findState.isRevealed && findState.searchString.length > 0 && findState.isRegex) {
 			const editorModel = this._editor.getModel();
 			if (findState.searchScope) {
-				matches = editorModel.findMatches(findState.searchString, findState.searchScope, findState.isRegex, findState.matchCase, findState.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null, false, Constants.MAX_SAFE_SMALL_INTEGER);
+				matches = editorModel.findMatches(
+					findState.searchString,
+					findState.searchScope,
+					findState.isRegex,
+					findState.matchCase,
+					findState.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null,
+					false,
+					Constants.MAX_SAFE_SMALL_INTEGER
+				);
 			} else {
-				matches = editorModel.findMatches(findState.searchString, true, findState.isRegex, findState.matchCase, findState.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null, false, Constants.MAX_SAFE_SMALL_INTEGER);
+				matches = editorModel.findMatches(
+					findState.searchString,
+					true,
+					findState.isRegex,
+					findState.matchCase,
+					findState.wholeWord ? this._editor.getOption(EditorOption.wordSeparators) : null,
+					false,
+					Constants.MAX_SAFE_SMALL_INTEGER
+				);
 			}
 		} else {
-
 			this._beginSessionIfNeeded(findController);
 			if (!this._session) {
 				return;
@@ -698,7 +767,6 @@ export class MultiCursorSelectionController extends Disposable implements IEdito
 }
 
 export abstract class MultiCursorSelectionControllerAction extends EditorAction {
-
 	public run(accessor: ServicesAccessor, editor: ICodeEditor): void {
 		const multiCursorController = MultiCursorSelectionController.get(editor);
 		if (!multiCursorController) {
@@ -727,7 +795,7 @@ export class AddSelectionToNextFindMatchAction extends MultiCursorSelectionContr
 	constructor() {
 		super({
 			id: 'editor.action.addSelectionToNextFindMatch',
-			label: nls.localize2('addSelectionToNextFindMatch', "Add Selection to Next Find Match"),
+			label: nls.localize2('addSelectionToNextFindMatch', 'Add Selection to Next Find Match'),
 			precondition: undefined,
 			kbOpts: {
 				kbExpr: EditorContextKeys.focus,
@@ -737,7 +805,7 @@ export class AddSelectionToNextFindMatchAction extends MultiCursorSelectionContr
 			menuOpts: {
 				menuId: MenuId.MenubarSelectionMenu,
 				group: '3_multi',
-				title: nls.localize({ key: 'miAddSelectionToNextFindMatch', comment: ['&& denotes a mnemonic'] }, "Add &&Next Occurrence"),
+				title: nls.localize({ key: 'miAddSelectionToNextFindMatch', comment: ['&& denotes a mnemonic'] }, 'Add &&Next Occurrence'),
 				order: 5
 			}
 		});
@@ -751,12 +819,12 @@ export class AddSelectionToPreviousFindMatchAction extends MultiCursorSelectionC
 	constructor() {
 		super({
 			id: 'editor.action.addSelectionToPreviousFindMatch',
-			label: nls.localize2('addSelectionToPreviousFindMatch', "Add Selection to Previous Find Match"),
+			label: nls.localize2('addSelectionToPreviousFindMatch', 'Add Selection to Previous Find Match'),
 			precondition: undefined,
 			menuOpts: {
 				menuId: MenuId.MenubarSelectionMenu,
 				group: '3_multi',
-				title: nls.localize({ key: 'miAddSelectionToPreviousFindMatch', comment: ['&& denotes a mnemonic'] }, "Add P&&revious Occurrence"),
+				title: nls.localize({ key: 'miAddSelectionToPreviousFindMatch', comment: ['&& denotes a mnemonic'] }, 'Add P&&revious Occurrence'),
 				order: 6
 			}
 		});
@@ -770,7 +838,7 @@ export class MoveSelectionToNextFindMatchAction extends MultiCursorSelectionCont
 	constructor() {
 		super({
 			id: 'editor.action.moveSelectionToNextFindMatch',
-			label: nls.localize2('moveSelectionToNextFindMatch', "Move Last Selection to Next Find Match"),
+			label: nls.localize2('moveSelectionToNextFindMatch', 'Move Last Selection to Next Find Match'),
 			precondition: undefined,
 			kbOpts: {
 				kbExpr: EditorContextKeys.focus,
@@ -788,7 +856,7 @@ export class MoveSelectionToPreviousFindMatchAction extends MultiCursorSelection
 	constructor() {
 		super({
 			id: 'editor.action.moveSelectionToPreviousFindMatch',
-			label: nls.localize2('moveSelectionToPreviousFindMatch', "Move Last Selection to Previous Find Match"),
+			label: nls.localize2('moveSelectionToPreviousFindMatch', 'Move Last Selection to Previous Find Match'),
 			precondition: undefined
 		});
 	}
@@ -801,7 +869,7 @@ export class SelectHighlightsAction extends MultiCursorSelectionControllerAction
 	constructor() {
 		super({
 			id: 'editor.action.selectHighlights',
-			label: nls.localize2('selectAllOccurrencesOfFindMatch', "Select All Occurrences of Find Match"),
+			label: nls.localize2('selectAllOccurrencesOfFindMatch', 'Select All Occurrences of Find Match'),
 			precondition: undefined,
 			kbOpts: {
 				kbExpr: EditorContextKeys.focus,
@@ -811,7 +879,7 @@ export class SelectHighlightsAction extends MultiCursorSelectionControllerAction
 			menuOpts: {
 				menuId: MenuId.MenubarSelectionMenu,
 				group: '3_multi',
-				title: nls.localize({ key: 'miSelectHighlights', comment: ['&& denotes a mnemonic'] }, "Select All &&Occurrences"),
+				title: nls.localize({ key: 'miSelectHighlights', comment: ['&& denotes a mnemonic'] }, 'Select All &&Occurrences'),
 				order: 7
 			}
 		});
@@ -825,7 +893,7 @@ export class CompatChangeAll extends MultiCursorSelectionControllerAction {
 	constructor() {
 		super({
 			id: 'editor.action.changeAll',
-			label: nls.localize2('changeAll.label', "Change All Occurrences"),
+			label: nls.localize2('changeAll.label', 'Change All Occurrences'),
 			precondition: ContextKeyExpr.and(EditorContextKeys.writable, EditorContextKeys.editorTextFocus),
 			kbOpts: {
 				kbExpr: EditorContextKeys.editorTextFocus,
@@ -855,12 +923,13 @@ class SelectionHighlighterState {
 		prevState: SelectionHighlighterState | null
 	) {
 		this._modelVersionId = this._model.getVersionId();
-		if (prevState
-			&& this._model === prevState._model
-			&& this._searchText === prevState._searchText
-			&& this._matchCase === prevState._matchCase
-			&& this._wordSeparators === prevState._wordSeparators
-			&& this._modelVersionId === prevState._modelVersionId
+		if (
+			prevState &&
+			this._model === prevState._model &&
+			this._searchText === prevState._searchText &&
+			this._matchCase === prevState._matchCase &&
+			this._wordSeparators === prevState._wordSeparators &&
+			this._modelVersionId === prevState._modelVersionId
 		) {
 			this._cachedFindMatches = prevState._cachedFindMatches;
 		}
@@ -899,49 +968,58 @@ export class SelectionHighlighter extends Disposable implements IEditorContribut
 		this.updateSoon = this._register(new RunOnceScheduler(() => this._update(), 300));
 		this.state = null;
 
-		this._register(editor.onDidChangeConfiguration((e) => {
-			this._isEnabled = editor.getOption(EditorOption.selectionHighlight);
-			this._isEnabledMultiline = editor.getOption(EditorOption.selectionHighlightMultiline);
-			this._maxLength = editor.getOption(EditorOption.selectionHighlightMaxLength);
-			if (e.hasChanged(EditorOption.selectedTextMatchMode)) {
-				this.updateSoon.schedule(0);
-			}
-		}));
-		this._register(editor.onDidChangeCursorSelection((e: ICursorSelectionChangedEvent) => {
+		this._register(
+			editor.onDidChangeConfiguration(e => {
+				this._isEnabled = editor.getOption(EditorOption.selectionHighlight);
+				this._isEnabledMultiline = editor.getOption(EditorOption.selectionHighlightMultiline);
+				this._maxLength = editor.getOption(EditorOption.selectionHighlightMaxLength);
+				if (e.hasChanged(EditorOption.selectedTextMatchMode)) {
+					this.updateSoon.schedule(0);
+				}
+			})
+		);
+		this._register(
+			editor.onDidChangeCursorSelection((e: ICursorSelectionChangedEvent) => {
+				if (!this._isEnabled) {
+					// Early exit if nothing needs to be done!
+					// Leave some form of early exit check here if you wish to continue being a cursor position change listener ;)
+					return;
+				}
 
-			if (!this._isEnabled) {
-				// Early exit if nothing needs to be done!
-				// Leave some form of early exit check here if you wish to continue being a cursor position change listener ;)
-				return;
-			}
-
-			if (e.selection.isEmpty()) {
-				if (e.reason === CursorChangeReason.Explicit) {
-					if (this.state) {
-						// no longer valid
+				if (e.selection.isEmpty()) {
+					if (e.reason === CursorChangeReason.Explicit) {
+						if (this.state) {
+							// no longer valid
+							this._setState(null);
+						}
+						this.updateSoon.schedule();
+					} else {
 						this._setState(null);
 					}
-					this.updateSoon.schedule();
 				} else {
-					this._setState(null);
+					this._update();
 				}
-			} else {
-				this._update();
-			}
-		}));
-		this._register(editor.onDidChangeModel((e) => {
-			this._setState(null);
-		}));
-		this._register(editor.onDidChangeModelContent((e) => {
-			if (this._isEnabled) {
-				this.updateSoon.schedule();
-			}
-		}));
+			})
+		);
+		this._register(
+			editor.onDidChangeModel(e => {
+				this._setState(null);
+			})
+		);
+		this._register(
+			editor.onDidChangeModelContent(e => {
+				if (this._isEnabled) {
+					this.updateSoon.schedule();
+				}
+			})
+		);
 		const findController = CommonFindController.get(editor);
 		if (findController) {
-			this._register(findController.getState().onFindReplaceStateChange((e) => {
-				this._update();
-			}));
+			this._register(
+				findController.getState().onFindReplaceStateChange(e => {
+					this._update();
+				})
+			);
 		}
 		this.updateSoon.schedule();
 	}
@@ -950,7 +1028,13 @@ export class SelectionHighlighter extends Disposable implements IEditorContribut
 		this._setState(SelectionHighlighter._createState(this.state, this._isEnabled, this._isEnabledMultiline, this._maxLength, this.editor));
 	}
 
-	private static _createState(oldState: SelectionHighlighterState | null, isEnabled: boolean, isEnabledMultiline: boolean, maxLength: number, editor: ICodeEditor): SelectionHighlighterState | null {
+	private static _createState(
+		oldState: SelectionHighlighterState | null,
+		isEnabled: boolean,
+		isEnabledMultiline: boolean,
+		maxLength: number,
+		editor: ICodeEditor
+	): SelectionHighlighterState | null {
 		if (!isEnabled) {
 			return null;
 		}
@@ -1025,7 +1109,13 @@ export class SelectionHighlighter extends Disposable implements IEditorContribut
 			}
 		}
 
-		return new SelectionHighlighterState(editor.getModel(), r.searchText, r.matchCase, r.wholeWord ? editor.getOption(EditorOption.wordSeparators) : null, oldState);
+		return new SelectionHighlighterState(
+			editor.getModel(),
+			r.searchText,
+			r.matchCase,
+			r.wholeWord ? editor.getOption(EditorOption.wordSeparators) : null,
+			oldState
+		);
 	}
 
 	private _setState(newState: SelectionHighlighterState | null): void {
@@ -1114,7 +1204,7 @@ function modelRangesContainSameText(model: ITextModel, ranges: Range[], matchCas
 
 function getValueInRange(model: ITextModel, range: Range, toLowerCase: boolean): string {
 	const text = model.getValueInRange(range);
-	return (toLowerCase ? text.toLowerCase() : text);
+	return toLowerCase ? text.toLowerCase() : text;
 }
 
 interface FocusCursorArgs {
@@ -1125,10 +1215,10 @@ export class FocusNextCursor extends EditorAction {
 	constructor() {
 		super({
 			id: 'editor.action.focusNextCursor',
-			label: nls.localize2('mutlicursor.focusNextCursor', "Focus Next Cursor"),
+			label: nls.localize2('mutlicursor.focusNextCursor', 'Focus Next Cursor'),
 			metadata: {
-				description: nls.localize('mutlicursor.focusNextCursor.description', "Focuses the next cursor"),
-				args: [],
+				description: nls.localize('mutlicursor.focusNextCursor.description', 'Focuses the next cursor'),
+				args: []
 			},
 			precondition: undefined
 		});
@@ -1163,10 +1253,10 @@ export class FocusPreviousCursor extends EditorAction {
 	constructor() {
 		super({
 			id: 'editor.action.focusPreviousCursor',
-			label: nls.localize2('mutlicursor.focusPreviousCursor', "Focus Previous Cursor"),
+			label: nls.localize2('mutlicursor.focusPreviousCursor', 'Focus Previous Cursor'),
 			metadata: {
-				description: nls.localize('mutlicursor.focusPreviousCursor.description', "Focuses the previous cursor"),
-				args: [],
+				description: nls.localize('mutlicursor.focusPreviousCursor.description', 'Focuses the previous cursor'),
+				args: []
 			},
 			precondition: undefined
 		});

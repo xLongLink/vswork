@@ -22,7 +22,19 @@ import { IQuickInputService, IQuickTreeItem } from '../../../../platform/quickin
 import { defaultButtonStyles, defaultCheckboxStyles, defaultInputBoxStyles, defaultSelectBoxStyles } from '../../../../platform/theme/browser/defaultStyles.js';
 import { IAutomationCloudTrigger } from '../../../../workbench/contrib/chat/common/automations/automation.js';
 import { AutomationTriggerCatalog } from '../../../../workbench/contrib/chat/common/automations/automationService.js';
-import { automationTriggerChoices, automationTriggerFamily, automationTriggerFieldGroups, AutomationTriggerFamily, automationTriggerSummary, canEditAutomationTriggers, IAutomationTriggerChoice, IAutomationTriggerFieldGroup, normalizeAutomationTriggerField, selectAutomationTriggerEvents, validateAutomationTriggerFields } from '../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
+import {
+	automationTriggerChoices,
+	automationTriggerFamily,
+	automationTriggerFieldGroups,
+	AutomationTriggerFamily,
+	automationTriggerSummary,
+	canEditAutomationTriggers,
+	IAutomationTriggerChoice,
+	IAutomationTriggerFieldGroup,
+	normalizeAutomationTriggerField,
+	selectAutomationTriggerEvents,
+	validateAutomationTriggerFields
+} from '../../../../workbench/contrib/chat/common/automations/automationTriggers.js';
 
 export interface IAutomationTriggerFormState {
 	cloudTrigger?: IAutomationCloudTrigger;
@@ -60,7 +72,7 @@ export class AutomationTriggerEditor extends Disposable {
 		@IContextViewService private readonly contextViewService: IContextViewService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@IQuickInputService private readonly quickInputService: IQuickInputService,
+		@IQuickInputService private readonly quickInputService: IQuickInputService
 	) {
 		super();
 	}
@@ -92,10 +104,16 @@ export class AutomationTriggerEditor extends Disposable {
 			return;
 		}
 		const choice = this.choices.find(choice => choice.family === family);
-		this.state.cloudTrigger = choice ? {
-			triggers: { [choice.name]: { types: [choice.type] } },
-			requireActorWritePermission: this.state.cloudTrigger?.requireActorWritePermission ?? this.initial?.requireActorWritePermission ?? this.state.initialActorWritePermission ?? false,
-		} : undefined;
+		this.state.cloudTrigger = choice
+			? {
+					triggers: { [choice.name]: { types: [choice.type] } },
+					requireActorWritePermission:
+						this.state.cloudTrigger?.requireActorWritePermission ??
+						this.initial?.requireActorWritePermission ??
+						this.state.initialActorWritePermission ??
+						false
+				}
+			: undefined;
 		this.render();
 	}
 
@@ -121,22 +139,46 @@ export class AutomationTriggerEditor extends Disposable {
 		this.container.style.display = this.cloud ? '' : 'none';
 		this.state.triggerError = undefined;
 		const selected = this.state.cloudTrigger;
-		this.state.triggerReadOnly = this.cloud && ((!!this.initial && !canEditAutomationTriggers(this.initial.triggers, this.choices))
-			|| (!!selected && Object.entries(selected.triggers).some(([name, trigger]) => !trigger.types?.length
-				|| trigger.types.some(type => !this.choices.some(choice => choice.name === name && choice.type === type)))));
+		this.state.triggerReadOnly =
+			this.cloud &&
+			((!!this.initial && !canEditAutomationTriggers(this.initial.triggers, this.choices)) ||
+				(!!selected &&
+					Object.entries(selected.triggers).some(
+						([name, trigger]) =>
+							!trigger.types?.length || trigger.types.some(type => !this.choices.some(choice => choice.name === name && choice.type === type))
+					)));
 		if (this.state.triggerReadOnly && !this.initial) {
-			this.state.triggerError = localize('automation.trigger.unavailable', "The selected triggers are unavailable. Retry loading the trigger catalog before saving.");
+			this.state.triggerError = localize(
+				'automation.trigger.unavailable',
+				'The selected triggers are unavailable. Retry loading the trigger catalog before saving.'
+			);
 		}
 		if (!this.cloud) {
 			this.changed();
 			return;
 		}
 		if (this.state.triggerReadOnly) {
-			DOM.append(this.container, DOM.$('span', undefined,
-				automationTriggerSummary(selected?.triggers ?? this.initial!.triggers) ?? localize('automation.trigger.custom', "Custom trigger")));
-			DOM.append(this.container, DOM.$('p', undefined, localize('automation.trigger.readOnly', "These triggers cannot be edited here. Other changes keep them unchanged.")));
+			DOM.append(
+				this.container,
+				DOM.$(
+					'span',
+					undefined,
+					automationTriggerSummary(selected?.triggers ?? this.initial!.triggers) ?? localize('automation.trigger.custom', 'Custom trigger')
+				)
+			);
+			DOM.append(
+				this.container,
+				DOM.$('p', undefined, localize('automation.trigger.readOnly', 'These triggers cannot be edited here. Other changes keep them unchanged.'))
+			);
 			if (this.externalResource) {
-				this.controls.add(this.instantiationService.createInstance(Link, this.container, { label: localize('automation.trigger.open', "Open on GitHub"), href: this.externalResource.toString() }, {}));
+				this.controls.add(
+					this.instantiationService.createInstance(
+						Link,
+						this.container,
+						{ label: localize('automation.trigger.open', 'Open on GitHub'), href: this.externalResource.toString() },
+						{}
+					)
+				);
 			}
 		} else {
 			const family = this.state.cloudTrigger ? automationTriggerFamily(this.state.cloudTrigger.triggers) : undefined;
@@ -145,10 +187,17 @@ export class AutomationTriggerEditor extends Disposable {
 			}
 		}
 		if (this.catalog?.kind !== 'ready') {
-			DOM.append(this.container, DOM.$('p', { role: 'status' }, this.catalog?.kind === 'error' ? this.catalog.message : localize('automation.trigger.loading', "Loading available triggers…")));
+			DOM.append(
+				this.container,
+				DOM.$(
+					'p',
+					{ role: 'status' },
+					this.catalog?.kind === 'error' ? this.catalog.message : localize('automation.trigger.loading', 'Loading available triggers…')
+				)
+			);
 			if (this.catalog?.kind === 'error') {
 				const retry = this.controls.add(new Button(this.container, { ...defaultButtonStyles, secondary: true }));
-				retry.label = localize('automation.trigger.retry', "Retry");
+				retry.label = localize('automation.trigger.retry', 'Retry');
 				this.controls.add(retry.onDidClick(this.retry));
 			}
 		}
@@ -157,32 +206,44 @@ export class AutomationTriggerEditor extends Disposable {
 
 	private renderEvents(choices: readonly IAutomationTriggerChoice[]): void {
 		this.eventContainer.style.display = '';
-		DOM.append(this.eventContainer, DOM.$('span.automation-form-label', undefined, localize('automation.trigger.event', "Event")));
+		DOM.append(this.eventContainer, DOM.$('span.automation-form-label', undefined, localize('automation.trigger.event', 'Event')));
 		const host = DOM.append(this.eventContainer, DOM.$('.automation-form-schedule-select-container'));
 		if (choices[0].family === 'pullRequest') {
 			const button = this.controls.add(new Button(host, { ...defaultButtonStyles, secondary: true }));
 			this.eventsButton = button;
 			button.element.classList.add('automation-event-button');
 			this.updateEventLabel();
-			this.controls.add(this.hoverService.setupDelayedHover(button.element, () => ({
-				content: automationTriggerSummary(this.state.cloudTrigger!.triggers) ?? '',
-				style: HoverStyle.Pointer,
-			})));
+			this.controls.add(
+				this.hoverService.setupDelayedHover(button.element, () => ({
+					content: automationTriggerSummary(this.state.cloudTrigger!.triggers) ?? '',
+					style: HoverStyle.Pointer
+				}))
+			);
 			this.controls.add(button.onDidClick(() => this.pickEvents(choices)));
 		} else {
 			const selected = choices.findIndex(choice => this.state.cloudTrigger?.triggers[choice.name]?.types?.includes(choice.type));
-			const picker = this.controls.add(new SelectBox(choices.map(choice => ({ text: choice.label })), selected, this.contextViewService, defaultSelectBoxStyles, { ...this.selectOptions, ariaLabel: localize('automation.trigger.event', "Event") }));
+			const picker = this.controls.add(
+				new SelectBox(
+					choices.map(choice => ({ text: choice.label })),
+					selected,
+					this.contextViewService,
+					defaultSelectBoxStyles,
+					{ ...this.selectOptions, ariaLabel: localize('automation.trigger.event', 'Event') }
+				)
+			);
 			this.eventSelector = picker;
 			picker.render(host);
-			this.controls.add(picker.onDidSelect(event => {
-				const choice = choices[event.index];
-				if (event.index === selected) {
-					return;
-				}
-				this.state.cloudTrigger = { ...this.state.cloudTrigger!, triggers: { [choice.name]: { types: [choice.type] } } };
-				this.render();
-				this.eventSelector?.focus();
-			}));
+			this.controls.add(
+				picker.onDidSelect(event => {
+					const choice = choices[event.index];
+					if (event.index === selected) {
+						return;
+					}
+					this.state.cloudTrigger = { ...this.state.cloudTrigger!, triggers: { [choice.name]: { types: [choice.type] } } };
+					this.render();
+					this.eventSelector?.focus();
+				})
+			);
 		}
 		this.renderSelectedFields(choices);
 	}
@@ -193,11 +254,14 @@ export class AutomationTriggerEditor extends Disposable {
 		}
 		const summary = automationTriggerSummary(this.state.cloudTrigger!.triggers) ?? '';
 		const count = Object.values(this.state.cloudTrigger!.triggers).reduce((total, trigger) => total + (trigger.types?.length ?? 0), 0);
-		const label = count > 1 ? localize('automation.trigger.eventCount', "{0} events selected", count) : summary;
+		const label = count > 1 ? localize('automation.trigger.eventCount', '{0} events selected', count) : summary;
 		this.eventsButton.label = label;
-		this.eventsButton.element.setAttribute('aria-label', count > 1
-			? localize('automation.trigger.selectedEventsCount', "Select events. {0}. Current selection: {1}", label, summary)
-			: localize('automation.trigger.selectedEvents', "Select events. Current selection: {0}", summary));
+		this.eventsButton.element.setAttribute(
+			'aria-label',
+			count > 1
+				? localize('automation.trigger.selectedEventsCount', 'Select events. {0}. Current selection: {1}', label, summary)
+				: localize('automation.trigger.selectedEvents', 'Select events. Current selection: {0}', summary)
+		);
 	}
 
 	private renderSelectedFields(choices: readonly IAutomationTriggerChoice[]): void {
@@ -207,7 +271,11 @@ export class AutomationTriggerEditor extends Disposable {
 		DOM.clearNode(this.fieldsContainer);
 		const selected = choices.filter(choice => this.state.cloudTrigger?.triggers[choice.name]?.types?.includes(choice.type));
 		for (const field of automationTriggerFieldGroups(selected)) {
-			this.renderField(field, field.required ? this.requiredFieldsContainer : this.fieldsContainer, field.required ? this.requiredFieldControls : this.fieldControls);
+			this.renderField(
+				field,
+				field.required ? this.requiredFieldsContainer : this.fieldsContainer,
+				field.required ? this.requiredFieldControls : this.fieldControls
+			);
 		}
 		this.requiredFieldsContainer.style.display = this.requiredFieldsContainer.childElementCount ? '' : 'none';
 		this.renderActorPermission();
@@ -218,33 +286,50 @@ export class AutomationTriggerEditor extends Disposable {
 		const store = new DisposableStore();
 		this.eventPicker.value = store;
 		let disposing = false;
-		store.add(toDisposable(() => { disposing = true; }));
+		store.add(
+			toDisposable(() => {
+				disposing = true;
+			})
+		);
 		const picker = store.add(this.quickInputService.createQuickTree<IQuickTreeItem>());
-		picker.title = localize('automation.trigger.selectEvents', "Pull Request Events");
-		picker.placeholder = localize('automation.trigger.selectEventsPlaceholder', "Select at least one event");
+		picker.title = localize('automation.trigger.selectEvents', 'Pull Request Events');
+		picker.placeholder = localize('automation.trigger.selectEventsPlaceholder', 'Select at least one event');
 		picker.sortByLabel = false;
-		const items = () => choices.map((choice, index) => ({
-			id: String(index), label: choice.label, checked: this.state.cloudTrigger?.triggers[choice.name]?.types?.includes(choice.type) ?? false,
-		}));
+		const items = () =>
+			choices.map((choice, index) => ({
+				id: String(index),
+				label: choice.label,
+				checked: this.state.cloudTrigger?.triggers[choice.name]?.types?.includes(choice.type) ?? false
+			}));
 		picker.setItemTree(items());
-		store.add(picker.onDidChangeCheckedLeafItems(selected => {
-			if (!selected.length) {
-				picker.setItemTree(items());
-				return;
-			}
-			this.state.cloudTrigger = { ...this.state.cloudTrigger!, triggers: selectAutomationTriggerEvents(this.state.cloudTrigger!.triggers, selected.map(item => choices[Number(item.id)])) };
-			this.updateEventLabel();
-			this.renderSelectedFields(choices);
-			this.changed();
-		}));
+		store.add(
+			picker.onDidChangeCheckedLeafItems(selected => {
+				if (!selected.length) {
+					picker.setItemTree(items());
+					return;
+				}
+				this.state.cloudTrigger = {
+					...this.state.cloudTrigger!,
+					triggers: selectAutomationTriggerEvents(
+						this.state.cloudTrigger!.triggers,
+						selected.map(item => choices[Number(item.id)])
+					)
+				};
+				this.updateEventLabel();
+				this.renderSelectedFields(choices);
+				this.changed();
+			})
+		);
 		store.add(picker.onDidAccept(() => picker.hide()));
-		store.add(picker.onDidHide(() => {
-			if (disposing) {
-				return;
-			}
-			this.eventPicker.clear();
-			this.eventsButton?.focus();
-		}));
+		store.add(
+			picker.onDidHide(() => {
+				if (disposing) {
+					return;
+				}
+				this.eventPicker.clear();
+				this.eventsButton?.focus();
+			})
+		);
 		picker.show();
 	}
 
@@ -275,29 +360,37 @@ export class AutomationTriggerEditor extends Disposable {
 				DOM.append(label, checkbox.domNode);
 				const labelText = DOM.append(label, DOM.$('span', undefined, option));
 				controls.add(DOM.addDisposableListener(labelText, DOM.EventType.CLICK, () => checkbox.domNode.click()));
-				controls.add(checkbox.onChange(() => {
-					const current = this.state.cloudTrigger!.triggers[names[0]][field.name];
-					const values = Array.isArray(current) ? current.filter((value): value is string => typeof value === 'string') : [];
-					update(checkbox.checked ? [...values, option] : values.filter(value => value !== option));
-				}));
+				controls.add(
+					checkbox.onChange(() => {
+						const current = this.state.cloudTrigger!.triggers[names[0]][field.name];
+						const values = Array.isArray(current) ? current.filter((value): value is string => typeof value === 'string') : [];
+						update(checkbox.checked ? [...values, option] : values.filter(value => value !== option));
+					})
+				);
 			}
 		} else {
-			const input = controls.add(new InputBox(container, this.contextViewService, {
-				inputBoxStyles: defaultInputBoxStyles, ariaLabel: field.label,
-				placeholder: field.name === 'query'
-					? localize('automation.trigger.queryExample', "e.g. label:bug is:open")
-					: field.name === 'paths'
-						? localize('automation.trigger.pathsPlaceholder', "Match changed files with gitignore-style patterns, separated by commas")
-						: field.scalar ? undefined : localize('automation.trigger.commaSeparated', "Comma-separated values"),
-			}));
+			const input = controls.add(
+				new InputBox(container, this.contextViewService, {
+					inputBoxStyles: defaultInputBoxStyles,
+					ariaLabel: field.label,
+					placeholder:
+						field.name === 'query'
+							? localize('automation.trigger.queryExample', 'e.g. label:bug is:open')
+							: field.name === 'paths'
+								? localize('automation.trigger.pathsPlaceholder', 'Match changed files with gitignore-style patterns, separated by commas')
+								: field.scalar
+									? undefined
+									: localize('automation.trigger.commaSeparated', 'Comma-separated values')
+				})
+			);
 			input.value = typeof value === 'string' ? value : Array.isArray(value) ? value.join(', ') : '';
 			controls.add(input.onDidChange(update));
 		}
 	}
 
 	private renderActorPermission(): void {
-		const label = localize('automation.trigger.includeReadAccessActivity', "Include activity from users without write access to this repository");
-		const container = this.row(this.fieldsContainer, localize('automation.trigger.activity', "Trigger activity"));
+		const label = localize('automation.trigger.includeReadAccessActivity', 'Include activity from users without write access to this repository');
+		const container = this.row(this.fieldsContainer, localize('automation.trigger.activity', 'Trigger activity'));
 		container.classList.add('automation-trigger-actor-permission');
 		const option = DOM.append(container, DOM.$('.automation-trigger-actor-option'));
 		const checkbox = this.fieldControls.add(new Checkbox('', !this.state.cloudTrigger?.requireActorWritePermission, defaultCheckboxStyles));
@@ -305,19 +398,29 @@ export class AutomationTriggerEditor extends Disposable {
 		DOM.append(option, checkbox.domNode);
 		DOM.append(option, DOM.$('span', undefined, label));
 		this.actorPermissionCheckbox = checkbox;
-		const disabledReason = localize('automation.trigger.readAccessDisabled', "Disabled by your repository settings");
-		this.actorPermissionDisabledReason = DOM.append(container, DOM.$('.automation-trigger-actor-reason', undefined,
-			DOM.$(`span${ThemeIcon.asCSSSelector(Codicon.lock)}`, { 'aria-hidden': 'true' }),
-			DOM.$('span', undefined, disabledReason)));
-		this.fieldControls.add(this.hoverService.setupDelayedHover(container, () => ({
-			content: this.allowReadAccessTriggers === false ? disabledReason : label,
-			style: HoverStyle.Pointer,
-		})));
+		const disabledReason = localize('automation.trigger.readAccessDisabled', 'Disabled by your repository settings');
+		this.actorPermissionDisabledReason = DOM.append(
+			container,
+			DOM.$(
+				'.automation-trigger-actor-reason',
+				undefined,
+				DOM.$(`span${ThemeIcon.asCSSSelector(Codicon.lock)}`, { 'aria-hidden': 'true' }),
+				DOM.$('span', undefined, disabledReason)
+			)
+		);
+		this.fieldControls.add(
+			this.hoverService.setupDelayedHover(container, () => ({
+				content: this.allowReadAccessTriggers === false ? disabledReason : label,
+				style: HoverStyle.Pointer
+			}))
+		);
 		this.updateActorPermission();
-		this.fieldControls.add(checkbox.onChange(() => {
-			this.state.cloudTrigger = { ...this.state.cloudTrigger!, requireActorWritePermission: !checkbox.checked };
-			this.changed();
-		}));
+		this.fieldControls.add(
+			checkbox.onChange(() => {
+				this.state.cloudTrigger = { ...this.state.cloudTrigger!, requireActorWritePermission: !checkbox.checked };
+				this.changed();
+			})
+		);
 	}
 
 	private updateActorPermission(): void {

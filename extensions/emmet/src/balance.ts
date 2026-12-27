@@ -71,8 +71,7 @@ function getRangeToBalanceOut(document: vscode.TextDocument, rootNode: HtmlFlatN
 	if (nodeToBalance.close.start <= offset && nodeToBalance.close.end > offset) {
 		innerSelection = offsetRangeToSelection(document, nodeToBalance.close.start, nodeToBalance.open.end);
 		outerSelection = offsetRangeToSelection(document, nodeToBalance.close.end, nodeToBalance.open.start);
-	}
-	else {
+	} else {
 		innerSelection = offsetRangeToSelection(document, nodeToBalance.open.end, nodeToBalance.close.start);
 		outerSelection = offsetRangeToSelection(document, nodeToBalance.open.start, nodeToBalance.close.end);
 	}
@@ -110,10 +109,7 @@ function getRangeToBalanceIn(document: vscode.TextDocument, rootNode: HtmlFlatNo
 	}
 
 	const firstChild = nodeToBalance.firstChild;
-	if (selectionStart === firstChild.start
-		&& selectionEnd === firstChild.end
-		&& firstChild.open
-		&& firstChild.close) {
+	if (selectionStart === firstChild.start && selectionEnd === firstChild.end && firstChild.open && firstChild.close) {
 		return offsetRangeToSelection(document, firstChild.open.end, firstChild.close.start);
 	}
 

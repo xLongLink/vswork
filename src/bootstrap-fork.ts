@@ -58,7 +58,6 @@ function pipeLoggingToParent(): void {
 
 		try {
 			const res = JSON.stringify(argsArray, function (key, value: unknown) {
-
 				// Objects get special treatment to prevent circles
 				if (isObject(value) || Array.isArray(value)) {
 					if (seen.indexOf(value) !== -1) {
@@ -92,11 +91,7 @@ function pipeLoggingToParent(): void {
 	}
 
 	function isObject(obj: unknown): boolean {
-		return typeof obj === 'object'
-			&& obj !== null
-			&& !Array.isArray(obj)
-			&& !(obj instanceof RegExp)
-			&& !(obj instanceof Date);
+		return typeof obj === 'object' && obj !== null && !Array.isArray(obj) && !(obj instanceof RegExp) && !(obj instanceof Date);
 	}
 
 	function safeSendConsoleMessage(severity: 'log' | 'warn' | 'error', args: string): void {
@@ -111,8 +106,11 @@ function pipeLoggingToParent(): void {
 	 */
 	function wrapConsoleMethod(method: 'log' | 'info' | 'warn' | 'error', severity: 'log' | 'warn' | 'error'): void {
 		Object.defineProperty(console, method, {
-			set: () => { },
-			get: () => function () { safeSendConsoleMessage(severity, safeToString(arguments)); },
+			set: () => {},
+			get: () =>
+				function () {
+					safeSendConsoleMessage(severity, safeToString(arguments));
+				}
 		});
 	}
 
@@ -129,7 +127,7 @@ function pipeLoggingToParent(): void {
 		let buf = '';
 
 		Object.defineProperty(stream, 'write', {
-			set: () => { },
+			set: () => {},
 			get: () => (chunk: string | Buffer | Uint8Array, encoding: BufferEncoding | undefined, callback: ((err?: Error | null) => void) | undefined) => {
 				buf += chunk.toString(encoding);
 				const eol = buf.length > MAX_STREAM_BUFFER_LENGTH ? buf.length : buf.lastIndexOf('\n');
@@ -139,7 +137,7 @@ function pipeLoggingToParent(): void {
 				}
 
 				original.call(stream, chunk, encoding, callback);
-			},
+			}
 		});
 	}
 
@@ -150,9 +148,15 @@ function pipeLoggingToParent(): void {
 		wrapConsoleMethod('warn', 'warn');
 		wrapConsoleMethod('error', 'error');
 	} else {
-		console.log = function () { /* ignore */ };
-		console.warn = function () { /* ignore */ };
-		console.info = function () { /* ignore */ };
+		console.log = function () {
+			/* ignore */
+		};
+		console.warn = function () {
+			/* ignore */
+		};
+		console.info = function () {
+			/* ignore */
+		};
 		wrapConsoleMethod('error', 'error');
 	}
 
@@ -161,7 +165,6 @@ function pipeLoggingToParent(): void {
 }
 
 function handleExceptions(): void {
-
 	// Handle uncaught exceptions
 	process.on('uncaughtException', function (err) {
 		console.error('Uncaught Exception: ', err);

@@ -32,7 +32,6 @@ interface ILanguagePackFile {
 }
 
 export class LanguagePackCachedDataCleaner extends Disposable {
-
 	private readonly dataMaxAge: number;
 
 	constructor(
@@ -42,16 +41,19 @@ export class LanguagePackCachedDataCleaner extends Disposable {
 	) {
 		super();
 
-		this.dataMaxAge = productService.quality !== 'stable'
-			? 1000 * 60 * 60 * 24 * 7 		// roughly 1 week (insiders)
-			: 1000 * 60 * 60 * 24 * 30 * 3; // roughly 3 months (stable)
+		this.dataMaxAge =
+			productService.quality !== 'stable'
+				? 1000 * 60 * 60 * 24 * 7 // roughly 1 week (insiders)
+				: 1000 * 60 * 60 * 24 * 30 * 3; // roughly 3 months (stable)
 
 		// We have no Language pack support for dev version (run from source)
 		// So only cleanup when we have a build version.
 		if (this.environmentService.isBuilt) {
-			const scheduler = this._register(new RunOnceScheduler(() => {
-				this.cleanUpLanguagePackCache();
-			}, 40 * 1000 /* after 40s */));
+			const scheduler = this._register(
+				new RunOnceScheduler(() => {
+					this.cleanUpLanguagePackCache();
+				}, 40 * 1000 /* after 40s */)
+			);
 			scheduler.schedule();
 		}
 	}
@@ -108,7 +110,7 @@ export class LanguagePackCachedDataCleaner extends Disposable {
 
 					const candidate = join(folder, entry);
 					const stat = await promises.stat(candidate);
-					if (stat.isDirectory() && (now - stat.mtime.getTime()) > this.dataMaxAge) {
+					if (stat.isDirectory() && now - stat.mtime.getTime() > this.dataMaxAge) {
 						this.logService.trace(`[language pack cache cleanup]: Removing language pack cache folder: ${join(packEntry, entry)}`);
 
 						await Promises.rm(candidate);

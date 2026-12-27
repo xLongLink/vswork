@@ -13,7 +13,6 @@ function apply(options: IEditorOptions, isUpdate?: boolean): IEditorOptions {
 }
 
 suite('Standalone editor Markdown images', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('blocks remote images by default', () => {

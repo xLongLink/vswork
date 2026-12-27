@@ -46,11 +46,17 @@ export const grammarsExtPoint: IExtensionPoint<ITMSyntaxExtensionPoint[]> = Exte
 					type: 'string'
 				},
 				path: {
-					description: nls.localize('vscode.extension.contributes.grammars.path', 'Path of the tmLanguage file. The path is relative to the extension folder and typically starts with \'./syntaxes/\'.'),
+					description: nls.localize(
+						'vscode.extension.contributes.grammars.path',
+						"Path of the tmLanguage file. The path is relative to the extension folder and typically starts with './syntaxes/'."
+					),
 					type: 'string'
 				},
 				embeddedLanguages: {
-					description: nls.localize('vscode.extension.contributes.grammars.embeddedLanguages', 'A map of scope name to language id if this grammar contains embedded languages.'),
+					description: nls.localize(
+						'vscode.extension.contributes.grammars.embeddedLanguages',
+						'A map of scope name to language id if this grammar contains embedded languages.'
+					),
 					type: 'object'
 				},
 				tokenTypes: {
@@ -61,28 +67,37 @@ export const grammarsExtPoint: IExtensionPoint<ITMSyntaxExtensionPoint[]> = Exte
 					}
 				},
 				injectTo: {
-					description: nls.localize('vscode.extension.contributes.grammars.injectTo', 'List of language scope names to which this grammar is injected to.'),
+					description: nls.localize(
+						'vscode.extension.contributes.grammars.injectTo',
+						'List of language scope names to which this grammar is injected to.'
+					),
 					type: 'array',
 					items: {
 						type: 'string'
 					}
 				},
 				balancedBracketScopes: {
-					description: nls.localize('vscode.extension.contributes.grammars.balancedBracketScopes', 'Defines which scope names contain balanced brackets.'),
+					description: nls.localize(
+						'vscode.extension.contributes.grammars.balancedBracketScopes',
+						'Defines which scope names contain balanced brackets.'
+					),
 					type: 'array',
 					items: {
 						type: 'string'
 					},
-					default: ['*'],
+					default: ['*']
 				},
 				unbalancedBracketScopes: {
-					description: nls.localize('vscode.extension.contributes.grammars.unbalancedBracketScopes', 'Defines which scope names do not contain balanced brackets.'),
+					description: nls.localize(
+						'vscode.extension.contributes.grammars.unbalancedBracketScopes',
+						'Defines which scope names do not contain balanced brackets.'
+					),
 					type: 'array',
 					items: {
 						type: 'string'
 					},
-					default: [],
-				},
+					default: []
+				}
 			},
 			required: ['scopeName', 'path']
 		}

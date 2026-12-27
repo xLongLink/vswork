@@ -66,21 +66,39 @@ suite('ChatStatusPromo', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	teardown(() => sinon.restore());
 
-	function fixture(options: {
-		metadata?: Partial<ILanguageModelChatMetadata>; configured?: ChatClosedPromoNotification;
-		treatment?: Promise<string | undefined>; visible?: boolean; chatVisible?: boolean; storedKey?: string; hoverService?: IHoverService;
-		hostEnabled?: boolean; managed?: boolean;
-	} = {}, instantiation = store.add(new TestInstantiationService())) {
+	function fixture(
+		options: {
+			metadata?: Partial<ILanguageModelChatMetadata>;
+			configured?: ChatClosedPromoNotification;
+			treatment?: Promise<string | undefined>;
+			visible?: boolean;
+			chatVisible?: boolean;
+			storedKey?: string;
+			hoverService?: IHoverService;
+			hostEnabled?: boolean;
+			managed?: boolean;
+		} = {},
+		instantiation = store.add(new TestInstantiationService())
+	) {
 		const model: ILanguageModelChatMetadata = {
-			extension: new ExtensionIdentifier('test'), id: 'gpt-5', name: 'GPT-5', vendor: 'copilot', version: '1',
-			family: 'gpt', maxInputTokens: 100, maxOutputTokens: 100, isDefaultForLocation: {},
-			promo: { id: 'sale', discountPercent: 20, message: 'Save 20%' }, ...options.metadata,
+			extension: new ExtensionIdentifier('test'),
+			id: 'gpt-5',
+			name: 'GPT-5',
+			vendor: 'copilot',
+			version: '1',
+			family: 'gpt',
+			maxInputTokens: 100,
+			maxOutputTokens: 100,
+			isDefaultForLocation: {},
+			promo: { id: 'sale', discountPercent: 20, message: 'Save 20%' },
+			...options.metadata
 		};
 		const models = new Map([['copilot:model', model]]);
 		const modelChanged = store.add(new Emitter<string>());
 		instantiation.stub(ILanguageModelsService, {
 			onDidChangeLanguageModels: modelChanged.event,
-			getLanguageModelIds: () => [...models.keys()], lookupLanguageModel: id => models.get(id),
+			getLanguageModelIds: () => [...models.keys()],
+			lookupLanguageModel: id => models.get(id)
 		});
 		const storage = store.add(new InMemoryStorageService());
 		if (options.storedKey) {
@@ -89,22 +107,31 @@ suite('ChatStatusPromo', () => {
 		instantiation.stub(IStorageService, storage);
 		const configuration = new TestConfigurationService({
 			[ChatConfiguration.EditorPreferCopilotHarness]: true,
-			...(options.configured === undefined ? {} : { [ChatConfiguration.ChatClosedPromoNotification]: options.configured }),
+			...(options.configured === undefined ? {} : { [ChatConfiguration.ChatClosedPromoNotification]: options.configured })
 		});
 		instantiation.stub(IConfigurationService, configuration);
 		instantiation.stub(IChatSessionsService, {
-			getChatSessionContribution: () => undefined, getAllChatSessionContributions: () => [],
+			getChatSessionContribution: () => undefined,
+			getAllChatSessionContributions: () => []
 		});
 		instantiation.stub(IWorkspaceContextService, new TestContextService());
 		instantiation.stub(IAgentHostEnablementService, {
-			enabled: constObservable(options.hostEnabled ?? false), managedSandboxEnforced: constObservable(false),
+			enabled: constObservable(options.hostEnabled ?? false),
+			managedSandboxEnforced: constObservable(false)
 		});
 		instantiation.stub(ILocalChatAvailabilityService, upcastPartial<ILocalChatAvailabilityService>({ hidden: constObservable(false) }));
-		instantiation.stub(IManagedSettingsService, new class extends NullManagedSettingsService {
-			override getManagedSettingValue(key: string) { return options.managed && key === 'permissions.deny' ? '["Shell"]' : undefined; }
-		}());
+		instantiation.stub(
+			IManagedSettingsService,
+			new (class extends NullManagedSettingsService {
+				override getManagedSettingValue(key: string) {
+					return options.managed && key === 'permissions.deny' ? '["Shell"]' : undefined;
+				}
+			})()
+		);
 		instantiation.stub(IAccountPolicyGateService, {
-			gateInfo: { state: AccountPolicyGateState.Inactive }, onDidChangeGateInfo: Event.None, whenInitialized: async () => { },
+			gateInfo: { state: AccountPolicyGateState.Inactive },
+			onDidChangeGateInfo: Event.None,
+			whenInitialized: async () => {}
 		});
 		const assignments = new NullWorkbenchAssignmentService();
 		const refetch = store.add(new Emitter<void>());
@@ -116,66 +143,130 @@ suite('ChatStatusPromo', () => {
 		instantiation.stub(ILogService, log);
 		const telemetry = new PromoTelemetry();
 		instantiation.stub(ITelemetryService, telemetry);
-		const state = { visible: options.visible ?? true, chatVisible: options.chatVisible ?? false, view: undefined as IView | undefined, widgets: [] as IChatWidget[] };
+		const state = {
+			visible: options.visible ?? true,
+			chatVisible: options.chatVisible ?? false,
+			view: undefined as IView | undefined,
+			widgets: [] as IChatWidget[]
+		};
 		const viewVisibility = store.add(new Emitter<{ id: string; visible: boolean }>());
 		instantiation.stub(IViewsService, {
-			onDidChangeViewVisibility: viewVisibility.event, isViewVisible: () => state.chatVisible,
+			onDidChangeViewVisibility: viewVisibility.event,
+			isViewVisible: () => state.chatVisible,
 			getViewWithId: <T extends IView>() => state.view as T,
-			openView: async <T extends IView>() => state.view as T,
+			openView: async <T extends IView>() => state.view as T
 		});
 		const widgets = new TestChatWidgetService();
 		const widgetAdded = store.add(new Emitter<IChatWidget>());
 		widgets.onDidAddWidget = widgetAdded.event;
 		sinon.stub(widgets, 'getAllWidgets').callsFake(() => state.widgets);
 		instantiation.stub(IChatWidgetService, widgets);
-		instantiation.stub(IHoverService, options.hoverService ?? new class extends mock<IHoverService>() { override hideHover() { } }());
+		instantiation.stub(
+			IHoverService,
+			options.hoverService ??
+				new (class extends mock<IHoverService>() {
+					override hideHover() {}
+				})()
+		);
 		const contextKeys = store.add(new ContextKeyService(configuration));
 		instantiation.stub(IContextKeyService, contextKeys);
 		const promo = store.add(instantiation.createInstance(ChatStatusPromo));
 		let entry: ReturnType<ChatStatusPromo['getEntryProps']>;
-		const update = () => { entry = promo.getEntryProps(state.visible); };
+		const update = () => {
+			entry = promo.getEntryProps(state.visible);
+		};
 		store.add(promo.onDidChange(update));
 		update();
-		return { promo, state, models, modelChanged, storage, configuration, treatment, refetch, warn, telemetry, widgets, widgetAdded, contextKeys, viewVisibility, update, get entry() { return entry; } };
+		return {
+			promo,
+			state,
+			models,
+			modelChanged,
+			storage,
+			configuration,
+			treatment,
+			refetch,
+			warn,
+			telemetry,
+			widgets,
+			widgetAdded,
+			contextKeys,
+			viewVisibility,
+			update,
+			get entry() {
+				return entry;
+			}
+		};
 	}
 
 	function chatView(f: ReturnType<typeof fixture>, sessionType?: string, restored: Promise<void> = Promise.resolve()) {
-		let resource = sessionType === undefined ? undefined : sessionType === 'local' ? LocalChatSessionUri.getNewSessionUri() : URI.from({ scheme: sessionType, path: '/session' });
+		let resource =
+			sessionType === undefined
+				? undefined
+				: sessionType === 'local'
+					? LocalChatSessionUri.getNewSessionUri()
+					: URI.from({ scheme: sessionType, path: '/session' });
 		const changed = store.add(new Emitter<IChatWidgetViewModelChangeEvent>());
-		const viewModel = new class extends mock<NonNullable<ChatWidget['viewModel']>>() {
-			override get sessionResource() { return resource!; }
-		}();
+		const viewModel = new (class extends mock<NonNullable<ChatWidget['viewModel']>>() {
+			override get sessionResource() {
+				return resource!;
+			}
+		})();
 		const select = sinon.stub().returns(true);
 		const request = sinon.stub().resolves(true);
-		const input = new class extends mock<ChatInputPart>() {
-			override switchModelByIdentifier(id: string) { return select(id); }
-			override requestModelByIdentifier(id: string) { return request(id); }
-		}();
-		const widget = new class extends mock<ChatWidget>() {
+		const input = new (class extends mock<ChatInputPart>() {
+			override switchModelByIdentifier(id: string) {
+				return select(id);
+			}
+			override requestModelByIdentifier(id: string) {
+				return request(id);
+			}
+		})();
+		const widget = new (class extends mock<ChatWidget>() {
 			override readonly viewContext = { viewId: ChatViewId };
 			override readonly onDidChangeViewModel = changed.event;
-			override get viewModel() { return resource ? viewModel : undefined; }
-			override get input() { return input; }
-		}();
-		const view = new class extends mock<ChatViewPane>() {
-			override get widget() { return widget; }
-			override async whenSessionRestored() { await restored; }
-			override async loadSession(next: URI) { resource = next; return undefined; }
-			override focusInput() { }
-		}();
+			override get viewModel() {
+				return resource ? viewModel : undefined;
+			}
+			override get input() {
+				return input;
+			}
+		})();
+		const view = new (class extends mock<ChatViewPane>() {
+			override get widget() {
+				return widget;
+			}
+			override async whenSessionRestored() {
+				await restored;
+			}
+			override async loadSession(next: URI) {
+				resource = next;
+				return undefined;
+			}
+			override focusInput() {}
+		})();
 		f.state.view = view;
 		f.state.widgets.push(widget);
 		f.widgetAdded.fire(widget);
 		return {
-			select, request, load: sinon.spy(view, 'loadSession'),
-			setResource: (next: URI) => { const previousSessionResource = resource; resource = next; changed.fire({ previousSessionResource, currentSessionResource: resource }); },
+			select,
+			request,
+			load: sinon.spy(view, 'loadSession'),
+			setResource: (next: URI) => {
+				const previousSessionResource = resource;
+				resource = next;
+				changed.fire({ previousSessionResource, currentSessionResource: resource });
+			}
 		};
 	}
 
 	for (const configured of [ChatClosedPromoNotification.None, ChatClosedPromoNotification.CopilotIconPopup]) {
 		test(`explicit ${configured} bypasses experiment enrollment`, () => {
 			const f = fixture({ configured });
-			assert.deepStrictEqual({ queries: f.treatment.callCount, pip: !!f.entry?.showPip }, { queries: 0, pip: configured === ChatClosedPromoNotification.CopilotIconPopup });
+			assert.deepStrictEqual(
+				{ queries: f.treatment.callCount, pip: !!f.entry?.showPip },
+				{ queries: 0, pip: configured === ChatClosedPromoNotification.CopilotIconPopup }
+			);
 		});
 	}
 
@@ -188,7 +279,7 @@ suite('ChatStatusPromo', () => {
 		'hidden status entry': { visible: false },
 		'expanded Chat': { chatVisible: true },
 		'dismissed sale': { storedKey: 'chat.dismissedPromoIds' },
-		'seen banner': { storedKey: 'chat.seenPromoIds' },
+		'seen banner': { storedKey: 'chat.seenPromoIds' }
 	};
 	for (const [name, options] of Object.entries(ineligible)) {
 		test(`does not enroll for ${name}`, () => {
@@ -233,12 +324,24 @@ suite('ChatStatusPromo', () => {
 			const pending = new DeferredPromise<string>();
 			const f = fixture({ treatment: pending.p });
 			switch (change) {
-				case 'expand': f.state.chatVisible = true; break;
-				case 'remove': f.models.clear(); break;
-				case 'dismiss': f.storage.store('chat.dismissedPromoIds', '["sale"]', StorageScope.APPLICATION, StorageTarget.USER); break;
-				case 'override': await f.configuration.setUserConfiguration(ChatConfiguration.ChatClosedPromoNotification, ChatClosedPromoNotification.None); break;
-				case 'hide': f.state.visible = false; break;
-				case 'dispose': f.promo.dispose(); break;
+				case 'expand':
+					f.state.chatVisible = true;
+					break;
+				case 'remove':
+					f.models.clear();
+					break;
+				case 'dismiss':
+					f.storage.store('chat.dismissedPromoIds', '["sale"]', StorageScope.APPLICATION, StorageTarget.USER);
+					break;
+				case 'override':
+					await f.configuration.setUserConfiguration(ChatConfiguration.ChatClosedPromoNotification, ChatClosedPromoNotification.None);
+					break;
+				case 'hide':
+					f.state.visible = false;
+					break;
+				case 'dispose':
+					f.promo.dispose();
+					break;
 			}
 			await pending.complete(ChatClosedPromoNotification.CopilotIconPopup);
 			assert.strictEqual(f.entry, undefined);
@@ -255,7 +358,7 @@ suite('ChatStatusPromo', () => {
 	test('observes the Chat view session independently of the focused editor', () => {
 		const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup });
 		const view = chatView(f, 'local');
-		f.widgets.lastFocusedWidget = new class extends mock<IChatWidget>() { }();
+		f.widgets.lastFocusedWidget = new (class extends mock<IChatWidget>() {})();
 		f.state.chatVisible = true;
 		f.viewVisibility.fire({ id: ChatViewId, visible: true });
 		const local = f.entry;
@@ -268,11 +371,16 @@ suite('ChatStatusPromo', () => {
 		const tooltip = f.entry!.tooltip;
 		tooltip.onDidShow?.();
 		tooltip.onDidShow?.();
-		assert.deepStrictEqual({
-			pip: f.entry?.showPip, sameTooltip: f.entry?.tooltip === tooltip,
-			seen: f.storage.get('chat.seenPromoIds', StorageScope.APPLICATION),
-			dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION), events: f.telemetry.events,
-		}, { pip: false, sameTooltip: true, seen: '["sale"]', dismissed: undefined, events: ['chatPromoWidgetArmed', 'chatPromoWidgetShown'] });
+		assert.deepStrictEqual(
+			{
+				pip: f.entry?.showPip,
+				sameTooltip: f.entry?.tooltip === tooltip,
+				seen: f.storage.get('chat.seenPromoIds', StorageScope.APPLICATION),
+				dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION),
+				events: f.telemetry.events
+			},
+			{ pip: false, sameTooltip: true, seen: '["sale"]', dismissed: undefined, events: ['chatPromoWidgetArmed', 'chatPromoWidgetShown'] }
+		);
 	});
 
 	test('withdraws its offer as the Agents view replaces the Chat view, in which trying the model would open, as the Chat view hides', () => {
@@ -287,9 +395,13 @@ suite('ChatStatusPromo', () => {
 		f.entry!.tooltip.onDidShow?.();
 		f.models.clear();
 		f.modelChanged.fire('copilot');
-		assert.deepStrictEqual({
-			entry: f.entry, dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION),
-		}, { entry: undefined, dismissed: undefined });
+		assert.deepStrictEqual(
+			{
+				entry: f.entry,
+				dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION)
+			},
+			{ entry: undefined, dismissed: undefined }
+		);
 	});
 
 	for (const sessionType of [undefined, 'local', 'openai-codex']) {
@@ -298,27 +410,39 @@ suite('ChatStatusPromo', () => {
 			const view = chatView(f, sessionType);
 			const action = f.entry!.tooltip.commands[0];
 			await CommandsRegistry.getCommand(action.id)!.handler(undefined!, ...action.arguments!);
-			assert.deepStrictEqual({
-				loaded: view.load.args.map(([resource]) => getChatSessionType(resource)), selected: view.select.args,
-				dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION),
-			}, { loaded: sessionType === 'local' ? [] : ['local'], selected: [['copilot:model']], dismissed: '["sale"]' });
+			assert.deepStrictEqual(
+				{
+					loaded: view.load.args.map(([resource]) => getChatSessionType(resource)),
+					selected: view.select.args,
+					dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION)
+				},
+				{ loaded: sessionType === 'local' ? [] : ['local'], selected: [['copilot:model']], dismissed: '["sale"]' }
+			);
 		});
 	}
 
 	for (const sessionType of [undefined, SessionType.AgentHostCopilot, 'local']) {
 		test(`Try resolves a harness-specific model and preserves an appropriate ${sessionType ?? 'cold'} conversation`, async () => {
 			const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup, hostEnabled: true });
-			f.models.set('copilot:sdk-model', { ...f.models.get('copilot:model')!, vendor: SessionType.AgentHostCopilot, targetChatSessionType: SessionType.AgentHostCopilot });
+			f.models.set('copilot:sdk-model', {
+				...f.models.get('copilot:model')!,
+				vendor: SessionType.AgentHostCopilot,
+				targetChatSessionType: SessionType.AgentHostCopilot
+			});
 			f.modelChanged.fire('copilot');
 			const view = chatView(f, sessionType);
 			const action = f.entry!.tooltip.commands[0];
 			await CommandsRegistry.getCommand(action.id)!.handler(undefined!, ...action.arguments!);
-			assert.deepStrictEqual({
-				loaded: view.load.args.map(([resource]) => getChatSessionType(resource)), selected: view.select.args,
-			}, {
-				loaded: sessionType ? [] : [SessionType.AgentHostCopilot],
-				selected: [[sessionType === 'local' ? 'copilot:model' : 'copilot:sdk-model']],
-			});
+			assert.deepStrictEqual(
+				{
+					loaded: view.load.args.map(([resource]) => getChatSessionType(resource)),
+					selected: view.select.args
+				},
+				{
+					loaded: sessionType ? [] : [SessionType.AgentHostCopilot],
+					selected: [[sessionType === 'local' ? 'copilot:model' : 'copilot:sdk-model']]
+				}
+			);
 		});
 	}
 
@@ -327,25 +451,41 @@ suite('ChatStatusPromo', () => {
 		await f.configuration.setUserConfiguration(ChatConfiguration.EditorPreferCopilotHarness, false);
 		f.update();
 		const action = f.entry!.tooltip.commands[0];
-		f.models.set('copilot:sdk-model', { ...f.models.get('copilot:model')!, vendor: SessionType.AgentHostCopilot, targetChatSessionType: SessionType.AgentHostCopilot });
+		f.models.set('copilot:sdk-model', {
+			...f.models.get('copilot:model')!,
+			vendor: SessionType.AgentHostCopilot,
+			targetChatSessionType: SessionType.AgentHostCopilot
+		});
 		await f.configuration.setUserConfiguration(ChatConfiguration.EditorPreferCopilotHarness, true);
 		const view = chatView(f);
 		await CommandsRegistry.getCommand(action.id)!.handler(undefined!, ...action.arguments!);
-		assert.deepStrictEqual({
-			loaded: view.load.args.map(([resource]) => getChatSessionType(resource)), selected: view.select.args,
-		}, { loaded: [SessionType.AgentHostCopilot], selected: [['copilot:sdk-model']] });
+		assert.deepStrictEqual(
+			{
+				loaded: view.load.args.map(([resource]) => getChatSessionType(resource)),
+				selected: view.select.args
+			},
+			{ loaded: [SessionType.AgentHostCopilot], selected: [['copilot:sdk-model']] }
+		);
 	});
 
 	test('managed runtime requirements replace Local instead of selecting its promoted model', async () => {
 		const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup, hostEnabled: false, managed: true });
-		f.models.set('copilot:sdk-model', { ...f.models.get('copilot:model')!, vendor: SessionType.AgentHostCopilot, targetChatSessionType: SessionType.AgentHostCopilot });
+		f.models.set('copilot:sdk-model', {
+			...f.models.get('copilot:model')!,
+			vendor: SessionType.AgentHostCopilot,
+			targetChatSessionType: SessionType.AgentHostCopilot
+		});
 		f.modelChanged.fire('copilot');
 		const view = chatView(f, 'local');
 		const action = f.entry!.tooltip.commands[0];
 		await CommandsRegistry.getCommand(action.id)!.handler(undefined!, ...action.arguments!);
-		assert.deepStrictEqual({
-			loaded: view.load.args.map(([resource]) => getChatSessionType(resource)), selected: view.select.args,
-		}, { loaded: [SessionType.AgentHostCopilot], selected: [['copilot:sdk-model']] });
+		assert.deepStrictEqual(
+			{
+				loaded: view.load.args.map(([resource]) => getChatSessionType(resource)),
+				selected: view.select.args
+			},
+			{ loaded: [SessionType.AgentHostCopilot], selected: [['copilot:sdk-model']] }
+		);
 	});
 
 	test('an SDK default without an eligible SDK promotion does not offer a Local model', () => {
@@ -355,21 +495,34 @@ suite('ChatStatusPromo', () => {
 
 	test('a withdrawn SDK promotion never falls back to the Local identifier', async () => {
 		const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup, hostEnabled: true });
-		f.models.set('copilot:sdk-model', { ...f.models.get('copilot:model')!, vendor: SessionType.AgentHostCopilot, targetChatSessionType: SessionType.AgentHostCopilot });
+		f.models.set('copilot:sdk-model', {
+			...f.models.get('copilot:model')!,
+			vendor: SessionType.AgentHostCopilot,
+			targetChatSessionType: SessionType.AgentHostCopilot
+		});
 		f.modelChanged.fire('copilot');
 		const action = f.entry!.tooltip.commands[0];
 		const view = chatView(f, 'openai-codex');
 		f.models.delete('copilot:sdk-model');
 		await assert.rejects(async () => CommandsRegistry.getCommand(action.id)!.handler(undefined!, ...action.arguments!), /no longer available/);
-		assert.deepStrictEqual({
-			loaded: view.load.callCount, selected: view.select.args, requested: view.request.args,
-			dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION),
-		}, { loaded: 0, selected: [], requested: [], dismissed: undefined });
+		assert.deepStrictEqual(
+			{
+				loaded: view.load.callCount,
+				selected: view.select.args,
+				requested: view.request.args,
+				dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION)
+			},
+			{ loaded: 0, selected: [], requested: [], dismissed: undefined }
+		);
 	});
 
 	test('Try does not select a model if session loading shows a different harness', async () => {
 		const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup, hostEnabled: true });
-		f.models.set('copilot:sdk-model', { ...f.models.get('copilot:model')!, vendor: SessionType.AgentHostCopilot, targetChatSessionType: SessionType.AgentHostCopilot });
+		f.models.set('copilot:sdk-model', {
+			...f.models.get('copilot:model')!,
+			vendor: SessionType.AgentHostCopilot,
+			targetChatSessionType: SessionType.AgentHostCopilot
+		});
 		f.modelChanged.fire('copilot');
 		const action = f.entry!.tooltip.commands[0];
 		const view = chatView(f, 'openai-codex');
@@ -379,9 +532,14 @@ suite('ChatStatusPromo', () => {
 			return undefined;
 		});
 		await assert.rejects(async () => CommandsRegistry.getCommand(action.id)!.handler(undefined!, ...action.arguments!), /no longer available/);
-		assert.deepStrictEqual({
-			selected: view.select.args, requested: view.request.args, dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION),
-		}, { selected: [], requested: [], dismissed: undefined });
+		assert.deepStrictEqual(
+			{
+				selected: view.select.args,
+				requested: view.request.args,
+				dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION)
+			},
+			{ selected: [], requested: [], dismissed: undefined }
+		);
 	});
 
 	test('Try waits for restoration instead of replacing a saved local conversation', async () => {
@@ -395,7 +553,10 @@ suite('ChatStatusPromo', () => {
 		view.setResource(LocalChatSessionUri.getNewSessionUri());
 		await restored.complete();
 		await done;
-		assert.deepStrictEqual({ before, started: view.load.callCount, selected: view.select.args }, { before: { started: 0, selected: 0 }, started: 0, selected: [['copilot:model']] });
+		assert.deepStrictEqual(
+			{ before, started: view.load.callCount, selected: view.select.args },
+			{ before: { started: 0, selected: 0 }, started: 0, selected: [['copilot:model']] }
+		);
 	});
 
 	test('a failed selection reports an error without dismissing the sale', async () => {
@@ -409,108 +570,156 @@ suite('ChatStatusPromo', () => {
 	});
 
 	test('renders plain, wrapping copy and a fresh element for each native hover', async () => {
-		const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup, metadata: { promo: { id: 'sale', discountPercent: 20, message: 'Save 20% on <new> models' } } });
+		const f = fixture({
+			configured: ChatClosedPromoNotification.CopilotIconPopup,
+			metadata: { promo: { id: 'sale', discountPercent: 20, message: 'Save 20% on <new> models' } }
+		});
 		const content = f.entry!.tooltip.content;
 		assert.ok(isManagedHoverTooltipHTMLElement(content));
 		const first = await content.element(CancellationToken.None);
 		const second = await content.element(CancellationToken.None);
-		assert.deepStrictEqual({
-			text: first.textContent, literal: first.querySelector('new'), fresh: first !== second,
-			seen: f.storage.get('chat.seenPromoIds', StorageScope.APPLICATION),
-		}, { text: ' Save 20% on <new> models', literal: null, fresh: true, seen: undefined });
+		assert.deepStrictEqual(
+			{
+				text: first.textContent,
+				literal: first.querySelector('new'),
+				fresh: first !== second,
+				seen: f.storage.get('chat.seenPromoIds', StorageScope.APPLICATION)
+			},
+			{ text: ' Save 20% on <new> models', literal: null, fresh: true, seen: undefined }
+		);
 	});
 
 	for (const interaction of ['mouse', 'keyboard', 'refresh', 'pinnedRefresh']) {
-		test(`native ${interaction} transition retains the offer and its CTA`, () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const instantiation = store.add(workbenchInstantiationService(undefined, store));
-			const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup }, instantiation);
-			const hover = store.add(instantiation.createInstance(HoverService));
-			instantiation.stub(IHoverService, hover);
-			const container = dom.append(document.body, dom.$('.statusbar-item'));
-			store.add(toDisposable(() => container.remove()));
-			const delegate = store.add(instantiation.createInstance(WorkbenchHoverDelegate, 'element', { dynamicDelay: () => 500 }, (_options, focus) => ({
-				persistence: { hideOnKeyDown: true, sticky: focus },
-			})));
-			const props = () => ({ name: 'Copilot', text: f.entry?.showPip ? '$(copilot-dot)' : '$(copilot)', ariaLabel: f.entry?.ariaLabel ?? 'Copilot', tooltip: f.entry?.tooltip, command: ToggleTooltipCommand });
-			const item = store.add(instantiation.createInstance(StatusbarEntryItem, container, props(), delegate));
-			store.add(f.promo.onDidChange(() => item.update(props())));
-			item.labelContainer.dispatchEvent(new FocusEvent('focus', { bubbles: true, relatedTarget: document.body }));
-			await timeout(1000);
-			assert.strictEqual(document.querySelector('.monaco-hover .html-hover-contents')?.textContent, ' Save 20%');
-			if (interaction === 'mouse') {
-				item.labelContainer.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+		test(`native ${interaction} transition retains the offer and its CTA`, () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				const instantiation = store.add(workbenchInstantiationService(undefined, store));
+				const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup }, instantiation);
+				const hover = store.add(instantiation.createInstance(HoverService));
+				instantiation.stub(IHoverService, hover);
+				const container = dom.append(document.body, dom.$('.statusbar-item'));
+				store.add(toDisposable(() => container.remove()));
+				const delegate = store.add(
+					instantiation.createInstance(WorkbenchHoverDelegate, 'element', { dynamicDelay: () => 500 }, (_options, focus) => ({
+						persistence: { hideOnKeyDown: true, sticky: focus }
+					}))
+				);
+				const props = () => ({
+					name: 'Copilot',
+					text: f.entry?.showPip ? '$(copilot-dot)' : '$(copilot)',
+					ariaLabel: f.entry?.ariaLabel ?? 'Copilot',
+					tooltip: f.entry?.tooltip,
+					command: ToggleTooltipCommand
+				});
+				const item = store.add(instantiation.createInstance(StatusbarEntryItem, container, props(), delegate));
+				store.add(f.promo.onDidChange(() => item.update(props())));
+				item.labelContainer.dispatchEvent(new FocusEvent('focus', { bubbles: true, relatedTarget: document.body }));
+				await timeout(1000);
+				assert.strictEqual(document.querySelector('.monaco-hover .html-hover-contents')?.textContent, ' Save 20%');
+				if (interaction === 'mouse') {
+					item.labelContainer.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+					await timeout(0);
+					item.labelContainer.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
+					item.labelContainer.click();
+				} else if (interaction === 'keyboard') {
+					item.labelContainer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
+				} else {
+					if (interaction === 'pinnedRefresh') {
+						item.labelContainer.click();
+						await timeout(0);
+					}
+					const metadata = f.models.get('copilot:model')!;
+					f.models.set('copilot:model', { ...metadata, promo: { ...metadata.promo!, message: 'Updated offer' } });
+					f.modelChanged.fire('copilot');
+				}
 				await timeout(0);
-				item.labelContainer.dispatchEvent(new MouseEvent('mouseup', { bubbles: true }));
-				item.labelContainer.click();
-			} else if (interaction === 'keyboard') {
-				item.labelContainer.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true }));
-			} else {
-				if (interaction === 'pinnedRefresh') {
+				const hoverElement = document.querySelector<HTMLElement>('.monaco-hover');
+				assert.deepStrictEqual(
+					{
+						text: document.querySelector('.monaco-hover .html-hover-contents')?.textContent,
+						action: document.querySelector('.monaco-hover .action-container')?.textContent,
+						focused: !!hoverElement && dom.isAncestorOfActiveElement(hoverElement),
+						pip: f.entry?.showPip,
+						dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION),
+						events: f.telemetry.events
+					},
+					{
+						text: interaction === 'refresh' || interaction === 'pinnedRefresh' ? ' Updated offer' : ' Save 20%',
+						action: 'Try GPT-5',
+						focused: interaction !== 'refresh',
+						pip: false,
+						dismissed: undefined,
+						events: ['chatPromoWidgetArmed', 'chatPromoWidgetShown']
+					}
+				);
+				if (interaction !== 'refresh') {
 					item.labelContainer.click();
 					await timeout(0);
+					const hidden = !hover.getStickyHover(container);
+					item.labelContainer.click();
+					await timeout(0);
+					assert.deepStrictEqual(
+						{
+							hidden,
+							reopened: !!hover.getStickyHover(container),
+							dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION)
+						},
+						{ hidden: true, reopened: true, dismissed: undefined }
+					);
 				}
-				const metadata = f.models.get('copilot:model')!;
-				f.models.set('copilot:model', { ...metadata, promo: { ...metadata.promo!, message: 'Updated offer' } });
-				f.modelChanged.fire('copilot');
-			}
-			await timeout(0);
-			const hoverElement = document.querySelector<HTMLElement>('.monaco-hover');
-			assert.deepStrictEqual({
-				text: document.querySelector('.monaco-hover .html-hover-contents')?.textContent,
-				action: document.querySelector('.monaco-hover .action-container')?.textContent,
-				focused: !!hoverElement && dom.isAncestorOfActiveElement(hoverElement),
-				pip: f.entry?.showPip, dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION), events: f.telemetry.events,
-			}, {
-				text: interaction === 'refresh' || interaction === 'pinnedRefresh' ? ' Updated offer' : ' Save 20%',
-				action: 'Try GPT-5', focused: interaction !== 'refresh', pip: false, dismissed: undefined, events: ['chatPromoWidgetArmed', 'chatPromoWidgetShown'],
-			});
-			if (interaction !== 'refresh') {
-				item.labelContainer.click();
-				await timeout(0);
-				const hidden = !hover.getStickyHover(container);
-				item.labelContainer.click();
-				await timeout(0);
-				assert.deepStrictEqual({
-					hidden, reopened: !!hover.getStickyHover(container), dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION),
-				}, { hidden: true, reopened: true, dismissed: undefined });
-			}
-			hover.hideHover(true);
-		}));
+				hover.hideHover(true);
+			}));
 	}
 
-	test('Try closes the pinned offer instead of swapping in the dashboard', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const instantiation = store.add(workbenchInstantiationService(undefined, store));
-		instantiation.stub(ICommandService, new class extends mock<ICommandService>() {
-			override async executeCommand<R>(id: string, ...args: unknown[]): Promise<R | undefined> {
-				await CommandsRegistry.getCommand(id)!.handler(undefined!, ...args);
-				return undefined;
-			}
-		}());
-		const hover = store.add(instantiation.createInstance(HoverService));
-		const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup, hoverService: hover }, instantiation);
-		chatView(f, 'local');
-		// Like the real views service, reveal Chat synchronously before the first await.
-		sinon.stub(instantiation.get(IViewsService), 'openView').callsFake(async <T extends IView>() => {
-			f.state.chatVisible = true;
-			f.viewVisibility.fire({ id: ChatViewId, visible: true });
-			return f.state.view as T;
-		});
-		const container = dom.append(document.body, dom.$('.statusbar-item'));
-		store.add(toDisposable(() => container.remove()));
-		const delegate = store.add(instantiation.createInstance(WorkbenchHoverDelegate, 'element', { dynamicDelay: () => 500 }, (_options, focus) => ({
-			persistence: { hideOnKeyDown: true, sticky: focus },
-		})));
-		const props = () => ({ name: 'Copilot', text: '$(copilot)', ariaLabel: 'Copilot', tooltip: f.entry?.tooltip ?? 'Dashboard', command: ToggleTooltipCommand });
-		const item = store.add(instantiation.createInstance(StatusbarEntryItem, container, props(), delegate));
-		store.add(f.promo.onDidChange(() => item.update(props())));
-		item.labelContainer.click();
-		await timeout(0);
-		const offer = document.querySelector('.monaco-hover .html-hover-contents')?.textContent;
-		document.querySelector<HTMLElement>('.monaco-hover .action-container')!.click();
-		await timeout(0);
-		assert.deepStrictEqual({
-			offer, hover: document.querySelector('.monaco-hover')?.textContent, dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION),
-		}, { offer: ' Save 20%', hover: undefined, dismissed: '["sale"]' });
-		hover.hideHover(true);
-	}));
+	test('Try closes the pinned offer instead of swapping in the dashboard', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const instantiation = store.add(workbenchInstantiationService(undefined, store));
+			instantiation.stub(
+				ICommandService,
+				new (class extends mock<ICommandService>() {
+					override async executeCommand<R>(id: string, ...args: unknown[]): Promise<R | undefined> {
+						await CommandsRegistry.getCommand(id)!.handler(undefined!, ...args);
+						return undefined;
+					}
+				})()
+			);
+			const hover = store.add(instantiation.createInstance(HoverService));
+			const f = fixture({ configured: ChatClosedPromoNotification.CopilotIconPopup, hoverService: hover }, instantiation);
+			chatView(f, 'local');
+			// Like the real views service, reveal Chat synchronously before the first await.
+			sinon.stub(instantiation.get(IViewsService), 'openView').callsFake(async <T extends IView>() => {
+				f.state.chatVisible = true;
+				f.viewVisibility.fire({ id: ChatViewId, visible: true });
+				return f.state.view as T;
+			});
+			const container = dom.append(document.body, dom.$('.statusbar-item'));
+			store.add(toDisposable(() => container.remove()));
+			const delegate = store.add(
+				instantiation.createInstance(WorkbenchHoverDelegate, 'element', { dynamicDelay: () => 500 }, (_options, focus) => ({
+					persistence: { hideOnKeyDown: true, sticky: focus }
+				}))
+			);
+			const props = () => ({
+				name: 'Copilot',
+				text: '$(copilot)',
+				ariaLabel: 'Copilot',
+				tooltip: f.entry?.tooltip ?? 'Dashboard',
+				command: ToggleTooltipCommand
+			});
+			const item = store.add(instantiation.createInstance(StatusbarEntryItem, container, props(), delegate));
+			store.add(f.promo.onDidChange(() => item.update(props())));
+			item.labelContainer.click();
+			await timeout(0);
+			const offer = document.querySelector('.monaco-hover .html-hover-contents')?.textContent;
+			document.querySelector<HTMLElement>('.monaco-hover .action-container')!.click();
+			await timeout(0);
+			assert.deepStrictEqual(
+				{
+					offer,
+					hover: document.querySelector('.monaco-hover')?.textContent,
+					dismissed: f.storage.get('chat.dismissedPromoIds', StorageScope.APPLICATION)
+				},
+				{ offer: ' Save 20%', hover: undefined, dismissed: '["sale"]' }
+			);
+			hover.hideHover(true);
+		}));
 });

@@ -18,15 +18,14 @@ const jupyterLanguageToMonacoLanguageMapping = new Map([
 ]);
 
 export function getPreferredLanguage(metadata?: nbformat.INotebookMetadata) {
-	const jupyterLanguage =
-		metadata?.language_info?.name ||
-		(metadata?.kernelspec as unknown as { language: string })?.language;
+	const jupyterLanguage = metadata?.language_info?.name || (metadata?.kernelspec as unknown as { language: string })?.language;
 
 	// Default to python language only if the Python extension is installed.
-	const defaultLanguage =
-		extensions.getExtension('ms-python.python')
-			? 'python'
-			: (extensions.getExtension('ms-dotnettools.dotnet-interactive-vscode') ? 'csharp' : 'python');
+	const defaultLanguage = extensions.getExtension('ms-python.python')
+		? 'python'
+		: extensions.getExtension('ms-dotnettools.dotnet-interactive-vscode')
+			? 'csharp'
+			: 'python';
 
 	// Note, whatever language is returned here, when the user selects a kernel, the cells (of blank documents) get updated based on that kernel selection.
 	return translateKernelLanguageToMonaco(jupyterLanguage || defaultLanguage);
@@ -61,7 +60,7 @@ function isEmptyVendoredMimeType(outputItem: NotebookCellOutputItem) {
 	if (outputItem.mime.startsWith('application/vnd.')) {
 		try {
 			return outputItem.data.byteLength === 0 || Buffer.from(outputItem.data).toString().length === 0;
-		} catch { }
+		} catch {}
 	}
 	return false;
 }
@@ -75,7 +74,7 @@ function isMimeTypeMatch(value: string, compareWith: string) {
 function sortOutputItemsBasedOnDisplayOrder(outputItems: NotebookCellOutputItem[]): NotebookCellOutputItem[] {
 	return outputItems
 		.map(item => {
-			let index = orderOfMimeTypes.findIndex((mime) => isMimeTypeMatch(mime, item.mime));
+			let index = orderOfMimeTypes.findIndex(mime => isMimeTypeMatch(mime, item.mime));
 			// Sometimes we can have mime types with empty data, e.g. when using holoview we can have `application/vnd.holoviews_load.v0+json` with empty value.
 			// & in these cases we have HTML/JS and those take precedence.
 			// https://github.com/microsoft/vscode-jupyter/issues/6109
@@ -84,10 +83,12 @@ function sortOutputItemsBasedOnDisplayOrder(outputItems: NotebookCellOutputItem[
 			}
 			index = index === -1 ? 100 : index;
 			return {
-				item, index
+				item,
+				index
 			};
 		})
-		.sort((outputItemA, outputItemB) => outputItemA.index - outputItemB.index).map(item => item.item);
+		.sort((outputItemA, outputItemB) => outputItemA.index - outputItemB.index)
+		.map(item => item.item);
 }
 
 /**
@@ -122,10 +123,7 @@ function convertJupyterOutputToBuffer(mime: string, value: unknown): NotebookCel
 		return NotebookCellOutputItem.text('', mime);
 	}
 	try {
-		if (
-			(mime.startsWith('text/') || textMimeTypes.includes(mime)) &&
-			(Array.isArray(value) || typeof value === 'string')
-		) {
+		if ((mime.startsWith('text/') || textMimeTypes.includes(mime)) && (Array.isArray(value) || typeof value === 'string')) {
 			const stringValue = Array.isArray(value) ? concatMultilineString(value) : value;
 			return NotebookCellOutputItem.text(stringValue, mime);
 		} else if (mime.startsWith('image/') && typeof value === 'string' && mime !== 'image/svg+xml') {
@@ -203,10 +201,7 @@ function getOutputMetadata(output: nbformat.IOutput): CellOutputMetadata {
 	return metadata;
 }
 
-
-function translateDisplayDataOutput(
-	output: nbformat.IDisplayData | nbformat.IDisplayUpdate | nbformat.IExecuteResult
-): NotebookCellOutput {
+function translateDisplayDataOutput(output: nbformat.IDisplayData | nbformat.IDisplayUpdate | nbformat.IExecuteResult): NotebookCellOutput {
 	// Metadata could be as follows:
 	// We'll have metadata specific to each mime type as well as generic metadata.
 	/*
@@ -303,11 +298,7 @@ function createNotebookCellDataFromRawCell(cell: nbformat.IRawCell): NotebookCel
 	return cellData;
 }
 function createNotebookCellDataFromMarkdownCell(cell: nbformat.IMarkdownCell): NotebookCellData {
-	const cellData = new NotebookCellData(
-		NotebookCellKind.Markup,
-		concatMultilineCellSource(cell.source),
-		'markdown'
-	);
+	const cellData = new NotebookCellData(NotebookCellKind.Markup, concatMultilineCellSource(cell.source), 'markdown');
 	cellData.outputs = [];
 	cellData.metadata = getNotebookCellMetadata(cell);
 	return cellData;
@@ -319,12 +310,13 @@ function createNotebookCellDataFromCodeCell(cell: nbformat.ICodeCell, cellLangua
 
 	const source = concatMultilineCellSource(cell.source);
 
-	const executionSummary: NotebookCellExecutionSummary = hasExecutionCount
-		? { executionOrder: cell.execution_count as number }
-		: {};
+	const executionSummary: NotebookCellExecutionSummary = hasExecutionCount ? { executionOrder: cell.execution_count as number } : {};
 
 	const vscodeCustomMetadata = cell.metadata?.vscode as { [key: string]: any } | undefined;
-	const cellLanguageId = vscodeCustomMetadata && vscodeCustomMetadata.languageId && typeof vscodeCustomMetadata.languageId === 'string' ? vscodeCustomMetadata.languageId : cellLanguage;
+	const cellLanguageId =
+		vscodeCustomMetadata && vscodeCustomMetadata.languageId && typeof vscodeCustomMetadata.languageId === 'string'
+			? vscodeCustomMetadata.languageId
+			: cellLanguage;
 	const cellData = new NotebookCellData(NotebookCellKind.Code, source, cellLanguageId);
 
 	cellData.outputs = outputs;
@@ -333,10 +325,7 @@ function createNotebookCellDataFromCodeCell(cell: nbformat.ICodeCell, cellLangua
 	return cellData;
 }
 
-function createNotebookCellDataFromJupyterCell(
-	cellLanguage: string,
-	cell: nbformat.IBaseCell
-): NotebookCellData | undefined {
+function createNotebookCellDataFromJupyterCell(cellLanguage: string, cell: nbformat.IBaseCell): NotebookCellData | undefined {
 	switch (cell.cell_type) {
 		case 'raw': {
 			return createNotebookCellDataFromRawCell(cell as nbformat.IRawCell);
@@ -355,10 +344,7 @@ function createNotebookCellDataFromJupyterCell(
 /**
  * Converts a NotebookModel into VS Code format.
  */
-export function jupyterNotebookModelToNotebookData(
-	notebookContent: Partial<nbformat.INotebookContent>,
-	preferredLanguage: string
-): NotebookData {
+export function jupyterNotebookModelToNotebookData(notebookContent: Partial<nbformat.INotebookContent>, preferredLanguage: string): NotebookData {
 	const notebookContentWithoutCells = { ...notebookContent, cells: [] };
 	if (!Array.isArray(notebookContent.cells)) {
 		throw new Error('Notebook content is missing cells');

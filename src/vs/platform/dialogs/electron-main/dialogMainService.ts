@@ -23,7 +23,6 @@ import { WORKSPACE_FILTER } from '../../workspace/common/workspace.js';
 export const IDialogMainService = createDecorator<IDialogMainService>('dialogMainService');
 
 export interface IDialogMainService {
-
 	readonly _serviceBrand: undefined;
 
 	pickFileFolder(options: INativeOpenDialogOptions, window?: electron.BrowserWindow): Promise<string[] | undefined>;
@@ -51,28 +50,29 @@ interface IInternalNativeOpenDialogOptions extends INativeOpenDialogOptions {
 }
 
 export class DialogMainService implements IDialogMainService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly windowFileDialogLocks = new Map<number, Set<number>>();
-	private readonly windowDialogQueues = new Map<number, Queue<electron.MessageBoxReturnValue | electron.SaveDialogReturnValue | electron.OpenDialogReturnValue>>();
+	private readonly windowDialogQueues = new Map<
+		number,
+		Queue<electron.MessageBoxReturnValue | electron.SaveDialogReturnValue | electron.OpenDialogReturnValue>
+	>();
 	private readonly noWindowDialogueQueue = new Queue<electron.MessageBoxReturnValue | electron.SaveDialogReturnValue | electron.OpenDialogReturnValue>();
 
 	constructor(
 		@ILogService private readonly logService: ILogService,
 		@IProductService private readonly productService: IProductService
-	) {
-	}
+	) {}
 
 	pickFileFolder(options: INativeOpenDialogOptions, window?: electron.BrowserWindow): Promise<string[] | undefined> {
-		return this.doPick({ ...options, pickFolders: true, pickFiles: true, title: localize('open', "Open") }, window);
+		return this.doPick({ ...options, pickFolders: true, pickFiles: true, title: localize('open', 'Open') }, window);
 	}
 
 	pickFolder(options: INativeOpenDialogOptions, window?: electron.BrowserWindow): Promise<string[] | undefined> {
 		let optionsInternal: IInternalNativeOpenDialogOptions = {
 			...options,
 			pickFolders: true,
-			title: localize('openFolder', "Open Folder")
+			title: localize('openFolder', 'Open Folder')
 		};
 
 		if (isWindows) {
@@ -81,7 +81,7 @@ export class DialogMainService implements IDialogMainService {
 			// See https://github.com/electron/electron/issues/48631 for more info.
 			optionsInternal = {
 				...optionsInternal,
-				buttonLabel: mnemonicButtonLabel(localize({ key: 'selectFolder', comment: ['&& denotes a mnemonic'] }, "&&Select folder")).withMnemonic
+				buttonLabel: mnemonicButtonLabel(localize({ key: 'selectFolder', comment: ['&& denotes a mnemonic'] }, '&&Select folder')).withMnemonic
 			};
 		}
 
@@ -89,19 +89,18 @@ export class DialogMainService implements IDialogMainService {
 	}
 
 	pickFile(options: INativeOpenDialogOptions, window?: electron.BrowserWindow): Promise<string[] | undefined> {
-		return this.doPick({ ...options, pickFiles: true, title: localize('openFile', "Open File") }, window);
+		return this.doPick({ ...options, pickFiles: true, title: localize('openFile', 'Open File') }, window);
 	}
 
 	pickWorkspace(options: INativeOpenDialogOptions, window?: electron.BrowserWindow): Promise<string[] | undefined> {
-		const title = localize('openWorkspaceTitle', "Open Workspace from File");
-		const buttonLabel = mnemonicButtonLabel(localize({ key: 'openWorkspace', comment: ['&& denotes a mnemonic'] }, "&&Open")).withMnemonic;
+		const title = localize('openWorkspaceTitle', 'Open Workspace from File');
+		const buttonLabel = mnemonicButtonLabel(localize({ key: 'openWorkspace', comment: ['&& denotes a mnemonic'] }, '&&Open')).withMnemonic;
 		const filters = WORKSPACE_FILTER;
 
 		return this.doPick({ ...options, pickFiles: true, title, filters, buttonLabel }, window);
 	}
 
 	private async doPick(options: IInternalNativeOpenDialogOptions, window?: electron.BrowserWindow): Promise<string[] | undefined> {
-
 		// Ensure dialog options
 		const dialogOptions: electron.OpenDialogOptions = {
 			title: options.title,
@@ -136,8 +135,9 @@ export class DialogMainService implements IDialogMainService {
 		return undefined;
 	}
 
-	private getWindowDialogQueue<T extends electron.MessageBoxReturnValue | electron.SaveDialogReturnValue | electron.OpenDialogReturnValue>(window?: electron.BrowserWindow): Queue<T> {
-
+	private getWindowDialogQueue<T extends electron.MessageBoxReturnValue | electron.SaveDialogReturnValue | electron.OpenDialogReturnValue>(
+		window?: electron.BrowserWindow
+	): Queue<T> {
 		// Queue message box requests per window so that one can show
 		// after the other.
 		if (window) {
@@ -178,7 +178,6 @@ export class DialogMainService implements IDialogMainService {
 	}
 
 	async showSaveDialog(options: electron.SaveDialogOptions, window?: electron.BrowserWindow): Promise<electron.SaveDialogReturnValue> {
-
 		// Prevent duplicates of the same dialog queueing at the same time
 		const fileDialogLock = this.acquireFileDialogLock(options, window);
 		if (!fileDialogLock) {
@@ -220,7 +219,6 @@ export class DialogMainService implements IDialogMainService {
 	}
 
 	async showOpenDialog(options: electron.OpenDialogOptions, window?: electron.BrowserWindow): Promise<electron.OpenDialogReturnValue> {
-
 		// Ensure the path exists (if provided)
 		if (options.defaultPath) {
 			const pathExists = await Promises.exists(options.defaultPath);
@@ -256,7 +254,6 @@ export class DialogMainService implements IDialogMainService {
 	}
 
 	private acquireFileDialogLock(options: electron.SaveDialogOptions | electron.OpenDialogOptions, window?: electron.BrowserWindow): IDisposable | undefined {
-
 		// If no window is provided, allow as many dialogs as
 		// needed since we consider them not modal per window
 		if (!window) {

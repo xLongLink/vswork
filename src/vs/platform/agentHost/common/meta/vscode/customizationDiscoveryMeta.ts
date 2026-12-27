@@ -31,11 +31,14 @@ export function readCustomizationDiscoveryMeta(customization: { readonly _meta?:
 		hookType: typeof data.hookType === 'string' ? data.hookType : undefined,
 		defaultEnabled: typeof data.defaultEnabled === 'boolean' ? data.defaultEnabled : undefined,
 		sourceId: typeof data.sourceId === 'string' ? data.sourceId : undefined,
-		pluginId: typeof data.pluginId === 'string' ? data.pluginId : undefined,
+		pluginId: typeof data.pluginId === 'string' ? data.pluginId : undefined
 	};
 }
 
-export function withCustomizationDiscoveryMeta(meta: Record<string, unknown> | undefined, discovery: ICustomizationDiscoveryMeta | undefined): Record<string, unknown> {
+export function withCustomizationDiscoveryMeta(
+	meta: Record<string, unknown> | undefined,
+	discovery: ICustomizationDiscoveryMeta | undefined
+): Record<string, unknown> {
 	const result = { ...meta };
 	if (discovery === undefined) {
 		delete result[key];

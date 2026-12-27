@@ -3,12 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type {
-	ILinkPresentation,
-	ILinkPresentationProvider,
-	LinkPresentation,
-	LinkPresentationKind,
-} from '@vscode/markdown-editor';
+import type { ILinkPresentation, ILinkPresentationProvider, LinkPresentation, LinkPresentationKind } from '@vscode/markdown-editor';
 import { Disposable, observableValue, type ISettableObservable } from '@vscode/observables';
 import type { RichLinkPresentationUpdate, RichLinkSubscriptions, MarkdownEditorHost } from '../src/preview/markdownEditorProtocol';
 
@@ -37,13 +32,13 @@ export class WebviewLinkPresentationProvider extends Disposable implements ILink
 
 	constructor(
 		rules: readonly { id: string; source: string; flags: string; kind: LinkPresentationKind }[],
-		host: Pick<MarkdownEditorHost, 'richLinkSubscriptions'>,
+		host: Pick<MarkdownEditorHost, 'richLinkSubscriptions'>
 	) {
 		super();
 		this.#rules = rules.map(rule => ({
 			id: rule.id,
 			uriPattern: new RegExp(rule.source, rule.flags),
-			kind: rule.kind,
+			kind: rule.kind
 		}));
 		this.#host = host;
 	}
@@ -67,9 +62,9 @@ export class WebviewLinkPresentationProvider extends Disposable implements ILink
 				href: url,
 				presentation: observableValue(`linkPresentation:${url}`, {
 					kind: rule.kind,
-					isLoading: true,
+					isLoading: true
 				}),
-				references: 0,
+				references: 0
 			};
 			this.#entries.set(url, entry);
 		}
@@ -89,7 +84,7 @@ export class WebviewLinkPresentationProvider extends Disposable implements ILink
 				if (--entry.references === 0 && !this.#disposed) {
 					this.#scheduleSubscriptions(entry);
 				}
-			},
+			}
 		};
 	}
 
@@ -99,9 +94,7 @@ export class WebviewLinkPresentationProvider extends Disposable implements ILink
 			if (!entry) {
 				continue;
 			}
-			entry.presentation.set(value.presentation?.isLoading
-				? { ...entry.presentation.get(), ...value.presentation }
-				: value.presentation, undefined);
+			entry.presentation.set(value.presentation?.isLoading ? { ...entry.presentation.get(), ...value.presentation } : value.presentation, undefined);
 		}
 	}
 

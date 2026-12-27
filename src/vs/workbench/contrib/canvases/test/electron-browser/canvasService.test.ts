@@ -33,10 +33,18 @@ import { canvasOwnerKey, ICanvas, ICanvasOwner } from '../../../../common/canvas
 suite('CanvasService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-	function createHarness(options?: { readonly workingSets?: boolean; readonly presentedElsewhere?: boolean; readonly background?: boolean; readonly browserService?: IBrowserViewWorkbenchService }) {
+	function createHarness(options?: {
+		readonly workingSets?: boolean;
+		readonly presentedElsewhere?: boolean;
+		readonly background?: boolean;
+		readonly browserService?: IBrowserViewWorkbenchService;
+	}) {
 		const owner: ICanvasOwner = { providerId: 'local', session: URI.parse('session:/owner'), chat: URI.parse('chat:/owner') };
 		const canvas: ICanvas = {
-			resource: URI.parse('canvas:/preview'), instanceId: 'preview', title: 'Preview', source: URI.parse('https://example.test'),
+			resource: URI.parse('canvas:/preview'),
+			instanceId: 'preview',
+			title: 'Preview',
+			source: URI.parse('https://example.test')
 		};
 		const canvases = observableValue<readonly ICanvas[] | undefined>('canvases', []);
 		const openRequests = observableValue<ReadonlyMap<string, ICanvasOpenRequest>>('openRequests', new Map());
@@ -46,24 +54,31 @@ suite('CanvasService', () => {
 		const groupRestores: boolean[] = [];
 		// The owners the groups of the chat window, window 2, present: those of the chats it shows.
 		const chatWindowOwners = observableValue<ReadonlySet<string>>('chatWindowOwners', new Set([canvasOwnerKey(owner)]));
-		const workingSetState = observableValue('workingSetState', { owner: undefined as ICanvasWorkingSetOwner | undefined, restoring: false, applying: false });
+		const workingSetState = observableValue('workingSetState', {
+			owner: undefined as ICanvasWorkingSetOwner | undefined,
+			restoring: false,
+			applying: false
+		});
 		let activeInput: EditorInput | undefined;
 		const contextService = upcastPartial<ICanvasContextService>({
-			contexts, onDidRemoveOwner: removed.event,
+			contexts,
+			onDidRemoveOwner: removed.event,
 			isOwnerVisible: (owner, reader) => visible.read(reader).has(canvasOwnerKey(owner)),
-			resolveOwner: candidate => candidate.providerId === 'session-pill' ? owner : undefined,
+			resolveOwner: candidate => (candidate.providerId === 'session-pill' ? owner : undefined),
 			getContext: (owner, reader) => contexts.read(reader).find(context => isCanvasOwner(context.owner, owner)),
 			getEditorGroup: (_owner, _input, restore) => {
 				groupRestores.push(restore);
 				return targetGroup;
 			},
 			canPresentInGroup: (owner, group, reader) => group.windowId === 2 && chatWindowOwners.read(reader).has(canvasOwnerKey(owner)),
-			workingSets: options?.workingSets ? {
-				state: workingSetState,
-				registerEditorToRetain: () => Disposable.None,
-				suppressEditorPartAutoVisibility: () => Disposable.None,
-			} : undefined,
-			isPresentedElsewhere: options?.presentedElsewhere ? () => true : undefined,
+			workingSets: options?.workingSets
+				? {
+						state: workingSetState,
+						registerEditorToRetain: () => Disposable.None,
+						suppressEditorPartAutoVisibility: () => Disposable.None
+					}
+				: undefined,
+			isPresentedElsewhere: options?.presentedElsewhere ? () => true : undefined
 		});
 		const editorsChanged = store.add(new Emitter<IEditorsChangeEvent>());
 		const opened: CanvasInput[] = [];
@@ -71,28 +86,37 @@ suite('CanvasService', () => {
 		const openEditors: IEditorIdentifier[] = [];
 		const closed: CanvasInput[] = [];
 		const moves: string[] = [];
-		const groups = [1, 2, 3].map(id => upcastPartial<IEditorGroup>({
-			id, windowId: id === 3 ? 2 : 1,
-			moveEditor: (editor, target) => {
-				openEditors.splice(openEditors.findIndex(candidate => candidate.editor === editor && candidate.groupId === id), 1, { groupId: target.id, editor });
-				moves.push(`${id}->${target.id}`);
-				return true;
-			},
-		}));
+		const groups = [1, 2, 3].map(id =>
+			upcastPartial<IEditorGroup>({
+				id,
+				windowId: id === 3 ? 2 : 1,
+				moveEditor: (editor, target) => {
+					openEditors.splice(
+						openEditors.findIndex(candidate => candidate.editor === editor && candidate.groupId === id),
+						1,
+						{ groupId: target.id, editor }
+					);
+					moves.push(`${id}->${target.id}`);
+					return true;
+				}
+			})
+		);
 		let targetGroup: IEditorGroup | undefined = groups[0];
 		let pendingOpen: DeferredPromise<void> | undefined;
 		let pendingClose: DeferredPromise<void> | undefined;
 		let failOpen = false;
 		const notifications: INotification[] = [];
-		const notificationService = new class extends TestNotificationService {
+		const notificationService = new (class extends TestNotificationService {
 			override notify(notification: INotification): INotificationHandle {
 				notifications.push(notification);
 				return super.notify(notification);
 			}
-		}();
-		const editorService = new class extends mock<IEditorService>() {
+		})();
+		const editorService = new (class extends mock<IEditorService>() {
 			override readonly onDidEditorsChange = editorsChanged.event;
-			override get activeEditor() { return activeInput; }
+			override get activeEditor() {
+				return activeInput;
+			}
 			override async openEditor(...args: unknown[]): Promise<ITextDiffEditorPane | undefined> {
 				const input = args[0];
 				if (!(input instanceof CanvasInput)) {
@@ -133,7 +157,7 @@ suite('CanvasService', () => {
 					}
 				}
 			}
-		}();
+		})();
 		const instantiationService = store.add(new TestInstantiationService());
 		let modalActive = false;
 		let applyingWorkingSet = false;
@@ -141,55 +165,103 @@ suite('CanvasService', () => {
 		const editorGroupsService = upcastPartial<IEditorGroupsService>({
 			mainPart: upcastPartial<IEditorPart>({ windowId: 1 }),
 			getGroup: id => groups.find(group => group.id === id),
-			get isApplyingWorkingSet() { return applyingWorkingSet; },
+			get isApplyingWorkingSet() {
+				return applyingWorkingSet;
+			},
 			onDidChangeApplyingWorkingSet: applyingWorkingSetChanged.event,
-			get activeModalEditorPart() { return modalActive ? upcastPartial<IModalEditorPart>({}) : undefined; },
+			get activeModalEditorPart() {
+				return modalActive ? upcastPartial<IModalEditorPart>({}) : undefined;
+			}
 		});
 		instantiationService.stub(IEditorGroupsService, editorGroupsService);
 		const sentiment = store.add(new Emitter<void>());
 		let hidden = false;
 		const entitlementService = upcastPartial<IChatEntitlementService>({
-			get sentiment() { return { hidden }; },
-			onDidChangeSentiment: sentiment.event,
+			get sentiment() {
+				return { hidden };
+			},
+			onDidChangeSentiment: sentiment.event
 		});
 		let folderLocation = URI.file('/workspace');
 		const workspaceContextService = upcastPartial<IWorkspaceContextService>({
-			getWorkspace: () => upcastPartial<IWorkspace>({ folders: [{ uri: folderLocation, name: 'workspace', index: 0, toResource: path => URI.joinPath(folderLocation, path) }] }),
+			getWorkspace: () =>
+				upcastPartial<IWorkspace>({
+					folders: [{ uri: folderLocation, name: 'workspace', index: 0, toResource: path => URI.joinPath(folderLocation, path) }]
+				})
 		});
-		const uriIdentityService = upcastPartial<IUriIdentityService>({ extUri: upcastPartial<IUriIdentityService['extUri']>({ getComparisonKey: uri => uri.toString() }) });
-		const service = store.add(new CanvasService(contextService, editorService, editorGroupsService, instantiationService, options?.browserService ?? upcastPartial<IBrowserViewWorkbenchService>({}), entitlementService,
-			new TestConfigurationService({ [CanvasesEnabledSettingId]: true }), new NullLogService(), notificationService, workspaceContextService, uriIdentityService));
+		const uriIdentityService = upcastPartial<IUriIdentityService>({
+			extUri: upcastPartial<IUriIdentityService['extUri']>({ getComparisonKey: uri => uri.toString() })
+		});
+		const service = store.add(
+			new CanvasService(
+				contextService,
+				editorService,
+				editorGroupsService,
+				instantiationService,
+				options?.browserService ?? upcastPartial<IBrowserViewWorkbenchService>({}),
+				entitlementService,
+				new TestConfigurationService({ [CanvasesEnabledSettingId]: true }),
+				new NullLogService(),
+				notificationService,
+				workspaceContextService,
+				uriIdentityService
+			)
+		);
 		return {
-			workingSetState, setActiveInput: (input: EditorInput | undefined) => { activeInput = input; },
-			owner, canvas, canvases, contexts, openRequests, visible, removed, opened, openOptions, openEditors, closed, moves, groupRestores, notifications, service, chatWindowOwners,
-			delayOpen: () => pendingOpen = new DeferredPromise<void>(),
-			failOpen: (value: boolean) => failOpen = value,
-			hideAI: () => { hidden = true; sentiment.fire(); },
-			showAI: () => { hidden = false; sentiment.fire(); },
-			setModalActive: (value: boolean) => modalActive = value,
+			workingSetState,
+			setActiveInput: (input: EditorInput | undefined) => {
+				activeInput = input;
+			},
+			owner,
+			canvas,
+			canvases,
+			contexts,
+			openRequests,
+			visible,
+			removed,
+			opened,
+			openOptions,
+			openEditors,
+			closed,
+			moves,
+			groupRestores,
+			notifications,
+			service,
+			chatWindowOwners,
+			delayOpen: () => (pendingOpen = new DeferredPromise<void>()),
+			failOpen: (value: boolean) => (failOpen = value),
+			hideAI: () => {
+				hidden = true;
+				sentiment.fire();
+			},
+			showAI: () => {
+				hidden = false;
+				sentiment.fire();
+			},
+			setModalActive: (value: boolean) => (modalActive = value),
 			/** Switches the folder location of the single-folder workspace, as before its editors are swapped. */
-			setFolderLocation: (path: string) => folderLocation = URI.file(path),
+			setFolderLocation: (path: string) => (folderLocation = URI.file(path)),
 			setApplyingWorkingSet: (value: boolean) => {
 				applyingWorkingSet = value;
 				applyingWorkingSetChanged.fire(value);
 			},
-			selectGroup: (id: number) => targetGroup = groups[id - 1],
+			selectGroup: (id: number) => (targetGroup = groups[id - 1]),
 			/** Lets the editor service choose the group, as the main window's active group when it is active. */
-			selectNoGroup: () => targetGroup = undefined,
-			delayClose: () => pendingClose = new DeferredPromise<void>(),
+			selectNoGroup: () => (targetGroup = undefined),
+			delayClose: () => (pendingClose = new DeferredPromise<void>()),
 			/** Moves the open canvas into group `id`, as the user drags its tab, without the service opening it there. */
 			moveByUser: (id: number) => {
 				const moved = openEditors.find(editor => editor.editor instanceof CanvasInput)!;
 				openEditors.splice(openEditors.indexOf(moved), 1, { groupId: id, editor: moved.editor });
 				editorsChanged.fire({ groupId: id, event: { kind: GroupModelChangeKind.EDITOR_OPEN, editor: moved.editor, editorIndex: 0 } });
-			},
+			}
 		};
 	}
 
 	test('publishes the model to hosts while its first load is still in progress', async () => {
 		const creation = new DeferredPromise<void>();
 		const loaded = new DeferredPromise<IBrowserViewModel>();
-		const model = upcastPartial<IBrowserViewModel>({ onWillDispose: Event.None, dispose: () => { } });
+		const model = upcastPartial<IBrowserViewModel>({ onWillDispose: Event.None, dispose: () => {} });
 		const observed: IBrowserViewModel[] = [];
 		let created = 0;
 		const harness = createHarness({
@@ -199,8 +271,8 @@ suite('CanvasService', () => {
 					await creation.p;
 					onCreated?.(model);
 					return loaded.p;
-				},
-			}),
+				}
+			})
 		});
 		harness.canvases.set([harness.canvas], undefined);
 		const reference = { ...harness.owner, canvas: harness.canvas.resource };
@@ -211,9 +283,14 @@ suite('CanvasService', () => {
 		const hostsAttachedWhileLoading = observed.length;
 		await loaded.complete(model);
 		const resolutions = await Promise.all([first, second]);
-		assert.deepStrictEqual({ created, hostsAttachedWhileLoading, sameModel: resolutions.every(result => result.model === model) }, {
-			created: 1, hostsAttachedWhileLoading: 2, sameModel: true,
-		});
+		assert.deepStrictEqual(
+			{ created, hostsAttachedWhileLoading, sameModel: resolutions.every(result => result.model === model) },
+			{
+				created: 1,
+				hostsAttachedWhileLoading: 2,
+				sameModel: true
+			}
+		);
 	});
 
 	test('deduplicates presentation, preserves dismissal, and reveals a new canvas lifetime', async () => {
@@ -225,7 +302,10 @@ suite('CanvasService', () => {
 		harness.canvases.set([harness.canvas], undefined);
 		const afterDismissal = harness.opened.length;
 		harness.canvases.set([{ ...harness.canvas, resource: URI.parse('canvas:/new-lifetime') }], undefined);
-		assert.deepStrictEqual({ afterDismissal, channels: harness.opened.map(input => input.reference.canvas.toString()) }, { afterDismissal: 1, channels: ['canvas:/preview', 'canvas:/new-lifetime'] });
+		assert.deepStrictEqual(
+			{ afterDismissal, channels: harness.opened.map(input => input.reference.canvas.toString()) },
+			{ afterDismissal: 1, channels: ['canvas:/preview', 'canvas:/new-lifetime'] }
+		);
 	});
 
 	test('reopens a dismissed lifetime only for a new successful model open request', async () => {
@@ -240,9 +320,15 @@ suite('CanvasService', () => {
 		const beforeSuccess = harness.opened.length;
 		harness.openRequests.set(new Map([['preview', { id: 'second', succeeded: true }]]), undefined);
 		await timeout(0);
-		assert.deepStrictEqual({
-			afterMetadata, beforeSuccess, afterSuccess: harness.opened.length, sameLifetime: harness.opened[0].matches(harness.opened[1]),
-		}, { afterMetadata: 1, beforeSuccess: 1, afterSuccess: 2, sameLifetime: true });
+		assert.deepStrictEqual(
+			{
+				afterMetadata,
+				beforeSuccess,
+				afterSuccess: harness.opened.length,
+				sameLifetime: harness.opened[0].matches(harness.opened[1])
+			},
+			{ afterMetadata: 1, beforeSuccess: 1, afterSuccess: 2, sameLifetime: true }
+		);
 	});
 
 	test('does not undo a user close after the corresponding model open started', async () => {
@@ -278,9 +364,9 @@ suite('CanvasService', () => {
 				revealIfOpened: true,
 				preserveFocus: true,
 				inactive: true,
-				activation: EditorActivation.PRESERVE,
+				activation: EditorActivation.PRESERVE
 			},
-			{ pinned: true, revealIfOpened: true, preserveFocus: false },
+			{ pinned: true, revealIfOpened: true, preserveFocus: false }
 		]);
 		assert.deepStrictEqual(harness.groupRestores, [false, false]);
 	});
@@ -298,8 +384,8 @@ suite('CanvasService', () => {
 				revealIfOpened: true,
 				preserveFocus: true,
 				inactive: true,
-				activation: EditorActivation.PRESERVE,
-			},
+				activation: EditorActivation.PRESERVE
+			}
 		]);
 	});
 
@@ -312,13 +398,16 @@ suite('CanvasService', () => {
 		harness.openRequests.set(new Map([['preview', { id: 'fresh-request', succeeded: true }]]), undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			beforeSuccess,
-			options: harness.openOptions,
-		}, {
-			beforeSuccess: 0,
-			options: [{ pinned: true, revealIfOpened: true, preserveFocus: false }],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeSuccess,
+				options: harness.openOptions
+			},
+			{
+				beforeSuccess: 0,
+				options: [{ pinned: true, revealIfOpened: true, preserveFocus: false }]
+			}
+		);
 	});
 
 	test('a canvas of a background context opens without taking focus or the active tab', async () => {
@@ -326,7 +415,9 @@ suite('CanvasService', () => {
 		harness.canvases.set([harness.canvas], undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.openOptions, [{ pinned: true, revealIfOpened: true, preserveFocus: true, inactive: true, activation: EditorActivation.PRESERVE }]);
+		assert.deepStrictEqual(harness.openOptions, [
+			{ pinned: true, revealIfOpened: true, preserveFocus: true, inactive: true, activation: EditorActivation.PRESERVE }
+		]);
 	});
 
 	test('a canvas of a background context stays inactive when a working-set swap closed it while it was the active editor', async () => {
@@ -353,13 +444,16 @@ suite('CanvasService', () => {
 		harness.openRequests.set(new Map([['preview', { id: 'fresh-request', succeeded: true }]]), undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			beforeSuccess,
-			options: harness.openOptions,
-		}, {
-			beforeSuccess: 0,
-			options: [{ pinned: true, revealIfOpened: true, preserveFocus: false }],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeSuccess,
+				options: harness.openOptions
+			},
+			{
+				beforeSuccess: 0,
+				options: [{ pinned: true, revealIfOpened: true, preserveFocus: false }]
+			}
+		);
 	});
 
 	test('failed model opens still allow modal-safe background presentation', async () => {
@@ -369,13 +463,15 @@ suite('CanvasService', () => {
 		harness.canvases.set([harness.canvas], undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual(harness.openOptions, [{
-			pinned: true,
-			revealIfOpened: true,
-			preserveFocus: true,
-			inactive: true,
-			activation: EditorActivation.PRESERVE,
-		}]);
+		assert.deepStrictEqual(harness.openOptions, [
+			{
+				pinned: true,
+				revealIfOpened: true,
+				preserveFocus: true,
+				inactive: true,
+				activation: EditorActivation.PRESERVE
+			}
+		]);
 	});
 
 	test('foregrounds a successful model open that arrives during modal-safe presentation', async () => {
@@ -394,9 +490,9 @@ suite('CanvasService', () => {
 				revealIfOpened: true,
 				preserveFocus: true,
 				inactive: true,
-				activation: EditorActivation.PRESERVE,
+				activation: EditorActivation.PRESERVE
 			},
-			{ pinned: true, revealIfOpened: true, preserveFocus: false },
+			{ pinned: true, revealIfOpened: true, preserveFocus: false }
 		]);
 	});
 
@@ -406,12 +502,23 @@ suite('CanvasService', () => {
 		harness.canvases.set([harness.canvas], undefined);
 		const hiddenCount = harness.opened.length;
 		const peerOwner = { ...harness.owner, chat: URI.parse('chat:/peer') };
-		harness.contexts.set([{ owner: harness.owner, canvases: harness.canvases }, { owner: peerOwner, canvases: harness.canvases }], undefined);
+		harness.contexts.set(
+			[
+				{ owner: harness.owner, canvases: harness.canvases },
+				{ owner: peerOwner, canvases: harness.canvases }
+			],
+			undefined
+		);
 		harness.visible.set(new Set([canvasOwnerKey(harness.owner), canvasOwnerKey(peerOwner)]), undefined);
 		await timeout(0);
-		assert.deepStrictEqual({
-			hiddenCount, count: harness.opened.length, identitiesDistinct: harness.opened[0].resource.toString() !== harness.opened[1].resource.toString(),
-		}, { hiddenCount: 0, count: 2, identitiesDistinct: true });
+		assert.deepStrictEqual(
+			{
+				hiddenCount,
+				count: harness.opened.length,
+				identitiesDistinct: harness.opened[0].resource.toString() !== harness.opened[1].resource.toString()
+			},
+			{ hiddenCount: 0, count: 2, identitiesDistinct: true }
+		);
 	});
 
 	test('closes the canvas of an owner that stops being visible and shows it again once the owner is visible', async () => {
@@ -420,16 +527,25 @@ suite('CanvasService', () => {
 		await timeout(0);
 		const input = harness.opened[0];
 		const peerOwner = { ...harness.owner, chat: URI.parse('chat:/peer') };
-		harness.contexts.set([{ owner: harness.owner, canvases: harness.canvases }, { owner: peerOwner, canvases: observableValue('peerCanvases', []) }], undefined);
+		harness.contexts.set(
+			[
+				{ owner: harness.owner, canvases: harness.canvases },
+				{ owner: peerOwner, canvases: observableValue('peerCanvases', []) }
+			],
+			undefined
+		);
 		harness.visible.set(new Set([canvasOwnerKey(peerOwner)]), undefined);
 		await timeout(0);
 		const closedWhileHidden = harness.closed.slice();
 		harness.visible.set(new Set([canvasOwnerKey(harness.owner)]), undefined);
 		await timeout(0);
-		assert.deepStrictEqual({
-			closedWhileHidden: closedWhileHidden.map(closed => closed === input),
-			shownAgain: harness.openEditors.length,
-		}, { closedWhileHidden: [true], shownAgain: 1 });
+		assert.deepStrictEqual(
+			{
+				closedWhileHidden: closedWhileHidden.map(closed => closed === input),
+				shownAgain: harness.openEditors.length
+			},
+			{ closedWhileHidden: [true], shownAgain: 1 }
+		);
 	});
 
 	test('shows the canvas again once its owner is visible after a folder location working-set swap closed it while the owner was hidden', async () => {
@@ -472,11 +588,13 @@ suite('CanvasService', () => {
 		const openedWhileApplying = harness.opened.length;
 		harness.setApplyingWorkingSet(false);
 		await timeout(0);
-		assert.deepStrictEqual({ openedWhileApplying, reopened: harness.openEditors.length, opened: harness.opened.length }, { openedWhileApplying: 1, reopened: 1, opened: 2 });
+		assert.deepStrictEqual(
+			{ openedWhileApplying, reopened: harness.openEditors.length, opened: harness.opened.length },
+			{ openedWhileApplying: 1, reopened: 1, opened: 2 }
+		);
 	});
 
 	suite('restores the canvas as the active tab at a folder location', () => {
-
 		/**
 		 * Switches to the folder location `path` while the canvas is the active editor or not, as the folder location
 		 * working sets do, and returns whether the canvas came back as a background tab.
@@ -519,26 +637,17 @@ suite('CanvasService', () => {
 
 		test('active when it was the active editor there, as after visiting a worktree', async () => {
 			const harness = await createOpenHarness();
-			assert.deepStrictEqual([
-				await switchTo(harness, '/worktree', true),
-				await switchTo(harness, '/workspace', true),
-			], [false, false]);
+			assert.deepStrictEqual([await switchTo(harness, '/worktree', true), await switchTo(harness, '/workspace', true)], [false, false]);
 		});
 
 		test('in the background when another editor was active there, although it was the active editor at the worktree', async () => {
 			const harness = await createOpenHarness();
-			assert.deepStrictEqual([
-				await switchTo(harness, '/worktree', false),
-				await switchTo(harness, '/workspace', true),
-			], [true, true]);
+			assert.deepStrictEqual([await switchTo(harness, '/worktree', false), await switchTo(harness, '/workspace', true)], [true, true]);
 		});
 
 		test('as it was at the location left when visiting a location for the first time', async () => {
 			const harness = await createOpenHarness();
-			assert.deepStrictEqual([
-				await switchTo(harness, '/worktree1', true),
-				await switchTo(harness, '/worktree2', false),
-			], [false, true]);
+			assert.deepStrictEqual([await switchTo(harness, '/worktree1', true), await switchTo(harness, '/worktree2', false)], [false, true]);
 		});
 
 		test('in the background as remembered there when its owner stayed hidden across two location swaps', async () => {
@@ -550,10 +659,13 @@ suite('CanvasService', () => {
 			await switchTo(harness, '/worktreeB', false);
 			harness.visible.set(new Set([canvasOwnerKey(harness.owner)]), undefined);
 			await timeout(0);
-			assert.deepStrictEqual({
-				opened: harness.opened.length,
-				inactive: harness.openOptions[harness.openOptions.length - 1]?.inactive,
-			}, { opened: 4, inactive: true });
+			assert.deepStrictEqual(
+				{
+					opened: harness.opened.length,
+					inactive: harness.openOptions[harness.openOptions.length - 1]?.inactive
+				},
+				{ opened: 4, inactive: true }
+			);
 		});
 
 		test('active as it was at the location left when its owner stayed hidden across swaps to two locations it was not open at', async () => {
@@ -563,10 +675,13 @@ suite('CanvasService', () => {
 			await switchTo(harness, '/worktreeD', false);
 			harness.visible.set(new Set([canvasOwnerKey(harness.owner)]), undefined);
 			await timeout(0);
-			assert.deepStrictEqual({
-				opened: harness.opened.length,
-				inactive: harness.openOptions[harness.openOptions.length - 1]?.inactive,
-			}, { opened: 2, inactive: false });
+			assert.deepStrictEqual(
+				{
+					opened: harness.opened.length,
+					inactive: harness.openOptions[harness.openOptions.length - 1]?.inactive
+				},
+				{ opened: 2, inactive: false }
+			);
 		});
 
 		test('active when applying the editors of the location failed and its editor area is emptied instead', async () => {
@@ -587,7 +702,10 @@ suite('CanvasService', () => {
 			await timeout(0);
 			harness.setApplyingWorkingSet(false);
 			await timeout(0);
-			assert.deepStrictEqual(harness.openOptions.slice(1).map(options => options?.inactive), [false, false]);
+			assert.deepStrictEqual(
+				harness.openOptions.slice(1).map(options => options?.inactive),
+				[false, false]
+			);
 		});
 
 		test('as it was at the location left once that location is the least recently left of too many', async () => {
@@ -617,10 +735,19 @@ suite('CanvasService', () => {
 		await timeout(0);
 		const input = harness.opened[0];
 		const peerOwner = { ...harness.owner, chat: URI.parse('chat:/peer') };
-		harness.contexts.set([{ owner: harness.owner, canvases: harness.canvases }, { owner: peerOwner, canvases: observableValue<undefined>('peerCanvases', undefined) }], undefined);
+		harness.contexts.set(
+			[
+				{ owner: harness.owner, canvases: harness.canvases },
+				{ owner: peerOwner, canvases: observableValue<undefined>('peerCanvases', undefined) }
+			],
+			undefined
+		);
 		harness.visible.set(new Set([canvasOwnerKey(peerOwner)]), undefined);
 		await timeout(0);
-		assert.deepStrictEqual(harness.closed.map(closed => closed === input), [true]);
+		assert.deepStrictEqual(
+			harness.closed.map(closed => closed === input),
+			[true]
+		);
 	});
 
 	test('closes the canvas of a hidden owner whose canvases became unsettled, or whose context was dropped, when another owner is visible', async () => {
@@ -643,10 +770,13 @@ suite('CanvasService', () => {
 		droppedHarness.contexts.set([{ owner: peerOwner, canvases: observableValue('peerCanvases', []) }], undefined);
 		droppedHarness.visible.set(new Set([canvasOwnerKey(peerOwner)]), undefined);
 		await timeout(0);
-		assert.deepStrictEqual({
-			closedWhileUnsettled,
-			closedWhenDropped: droppedHarness.closed.map(closed => closed === droppedInput),
-		}, { closedWhileUnsettled: [true], closedWhenDropped: [true] });
+		assert.deepStrictEqual(
+			{
+				closedWhileUnsettled,
+				closedWhenDropped: droppedHarness.closed.map(closed => closed === droppedInput)
+			},
+			{ closedWhileUnsettled: [true], closedWhenDropped: [true] }
+		);
 	});
 
 	test('keeps its canvases while no owner is visible, and with working sets leaves the swap to them', async () => {
@@ -654,7 +784,13 @@ suite('CanvasService', () => {
 		harness.canvases.set([harness.canvas], undefined);
 		await timeout(0);
 		const peerOwner = { ...harness.owner, chat: URI.parse('chat:/peer') };
-		harness.contexts.set([{ owner: harness.owner, canvases: harness.canvases }, { owner: peerOwner, canvases: observableValue('peerCanvases', []) }], undefined);
+		harness.contexts.set(
+			[
+				{ owner: harness.owner, canvases: harness.canvases },
+				{ owner: peerOwner, canvases: observableValue('peerCanvases', []) }
+			],
+			undefined
+		);
 		harness.visible.set(new Set([canvasOwnerKey(peerOwner)]), undefined);
 		await timeout(0);
 		assert.deepStrictEqual(harness.closed.length, 0);
@@ -675,9 +811,14 @@ suite('CanvasService', () => {
 		const afterUnavailable = harness.opened.length;
 		harness.hideAI();
 		await harness.service.revealCanvas(reference);
-		assert.deepStrictEqual({ afterHidden, afterUnavailable, afterDisabled: harness.opened.length }, {
-			afterHidden: 1, afterUnavailable: 1, afterDisabled: 1,
-		});
+		assert.deepStrictEqual(
+			{ afterHidden, afterUnavailable, afterDisabled: harness.opened.length },
+			{
+				afterHidden: 1,
+				afterUnavailable: 1,
+				afterDisabled: 1
+			}
+		);
 	});
 
 	test('reveals a canvas through an owner that a pill built outside the chat widget, once the editor was closed', async () => {
@@ -703,15 +844,18 @@ suite('CanvasService', () => {
 		harness.canvases.set([harness.canvas], undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({
-			afterUnavailableReveal,
-			afterRecovery: harness.opened.length,
-			sameLifetime: harness.opened[0].matches(harness.opened[1]),
-		}, {
-			afterUnavailableReveal: 1,
-			afterRecovery: 2,
-			sameLifetime: true,
-		});
+		assert.deepStrictEqual(
+			{
+				afterUnavailableReveal,
+				afterRecovery: harness.opened.length,
+				sameLifetime: harness.opened[0].matches(harness.opened[1])
+			},
+			{
+				afterUnavailableReveal: 1,
+				afterRecovery: 2,
+				sameLifetime: true
+			}
+		);
 	});
 
 	test('closes a late-opened editor after authoritative removal', async () => {
@@ -734,7 +878,10 @@ suite('CanvasService', () => {
 		harness.visible.set(new Set([canvasOwnerKey(harness.owner)]), undefined);
 		await harness.service.reopenCanvas(harness.opened[0].reference);
 		await timeout(0);
-		assert.deepStrictEqual({ attempted: harness.opened.length, notifications: harness.notifications.length, sameInput: harness.opened[0] === harness.opened[1] }, { attempted: 2, notifications: 1, sameInput: true });
+		assert.deepStrictEqual(
+			{ attempted: harness.opened.length, notifications: harness.notifications.length, sameInput: harness.opened[0] === harness.opened[1] },
+			{ attempted: 2, notifications: 1, sameInput: true }
+		);
 	});
 
 	test('does not report a cancelled open as a failure after its input was removed', async () => {
@@ -756,9 +903,14 @@ suite('CanvasService', () => {
 		const beforeCompletion = harness.opened.length;
 		await pending.complete();
 		await timeout(0);
-		assert.deepStrictEqual({ beforeCompletion, after: harness.opened.length, source: harness.opened[0].canvas.get()?.source?.toString() }, {
-			beforeCompletion: 1, after: 1, source: 'https://example.test/replacement',
-		});
+		assert.deepStrictEqual(
+			{ beforeCompletion, after: harness.opened.length, source: harness.opened[0].canvas.get()?.source?.toString() },
+			{
+				beforeCompletion: 1,
+				after: 1,
+				source: 'https://example.test/replacement'
+			}
+		);
 	});
 
 	test('AI hiding closes presentation and stops eligibility immediately', async () => {
@@ -767,9 +919,14 @@ suite('CanvasService', () => {
 		await timeout(0);
 		harness.hideAI();
 		await timeout(0);
-		assert.deepStrictEqual({
-			enabled: harness.service.enabled.get(), presentable: harness.service.isOwnerPresentable(harness.opened[0].reference), closed: harness.closed.length,
-		}, { enabled: false, presentable: false, closed: 1 });
+		assert.deepStrictEqual(
+			{
+				enabled: harness.service.enabled.get(),
+				presentable: harness.service.isOwnerPresentable(harness.opened[0].reference),
+				closed: harness.closed.length
+			},
+			{ enabled: false, presentable: false, closed: 1 }
+		);
 	});
 
 	test('keeps user dismissals while AI is hidden and reopens only undismissed canvases', async () => {
@@ -781,10 +938,13 @@ suite('CanvasService', () => {
 		await timeout(0);
 		harness.showAI();
 		await timeout(0);
-		assert.deepStrictEqual({
-			opened: harness.opened.map(input => input.reference.canvas.toString()),
-			reopenable: harness.service.reopenableCanvases.get().map(target => target.canvas.instanceId),
-		}, { opened: ['canvas:/preview', 'canvas:/second', 'canvas:/second'], reopenable: ['preview'] });
+		assert.deepStrictEqual(
+			{
+				opened: harness.opened.map(input => input.reference.canvas.toString()),
+				reopenable: harness.service.reopenableCanvases.get().map(target => target.canvas.instanceId)
+			},
+			{ opened: ['canvas:/preview', 'canvas:/second', 'canvas:/second'], reopenable: ['preview'] }
+		);
 	});
 
 	test('moves an open canvas into a newly selected group instead of duplicating it', async () => {
@@ -793,13 +953,16 @@ suite('CanvasService', () => {
 		await timeout(0);
 		harness.selectGroup(2);
 		await harness.service.revealCanvas(harness.opened[0].reference);
-		assert.deepStrictEqual({
-			openCalls: harness.opened.length,
-			moves: harness.moves,
-			groups: harness.openEditors.map(editor => editor.groupId),
-			disposed: harness.opened[0].isDisposed(),
-			reopenable: harness.service.reopenableCanvases.get().length,
-		}, { openCalls: 1, moves: ['1->2'], groups: [2], disposed: false, reopenable: 0 });
+		assert.deepStrictEqual(
+			{
+				openCalls: harness.opened.length,
+				moves: harness.moves,
+				groups: harness.openEditors.map(editor => editor.groupId),
+				disposed: harness.opened[0].isDisposed(),
+				reopenable: harness.service.reopenableCanvases.get().length
+			},
+			{ openCalls: 1, moves: ['1->2'], groups: [2], disposed: false, reopenable: 0 }
+		);
 	});
 
 	test('closes a canvas in a chat window once its chat leaves the window, without dismissing it, and shows it again beside its chat', async () => {
@@ -814,17 +977,24 @@ suite('CanvasService', () => {
 			harness.visible.set(new Set(), tx);
 		});
 		await timeout(0);
-		const afterLeaving = { open: harness.openEditors.map(editor => editor.groupId), closed: harness.closed.length, reopenable: harness.service.reopenableCanvases.get().length };
+		const afterLeaving = {
+			open: harness.openEditors.map(editor => editor.groupId),
+			closed: harness.closed.length,
+			reopenable: harness.service.reopenableCanvases.get().length
+		};
 		// The main window shows the chat.
 		harness.selectGroup(1);
 		harness.visible.set(new Set([canvasOwnerKey(harness.owner)]), undefined);
 		await timeout(0);
 
-		assert.deepStrictEqual({ inChatWindow, afterLeaving, shownAgain: harness.openEditors.map(editor => editor.groupId) }, {
-			inChatWindow: [3],
-			afterLeaving: { open: [], closed: 1, reopenable: 0 },
-			shownAgain: [1],
-		});
+		assert.deepStrictEqual(
+			{ inChatWindow, afterLeaving, shownAgain: harness.openEditors.map(editor => editor.groupId) },
+			{
+				inChatWindow: [3],
+				afterLeaving: { open: [], closed: 1, reopenable: 0 },
+				shownAgain: [1]
+			}
+		);
 	});
 
 	test('keeps a canvas open in a main window group whichever chats the chat windows show', async () => {
@@ -850,10 +1020,13 @@ suite('CanvasService', () => {
 		});
 		await timeout(0);
 
-		assert.deepStrictEqual({ moved, afterLeaving: { open: harness.openEditors.map(editor => editor.groupId), closed: harness.closed.length } }, {
-			moved: { open: [3], closed: 0 },
-			afterLeaving: { open: [], closed: 1 },
-		});
+		assert.deepStrictEqual(
+			{ moved, afterLeaving: { open: harness.openEditors.map(editor => editor.groupId), closed: harness.closed.length } },
+			{
+				moved: { open: [3], closed: 0 },
+				afterLeaving: { open: [], closed: 1 }
+			}
+		);
 	});
 
 	test('with working sets, shows a canvas closed as its chat left a chat window beside the chat where it shows next, not as a working-set restore', async () => {
@@ -873,11 +1046,18 @@ suite('CanvasService', () => {
 		});
 		await timeout(0);
 
-		assert.deepStrictEqual({ open: harness.openEditors.map(editor => editor.groupId), restores: harness.groupRestores, reopenable: harness.service.reopenableCanvases.get().length }, {
-			open: [3],
-			restores: [false, false],
-			reopenable: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				open: harness.openEditors.map(editor => editor.groupId),
+				restores: harness.groupRestores,
+				reopenable: harness.service.reopenableCanvases.get().length
+			},
+			{
+				open: [3],
+				restores: [false, false],
+				reopenable: 0
+			}
+		);
 	});
 
 	test('keeps the presentation of a canvas another surface shows once its chat leaves a chat window, and shows it again with it', async () => {
@@ -898,12 +1078,20 @@ suite('CanvasService', () => {
 		});
 		await timeout(0);
 
-		assert.deepStrictEqual({ afterLeaving, open: harness.openEditors.map(editor => editor.groupId), samePresentation: harness.opened.at(-1)?.serializationId === shownFirst, restores: harness.groupRestores }, {
-			afterLeaving: { open: 0, closed: 1 },
-			open: [3],
-			samePresentation: true,
-			restores: [false, false],
-		});
+		assert.deepStrictEqual(
+			{
+				afterLeaving,
+				open: harness.openEditors.map(editor => editor.groupId),
+				samePresentation: harness.opened.at(-1)?.serializationId === shownFirst,
+				restores: harness.groupRestores
+			},
+			{
+				afterLeaving: { open: 0, closed: 1 },
+				open: [3],
+				samePresentation: true,
+				restores: [false, false]
+			}
+		);
 	});
 
 	test('shows a canvas beside its chat in the main window once the chat moves there from a chat window, also while its editor there is still closing', async () => {
@@ -921,11 +1109,14 @@ suite('CanvasService', () => {
 		await timeout(0);
 		await timeout(0);
 
-		assert.deepStrictEqual({ whileClosing, open: harness.openEditors.map(editor => editor.groupId), reopenable: harness.service.reopenableCanvases.get().length }, {
-			whileClosing: [3],
-			open: [1],
-			reopenable: 0,
-		});
+		assert.deepStrictEqual(
+			{ whileClosing, open: harness.openEditors.map(editor => editor.groupId), reopenable: harness.service.reopenableCanvases.get().length },
+			{
+				whileClosing: [3],
+				open: [1],
+				reopenable: 0
+			}
+		);
 	});
 
 	test('revealing a canvas while its editor is closing reveals what the canvas is once that closed: nothing once it is gone, nor once the service is disposed', async () => {
@@ -946,12 +1137,15 @@ suite('CanvasService', () => {
 			return { opens: harness.opened.length, open: harness.openEditors.map(editor => editor.groupId) };
 		};
 
-		assert.deepStrictEqual({
-			canvasGone: await reveal(harness => harness.canvases.set([], undefined)),
-			serviceDisposed: await reveal(harness => harness.service.dispose()),
-		}, {
-			canvasGone: { opens: 1, open: [] },
-			serviceDisposed: { opens: 1, open: [] },
-		});
+		assert.deepStrictEqual(
+			{
+				canvasGone: await reveal(harness => harness.canvases.set([], undefined)),
+				serviceDisposed: await reveal(harness => harness.service.dispose())
+			},
+			{
+				canvasGone: { opens: 1, open: [] },
+				serviceDisposed: { opens: 1, open: [] }
+			}
+		);
 	});
 });

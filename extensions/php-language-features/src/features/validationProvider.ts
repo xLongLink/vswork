@@ -14,7 +14,7 @@ import { getSafeNotificationMessage } from './utils/notification';
 const enum Setting {
 	Run = 'php.validate.run',
 	Enable = 'php.validate.enable',
-	ExecutablePath = 'php.validate.executablePath',
+	ExecutablePath = 'php.validate.executablePath'
 }
 
 export class LineDecoder {
@@ -28,9 +28,7 @@ export class LineDecoder {
 
 	public write(buffer: Buffer): string[] {
 		const result: string[] = [];
-		const value = this.remaining
-			? this.remaining + this.stringDecoder.write(buffer)
-			: this.stringDecoder.write(buffer);
+		const value = this.remaining ? this.remaining + this.stringDecoder.write(buffer) : this.stringDecoder.write(buffer);
 
 		if (value.length < 1) {
 			return result;
@@ -83,7 +81,6 @@ namespace RunTrigger {
 }
 
 export default class PHPValidationProvider {
-
 	private static MatchExpression: RegExp = /(?:(?:Parse|Fatal) error): (.*)(?: in )(.*?)(?: on line )(\d+)/;
 	private static BufferArgs: string[] = ['-l', '-n', '-d', 'display_errors=On', '-d', 'log_errors=Off'];
 	private static FileArgs: string[] = ['-l', '-n', '-d', 'display_errors=On', '-d', 'log_errors=Off', '-f'];
@@ -106,15 +103,19 @@ export default class PHPValidationProvider {
 	public activate(subscriptions: vscode.Disposable[]) {
 		this.diagnosticCollection = vscode.languages.createDiagnosticCollection();
 		subscriptions.push(this);
-		subscriptions.push(vscode.workspace.onDidChangeConfiguration(() => this.loadConfigP = this.loadConfiguration()));
+		subscriptions.push(vscode.workspace.onDidChangeConfiguration(() => (this.loadConfigP = this.loadConfiguration())));
 
 		vscode.workspace.onDidOpenTextDocument(this.triggerValidate, this, subscriptions);
-		vscode.workspace.onDidCloseTextDocument((textDocument) => {
-			this.diagnosticCollection!.delete(textDocument.uri);
-			if (this.delayers) {
-				delete this.delayers[textDocument.uri.toString()];
-			}
-		}, null, subscriptions);
+		vscode.workspace.onDidCloseTextDocument(
+			textDocument => {
+				this.diagnosticCollection!.delete(textDocument.uri);
+				if (this.delayers) {
+					delete this.delayers[textDocument.uri.toString()];
+				}
+			},
+			null,
+			subscriptions
+		);
 	}
 
 	public dispose(): void {
@@ -157,7 +158,7 @@ export default class PHPValidationProvider {
 		this.diagnosticCollection!.clear();
 		if (this.validationEnabled) {
 			if (this.config.trigger === RunTrigger.onType) {
-				this.documentListener = vscode.workspace.onDidChangeTextDocument((e) => {
+				this.documentListener = vscode.workspace.onDidChangeTextDocument(e => {
 					this.triggerValidate(e.document);
 				});
 			} else {
@@ -189,7 +190,11 @@ export default class PHPValidationProvider {
 		return new Promise<void>(resolve => {
 			const executable = this.config!.executable;
 			if (!executable) {
-				this.showErrorMessage(vscode.l10n.t("Cannot validate since a PHP installation could not be found. Use the setting 'php.validate.executablePath' to configure the PHP executable."));
+				this.showErrorMessage(
+					vscode.l10n.t(
+						"Cannot validate since a PHP installation could not be found. Use the setting 'php.validate.executablePath' to configure the PHP executable."
+					)
+				);
 				this.pauseValidation = true;
 				resolve();
 				return;
@@ -216,7 +221,10 @@ export default class PHPValidationProvider {
 				}
 			};
 
-			const options = (vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0]) ? { cwd: vscode.workspace.workspaceFolders[0].uri.fsPath } : undefined;
+			const options =
+				vscode.workspace.workspaceFolders && vscode.workspace.workspaceFolders[0]
+					? { cwd: vscode.workspace.workspaceFolders[0].uri.fsPath }
+					: undefined;
 			let args: string[];
 			if (this.config!.trigger === RunTrigger.onSave) {
 				args = PHPValidationProvider.FileArgs.slice(0);
@@ -264,12 +272,17 @@ export default class PHPValidationProvider {
 		let message: string | null = null;
 		if (error.code === 'ENOENT') {
 			if (this.config!.executable) {
-				message = vscode.l10n.t("Cannot validate since {0} is not a valid php executable. Use the setting 'php.validate.executablePath' to configure the PHP executable.", executable);
+				message = vscode.l10n.t(
+					"Cannot validate since {0} is not a valid php executable. Use the setting 'php.validate.executablePath' to configure the PHP executable.",
+					executable
+				);
 			} else {
-				message = vscode.l10n.t("Cannot validate since no PHP executable is set. Use the setting 'php.validate.executablePath' to configure the PHP executable.");
+				message = vscode.l10n.t(
+					"Cannot validate since no PHP executable is set. Use the setting 'php.validate.executablePath' to configure the PHP executable."
+				);
 			}
 		} else {
-			message = error.message ? error.message : vscode.l10n.t("Failed to run php using path: {0}. Reason is unknown.", executable);
+			message = error.message ? error.message : vscode.l10n.t('Failed to run php using path: {0}. Reason is unknown.', executable);
 		}
 		if (!message) {
 			return;
@@ -279,15 +292,15 @@ export default class PHPValidationProvider {
 	}
 
 	private async showErrorMessage(message: string): Promise<void> {
-		const openSettings = vscode.l10n.t("Open Settings");
+		const openSettings = vscode.l10n.t('Open Settings');
 		const safeMessage = getSafeNotificationMessage(
 			message,
-			vscode.l10n.t("PHP validation could not be started. Use the setting 'php.validate.executablePath' to configure the PHP executable."),
+			vscode.l10n.t("PHP validation could not be started. Use the setting 'php.validate.executablePath' to configure the PHP executable.")
 		);
 		if (safeMessage !== message) {
 			console.error(message);
 		}
-		if (await vscode.window.showInformationMessage(safeMessage, openSettings) === openSettings) {
+		if ((await vscode.window.showInformationMessage(safeMessage, openSettings)) === openSettings) {
 			vscode.commands.executeCommand('workbench.action.openSettings', Setting.ExecutablePath);
 		}
 	}

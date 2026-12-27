@@ -27,8 +27,33 @@ import { ScrollbarVisibility, ScrollEvent } from '../../../common/scrollable.js'
 import { ISpliceable } from '../../../common/sequence.js';
 import { isNumber } from '../../../common/types.js';
 import './list.css';
-import { IIdentityProvider, IKeyboardNavigationDelegate, IKeyboardNavigationLabelProvider, IListContextMenuEvent, IListDragAndDrop, IListDragOverReaction, IListEvent, IListGestureEvent, IListMouseEvent, IListElementRenderDetails, IListRenderer, IListTouchEvent, IListVirtualDelegate, ListError, NotSelectableGroupId, NotSelectableGroupIdType } from './list.js';
-import { IListView, IListViewAccessibilityProvider, IListViewDragAndDrop, IListViewOptions, IListViewOptionsUpdate, ListViewTargetSector, ListView } from './listView.js';
+import {
+	IIdentityProvider,
+	IKeyboardNavigationDelegate,
+	IKeyboardNavigationLabelProvider,
+	IListContextMenuEvent,
+	IListDragAndDrop,
+	IListDragOverReaction,
+	IListEvent,
+	IListGestureEvent,
+	IListMouseEvent,
+	IListElementRenderDetails,
+	IListRenderer,
+	IListTouchEvent,
+	IListVirtualDelegate,
+	ListError,
+	NotSelectableGroupId,
+	NotSelectableGroupIdType
+} from './list.js';
+import {
+	IListView,
+	IListViewAccessibilityProvider,
+	IListViewDragAndDrop,
+	IListViewOptions,
+	IListViewOptionsUpdate,
+	ListViewTargetSector,
+	ListView
+} from './listView.js';
 import { IMouseWheelEvent, StandardMouseEvent } from '../../mouseEvent.js';
 import { autorun, constObservable, IObservable } from '../../../common/observable.js';
 
@@ -52,7 +77,7 @@ interface IRenderedContainer {
 class TraitRenderer<T> implements IListRenderer<T, ITraitTemplateData> {
 	private renderedElements: IRenderedContainer[] = [];
 
-	constructor(private trait: Trait<T>) { }
+	constructor(private trait: Trait<T>) {}
 
 	get templateId(): string {
 		return `template:${this.trait.name}`;
@@ -81,7 +106,6 @@ class TraitRenderer<T> implements IListRenderer<T, ITraitTemplateData> {
 		const rendered: IRenderedContainer[] = [];
 
 		for (const renderedElement of this.renderedElements) {
-
 			if (renderedElement.index < start) {
 				rendered.push(renderedElement);
 			} else if (renderedElement.index >= start + deleteCount) {
@@ -115,21 +139,24 @@ class TraitRenderer<T> implements IListRenderer<T, ITraitTemplateData> {
 }
 
 class Trait<T> implements ISpliceable<boolean>, IDisposable {
-
 	protected indexes: number[] = [];
 	protected sortedIndexes: number[] = [];
 
 	private readonly _onChange = new Emitter<ITraitChangeEvent>();
-	get onChange(): Event<ITraitChangeEvent> { return this._onChange.event; }
+	get onChange(): Event<ITraitChangeEvent> {
+		return this._onChange.event;
+	}
 
-	get name(): string { return this._trait; }
+	get name(): string {
+		return this._trait;
+	}
 
 	@memoize
 	get renderer(): TraitRenderer<T> {
 		return new TraitRenderer<T>(this);
 	}
 
-	constructor(private _trait: string) { }
+	constructor(private _trait: string) {}
 
 	splice(start: number, deleteCount: number, elements: boolean[]): void {
 		const diff = elements.length - deleteCount;
@@ -206,7 +233,6 @@ class Trait<T> implements ISpliceable<boolean>, IDisposable {
 }
 
 class SelectionTrait<T> extends Trait<T> {
-
 	constructor(private setAriaSelected: boolean) {
 		super('selected');
 	}
@@ -230,12 +256,11 @@ class SelectionTrait<T> extends Trait<T> {
  * provider.
  */
 class TraitSpliceable<T> implements ISpliceable<T> {
-
 	constructor(
 		private trait: Trait<T>,
 		private view: IListView<T>,
 		private identityProvider?: IIdentityProvider<T>
-	) { }
+	) {}
 
 	splice(start: number, deleteCount: number, elements: T[]): void {
 		if (!this.identityProvider) {
@@ -294,8 +319,7 @@ export function isStickyScrollContainer(e: HTMLElement): boolean {
 }
 
 export function isButton(e: HTMLElement): boolean {
-	if ((e.tagName === 'A' && e.classList.contains('monaco-button')) ||
-		(e.tagName === 'DIV' && e.classList.contains('monaco-button-dropdown'))) {
+	if ((e.tagName === 'A' && e.classList.contains('monaco-button')) || (e.tagName === 'DIV' && e.classList.contains('monaco-button-dropdown'))) {
 		return true;
 	}
 
@@ -311,17 +335,14 @@ export function isButton(e: HTMLElement): boolean {
 }
 
 class KeyboardController<T> implements IDisposable {
-
 	private readonly disposables = new DisposableStore();
 	private readonly multipleSelectionDisposables = new DisposableStore();
 	private multipleSelectionSupport: boolean | undefined;
 
 	@memoize
 	private get onKeyDown(): Event<StandardKeyboardEvent> {
-		return Event.chain(
-			this.disposables.add(new DomEmitter(this.view.domNode, 'keydown')).event, $ =>
-			$.filter(e => !isEditableElement(e.target as HTMLElement))
-				.map(e => new StandardKeyboardEvent(e))
+		return Event.chain(this.disposables.add(new DomEmitter(this.view.domNode, 'keydown')).event, $ =>
+			$.filter(e => !isEditableElement(e.target as HTMLElement)).map(e => new StandardKeyboardEvent(e))
 		);
 	}
 
@@ -331,26 +352,28 @@ class KeyboardController<T> implements IDisposable {
 		options: IListOptions<T>
 	) {
 		this.multipleSelectionSupport = options.multipleSelectionSupport;
-		this.disposables.add(this.onKeyDown(e => {
-			switch (e.keyCode) {
-				case KeyCode.Enter:
-					return this.onEnter(e);
-				case KeyCode.UpArrow:
-					return this.onUpArrow(e);
-				case KeyCode.DownArrow:
-					return this.onDownArrow(e);
-				case KeyCode.PageUp:
-					return this.onPageUpArrow(e);
-				case KeyCode.PageDown:
-					return this.onPageDownArrow(e);
-				case KeyCode.Escape:
-					return this.onEscape(e);
-				case KeyCode.KeyA:
-					if (this.multipleSelectionSupport && (platform.isMacintosh ? e.metaKey : e.ctrlKey)) {
-						this.onCtrlA(e);
-					}
-			}
-		}));
+		this.disposables.add(
+			this.onKeyDown(e => {
+				switch (e.keyCode) {
+					case KeyCode.Enter:
+						return this.onEnter(e);
+					case KeyCode.UpArrow:
+						return this.onUpArrow(e);
+					case KeyCode.DownArrow:
+						return this.onDownArrow(e);
+					case KeyCode.PageUp:
+						return this.onPageUpArrow(e);
+					case KeyCode.PageDown:
+						return this.onPageDownArrow(e);
+					case KeyCode.Escape:
+						return this.onEscape(e);
+					case KeyCode.KeyA:
+						if (this.multipleSelectionSupport && (platform.isMacintosh ? e.metaKey : e.ctrlKey)) {
+							this.onCtrlA(e);
+						}
+				}
+			})
+		);
 	}
 
 	updateOptions(optionsUpdate: IListOptionsUpdate): void {
@@ -449,21 +472,22 @@ enum TypeNavigationControllerState {
 	Typing
 }
 
-export const DefaultKeyboardNavigationDelegate = new class implements IKeyboardNavigationDelegate {
+export const DefaultKeyboardNavigationDelegate = new (class implements IKeyboardNavigationDelegate {
 	mightProducePrintableCharacter(event: IKeyboardEvent): boolean {
 		if (event.ctrlKey || event.metaKey || event.altKey) {
 			return false;
 		}
 
-		return (event.keyCode >= KeyCode.KeyA && event.keyCode <= KeyCode.KeyZ)
-			|| (event.keyCode >= KeyCode.Digit0 && event.keyCode <= KeyCode.Digit9)
-			|| (event.keyCode >= KeyCode.Numpad0 && event.keyCode <= KeyCode.Numpad9)
-			|| (event.keyCode >= KeyCode.Semicolon && event.keyCode <= KeyCode.Quote);
+		return (
+			(event.keyCode >= KeyCode.KeyA && event.keyCode <= KeyCode.KeyZ) ||
+			(event.keyCode >= KeyCode.Digit0 && event.keyCode <= KeyCode.Digit9) ||
+			(event.keyCode >= KeyCode.Numpad0 && event.keyCode <= KeyCode.Numpad9) ||
+			(event.keyCode >= KeyCode.Semicolon && event.keyCode <= KeyCode.Quote)
+		);
 	}
-};
+})();
 
 class TypeNavigationController<T> implements IDisposable {
-
 	private enabled = false;
 	private state: TypeNavigationControllerState = TypeNavigationControllerState.Idle;
 
@@ -516,13 +540,18 @@ class TypeNavigationController<T> implements IDisposable {
 		);
 
 		const onClear = Event.debounce<string, null>(onChar, () => null, 800, undefined, undefined, undefined, this.enabledDisposables);
-		const onInput = Event.reduce<string | null, string | null>(Event.any(onChar, onClear), (r, i) => i === null ? null : ((r || '') + i), undefined, this.enabledDisposables);
+		const onInput = Event.reduce<string | null, string | null>(
+			Event.any(onChar, onClear),
+			(r, i) => (i === null ? null : (r || '') + i),
+			undefined,
+			this.enabledDisposables
+		);
 
 		onInput(this.onInput, this, this.enabledDisposables);
 		onClear(this.onClear, this, this.enabledDisposables);
 
-		onChar(() => typing = true, undefined, this.enabledDisposables);
-		onClear(() => typing = false, undefined, this.enabledDisposables);
+		onChar(() => (typing = true), undefined, this.enabledDisposables);
+		onClear(() => (typing = false), undefined, this.enabledDisposables);
 
 		this.enabled = true;
 		this.triggered = false;
@@ -573,7 +602,6 @@ class TypeNavigationController<T> implements IDisposable {
 
 			if (this.list.options.typeNavigationEnabled) {
 				if (typeof labelStr !== 'undefined') {
-
 					// If prefix is found, focus and return early
 					if (matchesPrefix(word, labelStr)) {
 						this.previouslyFocused = start;
@@ -612,16 +640,14 @@ class TypeNavigationController<T> implements IDisposable {
 }
 
 class DOMFocusController<T> implements IDisposable {
-
 	private readonly disposables = new DisposableStore();
 
 	constructor(
 		private list: List<T>,
 		private view: IListView<T>
 	) {
-		const onKeyDown = Event.chain(this.disposables.add(new DomEmitter(view.domNode, 'keydown')).event, $ => $
-			.filter(e => !isEditableElement(e.target as HTMLElement))
-			.map(e => new StandardKeyboardEvent(e))
+		const onKeyDown = Event.chain(this.disposables.add(new DomEmitter(view.domNode, 'keydown')).event, $ =>
+			$.filter(e => !isEditableElement(e.target as HTMLElement)).map(e => new StandardKeyboardEvent(e))
 		);
 
 		const onTab = Event.chain(onKeyDown, $ => $.filter(e => e.keyCode === KeyCode.Tab && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey));
@@ -698,13 +724,14 @@ const DefaultMultipleSelectionController = {
 };
 
 export class MouseController<T> implements IDisposable {
-
 	private multipleSelectionController: IMultipleSelectionController<T> | undefined;
 	private readonly mouseSupport: boolean;
 	private readonly disposables = new DisposableStore();
 
 	private readonly _onPointer = this.disposables.add(new Emitter<IListMouseEvent<T>>());
-	get onPointer() { return this._onPointer.event; }
+	get onPointer() {
+		return this._onPointer.event;
+	}
 
 	constructor(protected list: List<T>) {
 		if (list.options.multipleSelectionSupport !== false) {
@@ -721,7 +748,11 @@ export class MouseController<T> implements IDisposable {
 			this.disposables.add(Gesture.addTarget(list.getHTMLElement()));
 		}
 
-		Event.any<IListMouseEvent<any> | IListGestureEvent<any>>(list.onMouseClick, list.onMouseMiddleClick, list.onTap)(this.onViewPointer, this, this.disposables);
+		Event.any<IListMouseEvent<any> | IListGestureEvent<any>>(list.onMouseClick, list.onMouseMiddleClick, list.onTap)(
+			this.onViewPointer,
+			this,
+			this.disposables
+		);
 	}
 
 	updateOptions(optionsUpdate: IListOptionsUpdate): void {
@@ -865,7 +896,6 @@ export class MouseController<T> implements IDisposable {
 			const newSelection = disjunction(rangeSelection, relativeComplement(selection, contiguousRange));
 			this.list.setSelection(newSelection, e.browserEvent);
 			this.list.setFocus([focus], e.browserEvent);
-
 		} else if (this.isSelectionSingleChangeEvent(e)) {
 			const selection = this.list.getSelection();
 			const newSelection = selection.filter(i => i !== focus);
@@ -879,9 +909,8 @@ export class MouseController<T> implements IDisposable {
 			}
 
 			if (selection.length === newSelection.length) {
-				const itemsToBeSelected = focusGroupId !== undefined ?
-					this.list.filterIndicesByGroup([...newSelection, focus], focusGroupId)
-					: [...newSelection, focus];
+				const itemsToBeSelected =
+					focusGroupId !== undefined ? this.list.filterIndicesByGroup([...newSelection, focus], focusGroupId) : [...newSelection, focus];
 				this.list.setSelection(itemsToBeSelected, e.browserEvent);
 			} else {
 				this.list.setSelection(newSelection, e.browserEvent);
@@ -913,8 +942,10 @@ export interface IListAccessibilityProvider<T> extends IListViewAccessibilityPro
 }
 
 export class DefaultStyleController implements IStyleController {
-
-	constructor(private styleElement: HTMLStyleElement, private selectorSuffix: string) { }
+	constructor(
+		private styleElement: HTMLStyleElement,
+		private selectorSuffix: string
+	) {}
 
 	style(styles: IListStyles): void {
 		const suffix = this.selectorSuffix && `.${this.selectorSuffix}`;
@@ -986,22 +1017,33 @@ export class DefaultStyleController implements IStyleController {
 		}
 
 		if (styles.listHoverBackground) {
-			content.push(`.monaco-list${suffix}:not(.drop-target):not(.dragging) .monaco-list-row${hover}:not(.selected):not(.focused) { background-color: ${styles.listHoverBackground}; }`);
+			content.push(
+				`.monaco-list${suffix}:not(.drop-target):not(.dragging) .monaco-list-row${hover}:not(.selected):not(.focused) { background-color: ${styles.listHoverBackground}; }`
+			);
 		}
 
 		if (styles.listHoverForeground) {
-			content.push(`.monaco-list${suffix}:not(.drop-target):not(.dragging) .monaco-list-row${hover}:not(.selected):not(.focused) { color:  ${styles.listHoverForeground}; }`);
+			content.push(
+				`.monaco-list${suffix}:not(.drop-target):not(.dragging) .monaco-list-row${hover}:not(.selected):not(.focused) { color:  ${styles.listHoverForeground}; }`
+			);
 		}
 
 		/**
 		 * Outlines
 		 */
-		const focusAndSelectionOutline = asCssValueWithDefault(styles.listFocusAndSelectionOutline, asCssValueWithDefault(styles.listSelectionOutline, styles.listFocusOutline ?? ''));
-		if (focusAndSelectionOutline) { // default: listFocusOutline
-			content.push(`.monaco-list${suffix}:focus .monaco-list-row.focused.selected { outline: 1px solid ${focusAndSelectionOutline}; outline-offset: -1px;}`);
+		const focusAndSelectionOutline = asCssValueWithDefault(
+			styles.listFocusAndSelectionOutline,
+			asCssValueWithDefault(styles.listSelectionOutline, styles.listFocusOutline ?? '')
+		);
+		if (focusAndSelectionOutline) {
+			// default: listFocusOutline
+			content.push(
+				`.monaco-list${suffix}:focus .monaco-list-row.focused.selected { outline: 1px solid ${focusAndSelectionOutline}; outline-offset: -1px;}`
+			);
 		}
 
-		if (styles.listFocusOutline) { // default: set
+		if (styles.listFocusOutline) {
+			// default: set
 			content.push(`
 				.monaco-drag-image${suffix},
 				.monaco-list${suffix}:focus .monaco-list-row.focused,
@@ -1011,18 +1053,23 @@ export class DefaultStyleController implements IStyleController {
 
 		const inactiveFocusAndSelectionOutline = asCssValueWithDefault(styles.listSelectionOutline, styles.listInactiveFocusOutline ?? '');
 		if (inactiveFocusAndSelectionOutline) {
-			content.push(`.monaco-list${suffix} .monaco-list-row.focused.selected { outline: 1px dotted ${inactiveFocusAndSelectionOutline}; outline-offset: -1px; }`);
+			content.push(
+				`.monaco-list${suffix} .monaco-list-row.focused.selected { outline: 1px dotted ${inactiveFocusAndSelectionOutline}; outline-offset: -1px; }`
+			);
 		}
 
-		if (styles.listSelectionOutline) { // default: activeContrastBorder
+		if (styles.listSelectionOutline) {
+			// default: activeContrastBorder
 			content.push(`.monaco-list${suffix} .monaco-list-row.selected { outline: 1px dotted ${styles.listSelectionOutline}; outline-offset: -1px; }`);
 		}
 
-		if (styles.listInactiveFocusOutline) { // default: null
+		if (styles.listInactiveFocusOutline) {
+			// default: null
 			content.push(`.monaco-list${suffix} .monaco-list-row.focused { outline: 1px dotted ${styles.listInactiveFocusOutline}; outline-offset: -1px; }`);
 		}
 
-		if (styles.listHoverOutline) {  // default: activeContrastBorder
+		if (styles.listHoverOutline) {
+			// default: activeContrastBorder
 			content.push(`.monaco-list${suffix} .monaco-list-row${hover} { outline: 1px dashed ${styles.listHoverOutline}; outline-offset: -1px; }`);
 		}
 
@@ -1188,11 +1235,15 @@ const DefaultOptions: IListOptions<any> = {
 	mouseSupport: true,
 	multipleSelectionSupport: true,
 	dnd: {
-		getDragURI() { return null; },
-		onDragStart(): void { },
-		onDragOver() { return false; },
-		drop() { },
-		dispose() { }
+		getDragURI() {
+			return null;
+		},
+		onDragStart(): void {},
+		onDragOver() {
+			return false;
+		},
+		drop() {},
+		dispose() {}
 	}
 };
 
@@ -1226,7 +1277,8 @@ function getContiguousRangeContaining(range: number[], value: number): number[] 
  */
 function disjunction(one: number[], other: number[]): number[] {
 	const result: number[] = [];
-	let i = 0, j = 0;
+	let i = 0,
+		j = 0;
 
 	while (i < one.length || j < other.length) {
 		if (i >= one.length) {
@@ -1254,7 +1306,8 @@ function disjunction(one: number[], other: number[]): number[] {
  */
 function relativeComplement(one: number[], other: number[]): number[] {
 	const result: number[] = [];
-	let i = 0, j = 0;
+	let i = 0,
+		j = 0;
 
 	while (i < one.length || j < other.length) {
 		if (i >= one.length) {
@@ -1278,11 +1331,10 @@ function relativeComplement(one: number[], other: number[]): number[] {
 const numericSort = (a: number, b: number) => a - b;
 
 class PipelineRenderer<T> implements IListRenderer<T, any> {
-
 	constructor(
 		private _templateId: string,
 		private renderers: IListRenderer<any /* TODO@joao */, any>[]
-	) { }
+	) {}
 
 	get templateId(): string {
 		return this._templateId;
@@ -1320,10 +1372,9 @@ class PipelineRenderer<T> implements IListRenderer<T, any> {
 }
 
 class AccessibiltyRenderer<T> implements IListRenderer<T, IAccessibilityTemplateData> {
-
 	templateId: string = 'a18n';
 
-	constructor(private accessibilityProvider: IListAccessibilityProvider<T>) { }
+	constructor(private accessibilityProvider: IListAccessibilityProvider<T>) {}
 
 	renderTemplate(container: HTMLElement): IAccessibilityTemplateData {
 		return { container, disposables: new DisposableStore() };
@@ -1331,11 +1382,13 @@ class AccessibiltyRenderer<T> implements IListRenderer<T, IAccessibilityTemplate
 
 	renderElement(element: T, index: number, data: IAccessibilityTemplateData): void {
 		const ariaLabel = this.accessibilityProvider.getAriaLabel(element);
-		const observable = (ariaLabel && typeof ariaLabel !== 'string') ? ariaLabel : constObservable(ariaLabel);
+		const observable = ariaLabel && typeof ariaLabel !== 'string' ? ariaLabel : constObservable(ariaLabel);
 
-		data.disposables.add(autorun(reader => {
-			this.setAriaLabel(reader.readObservable(observable), data.container);
-		}));
+		data.disposables.add(
+			autorun(reader => {
+				this.setAriaLabel(reader.readObservable(observable), data.container);
+			})
+		);
 
 		const ariaLevel = this.accessibilityProvider.getAriaLevel && this.accessibilityProvider.getAriaLevel(element);
 
@@ -1364,8 +1417,10 @@ class AccessibiltyRenderer<T> implements IListRenderer<T, IAccessibilityTemplate
 }
 
 class ListViewDragAndDrop<T> implements IListViewDragAndDrop<T> {
-
-	constructor(private list: List<T>, private dnd: IListDragAndDrop<T>) { }
+	constructor(
+		private list: List<T>,
+		private dnd: IListDragAndDrop<T>
+	) {}
 
 	getDragElements(element: T): T[] {
 		const selection = this.list.getSelectedElements();
@@ -1389,7 +1444,13 @@ class ListViewDragAndDrop<T> implements IListViewDragAndDrop<T> {
 		this.dnd.onDragStart?.(data, originalEvent);
 	}
 
-	onDragOver(data: IDragAndDropData, targetElement: T, targetIndex: number, targetSector: ListViewTargetSector | undefined, originalEvent: DragEvent): boolean | IListDragOverReaction {
+	onDragOver(
+		data: IDragAndDropData,
+		targetElement: T,
+		targetIndex: number,
+		targetSector: ListViewTargetSector | undefined,
+		originalEvent: DragEvent
+	): boolean | IListDragOverReaction {
 		return this.dnd.onDragOver(data, targetElement, targetIndex, targetSector, originalEvent);
 	}
 
@@ -1426,7 +1487,6 @@ class ListViewDragAndDrop<T> implements IListViewDragAndDrop<T> {
  * - Drag-and-drop support
  */
 export class List<T> implements ISpliceable<T>, IDisposable {
-
 	private focus = new Trait<T>('focused');
 	private selection: Trait<T>;
 	private anchor = new Trait<T>('anchor');
@@ -1450,19 +1510,45 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 		return Event.map(this.eventBufferer.wrapEvent(this.selection.onChange), e => this.toListEvent(e), this.disposables);
 	}
 
-	get domId(): string { return this.view.domId; }
-	get onDidScroll(): Event<ScrollEvent> { return this.view.onDidScroll; }
-	get onMouseClick(): Event<IListMouseEvent<T>> { return this.view.onMouseClick; }
-	get onMouseDblClick(): Event<IListMouseEvent<T>> { return this.view.onMouseDblClick; }
-	get onMouseMiddleClick(): Event<IListMouseEvent<T>> { return this.view.onMouseMiddleClick; }
-	get onPointer(): Event<IListMouseEvent<T>> { return this.mouseController.onPointer; }
-	get onMouseUp(): Event<IListMouseEvent<T>> { return this.view.onMouseUp; }
-	get onMouseDown(): Event<IListMouseEvent<T>> { return this.view.onMouseDown; }
-	get onMouseOver(): Event<IListMouseEvent<T>> { return this.view.onMouseOver; }
-	get onMouseMove(): Event<IListMouseEvent<T>> { return this.view.onMouseMove; }
-	get onMouseOut(): Event<IListMouseEvent<T>> { return this.view.onMouseOut; }
-	get onTouchStart(): Event<IListTouchEvent<T>> { return this.view.onTouchStart; }
-	get onTap(): Event<IListGestureEvent<T>> { return this.view.onTap; }
+	get domId(): string {
+		return this.view.domId;
+	}
+	get onDidScroll(): Event<ScrollEvent> {
+		return this.view.onDidScroll;
+	}
+	get onMouseClick(): Event<IListMouseEvent<T>> {
+		return this.view.onMouseClick;
+	}
+	get onMouseDblClick(): Event<IListMouseEvent<T>> {
+		return this.view.onMouseDblClick;
+	}
+	get onMouseMiddleClick(): Event<IListMouseEvent<T>> {
+		return this.view.onMouseMiddleClick;
+	}
+	get onPointer(): Event<IListMouseEvent<T>> {
+		return this.mouseController.onPointer;
+	}
+	get onMouseUp(): Event<IListMouseEvent<T>> {
+		return this.view.onMouseUp;
+	}
+	get onMouseDown(): Event<IListMouseEvent<T>> {
+		return this.view.onMouseDown;
+	}
+	get onMouseOver(): Event<IListMouseEvent<T>> {
+		return this.view.onMouseOver;
+	}
+	get onMouseMove(): Event<IListMouseEvent<T>> {
+		return this.view.onMouseMove;
+	}
+	get onMouseOut(): Event<IListMouseEvent<T>> {
+		return this.view.onMouseOut;
+	}
+	get onTouchStart(): Event<IListTouchEvent<T>> {
+		return this.view.onTouchStart;
+	}
+	get onTap(): Event<IListGestureEvent<T>> {
+		return this.view.onTap;
+	}
 
 	/**
 	 * Possible context menu trigger events:
@@ -1476,12 +1562,13 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 
 		const fromKeyDown: Event<any> = Event.chain(this.disposables.add(new DomEmitter(this.view.domNode, 'keydown')).event, $ =>
 			$.map(e => new StandardKeyboardEvent(e))
-				.filter(e => didJustPressContextMenuKey = e.keyCode === KeyCode.ContextMenu || (e.shiftKey && e.keyCode === KeyCode.F10))
+				.filter(e => (didJustPressContextMenuKey = e.keyCode === KeyCode.ContextMenu || (e.shiftKey && e.keyCode === KeyCode.F10)))
 				.map(e => EventHelper.stop(e, true))
-				.filter(() => false));
+				.filter(() => false)
+		);
 
 		const fromKeyUp = Event.chain(this.disposables.add(new DomEmitter(this.view.domNode, 'keyup')).event, $ =>
-			$.forEach(() => didJustPressContextMenuKey = false)
+			$.forEach(() => (didJustPressContextMenuKey = false))
 				.map(e => new StandardKeyboardEvent(e))
 				.filter(e => e.keyCode === KeyCode.ContextMenu || (e.shiftKey && e.keyCode === KeyCode.F10))
 				.map(e => EventHelper.stop(e, true))
@@ -1489,24 +1576,39 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 					const focus = this.getFocus();
 					const index = focus.length ? focus[0] : undefined;
 					const element = typeof index !== 'undefined' ? this.view.element(index) : undefined;
-					const anchor = typeof index !== 'undefined' ? this.view.domElement(index) as HTMLElement : this.view.domNode;
+					const anchor = typeof index !== 'undefined' ? (this.view.domElement(index) as HTMLElement) : this.view.domNode;
 					return { index, element, anchor, browserEvent };
-				}));
+				})
+		);
 
 		const fromMouse = Event.chain(this.view.onContextMenu, $ =>
-			$.filter(_ => !didJustPressContextMenuKey)
-				.map(({ element, index, browserEvent }) => ({ element, index, anchor: new StandardMouseEvent(getWindow(this.view.domNode), browserEvent), browserEvent }))
+			$.filter(_ => !didJustPressContextMenuKey).map(({ element, index, browserEvent }) => ({
+				element,
+				index,
+				anchor: new StandardMouseEvent(getWindow(this.view.domNode), browserEvent),
+				browserEvent
+			}))
 		);
 
 		return Event.any<IListContextMenuEvent<T>>(fromKeyDown, fromKeyUp, fromMouse);
 	}
 
-	@memoize get onKeyDown(): Event<KeyboardEvent> { return this.disposables.add(new DomEmitter(this.view.domNode, 'keydown')).event; }
-	@memoize get onKeyUp(): Event<KeyboardEvent> { return this.disposables.add(new DomEmitter(this.view.domNode, 'keyup')).event; }
-	@memoize get onKeyPress(): Event<KeyboardEvent> { return this.disposables.add(new DomEmitter(this.view.domNode, 'keypress')).event; }
+	@memoize get onKeyDown(): Event<KeyboardEvent> {
+		return this.disposables.add(new DomEmitter(this.view.domNode, 'keydown')).event;
+	}
+	@memoize get onKeyUp(): Event<KeyboardEvent> {
+		return this.disposables.add(new DomEmitter(this.view.domNode, 'keyup')).event;
+	}
+	@memoize get onKeyPress(): Event<KeyboardEvent> {
+		return this.disposables.add(new DomEmitter(this.view.domNode, 'keypress')).event;
+	}
 
-	@memoize get onDidFocus(): Event<void> { return Event.signal(this.disposables.add(new DomEmitter(this.view.domNode, 'focus', true)).event); }
-	@memoize get onDidBlur(): Event<void> { return Event.signal(this.disposables.add(new DomEmitter(this.view.domNode, 'blur', true)).event); }
+	@memoize get onDidFocus(): Event<void> {
+		return Event.signal(this.disposables.add(new DomEmitter(this.view.domNode, 'focus', true)).event);
+	}
+	@memoize get onDidBlur(): Event<void> {
+		return Event.signal(this.disposables.add(new DomEmitter(this.view.domNode, 'blur', true)).event);
+	}
 
 	private readonly _onDidDispose = new Emitter<void>();
 	readonly onDidDispose: Event<void> = this._onDidDispose.event;
@@ -1518,7 +1620,10 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 		renderers: IListRenderer<any /* TODO@joao */, any>[],
 		private _options: IListOptions<T> = DefaultOptions
 	) {
-		const role = this._options.accessibilityProvider && this._options.accessibilityProvider.getWidgetRole ? this._options.accessibilityProvider?.getWidgetRole() : 'list';
+		const role =
+			this._options.accessibilityProvider && this._options.accessibilityProvider.getWidgetRole
+				? this._options.accessibilityProvider?.getWidgetRole()
+				: 'list';
 		this.selection = new SelectionTrait(role !== 'listbox');
 
 		const baseRenderers: IListRenderer<T, unknown>[] = [this.focus.renderer, this.selection.renderer];
@@ -1570,7 +1675,13 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 
 		if (_options.keyboardNavigationLabelProvider) {
 			const delegate = _options.keyboardNavigationDelegate || DefaultKeyboardNavigationDelegate;
-			this.typeNavigationController = new TypeNavigationController(this, this.view, _options.keyboardNavigationLabelProvider, _options.keyboardNavigationEventFilter ?? (() => true), delegate);
+			this.typeNavigationController = new TypeNavigationController(
+				this,
+				this.view,
+				_options.keyboardNavigationLabelProvider,
+				_options.keyboardNavigationEventFilter ?? (() => true),
+				delegate
+			);
 			this.disposables.add(this.typeNavigationController);
 		}
 
@@ -1583,11 +1694,13 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 
 		if (this.accessibilityProvider) {
 			const ariaLabel = this.accessibilityProvider.getWidgetAriaLabel();
-			const observable = (ariaLabel && typeof ariaLabel !== 'string') ? ariaLabel : constObservable(ariaLabel);
+			const observable = ariaLabel && typeof ariaLabel !== 'string' ? ariaLabel : constObservable(ariaLabel);
 
-			this.disposables.add(autorun(reader => {
-				this.ariaLabel = reader.readObservable(observable);
-			}));
+			this.disposables.add(
+				autorun(reader => {
+					this.ariaLabel = reader.readObservable(observable);
+				})
+			);
 		}
 
 		if (this._options.multipleSelectionSupport !== false) {
@@ -1595,7 +1708,12 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 		}
 	}
 
-	protected createListView(container: HTMLElement, virtualDelegate: IListVirtualDelegate<T>, renderers: IListRenderer<any, any>[], viewOptions: IListViewOptions<T>): IListView<T> {
+	protected createListView(
+		container: HTMLElement,
+		virtualDelegate: IListVirtualDelegate<T>,
+		renderers: IListRenderer<any, any>[],
+		viewOptions: IListViewOptions<T>
+	): IListView<T> {
 		return new ListView(container, virtualDelegate, renderers, viewOptions);
 	}
 
@@ -1835,7 +1953,9 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 	}
 
 	focusNext(n = 1, loop = false, browserEvent?: UIEvent, filter?: (element: T) => boolean): void {
-		if (this.length === 0) { return; }
+		if (this.length === 0) {
+			return;
+		}
 
 		const focus = this.focus.get();
 		const index = this.findNextIndex(focus.length > 0 ? focus[0] + n : 0, loop, filter);
@@ -1846,7 +1966,9 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 	}
 
 	focusPrevious(n = 1, loop = false, browserEvent?: UIEvent, filter?: (element: T) => boolean): void {
-		if (this.length === 0) { return; }
+		if (this.length === 0) {
+			return;
+		}
 
 		const focus = this.focus.get();
 		const index = this.findPreviousIndex(focus.length > 0 ? focus[0] - n : 0, loop, filter);
@@ -1925,7 +2047,9 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 	}
 
 	focusLast(browserEvent?: UIEvent, filter?: (element: T) => boolean): void {
-		if (this.length === 0) { return; }
+		if (this.length === 0) {
+			return;
+		}
 
 		const index = this.findPreviousIndex(this.length - 1, false, filter);
 
@@ -1939,7 +2063,9 @@ export class List<T> implements ISpliceable<T>, IDisposable {
 	}
 
 	focusNth(n: number, browserEvent?: UIEvent, filter?: (element: T) => boolean): void {
-		if (this.length === 0) { return; }
+		if (this.length === 0) {
+			return;
+		}
 
 		const index = this.findNextIndex(n, false, filter);
 

@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	// https://github.com/microsoft/vscode/issues/206265
 
 	// TODO@API don't have this dedicated type but as property, e.g anthropic doesn't have a system-role, see

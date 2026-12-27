@@ -4,7 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { Code } from './code';
-import { closeModelConfigDetails, IModelConfigSection, openModelConfigDetails, readModelConfigSections, selectModelConfigDetailsOption } from './modelConfigPicker';
+import {
+	closeModelConfigDetails,
+	IModelConfigSection,
+	openModelConfigDetails,
+	readModelConfigSections,
+	selectModelConfigDetailsOption
+} from './modelConfigPicker';
 
 const CHAT_VIEW = 'div[id="workbench.panel.chat"]';
 // The chat view sets `data-bound-chat-resource` once its widget is bound to a
@@ -48,8 +54,7 @@ const CHAT_EDITOR_RESPONSE_COMPLETE = `${CHAT_EDITOR_RESPONSE}:not(.chat-respons
 const CHAT_EDITOR_RESPONSE_RENDERED = `${CHAT_EDITOR_RESPONSE} .rendered-markdown`;
 
 export class Chat {
-
-	constructor(private code: Code) { }
+	constructor(private code: Code) {}
 
 	private get chatInputSelector(): string {
 		return `${CHAT_INPUT_EDITOR} ${!this.code.editContextEnabled ? 'textarea' : '.native-edit-context'}`;
@@ -68,7 +73,7 @@ export class Chat {
 	 * `undefined` when the view is not open or is rebinding to another session.
 	 */
 	async getChatViewSessionResource(): Promise<string | undefined> {
-		const [element] = await this.code.getElements(CHAT_VIEW_BOUND_SESSION, false) ?? [];
+		const [element] = (await this.code.getElements(CHAT_VIEW_BOUND_SESSION, false)) ?? [];
 		return element?.attributes['data-bound-chat-resource'];
 	}
 
@@ -81,10 +86,14 @@ export class Chat {
 	 * for `smoketest.openLocalChat`.
 	 */
 	async waitForNewLocalChatViewSession(previousSessionResource: string | undefined, retryCount?: number): Promise<void> {
-		await this.code.waitForElement(CHAT_VIEW_BOUND_SESSION, element => {
-			const sessionResource = element?.attributes['data-bound-chat-resource'];
-			return !!sessionResource && sessionResource !== previousSessionResource && sessionResource.startsWith(LOCAL_CHAT_SESSION_RESOURCE_PREFIX);
-		}, retryCount);
+		await this.code.waitForElement(
+			CHAT_VIEW_BOUND_SESSION,
+			element => {
+				const sessionResource = element?.attributes['data-bound-chat-resource'];
+				return !!sessionResource && sessionResource !== previousSessionResource && sessionResource.startsWith(LOCAL_CHAT_SESSION_RESOURCE_PREFIX);
+			},
+			retryCount
+		);
 	}
 
 	async waitForChatEditor(retryCount?: number): Promise<void> {
@@ -107,9 +116,7 @@ export class Chat {
 	}
 
 	async waitForInputText(text: string): Promise<void> {
-		await this.code.driver.currentPage
-			.locator(`${CHAT_INPUT_EDITOR}:visible .view-lines`, { hasText: text })
-			.waitFor({ state: 'visible' });
+		await this.code.driver.currentPage.locator(`${CHAT_INPUT_EDITOR}:visible .view-lines`, { hasText: text }).waitFor({ state: 'visible' });
 	}
 
 	/**
@@ -167,7 +174,6 @@ export class Chat {
 	}
 
 	async waitForResponse(retryCount?: number, expectedCount: number = 1): Promise<void> {
-
 		// Wait until at least `expectedCount` completed (non-loading) response
 		// bubbles are present. Using a count-aware wait is needed for follow-up
 		// messages: after the first response is complete, a naive
@@ -198,8 +204,18 @@ export class Chat {
 		return await this.pollForResponseText(CHAT_RESPONSE, CHAT_RESPONSE_RENDERED, predicate, timeoutMs, options?.acceptToolConfirmations);
 	}
 
-	async waitForEditorResponseText(predicate: string | RegExp, timeoutMs: number = 60_000, options?: { acceptToolConfirmations?: boolean; waitForCommittedResource?: boolean }): Promise<string> {
-		const matched = await this.pollForResponseText(CHAT_EDITOR_RESPONSE, CHAT_EDITOR_RESPONSE_RENDERED, predicate, timeoutMs, options?.acceptToolConfirmations);
+	async waitForEditorResponseText(
+		predicate: string | RegExp,
+		timeoutMs: number = 60_000,
+		options?: { acceptToolConfirmations?: boolean; waitForCommittedResource?: boolean }
+	): Promise<string> {
+		const matched = await this.pollForResponseText(
+			CHAT_EDITOR_RESPONSE,
+			CHAT_EDITOR_RESPONSE_RENDERED,
+			predicate,
+			timeoutMs,
+			options?.acceptToolConfirmations
+		);
 		// After a contributed chat session (e.g. Copilot CLI, Claude) returns
 		// its first response, the workbench commits the untitled session into
 		// a real (titled) one and `replaceEditors` swaps the chat editor over.
@@ -236,9 +252,15 @@ export class Chat {
 		}
 	}
 
-	private async pollForResponseText(bubbleSelector: string, renderedSelector: string, predicate: string | RegExp, timeoutMs: number, acceptToolConfirmations?: boolean): Promise<string> {
+	private async pollForResponseText(
+		bubbleSelector: string,
+		renderedSelector: string,
+		predicate: string | RegExp,
+		timeoutMs: number,
+		acceptToolConfirmations?: boolean
+	): Promise<string> {
 		const deadline = Date.now() + timeoutMs;
-		const matches = (text: string) => typeof predicate === 'string' ? text.includes(predicate) : predicate.test(text);
+		const matches = (text: string) => (typeof predicate === 'string' ? text.includes(predicate) : predicate.test(text));
 		while (Date.now() < deadline) {
 			// When requested, accept any pending terminal tool confirmation so
 			// the agentic loop can proceed to render the final response. This
@@ -338,15 +360,17 @@ export class Chat {
 				// no longer renders the model name as visible text. Scope to `:visible` so
 				// a hidden overflow duplicate of the name button can't produce a false
 				// positive.
-				await page.locator(`${CHAT_MODEL_PICKER_NAME}[aria-label*="${modelName}"]:visible`)
-					.first()
-					.waitFor({ state: 'visible', timeout: 10_000 });
+				await page.locator(`${CHAT_MODEL_PICKER_NAME}[aria-label*="${modelName}"]:visible`).first().waitFor({ state: 'visible', timeout: 10_000 });
 				return;
 			} catch (error) {
 				lastError = error;
 				// Dismiss the (possibly empty / stale) picker so the next attempt
 				// re-opens a freshly-populated one.
-				try { await page.keyboard.press('Escape'); } catch { /* picker already gone */ }
+				try {
+					await page.keyboard.press('Escape');
+				} catch {
+					/* picker already gone */
+				}
 				await new Promise(r => setTimeout(r, 500));
 			}
 		}
@@ -374,7 +398,9 @@ export class Chat {
 			if (await configButton.isVisible().catch(() => false)) {
 				// Park the pointer away from the sash so a lingering cursor can't
 				// keep a resize hover active over the picker we're about to click.
-				await page.mouse.move(0, 0).catch(() => { /* no page */ });
+				await page.mouse.move(0, 0).catch(() => {
+					/* no page */
+				});
 				return;
 			}
 
@@ -444,7 +470,13 @@ export class Chat {
 	 * configuration write resolved.
 	 */
 	async selectModelConfigOption(label: string, timeoutMs: number = 30_000): Promise<void> {
-		await selectModelConfigDetailsOption(this.code.driver.currentPage, CHAT_MODEL_PICKER_CONFIG, label, remaining => this.openModelConfig(remaining), timeoutMs);
+		await selectModelConfigDetailsOption(
+			this.code.driver.currentPage,
+			CHAT_MODEL_PICKER_CONFIG,
+			label,
+			remaining => this.openModelConfig(remaining),
+			timeoutMs
+		);
 	}
 
 	/**
@@ -538,7 +570,9 @@ export class Chat {
 				await new Promise(r => setTimeout(r, 500));
 			}
 		}
-		throw new Error(`Timed out reading the context-usage details token label. Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`);
+		throw new Error(
+			`Timed out reading the context-usage details token label. Last error: ${lastError instanceof Error ? lastError.message : String(lastError)}`
+		);
 	}
 
 	/**
@@ -556,8 +590,12 @@ export class Chat {
 		while (Date.now() < deadline) {
 			// Park the pointer away from the gauge (and every other widget) so the
 			// hover hides and cannot be re-triggered by a lingering cursor.
-			try { await page.mouse.move(0, 0); } catch { /* no page */ }
-			if (await details.count() === 0) {
+			try {
+				await page.mouse.move(0, 0);
+			} catch {
+				/* no page */
+			}
+			if ((await details.count()) === 0) {
 				return;
 			}
 			await new Promise(r => setTimeout(r, 150));
@@ -601,9 +639,7 @@ export async function acceptToolConfirmationIfPresent(code: Code): Promise<void>
 		// sandbox-prerequisite confirmation plus the terminal one), and only
 		// one is user-actionable at a time. `.first()` alone would race on
 		// element order and often pick a hidden one.
-		const allowButtons = code.driver.currentPage
-			.locator('.chat-confirmation-widget2 .monaco-button.monaco-text-button')
-			.filter({ hasText: allowLabel });
+		const allowButtons = code.driver.currentPage.locator('.chat-confirmation-widget2 .monaco-button.monaco-text-button').filter({ hasText: allowLabel });
 		const total = await allowButtons.count();
 		for (let i = 0; i < total; i++) {
 			const b = allowButtons.nth(i);

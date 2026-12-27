@@ -132,7 +132,7 @@ function seedSessionState(): SessionState {
 		status: SessionStatus.Idle,
 		lifecycle: SessionLifecycle.Ready,
 		activeClients: [],
-		chats: [],
+		chats: []
 	};
 }
 
@@ -142,7 +142,7 @@ function seedChatState(chatChannel: string, modifiedAt: string): ChatState {
 		title: '',
 		status: SessionStatus.Idle,
 		modifiedAt,
-		turns: [],
+		turns: []
 	};
 }
 
@@ -180,8 +180,7 @@ function decodeEvents(events: readonly unknown[]): Map<string, ISessionReplaySta
 
 		const startsRestartEpoch = seq !== entry.nextSeq && seq < entry.nextSeq && seq <= MAX_RESTART_EPOCH_INITIAL_SEQUENCE;
 		if (seq !== entry.nextSeq && !startsRestartEpoch) {
-			throw new TaskEventReplayError(
-				`Task AHP event ${eventIndex} for session '${session}' has sequence ${seq}; expected ${entry.nextSeq}.`);
+			throw new TaskEventReplayError(`Task AHP event ${eventIndex} for session '${session}' has sequence ${seq}; expected ${entry.nextSeq}.`);
 		}
 		if (startsRestartEpoch) {
 			// Mission Control re-hosted the session on a fresh mirror process. Keep the fold so far,
@@ -202,8 +201,7 @@ function decodeEvents(events: readonly unknown[]): Map<string, ISessionReplaySta
 			reassembled = entry.reassembler.ingest(value.payload as ChunkEnvelope);
 		} catch (error) {
 			const message = error instanceof Error ? error.message : 'unknown chunking failure';
-			throw new TaskEventReplayError(
-				`Task AHP event ${eventIndex} for session '${session}' could not be reassembled: ${message}`);
+			throw new TaskEventReplayError(`Task AHP event ${eventIndex} for session '${session}' could not be reassembled: ${message}`);
 		}
 
 		// As in live ingestion, an incomplete group has produced no action yet. Chunks arrive as a
@@ -307,10 +305,8 @@ function foldSession(session: string, entry: ISessionReplayState): IReplayedSess
 		return result;
 	};
 	// Only infer a default when every retained peer's ancestry leads to the candidate.
-	const unambiguousChat = candidates.length === 1
-		&& state.chats.every(chat => reachesCandidate(chat.resource))
-		&& [...mentioned].every(reachesCandidate)
-		? candidate : undefined;
+	const unambiguousChat =
+		candidates.length === 1 && state.chats.every(chat => reachesCandidate(chat.resource)) && [...mentioned].every(reachesCandidate) ? candidate : undefined;
 	const defaultChat = state.defaultChat || unambiguousChat || `${session}/chat`;
 	if (!chats.has(defaultChat)) {
 		chats.set(defaultChat, seedChatState(defaultChat, entry.modifiedAt));

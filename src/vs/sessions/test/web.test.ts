@@ -21,7 +21,14 @@ import { URI } from '../../base/common/uri.js';
 import { Disposable } from '../../base/common/lifecycle.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../workbench/common/contributions.js';
 import { IChatProgress } from '../../workbench/contrib/chat/common/chatService/chatService.js';
-import { IChatSessionsService, IChatSessionItem, ChatSessionStatus, IChatSessionHistoryItem, IChatSessionItemsDelta, IChatSessionProviderOptionItem } from '../../workbench/contrib/chat/common/chatSessionsService.js';
+import {
+	IChatSessionsService,
+	IChatSessionItem,
+	ChatSessionStatus,
+	IChatSessionHistoryItem,
+	IChatSessionItemsDelta,
+	IChatSessionProviderOptionItem
+} from '../../workbench/contrib/chat/common/chatSessionsService.js';
 import { IGitService, IGitExtensionDelegate, IGitRepository } from '../../workbench/contrib/git/common/gitService.js';
 import { IFileService } from '../../platform/files/common/files.js';
 import { InMemoryFileSystemProvider } from '../../platform/files/common/inMemoryFilesystemProvider.js';
@@ -45,7 +52,7 @@ const MOCK_FS_FILES: Record<string, string> = {
 	'/mock-repo/src/index.ts': 'export function main() {\n\tconsole.log("Hello from mock repo");\n}\n',
 	'/mock-repo/src/utils.ts': 'export function add(a: number, b: number): number {\n\treturn a + b;\n}\n',
 	'/mock-repo/package.json': '{\n\t"name": "mock-repo",\n\t"version": "1.0.0"\n}\n',
-	'/mock-repo/README.md': '# Mock Repository\n\nThis is a mock repository for E2E testing.\n',
+	'/mock-repo/README.md': '# Mock Repository\n\nThis is a mock repository for E2E testing.\n'
 };
 
 /**
@@ -71,7 +78,7 @@ const MOCK_ACCOUNT: IDefaultAccount = {
 	authenticationProvider: { id: 'github', name: 'GitHub (Mock)', enterprise: false },
 	accountName: 'e2e-test-user',
 	sessionId: 'mock-session-1',
-	enterprise: false,
+	enterprise: false
 };
 
 /**
@@ -79,7 +86,6 @@ const MOCK_ACCOUNT: IDefaultAccount = {
  * window think the user is signed in with a Free Copilot plan.
  */
 class MockChatEntitlementService implements IChatEntitlementService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onDidChangeEntitlement = Event.None;
@@ -107,12 +113,12 @@ class MockChatEntitlementService implements IChatEntitlementService {
 	readonly anonymous = false;
 	readonly anonymousObs: IObservable<boolean> = observableValue('anonymous', false);
 
-	acceptQuotas(): void { }
-	clearQuotas(): void { }
-	markAnonymousRateLimited(): void { }
-	markSetupCompleted(): void { }
-	setForceHidden(_hidden: boolean): void { }
-	async update(_token: CancellationToken): Promise<void> { }
+	acceptQuotas(): void {}
+	clearQuotas(): void {}
+	markAnonymousRateLimited(): void {}
+	markSetupCompleted(): void {}
+	setForceHidden(_hidden: boolean): void {}
+	async update(_token: CancellationToken): Promise<void> {}
 }
 
 /**
@@ -120,7 +126,6 @@ class MockChatEntitlementService implements IChatEntitlementService {
  * signed-in account so the "Sign In" button in the sidebar is hidden.
  */
 class MockDefaultAccountService implements IDefaultAccountService {
-
 	declare readonly _serviceBrand: undefined;
 
 	readonly onDidChangeDefaultAccount = Event.None;
@@ -137,13 +142,23 @@ class MockDefaultAccountService implements IDefaultAccountService {
 	readonly managedSettingsFreshness = MANAGED_SETTINGS_FRESHNESS_NOT_REQUIRED;
 	readonly onDidChangeManagedSettingsFreshness = Event.None;
 
-	async getDefaultAccount(): Promise<IDefaultAccount | null> { return MOCK_ACCOUNT; }
-	getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider { return MOCK_ACCOUNT.authenticationProvider; }
-	resolveGitHubUrl(path: string): string { return `https://github.com/${path}`; }
-	setDefaultAccountProvider(): void { }
-	async refresh(): Promise<IDefaultAccount | null> { return MOCK_ACCOUNT; }
-	async signIn(): Promise<IDefaultAccount | null> { return MOCK_ACCOUNT; }
-	async signOut(): Promise<void> { }
+	async getDefaultAccount(): Promise<IDefaultAccount | null> {
+		return MOCK_ACCOUNT;
+	}
+	getDefaultAccountAuthenticationProvider(): IDefaultAccountAuthenticationProvider {
+		return MOCK_ACCOUNT.authenticationProvider;
+	}
+	resolveGitHubUrl(path: string): string {
+		return `https://github.com/${path}`;
+	}
+	setDefaultAccountProvider(): void {}
+	async refresh(): Promise<IDefaultAccount | null> {
+		return MOCK_ACCOUNT;
+	}
+	async signIn(): Promise<IDefaultAccount | null> {
+		return MOCK_ACCOUNT;
+	}
+	async signOut(): Promise<void> {}
 }
 
 // ---------------------------------------------------------------------------
@@ -180,13 +195,17 @@ function emitFileEdits(fileEdits: MockFileEdit[], progress: (parts: IChatProgres
 		const range = isExistingFile
 			? { startLineNumber: 1, startColumn: 1, endLineNumber: 99999, endColumn: 1 }
 			: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 };
-		console.log(`[Sessions Web Test] Emitting textEdit for ${edit.uri.toString()} (existing: ${isExistingFile}, range: ${range.startLineNumber}-${range.endLineNumber})`);
-		progress([{
-			kind: 'textEdit',
-			uri: edit.uri,
-			edits: [{ range, text: edit.content }],
-			done: true,
-		}]);
+		console.log(
+			`[Sessions Web Test] Emitting textEdit for ${edit.uri.toString()} (existing: ${isExistingFile}, range: ${range.startLineNumber}-${range.endLineNumber})`
+		);
+		progress([
+			{
+				kind: 'textEdit',
+				uri: edit.uri,
+				edits: [{ range, text: edit.content }],
+				done: true
+			}
+		]);
 	}
 }
 
@@ -200,24 +219,24 @@ function emitFileEdits(fileEdits: MockFileEdit[], progress: (parts: IChatProgres
 function getMockResponseWithEdits(message: string): MockResponse {
 	if (/build|compile|create/i.test(message)) {
 		return {
-			text: 'I\'ll help you build the project. Here are the changes:',
+			text: `I'll help you build the project. Here are the changes:`,
 			fileEdits: [
 				{
 					// Modify existing file — adds build import + call
 					uri: URI.from({ scheme: 'mock-fs', authority: 'mock-repo', path: '/mock-repo/src/index.ts' }),
-					content: 'import { build } from "./build";\n\nexport function main() {\n\tconsole.log("Hello from mock repo");\n\tbuild();\n}\n',
+					content: 'import { build } from "./build";\n\nexport function main() {\n\tconsole.log("Hello from mock repo");\n\tbuild();\n}\n'
 				},
 				{
 					// New file — creates build script
 					uri: URI.from({ scheme: 'mock-fs', authority: 'mock-repo', path: '/mock-repo/src/build.ts' }),
-					content: 'export async function build() {\n\tconsole.log("Building...");\n\tconsole.log("Build complete!");\n}\n',
+					content: 'export async function build() {\n\tconsole.log("Building...");\n\tconsole.log("Build complete!");\n}\n'
 				},
 				{
 					// Modify existing file — adds build script
 					uri: URI.from({ scheme: 'mock-fs', authority: 'mock-repo', path: '/mock-repo/package.json' }),
-					content: '{\n\t"name": "mock-repo",\n\t"version": "1.0.0",\n\t"scripts": {\n\t\t"build": "node src/build.ts"\n\t}\n}\n',
-				},
-			],
+					content: '{\n\t"name": "mock-repo",\n\t"version": "1.0.0",\n\t"scripts": {\n\t\t"build": "node src/build.ts"\n\t}\n}\n'
+				}
+			]
 		};
 	}
 	if (/fix|bug/i.test(message)) {
@@ -227,18 +246,19 @@ function getMockResponseWithEdits(message: string): MockResponse {
 				{
 					// Modify existing file — adds input validation
 					uri: URI.from({ scheme: 'mock-fs', authority: 'mock-repo', path: '/mock-repo/src/utils.ts' }),
-					content: 'export function add(a: number, b: number): number {\n\tif (typeof a !== "number" || typeof b !== "number") {\n\t\tthrow new TypeError("Both arguments must be numbers");\n\t}\n\treturn a + b;\n}\n',
-				},
-			],
+					content:
+						'export function add(a: number, b: number): number {\n\tif (typeof a !== "number" || typeof b !== "number") {\n\t\tthrow new TypeError("Both arguments must be numbers");\n\t}\n\treturn a + b;\n}\n'
+				}
+			]
 		};
 	}
 	if (/explain|describe/i.test(message)) {
 		return {
-			text: 'This project has a simple structure with a main entry point and utility functions.',
+			text: 'This project has a simple structure with a main entry point and utility functions.'
 		};
 	}
 	return {
-		text: 'I understand your request. Let me work on that.\n\n1. Review the codebase\n2. Make changes\n3. Run tests',
+		text: 'I understand your request. Let me work on that.\n\n1. Review the codebase\n2. Make changes\n3. Run tests'
 	};
 }
 
@@ -247,7 +267,6 @@ function getMockResponseWithEdits(message: string): MockResponse {
 // ---------------------------------------------------------------------------
 
 class MockChatAgentContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.test.mockChatAgent';
 
 	private readonly _sessionItems: IChatSessionItem[] = [];
@@ -257,7 +276,7 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 
 	constructor(
 		@IChatAgentService private readonly chatAgentService: IChatAgentService,
-		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService,
+		@IChatSessionsService private readonly chatSessionsService: IChatSessionsService
 	) {
 		super();
 		this._register(this._itemsChangedEmitter);
@@ -283,14 +302,18 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 		}
 		this._sessionHistory.get(key)!.push(
 			{ type: 'request', prompt: message, participant: 'copilot' },
-			{ type: 'response', parts: [{ kind: 'markdownContent', content: { value: responseText, isTrusted: false, supportThemeIcons: false, supportHtml: false } }], participant: 'copilot' },
+			{
+				type: 'response',
+				parts: [{ kind: 'markdownContent', content: { value: responseText, isTrusted: false, supportThemeIcons: false, supportHtml: false } }],
+				participant: 'copilot'
+			}
 		);
 
 		// Build file changes for the session list (used by ChangesViewPane for background sessions)
 		const changes: IChatSessionFileChange[] | undefined = fileEdits?.map(edit => ({
 			modifiedUri: edit.uri,
 			insertions: edit.content.split('\n').length,
-			deletions: EXISTING_MOCK_FILES.has(edit.uri.path) ? 1 : 0,
+			deletions: EXISTING_MOCK_FILES.has(edit.uri.path) ? 1 : 0
 		}));
 
 		// Add or update session in list
@@ -309,7 +332,7 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 				status: ChatSessionStatus.Completed,
 				timing: { created: now, lastRequestStarted: now, lastRequestEnded: now },
 				metadata: { worktreePath: `/mock-worktrees/session-${++this._worktreeCounter}` },
-				...(changes ? { changes } : {}),
+				...(changes ? { changes } : {})
 			};
 			this._sessionItems.push(addedOrUpdated);
 		}
@@ -339,7 +362,7 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 				slashCommands: [],
 				locations: [ChatAgentLocation.Chat],
 				modes: [ChatModeKind.Agent],
-				disambiguation: [],
+				disambiguation: []
 			};
 
 			const agentImpl: IChatAgentImplementation = {
@@ -348,10 +371,12 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 					const response = getMockResponseWithEdits(request.message);
 
 					// Stream the text response
-					progress([{
-						kind: 'markdownContent',
-						content: { value: response.text, isTrusted: false, supportThemeIcons: false, supportHtml: false },
-					}]);
+					progress([
+						{
+							kind: 'markdownContent',
+							content: { value: response.text, isTrusted: false, supportThemeIcons: false, supportHtml: false }
+						}
+					]);
 
 					// Emit file edits through the real ChatModel pipeline so
 					// ChatEditingService computes actual diffs
@@ -362,7 +387,7 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 
 					self.addSessionItem(request.sessionResource, request.message, response.text, response.fileEdits);
 					return { metadata: { mock: true } };
-				},
+				}
 			};
 
 			try {
@@ -379,39 +404,46 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 		const self = this;
 		for (const scheme of schemes) {
 			try {
-				this._register(this.chatSessionsService.registerChatSessionContentProvider(scheme, {
-					async provideChatSessionContent(sessionResource, _token) {
-						const key = sessionResource.toString();
-						// Ensure the history array is stored in _sessionHistory so
-						// addSessionItem pushes into the SAME reference returned here.
-						if (!self._sessionHistory.has(key)) {
-							self._sessionHistory.set(key, []);
-						}
-						const history = self._sessionHistory.get(key)!;
-						console.log(`[Sessions Web Test] Opening session ${key} (${history.length} history items)`);
-						const disposeEmitter = new Emitter<void>();
-						const isComplete = observableValue('isComplete', history.length > 0);
-						return {
-							sessionResource,
-							history,
-							isCompleteObs: isComplete,
-							onWillDispose: disposeEmitter.event,
-							async requestHandler(request, progress, _history, _token) {
-								console.log(`[Sessions Web Test] Session request: "${request.message}"`);
-								const response = getMockResponseWithEdits(request.message);
-								progress([{
-									kind: 'markdownContent',
-									content: { value: response.text, isTrusted: false, supportThemeIcons: false, supportHtml: false },
-								}]);
-								if (response.fileEdits) {
-									emitFileEdits(response.fileEdits, progress);
+				this._register(
+					this.chatSessionsService.registerChatSessionContentProvider(scheme, {
+						async provideChatSessionContent(sessionResource, _token) {
+							const key = sessionResource.toString();
+							// Ensure the history array is stored in _sessionHistory so
+							// addSessionItem pushes into the SAME reference returned here.
+							if (!self._sessionHistory.has(key)) {
+								self._sessionHistory.set(key, []);
+							}
+							const history = self._sessionHistory.get(key)!;
+							console.log(`[Sessions Web Test] Opening session ${key} (${history.length} history items)`);
+							const disposeEmitter = new Emitter<void>();
+							const isComplete = observableValue('isComplete', history.length > 0);
+							return {
+								sessionResource,
+								history,
+								isCompleteObs: isComplete,
+								onWillDispose: disposeEmitter.event,
+								async requestHandler(request, progress, _history, _token) {
+									console.log(`[Sessions Web Test] Session request: "${request.message}"`);
+									const response = getMockResponseWithEdits(request.message);
+									progress([
+										{
+											kind: 'markdownContent',
+											content: { value: response.text, isTrusted: false, supportThemeIcons: false, supportHtml: false }
+										}
+									]);
+									if (response.fileEdits) {
+										emitFileEdits(response.fileEdits, progress);
+									}
+									isComplete.set(true, undefined);
+								},
+								dispose() {
+									disposeEmitter.fire();
+									disposeEmitter.dispose();
 								}
-								isComplete.set(true, undefined);
-							},
-							dispose() { disposeEmitter.fire(); disposeEmitter.dispose(); },
-						};
-					},
-				}));
+							};
+						}
+					})
+				);
 
 				// Register an item controller so sessions appear in the sidebar list.
 				// Only copilotcli (Background) sessions need real items — the
@@ -419,11 +451,17 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 				// prevent it from overwriting sessions with the wrong providerType
 				// during a full model resolve.
 				const controllerItems = scheme === 'copilotcli' ? this._sessionItems : [];
-				this._register(this.chatSessionsService.registerChatSessionItemController(scheme, {
-					onDidChangeChatSessionItems: this._itemsChangedEmitter.event,
-					get items() { return controllerItems; },
-					async refresh() { /* in-memory, no-op */ },
-				}));
+				this._register(
+					this.chatSessionsService.registerChatSessionItemController(scheme, {
+						onDidChangeChatSessionItems: this._itemsChangedEmitter.event,
+						get items() {
+							return controllerItems;
+						},
+						async refresh() {
+							/* in-memory, no-op */
+						}
+					})
+				);
 
 				console.log(`[Sessions Web Test] Registered session provider for scheme: ${scheme}`);
 			} catch (err) {
@@ -435,12 +473,14 @@ class MockChatAgentContribution extends Disposable implements IWorkbenchContribu
 		// option group rather than from registered language models; without it
 		// the composer reports "No models available" and cannot send.
 		const mockModel: IChatSessionProviderOptionItem = { id: 'mock-gpt', name: 'Mock GPT', default: true };
-		this.chatSessionsService.setOptionGroupsForSessionType('copilot-cloud-agent', 0, [{
-			id: 'models',
-			name: 'Models',
-			selected: mockModel,
-			items: [mockModel, { id: 'mock-gpt-mini', name: 'Mock GPT Mini' }],
-		}]);
+		this.chatSessionsService.setOptionGroupsForSessionType('copilot-cloud-agent', 0, [
+			{
+				id: 'models',
+				name: 'Models',
+				selected: mockModel,
+				items: [mockModel, { id: 'mock-gpt-mini', name: 'Mock GPT Mini' }]
+			}
+		]);
 	}
 }
 
@@ -455,19 +495,18 @@ registerWorkbenchContribution2(MockChatAgentContribution.ID, MockChatAgentContri
 // ---------------------------------------------------------------------------
 
 class MockAgentHostGroupContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.test.mockAgentHostGroup';
 
-	constructor(
-		@IAgentHostFilterService agentHostFilterService: IAgentHostFilterService,
-	) {
+	constructor(@IAgentHostFilterService agentHostFilterService: IAgentHostFilterService) {
 		super();
-		this._register(agentHostFilterService.registerHostGroup({
-			id: 'mock-host',
-			label: 'Mock Host',
-			connectable: false,
-			sessionCreationProviderId: 'default-copilot',
-		}));
+		this._register(
+			agentHostFilterService.registerHostGroup({
+				id: 'mock-host',
+				label: 'Mock Host',
+				connectable: false,
+				sessionCreationProviderId: 'default-copilot'
+			})
+		);
 		console.log('[Sessions Web Test] Registered mock agent host group');
 	}
 }
@@ -481,12 +520,9 @@ registerWorkbenchContribution2(MockAgentHostGroupContribution.ID, MockAgentHostG
 // ---------------------------------------------------------------------------
 
 class MockLanguageModelContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.test.mockLanguageModel';
 
-	constructor(
-		@ILanguageModelsService languageModelsService: ILanguageModelsService,
-	) {
+	constructor(@ILanguageModelsService languageModelsService: ILanguageModelsService) {
 		super();
 
 		const vendor = 'mock-vendor';
@@ -513,30 +549,37 @@ class MockLanguageModelContribution extends Disposable implements IWorkbenchCont
 						enum: ['low', 'medium', 'high'],
 						enumItemLabels: ['Low', 'Medium', 'High'],
 						default: 'medium',
-						description: 'How much reasoning the mock model does before answering.',
-					},
-				},
-			},
+						description: 'How much reasoning the mock model does before answering.'
+					}
+				}
+			}
 		};
 
-		languageModelsService.deltaLanguageModelChatProviderDescriptors([{ vendor, displayName: 'Mock Vendor', configuration: undefined, managementCommand: undefined, when: undefined }], []);
+		languageModelsService.deltaLanguageModelChatProviderDescriptors(
+			[{ vendor, displayName: 'Mock Vendor', configuration: undefined, managementCommand: undefined, when: undefined }],
+			[]
+		);
 		// Models are resolved when the provider reports a change, not when it
 		// registers, so announce once after registering or the picker stays empty.
 		const onDidChange = this._register(new Emitter<void>());
-		this._register(languageModelsService.registerLanguageModelProvider(vendor, {
-			onDidChange: onDidChange.event,
-			provideLanguageModelChatInfo: async () => [{ metadata, identifier: `${vendor}/${metadata.id}` }],
-			sendChatRequest: async () => ({
-				stream: (async function* () {
-					yield { type: 'text', value: 'This is a mock model response.' } as const;
-				})(),
-				result: Promise.resolve(undefined),
-			}),
-			provideTokenCount: async (_modelId, message) => (typeof message === 'string' ? message : JSON.stringify(message)).length / 4,
-		}));
+		this._register(
+			languageModelsService.registerLanguageModelProvider(vendor, {
+				onDidChange: onDidChange.event,
+				provideLanguageModelChatInfo: async () => [{ metadata, identifier: `${vendor}/${metadata.id}` }],
+				sendChatRequest: async () => ({
+					stream: (async function* () {
+						yield { type: 'text', value: 'This is a mock model response.' } as const;
+					})(),
+					result: Promise.resolve(undefined)
+				}),
+				provideTokenCount: async (_modelId, message) => (typeof message === 'string' ? message : JSON.stringify(message)).length / 4
+			})
+		);
 		onDidChange.fire();
 		void languageModelsService.selectLanguageModels({ vendor }).then(ids => {
-			console.log(`[Sessions Web Test] Registered mock language model; resolved ${ids.length} model(s): ${ids.join(', ')}; known ids: ${languageModelsService.getLanguageModelIds().join(', ')}`);
+			console.log(
+				`[Sessions Web Test] Registered mock language model; resolved ${ids.length} model(s): ${ids.join(', ')}; known ids: ${languageModelsService.getLanguageModelIds().join(', ')}`
+			);
 		});
 	}
 }
@@ -550,8 +593,12 @@ registerWorkbenchContribution2(MockLanguageModelContribution.ID, MockLanguageMod
 class MockGitService implements IGitService {
 	declare readonly _serviceBrand: undefined;
 	readonly repositories: Iterable<IGitRepository> = [];
-	setDelegate(_delegate: IGitExtensionDelegate) { return Disposable.None; }
-	async openRepository(_uri: URI) { return undefined; }
+	setDelegate(_delegate: IGitExtensionDelegate) {
+		return Disposable.None;
+	}
+	async openRepository(_uri: URI) {
+		return undefined;
+	}
 }
 
 // ---------------------------------------------------------------------------
@@ -566,14 +613,9 @@ class MockGitService implements IGitService {
  * Original descriptors are restored when the workbench shuts down.
  */
 export class TestSessionsBrowserMain extends SessionsBrowserMain {
-
 	private _savedDescriptors: [ServiceIdentifier<any>, SyncDescriptor<any>][] = [];
 
-	constructor(
-		domElement: HTMLElement,
-		configuration: IWorkbenchConstructionOptions,
-		workbenchFactory: SessionsWorkbenchFactory,
-	) {
+	constructor(domElement: HTMLElement, configuration: IWorkbenchConstructionOptions, workbenchFactory: SessionsWorkbenchFactory) {
 		super(domElement, configuration, workbenchFactory);
 	}
 
@@ -585,7 +627,7 @@ export class TestSessionsBrowserMain extends SessionsBrowserMain {
 		const overrides: [ServiceIdentifier<any>, SyncDescriptor<any>][] = [
 			[IChatEntitlementService, new SyncDescriptor(MockChatEntitlementService)],
 			[IDefaultAccountService, new SyncDescriptor(MockDefaultAccountService)],
-			[IGitService, new SyncDescriptor(MockGitService)],
+			[IGitService, new SyncDescriptor(MockGitService)]
 		];
 		for (const [serviceId, mockDescriptor] of overrides) {
 			const idx = registry.findIndex(([id]) => id === serviceId);
@@ -622,7 +664,7 @@ export class TestSessionsBrowserMain extends SessionsBrowserMain {
 		// Seed recent workspaces so resolveWorkspace() can hydrate the selection
 		const recentWorkspaces = JSON.stringify([
 			{ uri: mockFolderUri.toJSON(), providerId, checked: true },
-			{ uri: mockGitHubRepoUri.toJSON(), providerId, checked: false },
+			{ uri: mockGitHubRepoUri.toJSON(), providerId, checked: false }
 		]);
 		storageService.store('sessions.recentlyPickedWorkspaces', recentWorkspaces, StorageScope.PROFILE, StorageTarget.MACHINE);
 

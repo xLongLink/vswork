@@ -14,7 +14,6 @@ import { CommontExtensionManagementService } from '../../common/abstractExtensio
 import { IAllowedExtensionsService, IGalleryExtension } from '../../common/extensionManagement.js';
 
 suite('CommontExtensionManagementService - canInstall', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
 	const learnMoreLink = isWeb ? 'https://aka.ms/vscode-web-extensions-guide' : 'https://aka.ms/vscode-platform-specific-extensions';
@@ -69,6 +68,9 @@ suite('CommontExtensionManagementService - canInstall', () => {
 	test('platform incompatibility message keeps the display name text', async () => {
 		const service = createService(TargetPlatform.DARWIN_ARM64);
 		const result = await service.canInstall(aGalleryExtension('Example Extension', [TargetPlatform.WIN32_X64]));
-		assert.strictEqual((result as IMarkdownString).value, `The 'Example Extension' extension is not available in Test Product for the Mac Silicon platform. [Learn Why](${learnMoreLink})`);
+		assert.strictEqual(
+			(result as IMarkdownString).value,
+			`The 'Example Extension' extension is not available in Test Product for the Mac Silicon platform. [Learn Why](${learnMoreLink})`
+		);
 	});
 });

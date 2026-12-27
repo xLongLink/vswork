@@ -19,19 +19,23 @@ import { ITaskEntry } from '../../browser/sessionsTasksService.js';
 import { WorkbenchSessionTaskRunner } from '../../browser/workbenchSessionTaskRunner.js';
 
 function makeSession(opts: { repository?: URI; worktree?: URI } = {}): ISession {
-	const workspace = opts.repository ? {
-		uri: opts.repository,
-		label: 'test',
-		icon: Codicon.folder,
-		folders: [{
-			root: opts.repository,
-			workingDirectory: opts.worktree ?? opts.repository,
-			name: 'test',
-			description: undefined,
-			gitRepository: { uri: opts.repository, workTreeUri: opts.worktree, baseBranchName: undefined, gitHubInfo: constObservable(undefined) },
-		} satisfies ISessionFolder],
-		requiresWorkspaceTrust: false,
-	} : undefined;
+	const workspace = opts.repository
+		? {
+				uri: opts.repository,
+				label: 'test',
+				icon: Codicon.folder,
+				folders: [
+					{
+						root: opts.repository,
+						workingDirectory: opts.worktree ?? opts.repository,
+						name: 'test',
+						description: undefined,
+						gitRepository: { uri: opts.repository, workTreeUri: opts.worktree, baseBranchName: undefined, gitHubInfo: constObservable(undefined) }
+					} satisfies ISessionFolder
+				],
+				requiresWorkspaceTrust: false
+			}
+		: undefined;
 	const chat = { resource: URI.parse('file:///session') } as IChat;
 	return {
 		sessionId: 'test:session',
@@ -56,7 +60,7 @@ function makeSession(opts: { repository?: URI; worktree?: URI } = {}): ISession 
 		description: observableValue('description', undefined),
 		chats: observableValue('chats', [chat]),
 		mainChat: constObservable(chat),
-		capabilities: constObservable({ supportsMultipleChats: false }),
+		capabilities: constObservable({ supportsMultipleChats: false })
 	};
 }
 
@@ -65,7 +69,6 @@ function makeTask(label: string, command?: string): ITaskEntry {
 }
 
 suite('WorkbenchSessionTaskRunner', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 	let runner: WorkbenchSessionTaskRunner;
 	let ranTasks: { label: string }[];
@@ -84,28 +87,34 @@ suite('WorkbenchSessionTaskRunner', () => {
 
 		const instantiationService = store.add(new TestInstantiationService());
 
-		instantiationService.stub(ITaskService, new class extends mock<ITaskService>() {
-			override async getTask(_workspaceFolder: any, alias: string | any) {
-				const label = typeof alias === 'string' ? alias : '';
-				return tasksByLabel.get(label);
-			}
-			override async run(task: Task | undefined) {
-				if (task) {
-					ranTasks.push({ label: task._label });
+		instantiationService.stub(
+			ITaskService,
+			new (class extends mock<ITaskService>() {
+				override async getTask(_workspaceFolder: any, alias: string | any) {
+					const label = typeof alias === 'string' ? alias : '';
+					return tasksByLabel.get(label);
 				}
-				return undefined;
-			}
-			override async terminate(task: Task) {
-				terminatedTasks.push({ label: task._label });
-				return { success: true, task };
-			}
-		});
+				override async run(task: Task | undefined) {
+					if (task) {
+						ranTasks.push({ label: task._label });
+					}
+					return undefined;
+				}
+				override async terminate(task: Task) {
+					terminatedTasks.push({ label: task._label });
+					return { success: true, task };
+				}
+			})()
+		);
 
-		instantiationService.stub(IWorkspaceContextService, new class extends mock<IWorkspaceContextService>() {
-			override getWorkspaceFolder(resource: URI): IWorkspaceFolder | null {
-				return workspaceFoldersByUri.get(resource.toString()) ?? null;
-			}
-		});
+		instantiationService.stub(
+			IWorkspaceContextService,
+			new (class extends mock<IWorkspaceContextService>() {
+				override getWorkspaceFolder(resource: URI): IWorkspaceFolder | null {
+					return workspaceFoldersByUri.get(resource.toString()) ?? null;
+				}
+			})()
+		);
 
 		runner = instantiationService.createInstance(WorkbenchSessionTaskRunner);
 	});

@@ -11,21 +11,92 @@ import * as fsPromises from 'fs/promises';
 import * as os from 'os';
 import * as path from 'path';
 import picomatch from 'picomatch';
-import { CancellationError, CancellationToken, CancellationTokenSource, Command, commands, CustomExecution, Disposable, Event, EventEmitter, FileDecoration, l10n, LogLevel, LogOutputChannel, Memento, ProcessExecution, ProgressLocation, ProgressOptions, RelativePattern, ShellExecution, SourceControl, SourceControlInputBoxValidation, SourceControlInputBoxValidationType, SourceControlResourceDecorations, SourceControlResourceGroup, SourceControlResourceState, TabInputNotebookDiff, TabInputTextDiff, TabInputTextMultiDiff, Task, TaskPanelKind, TaskRevealKind, TaskRunOn, tasks, ThemeColor, Uri, window, workspace, WorkspaceEdit, WorkspaceFolder } from 'vscode';
+import {
+	CancellationError,
+	CancellationToken,
+	CancellationTokenSource,
+	Command,
+	commands,
+	CustomExecution,
+	Disposable,
+	Event,
+	EventEmitter,
+	FileDecoration,
+	l10n,
+	LogLevel,
+	LogOutputChannel,
+	Memento,
+	ProcessExecution,
+	ProgressLocation,
+	ProgressOptions,
+	RelativePattern,
+	ShellExecution,
+	SourceControl,
+	SourceControlInputBoxValidation,
+	SourceControlInputBoxValidationType,
+	SourceControlResourceDecorations,
+	SourceControlResourceGroup,
+	SourceControlResourceState,
+	TabInputNotebookDiff,
+	TabInputTextDiff,
+	TabInputTextMultiDiff,
+	Task,
+	TaskPanelKind,
+	TaskRevealKind,
+	TaskRunOn,
+	tasks,
+	ThemeColor,
+	Uri,
+	window,
+	workspace,
+	WorkspaceEdit,
+	WorkspaceFolder
+} from 'vscode';
 import { ApiRepository } from './api/api1';
 import type { Branch, BranchQuery, Change, CommitOptions, DiffChange, FetchOptions, LogOptions, Ref, Remote, RepositoryKind } from './api/git';
 import { ForcePushMode, GitErrorCodes, RefType, Status } from './api/git.constants';
 import { AutoFetcher } from './autofetch';
 import { GitBranchProtectionProvider, IBranchProtectionProviderRegistry } from './branchProtection';
 import { debounce, memoize, sequentialize, throttle } from './decorators';
-import { Repository as BaseRepository, BlameInformation, Commit, CommitShortStat, GitError, IDotGit, LogFileOptions, LsTreeElement, PullOptions, RefQuery, Stash, Submodule, Worktree } from './git';
+import {
+	Repository as BaseRepository,
+	BlameInformation,
+	Commit,
+	CommitShortStat,
+	GitError,
+	IDotGit,
+	LogFileOptions,
+	LsTreeElement,
+	PullOptions,
+	RefQuery,
+	Stash,
+	Submodule,
+	Worktree
+} from './git';
 import { GitHistoryProvider } from './historyProvider';
 import { Operation, OperationKind, OperationManager, OperationResult } from './operation';
 import { CommitCommandsCenter, IPostCommitCommandsProviderRegistry } from './postCommitCommands';
 import { IPushErrorHandlerRegistry } from './pushError';
 import { IRemoteSourcePublisherRegistry } from './remotePublisher';
 import { toGitUri } from './uri';
-import { anyEvent, combinedDisposable, dispose, EmptyDisposable, eventToPromise, filterEvent, find, getCommitShortHash, IDisposable, isDescendant, isLinuxSnap, isRemote, isWindows, Limiter, pathEquals, relativePath } from './util';
+import {
+	anyEvent,
+	combinedDisposable,
+	dispose,
+	EmptyDisposable,
+	eventToPromise,
+	filterEvent,
+	find,
+	getCommitShortHash,
+	IDisposable,
+	isDescendant,
+	isLinuxSnap,
+	isRemote,
+	isWindows,
+	Limiter,
+	pathEquals,
+	relativePath
+} from './util';
 import { IFileWatcher, watch } from './watch';
 import { ISourceControlHistoryItemDetailsProviderRegistry } from './historyItemDetailsProvider';
 import { RepositoryCache } from './repositoryCache';
@@ -55,7 +126,6 @@ export const enum ResourceGroupType {
 }
 
 export class Resource implements SourceControlResourceState {
-
 	static getStatusLetter(type: Status): string {
 		switch (type) {
 			case Status.INDEX_MODIFIED:
@@ -93,26 +163,46 @@ export class Resource implements SourceControlResourceState {
 
 	static getStatusText(type: Status) {
 		switch (type) {
-			case Status.INDEX_MODIFIED: return l10n.t('Index Modified');
-			case Status.MODIFIED: return l10n.t('Modified');
-			case Status.INDEX_ADDED: return l10n.t('Index Added');
-			case Status.INDEX_DELETED: return l10n.t('Index Deleted');
-			case Status.DELETED: return l10n.t('Deleted');
-			case Status.INDEX_RENAMED: return l10n.t('Index Renamed');
-			case Status.INDEX_COPIED: return l10n.t('Index Copied');
-			case Status.UNTRACKED: return l10n.t('Untracked');
-			case Status.IGNORED: return l10n.t('Ignored');
-			case Status.INTENT_TO_ADD: return l10n.t('Intent to Add');
-			case Status.INTENT_TO_RENAME: return l10n.t('Intent to Rename');
-			case Status.TYPE_CHANGED: return l10n.t('Type Changed');
-			case Status.BOTH_DELETED: return l10n.t('Conflict: Both Deleted');
-			case Status.ADDED_BY_US: return l10n.t('Conflict: Added By Us');
-			case Status.DELETED_BY_THEM: return l10n.t('Conflict: Deleted By Them');
-			case Status.ADDED_BY_THEM: return l10n.t('Conflict: Added By Them');
-			case Status.DELETED_BY_US: return l10n.t('Conflict: Deleted By Us');
-			case Status.BOTH_ADDED: return l10n.t('Conflict: Both Added');
-			case Status.BOTH_MODIFIED: return l10n.t('Conflict: Both Modified');
-			default: return '';
+			case Status.INDEX_MODIFIED:
+				return l10n.t('Index Modified');
+			case Status.MODIFIED:
+				return l10n.t('Modified');
+			case Status.INDEX_ADDED:
+				return l10n.t('Index Added');
+			case Status.INDEX_DELETED:
+				return l10n.t('Index Deleted');
+			case Status.DELETED:
+				return l10n.t('Deleted');
+			case Status.INDEX_RENAMED:
+				return l10n.t('Index Renamed');
+			case Status.INDEX_COPIED:
+				return l10n.t('Index Copied');
+			case Status.UNTRACKED:
+				return l10n.t('Untracked');
+			case Status.IGNORED:
+				return l10n.t('Ignored');
+			case Status.INTENT_TO_ADD:
+				return l10n.t('Intent to Add');
+			case Status.INTENT_TO_RENAME:
+				return l10n.t('Intent to Rename');
+			case Status.TYPE_CHANGED:
+				return l10n.t('Type Changed');
+			case Status.BOTH_DELETED:
+				return l10n.t('Conflict: Both Deleted');
+			case Status.ADDED_BY_US:
+				return l10n.t('Conflict: Added By Us');
+			case Status.DELETED_BY_THEM:
+				return l10n.t('Conflict: Deleted By Them');
+			case Status.ADDED_BY_THEM:
+				return l10n.t('Conflict: Added By Them');
+			case Status.DELETED_BY_US:
+				return l10n.t('Conflict: Deleted By Us');
+			case Status.BOTH_ADDED:
+				return l10n.t('Conflict: Both Added');
+			case Status.BOTH_MODIFIED:
+				return l10n.t('Conflict: Both Modified');
+			default:
+				return '';
 		}
 	}
 
@@ -153,7 +243,14 @@ export class Resource implements SourceControlResourceState {
 
 	@memoize
 	get resourceUri(): Uri {
-		if (this.renameResourceUri && (this._type === Status.MODIFIED || this._type === Status.DELETED || this._type === Status.INDEX_RENAMED || this._type === Status.INDEX_COPIED || this._type === Status.INTENT_TO_RENAME)) {
+		if (
+			this.renameResourceUri &&
+			(this._type === Status.MODIFIED ||
+				this._type === Status.DELETED ||
+				this._type === Status.INDEX_RENAMED ||
+				this._type === Status.INDEX_COPIED ||
+				this._type === Status.INTENT_TO_RENAME)
+		) {
 			return this.renameResourceUri;
 		}
 
@@ -186,11 +283,21 @@ export class Resource implements SourceControlResourceState {
 		return this._commandResolver.getResources(this);
 	}
 
-	get resourceGroupType(): ResourceGroupType { return this._resourceGroupType; }
-	get type(): Status { return this._type; }
-	get original(): Uri { return this._resourceUri; }
-	get renameResourceUri(): Uri | undefined { return this._renameResourceUri; }
-	get contextValue(): string | undefined { return this._repositoryKind; }
+	get resourceGroupType(): ResourceGroupType {
+		return this._resourceGroupType;
+	}
+	get type(): Status {
+		return this._type;
+	}
+	get original(): Uri {
+		return this._resourceUri;
+	}
+	get renameResourceUri(): Uri | undefined {
+		return this._renameResourceUri;
+	}
+	get contextValue(): string | undefined {
+		return this._repositoryKind;
+	}
 
 	private static Icons = {
 		light: {
@@ -219,26 +326,46 @@ export class Resource implements SourceControlResourceState {
 
 	private getIconPath(theme: 'light' | 'dark'): Uri {
 		switch (this.type) {
-			case Status.INDEX_MODIFIED: return Resource.Icons[theme].Modified;
-			case Status.MODIFIED: return Resource.Icons[theme].Modified;
-			case Status.INDEX_ADDED: return Resource.Icons[theme].Added;
-			case Status.INDEX_DELETED: return Resource.Icons[theme].Deleted;
-			case Status.DELETED: return Resource.Icons[theme].Deleted;
-			case Status.INDEX_RENAMED: return Resource.Icons[theme].Renamed;
-			case Status.INDEX_COPIED: return Resource.Icons[theme].Copied;
-			case Status.UNTRACKED: return Resource.Icons[theme].Untracked;
-			case Status.IGNORED: return Resource.Icons[theme].Ignored;
-			case Status.INTENT_TO_ADD: return Resource.Icons[theme].Added;
-			case Status.INTENT_TO_RENAME: return Resource.Icons[theme].Renamed;
-			case Status.TYPE_CHANGED: return Resource.Icons[theme].TypeChanged;
-			case Status.BOTH_DELETED: return Resource.Icons[theme].Conflict;
-			case Status.ADDED_BY_US: return Resource.Icons[theme].Conflict;
-			case Status.DELETED_BY_THEM: return Resource.Icons[theme].Conflict;
-			case Status.ADDED_BY_THEM: return Resource.Icons[theme].Conflict;
-			case Status.DELETED_BY_US: return Resource.Icons[theme].Conflict;
-			case Status.BOTH_ADDED: return Resource.Icons[theme].Conflict;
-			case Status.BOTH_MODIFIED: return Resource.Icons[theme].Conflict;
-			default: throw new Error('Unknown git status: ' + this.type);
+			case Status.INDEX_MODIFIED:
+				return Resource.Icons[theme].Modified;
+			case Status.MODIFIED:
+				return Resource.Icons[theme].Modified;
+			case Status.INDEX_ADDED:
+				return Resource.Icons[theme].Added;
+			case Status.INDEX_DELETED:
+				return Resource.Icons[theme].Deleted;
+			case Status.DELETED:
+				return Resource.Icons[theme].Deleted;
+			case Status.INDEX_RENAMED:
+				return Resource.Icons[theme].Renamed;
+			case Status.INDEX_COPIED:
+				return Resource.Icons[theme].Copied;
+			case Status.UNTRACKED:
+				return Resource.Icons[theme].Untracked;
+			case Status.IGNORED:
+				return Resource.Icons[theme].Ignored;
+			case Status.INTENT_TO_ADD:
+				return Resource.Icons[theme].Added;
+			case Status.INTENT_TO_RENAME:
+				return Resource.Icons[theme].Renamed;
+			case Status.TYPE_CHANGED:
+				return Resource.Icons[theme].TypeChanged;
+			case Status.BOTH_DELETED:
+				return Resource.Icons[theme].Conflict;
+			case Status.ADDED_BY_US:
+				return Resource.Icons[theme].Conflict;
+			case Status.DELETED_BY_THEM:
+				return Resource.Icons[theme].Conflict;
+			case Status.ADDED_BY_THEM:
+				return Resource.Icons[theme].Conflict;
+			case Status.DELETED_BY_US:
+				return Resource.Icons[theme].Conflict;
+			case Status.BOTH_ADDED:
+				return Resource.Icons[theme].Conflict;
+			case Status.BOTH_MODIFIED:
+				return Resource.Icons[theme].Conflict;
+			default:
+				throw new Error('Unknown git status: ' + this.type);
 		}
 	}
 
@@ -319,8 +446,8 @@ export class Resource implements SourceControlResourceState {
 		private _type: Status,
 		private _useIcons: boolean,
 		private _renameResourceUri?: Uri,
-		private _repositoryKind?: 'repository' | 'submodule' | 'worktree',
-	) { }
+		private _repositoryKind?: 'repository' | 'submodule' | 'worktree'
+	) {}
 
 	async open(): Promise<void> {
 		const command = this.command;
@@ -343,7 +470,15 @@ export class Resource implements SourceControlResourceState {
 	}
 
 	clone(resourceGroupType?: ResourceGroupType) {
-		return new Resource(this._commandResolver, resourceGroupType ?? this._resourceGroupType, this._resourceUri, this._type, this._useIcons, this._renameResourceUri, this._repositoryKind);
+		return new Resource(
+			this._commandResolver,
+			resourceGroupType ?? this._resourceGroupType,
+			this._resourceUri,
+			this._type,
+			this._useIcons,
+			this._renameResourceUri,
+			this._repositoryKind
+		);
 	}
 }
 
@@ -359,7 +494,6 @@ interface GitResourceGroups {
 }
 
 class FileEventLogger {
-
 	private eventDisposable: IDisposable = EmptyDisposable;
 	private logLevelDisposable: IDisposable = EmptyDisposable;
 
@@ -392,7 +526,6 @@ class FileEventLogger {
 }
 
 class DotGitWatcher implements IFileWatcher {
-
 	readonly event: Event<Uri>;
 
 	private emitter = new EventEmitter<Uri>();
@@ -408,7 +541,10 @@ class DotGitWatcher implements IFileWatcher {
 
 		// Ignore changes to the "index.lock" file (including worktree index.lock files), and watchman fsmonitor hook (https://git-scm.com/docs/githooks#_fsmonitor_watchman) cookie files.
 		// Watchman creates a cookie file inside the git directory whenever a query is run (https://facebook.github.io/watchman/docs/cookies.html).
-		const filteredRootWatcher = filterEvent(rootWatcher.event, uri => uri.scheme === 'file' && !/\/\.git(\/index\.lock|\/worktrees\/[^/]+\/index\.lock)?$|\/\.watchman-cookie-/.test(uri.path));
+		const filteredRootWatcher = filterEvent(
+			rootWatcher.event,
+			uri => uri.scheme === 'file' && !/\/\.git(\/index\.lock|\/worktrees\/[^/]+\/index\.lock)?$|\/\.watchman-cookie-/.test(uri.path)
+		);
 
 		// Watch the "worktrees" folder so that worktrees that are added or removed outside
 		// of this repository (ex: another window, the command line) trigger a `git status`
@@ -451,8 +587,7 @@ class DotGitWatcher implements IFileWatcher {
 }
 
 class ResourceCommandResolver {
-
-	constructor(private repository: Repository) { }
+	constructor(private repository: Repository) {}
 
 	resolveDefaultCommand(resource: Resource): Command {
 		const config = workspace.getConfiguration('git', Uri.file(this.repository.root));
@@ -477,7 +612,11 @@ class ResourceCommandResolver {
 
 		if (!leftUri) {
 			const bothModified = resource.type === Status.BOTH_MODIFIED;
-			if (resource.rightUri && workspace.getConfiguration('git').get<boolean>('mergeEditor', false) && (bothModified || resource.type === Status.BOTH_ADDED)) {
+			if (
+				resource.rightUri &&
+				workspace.getConfiguration('git').get<boolean>('mergeEditor', false) &&
+				(bothModified || resource.type === Status.BOTH_ADDED)
+			) {
 				const command = this.repository.isWorktreeMigrating ? 'git.openWorktreeMergeEditor' : 'git.openMergeEditor';
 				return {
 					command,
@@ -520,7 +659,9 @@ class ResourceCommandResolver {
 		for (const submodule of this.repository.submodules) {
 			if (path.join(this.repository.root, submodule.path) === resource.resourceUri.fsPath) {
 				const original = undefined;
-				const modified = toGitUri(resource.resourceUri, resource.resourceGroupType === ResourceGroupType.Index ? 'index' : 'wt', { submoduleOf: this.repository.root });
+				const modified = toGitUri(resource.resourceUri, resource.resourceGroupType === ResourceGroupType.Index ? 'index' : 'wt', {
+					submoduleOf: this.repository.root
+				});
 				return { left: original, right: modified, original, modified };
 			}
 		}
@@ -532,7 +673,7 @@ class ResourceCommandResolver {
 			left: left.original ?? left.modified,
 			right: right.original ?? right.modified,
 			original: left.original ?? right.original,
-			modified: left.modified ?? right.modified,
+			modified: left.modified ?? right.modified
 		};
 	}
 
@@ -694,9 +835,7 @@ export class Repository implements Disposable {
 
 	@memoize
 	get onDidChangeOperations(): Event<void> {
-		return anyEvent(
-			this.onRunOperation as Event<unknown>,
-			this.onDidRunOperation as Event<unknown>) as Event<void>;
+		return anyEvent(this.onRunOperation as Event<unknown>, this.onDidRunOperation as Event<unknown>) as Event<void>;
 	}
 
 	// Set by attach. A detached repository keeps returning its last source control, which is disposed.
@@ -720,27 +859,39 @@ export class Repository implements Disposable {
 	 */
 	readonly onDidChangeSourceControlSelection: Event<boolean> = this._onDidChangeSourceControlSelection.event;
 
-	get sourceControl(): GitSourceControl { return this._sourceControl; }
+	get sourceControl(): GitSourceControl {
+		return this._sourceControl;
+	}
 
 	/**
 	 * Whether the repository has a source control. {@link attach} creates it, with the file watchers and auto fetch
 	 * that keep the model current, and {@link detach} disposes them.
 	 */
-	get isAttached(): boolean { return this.sourceControlDisposables !== undefined; }
+	get isAttached(): boolean {
+		return this.sourceControlDisposables !== undefined;
+	}
 
 	private _EMPTY_TREE: string | undefined;
 
 	private _mergeChanges: readonly Resource[] = [];
-	get mergeChanges(): readonly Resource[] { return this._mergeChanges; }
+	get mergeChanges(): readonly Resource[] {
+		return this._mergeChanges;
+	}
 
 	private _indexChanges: readonly Resource[] = [];
-	get indexChanges(): readonly Resource[] { return this._indexChanges; }
+	get indexChanges(): readonly Resource[] {
+		return this._indexChanges;
+	}
 
 	private _workingTreeChanges: readonly Resource[] = [];
-	get workingTreeChanges(): readonly Resource[] { return this._workingTreeChanges; }
+	get workingTreeChanges(): readonly Resource[] {
+		return this._workingTreeChanges;
+	}
 
 	private _untrackedChanges: readonly Resource[] = [];
-	get untrackedChanges(): readonly Resource[] { return this._untrackedChanges; }
+	get untrackedChanges(): readonly Resource[] {
+		return this._untrackedChanges;
+	}
 
 	private _HEAD: Branch | undefined;
 	get HEAD(): Branch | undefined {
@@ -785,7 +936,9 @@ export class Repository implements Disposable {
 	/**
 	 * The merge or squash message, or else the commit template, read with each git status.
 	 */
-	get commitTemplate(): string | undefined { return this._commitTemplate; }
+	get commitTemplate(): string | undefined {
+		return this._commitTemplate;
+	}
 
 	private _rebaseCommit: Commit | undefined = undefined;
 
@@ -815,7 +968,7 @@ export class Repository implements Disposable {
 	 * commit template after a commit with a message.
 	 */
 	get inputBoxValue(): string {
-		return this.isAttached ? this._sourceControl.inputBox.value : this.commitMessage ?? '';
+		return this.isAttached ? this._sourceControl.inputBox.value : (this.commitMessage ?? '');
 	}
 
 	set inputBoxValue(value: string) {
@@ -857,14 +1010,22 @@ export class Repository implements Disposable {
 	}
 
 	private _isWorktreeMigrating: boolean = false;
-	get isWorktreeMigrating(): boolean { return this._isWorktreeMigrating; }
-	set isWorktreeMigrating(value: boolean) { this._isWorktreeMigrating = value; }
+	get isWorktreeMigrating(): boolean {
+		return this._isWorktreeMigrating;
+	}
+	set isWorktreeMigrating(value: boolean) {
+		this._isWorktreeMigrating = value;
+	}
 
 	private readonly _operations: OperationManager;
-	get operations(): OperationManager { return this._operations; }
+	get operations(): OperationManager {
+		return this._operations;
+	}
 
 	private _state = RepositoryState.Idle;
-	get state(): RepositoryState { return this._state; }
+	get state(): RepositoryState {
+		return this._state;
+	}
 	set state(state: RepositoryState) {
 		this._state = state;
 		this._onDidChangeState.fire(state);
@@ -900,7 +1061,9 @@ export class Repository implements Disposable {
 	}
 
 	private _historyProvider: GitHistoryProvider;
-	get historyProvider(): GitHistoryProvider { return this._historyProvider; }
+	get historyProvider(): GitHistoryProvider {
+		return this._historyProvider;
+	}
 
 	private isRepositoryHuge: false | { limit: number } = false;
 	private didWarnAboutLimit = false;
@@ -935,16 +1098,22 @@ export class Repository implements Disposable {
 
 		// https://github.com/microsoft/vscode/issues/39039
 		const onSuccessfulPush = filterEvent(this.onDidRunOperation, e => e.operation.kind === OperationKind.Push && !e.error);
-		onSuccessfulPush(() => {
-			const gitConfig = workspace.getConfiguration('git');
+		onSuccessfulPush(
+			() => {
+				const gitConfig = workspace.getConfiguration('git');
 
-			if (gitConfig.get<boolean>('showPushSuccessNotification')) {
-				window.showInformationMessage(l10n.t('Successfully pushed.'));
-			}
-		}, null, this.disposables);
+				if (gitConfig.get<boolean>('showPushSuccessNotification')) {
+					window.showInformationMessage(l10n.t('Successfully pushed.'));
+				}
+			},
+			null,
+			this.disposables
+		);
 
 		// Default branch protection provider
-		const onBranchProtectionProviderChanged = filterEvent(this.branchProtectionProviderRegistry.onDidChangeBranchProtectionProviders, e => pathEquals(e.fsPath, root.fsPath));
+		const onBranchProtectionProviderChanged = filterEvent(this.branchProtectionProviderRegistry.onDidChangeBranchProtectionProviders, e =>
+			pathEquals(e.fsPath, root.fsPath)
+		);
 		this.disposables.push(onBranchProtectionProviderChanged(root => this.updateBranchProtectionMatchers(root)));
 		const branchProtectionProvider = new GitBranchProtectionProvider(root, this.logger);
 		this.disposables.push(branchProtectionProvider);
@@ -975,7 +1144,10 @@ export class Repository implements Disposable {
 		sourceControlDisposables.push(repositoryWatcher);
 
 		const onRepositoryFileChange = anyEvent(repositoryWatcher.onDidChange, repositoryWatcher.onDidCreate, repositoryWatcher.onDidDelete);
-		const onRepositoryWorkingTreeFileChange = filterEvent(onRepositoryFileChange, uri => !/\.git($|\\|\/)/.test(relativePath(this.repository.root, uri.fsPath)));
+		const onRepositoryWorkingTreeFileChange = filterEvent(
+			onRepositoryFileChange,
+			uri => !/\.git($|\\|\/)/.test(relativePath(this.repository.root, uri.fsPath))
+		);
 
 		let onRepositoryDotGitFileChange: Event<Uri>;
 
@@ -984,7 +1156,9 @@ export class Repository implements Disposable {
 			onRepositoryDotGitFileChange = dotGitFileWatcher.event;
 			sourceControlDisposables.push(dotGitFileWatcher);
 		} catch (err) {
-			this.logger.error(`Failed to watch path:'${this.dotGit.path}' or commonPath:'${this.dotGit.commonPath}', reverting to legacy API file watched. Some events might be lost.\n${err.stack || err}`);
+			this.logger.error(
+				`Failed to watch path:'${this.dotGit.path}' or commonPath:'${this.dotGit.commonPath}', reverting to legacy API file watched. Some events might be lost.\n${err.stack || err}`
+			);
 
 			onRepositoryDotGitFileChange = filterEvent(onRepositoryFileChange, uri => /\.git($|\\|\/)/.test(uri.path));
 		}
@@ -1001,25 +1175,38 @@ export class Repository implements Disposable {
 		sourceControlDisposables.push(new FileEventLogger(onRepositoryWorkingTreeFileChange, onRepositoryDotGitFileChange, this.logger));
 
 		// Created after the file watchers, as before, so that their watch requests are not queued behind the source control's
-		this._sourceControl = new GitSourceControl(this, this.repositoryResolver, this.remoteSourcePublisherRegistry, this.commitCommandCenter, this.logger, { isFolderLocation, commitMessage: this.commitMessage });
+		this._sourceControl = new GitSourceControl(this, this.repositoryResolver, this.remoteSourcePublisherRegistry, this.commitCommandCenter, this.logger, {
+			isFolderLocation,
+			commitMessage: this.commitMessage
+		});
 		this.commitMessage = undefined;
 		sourceControlDisposables.push(this._sourceControl);
-		this._sourceControl.sourceControl.onDidChangeSelection(selected => this._onDidChangeSourceControlSelection.fire(selected), undefined, sourceControlDisposables);
+		this._sourceControl.sourceControl.onDidChangeSelection(
+			selected => this._onDidChangeSourceControlSelection.fire(selected),
+			undefined,
+			sourceControlDisposables
+		);
 
-		workspace.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration('git.mergeEditor')) {
-				this._mergeChanges = this._mergeChanges.map(r => r.clone());
-				this._onDidChangeResources.fire();
-			}
-		}, undefined, sourceControlDisposables);
+		workspace.onDidChangeConfiguration(
+			e => {
+				if (e.affectsConfiguration('git.mergeEditor')) {
+					this._mergeChanges = this._mergeChanges.map(r => r.clone());
+					this._onDidChangeResources.fire();
+				}
+			},
+			undefined,
+			sourceControlDisposables
+		);
 
-		filterEvent(workspace.onDidChangeConfiguration, e =>
-			e.affectsConfiguration('git.branchSortOrder', root)
-			|| e.affectsConfiguration('git.untrackedChanges', root)
-			|| e.affectsConfiguration('git.ignoreSubmodules', root)
-			|| e.affectsConfiguration('git.openDiffOnClick', root)
-			|| e.affectsConfiguration('git.showActionButton', root)
-			|| e.affectsConfiguration('git.similarityThreshold', root)
+		filterEvent(
+			workspace.onDidChangeConfiguration,
+			e =>
+				e.affectsConfiguration('git.branchSortOrder', root) ||
+				e.affectsConfiguration('git.untrackedChanges', root) ||
+				e.affectsConfiguration('git.ignoreSubmodules', root) ||
+				e.affectsConfiguration('git.openDiffOnClick', root) ||
+				e.affectsConfiguration('git.showActionButton', root) ||
+				e.affectsConfiguration('git.similarityThreshold', root)
 		)(() => this.updateModelState(), this, sourceControlDisposables);
 
 		// Don't allow auto-fetch in untrusted workspaces
@@ -1067,7 +1254,9 @@ export class Repository implements Disposable {
 		if (this.rebaseCommit) {
 			if (this.rebaseCommit.message !== text) {
 				return {
-					message: l10n.t('It\'s not possible to change the commit message in the middle of a rebase. Please complete the rebase operation and use interactive rebase instead.'),
+					message: l10n.t(
+						"It's not possible to change the commit message in the middle of a rebase. Please complete the rebase operation and use interactive rebase instead."
+					),
 					type: SourceControlInputBoxValidationType.Warning
 				};
 			}
@@ -1178,8 +1367,7 @@ export class Repository implements Disposable {
 	}
 
 	diffBetweenPatch(ref1: string, ref2: string, path?: string): Promise<string> {
-		return this.run(Operation.Diff, () =>
-			this.repository.diffBetweenPatch(`${ref1}...${ref2}`, { path }));
+		return this.run(Operation.Diff, () => this.repository.diffBetweenPatch(`${ref1}...${ref2}`, { path }));
 	}
 
 	diffBetweenWithStats(ref1: string, ref2: string, path?: string): Promise<DiffChange[]> {
@@ -1192,16 +1380,14 @@ export class Repository implements Disposable {
 		const scopedConfig = workspace.getConfiguration('git', Uri.file(this.root));
 		const similarityThreshold = scopedConfig.get<number>('similarityThreshold', 50);
 
-		return this.run(Operation.Diff, () =>
-			this.repository.diffBetweenWithStats(`${ref1}...${ref2}`, { path, similarityThreshold }));
+		return this.run(Operation.Diff, () => this.repository.diffBetweenWithStats(`${ref1}...${ref2}`, { path, similarityThreshold }));
 	}
 
 	diffBetweenWithStats2(ref: string, path?: string): Promise<DiffChange[]> {
 		const scopedConfig = workspace.getConfiguration('git', Uri.file(this.root));
 		const similarityThreshold = scopedConfig.get<number>('similarityThreshold', 50);
 
-		return this.run(Operation.Diff, () =>
-			this.repository.diffBetweenWithStats(ref, { path, similarityThreshold }));
+		return this.run(Operation.Diff, () => this.repository.diffBetweenWithStats(ref, { path, similarityThreshold }));
 	}
 
 	diffTrees(treeish1: string, treeish2?: string): Promise<DiffChange[]> {
@@ -1223,7 +1409,10 @@ export class Repository implements Disposable {
 		await this.run(
 			Operation.Add(!this.optimisticUpdateEnabled()),
 			async () => {
-				await this.repository.add(resources.map(r => r.fsPath), opts);
+				await this.repository.add(
+					resources.map(r => r.fsPath),
+					opts
+				);
 				this.closeDiffEditors([], [...resources.map(r => r.fsPath)]);
 
 				// Accept working set changes across all chat sessions
@@ -1245,19 +1434,17 @@ export class Repository implements Disposable {
 				const indexGroup = [...this.indexChanges, ...addedResourceStates];
 
 				// Remove resource(s) from merge group
-				const mergeGroup = this.mergeChanges
-					.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
+				const mergeGroup = this.mergeChanges.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
 
 				// Remove resource(s) from working group
-				const workingTreeGroup = this.workingTreeChanges
-					.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
+				const workingTreeGroup = this.workingTreeChanges.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
 
 				// Remove resource(s) from untracked group
-				const untrackedGroup = this.untrackedChanges
-					.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
+				const untrackedGroup = this.untrackedChanges.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
 
 				return { indexGroup, mergeGroup, workingTreeGroup, untrackedGroup };
-			});
+			}
+		);
 	}
 
 	async rm(resources: Uri[]): Promise<void> {
@@ -1278,18 +1465,17 @@ export class Repository implements Disposable {
 		await this.run(
 			Operation.RevertFiles(!this.optimisticUpdateEnabled()),
 			async () => {
-				await this.repository.revert('HEAD', resources.map(r => r.fsPath));
+				await this.repository.revert(
+					'HEAD',
+					resources.map(r => r.fsPath)
+				);
 				for (const resource of resources) {
 					this._onDidChangeOriginalResource.fire(resource);
 				}
-				this.closeDiffEditors([...resources.length !== 0 ?
-					resources.map(r => r.fsPath) :
-					this.indexChanges.map(r => r.resourceUri.fsPath)], []);
+				this.closeDiffEditors([...(resources.length !== 0 ? resources.map(r => r.fsPath) : this.indexChanges.map(r => r.resourceUri.fsPath))], []);
 
 				// Clear AI contribution tracking for reverted resources
-				const uris = resources.length !== 0
-					? resources
-					: this.indexChanges.map(r => r.resourceUri);
+				const uris = resources.length !== 0 ? resources : this.indexChanges.map(r => r.resourceUri);
 				commands.executeCommand('_aiEdits.clearAiContributions', uris);
 			},
 			() => {
@@ -1297,8 +1483,7 @@ export class Repository implements Disposable {
 				const untrackedChanges = config.get<'mixed' | 'separate' | 'hidden'>('untrackedChanges');
 				const untrackedChangesResourceGroupType = untrackedChanges === 'mixed' ? ResourceGroupType.WorkingTree : ResourceGroupType.Untracked;
 
-				const resourcePaths = resources.length === 0 ?
-					this.indexChanges.map(r => r.resourceUri.fsPath) : resources.map(r => r.fsPath);
+				const resourcePaths = resources.length === 0 ? this.indexChanges.map(r => r.resourceUri.fsPath) : resources.map(r => r.fsPath);
 
 				// Collect removed resources
 				const trackedResources: Resource[] = [];
@@ -1314,74 +1499,67 @@ export class Repository implements Disposable {
 				}
 
 				// Remove resource(s) from index group
-				const indexGroup = this.indexChanges
-					.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
+				const indexGroup = this.indexChanges.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
 
 				// Add resource(s) to working group
-				const workingTreeGroup = untrackedChanges === 'mixed' ?
-					[...this.workingTreeChanges, ...trackedResources, ...untrackedResources] :
-					[...this.workingTreeChanges, ...trackedResources];
+				const workingTreeGroup =
+					untrackedChanges === 'mixed'
+						? [...this.workingTreeChanges, ...trackedResources, ...untrackedResources]
+						: [...this.workingTreeChanges, ...trackedResources];
 
 				// Add resource(s) to untracked group
-				const untrackedGroup = untrackedChanges === 'separate' ?
-					[...this.untrackedChanges, ...untrackedResources] : undefined;
+				const untrackedGroup = untrackedChanges === 'separate' ? [...this.untrackedChanges, ...untrackedResources] : undefined;
 
 				return { indexGroup, workingTreeGroup, untrackedGroup };
-			});
+			}
+		);
 	}
 
 	async restore(resources: Uri[], options?: { staged?: boolean; ref?: string }): Promise<void> {
-		await this.run(
-			Operation.Restore(!this.optimisticUpdateEnabled()),
-			async () => {
-				const toClean: string[] = [];
-				const toRestore: string[] = [];
+		await this.run(Operation.Restore(!this.optimisticUpdateEnabled()), async () => {
+			const toClean: string[] = [];
+			const toRestore: string[] = [];
 
-				const resourceStates = [
-					...this.indexChanges,
-					...this.workingTreeChanges,
-					...this.untrackedChanges
-				];
+			const resourceStates = [...this.indexChanges, ...this.workingTreeChanges, ...this.untrackedChanges];
 
-				for (const resource of resources) {
-					const scmResource = find(resourceStates, r => r.resourceUri.toString() === resource.toString());
+			for (const resource of resources) {
+				const scmResource = find(resourceStates, r => r.resourceUri.toString() === resource.toString());
 
-					if (!scmResource) {
+				if (!scmResource) {
+					toRestore.push(resource.fsPath);
+					continue;
+				}
+
+				switch (scmResource.type) {
+					case Status.UNTRACKED:
+					case Status.IGNORED:
+						toClean.push(resource.fsPath);
+						break;
+
+					default:
 						toRestore.push(resource.fsPath);
-						continue;
-					}
-
-					switch (scmResource.type) {
-						case Status.UNTRACKED:
-						case Status.IGNORED:
-							toClean.push(resource.fsPath);
-							break;
-
-						default:
-							toRestore.push(resource.fsPath);
-							break;
-					}
+						break;
 				}
+			}
 
-				if (toClean.length > 0) {
-					await this._clean(toClean);
-				}
+			if (toClean.length > 0) {
+				await this._clean(toClean);
+			}
 
-				if (toRestore.length > 0) {
-					await this.repository.restore(toRestore, options);
-				}
+			if (toRestore.length > 0) {
+				await this.repository.restore(toRestore, options);
+			}
 
-				this.closeDiffEditors([], [...toClean, ...toRestore]);
+			this.closeDiffEditors([], [...toClean, ...toRestore]);
 
-				// Clear AI contribution tracking for discarded resources
-				commands.executeCommand('_aiEdits.clearAiContributions', resources);
-			});
+			// Clear AI contribution tracking for discarded resources
+			commands.executeCommand('_aiEdits.clearAiContributions', resources);
+		});
 	}
 
 	async commit(message: string | undefined, opts: CommitOptions = Object.create(null)): Promise<void> {
 		const indexResources = [...this.indexChanges.map(r => r.resourceUri.fsPath)];
-		const workingGroupResources = opts.all && opts.all !== 'tracked' ?
-			[...this.workingTreeChanges.map(r => r.resourceUri.fsPath)] : [];
+		const workingGroupResources = opts.all && opts.all !== 'tracked' ? [...this.workingTreeChanges.map(r => r.resourceUri.fsPath)] : [];
 
 		if (this.rebaseCommit) {
 			await this.run(
@@ -1395,7 +1573,8 @@ export class Repository implements Disposable {
 					await this.repository.rebaseContinue();
 					await this.commitOperationCleanup(message, indexResources, workingGroupResources);
 				},
-				() => this.commitOperationGetOptimisticResourceGroups(opts));
+				() => this.commitOperationGetOptimisticResourceGroups(opts)
+			);
 		} else {
 			// Set post-commit command to render the correct action button
 			this.commitCommandCenter.postCommitCommand = opts.postCommitCommand;
@@ -1421,7 +1600,8 @@ export class Repository implements Disposable {
 					await this.repository.commit(message, opts);
 					await this.commitOperationCleanup(message, indexResources, workingGroupResources);
 				},
-				() => this.commitOperationGetOptimisticResourceGroups(opts));
+				() => this.commitOperationGetOptimisticResourceGroups(opts)
+			);
 
 			// Execute post-commit command
 			await this.run(Operation.PostCommitCommand, async () => {
@@ -1437,9 +1617,7 @@ export class Repository implements Disposable {
 		this.closeDiffEditors(indexResources, workingGroupResources);
 
 		// Accept working set changes across all chat sessions
-		const resources = indexResources.length !== 0
-			? indexResources.map(r => Uri.file(r))
-			: workingGroupResources.map(r => Uri.file(r));
+		const resources = indexResources.length !== 0 ? indexResources.map(r => Uri.file(r)) : workingGroupResources.map(r => Uri.file(r));
 		commands.executeCommand('_chat.editSessions.accept', resources);
 
 		// Clear AI contribution tracking for committed resources
@@ -1448,11 +1626,7 @@ export class Repository implements Disposable {
 
 	private static readonly AI_CO_AUTHOR_TRAILER = 'Co-authored-by: Copilot <copilot@github.com>';
 
-	private async appendAICoAuthorTrailer(
-		message: string | undefined,
-		indexResources: string[],
-		workingGroupResources: string[]
-	): Promise<string | undefined> {
+	private async appendAICoAuthorTrailer(message: string | undefined, indexResources: string[], workingGroupResources: string[]): Promise<string | undefined> {
 		if (!message) {
 			return message;
 		}
@@ -1474,9 +1648,7 @@ export class Repository implements Disposable {
 			return message;
 		}
 
-		const resources = indexResources.length !== 0
-			? indexResources.map(r => Uri.file(r))
-			: workingGroupResources.map(r => Uri.file(r));
+		const resources = indexResources.length !== 0 ? indexResources.map(r => Uri.file(r)) : workingGroupResources.map(r => Uri.file(r));
 
 		if (resources.length === 0) {
 			return message;
@@ -1502,8 +1674,7 @@ export class Repository implements Disposable {
 			workingTreeGroup: Resource[] | undefined = undefined;
 
 		if (opts.all === 'tracked') {
-			workingTreeGroup = this.workingTreeChanges
-				.filter(r => r.type === Status.UNTRACKED);
+			workingTreeGroup = this.workingTreeChanges.filter(r => r.type === Status.UNTRACKED);
 		} else if (opts.all) {
 			untrackedGroup = workingTreeGroup = [];
 		}
@@ -1576,15 +1747,14 @@ export class Repository implements Disposable {
 				const resourcePaths = resources.map(r => r.fsPath);
 
 				// Remove resource(s) from working group
-				const workingTreeGroup = this.workingTreeChanges
-					.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
+				const workingTreeGroup = this.workingTreeChanges.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
 
 				// Remove resource(s) from untracked group
-				const untrackedGroup = this.untrackedChanges
-					.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
+				const untrackedGroup = this.untrackedChanges.filter(r => !resourcePaths.includes(r.resourceUri.fsPath));
 
 				return { workingTreeGroup, untrackedGroup };
-			});
+			}
+		);
 	}
 
 	async _clean(resources: string[]): Promise<void> {
@@ -1603,15 +1773,12 @@ export class Repository implements Disposable {
 				await workspace.fs.delete(Uri.file(resources[0]), { useTrash: true });
 
 				const limiter = new Limiter<void>(5);
-				await Promise.all(resources.slice(1).map(fsPath => limiter.queue(
-					async () => await workspace.fs.delete(Uri.file(fsPath), { useTrash: true }))));
+				await Promise.all(resources.slice(1).map(fsPath => limiter.queue(async () => await workspace.fs.delete(Uri.file(fsPath), { useTrash: true }))));
 			} catch {
 				const message = isWindows
 					? l10n.t('Failed to delete using the Recycle Bin. Do you want to permanently delete instead?')
 					: l10n.t('Failed to delete using the Trash. Do you want to permanently delete instead?');
-				const primaryAction = resources.length === 1
-					? l10n.t('Delete File')
-					: l10n.t('Delete All {0} Files', resources.length);
+				const primaryAction = resources.length === 1 ? l10n.t('Delete File') : l10n.t('Delete All {0} Files', resources.length);
 
 				const result = await window.showWarningMessage(message, { modal: true }, primaryAction);
 				if (result === primaryAction) {
@@ -1626,14 +1793,20 @@ export class Repository implements Disposable {
 
 	closeDiffEditors(indexResources: string[] | undefined, workingTreeResources: string[] | undefined, ignoreSetting = false): void {
 		const config = workspace.getConfiguration('git', Uri.file(this.root));
-		if (!config.get<boolean>('closeDiffOnOperation', false) && !ignoreSetting) { return; }
+		if (!config.get<boolean>('closeDiffOnOperation', false) && !ignoreSetting) {
+			return;
+		}
 
 		function checkTabShouldClose(input: TabInputTextDiff | TabInputNotebookDiff) {
 			if (input.modified.scheme === 'git' && (indexResources === undefined || indexResources.some(r => pathEquals(r, input.modified.fsPath)))) {
 				// Index
 				return true;
 			}
-			if (input.modified.scheme === 'file' && input.original.scheme === 'git' && (workingTreeResources === undefined || workingTreeResources.some(r => pathEquals(r, input.modified.fsPath)))) {
+			if (
+				input.modified.scheme === 'file' &&
+				input.original.scheme === 'git' &&
+				(workingTreeResources === undefined || workingTreeResources.some(r => pathEquals(r, input.modified.fsPath)))
+			) {
 				// Working Tree
 				return true;
 			}
@@ -1731,7 +1904,7 @@ export class Repository implements Disposable {
 			if (branchFromConfig && branchFromConfig.remote) {
 				return branchFromConfig;
 			}
-		} catch (err) { }
+		} catch (err) {}
 
 		// Reflog
 		const branchFromReflog = await this.getBranchBaseFromReflog(ref);
@@ -1782,9 +1955,7 @@ export class Repository implements Disposable {
 			if (match2 && match2.length === 2) {
 				return await this.getBranch(match2[1]);
 			}
-
-		}
-		catch (err) { }
+		} catch (err) {}
 
 		return undefined;
 	}
@@ -1798,8 +1969,7 @@ export class Repository implements Disposable {
 		try {
 			const defaultBranch = await this.repository.getDefaultBranch(defaultRemote.name);
 			return defaultBranch;
-		}
-		catch (err) {
+		} catch (err) {
 			this.logger.warn(`[Repository][getDefaultBranch] Failed to get default branch details: ${err.message}.`);
 			return undefined;
 		}
@@ -1813,9 +1983,10 @@ export class Repository implements Disposable {
 		try {
 			const upstreamBranch = await this.getBranch(`refs/remotes/${branch.upstream.remote}/${branch.upstream.name}`);
 			return upstreamBranch;
-		}
-		catch (err) {
-			this.logger.warn(`[Repository][getUpstreamBranch] Failed to get branch details for 'refs/remotes/${branch.upstream.remote}/${branch.upstream.name}': ${err.message}.`);
+		} catch (err) {
+			this.logger.warn(
+				`[Repository][getUpstreamBranch] Failed to get branch details for 'refs/remotes/${branch.upstream.remote}/${branch.upstream.name}': ${err.message}.`
+			);
 			return undefined;
 		}
 	}
@@ -1843,17 +2014,13 @@ export class Repository implements Disposable {
 			}
 
 			// Get refs for worktrees that point to a ref
-			const worktreeRefs = worktrees
-				.filter(worktree => !worktree.detached)
-				.map(worktree => worktree.ref);
+			const worktreeRefs = worktrees.filter(worktree => !worktree.detached).map(worktree => worktree.ref);
 
 			// Get the commit details for worktrees that point to a ref
 			const refs = await this.getRefs({ pattern: worktreeRefs, includeCommitDetails: true });
 
 			// Get the commit details for detached worktrees
-			const commits = await Promise.all(worktrees
-				.filter(worktree => worktree.detached)
-				.map(worktree => this.repository.getCommit(worktree.ref)));
+			const commits = await Promise.all(worktrees.filter(worktree => worktree.detached).map(worktree => this.repository.getCommit(worktree.ref)));
 
 			return worktrees.map(worktree => {
 				const commitDetails = worktree.detached
@@ -1908,9 +2075,7 @@ export class Repository implements Disposable {
 
 			// Create worktree path based on the branch name
 			if (worktreePath === undefined && branch !== undefined) {
-				worktreeName = branch.startsWith(branchPrefix)
-					? branch.substring(branchPrefix.length).replace(/\//g, '-')
-					: branch.replace(/\//g, '-');
+				worktreeName = branch.startsWith(branchPrefix) ? branch.substring(branchPrefix.length).replace(/\//g, '-') : branch.replace(/\//g, '-');
 
 				worktreePath = defaultWorktreeRoot
 					? path.join(defaultWorktreeRoot, worktreeName)
@@ -1919,7 +2084,8 @@ export class Repository implements Disposable {
 
 			// Ensure that the worktree path is unique
 			if (this.worktrees.some(worktree => pathEquals(path.normalize(worktree.path), path.normalize(worktreePath!)))) {
-				let counter = 0, uniqueWorktreePath: string;
+				let counter = 0,
+					uniqueWorktreePath: string;
 				do {
 					uniqueWorktreePath = `${worktreePath}-${++counter}`;
 				} while (this.worktrees.some(wt => pathEquals(path.normalize(wt.path), path.normalize(uniqueWorktreePath))));
@@ -1972,7 +2138,9 @@ export class Repository implements Disposable {
 			}
 
 			const created = statuses.get('created') ?? 0;
-			this.logger.info(`[Repository][_symlinkWorktreeFolders] Symlinked ${created}/${directories.length} folder(s) to worktree. [${(performance.now() - startTime).toFixed(2)}ms]`);
+			this.logger.info(
+				`[Repository][_symlinkWorktreeFolders] Symlinked ${created}/${directories.length} folder(s) to worktree. [${(performance.now() - startTime).toFixed(2)}ms]`
+			);
 
 			const skippedStatuses: WorktreeSymlinkStatus[] = ['sourceContainsWorktree', 'targetExists'];
 			for (const status of skippedStatuses) {
@@ -2003,7 +2171,9 @@ export class Repository implements Disposable {
 
 		const patterns = sanitizeWorktreeIncludePatterns(worktreeSymlinkFolders);
 		if (patterns.length !== worktreeSymlinkFolders.length) {
-			this.logger.warn(`[Repository][_getWorktreeSymlinkFolders] Ignoring ${worktreeSymlinkFolders.length - patterns.length} pattern(s) containing line breaks.`);
+			this.logger.warn(
+				`[Repository][_getWorktreeSymlinkFolders] Ignoring ${worktreeSymlinkFolders.length - patterns.length} pattern(s) containing line breaks.`
+			);
 		}
 		if (patterns.length === 0) {
 			return [];
@@ -2044,7 +2214,7 @@ export class Repository implements Disposable {
 
 			const matcherRoot = path.join(tempDir, 'matcher');
 			await fsPromises.mkdir(matcherRoot);
-			if (await tryExec(matcherRoot, ['init', '--quiet']) === undefined) {
+			if ((await tryExec(matcherRoot, ['init', '--quiet'])) === undefined) {
 				return [];
 			}
 
@@ -2075,12 +2245,16 @@ export class Repository implements Disposable {
 			for (const task of worktreeTasks) {
 				const worktreeTask = retargetTaskToWorktree(task, worktreePath);
 				if (!worktreeTask) {
-					this.logger.warn(`[Repository][_runWorktreeCreatedTasks] Skipped task '${task.name}' because it could not be retargeted to worktree '${worktreePath}'.`);
+					this.logger.warn(
+						`[Repository][_runWorktreeCreatedTasks] Skipped task '${task.name}' because it could not be retargeted to worktree '${worktreePath}'.`
+					);
 					continue;
 				}
 
 				tasks.executeTask(worktreeTask).then(undefined, err => {
-					this.logger.warn(`[Repository][_runWorktreeCreatedTasks] Failed to execute worktree-created task '${task.name}' for '${worktreePath}': ${err}`);
+					this.logger.warn(
+						`[Repository][_runWorktreeCreatedTasks] Failed to execute worktree-created task '${task.name}' for '${worktreePath}': ${err}`
+					);
 				});
 			}
 		} catch (err) {
@@ -2099,7 +2273,9 @@ export class Repository implements Disposable {
 
 		const includePatterns = sanitizeWorktreeIncludePatterns(worktreeIncludeFiles);
 		if (includePatterns.length !== worktreeIncludeFiles.length) {
-			this.logger.warn(`[Repository][_getWorktreeIncludePaths] Ignoring ${worktreeIncludeFiles.length - includePatterns.length} pattern(s) containing line breaks.`);
+			this.logger.warn(
+				`[Repository][_getWorktreeIncludePaths] Ignoring ${worktreeIncludeFiles.length - includePatterns.length} pattern(s) containing line breaks.`
+			);
 		}
 		if (includePatterns.length === 0) {
 			return [];
@@ -2169,30 +2345,34 @@ export class Repository implements Disposable {
 			const limiter = new Limiter<boolean>(15);
 
 			// Copy files and folders
-			const results = await Promise.allSettled(files.map(file => {
-				return limiter.queue(async () => {
-					const sourcePath = path.join(this.root, file);
-					const targetPath = path.join(worktreePath, file);
+			const results = await Promise.allSettled(
+				files.map(file => {
+					return limiter.queue(async () => {
+						const sourcePath = path.join(this.root, file);
+						const targetPath = path.join(worktreePath, file);
 
-					try {
-						await fsPromises.lstat(targetPath);
-						return false;
-					} catch (err) {
-						if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
-							throw err;
+						try {
+							await fsPromises.lstat(targetPath);
+							return false;
+						} catch (err) {
+							if ((err as NodeJS.ErrnoException).code !== 'ENOENT') {
+								throw err;
+							}
 						}
-					}
 
-					await fsPromises.mkdir(path.dirname(targetPath), { recursive: true });
-					await cp(sourcePath, targetPath, { force: true, recursive: true, verbatimSymlinks: true });
-					return true;
-				});
-			}));
+						await fsPromises.mkdir(path.dirname(targetPath), { recursive: true });
+						await cp(sourcePath, targetPath, { force: true, recursive: true, verbatimSymlinks: true });
+						return true;
+					});
+				})
+			);
 
 			// Log any failed operations
 			const failedOperations = results.filter(r => r.status === 'rejected');
 			const copiedFiles = results.filter(r => r.status === 'fulfilled' && r.value).length;
-			this.logger.info(`[Repository][_copyWorktreeIncludeFiles] Copied ${copiedFiles}/${files.length} folder(s)/file(s) to worktree. [${(performance.now() - startTime).toFixed(2)}ms]`);
+			this.logger.info(
+				`[Repository][_copyWorktreeIncludeFiles] Copied ${copiedFiles}/${files.length} folder(s)/file(s) to worktree. [${(performance.now() - startTime).toFixed(2)}ms]`
+			);
 
 			if (failedOperations.length > 0) {
 				window.showWarningMessage(l10n.t('Failed to copy {0} folder(s)/file(s) to the worktree.', failedOperations.length));
@@ -2212,9 +2392,10 @@ export class Repository implements Disposable {
 			// The resolver also returns the repository that contains a path, such as the main
 			// repository of a worktree that lies inside it, so only take an exact match.
 			const repository = this.repositoryResolver.getRepository(path);
-			const worktree = repository && (pathEquals(repository.root, path) || (repository.rootRealPath !== undefined && pathEquals(repository.rootRealPath, path)))
-				? repository
-				: undefined;
+			const worktree =
+				repository && (pathEquals(repository.root, path) || (repository.rootRealPath !== undefined && pathEquals(repository.rootRealPath, path)))
+					? repository
+					: undefined;
 
 			const deleteWorktree = async (options?: { force?: boolean }): Promise<void> => {
 				await this.repository.deleteWorktree(path, options);
@@ -2252,22 +2433,20 @@ export class Repository implements Disposable {
 	async checkout(treeish: string, opts?: { detached?: boolean; pullBeforeCheckout?: boolean }): Promise<void> {
 		const refLabel = opts?.detached ? getCommitShortHash(Uri.file(this.root), treeish) : treeish;
 
-		await this.run(Operation.Checkout(refLabel),
-			async () => {
-				if (opts?.pullBeforeCheckout && !opts?.detached) {
-					try {
-						await this.fastForwardBranch(treeish);
-					}
-					catch (err) {
-						// noop
-					}
+		await this.run(Operation.Checkout(refLabel), async () => {
+			if (opts?.pullBeforeCheckout && !opts?.detached) {
+				try {
+					await this.fastForwardBranch(treeish);
+				} catch (err) {
+					// noop
 				}
+			}
 
-				await this.repository.checkout(treeish, [], opts);
+			await this.repository.checkout(treeish, [], opts);
 
-				// Clear all AI contribution tracking on branch switch
-				commands.executeCommand('_aiEdits.clearAllAiContributions');
-			});
+			// Clear all AI contribution tracking on branch switch
+			commands.executeCommand('_aiEdits.clearAllAiContributions');
+		});
 	}
 
 	async checkoutTracking(treeish: string, opts: { detached?: boolean } = {}): Promise<void> {
@@ -2353,7 +2532,6 @@ export class Repository implements Disposable {
 			}
 			return result;
 		});
-
 	}
 
 	async renameRemote(name: string, newName: string): Promise<void> {
@@ -2379,7 +2557,9 @@ export class Repository implements Disposable {
 		await this._fetch(options);
 	}
 
-	private async _fetch(options: { remote?: string; ref?: string; all?: boolean; prune?: boolean; depth?: number; silent?: boolean; cancellationToken?: CancellationToken } = {}): Promise<void> {
+	private async _fetch(
+		options: { remote?: string; ref?: string; all?: boolean; prune?: boolean; depth?: number; silent?: boolean; cancellationToken?: CancellationToken } = {}
+	): Promise<void> {
 		if (!options.prune) {
 			const config = workspace.getConfiguration('git', Uri.file(this.root));
 			const prune = config.get<boolean>('pruneOnFetch');
@@ -2438,8 +2618,7 @@ export class Repository implements Disposable {
 	private async _pullAndHandleTagConflict(rebase?: boolean, remote?: string, branch?: string, options: PullOptions = {}): Promise<void> {
 		try {
 			await this.repository.pull(rebase, remote, branch, options);
-		}
-		catch (err) {
+		} catch (err) {
 			if (err.gitErrorCode !== GitErrorCodes.TagConflict) {
 				throw err;
 			}
@@ -2582,12 +2761,14 @@ export class Repository implements Disposable {
 
 		const always = { title: l10n.t('Always Pull') };
 		const pull = { title: l10n.t('Pull') };
-		const cancel = { title: l10n.t('Don\'t Pull') };
+		const cancel = { title: l10n.t("Don't Pull") };
 		const result = await window.showWarningMessage(
 			currentBranch
 				? l10n.t('It looks like the current branch "{0}" might have been rebased. Are you sure you still want to pull into it?', currentBranch)
 				: l10n.t('It looks like the current branch might have been rebased. Are you sure you still want to pull into it?'),
-			always, pull, cancel
+			always,
+			pull,
+			cancel
 		);
 
 		if (result === pull) {
@@ -2647,8 +2828,9 @@ export class Repository implements Disposable {
 	async createStash(message?: string, includeUntracked?: boolean, staged?: boolean): Promise<void> {
 		const indexResources = [...this.indexChanges.map(r => r.resourceUri.fsPath)];
 		const workingGroupResources = [
-			...!staged ? this.workingTreeChanges.map(r => r.resourceUri.fsPath) : [],
-			...includeUntracked ? this.untrackedChanges.map(r => r.resourceUri.fsPath) : []];
+			...(!staged ? this.workingTreeChanges.map(r => r.resourceUri.fsPath) : []),
+			...(includeUntracked ? this.untrackedChanges.map(r => r.resourceUri.fsPath) : [])
+		];
 
 		return await this.run(Operation.Stash(false), async () => {
 			await this.repository.createStash(message, includeUntracked, staged);
@@ -2680,11 +2862,10 @@ export class Repository implements Disposable {
 		return await this.run(Operation.Ignore, async () => {
 			const ignoreFile = `${this.repository.root}${path.sep}.gitignore`;
 			const textToAppend = files
-				.map(uri => relativePath(this.repository.root, uri.fsPath)
-					.replace(/\\|\[/g, match => match === '\\' ? '/' : `\\${match}`))
+				.map(uri => relativePath(this.repository.root, uri.fsPath).replace(/\\|\[/g, match => (match === '\\' ? '/' : `\\${match}`)))
 				.join('\n');
 
-			const document = await new Promise(c => fs.exists(ignoreFile, c))
+			const document = (await new Promise(c => fs.exists(ignoreFile, c)))
 				? await workspace.openTextDocument(ignoreFile)
 				: await workspace.openTextDocument(Uri.file(ignoreFile).with({ scheme: 'untitled' }));
 
@@ -2711,9 +2892,7 @@ export class Repository implements Disposable {
 	checkIgnore(filePaths: string[]): Promise<Set<string>> {
 		return this.run(Operation.CheckIgnore, () => {
 			return new Promise<Set<string>>((resolve, reject) => {
-
-				filePaths = filePaths
-					.filter(filePath => isDescendant(this.root, filePath));
+				filePaths = filePaths.filter(filePath => isDescendant(this.root, filePath));
 
 				if (filePaths.length === 0) {
 					// nothing left
@@ -2724,10 +2903,12 @@ export class Repository implements Disposable {
 				const child = this.repository.stream(['check-ignore', '-v', '-z', '--stdin'], { stdio: [null, null, null] });
 
 				if (!child.stdin) {
-					return reject(new GitError({
-						message: 'Failed to spawn git process',
-						exitCode: -1
-					}));
+					return reject(
+						new GitError({
+							message: 'Failed to spawn git process',
+							exitCode: -1
+						})
+					);
 				}
 
 				child.stdin.end(filePaths.join('\0'), 'utf8');
@@ -2760,7 +2941,7 @@ export class Repository implements Disposable {
 				let stderr: string = '';
 				if (child.stderr) {
 					child.stderr.setEncoding('utf8');
-					child.stderr.on('data', raw => stderr += raw);
+					child.stderr.on('data', raw => (stderr += raw));
 				}
 
 				child.on('error', reject);
@@ -2786,7 +2967,14 @@ export class Repository implements Disposable {
 		return ignored;
 	}
 
-	private async _push(remote?: string, refspec?: string, setUpstream = false, followTags = false, forcePushMode?: ForcePushMode, tags = false): Promise<void> {
+	private async _push(
+		remote?: string,
+		refspec?: string,
+		setUpstream = false,
+		followTags = false,
+		forcePushMode?: ForcePushMode,
+		tags = false
+	): Promise<void> {
 		try {
 			await this.repository.push(remote, refspec, setUpstream, followTags, forcePushMode, tags);
 		} catch (err) {
@@ -2816,7 +3004,6 @@ export class Repository implements Disposable {
 		runOperation: () => Promise<T> = () => Promise.resolve(null) as Promise<T>,
 		getOptimisticResourceGroups: () => GitResourceGroups | undefined = () => undefined
 	): Promise<T> {
-
 		if (this.state !== RepositoryState.Idle) {
 			throw new Error('Repository not initialized');
 		}
@@ -2859,23 +3046,16 @@ export class Repository implements Disposable {
 			return;
 		}
 
-		if (sourceRepository.indexChanges.length === 0 &&
-			sourceRepository.workingTreeChanges.length === 0 &&
-			sourceRepository.untrackedChanges.length === 0) {
+		if (sourceRepository.indexChanges.length === 0 && sourceRepository.workingTreeChanges.length === 0 && sourceRepository.untrackedChanges.length === 0) {
 			await window.showInformationMessage(l10n.t('There are no changes in the selected worktree to migrate.'));
 			return;
 		}
 
-		const sourceFilePaths = [
-			...sourceRepository.indexChanges,
-			...sourceRepository.workingTreeChanges,
-			...sourceRepository.untrackedChanges
-		].map(resource => path.relative(sourceRepository.root, resource.resourceUri.fsPath));
+		const sourceFilePaths = [...sourceRepository.indexChanges, ...sourceRepository.workingTreeChanges, ...sourceRepository.untrackedChanges].map(resource =>
+			path.relative(sourceRepository.root, resource.resourceUri.fsPath)
+		);
 
-		const targetFilePaths = [
-			...this.workingTreeChanges,
-			...this.untrackedChanges
-		].map(resource => path.relative(this.root, resource.resourceUri.fsPath));
+		const targetFilePaths = [...this.workingTreeChanges, ...this.untrackedChanges].map(resource => path.relative(this.root, resource.resourceUri.fsPath));
 
 		// Detect overlapping unstaged files in worktree stash and target repository
 		const conflicts = sourceFilePaths.filter(path => targetFilePaths.includes(path));
@@ -2885,10 +3065,13 @@ export class Repository implements Disposable {
 			const filesToShow = conflicts.slice(0, maxFilesShown);
 			const remainingCount = conflicts.length - maxFilesShown;
 
-			const fileList = filesToShow.join('\n ') +
-				(remainingCount > 0 ? l10n.t('\n and {0} more file{1}...', remainingCount, remainingCount > 1 ? 's' : '') : '');
+			const fileList =
+				filesToShow.join('\n ') + (remainingCount > 0 ? l10n.t('\n and {0} more file{1}...', remainingCount, remainingCount > 1 ? 's' : '') : '');
 
-			const message = l10n.t('Your local changes to the following files would be overwritten by merge:\n {0}\n\nPlease stage, commit, or stash your changes in the repository before migrating changes.', fileList);
+			const message = l10n.t(
+				'Your local changes to the following files would be overwritten by merge:\n {0}\n\nPlease stage, commit, or stash your changes in the repository before migrating changes.',
+				fileList
+			);
 			await window.showErrorMessage(message, { modal: true });
 			return;
 		}
@@ -2896,7 +3079,7 @@ export class Repository implements Disposable {
 		if (options?.confirmation) {
 			// Non-interactive migration, do not show confirmation dialog
 			const message = l10n.t('Proceed with migrating changes to the current repository?');
-			const detail = l10n.t('This will apply the worktree\'s changes to this repository and discard changes in the worktree.\nThis is IRREVERSIBLE!');
+			const detail = l10n.t("This will apply the worktree's changes to this repository and discard changes in the worktree.\nThis is IRREVERSIBLE!");
 			const proceed = l10n.t('Proceed');
 			const pick = await window.showWarningMessage(message, { modal: true, detail }, proceed);
 			if (pick !== proceed) {
@@ -2943,10 +3126,10 @@ export class Repository implements Disposable {
 				attempt++;
 				return await runOperation();
 			} catch (err) {
-				const shouldRetry = attempt <= 10 && (
-					(err.gitErrorCode === GitErrorCodes.RepositoryIsLocked)
-					|| (operation.retry && (err.gitErrorCode === GitErrorCodes.CantLockRef || err.gitErrorCode === GitErrorCodes.CantRebaseMultipleBranches))
-				);
+				const shouldRetry =
+					attempt <= 10 &&
+					(err.gitErrorCode === GitErrorCodes.RepositoryIsLocked ||
+						(operation.retry && (err.gitErrorCode === GitErrorCodes.CantLockRef || err.gitErrorCode === GitErrorCodes.CantRebaseMultipleBranches)));
 
 				if (shouldRetry) {
 					// quatratic backoff
@@ -2990,26 +3173,28 @@ export class Repository implements Disposable {
 				this._updateResourceGroupsState(optimisticResourcesGroups);
 			}
 
-			const [HEAD, remotes, submodules, worktrees, rebaseCommit, mergeInProgress, cherryPickInProgress, commitTemplate] =
-				await Promise.all([
-					this.repository.getHEADRef(),
-					this.repository.getRemotes(),
-					this.repository.getSubmodules(),
-					this.repository.getWorktrees(),
-					this.getRebaseCommit(),
-					this.isMergeInProgress(),
-					this.isCherryPickInProgress(),
-					this.getInputTemplate(),
-					this.initIsUsingVirtualFileSystem()]);
+			const [HEAD, remotes, submodules, worktrees, rebaseCommit, mergeInProgress, cherryPickInProgress, commitTemplate] = await Promise.all([
+				this.repository.getHEADRef(),
+				this.repository.getRemotes(),
+				this.repository.getSubmodules(),
+				this.repository.getWorktrees(),
+				this.getRebaseCommit(),
+				this.isMergeInProgress(),
+				this.isCherryPickInProgress(),
+				this.getInputTemplate(),
+				this.initIsUsingVirtualFileSystem()
+			]);
 
 			// Reset the list of unpublished commits if HEAD has
 			// changed (ex: checkout, fetch, pull, push, publish, etc.).
 			// The list of unpublished commits will be computed lazily
 			// on demand.
-			if (this.HEAD?.name !== HEAD?.name ||
+			if (
+				this.HEAD?.name !== HEAD?.name ||
 				this.HEAD?.commit !== HEAD?.commit ||
 				this.HEAD?.ahead !== HEAD?.ahead ||
-				this.HEAD?.upstream !== HEAD?.upstream) {
+				this.HEAD?.upstream !== HEAD?.upstream
+			) {
 				this.unpublishedCommits = undefined;
 			}
 
@@ -3027,17 +3212,13 @@ export class Repository implements Disposable {
 			}
 
 			// Execute cancellable long-running operation
-			const [resourceGroups, refs] =
-				await Promise.all([
-					this.getStatus(cancellationToken),
-					this.getRefs({}, cancellationToken)]);
+			const [resourceGroups, refs] = await Promise.all([this.getStatus(cancellationToken), this.getRefs({}, cancellationToken)]);
 
 			this._refs = refs;
 			this._updateResourceGroupsState(resourceGroups);
 
 			this._onDidChangeStatus.fire();
-		}
-		catch (err) {
+		} catch (err) {
 			if (err instanceof CancellationError) {
 				return;
 			}
@@ -3047,10 +3228,18 @@ export class Repository implements Disposable {
 	}
 
 	private _updateResourceGroupsState(resourcesGroups: GitResourceGroups): void {
-		if (resourcesGroups.indexGroup) { this._indexChanges = resourcesGroups.indexGroup; }
-		if (resourcesGroups.mergeGroup) { this._mergeChanges = resourcesGroups.mergeGroup; }
-		if (resourcesGroups.untrackedGroup) { this._untrackedChanges = resourcesGroups.untrackedGroup; }
-		if (resourcesGroups.workingTreeGroup) { this._workingTreeChanges = resourcesGroups.workingTreeGroup; }
+		if (resourcesGroups.indexGroup) {
+			this._indexChanges = resourcesGroups.indexGroup;
+		}
+		if (resourcesGroups.mergeGroup) {
+			this._mergeChanges = resourcesGroups.mergeGroup;
+		}
+		if (resourcesGroups.untrackedGroup) {
+			this._untrackedChanges = resourcesGroups.untrackedGroup;
+		}
+		if (resourcesGroups.workingTreeGroup) {
+			this._workingTreeChanges = resourcesGroups.workingTreeGroup;
+		}
 
 		// clear worktree migrating flag once all conflicts are resolved
 		if (this._isWorktreeMigrating && resourcesGroups.mergeGroup && resourcesGroups.mergeGroup.length === 0) {
@@ -3074,13 +3263,19 @@ export class Repository implements Disposable {
 
 		const isIndexLockedAtStart = await this.isIndexLocked();
 		const start = new Date().getTime();
-		const { status, statusLength, didHitLimit } = await this.repository.getStatus({ limit, ignoreSubmodules, similarityThreshold, untrackedChanges, cancellationToken });
+		const { status, statusLength, didHitLimit } = await this.repository.getStatus({
+			limit,
+			ignoreSubmodules,
+			similarityThreshold,
+			untrackedChanges,
+			cancellationToken
+		});
 		const totalTime = new Date().getTime() - start;
 
 		// Another git operation, such as the checkout of `git worktree add`, can hold the index lock while git status runs:
 		// until it writes the index, every file shows up as changed. Such a result neither warns nor marks the repository
 		// as huge, which would ignore the file changes that refresh it once the operation is done.
-		const isLimitTransient = didHitLimit && (isIndexLockedAtStart || await this.isIndexLocked());
+		const isLimitTransient = didHitLimit && (isIndexLockedAtStart || (await this.isIndexLocked()));
 		if (isLimitTransient) {
 			this.logger.info('[Repository][getStatus] Ignoring the status limit because another git operation held the index lock');
 		}
@@ -3113,7 +3308,11 @@ export class Repository implements Disposable {
 					"totalTime": { "classification": "SystemMetaData", "purpose": "FeatureInsight", "isMeasurement": true, "comment": "Total number of ms the operation took" }
 				}
 			*/
-			this.telemetryReporter.sendTelemetryEvent('statusSlow', { ignoreSubmodules: String(ignoreSubmodules), didHitLimit: String(didHitLimit), didWarnAboutLimit: String(this.didWarnAboutLimit) }, { statusLength, totalTime });
+			this.telemetryReporter.sendTelemetryEvent(
+				'statusSlow',
+				{ ignoreSubmodules: String(ignoreSubmodules), didHitLimit: String(didHitLimit), didWarnAboutLimit: String(this.didWarnAboutLimit) },
+				{ statusLength, totalTime }
+			);
 		}
 
 		this._onDidCheckStatusLimit.fire();
@@ -3126,9 +3325,9 @@ export class Repository implements Disposable {
 			const knownHugeFolderPaths = await this.findKnownHugeFolderPathsToIgnore();
 			const gitWarn = getSafeNotificationMessage(
 				l10n.t('The git repository at "{0}" has too many active changes, only a subset of Git features will be enabled.', this.repository.root),
-				l10n.t('The git repository has too many active changes, only a subset of Git features will be enabled.'),
+				l10n.t('The git repository has too many active changes, only a subset of Git features will be enabled.')
 			);
-			const neverAgain = { title: l10n.t('Don\'t Show Again') };
+			const neverAgain = { title: l10n.t("Don't Show Again") };
 
 			if (knownHugeFolderPaths.length > 0) {
 				const folderPath = knownHugeFolderPaths[0];
@@ -3136,7 +3335,7 @@ export class Repository implements Disposable {
 
 				const addKnown = getSafeNotificationMessage(
 					l10n.t('Would you like to add "{0}" to .gitignore?', folderName),
-					l10n.t('Would you like to add the large folder to .gitignore?'),
+					l10n.t('Would you like to add the large folder to .gitignore?')
 				);
 				const yes = { title: l10n.t('Yes') };
 				const no = { title: l10n.t('No') };
@@ -3171,45 +3370,108 @@ export class Repository implements Disposable {
 
 		status.forEach(raw => {
 			const uri = Uri.file(path.join(this.repository.root, raw.path));
-			const renameUri = raw.rename
-				? Uri.file(path.join(this.repository.root, raw.rename))
-				: undefined;
+			const renameUri = raw.rename ? Uri.file(path.join(this.repository.root, raw.rename)) : undefined;
 
 			switch (raw.x + raw.y) {
-				case '??': switch (untrackedChanges) {
-					case 'mixed': return workingTreeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.UNTRACKED, useIcons, undefined, this.kind));
-					case 'separate': return untrackedGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Untracked, uri, Status.UNTRACKED, useIcons));
-					default: return undefined;
-				}
-				case '!!': switch (untrackedChanges) {
-					case 'mixed': return workingTreeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.IGNORED, useIcons, undefined, this.kind));
-					case 'separate': return untrackedGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Untracked, uri, Status.IGNORED, useIcons));
-					default: return undefined;
-				}
-				case 'DD': return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.BOTH_DELETED, useIcons));
-				case 'AU': return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.ADDED_BY_US, useIcons));
-				case 'UD': return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.DELETED_BY_THEM, useIcons));
-				case 'UA': return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.ADDED_BY_THEM, useIcons));
-				case 'DU': return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.DELETED_BY_US, useIcons));
-				case 'AA': return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.BOTH_ADDED, useIcons));
-				case 'UU': return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.BOTH_MODIFIED, useIcons));
+				case '??':
+					switch (untrackedChanges) {
+						case 'mixed':
+							return workingTreeGroup.push(
+								new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.UNTRACKED, useIcons, undefined, this.kind)
+							);
+						case 'separate':
+							return untrackedGroup.push(
+								new Resource(this.resourceCommandResolver, ResourceGroupType.Untracked, uri, Status.UNTRACKED, useIcons)
+							);
+						default:
+							return undefined;
+					}
+				case '!!':
+					switch (untrackedChanges) {
+						case 'mixed':
+							return workingTreeGroup.push(
+								new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.IGNORED, useIcons, undefined, this.kind)
+							);
+						case 'separate':
+							return untrackedGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Untracked, uri, Status.IGNORED, useIcons));
+						default:
+							return undefined;
+					}
+				case 'DD':
+					return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.BOTH_DELETED, useIcons));
+				case 'AU':
+					return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.ADDED_BY_US, useIcons));
+				case 'UD':
+					return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.DELETED_BY_THEM, useIcons));
+				case 'UA':
+					return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.ADDED_BY_THEM, useIcons));
+				case 'DU':
+					return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.DELETED_BY_US, useIcons));
+				case 'AA':
+					return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.BOTH_ADDED, useIcons));
+				case 'UU':
+					return mergeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Merge, uri, Status.BOTH_MODIFIED, useIcons));
 			}
 
 			switch (raw.x) {
-				case 'M': indexGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_MODIFIED, useIcons, undefined, this.kind)); break;
-				case 'A': indexGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_ADDED, useIcons, undefined, this.kind)); break;
-				case 'D': indexGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_DELETED, useIcons, undefined, this.kind)); break;
-				case 'R': indexGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_RENAMED, useIcons, renameUri, this.kind)); break;
-				case 'C': indexGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_COPIED, useIcons, renameUri, this.kind)); break;
-				case 'T': indexGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.TYPE_CHANGED, useIcons, undefined, this.kind)); break;
+				case 'M':
+					indexGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_MODIFIED, useIcons, undefined, this.kind)
+					);
+					break;
+				case 'A':
+					indexGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_ADDED, useIcons, undefined, this.kind)
+					);
+					break;
+				case 'D':
+					indexGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_DELETED, useIcons, undefined, this.kind)
+					);
+					break;
+				case 'R':
+					indexGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_RENAMED, useIcons, renameUri, this.kind)
+					);
+					break;
+				case 'C':
+					indexGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.INDEX_COPIED, useIcons, renameUri, this.kind)
+					);
+					break;
+				case 'T':
+					indexGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.Index, uri, Status.TYPE_CHANGED, useIcons, undefined, this.kind)
+					);
+					break;
 			}
 
 			switch (raw.y) {
-				case 'M': workingTreeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.MODIFIED, useIcons, renameUri, this.kind)); break;
-				case 'D': workingTreeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.DELETED, useIcons, renameUri, this.kind)); break;
-				case 'A': workingTreeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.INTENT_TO_ADD, useIcons, renameUri, this.kind)); break;
-				case 'R': workingTreeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.INTENT_TO_RENAME, useIcons, renameUri, this.kind)); break;
-				case 'T': workingTreeGroup.push(new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.TYPE_CHANGED, useIcons, renameUri, this.kind)); break;
+				case 'M':
+					workingTreeGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.MODIFIED, useIcons, renameUri, this.kind)
+					);
+					break;
+				case 'D':
+					workingTreeGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.DELETED, useIcons, renameUri, this.kind)
+					);
+					break;
+				case 'A':
+					workingTreeGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.INTENT_TO_ADD, useIcons, renameUri, this.kind)
+					);
+					break;
+				case 'R':
+					workingTreeGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.INTENT_TO_RENAME, useIcons, renameUri, this.kind)
+					);
+					break;
+				case 'T':
+					workingTreeGroup.push(
+						new Resource(this.resourceCommandResolver, ResourceGroupType.WorkingTree, uri, Status.TYPE_CHANGED, useIcons, renameUri, this.kind)
+					);
+					break;
 			}
 
 			return undefined;
@@ -3228,7 +3490,7 @@ export class Repository implements Disposable {
 			const [rebaseApplyExists, rebaseMergePathExists, rebaseHead] = await Promise.all([
 				new Promise<boolean>(c => fs.exists(rebaseApplyPath, c)),
 				new Promise<boolean>(c => fs.exists(rebaseMergePath, c)),
-				new Promise<string>((c, e) => fs.readFile(rebaseHeadPath, 'utf8', (err, result) => err ? e(err) : c(result)))
+				new Promise<string>((c, e) => fs.readFile(rebaseHeadPath, 'utf8', (err, result) => (err ? e(err) : c(result))))
 			]);
 			if (!rebaseApplyExists && !rebaseMergePathExists) {
 				return undefined;
@@ -3256,11 +3518,10 @@ export class Repository implements Disposable {
 
 	private async maybeAutoStash<T>(runOperation: () => Promise<T>): Promise<T> {
 		const config = workspace.getConfiguration('git', Uri.file(this.root));
-		const shouldAutoStash = config.get<boolean>('autoStash')
-			&& this.repository.git.compareGitVersionTo('2.27.0') < 0
-			&& (this.indexChanges.length > 0
-				|| this.workingTreeChanges.some(
-					r => r.type !== Status.UNTRACKED && r.type !== Status.IGNORED));
+		const shouldAutoStash =
+			config.get<boolean>('autoStash') &&
+			this.repository.git.compareGitVersionTo('2.27.0') < 0 &&
+			(this.indexChanges.length > 0 || this.workingTreeChanges.some(r => r.type !== Status.UNTRACKED && r.type !== Status.IGNORED));
 
 		if (!shouldAutoStash) {
 			return await runOperation();
@@ -3345,23 +3606,20 @@ export class Repository implements Disposable {
 
 		const head = HEAD.name || (HEAD.commit || '').substr(0, 8);
 
-		return head
-			+ (this.workingTreeChanges.length + this.untrackedChanges.length > 0 ? '*' : '')
-			+ (this.indexChanges.length > 0 ? '+' : '')
-			+ (this.mergeInProgress || !!this.rebaseCommit ? '!' : '');
+		return (
+			head +
+			(this.workingTreeChanges.length + this.untrackedChanges.length > 0 ? '*' : '') +
+			(this.indexChanges.length > 0 ? '+' : '') +
+			(this.mergeInProgress || !!this.rebaseCommit ? '!' : '')
+		);
 	}
 
 	get syncLabel(): string {
-		if (!this.HEAD
-			|| !this.HEAD.name
-			|| !this.HEAD.commit
-			|| !this.HEAD.upstream
-			|| !(this.HEAD.ahead || this.HEAD.behind)
-		) {
+		if (!this.HEAD || !this.HEAD.name || !this.HEAD.commit || !this.HEAD.upstream || !(this.HEAD.ahead || this.HEAD.behind)) {
 			return '';
 		}
 
-		const remoteName = this.HEAD && this.HEAD.remote || this.HEAD.upstream.remote;
+		const remoteName = (this.HEAD && this.HEAD.remote) || this.HEAD.upstream.remote;
 		const remote = this.remotes.find(r => r.name === remoteName);
 
 		if (remote && remote.isReadOnly) {
@@ -3372,16 +3630,11 @@ export class Repository implements Disposable {
 	}
 
 	get syncTooltip(): string {
-		if (!this.HEAD
-			|| !this.HEAD.name
-			|| !this.HEAD.commit
-			|| !this.HEAD.upstream
-			|| !(this.HEAD.ahead || this.HEAD.behind)
-		) {
+		if (!this.HEAD || !this.HEAD.name || !this.HEAD.commit || !this.HEAD.upstream || !(this.HEAD.ahead || this.HEAD.behind)) {
 			return l10n.t('Synchronize Changes');
 		}
 
-		const remoteName = this.HEAD && this.HEAD.remote || this.HEAD.upstream.remote;
+		const remoteName = (this.HEAD && this.HEAD.remote) || this.HEAD.upstream.remote;
 		const remote = this.remotes.find(r => r.name === remoteName);
 
 		if ((remote && remote.isReadOnly) || !this.HEAD.ahead) {
@@ -3389,7 +3642,13 @@ export class Repository implements Disposable {
 		} else if (!this.HEAD.behind) {
 			return l10n.t('Push {0} commits to {1}/{2}', this.HEAD.ahead, this.HEAD.upstream.remote, this.HEAD.upstream.name);
 		} else {
-			return l10n.t('Pull {0} and push {1} commits between {2}/{3}', this.HEAD.behind, this.HEAD.ahead, this.HEAD.upstream.remote, this.HEAD.upstream.name);
+			return l10n.t(
+				'Pull {0} and push {1} commits between {2}/{3}',
+				this.HEAD.behind,
+				this.HEAD.ahead,
+				this.HEAD.upstream.remote,
+				this.HEAD.upstream.name
+			);
 		}
 	}
 
@@ -3449,9 +3708,17 @@ export class Repository implements Disposable {
 			const replaceLocalTags = l10n.t('Replace Local Tag(s)');
 			const replaceLocalTagsAlways = l10n.t('Always Replace Local Tag(s)');
 			const maxTags = 5;
-			const message = tags.length <= maxTags
-				? l10n.t('Unable to pull from remote repository due to conflicting tag(s): {0}. Would you like to resolve the conflict by replacing the local tag(s)?', tags.join(', '))
-				: l10n.t('Unable to pull from remote repository due to conflicting tag(s): {0} and {1} more. Would you like to resolve the conflict by replacing the local tag(s)?', tags.slice(0, maxTags).join(', '), tags.length - maxTags);
+			const message =
+				tags.length <= maxTags
+					? l10n.t(
+							'Unable to pull from remote repository due to conflicting tag(s): {0}. Would you like to resolve the conflict by replacing the local tag(s)?',
+							tags.join(', ')
+						)
+					: l10n.t(
+							'Unable to pull from remote repository due to conflicting tag(s): {0} and {1} more. Would you like to resolve the conflict by replacing the local tag(s)?',
+							tags.slice(0, maxTags).join(', '),
+							tags.length - maxTags
+						);
 			const choice = await window.showErrorMessage(message, { modal: true }, replaceLocalTags, replaceLocalTagsAlways);
 
 			if (choice !== replaceLocalTags && choice !== replaceLocalTagsAlways) {
@@ -3472,9 +3739,11 @@ export class Repository implements Disposable {
 		if (branch?.name) {
 			// Default branch protection (settings)
 			const defaultBranchProtectionMatcher = this.branchProtection.get('');
-			if (defaultBranchProtectionMatcher?.length === 1 &&
+			if (
+				defaultBranchProtectionMatcher?.length === 1 &&
 				defaultBranchProtectionMatcher[0].include &&
-				defaultBranchProtectionMatcher[0].include(branch.name)) {
+				defaultBranchProtectionMatcher[0].include(branch.name)
+			) {
 				return true;
 			}
 
@@ -3622,7 +3891,10 @@ function retargetTaskToWorktree(task: Task, worktreePath: string): Task | undefi
 	return worktreeTask;
 }
 
-function retargetTaskExecution(execution: ProcessExecution | ShellExecution | CustomExecution | undefined, worktreePath: string): ProcessExecution | ShellExecution | CustomExecution | undefined {
+function retargetTaskExecution(
+	execution: ProcessExecution | ShellExecution | CustomExecution | undefined,
+	worktreePath: string
+): ProcessExecution | ShellExecution | CustomExecution | undefined {
 	if (!execution) {
 		return undefined;
 	}

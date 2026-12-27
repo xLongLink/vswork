@@ -40,7 +40,7 @@ export class ChatImageGenerationToolProgressPart extends BaseChatToolInvocationS
 		context: IChatContentPartRenderContext,
 		codeBlockStartIndex: number,
 		showAnimation: boolean,
-		@IInstantiationService private readonly instantiationService: IInstantiationService,
+		@IInstantiationService private readonly instantiationService: IInstantiationService
 	) {
 		super(toolInvocation);
 
@@ -48,44 +48,48 @@ export class ChatImageGenerationToolProgressPart extends BaseChatToolInvocationS
 		const detailsContainer = dom.append(this.domNode, dom.$('div'));
 		let previousInput: string | undefined;
 		let previousMessage: string | undefined;
-		this._register(autorun(reader => {
-			const state = toolInvocation.kind === 'toolInvocation' ? toolInvocation.state.read(reader) : undefined;
-			const input: unknown = state?.type === IChatToolInvocation.StateKind.Streaming
-				? state.partialInput.read(reader)
-				: toolInvocation.toolSpecificData?.kind === 'input'
-					? toolInvocation.toolSpecificData.rawInput
-					: IChatToolInvocation.getParameters(toolInvocation);
-			const inputText = (typeof input === 'string' ? input : JSON.stringify(input, null, 2))
-				?? localize('imageGeneration.inputUnavailable', "The image prompt is not available yet.");
-			const message = getImageGenerationInvocationMessage(toolInvocation, reader);
-			if (!this.details.value) {
-				const details = this.details.value = instantiationService.createInstance(
-					ChatInputOutputMarkdownProgressPart,
-					toolInvocation,
-					context,
-					codeBlockStartIndex,
-					createImageGenerationLabel(message),
-					toolInvocation.originMessage,
-					inputText,
-					'json',
-					undefined,
-					false,
-				);
-				dom.reset(detailsContainer, details.domNode);
-			} else {
-				if (inputText !== previousInput) {
-					this.details.value.updateInput(inputText);
+		this._register(
+			autorun(reader => {
+				const state = toolInvocation.kind === 'toolInvocation' ? toolInvocation.state.read(reader) : undefined;
+				const input: unknown =
+					state?.type === IChatToolInvocation.StateKind.Streaming
+						? state.partialInput.read(reader)
+						: toolInvocation.toolSpecificData?.kind === 'input'
+							? toolInvocation.toolSpecificData.rawInput
+							: IChatToolInvocation.getParameters(toolInvocation);
+				const inputText =
+					(typeof input === 'string' ? input : JSON.stringify(input, null, 2)) ??
+					localize('imageGeneration.inputUnavailable', 'The image prompt is not available yet.');
+				const message = getImageGenerationInvocationMessage(toolInvocation, reader);
+				if (!this.details.value) {
+					const details = (this.details.value = instantiationService.createInstance(
+						ChatInputOutputMarkdownProgressPart,
+						toolInvocation,
+						context,
+						codeBlockStartIndex,
+						createImageGenerationLabel(message),
+						toolInvocation.originMessage,
+						inputText,
+						'json',
+						undefined,
+						false
+					));
+					dom.reset(detailsContainer, details.domNode);
+				} else {
+					if (inputText !== previousInput) {
+						this.details.value.updateInput(inputText);
+					}
+					if (message !== previousMessage) {
+						this.details.value.title = createImageGenerationLabel(message);
+					}
 				}
-				if (message !== previousMessage) {
-					this.details.value.title = createImageGenerationLabel(message);
+				if (inputText !== previousInput || message !== previousMessage) {
+					previousInput = inputText;
+					previousMessage = message;
+					this._onDidChangeHeight.fire();
 				}
-			}
-			if (inputText !== previousInput || message !== previousMessage) {
-				previousInput = inputText;
-				previousMessage = message;
-				this._onDidChangeHeight.fire();
-			}
-		}));
+			})
+		);
 
 		this.setShowAnimation(showAnimation);
 	}
@@ -100,7 +104,7 @@ export class ChatImageGenerationToolProgressPart extends BaseChatToolInvocationS
 			return;
 		}
 		if (show) {
-			const animation = this.animation.value = this.instantiationService.createInstance(ChatImageGenerationProgressPart, this.toolInvocation);
+			const animation = (this.animation.value = this.instantiationService.createInstance(ChatImageGenerationProgressPart, this.toolInvocation));
 			this.domNode.appendChild(animation.domNode);
 		} else {
 			this.animation.value?.domNode.remove();
@@ -116,13 +120,10 @@ export class ChatImageGenerationProgressPart extends BaseChatToolInvocationSubPa
 	private readonly line: HTMLElement;
 	private readonly surface = this._register(new MutableDisposable<GlyphSurface>());
 
-	constructor(
-		toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized,
-		@IInstantiationService instantiationService: IInstantiationService,
-	) {
+	constructor(toolInvocation: IChatToolInvocation | IChatToolInvocationSerialized, @IInstantiationService instantiationService: IInstantiationService) {
 		super(toolInvocation);
 
-		const label = localize('chat.imageGeneration.placeholder', "Generating image");
+		const label = localize('chat.imageGeneration.placeholder', 'Generating image');
 		this.domNode = dom.$('.chat-image-generation-placeholder', { role: 'img', 'aria-label': label, 'aria-busy': 'true' });
 		this.line = dom.append(this.domNode, dom.$('.chat-image-generation-line', { 'aria-hidden': 'true' }));
 		this.surface.value = instantiationService.createInstance(GlyphSurface, this.line);

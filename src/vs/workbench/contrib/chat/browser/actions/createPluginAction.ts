@@ -34,16 +34,19 @@ const INVALID_CONSECUTIVE = /--|[.][.]/;
 
 export function validatePluginName(name: string): string | undefined {
 	if (!name) {
-		return localize('pluginNameRequired', "Plugin name is required.");
+		return localize('pluginNameRequired', 'Plugin name is required.');
 	}
 	if (name.length > 64) {
-		return localize('pluginNameTooLong', "Plugin name must be at most 64 characters.");
+		return localize('pluginNameTooLong', 'Plugin name must be at most 64 characters.');
 	}
 	if (!VALID_PLUGIN_NAME.test(name)) {
-		return localize('pluginNameInvalid', "Plugin name must contain only lowercase alphanumeric characters, hyphens, and periods, and must start and end with an alphanumeric character.");
+		return localize(
+			'pluginNameInvalid',
+			'Plugin name must contain only lowercase alphanumeric characters, hyphens, and periods, and must start and end with an alphanumeric character.'
+		);
 	}
 	if (INVALID_CONSECUTIVE.test(name)) {
-		return localize('pluginNameConsecutive', "Plugin name must not contain consecutive hyphens or periods.");
+		return localize('pluginNameConsecutive', 'Plugin name must not contain consecutive hyphens or periods.');
 	}
 	return undefined;
 }
@@ -52,7 +55,7 @@ type ResourceType = 'instruction' | 'prompt' | 'agent' | 'skill' | 'hook' | 'mcp
 
 export const enum PluginCreationFormat {
 	AgentPlugin,
-	AgentPluginWithLegacyCompatibility,
+	AgentPluginWithLegacyCompatibility
 }
 
 interface IPluginCreationFormatPick extends IQuickPickItem {
@@ -77,9 +80,7 @@ function isUserDefined(storage: PromptsStorage): boolean {
 
 function isUserDefinedMcpCollection(collection: McpCollectionDefinition): boolean {
 	const order = collection.order;
-	return order === McpCollectionSortOrder.User
-		|| order === McpCollectionSortOrder.WorkspaceFolder
-		|| order === McpCollectionSortOrder.Workspace;
+	return order === McpCollectionSortOrder.User || order === McpCollectionSortOrder.WorkspaceFolder || order === McpCollectionSortOrder.Workspace;
 }
 
 /**
@@ -107,27 +108,28 @@ export function getResourceFileName(r: IPromptPath): string {
 }
 
 class CreatePluginAction extends Action2 {
-
 	static readonly ID = 'workbench.action.chat.createPlugin';
 
 	constructor() {
 		super({
 			id: CreatePluginAction.ID,
-			title: localize2('chat.createPlugin', "Create Plugin"),
+			title: localize2('chat.createPlugin', 'Create Plugin'),
 			category: CHAT_CATEGORY,
 			f1: true,
 			precondition: ChatContextKeys.enabled,
 			icon: Codicon.save,
-			menu: [{
-				id: MenuId.ViewTitle,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.equals('view', InstalledAgentPluginsViewId),
-					ChatContextKeys.Setup.hidden.negate(),
-					ChatContextKeys.Setup.disabledInWorkspace.negate(),
-				),
-				group: 'navigation',
-				order: 2,
-			}],
+			menu: [
+				{
+					id: MenuId.ViewTitle,
+					when: ContextKeyExpr.and(
+						ContextKeyExpr.equals('view', InstalledAgentPluginsViewId),
+						ChatContextKeys.Setup.hidden.negate(),
+						ChatContextKeys.Setup.disabledInWorkspace.negate()
+					),
+					group: 'navigation',
+					order: 2
+				}
+			]
 		});
 	}
 
@@ -149,7 +151,7 @@ class CreatePluginAction extends Action2 {
 					promptsService.listPromptFiles(PromptsType.prompt, cts.token),
 					promptsService.listPromptFiles(PromptsType.agent, cts.token),
 					promptsService.listPromptFiles(PromptsType.skill, cts.token),
-					promptsService.listPromptFiles(PromptsType.hook, cts.token),
+					promptsService.listPromptFiles(PromptsType.hook, cts.token)
 				]);
 			} finally {
 				cts.dispose(true);
@@ -164,12 +166,7 @@ class CreatePluginAction extends Action2 {
 		const buildTree = (): (IGroupTreeItem | IResourceTreeItem)[] => {
 			const groups: (IGroupTreeItem | IResourceTreeItem)[] = [];
 
-			const addGroup = (
-				resources: readonly IPromptPath[],
-				resourceType: ResourceType,
-				groupLabel: string,
-				icon: ThemeIcon,
-			) => {
+			const addGroup = (resources: readonly IPromptPath[], resourceType: ResourceType, groupLabel: string, icon: ThemeIcon) => {
 				const filtered = showAll ? resources : resources.filter(r => isUserDefined(r.storage));
 				if (filtered.length === 0) {
 					return;
@@ -179,7 +176,7 @@ class CreatePluginAction extends Action2 {
 					description: r.storage,
 					resourceType,
 					promptPath: r,
-					checked: false,
+					checked: false
 				}));
 				groups.push({
 					label: groupLabel,
@@ -187,15 +184,15 @@ class CreatePluginAction extends Action2 {
 					checked: undefined,
 					collapsed: false,
 					pickable: false,
-					children,
+					children
 				});
 			};
 
-			addGroup(instructions, 'instruction', localize('instructions', "Instructions"), Codicon.book);
-			addGroup(prompts, 'prompt', localize('prompts', "Prompts"), Codicon.comment);
-			addGroup(agents, 'agent', localize('agents', "Agents"), Codicon.copilot);
-			addGroup(skills, 'skill', localize('skills', "Skills"), Codicon.lightbulb);
-			addGroup(hooks, 'hook', localize('hooks', "Hooks"), Codicon.zap);
+			addGroup(instructions, 'instruction', localize('instructions', 'Instructions'), Codicon.book);
+			addGroup(prompts, 'prompt', localize('prompts', 'Prompts'), Codicon.comment);
+			addGroup(agents, 'agent', localize('agents', 'Agents'), Codicon.copilot);
+			addGroup(skills, 'skill', localize('skills', 'Skills'), Codicon.lightbulb);
+			addGroup(hooks, 'hook', localize('hooks', 'Hooks'), Codicon.zap);
 
 			// MCP servers
 			const mcpChildren: IResourceTreeItem[] = [];
@@ -210,18 +207,18 @@ class CreatePluginAction extends Action2 {
 						description: collection.label,
 						resourceType: 'mcp',
 						mcpServer: { collection, definition: def },
-						checked: false,
+						checked: false
 					});
 				}
 			}
 			if (mcpChildren.length > 0) {
 				groups.push({
-					label: localize('mcpServers', "MCP Servers"),
+					label: localize('mcpServers', 'MCP Servers'),
 					iconClass: ThemeIcon.asClassName(Codicon.mcp),
 					checked: undefined,
 					collapsed: false,
 					pickable: false,
-					children: mcpChildren,
+					children: mcpChildren
 				});
 			}
 
@@ -231,31 +228,40 @@ class CreatePluginAction extends Action2 {
 		// Step 3: Show QuickTree for multi-select with groupings
 		const disposables = new DisposableStore();
 		const tree = disposables.add(quickInputService.createQuickTree<IGroupTreeItem | IResourceTreeItem>());
-		tree.placeholder = localize('selectResources', "Select resources to include in the plugin");
+		tree.placeholder = localize('selectResources', 'Select resources to include in the plugin');
 		tree.matchOnDescription = true;
 		tree.matchOnLabel = true;
 		tree.sortByLabel = false;
-		tree.title = localize('createPluginTitle', "Create Plugin");
+		tree.title = localize('createPluginTitle', 'Create Plugin');
 		tree.setItemTree(buildTree());
 
-		const toggleButton: IQuickInputButton = { iconClass: ThemeIcon.asClassName(Codicon.filter), tooltip: localize('showAll', "Show Built-in, Extension, and Plugin Resources") };
+		const toggleButton: IQuickInputButton = {
+			iconClass: ThemeIcon.asClassName(Codicon.filter),
+			tooltip: localize('showAll', 'Show Built-in, Extension, and Plugin Resources')
+		};
 		tree.buttons = [toggleButton];
 
-		disposables.add(tree.onDidTriggerButton((button: IQuickInputButton) => {
-			if (button === toggleButton) {
-				showAll = !showAll;
-				tree.setItemTree(buildTree());
-			}
-		}));
+		disposables.add(
+			tree.onDidTriggerButton((button: IQuickInputButton) => {
+				if (button === toggleButton) {
+					showAll = !showAll;
+					tree.setItemTree(buildTree());
+				}
+			})
+		);
 
 		const selectedItems = await new Promise<readonly (IGroupTreeItem | IResourceTreeItem)[] | undefined>(resolve => {
-			disposables.add(tree.onDidAccept(() => {
-				resolve(tree.checkedLeafItems);
-				tree.hide();
-			}));
-			disposables.add(tree.onDidHide(() => {
-				resolve(undefined);
-			}));
+			disposables.add(
+				tree.onDidAccept(() => {
+					resolve(tree.checkedLeafItems);
+					tree.hide();
+				})
+			);
+			disposables.add(
+				tree.onDidHide(() => {
+					resolve(undefined);
+				})
+			);
 			tree.show();
 		});
 
@@ -268,21 +274,24 @@ class CreatePluginAction extends Action2 {
 		const selected = selectedItems.filter((i): i is IResourceTreeItem => !!i.resourceType);
 
 		// Step 4: Ask which plugin format to create
-		const formatPick = await quickInputService.pick<IPluginCreationFormatPick>([
+		const formatPick = await quickInputService.pick<IPluginCreationFormatPick>(
+			[
+				{
+					label: localize('agentPluginFormat', 'Agent Plugin'),
+					description: localize('agentPluginFormatDescription', 'Standard plugin format'),
+					format: PluginCreationFormat.AgentPlugin
+				},
+				{
+					label: localize('agentPluginLegacyCompatibilityFormat', 'Open Plugin (Legacy Compatibility)'),
+					description: localize('agentPluginLegacyCompatibilityFormatDescription', 'Also supports older clients'),
+					format: PluginCreationFormat.AgentPluginWithLegacyCompatibility
+				}
+			],
 			{
-				label: localize('agentPluginFormat', "Agent Plugin"),
-				description: localize('agentPluginFormatDescription', "Standard plugin format"),
-				format: PluginCreationFormat.AgentPlugin,
-			},
-			{
-				label: localize('agentPluginLegacyCompatibilityFormat', "Open Plugin (Legacy Compatibility)"),
-				description: localize('agentPluginLegacyCompatibilityFormatDescription', "Also supports older clients"),
-				format: PluginCreationFormat.AgentPluginWithLegacyCompatibility,
-			},
-		], {
-			title: localize('selectPluginFormatTitle', "Select Plugin Format"),
-			placeHolder: localize('selectPluginFormatPlaceholder', "Select how the plugin should be created"),
-		});
+				title: localize('selectPluginFormatTitle', 'Select Plugin Format'),
+				placeHolder: localize('selectPluginFormatPlaceholder', 'Select how the plugin should be created')
+			}
+		);
 
 		if (!formatPick) {
 			return;
@@ -290,9 +299,9 @@ class CreatePluginAction extends Action2 {
 
 		// Step 5: Ask for plugin name
 		const pluginName = await quickInputService.input({
-			prompt: localize('pluginNamePrompt', "Enter a name for the plugin"),
+			prompt: localize('pluginNamePrompt', 'Enter a name for the plugin'),
 			placeHolder: 'my-plugin',
-			validateInput: async (value: string) => validatePluginName(value),
+			validateInput: async (value: string) => validatePluginName(value)
 		});
 
 		if (!pluginName) {
@@ -304,8 +313,8 @@ class CreatePluginAction extends Action2 {
 			canSelectFiles: false,
 			canSelectFolders: true,
 			canSelectMany: false,
-			title: localize('selectPluginLocation', "Select Plugin Save Location"),
-			openLabel: localize('selectFolder', "Select Folder"),
+			title: localize('selectPluginLocation', 'Select Plugin Save Location'),
+			openLabel: localize('selectFolder', 'Select Folder')
 		});
 
 		if (!folderUris || folderUris.length === 0) {
@@ -317,7 +326,9 @@ class CreatePluginAction extends Action2 {
 
 		// Check if plugin directory already exists
 		if (await fileService.exists(pluginRoot)) {
-			notificationService.error(localize('pluginExists', "A directory named '{0}' already exists at this location. Please choose a different name or location.", pluginName));
+			notificationService.error(
+				localize('pluginExists', "A directory named '{0}' already exists at this location. Please choose a different name or location.", pluginName)
+			);
 			return;
 		}
 
@@ -336,9 +347,8 @@ class CreatePluginAction extends Action2 {
 			}
 
 			notificationService.info(localize('pluginCreated', "Plugin '{0}' created successfully.", pluginName));
-
 		} catch (err) {
-			notificationService.error(localize('pluginCreateError', "Failed to create plugin: {0}", String(err)));
+			notificationService.error(localize('pluginCreateError', 'Failed to create plugin: {0}', String(err)));
 		}
 	}
 }
@@ -351,7 +361,7 @@ export async function writePluginToDisk(
 	pluginRoot: URI,
 	pluginName: string,
 	selected: readonly IResourceTreeItem[],
-	format: PluginCreationFormat = PluginCreationFormat.AgentPlugin,
+	format: PluginCreationFormat = PluginCreationFormat.AgentPlugin
 ): Promise<void> {
 	const byType = {
 		instruction: selected.filter(i => i.resourceType === 'instruction'),
@@ -359,7 +369,7 @@ export async function writePluginToDisk(
 		agent: selected.filter(i => i.resourceType === 'agent'),
 		skill: selected.filter(i => i.resourceType === 'skill'),
 		hook: selected.filter(i => i.resourceType === 'hook'),
-		mcp: selected.filter(i => i.resourceType === 'mcp'),
+		mcp: selected.filter(i => i.resourceType === 'mcp')
 	};
 	const mcpServers: Record<string, object> = {};
 	for (const item of byType.mcp) {
@@ -375,17 +385,26 @@ export async function writePluginToDisk(
 		$schema: AGENT_PLUGIN_SCHEMA,
 		name: pluginName,
 		version: '1.0.0',
-		description: '',
+		description: ''
 	};
 	await fileService.writeFile(joinPath(pluginRoot, 'plugin.json'), VSBuffer.fromString(JSON.stringify(manifest, null, '\t')));
 	if (format === PluginCreationFormat.AgentPluginWithLegacyCompatibility) {
 		const legacyManifestDir = joinPath(pluginRoot, '.plugin');
 		await fileService.createFolder(legacyManifestDir);
-		await fileService.writeFile(joinPath(legacyManifestDir, 'plugin.json'), VSBuffer.fromString(JSON.stringify({
-			name: pluginName,
-			version: '1.0.0',
-			description: '',
-		}, null, '\t')));
+		await fileService.writeFile(
+			joinPath(legacyManifestDir, 'plugin.json'),
+			VSBuffer.fromString(
+				JSON.stringify(
+					{
+						name: pluginName,
+						version: '1.0.0',
+						description: ''
+					},
+					null,
+					'\t'
+				)
+			)
+		);
 	}
 
 	const copilotExtensionDir = joinPath(pluginRoot, 'com.github.copilot');
@@ -401,9 +420,7 @@ export async function writePluginToDisk(
 				continue;
 			}
 			const name = getResourceFileName(item.promptPath);
-			const fileName = name.endsWith('.instructions.md') || name.endsWith('.mdc') || name.endsWith('.md')
-				? name
-				: name + '.instructions.md';
+			const fileName = name.endsWith('.instructions.md') || name.endsWith('.mdc') || name.endsWith('.md') ? name : name + '.instructions.md';
 			const content = await fileService.readFile(item.promptPath.uri);
 			await Promise.all(rulesDirs.map(dir => fileService.writeFile(joinPath(dir, fileName), content.value)));
 		}
@@ -504,10 +521,7 @@ export async function writePluginToDisk(
 
 	if (Object.keys(mcpServers).length > 0) {
 		const mcpJson = { $schema: AGENT_PLUGIN_MCP_SCHEMA, mcpServers };
-		await fileService.writeFile(
-			joinPath(pluginRoot, 'mcp.json'),
-			VSBuffer.fromString(JSON.stringify(mcpJson, null, '\t'))
-		);
+		await fileService.writeFile(joinPath(pluginRoot, 'mcp.json'), VSBuffer.fromString(JSON.stringify(mcpJson, null, '\t')));
 		if (format === PluginCreationFormat.AgentPluginWithLegacyCompatibility) {
 			const legacyMcpServers: Record<string, object> = {};
 			for (const item of byType.mcp) {
@@ -516,10 +530,7 @@ export async function writePluginToDisk(
 					legacyMcpServers[definition.label] = serializeLegacyMcpLaunch(definition.launch, definition.label);
 				}
 			}
-			await fileService.writeFile(
-				joinPath(pluginRoot, '.mcp.json'),
-				VSBuffer.fromString(JSON.stringify({ mcpServers: legacyMcpServers }, null, '\t'))
-			);
+			await fileService.writeFile(joinPath(pluginRoot, '.mcp.json'), VSBuffer.fromString(JSON.stringify({ mcpServers: legacyMcpServers }, null, '\t')));
 		}
 	}
 }
@@ -553,28 +564,54 @@ export function serializeHookCommand(cmd: Record<string, unknown>): Record<strin
 export function serializeMcpLaunch(launch: McpServerDefinition['launch'], serverLabel = ''): object {
 	if (launch.type === McpServerTransportType.Stdio) {
 		if (!isPortableMcpCommand(launch.command)) {
-			throw new Error(localize('pluginMcpCommandNotPortable', "MCP server '{0}' cannot be exported because its command is not a bare executable name or a plugin-relative path.", serverLabel));
+			throw new Error(
+				localize(
+					'pluginMcpCommandNotPortable',
+					"MCP server '{0}' cannot be exported because its command is not a bare executable name or a plugin-relative path.",
+					serverLabel
+				)
+			);
 		}
 
 		if (launch.cwd && !isPortableMcpWorkingDirectory(launch.cwd)) {
-			throw new Error(localize('pluginMcpCwdNotPortable', "MCP server '{0}' cannot be exported because its working directory is not plugin-relative.", serverLabel));
+			throw new Error(
+				localize('pluginMcpCwdNotPortable', "MCP server '{0}' cannot be exported because its working directory is not plugin-relative.", serverLabel)
+			);
 		}
 		if (launch.envFile) {
-			throw new Error(localize('pluginMcpEnvFileNotPortable', "MCP server '{0}' cannot be exported because Agent Plugins do not support environment files.", serverLabel));
+			throw new Error(
+				localize(
+					'pluginMcpEnvFileNotPortable',
+					"MCP server '{0}' cannot be exported because Agent Plugins do not support environment files.",
+					serverLabel
+				)
+			);
 		}
 		if (launch.sandbox) {
-			throw new Error(localize('pluginMcpSandboxNotPortable', "MCP server '{0}' cannot be exported because Agent Plugins do not support sandbox configuration.", serverLabel));
+			throw new Error(
+				localize(
+					'pluginMcpSandboxNotPortable',
+					"MCP server '{0}' cannot be exported because Agent Plugins do not support sandbox configuration.",
+					serverLabel
+				)
+			);
 		}
 		const env: Record<string, string> = {};
 		for (const [key, value] of Object.entries(launch.env)) {
 			if (typeof value !== 'string' || key.toUpperCase() === 'PLUGIN_ROOT' || key.toUpperCase() === 'PLUGIN_DATA') {
-				throw new Error(localize('pluginMcpEnvNotPortable', "MCP server '{0}' cannot be exported because its environment contains values that Agent Plugins do not support.", serverLabel));
+				throw new Error(
+					localize(
+						'pluginMcpEnvNotPortable',
+						"MCP server '{0}' cannot be exported because its environment contains values that Agent Plugins do not support.",
+						serverLabel
+					)
+				);
 			}
 			env[key] = value;
 		}
 		const result: Record<string, unknown> = {
 			type: 'stdio',
-			command: launch.command,
+			command: launch.command
 		};
 		if (launch.args.length > 0) {
 			result.args = [...launch.args];
@@ -588,11 +625,17 @@ export function serializeMcpLaunch(launch: McpServerDefinition['launch'], server
 		return result;
 	} else {
 		if (launch.headers.length > 0) {
-			throw new Error(localize('pluginMcpHeadersNotPortable', "MCP server '{0}' cannot be exported because portable plugins cannot include HTTP headers.", serverLabel));
+			throw new Error(
+				localize(
+					'pluginMcpHeadersNotPortable',
+					"MCP server '{0}' cannot be exported because portable plugins cannot include HTTP headers.",
+					serverLabel
+				)
+			);
 		}
 		const result: Record<string, unknown> = {
 			type: launch.transport ?? 'streamable-http',
-			url: launch.uri.toString(true),
+			url: launch.uri.toString(true)
 		};
 		return result;
 	}
@@ -606,7 +649,7 @@ export function serializeLegacyMcpLaunch(launch: McpServerDefinition['launch'], 
 	return {
 		type: 'http',
 		...(launch.transport === 'sse' ? { transport: 'sse' } : {}),
-		url: launch.uri.toString(true),
+		url: launch.uri.toString(true)
 	};
 }
 
@@ -669,10 +712,7 @@ export async function copyDirectory(fileService: IFileService, source: URI, targ
 	}
 }
 
-const MARKETPLACE_PATHS = [
-	'marketplace.json',
-	'.plugin/marketplace.json',
-];
+const MARKETPLACE_PATHS = ['marketplace.json', '.plugin/marketplace.json'];
 
 export async function updateMarketplaceIfNeeded(fileService: IFileService, targetDir: URI, pluginName: string): Promise<void> {
 	for (const relPath of MARKETPLACE_PATHS) {
@@ -695,13 +735,10 @@ export async function updateMarketplaceIfNeeded(fileService: IFileService, targe
 
 					plugins.push({
 						name: pluginName,
-						source: `./${pluginName}/`,
+						source: `./${pluginName}/`
 					});
 
-					await fileService.writeFile(
-						marketplaceUri,
-						VSBuffer.fromString(JSON.stringify(marketplace, null, '\t'))
-					);
+					await fileService.writeFile(marketplaceUri, VSBuffer.fromString(JSON.stringify(marketplace, null, '\t')));
 				}
 			} catch {
 				// Skip if marketplace.json is unparseable

@@ -26,11 +26,10 @@ export interface IMarkdownString {
 
 export const enum MarkdownStringTextNewlineStyle {
 	Paragraph = 0,
-	Break = 1,
+	Break = 1
 }
 
 export class MarkdownString implements IMarkdownString {
-
 	public value: string;
 	public isTrusted?: boolean | MarkdownStringTrustedOptions;
 	public supportThemeIcons?: boolean;
@@ -48,7 +47,9 @@ export class MarkdownString implements IMarkdownString {
 
 	constructor(
 		value: string = '',
-		isTrustedOrOptions: boolean | { isTrusted?: boolean | MarkdownStringTrustedOptions; supportThemeIcons?: boolean; supportHtml?: boolean; supportAlertSyntax?: boolean } = false,
+		isTrustedOrOptions:
+			| boolean
+			| { isTrusted?: boolean | MarkdownStringTrustedOptions; supportThemeIcons?: boolean; supportHtml?: boolean; supportAlertSyntax?: boolean } = false
 	) {
 		this.value = value;
 		if (typeof this.value !== 'string') {
@@ -60,8 +61,7 @@ export class MarkdownString implements IMarkdownString {
 			this.supportThemeIcons = false;
 			this.supportHtml = false;
 			this.supportAlertSyntax = false;
-		}
-		else {
+		} else {
 			this.isTrusted = isTrustedOrOptions.isTrusted ?? undefined;
 			this.supportThemeIcons = isTrustedOrOptions.supportThemeIcons ?? false;
 			this.supportHtml = isTrustedOrOptions.supportHtml ?? false;
@@ -131,9 +131,7 @@ export class MarkdownString implements IMarkdownString {
  * which would end the destination, are percent-encoded and Markdown syntax is backslash-escaped.
  */
 function escapeMarkdownLinkDestination(target: string): string {
-	return target
-		.replace(/[\s\x00-\x1f\x7f]/g, ch => encodeURIComponent(ch))
-		.replace(/[\\()<>]/g, '\\$&');
+	return target.replace(/[\s\x00-\x1f\x7f]/g, ch => encodeURIComponent(ch)).replace(/[\\()<>]/g, '\\$&');
 }
 
 /**
@@ -164,10 +162,14 @@ export function isMarkdownString(thing: unknown): thing is IMarkdownString {
 	if (thing instanceof MarkdownString) {
 		return true;
 	} else if (thing && typeof thing === 'object') {
-		return typeof (<IMarkdownString>thing).value === 'string'
-			&& (typeof (<IMarkdownString>thing).isTrusted === 'boolean' || typeof (<IMarkdownString>thing).isTrusted === 'object' || (<IMarkdownString>thing).isTrusted === undefined)
-			&& (typeof (<IMarkdownString>thing).supportThemeIcons === 'boolean' || (<IMarkdownString>thing).supportThemeIcons === undefined)
-			&& (typeof (<IMarkdownString>thing).supportAlertSyntax === 'boolean' || (<IMarkdownString>thing).supportAlertSyntax === undefined);
+		return (
+			typeof (<IMarkdownString>thing).value === 'string' &&
+			(typeof (<IMarkdownString>thing).isTrusted === 'boolean' ||
+				typeof (<IMarkdownString>thing).isTrusted === 'object' ||
+				(<IMarkdownString>thing).isTrusted === undefined) &&
+			(typeof (<IMarkdownString>thing).supportThemeIcons === 'boolean' || (<IMarkdownString>thing).supportThemeIcons === undefined) &&
+			(typeof (<IMarkdownString>thing).supportAlertSyntax === 'boolean' || (<IMarkdownString>thing).supportAlertSyntax === undefined)
+		);
 	}
 	return false;
 }
@@ -178,12 +180,14 @@ export function markdownStringEqual(a: IMarkdownString, b: IMarkdownString): boo
 	} else if (!a || !b) {
 		return false;
 	} else {
-		return a.value === b.value
-			&& a.isTrusted === b.isTrusted
-			&& a.supportThemeIcons === b.supportThemeIcons
-			&& a.supportHtml === b.supportHtml
-			&& a.supportAlertSyntax === b.supportAlertSyntax
-			&& (a.baseUri === b.baseUri || !!a.baseUri && !!b.baseUri && isEqual(URI.from(a.baseUri), URI.from(b.baseUri)));
+		return (
+			a.value === b.value &&
+			a.isTrusted === b.isTrusted &&
+			a.supportThemeIcons === b.supportThemeIcons &&
+			a.supportHtml === b.supportHtml &&
+			a.supportAlertSyntax === b.supportAlertSyntax &&
+			(a.baseUri === b.baseUri || (!!a.baseUri && !!b.baseUri && isEqual(URI.from(a.baseUri), URI.from(b.baseUri))))
+		);
 	}
 }
 
@@ -222,9 +226,7 @@ export function escapeMarkdownLinkLabel(text: string): string {
  * are replaced with spaces, because an empty line would end the paragraph and with it the link.
  */
 export function escapeMarkdownLinkText(text: string): string {
-	return text
-		.replace(/\r\n|[\r\n]/g, ' ')
-		.replace(/[!-/:-@[-`{-~]/g, '\\$&'); // CodeQL [SM02383] All ASCII punctuation, including the backslash, is escaped
+	return text.replace(/\r\n|[\r\n]/g, ' ').replace(/[!-/:-@[-`{-~]/g, '\\$&'); // CodeQL [SM02383] All ASCII punctuation, including the backslash, is escaped
 }
 
 /**
@@ -235,18 +237,11 @@ export function escapeMarkdownLinkText(text: string): string {
  * @see https://github.com/microsoft/vscode/issues/193746
  */
 export function appendEscapedMarkdownCodeBlockFence(code: string, langId: string) {
-	const longestFenceLength =
-		code.match(/^ {0,3}`+/gm)?.reduce((longest, fence) => Math.max(longest, fence.trimStart().length), 0) ??
-		0;
-	const desiredFenceLength =
-		longestFenceLength >= 3 ? longestFenceLength + 1 : 3;
+	const longestFenceLength = code.match(/^ {0,3}`+/gm)?.reduce((longest, fence) => Math.max(longest, fence.trimStart().length), 0) ?? 0;
+	const desiredFenceLength = longestFenceLength >= 3 ? longestFenceLength + 1 : 3;
 
 	// the markdown result
-	return [
-		`${'`'.repeat(desiredFenceLength)}${langId}`,
-		code,
-		`${'`'.repeat(desiredFenceLength)}`,
-	].join('\n');
+	return [`${'`'.repeat(desiredFenceLength)}${langId}`, code, `${'`'.repeat(desiredFenceLength)}`].join('\n');
 }
 
 /**
@@ -329,7 +324,7 @@ export function createCommandUri(commandId: string, ...commandArgs: unknown[]): 
 	return URI.from({
 		scheme: Schemas.command,
 		path: commandId,
-		query: commandArgs.length ? encodeURIComponent(JSON.stringify(commandArgs)) : undefined,
+		query: commandArgs.length ? encodeURIComponent(JSON.stringify(commandArgs)) : undefined
 	});
 }
 
@@ -350,8 +345,7 @@ const absolutePath = /^(?:[/\\]|[a-z]:[/\\])/i;
 /** Whether a target still resolves once content is copied into another application. */
 export function isPortableLinkTarget(target: string): boolean {
 	const trimmed = target.trim();
-	return matchesSomeScheme(trimmed, Schemas.http, Schemas.https, Schemas.mailto)
-		&& !placeholderAuthority.test(trimmed);
+	return matchesSomeScheme(trimmed, Schemas.http, Schemas.https, Schemas.mailto) && !placeholderAuthority.test(trimmed);
 }
 
 /**
@@ -361,6 +355,5 @@ export function isPortableLinkTarget(target: string): boolean {
  */
 export function isPortableMarkdownTarget(target: string): boolean {
 	const trimmed = target.trim();
-	return isPortableLinkTarget(trimmed)
-		|| (!!trimmed && !/^[a-z][a-z0-9.+-]*:/i.test(trimmed) && !absolutePath.test(trimmed));
+	return isPortableLinkTarget(trimmed) || (!!trimmed && !/^[a-z][a-z0-9.+-]*:/i.test(trimmed) && !absolutePath.test(trimmed));
 }

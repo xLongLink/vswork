@@ -11,9 +11,7 @@ import { IBoundarySashes } from '../../../base/browser/ui/sash/sash.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
 
 suite('Viewlets', () => {
-
 	class TestViewlet extends PaneComposite {
-
 		constructor() {
 			super('id', null!, null!, null!, null!, null!, null!, null!);
 		}
@@ -26,7 +24,9 @@ suite('Viewlets', () => {
 			throw new Error('Method not implemented.');
 		}
 
-		protected override createViewPaneContainer() { return null!; }
+		protected override createViewPaneContainer() {
+			return null!;
+		}
 	}
 
 	test('ViewletDescriptor API', function () {

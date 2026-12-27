@@ -9,7 +9,18 @@ import { Disposable } from '../../../../base/common/lifecycle.js';
 import { URI } from '../../../../base/common/uri.js';
 import { generateUuid } from '../../../../base/common/uuid.js';
 import { IStorageService } from '../../../../platform/storage/common/storage.js';
-import { AiTool, AiToolEvidenceTable, AiToolSessionTable, AiToolSignal, allAiTools, IAiToolEvidence, IAiToolSnapshot, IAiToolUsageObservations, IAuthoredCharacters, isAccumulatedAiToolSignal } from './aiToolUsage.js';
+import {
+	AiTool,
+	AiToolEvidenceTable,
+	AiToolSessionTable,
+	AiToolSignal,
+	allAiTools,
+	IAiToolEvidence,
+	IAiToolSnapshot,
+	IAiToolUsageObservations,
+	IAuthoredCharacters,
+	isAccumulatedAiToolSignal
+} from './aiToolUsage.js';
 
 const PERIOD_STORAGE_KEY = 'aiToolUsage.period';
 const PERIOD_VERSION = 1;
@@ -94,7 +105,7 @@ function emptyPeriod(start: number, previous?: IStoredAiToolUsagePeriod): IStore
 		sessions: {},
 		authoredCharacters: emptyCharacters,
 		externalChangeBursts: 0,
-		diffViews: 0,
+		diffViews: 0
 	};
 }
 
@@ -104,7 +115,13 @@ function isCount(value: unknown): value is number {
 
 function isCountedBurst(value: unknown): value is ICountedExternalChangeBurst {
 	const burst = value as Partial<ICountedExternalChangeBurst> | null;
-	return !!burst && typeof burst.window === 'string' && isCount(burst.time) && Array.isArray(burst.fileKeys) && burst.fileKeys.every(key => typeof key === 'number');
+	return (
+		!!burst &&
+		typeof burst.window === 'string' &&
+		isCount(burst.time) &&
+		Array.isArray(burst.fileKeys) &&
+		burst.fileKeys.every(key => typeof key === 'number')
+	);
 }
 
 function isDiffView(value: unknown): value is IDiffView {
@@ -134,7 +151,7 @@ function mergeAiToolUsageDelta(period: IStoredAiToolUsagePeriod, delta: IAiToolU
 		if (!(strength >= 1)) {
 			return;
 		}
-		const signals = evidence[tool] ??= {};
+		const signals = (evidence[tool] ??= {});
 		const current = signals[signal] ?? 0;
 		signals[signal] = isAccumulatedAiToolSignal(signal) ? current + strength : Math.max(current, strength);
 	};
@@ -172,10 +189,10 @@ function mergeAiToolUsageDelta(period: IStoredAiToolUsagePeriod, delta: IAiToolU
 		authoredCharacters: {
 			user: period.authoredCharacters.user + delta.authoredCharacters.user,
 			ai: period.authoredCharacters.ai + delta.authoredCharacters.ai,
-			external: period.authoredCharacters.external + delta.authoredCharacters.external,
+			external: period.authoredCharacters.external + delta.authoredCharacters.external
 		},
 		externalChangeBursts,
-		diffViews,
+		diffViews
 	};
 }
 
@@ -208,10 +225,10 @@ function parsePeriod(raw: string | undefined): IStoredAiToolUsagePeriod | undefi
 			authoredCharacters: {
 				user: isCount(characters?.user) ? characters.user : 0,
 				ai: isCount(characters?.ai) ? characters.ai : 0,
-				external: isCount(characters?.external) ? characters.external : 0,
+				external: isCount(characters?.external) ? characters.external : 0
 			},
 			externalChangeBursts: isCount(value.externalChangeBursts) ? value.externalChangeBursts : 0,
-			diffViews: isCount(value.diffViews) ? value.diffViews : 0,
+			diffViews: isCount(value.diffViews) ? value.diffViews : 0
 		};
 	} catch {
 		return undefined;
@@ -227,7 +244,6 @@ function parsePeriod(raw: string | undefined): IStoredAiToolUsagePeriod | undefi
  * only while usage telemetry is on, see {@link setRecording}.
  */
 export class AiToolUsagePeriod extends Disposable {
-
 	private readonly _window = generateUuid();
 	private _recording = false;
 	private _evidence: IAiToolEvidence[] = [];
@@ -243,7 +259,7 @@ export class AiToolUsagePeriod extends Disposable {
 
 	constructor(
 		private readonly _now: () => number,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super();
 	}
@@ -297,7 +313,7 @@ export class AiToolUsagePeriod extends Disposable {
 		this._characters = {
 			user: this._characters.user + Math.max(0, characters.user),
 			ai: this._characters.ai + Math.max(0, characters.ai),
-			external: this._characters.external + Math.max(0, characters.external),
+			external: this._characters.external + Math.max(0, characters.external)
 		};
 		this._scheduleFlush();
 	}
@@ -310,7 +326,9 @@ export class AiToolUsagePeriod extends Disposable {
 		if (!this._recording) {
 			return;
 		}
-		const fileKeys = Array.from(files).slice(0, MAX_BURST_FILE_KEYS).map(file => hash(file.toString()));
+		const fileKeys = Array.from(files)
+			.slice(0, MAX_BURST_FILE_KEYS)
+			.map(file => hash(file.toString()));
 		this._bursts.push({ tools: [...tools], fileKeys, time });
 		this._scheduleFlush();
 	}
@@ -375,7 +393,9 @@ export class AiToolUsagePeriod extends Disposable {
 	async takeDueReport(): Promise<IAiToolUsageObservations | undefined> {
 		await this.flush();
 		return this._sequencer.queue(async () => {
-			const ended = await this._replaceShared((period, now) => !period.paused && isAiToolUsageReportDue(now, period.start) ? emptyPeriod(now, period) : undefined);
+			const ended = await this._replaceShared((period, now) =>
+				!period.paused && isAiToolUsageReportDue(now, period.start) ? emptyPeriod(now, period) : undefined
+			);
 			return ended && toObservations(ended.replaced, ended.now);
 		});
 	}
@@ -399,7 +419,15 @@ export class AiToolUsagePeriod extends Disposable {
 				return;
 			}
 			// A rejected swap may still have been written, so its observations are not restored.
-			if ((await this._storageService.compareAndSwapApplicationSharedValue(PERIOD_STORAGE_KEY, shared.raw, JSON.stringify(mergeAiToolUsageDelta(shared.period, delta, this._window, this._now())))).swapped) {
+			if (
+				(
+					await this._storageService.compareAndSwapApplicationSharedValue(
+						PERIOD_STORAGE_KEY,
+						shared.raw,
+						JSON.stringify(mergeAiToolUsageDelta(shared.period, delta, this._window, this._now()))
+					)
+				).swapped
+			) {
 				return;
 			}
 		}
@@ -410,7 +438,9 @@ export class AiToolUsagePeriod extends Disposable {
 	 * Atomically replaces the shared period with what `update` returns, unless it returns `undefined`.
 	 * @returns The replaced period and when it was replaced, or `undefined` when nothing was replaced.
 	 */
-	private async _replaceShared(update: (period: IStoredAiToolUsagePeriod, now: number) => IStoredAiToolUsagePeriod | undefined): Promise<{ readonly replaced: IStoredAiToolUsagePeriod; readonly now: number } | undefined> {
+	private async _replaceShared(
+		update: (period: IStoredAiToolUsagePeriod, now: number) => IStoredAiToolUsagePeriod | undefined
+	): Promise<{ readonly replaced: IStoredAiToolUsagePeriod; readonly now: number } | undefined> {
 		for (let attempt = 0; attempt < MAX_SWAP_ATTEMPTS; attempt++) {
 			const { raw, period } = await this._readShared();
 			const now = this._now();
@@ -442,15 +472,21 @@ export class AiToolUsagePeriod extends Disposable {
 			sessions: this._sessions,
 			authoredCharacters: this._characters,
 			bursts: this._bursts,
-			diffs: this._diffs,
+			diffs: this._diffs
 		};
 		this._evidence = [];
 		this._sessions = undefined;
 		this._characters = emptyCharacters;
 		this._bursts = [];
 		this._diffs = [];
-		const isEmpty = !delta.evidence.length && !delta.sessions && !delta.bursts.length && !delta.diffs.length
-			&& !delta.authoredCharacters.user && !delta.authoredCharacters.ai && !delta.authoredCharacters.external;
+		const isEmpty =
+			!delta.evidence.length &&
+			!delta.sessions &&
+			!delta.bursts.length &&
+			!delta.diffs.length &&
+			!delta.authoredCharacters.user &&
+			!delta.authoredCharacters.ai &&
+			!delta.authoredCharacters.external;
 		return isEmpty ? undefined : delta;
 	}
 
@@ -476,6 +512,6 @@ function toObservations(period: IStoredAiToolUsagePeriod, end: number): IAiToolU
 		sessions: period.sessions,
 		authoredCharacters: period.authoredCharacters,
 		externalChangeBursts: period.externalChangeBursts,
-		diffViews: period.diffViews,
+		diffViews: period.diffViews
 	};
 }

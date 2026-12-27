@@ -11,7 +11,13 @@ import { Timeline, TimelineItem, TimelineOptions, TimelineTriggerKind } from '..
 import { IDisposable, toDisposable, DisposableStore } from '../../../base/common/lifecycle.js';
 import { CancellationToken } from '../../../base/common/cancellation.js';
 import { CommandsConverter, ExtHostCommands } from './extHostCommands.js';
-import { ThemeColor, ThemeIcon, MarkdownString as MarkdownStringType, TimelineItem as TimelineItemType, TimelineTriggerKind as TimelineTriggerKindType } from './extHostTypes.js';
+import {
+	ThemeColor,
+	ThemeIcon,
+	MarkdownString as MarkdownStringType,
+	TimelineItem as TimelineItemType,
+	TimelineTriggerKind as TimelineTriggerKindType
+} from './extHostTypes.js';
 import { MarkdownString } from './extHostTypeConverters.js';
 import { ExtensionIdentifier, IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
 import { MarshalledId } from '../../../base/common/marshallingIds.js';
@@ -50,8 +56,8 @@ class TimelineProviderRegistration implements IDisposable {
 		readonly id: string,
 		readonly extension: ExtensionIdentifier,
 		private readonly _provide: (uri: URI | undefined, options: vscode.TimelineOptions, token: CancellationToken) => vscode.ProviderResult<vscode.Timeline>,
-		private readonly _commandConverter: CommandsConverter,
-	) { }
+		private readonly _commandConverter: CommandsConverter
+	) {}
 
 	async provideTimeline(uri: URI | undefined, options: TimelineOptions, token: CancellationToken): Promise<Timeline | undefined> {
 		if (options.resetCache) {
@@ -61,11 +67,15 @@ class TimelineProviderRegistration implements IDisposable {
 			this._itemsByUri.clear();
 		}
 
-		const result = await this._provide(uri, {
-			cursor: options.cursor,
-			limit: options.limit,
-			triggerKind: options.triggerKind === TimelineTriggerKind.Invoke ? TimelineTriggerKindType.Invoke : TimelineTriggerKindType.Automatic,
-		}, token);
+		const result = await this._provide(
+			uri,
+			{
+				cursor: options.cursor,
+				limit: options.limit,
+				triggerKind: options.triggerKind === TimelineTriggerKind.Invoke ? TimelineTriggerKindType.Invoke : TimelineTriggerKindType.Automatic
+			},
+			token
+		);
 		if (this._disposed || result === undefined || result === null) {
 			return undefined;
 		}
@@ -102,12 +112,10 @@ class TimelineProviderRegistration implements IDisposable {
 		if (iconPath) {
 			if (iconPath instanceof ThemeIcon) {
 				themeIcon = { id: iconPath.id, color: iconPath.color };
-			}
-			else if (URI.isUri(iconPath)) {
+			} else if (URI.isUri(iconPath)) {
 				icon = iconPath;
 				iconDark = iconPath;
-			}
-			else {
+			} else {
 				({ light: icon, dark: iconDark } = iconPath as { light: URI; dark: URI });
 			}
 		}
@@ -115,8 +123,7 @@ class TimelineProviderRegistration implements IDisposable {
 		let tooltip;
 		if (MarkdownStringType.isMarkdownString(item.tooltip)) {
 			tooltip = MarkdownString.from(item.tooltip);
-		}
-		else if (isString(item.tooltip)) {
+		} else if (isString(item.tooltip)) {
 			tooltip = item.tooltip;
 		}
 
@@ -134,7 +141,7 @@ class TimelineProviderRegistration implements IDisposable {
 			themeIcon,
 			command: item.command ? this._commandConverter.toInternal(item.command, this._commandDisposables) : undefined,
 			contextValue: item.contextValue,
-			resourceUri: item.resourceUri,
+			resourceUri: item.resourceUri
 		};
 	}
 
@@ -153,10 +160,7 @@ export class ExtHostTimeline implements IExtHostTimeline {
 	private readonly _providers = new Map<string, TimelineProviderRegistration>();
 	private readonly _workspaceProviders = new Map<string, TimelineProviderRegistration>();
 
-	constructor(
-		mainContext: IMainContext,
-		commands: ExtHostCommands,
-	) {
+	constructor(mainContext: IMainContext, commands: ExtHostCommands) {
 		this._proxy = mainContext.getProxy(MainContext.MainThreadTimeline);
 
 		commands.registerArgumentProcessor({
@@ -181,10 +185,22 @@ export class ExtHostTimeline implements IExtHostTimeline {
 		return registration?.provideTimeline(URI.revive(uri), options, token);
 	}
 
-	registerTimelineProvider(id: string, label: string, scheme: string | readonly string[], provider: vscode.TimelineProvider, extension: ExtensionIdentifier, commandConverter: CommandsConverter): IDisposable {
+	registerTimelineProvider(
+		id: string,
+		label: string,
+		scheme: string | readonly string[],
+		provider: vscode.TimelineProvider,
+		extension: ExtensionIdentifier,
+		commandConverter: CommandsConverter
+	): IDisposable {
 		this._checkId(id, extension, this._providers, this._workspaceProviders);
 
-		const registration = new TimelineProviderRegistration(id, extension, (uri, options, token) => uri ? provider.provideTimeline(uri, options, token) : undefined, commandConverter);
+		const registration = new TimelineProviderRegistration(
+			id,
+			extension,
+			(uri, options, token) => (uri ? provider.provideTimeline(uri, options, token) : undefined),
+			commandConverter
+		);
 		const onDidChange = provider.onDidChangeTimeline?.(e => {
 			const uris = e === undefined ? undefined : Array.isArray(e) ? e : [e];
 			this._proxy.$emitTimelineChangeEvent(id, uris);
@@ -201,10 +217,21 @@ export class ExtHostTimeline implements IExtHostTimeline {
 		});
 	}
 
-	registerWorkspaceTimelineProvider(id: string, label: string, provider: vscode.WorkspaceTimelineProvider, extension: ExtensionIdentifier, commandConverter: CommandsConverter): IDisposable {
+	registerWorkspaceTimelineProvider(
+		id: string,
+		label: string,
+		provider: vscode.WorkspaceTimelineProvider,
+		extension: ExtensionIdentifier,
+		commandConverter: CommandsConverter
+	): IDisposable {
 		this._checkId(id, extension, this._workspaceProviders, this._providers);
 
-		const registration = new TimelineProviderRegistration(id, extension, (_uri, options, token) => provider.provideWorkspaceTimeline(options, token), commandConverter);
+		const registration = new TimelineProviderRegistration(
+			id,
+			extension,
+			(_uri, options, token) => provider.provideWorkspaceTimeline(options, token),
+			commandConverter
+		);
 		const onDidChange = provider.onDidChangeWorkspaceTimeline?.(() => this._proxy.$emitWorkspaceTimelineChangeEvent(id));
 
 		this._workspaceProviders.set(id, registration);
@@ -221,7 +248,12 @@ export class ExtHostTimeline implements IExtHostTimeline {
 	/**
 	 * Ids must be unique per kind of provider, and a timeline and a workspace timeline provider may only share an id when they come from the same extension.
 	 */
-	private _checkId(id: string, extension: ExtensionIdentifier, sameKind: Map<string, TimelineProviderRegistration>, otherKind: Map<string, TimelineProviderRegistration>): void {
+	private _checkId(
+		id: string,
+		extension: ExtensionIdentifier,
+		sameKind: Map<string, TimelineProviderRegistration>,
+		otherKind: Map<string, TimelineProviderRegistration>
+	): void {
 		const other = otherKind.get(id);
 		if (sameKind.has(id) || (other && !ExtensionIdentifier.equals(other.extension, extension))) {
 			throw new Error(`Timeline Provider ${id} already exists.`);
@@ -277,7 +309,10 @@ function copyIconPath(iconPath: vscode.TimelineItem['iconPath']): vscode.Timelin
 
 function copyMarkdownString(markdown: vscode.MarkdownString): vscode.MarkdownString {
 	const copy = new MarkdownStringType(markdown.value, markdown.supportThemeIcons);
-	copy.isTrusted = typeof markdown.isTrusted === 'object' ? Object.freeze({ ...markdown.isTrusted, enabledCommands: Object.freeze([...markdown.isTrusted.enabledCommands]) }) : markdown.isTrusted;
+	copy.isTrusted =
+		typeof markdown.isTrusted === 'object'
+			? Object.freeze({ ...markdown.isTrusted, enabledCommands: Object.freeze([...markdown.isTrusted.enabledCommands]) })
+			: markdown.isTrusted;
 	copy.supportHtml = markdown.supportHtml;
 	copy.supportAlertSyntax = markdown.supportAlertSyntax;
 	copy.baseUri = markdown.baseUri;

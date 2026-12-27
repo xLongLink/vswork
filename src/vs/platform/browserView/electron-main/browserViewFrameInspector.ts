@@ -5,7 +5,14 @@
 
 import { Emitter, Event } from '../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable, MutableDisposable } from '../../../base/common/lifecycle.js';
-import { BrowserElementSelectionMode, IElementData, IElementAncestor, IBrowserElementCommentsUpdate, IBrowserElementSelectionOptions, IBrowserViewTheme } from '../common/browserView.js';
+import {
+	BrowserElementSelectionMode,
+	IElementData,
+	IElementAncestor,
+	IBrowserElementCommentsUpdate,
+	IBrowserElementSelectionOptions,
+	IBrowserViewTheme
+} from '../common/browserView.js';
 import { collapseToShorthands, formatMatchedStyles, keyComputedProperties, type IMatchedStyles } from '../common/cssHelpers.js';
 import { ICDPConnection } from '../common/cdp/types.js';
 
@@ -82,13 +89,13 @@ export const inspectHighlightConfig = {
 		mainDistributedSpace: { hatchColor: { r: 140, g: 190, b: 255, a: 0.7 }, fillColor: { r: 140, g: 190, b: 255, a: 0.4 } },
 		crossDistributedSpace: { hatchColor: { r: 140, g: 190, b: 255, a: 0.7 }, fillColor: { r: 140, g: 190, b: 255, a: 0.4 } },
 		rowGapSpace: { hatchColor: { r: 140, g: 190, b: 255, a: 0.7 }, fillColor: { r: 140, g: 190, b: 255, a: 0.4 } },
-		columnGapSpace: { hatchColor: { r: 140, g: 190, b: 255, a: 0.7 }, fillColor: { r: 140, g: 190, b: 255, a: 0.4 } },
+		columnGapSpace: { hatchColor: { r: 140, g: 190, b: 255, a: 0.7 }, fillColor: { r: 140, g: 190, b: 255, a: 0.4 } }
 	},
 	flexItemHighlightConfig: {
 		baseSizeBox: { hatchColor: { r: 130, g: 170, b: 255, a: 0.6 } },
 		baseSizeBorder: { color: { r: 120, g: 180, b: 255 }, pattern: 'solid' },
 		flexibilityArrow: { color: { r: 130, g: 190, b: 255 } }
-	},
+	}
 };
 
 function useScopedDisposal() {
@@ -108,7 +115,6 @@ function useScopedDisposal() {
  * CDP inspect mode (debugger paused).
  */
 export class BrowserViewFrameInspector extends Disposable {
-
 	private _isDisposed = false;
 	private readonly _onWillDispose = this._register(new Emitter<void>());
 	readonly onWillDispose: Event<void> = this._onWillDispose.event;
@@ -125,13 +131,19 @@ export class BrowserViewFrameInspector extends Disposable {
 	private readonly _activeInspection = this._register(new MutableDisposable<IActiveInspection>());
 
 	/** Whether this frame's JavaScript execution is currently paused by the debugger. */
-	get isPaused(): boolean { return this._isPaused; }
+	get isPaused(): boolean {
+		return this._isPaused;
+	}
 
 	/** Whether element inspection is currently active on this frame. */
-	get isInspecting(): boolean { return !!this._activeInspection.value; }
+	get isInspecting(): boolean {
+		return !!this._activeInspection.value;
+	}
 
 	/** The CDP frame ID for this frame. */
-	get frameId(): string { return this._frameId; }
+	get frameId(): string {
+		return this._frameId;
+	}
 
 	/**
 	 * @param connection The CDP session that owns this frame's target.
@@ -143,48 +155,52 @@ export class BrowserViewFrameInspector extends Disposable {
 		readonly connection: ICDPConnection,
 		readonly frame: Electron.WebFrameMain,
 		private readonly _uniqueContextId: string,
-		private readonly _frameId: string,
+		private readonly _frameId: string
 	) {
 		super();
 
-		this._register(connection.onClose(() => {
-			this.dispose();
-		}));
+		this._register(
+			connection.onClose(() => {
+				this.dispose();
+			})
+		);
 
-		this._register(connection.onEvent(async event => {
-			switch (event.method) {
-				case 'Overlay.inspectNodeRequested': {
-					const params = event.params as { backendNodeId: number };
-					// Only handle this event when VS Code's own element picker is active.
-					// This event also fires when the user inspects elements via the
-					// DevTools built-in inspect cursor — in that case we must not
-					// silently add the element to Copilot Chat as context.
-					if (params?.backendNodeId && this.isInspecting) {
-						try {
-							// Verify the node belongs to this frame (important when
-							// sharing a session with same-origin siblings).
-							const { node } = await this.connection.sendCommand('DOM.describeNode', {
-								backendNodeId: params.backendNodeId,
-							}) as { node: { frameId?: string } };
-							if (node.frameId && node.frameId !== this._frameId) {
-								break;
+		this._register(
+			connection.onEvent(async event => {
+				switch (event.method) {
+					case 'Overlay.inspectNodeRequested': {
+						const params = event.params as { backendNodeId: number };
+						// Only handle this event when VS Code's own element picker is active.
+						// This event also fires when the user inspects elements via the
+						// DevTools built-in inspect cursor — in that case we must not
+						// silently add the element to Copilot Chat as context.
+						if (params?.backendNodeId && this.isInspecting) {
+							try {
+								// Verify the node belongs to this frame (important when
+								// sharing a session with same-origin siblings).
+								const { node } = (await this.connection.sendCommand('DOM.describeNode', {
+									backendNodeId: params.backendNodeId
+								})) as { node: { frameId?: string } };
+								if (node.frameId && node.frameId !== this._frameId) {
+									break;
+								}
+								const nodeData = await this.extractNodeData({ backendNodeId: params.backendNodeId });
+								this._onDidInspectElement.fire(nodeData);
+							} catch {
+								// Best effort.
 							}
-							const nodeData = await this.extractNodeData({ backendNodeId: params.backendNodeId });
-							this._onDidInspectElement.fire(nodeData);
-						} catch {
-							// Best effort.
 						}
+						break;
 					}
-					break;
+					case 'Debugger.paused':
+						this._isPaused = true;
+						break;
+					case 'Debugger.resumed':
+						this._isPaused = false;
+						break;
 				}
-				case 'Debugger.paused':
-					this._isPaused = true;
-					break;
-				case 'Debugger.resumed':
-					this._isPaused = false;
-					break;
-			}
-		}));
+			})
+		);
 
 		// Listen for element-picked IPC from this frame's preload
 		const onPicked = async (event: Electron.IpcMainEvent, result: { elementId?: string; comment?: string }) => {
@@ -219,7 +235,7 @@ export class BrowserViewFrameInspector extends Disposable {
 		frame.ipc.on('vscode:browserView:elementPickStopped', onPickStopped);
 		this._register({ dispose: () => frame.ipc.removeListener('vscode:browserView:elementPickStopped', onPickStopped) });
 
-		this._enableDomains().catch(() => { });
+		this._enableDomains().catch(() => {});
 	}
 
 	private async _enableDomains(): Promise<void> {
@@ -264,7 +280,7 @@ export class BrowserViewFrameInspector extends Disposable {
 		if (mode === 'cdp') {
 			await this.connection.sendCommand('Overlay.setInspectMode', {
 				mode: 'searchForNode',
-				highlightConfig: inspectHighlightConfig,
+				highlightConfig: inspectHighlightConfig
 			});
 			const stop = async () => {
 				if (this.frame.isDestroyed()) {
@@ -333,11 +349,11 @@ export class BrowserViewFrameInspector extends Disposable {
 	 * Resolve an element by its preload-tracked id and extract full node data.
 	 */
 	async extractNodeDataById(elementId: string): Promise<IElementData> {
-		const { result } = await this.connection.sendCommand('Runtime.evaluate', {
+		const { result } = (await this.connection.sendCommand('Runtime.evaluate', {
 			expression: `window.__vscode_helpers?.getElement(${JSON.stringify(elementId)})`,
 			returnByValue: false,
-			uniqueContextId: this._uniqueContextId,
-		}) as { result: { objectId?: string } };
+			uniqueContextId: this._uniqueContextId
+		})) as { result: { objectId?: string } };
 
 		if (!result?.objectId) {
 			throw new Error(`Element not found: ${elementId}`);
@@ -367,7 +383,7 @@ export class BrowserViewFrameInspector extends Disposable {
 	 */
 	async getVisualViewportScale(): Promise<number> {
 		try {
-			const result = await this.connection.sendCommand('Page.getLayoutMetrics') as ILayoutMetricsResult;
+			const result = (await this.connection.sendCommand('Page.getLayoutMetrics')) as ILayoutMetricsResult;
 			if (typeof result.cssVisualViewport?.scale === 'number') {
 				const scale = Number(result.cssVisualViewport.scale);
 				if (Number.isFinite(scale) && scale > 0) {
@@ -420,32 +436,36 @@ export async function extractNodeData(connection: ICDPConnection, id: { backendN
 			registerNode(child, node.nodeId);
 		}
 	};
-	store.add(connection.onEvent(event => {
-		if (event.method === 'DOM.setChildNodes') {
-			const { nodes, parentId } = event.params as { nodes: INode[]; parentId: number };
-			for (const node of nodes) {
-				registerNode(node, parentId);
+	store.add(
+		connection.onEvent(event => {
+			if (event.method === 'DOM.setChildNodes') {
+				const { nodes, parentId } = event.params as { nodes: INode[]; parentId: number };
+				for (const node of nodes) {
+					registerNode(node, parentId);
+				}
 			}
-		}
-	}));
+		})
+	);
 
-	const { root } = await connection.sendCommand('DOM.getDocument') as { root: INode };
+	const { root } = (await connection.sendCommand('DOM.getDocument')) as { root: INode };
 	registerNode(root);
 
-	const { node } = await connection.sendCommand('DOM.describeNode', id) as { node: INode };
+	const { node } = (await connection.sendCommand('DOM.describeNode', id)) as { node: INode };
 	if (!node) {
 		throw new Error('Failed to describe node.');
 	}
 	let nodeId = node.nodeId;
 	if (!nodeId) {
-		const { nodeIds } = await connection.sendCommand('DOM.pushNodesByBackendIdsToFrontend', { backendNodeIds: [node.backendNodeId] }) as { nodeIds: number[] };
+		const { nodeIds } = (await connection.sendCommand('DOM.pushNodesByBackendIdsToFrontend', { backendNodeIds: [node.backendNodeId] })) as {
+			nodeIds: number[];
+		};
 		if (!nodeIds?.length) {
 			throw new Error('Failed to get node ID.');
 		}
 		nodeId = nodeIds[0];
 	}
 
-	const { model } = await connection.sendCommand('DOM.getBoxModel', { nodeId }) as { model: IBoxModel };
+	const { model } = (await connection.sendCommand('DOM.getBoxModel', { nodeId })) as { model: IBoxModel };
 	if (!model) {
 		throw new Error('Failed to get box model.');
 	}
@@ -463,7 +483,7 @@ export async function extractNodeData(connection: ICDPConnection, id: { backendN
 	}
 
 	const { rulesText, referencedVars, authorPropertyNames, userAgentPropertyNames } = formatMatchedStyles(matched as IMatchedStyles);
-	const { outerHTML } = await connection.sendCommand('DOM.getOuterHTML', { nodeId }) as { outerHTML: string };
+	const { outerHTML } = (await connection.sendCommand('DOM.getOuterHTML', { nodeId })) as { outerHTML: string };
 	if (!outerHTML) {
 		throw new Error('Failed to get outerHTML.');
 	}
@@ -490,7 +510,9 @@ export async function extractNodeData(connection: ICDPConnection, id: { backendN
 	let computedStyle = rulesText;
 	let computedStyles: Record<string, string> | undefined;
 	try {
-		const { computedStyle: computedStyleArray } = await connection.sendCommand('CSS.getComputedStyleForNode', { nodeId }) as { computedStyle?: Array<{ name: string; value: string }> };
+		const { computedStyle: computedStyleArray } = (await connection.sendCommand('CSS.getComputedStyleForNode', { nodeId })) as {
+			computedStyle?: Array<{ name: string; value: string }>;
+		};
 		if (computedStyleArray) {
 			computedStyles = {};
 
@@ -529,7 +551,7 @@ export async function extractNodeData(connection: ICDPConnection, id: { backendN
 				computedStyle += '\n\n/* CSS variables */\n' + varLines.join('\n');
 			}
 		}
-	} catch { }
+	} catch {}
 
 	return {
 		outerHTML,

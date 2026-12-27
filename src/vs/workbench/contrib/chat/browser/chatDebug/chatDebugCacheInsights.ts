@@ -37,7 +37,7 @@ export const enum CacheInsightSeverity {
 	/** Suspicious but not definitively avoidable (e.g. likely expiration). */
 	Warning = 'warning',
 	/** An avoidable cache break the user should investigate. */
-	Critical = 'critical',
+	Critical = 'critical'
 }
 
 /**
@@ -56,7 +56,7 @@ export const enum CacheBreakCategory {
 	/** Conversation history rewritten or truncated in place. */
 	History = 'history',
 	/** Continuations and other pairs we can't classify. */
-	Unknown = 'unknown',
+	Unknown = 'unknown'
 }
 
 /** One human-readable finding about the cache behavior of the current request. */
@@ -117,7 +117,7 @@ export const enum StringDivergenceShape {
 	/** A is a strict prefix of B — bytes were appended. */
 	TrailingAdded = 'trailingAdded',
 	/** The change happens somewhere in the middle. */
-	InnerEdit = 'innerEdit',
+	InnerEdit = 'innerEdit'
 }
 
 /** Maximum excerpt length captured for the changed region on each side. */
@@ -179,7 +179,7 @@ export function analyzeStringDivergence(a: string, b: string): IStringDivergence
 		aLength,
 		bLength,
 		aChanged: a.substring(commonPrefix, aLength - commonSuffix).slice(0, CHANGED_EXCERPT_CAP),
-		bChanged: b.substring(commonPrefix, bLength - commonSuffix).slice(0, CHANGED_EXCERPT_CAP),
+		bChanged: b.substring(commonPrefix, bLength - commonSuffix).slice(0, CHANGED_EXCERPT_CAP)
 	};
 }
 
@@ -187,15 +187,37 @@ export function analyzeStringDivergence(a: string, b: string): IStringDivergence
 export function describeStringDivergence(d: IStringDivergence): string {
 	switch (d.shape) {
 		case StringDivergenceShape.TrailingAdded:
-			return localize('chatDebug.cache.div.appended', "{0} chars appended — the previous content survives as a shared prefix", fmt(d.bLength - d.aLength));
+			return localize(
+				'chatDebug.cache.div.appended',
+				'{0} chars appended — the previous content survives as a shared prefix',
+				fmt(d.bLength - d.aLength)
+			);
 		case StringDivergenceShape.TrailingRemoved:
-			return localize('chatDebug.cache.div.truncated', "last {0} chars removed — the remaining content still matches the previous bytes", fmt(d.aLength - d.bLength));
+			return localize(
+				'chatDebug.cache.div.truncated',
+				'last {0} chars removed — the remaining content still matches the previous bytes',
+				fmt(d.aLength - d.bLength)
+			);
 		case StringDivergenceShape.LeadingAdded:
-			return localize('chatDebug.cache.div.prepended', "{0} chars prepended — this block no longer starts with the same bytes", fmt(d.bLength - d.aLength));
+			return localize(
+				'chatDebug.cache.div.prepended',
+				'{0} chars prepended — this block no longer starts with the same bytes',
+				fmt(d.bLength - d.aLength)
+			);
 		case StringDivergenceShape.LeadingRemoved:
-			return localize('chatDebug.cache.div.leadingRemoved', "first {0} chars removed — this block no longer starts with the same bytes", fmt(d.aLength - d.bLength));
+			return localize(
+				'chatDebug.cache.div.leadingRemoved',
+				'first {0} chars removed — this block no longer starts with the same bytes',
+				fmt(d.aLength - d.bLength)
+			);
 		case StringDivergenceShape.InnerEdit:
-			return localize('chatDebug.cache.div.innerEdit', "edited in place — first difference at char {0} ({1} leading and {2} trailing chars unchanged)", fmt(d.commonPrefix), fmt(d.commonPrefix), fmt(d.commonSuffix));
+			return localize(
+				'chatDebug.cache.div.innerEdit',
+				'edited in place — first difference at char {0} ({1} leading and {2} trailing chars unchanged)',
+				fmt(d.commonPrefix),
+				fmt(d.commonPrefix),
+				fmt(d.commonSuffix)
+			);
 	}
 }
 
@@ -203,7 +225,7 @@ export function describeStringDivergence(d: IStringDivergence): string {
 export const enum VolatileValueKind {
 	Timestamp = 'timestamp',
 	Uuid = 'uuid',
-	Counter = 'counter',
+	Counter = 'counter'
 }
 
 interface IVolatilePattern {
@@ -215,7 +237,7 @@ const VOLATILE_PATTERNS: readonly IVolatilePattern[] = [
 	{ kind: VolatileValueKind.Uuid, re: /\b[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}\b/ },
 	{ kind: VolatileValueKind.Timestamp, re: /\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?\b/ },
 	{ kind: VolatileValueKind.Timestamp, re: /\b\d{1,2}:\d{2}:\d{2}\b/ },
-	{ kind: VolatileValueKind.Counter, re: /\b\d{10,13}\b/ },
+	{ kind: VolatileValueKind.Counter, re: /\b\d{10,13}\b/ }
 ];
 
 /**
@@ -258,9 +280,12 @@ function detectVolatileValueAround(a: string, b: string, dv: IStringDivergence):
 
 function volatileValueLabel(kind: VolatileValueKind): string {
 	switch (kind) {
-		case VolatileValueKind.Timestamp: return localize('chatDebug.cache.volatile.timestamp', "timestamp");
-		case VolatileValueKind.Uuid: return localize('chatDebug.cache.volatile.uuid', "unique id (UUID)");
-		case VolatileValueKind.Counter: return localize('chatDebug.cache.volatile.counter', "large changing number");
+		case VolatileValueKind.Timestamp:
+			return localize('chatDebug.cache.volatile.timestamp', 'timestamp');
+		case VolatileValueKind.Uuid:
+			return localize('chatDebug.cache.volatile.uuid', 'unique id (UUID)');
+		case VolatileValueKind.Counter:
+			return localize('chatDebug.cache.volatile.counter', 'large changing number');
 	}
 }
 
@@ -345,7 +370,7 @@ export function analyzeToolCatalog(aTools: string | undefined, bTools: string | 
 		modified,
 		reorderedOnly: added.length === 0 && removed.length === 0 && modified.length === 0,
 		aCount: a.size,
-		bCount: b.size,
+		bCount: b.size
 	};
 }
 
@@ -353,7 +378,7 @@ const severityRank: Record<CacheInsightSeverity, number> = {
 	[CacheInsightSeverity.Ok]: 0,
 	[CacheInsightSeverity.Info]: 1,
 	[CacheInsightSeverity.Warning]: 2,
-	[CacheInsightSeverity.Critical]: 3,
+	[CacheInsightSeverity.Critical]: 3
 };
 
 /** The highest severity present in a findings list (Ok when empty). */
@@ -369,8 +394,7 @@ export function maxInsightSeverity(insights: readonly ICacheInsight[]): CacheIns
 
 /** The first warning-or-worse finding — the headline verdict. */
 export function primaryInsight(insights: readonly ICacheInsight[]): ICacheInsight | undefined {
-	return insights.find(i => i.severity === CacheInsightSeverity.Critical)
-		?? insights.find(i => i.severity === CacheInsightSeverity.Warning);
+	return insights.find(i => i.severity === CacheInsightSeverity.Critical) ?? insights.find(i => i.severity === CacheInsightSeverity.Warning);
 }
 
 /** Cache hit below this is treated as "the cache effectively missed". */
@@ -406,10 +430,13 @@ export function computeCacheInsights(input: ICacheInsightsInput): ICacheInsight[
 	if (modelChanged) {
 		out.push({
 			severity: CacheInsightSeverity.Critical,
-			title: localize('chatDebug.cache.insight.model.title', "Model changed"),
-			detail: localize('chatDebug.cache.insight.model.detail', "{0} → {1}", input.aModel ?? '—', input.bModel ?? '—'),
-			hint: localize('chatDebug.cache.insight.model.hint', "Prompt caches are scoped to a model — switching models recomputes the entire prompt. Route sub-tasks that need a different model through a separate request chain so the main loop keeps its cache."),
-			category: CacheBreakCategory.Model,
+			title: localize('chatDebug.cache.insight.model.title', 'Model changed'),
+			detail: localize('chatDebug.cache.insight.model.detail', '{0} → {1}', input.aModel ?? '—', input.bModel ?? '—'),
+			hint: localize(
+				'chatDebug.cache.insight.model.hint',
+				'Prompt caches are scoped to a model — switching models recomputes the entire prompt. Route sub-tasks that need a different model through a separate request chain so the main loop keeps its cache.'
+			),
+			category: CacheBreakCategory.Model
 		});
 	}
 
@@ -424,10 +451,13 @@ export function computeCacheInsights(input: ICacheInsightsInput): ICacheInsight[
 	if (input.optionsDiff.length > 0) {
 		out.push({
 			severity: CacheInsightSeverity.Warning,
-			title: localize('chatDebug.cache.insight.options.title', "Request options changed"),
+			title: localize('chatDebug.cache.insight.options.title', 'Request options changed'),
 			detail: input.optionsDiff.map(d => `${d.key}: ${d.previousLabel} → ${d.currentLabel}`).join(' · '),
-			hint: localize('chatDebug.cache.insight.options.hint', "Options are part of the cache key on most providers. Keep per-request options stable when cache reuse matters."),
-			category: CacheBreakCategory.Options,
+			hint: localize(
+				'chatDebug.cache.insight.options.hint',
+				'Options are part of the cache key on most providers. Keep per-request options stable when cache reuse matters.'
+			),
+			category: CacheBreakCategory.Options
 		});
 	}
 
@@ -439,16 +469,22 @@ export function computeCacheInsights(input: ICacheInsightsInput): ICacheInsight[
 	} else if (input.isContinuation) {
 		out.push({
 			severity: CacheInsightSeverity.Info,
-			title: localize('chatDebug.cache.insight.continuation.title', "Responses API continuation"),
-			detail: localize('chatDebug.cache.insight.continuation.detail', "Only the wire delta is captured for this request; prior context is referenced by previous_response_id and reconstructed provider-side. Analysis is limited to system, tools, and request options."),
-			category: CacheBreakCategory.Unknown,
+			title: localize('chatDebug.cache.insight.continuation.title', 'Responses API continuation'),
+			detail: localize(
+				'chatDebug.cache.insight.continuation.detail',
+				'Only the wire delta is captured for this request; prior context is referenced by previous_response_id and reconstructed provider-side. Analysis is limited to system, tools, and request options.'
+			),
+			category: CacheBreakCategory.Unknown
 		});
 	} else if (input.previousIsContinuation) {
 		out.push({
 			severity: CacheInsightSeverity.Info,
-			title: localize('chatDebug.cache.insight.prevContinuation.title', "Message comparison suppressed"),
-			detail: localize('chatDebug.cache.insight.prevContinuation.detail', "The previous request was a Responses API continuation (delta-only wire input); positionally diffing this full request against it would be misleading."),
-			category: CacheBreakCategory.Unknown,
+			title: localize('chatDebug.cache.insight.prevContinuation.title', 'Message comparison suppressed'),
+			detail: localize(
+				'chatDebug.cache.insight.prevContinuation.detail',
+				'The previous request was a Responses API continuation (delta-only wire input); positionally diffing this full request against it would be misleading.'
+			),
+			category: CacheBreakCategory.Unknown
 		});
 	}
 
@@ -461,52 +497,68 @@ function toolsInsight(aTools: string | undefined, bTools: string | undefined): I
 	if (delta?.reorderedOnly) {
 		return {
 			severity: CacheInsightSeverity.Critical,
-			title: localize('chatDebug.cache.insight.toolsReorder.title', "Tool definitions reordered"),
-			detail: localize('chatDebug.cache.insight.toolsReorder.detail', "Same {0} tools with identical definitions, sent in a different order.", fmt(delta.bCount)),
-			hint: localize('chatDebug.cache.insight.toolsReorder.hint', "Tools render at the very start of the prompt — a pure reorder still changes the bytes and invalidates the entire cache. Serialize the tool list deterministically (e.g. sort by name)."),
+			title: localize('chatDebug.cache.insight.toolsReorder.title', 'Tool definitions reordered'),
+			detail: localize(
+				'chatDebug.cache.insight.toolsReorder.detail',
+				'Same {0} tools with identical definitions, sent in a different order.',
+				fmt(delta.bCount)
+			),
+			hint: localize(
+				'chatDebug.cache.insight.toolsReorder.hint',
+				'Tools render at the very start of the prompt — a pure reorder still changes the bytes and invalidates the entire cache. Serialize the tool list deterministically (e.g. sort by name).'
+			),
 			component,
-			category: CacheBreakCategory.Tools,
+			category: CacheBreakCategory.Tools
 		};
 	}
 	if (delta && (delta.added.length > 0 || delta.removed.length > 0)) {
 		const parts: string[] = [];
 		if (delta.added.length > 0) {
-			parts.push(localize('chatDebug.cache.insight.toolsAdded', "added: {0}", delta.added.join(', ')));
+			parts.push(localize('chatDebug.cache.insight.toolsAdded', 'added: {0}', delta.added.join(', ')));
 		}
 		if (delta.removed.length > 0) {
-			parts.push(localize('chatDebug.cache.insight.toolsRemoved', "removed: {0}", delta.removed.join(', ')));
+			parts.push(localize('chatDebug.cache.insight.toolsRemoved', 'removed: {0}', delta.removed.join(', ')));
 		}
 		if (delta.modified.length > 0) {
-			parts.push(localize('chatDebug.cache.insight.toolsModified', "modified: {0}", delta.modified.join(', ')));
+			parts.push(localize('chatDebug.cache.insight.toolsModified', 'modified: {0}', delta.modified.join(', ')));
 		}
 		return {
 			severity: CacheInsightSeverity.Critical,
-			title: localize('chatDebug.cache.insight.toolsSet.title', "Tool catalog changed ({0} → {1} tools)", fmt(delta.aCount), fmt(delta.bCount)),
+			title: localize('chatDebug.cache.insight.toolsSet.title', 'Tool catalog changed ({0} → {1} tools)', fmt(delta.aCount), fmt(delta.bCount)),
 			detail: parts.join(' · '),
-			hint: localize('chatDebug.cache.insight.toolsSet.hint', "Tool definitions render before everything else, so adding or removing a tool mid-session invalidates the whole prompt. Keep the tool set stable for the life of a session, or use deferred/appended tool loading instead of swapping the catalog."),
+			hint: localize(
+				'chatDebug.cache.insight.toolsSet.hint',
+				'Tool definitions render before everything else, so adding or removing a tool mid-session invalidates the whole prompt. Keep the tool set stable for the life of a session, or use deferred/appended tool loading instead of swapping the catalog.'
+			),
 			component,
-			category: CacheBreakCategory.Tools,
+			category: CacheBreakCategory.Tools
 		};
 	}
 	if (delta && delta.modified.length > 0) {
 		return {
 			severity: CacheInsightSeverity.Critical,
-			title: localize('chatDebug.cache.insight.toolsDef.title', "Tool definitions modified"),
-			detail: localize('chatDebug.cache.insight.toolsDef.detail', "changed: {0}", delta.modified.join(', ')),
-			hint: localize('chatDebug.cache.insight.toolsDef.hint', "A changed tool description or schema rewrites the prompt from the tools block onward. Check for dynamic content (counts, paths, timestamps) inside tool descriptions."),
+			title: localize('chatDebug.cache.insight.toolsDef.title', 'Tool definitions modified'),
+			detail: localize('chatDebug.cache.insight.toolsDef.detail', 'changed: {0}', delta.modified.join(', ')),
+			hint: localize(
+				'chatDebug.cache.insight.toolsDef.hint',
+				'A changed tool description or schema rewrites the prompt from the tools block onward. Check for dynamic content (counts, paths, timestamps) inside tool descriptions.'
+			),
 			component,
-			category: CacheBreakCategory.Tools,
+			category: CacheBreakCategory.Tools
 		};
 	}
 	// Not parseable as JSON arrays — fall back to byte-level divergence.
 	const dv = analyzeStringDivergence(aTools ?? '', bTools ?? '');
 	return {
 		severity: CacheInsightSeverity.Critical,
-		title: localize('chatDebug.cache.insight.tools.title', "Tool catalog changed"),
+		title: localize('chatDebug.cache.insight.tools.title', 'Tool catalog changed'),
 		detail: dv ? describeStringDivergence(dv) : undefined,
-		hint: localize('chatDebug.cache.insight.tools.hint', "The tool catalog is the first block of the prompt — any byte change here invalidates the entire cache."),
+		hint: localize(
+			'chatDebug.cache.insight.tools.hint',
+			'The tool catalog is the first block of the prompt — any byte change here invalidates the entire cache.'
+		),
 		component,
-		category: CacheBreakCategory.Tools,
+		category: CacheBreakCategory.Tools
 	};
 }
 
@@ -515,15 +567,22 @@ function systemInsight(aSystem: string | undefined, bSystem: string | undefined)
 	const volatile = dv ? detectVolatileValueAround(aSystem ?? '', bSystem ?? '', dv) : undefined;
 	return {
 		severity: CacheInsightSeverity.Critical,
-		title: localize('chatDebug.cache.insight.system.title', "System prompt changed"),
+		title: localize('chatDebug.cache.insight.system.title', 'System prompt changed'),
 		detail: dv
-			? localize('chatDebug.cache.insight.system.detail', "{0} → {1} chars · {2}", fmt(dv.aLength), fmt(dv.bLength), describeStringDivergence(dv))
+			? localize('chatDebug.cache.insight.system.detail', '{0} → {1} chars · {2}', fmt(dv.aLength), fmt(dv.bLength), describeStringDivergence(dv))
 			: undefined,
 		hint: volatile
-			? localize('chatDebug.cache.insight.system.volatileHint', "The changed region looks like a {0} — volatile values interpolated into the system prompt break the cache on every request. Move dynamic content after the conversation history or drop it.", volatileValueLabel(volatile))
-			: localize('chatDebug.cache.insight.system.hint', "A system prompt change invalidates everything after the tools block. Keep the system prompt byte-stable for the life of a session and inject per-turn context into the newest message instead."),
+			? localize(
+					'chatDebug.cache.insight.system.volatileHint',
+					'The changed region looks like a {0} — volatile values interpolated into the system prompt break the cache on every request. Move dynamic content after the conversation history or drop it.',
+					volatileValueLabel(volatile)
+				)
+			: localize(
+					'chatDebug.cache.insight.system.hint',
+					'A system prompt change invalidates everything after the tools block. Keep the system prompt byte-stable for the life of a session and inject per-turn context into the newest message instead.'
+				),
 		component: 'system',
-		category: CacheBreakCategory.System,
+		category: CacheBreakCategory.System
 	};
 }
 
@@ -546,10 +605,15 @@ function messageInsights(input: ICacheInsightsInput, hasEarlierBreak: boolean): 
 			// Downgrade to Info when an earlier tier already broke the cache:
 			// the append is still fine, but it isn't the story of this request.
 			severity: hasEarlierBreak ? CacheInsightSeverity.Info : CacheInsightSeverity.Ok,
-			title: localize('chatDebug.cache.insight.append.title', "New messages appended — expected growth"),
-			detail: localize('chatDebug.cache.insight.append.detail', "{0} new message(s) after {1} unchanged — the shared prefix was extended, not broken. The uncached tokens are the new suffix being written to the cache for the next request.", fmt(counts.onlyInB), fmt(counts.identical)),
+			title: localize('chatDebug.cache.insight.append.title', 'New messages appended — expected growth'),
+			detail: localize(
+				'chatDebug.cache.insight.append.detail',
+				'{0} new message(s) after {1} unchanged — the shared prefix was extended, not broken. The uncached tokens are the new suffix being written to the cache for the next request.',
+				fmt(counts.onlyInB),
+				fmt(counts.identical)
+			),
 			component,
-			category: CacheBreakCategory.Healthy,
+			category: CacheBreakCategory.Healthy
 		});
 		// Cache lookback window: providers walk back a bounded number of
 		// content blocks (~20) to find a prior cache entry. A single turn
@@ -558,9 +622,20 @@ function messageInsights(input: ICacheInsightsInput, hasEarlierBreak: boolean): 
 		if (counts.onlyInB > LOOKBACK_WINDOW_BLOCKS) {
 			out.push({
 				severity: CacheInsightSeverity.Warning,
-				title: localize('chatDebug.cache.insight.lookback.title', "{0} blocks appended — beyond the typical cache lookback window", fmt(counts.onlyInB)),
-				detail: localize('chatDebug.cache.insight.lookback.detail', "Providers typically look back ~{0} content blocks for a prior cache entry; a turn that appends more can silently miss it even though the prefix matches.", LOOKBACK_WINDOW_BLOCKS),
-				hint: localize('chatDebug.cache.insight.lookback.hint', "During long tool loops, place intermediate cache breakpoints every ~15 blocks so the next request can still find a cache entry."),
+				title: localize(
+					'chatDebug.cache.insight.lookback.title',
+					'{0} blocks appended — beyond the typical cache lookback window',
+					fmt(counts.onlyInB)
+				),
+				detail: localize(
+					'chatDebug.cache.insight.lookback.detail',
+					'Providers typically look back ~{0} content blocks for a prior cache entry; a turn that appends more can silently miss it even though the prefix matches.',
+					LOOKBACK_WINDOW_BLOCKS
+				),
+				hint: localize(
+					'chatDebug.cache.insight.lookback.hint',
+					'During long tool loops, place intermediate cache breakpoints every ~15 blocks so the next request can still find a cache entry.'
+				)
 			});
 		}
 		return out;
@@ -569,11 +644,18 @@ function messageInsights(input: ICacheInsightsInput, hasEarlierBreak: boolean): 
 	if (diff.break.kind === CacheDiffKind.OnlyInA) {
 		out.push({
 			severity: CacheInsightSeverity.Critical,
-			title: localize('chatDebug.cache.insight.truncated.title', "History truncated at messages[{0}]", idx),
-			detail: localize('chatDebug.cache.insight.truncated.detail', "{0} message(s) present in the previous request are missing from this one.", fmt(counts.onlyInA)),
-			hint: localize('chatDebug.cache.insight.truncated.hint', "History slicing or compaction shortens the prefix — the cache can only match up to the cut, and everything after it is recomputed."),
+			title: localize('chatDebug.cache.insight.truncated.title', 'History truncated at messages[{0}]', idx),
+			detail: localize(
+				'chatDebug.cache.insight.truncated.detail',
+				'{0} message(s) present in the previous request are missing from this one.',
+				fmt(counts.onlyInA)
+			),
+			hint: localize(
+				'chatDebug.cache.insight.truncated.hint',
+				'History slicing or compaction shortens the prefix — the cache can only match up to the cut, and everything after it is recomputed.'
+			),
 			component,
-			category: CacheBreakCategory.History,
+			category: CacheBreakCategory.History
 		});
 		return out;
 	}
@@ -587,28 +669,40 @@ function messageInsights(input: ICacheInsightsInput, hasEarlierBreak: boolean): 
 	const volatile = dv && aMsg && bMsg ? detectVolatileValueAround(aMsg.text, bMsg.text, dv) : undefined;
 	const detailParts: string[] = [];
 	if (aMsg && bMsg) {
-		detailParts.push(localize('chatDebug.cache.insight.drift.sizes', "{0} message, {1} → {2} chars", role, fmt(aMsg.charLength), fmt(bMsg.charLength)));
+		detailParts.push(localize('chatDebug.cache.insight.drift.sizes', '{0} message, {1} → {2} chars', role, fmt(aMsg.charLength), fmt(bMsg.charLength)));
 	}
 	if (dv) {
 		detailParts.push(describeStringDivergence(dv));
 	}
 	out.push({
 		severity: CacheInsightSeverity.Critical,
-		title: localize('chatDebug.cache.insight.drift.title', "History rewritten at messages[{0}]", idx),
+		title: localize('chatDebug.cache.insight.drift.title', 'History rewritten at messages[{0}]', idx),
 		detail: detailParts.join(' · '),
 		hint: volatile
-			? localize('chatDebug.cache.insight.drift.volatileHint', "The changed region looks like a {0} — a volatile value re-rendered into the conversation history breaks the prefix on every request.", volatileValueLabel(volatile))
-			: localize('chatDebug.cache.insight.drift.hint', "Conversation history must be byte-identical between requests to reuse the cached prefix. A re-serialized {0} turn — trimmed whitespace, dropped reasoning or preamble text, reformatted tool calls — silently invalidates everything after it.", role),
+			? localize(
+					'chatDebug.cache.insight.drift.volatileHint',
+					'The changed region looks like a {0} — a volatile value re-rendered into the conversation history breaks the prefix on every request.',
+					volatileValueLabel(volatile)
+				)
+			: localize(
+					'chatDebug.cache.insight.drift.hint',
+					'Conversation history must be byte-identical between requests to reuse the cached prefix. A re-serialized {0} turn — trimmed whitespace, dropped reasoning or preamble text, reformatted tool calls — silently invalidates everything after it.',
+					role
+				),
 		component,
-		category: CacheBreakCategory.History,
+		category: CacheBreakCategory.History
 	});
 
 	const changedAfterBreak = counts.contentDrift + counts.lengthChange + counts.onlyInA + counts.onlyInB - 1;
 	if (changedAfterBreak > 0) {
 		out.push({
 			severity: CacheInsightSeverity.Info,
-			title: localize('chatDebug.cache.insight.afterBreak.title', "{0} more changed position(s) after the break", fmt(changedAfterBreak)),
-			detail: localize('chatDebug.cache.insight.afterBreak.detail', "Once the prefix breaks at messages[{0}], everything after it is recomputed regardless — fix the first break first.", idx),
+			title: localize('chatDebug.cache.insight.afterBreak.title', '{0} more changed position(s) after the break', fmt(changedAfterBreak)),
+			detail: localize(
+				'chatDebug.cache.insight.afterBreak.detail',
+				'Once the prefix breaks at messages[{0}], everything after it is recomputed regardless — fix the first break first.',
+				idx
+			)
 		});
 	}
 	return out;
@@ -625,29 +719,50 @@ function stablePrefixInsight(input: ICacheInsightsInput): ICacheInsight {
 		if (input.inputTokens > 0 && input.inputTokens < MIN_CACHEABLE_TOKENS) {
 			return {
 				severity: CacheInsightSeverity.Warning,
-				title: localize('chatDebug.cache.insight.tooSmall.title', "Prompt may be below the minimum cacheable size"),
-				detail: localize('chatDebug.cache.insight.tooSmall.detail', "{0} input tokens — providers only cache prompts above a minimum prefix size (roughly 1,024-4,096 tokens depending on model), and smaller prompts silently never cache.", fmt(input.inputTokens)),
-				hint: localize('chatDebug.cache.insight.tooSmall.hint', "Small utility requests (titles, summaries) often sit below the threshold; a 0% hit on them is normal and not worth optimizing."),
-				category: CacheBreakCategory.Expiration,
+				title: localize('chatDebug.cache.insight.tooSmall.title', 'Prompt may be below the minimum cacheable size'),
+				detail: localize(
+					'chatDebug.cache.insight.tooSmall.detail',
+					'{0} input tokens — providers only cache prompts above a minimum prefix size (roughly 1,024-4,096 tokens depending on model), and smaller prompts silently never cache.',
+					fmt(input.inputTokens)
+				),
+				hint: localize(
+					'chatDebug.cache.insight.tooSmall.hint',
+					'Small utility requests (titles, summaries) often sit below the threshold; a 0% hit on them is normal and not worth optimizing.'
+				),
+				category: CacheBreakCategory.Expiration
 			};
 		}
 		const minutes = input.minutesSincePrevious;
-		const gap = minutes !== undefined && minutes >= 1
-			? localize('chatDebug.cache.insight.expired.gap', " {0} minute(s) elapsed since the previous request.", fmt(Math.round(minutes)))
-			: '';
+		const gap =
+			minutes !== undefined && minutes >= 1
+				? localize('chatDebug.cache.insight.expired.gap', ' {0} minute(s) elapsed since the previous request.', fmt(Math.round(minutes)))
+				: '';
 		return {
 			severity: CacheInsightSeverity.Warning,
-			title: localize('chatDebug.cache.insight.expired.title', "Likely cache expiration"),
-			detail: localize('chatDebug.cache.insight.expired.detail', "The prompt is byte-identical to the previous request but only {0}% was served from cache.{1}", input.hitPct.toFixed(2), gap),
-			hint: localize('chatDebug.cache.insight.expired.hint', "Provider prompt caches expire after a few minutes of inactivity (typically ~{0} min). Long gaps between requests recompute the full prompt even when nothing changed.", TYPICAL_TTL_MINUTES),
-			category: CacheBreakCategory.Expiration,
+			title: localize('chatDebug.cache.insight.expired.title', 'Likely cache expiration'),
+			detail: localize(
+				'chatDebug.cache.insight.expired.detail',
+				'The prompt is byte-identical to the previous request but only {0}% was served from cache.{1}',
+				input.hitPct.toFixed(2),
+				gap
+			),
+			hint: localize(
+				'chatDebug.cache.insight.expired.hint',
+				'Provider prompt caches expire after a few minutes of inactivity (typically ~{0} min). Long gaps between requests recompute the full prompt even when nothing changed.',
+				TYPICAL_TTL_MINUTES
+			),
+			category: CacheBreakCategory.Expiration
 		};
 	}
 	return {
 		severity: CacheInsightSeverity.Ok,
-		title: localize('chatDebug.cache.insight.stable.title', "Prompt prefix fully stable"),
-		detail: localize('chatDebug.cache.insight.stable.detail', "No divergence detected — {0}% of input tokens were served from cache.", input.hitPct.toFixed(2)),
-		category: CacheBreakCategory.Healthy,
+		title: localize('chatDebug.cache.insight.stable.title', 'Prompt prefix fully stable'),
+		detail: localize(
+			'chatDebug.cache.insight.stable.detail',
+			'No divergence detected — {0}% of input tokens were served from cache.',
+			input.hitPct.toFixed(2)
+		),
+		category: CacheBreakCategory.Healthy
 	};
 }
 
@@ -668,14 +783,22 @@ export function categorizeCacheBreak(insights: readonly ICacheInsight[]): CacheB
 /** Human-readable label for a break category. */
 export function cacheBreakCategoryLabel(category: CacheBreakCategory): string {
 	switch (category) {
-		case CacheBreakCategory.Healthy: return localize('chatDebug.cache.category.healthy', "healthy growth");
-		case CacheBreakCategory.Expiration: return localize('chatDebug.cache.category.expiration', "expiration / not cacheable");
-		case CacheBreakCategory.Model: return localize('chatDebug.cache.category.model', "model changed");
-		case CacheBreakCategory.Tools: return localize('chatDebug.cache.category.tools', "tool catalog changed");
-		case CacheBreakCategory.System: return localize('chatDebug.cache.category.system', "system prompt changed");
-		case CacheBreakCategory.Options: return localize('chatDebug.cache.category.options', "request options changed");
-		case CacheBreakCategory.History: return localize('chatDebug.cache.category.history', "history rewritten");
-		case CacheBreakCategory.Unknown: return localize('chatDebug.cache.category.unknown', "not classified");
+		case CacheBreakCategory.Healthy:
+			return localize('chatDebug.cache.category.healthy', 'healthy growth');
+		case CacheBreakCategory.Expiration:
+			return localize('chatDebug.cache.category.expiration', 'expiration / not cacheable');
+		case CacheBreakCategory.Model:
+			return localize('chatDebug.cache.category.model', 'model changed');
+		case CacheBreakCategory.Tools:
+			return localize('chatDebug.cache.category.tools', 'tool catalog changed');
+		case CacheBreakCategory.System:
+			return localize('chatDebug.cache.category.system', 'system prompt changed');
+		case CacheBreakCategory.Options:
+			return localize('chatDebug.cache.category.options', 'request options changed');
+		case CacheBreakCategory.History:
+			return localize('chatDebug.cache.category.history', 'history rewritten');
+		case CacheBreakCategory.Unknown:
+			return localize('chatDebug.cache.category.unknown', 'not classified');
 	}
 }
 
@@ -685,7 +808,7 @@ const AVOIDABLE_CATEGORIES: readonly CacheBreakCategory[] = [
 	CacheBreakCategory.Tools,
 	CacheBreakCategory.System,
 	CacheBreakCategory.Options,
-	CacheBreakCategory.History,
+	CacheBreakCategory.History
 ];
 
 /** The outcome of analyzing one consecutive request pair in a session. */
@@ -761,9 +884,10 @@ export function buildSessionCacheReport(pairs: readonly ISessionPairOutcome[], t
 			overallTurns++;
 		}
 	}
-	const overall: ISessionOverallHit | undefined = overallInput > 0
-		? { inputTokens: overallInput, cachedTokens: overallCached, hitPct: (overallCached / overallInput) * 100, turnCount: overallTurns }
-		: undefined;
+	const overall: ISessionOverallHit | undefined =
+		overallInput > 0
+			? { inputTokens: overallInput, cachedTokens: overallCached, hitPct: (overallCached / overallInput) * 100, turnCount: overallTurns }
+			: undefined;
 
 	const stats = new Map<CacheBreakCategory, { count: number; lostTokens: number }>();
 	const causeByTurnIndex = new Map<number, CacheBreakCategory>();
@@ -796,26 +920,46 @@ export function buildSessionCacheReport(pairs: readonly ISessionPairOutcome[], t
 		if (AVOIDABLE_CATEGORIES.includes(stat.category)) {
 			findings.push({
 				severity: CacheInsightSeverity.Critical,
-				title: localize('chatDebug.cache.session.recurring.title', "Recurring invalidator: {0} in {1} of {2} request pairs", cacheBreakCategoryLabel(stat.category), fmt(stat.count), fmt(pairs.length)),
-				detail: localize('chatDebug.cache.session.recurring.detail', "~{0} tokens recomputed across those requests. A break that repeats is systemic — look for the same root cause on every occurrence.", fmt(stat.lostTokens)),
-				category: stat.category,
+				title: localize(
+					'chatDebug.cache.session.recurring.title',
+					'Recurring invalidator: {0} in {1} of {2} request pairs',
+					cacheBreakCategoryLabel(stat.category),
+					fmt(stat.count),
+					fmt(pairs.length)
+				),
+				detail: localize(
+					'chatDebug.cache.session.recurring.detail',
+					'~{0} tokens recomputed across those requests. A break that repeats is systemic — look for the same root cause on every occurrence.',
+					fmt(stat.lostTokens)
+				),
+				category: stat.category
 			});
 		} else if (stat.category === CacheBreakCategory.Expiration) {
 			findings.push({
 				severity: CacheInsightSeverity.Warning,
-				title: localize('chatDebug.cache.session.expiration.title', "Cache likely expired {0} times", fmt(stat.count)),
-				detail: localize('chatDebug.cache.session.expiration.detail', "~{0} tokens recomputed after idle gaps or on prompts below the cacheable minimum.", fmt(stat.lostTokens)),
-				hint: localize('chatDebug.cache.session.expiration.hint', "If long gaps are inherent to the workflow, consider a longer-TTL cache or pre-warming before the user returns."),
-				category: stat.category,
+				title: localize('chatDebug.cache.session.expiration.title', 'Cache likely expired {0} times', fmt(stat.count)),
+				detail: localize(
+					'chatDebug.cache.session.expiration.detail',
+					'~{0} tokens recomputed after idle gaps or on prompts below the cacheable minimum.',
+					fmt(stat.lostTokens)
+				),
+				hint: localize(
+					'chatDebug.cache.session.expiration.hint',
+					'If long gaps are inherent to the workflow, consider a longer-TTL cache or pre-warming before the user returns.'
+				),
+				category: stat.category
 			});
 		}
 	}
 	if (findings.length === 0 && pairs.length > 0 && healthyCount === pairs.length) {
 		findings.push({
 			severity: CacheInsightSeverity.Ok,
-			title: localize('chatDebug.cache.session.allHealthy.title', "All request pairs grew the prefix cleanly"),
-			detail: localize('chatDebug.cache.session.allHealthy.detail', "Every request either appended new messages or matched the previous prompt exactly — no avoidable cache breaks in this session."),
-			category: CacheBreakCategory.Healthy,
+			title: localize('chatDebug.cache.session.allHealthy.title', 'All request pairs grew the prefix cleanly'),
+			detail: localize(
+				'chatDebug.cache.session.allHealthy.detail',
+				'Every request either appended new messages or matched the previous prompt exactly — no avoidable cache breaks in this session.'
+			),
+			category: CacheBreakCategory.Healthy
 		});
 	}
 

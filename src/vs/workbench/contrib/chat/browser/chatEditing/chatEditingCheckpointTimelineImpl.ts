@@ -12,7 +12,19 @@ import { Event } from '../../../../../base/common/event.js';
 import { Disposable, DisposableStore, IDisposable } from '../../../../../base/common/lifecycle.js';
 import { mapsStrictEqualIgnoreOrder, ResourceMap, ResourceSet } from '../../../../../base/common/map.js';
 import { equals as objectsEqual } from '../../../../../base/common/objects.js';
-import { constObservable, derived, derivedOpts, IObservable, IReader, ITransaction, ObservablePromise, observableSignalFromEvent, observableValue, observableValueOpts, transaction } from '../../../../../base/common/observable.js';
+import {
+	constObservable,
+	derived,
+	derivedOpts,
+	IObservable,
+	IReader,
+	ITransaction,
+	ObservablePromise,
+	observableSignalFromEvent,
+	observableValue,
+	observableValueOpts,
+	transaction
+} from '../../../../../base/common/observable.js';
 import { isEqual } from '../../../../../base/common/resources.js';
 import { isDefined, Mutable } from '../../../../../base/common/types.js';
 import { URI } from '../../../../../base/common/uri.js';
@@ -30,7 +42,16 @@ import { INotebookService } from '../../../notebook/common/notebookService.js';
 import { emptySessionEntryDiff, IEditSessionDiffStats, IEditSessionEntryDiff, IModifiedEntryTelemetryInfo } from '../../common/editing/chatEditingService.js';
 import { IChatRequestDisablement } from '../../common/model/chatModel.js';
 import { IChatEditingCheckpointTimeline } from './chatEditingCheckpointTimeline.js';
-import { FileOperation, FileOperationType, IChatEditingTimelineState, ICheckpoint, IFileBaseline, IReconstructedFileExistsState, IReconstructedFileNotExistsState, IReconstructedFileState } from './chatEditingOperations.js';
+import {
+	FileOperation,
+	FileOperationType,
+	IChatEditingTimelineState,
+	ICheckpoint,
+	IFileBaseline,
+	IReconstructedFileExistsState,
+	IReconstructedFileNotExistsState,
+	IReconstructedFileState
+} from './chatEditingOperations.js';
 import { ChatEditingSnapshotTextModelContentProvider } from './chatEditingTextModelContentProviders.js';
 import { createSnapshot as createNotebookSnapshot, restoreSnapshot as restoreNotebookSnapshot } from './notebook/chatEditingModifiedNotebookSnapshot.js';
 
@@ -64,7 +85,6 @@ export interface IChatEditingTimelineFsDelegate {
  *   operation is _not_ currently applied
  */
 export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpointTimeline {
-
 	private _epochCounter = 0;
 	private readonly _checkpoints = observableValue<readonly ICheckpoint[]>(this, []);
 	private readonly _currentEpoch = observableValue<number>(this, 0);
@@ -108,7 +128,6 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 
 	public readonly canUndo: IObservable<boolean> = this._willUndoToCheckpoint.map(cp => !!cp);
 
-
 	/**
 	 * Gets the epoch we'll redo this. Unlike undo this doesn't only use checkpoints
 	 * because we could potentially redo to a 'tip' operation that's not checkpointed yet.
@@ -133,7 +152,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 				return maxEncounteredEpoch + 1;
 			}
 			const requestAfter = checkpoints.find(cp => cp.epoch > nextRequestStart.epoch && cp.undoStopId === undefined);
-			return requestAfter ? requestAfter.epoch : (maxEncounteredEpoch + 1);
+			return requestAfter ? requestAfter.epoch : maxEncounteredEpoch + 1;
 		}
 
 		const nextCheckpoint = checkpoints.find(op => op.epoch > nextOperation.epoch);
@@ -144,8 +163,10 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 		// 2. Otherwise, navigate to the end of the next request.
 		const currentCheckpoint = findLast(checkpoints, cp => cp.epoch < currentEpoch);
 		if (currentCheckpoint && nextOperation && currentCheckpoint.requestId !== nextOperation.requestId) {
-			const startOfNextRequestIdx = findLastIdx(checkpoints, (cp, i) =>
-				cp.undoStopId === undefined && (checkpoints[i - 1]?.requestId === currentCheckpoint.requestId));
+			const startOfNextRequestIdx = findLastIdx(
+				checkpoints,
+				(cp, i) => cp.undoStopId === undefined && checkpoints[i - 1]?.requestId === currentCheckpoint.requestId
+			);
 			const startOfNextRequest = startOfNextRequestIdx === -1 ? undefined : checkpoints[startOfNextRequestIdx];
 
 			if (startOfNextRequest && nextOperation.requestId !== startOfNextRequest.requestId) {
@@ -156,10 +177,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 			}
 		}
 
-		return Math.min(
-			nextCheckpoint?.epoch || Infinity,
-			(maxEncounteredEpoch + 1),
-		);
+		return Math.min(nextCheckpoint?.epoch || Infinity, maxEncounteredEpoch + 1);
 	});
 
 	public readonly canRedo: IObservable<boolean> = this._willRedoToEpoch.map(e => !!e);
@@ -198,7 +216,8 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 			}
 
 			return [...disablement].map(([requestId, afterUndoStop]): IChatRequestDisablement => ({ requestId, afterUndoStop }));
-		});
+		}
+	);
 
 	constructor(
 		private readonly chatSessionResource: URI,
@@ -271,11 +290,17 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 		} else {
 			return this._navigateToEpoch(targetCheckpoint.epoch + 1);
 		}
-
 	}
 
 	public getContentURIAtStop(requestId: string, fileURI: URI, stopId: string | undefined): URI {
-		return ChatEditingSnapshotTextModelContentProvider.getSnapshotFileURI(this.chatSessionResource, requestId, stopId, fileURI.path, fileURI.scheme, fileURI.authority);
+		return ChatEditingSnapshotTextModelContentProvider.getSnapshotFileURI(
+			this.chatSessionResource,
+			requestId,
+			stopId,
+			fileURI.path,
+			fileURI.scheme,
+			fileURI.authority
+		);
 	}
 
 	private async _navigateToEpoch(restoreToEpoch: number, navigateToEpoch = restoreToEpoch): Promise<void> {
@@ -337,8 +362,10 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 
 	public hasFileBaseline(uri: URI, requestId: string): boolean {
 		const key = this._getBaselineKey(uri, requestId);
-		return this._fileBaselines.has(key) || this._operations.get().some(op =>
-			op.type === FileOperationType.Create && op.requestId === requestId && isEqual(uri, op.uri));
+		return (
+			this._fileBaselines.has(key) ||
+			this._operations.get().some(op => op.type === FileOperationType.Create && op.requestId === requestId && isEqual(uri, op.uri))
+		);
 	}
 
 	public async getContentAtStop(requestId: string, contentURI: URI, stopId: string | undefined) {
@@ -399,18 +426,20 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 		const store = new DisposableStore();
 		const scheduler = store.add(new ThrottledDelayer(500));
 
-		store.add(Event.fromObservableLight(this._operations)(() => {
-			scheduler.trigger(async () => {
-				if (this._operations.get().at(-1)?.epoch! >= target) {
-					store.dispose();
-				}
+		store.add(
+			Event.fromObservableLight(this._operations)(() => {
+				scheduler.trigger(async () => {
+					if (this._operations.get().at(-1)?.epoch! >= target) {
+						store.dispose();
+					}
 
-				const content = await this.getContentAtStop(requestId, contentURI, stopId);
-				if (content !== undefined) {
-					callback(content);
-				}
-			});
-		}));
+					const content = await this.getContentAtStop(requestId, contentURI, stopId);
+					if (content !== undefined) {
+						callback(content);
+					}
+				});
+			})
+		);
 
 		return store;
 	}
@@ -431,7 +460,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 			// File doesn't exist at this checkpoint
 			return {
 				exists: false,
-				uri,
+				uri
 			};
 		}
 
@@ -448,7 +477,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 			currentEpoch: this._currentEpoch.get(),
 			fileBaselines: [...this._fileBaselines],
 			operations: this._operations.get(),
-			epochCounter: this._epochCounter,
+			epochCounter: this._epochCounter
 		};
 	}
 
@@ -470,12 +499,14 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 	}
 
 	private async _reconstructAllFileContents(targetEpoch: number, filesToReconstruct: ResourceSet): Promise<void> {
-		await Promise.all(Array.from(filesToReconstruct).map(async uri => {
-			const reconstructedState = await this._reconstructFileState(uri, targetEpoch);
-			if (reconstructedState.exists) {
-				await this._delegate.setContents(reconstructedState.uri, reconstructedState.content, reconstructedState.telemetryInfo);
-			}
-		}));
+		await Promise.all(
+			Array.from(filesToReconstruct).map(async uri => {
+				const reconstructedState = await this._reconstructFileState(uri, targetEpoch);
+				if (reconstructedState.exists) {
+					await this._delegate.setContents(reconstructedState.uri, reconstructedState.content, reconstructedState.telemetryInfo);
+				}
+			})
+		);
 	}
 
 	private _getBaselineKey(uri: URI, requestId: string): string {
@@ -501,7 +532,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 					requestId: operation.requestId,
 					content: operation.initialContent,
 					epoch: operation.epoch,
-					telemetryInfo: operation.telemetryInfo,
+					telemetryInfo: operation.telemetryInfo
 				};
 			}
 
@@ -512,7 +543,6 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 					return undefined;
 				}
 
-
 				const operations = this._getFileOperationsInRange(operation.oldUri, prev.epoch, operation.epoch);
 				const replayed = await this._replayOperations(prev, operations);
 				return {
@@ -521,7 +551,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 					content: replayed.exists ? replayed.content : '',
 					requestId: operation.requestId,
 					telemetryInfo: prev.telemetryInfo,
-					notebookViewType: replayed.exists ? replayed.notebookViewType : undefined,
+					notebookViewType: replayed.exists ? replayed.notebookViewType : undefined
 				};
 			}
 
@@ -541,12 +571,13 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 	}
 
 	private _getFileOperationsInRange(uri: URI, fromEpoch: number, toEpoch: number): readonly FileOperation[] {
-		return this._operations.get().filter(op => {
-			const cellUri = CellUri.parse(op.uri);
-			return op.epoch >= fromEpoch &&
-				op.epoch < toEpoch &&
-				(isEqual(op.uri, uri) || (cellUri && isEqual(cellUri.notebook, uri)));
-		}).sort((a, b) => a.epoch - b.epoch);
+		return this._operations
+			.get()
+			.filter(op => {
+				const cellUri = CellUri.parse(op.uri);
+				return op.epoch >= fromEpoch && op.epoch < toEpoch && (isEqual(op.uri, uri) || (cellUri && isEqual(cellUri.notebook, uri)));
+			})
+			.sort((a, b) => a.epoch - b.epoch);
 	}
 
 	private async _replayOperations(baseline: IFileBaseline, operations: readonly FileOperation[]): Promise<IReconstructedFileState> {
@@ -554,7 +585,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 			exists: true,
 			content: baseline.content,
 			uri: baseline.uri,
-			telemetryInfo: baseline.telemetryInfo,
+			telemetryInfo: baseline.telemetryInfo
 		};
 
 		if (baseline.notebookViewType) {
@@ -590,7 +621,11 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 		return currentState;
 	}
 
-	private async _applyOperationToState(state: IReconstructedFileStateWithNotebook, operation: FileOperation, telemetryInfo: IModifiedEntryTelemetryInfo): Promise<IReconstructedFileStateWithNotebook> {
+	private async _applyOperationToState(
+		state: IReconstructedFileStateWithNotebook,
+		operation: FileOperation,
+		telemetryInfo: IModifiedEntryTelemetryInfo
+	): Promise<IReconstructedFileStateWithNotebook> {
 		switch (operation.type) {
 			case FileOperationType.Create: {
 				if (state.exists && state.notebook) {
@@ -611,7 +646,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 					uri: operation.uri,
 					telemetryInfo,
 					notebookViewType: operation.notebookViewType,
-					notebook,
+					notebook
 				};
 			}
 
@@ -639,12 +674,22 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 				const nbCell = operation.cellIndex !== undefined && state.notebook?.cells.at(operation.cellIndex);
 				if (nbCell) {
 					const newContent = this._applyTextEditsToContent(nbCell.getValue(), [operation.edits]);
-					state.notebook!.applyEdits([{
-						editType: CellEditType.Replace,
-						index: operation.cellIndex,
-						count: 1,
-						cells: [{ cellKind: nbCell.cellKind, language: nbCell.language, mime: nbCell.language, source: newContent, outputs: nbCell.outputs }]
-					}], true, undefined, () => undefined, undefined);
+					state.notebook!.applyEdits(
+						[
+							{
+								editType: CellEditType.Replace,
+								index: operation.cellIndex,
+								count: 1,
+								cells: [
+									{ cellKind: nbCell.cellKind, language: nbCell.language, mime: nbCell.language, source: newContent, outputs: nbCell.outputs }
+								]
+							}
+						],
+						true,
+						undefined,
+						() => undefined,
+						undefined
+					);
 					return state;
 				}
 
@@ -671,13 +716,16 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 
 	private async _applyFileSystemOperations(fromEpoch: number, toEpoch: number): Promise<ResourceSet> {
 		const isMovingForward = toEpoch > fromEpoch;
-		const operations = this._operations.get().filter(op => {
-			if (isMovingForward) {
-				return op.epoch >= fromEpoch && op.epoch < toEpoch;
-			} else {
-				return op.epoch < fromEpoch && op.epoch >= toEpoch;
-			}
-		}).sort((a, b) => isMovingForward ? a.epoch - b.epoch : b.epoch - a.epoch);
+		const operations = this._operations
+			.get()
+			.filter(op => {
+				if (isMovingForward) {
+					return op.epoch >= fromEpoch && op.epoch < toEpoch;
+				} else {
+					return op.epoch < fromEpoch && op.epoch >= toEpoch;
+				}
+			})
+			.sort((a, b) => (isMovingForward ? a.epoch - b.epoch : b.epoch - a.epoch));
 
 		// Apply file system operations in the correct direction
 		const urisToRestore = new ResourceSet();
@@ -746,9 +794,11 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 						textBuffer.setEOL('\n');
 					}
 				}
-				textBuffer.applyEdits(edits.map(edit =>
-					new ValidAnnotatedEditOperation(null, Range.lift(edit.range), edit.text, false, false, false)
-				), false, false);
+				textBuffer.applyEdits(
+					edits.map(edit => new ValidAnnotatedEditOperation(null, Range.lift(edit.range), edit.text, false, false, false)),
+					false,
+					false
+				);
 			}
 			const fullRange = textBuffer.getRangeAt(0, textBuffer.getLength());
 			return textBuffer.getValueInRange(fullRange, EndOfLinePreference.TextDefined);
@@ -758,11 +808,14 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 	}
 
 	public getEntryDiffBetweenStops(uri: URI, requestId: string | undefined, stopId: string | undefined): IObservable<IEditSessionEntryDiff | undefined> {
-		const epochs = derivedOpts<{ start: ICheckpoint; end: ICheckpoint | undefined }>({ equalsFn: (a, b) => a.start === b.start && a.end === b.end }, reader => {
-			const checkpoints = this._checkpoints.read(reader);
-			const startIndex = checkpoints.findIndex(c => c.requestId === requestId && c.undoStopId === stopId);
-			return { start: checkpoints[startIndex], end: checkpoints[startIndex + 1] };
-		});
+		const epochs = derivedOpts<{ start: ICheckpoint; end: ICheckpoint | undefined }>(
+			{ equalsFn: (a, b) => a.start === b.start && a.end === b.end },
+			reader => {
+				const checkpoints = this._checkpoints.read(reader);
+				const startIndex = checkpoints.findIndex(c => c.requestId === requestId && c.undoStopId === stopId);
+				return { start: checkpoints[startIndex], end: checkpoints[startIndex + 1] };
+			}
+		);
 
 		return this._getEntryDiffBetweenEpochs(uri, `s\0${requestId}\0${stopId}`, epochs);
 	}
@@ -778,9 +831,10 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 			if (stopRequestId === undefined) {
 				end = findFirst(checkpoints, c => c.requestId !== startRequestId, startIndex + 1);
 			} else {
-				end = checkpoints.find(c => c.requestId === stopRequestId)
-					|| findFirst(checkpoints, c => c.requestId !== startRequestId, startIndex + 1)
-					|| checkpoints[checkpoints.length - 1];
+				end =
+					checkpoints.find(c => c.requestId === stopRequestId) ||
+					findFirst(checkpoints, c => c.requestId !== startRequestId, startIndex + 1) ||
+					checkpoints[checkpoints.length - 1];
 			}
 
 			return { start, end };
@@ -791,7 +845,11 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 		return this._getEntryDiffBetweenEpochs(uri, `r\0${startRequestId}\0${stopRequestId}`, this._getRequestEpochBounds(startRequestId, stopRequestId));
 	}
 
-	private _getEntryDiffBetweenEpochs(uri: URI, cacheKey: string, epochs: IObservable<{ start: ICheckpoint | undefined; end: ICheckpoint | undefined }>): IObservable<IEditSessionEntryDiff | undefined> {
+	private _getEntryDiffBetweenEpochs(
+		uri: URI,
+		cacheKey: string,
+		epochs: IObservable<{ start: ICheckpoint | undefined; end: ICheckpoint | undefined }>
+	): IObservable<IEditSessionEntryDiff | undefined> {
 		const key = `${uri.toString()}\0${cacheKey}`;
 
 		const cached = this._finalizedDiffCache.get(key);
@@ -802,12 +860,7 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 		let obs = this._refCountedDiffs.get(key);
 
 		if (!obs) {
-			obs = this._getEntryDiffBetweenEpochsInner(
-				uri,
-				key,
-				epochs,
-				() => this._refCountedDiffs.delete(key),
-			);
+			obs = this._getEntryDiffBetweenEpochsInner(uri, key, epochs, () => this._refCountedDiffs.delete(key));
 			this._refCountedDiffs.set(key, obs);
 		}
 
@@ -818,43 +871,51 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 		uri: URI,
 		cacheKey: string,
 		epochs: IObservable<{ start: ICheckpoint | undefined; end: ICheckpoint | undefined }>,
-		onLastObserverRemoved: () => void,
+		onLastObserverRemoved: () => void
 	): IObservable<IEditSessionEntryDiff | undefined> {
 		type ModelRefsValue = { refs: { model: ITextModel; onChange: IObservable<void> }[]; isFinal: boolean; error?: unknown };
 
-		const modelRefsPromise = derived(this, (reader) => {
+		const modelRefsPromise = derived(this, reader => {
 			const { start, end } = epochs.read(reader);
-			if (!start) { return undefined; }
+			if (!start) {
+				return undefined;
+			}
 
 			const store = reader.store.add(new DisposableStore());
 			const originalURI = this.getContentURIAtStop(start.requestId || START_REQUEST_EPOCH, uri, STOP_ID_EPOCH_PREFIX + start.epoch);
-			const modifiedURI = this.getContentURIAtStop(end?.requestId || start.requestId || START_REQUEST_EPOCH, uri, STOP_ID_EPOCH_PREFIX + (end?.epoch || Number.MAX_SAFE_INTEGER));
+			const modifiedURI = this.getContentURIAtStop(
+				end?.requestId || start.requestId || START_REQUEST_EPOCH,
+				uri,
+				STOP_ID_EPOCH_PREFIX + (end?.epoch || Number.MAX_SAFE_INTEGER)
+			);
 
 			const promise: Promise<ModelRefsValue> = Promise.all([
 				this._textModelService.createModelReference(originalURI),
-				this._textModelService.createModelReference(modifiedURI),
-			]).then(refs => {
-				if (store.isDisposed) {
-					refs.forEach(r => r.dispose());
-				} else {
-					refs.forEach(r => store.add(r));
-				}
+				this._textModelService.createModelReference(modifiedURI)
+			])
+				.then(refs => {
+					if (store.isDisposed) {
+						refs.forEach(r => r.dispose());
+					} else {
+						refs.forEach(r => store.add(r));
+					}
 
-				return {
-					refs: refs.map(r => ({
-						model: r.object.textEditorModel,
-						onChange: observableSignalFromEvent(this, r.object.textEditorModel.onDidChangeContent.bind(r.object.textEditorModel)),
-					})),
-					isFinal: !!end,
-				};
-			}).catch((error): ModelRefsValue => {
-				return { refs: [], isFinal: true, error };
-			});
+					return {
+						refs: refs.map(r => ({
+							model: r.object.textEditorModel,
+							onChange: observableSignalFromEvent(this, r.object.textEditorModel.onDidChangeContent.bind(r.object.textEditorModel))
+						})),
+						isFinal: !!end
+					};
+				})
+				.catch((error): ModelRefsValue => {
+					return { refs: [], isFinal: true, error };
+				});
 
 			return {
 				originalURI,
 				modifiedURI,
-				promise: new ObservablePromise(promise),
+				promise: new ObservablePromise(promise)
 			};
 		});
 
@@ -903,30 +964,27 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 	}
 
 	private _computeDiff(originalUri: URI, modifiedUri: URI, isFinal: boolean): Promise<IEditSessionEntryDiff> {
-		return this._editorWorkerService.computeDiff(
-			originalUri,
-			modifiedUri,
-			{ ignoreTrimWhitespace: false, computeMoves: false, maxComputationTimeMs: 3000 },
-			'advanced'
-		).then((diff): IEditSessionEntryDiff => {
-			const entryDiff: IEditSessionEntryDiff = {
-				originalURI: originalUri,
-				modifiedURI: modifiedUri,
-				identical: !!diff?.identical,
-				isFinal,
-				quitEarly: !diff || diff.quitEarly,
-				added: 0,
-				removed: 0,
-				isBusy: false,
-			};
-			if (diff) {
-				for (const change of diff.changes) {
-					entryDiff.removed += change.original.endLineNumberExclusive - change.original.startLineNumber;
-					entryDiff.added += change.modified.endLineNumberExclusive - change.modified.startLineNumber;
+		return this._editorWorkerService
+			.computeDiff(originalUri, modifiedUri, { ignoreTrimWhitespace: false, computeMoves: false, maxComputationTimeMs: 3000 }, 'advanced')
+			.then((diff): IEditSessionEntryDiff => {
+				const entryDiff: IEditSessionEntryDiff = {
+					originalURI: originalUri,
+					modifiedURI: modifiedUri,
+					identical: !!diff?.identical,
+					isFinal,
+					quitEarly: !diff || diff.quitEarly,
+					added: 0,
+					removed: 0,
+					isBusy: false
+				};
+				if (diff) {
+					for (const change of diff.changes) {
+						entryDiff.removed += change.original.endLineNumberExclusive - change.original.startLineNumber;
+						entryDiff.added += change.modified.endLineNumberExclusive - change.modified.startLineNumber;
+					}
 				}
-			}
-			return entryDiff;
-		});
+				return entryDiff;
+			});
 	}
 
 	public hasEditsInRequest(requestId: string, reader?: IReader): boolean {
@@ -972,8 +1030,10 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 			return uris;
 		});
 
-
-		return this._getDiffsForFilesAtEpochs(startEpochs, boundsObservable.map(b => b.end));
+		return this._getDiffsForFilesAtEpochs(
+			startEpochs,
+			boundsObservable.map(b => b.end)
+		);
 	}
 
 	private _getDiffsForFilesAtEpochs(startEpochs: IObservable<ResourceMap<number>>, endCheckpointObs: IObservable<ICheckpoint | undefined>) {
@@ -999,8 +1059,13 @@ export class ChatEditingCheckpointTimelineImpl implements IChatEditingCheckpoint
 			const diffs: IObservable<IEditSessionEntryDiff | undefined>[] = [];
 
 			for (const [uri, epoch] of uris) {
-				const obs = prevDiffs.get(uri) ?? this._getEntryDiffBetweenEpochs(uri, `e\0${epoch}\0${endCheckpoint?.epoch}`,
-					constObservable({ start: checkpoints.findLast(cp => cp.epoch <= epoch) || firstCheckpoint, end: endCheckpoint }));
+				const obs =
+					prevDiffs.get(uri) ??
+					this._getEntryDiffBetweenEpochs(
+						uri,
+						`e\0${epoch}\0${endCheckpoint?.epoch}`,
+						constObservable({ start: checkpoints.findLast(cp => cp.epoch <= epoch) || firstCheckpoint, end: endCheckpoint })
+					);
 				prevDiffs.set(uri, obs);
 				diffs.push(obs);
 			}

@@ -12,42 +12,23 @@ import { BeforeEditPositionMapper, TextEditInfo } from '../../../../common/model
 import { Length, lengthOfString, lengthToObj, lengthToPosition, toLength } from '../../../../common/model/bracketPairsTextModelPart/bracketPairsTree/length.js';
 
 suite('Bracket Pair Colorizer - BeforeEditPositionMapper', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Single-Line 1', () => {
-		assert.deepStrictEqual(
-			compute(
-				[
-					'0123456789',
-				],
-				[
-					new TextEdit(toLength(0, 4), toLength(0, 7), 'xy')
-				]
-			),
-			[
-				'0  1  2  3  x  y  7  8  9  ', // The line
+		assert.deepStrictEqual(compute(['0123456789'], [new TextEdit(toLength(0, 4), toLength(0, 7), 'xy')]), [
+			'0  1  2  3  x  y  7  8  9  ', // The line
 
-				'0  0  0  0  0  0  0  0  0  0  ', // the old line numbers
-				'0  1  2  3  4  5  7  8  9  10 ', // the old columns
+			'0  0  0  0  0  0  0  0  0  0  ', // the old line numbers
+			'0  1  2  3  4  5  7  8  9  10 ', // the old columns
 
-				'0  0  0  0  0  0  ∞  ∞  ∞  ∞  ', // line count until next change
-				'4  3  2  1  0  0  ∞  ∞  ∞  ∞  ', // column count until next change
-			]
-		);
+			'0  0  0  0  0  0  ∞  ∞  ∞  ∞  ', // line count until next change
+			'4  3  2  1  0  0  ∞  ∞  ∞  ∞  ' // column count until next change
+		]);
 	});
 
 	test('Single-Line 2', () => {
 		assert.deepStrictEqual(
-			compute(
-				[
-					'0123456789',
-				],
-				[
-					new TextEdit(toLength(0, 2), toLength(0, 4), 'xxxx'),
-					new TextEdit(toLength(0, 6), toLength(0, 6), 'yy')
-				]
-			),
+			compute(['0123456789'], [new TextEdit(toLength(0, 2), toLength(0, 4), 'xxxx'), new TextEdit(toLength(0, 6), toLength(0, 6), 'yy')]),
 			[
 				'0  1  x  x  x  x  4  5  y  y  6  7  8  9  ',
 
@@ -55,57 +36,36 @@ suite('Bracket Pair Colorizer - BeforeEditPositionMapper', () => {
 				'0  1  2  3  4  5  4  5  6  7  6  7  8  9  10 ',
 
 				'0  0  0  0  0  0  0  0  0  0  ∞  ∞  ∞  ∞  ∞  ',
-				'2  1  0  0  0  0  2  1  0  0  ∞  ∞  ∞  ∞  ∞  ',
+				'2  1  0  0  0  0  2  1  0  0  ∞  ∞  ∞  ∞  ∞  '
 			]
 		);
 	});
 
 	test('Multi-Line Replace 1', () => {
-		assert.deepStrictEqual(
-			compute(
-				[
-					'₀₁₂₃₄₅₆₇₈₉',
-					'0123456789',
-					'⁰¹²³⁴⁵⁶⁷⁸⁹',
+		assert.deepStrictEqual(compute(['₀₁₂₃₄₅₆₇₈₉', '0123456789', '⁰¹²³⁴⁵⁶⁷⁸⁹'], [new TextEdit(toLength(0, 3), toLength(1, 3), 'xy')]), [
+			'₀  ₁  ₂  x  y  3  4  5  6  7  8  9  ',
 
-				],
-				[
-					new TextEdit(toLength(0, 3), toLength(1, 3), 'xy'),
-				]
-			),
-			[
-				'₀  ₁  ₂  x  y  3  4  5  6  7  8  9  ',
+			'0  0  0  0  0  1  1  1  1  1  1  1  1  ',
+			'0  1  2  3  4  3  4  5  6  7  8  9  10 ',
 
-				'0  0  0  0  0  1  1  1  1  1  1  1  1  ',
-				'0  1  2  3  4  3  4  5  6  7  8  9  10 ',
+			'0  0  0  0  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
+			'3  2  1  0  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
+			// ------------------
+			'⁰  ¹  ²  ³  ⁴  ⁵  ⁶  ⁷  ⁸  ⁹  ',
 
-				'0  0  0  0  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-				'3  2  1  0  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-				// ------------------
-				'⁰  ¹  ²  ³  ⁴  ⁵  ⁶  ⁷  ⁸  ⁹  ',
+			'2  2  2  2  2  2  2  2  2  2  2  ',
+			'0  1  2  3  4  5  6  7  8  9  10 ',
 
-				'2  2  2  2  2  2  2  2  2  2  2  ',
-				'0  1  2  3  4  5  6  7  8  9  10 ',
-
-				'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-				'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-			]
-		);
+			'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
+			'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  '
+		]);
 	});
 
 	test('Multi-Line Replace 2', () => {
 		assert.deepStrictEqual(
 			compute(
-				[
-					'₀₁₂₃₄₅₆₇₈₉',
-					'012345678',
-					'⁰¹²³⁴⁵⁶⁷⁸⁹',
-
-				],
-				[
-					new TextEdit(toLength(0, 3), toLength(1, 0), 'ab'),
-					new TextEdit(toLength(1, 5), toLength(1, 7), 'c'),
-				]
+				['₀₁₂₃₄₅₆₇₈₉', '012345678', '⁰¹²³⁴⁵⁶⁷⁸⁹'],
+				[new TextEdit(toLength(0, 3), toLength(1, 0), 'ab'), new TextEdit(toLength(1, 5), toLength(1, 7), 'c')]
 			),
 			[
 				'₀  ₁  ₂  a  b  0  1  2  3  4  c  7  8  ',
@@ -122,7 +82,7 @@ suite('Bracket Pair Colorizer - BeforeEditPositionMapper', () => {
 				'0  1  2  3  4  5  6  7  8  9  10 ',
 
 				'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-				'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
+				'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  '
 			]
 		);
 	});
@@ -130,16 +90,11 @@ suite('Bracket Pair Colorizer - BeforeEditPositionMapper', () => {
 	test('Multi-Line Replace 3', () => {
 		assert.deepStrictEqual(
 			compute(
-				[
-					'₀₁₂₃₄₅₆₇₈₉',
-					'012345678',
-					'⁰¹²³⁴⁵⁶⁷⁸⁹',
-
-				],
+				['₀₁₂₃₄₅₆₇₈₉', '012345678', '⁰¹²³⁴⁵⁶⁷⁸⁹'],
 				[
 					new TextEdit(toLength(0, 3), toLength(1, 0), 'ab'),
 					new TextEdit(toLength(1, 5), toLength(1, 7), 'c'),
-					new TextEdit(toLength(1, 8), toLength(2, 4), 'd'),
+					new TextEdit(toLength(1, 8), toLength(2, 4), 'd')
 				]
 			),
 			[
@@ -149,54 +104,34 @@ suite('Bracket Pair Colorizer - BeforeEditPositionMapper', () => {
 				'0  1  2  3  4  0  1  2  3  4  5  7  8  4  5  6  7  8  9  10 ',
 
 				'0  0  0  0  0  0  0  0  0  0  0  0  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-				'3  2  1  0  0  5  4  3  2  1  0  1  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
+				'3  2  1  0  0  5  4  3  2  1  0  1  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  '
 			]
 		);
 	});
 
 	test('Multi-Line Insert 1', () => {
-		assert.deepStrictEqual(
-			compute(
-				[
-					'012345678',
+		assert.deepStrictEqual(compute(['012345678'], [new TextEdit(toLength(0, 3), toLength(0, 5), 'a\nb')]), [
+			'0  1  2  a  ',
 
-				],
-				[
-					new TextEdit(toLength(0, 3), toLength(0, 5), 'a\nb'),
-				]
-			),
-			[
-				'0  1  2  a  ',
+			'0  0  0  0  0  ',
+			'0  1  2  3  4  ',
 
-				'0  0  0  0  0  ',
-				'0  1  2  3  4  ',
+			'0  0  0  0  0  ',
+			'3  2  1  0  0  ',
+			// ------------------
+			'b  5  6  7  8  ',
 
-				'0  0  0  0  0  ',
-				'3  2  1  0  0  ',
-				// ------------------
-				'b  5  6  7  8  ',
+			'1  0  0  0  0  0  ',
+			'0  5  6  7  8  9  ',
 
-				'1  0  0  0  0  0  ',
-				'0  5  6  7  8  9  ',
-
-				'0  ∞  ∞  ∞  ∞  ∞  ',
-				'0  ∞  ∞  ∞  ∞  ∞  ',
-			]
-		);
+			'0  ∞  ∞  ∞  ∞  ∞  ',
+			'0  ∞  ∞  ∞  ∞  ∞  '
+		]);
 	});
 
 	test('Multi-Line Insert 2', () => {
 		assert.deepStrictEqual(
-			compute(
-				[
-					'012345678',
-
-				],
-				[
-					new TextEdit(toLength(0, 3), toLength(0, 5), 'a\nb'),
-					new TextEdit(toLength(0, 7), toLength(0, 8), 'x\ny'),
-				]
-			),
+			compute(['012345678'], [new TextEdit(toLength(0, 3), toLength(0, 5), 'a\nb'), new TextEdit(toLength(0, 7), toLength(0, 8), 'x\ny')]),
 			[
 				'0  1  2  a  ',
 
@@ -220,64 +155,46 @@ suite('Bracket Pair Colorizer - BeforeEditPositionMapper', () => {
 				'0  8  9  ',
 
 				'0  ∞  ∞  ',
-				'0  ∞  ∞  ',
+				'0  ∞  ∞  '
 			]
 		);
 	});
 
 	test('Multi-Line Replace/Insert 1', () => {
-		assert.deepStrictEqual(
-			compute(
-				[
-					'₀₁₂₃₄₅₆₇₈₉',
-					'012345678',
-					'⁰¹²³⁴⁵⁶⁷⁸⁹',
+		assert.deepStrictEqual(compute(['₀₁₂₃₄₅₆₇₈₉', '012345678', '⁰¹²³⁴⁵⁶⁷⁸⁹'], [new TextEdit(toLength(0, 3), toLength(1, 1), 'aaa\nbbb')]), [
+			'₀  ₁  ₂  a  a  a  ',
+			'0  0  0  0  0  0  0  ',
+			'0  1  2  3  4  5  6  ',
 
-				],
-				[
-					new TextEdit(toLength(0, 3), toLength(1, 1), 'aaa\nbbb'),
-				]
-			),
-			[
-				'₀  ₁  ₂  a  a  a  ',
-				'0  0  0  0  0  0  0  ',
-				'0  1  2  3  4  5  6  ',
+			'0  0  0  0  0  0  0  ',
+			'3  2  1  0  0  0  0  ',
+			// ------------------
+			'b  b  b  1  2  3  4  5  6  7  8  ',
 
-				'0  0  0  0  0  0  0  ',
-				'3  2  1  0  0  0  0  ',
-				// ------------------
-				'b  b  b  1  2  3  4  5  6  7  8  ',
+			'1  1  1  1  1  1  1  1  1  1  1  1  ',
+			'0  1  2  1  2  3  4  5  6  7  8  9  ',
 
-				'1  1  1  1  1  1  1  1  1  1  1  1  ',
-				'0  1  2  1  2  3  4  5  6  7  8  9  ',
+			'0  0  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
+			'0  0  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
+			// ------------------
+			'⁰  ¹  ²  ³  ⁴  ⁵  ⁶  ⁷  ⁸  ⁹  ',
 
-				'0  0  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-				'0  0  0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-				// ------------------
-				'⁰  ¹  ²  ³  ⁴  ⁵  ⁶  ⁷  ⁸  ⁹  ',
+			'2  2  2  2  2  2  2  2  2  2  2  ',
+			'0  1  2  3  4  5  6  7  8  9  10 ',
 
-				'2  2  2  2  2  2  2  2  2  2  2  ',
-				'0  1  2  3  4  5  6  7  8  9  10 ',
-
-				'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-				'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-			]
-		);
+			'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
+			'∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ∞  '
+		]);
 	});
 
 	test('Multi-Line Replace/Insert 2', () => {
 		assert.deepStrictEqual(
 			compute(
-				[
-					'₀₁₂₃₄₅₆₇₈₉',
-					'012345678',
-					'⁰¹²³⁴⁵⁶⁷⁸⁹',
-
-				],
+				['₀₁₂₃₄₅₆₇₈₉', '012345678', '⁰¹²³⁴⁵⁶⁷⁸⁹'],
 				[
 					new TextEdit(toLength(0, 3), toLength(1, 1), 'aaa\nbbb'),
 					new TextEdit(toLength(1, 5), toLength(1, 5), 'x\ny'),
-					new TextEdit(toLength(1, 7), toLength(2, 4), 'k\nl'),
+					new TextEdit(toLength(1, 7), toLength(2, 4), 'k\nl')
 				]
 			),
 			[
@@ -311,7 +228,7 @@ suite('Bracket Pair Colorizer - BeforeEditPositionMapper', () => {
 				'0  4  5  6  7  8  9  10 ',
 
 				'0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
-				'0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  ',
+				'0  ∞  ∞  ∞  ∞  ∞  ∞  ∞  '
 			]
 		);
 	});
@@ -319,10 +236,15 @@ suite('Bracket Pair Colorizer - BeforeEditPositionMapper', () => {
 
 /** @pure */
 function compute(inputArr: string[], edits: TextEdit[]): string[] {
-	const newLines = splitLines(applyLineColumnEdits(inputArr.join('\n'), edits.map(e => ({
-		text: e.newText,
-		range: Range.fromPositions(lengthToPosition(e.startOffset), lengthToPosition(e.endOffset))
-	}))));
+	const newLines = splitLines(
+		applyLineColumnEdits(
+			inputArr.join('\n'),
+			edits.map(e => ({
+				text: e.newText,
+				range: Range.fromPositions(lengthToPosition(e.startOffset), lengthToPosition(e.endOffset))
+			}))
+		)
+	);
 
 	const mapper = new BeforeEditPositionMapper(edits);
 
@@ -376,11 +298,7 @@ export class TextEdit extends TextEditInfo {
 		endOffset: Length,
 		public readonly newText: string
 	) {
-		super(
-			startOffset,
-			endOffset,
-			lengthOfString(newText)
-		);
+		super(startOffset, endOffset, lengthOfString(newText));
 	}
 }
 
@@ -406,11 +324,11 @@ function applyLineColumnEdits(text: string, edits: { range: IRange; text: string
 	const transformer = new PositionOffsetTransformer(text);
 	const offsetEdits = edits.map(e => {
 		const range = Range.lift(e.range);
-		return ({
+		return {
 			startOffset: transformer.getOffset(range.getStartPosition()),
 			endOffset: transformer.getOffset(range.getEndPosition()),
 			text: e.text
-		});
+		};
 	});
 
 	offsetEdits.sort((a, b) => b.startOffset - a.startOffset);

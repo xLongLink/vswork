@@ -11,7 +11,14 @@ import { IDimension } from '../../../../base/browser/dom.js';
 import { Direction, IViewSize } from '../../../../base/browser/ui/grid/grid.js';
 import { isMacintosh, isNative, isWeb } from '../../../../base/common/platform.js';
 import { isAuxiliaryWindow, mainWindow } from '../../../../base/browser/window.js';
-import { CustomTitleBarVisibility, TitleBarSetting, getMenuBarVisibility, hasCustomTitlebar, hasNativeMenu, hasNativeTitlebar } from '../../../../platform/window/common/window.js';
+import {
+	CustomTitleBarVisibility,
+	TitleBarSetting,
+	getMenuBarVisibility,
+	hasCustomTitlebar,
+	hasNativeMenu,
+	hasNativeTitlebar
+} from '../../../../platform/window/common/window.js';
 import { isFullscreen, isWCOEnabled } from '../../../../base/browser/browser.js';
 import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
 import { IDisposable } from '../../../../base/common/lifecycle.js';
@@ -40,7 +47,7 @@ export const enum ZenModeSettings {
 	CENTER_LAYOUT = 'zenMode.centerLayout',
 	FULLSCREEN = 'zenMode.fullScreen',
 	RESTORE = 'zenMode.restore',
-	SILENT_NOTIFICATIONS = 'zenMode.silentNotifications',
+	SILENT_NOTIFICATIONS = 'zenMode.silentNotifications'
 }
 
 export const enum LayoutSettings {
@@ -120,9 +127,13 @@ export const enum ActivityBarPosition {
  */
 export function isCompactMenuInTitlebar(configurationService: IConfigurationService): boolean {
 	const activityBarLocation = configurationService.getValue<ActivityBarPosition>(LayoutSettings.ACTIVITY_BAR_LOCATION);
-	return getMenuBarVisibility(configurationService) === 'compact'
-		&& (activityBarLocation === ActivityBarPosition.TOP || activityBarLocation === ActivityBarPosition.BOTTOM || activityBarLocation === ActivityBarPosition.HIDDEN)
-		&& shouldShowCustomTitleBar(configurationService, mainWindow);
+	return (
+		getMenuBarVisibility(configurationService) === 'compact' &&
+		(activityBarLocation === ActivityBarPosition.TOP ||
+			activityBarLocation === ActivityBarPosition.BOTTOM ||
+			activityBarLocation === ActivityBarPosition.HIDDEN) &&
+		shouldShowCustomTitleBar(configurationService, mainWindow)
+	);
 }
 
 export const enum EditorTabsMode {
@@ -164,17 +175,28 @@ export type PanelAlignment = 'left' | 'center' | 'right' | 'justify';
  */
 export interface IPartsLayoutState {
 	readonly sideBar: { readonly visible: boolean; readonly size: number; readonly viewContainerId?: string };
-	readonly panel: { readonly visible: boolean; readonly size: number; readonly position: Position; readonly maximized: boolean; readonly viewContainerId?: string };
+	readonly panel: {
+		readonly visible: boolean;
+		readonly size: number;
+		readonly position: Position;
+		readonly maximized: boolean;
+		readonly viewContainerId?: string;
+	};
 	readonly auxiliaryBar: { readonly visible: boolean; readonly size: number; readonly maximized: boolean; readonly viewContainerId?: string };
 }
 
 export function positionToString(position: Position): string {
 	switch (position) {
-		case Position.LEFT: return 'left';
-		case Position.RIGHT: return 'right';
-		case Position.BOTTOM: return 'bottom';
-		case Position.TOP: return 'top';
-		default: return 'bottom';
+		case Position.LEFT:
+			return 'left';
+		case Position.RIGHT:
+			return 'right';
+		case Position.BOTTOM:
+			return 'bottom';
+		case Position.TOP:
+			return 'top';
+		default:
+			return 'bottom';
 	}
 }
 
@@ -254,9 +276,8 @@ function resolveFloatingOuterOwner(layoutService: IWorkbenchLayoutService, order
 	for (const part of orderedParts) {
 		// The editor is the only multi-window part in this order; its main-window visibility
 		// is what matters for the main-window floating layout.
-		const visible = part === Parts.EDITOR_PART
-			? layoutService.isVisible(Parts.EDITOR_PART, mainWindow)
-			: layoutService.isVisible(part as SINGLE_WINDOW_PARTS);
+		const visible =
+			part === Parts.EDITOR_PART ? layoutService.isVisible(Parts.EDITOR_PART, mainWindow) : layoutService.isVisible(part as SINGLE_WINDOW_PARTS);
 		if (!visible) {
 			continue;
 		}
@@ -304,22 +325,22 @@ export function getFloatingPaneCompositeHorizontalMargins(layoutService: IWorkbe
 	// The primary side bar meets the activity bar rail flush so the two read as one connected
 	// surface. Only a left-positioned side bar needs this explicitly; on the right the seam is
 	// the side bar's trailing edge, which already uses the inner margin.
-	const meetsActivityBarRail = partId === Parts.SIDEBAR_PART
-		&& layoutService.getSideBarPosition() === Position.LEFT
-		&& layoutService.isVisible(Parts.ACTIVITYBAR_PART);
+	const meetsActivityBarRail =
+		partId === Parts.SIDEBAR_PART && layoutService.getSideBarPosition() === Position.LEFT && layoutService.isVisible(Parts.ACTIVITYBAR_PART);
 	const leading = meetsActivityBarRail ? FLOATING_PANEL_INNER_MARGIN : margin;
 
-	const panelMeetsRightActivityBar = partId === Parts.PANEL_PART
-		&& isHorizontal(layoutService.getPanelPosition())
-		&& layoutService.getSideBarPosition() === Position.RIGHT
-		&& layoutService.isVisible(Parts.ACTIVITYBAR_PART)
-		&& layoutService.isVisible(Parts.SIDEBAR_PART)
-		&& getFloatingSidebarSiblingToEditorStatus(layoutService).sideBar;
+	const panelMeetsRightActivityBar =
+		partId === Parts.PANEL_PART &&
+		isHorizontal(layoutService.getPanelPosition()) &&
+		layoutService.getSideBarPosition() === Position.RIGHT &&
+		layoutService.isVisible(Parts.ACTIVITYBAR_PART) &&
+		layoutService.isVisible(Parts.SIDEBAR_PART) &&
+		getFloatingSidebarSiblingToEditorStatus(layoutService).sideBar;
 	const trailing = panelMeetsRightActivityBar ? margin : FLOATING_PANEL_INNER_MARGIN;
 
 	return {
 		left: outerGutter.left ? outerMargin : leading,
-		right: outerGutter.right ? outerMargin : trailing,
+		right: outerGutter.right ? outerMargin : trailing
 	};
 }
 
@@ -330,14 +351,12 @@ export function getFloatingPaneCompositeHorizontalMargins(layoutService: IWorkbe
  * Mirrors the sideBarSiblingToEditor / auxiliaryBarSiblingToEditor formula used in
  * adjustPartPositions() in layout.ts.
  */
-export function getFloatingSidebarSiblingToEditorStatus(
-	layoutService: IWorkbenchLayoutService
-): { sideBar: boolean; auxBar: boolean } {
+export function getFloatingSidebarSiblingToEditorStatus(layoutService: IWorkbenchLayoutService): { sideBar: boolean; auxBar: boolean } {
 	const alignment = layoutService.getPanelAlignment();
 	const sideBarOnLeft = layoutService.getSideBarPosition() === Position.LEFT;
 	return {
 		sideBar: !(alignment === 'center' || (sideBarOnLeft && alignment === 'right') || (!sideBarOnLeft && alignment === 'left')),
-		auxBar: !(alignment === 'center' || (!sideBarOnLeft && alignment === 'right') || (sideBarOnLeft && alignment === 'left')),
+		auxBar: !(alignment === 'center' || (!sideBarOnLeft && alignment === 'right') || (sideBarOnLeft && alignment === 'left'))
 	};
 }
 
@@ -360,12 +379,8 @@ export function getFloatingPaneCompositeVerticalMargins(
 	const outerMargin = getFloatingPanelOuterMargin(layoutService);
 
 	return {
-		top: outerEdges.top
-			? isFloatingTopEdgeExposed(layoutService, targetWindow) ? outerMargin : FLOATING_PANEL_INNER_MARGIN
-			: margin,
-		bottom: outerEdges.bottom
-			? outerMargin
-			: FLOATING_PANEL_INNER_MARGIN
+		top: outerEdges.top ? (isFloatingTopEdgeExposed(layoutService, targetWindow) ? outerMargin : FLOATING_PANEL_INNER_MARGIN) : margin,
+		bottom: outerEdges.bottom ? outerMargin : FLOATING_PANEL_INNER_MARGIN
 	};
 }
 
@@ -391,7 +406,7 @@ export function getFloatingPaneCompositeVerticalOuterEdges(
 
 	return {
 		top: !facesPanelAbove && !facesEditorAbove,
-		bottom: !facesEditorBelow && !facesPanelBelow,
+		bottom: !facesEditorBelow && !facesPanelBelow
 	};
 }
 
@@ -399,18 +414,17 @@ export function getFloatingPaneCompositeVerticalOuterEdges(
  * Whether a card occupies the editor area: the editor, or the chat part filling the editor area hidden for it.
  */
 function isFloatingEditorAreaOccupied(layoutService: IWorkbenchLayoutService, targetWindow: Window): boolean {
-	return layoutService.isVisible(Parts.EDITOR_PART, targetWindow)
-		|| (targetWindow === mainWindow && layoutService.isEditorHiddenByChat() && layoutService.isVisible(Parts.CHAT_PART));
+	return (
+		layoutService.isVisible(Parts.EDITOR_PART, targetWindow) ||
+		(targetWindow === mainWindow && layoutService.isEditorHiddenByChat() && layoutService.isVisible(Parts.CHAT_PART))
+	);
 }
 
 /**
  * Vertical margins (in pixels) the floating main editor reserves, mirroring the margins in
  * `floatingPanels.css`. A panel above or below takes the place of the corresponding window edge.
  */
-export function getFloatingEditorVerticalMargins(
-	layoutService: IWorkbenchLayoutService,
-	targetWindow: Window
-): { top: number; bottom: number } {
+export function getFloatingEditorVerticalMargins(layoutService: IWorkbenchLayoutService, targetWindow: Window): { top: number; bottom: number } {
 	if (!layoutService.isFloatingPanelsEnabled()) {
 		return { top: 0, bottom: 0 };
 	}
@@ -420,12 +434,8 @@ export function getFloatingEditorVerticalMargins(
 	const outerMargin = getFloatingPanelOuterMargin(layoutService);
 
 	return {
-		top: outerEdges.top
-			? isFloatingTopEdgeExposed(layoutService, targetWindow) ? outerMargin : FLOATING_PANEL_INNER_MARGIN
-			: margin,
-		bottom: outerEdges.bottom
-			? outerMargin
-			: FLOATING_PANEL_INNER_MARGIN
+		top: outerEdges.top ? (isFloatingTopEdgeExposed(layoutService, targetWindow) ? outerMargin : FLOATING_PANEL_INNER_MARGIN) : margin,
+		bottom: outerEdges.bottom ? outerMargin : FLOATING_PANEL_INNER_MARGIN
 	};
 }
 
@@ -438,7 +448,7 @@ export function getFloatingEditorVerticalOuterEdges(layoutService: IWorkbenchLay
 	const panelPosition = layoutService.getPanelPosition();
 	return {
 		top: !(panelVisible && panelPosition === Position.TOP),
-		bottom: !(panelVisible && panelPosition === Position.BOTTOM),
+		bottom: !(panelVisible && panelPosition === Position.BOTTOM)
 	};
 }
 
@@ -457,13 +467,10 @@ function getFloatingHorizontalPanelOuterEdges(layoutService: IWorkbenchLayoutSer
 	const sideBarLeft = layoutService.getSideBarPosition() === Position.LEFT;
 	const { sideBar: sideBarSiblingToEditor, auxBar: auxSiblingToEditor } = getFloatingSidebarSiblingToEditorStatus(layoutService);
 
-	const sideBarSideReached = !layoutService.isVisible(Parts.ACTIVITYBAR_PART)
-		&& (!layoutService.isVisible(Parts.SIDEBAR_PART) || sideBarSiblingToEditor);
+	const sideBarSideReached = !layoutService.isVisible(Parts.ACTIVITYBAR_PART) && (!layoutService.isVisible(Parts.SIDEBAR_PART) || sideBarSiblingToEditor);
 	const auxSideReached = !layoutService.isVisible(Parts.AUXILIARYBAR_PART) || auxSiblingToEditor;
 
-	return sideBarLeft
-		? { left: sideBarSideReached, right: auxSideReached }
-		: { left: auxSideReached, right: sideBarSideReached };
+	return sideBarLeft ? { left: sideBarSideReached, right: auxSideReached } : { left: auxSideReached, right: sideBarSideReached };
 }
 
 const positionsByString: { [key: string]: Position } = {
@@ -479,10 +486,14 @@ export function positionFromString(str: string): Position {
 
 function partOpensMaximizedSettingToString(setting: PartOpensMaximizedOptions): string {
 	switch (setting) {
-		case PartOpensMaximizedOptions.ALWAYS: return 'always';
-		case PartOpensMaximizedOptions.NEVER: return 'never';
-		case PartOpensMaximizedOptions.REMEMBER_LAST: return 'preserve';
-		default: return 'preserve';
+		case PartOpensMaximizedOptions.ALWAYS:
+			return 'always';
+		case PartOpensMaximizedOptions.NEVER:
+			return 'never';
+		case PartOpensMaximizedOptions.REMEMBER_LAST:
+			return 'preserve';
+		default:
+			return 'preserve';
 	}
 }
 
@@ -500,9 +511,7 @@ export type MULTI_WINDOW_PARTS = Parts.EDITOR_PART | Parts.STATUSBAR_PART | Part
 export type SINGLE_WINDOW_PARTS = Exclude<Parts, MULTI_WINDOW_PARTS>;
 
 export function isMultiWindowPart(part: Parts): part is MULTI_WINDOW_PARTS {
-	return part === Parts.EDITOR_PART ||
-		part === Parts.STATUSBAR_PART ||
-		part === Parts.TITLEBAR_PART;
+	return part === Parts.EDITOR_PART || part === Parts.STATUSBAR_PART || part === Parts.TITLEBAR_PART;
 }
 
 export interface IPartVisibilityChangeEvent {
@@ -512,7 +521,6 @@ export interface IPartVisibilityChangeEvent {
 }
 
 export interface IWorkbenchLayoutService extends ILayoutService {
-
 	readonly _serviceBrand: undefined;
 
 	/**
@@ -842,7 +850,10 @@ export function shouldShowCustomTitleBar(configurationService: IConfigurationSer
 
 	if (!isWeb) {
 		const showCustomTitleBar = configurationService.getValue<CustomTitleBarVisibility>(TitleBarSetting.CUSTOM_TITLE_BAR_VISIBILITY);
-		if (showCustomTitleBar === CustomTitleBarVisibility.NEVER && nativeTitleBarEnabled || showCustomTitleBar === CustomTitleBarVisibility.WINDOWED && inFullscreen) {
+		if (
+			(showCustomTitleBar === CustomTitleBarVisibility.NEVER && nativeTitleBarEnabled) ||
+			(showCustomTitleBar === CustomTitleBarVisibility.WINDOWED && inFullscreen)
+		) {
 			return false;
 		}
 	}
@@ -889,7 +900,6 @@ export function shouldShowCustomTitleBar(configurationService: IConfigurationSer
 }
 
 function isTitleBarEmpty(configurationService: IConfigurationService, window: Window): boolean {
-
 	// with the command center enabled, we should always show
 	if (configurationService.getValue<boolean>(LayoutSettings.COMMAND_CENTER)) {
 		return false;
@@ -909,7 +919,10 @@ function isTitleBarEmpty(configurationService: IConfigurationService, window: Wi
 	// with the editor actions on top, we should always show
 	const editorActionsLocation = configurationService.getValue<EditorActionsLocation>(LayoutSettings.EDITOR_ACTIONS_LOCATION);
 	const editorTabsMode = configurationService.getValue<EditorTabsMode>(LayoutSettings.EDITOR_TABS_MODE);
-	if (editorActionsLocation === EditorActionsLocation.TITLEBAR || editorActionsLocation === EditorActionsLocation.DEFAULT && editorTabsMode === EditorTabsMode.NONE) {
+	if (
+		editorActionsLocation === EditorActionsLocation.TITLEBAR ||
+		(editorActionsLocation === EditorActionsLocation.DEFAULT && editorTabsMode === EditorTabsMode.NONE)
+	) {
 		return false;
 	}
 

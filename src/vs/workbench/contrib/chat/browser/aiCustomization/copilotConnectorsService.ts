@@ -19,12 +19,26 @@ import { generateUuid } from '../../../../../base/common/uuid.js';
 import { localize } from '../../../../../nls.js';
 import { gitHubCopilotResource } from '../../../../../platform/agentHost/common/githubEndpoints.js';
 import { IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { CustomizationMarketplaceMediaType, ICustomizationMarketplaceEntry, ICustomizationMarketplaceProvider, ICustomizationMarketplaceSourcePage, ICustomizationMarketplaceSourceQuery } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
-import { CustomizationMarketplaceConfiguration, CustomizationMarketplaceSources } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
+import {
+	CustomizationMarketplaceMediaType,
+	ICustomizationMarketplaceEntry,
+	ICustomizationMarketplaceProvider,
+	ICustomizationMarketplaceSourcePage,
+	ICustomizationMarketplaceSourceQuery
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	CustomizationMarketplaceConfiguration,
+	CustomizationMarketplaceSources
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
 import { IGitHubAccountClient } from '../../../../../platform/github/common/account/account.js';
 import { SchemaError } from '../../../../../platform/github/common/client/schema.js';
-import { ConnectorCatalog, ConnectorPlugin, copilotConnectorsScope, copilotCredentialBaselineScopes } from '../../../../../platform/github/common/connectors/connectors.js';
+import {
+	ConnectorCatalog,
+	ConnectorPlugin,
+	copilotConnectorsScope,
+	copilotCredentialBaselineScopes
+} from '../../../../../platform/github/common/connectors/connectors.js';
 import { deriveGitHubEndpoints } from '../../../../../platform/github/common/githubEndpoints.js';
 import { GitHubRequestError, isEqualAuthorization } from '../../../../../platform/github/common/githubTypes.js';
 import { RequestPriority } from '../../../../../platform/github/common/types.js';
@@ -60,7 +74,10 @@ interface IConnectorConnectionPollState {
 }
 
 export class CopilotConnectorsError extends Error {
-	constructor(message: string, readonly statusCode?: number) {
+	constructor(
+		message: string,
+		readonly statusCode?: number
+	) {
 		super(message);
 	}
 }
@@ -91,15 +108,59 @@ type CopilotConnectorsCatalogSnapshotEvent = {
 type CopilotConnectorsCatalogSnapshotClassification = {
 	owner: 'pwang347';
 	comment: 'Tracks distinct Copilot connector catalog states so rollout exposure, adoption, and connected MCP server inventory can be measured without connector content.';
-	catalogAccess: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the catalog response used connector-scoped authorization, unscoped authorization, or was unavailable before a catalog request.' };
-	connectorCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of connectors in the catalog snapshot.' };
-	connectedConnectorCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of connected connectors in the catalog snapshot.' };
-	notConnectedConnectorCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of connectors reported as not connected.' };
-	pendingConnectorCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of connectors with a pending connection.' };
-	errorConnectorCount: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Number of connectors reporting an error state.' };
-	unknownConnectorCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of connectors whose connection state is unavailable to the client.' };
-	mcpServerCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of MCP servers advertised by all connectors in the catalog snapshot.' };
-	connectedMcpServerCount: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of MCP servers advertised by connected connectors.' };
+	catalogAccess: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Whether the catalog response used connector-scoped authorization, unscoped authorization, or was unavailable before a catalog request.';
+	};
+	connectorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of connectors in the catalog snapshot.';
+	};
+	connectedConnectorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of connected connectors in the catalog snapshot.';
+	};
+	notConnectedConnectorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of connectors reported as not connected.';
+	};
+	pendingConnectorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of connectors with a pending connection.';
+	};
+	errorConnectorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Number of connectors reporting an error state.';
+	};
+	unknownConnectorCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of connectors whose connection state is unavailable to the client.';
+	};
+	mcpServerCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of MCP servers advertised by all connectors in the catalog snapshot.';
+	};
+	connectedMcpServerCount: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of MCP servers advertised by connected connectors.';
+	};
 };
 
 type CopilotConnectorConnectionActionEvent = {
@@ -116,12 +177,35 @@ type CopilotConnectorConnectionActionClassification = {
 	owner: 'pwang347';
 	comment: 'Tracks explicit Copilot connector connection actions and outcomes for rollout and comparison with MCP server installation and usage.';
 	action: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the user attempted to connect or disconnect a connector.' };
-	outcome: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'Whether the connection action succeeded, failed, or was cancelled.' };
-	connectionStatusBefore: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Last known connector connection status before the action.' };
+	outcome: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		comment: 'Whether the connection action succeeded, failed, or was cancelled.';
+	};
+	connectionStatusBefore: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Last known connector connection status before the action.';
+	};
 	connectionStatusAfter: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Last known connector connection status after the action.' };
-	durationMs: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Duration of the connection action in milliseconds, including authorization and polling.' };
-	connectorMcpServerCount?: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; isMeasurement: true; comment: 'Number of MCP servers advertised by the connector when known.' };
-	httpStatusCode?: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'HTTP status code returned for a failed connector request when available.' };
+	durationMs: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Duration of the connection action in milliseconds, including authorization and polling.';
+	};
+	connectorMcpServerCount?: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		isMeasurement: true;
+		comment: 'Number of MCP servers advertised by the connector when known.';
+	};
+	httpStatusCode?: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'HTTP status code returned for a failed connector request when available.';
+	};
 };
 
 export interface ICopilotConnectorAuthor {
@@ -247,16 +331,18 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IOpenerService private readonly openerService: IOpenerService,
 		@ITelemetryService private readonly telemetryService: ITelemetryService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
 		this.accountIdentity = this.getCurrentAccountIdentity();
 		this.updateEnablement();
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled)) {
-				this.updateEnablement();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled)) {
+					this.updateEnablement();
+				}
+			})
+		);
 	}
 
 	get connectors(): readonly ICopilotConnector[] {
@@ -269,11 +355,13 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 
 	get account(): ICopilotConnectorAccount | undefined {
 		const account = asGitHubAccount(this.defaultAccountService.currentDefaultAccount);
-		return account ? {
-			providerId: account.authenticationProvider.id,
-			accountName: account.accountName,
-			enterprise: account.enterprise,
-		} : undefined;
+		return account
+			? {
+					providerId: account.authenticationProvider.id,
+					accountName: account.accountName,
+					enterprise: account.enterprise
+				}
+			: undefined;
 	}
 
 	get authorizationRequired(): boolean {
@@ -295,7 +383,7 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 			throw new CancellationError();
 		}
 		if (!this.authorizationPromise) {
-			const cancellation = this.authorizationCancellation.value = new CancellationTokenSource(token);
+			const cancellation = (this.authorizationCancellation.value = new CancellationTokenSource(token));
 			this.authorizationPromise = this.doAuthorize(cancellation).finally(() => {
 				this.authorizationPromise = undefined;
 				this.authorizationCancellation.clear();
@@ -325,34 +413,56 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		// default session's scopes can become that credential.
 		const baselineScopes = copilotCredentialBaselineScopes(authentication.sessions, copilotCredentialScopes) ?? [];
 		const requiredScopes = distinct([...authentication.session.scopes, ...copilotCredentialScopes, ...baselineScopes]);
-		const authorized = authentication.sessions.find(session => hasConnectorScope(session, false) && requiredScopes.every(scope => session.scopes.includes(scope)));
+		const authorized = authentication.sessions.find(
+			session => hasConnectorScope(session, false) && requiredScopes.every(scope => session.scopes.includes(scope))
+		);
 		if (authorized) {
 			this._authorizationRequired = false;
 			return authorized;
 		}
 		const store = new DisposableStore();
-		store.add(this.defaultAccountService.onDidChangeDefaultAccount(defaultAccount => {
-			const account = asGitHubAccount(defaultAccount);
-			if (account?.authenticationProvider.id !== authentication.account.authenticationProvider.id || account?.accountName !== authentication.account.accountName) {
-				cancellation.cancel();
-			}
-		}));
+		store.add(
+			this.defaultAccountService.onDidChangeDefaultAccount(defaultAccount => {
+				const account = asGitHubAccount(defaultAccount);
+				if (
+					account?.authenticationProvider.id !== authentication.account.authenticationProvider.id ||
+					account?.accountName !== authentication.account.accountName
+				) {
+					cancellation.cancel();
+				}
+			})
+		);
 		try {
-			const session = await raceCancellationError(this.authenticationService.createSession(
-				authentication.account.authenticationProvider.id,
-				distinct([...requiredScopes, copilotConnectorsScope]),
-				{ account: authentication.session.account },
-			), cancellation.token);
+			const session = await raceCancellationError(
+				this.authenticationService.createSession(
+					authentication.account.authenticationProvider.id,
+					distinct([...requiredScopes, copilotConnectorsScope]),
+					{ account: authentication.session.account }
+				),
+				cancellation.token
+			);
 			const account = asGitHubAccount(this.defaultAccountService.currentDefaultAccount);
-			if (cancellation.token.isCancellationRequested || !this.isEnabled() || this._store.isDisposed ||
-				account?.authenticationProvider.id !== authentication.account.authenticationProvider.id || account?.accountName !== authentication.account.accountName) {
+			if (
+				cancellation.token.isCancellationRequested ||
+				!this.isEnabled() ||
+				this._store.isDisposed ||
+				account?.authenticationProvider.id !== authentication.account.authenticationProvider.id ||
+				account?.accountName !== authentication.account.accountName
+			) {
 				throw new CancellationError();
 			}
 			if (session.account.id !== authentication.session.account.id) {
-				throw new CopilotConnectorsError(localize('copilotConnectors.wrongAccount', "Authorize connectors with the same GitHub account that you use for GitHub Copilot."));
+				throw new CopilotConnectorsError(
+					localize('copilotConnectors.wrongAccount', 'Authorize connectors with the same GitHub account that you use for GitHub Copilot.')
+				);
 			}
 			if (!hasConnectorScope(session, false)) {
-				throw new CopilotConnectorsError(localize('copilotConnectors.permissionNotGranted', "GitHub did not grant permission to manage Copilot connectors. Try authorizing connectors again."));
+				throw new CopilotConnectorsError(
+					localize(
+						'copilotConnectors.permissionNotGranted',
+						'GitHub did not grant permission to manage Copilot connectors. Try authorizing connectors again.'
+					)
+				);
 			}
 			this.resetCatalogContext();
 			return session;
@@ -457,9 +567,15 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 					// Authentication session changes (such as the connector authorization created above or a token
 					// refresh) reset the catalog context and cancel its operations. For the same account, keep
 					// connecting with a fresh operation instead of abandoning a consent the user may still complete.
-					if (!isCancellationError(error) || token.isCancellationRequested || !operation.cacheToken.isCancellationRequested ||
-						resets >= maxConnectCatalogResets || !this.isEnabled() || this._store.isDisposed ||
-						accountIdentity !== this.getCurrentAccountIdentity()) {
+					if (
+						!isCancellationError(error) ||
+						token.isCancellationRequested ||
+						!operation.cacheToken.isCancellationRequested ||
+						resets >= maxConnectCatalogResets ||
+						!this.isEnabled() ||
+						this._store.isDisposed ||
+						accountIdentity !== this.getCurrentAccountIdentity()
+					) {
 						throw error;
 					}
 				} finally {
@@ -482,14 +598,12 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		if (initialStatus === 'connected') {
 			return undefined;
 		}
-		const document = await this.withClient(
-			await this.getAuthentication(token, true),
-			token,
-			(client, cancellationToken, deadline) => client.connectors.connect(name, cancellationToken, { caller: 'copilotConnectors.connect', deadline })
+		const document = await this.withClient(await this.getAuthentication(token, true), token, (client, cancellationToken, deadline) =>
+			client.connectors.connect(name, cancellationToken, { caller: 'copilotConnectors.connect', deadline })
 		);
 		const consentLink = parseHttpsUri(document.consent_link);
-		if (consentLink && !await this.openerService.open(consentLink)) {
-			throw new CopilotConnectorsError(localize('copilotConnectors.openConsentFailed', "The connector authorization page could not be opened."));
+		if (consentLink && !(await this.openerService.open(consentLink))) {
+			throw new CopilotConnectorsError(localize('copilotConnectors.openConsentFailed', 'The connector authorization page could not be opened.'));
 		}
 		return { initialStatus, deadline: Date.now() + connectionTimeout, observedPending: false };
 	}
@@ -521,7 +635,12 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 			}
 			await timeout(connectionPollInterval, token);
 		}
-		throw new CopilotConnectorsError(localize('copilotConnectors.connectionTimedOut', "Connector authorization did not finish in time. Complete authorization in the browser, then try again."));
+		throw new CopilotConnectorsError(
+			localize(
+				'copilotConnectors.connectionTimedOut',
+				'Connector authorization did not finish in time. Complete authorization in the browser, then try again.'
+			)
+		);
 	}
 
 	async checkConnection(token: CancellationToken): Promise<void> {
@@ -533,14 +652,8 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 			await this.authorize(token);
 			const operation = await this.createOperation(token);
 			try {
-				await this.withClient(
-					await this.getAuthentication(operation.token, true),
-					operation.token,
-					(client, cancellationToken, deadline) => client.connectors.disconnect(
-						name,
-						cancellationToken,
-						{ caller: 'copilotConnectors.disconnect', deadline }
-					)
+				await this.withClient(await this.getAuthentication(operation.token, true), operation.token, (client, cancellationToken, deadline) =>
+					client.connectors.disconnect(name, cancellationToken, { caller: 'copilotConnectors.disconnect', deadline })
 				);
 				const deadline = Date.now() + connectionTimeout;
 				while (Date.now() < deadline) {
@@ -551,7 +664,7 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 					}
 					await timeout(connectionPollInterval, operation.token);
 				}
-				throw new CopilotConnectorsError(localize('copilotConnectors.disconnectionTimedOut', "The connector did not disconnect in time. Try again."));
+				throw new CopilotConnectorsError(localize('copilotConnectors.disconnectionTimedOut', 'The connector did not disconnect in time. Try again.'));
 			} finally {
 				operation.dispose();
 			}
@@ -565,7 +678,14 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 			await operation();
 			this.reportConnectionAction(action, name, 'success', connectionStatusBefore, Date.now() - startTime);
 		} catch (error) {
-			this.reportConnectionAction(action, name, isCancellationError(error) ? 'cancelled' : 'error', connectionStatusBefore, Date.now() - startTime, error);
+			this.reportConnectionAction(
+				action,
+				name,
+				isCancellationError(error) ? 'cancelled' : 'error',
+				connectionStatusBefore,
+				Date.now() - startTime,
+				error
+			);
 			throw error;
 		}
 	}
@@ -576,18 +696,21 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		outcome: 'success' | 'error' | 'cancelled',
 		connectionStatusBefore: CopilotConnectorConnectionStatus | 'not_loaded',
 		durationMs: number,
-		error?: unknown,
+		error?: unknown
 	): void {
 		const connector = this._connectors.find(connector => connector.name === name);
-		this.telemetryService.publicLog2<CopilotConnectorConnectionActionEvent, CopilotConnectorConnectionActionClassification>('copilotConnectors.connectionAction', {
-			action,
-			outcome,
-			connectionStatusBefore,
-			connectionStatusAfter: connector?.connectionStatus ?? 'not_loaded',
-			durationMs,
-			connectorMcpServerCount: connector?.mcpServers.length,
-			httpStatusCode: error instanceof CopilotConnectorsError ? error.statusCode : undefined,
-		});
+		this.telemetryService.publicLog2<CopilotConnectorConnectionActionEvent, CopilotConnectorConnectionActionClassification>(
+			'copilotConnectors.connectionAction',
+			{
+				action,
+				outcome,
+				connectionStatusBefore,
+				connectionStatusAfter: connector?.connectionStatus ?? 'not_loaded',
+				durationMs,
+				connectorMcpServerCount: connector?.mcpServers.length,
+				httpStatusCode: error instanceof CopilotConnectorsError ? error.statusCode : undefined
+			}
+		);
 	}
 
 	private getConnectionStatus(name: string): CopilotConnectorConnectionStatus | 'not_loaded' {
@@ -604,14 +727,20 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 			errorConnectorCount: connectors.filter(connector => connector.connectionStatus === 'error').length,
 			unknownConnectorCount: connectors.filter(connector => connector.connectionStatus === 'unknown').length,
 			mcpServerCount: connectors.reduce((total, connector) => total + connector.mcpServers.length, 0),
-			connectedMcpServerCount: connectors.reduce((total, connector) => total + (connector.connectionStatus === 'connected' ? connector.mcpServers.length : 0), 0),
+			connectedMcpServerCount: connectors.reduce(
+				(total, connector) => total + (connector.connectionStatus === 'connected' ? connector.mcpServers.length : 0),
+				0
+			)
 		};
 		const snapshot = JSON.stringify(data);
 		if (snapshot === this.lastReportedCatalogSnapshot) {
 			return;
 		}
 		this.lastReportedCatalogSnapshot = snapshot;
-		this.telemetryService.publicLog2<CopilotConnectorsCatalogSnapshotEvent, CopilotConnectorsCatalogSnapshotClassification>('copilotConnectors.catalogSnapshot', data);
+		this.telemetryService.publicLog2<CopilotConnectorsCatalogSnapshotEvent, CopilotConnectorsCatalogSnapshotClassification>(
+			'copilotConnectors.catalogSnapshot',
+			data
+		);
 	}
 
 	private updateEnablement(): void {
@@ -624,7 +753,9 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 			const listeners = new DisposableStore();
 			this.enabledListeners.value = listeners;
 			listeners.add(this.defaultAccountService.onDidChangeDefaultAccount(account => this.updateAccountIdentity(account)));
-			listeners.add(this.authenticationService.onDidChangeSessions(({ providerId, event }) => this.handleAuthenticationSessionsChanged(providerId, event)));
+			listeners.add(
+				this.authenticationService.onDidChangeSessions(({ providerId, event }) => this.handleAuthenticationSessionsChanged(providerId, event))
+			);
 			this.updateAccountIdentity(this.defaultAccountService.currentDefaultAccount);
 		} else {
 			this.enabledListeners.clear();
@@ -636,7 +767,7 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 	private resetCatalogContext(): void {
 		this.catalogContext.value?.cancel();
 		this.apiClient.clear();
-		const cancellation = this.catalogContext.value = new CancellationTokenSource();
+		const cancellation = (this.catalogContext.value = new CancellationTokenSource());
 		if (!this.enabled) {
 			cancellation.cancel();
 		}
@@ -651,12 +782,19 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		if (!account || account.authenticationProvider.id !== providerId) {
 			return;
 		}
-		const affectedSessions = [...event.added ?? [], ...event.changed ?? [], ...event.removed ?? []];
-		const authenticationAccountId = this.authenticationAccountId
-			?? affectedSessions.find(session => session.id === account.sessionId || session.account.label === account.accountName)?.account.id;
-		if (!authenticationAccountId || !affectedSessions.some(session =>
-			session.id === account.sessionId ||
-			session.account.id === authenticationAccountId && (hasConnectorScope(session, true) || this.connectorAuthorizationSessionIds.has(session.id)))) {
+		const affectedSessions = [...(event.added ?? []), ...(event.changed ?? []), ...(event.removed ?? [])];
+		const authenticationAccountId =
+			this.authenticationAccountId ??
+			affectedSessions.find(session => session.id === account.sessionId || session.account.label === account.accountName)?.account.id;
+		if (
+			!authenticationAccountId ||
+			!affectedSessions.some(
+				session =>
+					session.id === account.sessionId ||
+					(session.account.id === authenticationAccountId &&
+						(hasConnectorScope(session, true) || this.connectorAuthorizationSessionIds.has(session.id)))
+			)
+		) {
 			return;
 		}
 		this.authenticationAccountId = authenticationAccountId;
@@ -668,7 +806,7 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		for (const session of event.removed ?? []) {
 			this.connectorAuthorizationSessionIds.delete(session.id);
 		}
-		for (const session of [...event.changed ?? [], ...event.added ?? []]) {
+		for (const session of [...(event.changed ?? []), ...(event.added ?? [])]) {
 			if (session.account.id === accountId && hasConnectorScope(session, false)) {
 				this.connectorAuthorizationSessionIds.add(session.id);
 			} else {
@@ -705,7 +843,9 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		return this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) === true;
 	}
 
-	private async createOperation(token: CancellationToken): Promise<{ readonly token: CancellationToken; readonly cacheToken: CancellationToken; dispose(): void }> {
+	private async createOperation(
+		token: CancellationToken
+	): Promise<{ readonly token: CancellationToken; readonly cacheToken: CancellationToken; dispose(): void }> {
 		if (!this.isEnabled() || token.isCancellationRequested || this._store.isDisposed) {
 			throw new CancellationError();
 		}
@@ -724,11 +864,14 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		return {
 			token: cancellation.token,
 			cacheToken,
-			dispose: () => store.dispose(),
+			dispose: () => store.dispose()
 		};
 	}
 
-	private async query(token: CancellationToken, priority?: RequestPriority): Promise<{ readonly document: ConnectorCatalog | undefined; readonly scoped: boolean }> {
+	private async query(
+		token: CancellationToken,
+		priority?: RequestPriority
+	): Promise<{ readonly document: ConnectorCatalog | undefined; readonly scoped: boolean }> {
 		const authentication = await this.getAuthentication(token, false);
 		if (!authentication) {
 			return { document: undefined, scoped: false };
@@ -738,16 +881,17 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 			const document = await this.withClient(
 				authentication,
 				token,
-				(client, cancellationToken, deadline) => client.connectors.getCatalog(
-					cancellationToken,
-					{ caller: 'copilotConnectors.query', deadline, priority }
-				),
+				(client, cancellationToken, deadline) =>
+					client.connectors.getCatalog(cancellationToken, { caller: 'copilotConnectors.query', deadline, priority }),
 				true
 			);
 			return { document, scoped };
 		} catch (error) {
 			if (!token.isCancellationRequested && !scoped && error instanceof CopilotConnectorsError && error.statusCode === 403) {
-				throw new CopilotConnectorsError(localize('copilotConnectors.catalogScopeRollout', "The connector catalog is unavailable for this account (HTTP 403)."), 403);
+				throw new CopilotConnectorsError(
+					localize('copilotConnectors.catalogScopeRollout', 'The connector catalog is unavailable for this account (HTTP 403).'),
+					403
+				);
 			}
 			throw error;
 		}
@@ -757,7 +901,7 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		authentication: ICopilotConnectorsAuthentication | undefined,
 		token: CancellationToken,
 		task: (client: IGitHubAccountClient, cancellationToken: CancellationToken, deadline: number) => Promise<T>,
-		readOnly = false,
+		readOnly = false
 	): Promise<T> {
 		if (!authentication) {
 			throw connectorSignInRequired();
@@ -781,7 +925,9 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 			if (!client || !isEqualAuthorization(client.authorization, authorization)) {
 				const clientLifetime = new DisposableStore();
 				try {
-					const acquired = clientLifetime.add(await this.gitHubService.acquireAccountApiClient(authorization.providerId, selectedSession, cancellationToken));
+					const acquired = clientLifetime.add(
+						await this.gitHubService.acquireAccountApiClient(authorization.providerId, selectedSession, cancellationToken)
+					);
 					CancellationToken.throwIfCanceled(cancellationToken);
 					const existing = this.apiClient.value?.object;
 					if (existing && isEqualAuthorization(existing.authorization, authorization)) {
@@ -821,18 +967,22 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		const endpoint = this.productService.defaultChatAgent?.mcpConnectorsUrl;
 		if (!endpoint || !isHttpsUrl(endpoint)) {
 			if (requireAuthentication) {
-				throw new CopilotConnectorsError(localize('copilotConnectors.unavailable', "Copilot connectors are not available in this product."));
+				throw new CopilotConnectorsError(localize('copilotConnectors.unavailable', 'Copilot connectors are not available in this product.'));
 			}
 			return undefined;
 		}
 		const provider = this.defaultAccountService.getDefaultAccountAuthenticationProvider();
 		if (provider.enterprise) {
 			if (requireAuthentication) {
-				throw new CopilotConnectorsError(localize('copilotConnectors.enterpriseUnavailable', "Copilot connectors are not available for this GitHub Enterprise account."));
+				throw new CopilotConnectorsError(
+					localize('copilotConnectors.enterpriseUnavailable', 'Copilot connectors are not available for this GitHub Enterprise account.')
+				);
 			}
 			return undefined;
 		}
-		const account = asGitHubAccount(this.defaultAccountService.currentDefaultAccount ?? await raceCancellationError(this.defaultAccountService.getDefaultAccount(), token));
+		const account = asGitHubAccount(
+			this.defaultAccountService.currentDefaultAccount ?? (await raceCancellationError(this.defaultAccountService.getDefaultAccount(), token))
+		);
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
@@ -850,12 +1000,16 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 		return {
 			account,
 			session,
-			sessions: [session, ...sessions.filter(candidate => candidate.id !== session.id && candidate.account.id === session.account.id)],
+			sessions: [session, ...sessions.filter(candidate => candidate.id !== session.id && candidate.account.id === session.account.id)]
 		};
 	}
 
 	private setConnectors(connectors: readonly ICopilotConnector[], connectionStateKnown: boolean, connectionStateAuthorized = false): void {
-		if (equals(this._connectors, connectors) && this._connectionStateKnown === connectionStateKnown && this._connectionStateAuthorized === connectionStateAuthorized) {
+		if (
+			equals(this._connectors, connectors) &&
+			this._connectionStateKnown === connectionStateKnown &&
+			this._connectionStateAuthorized === connectionStateAuthorized
+		) {
 			return;
 		}
 		this._connectors = connectors;
@@ -872,7 +1026,7 @@ export class CopilotConnectorsService extends Disposable implements ICopilotConn
 }
 
 function hasConnectorScope(session: AuthenticationSession, readOnly: boolean): boolean {
-	return session.scopes.includes(copilotConnectorsScope) || readOnly && session.scopes.includes('read:plugin_gateway_connections');
+	return session.scopes.includes(copilotConnectorsScope) || (readOnly && session.scopes.includes('read:plugin_gateway_connections'));
 }
 
 interface IConnectorContinuation {
@@ -891,15 +1045,17 @@ export class CopilotConnectorsMarketplaceProvider implements ICustomizationMarke
 
 	constructor(
 		private readonly service: ICopilotConnectorsService,
-		private readonly configurationService: IConfigurationService,
-	) { }
+		private readonly configurationService: IConfigurationService
+	) {}
 
 	async query(options: ICustomizationMarketplaceSourceQuery, token: CancellationToken): Promise<ICustomizationMarketplaceSourcePage> {
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
 		}
-		if (this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) !== true ||
-			(options.mediaType !== undefined && options.mediaType !== CustomizationMarketplaceMediaType.McpServer)) {
+		if (
+			this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.CopilotConnectorsEnabled) !== true ||
+			(options.mediaType !== undefined && options.mediaType !== CustomizationMarketplaceMediaType.McpServer)
+		) {
 			if (options.cursor !== undefined) {
 				throw invalidConnectorPage();
 			}
@@ -909,7 +1065,14 @@ export class CopilotConnectorsMarketplaceProvider implements ICustomizationMarke
 		const words = splitCustomizationSearchWords(text);
 		const requestedPageSize = options.pageSize ?? 30;
 		if (text.length > maxSearchQueryLength || words.length > maxSearchWords || !Number.isSafeInteger(requestedPageSize) || requestedPageSize <= 0) {
-			throw new CopilotConnectorsError(localize('copilotConnectors.invalidQuery', "Use a positive page size and at most {0} characters and {1} words to search Copilot connectors.", maxSearchQueryLength, maxSearchWords));
+			throw new CopilotConnectorsError(
+				localize(
+					'copilotConnectors.invalidQuery',
+					'Use a positive page size and at most {0} characters and {1} words to search Copilot connectors.',
+					maxSearchQueryLength,
+					maxSearchWords
+				)
+			);
 		}
 		const pageSize = Math.min(requestedPageSize, 100);
 		for (const [key, value] of [...this.continuations]) {
@@ -918,7 +1081,10 @@ export class CopilotConnectorsMarketplaceProvider implements ICustomizationMarke
 			}
 		}
 		let continuation = options.cursor === undefined ? undefined : this.continuations.get(options.cursor);
-		if (options.cursor !== undefined && (!continuation || continuation.query !== text || continuation.mediaType !== options.mediaType || continuation.pageSize !== pageSize)) {
+		if (
+			options.cursor !== undefined &&
+			(!continuation || continuation.query !== text || continuation.mediaType !== options.mediaType || continuation.pageSize !== pageSize)
+		) {
 			throw invalidConnectorPage();
 		}
 		if (!continuation) {
@@ -926,10 +1092,14 @@ export class CopilotConnectorsMarketplaceProvider implements ICustomizationMarke
 			if (this.service.authorizationRequired) {
 				throw connectorSignInRequired();
 			}
-			const entries = words.length ? connectors.flatMap(connector => {
-				const score = scoreConnector(connector, words);
-				return score === undefined ? [] : [{ ...toCopilotConnectorMarketplaceEntry(connector), score }];
-			}).sort((a, b) => b.score - a.score) : connectors.map(connector => toCopilotConnectorMarketplaceEntry(connector));
+			const entries = words.length
+				? connectors
+						.flatMap(connector => {
+							const score = scoreConnector(connector, words);
+							return score === undefined ? [] : [{ ...toCopilotConnectorMarketplaceEntry(connector), score }];
+						})
+						.sort((a, b) => b.score - a.score)
+				: connectors.map(connector => toCopilotConnectorMarketplaceEntry(connector));
 			continuation = { query: text, mediaType: options.mediaType, pageSize, entries, offset: 0, cacheToken, expiresAt: Date.now() + 30 * 60_000 };
 		}
 		if (continuation.cacheToken.isCancellationRequested) {
@@ -945,42 +1115,56 @@ export class CopilotConnectorsMarketplaceProvider implements ICustomizationMarke
 			items: page,
 			total: continuation.entries.length,
 			nextCursor,
-			cacheToken: continuation.cacheToken,
+			cacheToken: continuation.cacheToken
 		};
 	}
 }
 
 function getAccountIdentity(account: IGitHubDefaultAccount | undefined): string | undefined {
-	return account ? JSON.stringify([account.authenticationProvider.id, account.authenticationProvider.enterprise, account.accountName, account.sessionId]) : undefined;
+	return account
+		? JSON.stringify([account.authenticationProvider.id, account.authenticationProvider.enterprise, account.accountName, account.sessionId])
+		: undefined;
 }
 
 function toCopilotConnectorsError(error: unknown, timedOut: boolean): CopilotConnectorsError {
-	if (timedOut || error instanceof GitHubRequestError && error.kind === 'timeout') {
-		return new CopilotConnectorsError(localize('copilotConnectors.timeout', "The Copilot connectors request timed out. Try again."));
+	if (timedOut || (error instanceof GitHubRequestError && error.kind === 'timeout')) {
+		return new CopilotConnectorsError(localize('copilotConnectors.timeout', 'The Copilot connectors request timed out. Try again.'));
 	}
-	if (error instanceof SchemaError || error instanceof GitHubRequestError && error.kind === 'malformedResponse' && error.statusCode !== undefined && error.statusCode >= 200 && error.statusCode < 300) {
-		return new CopilotConnectorsError(localize('copilotConnectors.invalidJson', "Copilot connectors returned an invalid response."));
+	if (
+		error instanceof SchemaError ||
+		(error instanceof GitHubRequestError &&
+			error.kind === 'malformedResponse' &&
+			error.statusCode !== undefined &&
+			error.statusCode >= 200 &&
+			error.statusCode < 300)
+	) {
+		return new CopilotConnectorsError(localize('copilotConnectors.invalidJson', 'Copilot connectors returned an invalid response.'));
 	}
 	if (error instanceof GitHubRequestError) {
 		if (error.kind === 'responseTooLarge') {
-			return new CopilotConnectorsError(localize('copilotConnectors.responseTooLarge', "The Copilot connectors response is too large."));
+			return new CopilotConnectorsError(localize('copilotConnectors.responseTooLarge', 'The Copilot connectors response is too large.'));
 		}
 		if (error.statusCode !== undefined) {
-			return new CopilotConnectorsError(localize('copilotConnectors.httpError', "Copilot connectors could not complete the request (HTTP {0}).", error.statusCode), error.statusCode);
+			return new CopilotConnectorsError(
+				localize('copilotConnectors.httpError', 'Copilot connectors could not complete the request (HTTP {0}).', error.statusCode),
+				error.statusCode
+			);
 		}
 		if (error.kind === 'validation') {
-			return new CopilotConnectorsError(localize('copilotConnectors.unavailable', "Copilot connectors are not available in this product."));
+			return new CopilotConnectorsError(localize('copilotConnectors.unavailable', 'Copilot connectors are not available in this product.'));
 		}
 	}
-	return new CopilotConnectorsError(localize('copilotConnectors.requestFailed', "Copilot connectors could not be reached. Check your connection and try again."));
+	return new CopilotConnectorsError(
+		localize('copilotConnectors.requestFailed', 'Copilot connectors could not be reached. Check your connection and try again.')
+	);
 }
 
 function invalidConnectorPage(): CopilotConnectorsError {
-	return new CopilotConnectorsError(localize('copilotConnectors.invalidCursor', "The Copilot connectors page is invalid. Start a new search."));
+	return new CopilotConnectorsError(localize('copilotConnectors.invalidCursor', 'The Copilot connectors page is invalid. Start a new search.'));
 }
 
 function connectorSignInRequired(): CopilotConnectorsError {
-	return new CopilotConnectorsError(localize('copilotConnectors.signInRequired', "Sign in to view connectors."));
+	return new CopilotConnectorsError(localize('copilotConnectors.signInRequired', 'Sign in to view connectors.'));
 }
 
 /** Exact names score 100; otherwise average each word's best name (70-95), keyword (40-65), or descriptive (10-35) match. */
@@ -992,7 +1176,7 @@ function scoreConnector(connector: ICopilotConnector, words: readonly string[]):
 	const fields = [
 		{ values: names, weight: 70 },
 		{ values: [...connector.keywords, ...connector.capabilities, ...connector.tags], weight: 40 },
-		{ values: [connector.description, ...connector.representativeQueries], weight: 10 },
+		{ values: [connector.description, ...connector.representativeQueries], weight: 10 }
 	];
 	let total = 0;
 	for (const word of words) {
@@ -1030,7 +1214,7 @@ function scoreConnectorField(word: string, value: string): number | undefined {
 		const matches = matchesFuzzy2(word, value.slice(start, start + fuzzyWindowSize));
 		if (matches?.length) {
 			const span = matches[matches.length - 1].end - matches[0].start;
-			best = Math.max(best ?? 0, Math.round(10 * word.length / span));
+			best = Math.max(best ?? 0, Math.round((10 * word.length) / span));
 		}
 	}
 	return best;
@@ -1039,7 +1223,7 @@ function scoreConnectorField(word: string, value: string): number | undefined {
 export const copilotConnectorsSourcePageUri = URI.parse('https://docs.github.com/en/copilot/concepts/customizations/copilot-connectors');
 
 export function toCopilotConnectorMarketplaceEntry(connector: ICopilotConnector): ICustomizationMarketplaceEntry {
-	const publisher = connector.author?.name || localize('copilotConnectors.publisher', "GitHub Copilot");
+	const publisher = connector.author?.name || localize('copilotConnectors.publisher', 'GitHub Copilot');
 	return {
 		identifier: connector.name,
 		displayName: connector.displayName,
@@ -1056,7 +1240,7 @@ export function toCopilotConnectorMarketplaceEntry(connector: ICopilotConnector)
 		icon: connector.icon,
 		publisher,
 		...(connector.author?.name && connector.author.url ? { publisherUrl: connector.author.url } : {}),
-		installation: { kind: 'copilotConnector', name: connector.name },
+		installation: { kind: 'copilotConnector', name: connector.name }
 	};
 }
 
@@ -1067,37 +1251,47 @@ export function toCopilotConnectorMarketplaceEntry(connector: ICopilotConnector)
 function createConnectionFailedError(connector: ICopilotConnector): CopilotConnectorsError {
 	const displayName = connector.displayName;
 	if (connector.connectionStatus === 'not_connected') {
-		return new CopilotConnectorsError(localize('copilotConnectors.connectionDeclined', "Authorization for {0} was declined.", displayName));
+		return new CopilotConnectorsError(localize('copilotConnectors.connectionDeclined', 'Authorization for {0} was declined.', displayName));
 	}
 	let message: string;
 	switch (connector.connectionStatusDetail) {
 		case 'review_required':
-			message = localize('copilotConnectors.connectionReviewRequired', "Review required: {0} needs to be reviewed before it can be connected.", displayName);
+			message = localize(
+				'copilotConnectors.connectionReviewRequired',
+				'Review required: {0} needs to be reviewed before it can be connected.',
+				displayName
+			);
 			break;
 		case 'reconnect_required':
-			message = localize('copilotConnectors.connectionReconnectRequired', "Reconnect required: authorization for {0} did not complete. Reconnect to try again.", displayName);
+			message = localize(
+				'copilotConnectors.connectionReconnectRequired',
+				'Reconnect required: authorization for {0} did not complete. Reconnect to try again.',
+				displayName
+			);
 			break;
 		case 'sign_in_required':
-			message = localize('copilotConnectors.connectionSignInRequired', "Sign in required: sign in to {0}, then try again.", displayName);
+			message = localize('copilotConnectors.connectionSignInRequired', 'Sign in required: sign in to {0}, then try again.', displayName);
 			break;
 		case 'unavailable':
-			message = localize('copilotConnectors.connectionUnavailable', "{0} is currently unavailable.", displayName);
+			message = localize('copilotConnectors.connectionUnavailable', '{0} is currently unavailable.', displayName);
 			break;
 		case 'retryable_error':
-			message = localize('copilotConnectors.connectionRetryableError', "Connection to {0} failed. Try again.", displayName);
+			message = localize('copilotConnectors.connectionRetryableError', 'Connection to {0} failed. Try again.', displayName);
 			break;
 		default:
-			message = localize('copilotConnectors.connectionError', "{0} reported an error.", displayName);
+			message = localize('copilotConnectors.connectionError', '{0} reported an error.', displayName);
 			break;
 	}
-	return new CopilotConnectorsError(connector.connectionErrorMessage
-		? localize('copilotConnectors.connectionErrorWithMessage', "{0} {1}", message, connector.connectionErrorMessage)
-		: message);
+	return new CopilotConnectorsError(
+		connector.connectionErrorMessage
+			? localize('copilotConnectors.connectionErrorWithMessage', '{0} {1}', message, connector.connectionErrorMessage)
+			: message
+	);
 }
 
 function parseConnectors({ plugins }: ConnectorCatalog): readonly ICopilotConnector[] {
 	if (plugins.length > maxConnectors) {
-		throw new CopilotConnectorsError(localize('copilotConnectors.invalidResponse', "Copilot connectors returned an invalid response."));
+		throw new CopilotConnectorsError(localize('copilotConnectors.invalidResponse', 'Copilot connectors returned an invalid response.'));
 	}
 	const connectors: ICopilotConnector[] = [];
 	for (const plugin of plugins) {
@@ -1107,12 +1301,12 @@ function parseConnectors({ plugins }: ConnectorCatalog): readonly ICopilotConnec
 		}
 		const { metadata, connection } = plugin;
 		const displayName = text(metadata.displayName) ?? name;
-		const description = text(plugin.description) ?? localize('copilotConnectors.defaultDescription', "Connect {0} to GitHub Copilot.", displayName);
+		const description = text(plugin.description) ?? localize('copilotConnectors.defaultDescription', 'Connect {0} to GitHub Copilot.', displayName);
 		const homepage = text(plugin.homepage, 8192);
 		const homepageUri = parseHttpsUri(homepage);
 		const mcpServerEntries = Object.entries(plugin.mcpServers.mcpServers);
 		if (mcpServerEntries.length > maxMcpServersPerConnector) {
-			throw new CopilotConnectorsError(localize('copilotConnectors.invalidResponse', "Copilot connectors returned an invalid response."));
+			throw new CopilotConnectorsError(localize('copilotConnectors.invalidResponse', 'Copilot connectors returned an invalid response.'));
 		}
 		connectors.push({
 			name,
@@ -1137,10 +1331,8 @@ function parseConnectors({ plugins }: ConnectorCatalog): readonly ICopilotConnec
 			scopes: strings(connection.scopes),
 			mcpServers: mcpServerEntries.flatMap(([serverName, server]) => {
 				const url = parseHttpsUri(server.url);
-				return serverName.length <= 512 && server.type === 'http' && url
-					? [{ name: serverName, type: server.type, url }]
-					: [];
-			}),
+				return serverName.length <= 512 && server.type === 'http' && url ? [{ name: serverName, type: server.type, url }] : [];
+			})
 		});
 	}
 
@@ -1148,7 +1340,7 @@ function parseConnectors({ plugins }: ConnectorCatalog): readonly ICopilotConnec
 		const result: ICopilotConnectorAuthor = {
 			name: text(author.name, 512),
 			email: text(author.email, 512),
-			url: parseHttpsUri(author.url),
+			url: parseHttpsUri(author.url)
 		};
 		return result.name || result.email || result.url ? result : undefined;
 	}

@@ -33,19 +33,22 @@ suite('Sessions - Changes Activity', () => {
 	const stats = (files: number, insertions = files, deletions = 0) => ({ files, insertions, deletions });
 
 	test('reports changes as new only when they differ from seen changes', () => {
-		assert.deepStrictEqual({
-			neverSeen: hasNewChanges(stats(2), undefined),
-			unchanged: hasNewChanges(stats(2, 5, 1), stats(2, 5, 1)),
-			moreLines: hasNewChanges(stats(2, 6, 1), stats(2, 5, 1)),
-			fromNoChanges: hasNewChanges(stats(1), stats(0)),
-			noChanges: hasNewChanges(stats(0), stats(2)),
-		}, {
-			neverSeen: false,
-			unchanged: false,
-			moreLines: true,
-			fromNoChanges: true,
-			noChanges: false,
-		});
+		assert.deepStrictEqual(
+			{
+				neverSeen: hasNewChanges(stats(2), undefined),
+				unchanged: hasNewChanges(stats(2, 5, 1), stats(2, 5, 1)),
+				moreLines: hasNewChanges(stats(2, 6, 1), stats(2, 5, 1)),
+				fromNoChanges: hasNewChanges(stats(1), stats(0)),
+				noChanges: hasNewChanges(stats(0), stats(2))
+			},
+			{
+				neverSeen: false,
+				unchanged: false,
+				moreLines: true,
+				fromNoChanges: true,
+				noChanges: false
+			}
+		);
 	});
 
 	test('persists seen changes in batches and evicts the least recently seen chat', () => {
@@ -61,10 +64,13 @@ suite('Sessions - Changes Activity', () => {
 		seen.dispose();
 
 		const restored = store.add(new SeenChangesStore(storageService));
-		assert.deepStrictEqual({ persistedBeforeFlush, restored: ['chat0', 'chat1', 'chat2', 'overflow'].map(chat => restored.get(chat, undefined)) }, {
-			persistedBeforeFlush: undefined,
-			restored: [undefined, stats(7), undefined, stats(3)],
-		});
+		assert.deepStrictEqual(
+			{ persistedBeforeFlush, restored: ['chat0', 'chat1', 'chat2', 'overflow'].map(chat => restored.get(chat, undefined)) },
+			{
+				persistedBeforeFlush: undefined,
+				restored: [undefined, stats(7), undefined, stats(3)]
+			}
+		);
 	});
 });
 
@@ -82,14 +88,14 @@ suite('Sessions - Changes Activity Contribution', () => {
 			resource: URI.parse('test-chat:/main'),
 			workspace: constObservable(upcastPartial<ISessionWorkspace>({ folders: [] })),
 			changesets: constObservable([]),
-			changes,
+			changes
 		});
 		const session = upcastPartial<ITestSessionWithChat>({
 			resource: sessionResource,
 			sessionId: 'provider:session',
 			activeChat: constObservable(chat),
 			mainChat: constObservable(chat),
-			changesSummary: sessionSummary,
+			changesSummary: sessionSummary
 		});
 
 		const mainGroup = upcastPartial<IEditorGroup>({ id: 1 });
@@ -101,41 +107,57 @@ suite('Sessions - Changes Activity Contribution', () => {
 		const onDidChangePartVisibility = store.add(new Emitter<void>());
 
 		const activityService = store.add(new SessionActivityBarActivityService());
-		store.add(new ChangesActivityContribution(
-			upcastPartial<IAgentWorkbenchLayoutService>({
-				agentWorkbenchLayout: AgentWorkbenchLayout.Desktop,
-				onDidChangePartVisibility: onDidChangePartVisibility.event as Event<never>,
-				onDidToggleSidePane: Event.None,
-				isSidePaneVisible: () => sidePaneVisible,
-			}),
-			focusedSessionHostServiceOf(constObservable(session)),
-			upcastPartial<ISessionChangesService>({ getSessionResource: resource => resource.toString() === changesEditorResource.toString() ? sessionResource : undefined }),
-			upcastPartial<ISessionChangesStatsCache>({ get: () => undefined }),
-			upcastPartial<IEditorService>({
-				onDidVisibleEditorsChange: onDidVisibleEditorsChange.event as Event<never>,
-				get visibleEditorPanes() { return visibleEditorPanes; },
-			}),
-			upcastPartial<IEditorGroupsService>({ mainPart: upcastPartial<IEditorGroupsService['mainPart']>({ getGroup: (id: number) => id === mainGroup.id ? mainGroup : undefined }) }),
-			store.add(new TestStorageService()),
-			activityService,
-			upcastPartial<IActionViewItemService>({ register: () => Disposable.None }),
-		));
+		store.add(
+			new ChangesActivityContribution(
+				upcastPartial<IAgentWorkbenchLayoutService>({
+					agentWorkbenchLayout: AgentWorkbenchLayout.Desktop,
+					onDidChangePartVisibility: onDidChangePartVisibility.event as Event<never>,
+					onDidToggleSidePane: Event.None,
+					isSidePaneVisible: () => sidePaneVisible
+				}),
+				focusedSessionHostServiceOf(constObservable(session)),
+				upcastPartial<ISessionChangesService>({
+					getSessionResource: resource => (resource.toString() === changesEditorResource.toString() ? sessionResource : undefined)
+				}),
+				upcastPartial<ISessionChangesStatsCache>({ get: () => undefined }),
+				upcastPartial<IEditorService>({
+					onDidVisibleEditorsChange: onDidVisibleEditorsChange.event as Event<never>,
+					get visibleEditorPanes() {
+						return visibleEditorPanes;
+					}
+				}),
+				upcastPartial<IEditorGroupsService>({
+					mainPart: upcastPartial<IEditorGroupsService['mainPart']>({ getGroup: (id: number) => (id === mainGroup.id ? mainGroup : undefined) })
+				}),
+				store.add(new TestStorageService()),
+				activityService,
+				upcastPartial<IActionViewItemService>({ register: () => Disposable.None })
+			)
+		);
 
 		return {
 			badge: () => activityService.getActivity(NEW_CHANGES_TAB_COMMAND_ID).length > 0,
 			setChanges: (value: readonly ISessionFileChange[]) => changes.set(value, undefined),
-			resolveSummary: (value: readonly ISessionFileChange[]) => transaction(tx => {
-				sessionSummary.set(undefined, tx);
-				changes.set(value, tx);
-			}),
+			resolveSummary: (value: readonly ISessionFileChange[]) =>
+				transaction(tx => {
+					sessionSummary.set(undefined, tx);
+					changes.set(value, tx);
+				}),
 			showChangesEditor: (where: 'main' | 'auxiliaryWindow' | undefined, withoutInput = false) => {
-				visibleEditorPanes = where ? [upcastPartial<IVisibleEditorPane>({ input: withoutInput ? undefined : changesEditor, group: where === 'main' ? mainGroup : auxiliaryWindowGroup })] : [];
+				visibleEditorPanes = where
+					? [
+							upcastPartial<IVisibleEditorPane>({
+								input: withoutInput ? undefined : changesEditor,
+								group: where === 'main' ? mainGroup : auxiliaryWindowGroup
+							})
+						]
+					: [];
 				onDidVisibleEditorsChange.fire();
 			},
 			setSidePaneVisible: (visible: boolean) => {
 				sidePaneVisible = visible;
 				onDidChangePartVisibility.fire();
-			},
+			}
 		};
 	}
 
@@ -163,7 +185,7 @@ suite('Sessions - Changes Activity Contribution', () => {
 			shownInSidePane: false,
 			changedWhileShown: false,
 			changedWhileSidePaneClosed: true,
-			shownInAuxiliaryWindow: false,
+			shownInAuxiliaryWindow: false
 		});
 	});
 

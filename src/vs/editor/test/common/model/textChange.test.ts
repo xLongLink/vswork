@@ -16,17 +16,12 @@ interface IGeneratedEdit {
 }
 
 suite('TextChangeCompressor', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function getResultingContent(initialContent: string, edits: IGeneratedEdit[]): string {
 		let content = initialContent;
 		for (let i = edits.length - 1; i >= 0; i--) {
-			content = (
-				content.substring(0, edits[i].offset) +
-				edits[i].text +
-				content.substring(edits[i].offset + edits[i].length)
-			);
+			content = content.substring(0, edits[i].offset) + edits[i].text + content.substring(edits[i].offset + edits[i].length);
 		}
 		return content;
 	}
@@ -45,11 +40,7 @@ suite('TextChangeCompressor', () => {
 
 			const oldText = content.substr(position, length);
 
-			content = (
-				content.substr(0, position) +
-				text +
-				content.substr(position + length)
-			);
+			content = content.substr(0, position) + text + content.substr(position + length);
 
 			changes[i] = new TextChange(edit.offset, oldText, position, text);
 
@@ -60,7 +51,6 @@ suite('TextChangeCompressor', () => {
 	}
 
 	function assertCompression(initialText: string, edit1: IGeneratedEdit[], edit2: IGeneratedEdit[]): void {
-
 		const tmpText = getResultingContent(initialText, edit1);
 		const chg1 = getTextChanges(initialText, edit1);
 
@@ -70,7 +60,7 @@ suite('TextChangeCompressor', () => {
 		const compressedTextChanges = compressConsecutiveTextChanges(chg1, chg2);
 
 		// Check that the compression was correct
-		const compressedDoTextEdits: IGeneratedEdit[] = compressedTextChanges.map((change) => {
+		const compressedDoTextEdits: IGeneratedEdit[] = compressedTextChanges.map(change => {
 			return {
 				offset: change.oldPosition,
 				length: change.oldLength,
@@ -80,7 +70,7 @@ suite('TextChangeCompressor', () => {
 		const actualDoResult = getResultingContent(initialText, compressedDoTextEdits);
 		assert.strictEqual(actualDoResult, finalText);
 
-		const compressedUndoTextEdits: IGeneratedEdit[] = compressedTextChanges.map((change) => {
+		const compressedUndoTextEdits: IGeneratedEdit[] = compressedTextChanges.map(change => {
 			return {
 				offset: change.newPosition,
 				length: change.newLength,
@@ -92,19 +82,11 @@ suite('TextChangeCompressor', () => {
 	}
 
 	test('simple 1', () => {
-		assertCompression(
-			'',
-			[{ offset: 0, length: 0, text: 'h' }],
-			[{ offset: 1, length: 0, text: 'e' }]
-		);
+		assertCompression('', [{ offset: 0, length: 0, text: 'h' }], [{ offset: 1, length: 0, text: 'e' }]);
 	});
 
 	test('simple 2', () => {
-		assertCompression(
-			'|',
-			[{ offset: 0, length: 0, text: 'h' }],
-			[{ offset: 2, length: 0, text: 'e' }]
-		);
+		assertCompression('|', [{ offset: 0, length: 0, text: 'h' }], [{ offset: 2, length: 0, text: 'e' }]);
 	});
 
 	test('complex1', () => {
@@ -117,7 +99,7 @@ suite('TextChangeCompressor', () => {
 			],
 			[
 				{ offset: 1, length: 0, text: 'Z' },
-				{ offset: 3, length: 3, text: 'Y' },
+				{ offset: 3, length: 3, text: 'Y' }
 			]
 		);
 	});
@@ -136,51 +118,27 @@ suite('TextChangeCompressor', () => {
 	// })
 
 	test('gen1', () => {
-		assertCompression(
-			'kxm',
-			[{ offset: 0, length: 1, text: 'tod_neu' }],
-			[{ offset: 1, length: 2, text: 'sag_e' }]
-		);
+		assertCompression('kxm', [{ offset: 0, length: 1, text: 'tod_neu' }], [{ offset: 1, length: 2, text: 'sag_e' }]);
 	});
 
 	test('gen2', () => {
-		assertCompression(
-			'kpb_r_v',
-			[{ offset: 5, length: 2, text: 'a_jvf_l' }],
-			[{ offset: 10, length: 2, text: 'w' }]
-		);
+		assertCompression('kpb_r_v', [{ offset: 5, length: 2, text: 'a_jvf_l' }], [{ offset: 10, length: 2, text: 'w' }]);
 	});
 
 	test('gen3', () => {
-		assertCompression(
-			'slu_w',
-			[{ offset: 4, length: 1, text: '_wfw' }],
-			[{ offset: 3, length: 5, text: '' }]
-		);
+		assertCompression('slu_w', [{ offset: 4, length: 1, text: '_wfw' }], [{ offset: 3, length: 5, text: '' }]);
 	});
 
 	test('gen4', () => {
-		assertCompression(
-			'_e',
-			[{ offset: 2, length: 0, text: 'zo_b' }],
-			[{ offset: 1, length: 3, text: 'tra' }]
-		);
+		assertCompression('_e', [{ offset: 2, length: 0, text: 'zo_b' }], [{ offset: 1, length: 3, text: 'tra' }]);
 	});
 
 	test('gen5', () => {
-		assertCompression(
-			'ssn_',
-			[{ offset: 0, length: 2, text: 'tat_nwe' }],
-			[{ offset: 2, length: 6, text: 'jm' }]
-		);
+		assertCompression('ssn_', [{ offset: 0, length: 2, text: 'tat_nwe' }], [{ offset: 2, length: 6, text: 'jm' }]);
 	});
 
 	test('gen6', () => {
-		assertCompression(
-			'kl_nru',
-			[{ offset: 4, length: 1, text: '' }],
-			[{ offset: 1, length: 4, text: '__ut' }]
-		);
+		assertCompression('kl_nru', [{ offset: 4, length: 1, text: '' }], [{ offset: 1, length: 4, text: '__ut' }]);
 	});
 
 	const _a = 'a'.charCodeAt(0);
@@ -201,9 +159,12 @@ suite('TextChangeCompressor', () => {
 
 	function getRandomEOL(): string {
 		switch (getRandomInt(1, 3)) {
-			case 1: return '\r';
-			case 2: return '\n';
-			case 3: return '\r\n';
+			case 1:
+				return '\r';
+			case 2:
+				return '\n';
+			case 3:
+				return '\r\n';
 		}
 		throw new Error(`not possible`);
 	}
@@ -218,14 +179,12 @@ suite('TextChangeCompressor', () => {
 	}
 
 	function getRandomEdits(content: string, min: number = 1, max: number = 5): IGeneratedEdit[] {
-
 		const result: IGeneratedEdit[] = [];
 		let cnt = getRandomInt(min, max);
 
 		let maxOffset = content.length;
 
 		while (cnt > 0 && maxOffset > 0) {
-
 			const offset = getRandomInt(0, maxOffset);
 			const length = getRandomInt(0, maxOffset - offset);
 			const text = getRandomBuffer(true);
@@ -246,16 +205,19 @@ suite('TextChangeCompressor', () => {
 	}
 
 	class GeneratedTest {
-
 		private readonly _content: string;
 		private readonly _edits1: IGeneratedEdit[];
 		private readonly _edits2: IGeneratedEdit[];
 
 		constructor() {
 			this._content = getRandomBuffer(false).replace(/\n/g, '_');
-			this._edits1 = getRandomEdits(this._content, 1, 5).map((e) => { return { offset: e.offset, length: e.length, text: e.text.replace(/\n/g, '_') }; });
+			this._edits1 = getRandomEdits(this._content, 1, 5).map(e => {
+				return { offset: e.offset, length: e.length, text: e.text.replace(/\n/g, '_') };
+			});
 			const tmp = getResultingContent(this._content, this._edits1);
-			this._edits2 = getRandomEdits(tmp, 1, 5).map((e) => { return { offset: e.offset, length: e.length, text: e.text.replace(/\n/g, '_') }; });
+			this._edits2 = getRandomEdits(tmp, 1, 5).map(e => {
+				return { offset: e.offset, length: e.length, text: e.text.replace(/\n/g, '_') };
+			});
 		}
 
 		public print(): void {
@@ -285,7 +247,6 @@ suite('TextChangeCompressor', () => {
 });
 
 suite('TextChange', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('issue #118041: unicode character undo bug', () => {
@@ -296,5 +257,4 @@ suite('TextChange', () => {
 		TextChange.read(buff, 0, actual);
 		assert.deepStrictEqual(actual[0], textChange);
 	});
-
 });

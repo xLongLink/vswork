@@ -41,7 +41,7 @@ export class ExtensionsInstallConfirmationWidgetSubPart extends BaseChatToolInvo
 		@IContextKeyService contextKeyService: IContextKeyService,
 		@IChatWidgetService chatWidgetService: IChatWidgetService,
 		@IExtensionManagementService extensionManagementService: IExtensionManagementService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super(toolInvocation);
 
@@ -56,10 +56,10 @@ export class ExtensionsInstallConfirmationWidgetSubPart extends BaseChatToolInvo
 
 		const state = toolInvocation.state.get();
 		if (state.type === IChatToolInvocation.StateKind.WaitingForConfirmation) {
-			const allowLabel = localize('allow', "Allow");
+			const allowLabel = localize('allow', 'Allow');
 			const allowTooltip = keybindingService.appendKeybinding(allowLabel, AcceptToolConfirmationActionId);
 
-			const cancelLabel = localize('cancel', "Cancel");
+			const cancelLabel = localize('cancel', 'Cancel');
 			const cancelTooltip = keybindingService.appendKeybinding(cancelLabel, CancelChatActionId);
 			const enableAllowButtonEvent = this._register(new Emitter<boolean>());
 
@@ -79,34 +79,37 @@ export class ExtensionsInstallConfirmationWidgetSubPart extends BaseChatToolInvo
 				}
 			];
 
-			const confirmWidget = this._register(instantiationService.createInstance(
-				ChatConfirmationWidget<ConfirmedReason>,
-				context,
-				{
-					title: state.confirmationMessages?.title ?? localize('installExtensions', "Install Extensions"),
-					message: state.confirmationMessages?.message ?? localize('installExtensionsConfirmation', "Click the Install button on the extension and then press Allow when finished."),
-					buttons,
-				}
-			));
+			const confirmWidget = this._register(
+				instantiationService.createInstance(ChatConfirmationWidget<ConfirmedReason>, context, {
+					title: state.confirmationMessages?.title ?? localize('installExtensions', 'Install Extensions'),
+					message:
+						state.confirmationMessages?.message ??
+						localize('installExtensionsConfirmation', 'Click the Install button on the extension and then press Allow when finished.'),
+					buttons
+				})
+			);
 			this._confirmWidget = confirmWidget;
 			this.primaryAction = () => confirmWidget.runPrimaryAction();
 			dom.append(this.domNode, confirmWidget.domNode);
-			this._register(confirmWidget.onDidClick(({ button, isTouchClick }) => {
-				IChatToolInvocation.confirmWith(toolInvocation, button.data);
-				if (!isTouchClick) {
-					focusChatInput(context, chatWidgetService);
-				}
-			}));
+			this._register(
+				confirmWidget.onDidClick(({ button, isTouchClick }) => {
+					IChatToolInvocation.confirmWith(toolInvocation, button.data);
+					if (!isTouchClick) {
+						focusChatInput(context, chatWidgetService);
+					}
+				})
+			);
 			const hasToolConfirmationKey = ChatContextKeys.Editing.hasToolConfirmation.bindTo(contextKeyService);
 			hasToolConfirmationKey.set(true);
 			this._register(toDisposable(() => hasToolConfirmationKey.reset()));
-			const disposable = this._register(extensionManagementService.onInstallExtension(e => {
-				if (extensionsContent.extensions.some(id => areSameExtensions({ id }, e.identifier))) {
-					disposable.dispose();
-					enableAllowButtonEvent.fire(false);
-				}
-			}));
+			const disposable = this._register(
+				extensionManagementService.onInstallExtension(e => {
+					if (extensionsContent.extensions.some(id => areSameExtensions({ id }, e.identifier))) {
+						disposable.dispose();
+						enableAllowButtonEvent.fire(false);
+					}
+				})
+			);
 		}
-
 	}
 }

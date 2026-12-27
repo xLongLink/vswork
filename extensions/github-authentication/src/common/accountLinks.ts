@@ -34,16 +34,16 @@ function isLinkFor(gitHubAccountLabel: string, value: unknown): value is IAccoun
 		return false;
 	}
 	const link = value as Record<string, unknown>;
-	return link.gitHubAccountLabel === gitHubAccountLabel
-		&& typeof link.microsoftAccountLabel === 'string'
-		&& typeof link.gitHubAccountId === 'string';
+	return link.gitHubAccountLabel === gitHubAccountLabel && typeof link.microsoftAccountLabel === 'string' && typeof link.gitHubAccountId === 'string';
 }
 
 /** Whether two links are the same confirmation: the same two accounts and the same GitHub id. */
 function isSameLink(one: IAccountLink, other: IAccountLink): boolean {
-	return one.gitHubAccountLabel === other.gitHubAccountLabel
-		&& one.microsoftAccountLabel === other.microsoftAccountLabel
-		&& one.gitHubAccountId === other.gitHubAccountId;
+	return (
+		one.gitHubAccountLabel === other.gitHubAccountLabel &&
+		one.microsoftAccountLabel === other.microsoftAccountLabel &&
+		one.gitHubAccountId === other.gitHubAccountId
+	);
 }
 
 /**
@@ -74,7 +74,6 @@ export function gitHubAccountsNamedBy(name: string, gitHubAccounts: readonly str
  *   GitHub returns against the link's id.
  */
 export class AccountLinks {
-
 	/**
 	 * The GitHub accounts this window removed whose delete may not have reached storage. Unlike the
 	 * memento's record of that write, it has the delete tried again and outlasts another window
@@ -91,7 +90,7 @@ export class AccountLinks {
 	constructor(
 		private readonly memento: SecretStorageMemento,
 		private readonly logger: Log
-	) { }
+	) {}
 
 	/**
 	 * Every link, or `undefined` when the links cannot be read, which is never taken for no links.

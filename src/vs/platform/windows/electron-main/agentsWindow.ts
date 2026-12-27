@@ -12,7 +12,12 @@ import { ICodeWindow } from '../../window/electron-main/window.js';
 import { ISingleFolderWorkspaceIdentifier, IWorkspaceIdentifier, isSingleFolderWorkspaceIdentifier } from '../../workspace/common/workspace.js';
 import { IOpenConfiguration, OpenContext } from './windows.js';
 
-export function sendAgentsWindowOpenIntent(window: ICodeWindow, isExistingWindow: boolean, openConfig: IOpenConfiguration, options: IOpenAgentsWindowOptions): void {
+export function sendAgentsWindowOpenIntent(
+	window: ICodeWindow,
+	isExistingWindow: boolean,
+	openConfig: IOpenConfiguration,
+	options: IOpenAgentsWindowOptions
+): void {
 	// A focus-only open must not navigate or cancel a pending reveal in an existing window.
 	if (isExistingWindow && openConfig.context === OpenContext.API && options.reveal === undefined) {
 		return;
@@ -20,18 +25,35 @@ export function sendAgentsWindowOpenIntent(window: ICodeWindow, isExistingWindow
 
 	const source = options.source ?? (openConfig.cli.agents ? AgentsWindowOpenSource.CommandLine : AgentsWindowOpenSource.Unknown);
 	const draft = options.reveal === 'new' || openConfig.context === OpenContext.LINK ? options.draft : undefined;
-	window.sendWhenReady('vscode:selectAgentsFolder', CancellationToken.None,
+	window.sendWhenReady(
+		'vscode:selectAgentsFolder',
+		CancellationToken.None,
 		URI.revive(options.folderUri)?.toJSON(),
 		options.reveal === 'new' ? 'new' : URI.revive(options.reveal)?.toJSON(),
-		source, options.folderUriIsDefault ?? false, draft,
+		source,
+		options.folderUriIsDefault ?? false,
+		draft,
 		URI.revive(options.onboardingSessionResource)?.toJSON(),
 		options.revealRemoteAuthority,
 		// Only an intent with a workspace has the argument
-		...(options.workspace ? [options.workspace] : []));
+		...(options.workspace ? [options.workspace] : [])
+	);
 }
 
-export async function resolveAgentsWindowFolder(openConfig: IOpenConfiguration, folderUri: URI | undefined, sessionResource: URI | undefined, source: AgentsWindowOpenSource | undefined, extractPaths: (cli: NativeParsedArgs) => Promise<readonly { readonly workspace?: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier }[]>): Promise<URI | undefined> {
-	if (folderUri || sessionResource || openConfig.context !== OpenContext.CLI || !openConfig.cli.agents || (source !== undefined && source !== AgentsWindowOpenSource.CommandLine)) {
+export async function resolveAgentsWindowFolder(
+	openConfig: IOpenConfiguration,
+	folderUri: URI | undefined,
+	sessionResource: URI | undefined,
+	source: AgentsWindowOpenSource | undefined,
+	extractPaths: (cli: NativeParsedArgs) => Promise<readonly { readonly workspace?: IWorkspaceIdentifier | ISingleFolderWorkspaceIdentifier }[]>
+): Promise<URI | undefined> {
+	if (
+		folderUri ||
+		sessionResource ||
+		openConfig.context !== OpenContext.CLI ||
+		!openConfig.cli.agents ||
+		(source !== undefined && source !== AgentsWindowOpenSource.CommandLine)
+	) {
 		return folderUri;
 	}
 

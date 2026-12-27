@@ -54,7 +54,6 @@ enum IssueSource {
 	Unknown = 'unknown'
 }
 
-
 export class BaseIssueReporterService extends Disposable {
 	public issueReporterModel: IssueReporterModel;
 	public receivedSystemInfo = false;
@@ -97,86 +96,98 @@ export class BaseIssueReporterService extends Disposable {
 		@IContextMenuService public readonly contextMenuService: IContextMenuService,
 		@IAuthenticationService public readonly authenticationService: IAuthenticationService,
 		@IOpenerService public readonly openerService: IOpenerService,
-		@ILogService private readonly logService: ILogService,
+		@ILogService private readonly logService: ILogService
 	) {
 		super();
-		const targetExtension = data.extensionId ? data.enabledExtensions.find(extension => extension.id.toLocaleLowerCase() === data.extensionId?.toLocaleLowerCase()) : undefined;
-		this.issueReporterModel = this._register(new IssueReporterModel({
-			...data,
-			issueType: data.issueType || IssueType.Bug,
-			versionInfo: {
-				vscodeVersion: `${product.nameShort} ${!!product.darwinUniversalAssetId ? `${product.version} (Universal)` : product.version} (${product.commit || 'Commit unknown'}, ${product.date || 'Date unknown'})`,
-				os: `${this.os.type} ${this.os.arch} ${this.os.release}${isLinuxSnap ? ' snap' : ''}`
-			},
-			extensionsDisabled: !!this.disableExtensions,
-			fileOnExtension: data.extensionId ? !targetExtension?.isBuiltin : undefined,
-			selectedExtension: targetExtension
-		}));
+		const targetExtension = data.extensionId
+			? data.enabledExtensions.find(extension => extension.id.toLocaleLowerCase() === data.extensionId?.toLocaleLowerCase())
+			: undefined;
+		this.issueReporterModel = this._register(
+			new IssueReporterModel({
+				...data,
+				issueType: data.issueType || IssueType.Bug,
+				versionInfo: {
+					vscodeVersion: `${product.nameShort} ${!!product.darwinUniversalAssetId ? `${product.version} (Universal)` : product.version} (${product.commit || 'Commit unknown'}, ${product.date || 'Date unknown'})`,
+					os: `${this.os.type} ${this.os.arch} ${this.os.release}${isLinuxSnap ? ' snap' : ''}`
+				},
+				extensionsDisabled: !!this.disableExtensions,
+				fileOnExtension: data.extensionId ? !targetExtension?.isBuiltin : undefined,
+				selectedExtension: targetExtension
+			})
+		);
 
-		this._register(this.authenticationService.onDidChangeSessions(async () => {
-			const authorization = this.data.githubAuthorization;
-			// A caller-supplied token without a known session must not switch to another account.
-			if (!authorization && this.data.githubAccessToken) {
-				return;
-			}
-			const previousAuthState = !!this.data.githubAccessToken;
-
-			let githubAccessToken = '';
-			try {
-				const githubSessions = await this.authenticationService.getSessions('github');
-				const session = githubSessions.find(session => authorization
-					? isEqualAuthorization(authorization, toGitHubAuthorizationContext('github', session))
-					: session.scopes.includes('repo'));
-				githubAccessToken = session?.accessToken ?? '';
-				if (session) {
-					this.data.githubAuthorization ??= toGitHubAuthorizationContext('github', session);
+		this._register(
+			this.authenticationService.onDidChangeSessions(async () => {
+				const authorization = this.data.githubAuthorization;
+				// A caller-supplied token without a known session must not switch to another account.
+				if (!authorization && this.data.githubAccessToken) {
+					return;
 				}
-			} catch (e) {
-				// Ignore
-			}
+				const previousAuthState = !!this.data.githubAccessToken;
 
-			this.data.githubAccessToken = githubAccessToken;
+				let githubAccessToken = '';
+				try {
+					const githubSessions = await this.authenticationService.getSessions('github');
+					const session = githubSessions.find(session =>
+						authorization ? isEqualAuthorization(authorization, toGitHubAuthorizationContext('github', session)) : session.scopes.includes('repo')
+					);
+					githubAccessToken = session?.accessToken ?? '';
+					if (session) {
+						this.data.githubAuthorization ??= toGitHubAuthorizationContext('github', session);
+					}
+				} catch (e) {
+					// Ignore
+				}
 
-			const currentAuthState = !!githubAccessToken;
-			if (previousAuthState !== currentAuthState) {
-				this.updateButtonStates();
-			}
-		}));
+				this.data.githubAccessToken = githubAccessToken;
+
+				const currentAuthState = !!githubAccessToken;
+				if (previousAuthState !== currentAuthState) {
+					this.updateButtonStates();
+				}
+			})
+		);
 
 		const fileOnMarketplace = data.issueSource === IssueSource.Marketplace;
 		const fileOnProduct = data.issueSource === IssueSource.VSCode;
 		this.issueReporterModel.update({ fileOnMarketplace, fileOnProduct });
 
-		this.createAction = this._register(new Action('issueReporter.create', localize('create', "Create on GitHub"), undefined, true, async () => {
-			this.delayedSubmit.trigger(async () => {
-				this.setSubmittingState(true);
-				try {
-					await this.createIssue(true);
-				} finally {
-					this.setSubmittingState(false);
-				}
-			});
-		}));
-		this.previewAction = this._register(new Action('issueReporter.preview', localize('preview', "Preview on GitHub"), undefined, true, async () => {
-			this.delayedSubmit.trigger(async () => {
-				this.setSubmittingState(true);
-				try {
-					await this.createIssue(false);
-				} finally {
-					this.setSubmittingState(false);
-				}
-			});
-		}));
-		this.privateAction = this._register(new Action('issueReporter.privateCreate', localize('privateCreate', "Create Internally"), undefined, true, async () => {
-			this.delayedSubmit.trigger(async () => {
-				this.setSubmittingState(true);
-				try {
-					await this.createIssue(true, true);
-				} finally {
-					this.setSubmittingState(false);
-				}
-			});
-		}));
+		this.createAction = this._register(
+			new Action('issueReporter.create', localize('create', 'Create on GitHub'), undefined, true, async () => {
+				this.delayedSubmit.trigger(async () => {
+					this.setSubmittingState(true);
+					try {
+						await this.createIssue(true);
+					} finally {
+						this.setSubmittingState(false);
+					}
+				});
+			})
+		);
+		this.previewAction = this._register(
+			new Action('issueReporter.preview', localize('preview', 'Preview on GitHub'), undefined, true, async () => {
+				this.delayedSubmit.trigger(async () => {
+					this.setSubmittingState(true);
+					try {
+						await this.createIssue(false);
+					} finally {
+						this.setSubmittingState(false);
+					}
+				});
+			})
+		);
+		this.privateAction = this._register(
+			new Action('issueReporter.privateCreate', localize('privateCreate', 'Create Internally'), undefined, true, async () => {
+				this.delayedSubmit.trigger(async () => {
+					this.setSubmittingState(true);
+					try {
+						await this.createIssue(true, true);
+					} finally {
+						this.setSubmittingState(false);
+					}
+				});
+			})
+		);
 
 		const issueTitle = data.issueTitle;
 		if (issueTitle) {
@@ -255,7 +266,6 @@ export class BaseIssueReporterService extends Disposable {
 			return;
 		}
 
-
 		// public elements section
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		let publicElements = this.getElementById('public-elements');
@@ -267,7 +277,6 @@ export class BaseIssueReporterService extends Disposable {
 		}
 		this.updatePublicGithubButton(publicElements);
 		this.updatePublicRepoLink(publicElements);
-
 
 		// private filing section
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
@@ -318,35 +327,47 @@ export class BaseIssueReporterService extends Disposable {
 		}
 
 		// setup button + dropdown if applicable
-		if (!this.acknowledged && this.needsUpdate) { // * old version and hasn't ack'd
+		if (!this.acknowledged && this.needsUpdate) {
+			// * old version and hasn't ack'd
 			this.publicGithubButton = this._register(new Button(container, unthemedButtonStyles));
-			this.publicGithubButton.label = localize('acknowledge', "Confirm Version Acknowledgement");
+			this.publicGithubButton.label = localize('acknowledge', 'Confirm Version Acknowledgement');
 			this.publicGithubButton.enabled = false;
-		} else if (this.data.githubAccessToken && this.isPreviewEnabled()) { // * has access token, create by default, preview dropdown
-			this.publicGithubButton = this._register(new ButtonWithDropdown(container, {
-				contextMenuProvider: this.contextMenuService,
-				actions: [this.previewAction],
-				addPrimaryActionToDropdown: false,
-				...unthemedButtonStyles
-			}));
-			this._register(this.publicGithubButton.onDidClick(() => {
-				this.createAction.run();
-			}));
-			this.publicGithubButton.label = localize('createOnGitHub', "Create on GitHub");
+		} else if (this.data.githubAccessToken && this.isPreviewEnabled()) {
+			// * has access token, create by default, preview dropdown
+			this.publicGithubButton = this._register(
+				new ButtonWithDropdown(container, {
+					contextMenuProvider: this.contextMenuService,
+					actions: [this.previewAction],
+					addPrimaryActionToDropdown: false,
+					...unthemedButtonStyles
+				})
+			);
+			this._register(
+				this.publicGithubButton.onDidClick(() => {
+					this.createAction.run();
+				})
+			);
+			this.publicGithubButton.label = localize('createOnGitHub', 'Create on GitHub');
 			this.publicGithubButton.enabled = true;
-		} else if (this.data.githubAccessToken && !this.isPreviewEnabled()) { // * Access token but invalid preview state: simple Button (create only)
+		} else if (this.data.githubAccessToken && !this.isPreviewEnabled()) {
+			// * Access token but invalid preview state: simple Button (create only)
 			this.publicGithubButton = this._register(new Button(container, unthemedButtonStyles));
-			this._register(this.publicGithubButton.onDidClick(() => {
-				this.createAction.run();
-			}));
-			this.publicGithubButton.label = localize('createOnGitHub', "Create on GitHub");
+			this._register(
+				this.publicGithubButton.onDidClick(() => {
+					this.createAction.run();
+				})
+			);
+			this.publicGithubButton.label = localize('createOnGitHub', 'Create on GitHub');
 			this.publicGithubButton.enabled = true;
-		} else { // * No access token: simple Button (preview only)
+		} else {
+			// * No access token: simple Button (preview only)
 			this.publicGithubButton = this._register(new Button(container, unthemedButtonStyles));
-			this._register(this.publicGithubButton.onDidClick(() => {
-				this.previewAction.run();
-			}));
-			this.publicGithubButton.label = localize('previewOnGitHub', "Preview on GitHub");
+			this._register(
+				this.publicGithubButton.onDidClick(() => {
+					this.previewAction.run();
+				})
+			);
+			this.publicGithubButton.label = localize('previewOnGitHub', 'Preview on GitHub');
 			this.publicGithubButton.enabled = true;
 		}
 
@@ -368,13 +389,12 @@ export class BaseIssueReporterService extends Disposable {
 			container.appendChild(issueRepoName);
 		}
 
-
 		const selectedExtension = this.issueReporterModel.getData().selectedExtension;
 		if (selectedExtension && selectedExtension.uri) {
 			const urlString = URI.revive(selectedExtension.uri).toString();
 			issueRepoName.href = urlString;
-			issueRepoName.addEventListener('click', (e) => this.openLink(e));
-			issueRepoName.addEventListener('auxclick', (e) => this.openLink(<MouseEvent>e));
+			issueRepoName.addEventListener('click', e => this.openLink(e));
+			issueRepoName.addEventListener('auxclick', e => this.openLink(<MouseEvent>e));
 			const gitHubInfo = this.parseGitHubUrl(urlString);
 			issueRepoName.textContent = gitHubInfo ? gitHubInfo.owner + '/' + gitHubInfo.repositoryName : urlString;
 			Object.assign(issueRepoName.style, {
@@ -407,13 +427,15 @@ export class BaseIssueReporterService extends Disposable {
 
 		if (this.data.githubAccessToken && this.data.privateUri) {
 			this.internalGithubButton = this._register(new Button(container, unthemedButtonStyles));
-			this._register(this.internalGithubButton.onDidClick(() => {
-				this.privateAction.run();
-			}));
+			this._register(
+				this.internalGithubButton.onDidClick(() => {
+					this.privateAction.run();
+				})
+			);
 
 			this.internalGithubButton.element.id = 'internal-create-btn';
 			this.internalGithubButton.element.classList.add('internal-create-subtle');
-			this.internalGithubButton.label = localize('createInternally', "Create Internally");
+			this.internalGithubButton.label = localize('createInternally', 'Create Internally');
 			this.internalGithubButton.enabled = true;
 			this.internalGithubButton.setTitle(this.data.privateUri.path!.slice(1));
 		}
@@ -456,11 +478,10 @@ export class BaseIssueReporterService extends Disposable {
 
 		const buttonEl = this.getSubmitButtonElement();
 		if (submitting) {
-			const currentLabel = this.publicGithubButton instanceof ButtonWithDropdown
-				? this.publicGithubButton.primaryButton.label
-				: this.publicGithubButton.label;
+			const currentLabel =
+				this.publicGithubButton instanceof ButtonWithDropdown ? this.publicGithubButton.primaryButton.label : this.publicGithubButton.label;
 			this.preSubmitButtonLabel = typeof currentLabel === 'string' ? currentLabel : '';
-			this.publicGithubButton.label = localize('submittingIssue', "Submitting...");
+			this.publicGithubButton.label = localize('submittingIssue', 'Submitting...');
 			const spinnerIcon = renderIcon(ThemeIcon.modify(Codicon.loading, 'spin'));
 			buttonEl.prepend(spinnerIcon);
 		} else {
@@ -532,17 +553,25 @@ export class BaseIssueReporterService extends Disposable {
 
 		const makeOption = (extension: IOption, selectedExtension?: IssueReporterExtensionData): HTMLOptionElement => {
 			const selected = selectedExtension && extension.id === selectedExtension.id;
-			return $<HTMLOptionElement>('option', {
-				'value': extension.id,
-				'selected': selected || ''
-			}, extension.name);
+			return $<HTMLOptionElement>(
+				'option',
+				{
+					'value': extension.id,
+					'selected': selected || ''
+				},
+				extension.name
+			);
 		};
 
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const extensionsSelector = this.getElementById<HTMLSelectElement>('extension-selector');
 		if (extensionsSelector) {
 			const { selectedExtension } = this.issueReporterModel.getData();
-			reset(extensionsSelector, this.makeOption('', localize('selectExtension', "Select extension"), true), ...extensionOptions.map(extension => makeOption(extension, selectedExtension)));
+			reset(
+				extensionsSelector,
+				this.makeOption('', localize('selectExtension', 'Select extension'), true),
+				...extensionOptions.map(extension => makeOption(extension, selectedExtension))
+			);
 
 			if (!selectedExtension) {
 				extensionsSelector.selectedIndex = 0;
@@ -567,8 +596,7 @@ export class BaseIssueReporterService extends Disposable {
 								this.removeLoading(iconElement, true);
 								this.data = openReporterData;
 							}
-						}
-						else {
+						} else {
 							if (!this.loadingExtensionData) {
 								iconElement.classList.remove(...ThemeIcon.asClassNameArray(Codicon.loading), 'codicon-modifier-spin');
 							}
@@ -599,7 +627,7 @@ export class BaseIssueReporterService extends Disposable {
 			});
 		}
 
-		this.addEventListener('problem-source', 'change', (_) => {
+		this.addEventListener('problem-source', 'change', _ => {
 			this.clearExtensionData();
 			this.validateSelectedExtension();
 		});
@@ -607,13 +635,8 @@ export class BaseIssueReporterService extends Disposable {
 
 	private async sendReporterMenu(extension: IssueReporterExtensionData): Promise<IssueReporterData | undefined> {
 		try {
-			const timeoutPromise = new Promise<undefined>((_, reject) =>
-				setTimeout(() => reject(new Error('sendReporterMenu timed out')), 10000)
-			);
-			const data = await Promise.race([
-				this.issueFormService.sendReporterMenu(extension.id),
-				timeoutPromise
-			]);
+			const timeoutPromise = new Promise<undefined>((_, reject) => setTimeout(() => reject(new Error('sendReporterMenu timed out')), 10000));
+			const data = await Promise.race([this.issueFormService.sendReporterMenu(extension.id), timeoutPromise]);
 			return data;
 		} catch (e) {
 			console.error(e);
@@ -631,7 +654,9 @@ export class BaseIssueReporterService extends Disposable {
 	}
 
 	public setEventHandlers(): void {
-		(['includeSystemInfo', 'includeProcessInfo', 'includeWorkspaceInfo', 'includeExtensions', 'includeExperiments', 'includeExtensionData'] as const).forEach(elementId => {
+		(
+			['includeSystemInfo', 'includeProcessInfo', 'includeWorkspaceInfo', 'includeExtensions', 'includeExperiments', 'includeExtensionData'] as const
+		).forEach(elementId => {
 			this.addEventListener(elementId, 'click', (event: Event) => {
 				event.stopPropagation();
 				this.issueReporterModel.update({ [elementId]: !this.issueReporterModel.getData()[elementId] });
@@ -649,16 +674,16 @@ export class BaseIssueReporterService extends Disposable {
 			const showInfo = showInfoElements.item(i)!;
 			(showInfo as HTMLAnchorElement).addEventListener('click', (e: MouseEvent) => {
 				e.preventDefault();
-				const label = (<HTMLDivElement>e.target);
+				const label = <HTMLDivElement>e.target;
 				if (label) {
 					const containingElement = label.parentElement && label.parentElement.parentElement;
 					const info = containingElement && containingElement.lastElementChild;
 					if (info && info.classList.contains('hidden')) {
 						show(info);
-						label.textContent = localize('hide', "hide");
+						label.textContent = localize('hide', 'hide');
 					} else {
 						hide(info);
-						label.textContent = localize('show', "show");
+						label.textContent = localize('show', 'show');
 					}
 				}
 			});
@@ -681,16 +706,18 @@ export class BaseIssueReporterService extends Disposable {
 			// eslint-disable-next-line eslint-js/no-restricted-syntax
 			const descriptionTextArea = <HTMLInputElement>this.getElementById('issue-title');
 			if (value === IssueSource.VSCode) {
-				descriptionTextArea.placeholder = localize('vscodePlaceholder', "E.g Workbench is missing problems panel");
+				descriptionTextArea.placeholder = localize('vscodePlaceholder', 'E.g Workbench is missing problems panel');
 			} else if (value === IssueSource.Extension) {
-				descriptionTextArea.placeholder = localize('extensionPlaceholder', "E.g. Missing alt text on extension readme image");
+				descriptionTextArea.placeholder = localize('extensionPlaceholder', 'E.g. Missing alt text on extension readme image');
 			} else if (value === IssueSource.Marketplace) {
-				descriptionTextArea.placeholder = localize('marketplacePlaceholder', "E.g Cannot disable installed extension");
+				descriptionTextArea.placeholder = localize('marketplacePlaceholder', 'E.g Cannot disable installed extension');
 			} else {
-				descriptionTextArea.placeholder = localize('undefinedPlaceholder', "Please enter a title");
+				descriptionTextArea.placeholder = localize('undefinedPlaceholder', 'Please enter a title');
 			}
 
-			let fileOnExtension, fileOnMarketplace, fileOnProduct = false;
+			let fileOnExtension,
+				fileOnMarketplace,
+				fileOnProduct = false;
 			if (value === IssueSource.Extension) {
 				fileOnExtension = true;
 			} else if (value === IssueSource.Marketplace) {
@@ -902,7 +929,6 @@ export class BaseIssueReporterService extends Disposable {
 			if (this.issueReporterModel.getData().selectedExtension) {
 				this.clearSearchResults();
 				return this.displaySearchResults([]);
-
 			}
 		}
 
@@ -941,16 +967,19 @@ export class BaseIssueReporterService extends Disposable {
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const similarIssues = this.getElementById('similar-issues')!;
 
-		void this.issueFormService.searchGitHubIssues(repo, title, controller.token).then(results => {
-			if (!controller.token.isCancellationRequested) {
-				similarIssues.innerText = '';
-				this.displaySearchResults(results);
-			}
-		}).catch(error => {
-			if (!controller.token.isCancellationRequested) {
-				this.logService.warn('[IssueReporter] Error fetching GitHub issues', error);
-			}
-		});
+		void this.issueFormService
+			.searchGitHubIssues(repo, title, controller.token)
+			.then(results => {
+				if (!controller.token.isCancellationRequested) {
+					similarIssues.innerText = '';
+					this.displaySearchResults(results);
+				}
+			})
+			.catch(error => {
+				if (!controller.token.isCancellationRequested) {
+					this.logService.warn('[IssueReporter] Error fetching GitHub issues', error);
+				}
+			});
 	}
 
 	@debounce(300)
@@ -974,26 +1003,29 @@ export class BaseIssueReporterService extends Disposable {
 			}),
 			headers: new Headers({
 				'Content-Type': 'application/json'
-			}),
+			})
 		};
 
-		void createCancellableFetch(this.fetcher)(url, init, token, lifetime).then(async response => {
-			const result: { candidates?: readonly ISimilarIssue[] } | null = await response.json();
-			if (token.isCancellationRequested) {
-				return;
-			}
-			if (!result || !Array.isArray(result.candidates)) {
-				throw new Error('Unexpected response, no candidates property');
-			}
-			this.displaySearchResults(result.candidates);
-		}).catch(error => {
-			if (!token.isCancellationRequested) {
-				this.logService.warn('[IssueReporter] Error fetching duplicate issues', error);
-			}
-		}).finally(() => {
-			lifetime.dispose();
-			source.dispose();
-		});
+		void createCancellableFetch(this.fetcher)(url, init, token, lifetime)
+			.then(async response => {
+				const result: { candidates?: readonly ISimilarIssue[] } | null = await response.json();
+				if (token.isCancellationRequested) {
+					return;
+				}
+				if (!result || !Array.isArray(result.candidates)) {
+					throw new Error('Unexpected response, no candidates property');
+				}
+				this.displaySearchResults(result.candidates);
+			})
+			.catch(error => {
+				if (!token.isCancellationRequested) {
+					this.logService.warn('[IssueReporter] Error fetching duplicate issues', error);
+				}
+			})
+			.finally(() => {
+				lifetime.dispose();
+				source.dispose();
+			});
 	}
 
 	private displaySearchResults(results: readonly ISimilarIssue[]) {
@@ -1002,7 +1034,7 @@ export class BaseIssueReporterService extends Disposable {
 		if (results.length) {
 			const issues = $('div.issues-container');
 			const issuesText = $('div.list-title');
-			issuesText.textContent = localize('similarIssues', "Similar issues");
+			issuesText.textContent = localize('similarIssues', 'Similar issues');
 
 			this.numberOfSearchResultsDisplayed = results.length < 5 ? results.length : 5;
 			for (let i = 0; i < this.numberOfSearchResultsDisplayed; i++) {
@@ -1010,8 +1042,8 @@ export class BaseIssueReporterService extends Disposable {
 				const link = $('a.issue-link', { href: issue.html_url });
 				link.textContent = issue.title;
 				link.title = issue.title;
-				link.addEventListener('click', (e) => this.openLink(e));
-				link.addEventListener('auxclick', (e) => this.openLink(<MouseEvent>e));
+				link.addEventListener('click', e => this.openLink(e));
+				link.addEventListener('auxclick', e => this.openLink(<MouseEvent>e));
 
 				let issueState: HTMLElement;
 				let item: HTMLElement;
@@ -1022,9 +1054,9 @@ export class BaseIssueReporterService extends Disposable {
 					issueIcon.appendChild(renderIcon(issue.state === 'open' ? Codicon.issueOpened : Codicon.issueClosed));
 
 					const issueStateLabel = $('span.issue-state.label');
-					issueStateLabel.textContent = issue.state === 'open' ? localize('open', "Open") : localize('closed', "Closed");
+					issueStateLabel.textContent = issue.state === 'open' ? localize('open', 'Open') : localize('closed', 'Closed');
 
-					issueState.title = issue.state === 'open' ? localize('open', "Open") : localize('closed', "Closed");
+					issueState.title = issue.state === 'open' ? localize('open', 'Open') : localize('closed', 'Closed');
 					issueState.appendChild(issueIcon);
 					issueState.appendChild(issueStateLabel);
 
@@ -1047,10 +1079,11 @@ export class BaseIssueReporterService extends Disposable {
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const typeSelect = this.getElementById('issue-type')! as HTMLSelectElement;
 		const { issueType } = this.issueReporterModel.getData();
-		reset(typeSelect,
-			makeOption(IssueType.Bug, localize('bugReporter', "Bug Report")),
-			makeOption(IssueType.FeatureRequest, localize('featureRequest', "Feature Request")),
-			makeOption(IssueType.PerformanceIssue, localize('performanceIssue', "Performance Issue (freeze, slow, crash)"))
+		reset(
+			typeSelect,
+			makeOption(IssueType.Bug, localize('bugReporter', 'Bug Report')),
+			makeOption(IssueType.FeatureRequest, localize('featureRequest', 'Feature Request')),
+			makeOption(IssueType.PerformanceIssue, localize('performanceIssue', 'Performance Issue (freeze, slow, crash)'))
 		);
 
 		typeSelect.value = issueType.toString();
@@ -1085,11 +1118,11 @@ export class BaseIssueReporterService extends Disposable {
 		}
 
 		sourceSelect.innerText = '';
-		sourceSelect.append(this.makeOption('', localize('selectSource', "Select source"), true));
-		sourceSelect.append(this.makeOption(IssueSource.VSCode, localize('vscode', "Visual Studio Code"), false));
-		sourceSelect.append(this.makeOption(IssueSource.Extension, localize('extension', "A VS Code extension"), false));
+		sourceSelect.append(this.makeOption('', localize('selectSource', 'Select source'), true));
+		sourceSelect.append(this.makeOption(IssueSource.VSCode, localize('vscode', 'Visual Studio Code'), false));
+		sourceSelect.append(this.makeOption(IssueSource.Extension, localize('extension', 'A VS Code extension'), false));
 		if (this.product.reportMarketplaceIssueUrl) {
-			sourceSelect.append(this.makeOption(IssueSource.Marketplace, localize('marketplace', "Extensions Marketplace"), false));
+			sourceSelect.append(this.makeOption(IssueSource.Marketplace, localize('marketplace', 'Extensions Marketplace'), false));
 		}
 
 		if (issueType !== IssueType.FeatureRequest) {
@@ -1170,9 +1203,9 @@ export class BaseIssueReporterService extends Disposable {
 			const fileName = `extensionData_${formattedDate}_${formattedTime}.md`;
 			const handleLinkClick = async () => {
 				const downloadPath = await this.fileDialogService.showSaveDialog({
-					title: localize('saveExtensionData', "Save Extension Data"),
+					title: localize('saveExtensionData', 'Save Extension Data'),
 					availableFileSystems: [Schemas.file],
-					defaultUri: joinPath(await this.fileDialogService.defaultFilePath(Schemas.file), fileName),
+					defaultUri: joinPath(await this.fileDialogService.defaultFilePath(Schemas.file), fileName)
 				});
 
 				if (downloadPath) {
@@ -1190,9 +1223,16 @@ export class BaseIssueReporterService extends Disposable {
 		if (selectedExtension && this.nonGitHubIssueUrl) {
 			hide(titleTextArea);
 			hide(descriptionTextArea);
-			reset(descriptionTitle, localize('handlesIssuesElsewhere', "This extension handles issues outside of VS Code"));
-			reset(descriptionSubtitle, localize('elsewhereDescription', "The '{0}' extension prefers to use an external issue reporter. To be taken to that issue reporting experience, click the button below.", selectedExtension.displayName));
-			this.publicGithubButton.label = localize('openIssueReporter', "Open External Issue Reporter");
+			reset(descriptionTitle, localize('handlesIssuesElsewhere', 'This extension handles issues outside of VS Code'));
+			reset(
+				descriptionSubtitle,
+				localize(
+					'elsewhereDescription',
+					"The '{0}' extension prefers to use an external issue reporter. To be taken to that issue reporting experience, click the button below.",
+					selectedExtension.displayName
+				)
+			);
+			this.publicGithubButton.label = localize('openIssueReporter', 'Open External Issue Reporter');
 			return;
 		}
 
@@ -1225,8 +1265,14 @@ export class BaseIssueReporterService extends Disposable {
 				}
 			}
 
-			reset(descriptionTitle, localize('stepsToReproduce', "Steps to Reproduce") + ' ', $('span.required-input', undefined, '*'));
-			reset(descriptionSubtitle, localize('bugDescription', "Share the steps needed to reliably reproduce the problem. Please include actual and expected results. We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub."));
+			reset(descriptionTitle, localize('stepsToReproduce', 'Steps to Reproduce') + ' ', $('span.required-input', undefined, '*'));
+			reset(
+				descriptionSubtitle,
+				localize(
+					'bugDescription',
+					'Share the steps needed to reliably reproduce the problem. Please include actual and expected results. We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub.'
+				)
+			);
 		} else if (issueType === IssueType.PerformanceIssue) {
 			if (!fileOnMarketplace) {
 				show(blockContainer);
@@ -1242,17 +1288,29 @@ export class BaseIssueReporterService extends Disposable {
 				show(extensionsBlock);
 			}
 
-			reset(descriptionTitle, localize('stepsToReproduce', "Steps to Reproduce") + ' ', $('span.required-input', undefined, '*'));
-			reset(descriptionSubtitle, localize('performanceIssueDesciption', "When did this performance issue happen? Does it occur on startup or after a specific series of actions? We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub."));
+			reset(descriptionTitle, localize('stepsToReproduce', 'Steps to Reproduce') + ' ', $('span.required-input', undefined, '*'));
+			reset(
+				descriptionSubtitle,
+				localize(
+					'performanceIssueDesciption',
+					'When did this performance issue happen? Does it occur on startup or after a specific series of actions? We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub.'
+				)
+			);
 		} else if (issueType === IssueType.FeatureRequest) {
-			reset(descriptionTitle, localize('description', "Description") + ' ', $('span.required-input', undefined, '*'));
-			reset(descriptionSubtitle, localize('featureRequestDescription', "Please describe the feature you would like to see. We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub."));
+			reset(descriptionTitle, localize('description', 'Description') + ' ', $('span.required-input', undefined, '*'));
+			reset(
+				descriptionSubtitle,
+				localize(
+					'featureRequestDescription',
+					'Please describe the feature you would like to see. We support GitHub-flavored Markdown. You will be able to edit your issue and add screenshots when we preview it on GitHub.'
+				)
+			);
 		}
 	}
 
 	public validateInput(inputId: string): boolean {
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
-		const inputElement = (<HTMLInputElement>this.getElementById(inputId));
+		const inputElement = <HTMLInputElement>this.getElementById(inputId);
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
 		const inputValidationMessage = this.getElementById(`${inputId}-empty-error`);
 		// eslint-disable-next-line eslint-js/no-restricted-syntax
@@ -1296,12 +1354,26 @@ export class BaseIssueReporterService extends Disposable {
 		const authorization = this.data.githubAuthorization;
 		let issueUrl: string;
 		try {
-			const sessions = await withGitHubCredentialDeadline(this._disposeToken, () => this.authenticationService.getSessions('github', [], { silent: true }, true));
+			const sessions = await withGitHubCredentialDeadline(this._disposeToken, () =>
+				this.authenticationService.getSessions('github', [], { silent: true }, true)
+			);
 			const session = authorization && sessions.find(session => isEqualAuthorization(authorization, toGitHubAuthorizationContext('github', session)));
 			if (!session) {
-				throw new GitHubRequestError(localize('issueReporter.githubSessionUnavailable', "The GitHub session selected for this issue report is no longer available. Sign in again or preview the report on GitHub."), 'authentication');
+				throw new GitHubRequestError(
+					localize(
+						'issueReporter.githubSessionUnavailable',
+						'The GitHub session selected for this issue report is no longer available. Sign in again or preview the report on GitHub.'
+					),
+					'authentication'
+				);
 			}
-			issueUrl = await this.issueFormService.createGitHubIssue('github', session, { owner: gitHubDetails.owner, repo: gitHubDetails.repositoryName }, { title: issueTitle, body: issueBody }, this._disposeToken);
+			issueUrl = await this.issueFormService.createGitHubIssue(
+				'github',
+				session,
+				{ owner: gitHubDetails.owner, repo: gitHubDetails.repositoryName },
+				{ title: issueTitle, body: issueBody },
+				this._disposeToken
+			);
 			CancellationToken.throwIfCanceled(this._disposeToken);
 		} catch (error) {
 			CancellationToken.throwIfCanceled(this._disposeToken);
@@ -1407,7 +1479,10 @@ export class BaseIssueReporterService extends Disposable {
 			throw new CancellationError();
 		}
 
-		return baseUrl + `&body=${encodeURIComponent(localize('pasteData', "We have written the needed data into your clipboard because it was too large to send. Please paste."))}`;
+		return (
+			baseUrl +
+			`&body=${encodeURIComponent(localize('pasteData', 'We have written the needed data into your clipboard because it was too large to send. Please paste.'))}`
+		);
 	}
 
 	public addTemplateToUrl(baseUrl: string, owner?: string, repositoryName?: string): string {
@@ -1654,7 +1729,7 @@ export class BaseIssueReporterService extends Disposable {
 		const target = this.window.document.querySelector<HTMLElement>('.block-extensions .block-info');
 		if (target) {
 			if (this.disableExtensions) {
-				reset(target, localize('disabledExtensions', "Extensions are disabled"));
+				reset(target, localize('disabledExtensions', 'Extensions are disabled'));
 				return;
 			}
 
@@ -1671,17 +1746,19 @@ export class BaseIssueReporterService extends Disposable {
 	}
 
 	private getExtensionTableHtml(extensions: IssueReporterExtensionData[]): HTMLTableElement {
-		return $('table', undefined,
-			$('tr', undefined,
-				$('th', undefined, 'Extension'),
-				$('th', undefined, 'Author (truncated)' as string),
-				$('th', undefined, 'Version')
-			),
-			...extensions.map(extension => $('tr', undefined,
-				$('td', undefined, extension.name),
-				$('td', undefined, extension.publisher?.substr(0, 3) ?? 'N/A'),
-				$('td', undefined, extension.version)
-			))
+		return $(
+			'table',
+			undefined,
+			$('tr', undefined, $('th', undefined, 'Extension'), $('th', undefined, 'Author (truncated)' as string), $('th', undefined, 'Version')),
+			...extensions.map(extension =>
+				$(
+					'tr',
+					undefined,
+					$('td', undefined, extension.name),
+					$('td', undefined, extension.publisher?.substr(0, 3) ?? 'N/A'),
+					$('td', undefined, extension.version)
+				)
+			)
 		);
 	}
 

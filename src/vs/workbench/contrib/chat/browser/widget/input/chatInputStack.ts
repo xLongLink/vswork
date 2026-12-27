@@ -43,7 +43,7 @@ export const enum ChatInputStackSlot {
 	 * Content that closes its own box - an onboarding card, the composer - so the
 	 * run stops here. It can still join a run above it.
 	 */
-	Standalone,
+	Standalone
 }
 
 const dockedClass = 'chat-input-stack-docked';

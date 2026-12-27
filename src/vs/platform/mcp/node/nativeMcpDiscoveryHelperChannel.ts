@@ -10,11 +10,10 @@ import { RemoteAgentConnectionContext } from '../../remote/common/remoteAgentEnv
 import { INativeMcpDiscoveryHelperService } from '../common/nativeMcpDiscoveryHelper.js';
 
 export class NativeMcpDiscoveryHelperChannel implements IServerChannel<RemoteAgentConnectionContext> {
-
 	constructor(
 		private readonly getUriTransformer: undefined | ((requestContext: RemoteAgentConnectionContext) => IURITransformer),
 		@INativeMcpDiscoveryHelperService private nativeMcpDiscoveryHelperService: INativeMcpDiscoveryHelperService
-	) { }
+	) {}
 
 	listen<T>(context: RemoteAgentConnectionContext, event: string): Event<T> {
 		throw new Error('Invalid listen');
@@ -31,4 +30,3 @@ export class NativeMcpDiscoveryHelperChannel implements IServerChannel<RemoteAge
 		throw new Error('Invalid call');
 	}
 }
-

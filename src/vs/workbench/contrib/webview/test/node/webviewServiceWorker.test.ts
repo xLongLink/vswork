@@ -30,17 +30,20 @@ suite('Webview service worker', () => {
 			currentCache,
 			newerCache,
 			'extension-cache',
-			'vscode-resource-cache-custom',
+			'vscode-resource-cache-custom'
 		]);
 		const claims = await startWorker(undefined, {
 			keys: async () => [...cacheNames],
-			delete: async name => cacheNames.delete(name),
+			delete: async name => cacheNames.delete(name)
 		}).activate();
 
-		assert.deepStrictEqual({ caches: [...cacheNames], claims }, {
-			caches: [currentCache, newerCache, 'extension-cache', 'vscode-resource-cache-custom'],
-			claims: 1,
-		});
+		assert.deepStrictEqual(
+			{ caches: [...cacheNames], claims },
+			{
+				caches: [currentCache, newerCache, 'extension-cache', 'vscode-resource-cache-custom'],
+				claims: 1
+			}
+		);
 	});
 
 	for (const failure of ['keys', 'delete']) {
@@ -52,7 +55,9 @@ suite('Webview service worker', () => {
 					}
 					return ['vscode-resource-cache-1'];
 				},
-				delete: async () => { throw new Error('Cache storage is unavailable'); },
+				delete: async () => {
+					throw new Error('Cache storage is unavailable');
+				}
 			}).activate();
 
 			assert.strictEqual(claims, 1);
@@ -85,7 +90,7 @@ suite('Webview service worker', () => {
 				const body = await response.arrayBuffer();
 				entries.delete(request.url);
 				entries.set(request.url, { key: request, response: new Response(body, response) });
-			},
+			}
 		};
 	}
 
@@ -95,7 +100,9 @@ suite('Webview service worker', () => {
 	 */
 	function startWorker(cache = createResourceCache(), storage?: Pick<CacheStorage, 'keys' | 'delete'>, byteBudget?: number) {
 		const origin = 'vscode-webview://webview-origin';
-		const location = new URL(`${origin}/service-worker.js?vscode-resource-base-authority=vscode-resource.vscode-cdn.net&remoteAuthority=&platform=electron`);
+		const location = new URL(
+			`${origin}/service-worker.js?vscode-resource-base-authority=vscode-resource.vscode-cdn.net&remoteAuthority=&platform=electron`
+		);
 		const listeners = new Map<string, (event: object) => void>();
 		const clients = new Set<{ readonly id: string; readonly url: string; readonly type: 'window'; postMessage(message: ResourceRequest): void }>();
 		let claims = 0;
@@ -103,26 +110,35 @@ suite('Webview service worker', () => {
 			location,
 			addEventListener: (type: string, listener: (event: object) => void) => listeners.set(type, listener),
 			clients: {
-				claim: async () => { claims++; },
+				claim: async () => {
+					claims++;
+				},
 				get: async (id: string) => [...clients].find(client => client.id === id),
-				matchAll: async (options?: { type?: string }) => options?.type === 'worker' || options?.type === 'sharedworker' ? [] : [...clients],
-			},
+				matchAll: async (options?: { type?: string }) => (options?.type === 'worker' || options?.type === 'sharedworker' ? [] : [...clients])
+			}
 		};
 		const caches = { ...storage, open: async () => cache };
-		const quietConsole = { log: () => { }, error: () => { }, warn: () => { } };
-		const limits: { bytes: number } = new Function('self', 'location', 'caches', 'console', 'performance', `${readWorkerSource()}\nreturn resourceCacheLimits;`)(self, location, caches, quietConsole, { mark: () => { } });
+		const quietConsole = { log: () => {}, error: () => {}, warn: () => {} };
+		const limits: { bytes: number } = new Function(
+			'self',
+			'location',
+			'caches',
+			'console',
+			'performance',
+			`${readWorkerSource()}\nreturn resourceCacheLimits;`
+		)(self, location, caches, quietConsole, { mark: () => {} });
 		if (byteBudget !== undefined) {
 			limits.bytes = byteBudget;
 		}
 
 		const dispatch = (type: string, event: object) => listeners.get(type)?.(event);
-		const message = (channel: string, data: object) => dispatch('message', { source: {}, data: { channel, data }, waitUntil: () => { } });
+		const message = (channel: string, data: object) => dispatch('message', { source: {}, data: { channel, data }, waitUntil: () => {} });
 		const writes: Promise<void>[] = [];
 
 		return {
 			async activate() {
 				let activation: Promise<void> | undefined;
-				dispatch('activate', { waitUntil: (value: Promise<void>) => activation = value });
+				dispatch('activate', { waitUntil: (value: Promise<void>) => (activation = value) });
 				assert.ok(activation);
 				await activation;
 				return claims;
@@ -130,7 +146,7 @@ suite('Webview service worker', () => {
 			finishWrites: () => Promise.all(writes.splice(0)),
 			addWebview(id: string, onRequest?: (request: ResourceRequest) => void): TestWebview {
 				const requests: ResourceRequest[] = [];
-				let onDidRequest = () => { };
+				let onDidRequest = () => {};
 				const outerFrame = {
 					id: `${id}-outer`,
 					url: `${origin}/index.html?id=${id}`,
@@ -139,16 +155,16 @@ suite('Webview service worker', () => {
 						requests.push(message);
 						onDidRequest();
 						onRequest?.(message);
-					},
+					}
 				};
-				const innerFrame = { id: `${id}-inner`, url: `${origin}/fake.html?id=${id}`, type: 'window' as const, postMessage: () => { } };
+				const innerFrame = { id: `${id}-inner`, url: `${origin}/fake.html?id=${id}`, type: 'window' as const, postMessage: () => {} };
 				clients.add(outerFrame);
 				clients.add(innerFrame);
 				return {
 					requests,
 					whenRequested: async count => {
 						while (requests.length < count) {
-							await new Promise<void>(callback => onDidRequest = callback);
+							await new Promise<void>(callback => (onDidRequest = callback));
 						}
 						return requests.slice(0, count);
 					},
@@ -157,8 +173,10 @@ suite('Webview service worker', () => {
 						dispatch('fetch', {
 							request: new Request(`https://file+.vscode-resource.vscode-cdn.net${path}`, init),
 							clientId: innerFrame.id,
-							respondWith: (value: Promise<Response>) => { response = value; },
-							waitUntil: (value: Promise<void>) => writes.push(value),
+							respondWith: (value: Promise<Response>) => {
+								response = value;
+							},
+							waitUntil: (value: Promise<void>) => writes.push(value)
 						});
 						assert.ok(response);
 						return response;
@@ -166,18 +184,25 @@ suite('Webview service worker', () => {
 					remove: () => {
 						clients.delete(outerFrame);
 						clients.delete(innerFrame);
-					},
+					}
 				};
 			},
-			answer(request: ResourceRequest, status: 200 | 206 | 304 | 401 | 404, options?: { etag?: string; range?: string; stream?: ReadableStream<Uint8Array> }): void {
+			answer(
+				request: ResourceRequest,
+				status: 200 | 206 | 304 | 401 | 404,
+				options?: { etag?: string; range?: string; stream?: ReadableStream<Uint8Array> }
+			): void {
 				message('did-load-resource', {
-					id: request.id, path: request.path, status, mime: 'text/javascript',
+					id: request.id,
+					path: request.path,
+					status,
+					mime: 'text/javascript',
 					stream: status === 200 ? new Blob(['content']).stream() : undefined,
-					...options,
+					...options
 				});
 			},
 			chunk: (id: number, data: Uint8Array) => message('did-load-resource-chunk', { id, data }),
-			end: (id: number) => message('did-load-resource-end', { id }),
+			end: (id: number) => message('did-load-resource-end', { id })
 		};
 	}
 
@@ -197,24 +222,30 @@ suite('Webview service worker', () => {
 		await restarted.finishWrites();
 		const keysAfterReplacement = await cache.keys();
 		const replaced = keysAfterReplacement.find(key => key.url.endsWith(path(10)))!;
-		assert.deepStrictEqual([
-			other.requests[0].ifNoneMatch, keysAfterReplacement.length, (await cache.match(replaced))?.headers.get('ETag'),
-		], ['original', 64, 'changed']);
+		assert.deepStrictEqual(
+			[other.requests[0].ifNoneMatch, keysAfterReplacement.length, (await cache.match(replaced))?.headers.get('ETag')],
+			['original', 64, 'changed']
+		);
 
 		await Promise.all([64, 65].map(async i => (await other.fetch(path(i))).text()));
 		await restarted.finishWrites();
 		const retained = (await cache.keys()).map(key => Number(new URL(key.url).searchParams.get('t')));
-		assert.deepStrictEqual(retained.sort((a, b) => a - b), Array.from({ length: 64 }, (_, i) => i + 2));
+		assert.deepStrictEqual(
+			retained.sort((a, b) => a - b),
+			Array.from({ length: 64 }, (_, i) => i + 2)
+		);
 	});
 
 	test('revalidates before serving a cached body and bypasses the cache for ranges', async () => {
 		const worker = startWorker();
 		let status: 200 | 304 | 401 = 200;
-		const view = worker.addWebview('view', request => worker.answer(request, request.range ? 206 : status, {
-			etag: 'tag',
-			stream: new Blob([request.range ? 'p' : 'complete']).stream(),
-			range: request.range ? 'bytes 0-0/8' : undefined,
-		}));
+		const view = worker.addWebview('view', request =>
+			worker.answer(request, request.range ? 206 : status, {
+				etag: 'tag',
+				stream: new Blob([request.range ? 'p' : 'complete']).stream(),
+				range: request.range ? 'bytes 0-0/8' : undefined
+			})
+		);
 		const path = '/resource?version=1';
 		await (await view.fetch(path)).text();
 		await worker.finishWrites();
@@ -223,11 +254,16 @@ suite('Webview service worker', () => {
 		status = 401;
 		const denied = await view.fetch(path);
 		const partial = await view.fetch(path, { headers: { Range: 'bytes=0-0' } });
-		assert.deepStrictEqual({
-			validated: await validated.text(), denied: denied.status, range: [partial.status, await partial.text()],
-			validators: view.requests.map(request => request.ifNoneMatch),
-			rangeWrites: (await worker.finishWrites()).length,
-		}, { validated: 'complete', denied: 401, range: [206, 'p'], validators: [undefined, 'tag', 'tag', undefined], rangeWrites: 0 });
+		assert.deepStrictEqual(
+			{
+				validated: await validated.text(),
+				denied: denied.status,
+				range: [partial.status, await partial.text()],
+				validators: view.requests.map(request => request.ifNoneMatch),
+				rangeWrites: (await worker.finishWrites()).length
+			},
+			{ validated: 'complete', denied: 401, range: [206, 'p'], validators: [undefined, 'tag', 'tag', undefined], rangeWrites: 0 }
+		);
 	});
 
 	test('shares the byte budget across differently sized entries and replacements after restart', async () => {
@@ -254,9 +290,14 @@ suite('Webview service worker', () => {
 		const evicted = await paths();
 		await restarted('/bundle', 2);
 		await restarted('/last', 5);
-		assert.deepStrictEqual([full, evicted, await paths()], [
-			['/oldest', '/second', '/bundle'], ['/bundle', '/new'], ['/new', '/bundle', '/last'],
-		]);
+		assert.deepStrictEqual(
+			[full, evicted, await paths()],
+			[
+				['/oldest', '/second', '/bundle'],
+				['/bundle', '/new'],
+				['/new', '/bundle', '/last']
+			]
+		);
 	});
 
 	test('streams chunk messages immediately and caches only complete bodies at or below the byte limit', async () => {
@@ -278,26 +319,31 @@ suite('Webview service worker', () => {
 			await worker.finishWrites();
 		}
 		const keys = await cache.keys();
-		assert.deepStrictEqual(await Promise.all(keys.map(async key => [
-			new URL(key.url).pathname, (await (await cache.match(key))!.arrayBuffer()).byteLength,
-		])), [['/size-0', limit]]);
+		assert.deepStrictEqual(
+			await Promise.all(keys.map(async key => [new URL(key.url).pathname, (await (await cache.match(key))!.arrayBuffer()).byteLength])),
+			[['/size-0', limit]]
+		);
 	});
 
 	test('bounds bytes awaiting persistence without blocking loads and frees them after a write failure', async () => {
 		const cache = createResourceCache();
 		const writing = new Barrier();
 		const resume = new Barrier();
-		const worker = startWorker({
-			...cache,
-			put: async (key, response) => {
-				if (new URL(key.url).pathname === '/pending') {
-					writing.open();
-					await resume.wait();
-					throw new Error('Quota exceeded');
+		const worker = startWorker(
+			{
+				...cache,
+				put: async (key, response) => {
+					if (new URL(key.url).pathname === '/pending') {
+						writing.open();
+						await resume.wait();
+						throw new Error('Quota exceeded');
+					}
+					await cache.put(key, response);
 				}
-				await cache.put(key, response);
 			},
-		}, undefined, 10);
+			undefined,
+			10
+		);
 		const view = worker.addWebview('view', request => worker.answer(request, 200, { etag: 'tag' })); // 7 bytes per body
 		await (await view.fetch('/pending')).text();
 		await writing.wait();
@@ -322,7 +368,9 @@ suite('Webview service worker', () => {
 	test('failed cache writes release Electron body slots without failing the response', async () => {
 		const worker = startWorker({
 			...createResourceCache(),
-			put: async () => { throw new Error('Quota exceeded'); },
+			put: async () => {
+				throw new Error('Quota exceeded');
+			}
 		});
 		const view = worker.addWebview('view', request => worker.answer(request, 200, { etag: 'tag' }));
 		const texts = await Promise.all(Array.from({ length: 33 }, async (_, i) => (await view.fetch(`/${i}`)).text()));
@@ -339,7 +387,7 @@ suite('Webview service worker', () => {
 				writing.open();
 				await resume.wait();
 				await cache.put(request, response);
-			},
+			}
 		});
 		const view = worker.addWebview('view', request => worker.answer(request, 200, { etag: 'tag' }));
 		await (await view.fetch('/first')).text();
@@ -362,66 +410,77 @@ suite('Webview service worker', () => {
 			await worker.finishWrites();
 		}
 		const keys = await cache.keys();
-		assert.deepStrictEqual([keys.length, keys.some(key => key.url.endsWith('/other-scope')), keys.some(key => key.url.endsWith('/first'))], [64, false, true]);
+		assert.deepStrictEqual(
+			[keys.length, keys.some(key => key.url.endsWith('/other-scope')), keys.some(key => key.url.endsWith('/first'))],
+			[64, false, true]
+		);
 	});
 
-	test('stops waiting for the host once the frames a request was sent to are removed', () => runWithFakedTimers({}, async () => {
-		const worker = startWorker();
-		const removedWebview = worker.addWebview('removed');
-		const otherWebview = worker.addWebview('other');
+	test('stops waiting for the host once the frames a request was sent to are removed', () =>
+		runWithFakedTimers({}, async () => {
+			const worker = startWorker();
+			const removedWebview = worker.addWebview('removed');
+			const otherWebview = worker.addWebview('other');
 
-		// The requests of the removed webview take all slots, so the request of the other webview waits
-		const responsesForRemovedWebview = Array.from({ length: 32 }, (_, i) => removedWebview.fetch(`/${i}.js`));
-		await removedWebview.whenRequested(32);
-		const responseForOtherWebview = otherWebview.fetch('/other.js');
-		removedWebview.remove();
+			// The requests of the removed webview take all slots, so the request of the other webview waits
+			const responsesForRemovedWebview = Array.from({ length: 32 }, (_, i) => removedWebview.fetch(`/${i}.js`));
+			await removedWebview.whenRequested(32);
+			const responseForOtherWebview = otherWebview.fetch('/other.js');
+			removedWebview.remove();
 
-		const [requestOfOtherWebview] = await otherWebview.whenRequested(1);
-		const msUntilOtherWebviewIsAsked = Date.now();
-		worker.answer(requestOfOtherWebview, 200);
+			const [requestOfOtherWebview] = await otherWebview.whenRequested(1);
+			const msUntilOtherWebviewIsAsked = Date.now();
+			worker.answer(requestOfOtherWebview, 200);
 
-		assert.deepStrictEqual({
-			statusesForRemovedWebview: [...new Set((await Promise.all(responsesForRemovedWebview)).map(response => response.status))],
-			msUntilOtherWebviewIsAsked,
-			statusForOtherWebview: (await responseForOtherWebview).status,
-		}, {
-			statusesForRemovedWebview: [404],
-			msUntilOtherWebviewIsAsked: 250,
-			statusForOtherWebview: 200,
-		});
-	}));
+			assert.deepStrictEqual(
+				{
+					statusesForRemovedWebview: [...new Set((await Promise.all(responsesForRemovedWebview)).map(response => response.status))],
+					msUntilOtherWebviewIsAsked,
+					statusForOtherWebview: (await responseForOtherWebview).status
+				},
+				{
+					statusesForRemovedWebview: [404],
+					msUntilOtherWebviewIsAsked: 250,
+					statusForOtherWebview: 200
+				}
+			);
+		}));
 
-	test('does not send the requests of a webview that was removed while they waited for a slot', () => runWithFakedTimers({}, async () => {
-		const worker = startWorker();
-		const busyWebview = worker.addWebview('busy');
-		const removedWebview = worker.addWebview('removed');
+	test('does not send the requests of a webview that was removed while they waited for a slot', () =>
+		runWithFakedTimers({}, async () => {
+			const worker = startWorker();
+			const busyWebview = worker.addWebview('busy');
+			const removedWebview = worker.addWebview('removed');
 
-		const responsesForBusyWebview = Array.from({ length: 32 }, (_, i) => busyWebview.fetch(`/${i}.js`));
-		const [firstRequestOfBusyWebview] = await busyWebview.whenRequested(32);
-		const responseForRemovedWebview = removedWebview.fetch('/removed.js');
-		await timeout(0); // The request now waits for a slot
-		removedWebview.remove();
-		worker.answer(firstRequestOfBusyWebview, 404);
-		const statusForRemovedWebview = (await responseForRemovedWebview).status;
+			const responsesForBusyWebview = Array.from({ length: 32 }, (_, i) => busyWebview.fetch(`/${i}.js`));
+			const [firstRequestOfBusyWebview] = await busyWebview.whenRequested(32);
+			const responseForRemovedWebview = removedWebview.fetch('/removed.js');
+			await timeout(0); // The request now waits for a slot
+			removedWebview.remove();
+			worker.answer(firstRequestOfBusyWebview, 404);
+			const statusForRemovedWebview = (await responseForRemovedWebview).status;
 
-		// The slot that the request got must be free again
-		responsesForBusyWebview.push(busyWebview.fetch('/next.js'));
-		await busyWebview.whenRequested(33);
-		const msUntilNextRequestIsSent = Date.now();
+			// The slot that the request got must be free again
+			responsesForBusyWebview.push(busyWebview.fetch('/next.js'));
+			await busyWebview.whenRequested(33);
+			const msUntilNextRequestIsSent = Date.now();
 
-		assert.deepStrictEqual({
-			requestsSentToRemovedWebview: removedWebview.requests.length,
-			statusForRemovedWebview,
-			msUntilNextRequestIsSent,
-		}, {
-			requestsSentToRemovedWebview: 0,
-			statusForRemovedWebview: 404,
-			msUntilNextRequestIsSent: 0,
-		});
+			assert.deepStrictEqual(
+				{
+					requestsSentToRemovedWebview: removedWebview.requests.length,
+					statusForRemovedWebview,
+					msUntilNextRequestIsSent
+				},
+				{
+					requestsSentToRemovedWebview: 0,
+					statusForRemovedWebview: 404,
+					msUntilNextRequestIsSent: 0
+				}
+			);
 
-		for (const request of busyWebview.requests.slice(1)) {
-			worker.answer(request, 404);
-		}
-		await Promise.all(responsesForBusyWebview);
-	}));
+			for (const request of busyWebview.requests.slice(1)) {
+				worker.answer(request, 404);
+			}
+			await Promise.all(responsesForBusyWebview);
+		}));
 });

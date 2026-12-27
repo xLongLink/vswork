@@ -19,12 +19,31 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { IOpenerService } from '../../../../platform/opener/common/opener.js';
 import { nativeHoverDelegate } from '../../../../platform/hover/browser/hover.js';
-import { ISessionSummaryHoverData, ISessionSummaryHoverLocation, ISessionSummaryHoverPullRequest, ISessionSummaryHoverWorkspace, SessionSummaryHoverWidget } from '../../chat/browser/agentSessions/sessionSummaryHover.js';
+import {
+	ISessionSummaryHoverData,
+	ISessionSummaryHoverLocation,
+	ISessionSummaryHoverPullRequest,
+	ISessionSummaryHoverWorkspace,
+	SessionSummaryHoverWidget
+} from '../../chat/browser/agentSessions/sessionSummaryHover.js';
 import { SHOW_SESSION_APPLICATION_FILTERS_COMMAND_ID } from '../common/sessionCommands.js';
 import { UNKNOWN_SESSION_APPLICATION_ID } from '../../../services/sessions/common/sessionApplication.js';
 import { ISessionsProvidersService } from './sessionsProvidersService.js';
 import { getHarnessPresentationOrDefault } from '../common/sessionsProvider.js';
-import { BRANCH_CHANGES_CHANGESET_ID, getChatHarness, getSessionOwnedGitHubPullRequestRefs, getSessionPresentationWorkspace, getSessionWorkspaceKind, getUntitledSessionTitle, IChat, ISession, ISessionFolder, ISessionWorkspace, SessionStatus, SessionWorkspaceKind } from '../../../services/sessions/common/session.js';
+import {
+	BRANCH_CHANGES_CHANGESET_ID,
+	getChatHarness,
+	getSessionOwnedGitHubPullRequestRefs,
+	getSessionPresentationWorkspace,
+	getSessionWorkspaceKind,
+	getUntitledSessionTitle,
+	IChat,
+	ISession,
+	ISessionFolder,
+	ISessionWorkspace,
+	SessionStatus,
+	SessionWorkspaceKind
+} from '../../../services/sessions/common/session.js';
 import { ISessionChangesStats, readChatChangesStats, readSessionChangesStats } from '../../../services/sessions/common/sessionChangesStatsCache.js';
 import { SessionStatusIcon } from './sessionStatusIcon.js';
 import './media/sessionHoverContent.css';
@@ -41,15 +60,29 @@ export interface INestedStatusHoverEntry {
 }
 
 export type NestedStatusHoverSection =
-	| { readonly kind: 'counts'; readonly heading: string; readonly rows: readonly { readonly status: SessionStatus; readonly isRead: boolean; readonly label: string }[] }
-	| { readonly kind: 'previews'; readonly heading: string; readonly entries: readonly INestedStatusHoverEntry[]; readonly more: { readonly label: string; readonly run: () => void } | undefined };
+	| {
+			readonly kind: 'counts';
+			readonly heading: string;
+			readonly rows: readonly { readonly status: SessionStatus; readonly isRead: boolean; readonly label: string }[];
+	  }
+	| {
+			readonly kind: 'previews';
+			readonly heading: string;
+			readonly entries: readonly INestedStatusHoverEntry[];
+			readonly more: { readonly label: string; readonly run: () => void } | undefined;
+	  };
 
 interface IRenderedNestedStatusHoverSection extends IDisposable {
 	getFocusedPreview(): string | undefined;
 	focusPreview(id: string): boolean;
 }
 
-export function appendNestedStatusHoverSection(container: HTMLElement, section: NestedStatusHoverSection, instantiationService: IInstantiationService, onDidRun: () => void): IRenderedNestedStatusHoverSection {
+export function appendNestedStatusHoverSection(
+	container: HTMLElement,
+	section: NestedStatusHoverSection,
+	instantiationService: IInstantiationService,
+	onDidRun: () => void
+): IRenderedNestedStatusHoverSection {
 	const store = new DisposableStore();
 	const previews = new Map<string, HTMLButtonElement>();
 	const sectionElement = dom.append(container, dom.$('.session-summary-hover-section.nested-status-hover-section'));
@@ -66,7 +99,10 @@ export function appendNestedStatusHoverSection(container: HTMLElement, section: 
 		for (const item of section.rows) {
 			const row = dom.append(sectionElement, dom.$('.session-summary-hover-row.nested-status-hover-count'));
 			// A read completed count represents PR attention; idle counts are omitted.
-			const completedStateIcon = item.status === SessionStatus.Completed && item.isRead ? { ...Codicon.circleFilled, color: themeColorFromId('list.warningForeground') } : undefined;
+			const completedStateIcon =
+				item.status === SessionStatus.Completed && item.isRead
+					? { ...Codicon.circleFilled, color: themeColorFromId('list.warningForeground') }
+					: undefined;
 			appendStatus(row, item.status, item.isRead, false, completedStateIcon);
 			dom.append(row, dom.$('span.session-summary-hover-text', undefined, item.label));
 		}
@@ -78,19 +114,24 @@ export function appendNestedStatusHoverSection(container: HTMLElement, section: 
 			return label.element;
 		};
 		const appendButton = (run: () => void, ariaLabel?: string): HTMLButtonElement => {
-			const button = dom.append(sectionElement, dom.$<HTMLButtonElement>('button.session-summary-hover-row.session-summary-hover-link.nested-status-hover-action'));
+			const button = dom.append(
+				sectionElement,
+				dom.$<HTMLButtonElement>('button.session-summary-hover-row.session-summary-hover-link.nested-status-hover-action')
+			);
 			button.type = 'button';
 			if (ariaLabel) {
 				button.setAttribute('aria-label', ariaLabel);
 			}
-			store.add(dom.addDisposableListener(button, dom.EventType.CLICK, () => {
-				run();
-				onDidRun();
-			}));
+			store.add(
+				dom.addDisposableListener(button, dom.EventType.CLICK, () => {
+					run();
+					onDidRun();
+				})
+			);
 			return button;
 		};
 		for (const entry of section.entries) {
-			const button = appendButton(entry.run, localize('nestedStatusHover.entryAriaLabel', "{0}, {1}", entry.label, entry.categoryName));
+			const button = appendButton(entry.run, localize('nestedStatusHover.entryAriaLabel', '{0}, {1}', entry.label, entry.categoryName));
 			if (entry.resource) {
 				previews.set(entry.resource.toString(), button);
 			}
@@ -117,7 +158,7 @@ export function appendNestedStatusHoverSection(container: HTMLElement, section: 
 			const target = previews.get(id) ?? previews.values().next().value;
 			target?.focus();
 			return !!target;
-		},
+		}
 	};
 }
 
@@ -185,7 +226,7 @@ export function getSessionSummaryHoverData(
 	labelService: ILabelService,
 	createdBy?: ISessionSummaryHoverData['createdBy'],
 	includeUpdatedAt = false,
-	mainChatBranchChangesObserved = false,
+	mainChatBranchChangesObserved = false
 ): ISessionSummaryHoverData {
 	const sessionWorkspace = session.workspace.get();
 	const isMultiFolder = (sessionWorkspace?.folders.length ?? 0) > 1;
@@ -199,23 +240,25 @@ export function getSessionSummaryHoverData(
 		location: getLocation(
 			presentationWorkspace,
 			session.worktreePending?.get() ?? false,
-			() => mainChat ? getMainChatHoverChanges(mainChat, mainChatBranchChangesObserved) : getSessionHoverChanges(session),
-			labelService,
+			() => (mainChat ? getMainChatHoverChanges(mainChat, mainChatBranchChangesObserved) : getSessionHoverChanges(session)),
+			labelService
 		),
 		pullRequests: toHoverPullRequests(topPullRequestRefs.values(), openerService),
 		createdBy,
 		application: getApplication(session, openerService),
-		...(sessionWorkspace && isMultiFolder ? {
-			sessionSummary: {
-				workspaces: getWorkspaceSummaries(sessionWorkspace, session.worktreePending?.get() ?? false, labelService),
-				changes: getSessionHoverChanges(session),
-				// The session-wide union includes the main chat's folders, whose pull requests are listed above.
-				pullRequests: toHoverPullRequests(
-					[...getSessionPullRequestRefs(session, sessionWorkspace)].filter(([uri]) => !topPullRequestRefs.has(uri)).map(([, ref]) => ref),
-					openerService,
-				),
-			},
-		} : {}),
+		...(sessionWorkspace && isMultiFolder
+			? {
+					sessionSummary: {
+						workspaces: getWorkspaceSummaries(sessionWorkspace, session.worktreePending?.get() ?? false, labelService),
+						changes: getSessionHoverChanges(session),
+						// The session-wide union includes the main chat's folders, whose pull requests are listed above.
+						pullRequests: toHoverPullRequests(
+							[...getSessionPullRequestRefs(session, sessionWorkspace)].filter(([uri]) => !topPullRequestRefs.has(uri)).map(([, ref]) => ref),
+							openerService
+						)
+					}
+				}
+			: {})
 	};
 }
 
@@ -227,7 +270,7 @@ export function getChatSummaryHoverData(
 	openerService: IOpenerService,
 	labelService: ILabelService,
 	createdBy?: ISessionSummaryHoverData['createdBy'],
-	includeUpdatedAt = false,
+	includeUpdatedAt = false
 ): ISessionSummaryHoverData {
 	const updatedAt = includeUpdatedAt ? chat.updatedAt.get() : undefined;
 	const chatHarnessLabel = getDistinctChatHarnessLabel(session, chat, sessionsProvidersService, undefined);
@@ -235,22 +278,21 @@ export function getChatSummaryHoverData(
 		...getProviderDetails(session, sessionsProvidersService),
 		// A chat answered by another harness than its session's names that harness, as its tab does.
 		...(chatHarnessLabel !== undefined ? { providerLabel: chatHarnessLabel } : {}),
-		title: chat.title.get().trim() || localize('untitledChat', "Untitled Chat"),
+		title: chat.title.get().trim() || localize('untitledChat', 'Untitled Chat'),
 		...(updatedAt ? { updatedAt } : {}),
-		location: getLocation(
-			chat.workspace.get(),
-			false,
-			() => getChatHoverChanges(chat, BRANCH_CHANGES_CHANGESET_ID),
-			labelService,
-		),
+		location: getLocation(chat.workspace.get(), false, () => getChatHoverChanges(chat, BRANCH_CHANGES_CHANGESET_ID), labelService),
 		pullRequests: getPullRequests(chat.workspace.get(), openerService),
 		createdBy,
-		application: getApplication(session, openerService),
+		application: getApplication(session, openerService)
 	};
 }
 
 /** Owns live provenance for each display of the hover, including cached reopens. */
-export function createSessionSummaryHover(session: ISession, data: ISessionSummaryHoverData, openerService: IOpenerService): Pick<IDelayedHoverOptions, 'content' | 'onDidShow' | 'onDidHide'> {
+export function createSessionSummaryHover(
+	session: ISession,
+	data: ISessionSummaryHoverData,
+	openerService: IOpenerService
+): Pick<IDelayedHoverOptions, 'content' | 'onDidShow' | 'onDidHide'> {
 	const widget = new SessionSummaryHoverWidget(data);
 	let application = session.application?.get();
 	let hoverDisposables: DisposableStore | undefined;
@@ -259,18 +301,20 @@ export function createSessionSummaryHover(session: ISession, data: ISessionSumma
 		onDidShow: () => {
 			hoverDisposables?.dispose();
 			hoverDisposables = new DisposableStore();
-			hoverDisposables.add(autorun(reader => {
-				const currentApplication = session.application?.read(reader);
-				if (currentApplication !== application) {
-					application = currentApplication;
-					widget.updateApplication(getApplication(session, openerService));
-				}
-			}));
+			hoverDisposables.add(
+				autorun(reader => {
+					const currentApplication = session.application?.read(reader);
+					if (currentApplication !== application) {
+						application = currentApplication;
+						widget.updateApplication(getApplication(session, openerService));
+					}
+				})
+			);
 		},
 		onDidHide: () => {
 			hoverDisposables?.dispose();
 			hoverDisposables = undefined;
-		},
+		}
 	};
 }
 
@@ -278,7 +322,7 @@ function getLocation(
 	workspace: ISessionWorkspace | undefined,
 	worktreePending: boolean,
 	changes: () => ISessionSummaryHoverLocation['changes'],
-	labelService: ILabelService,
+	labelService: ILabelService
 ): ISessionSummaryHoverLocation | undefined {
 	const folder = workspace?.folders[0];
 	if (!workspace || !folder) {
@@ -288,11 +332,7 @@ function getLocation(
 	return getFolderLocation(workspace, folder, worktreePending, changes, labelService);
 }
 
-function getWorkspaceSummaries(
-	workspace: ISessionWorkspace,
-	worktreePending: boolean,
-	labelService: ILabelService,
-): readonly ISessionSummaryHoverWorkspace[] {
+function getWorkspaceSummaries(workspace: ISessionWorkspace, worktreePending: boolean, labelService: ILabelService): readonly ISessionSummaryHoverWorkspace[] {
 	const isVirtual = getSessionWorkspaceKind(workspace, worktreePending) === SessionWorkspaceKind.Virtual;
 	const summaries = new Map<string, ISessionSummaryHoverWorkspace>();
 	for (const folder of workspace.folders) {
@@ -301,7 +341,7 @@ function getWorkspaceSummaries(
 			summaries.set(key, {
 				name: isVirtual && workspace.folders.length === 1 ? workspace.label : folder.name,
 				parentPath: isVirtual ? undefined : labelService.getUriLabel(dirname(folder.root)),
-				icon: workspace.typeIcon ?? (isVirtual ? Codicon.cloud : Codicon.folder),
+				icon: workspace.typeIcon ?? (isVirtual ? Codicon.cloud : Codicon.folder)
 			});
 		}
 	}
@@ -313,7 +353,7 @@ function getFolderLocation(
 	folder: ISessionFolder,
 	worktreePending: boolean,
 	changes: () => ISessionSummaryHoverLocation['changes'],
-	labelService: ILabelService,
+	labelService: ILabelService
 ): ISessionSummaryHoverLocation {
 	// A pending worktree still describes the checkout it was started from, so its
 	// path, branch and changes are withheld until the worktree exists.
@@ -330,7 +370,7 @@ function getFolderLocation(
 		worktree: worktreeUri ? labelService.getUriLabel(worktreeUri) : undefined,
 		worktreePending,
 		branch: worktreePending ? undefined : folder.gitRepository?.branchName?.trim() || undefined,
-		changes: worktreePending ? undefined : changes(),
+		changes: worktreePending ? undefined : changes()
 	};
 }
 
@@ -343,10 +383,7 @@ function getPullRequests(workspace: ISessionWorkspace | undefined, openerService
 }
 
 function getSessionPullRequestRefs(session: ISession, sessionWorkspace: ISessionWorkspace): ReadonlyMap<string, SessionPullRequestRef> {
-	return getPullRequestRefs([
-		sessionWorkspace,
-		...session.chats.get().map(chat => chat.workspace.get()),
-	]);
+	return getPullRequestRefs([sessionWorkspace, ...session.chats.get().map(chat => chat.workspace.get())]);
 }
 
 type SessionPullRequestRef = ReturnType<typeof getSessionOwnedGitHubPullRequestRefs>[number];
@@ -374,7 +411,7 @@ function toHoverPullRequests(refs: Iterable<SessionPullRequestRef>, openerServic
 		icon: ref.icon,
 		uri: ref.uri,
 		// Contributed openers let an installed extension (e.g. GitHub Pull Requests) open the pull request in product.
-		onOpen: () => openerService.open(ref.uri, { openExternal: true, allowContributedOpeners: true, fromUserGesture: true }).catch(onUnexpectedError),
+		onOpen: () => openerService.open(ref.uri, { openExternal: true, allowContributedOpeners: true, fromUserGesture: true }).catch(onUnexpectedError)
 	}));
 	return pullRequests.length ? pullRequests : undefined;
 }
@@ -388,8 +425,10 @@ function getApplication(session: ISession, openerService: IOpenerService): ISess
 	return {
 		label: application.label,
 		onOpen: () => {
-			openerService.open(URI.from({ scheme: Schemas.command, path: SHOW_SESSION_APPLICATION_FILTERS_COMMAND_ID }), { allowCommands: true }).catch(onUnexpectedError);
-		},
+			openerService
+				.open(URI.from({ scheme: Schemas.command, path: SHOW_SESSION_APPLICATION_FILTERS_COMMAND_ID }), { allowCommands: true })
+				.catch(onUnexpectedError);
+		}
 	};
 }
 
@@ -397,14 +436,21 @@ function getApplication(session: ISession, openerService: IOpenerService): ISess
  * The label of a chat's harness when it differs from its session's (with the generic
  * fallback while unknown), or `undefined` for a chat on the session's harness.
  */
-export function getDistinctChatHarnessLabel(session: ISession, chat: IChat, sessionsProvidersService: ISessionsProvidersService, reader: IReader | undefined): string | undefined {
+export function getDistinctChatHarnessLabel(
+	session: ISession,
+	chat: IChat,
+	sessionsProvidersService: ISessionsProvidersService,
+	reader: IReader | undefined
+): string | undefined {
 	const harness = getChatHarness(session, chat);
-	return harness === session.harness ? undefined : getHarnessPresentationOrDefault(sessionsProvidersService.getProvider(session.providerId, session.sessionId), harness, reader).label;
+	return harness === session.harness
+		? undefined
+		: getHarnessPresentationOrDefault(sessionsProvidersService.getProvider(session.providerId, session.sessionId), harness, reader).label;
 }
 
 function getProviderDetails(
 	session: ISession,
-	sessionsProvidersService: ISessionsProvidersService,
+	sessionsProvidersService: ISessionsProvidersService
 ): Pick<ISessionSummaryHoverData, 'providerLabel' | 'remoteName'> {
 	const provider = sessionsProvidersService.getProvider(session.providerId, session.sessionId);
 	if (!provider) {
@@ -413,6 +459,6 @@ function getProviderDetails(
 	const providerLabel = provider.sessionTypes.find(type => type.id === session.sessionType)?.label ?? provider.label;
 	return {
 		providerLabel,
-		...(session.remoteConnectionStatus && providerLabel !== provider.label ? { remoteName: provider.label } : {}),
+		...(session.remoteConnectionStatus && providerLabel !== provider.label ? { remoteName: provider.label } : {})
 	};
 }

@@ -16,7 +16,7 @@ const CSS_ACTIVE = 'active';
 const CSS_INFINITE = 'infinite';
 const CSS_INFINITE_LONG_RUNNING = 'infinite-long-running';
 const CSS_DISCRETE = 'discrete';
-const NLS_PROGRESS_LABEL = localize('progress', "Progress");
+const NLS_PROGRESS_LABEL = localize('progress', 'Progress');
 
 export interface IProgressBarOptions extends IProgressBarStyles {
 	ariaLabel?: string;
@@ -34,7 +34,6 @@ export const unthemedProgressBarOptions: IProgressBarOptions = {
  * A progress bar with support for infinite or discrete progress.
  */
 export class ProgressBar extends Disposable {
-
 	/**
 	 * After a certain time of showing the progress bar, switch
 	 * to long-running mode and throttle animations to reduce
@@ -199,7 +198,7 @@ export class ProgressBar extends Disposable {
 		this.element.classList.add(CSS_ACTIVE, CSS_DISCRETE);
 		this.element.setAttribute('aria-valuenow', value.toString());
 
-		this.bit.style.width = 100 * (this.workedVal / (totalWork)) + '%';
+		this.bit.style.width = 100 * (this.workedVal / totalWork) + '%';
 
 		return this;
 	}

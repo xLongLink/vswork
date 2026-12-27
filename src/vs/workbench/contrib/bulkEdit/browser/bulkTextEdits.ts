@@ -29,7 +29,6 @@ type ValidationResult = { canApply: true } | { canApply: false; reason: URI };
 type ISingleSnippetEditOperation = ISingleEditOperation & { insertAsSnippet?: boolean; keepWhitespace?: boolean };
 
 class ModelEditTask implements IDisposable {
-
 	readonly model: ITextModel;
 
 	private _expectedModelVersionId: number | undefined;
@@ -81,7 +80,11 @@ class ModelEditTask implements IDisposable {
 		} else {
 			range = Range.lift(textEdit.range);
 		}
-		this._edits.push({ ...EditOperation.replaceMove(range, textEdit.text), insertAsSnippet: textEdit.insertAsSnippet, keepWhitespace: textEdit.keepWhitespace });
+		this._edits.push({
+			...EditOperation.replaceMove(range, textEdit.text),
+			insertAsSnippet: textEdit.insertAsSnippet,
+			keepWhitespace: textEdit.keepWhitespace
+		});
 	}
 
 	validate(): ValidationResult {
@@ -123,7 +126,6 @@ class ModelEditTask implements IDisposable {
 }
 
 class EditorEditTask extends ModelEditTask {
-
 	private readonly _editor: ICodeEditor;
 
 	constructor(modelReference: IReference<IResolvedTextEditorModel>, editor: ICodeEditor) {
@@ -136,7 +138,6 @@ class EditorEditTask extends ModelEditTask {
 	}
 
 	override apply(reason?: TextModelEditSource): void {
-
 		// Check that the editor is still for the wanted model. It might have changed in the
 		// meantime and that means we cannot use the editor anymore (instead we perform the edit through the model)
 		if (!this._canUseEditor()) {
@@ -159,7 +160,6 @@ class EditorEditTask extends ModelEditTask {
 					}
 				}
 				snippetCtrl.apply(snippetEdits, { undoStopBefore: false, undoStopAfter: false });
-
 			} else {
 				// normal edit
 				this._edits = this._edits
@@ -190,7 +190,7 @@ function applySingleModelEditWithUndoStops(
 	undoRedoSource: UndoRedoSource | undefined,
 	undoStopBefore: boolean,
 	undoStopAfter: boolean,
-	applyEdits: () => void,
+	applyEdits: () => void
 ): void {
 	if (undoStopBefore) {
 		model.pushStackElement();
@@ -216,7 +216,6 @@ export interface IBulkTextEditStep {
 }
 
 export class BulkTextEditSequence {
-
 	constructor(
 		private readonly _label: string,
 		private readonly _code: string,
@@ -227,8 +226,8 @@ export class BulkTextEditSequence {
 		private readonly _steps: readonly IBulkTextEditStep[],
 		@IModelService private readonly _modelService: IModelService,
 		@ITextModelService private readonly _textModelResolverService: ITextModelService,
-		@IUndoRedoService private readonly _undoRedoService: IUndoRedoService,
-	) { }
+		@IUndoRedoService private readonly _undoRedoService: IUndoRedoService
+	) {}
 
 	async apply(reason?: TextModelEditSource): Promise<readonly URI[]> {
 		if (typeof this._expectedVersionId === 'number') {
@@ -251,7 +250,7 @@ export class BulkTextEditSequence {
 
 			let appliedAny = false;
 			for (const step of this._steps) {
-				const task = new ModelEditTask({ object: ref.object, dispose: () => { } });
+				const task = new ModelEditTask({ object: ref.object, dispose: () => {} });
 				for (const edit of step.edits) {
 					task.addEdit(edit);
 				}
@@ -268,7 +267,7 @@ export class BulkTextEditSequence {
 					this._undoRedoSource,
 					step.undoStopBefore,
 					step.undoStopAfter,
-					() => task.apply(reason),
+					() => task.apply(reason)
 				);
 				appliedAny = true;
 			}
@@ -280,7 +279,6 @@ export class BulkTextEditSequence {
 }
 
 export class BulkTextEdits {
-
 	private readonly _edits = new ResourceMap<ResourceTextEdit[]>();
 
 	constructor(
@@ -299,7 +297,6 @@ export class BulkTextEdits {
 		@ITextModelService private readonly _textModelResolverService: ITextModelService,
 		@IUndoRedoService private readonly _undoRedoService: IUndoRedoService
 	) {
-
 		for (const edit of edits) {
 			let array = this._edits.get(edit.resource);
 			if (!array) {
@@ -326,7 +323,6 @@ export class BulkTextEdits {
 	}
 
 	private async _createEditsTasks(): Promise<ModelEditTask[]> {
-
 		const tasks: ModelEditTask[] = [];
 		const promises: Promise<any>[] = [];
 
@@ -342,7 +338,6 @@ export class BulkTextEdits {
 				}
 				tasks.push(task);
 
-
 				if (!makeMinimal) {
 					edits.forEach(task.addEdit, task);
 					return;
@@ -352,7 +347,11 @@ export class BulkTextEdits {
 
 				const makeGroupMoreMinimal = async (start: number, end: number) => {
 					const oldEdits = edits.slice(start, end);
-					const newEdits = await this._editorWorker.computeMoreMinimalEdits(ref.object.textEditorModel.uri, oldEdits.map(e => e.textEdit), false);
+					const newEdits = await this._editorWorker.computeMoreMinimalEdits(
+						ref.object.textEditorModel.uri,
+						oldEdits.map(e => e.textEdit),
+						false
+					);
 					if (!newEdits) {
 						oldEdits.forEach(task.addEdit, task);
 					} else {
@@ -373,7 +372,6 @@ export class BulkTextEdits {
 					}
 				}
 				await makeGroupMoreMinimal(start, i);
-
 			});
 			promises.push(promise);
 		}
@@ -393,7 +391,6 @@ export class BulkTextEdits {
 	}
 
 	async apply(reason?: TextModelEditSource): Promise<readonly URI[]> {
-
 		this._validateBeforePrepare();
 		const tasks = await this._createEditsTasks();
 
@@ -421,7 +418,7 @@ export class BulkTextEdits {
 						this._undoRedoSource,
 						this._undoStopBefore,
 						this._undoStopAfter,
-						() => task.apply(reason),
+						() => task.apply(reason)
 					);
 					resources.push(task.model.uri);
 				}
@@ -446,7 +443,6 @@ export class BulkTextEdits {
 			}
 
 			return resources;
-
 		} finally {
 			dispose(tasks);
 		}

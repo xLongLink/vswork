@@ -37,7 +37,6 @@ export function flash(elapsed: number, length: number): number {
 
 /** Maps real time to reveal time, easing from the loading band's 2x speed to normal speed. */
 export class RevealPace {
-
 	private static readonly steps = 256;
 
 	/** Real milliseconds at which each step of the transition is reached. */
@@ -51,7 +50,7 @@ export class RevealPace {
 		/** Virtual milliseconds that the transition takes at normal speed. */
 		readonly length: number,
 		/** Omit the prefix without changing the remaining transition's speed curve. */
-		private readonly startAt = 0,
+		private readonly startAt = 0
 	) {
 		if (!Number.isFinite(startAt) || startAt < 0 || startAt > length) {
 			throw new RangeError('The image reveal start must be within its timeline.');
@@ -61,10 +60,10 @@ export class RevealPace {
 		let real = 0;
 		for (let step = 1; step <= RevealPace.steps; step++) {
 			// The speed changes evenly on a log scale, so that halving it twice takes as long as halving it once and then again.
-			real += startScale * (endScale / startScale) ** smoothstep(0, 1, (step - 0.5) / RevealPace.steps) * length / RevealPace.steps;
+			real += (startScale * (endScale / startScale) ** smoothstep(0, 1, (step - 0.5) / RevealPace.steps) * length) / RevealPace.steps;
 			this.realTimes[step] = real;
 		}
-		const startStep = startAt === 0 ? 0 : startAt / length * RevealPace.steps;
+		const startStep = startAt === 0 ? 0 : (startAt / length) * RevealPace.steps;
 		const index = Math.min(Math.floor(startStep), RevealPace.steps - 1);
 		this.skippedDuration = this.realTimes[index] + (this.realTimes[index + 1] - this.realTimes[index]) * (startStep - index);
 		this.duration = real - this.skippedDuration;
@@ -90,7 +89,7 @@ export class RevealPace {
 				high = middle;
 			}
 		}
-		return (low + (real - times[low]) / (times[high] - times[low])) / RevealPace.steps * this.length;
+		return ((low + (real - times[low]) / (times[high] - times[low])) / RevealPace.steps) * this.length;
 	}
 }
 
@@ -156,7 +155,7 @@ export function twinkle(column: number, row: number, time: number): number {
 		return 0;
 	}
 	const phase = (time / 2400 + hash(column, row, 4)) % 1;
-	return phase < 0.25 ? Math.sin(Math.PI * phase / 0.25) : 0;
+	return phase < 0.25 ? Math.sin((Math.PI * phase) / 0.25) : 0;
 }
 
 /** Number of colors taken from an image for its palette stages. */
@@ -168,7 +167,6 @@ const paletteSize = 5;
  * palette of colors that represent it.
  */
 export class ImageSamples {
-
 	private readonly brightnessCells = new Map<number, Float32Array>();
 	private readonly colorCells = new Map<number, Float32Array>();
 	private readonly paletteCells = new Map<number, Uint8Array>();
@@ -180,8 +178,8 @@ export class ImageSamples {
 		/** RGBA of every CSS pixel, row by row. */
 		readonly pixels: Uint8ClampedArray,
 		/** Brightness of every CSS pixel from 0 to 1, inverted for light themes. */
-		readonly brightness: Float32Array,
-	) { }
+		readonly brightness: Float32Array
+	) {}
 
 	/** Samples an image at a size, or returns undefined when it cannot be read. */
 	static create(image: HTMLImageElement, width: number, height: number, invert: boolean): ImageSamples | undefined {
@@ -209,7 +207,7 @@ export class ImageSamples {
 		const histogram = new Uint32Array(256);
 		for (let index = 0; index < count; index++) {
 			const offset = index * 4;
-			const value = (0.2126 * pixels[offset] + 0.7152 * pixels[offset + 1] + 0.0722 * pixels[offset + 2]) * pixels[offset + 3] / (255 * 255);
+			const value = ((0.2126 * pixels[offset] + 0.7152 * pixels[offset + 1] + 0.0722 * pixels[offset + 2]) * pixels[offset + 3]) / (255 * 255);
 			brightness[index] = value;
 			histogram[Math.min(255, Math.floor(value * 256))]++;
 		}
@@ -254,7 +252,7 @@ export class ImageSamples {
 	get palette(): Float32Array {
 		if (!this.paletteColors) {
 			// Cluster actual pixels from a grid rather than cell means, so that colors aren't blends of their neighbors.
-			const stride = Math.max(1, Math.round(Math.sqrt(this.width * this.height / 4096)));
+			const stride = Math.max(1, Math.round(Math.sqrt((this.width * this.height) / 4096)));
 			const picked: number[] = [];
 			for (let y = Math.floor(stride / 2); y < this.height; y += stride) {
 				for (let x = Math.floor(stride / 2); x < this.width; x += stride) {
@@ -265,12 +263,18 @@ export class ImageSamples {
 			const samples = Float32Array.from(picked);
 			const count = samples.length / 3;
 			const centers = new Float32Array(paletteSize * 3);
-			const distance = (sample: number, center: number) => (samples[sample * 3] - centers[center * 3]) ** 2 + (samples[sample * 3 + 1] - centers[center * 3 + 1]) ** 2 + (samples[sample * 3 + 2] - centers[center * 3 + 2]) ** 2;
+			const distance = (sample: number, center: number) =>
+				(samples[sample * 3] - centers[center * 3]) ** 2 +
+				(samples[sample * 3 + 1] - centers[center * 3 + 1]) ** 2 +
+				(samples[sample * 3 + 2] - centers[center * 3 + 2]) ** 2;
 
 			// Start from the darkest sample, then repeatedly add the sample farthest from every center.
 			let darkest = 0;
 			for (let sample = 1; sample < count; sample++) {
-				if (samples[sample * 3] + samples[sample * 3 + 1] + samples[sample * 3 + 2] < samples[darkest * 3] + samples[darkest * 3 + 1] + samples[darkest * 3 + 2]) {
+				if (
+					samples[sample * 3] + samples[sample * 3 + 1] + samples[sample * 3 + 2] <
+					samples[darkest * 3] + samples[darkest * 3 + 1] + samples[darkest * 3 + 2]
+				) {
 					darkest = sample;
 				}
 			}
@@ -357,10 +361,17 @@ export class ImageSamples {
 				const towardGreen = palette[second * 3 + 1] - palette[nearest * 3 + 1];
 				const towardBlue = palette[second * 3 + 2] - palette[nearest * 3 + 2];
 				const span = towardRed ** 2 + towardGreen ** 2 + towardBlue ** 2;
-				const projected = span ? clamp01(((red - palette[nearest * 3]) * towardRed + (green - palette[nearest * 3 + 1]) * towardGreen + (blue - palette[nearest * 3 + 2]) * towardBlue) / span) : 0;
+				const projected = span
+					? clamp01(
+							((red - palette[nearest * 3]) * towardRed +
+								(green - palette[nearest * 3 + 1]) * towardGreen +
+								(blue - palette[nearest * 3 + 2]) * towardBlue) /
+								span
+						)
+					: 0;
 				// A small dead zone keeps colors that sit just off a palette color, such as a slightly noisy background, flat.
 				const toward = Math.max(0, projected - 0.08) / 0.92;
-				indices[cell] = toward * 16 > bayer[(Math.floor(cell / columns) & 3) * 4 + (cell % columns & 3)] + 0.5 ? second : nearest;
+				indices[cell] = toward * 16 > bayer[(Math.floor(cell / columns) & 3) * 4 + ((cell % columns) & 3)] + 0.5 ? second : nearest;
 			}
 			this.paletteCells.set(size, indices);
 		}

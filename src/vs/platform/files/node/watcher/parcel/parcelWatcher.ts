@@ -20,7 +20,14 @@ import { normalize, join, resolve } from '../../../../../base/common/path.js';
 import { isLinux, isMacintosh, isWindows } from '../../../../../base/common/platform.js';
 import { Promises, realcase } from '../../../../../base/node/pfs.js';
 import { FileChangeType, IFileChange } from '../../../common/files.js';
-import { coalesceEvents, IRecursiveWatchRequest, parseWatcherPatterns, IRecursiveWatcherWithSubscribe, isFiltered, IWatcherErrorEvent } from '../../../common/watcher.js';
+import {
+	coalesceEvents,
+	IRecursiveWatchRequest,
+	parseWatcherPatterns,
+	IRecursiveWatcherWithSubscribe,
+	isFiltered,
+	IWatcherErrorEvent
+} from '../../../common/watcher.js';
 import { Disposable, DisposableStore, IDisposable, toDisposable } from '../../../../../base/common/lifecycle.js';
 
 /**
@@ -45,7 +52,6 @@ function normalizeParcelExclude(exclude: string): string {
 }
 
 export class ParcelWatcherInstance extends Disposable {
-
 	private readonly _onDidStop = this._register(new Emitter<{ joinRestart?: Promise<void> }>());
 	readonly onDidStop = this._onDidStop.event;
 
@@ -53,10 +59,14 @@ export class ParcelWatcherInstance extends Disposable {
 	readonly onDidFail = this._onDidFail.event;
 
 	private didFail = false;
-	get failed(): boolean { return this.didFail; }
+	get failed(): boolean {
+		return this.didFail;
+	}
 
 	private didStop = false;
-	get stopped(): boolean { return this.didStop; }
+	get stopped(): boolean {
+		return this.didStop;
+	}
 
 	private readonly includes: ParsedPattern[] | undefined;
 	private readonly excludes: ParsedPattern[] | undefined;
@@ -148,10 +158,7 @@ export class ParcelWatcherInstance extends Disposable {
 
 	exclude(path: string): boolean {
 		const ignoreCase = !isLinux;
-		return Boolean(
-			this.excludes?.some(exclude => exclude(path)) ||
-			this.excludePaths?.some(excludePath => isEqualOrParent(path, excludePath, ignoreCase))
-		);
+		return Boolean(this.excludes?.some(exclude => exclude(path)) || this.excludePaths?.some(excludePath => isEqualOrParent(path, excludePath, ignoreCase)));
 	}
 
 	async stop(joinRestart: Promise<void> | undefined): Promise<void> {
@@ -167,14 +174,11 @@ export class ParcelWatcherInstance extends Disposable {
 }
 
 export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithSubscribe {
-
-	private static readonly MAP_PARCEL_WATCHER_ACTION_TO_FILE_CHANGE = new Map<parcelWatcher.EventType, number>(
-		[
-			['create', FileChangeType.ADDED],
-			['update', FileChangeType.UPDATED],
-			['delete', FileChangeType.DELETED]
-		]
-	);
+	private static readonly MAP_PARCEL_WATCHER_ACTION_TO_FILE_CHANGE = new Map<parcelWatcher.EventType, number>([
+		['create', FileChangeType.ADDED],
+		['update', FileChangeType.UPDATED],
+		['delete', FileChangeType.DELETED]
+	]);
 
 	private static readonly PREDEFINED_EXCLUDES: { [platform: string]: string[] } = {
 		'win32': [],
@@ -190,7 +194,9 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 	readonly onDidError = this._onDidError.event;
 
 	private readonly _watchers = new Map<string /* path */ | number /* correlation ID */, ParcelWatcherInstance>();
-	get watchers() { return this._watchers.values(); }
+	get watchers() {
+		return this._watchers.values();
+	}
 
 	// A delay for collecting file changes from Parcel
 	// before collecting them for coalescing and emitting.
@@ -206,14 +212,16 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 
 	// Reduce likelyhood of spam from file events via throttling.
 	// (https://github.com/microsoft/vscode/issues/124723)
-	private readonly throttledFileChangesEmitter = this._register(new ThrottledWorker<IFileChange>(
-		{
-			maxWorkChunkSize: 500,	// only process up to 500 changes at once before...
-			throttleDelay: 200,	  	// ...resting for 200ms until we process events again...
-			maxBufferedWork: 30000 	// ...but never buffering more than 30000 events in memory
-		},
-		events => this._onDidChangeFile.fire(events)
-	));
+	private readonly throttledFileChangesEmitter = this._register(
+		new ThrottledWorker<IFileChange>(
+			{
+				maxWorkChunkSize: 500, // only process up to 500 changes at once before...
+				throttleDelay: 200, // ...resting for 200ms until we process events again...
+				maxBufferedWork: 30000 // ...but never buffering more than 30000 events in memory
+			},
+			events => this._onDidChangeFile.fire(events)
+		)
+	);
 
 	private enospcErrorLogged = false;
 
@@ -230,14 +238,15 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 		process.on('uncaughtException', onUncaughtException);
 		process.on('unhandledRejection', onUnhandledRejection);
 
-		this._register(toDisposable(() => {
-			process.off('uncaughtException', onUncaughtException);
-			process.off('unhandledRejection', onUnhandledRejection);
-		}));
+		this._register(
+			toDisposable(() => {
+				process.off('uncaughtException', onUncaughtException);
+				process.off('unhandledRejection', onUnhandledRejection);
+			})
+		);
 	}
 
 	protected override async doWatch(requests: IRecursiveWatchRequest[]): Promise<void> {
-
 		// Figure out duplicates to remove from the requests
 		requests = await this.removeDuplicateRequests(requests);
 
@@ -246,7 +255,12 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 		const watchersToStop = new Set(Array.from(this.watchers));
 		for (const request of requests) {
 			const watcher = this._watchers.get(this.requestToWatcherKey(request));
-			if (watcher && patternsEquals(watcher.request.excludes, request.excludes) && patternsEquals(watcher.request.includes, request.includes) && watcher.request.pollingInterval === request.pollingInterval) {
+			if (
+				watcher &&
+				patternsEquals(watcher.request.excludes, request.excludes) &&
+				patternsEquals(watcher.request.includes, request.includes) &&
+				watcher.request.pollingInterval === request.pollingInterval
+			) {
 				watchersToStop.delete(watcher); // keep watcher
 			} else {
 				requestsToStart.push(request); // start watching
@@ -259,7 +273,11 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 		}
 
 		if (watchersToStop.size) {
-			this.trace(`Request to stop watching: ${Array.from(watchersToStop).map(watcher => this.requestToString(watcher.request)).join(',')}`);
+			this.trace(
+				`Request to stop watching: ${Array.from(watchersToStop)
+					.map(watcher => this.requestToString(watcher.request))
+					.join(',')}`
+			);
 		}
 
 		// Stop watching as instructed
@@ -282,7 +300,7 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 	}
 
 	private pathToWatcherKey(path: string): string {
-		return isLinux ? path : path.toLowerCase() /* ignore path casing */;
+		return isLinux ? path : path.toLowerCase(); /* ignore path casing */
 	}
 
 	private async startPolling(request: IRecursiveWatchRequest, pollingInterval: number, restarts = 0): Promise<void> {
@@ -329,7 +347,10 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 			const parcelWatcherLib = parcelWatcher;
 			try {
 				if (counter > 1) {
-					const parcelEvents = await parcelWatcherLib.getEventsSince(realPath, snapshotFile, { ignore: this.addPredefinedExcludes(request.excludes), backend: ParcelWatcher.PARCEL_WATCHER_BACKEND });
+					const parcelEvents = await parcelWatcherLib.getEventsSince(realPath, snapshotFile, {
+						ignore: this.addPredefinedExcludes(request.excludes),
+						backend: ParcelWatcher.PARCEL_WATCHER_BACKEND
+					});
 
 					if (cts.token.isCancellationRequested) {
 						return;
@@ -340,7 +361,10 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 				}
 
 				// Store a snapshot of files to the snapshot file
-				await parcelWatcherLib.writeSnapshot(realPath, snapshotFile, { ignore: this.addPredefinedExcludes(request.excludes), backend: ParcelWatcher.PARCEL_WATCHER_BACKEND });
+				await parcelWatcherLib.writeSnapshot(realPath, snapshotFile, {
+					ignore: this.addPredefinedExcludes(request.excludes),
+					backend: ParcelWatcher.PARCEL_WATCHER_BACKEND
+				});
 			} catch (error) {
 				this.onUnexpectedError(error, request);
 			}
@@ -389,25 +413,29 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 
 		try {
 			const parcelWatcherLib = parcelWatcher;
-			const parcelWatcherInstance = await parcelWatcherLib.subscribe(realPath, (error, parcelEvents) => {
-				if (watcher.token.isCancellationRequested) {
-					return; // return early when disposed
-				}
+			const parcelWatcherInstance = await parcelWatcherLib.subscribe(
+				realPath,
+				(error, parcelEvents) => {
+					if (watcher.token.isCancellationRequested) {
+						return; // return early when disposed
+					}
 
-				// In any case of an error, treat this like a unhandled exception
-				// that might require the watcher to restart. We do not really know
-				// the state of parcel at this point and as such will try to restart
-				// up to our maximum of restarts.
-				if (error) {
-					this.onUnexpectedError(error, request);
-				}
+					// In any case of an error, treat this like a unhandled exception
+					// that might require the watcher to restart. We do not really know
+					// the state of parcel at this point and as such will try to restart
+					// up to our maximum of restarts.
+					if (error) {
+						this.onUnexpectedError(error, request);
+					}
 
-				// Handle & emit events
-				this.onParcelEvents(parcelEvents, watcher, realPathDiffers, realPathLength);
-			}, {
-				backend: ParcelWatcher.PARCEL_WATCHER_BACKEND,
-				ignore: this.addPredefinedExcludes(watcher.request.excludes)
-			});
+					// Handle & emit events
+					this.onParcelEvents(parcelEvents, watcher, realPathDiffers, realPathLength);
+				},
+				{
+					backend: ParcelWatcher.PARCEL_WATCHER_BACKEND,
+					ignore: this.addPredefinedExcludes(watcher.request.excludes)
+				}
+			);
 
 			this.trace(`Started watching: '${realPath}' with backend '${ParcelWatcher.PARCEL_WATCHER_BACKEND}'`);
 
@@ -463,7 +491,10 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 		for (const { path, type: parcelEventType } of parcelEvents) {
 			const type = ParcelWatcher.MAP_PARCEL_WATCHER_ACTION_TO_FILE_CHANGE.get(parcelEventType)!;
 			if (this.verboseLogging) {
-				this.traceWithCorrelation(`${type === FileChangeType.ADDED ? '[ADDED]' : type === FileChangeType.DELETED ? '[DELETED]' : '[CHANGED]'} ${path}`, watcher.request);
+				this.traceWithCorrelation(
+					`${type === FileChangeType.ADDED ? '[ADDED]' : type === FileChangeType.DELETED ? '[DELETED]' : '[CHANGED]'} ${path}`,
+					watcher.request
+				);
 			}
 
 			// Apply include filter if any
@@ -480,7 +511,6 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 	}
 
 	private handleParcelEvents(parcelEvents: IFileChange[], watcher: ParcelWatcherInstance): void {
-
 		// Coalesce events: merge events of same kind
 		const coalescedEvents = coalesceEvents(parcelEvents);
 
@@ -506,10 +536,15 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 
 		// Logging
 		if (!worked) {
-			this.warn(`started ignoring events due to too many file change events at once (incoming: ${events.length}, most recent change: ${events[0].resource.fsPath}). Use 'files.watcherExclude' setting to exclude folders with lots of changing files (e.g. compilation output).`);
+			this.warn(
+				`started ignoring events due to too many file change events at once (incoming: ${events.length}, most recent change: ${events[0].resource.fsPath}). Use 'files.watcherExclude' setting to exclude folders with lots of changing files (e.g. compilation output).`
+			);
 		} else {
 			if (this.throttledFileChangesEmitter.pending > 0) {
-				this.trace(`started throttling events due to large amount of file change events at once (pending: ${this.throttledFileChangesEmitter.pending}, most recent change: ${events[0].resource.fsPath}). Use 'files.watcherExclude' setting to exclude folders with lots of changing files (e.g. compilation output).`, watcher);
+				this.trace(
+					`started throttling events due to large amount of file change events at once (pending: ${this.throttledFileChangesEmitter.pending}, most recent change: ${events[0].resource.fsPath}). Use 'files.watcherExclude' setting to exclude folders with lots of changing files (e.g. compilation output).`,
+					watcher
+				);
 			}
 		}
 	}
@@ -520,14 +555,13 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 		let realPathLength = request.path.length;
 
 		try {
-
 			// First check for symbolic link
 			realPath = await Promises.realpath(request.path);
 
 			// Second check for casing difference
 			// Note: this will be a no-op on Linux platforms
 			if (request.path === realPath) {
-				realPath = await realcase(request.path) ?? request.path;
+				realPath = (await realcase(request.path)) ?? request.path;
 			}
 
 			// Correct watch path as needed
@@ -546,7 +580,6 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 
 	private normalizeEvents(events: parcelWatcher.Event[], request: IRecursiveWatchRequest, realPathDiffers: boolean, realPathLength: number): void {
 		for (const event of events) {
-
 			// Mac uses NFD unicode form on disk, but we want NFC
 			if (isMacintosh) {
 				event.path = normalizeNFC(event.path);
@@ -555,7 +588,8 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 			// Workaround for https://github.com/parcel-bundler/watcher/issues/68
 			// where watching root drive letter adds extra backslashes.
 			if (isWindows) {
-				if (request.path.length <= 3) { // for ex. c:, C:\
+				if (request.path.length <= 3) {
+					// for ex. c:, C:\
 					event.path = normalize(event.path);
 				}
 			}
@@ -573,7 +607,6 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 
 		const filter = this.isCorrelated(watcher.request) ? watcher.request.filter : undefined; // filtering is only enabled when correlating because watchers are otherwise potentially reused
 		for (const event of events) {
-
 			// Emit to instance subscriptions if any before filtering
 			if (watcher.subscriptionsCount > 0) {
 				watcher.notifyFileChange(event.resource.fsPath, event);
@@ -646,7 +679,6 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 	}
 
 	protected restartWatching(watcher: ParcelWatcherInstance, delay = 800): void {
-
 		// Restart watcher delayed to accommodate for
 		// changes on disk that have triggered the
 		// need for a restart in the first place.
@@ -657,7 +689,6 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 
 			const restartPromise = new DeferredPromise<void>();
 			try {
-
 				// Await the watcher having stopped, as this is
 				// needed to properly re-watch the same path
 				await this.stopWatching(watcher, restartPromise.p);
@@ -690,7 +721,6 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 	}
 
 	protected async removeDuplicateRequests(requests: IRecursiveWatchRequest[], validatePaths = true): Promise<IRecursiveWatchRequest[]> {
-
 		// Sort requests by path length to have shortest first
 		// to have a way to prevent children to be watched if
 		// parents exist.
@@ -702,7 +732,6 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 			if (request.excludes.includes(GLOBSTAR)) {
 				continue; // path is ignored entirely (via `**` glob exclude)
 			}
-
 
 			let requestsForCorrelation = mapCorrelationtoRequests.get(request.correlationId);
 			if (!requestsForCorrelation) {
@@ -717,9 +746,7 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 				const requestExcludes = new Set(request.excludes.map(normalizeParcelExclude));
 				const excludes = previous.excludes.filter(exclude => requestExcludes.has(normalizeParcelExclude(exclude)));
 				const broad = !request.includes?.length ? request : previous;
-				requestsForCorrelation.set(path, !includes
-					? { ...broad, excludes }
-					: { ...previous, includes, excludes });
+				requestsForCorrelation.set(path, !includes ? { ...broad, excludes } : { ...previous, includes, excludes });
 			} else {
 				if (previous) {
 					this.trace(`ignoring a request for watching who's path is already watched: ${this.requestToString(request)}`);
@@ -732,7 +759,6 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 		const normalizedRequests: IRecursiveWatchRequest[] = [];
 
 		for (const requestsForCorrelation of mapCorrelationtoRequests.values()) {
-
 			// Only consider requests for watching that are not
 			// a child of an existing request path to prevent
 			// duplication. In addition, drop any request where
@@ -745,7 +771,6 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 			const requestTrie = TernarySearchTree.forPaths<IRecursiveWatchRequest>(!isLinux);
 
 			for (const request of requestsForCorrelation.values()) {
-
 				// Check for overlapping request paths (but preserve symbolic links)
 				if (requestTrie.findSubstr(request.path)) {
 					if (requestTrie.has(request.path)) {
@@ -810,23 +835,22 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 				continue; // watcher does not consider this path
 			}
 
-			if (
-				watcher.exclude(path) ||
-				!watcher.include(path)
-			) {
+			if (watcher.exclude(path) || !watcher.include(path)) {
 				continue; // parcel instance does not consider this path
 			}
 
 			const disposables = new DisposableStore();
 
-			disposables.add(Event.once(watcher.onDidStop)(async e => {
-				await e.joinRestart; // if we are restarting, await that so that we can possibly reuse this watcher again
-				if (disposables.isDisposed) {
-					return;
-				}
+			disposables.add(
+				Event.once(watcher.onDidStop)(async e => {
+					await e.joinRestart; // if we are restarting, await that so that we can possibly reuse this watcher again
+					if (disposables.isDisposed) {
+						return;
+					}
 
-				callback(true /* error */);
-			}));
+					callback(true /* error */);
+				})
+			);
 			disposables.add(Event.once(watcher.onDidFail)(() => callback(true /* error */)));
 			disposables.add(watcher.subscribe(path, change => callback(null, change)));
 
@@ -854,5 +878,7 @@ export class ParcelWatcher extends BaseWatcher implements IRecursiveWatcherWithS
 		return request ? `[File Watcher ('parcel')] ${message} (path: ${request.path})` : `[File Watcher ('parcel')] ${message}`;
 	}
 
-	protected get recursiveWatcher() { return this; }
+	protected get recursiveWatcher() {
+		return this;
+	}
 }

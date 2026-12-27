@@ -45,11 +45,10 @@ const styleCheckDiagnostics = new Set([
 	...errorCodes.unreachableCode,
 	...errorCodes.unusedLabel,
 	...errorCodes.fallThroughCaseInSwitch,
-	...errorCodes.notAllCodePathsReturnAValue,
+	...errorCodes.notAllCodePathsReturnAValue
 ]);
 
 export default class TypeScriptServiceClientHost extends Disposable {
-
 	private readonly client: TypeScriptServiceClient;
 	private readonly languages: LanguageProvider[] = [];
 	private readonly languagePerId = new Map<string, LanguageProvider>();
@@ -78,22 +77,22 @@ export default class TypeScriptServiceClientHost extends Disposable {
 			experimentTelemetryReporter: IExperimentationTelemetryReporter | undefined;
 			logger: Logger;
 		},
-		onCompletionAccepted: (item: vscode.CompletionItem) => void,
+		onCompletionAccepted: (item: vscode.CompletionItem) => void
 	) {
 		super();
 
 		this.commandManager = services.commandManager;
 
 		const allModeIds = this.getAllModeIds(descriptions, services.pluginManager);
-		this.client = this._register(new TypeScriptServiceClient(
-			context,
-			onCaseInsensitiveFileSystem,
-			services,
-			allModeIds));
+		this.client = this._register(new TypeScriptServiceClient(context, onCaseInsensitiveFileSystem, services, allModeIds));
 
-		this.client.onDiagnosticsReceived(({ kind, resource, diagnostics, spans }) => {
-			this.diagnosticsReceived(kind, resource, diagnostics, spans);
-		}, null, this._disposables);
+		this.client.onDiagnosticsReceived(
+			({ kind, resource, diagnostics, spans }) => {
+				this.diagnosticsReceived(kind, resource, diagnostics, spans);
+			},
+			null,
+			this._disposables
+		);
 
 		this.client.onConfigDiagnosticsReceived(diag => this.configFileDiagnosticsReceived(diag), null, this._disposables);
 		this.client.onResendModelsRequested(() => this.populateService(), null, this._disposables);
@@ -107,32 +106,43 @@ export default class TypeScriptServiceClientHost extends Disposable {
 		this.fileConfigurationManager = this._register(new FileConfigurationManager(this.client, onCaseInsensitiveFileSystem));
 
 		for (const description of descriptions) {
-			const manager = new LanguageProvider(this.client, description, this.commandManager, this.client.telemetryReporter, this.typingsStatus, this.fileConfigurationManager, onCompletionAccepted);
+			const manager = new LanguageProvider(
+				this.client,
+				description,
+				this.commandManager,
+				this.client.telemetryReporter,
+				this.typingsStatus,
+				this.fileConfigurationManager,
+				onCompletionAccepted
+			);
 			this.languages.push(manager);
 			this._register(manager);
 			this.languagePerId.set(description.id, manager);
 		}
 
 		import('./languageFeatures/updatePathsOnRename').then(module =>
-			this._register(module.register(this.client, this.fileConfigurationManager, uri => this.handles(uri))));
+			this._register(module.register(this.client, this.fileConfigurationManager, uri => this.handles(uri)))
+		);
 
-		import('./languageFeatures/workspaceSymbols').then(module =>
-			this._register(module.register(this.client, allModeIds)));
+		import('./languageFeatures/workspaceSymbols').then(module => this._register(module.register(this.client, allModeIds)));
 
 		this.client.ensureServiceStarted();
 		this.client.onReady(() => {
 			const languages = new Set<string>();
 			for (const plugin of services.pluginManager.plugins) {
 				if (plugin.configNamespace && plugin.languages.length) {
-					this.registerExtensionLanguageProvider({
-						id: plugin.configNamespace,
-						languageIds: Array.from(plugin.languages),
-						diagnosticSource: 'ts-plugin',
-						diagnosticLanguage: DiagnosticLanguage.TypeScript,
-						diagnosticOwner: 'typescript',
-						isExternal: true,
-						standardFileExtensions: [],
-					}, onCompletionAccepted);
+					this.registerExtensionLanguageProvider(
+						{
+							id: plugin.configNamespace,
+							languageIds: Array.from(plugin.languages),
+							diagnosticSource: 'ts-plugin',
+							diagnosticLanguage: DiagnosticLanguage.TypeScript,
+							diagnosticOwner: 'typescript',
+							isExternal: true,
+							standardFileExtensions: []
+						},
+						onCompletionAccepted
+					);
 				} else {
 					for (const language of plugin.languages) {
 						languages.add(language);
@@ -141,15 +151,18 @@ export default class TypeScriptServiceClientHost extends Disposable {
 			}
 
 			if (languages.size) {
-				this.registerExtensionLanguageProvider({
-					id: 'typescript-plugins',
-					languageIds: Array.from(languages.values()),
-					diagnosticSource: 'ts-plugin',
-					diagnosticLanguage: DiagnosticLanguage.TypeScript,
-					diagnosticOwner: 'typescript',
-					isExternal: true,
-					standardFileExtensions: [],
-				}, onCompletionAccepted);
+				this.registerExtensionLanguageProvider(
+					{
+						id: 'typescript-plugins',
+						languageIds: Array.from(languages.values()),
+						diagnosticSource: 'ts-plugin',
+						diagnosticLanguage: DiagnosticLanguage.TypeScript,
+						diagnosticOwner: 'typescript',
+						isExternal: true,
+						standardFileExtensions: []
+					},
+					onCompletionAccepted
+				);
 			}
 		});
 
@@ -163,17 +176,22 @@ export default class TypeScriptServiceClientHost extends Disposable {
 	}
 
 	private registerExtensionLanguageProvider(description: LanguageDescription, onCompletionAccepted: (item: vscode.CompletionItem) => void) {
-		const manager = new LanguageProvider(this.client, description, this.commandManager, this.client.telemetryReporter, this.typingsStatus, this.fileConfigurationManager, onCompletionAccepted);
+		const manager = new LanguageProvider(
+			this.client,
+			description,
+			this.commandManager,
+			this.client.telemetryReporter,
+			this.typingsStatus,
+			this.fileConfigurationManager,
+			onCompletionAccepted
+		);
 		this.languages.push(manager);
 		this._register(manager);
 		this.languagePerId.set(description.id, manager);
 	}
 
 	private getAllModeIds(descriptions: LanguageDescription[], pluginManager: PluginManager) {
-		return [
-			...descriptions.map(x => x.languageIds),
-			...pluginManager.plugins.map(x => x.languages)
-		].flat();
+		return [...descriptions.map(x => x.languageIds), ...pluginManager.plugins.map(x => x.languages)].flat();
 	}
 
 	public get serviceClient(): TypeScriptServiceClient {
@@ -236,7 +254,7 @@ export default class TypeScriptServiceClientHost extends Disposable {
 		kind: DiagnosticKind,
 		resource: vscode.Uri,
 		diagnostics: Proto.Diagnostic[],
-		spans: Proto.TextSpan[] | undefined,
+		spans: Proto.TextSpan[] | undefined
 	): Promise<void> {
 		const language = await this.findLanguage(resource);
 		if (language) {
@@ -244,7 +262,8 @@ export default class TypeScriptServiceClientHost extends Disposable {
 				kind,
 				resource,
 				this.createMarkerDatas(diagnostics, language.diagnosticSource),
-				spans?.map(span => typeConverters.Range.fromTextSpan(span)));
+				spans?.map(span => typeConverters.Range.fromTextSpan(span))
+			);
 		}
 	}
 
@@ -256,19 +275,19 @@ export default class TypeScriptServiceClientHost extends Disposable {
 		}
 
 		this.findLanguage(this.client.toResource(body.configFile)).then(language => {
-			language?.configFileDiagnosticsReceived(this.client.toResource(body.configFile), body.diagnostics.map(tsDiag => {
-				const range = tsDiag.start && tsDiag.end ? typeConverters.Range.fromTextSpan(tsDiag) : new vscode.Range(0, 0, 0, 1);
-				const diagnostic = new vscode.Diagnostic(range, tsDiag.text, this.getDiagnosticSeverity(tsDiag));
-				diagnostic.source = language.diagnosticSource;
-				return diagnostic;
-			}));
+			language?.configFileDiagnosticsReceived(
+				this.client.toResource(body.configFile),
+				body.diagnostics.map(tsDiag => {
+					const range = tsDiag.start && tsDiag.end ? typeConverters.Range.fromTextSpan(tsDiag) : new vscode.Range(0, 0, 0, 1);
+					const diagnostic = new vscode.Diagnostic(range, tsDiag.text, this.getDiagnosticSeverity(tsDiag));
+					diagnostic.source = language.diagnosticSource;
+					return diagnostic;
+				})
+			);
 		});
 	}
 
-	private createMarkerDatas(
-		diagnostics: Proto.Diagnostic[],
-		source: string
-	): (vscode.Diagnostic & { reportUnnecessary: any; reportDeprecated: any })[] {
+	private createMarkerDatas(diagnostics: Proto.Diagnostic[], source: string): (vscode.Diagnostic & { reportUnnecessary: any; reportDeprecated: any })[] {
 		return diagnostics.map(tsDiag => this.tsDiagnosticToVsDiagnostic(tsDiag, source));
 	}
 
@@ -282,13 +301,15 @@ export default class TypeScriptServiceClientHost extends Disposable {
 		}
 		const relatedInformation = diagnostic.relatedInformation;
 		if (relatedInformation) {
-			converted.relatedInformation = coalesce(relatedInformation.map((info: any) => {
-				const span = info.span;
-				if (!span) {
-					return undefined;
-				}
-				return new vscode.DiagnosticRelatedInformation(typeConverters.Location.fromTextSpan(this.client.toResource(span.file), span), info.message);
-			}));
+			converted.relatedInformation = coalesce(
+				relatedInformation.map((info: any) => {
+					const span = info.span;
+					if (!span) {
+						return undefined;
+					}
+					return new vscode.DiagnosticRelatedInformation(typeConverters.Location.fromTextSpan(this.client.toResource(span.file), span), info.message);
+				})
+			);
 		}
 		const tags: vscode.DiagnosticTag[] = [];
 		if (diagnostic.reportsUnnecessary) {
@@ -306,10 +327,7 @@ export default class TypeScriptServiceClientHost extends Disposable {
 	}
 
 	private getDiagnosticSeverity(diagnostic: Proto.Diagnostic): vscode.DiagnosticSeverity {
-		if (this.reportStyleCheckAsWarnings
-			&& this.isStyleCheckDiagnostic(diagnostic.code)
-			&& diagnostic.category === PConst.DiagnosticCategory.error
-		) {
+		if (this.reportStyleCheckAsWarnings && this.isStyleCheckDiagnostic(diagnostic.code) && diagnostic.category === PConst.DiagnosticCategory.error) {
 			return vscode.DiagnosticSeverity.Warning;
 		}
 

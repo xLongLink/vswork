@@ -24,55 +24,70 @@ function observations(overrides: Partial<IAiToolUsageObservations>): IAiToolUsag
 		authoredCharacters: { user: 0, ai: 0, external: 0 },
 		externalChangeBursts: 0,
 		diffViews: 0,
-		...overrides,
+		...overrides
 	};
 }
 
 suite('AI Tool Usage', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('recognizes tools from commit attribution, branches, worktrees and launch environments', () => {
-		assert.deepStrictEqual({
-			claudeTrailer: getCommitAttributionTools({ message: 'Fix bug\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>' }),
-			claudePullRequestMarker: getCommitAttributionTools({ message: 'Fix bug\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' }),
-			codexTrailer: getCommitAttributionTools({ message: 'Fix bug\n\nCo-authored-by: Codex <noreply@openai.com>' }),
-			copilotTrailer: getCommitAttributionTools({ message: 'Fix bug\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>' }),
-			aiderTrailer: getCommitAttributionTools({ message: 'Fix bug\n\nCo-authored-by: aider (gpt-5) <aider@aider.chat>' }),
-			aiderAuthor: getCommitAttributionTools({ message: 'Fix bug', author: 'Jane (aider)' }),
-			humanMentioningTools: getCommitAttributionTools({ message: 'Compare Claude Code and Codex output', author: 'Jane' }),
-			branches: ['claude/fix-bug', 'Codex/refactor', 'copilot/fix-123', 'cursor/agent-x', 'main', 'feature/claude-support'].map(getBranchTool),
-			worktrees: ['/Users/me/repo/.claude/worktrees/bright-fox', '/Users/me/.codex/worktrees/a1b2/repo', '/Users/me/.cursor/worktrees/repo/x', '/Users/me/repo'].map(getWorktreeTool),
-			launchEnvironment: getLaunchEnvironmentTools({ CLAUDECODE: '1', CODEX_THREAD_ID: '', GEMINI_CLI: '1', PATH: '/usr/bin' }),
-		}, {
-			claudeTrailer: [AiTool.ClaudeCode],
-			claudePullRequestMarker: [AiTool.ClaudeCode],
-			codexTrailer: [AiTool.Codex],
-			copilotTrailer: [AiTool.Copilot],
-			aiderTrailer: [AiTool.Aider],
-			aiderAuthor: [AiTool.Aider],
-			humanMentioningTools: [],
-			branches: [AiTool.ClaudeCode, AiTool.Codex, AiTool.Copilot, AiTool.Cursor, undefined, undefined],
-			worktrees: [AiTool.ClaudeCode, AiTool.Codex, AiTool.Cursor, undefined],
-			launchEnvironment: [AiTool.ClaudeCode, AiTool.Gemini],
-		});
+		assert.deepStrictEqual(
+			{
+				claudeTrailer: getCommitAttributionTools({ message: 'Fix bug\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>' }),
+				claudePullRequestMarker: getCommitAttributionTools({ message: 'Fix bug\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)' }),
+				codexTrailer: getCommitAttributionTools({ message: 'Fix bug\n\nCo-authored-by: Codex <noreply@openai.com>' }),
+				copilotTrailer: getCommitAttributionTools({ message: 'Fix bug\n\nCo-authored-by: Copilot <223556219+Copilot@users.noreply.github.com>' }),
+				aiderTrailer: getCommitAttributionTools({ message: 'Fix bug\n\nCo-authored-by: aider (gpt-5) <aider@aider.chat>' }),
+				aiderAuthor: getCommitAttributionTools({ message: 'Fix bug', author: 'Jane (aider)' }),
+				humanMentioningTools: getCommitAttributionTools({ message: 'Compare Claude Code and Codex output', author: 'Jane' }),
+				branches: ['claude/fix-bug', 'Codex/refactor', 'copilot/fix-123', 'cursor/agent-x', 'main', 'feature/claude-support'].map(getBranchTool),
+				worktrees: [
+					'/Users/me/repo/.claude/worktrees/bright-fox',
+					'/Users/me/.codex/worktrees/a1b2/repo',
+					'/Users/me/.cursor/worktrees/repo/x',
+					'/Users/me/repo'
+				].map(getWorktreeTool),
+				launchEnvironment: getLaunchEnvironmentTools({ CLAUDECODE: '1', CODEX_THREAD_ID: '', GEMINI_CLI: '1', PATH: '/usr/bin' })
+			},
+			{
+				claudeTrailer: [AiTool.ClaudeCode],
+				claudePullRequestMarker: [AiTool.ClaudeCode],
+				codexTrailer: [AiTool.Codex],
+				copilotTrailer: [AiTool.Copilot],
+				aiderTrailer: [AiTool.Aider],
+				aiderAuthor: [AiTool.Aider],
+				humanMentioningTools: [],
+				branches: [AiTool.ClaudeCode, AiTool.Codex, AiTool.Copilot, AiTool.Cursor, undefined, undefined],
+				worktrees: [AiTool.ClaudeCode, AiTool.Codex, AiTool.Cursor, undefined],
+				launchEnvironment: [AiTool.ClaudeCode, AiTool.Gemini]
+			}
+		);
 	});
 
 	test('picks the tool with the strongest evidence and reports only identifiers and counts', () => {
-		const profile = classifyAiToolUsage(observations({
-			evidence: {
-				[AiTool.ClaudeCode]: { [AiToolSignal.Terminal]: 3, [AiToolSignal.ExternalSessions]: 12, [AiToolSignal.CommitAttribution]: 2, [AiToolSignal.ProjectConfig]: 1 },
-				[AiTool.Copilot]: { [AiToolSignal.VSCodeSessions]: 2, [AiToolSignal.ProjectConfig]: 1 },
-				[AiTool.Cursor]: { [AiToolSignal.ProjectConfig]: 1 },
-			},
-			sessions: {
-				[AiTool.ClaudeCode]: { created7d: 9, active1d: 4, active7d: 14, external7d: 12 },
-				[AiTool.Copilot]: { created7d: 2, active1d: 1, active7d: 2, external7d: 0 },
-			},
-			authoredCharacters: { user: 200, ai: 100, external: 1700 },
-			externalChangeBursts: 6,
-			diffViews: 11,
-		}), toCopilotPlan(ChatEntitlement.Business));
+		const profile = classifyAiToolUsage(
+			observations({
+				evidence: {
+					[AiTool.ClaudeCode]: {
+						[AiToolSignal.Terminal]: 3,
+						[AiToolSignal.ExternalSessions]: 12,
+						[AiToolSignal.CommitAttribution]: 2,
+						[AiToolSignal.ProjectConfig]: 1
+					},
+					[AiTool.Copilot]: { [AiToolSignal.VSCodeSessions]: 2, [AiToolSignal.ProjectConfig]: 1 },
+					[AiTool.Cursor]: { [AiToolSignal.ProjectConfig]: 1 }
+				},
+				sessions: {
+					[AiTool.ClaudeCode]: { created7d: 9, active1d: 4, active7d: 14, external7d: 12 },
+					[AiTool.Copilot]: { created7d: 2, active1d: 1, active7d: 2, external7d: 0 }
+				},
+				authoredCharacters: { user: 200, ai: 100, external: 1700 },
+				externalChangeBursts: 6,
+				diffViews: 11
+			}),
+			toCopilotPlan(ChatEntitlement.Business)
+		);
 
 		assert.deepStrictEqual(toAiToolUsageTelemetryEvent(profile), {
 			schemaVersion: 1,
@@ -111,7 +126,7 @@ suite('AI Tool Usage', () => {
 			copilotSessionsCreated7d: 2,
 			copilotSessionsActive1d: 1,
 			copilotSessionsActive7d: 2,
-			copilotExternalSessions7d: 0,
+			copilotExternalSessions7d: 0
 		});
 	});
 
@@ -119,21 +134,24 @@ suite('AI Tool Usage', () => {
 		const workflow = (user: number, ai: number, external: number, externalChangeBursts = 0) =>
 			classifyAiToolUsage(observations({ authoredCharacters: { user, ai, external }, externalChangeBursts }), 'free').workflow;
 
-		assert.deepStrictEqual([
-			workflow(100, 100, 100),
-			workflow(100, 100, 100, 3),
-			workflow(200, 100, 1700),
-			workflow(200, 1500, 300),
-			workflow(1500, 200, 300),
-			workflow(800, 600, 600),
-		], [
-			AiToolWorkflow.Unknown,
-			AiToolWorkflow.ExternalAgent,
-			AiToolWorkflow.ExternalAgent,
-			AiToolWorkflow.InEditorAi,
-			AiToolWorkflow.Manual,
-			AiToolWorkflow.Mixed,
-		]);
+		assert.deepStrictEqual(
+			[
+				workflow(100, 100, 100),
+				workflow(100, 100, 100, 3),
+				workflow(200, 100, 1700),
+				workflow(200, 1500, 300),
+				workflow(1500, 200, 300),
+				workflow(800, 600, 600)
+			],
+			[
+				AiToolWorkflow.Unknown,
+				AiToolWorkflow.ExternalAgent,
+				AiToolWorkflow.ExternalAgent,
+				AiToolWorkflow.InEditorAi,
+				AiToolWorkflow.Manual,
+				AiToolWorkflow.Mixed
+			]
+		);
 	});
 
 	test('merges concurrent observations of all windows and lets only one window end a due period', async () => {
@@ -143,9 +161,15 @@ suite('AI Tool Usage', () => {
 		const window2 = store.add(new AiToolUsagePeriod(() => now, storage));
 		await Promise.all([window1.setRecording(true), window2.setRecording(true)]);
 
-		window1.addEvidence([{ tool: AiTool.ClaudeCode, signal: AiToolSignal.Terminal, strength: 1 }, { tool: AiTool.ClaudeCode, signal: AiToolSignal.CommitAttribution, strength: 4 }]);
+		window1.addEvidence([
+			{ tool: AiTool.ClaudeCode, signal: AiToolSignal.Terminal, strength: 1 },
+			{ tool: AiTool.ClaudeCode, signal: AiToolSignal.CommitAttribution, strength: 4 }
+		]);
 		window1.addAuthoredCharacters({ user: 10, ai: 0, external: 90 });
-		window2.addEvidence([{ tool: AiTool.ClaudeCode, signal: AiToolSignal.Terminal, strength: 1 }, { tool: AiTool.ClaudeCode, signal: AiToolSignal.CommitAttribution, strength: 2 }]);
+		window2.addEvidence([
+			{ tool: AiTool.ClaudeCode, signal: AiToolSignal.Terminal, strength: 1 },
+			{ tool: AiTool.ClaudeCode, signal: AiToolSignal.CommitAttribution, strength: 2 }
+		]);
 		window2.addExternalChangeBurst([AiTool.ClaudeCode], [URI.file('/work/search.ts')], now);
 		window2.addDiffView([URI.file('/work/search.ts')]);
 		// Both windows read the same stored value before either writes.
@@ -155,26 +179,34 @@ suite('AI Tool Usage', () => {
 		const reports = await Promise.all([window1.takeDueReport(), window2.takeDueReport()]);
 		const afterReport = await window2.read();
 
-		assert.deepStrictEqual({ reports, afterReport }, {
-			reports: [{
-				start: 1000,
-				end: 1000 + 24 * HOUR,
-				evidence: { [AiTool.ClaudeCode]: { [AiToolSignal.Terminal]: 2, [AiToolSignal.CommitAttribution]: 4, [AiToolSignal.ExternalChanges]: 1 } },
-				sessions: {},
-				authoredCharacters: { user: 10, ai: 0, external: 90 },
-				externalChangeBursts: 1,
-				diffViews: 1,
-			}, undefined],
-			afterReport: {
-				start: 1000 + 24 * HOUR,
-				end: 1000 + 24 * HOUR,
-				evidence: {},
-				sessions: {},
-				authoredCharacters: { user: 0, ai: 0, external: 0 },
-				externalChangeBursts: 0,
-				diffViews: 0,
-			},
-		});
+		assert.deepStrictEqual(
+			{ reports, afterReport },
+			{
+				reports: [
+					{
+						start: 1000,
+						end: 1000 + 24 * HOUR,
+						evidence: {
+							[AiTool.ClaudeCode]: { [AiToolSignal.Terminal]: 2, [AiToolSignal.CommitAttribution]: 4, [AiToolSignal.ExternalChanges]: 1 }
+						},
+						sessions: {},
+						authoredCharacters: { user: 10, ai: 0, external: 90 },
+						externalChangeBursts: 1,
+						diffViews: 1
+					},
+					undefined
+				],
+				afterReport: {
+					start: 1000 + 24 * HOUR,
+					end: 1000 + 24 * HOUR,
+					evidence: {},
+					sessions: {},
+					authoredCharacters: { user: 0, ai: 0, external: 0 },
+					externalChangeBursts: 0,
+					diffViews: 0
+				}
+			}
+		);
 	});
 
 	test('keeps observations for the next merge when reading shared storage fails', async () => {
@@ -194,7 +226,10 @@ suite('AI Tool Usage', () => {
 		storage.failNextRead = true;
 		period.addDiffView([URI.file('/work/search.ts')]);
 
-		const failed = await period.flush().then(() => false, () => true);
+		const failed = await period.flush().then(
+			() => false,
+			() => true
+		);
 		const { diffViews } = await period.read();
 
 		assert.deepStrictEqual({ failed, diffViews }, { failed: true, diffViews: 1 });
@@ -217,10 +252,13 @@ suite('AI Tool Usage', () => {
 		window2.addExternalChangeBurst([AiTool.ClaudeCode], [search], now + 20_000);
 		const { externalChangeBursts, evidence } = await window2.read();
 
-		assert.deepStrictEqual({ externalChangeBursts, evidence }, {
-			externalChangeBursts: 3,
-			evidence: { [AiTool.ClaudeCode]: { [AiToolSignal.ExternalChanges]: 3 } },
-		});
+		assert.deepStrictEqual(
+			{ externalChangeBursts, evidence },
+			{
+				externalChangeBursts: 3,
+				evidence: { [AiTool.ClaudeCode]: { [AiToolSignal.ExternalChanges]: 3 } }
+			}
+		);
 	});
 
 	test('counts viewing the same diff once a day, across windows and daily reports', async () => {
@@ -266,25 +304,35 @@ suite('AI Tool Usage', () => {
 		const dueWhileOff = await period.isReportDue();
 		await period.setRecording(true);
 
-		assert.deepStrictEqual({
-			dueWhileOff,
-			dueAfterTurningOn: await period.isReportDue(),
-			since: await period.readReportableSince(),
-			observations: await period.read(),
-		}, {
-			dueWhileOff: false,
-			dueAfterTurningOn: false,
-			since: now,
-			observations: { start: now, end: now, evidence: {}, sessions: {}, authoredCharacters: { user: 0, ai: 0, external: 0 }, externalChangeBursts: 0, diffViews: 0 },
-		});
+		assert.deepStrictEqual(
+			{
+				dueWhileOff,
+				dueAfterTurningOn: await period.isReportDue(),
+				since: await period.readReportableSince(),
+				observations: await period.read()
+			},
+			{
+				dueWhileOff: false,
+				dueAfterTurningOn: false,
+				since: now,
+				observations: {
+					start: now,
+					end: now,
+					evidence: {},
+					sessions: {},
+					authoredCharacters: { user: 0, ai: 0, external: 0 },
+					externalChangeBursts: 0,
+					diffViews: 0
+				}
+			}
+		);
 	});
 
 	test('reports a full day of observations', () => {
 		const day = 24 * HOUR;
-		assert.deepStrictEqual([
-			isAiToolUsageReportDue(day - 1, 0),
-			isAiToolUsageReportDue(day, 0),
-			isAiToolUsageReportDue(day + HOUR, 2 * HOUR),
-		], [false, true, false]);
+		assert.deepStrictEqual(
+			[isAiToolUsageReportDue(day - 1, 0), isAiToolUsageReportDue(day, 0), isAiToolUsageReportDue(day + HOUR, 2 * HOUR)],
+			[false, true, false]
+		);
 	});
 });

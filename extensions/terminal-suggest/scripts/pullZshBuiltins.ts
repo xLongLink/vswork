@@ -118,7 +118,7 @@ const shortDescriptions: Map<string, string> = new Map([
 	['zregexparse', 'Parse regex'],
 	['zsocket', 'Zsh socket interface'],
 	['zstyle', 'Define styles'],
-	['ztcp', 'Manipulate TCP sockets'],
+	['ztcp', 'Manipulate TCP sockets']
 ]);
 
 interface ICommandDetails {
@@ -145,8 +145,7 @@ async function createCommandDescriptionsCache(): Promise<void> {
 	}
 	try {
 		output = await execAsync('pandoc --from man --to markdown --wrap=none < $(man -w zshbuiltins)').then(r => r.stdout);
-	} catch {
-	}
+	} catch {}
 
 	const commands: Map<string, string[]> = new Map();
 	const commandRegex = /^\*\*(?<command>[a-z\.:]+)\*\*(?:\s\*.+\*)?(?:\s\\\[.+\\\])?$/;
@@ -201,7 +200,11 @@ async function createCommandDescriptionsCache(): Promise<void> {
 		}
 		const formattedArgs = lines.slice(0, argsEnd - 1).join('\n');
 		const args = (await execAsync(`pandoc --from markdown --to plain <<< "${formattedArgs}"`)).stdout.trim();
-		const description = lines.slice(argsEnd).map(e => formatLineAsMarkdown(e)).join('\n').trim();
+		const description = lines
+			.slice(argsEnd)
+			.map(e => formatLineAsMarkdown(e))
+			.join('\n')
+			.trim();
 		if (shortDescription) {
 			cachedCommandDescriptions.set(command, {
 				shortDescription,

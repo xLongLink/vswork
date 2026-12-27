@@ -12,11 +12,25 @@ import { Emitter, Event } from '../../../../common/event.js';
 import { DisposableStore } from '../../../../common/lifecycle.js';
 import { isEqual } from '../../../../common/resources.js';
 import { URI } from '../../../../common/uri.js';
-import { BufferReader, BufferWriter, ChannelClient, ChannelServer, ClientConnectionEvent, deserialize, getDelayedChannel, IChannel, IMessagePassingProtocol, IPCClient, IPCServer, IServerChannel, ProxyChannel, serialize } from '../../common/ipc.js';
+import {
+	BufferReader,
+	BufferWriter,
+	ChannelClient,
+	ChannelServer,
+	ClientConnectionEvent,
+	deserialize,
+	getDelayedChannel,
+	IChannel,
+	IMessagePassingProtocol,
+	IPCClient,
+	IPCServer,
+	IServerChannel,
+	ProxyChannel,
+	serialize
+} from '../../common/ipc.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../test/common/utils.js';
 
 class QueueProtocol implements IMessagePassingProtocol {
-
 	private buffering = true;
 	private buffers: VSBuffer[] = [];
 
@@ -60,7 +74,6 @@ function createProtocolPair(): [IMessagePassingProtocol, IMessagePassingProtocol
 }
 
 class TestIPCClient extends IPCClient<string> {
-
 	private readonly _onDidDisconnect = new Emitter<void>();
 	readonly onDidDisconnect = this._onDidDisconnect.event;
 
@@ -75,7 +88,6 @@ class TestIPCClient extends IPCClient<string> {
 }
 
 class TestIPCServer extends IPCServer<string> {
-
 	private readonly onDidClientConnect: Emitter<ClientConnectionEvent>;
 
 	constructor() {
@@ -112,12 +124,13 @@ interface ITestService {
 }
 
 class TestService implements ITestService {
-
 	private readonly disposables = new DisposableStore();
 
 	private readonly _onPong = new Emitter<string>();
 	readonly onPong = this._onPong.event;
-	get hasPongListeners(): boolean { return this._onPong.hasListeners(); }
+	get hasPongListeners(): boolean {
+		return this._onPong.hasListeners();
+	}
 
 	marco(): Promise<string> {
 		return Promise.resolve('polo');
@@ -128,7 +141,7 @@ class TestService implements ITestService {
 	}
 
 	neverComplete(): Promise<void> {
-		return new Promise(_ => { });
+		return new Promise(_ => {});
 	}
 
 	neverCompleteCT(cancellationToken: CancellationToken): Promise<void> {
@@ -161,35 +174,41 @@ class TestService implements ITestService {
 }
 
 class TestChannel implements IServerChannel {
-
-	constructor(private service: ITestService) { }
+	constructor(private service: ITestService) {}
 
 	call(_: unknown, command: string, arg: any, cancellationToken: CancellationToken): Promise<any> {
 		switch (command) {
-			case 'marco': return this.service.marco();
-			case 'error': return this.service.error(arg);
-			case 'neverComplete': return this.service.neverComplete();
-			case 'neverCompleteCT': return this.service.neverCompleteCT(cancellationToken);
-			case 'buffersLength': return this.service.buffersLength(arg);
-			default: return Promise.reject(new Error('not implemented'));
+			case 'marco':
+				return this.service.marco();
+			case 'error':
+				return this.service.error(arg);
+			case 'neverComplete':
+				return this.service.neverComplete();
+			case 'neverCompleteCT':
+				return this.service.neverCompleteCT(cancellationToken);
+			case 'buffersLength':
+				return this.service.buffersLength(arg);
+			default:
+				return Promise.reject(new Error('not implemented'));
 		}
 	}
 
 	listen(_: unknown, event: string, arg?: any): Event<any> {
 		switch (event) {
-			case 'onPong': return this.service.onPong;
-			default: throw new Error('not implemented');
+			case 'onPong':
+				return this.service.onPong;
+			default:
+				throw new Error('not implemented');
 		}
 	}
 }
 
 class TestChannelClient implements ITestService {
-
 	get onPong(): Event<string> {
 		return this.channel.listen('onPong');
 	}
 
-	constructor(private channel: IChannel) { }
+	constructor(private channel: IChannel) {}
 
 	marco(): Promise<string> {
 		return this.channel.call('marco');
@@ -221,13 +240,12 @@ class TestChannelClient implements ITestService {
 }
 
 suite('Base IPC', function () {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('delayed channel handles rejected listeners', async () => {
 		const error = new Error('Channel unavailable');
 		const channel = getDelayedChannel<IChannel>(Promise.reject(error));
-		store.add(channel.listen('event')(() => { }));
+		store.add(channel.listen('event')(() => {}));
 
 		await assert.rejects(channel.call('command'), error);
 		await timeout(0);
@@ -250,7 +268,6 @@ suite('Base IPC', function () {
 	});
 
 	suite('ignored messages', function () {
-
 		/**
 		 * A message whose body cannot be decoded (an object whose JSON is
 		 * invalid), so decoding it throws.
@@ -267,7 +284,7 @@ suite('Base IPC', function () {
 		function createProtocol() {
 			const errors: unknown[] = [];
 			const onMessage = store.add(new Emitter<VSBuffer>({ onListenerError: error => errors.push(error) }));
-			const protocol: IMessagePassingProtocol = { onMessage: onMessage.event, send: () => { } };
+			const protocol: IMessagePassingProtocol = { onMessage: onMessage.event, send: () => {} };
 			return { errors, protocol, receive: (message: VSBuffer) => onMessage.fire(message) };
 		}
 
@@ -312,7 +329,7 @@ suite('Base IPC', function () {
 				}
 			});
 			const client = store.add(server.createConnection('client1'));
-			store.add(client.getChannel('subscriptions').listen('onDidChange', { recursive: true })(() => { }));
+			store.add(client.getChannel('subscriptions').listen('onDidChange', { recursive: true })(() => {}));
 			await timeout(0);
 
 			assert.deepStrictEqual(subscriptionArguments, [{ recursive: true }]);
@@ -415,10 +432,13 @@ suite('Base IPC', function () {
 			service.ping('after');
 			channelDisposables.delete(listener);
 
-			assert.deepStrictEqual({ messages, hasPongListeners: service.hasPongListeners }, {
-				messages: ['after'],
-				hasPongListeners: false
-			});
+			assert.deepStrictEqual(
+				{ messages, hasPongListeners: service.hasPongListeners },
+				{
+					messages: ['after'],
+					hasPongListeners: false
+				}
+			);
 		});
 
 		test('listen to events (resubscribe)', async function () {
@@ -448,15 +468,7 @@ suite('Base IPC', function () {
 		});
 
 		test('round trips numbers', () => {
-			const input = [
-				0,
-				1,
-				-1,
-				12345,
-				-12345,
-				42.6,
-				123412341234
-			];
+			const input = [0, 1, -1, 12345, -12345, 42.6, 123412341234];
 
 			const writer = new BufferWriter();
 			serialize(writer, input);
@@ -485,7 +497,9 @@ suite('Base IPC', function () {
 			const clientIncoming = store.add(new Emitter<VSBuffer>());
 			const clientProtocol: IMessagePassingProtocol = {
 				onMessage: clientIncoming.event,
-				send: () => { /* client outbound is irrelevant to this test */ }
+				send: () => {
+					/* client outbound is irrelevant to this test */
+				}
 			};
 			const serverOutbox: VSBuffer[] = [];
 			const serverProtocol: IMessagePassingProtocol = {
@@ -637,7 +651,6 @@ suite('Base IPC', function () {
 	});
 
 	suite('one to one (proxy, event buffering)', function () {
-
 		test('service events are eagerly subscribed to and buffered by default', async function () {
 			const disposables = store.add(new DisposableStore());
 			const emitter = disposables.add(new Emitter<string>());
@@ -675,17 +688,20 @@ suite('Base IPC', function () {
 			unbuffered.fire('late');
 			disposables.dispose();
 
-			assert.deepStrictEqual({
-				eagerSubscriptions,
-				receivedBuffered,
-				receivedUnbuffered,
-				remainingSubscriptions: { buffered: buffered.hasListeners(), unbuffered: unbuffered.hasListeners() }
-			}, {
-				eagerSubscriptions: { buffered: true, unbuffered: false },
-				receivedBuffered: ['early', 'late'],
-				receivedUnbuffered: ['late'],
-				remainingSubscriptions: { buffered: false, unbuffered: false }
-			});
+			assert.deepStrictEqual(
+				{
+					eagerSubscriptions,
+					receivedBuffered,
+					receivedUnbuffered,
+					remainingSubscriptions: { buffered: buffered.hasListeners(), unbuffered: unbuffered.hasListeners() }
+				},
+				{
+					eagerSubscriptions: { buffered: true, unbuffered: false },
+					receivedBuffered: ['early', 'late'],
+					receivedUnbuffered: ['late'],
+					remainingSubscriptions: { buffered: false, unbuffered: false }
+				}
+			);
 		});
 	});
 
@@ -699,12 +715,12 @@ suite('Base IPC', function () {
 			let client1GotPinged = false;
 			const client1 = store.add(server.createConnection('client1'));
 			const ipcService1 = new TestChannelClient(client1.getChannel('channel'));
-			store.add(ipcService1.onPong(() => client1GotPinged = true));
+			store.add(ipcService1.onPong(() => (client1GotPinged = true)));
 
 			let client2GotPinged = false;
 			const client2 = store.add(server.createConnection('client2'));
 			const ipcService2 = new TestChannelClient(client2.getChannel('channel'));
-			store.add(ipcService2.onPong(() => client2GotPinged = true));
+			store.add(ipcService2.onPong(() => (client2GotPinged = true)));
 
 			await timeout(1);
 			service.ping('hello');

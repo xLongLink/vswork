@@ -14,7 +14,6 @@ export const UnattendedRestartChannelName = 'unattendedRestart';
  * user involvement. The restart is only allowed when there are no blockers.
  */
 export interface IUnattendedRestartReadiness {
-
 	/**
 	 * Stable, non-localized identifiers (for example `terminal.runningProcess`)
 	 * of the conditions that prevent the restart.
@@ -34,17 +33,18 @@ export interface IUnattendedRestartReadiness {
  * example `workbench.editorNotRestorable (Release Notes: 1.145.0 [releaseNotes])`.
  */
 export function describeUnattendedRestartBlockers(blockers: readonly string[], details: ReadonlyMap<string, string>): string {
-	return blockers.map(blocker => {
-		const detail = details.get(blocker);
-		return detail ? `${blocker} (${detail})` : blocker;
-	}).join(', ');
+	return blockers
+		.map(blocker => {
+			const detail = details.get(blocker);
+			return detail ? `${blocker} (${detail})` : blocker;
+		})
+		.join(', ');
 }
 
 /**
  * What a window reports to the main process over {@link UnattendedRestartChannelName}.
  */
 export interface IUnattendedRestartWindowReadiness extends IUnattendedRestartReadiness {
-
 	/**
 	 * Whether `update.restartWhenIdle` is enabled. Experiments can enable it by
 	 * default, but they only resolve in windows.

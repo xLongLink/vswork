@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export interface ProfileContentHandler {
 		readonly name: string;
 		readonly description?: string;
@@ -15,5 +14,4 @@ declare module 'vscode' {
 	export namespace window {
 		export function registerProfileContentHandler(id: string, profileContentHandler: ProfileContentHandler): Disposable;
 	}
-
 }

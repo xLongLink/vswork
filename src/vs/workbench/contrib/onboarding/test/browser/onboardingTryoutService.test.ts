@@ -26,7 +26,21 @@ import { OnboardingTryoutService } from '../../browser/onboardingTryoutService.j
 import { IOnboardingPresentation, onboardingPresentationRegistry } from '../../common/onboardingPresentation.js';
 import { onboardingScenarioRegistry } from '../../common/onboardingRegistry.js';
 import { OnboardingDismissReason, OnboardingOutcome } from '../../common/onboardingScenario.js';
-import { AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND, createOnboardingTryoutUri, IOnboardingTryout, IOnboardingTryoutRunContext, onboardingTryoutPresentationRegistry, OnboardingTryoutAvailability, OnboardingTryoutPreparation, OnboardingTryoutResult, parseOnboardingTryoutArguments, parseOnboardingTryoutUri, registerOnboardingTryout, registerOnboardingTryoutPresentation, RUN_ONBOARDING_TRYOUT_COMMAND_ID } from '../../common/onboardingTryout.js';
+import {
+	AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND,
+	createOnboardingTryoutUri,
+	IOnboardingTryout,
+	IOnboardingTryoutRunContext,
+	onboardingTryoutPresentationRegistry,
+	OnboardingTryoutAvailability,
+	OnboardingTryoutPreparation,
+	OnboardingTryoutResult,
+	parseOnboardingTryoutArguments,
+	parseOnboardingTryoutUri,
+	registerOnboardingTryout,
+	registerOnboardingTryoutPresentation,
+	RUN_ONBOARDING_TRYOUT_COMMAND_ID
+} from '../../common/onboardingTryout.js';
 
 class CapturingTelemetryService extends TestTelemetryService<ITelemetryData | undefined> {
 	get snapshot() {
@@ -35,8 +49,10 @@ class CapturingTelemetryService extends TestTelemetryService<ITelemetryData | un
 			data: {
 				...data,
 				runId: typeof data?.runId === 'string' && isUUID(data.runId),
-				...(data?.durationMs !== undefined ? { durationMs: typeof data.durationMs === 'number' && Number.isInteger(data.durationMs) && data.durationMs >= 0 } : {}),
-			},
+				...(data?.durationMs !== undefined
+					? { durationMs: typeof data.durationMs === 'number' && Number.isInteger(data.durationMs) && data.durationMs >= 0 }
+					: {})
+			}
 		}));
 	}
 }
@@ -56,47 +72,55 @@ suite('OnboardingTryoutService', () => {
 			hasByokModels: false,
 			onDidChangeSentiment: changed.event,
 			onDidChangeEntitlement: Event.None,
-			onDidChangeAnonymous: Event.None,
+			onDidChangeAnonymous: Event.None
 		});
 		const telemetry = new CapturingTelemetryService();
-		const service = store.add(new OnboardingTryoutService(context, chat, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: agents }), telemetryService ?? telemetry));
+		const service = store.add(
+			new OnboardingTryoutService(context, chat, upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: agents }), telemetryService ?? telemetry)
+		);
 		return { service, context, sentiment, changed, telemetry };
 	}
 
 	function registerTryout(overrides: Partial<IOnboardingTryout<undefined>> = {}) {
-		return store.add(registerOnboardingTryout({
-			id: 'test.tryout',
-			title: 'Test example',
-			description: 'Prepare the test example.',
-			presentation: { kind: 'test.tryoutPresentation', payload: undefined },
-			...overrides,
-		}));
+		return store.add(
+			registerOnboardingTryout({
+				id: 'test.tryout',
+				title: 'Test example',
+				description: 'Prepare the test example.',
+				presentation: { kind: 'test.tryoutPresentation', payload: undefined },
+				...overrides
+			})
+		);
 	}
 
 	function registerPresentation(
 		prepare: (context: IOnboardingTryoutRunContext) => Promise<OnboardingTryoutPreparation>,
-		getAvailability: () => OnboardingTryoutAvailability = () => ({ kind: 'ready' }),
+		getAvailability: () => OnboardingTryoutAvailability = () => ({ kind: 'ready' })
 	) {
-		return store.add(registerOnboardingTryoutPresentation({
-			kind: 'test.tryoutPresentation',
-			isPayload: (value: unknown): value is undefined => value === undefined,
-			getAvailability,
-			prepare: (_payload, context) => prepare(context),
-		}));
+		return store.add(
+			registerOnboardingTryoutPresentation({
+				kind: 'test.tryoutPresentation',
+				isPayload: (value: unknown): value is undefined => value === undefined,
+				getAvailability,
+				prepare: (_payload, context) => prepare(context)
+			})
+		);
 	}
 
 	function registerWindowOpener(open: (id: string) => Promise<void>) {
-		return store.add(onboardingTryoutPresentationRegistry.register({
-			kind: AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND,
-			getAvailability: () => ({ kind: 'ready' }),
-			prepare: async scenario => ({
-				kind: 'ready',
-				run: async () => {
-					await open(scenario.id);
-					return { kind: 'routed' };
-				},
-			}),
-		}));
+		return store.add(
+			onboardingTryoutPresentationRegistry.register({
+				kind: AGENTS_WINDOW_TRYOUT_PRESENTATION_KIND,
+				getAvailability: () => ({ kind: 'ready' }),
+				prepare: async scenario => ({
+					kind: 'ready',
+					run: async () => {
+						await open(scenario.id);
+						return { kind: 'routed' };
+					}
+				})
+			})
+		);
 	}
 
 	for (const kind of ['opened', 'executed', 'prepared'] as const) {
@@ -107,16 +131,31 @@ suite('OnboardingTryoutService', () => {
 
 			await service.run('test.tryout', CancellationToken.None, { source: 'releaseNotes' });
 
-			assert.deepStrictEqual({
-				events: telemetry.snapshot,
-				sameRun: telemetry.events[0].data?.runId === telemetry.events[1].data?.runId,
-			}, {
-				events: [
-					{ name: 'onboarding.tryoutStarted', data: { tryoutId: 'test.tryout', source: 'releaseNotes', runId: true } },
-					{ name: 'onboarding.tryoutOutcome', data: { tryoutId: 'test.tryout', source: 'releaseNotes', runId: true, result: kind, launchResult: kind, guidanceOutcome: undefined, dismissReason: undefined, durationMs: true } },
-				],
-				sameRun: true,
-			});
+			assert.deepStrictEqual(
+				{
+					events: telemetry.snapshot,
+					sameRun: telemetry.events[0].data?.runId === telemetry.events[1].data?.runId
+				},
+				{
+					events: [
+						{ name: 'onboarding.tryoutStarted', data: { tryoutId: 'test.tryout', source: 'releaseNotes', runId: true } },
+						{
+							name: 'onboarding.tryoutOutcome',
+							data: {
+								tryoutId: 'test.tryout',
+								source: 'releaseNotes',
+								runId: true,
+								result: kind,
+								launchResult: kind,
+								guidanceOutcome: undefined,
+								dismissReason: undefined,
+								durationMs: true
+							}
+						}
+					],
+					sameRun: true
+				}
+			);
 		});
 	}
 
@@ -132,9 +171,15 @@ suite('OnboardingTryoutService', () => {
 				context.onDidLaunch?.('opened');
 				launched.complete();
 				await finish.p;
-				context.onDidFinishGuidance?.({ outcome: OnboardingOutcome.Skipped, shown: true, dismissReason: OnboardingDismissReason.EscapeKey, lastStepIndex: 0, stepCount: 2 });
+				context.onDidFinishGuidance?.({
+					outcome: OnboardingOutcome.Skipped,
+					shown: true,
+					dismissReason: OnboardingDismissReason.EscapeKey,
+					lastStepIndex: 0,
+					stepCount: 2
+				});
 				return { kind: 'opened' };
-			},
+			}
 		}));
 
 		const pending = service.run('test.tryout', CancellationToken.None, { source: 'externalLink', runId });
@@ -143,33 +188,62 @@ suite('OnboardingTryoutService', () => {
 		finish.complete();
 		await pending;
 
-		assert.deepStrictEqual({
-			beforeFinishing,
-			runIds: telemetry.events.map(event => event.data?.runId),
-			events: telemetry.snapshot,
-		}, {
-			beforeFinishing: ['onboarding.tryoutStarted'],
-			runIds: [runId, runId],
-			events: [
-				{ name: 'onboarding.tryoutStarted', data: { tryoutId: 'test.tryout', source: 'externalLink', runId: true } },
-				{ name: 'onboarding.tryoutOutcome', data: { tryoutId: 'test.tryout', source: 'externalLink', runId: true, result: 'opened', launchResult: 'opened', guidanceOutcome: 'skipped', dismissReason: 'escapeKey', durationMs: true } },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				beforeFinishing,
+				runIds: telemetry.events.map(event => event.data?.runId),
+				events: telemetry.snapshot
+			},
+			{
+				beforeFinishing: ['onboarding.tryoutStarted'],
+				runIds: [runId, runId],
+				events: [
+					{ name: 'onboarding.tryoutStarted', data: { tryoutId: 'test.tryout', source: 'externalLink', runId: true } },
+					{
+						name: 'onboarding.tryoutOutcome',
+						data: {
+							tryoutId: 'test.tryout',
+							source: 'externalLink',
+							runId: true,
+							result: 'opened',
+							launchResult: 'opened',
+							guidanceOutcome: 'skipped',
+							dismissReason: 'escapeKey',
+							durationMs: true
+						}
+					}
+				]
+			}
+		);
 	});
 
 	test('does not report starts or sensitive details for failed and unavailable attempts', async () => {
 		const { service, telemetry } = createService();
 		registerTryout();
-		const failed = registerPresentation(async () => { throw new Error('sensitive failure detail'); });
+		const failed = registerPresentation(async () => {
+			throw new Error('sensitive failure detail');
+		});
 		await assert.rejects(service.run('test.tryout'), /sensitive failure detail/);
 		failed.dispose();
 		registerPresentation(async () => ({ kind: 'unavailable', message: 'sensitive availability detail' }));
 		await service.run('test.tryout');
 
-		assert.deepStrictEqual(telemetry.snapshot, ['error', 'unavailable'].map(result => ({
-			name: 'onboarding.tryoutOutcome',
-			data: { tryoutId: 'test.tryout', source: 'direct', runId: true, result, launchResult: 'none', guidanceOutcome: undefined, dismissReason: undefined, durationMs: true },
-		})));
+		assert.deepStrictEqual(
+			telemetry.snapshot,
+			['error', 'unavailable'].map(result => ({
+				name: 'onboarding.tryoutOutcome',
+				data: {
+					tryoutId: 'test.tryout',
+					source: 'direct',
+					runId: true,
+					result,
+					launchResult: 'none',
+					guidanceOutcome: undefined,
+					dismissReason: undefined,
+					durationMs: true
+				}
+			}))
+		);
 	});
 
 	test('ignores late lifecycle callbacks after cancellation', async () => {
@@ -184,7 +258,7 @@ suite('OnboardingTryoutService', () => {
 				context.onDidLaunch?.('prepared');
 				launched.complete(context);
 				return finish.p;
-			},
+			}
 		}));
 
 		const pending = service.run('test.tryout', cancellation.token);
@@ -192,12 +266,30 @@ suite('OnboardingTryoutService', () => {
 		cancellation.cancel();
 		await pending;
 		context.onDidLaunch?.('opened');
-		context.onDidFinishGuidance?.({ outcome: OnboardingOutcome.Completed, shown: true, dismissReason: OnboardingDismissReason.Completed, lastStepIndex: 1, stepCount: 2 });
+		context.onDidFinishGuidance?.({
+			outcome: OnboardingOutcome.Completed,
+			shown: true,
+			dismissReason: OnboardingDismissReason.Completed,
+			lastStepIndex: 1,
+			stepCount: 2
+		});
 		finish.complete({ kind: 'opened' });
 
 		assert.deepStrictEqual(telemetry.snapshot, [
 			{ name: 'onboarding.tryoutStarted', data: { tryoutId: 'test.tryout', source: 'direct', runId: true } },
-			{ name: 'onboarding.tryoutOutcome', data: { tryoutId: 'test.tryout', source: 'direct', runId: true, result: 'cancelled', launchResult: 'prepared', guidanceOutcome: undefined, dismissReason: undefined, durationMs: true } },
+			{
+				name: 'onboarding.tryoutOutcome',
+				data: {
+					tryoutId: 'test.tryout',
+					source: 'direct',
+					runId: true,
+					result: 'cancelled',
+					launchResult: 'prepared',
+					guidanceOutcome: undefined,
+					dismissReason: undefined,
+					durationMs: true
+				}
+			}
 		]);
 	});
 
@@ -205,18 +297,25 @@ suite('OnboardingTryoutService', () => {
 		test(`cleans up and allows another run when ${eventName} telemetry throws`, async () => {
 			const error = new Error('Telemetry appender failed');
 			let shouldThrow = true;
-			const telemetry = store.add(TelemetryService.createWithLevel({
-				telemetryLevel: TelemetryLevel.USAGE,
-				appenders: [{
-					log: name => {
-						if (shouldThrow && name === eventName) {
-							shouldThrow = false;
-							throw error;
-						}
+			const telemetry = store.add(
+				TelemetryService.createWithLevel(
+					{
+						telemetryLevel: TelemetryLevel.USAGE,
+						appenders: [
+							{
+								log: name => {
+									if (shouldThrow && name === eventName) {
+										shouldThrow = false;
+										throw error;
+									}
+								},
+								flush: async () => {}
+							}
+						]
 					},
-					flush: async () => { },
-				}],
-			}, upcastPartial<IProductService>({ enabledTelemetryLevels: { usage: true, error: true } })));
+					upcastPartial<IProductService>({ enabledTelemetryLevels: { usage: true, error: true } })
+				)
+			);
 			const { service } = createService(true, telemetry);
 			const contexts: IOnboardingTryoutRunContext[] = [];
 			let disposed = 0;
@@ -231,12 +330,15 @@ suite('OnboardingTryoutService', () => {
 			const afterFailure = { disposed, cancelled: contexts[0].token.isCancellationRequested };
 			const result = await service.run('test.tryout');
 
-			assert.deepStrictEqual({ afterFailure, result, attempts: contexts.length, disposed }, {
-				afterFailure: { disposed: 1, cancelled: true },
-				result: { kind: 'executed' },
-				attempts: 2,
-				disposed: 2,
-			});
+			assert.deepStrictEqual(
+				{ afterFailure, result, attempts: contexts.length, disposed },
+				{
+					afterFailure: { disposed: 1, cancelled: true },
+					result: { kind: 'executed' },
+					attempts: 2,
+					disposed: 2
+				}
+			);
 		});
 	}
 
@@ -247,7 +349,19 @@ suite('OnboardingTryoutService', () => {
 		await service.run('test.tryout');
 
 		assert.deepStrictEqual(telemetry.snapshot, [
-			{ name: 'onboarding.tryoutOutcome', data: { tryoutId: 'test.tryout', source: 'direct', runId: true, result: 'cancelled', launchResult: 'none', guidanceOutcome: undefined, dismissReason: undefined, durationMs: true } },
+			{
+				name: 'onboarding.tryoutOutcome',
+				data: {
+					tryoutId: 'test.tryout',
+					source: 'direct',
+					runId: true,
+					result: 'cancelled',
+					launchResult: 'none',
+					guidanceOutcome: undefined,
+					dismissReason: undefined,
+					durationMs: true
+				}
+			}
 		]);
 	});
 
@@ -255,14 +369,19 @@ suite('OnboardingTryoutService', () => {
 		{ level: TelemetryLevel.NONE, usageEnabled: true },
 		{ level: TelemetryLevel.ERROR, usageEnabled: true },
 		{ level: TelemetryLevel.USAGE, usageEnabled: false },
-		{ level: TelemetryLevel.USAGE, usageEnabled: true },
+		{ level: TelemetryLevel.USAGE, usageEnabled: true }
 	]) {
 		test(`respects telemetry level ${level} with product usage telemetry ${usageEnabled}`, async () => {
 			const events: string[] = [];
-			const telemetry = store.add(TelemetryService.createWithLevel({
-				telemetryLevel: level,
-				appenders: [{ log: name => events.push(name), flush: async () => { } }],
-			}, upcastPartial<IProductService>({ enabledTelemetryLevels: { usage: usageEnabled, error: true } })));
+			const telemetry = store.add(
+				TelemetryService.createWithLevel(
+					{
+						telemetryLevel: level,
+						appenders: [{ log: name => events.push(name), flush: async () => {} }]
+					},
+					upcastPartial<IProductService>({ enabledTelemetryLevels: { usage: usageEnabled, error: true } })
+				)
+			);
 			const { service } = createService(true, telemetry);
 			registerTryout();
 			registerPresentation(async () => ({ kind: 'ready', run: async () => ({ kind: 'opened' }) }));
@@ -281,17 +400,20 @@ suite('OnboardingTryoutService', () => {
 		});
 		registerTryout();
 
-		assert.deepStrictEqual({
-			availability: service.getAvailability('test.tryout'),
-			ids: service.getTryouts().map(scenario => scenario.id),
-			trigger: service.getTryout('test.tryout')?.trigger,
-			prepared,
-		}, {
-			availability: { kind: 'ready' },
-			ids: ['test.tryout'],
-			trigger: { kind: 'command', commandId: RUN_ONBOARDING_TRYOUT_COMMAND_ID },
-			prepared: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				availability: service.getAvailability('test.tryout'),
+				ids: service.getTryouts().map(scenario => scenario.id),
+				trigger: service.getTryout('test.tryout')?.trigger,
+				prepared
+			},
+			{
+				availability: { kind: 'ready' },
+				ids: ['test.tryout'],
+				trigger: { kind: 'command', commandId: RUN_ONBOARDING_TRYOUT_COMMAND_ID },
+				prepared: 0
+			}
+		);
 	});
 
 	test('tryout and automatic presentations use independent kind namespaces', () => {
@@ -303,20 +425,23 @@ suite('OnboardingTryoutService', () => {
 				shown: false,
 				dismissReason: OnboardingDismissReason.Completed,
 				lastStepIndex: 0,
-				stepCount: 0,
-			}),
+				stepCount: 0
+			})
 		};
 		store.add(onboardingPresentationRegistry.register(automatic));
 		registerPresentation(async () => ({ kind: 'ready', run: async () => ({ kind: 'executed' }) }));
 		registerTryout();
 
-		assert.deepStrictEqual({
-			automatic: onboardingPresentationRegistry.get(automatic.kind) === automatic,
-			tryoutAvailability: service.getAvailability('test.tryout'),
-		}, {
-			automatic: true,
-			tryoutAvailability: { kind: 'ready' },
-		});
+		assert.deepStrictEqual(
+			{
+				automatic: onboardingPresentationRegistry.get(automatic.kind) === automatic,
+				tryoutAvailability: service.getAvailability('test.tryout')
+			},
+			{
+				automatic: true,
+				tryoutAvailability: { kind: 'ready' }
+			}
+		);
 	});
 
 	test('runs with prepared context and disposes its lifetime afterward', async () => {
@@ -332,15 +457,18 @@ suite('OnboardingTryoutService', () => {
 				run: async () => {
 					events.push(`run:${preparedTarget.id}`);
 					return { kind: 'prepared' };
-				},
+				}
 			};
 		});
 
 		const result = await service.run('test.tryout');
-		assert.deepStrictEqual({ result, events }, {
-			result: { kind: 'prepared' },
-			events: ['prepare:test.tryout', 'run:selected-target', 'dispose'],
-		});
+		assert.deepStrictEqual(
+			{ result, events },
+			{
+				result: { kind: 'prepared' },
+				events: ['prepare:test.tryout', 'run:selected-target', 'dispose']
+			}
+		);
 	});
 
 	test('joins concurrent invocations while preparation is pending', async () => {
@@ -363,16 +491,22 @@ suite('OnboardingTryoutService', () => {
 			run: async () => {
 				executions++;
 				return { kind: 'executed' };
-			},
+			}
 		});
 
 		const results = await Promise.all([first, second]);
-		assert.deepStrictEqual({ results, preparations, executions, events: telemetry.events.map(event => [event.name, event.data?.source]) }, {
-			results: [{ kind: 'executed' }, { kind: 'executed' }],
-			preparations: 1,
-			executions: 1,
-			events: [['onboarding.tryoutStarted', 'releaseNotes'], ['onboarding.tryoutOutcome', 'releaseNotes']],
-		});
+		assert.deepStrictEqual(
+			{ results, preparations, executions, events: telemetry.events.map(event => [event.name, event.data?.source]) },
+			{
+				results: [{ kind: 'executed' }, { kind: 'executed' }],
+				preparations: 1,
+				executions: 1,
+				events: [
+					['onboarding.tryoutStarted', 'releaseNotes'],
+					['onboarding.tryoutOutcome', 'releaseNotes']
+				]
+			}
+		);
 	});
 
 	test('a different invocation cancels the active run before starting', async () => {
@@ -393,7 +527,7 @@ suite('OnboardingTryoutService', () => {
 				run: async () => {
 					events.push(`run:${context.id}`);
 					return { kind: 'executed' };
-				},
+				}
 			};
 		});
 
@@ -401,15 +535,8 @@ suite('OnboardingTryoutService', () => {
 		await firstStarted.p;
 		const second = service.run('test.otherTryout');
 
-		assert.deepStrictEqual(await Promise.all([first, second]), [
-			{ kind: 'cancelled' },
-			{ kind: 'executed' },
-		]);
-		assert.deepStrictEqual(events, [
-			'prepare:test.tryout',
-			'prepare:test.otherTryout',
-			'run:test.otherTryout',
-		]);
+		assert.deepStrictEqual(await Promise.all([first, second]), [{ kind: 'cancelled' }, { kind: 'executed' }]);
+		assert.deepStrictEqual(events, ['prepare:test.tryout', 'prepare:test.otherTryout', 'run:test.otherTryout']);
 	});
 
 	test('a cancelled invocation does not absorb a new request for the same ID', async () => {
@@ -433,13 +560,16 @@ suite('OnboardingTryoutService', () => {
 		cancellation.cancel();
 		const second = service.run('test.tryout');
 
-		assert.deepStrictEqual({
-			results: await Promise.all([first, second]),
-			preparations,
-		}, {
-			results: [{ kind: 'cancelled' }, { kind: 'executed' }],
-			preparations: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				results: await Promise.all([first, second]),
+				preparations
+			},
+			{
+				results: [{ kind: 'cancelled' }, { kind: 'executed' }],
+				preparations: 2
+			}
+		);
 	});
 
 	test('rechecks conditions after asynchronous preparation', async () => {
@@ -449,14 +579,23 @@ suite('OnboardingTryoutService', () => {
 		registerTryout({ when: ContextKeyExpr.has('tryoutEnabled'), unavailableMessage: 'Enable the example.' });
 		registerPresentation(async () => {
 			enabled.set(false);
-			return { kind: 'ready', run: async () => { ran = true; return { kind: 'executed' }; } };
+			return {
+				kind: 'ready',
+				run: async () => {
+					ran = true;
+					return { kind: 'executed' };
+				}
+			};
 		});
 
 		const result = await service.run('test.tryout');
-		assert.deepStrictEqual({ result, ran }, {
-			result: { kind: 'unavailable', message: 'Enable the example.', action: undefined },
-			ran: false,
-		});
+		assert.deepStrictEqual(
+			{ result, ran },
+			{
+				result: { kind: 'unavailable', message: 'Enable the example.', action: undefined },
+				ran: false
+			}
+		);
 	});
 
 	test('does not run an example removed during preparation', async () => {
@@ -465,7 +604,13 @@ suite('OnboardingTryoutService', () => {
 		const registration = registerTryout();
 		registerPresentation(async () => {
 			registration.dispose();
-			return { kind: 'ready', run: async () => { ran = true; return { kind: 'executed' }; } };
+			return {
+				kind: 'ready',
+				run: async () => {
+					ran = true;
+					return { kind: 'executed' };
+				}
+			};
 		});
 
 		const result = await service.run('test.tryout');
@@ -481,7 +626,7 @@ suite('OnboardingTryoutService', () => {
 		let ran = false;
 		registerTryout();
 		registerPresentation(async context => {
-			context.store.add(toDisposable(() => disposed = true));
+			context.store.add(toDisposable(() => (disposed = true)));
 			started.complete();
 			return finish.p;
 		});
@@ -490,13 +635,22 @@ suite('OnboardingTryoutService', () => {
 		await started.p;
 		cancellation.cancel();
 		const result = await pending;
-		finish.complete({ kind: 'ready', run: async () => { ran = true; return { kind: 'executed' }; } });
-		await finish.p;
-		assert.deepStrictEqual({ result, disposed, ran }, {
-			result: { kind: 'cancelled' },
-			disposed: true,
-			ran: false,
+		finish.complete({
+			kind: 'ready',
+			run: async () => {
+				ran = true;
+				return { kind: 'executed' };
+			}
 		});
+		await finish.p;
+		assert.deepStrictEqual(
+			{ result, disposed, ran },
+			{
+				result: { kind: 'cancelled' },
+				disposed: true,
+				ran: false
+			}
+		);
 	});
 
 	test('service disposal cancels a pending preparation', async () => {
@@ -521,26 +675,33 @@ suite('OnboardingTryoutService', () => {
 		let notifications = 0;
 		let routed = false;
 		registerTryout({ isAI: true, targetWindow: 'agents' });
-		registerWindowOpener(async () => { routed = true; });
+		registerWindowOpener(async () => {
+			routed = true;
+		});
 		store.add(service.onDidChange(() => notifications++));
 		sentiment.hidden = true;
 		changed.fire();
 
 		const availability = service.getAvailability('test.tryout');
 		const result = await service.run('test.tryout');
-		assert.deepStrictEqual({ availability, kind: result.kind, routed, notifications }, {
-			availability: { kind: 'hidden' },
-			kind: 'unavailable',
-			routed: false,
-			notifications: 1,
-		});
+		assert.deepStrictEqual(
+			{ availability, kind: result.kind, routed, notifications },
+			{
+				availability: { kind: 'hidden' },
+				kind: 'unavailable',
+				routed: false,
+				notifications: 1
+			}
+		);
 	});
 
 	test('routes a known Agents example before evaluating destination-only requirements', async () => {
 		const { service, telemetry } = createService(false);
 		const routed: string[] = [];
 		registerTryout({ targetWindow: 'agents', when: ContextKeyExpr.has('onlyDefinedInAgents') });
-		registerWindowOpener(async id => { routed.push(id); });
+		registerWindowOpener(async id => {
+			routed.push(id);
+		});
 
 		const result = await service.run('test.tryout');
 		assert.deepStrictEqual({ result, routed, telemetry: telemetry.events }, { result: { kind: 'routed' }, routed: ['test.tryout'], telemetry: [] });
@@ -555,11 +716,13 @@ suite('OnboardingTryoutService', () => {
 
 	test('rejects unknown and non-opted-in scenarios', async () => {
 		const { service, telemetry } = createService();
-		store.add(onboardingScenarioRegistry.register({
-			id: 'test.privateTour',
-			trigger: { kind: 'command', commandId: 'test.privateTour' },
-			presentation: { kind: 'spotlight', payload: undefined },
-		}));
+		store.add(
+			onboardingScenarioRegistry.register({
+				id: 'test.privateTour',
+				trigger: { kind: 'command', commandId: 'test.privateTour' },
+				presentation: { kind: 'spotlight', payload: undefined }
+			})
+		);
 		await assert.rejects(service.run('test.unknown'), /not available/);
 		await assert.rejects(service.run('test.privateTour'), /not available/);
 		assert.deepStrictEqual(telemetry.events, []);
@@ -568,25 +731,38 @@ suite('OnboardingTryoutService', () => {
 	test('propagates preparation and execution failures instead of claiming success', async () => {
 		const { service } = createService();
 		registerTryout();
-		const registration = registerPresentation(async () => { throw new Error('preparation failed'); });
+		const registration = registerPresentation(async () => {
+			throw new Error('preparation failed');
+		});
 		await assert.rejects(service.run('test.tryout'), /preparation failed/);
 		registration.dispose();
-		registerPresentation(async () => ({ kind: 'ready', run: async () => { throw new Error('execution failed'); } }));
+		registerPresentation(async () => ({
+			kind: 'ready',
+			run: async () => {
+				throw new Error('execution failed');
+			}
+		}));
 		await assert.rejects(service.run('test.tryout'), /execution failed/);
 	});
 
 	test('round trips standard command links and accepts the existing encoded Markdown shape', () => {
-		assert.deepStrictEqual([
-			parseOnboardingTryoutUri(URI.parse(createOnboardingTryoutUri('test.tryout').toString())),
-			parseOnboardingTryoutUri(URI.parse(`command:${RUN_ONBOARDING_TRYOUT_COMMAND_ID}?%5B%22test.tryout%22%5D`)),
-			parseOnboardingTryoutUri(URI.parse('https://code.visualstudio.com/updates')),
-		], ['test.tryout', 'test.tryout', undefined]);
+		assert.deepStrictEqual(
+			[
+				parseOnboardingTryoutUri(URI.parse(createOnboardingTryoutUri('test.tryout').toString())),
+				parseOnboardingTryoutUri(URI.parse(`command:${RUN_ONBOARDING_TRYOUT_COMMAND_ID}?%5B%22test.tryout%22%5D`)),
+				parseOnboardingTryoutUri(URI.parse('https://code.visualstudio.com/updates'))
+			],
+			['test.tryout', 'test.tryout', undefined]
+		);
 	});
 
 	test('only accepts one bounded ID, not payloads or extra arguments', () => {
 		for (const args of [[], ['test.tryout', {}], [{}], [null], [1], [''], ['../file'], ['a'.repeat(129)]]) {
 			assert.throws(() => parseOnboardingTryoutArguments(args), /exactly one/);
 		}
-		assert.throws(() => parseOnboardingTryoutUri(URI.parse(`command:${RUN_ONBOARDING_TRYOUT_COMMAND_ID}?%7B%22id%22%3A%22test.tryout%22%7D`)), /exactly one/);
+		assert.throws(
+			() => parseOnboardingTryoutUri(URI.parse(`command:${RUN_ONBOARDING_TRYOUT_COMMAND_ID}?%7B%22id%22%3A%22test.tryout%22%7D`)),
+			/exactly one/
+		);
 	});
 });

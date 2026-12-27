@@ -20,7 +20,12 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { IUriIdentityService } from '../../../../platform/uriIdentity/common/uriIdentity.js';
 import { IWorkspaceContextService } from '../../../../platform/workspace/common/workspace.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { formatTestResultFailureEntries, ITestResultFailureEntry, ITestResultFailureMessageEntry, ITestResultStackFrameEntry } from '../../chat/common/attachments/chatVariableEntries.js';
+import {
+	formatTestResultFailureEntries,
+	ITestResultFailureEntry,
+	ITestResultFailureMessageEntry,
+	ITestResultStackFrameEntry
+} from '../../chat/common/attachments/chatVariableEntries.js';
 import {
 	CountTokensCallback,
 	ILanguageModelToolsService,
@@ -31,7 +36,7 @@ import {
 	IToolInvocationPreparationContext,
 	IToolResult,
 	ToolDataSource,
-	ToolProgress,
+	ToolProgress
 } from '../../chat/common/tools/languageModelToolsService.js';
 import { TestId } from './testId.js';
 import { FileCoverage, TestCoverage, getTotalCoveragePercent } from './testCoverage.js';
@@ -40,17 +45,22 @@ import { isFailedState } from './testingStates.js';
 import { ITestResult, LiveTestResult } from './testResult.js';
 import { ITestResultService } from './testResultService.js';
 import { ITestService, testsInFile, waitForTestToBeIdle } from './testService.js';
-import { DetailType, IncrementalTestCollectionItem, TestItemExpandState, TestMessageType, TestResultItem, TestResultState, TestRunProfileBitset } from './testTypes.js';
+import {
+	DetailType,
+	IncrementalTestCollectionItem,
+	TestItemExpandState,
+	TestMessageType,
+	TestResultItem,
+	TestResultState,
+	TestRunProfileBitset
+} from './testTypes.js';
 import { Position } from '../../../../editor/common/core/position.js';
 import { ITestProfileService } from './testProfileService.js';
 
 export class TestingChatAgentToolContribution extends Disposable implements IWorkbenchContribution {
 	public static readonly ID = 'workbench.contrib.testing.chatAgentTool';
 
-	constructor(
-		@IInstantiationService instantiationService: IInstantiationService,
-		@ILanguageModelToolsService toolsService: ILanguageModelToolsService,
-	) {
+	constructor(@IInstantiationService instantiationService: IInstantiationService, @ILanguageModelToolsService toolsService: ILanguageModelToolsService) {
 		super();
 		const runTestsTool = instantiationService.createInstance(RunTestTool);
 		this._register(toolsService.registerTool(RunTestTool.DEFINITION, runTestsTool));
@@ -64,20 +74,20 @@ export class TestingChatAgentToolContribution extends Disposable implements IWor
 
 export const enum TestRunMode {
 	Run = 'run',
-	Coverage = 'coverage',
+	Coverage = 'coverage'
 }
 
 const enum TestFileExistence {
 	Exists,
 	Missing,
-	CheckError,
+	CheckError
 }
 
 const enum TestDiscoveryState {
 	Pending,
 	Failed,
 	Completed,
-	Unknown,
+	Unknown
 }
 
 interface IRunTestToolParams {
@@ -107,7 +117,8 @@ export class RunTestTool implements IToolImpl {
 		toolReferenceName: 'runTests',
 		legacyToolReferenceFullNames: ['runTests'],
 		displayName: 'Run tests',
-		modelDescription: 'Run tests discovered by VS Code to execute tests or validate changes. Prefer focused file paths to avoid long runs. Set mode="coverage" to collect coverage, optionally focused with coverageFiles. If VS Code tests are unavailable or discovery is pending, use the repository\'s configured test command instead; do not repeatedly check the same paths.',
+		modelDescription:
+			'Run tests discovered by VS Code to execute tests or validate changes. Prefer focused file paths to avoid long runs. Set mode="coverage" to collect coverage, optionally focused with coverageFiles. If VS Code tests are unavailable or discovery is pending, use the repository\'s configured test command instead; do not repeatedly check the same paths.',
 		icon: Codicon.beaker,
 		inputSchema: {
 			type: 'object',
@@ -115,24 +126,26 @@ export class RunTestTool implements IToolImpl {
 				files: {
 					type: 'array',
 					items: { type: 'string' },
-					description: 'Absolute paths to the test files to run. If not provided, all test files will be run.',
+					description: 'Absolute paths to the test files to run. If not provided, all test files will be run.'
 				},
 				testNames: {
 					type: 'array',
 					items: { type: 'string' },
-					description: 'An array of test names to run. Depending on the context, test names defined in code may be strings or the names of functions or classes containing the test cases. If not provided, all tests in the files will be run.',
+					description:
+						'An array of test names to run. Depending on the context, test names defined in code may be strings or the names of functions or classes containing the test cases. If not provided, all tests in the files will be run.'
 				},
 				mode: {
 					type: 'string',
 					enum: [TestRunMode.Run, TestRunMode.Coverage],
-					description: 'Execution mode: "run" (default) runs tests normally, "coverage" collects coverage.',
+					description: 'Execution mode: "run" (default) runs tests normally, "coverage" collects coverage.'
 				},
 				coverageFiles: {
 					type: 'array',
 					items: { type: 'string' },
-					description: 'When mode="coverage": absolute file paths to include detailed coverage info for. If not provided, a file-level summary of all files with incomplete coverage is shown.'
+					description:
+						'When mode="coverage": absolute file paths to include detailed coverage info for. If not provided, a file-level summary of all files with incomplete coverage is shown.'
 				}
-			},
+			}
 		},
 		userDescription: localize('runTestTool.userDescription', 'Run unit tests (optionally with coverage)'),
 		source: ToolDataSource.Internal,
@@ -144,8 +157,8 @@ export class RunTestTool implements IToolImpl {
 			'enable_other_tool_copilot_findFiles',
 			'enable_other_tool_copilot_runTests',
 			'enable_other_tool_copilot_runTestsWithCoverage',
-			'enable_other_tool_testFailure',
-		],
+			'enable_other_tool_testFailure'
+		]
 	};
 
 	constructor(
@@ -154,8 +167,8 @@ export class RunTestTool implements IToolImpl {
 		@IWorkspaceContextService private readonly _workspaceContextService: IWorkspaceContextService,
 		@ITestResultService private readonly _testResultService: ITestResultService,
 		@ITestProfileService private readonly _testProfileService: ITestProfileService,
-		@IFileService private readonly _fileService: IFileService,
-	) { }
+		@IFileService private readonly _fileService: IFileService
+	) {}
 
 	async invoke(invocation: IToolInvocation, countTokens: CountTokensCallback, progress: ToolProgress, token: CancellationToken): Promise<IToolResult> {
 		if (token.isCancellationRequested) {
@@ -167,16 +180,17 @@ export class RunTestTool implements IToolImpl {
 			const message = localize(
 				'runTestTool.outsideWorkspace',
 				"The requested files are outside the open VS Code workspace (for example, in a worktree): {0}. Run the project's test command in your shell instead.",
-				outsideWorkspaceFiles.join(', '),
+				outsideWorkspaceFiles.join(', ')
 			);
 			return {
 				content: [{ kind: 'text', value: message }],
-				toolResultError: message,
+				toolResultError: message
 			};
 		}
-		const mode = (params.mode === TestRunMode.Coverage ? TestRunMode.Coverage : TestRunMode.Run);
-		let group = (mode === TestRunMode.Coverage ? TestRunProfileBitset.Coverage : TestRunProfileBitset.Run);
-		const coverageFiles = (mode === TestRunMode.Coverage ? (params.coverageFiles && params.coverageFiles.length ? params.coverageFiles : undefined) : undefined);
+		const mode = params.mode === TestRunMode.Coverage ? TestRunMode.Coverage : TestRunMode.Run;
+		let group = mode === TestRunMode.Coverage ? TestRunProfileBitset.Coverage : TestRunProfileBitset.Run;
+		const coverageFiles =
+			mode === TestRunMode.Coverage ? (params.coverageFiles && params.coverageFiles.length ? params.coverageFiles : undefined) : undefined;
 
 		const discovery = await this._discoverTests(params, progress, token);
 		if (token.isCancellationRequested) {
@@ -187,18 +201,29 @@ export class RunTestTool implements IToolImpl {
 		const requestedNames = [...new Set(params.testNames?.map(name => name.toLowerCase().trim()) ?? [])];
 		const diagnostics = [
 			this._formatDiscovery(discovery.files, discovery.errors),
-			this._formatUnmatchedNames(this._getUnmatchedNames(requestedNames, testCases)),
-		].filter(Boolean).join('\n');
+			this._formatUnmatchedNames(this._getUnmatchedNames(requestedNames, testCases))
+		]
+			.filter(Boolean)
+			.join('\n');
 		if (!testCases.length) {
 			const hasWorkspaceTests = [...this._testService.collection.rootItems].some(root => root.children.size > 0);
-			const message = !params.files?.length && !hasWorkspaceTests
-				? localize('runTestTool.noWorkspaceTests', "No tests are available to run through VS Code's test extensions in this workspace. No tests were run; this is not a passing test result.")
-				: params.testNames?.length && (!discovery.files.length || discovery.files.some(file => file.tests.length))
-					? localize('runTestTool.noNames', "No discovered VS Code tests matched the requested test names. The request has not been validated.")
-					: localize('runTestTool.noTests', "No VS Code tests matched the requested files. The request has not been validated.");
+			const message =
+				!params.files?.length && !hasWorkspaceTests
+					? localize(
+							'runTestTool.noWorkspaceTests',
+							"No tests are available to run through VS Code's test extensions in this workspace. No tests were run; this is not a passing test result."
+						)
+					: params.testNames?.length && (!discovery.files.length || discovery.files.some(file => file.tests.length))
+						? localize('runTestTool.noNames', 'No discovered VS Code tests matched the requested test names. The request has not been validated.')
+						: localize('runTestTool.noTests', 'No VS Code tests matched the requested files. The request has not been validated.');
 			return {
-				content: [{ kind: 'text', value: `${message}\n${diagnostics || localize('runTestTool.controllers', "Registered VS Code test controllers: {0}.", [...this._testService.getTestControllers()].length)}\n${this._getUnvalidatedGuidance()}` }],
-				toolResultError: message,
+				content: [
+					{
+						kind: 'text',
+						value: `${message}\n${diagnostics || localize('runTestTool.controllers', 'Registered VS Code test controllers: {0}.', [...this._testService.getTestControllers()].length)}\n${this._getUnvalidatedGuidance()}`
+					}
+				],
+				toolResultError: message
 			};
 		}
 
@@ -218,7 +243,7 @@ export class RunTestTool implements IToolImpl {
 			if (token.isCancellationRequested) {
 				return this._cancelledResult();
 			}
-			const message = localize('runTestTool.runnerError', "The test runner failed: {0}. The request has not been validated.", getErrorMessage(error));
+			const message = localize('runTestTool.runnerError', 'The test runner failed: {0}. The request has not been validated.', getErrorMessage(error));
 			return { content: [{ kind: 'text', value: `${message}\n${diagnostics}\n${this._getUnvalidatedGuidance()}` }], toolResultError: message };
 		}
 		if (token.isCancellationRequested) {
@@ -229,8 +254,13 @@ export class RunTestTool implements IToolImpl {
 		}
 		if (!result) {
 			return {
-				content: [{ kind: 'text', value: `${localize('runTestTool.noRun', "No test run was started. The request has not been validated.")}\n${diagnostics}\n${this._getUnvalidatedGuidance()}` }],
-				toolResultError: localize('runTestTool.noRunStarted', 'No test run was started. This may be an issue with your test runner or extension.'),
+				content: [
+					{
+						kind: 'text',
+						value: `${localize('runTestTool.noRun', 'No test run was started. The request has not been validated.')}\n${diagnostics}\n${this._getUnvalidatedGuidance()}`
+					}
+				],
+				toolResultError: localize('runTestTool.noRunStarted', 'No test run was started. This may be an issue with your test runner or extension.')
 			};
 		}
 
@@ -245,35 +275,58 @@ export class RunTestTool implements IToolImpl {
 			this._updateDiscoveryEvidence(file);
 		}
 		const unmatchedNames = this._getUnmatchedNames(requestedNames, testCases, result);
-		const finalDiagnostics = [
-			this._formatDiscovery(discovery.files, discovery.errors),
-			this._formatUnmatchedNames(unmatchedNames),
-		].filter(Boolean).join('\n');
+		const finalDiagnostics = [this._formatDiscovery(discovery.files, discovery.errors), this._formatUnmatchedNames(unmatchedNames)]
+			.filter(Boolean)
+			.join('\n');
 		const executed = result.counts[TestResultState.Passed] + result.counts[TestResultState.Failed] + result.counts[TestResultState.Errored];
 		if (executed === 0) {
-			const message = localize('runTestTool.noTestsExecuted', "The test run executed no tests ({0} skipped). This is not a passing test result. The request has not been validated.", result.counts[TestResultState.Skipped]);
-			const providerErrors = [...result.tests].flatMap(test => test.item.error ? [typeof test.item.error === 'string' ? test.item.error : test.item.error.value] : []);
+			const message = localize(
+				'runTestTool.noTestsExecuted',
+				'The test run executed no tests ({0} skipped). This is not a passing test result. The request has not been validated.',
+				result.counts[TestResultState.Skipped]
+			);
+			const providerErrors = [...result.tests].flatMap(test =>
+				test.item.error ? [typeof test.item.error === 'string' ? test.item.error : test.item.error.value] : []
+			);
 			const output = result.tasks.map(task => task.output.getRange(0, task.output.length).toString()).join('\n');
 			return {
-				content: [{ kind: 'text', value: [message, finalDiagnostics, ...providerErrors, output, this._getUnvalidatedGuidance()].filter(Boolean).join('\n') }],
-				toolResultError: message,
+				content: [
+					{ kind: 'text', value: [message, finalDiagnostics, ...providerErrors, output, this._getUnvalidatedGuidance()].filter(Boolean).join('\n') }
+				],
+				toolResultError: message
 			};
 		}
 
 		const summary = await buildTestRunSummary(result, mode, coverageFiles);
-		const incomplete = unmatchedNames.length > 0 || discovery.errors.length > 0 || discovery.files.some(file => file.existence !== TestFileExistence.Exists || !file.filtered.length || file.discovery === TestDiscoveryState.Pending || file.discovery === TestDiscoveryState.Failed);
-		const partialMessage = incomplete ? localize('runTestTool.partial', "Only the matched tests were run. The full request has not been validated.") : undefined;
-		const content = [{ kind: 'text', value: [summary, finalDiagnostics, partialMessage, incomplete ? this._getUnvalidatedGuidance() : undefined].filter(Boolean).join('\n') } as const];
+		const incomplete =
+			unmatchedNames.length > 0 ||
+			discovery.errors.length > 0 ||
+			discovery.files.some(
+				file =>
+					file.existence !== TestFileExistence.Exists ||
+					!file.filtered.length ||
+					file.discovery === TestDiscoveryState.Pending ||
+					file.discovery === TestDiscoveryState.Failed
+			);
+		const partialMessage = incomplete
+			? localize('runTestTool.partial', 'Only the matched tests were run. The full request has not been validated.')
+			: undefined;
+		const content = [
+			{
+				kind: 'text',
+				value: [summary, finalDiagnostics, partialMessage, incomplete ? this._getUnvalidatedGuidance() : undefined].filter(Boolean).join('\n')
+			} as const
+		];
 
 		return {
 			content: content as Mutable<IToolResult['content']>,
 			toolResultMessage: getTestProgressText(collectTestStateCounts(false, [result])),
-			toolResultError: partialMessage,
+			toolResultError: partialMessage
 		};
 	}
 
 	private _cancelledResult(): IToolResult {
-		const message = localize('runTestTool.invoke.cancelled', "Test run was cancelled. The request has not been validated.");
+		const message = localize('runTestTool.invoke.cancelled', 'Test run was cancelled. The request has not been validated.');
 		return { content: [{ kind: 'text', value: message }], toolResultMessage: message };
 	}
 
@@ -282,7 +335,9 @@ export class RunTestTool implements IToolImpl {
 			? firstWorkspaceFolder?.scheme === Schemas.vscodeRemote
 				? URI.from({ scheme: firstWorkspaceFolder.scheme, authority: firstWorkspaceFolder.authority, path: URI.file(filePath).path })
 				: URI.file(filePath)
-			: firstWorkspaceFolder ? URI.joinPath(firstWorkspaceFolder, filePath) : undefined;
+			: firstWorkspaceFolder
+				? URI.joinPath(firstWorkspaceFolder, filePath)
+				: undefined;
 		return uri ? this._uriIdentityService.asCanonicalUri(uri) : undefined;
 	}
 
@@ -298,7 +353,9 @@ export class RunTestTool implements IToolImpl {
 			if (!canonical) {
 				continue;
 			}
-			const inWorkspace = folders.some(folder => this._uriIdentityService.extUri.isEqualOrParent(canonical, this._uriIdentityService.asCanonicalUri(folder.uri)));
+			const inWorkspace = folders.some(folder =>
+				this._uriIdentityService.extUri.isEqualOrParent(canonical, this._uriIdentityService.asCanonicalUri(folder.uri))
+			);
 			if (!inWorkspace) {
 				outside.push(filePath);
 			}
@@ -308,8 +365,14 @@ export class RunTestTool implements IToolImpl {
 
 	private _getUnvalidatedGuidance(): string {
 		return [...this._testService.getTestControllers()].length === 0
-			? localize('runTestTool.discoveryUnavailable', "VS Code test discovery is unavailable without a registered test controller. Use the repository's configured test command instead of repeatedly checking the same paths.")
-			: localize('runTestTool.configuredCommand', "This does not establish that the workspace contains no tests. Use the repository's configured test command if one is defined; otherwise report that no tests could be run. Do not retry this tool unless discovery or configuration changes.");
+			? localize(
+					'runTestTool.discoveryUnavailable',
+					"VS Code test discovery is unavailable without a registered test controller. Use the repository's configured test command instead of repeatedly checking the same paths."
+				)
+			: localize(
+					'runTestTool.configuredCommand',
+					"This does not establish that the workspace contains no tests. Use the repository's configured test command if one is defined; otherwise report that no tests could be run. Do not retry this tool unless discovery or configuration changes."
+				);
 	}
 
 	/** Updates the UI progress as the test runs, resolving when the run is finished. */
@@ -321,29 +384,34 @@ export class RunTestTool implements IToolImpl {
 
 		const update = () => {
 			const counts = collectTestStateCounts(result.completedAt === undefined, [result]);
-			const text = !counts.isRunning && counts.runSoFar === 0
-				? localize('runTestTool.invoke.noTestsRun', "No tests were run.")
-				: getTestProgressText(counts);
+			const text =
+				!counts.isRunning && counts.runSoFar === 0 ? localize('runTestTool.invoke.noTestsRun', 'No tests were run.') : getTestProgressText(counts);
 			progress.report({ message: text, progress: counts.totalWillBeRun ? counts.runSoFar / counts.totalWillBeRun : undefined });
 		};
 
 		const throttler = store.add(new RunOnceScheduler(update, 500));
 
 		return new Promise<void>(resolve => {
-			store.add(result.onChange(() => {
-				if (!throttler.isScheduled()) {
-					throttler.schedule();
-				}
-			}));
+			store.add(
+				result.onChange(() => {
+					if (!throttler.isScheduled()) {
+						throttler.schedule();
+					}
+				})
+			);
 
-			store.add(token.onCancellationRequested(() => {
-				resolve();
-			}));
+			store.add(
+				token.onCancellationRequested(() => {
+					resolve();
+				})
+			);
 
-			store.add(Event.once(result.onComplete)(() => {
-				update();
-				resolve();
-			}));
+			store.add(
+				Event.once(result.onComplete)(() => {
+					update();
+					resolve();
+				})
+			);
 		}).finally(() => store.dispose());
 	}
 
@@ -353,7 +421,11 @@ export class RunTestTool implements IToolImpl {
 	 * test run to come in that contains one or more tasks and treat that as the
 	 * one we're looking for.
 	 */
-	private async _captureTestResult(testCases: IncrementalTestCollectionItem[], group: TestRunProfileBitset, token: CancellationToken): Promise<LiveTestResult | undefined> {
+	private async _captureTestResult(
+		testCases: IncrementalTestCollectionItem[],
+		group: TestRunProfileBitset,
+		token: CancellationToken
+	): Promise<LiveTestResult | undefined> {
 		if (token.isCancellationRequested) {
 			return undefined;
 		}
@@ -376,37 +448,50 @@ export class RunTestTool implements IToolImpl {
 					if (result.completedAt !== undefined) {
 						fallbackResult ??= result;
 					} else {
-						store.add(Event.once(result.onComplete)(() => { fallbackResult ??= result; }));
+						store.add(
+							Event.once(result.onComplete)(() => {
+								fallbackResult ??= result;
+							})
+						);
 					}
 				}
 			};
-			store.add(token.onCancellationRequested(() => {
-				if (startedResult) {
-					this._testService.cancelTestRun(startedResult.id);
-				}
-				finish(undefined);
-			}));
-			store.add(this._testResultService.onResultsChanged(ev => {
-				if (hasKey(ev, { started: true })) {
-					startedResult = ev.started;
-					observe(ev.started);
-				}
-			}));
+			store.add(
+				token.onCancellationRequested(() => {
+					if (startedResult) {
+						this._testService.cancelTestRun(startedResult.id);
+					}
+					finish(undefined);
+				})
+			);
+			store.add(
+				this._testResultService.onResultsChanged(ev => {
+					if (hasKey(ev, { started: true })) {
+						startedResult = ev.started;
+						observe(ev.started);
+					}
+				})
+			);
 
-			this._testService.runTests({
-				group,
-				tests: testCases,
-				preserveFocus: true,
-			}, token).then(result => {
-				if (!store.isDisposed) {
-					if (result instanceof LiveTestResult) {
-						observe(result);
-					}
+			this._testService
+				.runTests(
+					{
+						group,
+						tests: testCases,
+						preserveFocus: true
+					},
+					token
+				)
+				.then(result => {
 					if (!store.isDisposed) {
-						store.add(disposableTimeout(() => finish(fallbackResult), 5_000));
+						if (result instanceof LiveTestResult) {
+							observe(result);
+						}
+						if (!store.isDisposed) {
+							store.add(disposableTimeout(() => finish(fallbackResult), 5_000));
+						}
 					}
-				}
-			}, reject);
+				}, reject);
 		}).finally(() => store.dispose());
 	}
 
@@ -432,11 +517,16 @@ export class RunTestTool implements IToolImpl {
 	}
 
 	private _formatUnmatchedNames(names: readonly string[]): string {
-		return names.length ? localize('runTestTool.unmatchedNames', "Requested test names with no discovered or executed match: {0}.", names.join(', ')) : '';
+		return names.length ? localize('runTestTool.unmatchedNames', 'Requested test names with no discovered or executed match: {0}.', names.join(', ')) : '';
 	}
 
 	/** Filters the test files to individual test cases based on the provided parameters. */
-	private async _getTestCasesToRun(params: IRunTestToolParams, tests: IncrementalTestCollectionItem[], progress: ToolProgress, token: CancellationToken): Promise<IncrementalTestCollectionItem[]> {
+	private async _getTestCasesToRun(
+		params: IRunTestToolParams,
+		tests: IncrementalTestCollectionItem[],
+		progress: ToolProgress,
+		token: CancellationToken
+	): Promise<IncrementalTestCollectionItem[]> {
 		if (!params.testNames?.length) {
 			return tests;
 		}
@@ -460,12 +550,14 @@ export class RunTestTool implements IToolImpl {
 				await raceCancellationError(this._testService.collection.expand(test.item.extId, 1), token);
 			}
 			await this._waitForDiscovery(test, token);
-			await Promise.all([...test.children].map(async id => {
-				const item = this._testService.collection.getNodeById(id);
-				if (item) {
-					await doFilter(item);
-				}
-			}));
+			await Promise.all(
+				[...test.children].map(async id => {
+					const item = this._testService.collection.getNodeById(id);
+					if (item) {
+						await doFilter(item);
+					}
+				})
+			);
 		};
 
 		await Promise.all(tests.map(doFilter));
@@ -480,8 +572,14 @@ export class RunTestTool implements IToolImpl {
 		progress.report({ message: localize('runTestTool.invoke.filesProgress', 'Discovering tests...') });
 		const firstWorkspaceFolder = this._workspaceContextService.getWorkspace().folders.at(0)?.uri;
 		const files: IDiscoveredTestFile[] = (params.files ?? []).map(path => ({
-			path, uri: this._resolveFileUri(path, firstWorkspaceFolder),
-			existence: TestFileExistence.CheckError, tests: [], filtered: [], discovery: TestDiscoveryState.Unknown, errors: [], discoveryRoots: new Set(),
+			path,
+			uri: this._resolveFileUri(path, firstWorkspaceFolder),
+			existence: TestFileExistence.CheckError,
+			tests: [],
+			filtered: [],
+			discovery: TestDiscoveryState.Unknown,
+			errors: [],
+			discoveryRoots: new Set()
 		}));
 		const errors: string[] = [];
 		const rootExpansions = new Map<string, Promise<void>>();
@@ -490,7 +588,7 @@ export class RunTestTool implements IToolImpl {
 		try {
 			const checks = files.map(async file => {
 				if (!file.uri) {
-					file.checkError = localize('runTestTool.unresolvedPath', "A relative path cannot be resolved without a workspace folder.");
+					file.checkError = localize('runTestTool.unresolvedPath', 'A relative path cannot be resolved without a workspace folder.');
 					return;
 				}
 				try {
@@ -500,9 +598,12 @@ export class RunTestTool implements IToolImpl {
 					await raceCancellationError(this._fileService.stat(file.uri), discoveryToken.token);
 					file.existence = TestFileExistence.Exists;
 				} catch (error) {
-					file.existence = error instanceof Error && toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND ? TestFileExistence.Missing : TestFileExistence.CheckError;
+					file.existence =
+						error instanceof Error && toFileOperationResult(error) === FileOperationResult.FILE_NOT_FOUND
+							? TestFileExistence.Missing
+							: TestFileExistence.CheckError;
 					file.checkError = isCancellationError(error)
-						? localize('runTestTool.pathCheckPending', "The path check did not finish before discovery stopped.")
+						? localize('runTestTool.pathCheckPending', 'The path check did not finish before discovery stopped.')
 						: getErrorMessage(error);
 					if (isCancellationError(error)) {
 						file.discovery = TestDiscoveryState.Pending;
@@ -511,76 +612,87 @@ export class RunTestTool implements IToolImpl {
 			});
 
 			// Path checks and file selection must not block independently discovered matches.
-			await Promise.all([...checks, ...files.map(async file => {
-				if (!file.uri) {
-					return;
-				}
-				try {
-					if (discoveryToken.token.isCancellationRequested) {
-						throw new CancellationError();
+			await Promise.all([
+				...checks,
+				...files.map(async file => {
+					if (!file.uri) {
+						return;
 					}
-					if (![...this._testService.collection.getNodeByUrl(file.uri)].length) {
-						for (const root of this._testService.collection.rootItems) {
-							if (root.item.uri && !this._uriIdentityService.extUri.isEqualOrParent(file.uri, root.item.uri)) {
-								continue;
-							}
-							file.discoveryRoots.add(root.item.extId);
-							if (root.expand === TestItemExpandState.Expandable || root.expand === TestItemExpandState.BusyExpanding) {
-								let expansion = rootExpansions.get(root.item.extId);
-								if (!expansion) {
-									expansion = this._expandRoot(root, discoveryToken.token, rootErrors);
-									rootExpansions.set(root.item.extId, expansion);
+					try {
+						if (discoveryToken.token.isCancellationRequested) {
+							throw new CancellationError();
+						}
+						if (![...this._testService.collection.getNodeByUrl(file.uri)].length) {
+							for (const root of this._testService.collection.rootItems) {
+								if (root.item.uri && !this._uriIdentityService.extUri.isEqualOrParent(file.uri, root.item.uri)) {
+									continue;
 								}
-								await expansion;
+								file.discoveryRoots.add(root.item.extId);
+								if (root.expand === TestItemExpandState.Expandable || root.expand === TestItemExpandState.BusyExpanding) {
+									let expansion = rootExpansions.get(root.item.extId);
+									if (!expansion) {
+										expansion = this._expandRoot(root, discoveryToken.token, rootErrors);
+										rootExpansions.set(root.item.extId, expansion);
+									}
+									await expansion;
+								}
+								await this._waitForDiscovery(root, discoveryToken.token);
 							}
-							await this._waitForDiscovery(root, discoveryToken.token);
+						}
+						for await (const batch of testsInFile(this._testService, this._uriIdentityService, file.uri, true, false, discoveryToken.token)) {
+							file.tests.push(...batch);
+						}
+						for (const test of file.tests) {
+							await this._waitForDiscovery(test, discoveryToken.token);
+						}
+						file.filtered = await this._getTestCasesToRun(params, file.tests, progress, discoveryToken.token);
+					} catch (error) {
+						if (isCancellationError(error)) {
+							file.discovery = TestDiscoveryState.Pending;
+						} else {
+							file.errors.push(getErrorMessage(error));
 						}
 					}
-					for await (const batch of testsInFile(this._testService, this._uriIdentityService, file.uri, true, false, discoveryToken.token)) {
-						file.tests.push(...batch);
+					for (const rootId of file.discoveryRoots) {
+						const error = rootErrors.get(rootId);
+						if (!file.tests.length && error) {
+							file.errors.push(error);
+						}
 					}
-					for (const test of file.tests) {
-						await this._waitForDiscovery(test, discoveryToken.token);
-					}
-					file.filtered = await this._getTestCasesToRun(params, file.tests, progress, discoveryToken.token);
-				} catch (error) {
-					if (isCancellationError(error)) {
-						file.discovery = TestDiscoveryState.Pending;
-					} else {
-						file.errors.push(getErrorMessage(error));
-					}
-				}
-				for (const rootId of file.discoveryRoots) {
-					const error = rootErrors.get(rootId);
-					if (!file.tests.length && error) {
-						file.errors.push(error);
-					}
-				}
-				this._updateDiscoveryEvidence(file);
-			})]);
+					this._updateDiscoveryEvidence(file);
+				})
+			]);
 
 			if (files.length) {
 				tests = files.flatMap(file => file.filtered);
 			} else {
-				await Promise.all([...this._testService.collection.rootItems].map(async root => {
-					try {
-						if (root.expand === TestItemExpandState.Expandable || root.expand === TestItemExpandState.BusyExpanding) {
-							await this._expandRoot(root, discoveryToken.token, rootErrors);
+				await Promise.all(
+					[...this._testService.collection.rootItems].map(async root => {
+						try {
+							if (root.expand === TestItemExpandState.Expandable || root.expand === TestItemExpandState.BusyExpanding) {
+								await this._expandRoot(root, discoveryToken.token, rootErrors);
+							}
+							await this._waitForDiscovery(root, discoveryToken.token);
+							const error = rootErrors.get(root.item.extId) ?? root.item.error;
+							if (error) {
+								errors.push(typeof error === 'string' ? error : error.value);
+							}
+							if (root.children.size > 0) {
+								tests.push(...(await this._getTestCasesToRun(params, [root], progress, discoveryToken.token)));
+							}
+						} catch (error) {
+							errors.push(
+								isCancellationError(error)
+									? localize(
+											'runTestTool.controllerDiscoveryPending',
+											'VS Code test discovery is pending for controller {0}. The request has not been validated.',
+											root.controllerId
+										)
+									: getErrorMessage(error)
+							);
 						}
-						await this._waitForDiscovery(root, discoveryToken.token);
-						const error = rootErrors.get(root.item.extId) ?? root.item.error;
-						if (error) {
-							errors.push(typeof error === 'string' ? error : error.value);
-						}
-						if (root.children.size > 0) {
-							tests.push(...await this._getTestCasesToRun(params, [root], progress, discoveryToken.token));
-						}
-					} catch (error) {
-						errors.push(isCancellationError(error)
-							? localize('runTestTool.controllerDiscoveryPending', "VS Code test discovery is pending for controller {0}. The request has not been validated.", root.controllerId)
-							: getErrorMessage(error));
-					}
-				}));
+					})
+				);
 			}
 		} finally {
 			discoveryToken.cancel();
@@ -627,13 +739,19 @@ export class RunTestTool implements IToolImpl {
 		file.errors = [...new Set(file.errors)];
 		if (file.errors.length) {
 			file.discovery = TestDiscoveryState.Failed;
-		} else if (file.discovery === TestDiscoveryState.Pending || relevant.some(item => item.item.busy || item.expand === TestItemExpandState.BusyExpanding) || (!file.tests.length && this._testService.collection.busyProviders > 0)) {
+		} else if (
+			file.discovery === TestDiscoveryState.Pending ||
+			relevant.some(item => item.item.busy || item.expand === TestItemExpandState.BusyExpanding) ||
+			(!file.tests.length && this._testService.collection.busyProviders > 0)
+		) {
 			file.discovery = TestDiscoveryState.Pending;
 		} else {
 			const controllers = [...this._testService.getTestControllers()];
 			const roots = [...this._testService.collection.rootItems];
 			const rootsPublished = controllers.length > 0 && controllers.every(controller => roots.some(root => root.controllerId === controller.id));
-			const unresolvedContainers = [...this._testService.collection.all].some(item => !item.item.uri && item.expand !== TestItemExpandState.NotExpandable && item.expand !== TestItemExpandState.Expanded);
+			const unresolvedContainers = [...this._testService.collection.all].some(
+				item => !item.item.uri && item.expand !== TestItemExpandState.NotExpandable && item.expand !== TestItemExpandState.Expanded
+			);
 			file.discovery = file.tests.length || (rootsPublished && !unresolvedContainers) ? TestDiscoveryState.Completed : TestDiscoveryState.Unknown;
 		}
 	}
@@ -643,25 +761,31 @@ export class RunTestTool implements IToolImpl {
 			return '';
 		}
 		const states = {
-			[TestDiscoveryState.Pending]: localize('runTestTool.state.pending', "pending"),
-			[TestDiscoveryState.Failed]: localize('runTestTool.state.failed', "failed"),
-			[TestDiscoveryState.Completed]: localize('runTestTool.state.completed', "completed"),
-			[TestDiscoveryState.Unknown]: localize('runTestTool.state.unknown', "unknown"),
+			[TestDiscoveryState.Pending]: localize('runTestTool.state.pending', 'pending'),
+			[TestDiscoveryState.Failed]: localize('runTestTool.state.failed', 'failed'),
+			[TestDiscoveryState.Completed]: localize('runTestTool.state.completed', 'completed'),
+			[TestDiscoveryState.Unknown]: localize('runTestTool.state.unknown', 'unknown')
 		};
 		return [
-			localize('runTestTool.controllers', "Registered VS Code test controllers: {0}.", [...this._testService.getTestControllers()].length),
+			localize('runTestTool.controllers', 'Registered VS Code test controllers: {0}.', [...this._testService.getTestControllers()].length),
 			...files.flatMap(file => [
 				file.existence === TestFileExistence.Exists
-					? localize('runTestTool.pathExists', "{0}: path exists.", file.path)
+					? localize('runTestTool.pathExists', '{0}: path exists.', file.path)
 					: file.existence === TestFileExistence.Missing
-						? localize('runTestTool.pathMissing', "{0}: path is missing.", file.path)
-						: localize('runTestTool.pathCheckError', "{0}: path check error: {1}", file.path, file.checkError),
+						? localize('runTestTool.pathMissing', '{0}: path is missing.', file.path)
+						: localize('runTestTool.pathCheckError', '{0}: path check error: {1}', file.path, file.checkError),
 				file.tests.length
-					? localize('runTestTool.pathMatches', "Discovered test items matching this file: {0}; matching the requested test names: {1}; discovery: {2}.", file.tests.length, file.filtered.length, states[file.discovery])
-					: localize('runTestTool.pathNoMatch', "No discovered test items match this file; discovery: {0}.", states[file.discovery]),
-				...file.errors.map(error => localize('runTestTool.providerError', "Provider discovery error: {0}", error)),
+					? localize(
+							'runTestTool.pathMatches',
+							'Discovered test items matching this file: {0}; matching the requested test names: {1}; discovery: {2}.',
+							file.tests.length,
+							file.filtered.length,
+							states[file.discovery]
+						)
+					: localize('runTestTool.pathNoMatch', 'No discovered test items match this file; discovery: {0}.', states[file.discovery]),
+				...file.errors.map(error => localize('runTestTool.providerError', 'Provider discovery error: {0}', error))
 			]),
-			...errors,
+			...errors
 		].join('\n');
 	}
 
@@ -677,8 +801,8 @@ export class RunTestTool implements IToolImpl {
 				message: inFiles?.length
 					? new MarkdownString().appendMarkdown(localize('runTestTool.confirm.message', 'The model wants to run tests in {0}.', inFiles.join(', ')))
 					: localize('runTestTool.confirm.all', 'The model wants to run all tests.'),
-				allowAutoConfirm: true,
-			},
+				allowAutoConfirm: true
+			}
 		});
 	}
 }
@@ -690,11 +814,12 @@ export class TestFailureTool implements IToolImpl {
 		toolReferenceName: 'testFailure',
 		legacyToolReferenceFullNames: ['copilot_testFailure'],
 		displayName: localize('testFailureTool.displayName', 'Test failures'),
-		modelDescription: 'Includes test failure information in the prompt. Use this tool to get the details of test failures from the most recent test run. If there are no failures yet, suggest running tests first.',
+		modelDescription:
+			'Includes test failure information in the prompt. Use this tool to get the details of test failures from the most recent test run. If there are no failures yet, suggest running tests first.',
 		icon: Codicon.beaker,
 		inputSchema: {
 			type: 'object',
-			properties: {},
+			properties: {}
 		},
 		userDescription: localize('testFailureTool.userDescription', 'Include test failure information'),
 		source: ToolDataSource.Internal,
@@ -703,32 +828,30 @@ export class TestFailureTool implements IToolImpl {
 			'enable_other_tool_copilot_readFile',
 			'enable_other_tool_copilot_listDirectory',
 			'enable_other_tool_copilot_findFiles',
-			'enable_other_tool_copilot_runTests',
-		],
+			'enable_other_tool_copilot_runTests'
+		]
 	};
 
-	constructor(
-		@ITestResultService private readonly _testResultService: ITestResultService,
-	) { }
+	constructor(@ITestResultService private readonly _testResultService: ITestResultService) {}
 
 	async invoke(invocation: IToolInvocation, countTokens: CountTokensCallback, progress: ToolProgress, token: CancellationToken): Promise<IToolResult> {
 		const result = this._testResultService.results.find(r => r.tasks.length > 0);
 		if (!result) {
 			return {
-				content: [{ kind: 'text', value: 'No test failures were found yet, call the runTests tool to run tests and find failures.' }],
+				content: [{ kind: 'text', value: 'No test failures were found yet, call the runTests tool to run tests and find failures.' }]
 			};
 		}
 
 		const details = await getFailureDetails(result);
 		return {
-			content: [{ kind: 'text', value: details }],
+			content: [{ kind: 'text', value: details }]
 		};
 	}
 
 	prepareToolInvocation(context: IToolInvocationPreparationContext, token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		return Promise.resolve({
 			invocationMessage: localize('testFailureTool.invocation', 'Finding test failures'),
-			pastTenseMessage: localize('testFailureTool.pastTense', 'Found test failures'),
+			pastTenseMessage: localize('testFailureTool.pastTense', 'Found test failures')
 		});
 	}
 }
@@ -847,12 +970,14 @@ export async function getFileCoverageDetails(file: FileCoverage, path: string): 
 			str += 'uncovered functions: ' + uncoveredDeclarations.map(d => `${d.name}(L${d.line})`).join(', ') + '\n';
 		}
 		if (uncoveredBranches.length) {
-			str += 'uncovered branches: ' + uncoveredBranches.map(b => b.label ? `L${b.line}(${b.label})` : `L${b.line}`).join(', ') + '\n';
+			str += 'uncovered branches: ' + uncoveredBranches.map(b => (b.label ? `L${b.line}(${b.label})` : `L${b.line}`)).join(', ') + '\n';
 		}
 		if (uncoveredLines.length) {
 			str += 'uncovered lines: ' + mergeLineRanges(uncoveredLines) + '\n';
 		}
-	} catch { /* ignore - details not available */ }
+	} catch {
+		/* ignore - details not available */
+	}
 
 	str += '</coverage>\n';
 	return str;
@@ -874,7 +999,7 @@ export function mergeLineRanges(ranges: [number, number][]): string {
 			merged.push([start, end]);
 		}
 	}
-	return merged.map(([s, e]) => s === e ? `${s}` : `${s}-${e}`).join(', ');
+	return merged.map(([s, e]) => (s === e ? `${s}` : `${s}-${e}`)).join(', ');
 }
 
 /** Extracts structured failure entries from test result items. */
@@ -890,23 +1015,26 @@ export function extractTestFailureEntries(tests: Iterable<TestResultItem>): ITes
 		const messages: ITestResultFailureMessageEntry[] = [];
 		for (const task of failure.tasks) {
 			for (const message of task.messages.filter(m => m.type === TestMessageType.Error)) {
-				const stackTrace: ITestResultStackFrameEntry[] | undefined = message.stackTrace && message.stackTrace.length > 0
-					? message.stackTrace.slice(0, 10).map(frame => ({
-						label: frame.label,
-						...(frame.uri ? { uri: frame.uri } : {}),
-						...(frame.position ? { line: frame.position.lineNumber, column: frame.position.column } : {}),
-					}))
-					: undefined;
+				const stackTrace: ITestResultStackFrameEntry[] | undefined =
+					message.stackTrace && message.stackTrace.length > 0
+						? message.stackTrace.slice(0, 10).map(frame => ({
+								label: frame.label,
+								...(frame.uri ? { uri: frame.uri } : {}),
+								...(frame.position ? { line: frame.position.lineNumber, column: frame.position.column } : {})
+							}))
+						: undefined;
 				messages.push({
 					...(message.expected !== undefined && message.actual !== undefined
 						? { expected: message.expected, actual: message.actual }
 						: { message: typeof message.message === 'string' ? message.message : message.message.value }),
 					...(stackTrace ? { stackTrace } : {}),
-					...(message.location ? {
-						locationUri: message.location.uri,
-						locationLine: message.location.range.startLineNumber,
-						locationColumn: message.location.range.startColumn,
-					} : {}),
+					...(message.location
+						? {
+								locationUri: message.location.uri,
+								locationLine: message.location.range.startLineNumber,
+								locationColumn: message.location.range.startColumn
+							}
+						: {})
 				});
 			}
 		}
@@ -916,7 +1044,7 @@ export function extractTestFailureEntries(tests: Iterable<TestResultItem>): ITes
 			testPath: testPath.join(' > '),
 			...(failure.item.uri ? { uri: failure.item.uri } : {}),
 			...(failure.item.range ? { line: failure.item.range.startLineNumber, column: failure.item.range.startColumn } : {}),
-			messages,
+			messages
 		});
 	}
 	return failures;
@@ -944,6 +1072,6 @@ export async function getFailureDetails(result: ITestResult): Promise<string> {
 	return formatTestFailureDetails(
 		result.tests,
 		() => result.tasks.map(t => t.output.getRange(0, t.output.length).toString().trim()).join('\n'),
-		uri => uri.fsPath,
+		uri => uri.fsPath
 	);
 }

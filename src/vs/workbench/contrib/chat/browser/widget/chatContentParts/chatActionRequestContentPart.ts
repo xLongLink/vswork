@@ -24,7 +24,7 @@ const transparentButtonStyles: IButtonStyles = {
 	buttonSecondaryBorder: undefined,
 	buttonSecondaryForeground: undefined,
 	buttonSecondaryHoverBackground: undefined,
-	buttonSeparator: undefined,
+	buttonSeparator: undefined
 };
 
 /** Shared disclosure chrome for a feature-authored request with a separate agent-facing message. */
@@ -35,22 +35,31 @@ export class ChatActionRequestContentPart extends Disposable {
 	readonly onDidChangeExpansion = this.expansionChanged.event;
 
 	constructor(
-		options: { readonly title: string; readonly label: string; readonly source: string; readonly message: string; readonly timestamp?: number; readonly icon?: ThemeIcon },
-		@IHoverService hoverService: IHoverService,
+		options: {
+			readonly title: string;
+			readonly label: string;
+			readonly source: string;
+			readonly message: string;
+			readonly timestamp?: number;
+			readonly icon?: ThemeIcon;
+		},
+		@IHoverService hoverService: IHoverService
 	) {
 		super();
 		const card = dom.append(this.domNode, dom.$('.chat-action-request-card'));
 		const header = dom.append(card, dom.$('.chat-action-request-header'));
 		const handlePointerFocus = (button: Button) => {
-			this._register(dom.addDisposableListener(button.element, dom.EventType.POINTER_DOWN, event => {
-				if (event.pointerType !== 'mouse') {
-					this.domNode.classList.add('direct-pointer-input');
-					return;
-				}
-				this.domNode.classList.remove('direct-pointer-input');
-				event.preventDefault();
-				button.element.blur();
-			}));
+			this._register(
+				dom.addDisposableListener(button.element, dom.EventType.POINTER_DOWN, event => {
+					if (event.pointerType !== 'mouse') {
+						this.domNode.classList.add('direct-pointer-input');
+						return;
+					}
+					this.domNode.classList.remove('direct-pointer-input');
+					event.preventDefault();
+					button.element.blur();
+				})
+			);
 		};
 		const disclosure = this._register(new Button(header, { ...transparentButtonStyles, title: false }));
 		disclosure.element.classList.add('chat-action-request-disclosure');
@@ -80,23 +89,27 @@ export class ChatActionRequestContentPart extends Disposable {
 			messageButton = toggle;
 			toggle.element.classList.add('chat-action-request-message-toggle');
 			toggle.icon = Codicon.eye;
-			toggle.setAriaLabel(localize('chat.actionRequest.agentMessage', "Agent Message"));
+			toggle.setAriaLabel(localize('chat.actionRequest.agentMessage', 'Agent Message'));
 			toggle.element.tabIndex = -1;
 			toggle.checked = false;
 			handlePointerFocus(toggle);
 			let showingMessage = false;
-			this._register(hoverService.setupDelayedHover(toggle.element, () => ({
-				content: showingMessage
-					? localize('chat.actionRequest.showDetails', "Show Details")
-					: localize('chat.actionRequest.showAgentMessage', "Show Agent Message"),
-			})));
-			this._register(toggle.onDidClick(() => {
-				setExpanded(true);
-				showingMessage = !showingMessage;
-				this.domNode.classList.toggle('showing-agent-message', showingMessage);
-				toggle.checked = showingMessage;
-				this.expansionChanged.fire();
-			}));
+			this._register(
+				hoverService.setupDelayedHover(toggle.element, () => ({
+					content: showingMessage
+						? localize('chat.actionRequest.showDetails', 'Show Details')
+						: localize('chat.actionRequest.showAgentMessage', 'Show Agent Message')
+				}))
+			);
+			this._register(
+				toggle.onDidClick(() => {
+					setExpanded(true);
+					showingMessage = !showingMessage;
+					this.domNode.classList.toggle('showing-agent-message', showingMessage);
+					toggle.checked = showingMessage;
+					this.expansionChanged.fire();
+				})
+			);
 		}
 		const twistie = dom.append(header, dom.$('span.chat-action-request-twistie', { 'aria-hidden': 'true' }));
 		twistie.classList.add(...ThemeIcon.asClassNameArray(Codicon.chevronRightCompact));
@@ -109,11 +122,18 @@ export class ChatActionRequestContentPart extends Disposable {
 		const metadata = dom.append(this.domNode, dom.$('.chat-action-request-metadata'));
 		const timestamp = formatChatRequestTimestamp(options.timestamp);
 		if (timestamp) {
-			const time = dom.append(metadata, dom.$('time.chat-action-request-timestamp', {
-				datetime: timestamp.dateTime,
-				'aria-label': localize('chat.actionRequest.startedAt', "Started {0}", timestamp.fullText),
-				tabindex: 0,
-			}, timestamp.text));
+			const time = dom.append(
+				metadata,
+				dom.$(
+					'time.chat-action-request-timestamp',
+					{
+						datetime: timestamp.dateTime,
+						'aria-label': localize('chat.actionRequest.startedAt', 'Started {0}', timestamp.fullText),
+						tabindex: 0
+					},
+					timestamp.text
+				)
+			);
 			this._register(hoverService.setupDelayedHover(time, { content: timestamp.fullText }));
 			dom.append(metadata, dom.$('span', { 'aria-hidden': 'true' }, '\u2022'));
 		}

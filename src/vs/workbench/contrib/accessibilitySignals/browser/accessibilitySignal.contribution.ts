@@ -14,9 +14,12 @@ import { wrapInReloadableClass0 } from '../../../../platform/observable/common/w
 
 registerSingleton(IAccessibilitySignalService, AccessibilitySignalService, InstantiationType.Delayed);
 
-registerWorkbenchContribution2('EditorTextPropertySignalsContribution', wrapInReloadableClass0(() => EditorTextPropertySignalsContribution), WorkbenchPhase.AfterRestored);
+registerWorkbenchContribution2(
+	'EditorTextPropertySignalsContribution',
+	wrapInReloadableClass0(() => EditorTextPropertySignalsContribution),
+	WorkbenchPhase.AfterRestored
+);
 registerWorkbenchContribution2('AccessibilitySignalLineDebuggerContribution', AccessibilitySignalLineDebuggerContribution, WorkbenchPhase.AfterRestored);
 
 registerAction2(ShowSignalSoundHelp);
 registerAction2(ShowAccessibilityAnnouncementHelp);
-

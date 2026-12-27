@@ -19,7 +19,6 @@ import { ContributionEnablementState } from '../common/enablement.js';
  * disabled and is rendered as markdown with a theme icon prefix.
  */
 export class EnablementStatusWidget extends Disposable {
-
 	private readonly _renderDisposables = this._register(new MutableDisposable());
 
 	constructor(
@@ -29,12 +28,14 @@ export class EnablementStatusWidget extends Disposable {
 			disabledProfile: string;
 			disabledWorkspace: string;
 		},
-		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService,
+		@IMarkdownRendererService private readonly _markdownRendererService: IMarkdownRendererService
 	) {
 		super();
-		this._register(autorun(reader => {
-			this._render(enablement.read(reader));
-		}));
+		this._register(
+			autorun(reader => {
+				this._render(enablement.read(reader));
+			})
+		);
 	}
 
 	private _render(state: ContributionEnablementState): void {
@@ -63,6 +64,6 @@ export class EnablementStatusWidget extends Disposable {
 
 /** Default labels for plugin enablement status. */
 export const pluginEnablementLabels = {
-	disabledProfile: localize('pluginDisabled', "This plugin is disabled."),
-	disabledWorkspace: localize('pluginDisabledWorkspace', "This plugin is disabled for this workspace."),
+	disabledProfile: localize('pluginDisabled', 'This plugin is disabled.'),
+	disabledWorkspace: localize('pluginDisabledWorkspace', 'This plugin is disabled for this workspace.')
 };

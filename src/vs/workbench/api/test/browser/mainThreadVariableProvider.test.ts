@@ -20,25 +20,30 @@ suite('MainThreadNotebookKernelVariableProvider', function () {
 	let mainThreadKernels: TestMainThreadNotebookKernels;
 	let variables: (VariablesResult | variableGetter)[];
 
-	teardown(function () {
-	});
+	teardown(function () {});
 
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	setup(async function () {
-		const proxy = new class extends mock<ExtHostNotebookKernelsShape>() {
-			override async $provideVariables(handle: number, requestId: string, notebookUri: UriComponents, parentId: number | undefined, kind: 'named' | 'indexed', start: number, token: CancellationToken): Promise<void> {
+		const proxy = new (class extends mock<ExtHostNotebookKernelsShape>() {
+			override async $provideVariables(
+				handle: number,
+				requestId: string,
+				notebookUri: UriComponents,
+				parentId: number | undefined,
+				kind: 'named' | 'indexed',
+				start: number,
+				token: CancellationToken
+			): Promise<void> {
 				for (const variable of variables) {
 					if (token.isCancellationRequested) {
 						return;
 					}
-					const result = typeof variable === 'function'
-						? await variable()
-						: variable;
+					const result = typeof variable === 'function' ? await variable() : variable;
 					mainThreadKernels.instance.$receiveVariable(requestId, result);
 				}
 			}
-		};
+		})();
 		const extHostContext = SingleProxyRPCProtocol(proxy);
 		variables = [];
 		mainThreadKernels = store.add(new TestMainThreadNotebookKernels(extHostContext));
@@ -129,6 +134,6 @@ function createVariable(id: number) {
 		expression: `var${id}`,
 		hasNamedChildren: false,
 		indexedChildrenCount: 0,
-		extensionId: 'extension-id1',
+		extensionId: 'extension-id1'
 	};
 }

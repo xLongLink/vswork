@@ -14,10 +14,14 @@ import { IFileService } from '../../../files/common/files.js';
 import { TestInstantiationService } from '../../../instantiation/test/common/instantiationServiceMock.js';
 import { ILogService, NullLogService } from '../../../log/common/log.js';
 import { AgentNetworkDomainSettingId } from '../../../networkFilter/common/settings.js';
-import type { ISandboxDependencyStatus, } from '../../common/sandboxHelperService.js';
+import type { ISandboxDependencyStatus } from '../../common/sandboxHelperService.js';
 import { AgentSandboxEnabledValue, AgentSandboxSettingId, isTerminalSandboxSupported } from '../../common/settings.js';
 import { ITerminalSandboxEngineHost, ITerminalSandboxRuntimeInfo, TerminalSandboxEngine } from '../../common/terminalSandboxEngine.js';
-import { type ITerminalSandboxResolvedNetworkDomains, TerminalSandboxPrerequisiteCheck, TerminalSandboxPreCheckRemediation } from '../../common/terminalSandboxService.js';
+import {
+	type ITerminalSandboxResolvedNetworkDomains,
+	TerminalSandboxPrerequisiteCheck,
+	TerminalSandboxPreCheckRemediation
+} from '../../common/terminalSandboxService.js';
 
 suite('TerminalSandboxEngine', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
@@ -61,7 +65,7 @@ suite('TerminalSandboxEngine', () => {
 			createdFolders.push(uri.path);
 			return {};
 		}
-		async del(_uri: URI): Promise<void> { }
+		async del(_uri: URI): Promise<void> {}
 	}
 
 	function createHost(overrides: Partial<ITerminalSandboxEngineHost> = {}): ITerminalSandboxEngineHost & { rootsEmitter: Emitter<void> } {
@@ -69,7 +73,7 @@ suite('TerminalSandboxEngine', () => {
 		const defaultRuntime: ITerminalSandboxRuntimeInfo = {
 			appRoot: '/app',
 			execPath: '/app/node',
-			runAsNode: false,
+			runAsNode: false
 		};
 		const host: ITerminalSandboxEngineHost = {
 			getOS: () => Promise.resolve(OperatingSystem.Linux),
@@ -80,10 +84,11 @@ suite('TerminalSandboxEngine', () => {
 			getReadRoots: () => [],
 			getWriteRoots: () => [URI.file('/workspace')],
 			onDidChangeRoots: rootsEmitter.event,
-			checkSandboxDependencies: (): Promise<ISandboxDependencyStatus | undefined> => Promise.resolve({ bubblewrapInstalled: true, bubblewrapUsable: true, socatInstalled: true }),
-			getSandboxSetting: <T>(settingId: string): T | undefined => sandboxSettings.has(settingId) ? sandboxSettings.get(settingId) as T : undefined,
+			checkSandboxDependencies: (): Promise<ISandboxDependencyStatus | undefined> =>
+				Promise.resolve({ bubblewrapInstalled: true, bubblewrapUsable: true, socatInstalled: true }),
+			getSandboxSetting: <T>(settingId: string): T | undefined => (sandboxSettings.has(settingId) ? (sandboxSettings.get(settingId) as T) : undefined),
 			onDidChangeSandboxSettings: sandboxSettingsEmitter.event,
-			...overrides,
+			...overrides
 		};
 		return Object.assign(host, { rootsEmitter });
 	}
@@ -107,7 +112,7 @@ suite('TerminalSandboxEngine', () => {
 
 	test('runAsNode=true prefixes the wrapped command with ELECTRON_RUN_AS_NODE=1', async () => {
 		const host = createHost({
-			getRuntimeInfo: () => Promise.resolve({ appRoot: '/app', execPath: '/app/electron', runAsNode: true }),
+			getRuntimeInfo: () => Promise.resolve({ appRoot: '/app', execPath: '/app/electron', runAsNode: true })
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 		await engine.getSandboxConfigPath();
@@ -124,42 +129,52 @@ suite('TerminalSandboxEngine', () => {
 			setSandboxSetting(AgentSandboxSettingId.AgentSandboxAllowNetwork, true);
 			const host = createHost({
 				getOS: async () => OperatingSystem.Windows,
-				getRuntimeInfo: async () => { throw new Error('Windows must not resolve a sandbox runtime'); },
-				checkSandboxDependencies: async () => { throw new Error('Windows must not probe sandbox dependencies'); },
+				getRuntimeInfo: async () => {
+					throw new Error('Windows must not resolve a sandbox runtime');
+				},
+				checkSandboxDependencies: async () => {
+					throw new Error('Windows must not probe sandbox dependencies');
+				}
 			});
 			const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 
-			deepStrictEqual({
-				enabled: await engine.isEnabled(),
-				network: await engine.isSandboxAllowNetworkEnabled(),
-				configPath: await engine.getSandboxConfigPath(),
-				prerequisites: await engine.checkForSandboxingPrereqs(true),
-				wrapped: await engine.wrapCommand('curl https://example.com', false, 'pwsh'),
-				createdFiles: createFileCount,
-				createdFolders,
-			}, {
-				enabled: false,
-				network: false,
-				configPath: undefined,
-				prerequisites: { enabled: false, sandboxConfigPath: undefined, failedCheck: undefined },
-				wrapped: { command: 'curl https://example.com', isSandboxWrapped: false },
-				createdFiles: 0,
-				createdFolders: [],
-			});
+			deepStrictEqual(
+				{
+					enabled: await engine.isEnabled(),
+					network: await engine.isSandboxAllowNetworkEnabled(),
+					configPath: await engine.getSandboxConfigPath(),
+					prerequisites: await engine.checkForSandboxingPrereqs(true),
+					wrapped: await engine.wrapCommand('curl https://example.com', false, 'pwsh'),
+					createdFiles: createFileCount,
+					createdFolders
+				},
+				{
+					enabled: false,
+					network: false,
+					configPath: undefined,
+					prerequisites: { enabled: false, sandboxConfigPath: undefined, failedCheck: undefined },
+					wrapped: { command: 'curl https://example.com', isSandboxWrapped: false },
+					createdFiles: 0,
+					createdFolders: []
+				}
+			);
 		});
 	}
 
 	test('Local sandbox toggle support follows the execution OS', () => {
-		deepStrictEqual([
-			isTerminalSandboxSupported(OperatingSystem.Windows),
-			isTerminalSandboxSupported(OperatingSystem.Linux),
-			isTerminalSandboxSupported(OperatingSystem.Macintosh),
-		], [false, true, true]);
+		deepStrictEqual(
+			[
+				isTerminalSandboxSupported(OperatingSystem.Windows),
+				isTerminalSandboxSupported(OperatingSystem.Linux),
+				isTerminalSandboxSupported(OperatingSystem.Macintosh)
+			],
+			[false, true, true]
+		);
 	});
 
 	test('runAsNode=false omits the ELECTRON_RUN_AS_NODE=1 prefix', async () => {
 		const host = createHost({
-			getRuntimeInfo: () => Promise.resolve({ appRoot: '/app', execPath: '/app/node', runAsNode: false }),
+			getRuntimeInfo: () => Promise.resolve({ appRoot: '/app', execPath: '/app/node', runAsNode: false })
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 		await engine.getSandboxConfigPath();
@@ -177,7 +192,10 @@ suite('TerminalSandboxEngine', () => {
 
 		const wrapped = await engine.wrapCommand('echo hi');
 
-		ok(wrapped.command.includes(`/app/node_modules/@vscode/ripgrep-universal/bin/linux-${arch}`), `Expected ripgrep-universal platform-arch path in command. Actual: ${wrapped.command}`);
+		ok(
+			wrapped.command.includes(`/app/node_modules/@vscode/ripgrep-universal/bin/linux-${arch}`),
+			`Expected ripgrep-universal platform-arch path in command. Actual: ${wrapped.command}`
+		);
 	});
 
 	test('sandbox config enables PTY access by default on macOS', async () => {
@@ -202,43 +220,59 @@ suite('TerminalSandboxEngine', () => {
 	});
 
 	test('sandbox config includes host read roots without granting write access', async () => {
-		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost({
-			getReadRoots: () => [URI.file('/home/user/copilot-terminal-output')],
-		})));
+		const engine = store.add(
+			instantiationService.createInstance(
+				TerminalSandboxEngine,
+				createHost({
+					getReadRoots: () => [URI.file('/home/user/copilot-terminal-output')]
+				})
+			)
+		);
 
 		const configPath = await engine.getSandboxConfigPath();
 		ok(configPath, 'Config path should be defined');
 		const config = JSON.parse(createdFiles.get(configPath)!);
 
-		deepStrictEqual({
-			allowRead: config.filesystem.allowRead.includes('/home/user/copilot-terminal-output'),
-			allowWrite: config.filesystem.allowWrite.includes('/home/user/copilot-terminal-output'),
-		}, {
-			allowRead: true,
-			allowWrite: false,
-		});
+		deepStrictEqual(
+			{
+				allowRead: config.filesystem.allowRead.includes('/home/user/copilot-terminal-output'),
+				allowWrite: config.filesystem.allowWrite.includes('/home/user/copilot-terminal-output')
+			},
+			{
+				allowRead: true,
+				allowWrite: false
+			}
+		);
 	});
 
 	test('explicit runtime read paths do not grant the executable parent or portable storage', async () => {
 		const appRoot = '/home/user/portable-code/resources/app';
 		const executable = '/home/user/portable-code/code';
 		const runtimeData = '/home/user/portable-code/icudtl.dat';
-		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost({
-			getRuntimeInfo: async () => ({ appRoot, execPath: executable, readPaths: [appRoot, executable, runtimeData] }),
-		})));
+		const engine = store.add(
+			instantiationService.createInstance(
+				TerminalSandboxEngine,
+				createHost({
+					getRuntimeInfo: async () => ({ appRoot, execPath: executable, readPaths: [appRoot, executable, runtimeData] })
+				})
+			)
+		);
 		const configPath = await engine.getSandboxConfigPath();
 		ok(configPath);
 		const config = JSON.parse(createdFiles.get(configPath)!);
 
-		deepStrictEqual({
-			applicationReadPaths: config.filesystem.allowRead.filter((path: string) => path.startsWith('/home/user/portable-code')),
-			portableStorage: await engine.checkFileAccess('read', ['/home/user/portable-code/data/user-data/state.vscdb']),
-			applicationResources: await engine.checkFileAccess('read', [`${appRoot}/out/main.js`]),
-		}, {
-			applicationReadPaths: [appRoot, executable, runtimeData],
-			portableStorage: { allowed: false, denied: ['/home/user/portable-code/data/user-data/state.vscdb'] },
-			applicationResources: { allowed: true, denied: [] },
-		});
+		deepStrictEqual(
+			{
+				applicationReadPaths: config.filesystem.allowRead.filter((path: string) => path.startsWith('/home/user/portable-code')),
+				portableStorage: await engine.checkFileAccess('read', ['/home/user/portable-code/data/user-data/state.vscdb']),
+				applicationResources: await engine.checkFileAccess('read', [`${appRoot}/out/main.js`])
+			},
+			{
+				applicationReadPaths: [appRoot, executable, runtimeData],
+				portableStorage: { allowed: false, denied: ['/home/user/portable-code/data/user-data/state.vscdb'] },
+				applicationResources: { allowed: true, denied: [] }
+			}
+		);
 	});
 
 	test('sandbox config respects explicitly disabled PTY access on macOS', async () => {
@@ -258,8 +292,8 @@ suite('TerminalSandboxEngine', () => {
 		setSandboxSetting(AgentSandboxSettingId.AgentSandboxAdvancedRuntime, {
 			network: {
 				allowAllUnixSockets: true,
-				enabled: true,
-			},
+				enabled: true
+			}
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost()));
 
@@ -271,50 +305,58 @@ suite('TerminalSandboxEngine', () => {
 			allowedDomains: [],
 			deniedDomains: [],
 			enabled: false,
-			allowAllUnixSockets: true,
+			allowAllUnixSockets: true
 		});
 	});
 
 	for (const { name, os } of [
 		{ name: 'Linux', os: OperatingSystem.Linux },
-		{ name: 'macOS', os: OperatingSystem.Macintosh },
+		{ name: 'macOS', os: OperatingSystem.Macintosh }
 	]) {
 		test(`canonicalizes Unicode domain policies before writing the ${name} sandbox configuration`, async () => {
 			const allowedDomains = ['*.example.test', 'b\u00fccher.allowed.test', 'localhost', '127.0.0.1'];
 			const deniedDomains = ['*.b\u00fccher.example.test', 'b\u00fccher.example.test', '*.xn--bcher-kva.existing.test'];
 			setSandboxSetting(AgentNetworkDomainSettingId.AllowedNetworkDomains, allowedDomains);
 			setSandboxSetting(AgentNetworkDomainSettingId.DeniedNetworkDomains, deniedDomains);
-			const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost({
-				getOS: () => Promise.resolve(os),
-			})));
+			const engine = store.add(
+				instantiationService.createInstance(
+					TerminalSandboxEngine,
+					createHost({
+						getOS: () => Promise.resolve(os)
+					})
+				)
+			);
 
 			const wrapped = await engine.wrapCommand('node ./script.js');
 			const configPath = await engine.getSandboxConfigPath();
 			ok(configPath);
 			const config: { network: ITerminalSandboxResolvedNetworkDomains } = JSON.parse(createdFiles.get(configPath)!);
 
-			deepStrictEqual({
-				network: config.network,
-				resolvedDomains: engine.getResolvedNetworkDomains(),
-				isSandboxWrapped: wrapped.isSandboxWrapped,
-				requiresAllowNetworkConfirmation: wrapped.requiresAllowNetworkConfirmation,
-				configuredDomains: { allowedDomains, deniedDomains },
-			}, {
-				network: {
-					allowedDomains: ['*.example.test', 'xn--bcher-kva.allowed.test', 'localhost', '127.0.0.1'],
-					deniedDomains: ['*.xn--bcher-kva.example.test', 'xn--bcher-kva.example.test', '*.xn--bcher-kva.existing.test'],
+			deepStrictEqual(
+				{
+					network: config.network,
+					resolvedDomains: engine.getResolvedNetworkDomains(),
+					isSandboxWrapped: wrapped.isSandboxWrapped,
+					requiresAllowNetworkConfirmation: wrapped.requiresAllowNetworkConfirmation,
+					configuredDomains: { allowedDomains, deniedDomains }
 				},
-				resolvedDomains: {
-					allowedDomains: ['*.example.test', 'xn--bcher-kva.allowed.test', 'localhost', '127.0.0.1'],
-					deniedDomains: ['*.xn--bcher-kva.example.test', 'xn--bcher-kva.example.test', '*.xn--bcher-kva.existing.test'],
-				},
-				isSandboxWrapped: true,
-				requiresAllowNetworkConfirmation: undefined,
-				configuredDomains: {
-					allowedDomains: ['*.example.test', 'b\u00fccher.allowed.test', 'localhost', '127.0.0.1'],
-					deniedDomains: ['*.b\u00fccher.example.test', 'b\u00fccher.example.test', '*.xn--bcher-kva.existing.test'],
-				},
-			});
+				{
+					network: {
+						allowedDomains: ['*.example.test', 'xn--bcher-kva.allowed.test', 'localhost', '127.0.0.1'],
+						deniedDomains: ['*.xn--bcher-kva.example.test', 'xn--bcher-kva.example.test', '*.xn--bcher-kva.existing.test']
+					},
+					resolvedDomains: {
+						allowedDomains: ['*.example.test', 'xn--bcher-kva.allowed.test', 'localhost', '127.0.0.1'],
+						deniedDomains: ['*.xn--bcher-kva.example.test', 'xn--bcher-kva.example.test', '*.xn--bcher-kva.existing.test']
+					},
+					isSandboxWrapped: true,
+					requiresAllowNetworkConfirmation: undefined,
+					configuredDomains: {
+						allowedDomains: ['*.example.test', 'b\u00fccher.allowed.test', 'localhost', '127.0.0.1'],
+						deniedDomains: ['*.b\u00fccher.example.test', 'b\u00fccher.example.test', '*.xn--bcher-kva.existing.test']
+					}
+				}
+			);
 		});
 	}
 
@@ -332,19 +374,22 @@ suite('TerminalSandboxEngine', () => {
 			ok(configPath);
 			const config: { network: ITerminalSandboxResolvedNetworkDomains } = JSON.parse(createdFiles.get(configPath)!);
 
-			deepStrictEqual({
-				resolvedDomains,
-				network: config.network,
-				isSandboxWrapped: wrapped.isSandboxWrapped,
-				requiresAllowNetworkConfirmation: wrapped.requiresAllowNetworkConfirmation,
-				warningLogged: warn.calledWith(`TerminalSandboxEngine: Cannot normalize a domain pattern in ${settingId}; blocking all network access.`),
-			}, {
-				resolvedDomains: { allowedDomains: [], deniedDomains: [] },
-				network: { allowedDomains: [], deniedDomains: [] },
-				isSandboxWrapped: true,
-				requiresAllowNetworkConfirmation: undefined,
-				warningLogged: true,
-			});
+			deepStrictEqual(
+				{
+					resolvedDomains,
+					network: config.network,
+					isSandboxWrapped: wrapped.isSandboxWrapped,
+					requiresAllowNetworkConfirmation: wrapped.requiresAllowNetworkConfirmation,
+					warningLogged: warn.calledWith(`TerminalSandboxEngine: Cannot normalize a domain pattern in ${settingId}; blocking all network access.`)
+				},
+				{
+					resolvedDomains: { allowedDomains: [], deniedDomains: [] },
+					network: { allowedDomains: [], deniedDomains: [] },
+					isSandboxWrapped: true,
+					requiresAllowNetworkConfirmation: undefined,
+					warningLogged: true
+				}
+			);
 		});
 	}
 
@@ -360,23 +405,26 @@ suite('TerminalSandboxEngine', () => {
 		const wrapped = await engine.wrapCommand('echo offline');
 		const correctedConfig: { network: ITerminalSandboxResolvedNetworkDomains } = JSON.parse(createdFiles.get(configPath)!);
 
-		deepStrictEqual({
-			invalidNetwork: invalidConfig.network,
-			correctedNetwork: correctedConfig.network,
-			resolvedDomains: engine.getResolvedNetworkDomains(),
-			isSandboxWrapped: wrapped.isSandboxWrapped,
-		}, {
-			invalidNetwork: { allowedDomains: [], deniedDomains: [] },
-			correctedNetwork: {
-				allowedDomains: ['*.example.test'],
-				deniedDomains: ['*.xn--bcher-kva.example.test'],
+		deepStrictEqual(
+			{
+				invalidNetwork: invalidConfig.network,
+				correctedNetwork: correctedConfig.network,
+				resolvedDomains: engine.getResolvedNetworkDomains(),
+				isSandboxWrapped: wrapped.isSandboxWrapped
 			},
-			resolvedDomains: {
-				allowedDomains: ['*.example.test'],
-				deniedDomains: ['*.xn--bcher-kva.example.test'],
-			},
-			isSandboxWrapped: true,
-		});
+			{
+				invalidNetwork: { allowedDomains: [], deniedDomains: [] },
+				correctedNetwork: {
+					allowedDomains: ['*.example.test'],
+					deniedDomains: ['*.xn--bcher-kva.example.test']
+				},
+				resolvedDomains: {
+					allowedDomains: ['*.example.test'],
+					deniedDomains: ['*.xn--bcher-kva.example.test']
+				},
+				isSandboxWrapped: true
+			}
+		);
 	});
 
 	test('requestAllowNetwork keeps the command sandboxed and refreshes its network config', async () => {
@@ -447,7 +495,7 @@ suite('TerminalSandboxEngine', () => {
 		const commands = [
 			'curl https://x.b\u00fccher.example.test/private',
 			'curl https://x.xn--bcher-kva.example.test/private',
-			'curl https://x.allowed.example.test/private',
+			'curl https://x.allowed.example.test/private'
 		];
 		const results = [];
 		for (const command of commands) {
@@ -456,7 +504,7 @@ suite('TerminalSandboxEngine', () => {
 				isSandboxWrapped: wrapped.isSandboxWrapped,
 				requiresAllowNetworkConfirmation: wrapped.requiresAllowNetworkConfirmation,
 				blockedDomains: wrapped.blockedDomains,
-				deniedDomains: wrapped.deniedDomains,
+				deniedDomains: wrapped.deniedDomains
 			});
 		}
 
@@ -465,27 +513,27 @@ suite('TerminalSandboxEngine', () => {
 				isSandboxWrapped: true,
 				requiresAllowNetworkConfirmation: true,
 				blockedDomains: ['x.xn--bcher-kva.example.test'],
-				deniedDomains: ['x.xn--bcher-kva.example.test'],
+				deniedDomains: ['x.xn--bcher-kva.example.test']
 			},
 			{
 				isSandboxWrapped: true,
 				requiresAllowNetworkConfirmation: true,
 				blockedDomains: ['x.xn--bcher-kva.example.test'],
-				deniedDomains: ['x.xn--bcher-kva.example.test'],
+				deniedDomains: ['x.xn--bcher-kva.example.test']
 			},
 			{
 				isSandboxWrapped: true,
 				requiresAllowNetworkConfirmation: undefined,
 				blockedDomains: undefined,
-				deniedDomains: undefined,
-			},
+				deniedDomains: undefined
+			}
 		]);
 	});
 
 	test('onDidChangeRoots triggers a sandbox config rewrite on the next wrap', async () => {
 		let writeRoots: URI[] = [URI.file('/workspace-a')];
 		const host = createHost({
-			getWriteRoots: () => writeRoots,
+			getWriteRoots: () => writeRoots
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 		await engine.getSandboxConfigPath();
@@ -496,7 +544,10 @@ suite('TerminalSandboxEngine', () => {
 		host.rootsEmitter.fire();
 		await engine.wrapCommand('echo b');
 
-		ok(createFileCount > initialWriteCount, `Expected sandbox config to be rewritten after onDidChangeRoots (initial=${initialWriteCount}, after=${createFileCount})`);
+		ok(
+			createFileCount > initialWriteCount,
+			`Expected sandbox config to be rewritten after onDidChangeRoots (initial=${initialWriteCount}, after=${createFileCount})`
+		);
 		const configPath = await engine.getSandboxConfigPath();
 		ok(configPath, 'Config path should be defined');
 		const config = JSON.parse(createdFiles.get(configPath!)!);
@@ -506,9 +557,14 @@ suite('TerminalSandboxEngine', () => {
 
 	test('always denies reads of the sandbox config file on Linux and macOS', async () => {
 		for (const os of [OperatingSystem.Linux, OperatingSystem.Macintosh]) {
-			const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost({
-				getOS: () => Promise.resolve(os),
-			})));
+			const engine = store.add(
+				instantiationService.createInstance(
+					TerminalSandboxEngine,
+					createHost({
+						getOS: () => Promise.resolve(os)
+					})
+				)
+			);
 
 			const configPath = await engine.getSandboxConfigPath();
 			ok(configPath, 'Config path should be defined');
@@ -516,15 +572,18 @@ suite('TerminalSandboxEngine', () => {
 			ok(tempDirPath, 'Temp dir path should be defined');
 			const config = JSON.parse(createdFiles.get(configPath)!);
 
-			deepStrictEqual({
-				denyRead: config.filesystem.denyRead.includes(configPath),
-				configAllowWrite: config.filesystem.allowWrite.includes(configPath),
-				tempDirAllowWrite: config.filesystem.allowWrite.includes(tempDirPath),
-			}, {
-				denyRead: true,
-				configAllowWrite: false,
-				tempDirAllowWrite: true,
-			});
+			deepStrictEqual(
+				{
+					denyRead: config.filesystem.denyRead.includes(configPath),
+					configAllowWrite: config.filesystem.allowWrite.includes(configPath),
+					tempDirAllowWrite: config.filesystem.allowWrite.includes(tempDirPath)
+				},
+				{
+					denyRead: true,
+					configAllowWrite: false,
+					tempDirAllowWrite: true
+				}
+			);
 		}
 	});
 
@@ -533,7 +592,7 @@ suite('TerminalSandboxEngine', () => {
 			allowRead: ['~/read-link'],
 			allowWrite: ['/write-link'],
 			denyRead: ['~/deny-read-link'],
-			denyWrite: ['/deny-write-link'],
+			denyWrite: ['/deny-write-link']
 		});
 		fileService.setRealpath('/workspace-link', '/real/workspace');
 		fileService.setRealpath('/write-link', '/real/write');
@@ -542,7 +601,7 @@ suite('TerminalSandboxEngine', () => {
 		fileService.setRealpath('/deny-write-link', '/real/deny-write');
 		fileService.setRealpath('/home/user/.gnupg', '/real/gnupg');
 		const host = createHost({
-			getWriteRoots: () => [URI.file('/workspace-link')],
+			getWriteRoots: () => [URI.file('/workspace-link')]
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 
@@ -572,10 +631,10 @@ suite('TerminalSandboxEngine', () => {
 			allowRead: ['~/read-plain'],
 			allowWrite: ['/write-plain'],
 			denyRead: ['~/deny-read-plain'],
-			denyWrite: ['/deny-write-plain'],
+			denyWrite: ['/deny-write-plain']
 		});
 		const host = createHost({
-			getWriteRoots: () => [URI.file('/workspace-plain')],
+			getWriteRoots: () => [URI.file('/workspace-plain')]
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 
@@ -592,7 +651,7 @@ suite('TerminalSandboxEngine', () => {
 	test('checkFileAccess validates write paths against allowWrite and denyWrite on Linux', async () => {
 		setSandboxSetting(AgentSandboxSettingId.AgentSandboxLinuxFileSystem, {
 			allowWrite: ['/configured/write', '/glob/**/*.ts'],
-			denyWrite: ['/workspace/blocked'],
+			denyWrite: ['/workspace/blocked']
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost()));
 
@@ -601,19 +660,19 @@ suite('TerminalSandboxEngine', () => {
 			'/configured/write/file.txt',
 			'/glob/nested/file.ts',
 			'/outside/file.txt',
-			'/workspace/blocked/file.txt',
+			'/workspace/blocked/file.txt'
 		]);
 
 		deepStrictEqual(result, {
 			allowed: false,
-			denied: ['/outside/file.txt', '/workspace/blocked/file.txt'],
+			denied: ['/outside/file.txt', '/workspace/blocked/file.txt']
 		});
 	});
 
 	test('checkFileAccess validates read paths against denyRead and allowRead on Linux', async () => {
 		setSandboxSetting(AgentSandboxSettingId.AgentSandboxLinuxFileSystem, {
 			allowRead: ['~/.allowed-read'],
-			allowWrite: ['~/.allowed-write'],
+			allowWrite: ['~/.allowed-write']
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost()));
 
@@ -621,25 +680,25 @@ suite('TerminalSandboxEngine', () => {
 			'/home/user/private.txt',
 			'/home/user/.allowed-read/config.json',
 			'/home/user/.allowed-write/file.txt',
-			'/etc/hosts',
+			'/etc/hosts'
 		]);
 
 		deepStrictEqual(result, {
 			allowed: false,
-			denied: ['/home/user/private.txt'],
+			denied: ['/home/user/private.txt']
 		});
 	});
 
 	test('checkFileAccess preserves symlink source and target permissions on Linux', async () => {
 		setSandboxSetting(AgentSandboxSettingId.AgentSandboxLinuxFileSystem, {
-			allowWrite: ['/write-link'],
+			allowWrite: ['/write-link']
 		});
 		fileService.setRealpath('/write-link', '/real/write');
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost()));
 
 		deepStrictEqual(await engine.checkFileAccess('write', ['/write-link/file.txt', '/real/write/file.txt']), {
 			allowed: true,
-			denied: [],
+			denied: []
 		});
 	});
 
@@ -666,7 +725,7 @@ suite('TerminalSandboxEngine', () => {
 		deepStrictEqual(await engine.checkForSandboxingPrereqs(false, { isDefaultApprovalPermissionEnabled: false }), {
 			enabled: false,
 			sandboxConfigPath: undefined,
-			failedCheck: undefined,
+			failedCheck: undefined
 		});
 
 		strictEqual(createFileCount, 0, 'Disabled sandbox precheck should not create sandbox config files');
@@ -675,15 +734,21 @@ suite('TerminalSandboxEngine', () => {
 	test('uses OS-specific filesystem absolute path detection', async () => {
 		const linuxEngine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost()));
 		await linuxEngine.getOS();
-		const isLinuxAbsolutePath = (linuxEngine as unknown as { _isAbsoluteFileSystemPath(path: string): boolean })._isAbsoluteFileSystemPath.bind(linuxEngine);
+		const isLinuxAbsolutePath = (linuxEngine as unknown as { _isAbsoluteFileSystemPath(path: string): boolean })._isAbsoluteFileSystemPath.bind(
+			linuxEngine
+		);
 
 		strictEqual(isLinuxAbsolutePath('/home/user'), true);
 		strictEqual(isLinuxAbsolutePath('relative/path'), false);
 		strictEqual(isLinuxAbsolutePath('C:\\Users\\user'), false);
 
-		const windowsEngine = store.add(instantiationService.createInstance(TerminalSandboxEngine, createHost({ getOS: () => Promise.resolve(OperatingSystem.Windows) })));
+		const windowsEngine = store.add(
+			instantiationService.createInstance(TerminalSandboxEngine, createHost({ getOS: () => Promise.resolve(OperatingSystem.Windows) }))
+		);
 		await windowsEngine.getOS();
-		const isWindowsAbsolutePath = (windowsEngine as unknown as { _isAbsoluteFileSystemPath(path: string): boolean })._isAbsoluteFileSystemPath.bind(windowsEngine);
+		const isWindowsAbsolutePath = (windowsEngine as unknown as { _isAbsoluteFileSystemPath(path: string): boolean })._isAbsoluteFileSystemPath.bind(
+			windowsEngine
+		);
 
 		strictEqual(isWindowsAbsolutePath('/Users/user'), true);
 		strictEqual(isWindowsAbsolutePath('C:\\Users\\user'), true);
@@ -693,9 +758,14 @@ suite('TerminalSandboxEngine', () => {
 	});
 
 	test('checkForSandboxingPrereqs reports missing dependencies', async () => {
-		let status: ISandboxDependencyStatus = { bubblewrapInstalled: false, bubblewrapUsable: false, socatInstalled: true, dependencyInstallCommand: 'sudo pacman -S --needed --noconfirm' };
+		let status: ISandboxDependencyStatus = {
+			bubblewrapInstalled: false,
+			bubblewrapUsable: false,
+			socatInstalled: true,
+			dependencyInstallCommand: 'sudo pacman -S --needed --noconfirm'
+		};
 		const host = createHost({
-			checkSandboxDependencies: () => Promise.resolve(status),
+			checkSandboxDependencies: () => Promise.resolve(status)
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 
@@ -717,7 +787,7 @@ suite('TerminalSandboxEngine', () => {
 			checkSandboxDependencies: () => {
 				callCount++;
 				return Promise.resolve(status);
-			},
+			}
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 
@@ -740,13 +810,14 @@ suite('TerminalSandboxEngine', () => {
 
 	test('checkForSandboxingPrereqs reports remediation when bubblewrap is unusable', async () => {
 		const host = createHost({
-			checkSandboxDependencies: () => Promise.resolve({
-				bubblewrapInstalled: true,
-				bubblewrapUsable: false,
-				bubblewrapError: 'Creating new namespace failed',
-				socatInstalled: true,
-				apparmorRestrictsUnprivilegedUserNamespaces: true,
-			}),
+			checkSandboxDependencies: () =>
+				Promise.resolve({
+					bubblewrapInstalled: true,
+					bubblewrapUsable: false,
+					bubblewrapError: 'Creating new namespace failed',
+					socatInstalled: true,
+					apparmorRestrictsUnprivilegedUserNamespaces: true
+				})
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 
@@ -761,12 +832,13 @@ suite('TerminalSandboxEngine', () => {
 	test('checkForSandboxingPrereqs enables weaker nested sandbox when AppArmor is not restricting user namespaces', async () => {
 		setSandboxSetting(AgentSandboxSettingId.AgentSandboxAdvancedRuntime, { allowPty: false });
 		const host = createHost({
-			checkSandboxDependencies: () => Promise.resolve({
-				bubblewrapInstalled: true,
-				bubblewrapUsable: false,
-				socatInstalled: true,
-				apparmorRestrictsUnprivilegedUserNamespaces: false,
-			}),
+			checkSandboxDependencies: () =>
+				Promise.resolve({
+					bubblewrapInstalled: true,
+					bubblewrapUsable: false,
+					socatInstalled: true,
+					apparmorRestrictsUnprivilegedUserNamespaces: false
+				})
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 
@@ -781,12 +853,13 @@ suite('TerminalSandboxEngine', () => {
 
 	test('checkForSandboxingPrereqs enables weaker nested sandbox after AppArmor remediation does not fix bubblewrap', async () => {
 		const host = createHost({
-			checkSandboxDependencies: () => Promise.resolve({
-				bubblewrapInstalled: true,
-				bubblewrapUsable: false,
-				socatInstalled: true,
-				apparmorRestrictsUnprivilegedUserNamespaces: true,
-			}),
+			checkSandboxDependencies: () =>
+				Promise.resolve({
+					bubblewrapInstalled: true,
+					bubblewrapUsable: false,
+					socatInstalled: true,
+					apparmorRestrictsUnprivilegedUserNamespaces: true
+				})
 		});
 		const engine = store.add(instantiationService.createInstance(TerminalSandboxEngine, host));
 
@@ -798,5 +871,4 @@ suite('TerminalSandboxEngine', () => {
 		strictEqual(afterRemediation.failedCheck, undefined);
 		strictEqual(config.enableWeakerNestedSandbox, true);
 	});
-
 });

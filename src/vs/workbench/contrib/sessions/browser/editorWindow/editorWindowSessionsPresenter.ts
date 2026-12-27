@@ -91,12 +91,9 @@ export interface IEditorWindowSessionsPresenterService {
 
 /** The Chat view, whose host shows one chat at a time, as presenter of the sessions of an editor window. */
 class ChatViewSessionsPresenter implements IEditorWindowSessionsPresenter {
-
 	readonly activeChat: IObservable<IEditorWindowPresentedChat | undefined> = constObservable(undefined);
 
-	constructor(
-		private readonly _chatViewHostService: IChatViewHostService,
-	) { }
+	constructor(private readonly _chatViewHostService: IChatViewHostService) {}
 
 	async openChat(session: ISession, chatResource: URI | undefined, options?: IEditorWindowPresenterOpenOptions): Promise<void> {
 		await this._chatViewHostService.openSession(chatResource ?? session.mainChat.get().resource, { preserveFocus: options?.preserveFocus });
@@ -108,7 +105,15 @@ class ChatViewSessionsPresenter implements IEditorWindowSessionsPresenter {
 	 * such as the one of its sessions list, is aimed at `target`.
 	 */
 	async openComposer(target: INewSessionTarget | undefined, options?: IEditorWindowPresenterOpenOptions): Promise<void> {
-		const aimed = target && { folder: target.folderUri, providerId: target.providerId, sessionType: target.sessionTypeId, modelId: target.modelId, modeId: target.modeId, requireDevContainer: target.requireDevContainer, ...(target.noWorkspace ? { noWorkspace: true } : {}) };
+		const aimed = target && {
+			folder: target.folderUri,
+			providerId: target.providerId,
+			sessionType: target.sessionTypeId,
+			modelId: target.modelId,
+			modeId: target.modeId,
+			requireDevContainer: target.requireDevContainer,
+			...(target.noWorkspace ? { noWorkspace: true } : {})
+		};
 		await this._chatViewHostService.newChat(aimed, { ownChat: true, preserveFocus: options?.preserveFocus });
 	}
 
@@ -129,7 +134,6 @@ class ChatViewSessionsPresenter implements IEditorWindowSessionsPresenter {
 }
 
 export class EditorWindowSessionsPresenterService extends Disposable implements IEditorWindowSessionsPresenterService {
-
 	declare readonly _serviceBrand: undefined;
 
 	/** One per registration, also of the same presenter or holder: each is removed by its own disposal only. */
@@ -137,18 +141,17 @@ export class EditorWindowSessionsPresenterService extends Disposable implements 
 	readonly presenter: IObservable<IEditorWindowSessionsPresenter>;
 	private readonly _composerHolders = new Set<{ readonly holder: IEditorWindowComposerHolder }>();
 
-	constructor(
-		@IChatViewHostService chatViewHostService: IChatViewHostService,
-		@IAgentsViewProvidersService providers: IAgentsViewProvidersService,
-	) {
+	constructor(@IChatViewHostService chatViewHostService: IChatViewHostService, @IAgentsViewProvidersService providers: IAgentsViewProvidersService) {
 		super();
 		// A composer the user left without typing anything goes as the providers go; one with input keeps them, as its draft is their session
-		this._register(providers.registerReleaseParticipant({
-			prepareRelease: async () => {
-				await this.closeIdleComposers();
-				return !this.hasComposer();
-			},
-		}));
+		this._register(
+			providers.registerReleaseParticipant({
+				prepareRelease: async () => {
+					await this.closeIdleComposers();
+					return !this.hasComposer();
+				}
+			})
+		);
 		const chatView = new ChatViewSessionsPresenter(chatViewHostService);
 		this.presenter = derived(this, reader => this._registered.read(reader).at(-1)?.presenter ?? chatView);
 	}
@@ -156,7 +159,12 @@ export class EditorWindowSessionsPresenterService extends Disposable implements 
 	registerPresenter(presenter: IEditorWindowSessionsPresenter): IDisposable {
 		const registration = { presenter };
 		this._registered.set([...this._registered.get(), registration], undefined);
-		return toDisposable(() => this._registered.set(this._registered.get().filter(candidate => candidate !== registration), undefined));
+		return toDisposable(() =>
+			this._registered.set(
+				this._registered.get().filter(candidate => candidate !== registration),
+				undefined
+			)
+		);
 	}
 
 	registerComposerHolder(holder: IEditorWindowComposerHolder): IDisposable {

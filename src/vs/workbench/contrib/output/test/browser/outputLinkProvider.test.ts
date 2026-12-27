@@ -11,7 +11,6 @@ import { TestContextService } from '../../../../test/common/workbenchTestService
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 
 suite('OutputLinkProvider', () => {
-
 	function toOSPath(p: string): string {
 		if (isMacintosh || isLinux) {
 			return p.replace(/\\/g, '/');
@@ -21,8 +20,9 @@ suite('OutputLinkProvider', () => {
 	}
 
 	test('OutputLinkProvider - Link detection', function () {
-		const rootFolder = isWindows ? URI.file('C:\\Users\\someone\\AppData\\Local\\Temp\\_monacodata_9888\\workspaces\\mankala') :
-			URI.file('C:/Users/someone/AppData/Local/Temp/_monacodata_9888/workspaces/mankala');
+		const rootFolder = isWindows
+			? URI.file('C:\\Users\\someone\\AppData\\Local\\Temp\\_monacodata_9888\\workspaces\\mankala')
+			: URI.file('C:/Users/someone/AppData/Local/Temp/_monacodata_9888/workspaces/mankala');
 
 		const patterns = OutputLinkComputer.createPatterns(rootFolder);
 
@@ -274,7 +274,7 @@ suite('OutputLinkProvider', () => {
 		assert.strictEqual(result[0].range.endColumn, 85);
 
 		// Example: at 'C:\\Users\\someone\\AppData\\Local\\Temp\\_monacodata_9888\\workspaces\\mankala\\Game.ts'
-		line = toOSPath(' at \'C:\\Users\\someone\\AppData\\Local\\Temp\\_monacodata_9888\\workspaces\\mankala\\Game.ts\' in');
+		line = toOSPath(` at 'C:\\Users\\someone\\AppData\\Local\\Temp\\_monacodata_9888\\workspaces\\mankala\\Game.ts' in`);
 		result = OutputLinkComputer.detectLinks(line, 1, patterns, contextService);
 		assert.strictEqual(result.length, 1);
 		assert.strictEqual(result[0].url, contextService.toResource('/Game.ts').toString());
@@ -283,14 +283,15 @@ suite('OutputLinkProvider', () => {
 	});
 
 	test('OutputLinkProvider - #106847', function () {
-		const rootFolder = isWindows ? URI.file('C:\\Users\\username\\Desktop\\test-ts') :
-			URI.file('C:/Users/username/Desktop');
+		const rootFolder = isWindows ? URI.file('C:\\Users\\username\\Desktop\\test-ts') : URI.file('C:/Users/username/Desktop');
 
 		const patterns = OutputLinkComputer.createPatterns(rootFolder);
 
 		const contextService = new TestContextService();
 
-		const line = toOSPath('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa C:\\Users\\username\\Desktop\\test-ts\\prj.conf C:\\Users\\username\\Desktop\\test-ts\\prj.conf C:\\Users\\username\\Desktop\\test-ts\\prj.conf');
+		const line = toOSPath(
+			'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa C:\\Users\\username\\Desktop\\test-ts\\prj.conf C:\\Users\\username\\Desktop\\test-ts\\prj.conf C:\\Users\\username\\Desktop\\test-ts\\prj.conf'
+		);
 		const result = OutputLinkComputer.detectLinks(line, 1, patterns, contextService);
 		assert.strictEqual(result.length, 3);
 

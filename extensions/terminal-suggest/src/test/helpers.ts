@@ -35,7 +35,7 @@ export const testPaths = {
 	fixtureDir,
 	cwdParent: vscode.Uri.joinPath(fixtureDir, 'parent'),
 	cwd: vscode.Uri.joinPath(fixtureDir, 'parent/home'),
-	cwdChild: vscode.Uri.joinPath(fixtureDir, 'parent/home/child'),
+	cwdChild: vscode.Uri.joinPath(fixtureDir, 'parent/home/child')
 };
 
 export function removeArrayEntries<T>(array: T[], ...elements: T[]): T[] {

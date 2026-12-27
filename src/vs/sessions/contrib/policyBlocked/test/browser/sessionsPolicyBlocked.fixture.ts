@@ -8,7 +8,12 @@ import { Event } from '../../../../../base/common/event.js';
 import { IProductService } from '../../../../../platform/product/common/productService.js';
 import { ManagedSettingsFreshnessFailure, ManagedSettingsFreshnessState } from '../../../../../platform/policy/common/managedSettingsFreshness.js';
 import { IWorkbenchLayoutService } from '../../../../../workbench/services/layout/browser/layoutService.js';
-import { ComponentFixtureContext, createEditorServices, defineComponentFixture, defineThemedFixtureGroup } from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
+import {
+	ComponentFixtureContext,
+	createEditorServices,
+	defineComponentFixture,
+	defineThemedFixtureGroup
+} from '../../../../../workbench/test/browser/componentFixtures/fixtureUtils.js';
 import { ISessionsBlockedOverlayOptions, SessionsBlockedReason, SessionsPolicyBlockedOverlay } from '../../browser/sessionsPolicyBlocked.js';
 import { ISessionsPartService } from '../../../../../workbench/services/sessions/browser/sessionsPartService.js';
 import { ISessionsService } from '../../../../../workbench/contrib/sessions/browser/sessionsService.js';
@@ -22,80 +27,91 @@ function createOverlay(ctx: ComponentFixtureContext, options: ISessionsBlockedOv
 
 	const instantiationService = createEditorServices(ctx.disposableStore, {
 		colorTheme: ctx.theme,
-		additionalServices: (reg) => {
-			reg.defineInstance(IProductService, new class extends mock<IProductService>() {
-				override readonly nameShort = 'Code - OSS';
-				override readonly quality = 'insider';
-				override readonly urlProtocol = 'vscode-insiders';
-			}());
+		additionalServices: reg => {
+			reg.defineInstance(
+				IProductService,
+				new (class extends mock<IProductService>() {
+					override readonly nameShort = 'Code - OSS';
+					override readonly quality = 'insider';
+					override readonly urlProtocol = 'vscode-insiders';
+				})()
+			);
 			reg.definePartialInstance(IWorkbenchLayoutService, { mainContainer: ctx.container, onDidLayoutMainContainer: Event.None });
-			reg.definePartialInstance(ISessionsPartService, { focusNewSessionSlot: () => { } });
-			reg.definePartialInstance(ISessionsService, { focusActiveSession: () => { } });
-		},
+			reg.definePartialInstance(ISessionsPartService, { focusNewSessionSlot: () => {} });
+			reg.definePartialInstance(ISessionsService, { focusActiveSession: () => {} });
+		}
 	});
 
 	ctx.disposableStore.add(instantiationService.createInstance(SessionsPolicyBlockedOverlay, ctx.container, options));
 }
 
-export default defineThemedFixtureGroup({ path: 'sessions/' }, {
-	PolicyBlocked: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => createOverlay(ctx, { reason: SessionsBlockedReason.AgentDisabled }),
-	}),
-	PolicyBlockedWithSupport: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => createOverlay(ctx, { reason: SessionsBlockedReason.AgentDisabled, supportUrl }),
-	}),
-	Loading: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => createOverlay(ctx, { reason: SessionsBlockedReason.Loading }),
-	}),
-	AccountPolicyGate: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => createOverlay(ctx, {
-			reason: SessionsBlockedReason.AccountPolicyGate,
-			accountName: 'octocat',
-			approvedOrganizations: ['github', 'microsoft'],
+export default defineThemedFixtureGroup(
+	{ path: 'sessions/' },
+	{
+		PolicyBlocked: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => createOverlay(ctx, { reason: SessionsBlockedReason.AgentDisabled })
 		}),
-	}),
-	AccountPolicyGateWithSupport: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => createOverlay(ctx, {
-			reason: SessionsBlockedReason.AccountPolicyGate,
-			accountName: 'octocat',
-			approvedOrganizations: ['github', 'microsoft'],
-			supportUrl,
+		PolicyBlockedWithSupport: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => createOverlay(ctx, { reason: SessionsBlockedReason.AgentDisabled, supportUrl })
 		}),
-	}),
-	AccountPolicyGateNoAccount: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: (ctx) => createOverlay(ctx, {
-			reason: SessionsBlockedReason.AccountPolicyGate,
+		Loading: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx => createOverlay(ctx, { reason: SessionsBlockedReason.Loading })
 		}),
-	}),
-	ManagedSettingsUnavailable: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => createOverlay(ctx, {
-			reason: SessionsBlockedReason.ManagedSettingsRefresh,
-			freshness: {
-				state: ManagedSettingsFreshnessState.Blocked,
-				source: 'server',
-				failure: ManagedSettingsFreshnessFailure.Network,
-				lastAttemptAt: Date.now(),
-			},
+		AccountPolicyGate: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				createOverlay(ctx, {
+					reason: SessionsBlockedReason.AccountPolicyGate,
+					accountName: 'octocat',
+					approvedOrganizations: ['github', 'microsoft']
+				})
 		}),
-	}),
-	ManagedSettingsUnavailableWithSupport: defineComponentFixture({
-		labels: { kind: 'screenshot' },
-		render: ctx => createOverlay(ctx, {
-			reason: SessionsBlockedReason.ManagedSettingsRefresh,
-			freshness: {
-				state: ManagedSettingsFreshnessState.Blocked,
-				source: 'server',
-				failure: ManagedSettingsFreshnessFailure.Network,
-				lastAttemptAt: Date.now(),
-			},
-			supportUrl,
+		AccountPolicyGateWithSupport: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				createOverlay(ctx, {
+					reason: SessionsBlockedReason.AccountPolicyGate,
+					accountName: 'octocat',
+					approvedOrganizations: ['github', 'microsoft'],
+					supportUrl
+				})
 		}),
-	}),
-});
+		AccountPolicyGateNoAccount: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				createOverlay(ctx, {
+					reason: SessionsBlockedReason.AccountPolicyGate
+				})
+		}),
+		ManagedSettingsUnavailable: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				createOverlay(ctx, {
+					reason: SessionsBlockedReason.ManagedSettingsRefresh,
+					freshness: {
+						state: ManagedSettingsFreshnessState.Blocked,
+						source: 'server',
+						failure: ManagedSettingsFreshnessFailure.Network,
+						lastAttemptAt: Date.now()
+					}
+				})
+		}),
+		ManagedSettingsUnavailableWithSupport: defineComponentFixture({
+			labels: { kind: 'screenshot' },
+			render: ctx =>
+				createOverlay(ctx, {
+					reason: SessionsBlockedReason.ManagedSettingsRefresh,
+					freshness: {
+						state: ManagedSettingsFreshnessState.Blocked,
+						source: 'server',
+						failure: ManagedSettingsFreshnessFailure.Network,
+						lastAttemptAt: Date.now()
+					},
+					supportUrl
+				})
+		})
+	}
+);

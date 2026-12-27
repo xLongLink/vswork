@@ -60,7 +60,6 @@ suite('Emmet', () => {
 			// testIsEnabled('HTML (Eex)', 'text.html.elixir', 'boo', 'html');
 
 			disposables.dispose();
-
 		});
 	});
 

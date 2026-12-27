@@ -10,7 +10,12 @@ import { autorun, constObservable, IObservable, observableValue } from '../../..
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { OffsetRange } from '../../../common/core/ranges/offsetRange.js';
 import { ICompressedVirtualizedScrollViewContext } from '../../../browser/widget/multiDiffEditor/compressedVirtualizedScrollView.js';
-import { IVirtualizedItemBindingContext, VirtualizedItemBinding, VirtualizedItemManager, VirtualizedItemTemplate } from '../../../browser/widget/multiDiffEditor/virtualizedItemManager.js';
+import {
+	IVirtualizedItemBindingContext,
+	VirtualizedItemBinding,
+	VirtualizedItemManager,
+	VirtualizedItemTemplate
+} from '../../../browser/widget/multiDiffEditor/virtualizedItemManager.js';
 
 suite('VirtualizedItemManager', () => {
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
@@ -20,61 +25,70 @@ suite('VirtualizedItemManager', () => {
 		const itemB = new TestItem('b', 200);
 		const items = observableValue<readonly TestItem[]>('items', [itemA, itemB]);
 		const templates: TestTemplate[] = [];
-		const manager = disposables.add(new VirtualizedItemManager<TestItem, TestBinding, TestTemplate>(items, createContext(), {
-			getId: item => item.id,
-			getTemplateId: () => 'test',
-			getUnboundSize: item => item.size,
-			createTemplate: () => {
-				const template = new TestTemplate();
-				templates.push(template);
-				return template;
-			},
-		}));
+		const manager = disposables.add(
+			new VirtualizedItemManager<TestItem, TestBinding, TestTemplate>(items, createContext(), {
+				getId: item => item.id,
+				getTemplateId: () => 'test',
+				getUnboundSize: item => item.size,
+				createTemplate: () => {
+					const template = new TestTemplate();
+					templates.push(template);
+					return template;
+				}
+			})
+		);
 		const [virtualA, virtualB] = manager.virtualizedItems.get();
 		const range = new OffsetRange(0, 100);
 
 		virtualA.render(range, 0, 800, range);
 		const bindingA = virtualA.binding.get()!;
-		assert.throws(() => templates[0].bind(itemB, {
-			initialSize: itemB.size.get(),
-			runWithScrollAnchor: () => { },
-		}));
+		assert.throws(() =>
+			templates[0].bind(itemB, {
+				initialSize: itemB.size.get(),
+				runWithScrollAnchor: () => {}
+			})
+		);
 		virtualA.hide();
 		virtualB.render(range, 0, 800, range);
 		const bindingB = virtualB.binding.get()!;
 
-		assert.deepStrictEqual({
-			templateCount: templates.length,
-			firstBindingItem: bindingA.item.id,
-			firstBindingDisposed: bindingA.didDispose,
-			currentBindingItem: templates[0].currentBinding.get()?.item.id,
-			secondBindingItem: bindingB.item.id,
-			virtualASize: virtualA.size.get(),
-			virtualBSize: virtualB.size.get(),
-		}, {
-			templateCount: 1,
-			firstBindingItem: 'a',
-			firstBindingDisposed: true,
-			currentBindingItem: 'b',
-			secondBindingItem: 'b',
-			virtualASize: 100,
-			virtualBSize: 200,
-		});
+		assert.deepStrictEqual(
+			{
+				templateCount: templates.length,
+				firstBindingItem: bindingA.item.id,
+				firstBindingDisposed: bindingA.didDispose,
+				currentBindingItem: templates[0].currentBinding.get()?.item.id,
+				secondBindingItem: bindingB.item.id,
+				virtualASize: virtualA.size.get(),
+				virtualBSize: virtualB.size.get()
+			},
+			{
+				templateCount: 1,
+				firstBindingItem: 'a',
+				firstBindingDisposed: true,
+				currentBindingItem: 'b',
+				secondBindingItem: 'b',
+				virtualASize: 100,
+				virtualBSize: 200
+			}
+		);
 	});
 
 	test('uses separate pools for different template IDs', () => {
 		const itemA = new TestItem('a', 100, 'text');
 		const itemB = new TestItem('b', 200, 'image');
 		const createdTemplateIds: string[] = [];
-		const manager = disposables.add(new VirtualizedItemManager<TestItem, TestBinding, TestTemplate>(constObservable([itemA, itemB]), createContext(), {
-			getId: item => item.id,
-			getTemplateId: item => item.templateId,
-			getUnboundSize: item => item.size,
-			createTemplate: templateId => {
-				createdTemplateIds.push(templateId);
-				return new TestTemplate();
-			},
-		}));
+		const manager = disposables.add(
+			new VirtualizedItemManager<TestItem, TestBinding, TestTemplate>(constObservable([itemA, itemB]), createContext(), {
+				getId: item => item.id,
+				getTemplateId: item => item.templateId,
+				getUnboundSize: item => item.size,
+				createTemplate: templateId => {
+					createdTemplateIds.push(templateId);
+					return new TestTemplate();
+				}
+			})
+		);
 		const range = new OffsetRange(0, 100);
 		for (const item of manager.virtualizedItems.get()) {
 			item.render(range, 0, 800, range);
@@ -85,45 +99,55 @@ suite('VirtualizedItemManager', () => {
 
 	test('preserves a new binding when unbinding triggers synchronous template reuse', () => {
 		const template = disposables.add(new TestTemplate());
-		const context = { initialSize: 100, runWithScrollAnchor: () => { } };
+		const context = { initialSize: 100, runWithScrollAnchor: () => {} };
 		const bindingA = template.bind(new TestItem('a', 100), context);
 		let bindingB: TestBinding | undefined;
-		disposables.add(autorun(reader => {
-			if (!template.currentBinding.read(reader) && !bindingB) {
-				bindingB = template.bind(new TestItem('b', 100), context);
-			}
-		}));
+		disposables.add(
+			autorun(reader => {
+				if (!template.currentBinding.read(reader) && !bindingB) {
+					bindingB = template.bind(new TestItem('b', 100), context);
+				}
+			})
+		);
 		bindingA.dispose();
 		const currentItem = template.currentBinding.get()?.item.id;
 		bindingA.dispose();
 		bindingB!.dispose();
 
-		assert.deepStrictEqual({
-			currentItem,
-			firstDisposed: bindingA.didDispose,
-			secondDisposed: bindingB!.didDispose,
-			currentBinding: template.currentBinding.get(),
-		}, {
-			currentItem: 'b',
-			firstDisposed: true,
-			secondDisposed: true,
-			currentBinding: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				currentItem,
+				firstDisposed: bindingA.didDispose,
+				secondDisposed: bindingB!.didDispose,
+				currentBinding: template.currentBinding.get()
+			},
+			{
+				currentItem: 'b',
+				firstDisposed: true,
+				secondDisposed: true,
+				currentBinding: undefined
+			}
+		);
 	});
 
 	test('manager disposal releases both active and idle templates', () => {
 		const templates: TestTemplate[] = [];
-		const manager = disposables.add(new VirtualizedItemManager<TestItem, TestBinding, TestTemplate>(
-			constObservable([new TestItem('a', 100), new TestItem('b', 100)]), createContext(), {
-			getId: item => item.id,
-			getTemplateId: () => 'test',
-			getUnboundSize: item => item.size,
-			createTemplate: () => {
-				const template = new TestTemplate();
-				templates.push(template);
-				return template;
-			},
-		}));
+		const manager = disposables.add(
+			new VirtualizedItemManager<TestItem, TestBinding, TestTemplate>(
+				constObservable([new TestItem('a', 100), new TestItem('b', 100)]),
+				createContext(),
+				{
+					getId: item => item.id,
+					getTemplateId: () => 'test',
+					getUnboundSize: item => item.size,
+					createTemplate: () => {
+						const template = new TestTemplate();
+						templates.push(template);
+						return template;
+					}
+				}
+			)
+		);
 		const [itemA, itemB] = manager.virtualizedItems.get();
 		const range = new OffsetRange(0, 100);
 		itemA.render(range, 0, 800, range);
@@ -133,24 +157,27 @@ suite('VirtualizedItemManager', () => {
 		manager.dispose();
 		manager.dispose();
 
-		assert.deepStrictEqual({
-			bindingsDisposed: bindings.map(binding => binding.didDispose),
-			templates: templates.map(template => ({
-				disposed: template.isDisposed,
-				currentBinding: template.currentBinding.get(),
-			})),
-		}, {
-			bindingsDisposed: [true, true],
-			templates: [
-				{ disposed: true, currentBinding: undefined },
-				{ disposed: true, currentBinding: undefined },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				bindingsDisposed: bindings.map(binding => binding.didDispose),
+				templates: templates.map(template => ({
+					disposed: template.isDisposed,
+					currentBinding: template.currentBinding.get()
+				}))
+			},
+			{
+				bindingsDisposed: [true, true],
+				templates: [
+					{ disposed: true, currentBinding: undefined },
+					{ disposed: true, currentBinding: undefined }
+				]
+			}
+		);
 	});
 
 	function captureDisposedBinding(template: TestTemplate) {
 		const item = new TestItem('a', 100);
-		const binding = template.bind(item, { initialSize: 100, runWithScrollAnchor: () => { } });
+		const binding = template.bind(item, { initialSize: 100, runWithScrollAnchor: () => {} });
 		binding.dispose();
 		return { item: new WeakRef(item), binding: new WeakRef(binding) };
 	}
@@ -164,15 +191,18 @@ suite('VirtualizedItemManager', () => {
 		await timeout(0);
 		await globalThis.gc!({ type: 'major', execution: 'async' });
 
-		assert.deepStrictEqual({
-			currentBinding: template.currentBinding.get(),
-			retainedBindings: captured.filter(ref => ref.binding.deref() !== undefined).length,
-			retainedItems: captured.filter(ref => ref.item.deref() !== undefined).length,
-		}, {
-			currentBinding: undefined,
-			retainedBindings: 0,
-			retainedItems: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				currentBinding: template.currentBinding.get(),
+				retainedBindings: captured.filter(ref => ref.binding.deref() !== undefined).length,
+				retainedItems: captured.filter(ref => ref.item.deref() !== undefined).length
+			},
+			{
+				currentBinding: undefined,
+				retainedBindings: 0,
+				retainedItems: 0
+			}
+		);
 	});
 
 	test('isolates a failed binding without changing cached layout state', () => {
@@ -180,12 +210,14 @@ suite('VirtualizedItemManager', () => {
 		const itemB = new TestItem('b', 200);
 		const bindingAttempts: string[] = [];
 		const errors: string[] = [];
-		const manager = disposables.add(new VirtualizedItemManager<TestItem, TestBinding, TestTemplate>(constObservable([itemA, itemB]), createContext(), {
-			getId: item => item.id,
-			getTemplateId: () => 'test',
-			getUnboundSize: item => item.size,
-			createTemplate: () => new TestTemplate(bindingAttempts, 'a'),
-		}));
+		const manager = disposables.add(
+			new VirtualizedItemManager<TestItem, TestBinding, TestTemplate>(constObservable([itemA, itemB]), createContext(), {
+				getId: item => item.id,
+				getTemplateId: () => 'test',
+				getUnboundSize: item => item.size,
+				createTemplate: () => new TestTemplate(bindingAttempts, 'a')
+			})
+		);
 		const originalErrorHandler = errorHandler.getUnexpectedErrorHandler();
 		setUnexpectedErrorHandler(error => errors.push(error.message));
 		try {
@@ -195,19 +227,22 @@ suite('VirtualizedItemManager', () => {
 			virtualA.render(range, 0, 800, range);
 			virtualB.render(range, 0, 800, range);
 
-			assert.deepStrictEqual({
-				bindingAttempts,
-				errors,
-				virtualABinding: virtualA.binding.get(),
-				virtualASize: virtualA.size.get(),
-				virtualBBindingItem: virtualB.binding.get()?.item.id,
-			}, {
-				bindingAttempts: ['a', 'b'],
-				errors: ['Failed to bind a'],
-				virtualABinding: undefined,
-				virtualASize: 100,
-				virtualBBindingItem: 'b',
-			});
+			assert.deepStrictEqual(
+				{
+					bindingAttempts,
+					errors,
+					virtualABinding: virtualA.binding.get(),
+					virtualASize: virtualA.size.get(),
+					virtualBBindingItem: virtualB.binding.get()?.item.id
+				},
+				{
+					bindingAttempts: ['a', 'b'],
+					errors: ['Failed to bind a'],
+					virtualABinding: undefined,
+					virtualASize: 100,
+					virtualBBindingItem: 'b'
+				}
+			);
 		} finally {
 			setUnexpectedErrorHandler(originalErrorHandler);
 		}
@@ -220,7 +255,7 @@ class TestItem {
 	constructor(
 		readonly id: string,
 		size: number,
-		readonly templateId = 'test',
+		readonly templateId = 'test'
 	) {
 		this.size = observableValue(this, size);
 	}
@@ -234,14 +269,14 @@ class TestBinding extends VirtualizedItemBinding<TestItem> {
 
 	constructor(
 		item: TestItem,
-		private readonly _template: TestTemplate,
+		private readonly _template: TestTemplate
 	) {
 		super(item);
 	}
 
-	render(_renderedRange: OffsetRange, _scrollOffset: number, _width: number, _renderedViewport: OffsetRange): void { }
+	render(_renderedRange: OffsetRange, _scrollOffset: number, _width: number, _renderedViewport: OffsetRange): void {}
 
-	hide(): void { }
+	hide(): void {}
 
 	override dispose(): void {
 		if (this.didDispose) {
@@ -260,7 +295,7 @@ class TestTemplate extends VirtualizedItemTemplate<TestItem, TestBinding> {
 
 	constructor(
 		private readonly _bindingAttempts?: string[],
-		private readonly _itemToFail?: string,
+		private readonly _itemToFail?: string
 	) {
 		super();
 	}
@@ -284,6 +319,6 @@ function createContext(): ICompressedVirtualizedScrollViewContext {
 	return {
 		contentDomNode: document.createElement('div'),
 		overflowWidgetsDomNode: document.createElement('div'),
-		scrollLeft: constObservable(0),
+		scrollLeft: constObservable(0)
 	};
 }

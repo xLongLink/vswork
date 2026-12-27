@@ -24,9 +24,9 @@ export function createTaskProgressProvider(model: EditorModel, labels: TaskProgr
 			html: taskProgressHtml,
 			runtimeKey: 'vscode.markdown.taskProgress',
 			hostTransport: true,
-			initialHeight: 88,
+			initialHeight: 88
 		}),
-		createHostTransport: () => new TaskProgressHostTransport(counts, labels),
+		createHostTransport: () => new TaskProgressHostTransport(counts, labels)
 	};
 }
 
@@ -35,9 +35,7 @@ export function isTaskProgressLabels(value: unknown): value is TaskProgressLabel
 		return false;
 	}
 	const labels = value as Partial<TaskProgressLabels>;
-	return typeof labels.title === 'string'
-		&& typeof labels.summary === 'string'
-		&& typeof labels.language === 'string';
+	return typeof labels.title === 'string' && typeof labels.summary === 'string' && typeof labels.language === 'string';
 }
 
 export function countTasks(document: AstNode): TaskProgressCounts {
@@ -100,8 +98,9 @@ class TaskProgressHostTransport implements IframeEmbeddedEditorHostTransport {
 			...this.#_counts,
 			title: this.#_labels.title,
 			label: this.#_labels.summary.replace(/\{([01])\}/g, (_, index: string) =>
-				numbers.format(index === '0' ? this.#_counts.checked : this.#_counts.total)),
-			language: this.#_labels.language,
+				numbers.format(index === '0' ? this.#_counts.checked : this.#_counts.total)
+			),
+			language: this.#_labels.language
 		};
 		for (const listener of this.#_listeners) {
 			listener(message);

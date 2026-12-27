@@ -10,7 +10,6 @@ import { ILanguagePacks, INLSConfiguration } from '../../nls.js';
 import { Promises } from './pfs.js';
 
 export interface IResolveNLSConfigurationContext {
-
 	/**
 	 * Location where `nls.messages.json` and `nls.keys.json` are stored.
 	 */
@@ -44,16 +43,17 @@ export interface IResolveNLSConfigurationContext {
 	readonly osLocale: string;
 }
 
-export async function resolveNLSConfiguration({ userLocale, osLocale, userDataPath, commit, nlsMetadataPath, nlsMetadataHash }: IResolveNLSConfigurationContext): Promise<INLSConfiguration> {
+export async function resolveNLSConfiguration({
+	userLocale,
+	osLocale,
+	userDataPath,
+	commit,
+	nlsMetadataPath,
+	nlsMetadataHash
+}: IResolveNLSConfigurationContext): Promise<INLSConfiguration> {
 	mark('code/willGenerateNls');
 
-	if (
-		process.env['VSCODE_DEV'] ||
-		userLocale === 'pseudo' ||
-		userLocale.startsWith('en') ||
-		!commit ||
-		!userDataPath
-	) {
+	if (process.env['VSCODE_DEV'] || userLocale === 'pseudo' || userLocale.startsWith('en') || !commit || !userDataPath) {
 		return defaultNLSConfiguration(userLocale, osLocale, nlsMetadataPath);
 	}
 
@@ -114,22 +114,17 @@ export async function resolveNLSConfiguration({ userLocale, osLocale, userDataPa
 		};
 
 		if (await Promises.exists(languagePackMessagesFile)) {
-			touch(commitLanguagePackCachePath).catch(() => { }); // We don't wait for this. No big harm if we can't touch
+			touch(commitLanguagePackCachePath).catch(() => {}); // We don't wait for this. No big harm if we can't touch
 			mark('code/didGenerateNls');
 			return result;
 		}
 
-		const [
-			nlsDefaultKeys,
-			nlsDefaultMessages,
-			nlsPackdata
-		]:
-			[Array<[string, string[]]>, string[], { contents: Record<string, Record<string, string>> }]
+		const [nlsDefaultKeys, nlsDefaultMessages, nlsPackdata]: [Array<[string, string[]]>, string[], { contents: Record<string, Record<string, string>> }] =
 			//      ^moduleId ^nlsKeys                               ^moduleId      ^nlsKey ^nlsValue
-			= await Promise.all([
+			await Promise.all([
 				promises.readFile(join(nlsMetadataPath, 'nls.keys.json'), 'utf-8').then(content => JSON.parse(content)),
 				promises.readFile(join(nlsMetadataPath, 'nls.messages.json'), 'utf-8').then(content => JSON.parse(content)),
-				promises.readFile(mainLanguagePackPath, 'utf-8').then(content => JSON.parse(content)),
+				promises.readFile(mainLanguagePackPath, 'utf-8').then(content => JSON.parse(content))
 			]);
 
 		const nlsResult: string[] = [];

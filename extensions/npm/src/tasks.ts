@@ -4,9 +4,29 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
-	TaskDefinition, Task, TaskGroup, WorkspaceFolder, RelativePattern, ShellExecution, Uri, workspace,
-	TaskProvider, TextDocument, tasks, TaskScope, QuickPickItem, window, Position, ExtensionContext, env,
-	ShellQuotedString, ShellQuoting, commands, Location, CancellationTokenSource, l10n
+	TaskDefinition,
+	Task,
+	TaskGroup,
+	WorkspaceFolder,
+	RelativePattern,
+	ShellExecution,
+	Uri,
+	workspace,
+	TaskProvider,
+	TextDocument,
+	tasks,
+	TaskScope,
+	QuickPickItem,
+	window,
+	Position,
+	ExtensionContext,
+	env,
+	ShellQuotedString,
+	ShellQuoting,
+	commands,
+	Location,
+	CancellationTokenSource,
+	l10n
 } from 'vscode';
 import * as path from 'path';
 import * as fs from 'fs';
@@ -45,9 +65,7 @@ export interface ITaskWithLocation {
 }
 
 export class NpmTaskProvider implements TaskProvider {
-
-	constructor(private context: ExtensionContext) {
-	}
+	constructor(private context: ExtensionContext) {}
 
 	get tasksWithLocation(): Promise<ITaskWithLocation[]> {
 		return provideNpmScripts(this.context, false);
@@ -68,7 +86,9 @@ export class NpmTaskProvider implements TaskProvider {
 				return undefined;
 			}
 			if (kind.path) {
-				packageJsonUri = _task.scope.uri.with({ path: _task.scope.uri.path + '/' + kind.path + `${kind.path.endsWith('/') ? '' : '/'}` + 'package.json' });
+				packageJsonUri = _task.scope.uri.with({
+					path: _task.scope.uri.path + '/' + kind.path + `${kind.path.endsWith('/') ? '' : '/'}` + 'package.json'
+				});
 			} else {
 				packageJsonUri = _task.scope.uri.with({ path: _task.scope.uri.path + '/package.json' });
 			}
@@ -110,14 +130,20 @@ function isTestTask(name: string): boolean {
 	}
 	return false;
 }
-const preScripts: Set<string> = new Set([
-	'install', 'pack', 'pack', 'publish', 'restart', 'shrinkwrap',
-	'stop', 'test', 'uninstall', 'version'
-]);
+const preScripts: Set<string> = new Set(['install', 'pack', 'pack', 'publish', 'restart', 'shrinkwrap', 'stop', 'test', 'uninstall', 'version']);
 
 const postScripts: Set<string> = new Set([
-	'install', 'pack', 'pack', 'publish', 'publishOnly', 'restart', 'shrinkwrap',
-	'stop', 'test', 'uninstall', 'version'
+	'install',
+	'pack',
+	'pack',
+	'publish',
+	'publishOnly',
+	'restart',
+	'shrinkwrap',
+	'stop',
+	'test',
+	'uninstall',
+	'version'
 ]);
 
 function canHavePrePostScript(name: string): boolean {
@@ -152,18 +178,33 @@ export async function detectPackageManager(folder: Uri, extensionContext?: Exten
 	const { name, multipleLockFilesDetected: multiplePMDetected } = await findPreferredPM(folder.fsPath);
 	const neverShowWarning = 'npm.multiplePMWarning.neverShow';
 	if (showWarning && multiplePMDetected && extensionContext && !extensionContext.globalState.get<boolean>(neverShowWarning)) {
-		const multiplePMWarning = l10n.t('Using {0} as the preferred package manager. Found multiple lockfiles for {1}.  To resolve this issue, delete the lockfiles that don\'t match your preferred package manager or change the setting "npm.packageManager" to a value other than "auto".', name, folder.fsPath);
-		const neverShowAgain = l10n.t("Do not show again");
-		const learnMore = l10n.t("Learn more");
-		window.showInformationMessage(getSafeNotificationMessage(
-			multiplePMWarning,
-			l10n.t('Found multiple package manager lockfiles. To resolve this issue, delete the lockfiles that don\'t match your preferred package manager or change the setting "npm.packageManager" to a value other than "auto".'),
-		), learnMore, neverShowAgain).then(result => {
-			switch (result) {
-				case neverShowAgain: extensionContext.globalState.update(neverShowWarning, true); break;
-				case learnMore: env.openExternal(Uri.parse('https://docs.npmjs.com/cli/v9/configuring-npm/package-lock-json'));
-			}
-		});
+		const multiplePMWarning = l10n.t(
+			'Using {0} as the preferred package manager. Found multiple lockfiles for {1}.  To resolve this issue, delete the lockfiles that don\'t match your preferred package manager or change the setting "npm.packageManager" to a value other than "auto".',
+			name,
+			folder.fsPath
+		);
+		const neverShowAgain = l10n.t('Do not show again');
+		const learnMore = l10n.t('Learn more');
+		window
+			.showInformationMessage(
+				getSafeNotificationMessage(
+					multiplePMWarning,
+					l10n.t(
+						'Found multiple package manager lockfiles. To resolve this issue, delete the lockfiles that don\'t match your preferred package manager or change the setting "npm.packageManager" to a value other than "auto".'
+					)
+				),
+				learnMore,
+				neverShowAgain
+			)
+			.then(result => {
+				switch (result) {
+					case neverShowAgain:
+						extensionContext.globalState.update(neverShowWarning, true);
+						break;
+					case learnMore:
+						env.openExternal(Uri.parse('https://docs.npmjs.com/cli/v9/configuring-npm/package-lock-json'));
+				}
+			});
 	}
 
 	return name;
@@ -187,7 +228,6 @@ export async function hasNpmScripts(): Promise<boolean> {
 }
 
 async function* findNpmPackages(): AsyncGenerator<Uri> {
-
 	const visitedPackageJsonFiles: Set<string> = new Set();
 
 	const folders = workspace.workspaceFolders;
@@ -208,9 +248,7 @@ async function* findNpmPackages(): AsyncGenerator<Uri> {
 	}
 }
 
-
 export async function detectNpmScriptsForFolder(context: ExtensionContext, folder: Uri): Promise<IFolderTaskItem[]> {
-
 	const folderTasks: IFolderTaskItem[] = [];
 
 	if (excludeRegex.test(Utils.basename(folder))) {
@@ -292,7 +330,12 @@ async function provideNpmScriptsForFolder(context: ExtensionContext, packageJson
 		result.push({ task, location: new Location(packageJsonUri, nameRange) });
 	}
 
-	if (!workspace.getConfiguration('npm', folder).get<string[]>('scriptExplorerExclude', []).find(e => e.includes(INSTALL_SCRIPT))) {
+	if (
+		!workspace
+			.getConfiguration('npm', folder)
+			.get<string[]>('scriptExplorerExclude', [])
+			.find(e => e.includes(INSTALL_SCRIPT))
+	) {
 		result.push({ task: await createInstallationTask(context, folder, packageJsonUri, 'install dependencies from package', showWarning) });
 	}
 	return result;
@@ -335,7 +378,14 @@ export async function getRunScriptCommand(script: string, folder: Uri, context?:
 	}
 }
 
-export async function createScriptRunnerTask(context: ExtensionContext, script: string, folder: WorkspaceFolder, packageJsonUri: Uri, scriptValue?: string, showWarning?: boolean): Promise<Task> {
+export async function createScriptRunnerTask(
+	context: ExtensionContext,
+	script: string,
+	folder: WorkspaceFolder,
+	packageJsonUri: Uri,
+	scriptValue?: string,
+	showWarning?: boolean
+): Promise<Task> {
 	const kind: INpmTaskDefinition = { type: 'npm', script };
 
 	const relativePackageJson = getRelativePath(folder.uri, packageJsonUri);
@@ -372,7 +422,13 @@ async function getInstallDependenciesCommand(folder: Uri, context?: ExtensionCon
 	return result;
 }
 
-export async function createInstallationTask(context: ExtensionContext, folder: WorkspaceFolder, packageJsonUri: Uri, scriptValue?: string, showWarning?: boolean): Promise<Task> {
+export async function createInstallationTask(
+	context: ExtensionContext,
+	folder: WorkspaceFolder,
+	packageJsonUri: Uri,
+	scriptValue?: string,
+	showWarning?: boolean
+): Promise<Task> {
 	const kind: INpmTaskDefinition = { type: 'npm', script: INSTALL_SCRIPT };
 
 	const relativePackageJson = getRelativePath(folder.uri, packageJsonUri);
@@ -389,7 +445,6 @@ export async function createInstallationTask(context: ExtensionContext, folder: 
 
 	return task;
 }
-
 
 export function getPackageJsonUriFromTask(task: Task): Uri | null {
 	if (isWorkspaceFolder(task.scope)) {
@@ -433,7 +488,7 @@ async function hasRootPackageJson(): Promise<boolean> {
 
 async function exists(file: string): Promise<boolean> {
 	return new Promise<boolean>((resolve, _reject) => {
-		fs.exists(file, (value) => {
+		fs.exists(file, value => {
 			resolve(value);
 		});
 	});
@@ -451,14 +506,8 @@ export async function runScript(context: ExtensionContext, script: string, docum
 export async function startDebugging(context: ExtensionContext, scriptName: string, cwd: string, folder: WorkspaceFolder) {
 	const runScriptCommand = await getRunScriptCommand(scriptName, folder.uri, context, true);
 
-	commands.executeCommand(
-		'extension.js-debug.createDebuggerTerminal',
-		runScriptCommand.join(' '),
-		folder,
-		{ cwd },
-	);
+	commands.executeCommand('extension.js-debug.createDebuggerTerminal', runScriptCommand.join(' '), folder, { cwd });
 }
-
 
 export type StringMap = { [s: string]: string };
 
@@ -483,7 +532,7 @@ export async function getScripts(packageJsonUri: Uri) {
 	}
 
 	const packageJson = packageJsonUri.fsPath;
-	if (!await exists(packageJson)) {
+	if (!(await exists(packageJson))) {
 		return undefined;
 	}
 
@@ -491,7 +540,7 @@ export async function getScripts(packageJsonUri: Uri) {
 		const document: TextDocument = await workspace.openTextDocument(packageJsonUri);
 		return readScripts(document);
 	} catch (e) {
-		const localizedParseError = l10n.t("Npm task detection: failed to parse the file {0}", packageJsonUri.fsPath);
+		const localizedParseError = l10n.t('Npm task detection: failed to parse the file {0}', packageJsonUri.fsPath);
 		throw new Error(localizedParseError);
 	}
 }

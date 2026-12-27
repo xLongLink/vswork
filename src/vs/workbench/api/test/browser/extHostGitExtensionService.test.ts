@@ -37,9 +37,11 @@ suite('ExtHostGitExtensionService', () => {
 				indexChanges: (options.stagedPaths ?? []).map(path => ({ uri: URI.file(path), originalUri: URI.file(path), renameUri: undefined, status: 0 })),
 				workingTreeChanges: [],
 				untrackedChanges: [],
-				onDidChange: Event.None,
+				onDidChange: Event.None
 			},
-			async status() { calls.push('status'); },
+			async status() {
+				calls.push('status');
+			},
 			async add(paths: string[]) {
 				calls.push(`add ${paths.join(',')}`);
 				if (options.addError) {
@@ -51,20 +53,25 @@ suite('ExtHostGitExtensionService', () => {
 				if (options.commitError) {
 					throw options.commitError;
 				}
-			},
+			}
 		};
 
-		const service = disposables.add(new ExtHostGitExtensionService(
-			new class extends mock<IExtHostRpcService>() {
-				override getProxy<T>(): T {
-					return new class extends mock<MainThreadGitExtensionShape>() { } as T;
-				}
-			},
-			upcastPartial<IExtHostExtensionService>({
-				activateByIdWithErrors: async () => { },
-				getExtensionExports: () => ({ getAPI: () => ({ openRepository: async () => repository }) }) as unknown as ReturnType<IExtHostExtensionService['getExtensionExports']>,
-			}),
-		));
+		const service = disposables.add(
+			new ExtHostGitExtensionService(
+				new (class extends mock<IExtHostRpcService>() {
+					override getProxy<T>(): T {
+						return new (class extends mock<MainThreadGitExtensionShape>() {})() as T;
+					}
+				})(),
+				upcastPartial<IExtHostExtensionService>({
+					activateByIdWithErrors: async () => {},
+					getExtensionExports: () =>
+						({ getAPI: () => ({ openRepository: async () => repository }) }) as unknown as ReturnType<
+							IExtHostExtensionService['getExtensionExports']
+						>
+				})
+			)
+		);
 
 		const opened = await service.$openRepository(rootUri);
 		let error: string | undefined;
@@ -80,12 +87,8 @@ suite('ExtHostGitExtensionService', () => {
 		const result = await commitFiles([customizationFile]);
 
 		assert.deepStrictEqual(result, {
-			calls: [
-				'status',
-				`add ${customizationFile.fsPath}`,
-				'commit Update customization {"noVerify":true,"signCommit":false}',
-			],
-			error: undefined,
+			calls: ['status', `add ${customizationFile.fsPath}`, 'commit Update customization {"noVerify":true,"signCommit":false}'],
+			error: undefined
 		});
 	});
 
@@ -98,32 +101,40 @@ suite('ExtHostGitExtensionService', () => {
 
 		assert.deepStrictEqual(result, {
 			calls: ['status'],
-			error: 'Cannot commit: 1 staged change(s) in the index are not part of the requested files.',
+			error: 'Cannot commit: 1 staged change(s) in the index are not part of the requested files.'
 		});
 	});
 
 	test('allows staged changes that are part of the requested files', async () => {
 		const result = await commitFiles([customizationFile, skillFolder], {
-			stagedPaths: [customizationFile.path, '/repo/.github/skills/my-skill/SKILL.md'],
+			stagedPaths: [customizationFile.path, '/repo/.github/skills/my-skill/SKILL.md']
 		});
 
-		assert.deepStrictEqual(result.calls.map(call => call.split(' ')[0]), ['status', 'add', 'commit']);
+		assert.deepStrictEqual(
+			result.calls.map(call => call.split(' ')[0]),
+			['status', 'add', 'commit']
+		);
 		assert.strictEqual(result.error, undefined);
 	});
 
 	test('treats nothing to commit and untracked missing paths as no-ops', async () => {
 		const nothingToCommit = await commitFiles([customizationFile], { commitError: Object.assign(new Error('failed'), { gitErrorCode: 'NoLocalChanges' }) });
-		const missingPath = await commitFiles([customizationFile], { addError: Object.assign(new Error('failed'), { stderr: `fatal: pathspec '${customizationFile.fsPath}' did not match any files` }) });
-
-		assert.deepStrictEqual({
-			nothingToCommit: nothingToCommit.error,
-			missingPathError: missingPath.error,
-			missingPathCommitted: missingPath.calls.some(call => call.startsWith('commit')),
-		}, {
-			nothingToCommit: undefined,
-			missingPathError: undefined,
-			missingPathCommitted: false,
+		const missingPath = await commitFiles([customizationFile], {
+			addError: Object.assign(new Error('failed'), { stderr: `fatal: pathspec '${customizationFile.fsPath}' did not match any files` })
 		});
+
+		assert.deepStrictEqual(
+			{
+				nothingToCommit: nothingToCommit.error,
+				missingPathError: missingPath.error,
+				missingPathCommitted: missingPath.calls.some(call => call.startsWith('commit'))
+			},
+			{
+				nothingToCommit: undefined,
+				missingPathError: undefined,
+				missingPathCommitted: false
+			}
+		);
 	});
 
 	test('rethrows other git failures', async () => {

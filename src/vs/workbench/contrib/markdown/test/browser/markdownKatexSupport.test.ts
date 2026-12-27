@@ -11,7 +11,6 @@ import { assertSnapshot } from '../../../../../base/test/common/snapshot.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { MarkedKatexSupport } from '../../browser/markedKatexSupport.js';
 
-
 suite('Markdown Katex Support Test', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -27,13 +26,15 @@ suite('Markdown Katex Support Test', () => {
 
 	async function renderMarkdownWithKatex(str: string) {
 		const katex = await MarkedKatexSupport.loadExtension(getWindow(document), {});
-		const rendered = store.add(renderMarkdown(new MarkdownString(str), {
-			sanitizerConfig: MarkedKatexSupport.getSanitizerOptions({
-				allowedTags: basicMarkupHtmlTags,
-				allowedAttributes: defaultAllowedAttrs,
-			}),
-			markedExtensions: [katex],
-		}));
+		const rendered = store.add(
+			renderMarkdown(new MarkdownString(str), {
+				sanitizerConfig: MarkedKatexSupport.getSanitizerOptions({
+					allowedTags: basicMarkupHtmlTags,
+					allowedAttributes: defaultAllowedAttrs
+				}),
+				markedExtensions: [katex]
+			})
+		);
 		return rendered;
 	}
 
@@ -50,12 +51,7 @@ suite('Markdown Katex Support Test', () => {
 	});
 
 	test('Should support blocks immediately after paragraph', async () => {
-		const rendered = await renderMarkdownWithKatex([
-			'Block example:',
-			'$$',
-			'\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}',
-			'$$',
-		].join('\n'));
+		const rendered = await renderMarkdownWithKatex(['Block example:', '$$', '\\int_{-\\infty}^{\\infty} e^{-x^2} dx = \\sqrt{\\pi}', '$$'].join('\n'));
 		assert.ok(rendered.element.innerHTML.includes('katex'));
 		await assertSnapshot(rendered.element.innerHTML);
 	});
@@ -93,22 +89,31 @@ suite('Markdown Katex Support Test', () => {
 	test('Should only allow relative positioning in math styles', () => {
 		const config = MarkedKatexSupport.getSanitizerOptions({ allowedTags: basicMarkupHtmlTags, allowedAttributes: defaultAllowedAttrs });
 		const element = document.createElement('div');
-		safeSetInnerHtml(element, '<span style="position: fixed; top: 1px">a</span><span style="position: absolute">b</span><span style="position: relative; top: 1px">c</span>', {
-			allowedTags: config.allowedTags,
-			allowedAttributes: config.allowedAttributes,
-		});
-		assert.deepStrictEqual([...element.querySelectorAll('span')].map(e => e.getAttribute('style')), ['top: 1px', '', 'position: relative; top: 1px']);
+		safeSetInnerHtml(
+			element,
+			'<span style="position: fixed; top: 1px">a</span><span style="position: absolute">b</span><span style="position: relative; top: 1px">c</span>',
+			{
+				allowedTags: config.allowedTags,
+				allowedAttributes: config.allowedAttributes
+			}
+		);
+		assert.deepStrictEqual(
+			[...element.querySelectorAll('span')].map(e => e.getAttribute('style')),
+			['top: 1px', '', 'position: relative; top: 1px']
+		);
 	});
 
 	test('Should show math that fails to render as text, not as HTML', async () => {
 		const rendered = await renderMarkdownWithKatex('$\\undefinedcommand <span class="monaco-button" style="position: relative; top: -40px">x</span>$');
-		assert.deepStrictEqual({
-			elements: rendered.element.querySelectorAll('p *').length,
-			text: rendered.element.textContent,
-		}, {
-			elements: 0,
-			text: '$\\undefinedcommand <span class="monaco-button" style="position: relative; top: -40px">x</span>$',
-		});
+		assert.deepStrictEqual(
+			{
+				elements: rendered.element.querySelectorAll('p *').length,
+				text: rendered.element.textContent
+			},
+			{
+				elements: 0,
+				text: '$\\undefinedcommand <span class="monaco-button" style="position: relative; top: -40px">x</span>$'
+			}
+		);
 	});
 });
-

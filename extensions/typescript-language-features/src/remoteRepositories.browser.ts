@@ -16,7 +16,6 @@ export interface RemoteHubApi {
 }
 
 namespace RemoteRepositories {
-
 	let remoteHub: Extension<RemoteHubApi> | undefined;
 
 	function getRemoteExtension(): Extension<RemoteHubApi> {
@@ -24,9 +23,10 @@ namespace RemoteRepositories {
 			return remoteHub;
 		}
 
-		remoteHub = extensions.getExtension<RemoteHubApi>('ms-vscode.remote-repositories')
-			?? extensions.getExtension<RemoteHubApi>('GitHub.remoteHub')
-			?? extensions.getExtension<RemoteHubApi>('GitHub.remoteHub-insiders');
+		remoteHub =
+			extensions.getExtension<RemoteHubApi>('ms-vscode.remote-repositories') ??
+			extensions.getExtension<RemoteHubApi>('GitHub.remoteHub') ??
+			extensions.getExtension<RemoteHubApi>('GitHub.remoteHub-insiders');
 
 		if (remoteHub === undefined) {
 			throw new Error(`No Remote repository extension found.`);

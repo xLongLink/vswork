@@ -44,14 +44,16 @@ export function activate(context: vscode.ExtensionContext) {
 		})
 	);
 
-	context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(e => {
-		if (e.affectsConfiguration(`${configSection}.languages`)) {
-			void vscode.commands.executeCommand('markdown.api.reloadPlugins');
-		}
-		if (e.affectsConfiguration(configSection) || e.affectsConfiguration('workbench.colorTheme')) {
-			void vscode.commands.executeCommand('markdown.preview.refresh');
-		}
-	}));
+	context.subscriptions.push(
+		vscode.workspace.onDidChangeConfiguration(e => {
+			if (e.affectsConfiguration(`${configSection}.languages`)) {
+				void vscode.commands.executeCommand('markdown.api.reloadPlugins');
+			}
+			if (e.affectsConfiguration(configSection) || e.affectsConfiguration('workbench.colorTheme')) {
+				void vscode.commands.executeCommand('markdown.preview.refresh');
+			}
+		})
+	);
 
 	return {
 		extendMarkdownIt(md: MarkdownIt) {
@@ -63,8 +65,8 @@ export function activate(context: vscode.ExtensionContext) {
 		},
 		markdownCodeBlockEditors: {
 			apiV1: {
-				getProvider: (id: string) => id === mermaidCodeBlockEditorProviderId ? codeBlockEditorProvider : undefined,
-			},
-		},
+				getProvider: (id: string) => (id === mermaidCodeBlockEditorProviderId ? codeBlockEditorProvider : undefined)
+			}
+		}
 	};
 }

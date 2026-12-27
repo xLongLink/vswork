@@ -6,7 +6,16 @@
 import { IMarkerService, IMarker, MarkerSeverity, MarkerTag } from '../../../platform/markers/common/markers.js';
 import { Disposable, IDisposable, toDisposable } from '../../../base/common/lifecycle.js';
 import { URI } from '../../../base/common/uri.js';
-import { IModelDeltaDecoration, ITextModel, IModelDecorationOptions, TrackedRangeStickiness, OverviewRulerLane, IModelDecoration, MinimapPosition, IModelDecorationMinimapOptions } from '../model.js';
+import {
+	IModelDeltaDecoration,
+	ITextModel,
+	IModelDecorationOptions,
+	TrackedRangeStickiness,
+	OverviewRulerLane,
+	IModelDecoration,
+	MinimapPosition,
+	IModelDecorationMinimapOptions
+} from '../model.js';
 import { ClassName } from '../model/intervalTree.js';
 import { themeColorFromId } from '../../../platform/theme/common/themeService.js';
 import { ThemeColor } from '../../../base/common/themables.js';
@@ -22,7 +31,6 @@ import { diffSets } from '../../../base/common/collections.js';
 import { Iterable } from '../../../base/common/iterator.js';
 
 export class MarkerDecorationsService extends Disposable implements IMarkerDecorationsService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly _onDidChangeMarker = this._register(new Emitter<ITextModel>());
@@ -54,7 +62,7 @@ export class MarkerDecorationsService extends Disposable implements IMarkerDecor
 
 	getMarker(uri: URI, decoration: IModelDecoration): IMarker | null {
 		const markerDecorations = this._markerDecorations.get(uri);
-		return markerDecorations ? (markerDecorations.getMarker(decoration) || null) : null;
+		return markerDecorations ? markerDecorations.getMarker(decoration) || null : null;
 	}
 
 	getLiveMarkers(uri: URI): [Range, IMarker][] {
@@ -67,7 +75,6 @@ export class MarkerDecorationsService extends Disposable implements IMarkerDecor
 	}
 
 	addMarkerSuppression(uri: URI, range: Range): IDisposable {
-
 		let suppressedRanges = this._suppressedRanges.get(uri);
 		if (!suppressedRanges) {
 			suppressedRanges = new Set<Range>();
@@ -89,7 +96,7 @@ export class MarkerDecorationsService extends Disposable implements IMarkerDecor
 	}
 
 	private _handleMarkerChange(changedResources: readonly URI[]): void {
-		changedResources.forEach((resource) => {
+		changedResources.forEach(resource => {
 			const markerDecorations = this._markerDecorations.get(resource);
 			if (markerDecorations) {
 				this._updateDecorations(markerDecorations);
@@ -111,10 +118,11 @@ export class MarkerDecorationsService extends Disposable implements IMarkerDecor
 		}
 
 		// clean up markers for internal, transient models
-		if (model.uri.scheme === Schemas.inMemory
-			|| model.uri.scheme === Schemas.internal
-			|| model.uri.scheme === Schemas.vscode) {
-			this._markerService?.read({ resource: model.uri }).map(marker => marker.owner).forEach(owner => this._markerService.remove(owner, [model.uri]));
+		if (model.uri.scheme === Schemas.inMemory || model.uri.scheme === Schemas.internal || model.uri.scheme === Schemas.vscode) {
+			this._markerService
+				?.read({ resource: model.uri })
+				.map(marker => marker.owner)
+				.forEach(owner => this._markerService.remove(owner, [model.uri]));
 		}
 	}
 
@@ -144,10 +152,9 @@ export class MarkerDecorationsService extends Disposable implements IMarkerDecor
 }
 
 class MarkerDecorations extends Disposable {
-
 	public static readonly MAX_MARKER_DECORATIONS_LIMIT = 5000;
 
-	private readonly _map = new BidirectionalMap<IMarker, /*decoration id*/string>();
+	private readonly _map = new BidirectionalMap<IMarker, /*decoration id*/ string>();
 
 	private _isMarkerLimitExceeded: boolean = false;
 	private _isMarkersSourceTruncated: boolean = false;
@@ -162,18 +169,17 @@ class MarkerDecorations extends Disposable {
 		};
 	}
 
-	constructor(
-		readonly model: ITextModel
-	) {
+	constructor(readonly model: ITextModel) {
 		super();
-		this._register(toDisposable(() => {
-			this.model.deltaDecorations([...this._map.values()], []);
-			this._map.clear();
-		}));
+		this._register(
+			toDisposable(() => {
+				this.model.deltaDecorations([...this._map.values()], []);
+				this._map.clear();
+			})
+		);
 	}
 
 	public update(markers: IMarker[]): boolean {
-
 		// We use the fact that marker instances are not recreated when different owners
 		// update. So we can compare references to find out what changed since the last update.
 
@@ -226,10 +232,13 @@ class MarkerDecorations extends Disposable {
 	}
 
 	private _createDecorationRange(model: ITextModel, rawMarker: IMarker): Range {
-
 		let ret = Range.lift(rawMarker);
 
-		if (rawMarker.severity === MarkerSeverity.Hint && !this._hasMarkerTag(rawMarker, MarkerTag.Unnecessary) && !this._hasMarkerTag(rawMarker, MarkerTag.Deprecated)) {
+		if (
+			rawMarker.severity === MarkerSeverity.Hint &&
+			!this._hasMarkerTag(rawMarker, MarkerTag.Unnecessary) &&
+			!this._hasMarkerTag(rawMarker, MarkerTag.Deprecated)
+		) {
 			// * never render hints on multiple lines
 			// * make enough space for three dots
 			ret = ret.setEndPosition(ret.startLineNumber, ret.startColumn + 2);
@@ -238,8 +247,7 @@ class MarkerDecorations extends Disposable {
 		ret = model.validateRange(ret);
 
 		if (ret.isEmpty()) {
-			const maxColumn = model.getLineLastNonWhitespaceColumn(ret.startLineNumber) ||
-				model.getLineMaxColumn(ret.startLineNumber);
+			const maxColumn = model.getLineLastNonWhitespaceColumn(ret.startLineNumber) || model.getLineMaxColumn(ret.startLineNumber);
 
 			if (maxColumn === 1 || ret.endColumn >= maxColumn) {
 				// empty line or behind eol
@@ -262,7 +270,6 @@ class MarkerDecorations extends Disposable {
 	}
 
 	private _createDecorationOption(marker: IMarker): IModelDecorationOptions {
-
 		let className: string | undefined;
 		let color: ThemeColor | undefined = undefined;
 		let zIndex: number;
@@ -330,7 +337,7 @@ class MarkerDecorations extends Disposable {
 			},
 			minimap,
 			zIndex,
-			inlineClassName,
+			inlineClassName
 		};
 	}
 

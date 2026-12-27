@@ -16,7 +16,16 @@ import { IContextMenuService } from '../../../../../platform/contextview/browser
 import { IKeybindingService } from '../../../../../platform/keybinding/common/keybinding.js';
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { IsSessionsWindowContext } from '../../../../common/contextkeys.js';
-import { IsNewChatSessionContext, NewSessionComposerFocusContext, SessionEnvironmentPickerVisibleContext, SessionHarnessPickerVisibleContext, SessionWorkspacePickerVisibleContext, SessionBranchPickerVisibleContext, SessionWorktreePickerVisibleContext, SessionSyncActionVisibleContext } from '../../common/contextkeys.js';
+import {
+	IsNewChatSessionContext,
+	NewSessionComposerFocusContext,
+	SessionEnvironmentPickerVisibleContext,
+	SessionHarnessPickerVisibleContext,
+	SessionWorkspacePickerVisibleContext,
+	SessionBranchPickerVisibleContext,
+	SessionWorktreePickerVisibleContext,
+	SessionSyncActionVisibleContext
+} from '../../common/contextkeys.js';
 
 export const FOCUS_NEW_SESSION_WORKSPACE_PICKER_KEYBINDING = KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyF);
 export const FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_KEYBINDING = KeyChord(KeyMod.CtrlCmd | KeyCode.KeyK, KeyMod.CtrlCmd | KeyCode.KeyE);
@@ -30,7 +39,7 @@ export const FOCUS_NEW_SESSION_WORKSPACE_PICKER_WHEN = ContextKeyExpr.and(
 	IsNewChatSessionContext,
 	ChatContextKeys.enabled,
 	ContextKeyExpr.or(ChatContextKeys.inputHasFocus, NewSessionComposerFocusContext),
-	SessionWorkspacePickerVisibleContext,
+	SessionWorkspacePickerVisibleContext
 )!;
 
 export const FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN = ContextKeyExpr.and(
@@ -38,7 +47,7 @@ export const FOCUS_NEW_SESSION_ENVIRONMENT_PICKER_WHEN = ContextKeyExpr.and(
 	IsNewChatSessionContext,
 	ChatContextKeys.enabled,
 	ContextKeyExpr.or(ChatContextKeys.inputHasFocus, NewSessionComposerFocusContext),
-	SessionEnvironmentPickerVisibleContext,
+	SessionEnvironmentPickerVisibleContext
 )!;
 
 export const FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN = ContextKeyExpr.and(
@@ -46,7 +55,7 @@ export const FOCUS_NEW_SESSION_HARNESS_PICKER_WHEN = ContextKeyExpr.and(
 	IsNewChatSessionContext,
 	ChatContextKeys.enabled,
 	ContextKeyExpr.or(ChatContextKeys.inputHasFocus, NewSessionComposerFocusContext),
-	SessionHarnessPickerVisibleContext,
+	SessionHarnessPickerVisibleContext
 )!;
 
 export const FOCUS_NEW_SESSION_BRANCH_PICKER_WHEN = ContextKeyExpr.and(
@@ -54,7 +63,7 @@ export const FOCUS_NEW_SESSION_BRANCH_PICKER_WHEN = ContextKeyExpr.and(
 	IsNewChatSessionContext,
 	ChatContextKeys.enabled,
 	ContextKeyExpr.or(ChatContextKeys.inputHasFocus, NewSessionComposerFocusContext),
-	SessionBranchPickerVisibleContext,
+	SessionBranchPickerVisibleContext
 )!;
 
 export const FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN = ContextKeyExpr.and(
@@ -62,7 +71,7 @@ export const FOCUS_NEW_SESSION_WORKTREE_PICKER_WHEN = ContextKeyExpr.and(
 	IsNewChatSessionContext,
 	ChatContextKeys.enabled,
 	ContextKeyExpr.or(ChatContextKeys.inputHasFocus, NewSessionComposerFocusContext),
-	SessionWorktreePickerVisibleContext,
+	SessionWorktreePickerVisibleContext
 )!;
 
 export const FOCUS_SESSION_SYNC_ACTION_WHEN = ContextKeyExpr.and(
@@ -70,7 +79,7 @@ export const FOCUS_SESSION_SYNC_ACTION_WHEN = ContextKeyExpr.and(
 	IsNewChatSessionContext,
 	ChatContextKeys.enabled,
 	ContextKeyExpr.or(ChatContextKeys.inputHasFocus, NewSessionComposerFocusContext),
-	SessionSyncActionVisibleContext,
+	SessionSyncActionVisibleContext
 )!;
 
 export function registerPickerKeybindingPresentation(
@@ -83,27 +92,31 @@ export function registerPickerKeybindingPresentation(
 	commandService: ICommandService,
 	contextMenuService: IContextMenuService,
 	action: Action,
-	keybindingService: IKeybindingService,
+	keybindingService: IKeybindingService
 ): void {
 	const presentation = store.add(new MutableDisposable<DisposableStore>());
-	store.add(autorun(reader => {
-		const presentationStore = new DisposableStore();
-		const isEnabled = enabled.read(reader);
-		const updateHover = () => {
-			action.tooltip = isEnabled ? keybindingService.appendKeybinding(label, commandId) : label;
-		};
-		updateHover();
-		presentationStore.add(keybindingService.onDidUpdateKeybindings(updateHover));
-		if (isEnabled) {
-			presentationStore.add(dom.addDisposableListener(element, dom.EventType.CONTEXT_MENU, event => {
-				dom.EventHelper.stop(event, true);
-				const anchor = new StandardMouseEvent(dom.getWindow(element), event);
-				contextMenuService.showContextMenu({
-					getAnchor: () => anchor,
-					getActions: () => [createConfigureKeybindingAction(commandService, keybindingService, commandId, when)],
-				});
-			}));
-		}
-		presentation.value = presentationStore;
-	}));
+	store.add(
+		autorun(reader => {
+			const presentationStore = new DisposableStore();
+			const isEnabled = enabled.read(reader);
+			const updateHover = () => {
+				action.tooltip = isEnabled ? keybindingService.appendKeybinding(label, commandId) : label;
+			};
+			updateHover();
+			presentationStore.add(keybindingService.onDidUpdateKeybindings(updateHover));
+			if (isEnabled) {
+				presentationStore.add(
+					dom.addDisposableListener(element, dom.EventType.CONTEXT_MENU, event => {
+						dom.EventHelper.stop(event, true);
+						const anchor = new StandardMouseEvent(dom.getWindow(element), event);
+						contextMenuService.showContextMenu({
+							getAnchor: () => anchor,
+							getActions: () => [createConfigureKeybindingAction(commandService, keybindingService, commandId, when)]
+						});
+					})
+				);
+			}
+			presentation.value = presentationStore;
+		})
+	);
 }

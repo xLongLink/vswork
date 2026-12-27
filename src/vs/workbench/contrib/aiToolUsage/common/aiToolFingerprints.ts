@@ -13,7 +13,7 @@ const terminalShellTypes: ReadonlyMap<string, AiTool> = new Map([
 	[GeneralShellType.Claude, AiTool.ClaudeCode],
 	[GeneralShellType.Codex, AiTool.Codex],
 	[GeneralShellType.Copilot, AiTool.Copilot],
-	[GeneralShellType.Gemini, AiTool.Gemini],
+	[GeneralShellType.Gemini, AiTool.Gemini]
 ]);
 
 /**
@@ -27,7 +27,7 @@ export const aiToolExtensions: readonly { readonly id: string; readonly tool: Ai
 	{ id: 'anthropic.claude-code', tool: AiTool.ClaudeCode },
 	{ id: 'openai.chatgpt', tool: AiTool.Codex },
 	{ id: 'google.gemini-cli-vscode-ide-companion', tool: AiTool.Gemini },
-	{ id: 'google.geminicodeassist', tool: AiTool.Gemini },
+	{ id: 'google.geminicodeassist', tool: AiTool.Gemini }
 ];
 
 /**
@@ -41,7 +41,7 @@ export const aiToolLaunchEnvironmentVariables: readonly { readonly name: string;
 	{ name: 'CODEX_SESSION_ID', tool: AiTool.Codex },
 	{ name: 'CODEX_SANDBOX', tool: AiTool.Codex },
 	{ name: 'GEMINI_CLI', tool: AiTool.Gemini },
-	{ name: 'COPILOT_CLI', tool: AiTool.Copilot },
+	{ name: 'COPILOT_CLI', tool: AiTool.Copilot }
 ];
 
 export function getLaunchEnvironmentTools(env: { readonly [name: string]: string | undefined }): AiTool[] {
@@ -58,7 +58,11 @@ export function getLaunchEnvironmentTools(env: { readonly [name: string]: string
  * Configuration files, relative to a workspace folder. Personal files are meant
  * to stay out of version control, so they point at the user rather than their team.
  */
-export const aiToolWorkspaceFiles: readonly { readonly path: string; readonly tool: AiTool; readonly signal: AiToolSignal.PersonalConfig | AiToolSignal.ProjectConfig }[] = [
+export const aiToolWorkspaceFiles: readonly {
+	readonly path: string;
+	readonly tool: AiTool;
+	readonly signal: AiToolSignal.PersonalConfig | AiToolSignal.ProjectConfig;
+}[] = [
 	{ path: 'CLAUDE.local.md', tool: AiTool.ClaudeCode, signal: AiToolSignal.PersonalConfig },
 	{ path: '.claude/settings.local.json', tool: AiTool.ClaudeCode, signal: AiToolSignal.PersonalConfig },
 	{ path: 'CLAUDE.md', tool: AiTool.ClaudeCode, signal: AiToolSignal.ProjectConfig },
@@ -76,14 +80,14 @@ export const aiToolWorkspaceFiles: readonly { readonly path: string; readonly to
 	{ path: '.cursorrules', tool: AiTool.Cursor, signal: AiToolSignal.ProjectConfig },
 	{ path: '.aider.chat.history.md', tool: AiTool.Aider, signal: AiToolSignal.PersonalConfig },
 	{ path: '.aider.input.history', tool: AiTool.Aider, signal: AiToolSignal.PersonalConfig },
-	{ path: '.aider.conf.yml', tool: AiTool.Aider, signal: AiToolSignal.ProjectConfig },
+	{ path: '.aider.conf.yml', tool: AiTool.Aider, signal: AiToolSignal.ProjectConfig }
 ];
 
 const branchPrefixes: readonly { readonly prefix: string; readonly tool: AiTool }[] = [
 	{ prefix: 'claude/', tool: AiTool.ClaudeCode },
 	{ prefix: 'codex/', tool: AiTool.Codex },
 	{ prefix: 'copilot/', tool: AiTool.Copilot },
-	{ prefix: 'cursor/', tool: AiTool.Cursor },
+	{ prefix: 'cursor/', tool: AiTool.Cursor }
 ];
 
 /**
@@ -97,7 +101,7 @@ export function getBranchTool(branchName: string): AiTool | undefined {
 const worktreeFolders: readonly { readonly pattern: RegExp; readonly tool: AiTool }[] = [
 	{ pattern: /\/\.claude\/worktrees\//i, tool: AiTool.ClaudeCode },
 	{ pattern: /\/\.codex\/worktrees\//i, tool: AiTool.Codex },
-	{ pattern: /\/\.cursor\/worktrees\//i, tool: AiTool.Cursor },
+	{ pattern: /\/\.cursor\/worktrees\//i, tool: AiTool.Cursor }
 ];
 
 /**
@@ -123,7 +127,7 @@ const commitAttributionPatterns: readonly ICommitAttributionPattern[] = [
 	{ tool: AiTool.Cursor, message: /^made with cursor\b/im },
 	{ tool: AiTool.Aider, message: /<aider@aider\.chat>/i },
 	{ tool: AiTool.Aider, message: /^aider: /i },
-	{ tool: AiTool.Aider, author: /\(aider\)$/i },
+	{ tool: AiTool.Aider, author: /\(aider\)$/i }
 ];
 
 export interface ICommitInfo {
@@ -137,8 +141,7 @@ export interface ICommitInfo {
 export function getCommitAttributionTools(commit: ICommitInfo): AiTool[] {
 	const tools = new Set<AiTool>();
 	for (const { tool, message, author } of commitAttributionPatterns) {
-		if ((message && message.test(commit.message))
-			|| (author && commit.author !== undefined && author.test(commit.author))) {
+		if ((message && message.test(commit.message)) || (author && commit.author !== undefined && author.test(commit.author))) {
 			tools.add(tool);
 		}
 	}

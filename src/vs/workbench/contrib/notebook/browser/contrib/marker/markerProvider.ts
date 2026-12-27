@@ -17,7 +17,6 @@ import { editorErrorForeground, editorWarningForeground } from '../../../../../.
 import { isEqual } from '../../../../../../base/common/resources.js';
 
 class MarkerListProvider implements IMarkerListProvider {
-
 	static readonly ID = 'workbench.contrib.markerListProvider';
 
 	private readonly _dispoables: IDisposable;
@@ -42,10 +41,14 @@ class MarkerListProvider implements IMarkerListProvider {
 		if (!data) {
 			return undefined;
 		}
-		return new MarkerList(uri => {
-			const otherData = CellUri.parse(uri);
-			return otherData?.notebook.toString() === data.notebook.toString();
-		}, this._markerService, this._configService);
+		return new MarkerList(
+			uri => {
+				const otherData = CellUri.parse(uri);
+				return otherData?.notebook.toString() === data.notebook.toString();
+			},
+			this._markerService,
+			this._configService
+		);
 	}
 }
 
@@ -60,11 +63,13 @@ class NotebookMarkerDecorationContribution extends Disposable implements INotebo
 
 		this._update();
 		this._register(this._notebookEditor.onDidChangeModel(() => this._update()));
-		this._register(this._markerService.onMarkerChanged(e => {
-			if (e.some(uri => this._notebookEditor.getCellsInRange().some(cell => isEqual(cell.uri, uri)))) {
-				this._update();
-			}
-		}));
+		this._register(
+			this._markerService.onMarkerChanged(e => {
+				if (e.some(uri => this._notebookEditor.getCellsInRange().some(cell => isEqual(cell.uri, uri)))) {
+					this._update();
+				}
+			})
+		);
 	}
 
 	@throttle(100)

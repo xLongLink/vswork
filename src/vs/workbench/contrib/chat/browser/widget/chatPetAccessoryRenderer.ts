@@ -7,7 +7,12 @@ import { FileAccess } from '../../../../../base/common/network.js';
 import type { IChatPetAccessory } from '../chatPetAchievements.js';
 import { ChatPetColor, getChatPetColoredSprite } from '../chatPetColors.js';
 import type { ChatPetState } from './chatPetWidget.js';
-import { ChatPetAccessoryRigPose, getChatPetAccessoryRigFrame, getChatPetAntennaeOcclusionBounds, getChatPetEyeAccessoryAnchor } from './chatPetAccessoryRig.js';
+import {
+	ChatPetAccessoryRigPose,
+	getChatPetAccessoryRigFrame,
+	getChatPetAntennaeOcclusionBounds,
+	getChatPetEyeAccessoryAnchor
+} from './chatPetAccessoryRig.js';
 
 export const CHAT_PET_ACCESSORY_ATLAS_CELL_SIZE = 64;
 export const CHAT_PET_WIDE_ACCESSORY_ATLAS_CELL_SIZE = 96;
@@ -42,7 +47,7 @@ export function getChatPetAccessoryImageSource(accessory: IChatPetAccessory): IC
 		url: FileAccess.asBrowserUri(`vs/workbench/contrib/chat/browser/widget/media/chatPet/accessories/${accessory.atlasName}.png`).toString(true),
 		cellSize,
 		width: cellSize * 4,
-		height: cellSize * 3,
+		height: cellSize * 3
 	};
 }
 
@@ -69,7 +74,7 @@ export function drawChatPetComposite(
 	eyeAccessoryMirrorsWithFacing = true,
 	coversAntennae = false,
 	color?: ChatPetColor,
-	hasAnimatedPropeller = false,
+	hasAnimatedPropeller = false
 ): void {
 	context.clearRect(0, 0, frameWidth, frameHeight);
 	const sourceX = bodyFrameIndex * frameWidth;
@@ -132,7 +137,7 @@ export function getChatPetPropellerBounds(state: ChatPetState, frameIndex: numbe
 		x: rigFrame.head.x - headPivotX,
 		y: rigFrame.head.y - headPivotY + CHAT_PET_PROPELLER_ROTOR_SOURCE_Y,
 		width: CHAT_PET_WIDE_ACCESSORY_ATLAS_CELL_SIZE,
-		height: CHAT_PET_PROPELLER_ROTOR_HEIGHT,
+		height: CHAT_PET_PROPELLER_ROTOR_HEIGHT
 	};
 }
 
@@ -163,20 +168,32 @@ export function drawChatPetPropeller(context: CanvasRenderingContext2D, accessor
 	context.restore();
 }
 
-function clearChatPetPropeller(context: CanvasRenderingContext2D, state: ChatPetState, frameIndex: number, facingDirection: 'left' | 'right', frameWidth: number): void {
+function clearChatPetPropeller(
+	context: CanvasRenderingContext2D,
+	state: ChatPetState,
+	frameIndex: number,
+	facingDirection: 'left' | 'right',
+	frameWidth: number
+): void {
 	const bounds = getChatPetPropellerBounds(state, frameIndex);
 	if (!bounds) {
 		return;
 	}
 	const rigFrame = getChatPetAccessoryRigFrame(state, frameIndex);
-	const mirrorsWithFacing = facingDirection === 'left' !== !!rigFrame.mirrorsHeadAccessory;
+	const mirrorsWithFacing = (facingDirection === 'left') !== !!rigFrame.mirrorsHeadAccessory;
 	const x = mirrorsWithFacing ? frameWidth - bounds.x - bounds.width : bounds.x;
 	context.clearRect(x, bounds.y, bounds.width, bounds.height);
 }
 
-export function drawChatPetAccessory(context: CanvasRenderingContext2D, accessoryImage: HTMLImageElement, state: ChatPetState, frameIndex: number, facingDirection: 'left' | 'right'): void {
+export function drawChatPetAccessory(
+	context: CanvasRenderingContext2D,
+	accessoryImage: HTMLImageElement,
+	state: ChatPetState,
+	frameIndex: number,
+	facingDirection: 'left' | 'right'
+): void {
 	const rigFrame = getChatPetAccessoryRigFrame(state, frameIndex);
-	const mirrorsHeadAccessory = facingDirection === 'left' !== !!rigFrame.mirrorsHeadAccessory;
+	const mirrorsHeadAccessory = (facingDirection === 'left') !== !!rigFrame.mirrorsHeadAccessory;
 	if (mirrorsHeadAccessory) {
 		drawMirroredAccessoryLayer(context, accessoryImage, rigFrame, 'back', context.canvas.width);
 		drawMirroredAccessoryLayer(context, accessoryImage, rigFrame, 'front', context.canvas.width);
@@ -188,7 +205,15 @@ export function drawChatPetAccessory(context: CanvasRenderingContext2D, accessor
 	drawEyeAccessory(context, accessoryImage, rigFrame);
 }
 
-export function drawChatPetEyeAccessory(context: CanvasRenderingContext2D, accessoryImage: HTMLImageElement, state: ChatPetState, frameIndex: number, facingDirection: 'left' | 'right', mirrorsWithFacing = true, gazeOffset?: readonly [number, number]): void {
+export function drawChatPetEyeAccessory(
+	context: CanvasRenderingContext2D,
+	accessoryImage: HTMLImageElement,
+	state: ChatPetState,
+	frameIndex: number,
+	facingDirection: 'left' | 'right',
+	mirrorsWithFacing = true,
+	gazeOffset?: readonly [number, number]
+): void {
 	context.clearRect(0, 0, context.canvas.width, context.canvas.height);
 	const rigFrame = getChatPetAccessoryRigFrame(state, frameIndex);
 	if (facingDirection === 'left' && mirrorsWithFacing) {
@@ -196,13 +221,27 @@ export function drawChatPetEyeAccessory(context: CanvasRenderingContext2D, acces
 		return;
 	}
 	const anchor = getChatPetEyeAccessoryAnchor(state, frameIndex, facingDirection, mirrorsWithFacing, context.canvas.width);
-	drawEyeAccessory(context, accessoryImage, rigFrame, anchor && gazeOffset ? {
-		x: anchor.x + gazeOffset[0],
-		y: anchor.y + gazeOffset[1],
-	} : anchor);
+	drawEyeAccessory(
+		context,
+		accessoryImage,
+		rigFrame,
+		anchor && gazeOffset
+			? {
+					x: anchor.x + gazeOffset[0],
+					y: anchor.y + gazeOffset[1]
+				}
+			: anchor
+	);
 }
 
-function drawMirroredChatPetLayer(context: CanvasRenderingContext2D, image: CanvasImageSource, sourceX: number, sourceY: number, frameWidth: number, frameHeight: number): void {
+function drawMirroredChatPetLayer(
+	context: CanvasRenderingContext2D,
+	image: CanvasImageSource,
+	sourceX: number,
+	sourceY: number,
+	frameWidth: number,
+	frameHeight: number
+): void {
 	context.save();
 	context.translate(frameWidth, 0);
 	context.scale(-1, 1);
@@ -219,7 +258,13 @@ function clearChatPetAntennae(context: CanvasRenderingContext2D, state: ChatPetS
 	context.clearRect(x, bounds.y, bounds.width, bounds.height);
 }
 
-function drawFixedOrientationDecorations(context: CanvasRenderingContext2D, bodyImage: CanvasImageSource, frameIndex: number, frameWidth: number, decorations: readonly IChatPetFixedOrientationDecoration[]): void {
+function drawFixedOrientationDecorations(
+	context: CanvasRenderingContext2D,
+	bodyImage: CanvasImageSource,
+	frameIndex: number,
+	frameWidth: number,
+	decorations: readonly IChatPetFixedOrientationDecoration[]
+): void {
 	for (const decoration of decorations) {
 		const currentBounds = decoration.frameBounds[frameIndex];
 		const canonicalBounds = decoration.frameBounds[decoration.sourceFrame];
@@ -249,7 +294,7 @@ const rigPoseColumn: Record<ChatPetAccessoryRigPose, number> = {
 	sleeping: 1,
 	airborne: 0,
 	impact: 2,
-	splat: 3,
+	splat: 3
 };
 
 const compactHeadPivot: Record<ChatPetAccessoryRigPose, readonly [number, number]> = {
@@ -257,7 +302,7 @@ const compactHeadPivot: Record<ChatPetAccessoryRigPose, readonly [number, number
 	sleeping: [32, 48],
 	airborne: [32, 48],
 	impact: [32, 32],
-	splat: [32, 48],
+	splat: [32, 48]
 };
 
 const wideHeadPivot: Record<ChatPetAccessoryRigPose, readonly [number, number]> = {
@@ -265,7 +310,7 @@ const wideHeadPivot: Record<ChatPetAccessoryRigPose, readonly [number, number]> 
 	sleeping: [48, 40],
 	airborne: [48, 40],
 	impact: [48, 40],
-	splat: [48, 80],
+	splat: [48, 80]
 };
 
 const CHAT_PET_PROPELLER_ROTOR_SOURCE_Y = 8;
@@ -275,29 +320,28 @@ function getAtlasCellSize(atlasImage: HTMLImageElement): number {
 	return atlasImage.naturalWidth / 4;
 }
 
-function drawAccessoryLayer(context: CanvasRenderingContext2D, atlasImage: HTMLImageElement, rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>, layer: ChatPetAccessoryLayer): void {
+function drawAccessoryLayer(
+	context: CanvasRenderingContext2D,
+	atlasImage: HTMLImageElement,
+	rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>,
+	layer: ChatPetAccessoryLayer
+): void {
 	const cellSize = getAtlasCellSize(atlasImage);
 	const sourceX = rigPoseColumn[rigFrame.pose] * cellSize;
 	if (rigFrame.head) {
 		const headSourceY = (layer === 'back' ? 0 : 1) * cellSize;
-		const [headPivotX, headPivotY] = cellSize === CHAT_PET_WIDE_ACCESSORY_ATLAS_CELL_SIZE
-			? wideHeadPivot[rigFrame.pose]
-			: compactHeadPivot[rigFrame.pose];
-		context.drawImage(
-			atlasImage,
-			sourceX,
-			headSourceY,
-			cellSize,
-			cellSize,
-			rigFrame.head.x - headPivotX,
-			rigFrame.head.y - headPivotY,
-			cellSize,
-			cellSize
-		);
+		const [headPivotX, headPivotY] = cellSize === CHAT_PET_WIDE_ACCESSORY_ATLAS_CELL_SIZE ? wideHeadPivot[rigFrame.pose] : compactHeadPivot[rigFrame.pose];
+		context.drawImage(atlasImage, sourceX, headSourceY, cellSize, cellSize, rigFrame.head.x - headPivotX, rigFrame.head.y - headPivotY, cellSize, cellSize);
 	}
 }
 
-function drawTrackedAccessoryLayer(context: CanvasRenderingContext2D, atlasImage: HTMLImageElement, rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>, layer: ChatPetAccessoryLayer, frameWidth: number): void {
+function drawTrackedAccessoryLayer(
+	context: CanvasRenderingContext2D,
+	atlasImage: HTMLImageElement,
+	rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>,
+	layer: ChatPetAccessoryLayer,
+	frameWidth: number
+): void {
 	if (rigFrame.mirrorsHeadAccessory) {
 		drawMirroredAccessoryLayer(context, atlasImage, rigFrame, layer, frameWidth);
 	} else {
@@ -305,7 +349,13 @@ function drawTrackedAccessoryLayer(context: CanvasRenderingContext2D, atlasImage
 	}
 }
 
-function drawMirroredAccessoryLayer(context: CanvasRenderingContext2D, atlasImage: HTMLImageElement, rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>, layer: ChatPetAccessoryLayer, frameWidth: number): void {
+function drawMirroredAccessoryLayer(
+	context: CanvasRenderingContext2D,
+	atlasImage: HTMLImageElement,
+	rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>,
+	layer: ChatPetAccessoryLayer,
+	frameWidth: number
+): void {
 	context.save();
 	context.translate(frameWidth, 0);
 	context.scale(-1, 1);
@@ -313,26 +363,26 @@ function drawMirroredAccessoryLayer(context: CanvasRenderingContext2D, atlasImag
 	context.restore();
 }
 
-function drawEyeAccessory(context: CanvasRenderingContext2D, atlasImage: HTMLImageElement, rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>, eyeAnchor = rigFrame.rightEye): void {
+function drawEyeAccessory(
+	context: CanvasRenderingContext2D,
+	atlasImage: HTMLImageElement,
+	rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>,
+	eyeAnchor = rigFrame.rightEye
+): void {
 	if (!eyeAnchor) {
 		return;
 	}
 	const cellSize = getAtlasCellSize(atlasImage);
 	const sourceX = rigPoseColumn[rigFrame.pose] * cellSize;
-	context.drawImage(
-		atlasImage,
-		sourceX,
-		2 * cellSize,
-		cellSize,
-		cellSize,
-		eyeAnchor.x,
-		eyeAnchor.y,
-		cellSize,
-		cellSize
-	);
+	context.drawImage(atlasImage, sourceX, 2 * cellSize, cellSize, cellSize, eyeAnchor.x, eyeAnchor.y, cellSize, cellSize);
 }
 
-function drawMirroredEyeAccessory(context: CanvasRenderingContext2D, atlasImage: HTMLImageElement, rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>, frameWidth: number): void {
+function drawMirroredEyeAccessory(
+	context: CanvasRenderingContext2D,
+	atlasImage: HTMLImageElement,
+	rigFrame: ReturnType<typeof getChatPetAccessoryRigFrame>,
+	frameWidth: number
+): void {
 	context.save();
 	context.translate(frameWidth, 0);
 	context.scale(-1, 1);

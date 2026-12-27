@@ -30,7 +30,6 @@ abstract class RepoInfo {
 	abstract get repo(): string;
 
 	static fromExtension(desc: IExtensionDescription): RepoInfo | undefined {
-
 		let result: RepoInfo | undefined;
 
 		// scheme:auth/OWNER/REPO/issues/
@@ -68,13 +67,12 @@ abstract class RepoInfo {
 }
 
 export class SlowExtensionAction extends Action {
-
 	constructor(
 		readonly extension: IExtensionDescription,
 		readonly profile: IExtensionHostProfile,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
-		super('report.slow', localize('cmd.reportOrShow', "Performance Issue"), 'extension-action report-issue');
+		super('report.slow', localize('cmd.reportOrShow', 'Performance Issue'), 'extension-action report-issue');
 		this.enabled = Boolean(RepoInfo.fromExtension(extension));
 	}
 
@@ -91,7 +89,6 @@ export async function createSlowExtensionAction(
 	extension: IExtensionDescription,
 	profile: IExtensionHostProfile
 ): Promise<Action | undefined> {
-
 	const info = RepoInfo.fromExtension(extension);
 	if (!info) {
 		return undefined;
@@ -112,7 +109,7 @@ export async function createSlowExtensionAction(
 		const data = await client.search.issues(`state:open in:title repo:${info.owner}/${info.repo} "Extension causes high cpu load"`, cancellationToken, {
 			caller: 'showExtensionSlowAction',
 			deadline,
-			query: { per_page: 1 },
+			query: { per_page: 1 }
 		});
 		CancellationToken.throwIfCanceled(cancellationToken);
 		totalCount = data.total_count;
@@ -131,7 +128,6 @@ export async function createSlowExtensionAction(
 }
 
 class ReportExtensionSlowAction extends Action {
-
 	constructor(
 		readonly extension: IExtensionDescription,
 		readonly repoInfo: RepoInfo,
@@ -141,13 +137,12 @@ class ReportExtensionSlowAction extends Action {
 		@IProductService private readonly _productService: IProductService,
 		@INativeHostService private readonly _nativeHostService: INativeHostService,
 		@INativeWorkbenchEnvironmentService private readonly _environmentService: INativeWorkbenchEnvironmentService,
-		@IFileService private readonly _fileService: IFileService,
+		@IFileService private readonly _fileService: IFileService
 	) {
-		super('report.slow', localize('cmd.report', "Report Issue"));
+		super('report.slow', localize('cmd.report', 'Report Issue'));
 	}
 
 	override async run(): Promise<void> {
-
 		// rewrite pii (paths) and store on disk
 		const data = Utils.rewriteAbsolutePaths(this.profile.data, 'pii_removed');
 		const path = joinPath(this._environmentService.tmpDir, `${this.extension.identifier.value}-unresponsive.cpuprofile.txt`);
@@ -168,14 +163,17 @@ class ReportExtensionSlowAction extends Action {
 		this._openerService.open(URI.parse(url));
 
 		this._dialogService.info(
-			localize('attach.title', "Did you attach the CPU-Profile?"),
-			localize('attach.msg', "This is a reminder to make sure that you have not forgotten to attach '{0}' to the issue you have just created.", path.fsPath)
+			localize('attach.title', 'Did you attach the CPU-Profile?'),
+			localize(
+				'attach.msg',
+				"This is a reminder to make sure that you have not forgotten to attach '{0}' to the issue you have just created.",
+				path.fsPath
+			)
 		);
 	}
 }
 
 class ShowExtensionSlowAction extends Action {
-
 	constructor(
 		readonly extension: IExtensionDescription,
 		readonly repoInfo: RepoInfo,
@@ -183,14 +181,12 @@ class ShowExtensionSlowAction extends Action {
 		@IDialogService private readonly _dialogService: IDialogService,
 		@IOpenerService private readonly _openerService: IOpenerService,
 		@INativeWorkbenchEnvironmentService private readonly _environmentService: INativeWorkbenchEnvironmentService,
-		@IFileService private readonly _fileService: IFileService,
-
+		@IFileService private readonly _fileService: IFileService
 	) {
-		super('show.slow', localize('cmd.show', "Show Issues"));
+		super('show.slow', localize('cmd.show', 'Show Issues'));
 	}
 
 	override async run(): Promise<void> {
-
 		// rewrite pii (paths) and store on disk
 		const data = Utils.rewriteAbsolutePaths(this.profile.data, 'pii_removed');
 		const path = joinPath(this._environmentService.tmpDir, `${this.extension.identifier.value}-unresponsive.cpuprofile.txt`);
@@ -201,8 +197,12 @@ class ShowExtensionSlowAction extends Action {
 		this._openerService.open(URI.parse(url));
 
 		this._dialogService.info(
-			localize('attach.title', "Did you attach the CPU-Profile?"),
-			localize('attach.msg2', "This is a reminder to make sure that you have not forgotten to attach '{0}' to an existing performance issue.", path.fsPath)
+			localize('attach.title', 'Did you attach the CPU-Profile?'),
+			localize(
+				'attach.msg2',
+				"This is a reminder to make sure that you have not forgotten to attach '{0}' to an existing performance issue.",
+				path.fsPath
+			)
 		);
 	}
 }

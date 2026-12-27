@@ -14,7 +14,6 @@ import { ICustomTextEditorNavigation } from '../../contrib/customEditor/common/c
 import { ExtHostCustomEditorsShape, WebviewHandle } from '../common/extHost.protocol.js';
 
 export class MainThreadCustomTextEditorNavigation extends Disposable implements ICustomTextEditorNavigation {
-
 	private readonly _onDidChangeSelection = this._register(new Emitter<void>());
 	readonly onDidChangeSelection = this._onDidChangeSelection.event;
 	private readonly _onDidDispose = this._register(new Emitter<void>());
@@ -30,7 +29,7 @@ export class MainThreadCustomTextEditorNavigation extends Disposable implements 
 		selection: ISelection | undefined,
 		private readonly _handle: WebviewHandle,
 		private readonly _proxy: ExtHostCustomEditorsShape,
-		private readonly _focus: () => void,
+		private readonly _focus: () => void
 	) {
 		super();
 		this._selection = selection;
@@ -84,11 +83,13 @@ export class MainThreadCustomTextEditorNavigation extends Disposable implements 
 			this._handleError(error);
 		});
 		return toDisposable(() => {
-			void captured.then(async () => {
-				if (this._states.delete(stateId)) {
-					await this._proxy.$restoreCustomTextEditorViewState(this._handle, stateId, this._lifetime.token);
-				}
-			}).catch(error => this._handleError(error));
+			void captured
+				.then(async () => {
+					if (this._states.delete(stateId)) {
+						await this._proxy.$restoreCustomTextEditorViewState(this._handle, stateId, this._lifetime.token);
+					}
+				})
+				.catch(error => this._handleError(error));
 		});
 	}
 

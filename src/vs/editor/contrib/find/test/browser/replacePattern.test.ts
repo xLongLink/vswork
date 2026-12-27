@@ -9,7 +9,6 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/tes
 import { parseReplaceString, ReplacePattern, ReplacePiece } from '../../browser/replacePattern.js';
 
 suite('Replace Pattern test', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('parse replace string', () => {
@@ -69,7 +68,7 @@ suite('Replace Pattern test', () => {
 		testParse('hello$$0', [ReplacePiece.staticValue('hello$0')]);
 
 		testParse('hello$`', [ReplacePiece.staticValue('hello$`')]);
-		testParse('hello$\'', [ReplacePiece.staticValue('hello$\'')]);
+		testParse(`hello$'`, [ReplacePiece.staticValue(`hello$'`)]);
 	});
 
 	test('parse replace string with case modifiers', () => {
@@ -100,7 +99,12 @@ suite('Replace Pattern test', () => {
 		testParse('hello\\l$1', [ReplacePiece.staticValue('hello'), ReplacePiece.caseOps(1, ['l'])]);
 		assertReplace('func PrivateFunc(', /func (\w+)\(/, 'func \\l$1(', 'func privateFunc(');
 
-		testParse('hello$1\\u\\u\\U$4goodbye', [ReplacePiece.staticValue('hello'), ReplacePiece.matchIndex(1), ReplacePiece.caseOps(4, ['u', 'u', 'U']), ReplacePiece.staticValue('goodbye')]);
+		testParse('hello$1\\u\\u\\U$4goodbye', [
+			ReplacePiece.staticValue('hello'),
+			ReplacePiece.matchIndex(1),
+			ReplacePiece.caseOps(4, ['u', 'u', 'U']),
+			ReplacePiece.staticValue('goodbye')
+		]);
 		assertReplace('hellogooDbye', /hello(\w+)/, 'hello\\u\\u\\l\\l\\U$1', 'helloGOodBYE');
 	});
 
@@ -147,12 +151,17 @@ suite('Replace Pattern test', () => {
 		assertReplace('bla', /(bla)/, 'hello$0', 'hellobla');
 
 		const searchRegex = /let\s+(\w+)\s*=\s*require\s*\(\s*['"]([\w\.\-/]+)\s*['"]\s*\)\s*/;
-		assertReplace('let fs = require(\'fs\')', searchRegex, 'import * as $1 from \'$2\';', 'import * as fs from \'fs\';');
-		assertReplace('let something = require(\'fs\')', searchRegex, 'import * as $1 from \'$2\';', 'import * as something from \'fs\';');
-		assertReplace('let something = require(\'fs\')', searchRegex, 'import * as $1 from \'$1\';', 'import * as something from \'something\';');
-		assertReplace('let something = require(\'fs\')', searchRegex, 'import * as $2 from \'$1\';', 'import * as fs from \'something\';');
-		assertReplace('let something = require(\'fs\')', searchRegex, 'import * as $0 from \'$0\';', 'import * as let something = require(\'fs\') from \'let something = require(\'fs\')\';');
-		assertReplace('let fs = require(\'fs\')', searchRegex, 'import * as $1 from \'$2\';', 'import * as fs from \'fs\';');
+		assertReplace(`let fs = require('fs')`, searchRegex, `import * as $1 from '$2';`, `import * as fs from 'fs';`);
+		assertReplace(`let something = require('fs')`, searchRegex, `import * as $1 from '$2';`, `import * as something from 'fs';`);
+		assertReplace(`let something = require('fs')`, searchRegex, `import * as $1 from '$1';`, `import * as something from 'something';`);
+		assertReplace(`let something = require('fs')`, searchRegex, `import * as $2 from '$1';`, `import * as fs from 'something';`);
+		assertReplace(
+			`let something = require('fs')`,
+			searchRegex,
+			`import * as $0 from '$0';`,
+			`import * as let something = require('fs') from 'let something = require('fs')';`
+		);
+		assertReplace(`let fs = require('fs')`, searchRegex, `import * as $1 from '$2';`, `import * as fs from 'fs';`);
 		assertReplace('for ()', /for(.*)/, 'cat$1', 'cat ()');
 
 		// issue #18111

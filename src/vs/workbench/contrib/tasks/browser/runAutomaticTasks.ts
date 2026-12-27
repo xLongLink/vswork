@@ -8,7 +8,16 @@ import * as resources from '../../../../base/common/resources.js';
 import { Disposable } from '../../../../base/common/lifecycle.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { ITaskService, IWorkspaceFolderTaskResult } from '../common/taskService.js';
-import { RunOnOptions, Task, TaskRunSource, TaskSource, TaskSourceKind, TASKS_CATEGORY, WorkspaceFileTaskSource, IWorkspaceTaskSource } from '../common/tasks.js';
+import {
+	RunOnOptions,
+	Task,
+	TaskRunSource,
+	TaskSource,
+	TaskSourceKind,
+	TASKS_CATEGORY,
+	WorkspaceFileTaskSource,
+	IWorkspaceTaskSource
+} from '../common/tasks.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../platform/storage/common/storage.js';
 import { INotificationService, Severity } from '../../../../platform/notification/common/notification.js';
 import { IQuickPickItem, IQuickInputService } from '../../../../platform/quickinput/common/quickInput.js';
@@ -25,7 +34,6 @@ const HAS_PROMPTED_FOR_AUTOMATIC_TASKS = 'task.hasPromptedForAutomaticTasks.v2';
 const ALLOW_AUTOMATIC_TASKS = 'task.allowAutomaticTasks';
 
 export class RunAutomaticTasks extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.runAutomaticTasks';
 
 	private _hasRunTasks: boolean = false;
@@ -37,21 +45,26 @@ export class RunAutomaticTasks extends Disposable implements IWorkbenchContribut
 		@ILogService private readonly _logService: ILogService,
 		@IStorageService private readonly _storageService: IStorageService,
 		@INotificationService private readonly _notificationService: INotificationService,
-		@IOpenerService private readonly _openerService: IOpenerService) {
+		@IOpenerService private readonly _openerService: IOpenerService
+	) {
 		super();
 		if (this._taskService.isReconnected) {
 			this._tryRunTasks().catch(error => this._logService.error('Automatic task execution failed', error));
 		} else {
-			this._register(Event.once(this._taskService.onDidReconnectToTasks)(() => {
-				this._tryRunTasks().catch(error => this._logService.error('Automatic task execution failed', error));
-			}));
+			this._register(
+				Event.once(this._taskService.onDidReconnectToTasks)(() => {
+					this._tryRunTasks().catch(error => this._logService.error('Automatic task execution failed', error));
+				})
+			);
 		}
-		this._register(this._workspaceTrustManagementService.onDidChangeTrust(trusted => {
-			if (!trusted) {
-				this._trustVersion++;
-			}
-			this._tryRunTasks().catch(error => this._logService.error('Automatic task execution failed', error));
-		}));
+		this._register(
+			this._workspaceTrustManagementService.onDidChangeTrust(trusted => {
+				if (!trusted) {
+					this._trustVersion++;
+				}
+				this._tryRunTasks().catch(error => this._logService.error('Automatic task execution failed', error));
+			})
+		);
 	}
 
 	private _canRunTasks(trustVersion: number): boolean {
@@ -77,7 +90,10 @@ export class RunAutomaticTasks extends Disposable implements IWorkbenchContribut
 		// Wait until we have task system info (the extension host and workspace folders are available).
 		while (this._canRunTasks(trustVersion) && !this._taskService.hasTaskSystemInfo) {
 			this._logService.trace('RunAutomaticTasks: Awaiting task system info.');
-			await Event.toPromise(Event.filter(this._taskService.onDidChangeTaskSystemInfo, () => this._taskService.hasTaskSystemInfo), this._store);
+			await Event.toPromise(
+				Event.filter(this._taskService.onDidChangeTaskSystemInfo, () => this._taskService.hasTaskSystemInfo),
+				this._store
+			);
 		}
 		if (!this._canRunTasks(trustVersion)) {
 			return;
@@ -95,12 +111,16 @@ export class RunAutomaticTasks extends Disposable implements IWorkbenchContribut
 		// to this point. Let's give it some extra time.
 		if (autoTasks.taskNames.length === 0) {
 			const updatedWithinTimeout = await Promise.race([
-				new Promise<boolean>((resolve) => {
+				new Promise<boolean>(resolve => {
 					Event.toPromise(Event.once(this._taskService.onDidChangeTaskConfig)).then(() => resolve(true));
 				}),
-				new Promise<boolean>((resolve) => {
-					const timer = setTimeout(() => { clearTimeout(timer); resolve(false); }, 10000);
-				})]);
+				new Promise<boolean>(resolve => {
+					const timer = setTimeout(() => {
+						clearTimeout(timer);
+						resolve(false);
+					}, 10000);
+				})
+			]);
 
 			if (!this._canRunTasks(trustVersion)) {
 				return;
@@ -118,16 +138,28 @@ export class RunAutomaticTasks extends Disposable implements IWorkbenchContribut
 			this._logService.trace(`RunAutomaticTasks: updated taskNames=${JSON.stringify(autoTasks.taskNames)}`);
 		}
 
-		await this._runWithPermission(this._taskService, this._configurationService, this._storageService, this._notificationService, this._openerService, autoTasks.tasks, autoTasks.taskNames, autoTasks.locations, trustVersion);
+		await this._runWithPermission(
+			this._taskService,
+			this._configurationService,
+			this._storageService,
+			this._notificationService,
+			this._openerService,
+			autoTasks.tasks,
+			autoTasks.taskNames,
+			autoTasks.locations,
+			trustVersion
+		);
 	}
 
 	private async _runTasks(taskService: ITaskService, tasks: Array<Task | Promise<Task | undefined>>, trustVersion: number) {
-		await Promise.all(tasks.map(async task => {
-			const taskToRun = await task;
-			if (taskToRun && this._canRunTasks(trustVersion)) {
-				await taskService.run(taskToRun);
-			}
-		}));
+		await Promise.all(
+			tasks.map(async task => {
+				const taskToRun = await task;
+				if (taskToRun && this._canRunTasks(trustVersion)) {
+					await taskService.run(taskToRun);
+				}
+			})
+		);
 	}
 
 	private _getTaskSource(source: TaskSource): URI | undefined {
@@ -143,7 +175,10 @@ export class RunAutomaticTasks extends Disposable implements IWorkbenchContribut
 		return undefined;
 	}
 
-	private _findAutoTasks(taskService: ITaskService, workspaceTaskResult: Map<string, IWorkspaceFolderTaskResult>): { tasks: Array<Task | Promise<Task | undefined>>; taskNames: Array<string>; locations: Map<string, URI> } {
+	private _findAutoTasks(
+		taskService: ITaskService,
+		workspaceTaskResult: Map<string, IWorkspaceFolderTaskResult>
+	): { tasks: Array<Task | Promise<Task | undefined>>; taskNames: Array<string>; locations: Map<string, URI> } {
 		const tasks = new Array<Task | Promise<Task | undefined>>();
 		const taskNames = new Array<string>();
 		const locations = new Map<string, URI>();
@@ -165,9 +200,11 @@ export class RunAutomaticTasks extends Disposable implements IWorkbenchContribut
 				if (resultElement.configurations) {
 					for (const configuredTask of Object.values(resultElement.configurations.byIdentifier)) {
 						if (configuredTask.runOptions.runOn === RunOnOptions.folderOpen) {
-							tasks.push(new Promise<Task | undefined>(resolve => {
-								taskService.getTask(resultElement.workspaceFolder, configuredTask._id, true).then(task => resolve(task));
-							}));
+							tasks.push(
+								new Promise<Task | undefined>(resolve => {
+									taskService.getTask(resultElement.workspaceFolder, configuredTask._id, true).then(task => resolve(task));
+								})
+							);
 							if (configuredTask._label) {
 								taskNames.push(configuredTask._label);
 							} else {
@@ -185,7 +222,17 @@ export class RunAutomaticTasks extends Disposable implements IWorkbenchContribut
 		return { tasks, taskNames, locations };
 	}
 
-	private async _runWithPermission(taskService: ITaskService, configurationService: IConfigurationService, storageService: IStorageService, notificationService: INotificationService, openerService: IOpenerService, tasks: (Task | Promise<Task | undefined>)[], taskNames: string[], locations: Map<string, URI>, trustVersion: number) {
+	private async _runWithPermission(
+		taskService: ITaskService,
+		configurationService: IConfigurationService,
+		storageService: IStorageService,
+		notificationService: INotificationService,
+		openerService: IOpenerService,
+		tasks: (Task | Promise<Task | undefined>)[],
+		taskNames: string[],
+		locations: Map<string, URI>,
+		trustVersion: number
+	) {
 		if (taskNames.length === 0 || !this._canRunTasks(trustVersion)) {
 			return;
 		}
@@ -204,36 +251,48 @@ export class RunAutomaticTasks extends Disposable implements IWorkbenchContribut
 		}
 	}
 
-	private _showPrompt(notificationService: INotificationService, storageService: IStorageService, openerService: IOpenerService, configurationService: IConfigurationService, taskNames: string[], locations: Map<string, URI>): Promise<boolean> {
+	private _showPrompt(
+		notificationService: INotificationService,
+		storageService: IStorageService,
+		openerService: IOpenerService,
+		configurationService: IConfigurationService,
+		taskNames: string[],
+		locations: Map<string, URI>
+	): Promise<boolean> {
 		return new Promise<boolean>(resolve => {
-			notificationService.prompt(Severity.Info, nls.localize('tasks.run.allowAutomatic',
-				"This workspace has tasks ({0}) defined ({1}) that can launch processes automatically when you open this workspace. Do you want to allow automatic tasks to run in all trusted workspaces?",
-				taskNames.join(', '),
-				Array.from(locations.keys()).join(', ')
-			),
-				[{
-					label: nls.localize('allow', "Allow"),
-					run: () => {
-						resolve(true);
-						configurationService.updateValue(ALLOW_AUTOMATIC_TASKS, 'on', ConfigurationTarget.USER);
-					}
-				},
-				{
-					label: nls.localize('disallow', "Disallow"),
-					run: () => {
-						resolve(false);
-						configurationService.updateValue(ALLOW_AUTOMATIC_TASKS, 'off', ConfigurationTarget.USER);
-					}
-				},
-				{
-					label: locations.size === 1 ? nls.localize('openTask', "Open File") : nls.localize('openTasks', "Open Files"),
-					run: async () => {
-						for (const location of locations) {
-							await openerService.open(location[1]);
+			notificationService.prompt(
+				Severity.Info,
+				nls.localize(
+					'tasks.run.allowAutomatic',
+					'This workspace has tasks ({0}) defined ({1}) that can launch processes automatically when you open this workspace. Do you want to allow automatic tasks to run in all trusted workspaces?',
+					taskNames.join(', '),
+					Array.from(locations.keys()).join(', ')
+				),
+				[
+					{
+						label: nls.localize('allow', 'Allow'),
+						run: () => {
+							resolve(true);
+							configurationService.updateValue(ALLOW_AUTOMATIC_TASKS, 'on', ConfigurationTarget.USER);
 						}
-						resolve(false);
+					},
+					{
+						label: nls.localize('disallow', 'Disallow'),
+						run: () => {
+							resolve(false);
+							configurationService.updateValue(ALLOW_AUTOMATIC_TASKS, 'off', ConfigurationTarget.USER);
+						}
+					},
+					{
+						label: locations.size === 1 ? nls.localize('openTask', 'Open File') : nls.localize('openTasks', 'Open Files'),
+						run: async () => {
+							for (const location of locations) {
+								await openerService.open(location[1]);
+							}
+							resolve(false);
+						}
 					}
-				}],
+				],
 				{ onCancel: () => resolve(false) }
 			);
 			storageService.store(HAS_PROMPTED_FOR_AUTOMATIC_TASKS, true, StorageScope.WORKSPACE, StorageTarget.MACHINE);
@@ -242,9 +301,8 @@ export class RunAutomaticTasks extends Disposable implements IWorkbenchContribut
 }
 
 export class ManageAutomaticTaskRunning extends Action2 {
-
 	public static readonly ID = 'workbench.action.tasks.manageAutomaticRunning';
-	public static readonly LABEL = nls.localize('workbench.action.tasks.manageAutomaticRunning', "Manage Automatic Tasks");
+	public static readonly LABEL = nls.localize('workbench.action.tasks.manageAutomaticRunning', 'Manage Automatic Tasks');
 
 	constructor() {
 		super({
@@ -257,8 +315,8 @@ export class ManageAutomaticTaskRunning extends Action2 {
 	public async run(accessor: ServicesAccessor): Promise<void> {
 		const quickInputService = accessor.get(IQuickInputService);
 		const configurationService = accessor.get(IConfigurationService);
-		const allowItem: IQuickPickItem = { label: nls.localize('workbench.action.tasks.allowAutomaticTasks', "Allow Automatic Tasks") };
-		const disallowItem: IQuickPickItem = { label: nls.localize('workbench.action.tasks.disallowAutomaticTasks', "Disallow Automatic Tasks") };
+		const allowItem: IQuickPickItem = { label: nls.localize('workbench.action.tasks.allowAutomaticTasks', 'Allow Automatic Tasks') };
+		const disallowItem: IQuickPickItem = { label: nls.localize('workbench.action.tasks.disallowAutomaticTasks', 'Disallow Automatic Tasks') };
 		const value = await quickInputService.pick([allowItem, disallowItem], { canPickMany: false });
 		if (!value) {
 			return;

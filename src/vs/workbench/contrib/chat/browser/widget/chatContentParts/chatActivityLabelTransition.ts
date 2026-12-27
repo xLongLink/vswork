@@ -11,7 +11,7 @@ import './media/chatActivityLabelTransition.css';
 
 const enum ActivityLabelWipe {
 	Out = 'chat-activity-label-wipe-out',
-	In = 'chat-activity-label-wipe-in',
+	In = 'chat-activity-label-wipe-in'
 }
 
 /**
@@ -32,14 +32,13 @@ export interface IChatActivityLabelTransitionDelegate {
  * latest one. Labels swap at once when motion is reduced.
  */
 export class ChatActivityLabelTransition extends Disposable {
-
 	private phase: 'idle' | 'out' | 'in' = 'idle';
 	private animatedElement: HTMLElement | undefined;
 	private readonly animation = this._register(new MutableDisposable<DisposableStore>());
 
 	constructor(
 		private readonly delegate: IChatActivityLabelTransitionDelegate,
-		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
+		@IAccessibilityService private readonly accessibilityService: IAccessibilityService
 	) {
 		super();
 	}
@@ -105,18 +104,22 @@ export class ChatActivityLabelTransition extends Disposable {
 		element.classList.add(wipe);
 		// Match by name instead of `instanceof CSSAnimation`: that constructor can be missing, and labels
 		// in auxiliary windows run animations created by another window's constructor.
-		const animations = element.getAnimations().filter((running: Animation | CSSAnimation) => hasKey(running, { animationName: true }) && running.animationName === wipe);
+		const animations = element
+			.getAnimations()
+			.filter((running: Animation | CSSAnimation) => hasKey(running, { animationName: true }) && running.animationName === wipe);
 		if (animations.length === 0) {
 			this.animation.clear();
 			this.clearAnimationClasses();
 			return false;
 		}
 
-		animation.add(this.accessibilityService.onDidChangeReducedMotion(() => {
-			if (this.accessibilityService.isMotionReduced()) {
-				this.finish();
-			}
-		}));
+		animation.add(
+			this.accessibilityService.onDidChangeReducedMotion(() => {
+				if (this.accessibilityService.isMotionReduced()) {
+					this.finish();
+				}
+			})
+		);
 		const settle = () => {
 			if (!animation.isDisposed) {
 				this.advance();

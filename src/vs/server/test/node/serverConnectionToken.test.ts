@@ -10,14 +10,21 @@ import { join } from '../../../base/common/path.js';
 import { connectionTokenCookieName, connectionTokenQueryName } from '../../../base/common/network.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../base/test/common/utils.js';
 import { getRandomTestPath } from '../../../base/test/node/testUtils.js';
-import { MandatoryServerConnectionToken, parseServerConnectionToken, requestHasValidConnectionToken, ServerConnectionToken, ServerConnectionTokenParseError, ServerConnectionTokenType } from '../../node/serverConnectionToken.js';
+import {
+	MandatoryServerConnectionToken,
+	parseServerConnectionToken,
+	requestHasValidConnectionToken,
+	ServerConnectionToken,
+	ServerConnectionTokenParseError,
+	ServerConnectionTokenType
+} from '../../node/serverConnectionToken.js';
 import { getRedactedServerParsedArgs, ServerParsedArgs } from '../../node/serverEnvironmentService.js';
 
 suite('parseServerConnectionToken', () => {
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	function isError(r: ServerConnectionToken | ServerConnectionTokenParseError): r is ServerConnectionTokenParseError {
-		return (r instanceof ServerConnectionTokenParseError);
+		return r instanceof ServerConnectionTokenParseError;
 	}
 
 	function assertIsError(r: ServerConnectionToken | ServerConnectionTokenParseError): void {
@@ -37,15 +44,24 @@ suite('parseServerConnectionToken', () => {
 	});
 
 	test('--without-connection-token --connection-token results in error', async () => {
-		assertIsError(await parseServerConnectionToken({ 'without-connection-token': true, 'connection-token': '0' } as ServerParsedArgs, async () => 'defaultTokenValue'));
+		assertIsError(
+			await parseServerConnectionToken({ 'without-connection-token': true, 'connection-token': '0' } as ServerParsedArgs, async () => 'defaultTokenValue')
+		);
 	});
 
 	test('--without-connection-token --connection-token-file results in error', async () => {
-		assertIsError(await parseServerConnectionToken({ 'without-connection-token': true, 'connection-token-file': '0' } as ServerParsedArgs, async () => 'defaultTokenValue'));
+		assertIsError(
+			await parseServerConnectionToken(
+				{ 'without-connection-token': true, 'connection-token-file': '0' } as ServerParsedArgs,
+				async () => 'defaultTokenValue'
+			)
+		);
 	});
 
 	test('--connection-token-file --connection-token results in error', async () => {
-		assertIsError(await parseServerConnectionToken({ 'connection-token-file': '0', 'connection-token': '0' } as ServerParsedArgs, async () => 'defaultTokenValue'));
+		assertIsError(
+			await parseServerConnectionToken({ 'connection-token-file': '0', 'connection-token': '0' } as ServerParsedArgs, async () => 'defaultTokenValue')
+		);
 	});
 
 	test('--connection-token-file', async function () {
@@ -76,7 +92,7 @@ suite('parseServerConnectionToken', () => {
 			assert.deepStrictEqual(results, [
 				new MandatoryServerConnectionToken('valid-token'),
 				new MandatoryServerConnectionToken('valid-token'),
-				new ServerConnectionTokenParseError(`The connection token defined in '${filename} does not adhere to the characters 0-9, a-z, A-Z, _, or -.`),
+				new ServerConnectionTokenParseError(`The connection token defined in '${filename} does not adhere to the characters 0-9, a-z, A-Z, _, or -.`)
 			]);
 		} finally {
 			await fs.promises.rm(directory, { recursive: true, force: true });
@@ -96,7 +112,6 @@ suite('parseServerConnectionToken', () => {
 		assert.ok(result.type === ServerConnectionTokenType.Mandatory);
 		assert.strictEqual(result.value, connectionToken);
 	});
-
 });
 
 suite('requestHasValidConnectionToken', () => {
@@ -130,23 +145,26 @@ suite('getRedactedServerParsedArgs', () => {
 		const args = {
 			'connection-token': 'server-token',
 			'agent-host-bridge-connection-token': 'bridge-token',
-			'agent-host-bridge-port': '9000',
+			'agent-host-bridge-port': '9000'
 		} as ServerParsedArgs;
 
-		assert.deepStrictEqual({
-			redactedArgs: getRedactedServerParsedArgs(args),
-			args,
-		}, {
-			redactedArgs: {
-				'connection-token': '<redacted>',
-				'agent-host-bridge-connection-token': '<redacted>',
-				'agent-host-bridge-port': '9000',
+		assert.deepStrictEqual(
+			{
+				redactedArgs: getRedactedServerParsedArgs(args),
+				args
 			},
-			args: {
-				'connection-token': 'server-token',
-				'agent-host-bridge-connection-token': 'bridge-token',
-				'agent-host-bridge-port': '9000',
-			},
-		});
+			{
+				redactedArgs: {
+					'connection-token': '<redacted>',
+					'agent-host-bridge-connection-token': '<redacted>',
+					'agent-host-bridge-port': '9000'
+				},
+				args: {
+					'connection-token': 'server-token',
+					'agent-host-bridge-connection-token': 'bridge-token',
+					'agent-host-bridge-port': '9000'
+				}
+			}
+		);
 	});
 });

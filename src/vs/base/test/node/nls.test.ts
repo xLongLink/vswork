@@ -44,12 +44,15 @@ suite('NLS configuration', () => {
 		};
 		await Promise.all([
 			promises.writeFile(join(userDataPath, 'languagepacks.json'), JSON.stringify(languagePacks)),
-			promises.writeFile(translationsFile, JSON.stringify({
-				contents: {
-					'vs/base/test': { first: 'Erste', second: 'Zweite' },
-					'vs/workbench/api/common/extHostLogService': { remote: 'Entfernt' }
-				}
-			}))
+			promises.writeFile(
+				translationsFile,
+				JSON.stringify({
+					contents: {
+						'vs/base/test': { first: 'Erste', second: 'Zweite' },
+						'vs/workbench/api/common/extHostLogService': { remote: 'Entfernt' }
+					}
+				})
+			)
 		]);
 	});
 
@@ -89,27 +92,32 @@ suite('NLS configuration', () => {
 	}
 
 	test('switches between server and server-web tables at the same commit', async () => {
-		const serverMetadata = await writeMetadata('server', [
-			['vs/workbench/api/common/extHostLogService', ['remote']]
-		], ['Remote']);
-		const serverWebMetadata = await writeMetadata('server-web', [
-			['vs/base/test', ['first', 'missing']],
-			['vs/workbench/api/common/extHostLogService', ['remote']]
-		], ['First', 'Fallback', 'Remote']);
+		const serverMetadata = await writeMetadata('server', [['vs/workbench/api/common/extHostLogService', ['remote']]], ['Remote']);
+		const serverWebMetadata = await writeMetadata(
+			'server-web',
+			[
+				['vs/base/test', ['first', 'missing']],
+				['vs/workbench/api/common/extHostLogService', ['remote']]
+			],
+			['First', 'Fallback', 'Remote']
+		);
 
 		const server = await resolveMessages(serverMetadata);
 		const serverWeb = await resolveMessages(serverWebMetadata);
 		const serverAgain = await resolveMessages(serverMetadata);
 
-		assert.deepStrictEqual({
-			messages: [server.messages, serverWeb.messages, serverAgain.messages],
-			distinctTargetCaches: server.messagesFile !== serverWeb.messagesFile,
-			reusedServerCache: server.messagesFile === serverAgain.messagesFile
-		}, {
-			messages: [['Entfernt'], ['Erste', 'Fallback', 'Entfernt'], ['Entfernt']],
-			distinctTargetCaches: true,
-			reusedServerCache: true
-		});
+		assert.deepStrictEqual(
+			{
+				messages: [server.messages, serverWeb.messages, serverAgain.messages],
+				distinctTargetCaches: server.messagesFile !== serverWeb.messagesFile,
+				reusedServerCache: server.messagesFile === serverAgain.messagesFile
+			},
+			{
+				messages: [['Entfernt'], ['Erste', 'Fallback', 'Entfernt'], ['Entfernt']],
+				distinctTargetCaches: true,
+				reusedServerCache: true
+			}
+		);
 	});
 
 	test('distinguishes key order when the default messages are identical', async () => {
@@ -119,7 +127,13 @@ suite('NLS configuration', () => {
 		const first = await resolveMessages(firstMetadata);
 		const second = await resolveMessages(secondMetadata);
 
-		assert.deepStrictEqual([first.messages, second.messages], [['Erste', 'Zweite'], ['Zweite', 'Erste']]);
+		assert.deepStrictEqual(
+			[first.messages, second.messages],
+			[
+				['Erste', 'Zweite'],
+				['Zweite', 'Erste']
+			]
+		);
 	});
 
 	test('refreshes fallback messages after rebuilding at the same commit', async () => {
@@ -138,13 +152,16 @@ suite('NLS configuration', () => {
 		await promises.writeFile(first.messagesFile, JSON.stringify(['Cached translation']));
 		const second = await resolveMessages(secondMetadata);
 
-		assert.deepStrictEqual({
-			sameCache: first.messagesFile === second.messagesFile,
-			messages: second.messages
-		}, {
-			sameCache: true,
-			messages: ['Cached translation']
-		});
+		assert.deepStrictEqual(
+			{
+				sameCache: first.messagesFile === second.messagesFile,
+				messages: second.messages
+			},
+			{
+				sameCache: true,
+				messages: ['Cached translation']
+			}
+		);
 	});
 
 	test('a cache hit does not read the NLS tables', async () => {
@@ -156,13 +173,16 @@ suite('NLS configuration', () => {
 		]);
 		const cached = await resolveMessages(metadata);
 
-		assert.deepStrictEqual({
-			sameCache: first.messagesFile === cached.messagesFile,
-			messages: cached.messages
-		}, {
-			sameCache: true,
-			messages: ['Erste']
-		});
+		assert.deepStrictEqual(
+			{
+				sameCache: first.messagesFile === cached.messagesFile,
+				messages: cached.messages
+			},
+			{
+				sameCache: true,
+				messages: ['Erste']
+			}
+		);
 	});
 
 	test('does not reuse or overwrite a legacy commit-only cache', async () => {
@@ -173,28 +193,34 @@ suite('NLS configuration', () => {
 		const metadata = await writeMetadata('server', [['vs/base/test', ['first']]], ['First']);
 		const result = await resolveMessages(metadata);
 
-		assert.deepStrictEqual({
-			messages: result.messages,
-			separateCache: result.messagesFile !== legacyMessagesFile,
-			legacy: JSON.parse(await promises.readFile(legacyMessagesFile, 'utf8'))
-		}, {
-			messages: ['Erste'],
-			separateCache: true,
-			legacy: ['Legacy translation']
-		});
+		assert.deepStrictEqual(
+			{
+				messages: result.messages,
+				separateCache: result.messagesFile !== legacyMessagesFile,
+				legacy: JSON.parse(await promises.readFile(legacyMessagesFile, 'utf8'))
+			},
+			{
+				messages: ['Erste'],
+				separateCache: true,
+				legacy: ['Legacy translation']
+			}
+		);
 	});
 
 	test('preserves the legacy cache path for products without an identity', async () => {
 		const metadata = await writeMetadata('server', [['vs/base/test', ['first']]], ['First']);
 		const result = await resolveMessages({ nlsMetadataPath: metadata.nlsMetadataPath });
 
-		assert.deepStrictEqual({
-			messages: result.messages,
-			messagesFile: result.messagesFile
-		}, {
-			messages: ['Erste'],
-			messagesFile: join(userDataPath, 'clp', languagePackId, commit, 'nls.messages.json')
-		});
+		assert.deepStrictEqual(
+			{
+				messages: result.messages,
+				messagesFile: result.messagesFile
+			},
+			{
+				messages: ['Erste'],
+				messagesFile: join(userDataPath, 'clp', languagePackId, commit, 'nls.messages.json')
+			}
+		);
 	});
 
 	test('regenerates all table caches after a corruption marker', async () => {
@@ -205,15 +231,18 @@ suite('NLS configuration', () => {
 		await promises.writeFile(first.corruptMarkerFile, 'corrupt');
 		const regenerated = await resolveMessages(firstMetadata);
 
-		assert.deepStrictEqual({
-			messages: regenerated.messages,
-			secondCacheExists: await Promises.exists(second.messagesFile),
-			translationsConfigExists: await Promises.exists(regenerated.translationsConfigFile)
-		}, {
-			messages: ['Erste'],
-			secondCacheExists: false,
-			translationsConfigExists: true
-		});
+		assert.deepStrictEqual(
+			{
+				messages: regenerated.messages,
+				secondCacheExists: await Promises.exists(second.messagesFile),
+				translationsConfigExists: await Promises.exists(regenerated.translationsConfigFile)
+			},
+			{
+				messages: ['Erste'],
+				secondCacheExists: false,
+				translationsConfigExists: true
+			}
+		);
 	});
 
 	test('does not require NLS metadata for the default locale', async () => {

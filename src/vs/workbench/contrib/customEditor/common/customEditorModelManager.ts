@@ -9,12 +9,14 @@ import { URI } from '../../../../base/common/uri.js';
 import { ICustomEditorModel, ICustomEditorModelManager } from './customEditor.js';
 
 export class CustomEditorModelManager implements ICustomEditorModelManager {
-
-	private readonly _references = new Map<string, {
-		readonly viewType: string;
-		readonly model: Promise<ICustomEditorModel>;
-		counter: number;
-	}>();
+	private readonly _references = new Map<
+		string,
+		{
+			readonly viewType: string;
+			readonly model: Promise<ICustomEditorModel>;
+			counter: number;
+		}
+	>();
 
 	public async getAllModels(resource: URI): Promise<ICustomEditorModel[]> {
 		const keyStart = `${resource.toString()}@@@`;
@@ -55,7 +57,7 @@ export class CustomEditorModelManager implements ICustomEditorModelManager {
 						entry.model.then(x => x.dispose());
 						this._references.delete(key);
 					}
-				}),
+				})
 			};
 		});
 	}
@@ -100,7 +102,12 @@ export class CustomEditorModelManager implements ICustomEditorModelManager {
 	}
 
 	private disposeModel(model: Promise<ICustomEditorModel>): void {
-		model.then(model => model.dispose(), () => { /* nothing to dispose when the model failed to resolve */ });
+		model.then(
+			model => model.dispose(),
+			() => {
+				/* nothing to dispose when the model failed to resolve */
+			}
+		);
 	}
 
 	private key(resource: URI, viewType: string): string {

@@ -45,7 +45,7 @@ class TextAreaSyncContribution extends DisposableStore implements ITerminalContr
 	private _addon: TextAreaSyncAddon | undefined;
 	constructor(
 		private readonly _ctx: ITerminalContributionContext,
-		@IInstantiationService private readonly _instantiationService: IInstantiationService,
+		@IInstantiationService private readonly _instantiationService: IInstantiationService
 	) {
 		super();
 	}
@@ -67,7 +67,7 @@ export class TerminalAccessibleViewContribution extends Disposable implements IT
 	}
 	private _bufferTracker: BufferContentTracker | undefined;
 	private _bufferProvider: TerminalAccessibleBufferProvider | undefined;
-	private _xterm: Pick<IXtermTerminal, 'shellIntegration' | 'getFont'> & { raw: Terminal } | undefined;
+	private _xterm: (Pick<IXtermTerminal, 'shellIntegration' | 'getFont'> & { raw: Terminal }) | undefined;
 	private readonly _onDidRunCommand = this._register(new MutableDisposable());
 
 	constructor(
@@ -77,34 +77,47 @@ export class TerminalAccessibleViewContribution extends Disposable implements IT
 		@IConfigurationService private readonly _configurationService: IConfigurationService,
 		@IContextKeyService private readonly _contextKeyService: IContextKeyService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ITerminalService private readonly _terminalService: ITerminalService,
+		@ITerminalService private readonly _terminalService: ITerminalService
 	) {
 		super();
-		this._register(AccessibleViewAction.addImplementation(90, 'terminal', () => {
-			if (this._terminalService.activeInstance !== this._ctx.instance) {
-				return false;
-			}
-			this.show();
-			return true;
-		}, TerminalContextKeys.focus));
-		this._register(this._ctx.instance.onDidExecuteText(() => {
-			const focusAfterRun = _configurationService.getValue(TerminalSettingId.FocusAfterRun);
-			if (focusAfterRun === 'terminal') {
-				this._ctx.instance.focus(true);
-			} else if (focusAfterRun === 'accessible-buffer') {
-				this.show();
-			}
-		}));
-		this._register(this._configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(TerminalAccessibilitySettingId.AccessibleViewFocusOnCommandExecution)) {
-				this._updateCommandExecutedListener();
-			}
-		}));
-		this._register(this._ctx.instance.capabilities.onDidAddCapability(e => {
-			if (e.capability.type === TerminalCapability.CommandDetection) {
-				this._updateCommandExecutedListener();
-			}
-		}));
+		this._register(
+			AccessibleViewAction.addImplementation(
+				90,
+				'terminal',
+				() => {
+					if (this._terminalService.activeInstance !== this._ctx.instance) {
+						return false;
+					}
+					this.show();
+					return true;
+				},
+				TerminalContextKeys.focus
+			)
+		);
+		this._register(
+			this._ctx.instance.onDidExecuteText(() => {
+				const focusAfterRun = _configurationService.getValue(TerminalSettingId.FocusAfterRun);
+				if (focusAfterRun === 'terminal') {
+					this._ctx.instance.focus(true);
+				} else if (focusAfterRun === 'accessible-buffer') {
+					this.show();
+				}
+			})
+		);
+		this._register(
+			this._configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(TerminalAccessibilitySettingId.AccessibleViewFocusOnCommandExecution)) {
+					this._updateCommandExecutedListener();
+				}
+			})
+		);
+		this._register(
+			this._ctx.instance.capabilities.onDidAddCapability(e => {
+				if (e.capability.type === TerminalCapability.CommandDetection) {
+					this._updateCommandExecutedListener();
+				}
+			})
+		);
 	}
 
 	xtermReady(xterm: IXtermTerminal & { raw: Terminal }): void {
@@ -112,24 +125,28 @@ export class TerminalAccessibleViewContribution extends Disposable implements IT
 		xterm.raw.loadAddon(addon);
 		addon.activate(xterm.raw);
 		this._xterm = xterm;
-		this._register(this._xterm.raw.onWriteParsed(async () => {
-			if (this._terminalService.activeInstance !== this._ctx.instance) {
-				return;
-			}
-			if (this._isTerminalAccessibleViewOpen() && this._xterm!.raw.buffer.active.baseY === 0) {
-				this._bufferProvider?.refresh();
-			}
-		}));
+		this._register(
+			this._xterm.raw.onWriteParsed(async () => {
+				if (this._terminalService.activeInstance !== this._ctx.instance) {
+					return;
+				}
+				if (this._isTerminalAccessibleViewOpen() && this._xterm!.raw.buffer.active.baseY === 0) {
+					this._bufferProvider?.refresh();
+				}
+			})
+		);
 
 		const onRequestUpdateEditor = Event.latch(this._xterm.raw.onScroll);
-		this._register(onRequestUpdateEditor(() => {
-			if (this._terminalService.activeInstance !== this._ctx.instance) {
-				return;
-			}
-			if (this._isTerminalAccessibleViewOpen()) {
-				this._bufferProvider?.refresh();
-			}
-		}));
+		this._register(
+			onRequestUpdateEditor(() => {
+				if (this._terminalService.activeInstance !== this._ctx.instance) {
+					return;
+				}
+				if (this._isTerminalAccessibleViewOpen()) {
+					this._bufferProvider?.refresh();
+				}
+			})
+		);
 	}
 
 	private _updateCommandExecutedListener(): void {
@@ -163,9 +180,13 @@ export class TerminalAccessibleViewContribution extends Disposable implements IT
 			this._bufferTracker = this._register(this._instantiationService.createInstance(BufferContentTracker, this._xterm));
 		}
 		if (!this._bufferProvider) {
-			this._bufferProvider = this._register(this._instantiationService.createInstance(TerminalAccessibleBufferProvider, this._ctx.instance, this._bufferTracker, () => {
-				return this._register(this._instantiationService.createInstance(TerminalAccessibilityHelpProvider, this._ctx.instance, this._xterm!)).provideContent();
-			}));
+			this._bufferProvider = this._register(
+				this._instantiationService.createInstance(TerminalAccessibleBufferProvider, this._ctx.instance, this._bufferTracker, () => {
+					return this._register(
+						this._instantiationService.createInstance(TerminalAccessibilityHelpProvider, this._ctx.instance, this._xterm!)
+					).provideContent();
+				})
+			);
 		}
 		this._accessibleViewService.show(this._bufferProvider);
 	}
@@ -176,7 +197,10 @@ export class TerminalAccessibleViewContribution extends Disposable implements IT
 			return;
 		}
 
-		const filteredCommands = type === NavigationType.Previous ? commands.filter(c => c.lineNumber < currentLine).sort((a, b) => b.lineNumber - a.lineNumber) : commands.filter(c => c.lineNumber > currentLine).sort((a, b) => a.lineNumber - b.lineNumber);
+		const filteredCommands =
+			type === NavigationType.Previous
+				? commands.filter(c => c.lineNumber < currentLine).sort((a, b) => b.lineNumber - a.lineNumber)
+				: commands.filter(c => c.lineNumber > currentLine).sort((a, b) => a.lineNumber - b.lineNumber);
 		if (!filteredCommands.length) {
 			return;
 		}
@@ -239,7 +263,6 @@ export class TerminalAccessibleViewContribution extends Disposable implements IT
 		}
 		return line + 1;
 	}
-
 }
 registerTerminalContribution(TerminalAccessibleViewContribution.ID, TerminalAccessibleViewContribution);
 
@@ -248,18 +271,28 @@ export class TerminalAccessibilityHelpContribution extends Disposable {
 	constructor() {
 		super();
 
-		this._register(AccessibilityHelpAction.addImplementation(105, 'terminal', async accessor => {
-			const instantiationService = accessor.get(IInstantiationService);
-			const terminalService = accessor.get(ITerminalService);
-			const accessibleViewService = accessor.get(IAccessibleViewService);
-			const instance = await terminalService.getActiveOrCreateInstance();
-			await terminalService.revealActiveTerminal();
-			const terminal = instance?.xterm;
-			if (!terminal) {
-				return;
-			}
-			accessibleViewService.show(instantiationService.createInstance(TerminalAccessibilityHelpProvider, instance, terminal));
-		}, ContextKeyExpr.or(TerminalContextKeys.focus, ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal)))));
+		this._register(
+			AccessibilityHelpAction.addImplementation(
+				105,
+				'terminal',
+				async accessor => {
+					const instantiationService = accessor.get(IInstantiationService);
+					const terminalService = accessor.get(ITerminalService);
+					const accessibleViewService = accessor.get(IAccessibleViewService);
+					const instance = await terminalService.getActiveOrCreateInstance();
+					await terminalService.revealActiveTerminal();
+					const terminal = instance?.xterm;
+					if (!terminal) {
+						return;
+					}
+					accessibleViewService.show(instantiationService.createInstance(TerminalAccessibilityHelpProvider, instance, terminal));
+				},
+				ContextKeyExpr.or(
+					TerminalContextKeys.focus,
+					ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))
+				)
+			)
+		);
 	}
 }
 registerTerminalContribution(TerminalAccessibilityHelpContribution.ID, TerminalAccessibilityHelpContribution);
@@ -272,7 +305,7 @@ class FocusAccessibleBufferAction extends Action2 {
 	constructor() {
 		super({
 			id: TerminalAccessibilityCommandId.FocusAccessibleBuffer,
-			title: localize2('workbench.action.terminal.focusAccessibleBuffer', "Focus Accessible Terminal View"),
+			title: localize2('workbench.action.terminal.focusAccessibleBuffer', 'Focus Accessible Terminal View'),
 			precondition: ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.terminalHasBeenCreated),
 			keybinding: [
 				{
@@ -301,16 +334,22 @@ registerAction2(FocusAccessibleBufferAction);
 
 registerTerminalAction({
 	id: TerminalAccessibilityCommandId.AccessibleBufferGoToNextCommand,
-	title: localize2('workbench.action.terminal.accessibleBufferGoToNextCommand', "Accessible Buffer Go to Next Command"),
-	precondition: ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.terminalHasBeenCreated, ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))),
+	title: localize2('workbench.action.terminal.accessibleBufferGoToNextCommand', 'Accessible Buffer Go to Next Command'),
+	precondition: ContextKeyExpr.or(
+		TerminalContextKeys.processSupported,
+		TerminalContextKeys.terminalHasBeenCreated,
+		ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))
+	),
 	keybinding: [
 		{
 			primary: KeyMod.Alt | KeyCode.DownArrow,
-			when: ContextKeyExpr.and(ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))),
+			when: ContextKeyExpr.and(
+				ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))
+			),
 			weight: KeybindingWeight.WorkbenchContrib + 2
 		}
 	],
-	run: async (c) => {
+	run: async c => {
 		const instance = c.service.activeInstance;
 		if (!instance) {
 			return;
@@ -321,16 +360,21 @@ registerTerminalAction({
 
 registerTerminalAction({
 	id: TerminalAccessibilityCommandId.AccessibleBufferGoToPreviousCommand,
-	title: localize2('workbench.action.terminal.accessibleBufferGoToPreviousCommand', "Accessible Buffer Go to Previous Command"),
-	precondition: ContextKeyExpr.and(ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.terminalHasBeenCreated), ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))),
+	title: localize2('workbench.action.terminal.accessibleBufferGoToPreviousCommand', 'Accessible Buffer Go to Previous Command'),
+	precondition: ContextKeyExpr.and(
+		ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.terminalHasBeenCreated),
+		ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))
+	),
 	keybinding: [
 		{
 			primary: KeyMod.Alt | KeyCode.UpArrow,
-			when: ContextKeyExpr.and(ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))),
+			when: ContextKeyExpr.and(
+				ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))
+			),
 			weight: KeybindingWeight.WorkbenchContrib + 2
 		}
 	],
-	run: async (c) => {
+	run: async c => {
 		const instance = c.service.activeInstance;
 		if (!instance) {
 			return;
@@ -342,7 +386,10 @@ registerTerminalAction({
 registerTerminalAction({
 	id: TerminalAccessibilityCommandId.ScrollToBottomAccessibleView,
 	title: localize2('workbench.action.terminal.scrollToBottomAccessibleView', 'Scroll to Accessible View Bottom'),
-	precondition: ContextKeyExpr.and(ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.terminalHasBeenCreated), ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))),
+	precondition: ContextKeyExpr.and(
+		ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.terminalHasBeenCreated),
+		ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))
+	),
 	keybinding: {
 		primary: KeyMod.CtrlCmd | KeyCode.End,
 		linux: { primary: KeyMod.Shift | KeyCode.End },
@@ -362,7 +409,10 @@ registerTerminalAction({
 registerTerminalAction({
 	id: TerminalAccessibilityCommandId.ScrollToTopAccessibleView,
 	title: localize2('workbench.action.terminal.scrollToTopAccessibleView', 'Scroll to Accessible View Top'),
-	precondition: ContextKeyExpr.and(ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.terminalHasBeenCreated), ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))),
+	precondition: ContextKeyExpr.and(
+		ContextKeyExpr.or(TerminalContextKeys.processSupported, TerminalContextKeys.terminalHasBeenCreated),
+		ContextKeyExpr.and(accessibleViewIsShown, ContextKeyExpr.equals(accessibleViewCurrentProviderId.key, AccessibleViewProviderId.Terminal))
+	),
 	keybinding: {
 		primary: KeyMod.CtrlCmd | KeyCode.Home,
 		linux: { primary: KeyMod.Shift | KeyCode.Home },

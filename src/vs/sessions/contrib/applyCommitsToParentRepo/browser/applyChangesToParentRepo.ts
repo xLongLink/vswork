@@ -20,19 +20,18 @@ import { IsSessionsWindowContext } from '../../../../workbench/common/contextkey
 import { CHAT_CATEGORY } from '../../../../workbench/contrib/chat/browser/actions/chatActions.js';
 import { getFocusedSessionChatSource, IFocusedSessionHostService } from '../../../../workbench/services/sessions/browser/sessionHost.js';
 import { resolveSessionCommandTarget } from '../../../../workbench/contrib/sessions/browser/sessionCommandTarget.js';
-import { bindHasWorktreeAndRepositoryContextKey, hasWorktreeAndRepositoryContextKey } from '../../../../workbench/contrib/sessions/browser/sessionScopedContextKeys.js';
+import {
+	bindHasWorktreeAndRepositoryContextKey,
+	hasWorktreeAndRepositoryContextKey
+} from '../../../../workbench/contrib/sessions/browser/sessionScopedContextKeys.js';
 import { ILogService } from '../../../../platform/log/common/log.js';
 import { URI } from '../../../../base/common/uri.js';
 import { SessionIsArchivedContext } from '../../../../workbench/contrib/sessions/common/contextkeys.js';
 
 class ApplyChangesToParentRepoContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.contrib.applyChangesToParentRepo';
 
-	constructor(
-		@IContextKeyService contextKeyService: IContextKeyService,
-		@IFocusedSessionHostService focusedSessionHostService: IFocusedSessionHostService,
-	) {
+	constructor(@IContextKeyService contextKeyService: IContextKeyService, @IFocusedSessionHostService focusedSessionHostService: IFocusedSessionHostService) {
 		super();
 
 		this._register(bindHasWorktreeAndRepositoryContextKey(contextKeyService, getFocusedSessionChatSource(focusedSessionHostService).session));
@@ -48,22 +47,15 @@ class ApplyChangesToParentRepoAction extends Action2 {
 			title: localize2('applyChangesToParentRepo', 'Apply Changes to Parent Repository'),
 			icon: Codicon.desktopDownload,
 			category: CHAT_CATEGORY,
-			precondition: ContextKeyExpr.and(
-				IsSessionsWindowContext,
-				hasWorktreeAndRepositoryContextKey,
-			),
+			precondition: ContextKeyExpr.and(IsSessionsWindowContext, hasWorktreeAndRepositoryContextKey),
 			menu: [
 				{
 					id: MenuId.AgentsChangesPrimaryActionSubMenu,
 					group: 'navigation',
 					order: 2,
-					when: ContextKeyExpr.and(
-						ContextKeyExpr.false(),
-						IsSessionsWindowContext,
-						hasWorktreeAndRepositoryContextKey
-					),
-				},
-			],
+					when: ContextKeyExpr.and(ContextKeyExpr.false(), IsSessionsWindowContext, hasWorktreeAndRepositoryContextKey)
+				}
+			]
 		});
 	}
 
@@ -85,24 +77,24 @@ class ApplyChangesToParentRepoAction extends Action2 {
 
 		const openFolderAction = toAction({
 			id: 'applyChangesToParentRepo.openFolder',
-			label: localize('openInVSCode', "Open in VS Code"),
+			label: localize('openInVSCode', 'Open in VS Code'),
 			run: () => {
-				const scheme = productService.quality === 'stable'
-					? 'vscode'
-					: productService.quality === 'exploration'
-						? 'vscode-exploration'
-						: 'vscode-insiders';
+				const scheme =
+					productService.quality === 'stable' ? 'vscode' : productService.quality === 'exploration' ? 'vscode-exploration' : 'vscode-insiders';
 
 				const params = new URLSearchParams();
 				params.set('windowId', '_blank');
 				params.set('session', activeSession.resource.toString());
 
-				openerService.open(URI.from({
-					scheme,
-					authority: Schemas.file,
-					path: repoRoot.path,
-					query: params.toString(),
-				}), { openExternal: true });
+				openerService.open(
+					URI.from({
+						scheme,
+						authority: Schemas.file,
+						path: repoRoot.path,
+						query: params.toString()
+					}),
+					{ openExternal: true }
+				);
 			}
 		});
 
@@ -110,15 +102,12 @@ class ApplyChangesToParentRepoAction extends Action2 {
 			// Get the worktree branch name. Since the worktree and parent repo
 			// share the same git object store, the parent can directly reference
 			// this branch for a merge.
-			const worktreeBranch = await commandService.executeCommand<string>(
-				'_git.revParseAbbrevRef',
-				worktreeRoot.fsPath
-			);
+			const worktreeBranch = await commandService.executeCommand<string>('_git.revParseAbbrevRef', worktreeRoot.fsPath);
 
 			if (!worktreeBranch) {
 				notificationService.notify({
 					severity: Severity.Warning,
-					message: localize('applyChangesNoBranch', "Could not determine worktree branch name."),
+					message: localize('applyChangesNoBranch', 'Could not determine worktree branch name.')
 				});
 				return;
 			}
@@ -132,9 +121,10 @@ class ApplyChangesToParentRepoAction extends Action2 {
 			} else {
 				notificationService.notify({
 					severity: Severity.Info,
-					message: typeof result === 'string' && result.startsWith('Already up to date')
-						? localize('alreadyUpToDate', 'Parent repository is up to date with worktree.')
-						: localize('applyChangesSuccess', 'Applied changes to parent repository.'),
+					message:
+						typeof result === 'string' && result.startsWith('Already up to date')
+							? localize('alreadyUpToDate', 'Parent repository is up to date with worktree.')
+							: localize('applyChangesSuccess', 'Applied changes to parent repository.'),
 					actions: { primary: [openFolderAction] }
 				});
 			}
@@ -142,7 +132,10 @@ class ApplyChangesToParentRepoAction extends Action2 {
 			logService.error('[ApplyChangesToParentRepo] Failed to apply changes', err);
 			notificationService.notify({
 				severity: Severity.Warning,
-				message: localize('applyChangesConflict', "Failed to apply changes to parent repo. The parent repo may have diverged — resolve conflicts manually."),
+				message: localize(
+					'applyChangesConflict',
+					'Failed to apply changes to parent repo. The parent repo may have diverged — resolve conflicts manually.'
+				),
 				actions: { primary: [openFolderAction] }
 			});
 		}
@@ -158,7 +151,5 @@ MenuRegistry.appendMenuItem(MenuId.AgentsChangesToolbar, {
 	title: localize2('applyActions', 'Apply Actions'),
 	group: 'navigation',
 	order: 1,
-	when: ContextKeyExpr.and(
-		IsSessionsWindowContext,
-		SessionIsArchivedContext.isEqualTo(false))
+	when: ContextKeyExpr.and(IsSessionsWindowContext, SessionIsArchivedContext.isEqualTo(false))
 });

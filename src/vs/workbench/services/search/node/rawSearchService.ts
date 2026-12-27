@@ -15,7 +15,28 @@ import { basename, dirname, join, sep } from '../../../../base/common/path.js';
 import { StopWatch } from '../../../../base/common/stopwatch.js';
 import { URI, UriComponents } from '../../../../base/common/uri.js';
 import { ByteSize } from '../../../../platform/files/common/files.js';
-import { DEFAULT_MAX_SEARCH_RESULTS, ICachedSearchStats, IFileQuery, IFileSearchProgressItem, IFileSearchStats, IFolderQuery, IProgressMessage, IRawFileMatch, IRawFileQuery, IRawQuery, IRawSearchService, IRawTextQuery, ISearchEngine, ISearchEngineSuccess, ISerializedFileMatch, ISerializedSearchComplete, ISerializedSearchProgressItem, ISerializedSearchSuccess, isFilePatternMatch, ITextQuery } from '../common/search.js';
+import {
+	DEFAULT_MAX_SEARCH_RESULTS,
+	ICachedSearchStats,
+	IFileQuery,
+	IFileSearchProgressItem,
+	IFileSearchStats,
+	IFolderQuery,
+	IProgressMessage,
+	IRawFileMatch,
+	IRawFileQuery,
+	IRawQuery,
+	IRawSearchService,
+	IRawTextQuery,
+	ISearchEngine,
+	ISearchEngineSuccess,
+	ISerializedFileMatch,
+	ISerializedSearchComplete,
+	ISerializedSearchProgressItem,
+	ISerializedSearchSuccess,
+	isFilePatternMatch,
+	ITextQuery
+} from '../common/search.js';
 import { Engine as FileSearchEngine } from './fileSearch.js';
 import { TextSearchEngineAdapter } from './textSearchAdapter.js';
 
@@ -23,13 +44,15 @@ export type IProgressCallback = (p: ISerializedSearchProgressItem) => void;
 type IFileProgressCallback = (p: IFileSearchProgressItem) => void;
 
 export class SearchService implements IRawSearchService {
-
 	private static readonly BATCH_SIZE = 512;
 	private static readonly MAX_CACHED_RANKING_SIZE = 512;
 
 	private caches: { [cacheKey: string]: Cache } = Object.create(null);
 
-	constructor(private readonly processType: IFileSearchStats['type'] = 'searchProcess', private readonly getNumThreads?: () => Promise<number | undefined>) { }
+	constructor(
+		private readonly processType: IFileSearchStats['type'] = 'searchProcess',
+		private readonly getNumThreads?: () => Promise<number | undefined>
+	) {}
 
 	fileSearch(config: IRawFileQuery): Event<ISerializedSearchProgressItem | ISerializedSearchComplete> {
 		let promise: CancelablePromise<ISerializedSearchSuccess>;
@@ -44,7 +67,8 @@ export class SearchService implements IRawSearchService {
 
 				promise.then(
 					c => emitter.fire(c),
-					err => emitter.fire({ type: 'error', error: { message: err.message, stack: err.stack } }));
+					err => emitter.fire({ type: 'error', error: { message: err.message, stack: err.stack } })
+				);
 			},
 			onDidRemoveLastListener: () => {
 				promise.cancel();
@@ -66,7 +90,8 @@ export class SearchService implements IRawSearchService {
 
 				promise.then(
 					c => emitter.fire(c),
-					err => emitter.fire({ type: 'error', error: { message: err.message, stack: err.stack } }));
+					err => emitter.fire({ type: 'error', error: { message: err.message, stack: err.stack } })
+				);
 			},
 			onDidRemoveLastListener: () => {
 				promise.cancel();
@@ -90,11 +115,23 @@ export class SearchService implements IRawSearchService {
 		};
 	}
 
-	doFileSearch(config: IFileQuery, numThreads: number | undefined, progressCallback: IProgressCallback, token?: CancellationToken): Promise<ISerializedSearchSuccess> {
+	doFileSearch(
+		config: IFileQuery,
+		numThreads: number | undefined,
+		progressCallback: IProgressCallback,
+		token?: CancellationToken
+	): Promise<ISerializedSearchSuccess> {
 		return this.doFileSearchWithEngine(FileSearchEngine, config, progressCallback, token, SearchService.BATCH_SIZE, numThreads);
 	}
 
-	doFileSearchWithEngine(EngineClass: { new(config: IFileQuery, numThreads?: number | undefined): ISearchEngine<IRawFileMatch> }, config: IFileQuery, progressCallback: IProgressCallback, token?: CancellationToken, batchSize = SearchService.BATCH_SIZE, threads?: number): Promise<ISerializedSearchSuccess> {
+	doFileSearchWithEngine(
+		EngineClass: { new (config: IFileQuery, numThreads?: number | undefined): ISearchEngine<IRawFileMatch> },
+		config: IFileQuery,
+		progressCallback: IProgressCallback,
+		token?: CancellationToken,
+		batchSize = SearchService.BATCH_SIZE,
+		threads?: number
+	): Promise<ISerializedSearchSuccess> {
 		let resultCount = 0;
 		const fileProgressCallback: IFileProgressCallback = progress => {
 			if (Array.isArray(progress)) {
@@ -147,7 +184,13 @@ export class SearchService implements IRawSearchService {
 		return { path: match.base ? join(match.base, match.relativePath) : match.relativePath };
 	}
 
-	private doSortedSearch(engine: ISearchEngine<IRawFileMatch>, config: IFileQuery, progressCallback: IProgressCallback, fileProgressCallback: IFileProgressCallback, token?: CancellationToken): Promise<[ISerializedSearchSuccess, IRawFileMatch[]]> {
+	private doSortedSearch(
+		engine: ISearchEngine<IRawFileMatch>,
+		config: IFileQuery,
+		progressCallback: IProgressCallback,
+		fileProgressCallback: IFileProgressCallback,
+		token?: CancellationToken
+	): Promise<[ISerializedSearchSuccess, IRawFileMatch[]]> {
 		const emitter = new Emitter<IFileSearchProgressItem>();
 
 		let allResultsPromise = createCancelablePromise(token => {
@@ -162,10 +205,9 @@ export class SearchService implements IRawSearchService {
 				}
 			};
 
-			return this.doSearch(engine, innerProgressCallback, -1, token)
-				.then<[ISearchEngineSuccess, IRawFileMatch[]]>(result => {
-					return [result, results];
-				});
+			return this.doSearch(engine, innerProgressCallback, -1, token).then<[ISearchEngineSuccess, IRawFileMatch[]]>(result => {
+				return [result, results];
+			});
 		});
 
 		if (config.cacheKey) {
@@ -177,24 +219,27 @@ export class SearchService implements IRawSearchService {
 				rankings: config.filePattern ? undefined : new LRUCache(4)
 			};
 			cache.resultsToSearchCache[config.filePattern || ''] = cacheRow;
-			allResultsPromise.then(() => {
-				cacheRow.resolved = true;
-			}, err => {
-				delete cache.resultsToSearchCache[config.filePattern || ''];
-			});
+			allResultsPromise.then(
+				() => {
+					cacheRow.resolved = true;
+				},
+				err => {
+					delete cache.resultsToSearchCache[config.filePattern || ''];
+				}
+			);
 
 			allResultsPromise = this.preventCancellation(allResultsPromise);
 		}
 
 		return allResultsPromise.then(([result, results]) => {
 			const sortSW = (typeof config.maxResults !== 'number' || config.maxResults > 0) && StopWatch.create(false);
-			return this.sortResults(config, results, token)
-				.then<[ISerializedSearchSuccess, IRawFileMatch[]]>(sortedResults => {
-					// sortingTime: -1 indicates a "sorted" search that was not sorted, i.e. populating the cache when quickaccess is opened.
-					// Contrasting with findFiles which is not sorted and will have sortingTime: undefined
-					const sortingTime = sortSW ? sortSW.elapsed() : -1;
+			return this.sortResults(config, results, token).then<[ISerializedSearchSuccess, IRawFileMatch[]]>(sortedResults => {
+				// sortingTime: -1 indicates a "sorted" search that was not sorted, i.e. populating the cache when quickaccess is opened.
+				// Contrasting with findFiles which is not sorted and will have sortingTime: undefined
+				const sortingTime = sortSW ? sortSW.elapsed() : -1;
 
-					return [{
+				return [
+					{
 						type: 'success',
 						stats: {
 							detailStats: result.stats,
@@ -204,9 +249,11 @@ export class SearchService implements IRawSearchService {
 							resultCount: sortedResults.length
 						},
 						messages: result.messages,
-						limitHit: result.limitHit || typeof config.maxResults === 'number' && results.length > config.maxResults
-					}, sortedResults];
-				});
+						limitHit: result.limitHit || (typeof config.maxResults === 'number' && results.length > config.maxResults)
+					},
+					sortedResults
+				];
+			});
 		});
 	}
 
@@ -215,10 +262,14 @@ export class SearchService implements IRawSearchService {
 		if (existing) {
 			return existing;
 		}
-		return this.caches[cacheKey] = new Cache();
+		return (this.caches[cacheKey] = new Cache());
 	}
 
-	private trySortedSearchFromCache(config: IFileQuery, progressCallback: IFileProgressCallback, token?: CancellationToken): Promise<[ISerializedSearchSuccess, IRawFileMatch[]]> | undefined {
+	private trySortedSearchFromCache(
+		config: IFileQuery,
+		progressCallback: IFileProgressCallback,
+		token?: CancellationToken
+	): Promise<[ISerializedSearchSuccess, IRawFileMatch[]]> | undefined {
 		const cache = config.cacheKey && this.caches[config.cacheKey];
 		if (!cache) {
 			return undefined;
@@ -237,46 +288,57 @@ export class SearchService implements IRawSearchService {
 		const listener = row.event(progressCallback);
 		const cancellationListener = token?.onCancellationRequested(() => listener.dispose());
 
-		return row.promise.then(async ([complete, entries]): Promise<[ISerializedSearchSuccess, IRawFileMatch[]]> => {
-			if (token?.isCancellationRequested) {
-				throw canceled();
-			}
-
-			const limit = config.maxResults;
-			const canReuseRanking = pattern && !config.exists && !config.shouldGlobMatchFilePattern && !config.ignoreGlobCase
-				&& typeof limit === 'number' && limit > 0 && limit <= SearchService.MAX_CACHED_RANKING_SIZE;
-			const rankings = canReuseRanking ? row.rankings : undefined;
-			const cached = rankings?.get(pattern);
-			let ranking: ICachedRanking;
-			let cacheFilterTime = 0;
-			let sortingTime = 0;
-			if (cached && cached.limit === limit) {
-				ranking = cached;
-			} else {
-				const normalizedPattern = prepareQuery(pattern).normalizedLowercase;
-				const matches = entries.filter(entry => isFilePatternMatch(entry, normalizedPattern));
-				cacheFilterTime = filterSW.elapsed();
-				const sortSW = StopWatch.create(false);
-				const results = await this.sortResults(config, matches, token);
-				sortingTime = sortSW.elapsed();
+		return row.promise
+			.then(async ([complete, entries]): Promise<[ISerializedSearchSuccess, IRawFileMatch[]]> => {
 				if (token?.isCancellationRequested) {
 					throw canceled();
 				}
-				ranking = { results, matchCount: matches.length, limit };
-				rankings?.set(pattern, ranking);
-			}
 
-			const detailStats: ICachedSearchStats = { cacheWasResolved, cacheLookupTime, cacheFilterTime, cacheEntryCount: entries.length };
-			return [{
-				type: 'success',
-				limitHit: complete.limitHit || typeof limit === 'number' && ranking.matchCount > limit,
-				stats: { fromCache: true, detailStats, type: this.processType, resultCount: ranking.matchCount, sortingTime },
-				messages: []
-			}, ranking.results];
-		}).finally(() => {
-			listener.dispose();
-			cancellationListener?.dispose();
-		});
+				const limit = config.maxResults;
+				const canReuseRanking =
+					pattern &&
+					!config.exists &&
+					!config.shouldGlobMatchFilePattern &&
+					!config.ignoreGlobCase &&
+					typeof limit === 'number' &&
+					limit > 0 &&
+					limit <= SearchService.MAX_CACHED_RANKING_SIZE;
+				const rankings = canReuseRanking ? row.rankings : undefined;
+				const cached = rankings?.get(pattern);
+				let ranking: ICachedRanking;
+				let cacheFilterTime = 0;
+				let sortingTime = 0;
+				if (cached && cached.limit === limit) {
+					ranking = cached;
+				} else {
+					const normalizedPattern = prepareQuery(pattern).normalizedLowercase;
+					const matches = entries.filter(entry => isFilePatternMatch(entry, normalizedPattern));
+					cacheFilterTime = filterSW.elapsed();
+					const sortSW = StopWatch.create(false);
+					const results = await this.sortResults(config, matches, token);
+					sortingTime = sortSW.elapsed();
+					if (token?.isCancellationRequested) {
+						throw canceled();
+					}
+					ranking = { results, matchCount: matches.length, limit };
+					rankings?.set(pattern, ranking);
+				}
+
+				const detailStats: ICachedSearchStats = { cacheWasResolved, cacheLookupTime, cacheFilterTime, cacheEntryCount: entries.length };
+				return [
+					{
+						type: 'success',
+						limitHit: complete.limitHit || (typeof limit === 'number' && ranking.matchCount > limit),
+						stats: { fromCache: true, detailStats, type: this.processType, resultCount: ranking.matchCount, sortingTime },
+						messages: []
+					},
+					ranking.results
+				];
+			})
+			.finally(() => {
+				listener.dispose();
+				cancellationListener?.dispose();
+			});
 	}
 
 	private sortResults(config: IFileQuery, results: IRawFileMatch[], token?: CancellationToken): Promise<IRawFileMatch[]> {
@@ -317,40 +379,47 @@ export class SearchService implements IRawSearchService {
 		return undefined;
 	}
 
-
-
-	private doSearch(engine: ISearchEngine<IRawFileMatch>, progressCallback: IFileProgressCallback, batchSize: number, token?: CancellationToken): Promise<ISearchEngineSuccess> {
+	private doSearch(
+		engine: ISearchEngine<IRawFileMatch>,
+		progressCallback: IFileProgressCallback,
+		batchSize: number,
+		token?: CancellationToken
+	): Promise<ISearchEngineSuccess> {
 		const cancellationListener = token?.onCancellationRequested(() => engine.cancel());
 		return new Promise<ISearchEngineSuccess>((c, e) => {
 			let batch: IRawFileMatch[] = [];
 
-			engine.search((match) => {
-				if (match) {
-					if (batchSize) {
-						batch.push(match);
-						if (batchSize > 0 && batch.length >= batchSize) {
-							progressCallback(batch);
-							batch = [];
+			engine.search(
+				match => {
+					if (match) {
+						if (batchSize) {
+							batch.push(match);
+							if (batchSize > 0 && batch.length >= batchSize) {
+								progressCallback(batch);
+								batch = [];
+							}
+						} else {
+							progressCallback(match);
 						}
+					}
+				},
+				progress => {
+					progressCallback(progress);
+				},
+				(error, complete) => {
+					if (batch.length) {
+						progressCallback(batch);
+					}
+
+					if (error) {
+						progressCallback({ message: 'Search finished. Error: ' + error.message });
+						e(error);
 					} else {
-						progressCallback(match);
+						progressCallback({ message: 'Search finished. Stats: ' + JSON.stringify(complete.stats) });
+						c(complete);
 					}
 				}
-			}, (progress) => {
-				progressCallback(progress);
-			}, (error, complete) => {
-				if (batch.length) {
-					progressCallback(batch);
-				}
-
-				if (error) {
-					progressCallback({ message: 'Search finished. Error: ' + error.message });
-					e(error);
-				} else {
-					progressCallback({ message: 'Search finished. Stats: ' + JSON.stringify(complete.stats) });
-					c(complete);
-				}
-			});
+			);
 		}).finally(() => cancellationListener?.dispose());
 	}
 
@@ -364,12 +433,17 @@ export class SearchService implements IRawSearchService {
 	 * TODO@rob - Is this really needed?
 	 */
 	private preventCancellation<C>(promise: CancelablePromise<C>): CancelablePromise<C> {
-		return new class implements CancelablePromise<C> {
-			get [Symbol.toStringTag]() { return this.toString(); }
+		return new (class implements CancelablePromise<C> {
+			get [Symbol.toStringTag]() {
+				return this.toString();
+			}
 			cancel() {
 				// Do nothing
 			}
-			then<TResult1 = C, TResult2 = never>(resolve?: ((value: C) => TResult1 | Promise<TResult1>) | undefined | null, reject?: ((reason: any) => TResult2 | Promise<TResult2>) | undefined | null): Promise<TResult1 | TResult2> {
+			then<TResult1 = C, TResult2 = never>(
+				resolve?: ((value: C) => TResult1 | Promise<TResult1>) | undefined | null,
+				reject?: ((reason: any) => TResult2 | Promise<TResult2>) | undefined | null
+			): Promise<TResult1 | TResult2> {
 				return promise.then(resolve, reject);
 			}
 			catch(reject?: any) {
@@ -378,7 +452,7 @@ export class SearchService implements IRawSearchService {
 			finally(onFinally: any) {
 				return promise.finally(onFinally);
 			}
-		};
+		})();
 	}
 }
 
@@ -398,12 +472,10 @@ interface ICachedRanking {
 }
 
 class Cache {
-
 	resultsToSearchCache: { [searchValue: string]: ICacheRow } = Object.create(null);
 }
 
-const FileMatchItemAccessor = new class implements IItemAccessor<IRawFileMatch> {
-
+const FileMatchItemAccessor = new (class implements IItemAccessor<IRawFileMatch> {
 	getItemLabel(match: IRawFileMatch): string {
 		return basename(match.relativePath); // e.g. myFile.txt
 	}
@@ -415,12 +487,12 @@ const FileMatchItemAccessor = new class implements IItemAccessor<IRawFileMatch> 
 	getItemPath(match: IRawFileMatch): string {
 		return match.relativePath; // e.g. some/path/to/file/myFile.txt
 	}
-};
+})();
 
 function reviveQuery<U extends IRawQuery>(rawQuery: U): U extends IRawTextQuery ? ITextQuery : IFileQuery {
 	return {
 		// eslint-disable-next-line local/code-no-any-casts
-		...<any>rawQuery, // TODO
+		...(<any>rawQuery), // TODO
 		...{
 			folderQueries: rawQuery.folderQueries && rawQuery.folderQueries.map(reviveFolderQuery),
 			extraFileResources: rawQuery.extraFileResources && rawQuery.extraFileResources.map(components => URI.revive(components))

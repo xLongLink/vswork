@@ -293,8 +293,9 @@ interface IHeaderTemplateData {
 }
 
 class HeaderRenderer<T> implements IListRenderer<IActionListItem<T>, IHeaderTemplateData> {
-
-	get templateId(): string { return ActionListItemKind.Header; }
+	get templateId(): string {
+		return ActionListItemKind.Header;
+	}
 
 	renderTemplate(container: HTMLElement): IHeaderTemplateData {
 		container.classList.add('group-header');
@@ -323,10 +324,11 @@ interface ISeparatorTemplateData {
 }
 
 class SeparatorRenderer<T> implements IListRenderer<IActionListItem<T>, ISeparatorTemplateData> {
+	get templateId(): string {
+		return ActionListItemKind.Separator;
+	}
 
-	get templateId(): string { return ActionListItemKind.Separator; }
-
-	constructor(@IHoverService private readonly _hoverService: IHoverService) { }
+	constructor(@IHoverService private readonly _hoverService: IHoverService) {}
 
 	renderTemplate(container: HTMLElement): ISeparatorTemplateData {
 		container.classList.add('separator');
@@ -358,7 +360,7 @@ function renderAdditionalBadges(
 	badges: IActionListItem<never>['additionalBadges'],
 	container: HTMLElement,
 	disposables: DisposableStore,
-	hoverService: IHoverService,
+	hoverService: IHoverService
 ): void {
 	dom.clearNode(container);
 	for (const badge of badges ?? []) {
@@ -392,8 +394,9 @@ class DialogActionViewItem extends ActionViewItem {
 }
 
 class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IActionMenuTemplateData> {
-
-	get templateId(): string { return ActionListItemKind.Action; }
+	get templateId(): string {
+		return ActionListItemKind.Action;
+	}
 
 	constructor(
 		private readonly _supportsPreview: boolean,
@@ -409,8 +412,8 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
 		private readonly _registerDetailLinks: (item: IActionListItem<T>, links: readonly HTMLElement[]) => IDisposable,
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@IOpenerService private readonly _openerService: IOpenerService,
-		@IHoverService private readonly _hoverService: IHoverService,
-	) { }
+		@IHoverService private readonly _hoverService: IHoverService
+	) {}
 
 	renderTemplate(container: HTMLElement): IActionMenuTemplateData {
 		container.classList.add(this.templateId);
@@ -461,7 +464,22 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
 
 		const elementDisposables = new DisposableStore();
 
-		return { container, icon, labelIcon, text, detail, badge, additionalBadges, description, groupTitle, keybinding, toolbar, submenuIndicator, inlineToggleContainer, elementDisposables };
+		return {
+			container,
+			icon,
+			labelIcon,
+			text,
+			detail,
+			badge,
+			additionalBadges,
+			description,
+			groupTitle,
+			keybinding,
+			toolbar,
+			submenuIndicator,
+			inlineToggleContainer,
+			elementDisposables
+		};
 	}
 
 	renderElement(element: IActionListItem<T>, _index: number, data: IActionMenuTemplateData): void {
@@ -484,9 +502,7 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
 		}
 
 		data.icon.style.display = element.hideIcon ? 'none' : '';
-		data.labelIcon.className = element.labelIcon
-			? `action-list-label-icon ${ThemeIcon.asClassName(element.labelIcon)}`
-			: 'action-list-label-icon';
+		data.labelIcon.className = element.labelIcon ? `action-list-label-icon ${ThemeIcon.asClassName(element.labelIcon)}` : 'action-list-label-icon';
 		data.labelIcon.style.display = element.labelIcon ? '' : 'none';
 
 		// Set aria-expanded for section toggle items
@@ -567,7 +583,15 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
 			if (element.detailLink) {
 				const { label, uri } = element.detailLink;
 				const linkHandler = this._linkHandler;
-				data.elementDisposables.add(new Link(data.detail, { label, href: uri.toString(true) }, { opener: linkHandler && (() => linkHandler(uri, element)) }, this._hoverService, this._openerService));
+				data.elementDisposables.add(
+					new Link(
+						data.detail,
+						{ label, href: uri.toString(true) },
+						{ opener: linkHandler && (() => linkHandler(uri, element)) },
+						this._hoverService,
+						this._openerService
+					)
+				);
 				const link = data.detail.lastElementChild;
 				if (dom.isHTMLElement(link)) {
 					// Placed before the text so it floats to the end of the last visible line.
@@ -603,16 +627,18 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
 			data.inlineToggleContainer.style.display = '';
 			data.container.classList.toggle('has-inline-toggle', !!element.inlineToggle);
 			data.container.classList.toggle('has-standalone-toggle', !!element.standaloneToggle);
-			const toggle = data.elementDisposables.add(new Switch({
-				// Callers use `title` to say why a switch is unavailable, so it names the
-				// control for a screen reader too rather than only appearing on hover.
-				ariaLabel: toggleConfig.title ?? toggleConfig.label,
-				// A standalone toggle's row hover already explains the switch, so a
-				// second hover on the switch would show the same text twice.
-				title: element.standaloneToggle && element.hover?.content ? false : undefined,
-				checked: toggleConfig.checked,
-				disabled: toggleConfig.disabled,
-			}));
+			const toggle = data.elementDisposables.add(
+				new Switch({
+					// Callers use `title` to say why a switch is unavailable, so it names the
+					// control for a screen reader too rather than only appearing on hover.
+					ariaLabel: toggleConfig.title ?? toggleConfig.label,
+					// A standalone toggle's row hover already explains the switch, so a
+					// second hover on the switch would show the same text twice.
+					title: element.standaloneToggle && element.hover?.content ? false : undefined,
+					checked: toggleConfig.checked,
+					disabled: toggleConfig.disabled
+				})
+			);
 			data.inlineToggleContainer.append(toggle.domNode);
 			if (element.standaloneToggle) {
 				data.elementDisposables.add(this._registerStandaloneToggle(element, toggle));
@@ -644,9 +670,14 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
 			data.container.title = '';
 		} else if (actionTitle && previewTitle) {
 			if (this._supportsPreview && element.canPreview) {
-				data.container.title = localize({ key: 'label-preview', comment: ['placeholders are keybindings, e.g "F2 to Apply, Shift+F2 to Preview"'] }, "{0} to Apply, {1} to Preview", actionTitle, previewTitle);
+				data.container.title = localize(
+					{ key: 'label-preview', comment: ['placeholders are keybindings, e.g "F2 to Apply, Shift+F2 to Preview"'] },
+					'{0} to Apply, {1} to Preview',
+					actionTitle,
+					previewTitle
+				);
 			} else {
-				data.container.title = localize({ key: 'label', comment: ['placeholder is a keybinding, e.g "F2 to Apply"'] }, "{0} to Apply", actionTitle);
+				data.container.title = localize({ key: 'label', comment: ['placeholder is a keybinding, e.g "F2 to Apply"'] }, '{0} to Apply', actionTitle);
 			}
 		} else {
 			data.container.title = '';
@@ -656,28 +687,38 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
 		dom.clearNode(data.toolbar);
 		const toolbarActions = [...(element.toolbarActions ?? [])];
 		if (element.onRemove) {
-			toolbarActions.push(toAction({
-				id: removeToolbarActionId,
-				label: localize('actionList.remove', "Remove"),
-				class: ThemeIcon.asClassName(Codicon.closeSmall),
-				run: async () => {
-					await element.onRemove!();
-					this._onRemoveItem?.(element);
-				},
-			}));
+			toolbarActions.push(
+				toAction({
+					id: removeToolbarActionId,
+					label: localize('actionList.remove', 'Remove'),
+					class: ThemeIcon.asClassName(Codicon.closeSmall),
+					run: async () => {
+						await element.onRemove!();
+						this._onRemoveItem?.(element);
+					}
+				})
+			);
 		}
 		data.container.classList.toggle('has-toolbar', toolbarActions.length > 0);
 		if (toolbarActions.length > 0) {
 			const dialogActionIds = element.toolbarDialogActionIds;
-			const actionBar = new ActionBar(data.toolbar, dialogActionIds?.length ? {
-				actionViewItemProvider: (action, options) => dialogActionIds.includes(action.id) ? new DialogActionViewItem(undefined, action, options) : undefined,
-			} : undefined);
+			const actionBar = new ActionBar(
+				data.toolbar,
+				dialogActionIds?.length
+					? {
+							actionViewItemProvider: (action, options) =>
+								dialogActionIds.includes(action.id) ? new DialogActionViewItem(undefined, action, options) : undefined
+						}
+					: undefined
+			);
 			data.elementDisposables.add(actionBar);
 			if (this._stopToolbarPointerPropagation) {
-				data.elementDisposables.add(dom.addDisposableGenericMouseDownListener(data.toolbar, e => {
-					e.preventDefault();
-					e.stopPropagation();
-				}));
+				data.elementDisposables.add(
+					dom.addDisposableGenericMouseDownListener(data.toolbar, e => {
+						e.preventDefault();
+						e.stopPropagation();
+					})
+				);
 				data.elementDisposables.add(dom.addDisposableListener(data.toolbar, dom.EventType.CLICK, e => e.stopPropagation()));
 				data.elementDisposables.add(dom.addDisposableListener(data.toolbar, TouchEventType.Tap, e => e.stopPropagation()));
 			} else {
@@ -698,10 +739,12 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
 				data.submenuIndicator.title = '';
 				data.elementDisposables.add(this._hoverService.setupDelayedHover(data.submenuIndicator, { content: button.label, style: HoverStyle.Pointer }));
 			}
-			data.elementDisposables.add(dom.addDisposableListener(data.submenuIndicator, dom.EventType.CLICK, (e) => {
-				e.stopPropagation();
-				this._onClickSubmenuIndicator?.(element);
-			}));
+			data.elementDisposables.add(
+				dom.addDisposableListener(data.submenuIndicator, dom.EventType.CLICK, e => {
+					e.stopPropagation();
+					this._onClickSubmenuIndicator?.(element);
+				})
+			);
 		} else if (this._reservesSubmenuSpace()) {
 			// Reserve space for alignment when other items have submenus
 			data.submenuIndicator.className = 'action-list-submenu-indicator';
@@ -735,11 +778,15 @@ class ActionItemRenderer<T> implements IListRenderer<IActionListItem<T>, IAction
 }
 
 class AcceptSelectedEvent extends UIEvent {
-	constructor() { super('acceptSelectedAction'); }
+	constructor() {
+		super('acceptSelectedAction');
+	}
 }
 
 class PreviewSelectedEvent extends UIEvent {
-	constructor() { super('previewSelectedAction'); }
+	constructor() {
+		super('previewSelectedAction');
+	}
 }
 
 function getKeyboardNavigationLabel<T>(item: IActionListItem<T>): string | undefined {
@@ -989,7 +1036,6 @@ export interface IActionListOptions {
  * or anchor-based positioning. Suitable for embedding directly in any container.
  */
 export class ActionListWidget<T> extends Disposable {
-
 	public readonly domNode: HTMLElement;
 
 	private readonly _list: List<IActionListItem<T>>;
@@ -1058,12 +1104,12 @@ export class ActionListWidget<T> extends Disposable {
 		@IKeybindingService private readonly _keybindingService: IKeybindingService,
 		@IOpenerService private readonly _openerService: IOpenerService,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@IHoverService private readonly _hoverService: IHoverService,
+		@IHoverService private readonly _hoverService: IHoverService
 	) {
 		super();
 		this._visibleMenuItems = items;
 		this._initialFocusItemId = this._options?.initialFocusItemId;
-		this._filterText = this._options?.showFilter ? this._options.initialFilterValue ?? '' : '';
+		this._filterText = this._options?.showFilter ? (this._options.initialFilterValue ?? '') : '';
 		this.domNode = document.createElement('div');
 		this.domNode.classList.add('actionList');
 		if (this._options?.inlineDescription) {
@@ -1094,54 +1140,66 @@ export class ActionListWidget<T> extends Disposable {
 		// A panel showing only hover content has no inner list to own the keyboard, so
 		// the way back to the row it belongs to lives here. A panel that does have a
 		// submenu list stops these keys before they reach this handler.
-		this._register(dom.addDisposableListener(this._submenuContainer, 'keydown', (e: KeyboardEvent) => {
-			if ((e.key === 'Enter' || e.key === ' ') && this._currentSubmenuElement?.hover?.tabThroughPanel) {
-				const target = dom.isHTMLElement(e.target) ? e.target : undefined;
-				if (target && this._currentSubmenuElement.hover.getTabbableElements?.().includes(target)) {
-					e.stopPropagation();
+		this._register(
+			dom.addDisposableListener(this._submenuContainer, 'keydown', (e: KeyboardEvent) => {
+				if ((e.key === 'Enter' || e.key === ' ') && this._currentSubmenuElement?.hover?.tabThroughPanel) {
+					const target = dom.isHTMLElement(e.target) ? e.target : undefined;
+					if (target && this._currentSubmenuElement.hover.getTabbableElements?.().includes(target)) {
+						e.stopPropagation();
+						return;
+					}
+				}
+				if (e.key !== 'ArrowLeft' && e.key !== 'Escape') {
 					return;
 				}
-			}
-			if (e.key !== 'ArrowLeft' && e.key !== 'Escape') {
-				return;
-			}
-			dom.EventHelper.stop(e, true);
-			const dismissWidget = e.key === 'Escape' && this._currentSubmenuWidget !== undefined;
-			this._hideSubmenu();
-			if (dismissWidget) {
-				this.hide();
-				return;
-			}
-			this._setKeyboardNavigation(true);
-			this._list.domFocus();
-		}));
+				dom.EventHelper.stop(e, true);
+				const dismissWidget = e.key === 'Escape' && this._currentSubmenuWidget !== undefined;
+				this._hideSubmenu();
+				if (dismissWidget) {
+					this.hide();
+					return;
+				}
+				this._setKeyboardNavigation(true);
+				this._list.domFocus();
+			})
+		);
 
-		this._register(dom.addDisposableListener(this._submenuContainer, 'mouseenter', () => {
-			this._cancelSubmenuHide();
-			if (this._usesSubmenuPointerIntent()) {
+		this._register(
+			dom.addDisposableListener(this._submenuContainer, 'mouseenter', () => {
+				this._cancelSubmenuHide();
+				if (this._usesSubmenuPointerIntent()) {
+					this._cancelSubmenuShow();
+					this._resetSubmenuPointer();
+				}
+			})
+		);
+		this._register(
+			dom.addDisposableListener(this._submenuContainer, 'mouseleave', () => {
+				this._scheduleSubmenuHide();
+			})
+		);
+		// A panel scheduled while crossing a row must not pop up after the pointer has left.
+		this._register(
+			dom.addDisposableListener(this.domNode, dom.EventType.MOUSE_LEAVE, () => {
 				this._cancelSubmenuShow();
 				this._resetSubmenuPointer();
-			}
-		}));
-		this._register(dom.addDisposableListener(this._submenuContainer, 'mouseleave', () => {
-			this._scheduleSubmenuHide();
-		}));
-		// A panel scheduled while crossing a row must not pop up after the pointer has left.
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.MOUSE_LEAVE, () => {
-			this._cancelSubmenuShow();
-			this._resetSubmenuPointer();
-		}));
+			})
+		);
 		if (this._usesSubmenuPointerIntent()) {
-			this._register(dom.addDisposableListener(this.domNode, dom.EventType.MOUSE_MOVE, event => {
-				if (dom.isHTMLElement(event.target) && this._panelAnchor?.contains(event.target)) {
-					this._updateSubmenuPointer(event);
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(this.domNode, dom.EventType.MOUSE_MOVE, event => {
+					if (dom.isHTMLElement(event.target) && this._panelAnchor?.contains(event.target)) {
+						this._updateSubmenuPointer(event);
+					}
+				})
+			);
 		}
-		this._register(toDisposable(() => {
-			this._cancelSubmenuHide();
-			this._cancelSubmenuShow();
-		}));
+		this._register(
+			toDisposable(() => {
+				this._cancelSubmenuHide();
+				this._cancelSubmenuShow();
+			})
+		);
 
 		// Initialize collapsed sections
 		if (this._options?.collapsedByDefault) {
@@ -1156,9 +1214,8 @@ export class ActionListWidget<T> extends Disposable {
 			},
 			getTemplateId: element => element.kind,
 			hasDynamicHeight: element => this._options?.wrapDetails === true && !!element.detail,
-			setDynamicHeight: (element, height) => this._measuredItemHeights.set(element, height),
+			setDynamicHeight: (element, height) => this._measuredItemHeights.set(element, height)
 		};
-
 
 		// Read on every render: whether any item opens a panel can change when the items
 		// are rebuilt in place, and a stale answer shifts every row by a chevron's width.
@@ -1168,126 +1225,164 @@ export class ActionListWidget<T> extends Disposable {
 			return reserve === 'always' || (reserve && this._allMenuItems.some(item => hasSubmenuIndicator(item) && !item.submenuButton));
 		};
 
-		this._list = this._register(new List(user, this.domNode, virtualDelegate, [
-			new ActionItemRenderer<T>(this._supportsPreview, (item) => this._removeItem(item), (item) => this._onClickSubmenuIndicator(item), reservesSubmenuSpace, this._groupTitleByIndex, this._options?.linkHandler, this._options?.hideDefaultKeybindingTooltip ?? false, this._options?.stopToolbarPointerPropagation ?? false, (item, toggle) => {
-				this._standaloneToggles.set(item, toggle);
-				return toDisposable(() => {
-					if (this._standaloneToggles.get(item) === toggle) {
-						this._standaloneToggles.delete(item);
-					}
-				});
-			}, (item, toolbar) => {
-				this._itemToolbars.set(item, toolbar);
-				this._updateToolbarFocusability();
-				return toDisposable(() => {
-					if (this._itemToolbars.get(item) === toolbar) {
-						this._itemToolbars.delete(item);
-					}
-				});
-			}, (item, links) => {
-				this._itemDetailLinks.set(item, links);
-				return toDisposable(() => {
-					if (this._itemDetailLinks.get(item) === links) {
-						this._itemDetailLinks.delete(item);
-					}
-				});
-			}, this._keybindingService, this._openerService, this._hoverService),
-			new HeaderRenderer(),
-			new SeparatorRenderer(this._hoverService),
-		], {
-			supportDynamicHeights: this._options?.wrapDetails,
-			// This optimization's rows layer clips a device pixel off the right and bottom edges of the
-			// rows' focus outline at fractional device pixel ratios, such as in a zoomed window.
-			transformOptimization: false,
-			keyboardSupport: false,
-			multipleSelectionSupport: this._options?.multipleSelectionSupport ?? true,
-			typeNavigationEnabled: !this._options?.showFilter && !this._options?.onType,
-			keyboardNavigationLabelProvider: { getKeyboardNavigationLabel },
-			accessibilityProvider: {
-				getAriaLabel: element => {
-					if (element.kind === ActionListItemKind.Action) {
-						const withSubmenuHint = (label: string) => element.submenuActions?.length
-							? localize('actionList.submenuHint', "{0}, use right arrow to access options", label)
-							: label;
-						const standaloneToggle = element.standaloneToggle;
-						if (standaloneToggle) {
-							let name = stripNewlines(standaloneToggle.label);
-							if (element.badge) {
-								name = element.badgeBeforeLabel
-									? stripNewlines(element.badge) + ', ' + name
-									: name + ', ' + stripNewlines(element.badge);
-							}
-							const getLabel = (checked: boolean) => {
-								let label = checked
-									? localize('actionList.standaloneToggle.on', "{0}, on", name)
-									: localize('actionList.standaloneToggle.off', "{0}, off", name);
-								if (standaloneToggle.disabled && standaloneToggle.title) {
-									label = localize('actionList.standaloneToggle.disabledReason', "{0}, {1}", label, stripNewlines(standaloneToggle.title));
+		this._list = this._register(
+			new List(
+				user,
+				this.domNode,
+				virtualDelegate,
+				[
+					new ActionItemRenderer<T>(
+						this._supportsPreview,
+						item => this._removeItem(item),
+						item => this._onClickSubmenuIndicator(item),
+						reservesSubmenuSpace,
+						this._groupTitleByIndex,
+						this._options?.linkHandler,
+						this._options?.hideDefaultKeybindingTooltip ?? false,
+						this._options?.stopToolbarPointerPropagation ?? false,
+						(item, toggle) => {
+							this._standaloneToggles.set(item, toggle);
+							return toDisposable(() => {
+								if (this._standaloneToggles.get(item) === toggle) {
+									this._standaloneToggles.delete(item);
+								}
+							});
+						},
+						(item, toolbar) => {
+							this._itemToolbars.set(item, toolbar);
+							this._updateToolbarFocusability();
+							return toDisposable(() => {
+								if (this._itemToolbars.get(item) === toolbar) {
+									this._itemToolbars.delete(item);
+								}
+							});
+						},
+						(item, links) => {
+							this._itemDetailLinks.set(item, links);
+							return toDisposable(() => {
+								if (this._itemDetailLinks.get(item) === links) {
+									this._itemDetailLinks.delete(item);
+								}
+							});
+						},
+						this._keybindingService,
+						this._openerService,
+						this._hoverService
+					),
+					new HeaderRenderer(),
+					new SeparatorRenderer(this._hoverService)
+				],
+				{
+					supportDynamicHeights: this._options?.wrapDetails,
+					// This optimization's rows layer clips a device pixel off the right and bottom edges of the
+					// rows' focus outline at fractional device pixel ratios, such as in a zoomed window.
+					transformOptimization: false,
+					keyboardSupport: false,
+					multipleSelectionSupport: this._options?.multipleSelectionSupport ?? true,
+					typeNavigationEnabled: !this._options?.showFilter && !this._options?.onType,
+					keyboardNavigationLabelProvider: { getKeyboardNavigationLabel },
+					accessibilityProvider: {
+						getAriaLabel: element => {
+							if (element.kind === ActionListItemKind.Action) {
+								const withSubmenuHint = (label: string) =>
+									element.submenuActions?.length
+										? localize('actionList.submenuHint', '{0}, use right arrow to access options', label)
+										: label;
+								const standaloneToggle = element.standaloneToggle;
+								if (standaloneToggle) {
+									let name = stripNewlines(standaloneToggle.label);
+									if (element.badge) {
+										name = element.badgeBeforeLabel
+											? stripNewlines(element.badge) + ', ' + name
+											: name + ', ' + stripNewlines(element.badge);
+									}
+									const getLabel = (checked: boolean) => {
+										let label = checked
+											? localize('actionList.standaloneToggle.on', '{0}, on', name)
+											: localize('actionList.standaloneToggle.off', '{0}, off', name);
+										if (standaloneToggle.disabled && standaloneToggle.title) {
+											label = localize(
+												'actionList.standaloneToggle.disabledReason',
+												'{0}, {1}',
+												label,
+												stripNewlines(standaloneToggle.title)
+											);
+										}
+										if (element.ariaDescription) {
+											label = label + ', ' + stripNewlines(element.ariaDescription);
+										}
+										return withSubmenuHint(label);
+									};
+									return standaloneToggle.checkedObservable?.map(getLabel) ?? getLabel(standaloneToggle.checked);
+								}
+								let label = element.label ? stripNewlines(element?.label) : '';
+								if (element.badge) {
+									label = element.badgeBeforeLabel
+										? stripNewlines(element.badge) + ', ' + label
+										: label + ', ' + stripNewlines(element.badge);
+								}
+								for (const badge of element.additionalBadges ?? []) {
+									label = label + ', ' + stripNewlines(badge.label);
+								}
+								if (element.detail) {
+									label = label + ', ' + stripNewlines(element.detail);
 								}
 								if (element.ariaDescription) {
 									label = label + ', ' + stripNewlines(element.ariaDescription);
+								} else if (element.description) {
+									const descText = typeof element.description === 'string' ? element.description : element.description.value;
+									label = label + ', ' + stripNewlines(descText);
+								}
+								if (element.hover?.content && !element.ariaDescription && !element.description) {
+									const hoverContent = element.hover.content;
+									const hoverText =
+										typeof hoverContent === 'string'
+											? hoverContent
+											: isMarkdownString(hoverContent)
+												? hoverContent.value
+												: dom.isHTMLElement(hoverContent)
+													? (hoverContent.textContent ?? undefined)
+													: undefined;
+									if (hoverText && (!element.detail || stripNewlines(element.detail) !== stripNewlines(hoverText))) {
+										label = label + ', ' + stripNewlines(hoverText);
+									}
+								}
+								if (element.group?.title) {
+									label = label + ', ' + element.group.title;
+								}
+								const toggleConfig = element.inlineToggle;
+								if (toggleConfig) {
+									label =
+										label +
+										', ' +
+										(toggleConfig.checked
+											? localize('actionList.inlineToggle.on', '{0}, on', toggleConfig.label)
+											: localize('actionList.inlineToggle.off', '{0}, off', toggleConfig.label));
 								}
 								return withSubmenuHint(label);
-							};
-							return standaloneToggle.checkedObservable?.map(getLabel) ?? getLabel(standaloneToggle.checked);
-						}
-						let label = element.label ? stripNewlines(element?.label) : '';
-						if (element.badge) {
-							label = element.badgeBeforeLabel
-								? stripNewlines(element.badge) + ', ' + label
-								: label + ', ' + stripNewlines(element.badge);
-						}
-						for (const badge of element.additionalBadges ?? []) {
-							label = label + ', ' + stripNewlines(badge.label);
-						}
-						if (element.detail) {
-							label = label + ', ' + stripNewlines(element.detail);
-						}
-						if (element.ariaDescription) {
-							label = label + ', ' + stripNewlines(element.ariaDescription);
-						} else if (element.description) {
-							const descText = typeof element.description === 'string' ? element.description : element.description.value;
-							label = label + ', ' + stripNewlines(descText);
-						}
-						if (element.hover?.content && !element.ariaDescription && !element.description) {
-							const hoverContent = element.hover.content;
-							const hoverText = typeof hoverContent === 'string' ? hoverContent : isMarkdownString(hoverContent) ? hoverContent.value : dom.isHTMLElement(hoverContent) ? hoverContent.textContent ?? undefined : undefined; if (hoverText && (!element.detail || stripNewlines(element.detail) !== stripNewlines(hoverText))) {
-								label = label + ', ' + stripNewlines(hoverText);
 							}
-						}
-						if (element.group?.title) {
-							label = label + ', ' + element.group.title;
-						}
-						const toggleConfig = element.inlineToggle;
-						if (toggleConfig) {
-							label = label + ', ' + (toggleConfig.checked
-								? localize('actionList.inlineToggle.on', "{0}, on", toggleConfig.label)
-								: localize('actionList.inlineToggle.off', "{0}, off", toggleConfig.label));
-						}
-						return withSubmenuHint(label);
+							return null;
+						},
+						getWidgetAriaLabel: () => localize({ key: 'customQuickFixWidget', comment: [`An action widget option`] }, 'Action Widget'),
+						getSetSize: () => this._visibleMenuItems.filter(item => item.kind === ActionListItemKind.Action).length,
+						getPosInSet: (_element, index) =>
+							Math.max(this._visibleMenuItems.slice(0, index + 1).filter(item => item.kind === ActionListItemKind.Action).length, 1),
+						getRole: e => {
+							switch (e.kind) {
+								case ActionListItemKind.Action:
+									return 'option';
+								case ActionListItemKind.Separator:
+									return 'separator';
+								default:
+									return 'separator';
+							}
+						},
+						getWidgetRole: () => 'listbox',
+						...accessibilityProvider
 					}
-					return null;
-				},
-				getWidgetAriaLabel: () => localize({ key: 'customQuickFixWidget', comment: [`An action widget option`] }, "Action Widget"),
-				getSetSize: () => this._visibleMenuItems.filter(item => item.kind === ActionListItemKind.Action).length,
-				getPosInSet: (_element, index) => Math.max(
-					this._visibleMenuItems.slice(0, index + 1).filter(item => item.kind === ActionListItemKind.Action).length,
-					1
-				),
-				getRole: (e) => {
-					switch (e.kind) {
-						case ActionListItemKind.Action:
-							return 'option';
-						case ActionListItemKind.Separator:
-							return 'separator';
-						default:
-							return 'separator';
-					}
-				},
-				getWidgetRole: () => 'listbox',
-				...accessibilityProvider
-			},
-		}));
+				}
+			)
+		);
 
 		this._list.style(defaultListStyles);
 		if (this._options?.ariaMultiselectable !== undefined) {
@@ -1295,20 +1390,24 @@ export class ActionListWidget<T> extends Disposable {
 		}
 
 		this._register(this._list.onKeyDown(() => this._setKeyboardNavigation(true)));
-		this._register(dom.addDisposableListener(this._list.getHTMLElement(), dom.EventType.MOUSE_MOVE, (e: MouseEvent) => {
-			const target = dom.isHTMLElement(e.target) ? e.target.closest('.monaco-list-row.action:not(.option-disabled)') : null;
-			if ((e.movementX !== 0 || e.movementY !== 0) && target && this._list.getHTMLElement().contains(target)) {
-				this._setKeyboardNavigation(false);
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(this._list.getHTMLElement(), dom.EventType.MOUSE_MOVE, (e: MouseEvent) => {
+				const target = dom.isHTMLElement(e.target) ? e.target.closest('.monaco-list-row.action:not(.option-disabled)') : null;
+				if ((e.movementX !== 0 || e.movementY !== 0) && target && this._list.getHTMLElement().contains(target)) {
+					this._setKeyboardNavigation(false);
+				}
+			})
+		);
 		this._register(this._list.onMouseClick(e => this.onListClick(e)));
 		// Ignore the initial mouseover when a keyboard-invoked menu appears beneath a stationary pointer,
 		// so the item under the pointer does not take keyboard focus.
-		this._register(this._list.onMouseOver(e => {
-			if (!this._ignoreInitialHover) {
-				this.onListHover(e);
-			}
-		}));
+		this._register(
+			this._list.onMouseOver(e => {
+				if (!this._ignoreInitialHover) {
+					this.onListHover(e);
+				}
+			})
+		);
 		const initialMouseMove = this._register(new MutableDisposable());
 		initialMouseMove.value = this._list.onMouseMove(e => {
 			if (e.browserEvent.movementX !== 0 || e.browserEvent.movementY !== 0) {
@@ -1317,17 +1416,21 @@ export class ActionListWidget<T> extends Disposable {
 				this.onListHover(e);
 			}
 		});
-		this._register(this._list.onMouseDown(e => {
-			initialMouseMove.clear();
-			this._ignoreInitialHover = false;
-			if (e.element?.item && this.focusCondition(e.element)) {
-				this._setKeyboardNavigation(false);
-			}
-		}));
-		this._register(this._list.onDidChangeFocus(() => {
-			this._updateToolbarFocusability();
-			this.onFocus();
-		}));
+		this._register(
+			this._list.onMouseDown(e => {
+				initialMouseMove.clear();
+				this._ignoreInitialHover = false;
+				if (e.element?.item && this.focusCondition(e.element)) {
+					this._setKeyboardNavigation(false);
+				}
+			})
+		);
+		this._register(
+			this._list.onDidChangeFocus(() => {
+				this._updateToolbarFocusability();
+				this.onFocus();
+			})
+		);
 		this._register(this._list.onDidChangeSelection(e => this.onListSelection(e)));
 		let canPrefetchVisibleItems = false;
 		let visibleItems = new Set<string | IActionListItem<T>>();
@@ -1338,27 +1441,31 @@ export class ActionListWidget<T> extends Disposable {
 			return this._visibleMenuItems.slice(first, last + 1);
 		};
 		const visibleItemsUpdate = this._register(new MutableDisposable());
-		this._register(dom.scheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => {
-			canPrefetchVisibleItems = true;
-		}));
-		this._register(this._list.onDidScroll(event => {
-			if (!this._isMeasuringWidth) {
-				this._layoutSubmenu?.();
-			}
-			if (canPrefetchVisibleItems && !this._isMeasuringWidth && event.scrollTopChanged && !visibleItemsUpdate.value) {
-				visibleItemsUpdate.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => {
-					visibleItemsUpdate.clear();
-					const items = getVisibleItems();
-					const previous = visibleItems;
-					visibleItems = new Set(items.map(identity));
-					for (const item of items) {
-						if (!previous.has(identity(item))) {
-							item.onDidBecomeVisible?.();
+		this._register(
+			dom.scheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => {
+				canPrefetchVisibleItems = true;
+			})
+		);
+		this._register(
+			this._list.onDidScroll(event => {
+				if (!this._isMeasuringWidth) {
+					this._layoutSubmenu?.();
+				}
+				if (canPrefetchVisibleItems && !this._isMeasuringWidth && event.scrollTopChanged && !visibleItemsUpdate.value) {
+					visibleItemsUpdate.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => {
+						visibleItemsUpdate.clear();
+						const items = getVisibleItems();
+						const previous = visibleItems;
+						visibleItems = new Set(items.map(identity));
+						for (const item of items) {
+							if (!previous.has(identity(item))) {
+								item.onDidBecomeVisible?.();
+							}
 						}
-					}
-				});
-			}
-		}));
+					});
+				}
+			})
+		);
 
 		this._allMenuItems = [...items];
 
@@ -1372,27 +1479,31 @@ export class ActionListWidget<T> extends Disposable {
 				this._filterInput = document.createElement('input');
 				this._filterInput.type = 'text';
 				this._filterInput.className = 'action-list-filter-input';
-				this._filterInput.placeholder = this._options?.filterPlaceholder ?? localize('actionList.filter.placeholder', "Search...");
+				this._filterInput.placeholder = this._options?.filterPlaceholder ?? localize('actionList.filter.placeholder', 'Search...');
 				this._filterInput.value = this._filterText;
-				this._filterInput.setAttribute('aria-label', localize('actionList.filter.ariaLabel', "Filter items"));
+				this._filterInput.setAttribute('aria-label', localize('actionList.filter.ariaLabel', 'Filter items'));
 				filterRow.appendChild(this._filterInput);
-				this._register(dom.addDisposableListener(this._filterInput, dom.EventType.KEY_DOWN, e => {
-					this._setKeyboardNavigation(true);
-					if (e.isComposing || !this._filterInput?.closest('.action-list-submenu-panel')) {
-						return;
-					}
-					const keybinding = this._keybindingService.softDispatch(new StandardKeyboardEvent(e), this._filterInput);
-					const isActionWidgetKeybinding = keybinding.kind === ResultKind.KbFound
-						&& keybinding.commandId !== null
-						&& actionWidgetKeybindingCommands.has(keybinding.commandId);
-					// The caret keys edit the filter's text: ArrowLeft only returns from the submenu once the caret is at the start.
-					const filterInput = this._filterInput;
-					const movesCaret = e.key === 'ArrowRight' || e.key === 'Home' || e.key === 'End'
-						|| (e.key === 'ArrowLeft' && (filterInput.selectionStart !== 0 || filterInput.selectionEnd !== 0));
-					if (isActionWidgetKeybinding || movesCaret || (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)) {
-						e.stopPropagation();
-					}
-				}));
+				this._register(
+					dom.addDisposableListener(this._filterInput, dom.EventType.KEY_DOWN, e => {
+						this._setKeyboardNavigation(true);
+						if (e.isComposing || !this._filterInput?.closest('.action-list-submenu-panel')) {
+							return;
+						}
+						const keybinding = this._keybindingService.softDispatch(new StandardKeyboardEvent(e), this._filterInput);
+						const isActionWidgetKeybinding =
+							keybinding.kind === ResultKind.KbFound && keybinding.commandId !== null && actionWidgetKeybindingCommands.has(keybinding.commandId);
+						// The caret keys edit the filter's text: ArrowLeft only returns from the submenu once the caret is at the start.
+						const filterInput = this._filterInput;
+						const movesCaret =
+							e.key === 'ArrowRight' ||
+							e.key === 'Home' ||
+							e.key === 'End' ||
+							(e.key === 'ArrowLeft' && (filterInput.selectionStart !== 0 || filterInput.selectionEnd !== 0));
+						if (isActionWidgetKeybinding || movesCaret || (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey)) {
+							e.stopPropagation();
+						}
+					})
+				);
 				if (this._options.tabThroughItemActions) {
 					this._register(dom.addDisposableListener(this._filterInput, 'keydown', e => this._handleTabThroughPanelKeyDown(e), true));
 				}
@@ -1408,31 +1519,39 @@ export class ActionListWidget<T> extends Disposable {
 					this._register(this._list.onDidChangeFocus(() => this._updateFilterActiveDescendant()));
 					this._register(dom.addDisposableListener(this._filterInput, 'focus', () => this._updateFilterActiveDescendant()));
 					this._register(dom.addDisposableListener(this._filterInput, 'blur', () => this._updateFilterActiveDescendant()));
-					this._register(dom.addStandardDisposableListener(this._filterInput, 'keydown', e => {
-						const isComposing = this._imeSessionInProgress || e.browserEvent.isComposing || e.keyCode === KeyCode.KEY_IN_COMPOSITION;
-						if (isComposing || e.keyCode === KeyCode.LeftArrow || e.keyCode === KeyCode.RightArrow || e.keyCode === KeyCode.Home || e.keyCode === KeyCode.End) {
-							e.stopPropagation();
-							return;
-						}
-						const isNavigation = e.keyCode === KeyCode.UpArrow || e.keyCode === KeyCode.DownArrow;
-						if (!isNavigation && e.keyCode !== KeyCode.Enter) {
-							return;
-						}
-						if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {
-							if (isNavigation) {
+					this._register(
+						dom.addStandardDisposableListener(this._filterInput, 'keydown', e => {
+							const isComposing = this._imeSessionInProgress || e.browserEvent.isComposing || e.keyCode === KeyCode.KEY_IN_COMPOSITION;
+							if (
+								isComposing ||
+								e.keyCode === KeyCode.LeftArrow ||
+								e.keyCode === KeyCode.RightArrow ||
+								e.keyCode === KeyCode.Home ||
+								e.keyCode === KeyCode.End
+							) {
 								e.stopPropagation();
+								return;
 							}
-							return;
-						}
-						dom.EventHelper.stop(e, true);
-						if (e.keyCode === KeyCode.UpArrow) {
-							this.focusPrevious();
-						} else if (e.keyCode === KeyCode.DownArrow) {
-							this.focusNext();
-						} else {
-							this.acceptSelected();
-						}
-					}));
+							const isNavigation = e.keyCode === KeyCode.UpArrow || e.keyCode === KeyCode.DownArrow;
+							if (!isNavigation && e.keyCode !== KeyCode.Enter) {
+								return;
+							}
+							if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) {
+								if (isNavigation) {
+									e.stopPropagation();
+								}
+								return;
+							}
+							dom.EventHelper.stop(e, true);
+							if (e.keyCode === KeyCode.UpArrow) {
+								this.focusPrevious();
+							} else if (e.keyCode === KeyCode.DownArrow) {
+								this.focusNext();
+							} else {
+								this.acceptSelected();
+							}
+						})
+					);
 				}
 
 				const filterActions = this._options?.filterActions ?? [];
@@ -1449,7 +1568,7 @@ export class ActionListWidget<T> extends Disposable {
 				const onFilterValueChanged = () => {
 					const value = this._filterInput!.value;
 					// Restart cancelled compositions without duplicating the trailing input event's live request.
-					if (this._imeSessionInProgress || value === this._filterText && !this._filterCts.value?.token.isCancellationRequested) {
+					if (this._imeSessionInProgress || (value === this._filterText && !this._filterCts.value?.token.isCancellationRequested)) {
 						return;
 					}
 					this._filterText = value;
@@ -1457,18 +1576,22 @@ export class ActionListWidget<T> extends Disposable {
 					this._options?.onDidChangeFilter?.(value);
 				};
 
-				this._register(dom.addDisposableListener(this._filterInput, 'compositionstart', () => {
-					this._imeSessionInProgress = true;
-					// A dynamic filter request issued for the previous value can still be in flight.
-					// Letting it resolve now would splice and re-layout the list underneath the IME
-					// candidate window - the very disruption this guard exists to prevent. The
-					// committed value starts a fresh request from `compositionend`.
-					this._filterCts.value?.cancel();
-				}));
-				this._register(dom.addDisposableListener(this._filterInput, 'compositionend', () => {
-					this._imeSessionInProgress = false;
-					onFilterValueChanged();
-				}));
+				this._register(
+					dom.addDisposableListener(this._filterInput, 'compositionstart', () => {
+						this._imeSessionInProgress = true;
+						// A dynamic filter request issued for the previous value can still be in flight.
+						// Letting it resolve now would splice and re-layout the list underneath the IME
+						// candidate window - the very disruption this guard exists to prevent. The
+						// committed value starts a fresh request from `compositionend`.
+						this._filterCts.value?.cancel();
+					})
+				);
+				this._register(
+					dom.addDisposableListener(this._filterInput, 'compositionend', () => {
+						this._imeSessionInProgress = false;
+						onFilterValueChanged();
+					})
+				);
 				this._register(dom.addDisposableListener(this._filterInput, 'input', onFilterValueChanged));
 			}
 
@@ -1507,14 +1630,16 @@ export class ActionListWidget<T> extends Disposable {
 			this._renderTextWithActionLink(text, this._options.headerText, this._options.headerAction, 'before');
 
 			// The banner is chrome, not an item: pointing at it dismisses a row's hover panel.
-			this._register(dom.addDisposableListener(this._headerContainer, dom.EventType.MOUSE_ENTER, () => {
-				if (this._options?.persistentHover) {
-					this._cancelSubmenuShow();
-					this._resetSubmenuPointer();
-				} else if (!this._isSubmenuPinned()) {
-					this._hideSubmenu();
-				}
-			}));
+			this._register(
+				dom.addDisposableListener(this._headerContainer, dom.EventType.MOUSE_ENTER, () => {
+					if (this._options?.persistentHover) {
+						this._cancelSubmenuShow();
+						this._resetSubmenuPointer();
+					} else if (!this._isSubmenuPinned()) {
+						this._hideSubmenu();
+					}
+				})
+			);
 
 			if (this._options.headerLink) {
 				const { label, uri } = this._options.headerLink;
@@ -1529,7 +1654,7 @@ export class ActionListWidget<T> extends Disposable {
 				dismissButton.appendChild(dom.$(ThemeIcon.asCSSSelector(Codicon.close)));
 				dismissButton.tabIndex = 0;
 				dismissButton.setAttribute('role', 'button');
-				dismissButton.setAttribute('aria-label', localize('actionList.header.dismiss', "Dismiss"));
+				dismissButton.setAttribute('aria-label', localize('actionList.header.dismiss', 'Dismiss'));
 				const dismiss = () => {
 					onDismiss();
 					// Refocus the widget first so removing the focused button doesn't trip close-on-blur.
@@ -1543,12 +1668,14 @@ export class ActionListWidget<T> extends Disposable {
 				// Generic mouse-up maps to pointer events on iOS, so tap/pen activation
 				// works without extra gesture plumbing (raw 'click' is unreliable there).
 				this._register(dom.addDisposableGenericMouseUpListener(dismissButton, () => dismiss()));
-				this._register(dom.addDisposableListener(dismissButton, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
-					if (e.key === 'Enter' || e.key === ' ') {
-						e.preventDefault();
-						dismiss();
-					}
-				}));
+				this._register(
+					dom.addDisposableListener(dismissButton, dom.EventType.KEY_DOWN, (e: KeyboardEvent) => {
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault();
+							dismiss();
+						}
+					})
+				);
 			}
 		}
 		if (describedBy.length) {
@@ -1562,50 +1689,64 @@ export class ActionListWidget<T> extends Disposable {
 		}
 
 		// ArrowRight opens submenu for the focused item and moves focus into it
-		this._register(dom.addDisposableListener(this.domNode, 'keydown', (e: KeyboardEvent) => {
-			if (e.key === 'ArrowRight' && !e.isComposing && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
-				const focused = this._list.getFocus();
-				if (focused.length > 0) {
-					const element = this._list.element(focused[0]);
-					if (element?.submenuActions?.length || element?.hover?.expandable) {
-						dom.EventHelper.stop(e, true);
-						const rowElement = this._getRowElement(focused[0]);
-						if (rowElement) {
-							this._showSubmenuForElement(element, rowElement);
-							if (element.hover?.tabThroughPanel) {
-								this._focusFirstTabThroughPanelControl(element, rowElement);
-							} else {
-								this._focusSubmenu();
+		this._register(
+			dom.addDisposableListener(this.domNode, 'keydown', (e: KeyboardEvent) => {
+				if (e.key === 'ArrowRight' && !e.isComposing && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+					const focused = this._list.getFocus();
+					if (focused.length > 0) {
+						const element = this._list.element(focused[0]);
+						if (element?.submenuActions?.length || element?.hover?.expandable) {
+							dom.EventHelper.stop(e, true);
+							const rowElement = this._getRowElement(focused[0]);
+							if (rowElement) {
+								this._showSubmenuForElement(element, rowElement);
+								if (element.hover?.tabThroughPanel) {
+									this._focusFirstTabThroughPanelControl(element, rowElement);
+								} else {
+									this._focusSubmenu();
+								}
 							}
 						}
 					}
 				}
-			}
-		}));
+			})
+		);
 		this._register(dom.addDisposableListener(this.domNode, 'keydown', e => this._handleTabThroughPanelKeyDown(e), true));
 
 		if (this._filterInput || this._options?.onType) {
-			this._register(dom.addDisposableListener(this.domNode, 'keydown', (e: KeyboardEvent) => {
-				const target = e.target;
-				if ((this._options?.onType || this._options?.filterAsCombobox) && dom.isHTMLElement(target)
-					&& (dom.isEditableElement(target) || target.closest('button, a, [contenteditable="true"], .action-list-submenu-panel'))) {
-					return;
-				}
-				if ((!this._filterInput || !dom.isActiveElement(this._filterInput))
-					&& !e.isComposing && e.key.length === 1 && e.key !== ' ' && !e.ctrlKey && !e.metaKey && !e.altKey) {
-					e.preventDefault();
-					e.stopPropagation();
-					if (this._filterInput) {
-						this._filterInput.focus();
-						this._filterInput.value = e.key;
-						this._filterText = e.key;
-						this._applyOrUpdateFilter();
-						this._options?.onDidChangeFilter?.(e.key);
-					} else {
-						this._options?.onType?.(e.key);
+			this._register(
+				dom.addDisposableListener(this.domNode, 'keydown', (e: KeyboardEvent) => {
+					const target = e.target;
+					if (
+						(this._options?.onType || this._options?.filterAsCombobox) &&
+						dom.isHTMLElement(target) &&
+						(dom.isEditableElement(target) || target.closest('button, a, [contenteditable="true"], .action-list-submenu-panel'))
+					) {
+						return;
 					}
-				}
-			}));
+					if (
+						(!this._filterInput || !dom.isActiveElement(this._filterInput)) &&
+						!e.isComposing &&
+						e.key.length === 1 &&
+						e.key !== ' ' &&
+						!e.ctrlKey &&
+						!e.metaKey &&
+						!e.altKey
+					) {
+						e.preventDefault();
+						e.stopPropagation();
+						if (this._filterInput) {
+							this._filterInput.focus();
+							this._filterInput.value = e.key;
+							this._filterText = e.key;
+							this._applyOrUpdateFilter();
+							this._options?.onDidChangeFilter?.(e.key);
+						} else {
+							this._options?.onType?.(e.key);
+						}
+					}
+				})
+			);
 		}
 	}
 
@@ -1652,18 +1793,24 @@ export class ActionListWidget<T> extends Disposable {
 		this._filterCts.value?.cancel();
 		const cts = new CancellationTokenSource();
 		this._filterCts.value = cts;
-		this._delegate.onFilter(filterText, cts.token).then(items => {
-			if (cts.token.isCancellationRequested) {
-				return;
-			}
-			this._allMenuItems = [...items];
-			this._applyFilter(true);
-		}).catch(() => { /* best-effort */ }).finally(() => {
-			// Retain cancelled requests so an interrupted IME search can restart with unchanged text.
-			if (this._filterCts.value === cts && !cts.token.isCancellationRequested) {
-				this._filterCts.clear();
-			}
-		});
+		this._delegate
+			.onFilter(filterText, cts.token)
+			.then(items => {
+				if (cts.token.isCancellationRequested) {
+					return;
+				}
+				this._allMenuItems = [...items];
+				this._applyFilter(true);
+			})
+			.catch(() => {
+				/* best-effort */
+			})
+			.finally(() => {
+				// Retain cancelled requests so an interrupted IME search can restart with unchanged text.
+				if (this._filterCts.value === cts && !cts.token.isCancellationRequested) {
+					this._filterCts.clear();
+				}
+			});
 	}
 
 	private _applyFilter(skipTextFilter = false, fireLayout = true, focusItemId?: string): void {
@@ -1698,10 +1845,12 @@ export class ActionListWidget<T> extends Disposable {
 				const label = (item.label ?? '').toLowerCase();
 				const descValue = typeof item.description === 'string' ? item.description : (item.description?.value ?? '');
 				const filterText = item.filterText?.toLowerCase() ?? '';
-				return label.includes(filterLower)
-					|| descValue.toLowerCase().includes(filterLower)
-					|| filterText.includes(filterLower)
-					|| (!!item.toolbarLabels && (item.toolbarActions?.some(action => action.label.toLowerCase().includes(filterLower)) ?? false));
+				return (
+					label.includes(filterLower) ||
+					descValue.toLowerCase().includes(filterLower) ||
+					filterText.includes(filterLower) ||
+					(!!item.toolbarLabels && (item.toolbarActions?.some(action => action.label.toLowerCase().includes(filterLower)) ?? false))
+				);
 			};
 
 			for (const item of this._allMenuItems) {
@@ -1760,7 +1909,7 @@ export class ActionListWidget<T> extends Disposable {
 					const collapsed = this._collapsedSections.has(item.section);
 					visible.push({
 						...item,
-						group: { ...item.group!, icon: collapsed ? Codicon.chevronRight : Codicon.chevronDown },
+						group: { ...item.group!, icon: collapsed ? Codicon.chevronRight : Codicon.chevronDown }
 					});
 					continue;
 				}
@@ -1898,32 +2047,52 @@ export class ActionListWidget<T> extends Disposable {
 		}
 		container.append(text.slice(0, nameIndex));
 		const label = dom.$('span', undefined, action.label);
-		const link = this._register(this._instantiationService.createInstance(Link, container, {
-			label,
-			href: '#',
-			title: action.tooltip,
-		}, { opener: () => { void action.run(); } }));
+		const link = this._register(
+			this._instantiationService.createInstance(
+				Link,
+				container,
+				{
+					label,
+					href: '#',
+					title: action.tooltip
+				},
+				{
+					opener: () => {
+						void action.run();
+					}
+				}
+			)
+		);
 		link.enabled = action.enabled;
 		const linkElement = label.parentElement!;
 		linkElement.setAttribute('aria-label', action.tooltip || action.label);
 		linkElement.setAttribute('aria-haspopup', 'dialog');
 		container.append(text.slice(nameIndex + action.label.length));
 		const isPlainTab = (e: KeyboardEvent, shiftKey: boolean) => e.key === 'Tab' && e.shiftKey === shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey;
-		this._register(dom.addDisposableListener(this.domNode, 'keydown', e => {
-			if (isPlainTab(e, position === 'before') && action.enabled && dom.getActiveElement() === this._list.getHTMLElement()) {
-				dom.EventHelper.stop(e, true);
-				linkElement.focus();
-			}
-		}, true));
-		this._register(dom.addDisposableListener(linkElement, 'keydown', e => {
-			if (e.key === 'Escape') {
-				dom.EventHelper.stop(e, true);
-				this.hide(true);
-			} else if (isPlainTab(e, position === 'after')) {
-				dom.EventHelper.stop(e, true);
-				this._list.domFocus();
-			}
-		}));
+		this._register(
+			dom.addDisposableListener(
+				this.domNode,
+				'keydown',
+				e => {
+					if (isPlainTab(e, position === 'before') && action.enabled && dom.getActiveElement() === this._list.getHTMLElement()) {
+						dom.EventHelper.stop(e, true);
+						linkElement.focus();
+					}
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(linkElement, 'keydown', e => {
+				if (e.key === 'Escape') {
+					dom.EventHelper.stop(e, true);
+					this.hide(true);
+				} else if (isPlainTab(e, position === 'after')) {
+					dom.EventHelper.stop(e, true);
+					this._list.domFocus();
+				}
+			})
+		);
 	}
 
 	get filterInput(): HTMLInputElement | undefined {
@@ -2002,8 +2171,9 @@ export class ActionListWidget<T> extends Disposable {
 
 	/** Shows the checked item's hover, falling back to the focused item for persistent previews. */
 	showHoverForCheckedItem(): void {
-		const element = this._allMenuItems.find(item => item.kind === ActionListItemKind.Action && (item.item as { checked?: boolean } | undefined)?.checked)
-			?? (this._options?.persistentHover ? this.getFocusedElement() : undefined);
+		const element =
+			this._allMenuItems.find(item => item.kind === ActionListItemKind.Action && (item.item as { checked?: boolean } | undefined)?.checked) ??
+			(this._options?.persistentHover ? this.getFocusedElement() : undefined);
 		if (!element) {
 			return;
 		}
@@ -2028,9 +2198,8 @@ export class ActionListWidget<T> extends Disposable {
 	updateItems(items: readonly IActionListItem<T>[], focusItemId?: string, options?: IActionListUpdateOptions): void {
 		if (this._pendingSubmenuElement) {
 			const pendingId = (this._pendingSubmenuElement.item as { id?: string } | undefined)?.id;
-			const pendingItem = options?.preserveHover && pendingId
-				? items.find(item => (item.item as { id?: string } | undefined)?.id === pendingId)
-				: undefined;
+			const pendingItem =
+				options?.preserveHover && pendingId ? items.find(item => (item.item as { id?: string } | undefined)?.id === pendingId) : undefined;
 			if (pendingItem) {
 				this._pendingSubmenuElement = pendingItem;
 			} else {
@@ -2039,9 +2208,10 @@ export class ActionListWidget<T> extends Disposable {
 		}
 		const scrollTop = options?.preserveScrollPosition ? this._list.scrollTop : undefined;
 		const expandedItemId = (this._currentSubmenuElement?.item as { id?: string } | undefined)?.id;
-		const preservedItem = options?.preserveHover && expandedItemId
-			? items.find(item => (item.item as { id?: string } | undefined)?.id === (focusItemId ?? expandedItemId))
-			: undefined;
+		const preservedItem =
+			options?.preserveHover && expandedItemId
+				? items.find(item => (item.item as { id?: string } | undefined)?.id === (focusItemId ?? expandedItemId))
+				: undefined;
 		const content = preservedItem?.hover?.content;
 		const preservedContent = typeof content === 'function' ? content() : content;
 		const preserveHover = !this._currentSubmenuWidget && dom.isHTMLElement(preservedContent) && this._submenuContainer.contains(preservedContent);
@@ -2050,9 +2220,10 @@ export class ActionListWidget<T> extends Disposable {
 		if (!preserveHover && typeof content === 'function' && dom.isHTMLElement(preservedContent)) {
 			preservedItem?.hover?.disposeContent?.(preservedContent);
 		}
-		const previousRow = options?.animateItemMove && preservePanel && this._currentSubmenuElement
-			? this._getRowElement(this._list.indexOf(this._currentSubmenuElement))?.getBoundingClientRect()
-			: undefined;
+		const previousRow =
+			options?.animateItemMove && preservePanel && this._currentSubmenuElement
+				? this._getRowElement(this._list.indexOf(this._currentSubmenuElement))?.getBoundingClientRect()
+				: undefined;
 
 		this._allMenuItems = [...items];
 		if (preservePanel && preservedItem) {
@@ -2063,7 +2234,11 @@ export class ActionListWidget<T> extends Disposable {
 			if (preservedItem.section) {
 				this._collapsedSections.delete(preservedItem.section);
 			}
-		} else if ((options?.preserveHover || this._options?.persistentHover) && this._currentSubmenuElement && !this._allMenuItems.includes(this._currentSubmenuElement)) {
+		} else if (
+			(options?.preserveHover || this._options?.persistentHover) &&
+			this._currentSubmenuElement &&
+			!this._allMenuItems.includes(this._currentSubmenuElement)
+		) {
 			this._hideSubmenu();
 		}
 		const previousVisibleCount = this._visibleMenuItems.length;
@@ -2110,17 +2285,26 @@ export class ActionListWidget<T> extends Disposable {
 		}
 		const current = row.getBoundingClientRect();
 		const bounds = this._list.getHTMLElement().getBoundingClientRect();
-		if (previous.top < bounds.top || previous.bottom > bounds.bottom || current.top < bounds.top || current.bottom > bounds.bottom || Math.abs(previous.top - current.top) < 1) {
+		if (
+			previous.top < bounds.top ||
+			previous.bottom > bounds.bottom ||
+			current.top < bounds.top ||
+			current.bottom > bounds.bottom ||
+			Math.abs(previous.top - current.top) < 1
+		) {
 			return;
 		}
 		const zoom = dom.getDomNodeZoomLevel(row);
 		const background = dom.getComputedStyle(row).backgroundColor;
 		// Keep the moving row opaque while it crosses other rows.
 		const frame = { zIndex: 1, backgroundColor: asCssVariable('menu.background'), backgroundImage: `linear-gradient(${background}, ${background})` };
-		const animation = row.animate([
-			{ ...frame, transform: `translateY(${(previous.top - current.top) / zoom}px)` },
-			{ ...frame, transform: 'translateY(0)' },
-		], { duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+		const animation = row.animate(
+			[
+				{ ...frame, transform: `translateY(${(previous.top - current.top) / zoom}px)` },
+				{ ...frame, transform: 'translateY(0)' }
+			],
+			{ duration: 160, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }
+		);
 		this._itemMoveAnimation.value = toDisposable(() => animation.cancel());
 	}
 
@@ -2129,7 +2313,9 @@ export class ActionListWidget<T> extends Disposable {
 	 * Preserving scroll also retains active combobox focus.
 	 */
 	focusItemById(itemId: string, options?: IActionListUpdateOptions): void {
-		const focusFilter = !!this._filterInput && (options?.focusFilter || options?.preserveScrollPosition && this._options?.filterAsCombobox && dom.isActiveElement(this._filterInput));
+		const focusFilter =
+			!!this._filterInput &&
+			(options?.focusFilter || (options?.preserveScrollPosition && this._options?.filterAsCombobox && dom.isActiveElement(this._filterInput)));
 		const focusItem = () => {
 			for (let i = 0; i < this._list.length; i++) {
 				const el = this._list.element(i);
@@ -2251,11 +2437,15 @@ export class ActionListWidget<T> extends Disposable {
 
 	/** Update an open searchable list without closing its owning picker. */
 	setFilter(value: string, focusItemId?: string): void {
-		if (!this._filterInput) { return; }
+		if (!this._filterInput) {
+			return;
+		}
 		this._filterInput.value = value;
 		this._filterText = value;
 		this._applyOrUpdateFilter();
-		if (focusItemId) { this.focusItemById(focusItemId); }
+		if (focusItemId) {
+			this.focusItemById(focusItemId);
+		}
 		this._filterInput.focus();
 	}
 
@@ -2292,7 +2482,9 @@ export class ActionListWidget<T> extends Disposable {
 	 * for items with a detail (second line).
 	 */
 	protected _getItemHeight(item: IActionListItem<T>): number {
-		return this._options?.wrapDetails ? this._measuredItemHeights.get(item) ?? this._itemHeightWith(item, this._options) : this._itemHeightWith(item, this._options);
+		return this._options?.wrapDetails
+			? (this._measuredItemHeights.get(item) ?? this._itemHeightWith(item, this._options))
+			: this._itemHeightWith(item, this._options);
 	}
 
 	/** Row heights depend on the options of the tab the items belong to, not the shown one. */
@@ -2321,7 +2513,11 @@ export class ActionListWidget<T> extends Disposable {
 	}
 
 	/** Height the list would need for `items`, leaving out anything in a collapsed section. */
-	computeHeightForItems(items: readonly IActionListItem<T>[], collapsedSections: ReadonlySet<string> | undefined, options: IActionListOptions | undefined): number {
+	computeHeightForItems(
+		items: readonly IActionListItem<T>[],
+		collapsedSections: ReadonlySet<string> | undefined,
+		options: IActionListOptions | undefined
+	): number {
 		let height = 0;
 		for (const item of items) {
 			// The toggle is the row that reopens its own section, so it stays on screen.
@@ -2664,12 +2860,21 @@ export class ActionListWidget<T> extends Disposable {
 		const isPointerActivation = dom.isMouseEvent(e.browserEvent) || e.browserEvent?.type === TouchEventType.Tap;
 		if (isPointerActivation) {
 			const target = e.browserEvent.target;
-			if (dom.isHTMLElement(target) && (target.closest('.action-list-item-toolbar') || target.closest('.action-list-submenu-indicator') || target.closest('.action-list-item-inline-toggle'))) {
+			if (
+				dom.isHTMLElement(target) &&
+				(target.closest('.action-list-item-toolbar') ||
+					target.closest('.action-list-submenu-indicator') ||
+					target.closest('.action-list-item-inline-toggle'))
+			) {
 				this._list.setSelection([]);
 				return;
 			}
 		}
-		if (element.openSubmenuOnClick && (element.submenuActions?.length || element.hover?.expandable) && (isPointerActivation || e.browserEvent instanceof AcceptSelectedEvent)) {
+		if (
+			element.openSubmenuOnClick &&
+			(element.submenuActions?.length || element.hover?.expandable) &&
+			(isPointerActivation || e.browserEvent instanceof AcceptSelectedEvent)
+		) {
 			this._list.setSelection([]);
 			this._showSubmenuForItem(element);
 			if (!isPointerActivation) {
@@ -2771,17 +2976,20 @@ export class ActionListWidget<T> extends Disposable {
 		return this.domNode.ownerDocument.getElementById(this._list.getElementID(index));
 	}
 
-	private _getTabThroughPanelControls(element: IActionListItem<T>, row: HTMLElement): { readonly toolbar: ActionBar | undefined; readonly panelControls: readonly HTMLElement[] } {
+	private _getTabThroughPanelControls(
+		element: IActionListItem<T>,
+		row: HTMLElement
+	): { readonly toolbar: ActionBar | undefined; readonly panelControls: readonly HTMLElement[] } {
 		if (element.hover?.tabThroughPanel && this._currentSubmenuElement !== element) {
 			this._showSubmenuForElement(element, row);
 		}
 		return {
 			toolbar: this._itemToolbars.get(element),
 			panelControls: [
-				...this._itemDetailLinks.get(element) ?? [],
-				...element.hover?.getTabbableElements?.() ?? [],
-				...this._submenuHoverActionElements,
-			],
+				...(this._itemDetailLinks.get(element) ?? []),
+				...(element.hover?.getTabbableElements?.() ?? []),
+				...this._submenuHoverActionElements
+			]
 		};
 	}
 
@@ -2966,27 +3174,37 @@ export class ActionListWidget<T> extends Disposable {
 
 		const preserveVerticalPosition = element.hover?.preserveVerticalPosition;
 		const hasSubmenuActions = !!element.submenuActions?.length;
-		const scrollableContent = preserveVerticalPosition || element.hover?.alignToParentBottom || (!hasSubmenuActions && !this._options?.persistentHover && !element.hover?.alignToParent);
+		const scrollableContent =
+			preserveVerticalPosition ||
+			element.hover?.alignToParentBottom ||
+			(!hasSubmenuActions && !this._options?.persistentHover && !element.hover?.alignToParent);
 		const content = scrollableContent ? dom.$('.action-list-submenu-content') : this._submenuContainer;
 		const viewport = scrollableContent ? dom.$('.action-list-submenu-viewport', undefined, content) : undefined;
-		const scrollbar = viewport && !hasSubmenuActions ? this._submenuDisposables.add(new DomScrollableElement(viewport, {
-			horizontal: ScrollbarVisibility.Hidden,
-			vertical: ScrollbarVisibility.Auto,
-			consumeMouseWheelIfScrollbarIsNeeded: true,
-			useShadows: false,
-		})) : undefined;
+		const scrollbar =
+			viewport && !hasSubmenuActions
+				? this._submenuDisposables.add(
+						new DomScrollableElement(viewport, {
+							horizontal: ScrollbarVisibility.Hidden,
+							vertical: ScrollbarVisibility.Auto,
+							consumeMouseWheelIfScrollbarIsNeeded: true,
+							useShadows: false
+						})
+					)
+				: undefined;
 		if (scrollbar && viewport) {
 			this._submenuContainer.appendChild(scrollbar.getDomNode());
 			this._submenuDisposables.add(dom.addDisposableListener(viewport, dom.EventType.SCROLL, () => scrollbar.scanDomNode()));
-			this._submenuDisposables.add(dom.addDisposableListener(this._submenuContainer, dom.EventType.KEY_DOWN, e => {
-				const event = new StandardKeyboardEvent(e);
-				if (event.equals(KeyCode.PageDown) || event.equals(KeyCode.PageUp)) {
-					dom.EventHelper.stop(e, true);
-					scrollbar.setScrollPosition({
-						scrollTop: scrollbar.getScrollPosition().scrollTop + (event.equals(KeyCode.PageDown) ? 1 : -1) * viewport.clientHeight,
-					});
-				}
-			}));
+			this._submenuDisposables.add(
+				dom.addDisposableListener(this._submenuContainer, dom.EventType.KEY_DOWN, e => {
+					const event = new StandardKeyboardEvent(e);
+					if (event.equals(KeyCode.PageDown) || event.equals(KeyCode.PageUp)) {
+						dom.EventHelper.stop(e, true);
+						scrollbar.setScrollPosition({
+							scrollTop: scrollbar.getScrollPosition().scrollTop + (event.equals(KeyCode.PageDown) ? 1 : -1) * viewport.clientHeight
+						});
+					}
+				})
+			);
 		} else if (viewport) {
 			this._submenuContainer.appendChild(viewport);
 		}
@@ -3017,7 +3235,7 @@ export class ActionListWidget<T> extends Disposable {
 						} else {
 							this._openerService.open(uri, { allowCommands: true });
 						}
-					},
+					}
 				});
 				this._submenuDisposables.add(rendered);
 				hoverHeader = rendered.element;
@@ -3035,12 +3253,18 @@ export class ActionListWidget<T> extends Disposable {
 			const actionsElement = dom.append(statusBarElement, dom.$('.actions'));
 			for (const action of element.hover.actions) {
 				const keybinding = this._keybindingService.lookupKeybinding(action.commandId);
-				const hoverAction = this._submenuDisposables.add(HoverAction.render(actionsElement, {
-					label: action.label,
-					commandId: action.commandId,
-					run: target => action.run(target),
-					iconClass: action.iconClass,
-				}, keybinding?.getLabel() ?? null));
+				const hoverAction = this._submenuDisposables.add(
+					HoverAction.render(
+						actionsElement,
+						{
+							label: action.label,
+							commandId: action.commandId,
+							run: target => action.run(target),
+							iconClass: action.iconClass
+						},
+						keybinding?.getLabel() ?? null
+					)
+				);
 				this._submenuHoverActionElements.push(hoverAction.actionContainer);
 			}
 			this._submenuContainer.appendChild(statusBarElement);
@@ -3070,8 +3294,8 @@ export class ActionListWidget<T> extends Disposable {
 			const submenuItems = this._createSubmenuItems(element.submenuActions!);
 
 			const submenuDelegate: IActionListDelegate<IAction> = {
-				onHide: () => { },
-				onSelect: (action) => {
+				onHide: () => {},
+				onSelect: action => {
 					action.run();
 					const parentItem = this._currentSubmenuElement?.item;
 					this._hideSubmenu();
@@ -3079,18 +3303,20 @@ export class ActionListWidget<T> extends Disposable {
 						this._delegate.onSelect(parentItem);
 					}
 					this.hide();
-				},
+				}
 			};
 
-			const createdSubmenuWidget = this._submenuDisposables.add(this._instantiationService.createInstance(
-				ActionListWidget<IAction>,
-				'submenu',
-				false,
-				submenuItems,
-				submenuDelegate,
-				undefined,
-				element.submenuOptions,
-			));
+			const createdSubmenuWidget = this._submenuDisposables.add(
+				this._instantiationService.createInstance(
+					ActionListWidget<IAction>,
+					'submenu',
+					false,
+					submenuItems,
+					submenuDelegate,
+					undefined,
+					element.submenuOptions
+				)
+			);
 			submenuWidget = createdSubmenuWidget;
 			if (createdSubmenuWidget.headerContainer) {
 				content.appendChild(createdSubmenuWidget.headerContainer);
@@ -3121,34 +3347,38 @@ export class ActionListWidget<T> extends Disposable {
 				this._submenuContainer.style.boxSizing = 'border-box';
 				this._submenuContainer.style.width = `${maxWidth + 10}px`;
 			}
-			this._submenuDisposables.add(createdSubmenuWidget.onDidRequestLayout(() => {
-				totalHeight = computeSubmenuHeight();
-				createdSubmenuWidget.layout(totalHeight, maxWidth);
-				this._layoutSubmenu?.();
-			}));
+			this._submenuDisposables.add(
+				createdSubmenuWidget.onDidRequestLayout(() => {
+					totalHeight = computeSubmenuHeight();
+					createdSubmenuWidget.layout(totalHeight, maxWidth);
+					this._layoutSubmenu?.();
+				})
+			);
 
 			// Keyboard navigation in submenu
-			this._submenuDisposables.add(dom.addDisposableListener(content, 'keydown', (e: KeyboardEvent) => {
-				if (e.key === 'Escape') {
-					dom.EventHelper.stop(e, true);
-					this._hideSubmenu();
-					this.hide();
-				} else if (e.key === 'ArrowLeft') {
-					dom.EventHelper.stop(e, true);
-					this._hideSubmenu();
-					this._setKeyboardNavigation(true);
-					this._list.domFocus();
-				} else if (e.key === 'Enter' || e.key === ' ') {
-					dom.EventHelper.stop(e, true);
-					createdSubmenuWidget.acceptSelected();
-				} else if (e.key === 'ArrowDown') {
-					dom.EventHelper.stop(e, true);
-					createdSubmenuWidget.focusNext();
-				} else if (e.key === 'ArrowUp') {
-					dom.EventHelper.stop(e, true);
-					createdSubmenuWidget.focusPrevious();
-				}
-			}));
+			this._submenuDisposables.add(
+				dom.addDisposableListener(content, 'keydown', (e: KeyboardEvent) => {
+					if (e.key === 'Escape') {
+						dom.EventHelper.stop(e, true);
+						this._hideSubmenu();
+						this.hide();
+					} else if (e.key === 'ArrowLeft') {
+						dom.EventHelper.stop(e, true);
+						this._hideSubmenu();
+						this._setKeyboardNavigation(true);
+						this._list.domFocus();
+					} else if (e.key === 'Enter' || e.key === ' ') {
+						dom.EventHelper.stop(e, true);
+						createdSubmenuWidget.acceptSelected();
+					} else if (e.key === 'ArrowDown') {
+						dom.EventHelper.stop(e, true);
+						createdSubmenuWidget.focusNext();
+					} else if (e.key === 'ArrowUp') {
+						dom.EventHelper.stop(e, true);
+						createdSubmenuWidget.focusPrevious();
+					}
+				})
+			);
 		}
 
 		let openingPanelHeight: number | undefined;
@@ -3170,9 +3400,7 @@ export class ActionListWidget<T> extends Disposable {
 			this._setPanelAnchor(row ?? undefined, currentElement);
 			const parentRect = this.domNode.getBoundingClientRect();
 			const alignToParent = persistent || currentElement.hover?.alignToParent || currentElement.hover?.alignToParentBottom;
-			const edgeRect = alignToParent
-				? this.domNode.parentElement?.closest('.action-widget')?.getBoundingClientRect() ?? parentRect
-				: parentRect;
+			const edgeRect = alignToParent ? (this.domNode.parentElement?.closest('.action-widget')?.getBoundingClientRect() ?? parentRect) : parentRect;
 			const anchorRect = row?.getBoundingClientRect() ?? edgeRect;
 			const zoom = alignToParent || preserveVerticalPosition ? dom.getDomNodeZoomLevel(this.domNode) : 1;
 			if (persistent) {
@@ -3214,9 +3442,7 @@ export class ActionListWidget<T> extends Disposable {
 			if (persistent) {
 				this._submenuSide = showRight ? 'right' : 'left';
 			}
-			let left = showRight
-				? edgeRect.right - parentRect.left + gap
-				: edgeRect.left - parentRect.left - panelWidth - gap;
+			let left = showRight ? edgeRect.right - parentRect.left + gap : edgeRect.left - parentRect.left - panelWidth - gap;
 
 			// Clamp the final position so the panel always renders fully
 			// on-screen, which the width clamp above alone cannot guarantee once
@@ -3225,14 +3451,15 @@ export class ActionListWidget<T> extends Disposable {
 			if (pageLeft < viewportMargin) {
 				left += viewportMargin - pageLeft;
 			} else if (pageLeft + panelWidth > targetWindow.innerWidth - viewportMargin) {
-				left -= (pageLeft + panelWidth) - (targetWindow.innerWidth - viewportMargin);
+				left -= pageLeft + panelWidth - (targetWindow.innerWidth - viewportMargin);
 			}
 
 			panelRect = this._submenuContainer.getBoundingClientRect();
 			// The scroll viewport still has its previous height when content changes.
-			const panelHeight = viewport && scrollbar && !preserveVerticalPosition
-				? content.getBoundingClientRect().height + panelRect.height - scrollbar.getDomNode().getBoundingClientRect().height
-				: panelRect.height;
+			const panelHeight =
+				viewport && scrollbar && !preserveVerticalPosition
+					? content.getBoundingClientRect().height + panelRect.height - scrollbar.getDomNode().getBoundingClientRect().height
+					: panelRect.height;
 			this._submenuContainer.style.left = `${left / zoom}px`;
 			this._submenuContainer.style.transformOrigin = showRight ? 'top left' : 'top right';
 			if (preserveVerticalPosition) {
@@ -3253,9 +3480,10 @@ export class ActionListWidget<T> extends Disposable {
 								: panelRect.top - parentRect.top;
 			if (preserveVerticalPosition && currentElement.hover?.alignToAnchorTop && viewport && submenuWidget) {
 				const outerChromeHeight = panelRect.height - viewport.getBoundingClientRect().height;
-				const submenuChromeHeight = (submenuWidget.headerContainer?.offsetHeight ?? 0)
-					+ (submenuWidget.filterContainer?.offsetHeight ?? 0)
-					+ (submenuWidget.footerContainer?.offsetHeight ?? 0);
+				const submenuChromeHeight =
+					(submenuWidget.headerContainer?.offsetHeight ?? 0) +
+					(submenuWidget.filterContainer?.offsetHeight ?? 0) +
+					(submenuWidget.footerContainer?.offsetHeight ?? 0);
 				const desiredPanelHeight = outerChromeHeight + (submenuChromeHeight + totalHeight) * zoom;
 				top = Math.min(top, targetWindow.innerHeight - parentRect.top - desiredPanelHeight - 8);
 			}
@@ -3270,9 +3498,7 @@ export class ActionListWidget<T> extends Disposable {
 			if (preserveVerticalPosition) {
 				openingPanelTop ??= top / zoom;
 			}
-			const availablePanelHeight = currentElement.hover?.alignToParentBottom
-				? bottomBoundary - 8
-				: targetWindow.innerHeight - parentRect.top - top - 8;
+			const availablePanelHeight = currentElement.hover?.alignToParentBottom ? bottomBoundary - 8 : targetWindow.innerHeight - parentRect.top - top - 8;
 			if (viewport && scrollbar) {
 				const chromeHeight = (panelRect.height - scrollbar.getDomNode().getBoundingClientRect().height) / zoom;
 				const availableHeight = Math.max(0, availablePanelHeight / zoom - chromeHeight);
@@ -3281,9 +3507,10 @@ export class ActionListWidget<T> extends Disposable {
 			} else if (viewport && submenuWidget) {
 				const chromeHeight = (panelRect.height - viewport.getBoundingClientRect().height) / zoom;
 				const availableHeight = Math.max(0, availablePanelHeight / zoom - chromeHeight);
-				const submenuChromeHeight = (submenuWidget.headerContainer?.offsetHeight ?? 0)
-					+ (submenuWidget.filterContainer?.offsetHeight ?? 0)
-					+ (submenuWidget.footerContainer?.offsetHeight ?? 0);
+				const submenuChromeHeight =
+					(submenuWidget.headerContainer?.offsetHeight ?? 0) +
+					(submenuWidget.filterContainer?.offsetHeight ?? 0) +
+					(submenuWidget.footerContainer?.offsetHeight ?? 0);
 				const submenuHeight = totalHeight === 0 ? 0 : Math.max(this._actionLineHeight, Math.min(totalHeight, availableHeight - submenuChromeHeight));
 				submenuWidget.layout(submenuHeight, maxWidth);
 				viewport.style.height = `${submenuChromeHeight + submenuHeight}px`;
@@ -3299,27 +3526,42 @@ export class ActionListWidget<T> extends Disposable {
 		// tabThroughPanel content (e.g. a GitHub reference hover) can grow when
 		// focus reveals bounded text, in which case the panel must reposition
 		// itself, not just the row that measured it before the content changed.
-		if ((this._options?.persistentHover || element.hover?.alignToParent || element.hover?.tabThroughPanel || preserveVerticalPosition || element.hover?.alignToParentBottom) && this._currentSubmenuElement === element) {
+		if (
+			(this._options?.persistentHover ||
+				element.hover?.alignToParent ||
+				element.hover?.tabThroughPanel ||
+				preserveVerticalPosition ||
+				element.hover?.alignToParentBottom) &&
+			this._currentSubmenuElement === element
+		) {
 			if (!submenuWidget) {
 				const scheduledLayout = this._submenuDisposables.add(new MutableDisposable());
-				const observer = this._submenuDisposables.add(new dom.DisposableResizeObserver('ActionListWidget.hoverPanel', () => {
-					if (!scheduledLayout.value) {
-						// Layout can resize the observed panel, so run it outside resize observation.
-						scheduledLayout.value = dom.scheduleAtNextAnimationFrame(targetWindow, () => {
-							scheduledLayout.clear();
-							layout();
-						});
-					}
-				}, targetWindow));
+				const observer = this._submenuDisposables.add(
+					new dom.DisposableResizeObserver(
+						'ActionListWidget.hoverPanel',
+						() => {
+							if (!scheduledLayout.value) {
+								// Layout can resize the observed panel, so run it outside resize observation.
+								scheduledLayout.value = dom.scheduleAtNextAnimationFrame(targetWindow, () => {
+									scheduledLayout.clear();
+									layout();
+								});
+							}
+						},
+						targetWindow
+					)
+				);
 				this._submenuDisposables.add(observer.observe(viewport ? content : this._submenuContainer, { box: 'border-box' }));
 			}
 		}
 		if (this._currentSubmenuElement === element) {
-			this._submenuDisposables.add(dom.addDisposableListener(targetWindow, dom.EventType.RESIZE, () => {
-				this._cancelSubmenuShow();
-				this._resetSubmenuPointer();
-				layout();
-			}));
+			this._submenuDisposables.add(
+				dom.addDisposableListener(targetWindow, dom.EventType.RESIZE, () => {
+					this._cancelSubmenuShow();
+					this._resetSubmenuPointer();
+					layout();
+				})
+			);
 		}
 	}
 
@@ -3333,17 +3575,14 @@ export class ActionListWidget<T> extends Disposable {
 				submenuItems.push({
 					kind: ActionListItemKind.Header,
 					group: { title: group.label },
-					label: group.label,
+					label: group.label
 				});
 			}
 			for (const child of group.actions) {
 				const extendedChild = child as IAction & { icon?: ThemeIcon; hoverContent?: string; onRemove?: () => void };
-				const icon = extendedChild.icon
-					?? ThemeIcon.fromId(child.checked ? Codicon.check.id : Codicon.blank.id);
+				const icon = extendedChild.icon ?? ThemeIcon.fromId(child.checked ? Codicon.check.id : Codicon.blank.id);
 				const hoverContent = extendedChild.hoverContent;
-				const hover = hoverContent
-					? new MarkdownString().appendText(`${child.label}\n`).appendMarkdown(hoverContent)
-					: undefined;
+				const hover = hoverContent ? new MarkdownString().appendText(`${child.label}\n`).appendMarkdown(hoverContent) : undefined;
 				submenuItems.push({
 					item: child,
 					kind: ActionListItemKind.Action,
@@ -3355,7 +3594,7 @@ export class ActionListWidget<T> extends Disposable {
 					hover: hover ? { content: hover } : undefined,
 					tooltip: child.tooltip || child.label,
 					onRemove: extendedChild.onRemove,
-					submenuActions: child instanceof SubmenuAction ? [new SubmenuAction(child.id, '', child.actions)] : undefined,
+					submenuActions: child instanceof SubmenuAction ? [new SubmenuAction(child.id, '', child.actions)] : undefined
 				});
 			}
 			if (groupIndex < groupsWithActions.length - 1) {
@@ -3365,12 +3604,9 @@ export class ActionListWidget<T> extends Disposable {
 		for (const action of submenuActions) {
 			if (!(action instanceof SubmenuAction)) {
 				const extendedAction = action as IAction & { icon?: ThemeIcon; hoverContent?: string; onRemove?: () => void };
-				const icon = extendedAction.icon
-					?? ThemeIcon.fromId(action.checked ? Codicon.check.id : Codicon.blank.id);
+				const icon = extendedAction.icon ?? ThemeIcon.fromId(action.checked ? Codicon.check.id : Codicon.blank.id);
 				const hoverContent = extendedAction.hoverContent;
-				const hover = hoverContent
-					? new MarkdownString().appendText(`${action.label}\n`).appendMarkdown(hoverContent)
-					: undefined;
+				const hover = hoverContent ? new MarkdownString().appendText(`${action.label}\n`).appendMarkdown(hoverContent) : undefined;
 				submenuItems.push({
 					item: action,
 					kind: ActionListItemKind.Action,
@@ -3381,7 +3617,7 @@ export class ActionListWidget<T> extends Disposable {
 					hideIcon: false,
 					hover: hover ? { content: hover } : undefined,
 					tooltip: action.tooltip || action.label,
-					onRemove: extendedAction.onRemove,
+					onRemove: extendedAction.onRemove
 				});
 			}
 		}
@@ -3470,7 +3706,12 @@ export class ActionListWidget<T> extends Disposable {
 		if (this._usesSubmenuPointerIntent()) {
 			delay = 0;
 			const origin = this._submenuPointerOrigin;
-			if (origin && pointer.clientX !== origin.x && this._currentSubmenuElement && new dom.SafeTriangle(origin.x, origin.y, this._submenuContainer).contains(pointer.clientX, pointer.clientY)) {
+			if (
+				origin &&
+				pointer.clientX !== origin.x &&
+				this._currentSubmenuElement &&
+				new dom.SafeTriangle(origin.x, origin.y, this._submenuContainer).contains(pointer.clientX, pointer.clientY)
+			) {
 				// Give a diagonal path into the current card a bounded grace period.
 				const now = Date.now();
 				this._submenuPointerGraceDeadline ??= now + 200;
@@ -3524,8 +3765,13 @@ export class ActionListWidget<T> extends Disposable {
 
 	private _restoreListFocusBeforeHidingToolbar(nextIndex: number | undefined): void {
 		const activeElement = dom.getActiveElement();
-		if (this._options?.tabThroughItemActions && this._list.getFocus()[0] !== nextIndex
-			&& dom.isHTMLElement(activeElement) && this.domNode.contains(activeElement) && activeElement.closest('.action-list-item-toolbar')) {
+		if (
+			this._options?.tabThroughItemActions &&
+			this._list.getFocus()[0] !== nextIndex &&
+			dom.isHTMLElement(activeElement) &&
+			this.domNode.contains(activeElement) &&
+			activeElement.closest('.action-list-item-toolbar')
+		) {
 			this._list.domFocus();
 		}
 	}
@@ -3633,7 +3879,6 @@ export class ActionListWidget<T> extends Disposable {
  * and anchor-based height computation.
  */
 export class ActionList<T> extends Disposable {
-
 	private readonly _widget: ActionListWidget<T>;
 
 	private readonly _anchor: HTMLElement | StandardMouseEvent | IAnchor;
@@ -3702,7 +3947,7 @@ export class ActionList<T> extends Disposable {
 		anchor: HTMLElement | StandardMouseEvent | IAnchor,
 		@IContextViewService private readonly _contextViewService: IContextViewService,
 		@ILayoutService private readonly _layoutService: ILayoutService,
-		@IInstantiationService instantiationService: IInstantiationService,
+		@IInstantiationService instantiationService: IInstantiationService
 	) {
 		super();
 		this._anchor = anchor;
@@ -3713,22 +3958,18 @@ export class ActionList<T> extends Disposable {
 		this._getPopupChromeHeight = options?.getPopupChromeHeight;
 		this._widgetClassName = options?.widgetClassName;
 
-		this._widget = this._register(instantiationService.createInstance(
-			ActionListWidget<T>,
-			user,
-			preview,
-			items,
-			_delegate,
-			accessibilityProvider,
-			options,
-		));
+		this._widget = this._register(
+			instantiationService.createInstance(ActionListWidget<T>, user, preview, items, _delegate, accessibilityProvider, options)
+		);
 
-		this._register(this._widget.onDidRequestLayout(() => {
-			if (this._hasLaidOut) {
-				this.layout(this._lastMinWidth);
-				this._contextViewService.layout();
-			}
-		}));
+		this._register(
+			this._widget.onDidRequestLayout(() => {
+				if (this._hasLaidOut) {
+					this.layout(this._lastMinWidth);
+					this._contextViewService.layout();
+				}
+			})
+		);
 	}
 
 	focus(): void {
@@ -3791,7 +4032,11 @@ export class ActionList<T> extends Disposable {
 	}
 
 	/** Height the list would need for `items`, for a caller sizing against other contents. */
-	computeHeightForItems(items: readonly IActionListItem<T>[], collapsedSections: ReadonlySet<string> | undefined, options: IActionListOptions | undefined): number {
+	computeHeightForItems(
+		items: readonly IActionListItem<T>[],
+		collapsedSections: ReadonlySet<string> | undefined,
+		options: IActionListOptions | undefined
+	): number {
 		return this._widget.computeHeightForItems(items, collapsedSections, options);
 	}
 
@@ -3829,7 +4074,8 @@ export class ActionList<T> extends Disposable {
 		// Space the popup takes up around the list and its own chrome, e.g. its padding, border
 		// or tabs. It counts toward fitting beside the anchor but not toward the viewport cap.
 		const popupChromeHeight = this._getPopupChromeHeight?.(this.domNode);
-		const outerChromeHeight = popupChromeHeight === undefined ? this.computeActionWidgetVerticalChromeHeight() : Math.max(0, popupChromeHeight - chromeHeight);
+		const outerChromeHeight =
+			popupChromeHeight === undefined ? this.computeActionWidgetVerticalChromeHeight() : Math.max(0, popupChromeHeight - chromeHeight);
 		const targetWindow = dom.getWindow(this.domNode);
 		let availableHeight;
 
@@ -3855,11 +4101,9 @@ export class ActionList<T> extends Disposable {
 					const placement = layoutAlongAxis(viewportHeight - bottomGap, desiredHeight, {
 						offset: preferAbove ? viewportHeight - bottomGap - anchorTopInViewport - anchorRect.height : anchorTopInViewport,
 						size: anchorRect.height,
-						position: LayoutAnchorPosition.Before,
+						position: LayoutAnchorPosition.Before
 					});
-					this._showAbove = placement.result === 'overlap'
-						? spaceAbove > spaceBelow
-						: placement.result === 'ok' ? preferAbove : !preferAbove;
+					this._showAbove = placement.result === 'overlap' ? spaceAbove > spaceBelow : placement.result === 'ok' ? preferAbove : !preferAbove;
 				} else {
 					this._showAbove = chromeHeight + fullHeight > spaceBelow && spaceAbove > spaceBelow;
 				}

@@ -23,7 +23,7 @@ import { ImagePreviewEditor } from './imagePreviewEditor.js';
 import { ImageViewer, ImageViewerContextMenuId, ImageViewerScale, isImageViewerEditorPane } from './imageViewer.js';
 import { getImageZoomLabel, SELECT_IMAGE_ZOOM_LEVEL_COMMAND_ID } from './mediaPreviewStatusBar.js';
 
-const imagePreviewCategory = localize2('imagePreview', "Image Preview");
+const imagePreviewCategory = localize2('imagePreview', 'Image Preview');
 
 const imagePreviewActive = ActiveEditorContext.isEqualTo(ImagePreviewEditor.ID);
 const svgImagePreviewActive = ContextKeyExpr.and(imagePreviewActive, ResourceContextKey.Extension.isEqualTo('.svg'));
@@ -31,7 +31,7 @@ const svgTextEditorActive = ContextKeyExpr.and(
 	ActiveEditorContext.isEqualTo(TEXT_FILE_EDITOR_ID),
 	ResourceContextKey.Extension.isEqualTo('.svg'),
 	// Allows extensions that provide their own SVG preview to hide this action
-	ContextKeyExpr.not('hasCustomImagePreview'),
+	ContextKeyExpr.not('hasCustomImagePreview')
 );
 
 /**
@@ -70,10 +70,10 @@ export class ZoomInImageAction extends Action2 {
 	constructor() {
 		super({
 			id: 'imagePreview.zoomIn',
-			title: localize2('imagePreview.zoomIn', "Zoom In"),
+			title: localize2('imagePreview.zoomIn', 'Zoom In'),
 			category: imagePreviewCategory,
 			f1: true,
-			precondition: ActiveImagePreviewContext,
+			precondition: ActiveImagePreviewContext
 		});
 	}
 
@@ -86,10 +86,10 @@ export class ZoomOutImageAction extends Action2 {
 	constructor() {
 		super({
 			id: 'imagePreview.zoomOut',
-			title: localize2('imagePreview.zoomOut', "Zoom Out"),
+			title: localize2('imagePreview.zoomOut', 'Zoom Out'),
 			category: imagePreviewCategory,
 			f1: true,
-			precondition: ActiveImagePreviewContext,
+			precondition: ActiveImagePreviewContext
 		});
 	}
 
@@ -102,10 +102,10 @@ export class SelectImageZoomLevelAction extends Action2 {
 	constructor() {
 		super({
 			id: SELECT_IMAGE_ZOOM_LEVEL_COMMAND_ID,
-			title: localize2('imagePreview.selectZoomLevel', "Select Zoom Level"),
+			title: localize2('imagePreview.selectZoomLevel', 'Select Zoom Level'),
 			category: imagePreviewCategory,
 			f1: true,
-			precondition: ActiveImagePreviewContext,
+			precondition: ActiveImagePreviewContext
 		});
 	}
 
@@ -118,7 +118,7 @@ export class SelectImageZoomLevelAction extends Action2 {
 		const scales: ImageViewerScale[] = [10, 5, 2, 1, 0.5, 0.2, 'fit'];
 		const pick = await accessor.get(IQuickInputService).pick<IQuickPickItem & { scale: ImageViewerScale }>(
 			scales.map(scale => ({ label: getImageZoomLabel(scale), scale })),
-			{ placeHolder: localize('imagePreview.selectZoomLevelPlaceholder', "Select zoom level") },
+			{ placeHolder: localize('imagePreview.selectZoomLevelPlaceholder', 'Select zoom level') }
 		);
 		if (pick) {
 			viewer.setScale(pick.scale);
@@ -130,14 +130,14 @@ export class CopyImageAction extends Action2 {
 	constructor() {
 		super({
 			id: 'imagePreview.copyImage',
-			title: localize2('imagePreview.copyImage', "Copy"),
+			title: localize2('imagePreview.copyImage', 'Copy'),
 			category: imagePreviewCategory,
 			f1: false,
 			menu: {
 				id: ImageViewerContextMenuId,
 				group: 'navigation',
-				order: 1,
-			},
+				order: 1
+			}
 		});
 	}
 
@@ -150,7 +150,7 @@ export class ReopenImageAsTextAction extends Action2 {
 	constructor() {
 		super({
 			id: 'imagePreview.reopenAsText',
-			title: localize2('imagePreview.reopenAsText', "Reopen as Source Text"),
+			title: localize2('imagePreview.reopenAsText', 'Reopen as Source Text'),
 			category: imagePreviewCategory,
 			icon: Codicon.goToFile,
 			f1: true,
@@ -158,8 +158,8 @@ export class ReopenImageAsTextAction extends Action2 {
 			menu: {
 				id: MenuId.EditorTitle,
 				group: 'navigation',
-				when: svgImagePreviewActive,
-			},
+				when: svgImagePreviewActive
+			}
 		});
 	}
 
@@ -172,7 +172,7 @@ export class ReopenImageAsPreviewAction extends Action2 {
 	constructor() {
 		super({
 			id: 'imagePreview.reopenAsPreview',
-			title: localize2('imagePreview.reopenAsPreview', "Reopen as Image Preview"),
+			title: localize2('imagePreview.reopenAsPreview', 'Reopen as Image Preview'),
 			category: imagePreviewCategory,
 			icon: Codicon.preview,
 			f1: true,
@@ -180,8 +180,8 @@ export class ReopenImageAsPreviewAction extends Action2 {
 			menu: {
 				id: MenuId.EditorTitle,
 				group: 'navigation',
-				when: svgTextEditorActive,
-			},
+				when: svgTextEditorActive
+			}
 		});
 	}
 

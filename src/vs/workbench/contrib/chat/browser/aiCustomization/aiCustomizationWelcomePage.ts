@@ -7,7 +7,10 @@ import * as DOM from '../../../../../base/browser/dom.js';
 import { Disposable, IDisposable, MutableDisposable } from '../../../../../base/common/lifecycle.js';
 import { ICommandService } from '../../../../../platform/commands/common/commands.js';
 import { IConfigurationChangeEvent, IConfigurationService } from '../../../../../platform/configuration/common/configuration.js';
-import { ICustomizationMarketplaceResource, ICustomizationMarketplaceService } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	ICustomizationMarketplaceResource,
+	ICustomizationMarketplaceService
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { IInstantiationService } from '../../../../../platform/instantiation/common/instantiation.js';
 import { AICustomizationManagementSection } from './aiCustomizationManagement.js';
@@ -91,7 +94,6 @@ export interface IAICustomizationWelcomePageImplementation extends IDisposable {
  * Renders the welcome page for the AI Customization Management Editor.
  */
 export class AICustomizationWelcomePage extends Disposable {
-
 	private readonly implementation = this._register(new MutableDisposable<IAICustomizationWelcomePageImplementation>());
 	private readonly visibleSectionIds = new Set<AICustomizationManagementSection>();
 	private migrationCategories: readonly ICustomizationMigrationCategorySummary[] = [];
@@ -111,7 +113,7 @@ export class AICustomizationWelcomePage extends Disposable {
 		@ICustomizationMarketplaceService private readonly marketplaceService: ICustomizationMarketplaceService,
 		@ICommandService private readonly commandService: ICommandService,
 		@IAICustomizationWorkspaceService private readonly workspaceService: IAICustomizationWorkspaceService,
-		@IHoverService private readonly hoverService: IHoverService,
+		@IHoverService private readonly hoverService: IHoverService
 	) {
 		super();
 
@@ -120,11 +122,13 @@ export class AICustomizationWelcomePage extends Disposable {
 		this.container.style.overflow = 'hidden';
 		this.discoverEnabled = this.isAnySourceEnabled();
 		this.createImplementation();
-		this._register(this.configurationService.onDidChangeConfiguration(event => {
-			if (this.isMarketplaceConfigurationChange(event)) {
-				this.updateImplementation();
-			}
-		}));
+		this._register(
+			this.configurationService.onDidChangeConfiguration(event => {
+				if (this.isMarketplaceConfigurationChange(event)) {
+					this.updateImplementation();
+				}
+			})
+		);
 		if (this.marketplaceService.onDidChangeSources) {
 			this._register(this.marketplaceService.onDidChangeSources(() => this.updateImplementation()));
 		}
@@ -159,8 +163,22 @@ export class AICustomizationWelcomePage extends Disposable {
 
 	private createImplementation(): void {
 		this.implementation.value = this.discoverEnabled
-			? this.instantiationService.createInstance(AICustomizationDiscoveryPage, this.container, this.welcomePageFeatures, this.callbacks, this.harnessLabel)
-			: new PromptLaunchersAICustomizationWelcomePage(this.container, this.welcomePageFeatures, this.callbacks, this.commandService, this.workspaceService, this.hoverService, this.harnessLabel);
+			? this.instantiationService.createInstance(
+					AICustomizationDiscoveryPage,
+					this.container,
+					this.welcomePageFeatures,
+					this.callbacks,
+					this.harnessLabel
+				)
+			: new PromptLaunchersAICustomizationWelcomePage(
+					this.container,
+					this.welcomePageFeatures,
+					this.callbacks,
+					this.commandService,
+					this.workspaceService,
+					this.hoverService,
+					this.harnessLabel
+				);
 		this.implementation.value.rebuildCards(this.visibleSectionIds);
 		this.implementation.value.setMigrationCategories?.(this.migrationCategories);
 		this.implementation.value.setVisible?.(this.visible);

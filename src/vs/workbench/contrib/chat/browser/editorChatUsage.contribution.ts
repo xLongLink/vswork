@@ -31,8 +31,10 @@ export interface IEditorChatUsageChannel extends IDisposable {
 }
 
 export function hasOtherEditorSessionInProgress(resource: URI, models: Iterable<IChatModel>, sessions: readonly IAgentSession[]): boolean {
-	return Array.from(models).some(model => !isEqual(model.sessionResource, resource) && model.requestInProgress.get())
-		|| sessions.some(session => !isEqual(session.resource, resource) && isSessionInProgressStatus(session.status));
+	return (
+		Array.from(models).some(model => !isEqual(model.sessionResource, resource) && model.requestInProgress.get()) ||
+		sessions.some(session => !isEqual(session.resource, resource) && isSessionInProgressStatus(session.status))
+	);
 }
 
 export class EditorChatUsageContribution extends Disposable {
@@ -44,19 +46,24 @@ export class EditorChatUsageContribution extends Disposable {
 		@IAgentSessionsService agentSessionsService: IAgentSessionsService,
 		@IStorageService storageService: IStorageService,
 		@ILifecycleService lifecycleService: ILifecycleService,
-		@ILogService logService: ILogService,
+		@ILogService logService: ILogService
 	) {
 		super();
 		if (environmentService.isSessionsWindow) {
 			return;
 		}
 
-		const hasOtherSession = (resource: URI) =>
-			hasOtherEditorSessionInProgress(resource, chatService.chatModels.get(), agentSessionsService.model.sessions);
-		this._register(new EditorChatUsageTracker(
-			this._register(new BroadcastDataChannel<UsageMessage>('vscode.editorChatUsage')),
-			hasOtherSession, chatService.onDidAcceptRequest, storageService, lifecycleService, logService,
-		));
+		const hasOtherSession = (resource: URI) => hasOtherEditorSessionInProgress(resource, chatService.chatModels.get(), agentSessionsService.model.sessions);
+		this._register(
+			new EditorChatUsageTracker(
+				this._register(new BroadcastDataChannel<UsageMessage>('vscode.editorChatUsage')),
+				hasOtherSession,
+				chatService.onDidAcceptRequest,
+				storageService,
+				lifecycleService,
+				logService
+			)
+		);
 	}
 }
 
@@ -68,7 +75,7 @@ export class EditorChatUsageTracker extends Disposable {
 		onDidAcceptRequest: Event<IChatRequestAcceptedEvent>,
 		storageService: IStorageService,
 		lifecycleService: ILifecycleService,
-		logService: ILogService,
+		logService: ILogService
 	) {
 		super();
 		const usage = new EditorChatUsage(storageService);
@@ -76,45 +83,66 @@ export class EditorChatUsageTracker extends Disposable {
 		const probeDisposables = this._register(new DisposableMap<string, DisposableStore>());
 		const pending = new Set<Promise<void>>();
 
-		this._register(channel.onDidReceiveData(message => {
-			if (message.kind === 'probe') {
-				if (hasOtherSession(URI.parse(message.resource))) {
-					channel.postData({ kind: 'inProgress', id: message.id });
+		this._register(
+			channel.onDidReceiveData(message => {
+				if (message.kind === 'probe') {
+					if (hasOtherSession(URI.parse(message.resource))) {
+						channel.postData({ kind: 'inProgress', id: message.id });
+					}
+				} else {
+					probes.get(message.id)?.();
 				}
-			} else {
-				probes.get(message.id)?.();
-			}
-		}));
+			})
+		);
 
-		this._register(onDidAcceptRequest(event => {
-			const timestamp = Date.now();
-			const otherSessionInProgress = hasOtherSession(event.chatSessionResource);
-			const otherWindowInProgress = new Promise<boolean>(resolve => {
-				const id = generateUuid();
-				const store = new DisposableStore();
-				probeDisposables.set(id, store);
-				store.add(toDisposable(() => {
-					probes.delete(id);
-					resolve(false);
-				}));
-				store.add(disposableTimeout(() => probeDisposables.deleteAndDispose(id), 200));
-				probes.set(id, () => {
-					resolve(true);
-					probeDisposables.deleteAndDispose(id);
+		this._register(
+			onDidAcceptRequest(event => {
+				const timestamp = Date.now();
+				const otherSessionInProgress = hasOtherSession(event.chatSessionResource);
+				const otherWindowInProgress = new Promise<boolean>(resolve => {
+					const id = generateUuid();
+					const store = new DisposableStore();
+					probeDisposables.set(id, store);
+					store.add(
+						toDisposable(() => {
+							probes.delete(id);
+							resolve(false);
+						})
+					);
+					store.add(disposableTimeout(() => probeDisposables.deleteAndDispose(id), 200));
+					probes.set(id, () => {
+						resolve(true);
+						probeDisposables.deleteAndDispose(id);
+					});
+					channel.postData({ kind: 'probe', id, resource: event.chatSessionResource.toString() });
 				});
-				channel.postData({ kind: 'probe', id, resource: event.chatSessionResource.toString() });
-			});
-			const operation = otherWindowInProgress.then(otherWindow =>
-				usage.recordSubmission(getChatSessionType(event.chatSessionResource), event.isNewSession, otherSessionInProgress, otherWindow, timestamp)
-			).catch(error => logService.error('Failed to record editor chat usage', error));
-			pending.add(operation);
-			void operation.finally(() => pending.delete(operation));
-		}));
-		this._register(lifecycleService.onWillShutdown(event => {
-			event.join((async () => { await Promise.all(pending); })(), {
-				id: EditorChatUsageContribution.ID,
-				label: localize('savingEditorChatUsage', "Saving editor chat usage"),
-			});
-		}));
+				const operation = otherWindowInProgress
+					.then(otherWindow =>
+						usage.recordSubmission(
+							getChatSessionType(event.chatSessionResource),
+							event.isNewSession,
+							otherSessionInProgress,
+							otherWindow,
+							timestamp
+						)
+					)
+					.catch(error => logService.error('Failed to record editor chat usage', error));
+				pending.add(operation);
+				void operation.finally(() => pending.delete(operation));
+			})
+		);
+		this._register(
+			lifecycleService.onWillShutdown(event => {
+				event.join(
+					(async () => {
+						await Promise.all(pending);
+					})(),
+					{
+						id: EditorChatUsageContribution.ID,
+						label: localize('savingEditorChatUsage', 'Saving editor chat usage')
+					}
+				);
+			})
+		);
 	}
 }

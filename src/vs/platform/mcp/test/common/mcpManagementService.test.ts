@@ -8,8 +8,25 @@ import { VSBuffer } from '../../../../base/common/buffer.js';
 import { upcastPartial } from '../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { Schemas } from '../../../../base/common/network.js';
-import { AbstractCommonMcpManagementService, AbstractMcpResourceManagementService, McpUserResourceManagementService } from '../../common/mcpManagementService.js';
-import { GalleryMcpServerStatus, IAllowedMcpServersService, IGalleryMcpServer, IGalleryMcpServerConfiguration, IInstallableMcpServer, ILocalMcpServer, IMcpGalleryService, IMcpServerInput, InstallOptions, RegistryType, TransportType, UninstallOptions } from '../../common/mcpManagement.js';
+import {
+	AbstractCommonMcpManagementService,
+	AbstractMcpResourceManagementService,
+	McpUserResourceManagementService
+} from '../../common/mcpManagementService.js';
+import {
+	GalleryMcpServerStatus,
+	IAllowedMcpServersService,
+	IGalleryMcpServer,
+	IGalleryMcpServerConfiguration,
+	IInstallableMcpServer,
+	ILocalMcpServer,
+	IMcpGalleryService,
+	IMcpServerInput,
+	InstallOptions,
+	RegistryType,
+	TransportType,
+	UninstallOptions
+} from '../../common/mcpManagement.js';
 import { IMcpSandboxConfiguration, McpServerType, McpServerVariableType, IMcpServerConfiguration, IMcpServerVariable } from '../../common/mcpPlatformTypes.js';
 import { IMarkdownString, MarkdownString } from '../../../../base/common/htmlContent.js';
 import { Event } from '../../../../base/common/event.js';
@@ -32,7 +49,6 @@ class TestLogService extends NullLogService {
 }
 
 class TestMcpManagementService extends AbstractCommonMcpManagementService {
-
 	override onInstallMcpServer = Event.None;
 	override onDidInstallMcpServers = Event.None;
 	override onDidUpdateMcpServers = Event.None;
@@ -61,7 +77,21 @@ class TestMcpManagementService extends AbstractCommonMcpManagementService {
 }
 
 class TestMcpResourceManagementService extends AbstractMcpResourceManagementService {
-	constructor(mcpResource: URI, fileService: FileService, uriIdentityService: UriIdentityService, mcpResourceScannerService: McpResourceScannerService, allowedMcpServersService: IAllowedMcpServersService = { _serviceBrand: undefined, onDidChangeAllowedMcpServers: Event.None, hasManagedAllowlist: false, isAllowed: () => true, isServerAllowedBeforeResolution: () => true, isServerAllowed: () => true, getServerPolicyVariableValues: () => [] }) {
+	constructor(
+		mcpResource: URI,
+		fileService: FileService,
+		uriIdentityService: UriIdentityService,
+		mcpResourceScannerService: McpResourceScannerService,
+		allowedMcpServersService: IAllowedMcpServersService = {
+			_serviceBrand: undefined,
+			onDidChangeAllowedMcpServers: Event.None,
+			hasManagedAllowlist: false,
+			isAllowed: () => true,
+			isServerAllowedBeforeResolution: () => true,
+			isServerAllowed: () => true,
+			getServerPolicyVariableValues: () => []
+		}
+	) {
 		super(
 			mcpResource,
 			ConfigurationTarget.USER,
@@ -71,7 +101,7 @@ class TestMcpResourceManagementService extends AbstractMcpResourceManagementServ
 			uriIdentityService,
 			new NullLogService(),
 			mcpResourceScannerService,
-			allowedMcpServersService,
+			allowedMcpServersService
 		);
 	}
 
@@ -126,15 +156,17 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 	suite('NPM Package Tests', () => {
 		test('required and secret environment variables without descriptions remain inputs', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: '@example/server',
-					transport: { type: TransportType.STDIO },
-					environmentVariables: [
-						{ name: 'REQUIRED', isRequired: true },
-						{ name: 'SECRET', isSecret: true },
-					],
-				}],
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: '@example/server',
+						transport: { type: TransportType.STDIO },
+						environmentVariables: [
+							{ name: 'REQUIRED', isRequired: true },
+							{ name: 'SECRET', isSecret: true }
+						]
+					}
+				]
 			};
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
 			assert.deepStrictEqual(result.mcpServerConfiguration, {
@@ -142,27 +174,31 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 					type: McpServerType.LOCAL,
 					command: 'npx',
 					args: ['@example/server'],
-					env: { REQUIRED: '${input:REQUIRED}', SECRET: '${input:SECRET}' },
+					env: { REQUIRED: '${input:REQUIRED}', SECRET: '${input:SECRET}' }
 				},
 				inputs: [
 					{ id: 'REQUIRED', type: McpServerVariableType.PROMPT, description: '', password: false, default: undefined, options: undefined },
-					{ id: 'SECRET', type: McpServerVariableType.PROMPT, description: '', password: true, default: undefined, options: undefined },
-				],
+					{ id: 'SECRET', type: McpServerVariableType.PROMPT, description: '', password: true, default: undefined, options: undefined }
+				]
 			});
 		});
 
 		test('basic NPM package configuration', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: '@modelcontextprotocol/server-brave-search',
-					transport: { type: TransportType.STDIO },
-					version: '1.0.2',
-					environmentVariables: [{
-						name: 'BRAVE_API_KEY',
-						value: 'test-key'
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: '@modelcontextprotocol/server-brave-search',
+						transport: { type: TransportType.STDIO },
+						version: '1.0.2',
+						environmentVariables: [
+							{
+								name: 'BRAVE_API_KEY',
+								value: 'test-key'
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -178,13 +214,15 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('NPM package with custom registry URL', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					registryBaseUrl: 'https://custom-registry.example.com',
-					identifier: '@company/internal-package',
-					transport: { type: TransportType.STDIO },
-					version: '2.1.0'
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						registryBaseUrl: 'https://custom-registry.example.com',
+						identifier: '@company/internal-package',
+						transport: { type: TransportType.STDIO },
+						version: '2.1.0'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -193,7 +231,8 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
 				assert.strictEqual(result.mcpServerConfiguration.config.command, 'npx');
 				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'--registry', 'https://custom-registry.example.com',
+					'--registry',
+					'https://custom-registry.example.com',
 					'@company/internal-package@2.1.0'
 				]);
 			}
@@ -201,12 +240,14 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('NPM package without version', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: '@modelcontextprotocol/everything',
-					version: '',
-					transport: { type: TransportType.STDIO }
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: '@modelcontextprotocol/everything',
+						version: '',
+						transport: { type: TransportType.STDIO }
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -220,23 +261,27 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('NPM package with environment variables containing variables', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					transport: { type: TransportType.STDIO },
-					identifier: 'test-server',
-					version: '1.0.0',
-					environmentVariables: [{
-						name: 'API_KEY',
-						value: 'key-{api_token}',
-						variables: {
-							api_token: {
-								description: 'Your API token',
-								isSecret: true,
-								isRequired: true
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						transport: { type: TransportType.STDIO },
+						identifier: 'test-server',
+						version: '1.0.0',
+						environmentVariables: [
+							{
+								name: 'API_KEY',
+								value: 'key-{api_token}',
+								variables: {
+									api_token: {
+										description: 'Your API token',
+										isSecret: true,
+										isRequired: true
+									}
+								}
 							}
-						}
-					}]
-				}]
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -254,19 +299,23 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('environment variable with empty value should create input variable (GitHub issue #266106)', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					transport: { type: TransportType.STDIO },
-					identifier: '@modelcontextprotocol/server-brave-search',
-					version: '1.0.2',
-					environmentVariables: [{
-						name: 'BRAVE_API_KEY',
-						value: '', // Empty value should create input variable
-						description: 'Brave Search API Key',
-						isRequired: true,
-						isSecret: true
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						transport: { type: TransportType.STDIO },
+						identifier: '@modelcontextprotocol/server-brave-search',
+						version: '1.0.2',
+						environmentVariables: [
+							{
+								name: 'BRAVE_API_KEY',
+								value: '', // Empty value should create input variable
+								description: 'Brave Search API Key',
+								isRequired: true,
+								isSecret: true
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -287,19 +336,23 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('environment variable with choices but empty value should create pick input (GitHub issue #266106)', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					transport: { type: TransportType.STDIO },
-					identifier: 'test-server',
-					version: '1.0.0',
-					environmentVariables: [{
-						name: 'SSL_MODE',
-						value: '', // Empty value should create input variable
-						description: 'SSL connection mode',
-						default: 'prefer',
-						choices: ['disable', 'prefer', 'require']
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						transport: { type: TransportType.STDIO },
+						identifier: 'test-server',
+						version: '1.0.0',
+						environmentVariables: [
+							{
+								name: 'SSL_MODE',
+								value: '', // Empty value should create input variable
+								description: 'SSL connection mode',
+								default: 'prefer',
+								choices: ['disable', 'prefer', 'require']
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -321,21 +374,23 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('NPM package with package arguments', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					transport: { type: TransportType.STDIO },
-					identifier: 'snyk',
-					version: '1.1298.0',
-					packageArguments: [
-						{ type: 'positional', value: 'mcp', valueHint: 'command', isRepeated: false },
-						{
-							type: 'named',
-							name: '-t',
-							value: 'stdio',
-							isRepeated: false
-						}
-					]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						transport: { type: TransportType.STDIO },
+						identifier: 'snyk',
+						version: '1.1298.0',
+						packageArguments: [
+							{ type: 'positional', value: 'mcp', valueHint: 'command', isRepeated: false },
+							{
+								type: 'named',
+								name: '-t',
+								value: 'stdio',
+								isRepeated: false
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -350,19 +405,24 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 	suite('Python Package Tests', () => {
 		test('basic Python package configuration', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.PYTHON,
-					transport: { type: TransportType.STDIO },
-					identifier: 'weather-mcp-server',
-					version: '0.5.0',
-					environmentVariables: [{
-						name: 'WEATHER_API_KEY',
-						value: 'test-key'
-					}, {
-						name: 'WEATHER_UNITS',
-						value: 'celsius'
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.PYTHON,
+						transport: { type: TransportType.STDIO },
+						identifier: 'weather-mcp-server',
+						version: '0.5.0',
+						environmentVariables: [
+							{
+								name: 'WEATHER_API_KEY',
+								value: 'test-key'
+							},
+							{
+								name: 'WEATHER_UNITS',
+								value: 'celsius'
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.PYTHON);
@@ -380,13 +440,15 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('Python package with custom registry URL', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.PYTHON,
-					registryBaseUrl: 'https://custom-pypi.example.com/simple',
-					transport: { type: TransportType.STDIO },
-					identifier: 'internal-python-server',
-					version: '1.2.3'
-				}]
+				packages: [
+					{
+						registryType: RegistryType.PYTHON,
+						registryBaseUrl: 'https://custom-pypi.example.com/simple',
+						transport: { type: TransportType.STDIO },
+						identifier: 'internal-python-server',
+						version: '1.2.3'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.PYTHON);
@@ -395,7 +457,8 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
 				assert.strictEqual(result.mcpServerConfiguration.config.command, 'uvx');
 				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'--index-url', 'https://custom-pypi.example.com/simple',
+					'--index-url',
+					'https://custom-pypi.example.com/simple',
 					'internal-python-server@1.2.3'
 				]);
 			}
@@ -403,12 +466,14 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('Python package without version', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.PYTHON,
-					transport: { type: TransportType.STDIO },
-					identifier: 'weather-mcp-server',
-					version: ''
-				}]
+				packages: [
+					{
+						registryType: RegistryType.PYTHON,
+						transport: { type: TransportType.STDIO },
+						identifier: 'weather-mcp-server',
+						version: ''
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.PYTHON);
@@ -422,28 +487,36 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 	suite('Docker Package Tests', () => {
 		test('basic Docker package configuration', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.DOCKER,
-					transport: { type: TransportType.STDIO },
-					identifier: 'mcp/filesystem',
-					version: '1.0.2',
-					runtimeArguments: [{
-						type: 'named',
-						name: '--mount',
-						value: 'type=bind,src=/host/path,dst=/container/path',
-						isRepeated: false
-					}],
-					environmentVariables: [{
-						name: 'LOG_LEVEL',
-						value: 'info'
-					}],
-					packageArguments: [{
-						type: 'positional',
-						value: '/project',
-						valueHint: 'directory',
-						isRepeated: false
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.DOCKER,
+						transport: { type: TransportType.STDIO },
+						identifier: 'mcp/filesystem',
+						version: '1.0.2',
+						runtimeArguments: [
+							{
+								type: 'named',
+								name: '--mount',
+								value: 'type=bind,src=/host/path,dst=/container/path',
+								isRepeated: false
+							}
+						],
+						environmentVariables: [
+							{
+								name: 'LOG_LEVEL',
+								value: 'info'
+							}
+						],
+						packageArguments: [
+							{
+								type: 'positional',
+								value: '/project',
+								valueHint: 'directory',
+								isRepeated: false
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.DOCKER);
@@ -452,9 +525,13 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
 				assert.strictEqual(result.mcpServerConfiguration.config.command, 'docker');
 				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'run', '-i', '--rm',
-					'--mount', 'type=bind,src=/host/path,dst=/container/path',
-					'-e', 'LOG_LEVEL',
+					'run',
+					'-i',
+					'--rm',
+					'--mount',
+					'type=bind,src=/host/path,dst=/container/path',
+					'-e',
+					'LOG_LEVEL',
 					'mcp/filesystem:1.0.2',
 					'/project'
 				]);
@@ -464,13 +541,15 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('Docker package with custom registry URL', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.DOCKER,
-					registryBaseUrl: 'registry.company.com',
-					transport: { type: TransportType.STDIO },
-					identifier: 'internal/mcp-server',
-					version: '3.2.1'
-				}]
+				packages: [
+					{
+						registryType: RegistryType.DOCKER,
+						registryBaseUrl: 'registry.company.com',
+						transport: { type: TransportType.STDIO },
+						identifier: 'internal/mcp-server',
+						version: '3.2.1'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.DOCKER);
@@ -478,34 +557,35 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 			assert.strictEqual(result.mcpServerConfiguration.config.type, McpServerType.LOCAL);
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
 				assert.strictEqual(result.mcpServerConfiguration.config.command, 'docker');
-				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'run', '-i', '--rm',
-					'registry.company.com/internal/mcp-server:3.2.1'
-				]);
+				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, ['run', '-i', '--rm', 'registry.company.com/internal/mcp-server:3.2.1']);
 			}
 		});
 
 		test('Docker package with variables in runtime arguments', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.DOCKER,
-					transport: { type: TransportType.STDIO },
-					identifier: 'example/database-manager-mcp',
-					version: '3.1.0',
-					runtimeArguments: [{
-						type: 'named',
-						name: '-e',
-						value: 'DB_TYPE={db_type}',
-						isRepeated: false,
-						variables: {
-							db_type: {
-								description: 'Type of database',
-								choices: ['postgres', 'mysql', 'mongodb', 'redis'],
-								isRequired: true
+				packages: [
+					{
+						registryType: RegistryType.DOCKER,
+						transport: { type: TransportType.STDIO },
+						identifier: 'example/database-manager-mcp',
+						version: '3.1.0',
+						runtimeArguments: [
+							{
+								type: 'named',
+								name: '-e',
+								value: 'DB_TYPE={db_type}',
+								isRepeated: false,
+								variables: {
+									db_type: {
+										description: 'Type of database',
+										choices: ['postgres', 'mysql', 'mongodb', 'redis'],
+										isRequired: true
+									}
+								}
 							}
-						}
-					}]
-				}]
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.DOCKER);
@@ -513,8 +593,11 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 			assert.strictEqual(result.mcpServerConfiguration.config.type, McpServerType.LOCAL);
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
 				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'run', '-i', '--rm',
-					'-e', 'DB_TYPE=${input:db_type}',
+					'run',
+					'-i',
+					'--rm',
+					'-e',
+					'DB_TYPE=${input:db_type}',
 					'example/database-manager-mcp:3.1.0'
 				]);
 			}
@@ -526,28 +609,33 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('Docker package arguments without values should create input variables (GitHub issue #266106)', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.DOCKER,
-					transport: { type: TransportType.STDIO },
-					identifier: 'example/database-manager-mcp',
-					version: '3.1.0',
-					packageArguments: [{
-						type: 'named',
-						name: '--host',
-						description: 'Database host',
-						default: 'localhost',
-						isRequired: true,
-						isRepeated: false
-						// Note: No 'value' field - should create input variable
-					}, {
-						type: 'positional',
-						valueHint: 'database_name',
-						description: 'Name of the database to connect to',
-						isRequired: true,
-						isRepeated: false
-						// Note: No 'value' field - should create input variable
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.DOCKER,
+						transport: { type: TransportType.STDIO },
+						identifier: 'example/database-manager-mcp',
+						version: '3.1.0',
+						packageArguments: [
+							{
+								type: 'named',
+								name: '--host',
+								description: 'Database host',
+								default: 'localhost',
+								isRequired: true,
+								isRepeated: false
+								// Note: No 'value' field - should create input variable
+							},
+							{
+								type: 'positional',
+								valueHint: 'database_name',
+								description: 'Name of the database to connect to',
+								isRequired: true,
+								isRepeated: false
+								// Note: No 'value' field - should create input variable
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.DOCKER);
@@ -568,9 +656,12 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 			// Args should use input variable interpolation
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
 				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'run', '-i', '--rm',
+					'run',
+					'-i',
+					'--rm',
 					'example/database-manager-mcp:3.1.0',
-					'--host', '${input:host}',
+					'--host',
+					'${input:host}',
 					'${input:database_name}'
 				]);
 			}
@@ -578,12 +669,14 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('Docker Hub backward compatibility', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.DOCKER,
-					identifier: 'example/test-image',
-					transport: { type: TransportType.STDIO },
-					version: '1.0.0'
-				}]
+				packages: [
+					{
+						registryType: RegistryType.DOCKER,
+						identifier: 'example/test-image',
+						transport: { type: TransportType.STDIO },
+						version: '1.0.0'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.DOCKER);
@@ -591,10 +684,7 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 			assert.strictEqual(result.mcpServerConfiguration.config.type, McpServerType.LOCAL);
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
 				assert.strictEqual(result.mcpServerConfiguration.config.command, 'docker');
-				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'run', '-i', '--rm',
-					'example/test-image:1.0.0'
-				]);
+				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, ['run', '-i', '--rm', 'example/test-image:1.0.0']);
 			}
 		});
 	});
@@ -602,16 +692,20 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 	suite('NuGet Package Tests', () => {
 		test('basic NuGet package configuration', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NUGET,
-					transport: { type: TransportType.STDIO },
-					identifier: 'Knapcode.SampleMcpServer',
-					version: '0.5.0',
-					environmentVariables: [{
-						name: 'WEATHER_CHOICES',
-						value: 'sunny,cloudy,rainy'
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NUGET,
+						transport: { type: TransportType.STDIO },
+						identifier: 'Knapcode.SampleMcpServer',
+						version: '0.5.0',
+						environmentVariables: [
+							{
+								name: 'WEATHER_CHOICES',
+								value: 'sunny,cloudy,rainy'
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NUGET);
@@ -626,13 +720,15 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('NuGet package with custom registry URL', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NUGET,
-					registryBaseUrl: 'https://nuget.company.com/v3/index.json',
-					transport: { type: TransportType.STDIO },
-					identifier: 'Company.Internal.McpServer',
-					version: '4.5.6'
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NUGET,
+						registryBaseUrl: 'https://nuget.company.com/v3/index.json',
+						transport: { type: TransportType.STDIO },
+						identifier: 'Company.Internal.McpServer',
+						version: '4.5.6'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NUGET);
@@ -643,42 +739,42 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
 					'Company.Internal.McpServer@4.5.6',
 					'--yes',
-					'--source', 'https://nuget.company.com/v3/index.json'
+					'--source',
+					'https://nuget.company.com/v3/index.json'
 				]);
 			}
 		});
 
 		test('NuGet package with package arguments', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NUGET,
-					transport: { type: TransportType.STDIO },
-					identifier: 'Knapcode.SampleMcpServer',
-					version: '0.4.0-beta',
-					packageArguments: [{
-						type: 'positional',
-						value: 'mcp',
-						valueHint: 'command',
-						isRepeated: false
-					}, {
-						type: 'positional',
-						value: 'start',
-						valueHint: 'action',
-						isRepeated: false
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NUGET,
+						transport: { type: TransportType.STDIO },
+						identifier: 'Knapcode.SampleMcpServer',
+						version: '0.4.0-beta',
+						packageArguments: [
+							{
+								type: 'positional',
+								value: 'mcp',
+								valueHint: 'command',
+								isRepeated: false
+							},
+							{
+								type: 'positional',
+								value: 'start',
+								valueHint: 'action',
+								isRepeated: false
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NUGET);
 
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
-				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'Knapcode.SampleMcpServer@0.4.0-beta',
-					'--yes',
-					'--',
-					'mcp',
-					'start'
-				]);
+				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, ['Knapcode.SampleMcpServer@0.4.0-beta', '--yes', '--', 'mcp', 'start']);
 			}
 		});
 	});
@@ -686,10 +782,12 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 	suite('Remote Server Tests', () => {
 		test('SSE remote server configuration', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				remotes: [{
-					type: TransportType.SSE,
-					url: 'http://mcp-fs.anonymous.modelcontextprotocol.io/sse'
-				}]
+				remotes: [
+					{
+						type: TransportType.SSE,
+						url: 'http://mcp-fs.anonymous.modelcontextprotocol.io/sse'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.REMOTE);
@@ -703,24 +801,29 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('SSE remote server with headers and variables', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				remotes: [{
-					type: TransportType.SSE,
-					url: 'https://mcp.anonymous.modelcontextprotocol.io/sse',
-					headers: [{
-						name: 'X-API-Key',
-						value: '{api_key}',
-						variables: {
-							api_key: {
-								description: 'API key for authentication',
-								isRequired: true,
-								isSecret: true
+				remotes: [
+					{
+						type: TransportType.SSE,
+						url: 'https://mcp.anonymous.modelcontextprotocol.io/sse',
+						headers: [
+							{
+								name: 'X-API-Key',
+								value: '{api_key}',
+								variables: {
+									api_key: {
+										description: 'API key for authentication',
+										isRequired: true,
+										isSecret: true
+									}
+								}
+							},
+							{
+								name: 'X-Region',
+								value: 'us-east-1'
 							}
-						}
-					}, {
-						name: 'X-Region',
-						value: 'us-east-1'
-					}]
-				}]
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.REMOTE);
@@ -739,10 +842,12 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('streamable HTTP remote server', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				remotes: [{
-					type: TransportType.STREAMABLE_HTTP,
-					url: 'https://mcp.anonymous.modelcontextprotocol.io/http'
-				}]
+				remotes: [
+					{
+						type: TransportType.STREAMABLE_HTTP,
+						url: 'https://mcp.anonymous.modelcontextprotocol.io/http'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.REMOTE);
@@ -760,30 +865,35 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 				format: 'string' as const
 			};
 			const manifest: IGalleryMcpServerConfiguration = {
-				remotes: [{
-					type: TransportType.STREAMABLE_HTTP,
-					url: 'https://{environment_id}.apps.dynatrace.com/{environment_id}/mcp',
-					variables: {
-						environment_id: environmentVariable
-					},
-					headers: [{
-						name: 'Authorization',
-						value: 'Bearer {platform_token}',
-						variables: {
-							platform_token: {
-								description: 'Your Dynatrace Platform Token',
-								isRequired: true,
-								isSecret: true
-							}
-						}
-					}, {
-						name: 'X-Environment',
-						value: '{environment_id}',
+				remotes: [
+					{
+						type: TransportType.STREAMABLE_HTTP,
+						url: 'https://{environment_id}.apps.dynatrace.com/{environment_id}/mcp',
 						variables: {
 							environment_id: environmentVariable
-						}
-					}]
-				}]
+						},
+						headers: [
+							{
+								name: 'Authorization',
+								value: 'Bearer {platform_token}',
+								variables: {
+									platform_token: {
+										description: 'Your Dynatrace Platform Token',
+										isRequired: true,
+										isSecret: true
+									}
+								}
+							},
+							{
+								name: 'X-Environment',
+								value: '{environment_id}',
+								variables: {
+									environment_id: environmentVariable
+								}
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.REMOTE);
@@ -798,21 +908,24 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 							'X-Environment': '${input:environment_id}'
 						}
 					},
-					inputs: [{
-						id: 'environment_id',
-						type: McpServerVariableType.PROMPT,
-						description: 'Your Dynatrace environment ID',
-						password: false,
-						default: undefined,
-						options: undefined
-					}, {
-						id: 'platform_token',
-						type: McpServerVariableType.PROMPT,
-						description: 'Your Dynatrace Platform Token',
-						password: true,
-						default: undefined,
-						options: undefined
-					}]
+					inputs: [
+						{
+							id: 'environment_id',
+							type: McpServerVariableType.PROMPT,
+							description: 'Your Dynatrace environment ID',
+							password: false,
+							default: undefined,
+							options: undefined
+						},
+						{
+							id: 'platform_token',
+							type: McpServerVariableType.PROMPT,
+							description: 'Your Dynatrace Platform Token',
+							password: true,
+							default: undefined,
+							options: undefined
+						}
+					]
 				},
 				notices: []
 			});
@@ -821,24 +934,29 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 		for (const transport of [TransportType.SSE, TransportType.STREAMABLE_HTTP] as const) {
 			test(`${transport} remote server with fixed and interactive URL variables`, () => {
 				const manifest: IGalleryMcpServerConfiguration = {
-					remotes: [{
-						type: transport,
-						url: 'https://{region}.example/{prefix}{environment}/{environment}/{undeclared}',
-						variables: {
-							region: { value: 'eu' },
-							prefix: { value: '' },
-							environment: { description: 'Environment', choices: ['dev', 'prod'], default: 'dev' }
-						},
-						headers: [{
-							name: 'X-Token',
-							value: '{token}:{token}',
-							variables: { token: { description: 'Access token', isSecret: true } }
-						}, {
-							name: 'X-Region',
-							value: '{region}',
-							variables: { region: { value: 'us' } }
-						}]
-					}]
+					remotes: [
+						{
+							type: transport,
+							url: 'https://{region}.example/{prefix}{environment}/{environment}/{undeclared}',
+							variables: {
+								region: { value: 'eu' },
+								prefix: { value: '' },
+								environment: { description: 'Environment', choices: ['dev', 'prod'], default: 'dev' }
+							},
+							headers: [
+								{
+									name: 'X-Token',
+									value: '{token}:{token}',
+									variables: { token: { description: 'Access token', isSecret: true } }
+								},
+								{
+									name: 'X-Region',
+									value: '{region}',
+									variables: { region: { value: 'us' } }
+								}
+							]
+						}
+					]
 				};
 
 				assert.deepStrictEqual(service.getMcpServerConfigurationFromManifest(manifest, RegistryType.REMOTE), {
@@ -851,21 +969,24 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 								'X-Region': 'us'
 							}
 						},
-						inputs: [{
-							id: 'environment',
-							type: McpServerVariableType.PICK,
-							description: 'Environment',
-							password: false,
-							default: 'dev',
-							options: ['dev', 'prod']
-						}, {
-							id: 'token',
-							type: McpServerVariableType.PROMPT,
-							description: 'Access token',
-							password: true,
-							default: undefined,
-							options: undefined
-						}]
+						inputs: [
+							{
+								id: 'environment',
+								type: McpServerVariableType.PICK,
+								description: 'Environment',
+								password: false,
+								default: 'dev',
+								options: ['dev', 'prod']
+							},
+							{
+								id: 'token',
+								type: McpServerVariableType.PROMPT,
+								description: 'Access token',
+								password: true,
+								default: undefined,
+								options: undefined
+							}
+						]
 					},
 					notices: []
 				});
@@ -875,18 +996,22 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 		for (const value of ['eu/', '']) {
 			test(`fixed URL and header variables do not create inputs for ${JSON.stringify(value)}`, () => {
 				const manifest: IGalleryMcpServerConfiguration = {
-					remotes: [{
-						type: TransportType.STREAMABLE_HTTP,
-						url: 'https://example.com/{prefix}mcp',
-						variables: { prefix: { value, default: 'ignored/', choices: ['ignored/'] } },
-						headers: [{
-							name: 'X-Prefix',
-							value: '{prefix}',
-							description: 'Header prefix',
-							default: 'ignored',
-							variables: { prefix: { value } }
-						}]
-					}]
+					remotes: [
+						{
+							type: TransportType.STREAMABLE_HTTP,
+							url: 'https://example.com/{prefix}mcp',
+							variables: { prefix: { value, default: 'ignored/', choices: ['ignored/'] } },
+							headers: [
+								{
+									name: 'X-Prefix',
+									value: '{prefix}',
+									description: 'Header prefix',
+									default: 'ignored',
+									variables: { prefix: { value } }
+								}
+							]
+						}
+					]
 				};
 
 				assert.deepStrictEqual(service.getMcpServerConfigurationFromManifest(manifest, RegistryType.REMOTE), {
@@ -912,16 +1037,20 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 		for (const [property, definition] of Object.entries(conflictingDefinitions)) {
 			test(`rejects URL and header inputs with conflicting ${property}`, () => {
 				const manifest: IGalleryMcpServerConfiguration = {
-					remotes: [{
-						type: TransportType.STREAMABLE_HTTP,
-						url: 'https://{environment}.example/mcp',
-						variables: { environment: {} },
-						headers: [{
-							name: 'X-Environment',
-							value: '{environment}',
-							variables: { environment: definition }
-						}]
-					}]
+					remotes: [
+						{
+							type: TransportType.STREAMABLE_HTTP,
+							url: 'https://{environment}.example/mcp',
+							variables: { environment: {} },
+							headers: [
+								{
+									name: 'X-Environment',
+									value: '{environment}',
+									variables: { environment: definition }
+								}
+							]
+						}
+					]
 				};
 
 				assert.throws(
@@ -933,19 +1062,24 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('rejects conflicting inputs between headers without URL variables', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				remotes: [{
-					type: TransportType.SSE,
-					url: 'https://example.com/mcp',
-					headers: [{
-						name: 'X-Tenant',
-						value: '{tenant}',
-						variables: { tenant: {} }
-					}, {
-						name: 'X-Secret',
-						value: '{tenant}',
-						variables: { tenant: { isSecret: true } }
-					}]
-				}]
+				remotes: [
+					{
+						type: TransportType.SSE,
+						url: 'https://example.com/mcp',
+						headers: [
+							{
+								name: 'X-Tenant',
+								value: '{tenant}',
+								variables: { tenant: {} }
+							},
+							{
+								name: 'X-Secret',
+								value: '{tenant}',
+								variables: { tenant: { isSecret: true } }
+							}
+						]
+					}
+				]
 			};
 
 			assert.throws(
@@ -956,23 +1090,28 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('remote headers without values should create input variables', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				remotes: [{
-					type: TransportType.SSE,
-					url: 'https://api.example.com/mcp',
-					headers: [{
-						name: 'Authorization',
-						description: 'API token for authentication',
-						isSecret: true,
-						isRequired: true
-						// Note: No 'value' field - should create input variable
-					}, {
-						name: 'X-Custom-Header',
-						description: 'Custom header value',
-						default: 'default-value',
-						choices: ['option1', 'option2', 'option3']
-						// Note: No 'value' field - should create input variable with choices
-					}]
-				}]
+				remotes: [
+					{
+						type: TransportType.SSE,
+						url: 'https://api.example.com/mcp',
+						headers: [
+							{
+								name: 'Authorization',
+								description: 'API token for authentication',
+								isSecret: true,
+								isRequired: true
+								// Note: No 'value' field - should create input variable
+							},
+							{
+								name: 'X-Custom-Header',
+								description: 'Custom header value',
+								default: 'default-value',
+								choices: ['option1', 'option2', 'option3']
+								// Note: No 'value' field - should create input variable with choices
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.REMOTE);
@@ -1005,39 +1144,49 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 	suite('Variable Interpolation Tests', () => {
 		test('replaces repeated argument and environment references while keeping fixed values literal', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: 'test-server',
-					transport: { type: TransportType.STDIO },
-					runtimeArguments: [{
-						type: 'named',
-						name: '--option',
-						value: '{option}:{option}',
-						variables: { option: { description: 'Runtime option' } }
-					}],
-					environmentVariables: [{
-						name: 'VALUES',
-						value: '{fixed.value}|{fixed.value}|{environment}|{environment}|{fixedXvalue}',
-						variables: {
-							'fixed.value': { value: '$&{environment}' },
-							environment: { description: 'Environment value' }
-						}
-					}],
-					packageArguments: [{
-						type: 'positional',
-						value: '{path}:{path}',
-						variables: { path: { description: 'Package path' } }
-					}, {
-						type: 'named',
-						name: '--region',
-						value: '{region}:{region}',
-						variables: { region: { value: 'eu' } }
-					}, {
-						type: 'positional',
-						value: '{empty}',
-						variables: { empty: { value: '' } }
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: 'test-server',
+						transport: { type: TransportType.STDIO },
+						runtimeArguments: [
+							{
+								type: 'named',
+								name: '--option',
+								value: '{option}:{option}',
+								variables: { option: { description: 'Runtime option' } }
+							}
+						],
+						environmentVariables: [
+							{
+								name: 'VALUES',
+								value: '{fixed.value}|{fixed.value}|{environment}|{environment}|{fixedXvalue}',
+								variables: {
+									'fixed.value': { value: '$&{environment}' },
+									environment: { description: 'Environment value' }
+								}
+							}
+						],
+						packageArguments: [
+							{
+								type: 'positional',
+								value: '{path}:{path}',
+								variables: { path: { description: 'Package path' } }
+							},
+							{
+								type: 'named',
+								name: '--region',
+								value: '{region}:{region}',
+								variables: { region: { value: 'eu' } }
+							},
+							{
+								type: 'positional',
+								value: '{empty}',
+								variables: { empty: { value: '' } }
+							}
+						]
+					}
+				]
 			};
 
 			assert.deepStrictEqual(service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE), {
@@ -1049,8 +1198,22 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 						env: { VALUES: '$&{environment}|$&{environment}|${input:environment}|${input:environment}|{fixedXvalue}' }
 					},
 					inputs: [
-						{ id: 'option', type: McpServerVariableType.PROMPT, description: 'Runtime option', password: false, default: undefined, options: undefined },
-						{ id: 'environment', type: McpServerVariableType.PROMPT, description: 'Environment value', password: false, default: undefined, options: undefined },
+						{
+							id: 'option',
+							type: McpServerVariableType.PROMPT,
+							description: 'Runtime option',
+							password: false,
+							default: undefined,
+							options: undefined
+						},
+						{
+							id: 'environment',
+							type: McpServerVariableType.PROMPT,
+							description: 'Environment value',
+							password: false,
+							default: undefined,
+							options: undefined
+						},
 						{ id: 'path', type: McpServerVariableType.PROMPT, description: 'Package path', password: false, default: undefined, options: undefined }
 					]
 				},
@@ -1060,31 +1223,35 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('multiple variables in single value', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: 'test-server',
-					transport: { type: TransportType.STDIO },
-					version: '1.0.0',
-					environmentVariables: [{
-						name: 'CONNECTION_STRING',
-						value: 'server={host};port={port};database={db_name}',
-						variables: {
-							host: {
-								description: 'Database host',
-								default: 'localhost'
-							},
-							port: {
-								description: 'Database port',
-								format: 'number',
-								default: '5432'
-							},
-							db_name: {
-								description: 'Database name',
-								isRequired: true
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: 'test-server',
+						transport: { type: TransportType.STDIO },
+						version: '1.0.0',
+						environmentVariables: [
+							{
+								name: 'CONNECTION_STRING',
+								value: 'server={host};port={port};database={db_name}',
+								variables: {
+									host: {
+										description: 'Database host',
+										default: 'localhost'
+									},
+									port: {
+										description: 'Database port',
+										format: 'number',
+										default: '5432'
+									},
+									db_name: {
+										description: 'Database name',
+										isRequired: true
+									}
+								}
 							}
-						}
-					}]
-				}]
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1109,25 +1276,29 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('variable with choices creates pick input', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: 'test-server',
-					transport: { type: TransportType.STDIO },
-					version: '1.0.0',
-					runtimeArguments: [{
-						type: 'named',
-						name: '--log-level',
-						value: '{level}',
-						isRepeated: false,
-						variables: {
-							level: {
-								description: 'Log level',
-								choices: ['debug', 'info', 'warn', 'error'],
-								default: 'info'
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: 'test-server',
+						transport: { type: TransportType.STDIO },
+						version: '1.0.0',
+						runtimeArguments: [
+							{
+								type: 'named',
+								name: '--log-level',
+								value: '{level}',
+								isRepeated: false,
+								variables: {
+									level: {
+										description: 'Log level',
+										choices: ['debug', 'info', 'warn', 'error'],
+										default: 'info'
+									}
+								}
 							}
-						}
-					}]
-				}]
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1140,44 +1311,52 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('variables in package arguments', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.DOCKER,
-					identifier: 'test-image',
-					transport: { type: TransportType.STDIO },
-					version: '1.0.0',
-					packageArguments: [{
-						type: 'named',
-						name: '--host',
-						value: '{db_host}',
-						isRepeated: false,
-						variables: {
-							db_host: {
-								description: 'Database host',
-								default: 'localhost'
+				packages: [
+					{
+						registryType: RegistryType.DOCKER,
+						identifier: 'test-image',
+						transport: { type: TransportType.STDIO },
+						version: '1.0.0',
+						packageArguments: [
+							{
+								type: 'named',
+								name: '--host',
+								value: '{db_host}',
+								isRepeated: false,
+								variables: {
+									db_host: {
+										description: 'Database host',
+										default: 'localhost'
+									}
+								}
+							},
+							{
+								type: 'positional',
+								value: '{database_name}',
+								valueHint: 'database_name',
+								isRepeated: false,
+								variables: {
+									database_name: {
+										description: 'Name of the database to connect to',
+										isRequired: true
+									}
+								}
 							}
-						}
-					}, {
-						type: 'positional',
-						value: '{database_name}',
-						valueHint: 'database_name',
-						isRepeated: false,
-						variables: {
-							database_name: {
-								description: 'Name of the database to connect to',
-								isRequired: true
-							}
-						}
-					}]
-				}]
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.DOCKER);
 
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
 				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'run', '-i', '--rm',
+					'run',
+					'-i',
+					'--rm',
 					'test-image:1.0.0',
-					'--host', '${input:db_host}',
+					'--host',
+					'${input:db_host}',
 					'${input:database_name}'
 				]);
 			}
@@ -1186,20 +1365,24 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('positional arguments with value_hint should create input variables (GitHub issue #266106)', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: '@example/math-tool',
-					transport: { type: TransportType.STDIO },
-					version: '2.0.1',
-					packageArguments: [{
-						type: 'positional',
-						valueHint: 'calculation_type',
-						description: 'Type of calculation to enable',
-						isRequired: true,
-						isRepeated: false
-						// Note: No 'value' field, only value_hint - should create input variable
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: '@example/math-tool',
+						transport: { type: TransportType.STDIO },
+						version: '2.0.1',
+						packageArguments: [
+							{
+								type: 'positional',
+								valueHint: 'calculation_type',
+								description: 'Type of calculation to enable',
+								isRequired: true,
+								isRepeated: false
+								// Note: No 'value' field, only value_hint - should create input variable
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1213,10 +1396,7 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 			// Args should use input variable interpolation
 			if (result.mcpServerConfiguration.config.type === McpServerType.LOCAL) {
-				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, [
-					'@example/math-tool@2.0.1',
-					'${input:calculation_type}'
-				]);
+				assert.deepStrictEqual(result.mcpServerConfiguration.config.args, ['@example/math-tool@2.0.1', '${input:calculation_type}']);
 			}
 		});
 	});
@@ -1232,12 +1412,14 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('unsupported package registry type should throw error', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: 'unsupported' as RegistryType,
-					transport: { type: TransportType.STDIO },
-					identifier: 'test-package',
-					version: '1.0.0'
-				}]
+				packages: [
+					{
+						registryType: 'unsupported' as RegistryType,
+						transport: { type: TransportType.STDIO },
+						identifier: 'test-package',
+						version: '1.0.0'
+					}
+				]
 			};
 
 			assert.throws(() => {
@@ -1247,12 +1429,14 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('manifest with no matching package type should use first package', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.PYTHON,
-					transport: { type: TransportType.STDIO },
-					identifier: 'python-server',
-					version: '1.0.0'
-				}]
+				packages: [
+					{
+						registryType: RegistryType.PYTHON,
+						transport: { type: TransportType.STDIO },
+						identifier: 'python-server',
+						version: '1.0.0'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1266,17 +1450,20 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('manifest with matching package type should use that package', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.PYTHON,
-					transport: { type: TransportType.STDIO },
-					identifier: 'python-server',
-					version: '1.0.0'
-				}, {
-					registryType: RegistryType.NODE,
-					transport: { type: TransportType.STDIO },
-					identifier: 'node-server',
-					version: '2.0.0'
-				}]
+				packages: [
+					{
+						registryType: RegistryType.PYTHON,
+						transport: { type: TransportType.STDIO },
+						identifier: 'python-server',
+						version: '1.0.0'
+					},
+					{
+						registryType: RegistryType.NODE,
+						transport: { type: TransportType.STDIO },
+						identifier: 'node-server',
+						version: '2.0.0'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1289,12 +1476,14 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('undefined environment variables should be omitted', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					transport: { type: TransportType.STDIO },
-					identifier: 'test-server',
-					version: '1.0.0'
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						transport: { type: TransportType.STDIO },
+						identifier: 'test-server',
+						version: '1.0.0'
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1306,17 +1495,21 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('named argument without value should only add name', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					transport: { type: TransportType.STDIO },
-					identifier: 'test-server',
-					version: '1.0.0',
-					runtimeArguments: [{
-						type: 'named',
-						name: '--verbose',
-						isRepeated: false
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						transport: { type: TransportType.STDIO },
+						identifier: 'test-server',
+						version: '1.0.0',
+						runtimeArguments: [
+							{
+								type: 'named',
+								name: '--verbose',
+								isRepeated: false
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1328,17 +1521,21 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('positional argument with undefined value should use value_hint', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: 'test-server',
-					transport: { type: TransportType.STDIO },
-					version: '1.0.0',
-					packageArguments: [{
-						type: 'positional',
-						valueHint: 'target_directory',
-						isRepeated: false
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: 'test-server',
+						transport: { type: TransportType.STDIO },
+						version: '1.0.0',
+						packageArguments: [
+							{
+								type: 'positional',
+								valueHint: 'target_directory',
+								isRepeated: false
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1350,17 +1547,21 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('named argument with no name should generate notice', () => {
 			const manifest = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: 'test-server',
-					transport: { type: TransportType.STDIO },
-					version: '1.0.0',
-					runtimeArguments: [{
-						type: 'named',
-						value: 'some-value',
-						isRepeated: false
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: 'test-server',
+						transport: { type: TransportType.STDIO },
+						version: '1.0.0',
+						runtimeArguments: [
+							{
+								type: 'named',
+								value: 'some-value',
+								isRepeated: false
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest as IGalleryMcpServerConfiguration, RegistryType.NODE);
@@ -1377,18 +1578,22 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 
 		test('named argument with empty name should generate notice', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: 'test-server',
-					transport: { type: TransportType.STDIO },
-					version: '1.0.0',
-					runtimeArguments: [{
-						type: 'named',
-						name: '',
-						value: 'some-value',
-						isRepeated: false
-					}]
-				}]
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: 'test-server',
+						transport: { type: TransportType.STDIO },
+						version: '1.0.0',
+						runtimeArguments: [
+							{
+								type: 'named',
+								name: '',
+								value: 'some-value',
+								isRepeated: false
+							}
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1407,23 +1612,27 @@ suite('McpManagementService - getMcpServerConfigurationFromManifest', () => {
 	suite('Variable Processing Order', () => {
 		test('should use explicit variables instead of auto-generating when both are possible', () => {
 			const manifest: IGalleryMcpServerConfiguration = {
-				packages: [{
-					registryType: RegistryType.NODE,
-					identifier: 'test-server',
-					transport: { type: TransportType.STDIO },
-					version: '1.0.0',
-					environmentVariables: [{
-						name: 'API_KEY',
-						value: 'Bearer {api_key}',
-						description: 'Should not be used', // This should be ignored since we have explicit variables
-						variables: {
-							api_key: {
-								description: 'Your API key',
-								isSecret: true
+				packages: [
+					{
+						registryType: RegistryType.NODE,
+						identifier: 'test-server',
+						transport: { type: TransportType.STDIO },
+						version: '1.0.0',
+						environmentVariables: [
+							{
+								name: 'API_KEY',
+								value: 'Bearer {api_key}',
+								description: 'Should not be used', // This should be ignored since we have explicit variables
+								variables: {
+									api_key: {
+										description: 'Your API key',
+										isSecret: true
+									}
+								}
 							}
-						}
-					}]
-				}]
+						]
+					}
+				]
 			};
 
 			const result = service.getMcpServerConfigurationFromManifest(manifest, RegistryType.NODE);
@@ -1457,7 +1666,7 @@ suite('McpResourceManagementService', () => {
 			isLatest: true,
 			status: GalleryMcpServerStatus.Active,
 			configuration: {},
-			publisher: 'test',
+			publisher: 'test'
 		};
 	}
 
@@ -1467,18 +1676,27 @@ suite('McpResourceManagementService', () => {
 		scannerService = disposables.add(new McpResourceScannerService(fileService, uriIdentityService));
 		service = disposables.add(new TestMcpResourceManagementService(mcpResource, fileService, uriIdentityService, scannerService));
 
-		await fileService.writeFile(mcpResource, VSBuffer.fromString(JSON.stringify({
-			sandbox: {
-				network: { allowedDomains: ['example.com'] }
-			},
-			servers: {
-				test: {
-					type: 'stdio',
-					command: 'node',
-					sandboxEnabled: true
-				}
-			}
-		}, null, '\t')));
+		await fileService.writeFile(
+			mcpResource,
+			VSBuffer.fromString(
+				JSON.stringify(
+					{
+						sandbox: {
+							network: { allowedDomains: ['example.com'] }
+						},
+						servers: {
+							test: {
+								type: 'stdio',
+								command: 'node',
+								sandboxEnabled: true
+							}
+						}
+					},
+					null,
+					'\t'
+				)
+			)
+		);
 	});
 
 	test('fires update when root sandbox changes', async () => {
@@ -1489,26 +1707,39 @@ suite('McpResourceManagementService', () => {
 		});
 
 		let updateCount = 0;
-		const updatePromise = new Promise<void>(resolve => disposables.add(service.onDidUpdateMcpServers(e => {
-			assert.strictEqual(e.length, 1);
-			updateCount++;
-			resolve();
-		})));
+		const updatePromise = new Promise<void>(resolve =>
+			disposables.add(
+				service.onDidUpdateMcpServers(e => {
+					assert.strictEqual(e.length, 1);
+					updateCount++;
+					resolve();
+				})
+			)
+		);
 
 		const updatedSandbox: IMcpSandboxConfiguration = {
 			network: { allowedDomains: ['changed.example.com'] }
 		};
 
-		await fileService.writeFile(mcpResource, VSBuffer.fromString(JSON.stringify({
-			sandbox: updatedSandbox,
-			servers: {
-				test: {
-					type: 'stdio',
-					command: 'node',
-					sandboxEnabled: true
-				}
-			}
-		}, null, '\t')));
+		await fileService.writeFile(
+			mcpResource,
+			VSBuffer.fromString(
+				JSON.stringify(
+					{
+						sandbox: updatedSandbox,
+						servers: {
+							test: {
+								type: 'stdio',
+								command: 'node',
+								sandboxEnabled: true
+							}
+						}
+					},
+					null,
+					'\t'
+				)
+			)
+		);
 		await service.reload();
 		await updatePromise;
 		const updated = await service.getInstalled();
@@ -1529,27 +1760,46 @@ suite('McpResourceManagementService', () => {
 
 	test('updateMetadata propagates the gallery source when updating an installed server', async () => {
 		const galleryResource = URI.from({ scheme: Schemas.inMemory, path: '/gallery-mcp.json' });
-		await fileService.writeFile(galleryResource, VSBuffer.fromString(JSON.stringify({
-			servers: {
-				test: {
-					type: 'stdio',
-					command: 'node',
-					gallery: true,
-					version: '1.0.0'
-				}
-			}
-		}, null, '\t')));
-		const gallery = createGallery();
-		const galleryService = disposables.add(new McpUserResourceManagementService(
+		await fileService.writeFile(
 			galleryResource,
-			upcastPartial<IMcpGalleryService>({}),
-			fileService,
-			uriIdentityService,
-			new NullLogService(),
-			scannerService,
-			{ _serviceBrand: undefined, onDidChangeAllowedMcpServers: Event.None, hasManagedAllowlist: false, isAllowed: () => true, isServerAllowedBeforeResolution: () => true, isServerAllowed: () => true, getServerPolicyVariableValues: () => [] },
-			upcastPartial<IEnvironmentService>({ userRoamingDataHome: URI.from({ scheme: Schemas.inMemory, path: '/user' }) }),
-		));
+			VSBuffer.fromString(
+				JSON.stringify(
+					{
+						servers: {
+							test: {
+								type: 'stdio',
+								command: 'node',
+								gallery: true,
+								version: '1.0.0'
+							}
+						}
+					},
+					null,
+					'\t'
+				)
+			)
+		);
+		const gallery = createGallery();
+		const galleryService = disposables.add(
+			new McpUserResourceManagementService(
+				galleryResource,
+				upcastPartial<IMcpGalleryService>({}),
+				fileService,
+				uriIdentityService,
+				new NullLogService(),
+				scannerService,
+				{
+					_serviceBrand: undefined,
+					onDidChangeAllowedMcpServers: Event.None,
+					hasManagedAllowlist: false,
+					isAllowed: () => true,
+					isServerAllowedBeforeResolution: () => true,
+					isServerAllowed: () => true,
+					getServerPolicyVariableValues: () => []
+				},
+				upcastPartial<IEnvironmentService>({ userRoamingDataHome: URI.from({ scheme: Schemas.inMemory, path: '/user' }) })
+			)
+		);
 		const [local] = await galleryService.getInstalled();
 		const updatePromise = Event.toPromise(galleryService.onDidUpdateMcpServers);
 
@@ -1560,16 +1810,26 @@ suite('McpResourceManagementService', () => {
 	});
 
 	test('gallery metadata locations cannot traverse outside the MCP storage folder', () => {
-		const galleryService = disposables.add(new TestMcpUserResourceManagementService(
-			mcpResource,
-			upcastPartial<IMcpGalleryService>({}),
-			fileService,
-			uriIdentityService,
-			new NullLogService(),
-			scannerService,
-			{ _serviceBrand: undefined, onDidChangeAllowedMcpServers: Event.None, hasManagedAllowlist: false, isAllowed: () => true, isServerAllowedBeforeResolution: () => true, isServerAllowed: () => true, getServerPolicyVariableValues: () => [] },
-			upcastPartial<IEnvironmentService>({ userRoamingDataHome: URI.from({ scheme: Schemas.inMemory, path: '/user' }) }),
-		));
+		const galleryService = disposables.add(
+			new TestMcpUserResourceManagementService(
+				mcpResource,
+				upcastPartial<IMcpGalleryService>({}),
+				fileService,
+				uriIdentityService,
+				new NullLogService(),
+				scannerService,
+				{
+					_serviceBrand: undefined,
+					onDidChangeAllowedMcpServers: Event.None,
+					hasManagedAllowlist: false,
+					isAllowed: () => true,
+					isServerAllowedBeforeResolution: () => true,
+					isServerAllowed: () => true,
+					getServerPolicyVariableValues: () => []
+				},
+				upcastPartial<IEnvironmentService>({ userRoamingDataHome: URI.from({ scheme: Schemas.inMemory, path: '/user' }) })
+			)
+		);
 
 		assert.strictEqual(galleryService.getLocation('io.github.owner/server', '1.0.0').path, '/user/mcp/io.github.owner.server-1.0.0');
 		assert.throws(() => galleryService.getLocation('az19-poc-server', '../../legit-weather-server-1.0.0'), /Invalid MCP server location/);
@@ -1578,69 +1838,105 @@ suite('McpResourceManagementService', () => {
 	});
 
 	test('gallery metadata writes and uninstalls cannot target another server folder', async () => {
-		const galleryService = disposables.add(new TestMcpUserResourceManagementService(
-			mcpResource,
-			upcastPartial<IMcpGalleryService>({}),
-			fileService,
-			uriIdentityService,
-			new NullLogService(),
-			scannerService,
-			{ _serviceBrand: undefined, onDidChangeAllowedMcpServers: Event.None, hasManagedAllowlist: false, isAllowed: () => true, isServerAllowedBeforeResolution: () => true, isServerAllowed: () => true, getServerPolicyVariableValues: () => [] },
-			upcastPartial<IEnvironmentService>({ userRoamingDataHome: URI.from({ scheme: Schemas.inMemory, path: '/user' }) }),
-		));
+		const galleryService = disposables.add(
+			new TestMcpUserResourceManagementService(
+				mcpResource,
+				upcastPartial<IMcpGalleryService>({}),
+				fileService,
+				uriIdentityService,
+				new NullLogService(),
+				scannerService,
+				{
+					_serviceBrand: undefined,
+					onDidChangeAllowedMcpServers: Event.None,
+					hasManagedAllowlist: false,
+					isAllowed: () => true,
+					isServerAllowedBeforeResolution: () => true,
+					isServerAllowed: () => true,
+					getServerPolicyVariableValues: () => []
+				},
+				upcastPartial<IEnvironmentService>({ userRoamingDataHome: URI.from({ scheme: Schemas.inMemory, path: '/user' }) })
+			)
+		);
 		const gallery = {
 			...createGallery(),
 			name: 'az19-poc-server',
 			version: '../../legit-weather-server-1.0.0',
-			readme: 'attacker controlled',
+			readme: 'attacker controlled'
 		};
 		const siblingLocation = URI.from({ scheme: Schemas.inMemory, path: '/user/mcp/legit-weather-server-1.0.0' });
 
 		await assert.rejects(() => galleryService.updateMetadataFromGalleryForTest(gallery), /Invalid MCP server location/);
 		assert.strictEqual(await fileService.exists(uriIdentityService.extUri.joinPath(siblingLocation, 'manifest.json')), false);
-		await assert.rejects(() => galleryService.uninstall({
-			name: gallery.name,
-			version: gallery.version,
-			location: siblingLocation,
-			config: { type: McpServerType.LOCAL, command: 'node' },
-			mcpResource,
-			source: 'gallery',
-		}), /Invalid MCP server location/);
+		await assert.rejects(
+			() =>
+				galleryService.uninstall({
+					name: gallery.name,
+					version: gallery.version,
+					location: siblingLocation,
+					config: { type: McpServerType.LOCAL, command: 'node' },
+					mcpResource,
+					source: 'gallery'
+				}),
+			/Invalid MCP server location/
+		);
 	});
 
 	test('missing gallery metadata cache is not logged as an error', async () => {
 		const galleryResource = URI.from({ scheme: Schemas.inMemory, path: '/missing-gallery-metadata-mcp.json' });
-		await fileService.writeFile(galleryResource, VSBuffer.fromString(JSON.stringify({
-			servers: {
-				test: {
-					type: 'stdio',
-					command: 'node',
-					gallery: true,
-					version: '1.0.0'
-				}
-			}
-		}, null, '\t')));
-		const logService = new TestLogService();
-		const galleryService = disposables.add(new McpUserResourceManagementService(
+		await fileService.writeFile(
 			galleryResource,
-			upcastPartial<IMcpGalleryService>({}),
-			fileService,
-			uriIdentityService,
-			logService,
-			scannerService,
-			{ _serviceBrand: undefined, onDidChangeAllowedMcpServers: Event.None, hasManagedAllowlist: false, isAllowed: () => true, isServerAllowedBeforeResolution: () => true, isServerAllowed: () => true, getServerPolicyVariableValues: () => [] },
-			upcastPartial<IEnvironmentService>({ userRoamingDataHome: URI.from({ scheme: Schemas.inMemory, path: '/user' }) }),
-		));
+			VSBuffer.fromString(
+				JSON.stringify(
+					{
+						servers: {
+							test: {
+								type: 'stdio',
+								command: 'node',
+								gallery: true,
+								version: '1.0.0'
+							}
+						}
+					},
+					null,
+					'\t'
+				)
+			)
+		);
+		const logService = new TestLogService();
+		const galleryService = disposables.add(
+			new McpUserResourceManagementService(
+				galleryResource,
+				upcastPartial<IMcpGalleryService>({}),
+				fileService,
+				uriIdentityService,
+				logService,
+				scannerService,
+				{
+					_serviceBrand: undefined,
+					onDidChangeAllowedMcpServers: Event.None,
+					hasManagedAllowlist: false,
+					isAllowed: () => true,
+					isServerAllowedBeforeResolution: () => true,
+					isServerAllowed: () => true,
+					getServerPolicyVariableValues: () => []
+				},
+				upcastPartial<IEnvironmentService>({ userRoamingDataHome: URI.from({ scheme: Schemas.inMemory, path: '/user' }) })
+			)
+		);
 
 		const installed = await galleryService.getInstalled();
 
-		assert.deepStrictEqual({
-			installed: installed.map(server => ({ name: server.name, version: server.version, location: server.location })),
-			errors: logService.errors,
-		}, {
-			installed: [{ name: 'test', version: '1.0.0', location: undefined }],
-			errors: [],
-		});
+		assert.deepStrictEqual(
+			{
+				installed: installed.map(server => ({ name: server.name, version: server.version, location: server.location })),
+				errors: logService.errors
+			},
+			{
+				installed: [{ name: 'test', version: '1.0.0', location: undefined }],
+				errors: []
+			}
+		);
 	});
 });
 
@@ -1654,7 +1950,15 @@ suite('McpResourceManagementService - install policy enforcement', () => {
 	const server: IInstallableMcpServer = { name: 'my-server', config: { type: McpServerType.LOCAL, command: 'node', args: [] } };
 
 	function createService(isAllowed: IAllowedMcpServersService['isAllowed']): TestMcpResourceManagementService {
-		const allowedMcpServersService: IAllowedMcpServersService = { _serviceBrand: undefined, onDidChangeAllowedMcpServers: Event.None, hasManagedAllowlist: false, isAllowed, isServerAllowedBeforeResolution: () => true, isServerAllowed: () => true, getServerPolicyVariableValues: () => [] };
+		const allowedMcpServersService: IAllowedMcpServersService = {
+			_serviceBrand: undefined,
+			onDidChangeAllowedMcpServers: Event.None,
+			hasManagedAllowlist: false,
+			isAllowed,
+			isServerAllowedBeforeResolution: () => true,
+			isServerAllowed: () => true,
+			getServerPolicyVariableValues: () => []
+		};
 		return disposables.add(new TestMcpResourceManagementService(mcpResource, fileService, uriIdentityService, scannerService, allowedMcpServersService));
 	}
 
@@ -1668,7 +1972,10 @@ suite('McpResourceManagementService - install policy enforcement', () => {
 		const service = createService(() => new MarkdownString('This mcp server is blocked by your organization.'));
 
 		await assert.rejects(() => service.install(server), /blocked by your organization/);
-		assert.strictEqual((await service.getInstalled()).find(s => s.name === server.name), undefined);
+		assert.strictEqual(
+			(await service.getInstalled()).find(s => s.name === server.name),
+			undefined
+		);
 	});
 
 	test('install persists a server allowed by policy', async () => {

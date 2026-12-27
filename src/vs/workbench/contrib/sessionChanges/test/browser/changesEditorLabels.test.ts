@@ -16,22 +16,23 @@ import { extUri } from '../../../../../base/common/resources.js';
 import { mock } from '../../../../../base/test/common/mock.js';
 
 suite('ChangesEditorLabels', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
-	const uriIdentityService = new class extends mock<IUriIdentityService>() {
+	const uriIdentityService = new (class extends mock<IUriIdentityService>() {
 		override readonly extUri = extUri;
-	};
+	})();
 
 	function createLabelService(): LabelService {
-		const labelService = disposables.add(new LabelService(
-			TestEnvironmentService,
-			new TestContextService(),
-			new TestPathService(URI.file('/Users/test')),
-			new TestRemoteAgentService(),
-			disposables.add(new TestStorageService()),
-			disposables.add(new TestLifecycleService()),
-			uriIdentityService
-		));
+		const labelService = disposables.add(
+			new LabelService(
+				TestEnvironmentService,
+				new TestContextService(),
+				new TestPathService(URI.file('/Users/test')),
+				new TestRemoteAgentService(),
+				disposables.add(new TestStorageService()),
+				disposables.add(new TestLifecycleService()),
+				uriIdentityService
+			)
+		);
 		disposables.add(labelService.registerFormatter(AGENT_HOST_LABEL_FORMATTER));
 		return labelService;
 	}
@@ -39,91 +40,107 @@ suite('ChangesEditorLabels', () => {
 	test('labels are derived from the display file URI, not the backing git blob URI', () => {
 		const labelService = createLabelService();
 		const displayUri = toAgentHostUri(URI.file('/workspaces/demo/src/app.ts'), 'remotehost');
-		const backingUri = toAgentHostUri(URI.from({
-			scheme: 'git-blob',
-			path: '/workspaces/demo/src/app.ts',
-			query: JSON.stringify({
-				sessionUri: 'session-db://session-123',
-				sha: 'abc123',
-				repoRelativePath: 'src/app.ts',
+		const backingUri = toAgentHostUri(
+			URI.from({
+				scheme: 'git-blob',
+				path: '/workspaces/demo/src/app.ts',
+				query: JSON.stringify({
+					sessionUri: 'session-db://session-123',
+					sha: 'abc123',
+					repoRelativePath: 'src/app.ts'
+				})
 			}),
-		}), 'remotehost');
+			'remotehost'
+		);
 
-		assert.deepStrictEqual({
-			display: getChangesEditorLabels(displayUri, labelService),
-			backing: getChangesEditorLabels(backingUri, labelService),
-		}, {
-			display: {
-				label: 'app.ts',
-				description: '/workspaces/demo/src',
+		assert.deepStrictEqual(
+			{
+				display: getChangesEditorLabels(displayUri, labelService),
+				backing: getChangesEditorLabels(backingUri, labelService)
 			},
-			backing: {
-				label: 'app.ts',
-				description: '/workspaces/demo/src',
-			},
-		});
+			{
+				display: {
+					label: 'app.ts',
+					description: '/workspaces/demo/src'
+				},
+				backing: {
+					label: 'app.ts',
+					description: '/workspaces/demo/src'
+				}
+			}
+		);
 	});
 
 	test('root-level wrapped git blob URIs do not expose the empty-authority placeholder', () => {
 		const labelService = createLabelService();
-		const wrappedGitBlobUri = toAgentHostUri(URI.from({
-			scheme: 'git-blob',
-			path: '/hello_count.txt',
-			query: JSON.stringify({
-				sessionUri: 'copilotcli:/62a7348d-686c-4c62-9019-dab388e8868f',
-				sha: 'e911392f5dc4ea151cc013f47c9b7c8bd7a14ea6',
+		const wrappedGitBlobUri = toAgentHostUri(
+			URI.from({
+				scheme: 'git-blob',
+				path: '/hello_count.txt',
+				query: JSON.stringify({
+					sessionUri: 'copilotcli:/62a7348d-686c-4c62-9019-dab388e8868f',
+					sha: 'e911392f5dc4ea151cc013f47c9b7c8bd7a14ea6'
+				})
 			}),
-		}), 'local');
+			'local'
+		);
 
 		assert.deepStrictEqual(getChangesEditorLabels(wrappedGitBlobUri, labelService), {
 			label: 'hello_count.txt',
-			description: '',
+			description: ''
 		});
 	});
 
 	test('opaque snapshots label same-named files by their own paths before and after reopen', () => {
 		const labelService = createLabelService();
 		const content = URI.parse('opaque-content://store/7f3a');
-		const resources = ['src', 'docs'].map(folder =>
-			toAgentHostContentUri(content, 'remotehost', URI.file(`/repo/${folder}/index.html`)));
+		const resources = ['src', 'docs'].map(folder => toAgentHostContentUri(content, 'remotehost', URI.file(`/repo/${folder}/index.html`)));
 
-		assert.deepStrictEqual(resources.map(resource => ({
-			initial: getChangesEditorLabels(resource, labelService),
-			reopened: getChangesEditorLabels(URI.parse(resource.toString()), labelService),
-		})), [
-			{
-				initial: { label: 'index.html', description: '/repo/src' },
-				reopened: { label: 'index.html', description: '/repo/src' },
-			},
-			{
-				initial: { label: 'index.html', description: '/repo/docs' },
-				reopened: { label: 'index.html', description: '/repo/docs' },
-			},
-		]);
+		assert.deepStrictEqual(
+			resources.map(resource => ({
+				initial: getChangesEditorLabels(resource, labelService),
+				reopened: getChangesEditorLabels(URI.parse(resource.toString()), labelService)
+			})),
+			[
+				{
+					initial: { label: 'index.html', description: '/repo/src' },
+					reopened: { label: 'index.html', description: '/repo/src' }
+				},
+				{
+					initial: { label: 'index.html', description: '/repo/docs' },
+					reopened: { label: 'index.html', description: '/repo/docs' }
+				}
+			]
+		);
 	});
 
 	test('file stats resolve from canonical, modified, and original resources', () => {
 		const canonicalResource = URI.file('/workspace/renamed.ts');
 		const originalResource = URI.file('/workspace/original.ts');
 		const modifiedResource = URI.file('/workspace/modified.ts');
-		const changes = [{
-			uri: canonicalResource,
-			originalUri: originalResource,
-			modifiedUri: modifiedResource,
-			insertions: 12,
-			deletions: 3,
-		}];
+		const changes = [
+			{
+				uri: canonicalResource,
+				originalUri: originalResource,
+				modifiedUri: modifiedResource,
+				insertions: 12,
+				deletions: 3
+			}
+		];
 
-		assert.deepStrictEqual({
-			canonical: getChangesEditorFileStats(canonicalResource, changes),
-			modified: getChangesEditorFileStats(modifiedResource, changes),
-			original: getChangesEditorFileStats(originalResource, changes),
-			unrelated: getChangesEditorFileStats(URI.file('/workspace/unrelated.ts'), changes),
-		}, {
-			canonical: { insertions: 12, deletions: 3 },
-			modified: { insertions: 12, deletions: 3 },
-			original: { insertions: 12, deletions: 3 },
-			unrelated: undefined,
-		});
+		assert.deepStrictEqual(
+			{
+				canonical: getChangesEditorFileStats(canonicalResource, changes),
+				modified: getChangesEditorFileStats(modifiedResource, changes),
+				original: getChangesEditorFileStats(originalResource, changes),
+				unrelated: getChangesEditorFileStats(URI.file('/workspace/unrelated.ts'), changes)
+			},
+			{
+				canonical: { insertions: 12, deletions: 3 },
+				modified: { insertions: 12, deletions: 3 },
+				original: { insertions: 12, deletions: 3 },
+				unrelated: undefined
+			}
+		);
 	});
 });

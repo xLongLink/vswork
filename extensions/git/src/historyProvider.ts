@@ -3,8 +3,28 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-
-import { CancellationToken, Disposable, Event, EventEmitter, FileDecoration, FileDecorationProvider, SourceControlHistoryItem, SourceControlHistoryItemChange, SourceControlHistoryOptions, SourceControlHistoryProvider, Uri, window, LogOutputChannel, SourceControlHistoryItemRef, l10n, SourceControlHistoryItemRefsChangeEvent, workspace, ConfigurationChangeEvent, Command, commands } from 'vscode';
+import {
+	CancellationToken,
+	Disposable,
+	Event,
+	EventEmitter,
+	FileDecoration,
+	FileDecorationProvider,
+	SourceControlHistoryItem,
+	SourceControlHistoryItemChange,
+	SourceControlHistoryOptions,
+	SourceControlHistoryProvider,
+	Uri,
+	window,
+	LogOutputChannel,
+	SourceControlHistoryItemRef,
+	l10n,
+	SourceControlHistoryItemRefsChangeEvent,
+	workspace,
+	ConfigurationChangeEvent,
+	Command,
+	commands
+} from 'vscode';
 import { Repository, Resource } from './repository';
 import { IDisposable, deltaHistoryItemRefs, dispose, filterEvent, subject, truncate } from './util';
 import { toMultiFileDiffEditorUris } from './uri';
@@ -13,7 +33,12 @@ import { RefType } from './api/git.constants';
 import { emojify, ensureEmojis } from './emoji';
 import { Commit } from './git';
 import { OperationKind, OperationResult } from './operation';
-import { ISourceControlHistoryItemDetailsProviderRegistry, provideSourceControlHistoryItemAvatar, provideSourceControlHistoryItemHoverCommands, provideSourceControlHistoryItemMessageLinks } from './historyItemDetailsProvider';
+import {
+	ISourceControlHistoryItemDetailsProviderRegistry,
+	provideSourceControlHistoryItemAvatar,
+	provideSourceControlHistoryItemHoverCommands,
+	provideSourceControlHistoryItemMessageLinks
+} from './historyItemDetailsProvider';
 import { throttle } from './decorators';
 import { getHistoryItemHover, getHoverCommitHashCommands, processHoverRemoteCommands } from './hover';
 import { Icons } from './icons';
@@ -46,13 +71,19 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 	readonly onDidChangeFileDecorations: Event<Uri[]> = this._onDidChangeDecorations.event;
 
 	private _currentHistoryItemRef: SourceControlHistoryItemRef | undefined;
-	get currentHistoryItemRef(): SourceControlHistoryItemRef | undefined { return this._currentHistoryItemRef; }
+	get currentHistoryItemRef(): SourceControlHistoryItemRef | undefined {
+		return this._currentHistoryItemRef;
+	}
 
 	private _currentHistoryItemRemoteRef: SourceControlHistoryItemRef | undefined;
-	get currentHistoryItemRemoteRef(): SourceControlHistoryItemRef | undefined { return this._currentHistoryItemRemoteRef; }
+	get currentHistoryItemRemoteRef(): SourceControlHistoryItemRef | undefined {
+		return this._currentHistoryItemRemoteRef;
+	}
 
 	private _currentHistoryItemBaseRef: SourceControlHistoryItemRef | undefined;
-	get currentHistoryItemBaseRef(): SourceControlHistoryItemRef | undefined { return this._currentHistoryItemBaseRef; }
+	get currentHistoryItemBaseRef(): SourceControlHistoryItemRef | undefined {
+		return this._currentHistoryItemBaseRef;
+	}
 
 	private readonly _onDidChangeCurrentHistoryItemRefs = new EventEmitter<void>();
 	readonly onDidChangeCurrentHistoryItemRefs: Event<void> = this._onDidChangeCurrentHistoryItemRefs.event;
@@ -102,9 +133,7 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 		}
 
 		// Refs (alphabetically)
-		const historyItemRefs = this.repository.refs
-			.map(ref => this.toSourceControlHistoryItemRef(ref))
-			.sort((a, b) => a.id.localeCompare(b.id));
+		const historyItemRefs = this.repository.refs.map(ref => this.toSourceControlHistoryItemRef(ref)).sort((a, b) => a.id.localeCompare(b.id));
 
 		const delta = deltaHistoryItemRefs(this._historyItemRefs, historyItemRefs);
 		this._historyItemRefs = historyItemRefs;
@@ -148,18 +177,21 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 						// Compute base if the branch has changed
 						const mergeBase = await this.resolveHEADMergeBase();
 
-						this._currentHistoryItemBaseRef = mergeBase && mergeBase.name && mergeBase.remote &&
-							(mergeBase.remote !== this.repository.HEAD.upstream?.remote ||
-								mergeBase.name !== this.repository.HEAD.upstream?.name) ? {
-							id: `refs/remotes/${mergeBase.remote}/${mergeBase.name}`,
-							name: `${mergeBase.remote}/${mergeBase.name}`,
-							revision: mergeBase.commit,
-							icon: Icons.remoteBranch
-						} : undefined;
+						this._currentHistoryItemBaseRef =
+							mergeBase &&
+							mergeBase.name &&
+							mergeBase.remote &&
+							(mergeBase.remote !== this.repository.HEAD.upstream?.remote || mergeBase.name !== this.repository.HEAD.upstream?.name)
+								? {
+										id: `refs/remotes/${mergeBase.remote}/${mergeBase.name}`,
+										name: `${mergeBase.remote}/${mergeBase.name}`,
+										revision: mergeBase.commit,
+										icon: Icons.remoteBranch
+									}
+								: undefined;
 					} else {
 						// Update base revision if it has changed
-						const mergeBaseModified = delta.modified
-							.find(ref => ref.id === this._currentHistoryItemBaseRef?.id);
+						const mergeBaseModified = delta.modified.find(ref => ref.id === this._currentHistoryItemBaseRef?.id);
 
 						if (this._currentHistoryItemBaseRef && mergeBaseModified) {
 							this._currentHistoryItemBaseRef = {
@@ -203,7 +235,7 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 			id: historyItemRefId,
 			name: historyItemRefName,
 			revision: this.repository.HEAD.commit,
-			icon: Icons.head,
+			icon: Icons.head
 		};
 
 		this._onDidChangeCurrentHistoryItemRefs.fire();
@@ -273,9 +305,10 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 				logOptions = { ...logOptions, skip: options.skip };
 			}
 
-			const commits = typeof options.filterText === 'string' && options.filterText !== ''
-				? await this._searchHistoryItems(options.filterText.trim(), logOptions, token)
-				: await this.repository.log({ ...logOptions, silent: true }, token);
+			const commits =
+				typeof options.filterText === 'string' && options.filterText !== ''
+					? await this._searchHistoryItems(options.filterText.trim(), logOptions, token)
+					: await this.repository.log({ ...logOptions, silent: true }, token);
 
 			if (token.isCancellationRequested) {
 				return [];
@@ -283,26 +316,28 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 
 			// Avatars
 			const avatarQuery = {
-				commits: commits.map(c => ({
-					hash: c.hash,
-					authorName: c.authorName,
-					authorEmail: c.authorEmail
-				} satisfies AvatarQueryCommit)),
+				commits: commits.map(
+					c =>
+						({
+							hash: c.hash,
+							authorName: c.authorName,
+							authorEmail: c.authorEmail
+						}) satisfies AvatarQueryCommit
+				),
 				size: 20
 			} satisfies AvatarQuery;
 
-			const commitAvatars = await provideSourceControlHistoryItemAvatar(
-				this.historyItemDetailProviderRegistry, this.repository, avatarQuery);
+			const commitAvatars = await provideSourceControlHistoryItemAvatar(this.historyItemDetailProviderRegistry, this.repository, avatarQuery);
 
-			const remoteHoverCommands = await provideSourceControlHistoryItemHoverCommands(this.historyItemDetailProviderRegistry, this.repository) ?? [];
+			const remoteHoverCommands = (await provideSourceControlHistoryItemHoverCommands(this.historyItemDetailProviderRegistry, this.repository)) ?? [];
 
 			await ensureEmojis();
 
 			const historyItems: SourceControlHistoryItem[] = [];
 			for (const commit of commits) {
 				const message = emojify(commit.message);
-				const messageWithLinks = await provideSourceControlHistoryItemMessageLinks(
-					this.historyItemDetailProviderRegistry, this.repository, message) ?? message;
+				const messageWithLinks =
+					(await provideSourceControlHistoryItemMessageLinks(this.historyItemDetailProviderRegistry, this.repository, message)) ?? message;
 
 				const avatarUrl = commitAvatars?.get(commit.hash);
 				const references = this._resolveHistoryItemRefs(commit);
@@ -312,7 +347,16 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 					processHoverRemoteCommands(remoteHoverCommands, commit.hash)
 				];
 
-				const tooltip = getHistoryItemHover(avatarUrl, commit.authorName, commit.authorEmail, commit.authorDate ?? commit.commitDate, messageWithLinks, commit.shortStat, commands, commit.coAuthors);
+				const tooltip = getHistoryItemHover(
+					avatarUrl,
+					commit.authorName,
+					commit.authorEmail,
+					commit.authorDate ?? commit.commitDate,
+					messageWithLinks,
+					commit.shortStat,
+					commands,
+					commit.coAuthors
+				);
 
 				historyItems.push({
 					id: commit.hash,
@@ -338,7 +382,7 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 	}
 
 	async provideHistoryItemChanges(historyItemId: string, historyItemParentId: string | undefined): Promise<SourceControlHistoryItemChange[]> {
-		historyItemParentId = historyItemParentId ?? await this.repository.getEmptyTree();
+		historyItemParentId = historyItemParentId ?? (await this.repository.getEmptyTree());
 
 		const historyItemChangesUri: Uri[] = [];
 		const historyItemChanges: SourceControlHistoryItemChange[] = [];
@@ -379,27 +423,26 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 
 			// Avatars
 			const avatarQuery = {
-				commits: [{
-					hash: commit.hash,
-					authorName: commit.authorName,
-					authorEmail: commit.authorEmail
-				} satisfies AvatarQueryCommit],
+				commits: [
+					{
+						hash: commit.hash,
+						authorName: commit.authorName,
+						authorEmail: commit.authorEmail
+					} satisfies AvatarQueryCommit
+				],
 				size: 20
 			} satisfies AvatarQuery;
 
-			const commitAvatars = await provideSourceControlHistoryItemAvatar(
-				this.historyItemDetailProviderRegistry, this.repository, avatarQuery);
+			const commitAvatars = await provideSourceControlHistoryItemAvatar(this.historyItemDetailProviderRegistry, this.repository, avatarQuery);
 
 			await ensureEmojis();
 
 			const message = emojify(commit.message);
-			const messageWithLinks = await provideSourceControlHistoryItemMessageLinks(
-				this.historyItemDetailProviderRegistry, this.repository, message) ?? message;
+			const messageWithLinks =
+				(await provideSourceControlHistoryItemMessageLinks(this.historyItemDetailProviderRegistry, this.repository, message)) ?? message;
 
 			const newLineIndex = message.indexOf('\n');
-			const subject = newLineIndex !== -1
-				? `${truncate(message, newLineIndex, false)}`
-				: message;
+			const subject = newLineIndex !== -1 ? `${truncate(message, newLineIndex, false)}` : message;
 
 			const avatarUrl = commitAvatars?.get(commit.hash);
 			const references = this._resolveHistoryItemRefs(commit);
@@ -434,7 +477,12 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 		return undefined;
 	}
 
-	async resolveHistoryItemChangeRangeChatContext(historyItemId: string, historyItemParentId: string, path: string, token: CancellationToken): Promise<string | undefined> {
+	async resolveHistoryItemChangeRangeChatContext(
+		historyItemId: string,
+		historyItemParentId: string,
+		path: string,
+		token: CancellationToken
+	): Promise<string | undefined> {
 		try {
 			const changes = await this.repository.showChangesBetween(historyItemParentId, historyItemId, path);
 
@@ -444,7 +492,9 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 
 			return `Output of git log -p ${historyItemParentId}..${historyItemId} -- ${path}:\n\n${changes}`;
 		} catch (err) {
-			this.logger.error(`[GitHistoryProvider][resolveHistoryItemChangeRangeChatContext] Failed to resolve history item change range '${historyItemId}' for '${path}': ${err}`);
+			this.logger.error(
+				`[GitHistoryProvider][resolveHistoryItemChangeRangeChatContext] Failed to resolve history item change range '${historyItemId}' for '${path}': ${err}`
+			);
 		}
 
 		return undefined;
@@ -477,9 +527,10 @@ export class GitHistoryProvider implements SourceControlHistoryProvider, FileDec
 				const ancestor = await this.repository.getMergeBase(historyItemRefs[0], historyItemRefs[1], ...historyItemRefs.slice(2));
 				return ancestor;
 			}
-		}
-		catch (err) {
-			this.logger.error(`[GitHistoryProvider][resolveHistoryItemRefsCommonAncestor] Failed to resolve common ancestor for ${historyItemRefs.join(',')}: ${err}`);
+		} catch (err) {
+			this.logger.error(
+				`[GitHistoryProvider][resolveHistoryItemRefsCommonAncestor] Failed to resolve common ancestor for ${historyItemRefs.join(',')}: ${err}`
+			);
 		}
 
 		return undefined;

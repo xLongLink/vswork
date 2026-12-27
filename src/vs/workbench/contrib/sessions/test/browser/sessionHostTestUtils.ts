@@ -13,7 +13,14 @@ import { IContextKeyService } from '../../../../../platform/contextkey/common/co
 import { TestInstantiationService } from '../../../../../platform/instantiation/test/common/instantiationServiceMock.js';
 import { ServiceIdentifier } from '../../../../../platform/instantiation/common/instantiation.js';
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
-import { IFocusedSessionHostService, ISessionChatSource, ISessionHost, ISessionHostService, SessionHost, SessionHostKind } from '../../../../services/sessions/browser/sessionHost.js';
+import {
+	IFocusedSessionHostService,
+	ISessionChatSource,
+	ISessionHost,
+	ISessionHostService,
+	SessionHost,
+	SessionHostKind
+} from '../../../../services/sessions/browser/sessionHost.js';
 import { SessionHostService } from '../../browser/sessionHostService.js';
 import { SessionsServiceNavigationService } from '../../browser/sessionsServiceNavigationService.js';
 import { ISessionsManagementService } from '../../common/sessionsManagement.js';
@@ -43,7 +50,11 @@ export interface ITestShownChat {
  * The pane state a legacy fake may carry, as the grid's view of a session in a pane did: its tab strip, its pin, whether it
  * is created, and the chat of a fake of a detached pane.
  */
-type LegacyFakePaneMembers = Partial<ISessionPaneTabs> & { readonly sticky?: IObservable<boolean>; readonly isCreated?: IObservable<boolean>; readonly detachedChat?: URI };
+type LegacyFakePaneMembers = Partial<ISessionPaneTabs> & {
+	readonly sticky?: IObservable<boolean>;
+	readonly isCreated?: IObservable<boolean>;
+	readonly detachedChat?: URI;
+};
 
 /**
  * A legacy fake shape: a session fake that also carries `activeChat`, the chat its host shows, and may carry the pane state of
@@ -102,7 +113,7 @@ export interface ITestSessionsGridState {
  * untitled session is not created. Spread it into a session fake.
  */
 export function withCreatedStatus(isCreated: IObservable<boolean>): { readonly isCreated: IObservable<boolean>; readonly status: IObservable<SessionStatus> } {
-	return { isCreated, status: isCreated.map(created => created ? SessionStatus.Completed : SessionStatus.Untitled) };
+	return { isCreated, status: isCreated.map(created => (created ? SessionStatus.Completed : SessionStatus.Untitled)) };
 }
 
 /** An `ISessionsService` mock with the grid state the host stubs derive from. */
@@ -118,7 +129,11 @@ export function sessionsServiceWithGridHost(gridHost: ISessionHost): ISessionsSe
  * Stubs the main window host and the host lookups on `instantiationService`, for tests of UI that hosts sessions, such
  * as session views and composers, which nest their hosts in the one they are created in.
  */
-export function stubSessionHosts(instantiationService: TestInstantiationService, store: Pick<DisposableStore, 'add'>, options?: { readonly session?: IObservable<TestShown | undefined>; readonly editorGroupsService?: IEditorGroupsService }): { readonly mainHost: ISessionHost; readonly sessionHostService: SessionHostService } {
+export function stubSessionHosts(
+	instantiationService: TestInstantiationService,
+	store: Pick<DisposableStore, 'add'>,
+	options?: { readonly session?: IObservable<TestShown | undefined>; readonly editorGroupsService?: IEditorGroupsService }
+): { readonly mainHost: ISessionHost; readonly sessionHostService: SessionHostService } {
 	const shown = options?.session ?? constObservable(undefined);
 	const mainHost = new SessionHost({
 		kind: SessionHostKind.MainWindow,
@@ -126,9 +141,14 @@ export function stubSessionHosts(instantiationService: TestInstantiationService,
 		session: derived(reader => sessionOfShown(shown.read(reader))),
 		chat: derived(reader => chatOfShown(shown.read(reader), reader)),
 		contextKeyService: upcastPartial<IContextKeyService>({}),
-		windowId: constObservable(mainWindow.vscodeWindowId),
+		windowId: constObservable(mainWindow.vscodeWindowId)
 	});
-	const sessionHostService = store.add(new SessionHostService(navigationServiceOf(sessionsServiceWithGridHost(mainHost)), options?.editorGroupsService ?? upcastPartial<IEditorGroupsService>({ getGroup: () => undefined })));
+	const sessionHostService = store.add(
+		new SessionHostService(
+			navigationServiceOf(sessionsServiceWithGridHost(mainHost)),
+			options?.editorGroupsService ?? upcastPartial<IEditorGroupsService>({ getGroup: () => undefined })
+		)
+	);
 	instantiationService.stub(ISessionHost, mainHost);
 	instantiationService.stub(ISessionHostService, sessionHostService);
 	return { mainHost, sessionHostService };
@@ -143,10 +163,15 @@ export function sessionHostServiceOf(store: Pick<DisposableStore, 'add'>, grid: 
 	const state = {
 		mainWindowActiveSession: grid.mainWindowActiveSession ?? grid.activeSession ?? constObservable(undefined),
 		visibleSessions: grid.gridShown ?? constObservable<readonly (TestShown | undefined)[]>([]),
-		windowSessions: grid.windowSessions ?? constObservable<readonly TestShown[]>([]),
+		windowSessions: grid.windowSessions ?? constObservable<readonly TestShown[]>([])
 	};
 	let nextChatWindowId = 1000;
-	const hostOf = (kind: SessionHostKind, parent: ISessionHost | undefined, shown: IObservable<TestShown | undefined>, windowId: number | undefined): ISessionHost => {
+	const hostOf = (
+		kind: SessionHostKind,
+		parent: ISessionHost | undefined,
+		shown: IObservable<TestShown | undefined>,
+		windowId: number | undefined
+	): ISessionHost => {
 		// A chat window shows the chat it is scoped to; other hosts the active chat of their session.
 		const chat = derived(reader => chatOfShown(shown.read(reader), reader));
 		return upcastPartial<ISessionHost>({
@@ -156,35 +181,44 @@ export function sessionHostServiceOf(store: Pick<DisposableStore, 'add'>, grid: 
 			session: derived(reader => sessionOfShown(shown.read(reader))),
 			chat,
 			chatResource: derived(reader => chat.read(reader)?.resource),
-			windowId: constObservable(windowId),
+			windowId: constObservable(windowId)
 		});
 	};
 	const mainHost = hostOf(SessionHostKind.MainWindow, undefined, state.mainWindowActiveSession, mainWindow.vscodeWindowId);
-	const service = store.add(new SessionHostService(navigationServiceOf(sessionsServiceWithGridHost(mainHost)), upcastPartial<IEditorGroupsService>({ getGroup: () => undefined })));
+	const service = store.add(
+		new SessionHostService(navigationServiceOf(sessionsServiceWithGridHost(mainHost)), upcastPartial<IEditorGroupsService>({ getGroup: () => undefined }))
+	);
 	const registered = store.add(new DisposableMap<TestShown>());
-	store.add(autorun(reader => {
-		const shown = new Map<TestShown, SessionHostKind>();
-		for (const session of state.visibleSessions.read(reader)) {
-			if (session) {
-				shown.set(session, SessionHostKind.Pane);
+	store.add(
+		autorun(reader => {
+			const shown = new Map<TestShown, SessionHostKind>();
+			for (const session of state.visibleSessions.read(reader)) {
+				if (session) {
+					shown.set(session, SessionHostKind.Pane);
+				}
 			}
-		}
-		for (const session of state.windowSessions.read(reader)) {
-			shown.set(session, SessionHostKind.ChatWindow);
-		}
-		for (const session of [...registered.keys()]) {
-			if (!shown.has(session)) {
-				registered.deleteAndDispose(session);
+			for (const session of state.windowSessions.read(reader)) {
+				shown.set(session, SessionHostKind.ChatWindow);
 			}
-		}
-		for (const [session, kind] of shown) {
-			if (!registered.has(session)) {
-				registered.set(session, service.registerHost(kind === SessionHostKind.Pane
-					? hostOf(kind, mainHost, constObservable(session), undefined)
-					: hostOf(kind, undefined, constObservable(session), nextChatWindowId++)));
+			for (const session of [...registered.keys()]) {
+				if (!shown.has(session)) {
+					registered.deleteAndDispose(session);
+				}
 			}
-		}
-	}));
+			for (const [session, kind] of shown) {
+				if (!registered.has(session)) {
+					registered.set(
+						session,
+						service.registerHost(
+							kind === SessionHostKind.Pane
+								? hostOf(kind, mainHost, constObservable(session), undefined)
+								: hostOf(kind, undefined, constObservable(session), nextChatWindowId++)
+						)
+					);
+				}
+			}
+		})
+	);
 	return service;
 }
 
@@ -193,7 +227,7 @@ export function focusedSessionHostServiceOf(shown: IObservable<TestShown | undef
 	const host = upcastPartial<ISessionHost>({
 		kind: SessionHostKind.MainWindow,
 		session: derived(reader => sessionOfShown(shown.read(reader))),
-		chat: derived(reader => chatOfShown(shown.read(reader), reader)),
+		chat: derived(reader => chatOfShown(shown.read(reader), reader))
 	});
 	return upcastPartial<IFocusedSessionHostService>({ focusedHost: constObservable(host), getFocusedHost: () => host });
 }
@@ -222,29 +256,41 @@ export function stubSessionHostsFromSessionsService(instantiationService: TestIn
 	const hostOf = (kind: SessionHostKind, shown: IObservable<TestShown | undefined>, windowId: number | undefined, parent?: ISessionHost): ISessionHost => {
 		const chat = derived(reader => chatOfShown(shown.read(reader), reader));
 		const session = derived(reader => sessionOfShown(shown.read(reader)));
-		return upcastPartial<ISessionHost>({ id: `${kind}:${windowId}:${hostIds++}`, kind, parent, session, chat, chatResource: derived(reader => chat.read(reader)?.resource), windowId: constObservable(windowId) });
+		return upcastPartial<ISessionHost>({
+			id: `${kind}:${windowId}:${hostIds++}`,
+			kind,
+			parent,
+			session,
+			chat,
+			chatResource: derived(reader => chat.read(reader)?.resource),
+			windowId: constObservable(windowId)
+		});
 	};
 	const mainHost = hostOf(SessionHostKind.MainWindow, sessionsService?.mainWindowActiveSession ?? activeSession, mainWindow.vscodeWindowId);
 	const panes = new Map<TestShown, ISessionHost>();
 	const chatWindows = new Map<TestShown, readonly [ISessionHost, ISessionHost]>();
 	let nextWindowId = 1000;
-	const readPanes = (reader: IReader | undefined) => (sessionsService?.gridShown?.read(reader) ?? []).filter(session => !!session).map(session => {
-		let host = panes.get(session!);
-		if (!host) {
-			host = hostOf(SessionHostKind.Pane, constObservable(session), mainWindow.vscodeWindowId, mainHost);
-			panes.set(session!, host);
-		}
-		return host;
-	});
-	const readChatWindows = (reader: IReader | undefined) => (sessionsService?.windowSessions?.read(reader) ?? []).map(session => {
-		let hosts = chatWindows.get(session);
-		if (!hosts) {
-			const windowHost = hostOf(SessionHostKind.ChatWindow, constObservable(session), nextWindowId++);
-			hosts = [windowHost, hostOf(SessionHostKind.Pane, constObservable(session), windowHost.windowId.get(), windowHost)];
-			chatWindows.set(session, hosts);
-		}
-		return hosts;
-	});
+	const readPanes = (reader: IReader | undefined) =>
+		(sessionsService?.gridShown?.read(reader) ?? [])
+			.filter(session => !!session)
+			.map(session => {
+				let host = panes.get(session!);
+				if (!host) {
+					host = hostOf(SessionHostKind.Pane, constObservable(session), mainWindow.vscodeWindowId, mainHost);
+					panes.set(session!, host);
+				}
+				return host;
+			});
+	const readChatWindows = (reader: IReader | undefined) =>
+		(sessionsService?.windowSessions?.read(reader) ?? []).map(session => {
+			let hosts = chatWindows.get(session);
+			if (!hosts) {
+				const windowHost = hostOf(SessionHostKind.ChatWindow, constObservable(session), nextWindowId++);
+				hosts = [windowHost, hostOf(SessionHostKind.Pane, constObservable(session), windowHost.windowId.get(), windowHost)];
+				chatWindows.set(session, hosts);
+			}
+			return hosts;
+		});
 	const readHosts = (reader: IReader | undefined) => [mainHost, ...readPanes(reader), ...readChatWindows(reader).flat()];
 	const isNestedIn = (host: ISessionHost, ancestor: ISessionHost) => {
 		for (let current = host.parent; current; current = current.parent) {
@@ -261,7 +307,8 @@ export function stubSessionHostsFromSessionsService(instantiationService: TestIn
 		getHostOfWindow: (windowId, reader) => readHosts(reader).find(host => !host.parent && host.windowId.read(reader) === windowId),
 		getHostOfChat: (chatResource, reader) => innermost(readHosts(reader).filter(host => isEqual(host.chatResource.read(reader), chatResource)))[0],
 		getHostsOfSession: (resource, reader) => innermost(readHosts(reader).filter(host => isEqual(host.session.read(reader)?.resource, resource))),
-		isShown: (resource, reader) => readHosts(reader).some(host => isEqual(host.session.read(reader)?.resource, resource) || isEqual(host.chatResource.read(reader), resource)),
+		isShown: (resource, reader) =>
+			readHosts(reader).some(host => isEqual(host.session.read(reader)?.resource, resource) || isEqual(host.chatResource.read(reader), resource))
 	});
 	const focusedHost = derived(reader => {
 		const active = activeSession.read(reader);
@@ -319,7 +366,7 @@ function paneOfShown(shown: TestShown | undefined, id: string, chat?: IChat): IS
 		chat: chat ? constObservable(chat) : view ? (view.activeChat ?? constObservable(undefined)) : constObservable(pane?.chat),
 		// A test's view of a session carries the pin and the tab strip of its pane.
 		sticky: (pane ?? view)?.sticky ?? constObservable(false),
-		tabs: pane ? pane.tabs : view && upcastPartial<ISessionPaneTabs>(view),
+		tabs: pane ? pane.tabs : view && upcastPartial<ISessionPaneTabs>(view)
 	});
 }
 
@@ -327,7 +374,11 @@ function paneOfShown(shown: TestShown | undefined, id: string, chat?: IChat): IS
  * A pane of the grid that shows `shown` and `chat`, the chat `shown` shows by default: a detached pane when `shown` is
  * detached (a view of a session scoped to one chat), else a slot; the new-session slot without a session.
  */
-export function testGridPane(shown: TestShown | undefined, chat: IChat | undefined = chatOfShown(shown, undefined), id = `pane:test:${paneHostIds++}`): ISessionGridPane {
+export function testGridPane(
+	shown: TestShown | undefined,
+	chat: IChat | undefined = chatOfShown(shown, undefined),
+	id = `pane:test:${paneHostIds++}`
+): ISessionGridPane {
 	return paneOfShown(shown, id, chat);
 }
 
@@ -337,14 +388,16 @@ export function testGridPane(shown: TestShown | undefined, chat: IChat | undefin
  */
 export function testGridPanes(shown: IObservable<readonly (TestShown | undefined)[]>): IObservable<readonly ISessionGridPane[]> {
 	const panes = new Map<TestShown | undefined, ISessionGridPane>();
-	return derived(reader => shown.read(reader).map(entry => {
-		let pane = panes.get(entry);
-		if (!pane) {
-			pane = paneOfShown(entry, `pane:test:${paneHostIds++}`);
-			panes.set(entry, pane);
-		}
-		return pane;
-	}));
+	return derived(reader =>
+		shown.read(reader).map(entry => {
+			let pane = panes.get(entry);
+			if (!pane) {
+				pane = paneOfShown(entry, `pane:test:${paneHostIds++}`);
+				panes.set(entry, pane);
+			}
+			return pane;
+		})
+	);
 }
 
 /**
@@ -353,7 +406,10 @@ export function testGridPanes(shown: IObservable<readonly (TestShown | undefined
  * take it for the pane of `session` and `view`; else, as a chat editor's, for no pane. Keeps the other lookups of the
  * services the test stubbed, and stubs them when it did not. Returns the arguments the pane's menus pass.
  */
-export function stubPaneHost(instantiationService: TestInstantiationService, options: { readonly grid: boolean; readonly session: TestShown | undefined; readonly view?: ISessionView; readonly chat?: IChat }): unknown[] {
+export function stubPaneHost(
+	instantiationService: TestInstantiationService,
+	options: { readonly grid: boolean; readonly session: TestShown | undefined; readonly view?: ISessionView; readonly chat?: IChat }
+): unknown[] {
 	const id = `pane:test:${paneHostIds++}`;
 	// Partial session fakes may have no active chat.
 	const shown = options.chat ?? chatOfShown(options.session, undefined);
@@ -364,7 +420,7 @@ export function stubPaneHost(instantiationService: TestInstantiationService, opt
 		session: constObservable(session),
 		chat: constObservable(shown),
 		chatResource: constObservable(shown?.resource),
-		commandContext: { sessionHostId: id },
+		commandContext: { sessionHostId: id }
 	});
 	const existing = <T>(service: ServiceIdentifier<T>): T | undefined => {
 		try {
@@ -378,13 +434,13 @@ export function stubPaneHost(instantiationService: TestInstantiationService, opt
 		const current = existing(service);
 		instantiationService.stub(service, Object.assign(Object.create(current ?? null), members(current)));
 	};
-	extend(ISessionHostService, current => ({ getHost: candidate => candidate === id ? host : current?.getHost?.(candidate) }));
+	extend(ISessionHostService, current => ({ getHost: candidate => (candidate === id ? host : current?.getHost?.(candidate)) }));
 	const pane = options.grid ? testGridPane(options.session, shown, id) : undefined;
 	extend(ISessionsService, current => ({
-		getPaneOfHost: (candidate, reader) => candidate === host ? pane : current?.getPaneOfHost?.(candidate, reader),
+		getPaneOfHost: (candidate, reader) => (candidate === host ? pane : current?.getPaneOfHost?.(candidate, reader))
 	}));
 	extend(ISessionsPartService, current => ({
-		getSessionViewOfHost: candidate => candidate === host ? (options.grid ? options.view : undefined) : current?.getSessionViewOfHost?.(candidate),
+		getSessionViewOfHost: candidate => (candidate === host ? (options.grid ? options.view : undefined) : current?.getSessionViewOfHost?.(candidate))
 	}));
 	return [session, options.chat, host.commandContext];
 }
@@ -399,7 +455,11 @@ const contentsOfFakes = new WeakMap<LegacyFakePaneState, ISessionPaneContent>();
 export function testPaneContentOf(session: LegacyFakePaneState, close: () => void): ISessionPaneContent {
 	let content = contentsOfFakes.get(session);
 	if (!content) {
-		const state = upcastPartial<IPaneViewState>({ sticky: session.sticky, tabs: upcastPartial<ISessionPaneTabs>(session), isDetached: !!session.detachedChat });
+		const state = upcastPartial<IPaneViewState>({
+			sticky: session.sticky,
+			tabs: upcastPartial<ISessionPaneTabs>(session),
+			isDetached: !!session.detachedChat
+		});
 		content = upcastPartial<ISessionPaneContent>({ session, chat: session.activeChat ?? session.mainChat, state, close });
 		contentsOfFakes.set(session, content);
 	}
@@ -408,7 +468,13 @@ export function testPaneContentOf(session: LegacyFakePaneState, close: () => voi
 
 /** The navigation of the Agents window over `sessionsService`, with a grid that shows no session view. */
 export function navigationServiceOf(sessionsService: ISessionsService): SessionsServiceNavigationService {
-	return new SessionsServiceNavigationService(sessionsService, upcastPartial<ISessionsPartService>({ getActiveSessionView: () => undefined }), upcastPartial<ISessionsManagementService>({}), upcastPartial<INewSessionComposerService>({}), upcastPartial<ICommandService>({}));
+	return new SessionsServiceNavigationService(
+		sessionsService,
+		upcastPartial<ISessionsPartService>({ getActiveSessionView: () => undefined }),
+		upcastPartial<ISessionsManagementService>({}),
+		upcastPartial<INewSessionComposerService>({}),
+		upcastPartial<ICommandService>({})
+	);
 }
 
 /** Stubs `service` as the window's {@link ISessionsService} and its navigation, as the Agents window registers both. */

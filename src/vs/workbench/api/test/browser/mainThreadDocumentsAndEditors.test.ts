@@ -44,7 +44,6 @@ import { TestTreeSitterLibraryService } from '../../../../editor/test/common/ser
 import { URI } from '../../../../base/common/uri.js';
 
 suite('MainThreadDocumentsAndEditors', () => {
-
 	let disposables: DisposableStore;
 
 	let modelService: ModelService;
@@ -62,9 +61,7 @@ suite('MainThreadDocumentsAndEditors', () => {
 	function myCreateTestCodeEditor(model: ITextModel | undefined): ITestCodeEditor {
 		return createTestCodeEditor(model, {
 			hasTextFocus: false,
-			serviceCollection: new ServiceCollection(
-				[ICodeEditorService, codeEditorService]
-			)
+			serviceCollection: new ServiceCollection([ICodeEditorService, codeEditorService])
 		});
 	}
 
@@ -89,15 +86,12 @@ suite('MainThreadDocumentsAndEditors', () => {
 		instantiationService.set(ILanguageConfigurationService, new TestLanguageConfigurationService());
 		instantiationService.set(ITreeSitterLibraryService, new TestTreeSitterLibraryService());
 		instantiationService.set(IUndoRedoService, undoRedoService);
-		modelService = new ModelService(
-			configService,
-			new TestTextResourcePropertiesService(configService),
-			undoRedoService,
-			instantiationService
-		);
+		modelService = new ModelService(configService, new TestTextResourcePropertiesService(configService), undoRedoService, instantiationService);
 		codeEditorService = new TestCodeEditorService(themeService);
-		textFileService = new class extends mock<ITextFileService>() {
-			override isDirty() { return false; }
+		textFileService = new (class extends mock<ITextFileService>() {
+			override isDirty() {
+				return false;
+			}
 			// eslint-disable-next-line local/code-no-any-casts
 			override files = <any>{
 				onDidSave: Event.None,
@@ -111,59 +105,71 @@ suite('MainThreadDocumentsAndEditors', () => {
 			override untitled = <any>{
 				onDidChangeEncoding: Event.None
 			};
-			override getEncoding() { return 'utf8'; }
-		};
+			override getEncoding() {
+				return 'utf8';
+			}
+		})();
 		const workbenchEditorService = disposables.add(new TestEditorService());
 		const editorGroupService = new TestEditorGroupsService();
 
-		const fileService = new class extends mock<IFileService>() {
+		const fileService = new (class extends mock<IFileService>() {
 			override onDidRunOperation = Event.None;
 			override onDidChangeFileSystemProviderCapabilities = onDidChangeFileSystemProviderCapabilities.event;
 			override onDidChangeFileSystemProviderRegistrations = Event.None;
-		};
-		const filesConfigurationService = new class extends mock<IFilesConfigurationService>() {
+		})();
+		const filesConfigurationService = new (class extends mock<IFilesConfigurationService>() {
 			override onDidChangeReadonly = onDidChangeFilesConfigReadonly.event;
-			override isReadonly(resource: URI) { return readonlyByUri.get(resource.toString()) ?? false; }
-		};
+			override isReadonly(resource: URI) {
+				return readonlyByUri.get(resource.toString()) ?? false;
+			}
+		})();
 
-		mainThreadDocumentsAndEditors = disposables.add(new MainThreadDocumentsAndEditors(
-			SingleProxyRPCProtocol({
-				$acceptDocumentsAndEditorsDelta: (delta: IDocumentsAndEditorsDelta) => { deltas.push(delta); },
-				$acceptReadonlyStateChanged: (uri: URI, isReadonly: boolean) => { readonlyChanges.push({ uri: URI.revive(uri).toString(), isReadonly }); },
-				$acceptEditorDiffInformation: (id: string, diffInformation: ITextEditorDiffInformation | undefined) => { },
-				$acceptEditorPropertiesChanged: () => { propertyChanges++; }
-			}),
-			modelService,
-			textFileService,
-			workbenchEditorService,
-			codeEditorService,
-			fileService,
-			null!,
-			editorGroupService,
-			new class extends mock<IPaneCompositePartService>() implements IPaneCompositePartService {
-				override onDidPaneCompositeOpen = Event.None;
-				override onDidPaneCompositeClose = Event.None;
-				override getActivePaneComposite() {
-					return undefined;
-				}
-			},
-			TestEnvironmentService,
-			new TestWorkingCopyFileService(),
-			new UriIdentityService(fileService),
-			new class extends mock<IClipboardService>() {
-				override readText() {
-					return Promise.resolve('clipboard_contents');
-				}
-			},
-			new TestPathService(),
-			new TestConfigurationService(),
-			new class extends mock<IQuickDiffModelService>() {
-				override createQuickDiffModelReference() {
-					return undefined;
-				}
-			},
-			filesConfigurationService
-		));
+		mainThreadDocumentsAndEditors = disposables.add(
+			new MainThreadDocumentsAndEditors(
+				SingleProxyRPCProtocol({
+					$acceptDocumentsAndEditorsDelta: (delta: IDocumentsAndEditorsDelta) => {
+						deltas.push(delta);
+					},
+					$acceptReadonlyStateChanged: (uri: URI, isReadonly: boolean) => {
+						readonlyChanges.push({ uri: URI.revive(uri).toString(), isReadonly });
+					},
+					$acceptEditorDiffInformation: (id: string, diffInformation: ITextEditorDiffInformation | undefined) => {},
+					$acceptEditorPropertiesChanged: () => {
+						propertyChanges++;
+					}
+				}),
+				modelService,
+				textFileService,
+				workbenchEditorService,
+				codeEditorService,
+				fileService,
+				null!,
+				editorGroupService,
+				new (class extends mock<IPaneCompositePartService>() implements IPaneCompositePartService {
+					override onDidPaneCompositeOpen = Event.None;
+					override onDidPaneCompositeClose = Event.None;
+					override getActivePaneComposite() {
+						return undefined;
+					}
+				})(),
+				TestEnvironmentService,
+				new TestWorkingCopyFileService(),
+				new UriIdentityService(fileService),
+				new (class extends mock<IClipboardService>() {
+					override readText() {
+						return Promise.resolve('clipboard_contents');
+					}
+				})(),
+				new TestPathService(),
+				new TestConfigurationService(),
+				new (class extends mock<IQuickDiffModelService>() {
+					override createQuickDiffModelReference() {
+						return undefined;
+					}
+				})(),
+				filesConfigurationService
+			)
+		);
 	});
 
 	teardown(() => {
@@ -194,15 +200,19 @@ suite('MainThreadDocumentsAndEditors', () => {
 
 		model.dispose();
 
-		assert.deepStrictEqual(deltas.map(delta => ({ ...delta, removedDocuments: delta.removedDocuments?.map(uri => URI.revive(uri).toString()) })), [
-			{ removedDocuments: [model.uri.toString()] }
-		]);
+		assert.deepStrictEqual(
+			deltas.map(delta => ({ ...delta, removedDocuments: delta.removedDocuments?.map(uri => URI.revive(uri).toString()) })),
+			[{ removedDocuments: [model.uri.toString()] }]
+		);
 	});
 
 	test('ignore huge model', function () {
-
 		const oldLimit = TextModel._MODEL_SYNC_LIMIT;
-		store.add(toDisposable(() => { TextModel._MODEL_SYNC_LIMIT = oldLimit; }));
+		store.add(
+			toDisposable(() => {
+				TextModel._MODEL_SYNC_LIMIT = oldLimit;
+			})
+		);
 		const largeModelString = 'abc'.repeat(1024);
 		TextModel._MODEL_SYNC_LIMIT = largeModelString.length / 2;
 
@@ -220,9 +230,12 @@ suite('MainThreadDocumentsAndEditors', () => {
 	});
 
 	test('ignore huge model from editor', function () {
-
 		const oldLimit = TextModel._MODEL_SYNC_LIMIT;
-		store.add(toDisposable(() => { TextModel._MODEL_SYNC_LIMIT = oldLimit; }));
+		store.add(
+			toDisposable(() => {
+				TextModel._MODEL_SYNC_LIMIT = oldLimit;
+			})
+		);
 		const largeModelString = 'abc'.repeat(1024);
 		TextModel._MODEL_SYNC_LIMIT = largeModelString.length / 2;
 
@@ -299,23 +312,27 @@ suite('MainThreadDocumentsAndEditors', () => {
 		const editor = myCreateTestCodeEditor(model);
 		const editorId = `${editor.getId()},${model.id}`;
 
-		disposables.add(codeEditorService.onCodeEditorRemove((editorToRemove) => {
-			removedEditorEventsFromService.push(editorToRemove.getId());
-		}));
-		disposables.add(editor.onDidDispose(() => {
-			removedViaEditorDispose.push(editor.getId());
-		}));
+		disposables.add(
+			codeEditorService.onCodeEditorRemove(editorToRemove => {
+				removedEditorEventsFromService.push(editorToRemove.getId());
+			})
+		);
+		disposables.add(
+			editor.onDidDispose(() => {
+				removedViaEditorDispose.push(editor.getId());
+			})
+		);
 
 		assert.strictEqual(deltas.length, 2);
 
-		const addedDocumentDelta = deltas.find((delta) => delta.addedDocuments?.length === 1);
+		const addedDocumentDelta = deltas.find(delta => delta.addedDocuments?.length === 1);
 		assert.ok(addedDocumentDelta);
 		assert.strictEqual(URI.revive(addedDocumentDelta.addedDocuments![0].uri).toString(), model.uri.toString());
 		assert.strictEqual(addedDocumentDelta.addedEditors, undefined);
 		assert.strictEqual(addedDocumentDelta.removedEditors, undefined);
 		assert.strictEqual(addedDocumentDelta.removedDocuments, undefined);
 
-		const addedEditorDelta = deltas.find((delta) => delta.addedEditors?.some((editorDto) => editorDto.id === editorId));
+		const addedEditorDelta = deltas.find(delta => delta.addedEditors?.some(editorDto => editorDto.id === editorId));
 		assert.ok(addedEditorDelta);
 		assert.strictEqual(mainThreadDocumentsAndEditors.getIdOfCodeEditor(editor), editorId);
 		assert.strictEqual(addedEditorDelta.addedEditors?.length, 1);
@@ -326,7 +343,7 @@ suite('MainThreadDocumentsAndEditors', () => {
 
 		assert.deepStrictEqual(removedViaEditorDispose, [editor.getId()]);
 		assert.deepStrictEqual(removedEditorEventsFromService, [editor.getId()]);
-		const removedEditorDelta = deltas.find((delta) => delta.removedEditors?.includes(editorId));
+		const removedEditorDelta = deltas.find(delta => delta.removedEditors?.includes(editorId));
 		assert.ok(removedEditorDelta);
 		assert.deepStrictEqual(removedEditorDelta.removedEditors, [editorId]);
 		assert.strictEqual(removedEditorDelta.removedDocuments, undefined);
@@ -336,9 +353,12 @@ suite('MainThreadDocumentsAndEditors', () => {
 
 		model.dispose();
 
-		const removedDocumentDelta = deltas.find((delta) => delta.removedDocuments?.some((uri) => URI.revive(uri).toString() === model.uri.toString()));
+		const removedDocumentDelta = deltas.find(delta => delta.removedDocuments?.some(uri => URI.revive(uri).toString() === model.uri.toString()));
 		assert.ok(removedDocumentDelta);
-		assert.deepStrictEqual(removedDocumentDelta.removedDocuments?.map((uri) => URI.revive(uri).toString()), [model.uri.toString()]);
+		assert.deepStrictEqual(
+			removedDocumentDelta.removedDocuments?.map(uri => URI.revive(uri).toString()),
+			[model.uri.toString()]
+		);
 	});
 
 	test('editor with dispos-ed/-ing model', () => {
@@ -427,7 +447,7 @@ suite('MainThreadDocumentsAndEditors', () => {
 		assert.deepStrictEqual(readonlyChanges, [
 			{ uri: uri.toString(), isReadonly: false },
 			{ uri: uri.toString(), isReadonly: true },
-			{ uri: uri.toString(), isReadonly: false },
+			{ uri: uri.toString(), isReadonly: false }
 		]);
 	});
 });

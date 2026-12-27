@@ -13,9 +13,10 @@ import '../../browser/widget/chatContentParts/media/chatPlanReview.css';
 
 /** Focus styles only match while the document has focus, so give the test's web contents real focus. */
 async function setWebContentsFocus(focused: boolean): Promise<void> {
-	const changed = mainWindow.document.hasFocus() === focused
-		? undefined
-		: new Promise<void>(resolve => mainWindow.addEventListener(focused ? dom.EventType.FOCUS : dom.EventType.BLUR, () => resolve(), { once: true }));
+	const changed =
+		mainWindow.document.hasFocus() === focused
+			? undefined
+			: new Promise<void>(resolve => mainWindow.addEventListener(focused ? dom.EventType.FOCUS : dom.EventType.BLUR, () => resolve(), { once: true }));
 	await ipcRenderer.invoke('vscode:test-set-web-contents-focus', focused);
 	await changed;
 }
@@ -25,7 +26,7 @@ suite('ChatPlanReviewPart - focused suggestion', () => {
 
 	setup(() => setWebContentsFocus(true));
 
-	test('a suggested action\'s keyboard focus does not look like its suggestion marker', () => {
+	test(`a suggested action's keyboard focus does not look like its suggestion marker`, () => {
 		const root = dom.append(mainWindow.document.body, dom.$('.monaco-workbench'));
 		root.style.setProperty('--vscode-focusBorder', '#007fd4');
 		store.add(toDisposable(() => root.remove()));
@@ -39,6 +40,9 @@ suite('ChatPlanReviewPart - focused suggestion', () => {
 		button.focus();
 		const buttonFocused = outline(button);
 		primary.focus();
-		assert.deepStrictEqual({ unfocused, focused: [buttonFocused, outline(split), outline(primary)] }, { unfocused: ['dashed', 'dashed'], focused: ['solid', 'none', 'solid'] });
+		assert.deepStrictEqual(
+			{ unfocused, focused: [buttonFocused, outline(split), outline(primary)] },
+			{ unfocused: ['dashed', 'dashed'], focused: ['solid', 'none', 'solid'] }
+		);
 	});
 });

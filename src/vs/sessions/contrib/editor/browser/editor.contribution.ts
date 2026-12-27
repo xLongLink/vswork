@@ -9,7 +9,14 @@ import './media/editorBreadcrumbs.css';
 import './media/editorHeader.css';
 import '../../../../workbench/services/themes/browser/modernTabColorCustomizations.js';
 import './diffEditor.sessions.contribution.js';
-import { NewBrowserTabAction, NewChangesTabAction, NewFileTabAction, NewSearchTabAction, OpenBrowserAction, registerSessionActivityBarTabEntries } from './addTabActions.js';
+import {
+	NewBrowserTabAction,
+	NewChangesTabAction,
+	NewFileTabAction,
+	NewSearchTabAction,
+	OpenBrowserAction,
+	registerSessionActivityBarTabEntries
+} from './addTabActions.js';
 import { localize2 } from '../../../../nls.js';
 import { Codicon } from '../../../../base/common/codicons.js';
 import { KeyCode, KeyMod } from '../../../../base/common/keyCodes.js';
@@ -23,7 +30,15 @@ import { ICommandService } from '../../../../platform/commands/common/commands.j
 import { ContextKeyExpr } from '../../../../platform/contextkey/common/contextkey.js';
 import { canMoveModalEditorToEditorArea } from '../../../../platform/editor/common/editor.js';
 import { KeybindingWeight } from '../../../../platform/keybinding/common/keybindingsRegistry.js';
-import { ActiveEditorContext, EditorPartModalCanMoveToEditorAreaContext, EditorPartModalContext, IsAuxiliaryWindowContext, IsSessionsWindowContext, IsTopRightEditorGroupContext, MainEditorAreaVisibleContext } from '../../../../workbench/common/contextkeys.js';
+import {
+	ActiveEditorContext,
+	EditorPartModalCanMoveToEditorAreaContext,
+	EditorPartModalContext,
+	IsAuxiliaryWindowContext,
+	IsSessionsWindowContext,
+	IsTopRightEditorGroupContext,
+	MainEditorAreaVisibleContext
+} from '../../../../workbench/common/contextkeys.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
 import { Menus } from '../../../../workbench/contrib/sessions/browser/menus.js';
 import { IAgentWorkbenchLayoutService } from '../../../browser/workbench.js';
@@ -55,36 +70,40 @@ import { IChangesViewService } from '../../../../workbench/contrib/sessions/comm
 const terminalPanelHiddenForMaximizedEditor = new WeakSet<IAgentWorkbenchLayoutService>();
 
 export class SessionsTabStyleContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.tabStyle';
 
 	constructor(
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IWorkbenchLayoutService private readonly layoutService: IWorkbenchLayoutService,
-		@IAuxiliaryWindowService private readonly auxiliaryWindowService: IAuxiliaryWindowService,
+		@IAuxiliaryWindowService private readonly auxiliaryWindowService: IAuxiliaryWindowService
 	) {
 		super();
 		for (const container of this.layoutService.containers) {
 			this.applyTo(container);
 		}
 		this._register(this.layoutService.onDidAddContainer(({ container }) => this.applyTo(container)));
-		this._register(this.configurationService.onDidChangeConfiguration(e => {
-			if (e.affectsConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE)) {
-				for (const container of this.layoutService.containers) {
-					this.applyTo(container);
-				}
-				this.layoutService.layout();
-				for (const container of this.layoutService.containers) {
-					if (container !== this.layoutService.mainContainer) {
-						this.auxiliaryWindowService.getWindow(getWindow(container).vscodeWindowId)?.layout();
+		this._register(
+			this.configurationService.onDidChangeConfiguration(e => {
+				if (e.affectsConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE)) {
+					for (const container of this.layoutService.containers) {
+						this.applyTo(container);
+					}
+					this.layoutService.layout();
+					for (const container of this.layoutService.containers) {
+						if (container !== this.layoutService.mainContainer) {
+							this.auxiliaryWindowService.getWindow(getWindow(container).vscodeWindowId)?.layout();
+						}
 					}
 				}
-			}
-		}));
+			})
+		);
 	}
 
 	private applyTo(container: HTMLElement): void {
-		container.classList.toggle(CONNECTED_EDITOR_TABS_CLASS, this.configurationService.getValue<ModernUIEditorTabStyle>(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE) === ModernUIEditorTabStyle.Connected);
+		container.classList.toggle(
+			CONNECTED_EDITOR_TABS_CLASS,
+			this.configurationService.getValue<ModernUIEditorTabStyle>(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE) === ModernUIEditorTabStyle.Connected
+		);
 	}
 
 	override dispose(): void {
@@ -100,10 +119,7 @@ registerWorkbenchContribution2(SessionsTabStyleContribution.ID, SessionsTabStyle
 const desktopDetailPanel = DesktopLayoutContext;
 const mobileLayout = desktopDetailPanel.negate();
 
-const editorTitleActionsWhen = ContextKeyExpr.and(
-	IsSessionsWindowContext,
-	IsAuxiliaryWindowContext.toNegated(),
-	IsTopRightEditorGroupContext);
+const editorTitleActionsWhen = ContextKeyExpr.and(IsSessionsWindowContext, IsAuxiliaryWindowContext.toNegated(), IsTopRightEditorGroupContext);
 // Maximize/restore renders before Toggle Details in the editor-title layout cluster.
 // Hide/Show Editor remain registered but are hidden from the menu.
 const desktopLayoutMaximizeOrder = 9;
@@ -117,15 +133,13 @@ const desktopMaximizeKeybindingWhen = ContextKeyExpr.and(
 	IsSessionsWindowContext,
 	IsAuxiliaryWindowContext.toNegated(),
 	desktopDetailPanel,
-	MainEditorAreaVisibleContext);
+	MainEditorAreaVisibleContext
+);
 
 class DesktopAddTabContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.desktopAddTab';
 
-	constructor(
-		@IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService,
-	) {
+	constructor(@IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService) {
 		super();
 
 		if (layoutService.agentWorkbenchLayout !== AgentWorkbenchLayout.Desktop) {
@@ -149,7 +163,7 @@ class MaximizeMainEditorPartAction extends Action2 {
 	constructor() {
 		super({
 			id: MaximizeMainEditorPartAction.ID,
-			title: localize2('maximizeMainEditorPart', "Maximize Editor Area"),
+			title: localize2('maximizeMainEditorPart', 'Maximize Editor Area'),
 			icon: Codicon.screenFull,
 			f1: false,
 			keybinding: {
@@ -194,7 +208,7 @@ class RestoreMainEditorPartAction extends Action2 {
 	constructor() {
 		super({
 			id: RestoreMainEditorPartAction.ID,
-			title: localize2('restoreMainEditorPart', "Restore Editor Area"),
+			title: localize2('restoreMainEditorPart', 'Restore Editor Area'),
 			icon: Codicon.screenNormal,
 			f1: false,
 			toggled: EditorMaximizedContext,
@@ -234,7 +248,7 @@ class HideMainEditorPartAction extends Action2 {
 	constructor() {
 		super({
 			id: HideMainEditorPartAction.ID,
-			title: localize2('hideMainEditorPart', "Hide Editor"),
+			title: localize2('hideMainEditorPart', 'Hide Editor'),
 			icon: Codicon.rightPanelHide,
 			f1: false,
 			menu: {
@@ -266,7 +280,7 @@ class ShowMainEditorPartAction extends Action2 {
 	constructor() {
 		super({
 			id: ShowMainEditorPartAction.ID,
-			title: localize2('showMainEditorPart', "Show Editor"),
+			title: localize2('showMainEditorPart', 'Show Editor'),
 			icon: Codicon.rightPanelShow,
 			f1: false,
 			menu: {
@@ -298,7 +312,7 @@ export class OpenModalEditorInEditorAction extends Action2 {
 	constructor() {
 		super({
 			id: OpenModalEditorInEditorAction.ID,
-			title: localize2('openModalEditorInEditor', "Open in Editor Area"),
+			title: localize2('openModalEditorInEditor', 'Open in Editor Area'),
 			icon: Codicon.openInWindow,
 			f1: false,
 			// The editor area is not rendered while a custom view replaces the sessions grid.
@@ -307,10 +321,7 @@ export class OpenModalEditorInEditorAction extends Action2 {
 				id: MenuId.ModalEditorTitle,
 				group: 'navigation',
 				order: 98,
-				when: ContextKeyExpr.and(
-					IsSessionsWindowContext,
-					EditorPartModalContext,
-					EditorPartModalCanMoveToEditorAreaContext)
+				when: ContextKeyExpr.and(IsSessionsWindowContext, EditorPartModalContext, EditorPartModalCanMoveToEditorAreaContext)
 			}
 		});
 	}
@@ -355,10 +366,12 @@ export class OpenModalEditorInEditorAction extends Action2 {
 			const changes = changesViewService.activeSessionChangesObs.get();
 			const primaryResource = EditorResourceAccessor.getCanonicalUri(activeGroup.activeEditor, { supportSideBySide: SideBySideEditor.PRIMARY });
 			const secondaryResource = EditorResourceAccessor.getCanonicalUri(activeGroup.activeEditor, { supportSideBySide: SideBySideEditor.SECONDARY });
-			const currentChange = changes?.find(change =>
-				(primaryResource && isChangesFileResource(change, primaryResource))
-				|| (secondaryResource && isChangesFileResource(change, secondaryResource))
-			) ?? (changes && navigation.current < changes.length ? changes[navigation.current] : undefined);
+			const currentChange =
+				changes?.find(
+					change =>
+						(primaryResource && isChangesFileResource(change, primaryResource)) ||
+						(secondaryResource && isChangesFileResource(change, secondaryResource))
+				) ?? (changes && navigation.current < changes.length ? changes[navigation.current] : undefined);
 
 			if (currentChange) {
 				// Reopen multi-file diff editor for the current file
@@ -404,22 +417,25 @@ class AddFileAsContextAction extends Action2 {
 
 		super({
 			id: AddFileAsContextAction.ID,
-			title: localize2('addFileAsContext', "Add File as Context"),
+			title: localize2('addFileAsContext', 'Add File as Context'),
 			category: SessionsCategories.Sessions,
 			icon: Codicon.attach,
 			f1: true,
 			precondition,
-			menu: [{
-				id: Menus.SessionsEditorTitle,
-				group: 'navigation',
-				order: 100000,
-				when: ContextKeyExpr.and(precondition, desktopDetailPanel)
-			}, {
-				id: MenuId.EditorTitle,
-				group: 'navigation',
-				order: 100000, // towards the far right, mirroring Split Editor Right in the regular window
-				when: ContextKeyExpr.and(precondition, mobileLayout)
-			}]
+			menu: [
+				{
+					id: Menus.SessionsEditorTitle,
+					group: 'navigation',
+					order: 100000,
+					when: ContextKeyExpr.and(precondition, desktopDetailPanel)
+				},
+				{
+					id: MenuId.EditorTitle,
+					group: 'navigation',
+					order: 100000, // towards the far right, mirroring Split Editor Right in the regular window
+					when: ContextKeyExpr.and(precondition, mobileLayout)
+				}
+			]
 		});
 	}
 
@@ -447,7 +463,6 @@ registerAction2(AddFileAsContextAction);
  * so they are not lost in the desktop layout. See `LAYOUT.md` for details.
  */
 export class EditorTitleMenuBridgeContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.sessions.editorTitleMenuBridge';
 
 	// Extension submenus are registered with a `MenuId.for('api:<id>')` id (see the
@@ -456,9 +471,7 @@ export class EditorTitleMenuBridgeContribution extends Disposable implements IWo
 
 	private readonly _mirrored = this._register(new DisposableStore());
 
-	constructor(
-		@IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService,
-	) {
+	constructor(@IAgentWorkbenchLayoutService layoutService: IAgentWorkbenchLayoutService) {
 		super();
 
 		if (layoutService.agentWorkbenchLayout !== AgentWorkbenchLayout.Desktop) {
@@ -466,11 +479,13 @@ export class EditorTitleMenuBridgeContribution extends Disposable implements IWo
 		}
 
 		this._sync();
-		this._register(MenuRegistry.onDidChangeMenu(e => {
-			if (e.has(MenuId.EditorTitle)) {
-				this._sync();
-			}
-		}));
+		this._register(
+			MenuRegistry.onDidChangeMenu(e => {
+				if (e.has(MenuId.EditorTitle)) {
+					this._sync();
+				}
+			})
+		);
 	}
 
 	private _sync(): void {

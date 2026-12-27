@@ -30,35 +30,40 @@ suite('ChatTurnPillsContentPart', () => {
 			getChangesForRequest: () => diffs,
 			getFileEditsForRequest: () => undefined,
 			getChangeStatsForRequest: () => undefined,
-			openChangesForRequest: () => { },
+			openChangesForRequest: () => {}
 		});
 
 		const content: IChatTurnPillsPart = {
 			kind: 'turnPills',
 			requestId: 'request',
 			sessionResource: URI.parse('vscode-chat-session://agent-host/session'),
-			isLastTurn: true,
+			isLastTurn: true
 		};
-		const part = store.add(instantiationService.createInstance(
-			ChatTurnPillsContentPart,
-			content,
-			{} as IChatContentPartRenderContext,
-			store.add(instantiationService.createInstance(ChangesSummaryFileListPool, undefined)),
-			{ open: false },
-		));
+		const part = store.add(
+			instantiationService.createInstance(
+				ChatTurnPillsContentPart,
+				content,
+				{} as IChatContentPartRenderContext,
+				store.add(instantiationService.createInstance(ChangesSummaryFileListPool, undefined)),
+				{ open: false }
+			)
+		);
 
 		const readState = () => ({
 			hidden: part.domNode.hidden,
 			files: part.domNode.querySelector('.chat-file-changes-label')?.textContent,
 			additions: part.domNode.querySelector('.insertions')?.textContent,
-			deletions: part.domNode.querySelector('.deletions')?.textContent,
+			deletions: part.domNode.querySelector('.deletions')?.textContent
 		});
 		const states = [readState()];
 
-		diffs.set([
-			{ ...emptySessionEntryDiff(URI.file('/file1.ts'), URI.file('/file1.ts')), added: 5, removed: 2 },
-			{ ...emptySessionEntryDiff(URI.file('/file2.ts'), URI.file('/file2.ts')), added: 3, removed: 1 },
-		], undefined);
+		diffs.set(
+			[
+				{ ...emptySessionEntryDiff(URI.file('/file1.ts'), URI.file('/file1.ts')), added: 5, removed: 2 },
+				{ ...emptySessionEntryDiff(URI.file('/file2.ts'), URI.file('/file2.ts')), added: 3, removed: 1 }
+			],
+			undefined
+		);
 		states.push(readState());
 
 		// The changeset recompute at turn end briefly reports no files.
@@ -71,7 +76,7 @@ suite('ChatTurnPillsContentPart', () => {
 			{ hidden: true, files: '0 files changed', additions: '+0', deletions: '-0' },
 			{ hidden: false, files: '2 files changed', additions: '+8', deletions: '-3' },
 			{ hidden: false, files: '2 files changed', additions: '+8', deletions: '-3' },
-			{ hidden: true, files: '0 files changed', additions: '+0', deletions: '-0' },
+			{ hidden: true, files: '0 files changed', additions: '+0', deletions: '-0' }
 		]);
 	});
 
@@ -81,28 +86,31 @@ suite('ChatTurnPillsContentPart', () => {
 		instantiationService.stub(IChatResponseFileChangesService, {
 			_serviceBrand: undefined,
 			registerProvider: () => Disposable.None,
-			getChangesForRequest: () => observableValue('fallbackTurnChanges', [
-				{ ...emptySessionEntryDiff(URI.file('/outside.md'), URI.file('/outside.md')), added: 100, removed: 50 },
-			]),
+			getChangesForRequest: () =>
+				observableValue('fallbackTurnChanges', [
+					{ ...emptySessionEntryDiff(URI.file('/outside.md'), URI.file('/outside.md')), added: 100, removed: 50 }
+				]),
 			getFileEditsForRequest: () => {
 				throw new Error('outside-workspace file edits must not be rendered');
 			},
 			getChangeStatsForRequest: () => stats,
-			openChangesForRequest: () => { },
+			openChangesForRequest: () => {}
 		});
 
-		const part = store.add(instantiationService.createInstance(
-			ChatTurnPillsContentPart,
-			{
-				kind: 'turnPills',
-				requestId: 'request',
-				sessionResource: URI.parse('vscode-chat-session://agent-host/session'),
-				isLastTurn: true,
-			},
-			{} as IChatContentPartRenderContext,
-			store.add(instantiationService.createInstance(ChangesSummaryFileListPool, undefined)),
-			{ open: false },
-		));
+		const part = store.add(
+			instantiationService.createInstance(
+				ChatTurnPillsContentPart,
+				{
+					kind: 'turnPills',
+					requestId: 'request',
+					sessionResource: URI.parse('vscode-chat-session://agent-host/session'),
+					isLastTurn: true
+				},
+				{} as IChatContentPartRenderContext,
+				store.add(instantiationService.createInstance(ChangesSummaryFileListPool, undefined)),
+				{ open: false }
+			)
+		);
 
 		const readState = () => ({
 			hidden: part.domNode.hidden,
@@ -111,31 +119,34 @@ suite('ChatTurnPillsContentPart', () => {
 			deletions: part.domNode.querySelector('.deletions')?.textContent,
 			ariaLabel: part.domNode.querySelector('.chat-file-changes-counts')?.getAttribute('aria-label'),
 			hasDisclosure: part.domNode.querySelector('details') !== null,
-			hasPreview: part.domNode.querySelector('.chat-turn-preview') !== null,
+			hasPreview: part.domNode.querySelector('.chat-turn-preview') !== null
 		});
 		const before = readState();
 		stats.set({ files: 0, insertions: 0, deletions: 0 }, undefined);
 
-		assert.deepStrictEqual({ before, after: readState() }, {
-			before: {
-				hidden: false,
-				files: '2 files changed',
-				additions: '+8',
-				deletions: '-3',
-				ariaLabel: 'View turn changes: 2 files changed, 8 lines added, 3 lines deleted',
-				hasDisclosure: true,
-				hasPreview: false,
-			},
-			after: {
-				hidden: true,
-				files: '0 files changed',
-				additions: '+0',
-				deletions: '-0',
-				ariaLabel: 'View turn changes: 0 files changed, 0 lines added, 0 lines deleted',
-				hasDisclosure: true,
-				hasPreview: false,
-			},
-		});
+		assert.deepStrictEqual(
+			{ before, after: readState() },
+			{
+				before: {
+					hidden: false,
+					files: '2 files changed',
+					additions: '+8',
+					deletions: '-3',
+					ariaLabel: 'View turn changes: 2 files changed, 8 lines added, 3 lines deleted',
+					hasDisclosure: true,
+					hasPreview: false
+				},
+				after: {
+					hidden: true,
+					files: '0 files changed',
+					additions: '+0',
+					deletions: '-0',
+					ariaLabel: 'View turn changes: 0 files changed, 0 lines added, 0 lines deleted',
+					hasDisclosure: true,
+					hasPreview: false
+				}
+			}
+		);
 	});
 
 	test('expands the changed files list from the header without opening the changes', () => {
@@ -144,27 +155,32 @@ suite('ChatTurnPillsContentPart', () => {
 		instantiationService.stub(IChatResponseFileChangesService, {
 			_serviceBrand: undefined,
 			registerProvider: () => Disposable.None,
-			getChangesForRequest: () => observableValue<readonly IEditSessionEntryDiff[]>('turnChanges', [
-				{ ...emptySessionEntryDiff(URI.file('/file1.ts'), URI.file('/file1.ts')), added: 5, removed: 2 },
-				{ ...emptySessionEntryDiff(URI.file('/file2.ts'), URI.file('/file2.ts')), added: 3, removed: 1 },
-			]),
+			getChangesForRequest: () =>
+				observableValue<readonly IEditSessionEntryDiff[]>('turnChanges', [
+					{ ...emptySessionEntryDiff(URI.file('/file1.ts'), URI.file('/file1.ts')), added: 5, removed: 2 },
+					{ ...emptySessionEntryDiff(URI.file('/file2.ts'), URI.file('/file2.ts')), added: 3, removed: 1 }
+				]),
 			getFileEditsForRequest: () => undefined,
 			getChangeStatsForRequest: () => undefined,
-			openChangesForRequest: () => { openChangesCount++; },
+			openChangesForRequest: () => {
+				openChangesCount++;
+			}
 		});
 
-		const part = store.add(instantiationService.createInstance(
-			ChatTurnPillsContentPart,
-			{
-				kind: 'turnPills',
-				requestId: 'request',
-				sessionResource: URI.parse('vscode-chat-session://agent-host/session'),
-				isLastTurn: true,
-			},
-			{} as IChatContentPartRenderContext,
-			store.add(instantiationService.createInstance(ChangesSummaryFileListPool, undefined)),
-			{ open: false },
-		));
+		const part = store.add(
+			instantiationService.createInstance(
+				ChatTurnPillsContentPart,
+				{
+					kind: 'turnPills',
+					requestId: 'request',
+					sessionResource: URI.parse('vscode-chat-session://agent-host/session'),
+					isLastTurn: true
+				},
+				{} as IChatContentPartRenderContext,
+				store.add(instantiationService.createInstance(ChangesSummaryFileListPool, undefined)),
+				{ open: false }
+			)
+		);
 
 		let toggleCount = 0;
 		const listener = () => toggleCount++;
@@ -183,7 +199,7 @@ suite('ChatTurnPillsContentPart', () => {
 			ariaExpanded: header.getAttribute('aria-expanded'),
 			rows: part.domNode.querySelectorAll('.chat-summary-list .monaco-list-row').length,
 			toggleCount,
-			openChangesCount,
+			openChangesCount
 		});
 		const collapsed = readState();
 
@@ -196,11 +212,14 @@ suite('ChatTurnPillsContentPart', () => {
 		// The counts button opens the changes view instead of toggling the disclosure.
 		counts.click();
 
-		assert.deepStrictEqual({ collapsed, expanded, afterCountsClick: readState() }, {
-			collapsed: { open: false, expandedChevron: false, ariaExpanded: 'false', rows: 0, toggleCount: 0, openChangesCount: 0 },
-			expanded: { open: true, expandedChevron: true, ariaExpanded: 'true', rows: 2, toggleCount: 1, openChangesCount: 0 },
-			afterCountsClick: { open: true, expandedChevron: true, ariaExpanded: 'true', rows: 2, toggleCount: 1, openChangesCount: 1 },
-		});
+		assert.deepStrictEqual(
+			{ collapsed, expanded, afterCountsClick: readState() },
+			{
+				collapsed: { open: false, expandedChevron: false, ariaExpanded: 'false', rows: 0, toggleCount: 0, openChangesCount: 0 },
+				expanded: { open: true, expandedChevron: true, ariaExpanded: 'true', rows: 2, toggleCount: 1, openChangesCount: 0 },
+				afterCountsClick: { open: true, expandedChevron: true, ariaExpanded: 'true', rows: 2, toggleCount: 1, openChangesCount: 1 }
+			}
+		);
 	});
 
 	function setUpTurnChanges() {
@@ -208,13 +227,14 @@ suite('ChatTurnPillsContentPart', () => {
 		instantiationService.stub(IChatResponseFileChangesService, {
 			_serviceBrand: undefined,
 			registerProvider: () => Disposable.None,
-			getChangesForRequest: () => observableValue<readonly IEditSessionEntryDiff[]>('turnChanges', [
-				{ ...emptySessionEntryDiff(URI.file('/file1.ts'), URI.file('/file1.ts')), added: 5, removed: 2 },
-				{ ...emptySessionEntryDiff(URI.file('/file2.ts'), URI.file('/file2.ts')), added: 3, removed: 1 },
-			]),
+			getChangesForRequest: () =>
+				observableValue<readonly IEditSessionEntryDiff[]>('turnChanges', [
+					{ ...emptySessionEntryDiff(URI.file('/file1.ts'), URI.file('/file1.ts')), added: 5, removed: 2 },
+					{ ...emptySessionEntryDiff(URI.file('/file2.ts'), URI.file('/file2.ts')), added: 3, removed: 1 }
+				]),
 			getFileEditsForRequest: () => undefined,
 			getChangeStatsForRequest: () => undefined,
-			openChangesForRequest: () => { },
+			openChangesForRequest: () => {}
 		});
 
 		const modelService = instantiationService.get(IModelService);
@@ -233,24 +253,28 @@ suite('ChatTurnPillsContentPart', () => {
 			}
 			return tracked;
 		};
-		instantiationService.set(IModelService, new Proxy(modelService, {
-			get: (target, property) => property === 'onModelAdded' ? onModelAdded : Reflect.get(target, property),
-		}));
+		instantiationService.set(
+			IModelService,
+			new Proxy(modelService, {
+				get: (target, property) => (property === 'onModelAdded' ? onModelAdded : Reflect.get(target, property))
+			})
+		);
 
 		const listPool = store.add(instantiationService.createInstance(ChangesSummaryFileListPool, undefined));
 		let requestCount = 0;
-		const createPart = (requestId = `request${requestCount++}`, isLastTurn = false, disclosureState: IChatTurnPillsDisclosureState = { open: false }) => instantiationService.createInstance(
-			ChatTurnPillsContentPart,
-			{
-				kind: 'turnPills',
-				requestId,
-				sessionResource: URI.parse('vscode-chat-session://agent-host/session'),
-				isLastTurn,
-			},
-			{} as IChatContentPartRenderContext,
-			listPool,
-			disclosureState,
-		);
+		const createPart = (requestId = `request${requestCount++}`, isLastTurn = false, disclosureState: IChatTurnPillsDisclosureState = { open: false }) =>
+			instantiationService.createInstance(
+				ChatTurnPillsContentPart,
+				{
+					kind: 'turnPills',
+					requestId,
+					sessionResource: URI.parse('vscode-chat-session://agent-host/session'),
+					isLastTurn
+				},
+				{} as IChatContentPartRenderContext,
+				listPool,
+				disclosureState
+			);
 		return { listPool, createPart, modelAddedListenerCount: () => modelAddedListeners.size };
 	}
 
@@ -267,17 +291,20 @@ suite('ChatTurnPillsContentPart', () => {
 		const parts = [store.add(createPart())];
 		const readState = () => ({
 			lists: parts.filter(fileList).length,
-			modelAddedListeners: modelAddedListenerCount(),
+			modelAddedListeners: modelAddedListenerCount()
 		});
 		const afterOne = readState();
 		while (parts.length < 300) {
 			parts.push(store.add(createPart()));
 		}
 
-		assert.deepStrictEqual({ afterOne, afterMany: readState() }, {
-			afterOne: { lists: 0, modelAddedListeners: 0 },
-			afterMany: { lists: 0, modelAddedListeners: 0 },
-		});
+		assert.deepStrictEqual(
+			{ afterOne, afterMany: readState() },
+			{
+				afterOne: { lists: 0, modelAddedListeners: 0 },
+				afterMany: { lists: 0, modelAddedListeners: 0 }
+			}
+		);
 	});
 
 	test('renders the changed-file list once on first expand, shares global model listeners, and reuses released lists', () => {
@@ -286,7 +313,7 @@ suite('ChatTurnPillsContentPart', () => {
 		const second = store.add(createPart());
 		const readState = (part: ChatTurnPillsContentPart) => ({
 			rows: part.domNode.querySelectorAll('.monaco-list-row').length,
-			modelAddedListeners: modelAddedListenerCount(),
+			modelAddedListeners: modelAddedListenerCount()
 		});
 
 		expand(first);
@@ -304,21 +331,24 @@ suite('ChatTurnPillsContentPart', () => {
 		const thirdReusesFirstList = fileList(third) === firstList;
 		listPool.dispose();
 
-		assert.deepStrictEqual({
-			firstExpanded,
-			reexpandedSameList,
-			secondExpanded,
-			firstDisposed,
-			thirdReusesFirstList,
-			afterPoolDisposed: modelAddedListenerCount(),
-		}, {
-			firstExpanded: { rows: 2, modelAddedListeners: 1 },
-			reexpandedSameList: true,
-			secondExpanded: { rows: 2, modelAddedListeners: 1 },
-			firstDisposed: { list: null, modelAddedListeners: 1 },
-			thirdReusesFirstList: true,
-			afterPoolDisposed: 0,
-		});
+		assert.deepStrictEqual(
+			{
+				firstExpanded,
+				reexpandedSameList,
+				secondExpanded,
+				firstDisposed,
+				thirdReusesFirstList,
+				afterPoolDisposed: modelAddedListenerCount()
+			},
+			{
+				firstExpanded: { rows: 2, modelAddedListeners: 1 },
+				reexpandedSameList: true,
+				secondExpanded: { rows: 2, modelAddedListeners: 1 },
+				firstDisposed: { list: null, modelAddedListeners: 1 },
+				thirdReusesFirstList: true,
+				afterPoolDisposed: 0
+			}
+		);
 	});
 
 	test('keeps the turn expanded with its changed-file list when it is rebuilt as no longer the last turn', () => {
@@ -333,15 +363,18 @@ suite('ChatTurnPillsContentPart', () => {
 		const readState = () => ({
 			open: rebuilt.domNode.querySelector<HTMLDetailsElement>('details')!.open,
 			ariaExpanded: rebuilt.domNode.querySelector('summary')!.getAttribute('aria-expanded'),
-			rows: rebuilt.domNode.querySelectorAll('.monaco-list-row').length,
+			rows: rebuilt.domNode.querySelectorAll('.monaco-list-row').length
 		});
 		const afterRebuild = readState();
 		expand(rebuilt, false);
 
-		assert.deepStrictEqual({ stateAfterExpand, afterRebuild, stateAfterCollapse: { ...disclosureState } }, {
-			stateAfterExpand: { open: true },
-			afterRebuild: { open: true, ariaExpanded: 'true', rows: 2 },
-			stateAfterCollapse: { open: false },
-		});
+		assert.deepStrictEqual(
+			{ stateAfterExpand, afterRebuild, stateAfterCollapse: { ...disclosureState } },
+			{
+				stateAfterExpand: { open: true },
+				afterRebuild: { open: true, ariaExpanded: 'true', rows: 2 },
+				stateAfterCollapse: { open: false }
+			}
+		);
 	});
 });

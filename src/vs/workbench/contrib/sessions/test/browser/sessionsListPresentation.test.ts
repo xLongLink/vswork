@@ -19,20 +19,38 @@ suite('Sessions list presentation defaults', () => {
 		const container = dom.$('div');
 		const before = dom.append(container, dom.$('span'));
 		store.add(presentation.renderHeader(container));
-		store.add(presentation.decorateList(container, () => assert.fail('Must not refresh'), () => assert.fail('Must not observe scrolling')));
-		assert.deepStrictEqual({
-			children: Array.from(container.children),
-			height: presentation.sectionRowHeight,
-		}, {
-			children: [before], height: undefined,
-		});
+		store.add(
+			presentation.decorateList(
+				container,
+				() => assert.fail('Must not refresh'),
+				() => assert.fail('Must not observe scrolling')
+			)
+		);
+		assert.deepStrictEqual(
+			{
+				children: Array.from(container.children),
+				height: presentation.sectionRowHeight
+			},
+			{
+				children: [before],
+				height: undefined
+			}
+		);
 	});
 
 	for (const kind of ['newGroup', 'group', 'session', 'chat'] satisfies SessionNameKind[]) {
 		test(`${kind} retains synchronous inline editing and its return value`, () => {
 			const presentation: ISessionsListPresentation = new DefaultSessionsListPresentation(upcastPartial<IPinnedCanvasService>({}));
 			let inlineCalls = 0;
-			const accepted = presentation.editName(kind, 'Original', () => { inlineCalls++; return false; }, () => assert.fail('Must not open a prompt'));
+			const accepted = presentation.editName(
+				kind,
+				'Original',
+				() => {
+					inlineCalls++;
+					return false;
+				},
+				() => assert.fail('Must not open a prompt')
+			);
 			assert.deepStrictEqual({ accepted, inlineCalls }, { accepted: false, inlineCalls: 1 });
 		});
 	}

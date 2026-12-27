@@ -32,12 +32,14 @@ suite('OverlayWebview', () => {
 		instantiationService.stub(IContextKeyService, {});
 		instantiationService.stub(ISizeService, { onDidChangeSizes });
 		instantiationService.stub(IThemeService, { onDidColorThemeChange: Event.None });
-		return store.add(instantiationService.createInstance(OverlayWebview, {
-			title: undefined,
-			options: {},
-			contentOptions: {},
-			extension: undefined,
-		}));
+		return store.add(
+			instantiationService.createInstance(OverlayWebview, {
+				title: undefined,
+				options: {},
+				contentOptions: {},
+				extension: undefined
+			})
+		);
 	}
 
 	function getOuterEdges(element: HTMLElement): { left: boolean; right: boolean; top: boolean; bottom: boolean } {
@@ -45,7 +47,7 @@ suite('OverlayWebview', () => {
 			left: element.classList.contains('webview-overlay-outer-left'),
 			right: element.classList.contains('webview-overlay-outer-right'),
 			top: element.classList.contains('webview-overlay-outer-top'),
-			bottom: element.classList.contains('webview-overlay-outer-bottom'),
+			bottom: element.classList.contains('webview-overlay-outer-bottom')
 		};
 	}
 
@@ -92,31 +94,34 @@ suite('OverlayWebview', () => {
 		overlay.setAnchorElement(modalAnchor);
 		const modalOverlay = {
 			outerEdges: getOuterEdges(overlay.container),
-			modal: overlay.container.classList.contains('webview-overlay-modal'),
+			modal: overlay.container.classList.contains('webview-overlay-modal')
 		};
 
 		overlay.setAnchorElement(firstAnchor);
 
-		assert.deepStrictEqual({
-			initialEdges,
-			updatedFirstEdges,
-			reanchoredEdges,
-			afterOldPartChanged,
-			updatedSecondEdges,
-			modalOverlay,
-			modalRemovedAfterReanchor: !overlay.container.classList.contains('webview-overlay-modal'),
-		}, {
-			initialEdges: { left: true, right: false, top: true, bottom: false },
-			updatedFirstEdges: { left: false, right: true, top: false, bottom: true },
-			reanchoredEdges: { left: true, right: false, top: false, bottom: true },
-			afterOldPartChanged: { left: true, right: false, top: false, bottom: true },
-			updatedSecondEdges: { left: false, right: true, top: true, bottom: false },
-			modalOverlay: {
-				outerEdges: { left: false, right: false, top: false, bottom: false },
-				modal: true,
+		assert.deepStrictEqual(
+			{
+				initialEdges,
+				updatedFirstEdges,
+				reanchoredEdges,
+				afterOldPartChanged,
+				updatedSecondEdges,
+				modalOverlay,
+				modalRemovedAfterReanchor: !overlay.container.classList.contains('webview-overlay-modal')
 			},
-			modalRemovedAfterReanchor: true,
-		});
+			{
+				initialEdges: { left: true, right: false, top: true, bottom: false },
+				updatedFirstEdges: { left: false, right: true, top: false, bottom: true },
+				reanchoredEdges: { left: true, right: false, top: false, bottom: true },
+				afterOldPartChanged: { left: true, right: false, top: false, bottom: true },
+				updatedSecondEdges: { left: false, right: true, top: true, bottom: false },
+				modalOverlay: {
+					outerEdges: { left: false, right: false, top: false, bottom: false },
+					modal: true
+				},
+				modalRemovedAfterReanchor: true
+			}
+		);
 	});
 
 	test('rounds only webview anchors that reach a native corner across editor splits and moves', () => {
@@ -128,17 +133,20 @@ suite('OverlayWebview', () => {
 		part.style.cssText = 'position: relative; width: 400px; height: 400px; border: 1px solid transparent; box-sizing: border-box;';
 		const anchors = ['topLeft', 'topRight', 'bottomLeft', 'bottomRight'].map((name, index) => {
 			const anchor = part.appendChild(document.createElement('div'));
-			anchor.style.cssText = `position: absolute; left: ${index % 2 * 50}%; top: ${Math.floor(index / 2) * 50}%; width: 50%; height: 50%;`;
+			anchor.style.cssText = `position: absolute; left: ${(index % 2) * 50}%; top: ${Math.floor(index / 2) * 50}%; width: 50%; height: 50%;`;
 			return { name, anchor };
 		});
 		document.body.appendChild(root);
 		store.add(toDisposable(() => root.remove()));
 		const overlay = createOverlay(root);
-		const corners = () => Object.fromEntries(anchors.map(({ name, anchor }) => {
-			overlay.setAnchorElement(anchor);
-			const style = getWindow(root).getComputedStyle(overlay.container);
-			return [name, [style.borderBottomLeftRadius, style.borderBottomRightRadius]];
-		}));
+		const corners = () =>
+			Object.fromEntries(
+				anchors.map(({ name, anchor }) => {
+					overlay.setAnchorElement(anchor);
+					const style = getWindow(root).getComputedStyle(overlay.container);
+					return [name, [style.borderBottomLeftRadius, style.borderBottomRightRadius]];
+				})
+			);
 		const defaultZoom = corners();
 		root.style.setProperty('--window-zoom-factor', '0.5');
 		const zoomedOut = corners();
@@ -148,21 +156,24 @@ suite('OverlayWebview', () => {
 		movedAnchor.style.top = '50%';
 		overlay.setAnchorElement(movedAnchor);
 
-		assert.deepStrictEqual({ defaultZoom, zoomedOut, movedEdges: getOuterEdges(overlay.container) }, {
-			defaultZoom: {
-				topLeft: ['0px', '0px'],
-				topRight: ['0px', '0px'],
-				bottomLeft: ['11px', '0px'],
-				bottomRight: ['0px', '11px'],
-			},
-			zoomedOut: {
-				topLeft: ['0px', '0px'],
-				topRight: ['0px', '0px'],
-				bottomLeft: ['27px', '0px'],
-				bottomRight: ['0px', '27px'],
-			},
-			movedEdges: { left: false, right: true, top: false, bottom: true },
-		});
+		assert.deepStrictEqual(
+			{ defaultZoom, zoomedOut, movedEdges: getOuterEdges(overlay.container) },
+			{
+				defaultZoom: {
+					topLeft: ['0px', '0px'],
+					topRight: ['0px', '0px'],
+					bottomLeft: ['11px', '0px'],
+					bottomRight: ['0px', '11px']
+				},
+				zoomedOut: {
+					topLeft: ['0px', '0px'],
+					topRight: ['0px', '0px'],
+					bottomLeft: ['27px', '0px'],
+					bottomRight: ['0px', '27px']
+				},
+				movedEdges: { left: false, right: true, top: false, bottom: true }
+			}
+		);
 	});
 
 	test('webview content follows exposed component corners rather than rounding title and split seams', () => {
@@ -170,7 +181,8 @@ suite('OverlayWebview', () => {
 		root.className = 'monaco-workbench agent-sessions-workbench';
 		const part = root.appendChild(document.createElement('div'));
 		part.className = 'part editor';
-		part.style.cssText = 'position: relative; width: 400px; height: 400px; border: 1px solid transparent; border-radius: 6px 0 0 6px; box-sizing: border-box;';
+		part.style.cssText =
+			'position: relative; width: 400px; height: 400px; border: 1px solid transparent; border-radius: 6px 0 0 6px; box-sizing: border-box;';
 		const anchor = part.appendChild(document.createElement('div'));
 		anchor.style.cssText = 'position: absolute; top: 30px; bottom: 0; left: 0; right: 0;';
 		document.body.appendChild(root);
@@ -185,11 +197,14 @@ suite('OverlayWebview', () => {
 		anchor.style.right = '50%';
 		overlay.setAnchorElement(anchor);
 		const split = getWindow(root).getComputedStyle(overlay.container).borderRadius;
-		assert.deepStrictEqual({ initial, updated, split }, {
-			initial: '0px 0px 0px 5px',
-			updated: '0px 0px 2px 2px',
-			split: '0px 0px 0px 2px',
-		});
+		assert.deepStrictEqual(
+			{ initial, updated, split },
+			{
+				initial: '0px 0px 0px 5px',
+				updated: '0px 0px 2px 2px',
+				split: '0px 0px 0px 2px'
+			}
+		);
 	});
 
 	test('auxiliary webview clipping refreshes after cloned theme styles propagate', async () => {

@@ -19,7 +19,10 @@ import { ThemeIcon } from '../../../../../base/common/themables.js';
 import { URI } from '../../../../../base/common/uri.js';
 import { generateUuid } from '../../../../../base/common/uuid.js';
 import { localize } from '../../../../../nls.js';
-import { CustomizationMarketplaceMediaType, ICustomizationMarketplaceResource } from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
+import {
+	CustomizationMarketplaceMediaType,
+	ICustomizationMarketplaceResource
+} from '../../../../../platform/customizationMarketplace/common/customizationMarketplaceService.js';
 import { IMarkdownRendererService } from '../../../../../platform/markdown/browser/markdownRenderer.js';
 import { IHoverService } from '../../../../../platform/hover/browser/hover.js';
 import { INotificationService } from '../../../../../platform/notification/common/notification.js';
@@ -40,7 +43,6 @@ export interface IEmbeddedMarketplaceDetailOptions {
 }
 
 export class EmbeddedMarketplaceDetail extends Disposable {
-
 	private readonly _onDidChangeContent = this._register(new Emitter<void>());
 	readonly onDidChangeContent = this._onDidChangeContent.event;
 
@@ -81,11 +83,11 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 		@IMarkdownRendererService private readonly markdownRendererService: IMarkdownRendererService,
 		@IHoverService private readonly hoverService: IHoverService,
 		@IThemeService private readonly themeService: IThemeService,
-		@IRequestService private readonly requestService: IRequestService,
+		@IRequestService private readonly requestService: IRequestService
 	) {
 		super();
 		this.root = DOM.append(parent, $('article.ai-customization-embedded-detail.embedded-marketplace-detail'));
-		const header = this.headerEl = DOM.append(this.root, $('header.embedded-detail-header.marketplace-detail-header'));
+		const header = (this.headerEl = DOM.append(this.root, $('header.embedded-detail-header.marketplace-detail-header')));
 		this.leadingSlotEl = DOM.append(header, $('.embedded-detail-leading-slot'));
 		this.iconEl = DOM.append(header, $('.embedded-detail-icon.marketplace-detail-icon'));
 		const identity = DOM.append(header, $('.embedded-detail-header-text'));
@@ -107,24 +109,26 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 		this.installStateDetailsEl = DOM.append(this.installStateCardEl, $('.mcp-detail-diagnostic-details'));
 
 		const queriesSection = DOM.append(this.root, $('section.embedded-detail-section.marketplace-detail-queries'));
-		DOM.append(queriesSection, $('h3.embedded-detail-section-title')).textContent = localize('marketplaceDetail.getStarted', "Get started");
+		DOM.append(queriesSection, $('h3.embedded-detail-section-title')).textContent = localize('marketplaceDetail.getStarted', 'Get started');
 		this.queriesEl = DOM.append(queriesSection, $('ul.marketplace-detail-query-list'));
 
 		const factsSection = DOM.append(this.root, $('section.embedded-detail-section.marketplace-detail-source-facts'));
-		DOM.append(factsSection, $('h3.embedded-detail-section-title')).textContent = localize('marketplaceDetail.details', "Details");
+		DOM.append(factsSection, $('h3.embedded-detail-section-title')).textContent = localize('marketplaceDetail.details', 'Details');
 		this.factsEl = DOM.append(factsSection, $('dl.embedded-detail-facts.plugin-detail-flat-list.marketplace-detail-facts'));
 
 		this.readmeEl = DOM.append(this.root, $('section.embedded-detail-section.plugin-detail-readme'));
 		const readmeTitle = DOM.append(this.readmeEl, $('h3.plugin-detail-contribution-group-title'));
-		DOM.append(readmeTitle, $('span.plugin-detail-contribution-title-label')).textContent = localize('marketplaceDetail.pluginReadme', "Plugin README");
+		DOM.append(readmeTitle, $('span.plugin-detail-contribution-title-label')).textContent = localize('marketplaceDetail.pluginReadme', 'Plugin README');
 		this.readmeContentEl = DOM.append(this.readmeEl, $('.plugin-detail-readme-content'));
 
-		this._register(this.installService.onDidChange(() => {
-			if (this.current) {
-				this.renderInstallState(this.current);
-				this._onDidChangeContent.fire();
-			}
-		}));
+		this._register(
+			this.installService.onDidChange(() => {
+				if (this.current) {
+					this.renderInstallState(this.current);
+					this._onDidChangeContent.fire();
+				}
+			})
+		);
 		this._register(this.themeService.onDidColorThemeChange(() => this.renderIcon()));
 	}
 
@@ -187,17 +191,19 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 			!isConnector ? resource.publisher : undefined,
 			resource.description,
 			statePresentation ? [statePresentation.summary, ...statePresentation.details].join('\n') : undefined,
-			formatList(localize('marketplaceDetail.queries', "Get started"), resource.representativeQueries.slice(0, maxRepresentativeQueries)),
-			localize('marketplaceDetail.typeAccessible', "Type: {0}", getMarketplaceTypeLabel(resource)),
-			!isConnector && resource.publisher ? localize('marketplaceDetail.publisherAccessible', "Publisher: {0}", resource.publisher) : undefined,
-			resource.version ? localize('marketplaceDetail.versionAccessible', "Version: {0}", resource.version) : undefined,
-			localize('marketplaceDetail.sourceAccessible', "Source: {0}", this.options.getSourceLabel(resource.sourceId)),
-			isConnector && resource.homepage ? localize('marketplaceDetail.homepageAccessible', "Homepage: {0}", resource.homepage) : undefined,
-			formatList(localize('marketplaceDetail.tags', "Tags"), resource.tags),
-			resource.repository ? localize('marketplaceDetail.repositoryAccessible', "Repository: {0}", getRepositoryLabel(resource.repository)) : undefined,
-			target ? localize('marketplaceDetail.locationAccessible', "Location: {0}", target.fsPath || target.toString()) : undefined,
-			this.readmeContent?.trim() ? localize('marketplaceDetail.pluginReadmeAccessible', "Plugin README:\n{0}", this.readmeContent) : undefined,
-		].filter(Boolean).join('\n\n');
+			formatList(localize('marketplaceDetail.queries', 'Get started'), resource.representativeQueries.slice(0, maxRepresentativeQueries)),
+			localize('marketplaceDetail.typeAccessible', 'Type: {0}', getMarketplaceTypeLabel(resource)),
+			!isConnector && resource.publisher ? localize('marketplaceDetail.publisherAccessible', 'Publisher: {0}', resource.publisher) : undefined,
+			resource.version ? localize('marketplaceDetail.versionAccessible', 'Version: {0}', resource.version) : undefined,
+			localize('marketplaceDetail.sourceAccessible', 'Source: {0}', this.options.getSourceLabel(resource.sourceId)),
+			isConnector && resource.homepage ? localize('marketplaceDetail.homepageAccessible', 'Homepage: {0}', resource.homepage) : undefined,
+			formatList(localize('marketplaceDetail.tags', 'Tags'), resource.tags),
+			resource.repository ? localize('marketplaceDetail.repositoryAccessible', 'Repository: {0}', getRepositoryLabel(resource.repository)) : undefined,
+			target ? localize('marketplaceDetail.locationAccessible', 'Location: {0}', target.fsPath || target.toString()) : undefined,
+			this.readmeContent?.trim() ? localize('marketplaceDetail.pluginReadmeAccessible', 'Plugin README:\n{0}', this.readmeContent) : undefined
+		]
+			.filter(Boolean)
+			.join('\n\n');
 	}
 
 	private render(loadPreview: boolean): void {
@@ -213,33 +219,43 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 		this.titleEl.textContent = resource.displayName;
 		const isConnector = resource.installation?.kind === 'copilotConnector';
 		const publisherUrl = isConnector ? undefined : getPublisherUrl(resource);
-		renderCustomizationDetailLink(this.headerLinkEl, {
-			label: isConnector ? undefined : resource.publisher,
-			target: publisherUrl,
-			onOpen: target => void this.options.openExternal(target),
-			hoverService: this.hoverService,
-			hoverGroupId: this.factHoverGroupId,
-		}, this.renderDisposables);
+		renderCustomizationDetailLink(
+			this.headerLinkEl,
+			{
+				label: isConnector ? undefined : resource.publisher,
+				target: publisherUrl,
+				onOpen: target => void this.options.openExternal(target),
+				hoverService: this.hoverService,
+				hoverGroupId: this.factHoverGroupId
+			},
+			this.renderDisposables
+		);
 		this.renderIcon();
-		this.descriptionEl.textContent = resource.description || localize('marketplaceDetail.noDescription', "No description provided.");
+		this.descriptionEl.textContent = resource.description || localize('marketplaceDetail.noDescription', 'No description provided.');
 		this.renderQueries(resource);
-		this.appendFact(localize('marketplaceDetail.type', "Type"), getMarketplaceTypeLabel(resource));
+		this.appendFact(localize('marketplaceDetail.type', 'Type'), getMarketplaceTypeLabel(resource));
 		if (!isConnector && resource.publisher) {
-			this.appendFact(localize('marketplaceDetail.publisher', "Publisher"), this.createLink(resource.publisher, publisherUrl));
+			this.appendFact(localize('marketplaceDetail.publisher', 'Publisher'), this.createLink(resource.publisher, publisherUrl));
 		}
 		if (resource.version) {
-			this.appendFact(localize('marketplaceDetail.version', "Version"), resource.version);
+			this.appendFact(localize('marketplaceDetail.version', 'Version'), resource.version);
 		}
 		const sourceLabel = this.options.getSourceLabel(resource.sourceId);
-		this.appendFact(localize('marketplaceDetail.source', "Source"), this.createLink(sourceLabel, resource.externalUrl ?? resource.url ?? resource.repository));
+		this.appendFact(
+			localize('marketplaceDetail.source', 'Source'),
+			this.createLink(sourceLabel, resource.externalUrl ?? resource.url ?? resource.repository)
+		);
 		if (isConnector && resource.homepage) {
-			this.appendFact(localize('marketplaceDetail.homepage', "Homepage"), this.createLink(resource.homepage, resource.homepage));
+			this.appendFact(localize('marketplaceDetail.homepage', 'Homepage'), this.createLink(resource.homepage, resource.homepage));
 		}
 		if (resource.tags.length) {
-			this.appendFact(localize('marketplaceDetail.tags', "Tags"), resource.tags.join(', '));
+			this.appendFact(localize('marketplaceDetail.tags', 'Tags'), resource.tags.join(', '));
 		}
 		if (resource.repository) {
-			this.appendFact(localize('marketplaceDetail.repository', "Repository"), this.createLink(getRepositoryLabel(resource.repository), resource.repository));
+			this.appendFact(
+				localize('marketplaceDetail.repository', 'Repository'),
+				this.createLink(getRepositoryLabel(resource.repository), resource.repository)
+			);
 		}
 		this.renderInstallState(resource);
 
@@ -265,7 +281,7 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 			const value = $('span');
 			value.textContent = location.fsPath || location.toString();
 			value.title = location.fsPath || location.toString();
-			this.locationFactEl = this.appendFact(localize('marketplaceDetail.location', "Location"), value);
+			this.locationFactEl = this.appendFact(localize('marketplaceDetail.location', 'Location'), value);
 		}
 	}
 
@@ -294,13 +310,14 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 			DOM.clearNode(this.iconEl);
 			return;
 		}
-		const fallbackIcon = resource.mediaType === CustomizationMarketplaceMediaType.McpServer
-			? Codicon.server
-			: isPlugin(resource)
-				? Codicon.extensions
-				: resource.mediaType === CustomizationMarketplaceMediaType.Skill
-					? Codicon.lightbulb
-					: Codicon.file;
+		const fallbackIcon =
+			resource.mediaType === CustomizationMarketplaceMediaType.McpServer
+				? Codicon.server
+				: isPlugin(resource)
+					? Codicon.extensions
+					: resource.mediaType === CustomizationMarketplaceMediaType.Skill
+						? Codicon.lightbulb
+						: Codicon.file;
 		renderCustomizationMarketplaceIcon(this.iconEl, fallbackIcon, resource.icon, this.themeService.getColorTheme().type, this.iconDisposables);
 	}
 
@@ -311,13 +328,20 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 		}
 		for (const query of resource.representativeQueries.slice(0, maxRepresentativeQueries)) {
 			const item = DOM.append(this.queriesEl, $('li'));
-			const button = this.renderDisposables.add(new Button(item, {
-				...defaultButtonStyles,
-				secondary: true,
-				buttonSecondaryBackground: 'transparent',
-				supportIcons: true,
-				ariaLabel: localize('marketplaceDetail.runQueryAria', "Install {0} and start a new Copilot session with prompt: {1}", resource.displayName, query),
-			}));
+			const button = this.renderDisposables.add(
+				new Button(item, {
+					...defaultButtonStyles,
+					secondary: true,
+					buttonSecondaryBackground: 'transparent',
+					supportIcons: true,
+					ariaLabel: localize(
+						'marketplaceDetail.runQueryAria',
+						'Install {0} and start a new Copilot session with prompt: {1}',
+						resource.displayName,
+						query
+					)
+				})
+			);
 			button.label = query;
 			button.element.classList.add('marketplace-detail-query-button');
 			button.element.firstElementChild?.classList.add('marketplace-detail-query-text');
@@ -325,20 +349,24 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 			const action = DOM.append(button.element, $('span.marketplace-detail-query-action'));
 			const icon = DOM.append(action, $(`span.codicon.codicon-${Codicon.arrowUpCompact.id}`));
 			icon.setAttribute('aria-hidden', 'true');
-			this.renderDisposables.add(button.onDidClick(async () => {
-				button.enabled = false;
-				button.element.setAttribute('aria-busy', 'true');
-				try {
-					await this.ensureInstalled(resource);
-					await this.options.runPrompt(query);
-					status(localize('marketplaceDetail.promptStartedStatus', "Started a new Copilot session with {0}.", resource.displayName));
-				} catch (error) {
-					this.notificationService.error(localize('marketplaceDetail.runPromptError', "Could not run the prompt with {0}. {1}", resource.displayName, getErrorMessage(error)));
-				} finally {
-					button.enabled = true;
-					button.element.removeAttribute('aria-busy');
-				}
-			}));
+			this.renderDisposables.add(
+				button.onDidClick(async () => {
+					button.enabled = false;
+					button.element.setAttribute('aria-busy', 'true');
+					try {
+						await this.ensureInstalled(resource);
+						await this.options.runPrompt(query);
+						status(localize('marketplaceDetail.promptStartedStatus', 'Started a new Copilot session with {0}.', resource.displayName));
+					} catch (error) {
+						this.notificationService.error(
+							localize('marketplaceDetail.runPromptError', 'Could not run the prompt with {0}. {1}', resource.displayName, getErrorMessage(error))
+						);
+					} finally {
+						button.enabled = true;
+						button.element.removeAttribute('aria-busy');
+					}
+				})
+			);
 		}
 	}
 
@@ -356,11 +384,19 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 				await this.installService.repair(resource);
 				break;
 			default:
-				throw new Error(localize('marketplaceDetail.promptUnavailable', "The customization cannot run while its state is: {0}.", getInstallStateLabel(state)));
+				throw new Error(
+					localize('marketplaceDetail.promptUnavailable', 'The customization cannot run while its state is: {0}.', getInstallStateLabel(state))
+				);
 		}
 		const installedState = this.installService.getInstallState(resource);
 		if (installedState.kind !== 'installed') {
-			throw new Error(localize('marketplaceDetail.promptInstallIncomplete', "The customization was not installed successfully. Its state is: {0}.", getInstallStateLabel(installedState)));
+			throw new Error(
+				localize(
+					'marketplaceDetail.promptInstallIncomplete',
+					'The customization was not installed successfully. Its state is: {0}.',
+					getInstallStateLabel(installedState)
+				)
+			);
 		}
 	}
 
@@ -370,32 +406,36 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 			return;
 		}
 		const setupUrl = state.kind === 'unavailable' ? state.setupUrl : undefined;
-		const label = state.kind === 'installed'
-			? localize('marketplaceDetail.installed', "Installed")
-			: state.kind === 'installing'
-				? localize('marketplaceDetail.installing', "Installing...")
-				: state.kind === 'repairing'
-					? localize('marketplaceDetail.repairing', "Repairing...")
-					: state.kind === 'missing'
-						? localize('marketplaceDetail.repair', "Repair")
-						: state.kind === 'uninstalling'
-							? localize('marketplaceDetail.uninstalling', "Uninstalling...")
-							: setupUrl
-								? localize('marketplaceDetail.viewSetup', "View Setup")
-								: state.kind === 'unavailable'
-									? localize('marketplaceDetail.unavailable', "Unavailable")
-									: localize('marketplaceDetail.install', "Install");
-		const action = state.kind === 'missing' && !state.repairUnavailableMessage
-			? () => this.installService.repair(resource)
-			: state.kind === 'available'
-				? () => this.options.install(resource)
-				: setupUrl
-					? () => this.options.openExternal(setupUrl)
-					: undefined;
-		const button = this.installActionDisposables.add(new Button(this.titleActionsEl, {
-			...defaultButtonStyles,
-			ariaLabel: localize('marketplaceDetail.actionAria', "{0} {1}", label, resource.displayName),
-		}));
+		const label =
+			state.kind === 'installed'
+				? localize('marketplaceDetail.installed', 'Installed')
+				: state.kind === 'installing'
+					? localize('marketplaceDetail.installing', 'Installing...')
+					: state.kind === 'repairing'
+						? localize('marketplaceDetail.repairing', 'Repairing...')
+						: state.kind === 'missing'
+							? localize('marketplaceDetail.repair', 'Repair')
+							: state.kind === 'uninstalling'
+								? localize('marketplaceDetail.uninstalling', 'Uninstalling...')
+								: setupUrl
+									? localize('marketplaceDetail.viewSetup', 'View Setup')
+									: state.kind === 'unavailable'
+										? localize('marketplaceDetail.unavailable', 'Unavailable')
+										: localize('marketplaceDetail.install', 'Install');
+		const action =
+			state.kind === 'missing' && !state.repairUnavailableMessage
+				? () => this.installService.repair(resource)
+				: state.kind === 'available'
+					? () => this.options.install(resource)
+					: setupUrl
+						? () => this.options.openExternal(setupUrl)
+						: undefined;
+		const button = this.installActionDisposables.add(
+			new Button(this.titleActionsEl, {
+				...defaultButtonStyles,
+				ariaLabel: localize('marketplaceDetail.actionAria', '{0} {1}', label, resource.displayName)
+			})
+		);
 		this.primaryActionButton = button;
 		button.label = label;
 		button.enabled = action !== undefined;
@@ -403,102 +443,120 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 		if (!action) {
 			return;
 		}
-		this.installActionDisposables.add(button.onDidClick(async () => {
-			try {
-				await action();
-				if (state.kind === 'available') {
-					status(localize('marketplaceDetail.installedStatus', "Installed {0}.", resource.displayName));
-				} else if (state.kind === 'missing') {
-					status(localize('marketplaceDetail.repairedStatus', "Repaired {0}.", resource.displayName));
+		this.installActionDisposables.add(
+			button.onDidClick(async () => {
+				try {
+					await action();
+					if (state.kind === 'available') {
+						status(localize('marketplaceDetail.installedStatus', 'Installed {0}.', resource.displayName));
+					} else if (state.kind === 'missing') {
+						status(localize('marketplaceDetail.repairedStatus', 'Repaired {0}.', resource.displayName));
+					}
+				} catch (error) {
+					const message =
+						state.kind === 'missing'
+							? localize('marketplaceDetail.repairError', 'Could not repair {0}. {1}', resource.displayName, getErrorMessage(error))
+							: localize('marketplaceDetail.installError', 'Could not install {0}. {1}', resource.displayName, getErrorMessage(error));
+					this.notificationService.error(message);
 				}
-			} catch (error) {
-				const message = state.kind === 'missing'
-					? localize('marketplaceDetail.repairError', "Could not repair {0}. {1}", resource.displayName, getErrorMessage(error))
-					: localize('marketplaceDetail.installError', "Could not install {0}. {1}", resource.displayName, getErrorMessage(error));
-				this.notificationService.error(message);
-			}
-		}));
+			})
+		);
 	}
 
 	private renderConnectorAction(resource: ICustomizationMarketplaceResource, state: CustomizationMarketplaceInstallState): void {
 		const setupUrl = state.kind === 'unavailable' ? state.setupUrl : undefined;
-		const label = state.kind === 'installed'
-			? localize('marketplaceDetail.disconnect', "Disconnect")
-			: state.kind === 'missing'
-				? localize('marketplaceDetail.reconnect', "Reconnect")
-				: state.kind === 'installing'
-					? localize('marketplaceDetail.connecting', "Connecting...")
-					: state.kind === 'repairing'
-						? localize('marketplaceDetail.reconnecting', "Reconnecting...")
-						: state.kind === 'uninstalling'
-							? localize('marketplaceDetail.disconnecting', "Disconnecting...")
-							: state.kind === 'checking'
-								? localize('marketplaceDetail.checkingConnection', "Checking...")
-								: setupUrl
-									? localize('marketplaceDetail.viewSetup', "View Setup")
-									: state.kind === 'error' || state.kind === 'unavailable'
-										? localize('marketplaceDetail.unavailable', "Unavailable")
-										: localize('marketplaceDetail.connect', "Connect");
-		const action = state.kind === 'installed'
-			? () => this.installService.uninstall(resource)
-			: state.kind === 'missing' && !state.repairUnavailableMessage
-				? () => this.installService.repair(resource)
-				: state.kind === 'available'
-					? () => this.options.install(resource)
-					: setupUrl
-						? () => this.options.openExternal(setupUrl)
-						: undefined;
-		const button = this.installActionDisposables.add(new Button(this.titleActionsEl, {
-			...defaultButtonStyles,
-			secondary: state.kind === 'installed',
-			ariaLabel: localize('marketplaceDetail.actionAria', "{0} {1}", label, resource.displayName),
-		}));
+		const label =
+			state.kind === 'installed'
+				? localize('marketplaceDetail.disconnect', 'Disconnect')
+				: state.kind === 'missing'
+					? localize('marketplaceDetail.reconnect', 'Reconnect')
+					: state.kind === 'installing'
+						? localize('marketplaceDetail.connecting', 'Connecting...')
+						: state.kind === 'repairing'
+							? localize('marketplaceDetail.reconnecting', 'Reconnecting...')
+							: state.kind === 'uninstalling'
+								? localize('marketplaceDetail.disconnecting', 'Disconnecting...')
+								: state.kind === 'checking'
+									? localize('marketplaceDetail.checkingConnection', 'Checking...')
+									: setupUrl
+										? localize('marketplaceDetail.viewSetup', 'View Setup')
+										: state.kind === 'error' || state.kind === 'unavailable'
+											? localize('marketplaceDetail.unavailable', 'Unavailable')
+											: localize('marketplaceDetail.connect', 'Connect');
+		const action =
+			state.kind === 'installed'
+				? () => this.installService.uninstall(resource)
+				: state.kind === 'missing' && !state.repairUnavailableMessage
+					? () => this.installService.repair(resource)
+					: state.kind === 'available'
+						? () => this.options.install(resource)
+						: setupUrl
+							? () => this.options.openExternal(setupUrl)
+							: undefined;
+		const button = this.installActionDisposables.add(
+			new Button(this.titleActionsEl, {
+				...defaultButtonStyles,
+				secondary: state.kind === 'installed',
+				ariaLabel: localize('marketplaceDetail.actionAria', '{0} {1}', label, resource.displayName)
+			})
+		);
 		if (state.kind !== 'installed') {
 			this.primaryActionButton = button;
 		}
 		button.label = label;
 		button.enabled = action !== undefined;
-		button.element.setAttribute('aria-busy', String(state.kind === 'installing' || state.kind === 'checking' || state.kind === 'repairing' || state.kind === 'uninstalling'));
+		button.element.setAttribute(
+			'aria-busy',
+			String(state.kind === 'installing' || state.kind === 'checking' || state.kind === 'repairing' || state.kind === 'uninstalling')
+		);
 		if (state.kind === 'installing' || state.kind === 'repairing') {
-			const cancel = this.installActionDisposables.add(new Button(this.titleActionsEl, {
-				...defaultButtonStyles,
-				secondary: true,
-				ariaLabel: state.kind === 'installing'
-					? localize('marketplaceDetail.cancelConnectingAria', "Cancel connecting {0}", resource.displayName)
-					: localize('marketplaceDetail.cancelReconnectingAria', "Cancel reconnecting {0}", resource.displayName),
-			}));
+			const cancel = this.installActionDisposables.add(
+				new Button(this.titleActionsEl, {
+					...defaultButtonStyles,
+					secondary: true,
+					ariaLabel:
+						state.kind === 'installing'
+							? localize('marketplaceDetail.cancelConnectingAria', 'Cancel connecting {0}', resource.displayName)
+							: localize('marketplaceDetail.cancelReconnectingAria', 'Cancel reconnecting {0}', resource.displayName)
+				})
+			);
 			this.primaryActionButton = cancel;
-			cancel.label = localize('marketplaceDetail.cancel', "Cancel");
+			cancel.label = localize('marketplaceDetail.cancel', 'Cancel');
 			this.installActionDisposables.add(cancel.onDidClick(() => this.installService.cancelConnectorOperation(resource)));
 		}
 		if (!action) {
 			return;
 		}
-		this.installActionDisposables.add(button.onDidClick(async () => {
-			try {
-				await action();
-				if (state.kind === 'installed') {
-					status(localize('marketplaceDetail.disconnectedStatus', "Disconnected {0}.", resource.displayName));
-				} else if (state.kind === 'missing') {
-					status(localize('marketplaceDetail.reconnectedStatus', "Reconnected {0}.", resource.displayName));
-				} else if (state.kind === 'available') {
-					status(localize('marketplaceDetail.connectedStatus', "Connected {0}.", resource.displayName));
+		this.installActionDisposables.add(
+			button.onDidClick(async () => {
+				try {
+					await action();
+					if (state.kind === 'installed') {
+						status(localize('marketplaceDetail.disconnectedStatus', 'Disconnected {0}.', resource.displayName));
+					} else if (state.kind === 'missing') {
+						status(localize('marketplaceDetail.reconnectedStatus', 'Reconnected {0}.', resource.displayName));
+					} else if (state.kind === 'available') {
+						status(localize('marketplaceDetail.connectedStatus', 'Connected {0}.', resource.displayName));
+					}
+				} catch (error) {
+					if (isCancellationError(error)) {
+						status(
+							state.kind === 'missing'
+								? localize('marketplaceDetail.reconnectCancelledStatus', 'Reconnection cancelled for {0}.', resource.displayName)
+								: localize('marketplaceDetail.connectCancelledStatus', 'Connection cancelled for {0}.', resource.displayName)
+						);
+						return;
+					}
+					const message =
+						state.kind === 'installed'
+							? localize('marketplaceDetail.disconnectError', 'Could not disconnect {0}. {1}', resource.displayName, getErrorMessage(error))
+							: state.kind === 'missing'
+								? localize('marketplaceDetail.reconnectError', 'Could not reconnect {0}. {1}', resource.displayName, getErrorMessage(error))
+								: localize('marketplaceDetail.connectError', 'Could not connect {0}. {1}', resource.displayName, getErrorMessage(error));
+					this.notificationService.error(message);
 				}
-			} catch (error) {
-				if (isCancellationError(error)) {
-					status(state.kind === 'missing'
-						? localize('marketplaceDetail.reconnectCancelledStatus', "Reconnection cancelled for {0}.", resource.displayName)
-						: localize('marketplaceDetail.connectCancelledStatus', "Connection cancelled for {0}.", resource.displayName));
-					return;
-				}
-				const message = state.kind === 'installed'
-					? localize('marketplaceDetail.disconnectError', "Could not disconnect {0}. {1}", resource.displayName, getErrorMessage(error))
-					: state.kind === 'missing'
-						? localize('marketplaceDetail.reconnectError', "Could not reconnect {0}. {1}", resource.displayName, getErrorMessage(error))
-						: localize('marketplaceDetail.connectError', "Could not connect {0}. {1}", resource.displayName, getErrorMessage(error));
-				this.notificationService.error(message);
-			}
-		}));
+			})
+		);
 	}
 
 	private appendFact(label: string, value: string | HTMLElement): HTMLElement {
@@ -523,14 +581,22 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 		const link = $('a.embedded-detail-fact-link') as HTMLAnchorElement;
 		link.href = typeof resource === 'string' ? resource : resource.toString();
 		link.textContent = label;
-		this.renderDisposables.add(this.hoverService.setupDelayedHover(link, {
-			content: label,
-			style: HoverStyle.Pointer,
-		}, { groupId: this.factHoverGroupId }));
-		this.renderDisposables.add(DOM.addDisposableListener(link, DOM.EventType.CLICK, event => {
-			event.preventDefault();
-			void this.options.openExternal(resource);
-		}));
+		this.renderDisposables.add(
+			this.hoverService.setupDelayedHover(
+				link,
+				{
+					content: label,
+					style: HoverStyle.Pointer
+				},
+				{ groupId: this.factHoverGroupId }
+			)
+		);
+		this.renderDisposables.add(
+			DOM.addDisposableListener(link, DOM.EventType.CLICK, event => {
+				event.preventDefault();
+				void this.options.openExternal(resource);
+			})
+		);
 		return link;
 	}
 
@@ -546,25 +612,34 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 		}
 
 		this.readmeEl.style.display = '';
-		DOM.append(this.readmeContentEl, $('.plugin-detail-readme-message')).textContent = localize('marketplaceDetail.readmeLoading', "Loading plugin README...");
+		DOM.append(this.readmeContentEl, $('.plugin-detail-readme-message')).textContent = localize(
+			'marketplaceDetail.readmeLoading',
+			'Loading plugin README...'
+		);
 
 		const disposables = new DisposableStore();
 		this.previewDisposables.value = disposables;
 		const cancellation = disposables.add(new CancellationTokenSource());
-		void this.loadReadme(resource.readmeUri, cancellation.token).then(readme => {
-			if (!this.isCurrent(resource, generation)) {
-				return;
+		void this.loadReadme(resource.readmeUri, cancellation.token).then(
+			readme => {
+				if (!this.isCurrent(resource, generation)) {
+					return;
+				}
+				this.renderReadmeContent(readme.content, readme.baseUri);
+				this._onDidChangeContent.fire();
+			},
+			error => {
+				if (isCancellationError(error) || cancellation.token.isCancellationRequested || !this.isCurrent(resource, generation)) {
+					return;
+				}
+				DOM.clearNode(this.readmeContentEl);
+				DOM.append(this.readmeContentEl, $('.plugin-detail-readme-message')).textContent = localize(
+					'marketplaceDetail.readmeLoadError',
+					'The plugin README could not be loaded.'
+				);
+				this._onDidChangeContent.fire();
 			}
-			this.renderReadmeContent(readme.content, readme.baseUri);
-			this._onDidChangeContent.fire();
-		}, error => {
-			if (isCancellationError(error) || cancellation.token.isCancellationRequested || !this.isCurrent(resource, generation)) {
-				return;
-			}
-			DOM.clearNode(this.readmeContentEl);
-			DOM.append(this.readmeContentEl, $('.plugin-detail-readme-message')).textContent = localize('marketplaceDetail.readmeLoadError', "The plugin README could not be loaded.");
-			this._onDidChangeContent.fire();
-		});
+		);
 	}
 
 	private async loadReadme(readmeUri: URI, token: CancellationToken): Promise<{ readonly content: string; readonly baseUri: URI }> {
@@ -574,10 +649,15 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 		let fetchedUri = readmeUri;
 		const githubBlobMatch = readmeUri.toString().match(/^https:\/\/github\.com\/(?<owner>[^/]+)\/(?<repo>[^/]+)\/blob\/(?<rest>.+)$/);
 		if (githubBlobMatch?.groups) {
-			fetchedUri = URI.parse(`https://raw.githubusercontent.com/${githubBlobMatch.groups.owner}/${githubBlobMatch.groups.repo}/${githubBlobMatch.groups.rest}`);
+			fetchedUri = URI.parse(
+				`https://raw.githubusercontent.com/${githubBlobMatch.groups.owner}/${githubBlobMatch.groups.repo}/${githubBlobMatch.groups.rest}`
+			);
 		}
-		const context = await this.requestService.request({ type: 'GET', url: fetchedUri.toString(), callSite: 'aiCustomizationMarketplaceDetail.fetchReadme' }, token);
-		return { content: await asTextOrError(context) ?? '', baseUri: fetchedUri };
+		const context = await this.requestService.request(
+			{ type: 'GET', url: fetchedUri.toString(), callSite: 'aiCustomizationMarketplaceDetail.fetchReadme' },
+			token
+		);
+		return { content: (await asTextOrError(context)) ?? '', baseUri: fetchedUri };
 	}
 
 	private renderReadmeContent(content: string, baseUri: URI): void {
@@ -585,14 +665,19 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 		DOM.clearNode(this.readmeContentEl);
 		this.readmeEl.style.display = '';
 		if (!content.trim()) {
-			DOM.append(this.readmeContentEl, $('.plugin-detail-readme-message')).textContent = localize('marketplaceDetail.readmeEmpty', "The plugin README is empty.");
+			DOM.append(this.readmeContentEl, $('.plugin-detail-readme-message')).textContent = localize(
+				'marketplaceDetail.readmeEmpty',
+				'The plugin README is empty.'
+			);
 			return;
 		}
 		const markdown = new MarkdownString(content, { supportHtml: false });
 		markdown.baseUri = baseUri;
-		const rendered = this.readmeRenderDisposables.add(this.markdownRendererService.render(markdown, {
-			asyncRenderCallback: () => this._onDidChangeContent.fire(),
-		}));
+		const rendered = this.readmeRenderDisposables.add(
+			this.markdownRendererService.render(markdown, {
+				asyncRenderCallback: () => this._onDidChangeContent.fire()
+			})
+		);
 		this.readmeContentEl.appendChild(rendered.element);
 	}
 
@@ -602,9 +687,11 @@ export class EmbeddedMarketplaceDetail extends Disposable {
 }
 
 function isPlugin(resource: ICustomizationMarketplaceResource): boolean {
-	return resource.mediaType === CustomizationMarketplaceMediaType.ClaudePlugin
-		|| resource.mediaType === CustomizationMarketplaceMediaType.CopilotPlugin
-		|| resource.mediaType === CustomizationMarketplaceMediaType.CursorPlugin;
+	return (
+		resource.mediaType === CustomizationMarketplaceMediaType.ClaudePlugin ||
+		resource.mediaType === CustomizationMarketplaceMediaType.CopilotPlugin ||
+		resource.mediaType === CustomizationMarketplaceMediaType.CursorPlugin
+	);
 }
 
 function getLocationTarget(state: CustomizationMarketplaceInstallState): URI | undefined {
@@ -621,28 +708,30 @@ function getLocationTarget(state: CustomizationMarketplaceInstallState): URI | u
 	}
 }
 
-function getInstallStatePresentation(state: CustomizationMarketplaceInstallState): { readonly kind: 'warning' | 'error'; readonly icon: ThemeIcon; readonly summary: string; readonly details: readonly string[] } | undefined {
+function getInstallStatePresentation(
+	state: CustomizationMarketplaceInstallState
+): { readonly kind: 'warning' | 'error'; readonly icon: ThemeIcon; readonly summary: string; readonly details: readonly string[] } | undefined {
 	switch (state.kind) {
 		case 'missing':
 			return {
 				kind: 'warning',
 				icon: Codicon.warning,
-				summary: localize('marketplaceDetail.missingSummary', "This customization needs repair"),
-				details: state.repairUnavailableMessage ? [state.repairUnavailableMessage] : [],
+				summary: localize('marketplaceDetail.missingSummary', 'This customization needs repair'),
+				details: state.repairUnavailableMessage ? [state.repairUnavailableMessage] : []
 			};
 		case 'error':
 			return {
 				kind: 'error',
 				icon: Codicon.error,
-				summary: localize('marketplaceDetail.errorSummary', "This customization has an error"),
-				details: [state.message],
+				summary: localize('marketplaceDetail.errorSummary', 'This customization has an error'),
+				details: [state.message]
 			};
 		case 'unavailable':
 			return {
 				kind: 'warning',
 				icon: Codicon.warning,
-				summary: localize('marketplaceDetail.unavailableSummary', "This customization is unavailable"),
-				details: [state.message],
+				summary: localize('marketplaceDetail.unavailableSummary', 'This customization is unavailable'),
+				details: [state.message]
 			};
 		default:
 			return undefined;
@@ -668,13 +757,13 @@ function getRepositoryLabel(repository: URI): string {
 function getMarketplaceTypeLabel(resource: ICustomizationMarketplaceResource): string {
 	switch (resource.mediaType) {
 		case CustomizationMarketplaceMediaType.Skill:
-			return localize('marketplaceDetail.skill', "Skill");
+			return localize('marketplaceDetail.skill', 'Skill');
 		case CustomizationMarketplaceMediaType.McpServer:
-			return localize('marketplaceDetail.mcp', "MCP server");
+			return localize('marketplaceDetail.mcp', 'MCP server');
 		case CustomizationMarketplaceMediaType.ClaudePlugin:
 		case CustomizationMarketplaceMediaType.CopilotPlugin:
 		case CustomizationMarketplaceMediaType.CursorPlugin:
-			return localize('marketplaceDetail.plugin', "Plugin");
+			return localize('marketplaceDetail.plugin', 'Plugin');
 		default:
 			return resource.mediaType;
 	}
@@ -683,23 +772,23 @@ function getMarketplaceTypeLabel(resource: ICustomizationMarketplaceResource): s
 function getInstallStateLabel(state: CustomizationMarketplaceInstallState): string {
 	switch (state.kind) {
 		case 'available':
-			return localize('marketplaceDetail.availableState', "Available to install");
+			return localize('marketplaceDetail.availableState', 'Available to install');
 		case 'installing':
-			return localize('marketplaceDetail.installingState', "Installation in progress");
+			return localize('marketplaceDetail.installingState', 'Installation in progress');
 		case 'checking':
-			return localize('marketplaceDetail.checkingState', "Checking installation");
+			return localize('marketplaceDetail.checkingState', 'Checking installation');
 		case 'installed':
-			return localize('marketplaceDetail.installedState', "Installed");
+			return localize('marketplaceDetail.installedState', 'Installed');
 		case 'missing':
-			return localize('marketplaceDetail.missingState', "Installation needs repair");
+			return localize('marketplaceDetail.missingState', 'Installation needs repair');
 		case 'repairing':
-			return localize('marketplaceDetail.repairingState', "Repair in progress");
+			return localize('marketplaceDetail.repairingState', 'Repair in progress');
 		case 'uninstalling':
-			return localize('marketplaceDetail.uninstallingState', "Uninstall in progress");
+			return localize('marketplaceDetail.uninstallingState', 'Uninstall in progress');
 		case 'error':
-			return localize('marketplaceDetail.errorState', "Installation error: {0}", state.message);
+			return localize('marketplaceDetail.errorState', 'Installation error: {0}', state.message);
 		case 'unavailable':
-			return localize('marketplaceDetail.unavailableState', "Unavailable: {0}", state.message);
+			return localize('marketplaceDetail.unavailableState', 'Unavailable: {0}', state.message);
 	}
 }
 

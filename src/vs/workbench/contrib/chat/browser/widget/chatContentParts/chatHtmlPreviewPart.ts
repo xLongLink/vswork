@@ -97,13 +97,13 @@ export class ChatHtmlPreviewPart extends Disposable {
 		@IConfigurationService private readonly configurationService: IConfigurationService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IChatLayoutService private readonly chatLayoutService: IChatLayoutService,
-		@IChatOutputPartStateCache stateCache: IChatOutputPartStateCache,
+		@IChatOutputPartStateCache stateCache: IChatOutputPartStateCache
 	) {
 		super();
 		this.element.setAttribute('data-chat-find-ignore', '');
 		this.element.tabIndex = 0;
 		this.element.setAttribute('role', 'group');
-		this.element.setAttribute('aria-label', localize('chat.htmlPreview.label', "HTML preview for code block {0}", data.codeBlockIndex + 1));
+		this.element.setAttribute('aria-label', localize('chat.htmlPreview.label', 'HTML preview for code block {0}', data.codeBlockIndex + 1));
 		this.reuseKey = CodeBlockPart.poolKey(data.element.id, data.codeBlockIndex);
 		this.stateCacheKey = `htmlPreview/${data.chatSessionResource.toString()}/${data.element.id}/${data.codeBlockIndex}`;
 		this.partState = stateCache.get(this.stateCacheKey) ?? { height: 0 };
@@ -118,34 +118,57 @@ export class ChatHtmlPreviewPart extends Disposable {
 		this.source = this._register(editorPool.get(this.reuseKey));
 		this.source.object.render({ ...data, languageId: 'html' }, context.currentWidth.get());
 
-		this.sourceAction = this._register(new Action('chat.htmlPreview.source', localize('chat.htmlPreview.source', "Show Source"), undefined, true, async () => {
-			this.showSource(!this.sourceAction.checked);
-			this.focus();
-		}));
+		this.sourceAction = this._register(
+			new Action('chat.htmlPreview.source', localize('chat.htmlPreview.source', 'Show Source'), undefined, true, async () => {
+				this.showSource(!this.sourceAction.checked);
+				this.focus();
+			})
+		);
 		this.sourceAction.checked = !!this.partState.showingSource;
-		this.openAction = this._register(new Action('chat.htmlPreview.open', localize('chat.htmlPreview.open', "Open Preview"), undefined, true, () => this.openPreview()));
-		this.saveAction = this._register(new Action('chat.htmlPreview.save', localize('chat.htmlPreview.save', "Save HTML..."), undefined, true, () => this.savePreview()));
-		this._register(dom.addDisposableListener(this.element, dom.EventType.CONTEXT_MENU, event => {
-			event.preventDefault();
-			event.stopPropagation();
-			this.showContextMenu(new StandardMouseEvent(dom.getWindow(this.element), event));
-		}, true));
-		this._register(dom.addDisposableListener(this.element, dom.EventType.KEY_DOWN, event => {
-			const keyboardEvent = new StandardKeyboardEvent(event);
-			if (keyboardEvent.equals(KeyMod.Shift | KeyCode.F10) || keyboardEvent.equals(KeyCode.ContextMenu)) {
-				keyboardEvent.preventDefault();
-				keyboardEvent.stopPropagation();
-				this.showContextMenu();
-			}
-		}, true));
+		this.openAction = this._register(
+			new Action('chat.htmlPreview.open', localize('chat.htmlPreview.open', 'Open Preview'), undefined, true, () => this.openPreview())
+		);
+		this.saveAction = this._register(
+			new Action('chat.htmlPreview.save', localize('chat.htmlPreview.save', 'Save HTML...'), undefined, true, () => this.savePreview())
+		);
+		this._register(
+			dom.addDisposableListener(
+				this.element,
+				dom.EventType.CONTEXT_MENU,
+				event => {
+					event.preventDefault();
+					event.stopPropagation();
+					this.showContextMenu(new StandardMouseEvent(dom.getWindow(this.element), event));
+				},
+				true
+			)
+		);
+		this._register(
+			dom.addDisposableListener(
+				this.element,
+				dom.EventType.KEY_DOWN,
+				event => {
+					const keyboardEvent = new StandardKeyboardEvent(event);
+					if (keyboardEvent.equals(KeyMod.Shift | KeyCode.F10) || keyboardEvent.equals(KeyCode.ContextMenu)) {
+						keyboardEvent.preventDefault();
+						keyboardEvent.stopPropagation();
+						this.showContextMenu();
+					}
+				},
+				true
+			)
+		);
 
 		const notice = dom.append(this.element, dom.$('.chat-html-preview-notice'));
 		notice.hidden = true;
 		// The workbench draws the frame and its label, so content in the webview cannot pass for VS Code's own UI.
 		const frameLabel = dom.append(this.previewFrame, dom.$('.chat-html-preview-label'));
-		frameLabel.textContent = localize('chat.htmlPreview.frameLabel', "HTML preview");
+		frameLabel.textContent = localize('chat.htmlPreview.frameLabel', 'HTML preview');
 		frameLabel.setAttribute('aria-hidden', 'true');
-		this.cutOffNotice.textContent = localize('chat.htmlPreview.cutOff', "This preview is cut off. Use Open Preview from its context menu to see the whole document.");
+		this.cutOffNotice.textContent = localize(
+			'chat.htmlPreview.cutOff',
+			'This preview is cut off. Use Open Preview from its context menu to see the whole document.'
+		);
 		this.cutOffNotice.hidden = true;
 		this.previewFrame.append(this.previewContainer, this.cutOffNotice);
 		// The chat list reveals the top of whatever takes focus, and a preview can be much taller than the viewport.
@@ -156,79 +179,91 @@ export class ChatHtmlPreviewPart extends Disposable {
 		const showingSource = this.updateViewState();
 
 		if (data.text.length > ChatHtmlPreviewPart.maxPreviewLength) {
-			notice.textContent = localize('chat.htmlPreview.tooLarge', "HTML preview is too large. Showing source instead.");
+			notice.textContent = localize('chat.htmlPreview.tooLarge', 'HTML preview is too large. Showing source instead.');
 			notice.hidden = false;
 			this.showSource(true);
 			this.sourceAction.enabled = this.openAction.enabled = this.saveAction.enabled = false;
 			return;
 		}
 
-		const webviewOptions = getHtmlPreviewWebviewOptions(localize('chat.htmlPreview.label', "HTML preview for code block {0}", data.codeBlockIndex + 1));
+		const webviewOptions = getHtmlPreviewWebviewOptions(localize('chat.htmlPreview.label', 'HTML preview for code block {0}', data.codeBlockIndex + 1));
 		const html = createHtmlPreviewDocument(data.text, undefined, 'inline');
 		this.renderPreview = () => {
-			const webview = this.webview = this.webviewDisposables.add(webviewService.createWebviewElement({
-				...webviewOptions,
-				options: {
-					...webviewOptions.options,
-					purpose: WebviewContentPurpose.ChatOutputItem,
-					getContextMenuActions: () => this.getContextMenuActions(),
-					transformCssVariables: styles => ({
-						...styles,
-						'vscode-font-family': chatLayoutService.fontFamily.get() ?? styles['vscode-font-family'],
-						'vscode-font-size': `${chatLayoutService.fontSize.get()}px`,
-					}),
-				},
-			}));
+			const webview = (this.webview = this.webviewDisposables.add(
+				webviewService.createWebviewElement({
+					...webviewOptions,
+					options: {
+						...webviewOptions.options,
+						purpose: WebviewContentPurpose.ChatOutputItem,
+						getContextMenuActions: () => this.getContextMenuActions(),
+						transformCssVariables: styles => ({
+							...styles,
+							'vscode-font-family': chatLayoutService.fontFamily.get() ?? styles['vscode-font-family'],
+							'vscode-font-size': `${chatLayoutService.fontSize.get()}px`
+						})
+					}
+				})
+			));
 			webview.setContextKeyService(this.webviewDisposables.add(contextKeyService.createScoped(this.previewContainer)));
 			this.webviewDisposables.add(delegateWebviewScrollToChatWidget(webview, data.chatSessionResource, chatWidgetService));
-			this.webviewDisposables.add(autorun(reader => {
-				const size = webview.intrinsicContentSize.read(reader);
-				if (size && this.applyReportedHeight(size.height)) {
-					this.onDidChangeHeight();
-				}
-			}));
-			this.webviewDisposables.add(webview.onFatalError(error => {
-				logService.error('Error loading chat HTML preview', error.message);
-				notice.textContent = localize('chat.htmlPreview.error', "Unable to load HTML preview. Showing source instead.");
-				notice.setAttribute('role', 'alert');
-				notice.hidden = false;
-				const restoreFocus = webview.isFocused;
-				this.showSource(true);
-				this.sourceAction.enabled = false;
-				if (restoreFocus) {
-					this.source.object.focus();
-				}
-			}));
+			this.webviewDisposables.add(
+				autorun(reader => {
+					const size = webview.intrinsicContentSize.read(reader);
+					if (size && this.applyReportedHeight(size.height)) {
+						this.onDidChangeHeight();
+					}
+				})
+			);
+			this.webviewDisposables.add(
+				webview.onFatalError(error => {
+					logService.error('Error loading chat HTML preview', error.message);
+					notice.textContent = localize('chat.htmlPreview.error', 'Unable to load HTML preview. Showing source instead.');
+					notice.setAttribute('role', 'alert');
+					notice.hidden = false;
+					const restoreFocus = webview.isFocused;
+					this.showSource(true);
+					this.sourceAction.enabled = false;
+					if (restoreFocus) {
+						this.source.object.focus();
+					}
+				})
+			);
 			webview.setHtml(html);
 			webview.mountTo(this.previewContainer, dom.getWindow(context.container));
 		};
 		const connectionObserver = dom.append(this.element, dom.$<dom.ConnectionObserverElement>('connection-observer'));
 		connectionObserver.hidden = true;
-		this._register(toDisposable(() => {
-			connectionObserver.onDidConnect = undefined;
-			connectionObserver.onDidDisconnect = undefined;
-			connectionObserver.remove();
-		}));
+		this._register(
+			toDisposable(() => {
+				connectionObserver.onDidConnect = undefined;
+				connectionObserver.onDidDisconnect = undefined;
+				connectionObserver.remove();
+			})
+		);
 		connectionObserver.onDidDisconnect = () => this.clearWebview();
 		connectionObserver.onDidConnect = () => {
 			if (!this.webview) {
 				this.onDidRemount();
 			}
 		};
-		this._register(context.onDidChangeVisibility(visible => {
-			if (visible) {
-				this.onDidRemount();
-			} else {
-				this.clearWebview();
-			}
-		}));
-		this._register(configurationService.onDidChangeConfiguration(event => {
-			if (event.affectsConfiguration('chat.fontFamily') || event.affectsConfiguration('chat.fontSize')) {
-				// A height that was held for the old font does not fit the document in the new one.
-				this.releaseHeightHold();
-				this.onDidRemount();
-			}
-		}));
+		this._register(
+			context.onDidChangeVisibility(visible => {
+				if (visible) {
+					this.onDidRemount();
+				} else {
+					this.clearWebview();
+				}
+			})
+		);
+		this._register(
+			configurationService.onDidChangeConfiguration(event => {
+				if (event.affectsConfiguration('chat.fontFamily') || event.affectsConfiguration('chat.fontSize')) {
+					// A height that was held for the old font does not fit the document in the new one.
+					this.releaseHeightHold();
+					this.onDidRemount();
+				}
+			})
+		);
 		if (!showingSource) {
 			this.renderPreview();
 		}
@@ -288,7 +323,7 @@ export class ChatHtmlPreviewPart extends Disposable {
 				if (cancelled && (!anchor || !this.sourceContainer.hidden)) {
 					this.focus();
 				}
-			},
+			}
 		});
 	}
 
@@ -396,14 +431,16 @@ export class ChatHtmlPreviewPart extends Disposable {
 		let created: ChatHtmlPreviewEditorInput | undefined;
 		try {
 			if (!this.expandedPreview || this.expandedPreview.isDisposed()) {
-				this.expandedPreview = this.editorService.editors.find((input): input is ChatHtmlPreviewEditorInput =>
-					input instanceof ChatHtmlPreviewEditorInput && input.sourceId === this.stateCacheKey && input.source === this.data.text);
+				this.expandedPreview = this.editorService.editors.find(
+					(input): input is ChatHtmlPreviewEditorInput =>
+						input instanceof ChatHtmlPreviewEditorInput && input.sourceId === this.stateCacheKey && input.source === this.data.text
+				);
 				if (!this.expandedPreview) {
 					created = this.instantiationService.createInstance(ChatHtmlPreviewEditorInput, this.data.text, this.stateCacheKey);
 					this.expandedPreview = created;
 				}
 			}
-			if (!await this.editorService.openEditor(this.expandedPreview, { pinned: true })) {
+			if (!(await this.editorService.openEditor(this.expandedPreview, { pinned: true }))) {
 				created?.dispose();
 			}
 		} catch (error) {
@@ -427,15 +464,15 @@ export class ChatHtmlPreviewPart extends Disposable {
 			}
 			const target = await this.fileDialogService.showSaveDialog({
 				defaultUri: joinPath(await this.fileDialogService.defaultFilePath(), 'html-preview.html'),
-				title: localize('chat.htmlPreview.saveTitle', "Save Sanitized HTML Preview"),
-				filters: [{ name: localize('chat.htmlPreview.htmlFiles', "HTML"), extensions: ['html'] }],
+				title: localize('chat.htmlPreview.saveTitle', 'Save Sanitized HTML Preview'),
+				filters: [{ name: localize('chat.htmlPreview.htmlFiles', 'HTML'), extensions: ['html'] }]
 			});
 			if (!target) {
 				return;
 			}
 
 			await this.fileService.writeFile(target, VSBuffer.fromString(html));
-			status(localize('chat.htmlPreview.saved', "Sanitized HTML preview saved."));
+			status(localize('chat.htmlPreview.saved', 'Sanitized HTML preview saved.'));
 			const kind = previewKind(target);
 			if (kind) {
 				await openChatTurnFile({ uri: target, kind, created: true }, this.openerService, this.configurationService);

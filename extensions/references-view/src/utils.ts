@@ -44,8 +44,7 @@ export function getPreviewChunks(doc: vscode.TextDocument, range: vscode.Range, 
 }
 
 export class ContextKey<V> {
-
-	constructor(readonly name: string) { }
+	constructor(readonly name: string) {}
 
 	async set(value: V) {
 		await vscode.commands.executeCommand('setContext', this.name, value);
@@ -57,11 +56,13 @@ export class ContextKey<V> {
 }
 
 export class WordAnchor {
-
 	private readonly _version: number;
 	private readonly _word: string | undefined;
 
-	constructor(private readonly _doc: vscode.TextDocument, private readonly _position: vscode.Position) {
+	constructor(
+		private readonly _doc: vscode.TextDocument,
+		private readonly _position: vscode.Position
+	) {
 		this._version = _doc.version;
 		this._word = this._getAnchorWord(_doc, _position);
 	}
@@ -123,19 +124,61 @@ export class WordAnchor {
 
 // vscode.SymbolKind.File === 0, Module === 1, etc...
 const _themeIconIds = [
-	'symbol-file', 'symbol-module', 'symbol-namespace', 'symbol-package', 'symbol-class', 'symbol-method',
-	'symbol-property', 'symbol-field', 'symbol-constructor', 'symbol-enum', 'symbol-interface',
-	'symbol-function', 'symbol-variable', 'symbol-constant', 'symbol-string', 'symbol-number', 'symbol-boolean',
-	'symbol-array', 'symbol-object', 'symbol-key', 'symbol-null', 'symbol-enum-member', 'symbol-struct',
-	'symbol-event', 'symbol-operator', 'symbol-type-parameter'
+	'symbol-file',
+	'symbol-module',
+	'symbol-namespace',
+	'symbol-package',
+	'symbol-class',
+	'symbol-method',
+	'symbol-property',
+	'symbol-field',
+	'symbol-constructor',
+	'symbol-enum',
+	'symbol-interface',
+	'symbol-function',
+	'symbol-variable',
+	'symbol-constant',
+	'symbol-string',
+	'symbol-number',
+	'symbol-boolean',
+	'symbol-array',
+	'symbol-object',
+	'symbol-key',
+	'symbol-null',
+	'symbol-enum-member',
+	'symbol-struct',
+	'symbol-event',
+	'symbol-operator',
+	'symbol-type-parameter'
 ];
 
 const _themeIconColorIds = [
-	'symbolIcon.fileForeground', 'symbolIcon.moduleForeground', 'symbolIcon.namespaceForeground', 'symbolIcon.packageForeground', 'symbolIcon.classForeground', 'symbolIcon.methodForeground',
-	'symbolIcon.propertyForeground', 'symbolIcon.fieldForeground', 'symbolIcon.constructorForeground', 'symbolIcon.enumeratorForeground', 'symbolIcon.interfaceForeground',
-	'symbolIcon.functionForeground', 'symbolIcon.variableForeground', 'symbolIcon.constantForeground', 'symbolIcon.stringForeground', 'symbolIcon.numberForeground', 'symbolIcon.booleanForeground',
-	'symbolIcon.arrayForeground', 'symbolIcon.objectForeground', 'symbolIcon.keyForeground', 'symbolIcon.nullForeground', 'symbolIcon.enumeratorMemberForeground', 'symbolIcon.structForeground',
-	'symbolIcon.eventForeground', 'symbolIcon.operatorForeground', 'symbolIcon.typeParameterForeground'
+	'symbolIcon.fileForeground',
+	'symbolIcon.moduleForeground',
+	'symbolIcon.namespaceForeground',
+	'symbolIcon.packageForeground',
+	'symbolIcon.classForeground',
+	'symbolIcon.methodForeground',
+	'symbolIcon.propertyForeground',
+	'symbolIcon.fieldForeground',
+	'symbolIcon.constructorForeground',
+	'symbolIcon.enumeratorForeground',
+	'symbolIcon.interfaceForeground',
+	'symbolIcon.functionForeground',
+	'symbolIcon.variableForeground',
+	'symbolIcon.constantForeground',
+	'symbolIcon.stringForeground',
+	'symbolIcon.numberForeground',
+	'symbolIcon.booleanForeground',
+	'symbolIcon.arrayForeground',
+	'symbolIcon.objectForeground',
+	'symbolIcon.keyForeground',
+	'symbolIcon.nullForeground',
+	'symbolIcon.enumeratorMemberForeground',
+	'symbolIcon.structForeground',
+	'symbolIcon.eventForeground',
+	'symbolIcon.operatorForeground',
+	'symbolIcon.typeParameterForeground'
 ];
 
 export function getThemeIcon(kind: vscode.SymbolKind): vscode.ThemeIcon | undefined {

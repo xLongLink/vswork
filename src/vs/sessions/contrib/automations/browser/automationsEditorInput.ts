@@ -23,12 +23,18 @@ export class AutomationsEditorInput extends EditorInput implements IModalEditorO
 		return this.instance;
 	}
 
-	override get typeId(): string { return AutomationsEditorInput.ID; }
+	override get typeId(): string {
+		return AutomationsEditorInput.ID;
+	}
 	override get capabilities(): EditorInputCapabilities {
 		return super.capabilities | EditorInputCapabilities.Singleton | EditorInputCapabilities.RequiresModal;
 	}
-	override getName(): string { return localize('automations.modal.name', "Automations"); }
-	override getIcon() { return Codicon.calendar; }
+	override getName(): string {
+		return localize('automations.modal.name', 'Automations');
+	}
+	override getIcon() {
+		return Codicon.calendar;
+	}
 	override matches(other: EditorInput | IUntypedEditorInput): boolean {
 		return super.matches(other) || other instanceof AutomationsEditorInput;
 	}

@@ -72,9 +72,7 @@ export class AutomationIsolationModel {
 	}
 
 	get displayBranch(): string | undefined {
-		return this.isolationMode === 'worktree'
-			? this._selectedBranch ?? this._headBranch
-			: this._headBranch;
+		return this.isolationMode === 'worktree' ? (this._selectedBranch ?? this._headBranch) : this._headBranch;
 	}
 
 	get persistedBranch(): string | undefined {

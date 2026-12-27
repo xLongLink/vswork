@@ -12,21 +12,29 @@ import { Registry } from '../../../../platform/registry/common/platform.js';
 import { registerIcon } from '../../../../platform/theme/common/iconRegistry.js';
 import { ViewPaneContainer } from '../../../../workbench/browser/parts/views/viewPaneContainer.js';
 import { IWorkbenchContribution, registerWorkbenchContribution2, WorkbenchPhase } from '../../../../workbench/common/contributions.js';
-import { IViewContainersRegistry, IViewDescriptor, IViewsRegistry, ViewContainerLocation, Extensions as ViewContainerExtensions, WindowEnablement } from '../../../../workbench/common/views.js';
+import {
+	IViewContainersRegistry,
+	IViewDescriptor,
+	IViewsRegistry,
+	ViewContainerLocation,
+	Extensions as ViewContainerExtensions,
+	WindowEnablement
+} from '../../../../workbench/common/views.js';
 
 const COPILOT_CHAT_VIEW_CONTAINER_ID = 'workbench.view.extension.copilot-chat';
 const COPILOT_CHAT_VIEW_ID = 'copilot-chat';
 const SESSIONS_CHAT_DEBUG_CONTAINER_ID = 'workbench.sessions.panel.chatDebugContainer';
 
-const chatDebugViewIcon = registerIcon('sessions-chat-debug-view-icon', Codicon.debug, localize('sessionsChatDebugViewIcon', 'View icon of the chat debug view in the sessions window.'));
+const chatDebugViewIcon = registerIcon(
+	'sessions-chat-debug-view-icon',
+	Codicon.debug,
+	localize('sessionsChatDebugViewIcon', 'View icon of the chat debug view in the sessions window.')
+);
 
 class RegisterChatDebugViewContribution extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'sessions.registerChatDebugView';
 
-	constructor(
-		@IProductService productService: IProductService,
-	) {
+	constructor(@IProductService productService: IProductService) {
 		super();
 
 		if (productService.quality === 'stable') {
@@ -69,22 +77,26 @@ class RegisterChatDebugViewContribution extends Disposable implements IWorkbench
 		viewContainerRegistry.deregisterViewContainer(viewContainer);
 
 		// Register a new chat debug view container in the Panel for the sessions window
-		const chatDebugViewContainer = viewContainerRegistry.registerViewContainer({
-			id: SESSIONS_CHAT_DEBUG_CONTAINER_ID,
-			title: localize2('chatDebug', "Chat Debug"),
-			icon: chatDebugViewIcon,
-			order: 3,
-			ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [SESSIONS_CHAT_DEBUG_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: true }]),
-			storageId: SESSIONS_CHAT_DEBUG_CONTAINER_ID,
-			hideIfEmpty: true,
-			windowEnablement: WindowEnablement.Sessions,
-		}, ViewContainerLocation.Panel, { doNotRegisterOpenCommand: true });
+		const chatDebugViewContainer = viewContainerRegistry.registerViewContainer(
+			{
+				id: SESSIONS_CHAT_DEBUG_CONTAINER_ID,
+				title: localize2('chatDebug', 'Chat Debug'),
+				icon: chatDebugViewIcon,
+				order: 3,
+				ctorDescriptor: new SyncDescriptor(ViewPaneContainer, [SESSIONS_CHAT_DEBUG_CONTAINER_ID, { mergeViewWithContainerWhenSingleView: true }]),
+				storageId: SESSIONS_CHAT_DEBUG_CONTAINER_ID,
+				hideIfEmpty: true,
+				windowEnablement: WindowEnablement.Sessions
+			},
+			ViewContainerLocation.Panel,
+			{ doNotRegisterOpenCommand: true }
+		);
 
 		// Re-register the view inside the new sessions container
 		const sessionsView: IViewDescriptor = {
 			...view,
 			canMoveView: false,
-			windowEnablement: WindowEnablement.Sessions,
+			windowEnablement: WindowEnablement.Sessions
 		};
 		viewsRegistry.registerViews([sessionsView], chatDebugViewContainer);
 

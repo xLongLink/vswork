@@ -29,7 +29,7 @@ export class TerminalLinkContribution extends DisposableStore implements ITermin
 	constructor(
 		private readonly _ctx: ITerminalContributionContext | IDetachedCompatibleTerminalContributionContext,
 		@IInstantiationService private readonly _instantiationService: IInstantiationService,
-		@ITerminalLinkProviderService private readonly _terminalLinkProviderService: ITerminalLinkProviderService,
+		@ITerminalLinkProviderService private readonly _terminalLinkProviderService: ITerminalLinkProviderService
 	) {
 		super();
 		this._linkResolver = this._instantiationService.createInstance(TerminalLinkResolver);
@@ -38,13 +38,24 @@ export class TerminalLinkContribution extends DisposableStore implements ITermin
 	xtermReady(xterm: IXtermTerminal & { raw: RawXtermTerminal }): void {
 		const instance = this._ctx.instance;
 		const shellLaunchConfig = isDetachedTerminalInstance(instance) ? undefined : instance.shellLaunchConfig;
-		const linkManager = this._linkManager = this.add(this._instantiationService.createInstance(TerminalLinkManager, xterm.raw, this._ctx.processManager, instance.capabilities, this._linkResolver, shellLaunchConfig));
+		const linkManager = (this._linkManager = this.add(
+			this._instantiationService.createInstance(
+				TerminalLinkManager,
+				xterm.raw,
+				this._ctx.processManager,
+				instance.capabilities,
+				this._linkResolver,
+				shellLaunchConfig
+			)
+		));
 
 		if (isTerminalProcessManager(this._ctx.processManager)) {
-			const disposable = linkManager.add(Event.once(this._ctx.processManager.onProcessReady)(() => {
-				linkManager.setWidgetManager(this._ctx.widgetManager);
-				this.delete(disposable);
-			}));
+			const disposable = linkManager.add(
+				Event.once(this._ctx.processManager.onProcessReady)(() => {
+					linkManager.setWidgetManager(this._ctx.widgetManager);
+					this.delete(disposable);
+				})
+			);
 		} else {
 			linkManager.setWidgetManager(this._ctx.widgetManager);
 		}
@@ -53,19 +64,23 @@ export class TerminalLinkContribution extends DisposableStore implements ITermin
 			for (const linkProvider of this._terminalLinkProviderService.linkProviders) {
 				linkManager.externalProvideLinksCb = linkProvider.provideLinks.bind(linkProvider, instance);
 			}
-			linkManager.add(this._terminalLinkProviderService.onDidAddLinkProvider(e => {
-				linkManager.externalProvideLinksCb = e.provideLinks.bind(e, instance);
-			}));
-			linkManager.add(this._terminalLinkProviderService.onDidRemoveLinkProvider(() => linkManager.externalProvideLinksCb = undefined));
+			linkManager.add(
+				this._terminalLinkProviderService.onDidAddLinkProvider(e => {
+					linkManager.externalProvideLinksCb = e.provideLinks.bind(e, instance);
+				})
+			);
+			linkManager.add(this._terminalLinkProviderService.onDidRemoveLinkProvider(() => (linkManager.externalProvideLinksCb = undefined)));
 		}
 	}
 
 	async showLinkQuickpick(extended?: boolean): Promise<void> {
 		if (!this._terminalLinkQuickpick) {
 			this._terminalLinkQuickpick = this.add(this._instantiationService.createInstance(TerminalLinkQuickpick));
-			this.add(this._terminalLinkQuickpick.onDidRequestMoreLinks(() => {
-				this.showLinkQuickpick(true);
-			}));
+			this.add(
+				this._terminalLinkQuickpick.onDidRequestMoreLinks(() => {
+					this.showLinkQuickpick(true);
+				})
+			);
 		}
 		const links = await this._getLinks();
 		return await this._terminalLinkQuickpick.show(this._ctx.instance, links);

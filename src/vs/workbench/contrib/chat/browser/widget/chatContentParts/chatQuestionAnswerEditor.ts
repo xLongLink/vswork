@@ -65,7 +65,6 @@ export interface IChatQuestionAnswerEditorOptions {
  * Enter fires {@link onDidPressEnter}; Shift+Enter inserts a newline.
  */
 export class ChatQuestionAnswerEditor extends Disposable {
-
 	private readonly _onDidChangeValue = this._register(new Emitter<string>());
 	readonly onDidChangeValue: Event<string> = this._onDidChangeValue.event;
 
@@ -111,10 +110,12 @@ export class ChatQuestionAnswerEditor extends Disposable {
 		this._editor.updateOptions({ inlineSuggest: { enabled: true, keepOnBlur: true } });
 		const controller = InlineCompletionsController.get(this._editor);
 		if (controller) {
-			this._register(autorun(reader => {
-				const showing = (controller.model.read(reader)?.ghostTexts.read(reader)?.length ?? 0) > 0;
-				this._editor.updateOptions({ placeholder: showing ? '' : this._placeholder });
-			}));
+			this._register(
+				autorun(reader => {
+					const showing = (controller.model.read(reader)?.ghostTexts.read(reader)?.length ?? 0) > 0;
+					this._editor.updateOptions({ placeholder: showing ? '' : this._placeholder });
+				})
+			);
 		}
 		const trigger = () => InlineCompletionsController.get(this._editor)?.model.get()?.trigger();
 		this._register(this._editor.onDidFocusEditorText(trigger));
@@ -131,7 +132,7 @@ export class ChatQuestionAnswerEditor extends Disposable {
 		options: IChatQuestionAnswerEditorOptions,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IModelService modelService: IModelService,
-		@IConfigurationService configurationService: IConfigurationService,
+		@IConfigurationService configurationService: IConfigurationService
 	) {
 		super();
 
@@ -168,54 +169,68 @@ export class ChatQuestionAnswerEditor extends Disposable {
 				showIcons: true,
 				showSnippets: false,
 				showStatusBar: false,
-				insertMode: 'insert',
+				insertMode: 'insert'
 			},
 			stickyScroll: { enabled: false },
-			bracketPairColorization: { enabled: false },
+			bracketPairColorization: { enabled: false }
 		};
 		const widgetOptions = getSimpleCodeEditorWidgetOptions();
-		widgetOptions.contributions?.push(...EditorExtensionsRegistry.getSomeEditorContributions([PlaceholderTextContribution.ID, InlineCompletionsController.ID]));
+		widgetOptions.contributions?.push(
+			...EditorExtensionsRegistry.getSomeEditorContributions([PlaceholderTextContribution.ID, InlineCompletionsController.ID])
+		);
 
 		this._editor = this._register(instantiationService.createInstance(CodeEditorWidget, this._editorElement, editorOptions, widgetOptions));
 		this._editor.setModel(this._model);
 		// Registered after the editor so the editor detaches before the model is disposed.
 		this._register(this._model);
 
-		this._register(this._model.onDidChangeContent(() => {
-			this._value = this._model.getValue();
-			this._onDidChangeValue.fire(this._value);
-		}));
+		this._register(
+			this._model.onDidChangeContent(() => {
+				this._value = this._model.getValue();
+				this._onDidChangeValue.fire(this._value);
+			})
+		);
 
-		this._register(this._editor.onKeyDown(e => {
-			if (e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || this.isSuggestWidgetVisible()) {
-				return;
-			}
-			if (e.keyCode === KeyCode.Enter) {
-				e.preventDefault();
-				e.stopPropagation();
-				this._onDidPressEnter.fire();
-			} else if (e.keyCode === KeyCode.UpArrow && this._isCursorAtStart()) {
-				e.preventDefault();
-				e.stopPropagation();
-				this._onDidPressUpAtStart.fire();
-			}
-		}));
+		this._register(
+			this._editor.onKeyDown(e => {
+				if (e.shiftKey || e.ctrlKey || e.altKey || e.metaKey || this.isSuggestWidgetVisible()) {
+					return;
+				}
+				if (e.keyCode === KeyCode.Enter) {
+					e.preventDefault();
+					e.stopPropagation();
+					this._onDidPressEnter.fire();
+				} else if (e.keyCode === KeyCode.UpArrow && this._isCursorAtStart()) {
+					e.preventDefault();
+					e.stopPropagation();
+					this._onDidPressUpAtStart.fire();
+				}
+			})
+		);
 
-		this._register(this._editor.onDidContentSizeChange(e => {
-			if (e.contentHeightChanged) {
-				this._layout();
-			}
-		}));
+		this._register(
+			this._editor.onDidContentSizeChange(e => {
+				if (e.contentHeightChanged) {
+					this._layout();
+				}
+			})
+		);
 
 		// Layout changes the observed element's height, so defer it out of the observer callback to avoid a resize loop.
 		const scheduledLayout = this._register(new MutableDisposable());
-		const resizeObserver = this._register(new dom.DisposableResizeObserver('ChatQuestionAnswerEditor', entries => {
-			const width = Math.floor(entries[0]?.contentRect.width ?? 0);
-			if (width !== this._width) {
-				this._width = width;
-				scheduledLayout.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(container), () => this._layout());
-			}
-		}, dom.getWindow(container)));
+		const resizeObserver = this._register(
+			new dom.DisposableResizeObserver(
+				'ChatQuestionAnswerEditor',
+				entries => {
+					const width = Math.floor(entries[0]?.contentRect.width ?? 0);
+					if (width !== this._width) {
+						this._width = width;
+						scheduledLayout.value = dom.scheduleAtNextAnimationFrame(dom.getWindow(container), () => this._layout());
+					}
+				},
+				dom.getWindow(container)
+			)
+		);
 		this._register(resizeObserver.observe(this._editorElement));
 
 		this._width = Math.floor(this._editorElement.clientWidth);

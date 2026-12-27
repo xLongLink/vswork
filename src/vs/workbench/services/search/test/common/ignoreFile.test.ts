@@ -21,8 +21,7 @@ function runAssert(input: string, ignoreFile: string, ignoreFileLocation: string
 			} else {
 				assert(!traverses, `${ignoreFileLocation}: ${ignoreFile} should not traverse ${isDir ? 'dir' : 'file'} ${prefix}${rawInput}`);
 			}
-		}
-		else {
+		} else {
 			const ignores = matcher.isArbitraryPathIgnored(prefix + rawInput, isDir);
 
 			if (shouldMatch) {
@@ -175,7 +174,6 @@ suite('Parsing .gitignore files', () => {
 		assertIgnoreMatch(i, '/inner/', '/inner/node_modules');
 		assertIgnoreMatch(i, '/inner/', '/inner/more/node_modules');
 
-
 		i = '/node_modules\n/out\n';
 
 		assertIgnoreMatch(i, '/inner/', '/inner/node_modules');
@@ -287,7 +285,7 @@ suite('Parsing .gitignore files', () => {
 			'/testWorkspace/webview/win/true',
 
 			'/a/best/b/c.actual',
-			'/best/b/c.actual',
+			'/best/b/c.actual'
 		];
 
 		const excluded = [
@@ -326,7 +324,7 @@ suite('Parsing .gitignore files', () => {
 			'/.cpuprofile',
 			'/a.cpuprofile',
 			'/aa/a.cpuprofile',
-			'/aaa/aa/a.cpuprofile',
+			'/aaa/aa/a.cpuprofile'
 		];
 
 		for (const include of included) {
@@ -382,7 +380,7 @@ suite('Parsing .gitignore files', () => {
 			// Files.
 			'/extensions/dist',
 			'/extensions/boop/doop/dist',
-			'/extensions/boop/out',
+			'/extensions/boop/out'
 		];
 
 		const excluded = [
@@ -403,7 +401,7 @@ suite('Parsing .gitignore files', () => {
 			'/out2/',
 			'/out2/test',
 
-			'/.profile-oss',
+			'/.profile-oss'
 		];
 
 		for (const include of included) {
@@ -413,7 +411,6 @@ suite('Parsing .gitignore files', () => {
 		for (const exclude of excluded) {
 			assertIgnoreMatch(i, '/', exclude);
 		}
-
 	});
 
 	test('various advanced constructs found in popular repos', () => {
@@ -439,7 +436,7 @@ suite('Parsing .gitignore files', () => {
 
 				'/packages/a/dist',
 				'/packages/abc/dist',
-				'/packages/abc/dist/test',
+				'/packages/abc/dist/test'
 			],
 			included: [
 				'/inner/packages/a/dist',
@@ -449,8 +446,8 @@ suite('Parsing .gitignore files', () => {
 				'/packages/dist',
 				'/packages/dist/test',
 				'/packages/a/b/dist',
-				'/packages/a/b/dist/test',
-			],
+				'/packages/a/b/dist/test'
+			]
 		});
 
 		runTest({
@@ -462,20 +459,8 @@ suite('Parsing .gitignore files', () => {
 			!.yarn/sdks
 			!.yarn/versions`,
 
-			excluded: [
-				'/.yarn/test',
-				'/.yarn/cache',
-			],
-			included: [
-				'/inner/.yarn/test',
-				'/inner/.yarn/cache',
-
-				'/.yarn/patches',
-				'/.yarn/plugins',
-				'/.yarn/releases',
-				'/.yarn/sdks',
-				'/.yarn/versions',
-			],
+			excluded: ['/.yarn/test', '/.yarn/cache'],
+			included: ['/inner/.yarn/test', '/inner/.yarn/cache', '/.yarn/patches', '/.yarn/plugins', '/.yarn/releases', '/.yarn/sdks', '/.yarn/versions']
 		});
 
 		runTest({
@@ -497,11 +482,9 @@ suite('Parsing .gitignore files', () => {
 				'/....saa',
 				'/._._sby',
 				'/inner/._._sby',
-				'/_swz',
+				'/_swz'
 			],
-			included: [
-				'/.jaa',
-			],
+			included: ['/.jaa']
 		});
 
 		// TODO: the rest of these :)
@@ -515,7 +498,7 @@ suite('Parsing .gitignore files', () => {
 			*.perspectivev3
 			!default.perspectivev3`,
 			excluded: [],
-			included: [],
+			included: []
 		});
 
 		runTest({
@@ -531,7 +514,7 @@ suite('Parsing .gitignore files', () => {
 			[Oo]bj/
 			[Ll]og/`,
 			excluded: [],
-			included: [],
+			included: []
 		});
 
 		runTest({
@@ -539,7 +522,7 @@ suite('Parsing .gitignore files', () => {
 			!/tests/bud/*/Dockerfile*
 			!/tests/conformance/**/Dockerfile*`,
 			excluded: [],
-			included: [],
+			included: []
 		});
 
 		runTest({
@@ -553,7 +536,7 @@ suite('Parsing .gitignore files', () => {
 			!titlepage.html
 			!toc.html`,
 			excluded: [],
-			included: [],
+			included: []
 		});
 
 		runTest({
@@ -562,9 +545,8 @@ suite('Parsing .gitignore files', () => {
 			!/log/.keep
 			!/tmp/.keep`,
 			excluded: [],
-			included: [],
+			included: []
 		});
-
 	});
 
 	test('child negation overrides parent ignore', () => {
@@ -574,19 +556,18 @@ suite('Parsing .gitignore files', () => {
 		const childIgnore = new IgnoreFile('!.myconfig/\n', '/', parentIgnore);
 
 		// The directory should NOT be ignored (child negates parent)
-		assert(!childIgnore.isArbitraryPathIgnored('/.myconfig', true),
-			'child !.myconfig/ should override parent .myconfig for directories');
+		assert(!childIgnore.isArbitraryPathIgnored('/.myconfig', true), 'child !.myconfig/ should override parent .myconfig for directories');
 
 		// Files inside the directory should also not be ignored
-		assert(!childIgnore.isArbitraryPathIgnored('/.myconfig/settings/test.md', false),
-			'files inside un-ignored directory should not be ignored');
+		assert(!childIgnore.isArbitraryPathIgnored('/.myconfig/settings/test.md', false), 'files inside un-ignored directory should not be ignored');
 
 		// Parent should still ignore when child has no negation
 		const childNoNegation = new IgnoreFile('node_modules/\n', '/', parentIgnore);
-		assert(childNoNegation.isArbitraryPathIgnored('/.myconfig', true),
-			'without negation, parent ignore should still apply for directories');
-		assert(childNoNegation.isArbitraryPathIgnored('/.myconfig/settings/test.md', false),
-			'without negation, files under parent-ignored directory should still be ignored');
+		assert(childNoNegation.isArbitraryPathIgnored('/.myconfig', true), 'without negation, parent ignore should still apply for directories');
+		assert(
+			childNoNegation.isArbitraryPathIgnored('/.myconfig/settings/test.md', false),
+			'without negation, files under parent-ignored directory should still be ignored'
+		);
 	});
 
 	test('child negation overrides parent ignore for files', () => {
@@ -594,10 +575,8 @@ suite('Parsing .gitignore files', () => {
 		const parentIgnore = new IgnoreFile('*.log\n', '/');
 		const childIgnore = new IgnoreFile('!important.log\n', '/', parentIgnore);
 
-		assert(!childIgnore.isArbitraryPathIgnored('/important.log', false),
-			'child !important.log should override parent *.log');
-		assert(childIgnore.isArbitraryPathIgnored('/other.log', false),
-			'other .log files should still be ignored via parent');
+		assert(!childIgnore.isArbitraryPathIgnored('/important.log', false), 'child !important.log should override parent *.log');
+		assert(childIgnore.isArbitraryPathIgnored('/other.log', false), 'other .log files should still be ignored via parent');
 	});
 
 	test('case-insensitive ignore files', () => {

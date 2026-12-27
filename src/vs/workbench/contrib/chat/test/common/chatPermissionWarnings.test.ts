@@ -6,12 +6,15 @@
 import assert from 'assert';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../base/test/common/utils.js';
 import { InMemoryStorageService, StorageScope, StorageTarget } from '../../../../../platform/storage/common/storage.js';
-import { ASSISTED_APPROVAL_DONT_SHOW_AGAIN_KEY, AUTO_APPROVE_DONT_SHOW_AGAIN_KEY, AUTOPILOT_DONT_SHOW_AGAIN_KEY } from '../../common/chatPermissionStorageKeys.js';
+import {
+	ASSISTED_APPROVAL_DONT_SHOW_AGAIN_KEY,
+	AUTO_APPROVE_DONT_SHOW_AGAIN_KEY,
+	AUTOPILOT_DONT_SHOW_AGAIN_KEY
+} from '../../common/chatPermissionStorageKeys.js';
 import { hasShownElevatedWarning, resetShownWarnings } from '../../common/chatPermissionWarnings.js';
 import { ChatPermissionLevel } from '../../common/constants.js';
 
 suite('chatPermissionWarnings', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	function storage(dismissedKey?: string): InMemoryStorageService {

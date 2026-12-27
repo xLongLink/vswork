@@ -30,16 +30,11 @@ import { Codicon } from '../../../../base/common/codicons.js';
 import { TestLayoutService, workbenchInstantiationService } from '../workbenchTestServices.js';
 
 class TestPaneCompositeLayoutService extends TestLayoutService {
-
 	floatingPanelsEnabled = false;
 	modernUICompact = false;
 	panelPosition = Position.BOTTOM;
 
-	private readonly visibleParts = new Set<Parts>([
-		Parts.EDITOR_PART,
-		Parts.PANEL_PART,
-		Parts.STATUSBAR_PART,
-	]);
+	private readonly visibleParts = new Set<Parts>([Parts.EDITOR_PART, Parts.PANEL_PART, Parts.STATUSBAR_PART]);
 
 	constructor(private readonly container: HTMLElement) {
 		super();
@@ -48,11 +43,21 @@ class TestPaneCompositeLayoutService extends TestLayoutService {
 		this.containers = [container];
 	}
 
-	override isFloatingPanelsEnabled(): boolean { return this.floatingPanelsEnabled; }
-	override isModernUICompact(): boolean { return this.modernUICompact; }
-	override getPanelPosition(): Position { return this.panelPosition; }
-	override isVisible(part: Parts): boolean { return this.visibleParts.has(part); }
-	override getContainer(): HTMLElement { return this.container; }
+	override isFloatingPanelsEnabled(): boolean {
+		return this.floatingPanelsEnabled;
+	}
+	override isModernUICompact(): boolean {
+		return this.modernUICompact;
+	}
+	override getPanelPosition(): Position {
+		return this.panelPosition;
+	}
+	override isVisible(part: Parts): boolean {
+		return this.visibleParts.has(part);
+	}
+	override getContainer(): HTMLElement {
+		return this.container;
+	}
 
 	setPanelVisible(visible: boolean): void {
 		if (visible) {
@@ -89,7 +94,6 @@ class TestViewDescriptorService extends mock<IViewDescriptorService>() {
 }
 
 class TestPanelPart extends PanelPart {
-
 	floatingBorderWidth = 1;
 
 	protected override getFloatingBorderWidth(): number {
@@ -106,7 +110,6 @@ class TestPanelPart extends PanelPart {
 }
 
 suite('Pane composite part layout', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	teardown(() => sinon.restore());
@@ -130,11 +133,14 @@ suite('Pane composite part layout', () => {
 		sinon.stub(CompositeBar.prototype, 'recomputeSizes').callsFake(() => {
 			measuredStates.push(root.classList.contains('modern-ui-connected-editor-tabs'));
 		});
-		const changeConfiguration = (key: string) => configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-			override affectsConfiguration(setting: string): boolean {
-				return setting === key;
-			}
-		});
+		const changeConfiguration = (key: string) =>
+			configurationService.onDidChangeConfigurationEmitter.fire(
+				new (class extends mock<IConfigurationChangeEvent>() {
+					override affectsConfiguration(setting: string): boolean {
+						return setting === key;
+					}
+				})()
+			);
 
 		changeConfiguration(LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE);
 		assert.deepStrictEqual(measuredStates, []);
@@ -170,25 +176,34 @@ suite('Pane composite part layout', () => {
 		instantiationService.stub(IConfigurationService, configurationService);
 		const actions = ['First', 'Second', 'Third'].map(label => store.add(new CompositeBarAction({ id: label, name: label })));
 		const getAction = (id: string) => assertReturnsDefined(actions.find(action => action.id === id));
-		const compositeBar = store.add(instantiationService.createInstance(CompositeBar, actions.map(action => ({
-			id: action.id, name: action.label, pinned: true, visible: true,
-		})), {
-			icon: false,
-			orientation: ActionsOrientation.HORIZONTAL,
-			colors: () => ({}),
-			compositeSize: 0,
-			overflowActionSize: 44,
-			dndHandler: { drop() { }, onDragOver: () => true, onDragEnter: () => true },
-			activityHoverOptions: { position: () => HoverPosition.BELOW },
-			getActivityAction: getAction,
-			getCompositePinnedAction: id => toAction({ id, label: '', run: () => { } }),
-			getCompositeBadgeAction: id => toAction({ id, label: '', run: () => { } }),
-			getOnCompositeClickAction: getAction,
-			fillExtraContextMenuActions: () => { },
-			getContextMenuActionsForComposite: () => [],
-			openComposite: async () => null,
-			getDefaultCompositeId: () => undefined,
-		}));
+		const compositeBar = store.add(
+			instantiationService.createInstance(
+				CompositeBar,
+				actions.map(action => ({
+					id: action.id,
+					name: action.label,
+					pinned: true,
+					visible: true
+				})),
+				{
+					icon: false,
+					orientation: ActionsOrientation.HORIZONTAL,
+					colors: () => ({}),
+					compositeSize: 0,
+					overflowActionSize: 44,
+					dndHandler: { drop() {}, onDragOver: () => true, onDragEnter: () => true },
+					activityHoverOptions: { position: () => HoverPosition.BELOW },
+					getActivityAction: getAction,
+					getCompositePinnedAction: id => toAction({ id, label: '', run: () => {} }),
+					getCompositeBadgeAction: id => toAction({ id, label: '', run: () => {} }),
+					getOnCompositeClickAction: getAction,
+					fillExtraContextMenuActions: () => {},
+					getContextMenuActionsForComposite: () => [],
+					openComposite: async () => null,
+					getDefaultCompositeId: () => undefined
+				}
+			)
+		);
 		instantiationService.stubInstance(CompositeBar, compositeBar);
 		const part = store.add(instantiationService.createInstance(TestPanelPart));
 		part.create(container);
@@ -197,20 +212,22 @@ suite('Pane composite part layout', () => {
 		const capture = () => ({
 			tabs: Array.from(container.querySelectorAll<HTMLElement>('.composite-bar .action-item:not([aria-haspopup])')).map(item => ({
 				label: item.textContent,
-				width: item.getBoundingClientRect().width,
+				width: item.getBoundingClientRect().width
 			})),
-			overflow: container.querySelector('.composite-bar .action-item[aria-haspopup]') !== null,
+			overflow: container.querySelector('.composite-bar .action-item[aria-haspopup]') !== null
 		});
 		const initial = capture();
 		const recomputeSizes = sinon.spy(compositeBar, 'recomputeSizes');
 		layoutService.setPanelVisible(false);
 		container.style.display = 'none';
 		root.classList.add('wider-tabs');
-		configurationService.onDidChangeConfigurationEmitter.fire(new class extends mock<IConfigurationChangeEvent>() {
-			override affectsConfiguration(key: string): boolean {
-				return key === LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE;
-			}
-		});
+		configurationService.onDidChangeConfigurationEmitter.fire(
+			new (class extends mock<IConfigurationChangeEvent>() {
+				override affectsConfiguration(key: string): boolean {
+					return key === LayoutSettings.MODERN_UI_EDITOR_TAB_STYLE;
+				}
+			})()
+		);
 		await timeout(0);
 		const hiddenMeasurements = recomputeSizes.callCount;
 		layoutService.setPanelVisible(true);
@@ -221,15 +238,40 @@ suite('Pane composite part layout', () => {
 		const reopenedNarrow = capture();
 		part.layout(400, 200, 0, 0);
 		const widened = capture();
-		assert.deepStrictEqual({
-			initial, reopenedNarrow, widened,
-			measurements: { hidden: hiddenMeasurements, zeroSize: zeroSizeMeasurements, visible: recomputeSizes.callCount },
-		}, {
-			initial: { tabs: [{ label: 'First', width: 80 }, { label: 'Second', width: 80 }, { label: 'Third', width: 80 }], overflow: false },
-			reopenedNarrow: { tabs: [{ label: 'First', width: 100 }, { label: 'Second', width: 100 }], overflow: true },
-			widened: { tabs: [{ label: 'First', width: 100 }, { label: 'Second', width: 100 }, { label: 'Third', width: 100 }], overflow: false },
-			measurements: { hidden: 0, zeroSize: 0, visible: 1 },
-		});
+		assert.deepStrictEqual(
+			{
+				initial,
+				reopenedNarrow,
+				widened,
+				measurements: { hidden: hiddenMeasurements, zeroSize: zeroSizeMeasurements, visible: recomputeSizes.callCount }
+			},
+			{
+				initial: {
+					tabs: [
+						{ label: 'First', width: 80 },
+						{ label: 'Second', width: 80 },
+						{ label: 'Third', width: 80 }
+					],
+					overflow: false
+				},
+				reopenedNarrow: {
+					tabs: [
+						{ label: 'First', width: 100 },
+						{ label: 'Second', width: 100 }
+					],
+					overflow: true
+				},
+				widened: {
+					tabs: [
+						{ label: 'First', width: 100 },
+						{ label: 'Second', width: 100 },
+						{ label: 'Third', width: 100 }
+					],
+					overflow: false
+				},
+				measurements: { hidden: 0, zeroSize: 0, visible: 1 }
+			}
+		);
 	});
 
 	test('preserves panel layout across classic and DPR 2.5 floating modes', () => {
@@ -250,14 +292,14 @@ suite('Pane composite part layout', () => {
 			height: part.element.style.height,
 			contentDimension: {
 				width: part.floatingContentDimension.width,
-				height: part.floatingContentDimension.height,
+				height: part.floatingContentDimension.height
 			},
 			outerEdges: {
 				left: part.element.classList.contains('floating-part-outer-left'),
 				right: part.element.classList.contains('floating-part-outer-right'),
 				top: part.element.classList.contains('floating-part-outer-top'),
-				bottom: part.element.classList.contains('floating-part-outer-bottom'),
-			},
+				bottom: part.element.classList.contains('floating-part-outer-bottom')
+			}
 		});
 
 		layoutService.panelPosition = Position.TOP;
@@ -284,45 +326,48 @@ suite('Pane composite part layout', () => {
 		part.layout(300, 200, 0, 0);
 		const restoredClassic = captureState();
 
-		assert.deepStrictEqual({
-			classicTop,
-			classicRight,
-			classicBottom,
-			floatingDefault,
-			floatingCompact,
-			restoredClassic,
-		}, {
-			classicTop: {
-				height: '',
-				contentDimension: { width: 300, height: 199 },
-				outerEdges: { left: false, right: false, top: false, bottom: false },
+		assert.deepStrictEqual(
+			{
+				classicTop,
+				classicRight,
+				classicBottom,
+				floatingDefault,
+				floatingCompact,
+				restoredClassic
 			},
-			classicRight: {
-				height: '',
-				contentDimension: { width: 299, height: 200 },
-				outerEdges: { left: false, right: false, top: false, bottom: false },
-			},
-			classicBottom: {
-				height: '',
-				contentDimension: { width: 300, height: 200 },
-				outerEdges: { left: false, right: false, top: false, bottom: false },
-			},
-			floatingDefault: {
-				height: 'calc(100% - 8px)',
-				contentDimension: { width: 290.4, height: 190.4 },
-				outerEdges: { left: true, right: true, top: false, bottom: true },
-			},
-			floatingCompact: {
-				height: 'calc(100% + 0px)',
-				contentDimension: { width: 298.4, height: 198.4 },
-				outerEdges: { left: true, right: true, top: false, bottom: true },
-			},
-			restoredClassic: {
-				height: '',
-				contentDimension: { width: 300, height: 200 },
-				outerEdges: { left: false, right: false, top: false, bottom: false },
-			},
-		});
+			{
+				classicTop: {
+					height: '',
+					contentDimension: { width: 300, height: 199 },
+					outerEdges: { left: false, right: false, top: false, bottom: false }
+				},
+				classicRight: {
+					height: '',
+					contentDimension: { width: 299, height: 200 },
+					outerEdges: { left: false, right: false, top: false, bottom: false }
+				},
+				classicBottom: {
+					height: '',
+					contentDimension: { width: 300, height: 200 },
+					outerEdges: { left: false, right: false, top: false, bottom: false }
+				},
+				floatingDefault: {
+					height: 'calc(100% - 8px)',
+					contentDimension: { width: 290.4, height: 190.4 },
+					outerEdges: { left: true, right: true, top: false, bottom: true }
+				},
+				floatingCompact: {
+					height: 'calc(100% + 0px)',
+					contentDimension: { width: 298.4, height: 198.4 },
+					outerEdges: { left: true, right: true, top: false, bottom: true }
+				},
+				restoredClassic: {
+					height: '',
+					contentDimension: { width: 300, height: 200 },
+					outerEdges: { left: false, right: false, top: false, bottom: false }
+				}
+			}
+		);
 	});
 
 	test('the title shows the badge of the only view of the active composite while that view is merged with it, and follows the badge', () => {
@@ -337,19 +382,31 @@ suite('Pane composite part layout', () => {
 		const part = store.add(instantiationService.createInstance(TestPanelPart));
 		part.create(container);
 		let merged = true;
-		const composite = Object.assign(Object.create(PaneComposite.prototype), { getViewPaneContainer: () => ({ isViewMergedWithContainer: () => merged, panes: [{ id: 'test.view' }] }) });
+		const composite = Object.assign(Object.create(PaneComposite.prototype), {
+			getViewPaneContainer: () => ({ isViewMergedWithContainer: () => merged, panes: [{ id: 'test.view' }] })
+		});
 		sinon.stub(part, 'getActivePaneComposite').returns(composite);
 		const titleLabel = container.querySelector('.title-label')!;
 		const state = () => ({
 			badge: titleLabel.querySelector('.view-title-badge-container:not(.hidden)')?.textContent ?? null,
 			hasBadge: titleLabel.classList.contains('has-title-badge'),
-			aria: titleLabel.querySelector('h2')!.getAttribute('aria-label'),
+			aria: titleLabel.querySelector('h2')!.getAttribute('aria-label')
 		});
 
-		const shown = activityService.showViewTitleBadge('test.view', { icon: Codicon.worktree, label: 'fix', tooltip: 'tooltip', ariaLabel: 'Folder Location, fix' });
+		const shown = activityService.showViewTitleBadge('test.view', {
+			icon: Codicon.worktree,
+			label: 'fix',
+			tooltip: 'tooltip',
+			ariaLabel: 'Folder Location, fix'
+		});
 		part.updateTitleForTesting('test.composite', 'vscode');
 		const states = [state()];
-		const updated = activityService.showViewTitleBadge('test.view', { icon: Codicon.worktree, label: 'other', tooltip: 'tooltip', ariaLabel: 'Folder Location, other' });
+		const updated = activityService.showViewTitleBadge('test.view', {
+			icon: Codicon.worktree,
+			label: 'other',
+			tooltip: 'tooltip',
+			ariaLabel: 'Folder Location, other'
+		});
 		states.push(state());
 		merged = false;
 		part.updateTitleForTesting('test.composite', 'vscode');
@@ -366,7 +423,7 @@ suite('Pane composite part layout', () => {
 			{ badge: 'other', hasBadge: true, aria: 'vscode, Folder Location, other' },
 			{ badge: null, hasBadge: false, aria: null },
 			{ badge: 'other', hasBadge: true, aria: 'vscode, Folder Location, other' },
-			{ badge: null, hasBadge: false, aria: null },
+			{ badge: null, hasBadge: false, aria: null }
 		]);
 	});
 });

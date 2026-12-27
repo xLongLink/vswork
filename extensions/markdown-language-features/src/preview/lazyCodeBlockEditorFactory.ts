@@ -3,7 +3,11 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IframeEmbeddedEditorProvider, VirtualizedIframeEmbeddedEditorFactory, VirtualizedIframeEmbeddedEditorOptions } from '@vscode/markdown-editor/web-editors';
+import type {
+	IframeEmbeddedEditorProvider,
+	VirtualizedIframeEmbeddedEditorFactory,
+	VirtualizedIframeEmbeddedEditorOptions
+} from '@vscode/markdown-editor/web-editors';
 
 export class LazyCodeBlockEditorFactory implements CodeBlockEditorFactory {
 	#providers: readonly IframeEmbeddedEditorProvider[];
@@ -17,7 +21,7 @@ export class LazyCodeBlockEditorFactory implements CodeBlockEditorFactory {
 	constructor(
 		options: VirtualizedIframeEmbeddedEditorOptions,
 		load: () => Promise<(options: VirtualizedIframeEmbeddedEditorOptions) => CodeBlockEditorFactory>,
-		onError: (error: unknown) => void,
+		onError: (error: unknown) => void
 	) {
 		this.#providers = options.providers;
 		this.#options = options;

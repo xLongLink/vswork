@@ -29,10 +29,27 @@ import product from '../../../../../platform/product/common/product.js';
 import { ITelemetryService, TelemetryLevel } from '../../../../../platform/telemetry/common/telemetry.js';
 import { IWorkspaceTrustManagementService, IWorkspaceTrustRequestService } from '../../../../../platform/workspace/common/workspaceTrust.js';
 import { IWorkbenchLayoutService } from '../../../../services/layout/browser/layoutService.js';
-import { ChatEntitlement, ChatEntitlementContext, ChatEntitlementService, IChatEntitlementService, isProUser } from '../../../../services/chat/common/chatEntitlementService.js';
+import {
+	ChatEntitlement,
+	ChatEntitlementContext,
+	ChatEntitlementService,
+	IChatEntitlementService,
+	isProUser
+} from '../../../../services/chat/common/chatEntitlementService.js';
 import { IChatWidgetService } from '../chat.js';
 import { ChatSetupController, IChatSetupControllerOptions } from './chatSetupController.js';
-import { IChatSetupResult, ChatSetupAnonymous, ChatSetupDialogVisibleContext, ChatSetupError, InstallChatEvent, InstallChatClassification, ChatSetupSource, ChatSetupStrategy, ChatSetupResultValue, IChatSetupRunOptions } from './chatSetup.js';
+import {
+	IChatSetupResult,
+	ChatSetupAnonymous,
+	ChatSetupDialogVisibleContext,
+	ChatSetupError,
+	InstallChatEvent,
+	InstallChatClassification,
+	ChatSetupSource,
+	ChatSetupStrategy,
+	ChatSetupResultValue,
+	IChatSetupRunOptions
+} from './chatSetup.js';
 import { GitHubPaths, IDefaultAccountService } from '../../../../../platform/defaultAccount/common/defaultAccount.js';
 import { IHostService } from '../../../../services/host/browser/host.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
@@ -52,11 +69,25 @@ type ChatSetupDialogShownEvent = {
 type ChatSetupDialogShownClassification = {
 	owner: 'jruales';
 	comment: 'Counts displayed chat setup dialogs and diagnoses repeated sign-in prompting. Does not indicate a login attempt or success.';
-	source: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Allowlisted setup entry point. Command covers callers without more specific attribution.' };
+	source: {
+		classification: 'SystemMetaData';
+		purpose: 'FeatureInsight';
+		comment: 'Allowlisted setup entry point. Command covers callers without more specific attribution.';
+	};
 	kind: { classification: 'SystemMetaData'; purpose: 'FeatureInsight'; comment: 'Whether the dialog offers provider sign-in or only AI feature setup.' };
-	accountAvailable: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the default account is currently available. False can include pending initialization and does not establish credential loss.' };
+	accountAvailable: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the default account is currently available. False can include pending initialization and does not establish credential loss.';
+	};
 	entitlement: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; comment: 'ChatEntitlement enum name used to construct the dialog.' };
-	forceSignInDialog: { classification: 'SystemMetaData'; purpose: 'PerformanceAndHealth'; isMeasurement: true; comment: 'Whether the caller explicitly requested a sign-in dialog.' };
+	forceSignInDialog: {
+		classification: 'SystemMetaData';
+		purpose: 'PerformanceAndHealth';
+		isMeasurement: true;
+		comment: 'Whether the caller explicitly requested a sign-in dialog.';
+	};
 };
 
 const fallbackProviders = {
@@ -64,7 +95,7 @@ const fallbackProviders = {
 	enterprise: { id: '', name: '' },
 	apple: { id: '', name: '' },
 	google: { id: '', name: '' },
-	microsoft: { id: '', name: '' },
+	microsoft: { id: '', name: '' }
 };
 
 const configuredProviders = product.defaultChatAgent?.provider;
@@ -76,7 +107,7 @@ const defaultChat = {
 		enterprise: configuredProviders?.enterprise ?? fallbackProviders.enterprise,
 		apple: configuredProviders?.apple ?? fallbackProviders.apple,
 		google: configuredProviders?.google ?? fallbackProviders.google,
-		microsoft: configuredProviders?.microsoft ?? fallbackProviders.microsoft,
+		microsoft: configuredProviders?.microsoft ?? fallbackProviders.microsoft
 	},
 	chatRefreshTokenCommand: product.defaultChatAgent?.chatRefreshTokenCommand ?? '',
 	termsStatementUrl: product.defaultChatAgent?.termsStatementUrl ?? '',
@@ -133,7 +164,6 @@ function entersProviderAuthentication(strategy: ChatSetupStrategy): boolean {
 }
 
 export class ChatSetupDialog extends Disposable {
-
 	private readonly dialog: Dialog;
 
 	constructor(
@@ -143,7 +173,7 @@ export class ChatSetupDialog extends Disposable {
 		@ILayoutService layoutService: IWorkbenchLayoutService,
 		@IHostService hostService: IHostService,
 		@IMarkdownRendererService markdownRendererService: IMarkdownRendererService,
-		@IContextKeyService contextKeyService: IContextKeyService,
+		@IContextKeyService contextKeyService: IContextKeyService
 	) {
 		super();
 
@@ -151,52 +181,60 @@ export class ChatSetupDialog extends Disposable {
 		dialogVisible.set(true);
 		this._register(toDisposable(() => dialogVisible.reset()));
 
-		this.dialog = this._register(new Dialog(
-			container,
-			options.title,
-			options.buttons.map(button => button.label),
-			createWorkbenchDialogOptions({
-				type: 'none',
-				extraClasses: ['chat-setup-dialog', ...(options.extraClasses ?? [])],
-				detail: ' ',
-				icon: options.icon,
-				alignment: DialogContentsAlignment.Vertical,
-				cancelId: options.buttons.length,
-				disableCloseButton: options.disableCloseButton,
-				renderFooter: footer => {
-					const element = footer.appendChild($('.chat-setup-dialog-footer'));
-					const renderedFooter = this._register(markdownRendererService.render(new MarkdownString(options.footer, { isTrusted: true })));
-					element.appendChild($('p', undefined, renderedFooter.element));
-					const customFooter = options.renderFooter?.(element);
-					if (customFooter) {
-						this._register(customFooter);
-					}
-				},
-				buttonOptions: options.buttons.map(button => {
-					const classes = button.classes;
-					// Claim the sign-in window while the click's activation is still live;
-					// see `reserveWindowForExternalOpen`. Only installed mobile apps (fatal,
-					// no tab to fall back to) and Safari (recoverable via "Retry") need this.
-					const opensBrowser = (isMobileStandalone() || isSafari) && entersProviderAuthentication(button.strategy);
-					if (!classes && !opensBrowser) {
-						return undefined;
-					}
-					return {
-						styleButton: (control: IButton) => {
-							if (classes?.length) {
-								control.element.classList.add(...classes);
+		this.dialog = this._register(
+			new Dialog(
+				container,
+				options.title,
+				options.buttons.map(button => button.label),
+				createWorkbenchDialogOptions(
+					{
+						type: 'none',
+						extraClasses: ['chat-setup-dialog', ...(options.extraClasses ?? [])],
+						detail: ' ',
+						icon: options.icon,
+						alignment: DialogContentsAlignment.Vertical,
+						cancelId: options.buttons.length,
+						disableCloseButton: options.disableCloseButton,
+						renderFooter: footer => {
+							const element = footer.appendChild($('.chat-setup-dialog-footer'));
+							const renderedFooter = this._register(markdownRendererService.render(new MarkdownString(options.footer, { isTrusted: true })));
+							element.appendChild($('p', undefined, renderedFooter.element));
+							const customFooter = options.renderFooter?.(element);
+							if (customFooter) {
+								this._register(customFooter);
 							}
-							if (opensBrowser) {
-								this._register(control.onDidClick(() => reserveWindowForExternalOpen(
-									getWindow(control.element),
-									localize('signingInPlaceholder', "Signing in…")
-								)));
+						},
+						buttonOptions: options.buttons.map(button => {
+							const classes = button.classes;
+							// Claim the sign-in window while the click's activation is still live;
+							// see `reserveWindowForExternalOpen`. Only installed mobile apps (fatal,
+							// no tab to fall back to) and Safari (recoverable via "Retry") need this.
+							const opensBrowser = (isMobileStandalone() || isSafari) && entersProviderAuthentication(button.strategy);
+							if (!classes && !opensBrowser) {
+								return undefined;
 							}
-						}
-					};
-				})
-			}, keybindingService, layoutService, hostService)
-		));
+							return {
+								styleButton: (control: IButton) => {
+									if (classes?.length) {
+										control.element.classList.add(...classes);
+									}
+									if (opensBrowser) {
+										this._register(
+											control.onDidClick(() =>
+												reserveWindowForExternalOpen(getWindow(control.element), localize('signingInPlaceholder', 'Signing in…'))
+											)
+										);
+									}
+								}
+							};
+						})
+					},
+					keybindingService,
+					layoutService,
+					hostService
+				)
+			)
+		);
 	}
 
 	async show(): Promise<ChatSetupStrategy> {
@@ -210,23 +248,27 @@ export async function showChatSetupDialogWithCancellation(
 	cancellationToken: CancellationToken | undefined,
 	onDidDismissDialog?: () => void,
 	onDidShowDialog?: () => void,
-	defaultAccountService?: IDefaultAccountService,
+	defaultAccountService?: IDefaultAccountService
 ): Promise<ChatSetupStrategy> {
 	const disposables = new DisposableStore();
 	let canceled = false;
 	let signedIn = false;
 	try {
 		if (cancellationToken) {
-			disposables.add(cancellationToken.onCancellationRequested(() => {
-				canceled = true;
-				dialog.dispose();
-			}));
+			disposables.add(
+				cancellationToken.onCancellationRequested(() => {
+					canceled = true;
+					dialog.dispose();
+				})
+			);
 		}
 		if (defaultAccountService) {
-			disposables.add(Event.once(Event.filter(defaultAccountService.onDidChangeDefaultAccount, account => account !== null))(() => {
-				signedIn = true;
-				dialog.dispose();
-			}));
+			disposables.add(
+				Event.once(Event.filter(defaultAccountService.onDidChangeDefaultAccount, account => account !== null))(() => {
+					signedIn = true;
+					dialog.dispose();
+				})
+			);
 		}
 		if (cancellationToken?.isCancellationRequested) {
 			return ChatSetupStrategy.Canceled;
@@ -255,28 +297,59 @@ function offersProviderSignIn(entitlement: ChatEntitlement, options: IChatSetupR
 	return !options?.forceAnonymous && (entitlement === ChatEntitlement.Unknown || !!options?.forceSignInDialog);
 }
 
-export function getChatSetupDialogButtons(entitlement: ChatEntitlement, options: IChatSetupRunOptions | undefined, enterpriseAuthentication: boolean, showMicrosoftProvider: boolean, providers: IChatSetupDialogProviders = defaultChat.provider): IChatSetupDialogButton[] {
+export function getChatSetupDialogButtons(
+	entitlement: ChatEntitlement,
+	options: IChatSetupRunOptions | undefined,
+	enterpriseAuthentication: boolean,
+	showMicrosoftProvider: boolean,
+	providers: IChatSetupDialogProviders = defaultChat.provider
+): IChatSetupDialogButton[] {
 	const button = (label: string, strategy: ChatSetupStrategy, ...classes: string[]): IChatSetupDialogButton => ({ label, strategy, classes });
 
 	if (offersProviderSignIn(entitlement, options)) {
-		const defaultProviderButton = button(localize('continueWith', "Continue with {0}", providers.default.name), ChatSetupStrategy.SetupWithoutEnterpriseProvider, 'continue-button', 'default');
+		const defaultProviderButton = button(
+			localize('continueWith', 'Continue with {0}', providers.default.name),
+			ChatSetupStrategy.SetupWithoutEnterpriseProvider,
+			'continue-button',
+			'default'
+		);
 		const defaultProviderLink = button(defaultProviderButton.label, defaultProviderButton.strategy, 'link-button');
-		const enterpriseProviderButton = button(localize('continueWith', "Continue with {0}", providers.enterprise.name), ChatSetupStrategy.SetupWithEnterpriseProvider, 'continue-button', 'default');
+		const enterpriseProviderButton = button(
+			localize('continueWith', 'Continue with {0}', providers.enterprise.name),
+			ChatSetupStrategy.SetupWithEnterpriseProvider,
+			'continue-button',
+			'default'
+		);
 		const enterpriseProviderLink = button(enterpriseProviderButton.label, enterpriseProviderButton.strategy, 'link-button');
-		const googleProviderButton = button(localize('continueWith', "Continue with {0}", providers.google.name), ChatSetupStrategy.SetupWithGoogleProvider, 'continue-button', 'google');
-		const appleProviderButton = button(localize('continueWith', "Continue with {0}", providers.apple.name), ChatSetupStrategy.SetupWithAppleProvider, 'continue-button', 'apple');
-		const microsoftProviderButton = button(localize('continueWith', "Continue with {0}", providers.microsoft.name), ChatSetupStrategy.SetupWithMicrosoftProvider, 'continue-button', 'microsoft');
+		const googleProviderButton = button(
+			localize('continueWith', 'Continue with {0}', providers.google.name),
+			ChatSetupStrategy.SetupWithGoogleProvider,
+			'continue-button',
+			'google'
+		);
+		const appleProviderButton = button(
+			localize('continueWith', 'Continue with {0}', providers.apple.name),
+			ChatSetupStrategy.SetupWithAppleProvider,
+			'continue-button',
+			'apple'
+		);
+		const microsoftProviderButton = button(
+			localize('continueWith', 'Continue with {0}', providers.microsoft.name),
+			ChatSetupStrategy.SetupWithMicrosoftProvider,
+			'continue-button',
+			'microsoft'
+		);
 
 		const socialProviderButtons = [googleProviderButton, appleProviderButton, ...(showMicrosoftProvider ? [microsoftProviderButton] : [])];
 		const providerButtons = enterpriseAuthentication
 			? [enterpriseProviderButton, ...socialProviderButtons, defaultProviderLink]
 			: [defaultProviderButton, ...socialProviderButtons, enterpriseProviderLink];
 		return options?.allowContinueWithoutSignIn
-			? [...providerButtons, button(localize('continueWithoutSigningIn', "Continue Without Signing In"), ChatSetupStrategy.Canceled, 'link-button')]
+			? [...providerButtons, button(localize('continueWithoutSigningIn', 'Continue Without Signing In'), ChatSetupStrategy.Canceled, 'link-button')]
 			: providerButtons;
 	}
 
-	return [button(localize('setupAIButton', "Use AI Features"), ChatSetupStrategy.DefaultSetup)];
+	return [button(localize('setupAIButton', 'Use AI Features'), ChatSetupStrategy.DefaultSetup)];
 }
 
 export function getChatSetupDialogFooter(
@@ -287,22 +360,44 @@ export function getChatSetupDialogFooter(
 		providerName: defaultChat.provider.default.name,
 		termsStatementUrl: defaultChat.termsStatementUrl,
 		privacyStatementUrl: defaultChat.privacyStatementUrl,
-		publicCodeMatchesUrl: defaultChat.publicCodeMatchesUrl,
+		publicCodeMatchesUrl: defaultChat.publicCodeMatchesUrl
 	}
 ): string {
 	if (forceAnonymous || telemetryLevel === TelemetryLevel.NONE) {
-		return localize({ key: 'settingsAnonymous', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}'] }, "By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}).", content.providerName, content.termsStatementUrl, content.privacyStatementUrl);
+		return localize(
+			{ key: 'settingsAnonymous', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}'] },
+			"By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}).",
+			content.providerName,
+			content.termsStatementUrl,
+			content.privacyStatementUrl
+		);
 	}
 
 	if (!settingsUrl) {
-		return localize({ key: 'settingsWithoutLink', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}', '{Locked="]({4})"}'] }, "By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}). {3} Copilot may show [public code]({4}) suggestions and use your data to improve the product. You can change these settings anytime.", content.providerName, content.termsStatementUrl, content.privacyStatementUrl, content.providerName, content.publicCodeMatchesUrl);
+		return localize(
+			{ key: 'settingsWithoutLink', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}', '{Locked="]({4})"}'] },
+			"By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}). {3} Copilot may show [public code]({4}) suggestions and use your data to improve the product. You can change these settings anytime.",
+			content.providerName,
+			content.termsStatementUrl,
+			content.privacyStatementUrl,
+			content.providerName,
+			content.publicCodeMatchesUrl
+		);
 	}
 
-	return localize({ key: 'settings', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}', '{Locked="]({4})"}', '{Locked="]({5})"}'] }, "By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}). {3} Copilot may show [public code]({4}) suggestions and use your data to improve the product. You can change these [settings]({5}) anytime.", content.providerName, content.termsStatementUrl, content.privacyStatementUrl, content.providerName, content.publicCodeMatchesUrl, settingsUrl);
+	return localize(
+		{ key: 'settings', comment: ['{Locked="["}', '{Locked="]({1})"}', '{Locked="]({2})"}', '{Locked="]({4})"}', '{Locked="]({5})"}'] },
+		"By continuing, you agree to {0}'s [Terms]({1}) and [Privacy Statement]({2}). {3} Copilot may show [public code]({4}) suggestions and use your data to improve the product. You can change these [settings]({5}) anytime.",
+		content.providerName,
+		content.termsStatementUrl,
+		content.privacyStatementUrl,
+		content.providerName,
+		content.publicCodeMatchesUrl,
+		settingsUrl
+	);
 }
 
 export class ChatSetup {
-
 	private static instance: ChatSetup | undefined = undefined;
 	static getInstance(instantiationService: IInstantiationService, context: ChatEntitlementContext, controller: Lazy<ChatSetupController>): ChatSetup {
 		let instance = ChatSetup.instance;
@@ -330,8 +425,8 @@ export class ChatSetup {
 		@IExtensionService private readonly extensionService: IExtensionService,
 		@IWorkspaceTrustManagementService private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
 		@IInstantiationService private readonly instantiationService: IInstantiationService,
-		@IChatMicrosoftSignInProbeService private readonly microsoftSignInProbeService: IChatMicrosoftSignInProbeService,
-	) { }
+		@IChatMicrosoftSignInProbeService private readonly microsoftSignInProbeService: IChatMicrosoftSignInProbeService
+	) {}
 
 	skipDialog(): void {
 		this.skipDialogOnce = true;
@@ -369,11 +464,16 @@ export class ChatSetup {
 
 		const wasTrusted = this.workspaceTrustManagementService.isWorkspaceTrusted();
 		const trusted = await this.workspaceTrustRequestService.requestWorkspaceTrust({
-			message: localize('chatWorkspaceTrust', "AI features are currently only supported in trusted workspaces.")
+			message: localize('chatWorkspaceTrust', 'AI features are currently only supported in trusted workspaces.')
 		});
 		if (!trusted) {
 			this.context.update({ later: true });
-			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'failedNotTrusted', installDuration: 0, signUpErrorCode: undefined, provider: undefined });
+			this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+				installResult: 'failedNotTrusted',
+				installDuration: 0,
+				signUpErrorCode: undefined,
+				provider: undefined
+			});
 
 			return { dialogSkipped, success: undefined /* canceled */ };
 		}
@@ -392,7 +492,11 @@ export class ChatSetup {
 
 		let setupStrategy = await this.getSetupStrategy(options, dialogSkipped);
 		const signedInAccount = options?.autoDismissOnSignIn ? this.defaultAccountService.currentDefaultAccount : undefined;
-		if (setupStrategy === ChatSetupStrategy.DefaultSetup && !signedInAccount && this.defaultAccountService.getDefaultAccountAuthenticationProvider().enterprise) {
+		if (
+			setupStrategy === ChatSetupStrategy.DefaultSetup &&
+			!signedInAccount &&
+			this.defaultAccountService.getDefaultAccountAuthenticationProvider().enterprise
+		) {
 			setupStrategy = ChatSetupStrategy.SetupWithEnterpriseProvider; // users with a configured provider go through provider setup
 		}
 
@@ -414,7 +518,7 @@ export class ChatSetup {
 			success = await this.runSetupStrategy(setupStrategy, {
 				...options,
 				useEnterpriseProvider: signedInAccount?.authenticationProvider.enterprise,
-				cancellationToken: setupCancellation.token,
+				cancellationToken: setupCancellation.token
 			});
 		} catch (error) {
 			this.logService.error(`[chat setup] Error during setup: ${toErrorMessage(error)}`);
@@ -428,9 +532,7 @@ export class ChatSetup {
 		} finally {
 			setupCancellation.dispose();
 			// no browser window was opened, so the reservation is still blank
-			releaseReservedWindowForExternalOpen(
-				localize('signInDidNotComplete', "Sign-in did not complete. You can close this window.")
-			);
+			releaseReservedWindowForExternalOpen(localize('signInDidNotComplete', 'Sign-in did not complete. You can close this window.'));
 		}
 
 		if (success) {
@@ -444,7 +546,10 @@ export class ChatSetup {
 		if (options?.setupStrategy !== undefined) {
 			return options.setupStrategy;
 		}
-		if (!options?.forceSignInDialog && (dialogSkipped || isProUser(this.chatEntitlementService.entitlement) || this.chatEntitlementService.entitlement === ChatEntitlement.Free)) {
+		if (
+			!options?.forceSignInDialog &&
+			(dialogSkipped || isProUser(this.chatEntitlementService.entitlement) || this.chatEntitlementService.entitlement === ChatEntitlement.Free)
+		) {
 			return ChatSetupStrategy.DefaultSetup;
 		}
 		if (options?.forceAnonymous === ChatSetupAnonymous.EnabledWithoutDialog) {
@@ -469,7 +574,12 @@ export class ChatSetup {
 				return this.controller.value.setup(options);
 			case ChatSetupStrategy.Canceled:
 				this.context.update({ later: true });
-				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', { installResult: 'failedMaybeLater', installDuration: 0, signUpErrorCode: undefined, provider: undefined });
+				this.telemetryService.publicLog2<InstallChatEvent, InstallChatClassification>('commandCenter.chatInstall', {
+					installResult: 'failedMaybeLater',
+					installDuration: 0,
+					signUpErrorCode: undefined,
+					provider: undefined
+				});
 				return undefined;
 		}
 	}
@@ -500,15 +610,18 @@ export class ChatSetup {
 
 		const store = new DisposableStore();
 		try {
-			await raceTimeout(new Promise<void>(resolve => {
-				const check = () => {
-					if (this.isChatExtensionActivated()) {
-						resolve();
-					}
-				};
-				store.add(this.extensionService.onDidChangeExtensionsStatus(check));
-				this.extensionService.whenInstalledExtensionsRegistered().then(check);
-			}), timeoutMs);
+			await raceTimeout(
+				new Promise<void>(resolve => {
+					const check = () => {
+						if (this.isChatExtensionActivated()) {
+							resolve();
+						}
+					};
+					store.add(this.extensionService.onDidChangeExtensionsStatus(check));
+					this.extensionService.whenInstalledExtensionsRegistered().then(check);
+				}),
+				timeoutMs
+			);
 		} finally {
 			store.dispose();
 		}
@@ -525,18 +638,24 @@ export class ChatSetup {
 			icon: options.dialogIcon ?? Codicon.copilotLarge,
 			disableCloseButton: options.disableCloseButton ?? false,
 			extraClasses: options.dialogExtraClasses,
-			renderFooter: options.renderDialogFooter,
+			renderFooter: options.renderDialogFooter
 		});
-		return showChatSetupDialogWithCancellation(dialog, options.cancellationToken, options.onDidDismissDialog, () => {
-			const source = options.telemetrySource;
-			this.telemetryService.publicLog2<ChatSetupDialogShownEvent, ChatSetupDialogShownClassification>('chatSetup.dialogShown', {
-				source: source !== undefined && Object.values(ChatSetupSource).includes(source) ? source : ChatSetupSource.Unknown,
-				kind: content.buttons.some(button => entersProviderAuthentication(button.strategy)) ? 'signIn' : 'setup',
-				accountAvailable: this.defaultAccountService.currentDefaultAccount !== null,
-				entitlement: ChatEntitlement[entitlement],
-				forceSignInDialog: options.forceSignInDialog === true,
-			});
-		}, options.autoDismissOnSignIn ? this.defaultAccountService : undefined);
+		return showChatSetupDialogWithCancellation(
+			dialog,
+			options.cancellationToken,
+			options.onDidDismissDialog,
+			() => {
+				const source = options.telemetrySource;
+				this.telemetryService.publicLog2<ChatSetupDialogShownEvent, ChatSetupDialogShownClassification>('chatSetup.dialogShown', {
+					source: source !== undefined && Object.values(ChatSetupSource).includes(source) ? source : ChatSetupSource.Unknown,
+					kind: content.buttons.some(button => entersProviderAuthentication(button.strategy)) ? 'signIn' : 'setup',
+					accountAvailable: this.defaultAccountService.currentDefaultAccount !== null,
+					entitlement: ChatEntitlement[entitlement],
+					forceSignInDialog: options.forceSignInDialog === true
+				});
+			},
+			options.autoDismissOnSignIn ? this.defaultAccountService : undefined
+		);
 	}
 
 	private getDialogContent(options?: IChatSetupRunOptions): Pick<IChatSetupDialogOptions, 'title' | 'buttons' | 'footer'> {
@@ -547,8 +666,17 @@ export class ChatSetup {
 		}
 		return {
 			title: this.getDialogTitle(options),
-			buttons: getChatSetupDialogButtons(this.context.state.entitlement, options, this.defaultAccountService.getDefaultAccountAuthenticationProvider().enterprise, showMicrosoftProvider),
-			footer: getChatSetupDialogFooter(options?.forceAnonymous, this.telemetryService.telemetryLevel, this.defaultAccountService.resolveGitHubUrl(GitHubPaths.copilotSettings)),
+			buttons: getChatSetupDialogButtons(
+				this.context.state.entitlement,
+				options,
+				this.defaultAccountService.getDefaultAccountAuthenticationProvider().enterprise,
+				showMicrosoftProvider
+			),
+			footer: getChatSetupDialogFooter(
+				options?.forceAnonymous,
+				this.telemetryService.telemetryLevel,
+				this.defaultAccountService.resolveGitHubUrl(GitHubPaths.copilotSettings)
+			)
 		};
 	}
 
@@ -559,19 +687,18 @@ export class ChatSetup {
 
 		if (this.chatEntitlementService.anonymous) {
 			if (options?.forceAnonymous) {
-				return localize('startUsing', "Start using AI Features");
+				return localize('startUsing', 'Start using AI Features');
 			} else {
-				return localize('enableMore', "Enable more AI features");
+				return localize('enableMore', 'Enable more AI features');
 			}
 		}
 
 		if (this.context.state.entitlement === ChatEntitlement.Unknown || options?.forceSignInDialog) {
-			return localize('signIn', "Sign in to use GitHub Copilot");
+			return localize('signIn', 'Sign in to use GitHub Copilot');
 		}
 
-		return localize('startUsing', "Start using AI Features");
+		return localize('startUsing', 'Start using AI Features');
 	}
-
 }
 
 //#endregion

@@ -25,7 +25,17 @@ import { IInstantiationService } from '../../../../platform/instantiation/common
 import { ILabelService } from '../../../../platform/label/common/label.js';
 import { defaultCountBadgeStyles } from '../../../../platform/theme/browser/defaultStyles.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
-import { IDebugConfiguration, IDebugService, IDebugSession, IExpression, IExpressionContainer, INestingReplElement, IReplElement, IReplElementSource, IReplOptions } from '../common/debug.js';
+import {
+	IDebugConfiguration,
+	IDebugService,
+	IDebugSession,
+	IExpression,
+	IExpressionContainer,
+	INestingReplElement,
+	IReplElement,
+	IReplElementSource,
+	IReplOptions
+} from '../common/debug.js';
 import { Variable } from '../common/debugModel.js';
 import { RawObjectReplElement, ReplEvaluationInput, ReplEvaluationResult, ReplGroup, ReplOutputElement, ReplVariableElement } from '../common/replModel.js';
 import { AbstractExpressionsRenderer, IExpressionTemplateData, IInputBoxOptions } from './baseDebugView.js';
@@ -97,8 +107,8 @@ export class ReplGroupRenderer implements ITreeRenderer<ReplGroup, FuzzyScore, I
 
 	constructor(
 		private readonly expressionRenderer: DebugExpressionRenderer,
-		@IInstantiationService private readonly instaService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly instaService: IInstantiationService
+	) {}
 
 	get templateId(): string {
 		return ReplGroupRenderer.ID;
@@ -113,11 +123,13 @@ export class ReplGroupRenderer implements ITreeRenderer<ReplGroup, FuzzyScore, I
 	}
 
 	renderElement(element: ITreeNode<ReplGroup, FuzzyScore>, _index: number, templateData: IReplGroupTemplateData): void {
-
 		templateData.elementDisposable?.dispose();
 		const replGroup = element.element;
 		dom.clearNode(templateData.label);
-		templateData.elementDisposable = this.expressionRenderer.renderValue(templateData.label, replGroup.name, { wasANSI: true, session: element.element.session });
+		templateData.elementDisposable = this.expressionRenderer.renderValue(templateData.label, replGroup.name, {
+			wasANSI: true,
+			session: element.element.session
+		});
 		templateData.source.setSource(replGroup.sourceData);
 	}
 
@@ -134,9 +146,7 @@ export class ReplEvaluationResultsRenderer implements ITreeRenderer<ReplEvaluati
 		return ReplEvaluationResultsRenderer.ID;
 	}
 
-	constructor(
-		private readonly expressionRenderer: DebugExpressionRenderer,
-	) { }
+	constructor(private readonly expressionRenderer: DebugExpressionRenderer) {}
 
 	renderTemplate(container: HTMLElement): IReplEvaluationResultTemplateData {
 		const output = dom.append(container, $('.evaluation-result.expression'));
@@ -148,11 +158,13 @@ export class ReplEvaluationResultsRenderer implements ITreeRenderer<ReplEvaluati
 	renderElement(element: ITreeNode<ReplEvaluationResult | Variable, FuzzyScore>, index: number, templateData: IReplEvaluationResultTemplateData): void {
 		templateData.elementStore.clear();
 		const expression = element.element;
-		templateData.elementStore.add(this.expressionRenderer.renderValue(templateData.value, expression, {
-			colorize: true,
-			hover: false,
-			session: element.element.getSession(),
-		}));
+		templateData.elementStore.add(
+			this.expressionRenderer.renderValue(templateData.value, expression, {
+				colorize: true,
+				hover: false,
+				session: element.element.getSession()
+			})
+		);
 	}
 
 	disposeTemplate(templateData: IReplEvaluationResultTemplateData): void {
@@ -165,8 +177,8 @@ export class ReplOutputElementRenderer implements ITreeRenderer<ReplOutputElemen
 
 	constructor(
 		private readonly expressionRenderer: DebugExpressionRenderer,
-		@IInstantiationService private readonly instaService: IInstantiationService,
-	) { }
+		@IInstantiationService private readonly instaService: IInstantiationService
+	) {}
 
 	get templateId(): string {
 		return ReplOutputElementRenderer.ID;
@@ -197,14 +209,24 @@ export class ReplOutputElementRenderer implements ITreeRenderer<ReplOutputElemen
 		templateData.value.className = 'value';
 
 		const locationReference = element.expression?.valueLocationReference;
-		templateData.elementDisposable.add(this.expressionRenderer.renderValue(templateData.value, element.value, {
-			wasANSI: true,
-			session: element.session,
-			locationReference,
-			hover: false,
-		}));
+		templateData.elementDisposable.add(
+			this.expressionRenderer.renderValue(templateData.value, element.value, {
+				wasANSI: true,
+				session: element.session,
+				locationReference,
+				hover: false
+			})
+		);
 
-		templateData.value.classList.add((element.severity === severity.Warning) ? 'warn' : (element.severity === severity.Error) ? 'error' : (element.severity === severity.Ignore) ? 'ignore' : 'info');
+		templateData.value.classList.add(
+			element.severity === severity.Warning
+				? 'warn'
+				: element.severity === severity.Error
+					? 'error'
+					: element.severity === severity.Ignore
+						? 'ignore'
+						: 'info'
+		);
 		templateData.source.setSource(element.sourceData);
 		templateData.getReplElementSource = () => element.sourceData;
 	}
@@ -230,7 +252,6 @@ export class ReplOutputElementRenderer implements ITreeRenderer<ReplOutputElemen
 }
 
 export class ReplVariablesRenderer extends AbstractExpressionsRenderer<IExpression | ReplVariableElement> {
-
 	static readonly ID = 'replVariable';
 
 	get templateId(): string {
@@ -241,7 +262,7 @@ export class ReplVariablesRenderer extends AbstractExpressionsRenderer<IExpressi
 		private readonly expressionRenderer: DebugExpressionRenderer,
 		@IDebugService debugService: IDebugService,
 		@IContextViewService contextViewService: IContextViewService,
-		@IHoverService hoverService: IHoverService,
+		@IHoverService hoverService: IHoverService
 	) {
 		super(debugService, contextViewService, hoverService);
 	}
@@ -257,7 +278,9 @@ export class ReplVariablesRenderer extends AbstractExpressionsRenderer<IExpressi
 		if (isReplVariable || !expression.name) {
 			data.label.set('');
 			const value = isReplVariable ? expression.expression : expression;
-			data.elementDisposable.add(this.expressionRenderer.renderValue(data.value, value, { colorize: true, hover: false, session: expression.getSession() }));
+			data.elementDisposable.add(
+				this.expressionRenderer.renderValue(data.value, value, { colorize: true, hover: false, session: expression.getSession() })
+			);
 			data.expression.classList.remove('nested-variable');
 		} else {
 			data.elementDisposable.add(this.expressionRenderer.renderVariable(data, expression as Variable, { showChanged: true, highlights }));
@@ -273,9 +296,7 @@ export class ReplVariablesRenderer extends AbstractExpressionsRenderer<IExpressi
 export class ReplRawObjectsRenderer implements ITreeRenderer<RawObjectReplElement, FuzzyScore, IRawObjectReplTemplateData> {
 	static readonly ID = 'rawObject';
 
-	constructor(
-		private readonly expressionRenderer: DebugExpressionRenderer,
-	) { }
+	constructor(private readonly expressionRenderer: DebugExpressionRenderer) {}
 
 	get templateId(): string {
 		return ReplRawObjectsRenderer.ID;
@@ -305,10 +326,12 @@ export class ReplRawObjectsRenderer implements ITreeRenderer<RawObjectReplElemen
 		}
 
 		// value
-		templateData.elementStore.add(this.expressionRenderer.renderValue(templateData.value, element.value, {
-			hover: false,
-			session: node.element.getSession(),
-		}));
+		templateData.elementStore.add(
+			this.expressionRenderer.renderValue(templateData.value, element.value, {
+				hover: false,
+				session: node.element.getSession()
+			})
+		);
 	}
 
 	disposeTemplate(templateData: IRawObjectReplTemplateData): void {
@@ -322,7 +345,6 @@ function isNestedVariable(element: IReplElement) {
 }
 
 export class ReplDelegate extends CachedListVirtualDelegate<IReplElement> {
-
 	constructor(
 		private readonly configurationService: IConfigurationService,
 		private readonly replOptions: IReplOptions
@@ -350,9 +372,10 @@ export class ReplDelegate extends CachedListVirtualDelegate<IReplElement> {
 
 		if (hasValue(element) && !isNestedVariable(element)) {
 			const value = truncateLongLines(element.value, MAX_LINE_RENDER_LENGTH);
-			const valueRows = countNumberOfLines(value)
-				+ (ignoreValueLength ? 0 : Math.floor(value.length / 70)) // Make an estimate for wrapping
-				+ (element instanceof ReplOutputElement ? 0 : 1); // A SimpleReplElement ends in \n if it's a complete line
+			const valueRows =
+				countNumberOfLines(value) +
+				(ignoreValueLength ? 0 : Math.floor(value.length / 70)) + // Make an estimate for wrapping
+				(element instanceof ReplOutputElement ? 0 : 1); // A SimpleReplElement ends in \n if it's a complete line
 
 			return Math.max(valueRows, 1) * lineHeight;
 		}
@@ -395,7 +418,6 @@ function isDebugSession(obj: any): obj is IDebugSession {
 }
 
 export class ReplDataSource implements IAsyncDataSource<IDebugSession, IReplElement> {
-
 	hasChildren(element: IReplElement | IDebugSession): boolean {
 		if (isDebugSession(element)) {
 			return true;
@@ -414,24 +436,41 @@ export class ReplDataSource implements IAsyncDataSource<IDebugSession, IReplElem
 }
 
 export class ReplAccessibilityProvider implements IListAccessibilityProvider<IReplElement> {
-
 	getWidgetAriaLabel(): string {
-		return localize('debugConsole', "Debug Console");
+		return localize('debugConsole', 'Debug Console');
 	}
 
 	getAriaLabel(element: IReplElement): string {
 		if (element instanceof Variable) {
-			return localize('replVariableAriaLabel', "Variable {0}, value {1}", element.name, element.value);
+			return localize('replVariableAriaLabel', 'Variable {0}, value {1}', element.name, element.value);
 		}
 		if (element instanceof ReplOutputElement || element instanceof ReplEvaluationInput || element instanceof ReplEvaluationResult) {
-			return truncateLongLines(element.value, MAX_LINE_RENDER_LENGTH) + (element instanceof ReplOutputElement && element.count > 1 ? localize({ key: 'occurred', comment: ['Front will the value of the debug console element. Placeholder will be replaced by a number which represents occurrance count.'] },
-				", occurred {0} times", element.count) : '');
+			return (
+				truncateLongLines(element.value, MAX_LINE_RENDER_LENGTH) +
+				(element instanceof ReplOutputElement && element.count > 1
+					? localize(
+							{
+								key: 'occurred',
+								comment: [
+									'Front will the value of the debug console element. Placeholder will be replaced by a number which represents occurrance count.'
+								]
+							},
+							', occurred {0} times',
+							element.count
+						)
+					: '')
+			);
 		}
 		if (element instanceof RawObjectReplElement) {
-			return localize('replRawObjectAriaLabel', "Debug console variable {0}, value {1}", element.name, truncateLongLines(element.value, MAX_LINE_RENDER_LENGTH));
+			return localize(
+				'replRawObjectAriaLabel',
+				'Debug console variable {0}, value {1}',
+				element.name,
+				truncateLongLines(element.value, MAX_LINE_RENDER_LENGTH)
+			);
 		}
 		if (element instanceof ReplGroup) {
-			return localize('replGroup', "Debug console group {0}", truncateLongLines(element.name, MAX_LINE_RENDER_LENGTH));
+			return localize('replGroup', 'Debug console group {0}', truncateLongLines(element.name, MAX_LINE_RENDER_LENGTH));
 		}
 
 		return '';
@@ -443,26 +482,28 @@ class SourceWidget extends Disposable {
 	private source?: IReplElementSource;
 	private hover?: IManagedHover;
 
-	constructor(container: HTMLElement,
+	constructor(
+		container: HTMLElement,
 		@IEditorService editorService: IEditorService,
 		@IHoverService private readonly hoverService: IHoverService,
-		@ILabelService private readonly labelService: ILabelService,
+		@ILabelService private readonly labelService: ILabelService
 	) {
 		super();
 		this.el = dom.append(container, $('.source'));
-		this._register(dom.addDisposableListener(this.el, 'click', e => {
-			e.preventDefault();
-			e.stopPropagation();
-			if (this.source) {
-				this.source.source.openInEditor(editorService, {
-					startLineNumber: this.source.lineNumber,
-					startColumn: this.source.column,
-					endLineNumber: this.source.lineNumber,
-					endColumn: this.source.column
-				});
-			}
-		}));
-
+		this._register(
+			dom.addDisposableListener(this.el, 'click', e => {
+				e.preventDefault();
+				e.stopPropagation();
+				if (this.source) {
+					this.source.source.openInEditor(editorService, {
+						startLineNumber: this.source.lineNumber,
+						startColumn: this.source.column,
+						endLineNumber: this.source.lineNumber,
+						endColumn: this.source.column
+					});
+				}
+			})
+		);
 	}
 
 	public setSource(source?: IReplElementSource) {

@@ -29,7 +29,6 @@ export async function activate(context: ExtensionContext) {
 		};
 
 		client = await startClient(context, newLanguageClient, { TextDecoder, timer });
-
 	} catch (e) {
 		console.log(e);
 	}
@@ -41,4 +40,3 @@ export async function deactivate(): Promise<void> {
 		client = undefined;
 	}
 }
-

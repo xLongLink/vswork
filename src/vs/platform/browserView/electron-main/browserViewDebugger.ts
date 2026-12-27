@@ -33,7 +33,6 @@ export type CDPCommandInterceptor = (method: string, params: unknown, session: I
  * {@link BrowserViewCDPTarget} which wraps this class.
  */
 export class BrowserViewDebugger extends Disposable {
-
 	private readonly _sessions = this._register(new DisposableMap<string, DebugSession>());
 	private readonly _onSessionCreated = this._register(new Emitter<{ session: ICDPConnection; waitingForDebugger: boolean }>());
 	readonly onSessionCreated = this._onSessionCreated.event;
@@ -43,7 +42,9 @@ export class BrowserViewDebugger extends Disposable {
 	 * {@link BrowserViewCDPTarget} to create sub-target handles.
 	 */
 	private readonly _knownTargets = new Map<string, CDPTargetInfo>();
-	get knownTargets(): ReadonlyMap<string, CDPTargetInfo> { return this._knownTargets; }
+	get knownTargets(): ReadonlyMap<string, CDPTargetInfo> {
+		return this._knownTargets;
+	}
 
 	private readonly _onTargetDiscovered = this._register(new Emitter<CDPTargetInfo>());
 	/** Fired when a new targetId is seen in an attachedToTarget event. */
@@ -61,7 +62,9 @@ export class BrowserViewDebugger extends Disposable {
 
 	/** Whether any attached debugger session has paused JavaScript execution. */
 	private _isPaused = false;
-	get isPaused(): boolean { return this._isPaused; }
+	get isPaused(): boolean {
+		return this._isPaused;
+	}
 
 	readonly targetId: string;
 
@@ -71,9 +74,7 @@ export class BrowserViewDebugger extends Disposable {
 	private _isDisposed = false;
 	private _dialogEvaluationBarrier: DeferredPromise<void> | undefined;
 
-	constructor(
-		private readonly view: BrowserView
-	) {
+	constructor(private readonly view: BrowserView) {
 		super();
 
 		this._electronDebugger = view.webContents.debugger;
@@ -82,18 +83,22 @@ export class BrowserViewDebugger extends Disposable {
 		this._messageHandler = (_event: Electron.Event, method: string, params: unknown, sessionId?: string) => {
 			this.routeCDPEvent(method, params, sessionId);
 		};
-		this._register(view.dialogs.onDidChangeDialog(dialog => {
-			this.updateDialogEvaluationBarrier(dialog);
-			for (const session of this._sessions.values()) {
-				this.emitDialogOpening(session, dialog);
-			}
-		}));
+		this._register(
+			view.dialogs.onDidChangeDialog(dialog => {
+				this.updateDialogEvaluationBarrier(dialog);
+				for (const session of this._sessions.values()) {
+					this.emitDialogOpening(session, dialog);
+				}
+			})
+		);
 		this.updateDialogEvaluationBarrier(view.dialogs.pendingDialog);
-		this._register(view.dialogs.onDidCloseDialog(({ dialog, response }) => {
-			for (const session of this._sessions.values()) {
-				this.emitDialogClosed(session, dialog, response);
-			}
-		}));
+		this._register(
+			view.dialogs.onDidCloseDialog(({ dialog, response }) => {
+				for (const session of this._sessions.values()) {
+					this.emitDialogClosed(session, dialog, response);
+				}
+			})
+		);
 	}
 
 	/**
@@ -107,10 +112,10 @@ export class BrowserViewDebugger extends Disposable {
 
 	async attachToTarget(targetId: string): Promise<ICDPConnection> {
 		this.ensureAttached();
-		const result = await this._electronDebugger.sendCommand('Target.attachToTarget', {
+		const result = (await this._electronDebugger.sendCommand('Target.attachToTarget', {
 			targetId,
 			flatten: true
-		}) as { sessionId: string };
+		})) as { sessionId: string };
 
 		if (!this._sessions.has(result.sessionId)) {
 			throw new Error(`Failed to attach to target ${targetId}`);
@@ -121,7 +126,7 @@ export class BrowserViewDebugger extends Disposable {
 
 	async getTargetInfo(): Promise<CDPTargetInfo> {
 		this.ensureAttached();
-		const result = await this._electronDebugger.sendCommand('Target.getTargetInfo') as { targetInfo: CDPTargetInfo };
+		const result = (await this._electronDebugger.sendCommand('Target.getTargetInfo')) as { targetInfo: CDPTargetInfo };
 		return result.targetInfo;
 	}
 
@@ -130,9 +135,15 @@ export class BrowserViewDebugger extends Disposable {
 			return;
 		}
 		session.emitEvent({
-			method: 'Page.javascriptDialogOpening', params: {
-				type: dialog.type, message: dialog.message ?? '', defaultPrompt: dialog.defaultPrompt ?? '', url: dialog.origin, hasBrowserHandler: true,
-			}, sessionId: session.sessionId
+			method: 'Page.javascriptDialogOpening',
+			params: {
+				type: dialog.type,
+				message: dialog.message ?? '',
+				defaultPrompt: dialog.defaultPrompt ?? '',
+				url: dialog.origin,
+				hasBrowserHandler: true
+			},
+			sessionId: session.sessionId
 		});
 	}
 
@@ -141,9 +152,12 @@ export class BrowserViewDebugger extends Disposable {
 			return;
 		}
 		session.emitEvent({
-			method: 'Page.javascriptDialogClosed', params: {
-				result: response.accept, userInput: response.promptText ?? '',
-			}, sessionId: session.sessionId
+			method: 'Page.javascriptDialogClosed',
+			params: {
+				result: response.accept,
+				userInput: response.promptText ?? ''
+			},
+			sessionId: session.sessionId
 		});
 	}
 
@@ -182,7 +196,9 @@ export class BrowserViewDebugger extends Disposable {
 		if (dialog && dialog.type !== 'login') {
 			if (!this._dialogEvaluationBarrier) {
 				this._dialogEvaluationBarrier = new DeferredPromise<void>();
-				this._dialogEvaluationBarrier.p.catch(() => { /* callers observe debugger disposal */ });
+				this._dialogEvaluationBarrier.p.catch(() => {
+					/* callers observe debugger disposal */
+				});
 			}
 		} else {
 			this._dialogEvaluationBarrier?.complete();
@@ -243,15 +259,23 @@ export class BrowserViewDebugger extends Disposable {
 		// And we have to filter to avoid including targets from other pages or VS Code internals.
 		// Catch rejections: detach() synchronously rejects pending commands,
 		// and unhandled rejections surface as telemetry errors.
-		this._electronDebugger.sendCommand('Target.setAutoAttach', {
-			autoAttach: true,
-			flatten: true,
-			waitForDebuggerOnStart: false
-		}).catch(() => { /* expected when detach() cancels pending commands */ });
+		this._electronDebugger
+			.sendCommand('Target.setAutoAttach', {
+				autoAttach: true,
+				flatten: true,
+				waitForDebuggerOnStart: false
+			})
+			.catch(() => {
+				/* expected when detach() cancels pending commands */
+			});
 		// We still set discoverTargets so we get target info updates.
-		this._electronDebugger.sendCommand('Target.setDiscoverTargets', {
-			discover: true
-		}).catch(() => { /* expected when detach() cancels pending commands */ });
+		this._electronDebugger
+			.sendCommand('Target.setDiscoverTargets', {
+				discover: true
+			})
+			.catch(() => {
+				/* expected when detach() cancels pending commands */
+			});
 	}
 
 	private detachElectronDebugger(): void {
@@ -350,11 +374,7 @@ export class BrowserViewDebugger extends Disposable {
 			if (this._isDisposed || this.view.webContents.isDestroyed() || !this._electronDebugger.isAttached()) {
 				return;
 			}
-			void this._electronDebugger.sendCommand(
-				'Target.detachFromTarget',
-				{ sessionId },
-				parentSessionId
-			).catch(() => { });
+			void this._electronDebugger.sendCommand('Target.detachFromTarget', { sessionId }, parentSessionId).catch(() => {});
 		});
 
 		this._onSessionCreated.fire({ session, waitingForDebugger });
@@ -394,7 +414,7 @@ class DebugSession extends Disposable implements ICDPConnection {
 		public readonly parentSessionId: string | undefined,
 		public readonly sessionId: string,
 		public readonly targetId: string,
-		private readonly _debugger: BrowserViewDebugger,
+		private readonly _debugger: BrowserViewDebugger
 	) {
 		super();
 	}

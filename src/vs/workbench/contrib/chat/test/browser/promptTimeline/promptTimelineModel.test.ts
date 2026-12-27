@@ -37,7 +37,7 @@ suite('PromptTimelineModel', () => {
 			messageText: text,
 			timestamp,
 			currentRenderedHeight: 40,
-			isSystemInitiated,
+			isSystemInitiated
 		} as IChatRequestViewModel;
 	}
 
@@ -55,18 +55,22 @@ suite('PromptTimelineModel', () => {
 			model: upcastPartial<IChatModel>({ olderHistoryUnavailable }),
 			sessionResource: URI.parse('test:/first'),
 			onDidChange: onDidChange.event,
-			getItems: () => items,
+			getItems: () => items
 		});
 		const widget = upcastPartial<ChatWidget>({
 			...overrides,
-			get viewModel() { return viewModel; },
+			get viewModel() {
+				return viewModel;
+			},
 			onDidChangeViewModel: onDidChangeViewModel.event,
 			onDidScroll: onDidScroll.event,
 			onDidChangeContentHeight: Event.None,
-			get scrollTop() { return scrollTop; },
+			get scrollTop() {
+				return scrollTop;
+			},
 			viewportHeight,
 			scrollHeight,
-			getElementTop: item => tops.get(item),
+			getElementTop: item => tops.get(item)
 		});
 		return {
 			widget,
@@ -84,33 +88,44 @@ suite('PromptTimelineModel', () => {
 					model: upcastPartial<IChatModel>({ olderHistoryUnavailable }),
 					sessionResource: resource,
 					onDidChange: onDidChange.event,
-					getItems: () => items,
+					getItems: () => items
 				});
 				onDidChangeViewModel.fire({ previousSessionResource, currentSessionResource: resource });
 			},
 			scrollTo(top: number): void {
 				scrollTop = top;
 				onDidScroll.fire();
-			},
+			}
 		};
 	}
 
-	function createModel(positionedRequests: readonly PositionedRequest[], viewportHeight = 300, scrollHeight = 1200, fileChangesService?: IChatResponseFileChangesService) {
+	function createModel(
+		positionedRequests: readonly PositionedRequest[],
+		viewportHeight = 300,
+		scrollHeight = 1200,
+		fileChangesService?: IChatResponseFileChangesService
+	) {
 		const fixture = createWidget(positionedRequests, viewportHeight, scrollHeight);
-		const model = store.add(new PromptTimelineModel(fixture.widget,
-			upcastPartial<IChatEditingService>({
-				editingSessionsObs: observableValue('editingSessions', []),
-				getEditingSession: () => undefined,
-			}),
-			fileChangesService ?? upcastPartial<IChatResponseFileChangesService>({ getChangesForRequest: () => undefined }),
-			undefined!, undefined!, undefined!));
+		const model = store.add(
+			new PromptTimelineModel(
+				fixture.widget,
+				upcastPartial<IChatEditingService>({
+					editingSessionsObs: observableValue('editingSessions', []),
+					getEditingSession: () => undefined
+				}),
+				fileChangesService ?? upcastPartial<IChatResponseFileChangesService>({ getChangesForRequest: () => undefined }),
+				undefined!,
+				undefined!,
+				undefined!
+			)
+		);
 		return { ...fixture, model };
 	}
 
 	function state(model: PromptTimelineModel) {
 		return {
 			active: model.activePrompt.get(),
-			pinned: model.activePinned.get(),
+			pinned: model.activePinned.get()
 		};
 	}
 
@@ -127,24 +142,41 @@ suite('PromptTimelineModel', () => {
 		store.add(toDisposable(() => host.remove()));
 		const requests = Array.from({ length: 1000 }, (_, i) => request(`id-${i}`, `Prompt ${i}`, i + 1));
 		const revealed: string[] = [];
-		const { widget, setSessionResource } = createWidget(requests.map((item, i) => ({ item, top: i * 40 })), 300, 40000, {
-			location: ChatAgentLocation.Chat,
-			domNode: host,
-			onDidLayout: Event.None,
-			inputPart: upcastPartial<ChatWidget['inputPart']>({ height: observableValue('inputHeight', 0) }),
-			reveal: item => revealed.push(item.id),
-		});
+		const { widget, setSessionResource } = createWidget(
+			requests.map((item, i) => ({ item, top: i * 40 })),
+			300,
+			40000,
+			{
+				location: ChatAgentLocation.Chat,
+				domNode: host,
+				onDidLayout: Event.None,
+				inputPart: upcastPartial<ChatWidget['inputPart']>({ height: observableValue('inputHeight', 0) }),
+				reveal: item => revealed.push(item.id)
+			}
+		);
 		const services = store.add(new TestInstantiationService());
 		let lookups = 0;
 		const changes = observableValue<readonly IEditSessionEntryDiff[]>('changes', []);
-		services.stub(IChatResponseFileChangesService, { getChangesForRequest: () => { lookups++; return changes; } });
+		services.stub(IChatResponseFileChangesService, {
+			getChangesForRequest: () => {
+				lookups++;
+				return changes;
+			}
+		});
 		services.stub(IChatEditingService, {});
 		services.stub(IEditorService, {});
 		services.stub(IFileService, {});
-		store.add(new PromptTimelineWidgetContrib(widget, services, new TestConfigurationService({
-			[PROMPT_TIMELINE_DISPLAY_SETTING]: 'gutter',
-			[PROMPT_TIMELINE_STICKY_SCROLL_SETTING]: false,
-		}), upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true })));
+		store.add(
+			new PromptTimelineWidgetContrib(
+				widget,
+				services,
+				new TestConfigurationService({
+					[PROMPT_TIMELINE_DISPLAY_SETTING]: 'gutter',
+					[PROMPT_TIMELINE_STICKY_SCROLL_SETTING]: false
+				}),
+				upcastPartial<IWorkbenchEnvironmentService>({ isSessionsWindow: true })
+			)
+		);
 
 		const handle = host.querySelector<HTMLButtonElement>('.prompt-timeline-gutter-rest')!;
 		const titles = () => host.querySelectorAll<HTMLButtonElement>('.prompt-timeline-gutter-row-jump');
@@ -157,8 +189,10 @@ suite('PromptTimelineModel', () => {
 		handle.click();
 		const restored = titles();
 		restored[500].click();
-		assert.deepStrictEqual({ expanded, otherTitle, count: restored.length, title: restored[500].textContent, revealed, lookups },
-			{ expanded: 'true', otherTitle: 'Other chat', count: 1000, title: 'Prompt 500', revealed: ['id-999', 'id-500'], lookups: 0 });
+		assert.deepStrictEqual(
+			{ expanded, otherTitle, count: restored.length, title: restored[500].textContent, revealed, lookups },
+			{ expanded: 'true', otherTitle: 'Other chat', count: 1000, title: 'Prompt 500', revealed: ['id-999', 'id-500'], lookups: 0 }
+		);
 	});
 
 	test('the ruler only recomputes the changed prompt and suppresses equal diff stats', () => {
@@ -172,19 +206,28 @@ suite('PromptTimelineModel', () => {
 			identical: false,
 			quitEarly: false,
 			isFinal: true,
-			isBusy: false,
+			isBusy: false
 		};
 		const changes = new Map(requests.map(item => [item.id, observableValue<readonly IEditSessionEntryDiff[]>(item.id, [diff])]));
 		const lookups: string[] = [];
-		const { model } = createModel(requests.map((item, index) => ({ item, top: index * 400 })), 300, 1200,
+		const { model } = createModel(
+			requests.map((item, index) => ({ item, top: index * 400 })),
+			300,
+			1200,
 			upcastPartial<IChatResponseFileChangesService>({
 				getChangesForRequest: (_resource, requestId) => {
 					lookups.push(requestId);
 					return changes.get(requestId);
-				},
-			}));
+				}
+			})
+		);
 		let emissions = 0;
-		store.add(autorun(reader => { model.ticks.read(reader); emissions++; }));
+		store.add(
+			autorun(reader => {
+				model.ticks.read(reader);
+				emissions++;
+			})
+		);
 		const firstTick = model.ticks.get()[0];
 		lookups.length = 0;
 
@@ -196,20 +239,26 @@ suite('PromptTimelineModel', () => {
 			lookups: [...lookups],
 			emissions,
 			firstTickPreserved: model.ticks.get()[0] === firstTick,
-			stats: model.ticks.get().map(tick => tick.stat),
+			stats: model.ticks.get().map(tick => tick.stat)
 		};
 		changes.get('last')!.set([], undefined);
 
-		assert.deepStrictEqual({ unchanged, changed, removed: model.ticks.get()[1].stat }, {
-			unchanged: { lookups: ['last'], emissions: 1 },
-			changed: {
-				lookups: ['last'],
-				emissions: 2,
-				firstTickPreserved: true,
-				stats: [{ added: 3, removed: 1, fileCount: 1 }, { added: 7, removed: 1, fileCount: 1 }],
-			},
-			removed: undefined,
-		});
+		assert.deepStrictEqual(
+			{ unchanged, changed, removed: model.ticks.get()[1].stat },
+			{
+				unchanged: { lookups: ['last'], emissions: 1 },
+				changed: {
+					lookups: ['last'],
+					emissions: 2,
+					firstTickPreserved: true,
+					stats: [
+						{ added: 3, removed: 1, fileCount: 1 },
+						{ added: 7, removed: 1, fileCount: 1 }
+					]
+				},
+				removed: undefined
+			}
+		);
 	});
 
 	test('keeps diff stats with their prompts when requests are renamed and reordered', () => {
@@ -217,37 +266,65 @@ suite('PromptTimelineModel', () => {
 		const first = request('first', 'First', now);
 		const last = request('last', 'Last', now + 1);
 		const diff: IEditSessionEntryDiff = {
-			originalURI: URI.file('/before.txt'), modifiedURI: URI.file('/after.txt'), added: 3, removed: 1, identical: false, quitEarly: false, isFinal: true, isBusy: false,
+			originalURI: URI.file('/before.txt'),
+			modifiedURI: URI.file('/after.txt'),
+			added: 3,
+			removed: 1,
+			identical: false,
+			quitEarly: false,
+			isFinal: true,
+			isBusy: false
 		};
 		const changes = new Map([
 			['first', observableValue<readonly IEditSessionEntryDiff[]>('first', [diff])],
-			['last', observableValue<readonly IEditSessionEntryDiff[]>('last', [{ ...diff, added: 5 }])],
+			['last', observableValue<readonly IEditSessionEntryDiff[]>('last', [{ ...diff, added: 5 }])]
 		]);
-		const { model, setRequests } = createModel([{ item: first, top: 0 }, { item: last, top: 400 }], 300, 1200,
+		const { model, setRequests } = createModel(
+			[
+				{ item: first, top: 0 },
+				{ item: last, top: 400 }
+			],
+			300,
+			1200,
 			upcastPartial<IChatResponseFileChangesService>({
-				getChangesForRequest: (_resource, requestId) => changes.get(requestId),
-			}));
+				getChangesForRequest: (_resource, requestId) => changes.get(requestId)
+			})
+		);
 		store.add(autorun(reader => model.ticks.read(reader)));
 		setRequests([{ ...last, messageText: 'Renamed', timestamp: now + 2 }, first]);
 
-		assert.deepStrictEqual(model.ticks.get().map(tick => ({ id: tick.requestId, text: tick.text, timestamp: tick.timestamp, added: tick.stat?.added })), [
-			{ id: 'last', text: 'Renamed', timestamp: now + 2, added: 5 },
-			{ id: 'first', text: 'First', timestamp: now, added: 3 },
-		]);
+		assert.deepStrictEqual(
+			model.ticks.get().map(tick => ({ id: tick.requestId, text: tick.text, timestamp: tick.timestamp, added: tick.stat?.added })),
+			[
+				{ id: 'last', text: 'Renamed', timestamp: now + 2, added: 5 },
+				{ id: 'first', text: 'First', timestamp: now, added: 3 }
+			]
+		);
 	});
 
 	test('the ruler rebinds reused request ids to the new session immediately and stops observing the old one', () => {
 		const diff: IEditSessionEntryDiff = {
-			originalURI: URI.file('/before.txt'), modifiedURI: URI.file('/after.txt'), added: 3, removed: 1, identical: false, quitEarly: false, isFinal: true, isBusy: false,
+			originalURI: URI.file('/before.txt'),
+			modifiedURI: URI.file('/after.txt'),
+			added: 3,
+			removed: 1,
+			identical: false,
+			quitEarly: false,
+			isFinal: true,
+			isBusy: false
 		};
 		const onDidChangeOldSession = store.add(new Emitter<void>());
 		let oldSessionAdded = 3;
 		const oldSession = observableFromEvent(onDidChangeOldSession.event, (): readonly IEditSessionEntryDiff[] => [{ ...diff, added: oldSessionAdded }]);
 		const newSession = observableValue<readonly IEditSessionEntryDiff[]>('newSession', [{ ...diff, added: 7 }]);
-		const { model, setSessionResource } = createModel([{ item: request('first', 'First', 1), top: 0 }], 300, 1200,
+		const { model, setSessionResource } = createModel(
+			[{ item: request('first', 'First', 1), top: 0 }],
+			300,
+			1200,
 			upcastPartial<IChatResponseFileChangesService>({
-				getChangesForRequest: resource => resource.path === '/first' ? oldSession : newSession,
-			}));
+				getChangesForRequest: resource => (resource.path === '/first' ? oldSession : newSession)
+			})
+		);
 		const seen: (number | undefined)[] = [];
 		store.add(autorun(reader => seen.push(...model.ticks.read(reader).map(tick => tick.stat?.added))));
 		setSessionResource(URI.parse('test:/second'));
@@ -255,10 +332,13 @@ suite('PromptTimelineModel', () => {
 		oldSessionAdded = 99;
 		onDidChangeOldSession.fire();
 
-		assert.deepStrictEqual({ afterSwitch, afterOldSessionChange: seen }, {
-			afterSwitch: { seen: [3, 7], oldSessionObserved: false },
-			afterOldSessionChange: [3, 7],
-		});
+		assert.deepStrictEqual(
+			{ afterSwitch, afterOldSessionChange: seen },
+			{
+				afterSwitch: { seen: [3, 7], oldSessionObserved: false },
+				afterOldSessionChange: [3, 7]
+			}
+		);
 	});
 
 	for (const ticksProperty of ['promptTicks', 'ticks'] as const) {
@@ -267,13 +347,29 @@ suite('PromptTimelineModel', () => {
 				const now = Date.now();
 				const first = request('first', 'First', now);
 				const last = request('last', 'Last', now + 1);
-				const { model, setRequests } = createModel([{ item: first, top: 0 }, { item: last, top: 400 }]);
+				const { model, setRequests } = createModel([
+					{ item: first, top: 0 },
+					{ item: last, top: 400 }
+				]);
 				const seen: { id: string; text: string; timestamp: number }[][] = [];
-				store.add(autorun(reader => seen.push(model[ticksProperty].read(reader).map(tick => ({ id: tick.requestId, text: tick.text, timestamp: tick.timestamp })))));
-				setRequests([{ ...first, messageText: changed === 'text' ? 'Renamed' : first.messageText, timestamp: changed === 'timestamp' ? now - 1 : now }, last]);
+				store.add(
+					autorun(reader =>
+						seen.push(model[ticksProperty].read(reader).map(tick => ({ id: tick.requestId, text: tick.text, timestamp: tick.timestamp })))
+					)
+				);
+				setRequests([
+					{ ...first, messageText: changed === 'text' ? 'Renamed' : first.messageText, timestamp: changed === 'timestamp' ? now - 1 : now },
+					last
+				]);
 				assert.deepStrictEqual(seen, [
-					[{ id: 'first', text: 'First', timestamp: now }, { id: 'last', text: 'Last', timestamp: now + 1 }],
-					[{ id: 'first', text: changed === 'text' ? 'Renamed' : 'First', timestamp: changed === 'timestamp' ? now - 1 : now }, { id: 'last', text: 'Last', timestamp: now + 1 }]
+					[
+						{ id: 'first', text: 'First', timestamp: now },
+						{ id: 'last', text: 'Last', timestamp: now + 1 }
+					],
+					[
+						{ id: 'first', text: changed === 'text' ? 'Renamed' : 'First', timestamp: changed === 'timestamp' ? now - 1 : now },
+						{ id: 'last', text: 'Last', timestamp: now + 1 }
+					]
 				]);
 			});
 		}
@@ -281,40 +377,69 @@ suite('PromptTimelineModel', () => {
 
 	test('aggregates bucket stats without counting the same changed file twice', () => {
 		const diff: IEditSessionEntryDiff = {
-			originalURI: URI.file('/before.txt'), modifiedURI: URI.file('/after.txt'), added: 3, removed: 1, identical: false, quitEarly: false, isFinal: true, isBusy: false,
+			originalURI: URI.file('/before.txt'),
+			modifiedURI: URI.file('/after.txt'),
+			added: 3,
+			removed: 1,
+			identical: false,
+			quitEarly: false,
+			isFinal: true,
+			isBusy: false
 		};
 		const changes = observableValue<readonly IEditSessionEntryDiff[]>('changes', [diff]);
-		const { model } = createModel(Array.from({ length: 25 }, (_, index) => ({
-			item: request(`request-${index}`, `Prompt ${index}`, index + 1),
-			top: index * 400,
-		})), 300, 10000, upcastPartial<IChatResponseFileChangesService>({ getChangesForRequest: () => changes }));
+		const { model } = createModel(
+			Array.from({ length: 25 }, (_, index) => ({
+				item: request(`request-${index}`, `Prompt ${index}`, index + 1),
+				top: index * 400
+			})),
+			300,
+			10000,
+			upcastPartial<IChatResponseFileChangesService>({ getChangesForRequest: () => changes })
+		);
 		store.add(autorun(reader => model.ticks.read(reader)));
 		const firstTick = model.ticks.get()[0];
 		const initial = { ids: firstTick.allRequestIds, count: firstTick.count, stat: firstTick.stat };
 		changes.set([{ ...diff, added: 5 }], undefined);
 
-		assert.deepStrictEqual({ initial, updated: model.ticks.get()[0].stat }, {
-			initial: { ids: ['request-0', 'request-1'], count: 2, stat: { added: 6, removed: 2, fileCount: 1 } },
-			updated: { added: 10, removed: 2, fileCount: 1 },
-		});
+		assert.deepStrictEqual(
+			{ initial, updated: model.ticks.get()[0].stat },
+			{
+				initial: { ids: ['request-0', 'request-1'], count: 2, stat: { added: 6, removed: 2, fileCount: 1 } },
+				updated: { added: 10, removed: 2, fileCount: 1 }
+			}
+		);
 	});
 
 	test('releases removed prompt subscriptions and refreshes stats after re-observing', () => {
 		const first = request('first', 'First', 1);
 		const last = request('last', 'Last', 2);
 		const diff: IEditSessionEntryDiff = {
-			originalURI: URI.file('/before.txt'), modifiedURI: URI.file('/after.txt'), added: 3, removed: 1, identical: false, quitEarly: false, isFinal: true, isBusy: false,
+			originalURI: URI.file('/before.txt'),
+			modifiedURI: URI.file('/after.txt'),
+			added: 3,
+			removed: 1,
+			identical: false,
+			quitEarly: false,
+			isFinal: true,
+			isBusy: false
 		};
 		const firstChanges = observableValue<readonly IEditSessionEntryDiff[]>('firstChanges', [diff]);
 		const lastChanges = observableValue<readonly IEditSessionEntryDiff[]>('lastChanges', [diff]);
 		const lookups: string[] = [];
-		const { model, setRequests } = createModel([{ item: first, top: 0 }, { item: last, top: 400 }], 300, 1200,
+		const { model, setRequests } = createModel(
+			[
+				{ item: first, top: 0 },
+				{ item: last, top: 400 }
+			],
+			300,
+			1200,
 			upcastPartial<IChatResponseFileChangesService>({
 				getChangesForRequest: (_resource, requestId) => {
 					lookups.push(requestId);
 					return requestId === 'first' ? firstChanges : lastChanges;
-				},
-			}));
+				}
+			})
+		);
 		const subscription = store.add(autorun(reader => model.ticks.read(reader)));
 		setRequests([first]);
 		lookups.length = 0;
@@ -325,30 +450,31 @@ suite('PromptTimelineModel', () => {
 		const unobservedLookups = [...lookups];
 		store.add(autorun(reader => model.ticks.read(reader)));
 
-		assert.deepStrictEqual({ removedLookups, unobservedLookups, stat: model.ticks.get()[0].stat }, {
-			removedLookups: [],
-			unobservedLookups: [],
-			stat: { added: 9, removed: 1, fileCount: 1 },
-		});
+		assert.deepStrictEqual(
+			{ removedLookups, unobservedLookups, stat: model.ticks.get()[0].stat },
+			{
+				removedLookups: [],
+				unobservedLookups: [],
+				stat: { added: 9, removed: 1, fileCount: 1 }
+			}
+		);
 	});
 
 	test('pins the only prompt after its row leaves the viewport', () => {
-		const { model, scrollTo } = createModel([
-			{ item: request('request-1', 'Only prompt', 1), top: 0 },
-		]);
+		const { model, scrollTo } = createModel([{ item: request('request-1', 'Only prompt', 1), top: 0 }]);
 
 		scrollTo(200);
 
 		assert.deepStrictEqual(state(model), {
 			active: { text: 'Only prompt', index: 1, total: 1 },
-			pinned: true,
+			pinned: true
 		});
 	});
 
 	test('hands off only when the next prompt reaches the viewport top', () => {
 		const { model, scrollTo } = createModel([
 			{ item: request('request-1', 'First prompt', 1), top: 0 },
-			{ item: request('request-2', 'Second prompt', 2), top: 400 },
+			{ item: request('request-2', 'Second prompt', 2), top: 400 }
 		]);
 		const states = [380, 400, 403].map(top => {
 			scrollTo(top);
@@ -358,22 +484,26 @@ suite('PromptTimelineModel', () => {
 		assert.deepStrictEqual(states, [
 			{ active: { text: 'First prompt', index: 1, total: 2 }, pinned: true },
 			{ active: { text: 'Second prompt', index: 2, total: 2 }, pinned: false },
-			{ active: { text: 'Second prompt', index: 2, total: 2 }, pinned: true },
+			{ active: { text: 'Second prompt', index: 2, total: 2 }, pinned: true }
 		]);
 	});
 
 	test('uses the prompt owning the viewport top when several turns are visible at the bottom', () => {
-		const { model, scrollTo } = createModel([
-			{ item: request('request-1', 'First prompt', 1), top: 0 },
-			{ item: request('request-2', 'Second prompt', 2), top: 500 },
-			{ item: request('request-3', 'Third prompt', 3), top: 1000 },
-		], 800, 1400);
+		const { model, scrollTo } = createModel(
+			[
+				{ item: request('request-1', 'First prompt', 1), top: 0 },
+				{ item: request('request-2', 'Second prompt', 2), top: 500 },
+				{ item: request('request-3', 'Third prompt', 3), top: 1000 }
+			],
+			800,
+			1400
+		);
 
 		scrollTo(600);
 
 		assert.deepStrictEqual(state(model), {
 			active: { text: 'Second prompt', index: 2, total: 3 },
-			pinned: true,
+			pinned: true
 		});
 	});
 
@@ -381,7 +511,7 @@ suite('PromptTimelineModel', () => {
 		const { model, scrollTo } = createModel([
 			{ item: request('request-1', 'First prompt', 1), top: 0 },
 			{ item: request('system-request', '[Terminal notification]', 2, true), top: 300 },
-			{ item: request('request-2', 'Second prompt', 3), top: 700 },
+			{ item: request('request-2', 'Second prompt', 3), top: 700 }
 		]);
 		const states = [350, 703].map(top => {
 			scrollTo(top);
@@ -390,7 +520,7 @@ suite('PromptTimelineModel', () => {
 
 		assert.deepStrictEqual(states, [
 			{ active: { text: 'First prompt', index: 1, total: 2 }, pinned: true },
-			{ active: { text: 'Second prompt', index: 2, total: 2 }, pinned: true },
+			{ active: { text: 'Second prompt', index: 2, total: 2 }, pinned: true }
 		]);
 	});
 
@@ -407,17 +537,17 @@ suite('PromptTimelineModel', () => {
 			failedChecks: ['Compile (ubuntu-latest)'],
 			behind: false,
 			conflicting: false,
-			commentWatermark: '2026-08-24T10:00:00.000Z',
+			commentWatermark: '2026-08-24T10:00:00.000Z'
 		});
 		const { model } = createModel([
 			{ item: request('request-1', 'First prompt', 1), top: 0 },
 			{ item: request('request-2', agentMergePrompt, 2), top: 400 },
-			{ item: { ...request('request-3', agentMergePrompt, 3, true), requestSource: 'agentMerge' }, top: 800 },
+			{ item: { ...request('request-3', agentMergePrompt, 3, true), requestSource: 'agentMerge' }, top: 800 }
 		]);
 
-		assert.deepStrictEqual(model.promptTicks.get().map(tick => tick.text), [
-			'First prompt',
-			'<agent_merge_state>',
-		]);
+		assert.deepStrictEqual(
+			model.promptTicks.get().map(tick => tick.text),
+			['First prompt', '<agent_merge_state>']
+		);
 	});
 });

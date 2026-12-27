@@ -27,7 +27,12 @@ export interface IAgentHostSessionCreation {
 
 export interface IAgentHostSessionWorkingDirectoryResolver {
 	readonly _serviceBrand: undefined;
-	registerResolver(sessionType: string, resolver: (sessionResource: URI) => RequestedWorkingDirectory, isNewSession?: (sessionResource: URI) => boolean, resolveCreation?: (sessionResource: URI) => IAgentHostSessionCreation | undefined): IDisposable;
+	registerResolver(
+		sessionType: string,
+		resolver: (sessionResource: URI) => RequestedWorkingDirectory,
+		isNewSession?: (sessionResource: URI) => boolean,
+		resolveCreation?: (sessionResource: URI) => IAgentHostSessionCreation | undefined
+	): IDisposable;
 	/** The working directory a session type resolved, if any. */
 	resolve(sessionResource: URI): URI | undefined;
 	/** Like {@link resolve}, but preserves an explicit `null` meaning the host chooses. */
@@ -43,9 +48,21 @@ export interface IAgentHostSessionWorkingDirectoryResolver {
 class AgentHostSessionWorkingDirectoryResolver implements IAgentHostSessionWorkingDirectoryResolver {
 	declare readonly _serviceBrand: undefined;
 
-	private readonly _resolvers = new Map<string, { readonly resolve: (sessionResource: URI) => RequestedWorkingDirectory; readonly isNewSession?: (sessionResource: URI) => boolean; readonly resolveCreation?: (sessionResource: URI) => IAgentHostSessionCreation | undefined }>();
+	private readonly _resolvers = new Map<
+		string,
+		{
+			readonly resolve: (sessionResource: URI) => RequestedWorkingDirectory;
+			readonly isNewSession?: (sessionResource: URI) => boolean;
+			readonly resolveCreation?: (sessionResource: URI) => IAgentHostSessionCreation | undefined;
+		}
+	>();
 
-	registerResolver(sessionType: string, resolver: (sessionResource: URI) => RequestedWorkingDirectory, isNewSession?: (sessionResource: URI) => boolean, resolveCreation?: (sessionResource: URI) => IAgentHostSessionCreation | undefined): IDisposable {
+	registerResolver(
+		sessionType: string,
+		resolver: (sessionResource: URI) => RequestedWorkingDirectory,
+		isNewSession?: (sessionResource: URI) => boolean,
+		resolveCreation?: (sessionResource: URI) => IAgentHostSessionCreation | undefined
+	): IDisposable {
 		const entry = { resolve: resolver, isNewSession, resolveCreation };
 		this._resolvers.set(sessionType, entry);
 		return toDisposable(() => {

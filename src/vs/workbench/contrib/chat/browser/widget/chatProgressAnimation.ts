@@ -50,7 +50,7 @@ export function scheduleChatAnimationFrame(targetWindow: Window, runner: () => v
 	currentQueue.entries.add(entry);
 	if (currentQueue.timeout === undefined && currentQueue.frame === undefined) {
 		// Anchor to a common time grid so non-multiple refresh rates do not accumulate drift.
-		const nextFrameTime = (Math.floor(currentQueue.lastFrameTime * chatProgressAnimationFrameRate / 1000) + 1) * 1000 / chatProgressAnimationFrameRate;
+		const nextFrameTime = ((Math.floor((currentQueue.lastFrameTime * chatProgressAnimationFrameRate) / 1000) + 1) * 1000) / chatProgressAnimationFrameRate;
 		const delay = Math.max(0, Math.ceil(nextFrameTime - targetWindow.performance.now()));
 		currentQueue.timeout = targetWindow.setTimeout(() => {
 			currentQueue.timeout = undefined;
@@ -134,27 +134,31 @@ export function animateChatProgress(element: HTMLElement, animationNames: Readon
 			}
 			update();
 		};
-		store.add(addDisposableListener(element, EventType.ANIMATION_START, (event: AnimationEvent) => {
-			if (animationNames.has(event.animationName)) {
-				collect();
-			}
-		}));
-		store.add(pauseCSSAnimationsWhenHidden(element, {
-			pausedClass: 'chat-progress-shimmer-paused',
-			subtree: true,
-			animationNames,
-			onDidChangeVisibility: value => {
-				if (store.isDisposed) {
-					return;
-				}
-				visible = value;
-				if (visible) {
+		store.add(
+			addDisposableListener(element, EventType.ANIMATION_START, (event: AnimationEvent) => {
+				if (animationNames.has(event.animationName)) {
 					collect();
-				} else {
-					frame.clear();
 				}
-			},
-		}));
+			})
+		);
+		store.add(
+			pauseCSSAnimationsWhenHidden(element, {
+				pausedClass: 'chat-progress-shimmer-paused',
+				subtree: true,
+				animationNames,
+				onDidChangeVisibility: value => {
+					if (store.isDisposed) {
+						return;
+					}
+					visible = value;
+					if (visible) {
+						collect();
+					} else {
+						frame.clear();
+					}
+				}
+			})
+		);
 	});
 	return store;
 }

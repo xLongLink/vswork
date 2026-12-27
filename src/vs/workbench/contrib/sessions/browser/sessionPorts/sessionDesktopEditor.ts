@@ -37,14 +37,24 @@ import { IChatEntitlementService } from '../../../../services/chat/common/chatEn
 import { IEditorGroup } from '../../../../services/editor/common/editorGroupsService.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
-import { ISessionPortItem, ISessionPorts, ISessionPortsService, SESSION_DESKTOP_ENABLED_SETTING, SessionDesktopSupport, SessionPortsState } from '../../../../services/sessions/common/sessionPorts.js';
+import {
+	ISessionPortItem,
+	ISessionPorts,
+	ISessionPortsService,
+	SESSION_DESKTOP_ENABLED_SETTING,
+	SessionDesktopSupport,
+	SessionPortsState
+} from '../../../../services/sessions/common/sessionPorts.js';
 import { SESSION_DESKTOP_CONTROL_PORT, SESSION_DESKTOP_PORT, SessionDesktopViewer, SessionDesktopViewerState } from './sessionDesktopViewer.js';
 
-export const SessionDesktopEditorFocusedContext = new RawContextKey<boolean>('sessionDesktopEditorFocused', false, localize('sessionDesktopEditorFocused', "Whether focus is in the Desktop editor."));
+export const SessionDesktopEditorFocusedContext = new RawContextKey<boolean>(
+	'sessionDesktopEditorFocused',
+	false,
+	localize('sessionDesktopEditorFocused', 'Whether focus is in the Desktop editor.')
+);
 
 /** In the Agents window an unbound tab follows the session. A tab opened from editor chat stays with its sandbox. */
 export class SessionDesktopEditorInput extends EditorInput {
-
 	static readonly ID = 'workbench.editors.agentSessions.desktop';
 	static readonly EDITOR_ID = 'workbench.editor.agentSessions.desktop';
 	static readonly ICON = Codicon.vm;
@@ -55,7 +65,9 @@ export class SessionDesktopEditorInput extends EditorInput {
 	}
 
 	override get resource(): URI {
-		return this.target ? SessionDesktopEditorInput.RESOURCE.with({ query: this.target.session.toString(), fragment: this.target.portsId }) : SessionDesktopEditorInput.RESOURCE;
+		return this.target
+			? SessionDesktopEditorInput.RESOURCE.with({ query: this.target.session.toString(), fragment: this.target.portsId })
+			: SessionDesktopEditorInput.RESOURCE;
 	}
 
 	static fromResource(resource: URI, isSessionsWindow: boolean): SessionDesktopEditorInput | undefined {
@@ -65,7 +77,9 @@ export class SessionDesktopEditorInput extends EditorInput {
 		if (isSessionsWindow) {
 			return !resource.query && !resource.fragment ? new SessionDesktopEditorInput() : undefined;
 		}
-		return resource.query && resource.fragment ? new SessionDesktopEditorInput({ session: URI.parse(resource.query, true), portsId: resource.fragment }) : undefined;
+		return resource.query && resource.fragment
+			? new SessionDesktopEditorInput({ session: URI.parse(resource.query, true), portsId: resource.fragment })
+			: undefined;
 	}
 
 	override get typeId(): string {
@@ -81,7 +95,7 @@ export class SessionDesktopEditorInput extends EditorInput {
 	}
 
 	override getName(): string {
-		return localize('sessionDesktopEditor.name', "Desktop");
+		return localize('sessionDesktopEditor.name', 'Desktop');
 	}
 
 	override getIcon(): ThemeIcon {
@@ -102,8 +116,7 @@ export class SessionDesktopEditorInput extends EditorInput {
 }
 
 export class SessionDesktopEditorSerializer implements IEditorSerializer {
-
-	constructor(@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService) { }
+	constructor(@IWorkbenchEnvironmentService private readonly environmentService: IWorkbenchEnvironmentService) {}
 
 	canSerialize(editorInput: EditorInput): boolean {
 		return editorInput instanceof SessionDesktopEditorInput;
@@ -126,7 +139,6 @@ type SessionDesktopAction = 'forward' | 'reconnect' | 'refresh';
 
 /** Follows the current session's desktop. Interactive mode sends local input without changing the agent's turn. */
 export class SessionDesktopEditor extends EditorPane {
-
 	static readonly ID = SessionDesktopEditorInput.EDITOR_ID;
 
 	private readonly inputDisposables = this._register(new MutableDisposable<DisposableStore>());
@@ -167,7 +179,7 @@ export class SessionDesktopEditor extends EditorPane {
 		@IAccessibilityService private readonly accessibilityService: IAccessibilityService,
 		@IAccessibleViewService private readonly accessibleViewService: IAccessibleViewService,
 		@IConfigurationService private readonly configurationService: IConfigurationService,
-		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService private readonly chatEntitlementService: IChatEntitlementService
 	) {
 		super(SessionDesktopEditor.ID, group, telemetryService, themeService, storageService);
 	}
@@ -179,53 +191,77 @@ export class SessionDesktopEditor extends EditorPane {
 
 	protected override createEditor(parent: HTMLElement): void {
 		const statusId = `session-desktop-editor-status-${generateUuid()}`;
-		const container = this.container = append(parent, $('.session-desktop-editor', {
-			tabIndex: -1,
-			role: 'group',
-			'aria-label': localize('sessionDesktopEditor.ariaLabel', "Desktop"),
-			'aria-describedby': statusId,
-		}));
+		const container = (this.container = append(
+			parent,
+			$('.session-desktop-editor', {
+				tabIndex: -1,
+				role: 'group',
+				'aria-label': localize('sessionDesktopEditor.ariaLabel', 'Desktop'),
+				'aria-describedby': statusId
+			})
+		));
 		const scopedContextKeyService = this._register(this.contextKeyService.createScoped(container));
 		SessionDesktopEditorFocusedContext.bindTo(scopedContextKeyService).set(true);
 		this._register(addDisposableListener(container, EventType.FOCUS_IN, () => this.announceAccessibilityHelpHint()));
 
 		// The desktop receives every other key while in control, including Tab and the workbench's shortcuts.
-		this._register(addDisposableListener(container, EventType.KEY_DOWN, e => {
-			if (this.control && new StandardKeyboardEvent(e).equals(KeyMod.Shift | KeyCode.Escape)) {
-				EventHelper.stop(e, true);
-				this.releaseControl();
-			}
-		}, true));
+		this._register(
+			addDisposableListener(
+				container,
+				EventType.KEY_DOWN,
+				e => {
+					if (this.control && new StandardKeyboardEvent(e).equals(KeyMod.Shift | KeyCode.Escape)) {
+						EventHelper.stop(e, true);
+						this.releaseControl();
+					}
+				},
+				true
+			)
+		);
 
 		const toolbar = append(container, $('.session-desktop-editor-toolbar'));
 		const message = append(toolbar, $('.session-desktop-editor-message'));
 		const heading = append(message, $('h2.sessions-empty-state-title.session-desktop-editor-heading'));
 		append(heading, $('span', { 'aria-hidden': 'true' })).classList.add(...ThemeIcon.asClassNameArray(SessionDesktopEditorInput.ICON));
-		append(heading, $('span')).textContent = localize('sessionDesktopEditor.previewTitle', "Desktop preview");
+		append(heading, $('span')).textContent = localize('sessionDesktopEditor.previewTitle', 'Desktop preview');
 		this.statusElement = append(message, $('span.sessions-empty-state-description.session-desktop-editor-status', { id: statusId, role: 'status' }));
 		this.controlHint = append(message, $('span.session-desktop-editor-control-hint'));
-		this.controlHint.textContent = localize('sessionDesktopEditor.inputHint', "Press Shift+Escape to return to view only.");
+		this.controlHint.textContent = localize('sessionDesktopEditor.inputHint', 'Press Shift+Escape to return to view only.');
 
 		const actions = append(toolbar, $('.session-desktop-editor-actions'));
-		const button = this.actionButton = this._register(new Button(actions, { ...defaultButtonStyles }));
+		const button = (this.actionButton = this._register(new Button(actions, { ...defaultButtonStyles })));
 		this._register(button.onDidClick(() => this.runAction()));
-		const controlButton = this.controlButton = this._register(new Button(actions, { ...defaultButtonStyles, secondary: true }));
+		const controlButton = (this.controlButton = this._register(new Button(actions, { ...defaultButtonStyles, secondary: true })));
 		controlButton.element.classList.add('session-desktop-editor-control');
-		this._register(controlButton.onDidClick(() => this.control ? this.releaseControl() : this.startInteraction()));
+		this._register(controlButton.onDidClick(() => (this.control ? this.releaseControl() : this.startInteraction())));
 
-		this.screen = append(container, $('.session-desktop-editor-screen', {
-			role: 'img',
-			'aria-label': localize('sessionDesktopEditor.screen', "Read-only desktop of the current session"),
-		}));
-		this.controlScreen = append(container, $('.session-desktop-editor-screen.control', {
-			role: 'application',
-			'aria-label': localize('sessionDesktopEditor.interactiveScreen', "Interactive desktop of the current session. Press Shift+Escape to return to view only."),
-		}));
+		this.screen = append(
+			container,
+			$('.session-desktop-editor-screen', {
+				role: 'img',
+				'aria-label': localize('sessionDesktopEditor.screen', 'Read-only desktop of the current session')
+			})
+		);
+		this.controlScreen = append(
+			container,
+			$('.session-desktop-editor-screen.control', {
+				role: 'application',
+				'aria-label': localize(
+					'sessionDesktopEditor.interactiveScreen',
+					'Interactive desktop of the current session. Press Shift+Escape to return to view only.'
+				)
+			})
+		);
 		this.setAction(undefined);
 		this.updatePresentation();
 	}
 
-	override async setInput(input: SessionDesktopEditorInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken): Promise<void> {
+	override async setInput(
+		input: SessionDesktopEditorInput,
+		options: IEditorOptions | undefined,
+		context: IEditorOpenContext,
+		token: CancellationToken
+	): Promise<void> {
 		await super.setInput(input, options, context, token);
 		if (token.isCancellationRequested) {
 			return;
@@ -237,33 +273,46 @@ export class SessionDesktopEditor extends EditorPane {
 		const configured = observableConfigValue(SESSION_DESKTOP_ENABLED_SETTING, false, this.configurationService);
 		const enabled = derived(reader => configured.read(reader) && !this.chatEntitlementService.sentimentObs.read(reader).hidden);
 		const target = input.target;
-		const sessionPorts = target ? derived(reader => {
-			const ports = enabled.read(reader) ? this.portsService.getPorts(target.session, reader) : undefined;
-			return ports?.id === target.portsId ? ports : undefined;
-		}) : this.portsService.current;
+		const sessionPorts = target
+			? derived(reader => {
+					const ports = enabled.read(reader) ? this.portsService.getPorts(target.session, reader) : undefined;
+					return ports?.id === target.portsId ? ports : undefined;
+				})
+			: this.portsService.current;
 		if (target) {
-			store.add(autorun(reader => {
-				const ports = sessionPorts.read(reader);
-				// A restored tab may be the first consumer, before its chat has ever taken focus.
-				if (ports?.state.read(undefined).kind === 'loading' && !ports.busy.read(undefined)) {
-					ports.refresh();
-				}
-			}));
+			store.add(
+				autorun(reader => {
+					const ports = sessionPorts.read(reader);
+					// A restored tab may be the first consumer, before its chat has ever taken focus.
+					if (ports?.state.read(undefined).kind === 'loading' && !ports.busy.read(undefined)) {
+						ports.refresh();
+					}
+				})
+			);
 		}
-		store.add(autorun(reader => {
-			// A Desktop tab restored, or left open, after the setting was turned off doesn't connect.
-			if (!enabled.read(reader)) {
-				this.disconnect();
-				// Also stops a forward that is in progress from connecting when it completes.
-				this.ports = undefined;
-				this.forwarding = false;
-				this.connectWhenReady = false;
-				this.showMessage(localize('sessionDesktopEditor.disabled', "The Desktop tab is turned off. Turn on the {0} setting to show the desktop of the current session.", SESSION_DESKTOP_ENABLED_SETTING), undefined);
-				return;
-			}
-			const ports = sessionPorts.read(reader);
-			this.update(ports, ports?.state.read(reader), ports?.desktopSupport?.read(reader));
-		}));
+		store.add(
+			autorun(reader => {
+				// A Desktop tab restored, or left open, after the setting was turned off doesn't connect.
+				if (!enabled.read(reader)) {
+					this.disconnect();
+					// Also stops a forward that is in progress from connecting when it completes.
+					this.ports = undefined;
+					this.forwarding = false;
+					this.connectWhenReady = false;
+					this.showMessage(
+						localize(
+							'sessionDesktopEditor.disabled',
+							'The Desktop tab is turned off. Turn on the {0} setting to show the desktop of the current session.',
+							SESSION_DESKTOP_ENABLED_SETTING
+						),
+						undefined
+					);
+					return;
+				}
+				const ports = sessionPorts.read(reader);
+				this.update(ports, ports?.state.read(reader), ports?.desktopSupport?.read(reader));
+			})
+		);
 	}
 
 	override clearInput(): void {
@@ -293,7 +342,12 @@ export class SessionDesktopEditor extends EditorPane {
 		if (this.shownItem && state?.kind === 'loaded' && this.shownItem.url !== preview?.url) {
 			this.disconnect();
 		}
-		if (this.controlViewer.value && this.controlItem && state?.kind === 'loaded' && !state.ports.some(port => port.port === SESSION_DESKTOP_CONTROL_PORT && port.url === this.controlItem?.url)) {
+		if (
+			this.controlViewer.value &&
+			this.controlItem &&
+			state?.kind === 'loaded' &&
+			!state.ports.some(port => port.port === SESSION_DESKTOP_CONTROL_PORT && port.url === this.controlItem?.url)
+		) {
 			this.releaseControl();
 		}
 		if (!ports || !state || state.kind === 'unavailable' || !desktopSupport) {
@@ -373,17 +427,31 @@ export class SessionDesktopEditor extends EditorPane {
 		this.shownItem = item;
 		this.setAction('reconnect');
 		this.updatePresentation();
-		const viewer: SessionDesktopViewer = this.viewer.value = this.createViewer(this.screen, item, state => {
-			if (this.viewer.value === viewer) {
-				this.onViewerState(state);
-			}
-		}, false);
+		const viewer: SessionDesktopViewer = (this.viewer.value = this.createViewer(
+			this.screen,
+			item,
+			state => {
+				if (this.viewer.value === viewer) {
+					this.onViewerState(state);
+				}
+			},
+			false
+		));
 		void viewer.connect();
 	}
 
 	/** Creates the viewer of the desktop at the forwarded port. Tests override it so that nothing connects. */
-	protected createViewer(container: HTMLElement, item: ISessionPortItem, onDidChangeState: (state: SessionDesktopViewerState) => void, interactive: boolean): SessionDesktopViewer {
-		return new SessionDesktopViewer(container, item, onDidChangeState, { ports: this.ports, interactive, sameMachineAs: interactive ? this.shownItem : undefined });
+	protected createViewer(
+		container: HTMLElement,
+		item: ISessionPortItem,
+		onDidChangeState: (state: SessionDesktopViewerState) => void,
+		interactive: boolean
+	): SessionDesktopViewer {
+		return new SessionDesktopViewer(container, item, onDidChangeState, {
+			ports: this.ports,
+			interactive,
+			sameMachineAs: interactive ? this.shownItem : undefined
+		});
 	}
 
 	private disconnect(): void {
@@ -424,7 +492,7 @@ export class SessionDesktopEditor extends EditorPane {
 		}
 		const attempt = ++this.controlAttempt;
 		this.control = 'starting';
-		this.setStatus(localize('sessionDesktopEditor.enablingInput', "Connecting desktop input..."));
+		this.setStatus(localize('sessionDesktopEditor.enablingInput', 'Connecting desktop input...'));
 		this.updatePresentation();
 
 		const state = ports.state.get();
@@ -436,9 +504,13 @@ export class SessionDesktopEditor extends EditorPane {
 			}
 			if (result.kind !== 'done') {
 				this.logService.warn(`[SessionDesktopEditor] Couldn't enable desktop input: ${result.kind}`);
-				this.releaseControl(result.kind === 'cancelled' ? undefined
-					: result.kind === 'unavailable' ? localize('sessionDesktopEditor.inputUnavailable', "Desktop input isn't available for this session.")
-						: localize('sessionDesktopEditor.enableInputFailed', "Couldn't enable desktop input. Try again."));
+				this.releaseControl(
+					result.kind === 'cancelled'
+						? undefined
+						: result.kind === 'unavailable'
+							? localize('sessionDesktopEditor.inputUnavailable', "Desktop input isn't available for this session.")
+							: localize('sessionDesktopEditor.enableInputFailed', "Couldn't enable desktop input. Try again.")
+				);
 				return;
 			}
 			item = result.value;
@@ -454,11 +526,16 @@ export class SessionDesktopEditor extends EditorPane {
 		if (this.control !== 'starting' || !item || !controlScreen || this.controlViewer.value || this.ports?.desktopSupport?.get() !== 'control') {
 			return;
 		}
-		const viewer: SessionDesktopViewer = this.controlViewer.value = this.createViewer(controlScreen, item, viewerState => {
-			if (this.controlViewer.value === viewer) {
-				this.onControlState(viewerState);
-			}
-		}, true);
+		const viewer: SessionDesktopViewer = (this.controlViewer.value = this.createViewer(
+			controlScreen,
+			item,
+			viewerState => {
+				if (this.controlViewer.value === viewer) {
+					this.onControlState(viewerState);
+				}
+			},
+			true
+		));
 		void viewer.connect();
 	}
 
@@ -478,7 +555,7 @@ export class SessionDesktopEditor extends EditorPane {
 				return;
 			}
 			case 'disconnected':
-				this.releaseControl(localize('sessionDesktopEditor.inputEnded', "Desktop input disconnected."));
+				this.releaseControl(localize('sessionDesktopEditor.inputEnded', 'Desktop input disconnected.'));
 				return;
 			case 'error':
 				this.logService.warn(`[SessionDesktopEditor] Couldn't enable desktop input: ${state.reason}${state.detail ? ` (${state.detail})` : ''}`);
@@ -535,12 +612,14 @@ export class SessionDesktopEditor extends EditorPane {
 		}
 		const hadFocus = button.hasFocus();
 		const label = this.control
-			? localize('sessionDesktopEditor.viewOnlyButton', "Return to View Only")
-			: localize('sessionDesktopEditor.interact', "Interact with Desktop");
+			? localize('sessionDesktopEditor.viewOnlyButton', 'Return to View Only')
+			: localize('sessionDesktopEditor.interact', 'Interact with Desktop');
 		button.label = label;
-		button.setTitle(this.control
-			? localize('sessionDesktopEditor.disableInputDescription', "Stop sending your keyboard and mouse input to the desktop")
-			: localize('sessionDesktopEditor.enableInputDescription', "Send your keyboard and mouse input to the desktop. The agent can still use it."));
+		button.setTitle(
+			this.control
+				? localize('sessionDesktopEditor.disableInputDescription', 'Stop sending your keyboard and mouse input to the desktop')
+				: localize('sessionDesktopEditor.enableInputDescription', 'Send your keyboard and mouse input to the desktop. The agent can still use it.')
+		);
 		button.setAriaLabel(label);
 		button.element.hidden = !this.control && (!this.watchConnected || this.ports?.desktopSupport?.get() !== 'control');
 		this.container?.classList.toggle('has-control-action', !button.element.hidden);
@@ -603,13 +682,13 @@ export class SessionDesktopEditor extends EditorPane {
 		const hadFocus = button.hasFocus();
 		switch (action) {
 			case 'forward':
-				button.label = localize('sessionDesktopEditor.connectButton', "Connect to Desktop");
+				button.label = localize('sessionDesktopEditor.connectButton', 'Connect to Desktop');
 				break;
 			case 'reconnect':
-				button.label = localize('sessionDesktopEditor.reconnect', "Reconnect");
+				button.label = localize('sessionDesktopEditor.reconnect', 'Reconnect');
 				break;
 			case 'refresh':
-				button.label = localize('sessionDesktopEditor.tryAgain', "Try Again");
+				button.label = localize('sessionDesktopEditor.tryAgain', 'Try Again');
 				break;
 		}
 		button.enabled = !!action && !this.forwarding;
@@ -622,7 +701,8 @@ export class SessionDesktopEditor extends EditorPane {
 
 	private setStatus(message?: string): void {
 		const controlling = this.control === 'active';
-		const status = message ?? (controlling ? localize('sessionDesktopEditor.inputOn', "Your input is on. The agent can still use the desktop.") : this.watchStatus);
+		const status =
+			message ?? (controlling ? localize('sessionDesktopEditor.inputOn', 'Your input is on. The agent can still use the desktop.') : this.watchStatus);
 		this.statusElement?.classList.toggle('mode-status', message === undefined && (controlling || this.watchConnected));
 		if (this._status === status) {
 			return;
@@ -665,7 +745,7 @@ export class SessionDesktopEditor extends EditorPane {
 }
 
 function preparingDesktopMessage(): string {
-	return localize('sessionDesktopEditor.preparing', "Getting the desktop ready...");
+	return localize('sessionDesktopEditor.preparing', 'Getting the desktop ready...');
 }
 
 function desktopPreparationFailedMessage(): string {
@@ -681,9 +761,9 @@ function getViewerStatus(state: SessionDesktopViewerState): string {
 		case 'connecting':
 			return preparingDesktopMessage();
 		case 'connected':
-			return localize('sessionDesktopEditor.viewOnly', "View only");
+			return localize('sessionDesktopEditor.viewOnly', 'View only');
 		case 'disconnected':
-			return localize('sessionDesktopEditor.disconnected', "The desktop disconnected.");
+			return localize('sessionDesktopEditor.disconnected', 'The desktop disconnected.');
 		case 'error':
 			switch (state.reason) {
 				case 'invalidAddress':
@@ -693,11 +773,11 @@ function getViewerStatus(state: SessionDesktopViewerState): string {
 				case 'connectionFailed':
 					return localize('sessionDesktopEditor.connectionFailed', "Couldn't connect to the desktop.");
 				case 'signInRequired':
-					return localize('sessionDesktopEditor.signInRequired', "Sign in again to show the desktop.");
+					return localize('sessionDesktopEditor.signInRequired', 'Sign in again to show the desktop.');
 				case 'unauthorized':
-					return localize('sessionDesktopEditor.unauthorized', "Access to the desktop was denied.");
+					return localize('sessionDesktopEditor.unauthorized', 'Access to the desktop was denied.');
 				case 'notForwarded':
-					return localize('sessionDesktopEditor.notForwarded', "The desktop connection is no longer available.");
+					return localize('sessionDesktopEditor.notForwarded', 'The desktop connection is no longer available.');
 				case 'notListening':
 					return localize('sessionDesktopEditor.notListening', "The session's desktop isn't responding.");
 				case 'unsupported':
@@ -707,7 +787,7 @@ function getViewerStatus(state: SessionDesktopViewerState): string {
 				case 'serverVerification':
 					return localize('sessionDesktopEditor.serverVerification', "The desktop asked to verify its identity, which isn't supported yet.");
 				case 'securityFailure':
-					return localize('sessionDesktopEditor.securityFailure', "The desktop rejected the connection.");
+					return localize('sessionDesktopEditor.securityFailure', 'The desktop rejected the connection.');
 			}
 	}
 }
@@ -720,9 +800,9 @@ function getControlErrorStatus(state: SessionDesktopViewerState & { readonly kin
 		case 'notListening':
 			return localize('sessionDesktopEditor.enableInputFailed', "Couldn't enable desktop input. Try again.");
 		case 'signInRequired':
-			return localize('sessionDesktopEditor.input.signInRequired', "Sign in again to interact with the desktop.");
+			return localize('sessionDesktopEditor.input.signInRequired', 'Sign in again to interact with the desktop.');
 		case 'unauthorized':
-			return localize('sessionDesktopEditor.input.unauthorized', "Access to desktop input was denied.");
+			return localize('sessionDesktopEditor.input.unauthorized', 'Access to desktop input was denied.');
 		case 'unsupported':
 			return localize('sessionDesktopEditor.input.unsupported', "Desktop input isn't available in this window.");
 		case 'viewerUnavailable':

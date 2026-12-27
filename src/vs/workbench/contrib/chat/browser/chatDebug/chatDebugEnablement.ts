@@ -13,18 +13,23 @@ import { AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING } from '../../common/promp
 
 const $ = DOM.$;
 
-export function renderChatDebugLoggingDisabledMessage(
-	container: HTMLElement,
-	preferencesService: IPreferencesService,
-	disposables: DisposableStore,
-): void {
+export function renderChatDebugLoggingDisabledMessage(container: HTMLElement, preferencesService: IPreferencesService, disposables: DisposableStore): void {
 	const wrapper = DOM.append(container, $('.chat-debug-logging-disabled'));
-	DOM.append(wrapper, $('p.chat-debug-logging-disabled-message', undefined, localize('chatDebug.loggingDisabled', "Agent debug logging is turned off. Enable it to capture and view debug logs for this session.")));
+	DOM.append(
+		wrapper,
+		$(
+			'p.chat-debug-logging-disabled-message',
+			undefined,
+			localize('chatDebug.loggingDisabled', 'Agent debug logging is turned off. Enable it to capture and view debug logs for this session.')
+		)
+	);
 
 	const enableButton = disposables.add(new Button(wrapper, { ...defaultButtonStyles, secondary: true }));
 	enableButton.element.style.width = 'auto';
-	enableButton.label = localize('chatDebug.openSetting', "Enable in Settings");
-	disposables.add(enableButton.onDidClick(() => {
-		preferencesService.openSettings({ jsonEditor: false, query: AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING });
-	}));
+	enableButton.label = localize('chatDebug.openSetting', 'Enable in Settings');
+	disposables.add(
+		enableButton.onDidClick(() => {
+			preferencesService.openSettings({ jsonEditor: false, query: AGENT_DEBUG_LOG_FILE_LOGGING_ENABLED_SETTING });
+		})
+	);
 }

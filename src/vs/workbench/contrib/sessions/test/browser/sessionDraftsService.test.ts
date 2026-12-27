@@ -47,103 +47,200 @@ suite('Saved session draft lifecycle', () => {
 		const notifications: string[] = [];
 		const infoNotifications: NotificationMessage[] = [];
 		const beforeShutdown = disposables.add(new Emitter<BeforeShutdownEvent>());
-		const lifecycle = new class extends mock<ILifecycleService>() {
+		const lifecycle = new (class extends mock<ILifecycleService>() {
 			override willShutdown = false;
 			override readonly onBeforeShutdown = beforeShutdown.event;
-		};
+		})();
 		let openSavedDraft: ((id: string, token: CancellationToken) => Promise<boolean>) | undefined;
-		const view = new class extends mock<ISessionsService>() {
-			override registerSavedDraftOpener(opener: (id: string, token: CancellationToken) => Promise<boolean>) { openSavedDraft = opener; return Disposable.None; }
-			override setCurrentDraftId(id: string | undefined) { navigation.push(id); }
-			override async openNewSession(_options?: Parameters<ISessionsService['openNewSession']>[0]) { return { session: undefined, trustDeclined: false }; }
-		};
-		const management = new class extends mock<ISessionsManagementService>() {
+		const view = new (class extends mock<ISessionsService>() {
+			override registerSavedDraftOpener(opener: (id: string, token: CancellationToken) => Promise<boolean>) {
+				openSavedDraft = opener;
+				return Disposable.None;
+			}
+			override setCurrentDraftId(id: string | undefined) {
+				navigation.push(id);
+			}
+			override async openNewSession(_options?: Parameters<ISessionsService['openNewSession']>[0]) {
+				return { session: undefined, trustDeclined: false };
+			}
+		})();
+		const management = new (class extends mock<ISessionsManagementService>() {
 			override readonly onDidSendRequest = sent.event;
 			override readonly onDidEndNewSessionRequest = Event.None;
 			override readonly onDidReplaceNewDraftSession = Event.None;
-		};
-		const groups = new class extends mock<ISessionGroupsService>() {
-			override getPendingNewSessionGroup() { return 'group'; }
-			override setPendingNewSessionGroup() { }
-		};
-		const entitlement = new class extends mock<IChatEntitlementService>() {
+		})();
+		const groups = new (class extends mock<ISessionGroupsService>() {
+			override getPendingNewSessionGroup() {
+				return 'group';
+			}
+			override setPendingNewSessionGroup() {}
+		})();
+		const entitlement = new (class extends mock<IChatEntitlementService>() {
 			override readonly sentiment = {};
 			override readonly onDidChangeSentiment = Event.None;
+		})();
+		const service = disposables.add(
+			new SessionDraftsService(
+				storage,
+				config,
+				view,
+				management,
+				new TestDialogService({ confirmed: true }),
+				new (class extends mock<INotificationService>() {
+					override error(message: Parameters<INotificationService['error']>[0]) {
+						notifications.push(String(message));
+					}
+					override info(message: NotificationMessage | NotificationMessage[]) {
+						infoNotifications.push(...(Array.isArray(message) ? message : [message]));
+					}
+				})(),
+				new NullLogService(),
+				groups,
+				entitlement,
+				lifecycle
+			)
+		);
+		return {
+			service,
+			storage,
+			config,
+			sent,
+			navigation,
+			view,
+			notifications,
+			infoNotifications,
+			lifecycle,
+			beforeShutdown,
+			openSavedDraft: (id: string, token: CancellationToken) => openSavedDraft!(id, token)
 		};
-		const service = disposables.add(new SessionDraftsService(storage, config, view, management,
-			new TestDialogService({ confirmed: true }), new class extends mock<INotificationService>() {
-				override error(message: Parameters<INotificationService['error']>[0]) { notifications.push(String(message)); }
-				override info(message: NotificationMessage | NotificationMessage[]) { infoNotifications.push(...Array.isArray(message) ? message : [message]); }
-			}, new NullLogService(), groups, entitlement, lifecycle));
-		return { service, storage, config, sent, navigation, view, notifications, infoNotifications, lifecycle, beforeShutdown, openSavedDraft: (id: string, token: CancellationToken) => openSavedDraft!(id, token) };
 	}
 
 	test('default-off preserves the singleton behavior without creating a collection or draft history', () => {
 		const { service, storage, navigation } = create(false);
 		const composer = service.createComposer();
-		const registration = disposables.add(service.registerComposer(composer, async () => { }, () => { }));
+		const registration = disposables.add(
+			service.registerComposer(
+				composer,
+				async () => {},
+				() => {}
+			)
+		);
 		composer.updateInput({ inputText: 'unsent', attachments: [] });
 		registration.dispose();
-		assert.deepStrictEqual({
-			saved: storage.get('sessions.savedDrafts', StorageScope.PROFILE),
-			sections: service.sections.get(),
-			draftHistory: navigation.filter(Boolean),
-		}, { saved: undefined, sections: [], draftHistory: [] });
+		assert.deepStrictEqual(
+			{
+				saved: storage.get('sessions.savedDrafts', StorageScope.PROFILE),
+				sections: service.sections.get(),
+				draftHistory: navigation.filter(Boolean)
+			},
+			{ saved: undefined, sections: [], draftHistory: [] }
+		);
 	});
 
 	test('draft rows show only workspace metadata while retaining accessible draft semantics', () => {
 		const { service } = create();
 		service.save({ inputText: 'Workspace request', attachments: [] }, { folderUri: URI.file('/workspace/vscode') });
 		service.save({ inputText: 'Unscoped request', attachments: [] }, {});
-		assert.deepStrictEqual(service.sections.get()[0].items.map(item => ({
-			title: item.title, description: item.description, ariaLabel: getPendingSessionAriaLabel(item),
-		})).sort((a, b) => a.title.localeCompare(b.title)), [
-			{ title: 'Unscoped request', description: '', ariaLabel: 'Unscoped request, draft' },
-			{ title: 'Workspace request', description: 'vscode', ariaLabel: 'Workspace request, draft, vscode' },
-		]);
+		assert.deepStrictEqual(
+			service.sections
+				.get()[0]
+				.items.map(item => ({
+					title: item.title,
+					description: item.description,
+					ariaLabel: getPendingSessionAriaLabel(item)
+				}))
+				.sort((a, b) => a.title.localeCompare(b.title)),
+			[
+				{ title: 'Unscoped request', description: '', ariaLabel: 'Unscoped request, draft' },
+				{ title: 'Workspace request', description: 'vscode', ariaLabel: 'Workspace request, draft, vscode' }
+			]
+		);
 	});
 
-	test('only scheduled draft rows refresh relative send times and stop refreshing when recycled', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const container = DOM.append(mainWindow.document.body, DOM.$('div', { role: 'treeitem' }));
-		disposables.add(toDisposable(() => container.remove()));
-		const renderer = new PendingSessionRenderer(workbenchInstantiationService(undefined, disposables), () => { }, error => { throw error; });
-		const template = renderer.renderTemplate(container);
-		disposables.add(toDisposable(() => renderer.disposeTemplate(template)));
-		const item: IPendingSessionItem = {
-			pendingSession: true, id: 'scheduled', kind: 'scheduled', title: 'Review',
-			description: 'Scheduled for an exact date',
-			runAt: new Date(Date.now() + 180_000).toISOString(),
-			folderUri: URI.file('/workspace/vscode'), actions: [], open: async () => { },
-		};
-		const node = upcastPartial<Parameters<PendingSessionRenderer['renderElement']>[0]>({ element: item });
-		const read = () => ({
-			description: template.description.textContent,
-			compactDescription: template.compactDescription.textContent,
-			aria: container.getAttribute('aria-label'),
-		});
-		renderer.renderElement(node, 0, template);
-		const initial = read();
-		await timeout(60_000);
-		const updated = read();
-		renderer.disposeElement(node, 0, template);
-		renderer.renderElement(upcastPartial<Parameters<PendingSessionRenderer['renderElement']>[0]>({ element: { ...item, kind: 'draft', description: 'vscode' } }), 0, template);
-		await timeout(120_000);
-		const ordinaryDraft = read();
-		renderer.renderElement(upcastPartial<Parameters<PendingSessionRenderer['renderElement']>[0]>({ element: { ...item, runAt: undefined, description: 'Needs attention' } }), 0, template);
-		assert.deepStrictEqual({ initial, updated, ordinaryDraft, error: read() }, {
-			initial: { description: 'vscode - Sends in 3 minutes', compactDescription: 'vscode - Sends in 3 minutes', aria: 'Review, scheduled, vscode - Sends in 3 minutes' },
-			updated: { description: 'vscode - Sends in 2 minutes', compactDescription: 'vscode - Sends in 2 minutes', aria: 'Review, scheduled, vscode - Sends in 2 minutes' },
-			ordinaryDraft: { description: 'vscode', compactDescription: 'vscode', aria: 'Review, draft, vscode' },
-			error: { description: 'vscode - Needs attention', compactDescription: 'vscode - Needs attention', aria: 'Review, scheduled, vscode - Needs attention' },
-		});
-	}));
+	test('only scheduled draft rows refresh relative send times and stop refreshing when recycled', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const container = DOM.append(mainWindow.document.body, DOM.$('div', { role: 'treeitem' }));
+			disposables.add(toDisposable(() => container.remove()));
+			const renderer = new PendingSessionRenderer(
+				workbenchInstantiationService(undefined, disposables),
+				() => {},
+				error => {
+					throw error;
+				}
+			);
+			const template = renderer.renderTemplate(container);
+			disposables.add(toDisposable(() => renderer.disposeTemplate(template)));
+			const item: IPendingSessionItem = {
+				pendingSession: true,
+				id: 'scheduled',
+				kind: 'scheduled',
+				title: 'Review',
+				description: 'Scheduled for an exact date',
+				runAt: new Date(Date.now() + 180_000).toISOString(),
+				folderUri: URI.file('/workspace/vscode'),
+				actions: [],
+				open: async () => {}
+			};
+			const node = upcastPartial<Parameters<PendingSessionRenderer['renderElement']>[0]>({ element: item });
+			const read = () => ({
+				description: template.description.textContent,
+				compactDescription: template.compactDescription.textContent,
+				aria: container.getAttribute('aria-label')
+			});
+			renderer.renderElement(node, 0, template);
+			const initial = read();
+			await timeout(60_000);
+			const updated = read();
+			renderer.disposeElement(node, 0, template);
+			renderer.renderElement(
+				upcastPartial<Parameters<PendingSessionRenderer['renderElement']>[0]>({ element: { ...item, kind: 'draft', description: 'vscode' } }),
+				0,
+				template
+			);
+			await timeout(120_000);
+			const ordinaryDraft = read();
+			renderer.renderElement(
+				upcastPartial<Parameters<PendingSessionRenderer['renderElement']>[0]>({
+					element: { ...item, runAt: undefined, description: 'Needs attention' }
+				}),
+				0,
+				template
+			);
+			assert.deepStrictEqual(
+				{ initial, updated, ordinaryDraft, error: read() },
+				{
+					initial: {
+						description: 'vscode - Sends in 3 minutes',
+						compactDescription: 'vscode - Sends in 3 minutes',
+						aria: 'Review, scheduled, vscode - Sends in 3 minutes'
+					},
+					updated: {
+						description: 'vscode - Sends in 2 minutes',
+						compactDescription: 'vscode - Sends in 2 minutes',
+						aria: 'Review, scheduled, vscode - Sends in 2 minutes'
+					},
+					ordinaryDraft: { description: 'vscode', compactDescription: 'vscode', aria: 'Review, draft, vscode' },
+					error: {
+						description: 'vscode - Needs attention',
+						compactDescription: 'vscode - Needs attention',
+						aria: 'Review, scheduled, vscode - Needs attention'
+					}
+				}
+			);
+		}));
 
 	test('navigation creates an info notification whose link restores the saved draft', async () => {
 		const { service, infoNotifications } = create();
 		const openedDrafts: string[] = [];
 		disposables.add(service.onDidOpenDraft(id => openedDrafts.push(id)));
 		const composer = service.createComposer();
-		const registration = disposables.add(service.registerComposer(composer, async () => { }, () => { }));
+		const registration = disposables.add(
+			service.registerComposer(
+				composer,
+				async () => {},
+				() => {}
+			)
+		);
 		composer.updateInput({ inputText: 'Keep this draft', attachments: [] });
 		const saved = service.stowAndClear(composer)!;
 		registration.dispose();
@@ -155,28 +252,55 @@ suite('Saved session draft lifecycle', () => {
 		const command = CommandsRegistry.getCommand(uri.path);
 		assert.ok(command);
 		const next = service.createComposer();
-		disposables.add(service.registerComposer(next, async draft => next.updateInput(draft.input), () => { }));
+		disposables.add(
+			service.registerComposer(
+				next,
+				async draft => next.updateInput(draft.input),
+				() => {}
+			)
+		);
 		const instantiation = disposables.add(new TestInstantiationService());
 		const args = JSON.parse(decodeURIComponent(uri.query));
 		await instantiation.invokeFunction(command.handler, ...args);
 		service.stow(next, { notifyCreated: true });
-		assert.deepStrictEqual({
-			count: infoNotifications.length, message: message.toString(), label: link.label,
-			scheme: uri.scheme, restored: next.input, id: next.id,
-			openedDrafts,
-		}, {
-			count: 1, message: 'Created draft. Open Draft', label: 'Open Draft',
-			scheme: 'command', restored: saved.input, id: saved.id,
-			openedDrafts: [saved.id],
-		});
-		await service.sections.get()[0].items.find(item => item.id === saved.id)!.actions.find(action => action.id === 'sessions.drafts.delete')!.run();
+		assert.deepStrictEqual(
+			{
+				count: infoNotifications.length,
+				message: message.toString(),
+				label: link.label,
+				scheme: uri.scheme,
+				restored: next.input,
+				id: next.id,
+				openedDrafts
+			},
+			{
+				count: 1,
+				message: 'Created draft. Open Draft',
+				label: 'Open Draft',
+				scheme: 'command',
+				restored: saved.input,
+				id: saved.id,
+				openedDrafts: [saved.id]
+			}
+		);
+		await service.sections
+			.get()[0]
+			.items.find(item => item.id === saved.id)!
+			.actions.find(action => action.id === 'sessions.drafts.delete')!
+			.run();
 		await assert.rejects(async () => instantiation.invokeFunction(command.handler, ...args), /no longer available/);
 	});
 
 	test('draft creation notifies only once across new drafts and service recreation', () => {
 		const first = create();
 		const composer = first.service.createComposer();
-		const registration = disposables.add(first.service.registerComposer(composer, async () => { }, () => { }));
+		const registration = disposables.add(
+			first.service.registerComposer(
+				composer,
+				async () => {},
+				() => {}
+			)
+		);
 		const counts: number[] = [];
 		for (const inputText of ['First draft', 'Second draft']) {
 			composer.updateInput({ inputText, attachments: [] });
@@ -188,15 +312,28 @@ suite('Saved session draft lifecycle', () => {
 
 		const next = create(true, first.storage);
 		const nextComposer = next.service.createComposer();
-		disposables.add(next.service.registerComposer(nextComposer, async () => { }, () => { }));
+		disposables.add(
+			next.service.registerComposer(
+				nextComposer,
+				async () => {},
+				() => {}
+			)
+		);
 		nextComposer.updateInput({ inputText: 'After reload', attachments: [] });
 		nextComposer.updateTarget({ folderUri: URI.file('/another-workspace') });
 		next.service.stowAndClear(nextComposer);
 
-		assert.deepStrictEqual({
-			counts, afterReload: next.infoNotifications.length,
-			drafts: next.service.sections.get().flatMap(section => section.items.map(item => item.title)).sort(),
-		}, { counts: [1, 1], afterReload: 0, drafts: ['After reload', 'First draft', 'Second draft'] });
+		assert.deepStrictEqual(
+			{
+				counts,
+				afterReload: next.infoNotifications.length,
+				drafts: next.service.sections
+					.get()
+					.flatMap(section => section.items.map(item => item.title))
+					.sort()
+			},
+			{ counts: [1, 1], afterReload: 0, drafts: ['After reload', 'First draft', 'Second draft'] }
+		);
 	});
 
 	test('silent saves do not consume the one-time draft creation notification', () => {
@@ -210,9 +347,13 @@ suite('Saved session draft lifecycle', () => {
 		const next = service.createComposer();
 		next.updateInput({ inputText: 'New draft', attachments: [] });
 		service.stow(next, { notifyCreated: true });
-		assert.deepStrictEqual({
-			afterSilentSave, notifications: infoNotifications.map(message => message.toString()),
-		}, { afterSilentSave: 0, notifications: ['Created draft. Open Draft'] });
+		assert.deepStrictEqual(
+			{
+				afterSilentSave,
+				notifications: infoNotifications.map(message => message.toString())
+			},
+			{ afterSilentSave: 0, notifications: ['Created draft. Open Draft'] }
+		);
 	});
 
 	test('draft notifications exclude disabled, empty, scheduling, restoration, and background saves', () => {
@@ -225,18 +366,30 @@ suite('Saved session draft lifecycle', () => {
 			service.stow(composer, { notifyCreated: reason !== 'background' });
 			return { reason, count: infoNotifications.length };
 		});
-		assert.deepStrictEqual(results, ['disabled', 'empty', 'scheduling', 'restoring', 'background'].map(reason => ({ reason, count: 0 })));
+		assert.deepStrictEqual(
+			results,
+			['disabled', 'empty', 'scheduling', 'restoring', 'background'].map(reason => ({ reason, count: 0 }))
+		);
 	});
 
 	test('repeated navigation and disposal do not duplicate the creation notification', () => {
 		const { service, infoNotifications } = create();
 		const composer = service.createComposer();
-		const registration = disposables.add(service.registerComposer(composer, async () => { }, () => { }));
+		const registration = disposables.add(
+			service.registerComposer(
+				composer,
+				async () => {},
+				() => {}
+			)
+		);
 		composer.updateInput({ inputText: 'Unsent', attachments: [] });
 		service.stowAndClear(composer);
 		service.stowAndClear(composer);
 		registration.dispose();
-		assert.deepStrictEqual(infoNotifications.map(message => message.toString()), ['Created draft. Open Draft']);
+		assert.deepStrictEqual(
+			infoNotifications.map(message => message.toString()),
+			['Created draft. Open Draft']
+		);
 	});
 
 	for (const enabled of [true, false]) {
@@ -245,40 +398,68 @@ suite('Saved session draft lifecycle', () => {
 			const composer = service.createComposer();
 			const restoredTarget = { modelId: 'restored-model' };
 			let cleared = 0;
-			disposables.add(service.registerComposer(composer, async draft => {
-				composer.updateInput(draft.input);
-				composer.updateTarget(restoredTarget);
-			}, () => cleared++));
+			disposables.add(
+				service.registerComposer(
+					composer,
+					async draft => {
+						composer.updateInput(draft.input);
+						composer.updateTarget(restoredTarget);
+					},
+					() => cleared++
+				)
+			);
 			if (enabled) {
 				composer.updateInput({ inputText: 'Unrelated input', attachments: [] });
 			}
-			await service.preview({ inputText: 'Scheduled input', attachments: [] }, {}, { request: constObservable(undefined), save: async () => { }, sendNow: async () => { }, reschedule: async () => { } });
+			await service.preview(
+				{ inputText: 'Scheduled input', attachments: [] },
+				{},
+				{ request: constObservable(undefined), save: async () => {}, sendNow: async () => {}, reschedule: async () => {} }
+			);
 			const duringPreview = {
 				text: composer.input.inputText,
 				scheduled: !!composer.preview.get(),
 				target: composer.target,
 				dirty: composer.hasScheduledChanges.get(),
 				stowed: service.stow(composer),
-				navigation: navigation.at(-1),
+				navigation: navigation.at(-1)
 			};
 			service.stowAndClear(composer);
-			assert.deepStrictEqual({
-				duringPreview, cleared, afterPreview: composer.preview.get(), input: composer.input.inputText,
-				drafts: service.sections.get().flatMap(section => section.items.map(item => item.title)),
-			}, {
-				duringPreview: { text: 'Scheduled input', scheduled: true, target: restoredTarget, dirty: false, stowed: undefined, navigation: undefined },
-				cleared: 1, afterPreview: undefined, input: '',
-				drafts: enabled ? ['Unrelated input'] : [],
-			});
+			assert.deepStrictEqual(
+				{
+					duringPreview,
+					cleared,
+					afterPreview: composer.preview.get(),
+					input: composer.input.inputText,
+					drafts: service.sections.get().flatMap(section => section.items.map(item => item.title))
+				},
+				{
+					duringPreview: { text: 'Scheduled input', scheduled: true, target: restoredTarget, dirty: false, stowed: undefined, navigation: undefined },
+					cleared: 1,
+					afterPreview: undefined,
+					input: '',
+					drafts: enabled ? ['Unrelated input'] : []
+				}
+			);
 		});
 	}
 
 	test('opening an ordinary draft exits a scheduled preview', async () => {
 		const { service } = create();
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async draft => composer.updateInput(draft.input), () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async draft => composer.updateInput(draft.input),
+				() => {}
+			)
+		);
 		const draft = service.save({ inputText: 'Editable input', attachments: [] }, {});
-		await service.preview({ inputText: 'Scheduled input', attachments: [] }, {}, { request: constObservable(undefined), save: async () => { }, sendNow: async () => { }, reschedule: async () => { } });
+		await service.preview(
+			{ inputText: 'Scheduled input', attachments: [] },
+			{},
+			{ request: constObservable(undefined), save: async () => {}, sendNow: async () => {}, reschedule: async () => {} }
+		);
 		await service.open(draft.id);
 		assert.deepStrictEqual({ preview: composer.preview.get(), input: composer.input.inputText }, { preview: undefined, input: 'Editable input' });
 	});
@@ -286,23 +467,60 @@ suite('Saved session draft lifecycle', () => {
 	test('preview does not replace occupied input when saved drafts are disabled', async () => {
 		const { service } = create(false);
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async () => assert.fail('Must not restore over input'), () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async () => assert.fail('Must not restore over input'),
+				() => {}
+			)
+		);
 		composer.updateInput({ inputText: 'Unrelated input', attachments: [] });
-		await assert.rejects(() => service.preview({ inputText: 'Scheduled input', attachments: [] }, {}, { request: constObservable(undefined), save: async () => { }, sendNow: async () => { }, reschedule: async () => { } }), /empty New Session/);
+		await assert.rejects(
+			() =>
+				service.preview(
+					{ inputText: 'Scheduled input', attachments: [] },
+					{},
+					{ request: constObservable(undefined), save: async () => {}, sendNow: async () => {}, reschedule: async () => {} }
+				),
+			/empty New Session/
+		);
 	});
 
 	test('scheduled draft changes track input and execution settings until saved', async () => {
 		const { service } = create();
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async draft => composer.updateInput(draft.input), () => { }));
-		await service.preview({ inputText: 'Scheduled input', attachments: [] }, {}, { request: constObservable(upcastPartial<IChatScheduledRequest>({ runAt: '2099-01-01T00:00:00Z' })), save: async () => { }, sendNow: async () => { }, reschedule: async () => { } });
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async draft => composer.updateInput(draft.input),
+				() => {}
+			)
+		);
+		await service.preview(
+			{ inputText: 'Scheduled input', attachments: [] },
+			{},
+			{
+				request: constObservable(upcastPartial<IChatScheduledRequest>({ runAt: '2099-01-01T00:00:00Z' })),
+				save: async () => {},
+				sendNow: async () => {},
+				reschedule: async () => {}
+			}
+		);
 		const states = [composer.hasScheduledChanges.get()];
 		composer.updateInput({ inputText: 'Scheduled input', attachments: [], references: [] });
 		states.push(composer.hasScheduledChanges.get());
 		composer.updateInput({ inputText: 'Edited input', attachments: [] });
 		states.push(composer.hasScheduledChanges.get());
 		assert.throws(() => service.stowAndClear(composer), /save your changes before replacing/);
-		await assert.rejects(() => service.preview({ inputText: 'Another request', attachments: [] }, {}, { request: constObservable(undefined), save: async () => { }, sendNow: async () => { }, reschedule: async () => { } }), /save your changes before replacing/);
+		await assert.rejects(
+			() =>
+				service.preview(
+					{ inputText: 'Another request', attachments: [] },
+					{},
+					{ request: constObservable(undefined), save: async () => {}, sendNow: async () => {}, reschedule: async () => {} }
+				),
+			/save your changes before replacing/
+		);
 		composer.markScheduledSaved();
 		states.push(composer.hasScheduledChanges.get());
 		composer.updateTarget({ modelId: 'another-model' });
@@ -310,34 +528,56 @@ suite('Saved session draft lifecycle', () => {
 		assert.deepStrictEqual(states, [false, false, true, false, true]);
 	});
 
-	test('failed scheduled preview edits do not overwrite a resumed saved draft', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { service, storage } = create();
-		const saved = service.save({ inputText: 'Ordinary draft', attachments: [] }, {});
-		const persisted = disposables.add(new SavedSessionDrafts(storage));
-		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async draft => {
-			composer.updateInput(draft.input);
-			if (composer.preview.get()) {
-				throw new Error('Target unavailable');
-			}
-		}, () => { }));
-		await service.open(saved.id);
-		await assert.rejects(() => service.preview({ inputText: 'Scheduled input', attachments: [] }, {}, {
-			request: constObservable(upcastPartial<IChatScheduledRequest>({ runAt: '2099-01-01T00:00:00Z' })),
-			save: async () => { }, sendNow: async () => { }, reschedule: async () => { },
-		}), /Target unavailable/);
-		composer.updateInput({ inputText: 'Edited scheduled input', attachments: [] });
-		composer.updateTarget({ modelId: 'another-model' });
-		await timeout(300);
-		await storage.flush();
-		assert.deepStrictEqual({
-			titles: service.sections.get()[0].items.map(item => item.title),
-			persisted: persisted.drafts.get().map(draft => ({ text: draft.input.inputText, target: draft.target })),
-			dirty: composer.hasScheduledChanges.get(),
-		}, {
-			titles: ['Ordinary draft'], persisted: [{ text: 'Ordinary draft', target: {} }], dirty: true,
-		});
-	}));
+	test('failed scheduled preview edits do not overwrite a resumed saved draft', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { service, storage } = create();
+			const saved = service.save({ inputText: 'Ordinary draft', attachments: [] }, {});
+			const persisted = disposables.add(new SavedSessionDrafts(storage));
+			const composer = service.createComposer();
+			disposables.add(
+				service.registerComposer(
+					composer,
+					async draft => {
+						composer.updateInput(draft.input);
+						if (composer.preview.get()) {
+							throw new Error('Target unavailable');
+						}
+					},
+					() => {}
+				)
+			);
+			await service.open(saved.id);
+			await assert.rejects(
+				() =>
+					service.preview(
+						{ inputText: 'Scheduled input', attachments: [] },
+						{},
+						{
+							request: constObservable(upcastPartial<IChatScheduledRequest>({ runAt: '2099-01-01T00:00:00Z' })),
+							save: async () => {},
+							sendNow: async () => {},
+							reschedule: async () => {}
+						}
+					),
+				/Target unavailable/
+			);
+			composer.updateInput({ inputText: 'Edited scheduled input', attachments: [] });
+			composer.updateTarget({ modelId: 'another-model' });
+			await timeout(300);
+			await storage.flush();
+			assert.deepStrictEqual(
+				{
+					titles: service.sections.get()[0].items.map(item => item.title),
+					persisted: persisted.drafts.get().map(draft => ({ text: draft.input.inputText, target: draft.target })),
+					dirty: composer.hasScheduledChanges.get()
+				},
+				{
+					titles: ['Ordinary draft'],
+					persisted: [{ text: 'Ordinary draft', target: {} }],
+					dirty: true
+				}
+			);
+		}));
 
 	for (const enabled of [true, false]) {
 		test(`scheduled preview restoration blocks New Session until complete, drafts enabled: ${enabled}`, async () => {
@@ -346,12 +586,22 @@ suite('Saved session draft lifecycle', () => {
 			const started = new DeferredPromise<void>();
 			const resume = new DeferredPromise<void>();
 			let cleared = 0;
-			disposables.add(service.registerComposer(composer, async draft => {
-				started.complete();
-				await resume.p;
-				composer.updateInput(draft.input);
-			}, () => cleared++));
-			const opening = service.preview({ inputText: 'Scheduled input', attachments: [] }, {}, { request: constObservable(undefined), save: async () => { }, sendNow: async () => { }, reschedule: async () => { } });
+			disposables.add(
+				service.registerComposer(
+					composer,
+					async draft => {
+						started.complete();
+						await resume.p;
+						composer.updateInput(draft.input);
+					},
+					() => cleared++
+				)
+			);
+			const opening = service.preview(
+				{ inputText: 'Scheduled input', attachments: [] },
+				{},
+				{ request: constObservable(undefined), save: async () => {}, sendNow: async () => {}, reschedule: async () => {} }
+			);
 			await started.p;
 			try {
 				assert.throws(() => service.stowAndClear(composer), /finish opening/);
@@ -359,23 +609,45 @@ suite('Saved session draft lifecycle', () => {
 				await resume.complete();
 				await opening;
 			}
-			assert.deepStrictEqual({ cleared, preview: !!composer.preview.get(), input: composer.input.inputText, restoring: composer.isRestoring }, {
-				cleared: 0, preview: true, input: 'Scheduled input', restoring: false,
-			});
+			assert.deepStrictEqual(
+				{ cleared, preview: !!composer.preview.get(), input: composer.input.inputText, restoring: composer.isRestoring },
+				{
+					cleared: 0,
+					preview: true,
+					input: 'Scheduled input',
+					restoring: false
+				}
+			);
 		});
 	}
 
 	test('scheduled preview restoration failure still protects later edits during navigation and shutdown', async () => {
 		const { service, beforeShutdown } = create();
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async draft => {
-			composer.updateInput(draft.input);
-			throw new Error('Target unavailable');
-		}, () => assert.fail('Must retain edited input')));
-		await assert.rejects(() => service.preview({ inputText: 'Scheduled input', attachments: [] }, {}, {
-			request: constObservable(upcastPartial<IChatScheduledRequest>({ runAt: '2099-01-01T00:00:00Z' })),
-			save: async () => { }, sendNow: async () => { }, reschedule: async () => { },
-		}), /Target unavailable/);
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async draft => {
+					composer.updateInput(draft.input);
+					throw new Error('Target unavailable');
+				},
+				() => assert.fail('Must retain edited input')
+			)
+		);
+		await assert.rejects(
+			() =>
+				service.preview(
+					{ inputText: 'Scheduled input', attachments: [] },
+					{},
+					{
+						request: constObservable(upcastPartial<IChatScheduledRequest>({ runAt: '2099-01-01T00:00:00Z' })),
+						save: async () => {},
+						sendNow: async () => {},
+						reschedule: async () => {}
+					}
+				),
+			/Target unavailable/
+		);
 		composer.updateInput({ inputText: 'Keep these edits', attachments: [] });
 		const vetoes: (boolean | Promise<boolean>)[] = [];
 		beforeShutdown.fire(upcastPartial<BeforeShutdownEvent>({ veto: value => vetoes.push(value) }));
@@ -388,12 +660,29 @@ suite('Saved session draft lifecycle', () => {
 		test(`scheduled preview edits remain recoverable after the schedule ends and opening ${navigation}`, async () => {
 			const { service } = create();
 			const composer = service.createComposer();
-			disposables.add(service.registerComposer(composer, async draft => composer.updateInput(draft.input), () => { }));
+			disposables.add(
+				service.registerComposer(
+					composer,
+					async draft => composer.updateInput(draft.input),
+					() => {}
+				)
+			);
 			const other = service.save({ inputText: 'Other draft', attachments: [] }, {});
-			const request = observableValue<IChatScheduledRequest | undefined>('request', upcastPartial<IChatScheduledRequest>({ runAt: '2099-01-01T00:00:00Z' }));
+			const request = observableValue<IChatScheduledRequest | undefined>(
+				'request',
+				upcastPartial<IChatScheduledRequest>({ runAt: '2099-01-01T00:00:00Z' })
+			);
 			const target = { modelId: 'saved-model' };
-			await service.preview({ inputText: 'Scheduled input', attachments: [] }, target, { request, save: async () => { }, sendNow: async () => { }, reschedule: async () => { } });
-			const edited = { inputText: 'Keep my edits', attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }] };
+			await service.preview({ inputText: 'Scheduled input', attachments: [] }, target, {
+				request,
+				save: async () => {},
+				sendNow: async () => {},
+				reschedule: async () => {}
+			});
+			const edited = {
+				inputText: 'Keep my edits',
+				attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }]
+			};
 			composer.updateInput(edited);
 			request.set(navigation === 'new session' ? undefined : upcastPartial<IChatScheduledRequest>({ description: 'Cancelled' }), undefined);
 			if (navigation === 'new session') {
@@ -404,30 +693,55 @@ suite('Saved session draft lifecycle', () => {
 			const recovered = service.sections.get()[0].items.find(item => item.title === edited.inputText)!;
 			const afterLeaving = { preview: composer.preview.get(), input: composer.input.inputText };
 			await service.open(recovered.id);
-			assert.deepStrictEqual({ afterLeaving, input: composer.input, target: composer.target }, {
-				afterLeaving: { preview: undefined, input: navigation === 'new session' ? '' : 'Other draft' },
-				input: { ...edited, references: undefined }, target,
-			});
+			assert.deepStrictEqual(
+				{ afterLeaving, input: composer.input, target: composer.target },
+				{
+					afterLeaving: { preview: undefined, input: navigation === 'new session' ? '' : 'Other draft' },
+					input: { ...edited, references: undefined },
+					target
+				}
+			);
 		});
 	}
 
 	test('scheduled preview edits become ordinary input when the schedule ends with saved drafts disabled', async () => {
 		const { service } = create(false);
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async draft => composer.updateInput(draft.input), () => assert.fail('Must keep local edits')));
-		await service.preview({ inputText: 'Scheduled input', attachments: [] }, {}, { request: constObservable(undefined), save: async () => { }, sendNow: async () => { }, reschedule: async () => { } });
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async draft => composer.updateInput(draft.input),
+				() => assert.fail('Must keep local edits')
+			)
+		);
+		await service.preview(
+			{ inputText: 'Scheduled input', attachments: [] },
+			{},
+			{ request: constObservable(undefined), save: async () => {}, sendNow: async () => {}, reschedule: async () => {} }
+		);
 		composer.updateInput({ inputText: 'Keep my edits', attachments: [] });
 		assert.throws(() => service.stowAndClear(composer), /no longer editable.*separate request/);
-		assert.deepStrictEqual({ preview: composer.preview.get(), input: composer.input.inputText, drafts: service.sections.get() }, {
-			preview: undefined, input: 'Keep my edits', drafts: [],
-		});
+		assert.deepStrictEqual(
+			{ preview: composer.preview.get(), input: composer.input.inputText, drafts: service.sections.get() },
+			{
+				preview: undefined,
+				input: 'Keep my edits',
+				drafts: []
+			}
+		);
 	});
 
 	test('typing, autosave, reload, and disposal never create drafts or restore one automatically', async () => {
 		const storage = disposables.add(new InMemoryStorageService());
 		const first = create(true, storage);
 		const composer = first.service.createComposer();
-		const registration = disposables.add(first.service.registerComposer(composer, async () => { }, () => { }));
+		const registration = disposables.add(
+			first.service.registerComposer(
+				composer,
+				async () => {},
+				() => {}
+			)
+		);
 		composer.updateInput({ inputText: 'Keep across reload', attachments: [] });
 		await storage.flush();
 		const afterAutosave = first.service.sections.get();
@@ -438,37 +752,73 @@ suite('Saved session draft lifecycle', () => {
 
 		const next = create(true, storage);
 		const nextComposer = next.service.createComposer();
-		const nextRegistration = disposables.add(next.service.registerComposer(nextComposer, async () => assert.fail('Reload must not restore a saved draft'), () => { }));
+		const nextRegistration = disposables.add(
+			next.service.registerComposer(
+				nextComposer,
+				async () => assert.fail('Reload must not restore a saved draft'),
+				() => {}
+			)
+		);
 		nextComposer.updateInput({ inputText: 'Unsent after reload', attachments: [] });
 		nextRegistration.dispose();
-		assert.deepStrictEqual({
-			afterAutosave, afterReload: next.service.sections.get(),
-			notifications: [...first.infoNotifications, ...next.infoNotifications],
-		}, { afterAutosave: [], afterReload: [], notifications: [] });
+		assert.deepStrictEqual(
+			{
+				afterAutosave,
+				afterReload: next.service.sections.get(),
+				notifications: [...first.infoNotifications, ...next.infoNotifications]
+			},
+			{ afterAutosave: [], afterReload: [], notifications: [] }
+		);
 	});
 
 	test('saves several compositions, resumes the same identity, and retains them on live disable', async () => {
 		const { service, config } = create();
 		const first = service.createComposer();
-		const registration = disposables.add(service.registerComposer(first, async () => { }, () => { }));
+		const registration = disposables.add(
+			service.registerComposer(
+				first,
+				async () => {},
+				() => {}
+			)
+		);
 		first.updateInput({ inputText: 'first', attachments: [] });
 		const firstDraft = service.stowAndClear(first)!;
 		registration.dispose();
 		const second = service.createComposer();
 		let restored: ISavedSessionDraft | undefined;
-		disposables.add(service.registerComposer(second, async draft => {
-			restored = draft;
-			second.updateInput(draft.input);
-		}, () => { }));
+		disposables.add(
+			service.registerComposer(
+				second,
+				async draft => {
+					restored = draft;
+					second.updateInput(draft.input);
+				},
+				() => {}
+			)
+		);
 		second.updateInput({ inputText: 'second', attachments: [] });
 		await service.open(firstDraft.id);
-		const titles = service.sections.get().flatMap(section => section.items.map(item => item.title)).sort();
+		const titles = service.sections
+			.get()
+			.flatMap(section => section.items.map(item => item.title))
+			.sort();
 		await config.setUserConfiguration(SESSIONS_DRAFTS_ENABLED_SETTING, false);
-		config.onDidChangeConfigurationEmitter.fire({ affectsConfiguration: key => key === SESSIONS_DRAFTS_ENABLED_SETTING, affectedKeys: new Set([SESSIONS_DRAFTS_ENABLED_SETTING]), source: 1, change: { keys: [SESSIONS_DRAFTS_ENABLED_SETTING], overrides: [] } });
-		const hidden = service.sections.get();
-		assert.deepStrictEqual({ titles, restoredId: restored?.id, composerId: second.id, hidden }, {
-			titles: ['first', 'second'], restoredId: firstDraft.id, composerId: firstDraft.id, hidden: [],
+		config.onDidChangeConfigurationEmitter.fire({
+			affectsConfiguration: key => key === SESSIONS_DRAFTS_ENABLED_SETTING,
+			affectedKeys: new Set([SESSIONS_DRAFTS_ENABLED_SETTING]),
+			source: 1,
+			change: { keys: [SESSIONS_DRAFTS_ENABLED_SETTING], overrides: [] }
 		});
+		const hidden = service.sections.get();
+		assert.deepStrictEqual(
+			{ titles, restoredId: restored?.id, composerId: second.id, hidden },
+			{
+				titles: ['first', 'second'],
+				restoredId: firstDraft.id,
+				composerId: firstDraft.id,
+				hidden: []
+			}
+		);
 	});
 
 	test('reloading a resumed draft preserves its identity, edited input, and attachments without creating copies', async () => {
@@ -477,13 +827,26 @@ suite('Saved session draft lifecycle', () => {
 		const input = {
 			inputText: '#file.ts original',
 			attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }],
-			references: [{ id: 'file', range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 9 }, data: URI.file('/workspace/file.ts'), isFile: true }],
+			references: [
+				{
+					id: 'file',
+					range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 9 },
+					data: URI.file('/workspace/file.ts'),
+					isFile: true
+				}
+			]
 		};
 		const draft = instance.service.save(input, { folderUri: URI.file('/workspace'), modelId: 'model' });
 		const notifications: NotificationMessage[] = [];
 		for (let cycle = 0; cycle < 2; cycle++) {
 			const composer = instance.service.createComposer();
-			const registration = disposables.add(instance.service.registerComposer(composer, async value => composer.updateInput(value.input), () => { }));
+			const registration = disposables.add(
+				instance.service.registerComposer(
+					composer,
+					async value => composer.updateInput(value.input),
+					() => {}
+				)
+			);
 			const backup = readNewChatDraftState(storage);
 			if (backup) {
 				composer.updateInput(backup);
@@ -499,17 +862,31 @@ suite('Saved session draft lifecycle', () => {
 			instance = create(true, storage);
 		}
 		const composer = instance.service.createComposer();
-		disposables.add(instance.service.registerComposer(composer, async value => composer.updateInput(value.input), () => { }));
+		disposables.add(
+			instance.service.registerComposer(
+				composer,
+				async value => composer.updateInput(value.input),
+				() => {}
+			)
+		);
 		composer.updateInput(readNewChatDraftState(storage)!);
 		await instance.service.open(draft.id);
-		assert.deepStrictEqual({
-			id: composer.id, input: composer.input, target: composer.target,
-			savedIds: instance.service.sections.get()[0].items.map(item => item.id),
-			notifications: [...notifications, ...instance.infoNotifications],
-		}, {
-			id: draft.id, input: { ...input, inputText: '#file.ts edit 1' }, target: draft.target,
-			savedIds: [draft.id], notifications: [],
-		});
+		assert.deepStrictEqual(
+			{
+				id: composer.id,
+				input: composer.input,
+				target: composer.target,
+				savedIds: instance.service.sections.get()[0].items.map(item => item.id),
+				notifications: [...notifications, ...instance.infoNotifications]
+			},
+			{
+				id: draft.id,
+				input: { ...input, inputText: '#file.ts edit 1' },
+				target: draft.target,
+				savedIds: [draft.id],
+				notifications: []
+			}
+		);
 	});
 
 	test('a singleton backup without a live saved identity cannot adopt an unrelated draft', () => {
@@ -524,7 +901,12 @@ suite('Saved session draft lifecycle', () => {
 
 	test('restores the backed-up composer target before startup capture without opening other saved drafts', async () => {
 		const { service, storage, view, infoNotifications } = create();
-		const target = { folderUri: URI.file('/saved-workspace'), providerId: 'saved-provider', sessionTypeId: 'agent', configuration: { modelId: 'saved-model', branch: 'saved-branch' } };
+		const target = {
+			folderUri: URI.file('/saved-workspace'),
+			providerId: 'saved-provider',
+			sessionTypeId: 'agent',
+			configuration: { modelId: 'saved-model', branch: 'saved-branch' }
+		};
 		const saved = service.save({ inputText: 'saved input', attachments: [] }, target);
 		service.save({ inputText: 'another draft', attachments: [] }, { folderUri: URI.file('/another-workspace') });
 		const input = { inputText: 'latest backed-up edit', attachments: [], references: undefined };
@@ -544,22 +926,39 @@ suite('Saved session draft lifecycle', () => {
 				restored.complete();
 			}
 		};
-		disposables.add(service.registerComposer(composer, async (draft, _token, preserveFocus) => {
-			restores.push({ id: draft.id, inputText: draft.input.inputText, target: draft.target, preserveFocus });
-			composer.updateInput(draft.input);
-		}, () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async (draft, _token, preserveFocus) => {
+					restores.push({ id: draft.id, inputText: draft.input.inputText, target: draft.target, preserveFocus });
+					composer.updateInput(draft.input);
+				},
+				() => {}
+			)
+		);
 		const restoringBeforeStartup = composer.isRestoring;
 		await restored.p;
 		const openedOnStartup = [...opened];
 		await service.open(saved.id);
-		const changedTarget = { ...target, folderUri: URI.file('/user-picked-workspace'), configuration: { modelId: 'user-picked-model', branch: 'user-picked-branch' } };
+		const changedTarget = {
+			...target,
+			folderUri: URI.file('/user-picked-workspace'),
+			configuration: { modelId: 'user-picked-model', branch: 'user-picked-branch' }
+		};
 		composer.target = changedTarget;
 		const changed = service.stow(composer);
-		assert.deepStrictEqual({ restoringBeforeStartup, restores, openedOnStartup, opens, target: changed?.target, input: changed?.input, infoNotifications }, {
-			restoringBeforeStartup: true,
-			restores: [{ id: saved.id, inputText: input.inputText, target, preserveFocus: true }],
-			openedOnStartup: [], opens: 1, target: changedTarget, input, infoNotifications: [],
-		});
+		assert.deepStrictEqual(
+			{ restoringBeforeStartup, restores, openedOnStartup, opens, target: changed?.target, input: changed?.input, infoNotifications },
+			{
+				restoringBeforeStartup: true,
+				restores: [{ id: saved.id, inputText: input.inputText, target, preserveFocus: true }],
+				openedOnStartup: [],
+				opens: 1,
+				target: changedTarget,
+				input,
+				infoNotifications: []
+			}
+		);
 	});
 
 	test('selecting the already restored draft focuses it without rebuilding its target or replacing edits', async () => {
@@ -573,58 +972,103 @@ suite('Saved session draft lifecycle', () => {
 		const composer = service.createComposer();
 		let restores = 0;
 		let focuses = 0;
-		disposables.add(service.registerComposer(composer, async value => {
-			restores++;
-			composer.updateInput(value.input);
-		}, () => { }, () => { focuses++; }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async value => {
+					restores++;
+					composer.updateInput(value.input);
+				},
+				() => {},
+				() => {
+					focuses++;
+				}
+			)
+		);
 		await service.open(draft.id);
 		composer.updateInput({ inputText: 'edited', attachments: [] });
 		await service.open(draft.id);
 		await service.open(draft.id);
-		assert.deepStrictEqual({ opens, restores, focuses, input: composer.input.inputText }, {
-			opens: 3, restores: 1, focuses: 2, input: 'edited',
-		});
+		assert.deepStrictEqual(
+			{ opens, restores, focuses, input: composer.input.inputText },
+			{
+				opens: 3,
+				restores: 1,
+				focuses: 2,
+				input: 'edited'
+			}
+		);
 	});
 
 	test('editing a resumed draft updates its sidebar workspace and input without navigating away', async () => {
 		const { service } = create();
 		const draft = service.save({ inputText: 'original', attachments: [] }, { folderUri: URI.file('/original') });
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async value => {
-			composer.updateInput(value.input);
-		}, () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async value => {
+					composer.updateInput(value.input);
+				},
+				() => {}
+			)
+		);
 		await service.open(draft.id);
 		composer.updateTarget({ folderUri: URI.file('/selected') });
 		composer.updateInput({ inputText: 'edited', attachments: [] });
-		assert.deepStrictEqual(service.sections.get()[0].items.map(item => ({
-			id: item.id, title: item.title, description: item.description,
-		})), [{ id: draft.id, title: 'edited', description: 'selected' }]);
+		assert.deepStrictEqual(
+			service.sections.get()[0].items.map(item => ({
+				id: item.id,
+				title: item.title,
+				description: item.description
+			})),
+			[{ id: draft.id, title: 'edited', description: 'selected' }]
+		);
 	});
 
-	test('typing keeps sidebar labels live while coalescing storage revisions', () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-		const { service, storage } = create();
-		const draft = service.save({ inputText: 'original', attachments: [] }, {});
-		const persisted = disposables.add(new SavedSessionDrafts(storage));
-		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async value => composer.updateInput(value.input), () => { }));
-		await service.open(draft.id);
-		let writes = 0;
-		disposables.add(storage.onDidChangeValue(StorageScope.PROFILE, undefined, disposables.add(new DisposableStore()))(event => {
-			if (event.key.startsWith('sessions.savedDrafts.revision.') && storage.get(event.key, StorageScope.PROFILE)) {
-				writes++;
+	test('typing keeps sidebar labels live while coalescing storage revisions', () =>
+		runWithFakedTimers({ useFakeTimers: true }, async () => {
+			const { service, storage } = create();
+			const draft = service.save({ inputText: 'original', attachments: [] }, {});
+			const persisted = disposables.add(new SavedSessionDrafts(storage));
+			const composer = service.createComposer();
+			disposables.add(
+				service.registerComposer(
+					composer,
+					async value => composer.updateInput(value.input),
+					() => {}
+				)
+			);
+			await service.open(draft.id);
+			let writes = 0;
+			disposables.add(
+				storage.onDidChangeValue(
+					StorageScope.PROFILE,
+					undefined,
+					disposables.add(new DisposableStore())
+				)(event => {
+					if (event.key.startsWith('sessions.savedDrafts.revision.') && storage.get(event.key, StorageScope.PROFILE)) {
+						writes++;
+					}
+				})
+			);
+			for (let i = 0; i < 20; i++) {
+				composer.updateInput({ inputText: `edit ${i}`, attachments: draft.input.attachments });
 			}
+			const before = { writes, title: service.sections.get()[0].items[0].title };
+			await timeout(299);
+			const pending = persisted.drafts.get()[0].input.inputText;
+			await timeout(1);
+			assert.deepStrictEqual(
+				{ before, pending, writes, saved: persisted.drafts.get()[0].input.inputText },
+				{
+					before: { writes: 0, title: 'edit 19' },
+					pending: 'original',
+					writes: 1,
+					saved: 'edit 19'
+				}
+			);
 		}));
-		for (let i = 0; i < 20; i++) {
-			composer.updateInput({ inputText: `edit ${i}`, attachments: draft.input.attachments });
-		}
-		const before = { writes, title: service.sections.get()[0].items[0].title };
-		await timeout(299);
-		const pending = persisted.drafts.get()[0].input.inputText;
-		await timeout(1);
-		assert.deepStrictEqual({ before, pending, writes, saved: persisted.drafts.get()[0].input.inputText }, {
-			before: { writes: 0, title: 'edit 19' }, pending: 'original', writes: 1, saved: 'edit 19',
-		});
-	}));
 
 	for (const boundary of ['navigation', 'send', 'shutdown', 'disposal'] as const) {
 		test(`flushes pending saved edits on ${boundary}`, async () => {
@@ -632,7 +1076,13 @@ suite('Saved session draft lifecycle', () => {
 			const draft = service.save({ inputText: 'original', attachments: [] }, {});
 			const persisted = disposables.add(new SavedSessionDrafts(storage));
 			const composer = service.createComposer();
-			const registration = disposables.add(service.registerComposer(composer, async value => composer.updateInput(value.input), () => { }));
+			const registration = disposables.add(
+				service.registerComposer(
+					composer,
+					async value => composer.updateInput(value.input),
+					() => {}
+				)
+			);
 			await service.open(draft.id);
 			composer.updateInput({ inputText: 'latest', attachments: [] });
 			composer.updateTarget({ folderUri: URI.file('/latest') });
@@ -651,54 +1101,78 @@ suite('Saved session draft lifecycle', () => {
 					registration.dispose();
 					break;
 			}
-			assert.deepStrictEqual(persisted.drafts.get().map(value => ({ id: value.id, text: value.input.inputText, target: value.target })), [
-				{ id: draft.id, text: 'latest', target: { folderUri: URI.file('/latest') } },
-			]);
+			assert.deepStrictEqual(
+				persisted.drafts.get().map(value => ({ id: value.id, text: value.input.inputText, target: value.target })),
+				[{ id: draft.id, text: 'latest', target: { folderUri: URI.file('/latest') } }]
+			);
 		});
 	}
 
 	for (const input of [
 		{ inputText: 'saved text', attachments: [] },
-		{ inputText: '', attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/file.ts') }] },
+		{ inputText: '', attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/file.ts') }] }
 	]) {
-		test(`temporarily emptying a resumed draft preserves its identity for Undo (${input.inputText ? 'text' : 'attachments'})`, () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { service, storage } = create();
-			const draft = service.save(input, {});
-			const composer = service.createComposer();
-			disposables.add(service.registerComposer(composer, async value => composer.updateInput(value.input), () => { }));
-			await service.open(draft.id);
-			composer.updateInput({ inputText: '', attachments: [] });
-			await timeout(300);
-			const emptyIds = service.sections.get()[0].items.map(item => item.id);
-			composer.updateInput(input);
-			await storage.flush();
-			assert.deepStrictEqual({ emptyIds, id: composer.id, saved: service.sections.get()[0].items.map(item => item.id) }, {
-				emptyIds: [draft.id], id: draft.id, saved: [draft.id],
-			});
-		}));
+		test(`temporarily emptying a resumed draft preserves its identity for Undo (${input.inputText ? 'text' : 'attachments'})`, () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				const { service, storage } = create();
+				const draft = service.save(input, {});
+				const composer = service.createComposer();
+				disposables.add(
+					service.registerComposer(
+						composer,
+						async value => composer.updateInput(value.input),
+						() => {}
+					)
+				);
+				await service.open(draft.id);
+				composer.updateInput({ inputText: '', attachments: [] });
+				await timeout(300);
+				const emptyIds = service.sections.get()[0].items.map(item => item.id);
+				composer.updateInput(input);
+				await storage.flush();
+				assert.deepStrictEqual(
+					{ emptyIds, id: composer.id, saved: service.sections.get()[0].items.map(item => item.id) },
+					{
+						emptyIds: [draft.id],
+						id: draft.id,
+						saved: [draft.id]
+					}
+				);
+			}));
 	}
 
 	for (const accepted of [false, true]) {
-		test(`pending persistence respects a scheduling handoff (accepted: ${accepted})`, () => runWithFakedTimers({ useFakeTimers: true }, async () => {
-			const { service, storage } = create();
-			const draft = service.save({ inputText: 'original', attachments: [] }, {});
-			const persisted = disposables.add(new SavedSessionDrafts(storage));
-			const composer = service.createComposer();
-			disposables.add(service.registerComposer(composer, async value => composer.updateInput(value.input), () => { }));
-			await service.open(draft.id);
-			composer.updateInput({ inputText: 'latest', attachments: [] });
-			composer.isScheduling = true;
-			await timeout(300);
-			const pendingRevision = persisted.drafts.get()[0].revision;
-			if (accepted) {
-				service.finishScheduledComposer(composer, draft.revision);
-			}
-			composer.isScheduling = false;
-			await storage.flush();
-			assert.deepStrictEqual({ unchangedWhileScheduling: pendingRevision === draft.revision, saved: persisted.drafts.get().map(value => value.input.inputText) }, {
-				unchangedWhileScheduling: true, saved: accepted ? [] : ['latest'],
-			});
-		}));
+		test(`pending persistence respects a scheduling handoff (accepted: ${accepted})`, () =>
+			runWithFakedTimers({ useFakeTimers: true }, async () => {
+				const { service, storage } = create();
+				const draft = service.save({ inputText: 'original', attachments: [] }, {});
+				const persisted = disposables.add(new SavedSessionDrafts(storage));
+				const composer = service.createComposer();
+				disposables.add(
+					service.registerComposer(
+						composer,
+						async value => composer.updateInput(value.input),
+						() => {}
+					)
+				);
+				await service.open(draft.id);
+				composer.updateInput({ inputText: 'latest', attachments: [] });
+				composer.isScheduling = true;
+				await timeout(300);
+				const pendingRevision = persisted.drafts.get()[0].revision;
+				if (accepted) {
+					service.finishScheduledComposer(composer, draft.revision);
+				}
+				composer.isScheduling = false;
+				await storage.flush();
+				assert.deepStrictEqual(
+					{ unchangedWhileScheduling: pendingRevision === draft.revision, saved: persisted.drafts.get().map(value => value.input.inputText) },
+					{
+						unchangedWhileScheduling: true,
+						saved: accepted ? [] : ['latest']
+					}
+				);
+			}));
 	}
 
 	for (const action of ['newSession', 'targetSelection'] as const) {
@@ -710,19 +1184,27 @@ suite('Saved session draft lifecycle', () => {
 			const composer = service.createComposer();
 			const started = new DeferredPromise<void>();
 			let cancelled = false;
-			disposables.add(service.registerComposer(composer, async (draft, token, preserveFocus) => {
-				if (draft.id === saved.id && preserveFocus) {
-					await new Promise<void>(resolve => {
-						disposables.add(token!.onCancellationRequested(() => {
-							cancelled = true;
-							resolve();
-						}));
-						started.complete();
-					});
-					return;
-				}
-				composer.updateInput(draft.input);
-			}, () => { }));
+			disposables.add(
+				service.registerComposer(
+					composer,
+					async (draft, token, preserveFocus) => {
+						if (draft.id === saved.id && preserveFocus) {
+							await new Promise<void>(resolve => {
+								disposables.add(
+									token!.onCancellationRequested(() => {
+										cancelled = true;
+										resolve();
+									})
+								);
+								started.complete();
+							});
+							return;
+						}
+						composer.updateInput(draft.input);
+					},
+					() => {}
+				)
+			);
 			await started.p;
 			if (action === 'newSession') {
 				service.stowAndClear();
@@ -734,9 +1216,16 @@ suite('Saved session draft lifecycle', () => {
 			composer.updateTarget({ folderUri: URI.file('/new') });
 			await service.open(other.id);
 			await service.open(newId);
-			assert.deepStrictEqual({ cancelled, id: composer.id, input: composer.input.inputText, target: composer.target, notifications }, {
-				cancelled: true, id: newId, input: 'new choice', target: { folderUri: URI.file('/new') }, notifications: [],
-			});
+			assert.deepStrictEqual(
+				{ cancelled, id: composer.id, input: composer.input.inputText, target: composer.target, notifications },
+				{
+					cancelled: true,
+					id: newId,
+					input: 'new choice',
+					target: { folderUri: URI.file('/new') },
+					notifications: []
+				}
+			);
 		});
 	}
 
@@ -745,7 +1234,13 @@ suite('Saved session draft lifecycle', () => {
 		const draft = service.save({ inputText: 'saved', attachments: [] }, {});
 		const composer = service.createComposer();
 		const revealed: string[] = [];
-		disposables.add(service.registerComposer(composer, async value => composer.updateInput(value.input), () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async value => composer.updateInput(value.input),
+				() => {}
+			)
+		);
 		view.openNewSession = async (options?: IOpenNewSessionOptions) => {
 			assert.strictEqual(options?.preserveNavigation, true);
 			revealed.push(composer.input.inputText);
@@ -764,56 +1259,112 @@ suite('Saved session draft lifecycle', () => {
 		const composer = service.createComposer();
 		const started = new DeferredPromise<void>();
 		let cancelled = false;
-		disposables.add(service.registerComposer(composer, async (draft, token) => {
-			if (draft.id === first.id) {
-				await new Promise<void>(resolve => {
-					disposables.add(token!.onCancellationRequested(() => {
-						cancelled = true;
-						resolve();
-					}));
-					started.complete();
-				});
-				return;
-			}
-			composer.updateInput(draft.input);
-		}, () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async (draft, token) => {
+					if (draft.id === first.id) {
+						await new Promise<void>(resolve => {
+							disposables.add(
+								token!.onCancellationRequested(() => {
+									cancelled = true;
+									resolve();
+								})
+							);
+							started.complete();
+						});
+						return;
+					}
+					composer.updateInput(draft.input);
+				},
+				() => {}
+			)
+		);
 		await started.p;
 		await service.open(second.id);
-		assert.deepStrictEqual({ cancelled, input: composer.input.inputText, target: composer.target, restoring: composer.isRestoring, notifications }, {
-			cancelled: true, input: second.input.inputText, target: second.target, restoring: false, notifications: [],
-		});
+		assert.deepStrictEqual(
+			{ cancelled, input: composer.input.inputText, target: composer.target, restoring: composer.isRestoring, notifications },
+			{
+				cancelled: true,
+				input: second.input.inputText,
+				target: second.target,
+				restoring: false,
+				notifications: []
+			}
+		);
 	});
 
 	test('starting a new composition saves and clears the input, then resumes its text, attachments and target', async () => {
 		const { service } = create();
 		const composer = service.createComposer();
-		const input = { inputText: 'keep this request', attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }], references: undefined };
+		const input = {
+			inputText: 'keep this request',
+			attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }],
+			references: undefined
+		};
 		const target = { folderUri: URI.file('/workspace'), providerId: 'provider', sessionTypeId: 'agent', modelId: 'model', groupId: 'group' };
 		let visibleInput = input;
-		disposables.add(service.registerComposer(composer, async draft => {
-			composer.updateInput(draft.input);
-		}, () => { visibleInput = { inputText: '', attachments: [], references: undefined }; }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async draft => {
+					composer.updateInput(draft.input);
+				},
+				() => {
+					visibleInput = { inputText: '', attachments: [], references: undefined };
+				}
+			)
+		);
 		composer.target = target;
 		composer.updateInput(input);
 		const id = composer.id;
 		const saved = service.stowAndClear();
 		const cleared = {
-			visibleInput, input: composer.input, newIdentity: composer.id !== id,
-			savedInput: saved?.input, savedTarget: saved?.target,
+			visibleInput,
+			input: composer.input,
+			newIdentity: composer.id !== id,
+			savedInput: saved?.input,
+			savedTarget: saved?.target
 		};
 		composer.updateInput({ inputText: 'another request', attachments: [] });
 		await service.open(id);
-		assert.deepStrictEqual({ cleared, restored: composer.input, titles: service.sections.get()[0].items.map(item => item.title).sort() }, {
-			cleared: { visibleInput: { inputText: '', attachments: [], references: undefined }, input: { inputText: '', attachments: [] }, newIdentity: true, savedInput: input, savedTarget: target },
-			restored: input, titles: ['another request', 'keep this request'],
-		});
+		assert.deepStrictEqual(
+			{
+				cleared,
+				restored: composer.input,
+				titles: service.sections
+					.get()[0]
+					.items.map(item => item.title)
+					.sort()
+			},
+			{
+				cleared: {
+					visibleInput: { inputText: '', attachments: [], references: undefined },
+					input: { inputText: '', attachments: [] },
+					newIdentity: true,
+					savedInput: input,
+					savedTarget: target
+				},
+				restored: input,
+				titles: ['another request', 'keep this request']
+			}
+		);
 	});
 
 	test('a saved draft keeps its workspace and the folders added to its session across a reload', () => {
 		const { service, storage } = create();
-		const target = { folderUri: URI.file('/repoA'), sessionWorkspaceUri: URI.file('/W.code-workspace'), sessionFolders: [URI.file('/repoA'), URI.file('/repoB')], providerId: 'provider', sessionTypeId: 'agent' };
+		const target = {
+			folderUri: URI.file('/repoA'),
+			sessionWorkspaceUri: URI.file('/W.code-workspace'),
+			sessionFolders: [URI.file('/repoA'), URI.file('/repoB')],
+			providerId: 'provider',
+			sessionTypeId: 'agent'
+		};
 		const saved = service.save({ inputText: 'keep this request', attachments: [] }, target);
-		const reloaded = disposables.add(new SavedSessionDrafts(storage)).drafts.get().find(draft => draft.id === saved.id);
+		const reloaded = disposables
+			.add(new SavedSessionDrafts(storage))
+			.drafts.get()
+			.find(draft => draft.id === saved.id);
 		assert.deepStrictEqual(reloaded?.target, target);
 	});
 
@@ -822,7 +1373,15 @@ suite('Saved session draft lifecycle', () => {
 			const { service } = create(enabled);
 			const composer = service.createComposer();
 			let cleared = false;
-			disposables.add(service.registerComposer(composer, async () => { }, () => { cleared = true; }));
+			disposables.add(
+				service.registerComposer(
+					composer,
+					async () => {},
+					() => {
+						cleared = true;
+					}
+				)
+			);
 			composer.updateInput({ inputText: enabled ? '  ' : 'keep singleton input', attachments: [] });
 			const id = composer.id;
 			service.stowAndClear();
@@ -830,37 +1389,54 @@ suite('Saved session draft lifecycle', () => {
 		});
 		assert.deepStrictEqual(results, [
 			{ cleared: false, sameIdentity: true, input: 'keep singleton input', sections: [] },
-			{ cleared: false, sameIdentity: true, input: '  ', sections: [] },
+			{ cleared: false, sameIdentity: true, input: '  ', sections: [] }
 		]);
 	});
 
 	test('opening a recovered schedule consumes its saved revision and stows occupied input', async () => {
 		const { service } = create();
-		const draft = service.save({
-			inputText: 'scheduled request',
-			attachments: [{ kind: 'file', id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }],
-		}, { folderUri: URI.file('/workspace'), providerId: 'provider', modelId: 'model', groupId: 'group' });
+		const draft = service.save(
+			{
+				inputText: 'scheduled request',
+				attachments: [{ kind: 'file', id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }]
+			},
+			{ folderUri: URI.file('/workspace'), providerId: 'provider', modelId: 'model', groupId: 'group' }
+		);
 		const composer = service.createComposer();
-		const registration = disposables.add(service.registerComposer(composer, async value => {
-			composer.updateInput(value.input);
-		}, () => { }));
+		const registration = disposables.add(
+			service.registerComposer(
+				composer,
+				async value => {
+					composer.updateInput(value.input);
+				},
+				() => {}
+			)
+		);
 		composer.updateInput({ inputText: 'previous input', attachments: [] });
 
 		await service.open(draft.id, { removeFromDrafts: true });
 
 		const opened = {
-			input: composer.input, target: composer.target, id: composer.id,
-			saved: service.sections.get().flatMap(section => section.items.map(item => item.title)),
+			input: composer.input,
+			target: composer.target,
+			id: composer.id,
+			saved: service.sections.get().flatMap(section => section.items.map(item => item.title))
 		};
 		service.stowAndClear(composer);
 		registration.dispose();
-		assert.deepStrictEqual({
-			opened,
-			afterLeaving: service.sections.get().flatMap(section => section.items.map(item => item.title)).sort(),
-		}, {
-			opened: { input: draft.input, target: draft.target, id: draft.id, saved: ['previous input'] },
-			afterLeaving: ['previous input', 'scheduled request'],
-		});
+		assert.deepStrictEqual(
+			{
+				opened,
+				afterLeaving: service.sections
+					.get()
+					.flatMap(section => section.items.map(item => item.title))
+					.sort()
+			},
+			{
+				opened: { input: draft.input, target: draft.target, id: draft.id, saved: ['previous input'] },
+				afterLeaving: ['previous input', 'scheduled request']
+			}
+		);
 	});
 
 	for (const outcome of ['failed', 'disposed'] as const) {
@@ -870,13 +1446,19 @@ suite('Saved session draft lifecycle', () => {
 			const composer = service.createComposer();
 			const started = new DeferredPromise<void>();
 			const resume = new DeferredPromise<void>();
-			const registration = disposables.add(service.registerComposer(composer, async () => {
-				started.complete();
-				await resume.p;
-				if (outcome === 'failed') {
-					throw new Error('Restore failed');
-				}
-			}, () => { }));
+			const registration = disposables.add(
+				service.registerComposer(
+					composer,
+					async () => {
+						started.complete();
+						await resume.p;
+						if (outcome === 'failed') {
+							throw new Error('Restore failed');
+						}
+					},
+					() => {}
+				)
+			);
 			const opening = service.open(draft.id, { removeFromDrafts: true });
 			await started.p;
 			if (outcome === 'disposed') {
@@ -888,7 +1470,10 @@ suite('Saved session draft lifecycle', () => {
 			} else {
 				await opening;
 			}
-			assert.deepStrictEqual(service.sections.get().flatMap(section => section.items.map(item => item.id)), [draft.id]);
+			assert.deepStrictEqual(
+				service.sections.get().flatMap(section => section.items.map(item => item.id)),
+				[draft.id]
+			);
 		});
 	}
 
@@ -896,31 +1481,55 @@ suite('Saved session draft lifecycle', () => {
 		const { service } = create();
 		const draft = service.save({ inputText: 'original request', attachments: [] }, {});
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async value => {
-			service.save({ inputText: 'newer request', attachments: [] }, {}, draft.id);
-			composer.updateInput(value.input);
-		}, () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async value => {
+					service.save({ inputText: 'newer request', attachments: [] }, {}, draft.id);
+					composer.updateInput(value.input);
+				},
+				() => {}
+			)
+		);
 		await service.open(draft.id, { removeFromDrafts: true });
-		assert.deepStrictEqual({
-			input: composer.input.inputText,
-			saved: service.sections.get().flatMap(section => section.items.map(item => item.title)),
-		}, { input: 'original request', saved: ['newer request'] });
+		assert.deepStrictEqual(
+			{
+				input: composer.input.inputText,
+				saved: service.sections.get().flatMap(section => section.items.map(item => item.title))
+			},
+			{ input: 'original request', saved: ['newer request'] }
+		);
 	});
 
 	test('a failed save leaves the current input and identity intact', () => {
 		const { service, storage } = create();
 		const composer = service.createComposer();
 		let cleared = false;
-		disposables.add(service.registerComposer(composer, async () => { }, () => { cleared = true; }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async () => {},
+				() => {
+					cleared = true;
+				}
+			)
+		);
 		composer.updateInput({ inputText: 'must not lose this', attachments: [] });
 		const id = composer.id;
 		const store = storage.store;
-		storage.store = () => { throw new Error('Storage unavailable'); };
+		storage.store = () => {
+			throw new Error('Storage unavailable');
+		};
 		try {
 			assert.throws(() => service.stowAndClear(), /Storage unavailable/);
-			assert.deepStrictEqual({ cleared, sameIdentity: composer.id === id, input: composer.input.inputText }, {
-				cleared: false, sameIdentity: true, input: 'must not lose this',
-			});
+			assert.deepStrictEqual(
+				{ cleared, sameIdentity: composer.id === id, input: composer.input.inputText },
+				{
+					cleared: false,
+					sameIdentity: true,
+					input: 'must not lose this'
+				}
+			);
 		} finally {
 			storage.store = store;
 		}
@@ -937,27 +1546,41 @@ suite('Saved session draft lifecycle', () => {
 		const restored: string[] = [];
 		const opened: string[] = [];
 		disposables.add(service.onDidOpenDraft(id => opened.push(id)));
-		disposables.add(service.registerComposer(composer, async (draft, token) => {
-			restored.push(draft.id);
-			if (draft.id === first.id) {
-				started.complete();
-				await resume.p;
-			}
-			if (!token?.isCancellationRequested) {
-				composer.updateInput(draft.input);
-			}
-		}, () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async (draft, token) => {
+					restored.push(draft.id);
+					if (draft.id === first.id) {
+						started.complete();
+						await resume.p;
+					}
+					if (!token?.isCancellationRequested) {
+						composer.updateInput(draft.input);
+					}
+				},
+				() => {}
+			)
+		);
 		const openingFirst = service.open(first.id);
 		await started.p;
 		const openingSkipped = service.open(skipped.id);
 		const openingSecond = service.open(second.id);
 		resume.complete();
 		await Promise.all([openingFirst, openingSkipped, openingSecond]);
-		assert.deepStrictEqual({
-			input: composer.input.inputText, id: composer.id,
-			titles: service.sections.get().flatMap(section => section.items.map(item => item.title)).sort(),
-			restored, opened,
-		}, { input: 'second', id: second.id, titles: ['first', 'second', 'skipped'], restored: [first.id, second.id], opened: [second.id] });
+		assert.deepStrictEqual(
+			{
+				input: composer.input.inputText,
+				id: composer.id,
+				titles: service.sections
+					.get()
+					.flatMap(section => section.items.map(item => item.title))
+					.sort(),
+				restored,
+				opened
+			},
+			{ input: 'second', id: second.id, titles: ['first', 'second', 'skipped'], restored: [first.id, second.id], opened: [second.id] }
+		);
 	});
 
 	test('opening a draft restores only the requested draft when the composer registers', async () => {
@@ -968,18 +1591,29 @@ suite('Saved session draft lifecycle', () => {
 		composer.id = previous.id;
 		const restored: string[] = [];
 		view.openNewSession = async () => {
-			disposables.add(service.registerComposer(composer, async draft => {
-				restored.push(draft.id);
-				composer.updateInput(draft.input);
-			}, () => { }));
+			disposables.add(
+				service.registerComposer(
+					composer,
+					async draft => {
+						restored.push(draft.id);
+						composer.updateInput(draft.input);
+					},
+					() => {}
+				)
+			);
 			return { session: undefined, trustDeclined: false };
 		};
 
 		await service.open(requested.id);
 
-		assert.deepStrictEqual({ restored, input: composer.input, id: composer.id }, {
-			restored: [requested.id], input: requested.input, id: requested.id,
-		});
+		assert.deepStrictEqual(
+			{ restored, input: composer.input, id: composer.id },
+			{
+				restored: [requested.id],
+				input: requested.input,
+				id: requested.id
+			}
+		);
 	});
 
 	test('registering a composer does not automatically restore an existing draft', async () => {
@@ -991,23 +1625,39 @@ suite('Saved session draft lifecycle', () => {
 		const originalId = composer.id;
 		composer.id = previous.id;
 		const restored: string[] = [];
-		disposables.add(service.registerComposer(composer, async draft => {
-			restored.push(draft.id);
-			composer.updateInput(draft.input);
-		}, () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async draft => {
+					restored.push(draft.id);
+					composer.updateInput(draft.input);
+				},
+				() => {}
+			)
+		);
 
 		await Promise.resolve();
 		assert.deepStrictEqual(restored, []);
 		composer.id = originalId;
 		await service.open(requested.id);
 
-		assert.deepStrictEqual({
-			restored, input: composer.input, id: composer.id,
-			titles: service.sections.get()[0].items.map(item => item.title).sort(),
-		}, {
-			restored: [requested.id], input: requested.input, id: requested.id,
-			titles: ['previous draft', 'requested draft'],
-		});
+		assert.deepStrictEqual(
+			{
+				restored,
+				input: composer.input,
+				id: composer.id,
+				titles: service.sections
+					.get()[0]
+					.items.map(item => item.title)
+					.sort()
+			},
+			{
+				restored: [requested.id],
+				input: requested.input,
+				id: requested.id,
+				titles: ['previous draft', 'requested draft']
+			}
+		);
 	});
 
 	test('restoring input does not record an intermediate empty composer in navigation', async () => {
@@ -1020,10 +1670,16 @@ suite('Saved session draft lifecycle', () => {
 		};
 		const draft = service.save({ inputText: 'saved', attachments: [] }, {});
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async value => {
-			composer.updateInput({ inputText: '', attachments: [] });
-			composer.updateInput(value.input);
-		}, () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async value => {
+					composer.updateInput({ inputText: '', attachments: [] });
+					composer.updateInput(value.input);
+				},
+				() => {}
+			)
+		);
 		navigation.length = 0;
 		await service.open(draft.id);
 		assert.deepStrictEqual(navigation, [draft.id]);
@@ -1032,7 +1688,13 @@ suite('Saved session draft lifecycle', () => {
 	test('background completion removes only the submitted draft and never a newer composition', () => {
 		const { service, sent } = create();
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async () => { }, () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async () => {},
+				() => {}
+			)
+		);
 		const input = { inputText: 'sent input', attachments: [] };
 		composer.updateInput(input);
 		service.stow(composer);
@@ -1043,14 +1705,32 @@ suite('Saved session draft lifecycle', () => {
 		composer.didSend(true);
 		composer.updateInput({ inputText: 'new input', attachments: [] });
 		service.stow(composer);
-		sent.fire({ session: new class extends mock<ISession>() { override readonly sessionId = 'first'; override readonly resource = URI.parse('test:/first'); }, chat: new class extends mock<IChat>() { }, isNewSession: true, isNewChat: true, options });
-		assert.deepStrictEqual(service.sections.get().flatMap(section => section.items.map(item => item.title)), ['new input']);
+		sent.fire({
+			session: new (class extends mock<ISession>() {
+				override readonly sessionId = 'first';
+				override readonly resource = URI.parse('test:/first');
+			})(),
+			chat: new (class extends mock<IChat>() {})(),
+			isNewSession: true,
+			isNewChat: true,
+			options
+		});
+		assert.deepStrictEqual(
+			service.sections.get().flatMap(section => section.items.map(item => item.title)),
+			['new input']
+		);
 	});
 
 	test('emptying a saved composition removes its old record on navigation away', () => {
 		const { service } = create();
 		const composer = service.createComposer();
-		const registration = disposables.add(service.registerComposer(composer, async () => { }, () => { }));
+		const registration = disposables.add(
+			service.registerComposer(
+				composer,
+				async () => {},
+				() => {}
+			)
+		);
 		composer.updateInput({ inputText: 'old input', attachments: [] });
 		service.stow(composer);
 		composer.updateInput({ inputText: '  ', attachments: [] });
@@ -1064,19 +1744,41 @@ suite('Saved session draft lifecycle', () => {
 		const composer = service.createComposer();
 		let restored = false;
 		let cleared = false;
-		const registration = disposables.add(service.registerComposer(composer, async () => { restored = true; }, () => { cleared = true; }));
+		const registration = disposables.add(
+			service.registerComposer(
+				composer,
+				async () => {
+					restored = true;
+				},
+				() => {
+					cleared = true;
+				}
+			)
+		);
 		composer.updateInput({ inputText: 'delete me', attachments: [] });
 		service.stow(composer);
-		await service.sections.get()[0].items[0].actions.find(action => action.id === 'sessions.drafts.delete')!.run();
+		await service.sections
+			.get()[0]
+			.items[0].actions.find(action => action.id === 'sessions.drafts.delete')!
+			.run();
 		registration.dispose();
-		assert.deepStrictEqual({ restored, cleared, input: composer.input, sections: service.sections.get() }, { restored: false, cleared: true, input: { inputText: '', attachments: [] }, sections: [] });
+		assert.deepStrictEqual(
+			{ restored, cleared, input: composer.input, sections: service.sections.get() },
+			{ restored: false, cleared: true, input: { inputText: '', attachments: [] }, sections: [] }
+		);
 	});
 
 	test('a draft cannot replace a composition while its scheduling acknowledgment is pending', async () => {
 		const { service } = create();
 		const next = service.save({ inputText: 'next', attachments: [] }, {});
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async () => assert.fail('Must not replace input'), () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async () => assert.fail('Must not replace input'),
+				() => {}
+			)
+		);
 		composer.updateInput({ inputText: 'scheduling', attachments: [] });
 		composer.isScheduling = true;
 		await assert.rejects(service.open(next.id), /finish scheduling/);
@@ -1096,11 +1798,15 @@ suite('Saved session draft lifecycle', () => {
 		storage.store('sessions.savedDrafts', raw, StorageScope.PROFILE, StorageTarget.MACHINE);
 		const composer = service.createComposer();
 		composer.willSend({ inputText: 'send this', attachments: [] });
-		assert.deepStrictEqual({
-			sending: composer.isSending, input: composer.input.inputText,
-			stored: storage.get('sessions.savedDrafts', StorageScope.PROFILE),
-			notified: notifications.some(message => message.includes('Could not read saved drafts')),
-		}, { sending: true, input: 'send this', stored: raw, notified: true });
+		assert.deepStrictEqual(
+			{
+				sending: composer.isSending,
+				input: composer.input.inputText,
+				stored: storage.get('sessions.savedDrafts', StorageScope.PROFILE),
+				notified: notifications.some(message => message.includes('Could not read saved drafts'))
+			},
+			{ sending: true, input: 'send this', stored: raw, notified: true }
+		);
 		composer.didSend(false);
 	});
 
@@ -1124,13 +1830,19 @@ suite('Saved session draft lifecycle', () => {
 		const previousId = composer.id;
 		const started = new DeferredPromise<void>();
 		const resume = new DeferredPromise<void>();
-		const registration = disposables.add(service.registerComposer(composer, async (draft, token) => {
-			started.complete();
-			await resume.p;
-			if (!token?.isCancellationRequested) {
-				composer.updateInput(draft.input);
-			}
-		}, () => { }));
+		const registration = disposables.add(
+			service.registerComposer(
+				composer,
+				async (draft, token) => {
+					started.complete();
+					await resume.p;
+					if (!token?.isCancellationRequested) {
+						composer.updateInput(draft.input);
+					}
+				},
+				() => {}
+			)
+		);
 		composer.updateInput({ inputText: 'previous', attachments: [] });
 		const cancellation = disposables.add(new CancellationTokenSource());
 		const opening = openSavedDraft(requested.id, cancellation.token);
@@ -1139,16 +1851,29 @@ suite('Saved session draft lifecycle', () => {
 		registration.dispose();
 		resume.complete();
 		await opening;
-		assert.deepStrictEqual({
-			id: composer.id, input: composer.input.inputText,
-			drafts: service.sections.get()[0].items.map(item => item.title).sort(),
-		}, { id: previousId, input: 'previous', drafts: ['previous', 'requested'] });
+		assert.deepStrictEqual(
+			{
+				id: composer.id,
+				input: composer.input.inputText,
+				drafts: service.sections
+					.get()[0]
+					.items.map(item => item.title)
+					.sort()
+			},
+			{ id: previousId, input: 'previous', drafts: ['previous', 'requested'] }
+		);
 	});
 
 	test('failed send after navigation retains the original prompt', () => {
 		const { service } = create();
 		const composer = service.createComposer();
-		const registration = disposables.add(service.registerComposer(composer, async () => { }, () => { }));
+		const registration = disposables.add(
+			service.registerComposer(
+				composer,
+				async () => {},
+				() => {}
+			)
+		);
 		const input = { inputText: 'recover me', attachments: [] };
 		composer.updateInput(input);
 		service.stow(composer);
@@ -1156,7 +1881,10 @@ suite('Saved session draft lifecycle', () => {
 		composer.updateInput({ inputText: '', attachments: [] });
 		registration.dispose();
 		composer.didSend(false);
-		assert.deepStrictEqual(service.sections.get().flatMap(section => section.items.map(item => item.title)), ['recover me']);
+		assert.deepStrictEqual(
+			service.sections.get().flatMap(section => section.items.map(item => item.title)),
+			['recover me']
+		);
 	});
 
 	test('sending a new composition does not create a saved draft', () => {
@@ -1171,13 +1899,29 @@ suite('Saved session draft lifecycle', () => {
 	test('navigating away with attachments only creates a draft and its notification', () => {
 		const { service, infoNotifications } = create();
 		const composer = service.createComposer();
-		disposables.add(service.registerComposer(composer, async () => { }, () => { }));
+		disposables.add(
+			service.registerComposer(
+				composer,
+				async () => {},
+				() => {}
+			)
+		);
 		const input = { inputText: '', attachments: [{ kind: 'file' as const, id: 'file', name: 'file.ts', value: URI.file('/workspace/file.ts') }] };
 		composer.updateInput(input);
 		const saved = service.stowAndClear(composer);
-		assert.deepStrictEqual({
-			savedInput: saved?.input, titles: service.sections.get()[0].items.map(item => item.title),
-			notifications: infoNotifications.map(message => message.toString()), currentInput: composer.input,
-		}, { savedInput: { ...input, references: undefined }, titles: ['Attached Context'], notifications: ['Created draft. Open Draft'], currentInput: { inputText: '', attachments: [] } });
+		assert.deepStrictEqual(
+			{
+				savedInput: saved?.input,
+				titles: service.sections.get()[0].items.map(item => item.title),
+				notifications: infoNotifications.map(message => message.toString()),
+				currentInput: composer.input
+			},
+			{
+				savedInput: { ...input, references: undefined },
+				titles: ['Attached Context'],
+				notifications: ['Created draft. Open Draft'],
+				currentInput: { inputText: '', attachments: [] }
+			}
+		);
 	});
 });

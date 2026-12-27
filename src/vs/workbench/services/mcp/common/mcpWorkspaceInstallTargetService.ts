@@ -22,9 +22,7 @@ export interface IMcpWorkspaceInstallTargetService {
 export class McpWorkspaceInstallTargetService implements IMcpWorkspaceInstallTargetService {
 	declare readonly _serviceBrand: undefined;
 
-	constructor(
-		@IWorkspaceContextService protected readonly workspaceService: IWorkspaceContextService,
-	) { }
+	constructor(@IWorkspaceContextService protected readonly workspaceService: IWorkspaceContextService) {}
 
 	getTargets(): readonly McpWorkspaceInstallTarget[] {
 		const state = this.workspaceService.getWorkbenchState();

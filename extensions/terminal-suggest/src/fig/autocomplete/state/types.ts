@@ -24,7 +24,7 @@ export enum Visibility {
 	HIDDEN_UNTIL_SHOWN = 'hidden_until_shown',
 	// User inserted full suggestion. Wait until text is rendered, then hide
 	// until keypress (2 state updates).
-	HIDDEN_BY_INSERTION = 'insertion',
+	HIDDEN_BY_INSERTION = 'insertion'
 }
 
 // type AutocompleteActions = {

@@ -27,7 +27,7 @@ const markdownScopeSelector = '.chat-markdown-part, .chat-thinking-item.markdown
 const excludedAncestorSelectors = ['.monaco-editor', '.chat-tool-invocation-part'];
 
 function closestElement(node: Node): HTMLElement | undefined {
-	return node.nodeType === Node.ELEMENT_NODE ? node as HTMLElement : node.parentElement ?? undefined;
+	return node.nodeType === Node.ELEMENT_NODE ? (node as HTMLElement) : (node.parentElement ?? undefined);
 }
 
 function isAssistantMarkdownEndpoint(node: Node, widgetDomNode: HTMLElement): boolean {
@@ -62,16 +62,18 @@ function isIgnoredEndpointCharacter(value: string): boolean {
 
 function nextCodePointOffset(text: string, offset: number): number {
 	const codePoint = text.codePointAt(offset);
-	return offset + (codePoint !== undefined && codePoint > 0xFFFF ? 2 : 1);
+	return offset + (codePoint !== undefined && codePoint > 0xffff ? 2 : 1);
 }
 
 function previousCodePointOffset(text: string, offset: number): number {
 	let result = offset - 1;
-	if (result > 0
-		&& text.charCodeAt(result) >= 0xDC00
-		&& text.charCodeAt(result) <= 0xDFFF
-		&& text.charCodeAt(result - 1) >= 0xD800
-		&& text.charCodeAt(result - 1) <= 0xDBFF) {
+	if (
+		result > 0 &&
+		text.charCodeAt(result) >= 0xdc00 &&
+		text.charCodeAt(result) <= 0xdfff &&
+		text.charCodeAt(result - 1) >= 0xd800 &&
+		text.charCodeAt(result - 1) <= 0xdbff
+	) {
 		result--;
 	}
 	return result;
@@ -82,7 +84,10 @@ function previousCodePointOffset(text: string, offset: number): number {
  * `range`. Browsers routinely park a selection boundary outside the visible
  * selected text, so the raw anchor/focus nodes are not usable endpoints.
  */
-function contributingTextEndpoints(range: Range, widgetDomNode?: HTMLElement): { first: IContributingTextEndpoint; last: IContributingTextEndpoint } | undefined {
+function contributingTextEndpoints(
+	range: Range,
+	widgetDomNode?: HTMLElement
+): { first: IContributingTextEndpoint; last: IContributingTextEndpoint } | undefined {
 	if (range.collapsed) {
 		return undefined;
 	}
@@ -112,7 +117,7 @@ function contributingTextEndpoints(range: Range, widgetDomNode?: HTMLElement): {
 			// Only read the computed style on this rare branch.
 			const display = dom.getWindow(element).getComputedStyle(element).display;
 			return display === 'contents' ? NodeFilter.FILTER_SKIP : NodeFilter.FILTER_REJECT;
-		},
+		}
 	});
 	let first: IContributingTextEndpoint | undefined;
 	let last: IContributingTextEndpoint | undefined;
@@ -154,30 +159,25 @@ function contributingTextEndpoints(range: Range, widgetDomNode?: HTMLElement): {
 
 function getFocusEdge(range: Range, direction: IResolvedResponseSelection['direction']): IResolvedResponseSelection['focusEdge'] {
 	const characterRect = Array.from(range.getClientRects()).find(rect => rect.height > 0) ?? range.getBoundingClientRect();
-	const sameLineRects = (candidate: Range) => Array.from(candidate.getClientRects()).filter(rect =>
-		rect.height > 0
-		&& rect.bottom > characterRect.top
-		&& rect.top < characterRect.bottom
-	);
+	const sameLineRects = (candidate: Range) =>
+		Array.from(candidate.getClientRects()).filter(rect => rect.height > 0 && rect.bottom > characterRect.top && rect.top < characterRect.bottom);
 	const focusCaret = range.cloneRange();
 	focusCaret.collapse(direction === 'backward');
 	const focusRects = sameLineRects(focusCaret);
 	const oppositeCaret = range.cloneRange();
 	oppositeCaret.collapse(direction === 'forward');
 	const oppositeRects = sameLineRects(oppositeCaret);
-	const edgeDistance = (rect: DOMRect) => Math.min(
-		Math.abs(rect.left - characterRect.left),
-		Math.abs(rect.left - characterRect.right),
-	);
+	const edgeDistance = (rect: DOMRect) => Math.min(Math.abs(rect.left - characterRect.left), Math.abs(rect.left - characterRect.right));
 	const candidates = focusRects.toSorted((a, b) => edgeDistance(a) - edgeDistance(b));
-	const focusRect = candidates.find(candidate =>
-		!oppositeRects.some(opposite => Math.abs(opposite.left - candidate.left) < 0.5)
-	) ?? candidates[0];
+	const focusRect = candidates.find(candidate => !oppositeRects.some(opposite => Math.abs(opposite.left - candidate.left) < 0.5)) ?? candidates[0];
 	const focusLeft = focusRect?.left ?? (direction === 'forward' ? characterRect.right : characterRect.left);
 	return Math.abs(focusLeft - characterRect.left) <= Math.abs(focusLeft - characterRect.right) ? 'left' : 'right';
 }
 
-function createResolvedFocus(endpoints: { first: IContributingTextEndpoint; last: IContributingTextEndpoint }, direction: IResolvedResponseSelection['direction']): IResolvedResponseSelectionFocus {
+function createResolvedFocus(
+	endpoints: { first: IContributingTextEndpoint; last: IContributingTextEndpoint },
+	direction: IResolvedResponseSelection['direction']
+): IResolvedResponseSelectionFocus {
 	const focusEndpoint = direction === 'backward' ? endpoints.first : endpoints.last;
 	const focusRange = focusEndpoint.node.ownerDocument.createRange();
 	focusRange.setStart(focusEndpoint.node, focusEndpoint.startOffset);
@@ -185,7 +185,11 @@ function createResolvedFocus(endpoints: { first: IContributingTextEndpoint; last
 	return { focusRange, focusEdge: getFocusEdge(focusRange, direction) };
 }
 
-export function resolveResponseSelectionFocus(range: Range, direction: IResolvedResponseSelection['direction'], widgetDomNode?: HTMLElement): IResolvedResponseSelectionFocus | undefined {
+export function resolveResponseSelectionFocus(
+	range: Range,
+	direction: IResolvedResponseSelection['direction'],
+	widgetDomNode?: HTMLElement
+): IResolvedResponseSelectionFocus | undefined {
 	const endpoints = contributingTextEndpoints(range, widgetDomNode);
 	return endpoints ? createResolvedFocus(endpoints, direction) : undefined;
 }
@@ -205,9 +209,7 @@ export function resolveResponseSelection(widget: Pick<IChatWidget, 'domNode' | '
 
 	const range = nativeSelection.getRangeAt(0);
 	const endpoints = contributingTextEndpoints(range);
-	if (!endpoints
-		|| !isAssistantMarkdownEndpoint(endpoints.first.node, widget.domNode)
-		|| !isAssistantMarkdownEndpoint(endpoints.last.node, widget.domNode)) {
+	if (!endpoints || !isAssistantMarkdownEndpoint(endpoints.first.node, widget.domNode) || !isAssistantMarkdownEndpoint(endpoints.last.node, widget.domNode)) {
 		return undefined;
 	}
 
@@ -232,7 +234,7 @@ export function resolveResponseSelection(widget: Pick<IChatWidget, 'domNode' | '
 		text: nativeSelection.toString().trimEnd(),
 		range: range.cloneRange(),
 		...focus,
-		direction,
+		direction
 	};
 	return resolved;
 }

@@ -10,7 +10,6 @@ import { acquirePort, MessagePortAcquisitionError } from '../../electron-browser
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../test/common/utils.js';
 
 suite('IPC, MessagePorts', () => {
-
 	test('message port close event', async () => {
 		const { port1, port2 } = new MessageChannel();
 
@@ -33,7 +32,7 @@ suite('IPC, MessagePorts', () => {
 
 	test('message port acquisition reports structured errors', async () => {
 		async function acquireError(nonce: string, fatal: boolean): Promise<{ message: string; fatal: boolean }> {
-			const result = acquirePort(undefined, 'test:messagePortError', nonce, () => { });
+			const result = acquirePort(undefined, 'test:messagePortError', nonce, () => {});
 			mainWindow.postMessage(null, '*');
 			mainWindow.postMessage(42, '*');
 			mainWindow.postMessage({ nonce, error: `failure-${fatal}`, fatal }, '*');
@@ -46,13 +45,16 @@ suite('IPC, MessagePorts', () => {
 			}
 		}
 
-		assert.deepStrictEqual({
-			nonFatal: await acquireError('non-fatal', false),
-			fatal: await acquireError('fatal', true),
-		}, {
-			nonFatal: { message: 'failure-false', fatal: false },
-			fatal: { message: 'failure-true', fatal: true },
-		});
+		assert.deepStrictEqual(
+			{
+				nonFatal: await acquireError('non-fatal', false),
+				fatal: await acquireError('fatal', true)
+			},
+			{
+				nonFatal: { message: 'failure-false', fatal: false },
+				fatal: { message: 'failure-true', fatal: true }
+			}
+		);
 	});
 
 	ensureNoDisposablesAreLeakedInTestSuite();

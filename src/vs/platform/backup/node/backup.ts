@@ -26,15 +26,13 @@ export function deserializeWorkspaceInfos(serializedBackupWorkspaces: ISerialize
 	let workspaceBackupInfos: IWorkspaceBackupInfo[] = [];
 	try {
 		if (Array.isArray(serializedBackupWorkspaces.workspaces)) {
-			workspaceBackupInfos = serializedBackupWorkspaces.workspaces.map(workspace => (
-				{
-					workspace: {
-						id: workspace.id,
-						configPath: URI.parse(workspace.configURIPath)
-					},
-					remoteAuthority: workspace.remoteAuthority
-				}
-			));
+			workspaceBackupInfos = serializedBackupWorkspaces.workspaces.map(workspace => ({
+				workspace: {
+					id: workspace.id,
+					configPath: URI.parse(workspace.configURIPath)
+				},
+				remoteAuthority: workspace.remoteAuthority
+			}));
 		}
 	} catch {
 		// ignore URI parsing exceptions
@@ -52,12 +50,10 @@ export function deserializeFolderInfos(serializedBackupWorkspaces: ISerializedBa
 	let folderBackupInfos: IFolderBackupInfo[] = [];
 	try {
 		if (Array.isArray(serializedBackupWorkspaces.folders)) {
-			folderBackupInfos = serializedBackupWorkspaces.folders.map(folder => (
-				{
-					folderUri: URI.parse(folder.folderUri),
-					remoteAuthority: folder.remoteAuthority
-				}
-			));
+			folderBackupInfos = serializedBackupWorkspaces.folders.map(folder => ({
+				folderUri: URI.parse(folder.folderUri),
+				remoteAuthority: folder.remoteAuthority
+			}));
 		}
 	} catch {
 		// ignore URI parsing exceptions
@@ -66,7 +62,7 @@ export function deserializeFolderInfos(serializedBackupWorkspaces: ISerializedBa
 	return folderBackupInfos;
 }
 
-export interface ISerializedEmptyWindowBackupInfo extends IEmptyWindowBackupInfo { }
+export interface ISerializedEmptyWindowBackupInfo extends IEmptyWindowBackupInfo {}
 
 export interface ISerializedBackupWorkspaces {
 	readonly workspaces: ISerializedWorkspaceBackupInfo[];

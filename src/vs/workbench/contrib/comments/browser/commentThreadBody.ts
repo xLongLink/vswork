@@ -118,14 +118,16 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
 		private _parentCommentThreadWidget: ICommentThreadWidget,
 		private readonly _scrollableComments: boolean,
 		private readonly _reactionPickerInTitle: boolean,
-		@ICommentService private readonly commentService: ICommentService,
+		@ICommentService private readonly commentService: ICommentService
 	) {
 		super();
 
-		this._register(dom.addDisposableListener(container, dom.EventType.FOCUS_IN, e => {
-			// TODO @rebornix, limit T to IRange | ICellRange
-			this.commentService.setActiveEditingCommentThread(this._commentThread);
-		}));
+		this._register(
+			dom.addDisposableListener(container, dom.EventType.FOCUS_IN, e => {
+				// TODO @rebornix, limit T to IRange | ICellRange
+				this.commentService.setActiveEditingCommentThread(this._commentThread);
+			})
+		);
 	}
 
 	focus(commentUniqueId?: number) {
@@ -160,19 +162,28 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
 		this._commentsElement.tabIndex = 0;
 		this._updateAriaLabel();
 
-		this._register(dom.addDisposableListener(this._commentsElement, dom.EventType.KEY_DOWN, (e) => {
-			const event = new StandardKeyboardEvent(e as KeyboardEvent);
-			if ((event.equals(KeyCode.UpArrow) || event.equals(KeyCode.DownArrow)) && (!this._focusedComment || !this._commentElements[this._focusedComment].isEditing)) {
-				const moveFocusWithinBounds = (change: number): number => {
-					if (this._focusedComment === undefined && change >= 0) { return 0; }
-					if (this._focusedComment === undefined && change < 0) { return this._commentElements.length - 1; }
-					const newIndex = this._focusedComment! + change;
-					return Math.min(Math.max(0, newIndex), this._commentElements.length - 1);
-				};
+		this._register(
+			dom.addDisposableListener(this._commentsElement, dom.EventType.KEY_DOWN, e => {
+				const event = new StandardKeyboardEvent(e as KeyboardEvent);
+				if (
+					(event.equals(KeyCode.UpArrow) || event.equals(KeyCode.DownArrow)) &&
+					(!this._focusedComment || !this._commentElements[this._focusedComment].isEditing)
+				) {
+					const moveFocusWithinBounds = (change: number): number => {
+						if (this._focusedComment === undefined && change >= 0) {
+							return 0;
+						}
+						if (this._focusedComment === undefined && change < 0) {
+							return this._commentElements.length - 1;
+						}
+						const newIndex = this._focusedComment! + change;
+						return Math.min(Math.max(0, newIndex), this._commentElements.length - 1);
+					};
 
-				this._setFocusedComment(event.equals(KeyCode.UpArrow) ? moveFocusWithinBounds(-1) : moveFocusWithinBounds(1));
-			}
-		}));
+					this._setFocusedComment(event.equals(KeyCode.UpArrow) ? moveFocusWithinBounds(-1) : moveFocusWithinBounds(1));
+				}
+			})
+		);
 
 		this._commentDisposable.clearAndDisposeAll();
 		this._commentElements = [];
@@ -205,32 +216,40 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
 	private _createCommentsScrollable(): void {
 		const viewport = dom.$('.comments-scroll-viewport');
 		viewport.appendChild(this._commentsElement);
-		const scrollable = this._commentsScrollable = this._register(new DomScrollableElement(viewport, {
-			className: 'comments-scrollable',
-			vertical: ScrollbarVisibility.Auto,
-			horizontal: ScrollbarVisibility.Hidden
-		}));
+		const scrollable = (this._commentsScrollable = this._register(
+			new DomScrollableElement(viewport, {
+				className: 'comments-scrollable',
+				vertical: ScrollbarVisibility.Auto,
+				horizontal: ScrollbarVisibility.Hidden
+			})
+		));
 		this.container.appendChild(scrollable.getDomNode());
 		// Focusing a comment that is scrolled out of view scrolls the viewport natively.
 		this._register(dom.addDisposableListener(viewport, dom.EventType.SCROLL, () => scrollable.scanDomNode()));
 
 		let commentsWidth: number | undefined;
-		const resizeObserver = this._register(new dom.DisposableResizeObserver('commentThreadBody', entries => {
-			const commentsEntry = entries.find(entry => entry.target === this._commentsElement);
-			if (commentsEntry) {
-				if (commentsEntry.contentRect.width === commentsWidth) {
-					// The comments changed, rather than wrapped at a new width.
-					this._naturalWidth = undefined;
-				}
-				commentsWidth = commentsEntry.contentRect.width;
-				// Comments only update their own scrollbars when they are laid out.
-				this.layout();
-			}
-			scrollable.scanDomNode();
-			if (commentsEntry) {
-				this._onDidChangeCommentsSize.fire();
-			}
-		}, dom.getWindow(this.container)));
+		const resizeObserver = this._register(
+			new dom.DisposableResizeObserver(
+				'commentThreadBody',
+				entries => {
+					const commentsEntry = entries.find(entry => entry.target === this._commentsElement);
+					if (commentsEntry) {
+						if (commentsEntry.contentRect.width === commentsWidth) {
+							// The comments changed, rather than wrapped at a new width.
+							this._naturalWidth = undefined;
+						}
+						commentsWidth = commentsEntry.contentRect.width;
+						// Comments only update their own scrollbars when they are laid out.
+						this.layout();
+					}
+					scrollable.scanDomNode();
+					if (commentsEntry) {
+						this._onDidChangeCommentsSize.fire();
+					}
+				},
+				dom.getWindow(this.container)
+			)
+		);
 		this._register(resizeObserver.observe(this._commentsElement));
 		this._register(resizeObserver.observe(scrollable.getDomNode()));
 	}
@@ -249,7 +268,7 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
 	private _containerClientArea: dom.Dimension | undefined = undefined;
 	private _refresh() {
 		const dimensions = dom.getClientArea(this.container);
-		if ((dimensions.height === 0 && dimensions.width === 0) || (dom.Dimension.equals(this._containerClientArea, dimensions))) {
+		if ((dimensions.height === 0 && dimensions.width === 0) || dom.Dimension.equals(this._containerClientArea, dimensions)) {
 			return;
 		}
 		this._containerClientArea = dimensions;
@@ -321,7 +340,6 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
 			commentToDelete.domNode.remove();
 		}
 
-
 		let lastCommentElement: HTMLElement | null = null;
 		const newCommentNodeList: CommentNode<T>[] = [];
 		const newCommentsInEditMode: CommentNode<T>[] = [];
@@ -374,16 +392,29 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
 	private _updateAriaLabel() {
 		if (this._commentThread.isDocumentCommentThread()) {
 			if (this._commentThread.range) {
-				this._commentsElement.ariaLabel = nls.localize('commentThreadAria.withRange', "Comment thread with {0} comments on lines {1} through {2}. {3}.",
-					this._commentThread.comments?.length, this._commentThread.range.startLineNumber, this._commentThread.range.endLineNumber,
-					this._commentThread.label);
+				this._commentsElement.ariaLabel = nls.localize(
+					'commentThreadAria.withRange',
+					'Comment thread with {0} comments on lines {1} through {2}. {3}.',
+					this._commentThread.comments?.length,
+					this._commentThread.range.startLineNumber,
+					this._commentThread.range.endLineNumber,
+					this._commentThread.label
+				);
 			} else {
-				this._commentsElement.ariaLabel = nls.localize('commentThreadAria.document', "Comment thread with {0} comments on the entire document. {1}.",
-					this._commentThread.comments?.length, this._commentThread.label);
+				this._commentsElement.ariaLabel = nls.localize(
+					'commentThreadAria.document',
+					'Comment thread with {0} comments on the entire document. {1}.',
+					this._commentThread.comments?.length,
+					this._commentThread.label
+				);
 			}
 		} else {
-			this._commentsElement.ariaLabel = nls.localize('commentThreadAria', "Comment thread with {0} comments. {1}.",
-				this._commentThread.comments?.length, this._commentThread.label);
+			this._commentsElement.ariaLabel = nls.localize(
+				'commentThreadAria',
+				'Comment thread with {0} comments. {1}.',
+				this._commentThread.comments?.length,
+				this._commentThread.label
+			);
 		}
 	}
 
@@ -401,7 +432,8 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
 	}
 
 	private createNewCommentNode(comment: languages.Comment): CommentNode<T> {
-		const newCommentNode = this._scopedInstatiationService.createInstance(CommentNode,
+		const newCommentNode = this._scopedInstatiationService.createInstance(
+			CommentNode,
 			this._parentEditor,
 			this._commentThread,
 			comment,
@@ -411,12 +443,17 @@ export class CommentThreadBody<T extends IRange | ICellRange = IRange> extends D
 			this._parentCommentThreadWidget,
 			this._markdownRendererOptions,
 			this._reactionPickerInTitle,
-			this._scrollableComments) as unknown as CommentNode<T>;
+			this._scrollableComments
+		) as unknown as CommentNode<T>;
 
 		const disposables: DisposableStore = new DisposableStore();
-		disposables.add(newCommentNode.onDidClick(clickedNode =>
-			this._setFocusedComment(this._commentElements.findIndex(commentNode => commentNode.comment.uniqueIdInThread === clickedNode.comment.uniqueIdInThread))
-		));
+		disposables.add(
+			newCommentNode.onDidClick(clickedNode =>
+				this._setFocusedComment(
+					this._commentElements.findIndex(commentNode => commentNode.comment.uniqueIdInThread === clickedNode.comment.uniqueIdInThread)
+				)
+			)
+		);
 		disposables.add(newCommentNode.onDidCollapseBody(collapsedNode => this._revealCollapsedComment(collapsedNode)));
 		disposables.add(newCommentNode);
 		this._commentDisposable.set(newCommentNode, disposables);

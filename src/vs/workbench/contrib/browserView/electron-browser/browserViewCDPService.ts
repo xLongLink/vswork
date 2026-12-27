@@ -18,9 +18,7 @@ export class BrowserViewCDPService extends Disposable implements IBrowserViewCDP
 
 	private readonly _groupService: IBrowserViewGroupService;
 
-	constructor(
-		@IMainProcessService mainProcessService: IMainProcessService,
-	) {
+	constructor(@IMainProcessService mainProcessService: IMainProcessService) {
 		super();
 		const channel = mainProcessService.getChannel(ipcBrowserViewGroupChannelName);
 		this._groupService = ProxyChannel.toService<IBrowserViewGroupService>(channel);

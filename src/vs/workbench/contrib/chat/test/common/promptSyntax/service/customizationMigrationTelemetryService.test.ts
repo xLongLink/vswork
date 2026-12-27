@@ -15,18 +15,23 @@ import { TestTelemetryService } from '../../../../../../../platform/telemetry/te
 import { IChatService } from '../../../../common/chatService/chatService.js';
 import { IChatModel, IChatRequestModel, IChatResponseModel } from '../../../../common/model/chatModel.js';
 import { CustomizationMigrationType, FileCustomizationMigrationFailureReason } from '../../../../common/promptSyntax/service/customizationMigrationService.js';
-import { CustomizationMigrationTelemetryService, parseCustomizationMigrationAgentResult } from '../../../../common/promptSyntax/service/customizationMigrationTelemetryService.js';
+import {
+	CustomizationMigrationTelemetryService,
+	parseCustomizationMigrationAgentResult
+} from '../../../../common/promptSyntax/service/customizationMigrationTelemetryService.js';
 
 suite('CustomizationMigrationTelemetryService', () => {
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('reports migration impressions, actions, and outcomes', () => {
 		const telemetryService = new TestTelemetryService();
-		const service = store.add(new CustomizationMigrationTelemetryService(telemetryService, new NullLogService(), new class extends mock<IChatService>() { }));
+		const service = store.add(
+			new CustomizationMigrationTelemetryService(telemetryService, new NullLogService(), new (class extends mock<IChatService>() {})())
+		);
 		const hint = {
 			migrationFlowId: 'migration-flow-id',
 			message: 'Migration hint',
-			counts: [{ type: CustomizationMigrationType.PromptFiles, count: 3 }],
+			counts: [{ type: CustomizationMigrationType.PromptFiles, count: 3 }]
 		};
 
 		service.hintComputed(hint);
@@ -38,11 +43,18 @@ suite('CustomizationMigrationTelemetryService', () => {
 		service.actionClicked('migrationCategoryClicked', CustomizationMigrationType.PromptFiles);
 		service.actionClicked('agentMigrationClicked');
 		service.migrationClicked(CustomizationMigrationType.PromptFiles, 3, hint.migrationFlowId);
-		service.migrationCompleted(CustomizationMigrationType.PromptFiles, 3, 2, 1, [
-			FileCustomizationMigrationFailureReason.TargetWriteFailed,
-			FileCustomizationMigrationFailureReason.TargetWriteFailed,
-			FileCustomizationMigrationFailureReason.RollbackFailed,
-		], hint.migrationFlowId);
+		service.migrationCompleted(
+			CustomizationMigrationType.PromptFiles,
+			3,
+			2,
+			1,
+			[
+				FileCustomizationMigrationFailureReason.TargetWriteFailed,
+				FileCustomizationMigrationFailureReason.TargetWriteFailed,
+				FileCustomizationMigrationFailureReason.RollbackFailed
+			],
+			hint.migrationFlowId
+		);
 		service.migrationCompleted(CustomizationMigrationType.McpServers, 0, 0, 0, [], hint.migrationFlowId, true);
 
 		assert.deepStrictEqual(telemetryService.events, [
@@ -54,119 +66,186 @@ suite('CustomizationMigrationTelemetryService', () => {
 			{ name: 'chat.customizationMigration', data: { action: 'migrationCategoryShown', category: 'promptFiles' } },
 			{ name: 'chat.customizationMigration', data: { action: 'migrationCategoryClicked', category: 'promptFiles' } },
 			{ name: 'chat.customizationMigration', data: { action: 'agentMigrationClicked', category: undefined } },
-			{ name: 'chat.customizationMigration', data: { action: 'migrationClicked', category: 'promptFiles', migrationFlowId: 'migration-flow-id', requestedCount: 3 } },
-			{ name: 'chat.customizationMigration', data: { action: 'migrationCompleted', category: 'promptFiles', migrationFlowId: 'migration-flow-id', requestedCount: 3, migratedCount: 2, failedCount: 1, migrationFailedReasons: 'rollbackFailed;targetWriteFailed' } },
-			{ name: 'chat.customizationMigration', data: { action: 'migrationCompleted', category: 'mcpServers', migrationFlowId: 'migration-flow-id', requestedCount: 0, migratedCount: 0, failedCount: 0, cancelled: true } },
+			{
+				name: 'chat.customizationMigration',
+				data: { action: 'migrationClicked', category: 'promptFiles', migrationFlowId: 'migration-flow-id', requestedCount: 3 }
+			},
+			{
+				name: 'chat.customizationMigration',
+				data: {
+					action: 'migrationCompleted',
+					category: 'promptFiles',
+					migrationFlowId: 'migration-flow-id',
+					requestedCount: 3,
+					migratedCount: 2,
+					failedCount: 1,
+					migrationFailedReasons: 'rollbackFailed;targetWriteFailed'
+				}
+			},
+			{
+				name: 'chat.customizationMigration',
+				data: {
+					action: 'migrationCompleted',
+					category: 'mcpServers',
+					migrationFlowId: 'migration-flow-id',
+					requestedCount: 0,
+					migratedCount: 0,
+					failedCount: 0,
+					cancelled: true
+				}
+			}
 		]);
 	});
 
 	test('parses aggregate outcomes from an agent migration result', () => {
-		const report = parseCustomizationMigrationAgentResult(JSON.stringify({
-			version: 1,
-			migrationFlowId: 'migration-flow-id',
-			cancelled: true,
-			results: [
-				{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 2 },
-				{ category: 'promptFiles', scope: 'user', customizationType: 'skill', outcome: 'failed', count: 1 },
-				{ category: 'promptFiles', scope: 'user', customizationType: 'skill', outcome: 'skipped', count: 1 },
-				{ category: 'hooks', scope: 'workspace', customizationType: 'hook', outcome: 'migrated', count: 1 },
-			],
-		}), 'migration-flow-id', new Map([[CustomizationMigrationType.PromptFiles, 4], [CustomizationMigrationType.Hooks, 1]]));
+		const report = parseCustomizationMigrationAgentResult(
+			JSON.stringify({
+				version: 1,
+				migrationFlowId: 'migration-flow-id',
+				cancelled: true,
+				results: [
+					{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 2 },
+					{ category: 'promptFiles', scope: 'user', customizationType: 'skill', outcome: 'failed', count: 1 },
+					{ category: 'promptFiles', scope: 'user', customizationType: 'skill', outcome: 'skipped', count: 1 },
+					{ category: 'hooks', scope: 'workspace', customizationType: 'hook', outcome: 'migrated', count: 1 }
+				]
+			}),
+			'migration-flow-id',
+			new Map([
+				[CustomizationMigrationType.PromptFiles, 4],
+				[CustomizationMigrationType.Hooks, 1]
+			])
+		);
 
 		assert.deepStrictEqual(report, {
 			cancelled: true,
-			outcomes: [{
-				category: CustomizationMigrationType.PromptFiles,
-				requestedCount: 3,
-				migratedCount: 2,
-				failedCount: 1,
-			}, {
-				category: CustomizationMigrationType.Hooks,
-				requestedCount: 1,
-				migratedCount: 1,
-				failedCount: 0,
-			}],
+			outcomes: [
+				{
+					category: CustomizationMigrationType.PromptFiles,
+					requestedCount: 3,
+					migratedCount: 2,
+					failedCount: 1
+				},
+				{
+					category: CustomizationMigrationType.Hooks,
+					requestedCount: 1,
+					migratedCount: 1,
+					failedCount: 0
+				}
+			]
 		});
 	});
 
 	test('accepts one validated tool result and updates lifecycle and telemetry', async () => {
 		const telemetryService = new TestTelemetryService();
-		const service = store.add(new CustomizationMigrationTelemetryService(telemetryService, new NullLogService(), new class extends mock<IChatService>() { }));
+		const service = store.add(
+			new CustomizationMigrationTelemetryService(telemetryService, new NullLogService(), new (class extends mock<IChatService>() {})())
+		);
 		const statuses: string[] = [];
-		store.add(service.prepareAgentMigrationResult(
-			'migration-flow-id',
-			new Map([[CustomizationMigrationType.PromptFiles, 2]]),
-			{ onDidFinish: async status => { statuses.push(status); } },
-		));
+		store.add(
+			service.prepareAgentMigrationResult('migration-flow-id', new Map([[CustomizationMigrationType.PromptFiles, 2]]), {
+				onDidFinish: async status => {
+					statuses.push(status);
+				}
+			})
+		);
 
-		await assert.rejects(() => service.reportAgentMigrationResult({
-			version: 1,
-			migrationFlowId: 'migration-flow-id',
-			cancelled: false,
-			results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 3 }],
-		}), /exceeds the supplied inventory/);
-		await assert.rejects(() => service.reportAgentMigrationResult({
-			version: 1,
-			migrationFlowId: 'migration-flow-id',
-			cancelled: false,
-			results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 1 }],
-		}), /does not account for the supplied inventory/);
+		await assert.rejects(
+			() =>
+				service.reportAgentMigrationResult({
+					version: 1,
+					migrationFlowId: 'migration-flow-id',
+					cancelled: false,
+					results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 3 }]
+				}),
+			/exceeds the supplied inventory/
+		);
+		await assert.rejects(
+			() =>
+				service.reportAgentMigrationResult({
+					version: 1,
+					migrationFlowId: 'migration-flow-id',
+					cancelled: false,
+					results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 1 }]
+				}),
+			/does not account for the supplied inventory/
+		);
 		await service.reportAgentMigrationResult({
 			version: 1,
 			migrationFlowId: 'migration-flow-id',
 			cancelled: false,
 			results: [
 				{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 1 },
-				{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'failed', count: 1 },
-			],
+				{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'failed', count: 1 }
+			]
 		});
-		await assert.rejects(() => service.reportAgentMigrationResult({
-			version: 1,
-			migrationFlowId: 'migration-flow-id',
-			cancelled: false,
-			results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 1 }],
-		}), /No pending customization migration/);
-
-		assert.deepStrictEqual({
-			statuses,
-			events: telemetryService.events,
-		}, {
-			statuses: ['completed'],
-			events: [{
-				name: 'chat.customizationMigration',
-				data: {
-					action: 'migrationCompleted',
-					category: 'promptFiles',
-					requestedCount: 2,
-					migratedCount: 1,
-					failedCount: 1,
+		await assert.rejects(
+			() =>
+				service.reportAgentMigrationResult({
+					version: 1,
 					migrationFlowId: 'migration-flow-id',
-				},
-			}],
-		});
+					cancelled: false,
+					results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 1 }]
+				}),
+			/No pending customization migration/
+		);
+
+		assert.deepStrictEqual(
+			{
+				statuses,
+				events: telemetryService.events
+			},
+			{
+				statuses: ['completed'],
+				events: [
+					{
+						name: 'chat.customizationMigration',
+						data: {
+							action: 'migrationCompleted',
+							category: 'promptFiles',
+							requestedCount: 2,
+							migratedCount: 1,
+							failedCount: 1,
+							migrationFlowId: 'migration-flow-id'
+						}
+					}
+				]
+			}
+		);
 	});
 
 	test('does not report zero outcomes when a migration finishes without a tool result', () => {
 		const telemetryService = new TestTelemetryService();
-		const service = store.add(new CustomizationMigrationTelemetryService(telemetryService, new NullLogService(), new class extends mock<IChatService>() {
-			override readonly onDidDisposeSession = Event.None;
-			override getSession() {
-				return undefined;
-			}
-		}));
+		const service = store.add(
+			new CustomizationMigrationTelemetryService(
+				telemetryService,
+				new NullLogService(),
+				new (class extends mock<IChatService>() {
+					override readonly onDidDisposeSession = Event.None;
+					override getSession() {
+						return undefined;
+					}
+				})()
+			)
+		);
 		const statuses: string[] = [];
-		store.add(service.prepareAgentMigrationResult(
-			'migration-flow-id',
-			new Map([[CustomizationMigrationType.PromptFiles, 2]]),
-			{ onDidFinish: async status => { statuses.push(status); } },
-		));
+		store.add(
+			service.prepareAgentMigrationResult('migration-flow-id', new Map([[CustomizationMigrationType.PromptFiles, 2]]), {
+				onDidFinish: async status => {
+					statuses.push(status);
+				}
+			})
+		);
 
 		service.bindAgentMigrationSession('migration-flow-id', URI.parse('agent-host-test:/missing'));
 
-		assert.deepStrictEqual({ statuses, events: telemetryService.events }, {
-			statuses: ['unknown'],
-			events: [],
-		});
+		assert.deepStrictEqual(
+			{ statuses, events: telemetryService.events },
+			{
+				statuses: ['unknown'],
+				events: []
+			}
+		);
 	});
 
 	test('allows only one terminal status while completion is pending', async () => {
@@ -179,40 +258,44 @@ suite('CustomizationMigrationTelemetryService', () => {
 			},
 			get isComplete() {
 				return cancelled;
-			},
+			}
 		});
 		const model = upcastPartial<IChatModel>({
 			onDidChange: modelChange.event,
 			lastRequest: upcastPartial<IChatRequestModel>({ response }),
-			hasActiveRequest,
+			hasActiveRequest
 		});
 		const lifecycleStarted = new DeferredPromise<void>();
 		const lifecycleRelease = new DeferredPromise<void>();
 		const statuses: string[] = [];
-		const service = store.add(new CustomizationMigrationTelemetryService(new TestTelemetryService(), new NullLogService(), new class extends mock<IChatService>() {
-			override readonly onDidDisposeSession = Event.None;
-			override getSession() {
-				return model;
-			}
-		}));
-		store.add(service.prepareAgentMigrationResult(
-			'migration-flow-id',
-			new Map([[CustomizationMigrationType.PromptFiles, 1]]),
-			{
+		const service = store.add(
+			new CustomizationMigrationTelemetryService(
+				new TestTelemetryService(),
+				new NullLogService(),
+				new (class extends mock<IChatService>() {
+					override readonly onDidDisposeSession = Event.None;
+					override getSession() {
+						return model;
+					}
+				})()
+			)
+		);
+		store.add(
+			service.prepareAgentMigrationResult('migration-flow-id', new Map([[CustomizationMigrationType.PromptFiles, 1]]), {
 				onDidFinish: async status => {
 					statuses.push(status);
 					lifecycleStarted.complete();
 					await lifecycleRelease.p;
-				},
-			},
-		));
+				}
+			})
+		);
 		service.bindAgentMigrationSession('migration-flow-id', URI.parse('agent-host-test:/session'));
 
 		const report = service.reportAgentMigrationResult({
 			version: 1,
 			migrationFlowId: 'migration-flow-id',
 			cancelled: false,
-			results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 1 }],
+			results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 1 }]
 		});
 		await lifecycleStarted.p;
 		cancelled = true;
@@ -227,44 +310,49 @@ suite('CustomizationMigrationTelemetryService', () => {
 	test('allows retrying a result when the lifecycle update fails', async () => {
 		const telemetryService = new TestTelemetryService();
 		let attempt = 0;
-		const service = store.add(new CustomizationMigrationTelemetryService(telemetryService, new NullLogService(), new class extends mock<IChatService>() { }));
-		store.add(service.prepareAgentMigrationResult(
-			'migration-flow-id',
-			new Map([[CustomizationMigrationType.PromptFiles, 1]]),
-			{
+		const service = store.add(
+			new CustomizationMigrationTelemetryService(telemetryService, new NullLogService(), new (class extends mock<IChatService>() {})())
+		);
+		store.add(
+			service.prepareAgentMigrationResult('migration-flow-id', new Map([[CustomizationMigrationType.PromptFiles, 1]]), {
 				onDidFinish: async () => {
 					if (attempt++ === 0) {
 						throw new Error('Could not update recovery');
 					}
-				},
-			},
-		));
+				}
+			})
+		);
 		const result = {
 			version: 1,
 			migrationFlowId: 'migration-flow-id',
 			cancelled: false,
-			results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 1 }],
+			results: [{ category: 'promptFiles', scope: 'workspace', customizationType: 'skill', outcome: 'migrated', count: 1 }]
 		};
 
 		await assert.rejects(() => service.reportAgentMigrationResult(result), /Could not update recovery/);
 		await service.reportAgentMigrationResult(result);
 
-		assert.deepStrictEqual({
-			attempt,
-			events: telemetryService.events,
-		}, {
-			attempt: 2,
-			events: [{
-				name: 'chat.customizationMigration',
-				data: {
-					action: 'migrationCompleted',
-					category: 'promptFiles',
-					requestedCount: 1,
-					migratedCount: 1,
-					failedCount: 0,
-					migrationFlowId: 'migration-flow-id',
-				},
-			}],
-		});
+		assert.deepStrictEqual(
+			{
+				attempt,
+				events: telemetryService.events
+			},
+			{
+				attempt: 2,
+				events: [
+					{
+						name: 'chat.customizationMigration',
+						data: {
+							action: 'migrationCompleted',
+							category: 'promptFiles',
+							requestedCount: 1,
+							migratedCount: 1,
+							failedCount: 0,
+							migrationFlowId: 'migration-flow-id'
+						}
+					}
+				]
+			}
+		);
 	});
 });

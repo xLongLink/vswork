@@ -22,7 +22,13 @@ import { ContextKeyExpr, IContextKey, IContextKeyService } from '../../../../../
 import { ExtensionIdentifier } from '../../../../../platform/extensions/common/extensions.js';
 import { createDecorator } from '../../../../../platform/instantiation/common/instantiation.js';
 import { ChatContextKeys } from '../actions/chatContextKeys.js';
-import { IChatAgentEditedFileEvent, IChatProgressHistoryResponseContent, IChatRequestModeInstructions, IChatRequestVariableData, ISerializableChatAgentData } from '../model/chatModel.js';
+import {
+	IChatAgentEditedFileEvent,
+	IChatProgressHistoryResponseContent,
+	IChatRequestModeInstructions,
+	IChatRequestVariableData,
+	ISerializableChatAgentData
+} from '../model/chatModel.js';
 import { ChatRequestHooks } from '../promptSyntax/hookSchema.js';
 import { IRawChatCommandContribution } from './chatParticipantContribTypes.js';
 import { IChatFollowup, IChatLocationData, IChatProgress, IChatResponseErrorDetails, IChatTaskDto } from '../chatService/chatService.js';
@@ -90,10 +96,20 @@ export interface IChatAgentData {
 }
 
 export interface IChatAgentImplementation {
-	invoke(request: IChatAgentRequest, progress: (parts: IChatProgress[]) => void, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<IChatAgentResult>;
+	invoke(
+		request: IChatAgentRequest,
+		progress: (parts: IChatProgress[]) => void,
+		history: IChatAgentHistoryEntry[],
+		token: CancellationToken
+	): Promise<IChatAgentResult>;
 	setRequestTools?(requestId: string, tools: UserSelectedTools): void;
 	setYieldRequested?(requestId: string, value: boolean): void;
-	provideFollowups?(request: IChatAgentRequest, result: IChatAgentResult, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<IChatFollowup[]>;
+	provideFollowups?(
+		request: IChatAgentRequest,
+		result: IChatAgentResult,
+		history: IChatAgentHistoryEntry[],
+		token: CancellationToken
+	): Promise<IChatFollowup[]>;
 	provideChatTitle?: (history: IChatAgentHistoryEntry[], token: CancellationToken) => Promise<string | undefined>;
 	provideChatSummary?: (history: IChatAgentHistoryEntry[], token: CancellationToken) => Promise<string | undefined>;
 }
@@ -110,7 +126,12 @@ export interface IChatParticipantMetadata {
 }
 
 export interface IChatParticipantDetectionProvider {
-	provideParticipantDetection(request: IChatAgentRequest, history: IChatAgentHistoryEntry[], options: { location: ChatAgentLocation; participants: IChatParticipantMetadata[] }, token: CancellationToken): Promise<IChatParticipantDetectionResult | null | undefined>;
+	provideParticipantDetection(
+		request: IChatAgentRequest,
+		history: IChatAgentHistoryEntry[],
+		options: { location: ChatAgentLocation; participants: IChatParticipantMetadata[] },
+		token: CancellationToken
+	): Promise<IChatParticipantDetectionResult | null | undefined>;
 }
 
 export type IChatAgent = IChatAgentData & IChatAgentImplementation;
@@ -133,7 +154,6 @@ export interface IChatAgentMetadata {
 }
 
 export type UserSelectedTools = Record<string, boolean>;
-
 
 export interface IChatAgentRequest {
 	sessionResource: URI;
@@ -260,12 +280,29 @@ export interface IChatAgentService {
 	registerAgentCompletionProvider(id: string, provider: (query: string, token: CancellationToken) => Promise<IChatAgentCompletionItem[]>): IDisposable;
 	getAgentCompletionItems(id: string, query: string, token: CancellationToken): Promise<IChatAgentCompletionItem[]>;
 	registerChatParticipantDetectionProvider(handle: number, provider: IChatParticipantDetectionProvider): IDisposable;
-	detectAgentOrCommand(request: IChatAgentRequest, history: IChatAgentHistoryEntry[], options: { location: ChatAgentLocation }, token: CancellationToken): Promise<{ agent: IChatAgentData; command?: IChatAgentCommand } | undefined>;
+	detectAgentOrCommand(
+		request: IChatAgentRequest,
+		history: IChatAgentHistoryEntry[],
+		options: { location: ChatAgentLocation },
+		token: CancellationToken
+	): Promise<{ agent: IChatAgentData; command?: IChatAgentCommand } | undefined>;
 	hasChatParticipantDetectionProviders(): boolean;
-	invokeAgent(agent: string, request: IChatAgentRequest, progress: (parts: IChatProgress[]) => void, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<IChatAgentResult>;
+	invokeAgent(
+		agent: string,
+		request: IChatAgentRequest,
+		progress: (parts: IChatProgress[]) => void,
+		history: IChatAgentHistoryEntry[],
+		token: CancellationToken
+	): Promise<IChatAgentResult>;
 	setRequestTools(agent: string, requestId: string, tools: UserSelectedTools): void;
 	setYieldRequested(agent: string, requestId: string, value: boolean): void;
-	getFollowups(id: string, request: IChatAgentRequest, result: IChatAgentResult, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<IChatFollowup[]>;
+	getFollowups(
+		id: string,
+		request: IChatAgentRequest,
+		result: IChatAgentResult,
+		history: IChatAgentHistoryEntry[],
+		token: CancellationToken
+	): Promise<IChatFollowup[]>;
 	getChatTitle(id: string, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<string | undefined>;
 	getChatSummary(id: string, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<string | undefined>;
 	getAgent(id: string, includeDisabled?: boolean): IChatAgentData | undefined;
@@ -288,7 +325,6 @@ export interface IChatAgentService {
 }
 
 export class ChatAgentService extends Disposable implements IChatAgentService {
-
 	public static readonly AGENT_LEADER = '@';
 
 	declare _serviceBrand: undefined;
@@ -310,17 +346,19 @@ export class ChatAgentService extends Disposable implements IChatAgentService {
 
 	constructor(
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
-		@IConfigurationService private readonly configurationService: IConfigurationService,
+		@IConfigurationService private readonly configurationService: IConfigurationService
 	) {
 		super();
 		this._hasDefaultAgent = ChatContextKeys.enabled.bindTo(this.contextKeyService);
 		this._extensionAgentRegistered = ChatContextKeys.extensionParticipantRegistered.bindTo(this.contextKeyService);
 		this._defaultAgentRegistered = ChatContextKeys.panelParticipantRegistered.bindTo(this.contextKeyService);
-		this._register(contextKeyService.onDidChangeContext((e) => {
-			if (e.affectsSome(this._agentsContextKeys)) {
-				this._updateContextKeys();
-			}
-		}));
+		this._register(
+			contextKeyService.onDidChangeContext(e => {
+				if (e.affectsSome(this._agentsContextKeys)) {
+					this._updateContextKeys();
+				}
+			})
+		);
 	}
 
 	registerAgent(id: string, data: IChatAgentData): IDisposable {
@@ -433,12 +471,14 @@ export class ChatAgentService extends Disposable implements IChatAgentService {
 	registerAgentCompletionProvider(id: string, provider: (query: string, token: CancellationToken) => Promise<IChatAgentCompletionItem[]>) {
 		this._agentCompletionProviders.set(id, provider);
 		return {
-			dispose: () => { this._agentCompletionProviders.delete(id); }
+			dispose: () => {
+				this._agentCompletionProviders.delete(id);
+			}
 		};
 	}
 
 	async getAgentCompletionItems(id: string, query: string, token: CancellationToken) {
-		return await this._agentCompletionProviders.get(id)?.(query, token) ?? [];
+		return (await this._agentCompletionProviders.get(id)?.(query, token)) ?? [];
 	}
 
 	updateAgent(id: string, updateMetadata: IChatAgentMetadata): void {
@@ -451,13 +491,15 @@ export class ChatAgentService extends Disposable implements IChatAgentService {
 	}
 
 	getDefaultAgent(location: ChatAgentLocation, mode: ChatModeKind = ChatModeKind.Ask): IChatAgent | undefined {
-		return this._preferExtensionAgent(this.getActivatedAgents().filter(a => {
-			if (mode && !a.modes.includes(mode)) {
-				return false;
-			}
+		return this._preferExtensionAgent(
+			this.getActivatedAgents().filter(a => {
+				if (mode && !a.modes.includes(mode)) {
+					return false;
+				}
 
-			return !!a.isDefault && a.locations.includes(location);
-		}));
+				return !!a.isDefault && a.locations.includes(location);
+			})
+		);
 	}
 
 	public get hasToolsAgent(): boolean {
@@ -534,11 +576,16 @@ export class ChatAgentService extends Disposable implements IChatAgentService {
 			return false;
 		}
 
-		return this.getAgentsByName(agent.name)
-			.filter(a => a.extensionId.value !== agent.extensionId.value).length > 0;
+		return this.getAgentsByName(agent.name).filter(a => a.extensionId.value !== agent.extensionId.value).length > 0;
 	}
 
-	async invokeAgent(id: string, request: IChatAgentRequest, progress: (parts: IChatProgress[]) => void, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<IChatAgentResult> {
+	async invokeAgent(
+		id: string,
+		request: IChatAgentRequest,
+		progress: (parts: IChatProgress[]) => void,
+		history: IChatAgentHistoryEntry[],
+		token: CancellationToken
+	): Promise<IChatAgentResult> {
 		markChat(request.sessionResource, ChatPerfMark.AgentWillInvoke);
 		const data = this._agents.get(id);
 		if (!data?.impl) {
@@ -569,7 +616,13 @@ export class ChatAgentService extends Disposable implements IChatAgentService {
 		data.impl.setYieldRequested?.(requestId, value);
 	}
 
-	async getFollowups(id: string, request: IChatAgentRequest, result: IChatAgentResult, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<IChatFollowup[]> {
+	async getFollowups(
+		id: string,
+		request: IChatAgentRequest,
+		result: IChatAgentResult,
+		history: IChatAgentHistoryEntry[],
+		token: CancellationToken
+	): Promise<IChatFollowup[]> {
 		const data = this._agents.get(id);
 		if (!data?.impl?.provideFollowups) {
 			return [];
@@ -607,7 +660,12 @@ export class ChatAgentService extends Disposable implements IChatAgentService {
 		return this._chatParticipantDetectionProviders.size > 0;
 	}
 
-	async detectAgentOrCommand(request: IChatAgentRequest, history: IChatAgentHistoryEntry[], options: { location: ChatAgentLocation }, token: CancellationToken): Promise<{ agent: IChatAgentData; command?: IChatAgentCommand } | undefined> {
+	async detectAgentOrCommand(
+		request: IChatAgentRequest,
+		history: IChatAgentHistoryEntry[],
+		options: { location: ChatAgentLocation },
+		token: CancellationToken
+	): Promise<{ agent: IChatAgentData; command?: IChatAgentCommand } | undefined> {
 		// TODO@joyceerhl should we have a selector to be able to narrow down which provider to use
 		const provider = Iterable.first(this._chatParticipantDetectionProviders.values());
 		if (!provider) {
@@ -653,29 +711,66 @@ export class MergedChatAgent implements IChatAgent {
 	constructor(
 		private readonly data: IChatAgentData,
 		private readonly impl: IChatAgentImplementation
-	) { }
+	) {}
 	when?: string | undefined;
 	publisherDisplayName?: string | undefined;
 	isDynamic?: boolean | undefined;
 
-	get id(): string { return this.data.id; }
-	get name(): string { return this.data.name ?? ''; }
-	get fullName(): string { return this.data.fullName ?? ''; }
-	get description(): string { return this.data.description ?? ''; }
-	get extensionId(): ExtensionIdentifier { return this.data.extensionId; }
-	get extensionVersion(): string | undefined { return this.data.extensionVersion; }
-	get extensionPublisherId(): string { return this.data.extensionPublisherId; }
-	get extensionPublisherDisplayName() { return this.data.publisherDisplayName; }
-	get extensionDisplayName(): string { return this.data.extensionDisplayName; }
-	get isDefault(): boolean | undefined { return this.data.isDefault; }
-	get isCore(): boolean | undefined { return this.data.isCore; }
-	get metadata(): IChatAgentMetadata { return this.data.metadata; }
-	get slashCommands(): IChatAgentCommand[] { return this.data.slashCommands; }
-	get locations(): ChatAgentLocation[] { return this.data.locations; }
-	get modes(): ChatModeKind[] { return this.data.modes; }
-	get disambiguation(): { category: string; description: string; examples: string[] }[] { return this.data.disambiguation; }
+	get id(): string {
+		return this.data.id;
+	}
+	get name(): string {
+		return this.data.name ?? '';
+	}
+	get fullName(): string {
+		return this.data.fullName ?? '';
+	}
+	get description(): string {
+		return this.data.description ?? '';
+	}
+	get extensionId(): ExtensionIdentifier {
+		return this.data.extensionId;
+	}
+	get extensionVersion(): string | undefined {
+		return this.data.extensionVersion;
+	}
+	get extensionPublisherId(): string {
+		return this.data.extensionPublisherId;
+	}
+	get extensionPublisherDisplayName() {
+		return this.data.publisherDisplayName;
+	}
+	get extensionDisplayName(): string {
+		return this.data.extensionDisplayName;
+	}
+	get isDefault(): boolean | undefined {
+		return this.data.isDefault;
+	}
+	get isCore(): boolean | undefined {
+		return this.data.isCore;
+	}
+	get metadata(): IChatAgentMetadata {
+		return this.data.metadata;
+	}
+	get slashCommands(): IChatAgentCommand[] {
+		return this.data.slashCommands;
+	}
+	get locations(): ChatAgentLocation[] {
+		return this.data.locations;
+	}
+	get modes(): ChatModeKind[] {
+		return this.data.modes;
+	}
+	get disambiguation(): { category: string; description: string; examples: string[] }[] {
+		return this.data.disambiguation;
+	}
 
-	async invoke(request: IChatAgentRequest, progress: (parts: IChatProgress[]) => void, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<IChatAgentResult> {
+	async invoke(
+		request: IChatAgentRequest,
+		progress: (parts: IChatProgress[]) => void,
+		history: IChatAgentHistoryEntry[],
+		token: CancellationToken
+	): Promise<IChatAgentResult> {
 		return this.impl.invoke(request, progress, history, token);
 	}
 
@@ -687,7 +782,12 @@ export class MergedChatAgent implements IChatAgent {
 		this.impl.setYieldRequested?.(requestId, value);
 	}
 
-	async provideFollowups(request: IChatAgentRequest, result: IChatAgentResult, history: IChatAgentHistoryEntry[], token: CancellationToken): Promise<IChatFollowup[]> {
+	async provideFollowups(
+		request: IChatAgentRequest,
+		result: IChatAgentResult,
+		history: IChatAgentHistoryEntry[],
+		token: CancellationToken
+	): Promise<IChatFollowup[]> {
 		if (this.impl.provideFollowups) {
 			return this.impl.provideFollowups(request, result, history, token);
 		}
@@ -708,13 +808,9 @@ export interface IChatAgentNameService {
 }
 
 export class ChatAgentNameService implements IChatAgentNameService {
-
 	declare _serviceBrand: undefined;
 
-	constructor(
-		@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService,
-	) {
-	}
+	constructor(@ILanguageModelsService private readonly languageModelsService: ILanguageModelsService) {}
 
 	/**
 	 * Returns true if the agent is allowed to use this name
@@ -762,12 +858,12 @@ function isSerializableChatAgentData(obj: ISerializableChatAgentData | IOldSeria
 }
 
 export function reviveSerializedAgent(raw: ISerializableChatAgentData | IOldSerializedChatAgentData): IChatAgentData {
-	const normalized: ISerializableChatAgentData = isSerializableChatAgentData(raw) ?
-		raw :
-		{
-			...raw,
-			name: raw.id,
-		};
+	const normalized: ISerializableChatAgentData = isSerializableChatAgentData(raw)
+		? raw
+		: {
+				...raw,
+				name: raw.id
+			};
 
 	// Fill in required fields that may be missing from old data
 	if (!normalized.extensionPublisherId) {

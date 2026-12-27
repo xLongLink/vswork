@@ -45,10 +45,13 @@ suite('Hover link colors', () => {
 		fixture.style.setProperty('--vscode-editorHoverWidget-linkForeground', 'var(--vscode-editorHoverWidget-linkForeground)');
 		const restored = colors();
 
-		assert.deepStrictEqual({ fallback, customized, restored }, {
-			fallback: Array(8).fill('rgb(18, 52, 86)'),
-			customized: [...Array(7).fill('rgb(171, 205, 239)'), 'rgb(18, 52, 86)'],
-			restored: Array(8).fill('rgb(18, 52, 86)')
-		});
+		assert.deepStrictEqual(
+			{ fallback, customized, restored },
+			{
+				fallback: Array(8).fill('rgb(18, 52, 86)'),
+				customized: [...Array(7).fill('rgb(171, 205, 239)'), 'rgb(18, 52, 86)'],
+				restored: Array(8).fill('rgb(18, 52, 86)')
+			}
+		);
 	});
 });

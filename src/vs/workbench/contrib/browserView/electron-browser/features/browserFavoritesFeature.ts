@@ -36,10 +36,14 @@ import {
 	IBrowserUrlPickerActionProvider,
 	IBrowserUrlSuggestion,
 	IBrowserUrlSuggestionAction,
-	IBrowserUrlSuggestionProvider,
+	IBrowserUrlSuggestionProvider
 } from '../browserEditor.js';
 
-const CONTEXT_BROWSER_URL_IS_FAVORITED = new RawContextKey<boolean>('browserUrlIsFavorited', false, localize('browser.urlIsFavorited', "Whether the current browser URL is a favorite"));
+const CONTEXT_BROWSER_URL_IS_FAVORITED = new RawContextKey<boolean>(
+	'browserUrlIsFavorited',
+	false,
+	localize('browser.urlIsFavorited', 'Whether the current browser URL is a favorite')
+);
 
 /**
  * Clickable star indicator shown in the URL bar's PostUrl slot when the
@@ -53,38 +57,37 @@ class FavoriteIndicator extends Disposable {
 
 	constructor(
 		instantiationService: IInstantiationService,
-		private readonly _keybindingService: IKeybindingService,
+		private readonly _keybindingService: IKeybindingService
 	) {
 		super();
-		const hoverDelegate = this._register(instantiationService.createInstance(
-			WorkbenchHoverDelegate,
-			'element',
-			undefined,
-			{ position: { hoverPosition: HoverPosition.ABOVE } }
-		));
+		const hoverDelegate = this._register(
+			instantiationService.createInstance(WorkbenchHoverDelegate, 'element', undefined, { position: { hoverPosition: HoverPosition.ABOVE } })
+		);
 
 		this.element = $('.browser-favorite-indicator-container');
 		this.element.style.display = 'none';
-		this._button = this._register(new Button(this.element, {
-			supportIcons: true,
-			title: this._tooltip(),
-			small: true,
-			hoverDelegate
-		}));
+		this._button = this._register(
+			new Button(this.element, {
+				supportIcons: true,
+				title: this._tooltip(),
+				small: true,
+				hoverDelegate
+			})
+		);
 		this._button.element.classList.add('browser-favorite-indicator');
 		this._button.label = `$(${Codicon.starFull.id})`;
-		this._button.element.setAttribute('aria-label', localize('browser.removeFavorite', "Remove from Favorites"));
+		this._button.element.setAttribute('aria-label', localize('browser.removeFavorite', 'Remove from Favorites'));
 		this._register(this._button.onDidClick(() => this._onDidClick.fire()));
-		this._register(this._keybindingService.onDidUpdateKeybindings(() => {
-			this._button.setTitle(this._tooltip());
-		}));
+		this._register(
+			this._keybindingService.onDidUpdateKeybindings(() => {
+				this._button.setTitle(this._tooltip());
+			})
+		);
 	}
 
 	private _tooltip(): string {
 		const kb = this._keybindingService.lookupKeybinding(BrowserViewCommandId.ToggleFavorite)?.getLabel();
-		return kb
-			? localize('browser.removeFavoriteWithKb', "Remove from Favorites ({0})", kb)
-			: localize('browser.removeFavorite', "Remove from Favorites");
+		return kb ? localize('browser.removeFavoriteWithKb', 'Remove from Favorites ({0})', kb) : localize('browser.removeFavorite', 'Remove from Favorites');
 	}
 
 	setVisible(visible: boolean): void {
@@ -101,7 +104,6 @@ class FavoriteIndicator extends Disposable {
  * across reloads, and keeping the model simple avoids stale-display bugs.
  */
 export class BrowserFavoritesFeature extends BrowserEditorContribution {
-
 	private static readonly STORAGE_KEY = 'workbench.browser.favorites';
 
 	private readonly _onDidChangeState = this._register(new Emitter<void>());
@@ -117,7 +119,7 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
 		@IStorageService private readonly _storageService: IStorageService,
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IContextKeyService contextKeyService: IContextKeyService,
-		@IKeybindingService private readonly _keybindingService: IKeybindingService,
+		@IKeybindingService private readonly _keybindingService: IKeybindingService
 	) {
 		super(editor);
 		this._load();
@@ -128,16 +130,20 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
 
 		// React to external storage updates (e.g. another window writing the key).
 		const storageListenerStore = this._register(new DisposableStore());
-		this._register(this._storageService.onDidChangeValue(
-			StorageScope.WORKSPACE, BrowserFavoritesFeature.STORAGE_KEY, storageListenerStore,
-		)(() => {
-			this._load();
-			this._refresh();
-			this._onDidChangeState.fire();
-		}));
+		this._register(
+			this._storageService.onDidChangeValue(
+				StorageScope.WORKSPACE,
+				BrowserFavoritesFeature.STORAGE_KEY,
+				storageListenerStore
+			)(() => {
+				this._load();
+				this._refresh();
+				this._onDidChangeState.fire();
+			})
+		);
 
 		this._suggestionProvider = {
-			label: localize('browser.favorites', "Favorites"),
+			label: localize('browser.favorites', 'Favorites'),
 			order: 50,
 			actions: [],
 			onDidChange: this._onDidChangeState.event,
@@ -151,19 +157,19 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
 					const deleteAction: IBrowserUrlSuggestionAction = {
 						id: 'browser.favorites.delete',
 						iconClass: ThemeIcon.asClassName(Codicon.trash),
-						tooltip: localize('browser.removeFavorite', "Remove from Favorites"),
-						run: () => this._remove(url),
+						tooltip: localize('browser.removeFavorite', 'Remove from Favorites'),
+						run: () => this._remove(url)
 					};
 					suggestions.push({
 						id: 'favorite:' + url,
 						label: url,
 						icon: Codicon.star,
 						apply: target => target.navigate(url),
-						actions: [deleteAction],
+						actions: [deleteAction]
 					});
 				}
 				return suggestions;
-			},
+			}
 		};
 
 		this._actionProvider = {
@@ -174,9 +180,7 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
 					return [];
 				}
 				const favorite = this._urls.has(url);
-				const tooltip = favorite
-					? localize('browser.removeFavorite', "Remove from Favorites")
-					: localize('browser.addFavorite', "Add to Favorites");
+				const tooltip = favorite ? localize('browser.removeFavorite', 'Remove from Favorites') : localize('browser.addFavorite', 'Add to Favorites');
 				const action: IBrowserUrlPickerAction = {
 					id: 'browser.toggleFavorite',
 					iconClass: ThemeIcon.asClassName(favorite ? Codicon.starFull : Codicon.star),
@@ -189,10 +193,10 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
 						if (u) {
 							this._toggle(u);
 						}
-					},
+					}
 				};
 				return [action];
-			},
+			}
 		};
 	}
 
@@ -210,10 +214,12 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
 
 	protected override onModelAttached(model: IBrowserViewModel, store: DisposableStore): void {
 		// Button visuals, indicator visibility, and context key depend on input.url.
-		store.add(model.onDidNavigate(() => {
-			this._refresh();
-			this._onDidChangeState.fire();
-		}));
+		store.add(
+			model.onDidNavigate(() => {
+				this._refresh();
+				this._onDidChangeState.fire();
+			})
+		);
 		this._refresh();
 	}
 
@@ -248,9 +254,7 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
 		}
 		try {
 			const parsed: unknown = JSON.parse(raw);
-			this._urls = new Set(
-				Array.isArray(parsed) ? parsed.filter((u): u is string => typeof u === 'string') : []
-			);
+			this._urls = new Set(Array.isArray(parsed) ? parsed.filter((u): u is string => typeof u === 'string') : []);
 		} catch {
 			this._urls = new Set();
 		}
@@ -262,12 +266,7 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
 		} else {
 			this._urls.add(url);
 		}
-		this._storageService.store(
-			BrowserFavoritesFeature.STORAGE_KEY,
-			JSON.stringify([...this._urls]),
-			StorageScope.WORKSPACE,
-			StorageTarget.USER,
-		);
+		this._storageService.store(BrowserFavoritesFeature.STORAGE_KEY, JSON.stringify([...this._urls]), StorageScope.WORKSPACE, StorageTarget.USER);
 		this._refresh();
 		this._onDidChangeState.fire();
 	}
@@ -279,12 +278,7 @@ export class BrowserFavoritesFeature extends BrowserEditorContribution {
 			return;
 		}
 		this._urls.delete(url);
-		this._storageService.store(
-			BrowserFavoritesFeature.STORAGE_KEY,
-			JSON.stringify([...this._urls]),
-			StorageScope.WORKSPACE,
-			StorageTarget.USER,
-		);
+		this._storageService.store(BrowserFavoritesFeature.STORAGE_KEY, JSON.stringify([...this._urls]), StorageScope.WORKSPACE, StorageTarget.USER);
 		this._refresh();
 		this._onDidChangeState.fire();
 	}
@@ -307,18 +301,18 @@ class ToggleFavoriteAction extends Action2 {
 			precondition: ContextKeyExpr.and(BROWSER_EDITOR_ACTIVE, CONTEXT_BROWSER_HAS_URL),
 			toggled: {
 				condition: CONTEXT_BROWSER_URL_IS_FAVORITED,
-				icon: Codicon.starFull,
+				icon: Codicon.starFull
 			},
 			menu: {
 				id: MenuId.BrowserActionsToolbar,
 				group: BrowserActionGroup.Data,
 				order: 2,
-				isHiddenByDefault: true,
+				isHiddenByDefault: true
 			},
 			keybinding: {
 				weight: KeybindingWeight.WorkbenchContrib,
 				when: ContextKeyExpr.and(BROWSER_EDITOR_ACTIVE, CONTEXT_BROWSER_HAS_URL),
-				primary: KeyMod.CtrlCmd | KeyCode.KeyD,
+				primary: KeyMod.CtrlCmd | KeyCode.KeyD
 			}
 		});
 	}

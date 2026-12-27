@@ -18,7 +18,6 @@ import { ILogService } from '../../../../platform/log/common/log.js';
  * browser takes them back from a window that is gone.
  */
 export class WebLocksExtensionLockService extends Disposable implements IExtensionLockService {
-
 	declare readonly _serviceBrand: undefined;
 
 	/**
@@ -31,16 +30,20 @@ export class WebLocksExtensionLockService extends Disposable implements IExtensi
 		const released = new DeferredPromise<void>();
 		const request = new DisposableStore();
 		this.requests.set(requestId, request);
-		request.add(toDisposable(() => {
-			void granted.cancel(); // only has an effect on a request that still waits
-			void released.complete();
-		}));
+		request.add(
+			toDisposable(() => {
+				void granted.cancel(); // only has an effect on a request that still waits
+				void released.complete();
+			})
+		);
 		// Takes a request that still waits out of the queue of the browser
 		const signal = abortOnDispose(request);
-		mainWindow.navigator.locks.request(`vscode.extensionLock/${ExtensionIdentifier.toKey(extensionId)}`, { signal }, () => {
-			void granted.complete(); // a no-op for a request that was released while it waited
-			return released.p;
-		}).catch(error => granted.error(error));
+		mainWindow.navigator.locks
+			.request(`vscode.extensionLock/${ExtensionIdentifier.toKey(extensionId)}`, { signal }, () => {
+				void granted.complete(); // a no-op for a request that was released while it waited
+				return released.p;
+			})
+			.catch(error => granted.error(error));
 		return granted.p;
 	}
 
@@ -54,14 +57,15 @@ export class WebLocksExtensionLockService extends Disposable implements IExtensi
  * is exclusive within this window, but not across windows.
  */
 export class WindowExtensionLockService extends Disposable implements IExtensionLockService {
-
 	declare readonly _serviceBrand: undefined;
 
 	private readonly queue = this._register(new ExtensionLockQueue());
 
 	constructor(@ILogService logService: ILogService) {
 		super();
-		logService.warn('Web Locks are not available, most likely because this page is not served in a secure context. Extension locks are only exclusive within this window.');
+		logService.warn(
+			'Web Locks are not available, most likely because this page is not served in a secure context. Extension locks are only exclusive within this window.'
+		);
 	}
 
 	acquire(requestId: string, extensionId: string): Promise<void> {

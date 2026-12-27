@@ -34,7 +34,7 @@ class TestHostService extends mock<IHostService>() {
 		return true;
 	}
 
-	override async focus(_targetWindow: Window, _options?: { mode?: FocusMode }): Promise<void> { }
+	override async focus(_targetWindow: Window, _options?: { mode?: FocusMode }): Promise<void> {}
 
 	override async showToast(options: IToastOptions, _token: CancellationToken): Promise<IToastResult> {
 		this.toasts.push(options);
@@ -51,17 +51,21 @@ class TestChatService extends mock<IChatService>() {
 }
 
 class TestChatWidgetService extends mock<IChatWidgetService>() {
-	readonly widget = new class extends mock<IChatWidget>() {
+	readonly widget = new (class extends mock<IChatWidget>() {
 		override readonly domNode = document.createElement('div');
 		override readonly visible = true;
-	};
+	})();
 
 	override getWidgetBySessionResource(_sessionResource: URI): IChatWidget {
 		return this.widget;
 	}
 }
 
-function createModel(store: Pick<DisposableStore, 'add'>, id: string, options: { requestInProgress?: boolean; hasRequest?: boolean } = {}): {
+function createModel(
+	store: Pick<DisposableStore, 'add'>,
+	id: string,
+	options: { requestInProgress?: boolean; hasRequest?: boolean } = {}
+): {
 	model: IChatModel;
 	requestInProgress: ReturnType<typeof observableValue<boolean>>;
 	requestNeedsInput: ReturnType<typeof observableValue<IChatRequestNeedsInputInfo | undefined>>;
@@ -72,19 +76,22 @@ function createModel(store: Pick<DisposableStore, 'add'>, id: string, options: {
 	const requestNeedsInput = observableValue<IChatRequestNeedsInputInfo | undefined>(`needs-input-${id}`, undefined);
 	const onDidChangePendingRequests = store.add(new Emitter<void>());
 	let pendingRequests: readonly IChatPendingRequest[] = [];
-	const response = new class extends mock<IChatResponseModel>() {
+	const response = new (class extends mock<IChatResponseModel>() {
 		override isCanceled = false;
 		override result: IChatAgentResult | undefined = undefined;
 		override completionTimestamp: number | undefined = undefined;
-		override readonly response = new class extends mock<IResponse>() {
+		override readonly response = new (class extends mock<IResponse>() {
 			override readonly value = [];
-		};
-	};
-	const lastRequest = options.hasRequest === false ? undefined : new class extends mock<IChatRequestModel>() {
-		override readonly response = response;
-	};
+		})();
+	})();
+	const lastRequest =
+		options.hasRequest === false
+			? undefined
+			: new (class extends mock<IChatRequestModel>() {
+					override readonly response = response;
+				})();
 	const lastRequestObs = observableValue<IChatRequestModel | undefined>(`last-request-${id}`, lastRequest);
-	const model = new class extends mock<IChatModel>() {
+	const model = new (class extends mock<IChatModel>() {
 		override readonly sessionResource = URI.parse(`test:///${id}`);
 		override readonly title = `Fix ${id}`;
 		override readonly lastRequest = lastRequest;
@@ -95,15 +102,15 @@ function createModel(store: Pick<DisposableStore, 'add'>, id: string, options: {
 		override getPendingRequests(): readonly IChatPendingRequest[] {
 			return pendingRequests;
 		}
-	};
+	})();
 	const setPendingRequestCount = (count: number) => {
-		pendingRequests = Array.from({ length: count }, () => new class extends mock<IChatPendingRequest>() { });
+		pendingRequests = Array.from({ length: count }, () => new (class extends mock<IChatPendingRequest>() {})());
 		onDidChangePendingRequests.fire();
 	};
 	const endLastResponse = (outcome: { isCanceled?: boolean; errorDetails?: IChatResponseErrorDetails; completionTimestamp?: number | null } = {}) => {
 		response.isCanceled = outcome.isCanceled ?? false;
 		response.result = outcome.errorDetails ? { errorDetails: outcome.errorDetails } : undefined;
-		response.completionTimestamp = outcome.completionTimestamp === null ? undefined : outcome.completionTimestamp ?? Date.now();
+		response.completionTimestamp = outcome.completionTimestamp === null ? undefined : (outcome.completionTimestamp ?? Date.now());
 		requestInProgress.set(false, undefined);
 	};
 	return { model, requestInProgress, requestNeedsInput, setPendingRequestCount, endLastResponse };
@@ -136,15 +143,17 @@ suite('ChatWindowNotifier', () => {
 		const chatService = new TestChatService();
 		chatService.chatModels.set([model], undefined);
 		const host = new TestHostService();
-		store.add(new TestChatWindowNotifier(
-			chatService,
-			new TestChatWidgetService(),
-			host,
-			new TestConfigurationService({
-				[ChatConfiguration.NotifyWindowOnResponseReceived]: ChatNotificationMode.Always,
-				[ChatConfiguration.NotifyWindowOnConfirmation]: ChatNotificationMode.Always,
-			}),
-		));
+		store.add(
+			new TestChatWindowNotifier(
+				chatService,
+				new TestChatWidgetService(),
+				host,
+				new TestConfigurationService({
+					[ChatConfiguration.NotifyWindowOnResponseReceived]: ChatNotificationMode.Always,
+					[ChatConfiguration.NotifyWindowOnConfirmation]: ChatNotificationMode.Always
+				})
+			)
+		);
 		return host;
 	}
 
@@ -166,7 +175,10 @@ suite('ChatWindowNotifier', () => {
 		endLastResponse();
 		setChatNotificationResource(model, URI.parse('test:/parent#current-destination'));
 		await flushNotifications();
-		assert.deepStrictEqual(host.toasts.map(toast => toast.dedupeKey), ['chat-session:test:/parent#current-destination:idle']);
+		assert.deepStrictEqual(
+			host.toasts.map(toast => toast.dedupeKey),
+			['chat-session:test:/parent#current-destination:idle']
+		);
 	});
 
 	test('does not notify for an idle model that has never run', async () => {
@@ -190,13 +202,10 @@ suite('ChatWindowNotifier', () => {
 		cancelled.endLastResponse({ isCanceled: true });
 		await flushNotifications();
 
-		assert.deepStrictEqual([
-			failedHost.toasts.map(toast => toast.dedupeKey),
-			cancelledHost.toasts.map(toast => toast.dedupeKey),
-		], [
-			['chat-session:test:/failed:idle'],
-			['chat-session:test:/cancelled:idle'],
-		]);
+		assert.deepStrictEqual(
+			[failedHost.toasts.map(toast => toast.dedupeKey), cancelledHost.toasts.map(toast => toast.dedupeKey)],
+			[['chat-session:test:/failed:idle'], ['chat-session:test:/cancelled:idle']]
+		);
 	});
 
 	test('notifies after a model becomes fully idle', async () => {
@@ -206,12 +215,14 @@ suite('ChatWindowNotifier', () => {
 		endLastResponse();
 		await flushNotifications();
 
-		assert.deepStrictEqual(host.toasts, [{
-			title: 'Session: Fix idle',
-			body: 'Session finished.',
-			actions: ['Open Session'],
-			dedupeKey: 'chat-session:test:/idle:idle',
-		}]);
+		assert.deepStrictEqual(host.toasts, [
+			{
+				title: 'Session: Fix idle',
+				body: 'Session finished.',
+				actions: ['Open Session'],
+				dedupeKey: 'chat-session:test:/idle:idle'
+			}
+		]);
 	});
 
 	test('does not notify when a session replays history as it loads', async () => {
@@ -237,8 +248,9 @@ suite('ChatWindowNotifier', () => {
 		requestInProgress.set(false, undefined);
 		await flushNotifications();
 
-		assert.deepStrictEqual(host.toasts.map(toast => toast.dedupeKey), [
-			'chat-session:test:/needs-input:needsInput',
-		]);
+		assert.deepStrictEqual(
+			host.toasts.map(toast => toast.dedupeKey),
+			['chat-session:test:/needs-input:needsInput']
+		);
 	});
 });

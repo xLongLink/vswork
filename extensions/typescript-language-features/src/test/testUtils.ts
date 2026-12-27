@@ -21,7 +21,7 @@ export function rndName() {
 export function createRandomFile(contents = '', fileExtension = 'txt'): Thenable<vscode.Uri> {
 	return new Promise((resolve, reject) => {
 		const tmpFile = join(os.tmpdir(), rndName() + '.' + fileExtension);
-		fs.writeFile(tmpFile, contents, (error) => {
+		fs.writeFile(tmpFile, contents, error => {
 			if (error) {
 				return reject(error);
 			}
@@ -31,10 +31,9 @@ export function createRandomFile(contents = '', fileExtension = 'txt'): Thenable
 	});
 }
 
-
 export function deleteFile(file: vscode.Uri): Thenable<boolean> {
 	return new Promise((resolve, reject) => {
-		fs.unlink(file.fsPath, (err) => {
+		fs.unlink(file.fsPath, err => {
 			if (err) {
 				reject(err);
 			} else {
@@ -54,7 +53,7 @@ export function withRandomFileEditor(
 	const cursorIndex = contents.indexOf(CURSOR);
 	return createRandomFile(contents.replace(CURSOR, ''), fileExtension).then(file => {
 		return vscode.workspace.openTextDocument(file).then(doc => {
-			return vscode.window.showTextDocument(doc).then((editor) => {
+			return vscode.window.showTextDocument(doc).then(editor => {
 				if (cursorIndex >= 0) {
 					const pos = doc.positionAt(cursorIndex);
 					editor.selection = new vscode.Selection(pos, pos);
@@ -87,10 +86,7 @@ export async function createTestEditor(uri: vscode.Uri, ...lines: string[]) {
 export function assertEditorContents(editor: vscode.TextEditor, expectedDocContent: string, message?: string): void {
 	const cursorIndex = expectedDocContent.indexOf(CURSOR);
 
-	assert.strictEqual(
-		editor.document.getText(),
-		expectedDocContent.replace(CURSOR, ''),
-		message);
+	assert.strictEqual(editor.document.getText(), expectedDocContent.replace(CURSOR, ''), message);
 
 	if (cursorIndex >= 0) {
 		const expectedCursorPos = editor.document.positionAt(cursorIndex);
@@ -111,8 +107,8 @@ export async function updateConfig(documentUri: vscode.Uri, newConfig: VsCodeCon
 	for (const configKey of Object.keys(newConfig)) {
 		oldConfig[configKey] = config.get(configKey);
 		await new Promise<void>((resolve, reject) =>
-			config.update(configKey, newConfig[configKey], vscode.ConfigurationTarget.Global)
-				.then(() => resolve(), reject));
+			config.update(configKey, newConfig[configKey], vscode.ConfigurationTarget.Global).then(() => resolve(), reject)
+		);
 	}
 	return oldConfig;
 }
@@ -123,7 +119,7 @@ export const Config = Object.freeze({
 	insertMode: 'editor.suggest.insertMode',
 	snippetSuggestions: 'editor.snippetSuggestions',
 	suggestSelection: 'editor.suggestSelection',
-	quoteStyle: 'js/ts.preferences.quoteStyle',
+	quoteStyle: 'js/ts.preferences.quoteStyle'
 } as const);
 
 export const insertModesValues = Object.freeze(['insert', 'replace']);
@@ -141,20 +137,25 @@ export async function enumerateConfig(
 	}
 }
 
-
 export function onChangedDocument(documentUri: vscode.Uri, disposables: vscode.Disposable[]) {
-	return new Promise<vscode.TextDocument>(resolve => vscode.workspace.onDidChangeTextDocument(e => {
-		if (e.document.uri.toString() === documentUri.toString()) {
-			resolve(e.document);
-		}
-	}, undefined, disposables));
+	return new Promise<vscode.TextDocument>(resolve =>
+		vscode.workspace.onDidChangeTextDocument(
+			e => {
+				if (e.document.uri.toString() === documentUri.toString()) {
+					resolve(e.document);
+				}
+			},
+			undefined,
+			disposables
+		)
+	);
 }
 
 export async function retryUntilDocumentChanges(
 	documentUri: vscode.Uri,
 	options: { retries: number; timeout: number },
 	disposables: vscode.Disposable[],
-	exec: () => Thenable<unknown>,
+	exec: () => Thenable<unknown>
 ) {
 	const didChangeDocument = onChangedDocument(documentUri, disposables);
 
@@ -170,7 +171,7 @@ export async function retryUntilDocumentChanges(
 				}
 				await exec();
 			}
-		})(),
+		})()
 	]);
 	done = true;
 	return result;

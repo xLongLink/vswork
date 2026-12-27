@@ -7,14 +7,18 @@ import assert from 'assert';
 import type * as vscode from 'vscode';
 import { mock } from '../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { ChatInputNotificationActionKind, ChatInputNotificationSeverity, IChatInputNotification, IChatInputNotificationService } from '../../../contrib/chat/browser/widget/input/chatInputNotificationService.js';
+import {
+	ChatInputNotificationActionKind,
+	ChatInputNotificationSeverity,
+	IChatInputNotification,
+	IChatInputNotificationService
+} from '../../../contrib/chat/browser/widget/input/chatInputNotificationService.js';
 import { nullExtensionDescription } from '../../../services/extensions/common/extensions.js';
 import { MainThreadChatInputNotification } from '../../browser/mainThreadChatInputNotification.js';
 import { ExtHostChatInputNotification } from '../../common/extHostChatInputNotification.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadChatInputNotification', () => {
-
 	const store = ensureNoDisposablesAreLeakedInTestSuite();
 
 	/**
@@ -24,12 +28,12 @@ suite('MainThreadChatInputNotification', () => {
 	 */
 	function createBridge(): { notification: vscode.ChatInputNotification; pushed: IChatInputNotification[] } {
 		const pushed: IChatInputNotification[] = [];
-		const notificationService = new class extends mock<IChatInputNotificationService>() {
+		const notificationService = new (class extends mock<IChatInputNotificationService>() {
 			override setNotification(notification: IChatInputNotification): void {
 				pushed.push(notification);
 			}
-			override deleteNotification(): void { }
-		};
+			override deleteNotification(): void {}
+		})();
 		const mainThread = store.add(new MainThreadChatInputNotification(SingleProxyRPCProtocol(null), notificationService));
 		const extHost = new ExtHostChatInputNotification(SingleProxyRPCProtocol(mainThread));
 		return { notification: extHost.createInputNotification(nullExtensionDescription, 'byokUtilityModelHint'), pushed };
@@ -43,11 +47,10 @@ suite('MainThreadChatInputNotification', () => {
 		notification.sessionTypes = ['local', 'agent-host-copilotcli'];
 		notification.sessionTypes = undefined;
 
-		assert.deepStrictEqual(pushed.map(entry => entry.sessionTypes), [
-			undefined,
-			['local', 'agent-host-copilotcli'],
-			undefined,
-		]);
+		assert.deepStrictEqual(
+			pushed.map(entry => entry.sessionTypes),
+			[undefined, ['local', 'agent-host-copilotcli'], undefined]
+		);
 	});
 
 	test('maps the notification onto the internal shape', () => {
@@ -64,10 +67,17 @@ suite('MainThreadChatInputNotification', () => {
 			severity: ChatInputNotificationSeverity.Info,
 			message: 'Set BYOK utility models',
 			description: 'Pick the models used for background work.',
-			actions: [{ kind: ChatInputNotificationActionKind.Command, label: 'Configure', commandId: 'workbench.action.openSettings', commandArgs: ['chat.byokUtilityModelDefault'] }],
+			actions: [
+				{
+					kind: ChatInputNotificationActionKind.Command,
+					label: 'Configure',
+					commandId: 'workbench.action.openSettings',
+					commandArgs: ['chat.byokUtilityModelDefault']
+				}
+			],
 			dismissible: true,
 			autoDismissOnMessage: false,
-			sessionTypes: ['local'],
+			sessionTypes: ['local']
 		});
 	});
 });

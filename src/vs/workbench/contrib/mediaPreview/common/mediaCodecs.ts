@@ -91,7 +91,10 @@ async function createReader(fileService: IFileService, resource: URI, maxWholeFi
 	const { size } = await fileService.stat(resource);
 
 	// `readFile` reads whole files whenever the provider can, so read ranges as streams
-	if (fileService.hasCapability(resource, FileSystemProviderCapabilities.FileReadStream) || fileService.hasCapability(resource, FileSystemProviderCapabilities.FileOpenReadWriteClose)) {
+	if (
+		fileService.hasCapability(resource, FileSystemProviderCapabilities.FileReadStream) ||
+		fileService.hasCapability(resource, FileSystemProviderCapabilities.FileOpenReadWriteClose)
+	) {
 		return new ChunkedReader(size, async (position, length) => streamToBuffer((await fileService.readFileStream(resource, { position, length })).value));
 	}
 
@@ -111,7 +114,6 @@ async function createReader(fileService: IFileService, resource: URI, maxWholeFi
  * of the file repeatedly.
  */
 class ChunkedReader {
-
 	private readonly _chunks = new Map<number, Promise<VSBuffer>>();
 
 	/**
@@ -120,8 +122,8 @@ class ChunkedReader {
 	 */
 	constructor(
 		private readonly _size: number,
-		private readonly _readRange: (position: number, length: number) => Promise<VSBuffer>,
-	) { }
+		private readonly _readRange: (position: number, length: number) => Promise<VSBuffer>
+	) {}
 
 	/**
 	 * Reads `length` bytes, or fewer at the end of the file.
@@ -234,7 +236,7 @@ const mp4AudioSampleEntries = new Map<string, { readonly codec: string; readonly
 	['dtsl', { codec: 'dtsl', name: 'DTS' }],
 	['dtsx', { codec: 'dtsx', name: 'DTS' }],
 	['mha1', { codec: 'mha1', name: 'MPEG-H 3D Audio' }],
-	['mhm1', { codec: 'mhm1', name: 'MPEG-H 3D Audio' }],
+	['mhm1', { codec: 'mhm1', name: 'MPEG-H 3D Audio' }]
 ]);
 
 // Names of the object types in an MPEG-4 elementary stream descriptor, other than MPEG-4 Audio
@@ -243,13 +245,13 @@ const mp4AudioObjectTypes = new Map<number, string>([
 	[0x67, 'AAC'],
 	[0x68, 'AAC'],
 	[0x69, 'MP3'],
-	[0x6B, 'MP3'],
-	[0xA5, 'AC-3'],
-	[0xA6, 'E-AC-3'],
-	[0xA9, 'DTS'],
-	[0xAA, 'DTS'],
-	[0xAB, 'DTS'],
-	[0xAC, 'DTS'],
+	[0x6b, 'MP3'],
+	[0xa5, 'AC-3'],
+	[0xa6, 'E-AC-3'],
+	[0xa9, 'DTS'],
+	[0xaa, 'DTS'],
+	[0xab, 'DTS'],
+	[0xac, 'DTS']
 ]);
 
 const mpeg4AudioObjectType = 0x40;
@@ -270,7 +272,7 @@ const mpeg4AudioObjectTypes = new Map<number, string>([
 	[32, 'MPEG Audio'], // Layer 1
 	[33, 'MPEG Audio'], // Layer 2
 	[34, 'MP3'],
-	[39, 'AAC'], // ER ELD
+	[39, 'AAC'] // ER ELD
 ]);
 
 async function readMp4Tracks(reader: ChunkedReader): Promise<IMediaTrack[]> {
@@ -286,7 +288,7 @@ async function readMp4Tracks(reader: ChunkedReader): Promise<IMediaTrack[]> {
 		}
 
 		const mdia = await findBox(reader, trak.contentStart, trak.end, 'mdia');
-		const hdlr = mdia && await findBox(reader, mdia.contentStart, mdia.end, 'hdlr');
+		const hdlr = mdia && (await findBox(reader, mdia.contentStart, mdia.end, 'hdlr'));
 		// The handler type follows the version, flags and a reserved field
 		if (!mdia || !hdlr || ascii(await reader.read(hdlr.contentStart + 8, 4), 0, 4) !== 'soun') {
 			continue;
@@ -328,7 +330,7 @@ async function readMp4AudioSampleEntry(reader: ChunkedReader, entry: IBox): Prom
 	const extraFieldsSize = version === 1 ? 16 : version === 2 ? 36 : 0;
 	let esds: IBox | undefined;
 	for (const childrenStart of new Set([entry.contentStart + 28 + extraFieldsSize, entry.contentStart + 28])) {
-		esds = await findBox(reader, childrenStart, entry.end, 'esds') ?? await findBox(reader, childrenStart, entry.end, 'wave', 'esds');
+		esds = (await findBox(reader, childrenStart, entry.end, 'esds')) ?? (await findBox(reader, childrenStart, entry.end, 'wave', 'esds'));
 		if (esds) {
 			break;
 		}
@@ -370,7 +372,7 @@ function parseEsds(content: VSBuffer): { objectType: number; audioObjectType: nu
 		let size = 0;
 		for (let i = 0; i < 4 && offset < bytes.length; i++) {
 			const byte = bytes[offset++];
-			size = (size << 7) | (byte & 0x7F);
+			size = (size << 7) | (byte & 0x7f);
 			if (!(byte & 0x80)) {
 				break;
 			}
@@ -415,11 +417,11 @@ function parseEsds(content: VSBuffer): { objectType: number; audioObjectType: nu
 
 // --- WebM (Matroska)
 
-const ebmlHeaderId = 0x1A45DFA3;
+const ebmlHeaderId = 0x1a45dfa3;
 const segmentId = 0x18538067;
-const tracksId = 0x1654AE6B;
-const clusterId = 0x1F43B675;
-const trackEntryId = 0xAE;
+const tracksId = 0x1654ae6b;
+const clusterId = 0x1f43b675;
+const trackEntryId = 0xae;
 const trackTypeId = 0x83;
 const codecIdId = 0x86;
 const videoTrackType = 1;
@@ -440,7 +442,7 @@ const webmCodecs = new Map<string, IMediaTrack>([
 	['A_EAC3', { kind: 'audio', codec: 'ec-3', name: 'E-AC-3' }],
 	['A_DTS', { kind: 'audio', codec: 'dtsc', name: 'DTS' }],
 	['A_TRUEHD', { kind: 'audio', codec: 'mlpa', name: 'Dolby TrueHD' }],
-	['A_ALAC', { kind: 'audio', codec: 'alac', name: 'ALAC' }],
+	['A_ALAC', { kind: 'audio', codec: 'alac', name: 'ALAC' }]
 ]);
 
 interface IEbmlElement {
@@ -473,7 +475,7 @@ function readVint(buffer: VSBuffer, offset: number, isId: boolean): { value: num
 	for (let i = 1; i < length; i++) {
 		const byte = buffer.readUInt8(offset + i);
 		value = value * 256 + byte;
-		isAllOnes &&= byte === 0xFF;
+		isAllOnes &&= byte === 0xff;
 	}
 	return { value: !isId && isAllOnes ? Infinity : value, length };
 }
@@ -595,7 +597,7 @@ function getOggCodec(packet: VSBuffer): { codec: string; name: string } | undefi
 
 // --- WAV
 
-const wavExtensibleFormat = 0xFFFE;
+const wavExtensibleFormat = 0xfffe;
 
 // Browsers decode these formats although `canPlayType` only recognizes PCM in WAV files
 const decodableWavFormats = new Set([
@@ -603,7 +605,7 @@ const decodableWavFormats = new Set([
 	0x0003, // IEEE float
 	0x0006, // A-law
 	0x0007, // mu-law
-	0x0055, // MP3
+	0x0055 // MP3
 ]);
 
 const wavFormatNames = new Map<number, string>([
@@ -611,14 +613,14 @@ const wavFormatNames = new Map<number, string>([
 	[0x0011, 'IMA ADPCM'],
 	[0x0031, 'GSM 6.10'],
 	[0x0050, 'MPEG Audio'],
-	[0x00FF, 'AAC'],
+	[0x00ff, 'AAC'],
 	[0x0160, 'Windows Media Audio'],
 	[0x0161, 'Windows Media Audio'],
 	[0x0162, 'Windows Media Audio'],
 	[0x0163, 'Windows Media Audio'],
 	[0x1610, 'AAC'],
 	[0x2000, 'AC-3'],
-	[0x2001, 'DTS'],
+	[0x2001, 'DTS']
 ]);
 
 async function readWavTracks(reader: ChunkedReader): Promise<IMediaTrack[]> {

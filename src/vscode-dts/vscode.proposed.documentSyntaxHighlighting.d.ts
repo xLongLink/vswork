@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 declare module 'vscode' {
-
 	export namespace languages {
 		/**
 		 * Syntax-highlight `source` as `languageId` using the installed TextMate
@@ -82,6 +81,6 @@ declare module 'vscode' {
 		Italic = 1,
 		Bold = 2,
 		Underline = 4,
-		Strikethrough = 8,
+		Strikethrough = 8
 	}
 }

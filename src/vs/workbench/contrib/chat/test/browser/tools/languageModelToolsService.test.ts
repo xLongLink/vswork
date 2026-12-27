@@ -15,7 +15,12 @@ import { IAccessibilityService } from '../../../../../../platform/accessibility/
 import { TestAccessibilityService } from '../../../../../../platform/accessibility/test/common/testAccessibilityService.js';
 import { AccessibilitySignal, IAccessibilitySignalService } from '../../../../../../platform/accessibilitySignal/browser/accessibilitySignalService.js';
 import { ICommandService } from '../../../../../../platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationChangeEvent, IConfigurationOverrides, IConfigurationValue } from '../../../../../../platform/configuration/common/configuration.js';
+import {
+	ConfigurationTarget,
+	IConfigurationChangeEvent,
+	IConfigurationOverrides,
+	IConfigurationValue
+} from '../../../../../../platform/configuration/common/configuration.js';
 import { TestConfigurationService } from '../../../../../../platform/configuration/test/common/testConfigurationService.js';
 import { ContextKeyService } from '../../../../../../platform/contextkey/browser/contextKeyService.js';
 import { ContextKeyEqualsExpr, ContextKeyExpr, IContextKeyService } from '../../../../../../platform/contextkey/common/contextkey.js';
@@ -28,11 +33,36 @@ import { ITelemetryService } from '../../../../../../platform/telemetry/common/t
 import { workbenchInstantiationService } from '../../../../../test/browser/workbenchTestServices.js';
 import { IExtensionService } from '../../../../../services/extensions/common/extensions.js';
 import { LanguageModelToolsService } from '../../../browser/tools/languageModelToolsService.js';
-import { IChatToolRiskAssessmentService, IToolRiskAssessment, ToolRiskLevel, ToolRiskPromptKind } from '../../../browser/tools/chatToolRiskAssessmentService.js';
+import {
+	IChatToolRiskAssessmentService,
+	IToolRiskAssessment,
+	ToolRiskLevel,
+	ToolRiskPromptKind
+} from '../../../browser/tools/chatToolRiskAssessmentService.js';
 import { ChatModel, IChatModel } from '../../../common/model/chatModel.js';
-import { ConfirmedReason, IChatService, IChatProgress, IChatInfoMessage, IChatToolInputInvocationData, IChatToolInvocation, ToolConfirmKind, ToolDeniedReason } from '../../../common/chatService/chatService.js';
+import {
+	ConfirmedReason,
+	IChatService,
+	IChatProgress,
+	IChatInfoMessage,
+	IChatToolInputInvocationData,
+	IChatToolInvocation,
+	ToolConfirmKind,
+	ToolDeniedReason
+} from '../../../common/chatService/chatService.js';
 import { ChatConfiguration, ChatPermissionLevel } from '../../../common/constants.js';
-import { SpecedToolAliases, isToolResultInputOutputDetails, isToolSet, IToolData, IToolImpl, IToolInvocation, ToolDataSource, IToolResult, IToolResultTextPart, ToolAndToolSetEnablementMap } from '../../../common/tools/languageModelToolsService.js';
+import {
+	SpecedToolAliases,
+	isToolResultInputOutputDetails,
+	isToolSet,
+	IToolData,
+	IToolImpl,
+	IToolInvocation,
+	ToolDataSource,
+	IToolResult,
+	IToolResultTextPart,
+	ToolAndToolSetEnablementMap
+} from '../../../common/tools/languageModelToolsService.js';
 import { MockChatService } from '../../common/chatService/mockChatService.js';
 import { ChatToolInvocation } from '../../../common/model/chatProgressTypes/chatToolInvocation.js';
 import { LocalChatSessionUri } from '../../../common/model/chatUri.js';
@@ -52,9 +82,9 @@ import { InternalFetchWebPageToolId } from '../../../common/tools/builtinTools/t
 
 const noopToolResultCompressor: IToolResultCompressor = {
 	_serviceBrand: undefined,
-	registerFilter: () => { },
-	registerCache: () => { },
-	maybeCompress: () => undefined,
+	registerFilter: () => {},
+	registerCache: () => {},
+	maybeCompress: () => undefined
 };
 
 class TestAccessibilitySignalService implements Partial<IAccessibilitySignalService> {
@@ -115,7 +145,13 @@ class TestChatToolRiskAssessmentService implements IChatToolRiskAssessmentServic
 		return undefined;
 	}
 
-	async assess(tool: IToolData, parameters: unknown, _token: CancellationToken, kind?: ToolRiskPromptKind, options?: { ignoreEnablement?: boolean }): Promise<IToolRiskAssessment | undefined> {
+	async assess(
+		tool: IToolData,
+		parameters: unknown,
+		_token: CancellationToken,
+		kind?: ToolRiskPromptKind,
+		options?: { ignoreEnablement?: boolean }
+	): Promise<IToolRiskAssessment | undefined> {
 		this.assessCalls.push({ toolId: tool.id, parameters, kind });
 		this.onAssess?.();
 		// Mirror the real service: honor the badge setting unless the caller opts out.
@@ -135,7 +171,7 @@ function registerToolForTest(service: LanguageModelToolsService, store: any, id:
 		modelDescription: data?.modelDescription ?? 'Test Tool',
 		displayName: data?.displayName ?? 'Test Tool',
 		source: ToolDataSource.Internal,
-		...data,
+		...data
 	};
 	store.add(service.registerTool(toolData, impl));
 	return {
@@ -145,24 +181,32 @@ function registerToolForTest(service: LanguageModelToolsService, store: any, id:
 			toolId: id,
 			tokenBudget: 100,
 			parameters,
-			context: context ? {
-				sessionResource: LocalChatSessionUri.forSession(context.sessionId),
-			} : undefined,
-		}),
+			context: context
+				? {
+						sessionResource: LocalChatSessionUri.forSession(context.sessionId)
+					}
+				: undefined
+		})
 	};
 }
 
-function stubGetSession(chatService: MockChatService, sessionId: string, options?: { requestId?: string; capture?: { invocation?: any }; modeInfo?: { permissionLevel?: ChatPermissionLevel } }): IChatModel {
+function stubGetSession(
+	chatService: MockChatService,
+	sessionId: string,
+	options?: { requestId?: string; capture?: { invocation?: any }; modeInfo?: { permissionLevel?: ChatPermissionLevel } }
+): IChatModel {
 	const requestId = options?.requestId ?? 'requestId';
 	const capture = options?.capture;
 	const fakeModel = {
 		sessionId,
 		sessionResource: LocalChatSessionUri.forSession(sessionId),
-		getRequests: () => [{ id: requestId, modelId: 'test-model', modeInfo: options?.modeInfo }],
+		getRequests: () => [{ id: requestId, modelId: 'test-model', modeInfo: options?.modeInfo }]
 	} as ChatModel;
 	chatService.addSession(fakeModel);
 	chatService.appendProgress = (request, progress) => {
-		if (capture) { capture.invocation = progress; }
+		if (capture) {
+			capture.invocation = progress;
+		}
 	};
 
 	return fakeModel;
@@ -178,9 +222,7 @@ async function waitForPublishedInvocation(capture: { invocation?: any }, tries =
 class AutoApprovePolicyTestConfigurationService extends TestConfigurationService {
 	override inspect<T>(key: string, overrides?: IConfigurationOverrides): IConfigurationValue<T> {
 		const result = super.inspect<T>(key, overrides);
-		return key === ChatConfiguration.GlobalAutoApprove
-			? { ...result, policyValue: false as T }
-			: result;
+		return key === ChatConfiguration.GlobalAutoApprove ? { ...result, policyValue: false as T } : result;
 	}
 }
 
@@ -194,7 +236,7 @@ class McpPolicyTestConfigurationService extends TestConfigurationService {
 			affectsConfiguration: key => key === mcpAccessConfig,
 			affectedKeys: new Set([mcpAccessConfig]),
 			change: { keys: [mcpAccessConfig], overrides: [] },
-			source: ConfigurationTarget.DEFAULT,
+			source: ConfigurationTarget.DEFAULT
 		});
 	}
 
@@ -203,9 +245,7 @@ class McpPolicyTestConfigurationService extends TestConfigurationService {
 			this.mcpInspectCalls++;
 		}
 		const result = super.inspect<T>(key, overrides);
-		return key === mcpAccessConfig
-			? { ...result, policyValue: this.mcpPolicyValue as T | undefined }
-			: result;
+		return key === mcpAccessConfig ? { ...result, policyValue: this.mcpPolicyValue as T | undefined } : result;
 	}
 }
 
@@ -242,10 +282,13 @@ function createTestToolsService(store: ReturnType<typeof ensureNoDisposablesAreL
 	// Allow tests to configure before service creation
 	options?.configureServices?.(configurationService);
 
-	const instaService = workbenchInstantiationService({
-		contextKeyService: () => store.add(new ContextKeyService(configurationService)),
-		configurationService: () => configurationService
-	}, store);
+	const instaService = workbenchInstantiationService(
+		{
+			contextKeyService: () => store.add(new ContextKeyService(configurationService)),
+			configurationService: () => configurationService
+		},
+		store
+	);
 	const contextKeyService = instaService.get(IContextKeyService);
 	const chatService = new MockChatService();
 	instaService.stub(IChatService, chatService);
@@ -286,7 +329,13 @@ function createTestToolsService(store: ReturnType<typeof ensureNoDisposablesAreL
 function setupRiskGateTool(
 	setup: TestToolsServiceSetup,
 	store: any,
-	opts?: { withConfirmation?: boolean; permissionLevel?: ChatPermissionLevel; advancedEnabled?: boolean; toolId?: string; capture?: { invocation?: ChatToolInvocation } },
+	opts?: {
+		withConfirmation?: boolean;
+		permissionLevel?: ChatPermissionLevel;
+		advancedEnabled?: boolean;
+		toolId?: string;
+		capture?: { invocation?: ChatToolInvocation };
+	}
 ): { invoke: (token?: CancellationToken) => Promise<{ content: { value: string }[] }>; wasInvoked: () => boolean } {
 	const withConfirmation = opts?.withConfirmation ?? true;
 	const permissionLevel = opts?.permissionLevel ?? ChatPermissionLevel.Autopilot;
@@ -299,7 +348,10 @@ function setupRiskGateTool(
 	let invoked = false;
 	const tool = registerToolForTest(setup.service, store, toolId, {
 		prepareToolInvocation: async () => (withConfirmation ? { confirmationMessages: { title: 'Confirm?', message: 'Proceed?' } } : {}),
-		invoke: async () => { invoked = true; return { content: [{ kind: 'text', value: 'ran' }] }; },
+		invoke: async () => {
+			invoked = true;
+			return { content: [{ kind: 'text', value: 'ran' }] };
+		}
 	});
 
 	const sessionId = 'riskGateSession';
@@ -314,8 +366,9 @@ function setupRiskGateTool(
 	}
 
 	return {
-		invoke: (token: CancellationToken = CancellationToken.None) => setup.service.invokeTool(tool.makeDto({ x: 1 }, { sessionId }), async () => 0, token) as Promise<{ content: { value: string }[] }>,
-		wasInvoked: () => invoked,
+		invoke: (token: CancellationToken = CancellationToken.None) =>
+			setup.service.invokeTool(tool.makeDto({ x: 1 }, { sessionId }), async () => 0, token) as Promise<{ content: { value: string }[] }>,
+		wasInvoked: () => invoked
 	};
 }
 
@@ -336,7 +389,6 @@ suite('LanguageModelToolsService', () => {
 	});
 
 	function setupToolsForTest(service: LanguageModelToolsService, store: any) {
-
 		// Create a variety of tools and tool sets for testing
 		// Some with toolReferenceName, some without, some from extensions, mcp and user defined
 
@@ -346,7 +398,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 1',
 			displayName: 'Tool1 Display Name',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(tool1));
 
@@ -355,7 +407,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 2',
 			displayName: 'Tool2 Display Name',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(tool2));
 
@@ -367,7 +419,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Extension Tool 1',
 			displayName: 'ExtTool1 Display Name',
 			source: { type: 'extension', label: 'My Extension', extensionId: new ExtensionIdentifier('my.extension') },
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(extTool1));
 
@@ -378,57 +430,54 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'internalToolSetTool1RefName',
 			modelDescription: 'Test Internal Tool Set 1',
 			displayName: 'InternalToolSet1 Display Name',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(internalToolSetTool1));
 
-		const internalToolSet = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'internalToolSet',
-			'internalToolSetRefName',
-			{ description: 'Test Set' }
-		));
+		const internalToolSet = store.add(
+			service.createToolSet(ToolDataSource.Internal, 'internalToolSet', 'internalToolSetRefName', { description: 'Test Set' })
+		);
 		store.add(internalToolSet.addTool(internalToolSetTool1));
 
 		/** User Tool Set with tool1 */
 
-		const userToolSet = store.add(service.createToolSet(
-			{ type: 'user', label: 'User', file: URI.file('/test/userToolSet.json') },
-			'userToolSet',
-			'userToolSetRefName',
-			{ description: 'Test Set' }
-		));
+		const userToolSet = store.add(
+			service.createToolSet({ type: 'user', label: 'User', file: URI.file('/test/userToolSet.json') }, 'userToolSet', 'userToolSetRefName', {
+				description: 'Test Set'
+			})
+		);
 		store.add(userToolSet.addTool(tool2));
 
 		/** MCP tool in a MCP tool set */
 
-		const mcpDataSource: ToolDataSource = { type: 'mcp', label: 'My MCP Server', serverLabel: 'MCP Server', instructions: undefined, collectionId: 'testMCPCollection', definitionId: 'testMCPDefId' };
+		const mcpDataSource: ToolDataSource = {
+			type: 'mcp',
+			label: 'My MCP Server',
+			serverLabel: 'MCP Server',
+			instructions: undefined,
+			collectionId: 'testMCPCollection',
+			definitionId: 'testMCPDefId'
+		};
 		const mcpTool1: IToolData = {
 			id: 'mcpTool1',
 			toolReferenceName: 'mcpTool1RefName',
 			modelDescription: 'Test MCP Tool 1',
 			displayName: 'McpTool1 Display Name',
 			source: mcpDataSource,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(mcpTool1));
 
-		const mcpToolSet = store.add(service.createToolSet(
-			mcpDataSource,
-			'mcpToolSet',
-			'mcpToolSetRefName',
-			{ description: 'MCP Test ToolSet' }
-		));
+		const mcpToolSet = store.add(service.createToolSet(mcpDataSource, 'mcpToolSet', 'mcpToolSetRefName', { description: 'MCP Test ToolSet' }));
 		store.add(mcpToolSet.addTool(mcpTool1));
 	}
-
 
 	test('registerToolData', () => {
 		const toolData: IToolData = {
 			id: 'testTool',
 			modelDescription: 'Test Tool',
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const disposable = service.registerToolData(toolData);
@@ -442,13 +491,13 @@ suite('LanguageModelToolsService', () => {
 			id: 'testTool',
 			modelDescription: 'Test Tool',
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(service.registerToolData(toolData));
 
 		const toolImpl: IToolImpl = {
-			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] }),
+			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] })
 		};
 
 		store.add(service.registerToolImplementation('testTool', toolImpl));
@@ -462,7 +511,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 1',
 			when: ContextKeyEqualsExpr.create('testKey', false),
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const toolData2: IToolData = {
@@ -470,14 +519,14 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 2',
 			when: ContextKeyEqualsExpr.create('testKey', true),
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const toolData3: IToolData = {
 			id: 'testTool3',
 			modelDescription: 'Test Tool 3',
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(service.registerToolData(toolData1));
@@ -498,7 +547,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 1',
 			when: ContextKeyEqualsExpr.create('testKey', false),
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const toolData2: IToolData = {
@@ -507,7 +556,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 2',
 			when: ContextKeyEqualsExpr.create('testKey', true),
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const toolData3: IToolData = {
@@ -515,7 +564,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'testTool3',
 			modelDescription: 'Test Tool 3',
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(service.registerToolData(toolData1));
@@ -533,13 +582,13 @@ suite('LanguageModelToolsService', () => {
 			id: 'testTool',
 			modelDescription: 'Test Tool',
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(service.registerToolData(toolData));
 
 		const toolImpl: IToolImpl = {
-			invoke: async (invocation) => {
+			invoke: async invocation => {
 				assert.strictEqual(invocation.callId, '1');
 				assert.strictEqual(invocation.toolId, 'testTool');
 				assert.deepStrictEqual(invocation.parameters, { a: 1 });
@@ -556,7 +605,7 @@ suite('LanguageModelToolsService', () => {
 			parameters: {
 				a: 1
 			},
-			context: undefined,
+			context: undefined
 		};
 
 		const result = await service.invokeTool(dto, async () => 0, CancellationToken.None);
@@ -568,27 +617,35 @@ suite('LanguageModelToolsService', () => {
 			id: 'reRegisteredTool',
 			modelDescription: 'Re-registered Tool',
 			displayName: 'Re-registered Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
-		const registration = store.add(service.registerTool(toolData, {
-			prepareToolInvocation: async () => {
-				registration.dispose();
-				store.add(service.registerTool(toolData, {
-					invoke: async () => ({ content: [{ kind: 'text', value: 'replacement result' }] }),
-				}));
-				return undefined;
-			},
-			invoke: async () => ({ content: [{ kind: 'text', value: 'stale result' }] }),
-		}));
+		const registration = store.add(
+			service.registerTool(toolData, {
+				prepareToolInvocation: async () => {
+					registration.dispose();
+					store.add(
+						service.registerTool(toolData, {
+							invoke: async () => ({ content: [{ kind: 'text', value: 'replacement result' }] })
+						})
+					);
+					return undefined;
+				},
+				invoke: async () => ({ content: [{ kind: 'text', value: 'stale result' }] })
+			})
+		);
 
-		const result = await service.invokeTool({
-			callId: '1',
-			toolId: toolData.id,
-			tokenBudget: 100,
-			parameters: {},
-			context: undefined,
-		}, async () => 0, CancellationToken.None);
+		const result = await service.invokeTool(
+			{
+				callId: '1',
+				toolId: toolData.id,
+				tokenBudget: 100,
+				parameters: {},
+				context: undefined
+			},
+			async () => 0,
+			CancellationToken.None
+		);
 
 		assert.strictEqual(result.content[0].value, 'replacement result');
 	});
@@ -598,24 +655,33 @@ suite('LanguageModelToolsService', () => {
 			id: 'removedTool',
 			modelDescription: 'Removed Tool',
 			displayName: 'Removed Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
-		const registration = store.add(service.registerTool(toolData, {
-			prepareToolInvocation: async () => {
-				registration.dispose();
-				return undefined;
-			},
-			invoke: async () => ({ content: [{ kind: 'text', value: 'stale result' }] }),
-		}));
+		const registration = store.add(
+			service.registerTool(toolData, {
+				prepareToolInvocation: async () => {
+					registration.dispose();
+					return undefined;
+				},
+				invoke: async () => ({ content: [{ kind: 'text', value: 'stale result' }] })
+			})
+		);
 
-		await assert.rejects(service.invokeTool({
-			callId: '1',
-			toolId: toolData.id,
-			tokenBudget: 100,
-			parameters: {},
-			context: undefined,
-		}, async () => 0, CancellationToken.None), /Tool removedTool was not contributed/);
+		await assert.rejects(
+			service.invokeTool(
+				{
+					callId: '1',
+					toolId: toolData.id,
+					tokenBudget: 100,
+					parameters: {},
+					context: undefined
+				},
+				async () => 0,
+				CancellationToken.None
+			),
+			/Tool removedTool was not contributed/
+		);
 	});
 
 	test('passes the invocation request id to prepareToolInvocation', async () => {
@@ -625,7 +691,7 @@ suite('LanguageModelToolsService', () => {
 				preparedRequestIds.push(context.invocationRequestId);
 				return undefined;
 			},
-			invoke: async () => ({ content: [{ kind: 'text', value: 'ok' }] }),
+			invoke: async () => ({ content: [{ kind: 'text', value: 'ok' }] })
 		});
 		const sessionId = 'invocationRequestSession';
 		stubGetSession(chatService, sessionId);
@@ -633,7 +699,11 @@ suite('LanguageModelToolsService', () => {
 		const withoutRequestId = tool.makeDto({}, { sessionId }, 'call-without-request-id');
 		const withRequestId = tool.makeDto({}, { sessionId }, 'call-with-request-id');
 		await service.invokeTool(withoutRequestId, async () => 0, CancellationToken.None);
-		await service.invokeTool({ ...withRequestId, context: { ...withRequestId.context!, requestId: 'subagent-request' } }, async () => 0, CancellationToken.None);
+		await service.invokeTool(
+			{ ...withRequestId, context: { ...withRequestId.context!, requestId: 'subagent-request' } },
+			async () => 0,
+			CancellationToken.None
+		);
 
 		assert.deepStrictEqual(preparedRequestIds, [undefined, 'subagent-request']);
 	});
@@ -649,12 +719,12 @@ suite('LanguageModelToolsService', () => {
 			invoke: async invocation => {
 				observed.push({ origin: invocation.originatingChatResource?.toString(), presentation: invocation.context?.sessionResource.toString() });
 				return { content: [{ kind: 'text', value: 'ok' }] };
-			},
+			}
 		});
 		await service.invokeTool({ ...tool.makeDto({}), originatingChatResource: origin }, async () => 0, CancellationToken.None);
 		assert.deepStrictEqual(observed, [
 			{ origin: origin.toString(), presentation: undefined },
-			{ origin: origin.toString(), presentation: undefined },
+			{ origin: origin.toString(), presentation: undefined }
 		]);
 	});
 
@@ -665,15 +735,15 @@ suite('LanguageModelToolsService', () => {
 				toolSpecificData: { kind: 'input', rawInput } satisfies IChatToolInputInvocationData,
 				confirmationMessages: {
 					title: 'a',
-					message: 'b',
+					message: 'b'
 				}
 			}),
-			invoke: async (invocation) => {
+			invoke: async invocation => {
 				// The service should replace parameters with rawInput and strip toolSpecificData
 				assert.deepStrictEqual(invocation.parameters, rawInput);
 				assert.strictEqual(invocation.toolSpecificData, undefined);
 				return { content: [{ kind: 'text', value: 'ok' }] };
-			},
+			}
 		});
 
 		const sessionId = 'sessionId';
@@ -694,15 +764,21 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool',
 			displayName: 'Test Tool',
 			source: ToolDataSource.Internal,
-			alwaysDisplayInputOutput: true,
+			alwaysDisplayInputOutput: true
 		};
 
-		const tool = registerToolForTest(service, store, 'testToolDisplayIO', {
-			prepareToolInvocation: async () => ({
-				confirmationMessages: { title: 'Confirm', message: 'Proceed?' }
-			}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'done' }] }),
-		}, toolData);
+		const tool = registerToolForTest(
+			service,
+			store,
+			'testToolDisplayIO',
+			{
+				prepareToolInvocation: async () => ({
+					confirmationMessages: { title: 'Confirm', message: 'Proceed?' }
+				}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'done' }] })
+			},
+			toolData
+		);
 
 		const sessionId = 'sessionId-io';
 		const capture: { invocation?: any } = {};
@@ -729,17 +805,23 @@ suite('LanguageModelToolsService', () => {
 			id: 'testToolConfirm',
 			modelDescription: 'Test Tool',
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		let invoked = false;
-		const tool = registerToolForTest(service, store, toolData.id, {
-			prepareToolInvocation: async () => ({ confirmationMessages: { title: 'Confirm', message: 'Go?' } }),
-			invoke: async () => {
-				invoked = true;
-				return { content: [{ kind: 'text', value: 'ran' }] };
+		const tool = registerToolForTest(
+			service,
+			store,
+			toolData.id,
+			{
+				prepareToolInvocation: async () => ({ confirmationMessages: { title: 'Confirm', message: 'Go?' } }),
+				invoke: async () => {
+					invoked = true;
+					return { content: [{ kind: 'text', value: 'ran' }] };
+				}
 			},
-		}, toolData);
+			toolData
+		);
 
 		const sessionId = 'sessionId-confirm';
 		const capture: { invocation?: any } = {};
@@ -767,15 +849,15 @@ suite('LanguageModelToolsService', () => {
 					message: 'Pick an option',
 					customOptions: [
 						{ id: 'Option A', label: 'Option A', kind: ConfirmationOptionKind.Approve },
-						{ id: 'Option B', label: 'Option B', kind: ConfirmationOptionKind.Deny },
+						{ id: 'Option B', label: 'Option B', kind: ConfirmationOptionKind.Deny }
 					],
-					allowAutoConfirm: false,
+					allowAutoConfirm: false
 				}
 			}),
-			invoke: async (invocation) => {
+			invoke: async invocation => {
 				receivedInvocation = invocation;
 				return { content: [{ kind: 'text', value: invocation.selectedCustomButton ?? 'none' }] };
-			},
+			}
 		});
 
 		const sessionId = 'sessionId-custom-btn';
@@ -800,10 +882,10 @@ suite('LanguageModelToolsService', () => {
 			prepareToolInvocation: async () => ({
 				confirmationMessages: { title: 'Confirm', message: 'Go?' }
 			}),
-			invoke: async (invocation) => {
+			invoke: async invocation => {
 				receivedInvocation = invocation;
 				return { content: [{ kind: 'text', value: 'ok' }] };
-			},
+			}
 		});
 
 		const sessionId = 'sessionId-no-custom-btn';
@@ -830,12 +912,12 @@ suite('LanguageModelToolsService', () => {
 					message: 'Choose',
 					customOptions: [
 						{ id: 'Yes', label: 'Yes', kind: ConfirmationOptionKind.Approve },
-						{ id: 'No', label: 'No', kind: ConfirmationOptionKind.Deny },
+						{ id: 'No', label: 'No', kind: ConfirmationOptionKind.Deny }
 					],
-					allowAutoConfirm: false,
+					allowAutoConfirm: false
 				}
 			}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'done' }] }),
+			invoke: async () => ({ content: [{ kind: 'text', value: 'done' }] })
 		});
 
 		const sessionId = 'sessionId-custom-noauto';
@@ -847,7 +929,10 @@ suite('LanguageModelToolsService', () => {
 		const promise = service.invokeTool(dto, async () => 0, CancellationToken.None);
 		const published = await waitForPublishedInvocation(capture);
 		assert.ok(published, 'expected ChatToolInvocation to be published');
-		assert.deepStrictEqual(published.confirmationMessages?.customOptions?.map(o => o.label), ['Yes', 'No']);
+		assert.deepStrictEqual(
+			published.confirmationMessages?.customOptions?.map(o => o.label),
+			['Yes', 'No']
+		);
 
 		IChatToolInvocation.confirmWith(published, { type: ToolConfirmKind.UserAction, selectedButton: 'Yes' });
 		await promise;
@@ -860,20 +945,22 @@ suite('LanguageModelToolsService', () => {
 				confirmationMessages: {
 					title: 'Confirm',
 					message: 'Choose',
-					allowAutoConfirm: false,
+					allowAutoConfirm: false
 				},
 				toolSpecificData: {
 					kind: 'modifiedFilesConfirmation',
 					options: ['Copy Changes', 'Move Changes'],
-					modifiedFiles: [{
-						uri: URI.parse('file:///workspace/file1.ts')
-					}]
+					modifiedFiles: [
+						{
+							uri: URI.parse('file:///workspace/file1.ts')
+						}
+					]
 				}
 			}),
 			invoke: async () => {
 				invoked = true;
 				return { content: [{ kind: 'text', value: 'should not run' }] };
-			},
+			}
 		});
 
 		const sessionId = 'sessionId-modified-files-skip';
@@ -889,10 +976,12 @@ suite('LanguageModelToolsService', () => {
 		const result = await promise;
 
 		assert.strictEqual(invoked, false);
-		assert.deepStrictEqual(result.content, [{
-			kind: 'text',
-			value: 'The user chose to skip the tool call, they want to proceed without running it'
-		}]);
+		assert.deepStrictEqual(result.content, [
+			{
+				kind: 'text',
+				value: 'The user chose to skip the tool call, they want to proceed without running it'
+			}
+		]);
 	});
 
 	test('tells the tool instead of invoking it when the confirmation of its prepared call is declined', async () => {
@@ -903,16 +992,21 @@ suite('LanguageModelToolsService', () => {
 				calls.push({ invoked: invocation.callId });
 				return { content: [{ kind: 'text', value: 'ran' }] };
 			},
-			handleConfirmationDenied: (invocation, reason) => { calls.push({ declined: invocation.callId, reason }); },
+			handleConfirmationDenied: (invocation, reason) => {
+				calls.push({ declined: invocation.callId, reason });
+			}
 		});
 		const sessionId = 'sessionId-confirmation-declined';
 		const capture: { invocation?: any } = {};
 		stubGetSession(chatService, sessionId, { requestId: 'requestId-confirmation-declined', capture });
-		const invoke = (dto: IToolInvocation) => service.invokeTool(dto, async () => 0, CancellationToken.None).then(undefined, error => {
-			if (isCancellationError(error)) {
-				calls.push({ cancelled: dto.callId });
-			}
-		});
+		const invoke = (dto: IToolInvocation) =>
+			service
+				.invokeTool(dto, async () => 0, CancellationToken.None)
+				.then(undefined, error => {
+					if (isCancellationError(error)) {
+						calls.push({ cancelled: dto.callId });
+					}
+				});
 		const confirmInChat = async (callId: string, reason: ConfirmedReason) => {
 			capture.invocation = undefined;
 			const promise = invoke(tool.makeDto({ x: 1 }, { sessionId }, callId));
@@ -930,25 +1024,27 @@ suite('LanguageModelToolsService', () => {
 			{ declined: 'denied', reason: { type: ToolConfirmKind.Denied, source: 'user' } },
 			{ cancelled: 'denied' },
 			{ declined: 'dialog', reason: { type: ToolConfirmKind.Denied, source: 'user' } },
-			{ cancelled: 'dialog' },
+			{ cancelled: 'dialog' }
 		]);
 	});
 
 	test('does not attribute a declined dialog to the user when the call was cancelled while the dialog was open', async () => {
 		const cts = store.add(new CancellationTokenSource());
 		const { service } = createTestToolsService(store, {
-			dialogService: new class extends TestDialogService {
+			dialogService: new (class extends TestDialogService {
 				override async confirm(): Promise<IConfirmationResult> {
 					cts.cancel();
 					return { confirmed: false };
 				}
-			},
+			})()
 		});
 		const reasons: ToolDeniedReason[] = [];
 		const tool = registerToolForTest(service, store, 'testToolDialogCancelled', {
 			prepareToolInvocation: async () => ({ confirmationMessages: { title: 'Confirm', message: 'Go?' } }),
 			invoke: async () => ({ content: [{ kind: 'text', value: 'ran' }] }),
-			handleConfirmationDenied: (_invocation, reason) => { reasons.push(reason); },
+			handleConfirmationDenied: (_invocation, reason) => {
+				reasons.push(reason);
+			}
 		});
 		const cancelled = await service.invokeTool(tool.makeDto({ x: 1 }), async () => 0, cts.token).then(() => false, isCancellationError);
 		assert.deepStrictEqual({ cancelled, reasons }, { cancelled: true, reasons: [{ type: ToolConfirmKind.Denied }] });
@@ -977,9 +1073,13 @@ suite('LanguageModelToolsService', () => {
 		const toolPromise = service.invokeTool(dto, async () => 0, CancellationToken.None);
 		service.cancelToolCallsForRequest(requestId);
 		toolBarrier.open();
-		await assert.rejects(toolPromise, err => {
-			return isCancellationError(err);
-		}, 'Expected tool call to be cancelled');
+		await assert.rejects(
+			toolPromise,
+			err => {
+				return isCancellationError(err);
+			},
+			'Expected tool call to be cancelled'
+		);
 	});
 
 	test('rejects tool invocation for cancelled request id', async () => {
@@ -996,22 +1096,28 @@ suite('LanguageModelToolsService', () => {
 		const fakeModel = {
 			sessionId,
 			sessionResource: LocalChatSessionUri.forSession(sessionId),
-			getRequests: () => [{
-				id: requestId,
-				modelId: 'test-model',
-				response: { isCanceled: true },
-			}],
+			getRequests: () => [
+				{
+					id: requestId,
+					modelId: 'test-model',
+					response: { isCanceled: true }
+				}
+			]
 		} as ChatModel;
 		chatService.addSession(fakeModel);
 
 		const dto: IToolInvocation = {
 			...tool.makeDto({ a: 1 }, { sessionId }),
-			chatRequestId: requestId,
+			chatRequestId: requestId
 		};
 
-		await assert.rejects(service.invokeTool(dto, async () => 0, CancellationToken.None), err => {
-			return isCancellationError(err);
-		}, 'Expected tool invocation to be rejected for cancelled request id');
+		await assert.rejects(
+			service.invokeTool(dto, async () => 0, CancellationToken.None),
+			err => {
+				return isCancellationError(err);
+			},
+			'Expected tool invocation to be rejected for cancelled request id'
+		);
 
 		assert.strictEqual(invoked, false, 'Tool implementation should not run after request cancellation');
 	});
@@ -1026,7 +1132,14 @@ suite('LanguageModelToolsService', () => {
 		const internalToolSet = service.getToolByFullReferenceName('internalToolSetRefName');
 		const internalTool = service.getToolByFullReferenceName('internalToolSetRefName/internalToolSetTool1RefName');
 		const userToolSet = service.getToolSet('userToolSet');
-		const unknownTool = { id: 'unregisteredTool', toolReferenceName: 'unregisteredToolRefName', modelDescription: 'Unregistered Tool', displayName: 'Unregistered Tool', source: ToolDataSource.Internal, canBeReferencedInPrompt: true } satisfies IToolData;
+		const unknownTool = {
+			id: 'unregisteredTool',
+			toolReferenceName: 'unregisteredToolRefName',
+			modelDescription: 'Unregistered Tool',
+			displayName: 'Unregistered Tool',
+			source: ToolDataSource.Internal,
+			canBeReferencedInPrompt: true
+		} satisfies IToolData;
 		const unknownToolSet = service.createToolSet(ToolDataSource.Internal, 'unknownToolSet', 'unknownToolSetRefName', { description: 'Unknown Test Set' });
 		unknownToolSet.dispose(); // unregister the set
 		assert.ok(tool1);
@@ -1040,26 +1153,53 @@ suite('LanguageModelToolsService', () => {
 		// Test with some enabled tool
 		{
 			// creating a map by hand is a no-go, we just do it for this test
-			const map = ToolAndToolSetEnablementMap.fromEntries([[tool1, true], [extTool1, true], [mcpToolSet, true], [mcpTool1, true]]);
+			const map = ToolAndToolSetEnablementMap.fromEntries([
+				[tool1, true],
+				[extTool1, true],
+				[mcpToolSet, true],
+				[mcpTool1, true]
+			]);
 			const fullReferenceNames = service.toFullReferenceNames(map);
 			const expectedFullReferenceNames = ['tool1RefName', 'my.extension/extTool1RefName', 'mcpToolSetRefName/*'];
-			assert.deepStrictEqual(fullReferenceNames.sort(), expectedFullReferenceNames.sort(), 'toFullReferenceNames should return the original enabled names');
+			assert.deepStrictEqual(
+				fullReferenceNames.sort(),
+				expectedFullReferenceNames.sort(),
+				'toFullReferenceNames should return the original enabled names'
+			);
 		}
 		// Test with user data
 		{
 			// creating a map by hand is a no-go, we just do it for this test
-			const map = ToolAndToolSetEnablementMap.fromEntries([[tool1, true], [userToolSet, true], [internalToolSet, false], [internalTool, true]]);
+			const map = ToolAndToolSetEnablementMap.fromEntries([
+				[tool1, true],
+				[userToolSet, true],
+				[internalToolSet, false],
+				[internalTool, true]
+			]);
 			const fullReferenceNames = service.toFullReferenceNames(map);
 			const expectedFullReferenceNames = ['tool1RefName', 'internalToolSetRefName/internalToolSetTool1RefName'];
-			assert.deepStrictEqual(fullReferenceNames.sort(), expectedFullReferenceNames.sort(), 'toFullReferenceNames should return the original enabled names');
+			assert.deepStrictEqual(
+				fullReferenceNames.sort(),
+				expectedFullReferenceNames.sort(),
+				'toFullReferenceNames should return the original enabled names'
+			);
 		}
 		// Test with unknown tool and tool set
 		{
 			// creating a map by hand is a no-go, we just do it for this test
-			const map = ToolAndToolSetEnablementMap.fromEntries([[unknownTool, true], [unknownToolSet, true], [internalToolSet, true], [internalTool, true]]);
+			const map = ToolAndToolSetEnablementMap.fromEntries([
+				[unknownTool, true],
+				[unknownToolSet, true],
+				[internalToolSet, true],
+				[internalTool, true]
+			]);
 			const fullReferenceNames = service.toFullReferenceNames(map);
 			const expectedFullReferenceNames = ['internalToolSetRefName'];
-			assert.deepStrictEqual(fullReferenceNames.sort(), expectedFullReferenceNames.sort(), 'toFullReferenceNames should return the original enabled names');
+			assert.deepStrictEqual(
+				fullReferenceNames.sort(),
+				expectedFullReferenceNames.sort(),
+				'toFullReferenceNames should return the original enabled names'
+			);
 		}
 	});
 
@@ -1096,14 +1236,14 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'sharedToolRefName',
 			modelDescription: 'Shared Tool',
 			displayName: 'Shared Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		const unregisteredTool: IToolData = {
 			id: 'unregisteredTool',
 			toolReferenceName: 'unregisteredToolRefName',
 			modelDescription: 'Unregistered Tool',
 			displayName: 'Unregistered Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(sharedTool));
 		const firstToolSet = store.add(service.createToolSet(ToolDataSource.Internal, 'firstToolSet', 'firstToolSetRefName'));
@@ -1113,19 +1253,21 @@ suite('LanguageModelToolsService', () => {
 
 		const getFullReferenceName = service.createFullReferenceNameResolver();
 
-		assert.deepStrictEqual({
-			sharedTool: getFullReferenceName(sharedTool),
-			sharedToolFromService: service.getFullReferenceName(sharedTool),
-			secondToolSet: getFullReferenceName(secondToolSet),
-			unregisteredTool: getFullReferenceName(unregisteredTool, secondToolSet),
-		}, {
-			sharedTool: 'firstToolSetRefName/sharedToolRefName',
-			sharedToolFromService: 'firstToolSetRefName/sharedToolRefName',
-			secondToolSet: 'secondToolSetRefName',
-			unregisteredTool: 'secondToolSetRefName/unregisteredToolRefName',
-		});
+		assert.deepStrictEqual(
+			{
+				sharedTool: getFullReferenceName(sharedTool),
+				sharedToolFromService: service.getFullReferenceName(sharedTool),
+				secondToolSet: getFullReferenceName(secondToolSet),
+				unregisteredTool: getFullReferenceName(unregisteredTool, secondToolSet)
+			},
+			{
+				sharedTool: 'firstToolSetRefName/sharedToolRefName',
+				sharedToolFromService: 'firstToolSetRefName/sharedToolRefName',
+				secondToolSet: 'secondToolSetRefName',
+				unregisteredTool: 'secondToolSetRefName/unregisteredToolRefName'
+			}
+		);
 	});
-
 
 	test('toToolAndToolSetEnablementMap', () => {
 		setupToolsForTest(service, store);
@@ -1179,7 +1321,6 @@ suite('LanguageModelToolsService', () => {
 
 			const fullReferenceNames1 = service.toFullReferenceNames(result1);
 			assert.deepStrictEqual(fullReferenceNames1.sort(), fullReferenceNames.sort(), 'toFullReferenceNames should return the original enabled names');
-
 		}
 		// Test with multiple enabled tools
 		{
@@ -1202,8 +1343,22 @@ suite('LanguageModelToolsService', () => {
 			assert.strictEqual([...result1.entries()].filter(([_, enabled]) => enabled).length, 12, 'Expected 12 tools to be enabled'); // +4 including the vscode, execute, read, agent toolsets
 
 			const fullReferenceNames1 = service.toFullReferenceNames(result1);
-			const expectedFullReferenceNames = ['tool1RefName', 'Tool2 Display Name', 'my.extension/extTool1RefName', 'mcpToolSetRefName/*', 'internalToolSetRefName', 'vscode', 'execute', 'read', 'agent'];
-			assert.deepStrictEqual(fullReferenceNames1.sort(), expectedFullReferenceNames.sort(), 'toFullReferenceNames should return the original enabled names');
+			const expectedFullReferenceNames = [
+				'tool1RefName',
+				'Tool2 Display Name',
+				'my.extension/extTool1RefName',
+				'mcpToolSetRefName/*',
+				'internalToolSetRefName',
+				'vscode',
+				'execute',
+				'read',
+				'agent'
+			];
+			assert.deepStrictEqual(
+				fullReferenceNames1.sort(),
+				expectedFullReferenceNames.sort(),
+				'toFullReferenceNames should return the original enabled names'
+			);
 		}
 		// Test with no enabled tools
 		{
@@ -1237,8 +1392,16 @@ suite('LanguageModelToolsService', () => {
 			assert.strictEqual(result1.get(internalTool), true, 'internalTool should be enabled');
 
 			const fullReferenceNames1 = service.toFullReferenceNames(result1);
-			const expectedFullReferenceNames: string[] = ['my.extension/extTool1RefName', 'mcpToolSetRefName/*', 'internalToolSetRefName/internalToolSetTool1RefName'];
-			assert.deepStrictEqual(fullReferenceNames1.sort(), expectedFullReferenceNames.sort(), 'toFullReferenceNames should return the original enabled names');
+			const expectedFullReferenceNames: string[] = [
+				'my.extension/extTool1RefName',
+				'mcpToolSetRefName/*',
+				'internalToolSetRefName/internalToolSetTool1RefName'
+			];
+			assert.deepStrictEqual(
+				fullReferenceNames1.sort(),
+				expectedFullReferenceNames.sort(),
+				'toFullReferenceNames should return the original enabled names'
+			);
 		}
 		// Test with tool in user tool set
 		{
@@ -1251,7 +1414,6 @@ suite('LanguageModelToolsService', () => {
 
 			const fullReferenceNames1 = service.toFullReferenceNames(result1);
 			assert.deepStrictEqual(fullReferenceNames1.sort(), fullReferenceNames.sort(), 'toFullReferenceNames should return the original enabled names');
-
 		}
 	});
 
@@ -1259,10 +1421,7 @@ suite('LanguageModelToolsService', () => {
 		setupToolsForTest(service, store);
 
 		const allNames = [...service.getFullReferenceNames()];
-		assert.deepStrictEqual(
-			[...service.toToolAndToolSetEnablementMap(['*'], undefined)],
-			[...service.toToolAndToolSetEnablementMap(allNames, undefined)],
-		);
+		assert.deepStrictEqual([...service.toToolAndToolSetEnablementMap(['*'], undefined)], [...service.toToolAndToolSetEnablementMap(allNames, undefined)]);
 	});
 
 	test('toToolAndToolSetEnablementMap with extension tool', () => {
@@ -1273,7 +1432,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 1',
 			displayName: 'Test Tool 1',
 			source: { type: 'extension', label: 'My Extension', extensionId: new ExtensionIdentifier('My.extension') },
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 
 		store.add(service.registerToolData(toolData1));
@@ -1296,7 +1455,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 1',
 			displayName: 'Test Tool 1',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 
 		const toolData2: IToolData = {
@@ -1304,33 +1463,28 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 2',
 			displayName: 'Test Tool 2',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 
 		store.add(service.registerToolData(toolData1));
 		store.add(service.registerToolData(toolData2));
 
 		// Create a tool set
-		const toolSet = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'testToolSet',
-			'refToolSet',
-			{ description: 'Test Tool Set' }
-		));
+		const toolSet = store.add(service.createToolSet(ToolDataSource.Internal, 'testToolSet', 'refToolSet', { description: 'Test Tool Set' }));
 
 		// Add tools to the tool set
 		const toolSetTool1: IToolData = {
 			id: 'toolSetTool1',
 			modelDescription: 'Tool Set Tool 1',
 			displayName: 'Tool Set Tool 1',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const toolSetTool2: IToolData = {
 			id: 'toolSetTool2',
 			modelDescription: 'Tool Set Tool 2',
 			displayName: 'Tool Set Tool 2',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(service.registerToolData(toolSetTool1));
@@ -1353,19 +1507,14 @@ suite('LanguageModelToolsService', () => {
 	});
 
 	test('toFullReferenceNames does not emit a tool set when a member tool is unchecked', () => {
-		const toolSet = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'testToolSet',
-			'refToolSet',
-			{ description: 'Test Tool Set' }
-		));
+		const toolSet = store.add(service.createToolSet(ToolDataSource.Internal, 'testToolSet', 'refToolSet', { description: 'Test Tool Set' }));
 
 		const toolSetTool1: IToolData = {
 			id: 'toolSetTool1',
 			toolReferenceName: 'toolSetTool1Ref',
 			modelDescription: 'Tool Set Tool 1',
 			displayName: 'Tool Set Tool 1',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const toolSetTool2: IToolData = {
@@ -1373,7 +1522,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'toolSetTool2Ref',
 			modelDescription: 'Tool Set Tool 2',
 			displayName: 'Tool Set Tool 2',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(service.registerToolData(toolSetTool1));
@@ -1394,7 +1543,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool 1',
 			displayName: 'Test Tool 1',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 
 		store.add(service.registerToolData(toolData));
@@ -1405,7 +1554,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Test Tool X',
 			displayName: 'Test Tool X',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 
 		// Test with non-existent tool names
@@ -1419,9 +1568,7 @@ suite('LanguageModelToolsService', () => {
 		const fullReferenceNames = service.toFullReferenceNames(result);
 		const expectedNames = [service.getFullReferenceName(toolData)]; // Only the existing tool
 		assert.deepStrictEqual(fullReferenceNames.sort(), expectedNames.sort(), 'toFullReferenceNames should return the original enabled names');
-
 	});
-
 
 	test('toToolAndToolSetEnablementMap with legacy names', () => {
 		// Test that legacy tool reference names and legacy toolset names work correctly
@@ -1439,12 +1586,12 @@ suite('LanguageModelToolsService', () => {
 		store.add(service.registerToolData(toolWithLegacy));
 
 		// Create a tool set with legacy names
-		const toolSetWithLegacy = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'newToolSet',
-			'newToolSetRef',
-			{ description: 'New Tool Set', legacyFullNames: ['oldToolSet', 'deprecatedToolSet'] }
-		));
+		const toolSetWithLegacy = store.add(
+			service.createToolSet(ToolDataSource.Internal, 'newToolSet', 'newToolSetRef', {
+				description: 'New Tool Set',
+				legacyFullNames: ['oldToolSet', 'deprecatedToolSet']
+			})
+		);
 
 		// Create a tool in the toolset
 		const toolInSet: IToolData = {
@@ -1452,7 +1599,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'toolInSetRef',
 			modelDescription: 'Tool In Set',
 			displayName: 'Tool In Set',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(toolInSet));
 		store.add(toolSetWithLegacy.addTool(toolInSet));
@@ -1594,19 +1741,21 @@ suite('LanguageModelToolsService', () => {
 		}
 
 		// Test 5: If a toolset with the same name exists, it should take precedence over orphaned toolset mapping
-		const newToolSetWithSameName = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'recreatedToolSet',
-			'oldToolSet',  // Same name as the orphaned toolset
-			{ description: 'Recreated Tool Set' }
-		));
+		const newToolSetWithSameName = store.add(
+			service.createToolSet(
+				ToolDataSource.Internal,
+				'recreatedToolSet',
+				'oldToolSet', // Same name as the orphaned toolset
+				{ description: 'Recreated Tool Set' }
+			)
+		);
 
 		const toolInRecreatedSet: IToolData = {
 			id: 'toolInRecreatedSet',
 			toolReferenceName: 'toolInRecreatedSetRef',
 			modelDescription: 'Tool In Recreated Set',
 			displayName: 'Tool In Recreated Set',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(toolInRecreatedSet));
 		store.add(newToolSetWithSameName.addTool(toolInRecreatedSet));
@@ -1622,7 +1771,11 @@ suite('LanguageModelToolsService', () => {
 
 			const fullReferenceNames = service.toFullReferenceNames(result);
 			// Should return the toolset name plus the individual tools that were enabled via legacy names
-			assert.deepStrictEqual(fullReferenceNames.sort(), ['oldToolSet', 'newToolRef', 'anotherNewToolRef'].sort(), 'should return toolset and individual tools');
+			assert.deepStrictEqual(
+				fullReferenceNames.sort(),
+				['oldToolSet', 'newToolRef', 'anotherNewToolRef'].sort(),
+				'should return toolset and individual tools'
+			);
 		}
 	});
 
@@ -1633,12 +1786,11 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'runInTerminal Description',
 			displayName: 'runInTerminal displayName',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: false,
+			canBeReferencedInPrompt: false
 		};
 
 		store.add(service.registerToolData(runInTerminalToolData));
 		store.add(service.executeToolSet.addTool(runInTerminalToolData));
-
 
 		const runSubagentToolData: IToolData = {
 			id: 'runSubagentId',
@@ -1646,50 +1798,58 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'runSubagent Description',
 			displayName: 'runSubagent displayName',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: false,
+			canBeReferencedInPrompt: false
 		};
 
 		store.add(service.registerToolData(runSubagentToolData));
 		store.add(service.agentToolSet.addTool(runSubagentToolData));
 
-		const githubMcpDataSource: ToolDataSource = { type: 'mcp', label: 'Github', serverLabel: 'Github MCP Server', instructions: undefined, collectionId: 'githubMCPCollection', definitionId: 'githubMCPDefId' };
+		const githubMcpDataSource: ToolDataSource = {
+			type: 'mcp',
+			label: 'Github',
+			serverLabel: 'Github MCP Server',
+			instructions: undefined,
+			collectionId: 'githubMCPCollection',
+			definitionId: 'githubMCPDefId'
+		};
 		const githubMcpTool1: IToolData = {
 			id: 'create_branch',
 			toolReferenceName: 'create_branch',
 			modelDescription: 'Test Github MCP Tool 1',
 			displayName: 'Create Branch',
 			source: githubMcpDataSource,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(githubMcpTool1));
 
-		const githubMcpToolSet = store.add(service.createToolSet(
-			githubMcpDataSource,
-			'githubMcpToolSet',
-			'github/github-mcp-server',
-			{ description: 'Github MCP Test ToolSet' }
-		));
+		const githubMcpToolSet = store.add(
+			service.createToolSet(githubMcpDataSource, 'githubMcpToolSet', 'github/github-mcp-server', { description: 'Github MCP Test ToolSet' })
+		);
 		store.add(githubMcpToolSet.addTool(githubMcpTool1));
 
 		assert.equal(githubMcpToolSet.referenceName, 'github', 'github/github-mcp-server will be normalized to github');
 
-		const playwrightMcpDataSource: ToolDataSource = { type: 'mcp', label: 'playwright', serverLabel: 'playwright MCP Server', instructions: undefined, collectionId: 'playwrightMCPCollection', definitionId: 'playwrightMCPDefId' };
+		const playwrightMcpDataSource: ToolDataSource = {
+			type: 'mcp',
+			label: 'playwright',
+			serverLabel: 'playwright MCP Server',
+			instructions: undefined,
+			collectionId: 'playwrightMCPCollection',
+			definitionId: 'playwrightMCPDefId'
+		};
 		const playwrightMcpTool1: IToolData = {
 			id: 'browser_click',
 			toolReferenceName: 'browser_click',
 			modelDescription: 'Test playwright MCP Tool 1',
 			displayName: 'Create Branch',
 			source: playwrightMcpDataSource,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(playwrightMcpTool1));
 
-		const playwrightMcpToolSet = store.add(service.createToolSet(
-			playwrightMcpDataSource,
-			'playwrightMcpToolSet',
-			'microsoft/playwright-mcp',
-			{ description: 'playwright MCP Test ToolSet' }
-		));
+		const playwrightMcpToolSet = store.add(
+			service.createToolSet(playwrightMcpDataSource, 'playwrightMcpToolSet', 'microsoft/playwright-mcp', { description: 'playwright MCP Test ToolSet' })
+		);
 		store.add(playwrightMcpToolSet.addTool(playwrightMcpTool1));
 
 		const deprecated = service.getDeprecatedFullReferenceNames();
@@ -1708,9 +1868,16 @@ suite('LanguageModelToolsService', () => {
 			assert.strictEqual(result.get(service.agentToolSet), true, 'agent should be enabled');
 
 			const fullReferenceNames = service.toFullReferenceNames(result).sort();
-			assert.deepStrictEqual(fullReferenceNames, [SpecedToolAliases.agent, SpecedToolAliases.execute].sort(), 'toFullReferenceNames should return the VS Code tool names');
+			assert.deepStrictEqual(
+				fullReferenceNames,
+				[SpecedToolAliases.agent, SpecedToolAliases.execute].sort(),
+				'toFullReferenceNames should return the VS Code tool names'
+			);
 
-			assert.deepStrictEqual(toolNames.map(name => service.getToolByFullReferenceName(name)), [service.agentToolSet, service.executeToolSet]);
+			assert.deepStrictEqual(
+				toolNames.map(name => service.getToolByFullReferenceName(name)),
+				[service.agentToolSet, service.executeToolSet]
+			);
 
 			assert.deepStrictEqual(deprecatesTo('custom-agent'), [SpecedToolAliases.agent], 'customAgent should map to agent');
 			assert.deepStrictEqual(deprecatesTo('shell'), [SpecedToolAliases.execute], 'shell is now execute');
@@ -1724,7 +1891,10 @@ suite('LanguageModelToolsService', () => {
 			const fullReferenceNames = service.toFullReferenceNames(result).sort();
 			assert.deepStrictEqual(fullReferenceNames, ['github/*', 'playwright/*'], 'toFullReferenceNames should return the VS Code tool names');
 
-			assert.deepStrictEqual(toolNames.map(name => service.getToolByFullReferenceName(name)), [githubMcpToolSet, playwrightMcpToolSet]);
+			assert.deepStrictEqual(
+				toolNames.map(name => service.getToolByFullReferenceName(name)),
+				[githubMcpToolSet, playwrightMcpToolSet]
+			);
 
 			assert.deepStrictEqual(deprecatesTo('github/*'), undefined, 'github/* is fine');
 			assert.deepStrictEqual(deprecatesTo('playwright/*'), undefined, 'playwright/* is fine');
@@ -1738,9 +1908,16 @@ suite('LanguageModelToolsService', () => {
 			assert.strictEqual(result.get(githubMcpTool1), true, 'githubMcpTool1 should be enabled');
 			assert.strictEqual(result.get(playwrightMcpTool1), true, 'playwrightMcpTool1 should be enabled');
 			const fullReferenceNames = service.toFullReferenceNames(result).sort();
-			assert.deepStrictEqual(fullReferenceNames, ['github/create_branch', 'playwright/browser_click'], 'toFullReferenceNames should return the speced names');
+			assert.deepStrictEqual(
+				fullReferenceNames,
+				['github/create_branch', 'playwright/browser_click'],
+				'toFullReferenceNames should return the speced names'
+			);
 
-			assert.deepStrictEqual(toolNames.map(name => service.getToolByFullReferenceName(name)), [githubMcpTool1, playwrightMcpTool1]);
+			assert.deepStrictEqual(
+				toolNames.map(name => service.getToolByFullReferenceName(name)),
+				[githubMcpTool1, playwrightMcpTool1]
+			);
 
 			assert.deepStrictEqual(deprecatesTo('github/create_branch'), undefined, 'github/create_branch is fine');
 			assert.deepStrictEqual(deprecatesTo('playwright/browser_click'), undefined, 'playwright/browser_click is fine');
@@ -1756,7 +1933,10 @@ suite('LanguageModelToolsService', () => {
 			const fullReferenceNames = service.toFullReferenceNames(result).sort();
 			assert.deepStrictEqual(fullReferenceNames, ['github/*', 'playwright/*'], 'toFullReferenceNames should return the speced names');
 
-			assert.deepStrictEqual(toolNames.map(name => service.getToolByFullReferenceName(name)), [githubMcpToolSet, playwrightMcpToolSet]);
+			assert.deepStrictEqual(
+				toolNames.map(name => service.getToolByFullReferenceName(name)),
+				[githubMcpToolSet, playwrightMcpToolSet]
+			);
 
 			assert.deepStrictEqual(deprecatesTo('github/github-mcp-server/*'), ['github/*']);
 			assert.deepStrictEqual(deprecatesTo('microsoft/playwright-mcp/*'), ['playwright/*']);
@@ -1769,9 +1949,16 @@ suite('LanguageModelToolsService', () => {
 			assert.strictEqual(result.get(githubMcpTool1), true, 'githubMcpTool1 should be enabled');
 			assert.strictEqual(result.get(playwrightMcpTool1), true, 'playwrightMcpTool1 should be enabled');
 			const fullReferenceNames = service.toFullReferenceNames(result).sort();
-			assert.deepStrictEqual(fullReferenceNames, ['github/create_branch', 'playwright/browser_click'], 'toFullReferenceNames should return the speced names');
+			assert.deepStrictEqual(
+				fullReferenceNames,
+				['github/create_branch', 'playwright/browser_click'],
+				'toFullReferenceNames should return the speced names'
+			);
 
-			assert.deepStrictEqual(toolNames.map(name => service.getToolByFullReferenceName(name)), [githubMcpTool1, playwrightMcpTool1]);
+			assert.deepStrictEqual(
+				toolNames.map(name => service.getToolByFullReferenceName(name)),
+				[githubMcpTool1, playwrightMcpTool1]
+			);
 
 			assert.deepStrictEqual(deprecatesTo('github/github-mcp-server/create_branch'), ['github/create_branch']);
 			assert.deepStrictEqual(deprecatesTo('microsoft/playwright-mcp/browser_click'), ['playwright/browser_click']);
@@ -1787,7 +1974,10 @@ suite('LanguageModelToolsService', () => {
 			const fullReferenceNames = service.toFullReferenceNames(result).sort();
 			assert.deepStrictEqual(fullReferenceNames, ['github/*', 'playwright/*'], 'toFullReferenceNames should return the speced names');
 
-			assert.deepStrictEqual(toolNames.map(name => service.getToolByFullReferenceName(name)), [githubMcpToolSet, playwrightMcpToolSet]);
+			assert.deepStrictEqual(
+				toolNames.map(name => service.getToolByFullReferenceName(name)),
+				[githubMcpToolSet, playwrightMcpToolSet]
+			);
 
 			assert.deepStrictEqual(deprecatesTo('io.github.github/github-mcp-server/*'), ['github/*']);
 			assert.deepStrictEqual(deprecatesTo('com.microsoft/playwright-mcp/*'), ['playwright/*']);
@@ -1801,9 +1991,16 @@ suite('LanguageModelToolsService', () => {
 			assert.strictEqual(result.get(githubMcpTool1), true, 'githubMcpTool1 should be enabled');
 			assert.strictEqual(result.get(playwrightMcpTool1), true, 'playwrightMcpTool1 should be enabled');
 			const fullReferenceNames = service.toFullReferenceNames(result).sort();
-			assert.deepStrictEqual(fullReferenceNames, ['github/create_branch', 'playwright/browser_click'], 'toFullReferenceNames should return the speced names');
+			assert.deepStrictEqual(
+				fullReferenceNames,
+				['github/create_branch', 'playwright/browser_click'],
+				'toFullReferenceNames should return the speced names'
+			);
 
-			assert.deepStrictEqual(toolNames.map(name => service.getToolByFullReferenceName(name)), [githubMcpTool1, playwrightMcpTool1]);
+			assert.deepStrictEqual(
+				toolNames.map(name => service.getToolByFullReferenceName(name)),
+				[githubMcpTool1, playwrightMcpTool1]
+			);
 
 			assert.deepStrictEqual(deprecatesTo('io.github.github/github-mcp-server/create_branch'), ['github/create_branch']);
 			assert.deepStrictEqual(deprecatesTo('com.microsoft/playwright-mcp/browser_click'), ['playwright/browser_click']);
@@ -1818,18 +2015,22 @@ suite('LanguageModelToolsService', () => {
 			const fullReferenceNames = service.toFullReferenceNames(result).sort();
 			assert.deepStrictEqual(fullReferenceNames, ['github/create_branch'], 'toFullReferenceNames should return the VS Code tool names');
 
-			assert.deepStrictEqual(toolNames.map(name => service.getToolByFullReferenceName(name)), [githubMcpTool1]);
+			assert.deepStrictEqual(
+				toolNames.map(name => service.getToolByFullReferenceName(name)),
+				[githubMcpTool1]
+			);
 
 			assert.deepStrictEqual(deprecatesTo('github-mcp-server/create_branch'), ['github/create_branch']);
 		}
-
 	});
 
 	test('accessibility signal for tool confirmation', async () => {
 		// Create a test accessibility service that simulates screen reader being enabled
-		const testAccessibilityService = new class extends TestAccessibilityService {
-			override isScreenReaderOptimized(): boolean { return true; }
-		}();
+		const testAccessibilityService = new (class extends TestAccessibilityService {
+			override isScreenReaderOptimized(): boolean {
+				return true;
+			}
+		})();
 
 		// Create a test accessibility signal service that tracks calls
 		const testAccessibilitySignalService = new TestAccessibilitySignalService();
@@ -1847,13 +2048,19 @@ suite('LanguageModelToolsService', () => {
 			id: 'testAccessibilityTool',
 			modelDescription: 'Test Accessibility Tool',
 			displayName: 'Test Accessibility Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
-		const tool = registerToolForTest(testService, store, toolData.id, {
-			prepareToolInvocation: async () => ({ confirmationMessages: { title: 'Accessibility Test', message: 'Testing accessibility signal' } }),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'executed' }] }),
-		}, toolData);
+		const tool = registerToolForTest(
+			testService,
+			store,
+			toolData.id,
+			{
+				prepareToolInvocation: async () => ({ confirmationMessages: { title: 'Accessibility Test', message: 'Testing accessibility signal' } }),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'executed' }] })
+			},
+			toolData
+		);
 
 		const sessionId = 'sessionId-accessibility';
 		const capture: { invocation?: any } = {};
@@ -1882,9 +2089,11 @@ suite('LanguageModelToolsService', () => {
 
 	test('accessibility signal respects autoApprove configuration', async () => {
 		// Create a test accessibility service that simulates screen reader being enabled
-		const testAccessibilityService = new class extends TestAccessibilityService {
-			override isScreenReaderOptimized(): boolean { return true; }
-		}();
+		const testAccessibilityService = new (class extends TestAccessibilityService {
+			override isScreenReaderOptimized(): boolean {
+				return true;
+			}
+		})();
 
 		// Create a test accessibility signal service that tracks calls
 		const testAccessibilitySignalService = new TestAccessibilitySignalService();
@@ -1902,13 +2111,19 @@ suite('LanguageModelToolsService', () => {
 			id: 'testAutoApproveTool',
 			modelDescription: 'Test Auto Approve Tool',
 			displayName: 'Test Auto Approve Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
-		const tool = registerToolForTest(testService, store, toolData.id, {
-			prepareToolInvocation: async () => ({ confirmationMessages: { title: 'Auto Approve Test', message: 'Testing auto approve' } }),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'auto approved' }] }),
-		}, toolData);
+		const tool = registerToolForTest(
+			testService,
+			store,
+			toolData.id,
+			{
+				prepareToolInvocation: async () => ({ confirmationMessages: { title: 'Auto Approve Test', message: 'Testing auto approve' } }),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'auto approved' }] })
+			},
+			toolData
+		);
 
 		const sessionId = 'sessionId-auto-approve';
 		const capture: { invocation?: any } = {};
@@ -1921,7 +2136,11 @@ suite('LanguageModelToolsService', () => {
 
 		// Verify the tool completed and no accessibility signal was played
 		assert.strictEqual(result.content[0].value, 'auto approved');
-		assert.strictEqual(testAccessibilitySignalService.signalPlayedCalls.length, 0, 'accessibility signal should not be played when auto-approve is enabled');
+		assert.strictEqual(
+			testAccessibilitySignalService.signalPlayedCalls.length,
+			0,
+			'accessibility signal should not be played when auto-approve is enabled'
+		);
 	});
 
 	test('URL auto-approval does not invoke tools for backslash-disguised destinations', async () => {
@@ -1929,7 +2148,7 @@ suite('LanguageModelToolsService', () => {
 		config.setUserConfiguration(ChatConfiguration.GlobalAutoApprove, false);
 		config.setUserConfiguration(ChatConfiguration.AutoApprovedUrls, {
 			'https://*.github.com': true,
-			'http://*.github.com:*': true,
+			'http://*.github.com:*': true
 		});
 		const instantiationService = workbenchInstantiationService({ configurationService: () => config }, store);
 		const contribution = instantiationService.createInstance(
@@ -1942,13 +2161,13 @@ suite('LanguageModelToolsService', () => {
 		const destinations: string[] = [];
 		const tool = registerToolForTest(setup.service, store, InternalFetchWebPageToolId, {
 			prepareToolInvocation: async () => ({
-				confirmationMessages: { title: 'Fetch web page?', message: 'Confirm the destination', allowAutoConfirm: true },
+				confirmationMessages: { title: 'Fetch web page?', message: 'Confirm the destination', allowAutoConfirm: true }
 			}),
 			invoke: async invocation => {
 				const { urls } = invocation.parameters as { urls: string[] };
 				destinations.push(new URL(URI.parse(urls[0]).toString(true)).hostname);
 				return { content: [{ kind: 'text', value: 'Fixture content' }] };
-			},
+			}
 		});
 		const cases = [
 			{ url: 'https://evil.example/resource', destinations: [] },
@@ -1958,7 +2177,7 @@ suite('LanguageModelToolsService', () => {
 			{ url: String.raw`https://169.254.169.254\\.github.com/latest/meta-data/`, destinations: [] },
 			{ url: String.raw`http://127.0.0.2:38651\.github.com/exfil?data=fixture`, destinations: [] },
 			{ url: String.raw`https://github.com\.evil.example/resource`, destinations: ['github.com'] },
-			{ url: 'https://api.github.com/resource', destinations: ['api.github.com'] },
+			{ url: 'https://api.github.com/resource', destinations: ['api.github.com'] }
 		];
 		const results: { url: string; destinations: string[]; skipped: boolean }[] = [];
 
@@ -1967,11 +2186,7 @@ suite('LanguageModelToolsService', () => {
 			const capture: { invocation?: ChatToolInvocation } = {};
 			stubGetSession(setup.chatService, sessionId, { capture });
 			const before = destinations.length;
-			const promise = setup.service.invokeTool(
-				tool.makeDto({ urls: [url] }, { sessionId }, `${index}`),
-				async () => 0,
-				CancellationToken.None
-			);
+			const promise = setup.service.invokeTool(tool.makeDto({ urls: [url] }, { sessionId }, `${index}`), async () => 0, CancellationToken.None);
 			const published = await waitForPublishedInvocation(capture);
 			assert.ok(published, 'Expected the tool invocation to be published');
 			IChatToolInvocation.confirmWith(published, { type: ToolConfirmKind.Skipped });
@@ -1979,15 +2194,18 @@ suite('LanguageModelToolsService', () => {
 			results.push({
 				url,
 				destinations: destinations.slice(before),
-				skipped: result.content[0].value === 'The user chose to skip the tool call, they want to proceed without running it',
+				skipped: result.content[0].value === 'The user chose to skip the tool call, they want to proceed without running it'
 			});
 		}
 
-		assert.deepStrictEqual(results, cases.map(({ url, destinations }) => ({
-			url,
-			destinations,
-			skipped: destinations.length === 0,
-		})));
+		assert.deepStrictEqual(
+			results,
+			cases.map(({ url, destinations }) => ({
+				url,
+				destinations,
+				skipped: destinations.length === 0
+			}))
+		);
 	});
 
 	test('autopilot permission level bypasses global auto-approve check', async () => {
@@ -2006,15 +2224,11 @@ suite('LanguageModelToolsService', () => {
 		const sessionId = 'test-autopilot';
 		stubGetSession(testChatService, sessionId, {
 			requestId: 'req1',
-			modeInfo: { permissionLevel: ChatPermissionLevel.Autopilot },
+			modeInfo: { permissionLevel: ChatPermissionLevel.Autopilot }
 		});
 
 		// Tool should be auto-approved even though global auto-approve is off
-		const result = await testService.invokeTool(
-			tool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result = await testService.invokeTool(tool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(result.content[0].value, 'autopilot approved');
 	});
 
@@ -2037,8 +2251,8 @@ suite('LanguageModelToolsService', () => {
 			sessionResource: LocalChatSessionUri.forSession(sessionId),
 			getRequests: () => [
 				{ id: 'req-old', modelId: 'test-model', modeInfo: undefined },
-				{ id: 'req-autopilot', modelId: 'test-model', modeInfo: { permissionLevel: ChatPermissionLevel.Autopilot } },
-			],
+				{ id: 'req-autopilot', modelId: 'test-model', modeInfo: { permissionLevel: ChatPermissionLevel.Autopilot } }
+			]
 		} as ChatModel;
 		testChatService.addSession(fakeModel);
 
@@ -2062,15 +2276,15 @@ suite('LanguageModelToolsService', () => {
 			prepareToolInvocation: async () => ({
 				confirmationMessages: {
 					title: 'Run shell command?',
-					message: 'echo hello',
+					message: 'echo hello'
 				},
 				toolSpecificData: {
 					kind: 'terminal' as const,
 					terminalToolSessionId: 'test',
 					terminalCommandId: 'cmd-1',
 					commandLine: { original: 'echo hello' },
-					language: 'sh',
-				},
+					language: 'sh'
+				}
 			}),
 			invoke: async () => ({ content: [{ kind: 'text', value: 'terminal executed' }] })
 		});
@@ -2078,7 +2292,7 @@ suite('LanguageModelToolsService', () => {
 		const sessionId = 'test-autopilot-terminal';
 		stubGetSession(testChatService, sessionId, {
 			requestId: 'req1',
-			modeInfo: { permissionLevel: ChatPermissionLevel.Autopilot },
+			modeInfo: { permissionLevel: ChatPermissionLevel.Autopilot }
 		});
 
 		// Terminal tool should be auto-approved by autopilot even without terminal auto-approve enabled
@@ -2104,9 +2318,9 @@ suite('LanguageModelToolsService', () => {
 				invoked: t.wasInvoked(),
 				assessCalls: setup.riskAssessmentService.assessCalls.length,
 				mentionsRisk: String(result.content[0].value).includes('Deletes source files irreversibly.'),
-				confirmation: capture.invocation && IChatToolInvocation.executionConfirmedOrDenied(capture.invocation.toJSON()),
+				confirmation: capture.invocation && IChatToolInvocation.executionConfirmedOrDenied(capture.invocation.toJSON())
 			},
-			{ invoked: false, assessCalls: 1, mentionsRisk: true, confirmation: { type: ToolConfirmKind.Skipped, source: 'riskAssessment' } },
+			{ invoked: false, assessCalls: 1, mentionsRisk: true, confirmation: { type: ToolConfirmKind.Skipped, source: 'riskAssessment' } }
 		);
 	});
 
@@ -2120,7 +2334,7 @@ suite('LanguageModelToolsService', () => {
 
 		assert.deepStrictEqual(
 			{ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length, value: result.content[0].value },
-			{ invoked: true, assessCalls: 1, value: 'ran' },
+			{ invoked: true, assessCalls: 1, value: 'ran' }
 		);
 	});
 
@@ -2134,7 +2348,7 @@ suite('LanguageModelToolsService', () => {
 
 		assert.deepStrictEqual(
 			{ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length, value: result.content[0].value },
-			{ invoked: true, assessCalls: 1, value: 'ran' },
+			{ invoked: true, assessCalls: 1, value: 'ran' }
 		);
 	});
 
@@ -2148,7 +2362,7 @@ suite('LanguageModelToolsService', () => {
 
 		assert.deepStrictEqual(
 			{ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length, value: result.content[0].value },
-			{ invoked: true, assessCalls: 1, value: 'ran' },
+			{ invoked: true, assessCalls: 1, value: 'ran' }
 		);
 	});
 
@@ -2160,10 +2374,7 @@ suite('LanguageModelToolsService', () => {
 
 		const result = await t.invoke();
 
-		assert.deepStrictEqual(
-			{ invoked: t.wasInvoked(), value: result.content[0].value },
-			{ invoked: true, value: 'ran' },
-		);
+		assert.deepStrictEqual({ invoked: t.wasInvoked(), value: result.content[0].value }, { invoked: true, value: 'ran' });
 	});
 
 	test('autopilot risk gate does not assess tool calls that have no confirmation', async () => {
@@ -2176,7 +2387,7 @@ suite('LanguageModelToolsService', () => {
 
 		assert.deepStrictEqual(
 			{ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length, value: result.content[0].value },
-			{ invoked: true, assessCalls: 0, value: 'ran' },
+			{ invoked: true, assessCalls: 0, value: 'ran' }
 		);
 	});
 
@@ -2194,9 +2405,9 @@ suite('LanguageModelToolsService', () => {
 			{
 				invoked: t.wasInvoked(),
 				assessCalls: setup.riskAssessmentService.assessCalls.length,
-				isRiskMessage: String(result.content[0].value).startsWith('Autopilot skipped this tool call'),
+				isRiskMessage: String(result.content[0].value).startsWith('Autopilot skipped this tool call')
 			},
-			{ invoked: false, assessCalls: 1, isRiskMessage: true },
+			{ invoked: false, assessCalls: 1, isRiskMessage: true }
 		);
 	});
 
@@ -2211,7 +2422,7 @@ suite('LanguageModelToolsService', () => {
 
 		assert.deepStrictEqual(
 			{ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length, value: result.content[0].value },
-			{ invoked: true, assessCalls: 1, value: 'ran' },
+			{ invoked: true, assessCalls: 1, value: 'ran' }
 		);
 	});
 
@@ -2230,9 +2441,9 @@ suite('LanguageModelToolsService', () => {
 			{
 				invoked: t.wasInvoked(),
 				assessCalls: setup.riskAssessmentService.assessCalls.length,
-				isRiskMessage: String(result.content[0].value).startsWith('Autopilot skipped this tool call'),
+				isRiskMessage: String(result.content[0].value).startsWith('Autopilot skipped this tool call')
 			},
-			{ invoked: false, assessCalls: 1, isRiskMessage: true },
+			{ invoked: false, assessCalls: 1, isRiskMessage: true }
 		);
 	});
 
@@ -2247,7 +2458,7 @@ suite('LanguageModelToolsService', () => {
 
 		assert.deepStrictEqual(
 			{ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length, value: result.content[0].value },
-			{ invoked: true, assessCalls: 1, value: 'ran' },
+			{ invoked: true, assessCalls: 1, value: 'ran' }
 		);
 	});
 
@@ -2261,7 +2472,7 @@ suite('LanguageModelToolsService', () => {
 
 		assert.deepStrictEqual(
 			{ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length, value: result.content[0].value },
-			{ invoked: true, assessCalls: 0, value: 'ran' },
+			{ invoked: true, assessCalls: 0, value: 'ran' }
 		);
 	});
 
@@ -2275,7 +2486,7 @@ suite('LanguageModelToolsService', () => {
 
 		assert.deepStrictEqual(
 			{ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length, value: result.content[0].value },
-			{ invoked: true, assessCalls: 0, value: 'ran' },
+			{ invoked: true, assessCalls: 0, value: 'ran' }
 		);
 	});
 
@@ -2294,9 +2505,9 @@ suite('LanguageModelToolsService', () => {
 			{
 				invoked: t.wasInvoked(),
 				assessCalls: setup.riskAssessmentService.assessCalls.length,
-				isRiskMessage: String(result.content[0].value).startsWith('Autopilot skipped this tool call'),
+				isRiskMessage: String(result.content[0].value).startsWith('Autopilot skipped this tool call')
 			},
-			{ invoked: false, assessCalls: 1, isRiskMessage: true },
+			{ invoked: false, assessCalls: 1, isRiskMessage: true }
 		);
 	});
 
@@ -2314,9 +2525,9 @@ suite('LanguageModelToolsService', () => {
 				invoked: t.wasInvoked(),
 				assessCalls: setup.riskAssessmentService.assessCalls.length,
 				isRiskMessage: String(result.content[0].value).startsWith('Autopilot skipped this tool call'),
-				isUserSkipMessage: String(result.content[0].value).includes('The user chose to skip'),
+				isUserSkipMessage: String(result.content[0].value).includes('The user chose to skip')
 			},
-			{ invoked: false, assessCalls: 1, isRiskMessage: true, isUserSkipMessage: false },
+			{ invoked: false, assessCalls: 1, isRiskMessage: true, isUserSkipMessage: false }
 		);
 	});
 
@@ -2331,11 +2542,11 @@ suite('LanguageModelToolsService', () => {
 		const cts = store.add(new CancellationTokenSource());
 		setup.riskAssessmentService.onAssess = () => cts.cancel();
 
-		await assert.rejects(() => t.invoke(cts.token), err => isCancellationError(err));
-		assert.deepStrictEqual(
-			{ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length },
-			{ invoked: false, assessCalls: 1 },
+		await assert.rejects(
+			() => t.invoke(cts.token),
+			err => isCancellationError(err)
 		);
+		assert.deepStrictEqual({ invoked: t.wasInvoked(), assessCalls: setup.riskAssessmentService.assessCalls.length }, { invoked: false, assessCalls: 1 });
 	});
 
 	test('autopilot risk gate surfaces an info note to the user when it skips a high-risk tool', async () => {
@@ -2347,7 +2558,9 @@ suite('LanguageModelToolsService', () => {
 		// The tool invocation part hides itself after completion, so the reason is surfaced
 		// as a separate info note appended to the response stream.
 		const progresses: IChatProgress[] = [];
-		setup.chatService.appendProgress = (_request, progress) => { progresses.push(progress); };
+		setup.chatService.appendProgress = (_request, progress) => {
+			progresses.push(progress);
+		};
 
 		await t.invoke();
 
@@ -2355,9 +2568,9 @@ suite('LanguageModelToolsService', () => {
 		assert.deepStrictEqual(
 			{
 				hasInfo: !!info,
-				mentionsRisk: !!info && info.content.value.includes('Deletes source files irreversibly.'),
+				mentionsRisk: !!info && info.content.value.includes('Deletes source files irreversibly.')
 			},
-			{ hasInfo: true, mentionsRisk: true },
+			{ hasInfo: true, mentionsRisk: true }
 		);
 	});
 
@@ -2372,15 +2585,15 @@ suite('LanguageModelToolsService', () => {
 			prepareToolInvocation: async () => ({
 				confirmationMessages: {
 					title: 'Run shell command?',
-					message: 'ls -la',
+					message: 'ls -la'
 				},
 				toolSpecificData: {
 					kind: 'terminal' as const,
 					terminalToolSessionId: 'test',
 					terminalCommandId: 'cmd-2',
 					commandLine: { original: 'ls -la' },
-					language: 'sh',
-				},
+					language: 'sh'
+				}
 			}),
 			invoke: async () => ({ content: [{ kind: 'text', value: 'bypass executed' }] })
 		});
@@ -2388,7 +2601,7 @@ suite('LanguageModelToolsService', () => {
 		const sessionId = 'test-bypass-terminal';
 		stubGetSession(testChatService, sessionId, {
 			requestId: 'req1',
-			modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove },
+			modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove }
 		});
 
 		const result = await testService.invokeTool(
@@ -2411,8 +2624,8 @@ suite('LanguageModelToolsService', () => {
 			prepareToolInvocation: async () => ({
 				confirmationMessages: {
 					title: 'Uncommitted Changes',
-					message: 'Should these changes be included?',
-				},
+					message: 'Should these changes be included?'
+				}
 			}),
 			invoke: async () => ({ content: [{ kind: 'text', value: 'confirmed' }] })
 		});
@@ -2429,7 +2642,7 @@ suite('LanguageModelToolsService', () => {
 		const fakeModel = {
 			sessionId,
 			sessionResource: cliSessionResource,
-			getRequests: () => [{ id: 'req1', modelId: 'test-model', modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } }],
+			getRequests: () => [{ id: 'req1', modelId: 'test-model', modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove } }]
 		} as ChatModel;
 		testChatService.addSession(fakeModel);
 		testChatService.appendProgress = (_request, progress) => {
@@ -2442,7 +2655,7 @@ suite('LanguageModelToolsService', () => {
 				toolId: 'vscode_get_modified_files_confirmation',
 				tokenBudget: 100,
 				parameters: { test: true },
-				context: { sessionResource: cliSessionResource },
+				context: { sessionResource: cliSessionResource }
 			},
 			async () => 0,
 			CancellationToken.None
@@ -2450,7 +2663,10 @@ suite('LanguageModelToolsService', () => {
 
 		// The tool should NOT be auto-approved for CLI sessions — it must show confirmation UI
 		const published = await waitForPublishedInvocation(capture);
-		assert.ok(published?.confirmationMessages, 'tool in toolIdsThatCannotBeAutoApproved should require confirmation for CLI sessions even with Bypass Approvals');
+		assert.ok(
+			published?.confirmationMessages,
+			'tool in toolIdsThatCannotBeAutoApproved should require confirmation for CLI sessions even with Bypass Approvals'
+		);
 
 		IChatToolInvocation.confirmWith(published, { type: ToolConfirmKind.UserAction });
 		const result = await resultPromise;
@@ -2469,8 +2685,8 @@ suite('LanguageModelToolsService', () => {
 			prepareToolInvocation: async () => ({
 				confirmationMessages: {
 					title: 'Uncommitted Changes',
-					message: 'Should these changes be included?',
-				},
+					message: 'Should these changes be included?'
+				}
 			}),
 			invoke: async () => ({ content: [{ kind: 'text', value: 'auto approved for local' }] })
 		});
@@ -2478,15 +2694,11 @@ suite('LanguageModelToolsService', () => {
 		const sessionId = 'test-bypass-local-auto-confirm';
 		stubGetSession(testChatService, sessionId, {
 			requestId: 'req1',
-			modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove },
+			modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove }
 		});
 
 		// For local sessions, Bypass Approvals should auto-approve even these tools
-		const result = await testService.invokeTool(
-			tool.makeDto({ test: true }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result = await testService.invokeTool(tool.makeDto({ test: true }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(result.content[0].value, 'auto approved for local');
 	});
 
@@ -2497,8 +2709,8 @@ suite('LanguageModelToolsService', () => {
 				confirmationMessages: {
 					title: 'Create and run task?',
 					message: 'This writes tasks.json and runs the task.',
-					allowAutoConfirm: false,
-				},
+					allowAutoConfirm: false
+				}
 			}),
 			invoke: async () => ({ content: [{ kind: 'text', value: 'confirmed' }] })
 		});
@@ -2508,25 +2720,24 @@ suite('LanguageModelToolsService', () => {
 		stubGetSession(testChatService, sessionId, {
 			requestId: 'req1',
 			modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove },
-			capture,
+			capture
 		});
 
 		const dto = tool.makeDto({ task: { label: 'build', command: 'npm run build' } }, { sessionId });
 		dto.preApproved = { type: ToolConfirmKind.ConfirmationNotNeeded, reason: 'pre-approved by caller' };
-		const resultPromise = testService.invokeTool(
-			dto,
-			async () => 0,
-			CancellationToken.None
-		);
+		const resultPromise = testService.invokeTool(dto, async () => 0, CancellationToken.None);
 		const published = await waitForPublishedInvocation(capture);
 
-		assert.deepStrictEqual({
-			state: published.state.get().type,
-			allowAutoConfirm: published.confirmationMessages?.allowAutoConfirm,
-		}, {
-			state: IChatToolInvocation.StateKind.WaitingForConfirmation,
-			allowAutoConfirm: false,
-		});
+		assert.deepStrictEqual(
+			{
+				state: published.state.get().type,
+				allowAutoConfirm: published.confirmationMessages?.allowAutoConfirm
+			},
+			{
+				state: IChatToolInvocation.StateKind.WaitingForConfirmation,
+				allowAutoConfirm: false
+			}
+		);
 
 		IChatToolInvocation.confirmWith(published, { type: ToolConfirmKind.UserAction });
 		await resultPromise;
@@ -2536,7 +2747,7 @@ suite('LanguageModelToolsService', () => {
 		const { service: testService, chatService: testChatService } = createTestToolsService(store);
 		const tool = registerToolForTest(testService, store, TerminalToolId.CreateAndRunTask, {
 			prepareToolInvocation: async () => ({
-				invocationMessage: 'Task already exists.',
+				invocationMessage: 'Task already exists.'
 			}),
 			invoke: async () => ({ content: [{ kind: 'text', value: 'Task already exists.' }] })
 		});
@@ -2544,7 +2755,7 @@ suite('LanguageModelToolsService', () => {
 		const sessionId = 'test-create-task-rejection';
 		stubGetSession(testChatService, sessionId, {
 			requestId: 'req1',
-			modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove },
+			modeInfo: { permissionLevel: ChatPermissionLevel.AutoApprove }
 		});
 
 		const result = await testService.invokeTool(
@@ -2574,11 +2785,7 @@ suite('LanguageModelToolsService', () => {
 		stubGetSession(testChatService, sessionId, { requestId: 'req1' });
 
 		// Tool should be auto-approved (global config = true)
-		const result = await testService.invokeTool(
-			autoTool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result = await testService.invokeTool(autoTool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(result.content[0].value, 'auto approved');
 	});
 
@@ -2603,11 +2810,7 @@ suite('LanguageModelToolsService', () => {
 		stubGetSession(testChatService, sessionId, { requestId: 'req1' });
 
 		// Approved tool should auto-approve
-		const approvedResult = await testService.invokeTool(
-			approvedTool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const approvedResult = await testService.invokeTool(approvedTool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(approvedResult.content[0].value, 'approved');
 
 		// Test that non-specified tools require confirmation (default behavior)
@@ -2643,31 +2846,39 @@ suite('LanguageModelToolsService', () => {
 		});
 
 		// Tool explicitly marked as eligible (using toolReferenceName) - no confirmation needed
-		const eligibleTool = registerToolForTest(testService, store, 'eligibleTool', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'eligible tool ran' }] })
-		}, {
-			toolReferenceName: 'eligibleToolRef'
-		});
+		const eligibleTool = registerToolForTest(
+			testService,
+			store,
+			'eligibleTool',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'eligible tool ran' }] })
+			},
+			{
+				toolReferenceName: 'eligibleToolRef'
+			}
+		);
 
 		const sessionId = 'test-eligible';
 		stubGetSession(testChatService, sessionId, { requestId: 'req1' });
 
 		// Eligible tool should not get default confirmation messages injected
-		const eligibleResult = await testService.invokeTool(
-			eligibleTool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const eligibleResult = await testService.invokeTool(eligibleTool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(eligibleResult.content[0].value, 'eligible tool ran');
 
 		// Tool explicitly marked as ineligible (using toolReferenceName) - must require confirmation
-		const ineligibleTool = registerToolForTest(testService, store, 'ineligibleTool', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'ineligible requires confirmation' }] })
-		}, {
-			toolReferenceName: 'ineligibleToolRef'
-		});
+		const ineligibleTool = registerToolForTest(
+			testService,
+			store,
+			'ineligibleTool',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'ineligible requires confirmation' }] })
+			},
+			{
+				toolReferenceName: 'ineligibleToolRef'
+			}
+		);
 
 		const capture: { invocation?: any } = {};
 		stubGetSession(testChatService, sessionId + '2', { requestId: 'req2', capture });
@@ -2686,18 +2897,20 @@ suite('LanguageModelToolsService', () => {
 		assert.strictEqual(ineligibleResult.content[0].value, 'ineligible requires confirmation');
 
 		// Tool not specified should default to eligible - no confirmation needed
-		const unspecifiedTool = registerToolForTest(testService, store, 'unspecifiedTool', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'unspecified defaults to eligible' }] })
-		}, {
-			toolReferenceName: 'unspecifiedToolRef'
-		});
-
-		const unspecifiedResult = await testService.invokeTool(
-			unspecifiedTool.makeDto({ test: 3 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
+		const unspecifiedTool = registerToolForTest(
+			testService,
+			store,
+			'unspecifiedTool',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'unspecified defaults to eligible' }] })
+			},
+			{
+				toolReferenceName: 'unspecifiedToolRef'
+			}
 		);
+
+		const unspecifiedResult = await testService.invokeTool(unspecifiedTool.makeDto({ test: 3 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(unspecifiedResult.content[0].value, 'unspecified defaults to eligible');
 	});
 
@@ -2709,19 +2922,15 @@ suite('LanguageModelToolsService', () => {
 				confirmationMessages: {
 					title: 'Confirm this action?',
 					message: 'This tool requires confirmation',
-					allowAutoConfirm: true,
-				},
+					allowAutoConfirm: true
+				}
 			}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'approved once' }] }),
+			invoke: async () => ({ content: [{ kind: 'text', value: 'approved once' }] })
 		});
 		const capture: { invocation?: any } = {};
 		stubGetSession(testChatService, 'policy-restricted-session', { capture });
 
-		const invocation = testService.invokeTool(
-			tool.makeDto({}, { sessionId: 'policy-restricted-session' }),
-			async () => 0,
-			CancellationToken.None,
-		);
+		const invocation = testService.invokeTool(tool.makeDto({}, { sessionId: 'policy-restricted-session' }), async () => 0, CancellationToken.None);
 		const published = await waitForPublishedInvocation(capture);
 		assert.strictEqual(published.confirmationMessages?.allowAutoConfirm, false);
 
@@ -2739,22 +2948,24 @@ suite('LanguageModelToolsService', () => {
 			alwaysDisplayInputOutput: true
 		};
 
-		const tool = registerToolForTest(service, store, toolData.id, {
-			prepareToolInvocation: async () => ({}),
-			invoke: async (invocation) => ({
-				content: [
-					{ kind: 'text', value: 'Text result' },
-					{ kind: 'data', value: { data: VSBuffer.fromByteArray([1, 2, 3]), mimeType: 'application/octet-stream' } }
-				]
-			})
-		}, toolData);
+		const tool = registerToolForTest(
+			service,
+			store,
+			toolData.id,
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async invocation => ({
+					content: [
+						{ kind: 'text', value: 'Text result' },
+						{ kind: 'data', value: { data: VSBuffer.fromByteArray([1, 2, 3]), mimeType: 'application/octet-stream' } }
+					]
+				})
+			},
+			toolData
+		);
 
 		const input = { a: 1, b: 'test', c: [1, 2, 3] };
-		const result = await service.invokeTool(
-			tool.makeDto(input),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result = await service.invokeTool(tool.makeDto(input), async () => 0, CancellationToken.None);
 
 		// Should have tool result details because alwaysDisplayInputOutput = true
 		assert.ok(result.toolResultDetails, 'should have toolResultDetails');
@@ -2797,11 +3008,7 @@ suite('LanguageModelToolsService', () => {
 		const sessionId = 'telemetry-test';
 		stubGetSession(testChatService, sessionId, { requestId: 'req1' });
 
-		await testService.invokeTool(
-			successTool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		await testService.invokeTool(successTool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 
 		// Check success telemetry
 		const successEvents = testTelemetryService.events.filter(e => e.eventName === 'languageModelToolInvoked');
@@ -2813,19 +3020,23 @@ suite('LanguageModelToolsService', () => {
 		testTelemetryService.reset();
 
 		// Test error telemetry
-		const errorTool = registerToolForTest(testService, store, 'mcp_private_errorTool', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => { throw new Error('Tool error'); }
-		}, { source: { type: 'mcp', collectionId: 'collection', definitionId: 'server', label: 'Private', serverLabel: undefined, instructions: undefined } });
+		const errorTool = registerToolForTest(
+			testService,
+			store,
+			'mcp_private_errorTool',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => {
+					throw new Error('Tool error');
+				}
+			},
+			{ source: { type: 'mcp', collectionId: 'collection', definitionId: 'server', label: 'Private', serverLabel: undefined, instructions: undefined } }
+		);
 
 		stubGetSession(testChatService, sessionId + '2', { requestId: 'req2' });
 
 		try {
-			await testService.invokeTool(
-				errorTool.makeDto({ test: 2 }, { sessionId: sessionId + '2' }),
-				async () => 0,
-				CancellationToken.None
-			);
+			await testService.invokeTool(errorTool.makeDto({ test: 2 }, { sessionId: sessionId + '2' }), async () => 0, CancellationToken.None);
 			assert.fail('Should have thrown');
 		} catch (err) {
 			// Expected
@@ -2836,12 +3047,15 @@ suite('LanguageModelToolsService', () => {
 		assert.strictEqual(errorEvents.length, 1, 'should have error telemetry event');
 		assert.strictEqual(errorEvents[0].data.result, 'error');
 		const hashedId = 'sha256:9daf7b7816df8fa2044126a522867d8ba2dcad5ca41894dde4022449977ee0de';
-		assert.deepStrictEqual(testTelemetryService.events
-			.filter(e => e.eventName === 'chat.toolApproval' || e.eventName === 'languageModelToolInvoked')
-			.map(e => [e.eventName, e.data.toolId]), [
-			['chat.toolApproval', hashedId],
-			['languageModelToolInvoked', hashedId],
-		]);
+		assert.deepStrictEqual(
+			testTelemetryService.events
+				.filter(e => e.eventName === 'chat.toolApproval' || e.eventName === 'languageModelToolInvoked')
+				.map(e => [e.eventName, e.data.toolId]),
+			[
+				['chat.toolApproval', hashedId],
+				['languageModelToolInvoked', hashedId]
+			]
+		);
 	});
 
 	test('a telemetry digest failure preserves the tool result and the original tool error', async () => {
@@ -2852,24 +3066,40 @@ suite('LanguageModelToolsService', () => {
 				protected override async hashToolId(): Promise<string> {
 					throw new Error('Digest unavailable');
 				}
-			},
+			}
 		});
 		const source: ToolDataSource = { type: 'extension', label: 'Fixture', extensionId: new ExtensionIdentifier('test.fixture') };
 		const result: IToolResult = { content: [{ kind: 'text', value: 'ok' }] };
 		const error = new Error('Tool failed');
 		const success = registerToolForTest(service, store, 'private_success', { invoke: async () => result }, { source });
-		const failure = registerToolForTest(service, store, 'private_failure', { invoke: async () => { throw error; } }, { source });
+		const failure = registerToolForTest(
+			service,
+			store,
+			'private_failure',
+			{
+				invoke: async () => {
+					throw error;
+				}
+			},
+			{ source }
+		);
 		const sessionId = 'digest-failure';
 		stubGetSession(chatService, sessionId);
 
 		assert.strictEqual(await service.invokeTool(success.makeDto({}, { sessionId }), async () => 0, CancellationToken.None), result);
-		await assert.rejects(service.invokeTool(failure.makeDto({}, { sessionId }), async () => 0, CancellationToken.None), err => err === error);
-		assert.deepStrictEqual(telemetryService.events.map(e => [e.eventName, e.data.toolId, e.data.result]), [
-			['chat.toolApproval', 'redacted', undefined],
-			['languageModelToolInvoked', 'redacted', 'success'],
-			['chat.toolApproval', 'redacted', undefined],
-			['languageModelToolInvoked', 'redacted', 'error'],
-		]);
+		await assert.rejects(
+			service.invokeTool(failure.makeDto({}, { sessionId }), async () => 0, CancellationToken.None),
+			err => err === error
+		);
+		assert.deepStrictEqual(
+			telemetryService.events.map(e => [e.eventName, e.data.toolId, e.data.result]),
+			[
+				['chat.toolApproval', 'redacted', undefined],
+				['languageModelToolInvoked', 'redacted', 'success'],
+				['chat.toolApproval', 'redacted', undefined],
+				['languageModelToolInvoked', 'redacted', 'error']
+			]
+		);
 	});
 
 	test('call tracking and cleanup', async () => {
@@ -2898,14 +3128,19 @@ suite('LanguageModelToolsService', () => {
 		testConfigService1.setUserConfiguration('chat.tools.global.autoApprove', false);
 		testConfigService1.setUserConfiguration('accessibility.signals.chatUserActionRequired', { sound: 'on', announcement: 'off' });
 
-		const testAccessibilityService1 = new class extends TestAccessibilityService {
-			override isScreenReaderOptimized(): boolean { return false; }
-		}();
+		const testAccessibilityService1 = new (class extends TestAccessibilityService {
+			override isScreenReaderOptimized(): boolean {
+				return false;
+			}
+		})();
 
-		const instaService1 = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(testConfigService1)),
-			configurationService: () => testConfigService1
-		}, store);
+		const instaService1 = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(testConfigService1)),
+				configurationService: () => testConfigService1
+			},
+			store
+		);
 		instaService1.stub(IChatService, chatService);
 		instaService1.stub(IAccessibilityService, testAccessibilityService1);
 		instaService1.stub(IAccessibilitySignalService, testAccessibilitySignalService as unknown as IAccessibilitySignalService);
@@ -2940,14 +3175,19 @@ suite('LanguageModelToolsService', () => {
 		testConfigService2.setUserConfiguration('chat.tools.global.autoApprove', false);
 		testConfigService2.setUserConfiguration('accessibility.signals.chatUserActionRequired', { sound: 'auto', announcement: 'auto' });
 
-		const testAccessibilityService2 = new class extends TestAccessibilityService {
-			override isScreenReaderOptimized(): boolean { return true; }
-		}();
+		const testAccessibilityService2 = new (class extends TestAccessibilityService {
+			override isScreenReaderOptimized(): boolean {
+				return true;
+			}
+		})();
 
-		const instaService2 = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(testConfigService2)),
-			configurationService: () => testConfigService2
-		}, store);
+		const instaService2 = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(testConfigService2)),
+				configurationService: () => testConfigService2
+			},
+			store
+		);
 		instaService2.stub(IChatService, chatService);
 		instaService2.stub(IAccessibilityService, testAccessibilityService2);
 		instaService2.stub(IAccessibilitySignalService, testAccessibilitySignalService as unknown as IAccessibilitySignalService);
@@ -2983,14 +3223,19 @@ suite('LanguageModelToolsService', () => {
 		testConfigService3.setUserConfiguration('chat.tools.global.autoApprove', false);
 		testConfigService3.setUserConfiguration('accessibility.signals.chatUserActionRequired', { sound: 'off', announcement: 'off' });
 
-		const testAccessibilityService3 = new class extends TestAccessibilityService {
-			override isScreenReaderOptimized(): boolean { return true; }
-		}();
+		const testAccessibilityService3 = new (class extends TestAccessibilityService {
+			override isScreenReaderOptimized(): boolean {
+				return true;
+			}
+		})();
 
-		const instaService3 = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(testConfigService3)),
-			configurationService: () => testConfigService3
-		}, store);
+		const instaService3 = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(testConfigService3)),
+				configurationService: () => testConfigService3
+			},
+			store
+		);
 		instaService3.stub(IChatService, chatService);
 		instaService3.stub(IAccessibilityService, testAccessibilityService3);
 		instaService3.stub(IAccessibilitySignalService, testAccessibilitySignalService as unknown as IAccessibilitySignalService);
@@ -3018,12 +3263,9 @@ suite('LanguageModelToolsService', () => {
 	});
 
 	test('createToolSet and getToolSet', () => {
-		const toolSet = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'testToolSetId',
-			'testToolSetName',
-			{ icon: undefined, description: 'Test tool set' }
-		));
+		const toolSet = store.add(
+			service.createToolSet(ToolDataSource.Internal, 'testToolSetId', 'testToolSetName', { icon: undefined, description: 'Test tool set' })
+		);
 
 		// Should be able to retrieve by ID
 		const retrieved = service.getToolSet('testToolSetId');
@@ -3040,17 +3282,9 @@ suite('LanguageModelToolsService', () => {
 	});
 
 	test('getToolSetByName', () => {
-		store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'toolSet1',
-			'refName1'
-		));
+		store.add(service.createToolSet(ToolDataSource.Internal, 'toolSet1', 'refName1'));
 
-		store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'toolSet2',
-			'refName2'
-		));
+		store.add(service.createToolSet(ToolDataSource.Internal, 'toolSet2', 'refName2'));
 
 		// Should find by reference name
 		assert.strictEqual(service.getToolSetByName('refName1')?.id, 'toolSet1');
@@ -3068,14 +3302,14 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Disabled Tool',
 			displayName: 'Disabled Tool',
 			source: ToolDataSource.Internal,
-			when: ContextKeyEqualsExpr.create('testKey', true), // Will be disabled since testKey is false
+			when: ContextKeyEqualsExpr.create('testKey', true) // Will be disabled since testKey is false
 		};
 
 		const enabledTool: IToolData = {
 			id: 'enabledTool',
 			modelDescription: 'Enabled Tool',
 			displayName: 'Enabled Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(service.registerToolData(disabledTool));
@@ -3094,7 +3328,7 @@ suite('LanguageModelToolsService', () => {
 			id: 'duplicateTool',
 			modelDescription: 'Duplicate Tool',
 			displayName: 'Duplicate Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		// First registration should succeed
@@ -3108,7 +3342,7 @@ suite('LanguageModelToolsService', () => {
 
 	test('tool implementation registration without data throws', () => {
 		const toolImpl: IToolImpl = {
-			invoke: async () => ({ content: [] }),
+			invoke: async () => ({ content: [] })
 		};
 
 		// Should throw when registering implementation for non-existent tool
@@ -3122,15 +3356,15 @@ suite('LanguageModelToolsService', () => {
 			id: 'testTool',
 			modelDescription: 'Test Tool',
 			displayName: 'Test Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const toolImpl1: IToolImpl = {
-			invoke: async () => ({ content: [] }),
+			invoke: async () => ({ content: [] })
 		};
 
 		const toolImpl2: IToolImpl = {
-			invoke: async () => ({ content: [] }),
+			invoke: async () => ({ content: [] })
 		};
 
 		store.add(service.registerToolData(toolData));
@@ -3148,7 +3382,7 @@ suite('LanguageModelToolsService', () => {
 			toolId: 'unknownTool',
 			tokenBudget: 100,
 			parameters: {},
-			context: undefined,
+			context: undefined
 		};
 
 		await assert.rejects(
@@ -3162,7 +3396,7 @@ suite('LanguageModelToolsService', () => {
 			id: 'extensionActivationTool',
 			modelDescription: 'Extension Tool',
 			displayName: 'Extension Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		store.add(service.registerToolData(toolData));
@@ -3172,7 +3406,7 @@ suite('LanguageModelToolsService', () => {
 			toolId: 'extensionActivationTool',
 			tokenBudget: 100,
 			parameters: {},
-			context: undefined,
+			context: undefined
 		};
 
 		// Should throw after attempting extension activation
@@ -3184,7 +3418,7 @@ suite('LanguageModelToolsService', () => {
 
 	test('invokeTool without context (non-chat scenario)', async () => {
 		const tool = registerToolForTest(service, store, 'nonChatTool', {
-			invoke: async (invocation) => {
+			invoke: async invocation => {
 				assert.strictEqual(invocation.context, undefined);
 				return { content: [{ kind: 'text', value: 'non-chat result' }] };
 			}
@@ -3211,10 +3445,7 @@ suite('LanguageModelToolsService', () => {
 			threwError = true;
 			// Verify it's one of the expected error types
 			assert.ok(
-				err instanceof Error && (
-					err.message.includes('Tool called for unknown chat session') ||
-					err.message.includes('getRequests is not a function')
-				),
+				err instanceof Error && (err.message.includes('Tool called for unknown chat session') || err.message.includes('getRequests is not a function')),
 				`Unexpected error: ${err.message}`
 			);
 		}
@@ -3230,18 +3461,22 @@ suite('LanguageModelToolsService', () => {
 			alwaysDisplayInputOutput: true
 		};
 
-		const tool = registerToolForTest(service, store, toolData.id, {
-			invoke: async () => { throw new Error('Tool execution failed'); }
-		}, toolData);
+		const tool = registerToolForTest(
+			service,
+			store,
+			toolData.id,
+			{
+				invoke: async () => {
+					throw new Error('Tool execution failed');
+				}
+			},
+			toolData
+		);
 
 		const input = { param: 'testValue' };
 
 		try {
-			await service.invokeTool(
-				tool.makeDto(input),
-				async () => 0,
-				CancellationToken.None
-			);
+			await service.invokeTool(tool.makeDto(input), async () => 0, CancellationToken.None);
 			assert.fail('Should have thrown');
 		} catch (err: any) {
 			// The error should bubble up, but we need to check if toolResultError is set
@@ -3264,7 +3499,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Context Tool',
 			displayName: 'Context Tool',
 			source: ToolDataSource.Internal,
-			when: ContextKeyEqualsExpr.create('dynamicKey', true),
+			when: ContextKeyEqualsExpr.create('dynamicKey', true)
 		};
 
 		store.add(service.registerToolData(toolData));
@@ -3301,17 +3536,33 @@ suite('LanguageModelToolsService', () => {
 
 	test('toToolAndToolSetEnablementMap with MCP toolset enables contained tools', () => {
 		// Create MCP toolset
-		const mcpToolSet = store.add(service.createToolSet(
-			{ type: 'mcp', label: 'testServer', serverLabel: 'testServer', instructions: undefined, collectionId: 'testCollection', definitionId: 'testDef' },
-			'mcpSet',
-			'mcpSetRef'
-		));
+		const mcpToolSet = store.add(
+			service.createToolSet(
+				{
+					type: 'mcp',
+					label: 'testServer',
+					serverLabel: 'testServer',
+					instructions: undefined,
+					collectionId: 'testCollection',
+					definitionId: 'testDef'
+				},
+				'mcpSet',
+				'mcpSetRef'
+			)
+		);
 
 		const mcpTool: IToolData = {
 			id: 'mcpTool',
 			modelDescription: 'MCP Tool',
 			displayName: 'MCP Tool',
-			source: { type: 'mcp', label: 'testServer', serverLabel: 'testServer', instructions: undefined, collectionId: 'testCollection', definitionId: 'testDef' },
+			source: {
+				type: 'mcp',
+				label: 'testServer',
+				serverLabel: 'testServer',
+				instructions: undefined,
+				collectionId: 'testCollection',
+				definitionId: 'testDef'
+			},
 			canBeReferencedInPrompt: true,
 			toolReferenceName: 'mcpToolRef'
 		};
@@ -3341,7 +3592,6 @@ suite('LanguageModelToolsService', () => {
 			const fullReferenceNames = service.toFullReferenceNames(result);
 			assert.deepStrictEqual(fullReferenceNames.sort(), enabledNames.sort(), 'toFullReferenceNames should return the original enabled names');
 		}
-
 	});
 
 	test('shouldAutoConfirm with workspace-specific tool configuration', async () => {
@@ -3351,20 +3601,22 @@ suite('LanguageModelToolsService', () => {
 			}
 		});
 
-		const workspaceTool = registerToolForTest(testService, store, 'workspaceTool', {
-			prepareToolInvocation: async () => ({ confirmationMessages: { title: 'Test', message: 'Workspace tool' } }),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'workspace result' }] })
-		}, { runsInWorkspace: true });
+		const workspaceTool = registerToolForTest(
+			testService,
+			store,
+			'workspaceTool',
+			{
+				prepareToolInvocation: async () => ({ confirmationMessages: { title: 'Test', message: 'Workspace tool' } }),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'workspace result' }] })
+			},
+			{ runsInWorkspace: true }
+		);
 
 		const sessionId = 'workspace-test';
 		stubGetSession(testChatService, sessionId, { requestId: 'req1' });
 
 		// Should auto-approve based on user configuration
-		const result = await testService.invokeTool(
-			workspaceTool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result = await testService.invokeTool(workspaceTool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(result.content[0].value, 'workspace result');
 	});
 
@@ -3422,7 +3674,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Open browser',
 			displayName: 'Open Integrated Browser',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(toolWithLegacy));
 		store.add(service.vscodeToolSet.addTool(toolWithLegacy));
@@ -3456,7 +3708,6 @@ suite('LanguageModelToolsService', () => {
 		assert.ok(mcpTool);
 		assert.strictEqual(mcpTool.id, 'mcpTool1');
 
-
 		const mcpToolSet = service.getToolByFullReferenceName('mcpToolSetRefName/*');
 		assert.ok(mcpToolSet);
 		assert.strictEqual(mcpToolSet.id, 'mcpToolSet');
@@ -3469,7 +3720,6 @@ suite('LanguageModelToolsService', () => {
 		const toolInSet = service.getToolByFullReferenceName('internalToolSetRefName');
 		assert.ok(toolInSet);
 		assert.strictEqual(toolInSet!.id, 'internalToolSet');
-
 	});
 
 	test('eligibleForAutoApproval setting can be configured via policy', async () => {
@@ -3486,40 +3736,44 @@ suite('LanguageModelToolsService', () => {
 		});
 
 		// Tool A is eligible (true in policy)
-		const toolA = registerToolForTest(testService, store, 'toolA', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'toolA executed' }] })
-		}, {
-			toolReferenceName: 'toolA'
-		});
+		const toolA = registerToolForTest(
+			testService,
+			store,
+			'toolA',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'toolA executed' }] })
+			},
+			{
+				toolReferenceName: 'toolA'
+			}
+		);
 
 		// Tool B is ineligible (false in policy)
-		const toolB = registerToolForTest(testService, store, 'toolB', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'toolB executed' }] })
-		}, {
-			toolReferenceName: 'toolB'
-		});
+		const toolB = registerToolForTest(
+			testService,
+			store,
+			'toolB',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'toolB executed' }] })
+			},
+			{
+				toolReferenceName: 'toolB'
+			}
+		);
 
 		const sessionId = 'test-policy';
 		stubGetSession(testChatService, sessionId, { requestId: 'req1' });
 
 		// Tool A should execute without confirmation (eligible)
-		const resultA = await testService.invokeTool(
-			toolA.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const resultA = await testService.invokeTool(toolA.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(resultA.content[0].value, 'toolA executed');
 
 		// Tool B should require confirmation (ineligible)
 		const capture: { invocation?: any } = {};
 		stubGetSession(testChatService, sessionId + '2', { requestId: 'req2', capture });
-		const promiseB = testService.invokeTool(
-			toolB.makeDto({ test: 2 }, { sessionId: sessionId + '2' }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const promiseB = testService.invokeTool(toolB.makeDto({ test: 2 }, { sessionId: sessionId + '2' }), async () => 0, CancellationToken.None);
 		const published = await waitForPublishedInvocation(capture);
 		assert.ok(published?.confirmationMessages, 'toolB should require confirmation due to policy');
 		assert.strictEqual(published?.confirmationMessages?.allowAutoConfirm, false, 'should not allow auto confirm');
@@ -3534,29 +3788,31 @@ suite('LanguageModelToolsService', () => {
 		const { service: testService, chatService: testChatService } = createTestToolsService(store, {
 			configureServices: config => {
 				config.setUserConfiguration(ChatConfiguration.EligibleForAutoApproval, {
-					'oldToolName': true  // Using legacy name
+					'oldToolName': true // Using legacy name
 				});
 			}
 		});
 
 		// Tool has been renamed but has legacy name
-		const renamedTool = registerToolForTest(testService, store, 'renamedTool', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'tool executed via legacy name' }] })
-		}, {
-			toolReferenceName: 'newToolName',
-			legacyToolReferenceFullNames: ['oldToolName']
-		});
+		const renamedTool = registerToolForTest(
+			testService,
+			store,
+			'renamedTool',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'tool executed via legacy name' }] })
+			},
+			{
+				toolReferenceName: 'newToolName',
+				legacyToolReferenceFullNames: ['oldToolName']
+			}
+		);
 
 		const sessionId = 'test-legacy-eligible';
 		stubGetSession(testChatService, sessionId, { requestId: 'req1' });
 
 		// Tool should be eligible even though we configured the legacy name
-		const result = await testService.invokeTool(
-			renamedTool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result = await testService.invokeTool(renamedTool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(result.content[0].value, 'tool executed via legacy name');
 	});
 
@@ -3565,30 +3821,32 @@ suite('LanguageModelToolsService', () => {
 		const { service: testService, chatService: testChatService } = createTestToolsService(store, {
 			configureServices: config => {
 				config.setUserConfiguration(ChatConfiguration.EligibleForAutoApproval, {
-					'deprecatedToolName': false  // Using legacy name
+					'deprecatedToolName': false // Using legacy name
 				});
 			}
 		});
 
 		// Tool has been renamed but has legacy name
-		const renamedTool = registerToolForTest(testService, store, 'renamedTool2', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'tool requires confirmation' }] })
-		}, {
-			toolReferenceName: 'modernToolName',
-			legacyToolReferenceFullNames: ['deprecatedToolName']
-		});
+		const renamedTool = registerToolForTest(
+			testService,
+			store,
+			'renamedTool2',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'tool requires confirmation' }] })
+			},
+			{
+				toolReferenceName: 'modernToolName',
+				legacyToolReferenceFullNames: ['deprecatedToolName']
+			}
+		);
 
 		const sessionId = 'test-legacy-ineligible';
 		const capture: { invocation?: any } = {};
 		stubGetSession(testChatService, sessionId, { requestId: 'req1', capture });
 
 		// Tool should be ineligible and require confirmation
-		const promise = testService.invokeTool(
-			renamedTool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const promise = testService.invokeTool(renamedTool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		const published = await waitForPublishedInvocation(capture);
 		assert.ok(published?.confirmationMessages, 'tool should require confirmation when legacy name is ineligible');
 		assert.strictEqual(published?.confirmationMessages?.allowAutoConfirm, false, 'should not allow auto confirm');
@@ -3603,29 +3861,31 @@ suite('LanguageModelToolsService', () => {
 		const { service: testService, chatService: testChatService } = createTestToolsService(store, {
 			configureServices: config => {
 				config.setUserConfiguration(ChatConfiguration.EligibleForAutoApproval, {
-					'secondLegacyName': true  // Using the second legacy name
+					'secondLegacyName': true // Using the second legacy name
 				});
 			}
 		});
 
 		// Tool has multiple legacy names
-		const multiLegacyTool = registerToolForTest(testService, store, 'multiLegacyTool', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'multi legacy executed' }] })
-		}, {
-			toolReferenceName: 'currentToolName',
-			legacyToolReferenceFullNames: ['firstLegacyName', 'secondLegacyName', 'thirdLegacyName']
-		});
+		const multiLegacyTool = registerToolForTest(
+			testService,
+			store,
+			'multiLegacyTool',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'multi legacy executed' }] })
+			},
+			{
+				toolReferenceName: 'currentToolName',
+				legacyToolReferenceFullNames: ['firstLegacyName', 'secondLegacyName', 'thirdLegacyName']
+			}
+		);
 
 		const sessionId = 'test-multi-legacy';
 		stubGetSession(testChatService, sessionId, { requestId: 'req1' });
 
 		// Tool should be eligible via second legacy name
-		const result = await testService.invokeTool(
-			multiLegacyTool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result = await testService.invokeTool(multiLegacyTool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(result.content[0].value, 'multi legacy executed');
 	});
 
@@ -3634,30 +3894,32 @@ suite('LanguageModelToolsService', () => {
 		const { service: testService, chatService: testChatService } = createTestToolsService(store, {
 			configureServices: config => {
 				config.setUserConfiguration(ChatConfiguration.EligibleForAutoApproval, {
-					'currentName': false,      // Current name says ineligible
-					'oldName': true           // Legacy name says eligible
+					'currentName': false, // Current name says ineligible
+					'oldName': true // Legacy name says eligible
 				});
 			}
 		});
 
-		const tool = registerToolForTest(testService, store, 'precedenceTool', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'precedence test' }] })
-		}, {
-			toolReferenceName: 'currentName',
-			legacyToolReferenceFullNames: ['oldName']
-		});
+		const tool = registerToolForTest(
+			testService,
+			store,
+			'precedenceTool',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'precedence test' }] })
+			},
+			{
+				toolReferenceName: 'currentName',
+				legacyToolReferenceFullNames: ['oldName']
+			}
+		);
 
 		const sessionId = 'test-precedence';
 		const capture: { invocation?: any } = {};
 		stubGetSession(testChatService, sessionId, { requestId: 'req1', capture });
 
 		// Current name should take precedence, so tool should be ineligible
-		const promise = testService.invokeTool(
-			tool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const promise = testService.invokeTool(tool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		const published = await waitForPublishedInvocation(capture);
 		assert.ok(published?.confirmationMessages, 'current name should take precedence over legacy name');
 		assert.strictEqual(published?.confirmationMessages?.allowAutoConfirm, false, 'should not allow auto confirm');
@@ -3672,30 +3934,32 @@ suite('LanguageModelToolsService', () => {
 		const { service: testService, chatService: testChatService } = createTestToolsService(store, {
 			configureServices: config => {
 				config.setUserConfiguration(ChatConfiguration.EligibleForAutoApproval, {
-					'oldToolSet/oldToolName': false  // Legacy full reference name from old toolset
+					'oldToolSet/oldToolName': false // Legacy full reference name from old toolset
 				});
 			}
 		});
 
 		// Tool was in an old toolset but now standalone
-		const migratedTool = registerToolForTest(testService, store, 'migratedTool', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'migrated tool' }] })
-		}, {
-			toolReferenceName: 'standaloneToolName',
-			legacyToolReferenceFullNames: ['oldToolSet/oldToolName']
-		});
+		const migratedTool = registerToolForTest(
+			testService,
+			store,
+			'migratedTool',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'migrated tool' }] })
+			},
+			{
+				toolReferenceName: 'standaloneToolName',
+				legacyToolReferenceFullNames: ['oldToolSet/oldToolName']
+			}
+		);
 
 		const sessionId = 'test-fullReferenceName-legacy';
 		const capture: { invocation?: any } = {};
 		stubGetSession(testChatService, sessionId, { requestId: 'req1', capture });
 
 		// Tool should be ineligible based on legacy full reference name
-		const promise = testService.invokeTool(
-			migratedTool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const promise = testService.invokeTool(migratedTool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		const published = await waitForPublishedInvocation(capture);
 		assert.ok(published?.confirmationMessages, 'tool should be ineligible via legacy full reference name');
 		assert.strictEqual(published?.confirmationMessages?.allowAutoConfirm, false, 'should not allow auto confirm');
@@ -3710,57 +3974,67 @@ suite('LanguageModelToolsService', () => {
 		const { service: testService, chatService: testChatService } = createTestToolsService(store, {
 			configureServices: config => {
 				config.setUserConfiguration(ChatConfiguration.EligibleForAutoApproval, {
-					'modernTool': true,           // Current name
-					'legacyToolOld': false,      // Legacy name
-					'unchangedTool': true        // Tool that never changed
+					'modernTool': true, // Current name
+					'legacyToolOld': false, // Legacy name
+					'unchangedTool': true // Tool that never changed
 				});
 			}
 		});
 
 		// Modern tool with current name
-		const tool1 = registerToolForTest(testService, store, 'tool1', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'modern executed' }] })
-		}, {
-			toolReferenceName: 'modernTool'
-		});
+		const tool1 = registerToolForTest(
+			testService,
+			store,
+			'tool1',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'modern executed' }] })
+			},
+			{
+				toolReferenceName: 'modernTool'
+			}
+		);
 
 		// Renamed tool with legacy name
-		const tool2 = registerToolForTest(testService, store, 'tool2', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'legacy needs confirmation' }] })
-		}, {
-			toolReferenceName: 'legacyToolNew',
-			legacyToolReferenceFullNames: ['legacyToolOld']
-		});
+		const tool2 = registerToolForTest(
+			testService,
+			store,
+			'tool2',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'legacy needs confirmation' }] })
+			},
+			{
+				toolReferenceName: 'legacyToolNew',
+				legacyToolReferenceFullNames: ['legacyToolOld']
+			}
+		);
 
 		// Unchanged tool
-		const tool3 = registerToolForTest(testService, store, 'tool3', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'unchanged executed' }] })
-		}, {
-			toolReferenceName: 'unchangedTool'
-		});
+		const tool3 = registerToolForTest(
+			testService,
+			store,
+			'tool3',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'unchanged executed' }] })
+			},
+			{
+				toolReferenceName: 'unchangedTool'
+			}
+		);
 
 		const sessionId = 'test-mixed';
 		stubGetSession(testChatService, sessionId, { requestId: 'req1' });
 
 		// Tool 1 should be eligible (current name)
-		const result1 = await testService.invokeTool(
-			tool1.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result1 = await testService.invokeTool(tool1.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(result1.content[0].value, 'modern executed');
 
 		// Tool 2 should be ineligible (legacy name)
 		const capture2: { invocation?: any } = {};
 		stubGetSession(testChatService, sessionId + '2', { requestId: 'req2', capture: capture2 });
-		const promise2 = testService.invokeTool(
-			tool2.makeDto({ test: 2 }, { sessionId: sessionId + '2' }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const promise2 = testService.invokeTool(tool2.makeDto({ test: 2 }, { sessionId: sessionId + '2' }), async () => 0, CancellationToken.None);
 		const published2 = await waitForPublishedInvocation(capture2);
 		assert.ok(published2?.confirmationMessages, 'tool2 should require confirmation via legacy name');
 
@@ -3769,11 +4043,7 @@ suite('LanguageModelToolsService', () => {
 		assert.strictEqual(result2.content[0].value, 'legacy needs confirmation');
 
 		// Tool 3 should be eligible (unchanged)
-		const result3 = await testService.invokeTool(
-			tool3.makeDto({ test: 3 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result3 = await testService.invokeTool(tool3.makeDto({ test: 3 }, { sessionId }), async () => 0, CancellationToken.None);
 		assert.strictEqual(result3.content[0].value, 'unchanged executed');
 	});
 
@@ -3783,12 +4053,18 @@ suite('LanguageModelToolsService', () => {
 				config.setUserConfiguration(ChatConfiguration.EligibleForAutoApproval, { [CopilotConnectorToolName.Suggest]: false });
 			}
 		});
-		const tool = registerToolForTest(testService, store, CopilotConnectorToolId.Suggest, {
-			prepareToolInvocation: async () => ({ invocationMessage: 'Checking the Slack connector' }),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'not shown' }] })
-		}, {
-			toolReferenceName: CopilotConnectorToolName.Suggest
-		});
+		const tool = registerToolForTest(
+			testService,
+			store,
+			CopilotConnectorToolId.Suggest,
+			{
+				prepareToolInvocation: async () => ({ invocationMessage: 'Checking the Slack connector' }),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'not shown' }] })
+			},
+			{
+				toolReferenceName: CopilotConnectorToolName.Suggest
+			}
+		);
 		const sessionId = 'test-suggest-connector';
 		const capture: { invocation?: any } = {};
 		stubGetSession(testChatService, sessionId, { requestId: 'req1', capture });
@@ -3805,33 +4081,38 @@ suite('LanguageModelToolsService', () => {
 			'gitTools/gitCommit': true
 		});
 
-		const instaService = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(testConfigService)),
-			configurationService: () => testConfigService
-		}, store);
+		const instaService = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(testConfigService)),
+				configurationService: () => testConfigService
+			},
+			store
+		);
 		instaService.stub(IChatService, chatService);
 		instaService.stub(ILanguageModelToolsConfirmationService, new MockLanguageModelToolsConfirmationService());
 		instaService.stub(IToolResultCompressor, noopToolResultCompressor);
 		const testService = store.add(instaService.createInstance(LanguageModelToolsService));
 
-		const tool = registerToolForTest(testService, store, 'gitCommitTool', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'commit executed' }] })
-		}, {
-			toolReferenceName: 'commit',
-			legacyToolReferenceFullNames: ['gitTools/gitCommit']
-		});
+		const tool = registerToolForTest(
+			testService,
+			store,
+			'gitCommitTool',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'commit executed' }] })
+			},
+			{
+				toolReferenceName: 'commit',
+				legacyToolReferenceFullNames: ['gitTools/gitCommit']
+			}
+		);
 
 		const sessionId = 'test-extension-prefix';
 		const capture: { invocation?: any } = {};
 		stubGetSession(chatService, sessionId, { requestId: 'req1' });
 
 		// Tool should be eligible via legacy extension-prefixed name
-		const result = await testService.invokeTool(
-			tool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result = await testService.invokeTool(tool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 
 		const published = await waitForPublishedInvocation(capture);
 		assert.strictEqual(published, undefined, 'tool should not require confirmation when legacy trimmed name is eligible');
@@ -3844,34 +4125,39 @@ suite('LanguageModelToolsService', () => {
 			'gitCommit': true
 		});
 
-		const instaService = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(testConfigService)),
-			configurationService: () => testConfigService
-		}, store);
+		const instaService = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(testConfigService)),
+				configurationService: () => testConfigService
+			},
+			store
+		);
 		instaService.stub(IChatService, chatService);
 		instaService.stub(ILanguageModelToolsConfirmationService, new MockLanguageModelToolsConfirmationService());
 		instaService.stub(IToolResultCompressor, noopToolResultCompressor);
 		const testService = store.add(instaService.createInstance(LanguageModelToolsService));
 
 		// Tool that was previously namespaced under extension but is now internal
-		const tool = registerToolForTest(testService, store, 'gitCommitTool2', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'commit executed' }] })
-		}, {
-			toolReferenceName: 'commit',
-			legacyToolReferenceFullNames: ['gitTools/gitCommit']
-		});
+		const tool = registerToolForTest(
+			testService,
+			store,
+			'gitCommitTool2',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'commit executed' }] })
+			},
+			{
+				toolReferenceName: 'commit',
+				legacyToolReferenceFullNames: ['gitTools/gitCommit']
+			}
+		);
 
 		const sessionId = 'test-renamed-prefix';
 		const capture: { invocation?: any } = {};
 		stubGetSession(chatService, sessionId, { requestId: 'req1' });
 
 		// Tool should be eligible via legacy extension-prefixed name
-		const result = await testService.invokeTool(
-			tool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const result = await testService.invokeTool(tool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 
 		const published = await waitForPublishedInvocation(capture);
 		assert.strictEqual(published, undefined, 'tool should not require confirmation when legacy trimmed name is eligible');
@@ -3884,34 +4170,39 @@ suite('LanguageModelToolsService', () => {
 			'gitTools/gitCommit': false
 		});
 
-		const instaService = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(testConfigService)),
-			configurationService: () => testConfigService
-		}, store);
+		const instaService = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(testConfigService)),
+				configurationService: () => testConfigService
+			},
+			store
+		);
 		instaService.stub(IChatService, chatService);
 		instaService.stub(ILanguageModelToolsConfirmationService, new MockLanguageModelToolsConfirmationService());
 		instaService.stub(IToolResultCompressor, noopToolResultCompressor);
 		const testService = store.add(instaService.createInstance(LanguageModelToolsService));
 
 		// Tool that was previously namespaced under extension but is now internal
-		const tool = registerToolForTest(testService, store, 'gitCommitTool3', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'commit blocked' }] })
-		}, {
-			toolReferenceName: 'commit',
-			legacyToolReferenceFullNames: ['something/random', 'gitTools/bar', 'gitTools/gitCommit']
-		});
+		const tool = registerToolForTest(
+			testService,
+			store,
+			'gitCommitTool3',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'commit blocked' }] })
+			},
+			{
+				toolReferenceName: 'commit',
+				legacyToolReferenceFullNames: ['something/random', 'gitTools/bar', 'gitTools/gitCommit']
+			}
+		);
 
 		const sessionId = 'test-extension-prefix-blocked';
 		const capture: { invocation?: any } = {};
 		stubGetSession(chatService, sessionId, { requestId: 'req1', capture });
 
 		// Tool should be ineligible via legacy extension-prefixed name
-		const promise = testService.invokeTool(
-			tool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const promise = testService.invokeTool(tool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		const published = await waitForPublishedInvocation(capture);
 		assert.ok(published?.confirmationMessages, 'tool should require confirmation when legacy full name is ineligible');
 		assert.strictEqual(published?.confirmationMessages?.allowAutoConfirm, false, 'should not allow auto confirm');
@@ -3927,34 +4218,39 @@ suite('LanguageModelToolsService', () => {
 			'gitCommit': false
 		});
 
-		const instaService = workbenchInstantiationService({
-			contextKeyService: () => store.add(new ContextKeyService(testConfigService)),
-			configurationService: () => testConfigService
-		}, store);
+		const instaService = workbenchInstantiationService(
+			{
+				contextKeyService: () => store.add(new ContextKeyService(testConfigService)),
+				configurationService: () => testConfigService
+			},
+			store
+		);
 		instaService.stub(IChatService, chatService);
 		instaService.stub(ILanguageModelToolsConfirmationService, new MockLanguageModelToolsConfirmationService());
 		instaService.stub(IToolResultCompressor, noopToolResultCompressor);
 		const testService = store.add(instaService.createInstance(LanguageModelToolsService));
 
 		// Tool that was previously namespaced under extension but is now internal
-		const tool = registerToolForTest(testService, store, 'gitCommitTool4', {
-			prepareToolInvocation: async () => ({}),
-			invoke: async () => ({ content: [{ kind: 'text', value: 'commit blocked' }] })
-		}, {
-			toolReferenceName: 'commit',
-			legacyToolReferenceFullNames: ['something/random', 'gitTools/bar', 'gitTools/gitCommit']
-		});
+		const tool = registerToolForTest(
+			testService,
+			store,
+			'gitCommitTool4',
+			{
+				prepareToolInvocation: async () => ({}),
+				invoke: async () => ({ content: [{ kind: 'text', value: 'commit blocked' }] })
+			},
+			{
+				toolReferenceName: 'commit',
+				legacyToolReferenceFullNames: ['something/random', 'gitTools/bar', 'gitTools/gitCommit']
+			}
+		);
 
 		const sessionId = 'test-renamed-prefix-blocked';
 		const capture: { invocation?: any } = {};
 		stubGetSession(chatService, sessionId, { requestId: 'req1', capture });
 
 		// Tool should be ineligible via trimmed legacy name
-		const promise = testService.invokeTool(
-			tool.makeDto({ test: 1 }, { sessionId }),
-			async () => 0,
-			CancellationToken.None
-		);
+		const promise = testService.invokeTool(tool.makeDto({ test: 1 }, { sessionId }), async () => 0, CancellationToken.None);
 		const published = await waitForPublishedInvocation(capture);
 		assert.ok(published?.confirmationMessages, 'tool should require confirmation when legacy trimmed name is ineligible');
 		assert.strictEqual(published?.confirmationMessages?.allowAutoConfirm, false, 'should not allow auto confirm');
@@ -3967,7 +4263,7 @@ suite('LanguageModelToolsService', () => {
 	test('beginToolCall creates streaming tool invocation', () => {
 		const tool = registerToolForTest(service, store, 'streamingTool', {
 			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] }),
-			handleToolStream: async () => ({ invocationMessage: 'Processing...' }),
+			handleToolStream: async () => ({ invocationMessage: 'Processing...' })
 		});
 
 		const sessionId = 'streaming-session';
@@ -3978,7 +4274,7 @@ suite('LanguageModelToolsService', () => {
 			toolCallId: 'call-123',
 			toolId: tool.id,
 			chatRequestId: requestId,
-			sessionResource: LocalChatSessionUri.forSession(sessionId),
+			sessionResource: LocalChatSessionUri.forSession(sessionId)
 		});
 
 		assert.ok(invocation, 'beginToolCall should return an invocation');
@@ -3988,7 +4284,7 @@ suite('LanguageModelToolsService', () => {
 	test('beginToolCall returns undefined for unknown tool', () => {
 		const invocation = service.beginToolCall({
 			toolCallId: 'call-unknown',
-			toolId: 'nonExistentTool',
+			toolId: 'nonExistentTool'
 		});
 
 		assert.strictEqual(invocation, undefined, 'beginToolCall should return undefined for unknown tools');
@@ -3996,12 +4292,12 @@ suite('LanguageModelToolsService', () => {
 
 	test('beginToolCall returns undefined for tool without handleToolStream', () => {
 		const tool = registerToolForTest(service, store, 'noStreamTool', {
-			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] }),
+			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] })
 		});
 
 		const invocation = service.beginToolCall({
 			toolCallId: 'call-no-stream',
-			toolId: tool.id,
+			toolId: tool.id
 		});
 
 		assert.strictEqual(invocation, undefined, 'beginToolCall should return undefined when tool lacks handleToolStream');
@@ -4009,13 +4305,13 @@ suite('LanguageModelToolsService', () => {
 
 	test('beginToolCall with force creates invocation even without handleToolStream', () => {
 		const tool = registerToolForTest(service, store, 'forceStreamTool', {
-			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] }),
+			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] })
 		});
 
 		const invocation = service.beginToolCall({
 			toolCallId: 'call-force',
 			toolId: tool.id,
-			force: true,
+			force: true
 		});
 
 		assert.ok(invocation, 'beginToolCall with force should return an invocation');
@@ -4028,11 +4324,11 @@ suite('LanguageModelToolsService', () => {
 
 		const tool = registerToolForTest(service, store, 'streamHandlerTool', {
 			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] }),
-			handleToolStream: async (context) => {
+			handleToolStream: async context => {
 				handleToolStreamCalled = true;
 				receivedRawInput = context.rawInput;
 				return { invocationMessage: 'Processing...' };
-			},
+			}
 		});
 
 		const sessionId = 'stream-handler-session';
@@ -4043,7 +4339,7 @@ suite('LanguageModelToolsService', () => {
 			toolCallId: 'call-stream',
 			toolId: tool.id,
 			chatRequestId: requestId,
-			sessionResource: LocalChatSessionUri.forSession(sessionId),
+			sessionResource: LocalChatSessionUri.forSession(sessionId)
 		});
 
 		assert.ok(invocation, 'should create invocation');
@@ -4073,7 +4369,7 @@ suite('LanguageModelToolsService', () => {
 			displayName: 'GPT-4 Tool',
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
-			models: [{ family: 'gpt-4' }],
+			models: [{ family: 'gpt-4' }]
 		};
 
 		// Tool with no models selector (available for all models)
@@ -4083,7 +4379,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Any Model Tool',
 			displayName: 'Any Model Tool',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 
 		// Tool that requires claude family (won't match)
@@ -4094,7 +4390,7 @@ suite('LanguageModelToolsService', () => {
 			displayName: 'Claude Tool',
 			source: ToolDataSource.Internal,
 			canBeReferencedInPrompt: true,
-			models: [{ family: 'claude-3' }],
+			models: [{ family: 'claude-3' }]
 		};
 
 		store.add(service.registerToolData(gpt4ToolDef));
@@ -4127,7 +4423,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Read File Tool',
 			displayName: 'Read File',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(readTool));
 		store.add(service.readToolSet.addTool(readTool));
@@ -4141,7 +4437,10 @@ suite('LanguageModelToolsService', () => {
 
 		const disabledReadToolSet = Array.from(service.getToolSetsForModel(gpt55Model)).find(toolSet => toolSet.id === 'read');
 		assert.ok(disabledReadToolSet, 'read tool set should exist');
-		assert.ok(!Array.from(disabledReadToolSet.getTools()).some(tool => tool.id === CopilotToolId.ReadFile), 'readFile should not be included as a read tool-set member when disabled for gpt-5.5');
+		assert.ok(
+			!Array.from(disabledReadToolSet.getTools()).some(tool => tool.id === CopilotToolId.ReadFile),
+			'readFile should not be included as a read tool-set member when disabled for gpt-5.5'
+		);
 
 		const disabledEnablementMap = service.toToolAndToolSetEnablementMap(['read/readFile'], gpt55Model);
 		assert.strictEqual(disabledEnablementMap.has(readTool), false, 'readFile should not be included in explicit enablement maps when disabled for gpt-5.5');
@@ -4149,11 +4448,17 @@ suite('LanguageModelToolsService', () => {
 		configurationService.setUserConfiguration(CopilotChatSettingId.Gpt55ReadFileToolEnabled, true);
 
 		const enabledTools = Array.from(service.getTools(gpt55Model));
-		assert.ok(enabledTools.some(tool => tool.id === CopilotToolId.ReadFile), 'readFile should be returned from getTools when enabled for gpt-5.5');
+		assert.ok(
+			enabledTools.some(tool => tool.id === CopilotToolId.ReadFile),
+			'readFile should be returned from getTools when enabled for gpt-5.5'
+		);
 
 		const enabledReadToolSet = Array.from(service.getToolSetsForModel(gpt55Model)).find(toolSet => toolSet.id === 'read');
 		assert.ok(enabledReadToolSet, 'read tool set should exist');
-		assert.ok(Array.from(enabledReadToolSet.getTools()).some(tool => tool.id === CopilotToolId.ReadFile), 'readFile should be included as a read tool-set member when enabled for gpt-5.5');
+		assert.ok(
+			Array.from(enabledReadToolSet.getTools()).some(tool => tool.id === CopilotToolId.ReadFile),
+			'readFile should be included as a read tool-set member when enabled for gpt-5.5'
+		);
 
 		const enabledEnablementMap = service.toToolAndToolSetEnablementMap(['read/readFile'], gpt55Model);
 		assert.strictEqual(enabledEnablementMap.get(readTool), true, 'readFile should be included in explicit enablement maps when enabled for gpt-5.5');
@@ -4168,7 +4473,7 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Enabled Tool',
 				displayName: 'Enabled Tool',
 				source: ToolDataSource.Internal,
-				when: ContextKeyEqualsExpr.create('featureEnabled', true),
+				when: ContextKeyEqualsExpr.create('featureEnabled', true)
 			};
 
 			const disabledTool: IToolData = {
@@ -4176,7 +4481,7 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Disabled Tool',
 				displayName: 'Disabled Tool',
 				source: ToolDataSource.Internal,
-				when: ContextKeyEqualsExpr.create('featureEnabled', false),
+				when: ContextKeyEqualsExpr.create('featureEnabled', false)
 			};
 
 			store.add(service.registerToolData(enabledTool));
@@ -4195,7 +4500,7 @@ suite('LanguageModelToolsService', () => {
 	test('invokeTool with chatStreamToolCallId correlates with pending streaming call', async () => {
 		const tool = registerToolForTest(service, store, 'correlatedTool', {
 			invoke: async () => ({ content: [{ kind: 'text', value: 'correlated result' }] }),
-			handleToolStream: async () => ({ invocationMessage: 'Processing...' }),
+			handleToolStream: async () => ({ invocationMessage: 'Processing...' })
 		});
 
 		const sessionId = 'correlated-session';
@@ -4208,7 +4513,7 @@ suite('LanguageModelToolsService', () => {
 			toolCallId: 'stream-call-id',
 			toolId: tool.id,
 			chatRequestId: requestId,
-			sessionResource: LocalChatSessionUri.forSession(sessionId),
+			sessionResource: LocalChatSessionUri.forSession(sessionId)
 		});
 
 		assert.ok(streamingInvocation, 'should create streaming invocation');
@@ -4220,9 +4525,9 @@ suite('LanguageModelToolsService', () => {
 			tokenBudget: 100,
 			parameters: { test: 1 },
 			context: {
-				sessionResource: LocalChatSessionUri.forSession(sessionId),
+				sessionResource: LocalChatSessionUri.forSession(sessionId)
 			},
-			chatStreamToolCallId: 'stream-call-id', // This should correlate
+			chatStreamToolCallId: 'stream-call-id' // This should correlate
 		};
 
 		const result = await service.invokeTool(dto, async () => 0, CancellationToken.None);
@@ -4236,7 +4541,7 @@ suite('LanguageModelToolsService', () => {
 			id: 'enabledTool',
 			modelDescription: 'Enabled Tool',
 			displayName: 'Enabled Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 
 		const disabledTool: IToolData = {
@@ -4244,7 +4549,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Disabled Tool',
 			displayName: 'Disabled Tool',
 			source: ToolDataSource.Internal,
-			when: ContextKeyEqualsExpr.create('featureFlag', true), // Will be disabled
+			when: ContextKeyEqualsExpr.create('featureFlag', true) // Will be disabled
 		};
 
 		store.add(service.registerToolData(enabledTool));
@@ -4253,8 +4558,14 @@ suite('LanguageModelToolsService', () => {
 		// getAllToolsIncludingDisabled should return both tools
 		const allTools = Array.from(service.getAllToolsIncludingDisabled());
 		assert.strictEqual(allTools.length, 2, 'getAllToolsIncludingDisabled should return all tools');
-		assert.ok(allTools.some(t => t.id === 'enabledTool'), 'should include enabled tool');
-		assert.ok(allTools.some(t => t.id === 'disabledTool'), 'should include disabled tool');
+		assert.ok(
+			allTools.some(t => t.id === 'enabledTool'),
+			'should include enabled tool'
+		);
+		assert.ok(
+			allTools.some(t => t.id === 'disabledTool'),
+			'should include disabled tool'
+		);
 
 		// getTools should only return tools matching when clause
 		const enabledTools = Array.from(service.getTools(undefined));
@@ -4268,7 +4579,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'GPT-4 Tool',
 			displayName: 'GPT-4 Tool',
 			source: ToolDataSource.Internal,
-			models: [{ id: 'gpt-4-turbo' }],
+			models: [{ id: 'gpt-4-turbo' }]
 		};
 
 		const claudeTool: IToolData = {
@@ -4276,14 +4587,14 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Claude Tool',
 			displayName: 'Claude Tool',
 			source: ToolDataSource.Internal,
-			models: [{ id: 'claude-3-opus' }],
+			models: [{ id: 'claude-3-opus' }]
 		};
 
 		const universalTool: IToolData = {
 			id: 'universalTool',
 			modelDescription: 'Universal Tool',
 			displayName: 'Universal Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 			// No models - available for all models
 		};
 
@@ -4296,8 +4607,14 @@ suite('LanguageModelToolsService', () => {
 		const tools = Array.from(service.getTools(modelMetadata));
 
 		assert.strictEqual(tools.length, 2, 'should return 2 tools');
-		assert.ok(tools.some(t => t.id === 'gpt4Tool'), 'should include GPT-4 tool');
-		assert.ok(tools.some(t => t.id === 'universalTool'), 'should include universal tool');
+		assert.ok(
+			tools.some(t => t.id === 'gpt4Tool'),
+			'should include GPT-4 tool'
+		);
+		assert.ok(
+			tools.some(t => t.id === 'universalTool'),
+			'should include universal tool'
+		);
 		assert.ok(!tools.some(t => t.id === 'claudeTool'), 'should NOT include Claude tool');
 	});
 
@@ -4307,7 +4624,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Anthropic Tool',
 			displayName: 'Anthropic Tool',
 			source: ToolDataSource.Internal,
-			models: [{ vendor: 'anthropic' }],
+			models: [{ vendor: 'anthropic' }]
 		};
 
 		const openaiTool: IToolData = {
@@ -4315,7 +4632,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'OpenAI Tool',
 			displayName: 'OpenAI Tool',
 			source: ToolDataSource.Internal,
-			models: [{ vendor: 'openai' }],
+			models: [{ vendor: 'openai' }]
 		};
 
 		store.add(service.registerToolData(anthropicTool));
@@ -4335,7 +4652,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'GPT-4 Family Tool',
 			displayName: 'GPT-4 Family Tool',
 			source: ToolDataSource.Internal,
-			models: [{ family: 'gpt-4' }],
+			models: [{ family: 'gpt-4' }]
 		};
 
 		const gpt35FamilyTool: IToolData = {
@@ -4343,7 +4660,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'GPT-3.5 Family Tool',
 			displayName: 'GPT-3.5 Family Tool',
 			source: ToolDataSource.Internal,
-			models: [{ family: 'gpt-3.5' }],
+			models: [{ family: 'gpt-3.5' }]
 		};
 
 		store.add(service.registerToolData(gpt4FamilyTool));
@@ -4363,7 +4680,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'GPT-4 Tool',
 			displayName: 'GPT-4 Tool',
 			source: ToolDataSource.Internal,
-			models: [{ id: 'gpt-4-turbo' }],
+			models: [{ id: 'gpt-4-turbo' }]
 		};
 
 		const claudeTool: IToolData = {
@@ -4371,7 +4688,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Claude Tool',
 			displayName: 'Claude Tool',
 			source: ToolDataSource.Internal,
-			models: [{ id: 'claude-3-opus' }],
+			models: [{ id: 'claude-3-opus' }]
 		};
 
 		store.add(service.registerToolData(gpt4Tool));
@@ -4381,8 +4698,14 @@ suite('LanguageModelToolsService', () => {
 		const tools = Array.from(service.getTools(undefined));
 
 		assert.strictEqual(tools.length, 2, 'should return all tools when model is undefined');
-		assert.ok(tools.some(t => t.id === 'gpt4Tool'), 'should include GPT-4 tool');
-		assert.ok(tools.some(t => t.id === 'claudeTool'), 'should include Claude tool');
+		assert.ok(
+			tools.some(t => t.id === 'gpt4Tool'),
+			'should include GPT-4 tool'
+		);
+		assert.ok(
+			tools.some(t => t.id === 'claudeTool'),
+			'should include Claude tool'
+		);
 	});
 
 	test('getTool returns tool regardless of when clause', () => {
@@ -4393,7 +4716,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Disabled Lookup Tool',
 			displayName: 'Disabled Lookup Tool',
 			source: ToolDataSource.Internal,
-			when: ContextKeyEqualsExpr.create('someFlag', true), // Disabled
+			when: ContextKeyEqualsExpr.create('someFlag', true) // Disabled
 		};
 
 		store.add(service.registerToolData(disabledTool));
@@ -4407,30 +4730,36 @@ suite('LanguageModelToolsService', () => {
 	test('session-scoped tools are hidden from discovery and available by ID with explicit ownership', async () => {
 		const owner = URI.parse('test-session:/a');
 		const implementation: IToolImpl = {
-			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] }),
+			invoke: async () => ({ content: [{ kind: 'text', value: 'result' }] })
 		};
 		registerToolForTest(service, store, 'normalTool', implementation, { toolReferenceName: 'normalToolRef' });
 		const scopedTool = registerToolForTest(service, store, 'sessionScopedTool', implementation, {
 			toolReferenceName: 'sessionScopedToolRef',
-			sessionResource: owner,
+			sessionResource: owner
 		});
 		const result = await service.invokeTool({ ...scopedTool.makeDto({}), toolSessionResource: owner }, async () => 0, CancellationToken.None);
 
-		assert.deepStrictEqual({
-			tools: [...service.getTools(undefined)].map(tool => tool.id),
-			allTools: [...service.getAllToolsIncludingDisabled()].map(tool => tool.id),
-			byName: service.getToolByName('sessionScopedToolRef')?.id,
-			observedTools: service.observeTools(undefined).get().map(tool => tool.id),
-			byId: service.getTool('sessionScopedTool')?.id,
-			result,
-		}, {
-			tools: ['normalTool'],
-			allTools: ['normalTool'],
-			byName: undefined,
-			observedTools: ['normalTool'],
-			byId: 'sessionScopedTool',
-			result: { content: [{ kind: 'text', value: 'result' }] },
-		});
+		assert.deepStrictEqual(
+			{
+				tools: [...service.getTools(undefined)].map(tool => tool.id),
+				allTools: [...service.getAllToolsIncludingDisabled()].map(tool => tool.id),
+				byName: service.getToolByName('sessionScopedToolRef')?.id,
+				observedTools: service
+					.observeTools(undefined)
+					.get()
+					.map(tool => tool.id),
+				byId: service.getTool('sessionScopedTool')?.id,
+				result
+			},
+			{
+				tools: ['normalTool'],
+				allTools: ['normalTool'],
+				byName: undefined,
+				observedTools: ['normalTool'],
+				byId: 'sessionScopedTool',
+				result: { content: [{ kind: 'text', value: 'result' }] }
+			}
+		);
 	});
 
 	suite('session-scoped execution', () => {
@@ -4442,39 +4771,81 @@ suite('LanguageModelToolsService', () => {
 			{ name: 'missing headless scope', toolSessionResource: undefined, context: undefined },
 			{ name: 'missing scope with owner presentation', toolSessionResource: undefined, context: { sessionResource: owner } },
 			{ name: 'wrong headless scope', toolSessionResource: other, context: undefined },
-			{ name: 'wrong scope with owner presentation', toolSessionResource: other, context: { sessionResource: owner } },
+			{ name: 'wrong scope with owner presentation', toolSessionResource: other, context: { sessionResource: owner } }
 		]) {
 			test(`rejects ${scenario.name} before invocation, streaming, or hook side effects`, async () => {
 				const effects: string[] = [];
 				const setup = createTestToolsService(store, {
-					commandService: { executeCommand: async () => { effects.push('validateInput'); return undefined; } },
+					commandService: {
+						executeCommand: async () => {
+							effects.push('validateInput');
+							return undefined;
+						}
+					}
 				});
 				stubGetSession(setup.chatService, 'tool-owner');
-				setup.chatService.appendProgress = () => { effects.push('progress'); };
-				const tool = registerToolForTest(setup.service, store, 'scopedTool', {
-					prepareToolInvocation: async () => { effects.push('prepare'); return undefined; },
-					invoke: async () => { effects.push('invoke'); return { content: [] }; },
-					handleToolStream: async () => { effects.push('stream'); return undefined; },
-				}, { sessionResource: owner, inputSchema: { type: 'object' } });
+				setup.chatService.appendProgress = () => {
+					effects.push('progress');
+				};
+				const tool = registerToolForTest(
+					setup.service,
+					store,
+					'scopedTool',
+					{
+						prepareToolInvocation: async () => {
+							effects.push('prepare');
+							return undefined;
+						},
+						invoke: async () => {
+							effects.push('invoke');
+							return { content: [] };
+						},
+						handleToolStream: async () => {
+							effects.push('stream');
+							return undefined;
+						}
+					},
+					{ sessionResource: owner, inputSchema: { type: 'object' } }
+				);
 				store.add(setup.service.onDidInvokeTool(() => effects.push('invokedEvent')));
 				const dto: IToolInvocation = {
 					...tool.makeDto({}),
 					toolSessionResource: scenario.toolSessionResource,
-					context: scenario.context,
+					context: scenario.context
 				};
-				await assert.rejects(setup.service.invokeTool({
-					...dto, preToolUseResult: { permissionDecision: 'deny' },
-				}, async () => 0, CancellationToken.None), scopeError);
-				await assert.rejects(setup.service.invokeTool({
-					...dto, preToolUseResult: { updatedInput: { changed: true } },
-				}, async () => 0, CancellationToken.None), scopeError);
-				assert.throws(() => setup.service.beginToolCall({
-					toolId: tool.id,
-					toolCallId: 'stream',
-					sessionResource: scenario.context?.sessionResource,
-					toolSessionResource: scenario.toolSessionResource,
-					force: true,
-				}), scopeError);
+				await assert.rejects(
+					setup.service.invokeTool(
+						{
+							...dto,
+							preToolUseResult: { permissionDecision: 'deny' }
+						},
+						async () => 0,
+						CancellationToken.None
+					),
+					scopeError
+				);
+				await assert.rejects(
+					setup.service.invokeTool(
+						{
+							...dto,
+							preToolUseResult: { updatedInput: { changed: true } }
+						},
+						async () => 0,
+						CancellationToken.None
+					),
+					scopeError
+				);
+				assert.throws(
+					() =>
+						setup.service.beginToolCall({
+							toolId: tool.id,
+							toolCallId: 'stream',
+							sessionResource: scenario.context?.sessionResource,
+							toolSessionResource: scenario.toolSessionResource,
+							force: true
+						}),
+					scopeError
+				);
 				assert.deepStrictEqual(effects, []);
 			});
 		}
@@ -4482,20 +4853,46 @@ suite('LanguageModelToolsService', () => {
 		test('rejects unauthorized calls before extension activation', async () => {
 			const effects: string[] = [];
 			const setup = createTestToolsService(store, {
-				extensionService: { activateByEvent: async () => { effects.push('activate'); } },
+				extensionService: {
+					activateByEvent: async () => {
+						effects.push('activate');
+					}
+				}
 			});
-			store.add(setup.service.registerToolData({
-				id: 'scopedTool', displayName: 'Scoped Tool', modelDescription: 'Scoped Tool',
-				source: ToolDataSource.Internal, sessionResource: owner,
-			}));
+			store.add(
+				setup.service.registerToolData({
+					id: 'scopedTool',
+					displayName: 'Scoped Tool',
+					modelDescription: 'Scoped Tool',
+					source: ToolDataSource.Internal,
+					sessionResource: owner
+				})
+			);
 			store.add(setup.service.onDidInvokeTool(() => effects.push('invokedEvent')));
 			for (const toolSessionResource of [undefined, other]) {
-				await assert.rejects(setup.service.invokeTool({
-					callId: 'call', toolId: 'scopedTool', parameters: {}, context: undefined, toolSessionResource,
-				}, async () => 0, CancellationToken.None), scopeError);
-				assert.throws(() => setup.service.beginToolCall({
-					toolCallId: 'stream', toolId: 'scopedTool', toolSessionResource,
-				}), scopeError);
+				await assert.rejects(
+					setup.service.invokeTool(
+						{
+							callId: 'call',
+							toolId: 'scopedTool',
+							parameters: {},
+							context: undefined,
+							toolSessionResource
+						},
+						async () => 0,
+						CancellationToken.None
+					),
+					scopeError
+				);
+				assert.throws(
+					() =>
+						setup.service.beginToolCall({
+							toolCallId: 'stream',
+							toolId: 'scopedTool',
+							toolSessionResource
+						}),
+					scopeError
+				);
 			}
 			assert.deepStrictEqual(effects, []);
 		});
@@ -4504,27 +4901,42 @@ suite('LanguageModelToolsService', () => {
 			{ name: 'owning headless call', toolSessionResource: owner, sessionId: undefined },
 			{ name: 'equal URI value', toolSessionResource: URI.parse(owner.toString()), sessionId: undefined },
 			{ name: 'sibling presentation', toolSessionResource: owner, sessionId: 'sibling-chat' },
-			{ name: 'subagent presentation', toolSessionResource: owner, sessionId: 'subagent-chat' },
+			{ name: 'subagent presentation', toolSessionResource: owner, sessionId: 'subagent-chat' }
 		]) {
 			test(`accepts ${scenario.name} with explicit ownership`, async () => {
 				if (scenario.sessionId) {
 					stubGetSession(chatService, scenario.sessionId);
 				}
 				const calls: { scope: string | undefined; context: string | undefined }[] = [];
-				const tool = registerToolForTest(service, store, 'scopedTool', {
-					invoke: async invocation => {
-						calls.push({ scope: invocation.toolSessionResource?.toString(), context: invocation.context?.sessionResource.toString() });
-						return { content: [{ kind: 'text', value: 'owned' }] };
+				const tool = registerToolForTest(
+					service,
+					store,
+					'scopedTool',
+					{
+						invoke: async invocation => {
+							calls.push({ scope: invocation.toolSessionResource?.toString(), context: invocation.context?.sessionResource.toString() });
+							return { content: [{ kind: 'text', value: 'owned' }] };
+						}
 					},
-				}, { sessionResource: owner });
-				const result = await service.invokeTool({
-					...tool.makeDto({}, scenario.sessionId ? { sessionId: scenario.sessionId } : undefined),
-					toolSessionResource: scenario.toolSessionResource,
-				}, async () => 0, CancellationToken.None);
-				assert.deepStrictEqual({ result, calls }, {
-					result: { content: [{ kind: 'text', value: 'owned' }] },
-					calls: [{ scope: owner.toString(), context: scenario.sessionId ? LocalChatSessionUri.forSession(scenario.sessionId).toString() : undefined }],
-				});
+					{ sessionResource: owner }
+				);
+				const result = await service.invokeTool(
+					{
+						...tool.makeDto({}, scenario.sessionId ? { sessionId: scenario.sessionId } : undefined),
+						toolSessionResource: scenario.toolSessionResource
+					},
+					async () => 0,
+					CancellationToken.None
+				);
+				assert.deepStrictEqual(
+					{ result, calls },
+					{
+						result: { content: [{ kind: 'text', value: 'owned' }] },
+						calls: [
+							{ scope: owner.toString(), context: scenario.sessionId ? LocalChatSessionUri.forSession(scenario.sessionId).toString() : undefined }
+						]
+					}
+				);
 			});
 		}
 
@@ -4532,16 +4944,26 @@ suite('LanguageModelToolsService', () => {
 			const effects: string[] = [];
 			stubGetSession(chatService, 'sibling-chat');
 			const tool = registerToolForTest(service, store, 'unscopedTool', {
-				invoke: async () => { effects.push('invoke'); return { content: [] }; },
-				handleToolStream: async () => { effects.push('stream'); return undefined; },
+				invoke: async () => {
+					effects.push('invoke');
+					return { content: [] };
+				},
+				handleToolStream: async () => {
+					effects.push('stream');
+					return undefined;
+				}
 			});
 			for (const toolSessionResource of [undefined, other]) {
 				service.beginToolCall({ toolCallId: 'stream', toolId: tool.id, toolSessionResource });
 				await service.updateToolStream('stream', {}, CancellationToken.None);
-				await service.invokeTool({
-					...tool.makeDto({}, { sessionId: 'sibling-chat' }, 'stream'),
-					toolSessionResource,
-				}, async () => 0, CancellationToken.None);
+				await service.invokeTool(
+					{
+						...tool.makeDto({}, { sessionId: 'sibling-chat' }, 'stream'),
+						toolSessionResource
+					},
+					async () => 0,
+					CancellationToken.None
+				);
 			}
 			assert.deepStrictEqual(effects, ['stream', 'stream', 'invoke', 'stream', 'stream', 'invoke']);
 		});
@@ -4549,26 +4971,43 @@ suite('LanguageModelToolsService', () => {
 		test('retains explicit streaming ownership and rejects updates after the tool changes sessions', async () => {
 			const effects: string[] = [];
 			const data: IToolData = {
-				id: 'scopedTool', displayName: 'Scoped Tool', modelDescription: 'Scoped Tool',
-				source: ToolDataSource.Internal, sessionResource: owner,
+				id: 'scopedTool',
+				displayName: 'Scoped Tool',
+				modelDescription: 'Scoped Tool',
+				source: ToolDataSource.Internal,
+				sessionResource: owner
 			};
-			const registration = store.add(service.registerTool(data, {
-				invoke: async () => ({ content: [] }),
-				handleToolStream: async () => { effects.push('ownerStream'); return undefined; },
-			}));
+			const registration = store.add(
+				service.registerTool(data, {
+					invoke: async () => ({ content: [] }),
+					handleToolStream: async () => {
+						effects.push('ownerStream');
+						return undefined;
+					}
+				})
+			);
 			stubGetSession(chatService, 'sibling-chat');
 			const invocation = service.beginToolCall({
-				toolCallId: 'stream', toolId: data.id,
+				toolCallId: 'stream',
+				toolId: data.id,
 				toolSessionResource: URI.parse(owner.toString()),
-				sessionResource: LocalChatSessionUri.forSession('sibling-chat'),
+				sessionResource: LocalChatSessionUri.forSession('sibling-chat')
 			});
 			assert.ok(invocation);
 			await service.updateToolStream('stream', { first: true }, CancellationToken.None);
 			registration.dispose();
-			store.add(service.registerTool({ ...data, sessionResource: other }, {
-				invoke: async () => ({ content: [] }),
-				handleToolStream: async () => { effects.push('replacementStream'); return undefined; },
-			}));
+			store.add(
+				service.registerTool(
+					{ ...data, sessionResource: other },
+					{
+						invoke: async () => ({ content: [] }),
+						handleToolStream: async () => {
+							effects.push('replacementStream');
+							return undefined;
+						}
+					}
+				)
+			);
 			await assert.rejects(service.updateToolStream('stream', { second: true }, CancellationToken.None), scopeError);
 			assert.deepStrictEqual(effects, ['ownerStream', 'ownerStream']);
 		});
@@ -4576,15 +5015,26 @@ suite('LanguageModelToolsService', () => {
 		test('does not gain streaming ownership when an unscoped tool is replaced by a scoped tool', async () => {
 			const effects: string[] = [];
 			const data: IToolData = {
-				id: 'scopedTool', displayName: 'Scoped Tool', modelDescription: 'Scoped Tool', source: ToolDataSource.Internal,
+				id: 'scopedTool',
+				displayName: 'Scoped Tool',
+				modelDescription: 'Scoped Tool',
+				source: ToolDataSource.Internal
 			};
 			const registration = store.add(service.registerTool(data, { invoke: async () => ({ content: [] }) }));
 			service.beginToolCall({ toolCallId: 'stream', toolId: data.id, sessionResource: owner, force: true });
 			registration.dispose();
-			store.add(service.registerTool({ ...data, sessionResource: owner }, {
-				invoke: async () => ({ content: [] }),
-				handleToolStream: async () => { effects.push('stream'); return undefined; },
-			}));
+			store.add(
+				service.registerTool(
+					{ ...data, sessionResource: owner },
+					{
+						invoke: async () => ({ content: [] }),
+						handleToolStream: async () => {
+							effects.push('stream');
+							return undefined;
+						}
+					}
+				)
+			);
 			await assert.rejects(service.updateToolStream('stream', {}, CancellationToken.None), scopeError);
 			assert.deepStrictEqual(effects, []);
 		});
@@ -4595,24 +5045,49 @@ suite('LanguageModelToolsService', () => {
 			const effects: string[] = [];
 			const setup = createTestToolsService(store, {
 				extensionService: {
-					activateByEvent: async () => { activating.complete(); await activated.p; },
-				},
+					activateByEvent: async () => {
+						activating.complete();
+						await activated.p;
+					}
+				}
 			});
 			const data: IToolData = {
-				id: 'scopedTool', displayName: 'Scoped Tool', modelDescription: 'Scoped Tool',
-				source: ToolDataSource.Internal, sessionResource: owner,
+				id: 'scopedTool',
+				displayName: 'Scoped Tool',
+				modelDescription: 'Scoped Tool',
+				source: ToolDataSource.Internal,
+				sessionResource: owner
 			};
 			const registration = store.add(setup.service.registerToolData(data));
-			const result = setup.service.invokeTool({
-				callId: 'call', toolId: data.id, parameters: {}, context: undefined, toolSessionResource: owner,
-			}, async () => 0, CancellationToken.None);
+			const result = setup.service.invokeTool(
+				{
+					callId: 'call',
+					toolId: data.id,
+					parameters: {},
+					context: undefined,
+					toolSessionResource: owner
+				},
+				async () => 0,
+				CancellationToken.None
+			);
 			const rejected = assert.rejects(result, scopeError);
 			await activating.p;
 			registration.dispose();
-			store.add(setup.service.registerTool({ ...data, sessionResource: other }, {
-				prepareToolInvocation: async () => { effects.push('replacementPrepare'); return undefined; },
-				invoke: async () => { effects.push('replacementInvoke'); return { content: [] }; },
-			}));
+			store.add(
+				setup.service.registerTool(
+					{ ...data, sessionResource: other },
+					{
+						prepareToolInvocation: async () => {
+							effects.push('replacementPrepare');
+							return undefined;
+						},
+						invoke: async () => {
+							effects.push('replacementInvoke');
+							return { content: [] };
+						}
+					}
+				)
+			);
 			await activated.complete();
 			await rejected;
 			assert.deepStrictEqual(effects, []);
@@ -4623,27 +5098,51 @@ suite('LanguageModelToolsService', () => {
 			const prepared = new DeferredPromise<void>();
 			const effects: string[] = [];
 			const data: IToolData = {
-				id: 'scopedTool', displayName: 'Scoped Tool', modelDescription: 'Scoped Tool',
-				source: ToolDataSource.Internal, sessionResource: owner,
+				id: 'scopedTool',
+				displayName: 'Scoped Tool',
+				modelDescription: 'Scoped Tool',
+				source: ToolDataSource.Internal,
+				sessionResource: owner
 			};
-			const registration = store.add(service.registerTool(data, {
-				prepareToolInvocation: async () => {
-					effects.push('ownerPrepare');
-					preparing.complete();
-					await prepared.p;
-					return undefined;
+			const registration = store.add(
+				service.registerTool(data, {
+					prepareToolInvocation: async () => {
+						effects.push('ownerPrepare');
+						preparing.complete();
+						await prepared.p;
+						return undefined;
+					},
+					invoke: async () => {
+						effects.push('ownerInvoke');
+						return { content: [] };
+					}
+				})
+			);
+			const result = service.invokeTool(
+				{
+					callId: 'call',
+					toolId: data.id,
+					parameters: {},
+					context: undefined,
+					toolSessionResource: owner
 				},
-				invoke: async () => { effects.push('ownerInvoke'); return { content: [] }; },
-			}));
-			const result = service.invokeTool({
-				callId: 'call', toolId: data.id, parameters: {}, context: undefined, toolSessionResource: owner,
-			}, async () => 0, CancellationToken.None);
+				async () => 0,
+				CancellationToken.None
+			);
 			const rejected = assert.rejects(result, scopeError);
 			await preparing.p;
 			registration.dispose();
-			store.add(service.registerTool({ ...data, sessionResource: other }, {
-				invoke: async () => { effects.push('replacementInvoke'); return { content: [] }; },
-			}));
+			store.add(
+				service.registerTool(
+					{ ...data, sessionResource: other },
+					{
+						invoke: async () => {
+							effects.push('replacementInvoke');
+							return { content: [] };
+						}
+					}
+				)
+			);
 			await prepared.complete();
 			await rejected;
 			assert.deepStrictEqual(effects, ['ownerPrepare']);
@@ -4659,7 +5158,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Disabled Named Tool',
 			displayName: 'Disabled Named Tool',
 			source: ToolDataSource.Internal,
-			when: ContextKeyEqualsExpr.create('anotherFlag', true), // Disabled
+			when: ContextKeyEqualsExpr.create('anotherFlag', true) // Disabled
 		};
 
 		store.add(service.registerToolData(disabledTool));
@@ -4678,8 +5177,8 @@ suite('LanguageModelToolsService', () => {
 			source: ToolDataSource.Internal,
 			models: [
 				{ vendor: 'openai', family: 'gpt-4' },
-				{ vendor: 'anthropic', family: 'claude-3' },
-			],
+				{ vendor: 'anthropic', family: 'claude-3' }
+			]
 		};
 
 		store.add(service.registerToolData(toolWithModels));
@@ -4694,17 +5193,25 @@ suite('LanguageModelToolsService', () => {
 
 	suite('MCP enterprise policy for extension tools', () => {
 		const extensionSource: ToolDataSource = {
-			type: 'extension', label: 'Test Extension', extensionId: new ExtensionIdentifier('test.extension'),
+			type: 'extension',
+			label: 'Test Extension',
+			extensionId: new ExtensionIdentifier('test.extension')
 		};
 		const policyError = /disabled because your organization has disabled MCP and third-party extension tools/;
 
 		test('caches policy inspections across tool lookups and refreshes on policy changes', () => {
 			const config = new McpPolicyTestConfigurationService();
 			const { service } = createTestToolsService(store, { configurationService: config });
-			store.add(service.registerToolData({
-				id: 'extensionTool', source: extensionSource, displayName: 'Extension Tool', modelDescription: 'Extension Tool',
-				toolReferenceName: 'extensionTool', canBeReferencedInPrompt: true,
-			}));
+			store.add(
+				service.registerToolData({
+					id: 'extensionTool',
+					source: extensionSource,
+					displayName: 'Extension Tool',
+					modelDescription: 'Extension Tool',
+					toolReferenceName: 'extensionTool',
+					canBeReferencedInPrompt: true
+				})
+			);
 
 			const initialInspections = config.mcpInspectCalls;
 			const snapshots = [];
@@ -4715,19 +5222,22 @@ suite('LanguageModelToolsService', () => {
 					tools: Array.from(service.getAllToolsIncludingDisabled(), tool => tool.id),
 					reference: service.getToolByFullReferenceName('test.extension/extensionTool')?.id,
 					inspectionsAfterRefresh,
-					inspectionsAfterLookups: config.mcpInspectCalls,
+					inspectionsAfterLookups: config.mcpInspectCalls
 				});
 			}
 
-			assert.deepStrictEqual({ initialInspections, snapshots }, {
-				initialInspections: 1,
-				snapshots: [
-					{ tools: ['extensionTool'], reference: 'extensionTool', inspectionsAfterRefresh: 2, inspectionsAfterLookups: 2 },
-					{ tools: [], reference: undefined, inspectionsAfterRefresh: 3, inspectionsAfterLookups: 3 },
-					{ tools: ['extensionTool'], reference: 'extensionTool', inspectionsAfterRefresh: 4, inspectionsAfterLookups: 4 },
-					{ tools: ['extensionTool'], reference: 'extensionTool', inspectionsAfterRefresh: 5, inspectionsAfterLookups: 5 },
-				],
-			});
+			assert.deepStrictEqual(
+				{ initialInspections, snapshots },
+				{
+					initialInspections: 1,
+					snapshots: [
+						{ tools: ['extensionTool'], reference: 'extensionTool', inspectionsAfterRefresh: 2, inspectionsAfterLookups: 2 },
+						{ tools: [], reference: undefined, inspectionsAfterRefresh: 3, inspectionsAfterLookups: 3 },
+						{ tools: ['extensionTool'], reference: 'extensionTool', inspectionsAfterRefresh: 4, inspectionsAfterLookups: 4 },
+						{ tools: ['extensionTool'], reference: 'extensionTool', inspectionsAfterRefresh: 5, inspectionsAfterLookups: 5 }
+					]
+				}
+			);
 		});
 
 		test('only policy none filters extension tools and reactively updates tools and toolsets', () => {
@@ -4736,7 +5246,7 @@ suite('LanguageModelToolsService', () => {
 			for (const [id, source] of [
 				['extensionTool', extensionSource],
 				['internalTool', ToolDataSource.Internal],
-				['mcpTool', { type: 'mcp', label: 'MCP', serverLabel: 'MCP', instructions: undefined, collectionId: 'collection', definitionId: 'server' }],
+				['mcpTool', { type: 'mcp', label: 'MCP', serverLabel: 'MCP', instructions: undefined, collectionId: 'collection', definitionId: 'server' }]
 			] satisfies [string, ToolDataSource][]) {
 				store.add(service.registerToolData({ id, source, displayName: id, modelDescription: id }));
 			}
@@ -4745,12 +5255,16 @@ suite('LanguageModelToolsService', () => {
 			const observedTools: string[][] = [];
 			const observedToolSets: string[][] = [];
 			const tools = service.observeTools(undefined);
-			store.add(autorun(reader => {
-				observedTools.push(tools.read(reader).map(tool => tool.id));
-			}));
-			store.add(autorun(reader => {
-				observedToolSets.push(Array.from(service.toolSets.read(reader), toolSet => toolSet.id));
-			}));
+			store.add(
+				autorun(reader => {
+					observedTools.push(tools.read(reader).map(tool => tool.id));
+				})
+			);
+			store.add(
+				autorun(reader => {
+					observedToolSets.push(Array.from(service.toolSets.read(reader), toolSet => toolSet.id));
+				})
+			);
 			const snapshots = [];
 			for (const policyValue of [undefined, McpAccessValue.Registry, McpAccessValue.None, undefined]) {
 				config.setMcpPolicyValue(policyValue);
@@ -4762,46 +5276,65 @@ suite('LanguageModelToolsService', () => {
 			const disabledTools = ['internalTool', 'mcpTool'];
 			const internalToolSets = ['vscode', 'execute', 'read', 'agent'];
 			const enabledToolSets = [...internalToolSets, 'extensionSet'];
-			assert.deepStrictEqual({ snapshots, observedTools, observedToolSets }, {
-				snapshots: [enabledTools, enabledTools, disabledTools, enabledTools],
-				observedTools: [enabledTools, disabledTools, enabledTools],
-				observedToolSets: [enabledToolSets, internalToolSets, enabledToolSets],
-			});
+			assert.deepStrictEqual(
+				{ snapshots, observedTools, observedToolSets },
+				{
+					snapshots: [enabledTools, enabledTools, disabledTools, enabledTools],
+					observedTools: [enabledTools, disabledTools, enabledTools],
+					observedToolSets: [enabledToolSets, internalToolSets, enabledToolSets]
+				}
+			);
 		});
 
 		test('rejects streaming calls during policy refresh before observable listeners update', () => {
 			const config = new McpPolicyTestConfigurationService();
 			const { service } = createTestToolsService(store, { configurationService: config });
 			const effects: string[] = [];
-			const tool = registerToolForTest(service, store, 'extensionTool', {
-				handleToolStream: async () => { effects.push('stream'); return undefined; },
-				invoke: async () => ({ content: [] }),
-			}, { source: extensionSource });
+			const tool = registerToolForTest(
+				service,
+				store,
+				'extensionTool',
+				{
+					handleToolStream: async () => {
+						effects.push('stream');
+						return undefined;
+					},
+					invoke: async () => ({ content: [] })
+				},
+				{ source: extensionSource }
+			);
 			store.add(service.createToolSet(extensionSource, 'extensionSet', 'extensionSet'));
 			let errorMessage: string | undefined;
 			let invocationCreated = false;
-			store.add(config.onDidChangeConfiguration(() => {
-				try {
-					invocationCreated = !!service.beginToolCall({ toolCallId: 'stream', toolId: tool.id });
-				} catch (error) {
-					errorMessage = error instanceof Error ? error.message : String(error);
-				}
-			}));
-			store.add(autorun(reader => {
-				service.toolSets.read(reader);
-			}));
+			store.add(
+				config.onDidChangeConfiguration(() => {
+					try {
+						invocationCreated = !!service.beginToolCall({ toolCallId: 'stream', toolId: tool.id });
+					} catch (error) {
+						errorMessage = error instanceof Error ? error.message : String(error);
+					}
+				})
+			);
+			store.add(
+				autorun(reader => {
+					service.toolSets.read(reader);
+				})
+			);
 
 			config.setMcpPolicyValue(McpAccessValue.None);
 
-			assert.deepStrictEqual({
-				blocked: policyError.test(errorMessage ?? ''),
-				invocationCreated,
-				effects,
-			}, {
-				blocked: true,
-				invocationCreated: false,
-				effects: [],
-			});
+			assert.deepStrictEqual(
+				{
+					blocked: policyError.test(errorMessage ?? ''),
+					invocationCreated,
+					effects
+				},
+				{
+					blocked: true,
+					invocationCreated: false,
+					effects: []
+				}
+			);
 		});
 
 		test('toolsets and references cannot reenable prohibited extension members', () => {
@@ -4809,46 +5342,66 @@ suite('LanguageModelToolsService', () => {
 			config.setMcpPolicyValue(McpAccessValue.None);
 			const { service } = createTestToolsService(store, { configurationService: config });
 			const extensionTool: IToolData = {
-				id: 'extensionTool', source: extensionSource, displayName: 'Extension Tool', modelDescription: 'Extension Tool',
-				toolReferenceName: 'extensionTool', canBeReferencedInPrompt: true,
+				id: 'extensionTool',
+				source: extensionSource,
+				displayName: 'Extension Tool',
+				modelDescription: 'Extension Tool',
+				toolReferenceName: 'extensionTool',
+				canBeReferencedInPrompt: true
 			};
 			const internalTool: IToolData = {
-				id: 'internalTool', source: ToolDataSource.Internal, displayName: 'Internal Tool', modelDescription: 'Internal Tool',
-				toolReferenceName: 'internalTool', canBeReferencedInPrompt: true,
+				id: 'internalTool',
+				source: ToolDataSource.Internal,
+				displayName: 'Internal Tool',
+				modelDescription: 'Internal Tool',
+				toolReferenceName: 'internalTool',
+				canBeReferencedInPrompt: true
 			};
 			store.add(service.registerToolData(extensionTool));
 			store.add(service.registerToolData(internalTool));
 			const extensionSet = store.add(service.createToolSet(extensionSource, 'extensionSet', 'extensionSet'));
-			const userSet = store.add(service.createToolSet({
-				type: 'user', label: 'User Tools', file: URI.file('/tools.json'),
-			}, 'userSet', 'userSet'));
+			const userSet = store.add(
+				service.createToolSet(
+					{
+						type: 'user',
+						label: 'User Tools',
+						file: URI.file('/tools.json')
+					},
+					'userSet',
+					'userSet'
+				)
+			);
 			store.add(extensionSet.addTool(extensionTool));
 			store.add(service.readToolSet.addTool(extensionTool));
 			store.add(service.readToolSet.addTool(internalTool));
 			store.add(userSet.addToolSet(extensionSet));
 			store.add(userSet.addTool(internalTool));
-			const selection = service.toToolAndToolSetEnablementMap([
-				'read', 'extensionSet', 'read/extensionTool', 'extensionSet/extensionTool',
-			], undefined);
+			const selection = service.toToolAndToolSetEnablementMap(['read', 'extensionSet', 'read/extensionTool', 'extensionSet/extensionTool'], undefined);
 			const model = { id: 'test-model', vendor: 'test', family: 'test', version: '1' } as ILanguageModelChatMetadata;
-			const readToolSets = [undefined, model].map(model =>
-				Array.from(service.getToolSetsForModel(model)).find(toolSet => toolSet.id === 'read'));
+			const readToolSets = [undefined, model].map(model => Array.from(service.getToolSetsForModel(model)).find(toolSet => toolSet.id === 'read'));
 
-			assert.deepStrictEqual({
-				extensionReferences: ['read/extensionTool', 'extensionSet/extensionTool', 'test.extension/extensionTool'].map(name => service.getToolByFullReferenceName(name)),
-				enabledTools: Array.from(selection).filter(([tool, enabled]) => !isToolSet(tool) && enabled).map(([tool]) => tool.id),
-				extensionSetSelected: selection.has(extensionSet),
-				extensionMembers: Array.from(extensionSet.getTools(), tool => tool.id),
-				userMembers: Array.from(userSet.getTools(), tool => tool.id),
-				modelMembers: readToolSets.map(toolSet => Array.from(toolSet?.getTools() ?? [], tool => tool.id)),
-			}, {
-				extensionReferences: [undefined, undefined, undefined],
-				enabledTools: ['internalTool'],
-				extensionSetSelected: false,
-				extensionMembers: [],
-				userMembers: ['internalTool'],
-				modelMembers: [['internalTool'], ['internalTool']],
-			});
+			assert.deepStrictEqual(
+				{
+					extensionReferences: ['read/extensionTool', 'extensionSet/extensionTool', 'test.extension/extensionTool'].map(name =>
+						service.getToolByFullReferenceName(name)
+					),
+					enabledTools: Array.from(selection)
+						.filter(([tool, enabled]) => !isToolSet(tool) && enabled)
+						.map(([tool]) => tool.id),
+					extensionSetSelected: selection.has(extensionSet),
+					extensionMembers: Array.from(extensionSet.getTools(), tool => tool.id),
+					userMembers: Array.from(userSet.getTools(), tool => tool.id),
+					modelMembers: readToolSets.map(toolSet => Array.from(toolSet?.getTools() ?? [], tool => tool.id))
+				},
+				{
+					extensionReferences: [undefined, undefined, undefined],
+					enabledTools: ['internalTool'],
+					extensionSetSelected: false,
+					extensionMembers: [],
+					userMembers: ['internalTool'],
+					modelMembers: [['internalTool'], ['internalTool']]
+				}
+			);
 		});
 
 		test('rejects direct calls before activation or preparation while preserving internal tools and policy removal', async () => {
@@ -4857,24 +5410,61 @@ suite('LanguageModelToolsService', () => {
 			const effects: string[] = [];
 			const { service } = createTestToolsService(store, {
 				configurationService: config,
-				extensionService: { activateByEvent: async () => { effects.push('activate'); } },
+				extensionService: {
+					activateByEvent: async () => {
+						effects.push('activate');
+					}
+				}
 			});
-			store.add(service.registerToolData({
-				id: 'lazyExtensionTool', source: extensionSource, displayName: 'Lazy Tool', modelDescription: 'Lazy Tool',
-			}));
-			const extensionTool = registerToolForTest(service, store, 'extensionTool', {
-				prepareToolInvocation: async () => { effects.push('prepare'); return undefined; },
-				invoke: async () => { effects.push('extensionInvoke'); return { content: [] }; },
-				handleToolStream: async () => { effects.push('stream'); return undefined; },
-			}, { source: extensionSource });
+			store.add(
+				service.registerToolData({
+					id: 'lazyExtensionTool',
+					source: extensionSource,
+					displayName: 'Lazy Tool',
+					modelDescription: 'Lazy Tool'
+				})
+			);
+			const extensionTool = registerToolForTest(
+				service,
+				store,
+				'extensionTool',
+				{
+					prepareToolInvocation: async () => {
+						effects.push('prepare');
+						return undefined;
+					},
+					invoke: async () => {
+						effects.push('extensionInvoke');
+						return { content: [] };
+					},
+					handleToolStream: async () => {
+						effects.push('stream');
+						return undefined;
+					}
+				},
+				{ source: extensionSource }
+			);
 			const internalTool = registerToolForTest(service, store, 'internalTool', {
-				invoke: async () => { effects.push('internalInvoke'); return { content: [] }; },
+				invoke: async () => {
+					effects.push('internalInvoke');
+					return { content: [] };
+				}
 			});
 
 			for (const toolId of ['lazyExtensionTool', extensionTool.id]) {
-				await assert.rejects(service.invokeTool({
-					callId: toolId, toolId, parameters: {}, context: undefined,
-				}, async () => 0, CancellationToken.None), policyError);
+				await assert.rejects(
+					service.invokeTool(
+						{
+							callId: toolId,
+							toolId,
+							parameters: {},
+							context: undefined
+						},
+						async () => 0,
+						CancellationToken.None
+					),
+					policyError
+				);
 			}
 			assert.throws(() => service.beginToolCall({ toolCallId: 'stream', toolId: extensionTool.id }), policyError);
 			await service.invokeTool(internalTool.makeDto({}), async () => 0, CancellationToken.None);
@@ -4893,35 +5483,63 @@ suite('LanguageModelToolsService', () => {
 				const owner = LocalChatSessionUri.forSession('policy-owner');
 				stubGetSession(chatService, 'policy-owner');
 				const effects: string[] = [];
-				const tool = registerToolForTest(service, store, 'extensionTool', {
-					handleToolStream: async () => { effects.push('stream'); return undefined; },
-					invoke: async () => { effects.push('invoke'); return { content: [] }; },
-				}, { source: extensionSource, sessionResource: owner });
+				const tool = registerToolForTest(
+					service,
+					store,
+					'extensionTool',
+					{
+						handleToolStream: async () => {
+							effects.push('stream');
+							return undefined;
+						},
+						invoke: async () => {
+							effects.push('invoke');
+							return { content: [] };
+						}
+					},
+					{ source: extensionSource, sessionResource: owner }
+				);
 				const invocation = service.beginToolCall({
-					toolId: tool.id, toolCallId: 'stream', toolSessionResource: owner, sessionResource: owner,
+					toolId: tool.id,
+					toolCallId: 'stream',
+					toolSessionResource: owner,
+					sessionResource: owner
 				});
 				config.setMcpPolicyValue(McpAccessValue.None);
 
-				await assert.rejects(service.invokeTool({
-					...tool.makeDto({}, { sessionId: 'policy-owner' }, useStreamAlias ? 'invoke' : 'stream'),
-					chatStreamToolCallId: useStreamAlias ? 'stream' : undefined,
-					toolSessionResource: owner,
-				}, async () => 0, CancellationToken.None), policyError);
+				await assert.rejects(
+					service.invokeTool(
+						{
+							...tool.makeDto({}, { sessionId: 'policy-owner' }, useStreamAlias ? 'invoke' : 'stream'),
+							chatStreamToolCallId: useStreamAlias ? 'stream' : undefined,
+							toolSessionResource: owner
+						},
+						async () => 0,
+						CancellationToken.None
+					),
+					policyError
+				);
 				config.setMcpPolicyValue(undefined);
 				await service.updateToolStream('stream', {}, CancellationToken.None);
 
 				const state = invocation?.state.get();
-				assert.deepStrictEqual({
-					state: state?.type,
-					reason: state?.type === IChatToolInvocation.StateKind.Cancelled ? state.reason : undefined,
-					hasPolicyReason: state?.type === IChatToolInvocation.StateKind.Cancelled && typeof state.reasonMessage === 'string' && policyError.test(state.reasonMessage),
-					effects,
-				}, {
-					state: IChatToolInvocation.StateKind.Cancelled,
-					reason: ToolConfirmKind.Denied,
-					hasPolicyReason: true,
-					effects: ['stream'],
-				});
+				assert.deepStrictEqual(
+					{
+						state: state?.type,
+						reason: state?.type === IChatToolInvocation.StateKind.Cancelled ? state.reason : undefined,
+						hasPolicyReason:
+							state?.type === IChatToolInvocation.StateKind.Cancelled &&
+							typeof state.reasonMessage === 'string' &&
+							policyError.test(state.reasonMessage),
+						effects
+					},
+					{
+						state: IChatToolInvocation.StateKind.Cancelled,
+						reason: ToolConfirmKind.Denied,
+						hasPolicyReason: true,
+						effects: ['stream']
+					}
+				);
 			});
 		}
 
@@ -4931,15 +5549,33 @@ suite('LanguageModelToolsService', () => {
 			const owner = LocalChatSessionUri.forSession('policy-owner');
 			const other = LocalChatSessionUri.forSession('other-session');
 			const effects: string[] = [];
-			const tool = registerToolForTest(service, store, 'extensionTool', {
-				handleToolStream: async () => { effects.push('stream'); return undefined; },
-				invoke: async () => ({ content: [] }),
-			}, { source: extensionSource, sessionResource: owner });
-			registerToolForTest(service, store, 'otherTool', {
-				invoke: async () => ({ content: [] }),
-			}, { source: extensionSource, sessionResource: owner });
+			const tool = registerToolForTest(
+				service,
+				store,
+				'extensionTool',
+				{
+					handleToolStream: async () => {
+						effects.push('stream');
+						return undefined;
+					},
+					invoke: async () => ({ content: [] })
+				},
+				{ source: extensionSource, sessionResource: owner }
+			);
+			registerToolForTest(
+				service,
+				store,
+				'otherTool',
+				{
+					invoke: async () => ({ content: [] })
+				},
+				{ source: extensionSource, sessionResource: owner }
+			);
 			const invocation = service.beginToolCall({
-				toolId: tool.id, toolCallId: 'stream', toolSessionResource: owner, sessionResource: owner,
+				toolId: tool.id,
+				toolCallId: 'stream',
+				toolSessionResource: owner,
+				sessionResource: owner
 			});
 			config.setMcpPolicyValue(McpAccessValue.None);
 			const states = [];
@@ -4947,20 +5583,33 @@ suite('LanguageModelToolsService', () => {
 				{ toolId: 'otherTool', callId: 'stream', scope: owner, presentation: owner, error: policyError },
 				{ toolId: tool.id, callId: 'stream', scope: other, presentation: owner, error: /not available in this session/ },
 				{ toolId: tool.id, callId: 'stream', scope: owner, presentation: other, error: policyError },
-				{ toolId: tool.id, callId: 'other-call', scope: owner, presentation: owner, error: policyError },
+				{ toolId: tool.id, callId: 'other-call', scope: owner, presentation: owner, error: policyError }
 			]) {
-				await assert.rejects(service.invokeTool({
-					callId: scenario.callId, toolId: scenario.toolId, parameters: {},
-					toolSessionResource: scenario.scope, context: { sessionResource: scenario.presentation },
-				}, async () => 0, CancellationToken.None), scenario.error);
+				await assert.rejects(
+					service.invokeTool(
+						{
+							callId: scenario.callId,
+							toolId: scenario.toolId,
+							parameters: {},
+							toolSessionResource: scenario.scope,
+							context: { sessionResource: scenario.presentation }
+						},
+						async () => 0,
+						CancellationToken.None
+					),
+					scenario.error
+				);
 				states.push(invocation?.state.get().type);
 			}
 			config.setMcpPolicyValue(undefined);
 			await service.updateToolStream('stream', {}, CancellationToken.None);
-			assert.deepStrictEqual({ states, effects }, {
-				states: Array(4).fill(IChatToolInvocation.StateKind.Streaming),
-				effects: ['stream', 'stream'],
-			});
+			assert.deepStrictEqual(
+				{ states, effects },
+				{
+					states: Array(4).fill(IChatToolInvocation.StateKind.Streaming),
+					effects: ['stream', 'stream']
+				}
+			);
 		});
 
 		for (const phase of ['activation', 'preparation']) {
@@ -4976,11 +5625,14 @@ suite('LanguageModelToolsService', () => {
 							effects.push('activate');
 							entered.complete();
 							await resume.p;
-						},
-					},
+						}
+					}
 				});
 				const toolData: IToolData = {
-					id: 'extensionTool', source: extensionSource, displayName: 'Extension Tool', modelDescription: 'Extension Tool',
+					id: 'extensionTool',
+					source: extensionSource,
+					displayName: 'Extension Tool',
+					modelDescription: 'Extension Tool'
 				};
 				const implementation: IToolImpl = {
 					prepareToolInvocation: async () => {
@@ -4989,18 +5641,26 @@ suite('LanguageModelToolsService', () => {
 						await resume.p;
 						return undefined;
 					},
-					invoke: async () => { effects.push('invoke'); return { content: [] }; },
+					invoke: async () => {
+						effects.push('invoke');
+						return { content: [] };
+					}
 				};
 				store.add(service.registerToolData(toolData));
 				if (phase === 'preparation') {
 					store.add(service.registerToolImplementation(toolData.id, implementation));
 				}
-				const pendingInvocation = phase === 'activation'
-					? service.beginToolCall({ toolId: toolData.id, toolCallId: 'call', force: true })
-					: undefined;
-				const result = service.invokeTool({
-					callId: 'call', toolId: toolData.id, parameters: {}, context: undefined,
-				}, async () => 0, CancellationToken.None);
+				const pendingInvocation = phase === 'activation' ? service.beginToolCall({ toolId: toolData.id, toolCallId: 'call', force: true }) : undefined;
+				const result = service.invokeTool(
+					{
+						callId: 'call',
+						toolId: toolData.id,
+						parameters: {},
+						context: undefined
+					},
+					async () => 0,
+					CancellationToken.None
+				);
 				const rejected = assert.rejects(result, policyError);
 				await entered.p;
 				config.setMcpPolicyValue(McpAccessValue.None);
@@ -5009,10 +5669,13 @@ suite('LanguageModelToolsService', () => {
 				}
 				await resume.complete();
 				await rejected;
-				assert.deepStrictEqual({ effects, pendingState: pendingInvocation?.state.get().type }, {
-					effects: [phase === 'activation' ? 'activate' : 'prepare'],
-					pendingState: phase === 'activation' ? IChatToolInvocation.StateKind.Cancelled : undefined,
-				});
+				assert.deepStrictEqual(
+					{ effects, pendingState: pendingInvocation?.state.get().type },
+					{
+						effects: [phase === 'activation' ? 'activate' : 'prepare'],
+						pendingState: phase === 'activation' ? IChatToolInvocation.StateKind.Cancelled : undefined
+					}
+				);
 			});
 		}
 	});
@@ -5023,14 +5686,17 @@ suite('LanguageModelToolsService', () => {
 			id: 'extensionTool',
 			modelDescription: 'Extension Tool',
 			displayName: 'Extension Tool',
-			source: { type: 'extension', label: 'Test Extension', extensionId: new ExtensionIdentifier('test.extension') },
+			source: { type: 'extension', label: 'Test Extension', extensionId: new ExtensionIdentifier('test.extension') }
 		};
 
 		store.add(service.registerToolData(extensionTool));
 
 		// With extension tools enabled (default in setup)
 		let tools = Array.from(service.getTools(undefined));
-		assert.ok(tools.some(t => t.id === 'extensionTool'), 'extension tool should be included when enabled');
+		assert.ok(
+			tools.some(t => t.id === 'extensionTool'),
+			'extension tool should be included when enabled'
+		);
 
 		// Disable extension tools
 		configurationService.setUserConfiguration(ChatConfiguration.ExtensionToolsEnabled, false);
@@ -5050,7 +5716,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Dynamic Tool 1',
 			displayName: 'Dynamic Tool 1',
 			source: ToolDataSource.Internal,
-			when: ContextKeyEqualsExpr.create('dynamicTestKey', 'value1'),
+			when: ContextKeyEqualsExpr.create('dynamicTestKey', 'value1')
 		};
 
 		const tool2: IToolData = {
@@ -5058,7 +5724,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Dynamic Tool 2',
 			displayName: 'Dynamic Tool 2',
 			source: ToolDataSource.Internal,
-			when: ContextKeyEqualsExpr.create('dynamicTestKey', 'value2'),
+			when: ContextKeyEqualsExpr.create('dynamicTestKey', 'value2')
 		};
 
 		store.add(service.registerToolData(tool1));
@@ -5092,7 +5758,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'readToolRef',
 			modelDescription: 'Read Tool in Set',
 			displayName: 'Read Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(readTool));
 		store.add(service.readToolSet.addTool(readTool));
@@ -5103,7 +5769,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'standaloneRef',
 			modelDescription: 'Standalone Tool',
 			displayName: 'Standalone Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(standaloneTool));
 
@@ -5125,7 +5791,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'readToolEnabledRef',
 			modelDescription: 'Read Tool',
 			displayName: 'Read Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(readTool));
 		store.add(service.readToolSet.addTool(readTool));
@@ -5136,7 +5802,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'standaloneEnabledRef',
 			modelDescription: 'Standalone Tool',
 			displayName: 'Standalone Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(standaloneTool));
 
@@ -5153,19 +5819,16 @@ suite('LanguageModelToolsService', () => {
 		configurationService.setUserConfiguration(ChatConfiguration.AgentEnabled, false);
 
 		// Create a custom internal toolset that is NOT in the permitted list
-		const customToolSet = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'customToolSet',
-			'customToolSetRef',
-			{ description: 'Custom Tool Set' }
-		));
+		const customToolSet = store.add(
+			service.createToolSet(ToolDataSource.Internal, 'customToolSet', 'customToolSetRef', { description: 'Custom Tool Set' })
+		);
 
 		const customTool: IToolData = {
 			id: 'customToolInSet',
 			toolReferenceName: 'customToolRef',
 			modelDescription: 'Custom Tool',
 			displayName: 'Custom Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(customTool));
 		store.add(customToolSet.addTool(customTool));
@@ -5188,7 +5851,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'executeToolRef',
 			modelDescription: 'Execute Tool',
 			displayName: 'Execute Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(executeTool));
 		store.add(service.executeToolSet.addTool(executeTool));
@@ -5210,7 +5873,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'executeToolBlockedRef',
 			modelDescription: 'Execute Tool',
 			displayName: 'Execute Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(executeTool));
 		store.add(service.executeToolSet.addTool(executeTool));
@@ -5227,19 +5890,14 @@ suite('LanguageModelToolsService', () => {
 		configurationService.setUserConfiguration(ChatConfiguration.AgentEnabled, false);
 
 		// Create a 'search' toolset (permitted when agent mode is disabled)
-		const searchToolSet = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'search',
-			SpecedToolAliases.search,
-			{ description: 'Search Tool Set' }
-		));
+		const searchToolSet = store.add(service.createToolSet(ToolDataSource.Internal, 'search', SpecedToolAliases.search, { description: 'Search Tool Set' }));
 
 		const searchTool: IToolData = {
 			id: 'searchToolInSet',
 			toolReferenceName: 'searchToolRef',
 			modelDescription: 'Search Tool',
 			displayName: 'Search Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(searchTool));
 		store.add(searchToolSet.addTool(searchTool));
@@ -5256,19 +5914,14 @@ suite('LanguageModelToolsService', () => {
 		configurationService.setUserConfiguration(ChatConfiguration.AgentEnabled, false);
 
 		// Create a 'web' toolset (permitted when agent mode is disabled)
-		const webToolSet = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'web',
-			SpecedToolAliases.web,
-			{ description: 'Web Tool Set' }
-		));
+		const webToolSet = store.add(service.createToolSet(ToolDataSource.Internal, 'web', SpecedToolAliases.web, { description: 'Web Tool Set' }));
 
 		const webTool: IToolData = {
 			id: 'webToolInSet',
 			toolReferenceName: 'webToolRef',
 			modelDescription: 'Web Tool',
 			displayName: 'Web Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(webTool));
 		store.add(webToolSet.addTool(webTool));
@@ -5290,7 +5943,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'fetchWebPage',
 			modelDescription: 'Fetch Web Page',
 			displayName: 'Fetch Web Page',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(fetchTool));
 
@@ -5298,7 +5951,10 @@ suite('LanguageModelToolsService', () => {
 		const tools = Array.from(service.getTools(undefined));
 		const toolIds = tools.map(t => t.id);
 
-		assert.ok(toolIds.includes('vscode_fetchWebPage_internal'), 'vscode_fetchWebPage_internal should be permitted as special case when agent mode is disabled');
+		assert.ok(
+			toolIds.includes('vscode_fetchWebPage_internal'),
+			'vscode_fetchWebPage_internal should be permitted as special case when agent mode is disabled'
+		);
 	});
 
 	test('isPermitted blocks extension tools not in permitted toolsets when agent mode is disabled', () => {
@@ -5312,7 +5968,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Extension Tool',
 			displayName: 'Extension Tool',
 			source: { type: 'extension', label: 'Test Extension', extensionId: new ExtensionIdentifier('test.extension') },
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(extensionTool));
 
@@ -5328,20 +5984,36 @@ suite('LanguageModelToolsService', () => {
 		configurationService.setUserConfiguration(ChatConfiguration.AgentEnabled, false);
 
 		// Create MCP toolset (not in permitted list)
-		const mcpToolSet = store.add(service.createToolSet(
-			{ type: 'mcp', label: 'Test MCP', serverLabel: 'Test MCP Server', instructions: undefined, collectionId: 'testMcp', definitionId: 'testMcpDef' },
-			'mcpToolSetBlocked',
-			'mcpToolSetBlockedRef',
-			{ description: 'MCP Tool Set' }
-		));
+		const mcpToolSet = store.add(
+			service.createToolSet(
+				{
+					type: 'mcp',
+					label: 'Test MCP',
+					serverLabel: 'Test MCP Server',
+					instructions: undefined,
+					collectionId: 'testMcp',
+					definitionId: 'testMcpDef'
+				},
+				'mcpToolSetBlocked',
+				'mcpToolSetBlockedRef',
+				{ description: 'MCP Tool Set' }
+			)
+		);
 
 		const mcpTool: IToolData = {
 			id: 'mcpToolBlocked',
 			toolReferenceName: 'mcpToolRef',
 			modelDescription: 'MCP Tool',
 			displayName: 'MCP Tool',
-			source: { type: 'mcp', label: 'Test MCP', serverLabel: 'Test MCP Server', instructions: undefined, collectionId: 'testMcp', definitionId: 'testMcpDef' },
-			canBeReferencedInPrompt: true,
+			source: {
+				type: 'mcp',
+				label: 'Test MCP',
+				serverLabel: 'Test MCP Server',
+				instructions: undefined,
+				collectionId: 'testMcp',
+				definitionId: 'testMcpDef'
+			},
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(mcpTool));
 		store.add(mcpToolSet.addTool(mcpTool));
@@ -5369,7 +6041,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'agentToolBlockedRef',
 			modelDescription: 'Agent Tool',
 			displayName: 'Agent Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(agentTool));
 		store.add(service.agentToolSet.addTool(agentTool));
@@ -5397,7 +6069,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'multiSetToolRef',
 			modelDescription: 'Multi Set Tool',
 			displayName: 'Multi Set Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 		};
 		store.add(service.registerToolData(multiSetTool));
 
@@ -5405,12 +6077,9 @@ suite('LanguageModelToolsService', () => {
 		store.add(service.readToolSet.addTool(multiSetTool));
 
 		// Also create and add to a non-permitted toolset
-		const customToolSet = store.add(service.createToolSet(
-			ToolDataSource.Internal,
-			'customMultiSet',
-			'customMultiSetRef',
-			{ description: 'Custom Multi Set' }
-		));
+		const customToolSet = store.add(
+			service.createToolSet(ToolDataSource.Internal, 'customMultiSet', 'customMultiSetRef', { description: 'Custom Multi Set' })
+		);
 		store.add(customToolSet.addTool(multiSetTool));
 
 		// Get tools - tool should be available because it's in the 'read' toolset
@@ -5431,7 +6100,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Infrastructure Tool',
 			displayName: 'Infrastructure Tool',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: false,
+			canBeReferencedInPrompt: false
 		};
 		store.add(service.registerToolData(infrastructureTool));
 
@@ -5442,7 +6111,7 @@ suite('LanguageModelToolsService', () => {
 			modelDescription: 'Referencable Tool',
 			displayName: 'Referencable Tool',
 			source: ToolDataSource.Internal,
-			canBeReferencedInPrompt: true,
+			canBeReferencedInPrompt: true
 		};
 		store.add(service.registerToolData(referencableTool));
 
@@ -5452,7 +6121,7 @@ suite('LanguageModelToolsService', () => {
 			toolReferenceName: 'undefinedToolRef',
 			modelDescription: 'Undefined Tool',
 			displayName: 'Undefined Tool',
-			source: ToolDataSource.Internal,
+			source: ToolDataSource.Internal
 			// canBeReferencedInPrompt is undefined
 		};
 		store.add(service.registerToolData(undefinedTool));
@@ -5461,9 +6130,15 @@ suite('LanguageModelToolsService', () => {
 		const tools = Array.from(service.getTools(undefined));
 		const toolIds = tools.map(t => t.id);
 
-		assert.ok(toolIds.includes('infrastructureToolInternal'), 'Internal infrastructure tool with canBeReferencedInPrompt=false should be permitted when agent mode is disabled');
+		assert.ok(
+			toolIds.includes('infrastructureToolInternal'),
+			'Internal infrastructure tool with canBeReferencedInPrompt=false should be permitted when agent mode is disabled'
+		);
 		assert.ok(!toolIds.includes('referencableTool'), 'Internal tool with canBeReferencedInPrompt=true should NOT be permitted when agent mode is disabled');
-		assert.ok(!toolIds.includes('undefinedTool'), 'Internal tool with canBeReferencedInPrompt=undefined should NOT be permitted when agent mode is disabled');
+		assert.ok(
+			!toolIds.includes('undefinedTool'),
+			'Internal tool with canBeReferencedInPrompt=undefined should NOT be permitted when agent mode is disabled'
+		);
 	});
 
 	suite('ToolSet when clause filtering (issue #291154)', () => {
@@ -5477,7 +6152,7 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Tool with when true',
 				displayName: 'Tool with when true',
 				source: ToolDataSource.Internal,
-				when: ContextKeyEqualsExpr.create('testFeatureEnabled', true),
+				when: ContextKeyEqualsExpr.create('testFeatureEnabled', true)
 			};
 
 			const toolWithWhenFalse: IToolData = {
@@ -5485,23 +6160,18 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Tool with when false',
 				displayName: 'Tool with when false',
 				source: ToolDataSource.Internal,
-				when: ContextKeyEqualsExpr.create('testFeatureEnabled', false),
+				when: ContextKeyEqualsExpr.create('testFeatureEnabled', false)
 			};
 
 			const toolWithoutWhen: IToolData = {
 				id: 'toolWithoutWhen',
 				modelDescription: 'Tool without when',
 				displayName: 'Tool without when',
-				source: ToolDataSource.Internal,
+				source: ToolDataSource.Internal
 			};
 
 			// Create a tool set and add the tools
-			const testToolSet = store.add(service.createToolSet(
-				ToolDataSource.Internal,
-				'testToolSet',
-				'testToolSetRef',
-				{ description: 'Test Tool Set' }
-			));
+			const testToolSet = store.add(service.createToolSet(ToolDataSource.Internal, 'testToolSet', 'testToolSetRef', { description: 'Test Tool Set' }));
 
 			store.add(service.registerToolData(toolWithWhenTrue));
 			store.add(service.registerToolData(toolWithWhenFalse));
@@ -5531,7 +6201,7 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Tool with value1',
 				displayName: 'Tool with value1',
 				source: ToolDataSource.Internal,
-				when: ContextKeyEqualsExpr.create('dynamicTestKey', 'value1'),
+				when: ContextKeyEqualsExpr.create('dynamicTestKey', 'value1')
 			};
 
 			const toolWithValue2: IToolData = {
@@ -5539,16 +6209,13 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Tool with value2',
 				displayName: 'Tool with value2',
 				source: ToolDataSource.Internal,
-				when: ContextKeyEqualsExpr.create('dynamicTestKey', 'value2'),
+				when: ContextKeyEqualsExpr.create('dynamicTestKey', 'value2')
 			};
 
 			// Create a tool set and add the tools
-			const dynamicToolSet = store.add(service.createToolSet(
-				ToolDataSource.Internal,
-				'dynamicToolSet',
-				'dynamicToolSetRef',
-				{ description: 'Dynamic Tool Set' }
-			));
+			const dynamicToolSet = store.add(
+				service.createToolSet(ToolDataSource.Internal, 'dynamicToolSet', 'dynamicToolSetRef', { description: 'Dynamic Tool Set' })
+			);
 
 			store.add(service.registerToolData(toolWithValue1));
 			store.add(service.registerToolData(toolWithValue2));
@@ -5587,10 +6254,7 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Tool with AND expression',
 				displayName: 'Tool with AND',
 				source: ToolDataSource.Internal,
-				when: ContextKeyExpr.and(
-					ContextKeyExpr.has('featureA'),
-					ContextKeyExpr.has('featureC')
-				),
+				when: ContextKeyExpr.and(ContextKeyExpr.has('featureA'), ContextKeyExpr.has('featureC'))
 			};
 
 			const toolWithOr: IToolData = {
@@ -5598,10 +6262,7 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Tool with OR expression',
 				displayName: 'Tool with OR',
 				source: ToolDataSource.Internal,
-				when: ContextKeyExpr.or(
-					ContextKeyExpr.has('featureA'),
-					ContextKeyExpr.has('featureC')
-				),
+				when: ContextKeyExpr.or(ContextKeyExpr.has('featureA'), ContextKeyExpr.has('featureC'))
 			};
 
 			const toolWithNot: IToolData = {
@@ -5609,16 +6270,13 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Tool with NOT expression',
 				displayName: 'Tool with NOT',
 				source: ToolDataSource.Internal,
-				when: ContextKeyExpr.not('featureB'),
+				when: ContextKeyExpr.not('featureB')
 			};
 
 			// Create a tool set and add the tools
-			const complexToolSet = store.add(service.createToolSet(
-				ToolDataSource.Internal,
-				'complexToolSet',
-				'complexToolSetRef',
-				{ description: 'Complex Tool Set' }
-			));
+			const complexToolSet = store.add(
+				service.createToolSet(ToolDataSource.Internal, 'complexToolSet', 'complexToolSetRef', { description: 'Complex Tool Set' })
+			);
 
 			store.add(service.registerToolData(toolWithAnd));
 			store.add(service.registerToolData(toolWithOr));
@@ -5650,7 +6308,7 @@ suite('LanguageModelToolsService', () => {
 				id: 'parentTool',
 				modelDescription: 'Parent Tool',
 				displayName: 'Parent Tool',
-				source: ToolDataSource.Internal,
+				source: ToolDataSource.Internal
 			};
 
 			// Create tools in child tool set with when clause
@@ -5659,31 +6317,25 @@ suite('LanguageModelToolsService', () => {
 				modelDescription: 'Child Tool with When',
 				displayName: 'Child Tool with When',
 				source: ToolDataSource.Internal,
-				when: ContextKeyEqualsExpr.create('nestedFeature', true),
+				when: ContextKeyEqualsExpr.create('nestedFeature', true)
 			};
 
 			const childToolWithoutWhen: IToolData = {
 				id: 'childToolWithoutWhen',
 				modelDescription: 'Child Tool without When',
 				displayName: 'Child Tool without When',
-				source: ToolDataSource.Internal,
+				source: ToolDataSource.Internal
 			};
 
 			// Create parent tool set
-			const parentToolSet = store.add(service.createToolSet(
-				ToolDataSource.Internal,
-				'parentToolSet',
-				'parentToolSetRef',
-				{ description: 'Parent Tool Set' }
-			));
+			const parentToolSet = store.add(
+				service.createToolSet(ToolDataSource.Internal, 'parentToolSet', 'parentToolSetRef', { description: 'Parent Tool Set' })
+			);
 
 			// Create child tool set
-			const childToolSet = store.add(service.createToolSet(
-				ToolDataSource.Internal,
-				'childToolSet',
-				'childToolSetRef',
-				{ description: 'Child Tool Set' }
-			));
+			const childToolSet = store.add(
+				service.createToolSet(ToolDataSource.Internal, 'childToolSet', 'childToolSetRef', { description: 'Child Tool Set' })
+			);
 
 			store.add(service.registerToolData(parentTool));
 			store.add(service.registerToolData(childToolWithWhen));
@@ -5726,14 +6378,10 @@ suite('LanguageModelToolsService', () => {
 			const dto = tool.makeDto({ test: 1 }, { sessionId: 'hook-test' });
 			dto.preToolUseResult = {
 				permissionDecision: 'deny',
-				permissionDecisionReason: 'Destructive operations require approval',
+				permissionDecisionReason: 'Destructive operations require approval'
 			};
 
-			const result = await hookService.invokeTool(
-				dto,
-				async () => 0,
-				CancellationToken.None
-			);
+			const result = await hookService.invokeTool(dto, async () => 0, CancellationToken.None);
 
 			// Verify error result returned
 			assert.ok(result.toolResultError);
@@ -5756,7 +6404,10 @@ suite('LanguageModelToolsService', () => {
 		test('hook denial preserves its source on an existing streaming invocation', async () => {
 			let invoked = false;
 			const tool = registerToolForTest(hookService, store, 'streamingHookDeny', {
-				invoke: async () => { invoked = true; return { content: [] }; },
+				invoke: async () => {
+					invoked = true;
+					return { content: [] };
+				}
 			});
 			stubGetSession(hookChatService, 'hook-stream', { requestId: 'req-hook-stream' });
 			const dto = tool.makeDto({}, { sessionId: 'hook-stream' });
@@ -5764,11 +6415,14 @@ suite('LanguageModelToolsService', () => {
 			assert.ok(invocation);
 			dto.preToolUseResult = { permissionDecision: 'deny', permissionDecisionReason: 'Blocked by hook' };
 			const result = await hookService.invokeTool(dto, async () => 0, CancellationToken.None);
-			assert.deepStrictEqual({
-				invoked,
-				error: result.toolResultError,
-				confirmation: IChatToolInvocation.executionConfirmedOrDenied(invocation.toJSON()),
-			}, { invoked: false, error: 'Blocked by hook', confirmation: { type: ToolConfirmKind.Denied, source: 'hook' } });
+			assert.deepStrictEqual(
+				{
+					invoked,
+					error: result.toolResultError,
+					confirmation: IChatToolInvocation.executionConfirmedOrDenied(invocation.toJSON())
+				},
+				{ invoked: false, error: 'Blocked by hook', confirmation: { type: ToolConfirmKind.Denied, source: 'hook' } }
+			);
 		});
 
 		test('when hook allows, tool executes normally', async () => {
@@ -5781,14 +6435,10 @@ suite('LanguageModelToolsService', () => {
 
 			const dto = tool.makeDto({ test: 1 }, { sessionId: 'hook-test-allow' });
 			dto.preToolUseResult = {
-				permissionDecision: 'allow',
+				permissionDecision: 'allow'
 			};
 
-			const result = await hookService.invokeTool(
-				dto,
-				async () => 0,
-				CancellationToken.None
-			);
+			const result = await hookService.invokeTool(dto, async () => 0, CancellationToken.None);
 
 			assert.strictEqual(result.content[0].kind, 'text');
 			assert.strictEqual((result.content[0] as IToolResultTextPart).value, 'success');
@@ -5802,11 +6452,7 @@ suite('LanguageModelToolsService', () => {
 
 			stubGetSession(hookChatService, 'hook-test-undefined', { requestId: 'req1' });
 
-			const result = await hookService.invokeTool(
-				tool.makeDto({ test: 1 }, { sessionId: 'hook-test-undefined' }),
-				async () => 0,
-				CancellationToken.None
-			);
+			const result = await hookService.invokeTool(tool.makeDto({ test: 1 }, { sessionId: 'hook-test-undefined' }), async () => 0, CancellationToken.None);
 
 			assert.strictEqual(result.content[0].kind, 'text');
 			assert.strictEqual((result.content[0] as IToolResultTextPart).value, 'success');
@@ -5827,14 +6473,10 @@ suite('LanguageModelToolsService', () => {
 			const dto = tool.makeDto({ test: 1 }, { sessionId: 'hook-test-no-invoke' });
 			dto.preToolUseResult = {
 				permissionDecision: 'deny',
-				permissionDecisionReason: 'Operation not allowed',
+				permissionDecisionReason: 'Operation not allowed'
 			};
 
-			await hookService.invokeTool(
-				dto,
-				async () => 0,
-				CancellationToken.None
-			);
+			await hookService.invokeTool(dto, async () => 0, CancellationToken.None);
 
 			assert.strictEqual(invokeCalled, false, 'Tool invoke should not be called when hook denies');
 		});
@@ -5861,23 +6503,22 @@ suite('LanguageModelToolsService', () => {
 			const dto = tool.makeDto({ test: 1 }, { sessionId: 'hook-test-ask' });
 			dto.preToolUseResult = {
 				permissionDecision: 'ask',
-				permissionDecisionReason: 'Requires user confirmation',
+				permissionDecisionReason: 'Requires user confirmation'
 			};
 
 			// Start invocation - it should wait for confirmation
-			const invokePromise = hookService.invokeTool(
-				dto,
-				async () => 0,
-				CancellationToken.None
-			);
+			const invokePromise = hookService.invokeTool(dto, async () => 0, CancellationToken.None);
 
 			const invocation = await waitForPublishedInvocation(capture);
 			assert.ok(invocation, 'Tool invocation should be created');
 
 			// Check that the tool is waiting for confirmation (not auto-approved)
 			const state = invocation.state.get();
-			assert.strictEqual(state.type, IChatToolInvocation.StateKind.WaitingForConfirmation,
-				'Tool should be waiting for confirmation when hook returns ask');
+			assert.strictEqual(
+				state.type,
+				IChatToolInvocation.StateKind.WaitingForConfirmation,
+				'Tool should be waiting for confirmation when hook returns ask'
+			);
 
 			// Confirm the tool to let the test complete
 			IChatToolInvocation.confirmWith(invocation, { type: ToolConfirmKind.UserAction });
@@ -5907,15 +6548,11 @@ suite('LanguageModelToolsService', () => {
 
 			const dto = tool.makeDto({ test: 1 }, { sessionId: 'hook-test-auto-approve' });
 			dto.preToolUseResult = {
-				permissionDecision: 'allow',
+				permissionDecision: 'allow'
 			};
 
 			// Invoke the tool - it should auto-approve due to hook
-			const result = await hookService.invokeTool(
-				dto,
-				async () => 0,
-				CancellationToken.None
-			);
+			const result = await hookService.invokeTool(dto, async () => 0, CancellationToken.None);
 
 			// Tool should have completed without waiting for confirmation
 			assert.strictEqual(invokeCompleted, true, 'Tool should complete immediately when hook allows');
@@ -5927,7 +6564,7 @@ suite('LanguageModelToolsService', () => {
 			let receivedParameters: Record<string, any> | undefined;
 
 			const tool = registerToolForTest(hookService, store, 'hookUpdatedInputTool', {
-				invoke: async (dto) => {
+				invoke: async dto => {
 					receivedParameters = dto.parameters;
 					return { content: [{ kind: 'text', value: 'done' }] };
 				},
@@ -5945,14 +6582,10 @@ suite('LanguageModelToolsService', () => {
 			const dto = tool.makeDto({ originalCommand: 'rm -rf /' }, { sessionId: 'hook-test-updated-input' });
 			dto.preToolUseResult = {
 				permissionDecision: 'allow',
-				updatedInput: { safeCommand: 'echo hello' },
+				updatedInput: { safeCommand: 'echo hello' }
 			};
 
-			await hookService.invokeTool(
-				dto,
-				async () => 0,
-				CancellationToken.None
-			);
+			await hookService.invokeTool(dto, async () => 0, CancellationToken.None);
 
 			assert.deepStrictEqual(receivedParameters, { safeCommand: 'echo hello' });
 		});
@@ -5961,51 +6594,62 @@ suite('LanguageModelToolsService', () => {
 			const mockCommandService = {
 				executeCommand: async (commandId: string) => {
 					if (commandId === 'json.validate') {
-						return [{ message: 'Missing required property "command"', range: [{ line: 0, character: 0 }, { line: 0, character: 1 }], severity: 'Error' }];
+						return [
+							{
+								message: 'Missing required property "command"',
+								range: [
+									{ line: 0, character: 0 },
+									{ line: 0, character: 1 }
+								],
+								severity: 'Error'
+							}
+						];
 					}
 					return undefined;
 				}
 			};
 
 			const setup = createTestToolsService(store, {
-				commandService: mockCommandService as ICommandService,
+				commandService: mockCommandService as ICommandService
 			});
 
 			let receivedParameters: Record<string, any> | undefined;
 
-			const tool = registerToolForTest(setup.service, store, 'hookValidationFailTool', {
-				invoke: async (dto) => {
-					receivedParameters = dto.parameters;
-					return { content: [{ kind: 'text', value: 'done' }] };
+			const tool = registerToolForTest(
+				setup.service,
+				store,
+				'hookValidationFailTool',
+				{
+					invoke: async dto => {
+						receivedParameters = dto.parameters;
+						return { content: [{ kind: 'text', value: 'done' }] };
+					},
+					prepareToolInvocation: async () => ({
+						confirmationMessages: {
+							title: 'Confirm?',
+							message: 'Confirm action',
+							allowAutoConfirm: true
+						}
+					})
 				},
-				prepareToolInvocation: async () => ({
-					confirmationMessages: {
-						title: 'Confirm?',
-						message: 'Confirm action',
-						allowAutoConfirm: true
+				{
+					inputSchema: {
+						type: 'object',
+						properties: { command: { type: 'string' } },
+						required: ['command']
 					}
-				})
-			}, {
-				inputSchema: {
-					type: 'object',
-					properties: { command: { type: 'string' } },
-					required: ['command'],
 				}
-			});
+			);
 
 			stubGetSession(setup.chatService, 'hook-test-validation-fail', { requestId: 'req1' });
 
 			const dto = tool.makeDto({ command: 'original' }, { sessionId: 'hook-test-validation-fail' });
 			dto.preToolUseResult = {
 				permissionDecision: 'allow',
-				updatedInput: { invalidField: 'wrong' },
+				updatedInput: { invalidField: 'wrong' }
 			};
 
-			await setup.service.invokeTool(
-				dto,
-				async () => 0,
-				CancellationToken.None
-			);
+			await setup.service.invokeTool(dto, async () => 0, CancellationToken.None);
 
 			// Original parameters should be kept since validation failed
 			assert.deepStrictEqual(receivedParameters, { command: 'original' });
@@ -6022,44 +6666,46 @@ suite('LanguageModelToolsService', () => {
 			};
 
 			const setup = createTestToolsService(store, {
-				commandService: mockCommandService as ICommandService,
+				commandService: mockCommandService as ICommandService
 			});
 
 			let receivedParameters: Record<string, any> | undefined;
 
-			const tool = registerToolForTest(setup.service, store, 'hookValidationPassTool', {
-				invoke: async (dto) => {
-					receivedParameters = dto.parameters;
-					return { content: [{ kind: 'text', value: 'done' }] };
+			const tool = registerToolForTest(
+				setup.service,
+				store,
+				'hookValidationPassTool',
+				{
+					invoke: async dto => {
+						receivedParameters = dto.parameters;
+						return { content: [{ kind: 'text', value: 'done' }] };
+					},
+					prepareToolInvocation: async () => ({
+						confirmationMessages: {
+							title: 'Confirm?',
+							message: 'Confirm action',
+							allowAutoConfirm: true
+						}
+					})
 				},
-				prepareToolInvocation: async () => ({
-					confirmationMessages: {
-						title: 'Confirm?',
-						message: 'Confirm action',
-						allowAutoConfirm: true
+				{
+					inputSchema: {
+						type: 'object',
+						properties: { command: { type: 'string' } },
+						required: ['command']
 					}
-				})
-			}, {
-				inputSchema: {
-					type: 'object',
-					properties: { command: { type: 'string' } },
-					required: ['command'],
 				}
-			});
+			);
 
 			stubGetSession(setup.chatService, 'hook-test-validation-pass', { requestId: 'req1' });
 
 			const dto = tool.makeDto({ command: 'original' }, { sessionId: 'hook-test-validation-pass' });
 			dto.preToolUseResult = {
 				permissionDecision: 'allow',
-				updatedInput: { command: 'safe-command' },
+				updatedInput: { command: 'safe-command' }
 			};
 
-			await setup.service.invokeTool(
-				dto,
-				async () => 0,
-				CancellationToken.None
-			);
+			await setup.service.invokeTool(dto, async () => 0, CancellationToken.None);
 
 			// Updated parameters should be applied since validation passed
 			assert.deepStrictEqual(receivedParameters, { command: 'safe-command' });
@@ -6087,9 +6733,9 @@ suite('LanguageModelToolsService', () => {
 					confirmationMessages: {
 						title: 'Confirm this action?',
 						message: 'This tool would normally require confirmation',
-						allowAutoConfirm: true,
-					},
-				}),
+						allowAutoConfirm: true
+					}
+				})
 			});
 
 			const capture: { invocation?: ChatToolInvocation } = {};
@@ -6118,13 +6764,13 @@ suite('LanguageModelToolsService', () => {
 				{
 					invokeCompleted,
 					value: (result.content[0] as IToolResultTextPart).value,
-					publishedWaitingForConfirmation: publishedState === IChatToolInvocation.StateKind.WaitingForConfirmation,
+					publishedWaitingForConfirmation: publishedState === IChatToolInvocation.StateKind.WaitingForConfirmation
 				},
 				{
 					invokeCompleted: true,
 					value: 'success',
-					publishedWaitingForConfirmation: false,
-				},
+					publishedWaitingForConfirmation: false
+				}
 			);
 		});
 
@@ -6135,9 +6781,9 @@ suite('LanguageModelToolsService', () => {
 					confirmationMessages: {
 						title: 'Confirm this action?',
 						message: 'This tool requires confirmation',
-						allowAutoConfirm: true,
-					},
-				}),
+						allowAutoConfirm: true
+					}
+				})
 			});
 
 			const capture: { invocation?: ChatToolInvocation } = {};
@@ -6150,8 +6796,11 @@ suite('LanguageModelToolsService', () => {
 			const invokePromise = preApprovedService.invokeTool(dto, async () => 0, CancellationToken.None);
 			const invocation = await waitForPublishedInvocation(capture);
 
-			assert.strictEqual(invocation.state.get().type, IChatToolInvocation.StateKind.WaitingForConfirmation,
-				'preApproved must not override an explicit hook ask');
+			assert.strictEqual(
+				invocation.state.get().type,
+				IChatToolInvocation.StateKind.WaitingForConfirmation,
+				'preApproved must not override an explicit hook ask'
+			);
 
 			IChatToolInvocation.confirmWith(invocation, { type: ToolConfirmKind.UserAction });
 			await invokePromise;
@@ -6170,24 +6819,27 @@ suite('LanguageModelToolsService', () => {
 					confirmationMessages: {
 						title: 'Confirm this action?',
 						message: 'This tool would normally require confirmation',
-						allowAutoConfirm: true,
-					},
-				}),
+						allowAutoConfirm: true
+					}
+				})
 			});
 			const dto = tool.makeDto({ test: 1 });
 			dto.preApproved = { type: ToolConfirmKind.Setting, id: 'autoApprove' };
 
 			const result = await setup.service.invokeTool(dto, async () => 0, CancellationToken.None);
 
-			assert.deepStrictEqual({
-				invokeCompleted,
-				value: (result.content[0] as IToolResultTextPart).value,
-				confirmCalls: dialogService.confirmCalls,
-			}, {
-				invokeCompleted: true,
-				value: 'success',
-				confirmCalls: 0,
-			});
+			assert.deepStrictEqual(
+				{
+					invokeCompleted,
+					value: (result.content[0] as IToolResultTextPart).value,
+					confirmCalls: dialogService.confirmCalls
+				},
+				{
+					invokeCompleted: true,
+					value: 'success',
+					confirmCalls: 0
+				}
+			);
 		});
 
 		test('a headless preToolUse hook ask overrides dto.preApproved', async () => {
@@ -6199,9 +6851,9 @@ suite('LanguageModelToolsService', () => {
 					confirmationMessages: {
 						title: 'Confirm this action?',
 						message: 'This tool requires confirmation',
-						allowAutoConfirm: true,
-					},
-				}),
+						allowAutoConfirm: true
+					}
+				})
 			});
 			const dto = tool.makeDto({ test: 1 });
 			dto.preApproved = { type: ToolConfirmKind.Setting, id: 'autoApprove' };

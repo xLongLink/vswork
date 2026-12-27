@@ -13,7 +13,14 @@ import { generateUuid } from '../../../../base/common/uuid.js';
 import { mock } from '../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
 import { INativeEnvironmentService } from '../../../environment/common/environment.js';
-import { ExtensionSignatureVerificationCode, getTargetPlatform, IExtensionGalleryService, IGalleryExtension, IGalleryExtensionAssets, InstallOperation } from '../../common/extensionManagement.js';
+import {
+	ExtensionSignatureVerificationCode,
+	getTargetPlatform,
+	IExtensionGalleryService,
+	IGalleryExtension,
+	IGalleryExtensionAssets,
+	InstallOperation
+} from '../../common/extensionManagement.js';
 import { getGalleryExtensionId } from '../../common/extensionManagementUtil.js';
 import { ExtensionsDownloader } from '../../node/extensionDownloader.js';
 import { IExtensionSignatureVerificationResult, IExtensionSignatureVerificationService } from '../../node/extensionSignatureVerificationService.js';
@@ -29,9 +36,7 @@ import { IStringDictionary } from '../../../../base/common/collections.js';
 const ROOT = URI.file('tests').with({ scheme: 'vscode-tests' });
 
 class TestExtensionSignatureVerificationService extends mock<IExtensionSignatureVerificationService>() {
-
-	constructor(
-		private readonly verificationResult: string | boolean) {
+	constructor(private readonly verificationResult: string | boolean) {
 		super();
 	}
 
@@ -45,17 +50,16 @@ class TestExtensionSignatureVerificationService extends mock<IExtensionSignature
 			return undefined;
 		}
 		return {
-			code: this.verificationResult as ExtensionSignatureVerificationCode,
+			code: this.verificationResult as ExtensionSignatureVerificationCode
 		};
 	}
 }
 
 class TestExtensionDownloader extends ExtensionsDownloader {
-	protected override async validate(): Promise<void> { }
+	protected override async validate(): Promise<void> {}
 }
 
 suite('ExtensionDownloader Tests', () => {
-
 	const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 	let instantiationService: TestInstantiationService;
 
@@ -78,7 +82,7 @@ suite('ExtensionDownloader Tests', () => {
 			},
 			async downloadSignatureArchive(extension, location) {
 				await fileService.writeFile(location, VSBuffer.fromString('extension signature'));
-			},
+			}
 		});
 	});
 
@@ -145,9 +149,16 @@ suite('ExtensionDownloader Tests', () => {
 		return disposables.add(instantiationService.createInstance(TestExtensionDownloader));
 	}
 
-	function aGalleryExtension(name: string, properties: Partial<IGalleryExtension> = {}, galleryExtensionProperties: IStringDictionary<unknown> = {}, assets: Partial<IGalleryExtensionAssets> = {}): IGalleryExtension {
+	function aGalleryExtension(
+		name: string,
+		properties: Partial<IGalleryExtension> = {},
+		galleryExtensionProperties: IStringDictionary<unknown> = {},
+		assets: Partial<IGalleryExtensionAssets> = {}
+	): IGalleryExtension {
 		const targetPlatform = getTargetPlatform(platform, arch);
-		const galleryExtension = <IGalleryExtension>Object.create({ name, publisher: 'pub', version: '1.0.0', allTargetPlatforms: [targetPlatform], properties: {}, assets: {}, ...properties });
+		const galleryExtension = <IGalleryExtension>(
+			Object.create({ name, publisher: 'pub', version: '1.0.0', allTargetPlatforms: [targetPlatform], properties: {}, assets: {}, ...properties })
+		);
 		galleryExtension.properties = { ...galleryExtension.properties, dependencies: [], targetPlatform, ...galleryExtensionProperties };
 		galleryExtension.assets = { ...galleryExtension.assets, ...assets };
 		galleryExtension.identifier = { id: getGalleryExtensionId(galleryExtension.publisher, galleryExtension.name), uuid: generateUuid() };

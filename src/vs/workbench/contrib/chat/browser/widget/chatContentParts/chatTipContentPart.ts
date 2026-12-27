@@ -32,7 +32,6 @@ import { ChatInputNoticeVariant, ChatInputNoticeWidget } from '../input/chatInpu
 const $ = dom.$;
 
 export class ChatTipContentPart extends Disposable {
-
 	private readonly _notice: ChatInputNoticeWidget;
 
 	public get domNode(): HTMLElement {
@@ -60,17 +59,19 @@ export class ChatTipContentPart extends Disposable {
 		@IInstantiationService instantiationService: IInstantiationService,
 		@IOpenerService private readonly _openerService: IOpenerService,
 		@ICommandService private readonly _commandService: ICommandService,
-		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService,
+		@IChatEntitlementService private readonly _chatEntitlementService: IChatEntitlementService
 	) {
 		super();
 
 		// Built detached: the presenter commits this part before parenting it, so
 		// a re-entrant render cannot leave a second tip in the container.
-		this._notice = this._register(new ChatInputNoticeWidget({
-			variant: ChatInputNoticeVariant.Tip,
-			className: 'chat-tip-widget',
-			ariaRoleDescription: localize('chatTipRoleDescription', "tip"),
-		}));
+		this._notice = this._register(
+			new ChatInputNoticeWidget({
+				variant: ChatInputNoticeVariant.Tip,
+				className: 'chat-tip-widget',
+				ariaRoleDescription: localize('chatTipRoleDescription', 'tip')
+			})
+		);
 
 		this._contextKeyService = this._register(contextKeyService.createScoped(this.domNode));
 		this._instantiationService = this._register(instantiationService.createChild(new ServiceCollection([IContextKeyService, this._contextKeyService])));
@@ -88,34 +89,44 @@ export class ChatTipContentPart extends Disposable {
 
 		this._renderTip(tip);
 
-		this._register(this._chatTipService.onDidDismissTip(() => {
-			this._onDidHide.fire();
-		}));
+		this._register(
+			this._chatTipService.onDidDismissTip(() => {
+				this._onDidHide.fire();
+			})
+		);
 
-		this._register(this._chatTipService.onDidNavigateTip(tip => {
-			this._renderTip(tip);
-			dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => this.focus());
-		}));
+		this._register(
+			this._chatTipService.onDidNavigateTip(tip => {
+				this._renderTip(tip);
+				dom.runAtThisOrScheduleAtNextAnimationFrame(dom.getWindow(this.domNode), () => this.focus());
+			})
+		);
 
-		this._register(this._chatTipService.onDidHideTip(() => {
-			this._onDidHide.fire();
-		}));
+		this._register(
+			this._chatTipService.onDidHideTip(() => {
+				this._onDidHide.fire();
+			})
+		);
 
-		this._register(this._chatTipService.onDidDisableTips(() => {
-			this._onDidHide.fire();
-		}));
+		this._register(
+			this._chatTipService.onDidDisableTips(() => {
+				this._onDidHide.fire();
+			})
+		);
 
-		this._register(dom.addDisposableListener(this.domNode, dom.EventType.CONTEXT_MENU, (e: MouseEvent) => {
-			dom.EventHelper.stop(e, true);
-			const event = new StandardMouseEvent(dom.getWindow(this.domNode), e);
-			this._contextMenuService.showContextMenu({
-				getAnchor: () => event,
-				getActions: () => {
-					const menu = this._menuService.getMenuActions(MenuId.ChatTipContext, this._contextKeyService);
-					return getFlatContextMenuActions(menu);
-				},
-			});
-		}));
+		this._register(
+			dom.addDisposableListener(this.domNode, dom.EventType.CONTEXT_MENU, (e: MouseEvent) => {
+				dom.EventHelper.stop(e, true);
+				const event = new StandardMouseEvent(dom.getWindow(this.domNode), e);
+				this._contextMenuService.showContextMenu({
+					getAnchor: () => event,
+					getActions: () => {
+						const menu = this._menuService.getMenuActions(MenuId.ChatTipContext, this._contextKeyService);
+						return getFlatContextMenuActions(menu);
+					}
+				});
+			})
+		);
 	}
 
 	hasFocus(): boolean {
@@ -133,7 +144,9 @@ export class ChatTipContentPart extends Disposable {
 		const renderStore = new DisposableStore();
 
 		const markdownContent = this._renderer.render(tip.content, {
-			actionHandler: (link, md) => { this._handleTipAction(link, md).catch(onUnexpectedError); }
+			actionHandler: (link, md) => {
+				this._handleTipAction(link, md).catch(onUnexpectedError);
+			}
 		});
 		renderStore.add(markdownContent);
 		if (tip.icon) {
@@ -151,16 +164,14 @@ export class ChatTipContentPart extends Disposable {
 		const toolbarContainer = $('.chat-tip-toolbar');
 		this._toolbar.value = this._instantiationService.createInstance(MenuWorkbenchToolBar, toolbarContainer, MenuId.ChatTipToolbar, {
 			menuOptions: {
-				shouldForwardArgs: true,
-			},
+				shouldForwardArgs: true
+			}
 		});
 		this.domNode.appendChild(toolbarContainer);
 
-		const textContent = markdownContent.element.textContent ?? localize('chatTip', "Chat tip");
+		const textContent = markdownContent.element.textContent ?? localize('chatTip', 'Chat tip');
 		const hasLink = /\[.*?\]\(.*?\)/.test(tip.content.value);
-		const ariaLabel = hasLink
-			? localize('chatTipWithAction', "{0} Tab to reach the action.", textContent)
-			: textContent;
+		const ariaLabel = hasLink ? localize('chatTipWithAction', '{0} Tab to reach the action.', textContent) : textContent;
 		this._notice.setAriaLabel(ariaLabel);
 	}
 
@@ -191,134 +202,157 @@ export class ChatTipContentPart extends Disposable {
 
 //#region Tip toolbar actions
 
-registerAction2(class PreviousTipAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.previousTip',
-			title: localize2('chatTip.previous', "Previous tip"),
-			icon: Codicon.chevronLeft,
-			precondition: ChatContextKeys.multipleChatTips,
-			f1: false,
-			menu: [{
-				id: MenuId.ChatTipToolbar,
-				group: 'navigation',
-				order: 1,
-			}]
-		});
-	}
+registerAction2(
+	class PreviousTipAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.previousTip',
+				title: localize2('chatTip.previous', 'Previous tip'),
+				icon: Codicon.chevronLeft,
+				precondition: ChatContextKeys.multipleChatTips,
+				f1: false,
+				menu: [
+					{
+						id: MenuId.ChatTipToolbar,
+						group: 'navigation',
+						order: 1
+					}
+				]
+			});
+		}
 
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		const chatTipService = accessor.get(IChatTipService);
-		chatTipService.navigateToPreviousTip();
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			const chatTipService = accessor.get(IChatTipService);
+			chatTipService.navigateToPreviousTip();
+		}
 	}
-});
+);
 
-registerAction2(class NextTipAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.nextTip',
-			title: localize2('chatTip.next', "Next tip"),
-			icon: Codicon.chevronRight,
-			precondition: ChatContextKeys.multipleChatTips,
-			f1: false,
-			menu: [{
-				id: MenuId.ChatTipToolbar,
-				group: 'navigation',
-				order: 2,
-			}]
-		});
-	}
+registerAction2(
+	class NextTipAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.nextTip',
+				title: localize2('chatTip.next', 'Next tip'),
+				icon: Codicon.chevronRight,
+				precondition: ChatContextKeys.multipleChatTips,
+				f1: false,
+				menu: [
+					{
+						id: MenuId.ChatTipToolbar,
+						group: 'navigation',
+						order: 2
+					}
+				]
+			});
+		}
 
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		const chatTipService = accessor.get(IChatTipService);
-		chatTipService.navigateToNextTip();
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			const chatTipService = accessor.get(IChatTipService);
+			chatTipService.navigateToNextTip();
+		}
 	}
-});
+);
 
-registerAction2(class DismissTipToolbarAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.dismissTipToolbar',
-			title: localize2('chatTip.dismissButton', "Dismiss tip"),
-			icon: Codicon.check,
-			f1: false,
-			menu: [{
-				id: MenuId.ChatTipToolbar,
-				group: 'navigation',
-				order: 3,
-			}]
-		});
-	}
+registerAction2(
+	class DismissTipToolbarAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.dismissTipToolbar',
+				title: localize2('chatTip.dismissButton', 'Dismiss tip'),
+				icon: Codicon.check,
+				f1: false,
+				menu: [
+					{
+						id: MenuId.ChatTipToolbar,
+						group: 'navigation',
+						order: 3
+					}
+				]
+			});
+		}
 
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		accessor.get(IChatTipService).dismissTipForSession();
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			accessor.get(IChatTipService).dismissTipForSession();
+		}
 	}
-});
+);
 
 //#endregion
 
 //#region Tip context menu actions
 
-registerAction2(class DismissTipAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.dismissTip',
-			title: localize2('chatTip.dismiss', "Dismiss this tip"),
-			f1: false,
-			menu: [{
-				id: MenuId.ChatTipContext,
-				group: 'chatTip',
-				order: 1,
-			}]
-		});
-	}
+registerAction2(
+	class DismissTipAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.dismissTip',
+				title: localize2('chatTip.dismiss', 'Dismiss this tip'),
+				f1: false,
+				menu: [
+					{
+						id: MenuId.ChatTipContext,
+						group: 'chatTip',
+						order: 1
+					}
+				]
+			});
+		}
 
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		accessor.get(IChatTipService).dismissTipForSession();
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			accessor.get(IChatTipService).dismissTipForSession();
+		}
 	}
-});
+);
 
-registerAction2(class DisableTipsAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.disableTips',
-			title: localize2('chatTip.disableTips', "Disable tips"),
-			icon: Codicon.bellSlash,
-			f1: false,
-			menu: [{
-				id: MenuId.ChatTipContext,
-				group: 'chatTip',
-				order: 2,
-			}, {
-				id: MenuId.ChatTipToolbar,
-				group: 'navigation',
-				order: 5,
-			}]
-		});
+registerAction2(
+	class DisableTipsAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.disableTips',
+				title: localize2('chatTip.disableTips', 'Disable tips'),
+				icon: Codicon.bellSlash,
+				f1: false,
+				menu: [
+					{
+						id: MenuId.ChatTipContext,
+						group: 'chatTip',
+						order: 2
+					},
+					{
+						id: MenuId.ChatTipToolbar,
+						group: 'navigation',
+						order: 5
+					}
+				]
+			});
+		}
+
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			const chatTipService = accessor.get(IChatTipService);
+			const commandService = accessor.get(ICommandService);
+
+			await chatTipService.disableTips();
+			await commandService.executeCommand('workbench.action.openSettings', 'chat.tips.enabled');
+		}
 	}
+);
 
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		const chatTipService = accessor.get(IChatTipService);
-		const commandService = accessor.get(ICommandService);
+registerAction2(
+	class ResetDismissedTipsAction extends Action2 {
+		constructor() {
+			super({
+				id: 'workbench.action.chat.resetDismissedTips',
+				title: localize2('chatTip.resetDismissedTips', 'Reset Dismissed Tips'),
+				f1: true,
+				precondition: ChatContextKeys.enabled
+			});
+		}
 
-		await chatTipService.disableTips();
-		await commandService.executeCommand('workbench.action.openSettings', 'chat.tips.enabled');
+		override async run(accessor: ServicesAccessor): Promise<void> {
+			accessor.get(IChatTipService).clearDismissedTips();
+		}
 	}
-});
-
-registerAction2(class ResetDismissedTipsAction extends Action2 {
-	constructor() {
-		super({
-			id: 'workbench.action.chat.resetDismissedTips',
-			title: localize2('chatTip.resetDismissedTips', "Reset Dismissed Tips"),
-			f1: true,
-			precondition: ChatContextKeys.enabled,
-		});
-	}
-
-	override async run(accessor: ServicesAccessor): Promise<void> {
-		accessor.get(IChatTipService).clearDismissedTips();
-	}
-});
+);
 
 //#endregion

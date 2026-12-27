@@ -17,7 +17,12 @@ import { TelemetryLevel } from '../../telemetry/common/telemetry.js';
 import { getTelemetryLevel, supportsTelemetry } from '../../telemetry/common/telemetryUtils.js';
 import { RemoteAuthorities } from '../../../base/common/network.js';
 import { TargetPlatform } from '../../extensions/common/extensions.js';
-import { ExtensionGalleryResourceType, getExtensionGalleryManifestResourceUri, IExtensionGalleryManifest, IExtensionGalleryManifestService } from '../../extensionManagement/common/extensionGalleryManifest.js';
+import {
+	ExtensionGalleryResourceType,
+	getExtensionGalleryManifestResourceUri,
+	IExtensionGalleryManifest,
+	IExtensionGalleryManifestService
+} from '../../extensionManagement/common/extensionGalleryManifest.js';
 import { ILogService } from '../../log/common/log.js';
 import { Disposable } from '../../../base/common/lifecycle.js';
 
@@ -49,7 +54,10 @@ export interface IExtensionResourceLoaderService {
 	/**
 	 * Computes the URL of a extension gallery resource. Returns `undefined` if gallery does not provide extension resources.
 	 */
-	getExtensionGalleryResourceURL(galleryExtension: { publisher: string; name: string; version: string; targetPlatform?: TargetPlatform }, path?: string): Promise<URI | undefined>;
+	getExtensionGalleryResourceURL(
+		galleryExtension: { publisher: string; name: string; version: string; targetPlatform?: TargetPlatform },
+		path?: string
+	): Promise<URI | undefined>;
 }
 
 export function migratePlatformSpecificExtensionGalleryResourceURL(resource: URI, targetPlatform: TargetPlatform): URI | undefined {
@@ -65,7 +73,6 @@ export function migratePlatformSpecificExtensionGalleryResourceURL(resource: URI
 }
 
 export abstract class AbstractExtensionResourceLoaderService extends Disposable implements IExtensionResourceLoaderService {
-
 	readonly _serviceBrand: undefined;
 
 	private readonly _initPromise: Promise<void>;
@@ -80,7 +87,7 @@ export abstract class AbstractExtensionResourceLoaderService extends Disposable 
 		private readonly _environmentService: IEnvironmentService,
 		private readonly _configurationService: IConfigurationService,
 		private readonly _extensionGalleryManifestService: IExtensionGalleryManifestService,
-		protected readonly _logService: ILogService,
+		protected readonly _logService: ILogService
 	) {
 		super();
 		this._initPromise = this._init();
@@ -97,8 +104,12 @@ export abstract class AbstractExtensionResourceLoaderService extends Disposable 
 	}
 
 	private resolve(manifest: IExtensionGalleryManifest | null): void {
-		this._extensionGalleryResourceUrlTemplate = manifest ? getExtensionGalleryManifestResourceUri(manifest, ExtensionGalleryResourceType.ExtensionResourceUri) : undefined;
-		this._extensionGalleryAuthority = this._extensionGalleryResourceUrlTemplate ? this._getExtensionGalleryAuthority(URI.parse(this._extensionGalleryResourceUrlTemplate)) : undefined;
+		this._extensionGalleryResourceUrlTemplate = manifest
+			? getExtensionGalleryManifestResourceUri(manifest, ExtensionGalleryResourceType.ExtensionResourceUri)
+			: undefined;
+		this._extensionGalleryAuthority = this._extensionGalleryResourceUrlTemplate
+			? this._getExtensionGalleryAuthority(URI.parse(this._extensionGalleryResourceUrlTemplate))
+			: undefined;
 	}
 
 	public async supportsExtensionGalleryResources(): Promise<boolean> {
@@ -106,20 +117,26 @@ export abstract class AbstractExtensionResourceLoaderService extends Disposable 
 		return this._extensionGalleryResourceUrlTemplate !== undefined;
 	}
 
-	public async getExtensionGalleryResourceURL({ publisher, name, version, targetPlatform }: { publisher: string; name: string; version: string; targetPlatform?: TargetPlatform }, path?: string): Promise<URI | undefined> {
+	public async getExtensionGalleryResourceURL(
+		{ publisher, name, version, targetPlatform }: { publisher: string; name: string; version: string; targetPlatform?: TargetPlatform },
+		path?: string
+	): Promise<URI | undefined> {
 		await this._initPromise;
 		if (this._extensionGalleryResourceUrlTemplate) {
-			const uri = URI.parse(format2(this._extensionGalleryResourceUrlTemplate, {
-				publisher,
-				name,
-				version: targetPlatform !== undefined
-					&& targetPlatform !== TargetPlatform.UNDEFINED
-					&& targetPlatform !== TargetPlatform.UNKNOWN
-					&& targetPlatform !== TargetPlatform.UNIVERSAL
-					? `${version}+${targetPlatform}`
-					: version,
-				path: 'extension'
-			}));
+			const uri = URI.parse(
+				format2(this._extensionGalleryResourceUrlTemplate, {
+					publisher,
+					name,
+					version:
+						targetPlatform !== undefined &&
+						targetPlatform !== TargetPlatform.UNDEFINED &&
+						targetPlatform !== TargetPlatform.UNKNOWN &&
+						targetPlatform !== TargetPlatform.UNIVERSAL
+							? `${version}+${targetPlatform}`
+							: version,
+					path: 'extension'
+				})
+			);
 			return this._isWebExtensionResourceEndPoint(uri) ? uri.with({ scheme: RemoteAuthorities.getPreferredWebSchema() }) : uri;
 		}
 		return undefined;
@@ -167,9 +184,9 @@ export abstract class AbstractExtensionResourceLoaderService extends Disposable 
 	}
 
 	protected _isWebExtensionResourceEndPoint(uri: URI): boolean {
-		const uriPath = uri.path, serverRootPath = RemoteAuthorities.getServerRootPath();
+		const uriPath = uri.path,
+			serverRootPath = RemoteAuthorities.getServerRootPath();
 		// test if the path starts with the server root path followed by the web extension resource end point segment
 		return uriPath.startsWith(serverRootPath) && uriPath.startsWith(WEB_EXTENSION_RESOURCE_END_POINT_SEGMENT, serverRootPath.length);
 	}
-
 }

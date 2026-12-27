@@ -13,7 +13,8 @@ import { PromptsType } from './promptTypes.js';
 /**
  * The kind of AI customization file, as reported in telemetry.
  */
-export type CustomizationFileKind = 'instructions' | 'prompt' | 'agent' | 'skill' | 'hook' | 'command' | 'rule' | 'agentsMd' | 'claudeMd' | 'geminiMd' | 'mcpConfig' | 'agentSettings';
+export type CustomizationFileKind =
+	'instructions' | 'prompt' | 'agent' | 'skill' | 'hook' | 'command' | 'rule' | 'agentsMd' | 'claudeMd' | 'geminiMd' | 'mcpConfig' | 'agentSettings';
 
 /**
  * The tool convention an AI customization file follows, derived from its folder or file name.
@@ -44,7 +45,7 @@ const ecosystemFolders = new Map<string, CustomizationFileEcosystem>([
 	['.agents', 'agents'],
 	['.codex', 'codex'],
 	['.cursor', 'cursor'],
-	['.gemini', 'gemini'],
+	['.gemini', 'gemini']
 ]);
 
 const agentsMdFile: ICustomizationFileClassification = { kind: 'agentsMd', ecosystem: 'agents' };
@@ -53,7 +54,7 @@ const wellKnownFiles = new Map<string, ICustomizationFileClassification>([
 	[CLAUDE_MD_FILENAME, { kind: 'claudeMd', ecosystem: 'claude' }],
 	[CLAUDE_LOCAL_MD_FILENAME, { kind: 'claudeMd', ecosystem: 'claude' }],
 	[GEMINI_MD_FILENAME, { kind: 'geminiMd', ecosystem: 'gemini' }],
-	[CURSOR_RULES_FILENAME, { kind: 'rule', ecosystem: 'cursor' }],
+	[CURSOR_RULES_FILENAME, { kind: 'rule', ecosystem: 'cursor' }]
 ]);
 
 /**
@@ -97,7 +98,11 @@ export function getCustomizationFileScope(resource: URI, isInWorkspace: boolean,
 function getConfigFileKind(name: string, folders: readonly string[]): CustomizationFileKind | undefined {
 	const parent = folders.at(-1);
 
-	if (name === '.mcp.json' || (name === 'mcp.json' && (parent === '.vscode' || parent === '.cursor')) || (name === 'mcp-config.json' && parent === '.copilot')) {
+	if (
+		name === '.mcp.json' ||
+		(name === 'mcp.json' && (parent === '.vscode' || parent === '.cursor')) ||
+		(name === 'mcp-config.json' && parent === '.copilot')
+	) {
 		return 'mcpConfig';
 	}
 
@@ -105,7 +110,11 @@ function getConfigFileKind(name: string, folders: readonly string[]): Customizat
 		return 'hook';
 	}
 
-	if ((parent === '.claude' && (name === 'settings.json' || name === 'settings.local.json')) || (parent === '.gemini' && name === 'settings.json') || (parent === '.codex' && name === 'config.toml')) {
+	if (
+		(parent === '.claude' && (name === 'settings.json' || name === 'settings.local.json')) ||
+		(parent === '.gemini' && name === 'settings.json') ||
+		(parent === '.codex' && name === 'config.toml')
+	) {
 		return 'agentSettings';
 	}
 
@@ -134,11 +143,16 @@ function getMarkdownFileKind(resource: URI, name: string, folders: readonly stri
 	}
 
 	switch (getPromptFileType(resource)) {
-		case PromptsType.prompt: return 'prompt';
-		case PromptsType.instructions: return 'instructions';
-		case PromptsType.agent: return 'agent';
-		case PromptsType.skill: return 'skill';
-		default: return undefined;
+		case PromptsType.prompt:
+			return 'prompt';
+		case PromptsType.instructions:
+			return 'instructions';
+		case PromptsType.agent:
+			return 'agent';
+		case PromptsType.skill:
+			return 'skill';
+		default:
+			return undefined;
 	}
 }
 

@@ -8,7 +8,6 @@ import { generateUuid } from '../../../base/common/uuid.js';
 import { IV8InspectProfilingService, IV8Profile } from '../common/profiling.js';
 
 export class InspectProfilingService implements IV8InspectProfilingService {
-
 	_serviceBrand: undefined;
 
 	private readonly _sessions = new Map<string, ProfilingSession>();

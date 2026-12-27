@@ -12,7 +12,11 @@ import { derived, IObservable, observableValue } from '../../../../../../base/co
 import { ILogService } from '../../../../../../platform/log/common/log.js';
 import { ApiRequestOptions } from '../../../../../../platform/github/common/client/request.js';
 import { PullRequestChecks } from '../../../../../../platform/github/common/githubPullRequestService.js';
-import { classifyRequiredPullRequestChecks, getRequiredPullRequestChecksStatus, RequiredPullRequestChecks } from '../../../../../../platform/github/common/pullRequestRequiredChecks.js';
+import {
+	classifyRequiredPullRequestChecks,
+	getRequiredPullRequestChecksStatus,
+	RequiredPullRequestChecks
+} from '../../../../../../platform/github/common/pullRequestRequiredChecks.js';
 import { compareRequestPriority, RequestPriority } from '../../../../../../platform/github/common/types.js';
 import { IStorageService, StorageScope, StorageTarget } from '../../../../../../platform/storage/common/storage.js';
 import { GitHubCIOverallStatus, IGitHubCICheck } from '../../../common/github/types.js';
@@ -39,7 +43,7 @@ export class GitHubPullRequestCIModelReferenceCollection extends ReferenceCollec
 		apiClient: GitHubApiClient,
 		private readonly _checksSource: IPullRequestChecksSource,
 		@ILogService private readonly _logService: ILogService,
-		@IStorageService private readonly _storageService: IStorageService,
+		@IStorageService private readonly _storageService: IStorageService
 	) {
 		super();
 		this._fetcher = new GitHubPRCIFetcher(apiClient, this._logService);
@@ -58,7 +62,6 @@ export class GitHubPullRequestCIModelReferenceCollection extends ReferenceCollec
 
 /** CI status for a pull request head with coalesced refresh and periodic polling. */
 export class GitHubPullRequestCIModel extends Disposable {
-
 	private readonly _token = cancelOnDispose(this._store);
 	private readonly _checks = observableValue<readonly IGitHubCICheck[]>(this, []);
 	/** Every check run reported for the head, whether it counts or not. */
@@ -92,10 +95,14 @@ export class GitHubPullRequestCIModel extends Disposable {
 			return GitHubCIOverallStatus.Loading;
 		}
 		switch (getRequiredPullRequestChecksStatus(checks)) {
-			case 'failure': return GitHubCIOverallStatus.Failure;
-			case 'pending': return GitHubCIOverallStatus.Pending;
-			case 'success': return GitHubCIOverallStatus.Success;
-			case undefined: return GitHubCIOverallStatus.Neutral;
+			case 'failure':
+				return GitHubCIOverallStatus.Failure;
+			case 'pending':
+				return GitHubCIOverallStatus.Pending;
+			case 'success':
+				return GitHubCIOverallStatus.Success;
+			case undefined:
+				return GitHubCIOverallStatus.Neutral;
 		}
 	});
 
@@ -125,7 +132,7 @@ export class GitHubPullRequestCIModel extends Disposable {
 		private readonly _fetcher: GitHubPRCIFetcher,
 		private readonly _logService: ILogService,
 		private readonly _storageService: IStorageService,
-		private readonly _checksSource: IPullRequestChecksSource,
+		private readonly _checksSource: IPullRequestChecksSource
 	) {
 		super();
 
@@ -133,22 +140,30 @@ export class GitHubPullRequestCIModel extends Disposable {
 		this._fixRequested.set(this._readFixRequested(), undefined);
 
 		// Keep in sync with other windows/profiles that request a fix.
-		this._register(this._storageService.onDidChangeValue(StorageScope.PROFILE, STORAGE_KEY_FIX_REQUESTED, this._store)(() => {
-			this._fixRequested.set(this._readFixRequested(), undefined);
-		}));
+		this._register(
+			this._storageService.onDidChangeValue(
+				StorageScope.PROFILE,
+				STORAGE_KEY_FIX_REQUESTED,
+				this._store
+			)(() => {
+				this._fixRequested.set(this._readFixRequested(), undefined);
+			})
+		);
 
 		this._pollScheduler = this._register(new RunOnceScheduler(() => this._poll(), DEFAULT_POLL_INTERVAL_MS));
-		this._register(_fetcher.client.onDidChange(() => {
-			const shouldRefresh = this._refreshPromise !== undefined || this._checks.get().length > 0;
-			this._refreshPromise = undefined;
-			this._checks.set([], undefined);
-			if (this._requiredChecksSubscription.value) {
-				this._subscribeRequiredChecks();
-			}
-			if (shouldRefresh) {
-				void this.refresh(false, { priority: 'background' });
-			}
-		}));
+		this._register(
+			_fetcher.client.onDidChange(() => {
+				const shouldRefresh = this._refreshPromise !== undefined || this._checks.get().length > 0;
+				this._refreshPromise = undefined;
+				this._checks.set([], undefined);
+				if (this._requiredChecksSubscription.value) {
+					this._subscribeRequiredChecks();
+				}
+				if (shouldRefresh) {
+					void this.refresh(false, { priority: 'background' });
+				}
+			})
+		);
 	}
 
 	/**
@@ -223,10 +238,15 @@ export class GitHubPullRequestCIModel extends Disposable {
 					void this._requiredChecksHandle?.refresh(false, this._token).catch(error => this._logRequiredChecksError(error));
 				}
 			}
-			this._logService.trace(`${TRACE_PREFIX} [CIModel] Refreshed CI for ${this.owner}/${this.repo}#${this.prNumber}@${this.headSha}: ${checks.length} check(s), overallStatus ${this.overallStatus.get()}`);
+			this._logService.trace(
+				`${TRACE_PREFIX} [CIModel] Refreshed CI for ${this.owner}/${this.repo}#${this.prNumber}@${this.headSha}: ${checks.length} check(s), overallStatus ${this.overallStatus.get()}`
+			);
 		} catch (err) {
 			if (!isCancellationError(err)) {
-				this._logService.error(`${TRACE_PREFIX} ${LOG_PREFIX} Failed to refresh CI checks for ${this.owner}/${this.repo}#${this.prNumber}@${this.headSha}:`, err);
+				this._logService.error(
+					`${TRACE_PREFIX} ${LOG_PREFIX} Failed to refresh CI checks for ${this.owner}/${this.repo}#${this.prNumber}@${this.headSha}:`,
+					err
+				);
 			}
 		}
 	}
@@ -250,34 +270,42 @@ export class GitHubPullRequestCIModel extends Disposable {
 		this._pullRequestChecks.set(undefined, undefined);
 		const controller = new CancellationTokenSource();
 		store.add(toDisposable(() => controller.dispose(true)));
-		this._checksSource.subscribe(this.owner, this.repo, this.prNumber, this.headSha, controller.token).then(subscription => {
-			if (controller.token.isCancellationRequested) {
-				subscription.dispose();
-				return;
-			}
-			store.add(subscription);
-			store.add(toDisposable(() => {
-				if (this._requiredChecksHandle === subscription) {
-					this._requiredChecksHandle = undefined;
-					this._pullRequestChecks.set(undefined, undefined);
+		this._checksSource.subscribe(this.owner, this.repo, this.prNumber, this.headSha, controller.token).then(
+			subscription => {
+				if (controller.token.isCancellationRequested) {
+					subscription.dispose();
+					return;
 				}
-			}));
-			this._requiredChecksHandle = subscription;
-			this._pullRequestChecks.set(subscription.checks, undefined);
-			void subscription.refresh(false, this._token).catch(error => this._logRequiredChecksError(error));
-		}, error => {
-			if (controller.token.isCancellationRequested) {
-				return;
+				store.add(subscription);
+				store.add(
+					toDisposable(() => {
+						if (this._requiredChecksHandle === subscription) {
+							this._requiredChecksHandle = undefined;
+							this._pullRequestChecks.set(undefined, undefined);
+						}
+					})
+				);
+				this._requiredChecksHandle = subscription;
+				this._pullRequestChecks.set(subscription.checks, undefined);
+				void subscription.refresh(false, this._token).catch(error => this._logRequiredChecksError(error));
+			},
+			error => {
+				if (controller.token.isCancellationRequested) {
+					return;
+				}
+				this._logRequiredChecksError(error);
+				// Lets the next refresh subscribe again.
+				this._requiredChecksSubscription.clear();
 			}
-			this._logRequiredChecksError(error);
-			// Lets the next refresh subscribe again.
-			this._requiredChecksSubscription.clear();
-		});
+		);
 	}
 
 	private _logRequiredChecksError(error: unknown): void {
 		if (!isCancellationError(error)) {
-			this._logService.warn(`${LOG_PREFIX} Cannot read which checks count for ${this.owner}/${this.repo}#${this.prNumber}, so their state stays loading until they are read:`, error);
+			this._logService.warn(
+				`${LOG_PREFIX} Cannot read which checks count for ${this.owner}/${this.repo}#${this.prNumber}, so their state stays loading until they are read:`,
+				error
+			);
 		}
 	}
 
@@ -324,7 +352,6 @@ export class GitHubPullRequestCIModel extends Disposable {
 			this._pollScheduler.schedule(getStaggeredPollDelay(`${this.owner}/${this.repo}#${this.prNumber}@${this.headSha}`, DEFAULT_POLL_INTERVAL_MS));
 		}
 	}
-
 }
 
 /**

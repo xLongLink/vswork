@@ -40,7 +40,9 @@ export class CopilotConnectorSuggestionService extends Disposable implements ICo
 	constructor(@IStorageService private readonly storageService: IStorageService) {
 		super();
 		this.declined = this.readDeclined();
-		this._register(this.storageService.onDidChangeValue(StorageScope.PROFILE, declinedStorageKey, this._store)(() => this.declined = this.readDeclined()));
+		this._register(
+			this.storageService.onDidChangeValue(StorageScope.PROFILE, declinedStorageKey, this._store)(() => (this.declined = this.readDeclined()))
+		);
 	}
 
 	isDeclined(connectorName: string): boolean {

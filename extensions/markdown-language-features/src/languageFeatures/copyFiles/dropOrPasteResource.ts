@@ -11,12 +11,22 @@ import { getMediaKindForMime, MediaKind, Mime, rootMediaMimesTypes } from '../..
 import { Schemes } from '../../util/schemes';
 import { UriList } from '../../util/uriList';
 import { NewFilePathGenerator } from './newFilePathGenerator';
-import { audioEditKind, baseLinkEditKind, createInsertUriListEdit, createUriListSnippet, DropOrPasteEdit, getSnippetLabelAndKind, imageEditKind, linkEditKind, videoEditKind } from './shared';
+import {
+	audioEditKind,
+	baseLinkEditKind,
+	createInsertUriListEdit,
+	createUriListSnippet,
+	DropOrPasteEdit,
+	getSnippetLabelAndKind,
+	imageEditKind,
+	linkEditKind,
+	videoEditKind
+} from './shared';
 import { InsertMarkdownLink, shouldInsertMarkdownLinkByDefault } from './smartDropOrPaste';
 
 export enum CopyFilesSettings {
 	Never = 'never',
-	MediaFiles = 'mediaFiles',
+	MediaFiles = 'mediaFiles'
 }
 
 /**
@@ -29,23 +39,16 @@ export enum CopyFilesSettings {
  * - Media data in the data transfer, such as `image/png`.
  */
 export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProvider, vscode.DocumentDropEditProvider {
-
-	public static readonly mimeTypes = [
-		Mime.textUriList,
-		'files',
-		...Object.values(rootMediaMimesTypes).map(type => `${type}/*`),
-	];
+	public static readonly mimeTypes = [Mime.textUriList, 'files', ...Object.values(rootMediaMimesTypes).map(type => `${type}/*`)];
 
 	readonly #yieldTo = [
 		vscode.DocumentDropOrPasteEditKind.Text,
-		vscode.DocumentDropOrPasteEditKind.Empty.append('markdown', 'link', 'image', 'attachment'), // Prefer notebook attachments
+		vscode.DocumentDropOrPasteEditKind.Empty.append('markdown', 'link', 'image', 'attachment') // Prefer notebook attachments
 	];
 
 	readonly #parser: IMdParser;
 
-	constructor(
-		parser: IMdParser,
-	) {
+	constructor(parser: IMdParser) {
 		this.#parser = parser;
 	}
 
@@ -53,12 +56,21 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
 		document: vscode.TextDocument,
 		position: vscode.Position,
 		dataTransfer: vscode.DataTransfer,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<vscode.DocumentDropEdit | undefined> {
-		const edit = await this.#createEdit(document, [new vscode.Range(position, position)], dataTransfer, {
-			insert: this.#getEnabled(document, 'editor.drop.enabled'),
-			copyIntoWorkspace: vscode.workspace.getConfiguration('markdown', document).get<CopyFilesSettings>('editor.drop.copyIntoWorkspace', CopyFilesSettings.MediaFiles)
-		}, undefined, token);
+		const edit = await this.#createEdit(
+			document,
+			[new vscode.Range(position, position)],
+			dataTransfer,
+			{
+				insert: this.#getEnabled(document, 'editor.drop.enabled'),
+				copyIntoWorkspace: vscode.workspace
+					.getConfiguration('markdown', document)
+					.get<CopyFilesSettings>('editor.drop.copyIntoWorkspace', CopyFilesSettings.MediaFiles)
+			},
+			undefined,
+			token
+		);
 
 		if (!edit || token.isCancellationRequested) {
 			return;
@@ -77,12 +89,21 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
 		ranges: readonly vscode.Range[],
 		dataTransfer: vscode.DataTransfer,
 		context: vscode.DocumentPasteEditContext,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<vscode.DocumentPasteEdit[] | undefined> {
-		const edit = await this.#createEdit(document, ranges, dataTransfer, {
-			insert: this.#getEnabled(document, 'editor.filePaste.enabled'),
-			copyIntoWorkspace: vscode.workspace.getConfiguration('markdown', document).get<CopyFilesSettings>('editor.filePaste.copyIntoWorkspace', CopyFilesSettings.MediaFiles)
-		}, context, token);
+		const edit = await this.#createEdit(
+			document,
+			ranges,
+			dataTransfer,
+			{
+				insert: this.#getEnabled(document, 'editor.filePaste.enabled'),
+				copyIntoWorkspace: vscode.workspace
+					.getConfiguration('markdown', document)
+					.get<CopyFilesSettings>('editor.filePaste.copyIntoWorkspace', CopyFilesSettings.MediaFiles)
+			},
+			context,
+			token
+		);
 
 		if (!edit || token.isCancellationRequested) {
 			return;
@@ -115,7 +136,7 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
 			copyIntoWorkspace: CopyFilesSettings;
 		}>,
 		context: vscode.DocumentPasteEditContext | undefined,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<DropOrPasteEdit | undefined> {
 		if (settings.insert === InsertMarkdownLink.Never) {
 			return;
@@ -146,7 +167,7 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
 		ranges: readonly vscode.Range[],
 		dataTransfer: vscode.DataTransfer,
 		context: vscode.DocumentPasteEditContext | undefined,
-		token: vscode.CancellationToken,
+		token: vscode.CancellationToken
 	): Promise<DropOrPasteEdit | undefined> {
 		const uriListData = await dataTransfer.get(Mime.textUriList)?.asString();
 		if (!uriListData || token.isCancellationRequested) {
@@ -162,9 +183,9 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
 		// Disable ourselves if there's also a text entry with the same http(s) uri as our list,
 		// unless we are explicitly requested.
 		if (
-			uriList.entries.length === 1
-			&& (uriList.entries[0].uri.scheme === Schemes.http || uriList.entries[0].uri.scheme === Schemes.https)
-			&& !context?.only?.contains(baseLinkEditKind)
+			uriList.entries.length === 1 &&
+			(uriList.entries[0].uri.scheme === Schemes.http || uriList.entries[0].uri.scheme === Schemes.https) &&
+			!context?.only?.contains(baseLinkEditKind)
 		) {
 			const text = await dataTransfer.get(Mime.textPlain)?.asString();
 			if (token.isCancellationRequested) {
@@ -203,7 +224,7 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
 		dataTransfer: vscode.DataTransfer,
 		copyIntoWorkspace: CopyFilesSettings,
 		token: vscode.CancellationToken,
-		materializeContents = false,
+		materializeContents = false
 	): Promise<DropOrPasteEdit | undefined> {
 		if (copyIntoWorkspace !== CopyFilesSettings.MediaFiles || getParentDocumentUri(document.uri).scheme === Schemes.untitled) {
 			return;
@@ -216,31 +237,35 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
 		}
 
 		const pathGenerator = new NewFilePathGenerator();
-		const fileEntries = coalesce(await Promise.all(Array.from(dataTransfer, async ([mime, item]): Promise<FileEntry | undefined> => {
-			const mediaKind = getMediaKindForMime(mime);
-			if (!mediaKind) {
-				return;
-			}
+		const fileEntries = coalesce(
+			await Promise.all(
+				Array.from(dataTransfer, async ([mime, item]): Promise<FileEntry | undefined> => {
+					const mediaKind = getMediaKindForMime(mime);
+					if (!mediaKind) {
+						return;
+					}
 
-			const file = item?.asFile();
-			if (!file) {
-				return;
-			}
+					const file = item?.asFile();
+					if (!file) {
+						return;
+					}
 
-			if (file.uri) {
-				// If the file is already in a workspace, we don't want to create a copy of it
-				const workspaceFolder = vscode.workspace.getWorkspaceFolder(file.uri);
-				if (workspaceFolder) {
-					return { uri: file.uri, kind: mediaKind };
-				}
-			}
+					if (file.uri) {
+						// If the file is already in a workspace, we don't want to create a copy of it
+						const workspaceFolder = vscode.workspace.getWorkspaceFolder(file.uri);
+						if (workspaceFolder) {
+							return { uri: file.uri, kind: mediaKind };
+						}
+					}
 
-			const newFile = await pathGenerator.getNewFilePath(document, file, token);
-			if (!newFile) {
-				return;
-			}
-			return { uri: newFile.uri, kind: mediaKind, newFile: { contents: file, overwrite: newFile.overwrite } };
-		})));
+					const newFile = await pathGenerator.getNewFilePath(document, file, token);
+					if (!newFile) {
+						return;
+					}
+					return { uri: newFile.uri, kind: mediaKind, newFile: { contents: file, overwrite: newFile.overwrite } };
+				})
+			)
+		);
 		if (!fileEntries.length) {
 			return;
 		}
@@ -255,7 +280,7 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
 			if (entry.newFile) {
 				additionalEdits.createFile(entry.uri, {
 					contents: materializeContents ? await entry.newFile.contents.data() : entry.newFile.contents,
-					overwrite: entry.newFile.overwrite,
+					overwrite: entry.newFile.overwrite
 				});
 			}
 		}
@@ -266,7 +291,7 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
 			label,
 			kind,
 			additionalEdits,
-			yieldTo: [],
+			yieldTo: []
 		};
 	}
 }
@@ -285,22 +310,16 @@ function textMatchesUriList(text: string, uriList: UriList): boolean {
 }
 
 export function registerResourceDropOrPasteSupport(selector: vscode.DocumentSelector, parser: IMdParser): vscode.Disposable {
-	const providedEditKinds = [
-		baseLinkEditKind,
-		linkEditKind,
-		imageEditKind,
-		audioEditKind,
-		videoEditKind,
-	];
+	const providedEditKinds = [baseLinkEditKind, linkEditKind, imageEditKind, audioEditKind, videoEditKind];
 
 	return vscode.Disposable.from(
 		vscode.languages.registerDocumentPasteEditProvider(selector, new ResourcePasteOrDropProvider(parser), {
 			providedPasteEditKinds: providedEditKinds,
-			pasteMimeTypes: ResourcePasteOrDropProvider.mimeTypes,
+			pasteMimeTypes: ResourcePasteOrDropProvider.mimeTypes
 		}),
 		vscode.languages.registerDocumentDropEditProvider(selector, new ResourcePasteOrDropProvider(parser), {
 			providedDropEditKinds: providedEditKinds,
-			dropMimeTypes: ResourcePasteOrDropProvider.mimeTypes,
-		}),
+			dropMimeTypes: ResourcePasteOrDropProvider.mimeTypes
+		})
 	);
 }

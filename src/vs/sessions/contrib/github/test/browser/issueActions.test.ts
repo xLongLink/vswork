@@ -23,34 +23,39 @@ import { ISession, ISessionWorkspace } from '../../../../../workbench/services/s
 import '../../browser/issueActions.js';
 import { ITestSessionWithChat, stubSessionHostsFromSessionsService } from '../../../../../workbench/contrib/sessions/test/browser/sessionHostTestUtils.js';
 
-function createSessionWithIssue(issueUri: URI, issues?: readonly { readonly owner: string; readonly repo: string; readonly number: number; readonly uri: URI }[]): ISession {
+function createSessionWithIssue(
+	issueUri: URI,
+	issues?: readonly { readonly owner: string; readonly repo: string; readonly number: number; readonly uri: URI }[]
+): ISession {
 	const workspaceUri = URI.from({ scheme: 'test', path: '/workspace' });
 	const workspace: ISessionWorkspace = {
 		uri: workspaceUri,
 		label: 'workspace',
 		icon: Codicon.folder,
-		folders: [{
-			root: workspaceUri,
-			workingDirectory: workspaceUri,
-			name: 'workspace',
-			description: undefined,
-			gitRepository: {
-				uri: workspaceUri,
-				workTreeUri: undefined,
-				baseBranchName: undefined,
-				gitHubInfo: constObservable({
-					owner: 'owner',
-					repo: 'repo',
-					issues: issues ?? [{ owner: 'owner', repo: 'repo', number: 7, uri: issueUri }],
-				}),
-			},
-		}],
+		folders: [
+			{
+				root: workspaceUri,
+				workingDirectory: workspaceUri,
+				name: 'workspace',
+				description: undefined,
+				gitRepository: {
+					uri: workspaceUri,
+					workTreeUri: undefined,
+					baseBranchName: undefined,
+					gitHubInfo: constObservable({
+						owner: 'owner',
+						repo: 'repo',
+						issues: issues ?? [{ owner: 'owner', repo: 'repo', number: 7, uri: issueUri }]
+					})
+				}
+			}
+		],
 		requiresWorkspaceTrust: false,
-		isVirtualWorkspace: false,
+		isVirtualWorkspace: false
 	};
-	return new class extends mock<ISession>() {
+	return new (class extends mock<ISession>() {
 		override readonly workspace = constObservable<ISessionWorkspace | undefined>(workspace);
-	};
+	})();
 }
 
 class TestURLService extends mock<IURLService>() {
@@ -76,7 +81,6 @@ class TestOpenerService extends mock<IOpenerService>() {
 }
 
 suite('Issue Actions', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('Open Issue is not contributed to the activity bar', () => {
@@ -93,14 +97,20 @@ suite('Issue Actions', () => {
 		const openerService = new TestOpenerService();
 		instantiationService.stub(IOpenerService, openerService);
 		instantiationService.stub(IURLService, new TestURLService());
-		instantiationService.stub(IExtensionService, new class extends mock<IExtensionService>() {
-			override async getExtension(): Promise<IExtensionDescription | undefined> {
-				return undefined;
-			}
-		});
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(upcastPartial<ITestSessionWithChat>({ workspace: session.workspace }));
-		});
+		instantiationService.stub(
+			IExtensionService,
+			new (class extends mock<IExtensionService>() {
+				override async getExtension(): Promise<IExtensionDescription | undefined> {
+					return undefined;
+				}
+			})()
+		);
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(upcastPartial<ITestSessionWithChat>({ workspace: session.workspace }));
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
 		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.openIssue')!.handler(accessor));
@@ -114,27 +124,38 @@ suite('Issue Actions', () => {
 		const instantiationService = new TestInstantiationService();
 		const urlService = new TestURLService();
 		const openerService = new TestOpenerService();
-		instantiationService.stub(IExtensionService, new class extends mock<IExtensionService>() {
-			override async getExtension(): Promise<IExtensionDescription | undefined> {
-				return undefined;
-			}
-		});
+		instantiationService.stub(
+			IExtensionService,
+			new (class extends mock<IExtensionService>() {
+				override async getExtension(): Promise<IExtensionDescription | undefined> {
+					return undefined;
+				}
+			})()
+		);
 		instantiationService.stub(IOpenerService, openerService);
 		instantiationService.stub(IURLService, urlService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.openIssue')!.handler(accessor, session));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.openIssue')!.handler(accessor, session)
+		);
 
-		assert.deepStrictEqual({
-			handledUris: urlService.opened,
-			opened: openerService.opened,
-		}, {
-			handledUris: [],
-			opened: [{ resource: issueUri, openExternal: true }],
-		});
+		assert.deepStrictEqual(
+			{
+				handledUris: urlService.opened,
+				opened: openerService.opened
+			},
+			{
+				handledUris: [],
+				opened: [{ resource: issueUri, openExternal: true }]
+			}
+		);
 	});
 
 	test('Open Issue uses the GitHub Pull Requests extension when available', async () => {
@@ -143,59 +164,75 @@ suite('Issue Actions', () => {
 		const instantiationService = new TestInstantiationService();
 		const urlService = new TestURLService();
 		const openerService = new TestOpenerService();
-		instantiationService.stub(IExtensionService, new class extends mock<IExtensionService>() {
-			override async getExtension(): Promise<IExtensionDescription | undefined> {
-				return new class extends mock<IExtensionDescription>() { };
-			}
-		});
+		instantiationService.stub(
+			IExtensionService,
+			new (class extends mock<IExtensionService>() {
+				override async getExtension(): Promise<IExtensionDescription | undefined> {
+					return new (class extends mock<IExtensionDescription>() {})();
+				}
+			})()
+		);
 		instantiationService.stub(IOpenerService, openerService);
 		instantiationService.stub(IURLService, urlService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.openIssue')!.handler(accessor, session));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.openIssue')!.handler(accessor, session)
+		);
 
-		assert.deepStrictEqual({
-			handledUris: urlService.opened.map(({ uri, options }) => ({
-				scheme: uri.scheme,
-				authority: uri.authority,
-				path: uri.path,
-				query: JSON.parse(uri.query),
-				trusted: options?.trusted,
-			})),
-			opened: openerService.opened,
-		}, {
-			handledUris: [{
-				scheme: 'code-oss',
-				authority: 'github.vscode-pull-request-github',
-				path: '/open-issue-webview',
-				query: {
-					owner: 'owner',
-					repo: 'repo',
-					issueNumber: 7,
-				},
-				trusted: true,
-			}],
-			opened: [],
-		});
+		assert.deepStrictEqual(
+			{
+				handledUris: urlService.opened.map(({ uri, options }) => ({
+					scheme: uri.scheme,
+					authority: uri.authority,
+					path: uri.path,
+					query: JSON.parse(uri.query),
+					trusted: options?.trusted
+				})),
+				opened: openerService.opened
+			},
+			{
+				handledUris: [
+					{
+						scheme: 'code-oss',
+						authority: 'github.vscode-pull-request-github',
+						path: '/open-issue-webview',
+						query: {
+							owner: 'owner',
+							repo: 'repo',
+							issueNumber: 7
+						},
+						trusted: true
+					}
+				],
+				opened: []
+			}
+		);
 	});
 
 	test('Copy Issue URL falls back to the active session when no argument is provided', async () => {
 		const issueUri = URI.parse('https://github.com/owner/repo/issues/7');
 		const session = createSessionWithIssue(issueUri);
 		const instantiationService = new TestInstantiationService();
-		const clipboardService = new class extends mock<IClipboardService>() {
+		const clipboardService = new (class extends mock<IClipboardService>() {
 			readonly writes: string[] = [];
 			override async writeText(text: string): Promise<void> {
 				this.writes.push(text);
 			}
-		};
+		})();
 		instantiationService.stub(IClipboardService, clipboardService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable<ITestSessionWithChat | undefined>(session as ITestSessionWithChat);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable<ITestSessionWithChat | undefined>(session as ITestSessionWithChat);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
 		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.copyIssueUrl')!.handler(accessor));
@@ -207,19 +244,24 @@ suite('Issue Actions', () => {
 		const secondIssueUri = URI.parse('https://github.com/upstream/project/issues/11');
 		const secondIssue = { owner: 'upstream', repo: 'project', number: 11, uri: secondIssueUri };
 		const instantiationService = new TestInstantiationService();
-		const clipboardService = new class extends mock<IClipboardService>() {
+		const clipboardService = new (class extends mock<IClipboardService>() {
 			readonly writes: string[] = [];
 			override async writeText(text: string): Promise<void> {
 				this.writes.push(text);
 			}
-		};
+		})();
 		instantiationService.stub(IClipboardService, clipboardService);
-		instantiationService.stub(ISessionsService, new class extends mock<ISessionsService>() {
-			readonly activeSession = constObservable(undefined);
-		});
+		instantiationService.stub(
+			ISessionsService,
+			new (class extends mock<ISessionsService>() {
+				readonly activeSession = constObservable(undefined);
+			})()
+		);
 		stubSessionHostsFromSessionsService(instantiationService);
 
-		await instantiationService.invokeFunction(accessor => CommandsRegistry.getCommand('workbench.agentSessions.action.copyIssueUrl')!.handler(accessor, { issue: secondIssue }));
+		await instantiationService.invokeFunction(accessor =>
+			CommandsRegistry.getCommand('workbench.agentSessions.action.copyIssueUrl')!.handler(accessor, { issue: secondIssue })
+		);
 
 		assert.deepStrictEqual(clipboardService.writes, [secondIssueUri.toString(true)]);
 	});

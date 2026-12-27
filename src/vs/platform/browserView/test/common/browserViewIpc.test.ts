@@ -10,7 +10,14 @@ import { Disposable, DisposableMap, DisposableStore } from '../../../../base/com
 import { ChannelClient, ChannelServer, IMessagePassingProtocol, ProxyChannel } from '../../../../base/parts/ipc/common/ipc.js';
 import { upcastPartial } from '../../../../base/test/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../base/test/common/utils.js';
-import { BrowserViewEvent, IBrowserViewInfo, IBrowserViewNavigationEvent, IBrowserViewService, reviveBrowserViewInfo, serializeBrowserViewInfo } from '../../common/browserView.js';
+import {
+	BrowserViewEvent,
+	IBrowserViewInfo,
+	IBrowserViewNavigationEvent,
+	IBrowserViewService,
+	reviveBrowserViewInfo,
+	serializeBrowserViewInfo
+} from '../../common/browserView.js';
 
 class QueuedProtocol extends Disposable implements IMessagePassingProtocol {
 	private readonly messages = this._register(new Emitter<VSBuffer>());
@@ -74,7 +81,9 @@ suite('BrowserView event IPC', () => {
 
 	function info(id: string, windowId = 1, lastScreenshot?: VSBuffer): IBrowserViewInfo {
 		return upcastPartial<IBrowserViewInfo>({
-			id, host: { windowId }, owner: { type: 'user' },
+			id,
+			host: { windowId },
+			owner: { type: 'user' },
 			state: upcastPartial<IBrowserViewInfo['state']>({ url: 'https://example.com/', lastScreenshot })
 		});
 	}
@@ -83,28 +92,47 @@ suite('BrowserView event IPC', () => {
 		const source = store.add(new TestBrowserViewService());
 		const { service, renderer, main } = connect(source);
 		const received: string[] = [];
-		store.add(service.onDynamicBrowserViewEvent(1)(([event]) => {
-			received.push(event.type === 'changed' ? event.event : event.type);
-		}));
+		store.add(
+			service.onDynamicBrowserViewEvent(1)(([event]) => {
+				received.push(event.type === 'changed' ? event.event : event.type);
+			})
+		);
 		main.flush();
 		renderer.flush();
 		const [created, screenshot] = serializeBrowserViewInfo(info('page'));
-		source.emit([{ type: 'created', windowId: 1, data: { info: created, initialUrl: 'https://example.com/', editorOpenRequest: { background: true } } }, [screenshot]]);
-		source.emit([{
-			type: 'changed', windowId: 1, id: 'page', event: 'onDidNavigate', data: {
-				url: 'https://example.com/', title: 'Example', canGoBack: false, canGoForward: false, certificateError: undefined
-			}
-		}, []]);
+		source.emit([
+			{ type: 'created', windowId: 1, data: { info: created, initialUrl: 'https://example.com/', editorOpenRequest: { background: true } } },
+			[screenshot]
+		]);
+		source.emit([
+			{
+				type: 'changed',
+				windowId: 1,
+				id: 'page',
+				event: 'onDidNavigate',
+				data: {
+					url: 'https://example.com/',
+					title: 'Example',
+					canGoBack: false,
+					canGoForward: false,
+					certificateError: undefined
+				}
+			},
+			[]
+		]);
 		source.emit([{ type: 'changed', windowId: 1, id: 'page', event: 'onDidChangeTitle', data: { title: 'Example' } }, []]);
 		source.emit([{ type: 'changed', windowId: 1, id: 'page', event: 'onDidChangeLoadingState', data: { loading: false } }, []]);
 		source.emit([{ type: 'changed', windowId: 1, id: 'page', event: 'onDidRequestOpenExternal', data: 'https://example.com/external' }, []]);
 		source.emit([{ type: 'changed', windowId: 1, id: 'page', event: 'onDidClose', data: undefined }, []]);
 		renderer.flush();
 
-		assert.deepStrictEqual({ received, reverseMessages: main.pending.length }, {
-			received: ['snapshot', 'created', 'onDidNavigate', 'onDidChangeTitle', 'onDidChangeLoadingState', 'onDidRequestOpenExternal', 'onDidClose'],
-			reverseMessages: 0
-		});
+		assert.deepStrictEqual(
+			{ received, reverseMessages: main.pending.length },
+			{
+				received: ['snapshot', 'created', 'onDidNavigate', 'onDidChangeTitle', 'onDidChangeLoadingState', 'onDidRequestOpenExternal', 'onDidClose'],
+				reverseMessages: 0
+			}
+		);
 	});
 
 	test('orders restored snapshots before live changes and isolates workbench windows', () => {
@@ -113,13 +141,15 @@ suite('BrowserView event IPC', () => {
 		const second = connect(source, 2);
 		const received: string[][] = [[], []];
 		for (const [index, connection] of [first, second].entries()) {
-			store.add(connection.service.onDynamicBrowserViewEvent(index + 1)(([event]) => {
-				if (event.type === 'snapshot') {
-					received[index].push(...event.views.map(info => info.id));
-				} else if (event.type === 'changed' && event.event === 'onDidChangeTitle') {
-					received[index].push(event.data.title);
-				}
-			}));
+			store.add(
+				connection.service.onDynamicBrowserViewEvent(index + 1)(([event]) => {
+					if (event.type === 'snapshot') {
+						received[index].push(...event.views.map(info => info.id));
+					} else if (event.type === 'changed' && event.event === 'onDidChangeTitle') {
+						received[index].push(event.data.title);
+					}
+				})
+			);
 		}
 		first.main.flush();
 		second.main.flush();
@@ -135,52 +165,72 @@ suite('BrowserView event IPC', () => {
 		const { service, main, renderer } = connect(source);
 		const received: string[][] = [[], []];
 		const event = service.onDynamicBrowserViewEvent(1);
-		const first = store.add(event(([event]) => {
-			if (event.type === 'snapshot') {
-				received[0].push(...event.views.map(info => info.id));
-			}
-		}));
+		const first = store.add(
+			event(([event]) => {
+				if (event.type === 'snapshot') {
+					received[0].push(...event.views.map(info => info.id));
+				}
+			})
+		);
 		main.flush();
 		renderer.flush();
 		views.push(info('two'));
-		store.add(service.onDynamicBrowserViewEvent(1)(([event]) => {
-			if (event.type === 'snapshot') {
-				received[1].push(...event.views.map(info => info.id));
-			}
-		}));
+		store.add(
+			service.onDynamicBrowserViewEvent(1)(([event]) => {
+				if (event.type === 'snapshot') {
+					received[1].push(...event.views.map(info => info.id));
+				}
+			})
+		);
 		main.flush();
 		renderer.flush();
 		first.dispose();
 		main.flush();
 		views.push(info('three'));
 		const resubscribed: string[] = [];
-		store.add(event(([event]) => {
-			if (event.type === 'snapshot') {
-				resubscribed.push(...event.views.map(info => info.id));
-			}
-		}));
+		store.add(
+			event(([event]) => {
+				if (event.type === 'snapshot') {
+					resubscribed.push(...event.views.map(info => info.id));
+				}
+			})
+		);
 		main.flush();
 		renderer.flush();
-		assert.deepStrictEqual({ received, resubscribed, reverseMessages: main.pending.length }, {
-			received: [['one'], ['one', 'two']],
-			resubscribed: ['one', 'two', 'three'],
-			reverseMessages: 0
-		});
+		assert.deepStrictEqual(
+			{ received, resubscribed, reverseMessages: main.pending.length },
+			{
+				received: [['one'], ['one', 'two']],
+				resubscribed: ['one', 'two', 'three'],
+				reverseMessages: 0
+			}
+		);
 	});
 
 	test('preserves screenshot buffers and creation metadata through the standard proxy', () => {
 		const source = store.add(new TestBrowserViewService([info('restored', 1, VSBuffer.fromString('snapshot'))]));
 		const { service, main, renderer } = connect(source);
 		const received: object[] = [];
-		store.add(service.onDynamicBrowserViewEvent(1)(([event, screenshots]) => {
-			if (event.type === 'snapshot') {
-				const restored = reviveBrowserViewInfo(event.views[0], screenshots[0]);
-				received.push({ id: restored.id, buffer: restored.state.lastScreenshot instanceof VSBuffer, screenshot: restored.state.lastScreenshot?.toString() });
-			} else if (event.type === 'created') {
-				const created = reviveBrowserViewInfo(event.data.info, screenshots[0]);
-				received.push({ id: created.id, buffer: created.state.lastScreenshot instanceof VSBuffer, screenshot: created.state.lastScreenshot?.toString(), editor: event.data.editorOpenRequest });
-			}
-		}));
+		store.add(
+			service.onDynamicBrowserViewEvent(1)(([event, screenshots]) => {
+				if (event.type === 'snapshot') {
+					const restored = reviveBrowserViewInfo(event.views[0], screenshots[0]);
+					received.push({
+						id: restored.id,
+						buffer: restored.state.lastScreenshot instanceof VSBuffer,
+						screenshot: restored.state.lastScreenshot?.toString()
+					});
+				} else if (event.type === 'created') {
+					const created = reviveBrowserViewInfo(event.data.info, screenshots[0]);
+					received.push({
+						id: created.id,
+						buffer: created.state.lastScreenshot instanceof VSBuffer,
+						screenshot: created.state.lastScreenshot?.toString(),
+						editor: event.data.editorOpenRequest
+					});
+				}
+			})
+		);
 		main.flush();
 		const [created, screenshot] = serializeBrowserViewInfo(info('created', 1, VSBuffer.fromString('creation')));
 		source.emit([{ type: 'created', windowId: 1, data: { info: created, editorOpenRequest: { background: true } } }, [screenshot]]);

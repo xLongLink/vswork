@@ -125,13 +125,21 @@ export class UriTemplate {
 		const isParam = op === ';';
 
 		let prefix = '';
-		if (op === '+') { prefix = ''; }
-		else if (op === '#') { prefix = '#'; }
-		else if (op === '.') { prefix = '.'; }
-		else if (op === '/') { prefix = ''; }
-		else if (op === ';') { prefix = ';'; }
-		else if (op === '?') { prefix = '?'; }
-		else if (op === '&') { prefix = '&'; }
+		if (op === '+') {
+			prefix = '';
+		} else if (op === '#') {
+			prefix = '#';
+		} else if (op === '.') {
+			prefix = '.';
+		} else if (op === '/') {
+			prefix = '';
+		} else if (op === ';') {
+			prefix = ';';
+		} else if (op === '?') {
+			prefix = '?';
+		} else if (op === '&') {
+			prefix = '&';
+		}
 
 		for (const v of varSpecs) {
 			const value = variables[v.name];

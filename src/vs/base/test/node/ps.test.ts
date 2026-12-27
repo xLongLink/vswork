@@ -8,11 +8,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '../common/utils.js';
 import { JS_FILENAME_PATTERN } from '../../node/ps.js';
 
 suite('Process Utils', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	suite('JS file regex', () => {
-
 		function findJsFiles(cmd: string): string[] {
 			const matches: string[] = [];
 			let match;
@@ -61,4 +59,3 @@ suite('Process Utils', () => {
 		});
 	});
 });
-

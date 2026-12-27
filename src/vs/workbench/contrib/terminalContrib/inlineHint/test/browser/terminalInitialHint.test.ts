@@ -38,7 +38,9 @@ suite('Terminal Initial Hint Addon', () => {
 		disambiguation: [],
 		locations: [ChatAgentLocation.fromRaw('terminal')],
 		modes: [ChatModeKind.Ask],
-		invoke: async () => { return {}; }
+		invoke: async () => {
+			return {};
+		}
 	};
 	const editorAgent: IChatAgent = {
 		id: 'editor',
@@ -52,13 +54,15 @@ suite('Terminal Initial Hint Addon', () => {
 		locations: [ChatAgentLocation.fromRaw('editor')],
 		modes: [ChatModeKind.Ask],
 		disambiguation: [],
-		invoke: async () => { return {}; }
+		invoke: async () => {
+			return {};
+		}
 	};
 	setup(async () => {
 		const instantiationService = workbenchInstantiationService({}, store);
 		const TerminalCtor = (await importAMDNodeModule<typeof import('@xterm/xterm')>('@xterm/xterm', 'lib/xterm.js')).Terminal;
 		xterm = store.add(new TerminalCtor({ logger: TestXtermLogger }));
-		const shellIntegrationAddon = store.add(new ShellIntegrationAddon('', true, undefined, undefined, new NullLogService));
+		const shellIntegrationAddon = store.add(new ShellIntegrationAddon('', true, undefined, undefined, new NullLogService()));
 		initialHintAddon = store.add(instantiationService.createInstance(InitialHintAddon, shellIntegrationAddon.capabilities, onDidChangeAgents));
 		store.add(initialHintAddon.onDidRequestCreateHint(() => eventCount++));
 		const testContainer = document.createElement('div');

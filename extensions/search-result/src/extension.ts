@@ -16,9 +16,7 @@ const FLAGS = ['RegExp', 'CaseSensitive', 'IgnoreExcludeSettings', 'WordMatch'];
 let cachedLastParse: { version: number; parse: ParsedSearchResults; uri: vscode.Uri } | undefined;
 let documentChangeListener: vscode.Disposable | undefined;
 
-
 export function activate(context: vscode.ExtensionContext) {
-
 	const contextLineDecorations = vscode.window.createTextEditorDecorationType({ opacity: '0.7' });
 	const matchLineDecorations = vscode.window.createTextEditorDecorationType({ fontWeight: 'bold' });
 
@@ -35,48 +33,60 @@ export function activate(context: vscode.ExtensionContext) {
 	}
 
 	context.subscriptions.push(
-
 		vscode.languages.registerDocumentSymbolProvider(SEARCH_RESULT_SELECTOR, {
 			provideDocumentSymbols(document: vscode.TextDocument, token: vscode.CancellationToken): vscode.DocumentSymbol[] {
 				const results = parseSearchResults(document, token)
 					.filter(isFileLine)
-					.map(line => new vscode.DocumentSymbol(
-						line.path,
-						'',
-						vscode.SymbolKind.File,
-						line.allLocations.map(({ originSelectionRange }) => originSelectionRange!).reduce((p, c) => p.union(c), line.location.originSelectionRange!),
-						line.location.originSelectionRange!,
-					));
+					.map(
+						line =>
+							new vscode.DocumentSymbol(
+								line.path,
+								'',
+								vscode.SymbolKind.File,
+								line.allLocations
+									.map(({ originSelectionRange }) => originSelectionRange!)
+									.reduce((p, c) => p.union(c), line.location.originSelectionRange!),
+								line.location.originSelectionRange!
+							)
+					);
 
 				return results;
 			}
 		}),
 
-		vscode.languages.registerCompletionItemProvider(SEARCH_RESULT_SELECTOR, {
-			provideCompletionItems(document: vscode.TextDocument, position: vscode.Position): vscode.CompletionItem[] {
+		vscode.languages.registerCompletionItemProvider(
+			SEARCH_RESULT_SELECTOR,
+			{
+				provideCompletionItems(document: vscode.TextDocument, position: vscode.Position): vscode.CompletionItem[] {
+					const line = document.lineAt(position.line);
+					if (position.line > 3) {
+						return [];
+					}
+					if (position.character === 0 || (position.character === 1 && line.text === '#')) {
+						const header = Array.from({ length: DIRECTIVES.length }).map((_, i) => document.lineAt(i).text);
 
-				const line = document.lineAt(position.line);
-				if (position.line > 3) { return []; }
-				if (position.character === 0 || (position.character === 1 && line.text === '#')) {
-					const header = Array.from({ length: DIRECTIVES.length }).map((_, i) => document.lineAt(i).text);
+						return DIRECTIVES.filter(suggestion => header.every(line => line.indexOf(suggestion) === -1)).map(flag => ({
+							label: flag,
+							insertText: flag.slice(position.character) + ' '
+						}));
+					}
 
-					return DIRECTIVES
-						.filter(suggestion => header.every(line => line.indexOf(suggestion) === -1))
-						.map(flag => ({ label: flag, insertText: (flag.slice(position.character)) + ' ' }));
+					if (line.text.indexOf('# Flags:') === -1) {
+						return [];
+					}
+
+					return FLAGS.filter(flag => line.text.indexOf(flag) === -1).map(flag => ({ label: flag, insertText: flag + ' ' }));
 				}
-
-				if (line.text.indexOf('# Flags:') === -1) { return []; }
-
-				return FLAGS
-					.filter(flag => line.text.indexOf(flag) === -1)
-					.map(flag => ({ label: flag, insertText: flag + ' ' }));
-			}
-		}, '#'),
+			},
+			'#'
+		),
 
 		vscode.languages.registerDefinitionProvider(SEARCH_RESULT_SELECTOR, {
 			provideDefinition(document: vscode.TextDocument, position: vscode.Position, token: vscode.CancellationToken): vscode.DefinitionLink[] {
 				const lineResult = parseSearchResults(document, token)[position.line];
-				if (!lineResult) { return []; }
+				if (!lineResult) {
+					return [];
+				}
 				if (lineResult.type === 'file') {
 					return lineResult.allLocations.map(l => ({ ...l, originSelectionRange: lineResult.location.originSelectionRange }));
 				}
@@ -90,10 +100,12 @@ export function activate(context: vscode.ExtensionContext) {
 					location.targetSelectionRange.start.line,
 					location.targetSelectionRange.start.character + (position.character - location.originSelectionRange.start.character)
 				);
-				return [{
-					...location,
-					targetSelectionRange: new vscode.Range(targetPos, targetPos),
-				}];
+				return [
+					{
+						...location,
+						targetSelectionRange: new vscode.Range(targetPos, targetPos)
+					}
+				];
 			}
 		}),
 
@@ -122,13 +134,16 @@ export function activate(context: vscode.ExtensionContext) {
 			}
 		}),
 
-		{ dispose() { cachedLastParse = undefined; documentChangeListener?.dispose(); } }
+		{
+			dispose() {
+				cachedLastParse = undefined;
+				documentChangeListener?.dispose();
+			}
+		}
 	);
 }
 
-
 function relativePathToUri(path: string, resultsUri: vscode.Uri): vscode.Uri | undefined {
-
 	const userDataPrefix = '(Settings) ';
 	if (path.startsWith(userDataPrefix)) {
 		return vscode.Uri.file(path.slice(userDataPrefix.length)).with({ scheme: 'vscode-userdata' });
@@ -146,8 +161,7 @@ function relativePathToUri(path: string, resultsUri: vscode.Uri): vscode.Uri | u
 		return vscode.Uri.file(pathUtils.join(homePath, path.slice(2)));
 	}
 
-	const uriFromFolderWithPath = (folder: vscode.WorkspaceFolder, path: string): vscode.Uri =>
-		vscode.Uri.joinPath(folder.uri, path);
+	const uriFromFolderWithPath = (folder: vscode.WorkspaceFolder, path: string): vscode.Uri => vscode.Uri.joinPath(folder.uri, path);
 
 	if (vscode.workspace.workspaceFolders) {
 		const multiRootFormattedPath = /^(.*) \u2022 (.*)$/.exec(path);
@@ -157,8 +171,7 @@ function relativePathToUri(path: string, resultsUri: vscode.Uri): vscode.Uri | u
 			if (folder) {
 				return uriFromFolderWithPath(folder, workspacePath);
 			}
-		}
-		else if (vscode.workspace.workspaceFolders.length === 1) {
+		} else if (vscode.workspace.workspaceFolders.length === 1) {
 			return uriFromFolderWithPath(vscode.workspace.workspaceFolders[0], path);
 		} else if (resultsUri.scheme !== 'untitled') {
 			// We're in a multi-root workspace, but the path is not multi-root formatted
@@ -180,9 +193,7 @@ type ParsedSearchResults = Array<ParsedSearchFileLine | ParsedSearchResultLine>;
 const isFileLine = (line: ParsedSearchResultLine | ParsedSearchFileLine): line is ParsedSearchFileLine => line.type === 'file';
 const isResultLine = (line: ParsedSearchResultLine | ParsedSearchFileLine): line is ParsedSearchResultLine => line.type === 'result';
 
-
 function parseSearchResults(document: vscode.TextDocument, token?: vscode.CancellationToken): ParsedSearchResults {
-
 	if (cachedLastParse && cachedLastParse.uri === document.uri && cachedLastParse.version === document.version) {
 		return cachedLastParse.parse;
 	}
@@ -195,7 +206,9 @@ function parseSearchResults(document: vscode.TextDocument, token?: vscode.Cancel
 
 	for (let i = 0; i < lines.length; i++) {
 		// TODO: This is probably always false, given we're pegging the thread...
-		if (token?.isCancellationRequested) { return []; }
+		if (token?.isCancellationRequested) {
+			return [];
+		}
 		const line = lines[i];
 
 		const fileLine = FILE_LINE_REGEX.exec(line);
@@ -203,20 +216,23 @@ function parseSearchResults(document: vscode.TextDocument, token?: vscode.Cancel
 			const [, path] = fileLine;
 
 			currentTarget = relativePathToUri(path, document.uri);
-			if (!currentTarget) { continue; }
+			if (!currentTarget) {
+				continue;
+			}
 			currentTargetLocations = [];
 
 			const location: vscode.LocationLink = {
 				targetRange: new vscode.Range(0, 0, 0, 1),
 				targetUri: currentTarget,
-				originSelectionRange: new vscode.Range(i, 0, i, line.length),
+				originSelectionRange: new vscode.Range(i, 0, i, line.length)
 			};
-
 
 			links[i] = { type: 'file', location, allLocations: currentTargetLocations, path };
 		}
 
-		if (!currentTarget) { continue; }
+		if (!currentTarget) {
+			continue;
+		}
 
 		const resultLine = RESULT_LINE_REGEX.exec(line);
 		if (resultLine) {
@@ -235,10 +251,10 @@ function parseSearchResults(document: vscode.TextDocument, token?: vscode.Cancel
 					targetRange,
 					targetSelectionRange: new vscode.Range(lineNumber, offset, lineNumber, offset),
 					targetUri: currentTarget,
-					originSelectionRange: new vscode.Range(i, lastEnd, i, ELISION_REGEX.lastIndex - match[0].length),
+					originSelectionRange: new vscode.Range(i, lastEnd, i, ELISION_REGEX.lastIndex - match[0].length)
 				});
 
-				offset += (ELISION_REGEX.lastIndex - lastEnd - match[0].length) + Number(match[1]);
+				offset += ELISION_REGEX.lastIndex - lastEnd - match[0].length + Number(match[1]);
 				lastEnd = ELISION_REGEX.lastIndex;
 			}
 
@@ -247,7 +263,7 @@ function parseSearchResults(document: vscode.TextDocument, token?: vscode.Cancel
 					targetRange,
 					targetSelectionRange: new vscode.Range(lineNumber, offset, lineNumber, offset),
 					targetUri: currentTarget,
-					originSelectionRange: new vscode.Range(i, lastEnd, i, line.length),
+					originSelectionRange: new vscode.Range(i, lastEnd, i, line.length)
 				});
 			}
 			// only show result lines in file-level peek
@@ -260,7 +276,7 @@ function parseSearchResults(document: vscode.TextDocument, token?: vscode.Cancel
 				targetRange,
 				targetSelectionRange: new vscode.Range(lineNumber, 0, lineNumber, 1),
 				targetUri: currentTarget,
-				originSelectionRange: new vscode.Range(i, 0, i, metadataOffset - 1),
+				originSelectionRange: new vscode.Range(i, 0, i, metadataOffset - 1)
 			};
 			locations.push(convenienceLocation);
 			links[i] = { type: 'result', locations, isContext: separator === ' ', prefixRange: new vscode.Range(i, 0, i, metadataOffset) };

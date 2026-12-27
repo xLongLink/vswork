@@ -17,7 +17,6 @@ import { IPullRequestQuery, PullRequestFragmentResult } from '../../common/pullR
 import { PullRequestPollingPolicy, PullRequestResourceService } from '../../common/pullRequestResourceService.js';
 import { FakeScheduler } from './fakeScheduler.js';
 
-
 const account = { host: 'github.example.test', accountId: '101' };
 const ref: PullRequestRef = { ...account, owner: 'old-owner', repo: 'old-repo', number: 7 };
 
@@ -37,7 +36,7 @@ const policy: PullRequestPollingPolicy = {
 	mergeQueueVisible: 15,
 	mergeQueueBackground: 150,
 	failureBackoff: { immediateRetries: 0, base: 5, maximum: 20, jitter: 0 },
-	jitter: 0,
+	jitter: 0
 };
 
 function core(headSha: string, repositoryNameWithOwner = 'new-owner/new-repo'): PullRequestCore {
@@ -53,7 +52,7 @@ function core(headSha: string, repositoryNameWithOwner = 'new-owner/new-repo'): 
 		headSha,
 		headRef: 'feature',
 		baseSha: 'base',
-		baseRef: 'main',
+		baseRef: 'main'
 	};
 }
 
@@ -65,7 +64,6 @@ interface IQueryCall {
 }
 
 class TestPullRequestQueryService implements IPullRequestQuery {
-
 	readonly calls: IQueryCall[] = [];
 	readonly promotions: { readonly cancellationToken: CancellationToken; readonly priority: PullRequestSubscriptionOptions['priority'] }[] = [];
 	readonly handlers = new Map<PullRequestFragment, (call: IQueryCall) => Promise<PullRequestFragmentResult> | PullRequestFragmentResult>();
@@ -81,7 +79,7 @@ class TestPullRequestQueryService implements IPullRequestQuery {
 		_core: PullRequestCore | undefined,
 		options: PullRequestSubscriptionOptions,
 		_credential: GitHubCredential,
-		cancellationToken: CancellationToken,
+		cancellationToken: CancellationToken
 	): Promise<PullRequestFragmentResult> {
 		const call = { fragment, ref: requestRef, options: { ...options }, cancellationToken };
 		this.calls.push(call);
@@ -90,45 +88,50 @@ class TestPullRequestQueryService implements IPullRequestQuery {
 			return handler(call);
 		}
 		switch (fragment) {
-			case 'core': return { fragment, value: core(this.headSha), complete: true };
-			case 'topLevelComments': return { fragment, value: [{ id: 'C1', body: options.conversation?.includeBodies ? 'body' : undefined }], complete: true };
-			case 'submittedReviews': return { fragment, value: [], complete: true };
-			case 'reviewThreads': return { fragment, value: [], complete: true, headSha: this.headSha };
-			case 'checks': return {
-				fragment,
-				value: {
-					headSha: this.headSha,
-					requirednessComplete: true,
-					expectedSuites: [],
-					expectedSuitesComplete: true,
-					checks: [{ id: 'check', type: 'checkRun', name: 'CI', status: 'IN_PROGRESS', required: true }],
-				},
-				complete: true,
-				headSha: this.headSha,
-			};
-			case 'mergeability': return {
-				fragment,
-				value: {
-					headSha: this.headSha,
-					baseSha: 'base',
-					mergeable: 'MERGEABLE',
-					viewerCanUpdate: true,
-					viewerCanMerge: true,
-					viewerCanEnableAutoMerge: true,
-					allowedMergeMethods: ['SQUASH'],
-					autoMergeEnabled: false,
-					mergeQueueRequired: false,
-					queueRequirementKnown: true,
-				},
-				complete: true,
-				headSha: this.headSha,
-			};
+			case 'core':
+				return { fragment, value: core(this.headSha), complete: true };
+			case 'topLevelComments':
+				return { fragment, value: [{ id: 'C1', body: options.conversation?.includeBodies ? 'body' : undefined }], complete: true };
+			case 'submittedReviews':
+				return { fragment, value: [], complete: true };
+			case 'reviewThreads':
+				return { fragment, value: [], complete: true, headSha: this.headSha };
+			case 'checks':
+				return {
+					fragment,
+					value: {
+						headSha: this.headSha,
+						requirednessComplete: true,
+						expectedSuites: [],
+						expectedSuitesComplete: true,
+						checks: [{ id: 'check', type: 'checkRun', name: 'CI', status: 'IN_PROGRESS', required: true }]
+					},
+					complete: true,
+					headSha: this.headSha
+				};
+			case 'mergeability':
+				return {
+					fragment,
+					value: {
+						headSha: this.headSha,
+						baseSha: 'base',
+						mergeable: 'MERGEABLE',
+						viewerCanUpdate: true,
+						viewerCanMerge: true,
+						viewerCanEnableAutoMerge: true,
+						allowedMergeMethods: ['SQUASH'],
+						autoMergeEnabled: false,
+						mergeQueueRequired: false,
+						queueRequirementKnown: true
+					},
+					complete: true,
+					headSha: this.headSha
+				};
 		}
 	}
 }
 
 class TestGitHubCredentialService implements IGitHubCredentials {
-
 	private readonly _onDidInvalidate = new Emitter<GitHubCredentialInvalidation>();
 	readonly onDidInvalidate = this._onDidInvalidate.event;
 	private readonly _controller = new CancellationTokenSource();
@@ -141,7 +144,7 @@ class TestGitHubCredentialService implements IGitHubCredentials {
 		return this.credential;
 	}
 
-	handleRequestError(): void { }
+	handleRequestError(): void {}
 
 	invalidate(reason: GitHubCredentialInvalidation['reason']): void {
 		this._controller.cancel();
@@ -195,15 +198,15 @@ suite('PullRequestResourceService', () => {
 				calls: queries.calls.map(call => ({ fragment: call.fragment, priority: call.options.priority })),
 				promotions: queries.promotions.map(promotion => ({
 					priority: promotion.priority,
-					matchesRequest: promotion.cancellationToken === queries.calls[0]?.cancellationToken,
-				})),
+					matchesRequest: promotion.cancellationToken === queries.calls[0]?.cancellationToken
+				}))
 			};
 			response.complete({ fragment: 'core', value: core('head-1'), complete: true });
 			await pending;
 			subscription.dispose();
 			assert.deepStrictEqual(duringFetch, {
 				calls: [{ fragment: 'core', priority: phase === 'credentials' ? 'interactive' : 'background' }],
-				promotions: phase === 'query' ? [{ priority: 'interactive', matchesRequest: true }] : [],
+				promotions: phase === 'query' ? [{ priority: 'interactive', matchesRequest: true }] : []
 			});
 		});
 	}
@@ -212,67 +215,76 @@ suite('PullRequestResourceService', () => {
 		const { clock, queries, service } = setup();
 		const comments = service.subscribePullRequest(ref, {
 			priority: 'visible',
-			conversation: { topLevelComments: true, includeBodies: true },
+			conversation: { topLevelComments: true, includeBodies: true }
 		});
 		await comments.refresh();
 		queries.calls.length = 0;
-		const checks = service.subscribePullRequest({ ...ref, owner: 'OLD-OWNER', repo: 'OLD-REPO' }, {
-			priority: 'background',
-			checks: { required: true },
-		});
+		const checks = service.subscribePullRequest(
+			{ ...ref, owner: 'OLD-OWNER', repo: 'OLD-REPO' },
+			{
+				priority: 'background',
+				checks: { required: true }
+			}
+		);
 
 		assert.strictEqual(comments.resource, checks.resource);
 		await checks.refresh('checks');
-		assert.deepStrictEqual(queries.calls.map(call => call.fragment), ['checks']);
+		assert.deepStrictEqual(
+			queries.calls.map(call => call.fragment),
+			['checks']
+		);
 		queries.calls.length = 0;
 
 		const canonical = service.subscribePullRequest({ ...ref, owner: 'new-owner', repo: 'new-repo' }, { priority: 'background' });
 		assert.strictEqual(canonical.resource, comments.resource);
-		assert.deepStrictEqual({
-			snapshot: comments.resource.snapshot.get(),
-		}, {
-			snapshot: {
-				ref: { ...ref, owner: 'new-owner', repo: 'new-repo' },
-				generation: 2,
-				headGeneration: 1,
-				core: {
-					value: core('head-1'),
-					status: 'ready',
-					complete: true,
-					observedAt: new Date(0).toISOString(),
-					attemptedAt: new Date(0).toISOString(),
-				},
-				topLevelComments: {
-					value: [{ id: 'C1', body: 'body' }],
-					status: 'ready',
-					complete: true,
-					observedAt: new Date(0).toISOString(),
-					attemptedAt: new Date(0).toISOString(),
-					headSha: undefined,
-				},
-				submittedReviews: { status: 'missing', complete: false },
-				reviewThreads: { status: 'missing', complete: false },
-				checks: {
-					value: {
-						headSha: 'head-1',
-						requirednessComplete: true,
-						expectedSuites: [],
-						expectedSuitesComplete: true,
-						checks: [{ id: 'check', type: 'checkRun', name: 'CI', status: 'IN_PROGRESS', required: true }],
-					},
-					status: 'ready',
-					complete: true,
-					observedAt: new Date(0).toISOString(),
-					attemptedAt: new Date(0).toISOString(),
-					headSha: 'head-1',
-				},
-				mergeability: { status: 'missing', complete: false },
+		assert.deepStrictEqual(
+			{
+				snapshot: comments.resource.snapshot.get()
 			},
-		});
+			{
+				snapshot: {
+					ref: { ...ref, owner: 'new-owner', repo: 'new-repo' },
+					generation: 2,
+					headGeneration: 1,
+					core: {
+						value: core('head-1'),
+						status: 'ready',
+						complete: true,
+						observedAt: new Date(0).toISOString(),
+						attemptedAt: new Date(0).toISOString()
+					},
+					topLevelComments: {
+						value: [{ id: 'C1', body: 'body' }],
+						status: 'ready',
+						complete: true,
+						observedAt: new Date(0).toISOString(),
+						attemptedAt: new Date(0).toISOString(),
+						headSha: undefined
+					},
+					submittedReviews: { status: 'missing', complete: false },
+					reviewThreads: { status: 'missing', complete: false },
+					checks: {
+						value: {
+							headSha: 'head-1',
+							requirednessComplete: true,
+							expectedSuites: [],
+							expectedSuitesComplete: true,
+							checks: [{ id: 'check', type: 'checkRun', name: 'CI', status: 'IN_PROGRESS', required: true }]
+						},
+						status: 'ready',
+						complete: true,
+						observedAt: new Date(0).toISOString(),
+						attemptedAt: new Date(0).toISOString(),
+						headSha: 'head-1'
+					},
+					mergeability: { status: 'missing', complete: false }
+				}
+			}
+		);
 
 		comments.update({
 			priority: 'background',
-			conversation: { topLevelComments: true, includeBodies: false },
+			conversation: { topLevelComments: true, includeBodies: false }
 		});
 		queries.calls.length = 0;
 		clock.advanceBy(10);
@@ -284,7 +296,10 @@ suite('PullRequestResourceService', () => {
 		queries.calls.length = 0;
 		clock.advanceBy(90);
 		await flushAsync();
-		assert.deepStrictEqual(queries.calls.map(call => call.fragment), ['topLevelComments']);
+		assert.deepStrictEqual(
+			queries.calls.map(call => call.fragment),
+			['topLevelComments']
+		);
 
 		comments.dispose();
 		canonical.dispose();
@@ -314,38 +329,44 @@ suite('PullRequestResourceService', () => {
 
 	test('converges colliding canonical aliases onto shared state and scheduling', async () => {
 		const { clock, queries, service } = setup();
-		const canonical = service.subscribePullRequest({
-			...ref,
-			owner: 'new-owner',
-			repo: 'new-repo',
-		}, {
-			priority: 'visible',
-			conversation: { topLevelComments: true },
-		});
+		const canonical = service.subscribePullRequest(
+			{
+				...ref,
+				owner: 'new-owner',
+				repo: 'new-repo'
+			},
+			{
+				priority: 'visible',
+				conversation: { topLevelComments: true }
+			}
+		);
 		const renamed = service.subscribePullRequest(ref, {
 			priority: 'background',
-			checks: { required: true },
+			checks: { required: true }
 		});
 		await renamed.refresh('checks');
 		await canonical.refresh('topLevelComments');
 
-		assert.deepStrictEqual({
-			distinctResources: canonical.resource !== renamed.resource,
-			sharedSnapshot: canonical.resource.snapshot.get() === renamed.resource.snapshot.get(),
-			ref: renamed.resource.ref,
-			generation: renamed.resource.snapshot.get().generation,
-			fragments: queries.calls.map(call => call.fragment),
-			comments: renamed.resource.snapshot.get().topLevelComments.value,
-			checks: canonical.resource.snapshot.get().checks.value?.checks,
-		}, {
-			distinctResources: true,
-			sharedSnapshot: true,
-			ref: { ...ref, owner: 'new-owner', repo: 'new-repo' },
-			generation: 2,
-			fragments: ['core', 'checks', 'topLevelComments'],
-			comments: [{ id: 'C1', body: undefined }],
-			checks: [{ id: 'check', type: 'checkRun', name: 'CI', status: 'IN_PROGRESS', required: true }],
-		});
+		assert.deepStrictEqual(
+			{
+				distinctResources: canonical.resource !== renamed.resource,
+				sharedSnapshot: canonical.resource.snapshot.get() === renamed.resource.snapshot.get(),
+				ref: renamed.resource.ref,
+				generation: renamed.resource.snapshot.get().generation,
+				fragments: queries.calls.map(call => call.fragment),
+				comments: renamed.resource.snapshot.get().topLevelComments.value,
+				checks: canonical.resource.snapshot.get().checks.value?.checks
+			},
+			{
+				distinctResources: true,
+				sharedSnapshot: true,
+				ref: { ...ref, owner: 'new-owner', repo: 'new-repo' },
+				generation: 2,
+				fragments: ['core', 'checks', 'topLevelComments'],
+				comments: [{ id: 'C1', body: undefined }],
+				checks: [{ id: 'check', type: 'checkRun', name: 'CI', status: 'IN_PROGRESS', required: true }]
+			}
+		);
 		canonical.dispose();
 		renamed.dispose();
 		queries.calls.length = 0;
@@ -360,40 +381,46 @@ suite('PullRequestResourceService', () => {
 		queries.handlers.set('core', () => ({
 			fragment: 'core',
 			value: core('head-1', coreCall++ === 0 ? 'old-owner/old-repo' : 'new-owner/new-repo'),
-			complete: true,
+			complete: true
 		}));
 		const renamed = service.subscribePullRequest(ref, {
 			priority: 'visible',
-			conversation: { topLevelComments: true },
+			conversation: { topLevelComments: true }
 		});
 		await renamed.refresh();
-		const canonical = service.subscribePullRequest({
-			...ref,
-			owner: 'new-owner',
-			repo: 'new-repo',
-		}, { priority: 'background' });
+		const canonical = service.subscribePullRequest(
+			{
+				...ref,
+				owner: 'new-owner',
+				repo: 'new-repo'
+			},
+			{ priority: 'background' }
+		);
 		queries.calls.length = 0;
 
 		await renamed.refresh();
 
-		assert.deepStrictEqual({
-			distinctResources: canonical.resource !== renamed.resource,
-			sharedSnapshot: canonical.resource.snapshot.get() === renamed.resource.snapshot.get(),
-			calls: queries.calls.map(call => call.fragment),
-			comments: canonical.resource.snapshot.get().topLevelComments,
-		}, {
-			distinctResources: true,
-			sharedSnapshot: true,
-			calls: ['core', 'topLevelComments'],
-			comments: {
-				value: [{ id: 'C1', body: undefined }],
-				status: 'ready',
-				complete: true,
-				observedAt: new Date(0).toISOString(),
-				attemptedAt: new Date(0).toISOString(),
-				headSha: undefined,
+		assert.deepStrictEqual(
+			{
+				distinctResources: canonical.resource !== renamed.resource,
+				sharedSnapshot: canonical.resource.snapshot.get() === renamed.resource.snapshot.get(),
+				calls: queries.calls.map(call => call.fragment),
+				comments: canonical.resource.snapshot.get().topLevelComments
 			},
-		});
+			{
+				distinctResources: true,
+				sharedSnapshot: true,
+				calls: ['core', 'topLevelComments'],
+				comments: {
+					value: [{ id: 'C1', body: undefined }],
+					status: 'ready',
+					complete: true,
+					observedAt: new Date(0).toISOString(),
+					attemptedAt: new Date(0).toISOString(),
+					headSha: undefined
+				}
+			}
+		);
 		canonical.dispose();
 		renamed.dispose();
 	});
@@ -420,13 +447,16 @@ suite('PullRequestResourceService', () => {
 		await release.complete();
 		await shared;
 
-		assert.deepStrictEqual({
-			callCount: queries.calls.length,
-			status: first.resource.snapshot.get().core.status,
-		}, {
-			callCount: 1,
-			status: 'ready',
-		});
+		assert.deepStrictEqual(
+			{
+				callCount: queries.calls.length,
+				status: first.resource.snapshot.get().core.status
+			},
+			{
+				callCount: 1,
+				status: 'ready'
+			}
+		);
 		first.dispose();
 		second.dispose();
 	});
@@ -435,7 +465,7 @@ suite('PullRequestResourceService', () => {
 		const { clock, queries, service } = setup();
 		const subscription = service.subscribePullRequest(ref, {
 			priority: 'interactive',
-			checks: { required: true },
+			checks: { required: true }
 		});
 		await subscription.refresh('core');
 		await subscription.refresh('checks');
@@ -461,15 +491,18 @@ suite('PullRequestResourceService', () => {
 		await releaseAuthoritativeOld.complete();
 		await oldRefresh;
 
-		assert.deepStrictEqual({
-			oldAborted: authoritativeOldSignal?.isCancellationRequested,
-			checkId: subscription.resource.snapshot.get().checks.value?.checks[0]?.id,
-			callCount: authoritativeCall,
-		}, {
-			oldAborted: true,
-			checkId: 'authoritative',
-			callCount: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				oldAborted: authoritativeOldSignal?.isCancellationRequested,
+				checkId: subscription.resource.snapshot.get().checks.value?.checks[0]?.id,
+				callCount: authoritativeCall
+			},
+			{
+				oldAborted: true,
+				checkId: 'authoritative',
+				callCount: 2
+			}
+		);
 
 		const invalidationStarted = new DeferredPromise<void>();
 		const releaseInvalidationOld = new DeferredPromise<void>();
@@ -488,27 +521,33 @@ suite('PullRequestResourceService', () => {
 		const invalidatedRefresh = subscription.refresh('checks');
 		await invalidationStarted.p;
 		service.invalidatePullRequest(ref, ['checks']);
-		assert.deepStrictEqual({
-			oldAborted: invalidationOldSignal?.isCancellationRequested,
-			status: subscription.resource.snapshot.get().checks.status,
-			complete: subscription.resource.snapshot.get().checks.complete,
-		}, {
-			oldAborted: true,
-			status: 'stale',
-			complete: false,
-		});
+		assert.deepStrictEqual(
+			{
+				oldAborted: invalidationOldSignal?.isCancellationRequested,
+				status: subscription.resource.snapshot.get().checks.status,
+				complete: subscription.resource.snapshot.get().checks.complete
+			},
+			{
+				oldAborted: true,
+				status: 'stale',
+				complete: false
+			}
+		);
 		clock.flushDue();
 		await flushAsync();
 		await releaseInvalidationOld.complete();
 		await invalidatedRefresh;
 
-		assert.deepStrictEqual({
-			checkId: subscription.resource.snapshot.get().checks.value?.checks[0]?.id,
-			callCount: invalidationCall,
-		}, {
-			checkId: 'fresh',
-			callCount: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				checkId: subscription.resource.snapshot.get().checks.value?.checks[0]?.id,
+				callCount: invalidationCall
+			},
+			{
+				checkId: 'fresh',
+				callCount: 2
+			}
+		);
 
 		subscription.update({ priority: 'background' });
 		queries.calls.length = 0;
@@ -523,7 +562,9 @@ suite('PullRequestResourceService', () => {
 		const { clock, credentials, queries, service } = setup();
 		const subscription = service.subscribePullRequest(ref, { priority: 'interactive', core: true, checks: { required: true } });
 		await subscription.refresh('core');
-		queries.handlers.set('checks', () => { throw new GitHubRequestError('Resource protected by organization SAML enforcement.', 'authorization', 403); });
+		queries.handlers.set('checks', () => {
+			throw new GitHubRequestError('Resource protected by organization SAML enforcement.', 'authorization', 403);
+		});
 		await assert.rejects(subscription.refresh('checks'));
 		queries.handlers.delete('checks');
 		queries.calls.length = 0;
@@ -533,17 +574,20 @@ suite('PullRequestResourceService', () => {
 		await flushAsync();
 
 		const snapshot = subscription.resource.snapshot.get();
-		assert.deepStrictEqual({
-			calls: queries.calls.map(call => call.fragment),
-			core: snapshot.core.status,
-			checks: { status: snapshot.checks.status, error: snapshot.checks.error },
-			credentialAborted: credentials.credential.cancellationToken.isCancellationRequested,
-		}, {
-			calls: ['checks'],
-			core: 'ready',
-			checks: { status: 'ready', error: undefined },
-			credentialAborted: false,
-		});
+		assert.deepStrictEqual(
+			{
+				calls: queries.calls.map(call => call.fragment),
+				core: snapshot.core.status,
+				checks: { status: snapshot.checks.status, error: snapshot.checks.error },
+				credentialAborted: credentials.credential.cancellationToken.isCancellationRequested
+			},
+			{
+				calls: ['checks'],
+				core: 'ready',
+				checks: { status: 'ready', error: undefined },
+				credentialAborted: false
+			}
+		);
 		subscription.dispose();
 	});
 
@@ -570,17 +614,20 @@ suite('PullRequestResourceService', () => {
 		await pending;
 
 		const checks = subscription.resource.snapshot.get().checks;
-		assert.deepStrictEqual({
-			calls: queries.calls.map(call => call.fragment),
-			status: checks.status,
-			error: checks.error,
-			checkId: checks.value?.checks[0]?.id,
-		}, {
-			calls: ['checks', 'checks'],
-			status: 'ready',
-			error: undefined,
-			checkId: 'reauthorized',
-		});
+		assert.deepStrictEqual(
+			{
+				calls: queries.calls.map(call => call.fragment),
+				status: checks.status,
+				error: checks.error,
+				checkId: checks.value?.checks[0]?.id
+			},
+			{
+				calls: ['checks', 'checks'],
+				status: 'ready',
+				error: undefined,
+				checkId: 'reauthorized'
+			}
+		);
 		subscription.dispose();
 	});
 
@@ -598,12 +645,12 @@ suite('PullRequestResourceService', () => {
 			return {
 				fragment: 'topLevelComments',
 				value: [{ id: `C${call}`, body: queryCall.options.conversation?.includeBodies ? 'body' : undefined }],
-				complete: true,
+				complete: true
 			};
 		});
 		const topology = service.subscribePullRequest(ref, {
 			priority: 'background',
-			conversation: { topLevelComments: true },
+			conversation: { topLevelComments: true }
 		});
 		await topology.refresh('core');
 		const first = topology.refresh('topLevelComments');
@@ -611,19 +658,22 @@ suite('PullRequestResourceService', () => {
 
 		const bodies = service.subscribePullRequest(ref, {
 			priority: 'visible',
-			conversation: { topLevelComments: true, includeBodies: true },
+			conversation: { topLevelComments: true, includeBodies: true }
 		});
 		await bodies.refresh('topLevelComments');
 		await releaseFirst.complete();
 		await first;
 
-		assert.deepStrictEqual({
-			callCount: call,
-			comments: bodies.resource.snapshot.get().topLevelComments.value,
-		}, {
-			callCount: 2,
-			comments: [{ id: 'C2', body: 'body' }],
-		});
+		assert.deepStrictEqual(
+			{
+				callCount: call,
+				comments: bodies.resource.snapshot.get().topLevelComments.value
+			},
+			{
+				callCount: 2,
+				comments: [{ id: 'C2', body: 'body' }]
+			}
+		);
 		topology.dispose();
 		bodies.dispose();
 	});
@@ -640,7 +690,7 @@ suite('PullRequestResourceService', () => {
 		});
 		const subscription = service.subscribePullRequest(ref, {
 			priority: 'visible',
-			conversation: { topLevelComments: true },
+			conversation: { topLevelComments: true }
 		});
 		await subscription.refresh('core');
 		await assert.rejects(() => subscription.refresh('topLevelComments'), /temporary/);
@@ -651,20 +701,23 @@ suite('PullRequestResourceService', () => {
 		clock.advanceBy(1);
 		await flushAsync();
 
-		assert.deepStrictEqual({
-			commentsCall,
-			state: subscription.resource.snapshot.get().topLevelComments,
-		}, {
-			commentsCall: 2,
-			state: {
-				value: [{ id: 'C1' }],
-				status: 'ready',
-				complete: true,
-				observedAt: new Date(5).toISOString(),
-				attemptedAt: new Date(5).toISOString(),
-				headSha: undefined,
+		assert.deepStrictEqual(
+			{
+				commentsCall,
+				state: subscription.resource.snapshot.get().topLevelComments
 			},
-		});
+			{
+				commentsCall: 2,
+				state: {
+					value: [{ id: 'C1' }],
+					status: 'ready',
+					complete: true,
+					observedAt: new Date(5).toISOString(),
+					attemptedAt: new Date(5).toISOString(),
+					headSha: undefined
+				}
+			}
+		);
 		subscription.dispose();
 	});
 
@@ -687,14 +740,14 @@ suite('PullRequestResourceService', () => {
 					fragment: 'checks',
 					value: { headSha: 'head-1', checks: [], requirednessComplete: true, expectedSuites: [], expectedSuitesComplete: true },
 					complete: true,
-					headSha: 'head-1',
+					headSha: 'head-1'
 				};
 			}
 			return {
 				fragment: 'checks',
 				value: { headSha: 'head-2', checks: [], requirednessComplete: true, expectedSuites: [], expectedSuitesComplete: true },
 				complete: true,
-				headSha: 'head-2',
+				headSha: 'head-2'
 			};
 		});
 		const subscription = service.subscribePullRequest(ref, { priority: 'interactive', checks: { required: true } });
@@ -706,22 +759,28 @@ suite('PullRequestResourceService', () => {
 		await releaseChecks.complete();
 		await oldChecks;
 
-		assert.deepStrictEqual({
-			status: subscription.resource.snapshot.get().checks.status,
-			complete: subscription.resource.snapshot.get().checks.complete,
-		}, {
-			status: 'missing',
-			complete: false,
-		});
+		assert.deepStrictEqual(
+			{
+				status: subscription.resource.snapshot.get().checks.status,
+				complete: subscription.resource.snapshot.get().checks.complete
+			},
+			{
+				status: 'missing',
+				complete: false
+			}
+		);
 		await subscription.refresh('checks');
 		assert.strictEqual(subscription.resource.snapshot.get().checks.headSha, 'head-2');
-		assert.deepStrictEqual({
-			generation: subscription.resource.snapshot.get().generation,
-			headGeneration: subscription.resource.snapshot.get().headGeneration,
-		}, {
-			generation: 2,
-			headGeneration: 2,
-		});
+		assert.deepStrictEqual(
+			{
+				generation: subscription.resource.snapshot.get().generation,
+				headGeneration: subscription.resource.snapshot.get().headGeneration
+			},
+			{
+				generation: 2,
+				headGeneration: 2
+			}
+		);
 
 		const oldResource = subscription.resource;
 		credentials.invalidate('account');
@@ -748,7 +807,7 @@ suite('PullRequestResourceService', () => {
 		});
 		const subscription = service.subscribePullRequest(ref, {
 			priority: 'interactive',
-			conversation: { reviewThreads: true },
+			conversation: { reviewThreads: true }
 		});
 		await subscription.refresh('core');
 		const oldThreads = subscription.refresh('reviewThreads');
@@ -763,7 +822,7 @@ suite('PullRequestResourceService', () => {
 			complete: false,
 			attemptedAt: new Date(0).toISOString(),
 			headSha: undefined,
-			error: undefined,
+			error: undefined
 		});
 		await subscription.refresh('reviewThreads');
 		assert.strictEqual(subscription.resource.snapshot.get().reviewThreads.headSha, 'head-2');
@@ -775,27 +834,30 @@ suite('PullRequestResourceService', () => {
 		queries.handlers.set('core', () => ({
 			fragment: 'core',
 			value: { ...core('head-1'), state: 'merged', mergedAt: '2026-08-12T00:00:00.000Z' },
-			complete: true,
+			complete: true
 		}));
 		queries.handlers.set('topLevelComments', () => {
 			throw new GitHubRequestError('comments failed', 'server', 500);
 		});
 		const subscription = service.subscribePullRequest(ref, {
 			priority: 'visible',
-			conversation: { topLevelComments: true },
+			conversation: { topLevelComments: true }
 		});
 
 		await subscription.refresh('core');
 		await assert.rejects(() => subscription.refresh('topLevelComments'), /comments failed/);
-		assert.deepStrictEqual({
-			coreState: subscription.resource.snapshot.get().core.value?.state,
-			commentsStatus: subscription.resource.snapshot.get().topLevelComments.status,
-			commentsComplete: subscription.resource.snapshot.get().topLevelComments.complete,
-		}, {
-			coreState: 'merged',
-			commentsStatus: 'error',
-			commentsComplete: false,
-		});
+		assert.deepStrictEqual(
+			{
+				coreState: subscription.resource.snapshot.get().core.value?.state,
+				commentsStatus: subscription.resource.snapshot.get().topLevelComments.status,
+				commentsComplete: subscription.resource.snapshot.get().topLevelComments.complete
+			},
+			{
+				coreState: 'merged',
+				commentsStatus: 'error',
+				commentsComplete: false
+			}
+		);
 
 		queries.calls.length = 0;
 		clock.advanceBy(10_000);
@@ -805,15 +867,22 @@ suite('PullRequestResourceService', () => {
 	});
 
 	for (const [state, refusal] of [
-		['merged', new GitHubRequestError('Forbidden', 'authorization', 403, undefined, undefined, undefined, { ssoAuthorizationUrl: 'https://github.example.test/orgs/octo/sso?authorization_request=example' })],
-		['closed', new GitHubRequestError('Resource protected by organization SAML enforcement.', 'authorization', 200)],
+		[
+			'merged',
+			new GitHubRequestError('Forbidden', 'authorization', 403, undefined, undefined, undefined, {
+				ssoAuthorizationUrl: 'https://github.example.test/orgs/octo/sso?authorization_request=example'
+			})
+		],
+		['closed', new GitHubRequestError('Resource protected by organization SAML enforcement.', 'authorization', 200)]
 	] as const) {
 		test(`retries an SSO refusal for a ${state} pull request and stops after access returns`, async () => {
 			const { clock, queries, service } = setup();
 			queries.handlers.set('core', () => ({ fragment: 'core', value: { ...core('head-1'), state }, complete: true }));
 			const subscription = disposables.add(service.subscribePullRequest(ref, { priority: 'visible', checks: { required: true } }));
 			await subscription.refresh('core');
-			queries.handlers.set('checks', () => { throw refusal; });
+			queries.handlers.set('checks', () => {
+				throw refusal;
+			});
 			await assert.rejects(subscription.refresh('checks'), refusal);
 			queries.calls.length = 0;
 			queries.handlers.delete('checks');
@@ -826,9 +895,14 @@ suite('PullRequestResourceService', () => {
 			const afterRetry = subscription.resource.snapshot.get().checks.status;
 			clock.advanceBy(policy.coreBackground);
 			await flushAsync();
-			assert.deepStrictEqual({ beforeRetry, afterRetry, calls: queries.calls.map(call => call.fragment) }, {
-				beforeRetry: 'error', afterRetry: 'ready', calls: ['checks'],
-			});
+			assert.deepStrictEqual(
+				{ beforeRetry, afterRetry, calls: queries.calls.map(call => call.fragment) },
+				{
+					beforeRetry: 'error',
+					afterRetry: 'ready',
+					calls: ['checks']
+				}
+			);
 		});
 	}
 
@@ -836,9 +910,16 @@ suite('PullRequestResourceService', () => {
 		const { clock, queries, service } = setup();
 		queries.handlers.set('checks', () => ({
 			fragment: 'checks',
-			value: { headSha: 'head-1', requirednessComplete: true, requiredContexts: ['PR Gate'], expectedSuites: [], expectedSuitesComplete: true, checks: [] },
+			value: {
+				headSha: 'head-1',
+				requirednessComplete: true,
+				requiredContexts: ['PR Gate'],
+				expectedSuites: [],
+				expectedSuitesComplete: true,
+				checks: []
+			},
 			complete: true,
-			headSha: 'head-1',
+			headSha: 'head-1'
 		}));
 		const subscription = service.subscribePullRequest(ref, { priority: 'background', core: true, checks: { required: true } });
 		await subscription.refresh('core');
@@ -847,7 +928,10 @@ suite('PullRequestResourceService', () => {
 		queries.calls.length = 0;
 		clock.advanceBy(policy.checksPendingBackground);
 		await flushAsync();
-		assert.deepStrictEqual(queries.calls.map(call => call.fragment), ['checks']);
+		assert.deepStrictEqual(
+			queries.calls.map(call => call.fragment),
+			['checks']
+		);
 		subscription.dispose();
 	});
 
@@ -859,12 +943,20 @@ suite('PullRequestResourceService', () => {
 		queries.handlers.set('mergeability', () => ({
 			fragment: 'mergeability',
 			value: {
-				headSha: 'head-1', baseSha: 'base', mergeable: queued ? 'UNKNOWN' : 'MERGEABLE', viewerCanUpdate: true, viewerCanMerge: true, viewerCanEnableAutoMerge: false,
-				allowedMergeMethods: ['SQUASH'], autoMergeEnabled: false, mergeQueueRequired: true, queueRequirementKnown: true,
-				...queued ? { mergeQueueEntryId: 'MQE1', mergeQueueEntryState: 'AWAITING_CHECKS' as const, mergeQueuePosition: 1 } : {},
+				headSha: 'head-1',
+				baseSha: 'base',
+				mergeable: queued ? 'UNKNOWN' : 'MERGEABLE',
+				viewerCanUpdate: true,
+				viewerCanMerge: true,
+				viewerCanEnableAutoMerge: false,
+				allowedMergeMethods: ['SQUASH'],
+				autoMergeEnabled: false,
+				mergeQueueRequired: true,
+				queueRequirementKnown: true,
+				...(queued ? { mergeQueueEntryId: 'MQE1', mergeQueueEntryState: 'AWAITING_CHECKS' as const, mergeQueuePosition: 1 } : {})
 			},
 			complete: !queued,
-			headSha: 'head-1',
+			headSha: 'head-1'
 		}));
 		const subscription = service.subscribePullRequest(ref, { priority: 'background', core: true, mergeability: true });
 		await subscription.refresh('core');
@@ -881,15 +973,18 @@ suite('PullRequestResourceService', () => {
 		await subscription.refresh('mergeability');
 		clock.advanceBy(0);
 		await flushAsync();
-		assert.deepStrictEqual({
-			whileQueued,
-			afterLeaving: queries.calls.map(call => call.fragment),
-			state: subscription.resource.snapshot.get().core.value?.state,
-		}, {
-			whileQueued: ['core', 'mergeability'],
-			afterLeaving: ['mergeability', 'core'],
-			state: 'merged',
-		});
+		assert.deepStrictEqual(
+			{
+				whileQueued,
+				afterLeaving: queries.calls.map(call => call.fragment),
+				state: subscription.resource.snapshot.get().core.value?.state
+			},
+			{
+				whileQueued: ['core', 'mergeability'],
+				afterLeaving: ['mergeability', 'core'],
+				state: 'merged'
+			}
+		);
 		subscription.dispose();
 	});
 });
@@ -902,10 +997,10 @@ function checksResult(id: string): PullRequestFragmentResult {
 			requirednessComplete: true,
 			expectedSuites: [],
 			expectedSuitesComplete: true,
-			checks: [{ id, type: 'checkRun', name: id, status: 'COMPLETED' }],
+			checks: [{ id, type: 'checkRun', name: id, status: 'COMPLETED' }]
 		},
 		complete: true,
-		headSha: 'head-1',
+		headSha: 'head-1'
 	};
 }
 

@@ -19,8 +19,12 @@ import { ILogService } from '../../../../../platform/log/common/log.js';
 import { IEnvironmentVariableCollectionWithPersistence } from '../../common/environmentVariable.js';
 
 class TestEnvironmentVariableService extends EnvironmentVariableService {
-	persistCollections(): void { this._persistCollections(); }
-	notifyCollectionUpdates(): void { this._notifyCollectionUpdates(); }
+	persistCollections(): void {
+		this._persistCollections();
+	}
+	notifyCollectionUpdates(): void {
+		this._notifyCollectionUpdates();
+	}
 }
 
 suite('EnvironmentVariable - EnvironmentVariableService', () => {
@@ -38,7 +42,11 @@ suite('EnvironmentVariable - EnvironmentVariableService', () => {
 		instantiationService = store.add(new TestInstantiationService());
 		instantiationService.stub(IExtensionService, TestExtensionService);
 		instantiationService.stub(IStorageService, store.add(new TestStorageService()));
-		instantiationService.stub(ILogService, { warn(message: string) { warnings.push(message); } });
+		instantiationService.stub(ILogService, {
+			warn(message: string) {
+				warnings.push(message);
+			}
+		});
 		instantiationService.stub(IHistoryService, new TestHistoryService());
 		instantiationService.stub(IExtensionService, TestExtensionService);
 		instantiationService.stub(IExtensionService, 'onDidChangeExtensions', changeExtensionsEvent.event);
@@ -55,22 +63,55 @@ suite('EnvironmentVariable - EnvironmentVariableService', () => {
 		const collection = new Map<string, IEnvironmentVariableMutator>();
 		collection.set('A-key', { value: 'a', type: EnvironmentVariableMutatorType.Replace, variable: 'A' });
 		collection.set('B-key', { value: 'b', type: EnvironmentVariableMutatorType.Append, variable: 'B' });
-		collection.set('C-key', { value: 'c', type: EnvironmentVariableMutatorType.Prepend, variable: 'C', options: { applyAtProcessCreation: true, applyAtShellIntegration: true } });
+		collection.set('C-key', {
+			value: 'c',
+			type: EnvironmentVariableMutatorType.Prepend,
+			variable: 'C',
+			options: { applyAtProcessCreation: true, applyAtShellIntegration: true }
+		});
 		environmentVariableService.set('ext1', { map: collection, persistent: true });
-		deepStrictEqual([...environmentVariableService.mergedCollection.getVariableMap(undefined).entries()], [
-			['A', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Replace, value: 'a', variable: 'A', options: undefined }]],
-			['B', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Append, value: 'b', variable: 'B', options: undefined }]],
-			['C', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Prepend, value: 'c', variable: 'C', options: { applyAtProcessCreation: true, applyAtShellIntegration: true } }]]
-		]);
+		deepStrictEqual(
+			[...environmentVariableService.mergedCollection.getVariableMap(undefined).entries()],
+			[
+				['A', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Replace, value: 'a', variable: 'A', options: undefined }]],
+				['B', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Append, value: 'b', variable: 'B', options: undefined }]],
+				[
+					'C',
+					[
+						{
+							extensionIdentifier: 'ext1',
+							type: EnvironmentVariableMutatorType.Prepend,
+							value: 'c',
+							variable: 'C',
+							options: { applyAtProcessCreation: true, applyAtShellIntegration: true }
+						}
+					]
+				]
+			]
+		);
 
 		// Persist with old service, create a new service with the same storage service to verify restore
 		environmentVariableService.persistCollections();
 		const service2: TestEnvironmentVariableService = store.add(instantiationService.createInstance(TestEnvironmentVariableService));
-		deepStrictEqual([...service2.mergedCollection.getVariableMap(undefined).entries()], [
-			['A', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Replace, value: 'a', variable: 'A', options: undefined }]],
-			['B', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Append, value: 'b', variable: 'B', options: undefined }]],
-			['C', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Prepend, value: 'c', variable: 'C', options: { applyAtProcessCreation: true, applyAtShellIntegration: true } }]]
-		]);
+		deepStrictEqual(
+			[...service2.mergedCollection.getVariableMap(undefined).entries()],
+			[
+				['A', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Replace, value: 'a', variable: 'A', options: undefined }]],
+				['B', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Append, value: 'b', variable: 'B', options: undefined }]],
+				[
+					'C',
+					[
+						{
+							extensionIdentifier: 'ext1',
+							type: EnvironmentVariableMutatorType.Prepend,
+							value: 'c',
+							variable: 'C',
+							options: { applyAtProcessCreation: true, applyAtShellIntegration: true }
+						}
+					]
+				]
+			]
+		);
 	});
 
 	test('preserves a known local origin distinctly from a legacy unknown origin', () => {
@@ -104,13 +145,19 @@ suite('EnvironmentVariable - EnvironmentVariableService', () => {
 			environmentVariableService.set('ext1', { map: collection1, persistent: true });
 			environmentVariableService.set('ext2', { map: collection2, persistent: true });
 			environmentVariableService.set('ext3', { map: collection3, persistent: true });
-			deepStrictEqual([...environmentVariableService.mergedCollection.getVariableMap(undefined).entries()], [
-				['A', [
-					{ extensionIdentifier: 'ext2', type: EnvironmentVariableMutatorType.Replace, value: 'a2', variable: 'A', options: undefined },
-					{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Append, value: 'a1', variable: 'A', options: undefined }
-				]],
-				['B', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Replace, value: 'b1', variable: 'B', options: undefined }]]
-			]);
+			deepStrictEqual(
+				[...environmentVariableService.mergedCollection.getVariableMap(undefined).entries()],
+				[
+					[
+						'A',
+						[
+							{ extensionIdentifier: 'ext2', type: EnvironmentVariableMutatorType.Replace, value: 'a2', variable: 'A', options: undefined },
+							{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Append, value: 'a1', variable: 'A', options: undefined }
+						]
+					],
+					['B', [{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Replace, value: 'b1', variable: 'B', options: undefined }]]
+				]
+			);
 		});
 
 		test('should correctly apply the environment values from multiple extension contributions in the correct order', async () => {
@@ -125,13 +172,19 @@ suite('EnvironmentVariable - EnvironmentVariableService', () => {
 			environmentVariableService.set('ext3', { map: collection3, persistent: true });
 
 			// The entries should be ordered in the order they are applied
-			deepStrictEqual([...environmentVariableService.mergedCollection.getVariableMap(undefined).entries()], [
-				['A', [
-					{ extensionIdentifier: 'ext3', type: EnvironmentVariableMutatorType.Replace, value: 'a3', variable: 'A', options: undefined },
-					{ extensionIdentifier: 'ext2', type: EnvironmentVariableMutatorType.Prepend, value: 'a2:', variable: 'A', options: undefined },
-					{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Append, value: ':a1', variable: 'A', options: undefined }
-				]]
-			]);
+			deepStrictEqual(
+				[...environmentVariableService.mergedCollection.getVariableMap(undefined).entries()],
+				[
+					[
+						'A',
+						[
+							{ extensionIdentifier: 'ext3', type: EnvironmentVariableMutatorType.Replace, value: 'a3', variable: 'A', options: undefined },
+							{ extensionIdentifier: 'ext2', type: EnvironmentVariableMutatorType.Prepend, value: 'a2:', variable: 'A', options: undefined },
+							{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Append, value: ':a1', variable: 'A', options: undefined }
+						]
+					]
+				]
+			);
 
 			// Verify the entries get applied to the environment as expected
 			const env: IProcessEnvironment = { A: 'foo' };
@@ -153,12 +206,25 @@ suite('EnvironmentVariable - EnvironmentVariableService', () => {
 			environmentVariableService.set('ext3', { map: collection3, persistent: true });
 
 			// The entries should be ordered in the order they are applied
-			deepStrictEqual([...environmentVariableService.mergedCollection.getVariableMap(scope1).entries()], [
-				['A', [
-					{ extensionIdentifier: 'ext2', type: EnvironmentVariableMutatorType.Prepend, value: 'a2:', variable: 'A', options: undefined },
-					{ extensionIdentifier: 'ext1', type: EnvironmentVariableMutatorType.Append, value: ':a1', scope: scope1, variable: 'A', options: undefined }
-				]]
-			]);
+			deepStrictEqual(
+				[...environmentVariableService.mergedCollection.getVariableMap(scope1).entries()],
+				[
+					[
+						'A',
+						[
+							{ extensionIdentifier: 'ext2', type: EnvironmentVariableMutatorType.Prepend, value: 'a2:', variable: 'A', options: undefined },
+							{
+								extensionIdentifier: 'ext1',
+								type: EnvironmentVariableMutatorType.Append,
+								value: ':a1',
+								scope: scope1,
+								variable: 'A',
+								options: undefined
+							}
+						]
+					]
+				]
+			);
 
 			// Verify the entries get applied to the environment as expected
 			const env: IProcessEnvironment = { A: 'foo' };
@@ -186,9 +252,16 @@ suite('EnvironmentVariable - EnvironmentVariableService', () => {
 				environmentVariableService.set('ext1', {
 					persistent: true,
 					remoteAuthority: null,
-					map: new Map(['PATH', 'Path', 'path'].map(variable => [variable, {
-						variable, value: 'value', type: EnvironmentVariableMutatorType.Replace
-					}]))
+					map: new Map(
+						['PATH', 'Path', 'path'].map(variable => [
+							variable,
+							{
+								variable,
+								value: 'value',
+								type: EnvironmentVariableMutatorType.Replace
+							}
+						])
+					)
 				});
 				const collection = environmentVariableService.getMergedCollection('ssh-remote+linux', OperatingSystem.Linux);
 				deepStrictEqual([...collection.getVariableMap(undefined).keys()], ['Path', 'path']);
@@ -213,29 +286,99 @@ suite('EnvironmentVariable - EnvironmentVariableService', () => {
 				environmentVariableService.set('localAppend', {
 					persistent: true,
 					remoteAuthority: null,
-					map: new Map([['scoped-path-key', {
-						variable: 'PATH',
-						value: ':/copilot',
-						type: EnvironmentVariableMutatorType.Append,
-						scope: { workspaceFolder: { uri: URI.file('workspace'), name: 'workspace', index: 0 } },
-						options: { applyAtProcessCreation: true, applyAtShellIntegration: true }
-					}]]),
+					map: new Map([
+						[
+							'scoped-path-key',
+							{
+								variable: 'PATH',
+								value: ':/copilot',
+								type: EnvironmentVariableMutatorType.Append,
+								scope: { workspaceFolder: { uri: URI.file('workspace'), name: 'workspace', index: 0 } },
+								options: { applyAtProcessCreation: true, applyAtShellIntegration: true }
+							}
+						]
+					]),
 					descriptionMap: new Map()
 				});
 
 				const local = environmentVariableService.getMergedCollection(undefined, OperatingSystem.Windows);
-				deepStrictEqual([...local.getVariableMap(undefined).entries()], [
-					['EDITOR', [{ extensionIdentifier: 'foreignReplace', type: EnvironmentVariableMutatorType.Replace, value: 'code', variable: 'EDITOR', options: undefined }]]
-				]);
-				deepStrictEqual([...local.getVariableMap({ workspaceFolder: { uri: URI.file('workspace'), name: 'workspace', index: 0 } }).entries()], [
-					['EDITOR', [{ extensionIdentifier: 'foreignReplace', type: EnvironmentVariableMutatorType.Replace, value: 'code', variable: 'EDITOR', options: undefined }]],
-					['PATH', [{ extensionIdentifier: 'localAppend', type: EnvironmentVariableMutatorType.Append, value: ':/copilot', variable: 'PATH', scope: { workspaceFolder: { uri: URI.file('workspace'), name: 'workspace', index: 0 } }, options: { applyAtProcessCreation: true, applyAtShellIntegration: true } }]]
-				]);
+				deepStrictEqual(
+					[...local.getVariableMap(undefined).entries()],
+					[
+						[
+							'EDITOR',
+							[
+								{
+									extensionIdentifier: 'foreignReplace',
+									type: EnvironmentVariableMutatorType.Replace,
+									value: 'code',
+									variable: 'EDITOR',
+									options: undefined
+								}
+							]
+						]
+					]
+				);
+				deepStrictEqual(
+					[...local.getVariableMap({ workspaceFolder: { uri: URI.file('workspace'), name: 'workspace', index: 0 } }).entries()],
+					[
+						[
+							'EDITOR',
+							[
+								{
+									extensionIdentifier: 'foreignReplace',
+									type: EnvironmentVariableMutatorType.Replace,
+									value: 'code',
+									variable: 'EDITOR',
+									options: undefined
+								}
+							]
+						],
+						[
+							'PATH',
+							[
+								{
+									extensionIdentifier: 'localAppend',
+									type: EnvironmentVariableMutatorType.Append,
+									value: ':/copilot',
+									variable: 'PATH',
+									scope: { workspaceFolder: { uri: URI.file('workspace'), name: 'workspace', index: 0 } },
+									options: { applyAtProcessCreation: true, applyAtShellIntegration: true }
+								}
+							]
+						]
+					]
+				);
 				deepStrictEqual([...local.getDescriptionMap(undefined).entries()], []);
-				deepStrictEqual([...environmentVariableService.getMergedCollection('ssh-remote+windows', OperatingSystem.Windows).getVariableMap(undefined).entries()], [
-					['Path', [{ extensionIdentifier: 'foreignReplace', type: EnvironmentVariableMutatorType.Replace, value: 'C:\\copilot;', variable: 'Path', options: undefined }]],
-					['EDITOR', [{ extensionIdentifier: 'foreignReplace', type: EnvironmentVariableMutatorType.Replace, value: 'code', variable: 'EDITOR', options: undefined }]]
-				]);
+				deepStrictEqual(
+					[...environmentVariableService.getMergedCollection('ssh-remote+windows', OperatingSystem.Windows).getVariableMap(undefined).entries()],
+					[
+						[
+							'Path',
+							[
+								{
+									extensionIdentifier: 'foreignReplace',
+									type: EnvironmentVariableMutatorType.Replace,
+									value: 'C:\\copilot;',
+									variable: 'Path',
+									options: undefined
+								}
+							]
+						],
+						[
+							'EDITOR',
+							[
+								{
+									extensionIdentifier: 'foreignReplace',
+									type: EnvironmentVariableMutatorType.Replace,
+									value: 'code',
+									variable: 'EDITOR',
+									options: undefined
+								}
+							]
+						]
+					]
+				);
 			});
 
 			test('withholds unknown origins and caches target views until collections change', () => {
@@ -270,9 +413,23 @@ suite('EnvironmentVariable - EnvironmentVariableService', () => {
 				});
 
 				const local = environmentVariableService.getMergedCollection(null, OperatingSystem.Linux);
-				deepStrictEqual([...local.getVariableMap(undefined).entries()], [
-					['PATH', [{ extensionIdentifier: 'localAppend', type: EnvironmentVariableMutatorType.Append, value: ':/copilot', variable: 'PATH', options: undefined }]]
-				]);
+				deepStrictEqual(
+					[...local.getVariableMap(undefined).entries()],
+					[
+						[
+							'PATH',
+							[
+								{
+									extensionIdentifier: 'localAppend',
+									type: EnvironmentVariableMutatorType.Append,
+									value: ':/copilot',
+									variable: 'PATH',
+									options: undefined
+								}
+							]
+						]
+					]
+				);
 				const env: IProcessEnvironment = { PATH: '/base' };
 				await local.applyToProcessEnvironment(env, undefined);
 				deepStrictEqual(env, { PATH: '/base:/copilot' });
@@ -286,7 +443,7 @@ suite('EnvironmentVariable - EnvironmentVariableService', () => {
 				} satisfies IEnvironmentVariableCollectionWithPersistence);
 
 				deepStrictEqual([...environmentVariableService.getMergedCollection(null, OperatingSystem.Linux).getVariableMap(undefined).entries()], []);
-				deepStrictEqual(warnings, ['Ignoring terminal PATH contributions with an invalid origin for extension \'invalid\'.']);
+				deepStrictEqual(warnings, [`Ignoring terminal PATH contributions with an invalid origin for extension 'invalid'.`]);
 			});
 		});
 	});

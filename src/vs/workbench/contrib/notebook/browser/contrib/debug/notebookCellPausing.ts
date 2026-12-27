@@ -14,7 +14,6 @@ import { CellExecutionUpdateType } from '../../../common/notebookExecutionServic
 import { INotebookExecutionStateService } from '../../../common/notebookExecutionStateService.js';
 
 class NotebookCellPausing extends Disposable implements IWorkbenchContribution {
-
 	static readonly ID = 'workbench.contrib.notebookCellPausing';
 
 	private readonly _pausedCells = new Set<string>();
@@ -23,16 +22,18 @@ class NotebookCellPausing extends Disposable implements IWorkbenchContribution {
 
 	constructor(
 		@IDebugService private readonly _debugService: IDebugService,
-		@INotebookExecutionStateService private readonly _notebookExecutionStateService: INotebookExecutionStateService,
+		@INotebookExecutionStateService private readonly _notebookExecutionStateService: INotebookExecutionStateService
 	) {
 		super();
 
-		this._register(_debugService.getModel().onDidChangeCallStack(() => {
-			// First update using the stale callstack if the real callstack is empty, to reduce blinking while stepping.
-			// After not pausing for 2s, update again with the latest callstack.
-			this.onDidChangeCallStack(true);
-			this._scheduler.schedule();
-		}));
+		this._register(
+			_debugService.getModel().onDidChangeCallStack(() => {
+				// First update using the stale callstack if the real callstack is empty, to reduce blinking while stepping.
+				// After not pausing for 2s, update again with the latest callstack.
+				this.onDidChangeCallStack(true);
+				this._scheduler.schedule();
+			})
+		);
 		this._scheduler = this._register(new RunOnceScheduler(() => this.onDidChangeCallStack(false), 2000));
 	}
 
@@ -71,11 +72,13 @@ class NotebookCellPausing extends Disposable implements IWorkbenchContribution {
 		if (parsed) {
 			const exeState = this._notebookExecutionStateService.getCellExecution(cellUri);
 			if (exeState && (exeState.isPaused !== isPaused || !exeState.didPause)) {
-				exeState.update([{
-					editType: CellExecutionUpdateType.ExecutionState,
-					didPause: true,
-					isPaused
-				}]);
+				exeState.update([
+					{
+						editType: CellExecutionUpdateType.ExecutionState,
+						didPause: true,
+						isPaused
+					}
+				]);
 			}
 		}
 	}

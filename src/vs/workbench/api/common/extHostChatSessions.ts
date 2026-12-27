@@ -18,13 +18,29 @@ import { generateUuid } from '../../../base/common/uuid.js';
 import { SymbolKind, SymbolKinds } from '../../../editor/common/languages.js';
 import { IExtensionDescription } from '../../../platform/extensions/common/extensions.js';
 import { ILogService } from '../../../platform/log/common/log.js';
-import { IChatRequestVariableEntry, IDiagnosticVariableEntryFilterData, ISymbolVariableEntry, PromptFileVariableKind, toPromptFileVariableEntry } from '../../contrib/chat/common/attachments/chatVariableEntries.js';
+import {
+	IChatRequestVariableEntry,
+	IDiagnosticVariableEntryFilterData,
+	ISymbolVariableEntry,
+	PromptFileVariableKind,
+	toPromptFileVariableEntry
+} from '../../contrib/chat/common/attachments/chatVariableEntries.js';
 import { IChatSessionProviderOptionItem } from '../../contrib/chat/common/chatSessionsService.js';
 import { ChatAgentLocation } from '../../contrib/chat/common/constants.js';
 import { getChatSessionType, isUntitledChatSession } from '../../contrib/chat/common/model/chatUri.js';
 import { IChatAgentRequest, IChatAgentResult } from '../../contrib/chat/common/participants/chatAgents.js';
 import { Proxied } from '../../services/extensions/common/proxyIdentifier.js';
-import { ChatSessionContentContextDto, ExtHostChatSessionsShape, IChatAgentProgressShape, IChatNewSessionRequestDto, IChatSessionDto, IChatSessionProviderOptions, IChatSessionRequestHistoryItemDto, MainContext, MainThreadChatSessionsShape } from './extHost.protocol.js';
+import {
+	ChatSessionContentContextDto,
+	ExtHostChatSessionsShape,
+	IChatAgentProgressShape,
+	IChatNewSessionRequestDto,
+	IChatSessionDto,
+	IChatSessionProviderOptions,
+	IChatSessionRequestHistoryItemDto,
+	MainContext,
+	MainThreadChatSessionsShape
+} from './extHost.protocol.js';
 import { ChatAgentResponseStream } from './extHostChatAgents2.js';
 import { CommandsConverter, ExtHostCommands } from './extHostCommands.js';
 import { ExtHostLanguageModels } from './extHostLanguageModels.js';
@@ -244,7 +260,7 @@ interface ChatSessionDelta {
 function computeItemsDelta(oldItems: ResourceMap<vscode.ChatSessionItem>, newItems: ResourceMap<vscode.ChatSessionItem>): ChatSessionDelta {
 	const delta = {
 		addedOrUpdated: new ResourceMap<vscode.ChatSessionItem>(),
-		removed: new ResourceSet(),
+		removed: new ResourceSet()
 	} satisfies ChatSessionDelta;
 
 	for (const [newResource, newItem] of newItems) {
@@ -352,7 +368,15 @@ class ExtHostChatSession {
 		public readonly commandsConverter: CommandsConverter,
 		public readonly sessionDisposables: DisposableStore
 	) {
-		this._stream = new ChatAgentResponseStream(extension, request, proxy, commandsConverter, sessionDisposables, this._pendingCarouselResolvers, CancellationToken.None);
+		this._stream = new ChatAgentResponseStream(
+			extension,
+			request,
+			proxy,
+			commandsConverter,
+			sessionDisposables,
+			this._pendingCarouselResolvers,
+			CancellationToken.None
+		);
 	}
 
 	get activeResponseStream() {
@@ -360,7 +384,15 @@ class ExtHostChatSession {
 	}
 
 	getActiveRequestStream(request: IChatAgentRequest) {
-		return new ChatAgentResponseStream(this.extension, request, this.proxy, this.commandsConverter, this.sessionDisposables, this._pendingCarouselResolvers, CancellationToken.None);
+		return new ChatAgentResponseStream(
+			this.extension,
+			request,
+			this.proxy,
+			this.commandsConverter,
+			this.sessionDisposables,
+			this._pendingCarouselResolvers,
+			CancellationToken.None
+		);
 	}
 }
 
@@ -368,24 +400,30 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 	private readonly _proxy: Proxied<MainThreadChatSessionsShape>;
 
 	private _itemControllerHandlePool = 0;
-	private readonly _chatSessionItemControllers = new Map</* handle */ number, {
-		readonly chatSessionType: string;
-		readonly controller: vscode.ChatSessionItemController;
-		readonly extension: IExtensionDescription;
-		readonly disposable: DisposableStore;
-		readonly onDidChangeChatSessionItemStateEmitter: Emitter<vscode.ChatSessionItem>;
-		readonly inputStates: Set<ChatSessionInputStateImpl>;
-		optionGroups?: readonly vscode.ChatSessionProviderOptionGroup[];
-	}>();
+	private readonly _chatSessionItemControllers = new Map<
+		/* handle */ number,
+		{
+			readonly chatSessionType: string;
+			readonly controller: vscode.ChatSessionItemController;
+			readonly extension: IExtensionDescription;
+			readonly disposable: DisposableStore;
+			readonly onDidChangeChatSessionItemStateEmitter: Emitter<vscode.ChatSessionItem>;
+			readonly inputStates: Set<ChatSessionInputStateImpl>;
+			optionGroups?: readonly vscode.ChatSessionProviderOptionGroup[];
+		}
+	>();
 
 	private _contentProviderHandlePool = 0;
-	private readonly _chatSessionContentProviders = new Map</* handle */ number, {
-		readonly chatSessionScheme: string;
-		readonly provider: vscode.ChatSessionContentProvider;
-		readonly extension: IExtensionDescription;
-		readonly capabilities?: vscode.ChatSessionCapabilities;
-		readonly disposable: DisposableStore;
-	}>();
+	private readonly _chatSessionContentProviders = new Map<
+		/* handle */ number,
+		{
+			readonly chatSessionScheme: string;
+			readonly provider: vscode.ChatSessionContentProvider;
+			readonly extension: IExtensionDescription;
+			readonly capabilities?: vscode.ChatSessionCapabilities;
+			readonly disposable: DisposableStore;
+		}
+	>();
 
 	/**
 	 * Map of uri -> chat sessions infos
@@ -402,13 +440,13 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		private readonly commands: ExtHostCommands,
 		private readonly _languageModels: ExtHostLanguageModels,
 		@IExtHostRpcService private readonly _extHostRpc: IExtHostRpcService,
-		@ILogService private readonly _logService: ILogService,
+		@ILogService private readonly _logService: ILogService
 	) {
 		super();
 		this._proxy = this._extHostRpc.getProxy(MainContext.MainThreadChatSessions);
 
 		commands.registerArgumentProcessor({
-			processArgument: (arg) => {
+			processArgument: arg => {
 				if (arg && arg.$mid === MarshalledId.AgentSessionContext) {
 					const resource = arg.session.resource;
 					for (const { controller } of this._chatSessionItemControllers.values()) {
@@ -453,39 +491,50 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			// controller contract (update via collection, return void) is satisfied.
 			resolveChatSessionItem: provider.resolveChatSessionItem
 				? async (item, token) => {
-					const resolved = await provider.resolveChatSessionItem!(item, token);
-					if (resolved) {
-						collection.add(resolved);
+						const resolved = await provider.resolveChatSessionItem!(item, token);
+						if (resolved) {
+							collection.add(resolved);
+						}
 					}
-				}
 				: undefined,
 			dispose: () => {
 				disposables.dispose();
 			},
 			refreshHandler: async (token: vscode.CancellationToken) => {
-				const items = await provider.provideChatSessionItems(token) ?? [];
+				const items = (await provider.provideChatSessionItems(token)) ?? [];
 				collection.replace(items);
-			},
+			}
 		};
 
-		this._chatSessionItemControllers.set(controllerHandle, { chatSessionType: chatSessionType, controller, extension, disposable: disposables, onDidChangeChatSessionItemStateEmitter, inputStates: new Set() });
+		this._chatSessionItemControllers.set(controllerHandle, {
+			chatSessionType: chatSessionType,
+			controller,
+			extension,
+			disposable: disposables,
+			onDidChangeChatSessionItemStateEmitter,
+			inputStates: new Set()
+		});
 		this._proxy.$registerChatSessionItemController(controllerHandle, chatSessionType, !!provider.resolveChatSessionItem);
 
 		if (provider.onDidChangeChatSessionItems) {
-			disposables.add(provider.onDidChangeChatSessionItems(() => {
-				this._logService.trace(`ExtHostChatSessions. Provider items changed for ${chatSessionType}`);
-				// When a provider fires this, we treat it the same as triggering a refresh in the new controller based model.
-				// This is because with providers, firing this event would signal that `provide` should be called again.
-				// With controllers, it instead signals that you should read the current items again.
-				controller.refreshHandler(CancellationToken.None);
-			}));
+			disposables.add(
+				provider.onDidChangeChatSessionItems(() => {
+					this._logService.trace(`ExtHostChatSessions. Provider items changed for ${chatSessionType}`);
+					// When a provider fires this, we treat it the same as triggering a refresh in the new controller based model.
+					// This is because with providers, firing this event would signal that `provide` should be called again.
+					// With controllers, it instead signals that you should read the current items again.
+					controller.refreshHandler(CancellationToken.None);
+				})
+			);
 		}
 
 		if (provider.onDidCommitChatSessionItem) {
-			disposables.add(provider.onDidCommitChatSessionItem((e) => {
-				const { original, modified } = e;
-				this._proxy.$onDidCommitChatSessionItem(controllerHandle, original.resource, modified.resource);
-			}));
+			disposables.add(
+				provider.onDidCommitChatSessionItem(e => {
+					const { original, modified } = e;
+					this._proxy.$onDidCommitChatSessionItem(controllerHandle, original.resource, modified.resource);
+				})
+			);
 		}
 
 		const disposable: vscode.Disposable = {
@@ -497,11 +546,15 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		};
 
 		return Object.assign(disposable, {
-			onDidChangeChatSessionItemState: onDidChangeChatSessionItemStateEmitter.event,
+			onDidChangeChatSessionItemState: onDidChangeChatSessionItemStateEmitter.event
 		});
 	}
 
-	createChatSessionItemController(extension: IExtensionDescription, id: string, refreshHandler: (token: vscode.CancellationToken) => Thenable<void>): vscode.ChatSessionItemController {
+	createChatSessionItemController(
+		extension: IExtensionDescription,
+		id: string,
+		refreshHandler: (token: vscode.CancellationToken) => Thenable<void>
+	): vscode.ChatSessionItemController {
 		const controllerHandle = this._itemControllerHandlePool++;
 		const disposables = new DisposableStore();
 
@@ -541,11 +594,21 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 				});
 				return item;
 			},
-			get newChatSessionItemHandler() { return newChatSessionItemHandler; },
-			set newChatSessionItemHandler(handler: vscode.ChatSessionItemController['newChatSessionItemHandler']) { newChatSessionItemHandler = handler; },
-			get forkHandler() { return forkHandler; },
-			set forkHandler(handler: vscode.ChatSessionItemController['forkHandler']) { forkHandler = handler; },
-			get resolveChatSessionItem() { return resolveChatSessionItemHandler; },
+			get newChatSessionItemHandler() {
+				return newChatSessionItemHandler;
+			},
+			set newChatSessionItemHandler(handler: vscode.ChatSessionItemController['newChatSessionItemHandler']) {
+				newChatSessionItemHandler = handler;
+			},
+			get forkHandler() {
+				return forkHandler;
+			},
+			set forkHandler(handler: vscode.ChatSessionItemController['forkHandler']) {
+				forkHandler = handler;
+			},
+			get resolveChatSessionItem() {
+				return resolveChatSessionItemHandler;
+			},
 			set resolveChatSessionItem(handler: vscode.ChatSessionItemController['resolveChatSessionItem']) {
 				const hadHandler = !!resolveChatSessionItemHandler;
 				resolveChatSessionItemHandler = handler;
@@ -554,8 +617,12 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 					proxy.$updateChatSessionItemControllerCapabilities(controllerHandle, hasHandler);
 				}
 			},
-			get getChatSessionInputState() { return provideChatSessionInputStateHandler; },
-			set getChatSessionInputState(handler: vscode.ChatSessionItemController['getChatSessionInputState']) { provideChatSessionInputStateHandler = handler; },
+			get getChatSessionInputState() {
+				return provideChatSessionInputStateHandler;
+			},
+			set getChatSessionInputState(handler: vscode.ChatSessionItemController['getChatSessionInputState']) {
+				provideChatSessionInputStateHandler = handler;
+			},
 			createChatSessionInputState: (groups: vscode.ChatSessionProviderOptionGroup[]) => {
 				if (isDisposed) {
 					throw new Error('ChatSessionItemController has been disposed');
@@ -577,7 +644,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 						when: g.when,
 						icon: g.icon,
 						commands: g.commands,
-						kind: g.kind,
+						kind: g.kind
 					}));
 					const resource = inputState.sessionResource ?? inputState.untitledSessionResource;
 					if (resource) {
@@ -594,10 +661,17 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 				}
 				inputStates.clear();
 				disposables.dispose();
-			},
+			}
 		});
 
-		this._chatSessionItemControllers.set(controllerHandle, { controller, extension, disposable: disposables, chatSessionType: id, onDidChangeChatSessionItemStateEmitter, inputStates });
+		this._chatSessionItemControllers.set(controllerHandle, {
+			controller,
+			extension,
+			disposable: disposables,
+			chatSessionType: id,
+			onDidChangeChatSessionItemStateEmitter,
+			inputStates
+		});
 
 		// Register the controller with the main thread. `resolveChatSessionItem` may be assigned
 		// later via the setter, which fires `$updateChatSessionItemControllerCapabilities` to
@@ -605,15 +679,23 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		// handler don't pay an RPC per render.
 		this._proxy.$registerChatSessionItemController(controllerHandle, id, !!resolveChatSessionItemHandler);
 
-		disposables.add(toDisposable(() => {
-			this._chatSessionItemControllers.delete(controllerHandle);
-			this._proxy.$unregisterChatSessionItemController(controllerHandle);
-		}));
+		disposables.add(
+			toDisposable(() => {
+				this._chatSessionItemControllers.delete(controllerHandle);
+				this._proxy.$unregisterChatSessionItemController(controllerHandle);
+			})
+		);
 
 		return controller;
 	}
 
-	registerChatSessionContentProvider(extension: IExtensionDescription, chatSessionScheme: string, chatParticipant: vscode.ChatParticipant, provider: vscode.ChatSessionContentProvider, capabilities?: vscode.ChatSessionCapabilities): vscode.Disposable {
+	registerChatSessionContentProvider(
+		extension: IExtensionDescription,
+		chatSessionScheme: string,
+		chatParticipant: vscode.ChatParticipant,
+		provider: vscode.ChatSessionContentProvider,
+		capabilities?: vscode.ChatSessionCapabilities
+	): vscode.Disposable {
 		const handle = this._contentProviderHandlePool++;
 		const disposables = new DisposableStore();
 
@@ -621,19 +703,23 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		this._proxy.$registerChatSessionContentProvider(handle, chatSessionScheme);
 
 		if (provider.onDidChangeChatSessionOptions) {
-			disposables.add(provider.onDidChangeChatSessionOptions(evt => {
-				const updates: Record<string, string | IChatSessionProviderOptionItem> = Object.create(null);
-				for (const update of evt.updates) {
-					updates[update.optionId] = update.value;
-				}
-				this._proxy.$onDidChangeChatSessionOptions(handle, evt.resource, updates);
-			}));
+			disposables.add(
+				provider.onDidChangeChatSessionOptions(evt => {
+					const updates: Record<string, string | IChatSessionProviderOptionItem> = Object.create(null);
+					for (const update of evt.updates) {
+						updates[update.optionId] = update.value;
+					}
+					this._proxy.$onDidChangeChatSessionOptions(handle, evt.resource, updates);
+				})
+			);
 		}
 
 		if (provider.onDidChangeChatSessionProviderOptions) {
-			disposables.add(provider.onDidChangeChatSessionProviderOptions(() => {
-				this._proxy.$onDidChangeChatSessionProviderOptions(handle);
-			}));
+			disposables.add(
+				provider.onDidChangeChatSessionProviderOptions(() => {
+					this._proxy.$onDidChangeChatSessionProviderOptions(handle);
+				})
+			);
 		}
 
 		return new extHostTypes.Disposable(() => {
@@ -643,7 +729,12 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		});
 	}
 
-	async $provideChatSessionContent(handle: number, sessionResourceComponents: UriComponents, context: ChatSessionContentContextDto, token: CancellationToken): Promise<IChatSessionDto> {
+	async $provideChatSessionContent(
+		handle: number,
+		sessionResourceComponents: UriComponents,
+		context: ChatSessionContentContextDto,
+		token: CancellationToken
+	): Promise<IChatSessionDto> {
 		const provider = this._chatSessionContentProviders.get(handle);
 		if (!provider) {
 			throw new Error(`No provider for handle ${handle}`);
@@ -654,16 +745,18 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		const controllerData = this.getChatSessionItemController(getChatSessionType(sessionResource));
 		let inputState: vscode.ChatSessionInputState;
 		if (controllerData?.controller.getChatSessionInputState) {
-			const result = await controllerData.controller.getChatSessionInputState(isUntitledChatSession(sessionResource) ? undefined : sessionResource, {
-				previousInputState: this._createInputStateFromOptions(controllerData.optionGroups ?? [], context.initialSessionOptions),
-			}, token);
+			const result = await controllerData.controller.getChatSessionInputState(
+				isUntitledChatSession(sessionResource) ? undefined : sessionResource,
+				{
+					previousInputState: this._createInputStateFromOptions(controllerData.optionGroups ?? [], context.initialSessionOptions)
+				},
+				token
+			);
 			if (result) {
 				inputState = result;
 			}
 		}
-		inputState ??= this._createInputStateFromOptions(
-			controllerData?.optionGroups ?? [], context.initialSessionOptions
-		);
+		inputState ??= this._createInputStateFromOptions(controllerData?.optionGroups ?? [], context.initialSessionOptions);
 
 		if (inputState instanceof ChatSessionInputStateImpl) {
 			// Dispose any previous input states for this session resource
@@ -679,7 +772,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		}
 
 		const session = await provider.provider.provideChatSessionContent(sessionResource, token, {
-			inputState,
+			inputState
 		});
 		if (token.isCancellationRequested) {
 			throw new CancellationError();
@@ -687,21 +780,28 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 
 		const sessionDisposables = new DisposableStore();
 		const id = sessionResource.toString();
-		const chatSession = new ExtHostChatSession(session, provider.extension, {
-			sessionResource,
-			requestId: 'ongoing',
-			agentId: id,
-			message: '',
-			variables: { variables: [] },
-			location: ChatAgentLocation.Chat,
-		}, {
-			$handleProgressChunk: (requestId, chunks) => {
-				return this._proxy.$handleProgressChunk(handle, sessionResource, requestId, chunks);
+		const chatSession = new ExtHostChatSession(
+			session,
+			provider.extension,
+			{
+				sessionResource,
+				requestId: 'ongoing',
+				agentId: id,
+				message: '',
+				variables: { variables: [] },
+				location: ChatAgentLocation.Chat
 			},
-			$handleAnchorResolve: (requestId, requestHandle, anchor) => {
-				this._proxy.$handleAnchorResolve(handle, sessionResource, requestId, requestHandle, anchor);
+			{
+				$handleProgressChunk: (requestId, chunks) => {
+					return this._proxy.$handleProgressChunk(handle, sessionResource, requestId, chunks);
+				},
+				$handleAnchorResolve: (requestId, requestHandle, anchor) => {
+					this._proxy.$handleAnchorResolve(handle, sessionResource, requestId, requestHandle, anchor);
+				}
 			},
-		}, this.commands.converter, sessionDisposables);
+			this.commands.converter,
+			sessionDisposables
+		);
 
 		const disposeCts = sessionDisposables.add(new CancellationTokenSource());
 		this._extHostChatSessions.set(sessionResource, { sessionObj: chatSession, disposeCts });
@@ -732,7 +832,12 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		};
 	}
 
-	async $provideHandleOptionsChange(handle: number, sessionResourceComponents: UriComponents, updates: Record<string, string | IChatSessionProviderOptionItem | undefined>, token: CancellationToken): Promise<void> {
+	async $provideHandleOptionsChange(
+		handle: number,
+		sessionResourceComponents: UriComponents,
+		updates: Record<string, string | IChatSessionProviderOptionItem | undefined>,
+		token: CancellationToken
+	): Promise<void> {
 		const sessionResource = URI.revive(sessionResourceComponents);
 		const provider = this._chatSessionContentProviders.get(handle);
 		if (!provider) {
@@ -745,7 +850,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			try {
 				const updatesToSend = Object.entries(updates).map(([optionId, value]) => ({
 					optionId,
-					value: value === undefined ? undefined : (typeof value === 'string' ? value : value.id)
+					value: value === undefined ? undefined : typeof value === 'string' ? value : value.id
 				}));
 				provider.provider.provideHandleOptionsChange(sessionResource, updatesToSend, token);
 			} catch (error) {
@@ -811,7 +916,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			}
 			return {
 				optionGroups,
-				newSessionOptions,
+				newSessionOptions
 			};
 		} catch (error) {
 			this._logService.error(`Error calling provideChatSessionProviderOptions for handle ${handle}:`, error);
@@ -843,13 +948,28 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		this._extHostChatSessions.delete(resource);
 	}
 
-	async $invokeChatSessionRequestHandler(handle: number, sessionResource: UriComponents, request: IChatAgentRequest, history: any[], token: CancellationToken): Promise<IChatAgentResult> {
+	async $invokeChatSessionRequestHandler(
+		handle: number,
+		sessionResource: UriComponents,
+		request: IChatAgentRequest,
+		history: any[],
+		token: CancellationToken
+	): Promise<IChatAgentResult> {
 		const entry = this._extHostChatSessions.get(URI.revive(sessionResource));
 		if (!entry || !entry.sessionObj.session.requestHandler) {
 			return {};
 		}
 
-		const chatRequest = typeConvert.ChatAgentRequest.to(request, undefined, await this._languageModels.getLanguageModelForRequest(entry.sessionObj.extension, request.userSelectedModelId), request.modelConfiguration, [], new Map(), entry.sessionObj.extension, this._logService);
+		const chatRequest = typeConvert.ChatAgentRequest.to(
+			request,
+			undefined,
+			await this._languageModels.getLanguageModelForRequest(entry.sessionObj.extension, request.userSelectedModelId),
+			request.modelConfiguration,
+			[],
+			new Map(),
+			entry.sessionObj.extension,
+			this._logService
+		);
 
 		const stream = entry.sessionObj.getActiveRequestStream(request);
 		await entry.sessionObj.session.requestHandler(chatRequest, { history, yieldRequested: false }, stream.apiObject, token);
@@ -858,7 +978,12 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		return {};
 	}
 
-	async $forkChatSession(handle: number, sessionResourceComponents: UriComponents, request: IChatSessionRequestHistoryItemDto | undefined, token: CancellationToken): Promise<ReturnType<typeof typeConvert.ChatSessionItem.from>> {
+	async $forkChatSession(
+		handle: number,
+		sessionResourceComponents: UriComponents,
+		request: IChatSessionRequestHistoryItemDto | undefined,
+		token: CancellationToken
+	): Promise<ReturnType<typeof typeConvert.ChatSessionItem.from>> {
 		const sessionResource = URI.revive(sessionResourceComponents);
 		const entry = this._extHostChatSessions.get(sessionResource);
 		if (!entry) {
@@ -895,7 +1020,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			undefined,
 			request.id,
 			request.modelId,
-			typeConvert.ChatRequestModeInstructions.to(request.modeInstructions),
+			typeConvert.ChatRequestModeInstructions.to(request.modeInstructions)
 		);
 	}
 
@@ -921,7 +1046,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 
 	private _createInputStateFromOptions(
 		groups: readonly vscode.ChatSessionProviderOptionGroup[],
-		sessionOptions?: ReadonlyArray<{ optionId: string; value: string }>,
+		sessionOptions?: ReadonlyArray<{ optionId: string; value: string }>
 	): ChatSessionInputStateImpl {
 		if (!sessionOptions?.length) {
 			return new ChatSessionInputStateImpl(groups);
@@ -948,7 +1073,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 	async getInputStateForSession(
 		sessionResource: URI | undefined,
 		initialSessionOptions: ReadonlyArray<{ optionId: string; value: string }> | undefined,
-		token: CancellationToken,
+		token: CancellationToken
 	): Promise<vscode.ChatSessionInputState> {
 		const sessionType = sessionResource ? getChatSessionType(sessionResource) : undefined;
 		const controllerData = sessionType ? this.getChatSessionItemController(sessionType) : undefined;
@@ -957,7 +1082,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			const result = await controllerData.controller.getChatSessionInputState(
 				resolvedResource,
 				{ previousInputState: this._createInputStateFromOptions(controllerData.optionGroups ?? [], initialSessionOptions) },
-				token,
+				token
 			);
 			if (result) {
 				if (result instanceof ChatSessionInputStateImpl) {
@@ -988,7 +1113,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 	 */
 	private _wrapOptionGroupCommands(
 		controllerHandle: number,
-		groups: readonly vscode.ChatSessionProviderOptionGroup[],
+		groups: readonly vscode.ChatSessionProviderOptionGroup[]
 	): readonly vscode.ChatSessionProviderOptionGroup[] {
 		const controllerData = this._chatSessionItemControllers.get(controllerHandle);
 		if (!controllerData?.controller.getChatSessionInputState) {
@@ -1008,21 +1133,13 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 					this.commands.registerCommand(true, proxyId, async (...args: unknown[]) => {
 						// The main thread passes sessionResource as the first argument
 						const sessionResource = args[0] instanceof URI ? args[0] : undefined;
-						const inputState = await this.getInputStateForSession(
-							sessionResource,
-							undefined,
-							CancellationToken.None,
-						);
+						const inputState = await this.getInputStateForSession(sessionResource, undefined, CancellationToken.None);
 						// Call the original command with the new context object
-						return this.commands.executeCommand(
-							command.command,
-							{ inputState, sessionResource },
-							...(command.arguments ?? []),
-						);
+						return this.commands.executeCommand(command.command, { inputState, sessionResource }, ...(command.arguments ?? []));
 					});
 
 					return { ...command, command: proxyId };
-				}),
+				})
 			};
 		});
 	}
@@ -1038,20 +1155,32 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			command: turn.command,
 			variableData: variables.length > 0 ? { variables } : undefined,
 			modelId: turn.modelId,
-			modeInstructions: typeConvert.ChatRequestModeInstructions.from(turn.modeInstructions2),
+			modeInstructions: typeConvert.ChatRequestModeInstructions.from(turn.modeInstructions2)
 		};
 	}
 
 	private convertReferenceToVariable(ref: vscode.ChatPromptReference): IChatRequestVariableEntry {
-		const value = ref.value && typeof ref.value === 'object' && 'uri' in ref.value && 'range' in ref.value
-			? typeConvert.Location.from(ref.value as vscode.Location)
-			: ref.value;
+		const value =
+			ref.value && typeof ref.value === 'object' && 'uri' in ref.value && 'range' in ref.value
+				? typeConvert.Location.from(ref.value as vscode.Location)
+				: ref.value;
 		const range = ref.range ? { start: ref.range[0], endExclusive: ref.range[1] } : undefined;
 
-		if (value && value instanceof extHostTypes.ChatReferenceDiagnostic && Array.isArray(value.diagnostics) && value.diagnostics.length && value.diagnostics[0][1].length) {
+		if (
+			value &&
+			value instanceof extHostTypes.ChatReferenceDiagnostic &&
+			Array.isArray(value.diagnostics) &&
+			value.diagnostics.length &&
+			value.diagnostics[0][1].length
+		) {
 			const marker = Diagnostic.from(value.diagnostics[0][1][0]);
 			const refValue: IDiagnosticVariableEntryFilterData = {
-				filterRange: { startLineNumber: marker.startLineNumber, startColumn: marker.startColumn, endLineNumber: marker.endLineNumber, endColumn: marker.endColumn },
+				filterRange: {
+					startLineNumber: marker.startLineNumber,
+					startColumn: marker.startColumn,
+					endLineNumber: marker.endLineNumber,
+					endColumn: marker.endColumn
+				},
 				filterSeverity: marker.severity,
 				filterUri: value.diagnostics[0][0],
 				problemMessage: value.diagnostics[0][1][0].message
@@ -1071,7 +1200,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 				// We never send this information to extensions, so default to Property
 				icon: SymbolKinds.toIcon(SymbolKind.Property),
 				kind: 'symbol',
-				range,
+				range
 			} satisfies ISymbolVariableEntry;
 		}
 
@@ -1095,7 +1224,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			value,
 			modelDescription: ref.modelDescription,
 			range,
-			kind: isFolder ? 'directory' as const : isFile ? 'file' as const : 'generic' as const
+			kind: isFolder ? ('directory' as const) : isFile ? ('file' as const) : ('generic' as const)
 		};
 	}
 
@@ -1105,7 +1234,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			type: 'response' as const,
 			parts,
 			participant: turn.participant,
-			details: turn.result?.details,
+			details: turn.result?.details
 		};
 	}
 
@@ -1119,7 +1248,11 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		await controllerData.controller.refreshHandler(token);
 	}
 
-	async $newChatSessionItem(handle: number, request: IChatNewSessionRequestDto, token: CancellationToken): Promise<ReturnType<typeof typeConvert.ChatSessionItem.from> | undefined> {
+	async $newChatSessionItem(
+		handle: number,
+		request: IChatNewSessionRequestDto,
+		token: CancellationToken
+	): Promise<ReturnType<typeof typeConvert.ChatSessionItem.from> | undefined> {
 		const controllerData = this._chatSessionItemControllers.get(handle);
 		if (!controllerData) {
 			this._logService.warn(`No controller found for handle ${handle}`);
@@ -1139,13 +1272,16 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			inputState = previousInputState;
 		}
 
-		const item = await handler({
-			request: {
-				prompt: request.prompt,
-				command: request.command
+		const item = await handler(
+			{
+				request: {
+					prompt: request.prompt,
+					command: request.command
+				},
+				inputState
 			},
-			inputState,
-		}, token);
+			token
+		);
 		if (!item) {
 			return undefined;
 		}
@@ -1173,7 +1309,11 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		controllerData.onDidChangeChatSessionItemStateEmitter.fire(item);
 	}
 
-	async $resolveChatSessionItem(handle: number, sessionResourceComponents: UriComponents, token: CancellationToken): Promise<ReturnType<typeof typeConvert.ChatSessionItem.from> | undefined> {
+	async $resolveChatSessionItem(
+		handle: number,
+		sessionResourceComponents: UriComponents,
+		token: CancellationToken
+	): Promise<ReturnType<typeof typeConvert.ChatSessionItem.from> | undefined> {
 		const sessionResource = URI.revive(sessionResourceComponents);
 
 		// Both the new `ChatSessionItemController.resolveChatSessionItem` and the deprecated
@@ -1203,7 +1343,11 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 		return typeConvert.ChatSessionItem.from(updatedItem);
 	}
 
-	async $provideChatSessionInputState(controllerHandle: number, sessionResourceComponents: UriComponents | undefined, token: CancellationToken): Promise<vscode.ChatSessionProviderOptionGroup[] | undefined> {
+	async $provideChatSessionInputState(
+		controllerHandle: number,
+		sessionResourceComponents: UriComponents | undefined,
+		token: CancellationToken
+	): Promise<vscode.ChatSessionProviderOptionGroup[] | undefined> {
 		const controllerData = this._chatSessionItemControllers.get(controllerHandle);
 		if (!controllerData) {
 			this._logService.warn(`No controller found for handle ${controllerHandle}`);
@@ -1215,7 +1359,11 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			return undefined;
 		}
 		const sessionResource = sessionResourceComponents ? URI.revive(sessionResourceComponents) : undefined;
-		const inputState = await handler(!sessionResource || isUntitledChatSession(sessionResource) ? undefined : sessionResource, { previousInputState: undefined }, token);
+		const inputState = await handler(
+			!sessionResource || isUntitledChatSession(sessionResource) ? undefined : sessionResource,
+			{ previousInputState: undefined },
+			token
+		);
 		if (!inputState) {
 			return undefined;
 		}
@@ -1246,7 +1394,7 @@ export class ExtHostChatSessions extends Disposable implements ExtHostChatSessio
 			when: g.when,
 			icon: g.icon,
 			commands: g.commands,
-			kind: g.kind,
+			kind: g.kind
 		}));
 	}
 }

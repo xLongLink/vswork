@@ -18,7 +18,6 @@ const workbenchPromise = new DeferredPromise<IWorkbench>();
  * Creates the Sessions workbench with the provided options in the provided container.
  */
 export function create(domElement: HTMLElement, options: IWorkbenchConstructionOptions, workbenchFactory: SessionsWorkbenchFactory): IDisposable {
-
 	mark('code/didLoadWorkbenchMain');
 
 	// Register embedder commands (same as workbench/browser/web.factory.ts)

@@ -17,7 +17,7 @@ export class FileArtifactIntegrationStorage implements IArtifactIntegrationStora
 
 	constructor(
 		private readonly resource: URI | undefined,
-		private readonly fileSystem: Pick<typeof fs, 'readFile' | 'mkdir' | 'open' | 'rename' | 'unlink'> = fs,
+		private readonly fileSystem: Pick<typeof fs, 'readFile' | 'mkdir' | 'open' | 'rename' | 'unlink'> = fs
 	) {
 		if (resource && resource.scheme !== Schemas.file) {
 			throw new Error('Artifact file storage requires a local file URI');

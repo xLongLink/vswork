@@ -8,7 +8,17 @@ import { Codicon } from '../../../../../base/common/codicons.js';
 import { escapeMarkdownSyntaxTokens, MarkdownString } from '../../../../../base/common/htmlContent.js';
 import { localize } from '../../../../../nls.js';
 import { IPlaywrightService } from '../../../../../platform/browserView/common/playwrightService.js';
-import { ToolDataSource, type CountTokensCallback, type IPreparedToolInvocation, type IToolData, type IToolImpl, type IToolInvocation, type IToolInvocationPreparationContext, type IToolResult, type ToolProgress } from '../../../chat/common/tools/languageModelToolsService.js';
+import {
+	ToolDataSource,
+	type CountTokensCallback,
+	type IPreparedToolInvocation,
+	type IToolData,
+	type IToolImpl,
+	type IToolInvocation,
+	type IToolInvocationPreparationContext,
+	type IToolResult,
+	type ToolProgress
+} from '../../../chat/common/tools/languageModelToolsService.js';
 import { createBrowserPageLink, DEFAULT_ELEMENT_LABEL, errorResult, getSessionId, playwrightInvoke } from './browserToolHelpers.js';
 import { BrowserChatToolReferenceName } from '../../../../../platform/browserView/common/browserChatToolReferenceNames.js';
 import { OpenPageToolId } from './openBrowserTool.js';
@@ -48,11 +58,11 @@ export const ClickBrowserToolData: IToolData = {
 				type: 'string',
 				enum: ['left', 'right', 'middle'],
 				description: 'Mouse button to click with. Default is "left".'
-			},
+			}
 		},
 		required: ['pageId', 'element'],
-		$comment: 'One of "ref" or "selector" is required.',
-	},
+		$comment: 'One of "ref" or "selector" is required.'
+	}
 };
 
 interface IClickBrowserToolParams {
@@ -65,29 +75,29 @@ interface IClickBrowserToolParams {
 }
 
 export class ClickBrowserTool implements IToolImpl {
-	constructor(
-		@IPlaywrightService private readonly playwrightService: IPlaywrightService,
-	) { }
+	constructor(@IPlaywrightService private readonly playwrightService: IPlaywrightService) {}
 
 	async prepareToolInvocation(_context: IToolInvocationPreparationContext, _token: CancellationToken): Promise<IPreparedToolInvocation | undefined> {
 		const params = _context.parameters as IClickBrowserToolParams;
 		const link = createBrowserPageLink(params.pageId);
 		const element = escapeMarkdownSyntaxTokens(params.element ?? DEFAULT_ELEMENT_LABEL);
 		return {
-			invocationMessage: params.button === 'right'
-				? new MarkdownString(localize('browser.click.invocation.right', "Right-clicking {0} in {1}", element, link))
-				: params.button === 'middle'
-					? new MarkdownString(localize('browser.click.invocation.middle', "Middle-clicking {0} in {1}", element, link))
-					: params.dblClick
-						? new MarkdownString(localize('browser.dblClick.invocation', "Double-clicking {0} in {1}", element, link))
-						: new MarkdownString(localize('browser.click.invocation', "Clicking {0} in {1}", element, link)),
-			pastTenseMessage: params.button === 'right'
-				? new MarkdownString(localize('browser.click.past.right', "Right-clicked {0} in {1}", element, link))
-				: params.button === 'middle'
-					? new MarkdownString(localize('browser.click.past.middle', "Middle-clicked {0} in {1}", element, link))
-					: params.dblClick
-						? new MarkdownString(localize('browser.dblClick.past', "Double-clicked {0} in {1}", element, link))
-						: new MarkdownString(localize('browser.click.past', "Clicked {0} in {1}", element, link)),
+			invocationMessage:
+				params.button === 'right'
+					? new MarkdownString(localize('browser.click.invocation.right', 'Right-clicking {0} in {1}', element, link))
+					: params.button === 'middle'
+						? new MarkdownString(localize('browser.click.invocation.middle', 'Middle-clicking {0} in {1}', element, link))
+						: params.dblClick
+							? new MarkdownString(localize('browser.dblClick.invocation', 'Double-clicking {0} in {1}', element, link))
+							: new MarkdownString(localize('browser.click.invocation', 'Clicking {0} in {1}', element, link)),
+			pastTenseMessage:
+				params.button === 'right'
+					? new MarkdownString(localize('browser.click.past.right', 'Right-clicked {0} in {1}', element, link))
+					: params.button === 'middle'
+						? new MarkdownString(localize('browser.click.past.middle', 'Middle-clicked {0} in {1}', element, link))
+						: params.dblClick
+							? new MarkdownString(localize('browser.dblClick.past', 'Double-clicked {0} in {1}', element, link))
+							: new MarkdownString(localize('browser.click.past', 'Clicked {0} in {1}', element, link))
 		};
 	}
 
@@ -111,9 +121,23 @@ export class ClickBrowserTool implements IToolImpl {
 		const button = params.button ?? 'left';
 
 		if (params.dblClick) {
-			return playwrightInvoke(this.playwrightService, sessionId, params.pageId, (page, sel, btn) => page.locator(sel).dblclick({ button: btn }), selector, button);
+			return playwrightInvoke(
+				this.playwrightService,
+				sessionId,
+				params.pageId,
+				(page, sel, btn) => page.locator(sel).dblclick({ button: btn }),
+				selector,
+				button
+			);
 		}
 
-		return playwrightInvoke(this.playwrightService, sessionId, params.pageId, (page, sel, btn) => page.locator(sel).click({ button: btn }), selector, button);
+		return playwrightInvoke(
+			this.playwrightService,
+			sessionId,
+			params.pageId,
+			(page, sel, btn) => page.locator(sel).click({ button: btn }),
+			selector,
+			button
+		);
 	}
 }

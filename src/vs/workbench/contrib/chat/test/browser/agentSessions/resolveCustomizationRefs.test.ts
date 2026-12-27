@@ -14,12 +14,21 @@ import { URI } from '../../../../../../base/common/uri.js';
 import { toAgentHostFileUri } from '../../../../../../platform/agentHost/common/agentPluginManager.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../../../../base/test/common/utils.js';
 import { parseHooksJson, PluginFormat } from '../../../../../../platform/agentPlugins/common/pluginParsers.js';
-import { CustomizationEnablementKind, CustomizationType, type CustomizationEnablement, type ClientPluginCustomization } from '../../../../../../platform/agentHost/common/state/protocol/state.js';
+import {
+	CustomizationEnablementKind,
+	CustomizationType,
+	type CustomizationEnablement,
+	type ClientPluginCustomization
+} from '../../../../../../platform/agentHost/common/state/protocol/state.js';
 import { ConfigurationTarget } from '../../../../../../platform/configuration/common/configuration.js';
 import { ExtensionIdentifier } from '../../../../../../platform/extensions/common/extensions.js';
 import { IFileService } from '../../../../../../platform/files/common/files.js';
 import { McpServerType } from '../../../../../../platform/mcp/common/mcpPlatformTypes.js';
-import { type ISyncedCustomizationBundlers, resolveCustomizationRefs as resolveSnapshotRefs, resolveLocalCustomAgents as resolveSnapshotAgents } from '../../../browser/agentSessions/agentHost/agentHostLocalCustomizations.js';
+import {
+	type ISyncedCustomizationBundlers,
+	resolveCustomizationRefs as resolveSnapshotRefs,
+	resolveLocalCustomAgents as resolveSnapshotAgents
+} from '../../../browser/agentSessions/agentHost/agentHostLocalCustomizations.js';
 import { type IClientCustomizationSnapshot } from '../../../browser/agentSessions/agentHost/agentHostClientCustomizationsService.js';
 import { type ISyncableFile, type ISyncableMcpServer } from '../../../browser/agentSessions/agentHost/syncedCustomizationBundler.js';
 import { BUILTIN_STORAGE } from '../../../common/aiCustomizationWorkspaceService.js';
@@ -30,7 +39,14 @@ import { HookType } from '../../../common/promptSyntax/hookTypes.js';
 import { PromptFileSource, PromptsType } from '../../../common/promptSyntax/promptTypes.js';
 import { type IPromptPath, PromptsStorage } from '../../../common/promptSyntax/service/promptsService.js';
 import { createClientCustomizationsService, type ILocalCustomizationSources, makeLocalCustomizationSources } from './localCustomizationSourcesTestUtils.js';
-import { type IMcpServer, type IMcpService, McpCollectionDefinition, McpCollectionProvenance, McpServerLaunch, McpServerTransportType } from '../../../../mcp/common/mcpTypes.js';
+import {
+	type IMcpServer,
+	type IMcpService,
+	McpCollectionDefinition,
+	McpCollectionProvenance,
+	McpServerLaunch,
+	McpServerTransportType
+} from '../../../../mcp/common/mcpTypes.js';
 import { ExternalDiscoverySource } from '../../../../mcp/common/mcpConfiguration.js';
 import { IConfigurationResolverService } from '../../../../../services/configurationResolver/common/configurationResolver.js';
 import { ConfigurationResolverExpression } from '../../../../../services/configurationResolver/common/configurationResolverExpression.js';
@@ -62,17 +78,20 @@ function makeConfigurationResolverService(resolutions: Record<string, string> = 
 				}
 			}
 			return expr.toObject();
-		},
+		}
 	} as unknown as IConfigurationResolverService;
 }
-
 
 class FakeSyncProvider implements ICustomizationSyncProvider {
 	private readonly _onDidChange = new Emitter<void>();
 	readonly onDidChange: Event<void> = this._onDidChange.event;
-	constructor(private readonly _disabled: ReadonlySet<string> = new Set()) { }
-	isDisabled(uri: URI): boolean { return this._disabled.has(uri.toString()); }
-	setDisabled(): void { /* no-op */ }
+	constructor(private readonly _disabled: ReadonlySet<string> = new Set()) {}
+	isDisabled(uri: URI): boolean {
+		return this._disabled.has(uri.toString());
+	}
+	setDisabled(): void {
+		/* no-op */
+	}
 }
 
 function globalEnablement(enabled: boolean): CustomizationEnablement[] {
@@ -83,12 +102,28 @@ function makeAgentPluginService(plugins: readonly IAgentPlugin[] = [], profileEn
 	return {
 		_serviceBrand: undefined,
 		plugins: observableValue('plugins', plugins),
-		enablementModel: { readProfileEnabled: (key: string) => profileEnablement.get(key) ?? true },
+		enablementModel: { readProfileEnabled: (key: string) => profileEnablement.get(key) ?? true }
 	} as unknown as IAgentPluginService;
 }
 
-function makePlugin(uri: URI, options: { label?: string; enabled?: boolean; enablement?: ContributionEnablementState; agents?: number; mcpServers?: number; copilotCliInstallation?: IAgentPlugin['copilotCliInstallation'] } = {}): IAgentPlugin {
-	const { label = 'Plugin', enabled = true, enablement = enabled ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile, agents = 0, mcpServers = 0 } = options;
+function makePlugin(
+	uri: URI,
+	options: {
+		label?: string;
+		enabled?: boolean;
+		enablement?: ContributionEnablementState;
+		agents?: number;
+		mcpServers?: number;
+		copilotCliInstallation?: IAgentPlugin['copilotCliInstallation'];
+	} = {}
+): IAgentPlugin {
+	const {
+		label = 'Plugin',
+		enabled = true,
+		enablement = enabled ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile,
+		agents = 0,
+		mcpServers = 0
+	} = options;
 	return {
 		uri,
 		discovery: options.copilotCliInstallation ? 'harness' : 'configured',
@@ -99,10 +134,13 @@ function makePlugin(uri: URI, options: { label?: string; enabled?: boolean; enab
 		hooks: observableValue('hooks', []),
 		commands: observableValue('commands', []),
 		skills: observableValue('skills', []),
-		agents: observableValue('agents', Array.from({ length: agents }, (_, index) => ({ uri: URI.joinPath(uri, 'agents', `agent-${index}.agent.md`), name: `agent-${index}` }))),
+		agents: observableValue(
+			'agents',
+			Array.from({ length: agents }, (_, index) => ({ uri: URI.joinPath(uri, 'agents', `agent-${index}.agent.md`), name: `agent-${index}` }))
+		),
 		instructions: observableValue('instructions', []),
 		mcpServerDefinitions: observableValue('mcpServers', new Array(mcpServers).fill({})),
-		automations: observableValue('automations', []),
+		automations: observableValue('automations', [])
 	} as unknown as IAgentPlugin;
 }
 
@@ -121,19 +159,59 @@ function makeFileService(stats: ReadonlyMap<string, { mtime: number }> = new Map
 				return { resource: uri, value: VSBuffer.fromString(content) };
 			}
 			throw new Error(`no content for ${uri.toString()}`);
-		},
+		}
 	} as unknown as IFileService;
 }
 
-function makeMcpServer(options: { id: string; collectionId: string; label?: string; enabled?: boolean; enablement?: ContributionEnablementState; launch?: McpServerLaunch | undefined; defaultCwd?: URI; roots?: readonly URI[]; configTarget?: ConfigurationTarget; collectionSource?: ExtensionIdentifier; collectionOrigin?: URI; provenance?: McpCollectionProvenance; discoverySource?: ExternalDiscoverySource; remoteAuthority?: string | null }): IMcpServer {
-	const { id, collectionId, label = id, enabled = true, enablement = enabled ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile, launch, defaultCwd, roots, configTarget = ConfigurationTarget.USER, collectionSource, collectionOrigin, provenance, discoverySource, remoteAuthority = null } = options;
-	const collection = { id: collectionId, label: collectionId, order: 0, configTarget, source: collectionSource, presentation: collectionOrigin ? { origin: collectionOrigin } : undefined, provenance, discoverySource, remoteAuthority } as unknown as McpCollectionDefinition;
+function makeMcpServer(options: {
+	id: string;
+	collectionId: string;
+	label?: string;
+	enabled?: boolean;
+	enablement?: ContributionEnablementState;
+	launch?: McpServerLaunch | undefined;
+	defaultCwd?: URI;
+	roots?: readonly URI[];
+	configTarget?: ConfigurationTarget;
+	collectionSource?: ExtensionIdentifier;
+	collectionOrigin?: URI;
+	provenance?: McpCollectionProvenance;
+	discoverySource?: ExternalDiscoverySource;
+	remoteAuthority?: string | null;
+}): IMcpServer {
+	const {
+		id,
+		collectionId,
+		label = id,
+		enabled = true,
+		enablement = enabled ? ContributionEnablementState.EnabledProfile : ContributionEnablementState.DisabledProfile,
+		launch,
+		defaultCwd,
+		roots,
+		configTarget = ConfigurationTarget.USER,
+		collectionSource,
+		collectionOrigin,
+		provenance,
+		discoverySource,
+		remoteAuthority = null
+	} = options;
+	const collection = {
+		id: collectionId,
+		label: collectionId,
+		order: 0,
+		configTarget,
+		source: collectionSource,
+		presentation: collectionOrigin ? { origin: collectionOrigin } : undefined,
+		provenance,
+		discoverySource,
+		remoteAuthority
+	} as unknown as McpCollectionDefinition;
 	const definitions = observableValue('definitions', { server: launch ? { launch, defaultCwd, roots } : undefined, collection });
 	return {
 		definition: { id, label },
 		collection: { id: collectionId, label: collectionId, order: 0 },
 		enablement: observableValue('enablement', enablement),
-		readDefinitions: () => definitions,
+		readDefinitions: () => definitions
 	} as unknown as IMcpServer;
 }
 
@@ -141,7 +219,7 @@ function makeMcpService(servers: readonly IMcpServer[] = [], profileEnablement =
 	return {
 		_serviceBrand: undefined,
 		servers: observableValue('servers', servers),
-		enablementModel: { readProfileEnabled: (key: string) => profileEnablement.get(key) ?? true },
+		enablementModel: { readProfileEnabled: (key: string) => profileEnablement.get(key) ?? true }
 	} as unknown as IMcpService;
 }
 
@@ -149,19 +227,59 @@ interface ISyncOptions {
 	readonly includeUserStorage?: boolean;
 }
 
-async function collect(sources: ILocalCustomizationSources, syncProvider: ICustomizationSyncProvider, agentPluginService: IAgentPluginService, mcpService: IMcpService, configurationResolverService: IConfigurationResolverService, sessionType: string, options: ISyncOptions | undefined, roots: readonly URI[], remoteAuthority: string | null): Promise<IClientCustomizationSnapshot> {
-	return createClientCustomizationsService(sources, { agentPluginService, mcpService, configurationResolverService, remoteAuthority })
-		.collect(sessionType, { roots, syncProvider, includeUserStorage: options?.includeUserStorage }, CancellationToken.None);
+async function collect(
+	sources: ILocalCustomizationSources,
+	syncProvider: ICustomizationSyncProvider,
+	agentPluginService: IAgentPluginService,
+	mcpService: IMcpService,
+	configurationResolverService: IConfigurationResolverService,
+	sessionType: string,
+	options: ISyncOptions | undefined,
+	roots: readonly URI[],
+	remoteAuthority: string | null
+): Promise<IClientCustomizationSnapshot> {
+	return createClientCustomizationsService(sources, { agentPluginService, mcpService, configurationResolverService, remoteAuthority }).collect(
+		sessionType,
+		{ roots, syncProvider, includeUserStorage: options?.includeUserStorage },
+		CancellationToken.None
+	);
 }
 
 /** Collects the client's customizations and resolves the refs a session publishes. */
-async function resolveCustomizationRefs(fileService: IFileService, sources: ILocalCustomizationSources, syncProvider: ICustomizationSyncProvider, agentPluginService: IAgentPluginService, mcpService: IMcpService, configurationResolverService: IConfigurationResolverService, bundlers: ISyncedCustomizationBundlers, sessionType: string, options: ISyncOptions | undefined, roots: readonly URI[] = [], remoteAuthority: string | null = null) {
-	return resolveSnapshotRefs(fileService, await collect(sources, syncProvider, agentPluginService, mcpService, configurationResolverService, sessionType, options, roots, remoteAuthority), bundlers, sessionType);
+async function resolveCustomizationRefs(
+	fileService: IFileService,
+	sources: ILocalCustomizationSources,
+	syncProvider: ICustomizationSyncProvider,
+	agentPluginService: IAgentPluginService,
+	mcpService: IMcpService,
+	configurationResolverService: IConfigurationResolverService,
+	bundlers: ISyncedCustomizationBundlers,
+	sessionType: string,
+	options: ISyncOptions | undefined,
+	roots: readonly URI[] = [],
+	remoteAuthority: string | null = null
+) {
+	return resolveSnapshotRefs(
+		fileService,
+		await collect(sources, syncProvider, agentPluginService, mcpService, configurationResolverService, sessionType, options, roots, remoteAuthority),
+		bundlers,
+		sessionType
+	);
 }
 
 /** Collects the client's customizations and resolves the custom agents a draft session shows. */
-async function resolveLocalCustomAgents(fileService: IFileService, sources: ILocalCustomizationSources, syncProvider: ICustomizationSyncProvider, agentPluginService: IAgentPluginService, sessionType: string, options: ISyncOptions | undefined) {
-	return resolveSnapshotAgents(fileService, await collect(sources, syncProvider, agentPluginService, makeMcpService(), makeConfigurationResolverService(), sessionType, options, [], null));
+async function resolveLocalCustomAgents(
+	fileService: IFileService,
+	sources: ILocalCustomizationSources,
+	syncProvider: ICustomizationSyncProvider,
+	agentPluginService: IAgentPluginService,
+	sessionType: string,
+	options: ISyncOptions | undefined
+) {
+	return resolveSnapshotAgents(
+		fileService,
+		await collect(sources, syncProvider, agentPluginService, makeMcpService(), makeConfigurationResolverService(), sessionType, options, [], null)
+	);
 }
 
 const stdioLaunch: McpServerLaunch = {
@@ -171,7 +289,7 @@ const stdioLaunch: McpServerLaunch = {
 	env: {},
 	envFile: undefined,
 	cwd: undefined,
-	sandbox: undefined,
+	sandbox: undefined
 };
 
 function makeCopilotChatGitHubMcpServer(): IMcpServer {
@@ -180,7 +298,7 @@ function makeCopilotChatGitHubMcpServer(): IMcpServer {
 		collectionId: 'github.copilot-chat/github',
 		label: 'GitHub',
 		launch: stdioLaunch,
-		collectionSource: new ExtensionIdentifier('GitHub.copilot-chat'),
+		collectionSource: new ExtensionIdentifier('GitHub.copilot-chat')
 	});
 }
 
@@ -191,7 +309,7 @@ const stdioLaunchWithInput: McpServerLaunch = {
 	env: {},
 	envFile: undefined,
 	cwd: undefined,
-	sandbox: undefined,
+	sandbox: undefined
 };
 
 const stdioLaunchWithFolder: McpServerLaunch = {
@@ -201,24 +319,36 @@ const stdioLaunchWithFolder: McpServerLaunch = {
 	env: {},
 	envFile: undefined,
 	cwd: undefined,
-	sandbox: undefined,
+	sandbox: undefined
 };
 
 class FakeBundler {
 	readonly received: ISyncableFile[][] = [];
 	readonly receivedMcp: ISyncableMcpServer[][] = [];
-	constructor(private readonly _result: { uri: string; name: string } | undefined = { uri: 'open-plugin://bundle', name: 'Open Plugin' }) { }
+	constructor(private readonly _result: { uri: string; name: string } | undefined = { uri: 'open-plugin://bundle', name: 'Open Plugin' }) {}
 	async bundle(files: readonly ISyncableFile[], mcpServers: readonly ISyncableMcpServer[] = []) {
 		this.received.push([...files]);
 		this.receivedMcp.push([...mcpServers]);
 		if (!this._result) {
 			return undefined;
 		}
-		return { ref: { type: CustomizationType.Plugin, id: this._result.uri, uri: this._result.uri as never, name: this._result.name, enablement: globalEnablement(true) }, paths: [] };
+		return {
+			ref: {
+				type: CustomizationType.Plugin,
+				id: this._result.uri,
+				uri: this._result.uri as never,
+				name: this._result.name,
+				enablement: globalEnablement(true)
+			},
+			paths: []
+		};
 	}
 }
 
-function toBundlers(synced: FakeBundler, standalone = new FakeBundler({ uri: 'open-plugin://standalone', name: 'Standalone Plugin' })): ISyncedCustomizationBundlers {
+function toBundlers(
+	synced: FakeBundler,
+	standalone = new FakeBundler({ uri: 'open-plugin://standalone', name: 'Standalone Plugin' })
+): ISyncedCustomizationBundlers {
 	return { synced, standalone } as unknown as ISyncedCustomizationBundlers;
 }
 
@@ -234,31 +364,37 @@ suite('resolveCustomizationRefs - configured locations', () => {
 		test(`publishes only same-host plugins in place and preserves client identity (${kind.name})`, () => {
 			const connection = { clientId: 'vscode', resourceUris: kind.resourceUris };
 			const plugin: ClientPluginCustomization = {
-				type: CustomizationType.Plugin, id: 'stable-client-id', name: 'Plugin',
-				uri: kind.toClient(URI.file('/workspace/plugin')).toString(), nonce: '123',
+				type: CustomizationType.Plugin,
+				id: 'stable-client-id',
+				name: 'Plugin',
+				uri: kind.toClient(URI.file('/workspace/plugin')).toString(),
+				nonce: '123',
 				enablement: [{ kind: CustomizationEnablementKind.Global, enabled: false }],
-				childEnablement: { child: [{ kind: CustomizationEnablementKind.Global, enabled: false }] },
+				childEnablement: { child: [{ kind: CustomizationEnablementKind.Global, enabled: false }] }
 			};
 			const published = toAgentHostClientCustomization(plugin, connection.resourceUris);
 			const local = { ...plugin, uri: 'file:///workspace/plugin' };
 			const other = { ...plugin, uri: 'vscode-remote://ssh-remote%2Bother/workspace/plugin' };
-			assert.deepStrictEqual({
-				published,
-				local: toAgentHostClientCustomization(local, connection.resourceUris),
-				other: toAgentHostClientCustomization(other, connection.resourceUris),
-				identity: toAgentHostClientCustomization(plugin, identityAgentHostResourceUriMapper),
-				restored: getAgentHostCustomizationUri(URI.parse(published.uri), connection, { clientId: connection.clientId })?.toString(),
-				clientLocal: getAgentHostCustomizationUri(URI.parse(local.uri), connection, { clientId: connection.clientId })?.toString(),
-				foreign: getAgentHostCustomizationUri(URI.parse(published.uri), connection, { clientId: 'foreign' }),
-			}, {
-				published: { ...plugin, uri: kind.name === 'local' ? plugin.uri : toAgentHostFileUri(URI.file('/workspace/plugin')).toString() },
-				local,
-				other,
-				identity: plugin,
-				restored: plugin.uri,
-				clientLocal: local.uri,
-				foreign: undefined,
-			});
+			assert.deepStrictEqual(
+				{
+					published,
+					local: toAgentHostClientCustomization(local, connection.resourceUris),
+					other: toAgentHostClientCustomization(other, connection.resourceUris),
+					identity: toAgentHostClientCustomization(plugin, identityAgentHostResourceUriMapper),
+					restored: getAgentHostCustomizationUri(URI.parse(published.uri), connection, { clientId: connection.clientId })?.toString(),
+					clientLocal: getAgentHostCustomizationUri(URI.parse(local.uri), connection, { clientId: connection.clientId })?.toString(),
+					foreign: getAgentHostCustomizationUri(URI.parse(published.uri), connection, { clientId: 'foreign' })
+				},
+				{
+					published: { ...plugin, uri: kind.name === 'local' ? plugin.uri : toAgentHostFileUri(URI.file('/workspace/plugin')).toString() },
+					local,
+					other,
+					identity: plugin,
+					restored: plugin.uri,
+					clientLocal: local.uri,
+					foreign: undefined
+				}
+			);
 		});
 	}
 
@@ -275,7 +411,7 @@ suite('resolveCustomizationRefs - configured locations', () => {
 				files.set(`${type}/${storage}`, [
 					{ uri, type, storage, source },
 					{ uri: disabledUri, type, storage, source },
-					{ uri: URI.file(`/${storage}/default/${type}.md`), type, storage, source: PromptFileSource.CopilotPersonal },
+					{ uri: URI.file(`/${storage}/default/${type}.md`), type, storage, source: PromptFileSource.CopilotPersonal }
 				]);
 				disabledUris.add(disabledUri.toString());
 				(type === PromptsType.instructions ? expectedSynced : expectedStandalone).push({ uri, type, source: storage });
@@ -293,33 +429,50 @@ suite('resolveCustomizationRefs - configured locations', () => {
 			makeConfigurationResolverService(),
 			toBundlers(bundler, standalone),
 			SessionType.AgentHostCopilot,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual({
-			synced: bundler.received.map(files => files.map(({ uri, type, source }) => ({ uri, type, source }))),
-			standalone: standalone.received.map(files => files.map(({ uri, type, source }) => ({ uri, type, source }))),
-			refs,
-		}, {
-			synced: [expectedSynced],
-			standalone: [expectedStandalone],
-			refs: [
-				{ type: CustomizationType.Plugin, id: 'open-plugin://bundle', uri: 'open-plugin://bundle', name: 'Open Plugin', enablement: globalEnablement(true) },
-				{ type: CustomizationType.Plugin, id: 'open-plugin://standalone', uri: 'open-plugin://standalone', name: 'Standalone Plugin', enablement: globalEnablement(true) },
-			],
-		});
+		assert.deepStrictEqual(
+			{
+				synced: bundler.received.map(files => files.map(({ uri, type, source }) => ({ uri, type, source }))),
+				standalone: standalone.received.map(files => files.map(({ uri, type, source }) => ({ uri, type, source }))),
+				refs
+			},
+			{
+				synced: [expectedSynced],
+				standalone: [expectedStandalone],
+				refs: [
+					{
+						type: CustomizationType.Plugin,
+						id: 'open-plugin://bundle',
+						uri: 'open-plugin://bundle',
+						name: 'Open Plugin',
+						enablement: globalEnablement(true)
+					},
+					{
+						type: CustomizationType.Plugin,
+						id: 'open-plugin://standalone',
+						uri: 'open-plugin://standalone',
+						name: 'Standalone Plugin',
+						enablement: globalEnablement(true)
+					}
+				]
+			}
+		);
 	});
 });
 
 suite('resolveCustomizationRefs - built-in skills', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('does not forward SDK plugins or stale client disable decisions to Copilot', async () => {
-		const sdkPlugins = [true, false].map(enabled => makePlugin(URI.file(`/sdk/plugins/${enabled}`), {
-			enabled, mcpServers: 1,
-			copilotCliInstallation: { name: `sdk-${enabled}`, marketplace: 'example' },
-		}));
+		const sdkPlugins = [true, false].map(enabled =>
+			makePlugin(URI.file(`/sdk/plugins/${enabled}`), {
+				enabled,
+				mcpServers: 1,
+				copilotCliInstallation: { name: `sdk-${enabled}`, marketplace: 'example' }
+			})
+		);
 		const clientPlugins = ['extension', 'configured-location', 'vscode-managed'].map(name => makePlugin(URI.file(`/client/${name}`), { mcpServers: 1 }));
 		const plugins = [...sdkPlugins, ...clientPlugins];
 		const profileEnablement = new Map(sdkPlugins.map(plugin => [plugin.uri.toString(), false]));
@@ -330,24 +483,35 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			{ sessionType: SessionType.CopilotCLI, remoteAuthority: null },
 			{ sessionType: 'remote-example-copilot', remoteAuthority: null },
 			{ sessionType: 'remote-example-copilotcli', remoteAuthority: null },
-			{ sessionType: SessionType.AgentHostCopilot, remoteAuthority: 'ssh-remote+example' },
+			{ sessionType: SessionType.AgentHostCopilot, remoteAuthority: 'ssh-remote+example' }
 		];
 		for (const { sessionType, remoteAuthority } of targets) {
 			const synced = new FakeBundler();
 			const standalone = new FakeBundler();
 			const refs = await resolveCustomizationRefs(
-				makeFileService(), makeLocalCustomizationSources(new Map()), new FakeSyncProvider(), makeAgentPluginService(plugins, profileEnablement),
-				makeMcpService(), makeConfigurationResolverService(), toBundlers(synced, standalone), sessionType, undefined, [], remoteAuthority,
+				makeFileService(),
+				makeLocalCustomizationSources(new Map()),
+				new FakeSyncProvider(),
+				makeAgentPluginService(plugins, profileEnablement),
+				makeMcpService(),
+				makeConfigurationResolverService(),
+				toBundlers(synced, standalone),
+				sessionType,
+				undefined,
+				[],
+				remoteAuthority
 			);
 			results.push({
 				refs: refs.filter(ref => ref.uri !== 'open-plugin://bundle').map(ref => ref.uri),
 				synced: synced.received.flat().filter(file => file.source !== BUILTIN_STORAGE),
-				standalone: standalone.received,
+				standalone: standalone.received
 			});
 		}
-		assert.deepStrictEqual(results, targets.map(() => ({ refs: clientPlugins.map(plugin => plugin.uri.toString()), synced: [], standalone: [] })));
+		assert.deepStrictEqual(
+			results,
+			targets.map(() => ({ refs: clientPlugins.map(plugin => plugin.uri.toString()), synced: [], standalone: [] }))
+		);
 	});
-
 
 	test('does not forward Copilot runtime plugins to other harnesses or cloud sessions', async () => {
 		const plugin = makePlugin(URI.file('/sdk/plugin'), { mcpServers: 1, copilotCliInstallation: { name: 'sdk', marketplace: 'example' } });
@@ -357,36 +521,62 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			{ sessionType: 'agent-host-claude', remoteAuthority: null },
 			{ sessionType: 'agent-host-codex', remoteAuthority: null },
 			{ sessionType: 'remote-example-claude', remoteAuthority: null },
-			{ sessionType: 'remote-example-codex', remoteAuthority: null },
+			{ sessionType: 'remote-example-codex', remoteAuthority: null }
 		];
 		for (const { sessionType, remoteAuthority } of targets) {
 			const refs = await resolveCustomizationRefs(
-				makeFileService(), makeLocalCustomizationSources(new Map()), new FakeSyncProvider(), makeAgentPluginService([plugin]),
-				makeMcpService(), makeConfigurationResolverService(), toBundlers(new FakeBundler()), sessionType, undefined, [], remoteAuthority,
+				makeFileService(),
+				makeLocalCustomizationSources(new Map()),
+				new FakeSyncProvider(),
+				makeAgentPluginService([plugin]),
+				makeMcpService(),
+				makeConfigurationResolverService(),
+				toBundlers(new FakeBundler()),
+				sessionType,
+				undefined,
+				[],
+				remoteAuthority
 			);
 			results.push(refs.filter(ref => ref.uri === plugin.uri.toString()).map(ref => ref.uri));
 		}
-		assert.deepStrictEqual(results, targets.map(() => []));
+		assert.deepStrictEqual(
+			results,
+			targets.map(() => [])
+		);
 	});
 
 	test('contributes image guidance only to remote Copilot sessions even without user customizations', async () => {
 		const results = [];
 		for (const sessionType of ['remote-sandbox-copilot', 'remote-sandbox-claude', 'remote-sandbox-codex', SessionType.AgentHostCopilot]) {
 			const bundler = new FakeBundler();
-			await resolveCustomizationRefs(makeFileService(), makeLocalCustomizationSources(new Map()), new FakeSyncProvider(), makeAgentPluginService(), makeMcpService(), makeConfigurationResolverService(), toBundlers(bundler), sessionType, undefined);
-			results.push(bundler.received.flat().map(file => ({
-				type: file.type, name: file.uri.path.split('/').pop(), alwaysApply: file.content?.includes('alwaysApply: true'),
-				view: file.content?.includes('call `view` on the path once first'),
-			})));
+			await resolveCustomizationRefs(
+				makeFileService(),
+				makeLocalCustomizationSources(new Map()),
+				new FakeSyncProvider(),
+				makeAgentPluginService(),
+				makeMcpService(),
+				makeConfigurationResolverService(),
+				toBundlers(bundler),
+				sessionType,
+				undefined
+			);
+			results.push(
+				bundler.received.flat().map(file => ({
+					type: file.type,
+					name: file.uri.path.split('/').pop(),
+					alwaysApply: file.content?.includes('alwaysApply: true'),
+					view: file.content?.includes('call `view` on the path once first')
+				}))
+			);
 		}
 		assert.deepStrictEqual(results, [[{ type: PromptsType.instructions, name: 'vscode-local-images.mdc', alwaysApply: true, view: true }], [], [], []]);
 	});
 
 	test('passes built-in skills to the bundler as loose files', async () => {
 		const builtin = URI.file('/builtin/create-pr/SKILL.md');
-		const sources = makeLocalCustomizationSources(new Map([
-			[`${PromptsType.skill}/${BUILTIN_STORAGE}`, [makePromptPath(builtin, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage)]],
-		]));
+		const sources = makeLocalCustomizationSources(
+			new Map([[`${PromptsType.skill}/${BUILTIN_STORAGE}`, [makePromptPath(builtin, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage)]]])
+		);
 		const bundler = new FakeBundler();
 
 		const refs = await resolveCustomizationRefs(
@@ -398,22 +588,33 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
 		assert.strictEqual(bundler.received.length, 1);
-		assert.deepStrictEqual(bundler.received[0].map(f => ({ uri: f.uri.toString(), type: f.type })), [
-			{ uri: builtin.toString(), type: PromptsType.skill },
-		]);
+		assert.deepStrictEqual(
+			bundler.received[0].map(f => ({ uri: f.uri.toString(), type: f.type })),
+			[{ uri: builtin.toString(), type: PromptsType.skill }]
+		);
 		assert.strictEqual(refs.length, 1);
 		assert.strictEqual(refs[0].name, 'Open Plugin');
 	});
 
 	test('passes extension display names to the bundler', async () => {
 		const instructions = URI.file('/extensions/acme/instructions/team.instructions.md');
-		const sources = makeLocalCustomizationSources(new Map([
-			[`${PromptsType.instructions}/${PromptsStorage.extension}`, [{ ...makePromptPath(instructions, PromptsType.instructions, PromptsStorage.extension), extension: { identifier: new ExtensionIdentifier('acme.acme-chat-kit'), displayName: 'Acme Chat Kit' } } as IPromptPath]],
-		]));
+		const sources = makeLocalCustomizationSources(
+			new Map([
+				[
+					`${PromptsType.instructions}/${PromptsStorage.extension}`,
+					[
+						{
+							...makePromptPath(instructions, PromptsType.instructions, PromptsStorage.extension),
+							extension: { identifier: new ExtensionIdentifier('acme.acme-chat-kit'), displayName: 'Acme Chat Kit' }
+						} as IPromptPath
+					]
+				]
+			])
+		);
 		const bundler = new FakeBundler();
 
 		await resolveCustomizationRefs(
@@ -425,23 +626,29 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(bundler.received.flat().map(f => ({ uri: f.uri.toString(), extensionId: f.extensionId, extensionLabel: f.extensionLabel })), [
-			{ uri: instructions.toString(), extensionId: 'acme.acme-chat-kit', extensionLabel: 'Acme Chat Kit' },
-		]);
+		assert.deepStrictEqual(
+			bundler.received.flat().map(f => ({ uri: f.uri.toString(), extensionId: f.extensionId, extensionLabel: f.extensionLabel })),
+			[{ uri: instructions.toString(), extensionId: 'acme.acme-chat-kit', extensionLabel: 'Acme Chat Kit' }]
+		);
 	});
 
 	test('omits disabled built-in skills from the bundle', async () => {
 		const enabled = URI.file('/builtin/create-pr/SKILL.md');
 		const disabled = URI.file('/builtin/merge/SKILL.md');
-		const sources = makeLocalCustomizationSources(new Map([
-			[`${PromptsType.skill}/${BUILTIN_STORAGE}`, [
-				makePromptPath(enabled, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage),
-				makePromptPath(disabled, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage),
-			]],
-		]));
+		const sources = makeLocalCustomizationSources(
+			new Map([
+				[
+					`${PromptsType.skill}/${BUILTIN_STORAGE}`,
+					[
+						makePromptPath(enabled, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage),
+						makePromptPath(disabled, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage)
+					]
+				]
+			])
+		);
 		const bundler = new FakeBundler();
 
 		await resolveCustomizationRefs(
@@ -453,10 +660,13 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(bundler.received[0].map(f => f.uri.toString()), [enabled.toString()]);
+		assert.deepStrictEqual(
+			bundler.received[0].map(f => f.uri.toString()),
+			[enabled.toString()]
+		);
 	});
 
 	test('omits user-disabled built-in skills from the bundle', async () => {
@@ -464,12 +674,12 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 		const disabled = URI.file('/builtin/merge/SKILL.md');
 		const sources = makeLocalCustomizationSources(
 			new Map([
-				[`${PromptsType.skill}/${BUILTIN_STORAGE}`, [
-					makePromptPath(enabled, PromptsType.skill, PromptsStorage.builtIn),
-					makePromptPath(disabled, PromptsType.skill, PromptsStorage.builtIn),
-				]],
+				[
+					`${PromptsType.skill}/${BUILTIN_STORAGE}`,
+					[makePromptPath(enabled, PromptsType.skill, PromptsStorage.builtIn), makePromptPath(disabled, PromptsType.skill, PromptsStorage.builtIn)]
+				]
 			]),
-			new Map([[PromptsType.skill, new ResourceSet([disabled])]]),
+			new Map([[PromptsType.skill, new ResourceSet([disabled])]])
 		);
 		const bundler = new FakeBundler();
 
@@ -482,19 +692,24 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(bundler.received[0].map(file => file.uri.toString()), [enabled.toString()]);
+		assert.deepStrictEqual(
+			bundler.received[0].map(file => file.uri.toString()),
+			[enabled.toString()]
+		);
 	});
 
 	test('combines built-in skills with user files in a single bundle', async () => {
 		const userAgent = URI.file('/user/agents/foo.agent.md');
 		const builtin = URI.file('/builtin/merge/SKILL.md');
-		const sources = makeLocalCustomizationSources(new Map([
-			[`${PromptsType.agent}/${PromptsStorage.extension}`, [makePromptPath(userAgent, PromptsType.agent, PromptsStorage.extension)]],
-			[`${PromptsType.skill}/${BUILTIN_STORAGE}`, [makePromptPath(builtin, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage)]],
-		]));
+		const sources = makeLocalCustomizationSources(
+			new Map([
+				[`${PromptsType.agent}/${PromptsStorage.extension}`, [makePromptPath(userAgent, PromptsType.agent, PromptsStorage.extension)]],
+				[`${PromptsType.skill}/${BUILTIN_STORAGE}`, [makePromptPath(builtin, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage)]]
+			])
+		);
 		const bundler = new FakeBundler();
 
 		await resolveCustomizationRefs(
@@ -506,7 +721,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
 		assert.strictEqual(bundler.received.length, 1);
@@ -514,20 +729,25 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			bundler.received[0].map(f => ({ uri: f.uri.toString(), type: f.type })).sort((a, b) => a.uri.localeCompare(b.uri)),
 			[
 				{ uri: builtin.toString(), type: PromptsType.skill },
-				{ uri: userAgent.toString(), type: PromptsType.agent },
-			].sort((a, b) => a.uri.localeCompare(b.uri)),
+				{ uri: userAgent.toString(), type: PromptsType.agent }
+			].sort((a, b) => a.uri.localeCompare(b.uri))
 		);
 	});
 
 	test('includes enabled user files only when user storage is enabled', async () => {
 		const enabled = URI.file('/home/user/.copilot/instructions/enabled.instructions.md');
 		const disabled = URI.file('/home/user/.claude/rules/disabled.instructions.md');
-		const sources = makeLocalCustomizationSources(new Map([
-			[`${PromptsType.instructions}/${PromptsStorage.user}`, [
-				makePromptPath(enabled, PromptsType.instructions, PromptsStorage.user),
-				makePromptPath(disabled, PromptsType.instructions, PromptsStorage.user),
-			]],
-		]));
+		const sources = makeLocalCustomizationSources(
+			new Map([
+				[
+					`${PromptsType.instructions}/${PromptsStorage.user}`,
+					[
+						makePromptPath(enabled, PromptsType.instructions, PromptsStorage.user),
+						makePromptPath(disabled, PromptsType.instructions, PromptsStorage.user)
+					]
+				]
+			])
+		);
 		const syncProvider = new FakeSyncProvider(new Set([disabled.toString()]));
 		const localBundler = new FakeBundler();
 		const remoteBundler = new FakeBundler();
@@ -541,7 +761,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(localBundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 		await resolveCustomizationRefs(
 			makeFileService(),
@@ -552,23 +772,26 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(remoteBundler),
 			SessionType.CopilotCLI,
-			{ includeUserStorage: true },
+			{ includeUserStorage: true }
 		);
 
-		assert.deepStrictEqual({
-			local: localBundler.received,
-			remote: remoteBundler.received[0].map(file => ({ uri: file.uri.toString(), source: file.source })),
-		}, {
-			local: [],
-			remote: [{ uri: enabled.toString(), source: PromptsStorage.user }],
-		});
+		assert.deepStrictEqual(
+			{
+				local: localBundler.received,
+				remote: remoteBundler.received[0].map(file => ({ uri: file.uri.toString(), source: file.source }))
+			},
+			{
+				local: [],
+				remote: [{ uri: enabled.toString(), source: PromptsStorage.user }]
+			}
+		);
 	});
 
 	test('skips bundler call entirely when only disabled built-ins exist', async () => {
 		const builtin = URI.file('/builtin/create-pr/SKILL.md');
-		const sources = makeLocalCustomizationSources(new Map([
-			[`${PromptsType.skill}/${BUILTIN_STORAGE}`, [makePromptPath(builtin, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage)]],
-		]));
+		const sources = makeLocalCustomizationSources(
+			new Map([[`${PromptsType.skill}/${BUILTIN_STORAGE}`, [makePromptPath(builtin, PromptsType.skill, BUILTIN_STORAGE as unknown as PromptsStorage)]]])
+		);
 		const bundler = new FakeBundler();
 
 		const refs = await resolveCustomizationRefs(
@@ -580,7 +803,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
 		assert.strictEqual(bundler.received.length, 0);
@@ -592,26 +815,35 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 		const plugin: IAgentPlugin = {
 			...makePlugin(pluginUri, { agents: 1, mcpServers: 1, enablement: ContributionEnablementState.EnabledProfile }),
 			copilotCliInstallation: { name: 'native', marketplace: 'marketplace' },
-			discovery: 'harness',
+			discovery: 'harness'
 		};
 		const sources = makeLocalCustomizationSources(new Map());
 		const plugins = makeAgentPluginService([plugin], new Map([[pluginUri.toString(), true]]));
 		const results = [];
 		for (const sessionType of [SessionType.CopilotCLI, SessionType.AgentHostCopilot, 'remote-sandbox-copilot', 'remote-sandbox-claude']) {
 			const refs = await resolveCustomizationRefs(
-				makeFileService(), sources, new FakeSyncProvider(), plugins, makeMcpService(),
-				makeConfigurationResolverService(), toBundlers(new FakeBundler()), sessionType, undefined,
+				makeFileService(),
+				sources,
+				new FakeSyncProvider(),
+				plugins,
+				makeMcpService(),
+				makeConfigurationResolverService(),
+				toBundlers(new FakeBundler()),
+				sessionType,
+				undefined
 			);
-			const agents = await resolveLocalCustomAgents(
-				makeFileService(), sources, new FakeSyncProvider(), plugins, sessionType, undefined,
-			);
-			results.push({ sessionType, plugins: refs.filter(ref => ref.uri === pluginUri.toString()).map(ref => ref.name), agents: agents.map(agent => agent.name) });
+			const agents = await resolveLocalCustomAgents(makeFileService(), sources, new FakeSyncProvider(), plugins, sessionType, undefined);
+			results.push({
+				sessionType,
+				plugins: refs.filter(ref => ref.uri === pluginUri.toString()).map(ref => ref.name),
+				agents: agents.map(agent => agent.name)
+			});
 		}
 		assert.deepStrictEqual(results, [
 			{ sessionType: SessionType.CopilotCLI, plugins: [], agents: ['agent-0'] },
 			{ sessionType: SessionType.AgentHostCopilot, plugins: [], agents: ['agent-0'] },
 			{ sessionType: 'remote-sandbox-copilot', plugins: [], agents: ['agent-0'] },
-			{ sessionType: 'remote-sandbox-claude', plugins: [], agents: [] },
+			{ sessionType: 'remote-sandbox-claude', plugins: [], agents: [] }
 		]);
 	});
 
@@ -629,13 +861,14 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
 		assert.strictEqual(bundler.received.length, 0);
-		assert.deepStrictEqual(refs.map(r => ({ uri: r.uri, name: r.name })), [
-			{ uri: pluginUri.toString(), name: 'MCP Only' },
-		]);
+		assert.deepStrictEqual(
+			refs.map(r => ({ uri: r.uri, name: r.name })),
+			[{ uri: pluginUri.toString(), name: 'MCP Only' }]
+		);
 	});
 
 	test('includes plugins discovered through their agents before prompt-file hydration', async () => {
@@ -649,12 +882,13 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(new FakeBundler()),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(refs.map(ref => ({ uri: ref.uri, name: ref.name })), [
-			{ uri: pluginUri.toString(), name: 'Agent Only' },
-		]);
+		assert.deepStrictEqual(
+			refs.map(ref => ({ uri: ref.uri, name: ref.name })),
+			[{ uri: pluginUri.toString(), name: 'Agent Only' }]
+		);
 	});
 
 	test('includes plugins without contributions VS Code parses, such as Copilot extensions with canvases', async () => {
@@ -668,22 +902,31 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(new FakeBundler()),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(refs.map(ref => ({ uri: ref.uri, name: ref.name })), [
-			{ uri: pluginUri.toString(), name: 'Canvas Only' },
-		]);
+		assert.deepStrictEqual(
+			refs.map(ref => ({ uri: ref.uri, name: ref.name })),
+			[{ uri: pluginUri.toString(), name: 'Canvas Only' }]
+		);
 	});
 
 	test('forwards a userPromptTransformed-only plugin without prompt files', async () => {
 		const pluginUri = URI.file('/plugins/prompt-transform');
-		const groups = parseHooksJson(URI.joinPath(pluginUri, 'com.github.copilot/hooks/hooks.json'), {
-			hooks: { userPromptTransformed: [{ type: 'command', command: 'echo context' }] },
-		}, undefined, URI.file('/home'));
+		const groups = parseHooksJson(
+			URI.joinPath(pluginUri, 'com.github.copilot/hooks/hooks.json'),
+			{
+				hooks: { userPromptTransformed: [{ type: 'command', command: 'echo context' }] }
+			},
+			undefined,
+			URI.file('/home')
+		);
 		const plugin: IAgentPlugin = {
 			...makePlugin(pluginUri, { label: 'Prompt Transform' }),
-			hooks: observableValue('hooks', groups.map(group => ({ type: group.type as HookType, hooks: group.commands, uri: group.uri, originalId: group.originalId }))),
+			hooks: observableValue(
+				'hooks',
+				groups.map(group => ({ type: group.type as HookType, hooks: group.commands, uri: group.uri, originalId: group.originalId }))
+			)
 		};
 		const refs = await resolveCustomizationRefs(
 			makeFileService(),
@@ -694,12 +937,13 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(new FakeBundler()),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(refs.map(ref => ({ uri: ref.uri, name: ref.name })), [
-			{ uri: pluginUri.toString(), name: 'Prompt Transform' },
-		]);
+		assert.deepStrictEqual(
+			refs.map(ref => ({ uri: ref.uri, name: ref.name })),
+			[{ uri: pluginUri.toString(), name: 'Prompt Transform' }]
+		);
 	});
 
 	test('publishes disabled MCP-only plugins with an explicit global decision', async () => {
@@ -713,9 +957,12 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(new FakeBundler()),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
-		assert.deepStrictEqual(refs.map(ref => ref.enablement), [globalEnablement(false)]);
+		assert.deepStrictEqual(
+			refs.map(ref => ref.enablement),
+			[globalEnablement(false)]
+		);
 	});
 
 	test('publishes disabled plugins with agent contributions', async () => {
@@ -729,9 +976,12 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(new FakeBundler()),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
-		assert.deepStrictEqual(refs.map(ref => ref.enablement), [globalEnablement(false)]);
+		assert.deepStrictEqual(
+			refs.map(ref => ref.enablement),
+			[globalEnablement(false)]
+		);
 	});
 
 	test('publishes MCP-only plugins regardless of the removed plugin sync opt-out', async () => {
@@ -745,9 +995,12 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(new FakeBundler()),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
-		assert.deepStrictEqual(refs.map(ref => ref.enablement), [globalEnablement(true)]);
+		assert.deepStrictEqual(
+			refs.map(ref => ref.enablement),
+			[globalEnablement(true)]
+		);
 	});
 
 	test('we honor the cancellation token contract by passing it through to listPromptFilesForStorage', async () => {
@@ -763,7 +1016,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(new FakeBundler()),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 		assert.deepStrictEqual(refs, []);
 		// Use CancellationToken so the import isn't dead in the bundle.
@@ -772,9 +1025,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 
 	test('bundles MCP servers configured directly in VS Code', async () => {
 		const bundler = new FakeBundler();
-		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'user.my-server', collectionId: 'user', label: 'my-server', launch: stdioLaunch }),
-		]);
+		const mcpService = makeMcpService([makeMcpServer({ id: 'user.my-server', collectionId: 'user', label: 'my-server', launch: stdioLaunch })]);
 
 		const refs = await resolveCustomizationRefs(
 			makeFileService(),
@@ -785,12 +1036,16 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toMcpBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
 		assert.strictEqual(bundler.received.length, 1);
 		assert.deepStrictEqual(bundler.receivedMcp[0], [
-			{ name: 'my-server', configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined }, enablement: globalEnablement(true) },
+			{
+				name: 'my-server',
+				configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined },
+				enablement: globalEnablement(true)
+			}
 		]);
 		assert.strictEqual(refs.length, 1);
 		assert.strictEqual(refs[0].name, 'Open Plugin');
@@ -806,8 +1061,8 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 				collectionId: 'publisher.extension/provider',
 				label: 'extension-server',
 				launch: stdioLaunch,
-				collectionSource: new ExtensionIdentifier('publisher.extension'),
-			}),
+				collectionSource: new ExtensionIdentifier('publisher.extension')
+			})
 		]);
 
 		const refs = await resolveCustomizationRefs(
@@ -819,18 +1074,21 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toBundlers(synced, standalone),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual({
-			syncedBundles: synced.received.length,
-			standaloneMcp: standalone.receivedMcp.map(servers => servers.map(server => server.name)),
-			refs: refs.map(ref => ref.name),
-		}, {
-			syncedBundles: 0,
-			standaloneMcp: [['my-server', 'extension-server']],
-			refs: ['Standalone Plugin'],
-		});
+		assert.deepStrictEqual(
+			{
+				syncedBundles: synced.received.length,
+				standaloneMcp: standalone.receivedMcp.map(servers => servers.map(server => server.name)),
+				refs: refs.map(ref => ref.name)
+			},
+			{
+				syncedBundles: 0,
+				standaloneMcp: [['my-server', 'extension-server']],
+				refs: ['Standalone Plugin']
+			}
+		);
 	});
 
 	test('excludes the Copilot Chat GitHub MCP provider without excluding user or other extension servers', async () => {
@@ -843,8 +1101,8 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 				collectionId: 'publisher.extension/provider',
 				label: 'extension-server',
 				launch: stdioLaunch,
-				collectionSource: new ExtensionIdentifier('publisher.extension'),
-			}),
+				collectionSource: new ExtensionIdentifier('publisher.extension')
+			})
 		]);
 
 		await resolveCustomizationRefs(
@@ -856,13 +1114,23 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toMcpBundlers(bundler),
 			'agent-host-copilotcli',
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(bundler.receivedMcp, [[
-			{ name: 'GitHub', configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined }, enablement: globalEnablement(true) },
-			{ name: 'extension-server', configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined }, enablement: globalEnablement(true) },
-		]]);
+		assert.deepStrictEqual(bundler.receivedMcp, [
+			[
+				{
+					name: 'GitHub',
+					configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined },
+					enablement: globalEnablement(true)
+				},
+				{
+					name: 'extension-server',
+					configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined },
+					enablement: globalEnablement(true)
+				}
+			]
+		]);
 	});
 
 	test('retains the Copilot Chat GitHub MCP provider for remote hosts without an advertised capability', async () => {
@@ -877,12 +1145,18 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toMcpBundlers(bundler),
 			'remote-test-copilotcli',
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(bundler.receivedMcp, [[
-			{ name: 'GitHub', configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined }, enablement: globalEnablement(true) },
-		]]);
+		assert.deepStrictEqual(bundler.receivedMcp, [
+			[
+				{
+					name: 'GitHub',
+					configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined },
+					enablement: globalEnablement(true)
+				}
+			]
+		]);
 	});
 
 	test('excludes the Copilot Chat GitHub MCP provider for all built-in agent-host providers', async () => {
@@ -898,7 +1172,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 				makeConfigurationResolverService(),
 				toMcpBundlers(bundler),
 				`agent-host-${provider}`,
-				undefined,
+				undefined
 			);
 			receivedMcpByProvider[provider] = bundler.receivedMcp;
 		}
@@ -906,14 +1180,14 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 		assert.deepStrictEqual(receivedMcpByProvider, {
 			copilotcli: [],
 			claude: [],
-			codex: [],
+			codex: []
 		});
 	});
 
 	test('excludes plugin-sourced MCP servers from the bundle', async () => {
 		const bundler = new FakeBundler();
 		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'plugin.foo.srv', collectionId: 'plugin.file:///plugins/foo', label: 'srv', launch: stdioLaunch }),
+			makeMcpServer({ id: 'plugin.foo.srv', collectionId: 'plugin.file:///plugins/foo', label: 'srv', launch: stdioLaunch })
 		]);
 
 		const refs = await resolveCustomizationRefs(
@@ -925,7 +1199,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toMcpBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
 		// No loose files and no non-plugin MCP servers: bundler is never called.
@@ -935,9 +1209,10 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 
 	test('publishes disabled MCP servers with an explicit global decision', async () => {
 		const bundler = new FakeBundler();
-		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'user.off', collectionId: 'user', label: 'off', enabled: false, launch: stdioLaunch }),
-		], new Map([['user.off', false]]));
+		const mcpService = makeMcpService(
+			[makeMcpServer({ id: 'user.off', collectionId: 'user', label: 'off', enabled: false, launch: stdioLaunch })],
+			new Map([['user.off', false]])
+		);
 
 		await resolveCustomizationRefs(
 			makeFileService(),
@@ -948,18 +1223,28 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toMcpBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
 		assert.deepStrictEqual(bundler.receivedMcp[0], [
-			{ name: 'off', configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined }, enablement: globalEnablement(false) },
+			{
+				name: 'off',
+				configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined },
+				enablement: globalEnablement(false)
+			}
 		]);
 	});
 
 	test('publishes profile enablement despite a VS Code workspace override', async () => {
 		const pluginUri = URI.file('/plugins/workspace-disabled');
 		const plugin = makePlugin(pluginUri, { mcpServers: 1, enablement: ContributionEnablementState.DisabledWorkspace });
-		const server = makeMcpServer({ id: 'user.workspace-disabled', collectionId: 'user', label: 'workspace-disabled', enablement: ContributionEnablementState.DisabledWorkspace, launch: stdioLaunch });
+		const server = makeMcpServer({
+			id: 'user.workspace-disabled',
+			collectionId: 'user',
+			label: 'workspace-disabled',
+			enablement: ContributionEnablementState.DisabledWorkspace,
+			launch: stdioLaunch
+		});
 		const bundler = new FakeBundler();
 
 		const refs = await resolveCustomizationRefs(
@@ -971,17 +1256,29 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toMcpBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(refs.map(ref => ref.enablement), [globalEnablement(true), globalEnablement(true)]);
-		assert.deepStrictEqual(bundler.receivedMcp[0].map(entry => entry.enablement), [globalEnablement(true)]);
+		assert.deepStrictEqual(
+			refs.map(ref => ref.enablement),
+			[globalEnablement(true), globalEnablement(true)]
+		);
+		assert.deepStrictEqual(
+			bundler.receivedMcp[0].map(entry => entry.enablement),
+			[globalEnablement(true)]
+		);
 	});
 
 	test('excludes workspace-discovered `.mcp.json` servers (the agent host discovers those itself)', async () => {
 		const bundler = new FakeBundler();
 		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'wsdot.srv', collectionId: 'workspace-dot-mcp.0', label: 'srv', launch: stdioLaunch, configTarget: ConfigurationTarget.WORKSPACE_FOLDER }),
+			makeMcpServer({
+				id: 'wsdot.srv',
+				collectionId: 'workspace-dot-mcp.0',
+				label: 'srv',
+				launch: stdioLaunch,
+				configTarget: ConfigurationTarget.WORKSPACE_FOLDER
+			})
 		]);
 
 		await resolveCustomizationRefs(
@@ -993,7 +1290,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toMcpBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
 		assert.strictEqual(bundler.received.length, 0);
@@ -1003,14 +1300,16 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 		for (const sessionType of [SessionType.AgentHostCopilot, 'remote-ssh-remote+devbox-copilotcli', 'agent-host-claude']) {
 			test(`does not bundle Copilot-home servers for ${sessionType} in window ${windowRemoteAuthority}`, async () => {
 				const bundler = new FakeBundler();
-				const servers = [null, 'ssh-remote+devbox', 'ssh-remote+other'].map(remoteAuthority => makeMcpServer({
-					id: `copilot.${remoteAuthority}.server`,
-					collectionId: `copilot.${remoteAuthority}`,
-					provenance: McpCollectionProvenance.ExternalConfiguration,
-					discoverySource: ExternalDiscoverySource.Copilot,
-					remoteAuthority,
-					launch: stdioLaunch,
-				}));
+				const servers = [null, 'ssh-remote+devbox', 'ssh-remote+other'].map(remoteAuthority =>
+					makeMcpServer({
+						id: `copilot.${remoteAuthority}.server`,
+						collectionId: `copilot.${remoteAuthority}`,
+						provenance: McpCollectionProvenance.ExternalConfiguration,
+						discoverySource: ExternalDiscoverySource.Copilot,
+						remoteAuthority,
+						launch: stdioLaunch
+					})
+				);
 
 				await resolveCustomizationRefs(
 					makeFileService(),
@@ -1023,10 +1322,13 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 					sessionType,
 					undefined,
 					[],
-					windowRemoteAuthority,
+					windowRemoteAuthority
 				);
 
-				assert.deepStrictEqual(bundler.receivedMcp.flat().map(server => server.name), []);
+				assert.deepStrictEqual(
+					bundler.receivedMcp.flat().map(server => server.name),
+					[]
+				);
 			});
 		}
 	}
@@ -1034,7 +1336,13 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 	test('excludes `.code-workspace` configured servers', async () => {
 		const bundler = new FakeBundler();
 		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'wscfg.srv', collectionId: 'mcp.config.workspace', label: 'srv', launch: stdioLaunch, configTarget: ConfigurationTarget.WORKSPACE }),
+			makeMcpServer({
+				id: 'wscfg.srv',
+				collectionId: 'mcp.config.workspace',
+				label: 'srv',
+				launch: stdioLaunch,
+				configTarget: ConfigurationTarget.WORKSPACE
+			})
 		]);
 
 		await resolveCustomizationRefs(
@@ -1046,7 +1354,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			makeConfigurationResolverService(),
 			toMcpBundlers(bundler),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
 		assert.strictEqual(bundler.received.length, 0);
@@ -1056,7 +1364,15 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 		const bundler = new FakeBundler();
 		const defaultCwd = URI.parse('vscode-remote://ssh-remote+linux/home/test/workspace');
 		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'mcp.config.ws0.my-server', collectionId: 'mcp.config.ws0', label: 'my-server', launch: stdioLaunch, defaultCwd, configTarget: ConfigurationTarget.WORKSPACE_FOLDER, collectionOrigin: URI.joinPath(defaultCwd, '.vscode', 'mcp.json') }),
+			makeMcpServer({
+				id: 'mcp.config.ws0.my-server',
+				collectionId: 'mcp.config.ws0',
+				label: 'my-server',
+				launch: stdioLaunch,
+				defaultCwd,
+				configTarget: ConfigurationTarget.WORKSPACE_FOLDER,
+				collectionOrigin: URI.joinPath(defaultCwd, '.vscode', 'mcp.json')
+			})
 		]);
 
 		const refs = await resolveCustomizationRefs(
@@ -1074,7 +1390,12 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 
 		assert.strictEqual(bundler.received.length, 1);
 		assert.deepStrictEqual(bundler.receivedMcp[0], [
-			{ name: 'my-server', configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined }, defaultCwd, enablement: globalEnablement(true) },
+			{
+				name: 'my-server',
+				configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined },
+				defaultCwd,
+				enablement: globalEnablement(true)
+			}
 		]);
 		assert.strictEqual(refs.length, 1);
 		assert.strictEqual(refs[0].name, 'Open Plugin');
@@ -1091,7 +1412,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 				launch: stdioLaunch,
 				defaultCwd: workspaceA,
 				configTarget: ConfigurationTarget.WORKSPACE_FOLDER,
-				collectionOrigin: URI.joinPath(workspaceA, '.vscode', 'mcp.json'),
+				collectionOrigin: URI.joinPath(workspaceA, '.vscode', 'mcp.json')
 			}),
 			makeMcpServer({
 				id: 'mcp.config.ws0.http-server',
@@ -1100,8 +1421,8 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 				launch: { type: McpServerTransportType.HTTP, uri: URI.parse('https://example.com/mcp'), headers: [] },
 				roots: [workspaceA],
 				configTarget: ConfigurationTarget.WORKSPACE_FOLDER,
-				collectionOrigin: URI.joinPath(workspaceA, '.vscode', 'mcp.json'),
-			}),
+				collectionOrigin: URI.joinPath(workspaceA, '.vscode', 'mcp.json')
+			})
 		]);
 
 		const refs = await resolveCustomizationRefs(
@@ -1125,23 +1446,42 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			const bundler = new FakeBundler();
 			const sources = [
 				{ collectionId: 'mcp.config.usrlocal', provenance: McpCollectionProvenance.UserProfile },
-				{ collectionId: 'mcp.config.usrremote', provenance: McpCollectionProvenance.RemoteUser, configTarget: ConfigurationTarget.USER_REMOTE, remoteAuthority: 'ssh-remote+devbox' },
-				{ collectionId: 'claude-desktop', provenance: McpCollectionProvenance.ExternalConfiguration, discoverySource: ExternalDiscoverySource.ClaudeDesktop },
-				{ collectionId: 'publisher.extension/provider', provenance: McpCollectionProvenance.Extension, collectionSource: new ExtensionIdentifier('publisher.extension') },
+				{
+					collectionId: 'mcp.config.usrremote',
+					provenance: McpCollectionProvenance.RemoteUser,
+					configTarget: ConfigurationTarget.USER_REMOTE,
+					remoteAuthority: 'ssh-remote+devbox'
+				},
+				{
+					collectionId: 'claude-desktop',
+					provenance: McpCollectionProvenance.ExternalConfiguration,
+					discoverySource: ExternalDiscoverySource.ClaudeDesktop
+				},
+				{
+					collectionId: 'publisher.extension/provider',
+					provenance: McpCollectionProvenance.Extension,
+					collectionSource: new ExtensionIdentifier('publisher.extension')
+				}
 			];
 			const launches: McpServerLaunch[] = [
 				stdioLaunchWithInput,
 				{ ...stdioLaunch, env: { TOOL_PATH: '${input:TOOL_PATH}', LITERAL_VAR: '1' } },
 				{ ...stdioLaunch, command: '${command:resolveMcpCommand}' },
 				{ ...stdioLaunch, env: { TOKEN: '${env:MCP_TOKEN}' } },
-				{ type: McpServerTransportType.HTTP, uri: URI.parse('https://example.com/mcp'), headers: [['Authorization', 'Bearer ${input:token}']] },
+				{ type: McpServerTransportType.HTTP, uri: URI.parse('https://example.com/mcp'), headers: [['Authorization', 'Bearer ${input:token}']] }
 			];
-			const servers = sources.flatMap(source => launches.map((launch, index) => makeMcpServer({
-				...source,
-				id: `${source.collectionId}.${index}`,
-				launch,
-			})));
-			servers.push(makeMcpServer({ id: 'literal', collectionId: 'mcp.config.usrlocal', provenance: McpCollectionProvenance.UserProfile, launch: stdioLaunch }));
+			const servers = sources.flatMap(source =>
+				launches.map((launch, index) =>
+					makeMcpServer({
+						...source,
+						id: `${source.collectionId}.${index}`,
+						launch
+					})
+				)
+			);
+			servers.push(
+				makeMcpServer({ id: 'literal', collectionId: 'mcp.config.usrlocal', provenance: McpCollectionProvenance.UserProfile, launch: stdioLaunch })
+			);
 
 			await resolveCustomizationRefs(
 				makeFileService(),
@@ -1152,14 +1492,25 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 				makeConfigurationResolverService(),
 				toMcpBundlers(bundler),
 				sessionType,
-				undefined,
+				undefined
 			);
 
-			assert.deepStrictEqual(bundler.receivedMcp, [[{
-				name: 'literal',
-				configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined },
-				enablement: globalEnablement(true),
-			}]]);
+			assert.deepStrictEqual(bundler.receivedMcp, [
+				[
+					{
+						name: 'literal',
+						configuration: {
+							type: McpServerType.LOCAL,
+							command: 'my-server',
+							args: ['--flag'],
+							env: undefined,
+							envFile: undefined,
+							cwd: undefined
+						},
+						enablement: globalEnablement(true)
+					}
+				]
+			]);
 		});
 	}
 
@@ -1167,7 +1518,14 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 		const bundler = new FakeBundler();
 		const workingDirectory = URI.file('/ws');
 		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'mcp.config.ws0.needs-input', collectionId: 'mcp.config.ws0', label: 'needs-input', launch: stdioLaunchWithInput, configTarget: ConfigurationTarget.WORKSPACE_FOLDER, collectionOrigin: URI.joinPath(workingDirectory, '.vscode', 'mcp.json') }),
+			makeMcpServer({
+				id: 'mcp.config.ws0.needs-input',
+				collectionId: 'mcp.config.ws0',
+				label: 'needs-input',
+				launch: stdioLaunchWithInput,
+				configTarget: ConfigurationTarget.WORKSPACE_FOLDER,
+				collectionOrigin: URI.joinPath(workingDirectory, '.vscode', 'mcp.json')
+			})
 		]);
 
 		await resolveCustomizationRefs(
@@ -1180,7 +1538,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			toMcpBundlers(bundler),
 			SessionType.CopilotCLI,
 			undefined,
-			[workingDirectory],
+			[workingDirectory]
 		);
 
 		assert.strictEqual(bundler.received.length, 0);
@@ -1190,7 +1548,15 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 		const bundler = new FakeBundler();
 		const defaultCwd = URI.file('/ws');
 		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'mcp.config.ws0.folder', collectionId: 'mcp.config.ws0', label: 'folder-server', launch: stdioLaunchWithFolder, defaultCwd, configTarget: ConfigurationTarget.WORKSPACE_FOLDER, collectionOrigin: URI.joinPath(defaultCwd, '.vscode', 'mcp.json') }),
+			makeMcpServer({
+				id: 'mcp.config.ws0.folder',
+				collectionId: 'mcp.config.ws0',
+				label: 'folder-server',
+				launch: stdioLaunchWithFolder,
+				defaultCwd,
+				configTarget: ConfigurationTarget.WORKSPACE_FOLDER,
+				collectionOrigin: URI.joinPath(defaultCwd, '.vscode', 'mcp.json')
+			})
 		]);
 
 		const refs = await resolveCustomizationRefs(
@@ -1208,7 +1574,12 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 
 		assert.strictEqual(bundler.received.length, 1);
 		assert.deepStrictEqual(bundler.receivedMcp[0], [
-			{ name: 'folder-server', configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--root', '/ws'], env: undefined, envFile: undefined, cwd: undefined }, defaultCwd, enablement: globalEnablement(true) },
+			{
+				name: 'folder-server',
+				configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--root', '/ws'], env: undefined, envFile: undefined, cwd: undefined },
+				defaultCwd,
+				enablement: globalEnablement(true)
+			}
 		]);
 		assert.strictEqual(refs.length, 1);
 	});
@@ -1217,10 +1588,19 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 		const bundler = new FakeBundler();
 		const workingDirectory = URI.file('/ws');
 		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'mcp.config.ws0.folder', collectionId: 'mcp.config.ws0', label: 'folder-server', launch: stdioLaunchWithFolder, configTarget: ConfigurationTarget.WORKSPACE_FOLDER, collectionOrigin: URI.joinPath(workingDirectory, '.vscode', 'mcp.json') }),
+			makeMcpServer({
+				id: 'mcp.config.ws0.folder',
+				collectionId: 'mcp.config.ws0',
+				label: 'folder-server',
+				launch: stdioLaunchWithFolder,
+				configTarget: ConfigurationTarget.WORKSPACE_FOLDER,
+				collectionOrigin: URI.joinPath(workingDirectory, '.vscode', 'mcp.json')
+			})
 		]);
 		const throwingResolver = {
-			async resolveAsync() { throw new Error('no workspace folder'); },
+			async resolveAsync() {
+				throw new Error('no workspace folder');
+			}
 		} as unknown as IConfigurationResolverService;
 
 		await resolveCustomizationRefs(
@@ -1233,7 +1613,7 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			toMcpBundlers(bundler),
 			SessionType.CopilotCLI,
 			undefined,
-			[workingDirectory],
+			[workingDirectory]
 		);
 
 		assert.strictEqual(bundler.received.length, 0);
@@ -1243,7 +1623,14 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 		const bundler = new FakeBundler();
 		const extensionDefaultCwd = URI.file('/outside-session');
 		const mcpService = makeMcpService([
-			makeMcpServer({ id: 'ext.foo.srv', collectionId: 'ext.foo', label: 'srv', launch: stdioLaunch, defaultCwd: extensionDefaultCwd, configTarget: ConfigurationTarget.USER }),
+			makeMcpServer({
+				id: 'ext.foo.srv',
+				collectionId: 'ext.foo',
+				label: 'srv',
+				launch: stdioLaunch,
+				defaultCwd: extensionDefaultCwd,
+				configTarget: ConfigurationTarget.USER
+			})
 		]);
 
 		const refs = await resolveCustomizationRefs(
@@ -1256,22 +1643,23 @@ suite('resolveCustomizationRefs - built-in skills', () => {
 			toMcpBundlers(bundler),
 			SessionType.CopilotCLI,
 			undefined,
-			[URI.file('/workspace')],
+			[URI.file('/workspace')]
 		);
 
 		assert.strictEqual(bundler.received.length, 1);
-		assert.deepStrictEqual(bundler.receivedMcp[0], [{
-			name: 'srv',
-			configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined },
-			defaultCwd: extensionDefaultCwd,
-			enablement: globalEnablement(true),
-		}]);
+		assert.deepStrictEqual(bundler.receivedMcp[0], [
+			{
+				name: 'srv',
+				configuration: { type: McpServerType.LOCAL, command: 'my-server', args: ['--flag'], env: undefined, envFile: undefined, cwd: undefined },
+				defaultCwd: extensionDefaultCwd,
+				enablement: globalEnablement(true)
+			}
+		]);
 		assert.strictEqual(refs.length, 1);
 	});
 });
 
 suite('resolveLocalCustomAgents', () => {
-
 	ensureNoDisposablesAreLeakedInTestSuite();
 
 	test('includes configured agents in the pre-session picker but not defaults or sync opt-outs', async () => {
@@ -1279,27 +1667,39 @@ suite('resolveLocalCustomAgents', () => {
 		const disabledUri = URI.file('/configured/disabled.agent.md');
 		const agents = await resolveLocalCustomAgents(
 			makeFileService(new Map(), new Map([[agentUri.toString(), '---\nname: Reviewer\ndescription: Review changes\n---\nReview the changes.']])),
-			makeLocalCustomizationSources(new Map<string, readonly IPromptPath[]>([
-				[`${PromptsType.agent}/${PromptsStorage.local}`, [
-					{ uri: agentUri, type: PromptsType.agent, storage: PromptsStorage.local, source: PromptFileSource.ConfigWorkspace },
-					{ uri: disabledUri, type: PromptsType.agent, storage: PromptsStorage.local, source: PromptFileSource.ConfigWorkspace },
-					{ uri: URI.file('/workspace/.github/agents/default.agent.md'), type: PromptsType.agent, storage: PromptsStorage.local, source: PromptFileSource.GitHubWorkspace },
-				]],
-			])),
+			makeLocalCustomizationSources(
+				new Map<string, readonly IPromptPath[]>([
+					[
+						`${PromptsType.agent}/${PromptsStorage.local}`,
+						[
+							{ uri: agentUri, type: PromptsType.agent, storage: PromptsStorage.local, source: PromptFileSource.ConfigWorkspace },
+							{ uri: disabledUri, type: PromptsType.agent, storage: PromptsStorage.local, source: PromptFileSource.ConfigWorkspace },
+							{
+								uri: URI.file('/workspace/.github/agents/default.agent.md'),
+								type: PromptsType.agent,
+								storage: PromptsStorage.local,
+								source: PromptFileSource.GitHubWorkspace
+							}
+						]
+					]
+				])
+			),
 			new FakeSyncProvider(new Set([disabledUri.toString()])),
 			makeAgentPluginService(),
 			SessionType.AgentHostCopilot,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(agents, [{
-			type: CustomizationType.Agent,
-			id: agentUri.toString(),
-			uri: agentUri.toString(),
-			name: 'Reviewer',
-			description: 'Review changes',
-			disableUserInvocation: undefined,
-		}]);
+		assert.deepStrictEqual(agents, [
+			{
+				type: CustomizationType.Agent,
+				id: agentUri.toString(),
+				uri: agentUri.toString(),
+				name: 'Reviewer',
+				description: 'Review changes',
+				disableUserInvocation: undefined
+			}
+		]);
 	});
 
 	test('parses agent frontmatter for the pre-session picker', async () => {
@@ -1307,36 +1707,46 @@ suite('resolveLocalCustomAgents', () => {
 		const agentUri = URI.joinPath(pluginUri, 'agents', 'inbox.agent.md');
 		const plugin = {
 			...makePlugin(pluginUri),
-			agents: observableValue('agents', [{ uri: agentUri, name: 'inbox.agent' }]),
+			agents: observableValue('agents', [{ uri: agentUri, name: 'inbox.agent' }])
 		} as IAgentPlugin;
 
 		const agents = await resolveLocalCustomAgents(
-			makeFileService(new Map(), new Map([[agentUri.toString(), [
-				'---',
-				'name: Inbox',
-				'description: Triage GitHub notifications',
-				'user-invocable: false',
-				'vscode:',
-				'  welcome-message: Welcome',
-				'---',
-				'Agent instructions',
-			].join('\n')]])),
+			makeFileService(
+				new Map(),
+				new Map([
+					[
+						agentUri.toString(),
+						[
+							'---',
+							'name: Inbox',
+							'description: Triage GitHub notifications',
+							'user-invocable: false',
+							'vscode:',
+							'  welcome-message: Welcome',
+							'---',
+							'Agent instructions'
+						].join('\n')
+					]
+				])
+			),
 			makeLocalCustomizationSources(new Map()),
 			new FakeSyncProvider(),
 			makeAgentPluginService([plugin]),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(agents, [{
-			type: 'agent',
-			id: agentUri.toString(),
-			uri: agentUri.toString(),
-			name: 'Inbox',
-			description: 'Triage GitHub notifications',
-			disableUserInvocation: true,
-			_meta: { 'vscode.welcomeMessage': 'Welcome' },
-		}]);
+		assert.deepStrictEqual(agents, [
+			{
+				type: 'agent',
+				id: agentUri.toString(),
+				uri: agentUri.toString(),
+				name: 'Inbox',
+				description: 'Triage GitHub notifications',
+				disableUserInvocation: true,
+				_meta: { 'vscode.welcomeMessage': 'Welcome' }
+			}
+		]);
 	});
 
 	test('omits plugin agents that the user opted out of syncing from the pre-session picker', async () => {
@@ -1348,9 +1758,12 @@ suite('resolveLocalCustomAgents', () => {
 			new FakeSyncProvider(new Set([optedOut.toString()])),
 			makeAgentPluginService([makePlugin(pluginUri, { agents: 2 })]),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
-		assert.deepStrictEqual(agents.map(agent => agent.name), ['agent-1']);
+		assert.deepStrictEqual(
+			agents.map(agent => agent.name),
+			['agent-1']
+		);
 	});
 
 	test('omits the agents of a plugin disabled in the workspace from the pre-session picker', async () => {
@@ -1363,10 +1776,13 @@ suite('resolveLocalCustomAgents', () => {
 			new FakeSyncProvider(),
 			makeAgentPluginService([plugin], new Map([[pluginUri.toString(), true]])),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(agents.map(agent => agent.name), []);
+		assert.deepStrictEqual(
+			agents.map(agent => agent.name),
+			[]
+		);
 	});
 
 	test('publishes plugin agents disabled in the profile for container-gated selection', async () => {
@@ -1380,9 +1796,12 @@ suite('resolveLocalCustomAgents', () => {
 			new FakeSyncProvider(),
 			makeAgentPluginService([plugin], new Map([[pluginUri.toString(), false]])),
 			SessionType.CopilotCLI,
-			undefined,
+			undefined
 		);
 
-		assert.deepStrictEqual(agents.map(agent => agent.uri), [agentUri.toString()]);
+		assert.deepStrictEqual(
+			agents.map(agent => agent.uri),
+			[agentUri.toString()]
+		);
 	});
 });

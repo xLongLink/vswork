@@ -20,7 +20,12 @@ import { ChatViewId, IChatWidget, IChatWidgetService, IChatWidgetViewModelChange
 import { ChatContextKeys } from '../../../chat/common/actions/chatContextKeys.js';
 import { IChatModel } from '../../../chat/common/model/chatModel.js';
 import { IChatViewModel } from '../../../chat/common/model/chatViewModel.js';
-import { ChatNewCanvasMenuId, OPEN_EDITOR_CANVAS_COMMAND_ID, registerEditorCanvasActions, REOPEN_EDITOR_CANVAS_COMMAND_ID } from '../../browser/editorCanvasActions.js';
+import {
+	ChatNewCanvasMenuId,
+	OPEN_EDITOR_CANVAS_COMMAND_ID,
+	registerEditorCanvasActions,
+	REOPEN_EDITOR_CANVAS_COMMAND_ID
+} from '../../browser/editorCanvasActions.js';
 import { getCanvasDefinitionInstanceId, ICanvasContext, ICanvasDefinition, ICanvasService } from '../../common/canvas.js';
 import { ICanvas } from '../../../../common/canvasReference.js';
 import { TestProgressService } from '../../../../test/browser/workbenchTestServices.js';
@@ -32,7 +37,7 @@ suite('EditorCanvasActions', () => {
 		const owner = {
 			providerId: 'local/copilotcli',
 			session: URI.parse('agent-host-session:/session'),
-			chat: URI.parse('agent-host-chat:/session/main'),
+			chat: URI.parse('agent-host-chat:/session/main')
 		};
 		const projectDefinition: ICanvasDefinition = {
 			canvasId: 'main',
@@ -41,7 +46,7 @@ suite('EditorCanvasActions', () => {
 			extensionName: 'Project Counter',
 			displayName: 'Counter',
 			description: 'A project counter.',
-			requiresInput: false,
+			requiresInput: false
 		};
 		const userDefinition: ICanvasDefinition = {
 			canvasId: 'main',
@@ -50,7 +55,7 @@ suite('EditorCanvasActions', () => {
 			extensionName: 'User Counter',
 			displayName: 'Counter',
 			description: 'A user counter.',
-			requiresInput: false,
+			requiresInput: false
 		};
 		const inputDefinition: ICanvasDefinition = {
 			canvasId: 'form',
@@ -58,7 +63,7 @@ suite('EditorCanvasActions', () => {
 			extensionSource: 'project',
 			displayName: 'Form',
 			description: 'Requires opening input.',
-			requiresInput: true,
+			requiresInput: true
 		};
 		const builtInDefinition: ICanvasDefinition = {
 			canvasId: 'browser',
@@ -66,7 +71,7 @@ suite('EditorCanvasActions', () => {
 			extensionSource: 'unknown',
 			displayName: 'Browser',
 			description: 'Built-in browser.',
-			requiresInput: false,
+			requiresInput: false
 		};
 		let definitions: readonly ICanvasDefinition[] = [userDefinition, inputDefinition, builtInDefinition, projectDefinition];
 		let listCalls = 0;
@@ -76,13 +81,13 @@ suite('EditorCanvasActions', () => {
 			resource: URI.parse('agent-host-canvas:/user-counter'),
 			instanceId: getCanvasDefinitionInstanceId(userDefinition),
 			title: 'Counter',
-			source: URI.parse('https://example.test/user-counter'),
+			source: URI.parse('https://example.test/user-counter')
 		};
 		const unavailableProject: ICanvas = {
 			resource: URI.parse('agent-host-canvas:/project-counter'),
 			instanceId: getCanvasDefinitionInstanceId(projectDefinition),
 			title: 'Counter',
-			source: undefined,
+			source: undefined
 		};
 		const icon = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==';
 		const preview: ICanvas = {
@@ -90,7 +95,7 @@ suite('EditorCanvasActions', () => {
 			instanceId: 'preview-secondary',
 			title: 'Preview',
 			source: URI.parse('https://example.test/preview'),
-			icon: URI.parse(icon),
+			icon: URI.parse(icon)
 		};
 		const canvases = observableValue<readonly ICanvas[] | undefined>('canvases', [existing, unavailableProject, preview]);
 		const context: ICanvasContext = {
@@ -104,8 +109,8 @@ suite('EditorCanvasActions', () => {
 				},
 				openCanvas: async (canvas, instanceId) => {
 					opened.push({ canvas: canvas.extensionId, instanceId });
-				},
-			},
+				}
+			}
 		};
 		const canvasContext = observableValue<ICanvasContext | undefined>('canvasContext', context);
 		const model = upcastPartial<IChatModel>({ canvasContext });
@@ -114,38 +119,44 @@ suite('EditorCanvasActions', () => {
 		const widget = upcastPartial<IChatWidget>({
 			viewContext: { viewId: ChatViewId },
 			viewModel,
-			onDidChangeViewModel: viewModelChanged.event,
+			onDidChangeViewModel: viewModelChanged.event
 		});
 		const widgetAdded = store.add(new Emitter<IChatWidget>());
 		const widgetRemoved = store.add(new Emitter<IChatWidget>());
 		const widgetService = upcastPartial<IChatWidgetService>({
 			getAllWidgets: () => [widget],
 			onDidAddWidget: widgetAdded.event,
-			onDidRemoveWidget: widgetRemoved.event,
+			onDidRemoveWidget: widgetRemoved.event
 		});
 		const enabled = observableValue('enabled', true);
 		const revealed: string[] = [];
 		const canvasService = upcastPartial<ICanvasService>({
 			enabled,
 			isOwnerPresentable: (_reference, reader) => enabled.read(reader),
-			revealCanvas: async reference => { revealed.push(reference.canvas.toString()); },
+			revealCanvas: async reference => {
+				revealed.push(reference.canvas.toString());
+			}
 		});
 		const registration = registerEditorCanvasActions(
 			canvasService,
 			widgetService,
 			new NullLogService(),
 			upcastPartial<INotificationService>({ error: () => undefined }),
-			new TestProgressService(),
+			new TestProgressService()
 		);
 		await timeout(0);
 
-		const getItems = () => MenuRegistry.getMenuItems(ChatNewCanvasMenuId)
-			.filter(isIMenuItem)
-			.filter(item => item.command.id.startsWith(`${OPEN_EDITOR_CANVAS_COMMAND_ID}.`) || item.command.id.startsWith(`${REOPEN_EDITOR_CANVAS_COMMAND_ID}.`))
-			.sort((first, second) => (first.group ?? '').localeCompare(second.group ?? '') || (first.order ?? 0) - (second.order ?? 0));
-		const getSubmenus = () => MenuRegistry.getMenuItems(MenuId.ChatNewMenu)
-			.filter(isISubmenuItem)
-			.filter(item => item.submenu === ChatNewCanvasMenuId);
+		const getItems = () =>
+			MenuRegistry.getMenuItems(ChatNewCanvasMenuId)
+				.filter(isIMenuItem)
+				.filter(
+					item => item.command.id.startsWith(`${OPEN_EDITOR_CANVAS_COMMAND_ID}.`) || item.command.id.startsWith(`${REOPEN_EDITOR_CANVAS_COMMAND_ID}.`)
+				)
+				.sort((first, second) => (first.group ?? '').localeCompare(second.group ?? '') || (first.order ?? 0) - (second.order ?? 0));
+		const getSubmenus = () =>
+			MenuRegistry.getMenuItems(MenuId.ChatNewMenu)
+				.filter(isISubmenuItem)
+				.filter(item => item.submenu === ChatNewCanvasMenuId);
 		const initialItems = getItems();
 		const initialGroupTitles = initialItems.map(item => MenuRegistry.getMenuGroup(ChatNewCanvasMenuId, item.group ?? '')?.title);
 		const initialSubmenus = getSubmenus();
@@ -157,15 +168,17 @@ suite('EditorCanvasActions', () => {
 		definitionsChanged.fire();
 		await timeout(0);
 		const unchangedSubmenus = getSubmenus();
-		definitions = [{
-			canvasId: 'chart',
-			extensionId: 'project:chart',
-			extensionSource: 'project',
-			displayName: 'Chart',
-			description: 'A chart.',
-			icon,
-			requiresInput: false,
-		}];
+		definitions = [
+			{
+				canvasId: 'chart',
+				extensionId: 'project:chart',
+				extensionSource: 'project',
+				displayName: 'Chart',
+				description: 'A chart.',
+				icon,
+				requiresInput: false
+			}
+		];
 		definitionsChanged.fire();
 		await timeout(0);
 		const refreshedItems = getItems();
@@ -184,60 +197,68 @@ suite('EditorCanvasActions', () => {
 		const disabledSubmenus = getSubmenus();
 		registration.dispose();
 
-		assert.deepStrictEqual({
-			submenuTitles: initialSubmenus.map(item => typeof item.title === 'string' ? item.title : item.title.value),
-			submenuGroups: initialSubmenus.map(item => item.group),
-			initialTitles: initialItems.map(item => typeof item.command.title === 'string' ? item.command.title : item.command.title.value),
-			groups: initialItems.map(item => item.group),
-			groupTitles: initialGroupTitles,
-			requiresChat: initialItems.map(item => item.when?.serialize().includes(ChatContextKeys.enabled.key)),
-			listCalls,
-			opened,
-			revealed,
-			unchangedSubmenuRetained: unchangedSubmenus[0] === initialSubmenus[0],
-			refreshedTitles: refreshedItems.map(item => typeof item.command.title === 'string' ? item.command.title : item.command.title.value),
-			refreshedIcons: refreshedItems.map(item => ThemeIcon.isThemeIcon(item.command.icon) ? item.command.icon.id : item.command.icon?.dark?.toString(true)),
-			uninitializedItems: uninitializedItems.length,
-			uninitializedSubmenus: uninitializedSubmenus.length,
-			disabledItems: disabledItems.length,
-			disabledSubmenus: disabledSubmenus.length,
-			itemsAfterDispose: getItems().length,
-			submenusAfterDispose: getSubmenus().length,
-			commandsAfterDispose: [...commandIds].map(id => CommandsRegistry.getCommand(id) !== undefined),
-		}, {
-			submenuTitles: ['Canvas'],
-			submenuGroups: ['z_canvas'],
-			initialTitles: ['Counter', 'Preview', 'Counter (Project Counter)', 'Counter (User Counter)'],
-			groups: ['1_running', '1_running', '2_available', '2_available'],
-			groupTitles: ['Running', 'Running', 'Available', 'Available'],
-			requiresChat: [true, true, true, true],
-			listCalls: 4,
-			opened: [{
-				canvas: 'project:counter',
-				instanceId: `${getCanvasDefinitionInstanceId(projectDefinition)}-2`,
-			}, {
-				canvas: 'user:counter',
-				instanceId: `${getCanvasDefinitionInstanceId(userDefinition)}-2`,
-			}],
-			revealed: ['agent-host-canvas:/user-counter', 'agent-host-canvas:/preview'],
-			unchangedSubmenuRetained: true,
-			refreshedTitles: ['Counter', 'Preview', 'Chart'],
-			refreshedIcons: ['preview', icon, icon],
-			uninitializedItems: 0,
-			uninitializedSubmenus: 0,
-			disabledItems: 0,
-			disabledSubmenus: 0,
-			itemsAfterDispose: 0,
-			submenusAfterDispose: 0,
-			commandsAfterDispose: [false, false, false, false, false, false, false, false],
-		});
+		assert.deepStrictEqual(
+			{
+				submenuTitles: initialSubmenus.map(item => (typeof item.title === 'string' ? item.title : item.title.value)),
+				submenuGroups: initialSubmenus.map(item => item.group),
+				initialTitles: initialItems.map(item => (typeof item.command.title === 'string' ? item.command.title : item.command.title.value)),
+				groups: initialItems.map(item => item.group),
+				groupTitles: initialGroupTitles,
+				requiresChat: initialItems.map(item => item.when?.serialize().includes(ChatContextKeys.enabled.key)),
+				listCalls,
+				opened,
+				revealed,
+				unchangedSubmenuRetained: unchangedSubmenus[0] === initialSubmenus[0],
+				refreshedTitles: refreshedItems.map(item => (typeof item.command.title === 'string' ? item.command.title : item.command.title.value)),
+				refreshedIcons: refreshedItems.map(item =>
+					ThemeIcon.isThemeIcon(item.command.icon) ? item.command.icon.id : item.command.icon?.dark?.toString(true)
+				),
+				uninitializedItems: uninitializedItems.length,
+				uninitializedSubmenus: uninitializedSubmenus.length,
+				disabledItems: disabledItems.length,
+				disabledSubmenus: disabledSubmenus.length,
+				itemsAfterDispose: getItems().length,
+				submenusAfterDispose: getSubmenus().length,
+				commandsAfterDispose: [...commandIds].map(id => CommandsRegistry.getCommand(id) !== undefined)
+			},
+			{
+				submenuTitles: ['Canvas'],
+				submenuGroups: ['z_canvas'],
+				initialTitles: ['Counter', 'Preview', 'Counter (Project Counter)', 'Counter (User Counter)'],
+				groups: ['1_running', '1_running', '2_available', '2_available'],
+				groupTitles: ['Running', 'Running', 'Available', 'Available'],
+				requiresChat: [true, true, true, true],
+				listCalls: 4,
+				opened: [
+					{
+						canvas: 'project:counter',
+						instanceId: `${getCanvasDefinitionInstanceId(projectDefinition)}-2`
+					},
+					{
+						canvas: 'user:counter',
+						instanceId: `${getCanvasDefinitionInstanceId(userDefinition)}-2`
+					}
+				],
+				revealed: ['agent-host-canvas:/user-counter', 'agent-host-canvas:/preview'],
+				unchangedSubmenuRetained: true,
+				refreshedTitles: ['Counter', 'Preview', 'Chart'],
+				refreshedIcons: ['preview', icon, icon],
+				uninitializedItems: 0,
+				uninitializedSubmenus: 0,
+				disabledItems: 0,
+				disabledSubmenus: 0,
+				itemsAfterDispose: 0,
+				submenusAfterDispose: 0,
+				commandsAfterDispose: [false, false, false, false, false, false, false, false]
+			}
+		);
 	});
 
 	test('coalesces definition refreshes and keeps shown commands registered', async () => {
 		const owner = {
 			providerId: 'local/copilotcli',
 			session: URI.parse('agent-host-session:/session'),
-			chat: URI.parse('agent-host-chat:/session/main'),
+			chat: URI.parse('agent-host-chat:/session/main')
 		};
 		const definition: ICanvasDefinition = {
 			canvasId: 'preview',
@@ -245,7 +266,7 @@ suite('EditorCanvasActions', () => {
 			extensionSource: 'project',
 			displayName: 'Preview',
 			description: 'A preview canvas.',
-			requiresInput: false,
+			requiresInput: false
 		};
 		const definitionsChanged = store.add(new Emitter<void>());
 		const canvases = observableValue<readonly ICanvas[] | undefined>('canvases', []);
@@ -263,40 +284,41 @@ suite('EditorCanvasActions', () => {
 				},
 				openCanvas: async canvas => {
 					opened.push(canvas.canvasId);
-				},
-			},
+				}
+			}
 		};
 		const canvasContext = observableValue<ICanvasContext | undefined>('canvasContext', context);
 		const viewModelChanged = store.add(new Emitter<IChatWidgetViewModelChangeEvent>());
 		const widget = upcastPartial<IChatWidget>({
 			viewContext: { viewId: ChatViewId },
 			viewModel: upcastPartial<IChatViewModel>({ model: upcastPartial<IChatModel>({ canvasContext }) }),
-			onDidChangeViewModel: viewModelChanged.event,
+			onDidChangeViewModel: viewModelChanged.event
 		});
 		const widgetAdded = store.add(new Emitter<IChatWidget>());
 		const widgetRemoved = store.add(new Emitter<IChatWidget>());
 		const widgetService = upcastPartial<IChatWidgetService>({
 			getAllWidgets: () => [widget],
 			onDidAddWidget: widgetAdded.event,
-			onDidRemoveWidget: widgetRemoved.event,
+			onDidRemoveWidget: widgetRemoved.event
 		});
 		const enabled = observableValue('enabled', true);
 		const canvasService = upcastPartial<ICanvasService>({
-			enabled,
+			enabled
 		});
 		const registration = registerEditorCanvasActions(
 			canvasService,
 			widgetService,
 			new NullLogService(),
 			upcastPartial<INotificationService>({ error: () => undefined }),
-			new TestProgressService(),
+			new TestProgressService()
 		);
 		await timeout(0);
 
-		const getCommandIds = () => MenuRegistry.getMenuItems(ChatNewCanvasMenuId)
-			.filter(isIMenuItem)
-			.map(item => item.command.id)
-			.filter(id => id.startsWith(`${OPEN_EDITOR_CANVAS_COMMAND_ID}.`));
+		const getCommandIds = () =>
+			MenuRegistry.getMenuItems(ChatNewCanvasMenuId)
+				.filter(isIMenuItem)
+				.map(item => item.command.id)
+				.filter(id => id.startsWith(`${OPEN_EDITOR_CANVAS_COMMAND_ID}.`));
 		const [shownCommandId] = getCommandIds();
 		canvases.set([], undefined);
 		canvases.set([], undefined);
@@ -312,7 +334,7 @@ suite('EditorCanvasActions', () => {
 		const whileRefreshing = {
 			commandIds: getCommandIds(),
 			commandRegistered: CommandsRegistry.getCommand(shownCommandId) !== undefined,
-			listCalls,
+			listCalls
 		};
 		await CommandsRegistry.getCommand(shownCommandId)!.handler(upcastPartial<ServicesAccessor>({}));
 		refresh.complete([definition]);
@@ -334,24 +356,27 @@ suite('EditorCanvasActions', () => {
 		const listCallsAfterDisable = listCalls;
 		registration.dispose();
 
-		assert.deepStrictEqual({
-			listCallsAfterStreaming,
-			whileRefreshing,
-			shownCommandKeptAfterRefresh: commandIdsAfterRefresh.includes(shownCommandId),
-			opened,
-			listCallsAfterDisable,
-			commandRegisteredAfterDispose: CommandsRegistry.getCommand(shownCommandId) !== undefined,
-		}, {
-			listCallsAfterStreaming: 1,
-			whileRefreshing: {
-				commandIds: [shownCommandId],
-				commandRegistered: true,
-				listCalls: 2,
+		assert.deepStrictEqual(
+			{
+				listCallsAfterStreaming,
+				whileRefreshing,
+				shownCommandKeptAfterRefresh: commandIdsAfterRefresh.includes(shownCommandId),
+				opened,
+				listCallsAfterDisable,
+				commandRegisteredAfterDispose: CommandsRegistry.getCommand(shownCommandId) !== undefined
 			},
-			shownCommandKeptAfterRefresh: true,
-			opened: ['preview'],
-			listCallsAfterDisable: 3,
-			commandRegisteredAfterDispose: false,
-		});
+			{
+				listCallsAfterStreaming: 1,
+				whileRefreshing: {
+					commandIds: [shownCommandId],
+					commandRegistered: true,
+					listCalls: 2
+				},
+				shownCommandKeptAfterRefresh: true,
+				opened: ['preview'],
+				listCallsAfterDisable: 3,
+				commandRegisteredAfterDispose: false
+			}
+		);
 	});
 });

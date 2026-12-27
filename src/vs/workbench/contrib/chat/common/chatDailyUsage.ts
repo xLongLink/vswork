@@ -67,7 +67,7 @@ function isDailyCount(value: unknown): value is DailyCount {
  * Overlapping writes from different windows can lose increments.
  */
 export class ChatDailyUsage {
-	constructor(private readonly storageService: IStorageService) { }
+	constructor(private readonly storageService: IStorageService) {}
 
 	/**
 	 * Records the UTC day this machine started tracking usage and seeds the
@@ -81,7 +81,12 @@ export class ChatDailyUsage {
 			// including messages sent by agents, tools and automations, so only their usage up to the end of the first tracked day counts.
 			const lastMessage = usage.lastMessage === undefined ? this.getOlderLastUsage((trackingStartDay + 1) * dayMs) : undefined;
 			if (lastMessage !== undefined) {
-				this.storageService.store(usageStorageKey, JSON.stringify({ ...usage, lastMessage } satisfies IStoredChatDailyUsage), StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
+				this.storageService.store(
+					usageStorageKey,
+					JSON.stringify({ ...usage, lastMessage } satisfies IStoredChatDailyUsage),
+					StorageScope.APPLICATION_SHARED,
+					StorageTarget.MACHINE
+				);
 			}
 			return;
 		}
@@ -92,12 +97,15 @@ export class ChatDailyUsage {
 			...usage,
 			lastMessage: usage.lastMessage ?? this.getOlderLastUsage(),
 			messagesTotal: usage.messagesTotal + editor.messageCount + agentsWindowSessions,
-			sessionsTotal: usage.sessionsTotal + editor.sessionCount + agentsWindowSessions,
+			sessionsTotal: usage.sessionsTotal + editor.sessionCount + agentsWindowSessions
 		};
-		this.storageService.storeAll([
-			{ key: usageStorageKey, value: JSON.stringify(seeded), scope: StorageScope.APPLICATION_SHARED, target: StorageTarget.MACHINE },
-			{ key: trackingStartDayStorageKey, value: getUtcDay(now), scope: StorageScope.APPLICATION_SHARED, target: StorageTarget.MACHINE },
-		], false);
+		this.storageService.storeAll(
+			[
+				{ key: usageStorageKey, value: JSON.stringify(seeded), scope: StorageScope.APPLICATION_SHARED, target: StorageTarget.MACHINE },
+				{ key: trackingStartDayStorageKey, value: getUtcDay(now), scope: StorageScope.APPLICATION_SHARED, target: StorageTarget.MACHINE }
+			],
+			false
+		);
 	}
 
 	recordMessage(isNewSession: boolean, now = Date.now()): void {
@@ -119,7 +127,7 @@ export class ChatDailyUsage {
 			lastMessage: now,
 			messagesTotal: usage.messagesTotal + 1,
 			sessionsTotal: usage.sessionsTotal + (isNewSession ? 1 : 0),
-			activeDaysTotal: usage.activeDaysTotal + (isFirstMessageOfDay ? 1 : 0),
+			activeDaysTotal: usage.activeDaysTotal + (isFirstMessageOfDay ? 1 : 0)
 		};
 		this.storageService.store(usageStorageKey, JSON.stringify(updated), StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
 	}
@@ -127,7 +135,12 @@ export class ChatDailyUsage {
 	getTelemetry(now = Date.now()): IChatDailyUsageTelemetry {
 		const today = getUtcDay(now);
 		const { days, lastMessage, messagesTotal, sessionsTotal, activeDaysTotal } = this.read();
-		let messagesLast7Days = 0, messagesLast30Days = 0, sessionsLast7Days = 0, sessionsLast30Days = 0, activeDaysLast7Days = 0, activeDaysLast30Days = 0;
+		let messagesLast7Days = 0,
+			messagesLast30Days = 0,
+			sessionsLast7Days = 0,
+			sessionsLast30Days = 0,
+			activeDaysLast7Days = 0,
+			activeDaysLast30Days = 0;
 		for (const [day, messages, sessions] of days) {
 			const age = today - day;
 			if (age < 0 || age >= retainedDays) {
@@ -155,7 +168,7 @@ export class ChatDailyUsage {
 			activeDaysLast30Days,
 			activeDaysTotal,
 			minutesSinceLastMessage: lastMessage !== undefined ? Math.max(0, Math.floor((now - lastMessage) / minuteMs)) : undefined,
-			trackedDays: Math.min(retainedDays, Math.max(0, today - trackingStartDay)),
+			trackedDays: Math.min(retainedDays, Math.max(0, today - trackingStartDay))
 		};
 	}
 
@@ -176,7 +189,10 @@ export class ChatDailyUsage {
 
 	/** Latest usage the older counters recorded before `end`, in milliseconds since the Unix epoch. */
 	private getOlderLastUsage(end = Number.POSITIVE_INFINITY): number | undefined {
-		const times = coalesce([new EditorChatUsage(this.storageService).lastMessageDate, new AgentsWindowUsage(this.storageService).lastSessionCreated]).filter(time => time < end);
+		const times = coalesce([
+			new EditorChatUsage(this.storageService).lastMessageDate,
+			new AgentsWindowUsage(this.storageService).lastSessionCreated
+		]).filter(time => time < end);
 		return times.length ? Math.max(...times) : undefined;
 	}
 
@@ -195,7 +211,7 @@ export class ChatDailyUsage {
 				messagesTotal: isCount(parsed?.messagesTotal) ? parsed.messagesTotal : 0,
 				sessionsTotal: isCount(parsed?.sessionsTotal) ? parsed.sessionsTotal : 0,
 				// Usage stored before the active day total existed still has its retained days.
-				activeDaysTotal: isCount(parsed?.activeDaysTotal) ? parsed.activeDaysTotal : days.filter(([, messages]) => messages > 0).length,
+				activeDaysTotal: isCount(parsed?.activeDaysTotal) ? parsed.activeDaysTotal : days.filter(([, messages]) => messages > 0).length
 			};
 		} catch {
 			return empty;

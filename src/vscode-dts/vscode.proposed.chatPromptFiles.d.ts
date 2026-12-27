@@ -269,7 +269,6 @@ declare module 'vscode' {
 		 * The contributing plugin URI when {@link source} is `plugin`.
 		 */
 		readonly pluginUri?: Uri;
-
 	}
 
 	export interface ChatPlugin {
@@ -278,7 +277,6 @@ declare module 'vscode' {
 		 * Optional session types that describe when the plugin should be offered.
 		 */
 		readonly sessionTypes?: readonly string[];
-
 	}
 
 	// #endregion
@@ -393,7 +391,6 @@ declare module 'vscode' {
 		 */
 		export const onDidChangeCustomAgents: Event<void>;
 
-
 		/**
 		 * Provide the list of currently available custom agents. These are `.agent.md` files
 		 * from all sources (workspace, user, and extension-provided).
@@ -405,7 +402,6 @@ declare module 'vscode' {
 		 * An event that fires when the list of {@link instructions instructions} changes.
 		 */
 		export const onDidChangeInstructions: Event<void>;
-
 
 		/**
 		 * Provide the list of currently available instructions. These are `.instructions.md` files
@@ -419,7 +415,6 @@ declare module 'vscode' {
 		 */
 		export const onDidChangeSkills: Event<void>;
 
-
 		/**
 		 * Provide the list of currently available skills. These are `SKILL.md` files
 		 * from all sources (workspace, user, and extension-provided).
@@ -431,7 +426,6 @@ declare module 'vscode' {
 		 * An event that fires when the list of {@link slashCommands slash commands} changes.
 		 */
 		export const onDidChangeSlashCommands: Event<void>;
-
 
 		/**
 		 * Provide the list of currently available slash commands. These are `.prompt.md` files and
@@ -445,7 +439,6 @@ declare module 'vscode' {
 		 */
 		export const onDidChangeHooks: Event<void>;
 
-
 		/**
 		 * Provide the list of currently available hook configuration files. These are JSON files that define lifecycle hooks from all sources (workspace, user, and extension-provided).
 		 * @param token A cancellation token.
@@ -456,7 +449,6 @@ declare module 'vscode' {
 		 * An event that fires when the list of {@link plugins plugins} changes.
 		 */
 		export const onDidChangePlugins: Event<void>;
-
 
 		/**
 		 * Provide the list of currently installed agent plugins.
